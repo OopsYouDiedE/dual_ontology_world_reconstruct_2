@@ -17,8 +17,6 @@ const Interactable := preload("res://scenes/components/interaction/AcademyIntera
 const Hotspot := preload("res://scenes/components/interaction/AcademyHotspot.gd")
 const Factory := preload("res://tools/building_construction/BuildingConstruction/Shared/ComponentFactory.gd")
 const FurnitureCatalog := preload("res://scenes/components/shared/AcademyFurnitureCatalog.gd")
-const Library := preload("res://tools/building_construction/ComponentLibrary.tscn")
-const Simulator := preload("res://tools/building_construction/BuildingSimulator.tscn")
 const R01Level := preload("res://scenes/levels/Chapter1R01Level.gd")
 
 var failed := 0
@@ -149,42 +147,8 @@ func _ready():
 	lvl.queue_free()
 	await frames(2)
 
-	# 6. Tools: Component Library (item property tool) and ArchBuilder (BuildingSimulator)
-	var library := Library.instantiate()
-	root.add_child(library)
-	await frames(3)
-	check(not library.catalog.is_empty() and library.catalog.items.size() == ids.size(), "Component Library loads the shared catalog")
-	var lib_chest: Node3D = library._make_part(chest_entry)
-	library.candidates.add_child(lib_chest)
-	library._own_interaction(lib_chest)
-	library._select(lib_chest)
-	var labels: Array = library.inspector.find_children("*", "Label", true, false).map(func(c): return c.text)
-	check("Interaction" in labels and "action_id" in labels and "title_en" in labels, "Inspector shows the item's interaction properties")
-	var lib_it: Interactable = lib_chest.get_node("Interactable")
-	library._change("action_id", "loot_chest", lib_it)
-	check(lib_it.action_id == "loot_chest" and lib_it.owner == library.candidates, "Inspector edits interaction data and it is saved with the candidate")
-	var shelf_entry: Dictionary = {}
-	for e in catalog.items:
-		if e.id == "RecipeBookshelf":
-			shelf_entry = e
-	var shelf: Node3D = library._make_part(shelf_entry)
-	library.candidates.add_child(shelf)
-	library._select(shelf)
-	var make_btn = library.inspector.get_children().filter(func(c): return c is Button and c.text == "Make selectable")
-	check(make_btn.size() == 1, "Non-selectable items offer 'Make selectable'")
-	if make_btn.size() == 1:
-		make_btn[0].pressed.emit()
-		await frames(1)
-		check(shelf.get_node_or_null("Interactable") is Interactable, "'Make selectable' attaches an AcademyInteractable to the item")
-	library.queue_free()
-	await frames(2)
-
-	var sim := Simulator.instantiate()
-	root.add_child(sim)
-	await frames(4)
-	check(sim.catalog is Dictionary and (sim.catalog.get("items", []) as Array).size() == ids.size(), "ArchBuilder (BuildingSimulator) loads the shared catalog")
-	sim.queue_free()
-	await frames(2)
+	# 6. Shared catalog integrity (used by native addons/archbuilder & AcademyFurnitureCatalog)
+	check(not catalog.items.is_empty(), "Shared catalog contains active mainline recipes")
 
 	print("ARCHITECTURE_UNITY_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

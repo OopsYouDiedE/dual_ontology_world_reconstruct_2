@@ -1,17 +1,15 @@
 # 工具图解：关卡搭建、物品属性与关卡检视
 
-本页截图都是实机窗口截的，可以重新生成：
+本页截图都是实机窗口截的。
 
-```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1600x900 -s res://tools/test/tool_tour_capture.gd
-```
+> 注：旧版独立编辑器 `BuildingSimulator.tscn` 与组件库 `ComponentLibrary.tscn` 已下线，由 Godot 原生插件 `addons/archbuilder/` 取代（见第 7–9 节）。第 1、2、5 节及其截图仅作历史存档；截图脚本 `tool_tour_capture.gd` 已随之下线。
 
 ## 总览：一件物品从搭建到进游戏
 
 | 步骤 | 工具 | 产出 |
 |---|---|---|
-| 1. 搭房间：墙、地面、门窗、楼梯、家具 | **ArchBuilder**（`BuildingSimulator.tscn`） | 建筑文档 JSON/YAML，可导出 Godot 场景 |
-| 2. 摆物品并配置属性，包括可交互属性 | **组件库**（`ComponentLibrary.tscn`），从 ArchBuilder 的 Furniture 页进入 | 候选场景，物品上带 `Interactable` 节点 |
+| 1. 搭房间：墙、地面、门窗、楼梯、家具 | **ArchBuilder** 原生插件（`addons/archbuilder/`） | 建筑文档 JSON/YAML，可导出 Godot 场景 |
+| 2. 摆物品并配置属性，包括可交互属性 | Godot 检视器 + `AcademyInteractable` 节点（旧组件库已下线） | 候选场景，物品上带 `Interactable` 节点 |
 | 3. 写进关卡 | 关卡清单（`AcademyLevelBase`）的 `objects[]` / `interactables[]` | 运行时自动生成物品和交互点 |
 | 4. 进游戏查看 | 关卡运行时（统一交互 UI）+ **F2 蓝图检视器** / `python tools/inspect_level.py` | 实机提示、设计清单、门禁结果 |
 
@@ -31,7 +29,7 @@
 
 ## 1. ArchBuilder：关卡搭建
 
-打开 `res://tools/building_construction/BuildingSimulator.tscn`，按 F6 运行。
+> 历史存档：旧版独立编辑器 `BuildingSimulator.tscn` 与组件库 `ComponentLibrary.tscn` 已下线，由 Godot 原生插件 `addons/archbuilder/` 取代（见第 7–9 节）。
 
 ![ArchBuilder 主界面](media/tools/01_archbuilder_overview.jpg)
 

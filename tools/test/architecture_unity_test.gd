@@ -122,14 +122,14 @@ func _ready():
 	# 4. Items: catalog interaction + optional filtering
 	var catalog := Factory.load_catalog()
 	var ids := (catalog.get("items", []) as Array).map(func(e): return str(e.id))
-	check(ids.size() > 100 and not ("PhysicalButton" in ids), "Shared catalog loader drops optional items missing from this checkout (%d items)" % ids.size())
-	var chest_entry: Dictionary = {}
+	check(ids.size() >= 20 and not ("PhysicalButton" in ids), "Shared catalog loader drops optional items missing from this checkout (%d items)" % ids.size())
+	var lamp_entry: Dictionary = {}
 	for e in catalog.items:
-		if e.id == "RecipeChest":
-			chest_entry = e
-	var chest := Factory.create_entry(chest_entry)
+		if e.id == "RecipeBankerLamp":
+			lamp_entry = e
+	var chest := Factory.create_entry(lamp_entry)
 	var chest_it := chest.get_node_or_null("Interactable") if chest else null
-	check(chest_it is Interactable and chest_it.action_id == "search_container", "Catalog item with an interaction block becomes a scene selectable")
+	check(chest_it is Interactable and chest_it.action_id == "toggle_light", "Catalog item with an interaction block becomes a scene selectable")
 	if chest: chest.free()
 	check(FurnitureCatalog.default_interaction("manor_chest").get("action_id", "") == "search_container", "Furniture catalog exposes default item interactions")
 

@@ -43,7 +43,7 @@ These research scenes run on the same Forward+ toon pipeline and use isolated pr
 - `on(scene="evidence_register")`: `register_survey/drawer/proof/threshold`, `register_take_prism/take_wax/send`, `register_sun/moon`, `register_show/release/override/brace/file`, `register_reset/plate/optics`.
 - `on(scene="palimpsest")`: `palimpsest_i/ii/iii`, `palimpsest_confirm`, `palimpsest_reset`, `palimpsest_view`. Selecting a socket previews it for 40 ticks before the application honors confirmation. Click a pad to inspect both decks without affecting the room state.
 
-See [mechanism trials](../../docs/design/mechanism-trials/README.md) for testing commands, frozen candidate gates and screenshot evidence.
+The mechanism-trials ledger has been removed from the repository; see Git history.
 
 - `on(scene="shutter_loom", seed=0)`: `shutter_throw_west/throw_east`, `shutter_approach_west/approach_east`, `shutter_cross`, `shutter_back`, `shutter_exit`, `shutter_wait` (20 ticks), `shutter_watch` (three wait beats), `shutter_view`, `shutter_reset`.
 - `on(scene="afterimage")`: `afterimage_hub/lamp/bell/carriage/exit` move to a pad; `afterimage_pulse`, `afterimage_prism`, `afterimage_rewind`, `afterimage_escape`, `afterimage_wait`, `afterimage_view`, `afterimage_reset`.

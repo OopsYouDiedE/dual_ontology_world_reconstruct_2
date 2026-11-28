@@ -38,7 +38,7 @@ public partial class HouseMap : RefCounted
         var graph = TopologySolver.Solve(new TopologyProblem(Camp, Goal, slots, links) { RequireAllRoomsReachable = true }, seed);
         if (graph is null) { _layout = null; return false; }
         var stages = new Dictionary<string,string> { [Camp] = "hall", ["turntable"] = "shutter", [Goal] = "meridian" };
-        var lots = new Dictionary<string,string> { [Camp] = "public_nave", ["turntable"] = "dining", [Goal] = "valve_gallery" };
+        var lots = new Dictionary<string,string> { [Camp] = "living_hall", ["turntable"] = "dining", [Goal] = "valve_gallery" };
         (string stage,string lot)[] deck = [("returns","clinic"),("exchange","lecture"),("wash","valve_gallery"),
             ("lift","service_stair"),("airlock","clinic"),("darkroom","lecture"),("relay","valve_gallery")];
         var order = Enumerable.Range(0,deck.Length).ToArray();
@@ -69,7 +69,7 @@ public partial class HouseMap : RefCounted
         var rng = new SeededChoices(seed);
         var templates = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            [Start] = "foyer", [Camp] = "public_nave",
+            [Start] = "foyer", [Camp] = "living_hall",
         };
 
         // Count both endpoints in this budget. Reserve at least one side room so every seed can branch.

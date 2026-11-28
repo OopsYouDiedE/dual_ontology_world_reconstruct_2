@@ -26,6 +26,9 @@ const HOW_TEXT := ["进入区域自动触发", "离开区域触发", "按 E 交�
 @export var body_group := "player"
 @export var once := true
 @export var enabled := true
+## Also draw the zone box and its tag when the game runs (debug views, the demo gallery).
+@export var show_in_game := false:
+	set(v): show_in_game = v; mesh_changed()
 @export var actions: Array[LevelAction] = []
 @export_group("Manifest")
 ## Shown in the level manifest / F2 blueprint (design notes, checked by the level audit).
@@ -100,7 +103,7 @@ func rebuild() -> void:
 		var it := Interactable.attach_to(self, {"id": resolved_id(), "title_zh": title_zh, "title_en": title_en,
 			"verb_zh": verb_zh, "verb_en": verb_en, "action_id": action_id, "anchor_offset": Vector3(0, size.y * 0.5, 0)})
 		it.activated.connect(func(_h, _a): fire({"via": "interact"}))
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or show_in_game:
 		var mesh := BoxMesh.new()
 		mesh.size = size
 		var mat := StandardMaterial3D.new()

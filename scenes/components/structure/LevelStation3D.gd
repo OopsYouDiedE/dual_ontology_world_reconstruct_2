@@ -17,6 +17,11 @@ extends "res://scenes/components/structure/StructurePiece3D.gd"
 	set(v):
 		collision = v
 		mesh_changed()
+## Also draw the translucent box when the game runs (debug views, the demo gallery).
+@export var show_in_game: bool = false:
+	set(v):
+		show_in_game = v
+		mesh_changed()
 
 func _enter_tree() -> void:
 	add_to_group(&"level_station")
@@ -62,7 +67,7 @@ func rebuild() -> void:
 		col.shape = shape
 		body.add_child(col)
 		add_child(body)
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or show_in_game:
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(footprint.x, height, footprint.y)
 		var mat := StandardMaterial3D.new()

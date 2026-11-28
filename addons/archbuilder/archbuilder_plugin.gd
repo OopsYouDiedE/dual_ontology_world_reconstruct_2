@@ -24,12 +24,18 @@ const Adopt := preload("res://addons/archbuilder/structure_adopt.gd")
 const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 const Gizmo := preload("res://addons/archbuilder/structure_gizmo.gd")
 const Assembly := preload("res://scenes/components/structure/StructureAssembly3D.gd")
+const Help := preload("res://addons/archbuilder/piece_help.gd")
+## The demo gallery: one numbered exhibit per piece type (see tools/building_construction/gallery/).
+const GALLERY := "res://tools/building_construction/gallery/StructureGallery.tscn"
 
 var dock: Control
 var category: OptionButton
 var items: ItemList
 var search: LineEdit
 var info: Label
+var piece_card: PanelContainer
+var piece_title: Label
+var piece_text: Label
 var catalog: Dictionary
 var entries: Array = []
 var ops
@@ -43,6 +49,8 @@ var bind_list: ItemList
 var _adopt_queue: Array = []
 var _info_pending := false
 var _last_selected: Array = []
+## Scenes already checked for an unframed camera this session.
+var _framed := {}
 
 func _enter_tree() -> void:
 	ops = Ops.new(self)
@@ -59,7 +67,7 @@ func _enter_tree() -> void:
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	get_tree().node_added.connect(_on_node_added)
-	scene_changed.connect(func(_root): _sweep.call_deferred(); _schedule_info())
+	scene_changed.connect(func(root): _sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
 	_sweep.call_deferred()
 	_refresh()
 	_update_info()
@@ -106,11 +114,153 @@ func _on_main_screen_changed(screen: String) -> void:
 		return
 	plan.refresh()
 	var s: Node = plan.find_structure()
+	_auto_frame_2d.call_deferred()
 	if s != null and EditorInterface.get_selection().get_selected_nodes().is_empty():
 		plan.stay_in_2d()
 		EditorInterface.get_selection().add_node(s)
 		EditorInterface.edit_node(s)
 	update_overlays()
+
+# ── framing: a structure scene never opens onto an empty view ─────────────────
+
+## A room built away from the origin (most rooms sit at 12–21 m) used to open onto an empty
+## 3D view: Godot's default camera orbits the origin. Whenever a structure scene becomes the
+## edited tab and none of it is in front of the 3D camera, frame the whole structure.
+func _auto_frame(root: Node) -> void:
+	if root == null or not is_instance_valid(root):
+		return
+	var s: Node3D = plan.find_structure()
+	if s == null:
+		return
+	for i in 8:
+		await get_tree().process_frame
+	# Restoring several tabs fires this for each: act only on the tab that stays open.
+	if not is_instance_valid(s) or not s.is_inside_tree() or EditorInterface.get_edited_scene_root() != root:
+		return
+	_schedule_info()
+	if not structure_in_view(s) or default_camera(root.scene_file_path):
+		frame_3d(s)
+
+## The scene's 3D camera was never moved: no saved editor state, or Godot's default orbit
+## (pivot at the origin, 4 m away). A level whose origin lies inside it would otherwise open
+## staring at whatever wall is next to the origin.
+static func default_camera(scene: String) -> bool:
+	if scene == "":
+		return false
+	var state := ConfigFile.new()
+	if state.load("res://.godot/editor/%s-editstate-%s.cfg" % [scene.get_file(), scene.md5_text()]) != OK:
+		return true
+	var views: Array = state.get_value("editor_states", "3D", {}).get("viewports", [])
+	if views.is_empty():
+		return true
+	var v: Dictionary = views[0]
+	return Vector3(v.get("position", Vector3.ZERO)).is_zero_approx() and is_equal_approx(float(v.get("distance", 4.0)), 4.0)
+
+## Whether any part of the structure is in front of the 3D editor camera.
+static func structure_in_view(s: Node3D) -> bool:
+	var box := structure_aabb(s)
+	var vp := EditorInterface.get_editor_viewport_3d(0)
+	var cam := vp.get_camera_3d() if vp else null
+	if box.size == Vector3.ZERO or cam == null:
+		return true
+	for k in 8:
+		if cam.is_position_in_frustum(box.get_endpoint(k)):
+			return true
+	return cam.is_position_in_frustum(box.get_center())
+
+## First 2D visit of a structure scene: fit the plan if it is off screen or tiny.
+func _auto_frame_2d() -> void:
+	var root := EditorInterface.get_edited_scene_root()
+	if root == null or plan.structure == null or _framed.has("2d:" + root.scene_file_path):
+		return
+	_framed["2d:" + root.scene_file_path] = true
+	update_overlays()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not plan.plan_in_view():
+		plan.frame_view(true)
+
+## World bounds of everything a structure draws.
+static func structure_aabb(s: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for vi: VisualInstance3D in s.find_children("*", "VisualInstance3D", true, false):
+		var a := vi.get_aabb()
+		if a.size == Vector3.ZERO or not vi.is_visible_in_tree():
+			continue
+		var world := vi.global_transform * a
+		box = world if first else box.merge(world)
+		first = false
+	return box
+
+## Frame a structure in the 3D view. Godot has no camera setter for plugins, and its own
+## "Focus Selection" (F) only moves the pivot to the selected nodes' origins (a structure
+## root sits at the origin, its rooms 12–21 m away). So: focus a temporary marker at the
+## structure's centre, then wheel out until every corner of its bounds is on screen.
+func frame_3d(s: Node3D) -> bool:
+	var box := structure_aabb(s)
+	var vp3 := EditorInterface.get_editor_viewport_3d(0)
+	var root := EditorInterface.get_edited_scene_root()
+	if box.size == Vector3.ZERO or vp3 == null or root == null:
+		return false
+	var keep: Array = EditorInterface.get_selection().get_selected_nodes()
+	var marker := Node3D.new()
+	marker.name = "_ArchBuilderFrameTarget"
+	root.add_child(marker)
+	marker.global_position = box.get_center()
+	EditorInterface.get_selection().clear()
+	EditorInterface.get_selection().add_node(marker)
+	await get_tree().process_frame
+	var focused := _press_view_item(KEY_F)
+	for i in 12:
+		await get_tree().process_frame
+	EditorInterface.get_selection().clear()
+	marker.queue_free()
+	# Wheel out (or in) over the viewport until the bounds fit.
+	var cam := vp3.get_camera_3d()
+	var surface := vp3.get_parent() as Control
+	var at := surface.get_global_rect().get_center()
+	for step in 80:
+		var corners_in := 0
+		for k in 8:
+			if cam.is_position_in_frustum(box.get_endpoint(k)):
+				corners_in += 1
+		if corners_in == 8:
+			break
+		for pressed in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			ev.pressed = pressed
+			ev.factor = 1.0
+			ev.position = at
+			ev.global_position = at
+			Input.parse_input_event(ev)
+		for i in 3:
+			await get_tree().process_frame
+	for n in keep:
+		if is_instance_valid(n):
+			EditorInterface.get_selection().add_node(n)
+	if not focused:
+		push_warning("ArchBuilder：没找到 3D 视图的「聚焦选中」菜单项，请选中结构后按 F。")
+	return focused
+
+## Run the first visible 3D viewport's view-menu item bound to `key` (no modifiers).
+func _press_view_item(key: Key) -> bool:
+	for vp: Control in EditorInterface.get_base_control().find_children("*", "Node3DEditorViewport", true, false):
+		if not vp.is_visible_in_tree():
+			continue
+		for menu: MenuButton in vp.find_children("*", "MenuButton", true, false):
+			var popup := menu.get_popup()
+			for i in popup.item_count:
+				var sc := popup.get_item_shortcut(i)
+				if sc == null:
+					continue
+				for ev in sc.events:
+					if ev is InputEventKey and ev.keycode == key and not (ev.ctrl_pressed or ev.shift_pressed or ev.alt_pressed):
+						popup.id_pressed.emit(popup.get_item_id(i))
+						return true
+		return false
+	return false
 
 # ── click selection of generated meshes ───────────────────────────────────────
 
@@ -155,14 +305,46 @@ func _build_dock() -> Control:
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info.theme_type_variation = "HintLabel"
 	root.add_child(info)
+	# Learn: the demo gallery (one exhibit per piece) and where the help lives.
+	var learn := HBoxContainer.new()
+	root.add_child(learn)
+	var gallery := Button.new()
+	gallery.text = "打开演示长廊"
+	gallery.tooltip_text = "打开 StructureGallery.tscn：每种构件一个编号展台，带说明牌和多种参数的样例。\n在编辑器里直接拖它们的手柄试；按 F6 运行可以走进去看触发器、移动体和参数演示。"
+	gallery.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gallery.pressed.connect(func(): EditorInterface.open_scene_from_path(GALLERY))
+	learn.add_child(gallery)
+	var plan_btn := Button.new()
+	plan_btn.text = "去 2D 平面"
+	plan_btn.tooltip_text = "切到 2D 标签，在平面图上画和拖（F1 开关帮助卡，Home 适配视图）"
+	plan_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	plan_btn.pressed.connect(func():
+		EditorInterface.set_main_screen_editor("2D")
+		plan.refresh()
+		plan.frame_view.call_deferred(true))
+	learn.add_child(plan_btn)
+	# Selected piece: what it is and how to edit it (same text as the 2D help card).
+	piece_card = PanelContainer.new()
+	var card_box := VBoxContainer.new()
+	piece_card.add_child(card_box)
+	piece_title = Label.new()
+	piece_title.add_theme_color_override("font_color", Color(1.0, 0.7, 0.28))
+	card_box.add_child(piece_title)
+	piece_text = Label.new()
+	piece_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	piece_text.custom_minimum_size = Vector2(200, 0)
+	card_box.add_child(piece_text)
+	piece_card.hide()
+	root.add_child(piece_card)
 	_section(root, "添加构件（也可在 2D 标签里直接画）")
 	var grid := GridContainer.new()
 	grid.columns = 3
 	root.add_child(grid)
-	for spec in [["墙", "wall"], ["地面", "floor"], ["柱", "column"], ["拱", "arch"], ["柱廊", "colonnade"], ["楼梯", "stair"],
-			["触发器", "trigger"], ["移动体", "mover"], ["站位", "station"], ["锚点", "anchor"]]:
+	for spec in [["墙", "wall"], ["地面", "floor"], ["楼梯", "stair"], ["柱", "column"], ["拱", "arch"], ["柱廊", "colonnade"],
+			["触发器", "trigger"], ["移动体", "mover"], ["站位", "station"], ["锚点", "anchor"], ["注释", "note"]]:
 		var b := Button.new()
 		b.text = "+ " + spec[0]
+		b.tooltip_text = Help.text(spec[1])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_add_kind.bind(spec[1]))
 		grid.add_child(b)
@@ -183,9 +365,9 @@ func _build_dock() -> Control:
 	new_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	new_root.pressed.connect(_add_structure_root)
 	row.add_child(new_root)
-	_section(root, "组合结构")
+	var group_fold := _fold(root, "组合结构", true)
 	var group_row := HBoxContainer.new()
-	root.add_child(group_row)
+	group_fold.add_child(group_row)
 	var group_btn := Button.new()
 	group_btn.text = "组合选中"
 	group_btn.tooltip_text = "把选中的构件放进一个新的 StructureAssembly3D"
@@ -199,7 +381,7 @@ func _build_dock() -> Control:
 	save_btn.pressed.connect(_save_assembly)
 	group_row.add_child(save_btn)
 	assembly_box = VBoxContainer.new()
-	root.add_child(assembly_box)
+	group_fold.add_child(assembly_box)
 	var hint := Label.new()
 	hint.text = "暴露参数：成员 + 属性 → 结构组检视器里的「参数/名字」；同名参数一起驱动"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -226,28 +408,40 @@ func _build_dock() -> Control:
 	bind_list.tooltip_text = "双击删除一个参数"
 	assembly_box.add_child(bind_list)
 	assembly_box.hide()
-	_section(root, "目录构件")
+	var catalog_fold := _fold(root, "目录构件（家具、灯具、门…）", false)
 	search = LineEdit.new()
 	search.placeholder_text = "搜索构件…"
 	search.clear_button_enabled = true
 	search.text_changed.connect(func(_t): _refresh())
-	root.add_child(search)
+	catalog_fold.add_child(search)
 	category = OptionButton.new()
 	for key in catalog.get("categories", {}):
 		category.add_item(str(catalog.categories[key]))
 		category.set_item_metadata(category.item_count - 1, key)
 	category.item_selected.connect(func(_i): _refresh())
-	root.add_child(category)
+	catalog_fold.add_child(category)
 	items = ItemList.new()
 	items.custom_minimum_size = Vector2(220, 200)
 	items.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	root.add_child(items)
+	items.item_activated.connect(func(_i): _add_component())
+	catalog_fold.add_child(items)
 	var add := Button.new()
-	add.text = "添加到结构（Components）"
+	add.text = "添加到结构（双击列表项也可以）"
 	add.theme_type_variation = "PrimaryButton"
 	add.pressed.connect(_add_component)
-	root.add_child(add)
+	catalog_fold.add_child(add)
 	return scroll
+
+## A foldable section; returns the box its controls go in.
+func _fold(parent: Control, title: String, open: bool) -> VBoxContainer:
+	var fold := FoldableContainer.new()
+	fold.title = title
+	fold.folded = not open
+	parent.add_child(fold)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	fold.add_child(box)
+	return box
 
 func _section(parent: Control, text: String) -> void:
 	var l := Label.new()
@@ -287,7 +481,24 @@ func _update_info() -> void:
 		if s.summary == "":
 			s.refresh_summary()
 		info.text = "%s\n%s" % [s.name, s.summary]
+	_update_piece_card()
 	_update_assembly_panel()
+
+## The selected piece's help (one piece selected inside a structure).
+func _update_piece_card() -> void:
+	var sel: Array = EditorInterface.get_selection().get_selected_nodes()
+	var node: Node = sel[0] if sel.size() == 1 else null
+	if node == null or node is LevelStructure3D or not (node is Node3D) or _structure() == null:
+		piece_card.hide()
+		return
+	var h := Help.of(Help.kind_of(node))
+	piece_title.text = "%s · %s" % [h.name, node.name]
+	var lines := PackedStringArray([h.what])
+	for line in h.handles + h.keys:
+		lines.append("· " + line)
+	lines.append("检视器：" + "、".join(h.params))
+	piece_text.text = "\n".join(lines)
+	piece_card.show()
 
 # ── structure helpers ─────────────────────────────────────────────────────────
 
@@ -327,6 +538,7 @@ func _add_kind(kind: String) -> void:
 		"mover": made = ops.add_mover(s, Rect2(c - Vector2(1, 0.2), Vector2(2, 0.4)))
 		"station": made = ops.add_station(s, Rect2(c - Vector2(0.5, 0.5), Vector2.ONE))
 		"anchor": made = ops.add_anchor(s, c)
+		"note": made = ops.add_note(s, c)
 	_select(made)
 
 ## New pieces appear next to the selected node, else in the middle of the lot.
@@ -376,7 +588,7 @@ func _add_structure_root() -> void:
 	undo.add_do_reference(s)
 	undo.add_undo_method(root, "remove_child", s)
 	undo.commit_action()
-	for title in ["Floors", "Walls", "Structure", "Anchors", "Stations", "Triggers", "Components"]:
+	for title in ["Floors", "Walls", "Structure", "Anchors", "Stations", "Triggers", "Components", "Notes"]:
 		ops.group(s, title)
 	_select(s)
 
@@ -523,7 +735,8 @@ func _capture(spec: String) -> void:
 		ei.close_scene()
 		for i in 20:
 			await get_tree().process_frame
-	_frame_editor_camera(scene)
+	if not view.begins_with("auto"):
+		_frame_editor_camera(scene)
 	var t0 := Time.get_ticks_msec()
 	for attempt in 5:
 		ei.open_scene_from_path(scene)
@@ -533,6 +746,30 @@ func _capture(spec: String) -> void:
 		if current and current.scene_file_path == scene:
 			break
 	print("ARCHBUILDER_OPEN_MS %d" % (Time.get_ticks_msec() - t0))
+	if view.begins_with("auto"):
+		# As a user opens it: no prepared camera, no selection; the plugin frames it.
+		ei.set_main_screen_editor("3D" if view == "auto" else "2D")
+		for i in 150:
+			await get_tree().process_frame
+		if view == "autofit":
+			plan._sync_view()
+			var z0: float = plan.zoom / PlanView.PX
+			var fitted: bool = await plan.frame_view(true)
+			for i in 30:
+				await get_tree().process_frame
+			plan._sync_view()
+			print("ARCHBUILDER_FIT2D ok=%s zoom %.3f -> %.3f" % [str(fitted), z0, plan.zoom / PlanView.PX])
+		var cam := ei.get_editor_viewport_3d(0).get_camera_3d()
+		var s3: Node3D = plan.find_structure()
+		var box := structure_aabb(s3) if s3 else AABB()
+		var looking := s3 != null and structure_in_view(s3) and cam != null and box.size != Vector3.ZERO
+		await RenderingServer.frame_post_draw
+		var shot := ei.get_base_control().get_viewport().get_texture().get_image()
+		shot.convert(Image.FORMAT_RGB8)
+		var e := shot.save_jpg(ProjectSettings.globalize_path(out), 0.86)
+		print("ARCHBUILDER_EDITOR_CAPTURE %s %s view=%s centre_in_3d_view=%s plan_in_2d_view=%s" % [out, error_string(e), view, str(looking), str(plan.plan_in_view())])
+		get_tree().quit()
+		return
 	var root := ei.get_edited_scene_root()
 	var target: Node = root
 	if root:

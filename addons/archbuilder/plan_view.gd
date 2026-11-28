@@ -11,33 +11,42 @@ extends Node
 ## values (undoable) and the 3D view rebuilds.
 ##
 ## Mouse: left = select / drag / draw / box select · wheel, middle drag = Godot zoom and pan
-## Keys: V W F D N C A L S T B K M = tools · Del = delete · R / Shift+R = rotate 90°
+## Keys: V W F D N C A L S T B K M O = tools · Del = delete · R / Shift+R = rotate 90°
 ##       Ctrl+D = duplicate · Ctrl+click = add / remove a vertex or opening
 ##       Esc = stop drawing · G = toggle snapping · Alt while dragging = no snapping
+##       arrows = nudge one grid step (Shift ×4) · Home = frame the plan · F1 = help card
+## Feedback: hovered handles grow and name themselves, a ring marks a snap to another
+## piece's snap point, selected pieces show their size, and the help card (piece_help.gd)
+## explains the current tool or the selected piece.
 
 const Ops := preload("res://addons/archbuilder/structure_ops.gd")
 const Piece := preload("res://scenes/components/structure/StructurePiece3D.gd")
 const Queue := preload("res://scenes/components/structure/StructureRebuildQueue.gd")
 const ToolTheme := preload("res://tools/building_construction/ToolTheme.gd")
+const Help := preload("res://addons/archbuilder/piece_help.gd")
 
 ## Canvas pixels per metre in the 2D tab (a 32 m lot fits the default 2D view).
 const PX := 20.0
 
+## [id, label, key, hint, toolbar group]; groups are separated in the 2D toolbar.
 const TOOLS := [
-	["select", "选择", KEY_V, "点选 / 框选 / 拖动构件与手柄"],
-	["wall", "墙", KEY_W, "单击起点，再单击下一点连续画墙；Esc 或右键结束"],
-	["floor", "地面", KEY_F, "拖出矩形地面；Ctrl+单击边加顶点"],
-	["door", "门", KEY_D, "单击墙体放一扇门（0.9 × 2.1 m）"],
-	["window", "窗", KEY_N, "单击墙体放一扇窗（1.2 m，离地 0.9 m）"],
-	["column", "柱", KEY_C, "单击放柱"],
-	["arch", "拱", KEY_A, "单击两点放拱"],
-	["colonnade", "柱廊", KEY_L, "单击两点放一排柱与拱"],
-	["stair", "楼梯", KEY_S, "单击两点放楼梯（升高 3 m）"],
-	["trigger", "触发器", KEY_T, "拖出触发区域"],
-	["station", "站位", KEY_B, "拖出占位脚印"],
-	["mover", "移动体", KEY_M, "拖出移动体（门、升降台）"],
-	["anchor", "锚点", KEY_K, "单击放锚点"],
+	["select", "选择", KEY_V, "点选 / 框选 / 拖动构件与手柄", 0],
+	["wall", "墙", KEY_W, "单击起点，再单击下一点连续画墙；Esc 或右键结束", 1],
+	["floor", "地面", KEY_F, "拖出矩形地面；Ctrl+单击边加顶点", 1],
+	["stair", "楼梯", KEY_S, "单击两点放楼梯（升高 3 m）", 1],
+	["door", "门", KEY_D, "单击墙体放一扇门（0.9 × 2.1 m）", 1],
+	["window", "窗", KEY_N, "单击墙体放一扇窗（1.2 m，离地 0.9 m）", 1],
+	["column", "柱", KEY_C, "单击放柱", 2],
+	["arch", "拱", KEY_A, "单击两点放拱", 2],
+	["colonnade", "柱廊", KEY_L, "单击两点放一排柱与拱", 2],
+	["trigger", "触发器", KEY_T, "拖出触发区域", 3],
+	["mover", "移动体", KEY_M, "拖出移动体（门、升降台）", 3],
+	["station", "站位", KEY_B, "拖出占位脚印", 3],
+	["anchor", "锚点", KEY_K, "单击放锚点", 3],
+	["note", "注释", KEY_O, "单击放一块注释牌", 3],
 ]
+## Names of plan handles shown when the mouse is over them.
+const HANDLE_NAMES := {&"start": "起点", &"end": "终点", &"radius": "半径", &"corner": "角点"}
 const COLORS := {
 	"floor": [Color(0.27, 0.31, 0.37, 0.9), Color(0.45, 0.52, 0.6)],
 	"wall": [Color(0.82, 0.84, 0.88), Color(0.95, 0.96, 0.98)],
@@ -47,11 +56,13 @@ const COLORS := {
 	"trigger": [Color(0.3, 0.95, 0.55, 0.14), Color(0.35, 0.95, 0.6)],
 	"station": [Color(1.0, 0.55, 0.2, 0.18), Color(1.0, 0.62, 0.3)],
 	"mover": [Color(0.7, 0.45, 1.0, 0.18), Color(0.78, 0.6, 1.0)],
+	"note": [Color(0.93, 0.9, 0.82, 0.9), Color(1.0, 0.7, 0.28)],
+	"demo": [Color(1.0, 0.86, 0.55, 0.5), Color(1.0, 0.86, 0.55)],
 	"assembly": [Color(0, 0, 0, 0), Color(0.55, 0.85, 0.95)],
 	"piece": [Color(0.5, 0.56, 0.66, 0.35), Color(0.62, 0.68, 0.78)],
 	"generic": [Color(0.6, 0.6, 0.6, 0.12), Color(0.6, 0.6, 0.6)],
 }
-const DRAW_ORDER := ["floor", "generic", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger"]
+const DRAW_ORDER := ["floor", "generic", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "note", "demo"]
 const ACCENT := Color(1.0, 0.7, 0.28)
 const BACKDROP := Color(0.115, 0.125, 0.145)
 
@@ -61,6 +72,12 @@ var structure: Node3D
 var toolbar: HBoxContainer
 var grid_menu: OptionButton
 var snap_box: CheckBox
+var help_button: Button
+## The help card in the plan's top-left corner (F1 / the "帮助" button).
+var show_help := true
+var hover_handle := {}
+## Plan point the cursor snapped to on another piece (drawn as a ring), else null.
+var snapped_to = null
 var tool_buttons := {}
 var tool := "select"
 var snap := true
@@ -101,7 +118,11 @@ func _build_toolbar() -> HBoxContainer:
 	title.add_theme_color_override("font_color", ToolTheme.MUTED)
 	bar.add_child(title)
 	var group := ButtonGroup.new()
+	var last_group := 0
 	for t in TOOLS:
+		if t[4] != last_group:
+			bar.add_child(VSeparator.new())
+			last_group = t[4]
 		var b := Button.new()
 		b.text = t[1]
 		b.flat = true
@@ -133,6 +154,25 @@ func _build_toolbar() -> HBoxContainer:
 	snap_box.focus_mode = Control.FOCUS_NONE
 	snap_box.toggled.connect(func(on): snap = on; redraw())
 	bar.add_child(snap_box)
+	bar.add_child(VSeparator.new())
+	var fit := Button.new()
+	fit.text = "适配"
+	fit.flat = true
+	fit.focus_mode = Control.FOCUS_NONE
+	fit.tooltip_text = "适配视图
+让整张平面图铺满 2D 视口（Home 键：有选中时只框选中的构件）"
+	fit.pressed.connect(frame_view.bind(true))
+	bar.add_child(fit)
+	help_button = Button.new()
+	help_button.text = "帮助"
+	help_button.flat = true
+	help_button.toggle_mode = true
+	help_button.button_pressed = show_help
+	help_button.focus_mode = Control.FOCUS_NONE
+	help_button.tooltip_text = "帮助卡（F1）
+左上角说明当前工具的步骤，或选中构件的手柄、快捷键和常用参数"
+	help_button.toggled.connect(func(on): show_help = on; redraw())
+	bar.add_child(help_button)
 	return bar
 
 func set_tool(id: String) -> void:
@@ -194,7 +234,7 @@ func refresh() -> void:
 	if toolbar:
 		toolbar.visible = structure != null
 	_collect()
-	selected = selected.filter(func(n): return is_instance_valid(n) and n.is_inside_tree())
+	selected = selected.filter(func(n): return is_instance_valid(n) and n.is_inside_tree() and n != structure)
 	redraw()
 
 func grid() -> float:
@@ -226,6 +266,10 @@ func _collect() -> void:
 			item.handles = n.plan_handles()
 			if item.kind == "trigger":
 				item.label = n.resolved_id()
+			elif item.kind in ["note", "demo"]:
+				item.label = n.plan_label()
+		elif n is DirectionalLight3D or n is WorldEnvironment:
+			continue  # lights the whole level: no place on the plan
 		elif (n.get_script() != null or n is VisualInstance3D) and not _has_authored_children(n):
 			item.kind = "generic"
 			item.outline = _generic_outline(n)
@@ -312,11 +356,19 @@ func snap_targets(exclude: Array) -> PackedVector2Array:
 			out.append(_plan_of(it.node))
 	return out
 
-## Snap a plan point: snap points within 10 px win, else the grid.
+## Snap a plan point: snap points within 10 px win, else the grid. A snap to another
+## piece's snap point is remembered in `snapped_to` (drawn as a ring).
 func _snap_plan(p: Vector2, exclude: Array = []) -> Vector2:
+	snapped_to = null
 	if not snap or Input.is_key_pressed(KEY_ALT):
 		return p
-	return Piece.snap_point(p, grid(), snap_targets(exclude), 10.0 / zoom)
+	var targets := snap_targets(exclude)
+	var q := Piece.snap_point(p, grid(), targets, 10.0 / zoom)
+	for t in targets:
+		if t.is_equal_approx(q):
+			snapped_to = q
+			break
+	return q
 
 ## Plan bounds in metres (for framing the 2D view).
 func bounds() -> Rect2:
@@ -327,6 +379,60 @@ func bounds() -> Rect2:
 			box = Rect2(p, Vector2.ZERO) if first else box.expand(p)
 			first = false
 	return box
+
+func _selection_bounds() -> Rect2:
+	var box := Rect2()
+	var first := true
+	for n in selected:
+		for p in _item_of(n).get("outline", PackedVector2Array()):
+			box = Rect2(p, Vector2.ZERO) if first else box.expand(p)
+			first = false
+	return box
+
+## Fit the plan (or the selection) into Godot's 2D view: Home / the "适配" button.
+## Godot exposes no view setter: the zoom goes through its zoom widget (as if its buttons
+## were pressed), the centre through CanvasItemEditor.center_at.
+func frame_view(whole := false) -> bool:
+	var box := _selection_bounds() if not selected.is_empty() and not whole else bounds()
+	if items.is_empty():
+		return false
+	box = box.grow(maxf(1.0, maxf(box.size.x, box.size.y) * 0.08))
+	var vp := EditorInterface.get_editor_viewport_2d()
+	var cie := canvas_item_editor()
+	if vp == null or cie == null:
+		return false
+	var view: Vector2 = (vp.get_parent() as Control).size
+	if view.x < 100.0 or view.y < 100.0:
+		return false  # the 2D view is not laid out yet
+	var z := clampf(minf(view.x / (box.size.x * PX), view.y / (box.size.y * PX)), 0.05, 6.0)
+	var widgets := cie.find_children("*", "EditorZoomWidget", true, false)
+	if not widgets.is_empty():
+		var zw: Node = widgets[0]
+		if zw.has_method("set_zoom"):
+			zw.set_zoom(z)
+		zw.emit_signal("zoom_changed", z)
+	# The zoom lands on the next frame; centre after it (centring first would be undone).
+	await get_tree().process_frame
+	cie.center_at(box.get_center() * PX)
+	await get_tree().process_frame
+	cie.center_at(box.get_center() * PX)
+	redraw()
+	return true
+
+## Whether the plan is (mostly) inside the visible 2D view.
+func plan_in_view() -> bool:
+	if items.is_empty() or canvas == null:
+		return true
+	_sync_view()
+	var b := bounds()
+	var r := Rect2(to_screen(b.position), Vector2.ZERO).expand(to_screen(b.end))
+	var shown := r.intersection(Rect2(Vector2.ZERO, canvas.size))
+	return r.get_area() > 0.0 and shown.get_area() > r.get_area() * 0.5 and r.size.x > 120.0
+
+## Godot's 2D editor (the CanvasItemEditor control inside the 2D main screen).
+static func canvas_item_editor() -> Control:
+	var found := EditorInterface.get_base_control().find_children("*", "CanvasItemEditor", true, false)
+	return found[0] if not found.is_empty() else null
 
 # ── selection ─────────────────────────────────────────────────────────────────
 
@@ -378,7 +484,7 @@ func stay_in_2d() -> void:
 		hold_2d_until = Time.get_ticks_msec() + 400
 
 func _from_editor_selection() -> void:
-	selected = EditorInterface.get_selection().get_selected_nodes().filter(func(n): return n != structure)
+	selected = EditorInterface.get_selection().get_selected_nodes().filter(func(n): return n != structure and not (n is LevelStructure3D))
 	_dirty = true
 
 # ── input (from EditorPlugin._forward_canvas_gui_input) ────────────────────────
@@ -404,6 +510,9 @@ func input(event: InputEvent) -> bool:
 					_collect()
 			"":
 				hover = _pick(event.position).get("node")
+				hover_handle = _pick_handle(event.position)
+				if tool != "select":
+					_snap_plan(cursor)
 		redraw()
 		return not drag.is_empty()
 	if event is InputEventMouseButton:
@@ -472,6 +581,8 @@ func _press(mb: InputEventMouseButton) -> void:
 			_after_create(ops.add_column(structure, _snap_plan(p)))
 		"anchor":
 			_after_create(ops.add_anchor(structure, _snap_plan(p)))
+		"note":
+			_after_create(ops.add_note(structure, _snap_plan(p)))
 		"door", "window":
 			var wall := _nearest_wall(p)
 			if wall == null:
@@ -572,6 +683,14 @@ func _key(event: InputEventKey) -> bool:
 		_rotate(-PI * 0.5 if event.shift_pressed else PI * 0.5)
 	elif event.keycode == KEY_G and not event.ctrl_pressed:
 		snap_box.button_pressed = not snap_box.button_pressed
+	elif event.keycode == KEY_F1:
+		help_button.button_pressed = not help_button.button_pressed
+	elif event.keycode == KEY_HOME:
+		frame_view()
+	elif event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and not event.ctrl_pressed:
+		if selected.is_empty():
+			return false
+		nudge({KEY_LEFT: Vector2.LEFT, KEY_RIGHT: Vector2.RIGHT, KEY_UP: Vector2.UP, KEY_DOWN: Vector2.DOWN}[event.keycode] * grid() * (4.0 if event.shift_pressed else 1.0))
 	else:
 		for t in TOOLS:
 			if event.keycode == t[2] and not event.ctrl_pressed and not event.alt_pressed:
@@ -581,6 +700,13 @@ func _key(event: InputEventKey) -> bool:
 	_dirty = true
 	redraw()
 	return true
+
+## Move the selection by a plan offset (arrow keys), one undo step.
+func nudge(d: Vector2) -> void:
+	var before: Array = selected.map(func(n): return Ops.snapshot(n))
+	for n in selected:
+		Ops.move_plan(structure, n, d)
+	ops.commit("微移 %d 个构件" % selected.size(), selected.duplicate(), before)
 
 func _rotate(angle: float) -> void:
 	if selected.is_empty():
@@ -619,15 +745,24 @@ func draw(overlay: Control) -> void:
 			continue
 		if it.outline.size() >= 2:
 			_poly_line(it.outline, ACCENT, 2.0)
+		_draw_dimensions(it)
 		for h in it.handles:
 			var s := to_screen(h.position)
-			canvas.draw_rect(Rect2(s - Vector2(5, 5), Vector2(10, 10)), Color(0.1, 0.1, 0.12))
-			canvas.draw_rect(Rect2(s - Vector2(4, 4), Vector2(8, 8)), ACCENT)
+			var hot: bool = (hover_handle.get("node") == n and hover_handle.get("id") == h.id) or (drag.get("mode") == "handle" and drag.node == n and drag.id == h.id)
+			var r := 7.0 if hot else 5.0
+			canvas.draw_rect(Rect2(s - Vector2(r, r), Vector2(r, r) * 2.0), Color(0.1, 0.1, 0.12))
+			canvas.draw_rect(Rect2(s - Vector2(r - 1, r - 1), Vector2(r - 1, r - 1) * 2.0), Color.WHITE if hot else ACCENT)
+			if hot:
+				_tag(s + Vector2(10, -10), _handle_name(n, h.id))
 	if hover != null and is_instance_valid(hover) and not (hover in selected):
 		var it := _item_of(hover)
 		if not it.is_empty() and it.outline.size() >= 2:
 			_poly_line(it.outline, Color(1, 1, 1, 0.55), 1.0)
 	_draw_previews()
+	if snapped_to != null and (tool != "select" or not drag.is_empty()):
+		canvas.draw_arc(to_screen(snapped_to), 9.0, 0, TAU, 24, Color(0.45, 0.95, 1.0), 2.0)
+	if show_help:
+		_draw_help()
 	_draw_status()
 
 func _draw_grid() -> void:
@@ -676,7 +811,7 @@ func _draw_item(it: Dictionary) -> void:
 		for p in pts:
 			centre += p
 		centre /= float(pts.size())
-		canvas.draw_string(canvas.get_theme_default_font(), centre + Vector2(-20, 4), str(it.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.75))
+		canvas.draw_string(canvas.get_theme_default_font(), centre + Vector2(-20, 4), str(it.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.12, 0.1, 0.08) if it.kind == "note" else Color(1, 1, 1, 0.75))
 
 func _draw_openings(wall: Node3D) -> void:
 	var a: Vector2 = wall.to_plan(wall.start_point)
@@ -743,6 +878,97 @@ func _draw_status() -> void:
 	var pos := Vector2(28, canvas.size.y - 12)
 	canvas.draw_rect(Rect2(pos + Vector2(-6, -16), Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12, 22)), Color(0, 0, 0, 0.55))
 	canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.85, 0.87, 0.9))
+
+func _handle_name(node: Node, id: StringName) -> String:
+	var s := str(id)
+	if HANDLE_NAMES.has(id):
+		return HANDLE_NAMES[id]
+	if s.begins_with("op"):
+		var i := s.trim_prefix("op").to_int()
+		var op: Dictionary = node.openings[i] if "openings" in node and i < node.openings.size() else {}
+		return "%s %d（Ctrl+单击删除）" % ["门" if float(op.get("bottom", 0)) <= 0.01 else "窗", i + 1]
+	if s.begins_with("v"):
+		return "顶点 %d（Ctrl+单击删除）" % (s.trim_prefix("v").to_int() + 1)
+	return s
+
+## Size readout of a selected piece: span length, radius or footprint.
+func _draw_dimensions(it: Dictionary) -> void:
+	var n: Node = it.node
+	var text := ""
+	var at := Vector2.ZERO
+	if "start_point" in n and "end_point" in n and n.has_method("to_plan"):
+		var a: Vector2 = n.to_plan(n.start_point)
+		var b: Vector2 = n.to_plan(n.end_point)
+		var off := (b - a).orthogonal().normalized() * (16.0 / zoom)
+		canvas.draw_line(to_screen(a + off), to_screen(b + off), Color(ACCENT, 0.8), 1.0)
+		for p in [a, b]:
+			canvas.draw_line(to_screen(p + off * 0.5), to_screen(p + off * 1.5), Color(ACCENT, 0.8), 1.0)
+		text = "%.2f m" % a.distance_to(b)
+		if it.kind == "colonnade":
+			text += " · %d 跨" % int(n.bays)
+		elif it.kind == "stair":
+			text += " · 升 %.2f m" % absf(float(n.end_point.y - n.start_point.y))
+		at = to_screen((a + b) * 0.5 + off * 1.8)
+	elif it.kind == "column":
+		text = "r %.2f m" % float(n.radius)
+		at = to_screen(_plan_of(n)) + Vector2(0, 22)
+	elif it.outline.size() >= 3:
+		var box := Rect2(it.outline[0], Vector2.ZERO)
+		for p in it.outline:
+			box = box.expand(p)
+		text = "%.2f × %.2f m" % [box.size.x, box.size.y]
+		at = to_screen(Vector2(box.get_center().x, box.end.y)) + Vector2(0, 18)
+	if text != "":
+		_tag(at, text, true)
+
+## Small dark label with accent text.
+func _tag(at: Vector2, text: String, centred := false) -> void:
+	var font := canvas.get_theme_default_font()
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var pos := at - Vector2(w * 0.5, 0) if centred else at
+	canvas.draw_rect(Rect2(pos + Vector2(-4, -13), Vector2(w + 8, 18)), Color(0, 0, 0, 0.7))
+	canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ACCENT)
+
+## Help card: the selected piece's handles, keys and parameters, else the current tool's steps.
+func help_lines() -> Array:
+	var out: Array = []  # [text, is_heading]
+	if selected.size() == 1 and tool == "select" and is_instance_valid(selected[0]):
+		var h := Help.of(Help.kind_of(selected[0]))
+		out.append(["%s · %s" % [h.name, selected[0].name], true])
+		out.append([h.what, false])
+		for line in h.handles:
+			out.append(["  " + line, false])
+		for line in h.keys:
+			out.append(["  " + line, false])
+		out.append(["  检视器：" + "、".join(h.params.slice(0, 4)), false])
+	else:
+		var label := ""
+		for t in TOOLS:
+			if t[0] == tool:
+				label = "%s 工具（%s）" % [t[1], OS.get_keycode_string(t[2])]
+		out.append([label, true])
+		for line in Help.TOOL_STEPS.get(tool, []):
+			out.append(["  " + line, false])
+		if tool == "select":
+			out.append(["  Del 删除 · Ctrl+D 复制 · R 旋转 90° · G 吸附 · Home 适配 · F1 隐藏本卡", false])
+		else:
+			out.append(["  按住 Alt 不吸附 · 青色圆圈 = 吸到了其他构件 · Esc 回到选择", false])
+	return out
+
+func _draw_help() -> void:
+	var font := canvas.get_theme_default_font()
+	var lines := help_lines()
+	var h := 12.0 + lines.size() * 18.0
+	var w := 0.0
+	for l in lines:
+		w = maxf(w, font.get_string_size(l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if l[1] else 12).x)
+	var origin := Vector2(28, canvas.size.y - 40 - h)  # bottom-left, above the status line
+	canvas.draw_rect(Rect2(origin, Vector2(w + 24, h)), Color(0.07, 0.075, 0.09, 0.86))
+	canvas.draw_rect(Rect2(origin, Vector2(3, h)), ACCENT)
+	var y := origin.y + 20.0
+	for l in lines:
+		canvas.draw_string(font, Vector2(origin.x + 14, y), l[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if l[1] else 12, ACCENT if l[1] else Color(0.86, 0.88, 0.92))
+		y += 18.0
 
 func _poly_line(outline: PackedVector2Array, color: Color, width: float) -> void:
 	var pts := PackedVector2Array()

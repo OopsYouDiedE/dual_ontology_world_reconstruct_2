@@ -1,0 +1,968 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/components/structure/LevelStructure3D.gd" id="1_dm3df"]
+[ext_resource type="Script" path="res://tools/building_construction/BuildingConstruction/Floors/SmartFloorZone3D.gd" id="2_dyeri"]
+[ext_resource type="Script" path="res://tools/building_construction/BuildingConstruction/Walls/SmartWall3D.gd" id="3_awtmv"]
+[ext_resource type="Script" path="res://scenes/components/structure/LevelNote3D.gd" id="4_p1a68"]
+[ext_resource type="Script" path="res://tools/building_construction/gallery/GalleryVisitor.gd" id="5_dqh03"]
+[ext_resource type="Script" path="res://scenes/components/structure/LevelAnchor3D.gd" id="6_gtxji"]
+[ext_resource type="Script" path="res://tools/building_construction/gallery/GalleryDemo3D.gd" id="7_7kpuc"]
+[ext_resource type="Script" path="res://scenes/components/structure/StructureColumn3D.gd" id="8_faoe5"]
+[ext_resource type="Script" path="res://scenes/components/structure/StructureArch3D.gd" id="9_h04rj"]
+[ext_resource type="Script" path="res://scenes/components/structure/Colonnade3D.gd" id="10_mns8n"]
+[ext_resource type="Script" path="res://scenes/components/structure/StructureAssembly3D.gd" id="11_6pcj5"]
+[ext_resource type="Script" path="res://tools/building_construction/BuildingConstruction/Stairs/SmartStair3D.gd" id="12_dg5lj"]
+[ext_resource type="Script" path="res://scenes/components/structure/LevelMover3D.gd" id="13_bfjde"]
+[ext_resource type="Script" path="res://scenes/components/structure/LevelTrigger3D.gd" id="14_3yjmq"]
+[ext_resource type="Script" path="res://scenes/components/structure/actions/LevelAction.gd" id="15_0vhdw"]
+[ext_resource type="Script" path="res://scenes/components/structure/actions/MoverAction.gd" id="16_8nly8"]
+[ext_resource type="Script" path="res://scenes/components/structure/actions/SetPropertyAction.gd" id="17_23k7e"]
+[ext_resource type="Script" path="res://scenes/components/structure/LevelStation3D.gd" id="18_8bt3b"]
+
+[sub_resource type="Environment" id="Environment_mipy2"]
+background_mode = 1
+background_color = Color(0.58, 0.66, 0.74, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.74, 0.8, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+ssao_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kg8ce"]
+albedo_color = Color(0.36, 0.37, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d3r23"]
+albedo_color = Color(0.5, 0.2, 0.17, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_khte6"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_74me5"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oi2x8"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wi6n6"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oxbqb"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eootm"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4c0u8"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flkfd"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4kbwg"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8dsgl"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j7k0n"]
+albedo_color = Color(0.3, 0.33, 0.4, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vac40"]
+albedo_color = Color(0.18, 0.17, 0.16, 1)
+metallic = 0.7
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_mx6u4"]
+size = Vector3(1.6, 2.7, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_67711"]
+size = Vector3(1.6, 2.7, 0.1)
+
+[sub_resource type="Resource" id="Resource_r46f1"]
+script = ExtResource("16_8nly8")
+mover = NodePath("../../Movers/Gate")
+command = 0
+
+[sub_resource type="Resource" id="Resource_ct6cs"]
+script = ExtResource("17_23k7e")
+target = NodePath("../../Structure/GateLamp")
+property = "light_energy"
+value = "4.0"
+
+[sub_resource type="Resource" id="Resource_lbg4d"]
+script = ExtResource("16_8nly8")
+mover = NodePath("../../Movers/Gate")
+command = 1
+
+[sub_resource type="Resource" id="Resource_1q7o7"]
+script = ExtResource("17_23k7e")
+target = NodePath("../../Structure/GateLamp")
+property = "light_energy"
+value = "0.3"
+
+[node name="StructureGallery" type="Node3D" unique_id=162050668]
+script = ExtResource("1_dm3df")
+template_id = "structure_gallery"
+room_label = "Structure Gallery"
+lot_size = 64
+
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=1838521159]
+environment = SubResource("Environment_mipy2")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=785362423]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Floors" type="Node3D" parent="." unique_id=942836915]
+
+[node name="GalleryFloor" type="Node3D" parent="Floors" unique_id=1536180897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -2.5)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 65, 0, 65, 26, 0, 26)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_kg8ce")
+
+[node name="Aisle" type="Node3D" parent="Floors" unique_id=2117703585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.02, 9)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 65, 0, 65, 3, 0, 3)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_d3r23")
+
+[node name="Pad_1_1" type="Node3D" parent="Floors" unique_id=88837465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.03, -0.8)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_khte6")
+
+[node name="Pad_1_2" type="Node3D" parent="Floors" unique_id=1042278854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0.03, -0.8)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_74me5")
+
+[node name="Pad_1_3" type="Node3D" parent="Floors" unique_id=1704749569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0.03, -0.8)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_oi2x8")
+
+[node name="Pad_1_4" type="Node3D" parent="Floors" unique_id=1067595751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2, 0.03, -0.8)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_wi6n6")
+
+[node name="Pad_1_5" type="Node3D" parent="Floors" unique_id=1525611855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.2, 0.03, -0.8)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_oxbqb")
+
+[node name="Pad_2_1" type="Node3D" parent="Floors" unique_id=2117452614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.03, 13.2)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_eootm")
+
+[node name="Pad_2_2" type="Node3D" parent="Floors" unique_id=99103128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0.03, 13.2)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_4c0u8")
+
+[node name="Pad_2_3" type="Node3D" parent="Floors" unique_id=644056372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2, 0.03, 13.2)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_flkfd")
+
+[node name="Pad_2_4" type="Node3D" parent="Floors" unique_id=1362365512]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.2, 0.03, 13.2)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_4kbwg")
+
+[node name="Pad_2_5" type="Node3D" parent="Floors" unique_id=1741534466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44.2, 0.03, 13.2)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 9.6, 0, 9.6, 8.8, 0, 8.8)
+floor_thickness = 0.12
+show_grid = false
+floor_material = SubResource("StandardMaterial3D_8dsgl")
+
+[node name="Floor_Shapes" type="Node3D" parent="Floors" unique_id=1160875384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.1, 1)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 6, 0, 6, 2.5, 3, 2.5, 3, 6, 0, 6)
+pattern = 10
+floor_thickness = 0.12
+
+[node name="Floor_Landing" type="Node3D" parent="Floors" unique_id=1052433711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 2.4, 15.5)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 3.5, 0, 3.5, 3, 0, 3)
+pattern = 10
+floor_thickness = 0.12
+show_grid = false
+
+[node name="Floor_Practice" type="Node3D" parent="Floors" unique_id=1637020020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0.08, 14.5)
+script = ExtResource("2_dyeri")
+polygon = PackedVector2Array(0, 0, 6, 0, 6, 5, 0, 5)
+pattern = 10
+floor_thickness = 0.12
+
+[node name="Walls" type="Node3D" parent="." unique_id=1045745571]
+
+[node name="BackWallA" type="Node3D" parent="Walls" unique_id=392653406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, -1.6)
+script = ExtResource("3_awtmv")
+end_point = Vector3(56, 0, 0)
+wall_height = 4.5
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+wall_material = SubResource("StandardMaterial3D_j7k0n")
+
+[node name="BackWallB" type="Node3D" parent="Walls" unique_id=582290429]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 22.6)
+script = ExtResource("3_awtmv")
+end_point = Vector3(56, 0, 0)
+wall_height = 4.5
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+wall_material = SubResource("StandardMaterial3D_j7k0n")
+
+[node name="Wall_Height" type="Node3D" parent="Walls" unique_id=896348090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 1.5)
+script = ExtResource("3_awtmv")
+end_point = Vector3(3.5000002, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_Openings" type="Node3D" parent="Walls" unique_id=1931865565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 5.8)
+script = ExtResource("3_awtmv")
+end_point = Vector3(8, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 1.2,
+"to": 2.1,
+"top": 2.1
+}, {
+"bottom": 0.9,
+"from": 3.6,
+"to": 4.8,
+"top": 2.1
+}])
+
+[node name="Wall_CornerA" type="Node3D" parent="Walls" unique_id=418335639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 1)
+script = ExtResource("3_awtmv")
+end_point = Vector3(3.2000003, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_CornerB" type="Node3D" parent="Walls" unique_id=1927174935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, 1)
+script = ExtResource("3_awtmv")
+end_point = Vector3(0, 0, 3)
+wall_height = 2.75
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_Gate" type="Node3D" parent="Walls" unique_id=323077573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, 0, 17)
+script = ExtResource("3_awtmv")
+end_point = Vector3(8.400002, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 3.6,
+"to": 5.2,
+"top": 2.7
+}])
+
+[node name="Practice_Front" type="Node3D" parent="Walls" unique_id=2093780938]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 14.5)
+script = ExtResource("3_awtmv")
+end_point = Vector3(6, 0, 0)
+wall_height = 1.2
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 2.5,
+"to": 3.5,
+"top": 1.2
+}])
+
+[node name="Practice_Right" type="Node3D" parent="Walls" unique_id=151826385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 14.5)
+script = ExtResource("3_awtmv")
+end_point = Vector3(0, 0, 5)
+wall_height = 1.2
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Practice_Back" type="Node3D" parent="Walls" unique_id=1551484521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 19.5)
+script = ExtResource("3_awtmv")
+end_point = Vector3(-6, 0, 0)
+wall_height = 1.2
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Practice_Left" type="Node3D" parent="Walls" unique_id=861250034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 19.5)
+script = ExtResource("3_awtmv")
+end_point = Vector3(0, 0, -5)
+wall_height = 1.2
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Plaques" type="Node3D" parent="." unique_id=243368761]
+
+[node name="Plaque_0" type="Node3D" parent="Plaques" unique_id=430083045 groups=["gallery_plaque"]]
+transform = Transform3D(0.4794255, 0, -0.8775826, 0, 1, 0, 0.8775826, 0, 0.4794255, -4, 0, 9)
+script = ExtResource("4_p1a68")
+number = "0"
+title = "演示长廊：关卡结构构件"
+body = "每个编号展台演示一种构件：左右两排，各有样例和一个会动的演示。
+编辑器里：直接点构件拖它的 ■ 手柄；切到 2D 标签看平面（F1 帮助卡）。
+运行（F6）：WASD 走动，走近展台按 E 切换演示，数字键 1–9 / 0 跳到展台。
+上排 1.x：墙、地面、柱、拱、柱廊；下排 2.x：楼梯、结构组、触发器、站位、平面。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(-7, 0, 10.5)
+metadata/view_to = Vector3(10, 1, 10.5)
+
+[node name="Plaque_1_1" type="Node3D" parent="Plaques" unique_id=604055602 groups=["gallery_plaque"]]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, 1.1, 0, 8.4)
+script = ExtResource("4_p1a68")
+number = "1.1"
+title = "墙与门窗"
+body = "选中墙：两端 ■ 拖动改长度和方向，靠近别的墙端或柱心会吸上。
+2D 里用 D / N 单击墙放门 / 窗；墙中的洞口手柄沿墙滑动，Ctrl+单击删除。
+检视器：wall_height 墙高、wall_thickness 墙厚、openings 门窗表。
+演示：左墙来回改墙高；长墙轮换门窗组合；右侧两墙在柱心相接。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(4.1, 0, 12.6)
+metadata/view_to = Vector3(5, 1.25, 3)
+
+[node name="Plaque_1_2" type="Node3D" parent="Plaques" unique_id=981973729 groups=["gallery_plaque"]]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, 12.1, 0, 8.4)
+script = ExtResource("4_p1a68")
+number = "1.2"
+title = "地面"
+body = "选中地面：每个顶点都有 ■ 手柄，拖动改形状。
+2D 里 F 工具拖出矩形；Ctrl+单击边加顶点，Ctrl+单击顶点删除。
+检视器：polygon 顶点、floor_thickness 厚度、pattern 花纹。
+地面决定可走的格子；演示：同一块地面轮换矩形、L 形、六边形。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(15.1, 0, 12.6)
+metadata/view_to = Vector3(16, 1.25, 3)
+
+[node name="Plaque_1_3" type="Node3D" parent="Plaques" unique_id=436834449 groups=["gallery_plaque"]]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, 23.1, 0, 8.4)
+script = ExtResource("4_p1a68")
+number = "1.3"
+title = "柱"
+body = "柱础 + 柱身 + 柱头，带碰撞；圆心是墙、拱、柱廊的吸附点。
+选中柱：半径 ■ 手柄拖动改粗细；2D 里 C 工具单击放柱。
+检视器：style 圆 / 方 / 八角 / 束柱、radius、height、柱础与柱头高。
+后排四种样式；前左轮换样式，前右拆开看三段组成。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(26.1, 0, 12.6)
+metadata/view_to = Vector3(27, 1.25, 3)
+
+[node name="Plaque_1_4" type="Node3D" parent="Plaques" unique_id=1357561194 groups=["gallery_plaque"]]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, 34.1, 0, 8.4)
+script = ExtResource("4_p1a68")
+number = "1.4"
+title = "拱"
+body = "两点之间的拱，可带门柱和拱肩填充；两端 ■ 拖动改跨度，常吸到柱心。
+2D 里 A 工具单击两个支点放拱。
+检视器：profile 剖面、spring_height 起拱高、rise 矢高、band 拱圈、fill_to 填充。
+后排四种剖面；前左来回扫动矢高，前右轮换剖面。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(37.1, 0, 12.6)
+metadata/view_to = Vector3(38, 1.25, 3)
+
+[node name="Plaque_1_5" type="Node3D" parent="Plaques" unique_id=169335194 groups=["gallery_plaque"]]
+transform = Transform3D(0.9393727, 0, 0.3428978, 0, 1, 0, -0.3428978, 0, 0.9393727, 45.1, 0, 8.4)
+script = ExtResource("4_p1a68")
+number = "1.5"
+title = "柱廊"
+body = "一个节点生成一排柱和拱；两端 ■ 拖动改总长，开间自动均分，每根柱心都是吸附点。
+2D 里 L 工具单击两点放柱廊（约 2.5 m 一跨）。
+检视器：bays 开间、柱样式 / 半径 / 高、拱剖面、rise_ratio 矢高比。
+后排轮换开间数；前排把柱廊拆开，看它由哪些柱和拱组成。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(48.1, 0, 12.6)
+metadata/view_to = Vector3(49, 1.25, 3)
+
+[node name="Plaque_2_1" type="Node3D" parent="Plaques" unique_id=349910409 groups=["gallery_plaque"]]
+transform = Transform3D(-0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, -0.9393727, 8.9, 0, 12.6)
+script = ExtResource("4_p1a68")
+number = "2.1"
+title = "楼梯"
+body = "从起点到终点的直跑楼梯，踏步按标准步高自动分；两端 ■ 在平面上拖动，高度保持。
+2D 里 S 工具单击楼梯底、再单击楼梯顶（默认升高 3 m）。
+检视器：start_point / end_point（y 是高度）、stair_width、standard_step_height。
+演示：轮换楼梯宽度；可以走上去，平台由四根柱撑着。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(5.9, 0, 8.4)
+metadata/view_to = Vector3(5, 1.25, 17.5)
+
+[node name="Plaque_2_2" type="Node3D" parent="Plaques" unique_id=42777120 groups=["gallery_plaque"]]
+transform = Transform3D(-0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, -0.9393727, 19.9, 0, 12.6)
+script = ExtResource("4_p1a68")
+number = "2.2"
+title = "结构组与暴露参数"
+body = "多选几件构件，在「关卡结构」面板点「组合选中」，它们就成了一个结构组。
+面板里挑成员和属性「暴露」，结构组检视器出现「参数/名字」：一个值驱动所有绑定的成员。
+「存为组件场景」保存成 .tscn，可以到处复用，每个实例有自己的参数值。
+演示：「参数/高度」同时驱动两根柱高和拱的起拱高。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(16.9, 0, 8.4)
+metadata/view_to = Vector3(16, 1.25, 17.5)
+
+[node name="Plaque_2_3" type="Node3D" parent="Plaques" unique_id=451479138 groups=["gallery_plaque"]]
+transform = Transform3D(-0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, -0.9393727, 30.9, 0, 12.6)
+script = ExtResource("4_p1a68")
+number = "2.3"
+title = "触发器与移动体"
+body = "绿色区域是触发器：走进去时按顺序执行动作——打开闸门（MoverAction）、点亮灯（SetPropertyAction）。
+闸门是移动体：它下面的节点在静止与打开姿态之间移动；检视器 preview 滑条可在编辑器里预览。
+2D 里 T 工具拖出触发区，M 工具拖出移动体；动作在检视器 actions 里加。
+运行时走进绿区看闸门升起，穿过门洞离开时闸门落下。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(27.9, 0, 8.4)
+metadata/view_to = Vector3(27, 1.25, 17.5)
+
+[node name="Plaque_2_4" type="Node3D" parent="Plaques" unique_id=1699876945 groups=["gallery_plaque"]]
+transform = Transform3D(-0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, -0.9393727, 41.9, 0, 12.6)
+script = ExtResource("4_p1a68")
+number = "2.4"
+title = "站位与锚点"
+body = "站位是家具、灯、门柱占的地：被占的格子在玩法里不算空地；角点 ■ 拖动改占地。
+锚点（黄色菱形）是出生点、讲台、出口等玩法位置，关卡代码按 anchor_id 读取。
+两者运行时都看不见：在编辑器 3D 里是半透明盒子和标记，在 2D 平面里是橙色和黄色。
+2D 里 B 工具拖出站位，K 工具单击放锚点。演示：轮换站位占地。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(38.9, 0, 8.4)
+metadata/view_to = Vector3(38, 1.25, 17.5)
+
+[node name="Plaque_2_5" type="Node3D" parent="Plaques" unique_id=900182659 groups=["gallery_plaque"]]
+transform = Transform3D(-0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, -0.9393727, 52.9, 0, 12.6)
+script = ExtResource("4_p1a68")
+number = "2.5"
+title = "2D 平面与注释牌"
+body = "切到 Godot 的 2D 标签：这个长廊的平面图画在 2D 视口上，可以直接画、拖、框选。
+工具栏「关卡平面」：选择 V、墙 W、地面 F、门 D、窗 N、柱 C、拱 A、柱廊 L……
+F1 开关帮助卡（说明当前工具或选中构件）、Home 适配视图、方向键微移、R 旋转 90°。
+注释牌（O 工具）写在关卡里，平面上显示标题。后面这间小屋留给你练手。"
+plaque_size = Vector2(2.1, 1.25)
+show_in_game = true
+metadata/view_from = Vector3(49.9, 0, 8.4)
+metadata/view_to = Vector3(49, 1.25, 17.5)
+
+[node name="Visitor" type="CharacterBody3D" parent="." unique_id=1133664721]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -7, 0, 10.5)
+script = ExtResource("5_dqh03")
+
+[node name="Anchors" type="Node3D" parent="." unique_id=905352867]
+
+[node name="Spawn" type="Marker3D" parent="Anchors" unique_id=1321503840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0, 10.5)
+script = ExtResource("6_gtxji")
+anchor_id = "spawn"
+role = "spawn"
+
+[node name="Anchor_lectern" type="Marker3D" parent="Anchors" unique_id=628867019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 19.5)
+script = ExtResource("6_gtxji")
+anchor_id = "lectern"
+role = "lectern"
+
+[node name="Anchor_pendulum" type="Marker3D" parent="Anchors" unique_id=708651775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 0, 19.5)
+script = ExtResource("6_gtxji")
+anchor_id = "pendulum"
+role = "pendulum"
+
+[node name="Anchor_exit" type="Marker3D" parent="Anchors" unique_id=386520175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0, 19.5)
+script = ExtResource("6_gtxji")
+anchor_id = "exit"
+role = "exit"
+
+[node name="Demos" type="Node3D" parent="." unique_id=2043935081]
+
+[node name="Demo_WallHeight" type="Node3D" parent="Demos" unique_id=1745246902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Walls/Wall_Height")
+mode = 1
+property = "wall_height"
+labels = PackedStringArray()
+sweep_from = 1.2
+sweep_to = 4.0
+period = 3.0
+caption = "墙高"
+caption_height = 4.6
+
+[node name="Demo_Openings" type="Node3D" parent="Demos" unique_id=1258842572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 6.3)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Walls/Wall_Openings")
+property = "openings"
+values = [[{
+"bottom": 0.0,
+"from": 1.2,
+"to": 2.1,
+"top": 2.1
+}], [{
+"bottom": 0.0,
+"from": 1.2,
+"to": 2.1,
+"top": 2.1
+}, {
+"bottom": 0.9,
+"from": 3.6,
+"to": 4.8,
+"top": 2.1
+}], [{
+"bottom": 0.0,
+"from": 1.2,
+"to": 2.1,
+"top": 2.1
+}, {
+"bottom": 0.9,
+"from": 3.6,
+"to": 4.8,
+"top": 2.1
+}, {
+"bottom": 0.9,
+"from": 5.8,
+"to": 7.0,
+"top": 2.1
+}], []]
+labels = PackedStringArray("一扇门", "门 + 窗", "门 + 两扇窗", "实墙")
+period = 2.2
+caption = "门窗组合"
+
+[node name="Demo_FloorShape" type="Node3D" parent="Demos" unique_id=200939415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 4)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Floors/Floor_Shapes")
+property = "polygon"
+values = [PackedVector2Array(0, 0, 6, 0, 6, 2.5, 3, 2.5, 3, 6, 0, 6), PackedVector2Array(0, 0, 6, 0, 6, 6, 0, 6), PackedVector2Array(6, 3, 4.5, 5.598076, 1.5, 5.598076, 0, 3, 1.5, 0.4019239, 4.5, 0.4019239)]
+labels = PackedStringArray("L 形（6 个顶点）", "矩形（4 个顶点）", "六边形（6 个顶点）")
+caption = "地面形状"
+caption_height = 2.2
+
+[node name="Demo_ColumnStyle" type="Node3D" parent="Demos" unique_id=287387139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 5.6)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Column_Live")
+property = "style"
+values = [0, 1, 2, 3]
+labels = PackedStringArray("圆柱", "方柱", "八角柱", "束柱")
+period = 1.8
+caption = "柱样式"
+caption_height = 3.8
+
+[node name="Demo_ColumnExplode" type="Node3D" parent="Demos" unique_id=1965127640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 5.6)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Column_Exploded")
+mode = 2
+labels = PackedStringArray()
+spread = 0.7
+caption = "拆解：柱础 / 柱身 / 柱头"
+caption_height = 4.6
+
+[node name="Demo_ArchRise" type="Node3D" parent="Demos" unique_id=1485417038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.4, 0, 5.6)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Arch_Rise")
+mode = 1
+property = "rise"
+labels = PackedStringArray()
+sweep_from = 0.3
+sweep_to = 2.4
+period = 3.0
+caption = "矢高"
+caption_height = 5.0
+
+[node name="Demo_ArchProfile" type="Node3D" parent="Demos" unique_id=1060613476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.4, 0, 5.6)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Arch_Profile")
+property = "profile"
+values = [0, 1, 2, 3]
+labels = PackedStringArray("半圆拱", "尖拱", "弧拱", "平拱")
+period = 2.0
+caption = "拱剖面"
+caption_height = 4.6
+
+[node name="Demo_Bays" type="Node3D" parent="Demos" unique_id=339127159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 1.4)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Colonnade_Bays")
+property = "bays"
+values = [2, 3, 4, 6]
+labels = PackedStringArray("2 跨", "3 跨", "4 跨", "6 跨")
+period = 2.0
+caption = "开间数"
+caption_height = 4.4
+
+[node name="Demo_ColonnadeExplode" type="Node3D" parent="Demos" unique_id=1308797916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 5.4)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Colonnade_Exploded")
+mode = 2
+labels = PackedStringArray()
+spread = 0.9
+caption = "拆解：柱 + 拱"
+caption_height = 5.2
+
+[node name="Demo_StairWidth" type="Node3D" parent="Demos" unique_id=1450959243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 17)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Stairs/Stair")
+property = "stair_width"
+values = [1.0, 1.4, 2.2]
+labels = PackedStringArray("1.0 m", "1.4 m", "2.2 m")
+period = 2.2
+caption = "楼梯宽度"
+caption_height = 4.4
+
+[node name="Demo_PortalHeight" type="Node3D" parent="Demos" unique_id=726925785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 17)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Structure/Portal")
+mode = 1
+property = "参数/高度"
+labels = PackedStringArray()
+sweep_from = 2.0
+sweep_to = 4.4
+period = 3.0
+caption = "结构组参数"
+caption_height = 6.2
+
+[node name="Demo_Footprint" type="Node3D" parent="Demos" unique_id=1893950272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 0, 15.6)
+script = ExtResource("7_7kpuc")
+target = NodePath("../../Stations/Station_Desk")
+property = "footprint"
+values = [Vector2(1.5, 0.8), Vector2(2.4, 1.2), Vector2(1, 1)]
+labels = PackedStringArray("1.5 × 0.8 m", "2.4 × 1.2 m", "1.0 × 1.0 m")
+period = 2.2
+caption = "站位占地"
+caption_height = 2.4
+
+[node name="Structure" type="Node3D" parent="." unique_id=1372664333]
+
+[node name="Column_Corner" type="Node3D" parent="Structure" unique_id=1254029560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, 1)
+script = ExtResource("8_faoe5")
+radius = 0.28
+height = 2.9
+
+[node name="Column_Round" type="Node3D" parent="Structure" unique_id=1320650739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.6, 0, 1.6)
+script = ExtResource("8_faoe5")
+radius = 0.32
+height = 3.2
+
+[node name="Column_Square" type="Node3D" parent="Structure" unique_id=431476249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.85, 0, 1.6)
+script = ExtResource("8_faoe5")
+style = 1
+radius = 0.32
+height = 3.2
+
+[node name="Column_Octagonal" type="Node3D" parent="Structure" unique_id=191771595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.1, 0, 1.6)
+script = ExtResource("8_faoe5")
+style = 2
+radius = 0.32
+height = 3.2
+
+[node name="Column_Clustered" type="Node3D" parent="Structure" unique_id=296886371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.35, 0, 1.6)
+script = ExtResource("8_faoe5")
+style = 3
+radius = 0.32
+height = 3.2
+
+[node name="Column_Live" type="Node3D" parent="Structure" unique_id=1267317216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 5.6)
+script = ExtResource("8_faoe5")
+radius = 0.36
+
+[node name="Column_Exploded" type="Node3D" parent="Structure" unique_id=37336747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 5.6)
+script = ExtResource("8_faoe5")
+style = 3
+radius = 0.36
+
+[node name="Arch_Round" type="Node3D" parent="Structure" unique_id=1602623151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.4, 0, 1.6)
+script = ExtResource("9_h04rj")
+end_point = Vector3(1.9, 0, 0)
+profile = 0
+spring_height = 1.9
+rise = 0.95
+
+[node name="Arch_Pointed" type="Node3D" parent="Structure" unique_id=292660670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.8, 0, 1.6)
+script = ExtResource("9_h04rj")
+end_point = Vector3(1.9, 0, 0)
+spring_height = 1.9
+rise = 0.95
+
+[node name="Arch_Segmental" type="Node3D" parent="Structure" unique_id=531350303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.2, 0, 1.6)
+script = ExtResource("9_h04rj")
+end_point = Vector3(1.9, 0, 0)
+profile = 2
+spring_height = 1.9
+rise = 0.95
+
+[node name="Arch_Flat" type="Node3D" parent="Structure" unique_id=746426507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.6, 0, 1.6)
+script = ExtResource("9_h04rj")
+end_point = Vector3(1.9, 0, 0)
+profile = 3
+spring_height = 1.9
+rise = 0.95
+
+[node name="Arch_Rise" type="Node3D" parent="Structure" unique_id=534989411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.6, 0, 5.6)
+script = ExtResource("9_h04rj")
+end_point = Vector3(3.6, 0, 0)
+spring_height = 2.0
+rise = 1.2
+
+[node name="Arch_Profile" type="Node3D" parent="Structure" unique_id=1268950239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.6, 0, 5.6)
+script = ExtResource("9_h04rj")
+end_point = Vector3(3.6, 0, 0)
+spring_height = 2.0
+rise = 1.6
+
+[node name="Colonnade_Bays" type="Node3D" parent="Structure" unique_id=1420176287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 1.4)
+script = ExtResource("10_mns8n")
+
+[node name="Colonnade_Exploded" type="Node3D" parent="Structure" unique_id=454204001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 5.4)
+script = ExtResource("10_mns8n")
+end_point = Vector3(6, 0, 0)
+bays = 2
+column_style = 3
+
+[node name="Landing_Post" type="Node3D" parent="Structure" unique_id=1869273244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 15.7)
+script = ExtResource("8_faoe5")
+style = 1
+radius = 0.15
+height = 2.28
+
+[node name="Landing_Post2" type="Node3D" parent="Structure" unique_id=1127953470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 15.7)
+script = ExtResource("8_faoe5")
+style = 1
+radius = 0.15
+height = 2.28
+
+[node name="Landing_Post3" type="Node3D" parent="Structure" unique_id=1886881534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 18.3)
+script = ExtResource("8_faoe5")
+style = 1
+radius = 0.15
+height = 2.28
+
+[node name="Landing_Post4" type="Node3D" parent="Structure" unique_id=1314860962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0, 18.3)
+script = ExtResource("8_faoe5")
+style = 1
+radius = 0.15
+height = 2.28
+
+[node name="Portal" type="Node3D" parent="Structure" unique_id=1697701814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 17)
+script = ExtResource("11_6pcj5")
+bindings = {
+"柱半径": PackedStringArray("Left:radius", "Right:radius"),
+"高度": PackedStringArray("Left:height", "Right:height", "Top:spring_height")
+}
+values = {
+"柱半径": 0.3,
+"高度": 3.0
+}
+
+[node name="Left" type="Node3D" parent="Structure/Portal" unique_id=746064872]
+script = ExtResource("8_faoe5")
+radius = 0.3
+
+[node name="Right" type="Node3D" parent="Structure/Portal" unique_id=793780550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0)
+script = ExtResource("8_faoe5")
+radius = 0.3
+
+[node name="Top" type="Node3D" parent="Structure/Portal" unique_id=1017646220]
+script = ExtResource("9_h04rj")
+spring_height = 3.0
+rise = 1.2
+jambs = false
+
+[node name="GateLamp" type="OmniLight3D" parent="Structure" unique_id=1035447862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 3.1, 16.2)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 0.3
+omni_range = 6.0
+
+[node name="Practice_Column" type="Node3D" parent="Structure" unique_id=644802815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49, 0, 17)
+script = ExtResource("8_faoe5")
+height = 1.2
+
+[node name="Stairs" type="Node3D" parent="." unique_id=375296972]
+
+[node name="Stair" type="Node3D" parent="Stairs" unique_id=1315162226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 17)
+script = ExtResource("12_dg5lj")
+end_point = Vector3(4.5, 2.4, 0)
+stair_width = 1.4
+
+[node name="Movers" type="Node3D" parent="." unique_id=867562943]
+
+[node name="Gate" type="Node3D" parent="Movers" unique_id=1343366285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 0, 17)
+script = ExtResource("13_bfjde")
+duration = 1.2
+plan_size = Vector2(1.6, 0.25)
+
+[node name="Bars" type="MeshInstance3D" parent="Movers/Gate" unique_id=884626790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 0)
+material_override = SubResource("StandardMaterial3D_vac40")
+mesh = SubResource("BoxMesh_mx6u4")
+
+[node name="Body" type="StaticBody3D" parent="Movers/Gate/Bars" unique_id=1037339908]
+
+[node name="Shape" type="CollisionShape3D" parent="Movers/Gate/Bars/Body" unique_id=2060905805]
+shape = SubResource("BoxShape3D_67711")
+
+[node name="Triggers" type="Node3D" parent="." unique_id=1115874057]
+
+[node name="Trigger_Enter" type="Node3D" parent="Triggers" unique_id=357206277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 0, 14.9)
+script = ExtResource("14_3yjmq")
+trigger_id = "gallery_trigger_enter"
+size = Vector3(3, 2.2, 3)
+once = false
+show_in_game = true
+actions = Array[ExtResource("15_0vhdw")]([SubResource("Resource_r46f1"), SubResource("Resource_ct6cs")])
+condition = "参观者走进 / 离开闸门前的绿区"
+
+[node name="Trigger_Leave" type="Node3D" parent="Triggers" unique_id=1768427915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.2, 0, 14.9)
+script = ExtResource("14_3yjmq")
+trigger_id = "gallery_trigger_leave"
+how = 1
+size = Vector3(3, 2.2, 3)
+once = false
+actions = Array[ExtResource("15_0vhdw")]([SubResource("Resource_lbg4d"), SubResource("Resource_1q7o7")])
+condition = "参观者走进 / 离开闸门前的绿区"
+
+[node name="Stations" type="Node3D" parent="." unique_id=852799445]
+
+[node name="Station_Desk" type="Node3D" parent="Stations" unique_id=761495092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 0, 15.6)
+script = ExtResource("18_8bt3b")
+footprint = Vector2(1.5, 0.8)
+height = 0.9
+show_in_game = true
+
+[node name="Station_Shelf" type="Node3D" parent="Stations" unique_id=455031797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 15.6)
+script = ExtResource("18_8bt3b")
+footprint = Vector2(2, 1)
+height = 1.8
+show_in_game = true
+
+[node name="Notes" type="Node3D" parent="." unique_id=513486073]
+
+[node name="Note_Practice" type="Node3D" parent="Notes" unique_id=1488944989]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 47.4, 0.08, 18.6)
+script = ExtResource("4_p1a68")
+title = "练习：给这间屋加一扇窗"
+body = "2D 里按 N，单击右墙。"
+plaque_size = Vector2(1.4, 0.6)
+show_in_game = true

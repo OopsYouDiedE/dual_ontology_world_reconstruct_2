@@ -16,11 +16,12 @@ const Assembly := preload("res://scenes/components/structure/StructureAssembly3D
 const Trigger := preload("res://scenes/components/structure/LevelTrigger3D.gd")
 const Mover := preload("res://scenes/components/structure/LevelMover3D.gd")
 const Piece := preload("res://scenes/components/structure/StructurePiece3D.gd")
+const Note := preload("res://scenes/components/structure/LevelNote3D.gd")
 
 ## Group (child of the structure) each kind of new node is filed under.
 const GROUPS := {"wall": "Walls", "floor": "Floors", "anchor": "Anchors", "station": "Stations",
 	"column": "Structure", "arch": "Structure", "colonnade": "Structure", "stair": "Stairs",
-	"trigger": "Triggers", "mover": "Movers", "assembly": "Structure", "component": "Components"}
+	"trigger": "Triggers", "mover": "Movers", "assembly": "Structure", "component": "Components", "note": "Notes"}
 
 var plugin: EditorPlugin
 
@@ -52,7 +53,6 @@ static func restore(node: Object, snap: Dictionary) -> void:
 func commit(action: String, nodes: Array, before: Array) -> void:
 	var ur := undo()
 	ur.create_action(action, UndoRedo.MERGE_DISABLE, scene_root())
-	var any := false
 	for i in nodes.size():
 		var node: Object = nodes[i]
 		if not is_instance_valid(node):
@@ -62,10 +62,7 @@ func commit(action: String, nodes: Array, before: Array) -> void:
 			if not before[i].has(k) or after[k] != before[i][k]:
 				ur.add_do_property(node, k, after[k])
 				ur.add_undo_property(node, k, before[i].get(k))
-				any = true
 	ur.commit_action(false)
-	if not any:
-		pass
 
 # ── plan-space helpers ────────────────────────────────────────────────────────
 
@@ -223,6 +220,11 @@ func add_anchor(structure: Node3D, p: Vector2) -> Node3D:
 	var a: Node3D = Anchor.new()
 	a.anchor_id = "anchor"
 	return add(structure, "anchor", a, "Anchor", at_plan(p))
+
+func add_note(structure: Node3D, p: Vector2, title := "注释") -> Node3D:
+	var n: Node3D = Note.new()
+	n.title = title
+	return add(structure, "note", n, "Note", at_plan(p))
 
 ## Wrap authored nodes into a new StructureAssembly3D at their centre (one undo step).
 func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:

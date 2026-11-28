@@ -58,11 +58,12 @@ const COLORS := {
 	"mover": [Color(0.7, 0.45, 1.0, 0.18), Color(0.78, 0.6, 1.0)],
 	"note": [Color(0.93, 0.9, 0.82, 0.9), Color(1.0, 0.7, 0.28)],
 	"demo": [Color(1.0, 0.86, 0.55, 0.5), Color(1.0, 0.86, 0.55)],
+	"sample": [Color(0.75, 0.6, 0.95, 0.35), Color(0.75, 0.6, 0.95)],
 	"assembly": [Color(0, 0, 0, 0), Color(0.55, 0.85, 0.95)],
 	"piece": [Color(0.5, 0.56, 0.66, 0.35), Color(0.62, 0.68, 0.78)],
 	"generic": [Color(0.6, 0.6, 0.6, 0.12), Color(0.6, 0.6, 0.6)],
 }
-const DRAW_ORDER := ["floor", "generic", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "note", "demo"]
+const DRAW_ORDER := ["floor", "generic", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "sample", "note", "demo"]
 const ACCENT := Color(1.0, 0.7, 0.28)
 const BACKDROP := Color(0.115, 0.125, 0.145)
 

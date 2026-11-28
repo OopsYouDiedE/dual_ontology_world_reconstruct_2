@@ -96,8 +96,15 @@ const KINDS := {
 		"name": "展台演示器 GalleryDemo3D",
 		"what": "演示长廊用：运行时自动轮换目标构件的某个参数、来回扫动数值，或把构件拆开再合上。",
 		"handles": ["拖动整块移动"],
-		"keys": ["运行时走近按 E：下一个值 / 暂停 / 拆开或合上"],
-		"params": ["target 目标构件", "mode 轮换 / 扫动 / 拆解", "property 属性名", "values / labels 轮换值与名字", "sweep_from / sweep_to 扫动范围", "period 周期"],
+		"keys": ["运行时走近按 E（统一交互界面）：下一个值 / 暂停 / 拆开或合上", "active_area：只在参观者站在区域里并面向它时运行（全屏效果用）"],
+		"params": ["target 目标构件", "mode 轮换 / 扫动 / 拆解", "property 属性名（可写 a:b 索引路径）", "call_method / broadcast 调方法", "values / labels 轮换值与名字", "sweep_from / sweep_to 扫动范围", "period 周期"],
+	},
+	"sample": {
+		"name": "演示样品 GallerySample3D",
+		"what": "演示长廊的样品：一组形状（或一个角色、地面圈、闸杆）套上项目的某种渲染器；variant 选预设。",
+		"handles": ["拖动整块移动"],
+		"keys": ["R / Shift+R 旋转 90°"],
+		"params": ["kind 渲染器 / 样品种类", "variant 预设序号", "show_label 显示名字"],
 	},
 	"generic": {
 		"name": "普通节点",

@@ -119,4 +119,5 @@ func _label(part: String, s: String, px: float, font_size: int, color: Color) ->
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	l.line_spacing = 2.0
+	l.render_priority = 110  # after full-screen passes (ink, essence): text stays legible
 	return l

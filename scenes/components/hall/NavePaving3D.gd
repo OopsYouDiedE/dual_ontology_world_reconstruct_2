@@ -28,4 +28,7 @@ func _build() -> void:
 		if gap.has_area() and z > gap.position.y - 0.3 and z < gap.end.y + 0.3:
 			spans = [Vector2(x0, gap.position.x - 0.3), Vector2(gap.end.x + 0.3, x1)]
 		for s: Vector2 in spans:
-			_box(self, Vector3((s.x + s.y) * 0.5, 0.004, z), Vector3(s.y - s.x, 0.008, 0.2), mat("rib"))
+			var w := s.y - s.x
+			if w <= 0.01:
+				continue
+			_box(self, Vector3((s.x + s.y) * 0.5, 0.004, z), Vector3(w, 0.008, 0.2), mat("rib"))

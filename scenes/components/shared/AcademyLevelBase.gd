@@ -129,7 +129,9 @@ func _merge_structure_triggers() -> void:
 	var list: Array = level_manifest.get("triggers", [])
 	for trg in list:
 		declared[str(trg.get("id", ""))] = true
-	for structure in find_children("*", "LevelStructure3D", true, false):
+	for structure in find_children("*", "Node3D", true, false):
+		if not (structure is LevelStructure3D):
+			continue
 		for entry: Dictionary in structure.trigger_manifest():
 			if not declared.has(entry.id):
 				list.append(entry)

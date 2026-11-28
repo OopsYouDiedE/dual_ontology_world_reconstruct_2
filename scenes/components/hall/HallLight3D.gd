@@ -37,6 +37,6 @@ func _build() -> void:
 		"daylight":
 			light.light_energy = 0.0
 			light.shadow_enabled = false
-			_daylight_fills.append({"light": light, "day": day_energy})
+			_daylight_fills.append({"light": light, "day": energy if day_energy < 0.0 else day_energy})
 		_:
 			light.light_energy = energy

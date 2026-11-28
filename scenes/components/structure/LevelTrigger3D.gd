@@ -25,7 +25,10 @@ const HOW_TEXT := ["进入区域自动触发", "离开区域触发", "按 E 交�
 ## Bodies in this group fire the zone (empty = any body).
 @export var body_group := "player"
 @export var once := true
-@export var enabled := true
+@export var enabled := true:
+	set(v):
+		enabled = v
+		_sync_interactable()
 ## Also draw the zone box and its tag when the game runs (debug views, the demo gallery).
 @export var show_in_game := false:
 	set(v): show_in_game = v; mesh_changed()
@@ -101,7 +104,8 @@ func rebuild() -> void:
 				area.body_exited.connect(_on_body.bind(false))
 	if how == How.INTERACT and not Engine.is_editor_hint():
 		var it := Interactable.attach_to(self, {"id": resolved_id(), "title_zh": title_zh, "title_en": title_en,
-			"verb_zh": verb_zh, "verb_en": verb_en, "action_id": action_id, "anchor_offset": Vector3(0, size.y * 0.5, 0)})
+			"verb_zh": verb_zh, "verb_en": verb_en, "action_id": "", "anchor_offset": Vector3(0, size.y * 0.5, 0)})
+		it.enabled = enabled and not (once and fire_count > 0)
 		it.activated.connect(func(_h, _a): fire({"via": "interact"}))
 	if Engine.is_editor_hint() or show_in_game:
 		var mesh := BoxMesh.new()
@@ -141,6 +145,7 @@ func fire(ctx: Dictionary = {}) -> void:
 	if not enabled or _running or (once and fire_count > 0):
 		return
 	fire_count += 1
+	_sync_interactable()
 	_running = true
 	ctx["trigger_id"] = resolved_id()
 	fired.emit(self, ctx)
@@ -158,8 +163,16 @@ func fire(ctx: Dictionary = {}) -> void:
 			continue
 		if step.delay > 0.0 and is_inside_tree():
 			await get_tree().create_timer(step.delay).timeout
+			if not is_inside_tree():
+				break
 		await step.run(self, ctx)
 	_running = false
 
 func reset() -> void:
 	fire_count = 0
+	_sync_interactable()
+
+func _sync_interactable() -> void:
+	var it := get_node_or_null("Interactable")
+	if it != null:
+		it.enabled = enabled and not (once and fire_count > 0)

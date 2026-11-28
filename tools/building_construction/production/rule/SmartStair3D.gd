@@ -21,7 +21,7 @@ signal stair_rebuilt()
 @export_range(0.6, 5.0, 0.1) var stair_width: float = 1.2:
 	set(v):
 		stair_width = maxf(0.5, v)
-		_queue_rebuild()
+		shape_changed()
 
 @export_range(0.12, 0.25, 0.01) var standard_step_height: float = 0.18:
 	set(v):
@@ -100,17 +100,6 @@ func rebuild() -> void:
 	var total_rise := head.y - foot.y
 	var horizontal_vec := Vector3(head.x - foot.x, 0, head.z - foot.z)
 	var run_length := horizontal_vec.length()
-	if run_length < 0.2 or absf(total_rise) < 0.1:
-		return
-
-	var step_count := maxi(1, int(round(absf(total_rise) / standard_step_height)))
-	var actual_step_height := total_rise / float(step_count)
-	var step_depth := run_length / float(step_count)
-
-	var dir := horizontal_vec.normalized()
-	var normal := Vector3(-dir.z, 0, dir.x).normalized()
-	var half_width := stair_width * 0.5
-
 	var visual_root := get_node_or_null("VisualRoot") as Node3D
 	if visual_root == null:
 		visual_root = Node3D.new()
@@ -126,9 +115,22 @@ func rebuild() -> void:
 		add_child(collision_root)
 
 	for c in visual_root.get_children():
+		visual_root.remove_child(c)
 		c.queue_free()
 	for c in collision_root.get_children():
+		collision_root.remove_child(c)
 		c.queue_free()
+
+	if run_length < 0.2 or absf(total_rise) < 0.1:
+		return
+
+	var step_count := maxi(1, int(round(absf(total_rise) / standard_step_height)))
+	var actual_step_height := total_rise / float(step_count)
+	var step_depth := run_length / float(step_count)
+
+	var dir := horizontal_vec.normalized()
+	var normal := Vector3(-dir.z, 0, dir.x).normalized()
+	var half_width := stair_width * 0.5
 
 	# 1. Build Treads & Risers Mesh
 	var st := SurfaceTool.new()

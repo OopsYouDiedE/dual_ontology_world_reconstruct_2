@@ -10,13 +10,13 @@ extends LevelAction
 
 func run(trigger: Node, _ctx: Dictionary) -> void:
 	var p := resolve(trigger, player) as AnimationPlayer
-	if p == null:
+	if p == null or animation.is_empty() or not p.has_animation(animation):
 		return
 	if backwards:
 		p.play_backwards(animation)
 	else:
 		p.play(animation)
-	if wait:
+	if wait and p.get_animation(animation).loop_mode == Animation.LOOP_NONE:
 		await p.animation_finished
 
 func describe() -> String:

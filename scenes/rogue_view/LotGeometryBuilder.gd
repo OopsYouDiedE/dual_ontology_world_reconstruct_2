@@ -87,6 +87,7 @@ static func build_room(geometry: Node3D, camera: Camera3D, lot: Dictionary, temp
 	var well := Rect2i()
 	if expedition_view and has_meridian_well(template, room_label):
 		if hall_node != null:
+			hall_node.refresh()
 			well = hall_node.well_rect()  # the pendulum component builds its own dial
 		else:
 			well = MeridianWell.plan(lot)

@@ -41,14 +41,19 @@ static func begin_batch() -> void:
 
 static func end_batch() -> void:
 	_batch = maxi(0, _batch - 1)
-	if _batch == 0 and not (_shape.is_empty() and _mesh.is_empty()):
+	if _batch == 0 and not (_shape.is_empty() and _mesh.is_empty() and _removed.is_empty()):
 		flush()
+
+static func forget(piece: Node) -> void:
+	_old_bounds.erase(piece.get_instance_id())
 
 ## A piece left the tree: its former neighbours re-check at the next flush, if its scope
 ## is still live then (a closing or hidden scene costs nothing).
 static func removed(scope: Node, piece: Node) -> void:
 	var id := piece.get_instance_id()
-	_removed.append([scope, _old_bounds.get(id, Rect2())])
+	if not _old_bounds.has(id):
+		return
+	_removed.append([scope, _old_bounds[id]])
 	_old_bounds.erase(id)
 	_schedule()
 
@@ -107,17 +112,18 @@ static func flush() -> void:
 						var nid: int = n.get_instance_id()
 						if not meshes.has(nid):
 							meshes[nid] = {"node": n, "force": false}
+				_old_bounds[id] = p.plan_bounds()
 		for id in meshes:
 			var entry: Dictionary = meshes[id]
 			var p = entry.node
 			if not _live(p):
 				continue
+			if not entry.force and p.input_hash() == p._built_inputs:
+				_bump("skipped", 1)
+				continue
 			if built.has(id):
 				_bump("dropped", 1)  # already rebuilt this flush: never twice
 				dropped.append(p)
-				continue
-			if not entry.force and p.input_hash() == p._built_inputs:
-				_bump("skipped", 1)
 				continue
 			if count >= MAX_REBUILDS:
 				_shape[id] = p
@@ -127,10 +133,11 @@ static func flush() -> void:
 			p._built_inputs = p.input_hash()
 			built[id] = true
 			count += 1
-			_old_bounds[id] = p.plan_bounds()
 			# A build that moved its own shape (self-adjusting piece) tells its neighbours next round.
 			if p._shape_signature() != before:
 				_shape[id] = p
+			else:
+				_old_bounds[id] = p.plan_bounds()
 	_bump("rebuilds", count)
 	stats["last_rounds"] = rounds
 	stats["last_rebuilds"] = count

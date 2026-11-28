@@ -74,7 +74,7 @@ func handle_input(event: InputEvent, options_provider: Callable) -> bool:
 			if code == KEY_E or code == KEY_ENTER:
 				close(true)
 				return true
-			if code in [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5]:
+			if code >= KEY_1 and code <= KEY_9:
 				var idx := code - KEY_1
 				if idx < wheel.options.size():
 					wheel.index = idx

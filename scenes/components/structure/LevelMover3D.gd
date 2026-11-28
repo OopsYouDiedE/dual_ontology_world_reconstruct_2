@@ -13,11 +13,12 @@ enum Mode { ONE_SHOT, PING_PONG_LOOP }
 
 ## Offset of the open pose (local axes of this node).
 @export var open_offset := Vector3(0, 2.5, 0):
-	set(v): open_offset = v; _pose(preview)
+	set(v): open_offset = v; _pose(preview if Engine.is_editor_hint() else _t)
 ## Rotation of the open pose, degrees, about this node's origin (e.g. a door hinge).
 @export var open_rotation_degrees := Vector3.ZERO:
-	set(v): open_rotation_degrees = v; _pose(preview)
-@export_range(0.05, 60.0, 0.05) var duration := 1.5
+	set(v): open_rotation_degrees = v; _pose(preview if Engine.is_editor_hint() else _t)
+@export_range(0.05, 60.0, 0.05) var duration := 1.5:
+	set(v): duration = maxf(0.001, v)
 @export var transition: Tween.TransitionType = Tween.TRANS_SINE
 @export var easing: Tween.EaseType = Tween.EASE_IN_OUT
 @export var mode: Mode = Mode.ONE_SHOT
@@ -25,7 +26,10 @@ enum Mode { ONE_SHOT, PING_PONG_LOOP }
 @export var start_open := false
 ## Editor only: scrub between rest (0) and open (1).
 @export_range(0.0, 1.0, 0.01) var preview := 0.0:
-	set(v): preview = v; _pose(v)
+	set(v):
+		preview = clampf(v, 0.0, 1.0)
+		if Engine.is_editor_hint():
+			_pose(preview)
 ## Footprint shown on the plan (x, z).
 @export var plan_size := Vector2(2, 0.4):
 	set(v): plan_size = v; shape_changed()
@@ -133,6 +137,10 @@ func _go(target: float) -> void:
 func _loop() -> void:
 	if _tween:
 		_tween.kill()
+	if not is_inside_tree():
+		return
+	var a := 1.0 if _t > 0.5 else 0.0
+	var b := 1.0 - a
 	_tween = create_tween().set_loops()
-	_tween.tween_method(_pose, 0.0, 1.0, duration).set_trans(transition).set_ease(easing)
-	_tween.tween_method(_pose, 1.0, 0.0, duration).set_trans(transition).set_ease(easing)
+	_tween.tween_method(_pose, a, b, duration).set_trans(transition).set_ease(easing)
+	_tween.tween_method(_pose, b, a, duration).set_trans(transition).set_ease(easing)

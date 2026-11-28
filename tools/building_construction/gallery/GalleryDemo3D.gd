@@ -70,7 +70,7 @@ func plan_label() -> String:
 
 func rebuild() -> void:
 	for child in get_children():
-		if is_generated(child):
+		if is_generated(child) and not (child is AcademyInteractable):
 			remove_child(child)
 			child.queue_free()
 	_label = Label3D.new()
@@ -83,6 +83,12 @@ func rebuild() -> void:
 	_label.render_priority = 110  # after full-screen passes (ink, essence)
 	_label.position = Vector3(0, caption_height, 0)
 	add_child(_label)
+	var it := get_node_or_null("Interactable") as AcademyInteractable
+	if it != null:
+		it.title_zh = caption
+		it.title_en = caption
+		it.verb_zh = verb()
+		it.verb_en = verb_en()
 	_refresh_caption()
 
 func node() -> Node:
@@ -230,7 +236,7 @@ func step() -> void:
 		Mode.SWEEP:
 			paused = not paused
 		Mode.EXPLODE:
-			_clock = 0.0 if _t > 0.5 else period
+			_clock = period if _t > 0.5 else 0.0
 	_refresh_caption()
 
 func _sweep_value() -> float:

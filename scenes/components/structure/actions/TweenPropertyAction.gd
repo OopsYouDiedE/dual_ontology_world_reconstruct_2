@@ -16,10 +16,20 @@ extends LevelAction
 
 func run(trigger: Node, _ctx: Dictionary) -> void:
 	var node := resolve(trigger, target)
-	if node == null or not trigger.is_inside_tree():
+	var val: Variant = parse(to)
+	if node == null or val == null or not node.is_inside_tree():
 		return
-	var tween := trigger.create_tween()
-	var step := tween.tween_property(node, NodePath(property), parse(to), duration).set_trans(transition).set_ease(easing)
+	var key := StringName("_action_tween_" + property)
+	var prev = node.get_meta(key, null)
+	if prev is Tween and (prev as Tween).is_valid():
+		(prev as Tween).kill()
+	var tween := node.create_tween()
+	var step := tween.tween_property(node, NodePath(property), val, maxf(0.0, duration))
+	if step == null:
+		tween.kill()
+		return
+	node.set_meta(key, tween)
+	step.set_trans(transition).set_ease(easing)
 	if relative:
 		step.as_relative()
 	if wait:

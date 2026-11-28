@@ -227,7 +227,7 @@ func run() -> void:
 	check(team_gate.is_open and hale.lever.variant == 1, "then the lever goes down and the gate rises (open=%s lever=%d state=%d)" % [team_gate.is_open, hale.lever.variant, hale.state])
 	var lamp: OmniLight3D = hale.hazard_lamp
 	var lamp_colour := lamp.light_color
-	hale.global_position = lamp.global_position * Vector3(1, 0, 1) + Vector3(0, 0, 1.6)
+	hale.global_position = lamp.global_position * Vector3(1, 0, 1) + Vector3(0, 0, -1.6)
 	level._on_level_action("wheel_mistake", {})
 	await create_timer(1.0).timeout
 	check(hale.telegraph > 0.0 and level.get_teammate_wheel_options()[0].id == "hold", "the mistake wind-up shows; the wheel's first option is Stop")

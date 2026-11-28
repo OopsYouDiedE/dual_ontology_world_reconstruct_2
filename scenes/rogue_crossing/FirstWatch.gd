@@ -622,6 +622,8 @@ func _return_first() -> void:
 	first_sortie.queue_free()
 	first_sortie = null
 	first_returned = true
+	pendulum_measured = false
+	pendulum_measured_sec = _hall_pendulum_period()
 	_storage.mark_first_seal()
 	_set_hall_active(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -1036,10 +1038,11 @@ func _run_pendulum_cycle_anim() -> void:
 func _record_pendulum_note() -> void:
 	if not pendulum_note_recorded:
 		pendulum_note_recorded = true
+		var traj := R18n.pick("摆迹掠过中心铜钉", "crossing center pin") if first_returned else R18n.pick("摆迹绕开中心铜钉", "missing center pin")
 		var entry := R18n.pick(
-			"03:38 · 公共大厅傅科摆完好无损，实测完整周期 %.1f 秒，摆迹绕开中心铜钉。",
-			"03:38 · Public Hall Foucault pendulum intact; measured %.1f s per cycle, missing center pin."
-		) % pendulum_measured_sec
+			"03:38 · 公共大厅傅科摆完好无损，实测完整周期 %.1f 秒，%s。",
+			"03:38 · Public Hall Foucault pendulum intact; measured %.1f s per cycle, %s."
+		) % [pendulum_measured_sec, traj]
 		field_notes.append(entry)
 		message = R18n.pick(
 			"已记入随身笔记（%.1f 秒）。按 Tab / I 可在守则中查看。",

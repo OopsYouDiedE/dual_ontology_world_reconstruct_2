@@ -18,13 +18,13 @@ enum Profile { ROUND, POINTED, SEGMENTAL, FLAT }
 	set(v): profile = v; mesh_changed()
 ## Height of the springing line above the end points.
 @export_range(0.0, 40.0, 0.01) var spring_height := 2.4:
-	set(v): spring_height = v; mesh_changed()
+	set(v): spring_height = maxf(0.0, v); mesh_changed()
 ## Crown height above the springing line (ROUND with rise = half span is a semicircle).
 @export_range(0.0, 20.0, 0.01) var rise := 1.5:
-	set(v): rise = v; mesh_changed()
+	set(v): rise = maxf(0.0, v); mesh_changed()
 ## Radial depth of the arch ring (voussoir band).
 @export_range(0.02, 3.0, 0.01) var band := 0.3:
-	set(v): band = v; mesh_changed()
+	set(v): band = maxf(0.02, v); mesh_changed()
 ## Thickness across the opening (wall depth).
 @export_range(0.02, 5.0, 0.01) var depth := 0.4:
 	set(v): depth = maxf(0.02, v); shape_changed()
@@ -33,9 +33,9 @@ enum Profile { ROUND, POINTED, SEGMENTAL, FLAT }
 	set(v): jambs = v; mesh_changed()
 ## Fill the spandrels up to this height above the end points (0 = open).
 @export_range(0.0, 40.0, 0.01) var fill_to := 0.0:
-	set(v): fill_to = v; mesh_changed()
+	set(v): fill_to = maxf(0.0, v); mesh_changed()
 @export_range(4, 64) var segments := 20:
-	set(v): segments = v; mesh_changed()
+	set(v): segments = maxi(4, v); mesh_changed()
 @export var material_key := "rib":
 	set(v): material_key = v; mesh_changed()
 @export var material: Material:
@@ -144,7 +144,7 @@ func rebuild() -> void:
 		for end in [[-w, 0.0], [length, length + w]]:
 			_box(st, origin + along * ((end[0] + end[1]) * 0.5) + Vector3.UP * spring_height * 0.5,
 				along * absf(end[1] - end[0]), Vector3.UP * spring_height, across * depth)
-	if top > 0.0:
+	if fill_to > 0.0:
 		# Spandrel walls: from the extrados up to `top`, front and back faces plus the top.
 		for side in [-1.0, 1.0]:
 			var poly := outer.duplicate()
@@ -184,8 +184,8 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> v
 func _box(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector3) -> void:
 	var h := [x * 0.5, y * 0.5, z * 0.5]
 	var p := func(sx: float, sy: float, sz: float) -> Vector3: return c + h[0] * sx + h[1] * sy + h[2] * sz
-	_quad(st, p.call(-1, -1, 1), p.call(1, -1, 1), p.call(1, 1, 1), p.call(-1, 1, 1))
-	_quad(st, p.call(1, -1, -1), p.call(-1, -1, -1), p.call(-1, 1, -1), p.call(1, 1, -1))
-	_quad(st, p.call(-1, -1, -1), p.call(-1, -1, 1), p.call(-1, 1, 1), p.call(-1, 1, -1))
-	_quad(st, p.call(1, -1, 1), p.call(1, -1, -1), p.call(1, 1, -1), p.call(1, 1, 1))
-	_quad(st, p.call(-1, 1, 1), p.call(1, 1, 1), p.call(1, 1, -1), p.call(-1, 1, -1))
+	_quad(st, p.call(-1, -1, 1), p.call(-1, 1, 1), p.call(1, 1, 1), p.call(1, -1, 1))
+	_quad(st, p.call(1, -1, -1), p.call(1, 1, -1), p.call(-1, 1, -1), p.call(-1, -1, -1))
+	_quad(st, p.call(-1, -1, -1), p.call(-1, 1, -1), p.call(-1, 1, 1), p.call(-1, -1, 1))
+	_quad(st, p.call(1, -1, 1), p.call(1, 1, 1), p.call(1, 1, -1), p.call(1, -1, -1))
+	_quad(st, p.call(-1, 1, 1), p.call(-1, 1, -1), p.call(1, 1, -1), p.call(1, 1, 1))

@@ -86,6 +86,8 @@ func rebuild() -> void:
 		c.material_key = material_key
 		c.position = start_point.lerp(end_point, float(i) / float(bays))
 		add_child(c)
+	if bay <= column_radius * 2.0 + 0.05:
+		return
 	for i in bays:
 		var a: Node3D = Arch.new()
 		a.set_meta(GENERATED_META, true)

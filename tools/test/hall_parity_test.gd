@@ -39,6 +39,9 @@ func run() -> void:
 
 func dump_legacy() -> void:
 	var Legacy = load("res://scenes/rogue_view/render/PublicHallGothic.gd")
+	if not Legacy.has_method("install"):
+		check(false, "Legacy PublicHallGothic.install() was removed; run --dump-legacy on a pre-migration commit")
+		return
 	var Well = load("res://scenes/rogue_view/render/MeridianWell.gd")
 	var lot: Dictionary = Blueprint.read("res://content/academy_lots/public_nave.xml").lot
 	var geo := Node3D.new()

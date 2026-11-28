@@ -17,8 +17,8 @@ func _build() -> void:
 	for i in 24:
 		var a0 := TAU * i / 24.0
 		var a1 := TAU * (i + 1) / 24.0
-		_add_uv_tri(disc, Vector3.ZERO, Vector3(cos(a0), sin(a0), 0) * r, Vector3(cos(a1), sin(a1), 0) * r,
-			Vector2(0.5, 0.5), Vector2(0.5 + 0.5 * cos(a0), 0.5 - 0.5 * sin(a0)), Vector2(0.5 + 0.5 * cos(a1), 0.5 - 0.5 * sin(a1)), Vector3.BACK)
+		_add_uv_tri(disc, Vector3.ZERO, Vector3(cos(a1), sin(a1), 0) * r, Vector3(cos(a0), sin(a0), 0) * r,
+			Vector2(0.5, 0.5), Vector2(0.5 + 0.5 * cos(a1), 0.5 - 0.5 * sin(a1)), Vector2(0.5 + 0.5 * cos(a0), 0.5 - 0.5 * sin(a0)), Vector3.BACK)
 	_commit_mesh(disc, glass, "OculusGlass")
 	var tracery := SurfaceTool.new(); tracery.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var rings: Array = [[Vector2.ZERO, r, 0.07]]

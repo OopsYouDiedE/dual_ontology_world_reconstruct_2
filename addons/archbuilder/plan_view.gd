@@ -203,8 +203,11 @@ func _process(delta: float) -> void:
 		refresh()
 
 ## The 2D tab shows this plan only for scenes that contain a LevelStructure3D.
+func _has_structure() -> bool:
+	return is_instance_valid(structure) and structure.is_inside_tree()
+
 func active() -> bool:
-	return structure != null
+	return _has_structure()
 
 # ── data ──────────────────────────────────────────────────────────────────────
 
@@ -220,8 +223,10 @@ func find_structure() -> Node3D:
 			n = n.get_parent()
 	if root is LevelStructure3D:
 		return root
-	var list := root.find_children("*", "LevelStructure3D", true, true)
-	return list[0] if not list.is_empty() else null
+	for n in root.find_children("*", "Node3D", true, true):
+		if n is LevelStructure3D:
+			return n
+	return null
 
 func refresh() -> void:
 	var found := find_structure()
@@ -239,15 +244,17 @@ func refresh() -> void:
 	redraw()
 
 func grid() -> float:
-	return float(structure.editor_grid) if structure != null and float(structure.editor_grid) > 0.0 else 0.25
+	return float(structure.editor_grid) if _has_structure() and float(structure.editor_grid) > 0.0 else 0.25
 
 func _authored(n: Node) -> bool:
 	var root := EditorInterface.get_edited_scene_root()
+	if root == null or not is_instance_valid(n):
+		return false
 	return n.owner != null and not n.has_meta(Piece.GENERATED_META) and (n.owner == root or root.is_editable_instance(n.owner) or n.owner == structure)
 
 func _collect() -> void:
 	items.clear()
-	if structure == null:
+	if not _has_structure():
 		return
 	for n in structure.find_children("*", "Node3D", true, false):
 		if not _authored(n):
@@ -349,7 +356,7 @@ func to_plan(s: Vector2) -> Vector2:
 func snap_targets(exclude: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for it in items:
-		if it.node in exclude:
+		if not is_instance_valid(it.node) or not it.node.is_inside_tree() or it.node in exclude:
 			continue
 		if it.node.has_method("snap_targets"):
 			out.append_array(it.node.snap_targets())
@@ -394,8 +401,12 @@ func _selection_bounds() -> Rect2:
 ## Godot exposes no view setter: the zoom goes through its zoom widget (as if its buttons
 ## were pressed), the centre through CanvasItemEditor.center_at.
 func frame_view(whole := false) -> bool:
-	var box := _selection_bounds() if not selected.is_empty() and not whole else bounds()
 	if items.is_empty():
+		return false
+	var box := _selection_bounds() if not selected.is_empty() and not whole else Rect2()
+	if box == Rect2():
+		box = bounds()
+	if box == Rect2():
 		return false
 	box = box.grow(maxf(1.0, maxf(box.size.x, box.size.y) * 0.08))
 	var vp := EditorInterface.get_editor_viewport_2d()
@@ -442,6 +453,8 @@ func _pick(s: Vector2) -> Dictionary:
 	var best := {}
 	var best_area := INF
 	for it in items:
+		if not is_instance_valid(it.node) or not it.node.is_inside_tree():
+			continue
 		if it.kind == "anchor":
 			if to_screen(_plan_of(it.node)).distance_to(s) < 9.0:
 				return it
@@ -492,7 +505,8 @@ func _from_editor_selection() -> void:
 
 ## Returns true when the event was used (Godot's 2D editor then ignores it).
 func input(event: InputEvent) -> bool:
-	if structure == null:
+	in_2d = true
+	if not _has_structure():
 		return false
 	_sync_view()
 	if event is InputEventMouseMotion:
@@ -561,8 +575,9 @@ func _press(mb: InputEventMouseButton) -> void:
 				ref = it.handles[0].position
 			elif it.node is Node3D:
 				ref = _plan_of(it.node)
-			drag = {"mode": "move", "nodes": selected.duplicate(), "start": p, "ref": ref, "applied": Vector2.ZERO,
-				"before": selected.map(func(n): return Ops.snapshot(n))}
+			var move_nodes := Ops.top_level(selected)
+			drag = {"mode": "move", "nodes": move_nodes, "start": p, "ref": ref, "applied": Vector2.ZERO,
+				"before": move_nodes.map(func(n): return Ops.snapshot(n))}
 		"wall", "arch", "colonnade", "stair":
 			var q := _snap_plan(p)
 			if chain == null:
@@ -667,8 +682,17 @@ func _nearest_wall(p: Vector2) -> Node3D:
 
 func _key(event: InputEventKey) -> bool:
 	if event.keycode == KEY_ESCAPE:
+		if drag.get("mode") == "handle" and is_instance_valid(drag.node):
+			Ops.restore(drag.node, drag.before[0])
+		elif drag.get("mode") == "move":
+			for i in drag.nodes.size():
+				if is_instance_valid(drag.nodes[i]):
+					Ops.restore(drag.nodes[i], drag.before[i])
+		drag = {}
 		chain = null
 		set_tool("select")
+	elif not drag.is_empty():
+		return true
 	elif event.keycode == KEY_DELETE:
 		if selected.is_empty():
 			return false
@@ -704,30 +728,35 @@ func _key(event: InputEventKey) -> bool:
 
 ## Move the selection by a plan offset (arrow keys), one undo step.
 func nudge(d: Vector2) -> void:
-	var before: Array = selected.map(func(n): return Ops.snapshot(n))
-	for n in selected:
+	var targets := Ops.top_level(selected)
+	if targets.is_empty():
+		return
+	var before: Array = targets.map(func(n): return Ops.snapshot(n))
+	for n in targets:
 		Ops.move_plan(structure, n, d)
-	ops.commit("微移 %d 个构件" % selected.size(), selected.duplicate(), before)
+	ops.commit("微移 %d 个构件" % targets.size(), targets, before)
 
 func _rotate(angle: float) -> void:
-	if selected.is_empty():
+	var targets := Ops.top_level(selected)
+	if targets.is_empty():
 		return
 	var box := Rect2()
 	var first := true
-	for n in selected:
+	for n in targets:
 		for p in _item_of(n).get("outline", PackedVector2Array([_plan_of(n)])):
 			box = Rect2(p, Vector2.ZERO) if first else box.expand(p)
 			first = false
 	var centre := box.get_center().snappedf(grid()) if snap else box.get_center()
-	var before: Array = selected.map(func(n): return Ops.snapshot(n))
-	for n in selected:
+	var before: Array = targets.map(func(n): return Ops.snapshot(n))
+	for n in targets:
 		Ops.rotate_plan(structure, n, centre, angle)
-	ops.commit("旋转 90°", selected.duplicate(), before)
+	ops.commit("旋转 90°", targets, before)
 
 # ── drawing (from EditorPlugin._forward_canvas_force_draw_over_viewport) ───────
 
 func draw(overlay: Control) -> void:
-	if structure == null:
+	in_2d = true
+	if not _has_structure():
 		return
 	canvas = overlay
 	_sync_view()
@@ -799,6 +828,8 @@ func _draw_item(it: Dictionary) -> void:
 			_poly_line(it.outline, col[1].darkened(0.25), 1.0)
 	elif pts.size() == 2:
 		canvas.draw_line(pts[0], pts[1], col[1], 2.0)
+	if not is_instance_valid(it.node) or not it.node.is_inside_tree():
+		return
 	match it.kind:
 		"wall": _draw_openings(it.node)
 		"stair": _draw_steps(it.node)
@@ -843,6 +874,8 @@ func _draw_steps(stair: Node3D) -> void:
 	canvas.draw_line(to_screen(a), to_screen(b), Color(1, 1, 1, 0.5), 1.0)
 
 func _draw_anchor(it: Dictionary) -> void:
+	if not is_instance_valid(it.node) or not it.node.is_inside_tree():
+		return
 	var s := to_screen(_plan_of(it.node))
 	var r := 6.0
 	canvas.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -r), s + Vector2(r, 0), s + Vector2(0, r), s + Vector2(-r, 0)]), Color(1.0, 0.85, 0.3))
@@ -850,6 +883,13 @@ func _draw_anchor(it: Dictionary) -> void:
 		canvas.draw_string(canvas.get_theme_default_font(), s + Vector2(8, 4), str(it.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.9, 0.55))
 
 func _draw_previews() -> void:
+	if drag.get("mode") == "box":
+		var r := Rect2(to_screen(drag.start), Vector2.ZERO).expand(to_screen(cursor))
+		canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.1))
+		canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.8), false, 1.0)
+		return
+	if tool == "select" and chain == null and drag.get("mode") != "rect":
+		return
 	var q := _snap_plan(cursor)
 	if tool != "select" and drag.is_empty():
 		canvas.draw_circle(to_screen(q), 3.5, ACCENT)
@@ -863,10 +903,6 @@ func _draw_previews() -> void:
 		canvas.draw_rect(r, ACCENT, false, 1.5)
 		var size: Vector2 = (q - drag.start).abs()
 		canvas.draw_string(canvas.get_theme_default_font(), r.end + Vector2(6, 0), "%.2f × %.2f m" % [size.x, size.y], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ACCENT)
-	if drag.get("mode") == "box":
-		var r := Rect2(to_screen(drag.start), Vector2.ZERO).expand(to_screen(cursor))
-		canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.1))
-		canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.8), false, 1.0)
 
 func _draw_status() -> void:
 	var hint := ""

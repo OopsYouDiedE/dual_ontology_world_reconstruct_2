@@ -76,6 +76,9 @@ func _enter_tree() -> void:
 			_capture.call_deferred(arg.get_slice("=", 1))
 
 func _exit_tree() -> void:
+	var sel := EditorInterface.get_selection()
+	if sel.selection_changed.is_connected(_on_selection_changed):
+		sel.selection_changed.disconnect(_on_selection_changed)
 	if get_tree().node_added.is_connected(_on_node_added):
 		get_tree().node_added.disconnect(_on_node_added)
 	if gizmo:
@@ -138,7 +141,11 @@ func _auto_frame(root: Node) -> void:
 	if not is_instance_valid(s) or not s.is_inside_tree() or EditorInterface.get_edited_scene_root() != root:
 		return
 	_schedule_info()
+	var key := "3d:" + root.scene_file_path
+	if _framed.has(key):
+		return
 	if not structure_in_view(s) or default_camera(root.scene_file_path):
+		_framed[key] = true
 		frame_3d(s)
 
 ## The scene's 3D camera was never moved: no saved editor state, or Godot's default orbit
@@ -214,32 +221,38 @@ func frame_3d(s: Node3D) -> bool:
 	var focused := _press_view_item(KEY_F)
 	for i in 12:
 		await get_tree().process_frame
-	EditorInterface.get_selection().clear()
-	marker.queue_free()
+	if EditorInterface.get_edited_scene_root() == root:
+		EditorInterface.get_selection().clear()
+	if is_instance_valid(marker):
+		marker.queue_free()
 	# Wheel out (or in) over the viewport until the bounds fit.
-	var cam := vp3.get_camera_3d()
-	var surface := vp3.get_parent() as Control
-	var at := surface.get_global_rect().get_center()
-	for step in 80:
-		var corners_in := 0
-		for k in 8:
-			if cam.is_position_in_frustum(box.get_endpoint(k)):
-				corners_in += 1
-		if corners_in == 8:
-			break
-		for pressed in [true, false]:
-			var ev := InputEventMouseButton.new()
-			ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
-			ev.pressed = pressed
-			ev.factor = 1.0
-			ev.position = at
-			ev.global_position = at
-			Input.parse_input_event(ev)
-		for i in 3:
-			await get_tree().process_frame
-	for n in keep:
-		if is_instance_valid(n):
-			EditorInterface.get_selection().add_node(n)
+	var cam := vp3.get_camera_3d() if is_instance_valid(vp3) else null
+	var surface := vp3.get_parent() as Control if is_instance_valid(vp3) else null
+	if focused and cam != null and surface != null and surface.is_visible_in_tree():
+		var at := surface.get_global_rect().get_center()
+		for step in 80:
+			if EditorInterface.get_edited_scene_root() != root or not is_instance_valid(cam) or not surface.is_visible_in_tree():
+				break
+			var corners_in := 0
+			for k in 8:
+				if cam.is_position_in_frustum(box.get_endpoint(k)):
+					corners_in += 1
+			if corners_in == 8:
+				break
+			for pressed in [true, false]:
+				var ev := InputEventMouseButton.new()
+				ev.button_index = MOUSE_BUTTON_WHEEL_DOWN
+				ev.pressed = pressed
+				ev.factor = 1.0
+				ev.position = at
+				ev.global_position = at
+				Input.parse_input_event(ev)
+			for i in 3:
+				await get_tree().process_frame
+	if EditorInterface.get_edited_scene_root() == root:
+		for n in keep:
+			if is_instance_valid(n) and n.is_inside_tree():
+				EditorInterface.get_selection().add_node(n)
 	if not focused:
 		push_warning("ArchBuilder：没找到 3D 视图的「聚焦选中」菜单项，请选中结构后按 F。")
 	return focused
@@ -581,15 +594,21 @@ func _add_structure_root() -> void:
 		return
 	var s: Node3D = Structure.new()
 	s.name = "LevelStructure"
+	var groups: Array[Node3D] = []
+	for title in ["Floors", "Walls", "Structure", "Anchors", "Stations", "Triggers", "Components", "Notes"]:
+		var g := Node3D.new()
+		g.name = title
+		s.add_child(g)
+		groups.append(g)
 	var undo := get_undo_redo()
-	undo.create_action("新建关卡结构")
+	undo.create_action("新建关卡结构", UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(root, "add_child", s, true)
 	undo.add_do_method(s, "set_owner", root)
+	for g in groups:
+		undo.add_do_method(g, "set_owner", root)
 	undo.add_do_reference(s)
 	undo.add_undo_method(root, "remove_child", s)
 	undo.commit_action()
-	for title in ["Floors", "Walls", "Structure", "Anchors", "Stations", "Triggers", "Components", "Notes"]:
-		ops.group(s, title)
 	_select(s)
 
 # ── assemblies ────────────────────────────────────────────────────────────────
@@ -613,22 +632,30 @@ func _group_selection() -> void:
 
 func _save_assembly() -> void:
 	var a := _selected_assembly()
-	if a == null:
+	var root := _scene_root()
+	if a == null or root == null:
 		push_warning("先选中一个结构组（StructureAssembly3D）。")
+		return
+	if a == root or a.get_parent() == null:
+		push_warning("当前结构组本身是场景根节点，无法原地替换为实例。")
 		return
 	var path := save_assembly_scene(a, "res://scenes/components/assemblies")
 	if path == "":
 		return
 	EditorInterface.get_resource_filesystem().scan()
 	# Replace the assembly by an instance of the saved scene (undoable).
-	var instance: Node3D = (load(path) as PackedScene).instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+	var packed := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene
+	if packed == null:
+		push_error("重新加载组件场景失败：" + path)
+		return
+	var instance: Node3D = packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	instance.name = a.name
 	instance.transform = a.transform
 	var parent := a.get_parent()
 	var index := a.get_index()
-	var owned: Array = [a] + a.find_children("*", "", true, false).filter(func(n): return n.owner == _scene_root())
+	var owned: Array = [a] + a.find_children("*", "", true, false).filter(func(n): return n.owner == root)
 	var undo := get_undo_redo()
-	undo.create_action("存为组件场景 %s" % path.get_file())
+	undo.create_action("存为组件场景 %s" % path.get_file(), UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(parent, "remove_child", a)
 	undo.add_do_method(parent, "add_child", instance, true)
 	undo.add_do_method(parent, "move_child", instance, index)

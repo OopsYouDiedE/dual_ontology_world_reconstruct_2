@@ -16,9 +16,9 @@ enum Style { ROUND, SQUARE, OCTAGONAL, CLUSTERED }
 @export_range(0.2, 40.0, 0.01) var height := 3.0:
 	set(v): height = maxf(0.2, v); mesh_changed()
 @export_range(0.0, 2.0, 0.01) var base_height := 0.25:
-	set(v): base_height = v; mesh_changed()
+	set(v): base_height = maxf(0.0, v); mesh_changed()
 @export_range(0.0, 2.0, 0.01) var capital_height := 0.22:
-	set(v): capital_height = v; mesh_changed()
+	set(v): capital_height = maxf(0.0, v); mesh_changed()
 ## Shared palette key (wall, rib, vault, plinth, wood, brass, lead…) unless `material` is set.
 @export var material_key := "rib":
 	set(v): material_key = v; mesh_changed()
@@ -64,19 +64,26 @@ func rebuild() -> void:
 			remove_child(child)
 			child.queue_free()
 	var m := _mat()
-	var shaft_h := maxf(0.05, height - base_height - capital_height)
-	if base_height > 0.0:
-		_part(_solid(radius * 1.25, base_height, 1.0), Vector3(0, base_height * 0.5, 0), m, "Base")
+	var bh := base_height
+	var ch := capital_height
+	var max_trim := maxf(0.0, height - 0.05)
+	if bh + ch > max_trim and bh + ch > 0.0:
+		var s := max_trim / (bh + ch)
+		bh *= s
+		ch *= s
+	var shaft_h := maxf(0.05, height - bh - ch)
+	if bh > 0.0:
+		_part(_solid(radius * 1.25, bh, 1.0), Vector3(0, bh * 0.5, 0), m, "Base")
 	match style:
 		Style.CLUSTERED:
-			_part(_solid(radius * 0.62, shaft_h, 1.0), Vector3(0, base_height + shaft_h * 0.5, 0), m, "Core")
+			_part(_solid(radius * 0.62, shaft_h, 1.0), Vector3(0, bh + shaft_h * 0.5, 0), m, "Core")
 			for i in 4:
 				var a := TAU * float(i) / 4.0 + PI * 0.25
-				_part(_solid(radius * 0.36, shaft_h, 1.0), Vector3(cos(a) * radius * 0.62, base_height + shaft_h * 0.5, sin(a) * radius * 0.62), m, "Shaft%d" % i)
+				_part(_solid(radius * 0.36, shaft_h, 1.0), Vector3(cos(a) * radius * 0.62, bh + shaft_h * 0.5, sin(a) * radius * 0.62), m, "Shaft%d" % i)
 		_:
-			_part(_solid(radius, shaft_h, 0.96), Vector3(0, base_height + shaft_h * 0.5, 0), m, "Shaft")
-	if capital_height > 0.0:
-		_part(_solid(radius * 1.32, capital_height, 0.78), Vector3(0, height - capital_height * 0.5, 0), m, "Capital")
+			_part(_solid(radius, shaft_h, 0.96), Vector3(0, bh + shaft_h * 0.5, 0), m, "Shaft")
+	if ch > 0.0:
+		_part(_solid(radius * 1.32, ch, 0.78, true), Vector3(0, height - ch * 0.5, 0), m, "Capital")
 	if collision:
 		var body := StaticBody3D.new()
 		body.name = "Collision"
@@ -95,14 +102,14 @@ func rebuild() -> void:
 		add_child(body)
 
 ## Cylinder/prism of the column style; `taper` narrows the top (capital flare uses < 1).
-func _solid(r: float, h: float, taper: float) -> Mesh:
+func _solid(r: float, h: float, taper: float, flare := false) -> Mesh:
 	if style == Style.SQUARE:
 		var box := BoxMesh.new()
 		box.size = Vector3(r * 2.0, h, r * 2.0)
 		return box
 	var cyl := CylinderMesh.new()
-	cyl.bottom_radius = r * (taper if taper < 1.0 and h < 0.5 else 1.0)
-	cyl.top_radius = r * (1.0 if taper < 1.0 and h < 0.5 else taper)
+	cyl.bottom_radius = r * (taper if flare else 1.0)
+	cyl.top_radius = r * (1.0 if flare else taper)
 	cyl.height = h
 	cyl.radial_segments = 8 if style == Style.OCTAGONAL else 20
 	cyl.rings = 1

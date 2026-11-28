@@ -14,6 +14,7 @@ const FurnitureCatalog := preload("res://scenes/components/shared/AcademyFurnitu
 const Cast := preload("res://scenes/rogue_crossing/ProductionCast.gd")
 const TILE := preload("res://scenes/components/rendering/surfaces/AcademyTile.gdshader")
 const KITCHEN := preload("res://scenes/components/rendering/surfaces/KitchenFinish.gdshader")
+const KitchenMasks := preload("res://scenes/rogue_view/render/KitchenSurfaceMasks.gd")
 
 ## Variant tables: [label, data] per kind.
 const VARIANTS := {
@@ -110,6 +111,7 @@ func _material() -> Material:
 				k.set_shader_parameter("wall", d[1])
 			else:
 				k.shader = KITCHEN
+				k.set_shader_parameter("wear_masks", KitchenMasks.kitchen_texture())
 				k.set_shader_parameter("base", Color("c9c0ad"))
 				k.set_shader_parameter("timber", d[1])
 			return k

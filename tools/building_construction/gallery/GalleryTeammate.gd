@@ -93,7 +93,7 @@ func order(id: String, point := Vector3.ZERO) -> void:
 			if hazard_lamp == null:
 				return
 			state = State.GOTO
-			goal = hazard_lamp.global_position * Vector3(1, 0, 1) + Vector3(0, 0, 1.2)
+			goal = hazard_lamp.global_position * Vector3(1, 0, 1) + Vector3(0, 0, -1.2)
 			_after_walk = "mistake"
 			say("那盏灯好像不对劲，我去看看。")
 

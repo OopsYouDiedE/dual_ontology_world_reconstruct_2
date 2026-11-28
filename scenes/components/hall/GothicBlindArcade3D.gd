@@ -21,21 +21,13 @@ func _strip(holder: Node3D, center: Vector3, along: Vector3, inward: Vector3, l:
 	_box(holder, center, along.abs() * l + inward.abs() * depth + Vector3(0, height, 0), m)
 
 func _build() -> void:
-	# Built in structure axes (the arcade runs along +X or +Z there, projecting toward the
-	# room), then held in a child that undoes this node's rotation: rotate the node to put
-	# the arcade on any wall and the tracery is identical on every wall.
-	var basis := to_scope().basis.orthonormalized()
-	var holder := Node3D.new()
-	holder.basis = basis.inverse()
-	add_child(holder)
-	var world_x := basis * Vector3.RIGHT
-	var along := Vector3(absf(world_x.x), 0, absf(world_x.z)).round()
-	var inward := (basis * Vector3.BACK).round()
+	var along := Vector3.RIGHT
+	var inward := Vector3.BACK
 	var center := Vector3.ZERO
 	var y0 := bottom
 	var y1 := top
-	_strip(holder, Vector3(center.x, y0, center.z) + inward * 0.08, along, inward, length, 0.10, 0.16, mat("rib"))
-	_strip(holder, Vector3(center.x, y1 + 0.05, center.z) + inward * 0.08, along, inward, length, 0.10, 0.17, mat("rib"))
+	_strip(self, Vector3(center.x, y0, center.z) + inward * 0.08, along, inward, length, 0.10, 0.16, mat("rib"))
+	_strip(self, Vector3(center.x, y1 + 0.05, center.z) + inward * 0.08, along, inward, length, 0.10, 0.17, mat("rib"))
 	var bay := length / float(count)
 	var spring := y0 + (y1 - y0) * 0.55
 	var rise := y1 - 0.06 - spring
@@ -43,7 +35,7 @@ func _build() -> void:
 	var recess := SurfaceTool.new(); recess.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in count + 1:
 		var shaft := center + along * (-length * 0.5 + bay * float(i))
-		_strip(holder, Vector3(shaft.x, (y0 + spring) * 0.5, shaft.z) + inward * 0.07, along, inward, 0.07, spring - y0, 0.10, mat("rib"))
+		_strip(self, Vector3(shaft.x, (y0 + spring) * 0.5, shaft.z) + inward * 0.07, along, inward, 0.07, spring - y0, 0.10, mat("rib"))
 	for i in count:
 		var mid := center + along * (-length * 0.5 + bay * (float(i) + 0.5))
 		var hw := bay * 0.5 - 0.05
@@ -58,5 +50,5 @@ func _build() -> void:
 			var a0 := Vector3(a.x, y0 + 0.05, a.z)
 			var b0 := Vector3(b.x, y0 + 0.05, b.z)
 			_add_quad(recess, a0, a, b, b0); _add_quad(recess, b0, b, a, a0)
-	arches.generate_normals(); _commit_mesh(arches, mat("rib"), "BlindArcade", holder)
-	recess.generate_normals(); _commit_mesh(recess, mat("vault"), "BlindArcadeField", holder)
+	arches.generate_normals(); _commit_mesh(arches, mat("rib"), "BlindArcade", self)
+	recess.generate_normals(); _commit_mesh(recess, mat("vault"), "BlindArcadeField", self)

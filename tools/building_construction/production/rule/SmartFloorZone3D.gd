@@ -52,7 +52,7 @@ signal floor_zone_rebuilt()
 
 @export_range(0.1, 1.0, 0.05) var grid_step: float = 0.25:
 	set(v):
-		grid_step = v
+		grid_step = maxf(0.05, v)
 		_queue_rebuild()
 
 @export_group("Materials")
@@ -151,9 +151,6 @@ func get_zone_aabb() -> AABB:
 
 func rebuild() -> void:
 	_rebuild_pending = false
-	if polygon.size() < 3:
-		return
-
 	var visual_root := get_node_or_null("VisualRoot") as Node3D
 	if visual_root == null:
 		visual_root = Node3D.new()
@@ -169,9 +166,14 @@ func rebuild() -> void:
 		add_child(collision_root)
 
 	for c in visual_root.get_children():
+		visual_root.remove_child(c)
 		c.queue_free()
 	for c in collision_root.get_children():
+		collision_root.remove_child(c)
 		c.queue_free()
+
+	if polygon.size() < 3:
+		return
 
 	# Triangulate polygon (2D in X-Z plane)
 	var indices := Geometry2D.triangulate_polygon(polygon)
@@ -216,12 +218,13 @@ func rebuild() -> void:
 		col_faces.append(v0); col_faces.append(v2); col_faces.append(v1)
 
 	# 3. Perimeter side faces
+	var is_cw := Geometry2D.is_polygon_clockwise(polygon)
 	for i in range(polygon.size()):
 		var next := (i + 1) % polygon.size()
 		var a_2d := polygon[i]
 		var b_2d := polygon[next]
 		# The perimeter must wind outwards for both clockwise and CCW zones.
-		if Geometry2D.is_polygon_clockwise(polygon):
+		if not is_cw:
 			var swap := a_2d
 			a_2d = b_2d
 			b_2d = swap

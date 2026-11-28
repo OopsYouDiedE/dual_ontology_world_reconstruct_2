@@ -47,6 +47,8 @@ func _notification(what: int) -> void:
 			Queue.invalidate(scope())
 		NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
 			if Engine.is_editor_hint():
+				if not _magnet_busy and not magnet_suspended:
+					_magnet()
 				shape_changed()
 		NOTIFICATION_EXIT_TREE:
 			var scope_node := scope()
@@ -55,6 +57,8 @@ func _notification(what: int) -> void:
 			# its scope is gone by then and nothing is queried or rebuilt.
 			if Queue.editor_rules() and scope_node and not has_meta(GENERATED_META):
 				Queue.removed(scope_node, self)
+			else:
+				Queue.forget(self)
 			Queue.invalidate(scope_node)
 
 # ── overridable interface ─────────────────────────────────────────────────────

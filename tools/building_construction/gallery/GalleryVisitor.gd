@@ -17,6 +17,7 @@ var _halls: Array = []  # hall entrance plaques "1" … "4"
 var _plaques: Array = []
 var _current: Node = null
 var _spot_index := -1
+var _hall_index := -1
 
 func _ready() -> void:
 	add_to_group(&"player")
@@ -46,7 +47,17 @@ static func number_key(n: String) -> Array:
 func level() -> Node:
 	return get_parent().get_node_or_null("Level")
 
+func _wheel_open() -> bool:
+	var lv := level()
+	return lv != null and lv.get("runtime") != null and lv.runtime.is_wheel_open()
+
+func _exit_tree() -> void:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _wheel_open():
+		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -61,9 +72,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_BRACKETLEFT:
 				go_to(_spot_index - 1 if _spot_index >= 0 else 0)
 			KEY_PAGEDOWN:
-				go_to_hall(_hall_of_spot() + 1)
+				go_to_hall(_hall_index + 1)
 			KEY_PAGEUP:
-				go_to_hall(_hall_of_spot() - 1)
+				go_to_hall(_hall_index - 1 if _hall_index >= 0 else _halls.size() - 1)
 
 func _hall_of_spot() -> int:
 	return number_key(_spots[_spot_index].number)[0] - 1 if _spot_index >= 0 else -1
@@ -73,6 +84,7 @@ func go_to(i: int) -> void:
 	if _spots.is_empty():
 		return
 	_spot_index = posmod(i, _spots.size())
+	_hall_index = number_key(_spots[_spot_index].number)[0] - 1
 	var plaque: Node3D = _spots[_spot_index]
 	look_from(plaque.get_meta(&"view_from", plaque.global_position + plaque.global_transform.basis.z * 2.5), plaque.get_meta(&"view_to", plaque.global_position))
 
@@ -81,6 +93,7 @@ func go_to_hall(h: int) -> void:
 	if _halls.is_empty():
 		return
 	h = posmod(h, _halls.size())
+	_hall_index = h
 	for i in _spots.size():
 		if number_key(_spots[i].number)[0] == h + 1:
 			_spot_index = i - 1  # "]" from the hall entrance lands on its first exhibit
@@ -101,6 +114,12 @@ func look_from(from: Vector3, target: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	camera.rotation.x = _pitch
+	if _wheel_open():
+		velocity.x = 0.0
+		velocity.z = 0.0
+		velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+		move_and_slide()
+		return
 	var input := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
@@ -117,6 +136,7 @@ func _physics_process(delta: float) -> void:
 			var i := _spots.find(plaque)
 			if i >= 0:
 				_spot_index = i
+				_hall_index = number_key(plaque.number)[0] - 1
 			var lv := level()
 			if lv and lv.has_method("toast"):
 				lv.toast("%s  %s" % [plaque.number, plaque.title], 2.6)

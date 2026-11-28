@@ -14,8 +14,10 @@ const DRIFT_PERIOD_S := 8.1
 @export var ceiling_height := CROWN_H + 0.02:
 	set(v): ceiling_height = v; changed()
 ## Dial size in floor cells (square, centred on the node).
-@export_range(2, 8) var well_cells := 4:
-	set(v): well_cells = v; shape_changed()
+@export_range(2, 8, 2) var well_cells := 4:
+	set(v):
+		well_cells = clampi(v + (v % 2), 2, 8)
+		shape_changed()
 @export var flush_dial := true:
 	set(v): flush_dial = v; changed()
 @export var drifting := true:
@@ -28,6 +30,7 @@ var pendulum_bob: Node3D
 var drift_bezel: MeshInstance3D
 var essence_light: OmniLight3D
 var _time := 0.0
+var _phase := 0.0
 var _drift_angle := 0.24
 
 func shape_key() -> Array: return [well_cells]
@@ -142,16 +145,17 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(pendulum_pivot) or (Engine.is_editor_hint() and not preview_swing):
 		return
 	_time += delta
+	var period := DRIFT_PERIOD_S if drifting else NORMAL_PERIOD_S
+	_phase = fposmod(_phase + delta * TAU / period, TAU)
 	if drifting:
-		var base_phase := _time * TAU / DRIFT_PERIOD_S
-		var swing := 0.095 * sin(base_phase)
-		var lateral_off := 0.034 * cos(base_phase)
-		pendulum_pivot.rotation = Vector3(swing * sin(_drift_angle) + lateral_off, _drift_angle, swing * cos(_drift_angle))
+		var swing := 0.095 * sin(_phase)
+		var lateral_off := 0.034 * cos(_phase)
+		pendulum_pivot.rotation = Vector3(lateral_off, _drift_angle, swing)
 		if is_instance_valid(essence_light):
-			essence_light.light_energy = 0.85 + 0.12 * sin(base_phase)
+			essence_light.light_energy = 1.25 + 0.12 * sin(_phase)
 	else:
-		var swing := 0.092 * sin(_time * TAU / NORMAL_PERIOD_S)
+		var swing := 0.092 * sin(_phase)
 		var slow_precession := fmod(_time * 0.015, TAU)
-		pendulum_pivot.rotation = Vector3(swing * sin(slow_precession), slow_precession, swing * cos(slow_precession))
+		pendulum_pivot.rotation = Vector3(0.0, slow_precession, swing)
 		if is_instance_valid(essence_light):
-			essence_light.light_energy = 0.85 + 0.06 * sin(_time * 1.2)
+			essence_light.light_energy = 0.90 + 0.06 * sin(_time * 1.2)

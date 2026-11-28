@@ -42,6 +42,7 @@ var _daylight_fills: Array[Dictionary] = []
 var _lanterns: Array[Node3D] = []
 var _pools: Array[Dictionary] = []
 var _stations: Array[Rect2] = []
+var _active_hour := NAN
 
 func _enter_tree() -> void:
 	add_to_group(&"gothic_hall_piece")
@@ -51,7 +52,7 @@ func _enter_tree() -> void:
 func rebuild() -> void:
 	_clear_generated()
 	_build()
-	apply_hour(preview_hour)
+	apply_hour(preview_hour if is_nan(_active_hour) else _active_hour)
 
 ## Subclasses build here, in local space, adding generated children to self.
 func _build() -> void:
@@ -114,6 +115,7 @@ static func load_texture(path: String) -> Texture2D:
 # ── time of day ───────────────────────────────────────────────────────────────
 
 func apply_hour(hour: float) -> void:
+	_active_hour = hour
 	var daylight := smoothstep(0.0, 1.0, maxf(0.0, cos((fposmod(hour, 24.0) - 12.0) * PI / 12.0)))
 	var night_mix := 1.0 - daylight
 	var sky_tint := Color("1f3154").lerp(Color("fff4d6"), daylight)
@@ -148,7 +150,7 @@ func apply_hour(hour: float) -> void:
 	var lamp_factor := lerpf(0.04, 1.0, pow(night_mix, 0.72))
 	for lamp in _lanterns:
 		if is_instance_valid(lamp) and lamp.has_method("set_lit_factor"):
-			lamp.set_lit_factor(lamp_factor, 2.9, 8.5)
+			lamp.set_lit_factor(lamp_factor, -1.0, 8.5)
 	for entry in _pools:
 		var light := entry.get("light") as OmniLight3D
 		if is_instance_valid(light):
@@ -156,13 +158,22 @@ func apply_hour(hour: float) -> void:
 
 # ── helpers (shared geometry code, local space) ───────────────────────────────
 
-func _reserve_station(pos: Vector3, footprint: Vector2, height: float) -> void:
-	var c := to_plan(pos)
-	_stations.append(Rect2(c - footprint * 0.5, footprint))
+func _reserve_station(pos: Vector3, footprint: Vector2, height: float, local_axes := false) -> void:
+	if local_axes:
+		var outline := _rect_outline(Rect2(Vector2(pos.x, pos.z) - footprint * 0.5, footprint))
+		var bounds := Rect2(outline[0], Vector2.ZERO)
+		for p in outline:
+			bounds = bounds.expand(p)
+		_stations.append(bounds)
+	else:
+		var c := to_plan(pos)
+		_stations.append(Rect2(c - footprint * 0.5, footprint))
+	var h := maxf(height, 0.1)
 	var body := StaticBody3D.new()
-	# Footprints are authored in structure axes: undo this piece's own rotation.
-	body.transform = Transform3D(to_scope().basis.orthonormalized().inverse(), pos + Vector3.UP * height * 0.5)
-	var shape := BoxShape3D.new(); shape.size = Vector3(footprint.x, height, footprint.y)
+	# Footprints are authored in structure axes unless `local_axes` is requested.
+	var basis := Basis.IDENTITY if local_axes else to_scope().basis.orthonormalized().inverse()
+	body.transform = Transform3D(basis, pos + Vector3.UP * h * 0.5)
+	var shape := BoxShape3D.new(); shape.size = Vector3(footprint.x, h, footprint.y)
 	var col := CollisionShape3D.new(); col.shape = shape; body.add_child(col); add_child(body)
 
 func _pool(pos: Vector3, tint: Color, energy: float, reach: float) -> OmniLight3D:

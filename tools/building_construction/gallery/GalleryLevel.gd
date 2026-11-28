@@ -35,7 +35,7 @@ func define_level_manifest() -> Dictionary:
 			"waypoints": [
 				{"pos": c(TEAM_HALL, 0, 0), "action": "在 4.1 等候命令", "rule_tag": "", "foreshadow_sec": 0.0, "dialogue_id": "gal_hale_ready"},
 				{"pos": c(TEAM_HALL, 0, 2, Vector3(-3.0, 0, -0.1)), "action": "听令拉闸：数三下再动手", "rule_tag": "Gate", "foreshadow_sec": 3.2, "dialogue_id": "gal_hale_lever"},
-				{"pos": c(TEAM_HALL, 1, 0, Vector3(0, 0, 1.2)), "action": "走近发白的灯芯，准备拧大（需玩家喊停）", "rule_tag": "Rule-04", "is_rule_mistake": true, "foreshadow_sec": 4.0, "dialogue_id": "gal_hale_mistake"},
+				{"pos": c(TEAM_HALL, 1, 0, Vector3(0, 0, -1.2)), "action": "走近发白的灯芯，准备拧大（需玩家喊停）", "rule_tag": "Rule-04", "is_rule_mistake": true, "foreshadow_sec": 4.0, "dialogue_id": "gal_hale_mistake"},
 			],
 		}],
 	}
@@ -156,7 +156,7 @@ func get_teammate_wheel_options() -> Array:
 	var opts: Array = []
 	if busy:
 		opts.append({"id": "hold", "title": "停下！", "hint": "前摇期间喊停，拦住他"})
-	elif hale != null and hale.state == Teammate.State.FOLLOW:
+	elif hale != null and hale.state in [Teammate.State.FOLLOW, Teammate.State.GOTO]:
 		opts.append({"id": "hold", "title": "原地等待", "hint": "让霍铎停在这里"})
 	else:
 		opts.append({"id": "follow", "title": "跟随我", "hint": "霍铎跟在你身后"})

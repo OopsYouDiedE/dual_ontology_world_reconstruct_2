@@ -50,18 +50,45 @@ static func restore(node: Object, snap: Dictionary) -> void:
 			node.set(k, snap[k])
 
 ## One undo step for edits already applied to `nodes` since `before` was taken.
+static func top_level(nodes: Array) -> Array:
+	var out: Array = []
+	for n in nodes:
+		if not is_instance_valid(n) or not (n is Node):
+			continue
+		var dominated := false
+		for m in nodes:
+			if m != n and is_instance_valid(m) and m is Node and (m as Node).is_ancestor_of(n):
+				dominated = true
+				break
+		if not dominated:
+			out.append(n)
+	return out
+
 func commit(action: String, nodes: Array, before: Array) -> void:
-	var ur := undo()
-	ur.create_action(action, UndoRedo.MERGE_DISABLE, scene_root())
+	var changes: Array = []
 	for i in nodes.size():
 		var node: Object = nodes[i]
 		if not is_instance_valid(node):
 			continue
 		var after := snapshot(node)
+		var diffs: Array = []
 		for k in after:
 			if not before[i].has(k) or after[k] != before[i][k]:
-				ur.add_do_property(node, k, after[k])
-				ur.add_undo_property(node, k, before[i].get(k))
+				diffs.append([k, after[k], before[i].get(k)])
+		if not diffs.is_empty():
+			changes.append([node, diffs])
+	if changes.is_empty():
+		return
+	var ur := undo()
+	ur.create_action(action, UndoRedo.MERGE_DISABLE, scene_root())
+	for entry in changes:
+		var node: Object = entry[0]
+		for d in entry[1]:
+			ur.add_do_property(node, d[0], d[1])
+			ur.add_undo_property(node, d[0], d[2])
+		if node is Piece:
+			ur.add_do_method(node, "mesh_changed")
+			ur.add_undo_method(node, "mesh_changed")
 	ur.commit_action(false)
 
 # ── plan-space helpers ────────────────────────────────────────────────────────
@@ -117,9 +144,12 @@ func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Tra
 	return node
 
 func delete(nodes: Array) -> void:
+	var targets := top_level(nodes)
+	if targets.is_empty():
+		return
 	var ur := undo()
-	ur.create_action("删除 %d 个节点" % nodes.size(), UndoRedo.MERGE_DISABLE, scene_root())
-	for node: Node in nodes:
+	ur.create_action("删除 %d 个节点" % targets.size(), UndoRedo.MERGE_DISABLE, scene_root())
+	for node: Node in targets:
 		var parent := node.get_parent()
 		if parent == null:
 			continue
@@ -133,30 +163,41 @@ func delete(nodes: Array) -> void:
 	ur.commit_action()
 
 func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
+	var targets := top_level(nodes)
+	if targets.is_empty():
+		return []
 	var out: Array = []
 	var ur := undo()
-	ur.create_action("复制 %d 个节点" % nodes.size(), UndoRedo.MERGE_DISABLE, scene_root())
-	for node: Node3D in nodes:
-		var copy := node.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS) as Node3D
-		for child in copy.find_children("*", "", true, false):
-			if Piece.is_generated(child) or child.has_meta(&"_structure_generated"):
-				child.get_parent().remove_child(child)
-				child.free()
-		move_plan(structure, copy, offset)
+	ur.create_action("复制 %d 个节点" % targets.size(), UndoRedo.MERGE_DISABLE, scene_root())
+	for node: Node3D in targets:
 		var parent := node.get_parent()
+		if parent == null:
+			continue
+		var copy := node.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS) as Node3D
+		var authored_copies: Array = [copy]
+		_prune_and_collect_authored(copy, node, authored_copies)
+		var p := parent_to_structure(structure, node)
+		copy.position += p.basis.inverse() * Vector3(offset.x, 0, offset.y)
 		ur.add_do_method(parent, "add_child", copy, true)
-		ur.add_do_method(self, "_own_tree", copy)
+		for n in authored_copies:
+			ur.add_do_method(n, "set_owner", scene_root())
 		ur.add_do_reference(copy)
 		ur.add_undo_method(parent, "remove_child", copy)
 		out.append(copy)
 	ur.commit_action()
 	return out
 
-func _own_tree(node: Node) -> void:
-	node.owner = scene_root()
-	for child in node.find_children("*", "", true, false):
-		if not child.has_meta(&"_structure_generated") and child.owner == null:
-			child.owner = scene_root()
+static func _prune_and_collect_authored(copy_node: Node, src_node: Node, out_authored: Array) -> void:
+	var count := mini(copy_node.get_child_count(), src_node.get_child_count())
+	for i in range(count - 1, -1, -1):
+		var src_child := src_node.get_child(i)
+		var copy_child := copy_node.get_child(i)
+		if Piece.is_generated(src_child) or src_child.has_meta(&"_structure_generated"):
+			copy_node.remove_child(copy_child)
+			copy_child.free()
+		else:
+			out_authored.append(copy_child)
+			_prune_and_collect_authored(copy_child, src_child, out_authored)
 
 # ── factories (plan coordinates in structure space) ───────────────────────────
 
@@ -228,8 +269,10 @@ func add_note(structure: Node3D, p: Vector2, title := "注释") -> Node3D:
 
 ## Wrap authored nodes into a new StructureAssembly3D at their centre (one undo step).
 func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
-	if nodes.is_empty():
+	var targets := top_level(nodes)
+	if targets.is_empty():
 		return null
+	nodes = targets
 	var centre := Vector3.ZERO
 	for n: Node3D in nodes:
 		centre += relative(structure, n).origin

@@ -16,4 +16,4 @@ func _build() -> void:
 		for sign_z: float in [-1, 1]:
 			var axle := Node3D.new(); axle.position = Vector3(dx, 0.25, 0); axle.rotation.x = sign_z * 0.98; cot.add_child(axle)
 			_box(axle, Vector3.ZERO, Vector3(0.055, 0.91, 0.055), mat("wood"))
-	_reserve_station(Vector3.ZERO, Vector2(1.94, 0.8), 0.48)
+	_reserve_station(Vector3.ZERO, Vector2(1.94, 0.8), 0.48, true)

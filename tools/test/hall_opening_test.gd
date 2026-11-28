@@ -80,9 +80,9 @@ func run() -> void:
 		fovs.append(seq.snapshot().camera_fov)
 		seq._director._advance_beat()
 
-	check(seen_beats == ["wake_shake", "wake_focus", "pendulum_drift", "essence_reason", "north_gate_handoff"], "Opening sequence plays all 5 revised narrative beats: " + str(seen_beats))
+	check(seen_beats == ["natural_wake", "hale_timing", "pendulum_observe", "hale_handoff"], "Opening sequence plays all 4 revised narrative beats: " + str(seen_beats))
 	check(not seq.active, "Opening sequence finishes cleanly and restores control")
-	check(fovs.size() == 5 and fovs[2] < fovs[0], "Camera FOV pushes in on Foucault Pendulum shot (%.1f -> %.1f)" % [fovs[0] if fovs.size() > 0 else 0.0, fovs[2] if fovs.size() > 2 else 0.0])
+	check(fovs.size() == 4 and fovs[2] < fovs[0], "Camera FOV pushes in on Foucault Pendulum shot (%.1f -> %.1f)" % [fovs[0] if fovs.size() > 0 else 0.0, fovs[2] if fovs.size() > 2 else 0.0])
 	check(game.room_view.is_walking_view(), "First-person walking controls are restored after cutscene")
 
 	# Verify skip path and calibrated pendulum state

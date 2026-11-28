@@ -34,7 +34,7 @@ def main():
     for name, script, marker, tail in [
         ('look', 'expedition/hall04_test', 'PASS: Hall 04', []),
         ('route', 'expedition/route_test', 'PASS: 256 seeds', []),
-        ('architecture', 'building_construction/tests/production_pipeline_test', 'PASS ', []),
+        ('architecture', 'test/architecture_unity_test', 'PASS ', []),
         ('daylight', 'test/room_daylight', 'Room daylight contract: PASS', []),
         ('campaign', 'test/night_watch', 'Expedition integration passed:', ['--', '--no-rule-save']),
     ]:

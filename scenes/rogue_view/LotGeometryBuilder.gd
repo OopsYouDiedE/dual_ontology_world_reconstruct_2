@@ -1,10 +1,10 @@
 extends RefCounted
 ## Pure 3D architectural builder and walkable cell spatial query helper for RogueRoomView.
 
-const Blueprint = preload("res://scenes/rogue_view/NativeBlueprint.gd")
+
 const Silhouette = preload("res://scenes/rogue_view/CatalogSilhouette.gd")
 const Plan = preload("res://scenes/rogue_view/NativeLotPlan.gd")
-const Kitchen = preload("res://scenes/rogue_view/render/HotKitchen.gd")
+
 const Lighting = preload("res://scenes/rogue_view/render/RoomLighting.gd")
 const PublicHallGothic = preload("res://scenes/rogue_view/render/PublicHallGothic.gd")
 const MeridianWell = preload("res://scenes/rogue_view/render/MeridianWell.gd")
@@ -45,13 +45,6 @@ static func has_meridian_well(template: String, room_label: String) -> bool:
 
 static func build_room(geometry: Node3D, camera: Camera3D, lot: Dictionary, template: String, room_label: String, expedition_view: bool, pendulum_drifting: bool, kitchen_plan: Dictionary) -> Dictionary:
 	var walkable_cells := {}
-	if template == "kitchen" and not kitchen_plan.is_empty():
-		for cell in lot.floors:
-			walkable_cells[cell] = true
-		var kitchen := Kitchen.new()
-		geometry.add_child(kitchen)
-		kitchen.build(kitchen_plan, lot.floors)
-		return {"walkable_cells": walkable_cells, "kitchen": kitchen, "lights": null, "gothic_hall": null, "avatar_root": null, "object_root": null}
 
 	# Editable Godot structure scene (LevelStructure3D): its SmartFloorZone3D/SmartWall3D nodes
 	# own collision and the wall shell; floor tiles are still drawn per cell so the meridian
@@ -335,8 +328,6 @@ static func spawn_point(lot: Dictionary, template: String, kitchen: Node, clear_
 	var anchors: Dictionary = lot.get("anchors", {})
 	if anchors.has("spawn"):
 		return anchors.spawn  # LevelAnchor3D "spawn" in the structure scene
-	if is_instance_valid(kitchen):
-		return Kitchen.SPAWN
 	for object: Dictionary in lot.objects:
 		if object.role == "entry":
 			var interior: Vector2 = object.get("interior", object.position)

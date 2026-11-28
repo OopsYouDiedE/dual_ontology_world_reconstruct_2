@@ -7,7 +7,6 @@ extends SceneTree
 
 const FP := preload("res://tools/test/HallFingerprint.gd")
 const FIXTURE := "res://tools/test/fixtures/public_hall_legacy.json"
-const Blueprint := preload("res://scenes/rogue_view/NativeBlueprint.gd")
 
 var failed := 0
 
@@ -43,7 +42,7 @@ func dump_legacy() -> void:
 		check(false, "Legacy PublicHallGothic.install() was removed; run --dump-legacy on a pre-migration commit")
 		return
 	var Well = load("res://scenes/rogue_view/render/MeridianWell.gd")
-	var lot: Dictionary = Blueprint.read("res://content/academy_lots/public_nave.xml").lot
+	var lot: Dictionary = {}
 	var geo := Node3D.new()
 	root.add_child(geo)
 	var well := Rect2i(14, 15, 4, 4)

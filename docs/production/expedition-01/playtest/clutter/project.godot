@@ -1,7 +1,0 @@
-config_version=5
-
-[application]
-config/name="Clutter capsule fixture"
-
-[physics]
-common/physics_ticks_per_second=60

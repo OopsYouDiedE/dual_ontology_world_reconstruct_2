@@ -7,7 +7,6 @@ signal dismissed
 const WEST := "res://scenes/mechanisms/Visit.gd"
 const DIRECTORY := "res://scenes/mechanisms/Catalog.gd"
 const FOLIO := "res://scenes/instrument_folio/Folio.gd"
-const VESPER := "res://scenes/blue_prince_lab/vesper/VesperVisit.gd"
 @export var activity := ""
 @export var seed_value := 0
 @export var target: NodePath
@@ -83,7 +82,7 @@ func activate(parent: Control) -> bool:
 		view = load(FOLIO).new(); view.seed_value = seed_value; view.leaves = state
 		view.audio.volume_linear = 0.; vp.add_child(view); view.choose(int(activity.trim_prefix("folio:")))
 	else:
-		view = load(VESPER).new()
+# legacy vesper removed
 		if state.has("rules"): view.puzzle.rules = state.rules
 		state.rules = view.puzzle.rules
 		view.puzzle.return_requested.connect(close, CONNECT_DEFERRED)

@@ -16,9 +16,9 @@ const StainedGlassBeamShader := preload("res://scenes/rogue_view/render/StainedG
 const StainedGlassGlowShader := preload("res://scenes/rogue_view/render/StainedGlassGlow.gdshader")
 const FurnitureCatalog := preload("res://scenes/components/shared/AcademyFurnitureCatalog.gd")
 
-const LANCET_TEX := "res://tools/research/french_gothic_nodes/lancet_register.png"
-const ROSE_NORTH_TEX := "res://tools/research/french_gothic_nodes/rose_register.png"
-const ROSE_SOUTH_TEX := "res://tools/research/french_gothic_nodes/rose_botanical.png"
+const LANCET_TEX := "res://assets/textures/stained_glass/lancet_register.png"
+const ROSE_NORTH_TEX := "res://assets/textures/stained_glass/rose_register.png"
+const ROSE_SOUTH_TEX := "res://assets/textures/stained_glass/rose_botanical.png"
 
 const SPRING_H := 6.00
 const ARCADE_INSET := 0.30

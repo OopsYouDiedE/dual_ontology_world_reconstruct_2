@@ -287,12 +287,10 @@ func _make_ui() -> void:
 	# 低频工具收进菜单，不和绘制主流程抢注意力。
 	var more_menu = MenuButton.new()
 	more_menu.text = "Tools ▾"
-	more_menu.tooltip_text = "Less frequent tools: generated layouts and the structure lab."
+	more_menu.tooltip_text = "Less frequent tools: generated layouts."
 	more_menu.get_popup().add_item("Generate Layout…", 0)
-	more_menu.get_popup().add_item("Structure Lab", 1)
 	more_menu.get_popup().id_pressed.connect(func(id: int):
-		if id == 0: preview_generated_layout()
-		elif id == 1 and not has_node("StructureLab"): add_child(preload("production/building/StructureLab.tscn").instantiate()))
+		if id == 0: preview_generated_layout())
 	header.add_child(more_menu)
 	var body = HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1253,7 +1251,6 @@ func _update_camera() -> void:
 	camera.look_at(target)
 	if auto_cutaway and candidates != null: apply_visibility()
 func _camera_input(event: InputEvent) -> void:
-	if has_node("StructureLab"): return
 	if event is InputEventMouseMotion:
 		if event.button_mask&MOUSE_BUTTON_MASK_RIGHT:
 			if event.shift_pressed: target += Vector3(-event.relative.x,0,-event.relative.y)*distance*0.002
@@ -1292,7 +1289,6 @@ func rotate_selected() -> void:
 		item.yaw = fposmod(item.get("yaw", 0) + (45 if sel.kind == "prop" else 90), 360), true)
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if has_node("StructureLab"): return
 	if pending_build != null: return
 	if not event is InputEventKey or not event.pressed: return
 	if gesture_build != null:

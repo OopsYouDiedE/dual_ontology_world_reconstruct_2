@@ -8,8 +8,6 @@ signal witness_selected(id: String)
 
 const GeoBuilder := preload("res://scenes/rogue_view/LotGeometryBuilder.gd")
 const CampaignPresenter := preload("res://scenes/rogue_view/CampaignStagePresenter.gd")
-const FreeSoSnapshot := preload("res://scenes/rogue_view/FreeSoSnapshot.gd")
-const Blueprint := preload("res://scenes/rogue_view/NativeBlueprint.gd")
 const Plan := preload("res://scenes/rogue_view/NativeLotPlan.gd")
 const Veil := preload("res://scenes/components/rendering/feedback/NightVeil.gdshader")
 const R18n := preload("res://scenes/components/shared/R18n.gd")
@@ -246,28 +244,10 @@ func set_instance_id(room_id: String) -> void:
 	_campaign.drop_crossing()
 	_drop_player()
 
-func set_blueprint_room(title: String, exits: Array, xml_path: String) -> Error:
-	if xml_path == "res://content/academy_lots/kitchen.xml":
-		if _kitchen_plan.is_empty():
-			_kitchen_plan = GeoBuilder.Kitchen.read_plan()
-		if _kitchen_plan.is_empty():
-			return ERR_INVALID_DATA
-		_template = "kitchen"
-		_apply(title, exits, GeoBuilder.Kitchen.layout(_kitchen_plan), "blueprint", 1)
-		return OK
-	if xml_path.ends_with(".tscn"):
-		return _use_structure(title, exits, xml_path)
-	var stamp := int(FileAccess.get_modified_time(xml_path)) if FileAccess.file_exists(xml_path) else -1
-	var result := {"error": OK}
-	if _blueprint.is_empty() or _blueprint_path != xml_path or _blueprint_stamp != stamp:
-		result = Blueprint.read(xml_path)
-		_blueprint = result.get("lot", {})
-		_blueprint_path = xml_path
-		_blueprint_stamp = stamp
-		_upper_plan = Blueprint.read(xml_path, 2).get("lot", {}) if not _blueprint.is_empty() else {}
-	_template = xml_path.get_file().get_basename() if xml_path.begins_with("res://content/academy_lots/") else ""
-	_apply(title, exits, _blueprint, "blueprint" if not _blueprint.is_empty() else "", 1)
-	return result.error
+func set_blueprint_room(title: String, exits: Array, scene_path: String) -> Error:
+	if scene_path.ends_with(".tscn"):
+		return _use_structure(title, exits, scene_path)
+	return ERR_FILE_NOT_FOUND
 
 ## Rooms authored as editable Godot scenes (LevelStructure3D). The scene is the single source:
 ## its floors/walls/anchors give the gameplay lot, and LotGeometryBuilder instances it as the shell.
@@ -289,18 +269,7 @@ func _use_structure(title: String, exits: Array, path: String) -> Error:
 	_apply(title, exits, _blueprint, "blueprint", 1)
 	return OK
 
-func set_freeso_room(label: String, exits: Array, path: String, level: int = 1) -> Error:
-	return _use_snapshot(label, exits, FreeSoSnapshot.read_file(path, level), level)
 
-func set_freeso_snapshot(label: String, exits: Array, snapshot: Dictionary, level: int = 1) -> Error:
-	return _use_snapshot(label, exits, FreeSoSnapshot.decode(snapshot, level), level)
-
-func _use_snapshot(label: String, exits: Array, result: Dictionary, level: int) -> Error:
-	if result.error != OK:
-		_apply(label, exits, _blueprint, "blueprint" if not _blueprint.is_empty() else "", 1)
-		return result.error
-	_apply(label, exits, result.lot, "snapshot", level)
-	return OK
 
 func _apply(label: String, exits: Array, lot: Dictionary, mode: String, level: int) -> void:
 	var same_ground: bool = GeoBuilder.has_meridian_well(_template, _room_label) == GeoBuilder.has_meridian_well(_template, label) and GeoBuilder.is_hall_shell(_template, _room_label) == GeoBuilder.is_hall_shell(_template, label) and _mode == mode and _lot_level == level and _lot.get("segments") == lot.get("segments") and _lot.get("patterns") == lot.get("patterns") and _lot.get("windows") == lot.get("windows")

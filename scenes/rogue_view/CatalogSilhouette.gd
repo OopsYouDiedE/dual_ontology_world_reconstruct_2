@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Lightweight catalog silhouettes for known GUIDs when the art pack is unavailable.
 ## The lot always supplies the anchor, direction and existence of the object.

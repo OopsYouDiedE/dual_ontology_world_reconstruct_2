@@ -2,7 +2,7 @@ extends RefCounted
 ## Campaign-specific presentation inside RogueRoomView: crossing fixtures, service gates,
 ## witness targets, field followers, and camp layout/route-grid queries.
 
-const CrossingFixture := preload("res://scenes/rogue_crossing/Fixture.gd")
+const StageSocket := preload("res://scenes/components/structure/StageSocket3D.gd")
 const ServiceDoor := preload("res://assets/architecture/night_crossing/service_door.glb")
 const Followers := preload("res://scenes/rogue_view/FieldFollowers.gd")
 const Builder := preload("res://scenes/rogue_view/LotGeometryBuilder.gd")
@@ -170,35 +170,19 @@ func set_field_party(viewport: Viewport, player: CharacterBody3D, origin: Vector
 func set_crossing(geometry: Node3D, player: CharacterBody3D, lot: Dictionary, instance_id: String, stage: String, survivor: String, variant: bool, resolved: bool, origin: Vector3, accessible: Array[Vector2i], wall_fn: Callable) -> bool:
 	if is_instance_valid(crossing):
 		return false
-	var best := INF
-	var placement := Transform3D.IDENTITY
-	for cell in accessible:
-		for front: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]:
-			var across := Vector2i(front.y, -front.x)
-			var clear := true
-			for row in 3:
-				for col in range(-1, 2):
-					var at: Vector2i = cell + front * row + across * col
-					if not accessible.has(at) or (row > 0 and wall_fn.call(at, at - front)) or (col > -1 and wall_fn.call(at, at - across)):
-						clear = false
-			if not clear:
-				continue
-			var at := Builder.world_pos(Vector2(cell) + Vector2(.5, .5))
-			var f := Vector3(front.x, 0, front.y)
-			var score := origin.distance_squared_to(at + f * 2.05)
-			for item: Dictionary in lot.objects:
-				if item.role in ["entry", "exit"] and Vector2(at.x, at.z).distance_squared_to(item.position) < 2.25:
-					score += 20.0
-			if score >= best:
-				continue
-			best = score
-			placement = Transform3D(Basis(Vector3.UP.cross(f), Vector3.UP, f), at)
-	assert(best < INF, "No accessible installation aisle for " + stage + " in " + instance_id)
-	if best == INF:
+	# Rooms author where their fixture stands (StageSocket3D); the aisle search is the fallback
+	# for structures without a socket.
+	var placement: Transform3D = lot.get("stage_socket", Transform3D.IDENTITY)
+	if not lot.has("stage_socket"):
+		placement = find_fixture_aisle(lot, origin, accessible, wall_fn)
+	if placement == Transform3D.IDENTITY and not lot.has("stage_socket"):
+		assert(false, "No accessible installation aisle for " + stage + " in " + instance_id)
 		return false
-	crossing = CrossingFixture.new()
+	var path := StageSocket.stage_path(stage)
+	assert(ResourceLoader.exists(path), "Missing stage fixture scene " + path)
+	crossing = (load(path) as PackedScene).instantiate()
 	geometry.add_child(crossing)
-	crossing.install(stage, placement, survivor, variant)
+	crossing.install(placement, survivor, variant)
 	if resolved:
 		crossing.mark_released()
 	var front := placement.basis.z
@@ -312,3 +296,31 @@ static func viewport_routes_grid(graph: Dictionary) -> Array:
 				edge |= 1 << j
 		grid.append([c.x, c.y, edge])
 	return grid
+
+## Old placement rule (kept for structures without a StageSocket3D, and used to bake sockets):
+## the accessible 3-cell-deep aisle closest to the arrival point, away from doorways.
+static func find_fixture_aisle(lot: Dictionary, origin: Vector3, accessible: Array[Vector2i], wall_fn: Callable) -> Transform3D:
+	var best := INF
+	var placement := Transform3D.IDENTITY
+	for cell in accessible:
+		for front: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT]:
+			var across := Vector2i(front.y, -front.x)
+			var clear := true
+			for row in 3:
+				for col in range(-1, 2):
+					var at: Vector2i = cell + front * row + across * col
+					if not accessible.has(at) or (row > 0 and wall_fn.call(at, at - front)) or (col > -1 and wall_fn.call(at, at - across)):
+						clear = false
+			if not clear:
+				continue
+			var at := Builder.world_pos(Vector2(cell) + Vector2(.5, .5))
+			var f := Vector3(front.x, 0, front.y)
+			var score := origin.distance_squared_to(at + f * 2.05)
+			for item: Dictionary in lot.objects:
+				if item.role in ["entry", "exit"] and Vector2(at.x, at.z).distance_squared_to(item.position) < 2.25:
+					score += 20.0
+			if score >= best:
+				continue
+			best = score
+			placement = Transform3D(Basis(Vector3.UP.cross(f), Vector3.UP, f), at)
+	return placement if best < INF else Transform3D.IDENTITY

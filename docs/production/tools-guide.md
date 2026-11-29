@@ -65,11 +65,24 @@ python tools/inspect_level.py --scene r01
 | 关卡 | 结构从哪来 | 家具从哪来 | 读 ArchBuilder 文档 |
 |---|---|---|---|
 | 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`scenes/levels/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
-| 战役房间（lecture、clinic、dining 等） | **已迁入**：`scenes/levels/structures/*.tscn`（墙、地面、锚点为节点，由 XML 一次性转换） | XML 物件按 GUID 画占位剪影 | 是（场景即数据） |
+| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`scenes/levels/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `scenes/levels/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜），目录里没有的落地灯和盆栽用剪影 | 是（场景即数据） |
 | Expedition-01 | `ExpeditionKit.gd` / `Masonry.gd` 代码拼方块 | 主要手写，只有书架走家具库 | 否 |
 | 第一章 R01 | `Chapter1R01Level.gd` 里一块地板两面墙的占位 | 关卡清单 `objects[]` 走家具库 | 否 |
 
 旧桥接代码（厨房 `HotKitchen.gd`、`RoomBlockout.gd`、`WallPathGeometry`）已随清理下线，新房间直接用 ArchBuilder 构件搭建。
+
+
+### 战役房间与机关：在编辑器里看到的就是游戏里的
+
+| 想改什么 | 打开哪个场景 | 改哪里 |
+|---|---|---|
+| 房间的墙、地面、门 | `scenes/levels/structures/<房间>.tscn` | 墙与地面节点（2D/3D 都能拖） |
+| 家具 | 同上，`Anchors` 下带 `model` 的锚点 | 拖动或旋转锚点；检视器里 `Model` 组换家具（下拉列出统一家具库的全部条目）、材质预设和参数 |
+| 机关放在哪 | 同上，`StageSocket` 节点 | 拖动或旋转（机关正面朝 +Z，玩家出生在正面 2.2 m 处）；`preview_stage` 下拉选一种关卡类型，在房间里直接预览该机关（仅编辑器内显示，不会保存进房间） |
+| 灯 | 同上，`RoomLights` 下的 `RoomLight3D` | 位置、范围、颜色；`kind`：lamp 随关卡氛围变色，window 跟时间光，hearth 闪烁，fill 保持原样 |
+| 机关本身（模型、铭牌、聚光灯、碰撞、三个交互点、幸存者站位） | `scenes/levels/stages/<关卡类型>.tscn` | 直接改节点；`Targets/Approach0–2` 是三个交互点 |
+
+种子只决定“哪个房间配哪种机关”，运行时把对应机关场景装进房间的 `StageSocket`，随运行变化的只有铭牌上的变体文字和来访幸存者。路线门牌与门仍按种子在运行时生成。迁移是一次性的，之后以场景为准（迁移脚本已执行并删除，见提交历史）；回归测试是 `tools/test/room_scene_test.gd`。单独按 F6 运行任一结构场景，会自动加上统一渲染管线和自由相机预览（`StructurePreview.gd`）。
 
 ## 4. 在 Godot 编辑器里编辑公共大厅
 

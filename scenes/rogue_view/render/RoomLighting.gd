@@ -7,7 +7,17 @@ var windows: Array[OmniLight3D] = []
 var _hearth_base := 0.4
 var _flicker_phase := 0.0
 
-func build(lot: Dictionary, center: Vector3) -> void:
+func build(lot: Dictionary, center: Vector3, structure: Node3D = null) -> void:
+	# Authored rooms carry their lights as RoomLight3D nodes; adopt those instead of placing any.
+	if structure != null and structure.has_method("room_lights"):
+		var authored: Array = structure.room_lights()
+		if not authored.is_empty():
+			for light: OmniLight3D in authored:
+				match str(light.kind):
+					"lamp": lamps.append(light)
+					"hearth": hearths.append(light)
+					"window": windows.append(light)
+			return
 	var cells := {}
 	for cell in lot.floors: cells[cell] = true
 	var lamp := OmniLight3D.new()

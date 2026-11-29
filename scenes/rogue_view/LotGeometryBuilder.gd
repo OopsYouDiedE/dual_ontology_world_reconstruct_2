@@ -140,11 +140,13 @@ static func build_room(geometry: Node3D, camera: Camera3D, lot: Dictionary, temp
 			push_warning("Public Hall shell has no PublicHallGothic component node in its structure scene.")
 	elif expedition_view:
 		# First-person rooms share Blue Prince painterly plaster ceilings illuminated evenly.
+		# The soft fill is a RoomLight3D (kind "fill") in authored structures.
 		var ceiling := SurfaceTool.new()
 		ceiling.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for cell: Vector2i in walkable_cells:
 			ceiling.append_from(tile, 0, Transform3D(Basis.IDENTITY, Vector3(cell.x + 0.5, 2.79, cell.y + 0.5)))
 		commit_static_mesh(geometry, ceiling, hall_finish(Color("929ba4"), 0.90, 0.04, false, 0.14))
+		var authored_fill: bool = structure != null and structure.room_lights().any(func(l): return l.kind == "fill")
 		var ceiling_fill := OmniLight3D.new()
 		ceiling_fill.name = "RoomSoftFill"
 		ceiling_fill.position = Vector3(floor_bounds.get_center().x, 2.25, floor_bounds.get_center().y)
@@ -152,7 +154,10 @@ static func build_room(geometry: Node3D, camera: Camera3D, lot: Dictionary, temp
 		ceiling_fill.light_energy = 0.55
 		ceiling_fill.light_color = Color("e6ded2")
 		ceiling_fill.omni_attenuation = 1.25
-		geometry.add_child(ceiling_fill)
+		if authored_fill:
+			ceiling_fill.free()
+		else:
+			geometry.add_child(ceiling_fill)
 
 	var avatar_root := Node3D.new()
 	var object_root := Node3D.new()
@@ -167,7 +172,7 @@ static func build_room(geometry: Node3D, camera: Camera3D, lot: Dictionary, temp
 	camera.look_at(center)
 	var lights := Lighting.new()
 	geometry.add_child(lights)
-	lights.build(lot, center)
+	lights.build(lot, center, structure)
 	return {"walkable_cells": walkable_cells, "kitchen": null, "lights": lights, "gothic_hall": gothic_hall, "avatar_root": avatar_root, "object_root": object_root}
 
 static func _build_window(geometry: Node3D, wall_center: Vector3, basis: Basis, width: float) -> void:
@@ -204,6 +209,8 @@ static func rebuild_objects(object_root: Node3D, lot: Dictionary, template: Stri
 	for item: Dictionary in lot.objects:
 		if item.role == "window" or item.get("layout_only", false):
 			continue
+		if item.get("model", "") != "":
+			continue  # the structure's anchor draws its own catalog furniture
 		if template == "public_nave" and expedition_view:
 			continue
 		var anchor := Node3D.new()

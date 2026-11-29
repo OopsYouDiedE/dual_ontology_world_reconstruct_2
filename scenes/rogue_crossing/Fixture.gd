@@ -1,12 +1,11 @@
 extends Node3D
-## All player-facing fixture geometry comes from the authored Blender assets.
+## A crossing fixture: the authored Blender asset plus plates, lamp and approach points,
+## saved as an editable scene per stage. This script runs the fixture during play.
 const Rooms := preload("Rooms.gd")
 const Roster := preload("Roster.gd")
-const HallFinish := preload("res://scenes/components/rendering/surfaces/HallFinish.gdshader")
-const KIT_PIGMENTS := {"walnut": "53616b", "oxblood": "687884", "dark": "303940", "paper": "d9d5bd", "ivory": "d3d0bf", "ink": "30333a"}
 const GOLD := Color("f0cd8b")
 var plate_font: SystemFont
-var stage := ""
+@export var stage := ""
 var targets: Array[Dictionary] = []
 var fixtures: Node3D
 var paper: Node3D
@@ -23,66 +22,35 @@ var _settled := false
 var _idle_clock := 0.0
 var _idle_ring := 0
 
-func install(chapter: String, frame: Transform3D, side_guest: String, variant: bool) -> void:
-	stage = chapter
+## The fixture is an editable scene (scenes/levels/stages/<stage>.tscn):
+## model, plates, lamp, collider and the
+## three approach points are authored nodes. install() only places it and fills the text that
+## depends on the run (folio variant, the arriving survivor).
+func install(frame: Transform3D, side_guest: String, variant: bool) -> void:
 	transform = frame
-	var asset := load("res://assets/architecture/night_crossing/%s.glb" % chapter) as PackedScene
-	assert(asset, "Missing authored fixture for " + chapter)
-	fixtures = asset.instantiate()
-	_apply_hall_finish(fixtures)
-	add_child(fixtures)
+	fixtures = get_node("Model") as Node3D
 	for part in ["MainAction", "AuxAction", "ReceiptLeaf"]:
 		var node := fixtures.find_child(part, true, false) as Node3D
 		assert(node, "Missing authored pivot " + part)
 		_motors[part] = node
-	var title: String = Rooms.TITLES[stage]
-	_label(title.to_upper(), Vector3(0, 1.738, 0.359), GOLD, 47, .00275)
-	var pamphlet := _label(_folio(variant), Vector3(-.814, 1.298, .401), Color("742b21") if stage == "shutter" else Color("3c2a21"), 29, .00168)
 	paper = _motors.ReceiptLeaf
-	pamphlet.reparent(paper)
-	if stage == "returns":
-		_label("REED", Vector3(-.245, 1.13, .469), Color("5d3221"), 17, .00115)
-		_label("ASH", Vector3(.25, 1.13, .469), Color("5d3221"), 17, .00115)
-	if stage == "wash":
-		_label("YARD", Vector3(-.287, 1.594, .444), GOLD, 18, .0019)
-		_label("CISTERN", Vector3(.298, 1.594, .444), GOLD, 18, .0019)
-	for i in 3:
-		var x := (i - 1) * .814
-		_label(str(Rooms.FIXTURES[stage][i]), Vector3(x, .814, .355), Color("ffe0a6"), 33, .00195)
-		# Approach points lie on the open side of each actual mechanism's face.
-		targets.append({"kind":"crossing", "label":Rooms.FIXTURES[stage][i], "index":i, "position":to_global(Vector3(x, 0, .92))})
-	signal_plate = _label("NIGHT SERVICE", Vector3(0, .904, .37), Color("ecc080"), 20, .0017)
-	var body := StaticBody3D.new()
-	add_child(body)
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(2.50, 1.90, .70)
-	shape.shape = box
-	body.add_child(shape)
-	shape.position = Vector3(0, .95, -.03)
-	lamp = SpotLight3D.new()
-	lamp.light_color = Color("ffe4b7") if stage in ["intake", "hall", "meridian"] else Color("dce4e5")
-	lamp.light_energy = 2.9
-	lamp.spot_range = 4.9
-	lamp.spot_angle = 48.0
-	lamp.light_specular = .4
-	lamp.shadow_enabled = true
-	add_child(lamp)
-	lamp.position = Vector3(.35, 2.24, 1.59)
-	lamp.look_at(to_global(Vector3(0, 1.11, .31)))
+	var folio := get_node("Folio") as Label3D
+	folio.text = _folio(variant)
+	folio.reparent(paper)
+	targets.clear()
+	var points := get_node("Targets")
+	for i in points.get_child_count():
+		var point := points.get_child(i) as Node3D
+		targets.append({"kind":"crossing", "label":Rooms.FIXTURES[stage][i], "index":i, "position":point.global_position})
+	signal_plate = get_node("SignalPlate") as Label3D
+	lamp = get_node("Lamp") as SpotLight3D
+	_tone = get_node("Tone") as AudioStreamPlayer3D
 	if not side_guest.is_empty():
-		_arrival = Node3D.new()
-		add_child(_arrival)
-		_arrival.position = Vector3(1.33, 0, .46)
+		_arrival = get_node("Arrival") as Node3D
 		Roster.attach(_arrival, side_guest)
 		var nameplate := _label(side_guest + "  /  " + Roster.edition(side_guest).to_upper(), Vector3(1.40,1.87,.59), GOLD, 25, .0017)
 		nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		nameplate.reparent(_arrival)
-	_tone = AudioStreamPlayer3D.new()
-	_tone.max_distance = 11.0
-	_tone.volume_db = -14.0
-	add_child(_tone)
-	_tone.position = Vector3(0, 1.20, .55)
 
 func _label(line: String, at: Vector3, tint: Color, size: int, pixel: float) -> Label3D:
 	var g := Label3D.new()
@@ -203,25 +171,3 @@ func _process(delta: float) -> void:
 func mark_released() -> void:
 	_released = true
 	signal_plate.text = "RELEASED"
-
-static func _apply_hall_finish(root: Node3D) -> void:
-	var paints := {}
-	for part: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		if part.mesh == null: continue
-		for i in part.mesh.get_surface_count():
-			var source := part.get_active_material(i) as StandardMaterial3D
-			if source == null or source.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED: continue
-			var key := source.resource_name if KIT_PIGMENTS.has(source.resource_name) else "__std_" + str(source.get_instance_id())
-			if not paints.has(key):
-				var mat := ShaderMaterial.new()
-				mat.shader = HallFinish
-				var color: Color = Color(KIT_PIGMENTS[key]) if KIT_PIGMENTS.has(key) else source.albedo_color
-				mat.set_shader_parameter("pigment", color)
-				mat.set_shader_parameter("surface_roughness", source.roughness)
-				mat.set_shader_parameter("grain", 0.045 if source.metallic > 0.35 else 0.06)
-				mat.set_shader_parameter("wood", 1.0 if key == "walnut" else 0.0)
-				mat.set_shader_parameter("pale_wash", 0.08 if key in ["paper", "ivory"] else 0.0)
-				mat.set_shader_parameter("toon_on", true)
-				mat.set_shader_parameter("toon_strength", 0.86)
-				paints[key] = mat
-			part.set_surface_override_material(i, paints[key])

@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://tools/building_construction/BuildingConstruction/Floors/SmartFloorZone3D.gd" id="2_mscxq"]
 [ext_resource type="Script" path="res://tools/building_construction/BuildingConstruction/Walls/SmartWall3D.gd" id="3_xhgs4"]
 [ext_resource type="Script" path="res://scenes/components/structure/LevelAnchor3D.gd" id="4_f8fnk"]
+[ext_resource type="Script" path="res://scenes/components/structure/StageSocket3D.gd" id="5_xhgs4"]
+[ext_resource type="Script" path="res://scenes/components/structure/RoomLight3D.gd" id="6_f8fnk"]
 
 [node name="ValveGalleryStructure" type="Node3D" unique_id=396611051]
 script = ExtResource("1_xqg0s")
@@ -76,7 +78,7 @@ skirting_enabled = false
 [node name="Anchors" type="Node3D" parent="." unique_id=717462817]
 
 [node name="Landmark1" type="Marker3D" parent="Anchors" unique_id=1713309135]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 14.5)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 13.5, 0, 14.5)
 script = ExtResource("4_f8fnk")
 anchor_id = "landmark_1"
 role = "landmark"
@@ -84,12 +86,12 @@ label = "Service cabinet"
 guid = 45724076
 extra = {
 "cell": Vector2i(13, 14),
-"dir": 4,
-"yaw": -3.141592653589793
+"dir": 4
 }
+model = "medicine_cabinet"
 
 [node name="Landmark2" type="Marker3D" parent="Anchors" unique_id=215470657]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 14.5)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 16.5, 0, 14.5)
 script = ExtResource("4_f8fnk")
 anchor_id = "landmark_2"
 role = "landmark"
@@ -97,12 +99,12 @@ label = "Service cabinet"
 guid = 45724076
 extra = {
 "cell": Vector2i(16, 14),
-"dir": 4,
-"yaw": -3.141592653589793
+"dir": 4
 }
+model = "medicine_cabinet"
 
 [node name="Landmark3" type="Marker3D" parent="Anchors" unique_id=1722363103]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 0, 14.5)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 18.5, 0, 14.5)
 script = ExtResource("4_f8fnk")
 anchor_id = "landmark_3"
 role = "landmark"
@@ -110,9 +112,9 @@ label = "Service cabinet"
 guid = 45724076
 extra = {
 "cell": Vector2i(18, 14),
-"dir": 4,
-"yaw": -3.141592653589793
+"dir": 4
 }
+model = "medicine_cabinet"
 
 [node name="Object1" type="Marker3D" parent="Anchors" unique_id=721782859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 14.5)
@@ -122,9 +124,9 @@ role = "object"
 guid = 3085583168
 extra = {
 "cell": Vector2i(14, 14),
-"dir": 0,
-"yaw": 0.0
+"dir": 0
 }
+model = "silhouette"
 
 [node name="Object2" type="Marker3D" parent="Anchors" unique_id=1771825550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0, 14.5)
@@ -134,9 +136,9 @@ role = "object"
 guid = 3085583168
 extra = {
 "cell": Vector2i(17, 14),
-"dir": 0,
-"yaw": 0.0
+"dir": 0
 }
+model = "silhouette"
 
 [node name="Entry1" type="Marker3D" parent="Anchors" unique_id=1197166418]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 17.5)
@@ -153,3 +155,29 @@ extra = {
 [node name="Stations" type="Node3D" parent="." unique_id=686047017]
 
 [node name="Components" type="Node3D" parent="." unique_id=976593057]
+
+[node name="StageSocket" type="Marker3D" parent="." unique_id=64863980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 15.5)
+script = ExtResource("5_xhgs4")
+
+[node name="RoomLights" type="Node3D" parent="." unique_id=752846803]
+
+[node name="Lamp" type="OmniLight3D" parent="RoomLights" unique_id=1846666933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.3, 16)
+light_color = Color(0.96862745, 0.9490196, 0.9137255, 1)
+light_energy = 3.2
+shadow_enabled = true
+shadow_bias = 0.04
+shadow_normal_bias = 0.45
+omni_range = 14.0
+omni_attenuation = 1.45
+script = ExtResource("6_f8fnk")
+
+[node name="CeilingFill" type="OmniLight3D" parent="RoomLights" unique_id=267409005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.25, 16)
+light_color = Color(0.9019608, 0.87058824, 0.8235294, 1)
+light_energy = 0.55
+omni_range = 18.0
+omni_attenuation = 1.25
+script = ExtResource("6_f8fnk")
+kind = "fill"

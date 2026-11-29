@@ -36,6 +36,17 @@ signal trigger_fired(trigger_id: String, action_id: String, ctx: Dictionary)
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		refresh_summary()
+	elif get_tree().current_scene == self:
+		_add_standalone_preview.call_deferred()
+
+## Run on its own (F6), a structure has no camera, light or environment: add a preview rig
+## unless the scene brought its own camera (e.g. the gallery level).
+func _add_standalone_preview() -> void:
+	if get_viewport().get_camera_3d() != null:
+		return
+	var rig: Node3D = load("res://scenes/components/structure/StructurePreview.gd").new()
+	rig.name = "StructurePreview"
+	add_child(rig)
 
 # ── node queries (work both in and out of the scene tree) ─────────────────────
 
@@ -56,6 +67,13 @@ func anchors() -> Array:
 
 func stations_nodes() -> Array:
 	return _collect(func(n): return n is LevelStation3D)
+
+func stage_socket() -> Node3D:
+	var found := _collect(func(n): return n is StageSocket3D)
+	return found[0] if not found.is_empty() else null
+
+func room_lights() -> Array:
+	return _collect(func(n): return n is RoomLight3D)
 
 func triggers() -> Array:
 	return _collect(func(n): return n is LevelTrigger3D)
@@ -185,9 +203,13 @@ func derive_lot() -> Dictionary:
 	for node: LevelAnchor3D in anchors():
 		if node.role != "":
 			objects.append(node.lot_object(relative(node).origin))
-	return {"width": lot_size, "height": lot_size, "segments": segments, "windows": windows,
+	var lot := {"width": lot_size, "height": lot_size, "segments": segments, "windows": windows,
 		"floors": floors_list, "patterns": patterns, "objects": objects, "avatars": PackedVector2Array(),
 		"template": template_id, "anchors": anchor_points()}
+	var socket := stage_socket()
+	if socket != null:
+		lot["stage_socket"] = relative(socket)
+	return lot
 
 # ── editor helpers ────────────────────────────────────────────────────────────
 

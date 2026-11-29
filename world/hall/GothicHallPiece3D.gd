@@ -43,15 +43,27 @@ var _lanterns: Array[Node3D] = []
 var _pools: Array[Dictionary] = []
 var _stations: Array[Rect2] = []
 var _active_hour := NAN
+## Light effects (lights, light beams, floor caustics) live under a plain Node holder instead
+## of under the piece: the editor's selection box merges every Node3D descendant's bounds,
+## and a light's bounds are its whole range, so a 24 m spot would blow the box up to the
+## size of the room. A non-Node3D holder stops that walk; we keep their transform and
+## visibility in step with the piece ourselves.
+const FX_HOLDER := &"_LightEffects"
+const FX_LOCAL := &"fx_local"
+const FX_WANT := &"fx_visible"
+var _fx: Array[Node3D] = []
+var _fx_marked: Array[Node3D] = []
 
 func _enter_tree() -> void:
 	add_to_group(&"gothic_hall_piece")
+	set_notify_transform(true)
 
 # ── build cycle ───────────────────────────────────────────────────────────────
 
 func rebuild() -> void:
 	_clear_generated()
 	_build()
+	_detach_fx()
 	apply_hour(preview_hour if is_nan(_active_hour) else _active_hour)
 
 ## Subclasses build here, in local space, adding generated children to self.
@@ -66,6 +78,7 @@ func _clear_generated() -> void:
 	_glass_mats.clear(); _beam_mats.clear(); _glow_mats.clear()
 	_window_lights.clear(); _daylight_fills.clear(); _lanterns.clear(); _pools.clear()
 	_stations.clear()
+	_fx.clear(); _fx_marked.clear()
 
 func reserved_stations() -> Array[Rect2]:
 	return _stations
@@ -139,14 +152,14 @@ func apply_hour(hour: float) -> void:
 		light.light_color = tint.lerp(beam_tint, 0.45)
 		var energy := lerpf(float(entry.get("night", 0.0)), float(entry.get("day", 4.8)), daylight)
 		light.light_energy = energy
-		light.visible = energy > 0.02
+		_set_fx_visible(light, energy > 0.02)
 	for entry in _daylight_fills:
 		var light := entry.get("light") as Light3D
 		if not is_instance_valid(light):
 			continue
 		var energy := lerpf(0.0, float(entry.get("day", 2.8)), daylight)
 		light.light_energy = energy
-		light.visible = energy > 0.02
+		_set_fx_visible(light, energy > 0.02)
 	var lamp_factor := lerpf(0.04, 1.0, pow(night_mix, 0.72))
 	for lamp in _lanterns:
 		if is_instance_valid(lamp) and lamp.has_method("set_lit_factor"):
@@ -155,6 +168,63 @@ func apply_hour(hour: float) -> void:
 		var light := entry.get("light") as OmniLight3D
 		if is_instance_valid(light):
 			light.light_energy = lerpf(float(entry.get("day", 0.15)), float(entry.get("night", 1.5)), night_mix)
+
+# ── light effects kept out of the selection box ───────────────────────────────
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_ENTER_TREE, NOTIFICATION_TRANSFORM_CHANGED, NOTIFICATION_VISIBILITY_CHANGED:
+			_sync_fx()
+
+## Move every light, beam and floor caustic built by _build() under the holder.
+func _detach_fx() -> void:
+	var nodes: Array[Node3D] = []
+	for list in [_window_lights, _daylight_fills, _pools]:
+		for entry: Dictionary in list:
+			var light := entry.get("light") as Node3D
+			if is_instance_valid(light) and light not in nodes:
+				nodes.append(light)
+	for n in _fx_marked:
+		if is_instance_valid(n) and n not in nodes:
+			nodes.append(n)
+	_fx_marked.clear()
+	if nodes.is_empty():
+		return
+	var holder := Node.new()
+	holder.name = FX_HOLDER
+	add_child(holder)
+	for n in nodes:
+		if not is_ancestor_of(n):
+			continue
+		var rel := n.transform
+		var p := n.get_parent()
+		while p != null and p != self:
+			if p is Node3D:
+				rel = (p as Node3D).transform * rel
+			p = p.get_parent()
+		n.set_meta(FX_LOCAL, rel)
+		if not n.has_meta(FX_WANT):
+			n.set_meta(FX_WANT, n.visible)
+		n.get_parent().remove_child(n)
+		holder.add_child(n)
+		_fx.append(n)
+	_sync_fx()
+
+## Lights switched by time of day: remember the wish, show only while the piece is shown.
+func _set_fx_visible(n: Node3D, on: bool) -> void:
+	n.set_meta(FX_WANT, on)
+	n.visible = on and (is_visible_in_tree() if is_inside_tree() else visible)
+
+func _sync_fx() -> void:
+	if _fx.is_empty():
+		return
+	var base := global_transform if is_inside_tree() else transform
+	var shown := is_visible_in_tree() if is_inside_tree() else visible
+	for n in _fx:
+		if not is_instance_valid(n):
+			continue
+		n.transform = base * (n.get_meta(FX_LOCAL, Transform3D.IDENTITY) as Transform3D)
+		n.visible = shown and bool(n.get_meta(FX_WANT, true))
 
 # ── helpers (shared geometry code, local space) ───────────────────────────────
 
@@ -248,6 +318,8 @@ func _build_glass_glow_quad(parent: Node3D, center: Vector3, u_vec: Vector3, v_v
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	inst.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(inst)
+	if "Caustic" in quad_name:
+		_fx_marked.append(inst)
 
 func _build_tyndall_beam(parent: Node3D, origin: Vector3, dir: Vector3, start_r: float, end_r: float, length: float, tex: Texture2D, fallback: Color, uv_rect: Vector4, base_intensity: float, beam_name: String) -> void:
 	var n_dir := dir.normalized()
@@ -282,6 +354,7 @@ func _build_tyndall_beam(parent: Node3D, origin: Vector3, dir: Vector3, start_r:
 	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cone.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(cone)
+	_fx_marked.append(cone)
 	var rib_mat := cone_mat.duplicate() as ShaderMaterial
 	rib_mat.set_shader_parameter("radial_wrap", 0.0)
 	rib_mat.set_shader_parameter("beam_intensity", base_intensity * 0.65)
@@ -300,6 +373,7 @@ func _build_tyndall_beam(parent: Node3D, origin: Vector3, dir: Vector3, start_r:
 	ribs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ribs.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	parent.add_child(ribs)
+	_fx_marked.append(ribs)
 
 ## A spot light aimed along dir (works before the piece is in the tree).
 func _aimed_spot(parent: Node3D, pos: Vector3, dir: Vector3) -> SpotLight3D:

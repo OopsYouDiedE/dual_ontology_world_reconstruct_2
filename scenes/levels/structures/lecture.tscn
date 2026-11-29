@@ -120,7 +120,7 @@ extra = {
 "cell": Vector2i(18, 12),
 "dir": 0
 }
-model = "silhouette"
+model = "floor_lamp"
 
 [node name="Object3" type="Marker3D" parent="Anchors" unique_id=147416496]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 14.5)

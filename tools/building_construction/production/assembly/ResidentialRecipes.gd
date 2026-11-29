@@ -431,3 +431,31 @@ static func gen_kitchen_hood(v_name, v_mats, v_width = 2.25, v_parent = null, v_
 
 static func gen_upright_piano(v_name, v_mats, v_width = 1.7, v_parent = null, v_depth = 0.7, v_height = 1.45):
 	return gen_keyboard(v_name, v_mats, v_width, v_depth, v_height, v_parent)
+
+## Potted plant: tapered terracotta pot with a rim, soil, a short trunk and a crown of leaf
+## clusters in three greens. `seed` varies the crown so neighbouring plants differ.
+static func gen_potted_plant(v_name, v_mats, v_height = 0.95, v_pot_radius = 0.22, v_seed = 3, v_parent = null):
+	if v_height <= 0.3:
+		push_error("Plant height must exceed 0.3 m")
+		return null
+	var v_root = Geo.gen_group(v_name, [0, 0, 0], 0, v_parent)
+	v_root["kind"] = "potted_plant"
+	var m = Geo.outdoor_palette(Geo.industrial_palette(v_mats))
+	var pot_h = minf(0.42, v_height * 0.42)
+	var r = v_pot_radius
+	Geo.gen_lathe(v_name + "_Pot_terracotta", [[0, 0], [r * 0.72, 0], [r * 0.95, pot_h * 0.88], [r * 1.08, pot_h * 0.9], [r * 1.08, pot_h], [r * 0.9, pot_h], [r * 0.86, pot_h * 0.9], [0, pot_h * 0.9]], 12, m["brick_red"], v_root, [0, 0, 0])
+	Geo.gen_cylinder(v_name + "_Soil", [0, 0, pot_h * 0.9], r * 0.86, 0.02, m["soil"], 12, v_root)
+	var crown_z = pot_h + (v_height - pot_h) * 0.62
+	Geo.gen_beam(v_name + "_Trunk", [0, 0, pot_h * 0.9], [0.02, -0.01, crown_z], 0.035, 0.035, v_mats["wood_dark"], v_root, 0.006)
+	var rng = RandomNumberGenerator.new()
+	rng.seed = int(v_seed)
+	var leaves = ["leaf_dark", "leaf_mid", "leaf_sun"]
+	var spread = (v_height - pot_h) * 0.5
+	for i in range(14):
+		var a = TAU * i / 7.0 + rng.randf_range(-0.3, 0.3)
+		var ring = 0.0 if i == 0 else spread * rng.randf_range(0.45, 1.0)
+		var z = crown_z + (spread * 0.55 if i == 0 else rng.randf_range(-spread * 0.45, spread * 0.4))
+		var size = spread * (0.62 if i == 0 else rng.randf_range(0.42, 0.6))
+		Geo.gen_ico(v_name + "_Leaves_%d" % i, [ring * cos(a), ring * sin(a), z], size, m[leaves[i % 3]], 2, v_root)
+	return v_root
+

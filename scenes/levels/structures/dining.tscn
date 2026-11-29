@@ -376,7 +376,7 @@ extra = {
 "cell": Vector2i(22, 20),
 "dir": 0
 }
-model = "silhouette"
+model = "potted_plant"
 
 [node name="Entry1" type="Marker3D" parent="Anchors" unique_id=1744439829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 0, 10)

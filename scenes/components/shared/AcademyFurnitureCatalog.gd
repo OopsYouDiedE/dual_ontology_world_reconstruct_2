@@ -40,6 +40,8 @@ const RECIPE_CATALOG := {
 	"caged_lamp": {"recipe": "Lighting/CagedLamp", "preset": "brass_antique"},
 	"schematic": {"recipe": "Props/Schematic", "preset": "linen_cream"},
 	"crates": {"recipe": "Props/Crates", "preset": "oak_aged"},
+	"floor_lamp": {"recipe": "Lighting/FloorLamp", "preset": "brass_antique"},
+	"potted_plant": {"recipe": "Props/PottedPlant", "preset": "walnut_varnish"},
 }
 
 static var _mat_cache: Dictionary = {}
@@ -160,6 +162,9 @@ static func refine_furniture_materials(root: Node, default_preset: String = "wal
 		var n := mi.name.to_lower()
 		# Keep emissive lamp glass, glowing shades, and schematics untouched
 		if "shade" in n or "bulb" in n or "flame" in n or "glass" in n or "ember" in n or "paper" in n or "schematic" in n:
+			continue
+		# Living and earthen parts keep the recipe's own colours (leaf greens, soil, terracotta)
+		if "leaves" in n or "soil" in n or "terracotta" in n:
 			continue
 		if preserve_textured_glb:
 			var existing := mi.get_active_material(0)

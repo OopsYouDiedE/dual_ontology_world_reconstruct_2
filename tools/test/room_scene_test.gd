@@ -42,6 +42,7 @@ func _run() -> void:
 		var furnished: Array = s.anchors().filter(func(a): return a.model != "")
 		var drawn: Array = furnished.filter(func(a): return a.get_node_or_null("Model") != null and a.get_node("Model").get_child_count() > 0)
 		check(not furnished.is_empty() and drawn.size() == furnished.size(), "%s furniture is drawn by its anchors (%d/%d)" % [room, drawn.size(), furnished.size()])
+		check(furnished.all(func(a): return a.model != "silhouette"), "%s furniture all comes from the unified catalog (no silhouettes)" % room)
 		check(lot.objects.filter(func(o): return o.get("model", "") != "").size() == furnished.size(), "%s lot marks furnished objects so no stand-in is added" % room)
 		s.queue_free()
 	print("ROOM_SCENE_SUMMARY failed=%d" % failed)

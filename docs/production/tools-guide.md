@@ -65,7 +65,7 @@ python tools/inspect_level.py --scene r01
 | 关卡 | 结构从哪来 | 家具从哪来 | 读 ArchBuilder 文档 |
 |---|---|---|---|
 | 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`scenes/levels/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
-| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`scenes/levels/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `scenes/levels/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜），目录里没有的落地灯和盆栽用剪影 | 是（场景即数据） |
+| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`scenes/levels/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `scenes/levels/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜、落地灯 `floor_lamp`、盆栽 `potted_plant`），不再有剪影占位 | 是（场景即数据） |
 | Expedition-01 | `ExpeditionKit.gd` / `Masonry.gd` 代码拼方块 | 主要手写，只有书架走家具库 | 否 |
 | 第一章 R01 | `Chapter1R01Level.gd` 里一块地板两面墙的占位 | 关卡清单 `objects[]` 走家具库 | 否 |
 

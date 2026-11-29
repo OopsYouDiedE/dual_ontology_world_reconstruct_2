@@ -343,3 +343,26 @@ static func gen_lamp_post(v_name, v_mats, v_height = 2.8, v_energy = 22, v_paren
 	v_lantern = gen_wall_lantern(Sem.add(v_name, "_Lantern"), v_mats, 0.76, v_root, true, v_energy)
 	v_lantern.location = [0, 0.18, Sem.sub(v_height, 0.37)]
 	return v_root
+
+## Standing reading lamp: weighted brass foot, slim stem with a collar, pleated linen shade and
+## a warm bulb. Z-up recipe coordinates like the rest of this module.
+static func gen_floor_lamp(v_name, v_mats, v_height = 1.45, v_light = true, v_light_energy = 6.0, v_parent = null):
+	if v_height <= 0.4:
+		push_error("Floor lamp height must exceed 0.4 m")
+		return null
+	var v_root = Geo.gen_group(v_name, [0, 0, 0], 0, v_parent)
+	v_root["kind"] = "floor_lamp"
+	var shade_base = v_height - 0.34
+	Geo.gen_lathe(v_name + "_Foot", [[0, 0], [0.23, 0], [0.23, 0.03], [0.16, 0.06], [0.05, 0.08], [0, 0.08]], 12, v_mats["gold"], v_root, [0, 0, 0])
+	Geo.gen_cylinder(v_name + "_Stem", [0, 0, 0.08 + (shade_base - 0.08) * 0.5], 0.016, shade_base - 0.08, v_mats["gold"], 8, v_root)
+	Geo.gen_cylinder(v_name + "_Collar", [0, 0, shade_base * 0.55], 0.03, 0.05, v_mats["wood_dark"], 8, v_root)
+	Geo.gen_cylinder(v_name + "_Socket", [0, 0, shade_base + 0.06], 0.035, 0.09, v_mats["gold"], 8, v_root)
+	var bulb = Geo.gen_ico(v_name + "_Bulb", [0, 0, shade_base + 0.13], 0.045, v_mats["emission"], 1, v_root)
+	gen__unshadowed_emitter(bulb)
+	var shade = Geo.gen_lathe(v_name + "_Shade", [[0.30, 0], [0.18, 0.34], [0.165, 0.34], [0.285, 0.0]], 12, v_mats["cream"], v_root, [0, 0, shade_base])
+	gen__unshadowed_emitter(shade)
+	Geo.gen_lathe(v_name + "_Shade_trim", [[0.305, -0.012], [0.305, 0.018], [0.29, 0.018], [0.29, -0.012]], 12, v_mats["gold"], v_root, [0, 0, shade_base])
+	if v_light:
+		gen__light(v_name + "_Point", v_root, [0, 0, shade_base + 0.13], "POINT", v_light_energy, [1.0, 0.78, 0.52], 0.06, null)
+	return v_root
+

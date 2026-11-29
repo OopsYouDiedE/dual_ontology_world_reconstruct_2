@@ -346,6 +346,32 @@
         "kind": "rule",
         "generator": "res://tools/building_construction/production/rule/GothicRecipes.gd"
       }
+    },
+    {
+      "id": "RecipeFloorLamp",
+      "category": "Lighting",
+      "label": "Standing Floor Lamp",
+      "path": "res://tools/building_construction/BuildingConstruction/Lighting/RecipeFloorLamp.gd",
+      "parametric": true,
+      "source": "production/rule/LightingRecipes.gd::floor_lamp",
+      "mount": "ground",
+      "production": {
+        "kind": "rule",
+        "generator": "res://tools/building_construction/production/rule/LightingRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipePottedPlant",
+      "category": "Props",
+      "label": "Potted Plant",
+      "path": "res://tools/building_construction/BuildingConstruction/Props/RecipePottedPlant.gd",
+      "parametric": true,
+      "source": "production/assembly/ResidentialRecipes.gd::potted_plant",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://tools/building_construction/production/assembly/ResidentialRecipes.gd"
+      }
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 本页截图都是实机窗口截的。
 
-> 注：旧版独立编辑器 `BuildingSimulator.tscn` 与组件库 `ComponentLibrary.tscn` 已下线，由 Godot 原生插件 `addons/archbuilder/` 取代（见第 7–9 节）。第 1、2、5 节及其截图仅作历史存档；截图脚本 `tool_tour_capture.gd` 已随之下线。
+> 注：旧版独立编辑器 `BuildingSimulator.tscn` 与组件库 `ComponentLibrary.tscn` 已下线，由 Godot 原生插件 `addons/archbuilder/` 取代（见第 4–6 节）；对应的旧章节、截图与截图脚本 `tool_tour_capture.gd` 已一并移除。
 
 ## 总览：一件物品从搭建到进游戏
 
@@ -13,89 +13,12 @@
 | 3. 写进关卡 | 关卡清单（`AcademyLevelBase`）的 `objects[]` / `interactables[]` | 运行时自动生成物品和交互点 |
 | 4. 进游戏查看 | 关卡运行时（统一交互 UI）+ **F2 蓝图检视器** / `python tools/inspect_level.py` | 实机提示、设计清单、门禁结果 |
 
-三个工具读的是同一份物品目录（`ComponentFactory.load_catalog()`）。物品只存数据，提示框由所在关卡的运行时统一绘制。
-
-两个编辑工具共用一套现代简洁主题 `tools/building_construction/ToolTheme.gd`，按“主次三级”排版，眼睛先落在最常用的那一步：
-
-| 层级 | 样式 | 用在哪 |
-|---|---|---|
-| 一级 · 主操作 | 蓝色实心大按钮，每个区域最多一个 | 这一页通常要做的下一步，如 `Draw Walls in 2D`、`Place Component in 2D`、`Make selectable`、`Save Candidate` |
-| 二级 · 常规操作 | 灰底按钮 | `Undo / Redo`、`Edit Properties`、`Open Component Library` |
-| 三级 · 低频操作 | 无底色的灰字 | `Close Loop`、`Preview at Coordinates`、`Show All`、机关测试按钮 |
-| 危险操作 | 红字 | `Delete`、`Remove interaction` |
-| 分组标题 | 灰色小号大写字 | DRAW、SELECTION、TRANSFORM、INTERACTION…… |
+关卡与编辑器读的是同一份物品目录（`ComponentFactory.load_catalog()`）。物品只存数据，提示框由所在关卡的运行时统一绘制。
 
 ---
 
-## 1. ArchBuilder：关卡搭建
 
-> 历史存档：旧版独立编辑器 `BuildingSimulator.tscn` 与组件库 `ComponentLibrary.tscn` 已下线，由 Godot 原生插件 `addons/archbuilder/` 取代（见第 7–9 节）。
-
-![ArchBuilder 主界面](media/tools/01_archbuilder_overview.jpg)
-
-| 区域 | 位置 | 用法 |
-|---|---|---|
-| 左侧工具栏 | 最左 | **最常用的绘制工具**，大号竖排，右侧标着快捷键：`Select`(V)、`Wall`(W)、`Floor`、`Opening`(O)、`Furniture`(P)；低频的 `Railing` 放在 MORE 下面。当前工具整块高亮为蓝色 |
-| 顶栏 | 最上方 | 左边是 `Undo / Redo`、`File ▾`（导入/保存 JSON、YAML，导出 Godot 场景）、`View ▾`（线框、剖面、显隐）；右边是 `Split / 2D / 3D` 视图切换和 `Tools ▾`（低频的 Generate Layout、Structure Lab） |
-| 情境栏 | 视图上方 | `Snap` 吸附步长、`Center`(F) 居中，最右是光标坐标和所在房间 |
-| 中间视图 | 中间 | 左边 2D 平面（点击落节点；回车或点回起点闭合；拖动移动；双击节点或按 E 编辑），右边同步的 3D 预览 |
-| 右侧设置页 | 右上 | 常用的 `Walls / Openings / Furniture / Floors` 平铺，低频的 Stairs / Layout / Furnish / Rooms 收进 `More ▾`。**选工具会自动打开对应设置页**（选 Wall 就到 Walls 页）。每页最上面的蓝色按钮就是这页的主操作，参数在它下面 |
-| SELECTION | 右下 | 大纲列出房间、墙和开口，选中后下方直接显示参数；`Edit Properties (E)` 弹出大窗口编辑，红色 `Delete` 删除。设置页和这块之间的分隔条可以上下拖动 |
-| 状态栏 | 最底部 | 当前工具的操作提示、已放节点数，以及预览/应用的结果 |
-
-常用快捷键：`Ctrl+Z` 撤销，`Delete` 删除，`F` 居中。
-
-### Furniture 页：摆家具、进入组件库
-
-![ArchBuilder Furniture 页](media/tools/02_archbuilder_props.jpg)
-
-- 上半部分是更常用的 **COMPONENT LIBRARY**：列出共享目录里的全部组件，可用搜索框过滤。选中后点蓝色 `Place Component in 2D` 放到平面里，或点 **`Open Component Library`** 进入下面的物品属性工具。
-- 下半部分是 **BUILT-IN FIXTURES**（原有家具和灯具）：`Fixture` 下拉框选家具，填灯光强度、安装高度和坐标，然后点 `Place Fixture in 2D` 在平面上点击放置，或点 `Preview at Coordinates` 按坐标预览。
-
----
-
-## 2. 组件库：物品属性配置
-
-![组件库：木箱的交互属性](media/tools/03_library_chest_interaction.jpg)
-
-| 区域 | 用法 |
-|---|---|
-| 左侧 · 搜索框 | 最上方，跨所有分类搜索物品名 |
-| 左侧 · RECENT | 最近放过的物品（最多 6 个），点一下就能接着放同一件 |
-| 左侧 · CATALOG | 下拉框选分类（如 Props and Equipment），列表选物品后，在 3D 视图里点击支撑面放置。`R` 旋转，`F` 换端或换栏杆侧；右键拖动环绕，`Shift`+右键拖动平移，滚轮缩放 |
-| 左侧 · SCENE | `Esc` 取消放置、`Undo / Redo`、红色 `Delete`；下面是当前候选场景里的所有物品，点击即可选中 |
-| 左侧 · FILE | 蓝色 `Save Candidate` 保存，`Open Candidate` 打开候选场景；`Show All` 一次性生成全部组件用来对比；`Screenshot` 截图 |
-| 右侧 · 检视器 | 按使用频率从上到下：TRANSFORM（位置和旋转，每个向量一行 X/Y/Z）、**INTERACTION**、PARAMETERS（尺寸、层数等），最后才是低频的 MECHANISM（机关活动和测试按钮）。数值和开关是“左边名字、右边控件”的属性表 |
-
-### Interaction 区：配置“这件物品能不能被选中、按 E 做什么”
-
-上图选中的是木箱。它在目录里自带交互（`catalog.json` 的 `interaction` 块），所以检视器直接列出这些字段：
-
-| 字段 | 含义 |
-|---|---|
-| `interactable_id` | 交互组 id，关卡里按它区分是哪件物品 |
-| `title_zh / title_en` | 交互框标题（中文 / 英文） |
-| `verb_zh / verb_en` | 动作名，如 翻找 / Search |
-| `action_id` | 按 E 后发给关卡的动作 id，如 `search_container` |
-| `dialogue_id` | 可选，触发时播放清单里的哪句台词 |
-| `unlock_flag` | 可选，关卡设置这个旗标后才出现 |
-| `enabled` | 是否启用 |
-| `anchor_offset` | 提示锚点相对物品原点的偏移，例如抬到桌面高度 |
-| `dist_selected / dist_activatable / dist_potential` | 三态距离：当前选择 / 可激活 / 潜在激活 |
-
-文本字段改完按回车生效，数字和勾选框改了立即生效。改动会随 `Save Candidate` 一起保存。
-
-### 让任意物品变成可交互
-
-![组件库：Make selectable](media/tools/04_library_make_selectable.jpg)
-
-书架本身没有交互，INTERACTION 区显示“Not selectable in levels yet.”和一个蓝色 **`Make selectable`** 按钮。点一下就会给它挂上交互节点，然后按上表填字段即可。不需要时点红色 `Remove interaction` 移除。
-
-> 物品只保存数据。哪个关卡加载它，就由哪个关卡的 `AcademyLevelRuntime` 负责显示提示，并处理 `action_id`。
-
----
-
-## 3. 物品进游戏后的样子
+## 1. 物品进游戏后的样子
 
 关卡清单里写的物品（`objects[]`，可带 `interaction: {from_catalog = true, action_id = ...}`）和交互点（`interactables[]`），都会生成 `AcademyInteractable` 节点。交互 UI 只读取这些节点发布的数据。
 
@@ -113,7 +36,7 @@
 
 ---
 
-## 4. 关卡检视
+## 2. 关卡检视
 
 ### F2 蓝图检视器（游戏内）
 
@@ -135,82 +58,20 @@ python tools/inspect_level.py --scene r01
 
 ---
 
-## 5. 工作原理
-
-### ArchBuilder：一份建筑文档，两个视图
-
-```text
- 鼠标/键盘 ──► 工具（Wall/Floor/Opening…）
-                  │ 只改草稿
-                  ▼
-   ArchitectState.fork_candidate() ──► 草稿 draft（data 的深拷贝）
-                  │ 预览（门窗、布局、自动布置时弹确认框）
-                  ▼
-   accept_candidate(draft) ── 校验后替换 data，remember() 记一步撤销
-                  │
-       ┌──────────┴──────────┐
-       ▼                     ▼
- ArchitectBlueprint     rebuild()：按条目生成 3D
- （2D 平面，直接画 data） Floor / Wall / Stair / Railing / 家具
-```
-
-| 环节 | 做什么 | 代码位置 |
-|---|---|---|
-| 唯一数据源 | 整栋建筑就是一份 JSON 字典 `state.data`：`layers`（楼层与地面多边形、房间面）、`walls`（节点 + 门窗开口）、`stairs`、`railings`、`props`。保存 JSON/YAML 就是把它原样写出 | `ArchitectState.gd` |
-| 草稿再提交 | 每次编辑都先 `fork_candidate()` 复制出草稿，改草稿；`accept_candidate()` 确认草稿基于的还是当前版本后才替换。门窗、自动布局、自动布置这类大改动会先弹预览框，你选“应用”或“丢弃”，丢弃后原数据一字不变 | `edit_build()` / `preview_build()` / `close_build_preview()` |
-| 撤销 | `remember()` 把整份数据序列化成文本压入历史（最多 40 步），`Ctrl+Z` 就是取回上一份文本 | `ArchitectState.remember()` / `undo()` |
-| 房间识别 | 每次变更后 `sync_rooms()` 用墙线围合关系算出房间面和面积，平面图上的 “Room 1 · 48.3 m²” 就来自这里；自动布置和门窗连通检查都用它 | `RoomTopology.gd` |
-| 2D 视图 | 平面图不存任何东西，每帧直接画 `data`：吸附、拖动节点时先改一份临时状态，松手才提交 | `ArchitectBlueprint.gd` |
-| 3D 视图 | `rebuild()` 遍历数据，每个条目用自己的生成器建模；按条目内容算签名，只重建改动过的部分，所以拖动时不卡 | `rebuild()` / `sync_part()` |
-| 家具 | 原有灯具走 `ArchitectProps`；目录组件走 `ComponentFactory.create_entry()`，和组件库、关卡用的是同一份目录 | `build_prop()` |
-
-### 组件库：在真实 3D 场景里拼装物品
-
-```text
- catalog.json ──► ComponentFactory.load_catalog()
-       │  选中条目
-       ▼
- create_entry()：实例化组件脚本 ─► 写入目录默认参数 ─► 有 interaction 块就挂 Interactable
-       │  在 3D 视图点击
-       ▼
- ComponentAssembly.place()：射线找到支撑面 → 吸附网格 → 按挂载规则（落地 / 贴墙 / 栏杆接楼梯 / 管道接口）对位
-       │
-       ▼
- BuilderCandidates 节点树 ──► 每次改动 pack 成 PackedScene 存进历史 ──► Save Candidate 写成 .tscn
-```
-
-| 环节 | 做什么 |
-|---|---|
-| 物品就是脚本 | 目录里每个条目指向一个 `Node3D` 组件脚本，模型由脚本参数程序化生成。改宽度、层数这类参数，脚本会立即重建网格 |
-| 检视器自动生成 | 选中物品后，检视器读取脚本的导出变量（`@export`），按类型生成控件：数字→数值框，布尔→开关，枚举→下拉框，字符串/数组→文本框。新增一个 `@export` 变量就会自动出现在面板里，不用改工具 |
-| 交互只是数据 | `Make selectable` 给物品加一个 `AcademyInteractable` 子节点，检视器编辑的也是它的导出变量。工具不画任何游戏内提示；进关卡后由 `AcademyLevelRuntime` 读取这些数据统一显示 |
-| 机关联动 | `MECHANISM` 下拉框给物品挂 `MechanismSocket`，再选输出目标，例如按钮控制门 |
-| 撤销与保存 | 每次改动都把整个候选节点树打包成 `PackedScene` 存进历史（最多 100 步）；`Save Candidate` 把同一个包写到 `candidates/BuildingCandidate.tscn`，交互节点会一起保存 |
-
-### 两个工具的关系
-
-| | ArchBuilder | 组件库 |
-|---|---|---|
-| 管什么 | 建筑壳体和布局：墙、地面、门窗、楼梯、家具摆放 | 单件物品的拼装和属性，包括可交互属性 |
-| 数据形态 | JSON/YAML 文档，可导出 Godot 场景 | Godot 场景（`.tscn`） |
-| 物品来源 | 同一份 `catalog.json` | 同一份 `catalog.json` |
-| 进游戏 | 关卡清单引用房间与家具 | 物品上的 `Interactable` 由关卡运行时统一显示 |
-
-## 6. 现状：关卡结构接入进度
+## 3. 现状：关卡结构接入进度
 
 2026-11-28 盘点：关卡**家具**大多已走统一家具库（`AcademyFurnitureCatalog` → `ComponentFactory`），但**建筑结构**（墙、地面、门窗、拱顶）基本都是各关卡自己用代码或其他格式搭的，没有读 ArchBuilder 文档。
 
 | 关卡 | 结构从哪来 | 家具从哪来 | 读 ArchBuilder 文档 |
 |---|---|---|---|
 | 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`scenes/levels/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
-| 战役房间（foyer、lecture、clinic 等） | **已迁入**：`scenes/levels/structures/*.tscn`（墙、地面、锚点为节点，由 XML 一次性转换） | XML 物件按 GUID 画占位剪影 | 是（场景即数据） |
-| 厨房（kitchen） | 读 `content/archbuilder/hot-kitchen.json`，`HotKitchen.gd` 自己挤出墙体与门窗 | 只取文档里的家具锚点，器物手写 | **是**（唯一一个） |
+| 战役房间（lecture、clinic、dining 等） | **已迁入**：`scenes/levels/structures/*.tscn`（墙、地面、锚点为节点，由 XML 一次性转换） | XML 物件按 GUID 画占位剪影 | 是（场景即数据） |
 | Expedition-01 | `ExpeditionKit.gd` / `Masonry.gd` 代码拼方块 | 主要手写，只有书架走家具库 | 否 |
 | 第一章 R01 | `Chapter1R01Level.gd` 里一块地板两面墙的占位 | 关卡清单 `objects[]` 走家具库 | 否 |
 
-可复用的桥接代码：`HotKitchen.gd` 的文档读取与墙体挤出、`RoomBlockout.gd` 用 `WallPathGeometry.build` 生成外壳。
+旧桥接代码（厨房 `HotKitchen.gd`、`RoomBlockout.gd`、`WallPathGeometry`）已随清理下线，新房间直接用 ArchBuilder 构件搭建。
 
-## 7. 在 Godot 编辑器里编辑公共大厅
+## 4. 在 Godot 编辑器里编辑公共大厅
 
 大厅不再由代码生成：打开 `scenes/levels/structures/public_nave.tscn`，`PublicHallGothic` 节点下就是整座大厅的构件。选中任何一个，在检视器里改参数、用移动手柄挪位置，保存后进游戏即生效。
 
@@ -229,7 +90,7 @@ python tools/inspect_level.py --scene r01
 
 ![左：原程序化大厅；右：构件场景。上起：中殿、北侧书房与客厅、西翼宿舍、东翼餐厅](media/tools/10_hall_before_after.jpg)
 
-## 8. 在 Godot 编辑器里搭关卡：平面、3D 手柄、柱拱组合、触发器与动画
+## 5. 在 Godot 编辑器里搭关卡：平面、3D 手柄、柱拱组合、触发器与动画
 
 所有构件都继承 `StructurePiece3D`（`scenes/components/structure/`），3D 视口、Godot 自带的 **2D 标签**和检视器改的是同一组导出参数，保存即生效；每次拖动都是一步撤销。
 
@@ -288,9 +149,9 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 ![同一结构在 2D 标签里：门的开启弧线、窗、楼梯踏步、柱、触发区（绿色虚线）、闸门；选中的墙显示端点与门窗手柄](media/tools/15_plan_tab_tools.jpg)
 
-## 9. 编辑器 UI 改进与演示长廊
+## 6. 编辑器 UI 改进与演示长廊
 
-### 9.1 2D 平面与面板的改进
+### 6.1 2D 平面与面板的改进
 
 | 改进 | 说明 |
 |---|---|
@@ -304,7 +165,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | 注释牌 `LevelNote3D`（O） | 写在关卡里的说明牌：平面上显示标题卡，3D 里是立牌；默认只在编辑器显示，`show_in_game` 打开后运行时也显示 |
 | 面板「关卡结构」 | 顶部有「打开演示长廊」「去 2D 平面」两个按钮。选中构件时显示它的说明卡。「添加构件」按钮的提示是完整说明。「组合结构」「目录构件」两组可以折叠，目录构件双击即可添加 |
 
-### 9.2 打开房间场景时视口是空的（已修复）
+### 6.2 打开房间场景时视口是空的（已修复）
 
 `scenes/levels/structures/` 下的诊疗室、餐厅、门厅、讲堂、客厅、服务楼梯、阀门廊都在使用中：战役里每个房间都由 `FirstWatch.gd` 按房型加载这些场景，所以不能删。它们的墙和地面在 12–21 m 处，而 Godot 默认的编辑器镜头绕原点转、离原点只有 4 m，所以打开后什么也看不到。
 
@@ -318,7 +179,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 ![诊疗室打开即对准整个房间（以前镜头停在原点，画面是空的）](media/tools/21_room_auto_framed.jpg)
 
-### 9.3 演示长廊
+### 6.3 演示长廊
 
 打开方式：「关卡结构」面板 →「打开演示长廊」，或直接打开 `tools/building_construction/gallery/StructureGallery.tscn`。仿照 UE 的 Content Examples：四个展厅沿一条入口走廊排开，每个编号展台演示一项内容，有一块说明牌、并排的样例和会动的演示（`GalleryDemo3D`）。
 

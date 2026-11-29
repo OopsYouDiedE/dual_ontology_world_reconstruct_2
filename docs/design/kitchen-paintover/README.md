@@ -1,5 +1,7 @@
 # 热厨：入口视线的绘制任务
 
+> 存档说明（2026-11-29）：热厨房间（`HotKitchen.gd`、`hot-kitchen.json`、`kitchen-blockout.png`、相关测试）已从主线清理下线，主线营地是公共大厅 `public_nave`。本页保留目标图 `kitchen-target.png` 与「本机已验证的生图路径」供生图流程参考；下文的生成器与回归命令仅作历史记录。
+
 `kitchen-blockout.png` 是新设计的三空间白模，不是游戏实机或目标图。`blockout.py` 在 Blender 4.2 中可重建。原 kitchen.xml 的单间另有实机留证。生图采用 **edit**，输入本 PNG；先获得同机位的目标图，再改游戏。
 
 ## 给绘图工具

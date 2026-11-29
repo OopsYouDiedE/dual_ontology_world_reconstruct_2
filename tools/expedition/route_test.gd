@@ -31,7 +31,7 @@ func _initialize() -> void:
 					check(h.column(n)==h.column(id)+1,"back edge")
 				links.append(Array(dest))
 				if id not in ["camp","turntable","observatory"]: cards.append(h.room_stage(id))
-			check(h.room_stage("turntable")=="shutter" and h.template_id("turntable")=="dining" and h.template_id("camp")=="living_hall" and h.template_id("observatory")=="valve_gallery" and h.room_stage("observatory")=="meridian", "fixed rooms")
+			check(h.room_stage("turntable")=="shutter" and h.template_id("turntable")=="dining" and h.template_id("camp")=="public_nave" and h.template_id("observatory")=="valve_gallery" and h.room_stage("observatory")=="meridian", "fixed rooms")
 			check(cards.size()==6 and cards.all(func(c): return cards.count(c)==1),"deck duplicates")
 			var stamp := JSON.stringify([links,cards])
 			if repeat: check(stamp==prev,"unstable seed %d" % seed)

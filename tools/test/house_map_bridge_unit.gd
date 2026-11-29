@@ -38,7 +38,7 @@ func _test_bridge() -> String:
 			return "Wrong endpoint IDs at seed %d" % seed
 		if not house.exits("unknown").is_empty() or house.template_id("unknown") != "":
 			return "Unexpected results for unknown room"
-		if house.template_id(start) != "foyer" or house.template_id(camp) != "living_hall" \
+		if house.template_id(start) != "foyer" or house.template_id(camp) != "public_nave" \
 				or house.template_id(goal) not in ["lecture", "valve_gallery"]:
 			return "Unexpected endpoint design at seed %d" % seed
 		goal_designs[house.template_id(goal)] = true

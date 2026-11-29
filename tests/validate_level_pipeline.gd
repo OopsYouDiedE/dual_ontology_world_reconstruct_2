@@ -69,8 +69,8 @@ func run() -> void:
 	await frames(4)
 
 	check(lvl.audit_report.ok, "Chapter1R01Level passes full manifest audit")
-	check(is_instance_valid(lvl.dual_ui) and is_instance_valid(lvl.dialogue_presenter) and is_instance_valid(lvl.teammate_wheel),
-		"AcademyLevelBase auto-mounts unified DualModeInteractionHud + DialoguePresenter + TeammateWheel")
+	check(is_instance_valid(lvl.dual_ui) and is_instance_valid(lvl.dialogue_presenter) and is_instance_valid(lvl.runtime),
+		"AcademyLevelBase auto-mounts unified runtime + DualModeInteractionHud + DialoguePresenter")
 	check(lvl.spawned_objects.size() == 7, "AcademyLevelBase auto-spawns all 7 declared catalog objects (%d)" % lvl.spawned_objects.size())
 
 	# 3. Export human-readable Markdown blueprint directly from live code manifest

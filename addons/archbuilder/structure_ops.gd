@@ -21,7 +21,8 @@ const Note := preload("res://world/structure/LevelNote3D.gd")
 ## Group (child of the structure) each kind of new node is filed under.
 const GROUPS := {"wall": "Walls", "floor": "Floors", "anchor": "Anchors", "station": "Stations",
 	"column": "Structure", "arch": "Structure", "colonnade": "Structure", "stair": "Stairs",
-	"trigger": "Triggers", "mover": "Movers", "assembly": "Structure", "component": "Components", "note": "Notes"}
+	"trigger": "Triggers", "mover": "Movers", "assembly": "Structure", "component": "Components", "note": "Notes",
+	"env": "Environment", "instrument": "Instruments", "route": "Actors"}
 
 var plugin: EditorPlugin
 

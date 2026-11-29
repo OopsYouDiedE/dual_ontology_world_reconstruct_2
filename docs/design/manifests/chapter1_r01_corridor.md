@@ -1,7 +1,7 @@
 # 关卡设计清单：R-01 · 北翼编号门廊与二层海侧侧廊 (`chapter1_r01_corridor`)
 
 - **校验状态**：`PASS`（错误 0 条）
-- **能力特例**：`allow_jump=true`, `allow_lamp=true`, `allow_stomp=true`, `allow_command_wheel=true`
+- **能力特例**：`allow_jump=true`, `allow_lamp=true`, `allow_stomp=true`, `allow_teammate_call=true`
 
 ## 1. 场景物体（统一家具库 `AcademyFurnitureCatalog`）
 | ID | 资产类型 | 家具库 ID | 坐标 | 分区 |

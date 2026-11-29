@@ -1,6 +1,6 @@
 extends SceneTree
 ## Regression test for the unified r18n, UI, FeelProfile, AcademyRenderProfile,
-## CommandWheel mouse interaction, and south-catwalk oil grace window.
+## Hale's orders in the shared interaction HUD (Q call, mouse wheel, E), and south-catwalk oil grace window.
 
 const R18n = preload("res://framework/ui/R18n.gd")
 const Feel = preload("res://framework/level/FeelProfile.gd")
@@ -54,24 +54,35 @@ func run() -> void:
 	await process_frame
 	check(level.polish.fail_body.visible, "fail rule clause is visible without F3 debug")
 
-	# 3. CommandWheel mouse sector hit & click confirmation
+	# 3. Hale's orders: one TeammateInteractable group in the shared HUD. Q calls him up, the
+	#    mouse wheel cycles his orders, E runs the selected one through the level's provider.
+	level.dual_ui.set_mode(0)
+	level.walker.rotate_y(PI)  # look away: only Q may select him
+	level.set_physics_process(false)
+	level.runtime.refresh_interactions()
+	var away: Dictionary = level.dual_ui.get_state_snapshot()
+	check(not (away.cplus_focus_group == "hale" and away.cplus_state == "selected"), "Hale is not selected while you look away (%s)" % str(away))
+	level._input(_key(KEY_Q))
+	var snap: Dictionary = level.dual_ui.get_state_snapshot()
+	check(level.hale_ix.summoned() and snap.cplus_focus_group == "hale" and snap.cplus_state == "selected", "Q calls Hale's order group up in the shared HUD (%s)" % str(snap))
+	var hs: Array = []
+	for g in level.runtime.interactions.last_groups():
+		if str(g.id) == "hale":
+			hs = g.hotspots
+	check(hs.size() >= 2 and bool(level.runtime.interactions.last_groups().any(func(g): return str(g.id) == "hale" and g.get("teammate", false))), "Hale's group is a teammate group with several orders (%d)" % hs.size())
+	var before: int = snap.cplus_index
+	var scroll := InputEventMouseButton.new()
+	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	scroll.pressed = true
+	level._input(scroll)
+	var after: int = level.dual_ui.get_state_snapshot().cplus_index
+	check(hs.size() > 0 and after == posmod(before + 1, hs.size()), "one scroll step moves Hale's order selection once")
 	var picked := [""]
-	level.wheel.chosen.connect(func(id: String) -> void: picked[0] = id)
-	level.wheel.bind([
-		{"id": "a", "title": "A", "hint": "hA", "cost": "cA"},
-		{"id": "b", "title": "B", "hint": "hB", "cost": "cB"},
-	])
-	level.wheel.reveal()
-	var center: Vector2 = level.wheel.wheel.size * 0.5
-	check(level.wheel._hit_option(Vector2(10, 10)) == -1, "background click does not hit any sector")
-	var opt1_pos: Vector2 = center + level.wheel._point_for(1, 2, 150.0)
-	check(level.wheel._hit_option(opt1_pos) == 1, "sector 1 center hits index 1")
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	click.position = opt1_pos
-	level.wheel._on_gui_input(click)
-	check(picked[0] == "b" and not level.wheel.open, "left click on sector confirms order and closes wheel")
+	level.audit_action.connect(func(kind, value) -> void:
+		if kind == "order": picked[0] = str(value))
+	level._input(_key(KEY_E))
+	check(hs.size() > after and picked[0] == str(hs[after].get("order_id", "")), "E runs the selected order through the provider (%s)" % picked[0])
+	level.set_physics_process(true)
 
 	# 4. Unified FeelProfile stride & lantern inertia
 	check(is_equal_approx(Feel.stride_for_stance(Feel.ST_QUIET), 0.68), "quiet stride is 0.68 m")
@@ -102,7 +113,7 @@ func run() -> void:
 	level.rules(0.05)
 	check(level.retry <= 0.0 and level.catwalk_oil_grace > 0.0 and not level.lamp_on, "south catwalk oil-out grants grace window instead of instant fail")
 
-	print("PASS: unified r18n, UI, CommandWheel mouse, FeelProfile, PBR/atmosphere, catwalk grace (%d failed)" % fails)
+	print("PASS: unified r18n, UI, Hale HUD orders, FeelProfile, PBR/atmosphere, catwalk grace (%d failed)" % fails)
 	level.queue_free()
 	for frame in 12:
 		await process_frame

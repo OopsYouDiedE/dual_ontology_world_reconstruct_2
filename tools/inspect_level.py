@@ -99,7 +99,7 @@ def main() -> None:
     print(f"主场景入口   : {data.get('main_scene_config')}")
     print(f"运行管线     : {lvl.get('pipeline')}  |  当前交互样式: {lvl.get('ui_mode')}")
     caps = lvl.get("capabilities", {})
-    print(f"能力开关     : jump={caps.get('allow_jump')}  lamp={caps.get('allow_lamp')}  stomp={caps.get('allow_stomp')}  wheel={caps.get('allow_command_wheel')}")
+    print(f"能力开关     : jump={caps.get('allow_jump')}  lamp={caps.get('allow_lamp')}  stomp={caps.get('allow_stomp')}  teammate_call={caps.get('allow_teammate_call')}")
     print(f"依赖唯一门禁 : {'PASS (0 反向依赖)' if dep['ok'] else 'FAIL ' + str(dep)}")
     arch = data.get("architecture_audit", {})
     print(f"统一架构门禁 : {'PASS' if arch.get('ok') else 'FAIL'} ({arch.get('scanned', 0)} 个正式运行时文件)")

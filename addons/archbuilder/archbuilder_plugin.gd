@@ -25,6 +25,7 @@ const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 const Gizmo := preload("res://addons/archbuilder/structure_gizmo.gd")
 const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
+const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
 ## The demo gallery: one numbered exhibit per piece type (see world/building/gallery/).
 const GALLERY := "res://world/building/gallery/StructureGallery.tscn"
 
@@ -39,6 +40,8 @@ var piece_text: Label
 var catalog: Dictionary
 var entries: Array = []
 var ops
+## The "环境场" dock (field heat map, probe, time line, field sources): env_dock.gd.
+var env
 var plan
 var gizmo
 var assembly_box: VBoxContainer
@@ -63,6 +66,11 @@ func _enter_tree() -> void:
 	plan.setup(self, ops)
 	add_child(plan)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
+	env = EnvDock.new()
+	env.name = "EnvDock"
+	env.setup(self, ops)
+	add_child(env)
+	add_control_to_dock(DOCK_SLOT_LEFT_BR, env.dock)
 	set_force_draw_over_forwarding_enabled()
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
@@ -72,6 +80,14 @@ func _enter_tree() -> void:
 	_refresh()
 	_update_info()
 	for arg in OS.get_cmdline_user_args():
+		# --archbuilder-env=<channel>[,<height>]: start with the field heat map + 3D slice on (captures).
+		if arg.begins_with("--archbuilder-env="):
+			var spec := arg.get_slice("=", 1).split(",")
+			env.channel = spec[0]
+			if spec.size() > 1:
+				env.height = float(spec[1])
+			env.overlay_2d = true
+			env.slice_3d = true
 		if arg.begins_with("--archbuilder-editor-capture="):
 			_capture.call_deferred(arg.get_slice("=", 1))
 
@@ -90,6 +106,10 @@ func _exit_tree() -> void:
 	if dock:
 		remove_control_from_docks(dock)
 		dock.queue_free()
+	if env:
+		remove_control_from_docks(env.dock)
+		env.dock.queue_free()
+		env.queue_free()
 
 # ── plan in Godot's 2D tab ─────────────────────────────────────────────────────
 

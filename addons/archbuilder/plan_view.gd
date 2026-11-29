@@ -62,8 +62,11 @@ const COLORS := {
 	"assembly": [Color(0, 0, 0, 0), Color(0.55, 0.85, 0.95)],
 	"piece": [Color(0.5, 0.56, 0.66, 0.35), Color(0.62, 0.68, 0.78)],
 	"generic": [Color(0.6, 0.6, 0.6, 0.12), Color(0.6, 0.6, 0.6)],
+	"env": [Color(1.0, 0.6, 0.3, 0.09), Color(1.0, 0.65, 0.35)],
+	"route": [Color(0, 0, 0, 0), Color(0.37, 0.78, 0.91)],
+	"beat": [Color(0.37, 0.78, 0.91, 0.8), Color(0.6, 0.9, 1.0)],
 }
-const DRAW_ORDER := ["floor", "generic", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "sample", "note", "demo"]
+const DRAW_ORDER := ["floor", "generic", "env", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo"]
 const ACCENT := Color(1.0, 0.7, 0.28)
 const BACKDROP := Color(0.115, 0.125, 0.145)
 
@@ -274,8 +277,12 @@ func _collect() -> void:
 			item.handles = n.plan_handles()
 			if item.kind == "trigger":
 				item.label = n.resolved_id()
-			elif item.kind in ["note", "demo"]:
+			elif n.has_method("plan_label"):
 				item.label = n.plan_label()
+			item.open = n.has_method("plan_open_path") and n.plan_open_path()
+			if n.has_method("env_color"):
+				var c: Color = n.env_color()
+				item.colors = [Color(c.r, c.g, c.b, 0.09), c]
 		elif n is DirectionalLight3D or n is WorldEnvironment:
 			continue  # lights the whole level: no place on the plan
 		elif (n.get_script() != null or n is VisualInstance3D) and not _has_authored_children(n):
@@ -538,6 +545,10 @@ func input(event: InputEvent) -> bool:
 			return true
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return false  # wheel / middle / right: Godot's zoom, pan and menus
+		if mb.pressed and plugin != null and plugin.get("env") != null and plugin.env.probe_mode:
+			plugin.env.probe_plan(to_plan(mb.position))
+			redraw()
+			return true
 		if mb.pressed:
 			_press(mb)
 		else:
@@ -761,6 +772,8 @@ func draw(overlay: Control) -> void:
 	canvas = overlay
 	_sync_view()
 	_draw_grid()
+	if plugin != null and plugin.get("env") != null:
+		plugin.env.draw_plan(self)
 	var by_kind := {}
 	for it in items:
 		by_kind.get_or_add(it.kind, []).append(it)
@@ -815,14 +828,18 @@ func _draw_grid() -> void:
 			y += step
 
 func _draw_item(it: Dictionary) -> void:
-	var col: Array = COLORS.get(it.kind, COLORS.piece)
+	var col: Array = it.get("colors", COLORS.get(it.kind, COLORS.piece))
 	var pts := PackedVector2Array()
 	for p in it.outline:
 		pts.append(to_screen(p))
-	if pts.size() >= 3:
+	if it.get("open", false) and pts.size() >= 2:
+		canvas.draw_polyline(pts, col[1], 2.0)
+		for q in pts:
+			canvas.draw_circle(q, 3.0, col[1])
+	elif pts.size() >= 3:
 		if col[0].a > 0.0 and Geometry2D.triangulate_polygon(pts).size() > 0:
 			canvas.draw_colored_polygon(pts, col[0])
-		if it.kind in ["trigger", "mover", "assembly"]:
+		if it.kind in ["trigger", "mover", "assembly", "env"]:
 			_dashed(pts, col[1])
 		else:
 			_poly_line(it.outline, col[1].darkened(0.25), 1.0)

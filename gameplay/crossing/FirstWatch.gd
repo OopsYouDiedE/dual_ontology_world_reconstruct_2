@@ -21,7 +21,7 @@ const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const LevelRuntime := preload("res://framework/level/AcademyLevelRuntime.gd")
 const InteractionSchema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
 const DialoguePresenter := preload("res://framework/ui/UnifiedDialoguePresenter.gd")
-const TeammateWheel := preload("res://framework/ui/UnifiedTeammateWheel.gd")
+const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 
 const MARGINS := Storage.MARGINS
 const FIRST_SEAL := Storage.FIRST_SEAL
@@ -46,7 +46,6 @@ var _opening_played := false
 var runtime: AcademyLevelRuntime
 var dual_ui: DualModeInteractionHud
 var dialogue_presenter: DialoguePresenter
-var teammate_wheel: TeammateWheel
 var level_capabilities: Dictionary = LevelPipeline.capabilities_hall()
 
 var pack := {"felt": 0, "ratchet": 0}
@@ -433,7 +432,7 @@ func _take_deposition(id: String) -> void:
 		_open_pendulum_sheet()
 		return
 
-	# Pre-sortie Hale: Unified bottom subtitle + voice + Q-wheel hint (no popup modal)
+	# Pre-sortie Hale: Unified bottom subtitle + voice + Q-call hint (no popup modal)
 	if id == "Hale" and not first_returned:
 		if is_instance_valid(hall_hale) and hall_hale.has_meta("animation_player"):
 			(hall_hale.get_meta("animation_player") as AnimationPlayer).play(&"signal", 0.25)
@@ -443,7 +442,7 @@ func _take_deposition(id: String) -> void:
 		)
 		_speak_hall_mumble(line, "hale")
 		if is_instance_valid(dual_ui):
-			dual_ui.show_toast(R18n.pick("按 Q 打开队友轮盘可询问傅科摆或与霍铎一同进入北翼", "Press Q for teammate wheel: ask about pendulum or enter North Wing"), 2.8)
+			dual_ui.show_toast(R18n.pick("按 Q 呼叫霍铎：询问傅科摆，或与他一同进入北翼", "Press Q to call Hale: ask about the pendulum or enter the North Wing"), 2.8)
 		return
 
 	if id not in Cast.NAMES:
@@ -585,6 +584,13 @@ func _post_hall_hale() -> void:
 	hale_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	hale_tag.position.y = 1.94
 	hall_hale.add_child(hale_tag)
+	var orders := Teammate.new()
+	orders.name = "HaleOrders"
+	orders.interactable_id = "Hale"
+	orders.title_zh = "霍铎 (Hale)"
+	orders.title_en = "Hale"
+	hall_hale.add_child(orders)
+	orders.provider_path = orders.get_path_to(self)
 	var hale_target: Array[Dictionary] = [
 		{"kind": "witness", "id": "Hale", "label": R18n.pick("霍铎 (Hale)", "Hale"), "position": hall_hale.position},
 		{"kind": "witness", "id": "FoucaultPendulum", "label": R18n.pick("傅科摆", "Foucault Pendulum"), "position": anchors.pendulum + Vector3(0.0, 0.85, 0.0)},
@@ -1057,7 +1063,7 @@ func _ask_hale_pendulum() -> void:
 	) % pendulum_measured_sec
 	_speak_hall_mumble(line, "hale")
 	if is_instance_valid(dual_ui):
-		dual_ui.show_toast(R18n.pick("按 Q 打开队友轮盘可与霍铎一同进入北翼", "Press Q for teammate wheel to enter the North Wing with Hale"), 2.8)
+		dual_ui.show_toast(R18n.pick("按 Q 呼叫霍铎，可与他一同进入北翼", "Press Q to call Hale and enter the North Wing together"), 2.8)
 
 
 ## ---- Dual-Mode Three-State Spatial Interaction UI (Unified Across Hall & All Campaign Rooms) ----
@@ -1071,50 +1077,34 @@ func _ensure_dual_ui() -> void:
 	runtime = LevelRuntime.install(self, self, level_capabilities, {"mode_pill_y": 62.0, "caption_bottom": -98.0, "auto_refresh": false})
 	dual_ui = runtime.dual_ui
 	dialogue_presenter = runtime.dialogue
-	teammate_wheel = runtime.teammate_wheel
 	runtime.set_view_provider(_hall_interaction_view)
-	runtime.set_wheel_options_provider(_hall_wheel_options)
 	runtime.interactions.register_provider("hall_landmarks", _hall_interaction_groups)
 	runtime.interactions.register_provider("room_targets", _room_interaction_groups)
-	runtime.wheel_order_selected.connect(_on_hall_wheel_order)
-	runtime.wheel_opened.connect(func():
-		if is_instance_valid(room_view): room_view.set_modal(true)
-	)
-	runtime.wheel_closed.connect(func():
-		if is_instance_valid(room_view) and modal.is_empty(): room_view.set_modal(false)
-	)
 	if is_instance_valid(room_view):
 		room_view.unified_hud_active = true
 		if not ("FoucaultPendulum" in room_view.suppressed_prompt_ids):
 			room_view.suppressed_prompt_ids.append("FoucaultPendulum")
 
-func _hall_wheel_options() -> Array:
-	if phase == "camp" and not first_returned:
-		var opts: Array = []
-		if pendulum_measured:
-			opts.append({"id": "ask_pendulum", "title": R18n.pick("询问傅科摆", "Ask Pendulum"), "hint": R18n.pick("与霍铎核对 %.1f 秒周期与偏心" % pendulum_measured_sec, "Compare %.1f s period with Hale" % pendulum_measured_sec)})
-		else:
-			opts.append({"id": "measure_pendulum", "title": R18n.pick("观测傅科摆", "Measure Pendulum"), "hint": R18n.pick("立即进入傅科摆周期测算", "Measure the Foucault pendulum cycle")})
-		opts.append({"id": "talk_hale", "title": R18n.pick("与霍铎交谈", "Speak to Hale"), "hint": R18n.pick("听取霍铎对北门白雾的判断", "Hear Hale's report on the north archway")})
-		opts.append({"id": "depart_north", "title": R18n.pick("进入北翼", "Enter North Wing"), "hint": R18n.pick("与霍铎一同出发执行首次勘察", "Depart with Hale on Expedition-01")})
-		return opts
-	var crew_opts: Array = [
-		{"id": "open_chart", "title": R18n.pick("路线图", "Route Chart"), "hint": R18n.pick("查看当前章节房间连线", "Inspect chapter route topology")},
-		{"id": "open_manual", "title": R18n.pick("外勤手册", "Field Manual"), "hint": R18n.pick("核对守则与随身笔记", "Review academy rules and notes")},
-	]
-	if phase == "camp" and first_returned:
-		crew_opts.insert(0, {"id": "open_team", "title": R18n.pick("人员与编队", "Crew & Party"), "hint": R18n.pick("调整大厅队友编队与设施", "Manage Hall residents and sortie party")})
-	return crew_opts
+## TeammateInteractable provider for the pre-sortie Hall Hale: his orders are hotspots of one
+## group in the shared HUD (Q calls him up; E / 1-4 / mouse wheel pick, or aim at the part).
+func teammate_orders() -> Array:
+	if phase != "camp" or first_returned or not modal.is_empty() or _performing:
+		return []
+	var orders: Array = []
+	if pendulum_measured:
+		orders.append({"id": "ask_pendulum", "verb_zh": "询问傅科摆", "verb_en": "Ask about the pendulum", "part": "head", "urgent": false, "needs_point": false})
+	else:
+		orders.append({"id": "measure_pendulum", "verb_zh": "一起观测傅科摆", "verb_en": "Measure the pendulum", "part": "hand", "urgent": false, "needs_point": false})
+	orders.append({"id": "talk_hale", "verb_zh": "与霍铎交谈", "verb_en": "Speak to Hale", "part": "head", "urgent": false, "needs_point": false})
+	orders.append({"id": "depart_north", "verb_zh": "一同进入北翼", "verb_en": "Enter the North Wing together", "part": "body", "urgent": false, "needs_point": false})
+	return orders
 
-func _on_hall_wheel_order(order_id: String) -> void:
+func on_teammate_order(order_id: String, _ctx: Dictionary) -> void:
 	match order_id:
 		"ask_pendulum": _ask_hale_pendulum()
 		"measure_pendulum": _begin_pendulum_judge()
 		"talk_hale": _take_deposition("Hale")
 		"depart_north": _depart_first()
-		"open_team": _team()
-		"open_chart": _chart()
-		"open_manual": _read_guide()
 
 func _sync_dual_ui() -> void:
 	_ensure_dual_ui()
@@ -1222,6 +1212,22 @@ func _hall_interaction_groups() -> Array:
 						"callback": _inspect_watch_desk,
 					}],
 				})
+			else:
+				# After the first sortie the watch desk holds the roll, the route chart and the
+				# field manual (also on the watch panel buttons; the manual also on Tab / I).
+				var roll_pos: Vector3 = anchors.get("lectern", pend_base) + Vector3(0.0, 1.05, 0.0)
+				var desk_items: Array[Dictionary] = [
+					{"id": "open_team", "part_name": R18n.pick("值班名册", "Hall roll"), "verb": R18n.pick("人员与编队", "Crew & Party"), "world_pos": roll_pos, "callback": _team},
+					{"id": "open_chart", "part_name": R18n.pick("路线图", "Route Chart"), "verb": R18n.pick("查看路线图", "Open Route Chart"), "world_pos": roll_pos + Vector3(0.28, 0.0, 0.0), "callback": _chart},
+				]
+				if handbook:
+					desk_items.append({"id": "open_manual", "part_name": R18n.pick("外勤手册", "Field Manual"), "verb": R18n.pick("翻阅外勤手册", "Read Field Manual"), "world_pos": roll_pos + Vector3(-0.28, 0.0, 0.0), "callback": _read_guide})
+				groups.append({
+					"id": "WatchOfficerDesk",
+					"title": R18n.pick("值班书案", "Watch Officer's Desk"),
+					"anchor_world": roll_pos,
+					"hotspots": desk_items,
+				})
 
 	return groups
 
@@ -1231,7 +1237,7 @@ func _room_interaction_groups() -> Array:
 		return []
 	var exclude := PackedStringArray(["FoucaultPendulum"])
 	if phase == "camp" and not first_returned:
-		exclude.append("Hale")  # Hale already wired in Foucault group + direct talk
+		exclude.append("Hale")  # Hale is his own TeammateInteractable group (HallHale/HaleOrders)
 	return room_view.unified_room_targets(exclude)
 
 func _dual_ui_record_note() -> void:

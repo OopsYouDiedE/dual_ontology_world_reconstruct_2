@@ -1,6 +1,6 @@
 # 编辑器场结构设计计划：环境场、规则 AST、角色演出与统一队友交互
 
-> **状态**：2026-11-29 计划稿，待确认后一次性实现。  
+> **状态**：2026-11-29 已按本计划实现（见文末「实现状态与偏差」）。  
 > **输入**：[认知防火墙与底层公理（终稿）](initial-rules-and-epistemic-firewall.md) 第四节 `EnvSample`、第五节裁决表、第六节 F1–F8、第九节重构清单。  
 > **底座**：ArchBuilder 插件（`addons/archbuilder/`）、`StructurePiece3D` 共用基类（同一份节点数据，3D 手柄与 2D 平面图两种视图）、`AcademyLevelBase` 声明式管线、`AcademyInteractionSchema` 交互契约。
 
@@ -175,3 +175,18 @@
 
 - 玩家端《守则抄本》规则改写 UI（只做 DSL 编译器与测试）。
 - 大厅、R01、远征三处的正式剧情重写（只改队友交互调用方和傅科摆读场，开场台词清理按终稿第九节另做）。
+
+## 10. 实现状态与偏差
+
+| 计划项 | 落地 | 与计划的差别 |
+| :--- | :--- | :--- |
+| 环境场核心 | `framework/environment/`：`EnvSample`、`EnvRoomGraph`、`AcademyEnvironmentSystem` | 系统是场景根的内部子节点（不保存），由 `AcademyEnvironmentSystem.of(node)` 按需创建，编辑器与运行时同一个 |
+| 场源节点 | `world/environment/`：气囊、渗漏、地潮、度量区、边界声源、气候、锚定区、代管者 | 另加 `EnvLoopCorridor3D`（规则 03 的拓扑循环）和 `EnvVolumeItem3D`（H4 体积档位标签），原计划把它们并在锚定区里 |
+| 器物 | `world/instruments/`：提灯焰、走廊挂钟、玻璃、门闩；`world/hall/FoucaultPendulum3D` 改为读 `g_eff` | 怀表不单独做节点：个人时间就是游戏时钟，不受 `time_rate` 影响 |
+| 规则 AST | `framework/rules/`：词表、谓词 / 规则资源、DSL 编译器、裁决引擎、`EnvFacts` | 14 条规则写成 DSL 文本放在 `gameplay/rules/AcademyRuleBook.gd`，启动时编译，没有存成 `.tres`；H6 拆成「整点前撤离」「钟声中贴墙」两条，共 15 条 |
+| 角色路线 | `world/actors/ActorRoute3D` + `ActorBeat3D`，并入清单、F2、审计 | 没有单独的 `ActorSpawn3D`：队友本身就是场景节点（`gameplay/crew/StagedTeammate3D`），出生点即其位置 |
+| 统一队友交互 | `framework/interaction/TeammateInteractable.gd`；大厅、远征、展厅三处迁移完毕 | — |
+| 编辑器 | `addons/archbuilder/env_dock.gd`（「环境场」面板）+ 平面图支持新构件 | 命令行 `--archbuilder-env=<通道>[,<高度>]` 可直接打开热图，用于截图 |
+| 审计 | `framework/level/AcademyEnvironmentAudit.gd`（F1–F8、P5、env.climate），清单审计检查 `env_profile` | F8 是结构性保证（角色不读 `time_rate`），只登记不检测 |
+| 测试屋 | `levels/testbeds/rule_env_testbed.tscn`（由 `build_rule_env_testbed.gd` 生成，之后是普通场景）+ `RuleEnvTestbedLevel.gd` | 测试面板用按钮和 F3–F11 / G 键 |
+

@@ -2,8 +2,8 @@ extends CharacterBody3D
 ## Walk the demo gallery (F6 on StructureGallery.tscn): WASD / arrows to walk, mouse to look
 ## (click the window to capture it, Esc to release), Shift to hurry.
 ## Everything else is the project's unified level UI, run by GalleryLevel: E interacts with
-## the demo in front of you (dual-mode HUD), V switches the HUD style, Q opens the teammate
-## wheel, F2 the blueprint view. Gallery-only keys: [ / ] previous / next exhibit,
+## the demo in front of you (dual-mode HUD), V switches the HUD style, Q calls the
+## nearest teammate into the same HUD, F2 the blueprint view. Gallery-only keys: [ / ] previous / next exhibit,
 ## PageUp / PageDown previous / next hall. Walking into a new exhibit shows its title as a toast.
 ## In the "player" group, so the gallery's triggers and area-gated demos react to it.
 
@@ -47,17 +47,11 @@ static func number_key(n: String) -> Array:
 func level() -> Node:
 	return get_parent().get_node_or_null("Level")
 
-func _wheel_open() -> bool:
-	var lv := level()
-	return lv != null and lv.get("runtime") != null and lv.runtime.is_wheel_open()
-
 func _exit_tree() -> void:
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _wheel_open():
-		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -114,12 +108,6 @@ func look_from(from: Vector3, target: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	camera.rotation.x = _pitch
-	if _wheel_open():
-		velocity.x = 0.0
-		velocity.z = 0.0
-		velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
-		move_and_slide()
-		return
 	var input := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))

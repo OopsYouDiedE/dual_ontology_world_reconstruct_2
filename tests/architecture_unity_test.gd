@@ -15,6 +15,7 @@ const Pipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const Schema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
 const Interactable := preload("res://framework/interaction/AcademyInteractable.gd")
 const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
+const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 const Factory := preload("res://world/building/recipes/Shared/ComponentFactory.gd")
 const FurnitureCatalog := preload("res://world/furniture/AcademyFurnitureCatalog.gd")
 const R01Level := preload("res://levels/chapter1/Chapter1R01Level.gd")
@@ -95,7 +96,7 @@ func _ready():
 	host.add_child(layer)
 	var rt := Runtime.install(host, layer, Pipeline.capabilities_campaign_room(), {"auto_refresh": false})
 	check(Runtime.install(host, layer, Pipeline.capabilities_campaign_room()) == rt, "Runtime.install is idempotent per host")
-	check(is_instance_valid(rt.dual_ui) and is_instance_valid(rt.dialogue) and is_instance_valid(rt.teammate_wheel), "Runtime owns HUD + dialogue + wheel")
+	check(is_instance_valid(rt.dual_ui) and is_instance_valid(rt.dialogue) and not ("teammate_wheel" in rt), "Runtime owns HUD + dialogue (no separate teammate wheel)")
 	rt.set_view_provider(func(): return {"camera": cam, "rect": Rect2(0, 0, 1280, 720), "vp_size": Vector2(1280, 720), "player_pos": cam.global_position, "can_show": true})
 	var signals := []
 	it.activated.connect(func(hid: String, act: String): signals.append("node:%s:%s" % [hid, act]))
@@ -116,6 +117,31 @@ func _ready():
 	it.enabled = false
 	rt.refresh_interactions()
 	check(rt.interactions.last_groups().is_empty(), "Disabling the scene node removes its prompt")
+	# Teammates are not a second UI: Q calls the nearest TeammateInteractable, whose orders are the
+	# hotspots of one group in the same HUD.
+	var mate_script := GDScript.new()
+	mate_script.source_code = "extends Node3D
+var got: Array = []
+func teammate_orders() -> Array:
+	return [{\"id\": \"stop\", \"verb_en\": \"Stop\", \"verb_zh\": \"停下\", \"part\": \"hand\"}, {\"id\": \"ask\", \"verb_en\": \"Ask\", \"verb_zh\": \"询问\", \"part\": \"head\"}]
+func on_teammate_order(id: String, _ctx: Dictionary) -> void:
+	got.append(id)
+"
+	mate_script.reload()
+	var mate := Node3D.new()
+	mate.name = "Mate"
+	mate.set_script(mate_script)
+	host.add_child(mate)
+	mate.position = Vector3(4.0, 0.0, 6.0)  # behind the camera: only Q can select him
+	var mate_it := Teammate.new()
+	mate_it.interactable_id = "mate"
+	mate.add_child(mate_it)
+	rt.refresh_interactions()
+	check(rt.interaction_snapshot().get("cplus_focus_group", "") != "mate" or rt.interaction_snapshot().get("cplus_state", "") != "selected", "An unaimed teammate is not selected")
+	check(rt.handle_input(key(KEY_Q)) and mate_it.summoned(), "Q calls the nearest teammate through the runtime")
+	var mate_snap: Dictionary = rt.interaction_snapshot()
+	check(mate_snap.get("cplus_focus_group", "") == "mate" and mate_snap.get("cplus_state", "") == "selected", "Called teammate's order group is selected in the shared HUD (%s)" % str(mate_snap))
+	check(rt.handle_input(key(KEY_E)) and mate.got == ["stop"], "E runs the teammate's selected order via the provider (%s)" % str(mate.got))
 	host.queue_free()
 	await frames(2)
 

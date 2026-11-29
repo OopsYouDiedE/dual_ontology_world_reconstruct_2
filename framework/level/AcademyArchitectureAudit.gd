@@ -27,7 +27,7 @@ const DIRECTOR := "res://framework/interaction/AcademyInteractionDirector.gd"
 const STAGE := "res://framework/rendering/AcademyStage.gd"
 const HUD := "res://framework/ui/DualModeInteractionHud.gd"
 const PRESENTER := "res://framework/ui/UnifiedDialoguePresenter.gd"
-const WHEEL := "res://framework/ui/UnifiedTeammateWheel.gd"
+const TEAMMATE := "res://framework/interaction/TeammateInteractable.gd"
 
 ## id, regex, allowed files, why
 const RULES := [
@@ -35,10 +35,10 @@ const RULES := [
 		"allow": [PIPELINE], "why": "Interaction UI is created only by AcademyLevelRuntime.install()."},
 	{"id": "ui.dialogue_instance", "pattern": "(UnifiedDialoguePresenter|DialoguePresenter)\\.new\\(",
 		"allow": [PIPELINE, "res://framework/level/StoryDirector.gd"], "why": "Captions/voice come from the runtime (cutscenes reuse the same presenter)."},
-	{"id": "ui.wheel_instance", "pattern": "(UnifiedTeammateWheel|TeammateWheel)\\.new\\(",
-		"allow": [PIPELINE], "why": "The Q teammate wheel is created only by the runtime."},
-	{"id": "ui.raw_components", "pattern": "preload\\(\"res://framework/ui/(AcademyCaptions|AcademyCommandWheel)\\.gd\"\\)",
-		"allow": [PRESENTER, WHEEL], "why": "Raw caption bar / wheel widgets are wrapped by the unified presenter and wheel."},
+	{"id": "ui.teammate_wheel_removed", "pattern": "(UnifiedTeammateWheel|AcademyCommandWheel|CommandWheel)",
+		"allow": [], "why": "Teammates use the object interaction HUD: a TeammateInteractable group whose hotspots are his orders (Q only calls him up)."},
+	{"id": "ui.raw_components", "pattern": "preload\\(\"res://framework/ui/AcademyCaptions\\.gd\"\\)",
+		"allow": [PRESENTER], "why": "The raw caption bar is wrapped by the unified presenter."},
 	{"id": "ui.direct_sync", "pattern": "\\.sync_groups\\(",
 		"allow": [DIRECTOR], "why": "Levels publish interaction descriptors; only the director talks to the presenter."},
 	{"id": "ui.stack_bootstrap", "pattern": "bootstrap_ui_stack\\(",

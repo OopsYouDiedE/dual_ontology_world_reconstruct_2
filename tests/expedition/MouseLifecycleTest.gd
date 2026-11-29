@@ -93,30 +93,35 @@ func run() -> void:
 	key(KEY_1)
 	key(KEY_ESCAPE)
 	check(visible_mouse() and not level.manual.visible, "legacy handbook shortcut and Escape close")
+	# Hale's orders live in the shared HUD: Q calls him up without touching the mouse.
+	level.dual_ui.set_mode(0)
 	level.hale.hide()
-	level.contracts.trust = 2
 	click(WORLD)
 	key(KEY_Q)
-	check(visible_mouse() and level.wheel_open, "Q releases and opens command wheel")
-	click(WORLD)
-	check(visible_mouse(), "world click while wheel is open does not capture")
-	var selected: int = level.wheel.index
+	check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not level.hale_ix.summoned() and "Hale" in level.notice, "Q with Hale out of sight keeps capture and says why no order is possible")
+	level.hale.show()
+	key(KEY_Q)
+	var snap: Dictionary = level.dual_ui.get_state_snapshot()
+	check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and level.hale_ix.summoned() and snap.cplus_focus_group == "hale" and snap.cplus_state == "selected", "Q calls Hale's order group up and keeps the mouse captured")
+	var hs: Array = []
+	for g in level.runtime.interactions.last_groups():
+		if str(g.id) == "hale":
+			hs = g.hotspots
+	var selected: int = snap.cplus_index
 	button(WORLD, true, MOUSE_BUTTON_WHEEL_DOWN)
 	button(WORLD, false, MOUSE_BUTTON_WHEEL_DOWN)
-	check(level.wheel.index == posmod(selected + 1, level.wheel.options.size()), "one scroll step moves selection once")
-	key(KEY_Q)
-	check(visible_mouse() and not level.wheel_open, "Q dismisses wheel without capture")
-	key(KEY_Q)
-	key(KEY_ESCAPE)
-	check(visible_mouse() and not level.wheel_open, "Escape dismisses wheel without capture")
-	level.contracts.trust = 0
-	click(WORLD)
-	key(KEY_Q)
-	check(visible_mouse() and level.wheel_open and level.wheel.options.size() == 1 and not level.hale_hold, "Q opens the wheel even for a single order instead of acting silently")
+	check(hs.size() > 1 and level.dual_ui.get_state_snapshot().cplus_index == posmod(selected + 1, hs.size()), "one scroll step moves Hale's order selection once")
 	key(KEY_5)
-	check(level.wheel_open and not level.hale_hold, "an out-of-range number key is ignored")
-	key(KEY_1)
-	check(visible_mouse() and not level.wheel_open and level.hale_hold, "number confirms order without capture")
+	check(not level.hale_hold and not level.manual.visible, "a number key past his orders is ignored")
+	var hold_idx := -1
+	for i in hs.size():
+		if str(hs[i].get("order_id", "")) == "hold":
+			hold_idx = i
+	check(hold_idx >= 0 and hold_idx < 4, "hold is one of Hale's first four orders (%d)" % hold_idx)
+	key(KEY_1 + hold_idx)
+	check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and level.hale_hold and not level.manual.visible, "number picks Hale's order without releasing capture or opening the handbook")
+	key(KEY_ESCAPE)
+	check(visible_mouse(), "Escape still releases capture after an order")
 	level.hale_hold = false
 	click(WORLD)
 	key(KEY_F4)

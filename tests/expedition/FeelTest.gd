@@ -1,7 +1,7 @@
 extends SceneTree
 ## Movement feel + interaction regression. Measures the numbers the player
 ## actually feels: gear speeds, brake distance, reversal time, hop height,
-## landing recovery, aim sensitivity and the reach of the command wheel.
+## landing recovery, aim sensitivity and the reach of Hale's orders.
 var level
 var fails:=0
 
@@ -88,7 +88,7 @@ func run()->void:
 	level.aiming=false
 	for i in 20:await process_frame
 
-	# --- wheel reach at each decision point
+	# --- Hale's order reach at each decision point (his HUD group mirrors order_options)
 	level.walker.position=Vector3(34.6,.05,0.);level.hale.position=Vector3(33.4,0.,.8);level.eye.look_at(Vector3(36.,1.57,0.))
 	check(level.order_options().size()>=2,"gate offers a real choice (2+ orders)")
 	var ids:Array=level.order_options().map(func(o):return o.id)
@@ -112,7 +112,7 @@ func run()->void:
 	check(level.prompt_notice.text=="测试通知","the notice line survives while the action line is empty")
 	check(level.prompt.text=="","the action line clears instead of echoing the notice")
 
-	print("PASS: movement gear, brake distance, hop, aim, wheel reach, prompt split (%d checks failed)"%fails)
+	print("PASS: movement gear, brake distance, hop, aim, order reach, prompt split (%d checks failed)"%fails)
 	level.queue_free()
 	for tick in 26:
 		OS.delay_msec(8)

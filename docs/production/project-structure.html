@@ -68,7 +68,7 @@ li{margin:2px 0}
 <tr><td><code>gameplay/</code></td><td>跨房间生效的玩法系统：<code>player/</code> <code>crossing/</code>（路线、折返、房间规则、角色名册）<code>camp/</code> <code>crew/</code> <code>room_view/</code>（把房间数据呈现成 3D）</td><td>单个房间才用的机关；可复用的建筑构件</td></tr>
 <tr><td><code>levels/</code></td><td>写进场景的关卡内容：<code>chapter1/</code>（<code>AcademyLevelBase</code> 子类）、<code>structures/</code>（房间结构 .tscn）、<code>stages/</code>（按种子插入的机关舞台 .tscn）、<code>expedition_01/</code></td><td>测试脚本、通用构件脚本</td></tr>
 <tr><td><code>world/</code></td><td>放进场景的可复用节点类型：<code>structure/</code>（锚点、触发器、灯、插槽、动作）<code>hall/</code>（大厅哥特构件、彩窗与子午线）<code>props/</code>（有自己场景的器物）<code>furniture/</code>（统一家具库）<code>building/</code>（ArchBuilder 配方、目录、展厅）<code>assemblies/</code>（ArchBuilder 存出的组合件）</td><td>依赖某个关卡或玩法状态的代码</td></tr>
-<tr><td><code>framework/</code></td><td><code>level/</code>（关卡基类、管线、运行时、审计、统一输入）<code>ui/</code>（HUD、字幕、轮盘、主题、本地化、语音）<code>interaction/</code> <code>rendering/</code>（Stage、后处理、表面与角色 shader）</td><td>任何具体关卡、玩法、房间名</td></tr>
+<tr><td><code>framework/</code></td><td><code>level/</code>（关卡基类、管线、运行时、审计、统一输入）<code>ui/</code>（HUD、字幕、主题、本地化、语音）<code>interaction/</code>（交互契约、队友交互）<code>environment/</code>（环境场）<code>rules/</code>（规则 AST） <code>rendering/</code>（Stage、后处理、表面与角色 shader）</td><td>任何具体关卡、玩法、房间名</td></tr>
 <tr><td><code>tests/</code></td><td>根目录放通用测试，<code>expedition/</code> 放出征相关测试及其辅助，<code>e2e/</code> 放 Python 端到端，<code>fixtures/</code> 放基准数据</td><td>会被运行时引用的代码</td></tr>
 <tr><td><code>tools/</code></td><td>验收入口 <code>expedition/verify.py</code>、录制与截图、<code>inspect_level.py</code> 及其 Godot 端 <code>level_debug_dump.gd</code></td><td>断言型测试（放 tests）；生成的图片与日志（放 .runtime）</td></tr>
 </table>
@@ -102,7 +102,7 @@ li{margin:2px 0}
 <tr><td>有自己模型与场景的器物</td><td><code>world/props/&lt;name&gt;/</code></td><td>脚本、场景、shader、<code>meshes/</code> 放同一文件夹</td></tr>
 <tr><td>家具款式 / 材质</td><td><code>world/building/recipes/</code> + <code>world/building/catalog.json</code></td><td>只经 <code>AcademyFurnitureCatalog</code> 加载，禁止关卡内平涂或绕过</td></tr>
 <tr><td>ArchBuilder 构件参数与生成代码</td><td><code>world/building/production/{line,rule,assembly}/</code></td><td>按线控结构、规则构件、复合装配分类</td></tr>
-<tr><td>跨关卡 UI、输入、字幕、轮盘</td><td><code>framework/ui/</code></td><td>只能由 <code>AcademyLevelRuntime.install()</code> 创建</td></tr>
+<tr><td>跨关卡 UI、输入、字幕（队友交互用 <code>framework/interaction/TeammateInteractable</code>）</td><td><code>framework/ui/</code></td><td>只能由 <code>AcademyLevelRuntime.install()</code> 创建</td></tr>
 <tr><td>通用 shader / 后处理</td><td><code>framework/rendering/{surfaces,post,actors,feedback}/</code></td><td>只服务某类构件的 shader 跟着构件放（如彩窗在 <code>world/hall/</code>）</td></tr>
 <tr><td>玩法系统（路线、库存、队伍）</td><td><code>gameplay/&lt;system&gt;/</code></td><td>目录名用系统名，不加 <code>rogue_</code> 前缀</td></tr>
 <tr><td>纯逻辑、可脱离引擎测试</td><td><code>core/&lt;module&gt;/</code></td><td>独立 csproj + <code>tests/</code> 子项目，在 <code>app/</code> 用 C# 桥接入</td></tr>

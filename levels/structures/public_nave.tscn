@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://world/hall/HallFurniture3D.gd" id="20_goihm"]
 [ext_resource type="Script" path="res://world/hall/HallBox3D.gd" id="21_umrmr"]
 [ext_resource type="Script" path="res://world/hall/GothicWingPartition3D.gd" id="22_v2c7p"]
+[ext_resource type="Script" path="res://world/environment/EnvMetricZone3D.gd" id="90_envhall"]
 
 [node name="PublicNaveStructure" type="Node3D" unique_id=1653842335]
 script = ExtResource("1_t3fxe")
@@ -1542,3 +1543,13 @@ script = ExtResource("18_gmde4")
 color = Color(1, 0.85882354, 0.6156863, 1)
 energy = 2.4
 reach = 6.2
+
+[node name="HallAnchorDrift" type="Node3D" parent="." unique_id=1907741203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 17)
+script = ExtResource("90_envhall")
+polygon = PackedVector2Array(-2.5, -2.5, 2.5, -2.5, 2.5, 2.5, -2.5, 2.5)
+zone_height = 6.0
+g_magnitude = 7.365
+curvature = Vector2(0.35, 0.18)
+metric_doppler = 0.25
+anchor_tag = "hall"

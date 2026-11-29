@@ -35,6 +35,8 @@ var _provider_order: PackedStringArray = []
 var _excluded_ids: Dictionary = {}
 var _reported: Dictionary = {}
 var _last_groups: Array[Dictionary] = []
+## Last view handed to the presenter; teammates read it for their pointed orders.
+var _view: Dictionary = {}
 
 func register_provider(provider_name: String, provider: Callable) -> void:
 	if not _providers.has(provider_name):
@@ -63,6 +65,13 @@ func set_excluded_ids(ids: PackedStringArray) -> void:
 	for id in ids:
 		_excluded_ids[id] = true
 
+func view() -> Dictionary:
+	return _view
+
+## Teammates (TeammateInteractable) under the scan roots.
+func teammates() -> Array:
+	return _scene_interactables().filter(func(n): return n.has_method("summon"))
+
 func last_groups() -> Array[Dictionary]:
 	return _last_groups
 
@@ -79,6 +88,7 @@ func refresh() -> void:
 		_last_groups = []
 		presenter.sync_groups(null, Rect2(), Vector2.ONE, Vector3.ZERO, _last_groups, false)
 		return
+	_view = view
 	var groups := collect()
 	presenter.sync_groups(view.camera, view.get("rect", Rect2()), view.get("vp_size", Vector2.ONE),
 		view.get("player_pos", Vector3.ZERO), groups, true)
@@ -102,7 +112,11 @@ func collect() -> Array[Dictionary]:
 		for g in produced:
 			_append(groups, seen, g)
 	for node in _scene_interactables():
+		if "view_context" in node:
+			node.view_context = _view
 		_append(groups, seen, node.describe(flags, _on_interactable))
+		if node.has_method("describe_pointing"):
+			_append(groups, seen, node.describe_pointing(_on_interactable))
 	if validate_contract:
 		for err in Schema.validate_groups(groups):
 			_report(err)

@@ -91,14 +91,19 @@ func run()->void:
 	check(pages.slice(1,3)==observed.slice(1,3),"comparison evidence annotates the log without rewriting the shift accounts")
 	check("留页待抄" in pages[4] and "同声律" in observed[4] and "独灯律" not in observed[4],"only a read inscription enters the transcript")
 
-	# --- The wheel only offers orders that can run right now.
+	# --- Hale's HUD group only offers orders that can run right now.
 	level.walker.position=Vector3(34.6,.03,0.)
 	level.hale.position=Vector3(33.4,0.,.8)
 	level.eye.look_at(Vector3(36.,1.57,0.))
 	var items:Array=level.order_options()
-	check(items.size()>=2,"the wheel offers more than one order at the gate")
+	check(items.size()>=2,"Hale offers more than one order at the gate")
 	check(items.any(func(i):return i.id=="try_gate"),"the gate order is present when the gate is focused")
 	check(not items.any(func(i):return i.id=="north"),"the bridge order is absent before the shaft")
+	var orders:Array=level.teammate_orders()
+	var order_ids:Array=orders.map(func(o):return o.id)
+	check(order_ids.size()==items.size() and order_ids[0]=="try_gate" and items.all(func(i):return i.id in order_ids),"Hale's teammate orders mirror order_options with the aimed-at gate order first")
+	check(orders.all(func(o):return o.part in ["head","shoulder","hand","body"] and not str(o.verb_en).is_empty() and not o.needs_point),"every order sits on a body part and needs no pointed place")
+	check(level.hale.get_node_or_null("HaleOrders") is TeammateInteractable and level.hale_ix.provider()==level,"Hale carries a TeammateInteractable whose provider is the level")
 
 	# --- Deaths are answered with the clause that was broken.
 	check("契约A" in level.rule_clause_for("违反契约A：两人都不移开视线"),"contract A deaths map to the clause card")
@@ -122,7 +127,7 @@ func run()->void:
 		else:
 			level.archive.gaze=Vector3.ZERO;level.contract_hooks(level.walker.position,.016)
 			check(level.retry==0. and level.contracts.a_state=="blackout","second seer leaving extinguishes plate without injuring the bank observer")
-	print("PASS: contracts A and B, wheel gating, manual pages (%d checks failed)"%fails)
+	print("PASS: contracts A and B, order gating, manual pages (%d checks failed)"%fails)
 	level.queue_free()
 	for tick in 26:
 		OS.delay_msec(8)

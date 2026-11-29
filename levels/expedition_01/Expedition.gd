@@ -85,9 +85,13 @@ var genome:={
 	"solo_bridge_sonar_exposure":0.68,"hunter_rage_speed":5.4,"catwalk_grace_sec":3.5
 }
 var trust_line_cd:=0.
-## Shared AcademyCommandWheel owned by the unified runtime (UnifiedTeammateWheel.wheel).
-var wheel:Node
-var wheel_open:=false
+## Hale's orders are one TeammateInteractable group in the shared interaction HUD (Q calls him
+## up, E / 1-4 / mouse wheel pick the order). This level is the provider (teammate_orders).
+const Teammate=preload("res://framework/interaction/TeammateInteractable.gd")
+var hale_ix:Teammate
+## Body part each order's hotspot sits on (Detroit mode): hand = stop / act, shoulder = pull back,
+## head = ask, body = come / go.
+const ORDER_PART:={"try_gate":"hand","north":"body","trail":"body","hold":"hand","quiet_pace":"shoulder","lamp_toggle":"hand","advise":"head","check_in":"head"}
 var mouse_lifecycle:=preload("ExpeditionMouse.gd").new()
 const Contracts=preload("ExpeditionContracts.gd")
 var contracts:=Contracts.new()
@@ -267,12 +271,16 @@ func _ready()->void:
 	canvas.add_child(review_hud);review_hud.position=hud.position;review_hud.hide()
 	review_hud.add_theme_font_override("font",font);review_hud.add_theme_constant_override("outline_size",6)
 	review_hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	# Unified runtime: interaction UI, bottom captions and the Q teammate wheel are the shared
-	# components every level uses; this level advances captions on its own clock.
+	# Unified runtime: interaction UI and bottom captions are the shared components every level
+	# uses; this level advances captions on its own clock. Hale is a TeammateInteractable group.
 	runtime=LevelRuntime.install(self,canvas,level_capabilities,{"mode_pill_y":18.0,"caption_bottom":-52.0,"auto_refresh":false,"caption_auto_advance":false})
-	dual_ui=runtime.dual_ui;captions=runtime.dialogue.captions;wheel=runtime.teammate_wheel.wheel
+	dual_ui=runtime.dual_ui;captions=runtime.dialogue.captions
 	runtime.set_view_provider(_expedition_interaction_view)
 	runtime.interactions.register_provider("expedition",_expedition_interaction_groups)
+	hale_ix=Teammate.new();hale_ix.name="HaleOrders";hale_ix.interactable_id="hale"
+	hale_ix.title_zh="霍铎 (Hale)";hale_ix.title_en="Hale";hale.add_child(hale_ix)
+	hale_ix.provider_path=hale_ix.get_path_to(self)
+	runtime.teammate_called.connect(_on_teammate_called)
 	canvas.add_child(caption_toast);caption_toast.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	caption_toast.offset_left=-460.;caption_toast.offset_top=-176.;caption_toast.offset_right=-28.;caption_toast.offset_bottom=-140.
 	caption_toast.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
@@ -339,8 +347,6 @@ func _ready()->void:
 	archive.annotation_unlocked.connect(func(delay: float) -> void:
 		cues["evidence"] = true
 		evidence_thought_delay = delay)
-	wheel.chosen.connect(_on_wheel_chosen)
-	wheel.cancelled.connect(_on_wheel_cancelled)
 	contracts.reset()
 	update_target()
 	toast(R18n.t("hud.start_toast"))
@@ -365,7 +371,6 @@ func polish_snapshot()->Dictionary:
 		"debug_hud": hud,
 		"prompt_node": prompt,
 		"finished": finished,
-		"wheel_open": wheel_open,
 		"aim": aim,
 		"oil": oil,
 		"lamp_on": lamp_on,
@@ -396,7 +401,7 @@ func polish_snapshot()->Dictionary:
 
 func toggle_book()->void:
 	_release_mouse()
-	if wheel_open:_close_wheel()
+	Teammate.cancel_pointing()
 	var opened:=manual_ui.toggle(archive.note,cues.has("stele_sound"),cues.has("stele_light"))
 	read_book=manual_ui.has_opened
 	if opened:
@@ -543,21 +548,8 @@ func _exit_tree()->void:
 	get_window().focus_exited.disconnect(_release_focus)
 	_release_focus()
 
-func _close_wheel(confirm:=false)->void:
-	wheel_open=false
-	_release_mouse()
-	if confirm:wheel.confirm()
-	else:wheel.dismiss()
-
-func _on_wheel_chosen(id:String)->void:
-	wheel_open=false
-	pick_order(id)
-
-func _on_wheel_cancelled()->void:
-	wheel_open=false
-
 func _unhandled_input(ev:InputEvent)->void:
-	if finished or manual.visible or wheel_open or mode>=0:return
+	if finished or manual.visible or mode>=0:return
 	if mouse_lifecycle.capture_world_click(ev,get_viewport()):
 		get_viewport().set_input_as_handled()
 
@@ -567,7 +559,7 @@ func _input(ev:InputEvent)->void:
 	if ev is InputEventKey and ev.pressed and not ev.echo:key=ev.physical_keycode
 	if key==KEY_F3:
 		polish.toggle_debug();get_viewport().set_input_as_handled();return
-	if key==KEY_V and mode<0 and not manual.visible and not wheel_open:
+	if key==KEY_V and mode<0 and not manual.visible:
 		if is_instance_valid(runtime):runtime.toggle_ui_mode()
 		get_viewport().set_input_as_handled();return
 	if key==KEY_F8:
@@ -580,13 +572,17 @@ func _input(ev:InputEvent)->void:
 	if key==KEY_ESCAPE:
 		_release_mouse()
 		if manual.visible:toggle_book()
-		if wheel_open:_close_wheel()
+		if is_instance_valid(runtime) and runtime.is_pointing():runtime.handle_input(ev)
 		elif mode>=0:mode=2;section_view()
 		get_viewport().set_input_as_handled()
 		return
-	if key in [KEY_I,KEY_TAB] or watch:_release_mouse()
+	if key in [KEY_I,KEY_TAB]:_release_mouse()
+	# Hale's group is selected in the shared HUD: E / 1-4 / mouse wheel pick his order there.
+	if mode<0 and not manual.visible and retry<=0 and _hud_on_teammate() and _hud_key(ev,key):
+		if runtime.handle_input(ev):
+			get_viewport().set_input_as_handled();return
 	if ev is InputEventKey and ev.pressed and not ev.echo and mode<0:
-		if key in [KEY_I,KEY_TAB] or (not wheel_open and key in [KEY_1,KEY_KP_1]):
+		if key in [KEY_I,KEY_TAB] or key in [KEY_1,KEY_KP_1]:
 			toggle_book();get_viewport().set_input_as_handled();return
 		if ev.physical_keycode==KEY_SHIFT and not manual.visible:running=not running;return
 	if manual.visible:
@@ -595,15 +591,12 @@ func _input(ev:InputEvent)->void:
 		return
 	# Right mouse / LT is the steady-hand stance: half sensitivity, tighter FOV.
 	if ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT:
-		aiming=ev.pressed and mouse_lifecycle.focused and not wheel_open and mode<0;return
+		aiming=ev.pressed and mouse_lifecycle.focused and mode<0;return
 	if ev is InputEventJoypadButton and ev.button_index==JOY_BUTTON_LEFT_SHOULDER:
 		aiming=ev.pressed;return
 	if ev is InputEventMouseMotion and mode<0 and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		var gain:=look_sens*Feel.aim_gain_scale(aim)
 		walker.rotate_y(-ev.relative.x*gain);eye.rotation.x=clampf(eye.rotation.x-ev.relative.y*gain,-1.48,1.48)
-	if wheel_open and ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-		wheel.move(-1 if ev.button_index==MOUSE_BUTTON_WHEEL_UP else 1)
-		get_viewport().set_input_as_handled();return
 	if key==KEY_F4 or ev.is_action_pressed("expedition_section"):section_view();return
 	if mode>=0:
 		if key==KEY_F6 or ev.is_action_pressed("expedition_detail"):detail_camera();return
@@ -611,30 +604,22 @@ func _input(ev:InputEvent)->void:
 		return
 	if key==KEY_BRACKETLEFT or key==KEY_BRACKETRIGHT:
 		look_sens=clampf(look_sens*(1.12 if key==KEY_BRACKETRIGHT else 1./1.12),.0008,.006);say(R18n.t("hud.sens",[roundi(look_sens/.0022*100.)]));return
-	if wheel_open:
-		if key in [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5]:
-			if key-KEY_1<wheel.options.size():wheel.index=key-KEY_1;_close_wheel(true)
-			return
-		if watch:_close_wheel();return
-		if key==KEY_E or key==KEY_ENTER:_close_wheel(true)
-		return
 	if retry<=0 and bool(level_capabilities.get("allow_jump",true)) and (key==KEY_SPACE or ev.is_action_pressed("expedition_hop")):jump_buffer=.16;return
 	if retry<=0 and bool(level_capabilities.get("allow_lamp",true)) and (key==KEY_R or ev.is_action_pressed("expedition_lamp")):toggle_lamp();return
 	if retry<=0 and bool(level_capabilities.get("allow_stomp",true)) and (key==KEY_F or ev.is_action_pressed("expedition_stomp")):stomp();return
 	if key==KEY_E or ev.is_action_pressed("expedition_use"):use()
 	if watch:
 		if retry>0:return
-		# Aiming at Hale, the gate or the north window: Q carries out that order, as the prompt says.
-		if quick_order():return
-		var items:=order_options()
-		if items.is_empty():
-			say(R18n.pick("Hale 腾不出手：%s","Hale can't take an order: %s")%hale_order_text())
-		else:
-			wheel.bind(items);wheel.reveal();wheel_open=true
+		# Q goes through the unified runtime: cancel a pointed order, or call Hale's orders up.
+		var q:InputEvent=ev
+		if key!=KEY_Q:
+			var qk:=InputEventKey.new();qk.physical_keycode=KEY_Q;qk.pressed=true;q=qk
+		runtime.handle_input(q)
+		get_viewport().set_input_as_handled()
 		return
 func section_view()->void:
 	_release_mouse()
-	if wheel_open:_close_wheel()
+	Teammate.cancel_pointing()
 	detail_view=-1;survey.projection=Camera3D.PROJECTION_ORTHOGONAL
 	mode=(mode+2)%4-1
 	var gate_room:=kit.get_child(1 if mode==1 else 0)
@@ -877,7 +862,7 @@ func relay_hint()->String:
 	return R18n.pick("站上毡垫聆听","Step onto the felt to listen")
 func finish_expedition(solo:=false)->void:
 	if finished:return
-	if wheel_open:_close_wheel()
+	Teammate.cancel_pointing()
 	if manual.visible:toggle_book()
 	finished=true;_release_mouse()
 	if solo:
@@ -915,7 +900,7 @@ func hale_ready_for_north()->bool:
 	return released and not collected and not (posting or holding) and not hale_busy() \
 		and archive.beat==archive.Beat.DONE and hale.position.distance_to(walker.position)<=6.
 
-## The wheel shows only orders that can actually be carried out right now, so every
+## Hale's HUD group offers only orders that can actually be carried out right now, so every
 ## choice changes what Hale does.
 func order_options()->Array:
 	var items:Array=[]
@@ -945,18 +930,70 @@ func order_options()->Array:
 		items.append({"id":"check_in","title":R18n.pick("简短交谈","Talk to Hale"),"hint":R18n.pick("与 Hale 核对眼下处境。","Check in with Hale about the situation.")})
 	return items
 
-## Q on Hale, the gate or the north window carries out that one order if it is available.
-func quick_order()->bool:
-	var want:=""
+## The order the prompt promises for what you aim at (Hale, the gate, the north window).
+func quick_order_id()->String:
 	match focus():
-		"hale":want="trail" if hale_hold else "hold"
-		"gate":want="try_gate"
-		"north":want="north"
-	if want.is_empty():return false
-	for it in order_options():
-		if it.id==want:
-			pick_order(want);return true
+		"hale":return "trail" if hale_hold else "hold"
+		"gate":return "try_gate"
+		"north":return "north"
+	return ""
+
+## TeammateInteractable provider: Hale's live orders as HUD hotspots. The aimed-at order leads
+## (gate: try it, north window: post / recall), so Q then E carries it out; looking straight at
+## Hale, E stays "Talk" and his hold / follow order comes second.
+func teammate_orders()->Array:
+	if finished or retry>0 or manual.visible or mode>=0:return []
+	var items:=order_options()
+	var lead:Array=["check_in",quick_order_id()] if focus()=="hale" else [quick_order_id()]
+	for want in lead.duplicate():
+		if items.any(func(it):return it.id==want):continue
+		lead.erase(want)
+	for k in range(lead.size()-1,-1,-1):
+		for i in items.size():
+			if items[i].id==lead[k]:
+				items.push_front(items.pop_at(i));break
+	var out:Array=[]
+	for it in items:
+		var part:String=ORDER_PART.get(it.id,"body")
+		if it.id=="north" and (posting or holding):part="shoulder"
+		out.append({"id":it.id,"verb_zh":it.title,"verb_en":it.title,"hint":it.hint,"part":part,"urgent":false,"needs_point":false})
+	return out
+
+## TeammateInteractable provider: a picked hotspot runs the order.
+func on_teammate_order(id:String,_ctx:Dictionary)->void:
+	if retry>0 or finished:return
+	pick_order(id)
+	update_target()
+
+## Q called Hale up and his group is still summoned.
+func _hale_called()->bool:
+	return is_instance_valid(hale_ix) and hale_ix.summoned() and Time.get_ticks_msec()-_hale_called_ms<int(Teammate.SUMMON_SECONDS*1000.)
+
+func _on_teammate_called(mate:Node)->void:
+	if mate==hale_ix:_hale_called_ms=Time.get_ticks_msec()
+	if mate==null:
+		if mode<0:say(R18n.pick("Hale 腾不出手：%s","Hale can't take an order: %s")%hale_order_text())
+		return
+	# Start on the first (aimed-at) order.
+	if is_instance_valid(dual_ui):dual_ui.set_cplus_index(0)
+
+## True while the shared HUD's selection is a teammate group (Hale's orders or his pointing).
+func _hud_on_teammate()->bool:
+	if not is_instance_valid(runtime) or not is_instance_valid(dual_ui) or not dual_ui.is_selected_active():return false
+	var snap:Dictionary=dual_ui.get_state_snapshot()
+	var sel:=str(snap.get("cplus_focus_group","")) if str(snap.get("mode",""))=="cplus" else str(snap.get("detroit_focus_id",""))
+	for g in runtime.interactions.last_groups():
+		if not bool(g.get("teammate",false)):continue
+		var gid:=str(g.get("id",""))
+		if sel==gid or sel.begins_with(gid+"."):return true
 	return false
+
+## E and the mouse wheel always reach Hale's selected group. Number keys pick his orders only
+## while he is called up with Q: otherwise 1 stays the handbook shortcut, even standing by him.
+func _hud_key(ev:InputEvent,key:int)->bool:
+	if key==KEY_E or ev.is_action_pressed("expedition_use"):return true
+	if key in [KEY_1,KEY_2,KEY_3,KEY_4]:return _hale_called()
+	return ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]
 
 func pick_order(id:String)->void:
 	audit_action.emit("order",id)
@@ -1013,9 +1050,11 @@ func pick_order(id:String)->void:
 			show_line("advise",reply if not reply.is_empty() else R18n.pick("暂时没有异常动静，我们可以继续推进。","All quiet for now—we can keep moving."))
 ## Scripted path (tests, recorders): the aimed order if any, else the most specific available.
 func order()->void:
-	if quick_order():return
 	var items:=order_options()
 	if items.is_empty():return
+	var aimed_id:=quick_order_id()
+	for it in items:
+		if it.id==aimed_id:pick_order(aimed_id);return
 	for want in ["north","try_gate","trail","hold"]:
 		for it in items:
 			if it.id==want:pick_order(want);return
@@ -1083,8 +1122,7 @@ func _physics_process(dt:float)->void:
 			if track.volume_db<=-72. and track.playing:track.stop()
 		return
 	if manual.visible:return
-	prompt.visible=mode<0 and not wheel_open;captions.visible=mode<0
-	if wheel_open:prompt_notice.visible=false
+	prompt.visible=mode<0;captions.visible=mode<0
 	review_hud.visible=mode>=0
 	if mode>=0 and detail_view>=0:review_hud.text="EYE HEIGHT   /   %s     F6  next sightline    F4  leave"%["B2 · OBSERVATION WINDOW","B5 · MASTER RELEASE","C1 · GAZE SPAN"][detail_view];return
 	if mode>=0:review_hud.text="SECTION PLATE  %s    /    F4  next view   /   F5  shell or cutaway   /   F6  eye height"%["A · IMMERSION ARCADE","B · ARCHIVE WING","C · SOURCE CAISSON"][mode];return
@@ -1150,7 +1188,7 @@ func _physics_process(dt:float)->void:
 	# the reticle while the notice line reports state changes underneath it.
 	prompt.text=hint
 	prompt.modulate.a=0.0 if is_instance_valid(dual_ui) else 1.0
-	prompt_notice.visible=mode<0 and not manual.visible and not wheel_open
+	prompt_notice.visible=mode<0 and not manual.visible
 	prompt_notice.text=notice if msg_time>0. else ""
 	prompt.offset_top=23 if hint!="" or msg_time>0. else 10
 	_sync_expedition_dual_ui(seen, hints)
@@ -1764,7 +1802,7 @@ func sees_span(origin:Vector3)->bool:
 				if space.intersect_ray(ray).is_empty():return true
 	return false
 func fail(reason:String)->void:
-	if wheel_open:_close_wheel()
+	Teammate.cancel_pointing()
 	if manual.visible:toggle_book()
 	retry=3.;polish.fail_beat();fail_reason=reason
 	var clause:=rule_clause_for(reason)
@@ -1833,12 +1871,20 @@ func review_props()->void:
 ## Scene-side interaction data for the unified runtime. This level only publishes
 ## AcademyInteractionSchema descriptors; the runtime's director presents them.
 var _ix_seen:=""
+var _hud_was_on_hale:=false
+var _hale_called_ms:=-100000
 var _ix_hints:Dictionary={}
 
 func _sync_expedition_dual_ui(seen:String, hints:Dictionary)->void:
 	if not is_instance_valid(runtime):return
 	_ix_seen=seen;_ix_hints=hints
+	# Looking straight at Hale selects his order group like an aimed-at object.
+	if seen=="hale" and is_instance_valid(hale_ix) and not hale_ix.summoned():hale_ix.summon(.2)
 	runtime.refresh_interactions()
+	# Hale's group newly selected: start on his leading (aimed-at) order, not a stale index.
+	var on_hale:=_hud_on_teammate()
+	if on_hale and not _hud_was_on_hale:dual_ui.set_cplus_index(0)
+	_hud_was_on_hale=on_hale
 
 func _expedition_interaction_view()->Dictionary:
 	var vp_rect:=get_viewport().get_visible_rect()
@@ -1847,11 +1893,12 @@ func _expedition_interaction_view()->Dictionary:
 		"rect": vp_rect,
 		"vp_size": vp_rect.size,
 		"player_pos": walker.position,
-		"can_show": mode<0 and not manual.visible and not wheel_open and not finished and retry<=0.,
+		"can_show": mode<0 and not manual.visible and not finished and retry<=0.,
 	}
 
 func _expedition_interaction_groups()->Array:
-	var seen:=_ix_seen
+	# While Hale is called up (Q) his group owns the selection; aimed objects stop forcing theirs.
+	var seen:=_ix_seen if not (is_instance_valid(hale_ix) and hale_ix.summoned()) else ""
 	var hints:=_ix_hints
 	var groups:Array[Dictionary]=[]
 	var add_pt:=func(id:String, title:String, wpos:Vector3, custom_verb:String=""):
@@ -1884,6 +1931,5 @@ func _expedition_interaction_groups()->Array:
 		add_pt.call("clock", R18n.pick("机械摆钟","Service Clock"), Relay.HATCH)
 	elif not service_signal.open and seen=="relay" and relay_focus>=0 and relay_focus<Relay.PORTS.size():
 		add_pt.call("relay", R18n.pick("中继端口","Relay Port"), Relay.PORTS[relay_focus], relay_hint())
-	if hale.visible:
-		add_pt.call("hale", R18n.pick("霍铎 (Hale)","Hale"), hale.position+Vector3.UP*1.25)
+	# Hale is not listed here: his TeammateInteractable (HaleOrders) publishes his order group.
 	return groups

@@ -1,10 +1,10 @@
 extends "res://framework/level/AcademyLevelBase.gd"
 ## Runtime level of the demo gallery: the gallery is played through the same pipeline as
 ## every level (AcademyLevelBase → audited manifest, bootstrap_viewport render stage, unified
-## HUD / captions / Q wheel, F2 blueprint), so the UI is identical in all four halls.
+## HUD / captions / teammate orders in the same HUD, F2 blueprint), so the UI is identical in all four halls.
 ## It sits under the StructureGallery root (a LevelStructure3D, editable in the editor); its
 ## manifest adds what levels declare as data: catalog furniture, UI-hall interactables,
-## dialogue lines and Hale's AI route. Hall 4's teammate takes his orders from the Q wheel.
+## dialogue lines and Hale's AI route. Hall 4's teammate is an interaction group: his orders are hotspots (Q calls him).
 
 const Layout := preload("res://world/building/gallery/GalleryLayout.gd")
 const Teammate := preload("res://world/building/gallery/GalleryTeammate.gd")
@@ -93,7 +93,7 @@ func _dialogues() -> Array:
 		{"id": "gal_resident_line", "speaker": "居民", "voice_profile": "resident", "text_zh": "我用的是另一副嗓音。同一套字幕，换一个 voice_profile 就行。", "text_en": "I use another voice. Same captions, a different voice_profile."},
 		{"id": "gal_thought", "speaker": "", "voice_profile": "resident", "text_zh": "内心独白没有说话人，只有字幕，不出声。", "text_en": "An inner thought has no speaker: caption only, no voice."},
 		{"id": "gal_chest_open", "speaker": "", "voice_profile": "resident", "text_zh": "箱子开了。拉下闸杆之前，这个选项根本不会出现。", "text_en": "The chest opens. Before the lever was pulled this option did not exist."},
-		{"id": "gal_hale_ready", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "我在这儿。按 Q 给我下命令。", "text_en": "I'm here. Press Q to give me an order."},
+		{"id": "gal_hale_ready", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "我在这儿。走近看着我，或按 Q 叫我，就能下命令。", "text_en": "I'm here. Look at me up close, or press Q, to give me an order."},
 		{"id": "gal_hale_lever", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "我数三下就拉闸。", "text_en": "On three, I pull the lever."},
 		{"id": "gal_hale_mistake", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "这灯芯烧得发白……我把它拧大一点看看。", "text_en": "The wick burns white... let me turn it up a little."},
 	]
@@ -141,7 +141,7 @@ func _on_level_ready() -> void:
 	hale.global_position = c(TEAM_HALL, 0, 0, Vector3(-1.5, 0, 1.0))
 	hale.rotation.y = 0.0
 	if visitor:
-		toast("WASD 走动 · E 交互 · V 界面风格 · Q 队友轮盘 · F2 蓝图 · [ ] 换展台 · PgUp/PgDn 换部分", 6.0)
+		toast("WASD 走动 · E 交互 · V 界面风格 · Q 叫队友 · F2 蓝图 · [ ] 换展台 · PgUp/PgDn 换部分", 6.0)
 
 func get_level_camera() -> Camera3D:
 	if visitor and visitor.get("camera"):
@@ -150,24 +150,6 @@ func get_level_camera() -> Camera3D:
 
 func get_player_position() -> Vector3:
 	return visitor.global_position if visitor else Vector3.ZERO
-
-func get_teammate_wheel_options() -> Array:
-	var busy := hale != null and hale.telegraph > 0.0
-	var opts: Array = []
-	if busy:
-		opts.append({"id": "hold", "title": "停下！", "hint": "前摇期间喊停，拦住他"})
-	elif hale != null and hale.state in [Teammate.State.FOLLOW, Teammate.State.GOTO]:
-		opts.append({"id": "hold", "title": "原地等待", "hint": "让霍铎停在这里"})
-	else:
-		opts.append({"id": "follow", "title": "跟随我", "hint": "霍铎跟在你身后"})
-	opts.append_array([
-		{"id": "go_here", "title": "去那里", "hint": "走到你看着的地面"},
-		{"id": "operate", "title": "拉闸", "hint": "去 4.3 的闸杆，数三下打开闸门"},
-		{"id": "mistake", "title": "检查那盏灯", "hint": "4.4：他会犯错，前摇 4 秒内可喊停"},
-		{"id": "advise", "title": "听取建议", "hint": "让霍铎讲讲你面前的展台"},
-		{"id": "toggle_blueprint", "title": "开关蓝图 [F2]", "hint": "查看本关物体、交互、台词与 AI 路线"},
-	])
-	return opts
 
 func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	match action_id:
@@ -192,14 +174,6 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 			toast("解锁条件（unlock_when）满足后才显示的热点。")
 		"ui_blueprint":
 			set_blueprint_inspector_visible(not _inspector_visible)
-		"wheel_follow", "wheel_hold", "wheel_operate", "wheel_mistake":
-			if hale:
-				hale.order(action_id.trim_prefix("wheel_"))
-		"wheel_go_here":
-			if hale:
-				hale.order("go_here", aim_point())
-		"wheel_advise":
-			advise()
 
 ## Floor point at the centre of the view (or 6 m ahead when looking up).
 func aim_point() -> Vector3:

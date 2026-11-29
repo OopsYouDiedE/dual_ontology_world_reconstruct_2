@@ -3,9 +3,13 @@ class_name FoucaultPendulum3D
 extends GothicHallPiece3D
 ## Suspended brass Foucault pendulum over the flush meridian dial (MeridianWell), with the
 ## calibration bezel, perimeter railing and essence light. The node sits on the dial centre.
-## `drifting` = the abnormal opening state (8.1 s, off-centre precession).
+## Axiom I/IV: the pendulum carries no anomaly switch. It reads g_eff from the environment field
+## at its dial: period = 2π√(L/|g|) with L = 12.24 m (7.02 s under standard gravity), the
+## horizontal part of g pulls the swing off centre. The opening hall's 8.1 s comes from the
+## authored EnvMetricZone3D tagged "hall" (g ≈ 7.37 m/s²); set_drift_state() switches that zone.
 
 const MeridianWell := preload("res://world/hall/MeridianWell.gd")
+const EnvSystem := preload("res://framework/environment/AcademyEnvironmentSystem.gd")
 const GRAVITY_STANDARD := 9.80665
 const NORMAL_PERIOD_S := 7.0196 # 2*pi*sqrt(12.24/9.80665)
 const DRIFT_PERIOD_S := 8.1
@@ -20,8 +24,11 @@ const DRIFT_PERIOD_S := 8.1
 		shape_changed()
 @export var flush_dial := true:
 	set(v): flush_dial = v; changed()
-@export var drifting := true:
-	set(v): drifting = v; _apply_drift()
+## Physical length used for the period (the real hall pendulum, not the drawn cable).
+@export var pendulum_length := 12.24
+## True while the field makes the swing abnormal (period off by > 0.2 s or off centre).
+var drifting: bool:
+	get: return absf(_period - NORMAL_PERIOD_S) > 0.2 or _g_horizontal.length() > 0.05
 ## Swing in the editor viewport too.
 @export var preview_swing := false
 
@@ -44,8 +51,31 @@ func well_rect() -> Rect2i:
 	var half := well_cells / 2
 	return Rect2i(Vector2i(roundi(c.x) - half, roundi(c.y) - half), Vector2i(well_cells, well_cells))
 
+var _period := NORMAL_PERIOD_S
+var _g_horizontal := Vector2.ZERO
+var _sample_left := 0.0
+var _shown_drift := -1
+
 func get_pendulum_period_sec() -> float:
-	return snappedf(DRIFT_PERIOD_S if drifting else NORMAL_PERIOD_S, 0.1)
+	_read_field()
+	return snappedf(_period, 0.1)
+
+## Sample g_eff at the dial (instrument reading, axiom I).
+func _read_field() -> void:
+	if not is_inside_tree():
+		return
+	var sys := EnvSystem.of(self)
+	if sys == null:
+		return
+	if sys.graph.rooms.is_empty() and sys.sources().is_empty():
+		sys.refresh()
+	var s: EnvSample = sys.sample(global_position + Vector3(0, 0.5, 0))
+	_period = s.pendulum_period(pendulum_length)
+	_g_horizontal = s.g_horizontal()
+	var d := 1 if drifting else 0
+	if d != _shown_drift:
+		_shown_drift = d
+		_apply_drift()
 
 func _build() -> void:
 	var half := well_cells / 2
@@ -129,8 +159,18 @@ func _build() -> void:
 	add_child(essence_light)
 	_apply_drift()
 
+## The hall's anchor drift is a field zone (EnvMetricZone3D, anchor_tag "hall"): switch it.
 func set_drift_state(is_drifting: bool) -> void:
-	drifting = is_drifting  # setter applies it
+	if not is_inside_tree():
+		return
+	var root := EnvSystem.scene_root_of(self)
+	for z in root.find_children("*", "Node3D", true, false):
+		if "anchor_tag" in z and str(z.get("anchor_tag")) == "hall":
+			z.enabled = is_drifting
+	var sys := EnvSystem.of(self)
+	if sys != null:
+		sys.refresh()
+	_read_field()
 
 func _apply_drift() -> void:
 	if is_instance_valid(drift_bezel) and drift_bezel.material_override is ShaderMaterial:
@@ -145,11 +185,15 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(pendulum_pivot) or (Engine.is_editor_hint() and not preview_swing):
 		return
 	_time += delta
-	var period := DRIFT_PERIOD_S if drifting else NORMAL_PERIOD_S
+	_sample_left -= delta
+	if _sample_left <= 0.0:
+		_sample_left = 0.33
+		_read_field()
+	var period := _period
 	_phase = fposmod(_phase + delta * TAU / period, TAU)
 	if drifting:
 		var swing := 0.095 * sin(_phase)
-		var lateral_off := 0.034 * cos(_phase)
+		var lateral_off := clampf(_g_horizontal.length() * 0.04, 0.0, 0.08) * cos(_phase)
 		pendulum_pivot.rotation = Vector3(lateral_off, _drift_angle, swing)
 		if is_instance_valid(essence_light):
 			essence_light.light_energy = 1.25 + 0.12 * sin(_phase)

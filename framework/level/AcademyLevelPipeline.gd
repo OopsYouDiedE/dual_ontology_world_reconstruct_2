@@ -4,7 +4,8 @@ class_name AcademyLevelPipeline
 ## in The Sleeping Academy (Public Hall, Campaign Rooms, Expedition-01, and Chapters 2+).
 ##
 ## Everything (rendering, camera feel, keybinds, dual-mode 3-state interaction UI,
-## bottom subtitle dialogue, and Q radial teammate wheel) is unified by default.
+## bottom subtitle dialogue, and teammate orders through the same interaction HUD with Q to call
+## the nearest teammate) is unified by default.
 ## Only explicit level-specific exceptions (e.g. `allow_jump = false` in Public Hall)
 ## are declared in the level capability profile.
 
@@ -12,7 +13,6 @@ const Stage := preload("res://framework/rendering/AcademyStage.gd")
 const UnifiedInput := preload("res://framework/level/AcademyUnifiedInput.gd")
 const DualHud := preload("res://framework/ui/DualModeInteractionHud.gd")
 const DialoguePresenter := preload("res://framework/ui/UnifiedDialoguePresenter.gd")
-const TeammateWheel := preload("res://framework/ui/UnifiedTeammateWheel.gd")
 
 static func capabilities_hall() -> Dictionary:
 	return {
@@ -21,7 +21,7 @@ static func capabilities_hall() -> Dictionary:
 		"allow_jump": false,         # Explicit exception: cannot jump inside Public Hall
 		"allow_lamp": false,         # Explicit exception: lit safe hub
 		"allow_stomp": false,        # Explicit exception: safe hub
-		"allow_command_wheel": true, # Unified Q teammate radial wheel
+		"allow_teammate_call": true, # Q calls the nearest teammate into the interaction HUD
 		"allow_dialogue_captions": true,
 		"allow_dual_interaction_ui": true,
 		"attach_ink": true,
@@ -35,7 +35,7 @@ static func capabilities_campaign_room() -> Dictionary:
 		"allow_jump": false,
 		"allow_lamp": false,
 		"allow_stomp": false,
-		"allow_command_wheel": true,
+		"allow_teammate_call": true,
 		"allow_dialogue_captions": true,
 		"allow_dual_interaction_ui": true,
 		"attach_ink": true,
@@ -49,7 +49,7 @@ static func capabilities_expedition() -> Dictionary:
 		"allow_jump": true,
 		"allow_lamp": true,
 		"allow_stomp": true,
-		"allow_command_wheel": true,
+		"allow_teammate_call": true,
 		"allow_dialogue_captions": true,
 		"allow_dual_interaction_ui": true,
 		"attach_ink": true,
@@ -87,7 +87,7 @@ static func bootstrap_viewport(vp: Viewport, world_env: WorldEnvironment, capabi
 		attach_parent
 	)
 
-## Unified UI, dialogue, and teammate interaction stack bootstrap.
+## Unified UI and dialogue stack bootstrap (teammates are interaction groups in the same HUD).
 ## Internal to AcademyLevelRuntime.install(): levels must install the runtime instead.
 static func bootstrap_ui_stack(owner: Node, ui_parent: Node, capabilities: Dictionary, mode_pill_y := 62.0, caption_bottom := -96.0) -> Dictionary:
 	UnifiedInput.ensure_default_actions()
@@ -95,7 +95,6 @@ static func bootstrap_ui_stack(owner: Node, ui_parent: Node, capabilities: Dicti
 		"capabilities": capabilities.duplicate(true),
 		"dual_ui": null,
 		"dialogue": null,
-		"teammate_wheel": null,
 	}
 	if bool(capabilities.get("allow_dual_interaction_ui", true)):
 		var hud := DualHud.new()
@@ -107,9 +106,4 @@ static func bootstrap_ui_stack(owner: Node, ui_parent: Node, capabilities: Dicti
 		owner.add_child(dlg)
 		dlg.setup(ui_parent, caption_bottom)
 		stack.dialogue = dlg
-	if bool(capabilities.get("allow_command_wheel", true)):
-		var tw := TeammateWheel.new()
-		owner.add_child(tw)
-		tw.setup(ui_parent)
-		stack.teammate_wheel = tw
 	return stack

@@ -8,6 +8,27 @@ extends RefCounted
 ## keys (plan shortcuts that act on it), params (Inspector values worth knowing).
 
 const KINDS := {
+	"env": {
+		"name": "环境场源 Env*3D",
+		"what": "环境场的源头（公理 I–VIII）：气囊 / 渗漏 / 地潮 / 度量区 / 边界声源 / 锚定区 / 重复走廊 / 代管者 / 气候。器物只读它们叠出来的场，自己不写怪谈开关。",
+		"handles": ["■ 圆形源：半径手柄改影响范围", "■ 区域源：每个顶点；Ctrl+单击边加顶点", "■ 代管者：路线上每个点"],
+		"keys": ["「环境场」面板：选通道看热图（2D 网格 / 3D 切片）、探针、时间轴、预演整点重排", "enabled 开关整个源"],
+		"params": ["气囊 peak / sigma / centre_height", "地潮 start_height / rise_rate / humidity_bonus", "度量区 g_magnitude（或 hall_pendulum_period）/ curvature / time_rate / glass_lag", "锚定区 bearing_walls / shuffle_nodes / cavity_grace"],
+	},
+	"route": {
+		"name": "角色路线 ActorRoute3D",
+		"what": "一名角色的 AI 路线：按顺序经过它下面的路拍（ActorBeat3D）。关卡清单、F2 蓝图和前摇审计都从这里读。",
+		"handles": ["拖路拍本身改路线"],
+		"keys": ["「环境场」面板：+ 路拍 会加在选中路线的末尾"],
+		"params": ["actor_id / actor_name / role"],
+	},
+	"beat": {
+		"name": "路拍 ActorBeat3D",
+		"what": "路线上的一拍：去哪、做什么；规则盲区失误按四拍演出（察觉 → 前摇自语 ≥ 3 秒 → 可干预 → 后果）。",
+		"handles": ["拖动改位置（2D / 3D）"],
+		"keys": [],
+		"params": ["action 动作", "rule_tag 规则", "is_rule_mistake 是否盲区失误", "foreshadow_sec 前摇（失误 ≥ 3.0 s）", "line_zh / line_en 自语"],
+	},
 	"wall": {
 		"name": "墙 SmartWall3D",
 		"what": "两点之间的一段墙，自带碰撞；门窗是墙上的洞口。",

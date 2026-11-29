@@ -44,9 +44,10 @@ func run() -> void:
 	await frames(3)
 	check(g is LevelStructure3D, "the gallery is an editable LevelStructure3D scene")
 	var level: Node = g.get_node("Level")
+	_level_ref = level
 	var visitor: CharacterBody3D = g.get_node("Visitor")
 	check(level is AcademyLevelBase and level.audit_report.get("ok", false), "it runs as an AcademyLevelBase level whose manifest passes the audit (%s)" % str(level.audit_report.get("errors", [])))
-	check(level.runtime != null and level.dual_ui != null and level.dialogue_presenter != null and level.teammate_wheel != null, "unified runtime: HUD, captions and Q wheel installed")
+	check(level.runtime != null and level.dual_ui != null and level.dialogue_presenter != null and level.runtime.has_method("call_teammate"), "unified runtime: HUD, captions and teammate call installed")
 	var env: Environment = g.get_node("Level/WorldEnvironment").environment
 	check(env.sdfgi_enabled and env.glow_enabled, "the stage environment comes from bootstrap_viewport")
 	var forward_plus := RenderingServer.get_current_rendering_method() == &"forward_plus"
@@ -204,22 +205,36 @@ func run() -> void:
 	# ── hall 4: commanding Hale ────────────────────────────────────────────────
 	var hale: CharacterBody3D = level.hale
 	check(hale != null and hale.get_node("Model").get_meta("hero", "") == "hale", "Hale stands in hall 4 with his production model")
-	var opts: Array = level.get_teammate_wheel_options().map(func(o): return o.id)
-	check(["follow", "go_here", "operate", "mistake", "advise", "toggle_blueprint"].all(func(i): return i in opts), "the Q wheel offers his orders (%s)" % str(opts))
+	var opts: Array = hale.teammate_orders().map(func(o): return o.id)
+	check(["follow", "go_here", "operate", "mistake", "advise"].all(func(i): return i in opts), "Hale's orders are interaction hotspots (%s)" % str(opts))
 	visitor.look_from(Layout.centre(3, 0, 0) + Vector3(0, 0, 7.0), Layout.centre(3, 0, 0))
-	level._on_level_action("wheel_follow", {})
+	# Q calls him into the same HUD as objects: his group is force-selected wherever you look.
+	visitor.look_from(Layout.centre(3, 0, 0) + Vector3(0, 0, 7.0), Layout.centre(3, 0, 0) + Vector3(0, 6, 7.0))
+	var q := InputEventKey.new()
+	q.physical_keycode = KEY_Q
+	q.pressed = true
+	check(level.runtime.handle_input(q), "Q is consumed by the teammate call")
+	level.runtime.refresh_interactions()
+	await process_frame
+	var snap: Dictionary = level.runtime.interaction_snapshot()
+	check("hale" in snap.group_ids and str(snap.get("cplus_focus_group", "")) == "hale" and str(snap.get("cplus_state", "")) == "selected", "Q: Hale's group is selected in the interaction HUD (%s)" % str(snap))
+	visitor.look_from(Layout.centre(3, 0, 0) + Vector3(0, 0, 7.0), Layout.centre(3, 0, 0))
+	check(team_order("follow"), "follow is a hotspot of Hale's group")
 	var start := hale.global_position.distance_to(visitor.global_position)
 	visitor.global_position += Vector3(6, 0, 0)
 	await create_timer(2.5).timeout
 	check(hale.global_position.distance_to(visitor.global_position) < start + 2.0 and hale.state == hale.State.FOLLOW, "follow: he keeps up with the visitor")
 	visitor.look_from(Layout.centre(3, 0, 1) + Vector3(0, 0, 6.0), Layout.centre(3, 0, 1) + Vector3(0, 0, 1.0))
 	var aim: Vector3 = level.aim_point()
-	level._on_level_action("wheel_go_here", {})
+	check(team_order("go_here") and level.runtime.is_pointing(), "go there: picking it switches to choosing a place")
+	level.runtime.refresh_interactions()
+	var target_ok := team_order("target", "hale.target")
+	check(target_ok and not level.runtime.is_pointing(), "go there: E on the target marker sends him")
 	await create_timer(7.0).timeout
 	check(hale.global_position.distance_to(aim) < 0.8 and hale.state == hale.State.HOLD, "go there: he walks to the floor point in view (%.2f m off)" % hale.global_position.distance_to(aim))
 	var team_gate: Node = g.get_node("Movers/Team_Gate")
 	hale.global_position = hale.lever.global_position + Vector3(0, 0, 1.5)
-	level._on_level_action("wheel_operate", {})
+	team_order("operate")
 	await create_timer(1.2).timeout
 	check(hale.telegraph > 0.0 and not team_gate.is_open, "operate: he announces it and counts down before touching the lever")
 	check(hale.telegraph_total >= hale.MIN_FORESHADOW, "the wind-up lasts at least 3 s (%.1f s)" % hale.telegraph_total)
@@ -228,19 +243,23 @@ func run() -> void:
 	var lamp: OmniLight3D = hale.hazard_lamp
 	var lamp_colour := lamp.light_color
 	hale.global_position = lamp.global_position * Vector3(1, 0, 1) + Vector3(0, 0, -1.6)
-	level._on_level_action("wheel_mistake", {})
+	team_order("mistake")
 	await create_timer(1.0).timeout
-	check(hale.telegraph > 0.0 and level.get_teammate_wheel_options()[0].id == "hold", "the mistake wind-up shows; the wheel's first option is Stop")
-	level._on_level_action("wheel_hold", {})
+	var urgent: Array = hale.teammate_orders()
+	check(hale.telegraph > 0.0 and urgent.size() == 1 and urgent[0].id == "hold" and urgent[0].urgent, "the mistake wind-up shows; his only order is an urgent Stop")
+	level.runtime.refresh_interactions()
+	var grp := hale_group()
+	check(bool(grp.get("force_selected", false)), "the urgent Stop force-selects his group in the HUD")
+	team_order("hold")
 	await create_timer(4.5).timeout
 	check(lamp.light_color == lamp_colour and hale.telegraph == 0.0, "ordering Stop during the wind-up prevents the mistake")
-	level._on_level_action("wheel_mistake", {})
+	team_order("mistake")
 	await create_timer(hale.MIN_FORESHADOW + 2.5).timeout
 	check(lamp.light_color != lamp_colour, "without Stop the mistake happens (lamp flares)")
 	var route: Dictionary = level.level_manifest.ai_routes[0]
 	check(route.waypoints.any(func(w): return w.get("is_rule_mistake", false) and float(w.foreshadow_sec) >= 3.0), "Hale's AI route declares the stoppable mistake with a ≥3 s telegraph")
 	visitor.go_to(0)
-	level._on_level_action("wheel_advise", {})
+	hale.on_teammate_order("advise", {})
 	check(level.dialogue_presenter.has_active_caption(), "advise: Hale explains the exhibit in front of you")
 
 	# ── notes, stations, help ──────────────────────────────────────────────────
@@ -264,3 +283,21 @@ func run() -> void:
 
 	print("STRUCTURE_GALLERY %s failed=%d" % ["OK" if failed == 0 else "FAIL", failed])
 	quit(1 if failed else 0)
+
+var _level_ref: Node
+
+## Hale's interaction group as the HUD receives it.
+func hale_group(gid := "hale") -> Dictionary:
+	for grp in _level_ref.runtime.interactions.collect():
+		if str(grp.id) == gid:
+			return grp
+	return {}
+
+## Fire one of Hale's order hotspots exactly as E on it would (through its HUD callback).
+func team_order(order_id: String, gid := "hale") -> bool:
+	var grp := hale_group(gid)
+	for h in grp.get("hotspots", []):
+		if str(h.id) == "%s.%s" % [gid, order_id] or gid != "hale":
+			h.callback.call()
+			return true
+	return false

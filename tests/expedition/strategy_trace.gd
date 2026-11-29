@@ -55,7 +55,7 @@ func sample(force:=false)->void:
 	watch("lamp",lv.lamp_on,"点亮提灯" if lv.lamp_on else "熄灭提灯")
 	watch("manual",lv.manual.visible,"翻开手册" if lv.manual.visible else "收起手册")
 	watch("page",lv.book_page,"翻到手册第 %d 页"%(lv.book_page+1))
-	watch("wheel",lv.wheel_open,"展开指令轮盘" if lv.wheel_open else "收起指令轮盘")
+	watch("hale_called",lv.hale_ix.summoned(),"呼叫 Hale（指令组）" if lv.hale_ix.summoned() else "")
 	watch("throw",lv.distraction>0,"已抛出节拍器" if lv.distraction>0 else "")
 	watch("lock",lv.cues.has("gate"),"确认铁闸推不开")
 	watch("observers",lv.observers,"试板前的视线数：%d"%lv.observers if lv.observers>=0 else "")

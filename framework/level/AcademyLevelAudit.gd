@@ -53,6 +53,14 @@ static func validate_manifest(manifest: Dictionary) -> Dictionary:
 	if caps.is_empty() or not caps.has("level_kind"):
 		errors.append("Manifest missing valid 'capabilities' (must construct via AcademyLevelPipeline.capabilities_*())")
 
+	# Environment profile: the scene's EnvClimate3D (clock, day, danger phase) by node path.
+	if manifest.has("env_profile"):
+		var env: Variant = manifest.env_profile
+		if not (env is Dictionary) or str((env as Dictionary).get("climate", "")).is_empty():
+			errors.append("Manifest 'env_profile' must name its EnvClimate3D: {climate: <node path>, danger_phase: prologue|main}")
+		elif not str(env.get("danger_phase", "prologue")) in ["prologue", "main"]:
+			errors.append("Manifest env_profile.danger_phase must be 'prologue' or 'main'")
+
 	var deep_lore_allowed := level_id in DEEP_LORE_APPROVED_LEVELS
 	if bool(manifest.get("allow_deep_lore", false)) and not deep_lore_allowed:
 		errors.append("Unauthorized 'allow_deep_lore=true' on '%s' (must be centrally approved in DEEP_LORE_APPROVED_LEVELS)" % level_id)
@@ -222,9 +230,9 @@ static func export_markdown(manifest: Dictionary) -> String:
 	lines.append("")
 	lines.append("- **校验状态**：`%s`（错误 %d 条）" % ["PASS" if audit.ok else "FAIL", audit.errors.size()])
 	var caps: Dictionary = manifest.get("capabilities", {})
-	lines.append("- **能力特例**：`allow_jump=%s`, `allow_lamp=%s`, `allow_stomp=%s`, `allow_command_wheel=%s`" % [
+	lines.append("- **能力特例**：`allow_jump=%s`, `allow_lamp=%s`, `allow_stomp=%s`, `allow_teammate_call=%s`" % [
 		str(caps.get("allow_jump", false)), str(caps.get("allow_lamp", false)),
-		str(caps.get("allow_stomp", false)), str(caps.get("allow_command_wheel", true))
+		str(caps.get("allow_stomp", false)), str(caps.get("allow_teammate_call", true))
 	])
 	lines.append("")
 	lines.append("## 1. 场景物体（统一家具库 `AcademyFurnitureCatalog`）")

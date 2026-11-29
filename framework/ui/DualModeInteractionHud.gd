@@ -10,7 +10,7 @@ class_name DualModeInteractionHud
 ##
 ## Conflict-free unified keybinds (managed via AcademyUnifiedInput):
 ##   - Primary interact: E (consistent across Public Hall, Campaign Rooms, Expedition-01 & future levels)
-##   - C+ multi-action selection: Mouse Wheel or 1 / 2 / 3 (avoids Q wheel, R lamp, F stomp, Tab manual)
+##   - C+ multi-action selection: Mouse Wheel or 1 / 2 / 3 (avoids Q teammate call, R lamp, F stomp, Tab manual)
 ##   - Detroit multi-hotspot selection: Aim at stationary 3D part + E
 ##   - Hot-toggle UI mode anytime (persisted across levels): V
 
@@ -55,6 +55,7 @@ var _group_states: Dictionary = {}      # group_id -> State
 var _cplus_focus_group_id := ""
 var _cplus_state: int = State.NONE
 var _cplus_index := 0
+var _last_cplus_group := ""
 var _detroit_states: Dictionary = {}    # hotspot_id -> State
 var _detroit_focus_id := ""
 var _detroit_override_focus_id := ""
@@ -215,11 +216,8 @@ func handle_input(event: InputEvent, allow_interact := true) -> bool:
 			if code == KEY_E:
 				return trigger_selected()
 			if mode == Mode.AGGREGATED_CPLUS and _active_cplus_items().size() > 1:
-				match code:
-					KEY_1: return trigger_index(0)
-					KEY_2: return trigger_index(1)
-					KEY_3: return trigger_index(2)
-					KEY_4: return trigger_index(3)
+				if code >= KEY_1 and code <= KEY_9:
+					return trigger_index(code - KEY_1)
 	elif allow_interact and event is InputEventMouseButton and event.pressed:
 		if mode == Mode.AGGREGATED_CPLUS and is_selected_active() and _active_cplus_items().size() > 1:
 			var mb := (event as InputEventMouseButton).button_index
@@ -309,13 +307,14 @@ func _evaluate_states() -> void:
 		var d_act := float(g.get("dist_activatable", DIST_ACTIVATABLE))
 		var d_pot := float(g.get("dist_potential", DIST_POTENTIAL))
 		var force_sel := bool(g.get("force_selected", false))
+		var aim := float(g.get("aim_half_angle", AIM_HALF_ANGLE_DEG))
 		var d := _flat_dist(anchor)
 		var ang := _aim_angle_deg(anchor)
 
 		var gst := State.NONE
-		if force_sel or (d <= d_sel and ang <= AIM_HALF_ANGLE_DEG):
+		if force_sel or (d <= d_sel and ang <= aim):
 			gst = State.ACTIVATABLE
-			var score := -10.0 if force_sel else (ang + d * 2.5)
+			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5)
 			if score < best_sel_score:
 				best_sel_score = score
 				best_sel_gid = gid
@@ -332,6 +331,10 @@ func _evaluate_states() -> void:
 		_group_states[gid] = gst
 
 	if not best_sel_gid.is_empty():
+		# A newly focused group starts at its first action.
+		if best_sel_gid != _last_cplus_group:
+			_cplus_index = 0
+		_last_cplus_group = best_sel_gid
 		_group_states[best_sel_gid] = State.SELECTED
 		_cplus_focus_group_id = best_sel_gid
 		_cplus_state = State.SELECTED
@@ -353,11 +356,12 @@ func _evaluate_states() -> void:
 			var d_act := float(h.get("dist_activatable", g.get("dist_activatable", DIST_ACTIVATABLE)))
 			var d_pot := float(h.get("dist_potential", g.get("dist_potential", DIST_POTENTIAL)))
 			var force_sel := bool(h.get("force_selected", g.get("force_selected", false)))
+			var aim := float(h.get("aim_half_angle", g.get("aim_half_angle", AIM_HALF_ANGLE_DEG)))
 			var d := _flat_dist(wpos)
 			var ang := _aim_angle_deg(wpos)
 
 			var hst := State.NONE
-			if force_sel or (d <= d_sel and ang <= AIM_HALF_ANGLE_DEG):
+			if force_sel or (d <= d_sel and ang <= aim):
 				hst = State.ACTIVATABLE
 				var score := -10.0 if force_sel else (ang + d * 2.2)
 				if hid == _detroit_override_focus_id:
@@ -500,7 +504,7 @@ func _draw_cplus() -> void:
 		draw_string(_font, Vector2(key_rect.position.x - vw - 10.0, ry + 18.0), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, vcol)
 
 	if _cplus_state == State.SELECTED and multi:
-		var tip := R18n.pick("滚轮 / 1-3 切换 · 按 E 执行", "Wheel / 1-3 select · E confirm")
+		var tip := R18n.pick("滚轮 / 数字键切换 · 按 E 执行", "Wheel / number keys select · E confirm")
 		var tw := _font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(_font, Vector2(right_x - tw - 2.0, bottom_y - 3.0), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.72))
 

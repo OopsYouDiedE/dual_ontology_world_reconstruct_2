@@ -40,7 +40,7 @@
 
 ### F2 蓝图检视器（游戏内）
 
-基于 `AcademyLevelBase` 的关卡在运行时按 **F2**，或在 Q 轮盘里选“开关设计检视”：
+基于 `AcademyLevelBase` 的关卡在运行时按 **F2**，或在关卡提供的检视入口（如长廊 3.6 的黑板）打开：
 
 ![F2 蓝图检视器](media/tools/06_level_f2_inspector.jpg)
 
@@ -198,15 +198,15 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 全程同一套界面、同一种搭法：
 
-- **界面**：长廊按正式关卡运行。根节点下的 `Level` 节点是 `GalleryLevel`（继承 `AcademyLevelBase`），所以和所有关卡一样：清单要过审计，渲染走 `bootstrap_viewport`，交互用统一 HUD（双模三态），台词走底部字幕，Q 打开队友轮盘，F2 打开蓝图。每个演示本身也是 `AcademyInteractable`，按 E 走的就是这套 HUD。
+- **界面**：长廊按正式关卡运行。根节点下的 `Level` 节点是 `GalleryLevel`（继承 `AcademyLevelBase`），所以和所有关卡一样：清单要过审计，渲染走 `bootstrap_viewport`，交互用统一 HUD（双模三态），台词走底部字幕，队友和物体一样用 E 交互（Q 叫队友），F2 打开蓝图。每个演示本身也是 `AcademyInteractable`，按 E 走的就是这套 HUD。
 - **搭法**：展台全部用 `build_gallery.gd` 生成，由结构构件节点组成，编辑器里可以直接拖手柄。家具、可交互点、台词和 AI 路线写在关卡清单里。
 
 | 展厅 | 编号 | 内容 |
 |---|---|---|
 | 第一部分 · 关卡搭建 | 1.1–1.11 | 墙与门洞、地面、柱、拱、柱廊、**窗户与花窗**、楼梯、结构组、触发器与移动体、站位与锚点、2D 平面 |
 | 第二部分 · 渲染器 | 2.1–2.10 | 项目里用到的所有渲染器（见下表） |
-| 第三部分 · 统一界面 | 3.1–3.6 | 交互三态、两种界面风格（V）、一物多动作、字幕与语音、解锁条件、F2 蓝图与 Q 轮盘 |
-| 第四部分 · 指挥队友 | 4.1–4.6 | 霍铎听 Q 轮盘的命令：跟随 / 等待、去那里、拉闸、前摇与喊停、听取建议、F2 里的 AI 路线 |
+| 第三部分 · 统一界面 | 3.1–3.6 | 交互三态、两种界面风格（V）、一物多动作、字幕与语音、解锁条件、F2 蓝图与 Q 叫队友 |
+| 第四部分 · 指挥队友 | 4.1–4.6 | 霍铎和物体用同一套交互，命令是他身上的热点：跟随 / 等待、去那里、拉闸、前摇与喊停、听取建议、F2 里的 AI 路线 |
 
 演示有三种：
 
@@ -260,7 +260,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | 怎么用 | 说明 |
 |---|---|
 | 在编辑器里 | 长廊就是一个普通的 `LevelStructure3D` 场景：点任何构件都能拖手柄，也可以切到 2D 标签看平面。演示只在运行时动 |
-| 运行（F6） | WASD 走动，单击窗口后鼠标环视，Esc 释放，Shift 快走。其余是统一界面：E 交互，V 切换界面风格，Q 打开队友轮盘，F2 打开蓝图。长廊专用键：`[` / `]` 上一个 / 下一个展台，PgUp / PgDn 换展厅。走到展台前会弹出提示条，显示展台编号和名字 |
+| 运行（F6） | WASD 走动，单击窗口后鼠标环视，Esc 释放，Shift 快走。其余是统一界面：E 交互，V 切换界面风格，Q 叫队友，F2 打开蓝图。长廊专用键：`[` / `]` 上一个 / 下一个展台，PgUp / PgDn 换展厅。走到展台前会弹出提示条，显示展台编号和名字 |
 | 重新生成 | `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd`。说明牌文字也在这个文件里；布局常量在 `GalleryLayout.gd` |
 
 验证：`tests/structure_gallery_test.gd` 共 74 项，覆盖：
@@ -288,7 +288,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 ![3.3 一物多动作，Detroit 分布式界面：四个热点各自标在书架上](media/tools/26_gallery_ui_detroit.jpg)
 
-![4.1 Q 队友轮盘：跟随我、去那里、拉闸、检查那盏灯、听取建议、开关蓝图](media/tools/27_gallery_q_wheel.jpg)
+![4.1 按 Q 叫霍铎：他的命令（跟随我、去那里、拉闸、检查那盏灯、听取建议）作为一组热点出现在交互界面里](media/tools/35_gallery_hale_orders.jpg)
 
 ![4.3 让队友操作机关：霍铎在闸杆前倒数「拉闸 1.8 s」，底部字幕是他的台词](media/tools/28_gallery_telegraph.jpg)
 
@@ -297,3 +297,73 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 ![编辑器 2D 标签里的长廊平面：选中长墙后，显示 8.00 m 尺寸标注、端点和门窗手柄；左下角是帮助卡，右侧面板是同一份说明卡](media/tools/19_gallery_plan_help_card.jpg)
 
 ![编辑器 3D 视口：第一次打开长廊时自动对准整个长廊](media/tools/20_gallery_editor_3d.jpg)
+
+## 7. 环境场、规则与怪谈测试屋
+
+依据：[认知防火墙与底层公理](../design/initial-rules-and-epistemic-firewall.md) 第四至六节、[编辑器场结构计划](../design/editor-field-structure-plan.md)。器物不写怪谈开关，只读所在位置的环境采样 `EnvSample`；采样器 `AcademyEnvironmentSystem` 在编辑器和游戏里是同一个，所以编辑器里看到的场就是运行时的场。
+
+### 构件
+
+| 类别 | 节点 | 作用 | 在编辑器里怎么改 |
+|---|---|---|---|
+| 场源 | `EnvGaussPocket3D` 气囊 | 干燥室内透明的局部浓团（规则 04） | 半径手柄；`peak` / `sigma` / `centre_height` |
+| | `EnvLeakSource3D` 渗漏 | 门缝渗漏、漂流物（`salt`、`drift_item`） | 衰减半径手柄 |
+| | `EnvFloorTide3D` 地潮 | 贴地浓层上沿；潮湿时显成白雾（规则 01） | 多边形顶点；`start_height` / `rise_rate`（≤ 0.05 m/s，P5） |
+| | `EnvMetricZone3D` 度量区 | 等效重力、时间流速、玻璃迟滞 | 多边形；`hall_pendulum_period` 直接按摆的周期填 g |
+| | `EnvBoundaryEmitter3D` 边界声源 | 汽笛 / 涛声的脉冲、潮汐、常驻；关联窗户与百叶窗（H2） | 半径手柄；`window_path` / `shutter_path` |
+| | `EnvAnchorZone3D` 锚定区 | 未锚定子图：整点重排、体积守恒、承重墙（H4 / H6） | 多边形；`bearing_walls` / `shuffle_nodes`；`preview_chime` 预演（不保存） |
+| | `EnvLoopCorridor3D` 重复走廊 | 拓扑循环（规则 03） | 终点手柄改段长 |
+| | `CustodianPresence3D` 代管者 | 无主影子、玻璃里的人、门口尾迹（05 / 06 / 07） | 路线点手柄 |
+| | `EnvClimate3D` 气候 | 每关一个：开局时刻、时间比例（P1）、昼夜、危险阶段 | 检视器 |
+| | `EnvVolumeItem3D` 体积标签 | 挂在可拿的家具下：单手 / 双手 / 两人（P2） | `volume_class` |
+| 器物 | `LanternFlame3D` 提灯焰 | 发白看 φ，倒向看「风 + k·(−∇φ)」 | — |
+| | `CorridorClock3D` 走廊挂钟 | 只在与主钟楼对照时显出 `time_rate`（08） | — |
+| | `GlassPane3D` 玻璃 | 自带反射相机，能拍到只在玻璃里的图层（06） | `size`、`exterior` |
+| | `EnvLatch3D` 铜门闩 | 挂在门（`LevelMover3D`）下，尾迹压开弹簧（07） | — |
+| | `FoucaultPendulum3D` 傅科摆 | 周期 = 2π√(12.24 / g)，偏心来自 g 的水平分量 | 大厅的 8.1 s 来自场景里的 `HallAnchorDrift` 度量区 |
+| 角色 | `ActorRoute3D` + `ActorBeat3D` | AI 路线与路拍，盲区失误按四拍演出（前摇 ≥ 3.0 s） | 拖路拍；自动并入关卡清单、F2 和审计 |
+
+### 「环境场」面板
+
+在 ArchBuilder 的「关卡结构」面板旁边。
+
+| 区域 | 用法 |
+|---|---|
+| 看场 | 选通道（φ、∇φ、风、潮位、湿度、g、时间流速、玻璃迟滞、边界、在场、尾迹）；调切片高度（0.1 鞋面 · 0.8 灯焰 · 1.0 蹲伏口鼻 · 1.55 站立口鼻）；勾「2D 热图」在 2D 平面上铺网格，勾「3D 切片」在 3D 视口里放一张热图切片；白色短线是提灯会倒向的方向 |
+| 探针 | 勾「探针」后在 2D 平面上单击，或选中节点后按「取选中节点的位置」：列出完整采样、由此推出的现象，以及主角和霍铎各自此时成立的规则、盲区、禁止项和应做的事 |
+| 时间轴 | 拖滑条改关卡时间（日照跟着变）；「播放」让时间在编辑器里走；「预演整点重排」让锚定区换位，松开复原；序章 / 正篇切换影响探针里的后果 |
+| 添加 | 一键添加上表里的构件；选中路线时「+ 路拍」加在它末尾 |
+
+![编辑器 2D 标签里的测试屋平面：场源画成彩色圈和区域，代管者与霍铎的路线是折线；选中档案室气囊时左下角帮助卡和右侧面板显示「环境场源」说明](media/tools/30_env_plan_heatmap.jpg)
+
+截图时可用命令行直接打开热图：`--archbuilder-env=phi,0.8`（与 `--archbuilder-editor-capture=…` 同用）。
+
+### 规则
+
+规则写成类型化 DSL（`gameplay/rules/AcademyRuleBook.gd`），启动时由 `RuleDslCompiler` 编译成 `RuleAstRule`，词表在 `framework/rules/RuleVocabulary.gd`。`RuleAstEngine` 的裁决：禁止项全部同时生效；瞬时动作（盖灯、压低视线、合上笔记）一起执行；移动与姿态动作按 01 > 04 > H6 > 06 > 05 > 07 > 03 > 08 取最高者。角色只受自己知道的规则约束，成立但不知道的规则记为「盲区」：霍铎缺 04 / 05 / 07 / 08，踩进去时有 ≥ 3 秒前摇，期间他的交互组只剩一个强制选中的「停下！」。
+
+### 怪谈测试屋
+
+打开 `levels/testbeds/rule_env_testbed.tscn`，F6 运行。十一个房间各触发一条或几条规则：
+
+| 房间 | 规则 | 怎么试 |
+|---|---|---|
+| 大厅片段 | H1 / 02 | 傅科摆 8.1 s 且偏心；E「对表默数」。西墙外门开着，提灯在风里倒向不算 04 |
+| 潮湿走廊 | 01 / 05 | F6 让地潮上涨；代管者沿虚线走，提灯斜前方出现无主影子 |
+| 玻璃廊 | 06 / H2 | 倒影慢 0.55 s；西窗汽笛脉冲前窗框先抖 1.8 s，拉下百叶窗挡住视线 |
+| 干燥档案室 | 04 / 07 | 桌上提灯发白、倒向；亲手关南门后按 F7 让代管者经过门口 |
+| 挂钟房 A / B、值班室 | 08 | 两间挂钟停在同一刻度，这时按 T 看怀表就是违规 |
+| 异常区 | H3 / H4 / H6 | 拿走东西要同档补位（补位物在 C2 北侧）；F4 跳到整点前 30 秒，钟声里贴北墙不动 |
+| 重复走廊 | 03 | F9 打开后往北走会一再进入同一段，退一段即出 |
+
+按键：WASD 走动，E 交互，Q 叫霍铎，R 提灯，T 怀表，X 压低视线，F2 蓝图；测试面板 F3 序章 / 正篇、F4 跳到整点前 30 秒、F5 立即鸣钟、F6 地潮上涨、F7 代管者经过档案室门、F9 重复走廊、F10 昼夜、F11 霍铎按路线排查、G 把气囊移到准星处。违规或物理后果在序章里是昏迷并重置回 03:38，正篇里显示写明的致死后果。
+
+![档案室：门窗关着、没有雾，桌上的提灯在透明气囊里发白并倒向；右下角是它的两个热点](media/tools/32_testbed_archive_lantern.jpg)
+
+![潮湿走廊：地潮上涨后显成分层白雾，状态行显示守则 01 生效](media/tools/33_testbed_wet_tide.jpg)
+
+![挂钟房 B：霍铎连续经过两间停钟房，伸手掏表（盲区 08），头顶倒数前摇，交互组只剩强制选中的「停下！」](media/tools/34_testbed_hale_stop.jpg)
+
+重新生成：`Godot --headless --path . -s res://levels/testbeds/build_rule_env_testbed.gd`（生成后就是普通场景，可以直接在编辑器里改）。
+
+验证：`tests/env_field_test.gd`、`tests/rule_ast_test.gd`、`tests/teammate_interaction_test.gd`、`tests/e2e/rule_env_testbed_test.gd`。截图脚本：`tools/testbeds/capture_rule_env_testbed.gd`（需要窗口）。

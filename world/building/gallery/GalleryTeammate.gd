@@ -1,6 +1,7 @@
 extends CharacterBody3D
-## The demo gallery's teammate (hall 4): Hale with his production model, taking orders from
-## the unified Q wheel through GalleryLevel. Orders:
+## The demo gallery's teammate (hall 4): Hale with his production model. He is selected and
+## ordered like any object: a TeammateInteractable group in the interaction HUD whose hotspots
+## are the orders below (Q calls him up from anywhere). Orders:
 ##   follow   – walk behind the visitor          hold    – stop where he is (also cancels)
 ##   go_here  – walk to the floor point the visitor is looking at
 ##   operate  – walk to the lever, announce it, pull it after a ≥3 s wind-up (opens the gate)
@@ -10,6 +11,7 @@ extends CharacterBody3D
 ## MIN_FORESHADOW seconds, the same floor AcademyLevelAudit enforces on AI routes.
 
 const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
+const TeammateUi := preload("res://framework/interaction/TeammateInteractable.gd")
 const MIN_FORESHADOW := 3.0
 const WALK := 2.4
 const RUN := 4.2
@@ -54,6 +56,12 @@ func _ready() -> void:
 	_tag.position.y = 2.25
 	_tag.modulate = Color(1.0, 0.62, 0.28)
 	add_child(_tag)
+	var ui := TeammateUi.new()
+	ui.name = "TeammateInteractable"
+	ui.interactable_id = "hale"
+	ui.title_zh = "霍铎"
+	ui.title_en = "Hale"
+	add_child(ui)
 	goal = global_position
 	if hazard_lamp:
 		_lamp_rest = hazard_lamp.light_color
@@ -61,6 +69,30 @@ func _ready() -> void:
 func say(text: String) -> void:
 	if level and level.has_method("hale_say"):
 		level.hale_say(text)
+
+## Orders that can run right now (TeammateInteractable hotspots).
+func teammate_orders() -> Array:
+	if telegraph > 0.0:
+		return [{"id": "hold", "verb_zh": "停下！", "verb_en": "Stop!", "part": "hand", "urgent": true}]
+	var out: Array = []
+	if state in [State.FOLLOW, State.GOTO]:
+		out.append({"id": "hold", "verb_zh": "原地等待", "verb_en": "Hold here", "part": "shoulder"})
+	else:
+		out.append({"id": "follow", "verb_zh": "跟随我", "verb_en": "Follow me", "part": "shoulder"})
+	out.append({"id": "go_here", "verb_zh": "去那里", "verb_en": "Go there", "part": "body", "needs_point": true})
+	if lever != null:
+		out.append({"id": "operate", "verb_zh": "拉闸", "verb_en": "Pull the lever", "part": "hand"})
+	if hazard_lamp != null:
+		out.append({"id": "mistake", "verb_zh": "检查那盏灯", "verb_en": "Check that lamp", "part": "hand"})
+	out.append({"id": "advise", "verb_zh": "听取建议", "verb_en": "Ask him", "part": "head"})
+	return out
+
+func on_teammate_order(id: String, ctx: Dictionary) -> void:
+	if id == "advise":
+		if level and level.has_method("advise"):
+			level.advise()
+		return
+	order(id, ctx.get("point", global_position))
 
 func order(id: String, point := Vector3.ZERO) -> void:
 	if telegraph > 0.0 and id != "hold":

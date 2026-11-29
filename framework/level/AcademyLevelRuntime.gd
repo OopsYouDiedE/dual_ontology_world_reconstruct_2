@@ -6,12 +6,14 @@ class_name AcademyLevelRuntime
 ##   var rt := AcademyLevelRuntime.install(self, ui_parent, AcademyLevelPipeline.capabilities_hall())
 ##   rt.set_view_provider(func(): return {camera=..., rect=..., vp_size=..., player_pos=..., can_show=...})
 ##   rt.interactions.register_provider("hall", _hall_groups)      # or place AcademyInteractable nodes
-##   rt.set_wheel_options_provider(_wheel_options)
+##   teammates: put a TeammateInteractable under each teammate node (orders = hotspots)
 ##   func _input(e): if rt.handle_input(e): get_viewport().set_input_as_handled()
 ##
 ## Layering (each layer only knows the one below it):
 ##   level logic ─▶ AcademyLevelRuntime ─▶ { AcademyInteractionDirector ─▶ DualModeInteractionHud,
-##                                            UnifiedDialoguePresenter, UnifiedTeammateWheel }
+##                                            UnifiedDialoguePresenter }
+## Teammates are not a separate UI: each one is a TeammateInteractable group in the same HUD;
+## Q only calls the nearest one up (force-selects his group).
 ##   rendering   ─▶ AcademyLevelPipeline.bootstrap_viewport ─▶ AcademyStage (env / ink / essence)
 ## Levels must not instantiate those UI nodes or render passes themselves; the architecture
 ## audit (AcademyArchitectureAudit) fails CI when they do.
@@ -19,19 +21,18 @@ class_name AcademyLevelRuntime
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const Director := preload("res://framework/interaction/AcademyInteractionDirector.gd")
 const Schema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
+const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
+const R18n := preload("res://framework/ui/R18n.gd")
 
-signal wheel_order_selected(order_id: String)
-signal wheel_opened
-signal wheel_closed
+## Q found a teammate to call (or none: teammate == null).
+signal teammate_called(teammate: Node)
 
 const NODE_NAME := "AcademyLevelRuntime"
 
 var capabilities: Dictionary = {}
 var dual_ui        # DualModeInteractionHud (presenter only)
 var dialogue       # UnifiedDialoguePresenter
-var teammate_wheel # UnifiedTeammateWheel
 var interactions: AcademyInteractionDirector
-var wheel_options_provider: Callable
 
 ## Install (or fetch the already installed) runtime on `host`.
 ## opts: mode_pill_y (float), caption_bottom (float), auto_refresh (bool),
@@ -56,7 +57,6 @@ func _build(host: Node, ui_parent: Node, caps: Dictionary, opts: Dictionary) -> 
 		float(opts.get("mode_pill_y", 62.0)), float(opts.get("caption_bottom", -96.0)))
 	dual_ui = stack.dual_ui
 	dialogue = stack.dialogue
-	teammate_wheel = stack.teammate_wheel
 	if is_instance_valid(dialogue) and opts.has("caption_auto_advance"):
 		dialogue.auto_advance = bool(opts.caption_auto_advance)
 	interactions = Director.new()
@@ -65,10 +65,6 @@ func _build(host: Node, ui_parent: Node, caps: Dictionary, opts: Dictionary) -> 
 	interactions.auto_refresh = bool(opts.get("auto_refresh", true)) and dual_ui != null
 	interactions.add_scan_root(host)
 	add_child(interactions)
-	if is_instance_valid(teammate_wheel):
-		teammate_wheel.order_selected.connect(func(id: String): wheel_order_selected.emit(id))
-		teammate_wheel.wheel_opened.connect(func(): wheel_opened.emit())
-		teammate_wheel.wheel_closed.connect(func(): wheel_closed.emit())
 
 func set_capabilities(caps: Dictionary) -> void:
 	capabilities = caps.duplicate(true)
@@ -79,26 +75,46 @@ func allows(capability: String, default_value := false) -> bool:
 func set_view_provider(provider: Callable) -> void:
 	interactions.view_provider = provider
 
-func set_wheel_options_provider(provider: Callable) -> void:
-	wheel_options_provider = provider
-
 func refresh_interactions() -> void:
 	interactions.refresh()
 
-func is_wheel_open() -> bool:
-	return is_instance_valid(teammate_wheel) and teammate_wheel.is_open()
+## True while a pointed teammate order waits for its place.
+func is_pointing() -> bool:
+	return Teammate.current_pointing() != null
+
+## Q: call the nearest teammate (his orders come up in the HUD). Returns the teammate or null.
+func call_teammate() -> Node:
+	var best: Node = null
+	var best_d := INF
+	var pos: Vector3 = interactions.view().get("player_pos", Vector3.ZERO)
+	for t in interactions.teammates():
+		if not t.enabled or not t.is_visible_in_tree() or t.orders().is_empty():
+			continue
+		var d: float = t.global_position.distance_to(pos)
+		if d < best_d:
+			best_d = d
+			best = t
+	if best != null:
+		best.summon()
+		interactions.refresh()
+	teammate_called.emit(best)
+	return best
 
 func is_interaction_active() -> bool:
 	return is_instance_valid(dual_ui) and dual_ui.active_enabled
 
-## Unified input routing: Q teammate wheel first (if the level allows it), then the
+## Unified input routing: Q calls a teammate (Esc / Q cancels choosing a place), then the
 ## interaction UI (E / V / 1-4 / mouse wheel). Returns true when consumed.
 func handle_input(event: InputEvent, allow_interact := true) -> bool:
-	if is_instance_valid(teammate_wheel) and allows("allow_command_wheel", true):
-		if teammate_wheel.handle_input(event, wheel_options_provider):
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code := (event as InputEventKey).physical_keycode
+		if code in [KEY_ESCAPE, KEY_Q] and Teammate.cancel_pointing():
+			toast(R18n.pick("已取消", "Cancelled"), 1.2)
 			return true
-		if teammate_wheel.is_open():
-			return false
+		if code == KEY_Q and allows("allow_teammate_call", true):
+			if call_teammate() == null:
+				toast(R18n.pick("附近没有队友", "No teammate nearby"), 1.6)
+			return true
 	if is_instance_valid(dual_ui) and dual_ui.active_enabled:
 		return dual_ui.handle_input(event, allow_interact)
 	return false

@@ -54,21 +54,22 @@ func press(code:Key)->void:
 	var up:=InputEventKey.new();up.physical_keycode=code
 	Input.parse_input_event(up)
 
-## Key to press for the order, 0 when Q aimed at its target already issued it, -1 on failure.
+## Q calls Hale's order group up in the shared HUD. Returns the key that picks `id` there
+## (E for the first, aimed-at order; a number key otherwise), 0 if already issued, -1 on failure.
 func open_order(id:String,frames:=72)->int:
-	var heard:Array=[]
-	var probe:=func(kind,value):
-		if kind=="order":heard.append(value)
-	level.audit_action.connect(probe)
+	level.dual_ui.set_mode(0)
 	press(KEY_Q)
 	await wait_frames(2)
-	level.audit_action.disconnect(probe)
-	if id in heard:return 0
-	if not check(level.wheel_open,"Expected Hale order wheel for %s; focused %s at %s"%[id,level.focus(),level.walker.position]):return -1
-	for i in level.wheel.options.size():
-		if level.wheel.options[i].id==id:
-			await wait_frames(frames)
-			return KEY_1+i
+	var snap:Dictionary=level.dual_ui.get_state_snapshot()
+	if not check(level.hale_ix.summoned() and snap.cplus_focus_group=="hale" and snap.cplus_state=="selected","Expected Hale's order group for %s; focused %s at %s (%s)"%[id,level.focus(),level.walker.position,str(snap)]):return -1
+	for g in level.runtime.interactions.last_groups():
+		if str(g.id)!="hale":continue
+		var hs:Array=g.hotspots
+		for i in hs.size():
+			if str(hs[i].get("order_id",""))==id:
+				await wait_frames(mini(frames,150))
+				if i==0:return KEY_E
+				return KEY_1+i
 	check(false,"Missing Hale order: "+id)
 	return -1
 

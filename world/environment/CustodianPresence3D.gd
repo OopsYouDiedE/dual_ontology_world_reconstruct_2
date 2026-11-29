@@ -1,0 +1,179 @@
+@tool
+class_name CustodianPresence3D
+extends "res://world/environment/EnvFieldPiece3D.gd"
+## The unseen custodian walking its route (axiom VI). The mind's blind spot hides the body, but
+## not what light does with it: it casts a shadow with no owner (SHADOWS_ONLY caster, rule 05),
+## it shows in glass as someone who is not in the room (a figure only the glass-reflection
+## cameras render, layer GLASS_LAYER, rule 06), and where it passes a latched door its
+## undispersed wake springs the latch (rule 07). Route points are plan handles (p0, p1, …).
+
+const GLASS_LAYER := 20
+const LATCH_GROUP := &"env_latch"
+
+@export var path := PackedVector3Array([Vector3(0, 0, 0), Vector3(0, 0, 6)]):
+	set(v): path = v; shape_changed()
+@export_range(0.1, 4.0, 0.05) var speed := 0.8
+@export var loop := true
+@export var active := true:
+	set(v): active = v; _field_changed()
+@export_range(0.3, 4.0, 0.05) var presence_radius := 1.2
+@export_range(1.0, 120.0, 0.5) var wake_decay := 25.0
+@export_range(1.4, 2.4, 0.01) var figure_height := 1.86
+
+## Wake marks: {pos: Vector3, t: float}
+var wakes: Array = []
+var _caster: MeshInstance3D
+var _figure: MeshInstance3D
+var _woken := {}
+
+func env_kind() -> String:
+	return "presence"
+
+func env_color() -> Color:
+	return Color(0.62, 0.62, 0.7)
+
+func plan_label() -> String:
+	return "代管者路线 %.1f m/s" % speed
+
+func route_length() -> float:
+	var l := 0.0
+	for i in range(1, path.size()):
+		l += path[i - 1].distance_to(path[i])
+	return l
+
+## World position at level time t.
+func position_at(t: float) -> Vector3:
+	if path.is_empty():
+		return global_position
+	if path.size() == 1 or route_length() <= 0.001:
+		return global_transform * path[0]
+	var total := route_length()
+	var s := t * speed
+	if loop:
+		# Walk there and back along the open route.
+		s = fposmod(s, total * 2.0)
+		if s > total:
+			s = total * 2.0 - s
+	else:
+		s = minf(s, total)
+	for i in range(1, path.size()):
+		var seg := path[i - 1].distance_to(path[i])
+		if s <= seg or i == path.size() - 1:
+			return global_transform * path[i - 1].lerp(path[i], clampf(s / maxf(seg, 0.001), 0.0, 1.0))
+		s -= seg
+	return global_transform * path[path.size() - 1]
+
+func env_presence(p: Vector3, t: float) -> float:
+	if not active:
+		return 0.0
+	var d := Vector2(p.x, p.z).distance_to(Vector2(position_at(t).x, position_at(t).z))
+	return exp(-d * d / (2.0 * presence_radius * presence_radius))
+
+func env_wake(p: Vector3, t: float) -> float:
+	var w := 0.0
+	for mark in wakes:
+		var age: float = t - float(mark.t)
+		if age < 0.0:
+			continue
+		w = maxf(w, exp(-p.distance_squared_to(mark.pos) / 0.8) * exp(-age / wake_decay))
+	return w
+
+func env_tick(sys, _dt: float) -> void:
+	var here := position_at(sys.elapsed)
+	if is_instance_valid(_caster):
+		_caster.global_position = here + Vector3(0, figure_height * 0.5, 0)
+		_caster.visible = active
+	if is_instance_valid(_figure):
+		_figure.global_position = here + Vector3(0, figure_height * 0.5, 0)
+		_figure.visible = active
+	if not active or Engine.is_editor_hint():
+		return
+	for latch in get_tree().get_nodes_in_group(LATCH_GROUP):
+		if not (latch is Node3D):
+			continue
+		var near := Vector2(here.x, here.z).distance_to(Vector2(latch.global_position.x, latch.global_position.z)) < 0.9
+		var id: int = latch.get_instance_id()
+		if near and not _woken.get(id, false):
+			wakes.append({"pos": latch.global_position, "t": sys.elapsed})
+		_woken[id] = near
+	while wakes.size() > 32:
+		wakes.pop_front()
+
+## Drawn as an open line on the plan (a path, not an area).
+func plan_open_path() -> bool:
+	return true
+
+func plan_outline() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in path:
+		out.append(to_plan(p))
+	return out
+
+func plan_handles() -> Array:
+	var out: Array = []
+	for i in path.size():
+		out.append({"id": StringName("p%d" % i), "position": to_plan(path[i])})
+	return out
+
+func set_plan_handle(id: StringName, plan_position: Vector2) -> void:
+	var i := str(id).trim_prefix("p").to_int()
+	if i < 0 or i >= path.size():
+		return
+	var next := path.duplicate()
+	next[i] = from_plan(plan_position, path[i].y)
+	path = next
+
+func plan_insert_handle(plan_position: Vector2) -> bool:
+	var next := path.duplicate()
+	next.append(from_plan(plan_position))
+	path = next
+	return true
+
+func plan_remove_handle(id: StringName) -> bool:
+	var i := str(id).trim_prefix("p").to_int()
+	if path.size() <= 2 or i < 0 or i >= path.size():
+		return false
+	var next := path.duplicate()
+	next.remove_at(i)
+	path = next
+	return true
+
+func shape_key() -> Array:
+	return [path]
+
+func rebuild() -> void:
+	clear_generated()
+	var body := CapsuleMesh.new()
+	body.radius = 0.26
+	body.height = figure_height
+	# The shadow with no owner: invisible itself, it still blocks light.
+	_caster = MeshInstance3D.new()
+	_caster.name = "UnownedShadow"
+	_caster.mesh = body
+	_caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	add_generated(_caster)
+	# Seen only in glass (reflection cameras render GLASS_LAYER; player cameras never do).
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.08, 0.08, 0.1)
+	_figure = MeshInstance3D.new()
+	_figure.name = "GlassFigure"
+	_figure.mesh = body
+	_figure.material_override = dark
+	_figure.layers = 1 << (GLASS_LAYER - 1)
+	_figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_generated(_figure)
+	_caster.position = path[0] + Vector3(0, figure_height * 0.5, 0) if not path.is_empty() else Vector3.ZERO
+	_figure.position = _caster.position
+	if not show_markers() or path.size() < 2:
+		return
+	var lines := ImmediateMesh.new()
+	lines.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, marker_material(0.8))
+	for p in path:
+		lines.surface_add_vertex(p + Vector3(0, 0.06, 0))
+	lines.surface_end()
+	var mi := MeshInstance3D.new()
+	mi.name = "CustodianRoute"
+	mi.mesh = lines
+	add_generated(mi)
+	add_sphere_marker(0.3, path[0] + Vector3(0, 1.0, 0), 0.25)
+	add_tag(plan_label(), 2.2).position = path[0] + Vector3(0, 2.2, 0)

@@ -8,7 +8,7 @@ extends SceneTree
 ##                surfaces, furniture presets, character toon, stained glass and time light
 ##   3 统一界面  – the unified level UI: three-state HUD, two styles, multi-action, captions
 ##                and voices, unlock conditions, F2 blueprint
-##   4 指挥队友  – Hale under the Q wheel: follow / hold / go there / operate / wind-up & stop
+##   4 指挥队友  – Hale as an interaction group (orders = hotspots, Q calls him): follow / hold / go there / operate / wind-up & stop
 ##   Godot --headless --path . -s res://world/building/gallery/build_gallery.gd
 ## Output: res://world/building/gallery/StructureGallery.tscn
 ## The scene is an ordinary LevelStructure3D (open it in the editor and drag any handle, look
@@ -229,7 +229,7 @@ func _corridor() -> void:
 	plaque("0", "演示长廊",
 		"四个展厅沿这条走廊排开，每个编号展台演示一项内容，牌子后面是样例和会动的演示。\n" +
 		"1 关卡搭建 · 2 渲染器 · 3 统一界面 · 4 指挥队友。全程用同一套关卡界面：\n" +
-		"WASD 走动，E 和面前的演示交互，V 换界面风格，Q 队友轮盘，F2 蓝图。\n" +
+		"WASD 走动，E 和面前的演示交互，V 换界面风格，Q 叫队友，F2 蓝图。\n" +
 		"[ / ] 上一个 / 下一个展台，PgUp / PgDn 换展厅。编辑器里每件都能直接拖手柄改。",
 		0.0, false)
 	var intro: Node3D = gallery.get_node("Plaques/Plaque_0")
@@ -250,7 +250,7 @@ const HALL_BODIES := [
 	"上排 1.1–1.6：墙与门洞、地面、柱、拱、柱廊、窗户与花窗；下排 1.7–1.11：楼梯、结构组、触发器与移动体、站位与锚点、2D 平面。\n每件构件都是场景里的节点：选中它，拖 ■ 手柄或改检视器参数，保存即生效。",
 	"项目里所有渲染器：上排是全屏效果（统一舞台、墨线、本质偏移、区域氛围、屏幕反馈），走进展台面对它才开始演示，离开就复原；\n下排是表面与角色（三渲二、平涂 / PBR / 厨房、家具精修、角色 Toon、彩窗与时间光）。",
 	"所有关卡共用的交互界面：DualModeInteractionHud 双模三态、底部字幕与共振峰语音、解锁条件、F2 蓝图检视。\n物体只发布交互数据，界面从不认识场景节点——展台的物体和全长廊的演示台用的是同一套。",
-	"霍铎听 Q 轮盘的命令：跟随、等待、去那里、拉闸、检查那盏灯、听取建议。\n他做有风险的事前都有至少 3 秒的前摇（头顶倒计时），这段时间里下令「停下」就能拦住他。",
+	"霍铎和物体一样用 E 交互：走近或按 Q 叫他，命令就是他身上的热点——跟随、等待、去那里、拉闸、检查那盏灯、听取建议。\n他做有风险的事前都有至少 3 秒的前摇（头顶倒计时），这段时间里下令「停下」就能拦住他。",
 ]
 
 func _hall_shell(h: int) -> void:
@@ -837,10 +837,10 @@ func _part3() -> void:
 	var lever := sample("UI_Lever", Sample.Kind.LEVER, Vector3(cx(1) - 1.8, 0, 17.5), PI)
 	lever.show_label = false
 	station("UI_ChestFootprint", Vector3(cx(1) + 1.8, 0, 17.5), Vector2(1.0, 0.6), 0.7)
-	plaque("3.6", "F2 蓝图检视与 Q 轮盘",
+	plaque("3.6", "F2 蓝图检视与 Q 叫队友",
 		"F2（或黑板的热点）打开设计蓝图：本关所有物体、交互点、触发器、台词、AI 路线和审计结果。\n" +
 		"3D 场景里同时显示 AI 路线与前摇节点（橙色）。\n" +
-		"Q 打开队友轮盘：鼠标 / 滚轮 / 1–5 选择，E 确认，Esc 取消。第四部分专门演示它。\n" +
+		"Q 叫最近的队友：他的命令作为一组热点出现在同一个交互界面里，滚轮 / 1–4 选择，E 确认。第四部分专门演示它。\n" +
 		"这两样都是统一管线自带的，关卡不用写一行界面代码。",
 		cx(2), true)
 	station("UI_BoardFootprint", Vector3(cx(2), 0, 17.5), Vector2(1.6, 0.4), 1.8)
@@ -849,10 +849,10 @@ func _part3() -> void:
 
 func _part4() -> void:
 	_set_hall(3)
-	plaque("4.1", "Q 轮盘：跟随与等待",
-		"霍铎站在这里。按 Q 打开队友轮盘，选「跟随我」，他会跟在你身后穿过展厅；选「原地等待」他就停下。\n" +
-		"轮盘里的选项由关卡按情况给出（get_teammate_wheel_options），选中后作为 wheel_<id> 动作交给关卡。\n" +
-		"鼠标指向 / 滚轮 / 1–5 选择，E 确认，Esc 或再按 Q 取消。\n" +
+	plaque("4.1", "队友交互：跟随与等待",
+		"霍铎站在这里。队友和物体用同一套交互：走近对准他（6 米内），或按 Q 叫他，他的命令就是一组热点；选「跟随我」他跟你穿过展厅，选「原地等待」他就停下。\n" +
+		"命令由队友按当时的状态给出（teammate_orders），C+ 风格滚轮 / 1–4 选，Detroit 风格热点分布在他的手、肩、头上。\n" +
+		"E 确认；前摇期间「停下！」会自动选中。\n" +
 		"他走得太远会小跑追上。",
 		cx(0), false)
 	var spawn: Node3D = Anchor.new()
@@ -861,7 +861,7 @@ func _part4() -> void:
 	at(spawn, Vector3(cx(0) - 1.5, 0, 4.5))
 	put(group("Anchors"), spawn, "Anchor_HaleSpawn")
 	plaque("4.2", "去那里",
-		"看着地面上的某一点，Q →「去那里」：霍铎走到你视线中心对着的地面。\n" +
+		"选他的「去那里」，再看着地面上的某一点按 E「让霍铎去这里」：他走到你视线中心对着的地面。Esc 或 Q 取消。\n" +
 		"地上三个色块是参考目标，也可以指过道或别的展台。\n" +
 		"看向天空时，他会走到你前方 6 米处。\n" +
 		"到了之后他停下等待下一条命令。",
@@ -869,7 +869,7 @@ func _part4() -> void:
 	for spec in [["A", Vector3(-2.5, 0, 2.0), Color(0.3, 0.6, 0.9)], ["B", Vector3(0.5, 0, 5.0), Color(0.9, 0.7, 0.25)], ["C", Vector3(3.0, 0, 1.5), Color(0.4, 0.8, 0.45)]]:
 		floor_zone("Target_" + spec[0], Vector3(cx(1), 0.05, 3.5) + spec[1] - Vector3(0.6, 0, 0.6), rect(1.2, 1.2), 10, false, spec[2])
 	plaque("4.3", "让队友操作机关",
-		"Q →「拉闸」：霍铎走到闸杆前，先说出要做什么，头顶倒数 3 秒，然后拉下闸杆，闸门升起。\n" +
+		"选他的「拉闸」：霍铎走到闸杆前，先说出要做什么，头顶倒数 3 秒，然后拉下闸杆，闸门升起。\n" +
 		"再下一次「拉闸」会把闸门放下。\n" +
 		"闸门是 1.9 那种移动体（LevelMover3D），关卡把它交给队友去操作。\n" +
 		"倒数期间下令「停下！」可以取消。",

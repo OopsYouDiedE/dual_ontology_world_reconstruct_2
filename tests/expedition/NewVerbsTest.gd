@@ -47,16 +47,21 @@ func run()->void:
 	if not demand(not level.polish.debug_layer.visible,"F3 did not hide diagnostics"):return
 	# 命令选项展示请求，失败卡只向玩家展示眼前发生的事。
 	for item in level.order_options():
-		if not demand(not item.has("cost") and not str(item.hint).is_empty(),"wheel option exposed back-end costs"):return
-		if not clean_copy(str(item.title)+" "+str(item.hint),"wheel"):return
+		if not demand(not item.has("cost") and not str(item.hint).is_empty(),"Hale order exposed back-end costs"):return
+		if not clean_copy(str(item.title)+" "+str(item.hint),"order"):return
 	var near_hale:Vector3=level.hale.position
 	var trust_before:int=level.contracts.trust
 	level.hale.position+=Vector3(20,0,0);level.hale_hold=true;level.contracts.trust=2
 	level.captions.clear()
+	level.dual_ui.set_mode(0)
 	level._input(_key(KEY_Q))
-	if not demand(level.wheel_open,"Q did not open the wheel with Hale on hold"):return
-	for i in level.wheel.options.size():
-		if level.wheel.options[i].id=="advise":level.wheel.index=i
+	var snap:Dictionary=level.dual_ui.get_state_snapshot()
+	if not demand(level.hale_ix.summoned() and snap.cplus_focus_group=="hale" and snap.cplus_state=="selected","Q did not call Hale's order group up with Hale on hold"):return
+	var hs:Array=[]
+	for g in level.runtime.interactions.last_groups():
+		if str(g.id)=="hale":hs=g.hotspots
+	for i in hs.size():
+		if str(hs[i].get("order_id",""))=="advise":level.dual_ui.set_cplus_index(i)
 	level._input(_key(KEY_E))
 	if not demand(level.hale_hold and not level.captions.entries.has("Hale") and "听不清" in level.notice,"remote advice produced an audible Hale line"):return
 	if not clean_copy(level.notice,"remote Q notice"):return

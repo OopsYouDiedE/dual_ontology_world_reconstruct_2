@@ -301,7 +301,7 @@ func sync_debug_visibility()->void:
 	var s:=_state()
 	if s.is_empty():
 		debug_layer.visible=false;return
-	debug_layer.visible=debug_enabled and int(s.section_mode)<0 and not bool(s.manual_visible) and not bool(s.finished) and not bool(s.wheel_open)
+	debug_layer.visible=debug_enabled and int(s.section_mode)<0 and not bool(s.manual_visible) and not bool(s.finished)
 
 func _overlay(dt:float,s:Dictionary={})->void:
 	if s.is_empty():s=_state()
@@ -313,7 +313,7 @@ func _overlay(dt:float,s:Dictionary={})->void:
 	bar_top.offset_bottom=bar_h;bar_bottom.offset_top=-bar_h
 	var book:bool=bool(s.manual_visible);dim.color.a=lerpf(dim.color.a,.5 if book else 0.,Feel.exp_damp(10.,dt))
 	var live:bool=int(s.section_mode)<0 and not book
-	var hud_live:bool=live and not bool(s.finished) and not bool(s.wheel_open)
+	var hud_live:bool=live and not bool(s.finished)
 	cross.visible=hud_live;panel.visible=hud_live
 	rule_tick.visible=hud_live;fail_holder_ctl.visible=hud_live
 	plate_line.visible=hud_live and plate_line.text!=""
@@ -486,7 +486,7 @@ func _rules(dt:float,s:Dictionary={})->void:
 	var filled:int=c.b_beads()
 	var p:Vector3=s.walker_pos
 	var in_shaft:bool=bool(s.released) and p.x>46. and not bool(s.in_return_gallery)
-	var hud_live:bool=int(s.section_mode)<0 and not bool(s.manual_visible) and not bool(s.finished) and not bool(s.wheel_open)
+	var hud_live:bool=int(s.section_mode)<0 and not bool(s.manual_visible) and not bool(s.finished)
 	if bead_row:
 		bead_row.visible=hud_live and (in_shaft or filled>0 or c.b_remembered)
 	for i in beads.size():

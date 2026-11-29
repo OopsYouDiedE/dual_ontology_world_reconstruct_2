@@ -10,7 +10,7 @@ class_name AcademyUnifiedInput
 ##   E           -> Primary Interact (all levels, both C+ and Detroit modes)
 ##   V           -> Hot-toggle Interaction UI Style (C+ Aggregated <-> Detroit Distributed)
 ##   Wheel / 1-3 -> Cycle/select sub-actions in C+ multi-action mode
-##   Q           -> Teammate Command Wheel / Quick Order
+##   Q           -> Call the nearest teammate (his orders appear in the interaction HUD)
 ##   R           -> Lantern Toggle (Lone-Lamp Rule)
 ##   F           -> Stomp / Acoustic Probe
 ##   Tab / I     -> Field Manual / Handbook

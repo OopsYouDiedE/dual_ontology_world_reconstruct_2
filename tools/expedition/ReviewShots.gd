@@ -58,16 +58,14 @@ func run()->void:
 	await frames(4)
 	shot("04-b3-contract")
 
-	# 5. Command wheel at the segregation gate (in front of it, not inside the bars).
+	# 5. Hale's orders called up (Q) at the segregation gate (in front of it, not inside the bars).
 	await place(Vector3(33.2,.05,0.),-PI*.5,-.05)
 	level.contracts.soft_reset()
 	level.walker.position=Vector3(35.15,.05,0.)
-	level.wheel.bind([{"id":"try_gate","title":"让 Hale 试闸","hint":"他会连拉两下，确认落死","cost":"代价：约 1.1 秒，信任 +1"},{"id":"hold","title":"原地待命","hint":"停在当前房间，别跟进来","cost":"召回需要你走回来"},{"id":"advise","title":"听他的建议","hint":"Hale 会说出他此刻看到的风险","cost":"仅信息，不消耗时间"}])
-	level.wheel.reveal()
-	level.wheel_open=true
+	level.hale.position=Vector3(33.9,0.,.8)
+	level.runtime.call_teammate()
 	for i in 26:await process_frame
-	shot("05-command-wheel")
-	level.wheel.dismiss()
+	shot("05-hale-orders")
 	level.contracts.soft_reset()
 
 	# 6. C1 shaft span, north window sightline.

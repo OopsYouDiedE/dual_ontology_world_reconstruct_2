@@ -160,10 +160,10 @@
 
 ## 九、当前仓库代码重构与落地清单（对齐真实路径）
 
-1. **`scenes/components/shared/AcademyEnvironmentSystem.gd`（新建）**：落地公理 I–VIII 的 `EnvSample` 采样结构、解析源质势流（高斯势包 + 阻尼点源 + 门洞导通率扩散）、昼夜参数切换与全局危险阶段开关。
-2. **`scenes/components/shared/RuleAstEngine.gd`（新建）**：落地类型化规则 DSL 编译器、可执行 `RuleAstNode`、双盲区评估器、第五节冲突裁决表，并接入 `AcademyLevelAudit.gd` 执行第六节 F1–F8 自动校验。
-3. **`scenes/components/shared/AcademyLevelBase.gd`**：在 `define_level_manifest()` 中新增 `env_profile` 与 `actor_staging` 声明字段，统一向全屋被动传感器与角色推送 3 Hz `EnvSample`。
-4. **`scenes/levels/Chapter1R01Level.gd`**：删除 `dlg_hale_h2_turn`、`r01_letter_inspect`（“勿徒手收起”）与 `dlg_hale_h5_nod` 的剧透式文本；改为 1.5 秒声振前摇 + 霍铎无台词背窗遮眼，保留“徒手拾取”选项供霍铎冲出拦截演示 H5。
-5. **`scenes/components/hall/FoucaultPendulum3D.gd` & `scenes/rogue_crossing/HallOpeningSequence.gd`**：移除傅科摆硬编码 `drifting` 开关，改由 `EnvSample.g_eff` 动态算出周期与偏心，接入克制的摆锤边缘多普勒色偏；开场保持深夜 03:38 零剧透台词与随身怀表接入。
-6. **`scenes/expedition_01/ExpeditionContracts.gd` & `Expedition.gd`**：清理旧版“契约 A/B”直白 HUD、拔源核跑酷与栈桥扣油即死残留，逐步迁移至 `AcademyLevelBase` 声明式管线。
-7. **`RuleEnvTestbed.tscn`（新建怪谈测试屋）**：复用 `StructureGallery` 与 `F2` 检视 UI，单间摆齐全部机关与霍铎，配可拖拽 3D 源质源点、环境滑条、昼夜开关及 `序章昏迷 / 正篇致死` 一键切换，专门用于独立验收环境变形与四拍演出。
+1. **`framework/environment/AcademyEnvironmentSystem.gd`（已建）**：落地公理 I–VIII 的 `EnvSample` 采样结构（场源节点在 `world/environment/`，器物传感器在 `world/instruments/`）、解析源质势流（高斯势包 + 阻尼点源 + 门洞导通率扩散）、昼夜参数切换与全局危险阶段开关。
+2. **`framework/rules/RuleAstEngine.gd`（已建）**：类型化规则 DSL 编译器 `RuleDslCompiler`、可执行 `RuleAstRule` / `RuleAstPredicate`、双盲区评估、第五节冲突裁决；14 条规则的 DSL 在 `gameplay/rules/AcademyRuleBook.gd`；第六节 F1–F8 由 `framework/level/AcademyEnvironmentAudit.gd` 在关卡启动时校验。
+3. **`framework/level/AcademyLevelBase.gd`**：`define_level_manifest()` 新增 `env_profile`；角色路线改为场景节点 `ActorRoute3D` / `ActorBeat3D`（`world/actors/`）自动并入清单；环境系统统一向传感器与角色推送 3 Hz `EnvSample`。
+4. **`levels/chapter1/Chapter1R01Level.gd`**：删除 `dlg_hale_h2_turn`、`r01_letter_inspect`（“勿徒手收起”）与 `dlg_hale_h5_nod` 的剧透式文本；改为 1.5 秒声振前摇 + 霍铎无台词背窗遮眼，保留“徒手拾取”选项供霍铎冲出拦截演示 H5。
+5. **`world/hall/FoucaultPendulum3D.gd` & `gameplay/crossing/HallOpeningSequence.gd`**：傅科摆硬编码 `drifting` 开关已移除，周期与偏心由 `EnvSample.g_eff` 算出（大厅场景里的 `HallAnchorDrift` 度量区给出 8.1 s），接入克制的摆锤边缘多普勒色偏；开场保持深夜 03:38 零剧透台词与随身怀表接入。
+6. **`levels/expedition_01/ExpeditionContracts.gd` & `Expedition.gd`**：清理旧版“契约 A/B”直白 HUD、拔源核跑酷与栈桥扣油即死残留，逐步迁移至 `AcademyLevelBase` 声明式管线。
+7. **`levels/testbeds/rule_env_testbed.tscn`（已建怪谈测试屋）**：复用 `StructureGallery` 的搭法与 `F2` 检视 UI，单间摆齐全部机关与霍铎，配可拖拽 3D 源质源点、环境滑条、昼夜开关及 `序章昏迷 / 正篇致死` 一键切换，专门用于独立验收环境变形与四拍演出。

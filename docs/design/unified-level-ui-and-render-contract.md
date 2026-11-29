@@ -55,15 +55,17 @@ rt.set_view_provider(func(): return {"camera": cam, "rect": rect, "vp_size": rec
 - **`E`**：全游戏唯一主交互键（C+ 集合式与底特律分散式一致）
 - **`V`**：任意时刻热切换交互样式（**C+ 集合式** ↔ **底特律分散式**），自动持久化至 `user://academy_ui_prefs.cfg` 并跨关卡同步
 - **鼠标滚轮 / `1-4`**：仅在 C+ 集合式多动作目标锁定时切换/直选动作
-- **`Q`**：全游戏统一呼出队友径向轮盘（大厅、战役房间、北翼远征一致）
+- **`Q`**：呼叫最近的队友：把他的交互组强制选中，命令出现在同一个交互界面里（大厅、战役房间、北翼远征一致）；选“去那里”这类要指地点的命令时，`Esc` / `Q` 取消
 - `R`：提灯开关（受 `allow_lamp` 门控）；`F`：跺脚试探（受 `allow_stomp` 门控）；`Space`：跳跃（受 `allow_jump` 门控，大厅禁用）；`Tab / I`：外勤手册；`F8`：中英文切换；`Esc`：释放鼠标 / 关闭叠层
 
 ## 4. 统一双模三态交互 UI（`DualModeInteractionHud.gd`）
 - 全关卡共用「**潜在激活点（4.6–9.5m）→ 可激活点（2.85–4.6m）→ 当前选择点（≤2.85m 且准星 ≤24°）**」三态标准，禁止任何单关卡另写居中纯文本交互提示。
 
-## 5. 统一台词字幕与队友交互（`UnifiedDialoguePresenter.gd` + `UnifiedTeammateWheel.gd`）
+## 5. 统一台词字幕与队友交互（`UnifiedDialoguePresenter.gd` + `TeammateInteractable.gd`）
 - **台词与字幕**：所有角色对白、内心独白与过场字幕（大厅霍铎、16 居民、北翼远征、`StoryDirector`）统一走 `UnifiedDialoguePresenter`（底层复用 `AcademyCaptions.gd` 底部字幕条 + `VoiceSynth.gd` 纯人声共振峰）。
-- **队友交互**：所有关卡统一按 **`Q`** 呼出 `UnifiedTeammateWheel`（底层复用 `AcademyCommandWheel.gd` 34px 中心取消死区 + 235px 径向扇区轮盘），支持鼠标悬停、滚轮、`1-5`、`E / Enter` 确认与 `Esc / Q` 取消。
+- **队友交互**：与物体交互同一套逻辑。队友节点下挂 `TeammateInteractable`（`framework/interaction/`），它是 HUD 里的一个普通交互组，队友当下能执行的命令就是组内热点：C+ 风格用滚轮 / `1-4` 选、`E` 确认；Detroit 风格热点分布在队友身上（手：停下 / 拉闸，肩：跟随 / 等待，头：问话，身体：去那里）。
+  - 差异全是数据：距离三态放宽为 6 / 9 / 14 m、瞄准锥放宽到约 38°；紧急命令（前摇期间的“停下！”）强制选中；`Q` 调 `AcademyLevelRuntime.call_teammate()` 把最近的队友组强制选中 4 秒；要指地点的命令先进入指点状态，准星处出现“让他去这里”的目标组，`E` 确认。
+  - 队友节点实现 `teammate_orders()` 与 `on_teammate_order(id, ctx)`；关卡在 `_on_level_action("teammate:<id>")` 也能收到。旧的径向轮盘（`UnifiedTeammateWheel` / `AcademyCommandWheel`）已删除，架构审计 `ui.teammate_wheel_removed` 禁止再引入。
 
 ## 6. 统一家具库与材质规范（`AcademyFurnitureCatalog.gd`）
 - 入口：`world/furniture/AcademyFurnitureCatalog.gd`

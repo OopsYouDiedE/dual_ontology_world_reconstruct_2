@@ -20,12 +20,15 @@ const Interactable := preload("res://framework/interaction/AcademyInteractable.g
 const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
 const FurnitureCatalog := preload("res://world/furniture/AcademyFurnitureCatalog.gd")
 const LevelAudit := preload("res://framework/level/AcademyLevelAudit.gd")
+const EnvAudit := preload("res://framework/level/AcademyEnvironmentAudit.gd")
 const UiStyle := preload("res://framework/ui/UiTheme.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 
 var level_manifest: Dictionary = {}
 var audit_report: Dictionary = {}
 var level_capabilities: Dictionary = {}
+## Environment audit (AcademyEnvironmentAudit: F1–F8, P5) of the live scene.
+var env_audit_report: Dictionary = {}
 var spawned_objects: Dictionary = {}   # object_id -> Node3D
 var unlocked_flags: Dictionary = {}    # flag_name -> bool
 
@@ -34,7 +37,6 @@ var runtime: AcademyLevelRuntime
 var interactable_nodes: Dictionary = {}  # interactable id -> AcademyInteractable
 var dual_ui
 var dialogue_presenter
-var teammate_wheel
 
 var _objects_root: Node3D
 var _gizmo_root: Node3D
@@ -58,16 +60,10 @@ func get_player_position() -> Vector3:
 	var cam := get_level_camera()
 	return cam.global_position if is_instance_valid(cam) else Vector3.ZERO
 
-## Subclasses may override to customize Q teammate wheel options.
-func get_teammate_wheel_options() -> Array:
-	return [
-		{"id": "advise", "title": R18n.pick("听取队友观察", "Ask Partner"), "hint": R18n.pick("询问队友当前房间的异常观察", "Ask your partner what they notice")},
-		{"id": "toggle_blueprint", "title": R18n.pick("开关设计检视 [F2]", "Toggle Blueprint [F2]"), "hint": R18n.pick("查看本关物体、交互、台词与 AI 路线", "Inspect objects, triggers, lines & AI routes")},
-	]
-
 func _ready() -> void:
 	level_manifest = define_level_manifest()
 	_merge_structure_triggers()
+	_merge_scene_routes()
 	audit_report = LevelAudit.validate_manifest(level_manifest)
 	if not audit_report.ok:
 		push_error("AcademyLevelBase manifest audit FAILED for '%s': %s" % [
@@ -84,7 +80,8 @@ func _ready() -> void:
 		add_child(world_env)
 	LevelPipeline.bootstrap_viewport(get_viewport(), world_env, level_capabilities, self)
 
-	# 2. Unified UI stack (DualModeInteractionHud + UnifiedDialoguePresenter + UnifiedTeammateWheel)
+	# 2. Unified UI stack (DualModeInteractionHud + UnifiedDialoguePresenter; teammates are
+	#    TeammateInteractable groups in the same HUD, Q calls the nearest one)
 	ui_layer = CanvasLayer.new()
 	ui_layer.name = "UnifiedLevelUiLayer"
 	ui_layer.layer = 10
@@ -92,18 +89,10 @@ func _ready() -> void:
 	runtime = LevelRuntime.install(self, ui_layer, level_capabilities, {"mode_pill_y": 18.0, "caption_bottom": -72.0})
 	dual_ui = runtime.dual_ui
 	dialogue_presenter = runtime.dialogue
-	teammate_wheel = runtime.teammate_wheel
-	runtime.set_wheel_options_provider(get_teammate_wheel_options)
 	runtime.set_view_provider(_runtime_view)
 	runtime.interactions.flags = unlocked_flags  # shared by reference: set a flag, hotspots unlock
 	runtime.interactions.action_requested.connect(_on_level_action)
 	runtime.interactions.dialogue_requested.connect(func(dialogue_id: String): play_dialogue(dialogue_id))
-	runtime.wheel_order_selected.connect(func(order_id: String):
-		if order_id == "toggle_blueprint":
-			set_blueprint_inspector_visible(not _inspector_visible)
-		else:
-			_on_level_action("wheel_" + order_id, {"order_id": order_id})
-	)
 
 	# 3. Auto-spawn all declared objects via unified AcademyFurnitureCatalog
 	_objects_root = Node3D.new()
@@ -118,6 +107,14 @@ func _ready() -> void:
 	_gizmo_root.visible = false
 	add_child(_gizmo_root)
 	_build_3d_route_gizmos()
+
+	# 5. Environment field fairness (F1–F8, P5) on the live scene, when the level has a field.
+	env_audit_report = EnvAudit.validate(content_root())
+	if not env_audit_report.ok:
+		push_error("AcademyLevelBase environment audit FAILED for '%s': %s" % [
+			str(level_manifest.get("level_id", name)), str(env_audit_report.errors)])
+	if level_manifest.has("env_profile") and (env_audit_report.checked as PackedStringArray).is_empty():
+		push_error("Manifest declares env_profile but the level has no environment field sources")
 	_build_blueprint_inspector()
 
 	_on_level_ready()
@@ -138,6 +135,29 @@ func _merge_structure_triggers() -> void:
 				declared[entry.id] = true
 	if not list.is_empty():
 		level_manifest["triggers"] = list
+
+## The authored scene this level runs: its LevelStructure3D parent when the level node sits
+## inside a structure scene (gallery, testbed), else the level itself.
+func content_root() -> Node:
+	var p := get_parent()
+	return p if p is LevelStructure3D else self
+
+## AI routes authored as ActorRoute3D nodes (with ActorBeat3D children) anywhere in the level
+## join the manifest (audit incl. the ≥3.0 s telegraph floor, F2 blueprint, 3D route gizmos)
+## unless the manifest already declares a route for the same actor.
+func _merge_scene_routes() -> void:
+	var list: Array = level_manifest.get("ai_routes", [])
+	var declared := {}
+	for r in list:
+		declared[str(r.get("actor_id", ""))] = true
+	for n in content_root().find_children("*", "Node3D", true, false):
+		if n.has_method("route_manifest"):
+			var entry: Dictionary = n.route_manifest()
+			if not declared.has(str(entry.get("actor_id", ""))):
+				list.append(entry)
+				declared[str(entry.actor_id)] = true
+	if not list.is_empty():
+		level_manifest["ai_routes"] = list
 
 ## Optional hook for subclasses after unified bootstrap completes.
 func _on_level_ready() -> void:
@@ -222,7 +242,7 @@ func _runtime_view() -> Dictionary:
 		"rect": vp_rect,
 		"vp_size": vp_rect.size,
 		"player_pos": get_player_position(),
-		"can_show": not runtime.is_wheel_open(),
+		"can_show": true,
 	}
 
 func _input(event: InputEvent) -> void:
@@ -317,11 +337,13 @@ func _format_inspector_bbcode() -> String:
 	var b: PackedStringArray = []
 	b.append("[color=#f0d394][b]关卡设计蓝图检视器 [F2][/b][/color]  ·  %s (`%s`)" % [str(level_manifest.get("title", "")), str(level_manifest.get("level_id", ""))])
 	b.append("[color=#7ce0a3]✓ 认知防火墙 & 家具库 & AI 前摇校验：PASS[/color]" if bool(audit_report.get("ok", false)) else "[color=#ff6b6b]✗ 校验失败：%s[/color]" % str(audit_report.get("errors", [])))
+	if not (env_audit_report.get("checked", PackedStringArray()) as PackedStringArray).is_empty():
+		b.append("[color=#7ce0a3]✓ 环境场公平性 %s：PASS[/color]" % ", ".join(env_audit_report.checked) if bool(env_audit_report.ok) else "[color=#ff6b6b]✗ 环境场公平性：%s[/color]" % str(env_audit_report.errors))
 	b.append("能力开关：跳=%s  灯=%s  跺=%s  轮盘=%s" % [
 		str(level_capabilities.get("allow_jump", false)),
 		str(level_capabilities.get("allow_lamp", false)),
 		str(level_capabilities.get("allow_stomp", false)),
-		str(level_capabilities.get("allow_command_wheel", true)),
+		str(level_capabilities.get("allow_teammate_call", true)),
 	])
 	b.append("\n[color=#f0d394][b]1. 场景物体 (%d)[/b][/color]" % level_manifest.get("objects", []).size())
 	for obj in level_manifest.get("objects", []):

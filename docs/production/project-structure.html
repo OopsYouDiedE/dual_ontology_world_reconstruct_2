@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>沉睡学院 · 项目结构与放置规范</title>
+<style>
+*{box-sizing:border-box}
+html{background:#dddcd3;color:#263633}
+body{margin:0;font:15px/1.6 "Microsoft YaHei","PingFang SC",sans-serif}
+.sheet{width:min(100%,1120px);margin:18px auto;padding:28px 44px 36px;background:#f8f6ee}
+header{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #324643;letter-spacing:.08em;font-size:12px;padding-bottom:6px;color:#8f3e30;font-weight:700}
+header span:last-child{background:#263b36;color:#fff;padding:0 8px}
+h1{font-size:32px;line-height:1.2;margin:14px 0 6px}
+h2{font-size:19px;margin:30px 0 8px;padding-bottom:4px;border-bottom:1px solid #a2aa9c}
+h2 em{font-style:normal;color:#fff;background:#466b61;padding:1px 7px;margin-right:8px;font-size:15px}
+h3{font-size:15px;margin:16px 0 6px;color:#28594c}
+p{margin:0 0 10px}
+.lead{color:#3f524e}
+code{font:13px Consolas,"Microsoft YaHei",monospace;background:#ecebe2;padding:0 4px;border-radius:2px}
+table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:14px;background:#fffdf6}
+th,td{border:1px solid #b9bfb2;padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#263b36;color:#f8f6ee;font-weight:600}
+tr:nth-child(even) td{background:#f6f4ea}
+td:first-child{white-space:nowrap}
+.tree{font:13px/1.55 Consolas,"Microsoft YaHei",monospace;background:#fffdf6;border:1px solid #a2aa9c;padding:12px 16px;white-space:pre;overflow:auto}
+.tree b{color:#8f3e30}
+.tree i{color:#6b7f7a;font-style:normal}
+.layers{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0 6px;text-align:center}
+.layer{border:1px solid #324643;padding:10px 6px;background:#fffdf6}
+.layer b{display:block;font:600 15px Consolas,monospace;color:#263633}
+.layer span{font-size:12px;color:#536963}
+.l1{background:#e7ece6}.l2{background:#eef0e4}.l3{background:#f4efe0}.l4{background:#f6e9dd}.l5{background:#f2e2dc}
+.arrow{text-align:center;font-size:12px;color:#8f3e30;margin-bottom:12px}
+.note{border-left:4px solid #8f3e30;background:#fbf3ea;padding:8px 12px;margin:10px 0}
+.ok{color:#2e6b4f;font-weight:700}.no{color:#a23b2a;font-weight:700}
+ol,ul{margin:4px 0 12px;padding-left:24px}
+li{margin:2px 0}
+.foot{font-size:12px;color:#536963;margin-top:28px;padding-top:8px;border-top:1px solid #a2aa9c}
+@media print{html,body{background:#fff}.sheet{margin:0;width:100%}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header><span>THE SLEEPING ACADEMY · REPOSITORY LAYOUT</span><span>现役规范</span></header>
+<h1>项目结构与放置规范</h1>
+<p class="lead">一句话：<b>运行时代码按层放在 <code>app / gameplay / levels / world / framework</code>，验证放在 <code>tests</code>，辅助脚本放在 <code>tools</code>，临时产物只进 <code>.runtime</code>。</b>低层不得引用高层，这条由架构审计 <code>layout.*</code> 规则自动检查。</p>
+
+<h2><em>1</em>顶层目录</h2>
+<div class="tree"><b>res://</b>
+├─ <b>app/</b>            <i>入口装配：Run.tscn（主场景）、HouseMap.cs（C# 拓扑桥）</i>
+├─ <b>gameplay/</b>       <i>肉鸽玩法运行时：玩家、路线与折返、营地、队伍、房间视图</i>
+├─ <b>levels/</b>         <i>关卡内容：章节关卡类、房间结构场景、机关舞台场景、出征 01</i>
+├─ <b>world/</b>          <i>可复用的场景构件：结构件、大厅构件、道具、家具库、ArchBuilder 配方</i>
+├─ <b>framework/</b>      <i>统一管线：关卡基类/运行时/审计、UI、交互、渲染</i>
+├─ <b>assets/</b>         <i>导入的原始美术：建筑 GLB、人物、家具、贴图</i>
+├─ <b>addons/</b>         <i>Godot 编辑器插件（ArchBuilder）</i>
+├─ <b>core/</b>           <i>纯 C# 领域逻辑与其单元测试（.gdignore，不进 Godot）</i>
+├─ <b>mcp/</b>            <i>项目游戏 MCP：GameControl 自动加载 + Python 服务</i>
+├─ <b>tests/</b>          <i>所有自动化验证：无头 GDScript 测试、出征测试、e2e 脚本、夹具</i>
+├─ <b>tools/</b>          <i>非测试的开发脚本：验收入口、录制、检视、调试导出</i>
+├─ <b>docs/</b>           <i>制作文档（production）、设计（design）、研究素材（research）</i>
+└─ <b>.runtime/</b>       <i>本机引擎、Python、截图、日志等一切临时输出（不入库）</i></div>
+
+<table>
+<tr><th>目录</th><th>放什么</th><th>不放什么</th></tr>
+<tr><td><code>app/</code></td><td>主场景与全局装配；需要编进主程序集的 C#（csproj 只编译 <code>app/**/*.cs</code>）</td><td>具体玩法逻辑、关卡内容</td></tr>
+<tr><td><code>gameplay/</code></td><td>跨房间生效的玩法系统：<code>player/</code> <code>crossing/</code>（路线、折返、房间规则、角色名册）<code>camp/</code> <code>crew/</code> <code>room_view/</code>（把房间数据呈现成 3D）</td><td>单个房间才用的机关；可复用的建筑构件</td></tr>
+<tr><td><code>levels/</code></td><td>写进场景的关卡内容：<code>chapter1/</code>（<code>AcademyLevelBase</code> 子类）、<code>structures/</code>（房间结构 .tscn）、<code>stages/</code>（按种子插入的机关舞台 .tscn）、<code>expedition_01/</code></td><td>测试脚本、通用构件脚本</td></tr>
+<tr><td><code>world/</code></td><td>放进场景的可复用节点类型：<code>structure/</code>（锚点、触发器、灯、插槽、动作）<code>hall/</code>（大厅哥特构件、彩窗与子午线）<code>props/</code>（有自己场景的器物）<code>furniture/</code>（统一家具库）<code>building/</code>（ArchBuilder 配方、目录、展厅）<code>assemblies/</code>（ArchBuilder 存出的组合件）</td><td>依赖某个关卡或玩法状态的代码</td></tr>
+<tr><td><code>framework/</code></td><td><code>level/</code>（关卡基类、管线、运行时、审计、统一输入）<code>ui/</code>（HUD、字幕、轮盘、主题、本地化、语音）<code>interaction/</code> <code>rendering/</code>（Stage、后处理、表面与角色 shader）</td><td>任何具体关卡、玩法、房间名</td></tr>
+<tr><td><code>tests/</code></td><td>根目录放通用测试，<code>expedition/</code> 放出征相关测试及其辅助，<code>e2e/</code> 放 Python 端到端，<code>fixtures/</code> 放基准数据</td><td>会被运行时引用的代码</td></tr>
+<tr><td><code>tools/</code></td><td>验收入口 <code>expedition/verify.py</code>、录制与截图、<code>inspect_level.py</code> 及其 Godot 端 <code>level_debug_dump.gd</code></td><td>断言型测试（放 tests）；生成的图片与日志（放 .runtime）</td></tr>
+</table>
+
+<h2><em>2</em>分层与依赖方向</h2>
+<div class="layers">
+<div class="layer l1"><b>framework</b><span>统一管线</span></div>
+<div class="layer l2"><b>world</b><span>可复用构件</span></div>
+<div class="layer l3"><b>gameplay</b><span>玩法系统</span></div>
+<div class="layer l4"><b>levels</b><span>关卡内容</span></div>
+<div class="layer l5"><b>app</b><span>入口装配</span></div>
+</div>
+<div class="arrow">右侧可以引用左侧；左侧不得引用右侧。gameplay 与 levels 同层，可互相引用。全部可引用 assets/。</div>
+
+<table>
+<tr><th>规则</th><th>内容</th><th>审计规则 id</th></tr>
+<tr><td>framework 是底层</td><td>只引用 <code>assets/</code> 和 <code>world/furniture/</code> 家具库入口（家具铁律要求关卡基类经由它加载家具）</td><td><code>layout.framework_upward</code></td></tr>
+<tr><td>world 可复用</td><td>不得引用 <code>app/ gameplay/ levels/</code>。登记例外：<code>StageSocket3D.gd</code> 按名加载 <code>levels/stages/</code>；展厅 <code>GallerySample3D.gd</code>、<code>GalleryTeammate.gd</code> 借用正式角色</td><td><code>layout.world_upward</code></td></tr>
+<tr><td>共享层不绑关卡</td><td>framework 与 world 不得引用 <code>levels/expedition_01/</code></td><td><code>render.shared_to_expedition</code></td></tr>
+<tr><td>运行时不依赖工具</td><td>五个运行时目录不得引用 <code>tests/ tools/ mcp/</code>（MCP 只经 project.godot 自动加载接入）</td><td><code>layout.runtime_to_tooling</code></td></tr>
+</table>
+<p class="note">新增例外要写进 <code>framework/level/AcademyArchitectureAudit.gd</code> 对应规则的 <code>allow</code> 并说明原因；能挪文件就挪文件，不要堆例外。</p>
+
+<h2><em>3</em>新增文件放哪里</h2>
+<table>
+<tr><th>我要新增……</th><th>放在</th><th>说明</th></tr>
+<tr><td>一个新关卡 / 章节房间</td><td><code>levels/&lt;chapter&gt;/</code></td><td><code>extends AcademyLevelBase</code>，用 <code>define_level_manifest()</code> 声明；提测前跑 <code>tests/validate_level_pipeline.gd</code></td></tr>
+<tr><td>房间结构（墙、楼梯、窗、灯）</td><td><code>levels/structures/&lt;room&gt;.tscn</code></td><td>用 ArchBuilder 在场景里搭，内容写进场景节点</td></tr>
+<tr><td>随种子插入的机关</td><td><code>levels/stages/&lt;stage&gt;.tscn</code></td><td>独立可编辑场景，由 <code>StageSocket3D</code> 插入，可 F6 单独预览</td></tr>
+<tr><td>可在多个房间复用的节点类型</td><td><code>world/structure/</code> 或 <code>world/hall/</code></td><td>Inspector 可调参数，不读玩法状态</td></tr>
+<tr><td>有自己模型与场景的器物</td><td><code>world/props/&lt;name&gt;/</code></td><td>脚本、场景、shader、<code>meshes/</code> 放同一文件夹</td></tr>
+<tr><td>家具款式 / 材质</td><td><code>world/building/recipes/</code> + <code>world/building/catalog.json</code></td><td>只经 <code>AcademyFurnitureCatalog</code> 加载，禁止关卡内平涂或绕过</td></tr>
+<tr><td>ArchBuilder 构件参数与生成代码</td><td><code>world/building/production/{line,rule,assembly}/</code></td><td>按线控结构、规则构件、复合装配分类</td></tr>
+<tr><td>跨关卡 UI、输入、字幕、轮盘</td><td><code>framework/ui/</code></td><td>只能由 <code>AcademyLevelRuntime.install()</code> 创建</td></tr>
+<tr><td>通用 shader / 后处理</td><td><code>framework/rendering/{surfaces,post,actors,feedback}/</code></td><td>只服务某类构件的 shader 跟着构件放（如彩窗在 <code>world/hall/</code>）</td></tr>
+<tr><td>玩法系统（路线、库存、队伍）</td><td><code>gameplay/&lt;system&gt;/</code></td><td>目录名用系统名，不加 <code>rogue_</code> 前缀</td></tr>
+<tr><td>纯逻辑、可脱离引擎测试</td><td><code>core/&lt;module&gt;/</code></td><td>独立 csproj + <code>tests/</code> 子项目，在 <code>app/</code> 用 C# 桥接入</td></tr>
+<tr><td>断言型测试</td><td><code>tests/</code>（出征相关放 <code>tests/expedition/</code>）</td><td><code>extends SceneTree</code>，失败时非零退出</td></tr>
+<tr><td>录制、截图、检视、导出脚本</td><td><code>tools/</code></td><td>输出写到 <code>.runtime/&lt;任务名&gt;/</code></td></tr>
+<tr><td>原始美术（GLB/PNG）</td><td><code>assets/&lt;类别&gt;/&lt;来源或系列&gt;/</code></td><td>连同 <code>.import</code> 一起提交；某个器物独占的网格可随器物放 <code>world/props/</code></td></tr>
+<tr><td>文档</td><td><code>docs/production/</code>（现役）<code>docs/design/</code>（设计）<code>docs/research/</code>（参考素材）</td><td>HTML/PDF 规范与 Markdown 放一起</td></tr>
+</table>
+
+<h2><em>4</em>命名与路径</h2>
+<table>
+<tr><th>对象</th><th>约定</th><th>示例</th></tr>
+<tr><td>目录</td><td>小写 snake_case，按职责命名</td><td><code>room_view/</code> <code>expedition_01/</code></td></tr>
+<tr><td>类 / 节点脚本</td><td>PascalCase，与 <code>class_name</code> 和同名场景一致；3D 节点加 <code>3D</code> 后缀</td><td><code>RoomLight3D.gd</code> <code>RoguePlayer.tscn</code></td></tr>
+<tr><td>内容场景</td><td>snake_case，与种子里的房间 / 舞台 id 一致</td><td><code>public_nave.tscn</code> <code>airlock.tscn</code></td></tr>
+<tr><td>测试</td><td>新测试一律 <code>snake_case_test.gd</code>（旧的 <code>PascalCaseTest.gd</code> 保留）</td><td><code>room_scene_test.gd</code></td></tr>
+<tr><td>工具脚本</td><td>snake_case（.gd / .py）</td><td><code>inspect_level.py</code></td></tr>
+<tr><td>跨目录引用</td><td>一律 <code>res://</code> 绝对路径；<code>../</code> 只允许在同一模块内部</td><td><code>preload("res://world/hall/MeridianWell.gd")</code></td></tr>
+<tr><td>同目录引用</td><td>可写文件名（随目录整体移动时仍有效）</td><td><code>preload("Rooms.gd")</code></td></tr>
+<tr><td>伴随文件</td><td><code>.gd.uid</code>、<code>.gdshader.uid</code>、资源 <code>.import</code> 与本体一起提交、一起移动</td><td>—</td></tr>
+</table>
+
+<h2><em>5</em>不入库与临时输出</h2>
+<table>
+<tr><th>位置</th><th>用途</th></tr>
+<tr><td><code>.runtime/</code></td><td>引擎、Python、截图、验收日志（如 <code>.runtime/production-check/</code>）。所有新脚本的输出默认放这里</td></tr>
+<tr><td><code>.godot/</code> <code>artifacts/</code> <code>outputs/subtitles/</code></td><td>引擎缓存与历史产物，已在 .gitignore</td></tr>
+<tr><td><code>vendor/</code> <code>Music/</code> <code>tools/research/</code> <code>tools/rule_arena/</code></td><td>本机参考与草稿，未跟踪；需要正式使用时整理进对应目录再提交</td></tr>
+</table>
+
+<h2><em>6</em>本次迁移对照（2026-11-29）</h2>
+<table>
+<tr><th>旧位置</th><th>新位置</th></tr>
+<tr><td><code>scenes/rogue/</code></td><td><code>app/</code></td></tr>
+<tr><td><code>scenes/rogue_player/ rogue_crossing/ rogue_camp/ rogue_rules/ rogue_view/</code></td><td><code>gameplay/player/ crossing/ camp/ crew/ room_view/</code></td></tr>
+<tr><td><code>scenes/levels/</code>、<code>scenes/levels/Chapter1R01Level.gd</code></td><td><code>levels/</code>、<code>levels/chapter1/Chapter1R01Level.gd</code></td></tr>
+<tr><td><code>scenes/expedition_01/</code>（运行时部分）</td><td><code>levels/expedition_01/</code></td></tr>
+<tr><td><code>scenes/expedition_01/*Test.gd</code>、<code>tools/expedition/*_test.gd</code> 及辅助</td><td><code>tests/expedition/</code></td></tr>
+<tr><td><code>scenes/components/shared/</code></td><td>拆为 <code>framework/level/</code>、<code>framework/ui/</code>、<code>world/furniture/</code></td></tr>
+<tr><td><code>scenes/components/interaction/ rendering/</code></td><td><code>framework/interaction/ rendering/</code></td></tr>
+<tr><td><code>scenes/components/structure/ hall/ props/</code></td><td><code>world/structure/ hall/ props/</code></td></tr>
+<tr><td><code>scenes/rogue_view/render/</code> 中的彩窗 shader、<code>MeridianWell</code>、<code>PublicHallGothic</code></td><td><code>world/hall/</code>（只服务大厅构件）</td></tr>
+<tr><td><code>scenes/rogue_view/render/KitchenSurfaceMasks.gd</code>、<code>scenes/rogue_view/CatalogSilhouette.gd</code></td><td><code>framework/rendering/surfaces/</code>、<code>world/furniture/</code></td></tr>
+<tr><td><code>tools/building_construction/</code>（<code>BuildingConstruction/</code>）</td><td><code>world/building/</code>（<code>recipes/</code>）</td></tr>
+<tr><td><code>tools/test/</code>、<code>tools/testing/</code></td><td><code>tests/</code>、<code>tests/e2e/</code>（<code>level_debug_dump.gd</code> → <code>tools/</code>）</td></tr>
+</table>
+
+<h2><em>7</em>提交前检查</h2>
+<ol>
+<li>新文件落在第 3 节对应位置，命名符合第 4 节。</li>
+<li><code>dotnet build DualOntologyWorldReconstruct2.csproj</code> 通过。</li>
+<li><code>tests/architecture_unity_test.gd</code>（含 <code>layout.*</code> 分层规则）与 <code>tests/validate_level_pipeline.gd</code> 无头通过。</li>
+<li>移动文件后全仓搜索旧路径（<code>git grep "旧/路径"</code>），连同文档、Python、<code>.import</code> 一起改。</li>
+<li>正式验收：<code>tools/expedition/verify.py</code>（无图形设备时加 <code>--logic-only</code>）。</li>
+</ol>
+
+<div class="foot">维护：结构变化时同步更新本页与 AGENTS.md「目录与放置」一节。分层规则实现于 <code>framework/level/AcademyArchitectureAudit.gd</code>。</div>
+</div>
+</body>
+</html>

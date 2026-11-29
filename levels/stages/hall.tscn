@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://gameplay/crossing/Fixture.gd" id="1_rv6sk"]
+[ext_resource type="Script" path="res://gameplay/crossing/StageModel3D.gd" id="2_bwolu"]
+[ext_resource type="PackedScene" path="res://assets/architecture/night_crossing/hall.glb" id="3_lnj4w"]
+
+[sub_resource type="SystemFont" id="SystemFont_tak1e"]
+font_names = PackedStringArray("Georgia", "Noto Serif", "DejaVu Serif")
+font_weight = 700
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vjo80"]
+size = Vector3(2.5, 1.9, 0.7)
+
+[node name="HallFixture" type="Node3D" unique_id=1871319374]
+script = ExtResource("1_rv6sk")
+stage = "hall"
+
+[node name="Model" type="Node3D" parent="." unique_id=619812108]
+script = ExtResource("2_bwolu")
+
+[node name="hall" type="Node3D" parent="Model" unique_id=110435936 instance=ExtResource("3_lnj4w")]
+
+[node name="Title" type="Label3D" parent="." unique_id=869099705]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.738, 0.359)
+pixel_size = 0.00275
+alpha_cut = 1
+modulate = Color(0.9411765, 0.8039216, 0.54509807, 1)
+text = "PUBLIC HALL"
+font = SubResource("SystemFont_tak1e")
+font_size = 47
+outline_size = 0
+
+[node name="Folio" type="Label3D" parent="." unique_id=414287266]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.814, 1.298, 0.401)
+pixel_size = 0.00168
+alpha_cut = 1
+modulate = Color(0.23529412, 0.16470589, 0.12941177, 1)
+text = "PUBLIC HALL
+─────────
+ARRIVAL BOOK
+FILES · DEPOSITIONS
+OUTER WING"
+font = SubResource("SystemFont_tak1e")
+font_size = 29
+outline_size = 0
+
+[node name="Targets" type="Node3D" parent="." unique_id=977786863]
+
+[node name="Approach0" type="Marker3D" parent="Targets" unique_id=392078988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.814, 0, 0.92)
+
+[node name="Approach1" type="Marker3D" parent="Targets" unique_id=311219916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.92)
+
+[node name="Approach2" type="Marker3D" parent="Targets" unique_id=1156031178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.814, 0, 0.92)
+
+[node name="Plate0" type="Label3D" parent="." unique_id=1853069395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.814, 0.814, 0.355)
+pixel_size = 0.00195
+alpha_cut = 1
+modulate = Color(1, 0.8784314, 0.6509804, 1)
+text = "Arrival book"
+font = SubResource("SystemFont_tak1e")
+font_size = 33
+outline_size = 0
+
+[node name="Plate1" type="Label3D" parent="." unique_id=1975335019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.814, 0.355)
+pixel_size = 0.00195
+alpha_cut = 1
+modulate = Color(1, 0.8784314, 0.6509804, 1)
+text = "Witness pigeonholes"
+font = SubResource("SystemFont_tak1e")
+font_size = 33
+outline_size = 0
+
+[node name="Plate2" type="Label3D" parent="." unique_id=777515456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.814, 0.814, 0.355)
+pixel_size = 0.00195
+alpha_cut = 1
+modulate = Color(1, 0.8784314, 0.6509804, 1)
+text = "Survey reel"
+font = SubResource("SystemFont_tak1e")
+font_size = 33
+outline_size = 0
+
+[node name="SignalPlate" type="Label3D" parent="." unique_id=513178076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.904, 0.37)
+pixel_size = 0.0017
+alpha_cut = 1
+modulate = Color(0.9254902, 0.7529412, 0.5019608, 1)
+text = "NIGHT SERVICE"
+font = SubResource("SystemFont_tak1e")
+font_size = 20
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1337450890]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1286895546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.03)
+shape = SubResource("BoxShape3D_vjo80")
+
+[node name="Lamp" type="SpotLight3D" parent="." unique_id=1745778557]
+transform = Transform3D(0.9645897, -0.17100136, 0.20081145, 0, 0.76135606, 0.6483341, -0.263755, -0.6253764, 0.73439616, 0.35, 2.24, 1.59)
+light_color = Color(1, 0.89411765, 0.7176471, 1)
+light_energy = 2.9
+light_specular = 0.4
+shadow_enabled = true
+spot_range = 4.9
+spot_angle = 48.0
+
+[node name="Arrival" type="Marker3D" parent="." unique_id=2103343641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.33, 0, 0.46)
+
+[node name="Tone" type="AudioStreamPlayer3D" parent="." unique_id=651987742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.55)
+volume_db = -14.0
+max_distance = 11.0

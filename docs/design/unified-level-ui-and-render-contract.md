@@ -6,8 +6,8 @@
 
 | 层 | 唯一入口 | 只认识 | 不允许 |
 |---|---|---|---|
-| 关卡逻辑 | `AcademyLevelRuntime.install(host, ui_parent, caps, opts)`（`scenes/components/shared/AcademyLevelRuntime.gd`） | 运行时 API：`interactions`、`handle_input`、`toast/say/thought`、`set_view_provider`、`set_wheel_options_provider` | 自建 HUD / 字幕 / 轮盘，直接调用 `sync_groups` |
-| 场景可选物品 | `AcademyInteractable` + 子节点 `AcademyHotspot`（`scenes/components/interaction/`），或向 `runtime.interactions.register_provider()` 注册返回 `AcademyInteractionSchema` 描述的 Callable | 纯数据 + `activated` 信号 | 引用任何 UI 节点 |
+| 关卡逻辑 | `AcademyLevelRuntime.install(host, ui_parent, caps, opts)`（`framework/level/AcademyLevelRuntime.gd`） | 运行时 API：`interactions`、`handle_input`、`toast/say/thought`、`set_view_provider`、`set_wheel_options_provider` | 自建 HUD / 字幕 / 轮盘，直接调用 `sync_groups` |
+| 场景可选物品 | `AcademyInteractable` + 子节点 `AcademyHotspot`（`framework/interaction/`），或向 `runtime.interactions.register_provider()` 注册返回 `AcademyInteractionSchema` 描述的 Callable | 纯数据 + `activated` 信号 | 引用任何 UI 节点 |
 | 交互调度 | `AcademyInteractionDirector`（运行时持有） | 描述数据 → `presenter.sync_groups`；激活 → `action_requested` / `dialogue_requested` | — |
 | 交互 UI | `DualModeInteractionHud`（presenter） | 描述数据（id / title / anchor_world / hotspots[callback]） | 读取场景节点 |
 | 渲染与后处理 | `AcademyLevelPipeline.bootstrap_viewport(vp, world_env, caps, attach_parent)` → `AcademyStage` | 环境、MSAA/阴影、HallInk、EssenceShift | 关卡自行 `Stage.environment()` / `ink()` / 创建后处理 Pass |
@@ -27,16 +27,16 @@ rt.set_view_provider(func(): return {"camera": cam, "rect": rect, "vp_size": rec
 
 关卡清单（`AcademyLevelBase`）中的 `interactables[]` 会生成 `AcademyInteractable` 节点；`objects[]` 可写 `interaction: {from_catalog = true, action_id = ..., dialogue_id = ...}`，交互挂在物品节点上，审计同样校验认知防火墙与台词引用。
 
-**强制门禁：** `AcademyArchitectureAudit`（`scenes/components/shared/AcademyArchitectureAudit.gd`）逐行扫描正式运行时目录，凡在白名单之外新建 HUD/字幕/轮盘、直接 `sync_groups`、自建渲染环境或后处理、依赖 `blue_prince_lab`、或直接读 `catalog.json`，`tools/test/architecture_unity_test.gd` 即失败；`python tools/inspect_level.py` 同时打印该门禁结果。
+**强制门禁：** `AcademyArchitectureAudit`（`framework/level/AcademyArchitectureAudit.gd`）逐行扫描正式运行时目录，凡在白名单之外新建 HUD/字幕/轮盘、直接 `sync_groups`、自建渲染环境或后处理、依赖 `blue_prince_lab`、或直接读 `catalog.json`，`tests/architecture_unity_test.gd` 即失败；`python tools/inspect_level.py` 同时打印该门禁结果。
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . -s res://tools/test/architecture_unity_test.gd
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . -s res://tests/architecture_unity_test.gd
 ```
 
 该测试还覆盖：场景节点 ↔ UI 只经描述数据与信号往返、解锁旗标、目录物品交互、ArchBuilder（BuildingSimulator）与组件库（物品属性检视器）加载共享目录并编辑物品交互属性。
 
 ## 1. 统一关卡构建流水线与特例能力表（`AcademyLevelPipeline.gd`）
-- 入口：`scenes/components/shared/AcademyLevelPipeline.gd`
+- 入口：`framework/level/AcademyLevelPipeline.gd`
 - 所有关卡通过以下两行完成标准引导：
   ```gdscript
   var caps := AcademyLevelPipeline.capabilities_expedition() # 或 capabilities_hall() / capabilities_campaign_room()
@@ -66,6 +66,6 @@ rt.set_view_provider(func(): return {"camera": cam, "rect": rect, "vp_size": rec
 - **队友交互**：所有关卡统一按 **`Q`** 呼出 `UnifiedTeammateWheel`（底层复用 `AcademyCommandWheel.gd` 34px 中心取消死区 + 235px 径向扇区轮盘），支持鼠标悬停、滚轮、`1-5`、`E / Enter` 确认与 `Esc / Q` 取消。
 
 ## 6. 统一家具库与材质规范（`AcademyFurnitureCatalog.gd`）
-- 入口：`scenes/components/shared/AcademyFurnitureCatalog.gd`
+- 入口：`world/furniture/AcademyFurnitureCatalog.gd`
 - 合并第一章（`ExpeditionKit` / ArchBuilder 配方）与主线（`PublicHallGothic` / KayKit CC0 / 学院定制 GLB）所有家具资产，禁止在单关卡内对整件家具强行平涂单一材质覆盖。
 - 统一 9 套 1900s 欧洲官邸与哥特教堂 PBR 材质：`walnut_varnish`（三平面木纹法线 + 清漆）、`oak_aged`（陈年橡木）、`brass_antique`（拉丝古黄铜）、`iron_wrought`（哑光锻铁）、`linen_cream`（粗纺亚麻）、`wool_baize`（学院毛呢）、`leather_oxblood`（牛血红皮革）、`beeswax_candle`（暖蜂蜡）、`slate_honed`（精磨石板）。

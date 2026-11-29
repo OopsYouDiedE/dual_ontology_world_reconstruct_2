@@ -2,8 +2,8 @@ extends Node
 ## Opt-in testing bridge. Normal game launches leave it dormant.
 
 const TEST_SCENES := [
-	"res://scenes/expedition_01/Expedition.tscn",
-	"res://scenes/rogue/Run.tscn",
+	"res://levels/expedition_01/Expedition.tscn",
+	"res://app/Run.tscn",
 ]
 var run_dir := ""
 var busy := false

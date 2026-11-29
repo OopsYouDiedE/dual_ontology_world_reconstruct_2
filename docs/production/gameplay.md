@@ -34,10 +34,10 @@
 
 | 要改什么 | 从哪里改 |
 |---|---|
-| 固定站位、候选房、连线约束 | [HouseMap.cs · generate_expedition](../../scenes/rogue/HouseMap.cs)、[拓扑求解器](../../core/rogue_topology/) |
-| 营地出生、招募、折返、背包与推进 | [FirstWatch.gd · new_run / travel](../../scenes/rogue_crossing/FirstWatch.gd) |
-| 铭牌和证词、实体操作、收益与终局 | [Rooms.gd](../../scenes/rogue_crossing/Rooms.gd)、[Fixture.gd](../../scenes/rogue_crossing/Fixture.gd)、[Crossing.gd](../../scenes/rogue_crossing/Crossing.gd) |
-| 路线预读、正式界面 | [RouteChart.gd](../../scenes/rogue_crossing/RouteChart.gd)、[Run.tscn](../../scenes/rogue/Run.tscn) |
+| 固定站位、候选房、连线约束 | [HouseMap.cs · generate_expedition](../../app/HouseMap.cs)、[拓扑求解器](../../core/rogue_topology/) |
+| 营地出生、招募、折返、背包与推进 | [FirstWatch.gd · new_run / travel](../../gameplay/crossing/FirstWatch.gd) |
+| 铭牌和证词、实体操作、收益与终局 | [Rooms.gd](../../gameplay/crossing/Rooms.gd)、[Fixture.gd](../../gameplay/crossing/Fixture.gd)、[Crossing.gd](../../gameplay/crossing/Crossing.gd) |
+| 路线预读、正式界面 | [RouteChart.gd](../../gameplay/crossing/RouteChart.gd)、[Run.tscn](../../app/Run.tscn) |
 
 六道前置封锁后入营、首位伙伴必须野外救出、滑动房间作为大地图，这三条旧流程已撤销。新增房牌必须可徒手解，必需线索放在可达位置；房间顺序可以变化，解题不依赖恰好抽到另一张牌。
 

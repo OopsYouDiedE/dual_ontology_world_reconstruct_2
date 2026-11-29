@@ -20,9 +20,9 @@ extends Node
 ## explains the current tool or the selected piece.
 
 const Ops := preload("res://addons/archbuilder/structure_ops.gd")
-const Piece := preload("res://scenes/components/structure/StructurePiece3D.gd")
-const Queue := preload("res://scenes/components/structure/StructureRebuildQueue.gd")
-const ToolTheme := preload("res://tools/building_construction/ToolTheme.gd")
+const Piece := preload("res://world/structure/StructurePiece3D.gd")
+const Queue := preload("res://world/structure/StructureRebuildQueue.gd")
+const ToolTheme := preload("res://world/building/ToolTheme.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
 
 ## Canvas pixels per metre in the 2D tab (a 32 m lot fits the default 2D view).

@@ -16,10 +16,10 @@ from mcp.server.fastmcp import FastMCP, Image
 import environment
 
 ROOT = environment.ROOT
-SCENE = "res://scenes/rogue/Run.tscn"
+SCENE = "res://app/Run.tscn"
 SCENES = {
     "rogue": SCENE,
-    "expedition": "res://scenes/expedition_01/Expedition.tscn",
+    "expedition": "res://levels/expedition_01/Expedition.tscn",
 }
 AUTOLOAD = 'GameMcp="*res://mcp/game/GameControl.gd"'
 

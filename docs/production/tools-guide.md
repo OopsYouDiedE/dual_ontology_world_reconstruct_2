@@ -64,8 +64,8 @@ python tools/inspect_level.py --scene r01
 
 | 关卡 | 结构从哪来 | 家具从哪来 | 读 ArchBuilder 文档 |
 |---|---|---|---|
-| 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`scenes/levels/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
-| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`scenes/levels/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `scenes/levels/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜、落地灯 `floor_lamp`、盆栽 `potted_plant`），不再有剪影占位 | 是（场景即数据） |
+| 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`levels/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
+| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`levels/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `levels/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜、落地灯 `floor_lamp`、盆栽 `potted_plant`），不再有剪影占位 | 是（场景即数据） |
 | Expedition-01 | `ExpeditionKit.gd` / `Masonry.gd` 代码拼方块 | 主要手写，只有书架走家具库 | 否 |
 | 第一章 R01 | `Chapter1R01Level.gd` 里一块地板两面墙的占位 | 关卡清单 `objects[]` 走家具库 | 否 |
 
@@ -76,21 +76,21 @@ python tools/inspect_level.py --scene r01
 
 | 想改什么 | 打开哪个场景 | 改哪里 |
 |---|---|---|
-| 房间的墙、地面、门 | `scenes/levels/structures/<房间>.tscn` | 墙与地面节点（2D/3D 都能拖） |
+| 房间的墙、地面、门 | `levels/structures/<房间>.tscn` | 墙与地面节点（2D/3D 都能拖） |
 | 家具 | 同上，`Anchors` 下带 `model` 的锚点 | 拖动或旋转锚点；检视器里 `Model` 组换家具（下拉列出统一家具库的全部条目）、材质预设和参数 |
 | 机关放在哪 | 同上，`StageSocket` 节点 | 拖动或旋转（机关正面朝 +Z，玩家出生在正面 2.2 m 处）；`preview_stage` 下拉选一种关卡类型，在房间里直接预览该机关（仅编辑器内显示，不会保存进房间） |
 | 灯 | 同上，`RoomLights` 下的 `RoomLight3D` | 位置、范围、颜色；`kind`：lamp 随关卡氛围变色，window 跟时间光，hearth 闪烁，fill 保持原样 |
-| 机关本身（模型、铭牌、聚光灯、碰撞、三个交互点、幸存者站位） | `scenes/levels/stages/<关卡类型>.tscn` | 直接改节点；`Targets/Approach0–2` 是三个交互点 |
+| 机关本身（模型、铭牌、聚光灯、碰撞、三个交互点、幸存者站位） | `levels/stages/<关卡类型>.tscn` | 直接改节点；`Targets/Approach0–2` 是三个交互点 |
 
-种子只决定“哪个房间配哪种机关”，运行时把对应机关场景装进房间的 `StageSocket`，随运行变化的只有铭牌上的变体文字和来访幸存者。路线门牌与门仍按种子在运行时生成。迁移是一次性的，之后以场景为准（迁移脚本已执行并删除，见提交历史）；回归测试是 `tools/test/room_scene_test.gd`。单独按 F6 运行任一结构场景，会自动加上统一渲染管线和自由相机预览（`StructurePreview.gd`）。
+种子只决定“哪个房间配哪种机关”，运行时把对应机关场景装进房间的 `StageSocket`，随运行变化的只有铭牌上的变体文字和来访幸存者。路线门牌与门仍按种子在运行时生成。迁移是一次性的，之后以场景为准（迁移脚本已执行并删除，见提交历史）；回归测试是 `tests/room_scene_test.gd`。单独按 F6 运行任一结构场景，会自动加上统一渲染管线和自由相机预览（`StructurePreview.gd`）。
 
 ## 4. 在 Godot 编辑器里编辑公共大厅
 
-大厅不再由代码生成：打开 `scenes/levels/structures/public_nave.tscn`，`PublicHallGothic` 节点下就是整座大厅的构件。选中任何一个，在检视器里改参数、用移动手柄挪位置，保存后进游戏即生效。
+大厅不再由代码生成：打开 `levels/structures/public_nave.tscn`，`PublicHallGothic` 节点下就是整座大厅的构件。选中任何一个，在检视器里改参数、用移动手柄挪位置，保存后进游戏即生效。
 
 ![Godot 编辑器里的公共大厅：选中西侧第一个窗间，检视器显示 Length / Inward / Variant / Window Top 等参数](media/tools/11_hall_in_godot_editor.jpg)
 
-| 分组 | 构件（`scenes/components/hall/`） | 可调参数举例 |
+| 分组 | 构件（`world/hall/`） | 可调参数举例 |
 |---|---|---|
 | `Nave` | `GothicVault3D` 拱顶、`GothicPier3D` 束柱 ×12、`GothicLancetBay3D` 窗间、`GothicOpenArch3D` 侧廊拱、`GothicBlindArcade3D` 盲拱廊、`GothicGableWall3D` 山墙与玫瑰窗、`GothicOculus3D` 高侧圆窗 | 尺寸、开间数、朝向、彩窗贴图与分格、窗顶高度、门洞距墙端距离、玫瑰窗高度 |
 | `Floor` | `NavePaving3D` 分格石带、`HallRug3D` 走道与地毯 | 尺寸、避让区、厚度、包边材质 |
@@ -99,13 +99,13 @@ python tools/inspect_level.py --scene r01
 | 各功能区 | `HallFurniture3D`（家具库配方或 GLB）、`HallCot3D`、`HallBox3D` | 配方、参数、材质预设、占地（自动生成碰撞并阻挡寻路） |
 | `Anchors` | `LevelAnchor3D`：`spawn`、`cot`、`north_gate`、`lectern` | 位置（出生点、醒来床位、北门、值班书案） |
 
-验证：`tools/test/hall_parity_test.gd` 把场景与原程序化大厅逐个比对，2259 个网格、1212 个碰撞体、28 盏灯、23 个占地全部一致（唯一差异是书架书脊颜色的循环顺序，原版依赖引擎运行时的节点编号）。改造前后实机对比：
+验证：`tests/hall_parity_test.gd` 把场景与原程序化大厅逐个比对，2259 个网格、1212 个碰撞体、28 盏灯、23 个占地全部一致（唯一差异是书架书脊颜色的循环顺序，原版依赖引擎运行时的节点编号）。改造前后实机对比：
 
 ![左：原程序化大厅；右：构件场景。上起：中殿、北侧书房与客厅、西翼宿舍、东翼餐厅](media/tools/10_hall_before_after.jpg)
 
 ## 5. 在 Godot 编辑器里搭关卡：平面、3D 手柄、柱拱组合、触发器与动画
 
-所有构件都继承 `StructurePiece3D`（`scenes/components/structure/`），3D 视口、Godot 自带的 **2D 标签**和检视器改的是同一组导出参数，保存即生效；每次拖动都是一步撤销。
+所有构件都继承 `StructurePiece3D`（`world/structure/`），3D 视口、Godot 自带的 **2D 标签**和检视器改的是同一组导出参数，保存即生效；每次拖动都是一步撤销。
 
 ### 三种编辑方式
 
@@ -124,7 +124,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | `StructureColumn3D` 柱 | 柱础、柱身、柱头与碰撞；圆心是吸附点 | 样式（圆/方/八角/束柱）、半径、高度、柱础/柱头高度、材质键 |
 | `StructureArch3D` 拱 | 两点之间的拱，可带门柱与拱肩填充 | 剖面（圆/尖/弧/平）、起拱高、矢高、拱圈厚、墙厚、门柱、填充到 |
 | `Colonnade3D` 柱廊 | 一个节点生成一排柱子和拱 | 开间数、柱样式/半径/高、拱剖面/矢高比、拱圈、墙厚、填充 |
-| `StructureAssembly3D` 结构组 | 把任意构件组合成一个，挑选成员属性暴露为自己的「参数/名字」 | 在「关卡结构」面板选成员与属性→暴露；同名参数一起驱动；「存为组件场景」保存到 `scenes/components/assemblies/` 并换成实例，各实例保留自己的参数值 |
+| `StructureAssembly3D` 结构组 | 把任意构件组合成一个，挑选成员属性暴露为自己的「参数/名字」 | 在「关卡结构」面板选成员与属性→暴露；同名参数一起驱动；「存为组件场景」保存到 `world/assemblies/` 并换成实例，各实例保留自己的参数值 |
 | `SmartStair3D` 楼梯、`LevelStation3D` 站位 | 现在也是 `StructurePiece3D`，有平面手柄 | 起止点、宽度；占地尺寸 |
 | `LevelTrigger3D` 触发器 | 区域进入/离开、按 E 交互、关卡开始时、由脚本触发 | 区域尺寸、触发对象组（默认 `player`）、只触发一次、动作列表；清单字段（条件、效果、`action_id`、台词 id） |
 | `LevelMover3D` 移动体 | 把它下面的节点在静止姿态与打开姿态之间移动：闸门、升降台、旋转门 | 打开偏移/旋转、时长、缓动、单次或往返循环、自动播放；`preview` 滑条在编辑器里预览，保存时自动复位 |
@@ -150,7 +150,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | 切换场景标签卡顿约 0.9 秒 | 场景离开树时，每个构件都重建一次邻居索引（154 个构件 × 5500 个节点） | 改为在下一次重建时统一处理，整个场景离开时什么都不做：0.9 s → 4 ms |
 | 每次点选都卡一下 | 面板在每次选择变化时遍历整个结构生成统计 | 改为每帧最多刷新一次，只显示缓存的统计 |
 
-验证：`tools/test/structure_editor_test.gd`（柱、拱、柱廊、结构组参数、楼梯/站位/门窗/地面顶点手柄、触发器动作链、移动体、清单审计、点选过继、退出耗时），以及下方实机截图。
+验证：`tests/structure_editor_test.gd`（柱、拱、柱廊、结构组参数、楼梯/站位/门窗/地面顶点手柄、触发器动作链、移动体、清单审计、点选过继、退出耗时），以及下方实机截图。
 
 实机截图（真实编辑器窗口，`--archbuilder-editor-capture`）：
 
@@ -180,7 +180,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 ### 6.2 打开房间场景时视口是空的（已修复）
 
-`scenes/levels/structures/` 下的诊疗室、餐厅、门厅、讲堂、客厅、服务楼梯、阀门廊都在使用中：战役里每个房间都由 `FirstWatch.gd` 按房型加载这些场景，所以不能删。它们的墙和地面在 12–21 m 处，而 Godot 默认的编辑器镜头绕原点转、离原点只有 4 m，所以打开后什么也看不到。
+`levels/structures/` 下的诊疗室、餐厅、门厅、讲堂、客厅、服务楼梯、阀门廊都在使用中：战役里每个房间都由 `FirstWatch.gd` 按房型加载这些场景，所以不能删。它们的墙和地面在 12–21 m 处，而 Godot 默认的编辑器镜头绕原点转、离原点只有 4 m，所以打开后什么也看不到。
 
 插件现在会在打开结构场景时检查。如果整个结构都不在镜头里，或者这个场景的镜头从来没有动过，就自动对准整个结构。Godot 没有给插件开放直接设置镜头的接口，具体做法如下：
 
@@ -194,7 +194,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 ### 6.3 演示长廊
 
-打开方式：「关卡结构」面板 →「打开演示长廊」，或直接打开 `tools/building_construction/gallery/StructureGallery.tscn`。仿照 UE 的 Content Examples：四个展厅沿一条入口走廊排开，每个编号展台演示一项内容，有一块说明牌、并排的样例和会动的演示（`GalleryDemo3D`）。
+打开方式：「关卡结构」面板 →「打开演示长廊」，或直接打开 `world/building/gallery/StructureGallery.tscn`。仿照 UE 的 Content Examples：四个展厅沿一条入口走廊排开，每个编号展台演示一项内容，有一块说明牌、并排的样例和会动的演示（`GalleryDemo3D`）。
 
 全程同一套界面、同一种搭法：
 
@@ -261,9 +261,9 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 |---|---|
 | 在编辑器里 | 长廊就是一个普通的 `LevelStructure3D` 场景：点任何构件都能拖手柄，也可以切到 2D 标签看平面。演示只在运行时动 |
 | 运行（F6） | WASD 走动，单击窗口后鼠标环视，Esc 释放，Shift 快走。其余是统一界面：E 交互，V 切换界面风格，Q 打开队友轮盘，F2 打开蓝图。长廊专用键：`[` / `]` 上一个 / 下一个展台，PgUp / PgDn 换展厅。走到展台前会弹出提示条，显示展台编号和名字 |
-| 重新生成 | `Godot --headless --path . -s res://tools/building_construction/gallery/build_gallery.gd`。说明牌文字也在这个文件里；布局常量在 `GalleryLayout.gd` |
+| 重新生成 | `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd`。说明牌文字也在这个文件里；布局常量在 `GalleryLayout.gd` |
 
-验证：`tools/test/structure_gallery_test.gd` 共 74 项，覆盖：
+验证：`tests/structure_gallery_test.gd` 共 74 项，覆盖：
 
 - 33 块说明牌；
 - 每个演示都能找到目标，轮换的每个值或预设都能写进去；

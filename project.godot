@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="The Sleeping Academy"
-run/main_scene="res://scenes/rogue/Run.tscn"
+run/main_scene="res://app/Run.tscn"
 config/features=PackedStringArray("4.7", "C#", "Forward Plus")
 
 [autoload]

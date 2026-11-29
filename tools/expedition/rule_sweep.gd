@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless rule-object sweep. See rule_sweep.md for the finite domains.
-const Contracts = preload("res://scenes/expedition_01/ExpeditionContracts.gd")
-const Facts = preload("res://scenes/expedition_01/ArchiveFacts.gd")
+const Contracts = preload("res://levels/expedition_01/ExpeditionContracts.gd")
+const Facts = preload("res://levels/expedition_01/ArchiveFacts.gd")
 const ALPHABETS := {
 	"a": ["both_p", "both_h", "both_125", "both_1000", "p_250", "p_375", "h_250", "h_375", "none", "abandon", "retry", "reset"],
 	"b": ["loud", "quiet_500", "quiet_750", "pardon", "retry", "reset"],

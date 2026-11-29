@@ -1,6 +1,6 @@
 # 人物｜一套写实 6.5 头身制作管线
 
-正式大厅、出征伙伴、沿途居民和暗房留影共用 [Roster](../../scenes/rogue_crossing/Roster.gd) → [ProductionCast](../../scenes/rogue_crossing/ProductionCast.gd) → **MPFB2 R-05 正装 GLB + CastDielectric Toon**。角色 ID、职业、证词、招募和行动规则沿用原数据；旧编号小人及其手办材质已退出运行与测试。
+正式大厅、出征伙伴、沿途居民和暗房留影共用 [Roster](../../gameplay/crossing/Roster.gd) → [ProductionCast](../../gameplay/crossing/ProductionCast.gd) → **MPFB2 R-05 正装 GLB + CastDielectric Toon**。角色 ID、职业、证词、招募和行动规则沿用原数据；旧编号小人及其手办材质已退出运行与测试。
 
 | 项目 | 约定 |
 |---|---|

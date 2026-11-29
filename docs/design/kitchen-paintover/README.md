@@ -45,8 +45,8 @@ python "$HOME/.codex/skills/.system/imagegen/scripts/image_gen.py" edit `
 入口机位用于对照目标图的三个地标：暖光炉口、中央传菜窗、右侧冷库门。保留原目标图；实机增加天花、角色和照明所需的空间。砖缝、菱纹、釉面继续用 Shader；污迹由固定种子在首用时生成一张可平铺、带 mipmap 的 RGBA 数据纹理，供积烟、水痕、边缘磨损和冷库湿地面复用。木材和金属用相同掩码作不同的材质响应。冷库门开闭改变门叶位置与青光强度；昼夜不会改变这间无外窗房间的灯光。
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . -s res://tools/test/hot_kitchen.gd
-& .runtime/python/Scripts/python.exe tools/testing/hot_kitchen_e2e.py
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . -s res://tests/hot_kitchen.gd
+& .runtime/python/Scripts/python.exe tests/e2e/hot_kitchen_e2e.py
 ```
 
 无头检查验证布置搜索、种子掩码、接合边与洞口。实机脚本从正式肉鸽入口抵达热厨，用正常移动和交互检查笔记、炉门、升降窗板和冷库门；验证冷库门关闭时阻挡角色、打开后能走入冷库。入口与门开闭画面及操作轨迹保存在 `.runtime/rogue-mcp/`。

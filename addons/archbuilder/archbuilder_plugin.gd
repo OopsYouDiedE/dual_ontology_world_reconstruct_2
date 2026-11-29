@@ -16,17 +16,17 @@ extends EditorPlugin
 ##   Godot --editor --path . -- --archbuilder-editor-capture=<scene.tscn>,<out.jpg>[,<node path>[,<view>]]
 ##   view: 3d (default) | 2d (plan in the 2D tab) | pick (clicks the 3D viewport centre, reports the selection)
 
-const Components := preload("res://tools/building_construction/BuildingConstruction/Shared/ComponentFactory.gd")
-const Structure := preload("res://scenes/components/structure/LevelStructure3D.gd")
-const ToolTheme := preload("res://tools/building_construction/ToolTheme.gd")
+const Components := preload("res://world/building/recipes/Shared/ComponentFactory.gd")
+const Structure := preload("res://world/structure/LevelStructure3D.gd")
+const ToolTheme := preload("res://world/building/ToolTheme.gd")
 const Ops := preload("res://addons/archbuilder/structure_ops.gd")
 const Adopt := preload("res://addons/archbuilder/structure_adopt.gd")
 const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 const Gizmo := preload("res://addons/archbuilder/structure_gizmo.gd")
-const Assembly := preload("res://scenes/components/structure/StructureAssembly3D.gd")
+const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
-## The demo gallery: one numbered exhibit per piece type (see tools/building_construction/gallery/).
-const GALLERY := "res://tools/building_construction/gallery/StructureGallery.tscn"
+## The demo gallery: one numbered exhibit per piece type (see world/building/gallery/).
+const GALLERY := "res://world/building/gallery/StructureGallery.tscn"
 
 var dock: Control
 var category: OptionButton
@@ -389,7 +389,7 @@ func _build_dock() -> Control:
 	group_row.add_child(group_btn)
 	var save_btn := Button.new()
 	save_btn.text = "存为组件场景"
-	save_btn.tooltip_text = "把选中的结构组存成 scenes/components/assemblies/<名字>.tscn，并换成它的实例"
+	save_btn.tooltip_text = "把选中的结构组存成 world/assemblies/<名字>.tscn，并换成它的实例"
 	save_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	save_btn.pressed.connect(_save_assembly)
 	group_row.add_child(save_btn)
@@ -639,7 +639,7 @@ func _save_assembly() -> void:
 	if a == root or a.get_parent() == null:
 		push_warning("当前结构组本身是场景根节点，无法原地替换为实例。")
 		return
-	var path := save_assembly_scene(a, "res://scenes/components/assemblies")
+	var path := save_assembly_scene(a, "res://world/assemblies")
 	if path == "":
 		return
 	EditorInterface.get_resource_filesystem().scan()

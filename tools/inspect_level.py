@@ -35,9 +35,7 @@ def find_godot() -> str:
 
 def check_dependency_uniqueness() -> dict:
     formal_dirs = [
-        "scenes/components", "scenes/rogue", "scenes/rogue_crossing",
-        "scenes/rogue_view", "scenes/rogue_rules", "scenes/rogue_camp",
-        "scenes/rogue_player", "scenes/expedition_01", "scenes/levels",
+        "app", "framework", "world", "gameplay", "levels",
     ]
     blue_refs = []
     shared_exp_refs = []
@@ -53,7 +51,7 @@ def check_dependency_uniqueness() -> dict:
             txt = f.read_text(encoding="utf-8", errors="ignore")
             if "scenes/blue_prince_lab" in txt:
                 blue_refs.append(str(f.relative_to(ROOT)))
-            if d == "scenes/components" and "scenes/expedition_01" in txt:
+            if d in ("framework", "world") and "levels/expedition_01" in txt:
                 shared_exp_refs.append(str(f.relative_to(ROOT)))
     return {
         "ok": len(blue_refs) == 0 and len(shared_exp_refs) == 0,
@@ -76,7 +74,7 @@ def main() -> None:
 
     cmd = [
         godot, "--headless", "--path", str(ROOT), "--audio-driver", "Dummy",
-        "-s", "res://tools/test/level_debug_dump.gd", "--",
+        "-s", "res://tools/level_debug_dump.gd", "--",
         "--no-rule-save", "--skip-intro", f"--scene={args.scene}",
     ]
     proc = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)

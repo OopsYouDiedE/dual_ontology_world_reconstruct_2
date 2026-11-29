@@ -14,7 +14,7 @@ docs/production/
   media/hall-04.jpg                                 大厅 04 原始画面标尺
   media/r05-formal.jpg                        R-05 实机全身
   verification.md                                 逻辑、资产、实机三层验证
-tools/building_construction/production/README.zh-CN.md  建筑生成、参数与装配
+world/building/production/README.zh-CN.md  建筑生成、参数与装配
 mcp/game/README.md                                实机输入与观察协议
 docs/research/expedition/
   README.md                                       参考游戏的画面与取舍
@@ -25,18 +25,20 @@ docs/research/expedition/
 | 要交付的东西 | 从这里开始 | 通过什么验收 |
 |---|---|---|
 | 可玩的一个分支 | [路线](gameplay.md) | 门前读得懂收益；图、门、事件一致；三种背包都可过关 |
-| 一间可辨认的房间 | [单房布局](layout.md) → [美术](art.md) → [建筑生成与参数](../../tools/building_construction/production/README.zh-CN.md) | 先在入口看懂门与高差，再走近辨认可操作部件；墙洞与实际碰撞一致 |
+| 一间可辨认的房间 | [单房布局](layout.md) → [美术](art.md) → [建筑生成与参数](../../world/building/production/README.zh-CN.md) | 先在入口看懂门与高差，再走近辨认可操作部件；墙洞与实际碰撞一致 |
 | 一个居民 | [人物](characters.md) | 裸足比例有测量，服饰、动作和角色 ID 都经过正式加载器 |
 | 一次合入 | [验证](verification.md) → [实机协议](../../mcp/game/README.md) | 逻辑日志与同种子实机各回答自己的问题 |
 
 **首轮制作顺序：** 用折返闸验证路线图、物理门与第一人称读图，再复查营地与天文台。沿用已接入的固定地标、一次折返和晨钟三解。正式人物已统一使用 MPFB2 R-05 基模和动作库；逐个完善居民的脸型、裁片与动作。
+
+代码放置：新增文件前查[项目结构与放置规范](project-structure.html)。
 
 建筑生成：查当前实现用[房间结构分步工序图](room-structure-steps.html)（[PDF](room-structure-steps.pdf)）；设计后续构件用[学院建筑生成规格与逐件工序](architecture-generation-spec.html)（[PDF](architecture-generation-spec.pdf)）。
 
 ## 现役链路
 
 - **入口与关卡：** `Run.tscn` → `FirstWatch.gd` → `HouseMap` 与出征房间。从公共大厅出生。
-- **资产与画面：** ArchBuilder 负责线控结构、规则构件与复合装配，三类共用构件目录和工厂。门窗、墙板与普通石木表面共用柔色阶，玻璃、裸金属与发光件保留专用材质。大厅、房间与出征由 [AcademyStage](../../scenes/components/rendering/AcademyStage.gd) 配置同一环境与视点，以[原始大厅截图](media/hall-04.jpg)校准。正式人形由 `Roster → ProductionCast` 接入同一 MPFB2 R-05 骨架。
+- **资产与画面：** ArchBuilder 负责线控结构、规则构件与复合装配，三类共用构件目录和工厂。门窗、墙板与普通石木表面共用柔色阶，玻璃、裸金属与发光件保留专用材质。大厅、房间与出征由 [AcademyStage](../../framework/rendering/AcademyStage.gd) 配置同一环境与视点，以[原始大厅截图](media/hall-04.jpg)校准。正式人形由 `Roster → ProductionCast` 接入同一 MPFB2 R-05 骨架。
 - **验收：** [verify.py](../../tools/expedition/verify.py) 是统一测试入口，运行方法见[验证](verification.md)。物理 L03、规则评测和白盒保留各自的专项用途。L03 的旧角色是其观测实验的固定夹具。
 - **历史查阅：** 旧交接 PDF、旧人物研究和前代战役由 Git 历史保存。制作变更更新本目录及配套测试。
 

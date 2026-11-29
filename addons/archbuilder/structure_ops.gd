@@ -4,19 +4,19 @@ extends RefCounted
 ## delete, duplicate, move and rotate in plan space, and "edit then commit" undo steps
 ## built from before/after snapshots of a node's saved properties.
 
-const Wall := preload("res://tools/building_construction/BuildingConstruction/Walls/SmartWall3D.gd")
-const FloorZone := preload("res://tools/building_construction/BuildingConstruction/Floors/SmartFloorZone3D.gd")
-const Stair := preload("res://tools/building_construction/BuildingConstruction/Stairs/SmartStair3D.gd")
-const Anchor := preload("res://scenes/components/structure/LevelAnchor3D.gd")
-const Station := preload("res://scenes/components/structure/LevelStation3D.gd")
-const Column := preload("res://scenes/components/structure/StructureColumn3D.gd")
-const Arch := preload("res://scenes/components/structure/StructureArch3D.gd")
-const Colonnade := preload("res://scenes/components/structure/Colonnade3D.gd")
-const Assembly := preload("res://scenes/components/structure/StructureAssembly3D.gd")
-const Trigger := preload("res://scenes/components/structure/LevelTrigger3D.gd")
-const Mover := preload("res://scenes/components/structure/LevelMover3D.gd")
-const Piece := preload("res://scenes/components/structure/StructurePiece3D.gd")
-const Note := preload("res://scenes/components/structure/LevelNote3D.gd")
+const Wall := preload("res://world/building/recipes/Walls/SmartWall3D.gd")
+const FloorZone := preload("res://world/building/recipes/Floors/SmartFloorZone3D.gd")
+const Stair := preload("res://world/building/recipes/Stairs/SmartStair3D.gd")
+const Anchor := preload("res://world/structure/LevelAnchor3D.gd")
+const Station := preload("res://world/structure/LevelStation3D.gd")
+const Column := preload("res://world/structure/StructureColumn3D.gd")
+const Arch := preload("res://world/structure/StructureArch3D.gd")
+const Colonnade := preload("res://world/structure/Colonnade3D.gd")
+const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
+const Trigger := preload("res://world/structure/LevelTrigger3D.gd")
+const Mover := preload("res://world/structure/LevelMover3D.gd")
+const Piece := preload("res://world/structure/StructurePiece3D.gd")
+const Note := preload("res://world/structure/LevelNote3D.gd")
 
 ## Group (child of the structure) each kind of new node is filed under.
 const GROUPS := {"wall": "Walls", "floor": "Floors", "anchor": "Anchors", "station": "Stations",

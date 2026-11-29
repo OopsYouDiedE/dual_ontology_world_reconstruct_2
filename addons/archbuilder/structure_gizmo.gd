@@ -7,8 +7,8 @@ extends EditorNode3DGizmoPlugin
 ## open pose). Every drag is one undo step.
 
 const Ops := preload("res://addons/archbuilder/structure_ops.gd")
-const Piece := preload("res://scenes/components/structure/StructurePiece3D.gd")
-const Queue := preload("res://scenes/components/structure/StructureRebuildQueue.gd")
+const Piece := preload("res://world/structure/StructurePiece3D.gd")
+const Queue := preload("res://world/structure/StructureRebuildQueue.gd")
 
 var ops
 var _before := {}  # node instance id -> snapshot taken when a handle drag starts

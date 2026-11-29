@@ -9,7 +9,7 @@
     <EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="scenes/rogue/**/*.cs" />
+    <Compile Include="app/**/*.cs" />
     <ProjectReference Include="core/rogue_topology/DuelView.RogueTopology.csproj" />
   </ItemGroup>
 </Project>

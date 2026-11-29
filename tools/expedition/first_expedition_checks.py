@@ -9,7 +9,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENE = 'res://scenes/expedition_01/'
+SCENE = 'res://levels/expedition_01/'
 TOOLS = 'res://tools/expedition/'
 
 

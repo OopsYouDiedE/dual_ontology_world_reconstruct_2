@@ -96,6 +96,6 @@
 
 ## 八、现存代码重构清理清单（待执行）
 
-1. **`scenes/rogue_crossing/HallOpeningSequence.gd` & `FirstWatch.gd`**：改为深夜自然醒开场（大厅仅两人，撞见霍铎对表测傅科摆）；清除“源质在漂”“稳压井回流”“备用源核”等剧透台词；为玩家接入真实可查看的随身怀表。
-2. **`scenes/rogue_rules/NightRules.gd` & `FieldGuide.gd`**：废除串台占位名（Mara / Elias / June / Rowan）、“Time Rain / The Curator”与抽象元逻辑三条；统一替换为上述 **8 条全院初期怪谈规则**。
-3. **`scenes/expedition_01/ExpeditionContracts.gd` & `Expedition.gd`**：移除初期 HUD 的“契约 A/B”字样与精确读秒提示；将井区专属日志下沉为局部现场拾取物；重构“拔源核拉防空警铃跑酷”“井底吃人怪兽”“栈桥狂扣灯油即死”等不合理机制，接入霍铎的 H1–H6 行为与 04/05/07/08 盲区前摇干预系统。
+1. **`gameplay/crossing/HallOpeningSequence.gd` & `FirstWatch.gd`**：改为深夜自然醒开场（大厅仅两人，撞见霍铎对表测傅科摆）；清除“源质在漂”“稳压井回流”“备用源核”等剧透台词；为玩家接入真实可查看的随身怀表。
+2. **`gameplay/crew/NightRules.gd` & `FieldGuide.gd`**：废除串台占位名（Mara / Elias / June / Rowan）、“Time Rain / The Curator”与抽象元逻辑三条；统一替换为上述 **8 条全院初期怪谈规则**。
+3. **`levels/expedition_01/ExpeditionContracts.gd` & `Expedition.gd`**：移除初期 HUD 的“契约 A/B”字样与精确读秒提示；将井区专属日志下沉为局部现场拾取物；重构“拔源核拉防空警铃跑酷”“井底吃人怪兽”“栈桥狂扣灯油即死”等不合理机制，接入霍铎的 H1–H6 行为与 04/05/07/08 盲区前摇干预系统。

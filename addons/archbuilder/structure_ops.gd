@@ -17,6 +17,7 @@ const Trigger := preload("res://world/structure/LevelTrigger3D.gd")
 const Mover := preload("res://world/structure/LevelMover3D.gd")
 const Piece := preload("res://world/structure/StructurePiece3D.gd")
 const Note := preload("res://world/structure/LevelNote3D.gd")
+const Help := preload("res://addons/archbuilder/piece_help.gd")
 
 ## Group (child of the structure) each kind of new node is filed under.
 const GROUPS := {"wall": "Walls", "floor": "Floors", "anchor": "Anchors", "station": "Stations",
@@ -32,6 +33,16 @@ func _init(p: EditorPlugin) -> void:
 ## Editor-corner toast for a refused action (the plugin owns the toaster).
 func notify(text: String, warn := false) -> void:
 	plugin.notify(text, warn)
+
+## What an edit touched, as the History dock names it: 墙「Wall3」 for one node, "3 个构件"
+## for several. Every undo step of the plugin reads "<verb><describe()>…".
+static func describe(nodes: Array) -> String:
+	if nodes.size() == 1 and is_instance_valid(nodes[0]):
+		var kind: String = "结构根" if nodes[0] is LevelStructure3D else Help.of(Help.kind_of(nodes[0])).name.get_slice(" ", 0)
+		if kind == "普通节点":
+			kind = "构件"
+		return "%s「%s」" % [kind, nodes[0].name]
+	return "选中的 %d 个构件" % nodes.size()
 
 func scene_root() -> Node:
 	return EditorInterface.get_edited_scene_root()
@@ -139,11 +150,18 @@ func _group_in(structure: Node3D, title: String, ur: EditorUndoRedoManager) -> N
 
 ## Add `node` under the structure's group for `kind` at plan transform `at` (structure space).
 ## `children` ([node, name, local position] each) join `node` in the same undo step.
-func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Transform3D.IDENTITY, children: Array = []) -> Node3D:
+## `action` overrides the History name (default: "添加" + what the node is).
+func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Transform3D.IDENTITY, children: Array = [], action := "") -> Node3D:
 	var ur := undo()
-	ur.create_action("添加%s" % title, UndoRedo.MERGE_DISABLE, scene_root())
-	var parent := _group_in(structure, GROUPS.get(kind, "Components"), ur)
 	node.name = title
+	var action_name := action
+	if action_name == "":
+		var shown := describe([node])
+		if kind == "component":
+			shown = "构件「%s」" % (str(plugin.call("component_label", title)) if plugin.has_method("component_label") else title)
+		action_name = "添加" + shown
+	ur.create_action(action_name, UndoRedo.MERGE_DISABLE, scene_root())
+	var parent := _group_in(structure, GROUPS.get(kind, "Components"), ur)
 	node.transform = relative(structure, parent).affine_inverse() * at
 	ur.add_do_method(parent, "add_child", node, true)
 	ur.add_do_method(node, "set_owner", scene_root())
@@ -165,7 +183,7 @@ func delete(nodes: Array) -> void:
 	if targets.is_empty():
 		return
 	var ur := undo()
-	ur.create_action("删除 %d 个节点" % targets.size(), UndoRedo.MERGE_DISABLE, scene_root())
+	ur.create_action("删除%s" % describe(targets), UndoRedo.MERGE_DISABLE, scene_root())
 	for node: Node in targets:
 		var parent := node.get_parent()
 		if parent == null:
@@ -185,7 +203,7 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 		return []
 	var out: Array = []
 	var ur := undo()
-	ur.create_action("复制 %d 个节点" % targets.size(), UndoRedo.MERGE_DISABLE, scene_root())
+	ur.create_action("复制%s" % describe(targets), UndoRedo.MERGE_DISABLE, scene_root())
 	for node: Node3D in targets:
 		var parent := node.get_parent()
 		if parent == null:
@@ -221,7 +239,28 @@ static func _prune_and_collect_authored(copy_node: Node, src_node: Node, out_aut
 static func at_plan(p: Vector2, y := 0.0) -> Transform3D:
 	return Transform3D(Basis(), Vector3(p.x, y, p.y))
 
-func add_wall(structure: Node3D, a: Vector2, b: Vector2, height := 2.75, thickness := 0.15) -> Node3D:
+## Unplaced node + where it goes: {node, kind, title, at}. Preview and add share these, so
+## what the dock shows is exactly what lands in the scene.
+static func _made(kind: String, node: Node3D, title: String, at: Vector2) -> Dictionary:
+	return {"node": node, "kind": kind, "title": title, "at": at_plan(at)}
+
+## Default piece of `kind` for a drop at plan point `c`, not in any scene (dock preview).
+static func make(kind: String, c: Vector2) -> Dictionary:
+	match kind:
+		"wall": return make_wall(c, c + Vector2(4, 0))
+		"floor": return make_floor(Rect2(c - Vector2(2, 2), Vector2(4, 4)))
+		"column": return make_column(c)
+		"arch": return make_arch(c, c + Vector2(3, 0))
+		"colonnade": return make_colonnade(c, c + Vector2(7.5, 0))
+		"stair": return make_stair(c, c + Vector2(4, 0))
+		"trigger": return make_trigger(Rect2(c - Vector2.ONE, Vector2(2, 2)))
+		"mover": return make_mover(Rect2(c - Vector2(1, 0.2), Vector2(2, 0.4)))
+		"station": return make_station(Rect2(c - Vector2(0.5, 0.5), Vector2.ONE))
+		"anchor": return make_anchor(c)
+		"note": return make_note(c)
+	return {}
+
+static func make_wall(a: Vector2, b: Vector2, height := 2.75, thickness := 0.15) -> Dictionary:
 	var w: Node3D = Wall.new()
 	w.grid_snap = 0.0
 	w.start_point = Vector3.ZERO
@@ -229,60 +268,97 @@ func add_wall(structure: Node3D, a: Vector2, b: Vector2, height := 2.75, thickne
 	w.wall_height = height
 	w.wall_thickness = thickness
 	w.skirting_enabled = false
-	return add(structure, "wall", w, "Wall", at_plan(a))
+	return _made("wall", w, "Wall", a)
 
-func add_floor(structure: Node3D, rect: Rect2) -> Node3D:
+static func make_floor(rect: Rect2) -> Dictionary:
 	var f: Node3D = FloorZone.new()
 	var h := rect.size * 0.5
 	f.polygon = PackedVector2Array([Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)])
 	f.floor_thickness = 0.15
-	return add(structure, "floor", f, "Floor", at_plan(rect.get_center()))
+	return _made("floor", f, "Floor", rect.get_center())
 
-func add_column(structure: Node3D, p: Vector2) -> Node3D:
-	return add(structure, "column", Column.new(), "Column", at_plan(p))
+static func make_column(p: Vector2) -> Dictionary:
+	return _made("column", Column.new(), "Column", p)
 
-func add_arch(structure: Node3D, a: Vector2, b: Vector2) -> Node3D:
+static func make_arch(a: Vector2, b: Vector2) -> Dictionary:
 	var arch: Node3D = Arch.new()
 	arch.end_point = Vector3(b.x - a.x, 0, b.y - a.y)
 	arch.rise = clampf(a.distance_to(b) * 0.55, 0.2, 6.0)
-	return add(structure, "arch", arch, "Arch", at_plan(a))
+	return _made("arch", arch, "Arch", a)
 
-func add_colonnade(structure: Node3D, a: Vector2, b: Vector2) -> Node3D:
+static func make_colonnade(a: Vector2, b: Vector2) -> Dictionary:
 	var c: Node3D = Colonnade.new()
 	c.end_point = Vector3(b.x - a.x, 0, b.y - a.y)
 	c.bays = maxi(1, roundi(a.distance_to(b) / 2.5))
-	return add(structure, "colonnade", c, "Colonnade", at_plan(a))
+	return _made("colonnade", c, "Colonnade", a)
 
-func add_stair(structure: Node3D, a: Vector2, b: Vector2, rise := 3.0) -> Node3D:
+static func make_stair(a: Vector2, b: Vector2, rise := 3.0) -> Dictionary:
 	var s: Node3D = Stair.new()
 	s.start_point = Vector3.ZERO
 	s.end_point = Vector3(b.x - a.x, rise, b.y - a.y)
-	return add(structure, "stair", s, "Stair", at_plan(a))
+	return _made("stair", s, "Stair", a)
 
-func add_trigger(structure: Node3D, rect: Rect2) -> Node3D:
+static func make_trigger(rect: Rect2) -> Dictionary:
 	var t: Node3D = Trigger.new()
 	t.size = Vector3(maxf(0.5, rect.size.x), 2.2, maxf(0.5, rect.size.y))
-	return add(structure, "trigger", t, "Trigger", at_plan(rect.get_center()))
+	return _made("trigger", t, "Trigger", rect.get_center())
 
-func add_station(structure: Node3D, rect: Rect2) -> Node3D:
+static func make_station(rect: Rect2) -> Dictionary:
 	var s: Node3D = Station.new()
 	s.footprint = Vector2(maxf(0.2, rect.size.x), maxf(0.2, rect.size.y))
-	return add(structure, "station", s, "Station", at_plan(rect.get_center()))
+	return _made("station", s, "Station", rect.get_center())
 
-func add_mover(structure: Node3D, rect: Rect2) -> Node3D:
+static func make_mover(rect: Rect2) -> Dictionary:
 	var m: Node3D = Mover.new()
 	m.plan_size = Vector2(maxf(0.3, rect.size.x), maxf(0.3, rect.size.y))
-	return add(structure, "mover", m, "Mover", at_plan(rect.get_center()))
+	return _made("mover", m, "Mover", rect.get_center())
 
-func add_anchor(structure: Node3D, p: Vector2) -> Node3D:
+static func make_anchor(p: Vector2) -> Dictionary:
 	var a: Node3D = Anchor.new()
 	a.anchor_id = "anchor"
-	return add(structure, "anchor", a, "Anchor", at_plan(p))
+	return _made("anchor", a, "Anchor", p)
 
-func add_note(structure: Node3D, p: Vector2, title := "注释") -> Node3D:
+static func make_note(p: Vector2, title := "注释") -> Dictionary:
 	var n: Node3D = Note.new()
 	n.title = title
-	return add(structure, "note", n, "Note", at_plan(p))
+	return _made("note", n, "Note", p)
+
+## Put a made piece into the structure (one undo step).
+func place(structure: Node3D, made: Dictionary) -> Node3D:
+	return add(structure, made.kind, made.node, made.title, made.at)
+
+func add_wall(structure: Node3D, a: Vector2, b: Vector2, height := 2.75, thickness := 0.15) -> Node3D:
+	return place(structure, make_wall(a, b, height, thickness))
+
+func add_floor(structure: Node3D, rect: Rect2) -> Node3D:
+	return place(structure, make_floor(rect))
+
+func add_column(structure: Node3D, p: Vector2) -> Node3D:
+	return place(structure, make_column(p))
+
+func add_arch(structure: Node3D, a: Vector2, b: Vector2) -> Node3D:
+	return place(structure, make_arch(a, b))
+
+func add_colonnade(structure: Node3D, a: Vector2, b: Vector2) -> Node3D:
+	return place(structure, make_colonnade(a, b))
+
+func add_stair(structure: Node3D, a: Vector2, b: Vector2, rise := 3.0) -> Node3D:
+	return place(structure, make_stair(a, b, rise))
+
+func add_trigger(structure: Node3D, rect: Rect2) -> Node3D:
+	return place(structure, make_trigger(rect))
+
+func add_station(structure: Node3D, rect: Rect2) -> Node3D:
+	return place(structure, make_station(rect))
+
+func add_mover(structure: Node3D, rect: Rect2) -> Node3D:
+	return place(structure, make_mover(rect))
+
+func add_anchor(structure: Node3D, p: Vector2) -> Node3D:
+	return place(structure, make_anchor(p))
+
+func add_note(structure: Node3D, p: Vector2, title := "注释") -> Node3D:
+	return place(structure, make_note(p, title))
 
 ## Wrap authored nodes into a new StructureAssembly3D at their centre (one undo step).
 func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
@@ -296,7 +372,7 @@ func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
 	centre /= float(nodes.size())
 	centre.y = 0.0
 	var ur := undo()
-	ur.create_action("组合为结构组", UndoRedo.MERGE_DISABLE, scene_root())
+	ur.create_action("把%s组合为结构组" % describe(nodes), UndoRedo.MERGE_DISABLE, scene_root())
 	var parent := _group_in(structure, "Structure", ur)
 	var assembly: Node3D = Assembly.new()
 	assembly.name = "Assembly"

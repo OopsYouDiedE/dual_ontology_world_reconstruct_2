@@ -26,6 +26,25 @@ const Gizmo := preload("res://addons/archbuilder/structure_gizmo.gd")
 const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
 const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
+const UiCapture := preload("res://addons/archbuilder/ui_capture.gd")
+const AddPreview := preload("res://addons/archbuilder/add_preview.gd")
+const SEGMENTS := ["结构", "机关与标记", "目录"]
+const STRUCTURE_TILES := [["墙", "wall"], ["地面", "floor"], ["楼梯", "stair"], ["柱", "column"], ["拱", "arch"], ["柱廊", "colonnade"]]
+const MARKER_TILES := [["触发器", "trigger"], ["移动体", "mover"], ["站位", "station"], ["锚点", "anchor"], ["注释", "note"]]
+const PLAN_TOOLS := ["wall", "floor", "stair", "column", "arch", "colonnade", "trigger", "mover", "station", "anchor", "note"]
+const STAT_NAMES := {"floors": "地面", "walls": "墙", "anchors": "锚点", "stations": "站位", "triggers": "触发器", "movers": "移动体"}
+## The shared catalog (catalog.json) is English / snake_case; the dock shows designer-facing Chinese.
+const CATEGORY_ZH := {"Walls": "墙", "Floors": "地面", "Stairs": "楼梯", "Railings": "栏杆", "Doors": "门", "Windows": "窗",
+	"Tables": "桌台", "Lighting": "灯具", "Chairs": "座椅", "Cabinets": "柜架", "Beds": "床", "Props": "道具与设备",
+	"Outdoor": "室外", "Mechanisms": "机关装置"}
+const LABEL_ZH := {"SmartWall3D": "智能墙", "SmartFloorZone3D": "智能地面", "SmartStair3D": "智能楼梯", "RecipeBookshelf": "书架",
+	"RecipeTable": "雕花长桌", "RecipeBench": "长凳", "RecipeReceptionDesk": "接待台", "RecipeBankerLamp": "银行家台灯",
+	"RecipeBed": "床", "RecipeStove": "炉灶", "RecipeWorkCounter": "工作台", "RecipeWashstand": "盥洗台", "RecipeScreen": "屏风",
+	"RecipeChalkboard": "黑板", "RecipeCrates": "木箱堆", "RecipeCrockeryShelf": "碗碟架", "RecipeLinenCabinet": "亚麻柜",
+	"RecipeKitchenHood": "厨房排烟罩", "RecipeMedicineCabinet": "药柜", "RecipeArchedWindow": "拱形窗", "RecipeRoundWindow": "圆窗",
+	"RecipeCagedLamp": "笼罩壁灯", "RecipeSchematic": "示意图板", "RecipeGothicLancetBay": "哥特尖拱窗龛", "RecipeGothicRoseWindow": "哥特玫瑰窗",
+	"RecipeFloorLamp": "落地灯", "RecipePottedPlant": "盆栽"}
+const MOUNT_ZH := {"ground": "落在地面上", "wall": "挂在墙上", "surface": "放在台面上", "opening": "嵌进墙上的洞口", "deck": "铺在地上", "run": "沿两点之间延伸"}
 ## The demo gallery: one numbered exhibit per piece type (see world/building/gallery/).
 const GALLERY := "res://world/building/gallery/StructureGallery.tscn"
 
@@ -33,10 +52,31 @@ var dock: Control
 var category: OptionButton
 var items: ItemList
 var search: LineEdit
-var info: Label
-var piece_card: PanelContainer
-var piece_title: Label
+var title_label: Label
+var stats_label: Label
+var selection_label: Label
+var footer_label: Label
+var where_label: Label
 var piece_text: Label
+var piece_fold: FoldableContainer
+var group_fold: FoldableContainer
+var empty_card: PanelContainer
+var body: VBoxContainer
+var plan_btn: Button
+var add_btn: Button
+var draw_btn: Button
+var group_btn: Button
+var save_btn: Button
+var segment_row: HBoxContainer
+var preview
+var segment_buttons: Array[Button] = []
+var panes: Array[Control] = []
+var tiles := {}
+var _tile_group := ButtonGroup.new()
+## What a click selected for adding: {kind, label[, entry]} or {}. Nothing is in the scene yet.
+var pending := {}
+var _ghost_token := 0
+var _dbl_added := {}
 var catalog: Dictionary
 var entries: Array = []
 var ops
@@ -59,7 +99,7 @@ func _enter_tree() -> void:
 	ops = Ops.new(self)
 	catalog = Components.load_catalog()
 	dock = _build_dock()
-	add_control_to_dock(DOCK_SLOT_LEFT_BR, dock)
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)  # beside the Inspector: the two plugin panels sit on opposite sides
 	gizmo = Gizmo.new(ops)
 	add_node_3d_gizmo_plugin(gizmo)
 	plan = PlanView.new()
@@ -76,6 +116,7 @@ func _enter_tree() -> void:
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	get_tree().node_added.connect(_on_node_added)
 	scene_changed.connect(func(root):
+		_set_pending({})
 		env.reset_scene()
 		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
 	_sweep.call_deferred()
@@ -101,6 +142,7 @@ func _exit_tree() -> void:
 		get_tree().node_added.disconnect(_on_node_added)
 	if gizmo:
 		remove_node_3d_gizmo_plugin(gizmo)
+	_clear_ghost()
 	if plan:
 		remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
 		plan.toolbar.queue_free()
@@ -340,113 +382,205 @@ func _on_selection_changed() -> void:
 
 # ── dock ──────────────────────────────────────────────────────────────────────
 
+func _px(v: float) -> int:
+	return roundi(v * EditorInterface.get_editor_scale())
+
 func _build_dock() -> Control:
+	var sc := EditorInterface.get_editor_scale()
 	var scroll := ScrollContainer.new()
 	scroll.name = "关卡结构"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.gui_input.connect(_on_dock_input)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, _px(4))
+	scroll.add_child(margin)
 	var root := VBoxContainer.new()
 	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.add_theme_constant_override("separation", 6)
-	scroll.add_child(root)
-	info = Label.new()
-	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info.theme_type_variation = "HintLabel"
-	root.add_child(info)
-	# Learn: the demo gallery (one exhibit per piece) and where the help lives.
-	var learn := HBoxContainer.new()
-	root.add_child(learn)
-	var gallery := Button.new()
-	gallery.text = "打开演示长廊"
-	gallery.tooltip_text = "打开 StructureGallery.tscn：每种构件一个编号展台，带说明牌和多种参数的样例。\n在编辑器里直接拖它们的手柄试；按 F6 运行可以走进去看触发器、移动体和参数演示。"
-	gallery.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gallery.pressed.connect(func():
-		if not ResourceLoader.exists(GALLERY):
-			notify("找不到演示长廊场景 %s。先运行 `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd` 重新生成。" % GALLERY, true)
-			return
-		EditorInterface.open_scene_from_path(GALLERY)
-		notify("已打开演示长廊：每个编号展台是一种构件，直接拖手柄试；F6 运行可走进去。"))
-	learn.add_child(gallery)
-	var plan_btn := Button.new()
-	plan_btn.text = "去 2D 平面"
+	root.add_theme_constant_override("separation", _px(6))
+	margin.add_child(root)
+
+	# 1. Title row: structure name, 2D tab, maintenance menu; then the counts.
+	var base_size := EditorInterface.get_base_control().get_theme_font_size("main_size", "EditorFonts")
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", _px(4))
+	root.add_child(head)
+	title_label = Label.new()
+	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_label.clip_text = true
+	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	title_label.add_theme_font_size_override("font_size", int((base_size if base_size > 0 else 14 * sc) * 1.25))
+	title_label.add_theme_font_override("font", EditorInterface.get_base_control().get_theme_font("bold", "EditorFonts"))
+	head.add_child(title_label)
+	plan_btn = Button.new()
+	plan_btn.text = "2D 平面"
 	plan_btn.tooltip_text = "切到 2D 标签，在平面图上画和拖（F1 开关帮助卡，Home 适配视图）"
-	plan_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	plan_btn.pressed.connect(func():
-		EditorInterface.set_main_screen_editor("2D")
-		plan.refresh()
-		plan.frame_view.call_deferred(true))
-	learn.add_child(plan_btn)
-	# Selected piece: what it is and how to edit it (same text as the 2D help card).
-	piece_card = PanelContainer.new()
-	var card_box := VBoxContainer.new()
-	piece_card.add_child(card_box)
-	piece_title = Label.new()
-	piece_title.add_theme_color_override("font_color", Color(1.0, 0.7, 0.28))
-	card_box.add_child(piece_title)
+	plan_btn.pressed.connect(_open_plan)
+	head.add_child(plan_btn)
+	var more := MenuButton.new()
+	more.text = "⋯"
+	more.tooltip_text = "演示长廊、重建结构、新建结构根"
+	var popup := more.get_popup()
+	popup.add_item("打开演示长廊", 0)
+	popup.add_item("重建结构", 1)
+	popup.add_item("新建结构根", 2)
+	popup.set_item_tooltip(0, "打开 StructureGallery.tscn：每种构件一个编号展台，带说明牌和多种参数的样例。\n按 F6 运行可以走进去看触发器、移动体和参数演示。")
+	popup.set_item_tooltip(1, "把所有构件的网格、碰撞和摘要从参数重新生成一遍（手改过的生成物会被覆盖）。画面看起来不对时用。")
+	popup.id_pressed.connect(_on_menu)
+	head.add_child(more)
+	stats_label = Label.new()
+	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stats_label.theme_type_variation = "HintLabel"
+	stats_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	root.add_child(stats_label)
+
+	# Empty state.
+	empty_card = PanelContainer.new()
+	empty_card.add_theme_stylebox_override("panel", ToolTheme.box(ToolTheme.PANEL, _px(6), Vector4(_px(10), _px(10), _px(10), _px(10)), 1))
+	var empty_box := VBoxContainer.new()
+	empty_box.add_theme_constant_override("separation", _px(8))
+	empty_card.add_child(empty_box)
+	var empty_text := Label.new()
+	empty_text.text = "这个场景里还没有关卡结构。新建一个结构根，就能添加墙、地面和家具，并在 2D 标签里画平面。"
+	empty_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	empty_box.add_child(empty_text)
+	var empty_btn := Button.new()
+	empty_btn.text = "新建结构根"
+	_style_primary(empty_btn)
+	empty_btn.pressed.connect(_add_structure_root)
+	empty_box.add_child(empty_btn)
+	root.add_child(empty_card)
+
+	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", _px(6))
+	root.add_child(body)
+
+	# 2. Selection row; how to edit the selected piece is folded away.
+	selection_label = Label.new()
+	selection_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_child(selection_label)
+	var help_box := _fold(body, "怎么改它", false)
+	piece_fold = help_box.get_parent()
 	piece_text = Label.new()
 	piece_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	piece_text.custom_minimum_size = Vector2(200, 0)
-	card_box.add_child(piece_text)
-	piece_card.hide()
-	root.add_child(piece_card)
-	_section(root, "添加构件（也可在 2D 标签里直接画）")
-	var grid := GridContainer.new()
-	grid.columns = 3
-	root.add_child(grid)
-	for spec in [["墙", "wall"], ["地面", "floor"], ["楼梯", "stair"], ["柱", "column"], ["拱", "arch"], ["柱廊", "colonnade"],
-			["触发器", "trigger"], ["移动体", "mover"], ["站位", "station"], ["锚点", "anchor"], ["注释", "note"]]:
-		var b := Button.new()
-		b.text = "+ " + spec[0]
-		b.tooltip_text = Help.text(spec[1])
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.pressed.connect(_add_kind.bind(spec[1]))
-		grid.add_child(b)
-	var row := HBoxContainer.new()
-	root.add_child(row)
-	var rebuild := Button.new()
-	rebuild.text = "重建结构"
-	rebuild.tooltip_text = "把当前结构里所有构件的网格、碰撞和摘要从参数重新生成一遍（手改过的生成物会被覆盖）。画面看起来不对时用。"
-	rebuild.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rebuild.pressed.connect(func():
-		var s := _structure()
-		if s == null:
-			notify("没有可重建的结构：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
-			return
-		s.rebuild_all()
-		_update_info()
-		notify("已重建结构「%s」。" % s.name))
-	row.add_child(rebuild)
-	var new_root := Button.new()
-	new_root.text = "新建结构根"
-	new_root.tooltip_text = "在当前场景新建 LevelStructure3D"
-	new_root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	new_root.pressed.connect(_add_structure_root)
-	row.add_child(new_root)
-	var group_fold := _fold(root, "组合结构", true)
+	piece_text.add_theme_color_override("font_color", ToolTheme.MUTED)
+	help_box.add_child(piece_text)
+	piece_fold.hide()
+
+	# 3. Add area: three tabs, a preview, where it will land, the one primary button.
+	body.add_child(HSeparator.new())
+	segment_row = HBoxContainer.new()
+	segment_row.add_theme_constant_override("separation", 0)
+	body.add_child(segment_row)
+	var seg_group := ButtonGroup.new()
+	for i in SEGMENTS.size():
+		var sb := Button.new()
+		sb.text = SEGMENTS[i]
+		sb.toggle_mode = true
+		sb.button_group = seg_group
+		sb.clip_text = true
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.size_flags_stretch_ratio = 1.6 if i == 1 else 1.0
+		sb.button_pressed = i == 0
+		_style_toggle(sb)
+		sb.pressed.connect(_set_segment.bind(i))
+		segment_row.add_child(sb)
+		segment_buttons.append(sb)
+	_tile_group.allow_unpress = true
+	for specs in [STRUCTURE_TILES, MARKER_TILES]:
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", _px(4))
+		grid.add_theme_constant_override("v_separation", _px(4))
+		for spec in specs:
+			grid.add_child(_make_tile(spec[0], spec[1]))
+		body.add_child(grid)
+		panes.append(grid)
+	var catalog_box := VBoxContainer.new()
+	catalog_box.add_theme_constant_override("separation", _px(4))
+	body.add_child(catalog_box)
+	panes.append(catalog_box)
+	search = LineEdit.new()
+	search.placeholder_text = "搜索构件…"
+	search.clear_button_enabled = true
+	search.text_changed.connect(func(_t): _refresh())
+	catalog_box.add_child(search)
+	category = OptionButton.new()
+	category.clip_text = true
+	for key in catalog.get("categories", {}):
+		var has_items := false
+		for entry in catalog.get("items", []):
+			has_items = has_items or entry.category == key
+		if not has_items:
+			continue  # an empty category would only show an empty list
+		category.add_item(str(CATEGORY_ZH.get(key, catalog.categories[key])))
+		category.set_item_metadata(category.item_count - 1, key)
+	category.item_selected.connect(func(_i): _refresh())
+	catalog_box.add_child(category)
+	items = ItemList.new()
+	items.custom_minimum_size = Vector2(0, _px(130))
+	items.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	items.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	items.item_selected.connect(_on_catalog_selected)
+	items.item_activated.connect(func(_i): _add_pending())
+	var chosen := ToolTheme.box(Color("565f75"), _px(4), Vector4(_px(6), _px(2), _px(6), _px(2)), maxi(2, _px(2)), Color("f2f4f8"))
+	items.add_theme_stylebox_override("selected", chosen)
+	items.add_theme_stylebox_override("selected_focus", chosen)
+	items.add_theme_color_override("font_selected_color", Color.WHITE)
+	catalog_box.add_child(items)
+
+	preview = AddPreview.new()
+	body.add_child(preview)
+	where_label = Label.new()
+	where_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	where_label.add_theme_color_override("font_color", ToolTheme.MUTED)
+	body.add_child(where_label)
+	var add_row := HBoxContainer.new()
+	add_row.add_theme_constant_override("separation", _px(4))
+	body.add_child(add_row)
+	add_btn = Button.new()
+	add_btn.text = "添加到场景"
+	add_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_btn.custom_minimum_size = Vector2(0, _px(30))
+	_style_primary(add_btn)
+	add_btn.pressed.connect(_add_pending)
+	add_row.add_child(add_btn)
+	draw_btn = Button.new()
+	draw_btn.text = "去 2D 里画"
+	draw_btn.flat = true
+	draw_btn.pressed.connect(_draw_in_2d)
+	add_row.add_child(draw_btn)
+
+	# 4. Grouping (folded unless it applies).
+	var group_box := _fold(body, "组合结构", false)
+	group_fold = group_box.get_parent()
 	var group_row := HBoxContainer.new()
-	group_fold.add_child(group_row)
-	var group_btn := Button.new()
+	group_box.add_child(group_row)
+	group_btn = Button.new()
 	group_btn.text = "组合选中"
-	group_btn.tooltip_text = "把选中的构件放进一个新的 StructureAssembly3D"
 	group_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	group_btn.pressed.connect(_group_selection)
 	group_row.add_child(group_btn)
-	var save_btn := Button.new()
+	save_btn = Button.new()
 	save_btn.text = "存为组件场景"
-	save_btn.tooltip_text = "把选中的结构组存成 world/assemblies/<名字>.tscn，并换成它的实例"
 	save_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	save_btn.pressed.connect(_save_assembly)
 	group_row.add_child(save_btn)
 	assembly_box = VBoxContainer.new()
-	group_fold.add_child(assembly_box)
+	group_box.add_child(assembly_box)
 	var hint := Label.new()
 	hint.text = "暴露参数：成员 + 属性 → 结构组检视器里的「参数/名字」；同名参数一起驱动"
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.theme_type_variation = "HintLabel"
 	assembly_box.add_child(hint)
 	bind_member = OptionButton.new()
+	bind_member.clip_text = true
 	bind_member.item_selected.connect(func(_i): _fill_properties())
 	assembly_box.add_child(bind_member)
 	bind_property = OptionButton.new()
+	bind_property.clip_text = true
 	assembly_box.add_child(bind_property)
 	var bind_row := HBoxContainer.new()
 	assembly_box.add_child(bind_row)
@@ -459,64 +593,249 @@ func _build_dock() -> Control:
 	bind_btn.pressed.connect(_expose_param)
 	bind_row.add_child(bind_btn)
 	bind_list = ItemList.new()
-	bind_list.custom_minimum_size = Vector2(0, 70)
+	bind_list.custom_minimum_size = Vector2(0, _px(70))
 	bind_list.item_activated.connect(_unexpose_param)
 	bind_list.tooltip_text = "双击删除一个参数"
 	assembly_box.add_child(bind_list)
 	assembly_box.hide()
-	var catalog_fold := _fold(root, "目录构件（家具、灯具、门…）", false)
-	search = LineEdit.new()
-	search.placeholder_text = "搜索构件…"
-	search.clear_button_enabled = true
-	search.text_changed.connect(func(_t): _refresh())
-	catalog_fold.add_child(search)
-	category = OptionButton.new()
-	for key in catalog.get("categories", {}):
-		category.add_item(str(catalog.categories[key]))
-		category.set_item_metadata(category.item_count - 1, key)
-	category.item_selected.connect(func(_i): _refresh())
-	catalog_fold.add_child(category)
-	items = ItemList.new()
-	items.custom_minimum_size = Vector2(220, 200)
-	items.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	items.item_activated.connect(func(_i): _add_component())
-	catalog_fold.add_child(items)
-	var add := Button.new()
-	add.text = "添加到结构（双击列表项也可以）"
-	add.theme_type_variation = "PrimaryButton"
-	add.pressed.connect(_add_component)
-	catalog_fold.add_child(add)
+
+	# 5. Footer.
+	footer_label = Label.new()
+	footer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer_label.theme_type_variation = "HintLabel"
+	body.add_child(footer_label)
+	_set_segment(0)
 	return scroll
 
-## A foldable section; returns the box its controls go in.
+## A foldable section; returns the box its controls go in (its parent is the FoldableContainer).
 func _fold(parent: Control, title: String, open: bool) -> VBoxContainer:
 	var fold := FoldableContainer.new()
 	fold.title = title
 	fold.folded = not open
 	parent.add_child(fold)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 6)
+	box.add_theme_constant_override("separation", _px(6))
 	fold.add_child(box)
 	return box
 
-func _section(parent: Control, text: String) -> void:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_color_override("font_color", ToolTheme.MUTED)
-	parent.add_child(l)
+## The only accent-coloured button of the dock (the editor theme has no PrimaryButton variation here).
+func _style_primary(b: Button) -> void:
+	var m := Vector4(_px(10), _px(5), _px(10), _px(5))
+	b.add_theme_stylebox_override("normal", ToolTheme.box(ToolTheme.ACCENT, _px(5), m))
+	b.add_theme_stylebox_override("hover", ToolTheme.box(ToolTheme.ACCENT_HOVER, _px(5), m))
+	b.add_theme_stylebox_override("pressed", ToolTheme.box(ToolTheme.ACCENT.darkened(0.15), _px(5), m))
+	b.add_theme_stylebox_override("focus", ToolTheme.box(Color(0, 0, 0, 0), _px(5), m, 1, Color.WHITE))
+	b.add_theme_stylebox_override("disabled", ToolTheme.box(Color(0, 0, 0, 0), _px(5), m, 1, ToolTheme.BORDER))
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, Color.WHITE)
+	b.add_theme_color_override("font_disabled_color", ToolTheme.MUTED.darkened(0.15))
+
+func _make_tile(label: String, kind: String) -> Button:
+	var b := Button.new()
+	b.text = label
+	b.toggle_mode = true
+	b.button_group = _tile_group
+	b.clip_text = true
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size = Vector2(0, _px(28))
+	_style_toggle(b)
+	b.tooltip_text = "%s\n单击：预览；双击：直接添加；再点一次或按 Esc：取消。" % Help.of(kind).what
+	b.toggled.connect(func(on: bool):
+		if on and Time.get_ticks_msec() - int(_dbl_added.get(kind, -10000)) < 500:
+			# The release that ends a double-click add must not select the tile again.
+			b.set_pressed_no_signal(false)
+			return
+		if on:
+			_set_pending({"kind": kind, "label": label})
+		elif pending.get("kind", "") == kind:
+			_set_pending({}, false))
+	b.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT and ev.pressed and ev.double_click:
+			b.accept_event()
+			if pending.get("kind", "") != kind:
+				_set_pending({"kind": kind, "label": label}, false)
+			_dbl_added[kind] = Time.get_ticks_msec()
+			_add_pending())
+	tiles[kind] = b
+	return b
+
+func _on_menu(id: int) -> void:
+	match id:
+		0: _open_gallery()
+		1: _rebuild_structure()
+		2: _add_structure_root()
+
+## Designer-facing name of a catalog piece by id (used by the History names).
+func component_label(id: String) -> String:
+	return str(LABEL_ZH.get(id, id))
+
+static func entry_label(entry: Dictionary) -> String:
+	return str(LABEL_ZH.get(str(entry.get("id", "")), entry.get("label", "")))
+
+## One line for a designer: what kind of piece, where it sits, whether its parameters can be tuned.
+static func entry_note(entry: Dictionary) -> String:
+	var parts := PackedStringArray([str(CATEGORY_ZH.get(str(entry.get("category", "")), "构件"))])
+	var mount := str(MOUNT_ZH.get(str(entry.get("mount", "")), ""))
+	if mount != "":
+		parts.append(mount)
+	var line := "，".join(parts) + "。"
+	if entry.get("parametric", false):
+		line += "添加后可在检视器里改尺寸和样式。"
+	if not entry.get("interaction", {}).is_empty():
+		line += "带可交互热点。"
+	return line
+
+## Toggle buttons: the chosen one must be unmistakable (light fill, thick light border, bold white text);
+## the accent colour stays reserved for the one primary button.
+func _style_toggle(b: Button) -> void:
+	var m := Vector4(_px(8), _px(4), _px(8), _px(4))
+	var on := ToolTheme.box(Color("565f75"), _px(5), m, maxi(2, _px(2)), Color("f2f4f8"))
+	b.add_theme_stylebox_override("pressed", on)
+	b.add_theme_stylebox_override("hover_pressed", on)
+	for c in ["font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(c, Color.WHITE)
+
+func _set_segment(index: int) -> void:
+	for i in panes.size():
+		panes[i].visible = i == index
+	for i in segment_buttons.size():
+		segment_buttons[i].set_pressed_no_signal(i == index)
+	_set_pending({})
+
+## Esc cancels the pending piece. A focused button takes key events itself (they do not bubble to the
+## dock), so this listens for the unhandled key while focus sits anywhere inside the dock.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if pending.is_empty() or not (event is InputEventKey) or not event.pressed or event.keycode != KEY_ESCAPE:
+		return
+	var owner_control := get_viewport().gui_get_focus_owner() if get_viewport() != null else null
+	if dock != null and owner_control != null and dock.is_ancestor_of(owner_control):
+		_set_pending({})
+		get_viewport().set_input_as_handled()
+
+func _on_dock_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and not pending.is_empty():
+		_set_pending({})
+		dock.accept_event()
+
+func _on_catalog_selected(index: int) -> void:
+	if index >= 0 and index < entries.size():
+		_set_pending({"kind": "component", "entry": entries[index], "label": entry_label(entries[index])}, false)
+
+# ── pending piece: preview, landing point, 2D ghost ───────────────────────────
+
+## `p` = {kind, label[, entry]} or {} for none. Single click only previews; nothing enters the scene.
+func _set_pending(p: Dictionary, sync_controls := true) -> void:
+	pending = p
+	if preview == null:
+		return
+	if p.is_empty():
+		preview.clear()
+		if sync_controls:
+			var pressed := _tile_group.get_pressed_button()
+			if pressed != null:
+				pressed.set_pressed_no_signal(false)
+			if items != null:
+				items.deselect_all()
+	else:
+		var node: Node3D = null
+		var what := ""
+		if p.has("entry"):
+			node = Components.create_entry(p.entry)
+			what = entry_note(p.entry)
+		else:
+			node = Ops.make(p.kind, Vector2.ZERO).get("node")
+			what = Help.of(p.kind).what
+		preview.show_subject(node, str(p.label), what)
+	_update_landing()
+	_settle_ghost()
+
+## Meshes of catalog pieces appear a few frames after the node is built; the footprint follows.
+func _settle_ghost() -> void:
+	_ghost_token += 1
+	var token := _ghost_token
+	for i in 14:
+		await get_tree().process_frame
+		if token != _ghost_token or not is_inside_tree():
+			return
+	_update_landing()
+
+## Selected piece the next one lands beside, if any.
+func _spawn_anchor(s: Node3D) -> Node3D:
+	for n in EditorInterface.get_selection().get_selected_nodes():
+		if n is Node3D and n != s and s.is_ancestor_of(n):
+			return n
+	return null
+
+func _update_landing() -> void:
+	if where_label == null:
+		return
+	var s := _structure()
+	var has := not pending.is_empty()
+	add_btn.disabled = not has or s == null
+	add_btn.tooltip_text = "把预览的这一件放进场景（可用 Ctrl+Z 撤销）。" if has else "先在上面选一项：单击会在预览框里显示它，这里才能添加。"
+	draw_btn.disabled = not has or not PLAN_TOOLS.has(str(pending.get("kind", "")))
+	draw_btn.tooltip_text = "切到 2D 标签，用对应的绘制工具直接画出来。" if not draw_btn.disabled else "只有墙、地面、楼梯、柱、拱、柱廊、触发器、移动体、站位、锚点、注释有 2D 绘制工具。"
+	if s == null or not has:
+		where_label.text = "还没选要加的东西：单击上面的一项预览它，再点「添加到场景」。" if s != null else "没有结构根，先新建一个。"
+		if plan != null:
+			plan.set_ghost(PackedVector2Array())
+		return
+	var c := _spawn_point(s)
+	var near := _spawn_anchor(s)
+	var at := "X %.2f · Z %.2f" % [c.x, c.y]
+	where_label.text = "将放在：选中的 %s旁（%s）" % [Ops.describe([near]), at] if near != null else "将放在：地块中央（%s）" % at
+	if plan != null:
+		var out := PackedVector2Array()
+		for pt in preview.outline():
+			out.append(pt + c)
+		plan.set_ghost(out, str(pending.label))
+
+func _clear_ghost() -> void:
+	if plan != null:
+		plan.set_ghost(PackedVector2Array())
+
+func _open_plan() -> void:
+	EditorInterface.set_main_screen_editor("2D")
+	plan.refresh()
+	plan.frame_view.call_deferred(true)
+
+func _draw_in_2d() -> void:
+	var kind := str(pending.get("kind", ""))
+	if not PLAN_TOOLS.has(kind):
+		return
+	plan.set_tool(kind)
+	_open_plan()
+
+func _open_gallery() -> void:
+	if not ResourceLoader.exists(GALLERY):
+		notify("找不到演示长廊场景 %s。先运行 `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd` 重新生成。" % GALLERY, true)
+		return
+	EditorInterface.open_scene_from_path(GALLERY)
+	notify("已打开演示长廊：每个编号展台是一种构件，直接拖手柄试；F6 运行可走进去。")
+
+func _rebuild_structure() -> void:
+	var s := _structure()
+	if s == null:
+		notify("没有可重建的结构：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
+		return
+	s.rebuild_all()
+	_update_info()
+	notify("已重建结构「%s」。" % s.name)
 
 func _refresh() -> void:
 	if items == null:
 		return
+	if pending.has("entry"):
+		_set_pending({})
 	items.clear()
 	entries.clear()
 	var query := search.text.strip_edges().to_lower()
 	var key = category.get_item_metadata(category.selected) if category.item_count > 0 else null
 	for entry in catalog.get("items", []):
-		var hit: bool = (query in str(entry.label).to_lower() or query in str(entry.id).to_lower()) if query != "" else entry.category == key
+		var hit: bool = (query in str(entry.label).to_lower() or query in entry_label(entry).to_lower() or query in str(entry.id).to_lower()) if query != "" else entry.category == key
 		if hit:
 			entries.append(entry)
-			var row := items.add_item(str(entry.label))
+			var row := items.add_item(entry_label(entry))
 			items.set_item_tooltip(row, Components.production_note(entry))
 
 ## Selection changes are frequent: the dock text refreshes at most once per idle frame and
@@ -528,47 +847,74 @@ func _schedule_info() -> void:
 
 func _update_info() -> void:
 	_info_pending = false
-	if info == null:
+	if title_label == null:
 		return
 	var s := _structure()
+	empty_card.visible = s == null
+	body.visible = s != null
+	plan_btn.disabled = s == null
 	if s == null:
-		info.text = "打开一个含 LevelStructure3D 的关卡场景，或点「新建结构根」。切到 2D 标签可在平面图上拖拽、吸附和绘制。"
-	else:
-		if s.summary == "":
-			s.refresh_summary()
-		var grid: float = s.editor_grid if "editor_grid" in s else 0.25
-		info.text = "%s\n%s\n%s\n网格 %.2f m · 拖动时按住 Alt = 不吸附" % [s.name, s.summary, _selection_summary(), grid]
-	_update_piece_card()
-	_update_assembly_panel()
-
-func _selection_summary() -> String:
+		title_label.text = "关卡结构"
+		stats_label.text = "未找到结构根"
+		stats_label.tooltip_text = ""
+		if not pending.is_empty():
+			_set_pending({})
+		_clear_ghost()
+		return
+	if s.summary == "":
+		s.refresh_summary()
+	title_label.text = str(s.name)
+	title_label.tooltip_text = str(s.name)
+	stats_label.text = _stats_text(s.summary)
+	stats_label.tooltip_text = _stats_detail(s.summary)
+	var grid: float = s.editor_grid if "editor_grid" in s else 0.25
+	footer_label.text = "网格 %.2f m · 拖动时按住 Alt = 不吸附" % grid
 	var sel: Array = EditorInterface.get_selection().get_selected_nodes()
-	var counts := {}
-	for n in sel:
-		var label: String = "结构根" if n is LevelStructure3D else Help.of(Help.kind_of(n)).name.get_slice(" ", 0)
-		counts[label] = int(counts.get(label, 0)) + 1
-	if counts.is_empty():
-		return "已选 0 个"
-	var parts := PackedStringArray()
-	for k in counts:
-		parts.append("%s×%d" % [k, counts[k]])
-	return "已选 %d 个：%s" % [sel.size(), "、".join(parts)]
+	selection_label.text = "未选中构件" if sel.is_empty() else ("已选 1 个：" + Ops.describe(sel) if sel.size() == 1 else "已选 %d 个构件" % sel.size())
+	_update_piece_card()
+	_update_group(s, sel)
+	_update_assembly_panel()
+	_update_landing()
 
-## The selected piece's help (one piece selected inside a structure).
+func _stats_text(summary: String) -> String:
+	var parts := PackedStringArray()
+	var re := RegEx.create_from_string("(\\d+) (floors|walls|anchors|stations|triggers|movers)")
+	for m in re.search_all(summary):
+		if int(m.get_string(1)) > 0:
+			parts.append("%s %s" % [m.get_string(1), STAT_NAMES[m.get_string(2)]])
+	return " · ".join(parts) if not parts.is_empty() else "空结构"
+
+func _stats_detail(summary: String) -> String:
+	var m := RegEx.create_from_string("(\\d+) walkable cells · (\\d+) wall edges · (\\d+) lot objects").search(summary)
+	if m == null:
+		return summary
+	return "可走格子 %s · 墙边 %s · 关卡物件 %s" % [m.get_string(1), m.get_string(2), m.get_string(3)]
+
+## The selected piece's help (one piece selected inside a structure), folded by default.
 func _update_piece_card() -> void:
 	var sel: Array = EditorInterface.get_selection().get_selected_nodes()
 	var node: Node = sel[0] if sel.size() == 1 else null
 	if node == null or node is LevelStructure3D or not (node is Node3D) or _structure() == null:
-		piece_card.hide()
+		piece_fold.hide()
 		return
 	var h := Help.of(Help.kind_of(node))
-	piece_title.text = "%s · %s" % [h.name, node.name]
+	piece_fold.title = "怎么改它 · %s" % h.name.get_slice(" ", 0)
 	var lines := PackedStringArray([h.what])
 	for line in h.handles + h.keys:
 		lines.append("· " + line)
 	lines.append("检视器：" + "、".join(h.params))
 	piece_text.text = "\n".join(lines)
-	piece_card.show()
+	piece_fold.show()
+
+func _update_group(s: Node, sel: Array) -> void:
+	var members: Array = sel.filter(func(n): return n is Node3D and n != s and s.is_ancestor_of(n))
+	var assembly := _selected_assembly()
+	group_fold.folded = not (members.size() >= 2 or assembly != null)
+	group_btn.disabled = members.is_empty()
+	group_btn.tooltip_text = "把选中的构件放进一个新的 StructureAssembly3D（Ctrl+Z 可撤销）。" if not members.is_empty() else "先在场景树或 2D 平面里选中结构内的构件（Shift 多选；结构根本身不能组合）。"
+	var can_save := assembly != null and assembly != _scene_root() and assembly.get_parent() != null
+	save_btn.disabled = not can_save
+	save_btn.tooltip_text = "把选中的结构组存成 world/assemblies/<名字>.tscn，并换成它的实例。" if can_save else "先选中一个结构组（可用「组合选中」生成；场景根节点本身不能原地替换）。"
 
 # ── structure helpers ─────────────────────────────────────────────────────────
 
@@ -590,25 +936,27 @@ func _structure() -> Node:
 	var found := root.find_children("*", "LevelStructure3D", true, true)
 	return found[0] if not found.is_empty() else null
 
-func _add_kind(kind: String) -> void:
+## Add what the preview shows; a fresh node from the same factory as the preview's.
+func _add_pending() -> void:
+	if pending.is_empty():
+		notify("还没选要添加的构件：单击一个磁贴或目录项，在预览里确认后再添加。", true)
+		return
 	var s := _structure()
 	if s == null:
 		notify("没有结构根，无法添加构件：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
 		return
 	var c := _spawn_point(s)
 	var made: Node3D
-	match kind:
-		"wall": made = ops.add_wall(s, c, c + Vector2(4, 0))
-		"floor": made = ops.add_floor(s, Rect2(c - Vector2(2, 2), Vector2(4, 4)))
-		"column": made = ops.add_column(s, c)
-		"arch": made = ops.add_arch(s, c, c + Vector2(3, 0))
-		"colonnade": made = ops.add_colonnade(s, c, c + Vector2(7.5, 0))
-		"stair": made = ops.add_stair(s, c, c + Vector2(4, 0))
-		"trigger": made = ops.add_trigger(s, Rect2(c - Vector2.ONE, Vector2(2, 2)))
-		"mover": made = ops.add_mover(s, Rect2(c - Vector2(1, 0.2), Vector2(2, 0.4)))
-		"station": made = ops.add_station(s, Rect2(c - Vector2(0.5, 0.5), Vector2.ONE))
-		"anchor": made = ops.add_anchor(s, c)
-		"note": made = ops.add_note(s, c)
+	if pending.has("entry"):
+		var entry: Dictionary = pending.entry
+		var instance := Components.create_entry(entry)
+		if instance == null:
+			notify("无法加载构件 %s（%s）：文件可能已被移动或脚本有错误，看输出面板，或改选别的构件。" % [entry_label(entry), str(entry.path).get_file()], true)
+			return
+		made = ops.add(s, "component", instance, str(entry.id), Ops.at_plan(c))
+	else:
+		made = ops.place(s, Ops.make(str(pending.kind), c))
+	_set_pending({})
 	_select(made)
 
 ## New pieces appear next to the selected node, else in the middle of the lot.
@@ -628,22 +976,6 @@ func _select(node: Node) -> void:
 	EditorInterface.edit_node(node)
 	_schedule_info()
 
-func _add_component() -> void:
-	var selected := items.get_selected_items()
-	if selected.is_empty():
-		notify("还没选构件：先在「目录构件」列表里点一项（可用搜索框过滤），再点添加。", true)
-		return
-	var s := _structure()
-	if s == null:
-		notify("没有结构根，无法添加构件：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
-		return
-	var entry: Dictionary = entries[selected[0]]
-	var instance := Components.create_entry(entry)
-	if instance == null:
-		notify("无法加载构件 %s（%s）：文件可能已被移动或脚本有错误，看输出面板，或改选别的构件。" % [entry.label, entry.path], true)
-		return
-	_select(ops.add(s, "component", instance, str(entry.id), Ops.at_plan(_spawn_point(s))))
-
 func _add_structure_root() -> void:
 	var root := _scene_root()
 	if root == null:
@@ -658,7 +990,7 @@ func _add_structure_root() -> void:
 		s.add_child(g)
 		groups.append(g)
 	var undo := get_undo_redo()
-	undo.create_action("新建关卡结构", UndoRedo.MERGE_DISABLE, root)
+	undo.create_action("新建%s" % Ops.describe([s]), UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(root, "add_child", s, true)
 	undo.add_do_method(s, "set_owner", root)
 	for g in groups:
@@ -713,7 +1045,7 @@ func _save_assembly() -> void:
 	var index := a.get_index()
 	var owned: Array = [a] + a.find_children("*", "", true, false).filter(func(n): return n.owner == root)
 	var undo := get_undo_redo()
-	undo.create_action("存为组件场景 %s" % path.get_file(), UndoRedo.MERGE_DISABLE, root)
+	undo.create_action("把%s存为组件场景「%s」" % [Ops.describe([a]), path.get_file()], UndoRedo.MERGE_DISABLE, root)
 	undo.add_do_method(parent, "remove_child", a)
 	undo.add_do_method(parent, "add_child", instance, true)
 	undo.add_do_method(parent, "move_child", instance, index)
@@ -783,7 +1115,7 @@ func _expose_param() -> void:
 		param = prop
 	var before := [Ops.snapshot(a)]
 	a.expose(param, member, prop)
-	ops.commit("暴露参数 %s" % param, [a], before)
+	ops.commit("给%s暴露参数「%s」" % [Ops.describe([a]), param], [a], before)
 	_update_assembly_panel()
 
 func _unexpose_param(index: int) -> void:
@@ -792,8 +1124,9 @@ func _unexpose_param(index: int) -> void:
 		notify("无法删除参数：当前没有选中结构组。", true)
 		return
 	var before := [Ops.snapshot(a)]
-	a.unexpose(str(bind_list.get_item_metadata(index)))
-	ops.commit("删除参数", [a], before)
+	var param := str(bind_list.get_item_metadata(index))
+	a.unexpose(param)
+	ops.commit("删除%s的参数「%s」" % [Ops.describe([a]), param], [a], before)
 	_update_assembly_panel()
 
 # ── real-window verification ──────────────────────────────────────────────────
@@ -899,6 +1232,17 @@ func _capture(spec: String) -> void:
 		for i in 20:
 			await get_tree().process_frame
 		report += " " + await _box_2d_test(out.get_basename() + "_drag.jpg")
+	elif view == "ui":
+		# Pictures of the plugin's own panels, state by state: <out base>_structure_NN_*.png
+		# and <out base>_env_NN_*.png.
+		var base := out.get_basename()
+		report += " ui_shots=%d" % ((await _tour_structure(base + "_structure")) + (await env.tour(base + "_env")))
+	elif view == "uicheck":
+		UiCapture.raise_dock(dock)
+		for i in 20:
+			await get_tree().process_frame
+		await _tour_checks(_structure(), dock as ScrollContainer)
+		await _tour_history(_structure())
 	elif view == "pick":
 		report += " " + await _pick_test(vp3)
 	# Swap tab timing: switch away and back (was ~0.9 s per switch before the queue fix).
@@ -917,6 +1261,118 @@ func _capture(spec: String) -> void:
 	var err := img.save_jpg(ProjectSettings.globalize_path(out), 0.86)
 	print("ARCHBUILDER_EDITOR_CAPTURE %s %s %s" % [out, error_string(err), report])
 	get_tree().quit()
+
+## The "关卡结构" dock in each state worth looking at; returns how many pictures were saved.
+func _tour_structure(base: String) -> int:
+	var shots := 0
+	var sel_before: Array = EditorInterface.get_selection().get_selected_nodes().duplicate()
+	var s := _structure()
+	var scroll := dock as ScrollContainer
+	UiCapture.raise_dock(dock)
+	for i in 20:
+		await get_tree().process_frame
+	if s != null:
+		# Real-input checks and the History names first: they need the editor untouched by the later shots.
+		await _tour_checks(s, scroll)
+		await _tour_history(s)
+		EditorInterface.get_selection().clear()
+		for n in sel_before:
+			if is_instance_valid(n):
+				EditorInterface.get_selection().add_node(n)
+		_update_info()
+		for i in 10:
+			await get_tree().process_frame
+	scroll.scroll_vertical = 0
+	await UiCapture.shot(dock, base + "_00_top.png")
+	shots += 1
+	if s == null:
+		await UiCapture.shot(dock, base + "_01_empty.png")
+		return shots + 1
+	# Structure tab: "wall" pending, the preview turning.
+	_set_segment(0)
+	tiles["wall"].button_pressed = true
+	for i in 45:
+		await get_tree().process_frame
+	await _tour_scroll_to(scroll, segment_row)
+	await UiCapture.shot(dock, base + "_01_pending_wall.png")
+	shots += 1
+	await _tour_scroll_to(scroll, add_btn, true)
+	await UiCapture.shot(dock, base + "_02_add_button.png")
+	shots += 1
+	# Markers tab: trigger.
+	_set_segment(1)
+	tiles["trigger"].button_pressed = true
+	for i in 45:
+		await get_tree().process_frame
+	await _tour_scroll_to(scroll, segment_row)
+	await UiCapture.shot(dock, base + "_03_pending_trigger.png")
+	shots += 1
+	# Catalog tab: a piece of furniture.
+	_set_segment(2)
+	for i in category.item_count:
+		if str(category.get_item_metadata(i)) == "Tables":
+			category.select(i)
+	_refresh()
+	if items.item_count > 0:
+		items.select(0)
+		_on_catalog_selected(0)
+	for i in 60:
+		await get_tree().process_frame
+	await _tour_scroll_to(scroll, segment_row)
+	await UiCapture.shot(dock, base + "_04_pending_catalog.png")
+	shots += 1
+	await _tour_scroll_to(scroll, add_btn, true)
+	await UiCapture.shot(dock, base + "_05_catalog_add.png")
+	shots += 1
+	# Two pieces selected: the grouping section opens.
+	_set_segment(0)
+	var two: Array = []
+	for n in s.find_children("*", "Node3D", true, true):
+		if LevelStructure3D.is_wall(n) and two.size() < 2:
+			two.append(n)
+	EditorInterface.get_selection().clear()
+	for n in two:
+		EditorInterface.get_selection().add_node(n)
+	_update_info()
+	for i in 20:
+		await get_tree().process_frame
+	await _tour_scroll_to(scroll, group_fold, true)
+	await UiCapture.shot(dock, base + "_06_group.png")
+	shots += 1
+	# 2D tab with a pending wall: the dashed footprint.
+	_set_segment(0)
+	tiles["wall"].button_pressed = true
+	for i in 10:
+		await get_tree().process_frame
+	_open_plan()
+	for i in 40:
+		await get_tree().process_frame
+	update_overlays()
+	print("TOUR_GHOST pending=%s ghost=%s label=%s outline=%s" % [str(pending.get("kind", "")), str(plan.ghost), plan.ghost_label, str(preview.outline())])
+	await UiCapture.shot(EditorInterface.get_base_control(), base + "_07_2d_ghost.png")
+	shots += 1
+	shots += await _tour_kinds(scroll, base)
+	shots += await _tour_narrow(scroll, base)
+	# Back to how it was.
+	_set_segment(0)
+	EditorInterface.set_main_screen_editor("3D")
+	EditorInterface.get_selection().clear()
+	for n in sel_before:
+		if is_instance_valid(n):
+			EditorInterface.get_selection().add_node(n)
+	_update_info()
+	for i in 10:
+		await get_tree().process_frame
+	return shots
+
+## Scroll the dock so `target` is at the top, or (bottom) at the bottom edge of the visible area.
+func _tour_scroll_to(scroll: ScrollContainer, target: Control, bottom := false) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	if bottom:
+		scroll.ensure_control_visible(target)
+	else:
+		UiCapture.scroll_to(scroll, target)
 
 ## Click a piece's plan outline in the 2D tab like a user and report the selection.
 func _pick_2d_test(piece_name: String) -> String:
@@ -1091,3 +1547,417 @@ func _frame_editor_camera(scene: String) -> void:
 	two["ofs"] = box2.get_center() * PlanView.PX - Vector2(620, 250) / z
 	state.set_value("editor_states", "2D", two)
 	state.save(file)
+
+# ── acceptance tour: previews of every piece, narrow dock, real-input checks, undo names ──
+
+## One preview picture per plan kind and per sample catalog piece, with its size reading and fit.
+func _tour_kinds(scroll: ScrollContainer, base: String) -> int:
+	var shots := 0
+	var jobs: Array = []
+	for t in STRUCTURE_TILES:
+		jobs.append([0, t[1], null])
+	for t in MARKER_TILES:
+		jobs.append([1, t[1], null])
+	for id in ["SmartWall3D", "RecipeTable", "RecipeBench", "RecipeBankerLamp", "RecipeGothicRoseWindow", "RecipeBed", "RecipeBookshelf", "RecipePottedPlant"]:
+		for e in catalog.items:
+			if e.id == id:
+				jobs.append([2, "component", e])
+	for job in jobs:
+		_set_segment(job[0])
+		if job[2] == null:
+			tiles[job[1]].button_pressed = true
+		else:
+			_set_pending({"kind": "component", "entry": job[2], "label": entry_label(job[2])}, false)
+		for i in 30:
+			await get_tree().process_frame
+		var tag: String = job[1] if job[2] == null else str(job[2].id)
+		var a: Rect2 = preview.screen_extent()
+		for i in 10:
+			await get_tree().process_frame
+		var b: Rect2 = preview.screen_extent()
+		var u := a.merge(b)
+		var inside := u.size == Vector2.ZERO or Rect2(0, 0, 1, 1).encloses(u.grow(-0.001))
+		print("TOUR_KIND %s subject=%s size='%s' title='%s' extent=(x %.2f..%.2f, y %.2f..%.2f) centre=(%.2f,%.2f) inside=%s" % [tag, str(preview.has_subject()), preview.size_label.text, preview.title_label.text, u.position.x, u.end.x, u.position.y, u.end.y, u.get_center().x, u.get_center().y, str(inside)])
+		scroll.ensure_control_visible(preview)
+		await get_tree().process_frame
+		await UiCapture.shot(preview, "%s_10_kind_%s.png" % [base, tag])
+		shots += 1
+	_set_segment(0)
+	return shots
+
+## Dock squeezed to about 280 logical px: the real dock is lent to a narrow holder panel for the
+## shots (the dock's own width is set by the editor layout), then put back where it was.
+func _tour_narrow(scroll: ScrollContainer, base: String) -> int:
+	var parent := dock.get_parent()
+	var index := dock.get_index()
+	var holder := PanelContainer.new()
+	holder.add_theme_stylebox_override("panel", ToolTheme.box(Color("282828"), 0, Vector4.ZERO))
+	holder.z_index = 100
+	var width := 280.0 * EditorInterface.get_editor_scale()
+	holder.custom_minimum_size = Vector2(width, 900)
+	holder.size = Vector2(width, 900)
+	holder.position = Vector2(40, 40)
+	parent.remove_child(dock)
+	holder.add_child(dock)
+	EditorInterface.get_base_control().add_child(holder)
+	for i in 12:
+		await get_tree().process_frame
+	print("TOUR_NARROW dock_w %.0f (logical %.0f at scale %.2f)" % [dock.size.x, dock.size.x / EditorInterface.get_editor_scale(), EditorInterface.get_editor_scale()])
+	var shots := 0
+	_set_segment(0)
+	tiles["wall"].button_pressed = true
+	for i in 30:
+		await get_tree().process_frame
+	scroll.scroll_vertical = 0
+	await UiCapture.shot(holder, base + "_20_narrow_wall.png")
+	shots += 1
+	_set_segment(1)
+	tiles["trigger"].button_pressed = true
+	for i in 30:
+		await get_tree().process_frame
+	await UiCapture.shot(holder, base + "_21_narrow_marker.png")
+	shots += 1
+	_set_segment(2)
+	_refresh()
+	if items.item_count > 0:
+		items.select(0)
+		_on_catalog_selected(0)
+	for i in 30:
+		await get_tree().process_frame
+	scroll.scroll_vertical = 0
+	await UiCapture.shot(holder, base + "_22_narrow_catalog.png")
+	shots += 1
+	_set_segment(0)
+	holder.remove_child(dock)
+	parent.add_child(dock)
+	parent.move_child(dock, index)
+	holder.queue_free()
+	for i in 12:
+		await get_tree().process_frame
+	return shots
+
+## One whole click, delivered to the window's viewport as the OS would (Input.parse_input_event is
+## dropped while the real mouse is outside the editor window). Move, press and release go out in
+## the same frame: with frames in between, events of the real mouse can land inside the click.
+func _t_press_release(at: Vector2, dbl := false) -> void:
+	var win := get_tree().root
+	win.notification(1010)  # NOTIFICATION_VP_MOUSE_ENTER
+	var mv := InputEventMouseMotion.new()
+	mv.position = at
+	mv.global_position = at
+	win.push_input(mv)
+	for pressed in [true, false]:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		mb.pressed = pressed
+		mb.double_click = dbl and pressed
+		mb.position = at
+		mb.global_position = at
+		mb.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+		win.push_input(mb)
+	for i in 3:
+		await get_tree().process_frame
+
+func _t_click(c: Control, dbl := false, at := Vector2.INF) -> void:
+	(dock as ScrollContainer).ensure_control_visible(c)
+	for i in 4:
+		await get_tree().process_frame
+	var pos := c.get_global_rect().get_center() if at == Vector2.INF else at
+	# A Button ignores a press unless it is hovered, and a native window works hover out from the
+	# real cursor, which is somewhere else during a capture: tell the target it is hovered. Which
+	# control receives the click is still decided by the viewport from the click position.
+	c.notification(Control.NOTIFICATION_MOUSE_ENTER)
+	await _t_press_release(pos)
+	if dbl:
+		await _t_press_release(pos, true)
+	if is_instance_valid(c):
+		c.notification(Control.NOTIFICATION_MOUSE_EXIT)
+	for i in 6:
+		await get_tree().process_frame
+
+func _authored_count(root: Node) -> int:
+	return root.find_children("*", "", true, true).size()
+
+func _plan_rect(pts: PackedVector2Array) -> Rect2:
+	var r := Rect2(pts[0], Vector2.ZERO)
+	for p in pts:
+		r = r.expand(p)
+	return r
+
+## Real mouse / key events on the dock; one line TOUR_STRUCTURE_CHECK; scene put back by undo.
+func _tour_checks(s: Node3D, scroll: ScrollContainer) -> void:
+	var root := EditorInterface.get_edited_scene_root()
+	var ur := EditorInterface.get_editor_undo_redo()
+	var hist := ur.get_history_undo_redo(ur.get_object_history_id(root))
+	var n0 := _authored_count(root)
+	var r := PackedStringArray()
+	# Synthetic events only reach the GUI while the viewport believes the mouse is inside it
+	# (the real mouse may be elsewhere during a capture): tell it so, as the OS would.
+	get_tree().root.notification(1010)  # NOTIFICATION_VP_MOUSE_ENTER
+	EditorInterface.get_selection().clear()
+	EditorInterface.set_main_screen_editor("3D")
+	UiCapture.raise_dock(dock)
+	_set_segment(0)
+	for i in 20:
+		await get_tree().process_frame
+	# 1. single click = preview only
+	await _t_click(tiles["wall"])
+	r.append("click1: nodes_same=%s pending=%s preview=%s pressed=%s" % [str(_authored_count(root) == n0), str(pending.get("kind", "")), str(preview.has_subject()), str(tiles["wall"].button_pressed)])
+	# 2. click again = cancel
+	await _t_click(tiles["wall"])
+	r.append("click2: pending_empty=%s preview_cleared=%s pressed=%s" % [str(pending.is_empty()), str(not preview.has_subject()), str(tiles["wall"].button_pressed)])
+	# 3. Esc cancels (focus stays on the tile that was clicked)
+	await _t_click(tiles["column"])
+	var had := str(pending.get("kind", ""))
+	var focus_owner := get_viewport().gui_get_focus_owner()
+	var focus_at_esc := "none" if focus_owner == null else ("dock" if dock.is_ancestor_of(focus_owner) else str(focus_owner.get_path()).right(60))
+	if focus_at_esc != "dock":
+		# Right after start-up the script editor can take the focus back a few frames after the click.
+		tiles["column"].grab_focus()
+		focus_at_esc = "dock (taken back from %s)" % focus_at_esc
+		await get_tree().process_frame
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.physical_keycode = KEY_ESCAPE
+	esc.pressed = true
+	get_tree().root.push_input(esc)
+	for i in 6:
+		await get_tree().process_frame
+	var esc_up := InputEventKey.new()
+	esc_up.keycode = KEY_ESCAPE
+	esc_up.physical_keycode = KEY_ESCAPE
+	get_tree().root.push_input(esc_up)
+	for i in 3:
+		await get_tree().process_frame
+	r.append("esc: had=%s focus=%s now_empty=%s pressed=%s" % [had, focus_at_esc, str(pending.is_empty()), str(tiles["column"].button_pressed)])
+	# 4. double click adds, selects, lands at the landing point, one undo
+	var c := _spawn_point(s)
+	var h0 := hist.get_history_count()
+	await _t_click(tiles["wall"], true)
+	var after := _authored_count(root)
+	var sel: Array = EditorInterface.get_selection().get_selected_nodes()
+	var added: Node = sel[0] if sel.size() == 1 else null
+	var land := false
+	var ghost_ok := false
+	if added != null and "start_point" in added:
+		var o := Ops.relative(s, added).origin
+		land = Vector2(o.x, o.z).distance_to(c) < 0.05
+	r.append("dbl: added=%d type=%s selected=%s landed=%s pending_empty=%s pressed=%s actions=%d name='%s'" % [after - n0, str(added.get_script().resource_path.get_file()) if added else "none", str(added != null), str(land), str(pending.is_empty()), str(tiles["wall"].button_pressed), hist.get_history_count() - h0, hist.get_action_name(hist.get_history_count() - 1) if hist.get_history_count() > h0 else ""])
+	hist.undo()
+	for i in 4:
+		await get_tree().process_frame
+	r.append("undo1: nodes_back=%s" % str(_authored_count(root) == n0))
+	# ghost vs landed footprint
+	EditorInterface.get_selection().clear()
+	await _t_click(tiles["floor"])
+	var ghost_rect := _plan_rect(plan.ghost) if plan.ghost.size() >= 3 else Rect2()
+	await _t_click(add_btn)
+	var fl: Array = EditorInterface.get_selection().get_selected_nodes()
+	plan.refresh()
+	if fl.size() == 1:
+		for it in plan.items:
+			if it.node == fl[0]:
+				var fr := _plan_rect(it.outline)
+				ghost_ok = fr.position.distance_to(ghost_rect.position) < 0.06 and fr.size.distance_to(ghost_rect.size) < 0.06
+	r.append("main_btn_floor: added=%d ghost_matches_result=%s" % [_authored_count(root) - n0, str(ghost_ok)])
+	hist.undo()
+	for i in 4:
+		await get_tree().process_frame
+	# 5. main button adds a catalog piece
+	await _t_click(segment_buttons[2])
+	for i in category.item_count:
+		if str(category.get_item_metadata(i)) == "Tables":
+			category.select(i)
+	_refresh()
+	await _t_click(items, false, items.get_global_rect().position + items.get_item_rect(0).get_center())
+	var pend_cat := str(pending.get("kind", ""))
+	var landing := where_label.text
+	await _t_click(add_btn)
+	var cat_sel: Array = EditorInterface.get_selection().get_selected_nodes()
+	r.append("catalog: pending=%s added=%d selected=%s landing='%s'" % [pend_cat, _authored_count(root) - n0, str(cat_sel.size() == 1), landing])
+	hist.undo()
+	for i in 4:
+		await get_tree().process_frame
+	r.append("undo_cat: nodes_back=%s" % str(_authored_count(root) == n0))
+	# 6. "去 2D 里画"
+	await _t_click(segment_buttons[1])
+	await _t_click(tiles["trigger"])
+	await _t_click(draw_btn)
+	for i in 20:
+		await get_tree().process_frame
+	r.append("draw2d: in_2d=%s tool=%s" % [str(plan.in_2d), str(plan.tool)])
+	plan.set_tool("select")
+	EditorInterface.set_main_screen_editor("3D")
+	_set_segment(0)
+	print("TOUR_STRUCTURE_CHECK " + " | ".join(r) + " | scene_restored=%s" % str(_authored_count(root) == n0))
+
+## Names of the actions made after the one that was current at `from` (a redo branch is dropped by a new action).
+func _hist_names(hist: UndoRedo, from: int) -> String:
+	var out := PackedStringArray()
+	for i in range(from + 1, hist.get_current_action() + 1):
+		out.append(hist.get_action_name(i))
+	return " / ".join(out)
+
+func _key_ev(code: int, ctrl := false, shift := false) -> InputEventKey:
+	var k := InputEventKey.new()
+	k.keycode = code
+	k.physical_keycode = code
+	k.pressed = true
+	k.ctrl_pressed = ctrl
+	k.shift_pressed = shift
+	return k
+
+func _plan_mouse(at: Vector2, pressed: bool, ctrl := false) -> void:
+	var mb := InputEventMouseButton.new()
+	mb.button_index = MOUSE_BUTTON_LEFT
+	mb.pressed = pressed
+	mb.ctrl_pressed = ctrl
+	mb.position = at
+	mb.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	plan.input(mb)
+
+func _plan_drag(from: Vector2, to: Vector2) -> void:
+	_plan_mouse(from, true)
+	for k in 4:
+		var mv := InputEventMouseMotion.new()
+		mv.position = from.lerp(to, float(k + 1) / 4.0)
+		mv.button_mask = MOUSE_BUTTON_MASK_LEFT
+		plan.input(mv)
+	_plan_mouse(to, false)
+
+func _plan_item(n: Node) -> Dictionary:
+	for it in plan.items:
+		if it.node == n:
+			return it
+	return {}
+
+func _log_hist(hist: UndoRedo, op: String, from: int) -> void:
+	print("TOUR_HISTORY %s => %s" % [op, _hist_names(hist, from)])
+
+## Every plan / dock operation once; prints the History names (TOUR_HISTORY lines), then undoes all.
+func _tour_history(s: Node3D) -> void:
+	var root := EditorInterface.get_edited_scene_root()
+	var ur := EditorInterface.get_editor_undo_redo()
+	var hist := ur.get_history_undo_redo(ur.get_object_history_id(root))
+	var h0 := hist.get_current_action()
+	var n0 := _authored_count(root)
+	EditorInterface.set_main_screen_editor("2D")
+	for i in 20:
+		await get_tree().process_frame
+	plan.refresh()
+	await plan.frame_view(true)
+	for i in 20:
+		await get_tree().process_frame
+	plan._sync_view()
+	var m := hist.get_current_action()
+	var w: Node3D = ops.add_wall(s, Vector2(30, 28), Vector2(34, 28))
+	_log_hist(hist, "添加墙", m)
+	m = hist.get_current_action()
+	var f: Node3D = ops.add_floor(s, Rect2(Vector2(24, 24), Vector2(4, 4)))
+	_log_hist(hist, "添加地面", m)
+	m = hist.get_current_action()
+	var col: Node3D = ops.add_column(s, Vector2(36, 28))
+	_log_hist(hist, "添加柱", m)
+	m = hist.get_current_action()
+	var tr: Node3D = ops.add_trigger(s, Rect2(Vector2(26, 31), Vector2(2, 2)))
+	_log_hist(hist, "添加触发器", m)
+	plan.refresh()
+	await get_tree().process_frame
+	plan._select([f])
+	var fit := _plan_item(f)
+	var cen := _plan_rect(fit.outline).get_center()
+	m = hist.get_current_action()
+	_plan_drag(plan.to_screen(cen), plan.to_screen(cen) + Vector2(60, 0))
+	_log_hist(hist, "拖动地面本体", m)
+	plan.refresh()
+	plan._select([w])
+	var wit := _plan_item(w)
+	var hp := Vector2.ZERO
+	if not wit.handles.is_empty():
+		hp = wit.handles[wit.handles.size() - 1].position
+	m = hist.get_current_action()
+	_plan_drag(plan.to_screen(hp), plan.to_screen(hp) + Vector2(70, 0))
+	_log_hist(hist, "拖墙端手柄", m)
+	plan._select([w])
+	m = hist.get_current_action()
+	plan.input(_key_ev(KEY_RIGHT))
+	_log_hist(hist, "方向键微移", m)
+	m = hist.get_current_action()
+	plan.input(_key_ev(KEY_R))
+	_log_hist(hist, "R 旋转", m)
+	m = hist.get_current_action()
+	plan.input(_key_ev(KEY_R, false, true))
+	_log_hist(hist, "Shift+R 反向旋转", m)
+	plan.refresh()
+	wit = _plan_item(w)
+	var mid: Vector2 = (wit.outline[0] + wit.outline[2]) * 0.5 if wit.outline.size() >= 3 else Vector2.ZERO
+	plan.set_tool("door")
+	m = hist.get_current_action()
+	_plan_mouse(plan.to_screen(mid), true)
+	_plan_mouse(plan.to_screen(mid), false)
+	_log_hist(hist, "门工具单击墙", m)
+	plan.set_tool("window")
+	m = hist.get_current_action()
+	_plan_mouse(plan.to_screen(mid), true)
+	_plan_mouse(plan.to_screen(mid), false)
+	_log_hist(hist, "窗工具单击墙", m)
+	plan.set_tool("select")
+	plan.refresh()
+	plan._select([f])
+	fit = _plan_item(f)
+	var fr := _plan_rect(fit.outline)
+	var edge_mid := Vector2(fr.position.x + fr.size.x * 0.25, fr.position.y + 0.25)
+	m = hist.get_current_action()
+	_plan_mouse(plan.to_screen(edge_mid), true, true)
+	_plan_mouse(plan.to_screen(edge_mid), false, true)
+	_log_hist(hist, "Ctrl+单击地面边（加顶点）", m)
+	print("TOUR_VERTEX floor_outline=%s click=%s" % [str(fit.outline), str(edge_mid)])
+	plan.refresh()
+	fit = _plan_item(f)
+	if not fit.handles.is_empty():
+		var hv: Vector2 = fit.handles[0].position
+		m = hist.get_current_action()
+		_plan_mouse(plan.to_screen(hv), true, true)
+		_plan_mouse(plan.to_screen(hv), false, true)
+		_log_hist(hist, "Ctrl+单击顶点（删顶点）", m)
+	plan._select([col])
+	m = hist.get_current_action()
+	plan.input(_key_ev(KEY_D, true))
+	_log_hist(hist, "Ctrl+D 复制", m)
+	m = hist.get_current_action()
+	plan.input(_key_ev(KEY_DELETE))
+	_log_hist(hist, "Delete 删除", m)
+	m = hist.get_current_action()
+	var asm: Node3D = ops.group_into_assembly(s, [tr, col])
+	_log_hist(hist, "组合选中", m)
+	_select(asm)
+	_update_info()
+	for i in 6:
+		await get_tree().process_frame
+	if bind_member.item_count > 0 and bind_property.item_count > 0:
+		bind_name.text = "demo_param"
+		m = hist.get_current_action()
+		_expose_param()
+		_log_hist(hist, "暴露参数", m)
+		if bind_list.item_count > 0:
+			m = hist.get_current_action()
+			_unexpose_param(0)
+			_log_hist(hist, "删除参数", m)
+	else:
+		print("TOUR_HISTORY expose skipped: no members/properties")
+	m = hist.get_current_action()
+	_add_structure_root()
+	_log_hist(hist, "新建结构根", m)
+	var entry: Dictionary = catalog.items[4]
+	m = hist.get_current_action()
+	ops.add(s, "component", Components.create_entry(entry), str(entry.id), Ops.at_plan(Vector2(20, 20)))
+	_log_hist(hist, "添加目录件", m)
+	var guard := 0
+	while hist.has_undo() and hist.get_current_action() > h0 and guard < 80:
+		hist.undo()
+		guard += 1
+	for i in 6:
+		await get_tree().process_frame
+	print("TOUR_HISTORY_RESTORE nodes_back=%s (before %d, now %d) undone=%d" % [str(_authored_count(root) == n0), n0, _authored_count(root), guard])
+	plan.set_tool("select")
+	EditorInterface.set_main_screen_editor("3D")

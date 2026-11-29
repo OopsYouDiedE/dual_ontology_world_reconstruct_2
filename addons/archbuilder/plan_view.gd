@@ -691,7 +691,7 @@ func _press(mb: InputEventMouseButton) -> void:
 				wall.add_opening_at(p, 0.9, 0.0, 2.1)
 			else:
 				wall.add_opening_at(p, 1.2, 0.9, 2.1)
-			ops.commit("添加%s" % ("门" if tool == "door" else "窗"), [wall], before)
+			ops.commit("在%s上开%s" % [Ops.describe([wall]), "门" if tool == "door" else "窗"], [wall], before)
 			_select([wall])
 			_dirty = true
 
@@ -708,7 +708,7 @@ func _finish_drag(released: bool) -> void:
 	match d.get("mode", ""):
 		"handle":
 			if d.moved and is_instance_valid(d.node):
-				ops.commit("拖动手柄", [d.node], d.before)
+				ops.commit("拖动%s的%s" % [Ops.describe([d.node]), _handle_name(d.node, d.id).get_slice("（", 0)], [d.node], d.before)
 		"move":
 			var nodes: Array = []
 			var before: Array = []
@@ -717,7 +717,7 @@ func _finish_drag(released: bool) -> void:
 					nodes.append(d.nodes[i])
 					before.append(d.before[i])
 			if d.applied != Vector2.ZERO and not nodes.is_empty():
-				ops.commit("移动 %d 个构件" % nodes.size(), nodes, before)
+				ops.commit("移动%s" % Ops.describe(nodes), nodes, before)
 			elif released and d.single != null and is_instance_valid(d.single):
 				selected = [d.single]
 			_push_selection()
@@ -795,13 +795,13 @@ func _ctrl_click(s: Vector2, h: Dictionary) -> void:
 	if node != null:
 		var before := [Ops.snapshot(node)]
 		if node.plan_remove_handle(h.id):
-			ops.commit("删除顶点", [node], before)
+			ops.commit("删除%s的一个顶点" % Ops.describe([node]), [node], before)
 	else:
 		node = _pick(s).get("node")
 		if node != null and node.has_method("plan_insert_handle"):
 			var before := [Ops.snapshot(node)]
 			if node.plan_insert_handle(_snap_plan(to_plan(s), [node])):
-				ops.commit("添加顶点", [node], before)
+				ops.commit("给%s加一个顶点" % Ops.describe([node]), [node], before)
 				_select([node])
 	_dirty = true
 
@@ -872,7 +872,7 @@ func nudge(d: Vector2) -> void:
 	var before: Array = targets.map(func(n): return Ops.snapshot(n))
 	for n in targets:
 		Ops.move_plan(structure, n, d)
-	ops.commit("微移 %d 个构件" % targets.size(), targets, before)
+	ops.commit("微移%s" % Ops.describe(targets), targets, before)
 
 func _rotate(angle: float) -> void:
 	var targets := Ops.top_level(selected)
@@ -888,7 +888,7 @@ func _rotate(angle: float) -> void:
 	var before: Array = targets.map(func(n): return Ops.snapshot(n))
 	for n in targets:
 		Ops.rotate_plan(structure, n, centre, angle)
-	ops.commit("旋转 90°", targets, before)
+	ops.commit("%s%s90°" % ["旋转" if angle > 0.0 else "反向旋转", Ops.describe(targets)], targets, before)
 
 # ── drawing (from EditorPlugin._forward_canvas_force_draw_over_viewport) ───────
 
@@ -1027,20 +1027,42 @@ func _draw_anchor(it: Dictionary) -> void:
 	if zoom > 8.0:
 		canvas.draw_string(canvas.get_theme_default_font(), s + Vector2(8, 4), str(it.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.9, 0.55))
 
+## The piece about to be added, in its own colour (mint: orange is the selection): a dark halo so it
+## reads on any floor, a tinted fill, a bold dashed outline (never thinner than 10 px, so a wall's
+## 0.15 m footprint is still a visible bar), corner dots and a tag that names it.
 func _draw_ghost() -> void:
 	if ghost.size() < 3:
 		return
+	var mint := Color(0.3, 1.0, 0.82)
 	var pts := PackedVector2Array()
 	var top := Vector2(INF, INF)
+	var box := Rect2(to_screen(ghost[0]), Vector2.ZERO)
 	for p in ghost:
 		var q := to_screen(p)
 		pts.append(q)
+		box = box.expand(q)
 		if q.y < top.y:
 			top = q
-	if absf(_area(ghost)) > 0.0001:
-		canvas.draw_colored_polygon(pts, Color(ACCENT, 0.14))
-	_dashed(pts, ACCENT)
-	_tag(top + Vector2(8, -12), "待添加 · %s" % ghost_label if ghost_label != "" else "待添加")
+	var thin := box.size.x < 10.0 or box.size.y < 10.0
+	if thin:
+		box = box.grow_individual(maxf(0.0, (10.0 - box.size.x) * 0.5), maxf(0.0, (10.0 - box.size.y) * 0.5), maxf(0.0, (10.0 - box.size.x) * 0.5), maxf(0.0, (10.0 - box.size.y) * 0.5))
+		pts = PackedVector2Array([box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)])
+		top = box.position
+	canvas.draw_colored_polygon(pts, Color(mint, 0.26))
+	for i in pts.size():
+		canvas.draw_line(pts[i], pts[(i + 1) % pts.size()], Color(0, 0, 0, 0.55), 6.0)
+	for i in pts.size():
+		canvas.draw_dashed_line(pts[i], pts[(i + 1) % pts.size()], mint, 3.0, 9.0)
+	for q in pts:
+		canvas.draw_circle(q, 4.5, Color.BLACK)
+		canvas.draw_circle(q, 3.0, mint)
+	var font := canvas.get_theme_default_font()
+	var text := "待添加 · %s" % ghost_label if ghost_label != "" else "待添加"
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	var at := top + Vector2(0, -10)
+	canvas.draw_rect(Rect2(at + Vector2(-5, -15), Vector2(w + 10, 21)), Color(0.02, 0.1, 0.09, 0.92))
+	canvas.draw_rect(Rect2(at + Vector2(-5, -15), Vector2(w + 10, 21)), mint, false, 1.5)
+	canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, mint)
 
 func _draw_previews() -> void:
 	if drag.get("mode") == "box":

@@ -18,6 +18,7 @@ const Colonnade := preload("res://world/structure/Colonnade3D.gd")
 const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
 const Trigger := preload("res://world/structure/LevelTrigger3D.gd")
 const Mover := preload("res://world/structure/LevelMover3D.gd")
+const Ops := preload("res://addons/archbuilder/structure_ops.gd")
 const Adopt := preload("res://addons/archbuilder/structure_adopt.gd")
 const Audit := preload("res://framework/level/AcademyLevelAudit.gd")
 const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
@@ -319,6 +320,27 @@ func run() -> void:
 	route.get_child(0).hold_sec = 4.0
 	check(EnvDock.rows_signature(EnvDock.route_rows(route_host)) != sig_before, "editing a beat field changes the signature")
 	route_host.queue_free()
+
+	# ── dock preview and add share one factory ─────────────────────────────────
+	var c := Vector2(10, 6)
+	var expect := {"wall": Wall, "floor": FloorZone, "column": Column, "arch": Arch, "colonnade": Colonnade, "stair": Stair,
+		"trigger": Trigger, "mover": Mover, "station": Station, "anchor": Ops.Anchor, "note": Ops.Note}
+	for kind in expect:
+		var made: Dictionary = Ops.make(kind, c)
+		check(made.get("node") is Node3D and made.node.get_script() == expect[kind] and made.kind == kind, "Ops.make(%s) builds an unplaced %s" % [kind, expect[kind].resource_path.get_file()])
+		check(made.get("title", "") != "" and made.get("at") is Transform3D and Vector2(made.at.origin.x, made.at.origin.z).distance_to(c) < 0.001, "Ops.make(%s) reports title and drop point" % kind)
+		if made.get("node") != null:
+			check(made.node.get_parent() == null, "Ops.make(%s) leaves the node out of any scene" % kind)
+			made.node.free()
+	var mw: Dictionary = Ops.make("wall", c)
+	var aw: Dictionary = Ops.make_wall(c, c + Vector2(4, 0))
+	check(mw.node.end_point.is_equal_approx(aw.node.end_point) and is_equal_approx(mw.node.wall_height, aw.node.wall_height) and is_equal_approx(mw.node.wall_thickness, aw.node.wall_thickness) and mw.node.grid_snap == 0.0, "preview wall = the wall add_wall builds (length, height, thickness)")
+	var mf: Dictionary = Ops.make("floor", c)
+	check(mf.node.polygon.size() == 4 and absf(mf.node.polygon[0].x + 2.0) < 0.001, "preview floor is the 4 x 4 m floor add_floor builds")
+	mw.node.free()
+	aw.node.free()
+	mf.node.free()
+	check(Ops.make("no-such-kind", c).is_empty(), "Ops.make refuses an unknown kind")
 
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

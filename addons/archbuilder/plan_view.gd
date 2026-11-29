@@ -708,7 +708,7 @@ func _finish_drag(released: bool) -> void:
 	match d.get("mode", ""):
 		"handle":
 			if d.moved and is_instance_valid(d.node):
-				ops.commit("拖动%s的%s" % [Ops.describe([d.node]), _handle_name(d.node, d.id).get_slice("（", 0)], [d.node], d.before)
+				ops.commit_drag("拖动%s的%s" % [Ops.describe([d.node]), _handle_name(d.node, d.id).get_slice("（", 0)], d.node, d.before[0])
 		"move":
 			var nodes: Array = []
 			var before: Array = []

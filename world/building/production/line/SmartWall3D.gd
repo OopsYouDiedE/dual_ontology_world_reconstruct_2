@@ -177,6 +177,29 @@ func plan_remove_handle(id: StringName) -> bool:
 	_queue_rebuild()
 	return true
 
+## Authored children (doors, windows, props); excludes the generated mesh / collision roots.
+func authored_children() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for c in get_children():
+		if c is Node3D and c.name != &"VisualRoot" and c.name != &"CollisionRoot" and not c.is_queued_for_deletion():
+			out.append(c)
+	return out
+
+## Move the node origin onto start_point without moving anything in the world, so the
+## editor's selection box and move gizmo sit on the wall instead of spanning back to the
+## structure origin. True if anything moved.
+func recenter_origin() -> bool:
+	var s := start_point
+	if s.is_zero_approx():
+		return false
+	for c in authored_children():
+		c.position -= s
+	var e := end_point - s
+	transform = transform.translated_local(s)
+	start_point = Vector3.ZERO
+	end_point = e
+	return true
+
 func snap_targets() -> PackedVector2Array:
 	return PackedVector2Array([to_plan(start_point), to_plan(end_point)])
 

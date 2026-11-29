@@ -118,5 +118,5 @@ func _commit_handle(gizmo: EditorNode3DGizmo, _handle_id: int, _secondary: bool,
 	if cancel:
 		Ops.restore(node, before)
 	elif ops != null:
-		ops.commit("拖动%s的手柄" % ops.describe([node]), [node], [before])
+		ops.commit_drag("拖动%s的手柄" % ops.describe([node]), node, before)
 	node.update_gizmos()

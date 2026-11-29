@@ -80,6 +80,18 @@ static func top_level(nodes: Array) -> Array:
 			out.append(n)
 	return out
 
+## Commit a handle drag. Walls whose start handle moved get their origin put back on the
+## start point first (children shifted to stay put), all in the same undo step.
+func commit_drag(action: String, node: Node, before: Dictionary) -> void:
+	var nodes: Array = [node]
+	var befores: Array = [before]
+	if node.has_method("recenter_origin") and not node.start_point.is_zero_approx():
+		for c in node.authored_children():
+			nodes.append(c)
+			befores.append(snapshot(c))
+		node.recenter_origin()
+	commit(action, nodes, befores)
+
 func commit(action: String, nodes: Array, before: Array) -> void:
 	var changes: Array = []
 	for i in nodes.size():

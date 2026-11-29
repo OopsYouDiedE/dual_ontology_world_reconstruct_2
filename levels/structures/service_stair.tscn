@@ -24,54 +24,54 @@ show_grid = false
 [node name="Walls" type="Node3D" parent="." unique_id=1385972280]
 
 [node name="Wall_13_13_14_13" type="Node3D" parent="Walls" unique_id=41227782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 13)
 script = ExtResource("3_cegoh")
-start_point = Vector3(13, 0, 13)
-end_point = Vector3(14, 0, 13)
+end_point = Vector3(1, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_15_13_17_13" type="Node3D" parent="Walls" unique_id=1364141960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 13)
 script = ExtResource("3_cegoh")
-start_point = Vector3(15, 0, 13)
-end_point = Vector3(17, 0, 13)
+end_point = Vector3(2, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_18_13_19_13" type="Node3D" parent="Walls" unique_id=783417747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 13)
 script = ExtResource("3_cegoh")
-start_point = Vector3(18, 0, 13)
-end_point = Vector3(19, 0, 13)
+end_point = Vector3(1, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_13_19_19_19" type="Node3D" parent="Walls" unique_id=1887414883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 19)
 script = ExtResource("3_cegoh")
-start_point = Vector3(13, 0, 19)
-end_point = Vector3(19, 0, 19)
+end_point = Vector3(6, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_13_13_13_19" type="Node3D" parent="Walls" unique_id=2060865235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 13)
 script = ExtResource("3_cegoh")
-start_point = Vector3(13, 0, 13)
-end_point = Vector3(13, 0, 19)
+end_point = Vector3(0, 0, 6)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_19_13_19_19" type="Node3D" parent="Walls" unique_id=2038842467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 13)
 script = ExtResource("3_cegoh")
-start_point = Vector3(19, 0, 13)
-end_point = Vector3(19, 0, 19)
+end_point = Vector3(0, 0, 6)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0

@@ -23,54 +23,54 @@ show_grid = false
 [node name="Walls" type="Node3D" parent="." unique_id=202759404]
 
 [node name="Wall_9_10_10_10" type="Node3D" parent="Walls" unique_id=2140810451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 10)
 script = ExtResource("3_lo7xh")
-start_point = Vector3(9, 0, 10)
-end_point = Vector3(10, 0, 10)
+end_point = Vector3(1, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_11_10_21_10" type="Node3D" parent="Walls" unique_id=1155239896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 10)
 script = ExtResource("3_lo7xh")
-start_point = Vector3(11, 0, 10)
-end_point = Vector3(21, 0, 10)
+end_point = Vector3(10, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_22_10_23_10" type="Node3D" parent="Walls" unique_id=323572247]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, 10)
 script = ExtResource("3_lo7xh")
-start_point = Vector3(22, 0, 10)
-end_point = Vector3(23, 0, 10)
+end_point = Vector3(1, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_9_22_23_22" type="Node3D" parent="Walls" unique_id=1861677374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 22)
 script = ExtResource("3_lo7xh")
-start_point = Vector3(9, 0, 22)
-end_point = Vector3(23, 0, 22)
+end_point = Vector3(14, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_9_10_9_22" type="Node3D" parent="Walls" unique_id=497096285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 10)
 script = ExtResource("3_lo7xh")
-start_point = Vector3(9, 0, 10)
-end_point = Vector3(9, 0, 22)
+end_point = Vector3(0, 0, 12)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_23_10_23_22" type="Node3D" parent="Walls" unique_id=1322614889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 10)
 script = ExtResource("3_lo7xh")
-start_point = Vector3(23, 0, 10)
-end_point = Vector3(23, 0, 22)
+end_point = Vector3(0, 0, 12)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0

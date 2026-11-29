@@ -24,45 +24,45 @@ show_grid = false
 [node name="Walls" type="Node3D" parent="." unique_id=195357189]
 
 [node name="Wall_12_12_16_12" type="Node3D" parent="Walls" unique_id=1090706270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 12)
 script = ExtResource("3_jyrbo")
-start_point = Vector3(12, 0, 12)
-end_point = Vector3(16, 0, 12)
+end_point = Vector3(4, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_17_12_21_12" type="Node3D" parent="Walls" unique_id=1082450224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 12)
 script = ExtResource("3_jyrbo")
-start_point = Vector3(17, 0, 12)
-end_point = Vector3(21, 0, 12)
+end_point = Vector3(4, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_12_20_21_20" type="Node3D" parent="Walls" unique_id=1223046481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 20)
 script = ExtResource("3_jyrbo")
-start_point = Vector3(12, 0, 20)
-end_point = Vector3(21, 0, 20)
+end_point = Vector3(9, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_12_12_12_20" type="Node3D" parent="Walls" unique_id=170996522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 12)
 script = ExtResource("3_jyrbo")
-start_point = Vector3(12, 0, 12)
-end_point = Vector3(12, 0, 20)
+end_point = Vector3(0, 0, 8)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
 [node name="Wall_21_12_21_20" type="Node3D" parent="Walls" unique_id=849177301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 12)
 script = ExtResource("3_jyrbo")
-start_point = Vector3(21, 0, 12)
-end_point = Vector3(21, 0, 20)
+end_point = Vector3(0, 0, 8)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0

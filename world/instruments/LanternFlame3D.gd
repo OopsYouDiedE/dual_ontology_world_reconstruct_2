@@ -24,6 +24,11 @@ signal disturbed
 var pale := false
 var leaning := false
 var lean := Vector3.ZERO
+## True while `struggle` plays (flare, then out).
+var struggling := false
+var _flare := 1.0
+var _dim := 1.0
+var _struggle_tween: Tween
 var _flame: MeshInstance3D
 var _light: OmniLight3D
 var _mat: StandardMaterial3D
@@ -123,13 +128,50 @@ func _refresh_visual() -> void:
 	_mat.albedo_color = c
 	_mat.emission = c
 	_light.light_color = c
-	_light.light_energy = 0.8 if pale else 1.4
+	_light.light_energy = (0.8 if pale else 1.4) * _dim
 	var tilt := clampf(lean.length() * 0.9, 0.0, 1.1) if leaning else 0.0
 	var axis := Vector3.UP.cross(lean.normalized()) if tilt > 0.0 else Vector3.ZERO
 	if axis.length() > 0.1 and is_inside_tree():
 		_flame.basis = Basis((global_basis.inverse() * axis).normalized(), tilt)
 	else:
 		_flame.basis = Basis()
+	_flame.scale = _flame.scale * _flare
+
+## Current light energy of the flame (0 when out).
+func flame_energy() -> float:
+	return _light.light_energy if is_instance_valid(_light) and lit else 0.0
+
+## Violation consequence (rule 04): the flame thrashes, flares ever higher and gutters out.
+func struggle(seconds: float) -> void:
+	if not lit:
+		return
+	_stop_struggle()
+	struggling = true
+	_struggle_tween = create_tween()
+	_struggle_tween.tween_method(_flicker, 0.0, 1.0, seconds * 0.7)
+	_struggle_tween.tween_method(_gutter, 1.0, 0.0, seconds * 0.3)
+	_struggle_tween.tween_callback(func():
+		extinguish()
+		_flare = 1.0
+		_dim = 1.0
+		struggling = false)
+
+func _flicker(k: float) -> void:
+	_flare = 1.0 + 1.6 * k * absf(sin(k * 31.0))
+	_dim = 1.0 + 2.2 * k * absf(sin(k * 23.0 + 1.0))
+	_refresh_visual()
+
+func _gutter(k: float) -> void:
+	_flare = maxf(0.05, k)
+	_dim = k * 0.9
+	_refresh_visual()
+
+func _stop_struggle() -> void:
+	if _struggle_tween != null:
+		_struggle_tween.kill()
+	struggling = false
+	_flare = 1.0
+	_dim = 1.0
 
 ## Douse the flame (rule 04: put it out at once).
 func extinguish() -> void:
@@ -138,6 +180,7 @@ func extinguish() -> void:
 	leaning = false
 
 func relight() -> void:
+	_stop_struggle()
 	lit = true
 
 ## Turning the wick up (the forbidden act of rule 04): the flame flares and stirs the pocket.

@@ -112,10 +112,12 @@ python tools/inspect_level.py --scene r01
 | 方式 | 怎么用 | 说明 |
 |---|---|---|
 | 3D 视口 | 直接点构件（点到它生成的任何网格都会选中构件本身）；选中后出现橙色轮廓与手柄 | 墙/拱/楼梯/柱廊两端、地面顶点、门窗位置、柱半径、触发器/站位角点都能拖；手柄在水平面上移动，吸附结构网格和邻居的吸附点（按住 Alt 关闭）；用移动工具挪整个构件时，端点靠近邻居 0.2 m 内会自动贴上（`LevelStructure3D.editor_magnet`） |
-| 2D 标签 | 打开含 `LevelStructure3D` 的场景后切到 2D：平面图直接画在 2D 视口上（1 m = 20 像素，X 向右、Z 向下）；左键选/拖/框选，滚轮缩放和中键平移沿用 Godot 自己的；在 2D 里点选会停留在 2D | 2D 工具栏多出「关卡平面」一组按钮：网格 0.05–1 m、吸附开关，工具：选择 V、墙 W（连续画）、地面 F（拖矩形）、门 D、窗 N（点在墙上）、柱 C、拱 A、柱廊 L、楼梯 S、触发器 T、站位 B、移动体 M、锚点 K；Del 删除、R / Shift+R 旋转 90°、Ctrl+D 复制、Ctrl+单击边加顶点或单击顶点/门窗删除、G 吸附开关、Esc 或右键结束画墙 |
+| 2D 标签 | 打开含 `LevelStructure3D` 的场景后切到 2D：平面图直接画在 2D 视口上（1 m = 20 像素，X 向右、Z 向下）；左键选 / 拖 / 框选（规则见下方段落）；空格 + 左键拖动交给 Godot 自己的平移，滚轮缩放和中键平移也沿用 Godot；在 2D 里点选会停留在 2D | 2D 工具栏多出「关卡平面」一组按钮：网格 0.05–1 m、吸附开关，工具：选择 V、墙 W（连续画）、地面 F（拖矩形）、门 D、窗 N（点在墙上）、柱 C、拱 A、柱廊 L、楼梯 S、触发器 T、站位 B、移动体 M、锚点 K；Del 删除、R / Shift+R 旋转 90°、Ctrl+D 复制、Ctrl+单击边加顶点或单击顶点/门窗删除、G 吸附开关、Esc 或右键结束画墙；拖动中按右键或 Esc 取消拖动 |
 | 检视器 | 选中后改参数 | 所有尺寸、剖面、材质键、动作列表都在这里 |
 
 Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，所以平面图由插件画上去（`addons/archbuilder/plan_view.gd`）。平面图上的显示与 3D 不同（例如门画成开启弧线、楼梯画踏步线、移动体用虚线画出打开后的位置），这是有意的：两边是同一份节点数据的两种视图。
+
+2D 平面的选择与拖动（`addons/archbuilder/plan_view.gd`）：在空白处按住左键拖动才出现选框，拖动超过 4 像素才算拖动；拖动过程中不改变选择，松开左键才提交。左→右拖（蓝色实线框）只选中完全被框住的构件；右→左拖（绿色虚线框）选中轮廓被框碰到的构件，所以整块地面只有框碰到它的边时才会被选中。松开时按住 Shift 为加选 / 减选（已选中的被取消，未选中的加入）。单击空白处（没有拖动）清空选择；按住 Shift 单击空白不清空。多选后单击其中一个构件（不拖动）只保留这一个；按住拖动则整体移动，一次拖动是一个撤销步。框选或 Shift 加选的全部构件都进入编辑器选择（检查器里是多节点编辑），平面仍然接管鼠标。细墙、路线这类很窄的图形，点在轮廓线 6 像素以内即可选中；路线（折线）优先于它下面的地面。拖动中按右键或 Esc 取消：框选直接取消，移动 / 手柄拖动恢复原位；没有可取消的东西时 Esc 交还给 Godot。如果松开鼠标发生在 2D 视口之外（切窗口、移到别的面板），下一次鼠标移动时自动结束拖动：已完成的移动保留为一个撤销步，未完成的选框或矩形丢弃。
 
 ### 新构件
 
@@ -161,6 +163,8 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 ![新构件在 3D 视口：四跨尖拱柱廊（选中，两端手柄）、半圆拱、束柱、楼梯、墙上的门窗洞、绿色触发区与闸门移动体](media/tools/14_columns_arches_triggers_3d.jpg)
 
 ![同一结构在 2D 标签里：门的开启弧线、窗、楼梯踏步、柱、触发区（绿色虚线）、闸门；选中的墙显示端点与门窗手柄](media/tools/15_plan_tab_tools.jpg)
+
+命令行实机检视：`Godot --editor --path . -- --archbuilder-editor-capture=<scene.tscn>,<out.jpg>[,<node path>[,<view>]]`。`view` 可取 `3d`（默认）、`2d`（2D 标签里的平面）、`pick`（点击 3D 视口中央并报告选中）、`auto`、`autofit`，以及新增的 `box`：在真实编辑器的 2D 标签里用真实鼠标事件做一次框选自检（如 `--archbuilder-editor-capture=<scene.tscn>,<out.jpg>,,box`），输出一行 `box2d before=… during=… banding=… after=… expected=… editor=… lost_release_ended=… click_empty=…`，并另存一张拖动中的截图 `<out>_drag.jpg`。
 
 ## 6. 编辑器 UI 改进与演示长廊
 
@@ -321,7 +325,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | | `GlassPane3D` 玻璃 | 自带反射相机，能拍到只在玻璃里的图层（06） | `size`、`exterior` |
 | | `EnvLatch3D` 铜门闩 | 挂在门（`LevelMover3D`）下，尾迹压开弹簧（07） | — |
 | | `FoucaultPendulum3D` 傅科摆 | 周期 = 2π√(12.24 / g)，偏心来自 g 的水平分量 | 大厅的 8.1 s 来自场景里的 `HallAnchorDrift` 度量区 |
-| 角色 | `ActorRoute3D` + `ActorBeat3D` | AI 路线与路拍，盲区失误按四拍演出（前摇 ≥ 3.0 s） | 拖路拍；自动并入关卡清单、F2 和审计 |
+| 角色 | `ActorRoute3D` + `ActorBeat3D` | AI 路线与路拍。路拍的 `hold_sec` 生效：队友走到非失误路拍后停留这么多秒，并播放路拍的 `pose` 片段（examine / listen / watch_plate / peek / ward / signal / interact / repair，默认 examine），`hold_sec = 0` 直接走过。盲区失误按四拍演出（前摇 ≥ 3.0 s）：前摇期间队友做对应动作（04 伸手拧灯芯、05 抬臂指向影子、07 推门、08 抬腕看表），头顶倒计时保留，关卡可选钩子 `actor_focus(actor, rule_id)` 指定他转向的点；后果发生时关卡调用 `collapse(recover_at, down_sec)`，他踉跄、跪倒，起身后自己走回指定位置并发出 `recovered`。队友移动时按真实地面速度播放 walk / run（步行 1.6 m/s，离目标超过 6 m 起跑 4.4 m/s，接近时减速），转身有速率限制 | 拖路拍；自动并入关卡清单、F2 和审计。对应测试 `tests/teammate_motion_test.gd` |
 
 ### 「环境场」面板
 
@@ -367,3 +371,25 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 重新生成：`Godot --headless --path . -s res://levels/testbeds/build_rule_env_testbed.gd`（生成后就是普通场景，可以直接在编辑器里改）。
 
 验证：`tests/env_field_test.gd`、`tests/rule_ast_test.gd`、`tests/teammate_interaction_test.gd`、`tests/e2e/rule_env_testbed_test.gd`。截图脚本：`tools/testbeds/capture_rule_env_testbed.gd`（需要窗口）。
+
+## 8. 平面图导出：AI 与脚本看到的关卡平面
+
+2D 标签里的关卡平面图只有编辑器里的人看得到。`tools/archbuilder_dump.gd` 把同一份数据导成 JSON 和 SVG：构件的收集规则与 `plan_view.gd` 的 `_collect()` 一致（只收场景里手作的节点，跳过生成的辅助节点；`plan_kind()` / `plan_outline()` / `plan_handles()` / `plan_label()`、锚点菱形、通用节点按可见包围盒），实现在 `addons/archbuilder/structure_dump.gd`（纯静态，不依赖 `EditorInterface`，无头可跑）。
+
+```powershell
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --script res://tools/archbuilder_dump.gd -- res://levels/testbeds/rule_env_testbed.tscn [--json 路径] [--svg 路径]
+```
+
+默认输出 `.runtime/archbuilder_dump/<场景名>.json` 与 `.svg`，stdout 打印各 kind 数量、路线与节拍数和发现的问题。场景加载失败退出码 2，场景里没有 `LevelStructure3D` 退出码 3。
+
+| 字段 | 内容 |
+|---|---|
+| `scene` / `structure` | 场景路径；结构名、`editor_grid`、平面包围范围（米，X 向右、Z 向下，相对 `LevelStructure3D`） |
+| `pieces` | 与平面图同一批构件：`path`、`class`、`kind`、`label`、`outline`、`handles`、`open`（折线）、`y` 与 `heights`（`wall_height`、`zone_height`、楼梯起止 Y 等）；没有轮廓的构件（灯、光晕）补一个 0.3 m 方块并标 `point: true` |
+| `environment` | `world/environment/` 与 `world/instruments/` 下的场源和器物：类、`group`（field / instrument）、`env_kind`、位置、标签、颜色、全部导出参数 |
+| `routes` | 每条 `ActorRoute3D` 的节拍：位置、`action`、`is_rule_mistake`、`rule_tag`、`foreshadow_sec`、`hold_sec`、台词；`problems` 含规则失误前摇 < 3.0 s（error），以及缺台词、缺 `rule_tag`、缺 `action`、节拍落在所有地面之外（warn） |
+| `triggers` / `anchors` | 触发器的清单项、位置、尺寸；锚点的 id、role、model、位置、朝向 |
+| `interactables` | `AcademyInteractable` / `TeammateInteractable`：id、标题、位置、可用命令（热点的动词与 `action_id`；队友是当下 `teammate_orders()`） |
+| `problems` | 所有路线问题汇总 |
+
+SVG 是文本，可直接打开或读：每个构件一个 `class="piece k-<kind>"` 图形（`<title>` 里有节点路径），配色取自 `plan_view.gd` 的 `COLORS`，路线节拍带序号（`beat-no`，规则失误为橙色），1 m 网格、每 5 m 一条粗线并标坐标，左下角比例尺。局限：编辑器里的选中态、手柄悬停、门窗开口与楼梯踏步不画；运行时才出现的内容（`StagedTeammate3D` 的实时订单、触发器的 `Interactable`）只反映场景刚实例化的状态。测试：`tests/structure_dump_test.gd`。

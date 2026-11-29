@@ -52,7 +52,7 @@ var bind_list: ItemList
 var _adopt_queue: Array = []
 var _info_pending := false
 var _last_selected: Array = []
-## Scenes already checked for an unframed camera this session.
+## Scenes (by scene-root instance id: unsaved scenes have no path) already checked for an unframed camera.
 var _framed := {}
 
 func _enter_tree() -> void:
@@ -75,7 +75,9 @@ func _enter_tree() -> void:
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	get_tree().node_added.connect(_on_node_added)
-	scene_changed.connect(func(root): _sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
+	scene_changed.connect(func(root):
+		env.reset_scene()
+		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
 	_sweep.call_deferred()
 	_refresh()
 	_update_info()
@@ -111,14 +113,26 @@ func _exit_tree() -> void:
 		env.dock.queue_free()
 		env.queue_free()
 
+## Editor-corner toast for every refused or finished button press (warnings also go to the log).
+func notify(text: String, warn := false) -> void:
+	if warn:
+		push_warning("ArchBuilder：" + text)
+	var toaster := EditorInterface.get_editor_toaster()
+	if toaster != null:
+		toaster.push_toast(text, EditorToaster.SEVERITY_WARNING if warn else EditorToaster.SEVERITY_INFO)
+
 # ── plan in Godot's 2D tab ─────────────────────────────────────────────────────
 
 ## Nodes of a scene with a level structure are "ours" in the 2D tab: the plan takes the mouse.
 func _handles(object: Object) -> bool:
-	if not (object is Node) or plan == null:
+	if plan == null:
 		return false
 	var root := EditorInterface.get_edited_scene_root()
-	return root != null and (object == root or root.is_ancestor_of(object)) and plan.find_structure() != null
+	if root == null or plan.find_structure() == null:
+		return false
+	if object.is_class("MultiNodeEdit"):
+		return true  # several pieces selected: the plan must keep the mouse
+	return object is Node and (object == root or root.is_ancestor_of(object))
 
 func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
 	plan.draw(overlay)
@@ -161,7 +175,7 @@ func _auto_frame(root: Node) -> void:
 	if not is_instance_valid(s) or not s.is_inside_tree() or EditorInterface.get_edited_scene_root() != root:
 		return
 	_schedule_info()
-	var key := "3d:" + root.scene_file_path
+	var key := "3d:%d" % root.get_instance_id()
 	if _framed.has(key):
 		return
 	if not structure_in_view(s) or default_camera(root.scene_file_path):
@@ -198,9 +212,9 @@ static func structure_in_view(s: Node3D) -> bool:
 ## First 2D visit of a structure scene: fit the plan if it is off screen or tiny.
 func _auto_frame_2d() -> void:
 	var root := EditorInterface.get_edited_scene_root()
-	if root == null or plan.structure == null or _framed.has("2d:" + root.scene_file_path):
+	if root == null or plan.structure == null or _framed.has("2d:%d" % root.get_instance_id()):
 		return
-	_framed["2d:" + root.scene_file_path] = true
+	_framed["2d:%d" % root.get_instance_id()] = true
 	update_overlays()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -274,7 +288,7 @@ func frame_3d(s: Node3D) -> bool:
 			if is_instance_valid(n) and n.is_inside_tree():
 				EditorInterface.get_selection().add_node(n)
 	if not focused:
-		push_warning("ArchBuilder：没找到 3D 视图的「聚焦选中」菜单项，请选中结构后按 F。")
+		notify("没找到 3D 视图的「聚焦选中」菜单项，无法自动取景：请选中结构后在 3D 视图里按 F。", true)
 	return focused
 
 ## Run the first visible 3D viewport's view-menu item bound to `key` (no modifiers).
@@ -345,7 +359,12 @@ func _build_dock() -> Control:
 	gallery.text = "打开演示长廊"
 	gallery.tooltip_text = "打开 StructureGallery.tscn：每种构件一个编号展台，带说明牌和多种参数的样例。\n在编辑器里直接拖它们的手柄试；按 F6 运行可以走进去看触发器、移动体和参数演示。"
 	gallery.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gallery.pressed.connect(func(): EditorInterface.open_scene_from_path(GALLERY))
+	gallery.pressed.connect(func():
+		if not ResourceLoader.exists(GALLERY):
+			notify("找不到演示长廊场景 %s。先运行 `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd` 重新生成。" % GALLERY, true)
+			return
+		EditorInterface.open_scene_from_path(GALLERY)
+		notify("已打开演示长廊：每个编号展台是一种构件，直接拖手柄试；F6 运行可走进去。"))
 	learn.add_child(gallery)
 	var plan_btn := Button.new()
 	plan_btn.text = "去 2D 平面"
@@ -385,12 +404,16 @@ func _build_dock() -> Control:
 	root.add_child(row)
 	var rebuild := Button.new()
 	rebuild.text = "重建结构"
+	rebuild.tooltip_text = "把当前结构里所有构件的网格、碰撞和摘要从参数重新生成一遍（手改过的生成物会被覆盖）。画面看起来不对时用。"
 	rebuild.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rebuild.pressed.connect(func():
 		var s := _structure()
-		if s:
-			s.rebuild_all()
-			_update_info())
+		if s == null:
+			notify("没有可重建的结构：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
+			return
+		s.rebuild_all()
+		_update_info()
+		notify("已重建结构「%s」。" % s.name))
 	row.add_child(rebuild)
 	var new_root := Button.new()
 	new_root.text = "新建结构根"
@@ -513,9 +536,23 @@ func _update_info() -> void:
 	else:
 		if s.summary == "":
 			s.refresh_summary()
-		info.text = "%s\n%s" % [s.name, s.summary]
+		var grid: float = s.editor_grid if "editor_grid" in s else 0.25
+		info.text = "%s\n%s\n%s\n网格 %.2f m · 拖动时按住 Alt = 不吸附" % [s.name, s.summary, _selection_summary(), grid]
 	_update_piece_card()
 	_update_assembly_panel()
+
+func _selection_summary() -> String:
+	var sel: Array = EditorInterface.get_selection().get_selected_nodes()
+	var counts := {}
+	for n in sel:
+		var label: String = "结构根" if n is LevelStructure3D else Help.of(Help.kind_of(n)).name.get_slice(" ", 0)
+		counts[label] = int(counts.get(label, 0)) + 1
+	if counts.is_empty():
+		return "已选 0 个"
+	var parts := PackedStringArray()
+	for k in counts:
+		parts.append("%s×%d" % [k, counts[k]])
+	return "已选 %d 个：%s" % [sel.size(), "、".join(parts)]
 
 ## The selected piece's help (one piece selected inside a structure).
 func _update_piece_card() -> void:
@@ -556,7 +593,7 @@ func _structure() -> Node:
 func _add_kind(kind: String) -> void:
 	var s := _structure()
 	if s == null:
-		push_warning("先打开或新建一个 LevelStructure3D 场景。")
+		notify("没有结构根，无法添加构件：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
 		return
 	var c := _spawn_point(s)
 	var made: Node3D
@@ -594,23 +631,23 @@ func _select(node: Node) -> void:
 func _add_component() -> void:
 	var selected := items.get_selected_items()
 	if selected.is_empty():
-		push_warning("先在列表里选一个构件。")
+		notify("还没选构件：先在「目录构件」列表里点一项（可用搜索框过滤），再点添加。", true)
 		return
 	var s := _structure()
 	if s == null:
-		push_warning("先打开或新建一个 LevelStructure3D 场景。")
+		notify("没有结构根，无法添加构件：先打开含 LevelStructure3D 的关卡场景，或点「新建结构根」。", true)
 		return
 	var entry: Dictionary = entries[selected[0]]
 	var instance := Components.create_entry(entry)
 	if instance == null:
-		push_error("无法加载构件：" + str(entry.path))
+		notify("无法加载构件 %s（%s）：文件可能已被移动或脚本有错误，看输出面板，或改选别的构件。" % [entry.label, entry.path], true)
 		return
 	_select(ops.add(s, "component", instance, str(entry.id), Ops.at_plan(_spawn_point(s))))
 
 func _add_structure_root() -> void:
 	var root := _scene_root()
 	if root == null:
-		push_warning("先新建或打开一个 3D 场景。")
+		notify("没有打开的场景：先新建或打开一个 3D 场景，再点「新建结构根」。", true)
 		return
 	var s: Node3D = Structure.new()
 	s.name = "LevelStructure"
@@ -642,11 +679,11 @@ func _selected_assembly() -> Node:
 func _group_selection() -> void:
 	var s := _structure()
 	if s == null:
-		push_warning("先打开或新建一个 LevelStructure3D 场景。")
+		notify("没有结构根，无法组合：先打开含 LevelStructure3D 的关卡场景。", true)
 		return
 	var nodes: Array = EditorInterface.get_selection().get_selected_nodes().filter(func(n): return n is Node3D and n != s and s.is_ancestor_of(n))
 	if nodes.is_empty():
-		push_warning("先在结构里选中要组合的构件（可多选）。")
+		notify("没有可组合的构件：先在场景树或 2D 平面里选中结构内的构件（Shift 多选；结构根本身不能组合）。", true)
 		return
 	_select(ops.group_into_assembly(s, nodes))
 
@@ -654,19 +691,20 @@ func _save_assembly() -> void:
 	var a := _selected_assembly()
 	var root := _scene_root()
 	if a == null or root == null:
-		push_warning("先选中一个结构组（StructureAssembly3D）。")
+		notify("没选中结构组：先选中一个 StructureAssembly3D（可先用「组合选中」生成）。", true)
 		return
 	if a == root or a.get_parent() == null:
-		push_warning("当前结构组本身是场景根节点，无法原地替换为实例。")
+		notify("这个结构组本身就是场景根节点，无法原地替换为实例：把它放进别的关卡场景里的结构根下再存。", true)
 		return
 	var path := save_assembly_scene(a, "res://world/assemblies")
 	if path == "":
+		notify("保存结构组失败：看输出面板的错误信息，检查 res://world/assemblies 是否可写。", true)
 		return
 	EditorInterface.get_resource_filesystem().scan()
 	# Replace the assembly by an instance of the saved scene (undoable).
 	var packed := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_REPLACE) as PackedScene
 	if packed == null:
-		push_error("重新加载组件场景失败：" + path)
+		notify("已保存 %s，但重新加载失败，没有替换成实例：在文件系统面板里确认它能打开后再试。" % path, true)
 		return
 	var instance: Node3D = packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	instance.name = a.name
@@ -690,6 +728,7 @@ func _save_assembly() -> void:
 	undo.commit_action()
 	_select(instance)
 	print("ARCHBUILDER_ASSEMBLY_SAVED ", path)
+	notify("已存为组件场景 %s，并替换成它的实例（Ctrl+Z 可撤销替换）。" % path)
 
 ## Save an assembly (its authored members only) as <dir>/<name>.tscn. Returns the path.
 static func save_assembly_scene(a: Node3D, dir: String) -> String:
@@ -735,6 +774,7 @@ func _fill_properties() -> void:
 func _expose_param() -> void:
 	var a := _selected_assembly()
 	if a == null or bind_member.item_count == 0 or bind_property.item_count == 0:
+		notify("无法暴露参数：先选中一个含成员的结构组，再选「成员」和「属性」。", true)
 		return
 	var member := bind_member.get_item_text(bind_member.selected)
 	var prop := bind_property.get_item_text(bind_property.selected)
@@ -749,6 +789,7 @@ func _expose_param() -> void:
 func _unexpose_param(index: int) -> void:
 	var a := _selected_assembly()
 	if a == null:
+		notify("无法删除参数：当前没有选中结构组。", true)
 		return
 	var before := [Ops.snapshot(a)]
 	a.unexpose(str(bind_list.get_item_metadata(index)))
@@ -849,11 +890,20 @@ func _capture(spec: String) -> void:
 			await get_tree().process_frame
 		report += " plan_items=%d handles_target=%s" % [plan.items.size(), str(_handles(target))]
 		report += " " + await _pick_2d_test("PierW1")
+	elif view == "box":
+		ei.set_main_screen_editor("2D")
+		for i in 30:
+			await get_tree().process_frame
+		plan.refresh()
+		await plan.frame_view(true)
+		for i in 20:
+			await get_tree().process_frame
+		report += " " + await _box_2d_test(out.get_basename() + "_drag.jpg")
 	elif view == "pick":
 		report += " " + await _pick_test(vp3)
 	# Swap tab timing: switch away and back (was ~0.9 s per switch before the queue fix).
 	var swap := Time.get_ticks_msec()
-	if view != "2d":
+	if view != "2d" and view != "box":
 		ei.set_main_screen_editor("Script")
 		await get_tree().process_frame
 		ei.set_main_screen_editor("3D")
@@ -899,6 +949,78 @@ func _pick_2d_test(piece_name: String) -> String:
 	var screen := "2D" if plan.in_2d else "other"
 	var picked: Array = EditorInterface.get_selection().get_selected_nodes().map(func(n): return str(n.name))
 	return "pick2d=%s still_in=%s" % [",".join(picked), screen]
+
+## Box select in the 2D tab with real mouse events: nothing is selected while the button is
+## held, the release selects, a release that never arrives ends the drag, a click on empty
+## plan clears the selection.
+func _box_2d_test(drag_shot: String) -> String:
+	var vp2 := EditorInterface.get_editor_viewport_2d()
+	if vp2 == null or plan.items.is_empty():
+		return "box2d=no-plan"
+	plan._sync_view()
+	var container := vp2.get_parent() as Control
+	var origin: Vector2 = container.get_global_rect().position
+	var view := Rect2(Vector2.ZERO, container.size).grow(-48.0)  # clear of the rulers and scroll bars
+	# An empty press point on the left edge, clear of the zoom buttons and the help card.
+	var from := Vector2.INF
+	for f in [0.3, 0.4, 0.5, 0.6, 0.2]:
+		var c := Vector2(view.position.x, view.position.y + view.size.y * f)
+		if from == Vector2.INF and plan._pick(c).is_empty():
+			from = c
+	if from == Vector2.INF:
+		return "box2d=no-empty-point"
+	var to: Vector2 = view.end
+	plan._select([])
+	for i in 6:
+		await get_tree().process_frame
+	var before: int = plan.selected.size()
+	await _mouse(origin + from, true, true)
+	for k in 8:
+		await _mouse(origin + from.lerp(to, float(k + 1) / 8.0), true)
+	var during: int = plan.selected.size()
+	var banding: bool = plan.drag.get("mode", "") == "box" and plan.drag.moved
+	update_overlays()
+	for i in 6:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var shot := EditorInterface.get_base_control().get_viewport().get_texture().get_image()
+	shot.convert(Image.FORMAT_RGB8)
+	shot.save_jpg(ProjectSettings.globalize_path(drag_shot), 0.86)
+	var expected: int = plan._box_hits(Rect2(plan.to_plan(from), Vector2.ZERO).expand(plan.to_plan(to)), false).size()
+	await _mouse(origin + to, false, true)
+	for i in 12:
+		await get_tree().process_frame
+	var after: int = plan.selected.size()
+	var in_editor: int = EditorInterface.get_selection().get_selected_nodes().size()
+	# The button comes up where the 2D view cannot see it: the next free move ends the drag.
+	await _mouse(origin + from, true, true)
+	await _mouse(origin + from.lerp(to, 0.5), true)
+	await _mouse(origin + from.lerp(to, 0.6), false)
+	var lost_ended: bool = plan.drag.is_empty() and plan.selected.size() == after
+	await _mouse(origin + from, true, true)
+	await _mouse(origin + from, false, true)
+	for i in 12:
+		await get_tree().process_frame
+	return "box2d before=%d during=%d banding=%s after=%d expected=%d editor=%d lost_release_ended=%s click_empty=%d still_in=%s" % [
+		before, during, str(banding), after, expected, in_editor, str(lost_ended), plan.selected.size(), "2D" if plan.in_2d else "other"]
+
+## One real mouse event at a screen point: a press / release (button = true) or a move with
+## the left button held or free.
+func _mouse(at: Vector2, held: bool, button := false) -> void:
+	var ev: InputEventMouse
+	if button:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = MOUSE_BUTTON_LEFT
+		mb.pressed = held
+		ev = mb
+	else:
+		ev = InputEventMouseMotion.new()
+	ev.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
+	ev.position = at
+	ev.global_position = at
+	Input.parse_input_event(ev)
+	for i in 3:
+		await get_tree().process_frame
 
 ## Click the middle of the 3D viewport like a user and report what the editor selected.
 func _pick_test(vp3: SubViewport) -> String:

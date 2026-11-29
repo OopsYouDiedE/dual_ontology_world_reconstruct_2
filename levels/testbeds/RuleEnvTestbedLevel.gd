@@ -5,8 +5,11 @@ extends AcademyLevelBase
 ##   - the player's lantern (R), pocket watch (T), lowered gaze (X), carrying items (E);
 ##   - each tick: the player's facts → RuleAstEngine (known 01–08) → status line; forbidden acts
 ##     and physical axiom consequences (inhalation, boundary merge, cavity collapse, chime sweep)
-##     end in the danger phase's outcome: prologue = faint and reset to 03:38, main = lethal;
-##   - Hale (StagedTeammate3D): his facts and goals for the rule engine, blind-spot consequences;
+##     first play a world staging of 1.5–3 s in the scene's own nodes (lamps die, the door bolts,
+##     the custodian walks up, the tide rises …), then end in the danger phase's outcome:
+##     prologue = faint and reset to 03:38, main = lethal; `reset_episode` undoes every staging;
+##   - Hale (StagedTeammate3D): his facts and goals for the rule engine; a blind spot plays the
+##     same staging where he stands and he collapses (prologue), gets up and walks back;
 ##   - a test panel (F3–F11, G) to switch phase, jump to the hour, raise the tide, send the
 ##     custodian past the archive door, toggle the loop corridor, set daylight, start Hale's route,
 ##     move the archive pocket to where you look.
@@ -24,6 +27,13 @@ const MERGE_WATCH := 0.5
 const SHADOW_LOOK := 0.6
 const GLASS_LOOK := 1.5
 const ANALYSIS_WINDOW := 5.0
+const HALE_HOME := Vector3(4.5, 0, 2.0)
+const NO_FOCUS := Vector3.INF
+
+## The staging has reached its fullest (veil not yet fading): what tests and captures look at.
+signal stage_peak(rule_id: String, kind: String)
+## Hale's consequence is over (he is back in the hall) and the world has been put back.
+signal actor_stage_ended
 
 var root: Node3D
 var visitor: Node3D
@@ -37,6 +47,8 @@ var gaze_lowered := false
 var carrying: Node3D = null
 var carrying_from_anomaly := false
 var analysis_left := -1.0
+var notes_copied := false
+var actor_stage_kind := ""
 var last_consequence := ""
 ## True from a consequence until the reset has faded back in (nothing is judged meanwhile).
 var fainting := false
@@ -51,6 +63,16 @@ var _status: Label
 var _panel: PanelContainer
 var _veil: ColorRect
 var _door_side := 0.0
+## "" | "playing" | "peaked" | "fading" for the player's consequence.
+var stage_phase := ""
+var stage_kind := ""
+var stage_seconds := 0.0
+var stage_point := Vector3.ZERO
+var _saved := {}                     # node -> {property: value before the staging}
+var _undo: Array[Callable] = []      # undone by `_unstage`
+var _episode_undo: Array[Callable] = []   # undone by the next `reset_episode` only
+var _tweens: Array[Tween] = []
+var _ink_full := Vector3.ONE
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -106,52 +128,16 @@ func _setup() -> void:
 			if body == visitor:
 				_consequence("rearranged", "H6"))
 		z.cavity_opened.connect(func(_i): toast(R18n.pick("空气在扭曲……空位在往里吸东西", "The air warps — the empty spot is pulling things in")))
-		z.cavity_collapsed.connect(func(_i): _consequence("cavity_collapse", "H4"))
+		z.cavity_collapsed.connect(func(i): _consequence("cavity_collapse", "H4", z.slots[i].pos))
 	for l in sys.sources("loop"):
 		l.looped.connect(func(body, _n):
 			if body == visitor:
 				_loop_seen())
-	_wire_props()
+	var blot := _n("Notes/Note_6/InkBlot") as Node3D
+	if blot != null:
+		_ink_full = blot.scale
 	_build_ui()
 	play_dialogue("tb_intro")
-
-## Hotspots for the testbed's handles (authored nodes get interactables attached here).
-func _wire_props() -> void:
-	var door := root.get_node_or_null("Movers/ArchiveDoor")
-	if door != null:
-		Interactable.attach_to(door, {"id": "archive_door", "title_zh": "档案室门", "title_en": "Archive door",
-			"anchor_offset": Vector3(0, 1.2, 0), "hotspots": [
-				{"id": "archive_door_shut", "part_zh": "铜门闩", "part_en": "Brass latch", "verb_zh": "亲手关上", "verb_en": "Shut it yourself", "action_id": "door_shut", "offset": Vector3(0.45, 1.0, 0)},
-				{"id": "archive_door_open", "part_zh": "门板", "part_en": "Door", "verb_zh": "打开", "verb_en": "Open", "action_id": "door_open", "offset": Vector3(0, 1.4, 0)},
-			]})
-	var shutter := root.get_node_or_null("Movers/SeaShutter")
-	if shutter != null:
-		Interactable.attach_to(shutter, {"id": "sea_shutter", "title_zh": "百叶窗", "title_en": "Shutter",
-			"verb_zh": "拉下 / 拉起", "verb_en": "Draw / raise", "action_id": "shutter", "anchor_offset": Vector3(0.3, 1.6, 0)})
-	var stand := root.get_node_or_null("Instruments/ArchiveLantern")
-	if stand != null:
-		Interactable.attach_to(stand, {"id": "archive_lantern", "title_zh": "桌上的提灯", "title_en": "Table lantern",
-			"anchor_offset": Vector3(0, 0.2, 0), "hotspots": [
-				{"id": "lantern_wick", "part_zh": "灯芯", "part_en": "Wick", "verb_zh": "调大灯芯", "verb_en": "Turn up the wick", "action_id": "wick_up"},
-				{"id": "lantern_douse", "part_zh": "灯罩", "part_en": "Hood", "verb_zh": "盖灭", "verb_en": "Put it out", "action_id": "douse", "offset": Vector3(0, 0.15, 0)},
-			]})
-	var pend := root.get_node_or_null("Instruments/FoucaultPendulum")
-	if pend != null:
-		Interactable.attach_to(pend, {"id": "pendulum", "title_zh": "傅科摆", "title_en": "Foucault pendulum",
-			"verb_zh": "对表默数", "verb_en": "Time it", "action_id": "time_pendulum", "anchor_offset": Vector3(0, 0.9, 0)})
-	var board := root.get_node_or_null("Notes/Note_6")
-	if board != null:
-		Interactable.attach_to(board, {"id": "anomaly_notes", "title_zh": "刻度记录", "title_en": "Readings",
-			"anchor_offset": Vector3(0, 1.2, 0), "hotspots": [
-				{"id": "notes_record", "part_zh": "本子", "part_en": "Notebook", "verb_zh": "抄录刻度", "verb_en": "Copy the readings", "action_id": "record"},
-				{"id": "notes_analyze", "part_zh": "本子", "part_en": "Notebook", "verb_zh": "推导它们的含义", "verb_en": "Work out what they mean", "action_id": "analyze", "offset": Vector3(0, 0.2, 0)},
-				{"id": "notes_close", "part_zh": "本子", "part_en": "Notebook", "verb_zh": "合上本子", "verb_en": "Close the notebook", "action_id": "close_notes", "offset": Vector3(0, 0.4, 0)},
-			]})
-	for tag in root.find_children("*", "EnvVolumeItem3D", true, false):
-		var item: Node3D = tag.item()
-		Interactable.attach_to(item, {"id": "take_" + item.name, "title_zh": str(item.name), "title_en": str(item.name),
-			"verb_zh": "拿起（%s）" % {"small": "单手", "medium": "双手", "large": "两人"}[tag.volume_class],
-			"verb_en": "Pick up (%s)" % tag.volume_class, "action_id": "take:" + str(item.get_path()), "anchor_offset": Vector3(0, 1.0, 0)})
 
 ## While carrying: a "put it down here" marker where you look.
 func _testbed_groups() -> Array:
@@ -251,6 +237,10 @@ func move_pocket_to_aim() -> void:
 		sys.refresh()
 
 func reset_episode() -> void:
+	_unstage()
+	for undo in _episode_undo:
+		undo.call()
+	_episode_undo.clear()
 	sys.elapsed = 0.0
 	sys.set_clock_minutes(sys.start_minutes())
 	var tide := root.get_node_or_null("Environment/WetTide")
@@ -260,11 +250,12 @@ func reset_episode() -> void:
 	if visitor and spawn:
 		visitor.look_from(spawn.global_position, spawn.global_position + Vector3(0, 1.6, 4))
 	if hale:
-		hale.global_position = Vector3(4.5, 0, 2.0)
+		hale.global_position = HALE_HOME
 		hale.reset_staging()
 	if lantern:
 		lantern.relight()
 	_dose = 0.0
+	_tick_left = 0.0
 	_loop_count_at_fact = -1
 	analysis_left = -1.0
 	_rooms_seen.clear()
@@ -308,6 +299,9 @@ func check_watch() -> void:
 	if _forbidden("check_watch"):
 		return
 	toast(R18n.pick("怀表：%s", "Watch: %s") % sys.clock_text())
+	var clock := _nearest_clock(get_player_position(), 12.0)
+	if clock != null:
+		clock.compare(3.0)
 
 func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	match action_id:
@@ -332,8 +326,10 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 			root.get_node("Instruments/ArchiveLantern").extinguish()
 		"time_pendulum":
 			var p := root.get_node("Instruments/FoucaultPendulum")
+			_time_pendulum(p)
 			toast(R18n.pick("你对着怀表数了十个来回：周期 %.1f 秒%s", "Ten swings against your watch: %.1f s%s") % [p.get_pendulum_period_sec(), R18n.pick("，而且没有经过中心。", ", and it misses the centre.") if p.drifting else "。"])
 		"record":
+			_mark_copied()
 			toast(R18n.pick("你照抄了刻度，没有多想。", "You copy the readings down without thinking."))
 		"analyze":
 			if not player_facts.get("in_anomaly_zone", false):
@@ -345,10 +341,55 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 			if analysis_left >= 0.0:
 				analysis_left = -1.0
 				_veil.color.a = 0.0
+				_ink_recede()
 				runtime.thought("tb_stop", R18n.pick("我不该看的。", "I shouldn't have looked."))
-		_:
-			if action_id.begins_with("take:"):
-				_take(get_node_or_null(NodePath(action_id.trim_prefix("take:"))) as Node3D)
+		"take":
+			var host: Node = ctx.get("node")
+			_take(host.get_parent() as Node3D if host != null else null)
+
+## "Time it": the nearest corridor clock shows the watch's time in red against its own hands, and
+## the pendulum's glow pulses once per swing it is being timed against.
+func _time_pendulum(pend: Node3D) -> void:
+	var clock := _nearest_clock(pend.global_position, 12.0)
+	if clock != null:
+		clock.compare(4.0)
+	var glow := pend.get("essence_light") as OmniLight3D
+	if glow != null:
+		var base := glow.light_energy
+		var tw := create_tween()
+		for i in 3:
+			tw.tween_property(glow, "light_energy", base * 3.0 + 1.0, 0.25)
+			tw.tween_property(glow, "light_energy", base, 0.45)
+
+## "Copy the readings": the plaque's colour stripe turns to the copied green until the next episode.
+func _mark_copied() -> void:
+	var stripe := _n("Notes/Note_6/Page/Stripe") as MeshInstance3D
+	if stripe == null or not (stripe.material_override is StandardMaterial3D):
+		return
+	var mat := stripe.material_override as StandardMaterial3D
+	if not notes_copied:
+		var was := mat.albedo_color
+		_episode_undo.append(func():
+			mat.albedo_color = was
+			notes_copied = false)
+	mat.albedo_color = Color(0.4, 0.82, 0.5)
+	notes_copied = true
+
+## While analysing in the anomaly zone the ink creeps over the board; closing the book clears it.
+func _ink_progress(p: float) -> void:
+	var blot := _n("Notes/Note_6/InkBlot") as Node3D
+	if blot == null:
+		return
+	blot.visible = p > 0.0
+	blot.scale = _ink_full * maxf(p, 0.01)
+
+func _ink_recede() -> void:
+	var blot := _n("Notes/Note_6/InkBlot") as Node3D
+	if blot == null or not blot.visible:
+		return
+	var tw := _tw()
+	tw.tween_property(blot, "scale", _ink_full * 0.01, 1.2)
+	tw.tween_callback(func(): blot.visible = false)
 
 func _take(item: Node3D) -> void:
 	if item == null or carrying != null:
@@ -376,10 +417,13 @@ func _physics_process(dt: float) -> void:
 		return
 	if analysis_left >= 0.0:
 		analysis_left -= dt
-		_veil.color = Color(0.05, 0.04, 0.03, clampf(1.0 - analysis_left / ANALYSIS_WINDOW, 0.0, 0.7))
+		var progress := clampf(1.0 - analysis_left / ANALYSIS_WINDOW, 0.0, 1.0)
+		_veil.color = Color(0.05, 0.04, 0.03, progress * 0.7)
+		_ink_progress(progress)
 		if not player_facts.get("in_anomaly_zone", false):
 			analysis_left = -1.0
 			_veil.color.a = 0.0
+			_ink_recede()
 			runtime.thought("tb_stop", R18n.pick("我不该看的。", "I shouldn't have looked."))
 		elif analysis_left <= 0.0:
 			analysis_left = -1.0
@@ -512,6 +556,8 @@ func _loop_seen() -> void:
 
 ## True (and the consequence applied) when `act` is forbidden for the player right now.
 func _forbidden(act: String) -> bool:
+	if fainting:
+		return false
 	var rid := RuleAstEngine.violated_by(player_result, act)
 	if rid == "":
 		return false
@@ -539,8 +585,10 @@ func _status_text(s: EnvSample) -> String:
 		lines.append("吸入 %.1f / %.1f s" % [_dose, INHALE_LIMIT])
 	return "\n".join(lines)
 
-## Prologue: faint and reset to 03:38. Main: the written lethal outcome (testbed resets too).
-func _consequence(kind: String, rule_id: String) -> void:
+## A forbidden act or physical consequence: the world plays it out (1.5–3 s, in the scene's own
+## nodes), then — prologue: you faint and wake at 03:38; main: the written lethal outcome (the
+## testbed resets too). `reset_episode` undoes everything the staging changed.
+func _consequence(kind: String, rule_id: String, at_override := Vector3.INF) -> void:
 	if fainting:
 		return
 	fainting = true
@@ -551,11 +599,334 @@ func _consequence(kind: String, rule_id: String) -> void:
 		toast(R18n.pick("【正篇】%s · %s —— 致死", "[MAIN] %s · %s — lethal") % [rule_id, what], 4.0)
 	else:
 		toast(R18n.pick("【序章】%s · %s —— 昏迷，重置回 03:38", "[PROLOGUE] %s · %s — you faint; back to 03:38") % [rule_id, what], 4.0)
+	var at: Vector3 = at_override if at_override != Vector3.INF else visitor.global_position
+	stage_kind = _staged_kind(kind, rule_id)
+	stage_point = at
+	var plan := _stage(stage_kind, rule_id, at, visitor)
+	stage_seconds = float(plan.sec)
+	stage_phase = "playing"
+	_hold_player(plan.get("focus", NO_FOCUS))
 	var tw := create_tween()
+	tw.tween_interval(stage_seconds)
+	tw.tween_callback(func():
+		stage_phase = "peaked"
+		stage_peak.emit(rule_id, stage_kind))
 	tw.tween_property(_veil, "color:a", 1.0, 0.5)
-	tw.tween_callback(reset_episode)
+	if sys.is_lethal():
+		tw.tween_interval(0.8)
+	tw.tween_callback(func():
+		stage_phase = "fading"
+		reset_episode())
 	tw.tween_property(_veil, "color:a", 0.0, 0.8)
-	tw.tween_callback(func(): fainting = false)
+	tw.tween_callback(func():
+		fainting = false
+		stage_phase = "")
+
+## The prologue's cap is always "faint_reset"; what the world shows is what the rule means.
+func _staged_kind(kind: String, rule_id: String) -> String:
+	if kind != "faint_reset" or rule_id == "":
+		return kind
+	return rules.consequence(rule_id, true)
+
+# ── world stagings ────────────────────────────────────────────────────────────
+# Every staging changes nodes the scene authored (lamps, lanterns, door, clocks, custodian,
+# tide, glass, Stage/* props) and registers how to put them back; `_unstage` undoes all of it.
+
+func _n(path: String) -> Node:
+	return root.get_node_or_null(path)
+
+func _tw() -> Tween:
+	var tw := create_tween()
+	_tweens.append(tw)
+	return tw
+
+## Remember a property's value before the staging first touches it.
+func _keep(node: Object, prop: StringName) -> void:
+	var d: Dictionary = _saved.get_or_add(node, {})
+	if not d.has(prop):
+		d[prop] = node.get(prop)
+
+func _unstage() -> void:
+	for tw in _tweens:
+		if tw.is_valid():
+			tw.kill()
+	_tweens.clear()
+	for undo in _undo:
+		undo.call()
+	_undo.clear()
+	for node in _saved:
+		if is_instance_valid(node):
+			for prop in _saved[node]:
+				node.set(prop, _saved[node][prop])
+	_saved.clear()
+	var blot := _n("Notes/Note_6/InkBlot") as Node3D
+	if blot != null:
+		blot.visible = false
+		blot.scale = _ink_full
+
+func _stage(kind: String, rule_id: String, at: Vector3, who: Node3D) -> Dictionary:
+	match kind:
+		"inhalation":
+			return _stage_tide(at)
+		"layer_stirred":
+			return _stage_flame(at)
+		"cognitive_overload":
+			match rule_id:
+				"05": return _stage_shadow(at)
+				"06": return _stage_glass(at)
+				"07": return _stage_door(at)
+		"topology_lost":
+			return _stage_corridor(at)
+		"memory_lock":
+			return _stage_clocks(at)
+		"boundary_merge":
+			return _stage_sea()
+		"clue_corruption":
+			return _stage_ink()
+		"cavity_collapse":
+			return _stage_cavity(at)
+		"rearranged":
+			return _stage_rearranged(at, who)
+	return _stage_dim(at)
+
+## You cannot act during the staging, only watch: frozen, and turned to what is happening.
+func _hold_player(focus: Vector3) -> void:
+	if visitor == null:
+		return
+	visitor.set_physics_process(false)
+	visitor.velocity = Vector3.ZERO
+	_undo.append(func(): visitor.set_physics_process(true))
+	var d: Vector3 = focus - visitor.camera.global_position
+	if focus == NO_FOCUS or d.length() < 0.4:
+		return
+	var yaw := atan2(-d.x, -d.z)
+	var pitch := atan2(d.y, Vector2(d.x, d.z).length())
+	var yaw0: float = visitor.rotation.y
+	var pitch0: float = visitor._pitch
+	_tw().tween_method(func(k: float):
+		visitor.rotation.y = lerp_angle(yaw0, yaw, k)
+		visitor._pitch = lerpf(pitch0, pitch, k)
+		visitor.camera.rotation.x = visitor._pitch, 0.0, 1.0, 0.5)
+
+func _lamps(at: Vector3, radius: float) -> Array:
+	return root.find_children("*", "RoomLight3D", true, false).filter(func(l): return l.global_position.distance_to(at) <= radius)
+
+func _lamps_in_room(at: Vector3) -> Array:
+	var room := sys.sample(at + Vector3(0, 0.05, 0)).room_id
+	return root.find_children("*", "RoomLight3D", true, false).filter(func(l): return sys.sample(Vector3(l.global_position.x, 0.05, l.global_position.z)).room_id == room)
+
+## Lamps fade out, one after the other when `stagger` > 0 (the farthest from `at` first).
+func _fade_lamps(lamps: Array, at: Vector3, fade_sec: float, stagger := 0.0) -> void:
+	if stagger > 0.0:
+		lamps.sort_custom(func(a, b): return a.global_position.distance_to(at) > b.global_position.distance_to(at))
+	for i in lamps.size():
+		var lamp: OmniLight3D = lamps[i]
+		_keep(lamp, &"light_energy")
+		var tw := _tw()
+		tw.tween_interval(stagger * i)
+		tw.tween_property(lamp, "light_energy", 0.0, fade_sec)
+		var bulb := lamp.get_node_or_null("Bulb") as Node3D
+		if bulb != null:
+			_keep(bulb, &"visible")
+			tw.tween_callback(func(): bulb.visible = false)
+
+## Lamps stutter and settle at a third of their strength.
+func _flicker_lamps(lamps: Array, seconds: float) -> void:
+	for i in lamps.size():
+		var lamp: OmniLight3D = lamps[i]
+		_keep(lamp, &"light_energy")
+		var base := lamp.light_energy
+		var tw := _tw()
+		tw.tween_method(func(t: float): lamp.light_energy = base * (0.15 if (int(t * 20.0) + i) % 3 == 0 else 1.0), 0.0, 1.0, seconds * 0.85)
+		tw.tween_property(lamp, "light_energy", base * 0.3, seconds * 0.15)
+
+func _nearest_clock(at: Vector3, within: float) -> Node:
+	var best: Node = null
+	var best_d := within
+	for c in root.find_children("*", "CorridorClock3D", true, false):
+		var d: float = c.global_position.distance_to(at)
+		if d < best_d:
+			best = c
+			best_d = d
+	return best
+
+## 01 inhalation: the floor layer climbs over your head.
+func _stage_tide(at: Vector3) -> Dictionary:
+	var sec := 2.6
+	var tide := _n("Environment/WetTide")
+	tide.surge(2.3, sec)
+	_undo.append(tide.clear_surge)
+	_flicker_lamps(_lamps(at, 9.0), sec)
+	return {"sec": sec}
+
+## 04 layer_stirred: the flames thrash and die, the pocket they were stirring swells into view,
+## the room goes dark.
+func _stage_flame(at: Vector3) -> Dictionary:
+	var sec := 2.4
+	var focus := NO_FOCUS
+	for l in root.find_children("*", "LanternFlame3D", true, false):
+		if not l.lit or l.global_position.distance_to(at) > 4.5:
+			continue
+		l.struggle(sec)
+		_undo.append(l.relight)
+		if focus == NO_FOCUS and not visitor.is_ancestor_of(l):
+			focus = l.global_position
+	var pocket := _n("Environment/ArchivePocket")
+	var haze := _n("Stage/PocketHaze") as Node3D
+	if pocket != null and haze != null:
+		pocket.disturb(1.2)
+		_undo.append(pocket.calm)
+		_keep(haze, &"visible")
+		_keep(haze, &"scale")
+		var full := haze.scale
+		haze.visible = true
+		haze.scale = full * 0.3
+		_tw().tween_property(haze, "scale", full, sec)
+	_fade_lamps(_lamps(at, 9.0), at, sec * 0.85)
+	return {"sec": sec, "focus": focus}
+
+## 05: the custodian, whom you could not see, walks up to you; only its shadow shows it.
+func _stage_shadow(at: Vector3) -> Dictionary:
+	var sec := 2.6
+	var c := _n("Environment/CustodianWet")
+	c.approach(at, sec, 0.6)
+	_undo.append(c.release)
+	_flicker_lamps(_lamps(at, 9.0), sec)
+	return {"sec": sec, "focus": c.position_at(sys.elapsed) + Vector3(0, 1.2, 0)}
+
+## 06: the lagging figure in the glass overtakes you and presses against the pane.
+func _stage_glass(at: Vector3) -> Dictionary:
+	var sec := 2.4
+	var pane: Node3D = null
+	for g in root.find_children("*", "GlassPane3D", true, false):
+		if not g.exterior and (pane == null or g.global_position.distance_to(at) < pane.global_position.distance_to(at)):
+			pane = g
+	if pane != null:
+		pane.lunge(sec)
+		_undo.append(pane.reset_lunge)
+	_flicker_lamps(_lamps(at, 9.0), sec)
+	return {"sec": sec, "focus": pane.global_position if pane != null else NO_FOCUS}
+
+## 07: the door you must not use slams, its bolt shoots home, and the custodian stands on the
+## far side of it.
+func _stage_door(at: Vector3) -> Dictionary:
+	var sec := 2.2
+	var door := _n("Movers/ArchiveDoor")
+	var latch := _n("Movers/ArchiveDoor/Latch")
+	var c := _n("Environment/CustodianDoorway")
+	var side := signf(at.z - door.global_position.z)
+	side = side if side != 0.0 else 1.0
+	_keep(door, &"duration")
+	door.duration = 0.3
+	door.close()
+	var tw := _tw()
+	tw.tween_interval(0.4)
+	tw.tween_callback(func(): latch.lock(0.3))
+	c.approach(door.global_position, sec - 0.2, 0.9, door.global_position + Vector3(0, 0, -side * 3.5))
+	_undo.append(func():
+		c.release()
+		door.close()
+		latch.reset())
+	_flicker_lamps(_lamps(door.global_position, 9.0), sec)
+	return {"sec": sec, "focus": door.global_position + Vector3(0, 1.4, 0)}
+
+## 03 topology_lost: the corridor's lamps go out one by one, the far ones first.
+func _stage_corridor(at: Vector3) -> Dictionary:
+	var sec := 2.6
+	var lamps := _lamps_in_room(at)
+	_fade_lamps(lamps, at, 0.6, (sec - 0.6) / maxf(1.0, float(lamps.size() - 1)))
+	return {"sec": sec, "focus": lamps[0].global_position if not lamps.is_empty() else NO_FOCUS}
+
+## 08 memory_lock: every clock around whirls and locks on one wrong reading.
+func _stage_clocks(at: Vector3) -> Dictionary:
+	var sec := 2.8
+	var lock_to := fposmod(sys.clock_minutes() + 361.0, 1440.0)
+	for c in root.find_children("*", "CorridorClock3D", true, false):
+		if c.global_position.distance_to(at) <= 16.0:
+			c.scramble(sec, lock_to)
+			_undo.append(c.release_scramble)
+	var nearest := _nearest_clock(at, 16.0)
+	return {"sec": sec, "focus": nearest.global_position if nearest != null else NO_FOCUS}
+
+## H2 / H5 boundary_merge: the far side's light pours through the window, the frame shakes, the
+## horn holds at its peak.
+func _stage_sea() -> Dictionary:
+	var sec := 2.2
+	var light := _n("Stage/SeaLight") as OmniLight3D
+	var win := _n("Instruments/SeaWindow") as Node3D
+	var horn := _n("Environment/SeaHorn")
+	horn.forced = true
+	_undo.append(func(): horn.forced = false)
+	if light != null:
+		_keep(light, &"light_energy")
+		_tw().tween_property(light, "light_energy", 12.0, sec * 0.4)
+	if win != null:
+		_keep(win, &"position")
+		var base := win.position
+		_tw().tween_method(func(k: float): win.position = base + Vector3(sin(k * 130.0), cos(k * 170.0), sin(k * 90.0)) * 0.03 * k, 0.0, 1.0, sec)
+	return {"sec": sec, "focus": win.global_position if win != null else NO_FOCUS}
+
+## H3 clue_corruption: the ink runs over the readings and the writing dissolves.
+func _stage_ink() -> Dictionary:
+	var sec := 1.8
+	var blot := _n("Notes/Note_6/InkBlot") as Node3D
+	var body := _n("Notes/Note_6/Page/Body") as Label3D
+	var note := _n("Notes/Note_6") as Node3D
+	if blot != null:
+		blot.visible = true
+		_tw().tween_property(blot, "scale", _ink_full, sec * 0.6)
+	if body != null:
+		_keep(body, &"modulate")
+		_tw().tween_property(body, "modulate:a", 0.08, sec)
+	return {"sec": sec, "focus": note.global_position + Vector3(0, 0.95, 0) if note != null else NO_FOCUS}
+
+## H4 cavity_collapse: everything in the zone is drawn into the emptied slot and shrinks, the
+## zone's lamps die.
+func _stage_cavity(at: Vector3) -> Dictionary:
+	var sec := 2.4
+	var zone := _n("Environment/AnomalyZone")
+	for p in root.get_node("Props").get_children():
+		if not (p is Node3D) or p.has_meta(&"carried") or not zone.contains_world(p.global_position, 1.0):
+			continue
+		_keep(p, &"global_position")
+		_keep(p, &"scale")
+		var pull := Vector3(at.x, p.global_position.y, at.z).lerp(p.global_position, 0.2)
+		var tw := _tw().set_parallel(true)
+		tw.tween_property(p, "global_position", pull, sec * 0.9).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+		tw.tween_property(p, "scale", p.scale * 0.55, sec * 0.9).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	_fade_lamps(_lamps(at, 9.0), at, sec * 0.8)
+	return {"sec": sec, "focus": at + Vector3(0, 0.5, 0)}
+
+## H6 rearranged: the hour moves the zone's furniture, and whoever stands free in it is carried
+## to another partition's place.
+func _stage_rearranged(at: Vector3, who: Node3D) -> Dictionary:
+	var sec := 2.4
+	var zone := _n("Environment/AnomalyZone")
+	var far: Node3D = null
+	for path in zone.shuffle_nodes:
+		var crate := zone.get_node_or_null(path) as Node3D
+		if crate != null and (far == null or crate.global_position.distance_to(at) > far.global_position.distance_to(at)):
+			far = crate
+	var i := 0
+	for p in root.get_node("Props").get_children():
+		if not (p is Node3D) or p.has_meta(&"carried") or not zone.contains_world(p.global_position, 1.0):
+			continue
+		_keep(p, &"position")
+		var tw := _tw()
+		tw.tween_interval(0.12 * i)
+		tw.tween_property(p, "position:y", p.position.y + 0.35, 0.25)
+		tw.tween_property(p, "position:y", p.position.y, 0.25)
+		i += 1
+	if far != null and who != null:
+		_tw().tween_property(who, "global_position", far.global_position + Vector3(0, 0, -1.2), sec * 0.85).set_trans(Tween.TRANS_SINE)
+	_flicker_lamps(_lamps(at, 9.0), sec)
+	return {"sec": sec}
+
+## Anything else: the lights around give out.
+func _stage_dim(at: Vector3) -> Dictionary:
+	var sec := 1.8
+	_fade_lamps(_lamps(at, 9.0), at, sec)
+	return {"sec": sec}
 
 # ── Hale (StagedTeammate3D) hooks ─────────────────────────────────────────────
 
@@ -605,13 +976,86 @@ func _anchor_pos(path: String) -> Vector3:
 func actor_say(actor: Node, text: String) -> void:
 	runtime.say("hale_%d" % Time.get_ticks_msec(), R18n.pick(str(actor.display_zh), str(actor.display_en)), text, str(actor.voice_profile))
 
-## Nobody stopped him: the blind spot's consequence (prologue: he faints and is reset).
+## What a blind spot makes him look at / reach for while the wind-up runs (StagedTeammate3D).
+func actor_focus(actor: Node3D, rule_id: String):
+	match rule_id:
+		"04":
+			var l: Node3D = actor.lantern()
+			return l.global_position if l != null else null
+		"05":
+			var c := _n("Environment/CustodianWet")
+			return c.position_at(sys.elapsed) + Vector3(0, 1.2, 0) if c != null else null
+		"07":
+			var door := _n("Movers/ArchiveDoor") as Node3D
+			return door.global_position + Vector3(0, 1.2, 0) if door != null else null
+		"08":
+			var clock := _nearest_clock(actor.global_position, 30.0)
+			return clock.global_position if clock != null else null
+	return null
+
+## Nobody stopped him: the blind spot's consequence plays where he stands. Prologue: he stumbles,
+## lies down, gets up and walks back to the hall by himself, through the doors; the world's
+## change lasts until he is there.
 func on_actor_mistake(actor: Node, rule_id: String) -> void:
+	var kind := rules.consequence(rule_id, true)
 	var what: String = Vocab.CONSEQUENCES.get(rules.consequence(rule_id, sys.is_lethal()), "")
 	consequences.append("hale:%s" % rule_id)
-	toast(R18n.pick("霍铎触犯了 %s：%s%s", "Hale broke %s: %s%s") % [rule_id, what, R18n.pick("（序章：他昏迷，稍后回到大厅）", " (prologue: he faints, back in the hall soon)") if not sys.is_lethal() else ""], 4.0)
-	if not sys.is_lethal():
-		get_tree().create_timer(3.0).timeout.connect(func():
-			if is_instance_valid(actor):
-				actor.global_position = Vector3(4.5, 0, 2.0)
-				actor.reset_staging())
+	toast(R18n.pick("霍铎触犯了 %s：%s%s", "Hale broke %s: %s%s") % [rule_id, what, R18n.pick("（序章：他昏迷，稍后自己走回大厅）", " (prologue: he faints, then walks back to the hall)") if not sys.is_lethal() else ""], 4.0)
+	var plan := _stage(kind, rule_id, (actor as Node3D).global_position, actor as Node3D)
+	actor_stage_kind = kind
+	get_tree().create_timer(90.0).timeout.connect(_end_actor_stage)
+	if sys.is_lethal():
+		get_tree().create_timer(float(plan.sec) + 1.5).timeout.connect(_end_actor_stage)
+		return
+	var legs := _route(actor.global_position, HALE_HOME)
+	actor.recovered.connect(func(): _walk_legs(actor, legs.slice(1)), CONNECT_ONE_SHOT)
+	actor.collapse(legs[0], 2.5)
+
+func _end_actor_stage() -> void:
+	if not fainting:
+		_unstage()
+		actor_stage_ended.emit()
+
+## Door-to-door way from `from` to `to` over the room graph: before and after each doorway.
+func _route(from: Vector3, to: Vector3) -> Array[Vector3]:
+	var g := sys.graph
+	var start := g.room_at(from + Vector3(0, 0.05, 0))
+	var goal := g.room_at(to + Vector3(0, 0.05, 0))
+	var out: Array[Vector3] = []
+	var came := {start: null}
+	var queue := [start]
+	while start >= 0 and goal >= 0 and not queue.is_empty():
+		var r: int = queue.pop_front()
+		for p in g.portals_of(r):
+			var o: int = p.b if p.a == r else p.a
+			if p.window or o < 0 or came.has(o):
+				continue
+			came[o] = {"from": r, "portal": p}
+			queue.append(o)
+	if came.has(goal) and start != goal:
+		var chain := []
+		var r := goal
+		while came[r] != null:
+			chain.push_front(came[r])
+			r = came[r].from
+		for step in chain:
+			var p: Dictionary = step.portal
+			var dir: Vector3 = p.normal if p.a == step.from else -p.normal
+			var c := Vector3(p.centre.x, 0.0, p.centre.z)
+			out.append(c - dir * 0.9)
+			out.append(c + dir * 0.9)
+	out.append(to)
+	return out
+
+## Hale walks the remaining legs of his way back, then the world is put back.
+func _walk_legs(actor: Node, legs: Array) -> void:
+	for point in legs:
+		actor.goal = point
+		actor.state = actor.State.GOTO
+		var t := 0.0
+		while is_instance_valid(actor) and actor.state == actor.State.GOTO and t < 20.0:
+			await get_tree().create_timer(0.2).timeout
+			t += 0.2
+		if not is_instance_valid(actor) or actor.state != actor.State.HOLD:
+			break
+	_end_actor_stage()

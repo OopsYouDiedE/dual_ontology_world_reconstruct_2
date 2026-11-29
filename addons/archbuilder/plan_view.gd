@@ -10,7 +10,10 @@ extends Node
 ## The plan is only another view of the same nodes: every edit writes the nodes' exported
 ## values (undoable) and the 3D view rebuilds.
 ##
-## Mouse: left = select / drag / draw / box select · wheel, middle drag = Godot zoom and pan
+## Mouse: left = select / drag / draw · wheel, middle drag, Space + drag = Godot zoom and pan
+##        hold and drag on empty plan = box select, committed on release: left to right
+##        takes pieces fully inside, right to left takes every piece the box touches;
+##        Shift adds / removes · right click or Esc = cancel the drag in progress
 ## Keys: V W F D N C A L S T B K M O = tools · Del = delete · R / Shift+R = rotate 90°
 ##       Ctrl+D = duplicate · Ctrl+click = add / remove a vertex or opening
 ##       Esc = stop drawing · G = toggle snapping · Alt while dragging = no snapping
@@ -27,10 +30,14 @@ const Help := preload("res://addons/archbuilder/piece_help.gd")
 
 ## Canvas pixels per metre in the 2D tab (a 32 m lot fits the default 2D view).
 const PX := 20.0
+## Screen pixels the mouse must travel with the button held before a press becomes a drag.
+const DRAG_PX := 4.0
+## Screen pixels around an outline that still count as a hit (thin walls, route lines).
+const PICK_PX := 6.0
 
 ## [id, label, key, hint, toolbar group]; groups are separated in the 2D toolbar.
 const TOOLS := [
-	["select", "选择", KEY_V, "点选 / 框选 / 拖动构件与手柄", 0],
+	["select", "选择", KEY_V, "点选 / 拖动构件与手柄；空白处按住拖出选框，松开才选中（Shift 加减选）", 0],
 	["wall", "墙", KEY_W, "单击起点，再单击下一点连续画墙；Esc 或右键结束", 1],
 	["floor", "地面", KEY_F, "拖出矩形地面；Ctrl+单击边加顶点", 1],
 	["stair", "楼梯", KEY_S, "单击两点放楼梯（升高 3 m）", 1],
@@ -97,6 +104,9 @@ var zoom := PX                 # overlay pixels per metre
 ## True while Godot's 2D tab is the main screen (set by the plugin).
 var in_2d := false
 var hold_2d_until := 0
+## Footprint of a piece chosen in a dock but not added yet (plan space), with its name.
+var ghost := PackedVector2Array()
+var ghost_label := ""
 var _dirty := true
 var _last_rebuilds := -1
 var _refresh_clock := 0.0
@@ -180,9 +190,9 @@ func _build_toolbar() -> HBoxContainer:
 	return bar
 
 func set_tool(id: String) -> void:
+	cancel_drag()
 	tool = id
 	chain = null
-	drag = {}
 	if tool_buttons.has(id):
 		tool_buttons[id].set_pressed_no_signal(true)
 	redraw()
@@ -190,6 +200,14 @@ func set_tool(id: String) -> void:
 func redraw() -> void:
 	if plugin:
 		plugin.update_overlays()
+
+## Show where a piece about to be added will land, before it exists (empty outline = none).
+func set_ghost(outline: PackedVector2Array, label := "") -> void:
+	if outline == ghost and label == ghost_label:
+		return
+	ghost = outline
+	ghost_label = label
+	redraw()
 
 func mark_dirty() -> void:
 	_dirty = true
@@ -203,7 +221,8 @@ func _process(delta: float) -> void:
 		_dirty = true
 	if _dirty and drag.is_empty():
 		_dirty = false
-		refresh()
+		if in_2d or find_structure() != structure:
+			refresh()
 
 ## The 2D tab shows this plan only for scenes that contain a LevelStructure3D.
 func _has_structure() -> bool:
@@ -459,15 +478,41 @@ func _pick(s: Vector2) -> Dictionary:
 	var p := to_plan(s)
 	var best := {}
 	var best_area := INF
+	var near := {}
+	var near_d := PICK_PX
+	var line := {}
+	var line_d := PICK_PX
 	for it in items:
 		if not is_instance_valid(it.node) or not it.node.is_inside_tree():
 			continue
 		if it.kind == "anchor":
 			if to_screen(_plan_of(it.node)).distance_to(s) < 9.0:
 				return it
-		elif it.outline.size() >= 3 and Geometry2D.is_point_in_polygon(p, it.outline) and it.area < best_area:
+			continue
+		var d := _outline_distance(it, s)
+		if it.get("open", false):
+			if d < line_d:
+				line_d = d
+				line = it
+			continue
+		if d < near_d:
+			near_d = d
+			near = it
+		if it.outline.size() >= 3 and Geometry2D.is_point_in_polygon(p, it.outline) and it.area < best_area:
 			best_area = it.area
 			best = it
+	if not line.is_empty():
+		return line  # a line has no inside: it wins over the floor it runs across
+	return best if not best.is_empty() else near
+
+## Screen distance from s to the nearest edge of an item's outline.
+func _outline_distance(it: Dictionary, s: Vector2) -> float:
+	var n: int = it.outline.size()
+	var best := INF
+	for i in (n - 1 if it.get("open", false) else n):
+		var a := to_screen(it.outline[i])
+		var b := to_screen(it.outline[(i + 1) % n])
+		best = minf(best, Geometry2D.get_closest_point_to_segment(s, a, b).distance_to(s))
 	return best
 
 func _pick_handle(s: Vector2) -> Dictionary:
@@ -478,8 +523,10 @@ func _pick_handle(s: Vector2) -> Dictionary:
 				return {"node": node, "id": h.id, "position": h.position}
 	return {}
 
-## Nothing picked keeps the structure itself selected, so the 2D tab keeps the mouse.
-func _select(nodes: Array, additive := false) -> void:
+## push = false changes only the plan's own selection. A press must not touch the editor
+## selection: selecting a 3D node makes Godot leave the 2D tab for a moment, the viewport
+## drops the mouse and the release never arrives, so the drag would follow a free mouse.
+func _select(nodes: Array, additive := false, push := true) -> void:
 	if additive:
 		for n in nodes:
 			if n in selected:
@@ -488,6 +535,12 @@ func _select(nodes: Array, additive := false) -> void:
 				selected.append(n)
 	else:
 		selected = nodes.duplicate()
+	if push:
+		_push_selection()
+	redraw()
+
+## Nothing picked keeps the structure itself selected, so the 2D tab keeps the mouse.
+func _push_selection() -> void:
 	stay_in_2d()  # before touching the selection: Godot switches to 3D synchronously
 	var sel := EditorInterface.get_selection()
 	sel.clear()
@@ -495,8 +548,8 @@ func _select(nodes: Array, additive := false) -> void:
 		sel.add_node(n)
 	if selected.is_empty() and structure != null:
 		sel.add_node(structure)
-	EditorInterface.edit_node(selected[-1] if not selected.is_empty() else structure)
-	redraw()
+	# No edit_node() here: it makes its node the only selected one, and the scene dock
+	# already edits whatever is selected (several nodes as one MultiNodeEdit object).
 
 ## Selecting a 3D node makes Godot jump to the 3D tab; picking in the plan stays in 2D.
 ## (The plugin switches straight back if Godot moves to 3D within this window.)
@@ -518,7 +571,17 @@ func input(event: InputEvent) -> bool:
 	_sync_view()
 	if event is InputEventMouseMotion:
 		cursor = to_plan(event.position)
-		match drag.get("mode", ""):
+		var mode: String = drag.get("mode", "")
+		if mode != "":
+			if not (event.button_mask & MOUSE_BUTTON_MASK_LEFT):
+				_finish_drag(false)  # the release went to another control or window
+				redraw()
+				return false
+			if not drag.moved and event.position.distance_to(drag.press) > DRAG_PX:
+				drag.moved = true
+			if not drag.moved:
+				mode = "pressed"
+		match mode:
 			"handle":
 				drag.node.set_plan_handle(drag.id, _snap_plan(cursor, [drag.node]))
 				_collect()
@@ -539,20 +602,27 @@ func input(event: InputEvent) -> bool:
 		return not drag.is_empty()
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and chain != null:
+		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed and (chain != null or not drag.is_empty()):
+			cancel_drag()
 			chain = null
 			redraw()
 			return true
 		if mb.button_index != MOUSE_BUTTON_LEFT:
 			return false  # wheel / middle / right: Godot's zoom, pan and menus
+		if mb.pressed and Input.is_key_pressed(KEY_SPACE):
+			return false  # Space + drag is Godot's pan
 		if mb.pressed and plugin != null and plugin.get("env") != null and plugin.env.probe_mode:
 			plugin.env.probe_plan(to_plan(mb.position))
 			redraw()
 			return true
 		if mb.pressed:
 			_press(mb)
+		elif drag.is_empty():
+			return false
 		else:
-			_release(mb)
+			cursor = to_plan(mb.position)
+			drag.shift = mb.shift_pressed
+			_finish_drag(true)
 		redraw()
 		return true
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -568,27 +638,28 @@ func _press(mb: InputEventMouseButton) -> void:
 				_ctrl_click(mb.position, h)
 				return
 			if not h.is_empty():
-				drag = {"mode": "handle", "node": h.node, "id": h.id, "before": [Ops.snapshot(h.node)]}
+				_begin_drag("handle", mb, {"node": h.node, "id": h.id, "before": [Ops.snapshot(h.node)]})
 				return
 			var it := _pick(mb.position)
 			if it.is_empty():
-				if not mb.shift_pressed:
-					_select([])
-				drag = {"mode": "box", "start": p}
+				_begin_drag("box", mb, {"start": p})
 				return
+			var single = null  # clicking one piece of a multi-selection without dragging keeps only it
 			if not (it.node in selected):
-				_select([it.node], mb.shift_pressed)
+				_select([it.node], mb.shift_pressed, false)
 			elif mb.shift_pressed:
 				_select([it.node], true)
 				return
+			elif selected.size() > 1:
+				single = it.node
 			var ref := p
 			if not it.handles.is_empty():
 				ref = it.handles[0].position
 			elif it.node is Node3D:
 				ref = _plan_of(it.node)
 			var move_nodes := Ops.top_level(selected)
-			drag = {"mode": "move", "nodes": move_nodes, "start": p, "ref": ref, "applied": Vector2.ZERO,
-				"before": move_nodes.map(func(n): return Ops.snapshot(n))}
+			_begin_drag("move", mb, {"nodes": move_nodes, "start": p, "ref": ref, "applied": Vector2.ZERO,
+				"before": move_nodes.map(func(n): return Ops.snapshot(n)), "single": single})
 		"wall", "arch", "colonnade", "stair":
 			var q := _snap_plan(p)
 			if chain == null:
@@ -603,7 +674,7 @@ func _press(mb: InputEventMouseButton) -> void:
 				chain = q if tool == "wall" else null
 				_after_create(made)
 		"floor", "trigger", "station", "mover":
-			drag = {"mode": "rect", "start": _snap_plan(p)}
+			_begin_drag("rect", mb, {"start": _snap_plan(p)})
 		"column":
 			_after_create(ops.add_column(structure, _snap_plan(p)))
 		"anchor":
@@ -624,27 +695,45 @@ func _press(mb: InputEventMouseButton) -> void:
 			_select([wall])
 			_dirty = true
 
-func _release(mb: InputEventMouseButton) -> void:
-	var p := to_plan(mb.position)
-	match drag.get("mode", ""):
+func _begin_drag(mode: String, mb: InputEventMouseButton, more: Dictionary) -> void:
+	drag = {"mode": mode, "press": mb.position, "moved": false, "shift": mb.shift_pressed}
+	drag.merge(more)
+
+## End the drag at the cursor. released = false when the button came up somewhere this view
+## never saw: finished edits are kept as one undo step, an unfinished box or shape is dropped.
+func _finish_drag(released: bool) -> void:
+	var d := drag
+	drag = {}
+	_dirty = true
+	match d.get("mode", ""):
 		"handle":
-			ops.commit("拖动手柄", [drag.node], drag.before)
+			if d.moved and is_instance_valid(d.node):
+				ops.commit("拖动手柄", [d.node], d.before)
 		"move":
-			if drag.applied != Vector2.ZERO:
-				ops.commit("移动 %d 个构件" % drag.nodes.size(), drag.nodes, drag.before)
+			var nodes: Array = []
+			var before: Array = []
+			for i in d.nodes.size():
+				if is_instance_valid(d.nodes[i]):
+					nodes.append(d.nodes[i])
+					before.append(d.before[i])
+			if d.applied != Vector2.ZERO and not nodes.is_empty():
+				ops.commit("移动 %d 个构件" % nodes.size(), nodes, before)
+			elif released and d.single != null and is_instance_valid(d.single):
+				selected = [d.single]
+			_push_selection()
 		"box":
-			var r := Rect2(drag.start, Vector2.ZERO).expand(p)
-			if r.size.length() * zoom > 4.0:
-				var hits: Array = []
-				for it in items:
-					for q in it.outline:
-						if r.has_point(q):
-							hits.append(it.node)
-							break
-				_select(hits, mb.shift_pressed)
+			if not released:
+				return
+			if not d.moved:
+				if not d.shift:
+					_select([])
+				return
+			_select(_box_hits(Rect2(d.start, Vector2.ZERO).expand(cursor), cursor.x < d.start.x), d.shift)
 		"rect":
-			var a: Vector2 = drag.start
-			var r := Rect2(a, Vector2.ZERO).expand(_snap_plan(p))
+			if not released:
+				return
+			var a: Vector2 = d.start
+			var r := Rect2(a, Vector2.ZERO).expand(_snap_plan(cursor))
 			if r.size.x < 0.1 or r.size.y < 0.1:
 				r = Rect2(a - Vector2.ONE, Vector2.ONE * 2.0)
 			var made: Node3D
@@ -654,8 +743,52 @@ func _release(mb: InputEventMouseButton) -> void:
 				"station": made = ops.add_station(structure, r)
 				"mover": made = ops.add_mover(structure, r)
 			_after_create(made)
+
+## Abandon the drag in progress and put the dragged pieces back.
+func cancel_drag() -> void:
+	var d := drag
 	drag = {}
+	match d.get("mode", ""):
+		"handle":
+			if is_instance_valid(d.node):
+				Ops.restore(d.node, d.before[0])
+		"move":
+			for i in d.nodes.size():
+				if is_instance_valid(d.nodes[i]):
+					Ops.restore(d.nodes[i], d.before[i])
+			_push_selection()
+		"":
+			return
 	_dirty = true
+
+## Pieces a selection box takes (plan space). A box dragged left to right takes pieces that
+## lie fully inside; dragged right to left (crossing) it takes every piece whose outline it
+## touches, so a floor is taken only when the box reaches one of its edges.
+func _box_hits(r: Rect2, crossing: bool) -> Array:
+	var hits: Array = []
+	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+	var inside := r.grow(0.001)
+	for it in items:
+		if not is_instance_valid(it.node) or it.outline.is_empty():
+			continue
+		var n: int = it.outline.size()
+		var count := 0
+		for q in it.outline:
+			if inside.has_point(q):
+				count += 1
+		var hit := count == n
+		if crossing and not hit:
+			hit = count > 0
+			for i in (n - 1 if it.get("open", false) else n):
+				if hit:
+					break
+				for k in 4:
+					if Geometry2D.segment_intersects_segment(it.outline[i], it.outline[(i + 1) % n], corners[k], corners[(k + 1) % 4]) != null:
+						hit = true
+						break
+		if hit:
+			hits.append(it.node)
+	return hits
 
 func _ctrl_click(s: Vector2, h: Dictionary) -> void:
 	var node: Node3D = h.get("node")
@@ -693,14 +826,8 @@ func _nearest_wall(p: Vector2) -> Node3D:
 
 func _key(event: InputEventKey) -> bool:
 	if event.keycode == KEY_ESCAPE:
-		if drag.get("mode") == "handle" and is_instance_valid(drag.node):
-			Ops.restore(drag.node, drag.before[0])
-		elif drag.get("mode") == "move":
-			for i in drag.nodes.size():
-				if is_instance_valid(drag.nodes[i]):
-					Ops.restore(drag.nodes[i], drag.before[i])
-		drag = {}
-		chain = null
+		if drag.is_empty() and chain == null and tool == "select":
+			return false
 		set_tool("select")
 	elif not drag.is_empty():
 		return true
@@ -782,6 +909,7 @@ func draw(overlay: Control) -> void:
 			_draw_item(it)
 	for it in by_kind.get("anchor", []):
 		_draw_anchor(it)
+	_draw_ghost()
 	for n in selected:
 		var it := _item_of(n)
 		if it.is_empty():
@@ -899,11 +1027,31 @@ func _draw_anchor(it: Dictionary) -> void:
 	if zoom > 8.0:
 		canvas.draw_string(canvas.get_theme_default_font(), s + Vector2(8, 4), str(it.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.9, 0.55))
 
+func _draw_ghost() -> void:
+	if ghost.size() < 3:
+		return
+	var pts := PackedVector2Array()
+	var top := Vector2(INF, INF)
+	for p in ghost:
+		var q := to_screen(p)
+		pts.append(q)
+		if q.y < top.y:
+			top = q
+	if absf(_area(ghost)) > 0.0001:
+		canvas.draw_colored_polygon(pts, Color(ACCENT, 0.14))
+	_dashed(pts, ACCENT)
+	_tag(top + Vector2(8, -12), "待添加 · %s" % ghost_label if ghost_label != "" else "待添加")
+
 func _draw_previews() -> void:
 	if drag.get("mode") == "box":
-		var r := Rect2(to_screen(drag.start), Vector2.ZERO).expand(to_screen(cursor))
-		canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.1))
-		canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.8), false, 1.0)
+		if drag.moved:
+			var r := Rect2(to_screen(drag.start), Vector2.ZERO).expand(to_screen(cursor))
+			if cursor.x < drag.start.x:
+				canvas.draw_rect(r, Color(0.45, 0.9, 0.55, 0.1))
+				_dashed(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), Color(0.45, 0.9, 0.55, 0.9))
+			else:
+				canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.1))
+				canvas.draw_rect(r, Color(0.5, 0.75, 1.0, 0.8), false, 1.0)
 		return
 	if tool == "select" and chain == null and drag.get("mode") != "rect":
 		return
@@ -926,6 +1074,9 @@ func _draw_status() -> void:
 	for t in TOOLS:
 		if t[0] == tool:
 			hint = t[3]
+	if drag.get("mode") == "box" and drag.moved:
+		hint = "碰到即选中（右→左）" if cursor.x < drag.start.x else "完全框住才选中（左→右）"
+		hint += " · 松开确定 · 右键 / Esc 取消"
 	var text := "%s · %d 个构件 · 选中 %d　|　X %.2f  Z %.2f m　|　%s　|　网格 %s m%s" % [
 		structure.name, items.size(), selected.size(), cursor.x, cursor.y, hint, str(grid()), "" if snap else "（吸附关）"]
 	var font := canvas.get_theme_default_font()

@@ -14,27 +14,47 @@ extends CharacterBody3D
 ## Blind rules → the four-beat staging: notice → wind-up with self-talk (≥ 3.0 s, countdown
 ## over his head) → the player's window to stop him (urgent "Stop!" hotspot) → consequence.
 ## Orders reach him through TeammateInteractable, like any object's hotspots.
+##
+## Everything he does is acted with the hero's baked clips: walk / run matched to his real
+## ground speed, turning at a human rate, the wind-up of each blind spot (reaching for the
+## wick, pointing at the shadow, pushing the door, raising his wrist), the pose of a route beat
+## while he holds there, and collapse() when a consequence takes him down.
+##   level.actor_focus(actor, rule_id) -> Vector3|null   optional: what a blind spot makes him
+##                                                      turn to (the shadow, the door…)
 
 const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
 const TeammateUi := preload("res://framework/interaction/TeammateInteractable.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 const MIN_FORESHADOW := 3.0
-const WALK := 2.2
-const RUN := 3.8
+const WALK := 1.6
+const RUN := 4.4
+## Ground speed the walk / run clips were made for; playback is scaled so feet do not slide.
+const WALK_CLIP_SPEED := 1.25
+const RUN_CLIP_SPEED := 4.8
+const ACCEL := 9.0
+const TURN_RATE := TAU
+const ARRIVE := 0.35
+const STAGGER_SEC := 0.7
+const RISE_SEC := 0.9
+## Where in the kneeling clip he stays while he is down (it stands up again at its end).
+const DOWN_CLIP := &"repair"
+const DOWN_CLIP_AT := 0.55
 
-enum State { HOLD, FOLLOW, GOTO, OBLIGED, NOTICE, WINDUP, PATROL }
+enum State { HOLD, FOLLOW, GOTO, OBLIGED, NOTICE, WINDUP, PATROL, DOWN, RETURN }
 
-## Self-talk of each blind spot (rules document §7).
+## Self-talk and acted wind-up of each blind spot (rules document §7).
 const MISTAKES := {
-	"04": {"zh": "灯怎么暗了，我调大一点……", "en": "The lamp's going dim — I'll turn it up a little…", "act": "turn_up_wick"},
-	"05": {"zh": "那边是谁？", "en": "Who's that over there?", "act": "look_toward_shadow"},
-	"07": {"zh": "刚才没关紧？走这边近。", "en": "Didn't latch it? This way's shorter.", "act": "pass_reopened_door"},
-	"08": {"zh": "我看看表，离整点还有几分钟……", "en": "Let me check my watch — how long to the hour…", "act": "check_watch"},
+	"04": {"zh": "灯怎么暗了，我调大一点……", "en": "The lamp's going dim — I'll turn it up a little…", "act": "turn_up_wick", "clip": &"interact"},
+	"05": {"zh": "那边是谁？", "en": "Who's that over there?", "act": "look_toward_shadow", "clip": &"ward"},
+	"07": {"zh": "刚才没关紧？走这边近。", "en": "Didn't latch it? This way's shorter.", "act": "pass_reopened_door", "clip": &"gate_effort"},
+	"08": {"zh": "我看看表，离整点还有几分钟……", "en": "Let me check my watch — how long to the hour…", "act": "check_watch", "clip": &"signal"},
 }
 
 signal mistake_started(rule_id: String)
 signal mistake_stopped(rule_id: String)
 signal mistake_happened(rule_id: String)
+## He is back on his feet and has walked to where collapse() sent him.
+signal recovered
 
 @export var actor_id := "hale"
 @export var display_zh := "霍铎"
@@ -54,6 +74,8 @@ var staging_rule := ""
 var trust := 0
 var last_result: Dictionary = {}
 var averted := false
+## True from the stagger until he is back on his feet (collapse()).
+var is_down := false
 var _staged := {}
 var _beat := -1
 var _line_override := {}
@@ -61,6 +83,15 @@ var _beat_hold := 0.0
 var _eval_left := 0.0
 var _tag: Label3D
 var _lantern: Node3D
+var _anim: AnimationPlayer
+var _speed := 0.0
+var _running := false
+var _avert_yaw := 0.0
+var _attend := 0.0
+var _beat_clip := &"examine"
+var _down_clock := 0.0
+var _down_sec := 0.0
+var _recover_at := Vector3.ZERO
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -82,7 +113,8 @@ func _ready() -> void:
 	var model := Node3D.new()
 	model.name = "Model"
 	add_child(model)
-	Cast.attach_hero(model, hero_id)
+	if Cast.attach_hero(model, hero_id):
+		_anim = model.get_meta("animation_player")
 	_tag = Label3D.new()
 	_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_tag.pixel_size = 0.004
@@ -130,6 +162,8 @@ func say(zh: String, en: String) -> void:
 # ── orders (TeammateInteractable) ─────────────────────────────────────────────
 
 func teammate_orders() -> Array:
+	if state == State.DOWN or state == State.RETURN:
+		return [{"id": "ask", "verb_zh": "问他怎么样", "verb_en": "Ask how he is", "part": "head"}]
 	if state == State.WINDUP or state == State.NOTICE:
 		return [{"id": "stop", "verb_zh": "停下！", "verb_en": "Stop!", "part": "hand", "urgent": true}]
 	var out: Array = []
@@ -144,6 +178,8 @@ func teammate_orders() -> Array:
 	return out
 
 func on_teammate_order(id: String, ctx: Dictionary) -> void:
+	if (state == State.DOWN or state == State.RETURN) and id != "ask":
+		return
 	match id:
 		"stop":
 			stop_mistake()
@@ -166,24 +202,28 @@ func on_teammate_order(id: String, ctx: Dictionary) -> void:
 func route() -> Node:
 	return get_node_or_null(route_path) if not route_path.is_empty() else null
 
-## Walk the authored route beat by beat; rule-mistake beats stage their blind spot on arrival.
+## Walk the authored route beat by beat: he holds a beat for its hold_sec in its pose,
+## rule-mistake beats stage their blind spot on arrival.
 func start_patrol() -> void:
-	var r := route()
-	if r == null or r.beats().is_empty():
+	if _beats().is_empty() or state == State.DOWN or state == State.RETURN:
 		return
 	_beat = 0
 	_beat_hold = 0.0
 	state = State.PATROL
-	goal = r.beats()[0].global_position
+	goal = _beats()[0].global_position
 	say("我按路线查一遍。", "I'll walk the route.")
 
-func _patrol_arrived() -> void:
+func _beats() -> Array:
 	var r := route()
-	var beats: Array = r.beats() if r != null else []
+	return r.beats() if r != null else []
+
+func _patrol_arrived() -> void:
+	var beats := _beats()
 	if _beat < 0 or _beat >= beats.size():
-		state = State.FOLLOW
+		_patrol_next()
 		return
 	var b = beats[_beat]
+	_beat += 1
 	if b.is_rule_mistake:
 		var rid := str(b.rule_tag).trim_prefix("Rule-")
 		if MISTAKES.has(rid) and not _staged.get(rid, false):
@@ -191,8 +231,16 @@ func _patrol_arrived() -> void:
 				_line_override[rid] = {"zh": b.line_zh, "en": b.line_en}
 			foreshadow = maxf(MIN_FORESHADOW, float(b.foreshadow_sec))
 			start_mistake(rid)
-	_beat += 1
-	if _beat >= beats.size():
+			return
+	if float(b.hold_sec) > 0.0:
+		_beat_hold = float(b.hold_sec)
+		_beat_clip = StringName(b.pose) if str(b.pose) != "" else &"examine"
+		return
+	_patrol_next()
+
+func _patrol_next() -> void:
+	var beats := _beats()
+	if _beat < 0 or _beat >= beats.size():
 		_beat = -1
 		if state == State.PATROL:
 			state = State.FOLLOW
@@ -201,8 +249,11 @@ func _patrol_arrived() -> void:
 		goal = beats[_beat].global_position
 
 func _explain() -> void:
+	_attend = 3.0
 	var r := last_result
-	if r.is_empty() or (r.active as PackedStringArray).is_empty():
+	if state == State.DOWN or state == State.RETURN:
+		say("……给我一点时间。", "…Give me a moment.")
+	elif r.is_empty() or (r.active as PackedStringArray).is_empty():
 		say("没什么不对劲的。", "Nothing feels off.")
 	elif r.instant.has("close_notes"):
 		say("这里只记，不想。回走廊再说。", "Here we write, we don't think. Talk in the corridor.")
@@ -216,52 +267,159 @@ func _explain() -> void:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	_attend = maxf(0.0, _attend - delta)
+	if state == State.DOWN:
+		_stay_down(delta)
+		return
 	if state == State.WINDUP or state == State.NOTICE:
 		telegraph = maxf(0.0, telegraph - delta)
 		_tag.text = R18n.pick("前摇 %.1f s · 可喊停", "Wind-up %.1f s · stop him") % telegraph
-		velocity = Vector3(0, velocity.y, 0)
+		var m: Dictionary = _line_override.get(staging_rule, {}).merged(MISTAKES.get(staging_rule, {}))
 		if state == State.NOTICE and telegraph <= foreshadow:
 			state = State.WINDUP
-			var m: Dictionary = _line_override.get(staging_rule, MISTAKES.get(staging_rule, {}))
 			say(str(m.get("zh", "")), str(m.get("en", "")))
+		_play(m.get("clip", &"examine") if state == State.WINDUP else &"listen")
+		var focus = level.actor_focus(self, staging_rule) if level != null and level.has_method("actor_focus") else null
+		if focus is Vector3:
+			_face_point(focus, delta)
+		_brake(delta)
 		if telegraph <= 0.0:
 			_mistake_happens()
 		_fall(delta)
 		move_and_slide()
 		return
-	_eval_left -= delta
-	if _eval_left <= 0.0:
-		_eval_left = 0.33
-		_evaluate()
+	if state != State.RETURN:
+		_eval_left -= delta
+		if _eval_left <= 0.0:
+			_eval_left = 0.33
+			_evaluate()
 	var target := goal
+	var p := _player()
 	match state:
 		State.FOLLOW:
-			var p := _player()
 			if p != null:
 				target = p.global_position + (global_position - p.global_position).normalized() * 1.6
 		State.HOLD:
 			target = global_position
-	var flat := Vector3(target.x - global_position.x, 0, target.z - global_position.z)
-	var speed := RUN if flat.length() > 6.0 else WALK
-	if flat.length() > 0.35:
-		velocity.x = flat.normalized().x * speed
-		velocity.z = flat.normalized().z * speed
-		if not averted:
-			rotation.y = atan2(flat.x, flat.z)
-	else:
-		velocity.x = 0.0
-		velocity.z = 0.0
-		if state == State.GOTO:
-			state = State.HOLD
-		elif state == State.PATROL:
-			_patrol_arrived()
-		elif state == State.OBLIGED:
-			goal = global_position
+	var holding_beat := false
+	if _steer(target, delta):
+		match state:
+			State.GOTO:
+				state = State.HOLD
+			State.PATROL:
+				if _beat_hold > 0.0:
+					holding_beat = true
+					_beat_hold -= delta
+					if _beat_hold <= 0.0:
+						_patrol_next()
+				else:
+					_patrol_arrived()
+			State.OBLIGED:
+				goal = global_position
+			State.RETURN:
+				state = State.HOLD
+				goal = global_position
+				recovered.emit()
+		if averted:
+			_face(_avert_yaw, delta)
+		elif p != null and (_attend > 0.0 or state == State.FOLLOW):
+			_face_point(p.global_position, delta)
 	_fall(delta)
 	move_and_slide()
+	var real := get_real_velocity()
+	_speed = lerpf(_speed, Vector2(real.x, real.z).length(), 1.0 - exp(-12.0 * delta))
+	if _speed > (WALK + RUN) * 0.5:
+		_play(&"run", clampf(_speed / RUN_CLIP_SPEED, 0.7, 1.3))
+	elif _speed > 0.2:
+		_play(&"walk", clampf(_speed / WALK_CLIP_SPEED, 0.7, 1.5))
+	else:
+		_play(_beat_clip if holding_beat else &"idle")
+
+## Head for a point, easing into the stop; true once he stands on it.
+func _steer(target: Vector3, delta: float) -> bool:
+	var flat := Vector3(target.x - global_position.x, 0, target.z - global_position.z)
+	var dist := flat.length()
+	if dist <= ARRIVE:
+		_running = false
+		_brake(delta)
+		return true
+	if dist > 6.0:
+		_running = true
+	elif dist < 2.5:
+		_running = false
+	var want := flat / dist * minf(RUN if _running else WALK, maxf(0.7, dist * 2.5))
+	velocity.x = move_toward(velocity.x, want.x, ACCEL * delta)
+	velocity.z = move_toward(velocity.z, want.z, ACCEL * delta)
+	if not averted:
+		_face(atan2(flat.x, flat.z), delta)
+	return false
+
+func _brake(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, ACCEL * delta)
+	velocity.z = move_toward(velocity.z, 0.0, ACCEL * delta)
+
+func _face(yaw: float, delta: float) -> void:
+	rotation.y = rotate_toward(rotation.y, yaw, TURN_RATE * delta)
+
+func _face_point(point: Vector3, delta: float) -> void:
+	var d := point - global_position
+	if Vector2(d.x, d.z).length() > 0.3:
+		_face(atan2(d.x, d.z), delta)
+
+## One-shot clips (a reach, a push) start over when they end, so a long wind-up stays acted.
+func _play(clip: StringName, speed := 1.0) -> void:
+	if _anim == null or not _anim.has_animation(clip):
+		return
+	_anim.speed_scale = speed
+	if _anim.current_animation != clip or not _anim.is_playing():
+		_anim.play(clip, 0.2)
+
+## The clip he is acting now ("" without a model).
+func current_clip() -> StringName:
+	return StringName(_anim.current_animation) if _anim != null else &""
 
 func _fall(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+
+# ── taken down by a consequence ───────────────────────────────────────────────
+
+## A consequence takes him down where he stands: he staggers, sinks to his knees, stays
+## down for down_sec, gets up and walks back to recover_at on his own (then `recovered`).
+func collapse(recover_at: Vector3, down_sec: float = 2.5) -> void:
+	staging_rule = ""
+	telegraph = 0.0
+	_tag.text = ""
+	_beat = -1
+	_beat_hold = 0.0
+	averted = false
+	state = State.DOWN
+	is_down = true
+	_down_clock = 0.0
+	_down_sec = maxf(0.0, down_sec)
+	_recover_at = recover_at
+
+func _stay_down(delta: float) -> void:
+	_down_clock += delta
+	_brake(delta)
+	_fall(delta)
+	move_and_slide()
+	if _down_clock < STAGGER_SEC:
+		_play(&"ward", 1.6)
+	elif _down_clock < STAGGER_SEC + _down_sec:
+		if _anim != null and _anim.has_animation(DOWN_CLIP):
+			if _anim.current_animation != DOWN_CLIP:
+				_anim.speed_scale = 1.0
+				_anim.play(DOWN_CLIP, 0.35)
+			elif _anim.is_playing() and _anim.current_animation_position >= _anim.current_animation_length * DOWN_CLIP_AT:
+				_anim.pause()
+	elif _down_clock < STAGGER_SEC + _down_sec + RISE_SEC:
+		if _anim != null and _anim.current_animation != &"idle":
+			_anim.speed_scale = 1.0
+			_anim.play(&"idle", RISE_SEC * 0.8)
+	else:
+		is_down = false
+		state = State.RETURN
+		goal = _recover_at
 
 func _player() -> Node3D:
 	for n in get_tree().get_nodes_in_group(&"player"):
@@ -277,11 +435,11 @@ func _evaluate() -> void:
 		"sample": facts.get("_sample")})
 	# Known rules: visible obedience.
 	averted = last_result.instant.has("avert_gaze") or last_result.instant.has("lower_gaze")
-	if averted:
-		var win = facts.get("_window_pos")
-		if win is Vector3:
-			var away: Vector3 = global_position - win
-			rotation.y = atan2(away.x, away.z)
+	var win = facts.get("_window_pos")
+	_avert_yaw = rotation.y
+	if averted and win is Vector3:
+		var away: Vector3 = global_position - win
+		_avert_yaw = atan2(away.x, away.z)
 	if last_result.move != "" and level.has_method("actor_goal"):
 		var g = level.actor_goal(last_result.move, self)
 		if g is Vector3:
@@ -291,6 +449,7 @@ func _evaluate() -> void:
 			goal = g
 	elif state == State.OBLIGED:
 		state = State.FOLLOW if _beat < 0 else State.PATROL
+		_patrol_next()
 	# Blind rules: he walks into them, with a fair wind-up.
 	for rid in last_result.blind:
 		if MISTAKES.has(rid) and not _staged.get(rid, false):
@@ -312,16 +471,10 @@ func stop_mistake() -> void:
 	telegraph = 0.0
 	_tag.text = ""
 	state = State.FOLLOW if _beat < 0 else State.PATROL
-	if state == State.PATROL:
-		_patrol_arrived_after_stop()
+	_patrol_next()
 	trust += 1
 	say("……好，我不碰。幸亏你叫住我。", "…Right, I won't. Good thing you stopped me.")
 	mistake_stopped.emit(rid)
-
-func _patrol_arrived_after_stop() -> void:
-	var r := route()
-	if r != null and _beat >= 0 and _beat < r.beats().size():
-		goal = r.beats()[_beat].global_position
 
 func _mistake_happens() -> void:
 	var rid := staging_rule
@@ -343,4 +496,9 @@ func reset_staging() -> void:
 	telegraph = 0.0
 	if _tag:
 		_tag.text = ""
+	is_down = false
+	_beat = -1
+	_beat_hold = 0.0
+	velocity = Vector3.ZERO
+	goal = global_position
 	state = State.FOLLOW

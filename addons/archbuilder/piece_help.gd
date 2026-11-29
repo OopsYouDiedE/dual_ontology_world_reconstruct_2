@@ -138,7 +138,7 @@ const KINDS := {
 
 ## Plan tools: [id, label, key, one-line hint, group]
 const TOOL_STEPS := {
-	"select": ["单击选中；Shift+单击加选；空白处拖动框选", "拖动构件移动，拖动 ■ 手柄改形状", "方向键按网格微移（Shift ×4）"],
+	"select": ["单击选中；Shift+单击加选；空白处按住拖动框选（左→右只选完全框住的，右→左选碰到框的）；单击空白清空","拖动构件移动，拖动 ■ 手柄改形状", "方向键按网格微移（Shift ×4）"],
 	"wall": ["单击起点", "继续单击下一点：每段一面墙，自动首尾相接", "Esc 或右键结束"],
 	"floor": ["按住左键拖出矩形", "之后用 Ctrl+单击边加顶点，做出 L 形等"],
 	"door": ["单击一面墙：在单击处开 0.9 × 2.1 m 门洞", "再用选择工具拖洞口手柄沿墙滑动"],
@@ -154,6 +154,26 @@ const TOOL_STEPS := {
 	"note": ["单击放一块注释牌，检视器填标题和正文"],
 }
 
+## One line per "环境场" dock add button, keyed by its default node name: what it is, when to use it.
+const ADD_TIPS := {
+	"GaussPocket": "气囊：悬在干燥房间里的一团看不见的重场（公理 III，规则 04）。只有提灯焰会变白、偏向它。要做「灯焰发白/偏斜」的谜题时放。",
+	"Leak": "渗漏：门缝或漂流物的点源（公理 II），沿房间图经敞开的门洞扩散；关门或落闸（导通为 0）可隔断。要做咸味渗入、漂流物（H5）时放。",
+	"FloorTide": "地潮：地面一层随时间升高的重场（公理 III，规则 01）；够潮湿时凝成白雾，干燥时只有提灯能找到。要做「蹲下会窒息」的雾层时放。",
+	"MetricZone": "度量区：一块区域内的有效重力、时间流速和玻璃迟滞（公理 IV，规则 08）。要做摆钟变慢、挂钟走偏的走廊时放。",
+	"Boundary": "边界声源：外部边界透进来的汽笛/海浪（公理 V）；脉冲有 1.5–2.0 s 前摇。要做窗外压力（H2）和关百叶窗的玩法时放。",
+	"AnchorZone": "锚定区：没挂在四个锚点上的建筑部分（公理 VII），每次整点按种子换位，承重墙不动（H6）。要做整点重排的房间时放。",
+	"LoopCorridor": "重复走廊：首尾无缝循环的一段走廊（公理 VII，规则 03），由异象导演开关；全关唯一允许连续两段相同的地方。",
+	"Custodian": "代管者：看不见的巡游者（公理 VI），留下无主影子、玻璃里的人影，经过的门闩会被弹开。要做「房间里还有别人」时放，路线点用手柄拖。",
+	"Climate": "气候：每关一个，管时钟、昼夜和危险阶段（公理 VIII/IX）。关卡没有它时场用默认时钟；要改开局时间或每分钟秒数时放。",
+	"Volume": "体积标签：给可拿起的物品标小/中/大体积（H4）。放在家具或道具下面，锚定区靠它判断「拿走的位置补回同体积的东西」。",
+	"Lantern": "提灯焰：把煤油灯的火焰接成场的读数表（规则 04）。选中一盏灯再点它，会挂在那盏灯下面；没选则放到结构里。",
+	"Clock": "挂钟：走廊墙钟，跟随局部时间流速（规则 08），在度量区里会和远处钟楼对不上。贴墙放，朝 +Z。",
+	"Glass": "玻璃：带反射相机的玻璃/窗（公理 IV/VI，规则 06），能显示代管者的影子和延迟的主角倒影。朝 +Z，size 是宽 × 高。",
+	"Latch": "门闩：门上的黄铜闩（规则 07），只被代管者的尾迹弹开。选中一扇 LevelMover3D 门再点它，会挂在门下面。",
+	"Route": "角色路线：一名角色的 AI 路线，自带 2 个路拍（拖路拍改路线）。关卡清单、F2 蓝图和前摇审计都读它；下方「角色路线」区可调顺序。",
+	"Beat": "路拍：路线上的一拍（去哪、做什么，规则失误要 ≥ 3.0 s 前摇）。先选中一条路线再点它，会加到该路线末尾；要插在中间用「角色路线」区的「在此后插入」。",
+}
+
 static func of(kind: String) -> Dictionary:
 	return KINDS.get(kind, KINDS.generic)
 
@@ -166,6 +186,9 @@ static func kind_of(node: Object) -> String:
 		if KINDS.has(k):
 			return k
 	return "generic"
+
+static func add_tip(node_name: String) -> String:
+	return ADD_TIPS.get(node_name, "")
 
 ## Plain text for a tooltip or a dock label.
 static func text(kind: String) -> String:

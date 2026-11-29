@@ -22,6 +22,8 @@ extends "res://world/structure/StructurePiece3D.gd"
 @export var line_en := ""
 ## Seconds he waits here before walking on (0 = straight on).
 @export_range(0.0, 60.0, 0.1) var hold_sec := 0.0
+## Clip he acts while he holds here (a hero clip name).
+@export_enum("examine", "listen", "watch_plate", "peek", "ward", "signal", "interact", "repair") var pose := "examine"
 
 func plan_kind() -> String:
 	return "beat"

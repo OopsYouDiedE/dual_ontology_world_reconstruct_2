@@ -25,6 +25,13 @@ var wakes: Array = []
 var _caster: MeshInstance3D
 var _figure: MeshInstance3D
 var _woken := {}
+## Consequence override (approach): a walk from where the route had it to a point.
+var _ap_on := false
+var _ap_from := Vector3.ZERO
+var _ap_to := Vector3.ZERO
+var _ap_age := 0.0
+var _ap_sec := 1.0
+var _ap_was_active := true
 
 func env_kind() -> String:
 	return "presence"
@@ -41,8 +48,39 @@ func route_length() -> float:
 		l += path[i - 1].distance_to(path[i])
 	return l
 
+## Violation consequence: wake the custodian if need be and walk it from its current route position
+## (or `from`) to `stop_dist` short of `point` in `seconds`. It stays there until `release()`.
+func approach(point: Vector3, seconds: float, stop_dist := 1.2, from := Vector3.INF) -> void:
+	var sys := EnvSystem.of(self)
+	var start: Vector3 = from if from != Vector3.INF else position_at(sys.elapsed if sys != null else 0.0)
+	if not _ap_on:
+		_ap_was_active = active
+	var back := Vector3(start.x - point.x, 0.0, start.z - point.z)
+	back = back.normalized() if back.length() > 0.01 else Vector3.BACK
+	_ap_from = start
+	_ap_to = Vector3(point.x, start.y, point.z) + back * stop_dist
+	_ap_age = 0.0
+	_ap_sec = maxf(0.05, seconds)
+	_ap_on = true
+	active = true
+
+## Back to the authored route (and to the on/off state it had before `approach`).
+func release() -> void:
+	if not _ap_on:
+		return
+	_ap_on = false
+	wakes.clear()
+	_woken.clear()
+	active = _ap_was_active
+
+func approaching() -> bool:
+	return _ap_on
+
 ## World position at level time t.
 func position_at(t: float) -> Vector3:
+	if _ap_on:
+		var k := clampf(_ap_age / _ap_sec, 0.0, 1.0)
+		return _ap_from.lerp(_ap_to, k * k * (3.0 - 2.0 * k))
 	if path.is_empty():
 		return global_position
 	if path.size() == 1 or route_length() <= 0.001:
@@ -78,7 +116,9 @@ func env_wake(p: Vector3, t: float) -> float:
 		w = maxf(w, exp(-p.distance_squared_to(mark.pos) / 0.8) * exp(-age / wake_decay))
 	return w
 
-func env_tick(sys, _dt: float) -> void:
+func env_tick(sys, dt: float) -> void:
+	if _ap_on:
+		_ap_age += dt
 	var here := position_at(sys.elapsed)
 	if is_instance_valid(_caster):
 		_caster.global_position = here + Vector3(0, figure_height * 0.5, 0)

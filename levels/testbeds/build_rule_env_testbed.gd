@@ -39,6 +39,8 @@ const Beat := preload("res://world/actors/ActorBeat3D.gd")
 const Teammate := preload("res://gameplay/crew/StagedTeammate3D.gd")
 const LevelScript := preload("res://levels/testbeds/RuleEnvTestbedLevel.gd")
 const Visitor := preload("res://world/building/gallery/GalleryVisitor.gd")
+const Interactable := preload("res://framework/interaction/AcademyInteractable.gd")
+const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
 
 const KAY := "res://assets/furniture/kaykit_cc0/"
 const H := 3.0
@@ -128,7 +130,7 @@ func lamp(node_name: String, pos: Vector3) -> void:
 	bulb.mesh = sm
 	put(l, bulb, "Bulb")
 
-func note(num: String, title: String, body: String, pos: Vector3, yaw := 0.0) -> void:
+func note(num: String, title: String, body: String, pos: Vector3, yaw := 0.0) -> Node3D:
 	var n = Note.new()
 	n.number = num
 	n.title = title
@@ -136,7 +138,7 @@ func note(num: String, title: String, body: String, pos: Vector3, yaw := 0.0) ->
 	n.show_in_game = true
 	n.plaque_size = Vector2(1.5, 1.0)
 	n.stand_height = 0.5
-	put(group("Notes"), n, "Note_" + num, pos, yaw)
+	return put(group("Notes"), n, "Note_" + num, pos, yaw)
 
 func furniture(node_name: String, glb: String, pos: Vector3, preset := "oak_aged", scale := 1.0, yaw := 0.0, parent: Node = null) -> Node3D:
 	var f = Furniture.new()
@@ -149,9 +151,34 @@ func volume(item: Node3D, cls: String) -> void:
 	var v = Volume.new()
 	v.volume_class = cls
 	put(item, v, "Volume")
+	interactable(item, {"id": "take_" + str(item.name), "title_zh": str(item.name), "title_en": str(item.name),
+		"verb_zh": "拿起（%s）" % {"small": "单手", "medium": "双手", "large": "两人"}[cls],
+		"verb_en": "Pick up (%s)" % cls, "action_id": "take", "anchor_offset": Vector3(0, 1.0, 0)})
 
 func clock(node_name: String, pos: Vector3, yaw: float) -> void:
 	put(group("Instruments"), Clock.new(), node_name, pos, yaw)
+
+## Authored hotspots (AcademyInteractable + AcademyHotspot scene nodes under `host`); the level
+## only answers their action ids. `spec` as AcademyInteractable.attach_to, hotspot offsets local.
+func interactable(host: Node3D, spec: Dictionary) -> void:
+	var it = Interactable.new()
+	it.interactable_id = str(spec.id)
+	it.title_zh = str(spec.title_zh)
+	it.title_en = str(spec.title_en)
+	it.verb_zh = str(spec.get("verb_zh", it.verb_zh))
+	it.verb_en = str(spec.get("verb_en", it.verb_en))
+	it.action_id = str(spec.get("action_id", ""))
+	it.anchor_offset = spec.get("anchor_offset", it.anchor_offset)
+	put(host, it, "Interactable")
+	for h in spec.get("hotspots", []):
+		var hs = Hotspot.new()
+		hs.hotspot_id = str(h.id)
+		hs.part_zh = str(h.part_zh)
+		hs.part_en = str(h.part_en)
+		hs.verb_zh = str(h.verb_zh)
+		hs.verb_en = str(h.verb_en)
+		hs.action_id = str(h.action_id)
+		put(it, hs, str(h.id), h.get("offset", Vector3.ZERO))
 
 func numbered(id: String, pos: Vector3) -> void:
 	var a = Anchor.new()
@@ -253,6 +280,8 @@ func build() -> void:
 	pend.ceiling_height = 6.0
 	pend.preview_swing = true
 	put(group("Instruments"), pend, "FoucaultPendulum", Vector3(5, 0, 3.6))
+	interactable(pend, {"id": "pendulum", "title_zh": "傅科摆", "title_en": "Foucault pendulum",
+		"verb_zh": "对表默数", "verb_en": "Time it", "action_id": "time_pendulum", "anchor_offset": Vector3(0, 0.9, 0)})
 	var drift = Metric.new()
 	drift.polygon = rect(5, 5)
 	drift.zone_height = 6.5
@@ -298,6 +327,8 @@ func build() -> void:
 	shutter.open_offset = Vector3(0, -1.4, 0)
 	shutter.duration = 0.8
 	put(group("Movers"), shutter, "SeaShutter", Vector3(0.25, 0, 20))
+	interactable(shutter, {"id": "sea_shutter", "title_zh": "百叶窗", "title_en": "Shutter",
+		"verb_zh": "拉下 / 拉起", "verb_en": "Draw / raise", "action_id": "shutter", "anchor_offset": Vector3(0.3, 1.6, 0)})
 	var board := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.05, 1.45, 1.5)
@@ -310,6 +341,13 @@ func build() -> void:
 	put(group("Environment"), bnd, "SeaHorn", Vector3(-1.5, 0, 20))
 	bnd.window_path = bnd.get_path_to(window)
 	bnd.shutter_path = bnd.get_path_to(shutter)
+	# Consequence stage (rule 07 H2): the light of "the other side" pouring through the window.
+	var sea_light := OmniLight3D.new()
+	sea_light.light_color = Color(0.7, 0.86, 1.0)
+	sea_light.light_energy = 0.0
+	sea_light.omni_range = 14.0
+	sea_light.shadow_enabled = true
+	put(group("Stage"), sea_light, "SeaLight", Vector3(-1.2, 1.6, 20))
 	note("3", "玻璃廊 · 06 / H2", "度量区让玻璃成像迟滞 0.55 s：倒影慢半拍。\n西窗外有汽笛脉冲：窗框先抖 1.8 s，再响。声响期间看窗外会把两边拉近；拉下百叶窗（窗旁）就挡住了视线。", Vector3(8.4, 0, 17.3), 0.0)
 
 	# ── 4 archive: dry pocket (04), latched door to C2 (07) ──
@@ -320,6 +358,26 @@ func build() -> void:
 	put(group("Environment"), pocket, "ArchivePocket", Vector3(14.5, 0, 20.5))
 	var stand_lamp = Lantern.new()
 	put(group("Instruments"), stand_lamp, "ArchiveLantern", Vector3(13.6, 0.86, 20.2))
+	interactable(stand_lamp, {"id": "archive_lantern", "title_zh": "桌上的提灯", "title_en": "Table lantern",
+		"anchor_offset": Vector3(0, 0.2, 0), "hotspots": [
+			{"id": "lantern_wick", "part_zh": "灯芯", "part_en": "Wick", "verb_zh": "调大灯芯", "verb_en": "Turn up the wick", "action_id": "wick_up"},
+			{"id": "lantern_douse", "part_zh": "灯罩", "part_en": "Hood", "verb_zh": "盖灭", "verb_en": "Put it out", "action_id": "douse", "offset": Vector3(0, 0.15, 0)},
+		]})
+	# Consequence stage (rule 04): the pocket the wick was turned up in, swollen into view.
+	var haze := MeshInstance3D.new()
+	var haze_mesh := SphereMesh.new()
+	haze_mesh.radius = 1.0
+	haze_mesh.height = 2.0
+	var haze_mat := StandardMaterial3D.new()
+	haze_mat.albedo_color = Color(0.86, 0.92, 1.0, 0.2)
+	haze_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	haze_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	haze_mesh.material = haze_mat
+	haze.mesh = haze_mesh
+	haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	haze.scale = Vector3.ONE * 1.8
+	haze.visible = false
+	put(group("Stage"), haze, "PocketHaze", Vector3(14.5, 0.9, 20.5))
 	furniture("ArchiveShelf", "shelf_large.glb", Vector3(18.6, 0, 22.8), "walnut_varnish", 1.0, PI)
 	furniture("ArchiveTable", "table_long.glb", Vector3(13.6, 0, 20.2), "walnut_varnish", 0.8, PI / 2)
 	var adoor = Mover.new()
@@ -332,7 +390,22 @@ func build() -> void:
 	pm.size = Vector3(1.18, 2.15, 0.07)
 	panel.mesh = pm
 	put(adoor, panel, "Panel", Vector3(0, 1.08, 0))
-	put(adoor, Latch.new(), "Latch", Vector3(0.45, 1.0, -0.06))
+	var latch = put(adoor, Latch.new(), "Latch", Vector3(0.45, 1.0, -0.06))
+	var bolt := MeshInstance3D.new()
+	var bolt_mesh := BoxMesh.new()
+	bolt_mesh.size = Vector3(0.16, 0.035, 0.035)
+	var bolt_mat := StandardMaterial3D.new()
+	bolt_mat.albedo_color = Color(0.72, 0.55, 0.28)
+	bolt_mat.metallic = 0.8
+	bolt_mat.roughness = 0.35
+	bolt_mesh.material = bolt_mat
+	bolt.mesh = bolt_mesh
+	put(latch, bolt, "Bolt", Vector3(-0.02, 0, 0))
+	interactable(adoor, {"id": "archive_door", "title_zh": "档案室门", "title_en": "Archive door",
+		"anchor_offset": Vector3(0, 1.2, 0), "hotspots": [
+			{"id": "archive_door_shut", "part_zh": "铜门闩", "part_en": "Brass latch", "verb_zh": "亲手关上", "verb_en": "Shut it yourself", "action_id": "door_shut", "offset": Vector3(0.45, 1.0, 0)},
+			{"id": "archive_door_open", "part_zh": "门板", "part_en": "Door", "verb_zh": "打开", "verb_en": "Open", "action_id": "door_open", "offset": Vector3(0, 1.4, 0)},
+		]})
 	var cust2 = Custodian.new()
 	cust2.path = PackedVector3Array([Vector3(0, 0, 0), Vector3(6, 0, 0)])
 	cust2.speed = 0.5
@@ -380,7 +453,30 @@ func build() -> void:
 	for c in shuffle:
 		paths.append(az.get_path_to(c))
 	az.shuffle_nodes = paths
-	note("6", "异常区 · H3 / H4 / H6", "这片区域不挂在锚上：每到整点，隔断与陈设按种子换位，只有北面承重墙不动。\n从这里拿走东西，要用同档体积（单手 / 双手 / 两人）的东西补位；补位物在 C2 北侧。\n在这里只记录，不推导。", Vector3(21.6, 0, 17.0), 0.0)
+	var note6 := note("6", "异常区 · H3 / H4 / H6", "这片区域不挂在锚上：每到整点，隔断与陈设按种子换位，只有北面承重墙不动。\n从这里拿走东西，要用同档体积（单手 / 双手 / 两人）的东西补位；补位物在 C2 北侧。\n在这里只记录，不推导。", Vector3(21.6, 0, 17.0), 0.0)
+	# H3: the ink that creeps over the readings while they are worked out (hidden until then;
+	# it sits on the tilted board, a hand's breadth in front of its face).
+	var ink := MeshInstance3D.new()
+	var ink_mesh := SphereMesh.new()
+	ink_mesh.radius = 0.5
+	ink_mesh.height = 1.0
+	var ink_mat := StandardMaterial3D.new()
+	ink_mat.albedo_color = Color(0.03, 0.025, 0.02, 0.93)
+	ink_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ink_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink_mesh.material = ink_mat
+	ink.mesh = ink_mesh
+	ink.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ink.rotation.x = -deg_to_rad(35.0)
+	ink.scale = Vector3(1.7, 1.15, 0.03)
+	ink.visible = false
+	put(note6, ink, "InkBlot", Vector3(0, 0.927, -0.025))
+	interactable(note6, {"id": "anomaly_notes", "title_zh": "刻度记录", "title_en": "Readings",
+		"anchor_offset": Vector3(0, 1.2, 0), "hotspots": [
+			{"id": "notes_record", "part_zh": "本子", "part_en": "Notebook", "verb_zh": "抄录刻度", "verb_en": "Copy the readings", "action_id": "record"},
+			{"id": "notes_analyze", "part_zh": "本子", "part_en": "Notebook", "verb_zh": "推导它们的含义", "verb_en": "Work out what they mean", "action_id": "analyze", "offset": Vector3(0, 0.2, 0)},
+			{"id": "notes_close", "part_zh": "本子", "part_en": "Notebook", "verb_zh": "合上本子", "verb_en": "Close the notebook", "action_id": "close_notes", "offset": Vector3(0, 0.4, 0)},
+		]})
 
 	# ── 7 loop corridor (03) ──
 	var loop = Loop.new()
@@ -402,12 +498,12 @@ func build() -> void:
 	put(group("Actors"), route, "HaleRoute", Vector3.ZERO)
 	hale.route_path = hale.get_path_to(route)
 	var beats := [
-		["Hall_Pendulum", Vector3(4.2, 0, 2.4), "对表默数傅科摆", "H1", false, 0.0, "", ""],
+		["Hall_Pendulum", Vector3(4.2, 0, 2.4), "对表默数傅科摆", "H1", false, 0.0, "", "", 3.0, "watch_plate"],
 		["Archive_Lamp", Vector3(13.8, 0, 19.0), "火焰发白，伸手要拧大灯芯", "Rule-04", true, 4.0, "灯怎么暗了，我调大一点……", "The lamp's going dim — I'll turn it up a little…"],
 		["Wet_Shadow", Vector3(5.0, 0, 11.5), "斜前方有影子，要朝那边转头", "Rule-05", true, 4.0, "那边是谁？", "Who's that over there?"],
 		["Archive_Door", Vector3(15.0, 0, 14.6), "门自己开了，要直接穿过去", "Rule-07", true, 4.0, "刚才没关紧？走这边近。", "Didn't latch it? This way's shorter."],
 		["ClockB_Watch", Vector3(25.0, 0, 12.0), "连续两间停钟，要掏表", "Rule-08", true, 4.0, "我看看表，离整点还有几分钟……", "Let me check my watch — how long to the hour…"],
-		["Anomaly_Brace", Vector3(25.0, 0, 23.3), "钟声中贴承重墙静立", "H6", false, 0.0, "", ""],
+		["Anomaly_Brace", Vector3(25.0, 0, 23.3), "钟声中贴承重墙静立", "H6", false, 0.0, "", "", 4.0, "listen"],
 	]
 	for b in beats:
 		var beat = Beat.new()
@@ -417,6 +513,9 @@ func build() -> void:
 		beat.foreshadow_sec = b[5]
 		beat.line_zh = b[6]
 		beat.line_en = b[7]
+		if b.size() > 8:
+			beat.hold_sec = b[8]
+			beat.pose = b[9]
 		if b[4]:
 			beat.dialogue_id = "tb_hale_" + str(b[3]).trim_prefix("Rule-")
 		put(route, beat, b[0], b[1])

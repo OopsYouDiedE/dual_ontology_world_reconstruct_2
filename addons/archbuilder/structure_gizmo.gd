@@ -12,6 +12,7 @@ const Queue := preload("res://world/structure/StructureRebuildQueue.gd")
 
 var ops
 var _before := {}  # node instance id -> snapshot taken when a handle drag starts
+var _warned := false  # one toast per drag, not one per mouse-move
 
 func _init(o = null) -> void:
 	ops = o
@@ -84,6 +85,9 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 		_before[node.get_instance_id()] = Ops.snapshot(node)
 	var scope: Node3D = node.scope()
 	if scope == null:
+		if not _warned and ops != null:
+			_warned = true
+			ops.notify("「%s」不在任何 LevelStructure3D 里，手柄无法换算坐标。把它拖进结构根（Floors / Walls 等分组）下再试。" % node.name, true)
 		return
 	var s := scope.global_transform
 	var h: Vector2 = handles[handle_id].position
@@ -105,6 +109,7 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 	node.update_gizmos()
 
 func _commit_handle(gizmo: EditorNode3DGizmo, _handle_id: int, _secondary: bool, _restore: Variant, cancel: bool) -> void:
+	_warned = false
 	var node := gizmo.get_node_3d()
 	var before: Dictionary = _before.get(node.get_instance_id(), {})
 	_before.erase(node.get_instance_id())

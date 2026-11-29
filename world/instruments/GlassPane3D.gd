@@ -26,6 +26,8 @@ var _vp: SubViewport
 var _cam: Camera3D
 var _double: MeshInstance3D
 var _history: Array = []   # [t, Transform3D] of the reflected body
+var _lunge := 0.0
+var _lunge_tween: Tween
 
 func _ready() -> void:
 	super._ready()
@@ -118,7 +120,34 @@ func _track_double(view: Camera3D) -> void:
 	while _history.size() > 2 and float(_history[1][0]) <= t - lag:
 		_history.pop_front()
 	var at: Vector3 = _history[0][1] if lag > 0.01 else foot
+	if _lunge > 0.0:
+		# The lagging figure overtakes: it comes up to the glass, close and large.
+		var n := global_basis.z.normalized()
+		var off := (at - global_position).dot(n)
+		at = at.lerp(at - n * (off - 0.35), _lunge)
+	_double.scale = Vector3.ONE * (1.0 + 0.4 * _lunge)
 	_double.global_position = at + Vector3(0, 0.875, 0)
+
+## Violation consequence (rule 06): the figure in the glass catches up with the one in the room.
+func lunge(seconds: float) -> void:
+	if _lunge_tween != null:
+		_lunge_tween.kill()
+	_lunge_tween = create_tween()
+	_lunge_tween.tween_method(func(k: float): _lunge = k, _lunge, 1.0, maxf(0.05, seconds)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+func reset_lunge() -> void:
+	if _lunge_tween != null:
+		_lunge_tween.kill()
+	_lunge = 0.0
+
+func lunge_amount() -> float:
+	return _lunge
+
+## Distance of the reflected figure from the glass plane (-1 without a reflection).
+func double_gap() -> float:
+	if not is_instance_valid(_double):
+		return -1.0
+	return absf((_double.global_position - global_position).dot(global_basis.z.normalized()))
 
 ## Distance-free check: is `eye` looking at this pane (view cone, axiom V/VI fair judging)?
 func watched_by(eye: Vector3, forward: Vector3, half_angle_deg := 25.0) -> bool:

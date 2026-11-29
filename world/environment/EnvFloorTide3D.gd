@@ -21,6 +21,8 @@ extends "res://world/environment/EnvZonePiece3D.gd"
 
 var _rise_started := -1.0
 var _extra_rate := 0.0
+var _surge := -1.0
+var _surge_tween: Tween
 const MIST_SHADER := preload("res://world/environment/FloorMist.gdshader")
 const MIST_SHEETS := 5
 
@@ -44,13 +46,30 @@ func env_tide_height(t: float) -> float:
 	var h := start_height + maxf(0.0, t - rise_delay) * rise_rate
 	if _rise_started >= 0.0:
 		h += maxf(0.0, t - _rise_started) * _extra_rate
-	return clampf(h, 0.0, max_height)
+	h = clampf(h, 0.0, max_height)
+	return maxf(h, _surge) if _surge >= 0.0 else h
 
 ## Start (or speed up) the rise from now on (anomaly director, testbed).
 func begin_rise(rate: float) -> void:
 	var sys := EnvSystem.of(self)
 	_rise_started = sys.elapsed if sys != null else 0.0
 	_extra_rate = rate
+
+## Violation consequence (rule 01 inhalation): the layer climbs from where it is to `to_height`
+## (above the head, beyond `max_height`) within `seconds`. `clear_surge` puts it back.
+func surge(to_height: float, seconds: float) -> void:
+	var sys := EnvSystem.of(self)
+	var from := env_tide_height(sys.elapsed if sys != null else 0.0)
+	if _surge_tween != null:
+		_surge_tween.kill()
+	_surge = from
+	_surge_tween = create_tween()
+	_surge_tween.tween_method(func(h: float): _surge = h, from, to_height, maxf(0.05, seconds))
+
+func clear_surge() -> void:
+	if _surge_tween != null:
+		_surge_tween.kill()
+	_surge = -1.0
 
 func env_tick(sys, dt: float) -> void:
 	_mist_left -= dt if dt > 0.0 else 0.1

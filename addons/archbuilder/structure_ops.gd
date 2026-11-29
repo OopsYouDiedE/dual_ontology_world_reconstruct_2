@@ -29,6 +29,10 @@ var plugin: EditorPlugin
 func _init(p: EditorPlugin) -> void:
 	plugin = p
 
+## Editor-corner toast for a refused action (the plugin owns the toaster).
+func notify(text: String, warn := false) -> void:
+	plugin.notify(text, warn)
+
 func scene_root() -> Node:
 	return EditorInterface.get_edited_scene_root()
 
@@ -121,26 +125,38 @@ static func rotate_plan(structure: Node3D, node: Node3D, centre: Vector2, angle:
 
 # ── structure tree ────────────────────────────────────────────────────────────
 
-func group(structure: Node3D, title: String) -> Node3D:
+## Existing group, or a new one registered in the open undo action `ur` (it goes away with it).
+func _group_in(structure: Node3D, title: String, ur: EditorUndoRedoManager) -> Node3D:
 	var g := structure.get_node_or_null(title) as Node3D
 	if g == null:
 		g = Node3D.new()
 		g.name = title
-		structure.add_child(g)
-		g.owner = scene_root()
+		ur.add_do_method(structure, "add_child", g, true)
+		ur.add_do_method(g, "set_owner", scene_root())
+		ur.add_do_reference(g)
+		ur.add_undo_method(structure, "remove_child", g)
 	return g
 
 ## Add `node` under the structure's group for `kind` at plan transform `at` (structure space).
-func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Transform3D.IDENTITY) -> Node3D:
-	var parent := group(structure, GROUPS.get(kind, "Components"))
-	node.name = title
-	node.transform = relative(structure, parent).affine_inverse() * at
+## `children` ([node, name, local position] each) join `node` in the same undo step.
+func add(structure: Node3D, kind: String, node: Node3D, title: String, at := Transform3D.IDENTITY, children: Array = []) -> Node3D:
 	var ur := undo()
 	ur.create_action("添加%s" % title, UndoRedo.MERGE_DISABLE, scene_root())
+	var parent := _group_in(structure, GROUPS.get(kind, "Components"), ur)
+	node.name = title
+	node.transform = relative(structure, parent).affine_inverse() * at
 	ur.add_do_method(parent, "add_child", node, true)
 	ur.add_do_method(node, "set_owner", scene_root())
 	ur.add_do_reference(node)
 	ur.add_undo_method(parent, "remove_child", node)
+	for c in children:
+		var child: Node3D = c[0]
+		child.name = c[1]
+		child.position = c[2]
+		ur.add_do_method(node, "add_child", child, true)
+		ur.add_do_method(child, "set_owner", scene_root())
+		ur.add_do_reference(child)
+		ur.add_undo_method(node, "remove_child", child)
 	ur.commit_action()
 	return node
 
@@ -279,12 +295,12 @@ func group_into_assembly(structure: Node3D, nodes: Array) -> Node3D:
 		centre += relative(structure, n).origin
 	centre /= float(nodes.size())
 	centre.y = 0.0
-	var parent := group(structure, "Structure")
+	var ur := undo()
+	ur.create_action("组合为结构组", UndoRedo.MERGE_DISABLE, scene_root())
+	var parent := _group_in(structure, "Structure", ur)
 	var assembly: Node3D = Assembly.new()
 	assembly.name = "Assembly"
 	assembly.transform = relative(structure, parent).affine_inverse() * Transform3D(Basis(), centre)
-	var ur := undo()
-	ur.create_action("组合为结构组", UndoRedo.MERGE_DISABLE, scene_root())
 	ur.add_do_method(parent, "add_child", assembly, true)
 	ur.add_do_method(assembly, "set_owner", scene_root())
 	ur.add_do_reference(assembly)

@@ -25,6 +25,9 @@ enum Rhythm { PULSE, TIDAL, CONSTANT }
 @export var window_path: NodePath
 @export var shutter_path: NodePath
 
+## Consequence override (H2 / H5): the pressure stays at its peak while true.
+var forced := false
+
 var _shake_base := Transform3D()
 var _shaking := false
 
@@ -48,6 +51,8 @@ func env_boundary(p: Vector3, t: float) -> Dictionary:
 		"telegraph": env.telegraph and fall > 0.0}
 
 func envelope(t: float) -> Dictionary:
+	if forced:
+		return {"pressure": 1.0, "telegraph": false}
 	match rhythm:
 		Rhythm.TIDAL:
 			return {"pressure": 0.5 + 0.5 * sin(TAU * (t + phase_offset) / period), "telegraph": false}

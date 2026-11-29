@@ -46,6 +46,13 @@ func env_emission(_t: float) -> float:
 func disturb(amount := 0.6) -> void:
 	_boost = minf(_boost + amount, peak * 2.0)
 
+## Settle a stirred pocket at once (new episode).
+func calm() -> void:
+	_boost = 0.0
+
+func boost() -> float:
+	return _boost
+
 func env_tick(_sys, dt: float) -> void:
 	if _boost > 0.0:
 		_boost = maxf(0.0, _boost - dt * 0.08)

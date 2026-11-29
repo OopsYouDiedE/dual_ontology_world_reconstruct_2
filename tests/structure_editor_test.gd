@@ -20,6 +20,9 @@ const Trigger := preload("res://world/structure/LevelTrigger3D.gd")
 const Mover := preload("res://world/structure/LevelMover3D.gd")
 const Adopt := preload("res://addons/archbuilder/structure_adopt.gd")
 const Audit := preload("res://framework/level/AcademyLevelAudit.gd")
+const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
+const RouteScript := preload("res://world/actors/ActorRoute3D.gd")
+const BeatScript := preload("res://world/actors/ActorBeat3D.gd")
 
 var failed := 0
 
@@ -291,6 +294,31 @@ func run() -> void:
 	check(Queue.stats.last_rebuilds >= 1, "deleting one piece still updates its neighbours")
 	Queue.force_editor_rules = false
 	big.queue_free()
+
+	# ── route panel rows: beats in order, rule mistakes under 3.0 s flagged ────
+	var route_host: Node3D = Structure.new()
+	root.add_child(route_host)
+	var route: Node3D = RouteScript.new()
+	route.name = "Route"
+	route_host.add_child(route)
+	for beat_spec in [["Beat1", "walk", false, 0.0, 1.5], ["Beat2", "reach", true, 2.0, 0.0], ["Beat3", "turn", true, 3.5, 0.0]]:
+		var beat: Node3D = BeatScript.new()
+		beat.name = beat_spec[0]
+		beat.action = beat_spec[1]
+		beat.is_rule_mistake = beat_spec[2]
+		beat.rule_tag = "Rule-04" if beat_spec[2] else ""
+		beat.foreshadow_sec = beat_spec[3]
+		beat.hold_sec = beat_spec[4]
+		route.add_child(beat)
+	var rows: Array = EnvDock.route_rows(route_host)
+	check(rows.size() == 1 and rows[0].beats.size() == 3, "route panel lists the route with its 3 beats")
+	check(rows[0].beats.map(func(b): return b.name) == ["Beat1", "Beat2", "Beat3"], "route panel keeps beat order")
+	check(rows[0].beats.map(func(b): return b.short) == [false, true, false], "only the mistake with a wind-up under 3.0 s is flagged")
+	var sig_before := EnvDock.rows_signature(rows)
+	check(EnvDock.rows_signature(EnvDock.route_rows(route_host)) == sig_before, "unchanged route has a stable signature (no tree rebuild)")
+	route.get_child(0).hold_sec = 4.0
+	check(EnvDock.rows_signature(EnvDock.route_rows(route_host)) != sig_before, "editing a beat field changes the signature")
+	route_host.queue_free()
 
 	print("STRUCTURE_EDITOR_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

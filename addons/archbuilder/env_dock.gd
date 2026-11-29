@@ -14,6 +14,12 @@ extends Node
 const EnvSystem := preload("res://framework/environment/AcademyEnvironmentSystem.gd")
 const Facts := preload("res://framework/rules/EnvFacts.gd")
 const RuleBook := preload("res://gameplay/rules/AcademyRuleBook.gd")
+const Help := preload("res://addons/archbuilder/piece_help.gd")
+const BeatScript := preload("res://world/actors/ActorBeat3D.gd")
+
+## Audit floor for the visible wind-up of a rule-blind mistake (project hard rule).
+const MIN_TELEGRAPH := 3.0
+const ROUTE_ALERT := Color(1.0, 0.35, 0.35)
 
 ## [label, script path, ops group kind, default name]
 const ADDABLE := [
@@ -60,11 +66,58 @@ var _cells: Array = []   # [{rect: Rect2 (plan), color: Color, flow: Vector2}]
 var _cells_left := 0.0
 var _slice: MeshInstance3D
 var _arrows: MeshInstance3D
+var chime_btn: Button
+var play_check: CheckBox
+var route_tree: Tree
+var route_empty: Label
+var _playing := false
+var _play_sys: AcademyEnvironmentSystem
+var _chime_nodes: Array = []
+var _route_sig := ""
+var _route_left := 0.0
+var _syncing := false
 
 func setup(p: EditorPlugin, o) -> void:
 	plugin = p
 	ops = o
 	dock = _build()
+	EditorInterface.get_selection().selection_changed.connect(_sync_route_selection)
+	plugin.get_undo_redo().version_changed.connect(_route_dirty)
+
+func _exit_tree() -> void:
+	_free_slice()
+	_preview_chime(false)
+	if _play_sys != null and is_instance_valid(_play_sys):
+		_play_sys.editor_play = false
+	var sel := EditorInterface.get_selection()
+	if sel != null and sel.selection_changed.is_connected(_sync_route_selection):
+		sel.selection_changed.disconnect(_sync_route_selection)
+	if plugin != null and plugin.get_undo_redo().version_changed.is_connected(_route_dirty):
+		plugin.get_undo_redo().version_changed.disconnect(_route_dirty)
+
+## The edited scene changed: nothing sampled, probed or previewed belongs to it any more.
+func reset_scene() -> void:
+	_preview_chime(false)
+	if chime_btn != null:
+		chime_btn.set_pressed_no_signal(false)
+	_playing = false
+	if _play_sys != null and is_instance_valid(_play_sys):
+		_play_sys.editor_play = false
+	_play_sys = null
+	if play_check != null:
+		play_check.set_pressed_no_signal(false)
+	_free_slice()
+	_cells.clear()
+	_cells_left = 0.0
+	probe_point = null
+	_engine = null
+	if probe_label != null:
+		probe_label.text = "[i]打开「探针」后在 2D 平面上单击，或选中一个节点后点上面的按钮。[/i]"
+	if time_slider != null:
+		time_slider.set_value_no_signal(0.0)
+		clock_label.text = "—"
+	_route_sig = ""
+	_route_left = 0.0
 
 func rule_engine():
 	if _engine == null:
@@ -143,15 +196,22 @@ func _build() -> Control:
 	root.add_child(time_slider)
 	var trow := HBoxContainer.new()
 	root.add_child(trow)
-	trow.add_child(_check("播放", func(on):
+	play_check = _check("播放", func(on):
 		var sys := system()
-		if sys: sys.editor_play = on))
-	var chime := Button.new()
-	chime.text = "预演整点重排"
-	chime.toggle_mode = true
-	chime.tooltip_text = "锚定区里 shuffle_nodes 按种子换位（松开复原，不会保存）"
-	chime.toggled.connect(_preview_chime)
-	trow.add_child(chime)
+		if sys == null:
+			plugin.notify("没有环境系统可播放：先打开含 EnvClimate3D 或环境场源的关卡场景。", true)
+			play_check.set_pressed_no_signal(false)
+			return
+		sys.editor_play = on
+		_playing = on
+		_play_sys = sys if on else null)
+	trow.add_child(play_check)
+	chime_btn = Button.new()
+	chime_btn.text = "预演整点重排"
+	chime_btn.toggle_mode = true
+	chime_btn.tooltip_text = "锚定区里 shuffle_nodes 按种子换位（松开复原，不会保存）"
+	chime_btn.toggled.connect(_preview_chime)
+	trow.add_child(chime_btn)
 	phase_menu = OptionButton.new()
 	phase_menu.add_item("序章：昏迷封顶")
 	phase_menu.add_item("正篇：真实致死")
@@ -167,9 +227,11 @@ func _build() -> Control:
 	for spec in ADDABLE:
 		var b := Button.new()
 		b.text = "+ " + spec[0]
+		b.tooltip_text = Help.add_tip(spec[3])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_add.bind(spec))
 		grid.add_child(b)
+	_build_routes(root)
 	return scroll
 
 func _section(root: Control, title: String) -> void:
@@ -200,25 +262,45 @@ func _scrub(v: float) -> void:
 	_reprobe()
 
 func _preview_chime(on: bool) -> void:
-	var root := EditorInterface.get_edited_scene_root()
-	if root == null:
+	if on:
+		var root := EditorInterface.get_edited_scene_root()
+		if root == null:
+			plugin.notify("没有打开的场景，无法预演整点重排。", true)
+			if chime_btn != null:
+				chime_btn.set_pressed_no_signal(false)
+			return
+		for z in root.find_children("*", "Node3D", true, false):
+			if "preview_chime" in z:
+				z.preview_chime = true
+				_chime_nodes.append(z)
+		if _chime_nodes.is_empty():
+			plugin.notify("场景里没有锚定区（EnvAnchorZone3D），没有可预演的重排：先点「+ 锚定区」。", true)
+			chime_btn.set_pressed_no_signal(false)
 		return
-	for z in root.find_children("*", "Node3D", true, false):
-		if "preview_chime" in z:
-			z.preview_chime = on
+	for z in _chime_nodes:
+		if is_instance_valid(z):
+			z.preview_chime = false
+	_chime_nodes.clear()
 
 func _add(spec: Array) -> void:
 	var s := structure()
 	var root := EditorInterface.get_edited_scene_root()
 	var host: Node3D = s if s != null else root as Node3D
 	if host == null:
-		push_warning("先打开一个关卡场景。")
+		plugin.notify("没有打开的场景，无法添加「%s」：先打开或新建一个关卡场景。" % spec[0], true)
 		return
 	var node: Node3D = load(spec[1]).new()
 	var at := Vector2(8, 8)
 	var sel := EditorInterface.get_selection().get_selected_nodes()
-	if spec[3] == "Beat" and not sel.is_empty() and sel[0].has_method("route_manifest"):
-		_add_child_undoable(sel[0], node, "Beat")
+	if spec[3] == "Beat":
+		var route: Node = null
+		if not sel.is_empty():
+			route = sel[0] if sel[0].has_method("route_manifest") else (sel[0].get_parent() if sel[0].has_method("manifest_entry") else null)
+		if route == null:
+			node.free()
+			plugin.notify("路拍必须挂在路线下：先选中一条角色路线（或它的某个节拍），再点「+ 路拍」；也可在「角色路线」区用「在此后插入节拍」。", true)
+			return
+		_add_child_undoable(route, node, "Beat")
 		return
 	if spec[2] == "instrument" and not sel.is_empty() and sel[0] is Node3D and spec[3] in ["Latch", "Lantern"]:
 		_add_child_undoable(sel[0], node, spec[3])
@@ -226,10 +308,11 @@ func _add(spec: Array) -> void:
 	if not sel.is_empty() and sel[0] is Node3D and host.is_ancestor_of(sel[0]):
 		var o: Vector3 = host.global_transform.affine_inverse() * (sel[0] as Node3D).global_position
 		at = Vector2(o.x, o.z) + Vector2(1, 1)
-	var made: Node3D = ops.add(host, spec[2], node, spec[3], ops.at_plan(at))
+	var beats: Array = []
 	if spec[3] == "Route":
 		for i in 2:
-			_add_child_undoable(made, load("res://world/actors/ActorBeat3D.gd").new(), "Beat%d" % (i + 1), Vector3(i * 3.0, 0, 0))
+			beats.append([BeatScript.new(), "Beat%d" % (i + 1), Vector3(i * 3.0, 0, 0)])
+	var made: Node3D = ops.add(host, spec[2], node, spec[3], ops.at_plan(at), beats)
 	EditorInterface.get_selection().clear()
 	EditorInterface.get_selection().add_node(made)
 
@@ -244,6 +327,219 @@ func _add_child_undoable(parent: Node, node: Node3D, title: String, pos := Vecto
 	ur.add_undo_method(parent, "remove_child", node)
 	ur.commit_action()
 
+# ── actor routes ──────────────────────────────────────────────────────────────
+
+## Routes of `host` with their beats, as plain rows: {route, beats: [{node, index, name, action,
+## hold, rule_tag, mistake, foreshadow, short}]}. `short` = a rule mistake whose wind-up is under
+## the audit floor.
+static func route_rows(host: Node) -> Array:
+	var rows: Array = []
+	if host == null:
+		return rows
+	var routes: Array = host.find_children("*", "Node3D", true, false)
+	if host.has_method("route_manifest"):
+		routes.push_front(host)
+	for r in routes:
+		if not r.has_method("route_manifest"):
+			continue
+		var beats: Array = []
+		var i := 0
+		for b in r.beats():
+			beats.append({"node": b, "index": i, "name": str(b.name), "action": b.action, "hold": b.hold_sec,
+				"rule_tag": b.rule_tag, "mistake": b.is_rule_mistake, "foreshadow": b.foreshadow_sec,
+				"short": b.is_rule_mistake and b.foreshadow_sec < MIN_TELEGRAPH})
+			i += 1
+		rows.append({"route": r, "beats": beats})
+	return rows
+
+## Everything the list shows, so an unchanged scene never rebuilds the tree.
+static func rows_signature(rows: Array) -> String:
+	var parts := PackedStringArray()
+	for row in rows:
+		var r: Node = row.route
+		parts.append("%d|%s|%s|%s|%s" % [r.get_instance_id(), r.name, r.actor_name, r.actor_id, r.role])
+		for b in row.beats:
+			parts.append("%d|%s|%s|%.2f|%s|%s|%.2f" % [b.node.get_instance_id(), b.name, b.action, b.hold, b.rule_tag, b.mistake, b.foreshadow])
+	return "\n".join(parts)
+
+func _build_routes(root: Control) -> void:
+	_section(root, "角色路线")
+	var hint := Label.new()
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.theme_type_variation = "HintLabel"
+	hint.text = "单击一行选中节点（检视器改字段，视口里拖位置）。红色 = 规则失误的前摇不足 3.0 s。"
+	root.add_child(hint)
+	route_tree = Tree.new()
+	route_tree.columns = 4
+	route_tree.column_titles_visible = true
+	route_tree.hide_root = true
+	route_tree.select_mode = Tree.SELECT_ROW
+	route_tree.custom_minimum_size = Vector2(0, 190)
+	route_tree.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for c in 4:
+		route_tree.set_column_title(c, ["节拍", "动作", "停留", "规则 / 前摇"][c])
+		route_tree.set_column_expand(c, c != 2)
+		route_tree.set_column_custom_minimum_width(c, 56 if c == 2 else 60)
+	route_tree.item_selected.connect(_on_route_item)
+	root.add_child(route_tree)
+	route_empty = Label.new()
+	route_empty.theme_type_variation = "HintLabel"
+	route_empty.text = "当前结构里还没有角色路线：点上面的「+ 角色路线」。"
+	root.add_child(route_empty)
+	var bar := HFlowContainer.new()
+	root.add_child(bar)
+	for spec in [["上移", "把选中的节拍在路线里提前一位（Ctrl+Z 撤销）", func(): _move_beat(-1)],
+			["下移", "把选中的节拍在路线里推后一位（Ctrl+Z 撤销）", func(): _move_beat(1)],
+			["删除", "删除选中的节拍或整条路线（Ctrl+Z 撤销）", _delete_route_node],
+			["在此后插入节拍", "在选中节拍与下一节拍的中点插入新节拍；选中路线则接在末尾", _insert_beat]]:
+		var b := Button.new()
+		b.text = spec[0]
+		b.tooltip_text = spec[1]
+		b.pressed.connect(spec[2])
+		bar.add_child(b)
+
+func _route_dirty() -> void:
+	_route_left = 0.0
+
+func _refresh_routes() -> void:
+	if route_tree == null:
+		return
+	var host: Node = structure()
+	if host == null:
+		host = EditorInterface.get_edited_scene_root()
+	var rows := route_rows(host)
+	var sig := rows_signature(rows)
+	if sig == _route_sig:
+		return
+	_route_sig = sig
+	route_tree.clear()
+	route_empty.visible = rows.is_empty()
+	var tree_root := route_tree.create_item()
+	for row in rows:
+		var r: Node = row.route
+		var ri := route_tree.create_item(tree_root)
+		ri.set_metadata(0, r)
+		ri.set_text(0, "%s（%s）" % [r.actor_name, r.actor_id])
+		ri.set_text(1, "%s · %d 拍" % [r.role, row.beats.size()])
+		ri.set_custom_color(0, Color(1.0, 0.7, 0.28))
+		for b in row.beats:
+			var bi := route_tree.create_item(ri)
+			bi.set_metadata(0, b.node)
+			bi.set_text(0, "%d  %s" % [b.index + 1, b.name])
+			bi.set_text(1, b.action if b.action != "" else "—")
+			bi.set_text(2, "%.1f s" % b.hold)
+			var rule := ""
+			if b.mistake:
+				rule = "⚠ %s · 前摇 %.1f s" % [b.rule_tag if b.rule_tag != "" else "未填规则", b.foreshadow]
+			elif b.rule_tag != "":
+				rule = b.rule_tag
+			bi.set_text(3, rule)
+			var tip := "%s：%s，停留 %.1f s" % [b.name, b.action if b.action != "" else "（未填动作）", b.hold]
+			if b.short:
+				tip = "AI 前摇必须 ≥ 3.0 s（项目硬规则）：当前 %.1f s，在检视器里调大 foreshadow_sec。\n" % b.foreshadow + tip
+			for c in 4:
+				bi.set_tooltip_text(c, tip)
+				if b.short:
+					bi.set_custom_color(c, ROUTE_ALERT)
+	_sync_route_selection()
+
+func _tree_find(item: TreeItem, node: Object) -> TreeItem:
+	while item != null:
+		if item.get_metadata(0) == node:
+			return item
+		var found := _tree_find(item.get_first_child(), node)
+		if found != null:
+			return found
+		item = item.get_next()
+	return null
+
+func _sync_route_selection() -> void:
+	if route_tree == null or route_tree.get_root() == null:
+		return
+	var sel := EditorInterface.get_selection().get_selected_nodes()
+	var item: TreeItem = _tree_find(route_tree.get_root().get_first_child(), sel[0]) if sel.size() == 1 else null
+	_syncing = true
+	if item != null:
+		item.select(0)
+		route_tree.scroll_to_item(item)
+	else:
+		route_tree.deselect_all()
+	_syncing = false
+
+func _on_route_item() -> void:
+	if _syncing:
+		return
+	var node := _route_node()
+	if node == null:
+		return
+	var sel := EditorInterface.get_selection()
+	sel.clear()
+	sel.add_node(node)
+	EditorInterface.edit_node(node)
+
+func _route_node() -> Node:
+	var item := route_tree.get_selected() if route_tree != null else null
+	var node = item.get_metadata(0) if item != null else null
+	return node if node != null and is_instance_valid(node) else null
+
+func _route_undo(title: String) -> EditorUndoRedoManager:
+	var ur: EditorUndoRedoManager = plugin.get_undo_redo()
+	ur.create_action(title, UndoRedo.MERGE_DISABLE, EditorInterface.get_edited_scene_root())
+	return ur
+
+func _move_beat(dir: int) -> void:
+	var node := _route_node()
+	if node == null or not node.has_method("manifest_entry"):
+		plugin.notify("先在「角色路线」列表里点选一个节拍（不是路线行），再移动。", true)
+		return
+	var route := node.get_parent()
+	var beats: Array = route.beats()
+	var j := beats.find(node) + dir
+	if j < 0 or j >= beats.size():
+		plugin.notify("「%s」已经是路线里%s节拍了。" % [node.name, "第一个" if dir < 0 else "最后一个"], true)
+		return
+	var ur := _route_undo("移动节拍 %s" % node.name)
+	ur.add_do_method(route, "move_child", node, beats[j].get_index())
+	ur.add_undo_method(route, "move_child", node, node.get_index())
+	ur.commit_action()
+
+func _delete_route_node() -> void:
+	var node := _route_node()
+	if node == null:
+		plugin.notify("先在「角色路线」列表里点选要删除的节拍或路线。", true)
+		return
+	ops.delete([node])
+
+func _insert_beat() -> void:
+	var node := _route_node()
+	if node == null:
+		plugin.notify("先在「角色路线」列表里点选一个节拍（插在它后面）或一条路线（接在末尾）。", true)
+		return
+	var route: Node = node if node.has_method("route_manifest") else node.get_parent()
+	var beats: Array = route.beats()
+	var after = node if node != route else (beats.back() if not beats.is_empty() else null)
+	var pos := Vector3.ZERO
+	var index := route.get_child_count()
+	if after != null:
+		var i := beats.find(after)
+		pos = after.position + Vector3(2, 0, 0)
+		if i + 1 < beats.size():
+			pos = (after.position + beats[i + 1].position) * 0.5
+		index = after.get_index() + 1
+	var beat: Node3D = BeatScript.new()
+	beat.name = "Beat"
+	beat.position = pos
+	var ur := _route_undo("插入节拍")
+	ur.add_do_method(route, "add_child", beat, true)
+	ur.add_do_method(route, "move_child", beat, index)
+	ur.add_do_method(beat, "set_owner", EditorInterface.get_edited_scene_root())
+	ur.add_do_reference(beat)
+	ur.add_undo_method(route, "remove_child", beat)
+	ur.commit_action()
+	var sel := EditorInterface.get_selection()
+	sel.clear()
+	sel.add_node(beat)
+
 # ── probe ─────────────────────────────────────────────────────────────────────
 
 func probe_plan(p: Vector2) -> void:
@@ -254,6 +550,10 @@ func _probe_selection() -> void:
 	var sel := EditorInterface.get_selection().get_selected_nodes()
 	var s := structure()
 	if sel.is_empty() or not (sel[0] is Node3D):
+		plugin.notify("没有可取位置的节点：先在场景树或视口里选中一个 3D 节点，再点「探针：取选中节点的位置」。", true)
+		return
+	if system() == null:
+		plugin.notify("场景里没有环境系统，探针无从采样：先打开含环境场源的关卡场景。", true)
 		return
 	var g: Vector3 = (sel[0] as Node3D).global_position
 	if s != null:
@@ -365,9 +665,18 @@ func draw_plan(pv) -> void:
 			pv.canvas.draw_circle(tip, 1.5, Color(1, 1, 1, 0.8))
 
 func _process(dt: float) -> void:
+	if dock != null and dock.is_visible_in_tree():
+		_route_left -= dt
+		if _route_left <= 0.0:
+			_route_left = 0.5
+			_refresh_routes()
+	if not (slice_3d or overlay_2d or _playing):
+		if is_instance_valid(_slice):
+			_free_slice()
+		return
 	_cells_left -= dt
 	var sys := system()
-	if sys != null and sys.editor_play and time_slider != null:
+	if _playing and sys != null and sys.editor_play and time_slider != null and (overlay_2d or dock.is_visible_in_tree()):
 		time_slider.set_value_no_signal(sys.elapsed)
 		clock_label.text = "%s  ·  距整点 %.0f s" % [sys.clock_text(), sys.seconds_to_chime()]
 		if _cells_left <= 0.0 and overlay_2d and plugin.plan != null:
@@ -377,8 +686,15 @@ func _process(dt: float) -> void:
 		_cells_left = 0.5
 		_update_slice()
 	elif not slice_3d and is_instance_valid(_slice):
+		_free_slice()
+
+func _free_slice() -> void:
+	if is_instance_valid(_slice):
 		_slice.queue_free()
+	if is_instance_valid(_arrows):
 		_arrows.queue_free()
+	_slice = null
+	_arrows = null
 
 ## The 3D slice: an unshaded quad textured with the heat map, plus flow arrows; it lives under
 ## the (unsaved) environment system node, so it never enters the scene file.

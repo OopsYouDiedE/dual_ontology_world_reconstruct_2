@@ -29,9 +29,12 @@ signal rearranged(hour: int)
 		_apply_preview()
 
 ## slot: {pos: Vector3 (world), volume: String, item: EnvVolumeItem3D, cavity: float (-1 = filled)}
+const EnvAudio := preload("res://framework/environment/EnvAudioSynth.gd")
+
 var slots: Array = []
 var collapsed := false
 var _preview_rest := {}
+var _cavity_audio: AudioStreamPlayer3D
 
 func env_kind() -> String:
 	return "anchor"
@@ -105,8 +108,20 @@ func env_tick(_sys, dt: float) -> void:
 
 func _collapse(slot_index: int) -> void:
 	collapsed = true
+	for s in slots:
+		s.cavity = -1.0
 	_cavity_fx(slot_index, false)
+	if _cavity_audio != null and _cavity_audio.playing:
+		_cavity_audio.stop()
 	cavity_collapsed.emit(slot_index)
+
+func reset_zone() -> void:
+	collapsed = false
+	for i in slots.size():
+		slots[i].cavity = -1.0
+		_cavity_fx(i, false)
+	if _cavity_audio != null and _cavity_audio.playing:
+		_cavity_audio.stop()
 	for n in get_tree().get_nodes_in_group(&"env_sensor"):
 		if contains_world(n.global_position) and n.has_method("extinguish"):
 			n.extinguish()
@@ -116,11 +131,33 @@ func _collapse(slot_index: int) -> void:
 			m.close()
 
 ## Shimmering pocket of air over an empty slot (runtime only).
+func _update_cavity_audio(pos: Vector3, on: bool) -> void:
+	if Engine.is_editor_hint():
+		return
+	if _cavity_audio == null and on:
+		_cavity_audio = AudioStreamPlayer3D.new()
+		_cavity_audio.name = "CavitySuctionAudio"
+		_cavity_audio.stream = EnvAudio.cavity_suction()
+		_cavity_audio.unit_size = 3.5
+		_cavity_audio.max_distance = 14.0
+		_cavity_audio.volume_db = -10.0
+		add_child(_cavity_audio)
+	if _cavity_audio == null:
+		return
+	if on:
+		_cavity_audio.global_position = pos
+		if not _cavity_audio.playing:
+			_cavity_audio.play()
+	elif open_cavities().is_empty() and _cavity_audio.playing:
+		_cavity_audio.stop()
+
 func _cavity_fx(slot_index: int, on: bool) -> void:
 	var fx_name := "Cavity%d" % slot_index
 	var old := get_node_or_null(fx_name)
 	if old != null:
 		old.queue_free()
+	if slot_index < slots.size():
+		_update_cavity_audio(slots[slot_index].pos + Vector3(0, 0.3, 0), on)
 	if not on:
 		return
 	var mesh := SphereMesh.new()
@@ -172,8 +209,9 @@ func env_on_chime(_sys, hour: int) -> void:
 	for body in get_tree().get_nodes_in_group(&"env_tracked_body"):
 		if body is Node3D and contains_world(body.global_position) and not braced(body.global_position):
 			swept.emit(body)
-	for n: Node3D in rearranged_transforms(hour):
-		n.global_transform = rearranged_transforms(hour)[n]
+	var next := rearranged_transforms(hour)
+	for n: Node3D in next:
+		n.global_transform = next[n]
 	rearranged.emit(hour)
 
 func _apply_preview() -> void:

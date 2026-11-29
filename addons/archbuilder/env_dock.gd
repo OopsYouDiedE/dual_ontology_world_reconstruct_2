@@ -58,6 +58,7 @@ var grid_step := 0.5
 var _engine
 var _cells: Array = []   # [{rect: Rect2 (plan), color: Color, flow: Vector2}]
 var _cells_left := 0.0
+var _slice_dirty := true
 var _slice: MeshInstance3D
 var _arrows: MeshInstance3D
 
@@ -184,8 +185,12 @@ func _check(text: String, cb: Callable) -> CheckBox:
 	c.toggled.connect(cb)
 	return c
 
+func _exit_tree() -> void:
+	_clear_slice()
+
 func _dirty() -> void:
 	_cells_left = 0.0
+	_slice_dirty = true
 	if plugin.plan != null:
 		plugin.plan.redraw()
 
@@ -387,6 +392,8 @@ func _update_slice() -> void:
 	var s := structure()
 	if sys == null or s == null or _cells.is_empty():
 		return
+	if is_instance_valid(_slice) and _slice.get_parent() != sys:
+		_clear_slice()
 	if not is_instance_valid(_slice):
 		_slice = MeshInstance3D.new()
 		_slice.name = "EnvSlice"
@@ -402,8 +409,8 @@ func _update_slice() -> void:
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	for c in _cells:
 		var r: Rect2 = c.rect
-		var ix := clampi(int((r.position.x - b.position.x) / step), 0, w - 1)
-		var iy := clampi(int((r.position.y - b.position.y) / step), 0, h - 1)
+		var ix := clampi(roundi((r.position.x - b.position.x) / step), 0, w - 1)
+		var iy := clampi(roundi((r.position.y - b.position.y) / step), 0, h - 1)
 		img.set_pixel(ix, iy, c.color)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED

@@ -106,7 +106,16 @@ func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, col
 	m.albedo_color = colour
 	m.roughness = 0.9
 	f.floor_material = m
-	return put(group("Floors"), f, "Floor_" + room_id, Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2))
+	var res := put(group("Floors"), f, "Floor_" + room_id, Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2))
+	var ceil_h := 6.2 if room_id == "hall" else H
+	var ceil_box := CSGBox3D.new()
+	ceil_box.size = Vector3(x1 - x0, 0.16, z1 - z0)
+	var cm := StandardMaterial3D.new()
+	cm.albedo_color = Color(0.22, 0.21, 0.2)
+	cm.roughness = 0.95
+	ceil_box.material = cm
+	put(group("Ceilings"), ceil_box, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, ceil_h + 0.08, (z0 + z1) / 2))
+	return res
 
 func lamp(node_name: String, pos: Vector3) -> void:
 	var l = RoomLight.new()
@@ -167,6 +176,14 @@ func build() -> void:
 	scene.lot_size = 40
 	put(scene, LevelScript.new(), "Level")
 	var env := WorldEnvironment.new()
+	var we := Environment.new()
+	we.background_mode = Environment.BG_COLOR
+	we.background_color = Color(0.03, 0.035, 0.05)
+	we.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	we.ambient_light_color = Color(0.14, 0.16, 0.22)
+	we.ambient_light_energy = 0.45
+	we.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.environment = we
 	put(scene.get_node("Level"), env, "WorldEnvironment")
 	var moon := DirectionalLight3D.new()
 	moon.light_energy = 0.15
@@ -242,11 +259,22 @@ func build() -> void:
 	spawn.anchor_id = "player_spawn"
 	spawn.role = "spawn"
 	put(group("Anchors"), spawn, "PlayerSpawn", Vector3(3, 0, 2.5))
-	# Raised platform in C1: the nearest high ground (rule 01).
+	# Raised platform in C1 with walkable stairs: the nearest high ground (rule 01).
+	var plat_mat := StandardMaterial3D.new()
+	plat_mat.albedo_color = Color(0.42, 0.36, 0.3)
+	plat_mat.roughness = 0.88
 	var plat := CSGBox3D.new()
-	plat.size = Vector3(3, 0.9, 2)
+	plat.size = Vector3(3.0, 0.9, 2.0)
 	plat.use_collision = true
+	plat.material = plat_mat
 	put(group("Props"), plat, "HighPlatform", Vector3(15, 0.45, 4))
+	for step_i in 4:
+		var sh := 0.22 * float(step_i + 1)
+		var step := CSGBox3D.new()
+		step.size = Vector3(0.42, sh, 1.8)
+		step.use_collision = true
+		step.material = plat_mat
+		put(group("Props"), step, "HighStep%d" % step_i, Vector3(12.2 + float(step_i) * 0.4, sh * 0.5, 4.0))
 
 	# ── 1 hall fragment: g_eff 7.37 (H1), salty seep at the north door ──
 	var pend = Pendulum.new()
@@ -264,9 +292,24 @@ func build() -> void:
 	var seep = Leak.new()
 	seep.strength = 0.9
 	seep.salt = true
+	seep.drift_item = true
 	put(group("Environment"), seep, "NorthDoorSeep", Vector3(5, 0, 7.6))
+	# H5: actual pickable drift item washed against the north door threshold.
+	var drift_prop := furniture("DriftBottle", "bottle_A_brown.glb" if ResourceLoader.exists(KAY + "bottle_A_brown.glb") else "candle_triple.glb", Vector3(4.3, 0, 7.3), "brass_antique", 0.7)
+	drift_prop.set_meta(&"drift_item", true)
+	var frost := MeshInstance3D.new()
+	var fm := PlaneMesh.new()
+	fm.size = Vector2(3.6, 3.6)
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_color = Color(0.88, 0.93, 0.98, 0.45)
+	fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fmat.roughness = 0.75
+	fm.material = fmat
+	frost.mesh = fm
+	frost.visible = false
+	put(group("Props"), frost, "HallSaltFrost", Vector3(5.0, 0.02, 5.2))
 	clock("Clock_Hall", Vector3(9.85, 2.1, 2.0), -PI / 2)
-	note("1", "大厅片段 · H1 / 02", "傅科摆摆长 12.24 m：标准重力下 7.0 s。这里的度量区把 g 压到 7.37，摆就是 8.1 s 且偏心。\n同址的怀表与摆读数一致，所以 8.1 s 只能来自重力。西墙的外门开着：提灯在这里倒向，是风，不算数。", Vector3(2.0, 0, 6.6), PI)
+	note("1", "大厅 · 仪器校准", "学院仪器在无外力损坏时不会出错。对表默数傅科摆周期，并留意北门缝渗出的潮冷海盐味。\n西墙外门敞开时，提灯受穿堂风倒向属正常现象。", Vector3(2.0, 0, 6.6), PI)
 
 	# ── 2 wet corridor: floor tide (01), unowned shadow (05) ──
 	var tide = Tide.new()
@@ -278,7 +321,7 @@ func build() -> void:
 	cust.path = PackedVector3Array([Vector3(0, 0, 0), Vector3(5.5, 0, 4.0)])
 	cust.speed = 0.55
 	put(group("Environment"), cust, "CustodianWet", Vector3(2.0, 0, 9.6))
-	note("2", "潮湿走廊 · 01 / 05", "地潮从地面往上涨：0.1 m 没过鞋面、0.8 m 到灯焰、1.0 m 蹲下的口鼻、1.55 m 站着的口鼻。\n代管者沿虚线走：看不见它，但提灯会在斜前方墙面投出一道无主的影子。", Vector3(1.5, 0, 15.0), PI)
+	note("2", "潮湿走廊 · 01 / 05", "地面白雾站立无视即可，切勿俯身（C）或裸手触碰；没过鞋面立刻登高（C1 台阶）。\n提灯行进时若斜前方出现无主黑影，切勿转头直视、急跑或久停，保持步速走向下一盏常明壁灯。", Vector3(1.5, 0, 15.0), PI)
 
 	# ── 3 glass gallery: glass lag (06), outside window + boundary (H2) ──
 	var lag = Metric.new()
@@ -310,7 +353,7 @@ func build() -> void:
 	put(group("Environment"), bnd, "SeaHorn", Vector3(-1.5, 0, 20))
 	bnd.window_path = bnd.get_path_to(window)
 	bnd.shutter_path = bnd.get_path_to(shutter)
-	note("3", "玻璃廊 · 06 / H2", "度量区让玻璃成像迟滞 0.55 s：倒影慢半拍。\n西窗外有汽笛脉冲：窗框先抖 1.8 s，再响。声响期间看窗外会把两边拉近；拉下百叶窗（窗旁）就挡住了视线。", Vector3(8.4, 0, 17.3), 0.0)
+	note("3", "玻璃廊 · 06", "室内玻璃若出现慢半拍倒影或陌生人影，勿再直视，压低视线（X）立刻离开房间。\n听见窗外汽笛或窗框微振时，切勿望向窗外，或先拉下百叶窗。", Vector3(8.4, 0, 17.3), 0.0)
 
 	# ── 4 archive: dry pocket (04), latched door to C2 (07) ──
 	var pocket = Pocket.new()
@@ -338,7 +381,7 @@ func build() -> void:
 	cust2.speed = 0.5
 	cust2.active = false
 	put(group("Environment"), cust2, "CustodianDoorway", Vector3(12, 0, 15.3))
-	note("4", "干燥档案室 · 04 / 07", "这里没有雾，但有一团透明的气囊：桌上的提灯会发白、倒向。门窗都关着才算「无风」。\n档案室南门有铜门闩：亲手关上它，代管者经过时尾迹会把它弹开。", Vector3(11.6, 0, 23.0), PI)
+	note("4", "干燥档案室 · 04 / 07", "无风室内提灯发白或倒向时，勿调大灯芯，立刻盖灭提灯（R）原地站立待暗适应后缓步撤离。\n亲手关紧的防风铜门闩若自行敞开，切勿再穿过那扇门。", Vector3(11.6, 0, 23.0), PI)
 
 	# ── 5 clock rooms A / B (08) and the duty room ──
 	for spec in [["ClockStopA", Vector3(25, 0, 4)], ["ClockStopB", Vector3(25, 0, 12)]]:
@@ -347,15 +390,16 @@ func build() -> void:
 		z.time_rate = 0.0
 		put(group("Environment"), z, spec[0], spec[1])
 	clock("Clock_A", Vector3(25, 2.1, 0.15), 0.0)
-	clock("Clock_B", Vector3(25, 2.1, 15.85), PI)
+	clock("Clock_B", Vector3(28.0, 2.1, 15.85), PI)
 	clock("Clock_Duty", Vector3(33, 2.1, 0.15), 0.0)
 	clock("Clock_C1", Vector3(15, 2.1, 0.15), 0.0)
-	note("5", "挂钟房 A / B · 08", "这两间的时间流速为 0：挂钟停在同一刻度。在这里对表（T）就是把怀表和挂钟作比较。\n东边是值班室：挂钟正常走，可以等整点校准。", Vector3(28.4, 0, 6.6), PI)
+	note("5", "挂钟房 A / B · 08", "连续两房挂钟停在同一刻度且滴答声消失时，切勿核对怀表（T），立刻退回东侧值班室候钟。", Vector3(28.4, 0, 6.6), PI)
 
 	# ── 6 anomaly zone (H3 / H4 / H6) ──
 	var az = AnchorZone.new()
 	az.polygon = rect(10, 8)
 	az.seed = 3
+	az.cavity_grace = 5.0
 	put(group("Environment"), az, "AnomalyZone", Vector3(25, 0, 20))
 	var small = furniture("Slot_Candles", "candle_triple.glb", Vector3(22.5, 0, 18.5), "brass_antique", 0.7)
 	volume(small, "small")
@@ -367,12 +411,12 @@ func build() -> void:
 	for i in 3:
 		var crate = furniture("Partition%d" % i, "crates_stacked.glb", Vector3(21.8 + i * 3.0, 0, 22.6), "oak_aged", 0.9)
 		shuffle.append(crate)
-	# Replacements on the C2/clock side of the zone (F5).
-	var rs = furniture("Spare_Stool", "stool.glb", Vector3(17.2, 0, 9.4), "oak_aged", 0.74)
+	# Replacements right outside the anomaly doorway in Archive (F5 external check & reachable in 5 s).
+	var rs = furniture("Spare_Stool", "stool.glb", Vector3(18.4, 0, 18.2), "oak_aged", 0.74)
 	volume(rs, "small")
-	var rm = furniture("Spare_Crate", "chest.glb", Vector3(18.6, 0, 9.4), "oak_aged", 0.8)
+	var rm = furniture("Spare_Crate", "chest.glb", Vector3(18.4, 0, 21.4), "oak_aged", 0.8)
 	volume(rm, "medium")
-	var rl = furniture("Spare_Shelf", "shelf_large.glb", Vector3(18.8, 0, 13.8), "walnut_varnish", 1.0, -PI / 2)
+	var rl = furniture("Spare_Shelf", "shelf_large.glb", Vector3(18.6, 0, 16.8), "walnut_varnish", 1.0, -PI / 2)
 	volume(rl, "large")
 	var bearing: Array[NodePath] = [az.get_path_to(scene.get_node("Walls/N_Anomaly_Bearing"))]
 	az.bearing_walls = bearing
@@ -380,7 +424,7 @@ func build() -> void:
 	for c in shuffle:
 		paths.append(az.get_path_to(c))
 	az.shuffle_nodes = paths
-	note("6", "异常区 · H3 / H4 / H6", "这片区域不挂在锚上：每到整点，隔断与陈设按种子换位，只有北面承重墙不动。\n从这里拿走东西，要用同档体积（单手 / 双手 / 两人）的东西补位；补位物在 C2 北侧。\n在这里只记录，不推导。", Vector3(21.6, 0, 17.0), 0.0)
+	note("6", "偏翼陈列室", "此处仅可机械抄录刻度，切勿在室内推演分析；取走物件须立刻以西侧档案室同档体积物件补位。\n整点鸣钟前撤离；来不及则紧贴北面承重实墙静立。", Vector3(21.6, 0, 17.0), 0.0)
 
 	# ── 7 loop corridor (03) ──
 	var loop = Loop.new()
@@ -389,7 +433,7 @@ func build() -> void:
 	loop.width = 4.0
 	loop.active = false
 	put(group("Environment"), loop, "LoopCorridor", Vector3(32, 0, 8))
-	note("7", "重复走廊 · 03", "测试面板打开「重复走廊」后，往北走会一再走进同一段。转身退一段就出来了：入口是值班室，属于锚定骨架。", Vector3(31.0, 0, 7.0), 0.0)
+	note("7", "北侧连廊 · 03", "若发现眼前走廊与刚走过的一段完全相同，切勿继续前行，立刻原路退回值班室编号通道。", Vector3(31.0, 0, 7.0), 0.0)
 
 	# ── actors: Hale and his route (blind spots 04 / 05 / 07 / 08) ──
 	var hale = Teammate.new()

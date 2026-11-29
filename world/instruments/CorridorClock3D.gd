@@ -17,13 +17,25 @@ signal stopped_changed(is_stopped: bool)
 var reading := -1.0
 var stopped := false
 var ticking := true
+const EnvAudio := preload("res://framework/environment/EnvAudioSynth.gd")
+
 var _hour_hand: Node3D
 var _minute_hand: Node3D
+var _tick_audio: AudioStreamPlayer3D
 var _last_t := -1.0
 
 func _ready() -> void:
 	super._ready()
 	_build()
+	if not Engine.is_editor_hint():
+		_tick_audio = AudioStreamPlayer3D.new()
+		_tick_audio.name = "ClockTickAudio"
+		_tick_audio.stream = EnvAudio.clock_tick()
+		_tick_audio.unit_size = 3.0
+		_tick_audio.max_distance = 11.0
+		_tick_audio.volume_db = -14.0
+		add_child(_tick_audio)
+		_tick_audio.play()
 
 func _build() -> void:
 	if not is_inside_tree():
@@ -95,6 +107,11 @@ func _on_env(s: EnvSample) -> void:
 	var was := stopped
 	stopped = s.time_rate < 0.02
 	ticking = not stopped
+	if _tick_audio != null:
+		if stopped and _tick_audio.playing:
+			_tick_audio.stop()
+		elif not stopped and not _tick_audio.playing:
+			_tick_audio.play()
 	if was != stopped:
 		stopped_changed.emit(stopped)
 	_show_reading()

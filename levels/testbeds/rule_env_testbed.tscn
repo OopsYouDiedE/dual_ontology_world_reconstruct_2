@@ -29,109 +29,101 @@
 [ext_resource type="Script" path="res://world/actors/ActorBeat3D.gd" id="27_aofrk"]
 [ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="28_jxbpk"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ypdqu"]
+[sub_resource type="Environment" id="Environment_ypdqu"]
+background_mode = 1
+background_color = Color(0.03, 0.035, 0.05, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.14, 0.16, 0.22, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a0qme"]
 albedo_color = Color(0.36, 0.33, 0.3, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a0qme"]
-albedo_color = Color(0.42, 0.4, 0.36, 1)
-roughness = 0.9
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_by4i0"]
-albedo_color = Color(0.34, 0.32, 0.36, 1)
+albedo_color = Color(0.42, 0.4, 0.36, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i6lmx"]
-albedo_color = Color(0.4, 0.36, 0.3, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rri7"]
-albedo_color = Color(0.3, 0.33, 0.34, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2yilp"]
-albedo_color = Color(0.42, 0.4, 0.36, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fnv8w"]
 albedo_color = Color(0.34, 0.32, 0.36, 1)
 roughness = 0.9
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8rri7"]
+albedo_color = Color(0.4, 0.36, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2yilp"]
+albedo_color = Color(0.3, 0.33, 0.34, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fnv8w"]
+albedo_color = Color(0.42, 0.4, 0.36, 1)
+roughness = 0.9
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_be8ft"]
-albedo_color = Color(0.33, 0.34, 0.38, 1)
+albedo_color = Color(0.34, 0.32, 0.36, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qs8s5"]
-albedo_color = Color(0.38, 0.33, 0.28, 1)
+albedo_color = Color(0.33, 0.34, 0.38, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qwrlg"]
-albedo_color = Color(0.3, 0.27, 0.3, 1)
+albedo_color = Color(0.38, 0.33, 0.28, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_81stl"]
-albedo_color = Color(0.4, 0.38, 0.34, 1)
+albedo_color = Color(0.3, 0.27, 0.3, 1)
 roughness = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kp4ip"]
-emission_enabled = true
-emission = Color(1, 0.82, 0.5, 1)
-emission_energy_multiplier = 3.0
+albedo_color = Color(0.4, 0.38, 0.34, 1)
+roughness = 0.9
 
-[sub_resource type="SphereMesh" id="SphereMesh_jqnat"]
-material = SubResource("StandardMaterial3D_kp4ip")
-radius = 0.09
-height = 0.18
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jqnat"]
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_njiot"]
-emission_enabled = true
-emission = Color(1, 0.82, 0.5, 1)
-emission_energy_multiplier = 3.0
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
-[sub_resource type="SphereMesh" id="SphereMesh_t1u3n"]
-material = SubResource("StandardMaterial3D_njiot")
-radius = 0.09
-height = 0.18
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t1u3n"]
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bqq3t"]
-emission_enabled = true
-emission = Color(1, 0.82, 0.5, 1)
-emission_energy_multiplier = 3.0
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
-[sub_resource type="SphereMesh" id="SphereMesh_lvfmp"]
-material = SubResource("StandardMaterial3D_bqq3t")
-radius = 0.09
-height = 0.18
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvfmp"]
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mqseu"]
-emission_enabled = true
-emission = Color(1, 0.82, 0.5, 1)
-emission_energy_multiplier = 3.0
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
-[sub_resource type="SphereMesh" id="SphereMesh_q1wjh"]
-material = SubResource("StandardMaterial3D_mqseu")
-radius = 0.09
-height = 0.18
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q1wjh"]
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xn0tg"]
-emission_enabled = true
-emission = Color(1, 0.82, 0.5, 1)
-emission_energy_multiplier = 3.0
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
-[sub_resource type="SphereMesh" id="SphereMesh_yanuo"]
-material = SubResource("StandardMaterial3D_xn0tg")
-radius = 0.09
-height = 0.18
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yanuo"]
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xeay1"]
-emission_enabled = true
-emission = Color(1, 0.82, 0.5, 1)
-emission_energy_multiplier = 3.0
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
-[sub_resource type="SphereMesh" id="SphereMesh_d60es"]
-material = SubResource("StandardMaterial3D_xeay1")
-radius = 0.09
-height = 0.18
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d60es"]
+albedo_color = Color(0.22, 0.21, 0.2, 1)
+roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l3jkh"]
 emission_enabled = true
@@ -213,139 +205,270 @@ material = SubResource("StandardMaterial3D_mrjff")
 radius = 0.09
 height = 0.18
 
-[sub_resource type="BoxMesh" id="BoxMesh_ut1x3"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ut1x3"]
+emission_enabled = true
+emission = Color(1, 0.82, 0.5, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_i1xeh"]
+material = SubResource("StandardMaterial3D_ut1x3")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b886a"]
+emission_enabled = true
+emission = Color(1, 0.82, 0.5, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_83ein"]
+material = SubResource("StandardMaterial3D_b886a")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfdxe"]
+emission_enabled = true
+emission = Color(1, 0.82, 0.5, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_a5ph0"]
+material = SubResource("StandardMaterial3D_pfdxe")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6h5yw"]
+emission_enabled = true
+emission = Color(1, 0.82, 0.5, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_l0vtt"]
+material = SubResource("StandardMaterial3D_6h5yw")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gak0"]
+emission_enabled = true
+emission = Color(1, 0.82, 0.5, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_88tx2"]
+material = SubResource("StandardMaterial3D_2gak0")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p82hr"]
+emission_enabled = true
+emission = Color(1, 0.82, 0.5, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_e3y45"]
+material = SubResource("StandardMaterial3D_p82hr")
+radius = 0.09
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_18bol"]
+albedo_color = Color(0.42, 0.36, 0.3, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d3bbc"]
+transparency = 1
+albedo_color = Color(0.88, 0.93, 0.98, 0.45)
+roughness = 0.75
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_xbdy2"]
+material = SubResource("StandardMaterial3D_d3bbc")
+size = Vector2(3.6, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_acbt2"]
 size = Vector3(0.05, 1.45, 1.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_i1xeh"]
+[sub_resource type="BoxMesh" id="BoxMesh_fimq8"]
 size = Vector3(1.18, 2.15, 0.07)
 
-[node name="RuleEnvTestbed" type="Node3D" unique_id=1285380455]
+[node name="RuleEnvTestbed" type="Node3D" unique_id=1349601438]
 script = ExtResource("1_7qpr3")
 template_id = "rule_env_testbed"
 room_label = "Rule / Environment Testbed"
 lot_size = 40
 
-[node name="Level" type="Node3D" parent="." unique_id=2105504373]
+[node name="Level" type="Node3D" parent="." unique_id=511386285]
 script = ExtResource("2_lbh77")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1634213185]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=351979846]
+environment = SubResource("Environment_ypdqu")
 
-[node name="Moon" type="DirectionalLight3D" parent="." unique_id=775216955]
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=1368562175]
 transform = Transform3D(1, 0, 0, 0, 0.57357645, 0.81915206, 0, -0.81915206, 0.57357645, 0, 0, 0)
 light_color = Color(0.6, 0.7, 0.95, 1)
 light_energy = 0.15
 
-[node name="Floors" type="Node3D" parent="." unique_id=819465647]
+[node name="Floors" type="Node3D" parent="." unique_id=247846809]
 
-[node name="Floor_hall" type="Node3D" parent="Floors" unique_id=1741861438]
+[node name="Floor_hall" type="Node3D" parent="Floors" unique_id=1238553624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_qa3xe")
 room_id = "hall"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_ypdqu")
+floor_material = SubResource("StandardMaterial3D_a0qme")
 
-[node name="Floor_c1_numbered" type="Node3D" parent="Floors" unique_id=1054480781]
+[node name="Floor_c1_numbered" type="Node3D" parent="Floors" unique_id=1783923579]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 4)
 script = ExtResource("3_qa3xe")
 room_id = "c1_numbered"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_a0qme")
+floor_material = SubResource("StandardMaterial3D_by4i0")
 
-[node name="Floor_clock_a" type="Node3D" parent="Floors" unique_id=290675157]
+[node name="Floor_clock_a" type="Node3D" parent="Floors" unique_id=2020951532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 4)
 script = ExtResource("3_qa3xe")
 room_id = "clock_a"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_by4i0")
+floor_material = SubResource("StandardMaterial3D_i6lmx")
 
-[node name="Floor_duty" type="Node3D" parent="Floors" unique_id=1565519574]
+[node name="Floor_duty" type="Node3D" parent="Floors" unique_id=765139227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 4)
 script = ExtResource("3_qa3xe")
 room_id = "duty"
 polygon = PackedVector2Array(-3, -4, 3, -4, 3, 4, -3, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_i6lmx")
+floor_material = SubResource("StandardMaterial3D_8rri7")
 
-[node name="Floor_wet_corridor" type="Node3D" parent="Floors" unique_id=768978998]
+[node name="Floor_wet_corridor" type="Node3D" parent="Floors" unique_id=178711633]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 12)
 script = ExtResource("3_qa3xe")
 room_id = "wet_corridor"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_8rri7")
+floor_material = SubResource("StandardMaterial3D_2yilp")
 
-[node name="Floor_c2_numbered" type="Node3D" parent="Floors" unique_id=1473901161]
+[node name="Floor_c2_numbered" type="Node3D" parent="Floors" unique_id=1686748039]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 12)
 script = ExtResource("3_qa3xe")
 room_id = "c2_numbered"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_2yilp")
+floor_material = SubResource("StandardMaterial3D_fnv8w")
 
-[node name="Floor_clock_b" type="Node3D" parent="Floors" unique_id=1050391872]
+[node name="Floor_clock_b" type="Node3D" parent="Floors" unique_id=2144501896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 12)
 script = ExtResource("3_qa3xe")
 room_id = "clock_b"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_fnv8w")
+floor_material = SubResource("StandardMaterial3D_be8ft")
 
-[node name="Floor_glass_gallery" type="Node3D" parent="Floors" unique_id=1384611253]
+[node name="Floor_glass_gallery" type="Node3D" parent="Floors" unique_id=2079629723]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 20)
 script = ExtResource("3_qa3xe")
 room_id = "glass_gallery"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_be8ft")
+floor_material = SubResource("StandardMaterial3D_qs8s5")
 
-[node name="Floor_archive" type="Node3D" parent="Floors" unique_id=2127634606]
+[node name="Floor_archive" type="Node3D" parent="Floors" unique_id=18096251]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 20)
 script = ExtResource("3_qa3xe")
 room_id = "archive"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_qs8s5")
+floor_material = SubResource("StandardMaterial3D_qwrlg")
 
-[node name="Floor_anomaly" type="Node3D" parent="Floors" unique_id=1622712842]
+[node name="Floor_anomaly" type="Node3D" parent="Floors" unique_id=219871332]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 20)
 script = ExtResource("3_qa3xe")
 room_id = "anomaly"
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_qwrlg")
+floor_material = SubResource("StandardMaterial3D_81stl")
 
-[node name="Floor_loop_corridor" type="Node3D" parent="Floors" unique_id=1701349404]
+[node name="Floor_loop_corridor" type="Node3D" parent="Floors" unique_id=909199584]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 17)
 script = ExtResource("3_qa3xe")
 room_id = "loop_corridor"
 polygon = PackedVector2Array(-2, -9, 2, -9, 2, 9, -2, 9)
 floor_thickness = 0.15
 show_grid = false
-floor_material = SubResource("StandardMaterial3D_81stl")
+floor_material = SubResource("StandardMaterial3D_kp4ip")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1786117654]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1719486233]
 
-[node name="S_0_30" type="Node3D" parent="Walls" unique_id=885396661]
+[node name="Ceiling_hall" type="CSGBox3D" parent="Ceilings" unique_id=1572130444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 6.28, 4)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_jqnat")
+
+[node name="Ceiling_c1_numbered" type="CSGBox3D" parent="Ceilings" unique_id=778413222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.08, 4)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_njiot")
+
+[node name="Ceiling_clock_a" type="CSGBox3D" parent="Ceilings" unique_id=1292205774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.08, 4)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_t1u3n")
+
+[node name="Ceiling_duty" type="CSGBox3D" parent="Ceilings" unique_id=777763065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 3.08, 4)
+size = Vector3(6, 0.16, 8)
+material = SubResource("StandardMaterial3D_bqq3t")
+
+[node name="Ceiling_wet_corridor" type="CSGBox3D" parent="Ceilings" unique_id=518769503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.08, 12)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_lvfmp")
+
+[node name="Ceiling_c2_numbered" type="CSGBox3D" parent="Ceilings" unique_id=1861947015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.08, 12)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_mqseu")
+
+[node name="Ceiling_clock_b" type="CSGBox3D" parent="Ceilings" unique_id=1342621295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.08, 12)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_q1wjh")
+
+[node name="Ceiling_glass_gallery" type="CSGBox3D" parent="Ceilings" unique_id=1411830739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.08, 20)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_xn0tg")
+
+[node name="Ceiling_archive" type="CSGBox3D" parent="Ceilings" unique_id=908627746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 3.08, 20)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_yanuo")
+
+[node name="Ceiling_anomaly" type="CSGBox3D" parent="Ceilings" unique_id=1025107873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.08, 20)
+size = Vector3(10, 0.16, 8)
+material = SubResource("StandardMaterial3D_xeay1")
+
+[node name="Ceiling_loop_corridor" type="CSGBox3D" parent="Ceilings" unique_id=2842475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 3.08, 17)
+size = Vector3(4, 0.16, 18)
+material = SubResource("StandardMaterial3D_d60es")
+
+[node name="Walls" type="Node3D" parent="." unique_id=1878219465]
+
+[node name="S_0_30" type="Node3D" parent="Walls" unique_id=1505619966]
 script = ExtResource("4_fej00")
 end_point = Vector3(30, 0, 0)
 wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="S_Duty" type="Node3D" parent="Walls" unique_id=1222571228]
+[node name="S_Duty" type="Node3D" parent="Walls" unique_id=1973715730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 0)
 script = ExtResource("4_fej00")
 end_point = Vector3(6, 0, 0)
@@ -353,7 +476,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="H8_Hall_Wet" type="Node3D" parent="Walls" unique_id=660292461]
+[node name="H8_Hall_Wet" type="Node3D" parent="Walls" unique_id=1485048865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -367,7 +490,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="H8_C1_C2" type="Node3D" parent="Walls" unique_id=1937000547]
+[node name="H8_C1_C2" type="Node3D" parent="Walls" unique_id=352671998]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -381,7 +504,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="H8_A_B" type="Node3D" parent="Walls" unique_id=1479555282]
+[node name="H8_A_B" type="Node3D" parent="Walls" unique_id=887216712]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -395,7 +518,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="H8_Duty_Loop" type="Node3D" parent="Walls" unique_id=1005325554]
+[node name="H8_Duty_Loop" type="Node3D" parent="Walls" unique_id=894893730]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(6, 0, 0)
@@ -409,7 +532,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="H16_Wet_Glass" type="Node3D" parent="Walls" unique_id=505271763]
+[node name="H16_Wet_Glass" type="Node3D" parent="Walls" unique_id=1744953252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -423,7 +546,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="H16_C2_Archive" type="Node3D" parent="Walls" unique_id=1665282842]
+[node name="H16_C2_Archive" type="Node3D" parent="Walls" unique_id=2042693947]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 16)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -437,7 +560,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="H16_B_Anomaly" type="Node3D" parent="Walls" unique_id=710868760]
+[node name="H16_B_Anomaly" type="Node3D" parent="Walls" unique_id=86481429]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 16)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -451,7 +574,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="N_Glass" type="Node3D" parent="Walls" unique_id=764378899]
+[node name="N_Glass" type="Node3D" parent="Walls" unique_id=67736451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -459,7 +582,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="N_Archive" type="Node3D" parent="Walls" unique_id=533297044]
+[node name="N_Archive" type="Node3D" parent="Walls" unique_id=343172014]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 24)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -467,7 +590,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="N_Anomaly_Bearing" type="Node3D" parent="Walls" unique_id=642805774]
+[node name="N_Anomaly_Bearing" type="Node3D" parent="Walls" unique_id=596651352]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 24)
 script = ExtResource("4_fej00")
 end_point = Vector3(10, 0, 0)
@@ -475,7 +598,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="W_Hall" type="Node3D" parent="Walls" unique_id=1136396045]
+[node name="W_Hall" type="Node3D" parent="Walls" unique_id=547562952]
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
 wall_thickness = 0.2
@@ -489,7 +612,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="W_Wet" type="Node3D" parent="Walls" unique_id=1384287865]
+[node name="W_Wet" type="Node3D" parent="Walls" unique_id=1188088991]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -497,7 +620,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="W_Glass" type="Node3D" parent="Walls" unique_id=444858833]
+[node name="W_Glass" type="Node3D" parent="Walls" unique_id=1316342559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -512,7 +635,7 @@ openings = Array[Dictionary]([{
 "top": 2.3
 }])
 
-[node name="V10_Hall_C1" type="Node3D" parent="Walls" unique_id=604414685]
+[node name="V10_Hall_C1" type="Node3D" parent="Walls" unique_id=721406111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -526,7 +649,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="V10_Wet_C2" type="Node3D" parent="Walls" unique_id=1056629628]
+[node name="V10_Wet_C2" type="Node3D" parent="Walls" unique_id=2095559980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -540,7 +663,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="V10_Glass_Archive" type="Node3D" parent="Walls" unique_id=999095982]
+[node name="V10_Glass_Archive" type="Node3D" parent="Walls" unique_id=104134531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 16)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -554,7 +677,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="V20_C1_A" type="Node3D" parent="Walls" unique_id=1395572477]
+[node name="V20_C1_A" type="Node3D" parent="Walls" unique_id=1883201486]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -568,7 +691,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="V20_C2_B" type="Node3D" parent="Walls" unique_id=957512946]
+[node name="V20_C2_B" type="Node3D" parent="Walls" unique_id=758459316]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -576,7 +699,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="V20_Archive_Anomaly" type="Node3D" parent="Walls" unique_id=1204679618]
+[node name="V20_Archive_Anomaly" type="Node3D" parent="Walls" unique_id=230512660]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 16)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -590,7 +713,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="V30_A_Duty" type="Node3D" parent="Walls" unique_id=1313089042]
+[node name="V30_A_Duty" type="Node3D" parent="Walls" unique_id=752861678]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 0)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -604,7 +727,7 @@ openings = Array[Dictionary]([{
 "top": 2.2
 }])
 
-[node name="V30_Loop_West" type="Node3D" parent="Walls" unique_id=2145389434]
+[node name="V30_Loop_West" type="Node3D" parent="Walls" unique_id=61880426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 18)
@@ -612,7 +735,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="V34_Loop_East" type="Node3D" parent="Walls" unique_id=2119431552]
+[node name="V34_Loop_East" type="Node3D" parent="Walls" unique_id=705561988]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 8)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 18)
@@ -620,14 +743,14 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="N_Loop" type="Node3D" parent="Walls" unique_id=1112630161]
+[node name="N_Loop" type="Node3D" parent="Walls" unique_id=971065004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 26)
 script = ExtResource("4_fej00")
 wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="E_Duty" type="Node3D" parent="Walls" unique_id=1223068820]
+[node name="E_Duty" type="Node3D" parent="Walls" unique_id=621722207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 0)
 script = ExtResource("4_fej00")
 end_point = Vector3(0, 0, 8)
@@ -635,9 +758,9 @@ wall_thickness = 0.2
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Lamps" type="Node3D" parent="." unique_id=1570018266]
+[node name="Lamps" type="Node3D" parent="." unique_id=1532452387]
 
-[node name="Lamp_Hall" type="OmniLight3D" parent="Lamps" unique_id=925067430]
+[node name="Lamp_Hall" type="OmniLight3D" parent="Lamps" unique_id=295022873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.5, 0.4)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -648,10 +771,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Hall" unique_id=1504979474]
-mesh = SubResource("SphereMesh_jqnat")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Hall" unique_id=889788656]
+mesh = SubResource("SphereMesh_qa1e4")
 
-[node name="Lamp_C1" type="OmniLight3D" parent="Lamps" unique_id=1076417060]
+[node name="Lamp_C1" type="OmniLight3D" parent="Lamps" unique_id=1070688426]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.5, 4)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -662,10 +785,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_C1" unique_id=897327927]
-mesh = SubResource("SphereMesh_t1u3n")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_C1" unique_id=1241227336]
+mesh = SubResource("SphereMesh_olv1p")
 
-[node name="Lamp_ClockA" type="OmniLight3D" parent="Lamps" unique_id=597920931]
+[node name="Lamp_ClockA" type="OmniLight3D" parent="Lamps" unique_id=1128123607]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.5, 0.4)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -676,10 +799,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_ClockA" unique_id=1077247834]
-mesh = SubResource("SphereMesh_lvfmp")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_ClockA" unique_id=824684237]
+mesh = SubResource("SphereMesh_cr6ap")
 
-[node name="Lamp_Duty" type="OmniLight3D" parent="Lamps" unique_id=1664726196]
+[node name="Lamp_Duty" type="OmniLight3D" parent="Lamps" unique_id=984258683]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 2.5, 0.4)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -690,10 +813,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Duty" unique_id=335334206]
-mesh = SubResource("SphereMesh_q1wjh")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Duty" unique_id=1888410757]
+mesh = SubResource("SphereMesh_db7nx")
 
-[node name="Lamp_WetSouth" type="OmniLight3D" parent="Lamps" unique_id=734183651]
+[node name="Lamp_WetSouth" type="OmniLight3D" parent="Lamps" unique_id=1662446949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.4, 9.5)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -704,10 +827,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_WetSouth" unique_id=217227031]
-mesh = SubResource("SphereMesh_yanuo")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_WetSouth" unique_id=1641009615]
+mesh = SubResource("SphereMesh_8l1ft")
 
-[node name="Lamp_WetNorth" type="OmniLight3D" parent="Lamps" unique_id=1400806707]
+[node name="Lamp_WetNorth" type="OmniLight3D" parent="Lamps" unique_id=2028977950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.4, 14.5)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -718,10 +841,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_WetNorth" unique_id=580662513]
-mesh = SubResource("SphereMesh_d60es")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_WetNorth" unique_id=1967231914]
+mesh = SubResource("SphereMesh_kpw6s")
 
-[node name="Lamp_C2" type="OmniLight3D" parent="Lamps" unique_id=608660946]
+[node name="Lamp_C2" type="OmniLight3D" parent="Lamps" unique_id=318065819]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.5, 12)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -732,10 +855,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_C2" unique_id=309399398]
-mesh = SubResource("SphereMesh_qa1e4")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_C2" unique_id=179648139]
+mesh = SubResource("SphereMesh_g5bhq")
 
-[node name="Lamp_ClockB" type="OmniLight3D" parent="Lamps" unique_id=1017572005]
+[node name="Lamp_ClockB" type="OmniLight3D" parent="Lamps" unique_id=382600957]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.5, 15.6)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -746,10 +869,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_ClockB" unique_id=1059361126]
-mesh = SubResource("SphereMesh_olv1p")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_ClockB" unique_id=187035261]
+mesh = SubResource("SphereMesh_rqosi")
 
-[node name="Lamp_Glass" type="OmniLight3D" parent="Lamps" unique_id=503351704]
+[node name="Lamp_Glass" type="OmniLight3D" parent="Lamps" unique_id=1133062063]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.5, 16.4)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -760,10 +883,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Glass" unique_id=124580107]
-mesh = SubResource("SphereMesh_cr6ap")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Glass" unique_id=53194293]
+mesh = SubResource("SphereMesh_i1xeh")
 
-[node name="Lamp_Archive" type="OmniLight3D" parent="Lamps" unique_id=1031671825]
+[node name="Lamp_Archive" type="OmniLight3D" parent="Lamps" unique_id=1137184749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 2.5, 22)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -774,10 +897,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Archive" unique_id=366414785]
-mesh = SubResource("SphereMesh_db7nx")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Archive" unique_id=2011418898]
+mesh = SubResource("SphereMesh_83ein")
 
-[node name="Lamp_Anomaly" type="OmniLight3D" parent="Lamps" unique_id=1965397608]
+[node name="Lamp_Anomaly" type="OmniLight3D" parent="Lamps" unique_id=1013729509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.5, 16.4)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -788,10 +911,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Anomaly" unique_id=1833971857]
-mesh = SubResource("SphereMesh_8l1ft")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Anomaly" unique_id=813118075]
+mesh = SubResource("SphereMesh_a5ph0")
 
-[node name="Lamp_Loop0" type="OmniLight3D" parent="Lamps" unique_id=1087497919]
+[node name="Lamp_Loop0" type="OmniLight3D" parent="Lamps" unique_id=540033708]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2.5, 11)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -802,10 +925,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Loop0" unique_id=1387966338]
-mesh = SubResource("SphereMesh_kpw6s")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Loop0" unique_id=662365999]
+mesh = SubResource("SphereMesh_l0vtt")
 
-[node name="Lamp_Loop1" type="OmniLight3D" parent="Lamps" unique_id=953507111]
+[node name="Lamp_Loop1" type="OmniLight3D" parent="Lamps" unique_id=938191252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2.5, 17)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -816,10 +939,10 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Loop1" unique_id=1856468030]
-mesh = SubResource("SphereMesh_g5bhq")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Loop1" unique_id=1718477893]
+mesh = SubResource("SphereMesh_88tx2")
 
-[node name="Lamp_Loop2" type="OmniLight3D" parent="Lamps" unique_id=645609787]
+[node name="Lamp_Loop2" type="OmniLight3D" parent="Lamps" unique_id=1387214408]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2.5, 23)
 light_color = Color(1, 0.85, 0.62, 1)
 light_energy = 1.1
@@ -830,140 +953,178 @@ omni_range = 7.0
 omni_attenuation = 1.45
 script = ExtResource("5_ceabo")
 
-[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Loop2" unique_id=1306864827]
-mesh = SubResource("SphereMesh_rqosi")
+[node name="Bulb" type="MeshInstance3D" parent="Lamps/Lamp_Loop2" unique_id=1011604865]
+mesh = SubResource("SphereMesh_e3y45")
 
-[node name="Props" type="Node3D" parent="." unique_id=717732067]
+[node name="Props" type="Node3D" parent="." unique_id=961855047]
 
-[node name="LoopBench0" type="Node3D" parent="Props" unique_id=1273645381]
+[node name="LoopBench0" type="Node3D" parent="Props" unique_id=2038913718]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 33.3, 0, 10)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/chair.glb"
 preset = "oak_aged"
 uniform_scale = 0.9
 
-[node name="LoopBench1" type="Node3D" parent="Props" unique_id=240866515]
+[node name="LoopBench1" type="Node3D" parent="Props" unique_id=2017928216]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 33.3, 0, 16)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/chair.glb"
 preset = "oak_aged"
 uniform_scale = 0.9
 
-[node name="LoopBench2" type="Node3D" parent="Props" unique_id=1960162065]
+[node name="LoopBench2" type="Node3D" parent="Props" unique_id=1717894706]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 33.3, 0, 22)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/chair.glb"
 preset = "oak_aged"
 uniform_scale = 0.9
 
-[node name="HighPlatform" type="CSGBox3D" parent="Props" unique_id=938194259]
+[node name="HighPlatform" type="CSGBox3D" parent="Props" unique_id=1806553702]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.45, 4)
 use_collision = true
 size = Vector3(3, 0.9, 2)
+material = SubResource("StandardMaterial3D_18bol")
 
-[node name="ArchiveShelf" type="Node3D" parent="Props" unique_id=25560357]
+[node name="HighStep0" type="CSGBox3D" parent="Props" unique_id=2057938822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 0.11, 4)
+use_collision = true
+size = Vector3(0.42, 0.22, 1.8)
+material = SubResource("StandardMaterial3D_18bol")
+
+[node name="HighStep1" type="CSGBox3D" parent="Props" unique_id=1141425689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.6, 0.22, 4)
+use_collision = true
+size = Vector3(0.42, 0.44, 1.8)
+material = SubResource("StandardMaterial3D_18bol")
+
+[node name="HighStep2" type="CSGBox3D" parent="Props" unique_id=1994416468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.33, 4)
+use_collision = true
+size = Vector3(0.42, 0.66, 1.8)
+material = SubResource("StandardMaterial3D_18bol")
+
+[node name="HighStep3" type="CSGBox3D" parent="Props" unique_id=1351309634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 0.44, 4)
+use_collision = true
+size = Vector3(0.42, 0.88, 1.8)
+material = SubResource("StandardMaterial3D_18bol")
+
+[node name="DriftBottle" type="Node3D" parent="Props" unique_id=1424123308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 7.3)
+script = ExtResource("6_31wfn")
+glb = "res://assets/furniture/kaykit_cc0/candle_triple.glb"
+preset = "brass_antique"
+uniform_scale = 0.7
+metadata/drift_item = true
+
+[node name="HallSaltFrost" type="MeshInstance3D" parent="Props" unique_id=1782767264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.02, 5.2)
+visible = false
+mesh = SubResource("PlaneMesh_xbdy2")
+
+[node name="ArchiveShelf" type="Node3D" parent="Props" unique_id=1916418953]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 18.6, 0, 22.8)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/shelf_large.glb"
 preset = "walnut_varnish"
 
-[node name="ArchiveTable" type="Node3D" parent="Props" unique_id=633821779]
+[node name="ArchiveTable" type="Node3D" parent="Props" unique_id=294838680]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13.6, 0, 20.2)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/table_long.glb"
 preset = "walnut_varnish"
 uniform_scale = 0.8
 
-[node name="Slot_Candles" type="Node3D" parent="Props" unique_id=617343499]
+[node name="Slot_Candles" type="Node3D" parent="Props" unique_id=909472067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5, 0, 18.5)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/candle_triple.glb"
 preset = "brass_antique"
 uniform_scale = 0.7
 
-[node name="Volume" type="Marker3D" parent="Props/Slot_Candles" unique_id=1645695443]
+[node name="Volume" type="Marker3D" parent="Props/Slot_Candles" unique_id=659866323]
 script = ExtResource("7_3lsfx")
 
-[node name="Slot_Chest" type="Node3D" parent="Props" unique_id=758303689]
+[node name="Slot_Chest" type="Node3D" parent="Props" unique_id=1192934329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 21)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/chest.glb"
 preset = "oak_aged"
 uniform_scale = 0.8
 
-[node name="Volume" type="Marker3D" parent="Props/Slot_Chest" unique_id=357808942]
+[node name="Volume" type="Marker3D" parent="Props/Slot_Chest" unique_id=893788883]
 script = ExtResource("7_3lsfx")
 volume_class = "medium"
 
-[node name="Slot_Shelf" type="Node3D" parent="Props" unique_id=2081719595]
+[node name="Slot_Shelf" type="Node3D" parent="Props" unique_id=456045182]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 28.6, 0, 22.8)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/shelf_large.glb"
 preset = "walnut_varnish"
 
-[node name="Volume" type="Marker3D" parent="Props/Slot_Shelf" unique_id=1101835617]
+[node name="Volume" type="Marker3D" parent="Props/Slot_Shelf" unique_id=331972158]
 script = ExtResource("7_3lsfx")
 volume_class = "large"
 
-[node name="Partition0" type="Node3D" parent="Props" unique_id=1937528008]
+[node name="Partition0" type="Node3D" parent="Props" unique_id=166370034]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.8, 0, 22.6)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/crates_stacked.glb"
 preset = "oak_aged"
 uniform_scale = 0.9
 
-[node name="Partition1" type="Node3D" parent="Props" unique_id=439421961]
+[node name="Partition1" type="Node3D" parent="Props" unique_id=77678830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.8, 0, 22.6)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/crates_stacked.glb"
 preset = "oak_aged"
 uniform_scale = 0.9
 
-[node name="Partition2" type="Node3D" parent="Props" unique_id=1061063752]
+[node name="Partition2" type="Node3D" parent="Props" unique_id=613200210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.8, 0, 22.6)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/crates_stacked.glb"
 preset = "oak_aged"
 uniform_scale = 0.9
 
-[node name="Spare_Stool" type="Node3D" parent="Props" unique_id=791633025]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.2, 0, 9.4)
+[node name="Spare_Stool" type="Node3D" parent="Props" unique_id=1452084721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 0, 18.2)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/stool.glb"
 preset = "oak_aged"
 uniform_scale = 0.74
 
-[node name="Volume" type="Marker3D" parent="Props/Spare_Stool" unique_id=1029905842]
+[node name="Volume" type="Marker3D" parent="Props/Spare_Stool" unique_id=363614422]
 script = ExtResource("7_3lsfx")
 
-[node name="Spare_Crate" type="Node3D" parent="Props" unique_id=63692429]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.6, 0, 9.4)
+[node name="Spare_Crate" type="Node3D" parent="Props" unique_id=287413631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.4, 0, 21.4)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/chest.glb"
 preset = "oak_aged"
 uniform_scale = 0.8
 
-[node name="Volume" type="Marker3D" parent="Props/Spare_Crate" unique_id=430251959]
+[node name="Volume" type="Marker3D" parent="Props/Spare_Crate" unique_id=719708773]
 script = ExtResource("7_3lsfx")
 volume_class = "medium"
 
-[node name="Spare_Shelf" type="Node3D" parent="Props" unique_id=1877796438]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 18.8, 0, 13.8)
+[node name="Spare_Shelf" type="Node3D" parent="Props" unique_id=2030046731]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 18.6, 0, 16.8)
 script = ExtResource("6_31wfn")
 glb = "res://assets/furniture/kaykit_cc0/shelf_large.glb"
 preset = "walnut_varnish"
 
-[node name="Volume" type="Marker3D" parent="Props/Spare_Shelf" unique_id=1750417528]
+[node name="Volume" type="Marker3D" parent="Props/Spare_Shelf" unique_id=1406065687]
 script = ExtResource("7_3lsfx")
 volume_class = "large"
 
-[node name="Environment" type="Node3D" parent="." unique_id=404027210]
+[node name="Environment" type="Node3D" parent="." unique_id=305921380]
 
-[node name="Climate" type="Node3D" parent="Environment" unique_id=1661627120]
+[node name="Climate" type="Node3D" parent="Environment" unique_id=1244969502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 1.2)
 script = ExtResource("8_whp01")
 
-[node name="HallAnchorDrift" type="Node3D" parent="Environment" unique_id=713220784]
+[node name="HallAnchorDrift" type="Node3D" parent="Environment" unique_id=313477507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.6)
 script = ExtResource("9_xah8o")
 g_magnitude = 7.365
@@ -973,281 +1134,281 @@ anchor_tag = "hall"
 polygon = PackedVector2Array(-2.5, -2.5, 2.5, -2.5, 2.5, 2.5, -2.5, 2.5)
 zone_height = 6.5
 
-[node name="NorthDoorSeep" type="Node3D" parent="Environment" unique_id=1614598969]
+[node name="NorthDoorSeep" type="Node3D" parent="Environment" unique_id=131437284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7.6)
 script = ExtResource("10_uoxy3")
 strength = 0.9
 salt = true
+drift_item = true
 
-[node name="WetTide" type="Node3D" parent="Environment" unique_id=516525974]
+[node name="WetTide" type="Node3D" parent="Environment" unique_id=1500377758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 12)
 script = ExtResource("11_eb4gb")
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 zone_height = 2.0
 
-[node name="CustodianWet" type="Node3D" parent="Environment" unique_id=718732652]
+[node name="CustodianWet" type="Node3D" parent="Environment" unique_id=136061764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 9.6)
 script = ExtResource("12_pcoay")
 path = PackedVector3Array(0, 0, 0, 5.5, 0, 4)
 speed = 0.55
 
-[node name="GlassLag" type="Node3D" parent="Environment" unique_id=1661184380]
+[node name="GlassLag" type="Node3D" parent="Environment" unique_id=650007609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 20)
 script = ExtResource("9_xah8o")
 glass_lag = 0.55
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 falloff = 0.6
 
-[node name="SeaHorn" type="Node3D" parent="Environment" unique_id=1066241892]
+[node name="SeaHorn" type="Node3D" parent="Environment" unique_id=161545219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 20)
 script = ExtResource("13_yk8ca")
 period = 40.0
 window_path = NodePath("../../Instruments/SeaWindow")
 shutter_path = NodePath("../../Movers/SeaShutter")
 
-[node name="ArchivePocket" type="Node3D" parent="Environment" unique_id=1675895288]
+[node name="ArchivePocket" type="Node3D" parent="Environment" unique_id=215561942]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 20.5)
 script = ExtResource("14_rb32c")
 peak = 1.2
 sigma = 0.9
 
-[node name="CustodianDoorway" type="Node3D" parent="Environment" unique_id=721933684]
+[node name="CustodianDoorway" type="Node3D" parent="Environment" unique_id=859460177]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 15.3)
 script = ExtResource("12_pcoay")
 path = PackedVector3Array(0, 0, 0, 6, 0, 0)
 speed = 0.5
 active = false
 
-[node name="ClockStopA" type="Node3D" parent="Environment" unique_id=40110014]
+[node name="ClockStopA" type="Node3D" parent="Environment" unique_id=974203344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 4)
 script = ExtResource("9_xah8o")
 time_rate = 0.0
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 
-[node name="ClockStopB" type="Node3D" parent="Environment" unique_id=278689728]
+[node name="ClockStopB" type="Node3D" parent="Environment" unique_id=1638894130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 12)
 script = ExtResource("9_xah8o")
 time_rate = 0.0
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 
-[node name="AnomalyZone" type="Node3D" parent="Environment" unique_id=1003422641]
+[node name="AnomalyZone" type="Node3D" parent="Environment" unique_id=1480919117]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 20)
 script = ExtResource("15_nifii")
 bearing_walls = Array[NodePath]([NodePath("../../Walls/N_Anomaly_Bearing")])
 shuffle_nodes = Array[NodePath]([NodePath("../../Props/Partition0"), NodePath("../../Props/Partition1"), NodePath("../../Props/Partition2")])
 seed = 3
+cavity_grace = 5.0
 polygon = PackedVector2Array(-5, -4, 5, -4, 5, 4, -5, 4)
 
-[node name="LoopCorridor" type="Node3D" parent="Environment" unique_id=578156734]
+[node name="LoopCorridor" type="Node3D" parent="Environment" unique_id=873179077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0, 8)
 script = ExtResource("16_b75b4")
 width = 4.0
 active = false
 
-[node name="Anchors" type="Node3D" parent="." unique_id=1963714527]
+[node name="Anchors" type="Node3D" parent="." unique_id=1876439372]
 
-[node name="Numbered_C1" type="Marker3D" parent="Anchors" unique_id=1257337134]
+[node name="Numbered_C1" type="Marker3D" parent="Anchors" unique_id=1143662359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 4)
 script = ExtResource("17_s7hv5")
 anchor_id = "C1"
 role = "numbered_passage"
 
-[node name="Numbered_C2" type="Marker3D" parent="Anchors" unique_id=761776472]
+[node name="Numbered_C2" type="Marker3D" parent="Anchors" unique_id=1753713699]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 12)
 script = ExtResource("17_s7hv5")
 anchor_id = "C2"
 role = "numbered_passage"
 
-[node name="DutyRoom" type="Marker3D" parent="Anchors" unique_id=1737011496]
+[node name="DutyRoom" type="Marker3D" parent="Anchors" unique_id=1798281762]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 4)
 script = ExtResource("17_s7hv5")
 anchor_id = "duty_room"
 role = "duty_room"
 
-[node name="HighGround" type="Marker3D" parent="Anchors" unique_id=759194389]
+[node name="HighGround" type="Marker3D" parent="Anchors" unique_id=1780860001]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.9, 4)
 script = ExtResource("17_s7hv5")
 anchor_id = "high_ground"
 role = "high_ground"
 
-[node name="PlayerSpawn" type="Marker3D" parent="Anchors" unique_id=1485319617]
+[node name="PlayerSpawn" type="Marker3D" parent="Anchors" unique_id=1991034341]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.5)
 script = ExtResource("17_s7hv5")
 anchor_id = "player_spawn"
 role = "spawn"
 
-[node name="Instruments" type="Node3D" parent="." unique_id=1977431145]
+[node name="Instruments" type="Node3D" parent="." unique_id=14902661]
 
-[node name="FoucaultPendulum" type="Node3D" parent="Instruments" unique_id=1801762504]
+[node name="FoucaultPendulum" type="Node3D" parent="Instruments" unique_id=2083916963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.6)
 script = ExtResource("18_v5fb1")
 ceiling_height = 6.0
 preview_swing = true
 
-[node name="Clock_Hall" type="Node3D" parent="Instruments" unique_id=1838082060]
+[node name="Clock_Hall" type="Node3D" parent="Instruments" unique_id=1584673887]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9.85, 2.1, 2)
 script = ExtResource("19_7gmeq")
 
-[node name="InnerGlass" type="Node3D" parent="Instruments" unique_id=1835288519]
+[node name="InnerGlass" type="Node3D" parent="Instruments" unique_id=1502078273]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 1.5, 23.85)
 script = ExtResource("20_b4hd4")
 size = Vector2(2.4, 1.6)
 
-[node name="SeaWindow" type="Node3D" parent="Instruments" unique_id=1959918811]
+[node name="SeaWindow" type="Node3D" parent="Instruments" unique_id=1991382854]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.12, 1.6, 20)
 script = ExtResource("20_b4hd4")
 size = Vector2(1.4, 1.4)
 exterior = true
 
-[node name="ArchiveLantern" type="Node3D" parent="Instruments" unique_id=1963147441]
+[node name="ArchiveLantern" type="Node3D" parent="Instruments" unique_id=1808620796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6, 0.86, 20.2)
 script = ExtResource("21_rgvqx")
 
-[node name="Clock_A" type="Node3D" parent="Instruments" unique_id=628325321]
+[node name="Clock_A" type="Node3D" parent="Instruments" unique_id=2032795480]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.1, 0.15)
 script = ExtResource("19_7gmeq")
 
-[node name="Clock_B" type="Node3D" parent="Instruments" unique_id=1465221942]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 25, 2.1, 15.85)
+[node name="Clock_B" type="Node3D" parent="Instruments" unique_id=1602218407]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 28, 2.1, 15.85)
 script = ExtResource("19_7gmeq")
 
-[node name="Clock_Duty" type="Node3D" parent="Instruments" unique_id=1739012909]
+[node name="Clock_Duty" type="Node3D" parent="Instruments" unique_id=2093714641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 2.1, 0.15)
 script = ExtResource("19_7gmeq")
 
-[node name="Clock_C1" type="Node3D" parent="Instruments" unique_id=948155031]
+[node name="Clock_C1" type="Node3D" parent="Instruments" unique_id=1682075038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.1, 0.15)
 script = ExtResource("19_7gmeq")
 
-[node name="Notes" type="Node3D" parent="." unique_id=1653326000]
+[node name="Notes" type="Node3D" parent="." unique_id=1827702209]
 
-[node name="Note_1" type="Node3D" parent="Notes" unique_id=1368894491]
+[node name="Note_1" type="Node3D" parent="Notes" unique_id=537553571]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2, 0, 6.6)
 script = ExtResource("22_v331c")
 number = "1"
-title = "大厅片段 · H1 / 02"
-body = "傅科摆摆长 12.24 m：标准重力下 7.0 s。这里的度量区把 g 压到 7.37，摆就是 8.1 s 且偏心。
-同址的怀表与摆读数一致，所以 8.1 s 只能来自重力。西墙的外门开着：提灯在这里倒向，是风，不算数。"
+title = "大厅 · 仪器校准"
+body = "学院仪器在无外力损坏时不会出错。对表默数傅科摆周期，并留意北门缝渗出的潮冷海盐味。
+西墙外门敞开时，提灯受穿堂风倒向属正常现象。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Note_2" type="Node3D" parent="Notes" unique_id=1507617172]
+[node name="Note_2" type="Node3D" parent="Notes" unique_id=29110884]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.5, 0, 15)
 script = ExtResource("22_v331c")
 number = "2"
 title = "潮湿走廊 · 01 / 05"
-body = "地潮从地面往上涨：0.1 m 没过鞋面、0.8 m 到灯焰、1.0 m 蹲下的口鼻、1.55 m 站着的口鼻。
-代管者沿虚线走：看不见它，但提灯会在斜前方墙面投出一道无主的影子。"
+body = "地面白雾站立无视即可，切勿俯身（C）或裸手触碰；没过鞋面立刻登高（C1 台阶）。
+提灯行进时若斜前方出现无主黑影，切勿转头直视、急跑或久停，保持步速走向下一盏常明壁灯。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Note_3" type="Node3D" parent="Notes" unique_id=1106278164]
+[node name="Note_3" type="Node3D" parent="Notes" unique_id=600294144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, 17.3)
 script = ExtResource("22_v331c")
 number = "3"
-title = "玻璃廊 · 06 / H2"
-body = "度量区让玻璃成像迟滞 0.55 s：倒影慢半拍。
-西窗外有汽笛脉冲：窗框先抖 1.8 s，再响。声响期间看窗外会把两边拉近；拉下百叶窗（窗旁）就挡住了视线。"
+title = "玻璃廊 · 06"
+body = "室内玻璃若出现慢半拍倒影或陌生人影，勿再直视，压低视线（X）立刻离开房间。
+听见窗外汽笛或窗框微振时，切勿望向窗外，或先拉下百叶窗。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Note_4" type="Node3D" parent="Notes" unique_id=2099188400]
+[node name="Note_4" type="Node3D" parent="Notes" unique_id=1794347466]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11.6, 0, 23)
 script = ExtResource("22_v331c")
 number = "4"
 title = "干燥档案室 · 04 / 07"
-body = "这里没有雾，但有一团透明的气囊：桌上的提灯会发白、倒向。门窗都关着才算「无风」。
-档案室南门有铜门闩：亲手关上它，代管者经过时尾迹会把它弹开。"
+body = "无风室内提灯发白或倒向时，勿调大灯芯，立刻盖灭提灯（R）原地站立待暗适应后缓步撤离。
+亲手关紧的防风铜门闩若自行敞开，切勿再穿过那扇门。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Note_5" type="Node3D" parent="Notes" unique_id=698175978]
+[node name="Note_5" type="Node3D" parent="Notes" unique_id=535870947]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 28.4, 0, 6.6)
 script = ExtResource("22_v331c")
 number = "5"
 title = "挂钟房 A / B · 08"
-body = "这两间的时间流速为 0：挂钟停在同一刻度。在这里对表（T）就是把怀表和挂钟作比较。
-东边是值班室：挂钟正常走，可以等整点校准。"
+body = "连续两房挂钟停在同一刻度且滴答声消失时，切勿核对怀表（T），立刻退回东侧值班室候钟。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Note_6" type="Node3D" parent="Notes" unique_id=1132346467]
+[node name="Note_6" type="Node3D" parent="Notes" unique_id=1460768364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.6, 0, 17)
 script = ExtResource("22_v331c")
 number = "6"
-title = "异常区 · H3 / H4 / H6"
-body = "这片区域不挂在锚上：每到整点，隔断与陈设按种子换位，只有北面承重墙不动。
-从这里拿走东西，要用同档体积（单手 / 双手 / 两人）的东西补位；补位物在 C2 北侧。
-在这里只记录，不推导。"
+title = "偏翼陈列室"
+body = "此处仅可机械抄录刻度，切勿在室内推演分析；取走物件须立刻以西侧档案室同档体积物件补位。
+整点鸣钟前撤离；来不及则紧贴北面承重实墙静立。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Note_7" type="Node3D" parent="Notes" unique_id=578400175]
+[node name="Note_7" type="Node3D" parent="Notes" unique_id=508308537]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 7)
 script = ExtResource("22_v331c")
 number = "7"
-title = "重复走廊 · 03"
-body = "测试面板打开「重复走廊」后，往北走会一再走进同一段。转身退一段就出来了：入口是值班室，属于锚定骨架。"
+title = "北侧连廊 · 03"
+body = "若发现眼前走廊与刚走过的一段完全相同，切勿继续前行，立刻原路退回值班室编号通道。"
 plaque_size = Vector2(1.5, 1)
 show_in_game = true
 stand_height = 0.5
 
-[node name="Movers" type="Node3D" parent="." unique_id=1333220409]
+[node name="Movers" type="Node3D" parent="." unique_id=877007255]
 
-[node name="SeaShutter" type="Node3D" parent="Movers" unique_id=1663465807]
+[node name="SeaShutter" type="Node3D" parent="Movers" unique_id=1787772135]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 20)
 script = ExtResource("23_htj80")
 open_offset = Vector3(0, -1.4, 0)
 duration = 0.8
 plan_size = Vector2(0.2, 1.6)
 
-[node name="Board" type="MeshInstance3D" parent="Movers/SeaShutter" unique_id=1710271441]
+[node name="Board" type="MeshInstance3D" parent="Movers/SeaShutter" unique_id=657682481]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
-mesh = SubResource("BoxMesh_ut1x3")
+mesh = SubResource("BoxMesh_acbt2")
 
-[node name="ArchiveDoor" type="Node3D" parent="Movers" unique_id=2039180331]
+[node name="ArchiveDoor" type="Node3D" parent="Movers" unique_id=1071031175]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 16)
 script = ExtResource("23_htj80")
 open_offset = Vector3(1.25, 0, 0)
 duration = 0.9
 plan_size = Vector2(1.2, 0.15)
 
-[node name="Panel" type="MeshInstance3D" parent="Movers/ArchiveDoor" unique_id=618788122]
+[node name="Panel" type="MeshInstance3D" parent="Movers/ArchiveDoor" unique_id=1296255230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.08, 0)
-mesh = SubResource("BoxMesh_i1xeh")
+mesh = SubResource("BoxMesh_fimq8")
 
-[node name="Latch" type="Node3D" parent="Movers/ArchiveDoor" unique_id=862328808]
+[node name="Latch" type="Node3D" parent="Movers/ArchiveDoor" unique_id=1278418933]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1, -0.06)
 script = ExtResource("24_1p6we")
 
-[node name="Hale" type="CharacterBody3D" parent="." unique_id=1237807038]
+[node name="Hale" type="CharacterBody3D" parent="." unique_id=1090259917]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 2)
 script = ExtResource("25_xgtmm")
 known_rules = PackedStringArray("01", "02", "03", "06", "H1", "H2", "H3", "H4", "H5", "H6", "H6.brace")
 route_path = NodePath("../Actors/HaleRoute")
 
-[node name="HandLantern" type="Node3D" parent="Hale" unique_id=408169154]
+[node name="HandLantern" type="Node3D" parent="Hale" unique_id=1578558873]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.8, 0.25)
 script = ExtResource("21_rgvqx")
 
-[node name="Actors" type="Node3D" parent="." unique_id=1233033299]
+[node name="Actors" type="Node3D" parent="." unique_id=1100656869]
 
-[node name="HaleRoute" type="Node3D" parent="Actors" unique_id=1094821300]
+[node name="HaleRoute" type="Node3D" parent="Actors" unique_id=22071547]
 script = ExtResource("26_iap7c")
 
-[node name="Hall_Pendulum" type="Node3D" parent="Actors/HaleRoute" unique_id=1574447334]
+[node name="Hall_Pendulum" type="Node3D" parent="Actors/HaleRoute" unique_id=1759569252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 2.4)
 script = ExtResource("27_aofrk")
 action = "对表默数傅科摆"
 rule_tag = "H1"
 
-[node name="Archive_Lamp" type="Node3D" parent="Actors/HaleRoute" unique_id=414352490]
+[node name="Archive_Lamp" type="Node3D" parent="Actors/HaleRoute" unique_id=1568422644]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.8, 0, 19)
 script = ExtResource("27_aofrk")
 action = "火焰发白，伸手要拧大灯芯"
@@ -1258,7 +1419,7 @@ dialogue_id = "tb_hale_04"
 line_zh = "灯怎么暗了，我调大一点……"
 line_en = "The lamp's going dim — I'll turn it up a little…"
 
-[node name="Wet_Shadow" type="Node3D" parent="Actors/HaleRoute" unique_id=452930919]
+[node name="Wet_Shadow" type="Node3D" parent="Actors/HaleRoute" unique_id=1334369840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 11.5)
 script = ExtResource("27_aofrk")
 action = "斜前方有影子，要朝那边转头"
@@ -1269,7 +1430,7 @@ dialogue_id = "tb_hale_05"
 line_zh = "那边是谁？"
 line_en = "Who's that over there?"
 
-[node name="Archive_Door" type="Node3D" parent="Actors/HaleRoute" unique_id=562551743]
+[node name="Archive_Door" type="Node3D" parent="Actors/HaleRoute" unique_id=1893510205]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 14.6)
 script = ExtResource("27_aofrk")
 action = "门自己开了，要直接穿过去"
@@ -1280,7 +1441,7 @@ dialogue_id = "tb_hale_07"
 line_zh = "刚才没关紧？走这边近。"
 line_en = "Didn't latch it? This way's shorter."
 
-[node name="ClockB_Watch" type="Node3D" parent="Actors/HaleRoute" unique_id=365346157]
+[node name="ClockB_Watch" type="Node3D" parent="Actors/HaleRoute" unique_id=800483030]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 12)
 script = ExtResource("27_aofrk")
 action = "连续两间停钟，要掏表"
@@ -1291,12 +1452,12 @@ dialogue_id = "tb_hale_08"
 line_zh = "我看看表，离整点还有几分钟……"
 line_en = "Let me check my watch — how long to the hour…"
 
-[node name="Anomaly_Brace" type="Node3D" parent="Actors/HaleRoute" unique_id=457884381]
+[node name="Anomaly_Brace" type="Node3D" parent="Actors/HaleRoute" unique_id=2081597598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 23.3)
 script = ExtResource("27_aofrk")
 action = "钟声中贴承重墙静立"
 rule_tag = "H6"
 
-[node name="Visitor" type="CharacterBody3D" parent="." unique_id=125348559]
+[node name="Visitor" type="CharacterBody3D" parent="." unique_id=1307327866]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 0, 2.5)
 script = ExtResource("28_jxbpk")

@@ -53,6 +53,8 @@ func well_rect() -> Rect2i:
 
 var _period := NORMAL_PERIOD_S
 var _g_horizontal := Vector2.ZERO
+var _metric_doppler := 0.0
+var _doppler_mat: StandardMaterial3D
 var _sample_left := 0.0
 var _shown_drift := -1
 
@@ -72,6 +74,7 @@ func _read_field() -> void:
 	var s: EnvSample = sys.sample(global_position + Vector3(0, 0.5, 0))
 	_period = s.pendulum_period(pendulum_length)
 	_g_horizontal = s.g_horizontal()
+	_metric_doppler = s.metric_doppler
 	var d := 1 if drifting else 0
 	if d != _shown_drift:
 		_shown_drift = d
@@ -115,7 +118,14 @@ func _build() -> void:
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.20; tm.outer_radius = 0.245
 	equator.mesh = tm
-	equator.material_override = mat("brass")
+	_doppler_mat = StandardMaterial3D.new()
+	_doppler_mat.albedo_color = Color(0.76, 0.58, 0.28)
+	_doppler_mat.metallic = 0.85
+	_doppler_mat.roughness = 0.28
+	_doppler_mat.emission_enabled = true
+	_doppler_mat.emission = Color.BLACK
+	_doppler_mat.emission_energy_multiplier = 0.0
+	equator.material_override = _doppler_mat
 	pendulum_bob.add_child(equator)
 	var needle := MeshInstance3D.new()
 	var nm := CylinderMesh.new()
@@ -203,3 +213,9 @@ func _process(delta: float) -> void:
 		pendulum_pivot.rotation = Vector3(0.0, slow_precession, swing)
 		if is_instance_valid(essence_light):
 			essence_light.light_energy = 0.90 + 0.06 * sin(_time * 1.2)
+	if _doppler_mat != null:
+		# Restrained red/blue metric Doppler rim tint at lowest-point peak velocity (cos(_phase)).
+		var vel := cos(_phase)
+		var shift := clampf(_metric_doppler * absf(vel), 0.0, 1.0)
+		_doppler_mat.emission = Color(0.28, 0.52, 0.95) if vel >= 0.0 else Color(0.95, 0.34, 0.24)
+		_doppler_mat.emission_energy_multiplier = shift * 1.15

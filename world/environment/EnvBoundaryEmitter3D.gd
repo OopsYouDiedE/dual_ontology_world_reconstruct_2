@@ -25,8 +25,12 @@ enum Rhythm { PULSE, TIDAL, CONSTANT }
 @export var window_path: NodePath
 @export var shutter_path: NodePath
 
+const EnvAudio := preload("res://framework/environment/EnvAudioSynth.gd")
+
 var _shake_base := Transform3D()
 var _shaking := false
+var _audio: AudioStreamPlayer3D
+var _was_sounding := false
 
 func env_kind() -> String:
 	return "boundary"
@@ -68,11 +72,32 @@ func view_blocked() -> bool:
 func linked_window() -> Node3D:
 	return get_node_or_null(window_path) as Node3D
 
+func _ensure_audio() -> void:
+	if _audio != null or Engine.is_editor_hint() or not is_inside_tree():
+		return
+	_audio = AudioStreamPlayer3D.new()
+	_audio.name = "BoundaryAudio"
+	_audio.unit_size = maxf(4.0, radius * 0.6)
+	_audio.max_distance = radius * 1.6
+	_audio.volume_db = -8.0
+	add_child(_audio)
+
 func env_tick(sys, _dt: float) -> void:
-	var win := linked_window()
-	if win == null or Engine.is_editor_hint():
+	if Engine.is_editor_hint():
 		return
 	var env := envelope(sys.elapsed)
+	_ensure_audio()
+	if _audio != null:
+		var sounding := float(env.pressure) > 0.25
+		if sounding and not _was_sounding:
+			_audio.stream = EnvAudio.foghorn() if sound == "horn" else EnvAudio.surf()
+			_audio.play()
+		elif not sounding and _was_sounding and sound == "surf":
+			_audio.stop()
+		_was_sounding = sounding
+	var win := linked_window()
+	if win == null:
+		return
 	var shake: bool = env.telegraph or (rhythm == Rhythm.CONSTANT and not view_blocked())
 	if shake and not _shaking:
 		_shake_base = win.transform

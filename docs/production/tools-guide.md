@@ -92,7 +92,7 @@ python tools/inspect_level.py --scene r01
 
 | 分组 | 构件（`world/hall/`） | 可调参数举例 |
 |---|---|---|
-| `Nave` | `GothicVault3D` 拱顶、`GothicPier3D` 束柱 ×12、`GothicLancetBay3D` 窗间、`GothicOpenArch3D` 侧廊拱、`GothicBlindArcade3D` 盲拱廊、`GothicGableWall3D` 山墙与玫瑰窗、`GothicOculus3D` 高侧圆窗 | 尺寸、开间数、朝向、彩窗贴图与分格、窗顶高度、门洞距墙端距离、玫瑰窗高度 |
+| `Nave` | `GothicVault3D` 拱顶、`GothicPier3D` 束柱 ×12、`GothicLancetBay3D` 窗间、`GothicOpenArch3D` 侧廊拱、`GothicBlindArcade3D` 盲拱廊、`GothicEndWall3D` 端墙（墙裙与门廊）、`GothicGableWall3D` 山花、`GothicRoseWindow3D` 玫瑰窗、`GothicOculus3D` 高侧圆窗 | 尺寸、开间数、朝向、彩窗贴图与分格、窗顶高度、门洞距墙端距离、玫瑰窗高度 |
 | `Floor` | `NavePaving3D` 分格石带、`HallRug3D` 走道与地毯 | 尺寸、避让区、厚度、包边材质 |
 | `FoucaultPendulum` | `FoucaultPendulum3D`（含地面刻度盘） | 悬挂高度、刻度盘格数、是否漂移、编辑器里预览摆动 |
 | `Lighting` | `HallLantern3D` 吊灯、`HallFloorLamp3D` 落地灯、`HallLight3D` 光池 / 日光补光 / 常亮补光 | 亮度、范围、白天/夜晚亮度 |

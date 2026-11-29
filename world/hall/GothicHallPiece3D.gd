@@ -63,12 +63,26 @@ func _enter_tree() -> void:
 func rebuild() -> void:
 	_clear_generated()
 	_build()
+	_lower_generated(_build_height())
 	_detach_fx()
 	apply_hour(preview_hour if is_nan(_active_hour) else _active_hour)
 
 ## Subclasses build here, in local space, adding generated children to self.
 func _build() -> void:
 	pass
+
+## Height of the node origin in the space _build() draws in. Pieces whose geometry sits high
+## above the floor (vault, arcades…) put their origin on the geometry, so the editor's
+## selection box and move gizmo stay on it instead of reaching down to the floor.
+func _build_height() -> float:
+	return 0.0
+
+func _lower_generated(h: float) -> void:
+	if is_zero_approx(h):
+		return
+	for child in get_children():
+		if child is Node3D and is_generated(child):
+			(child as Node3D).position.y -= h
 
 func _clear_generated() -> void:
 	for child in get_children():

@@ -2,7 +2,8 @@
 class_name GothicVault3D
 extends GothicHallPiece3D
 ## Clear-span pointed vault over the nave: shell, transverse/diagonal/ridge ribs,
-## clerestory lunette webs, keystone bosses. Local origin = inner west-north corner.
+## clerestory lunette webs, keystone bosses. Local origin = inner west-north corner at
+## springing height (SPRING_H).
 
 @export var size := Vector2(9.4, 20.0):
 	set(v): size = v; shape_changed()
@@ -10,6 +11,7 @@ extends GothicHallPiece3D
 	set(v): bays = v; changed()
 
 func shape_key() -> Array: return [size]
+func _build_height() -> float: return SPRING_H
 func plan_outline() -> PackedVector2Array: return _rect_outline(Rect2(Vector2.ZERO, size))
 
 func _build() -> void:

@@ -3,14 +3,13 @@ class_name GothicBlindArcade3D
 extends GothicHallPiece3D
 ## Row of shallow pointed arches on slender shafts between two stringcourses.
 ## Runs along local X (centred) and projects toward local +Z (the room side): rotate the
-## node to put it on any wall.
+## node to put it on any wall. Local origin = lower stringcourse; place the node at its height.
 
 @export var length := 8.0:
 	set(v): length = v; shape_changed()
-@export var bottom := 3.30:
-	set(v): bottom = v; changed()
-@export var top := 4.15:
-	set(v): top = v; changed()
+## Height from the lower stringcourse (the node origin) to the upper one.
+@export var height := 0.85:
+	set(v): height = v; changed()
 @export_range(1, 32) var count := 8:
 	set(v): count = v; changed()
 
@@ -24,8 +23,8 @@ func _build() -> void:
 	var along := Vector3.RIGHT
 	var inward := Vector3.BACK
 	var center := Vector3.ZERO
-	var y0 := bottom
-	var y1 := top
+	var y0 := 0.0
+	var y1 := height
 	_strip(self, Vector3(center.x, y0, center.z) + inward * 0.08, along, inward, length, 0.10, 0.16, mat("rib"))
 	_strip(self, Vector3(center.x, y1 + 0.05, center.z) + inward * 0.08, along, inward, length, 0.10, 0.17, mat("rib"))
 	var bay := length / float(count)

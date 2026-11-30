@@ -81,8 +81,10 @@ static func cancel_pointing() -> bool:
 	_pointing = null
 	return true
 
+## Game time (physics steps), not the wall clock: a summon lasts the same in play, while paused
+## frames do not tick it away, and in fixed-fps / headless runs.
 static func _now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return float(Engine.get_physics_frames()) / float(maxi(1, Engine.physics_ticks_per_second))
 
 func describe(flags: Dictionary, on_activate: Callable = Callable()) -> Dictionary:
 	if not enabled or not is_visible_in_tree():

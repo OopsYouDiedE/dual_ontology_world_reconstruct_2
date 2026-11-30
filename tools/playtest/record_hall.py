@@ -26,8 +26,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PERSONAS = ["reader", "rusher", "explorer", "chaotic", "idler"]
-ZH = {"reader": "细读型", "rusher": "速通型", "explorer": "探索型", "chaotic": "莽撞型", "idler": "发呆型"}
-CAP = {"reader": 420, "rusher": 150, "explorer": 480, "chaotic": 420, "idler": 480}
+ZH = {"reader": "细读型", "rusher": "速通型", "explorer": "探索型", "chaotic": "莽撞型", "idler": "发呆型", "wanderer": "漫游型"}
+CAP = {"reader": 420, "rusher": 150, "explorer": 480, "chaotic": 420, "idler": 480, "wanderer": 420}
+## Extra user args for hall_autoplay.gd (hall_batch.py replay sets ["--vary"] for a varied case).
+EXTRA_ARGS: list[str] = []
 
 
 def godot() -> str:
@@ -52,13 +54,14 @@ def ffmpeg() -> str:
 
 
 def record(persona: str, out: Path, seed: int, overlay: bool, size: str, fps: int) -> tuple[Path, str]:
-    avi = out / f"{persona}.avi"
+    avi = out / f"{persona}-{seed}.avi" if EXTRA_ARGS else out / f"{persona}.avi"
     res_out = "res://" + out.relative_to(ROOT).as_posix() if out.is_relative_to(ROOT) else str(out)
     cmd = [godot(), "--path", str(ROOT), "--resolution", size, "--fixed-fps", str(fps), "--write-movie", str(avi),
            "-s", "res://tools/playtest/hall_autoplay.gd", "--", f"--persona={persona}", f"--seed={seed}",
            f"--out={res_out}", f"--max-seconds={CAP[persona]}"]
     if not overlay:
         cmd.append("--no-overlay")
+    cmd += EXTRA_ARGS
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           timeout=CAP[persona] * 3 + 300)
     summary = next((l for l in proc.stdout.splitlines() if l.startswith("PLAYTEST_DONE")), "")
@@ -124,8 +127,11 @@ def main() -> int:
     ap.add_argument("--no-overlay", action="store_true")
     ap.add_argument("--keep-avi", action="store_true")
     ap.add_argument("--out", default="")
+    ap.add_argument("--vary", action="store_true", help="seeded habit variant (as in hall_batch.py)")
     a = ap.parse_args()
-    bad = [p for p in a.personas if p not in PERSONAS]
+    if a.vary:
+        EXTRA_ARGS.append("--vary")
+    bad = [p for p in a.personas if p not in ZH]
     if bad:
         print("unknown persona:", bad, "have", PERSONAS)
         return 2
@@ -136,7 +142,7 @@ def main() -> int:
         print(f"[{persona}] recording…", flush=True)
         avi, summary = record(persona, out, a.seed, not a.no_overlay, a.size, a.fps)
         print(f"[{persona}] {summary}", flush=True)
-        mp4 = out / f"{persona}.mp4"
+        mp4 = avi.with_suffix(".mp4")
         if avi.exists():
             encode(avi, mp4, a.crf)
             if not a.keep_avi:

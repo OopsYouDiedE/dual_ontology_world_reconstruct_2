@@ -14,6 +14,13 @@ extends RefCounted
 ##                     lines play, tries the door without the lantern, misses the timing
 ##   idler      发呆型  stands about: the clock lines (03:45 call, 03:50 mist, 03:54, 04:00 bell)
 ##                     and the ignored-call greeting
+##   wanderer   漫游型  no plan: each step is a weighted random pick (walk somewhere, look at or
+##                     glance at something, use whatever the HUD offers, ask Hale, T / Tab / V,
+##                     time the pendulum, try the door) — for coverage in batches; the seed
+##                     decides both the habits and every pick.
+##
+## vary(profile, seed) jitters a profile's habits the way two players of the same style differ
+## (reading speed, look speed, hesitation, overshoot, patience), seeded so a case replays exactly.
 
 const PROFILES := {
 	"reader": {"zh": "细读型", "read_cps": 6.5, "patient": true, "reflect_min": 0.5, "reflect_max": 1.3,
@@ -29,7 +36,31 @@ const PROFILES := {
 	"idler": {"zh": "发呆型", "read_cps": 5.5, "patient": true, "reflect_min": 0.8, "reflect_max": 2.0,
 		"look_speed": 0.6, "overshoot": 0.04, "jitter": 0.0025, "decide_min": 0.6, "decide_max": 1.4,
 		"turn_first": true, "turn_rate": 2.4, "sprint": false},
+	"wanderer": {"zh": "漫游型", "read_cps": 8.0, "patient": false, "reflect_min": 0.3, "reflect_max": 1.0,
+		"look_speed": 1.1, "overshoot": 0.08, "jitter": 0.005, "decide_min": 0.2, "decide_max": 0.8,
+		"turn_first": false, "turn_rate": 4.0, "sprint": false},
 }
+
+const VARY_SCALE := {"read_cps": [0.7, 1.35], "look_speed": [0.75, 1.3], "overshoot": [0.5, 1.6], "jitter": [0.6, 1.6],
+	"decide_min": [0.6, 1.6], "decide_max": [0.7, 1.5], "turn_rate": [0.75, 1.3], "reflect_min": [0.6, 1.5], "reflect_max": [0.7, 1.5]}
+
+## A seeded variant of a persona: same play style, different hands and reading speed.
+static func vary(profile: Dictionary, seed_value: int) -> Dictionary:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash("vary:%d" % seed_value)
+	var out := profile.duplicate()
+	for k in VARY_SCALE:
+		if out.has(k):
+			out[k] = snappedf(float(out[k]) * r.randf_range(VARY_SCALE[k][0], VARY_SCALE[k][1]), 0.001)
+	if out.has("decide_min") and out.has("decide_max"):
+		out.decide_max = maxf(out.decide_max, out.decide_min + 0.02)
+	if out.get("read_cps", 0.0) > 0.0 and r.randf() < 0.15:
+		out.patient = not bool(out.get("patient", false))
+	if r.randf() < 0.12 and profile.zh != "速通型":
+		out.sprint = not bool(out.get("sprint", false))
+	if r.randf() < 0.2:
+		out.wheel = not bool(out.get("wheel", false))
+	return out
 
 var pilot
 var pts := {}
@@ -123,6 +154,15 @@ func talk_through(topics: Array) -> void:
 			await pilot.look_at(pilot.hale_head())
 			await pilot.read(18.0)
 
+## Wait for him to speak first (the greeting is passive: it waits for a quiet caption bar); if he
+## does not, walk up and greet him, as a player would.
+func meet_hale(patience := 10.0) -> void:
+	pilot.want("等那人先开口")
+	if await pilot.wait_until(func(): return bool(_var("hale.met")), patience):
+		return
+	pilot.want("他没开口，走上去打招呼")
+	await pilot.order("greet")
+
 func push_door(expect_ids: Array, label: String) -> void:
 	pilot.want("推北翼门")
 	if await pilot.use("NorthGateDraft", "north_door", "推门", {"reach": 2.3}):
@@ -203,10 +243,12 @@ func _reader() -> void:
 	await pilot.gaze(bob(), 1.7)
 	await pilot.read()
 	pilot.want("走进中殿，去找那个人")
-	pilot.expect(["hale_greet_kit"], 8.0, "进中殿 → 带着东西被招呼")
+	# Ignored the 03:45 call (a slow reader often does): the greeting takes that branch instead.
+	pilot.expect(["hale_greet_kit", "greet_after_ignored_call"], 20.0, "进中殿 → 带着东西被招呼")
 	await pilot.walk_to(spot("nave_edge"), {"look": pilot.hale_head()})
 	await pilot.walk_to(spot("nave"), {"look": pilot.hale_head()})
 	await pilot.look_at(pilot.hale_head())
+	await meet_hale()
 	await pilot.read(16.0)
 	await talk_through(["ask_who", "ask_what", "tell_woozy"])
 	await pendulum_timing(0)
@@ -450,3 +492,123 @@ func _idler() -> void:
 	await push_door(["door_kit_reminder"], "没拿抄本 → 提醒一次")
 	await pilot.read()
 	await finish(2.0)
+
+# ── 漫游型 ────────────────────────────────────────────────────────────────────
+
+func _var(key: String):
+	return pilot.game._story.var_of(key)
+
+func _left_hall() -> bool:
+	return pilot.game.phase != "camp"
+
+func _wander_spot() -> Vector3:
+	var names := ["cot_side", "wing_aisle", "wing_mouth", "wing_out", "gate_view", "nave_edge", "nave", "by_pendulum", "north_aisle"]
+	if pilot.rng.randf() < 0.7:
+		return spot(names[pilot.rng.randi() % names.size()])
+	# Anywhere walkable: a random free cell of the pilot's grid.
+	for i in 30:
+		var c := Vector2i(pilot.rng.randi() % pilot._astar.region.size.x, pilot.rng.randi() % pilot._astar.region.size.y)
+		if not pilot._astar.is_point_solid(c):
+			return pilot._cell_world(c)
+	return spot("nave")
+
+func _look_targets() -> Array:
+	return [bed(pilot.rng.randi() % 3), pt("neighbor_bed"), pt("watch"), pt("rules"), pt("lamp"), pt("desk"),
+		pt("gate") + Vector3(0, 0.6, 0), bob(), pilot.hale_head()]
+
+func _pick(weights: Dictionary) -> String:
+	var total := 0.0
+	for k in weights:
+		total += float(weights[k])
+	var x: float = pilot.rng.randf() * total
+	for k in weights:
+		x -= float(weights[k])
+		if x <= 0.0:
+			return k
+	return weights.keys()[0]
+
+func _wanderer() -> void:
+	if pilot.rng.randf() < 0.25:
+		pilot.want("开场：按 Esc 跳过")
+		await pilot.wait(pilot.jitter(0.5, 3.0))
+		await pilot.tap(KEY_ESCAPE, "跳过开场")
+	await wake_up()
+	await pilot.read()
+	var steps := 0
+	while not _left_hall() and steps < 140:
+		steps += 1
+		var late: float = minf(1.0, pilot.t / 240.0)
+		var what := _pick({"walk": 3.0, "gaze": 2.5, "glance": 1.0, "look_up": 0.6, "use": 3.0, "hale": 1.5,
+			"keys": 0.8, "pendulum": 0.8 if bool(_var("watch.held")) and not bool(_var("pendulum.timed")) else 0.1,
+			"door": 0.3 + 2.5 * late, "idle": 0.8})
+		match what:
+			"walk":
+				var goal := _wander_spot()
+				pilot.want("随便走走：去 (%.1f, %.1f)" % [goal.x, goal.z])
+				var opts := {"sprint": pilot.rng.randf() < 0.25}
+				if pilot.rng.randf() < 0.3:
+					var ts := _look_targets()
+					opts["look"] = ts[pilot.rng.randi() % ts.size()]
+				await pilot.walk_to(goal, opts)
+			"gaze":
+				var ts := _look_targets()
+				var target: Vector3 = ts[pilot.rng.randi() % ts.size()]
+				if target.is_finite():
+					pilot.want("盯着看一会儿")
+					if pilot.rng.randf() < 0.6:
+						await pilot.settle(pilot.jitter(0.5, 3.0))
+					await pilot.gaze(target, pilot.jitter(0.6, 2.4))
+			"glance":
+				var ts := _look_targets()
+				var target: Vector3 = ts[pilot.rng.randi() % ts.size()]
+				if target.is_finite():
+					pilot.want("扫一眼")
+					await pilot.flick(target, pilot.jitter(0.15, 0.5))
+			"look_up":
+				pilot.want("抬头看")
+				await pilot.look_angles(pilot._aim_base().x + pilot.jitter(-0.6, 0.6), pilot.jitter(0.3, 1.15))
+				await pilot.idle(pilot.jitter(0.4, 2.0))
+			"use":
+				var options: Array = []
+				for g in pilot.groups():
+					if bool(g.get("teammate", false)):
+						continue
+					for h in g.hotspots:
+						if not str(h.get("id", "")).begins_with("exit_") and str(h.get("id", "")) != "north_door":
+							options.append([str(g.id), str(h.id)])
+				if not options.is_empty():
+					var o: Array = options[pilot.rng.randi() % options.size()]
+					pilot.want("摆弄一下 %s/%s" % [o[0], o[1]])
+					var opts := {"reach": 2.7, "stand": 2.3} if o[0] == "FoucaultPendulum" else {}
+					await pilot.use(o[0], o[1], "", opts)
+			"hale":
+				var ids: Array = pilot.hale_order_ids()
+				if not ids.is_empty():
+					var id: String = ids[pilot.rng.randi() % ids.size()]
+					pilot.want("找霍铎：" + id)
+					if await pilot.order(id) and pilot.rng.randf() < 0.7:
+						await pilot.look_at(pilot.hale_head())
+			"keys":
+				var k: Key = [KEY_T, KEY_T, KEY_TAB, KEY_V, KEY_Q][pilot.rng.randi() % 5]
+				await pilot.tap(k, "随手")
+				if k == KEY_TAB:
+					await pilot.wait(pilot.jitter(1.0, 5.0))
+					await pilot.tap(KEY_TAB, "合上手册")
+			"pendulum":
+				if bool(_var("watch.held")) and bool(_var("hale.offered_test")):
+					await pendulum_timing(pilot.rng.randi() % 2)
+				else:
+					pilot.want("没拿表也去摸摸摆锤")
+					await pilot.use("FoucaultPendulum", "pin", "", {"reach": 2.7, "stand": 2.3})
+			"door":
+				pilot.want("试试北门")
+				await pilot.use("NorthGateDraft", "north_door", "推门", {"reach": 2.3})
+			"idle":
+				pilot.want("发一会儿呆")
+				await pilot.idle(pilot.jitter(1.0, 6.0))
+		if pilot.rng.randf() < 0.75:
+			await pilot.read(10.0)
+	if _left_hall():
+		await finish(2.0)
+	else:
+		pilot.note("state", "漫游 %d 步仍没出门" % steps)

@@ -13,6 +13,11 @@ extends Node
 ##            readers also wait for the bar to clear and pause before moving on.
 ##   checks   expect() / expect_none() record whether a line the script should (or should not)
 ##            play did so — shown on the overlay and in the timeline for review.
+##   rules    an independent check of every story post against what the pilot itself saw and did
+##            (gaze really held on the target for the hold time, passive lines only after a quiet
+##            bar, interact / choice lines right after a key, actions cutting in at once, enter
+##            lines only inside the zone, one-shot lines only once) — see _audit_post.
+##   track    feet / view samples every TRACK_DT for route maps in batch statistics.
 
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
 
@@ -22,6 +27,13 @@ const CELL := 0.25
 ## How far back expect() looks for a line the action just played.
 const LOOKBACK := 1.6
 const CLEARANCE := 0.3
+const TRACK_DT := 0.2
+## Oracle tolerances (a little looser than the driver's own constants so only real misfires show).
+const GAZE_HOLD := 0.9
+const GAZE_DOT := 0.955
+const QUIET_MIN := 2.3
+const KEY_WINDOW := 0.8
+const CUT_IN := 0.45
 
 var game: Node
 var rv: Node
@@ -55,6 +67,23 @@ var _fired_seen := {}
 # reading
 var _read_until := 0.0
 var _seen_caption_text := {}
+# batch statistics
+var track: Array = []
+var rule_log: Array = []
+var _track_next := 0.0
+var _view_log: Array = []
+var _last_busy_t := -99.0
+var _last_tap_t := -99.0
+var _post_count := {}
+var _nav_dump := {}
+## Cognition: every change of a story variable the script itself writes (what the characters
+## know, hold, feel and think of each other), with the cue that changed it.
+var cognition: Array = []
+var _vars_seen := {}
+var _last_cause := ""
+var _last_cause_t := -99.0
+## Host-maintained bookkeeping that is not a character's knowledge.
+const COGNITION_SKIP := ["player.awake_s", "player.walk_s", "player.in_nave", "pendulum.timing", "north_gate.mist"]
 
 func setup(host: Node, persona: Dictionary, seed_value: int) -> void:
 	game = host
@@ -66,6 +95,7 @@ func setup(host: Node, persona: Dictionary, seed_value: int) -> void:
 	game._story.engine.posted.connect(_on_posted)
 	game._story.engine.hook.connect(_on_hook)
 	_fired_seen = game._story.engine.state.fired.duplicate()
+	_vars_seen = game._story.engine.state.vars.duplicate()
 	_build_nav()
 
 func _process(dt: float) -> void:
@@ -74,7 +104,9 @@ func _process(dt: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_drive_eyes(dt)
+	_observe()
 	_watch_silent()
+	_watch_cognition()
 	_check_expectations()
 	if last_key_t < t - 0.6:
 		last_key = ""
@@ -92,8 +124,14 @@ func want(text: String) -> void:
 	note("intent", text)
 
 func _on_posted(post: Dictionary) -> void:
-	var row := {"t": t, "id": str(post.id), "trigger": str(post.get("trigger", "")), "passive": bool(post.get("passive", false)), "text": str(post.text), "by": str(post.by), "shown": false}
+	var here := feet() if is_instance_valid(player) else Vector3.ZERO
+	var row := {"t": t, "id": str(post.id), "trigger": str(post.get("trigger", "")), "passive": bool(post.get("passive", false)), "text": str(post.text), "by": str(post.by), "shown": false,
+		"x": snappedf(here.x, 0.01), "z": snappedf(here.z, 0.01)}
+	row["clock"] = snappedf(game._story.engine.state.clock_minutes, 0.01)
 	posts.append(row)
+	_last_cause = row.id
+	_last_cause_t = t
+	_audit_post(row)
 	note("post", "%s ← %s%s" % [row.id, row.trigger, "（被动）" if row.passive else ""], {"id": row.id, "trigger": row.trigger, "passive": row.passive, "line": row.text})
 	for x in expectations:
 		if x.done:
@@ -126,6 +164,8 @@ func _watch_silent() -> void:
 				_silent_fired(id, "静默")
 
 func _silent_fired(cue_id: String, how: String) -> void:
+	_last_cause = cue_id
+	_last_cause_t = t
 	for x in expectations:
 		if not x.done and cue_id in x.ids:
 			x.done = true
@@ -139,6 +179,7 @@ func on_caption_shown(speaker: String, text: String) -> void:
 	for i in range(posts.size() - 1, -1, -1):
 		if not posts[i].shown and posts[i].text == text:
 			posts[i].shown = true
+			posts[i]["shown_t"] = t
 			note("shown", "%s：%s" % [speaker if speaker != "" else "心声", text], {"id": posts[i].id})
 			return
 	note("shown", "%s：%s" % [speaker if speaker != "" else "心声", text])
@@ -351,6 +392,7 @@ func tap(code: Key, why := "") -> void:
 	down.physical_keycode = code
 	down.keycode = code
 	down.pressed = true
+	_last_tap_t = t
 	Input.parse_input_event(down)
 	await wait(rng.randf_range(0.06, 0.12))
 	var up := InputEventKey.new()
@@ -367,6 +409,7 @@ func wheel(down := true) -> void:
 	ev.pressed = true
 	Input.parse_input_event(ev)
 	last_key = "滚轮" + ("↓" if down else "↑")
+	_last_tap_t = t
 	last_key_t = t
 	note("input", last_key)
 	await wait(0.12)
@@ -432,6 +475,13 @@ func _build_nav() -> void:
 			if solid:
 				_astar.set_point_solid(Vector2i(x, z), true)
 				blocked += 1
+	var rows := PackedStringArray()
+	for z in n.y:
+		var line := ""
+		for x in n.x:
+			line += "#" if _astar.is_point_solid(Vector2i(x, z)) else "."
+		rows.append(line)
+	_nav_dump = {"origin": [_origin.x, _origin.y], "cell": CELL, "w": n.x, "h": n.y, "rows": rows}
 	note("state", "寻路网格 %d×%d，占用 %d 格" % [n.x, n.y, blocked])
 
 func _cell_of(w: Vector3) -> Vector2i:
@@ -470,7 +520,9 @@ func stand_point(target: Vector3, dist := 1.3, from := Vector3.INF) -> Vector3:
 	var here := _free_near(_cell_of(feet()))
 	for k in 16:
 		var dir := away.rotated(Vector3.UP, TAU * float(k) / 16.0)
-		for r in [dist, dist * 0.8, dist * 1.25]:
+		# Wider rings too (still inside the HUD's 2.85 m select distance): beside a cot or a desk the
+		# near ring is often all bed frame, and a person simply stands a step further off.
+		for r in [dist, dist * 0.8, dist * 1.25, 1.9, 2.3, 2.6]:
 			var w: Vector3 = Vector3(target.x, 0.0, target.z) + dir * float(r)
 			var c := _cell_of(w)
 			if not _astar.is_in_boundsv(c) or _astar.is_point_solid(c):
@@ -708,13 +760,30 @@ func use(group_id: String, hotspot_id: String, why := "", opts := {}) -> bool:
 	var aim: Vector3 = wpos if detroit() else f.group.get("anchor_world", wpos)
 	await look_at(aim, true, float(opts.get("look_speed", 1.0)))
 	var ok := await wait_until(func(): return _focused(group_id, hotspot_id), 1.2)
-	if not ok:
-		# Step a little closer and re-aim, as a player would when the prompt does not light up.
-		await walk_to(stand_point(aim, 0.95), {"arrive": 0.3, "look": aim})
+	var thieves := {}
+	var tries := 0
+	while not ok and tries < 3:
+		# The prompt did not light up: step closer, or round to another side when something else
+		# (Hale beside you, the next item) holds the focus — the way a player shuffles about.
+		var snap: Dictionary = game.dual_ui.get_state_snapshot()
+		var other := str(snap.cplus_focus_group if not detroit() else snap.detroit_focus_id)
+		if other != "" and other != group_id and other != hotspot_id:
+			thieves[other] = true
+		tries += 1
+		var side := feet() - aim
+		side.y = 0.0
+		side = side.rotated(Vector3.UP, [0.0, 1.2, -1.2][tries - 1]) if side.length() > 0.05 else Vector3(1, 0, 0)
+		await walk_to(stand_point(aim, [0.95, 1.2, 1.2][tries - 1], aim + side), {"arrive": 0.3, "look": aim})
 		await look_at(aim)
 		ok = await wait_until(func(): return _focused(group_id, hotspot_id), 1.5)
+	if tries > 0:
+		note("state", "瞄准重试 %d 次%s%s" % [tries, "成功" if ok else "仍失败", ("，焦点被 %s 占着" % "、".join(thieves.keys())) if not thieves.is_empty() else ""],
+			{"aim_retry": tries, "aim_ok": ok, "thieves": thieves.keys()})
 	if not ok:
-		note("state", "瞄不中 %s/%s（焦点：%s）" % [group_id, hotspot_id, str(game.dual_ui.get_state_snapshot())])
+		var hale_at: Vector3 = game.hall_hale.global_position if is_instance_valid(game.hall_hale) else Vector3.INF
+		note("state", "瞄不中 %s/%s（焦点：%s）" % [group_id, hotspot_id, str(game.dual_ui.get_state_snapshot())], {"aim_fail": group_id + "/" + hotspot_id, "thieves": thieves.keys(),
+			"feet": [snappedf(feet().x, 0.01), snappedf(feet().z, 0.01)], "aim": [snappedf(aim.x, 0.01), snappedf(aim.y, 0.01), snappedf(aim.z, 0.01)],
+			"hale": [snappedf(hale_at.x, 0.01), snappedf(hale_at.z, 0.01)], "aim_err_deg": snappedf(rad_to_deg(acos(clampf((-camera().global_transform.basis.z).dot((aim - eye_pos()).normalized()), -1.0, 1.0))), 0.1)})
 		return false
 	await wait(rng.randf_range(float(p.get("decide_min", 0.2)), float(p.get("decide_max", 0.7))))
 	f = find_hotspot(group_id, hotspot_id)
@@ -758,6 +827,18 @@ func order(order_id: String, why := "") -> bool:
 	var label := str(f.hotspot.get("verb", order_id))
 	if why != "":
 		label += "（" + why + "）"
+	if detroit():
+		# Distributed HUD: every order is its own marker on his body; aim at that one, press E.
+		var hid := str(f.hotspot.get("id", ""))
+		var spot: Vector3 = f.hotspot.get("world_pos", hale_head())
+		await look_at(spot, true, 1.2)
+		var got := await wait_until(func(): return str(game.dual_ui.get_state_snapshot().detroit_focus_id) == hid, 1.5)
+		if not got:
+			note("state", "底特律模式瞄不中霍铎的 %s（焦点：%s）" % [order_id, str(game.dual_ui.get_state_snapshot().detroit_focus_id)],
+				{"aim_fail": "Hale/" + order_id, "thieves": [str(game.dual_ui.get_state_snapshot().detroit_focus_id)]})
+			return false
+		await tap(KEY_E, label)
+		return true
 	if f.index == int(game.dual_ui._cplus_index) or f.group.hotspots.size() <= 1:
 		await tap(KEY_E, label)
 	else:
@@ -769,3 +850,151 @@ func hale_order_ids() -> Array:
 
 func hale_head() -> Vector3:
 	return game.hall_hale.global_position + Vector3.UP * 1.55 if is_instance_valid(game.hall_hale) else Vector3.INF
+
+# ── batch statistics: track + trigger audit ───────────────────────────────────
+
+func nav_dump() -> Dictionary:
+	return _nav_dump
+
+## Per frame: remember what the eyes and feet did (the oracle the posts are checked against).
+func _observe() -> void:
+	if caption_busy():
+		_last_busy_t = t
+	var cam := camera()
+	if cam == null:
+		return
+	var fwd := -cam.global_transform.basis.z
+	_view_log.append([t, cam.global_position, fwd, feet()])
+	while _view_log.size() > 2 and t - float(_view_log[0][0]) > 1.6:
+		_view_log.pop_front()
+	if t >= _track_next:
+		_track_next = t + TRACK_DT
+		var f := feet()
+		var moving := 2 if bool(held.get("rogue_sprint", false)) else (1 if not held.is_empty() else 0)
+		track.append([snappedf(t, 0.01), snappedf(f.x, 0.01), snappedf(f.z, 0.01), snappedf(player._yaw, 0.01), snappedf(player._pitch, 0.01), moving])
+
+func _rule(ok: bool, code: String, row: Dictionary, detail: String) -> void:
+	var r := {"t": snappedf(t, 0.01), "ok": ok, "rule": code, "id": str(row.get("id", "")), "trigger": str(row.get("trigger", "")), "detail": detail}
+	rule_log.append(r)
+	if not ok:
+		note("rule", "✗ 规则 %s：%s ← %s（%s）" % [code, r.id, r.trigger, detail], {"id": r.id, "ok": false})
+
+## The gaze target named by the trigger, checked from the pilot's own frame log (not the
+## driver's timers): the share of the last GAZE_HOLD seconds the view was on it.
+func _gaze_share(target: String) -> float:
+	var pts: Dictionary = game._story.points
+	var pend: Vector3 = pts.get("pendulum", Vector3(INF, 0, INF))
+	var bob := pend + Vector3(0, 1.2, 0)
+	var spec := {"beds": [pts.get("beds", []), 7.0], "neighbor_bed": [[pts.get("neighbor_bed", Vector3.INF)], 3.0],
+		"stool": [[pts.get("watch", Vector3.INF)], 2.8], "rules": [[pts.get("rules", Vector3.INF)], 2.8],
+		"desk": [[pts.get("desk", Vector3.INF)], 4.0], "north_gate": [[pts.get("gate", Vector3.INF)], 6.0],
+		"pendulum": [[bob], 4.5], "pendulum_far": [[bob], 60.0], "lamp": [[pts.get("lamp", Vector3.INF)], 2.8]}
+	var n := 0
+	var hit := 0
+	for fr in _view_log:
+		if t - float(fr[0]) > GAZE_HOLD - 0.05:
+			continue
+		n += 1
+		var eye: Vector3 = fr[1]
+		var fwd: Vector3 = fr[2]
+		var ok := false
+		match target:
+			"vault":
+				ok = fwd.y > 0.40
+			"vault_pivot":
+				ok = fwd.y > 0.70
+			"high_window":
+				ok = fwd.y > 0.18
+			_:
+				if target == "lamp" and fwd.y < -0.53:
+					ok = true
+				var sp = spec.get(target, null)
+				if sp != null:
+					for q in sp[0]:
+						if q is Vector3 and is_finite(q.x):
+							var to: Vector3 = q - eye
+							var d := to.length()
+							if d > 0.05 and d <= float(sp[1]) + 0.3 and fwd.dot(to / d) >= GAZE_DOT:
+								ok = true
+		if ok:
+			hit += 1
+	return float(hit) / float(maxi(n, 1))
+
+func _audit_post(row: Dictionary) -> void:
+	var trig := str(row.trigger)
+	var kind := trig.get_slice(" ", 0)
+	var target := trig.get_slice(" ", 1) if trig.contains(" ") else ""
+	_post_count[row.id] = int(_post_count.get(row.id, 0)) + 1
+	var cue = game._story.engine.book.cue(str(row.id))
+	if _post_count[row.id] > 1 and not (cue != null and cue.repeat):
+		_rule(false, "once", row, "第 %d 次播放" % _post_count[row.id])
+	if kind in ["gaze", "enter", "tick"]:
+		var quiet := t - _last_busy_t
+		_rule(quiet >= QUIET_MIN, "quiet", row, "字幕栏安静 %.2f s" % quiet)
+	match kind:
+		"gaze":
+			var share := _gaze_share(target)
+			_rule(share >= 0.85, "gaze_hold", row, "最近 %.1f s 视线落在 %s 上 %.0f%%" % [GAZE_HOLD, target, share * 100.0])
+		"interact", "choice":
+			_rule(t - _last_tap_t <= KEY_WINDOW, "key", row, "距上次按键 %.2f s" % (t - _last_tap_t))
+		"event":
+			if target.begins_with("door"):
+				_rule(t - _last_tap_t <= KEY_WINDOW, "key", row, "距上次按键 %.2f s" % (t - _last_tap_t))
+		"enter":
+			var pts: Dictionary = game._story.points
+			var f := feet()
+			if target == "left_wing":
+				var dx := f.x - float(pts.get("cot", Vector3.ZERO).x)
+				_rule(dx > 3.5, "zone", row, "离床 x %+.2f m" % dx)
+			elif target == "nave":
+				var pend: Vector3 = pts.get("pendulum", Vector3.ZERO)
+				var d := Vector2(f.x - pend.x, f.z - pend.z).length()
+				_rule(d < 5.1, "zone", row, "离摆 %.2f m" % d)
+
+## End of run: lines posted but never shown, and actions that did not cut in at once.
+func finish_audit() -> void:
+	for row in posts:
+		var kind := str(row.trigger).get_slice(" ", 0)
+		if not row.shown:
+			# An action right after it clears lines still waiting (by design): count apart.
+			var cut_by := ""
+			for later in posts:
+				if float(later.t) > float(row.t) and float(later.t) - float(row.t) < 8.0 and str(later.trigger).get_slice(" ", 0) in ["interact", "choice", "event"]:
+					cut_by = str(later.id)
+					break
+			if cut_by != "":
+				rule_log.append({"t": snappedf(float(row.t), 0.01), "ok": true, "rule": "dropped", "id": str(row.id), "trigger": str(row.trigger), "detail": "被下一次交互 %s 清掉" % cut_by})
+			elif t - float(row.t) > 6.0:
+				_rule(false, "shown", row, "引擎放出但没上屏")
+		elif kind in ["interact", "choice"]:
+			var lag := float(row.get("shown_t", row.t)) - float(row.t)
+			_rule(lag <= CUT_IN, "cut_in", row, "放出后 %.2f s 上屏" % lag)
+
+func _watch_cognition() -> void:
+	if not game._story.active:
+		return
+	var eng = game._story.engine
+	var vars: Dictionary = eng.state.vars
+	for k in vars:
+		if k in COGNITION_SKIP or str(k).begins_with("story.") or not eng.book.vars.has(k):
+			continue
+		var now = vars[k]
+		var before = _vars_seen.get(k, eng.book.default_of(k))
+		if now == before:
+			continue
+		_vars_seen[k] = now
+		var cause := _last_cause if t - _last_cause_t < 0.25 else ("区域" if str(k).begins_with("player.left_wing") else "")
+		var row := {"t": snappedf(t, 0.01), "clock": snappedf(eng.state.clock_minutes, 0.01), "key": str(k), "from": before, "to": now, "cause": cause}
+		cognition.append(row)
+		note("cognition", "%s：%s → %s%s" % [k, str(before), str(now), ("（%s）" % cause) if cause != "" else ""], {"key": str(k)})
+
+## Script facts for reports: cue order, speaker and line of each cue, notes of each variable.
+func script_facts() -> Dictionary:
+	var book = game._story.engine.book
+	var cues: Array = []
+	for c in book.cues:
+		cues.append({"id": c.id, "scene": c.scene, "on": " | ".join(c.on), "by": c.by, "repeat": c.repeat})
+	var notes := {}
+	for k in book.vars:
+		notes[k] = str(book.vars[k].get("zh", ""))
+	return {"cues": cues, "vars": notes}

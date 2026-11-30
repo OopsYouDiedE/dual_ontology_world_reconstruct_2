@@ -363,7 +363,9 @@ func _evaluate_states() -> void:
 			var hst := State.NONE
 			if force_sel or (d <= d_sel and ang <= aim):
 				hst = State.ACTIVATABLE
-				var score := -10.0 if force_sel else (ang + d * 2.2)
+				# Forced hotspots (a summoned teammate's orders) still rank among themselves by aim,
+				# so the player can pick any of them by looking at it.
+				var score := (-10.0 + (ang + d * 2.2) * 0.001) if force_sel else (ang + d * 2.2)
 				if hid == _detroit_override_focus_id:
 					score = -20.0
 				if score < best_hscore:

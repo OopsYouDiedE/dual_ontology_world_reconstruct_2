@@ -969,10 +969,10 @@ func on_teammate_order(id:String,_ctx:Dictionary)->void:
 
 ## Q called Hale up and his group is still summoned.
 func _hale_called()->bool:
-	return is_instance_valid(hale_ix) and hale_ix.summoned() and Time.get_ticks_msec()-_hale_called_ms<int(Teammate.SUMMON_SECONDS*1000.)
+	return is_instance_valid(hale_ix) and hale_ix.summoned() and Teammate._now()-_hale_called_ms<Teammate.SUMMON_SECONDS
 
 func _on_teammate_called(mate:Node)->void:
-	if mate==hale_ix:_hale_called_ms=Time.get_ticks_msec()
+	if mate==hale_ix:_hale_called_ms=Teammate._now()
 	if mate==null:
 		if mode<0:say(R18n.pick("Hale 腾不出手：%s","Hale can't take an order: %s")%hale_order_text())
 		return
@@ -1880,7 +1880,7 @@ func review_props()->void:
 ## AcademyInteractionSchema descriptors; the runtime's director presents them.
 var _ix_seen:=""
 var _hud_was_on_hale:=false
-var _hale_called_ms:=-100000
+var _hale_called_ms:=-100000.0  # seconds of game time (Teammate._now)
 var _ix_hints:Dictionary={}
 
 func _sync_expedition_dual_ui(seen:String, hints:Dictionary)->void:

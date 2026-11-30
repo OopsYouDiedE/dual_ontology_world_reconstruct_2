@@ -839,7 +839,10 @@ func mcp_observe() -> Dictionary:
 		"handbook": handbook, "performing": _performing, "buttons": buttons, "prompt": _instruction.text if is_instance_valid(_hud) else "", "player_observation": room_view.player_observation()}
 
 func _should_skip_opening() -> bool:
-	return DisplayServer.get_name() == "headless" or "--skip-intro" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	if "--play-intro" in args:  # headless playtest batches still wake up on the cot
+		return false
+	return DisplayServer.get_name() == "headless" or "--skip-intro" in args
 
 func play_hall_opening(force := false) -> bool:
 	if not is_instance_valid(_opening) or (_opening_played and not force):

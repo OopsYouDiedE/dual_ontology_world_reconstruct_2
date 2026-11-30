@@ -55,6 +55,7 @@ VAR north_gate.mist num 1 1..3 白雾外扩档位（时变）
 VAR north_gate.warned bool false 霍铎软提醒过带齐东西
 
 OBJECT pendulum 傅科摆 | Foucault pendulum
+VAR pendulum.seen bool false 走近观察过摆锤与外圈刻度（可持怀表自测）
 VAR pendulum.timing bool false 宿主：三拍掐表进行中
 VAR pendulum.timed bool false 亲手三拍掐准 8.1 秒
 VAR pendulum.fails num 0 掐偏次数
@@ -344,7 +345,7 @@ EN By any common sense, a layer of mist has nothing to do with gravity going cro
 
 CUE pendulum_far
 ON gaze pendulum_far
-WHEN not hale.met
+WHEN player.left_wing AND not hale.met
 BY thought
 ZH 大厅正中挂着一具极长的黄铜傅科摆，旁边已经蹲着一个人，正低头盯着怀表和地面。
 EN A very long brass Foucault pendulum hangs in the middle of the hall, and someone is already crouched beside it, eyes on a pocket watch and the floor.
@@ -353,12 +354,13 @@ CUE pendulum_close
 ON gaze pendulum | interact pendulum
 WHEN not hale.offered_test AND not pendulum.timed
 BY thought
+DO pendulum.seen = true
 ZH 悬索笔直，铜锤光洁，外圈二十四根铜柱倒了两根……摆锤过底时好像绕开了正中的铜钉？先问问旁边那人在看什么。
 EN The cable is straight, the bob polished, and two of the twenty-four brass pegs round the ring are down... does the bob skirt the centre pin as it passes the bottom? I should ask whoever's beside it what they're looking at.
 
 CUE pendulum_need_watch
 ON interact pendulum
-WHEN hale.offered_test AND not watch.held
+WHEN any(hale.offered_test | pendulum.seen) AND not watch.held
 REPEAT
 BY thought
 ZH 光靠默数太粗糙了，得把床头那块怀表拿过来自己掐一下。
@@ -366,7 +368,7 @@ EN Counting in my head is too rough. I need the watch from my bedside to time it
 
 CUE pendulum_start_timing
 ON interact pendulum
-WHEN hale.offered_test AND watch.held AND not pendulum.timing
+WHEN any(hale.offered_test | pendulum.seen) AND watch.held AND not pendulum.timing
 REPEAT
 DO pendulum.timing = true
 CALL start_timing
@@ -553,6 +555,15 @@ BY hale
 DO pendulum.fails += 1
 ZH 别急，摆锤荡到谷底那一瞬最准——重按就行，我陪你盯着。
 EN Easy. The instant the bob reaches the bottom is the most accurate. Just press again—I'll watch with you.
+
+CUE timing_miss_solo
+ON event timing_fail
+WHEN not hale.met
+REPEAT
+BY thought
+DO pendulum.fails += 1
+ZH 按偏了。盯紧摆锤过最低点那一瞬，再掐一圈。
+EN Missed it. Watch the exact instant the bob passes the bottom, and time another round.
 
 # ── 六、汇聚到共同的下一步：走向北侧门廊 ────────────────────────────────────
 

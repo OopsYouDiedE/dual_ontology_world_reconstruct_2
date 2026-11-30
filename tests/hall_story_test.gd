@@ -147,6 +147,33 @@ func run() -> void:
 	await frames(3)
 	check(game.phase == "first_expedition", "pushing again opens the north door into the first sortie (%s)" % game.phase)
 
+	# Walking away from the pendulum while timing auto-puts the watch away (freeing E for the door).
+	var anchors: Dictionary = game.room_view.hall_opening_anchors()
+	game.phase = "camp"
+	game.room_view._player.position = anchors.pendulum + Vector3(0.0, 0.0, 2.0)
+	game._start_pendulum_timing()
+	check(game._pendulum_measuring and game._pendulum_timing_started_near, "timing started near the pendulum")
+	game.room_view._player.position = anchors.gate
+	await frames(2)
+	check(not game._pendulum_measuring and not bool(story.var_of("pendulum.timing")), "walking away to the north gate auto-stops pendulum timing")
+
+	# Zone cancellation: leaving west wing while busy then stepping back in cancels pending enter left_wing.
+	var zd = Driver.new()
+	zd.begin("public_hall", {"cot": Vector3.ZERO, "pendulum": Vector3(12.0, 0.0, 0.0)})
+	var zcam := Camera3D.new()
+	zcam.position = Vector3(0.0, 1.6, 0.0)
+	root.add_child(zcam)
+	zcam.look_at(Vector3(0.0, 1.6, -2.0))
+	zd.tick(0.1, zcam, Vector3(Driver.WING_EXIT_DX + 1.0, 0.0, 0.0), true)  # leave wing while busy
+	zd.tick(0.1, zcam, Vector3(0.5, 0.0, 0.0), true)  # step back to bedside while busy
+	var late := []
+	for _i in 35:
+		var post: Dictionary = zd.tick(0.1, zcam, Vector3(0.5, 0.0, 0.0), false)
+		if not post.is_empty():
+			late.append(post.id)
+	check(not ("vault_church" in late), "stepping back into west wing cancels pending vault_church (%s)" % str(late))
+	zcam.queue_free()
+
 	await pacing()
 	print("HALL_STORY_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

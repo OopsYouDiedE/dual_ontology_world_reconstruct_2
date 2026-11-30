@@ -29,6 +29,8 @@ const MARGINS := Storage.MARGINS
 const FIRST_SEAL := Storage.FIRST_SEAL
 ## Three-beat timing: a press counts when the bob is this close (s) to the bottom of its swing.
 const TIMING_TOLERANCE := 0.4
+## Auto-put away the watch if the player walks this far (m, XZ) from the pendulum while timing.
+const PENDULUM_TIMING_MAX_DIST := 5.5
 
 var first_sortie
 var first_returned := false
@@ -38,6 +40,7 @@ var north_draft_inspected := false
 var watch_desk_inspected := false
 var pendulum_measured_sec := 8.1
 var _pendulum_measuring := false
+var _pendulum_timing_started_near := false
 var field_notes: Array[String] = []
 var _wrpg_panel: PanelContainer
 var _wrpg_title: Label
@@ -234,6 +237,7 @@ func new_run(value: int) -> void:
 	pendulum_measured = false
 	pendulum_note_recorded = false
 	_pendulum_measuring = false
+	_pendulum_timing_started_near = false
 	field_notes.clear()
 	_opening_played = false
 	_story.stop()
@@ -280,10 +284,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if _pendulum_measuring and event is InputEventKey and event.pressed and not event.echo and phase == "camp" and modal.is_empty():
 		if event.physical_keycode == KEY_E:
-			_pendulum_tap()
-			get_viewport().set_input_as_handled()
-			return
-		if event.physical_keycode == KEY_ESCAPE:
+			if _pendulum_timing_started_near and not _is_near_pendulum():
+				_stop_pendulum_timing()
+			else:
+				_pendulum_tap()
+				get_viewport().set_input_as_handled()
+				return
+		elif event.physical_keycode == KEY_ESCAPE:
 			_stop_pendulum_timing()
 			get_viewport().set_input_as_handled()
 			return
@@ -822,6 +829,9 @@ func _process(dt: float) -> void:
 	_game_time += dt
 	_sync_dual_ui()
 	_tick_awakening(dt)
+	if _pendulum_measuring and phase == "camp" and _pendulum_timing_started_near and not _is_near_pendulum():
+		_stop_pendulum_timing()
+		_post_pendulum_feedback("pendulum_measure", R18n.pick("已收起怀表", "Put the watch away"), 1.6)
 	if phase == "camp" and is_instance_valid(hall_hale) and is_instance_valid(room_view) and is_instance_valid(room_view._player):
 		var p_pos: Vector3 = room_view._player.position
 		var d := Vector2(p_pos.x - hall_hale.position.x, p_pos.z - hall_hale.position.z)
@@ -1229,15 +1239,27 @@ func _post_pendulum_feedback(_id: String, text: String, duration := 2.8) -> void
 ## Three-beat timing (story hook start_timing): press E each time the bob passes the lowest point —
 ## start, half a swing (4.05 s), back again (8.1 s). A press off the bottom, or one that skips a
 ## pass, zeroes the watch and the story hears timing_fail; no popup, no penalty.
+func _is_near_pendulum(max_dist := PENDULUM_TIMING_MAX_DIST) -> bool:
+	if not is_instance_valid(room_view) or not is_instance_valid(room_view._player):
+		return false
+	var anchors: Dictionary = room_view.hall_opening_anchors()
+	if not anchors.has("pendulum"):
+		return false
+	var p: Vector3 = room_view._player.position
+	var pend: Vector3 = anchors.pendulum
+	return Vector2(p.x - pend.x, p.z - pend.z).length() <= max_dist
+
 func _start_pendulum_timing() -> void:
 	if _pendulum_measuring or phase != "camp":
 		return
 	_pendulum_measuring = true
+	_pendulum_timing_started_near = _is_near_pendulum()
 	_timing_taps.clear()
 	_post_pendulum_feedback("pendulum_measure", R18n.pick("怀表就绪 · 摆锤过最低点时按 E（共三拍） · Esc 放下", "Watch ready · Press E as the bob passes the bottom (three beats) · Esc to stop"), 3.2)
 
 func _stop_pendulum_timing() -> void:
 	_pendulum_measuring = false
+	_pendulum_timing_started_near = false
 	_timing_taps.clear()
 	_story.engine.set_var("pendulum.timing", false)
 
@@ -1263,6 +1285,7 @@ func _pendulum_tap() -> void:
 			pendulum_measured_sec = _hall_pendulum_period()
 			_post_pendulum_feedback("pendulum_measure", "%.1f s" % pendulum_measured_sec, 2.4)
 			_pendulum_measuring = false
+			_pendulum_timing_started_near = false
 			_timing_taps.clear()
 			_story.event("timing_success")
 
@@ -1374,7 +1397,7 @@ func _hall_interaction_groups() -> Array:
 				})
 			# Pre-sortie hall: every hotspot only reports a story trigger; the script answers.
 			if not first_returned:
-				var timing_unlocked := bool(_story.var_of("hale.offered_test"))
+				var timing_unlocked := bool(_story.var_of("hale.offered_test")) or bool(_story.var_of("pendulum.seen"))
 				var pin_verb := R18n.pick("观察摆锤与刻度", "Look at the bob and ring")
 				if _pendulum_measuring:
 					pin_verb = R18n.pick("摆锤过最低点 · 按下计时", "Bob at the bottom · press to time")

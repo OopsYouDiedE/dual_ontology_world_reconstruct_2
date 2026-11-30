@@ -35,6 +35,7 @@ var points := {}
 var _queue: Array = []
 var _preempt := false
 var _pending_enter := {}
+var _was_outside_wing := false
 var _gaze := {}
 var _since_line := 99.0
 var _last_feet = null
@@ -51,6 +52,7 @@ func begin(scene_id: String, hall_points: Dictionary) -> void:
 	_queue.clear()
 	_preempt = false
 	_pending_enter.clear()
+	_was_outside_wing = false
 	_gaze.clear()
 	_since_line = 0.0
 	_last_feet = null
@@ -130,9 +132,14 @@ func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictio
 ## until the bar is quiet, then fires once.
 func _zones(feet: Vector3, busy: bool) -> void:
 	var cot: Vector3 = points.get("cot", Vector3.ZERO)
-	if not bool(engine.get_var("player.left_wing")) and feet.x - cot.x > WING_EXIT_DX:
-		engine.set_var("player.left_wing", true)
-		_pending_enter["left_wing"] = true
+	var outside_wing := feet.x - cot.x > WING_EXIT_DX
+	if outside_wing != _was_outside_wing:
+		_was_outside_wing = outside_wing
+		if outside_wing:
+			engine.set_var("player.left_wing", true)
+			_pending_enter["left_wing"] = true
+		else:
+			_pending_enter.erase("left_wing")
 	var pend: Vector3 = points.get("pendulum", Vector3(INF, 0, INF))
 	var in_nave := Vector2(feet.x - pend.x, feet.z - pend.z).length() < NAVE_RADIUS
 	if in_nave != bool(engine.get_var("player.in_nave")):

@@ -304,6 +304,40 @@ static func pointed_arch_y(x_norm: float) -> float:
 	var u := clampf(absf(x_norm), 0, 1)
 	return CROWN_RISE * sqrt(maxf(0, 4.0 - pow(u + 1.0, 2)) / 3.0)
 
+## Height of a pointed arch of half-span `half` (springing `spring`, rise `rise`) at offset
+## `dz` from its centre; below the springing outside the span.
+static func arch_y(dz: float, half: float, spring: float, rise: float) -> float:
+	return spring + rise * pointed_arch_y(dz / half) / CROWN_RISE
+
+## Pointed arch in the local YZ plane at depth x, centred on z = cz.
+static func arch_curve(x: float, cz: float, half: float, spring: float, rise: float, steps := 16) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	for i in steps + 1:
+		var dz := lerpf(-half, half, float(i) / float(steps))
+		pts.append(Vector3(x, arch_y(dz, half, spring, rise), cz + dz))
+	return pts
+
+## Wall face pierced by an arch: front and back faces from the arch up to `top`, plus the
+## soffit joining them along the arch. x0 / x1 = the two faces.
+static func pierced_face(st: SurfaceTool, curve: PackedVector3Array, top: float, x0: float, x1: float) -> void:
+	for i in range(1, curve.size()):
+		var a := curve[i - 1]; var b := curve[i]
+		for x in [x0, x1]:
+			var p := Vector3(x, a.y, a.z); var q := Vector3(x, b.y, b.z)
+			var pt := Vector3(x, top, a.z); var qt := Vector3(x, top, b.z)
+			_add_quad(st, p, q, qt, pt); _add_quad(st, pt, qt, q, p)
+		var a0 := Vector3(x0, a.y, a.z); var b0 := Vector3(x0, b.y, b.z)
+		var a1 := Vector3(x1, a.y, a.z); var b1 := Vector3(x1, b.y, b.z)
+		_add_quad(st, a0, b0, b1, a1); _add_quad(st, a1, b1, b0, a0)
+
+## Ring in the local YZ plane at depth x (for roundels and foils).
+static func yz_ring(x: float, c: Vector2, r: float, steps := 24) -> PackedVector3Array:
+	var pts := PackedVector3Array()
+	for i in steps + 1:
+		var a := TAU * float(i) / float(steps)
+		pts.append(Vector3(x, c.y + sin(a) * r, c.x + cos(a) * r))
+	return pts
+
 static func vault_height(nx: float, nz: float) -> float:
 	var transverse := pointed_arch_y(nx)
 	return SPRING_H + transverse + 0.42 * maxf(0, pointed_arch_y(nz) - transverse)

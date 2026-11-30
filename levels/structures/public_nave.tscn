@@ -8,10 +8,8 @@
 [ext_resource type="Script" path="res://world/hall/GothicVault3D.gd" id="6_o38vw"]
 [ext_resource type="Script" path="res://world/hall/GothicPier3D.gd" id="7_eddt7"]
 [ext_resource type="Script" path="res://world/hall/GothicLancetBay3D.gd" id="8_02mi4"]
-[ext_resource type="Script" path="res://world/hall/GothicOpenArch3D.gd" id="9_ge05a"]
 [ext_resource type="Script" path="res://world/hall/GothicBlindArcade3D.gd" id="10_mbc7p"]
 [ext_resource type="Script" path="res://world/hall/GothicGableWall3D.gd" id="11_yl8n8"]
-[ext_resource type="Script" path="res://world/hall/GothicOculus3D.gd" id="12_ma3gu"]
 [ext_resource type="Script" path="res://world/hall/NavePaving3D.gd" id="13_woq14"]
 [ext_resource type="Script" path="res://world/hall/HallRug3D.gd" id="14_wlhfl"]
 [ext_resource type="Script" path="res://world/hall/FoucaultPendulum3D.gd" id="15_f4dyh"]
@@ -27,6 +25,9 @@
 [ext_resource type="Script" path="res://world/hall/GothicRoseWindow3D.gd" id="92_rose"]
 [ext_resource type="Script" path="res://world/hall/GothicBayWall3D.gd" id="93_baywall"]
 [ext_resource type="Script" path="res://world/hall/GothicPortal3D.gd" id="94_portal"]
+[ext_resource type="Script" path="res://world/hall/GothicNaveArcade3D.gd" id="95_arcade"]
+[ext_resource type="Script" path="res://world/hall/GothicTriforium3D.gd" id="96_triforium"]
+[ext_resource type="Script" path="res://world/hall/GothicClerestory3D.gd" id="97_clerestory"]
 
 [node name="PublicNaveStructure" type="Node3D" unique_id=1653842335]
 script = ExtResource("1_t3fxe")
@@ -616,106 +617,224 @@ inward = -1.0
 [node name="BayWallW0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=795425564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 5)
 script = ExtResource("93_baywall")
+top = 4.8
 
 [node name="LancetW0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1857194951]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 1.38, 7)
 script = ExtResource("8_02mi4")
+length = 3.2
+height = 2.85
 
 [node name="BayWallW1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=2135525362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 9)
 script = ExtResource("93_baywall")
+top = 4.8
 
 [node name="LancetW1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=235769919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 1.38, 11)
 script = ExtResource("8_02mi4")
 variant = 1
-
-[node name="OpenArchW2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=950931150]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 13)
-script = ExtResource("9_ge05a")
-
-[node name="TriforiumW2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=472892529]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.34, 4.95, 15)
-script = ExtResource("10_mbc7p")
-height = 0.91
-length = 3.1
-count = 4
-
-[node name="OpenArchW3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=725731626]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 17)
-script = ExtResource("9_ge05a")
-
-[node name="TriforiumW3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1582940079]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.34, 4.95, 19)
-script = ExtResource("10_mbc7p")
-height = 0.91
-length = 3.1
-count = 4
+length = 3.2
+height = 2.85
 
 [node name="BayWallW4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=423946139]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 21)
 script = ExtResource("93_baywall")
+top = 4.8
 
 [node name="LancetW4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1328945142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 1.38, 23)
 script = ExtResource("8_02mi4")
+length = 3.2
+height = 2.85
 
 [node name="BayWallE0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=947876999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 5)
 script = ExtResource("93_baywall")
 inward = -1.0
+top = 4.8
 
 [node name="LancetE0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=599253937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 1.38, 7)
 script = ExtResource("8_02mi4")
 inward = -1.0
 variant = 1
+length = 3.2
+height = 2.85
 
 [node name="BayWallE1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1497871144]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 9)
 script = ExtResource("93_baywall")
 inward = -1.0
+top = 4.8
 
 [node name="LancetE1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=404154810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 1.38, 11)
 script = ExtResource("8_02mi4")
 inward = -1.0
 variant = 2
-
-[node name="OpenArchE2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1614852816]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 13)
-script = ExtResource("9_ge05a")
-inward = -1.0
-
-[node name="TriforiumE2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1071860333]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.66, 4.95, 15)
-script = ExtResource("10_mbc7p")
-height = 0.91
-length = 3.1
-count = 4
-
-[node name="OpenArchE3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1011577509]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 17)
-script = ExtResource("9_ge05a")
-inward = -1.0
-
-[node name="TriforiumE3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=91395159]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.66, 4.95, 19)
-script = ExtResource("10_mbc7p")
-height = 0.91
-length = 3.1
-count = 4
+length = 3.2
+height = 2.85
 
 [node name="BayWallE4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=203694312]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 21)
 script = ExtResource("93_baywall")
 inward = -1.0
+top = 4.8
 
 [node name="LancetE4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=499118433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 1.38, 23)
 script = ExtResource("8_02mi4")
 inward = -1.0
 variant = 1
+length = 3.2
+height = 2.85
+
+[node name="ArcadeW0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1643694207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 5)
+script = ExtResource("95_arcade")
+
+[node name="ArcadeW1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=308808978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 9)
+script = ExtResource("95_arcade")
+
+[node name="ArcadeW2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1264261718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 13)
+script = ExtResource("95_arcade")
+
+[node name="ArcadeW3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=2085394855]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 17)
+script = ExtResource("95_arcade")
+
+[node name="ArcadeW4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=132504954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 21)
+script = ExtResource("95_arcade")
+
+[node name="ArcadeE0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=723596641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 5)
+script = ExtResource("95_arcade")
+inward = -1.0
+
+[node name="ArcadeE1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1895551522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 9)
+script = ExtResource("95_arcade")
+inward = -1.0
+
+[node name="ArcadeE2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=759958562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 13)
+script = ExtResource("95_arcade")
+inward = -1.0
+
+[node name="ArcadeE3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=653044546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 17)
+script = ExtResource("95_arcade")
+inward = -1.0
+
+[node name="ArcadeE4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=204002951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 21)
+script = ExtResource("95_arcade")
+inward = -1.0
+
+[node name="Triforium" type="Node3D" parent="PublicHallGothic/Nave" unique_id=1568333016]
+
+[node name="TriforiumW0" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1435589016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 7)
+script = ExtResource("96_triforium")
+
+[node name="TriforiumW1" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1811756544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 11)
+script = ExtResource("96_triforium")
+
+[node name="TriforiumW2" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1589583982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 15)
+script = ExtResource("96_triforium")
+
+[node name="TriforiumW3" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1421263030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 19)
+script = ExtResource("96_triforium")
+
+[node name="TriforiumW4" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1882145922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 23)
+script = ExtResource("96_triforium")
+
+[node name="TriforiumE0" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1382270609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 7)
+script = ExtResource("96_triforium")
+inward = -1.0
+
+[node name="TriforiumE1" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1736861835]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 11)
+script = ExtResource("96_triforium")
+inward = -1.0
+
+[node name="TriforiumE2" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1460489982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 15)
+script = ExtResource("96_triforium")
+inward = -1.0
+
+[node name="TriforiumE3" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=373812566]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 19)
+script = ExtResource("96_triforium")
+inward = -1.0
+
+[node name="TriforiumE4" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=680130800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 23)
+script = ExtResource("96_triforium")
+inward = -1.0
+
+[node name="Clerestory" type="Node3D" parent="PublicHallGothic/Nave" unique_id=1908967950]
+
+[node name="ClerestoryW0" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=13250475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 7)
+script = ExtResource("97_clerestory")
+
+[node name="ClerestoryW1" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1432704780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 11)
+script = ExtResource("97_clerestory")
+variant = 1
+
+[node name="ClerestoryW2" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=452696271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 15)
+script = ExtResource("97_clerestory")
+variant = 2
+
+[node name="ClerestoryW3" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=221896133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 19)
+script = ExtResource("97_clerestory")
+variant = 3
+
+[node name="ClerestoryW4" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1942920652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 23)
+script = ExtResource("97_clerestory")
+
+[node name="ClerestoryE0" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1607563244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 7)
+script = ExtResource("97_clerestory")
+inward = -1.0
+variant = 2
+
+[node name="ClerestoryE1" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1403988146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 11)
+script = ExtResource("97_clerestory")
+inward = -1.0
+variant = 3
+
+[node name="ClerestoryE2" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1838511078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 15)
+script = ExtResource("97_clerestory")
+inward = -1.0
+
+[node name="ClerestoryE3" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=514161312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 19)
+script = ExtResource("97_clerestory")
+inward = -1.0
+variant = 1
+
+[node name="ClerestoryE4" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=745288917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 23)
+script = ExtResource("97_clerestory")
+inward = -1.0
+variant = 2
 
 [node name="Gables" type="Node3D" parent="PublicHallGothic/Nave" unique_id=440630558]
 
@@ -768,48 +887,6 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 16, 
 script = ExtResource("10_mbc7p")
 height = 1.7
 length = 8.4
-
-[node name="Oculi" type="Node3D" parent="PublicHallGothic/Nave" unique_id=1535171716]
-
-[node name="OculusW0" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=1667423091]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.36, 7.15, 7)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusE0" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=1349198865]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.64, 7.15, 7)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusW1" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=377635822]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.36, 7.15, 11)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusE1" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=81911440]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.64, 7.15, 11)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusW2" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=768317925]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.36, 7.15, 15)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusE2" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=2082238173]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.64, 7.15, 15)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusW3" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=1278790009]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.36, 7.15, 19)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusE3" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=662477204]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.64, 7.15, 19)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusW4" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=1023189559]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 11.36, 7.15, 23)
-script = ExtResource("12_ma3gu")
-
-[node name="OculusE4" type="Node3D" parent="PublicHallGothic/Nave/Oculi" unique_id=1700988539]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 20.64, 7.15, 23)
-script = ExtResource("12_ma3gu")
 
 [node name="Floor" type="Node3D" parent="PublicHallGothic" unique_id=2136168493]
 

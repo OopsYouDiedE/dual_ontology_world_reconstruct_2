@@ -6,6 +6,10 @@ extends RefCounted
 ##   timers   player.awake_s / player.walk_s
 ##   gaze     a target held near the centre of the view for GAZE_HOLD seconds (gaze <target>)
 ## and plays the posts back one at a time on the caption bar, LINE_GAP apart.
+## Pacing: passive triggers (gaze / enter / the clock) speak only when the bar is clear and has
+## been quiet for PASSIVE_QUIET seconds — otherwise they are skipped, never queued (an entered
+## zone is retried while the player is still in it). A player action (E, T, a word to Hale, the
+## timing, the door) drops whatever is waiting and its first line replaces what is on screen.
 
 const StoryScript := preload("res://gameplay/story/AcademyStoryScript.gd")
 
@@ -17,10 +21,11 @@ const WINDOW_Y := 0.2
 const PIVOT_Y := 0.72
 const PIVOT_REACH := 3.6
 const LOOK_DOWN_Y := -0.55
-const GAZE_DOT := 0.93
-const GAZE_HOLD := 0.4
+const GAZE_DOT := 0.96
+const GAZE_HOLD := 0.9
 const WALK_SPEED := 0.35
 const LINE_GAP := 0.6
+const PASSIVE_QUIET := 2.5
 
 var engine: StoryEngine
 var active := false
@@ -28,6 +33,8 @@ var active := false
 var points := {}
 
 var _queue: Array = []
+var _preempt := false
+var _pending_enter := {}
 var _gaze := {}
 var _since_line := 99.0
 var _last_feet = null
@@ -42,6 +49,8 @@ func begin(scene_id: String, hall_points: Dictionary) -> void:
 	engine.attach_debugger()
 	active = true
 	_queue.clear()
+	_preempt = false
+	_pending_enter.clear()
 	_gaze.clear()
 	_since_line = 0.0
 	_last_feet = null
@@ -58,15 +67,15 @@ func var_of(key: String):
 ## The player did something to a story object (E on a hotspot, T on the watch, a Hale order).
 func interact(target: String) -> void:
 	if active:
-		engine.fire("interact", target, false)
+		_act(func(): engine.fire("interact", target, false))
 
 func event(name: String) -> void:
 	if active:
-		engine.fire("event", name, false)
+		_act(func(): engine.fire("event", name, false))
 
 func choose(cue_id: String) -> void:
 	if active:
-		engine.choose(cue_id)
+		_act(func(): engine.choose(cue_id))
 
 func choices(who: String) -> Array:
 	return engine.choices(who) if active else []
@@ -74,11 +83,32 @@ func choices(who: String) -> Array:
 func has_pending() -> bool:
 	return not _queue.is_empty()
 
-## Per frame. Returns the post to show now ({} when none). caption_busy: a line is on screen.
+## A player action answers at once: if it says something, everything still waiting is dropped
+## and its first line replaces the caption on screen; if it says nothing, only the passive
+## lines still waiting are dropped.
+func _act(play: Callable) -> void:
+	var before := _queue
+	_queue = []
+	play.call()
+	if _queue.is_empty():
+		_queue = before.filter(func(p): return not bool(p.get("passive", false)))
+	else:
+		_preempt = true
+		_gaze.clear()
+
+## Per frame. Returns the post to show now ({} when none); a post with replace = true clears the
+## caption bar first. caption_busy: a line is on screen.
 func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictionary:
 	if not active or cam == null:
 		return {}
 	_since_line += dt
+	if _preempt and not _queue.is_empty():
+		_preempt = false
+		_since_line = 0.0
+		var cut: Dictionary = _queue.pop_front()
+		cut["replace"] = true
+		return cut
+	_preempt = false
 	var busy := caption_busy or not _queue.is_empty()
 	engine.set_var("player.awake_s", float(engine.get_var("player.awake_s")) + dt)
 	if _last_feet != null and dt > 0.0:
@@ -86,45 +116,61 @@ func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictio
 		if step > WALK_SPEED:
 			engine.set_var("player.walk_s", float(engine.get_var("player.walk_s")) + dt)
 	_last_feet = feet
-	_zones(feet, busy)
-	engine.tick(dt, busy)
-	_gazes(dt, cam, feet, busy)
+	engine.tick(dt, busy, PASSIVE_QUIET)
+	var passive_busy := busy or not _queue.is_empty() or float(engine.get_var("story.quiet_s")) < PASSIVE_QUIET
+	_zones(feet, passive_busy)
+	passive_busy = passive_busy or not _queue.is_empty()
+	_gazes(dt, cam, feet, passive_busy)
 	if _queue.is_empty() or caption_busy or _since_line < LINE_GAP:
 		return {}
 	_since_line = 0.0
 	return _queue.pop_front()
 
+## Zones set their variables at once; the `enter` trigger waits (while the player stays inside)
+## until the bar is quiet, then fires once.
 func _zones(feet: Vector3, busy: bool) -> void:
 	var cot: Vector3 = points.get("cot", Vector3.ZERO)
 	if not bool(engine.get_var("player.left_wing")) and feet.x - cot.x > WING_EXIT_DX:
 		engine.set_var("player.left_wing", true)
-		engine.fire("enter", "left_wing", busy)
+		_pending_enter["left_wing"] = true
 	var pend: Vector3 = points.get("pendulum", Vector3(INF, 0, INF))
 	var in_nave := Vector2(feet.x - pend.x, feet.z - pend.z).length() < NAVE_RADIUS
 	if in_nave != bool(engine.get_var("player.in_nave")):
 		engine.set_var("player.in_nave", in_nave)
 		if in_nave:
-			engine.fire("enter", "nave", false)
+			_pending_enter["nave"] = true
+		else:
+			_pending_enter.erase("nave")
+	if busy:
+		return
+	for zone in _pending_enter.keys():
+		_pending_enter.erase(zone)
+		engine.fire("enter", zone, false)
+		if not _queue.is_empty():
+			return
 
 func _gazes(dt: float, cam: Camera3D, feet: Vector3, busy: bool) -> void:
+	if busy:
+		_gaze.clear()  # no charging up while a line shows or the bar is still settling
+		return
 	var forward := -cam.global_transform.basis.z
 	var eye := cam.global_position
 	var pend: Vector3 = points.get("pendulum", Vector3(INF, 0, INF))
 	var near_pend := Vector2(feet.x - pend.x, feet.z - pend.z).length()
-	var seen := {}
+	var bob := pend + Vector3(0.0, 1.2, 0.0)
+	var seen := {}   # target -> how centred (1 = dead centre)
 	if engine.get_var("story.scene_s") > 0.6:
 		if forward.y > PIVOT_Y and near_pend < PIVOT_REACH:
-			seen["vault_pivot"] = true
+			seen["vault_pivot"] = 0.5
 		elif forward.y > LOOK_UP_Y:
-			seen["vault"] = true
+			seen["vault"] = 0.5
 		elif forward.y > WINDOW_Y and bool(engine.get_var("player.left_wing")):
-			seen["high_window"] = true
+			seen["high_window"] = 0.5
 	var lamp_held := bool(engine.get_var("lamp.held"))
-	var bob := pend + Vector3(0.0, 1.2, 0.0)
 	var checks := [
 		["beds", points.get("beds", []), 7.0],
 		["neighbor_bed", [points.get("neighbor_bed", Vector3(INF, 0, INF))], 3.0],
-		["stool", [points.get("watch", Vector3(INF, 0, INF)), points.get("rules", Vector3(INF, 0, INF))], 2.8],
+		["stool", [points.get("watch", Vector3(INF, 0, INF))], 2.8],
 		["rules", [points.get("rules", Vector3(INF, 0, INF))], 2.8],
 		["desk", [points.get("desk", Vector3(INF, 0, INF))], 4.0],
 		["north_gate", [points.get("gate", Vector3(INF, 0, INF))], 6.0],
@@ -133,27 +179,41 @@ func _gazes(dt: float, cam: Camera3D, feet: Vector3, busy: bool) -> void:
 	if not lamp_held:
 		checks.append(["lamp", [points.get("lamp", Vector3(INF, 0, INF))], 2.8])
 	elif forward.y < LOOK_DOWN_Y:
-		seen["lamp"] = true
+		seen["lamp"] = 0.5
 	for c in checks:
-		if _gazing_at(eye, forward, c[1], float(c[2])):
-			seen[c[0]] = true
-	if near_pend > 7.0 and _gazing_at(eye, forward, [bob], 40.0, 0.96):
-		seen["pendulum_far"] = true
-	for key in _gaze.keys():
-		if not seen.has(key):
-			_gaze.erase(key)
+		var d := _gazing_at(eye, forward, c[1], float(c[2]))
+		if d > -1.0:
+			seen[c[0]] = d
+	if near_pend > 7.0:
+		var d := _gazing_at(eye, forward, [bob], 40.0, 0.96)
+		if d > -1.0:
+			seen["pendulum_far"] = d
+	# Only the target nearest the centre of view charges: one glance at the bedside does not
+	# fill several gaze timers at once (look-up / look-down targets win only when alone).
+	var best := ""
 	for key in seen:
-		_gaze[key] = float(_gaze.get(key, 0.0)) + dt
-		if float(_gaze[key]) >= GAZE_HOLD:
-			engine.fire("gaze", key, busy)
-			busy = busy or not _queue.is_empty()
+		if best == "" or float(seen[key]) > float(seen[best]):
+			best = key
+	for key in _gaze.keys():
+		if key != best:
+			_gaze.erase(key)
+	if best == "":
+		return
+	_gaze[best] = float(_gaze.get(best, 0.0)) + dt
+	if float(_gaze[best]) >= GAZE_HOLD:
+		_gaze.erase(best)
+		engine.fire("gaze", best, false)
 
-static func _gazing_at(eye: Vector3, forward: Vector3, pts: Array, reach: float, dot := GAZE_DOT) -> bool:
+## How centred the nearest point in reach is (its view dot), or -2 when none is in the cone.
+static func _gazing_at(eye: Vector3, forward: Vector3, pts: Array, reach: float, dot := GAZE_DOT) -> float:
+	var best := -2.0
 	for p in pts:
 		if not p is Vector3 or not is_finite((p as Vector3).x):
 			continue
 		var to: Vector3 = p - eye
 		var d := to.length()
-		if d > 0.05 and d <= reach and forward.dot(to / d) >= dot:
-			return true
-	return false
+		if d > 0.05 and d <= reach:
+			var f := forward.dot(to / d)
+			if f >= dot:
+				best = maxf(best, f)
+	return best

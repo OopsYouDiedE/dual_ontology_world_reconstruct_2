@@ -73,14 +73,15 @@ func set_var(key: String, value) -> void:
 func get_var(key: String):
 	return state.get_var(key)
 
-## Advance the clock and engine timers by dt and play due tick cues. busy = a caption is showing.
-func tick(dt: float, busy := false) -> Array:
+## Advance the clock and engine timers by dt and play due tick cues. busy = a caption is showing;
+## quiet = how long the bar must have been clear (story.quiet_s) before a tick line may speak.
+func tick(dt: float, busy := false, quiet := 0.0) -> Array:
 	if clock_running:
 		state.clock_minutes += dt / maxf(seconds_per_minute(), 0.01)
 	state.set_var("story.scene_s", float(state.get_var("story.scene_s")) + dt)
 	if not busy:
 		state.set_var("story.quiet_s", float(state.get_var("story.quiet_s")) + dt)
-	return fire("tick", "", busy)
+	return fire("tick", "", busy or float(state.get_var("story.quiet_s")) < quiet)
 
 # ── triggers ──────────────────────────────────────────────────────────────────
 
@@ -93,17 +94,28 @@ func candidates(kind: String, target := "") -> Array:
 	out.sort_custom(_better)
 	return out
 
+## Passive triggers (what the player happens to see, where they walk, the clock) never queue a
+## line: while the caption bar is busy their spoken cue is skipped and stays unplayed, so it can
+## come back once things are quiet. Actions (interact / choice / event) always speak.
+const PASSIVE_KINDS := ["gaze", "tick", "enter"]
+
+static func passive_kind(kind: String) -> bool:
+	return kind in PASSIVE_KINDS
+
 func fire(kind: String, target := "", busy := false) -> Array:
 	var out: Array = []
+	var was := _passive
+	_passive = passive_kind(kind)
 	var cands := candidates(kind, target)
 	var spoken: StoryCue = null
 	for c in cands:
 		if c.silent():
 			_play(c, out, 0)
-		elif spoken == null and not (busy and c.droppable()):
+		elif spoken == null and not (busy and _passive):
 			spoken = c
 	if spoken != null and _playable(spoken):
 		_play(spoken, out, 0)
+	_passive = was
 	return out
 
 ## Menu of what the player can say to `who` right now (ON choice <who>).
@@ -161,12 +173,15 @@ func _play(c: StoryCue, out: Array, depth: int) -> void:
 	if spoken != null and _playable(spoken):
 		_play(spoken, out, depth + 1)
 
-## {id, by, speaker, text, text_zh, text_en, calls, droppable}
+var _passive := false
+
+## {id, by, speaker, text, text_zh, text_en, calls, passive}; passive = it came from a passive
+## trigger (or a chain after one), so a player action may cut it short.
 func post_of(c: StoryCue) -> Dictionary:
 	var zh := _fill(c.text_zh, true)
 	var en := _fill(c.text_en, false)
 	return {"id": c.id, "by": c.by, "speaker": speaker_name(c.by), "text": R18n.pick(zh, en), "text_zh": zh, "text_en": en,
-		"calls": c.calls, "droppable": c.droppable()}
+		"calls": c.calls, "passive": _passive}
 
 ## What the caption calls a speaker now: its ALIAS until the alias variable turns true.
 func speaker_name(by: String) -> String:

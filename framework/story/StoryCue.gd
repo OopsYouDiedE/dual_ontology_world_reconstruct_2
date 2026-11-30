@@ -45,14 +45,6 @@ func listens_kind(kind: String) -> bool:
 			return true
 	return false
 
-## Gaze and tick lines are not queued: if the caption bar is busy they simply wait or fade away.
-func droppable() -> bool:
-	for t in on:
-		var k := t.get_slice(" ", 0)
-		if k != "gaze" and k != "tick":
-			return false
-	return true
-
 func holds(state) -> bool:
 	if scene != "" and str(state.scene) != scene:
 		return false

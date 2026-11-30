@@ -8,6 +8,7 @@ extends SceneTree
 ##   Godot --headless --path . -s res://tests/hall_story_test.gd
 
 const RunScene = preload("res://app/Run.tscn")
+const Driver = preload("res://gameplay/crossing/HallStoryDriver.gd")
 
 var failed := 0
 
@@ -36,6 +37,50 @@ func wait_bottom(gothic, limit := 12.0) -> bool:
 			return true
 		await process_frame
 	return false
+
+## Caption pacing on a bare driver: passive lines never queue, wait out a quiet gap, gaze does
+## not charge while busy, and a player action replaces whatever is waiting / on screen.
+func pacing() -> void:
+	var d = Driver.new()
+	var cam := Camera3D.new()
+	root.add_child(cam)
+	cam.global_position = Vector3(0, 1.6, 0)
+	cam.look_at(Vector3(0, 1.0, -2.0))
+	var pts := {"cot": Vector3(0, 0, 5), "rules": Vector3(0, 1.0, -2.0), "desk": Vector3(40, 1, 40),
+		"pendulum": Vector3(80, 0, 80), "watch": Vector3(60, 1, 60), "lamp": Vector3(60, 1, 61)}
+	d.begin("public_hall", pts)
+	var feet := Vector3(0, 0, 5)
+	var step := func(n: int, busy: bool) -> Array:
+		var out: Array = []
+		for i in n:
+			var p: Dictionary = d.tick(0.1, cam, feet, busy)
+			if not p.is_empty():
+				out.append(p)
+		return out
+	d.engine.set_var("story.scene_s", 5.0)
+	for quiet_line in ["wake_memory", "wake_woozy", "vault_church"]:
+		d.engine.state.fired[quiet_line] = true  # keep the timer lines out of this check
+	step.call(30, true)
+	check(not d.engine.state.fired.has("rules_glance") and not d.has_pending(), "a gaze while a caption shows is neither played nor queued")
+	var got: Array = step.call(12, false)
+	check(got.size() == 1 and got[0].id == "rules_glance" and bool(got[0].passive), "once clear, holding the gaze ~1 s plays it (%s)" % str(got.map(func(p): return p.id)))
+	# An action right after: its line replaces the passive one at once.
+	d.interact("watch")
+	var now: Dictionary = d.tick(0.016, cam, feet, true)
+	check(now.get("id", "") == "watch_take" and bool(now.get("replace", false)), "E on the watch replaces the caption on screen at once (%s)" % str(now.get("id", "")))
+	d.interact("lamp")
+	now = d.tick(0.016, cam, feet, true)
+	check(now.get("id", "").begins_with("lamp_take") and not d.has_pending(), "a second E right away replaces the first instead of queueing behind it")
+	# Quiet gap: after the bar clears, a passive line waits PASSIVE_QUIET before it may speak.
+	cam.look_at(Vector3(0, 1.0, -2.0))
+	d.engine.state.fired.erase("rules_glance")
+	d.engine.set_var("story.quiet_s", 0.0)
+	got = step.call(20, false)
+	check(got.is_empty(), "within the quiet gap a glance says nothing")
+	got = step.call(20, false)
+	check(got.size() == 1 and got[0].id == "rules_glance", "after the gap the glance may speak again (%s, quiet %.1f)" % [str(got.map(func(p): return p.id)), float(d.engine.get_var("story.quiet_s"))])
+	d.stop()
+	cam.queue_free()
 
 func run() -> void:
 	var game = RunScene.instantiate()
@@ -101,5 +146,6 @@ func run() -> void:
 	await frames(3)
 	check(game.phase == "first_expedition", "pushing again opens the north door into the first sortie (%s)" % game.phase)
 
+	await pacing()
 	print("HALL_STORY_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

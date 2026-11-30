@@ -29,7 +29,7 @@ static func reading_time(text:String)->float:
 		else:
 			if c in [0x3002,0xFF01,0xFF1F,0x2026,46,63,33]:units+=.55
 			in_word=false
-	return clampf(1.5+units/8.,2.35,9.)
+	return clampf(1.2+units/9.,2.2,5.5)
 
 func post(id:String,speaker:String,text:String)->void:
 	posted.emit(speaker,text)

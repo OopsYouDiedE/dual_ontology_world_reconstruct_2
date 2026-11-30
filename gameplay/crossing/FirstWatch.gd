@@ -798,8 +798,6 @@ func _refresh() -> void:
 			_button(_flow, _route_name(destinations[i]), travel.bind(i))
 		if first_returned or phase != "camp":
 			_button(_flow, R18n.pick("路线图", "Route chart"), _chart).disabled = _performing
-		if handbook:
-			_button(_flow, R18n.pick("外勤手册 · Tab", "Field manual · Tab"), _read_guide).disabled = _performing
 		if phase == "camp" and first_returned:
 			_button(_flow, R18n.pick("人员与设施", "Crew & facilities"), _team)
 	if not alive:
@@ -960,6 +958,8 @@ func _tick_awakening(dt: float) -> void:
 func _show_story_post(post: Dictionary) -> void:
 	if not is_instance_valid(dialogue_presenter):
 		return
+	if bool(post.get("replace", false)):
+		dialogue_presenter.clear()  # a player action answers at once instead of waiting its turn
 	match str(post.by):
 		"thought":
 			dialogue_presenter.thought(post.id, post.text)
@@ -974,9 +974,6 @@ func _update_story_readout(force: bool) -> void:
 	if not is_instance_valid(_hud) or phase != "camp" or first_returned:
 		return
 	var clock_text := _story.engine.clock_text() if _story.active else "03:38"
-	if clock_text == _readout_clock and not force:
-		return
-	_readout_clock = clock_text
 	var status := (R18n.pick("同行：", "With: ") + _story.engine.speaker_name("hale")) if bool(_story.var_of("hale.met")) else ""
 	var kit := PackedStringArray()
 	if bool(_story.var_of("lamp.held")):
@@ -986,6 +983,10 @@ func _update_story_readout(force: bool) -> void:
 	if bool(_story.var_of("rules.held")):
 		kit.append(R18n.pick("守则抄本 [Tab]", "Rules copy [Tab]"))
 	var kit_text := (R18n.pick("随身：", "Carried: ") + " · ".join(kit)) if not kit.is_empty() else ""
+	var key := "%s|%s|%s" % [clock_text, status, kit_text]
+	if key == _readout_clock and not force:
+		return
+	_readout_clock = key
 	_hud.update_pre_sortie_readout(R18n.pick("公共大厅", "Public Hall"), clock_text, status, kit_text)
 
 ## Hale's name tag and HUD title follow the story: no tag until he has said his name, and the
@@ -1050,8 +1051,6 @@ func _on_story_hook(name: String, _cue_id: String) -> void:
 		"start_timing":
 			_start_pendulum_timing()
 		"open_handbook":
-			if not handbook and is_instance_valid(_hud):
-				_button(_flow, R18n.pick("外勤手册 · Tab", "Field manual · Tab"), _read_guide)
 			handbook = true
 			if is_instance_valid(dual_ui):
 				dual_ui.show_toast(R18n.pick("守则抄本已收好 · Tab 翻看", "Rules copy kept · Tab to read"), 2.4)

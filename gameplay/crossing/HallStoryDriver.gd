@@ -11,6 +11,10 @@ extends RefCounted
 ## zone is retried while the player is still in it). A player action (E, T, a word to Hale, the
 ## timing, the door) drops passive lines still waiting, keeps replies owed to earlier actions,
 ## and its first line replaces what is on screen.
+## What the player learns is what reached the screen: a line dropped before it showed is reverted
+## (engine.revert: its variables roll back, it can play again). A reply owed to a question is
+## never dropped, and while one is owed (or has only just appeared) the menu of things to say is
+## closed — E then only brings the reply up (hurry()), it never picks the next question.
 
 const StoryScript := preload("res://gameplay/story/AcademyStoryScript.gd")
 
@@ -29,6 +33,8 @@ const LINE_GAP := 0.6
 const PASSIVE_QUIET := 2.5
 ## Gaze targets small enough that the eye draws in a little as the gaze charges.
 const SMALL_GAZE_TARGETS := ["stool", "rules", "lamp", "desk", "neighbor_bed"]
+## After a reply to the player appears, the menu stays closed this long so it can be read.
+const REPLY_HOLD := 1.2
 
 var engine: StoryEngine
 var active := false
@@ -42,6 +48,8 @@ var _was_outside_wing := false
 var _gaze := {}
 var _since_line := 99.0
 var _last_feet = null
+var _reply_shown_at := -100.0
+var _clock := 0.0
 
 func _init() -> void:
 	engine = StoryScript.engine()
@@ -54,6 +62,7 @@ func begin(scene_id: String, hall_points: Dictionary) -> void:
 	active = true
 	_queue.clear()
 	_preempt = false
+	_reply_shown_at = -100.0
 	_pending_enter.clear()
 	_was_outside_wing = false
 	_gaze.clear()
@@ -63,7 +72,7 @@ func begin(scene_id: String, hall_points: Dictionary) -> void:
 
 func stop() -> void:
 	active = false
-	_queue.clear()
+	_queue.clear()  # the scene is over: nothing is rolled back (the handoff keeps what was set)
 	engine.detach_debugger()
 
 func var_of(key: String):
@@ -83,10 +92,37 @@ func choose(cue_id: String) -> void:
 		_act(func(): engine.choose(cue_id))
 
 func choices(who: String) -> Array:
-	return engine.choices(who) if active else []
+	return engine.choices(who) if active and not reply_owed() else []
 
 func has_pending() -> bool:
 	return not _queue.is_empty()
+
+## A reply owed to something the player did (a question, a push at the door) is still waiting for
+## the bar: the door waits for it, so nobody leaves without having heard it.
+func owes_lines() -> bool:
+	return _queue.any(func(p): return not bool(p.get("passive", false)) and str(p.get("trigger", "")).begins_with("after "))
+
+## A reply to something the player did is still waiting for the bar, or appeared under
+## REPLY_HOLD s ago: the menu of things to say stays closed until it has been seen.
+func reply_owed() -> bool:
+	if _queue.any(func(p): return not bool(p.get("passive", false)) and str(p.get("trigger", "")).begins_with("after ")):
+		return true
+	return _clock - _reply_shown_at < REPLY_HOLD
+
+## E while a reply is owed: put his reply up now (it replaces whatever is on screen). The
+## player's own words still waiting in front of it are skipped — they already know what they said.
+func hurry() -> void:
+	if not active or _queue.is_empty():
+		return
+	var at := _queue.find_custom(func(p): return str(p.get("trigger", "")).begins_with("after "))
+	if at > 0:
+		_queue = _queue.slice(at)
+	_preempt = true
+
+## Lines dropped before they reached the screen never happened.
+func _drop(posts: Array) -> void:
+	for i in range(posts.size() - 1, -1, -1):
+		engine.revert(posts[i])
 
 ## The gaze now charging: {target, progress 0..1} ({} when none).
 func gaze_progress() -> Dictionary:
@@ -100,6 +136,7 @@ func gaze_progress() -> Dictionary:
 ## lines, so a question and its answer always arrive as a pair.
 func _act(play: Callable) -> void:
 	var owed := _queue.filter(func(p): return not bool(p.get("passive", false)))
+	_drop(_queue.filter(func(p): return bool(p.get("passive", false))))
 	_queue = []
 	play.call()
 	if _queue.is_empty():
@@ -115,12 +152,13 @@ func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictio
 	if not active or cam == null:
 		return {}
 	_since_line += dt
+	_clock += dt
 	if _preempt and not _queue.is_empty():
 		_preempt = false
 		_since_line = 0.0
 		var cut: Dictionary = _queue.pop_front()
 		cut["replace"] = true
-		return cut
+		return _shown(cut)
 	_preempt = false
 	var busy := caption_busy or not _queue.is_empty()
 	engine.set_var("player.awake_s", float(engine.get_var("player.awake_s")) + dt)
@@ -137,7 +175,12 @@ func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictio
 	if _queue.is_empty() or caption_busy or _since_line < LINE_GAP:
 		return {}
 	_since_line = 0.0
-	return _queue.pop_front()
+	return _shown(_queue.pop_front())
+
+func _shown(post: Dictionary) -> Dictionary:
+	if not bool(post.get("passive", false)) and str(post.get("trigger", "")).begins_with("after "):
+		_reply_shown_at = _clock
+	return post
 
 ## Zones set their variables at once; the `enter` trigger waits (while the player stays inside)
 ## until the bar is quiet, then fires once.

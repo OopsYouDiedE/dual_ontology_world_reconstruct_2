@@ -681,6 +681,28 @@ BY hale
 ZH 我也想不起是怎么到这儿的。门缝在渗海盐味的白雾，小心，我跟你一起走。
 EN I can't remember how I got here either. Sea-salt mist is seeping under this door. Careful. I'm coming with you.
 
+CUE door_urge
+ON event door_try
+WHEN lamp.held AND player.knows_gravity AND not hale.urged AND hale.trust >= 0
+PRIORITY 7
+BY hale
+DO hale.met = true, hale.urged = true
+CALL hale_block_door, hale_join
+NOTE 出门动机兜底：知道重力异常、但霍铎还没交代“其余门窗封死、只能走北门、一起走”就推门，他先拦下说完这句再放行，绝不静默切场
+ZH 等等，一起走。其余门窗都封死了，能出去的只有这扇——门缝底下还在渗白雾。你提灯在前，我盯着脚下。
+EN Wait—we go together. Every other door and window is sealed; this is the only way out, and mist is still seeping under it. You take the lantern ahead; I'll watch our footing.
+
+CUE door_urge_wary
+ON event door_try
+WHEN lamp.held AND player.knows_gravity AND not hale.urged AND hale.trust < 0
+PRIORITY 7
+BY hale
+DO hale.met = true, hale.urged = true
+CALL hale_block_door, hale_join
+NOTE 同上，信任为负时的口气
+ZH 慢着。其余门窗都封死了，只能走这扇。你非要出去，我跟着——一个人钻进那片雾里太蠢。
+EN Hold on. Everything else is sealed; this is the only way. If you're going, I'm coming—walking into that mist alone is stupid.
+
 CUE door_kit_reminder_both
 ON event door_try
 WHEN lamp.held AND not watch.held AND not rules.held AND not north_gate.warned
@@ -716,14 +738,14 @@ EN Not taking the pocket watch from your bedside? We woke up remembering nothing
 
 CUE door_open
 ON event door_try
-WHEN lamp.held AND watch.held AND rules.held AND player.knows_gravity
+WHEN lamp.held AND watch.held AND rules.held AND player.knows_gravity AND hale.urged
 REPEAT
-NOTE 不知道重力异常时，霍铎先拦下交代（door_brief）
+NOTE 不知道重力异常时，霍铎先拦下交代（door_brief）；没交代过一起走北门时先说 door_urge
 CALL open_north_door
 
 CUE door_open_warned
 ON event door_try
-WHEN lamp.held AND north_gate.warned AND any(not watch.held | not rules.held) AND player.knows_gravity
+WHEN lamp.held AND north_gate.warned AND any(not watch.held | not rules.held) AND player.knows_gravity AND hale.urged
 REPEAT
 CALL open_north_door
 

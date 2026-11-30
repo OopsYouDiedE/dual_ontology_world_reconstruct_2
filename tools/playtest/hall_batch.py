@@ -163,7 +163,7 @@ def cmd_run(a) -> int:
     cmd_report(argparse.Namespace(dir=str(out)))
     if a.no_videos:
         return 0
-    return cmd_videos(argparse.Namespace(dir=str(out), personas=personas, redo=False))
+    return cmd_videos(argparse.Namespace(dir=str(out), personas=personas, redo=False, jobs=0))
 
 
 def git_dirty() -> list[str]:
@@ -483,25 +483,28 @@ def cmd_videos(a) -> int:
     meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
     sys.path.insert(0, str(Path(__file__).parent))
     import record_hall
-    for p in [p for p in (a.personas or PERSONAS) if by_p.get(p)]:
+    import threading
+    lock = threading.Lock()
+
+    def one(p: str) -> None:
         pick = pick_representative(by_p[p])
         if not pick:
-            continue
+            return
         c, why = pick
         mp4 = vdir / f"{p}.mp4"
         if mp4.exists() and not a.redo and meta.get(p, {}).get("seed") == c["seed"]:
             print(f"[{p}] {mp4.name} already recorded (seed {c['seed']})", flush=True)
-            continue
+            return
         print(f"[{p}] recording seed {c['seed']}: {why}", flush=True)
         tmp = vdir / f"_{p}"
         tmp.mkdir(exist_ok=True)
-        record_hall.CAP.setdefault(p, CAP[p])
-        record_hall.EXTRA_ARGS = ["--vary"] if c.get("vary") else []
+        with lock:
+            record_hall.CAP.setdefault(p, CAP[p])
         t0 = time.time()
-        avi, summary = record_hall.record(p, tmp, c["seed"], True, "1280x720", 30)
+        avi, summary = record_hall.record(p, tmp, c["seed"], True, "1280x720", 30, ["--vary"] if c.get("vary") else [])
         if not avi.exists():
             print(f"[{p}] failed: {summary}", flush=True)
-            continue
+            return
         record_hall.encode(avi, mp4, 28)
         avi.unlink()
         for f in tmp.glob(f"{p}.timeline.*"):
@@ -513,12 +516,19 @@ def cmd_videos(a) -> int:
         tl = vdir / f"{p}.timeline.json"
         rec = json.loads(tl.read_text(encoding="utf-8")) if tl.exists() else {}
         batch_d = c["data"]
-        meta[p] = {"seed": c["seed"], "why": why, "mp4": mp4.name, "mb": round(mp4.stat().st_size / 1e6, 1),
-                   "wall_s": round(time.time() - t0), "summary": summary,
-                   "seconds": rec.get("seconds"), "batch_seconds": batch_d.get("seconds"),
-                   "same_lines": sorted(set(rec.get("fired", []))) == sorted(set(batch_d.get("fired", [])))}
-        meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+        with lock:
+            meta[p] = {"seed": c["seed"], "why": why, "mp4": mp4.name, "mb": round(mp4.stat().st_size / 1e6, 1),
+                       "wall_s": round(time.time() - t0), "summary": summary,
+                       "seconds": rec.get("seconds"), "batch_seconds": batch_d.get("seconds"),
+                       "same_lines": sorted(set(rec.get("fired", []))) == sorted(set(batch_d.get("fired", [])))}
+            meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"[{p}] {mp4.name} {meta[p]['mb']} MB · {summary}", flush=True)
+
+    todo = [p for p in (a.personas or PERSONAS) if by_p.get(p)]
+    # Each recording is its own windowed Godot (it never takes the desktop mouse or focus), so
+    # they run side by side: wall time is the longest persona, not the sum.
+    with cf.ThreadPoolExecutor(max_workers=max(1, int(getattr(a, "jobs", 0) or len(todo) or 1))) as pool:
+        list(pool.map(one, todo))
     cmd_report(argparse.Namespace(dir=str(out)))
     return 0
 
@@ -595,6 +605,7 @@ def main() -> int:
     rv.add_argument("dir")
     rv.add_argument("personas", nargs="*")
     rv.add_argument("--redo", action="store_true")
+    rv.add_argument("--jobs", type=int, default=0, help="recordings at once (default: all personas side by side)")
     pl = sub.add_parser("play")
     pl.add_argument("--name", default="", help="player name (folder prefix)")
     pl.add_argument("--players", default="")

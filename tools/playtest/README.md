@@ -49,7 +49,7 @@ python tools/playtest/hall_batch.py replay .runtime/hall_batch/big reader 17
 - 默认 `--vary`：每个种子给人格一套不同习惯（阅读速度、转头速度、犹豫、过冲、是否耐心、冲刺、滚轮），按种子可原样复现。`--no-vary` 关闭。
 - 第六种人格漫游型 `wanderer` 不按剧本走，每一步随机选做什么，用来扫覆盖面。
 - 可以续跑：已完成的局会跳过；`--redo` 全部重跑，`--retry-failed` 只重跑失败的局。`replay` 用同一人格、种子和变种参数开窗口录成 MP4。
-- 跑完后自动为每种人格挑一局**代表局**录成 MP4（`videos/<人格>.mp4`，报告里可直接播放）：先看多数局是否出了门，取同类里期望检查 ✗ 最少的，再取游戏时长最接近中位数的那局。录像是开窗实时重跑（不占用鼠标），6 种人格共约 20 分钟；`--no-videos` 跳过，之后可单独运行：
+- 跑完后自动为每种人格挑一局**代表局**录成 MP4（`videos/<人格>.mp4`，报告里可直接播放）：先看多数局是否出了门，取同类里期望检查 ✗ 最少的，再取游戏时长最接近中位数的那局。录像是开窗实时重跑（不占用鼠标），6 种人格同时开窗并行录（`videos --jobs N` 限制同时几段），总耗时约等于最长那一段；`--no-videos` 跳过，之后可单独运行：
 
 ```powershell
 python tools/playtest/hall_batch.py videos .runtime/hall_batch/big

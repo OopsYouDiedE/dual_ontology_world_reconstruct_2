@@ -1129,6 +1129,8 @@ const DOOR_BLOCK_MAX := 12.0
 func _door_held() -> bool:
 	if not _story.active:
 		return false
+	if _story.owes_lines():
+		return true  # what he still owes you is said before the door opens
 	var since := float(_story.var_of("story.scene_s")) - _door_block_at
 	if since < DOOR_BLOCK_HOLD:
 		return true
@@ -1450,7 +1452,8 @@ func _ensure_dual_ui() -> void:
 ## TeammateInteractable provider for the pre-sortie Hall Hale: his orders are hotspots of one
 ## group in the shared HUD (Q calls him up; E / 1-4 / mouse wheel pick, or aim at the part).
 ## Before you have met him the only order is to walk up to him; after that the orders are
-## exactly what the story script lets you say to him now (ON choice hale), plus the north door.
+## exactly what the story script lets you say to him now (ON choice hale) — or, while he still
+## owes a reply, only "hear him out".
 func teammate_orders() -> Array:
 	if phase != "camp" or first_returned or not modal.is_empty() or _performing:
 		return []
@@ -1459,11 +1462,14 @@ func teammate_orders() -> Array:
 		var named := bool(_story.var_of("hale.named"))
 		orders.append({"id": "greet", "verb_zh": "走近霍铎" if named else "走近那人", "verb_en": "Walk up to Hale" if named else "Walk up to him", "part": "head", "urgent": false, "needs_point": false})
 		return orders
+	# While he still owes an answer the menu is closed: E only brings his reply up, so a fast
+	# double-tap can never skip what he says or pick the next question over it.
+	if _story.reply_owed():
+		orders.append({"id": "hear", "verb_zh": "听他说", "verb_en": "Hear him out", "part": "head", "urgent": false, "needs_point": false})
+		return orders
 	for cue in _story.choices("hale"):
 		orders.append({"id": "say:" + cue.id, "verb_zh": cue.choice_zh, "verb_en": cue.choice_en, "part": "head", "urgent": false, "needs_point": false})
-	# "Let's go to the door" only once there is a reason to go (gravity is known to be off).
-	if bool(_story.var_of("player.knows_gravity")):
-		orders.append({"id": "depart_north", "verb_zh": "一起去北翼门", "verb_en": "Go to the North Wing door together", "part": "body", "urgent": false, "needs_point": false})
+	# No "go to the door" order: leaving the hall is the player walking up and pushing the door.
 	return orders
 
 func on_teammate_order(order_id: String, _ctx: Dictionary) -> void:
@@ -1472,7 +1478,7 @@ func on_teammate_order(order_id: String, _ctx: Dictionary) -> void:
 		return
 	match order_id:
 		"greet": _story_interact("hale")
-		"depart_north": _attempt_north_door()
+		"hear": _story.hurry()
 
 func _sync_dual_ui() -> void:
 	_ensure_dual_ui()

@@ -155,15 +155,20 @@ static func _better(a: StoryCue, b: StoryCue) -> bool:
 	return a.order < b.order
 
 func _play(c: StoryCue, out: Array, depth: int) -> void:
+	var first := not state.fired.has(c.id)
 	state.fired[c.id] = true
+	var undo: Array = []
 	for e in c.effects:
 		var cur = state.get_var(e.key)
 		match str(e.op):
 			"=": state.set_var(e.key, e.value)
 			"+=": state.set_var(e.key, float(cur) + float(e.value))
 			"-=": state.set_var(e.key, float(cur) - float(e.value))
+		undo.append({"key": e.key, "before": cur, "after": state.get_var(e.key)})
 	if not c.silent():
 		var p := post_of(c)
+		p["undo"] = undo
+		p["first"] = first
 		out.append(p)
 		log.append(p)
 		state.set_var("story.quiet_s", 0.0)
@@ -187,6 +192,19 @@ func _play(c: StoryCue, out: Array, depth: int) -> void:
 
 var _passive := false
 var _trigger := ""
+
+## A spoken line was dropped before it ever reached the screen: what it taught never happened.
+## Its effects are undone (each key only if nothing has changed it since) and, if this was its
+## first play, it is unfired so its trigger can bring it back. Hooks it called stay called.
+func revert(post: Dictionary) -> void:
+	var undo: Array = post.get("undo", [])
+	for i in range(undo.size() - 1, -1, -1):
+		var u: Dictionary = undo[i]
+		if state.get_var(u.key) == u.after:
+			state.set_var(u.key, u.before)
+	if bool(post.get("first", false)):
+		state.fired.erase(post.get("id", ""))
+	changed.emit()
 
 ## {id, by, speaker, text, text_zh, text_en, calls, passive, trigger}; passive = it came from a
 ## passive trigger (or a chain after one), so a player action may cut it short; trigger = what

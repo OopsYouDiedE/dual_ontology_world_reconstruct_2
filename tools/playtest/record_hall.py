@@ -53,15 +53,16 @@ def ffmpeg() -> str:
     return str(guess) if guess.exists() else "ffmpeg"
 
 
-def record(persona: str, out: Path, seed: int, overlay: bool, size: str, fps: int) -> tuple[Path, str]:
-    avi = out / f"{persona}-{seed}.avi" if EXTRA_ARGS else out / f"{persona}.avi"
+def record(persona: str, out: Path, seed: int, overlay: bool, size: str, fps: int, extra: list[str] | None = None) -> tuple[Path, str]:
+    extra = EXTRA_ARGS if extra is None else extra  # per-call args keep parallel recordings apart
+    avi = out / f"{persona}-{seed}.avi" if extra else out / f"{persona}.avi"
     res_out = "res://" + out.relative_to(ROOT).as_posix() if out.is_relative_to(ROOT) else str(out)
     cmd = [godot(), "--path", str(ROOT), "--resolution", size, "--fixed-fps", str(fps), "--write-movie", str(avi),
            "-s", "res://tools/playtest/hall_autoplay.gd", "--", f"--persona={persona}", f"--seed={seed}",
            f"--out={res_out}", f"--max-seconds={CAP[persona]}"]
     if not overlay:
         cmd.append("--no-overlay")
-    cmd += EXTRA_ARGS
+    cmd += extra
     proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
                           timeout=CAP[persona] * 3 + 300)
     summary = next((l for l in proc.stdout.splitlines() if l.startswith("PLAYTEST_DONE")), "")

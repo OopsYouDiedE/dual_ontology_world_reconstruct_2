@@ -73,7 +73,7 @@ func run() -> void:
 			hale_group = g
 	var order_ids: Array = hale_group.get("hotspots", []).map(func(h): return str(h.get("order_id", "")))
 	# Before meeting him the only order is to walk up; afterwards his orders are the story
-	# script's ON choice hale lines plus the north door.
+	# script's ON choice hale lines (leaving is walking up to the north door).
 	check(bool(hale_group.get("teammate", false)) and order_ids == ["greet"],
 		"Before meeting, Hale's only HUD order is to walk up to him (%s)" % str(order_ids))
 	hall._story.engine.set_var("hale.met", true)
@@ -83,7 +83,7 @@ func run() -> void:
 			hale_group = g
 	order_ids = hale_group.get("hotspots", []).map(func(h): return str(h.get("order_id", "")))
 	check("say:ask_who" in order_ids and "say:ask_what" in order_ids and not "depart_north" in order_ids,
-		"Hale's orders are the script's choices; the door order waits until gravity is known (%s)" % str(order_ids))
+		"Hale's orders are the script's choices; there is no door order (%s)" % str(order_ids))
 	var talk_idx := order_ids.find("say:ask_what")
 	await send_key(KEY_1 + talk_idx)
 	check(acts.has("teammate:say:ask_what"), "Number key picks Hale's order through the HUD (%s)" % str(acts))

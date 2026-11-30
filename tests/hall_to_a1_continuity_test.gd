@@ -21,8 +21,13 @@ func frames(n: int) -> void:
 	for i in n:
 		await process_frame
 
-## Let Hale finish the bar at the door (a push right after it is ignored as a double-tap).
+## Let Hale finish the bar at the door (a push right after it is ignored as a double-tap) and
+## every line still owed reach the screen.
 func _wait_door(game) -> void:
+	var waited := 0.0
+	while game._story.owes_lines() and waited < 40.0:
+		await process_frame
+		waited += 1.0 / 60.0
 	var eng = game._story.engine
 	eng.set_var("story.scene_s", float(eng.get_var("story.scene_s")) + game.DOOR_BLOCK_MAX + 0.1)
 	await frames(1)
@@ -41,6 +46,7 @@ func run() -> void:
 	e.set_var("watch.held", true)
 	e.set_var("rules.held", false)
 	e.set_var("player.knows_gravity", true)  # Hale has briefed already (door_brief)
+	e.set_var("hale.urged", true)  # …and has said they go out through this door together
 	var r1 := e.fire("event", "door_try")
 	check(_ids(r1) == ["door_kit_reminder"] and ("薄册子" in r1[0].text) and not ("怀表" in r1[0].text),
 		"lamp+watch held, missing rules: reminder asks only about booklet (%s)" % (r1[0].text if not r1.is_empty() else ""))
@@ -52,6 +58,7 @@ func run() -> void:
 	e.set_var("watch.held", false)
 	e.set_var("rules.held", true)
 	e.set_var("player.knows_gravity", true)  # Hale has briefed already (door_brief)
+	e.set_var("hale.urged", true)  # …and has said they go out through this door together
 	var r2 := e.fire("event", "door_try")
 	check(_ids(r2) == ["door_kit_reminder_watch"] and ("怀表" in r2[0].text) and not ("薄册子" in r2[0].text),
 		"lamp+rules held, missing watch: reminder asks only about watch (%s)" % (r2[0].text if not r2.is_empty() else ""))
@@ -63,6 +70,7 @@ func run() -> void:
 	e.set_var("watch.held", false)
 	e.set_var("rules.held", false)
 	e.set_var("player.knows_gravity", true)  # Hale has briefed already (door_brief)
+	e.set_var("hale.urged", true)  # …and has said they go out through this door together
 	var r3 := e.fire("event", "door_try")
 	check(_ids(r3) == ["door_kit_reminder_both"] and ("怀表" in r3[0].text) and ("薄册子" in r3[0].text),
 		"only lamp held: reminder asks about both watch and booklet (%s)" % (r3[0].text if not r3.is_empty() else ""))
@@ -104,12 +112,17 @@ func run() -> void:
 	await frames(1)
 	game1._attempt_north_door()
 	await frames(2)
-	check(game1.first_sortie == null and not game1._story.engine.state.fired.has("door_brief"), "solo-timed: no brief, only the booklet reminder")
+	check(game1.first_sortie == null and game1._story.engine.state.fired.has("door_urge") and not game1._story.engine.state.fired.has("door_brief"),
+		"solo-timed: no brief, but Hale first says why this door and that he comes along")
+	await _wait_door(game1)
+	game1._attempt_north_door()
+	await frames(2)
+	check(game1.first_sortie == null and bool(game1._story.var_of("north_gate.warned")), "solo-timed: then the booklet reminder")
 	await _wait_door(game1)
 	game1._attempt_north_door()
 	await frames(6)
 	var a1s = game1.first_sortie
-	check(a1s != null, "solo-timed: 2nd push enters A1")
+	check(a1s != null, "solo-timed: the next push enters A1")
 	if a1s != null:
 		check(a1s.hall_hale_named == false and a1s.hale_display_name() == "那人" and a1s.hale_ix.title_zh == "那人",
 			"unnamed companion stays '那人' in A1 (display=%s, ix=%s)" % [a1s.hale_display_name(), a1s.hale_ix.title_zh])
@@ -134,9 +147,17 @@ func run() -> void:
 	game2._story.choose("ask_what")
 	await frames(2)
 	game2._attempt_north_door()
+	await frames(2)
+	check(game2.first_sortie == null, "chaotic.mp4: the door waits while Hale's replies are still owed")
+	await _wait_door(game2)
+	game2._attempt_north_door()
+	await frames(2)
+	check(game2.first_sortie == null and bool(game2._story.var_of("hale.urged")), "chaotic.mp4: before leaving Hale says the only way out is this door, together")
+	await _wait_door(game2)
+	game2._attempt_north_door()
 	await frames(6)
 	var a1b = game2.first_sortie
-	check(a1b != null, "chaotic.mp4: full kit enters A1 immediately")
+	check(a1b != null, "chaotic.mp4: full kit enters A1 once that is said")
 	if a1b != null:
 		check(a1b.hall_hale_named == true and a1b.hall_knows_gravity == true and a1b.hall_rules_held == true,
 			"chaotic.mp4: A1 receives named=true, gravity=true, rules=true")

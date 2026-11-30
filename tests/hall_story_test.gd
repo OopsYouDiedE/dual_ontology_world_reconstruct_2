@@ -76,7 +76,12 @@ func pacing() -> void:
 	var now: Dictionary = d.tick(0.016, cam, feet, true)
 	check(str(now.get("id", "")) in ["watch_take", "watch_take_blank"] and bool(now.get("replace", false)), "E on the watch replaces the caption on screen at once (%s)" % str(now.get("id", "")))
 	check(str(got[0].get("trigger", "")) == "gaze rules" and str(now.get("trigger", "")) == "interact watch", "posts name the trigger that set them off (%s / %s)" % [str(got[0].get("trigger", "")), str(now.get("trigger", ""))])
+	# A passive line dropped before it reached the screen never happened: rolled back and unfired.
+	d.engine.state.fired.erase("rules_glance")
+	d.engine.fire("gaze", "rules", false)
+	check(d.has_pending() and d.engine.state.fired.has("rules_glance"), "a glance line waits in the queue")
 	d.interact("lamp")
+	check(not d.engine.state.fired.has("rules_glance"), "an action drops the unseen glance line and unfires it so it can play later")
 	now = d.tick(0.016, cam, feet, true)
 	check(now.get("id", "").begins_with("lamp_take") and not d.has_pending(), "a second E right away replaces the first instead of queueing behind it")
 	# Quiet gap: after the bar clears, a passive line waits PASSIVE_QUIET before it may speak.
@@ -131,7 +136,20 @@ func run() -> void:
 	game.on_teammate_order("say:ask_what", {})
 	check(bool(story.var_of("hale.offered_test")), "asking what he was looking at unlocks the timing")
 	orders = game.teammate_orders().map(func(o): return o.id)
-	check("depart_north" in orders and not "say:ask_what" in orders, "after the pendulum talk: the door order opens and the answered question closes (%s)" % str(orders))
+	check(orders == ["hear"], "while his answer is still owed the menu is closed: E only hears him out (%s)" % str(orders))
+	game.on_teammate_order("hear", {})
+	var heard := false
+	for i in 30:
+		await process_frame
+		for e in game.dialogue_presenter.captions.entries.values():
+			heard = heard or str(e.get("text", "")).contains("傅科摆绕开了中央")
+	check(heard, "'hear him out' puts his reply on screen at once")
+	var reopened := 0.0
+	while game.teammate_orders().map(func(o): return o.id) == ["hear"] and reopened < 3.0:
+		await process_frame
+		reopened += 1.0 / 60.0
+	orders = game.teammate_orders().map(func(o): return o.id)
+	check(not "depart_north" in orders and not "say:ask_what" in orders and not "hear" in orders, "once his reply has been seen the menu reopens: no door order, the answered question closed (%s)" % str(orders))
 	await frames(2)
 	check(tag.visible and story.engine.speaker_name("hale") == "霍铎", "after 'I'm Hale' the tag and captions use his name")
 
@@ -168,7 +186,21 @@ func run() -> void:
 	check(game.pendulum_measured and is_equal_approx(game.pendulum_measured_sec, 8.1), "three presses at the bottom passes measure 8.1 s (%.1f)" % game.pendulum_measured_sec)
 	check(bool(story.var_of("pendulum.timed")) and not game._pendulum_measuring, "the story hears the success and timing ends")
 
-	# Door: without the copy, one soft reminder; then it opens.
+	# Door: Hale first says why this door and that he comes along (never a silent cut); then,
+	# without the copy, one soft reminder; then it opens.
+	story.engine.set_var("hale.urged", false)
+	game._attempt_north_door()
+	await frames(2)
+	check(game.phase == "camp" and not bool(story.var_of("hale.urged")) and story.owes_lines(), "while his reply to the timing is still owed the door does not even try")
+	var owed_wait := 0.0
+	while story.owes_lines() and owed_wait < 20.0:
+		await process_frame
+		owed_wait += 1.0 / 60.0
+	story.engine.set_var("story.scene_s", float(story.var_of("story.scene_s")) + game.DOOR_BLOCK_MAX)
+	game._attempt_north_door()
+	await frames(2)
+	check(game.phase == "camp" and bool(story.var_of("hale.urged")) and story.engine.state.fired.has("door_urge"), "before any door opens Hale says the only way out is this door and he is coming along")
+	story.engine.set_var("story.scene_s", float(story.var_of("story.scene_s")) + game.DOOR_BLOCK_MAX)
 	game._attempt_north_door()
 	await frames(2)
 	check(game.phase == "camp" and bool(story.var_of("north_gate.warned")), "without the booklet Hale stops you once")

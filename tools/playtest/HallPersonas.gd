@@ -153,6 +153,8 @@ func pendulum_timing(misses := 0) -> void:
 
 func talk_through(topics: Array) -> void:
 	for id in topics:
+		# While Hale still owes a reply his only order is "hear": wait for the menu to reopen.
+		await pilot.wait_until(func(): return not ("hear" in pilot.hale_order_ids()), 8.0)
 		if not ("say:" + id) in pilot.hale_order_ids():
 			pilot.note("state", "霍铎此刻没有话题 %s" % id)
 			continue
@@ -173,6 +175,13 @@ func meet_hale(patience := 10.0) -> void:
 	await pilot.order("greet")
 
 func push_door(expect_ids: Array, label: String) -> void:
+	# The door never opens before Hale has said why this door and that he comes along.
+	if (expect_ids.has("door_open") or expect_ids.has("door_open_warned")) and not bool(_var("hale.urged")):
+		pilot.want("推北翼门（霍铎先交代一起走）")
+		if await pilot.use("NorthGateDraft", "north_door", "推门", {"reach": 2.3}):
+			pilot.expect(["door_urge", "door_urge_wary"], 2.0, "推门前霍铎交代：其余门窗封死、只能走北门、一起走")
+		await pilot.read()
+		await pilot.wait_until(func(): return not pilot.game._door_held(), 14.0)
 	pilot.want("推北翼门")
 	if await pilot.use("NorthGateDraft", "north_door", "推门", {"reach": 2.3}):
 		pilot.expect(expect_ids, 2.0, label)

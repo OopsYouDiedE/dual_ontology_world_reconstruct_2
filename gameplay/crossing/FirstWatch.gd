@@ -596,7 +596,7 @@ func _post_hall_hale() -> void:
 	var hale_tag := Label3D.new()
 	hale_tag.name = "HaleTag"
 	hale_tag.visible = first_returned
-	hale_tag.text = "Hale"
+	hale_tag.text = R18n.pick("霍铎", "Hale")
 	hale_tag.modulate = Color("f4dca8")
 	hale_tag.pixel_size = 0.0022
 	hale_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -605,7 +605,7 @@ func _post_hall_hale() -> void:
 	var orders := Teammate.new()
 	orders.name = "HaleOrders"
 	orders.interactable_id = "Hale"
-	orders.title_zh = "霍铎 (Hale)"
+	orders.title_zh = "霍铎"
 	orders.title_en = "Hale"
 	hall_hale.add_child(orders)
 	orders.provider_path = orders.get_path_to(self)
@@ -638,7 +638,19 @@ func _depart_first() -> void:
 	if is_instance_valid(hall_hale):
 		hall_hale.queue_free()
 	hall_hale = null
+	var hall_context := {
+		"hale_named": bool(_story.var_of("hale.named")) if _story.active else true,
+		"hale_met": bool(_story.var_of("hale.met")) if _story.active else true,
+		"knows_gravity": bool(_story.var_of("player.knows_gravity")) if _story.active else true,
+		"pendulum_measured": bool(_story.var_of("pendulum.measured")) if _story.active else pendulum_measured,
+		"rules_held": bool(_story.var_of("rules.held")) if _story.active else handbook,
+		"watch_held": bool(_story.var_of("watch.held")) if _story.active else true,
+		"lamp_held": bool(_story.var_of("lamp.held")) if _story.active else true,
+		"hale_trust": float(_story.var_of("hale.trust")) if _story.active else 0.0,
+	}
 	first_sortie = FirstExpedition.instantiate()
+	if first_sortie.has_method("apply_hall_context"):
+		first_sortie.apply_hall_context(hall_context)
 	first_sortie.returned.connect(_return_first, CONNECT_DEFERRED)
 	add_child(first_sortie)
 
@@ -716,7 +728,8 @@ func _routes() -> PackedStringArray:
 
 func _route_name(id: String) -> String:
 	if phase == "camp" and not first_returned:
-		return R18n.pick("首次出征 · Hale", "First Expedition · Hale")
+		var named := bool(_story.var_of("hale.named")) if _story.active else true
+		return R18n.pick("首次出征 · 霍铎" if named else "首次出征 · 北翼门廊", "First Expedition · Hale" if named else "First Expedition · North Wing")
 	if id == house.camp_room():
 		return R18n.pick("返回大厅 · 休整", "Return to camp · recover")
 	if id == "turntable":
@@ -1000,6 +1013,7 @@ func _sync_hale_name() -> void:
 	var named := bool(_story.var_of("hale.named"))
 	var tag := hall_hale.get_node_or_null("HaleTag") as Label3D
 	if tag != null:
+		tag.text = R18n.pick("霍铎", "Hale")
 		tag.visible = named
 	var orders := hall_hale.get_node_or_null("HaleOrders")
 	if orders != null:
@@ -1298,7 +1312,8 @@ func teammate_orders() -> Array:
 		return []
 	var orders: Array = []
 	if not bool(_story.var_of("hale.met")):
-		orders.append({"id": "greet", "verb_zh": "走近霍铎", "verb_en": "Walk up to Hale", "part": "head", "urgent": false, "needs_point": false})
+		var named := bool(_story.var_of("hale.named"))
+		orders.append({"id": "greet", "verb_zh": "走近霍铎" if named else "走近那人", "verb_en": "Walk up to Hale" if named else "Walk up to him", "part": "head", "urgent": false, "needs_point": false})
 		return orders
 	for cue in _story.choices("hale"):
 		orders.append({"id": "say:" + cue.id, "verb_zh": cue.choice_zh, "verb_en": cue.choice_en, "part": "head", "urgent": false, "needs_point": false})

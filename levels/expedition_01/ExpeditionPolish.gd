@@ -449,7 +449,8 @@ func _hud(dt:float,s:Dictionary={})->void:
 		if bool(s.has_sealed_cue):reminder=R18n.t("goal.archive_door")
 		elif bool(s.has_start_cue) and not bool(s.has_gate_cue):reminder=R18n.t("goal.arcade")
 	field_note.text=reminder;field_note.visible=reminder!=""
-	var hale_text:=R18n.t("hud.hale_prefix",[String(s.hale_order)])
+	var hale_name:=String(s.get("hale_name", R18n.pick("霍铎","Hale")))
+	var hale_text:=R18n.t("hud.hale_prefix",[String(s.hale_order)]).replace("Hale", hale_name)
 	hale_brief.text=hale_text
 	var quiet:bool=bool(s.quiet_posture)
 	var p:Vector3=s.walker_pos

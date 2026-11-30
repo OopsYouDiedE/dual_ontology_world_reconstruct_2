@@ -237,6 +237,14 @@ const HALE_TALK_EN:={
 	"talk_well":"Every ring from the iron grate under us sends a chill up my spine. Watch ahead—I'll listen to the shaft.",
 	"talk_exit":"The Foucault pendulum won't hold much longer. Take the core and go—I'll guard the rear.",
 	"talk_idle":"...Hear the pendulum overhead in Anchor Hall? Its swing is drifting worse. We need to hurry."}
+var hall_hale_named:=true
+var hall_hale_met:=true
+var hall_knows_gravity:=true
+var hall_pendulum_measured:=false
+var hall_rules_held:=true
+var hall_watch_held:=true
+var hall_lamp_held:=true
+var hall_hale_trust:=0.0
 var retry:=0.
 var _hale_voice:Node
 var hale_lamp_off:=false
@@ -247,6 +255,29 @@ var _wing_instability:=0.0
 var notice:=""
 var msg_time:=0.
 var last_pos:=Vector3.ZERO
+func apply_hall_context(ctx:Dictionary)->void:
+	if ctx.has("hale_named"):hall_hale_named=bool(ctx.hale_named)
+	if ctx.has("hale_met"):hall_hale_met=bool(ctx.hale_met)
+	if ctx.has("knows_gravity"):hall_knows_gravity=bool(ctx.knows_gravity)
+	if ctx.has("pendulum_measured"):hall_pendulum_measured=bool(ctx.pendulum_measured)
+	if ctx.has("rules_held"):hall_rules_held=bool(ctx.rules_held)
+	if ctx.has("watch_held"):hall_watch_held=bool(ctx.watch_held)
+	if ctx.has("lamp_held"):hall_lamp_held=bool(ctx.lamp_held)
+	if ctx.has("hale_trust"):hall_hale_trust=float(ctx.hale_trust)
+	_sync_hale_identity()
+
+func hale_display_name()->String:
+	if hall_hale_named:return R18n.pick("霍铎","Hale")
+	return R18n.pick("那人","The man")
+
+func _with_hale_name(text:String)->String:
+	return text.replace("Hale", hale_display_name())
+
+func _sync_hale_identity()->void:
+	if is_instance_valid(hale_ix):
+		hale_ix.title_zh="霍铎" if hall_hale_named else "那人"
+		hale_ix.title_en="Hale" if hall_hale_named else "The man"
+
 func _load_genome()->void:
 	var path:="res://levels/expedition_01/level_genome.json"
 	for arg in OS.get_cmdline_user_args():
@@ -280,7 +311,7 @@ func _ready()->void:
 	runtime.set_view_provider(_expedition_interaction_view)
 	runtime.interactions.register_provider("expedition",_expedition_interaction_groups)
 	hale_ix=Teammate.new();hale_ix.name="HaleOrders";hale_ix.interactable_id="hale"
-	hale_ix.title_zh="霍铎 (Hale)";hale_ix.title_en="Hale";hale.add_child(hale_ix)
+	_sync_hale_identity();hale.add_child(hale_ix)
 	hale_ix.provider_path=hale_ix.get_path_to(self)
 	runtime.teammate_called.connect(_on_teammate_called)
 	canvas.add_child(caption_toast);caption_toast.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -397,6 +428,7 @@ func polish_snapshot()->Dictionary:
 		"has_gate_cue": cues.has("gate"),
 		"has_sealed_cue": cues.has("sealed_well"),
 		"hale_order": hale_order_text(),
+		"hale_name": hale_display_name(),
 		"fail_reason": fail_reason,
 		"contracts": contracts,
 	}
@@ -680,6 +712,10 @@ func read_stele(kind:String)->void:
 		toast(R18n.pick("两处刻文已誊入手册","Both inscriptions copied into manual"))
 func talk_to_hale()->void:
 	if hale.position.distance_to(walker.position)>5.5:return
+	if not hall_hale_named and not cues.has("talk_intro_name"):
+		hall_hale_named=true;_sync_hale_identity()
+		line_once("talk_intro_name",R18n.pick("对了，刚在大厅里还没报名字——我叫霍铎。眼下先盯着前路，有异常随时喊我。","Right, I never gave my name back in the hall—I'm Hale. Keep your eyes on the path ahead and call me if anything looks off."))
+		return
 	var id:="talk_idle"
 	if collected:id="talk_exit"
 	elif released and walker.position.x>46.:id="talk_well"
@@ -687,7 +723,13 @@ func talk_to_hale()->void:
 	elif not learned:id="talk_rules"
 	if cues.has(id):id="talk_idle"
 	if cues.has("talk_idle") and id=="talk_idle":
-		say(R18n.pick("Hale 朝你点了点头，没有说话。","Hale nods quietly without speaking."));return
+		say(_with_hale_name(R18n.pick("Hale 朝你点了点头，没有说话。","Hale nods quietly without speaking.")));return
+	if id=="talk_rules" and not hall_rules_held:
+		line_once(id,R18n.pick("你刚才没带床头那本守则抄本吧？这里头的门道不能凭感觉闯，遇上刻字和残页都留心看。","You left that rules booklet by your bed, didn't you? Don't wing it in here—read every inscription and torn page we find."));return
+	if id=="talk_idle" and not hall_knows_gravity:
+		line_once(id,R18n.pick("……听见上面大厅传下来的动静了吗？这地方不对劲，我们得抓紧找到出路。","...Hear that sound coming down from the hall overhead? Something's wrong with this place—we need to move."));return
+	if id=="talk_exit" and not hall_knows_gravity:
+		line_once(id,R18n.pick("稳压室撑不了多久了。你拿好源核先走，我断后。","The stabilizer won't hold much longer. Take the core and go—I'll guard the rear."));return
 	var bank:Dictionary=HALE_TALK_EN if R18n.is_en() else HALE_TALK_ZH
 	line_once(id,bank[id])
 func hale_order_text()->String:
@@ -868,10 +910,10 @@ func finish_expedition(solo:=false)->void:
 	if manual.visible:toggle_book()
 	finished=true;_release_mouse()
 	if solo:
-		var solo_ending:Tween=polish.finish(R18n.pick("孤 身 撤 离","SOLO EVACUATION"),R18n.pick("备用源核已送回稳压室 · 气密滑门在身后合拢 · Hale 的提灯仍停在井区深处","Spare core returned to Stabilizer · The slide sealed behind you · Hale's lantern still burns inside the caisson"))
+		var solo_ending:Tween=polish.finish(R18n.pick("孤 身 撤 离","SOLO EVACUATION"),_with_hale_name(R18n.pick("备用源核已送回稳压室 · 气密滑门在身后合拢 · Hale 的提灯仍停在井区深处","Spare core returned to Stabilizer · The slide sealed behind you · Hale's lantern still burns inside the caisson")))
 		solo_ending.finished.connect(func():returned.emit())
 	else:
-		var ending:Tween=polish.finish(R18n.pick("撤 离 成 功","EXPEDITION COMPLETE"),R18n.pick("傅科摆重新锚定 · 实证批注已永久刻入《外勤手册》 · 与 Hale 并肩归返","Foucault pendulum stabilized · Field annotations archived permanently · Returned alive with Hale"))
+		var ending:Tween=polish.finish(R18n.pick("撤 离 成 功","EXPEDITION COMPLETE"),_with_hale_name(R18n.pick("傅科摆重新锚定 · 实证批注已永久刻入《外勤手册》 · 与 Hale 并肩归返","Foucault pendulum stabilized · Field annotations archived permanently · Returned alive with Hale")))
 		# The host removes this scene on return. Give the fade and title time to play first.
 		ending.finished.connect(func():returned.emit())
 	captions.hide();caption_toast.hide();prompt.hide();siren.stop();hunter.stop_audio()
@@ -907,9 +949,9 @@ func hale_ready_for_north()->bool:
 func order_options()->Array:
 	var items:Array=[]
 	if focus()=="gate" and not released and not hale_busy() and not (posting or holding) and hale.position.distance_to(walker.position)<10.:
-		items.append({"id":"try_gate","title":R18n.pick("让 Hale 试闸","Ask Hale to Try the Gate"),"hint":R18n.pick("请他用全身力气试拉铁闸。","Have him put his weight on the gate.")})
+		items.append({"id":"try_gate","title":_with_hale_name(R18n.pick("让 Hale 试闸","Ask Hale to Try the Gate")),"hint":R18n.pick("请他用全身力气试拉铁闸。","Have him put his weight on the gate.")})
 	if posting or holding:
-		items.append({"id":"north","title":R18n.pick("召回 Hale","Recall Hale"),"hint":R18n.pick("他会沿原路下梯，回到你身后。","He comes back down the stair the way he went up.")})
+		items.append({"id":"north","title":_with_hale_name(R18n.pick("召回 Hale","Recall Hale")),"hint":R18n.pick("他会沿原路下梯，回到你身后。","He comes back down the stair the way he went up.")})
 	elif hale_ready_for_north():
 		items.append({"id":"north","title":R18n.pick("去北窗盯桥","Post at North Window"),"hint":R18n.pick("他从北窗盯住桥面，你可以熄灯快步通过；他上梯的铁网声会引动井底。","He holds the span from the north window so you can douse your lamp and cross; his iron-stair steps draw the shaft.")})
 	if follow_reach() and not hale_busy() and not (posting or holding):
@@ -929,7 +971,7 @@ func order_options()->Array:
 	if hale_in_earshot() or contracts.trust>=2:
 		items.append({"id":"advise","title":R18n.pick("察看周围","Check Surroundings"),"hint":R18n.pick("请他听声辨位并汇报当前风险。","Ask what he hears, sees, or warns about.")})
 	if hale.position.distance_to(walker.position)<5.5 and not hale_busy():
-		items.append({"id":"check_in","title":R18n.pick("简短交谈","Talk to Hale"),"hint":R18n.pick("与 Hale 核对眼下处境。","Check in with Hale about the situation.")})
+		items.append({"id":"check_in","title":_with_hale_name(R18n.pick("简短交谈","Talk to Hale")),"hint":_with_hale_name(R18n.pick("与 Hale 核对眼下处境。","Check in with Hale about the situation."))})
 	return items
 
 ## The order the prompt promises for what you aim at (Hale, the gate, the north window).
@@ -974,7 +1016,7 @@ func _hale_called()->bool:
 func _on_teammate_called(mate:Node)->void:
 	if mate==hale_ix:_hale_called_ms=Teammate._now()
 	if mate==null:
-		if mode<0:say(R18n.pick("Hale 腾不出手：%s","Hale can't take an order: %s")%hale_order_text())
+		if mode<0:say(_with_hale_name(R18n.pick("Hale 腾不出手：%s","Hale can't take an order: %s")%hale_order_text()))
 		return
 	# Start on the first (aimed-at) order.
 	if is_instance_valid(dual_ui):dual_ui.set_cplus_index(0)
@@ -1013,11 +1055,11 @@ func pick_order(id:String)->void:
 				hale_return_path.clear()
 				for i in range(traversed-1,-1,-1):hale_return_path.append(watch_route[i])
 				posting=false;holding=false;north_pause=0.;command_path.clear()
-				say(R18n.pick("已召回 Hale，他沿原路下梯。","Hale recalled. He's coming back down the stair."))
+				say(_with_hale_name(R18n.pick("已召回 Hale，他沿原路下梯。","Hale recalled. He's coming back down the stair.")))
 				return
 			var hale_available:=hale_ready_for_north()
 			if not archive.facts.decide("north_order",hale_available,"Hale reached the shaft" if hale_available else "Hale has not reached the shaft"):
-				say(R18n.pick("Hale 还没跟到桥头。","Hale hasn't reached the bridgehead yet."));return
+				say(_with_hale_name(R18n.pick("Hale 还没跟到桥头。","Hale hasn't reached the bridgehead yet.")));return
 			hale_hold=false;posting=true;north_pause=maxf(.25,.55-.12*contracts.trust);command_path=kit.stair_path.duplicate()
 			command_path.insert(0,kit.west_stair_entry())
 			for i in 19:command_path.append(kit.polar(12.45,PI+(PI*.5)*i/19.,4.8))
@@ -1027,11 +1069,11 @@ func pick_order(id:String)->void:
 				if archive.facts.evaluate("hale_comparison") else R18n.pick("上二层北窗盯住桥面，别移眼。我过桥时不低头看。","Take the north window and keep eyes on the span. I won't look down while crossing."))
 		"trail":
 			holding=false;posting=false;command_path.clear()
-			hale_hold=false;say(R18n.pick("Hale 跟上来了。","Hale falls in behind you."))
+			hale_hold=false;say(_with_hale_name(R18n.pick("Hale 跟上来了。","Hale falls in behind you.")))
 		"hold":
 			# The trail keeps recording, so he can follow your exact route when called.
 			hale_hold=true;holding=false;posting=false;command_path.clear()
-			say(R18n.pick("Hale 留在原地等你。","Hale holds here for you."))
+			say(_with_hale_name(R18n.pick("Hale 留在原地等你。","Hale holds here for you.")))
 		"quiet_pace":
 			hale_quiet=not hale_quiet
 			show_line("quiet_ack",R18n.pick("明白，我放轻脚步。","Got it—keeping my steps quiet.") if hale_quiet else R18n.pick("好，我跟上正常步速。","Alright, back to normal pace."))
@@ -1042,7 +1084,7 @@ func pick_order(id:String)->void:
 			talk_to_hale()
 		"advise":
 			if not hale_in_earshot():
-				say(R18n.pick("离 Hale 太远，听不清。","Too far from Hale to hear him."));return
+				say(_with_hale_name(R18n.pick("离 Hale 太远，听不清。","Too far from Hale to hear him.")));return
 			var reply:=hale_hears_well()
 			if reply.is_empty() and released and lamp_on and not hale_lamp_off:
 				reply=R18n.pick("注意独灯律——咱俩的灯现在都亮着，最好熄一盏。","Watch the Single-Lamp Rule—both our lanterns are lit right now.")
@@ -1181,7 +1223,7 @@ func _physics_process(dt:float)->void:
 	update_soundscape(dt)
 	if evidence_thought_delay>0.:
 		evidence_thought_delay-=dt
-		if evidence_thought_delay<=0.:thought("thought",R18n.pick("确认了：单人凝视锁稳，双人同视会崩。写进手册，Hale 才会信。","Confirmed: lone gaze locks it, dual gaze breaks it. Logging this in the manual so Hale sees it."))
+		if evidence_thought_delay<=0.:thought("thought",_with_hale_name(R18n.pick("确认了：单人凝视锁稳，双人同视会崩。写进手册，Hale 才会信。","Confirmed: lone gaze locks it, dual gaze breaks it. Logging this in the manual so Hale sees it.")))
 	update_target()
 	hud.modulate=Color.WHITE
 	var hints:={"gate":R18n.t("prompt.gate_busy") if hale_gate_attempt else R18n.t("prompt.gate"),"note":R18n.t("prompt.note"),"loot":R18n.t("prompt.loot"),"clock":R18n.t("prompt.clock"),"clock_locked":R18n.t("prompt.clock_locked"),"lever":R18n.t("prompt.lever"),"core":R18n.t("prompt.core"),"return":R18n.t("prompt.return"),"exit":R18n.t("prompt.exit"),"north":R18n.t("prompt.north_recall") if holding or posting else (R18n.t("prompt.north_post") if hale_ready_for_north() else R18n.t("prompt.north_wait")),"throw":R18n.t("prompt.throw"),"hale":R18n.t("prompt.hale",[R18n.t("prompt.hale_hold") if not hale_hold else R18n.t("prompt.hale_follow")]),"solo_exit":R18n.t("prompt.solo_exit"),"stele1":R18n.t("prompt.stele1"),"stele2":R18n.t("prompt.stele2")}
@@ -1194,7 +1236,7 @@ func _physics_process(dt:float)->void:
 	var hint:=relay_hint() if seen=="relay" else str(hints.get(seen,""))
 	# Two lines, never one replacing the other: the action line stays pinned to
 	# the reticle while the notice line reports state changes underneath it.
-	prompt.text=hint
+	prompt.text=_with_hale_name(hint)
 	prompt.modulate.a=0.0 if is_instance_valid(dual_ui) else 1.0
 	prompt_notice.visible=mode<0 and not manual.visible
 	prompt_notice.text=notice if msg_time>0. else ""
@@ -1287,7 +1329,7 @@ func update_target()->void:
 		goal=R18n.t("goal.window_opt")
 	elif tutorial_room or archive.paired:goal=R18n.t("goal.through_b3")
 	elif cues.has("gate"):goal=R18n.t("goal.archive_door")
-	hud.text=R18n.t("hud.step_prefix",[goal])
+	hud.text=R18n.t("hud.step_prefix",[_with_hale_name(goal)])
 var iron_footfall:=false
 func walking_feedback(dt:float)->void:
 	iron_footfall=false
@@ -1343,7 +1385,7 @@ func show_line(id:String,text:String)->void:
 	# Caption and voice cue share a local hearing range. Story cues still record normally.
 	if not hale_in_earshot():return
 	if id in Polish.CINEMATIC_LINES:polish.letterbox(captions.reading_time(text)+.4)
-	subtitle_id=id;captions.post(id,"Hale",text.trim_prefix("Hale："));play_ui("cue",-23.)
+	subtitle_id=id;captions.post(id,hale_display_name(),text.trim_prefix("Hale：").trim_prefix("霍铎：").trim_prefix("那人："),"Hale");play_ui("cue",-23.)
 func announce_north_ready()->void:
 	if hale_in_earshot():
 		show_line("north_ready",R18n.pick("快过桥，别看脚下！北窗就位，桥面锁稳了。","Cross now, eyes off the deck! North window set, span is solid."))
@@ -1555,7 +1597,10 @@ func rules(dt:float)->void:
 			if not hale_near:captions.remove_speaker("Hale")
 	if hale_near and not captions.entries.has("Hale"):
 		if at_entry and not cues.has("gate"):
-			line_once("start",R18n.pick("先沿主廊去试闸。前班反锁了隔离闸，备用源核还在井里，傅科摆已经偏了三度。","Check the gate down the hall first. Night shift bolted it with the spare core inside, and the pendulum is already off three degrees."))
+			if hall_knows_gravity:
+				line_once("start",R18n.pick("先沿主廊去试闸。前班反锁了隔离闸，备用源核还在井里，傅科摆已经偏了三度。","Check the gate down the hall first. Night shift bolted it with the spare core inside, and the pendulum is already off three degrees."))
+			else:
+				line_once("start",R18n.pick("先沿主廊往前看看。前头有道铁闸被人从里面锁死了，先去试一下能不能推开。","Let's head down the main corridor first. There's an iron gate ahead bolted from the inside—let's see if it gives."))
 		elif at_gate and cues.has("gate"):
 			line_once("sealed_well",R18n.pick("推不开，先看右侧绿门。里面落了插销，得走档案翼绕过去。","Won't budge—check that green door on the right. Bolted inside; we'll bypass through the Archive Wing."))
 		elif at_detour:
@@ -1584,7 +1629,7 @@ func rules(dt:float)->void:
 		catwalk_oil_grace=0.
 	if released and not collected and p.x>47.5 and hale.position.x<42.0 and not cues.has("solo_shaft_warn"):
 		cues["solo_shaft_warn"]=true
-		thought("solo_shaft_warn",R18n.pick("Hale 落在后面了。没北窗盯桥也没诱饵，单走主桥会被井底回声盯上。","Left Hale behind. Without north-window cover or a lure, solo-crossing will draw shaft sonar."))
+		thought("solo_shaft_warn",_with_hale_name(R18n.pick("Hale 落在后面了。没北窗盯桥也没诱饵，单走主桥会被井底回声盯上。","Left Hale behind. Without north-window cover or a lure, solo-crossing will draw shaft sonar.")))
 	if released and not collected and not cues.has("shaft_doubt") and p.x>47.2 and p.x<51.9 and aimed(Vector3(53.5,.08,10.1),8.,.90):
 		cues["shaft_doubt"]=true
 		thought("shaft_doubt",R18n.pick("前面就是琥珀桥，和 B3 试板同材质。底下十米有东西听声巡逻，压低动静。","Amber span ahead—same material as the B3 plate. Something blind is pacing ten meters below; keep quiet."))
@@ -1864,7 +1909,7 @@ func mcp_observe()->Dictionary:
 		"focus":focus(),"relay_focus":relay_focus,"prompt":prompt.text,
 		"service_caption":caption_toast.text if caption_toast.visible else "",
 		"lamp_on":lamp_on,"run_time":snappedf(run_time,.01),"hale_hold":hale_hold,
-		"pair_loud":pair_loud,"both_lamp":both_lamp,"hale_order":hale_order_text(),
+		"pair_loud":pair_loud,"both_lamp":both_lamp,"hale_order":hale_order_text(),"hale_name":hale_display_name(),
 		"mouse_captured":Input.mouse_mode==Input.MOUSE_MODE_CAPTURED,"window_focused":mouse_lifecycle.focused,
 		"hovered":str(get_viewport().gui_get_hovered_control().get_path()) if get_viewport().gui_get_hovered_control() else ""},true)
 	return state

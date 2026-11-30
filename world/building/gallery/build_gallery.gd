@@ -782,7 +782,7 @@ func _glass_exhibit(x: float) -> void:
 	put(group("Windows"), piece_root, "TimeOfDay")
 	var bay_wall: Node3D = BayWall.new()
 	at(bay_wall, Vector3(x + 1.5, 0, 21.8), PI * 0.5)
-	put(piece_root, bay_wall, "LancetBayWall")
+	put(group("Windows"), bay_wall, "LancetBayWall")
 	var bay: Node3D = LancetBay.new()
 	bay.length = 4.0
 	bay.inward = 1.0

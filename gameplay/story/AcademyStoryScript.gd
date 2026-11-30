@@ -598,16 +598,38 @@ CALL hale_block_door
 ZH 等等。门后头指不定黑得伸手不见五指，去把你床尾那盏煤油提灯拎上吧。
 EN Wait. It could be pitch dark behind that door. Go and get the kerosene lantern at the foot of your bed.
 
+CUE door_kit_reminder_both
+ON event door_try
+WHEN lamp.held AND not watch.held AND not rules.held AND not north_gate.warned
+PRIORITY 6
+BY hale
+DO north_gate.warned = true, hale.met = true
+CALL hale_block_door
+NOTE 软提醒（缺怀表与抄本）：再推一次门即可直接出发
+ZH 床头那块怀表和薄册子不带上？刚醒什么都不记得，身上多留点线索总没错。
+EN Not taking the watch and the booklet from your bedside? We woke up remembering nothing. Carrying a few more clues can't hurt.
+
 CUE door_kit_reminder
 ON event door_try
-WHEN lamp.held AND any(not watch.held | not rules.held) AND not north_gate.warned
+WHEN lamp.held AND watch.held AND not rules.held AND not north_gate.warned
 PRIORITY 5
 BY hale
 DO north_gate.warned = true, hale.met = true
 CALL hale_block_door
-NOTE 软提醒：再推一次门即可直接出发
-ZH 床头那块怀表和薄册子不带上？刚醒什么都不记得，身上多留点线索总没错。
-EN Not taking the watch and the booklet from your bedside? We woke up remembering nothing. Carrying a few more clues can't hurt.
+NOTE 软提醒（仅缺抄本）：再推一次门即可直接出发
+ZH 床头那本薄册子不带上？刚醒什么都不记得，身上多留点线索总没错。
+EN Not taking that thin booklet from your bedside? We woke up remembering nothing. Carrying a few more clues can't hurt.
+
+CUE door_kit_reminder_watch
+ON event door_try
+WHEN lamp.held AND not watch.held AND rules.held AND not north_gate.warned
+PRIORITY 5
+BY hale
+DO north_gate.warned = true, hale.met = true
+CALL hale_block_door
+NOTE 软提醒（仅缺怀表）：再推一次门即可直接出发
+ZH 床头那块怀表不带上？刚醒什么都不记得，身上留块表总没错。
+EN Not taking the pocket watch from your bedside? We woke up remembering nothing. Keeping a watch on you can't hurt.
 
 CUE door_open
 ON event door_try

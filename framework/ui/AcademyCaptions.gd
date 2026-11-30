@@ -31,9 +31,10 @@ static func reading_time(text:String)->float:
 			in_word=false
 	return clampf(1.2+units/9.,2.2,5.5)
 
-func post(id:String,speaker:String,text:String)->void:
+func post(id:String,speaker:String,text:String,speaker_key:String="")->void:
+	var key:=speaker if speaker_key.is_empty() else speaker_key
 	posted.emit(speaker,text)
-	remove_speaker(speaker)
+	remove_speaker(key)
 	var line:=Label.new()
 	line.text=text if speaker.is_empty() else "%s：%s"%[speaker,text]
 	line.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -53,7 +54,7 @@ func post(id:String,speaker:String,text:String)->void:
 		line.add_theme_constant_override("shadow_outline_size",5)
 	else:line.add_theme_stylebox_override("normal",plate)
 	add_child(line)
-	entries[speaker]={"id":id,"label":line,"remaining":reading_time(text)}
+	entries[key]={"id":id,"speaker":speaker,"label":line,"remaining":reading_time(text)}
 	_fit(line)
 
 func _fit(line:Label)->void:

@@ -51,7 +51,7 @@ func aim_player_at(view, player, pos: Vector3, look_target: Vector3) -> void:
 			var cur_pitch := cam.rotation.x
 			var delta_y := (cur_pitch - target_pitch) / 0.0022
 			player.orbit_by(Vector2(0.0, delta_y))
-	await frames(2)
+	await frames(10)
 
 func send_key(code: Key) -> void:
 	var ev := InputEventKey.new()

@@ -2330,7 +2330,7 @@ radius = 0.7
 
 [node name="TimeOfDay" type="Node3D" parent="Windows" unique_id=1779029639]
 
-[node name="LancetBayWall" type="Node3D" parent="Windows/TimeOfDay" unique_id=224551738]
+[node name="LancetBayWall" type="Node3D" parent="Windows" unique_id=224551738]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45.5, 0, 47.8)
 script = ExtResource("27_baywall")
 

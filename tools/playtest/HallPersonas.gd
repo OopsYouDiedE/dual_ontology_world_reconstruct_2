@@ -207,7 +207,7 @@ func _reader() -> void:
 	await pilot.wait(0.6)
 	pilot.want("拿怀表")
 	if await pilot.use("WakeBedside", "wake_watch"):
-		pilot.expect(["watch_take"], 1.5, "拿起怀表")
+		pilot.expect(["watch_take", "watch_take_blank"], 1.5, "拿起怀表")
 		await pilot.read()
 	pilot.want("按 T 看一眼表")
 	await pilot.tap(KEY_T, "看表")
@@ -280,7 +280,7 @@ func _rusher() -> void:
 	await wake_up()
 	pilot.want("床头的东西一把抓：连按 E")
 	if await pilot.use("WakeBedside", "wake_watch", "不看字幕"):
-		pilot.expect(["watch_take"], 1.0, "拿表")
+		pilot.expect(["watch_take", "watch_take_blank"], 1.0, "拿表")
 	await pilot.wait(0.25)
 	if await pilot.use("WakeBedside", "wake_lamp", "抢在上一句没播完时"):
 		pilot.expect(["lamp_take_reason"], 1.0, "拿灯（立刻顶掉上一句）")
@@ -288,8 +288,14 @@ func _rusher() -> void:
 	await pilot.walk_to(spot("wing_mouth"), {"sprint": true})
 	await pilot.walk_to(spot("wing_out"), {"sprint": true})
 	await pilot.walk_to(spot("north_aisle"), {"sprint": true})
+	await push_door(["door_brief"], "没和霍铎聊过 → 他拦一次，交代名字 / 失忆 / 重力 / 白雾")
+	pilot.want("他挡在门口说话：连按也推不开，等他说完")
+	await pilot.wait(1.0)
+	await pilot.tap(KEY_E, "连按")
+	pilot.expect_none(["door_kit_reminder", "door_open_warned"], 0.6, "霍铎说话时连按推不开门")
+	await pilot.wait_until(func(): return not pilot.game.dialogue_presenter.has_active_caption(), 7.0)
 	await push_door(["door_kit_reminder"], "缺抄本 → 霍铎提醒一次")
-	await pilot.wait(0.5)
+	await pilot.wait_until(func(): return not pilot.game.dialogue_presenter.has_active_caption(), 7.0)
 	pilot.want("不理提醒，再推一次")
 	await push_door(["door_open_warned"], "提醒过后再推 → 开门")
 	await finish()
@@ -367,7 +373,7 @@ func _explorer() -> void:
 	await pilot.gaze(pt("neighbor_bed"), 1.6)
 	await pilot.read()
 	if await pilot.use("WakeBedside", "wake_watch"):
-		pilot.expect(["watch_take"], 1.5)
+		pilot.expect(["watch_take", "watch_take_blank"], 1.5)
 		await pilot.read()
 	if await pilot.use("WakeBedside", "wake_rules"):
 		pilot.expect(["rules_open"], 1.5)
@@ -396,7 +402,7 @@ func _chaotic() -> void:
 		pilot.expect(["rules_open"], 1.0, "交互立刻顶掉字幕")
 	await pilot.wait(0.3)
 	if await pilot.use("WakeBedside", "wake_watch", "又打断"):
-		pilot.expect(["watch_take"], 1.0)
+		pilot.expect(["watch_take", "watch_take_blank"], 1.0)
 	pilot.want("没人在旁边也按 Q")
 	await pilot.tap(KEY_Q, "叫队友")
 	await pilot.wait(0.4)
@@ -450,7 +456,7 @@ func _idler() -> void:
 	await pilot.idle(6.0)
 	pilot.want("拿表")
 	if await pilot.use("WakeBedside", "wake_watch"):
-		pilot.expect(["watch_take"], 1.5)
+		pilot.expect(["watch_take", "watch_take_blank"], 1.5)
 		await pilot.read()
 	pilot.want("一直待在西廊，等到 03:45")
 	var eng = pilot.game._story.engine

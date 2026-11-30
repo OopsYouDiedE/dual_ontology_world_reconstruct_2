@@ -1053,12 +1053,28 @@ func _hale_gesture() -> void:
 			ap.play(&"signal", 0.25)
 
 var _door_blocked := false
+## Scene time (story.scene_s) of Hale's last bar at the door. He stands in the door frame while
+## he speaks: pushes are ignored for DOOR_BLOCK_HOLD s, then for as long as his line is still on
+## screen (at most DOOR_BLOCK_MAX s), so a quick double-tap cannot skip what he says.
+var _door_block_at := -100.0
+const DOOR_BLOCK_HOLD := 1.5
+const DOOR_BLOCK_MAX := 6.0
 
-## Pushing the north door: the script decides (no lantern → Hale stops you; watch or booklet
-## left behind → one soft reminder; otherwise it opens).
+func _door_held() -> bool:
+	if not _story.active:
+		return false
+	var since := float(_story.var_of("story.scene_s")) - _door_block_at
+	if since < DOOR_BLOCK_HOLD:
+		return true
+	return since < DOOR_BLOCK_MAX and is_instance_valid(dialogue_presenter) and dialogue_presenter.has_active_caption()
+
+## Pushing the north door: the script decides (no lantern → Hale stops you; never talked to him
+## → he briefs you once; watch or booklet left behind → one soft reminder; otherwise it opens).
 func _attempt_north_door() -> void:
 	if first_returned or phase != "camp":
 		_depart_first()
+		return
+	if _door_held():
 		return
 	_door_blocked = false
 	_story_interact_event("door_try")
@@ -1075,6 +1091,7 @@ func _on_story_hook(name: String, _cue_id: String) -> void:
 			_hale_gesture()
 		"hale_block_door":
 			_door_blocked = true
+			_door_block_at = float(_story.var_of("story.scene_s"))
 		"start_timing":
 			_start_pendulum_timing()
 		"open_handbook":

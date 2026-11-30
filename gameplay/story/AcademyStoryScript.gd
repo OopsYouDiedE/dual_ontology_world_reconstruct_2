@@ -133,7 +133,7 @@ EN ...Where am I?
 
 CUE wake_memory
 ON tick
-WHEN any(player.awake_s >= 4.5 | rules.read | hale.asked_name)
+WHEN any(player.awake_s >= 4.5 | rules.read | hale.asked_name) AND not player.amnesia
 BY thought
 DO player.amnesia = true
 NOTE 自由活动约四五秒后；翻过抄本或被霍铎反问“你是谁”则提前
@@ -213,6 +213,16 @@ BY thought
 DO watch.held = true
 ZH {clock_zh}，怀表正常工作，说明两天之内有人上了发条。
 EN {clock_en}, and the watch is running—someone wound it within the last two days.
+
+CUE watch_take_blank
+ON interact watch
+WHEN not watch.held AND not player.amnesia
+PRIORITY 1
+BY thought
+DO watch.held = true, player.amnesia = true
+NOTE 抢在“记忆空白”那句之前拿表（速通一直按 E，被动台词排不上）：看表时顺带意识到失忆
+ZH {clock_zh}，表还在走，两天之内有人上过发条……可我昨晚睡在哪来着？想不起来。
+EN {clock_en}, and the watch is still running—someone wound it within two days... but where did I sleep last night? I can't remember.
 
 CUE watch_check
 ON interact watch_check
@@ -609,6 +619,28 @@ CALL hale_block_door
 ZH 等等。门后头指不定黑得伸手不见五指，去把你床尾那盏煤油提灯拎上吧。
 EN Wait. It could be pitch dark behind that door. Go and get the kerosene lantern at the foot of your bed.
 
+CUE door_brief
+ON event door_try
+WHEN lamp.held AND not player.knows_gravity AND not hale.named
+PRIORITY 8
+BY hale
+DO hale.met = true, hale.named = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
+CALL hale_block_door, hale_join
+NOTE 速通兜底：没和霍铎聊过就推门，他拦一次，一句话交代名字、同样失忆、摆慢且绕开中心（重力异常）、门缝白雾；再推即走（缺东西时仍会再提醒一次）。只差亲手掐摆
+ZH 等等，先听我说两句。我叫霍铎，就睡在你隔壁，怎么到这儿的我也想不起来。中间那根傅科摆变慢了，还绕开正中——这里的重力不对劲，你走路发飘不是宿醉。门缝底下在渗带海盐味的白雾，小心点，我跟你一起走。
+EN Wait—hear me out first. I'm Hale. I was in the cot next to yours, and I can't remember how I got here either. That pendulum in the middle has slowed down and keeps missing the centre—gravity in here is off; that light feeling isn't a hangover. Mist that smells of sea salt is seeping under this door. Careful. I'm coming with you.
+
+CUE door_brief_named
+ON event door_try
+WHEN lamp.held AND not player.knows_gravity AND hale.named
+PRIORITY 8
+BY hale
+DO hale.met = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
+CALL hale_block_door, hale_join
+NOTE 同上（已报过名字）
+ZH 等等，出门前你得知道：中间那根傅科摆变慢了，还绕开正中——这里的重力不对劲，你走路发飘不是宿醉。我也想不起来是怎么到这儿的。门缝底下在渗带海盐味的白雾，小心点，我跟你一起走。
+EN Wait—before we go, you should know: that pendulum in the middle has slowed down and keeps missing the centre—gravity in here is off; that light feeling isn't a hangover. I can't remember how I got here either. Mist that smells of sea salt is seeping under this door. Careful. I'm coming with you.
+
 CUE door_kit_reminder_both
 ON event door_try
 WHEN lamp.held AND not watch.held AND not rules.held AND not north_gate.warned
@@ -644,13 +676,14 @@ EN Not taking the pocket watch from your bedside? We woke up remembering nothing
 
 CUE door_open
 ON event door_try
-WHEN lamp.held AND watch.held AND rules.held
+WHEN lamp.held AND watch.held AND rules.held AND player.knows_gravity
 REPEAT
+NOTE 不知道重力异常时，霍铎先拦下交代（door_brief）
 CALL open_north_door
 
 CUE door_open_warned
 ON event door_try
-WHEN lamp.held AND north_gate.warned AND any(not watch.held | not rules.held)
+WHEN lamp.held AND north_gate.warned AND any(not watch.held | not rules.held) AND player.knows_gravity
 REPEAT
 CALL open_north_door
 

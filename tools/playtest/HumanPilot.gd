@@ -101,6 +101,8 @@ func setup(host: Node, persona: Dictionary, seed_value: int) -> void:
 	_fired_seen = game._story.engine.state.fired.duplicate()
 	_vars_seen = game._story.engine.state.vars.duplicate()
 	_build_nav()
+	if not observer:
+		rv.click_to_look_hint = false
 
 func _process(dt: float) -> void:
 	t += dt
@@ -361,8 +363,10 @@ func _drive_eyes(dt: float) -> void:
 	if not walk_view:
 		_sac = {}
 		return
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Never grab the desktop mouse: the view is turned directly (the same orbit_by a captured
+	# mouse would drive), so the person at the computer keeps their cursor during a recording.
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var base := _aim_base()
 	var desired := base
 	if not _sac.is_empty():
@@ -399,13 +403,7 @@ func _drive_eyes(dt: float) -> void:
 	mouse_px = lerpf(mouse_px, rel.length() / maxf(dt, 0.001), 0.25)
 	if rel.length_squared() < 0.0004:
 		return
-	var ev := InputEventMouseMotion.new()
-	ev.relative = rel
-	ev.screen_relative = rel
-	ev.position = get_viewport().get_visible_rect().size * 0.5
-	Input.parse_input_event(ev)
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		player.orbit_by(rel)  # window not focused: same call the captured mouse would make
+	player.orbit_by(rel)
 
 # ── hands ─────────────────────────────────────────────────────────────────────
 

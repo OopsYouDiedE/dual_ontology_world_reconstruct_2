@@ -74,12 +74,21 @@ func _initialize() -> void:
 			max_seconds = 1800.0
 		auto_accept_quit = false
 		root.close_requested.connect(func() -> void: _closing = true)
+	elif DisplayServer.get_name() != "headless":
+		_hands_off_window()
 	_wall_deadline = Time.get_ticks_msec() + int((max_seconds * 3.0 + 120.0) * 1000.0)
 	if not human and not Personas.PROFILES.has(persona):
 		push_error("unknown persona %s (have %s)" % [persona, str(Personas.PROFILES.keys())])
 		quit(2)
 		return
 	run.call_deferred()
+
+## An automated recording plays in a window that never takes the person's mouse or keyboard:
+## no focus, and clicks fall through to whatever is behind it (Movie Maker still renders it).
+func _hands_off_window() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
+	DisplayServer.window_set_mouse_passthrough(PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(0, 1)]))
 
 func run() -> void:
 	game = RunScene.instantiate()

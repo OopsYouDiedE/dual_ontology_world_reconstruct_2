@@ -208,5 +208,37 @@ func _initialize() -> void:
 	check(ids(solo.fire("event", "timing_success")) == ["timing_done"], "solo: three good beats confirm gravity anomaly")
 	check(bool(solo.get_var("player.knows_gravity")) and not bool(solo.get_var("hale.offered_test")), "solo: knows_gravity set by self-timing without Hale")
 
+	# Speedrun: E on everything at the bedside, straight past Hale to the door. Every passive line
+	# (blank memory, light feet, church) is crowded out, so the critical path must carry the facts.
+	var rush := StoryScript.engine()
+	rush.load_scene("public_hall", true)
+	rush.fire("event", "wake")
+	var rw := rush.fire("interact", "watch")
+	check(ids(rw) == ["watch_take_blank"] and "想不起来" in rw[0].text, "speedrun: grabbing the watch before the blank-memory beat realises the amnesia on the spot")
+	check(ids(rush.fire("interact", "rules")) == ["rules_open"] and ids(rush.fire("interact", "lamp")) == ["lamp_take_reason"], "speedrun: booklet, then the lamp rules out a kidnapping")
+	rush.set_var("player.left_wing", true)
+	check(rush.fire("enter", "left_wing", true).is_empty(), "speedrun: the church line is crowded out by the busy caption bar")
+	check(ids(rush.fire("interact", "hale")) == ["hale_greet_kit"], "speedrun: a quick hello")
+	var rush_hooks: Array = []
+	rush.hook.connect(func(n, _c): rush_hooks.append(n))
+	var brief := rush.fire("event", "door_try")
+	check(ids(brief) == ["door_brief"] and rush_hooks.has("hale_block_door") and not rush_hooks.has("open_north_door"),
+		"speedrun: Hale stops the first push and briefs (%s)" % str(ids(brief)))
+	check(brief[0].speaker == "霍铎" and "霍铎" in brief[0].text and "重力" in brief[0].text and "白雾" in brief[0].text and "想不起来" in brief[0].text,
+		"the brief names him, the gravity, the mist and the shared blank memory")
+	for k in ["hale.named", "player.knows_gravity", "player.woozy", "player.amnesia", "north_gate.seen", "hale.offered_test"]:
+		check(bool(rush.get_var(k)), "speedrun knows %s at the door" % k)
+	check(not bool(rush.get_var("pendulum.timed")), "…all but having timed the pendulum personally")
+	rush_hooks.clear()
+	rush.fire("event", "door_try")
+	check(rush_hooks == ["open_north_door"], "pushing again opens the door (%s)" % str(rush_hooks))
+	check(run(rush, 10.0).is_empty(), "no stale blank-memory / light-feet thought after the brief")
+	var named := fresh()
+	named.fire("event", "wake")
+	named.fire("interact", "lamp")
+	named.fire("enter", "nave")
+	named.choose("ask_who")
+	check(ids(named.fire("event", "door_try")) == ["door_brief_named"], "already named: the brief skips the introduction")
+
 	print("STORY_SCRIPT_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

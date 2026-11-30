@@ -497,7 +497,7 @@ func _update_prompt() -> void:
 			_prompt.text = ("E · %s %s" if campaign_view else "E / A / Click · %s %s") % [verb, target.label] if _can_interact else approach + target.label
 			if expedition_view and not _can_interact and _flat_distance(target.position) > APPROACH_HINT:
 				_prompt.text = ""
-	if expedition_view and not _modal and not _plan_open and is_instance_valid(_player) and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if click_to_look_hint and expedition_view and not _modal and not _plan_open and is_instance_valid(_player) and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		_prompt.text = R18n.pick("点击画面控制视角  ·  WASD 移动", "Click to look  ·  WASD to move") + ("\n" + _prompt.text if not _prompt.text.is_empty() else "")
 	if is_instance_valid(_crosshair):
 		_crosshair.queue_redraw()
@@ -680,6 +680,10 @@ func set_modal(active: bool) -> void:
 	if is_instance_valid(_crosshair):
 		_crosshair.visible = not _modal and not _plan_open and not _cinematic
 		_crosshair.queue_redraw()
+
+## Show "click to look" while the mouse is free. Off when something else turns the view
+## (an automated playtest driving orbit_by without capturing the desktop mouse).
+var click_to_look_hint := true
 
 func is_walking_view() -> bool:
 	return not _plan_open and not _modal and is_instance_valid(_player)

@@ -2,7 +2,7 @@
 class_name GothicHallPiece3D
 extends "res://world/structure/StructurePiece3D.gd"
 ## Shared base of the Public Hall's editable Gothic components (vault, piers, lancet bays,
-## gables, oculi, arcades, paving, lamps, furniture…). Each component builds its own
+## gables, arcades, triforium, clerestory, aisle walls, paving, lamps, furniture…). Each component builds its own
 ## geometry from its exported parameters, in its own local space, with the helper code
 ## and the locked Hall 04 palette below; move it with the gizmo, tune it in the Inspector.
 ##
@@ -20,13 +20,27 @@ const LANCET_TEX := "res://assets/textures/stained_glass/lancet_register.png"
 const ROSE_NORTH_TEX := "res://assets/textures/stained_glass/rose_register.png"
 const ROSE_SOUTH_TEX := "res://assets/textures/stained_glass/rose_botanical.png"
 
-const SPRING_H := 6.00
-const ARCADE_INSET := 0.30
-const PIER_INSET := 0.29
-const CROWN_RISE := 6.60
+## Nave elevation (metres, floor = 0). Bay 4.00 m; clustered piers 0.72 m (base 0.86 m).
+## Arcade 0 → 5.60 (pier capital 3.40, arch crown 5.25, ring 0.35), triforium 5.60 → 7.70,
+## clerestory 7.70 → 10.60; the vault springs at 8.20 and rises 4.40 to 12.60.
+const SPRING_H := 8.20
+const PIER_INSET := 0.14
+const CROWN_RISE := 4.40
 const CROWN_H := SPRING_H + CROWN_RISE
-const ARCADE_SPRING := 2.85
-const ARCADE_RISE := 1.80
+const ARCADE_SPRING := 3.40
+const ARCADE_RISE := 1.85
+const TRIFORIUM_H := 5.60
+const CLERESTORY_H := 7.70
+## Wall ribs over the clerestory reach this share of the vault rise.
+const LUNETTE := 0.65
+## Nave arcade wall: half its thickness, centred on the pier line.
+const NAVE_WALL_HALF := 0.28
+## Side aisle: vault springing and rise (crown 5.10), outer wall thickness.
+const AISLE_SPRING := 3.40
+const AISLE_RISE := 1.70
+const AISLE_WALL := 0.85
+## Heights the older pieces (wings, gallery samples) were designed for.
+const LEGACY_SPRING := 6.00
 const WING_SPRING := 2.58
 const WING_ROOF := 5.20
 
@@ -116,6 +130,7 @@ static func mat(key: String) -> Material:
 		"rib": m = _finish("8a96a6", 0.80, 0.025, false, false, 0.04, {"pale_wash": 0.13})
 		"vault": m = _finish("3a4554", 0.92, 0.035, false, false, 0.06, {"pale_wash": 0.10})
 		"plinth": m = _finish("333b46", 0.86, 0.03, false, false, 0.02)
+		"marble": m = _finish("262c35", 0.34, 0.05, false, false, 0.0, {"pale_wash": 0.05})
 		"wood": m = _finish("3f2b1f", 0.76, 0.06, true, false, 0.0)
 		"runner": m = _finish("ca9857", 0.92, 0.05, false, true, 0.0, {"emission_gain": 0.18})
 		"lead": m = _finish("1f242b", 0.70, 0.03, false, false, 0.0)
@@ -338,9 +353,78 @@ static func yz_ring(x: float, c: Vector2, r: float, steps := 24) -> PackedVector
 		pts.append(Vector3(x, c.y + sin(a) * r, c.x + cos(a) * r))
 	return pts
 
-static func vault_height(nx: float, nz: float) -> float:
-	var transverse := pointed_arch_y(nx)
-	return SPRING_H + transverse + 0.42 * maxf(0, pointed_arch_y(nz) - transverse)
+## Normalised pointed-arch profile: 1 at the crown, 0 at the springing.
+static func arch_shape(x_norm: float) -> float:
+	return pointed_arch_y(x_norm) / CROWN_RISE
+
+## Height of a quadripartite vault at normalised (nx across, nz along the bay), with the wall
+## ribs over the side walls rising `lunette` of the full rise.
+static func vault_height(nx: float, nz: float, spring := SPRING_H, rise := CROWN_RISE, lunette := LUNETTE) -> float:
+	var transverse := arch_shape(nx)
+	return spring + rise * (transverse + lunette * maxf(0, arch_shape(nz) - transverse))
+
+## Wall face in the local YZ plane at depth x, from y0 to y1 over z0..z1, with holes. Each hole:
+## {"z0", "z1", "bottom": float, "top": Callable(z) -> float}. Double-sided.
+static func holed_face(st: SurfaceTool, x: float, z0: float, z1: float, y0: float, y1: float, holes: Array) -> void:
+	var cuts := [z0, z1]
+	for h: Dictionary in holes:
+		cuts.append(h.z0); cuts.append(h.z1)
+		var n := maxi(2, ceili((float(h.z1) - float(h.z0)) / 0.06))
+		for i in range(1, n):
+			cuts.append(lerpf(h.z0, h.z1, float(i) / n))
+	cuts.sort()
+	for i in range(1, cuts.size()):
+		var za: float = cuts[i - 1]
+		var zb: float = cuts[i]
+		if zb - za < 1e-4 or za < z0 - 1e-4 or zb > z1 + 1e-4:
+			continue
+		var zm := (za + zb) * 0.5
+		var hole: Dictionary = {}
+		for h: Dictionary in holes:
+			if zm > float(h.z0) and zm < float(h.z1):
+				hole = h
+				break
+		if hole.is_empty():
+			_yz_quad(st, x, za, zb, y0, y0, y1, y1)
+		else:
+			var b: float = hole.bottom
+			var ta: float = hole.top.call(za)
+			var tb: float = hole.top.call(zb)
+			if b > y0:
+				_yz_quad(st, x, za, zb, y0, y0, b, b)
+			if ta < y1 or tb < y1:
+				_yz_quad(st, x, za, zb, minf(ta, y1), minf(tb, y1), y1, y1)
+
+## Double-sided quad in the YZ plane between z = za and zb, bottom ya0/yb0, top ya1/yb1.
+static func _yz_quad(st: SurfaceTool, x: float, za: float, zb: float, ya0: float, yb0: float, ya1: float, yb1: float) -> void:
+	var a := Vector3(x, ya0, za); var b := Vector3(x, yb0, zb)
+	var c := Vector3(x, yb1, zb); var d := Vector3(x, ya1, za)
+	_add_quad(st, a, b, c, d); _add_quad(st, d, c, b, a)
+
+## Reveal joining two outlines (same point count) at depths x0 and x1; `closed` also joins
+## the last point back to the first (the sill of an arch_outline). Double-sided.
+static func reveal(st: SurfaceTool, inner: PackedVector2Array, x0: float, outer: PackedVector2Array, x1: float, closed := true) -> void:
+	if closed:
+		inner = inner.duplicate(); inner.append(inner[0])
+		outer = outer.duplicate(); outer.append(outer[0])
+	for i in range(1, inner.size()):
+		var a := Vector3(x0, inner[i - 1].y, inner[i - 1].x); var b := Vector3(x0, inner[i].y, inner[i].x)
+		var c := Vector3(x1, outer[i].y, outer[i].x); var d := Vector3(x1, outer[i - 1].y, outer[i - 1].x)
+		_add_quad(st, a, b, c, d); _add_quad(st, d, c, b, a)
+
+## Outline (z, y) of a pointed opening: up the left jamb, over the arch, down the right jamb.
+static func arch_outline(cz: float, half: float, sill: float, spring: float, rise: float, steps := 16) -> PackedVector2Array:
+	var out := PackedVector2Array([Vector2(cz - half, sill)])
+	for i in steps + 1:
+		var dz := lerpf(-half, half, float(i) / steps)
+		out.append(Vector2(cz + dz, arch_y(dz, half, spring, rise)))
+	out.append(Vector2(cz + half, sill))
+	return out
+
+## Hole description for holed_face() matching arch_outline().
+static func arch_hole(cz: float, half: float, sill: float, spring: float, rise: float) -> Dictionary:
+	return {"z0": cz - half, "z1": cz + half, "bottom": sill,
+		"top": func(z: float) -> float: return arch_y(clampf(z - cz, -half, half), half, spring, rise)}
 
 func _make_stained_glass_mat(tex: Texture2D, fallback: Color, emit_gain: float) -> ShaderMaterial:
 	var m := ShaderMaterial.new()

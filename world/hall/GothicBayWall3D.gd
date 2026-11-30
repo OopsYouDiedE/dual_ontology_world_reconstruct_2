@@ -14,7 +14,7 @@ const DADO_H := 1.38
 @export var inward := 1.0:
 	set(v): inward = v; changed()
 ## Height of the cornice (top of the stone wall).
-@export var top := SPRING_H + 0.15:
+@export var top := LEGACY_SPRING + 0.15:
 	set(v): top = v; changed()
 
 func shape_key() -> Array: return [length]

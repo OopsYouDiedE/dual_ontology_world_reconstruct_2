@@ -22,20 +22,20 @@ func _build() -> void:
 	var pts := PackedVector3Array()
 	for i in 25:
 		var u := (i - 12.0) / 12.0
-		var p := Vector3(x, ARCADE_SPRING + ARCADE_RISE * pointed_arch_y(u) / CROWN_RISE, cz + u * ((z1 - z0) * 0.5 - 0.42))
+		var p := Vector3(x, 2.85 + 1.80 * arch_shape(u), cz + u * ((z1 - z0) * 0.5 - 0.42))
 		if i > 0:
 			var last := pts[i - 1]
-			var top := Vector3(x, SPRING_H + 0.05, p.z)
+			var top := Vector3(x, LEGACY_SPRING + 0.05, p.z)
 			var prev := Vector3(x, top.y, last.z)
 			_add_quad(stone, last, p, top, prev)
 			_add_quad(stone, prev, top, p, last)
 		pts.append(p)
 	for end_sign: float in [-1, 1]:
 		var edge := cz + end_sign * ((z1 - z0) * 0.5 - 0.42)
-		var cheek := Vector3(x - inward * 0.13, SPRING_H * 0.5, edge + end_sign * 0.21)
-		_box(self, cheek, Vector3(0.36, SPRING_H, 0.42), mat("wall"))
-		_reserve_station(cheek * Vector3(1, 0, 1), Vector2(0.36, 0.42), SPRING_H)
-		_box(self, Vector3(x + inward * 0.06, ARCADE_SPRING * 0.5, edge), Vector3(0.24, ARCADE_SPRING, 0.18), mat("rib"))
+		var cheek := Vector3(x - inward * 0.13, LEGACY_SPRING * 0.5, edge + end_sign * 0.21)
+		_box(self, cheek, Vector3(0.36, LEGACY_SPRING, 0.42), mat("wall"))
+		_reserve_station(cheek * Vector3(1, 0, 1), Vector2(0.36, 0.42), LEGACY_SPRING)
+		_box(self, Vector3(x + inward * 0.06, 1.425, edge), Vector3(0.24, 2.85, 0.18), mat("rib"))
 	var soffit := SurfaceTool.new(); soffit.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var depth := Vector3(-inward * 0.34, 0, 0)
 	for i in range(1, pts.size()):

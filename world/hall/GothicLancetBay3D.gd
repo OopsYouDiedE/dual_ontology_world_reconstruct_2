@@ -18,7 +18,7 @@ const DADO_H := 1.38
 @export_range(0, 3) var variant := 0:
 	set(v): variant = v; changed()
 ## Sill to cornice.
-@export var height := SPRING_H + 0.15 - DADO_H:
+@export var height := LEGACY_SPRING + 0.15 - DADO_H:
 	set(v): height = v; changed()
 @export var glass_texture: Texture2D:
 	set(v): glass_texture = v; changed()
@@ -28,12 +28,32 @@ func plan_outline() -> PackedVector2Array:
 	var half := (length - 0.72) * 0.5 + 0.08
 	return _rect_outline(Rect2(-0.1, -half, 0.2, half * 2.0))
 
+## Head of one light at light-local z (same curve the glass and frame follow).
+static func light_head(lz: float, lhw: float, h: float) -> float:
+	var spring_y := h * 0.62
+	var peak_y := h - 0.18
+	var denom := sqrt(1.0 - pow(0.35 / 1.35, 2.0))
+	var u := (clampf(absf(lz), 0.0, lhw) / lhw + 0.35) / 1.35
+	return spring_y + (peak_y - spring_y) * sqrt(maxf(0.0, 1.0 - u * u)) / denom
+
+## The two lights as holes for GothicHallPiece3D.holed_face(): z about the bay centre, y
+## above the sill, for a window of this `length` and `height`.
+static func light_holes(bay_length: float, h: float) -> Array:
+	var l_span := (bay_length - 0.72) * 0.5
+	var lhw := l_span * 0.44
+	var out: Array = []
+	for k in 2:
+		var lcz := (-0.5 if k == 0 else 0.5) * (l_span + 0.16)
+		out.append({"z0": lcz - lhw, "z1": lcz + lhw, "bottom": 0.04,
+			"top": func(z: float) -> float: return light_head(z - lcz, lhw, h)})
+	return out
+
 func _build() -> void:
 	var tex := glass_texture if glass_texture else load_texture(LANCET_TEX)
 	var ix := inward
 	var bay_w := length
 	var h := height
-	var long_window := DADO_H + h >= SPRING_H
+	var long_window := DADO_H + h >= LEGACY_SPRING
 	_box(self, Vector3(ix * 0.04, h * 0.5, 0), Vector3(0.16, h, 0.16), mat("rib"))
 	var l_span := (bay_w - 0.72) * 0.5
 	var lhw := l_span * 0.44

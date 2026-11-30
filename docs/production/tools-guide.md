@@ -92,7 +92,7 @@ python tools/inspect_level.py --scene r01
 
 | 分组 | 构件（`world/hall/`） | 可调参数举例 |
 |---|---|---|
-| `Nave` | `GothicVault3D` 拱顶、`GothicPier3D` 束柱 ×12、`GothicBayWall3D` 开间墙（墙裙、石墙、檐口）、`GothicLancetBay3D` 尖券窗（原点在窗台中心）、`GothicNaveArcade3D` 主拱（侧墙三层立面的下层，原点在开间起点的墙线地面）、`GothicTriforium3D` 楼廊（中层，原点在楼廊窗台、开间中心）、`GothicClerestory3D` 高侧三联窗（上层，原点同上）、`GothicBlindArcade3D` 盲拱廊（两端山墙）、`GothicEndWall3D` 端墙（墙裙与束带）、`GothicPortal3D` 门廊、`GothicGableWall3D` 山花、`GothicRoseWindow3D` 玫瑰窗 | 尺寸、开间数、朝向、彩窗贴图与分格、檐口高度、窗高；门廊、玫瑰窗直接移动节点 |
+| `Nave` | 三层立面，开间 4.00 m × 5：`GothicPier3D` 束柱 ×12（径 0.72 m，深色大理石柱身，柱头 3.40 m，附墙细柱升到 8.20 m）、`GothicNaveArcade3D` 主拱（0–5.60 m，净跨 3.28 m，拱尖 5.25 m，原点在开间起点的柱心线地面）、`GothicTriforium3D` 楼廊（5.60–7.70 m，两组双联小拱 + 四叶饰，原点在楼廊窗台的开间中心）、`GothicClerestory3D` 高侧三联窗（7.70–10.60 m，窗花靠外、墙内斜面窗洞，原点同上）、`GothicVault3D` 四分肋拱顶（中殿 8.20 → 12.60 m；侧廊 3.40 → 5.10 m，同一个类换参数）、`Aisles` 侧廊：`GothicAisleWall3D` 外墙（厚 0.85 m，护墙板 1.40 m，每跨选窗 / 门 / 实墙）+ `GothicLancetBay3D` 双联彩窗（窗台 1.50 m，装在外侧）、`GothicEndWall3D` 端墙、`GothicPortal3D` 门廊、`GothicGableWall3D` 山花、`GothicRoseWindow3D` 玫瑰窗、`GothicBlindArcade3D` 端墙盲拱廊 | 尺寸、开间数、朝向、标高、彩窗贴图与分格、开口类型；两翼（宿舍、食堂）在侧廊外，经 1.8 m 拱门进出 |
 | `Floor` | `NavePaving3D` 分格石带、`HallRug3D` 走道与地毯 | 尺寸、避让区、厚度、包边材质 |
 | `FoucaultPendulum` | `FoucaultPendulum3D`（含地面刻度盘） | 悬挂高度、刻度盘格数、是否漂移、编辑器里预览摆动 |
 | `Lighting` | `HallLantern3D` 吊灯、`HallFloorLamp3D` 落地灯、`HallLight3D` 光池 / 日光补光 / 常亮补光 | 亮度、范围、白天/夜晚亮度 |

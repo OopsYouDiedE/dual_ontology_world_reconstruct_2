@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://world/hall/GothicNaveArcade3D.gd" id="95_arcade"]
 [ext_resource type="Script" path="res://world/hall/GothicTriforium3D.gd" id="96_triforium"]
 [ext_resource type="Script" path="res://world/hall/GothicClerestory3D.gd" id="97_clerestory"]
+[ext_resource type="Script" path="res://world/hall/GothicAisleWall3D.gd" id="98_aislewall"]
 
 [node name="PublicNaveStructure" type="Node3D" unique_id=1653842335]
 script = ExtResource("1_t3fxe")
@@ -36,126 +37,36 @@ room_label = "Public Nave"
 
 [node name="Floors" type="Node3D" parent="." unique_id=365532763]
 
-[node name="Floor_11_5" type="Node3D" parent="Floors" unique_id=271504644]
+[node name="Floor_8_5" type="Node3D" parent="Floors" unique_id=271504644]
 script = ExtResource("2_vbgbr")
-polygon = PackedVector2Array(11, 5, 21, 5, 21, 25, 11, 25)
+polygon = PackedVector2Array(8, 5, 24, 5, 24, 25, 8, 25)
 floor_thickness = 0.15
 show_grid = false
 
-[node name="Floor_6_13" type="Node3D" parent="Floors" unique_id=325588471]
+[node name="Floor_2_13" type="Node3D" parent="Floors" unique_id=325588471]
 script = ExtResource("2_vbgbr")
-polygon = PackedVector2Array(6, 13, 11, 13, 11, 21, 6, 21)
+polygon = PackedVector2Array(2, 13, 7, 13, 7, 14, 8, 14, 8, 16, 7, 16, 7, 21, 2, 21)
 floor_thickness = 0.15
 show_grid = false
 
-[node name="Floor_21_13" type="Node3D" parent="Floors" unique_id=1710550181]
+[node name="Floor_24_13" type="Node3D" parent="Floors" unique_id=1710550181]
 script = ExtResource("2_vbgbr")
-polygon = PackedVector2Array(21, 13, 26, 13, 26, 21, 21, 21)
+polygon = PackedVector2Array(25, 13, 30, 13, 30, 21, 25, 21, 25, 16, 24, 16, 24, 14, 25, 14)
 floor_thickness = 0.15
 show_grid = false
 
 [node name="Walls" type="Node3D" parent="." unique_id=1090326008]
 
-[node name="Wall_11_7_11_8" type="Node3D" parent="Walls" unique_id=1126785443]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 7)
+[node name="Wall_8_5_12_5" type="Node3D" parent="Walls" unique_id=83142509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 0.12,
-"to": 0.88,
-"top": 2.2
-}])
-
-[node name="Wall_21_7_21_8" type="Node3D" parent="Walls" unique_id=1864697904]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 7)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 0.12,
-"to": 0.88,
-"top": 2.2
-}])
-
-[node name="Wall_11_11_11_12" type="Node3D" parent="Walls" unique_id=722637064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 11)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 0.12,
-"to": 0.88,
-"top": 2.2
-}])
-
-[node name="Wall_21_11_21_12" type="Node3D" parent="Walls" unique_id=1227374740]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 11)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 0.12,
-"to": 0.88,
-"top": 2.2
-}])
-
-[node name="Wall_11_23_11_24" type="Node3D" parent="Walls" unique_id=1792841355]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 23)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 0.12,
-"to": 0.88,
-"top": 2.2
-}])
-
-[node name="Wall_21_23_21_24" type="Node3D" parent="Walls" unique_id=792891837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 23)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 0.12,
-"to": 0.88,
-"top": 2.2
-}])
-
-[node name="Wall_11_5_12_5" type="Node3D" parent="Walls" unique_id=1944525640]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 5)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(1, 0, 0)
+end_point = Vector3(4, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_13_5_19_5" type="Node3D" parent="Walls" unique_id=512334503]
+[node name="Wall_13_5_19_5" type="Node3D" parent="Walls" unique_id=1376409009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 5)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(6, 0, 0)
@@ -164,26 +75,8 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_20_5_21_5" type="Node3D" parent="Walls" unique_id=1066619220]
+[node name="Wall_20_5_24_5" type="Node3D" parent="Walls" unique_id=233912062]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 5)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(1, 0, 0)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_11_25_16_25" type="Node3D" parent="Walls" unique_id=1681230412]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 25)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(5, 0, 0)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_17_25_21_25" type="Node3D" parent="Walls" unique_id=764294478]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 25)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(4, 0, 0)
 wall_height = 2.75
@@ -191,62 +84,26 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_6_13_11_13" type="Node3D" parent="Walls" unique_id=1151908358]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 13)
+[node name="Wall_8_25_16_25" type="Node3D" parent="Walls" unique_id=594330627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 25)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(5, 0, 0)
+end_point = Vector3(8, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_6_17_8_17" type="Node3D" parent="Walls" unique_id=22716980]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 17)
+[node name="Wall_17_25_24_25" type="Node3D" parent="Walls" unique_id=728964484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 25)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(2, 0, 0)
+end_point = Vector3(7, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_6_21_11_21" type="Node3D" parent="Walls" unique_id=244429091]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 21)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(5, 0, 0)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_21_13_26_13" type="Node3D" parent="Walls" unique_id=1908969331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 13)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(5, 0, 0)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_21_21_26_21" type="Node3D" parent="Walls" unique_id=807365246]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 21)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(5, 0, 0)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_24_17_26_17" type="Node3D" parent="Walls" unique_id=227813395]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 17)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(2, 0, 0)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_11_5_11_7" type="Node3D" parent="Walls" unique_id=1525216779]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 5)
+[node name="Wall_8_5_8_7" type="Node3D" parent="Walls" unique_id=801478576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 2)
 wall_height = 2.75
@@ -254,17 +111,23 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_21_5_21_7" type="Node3D" parent="Walls" unique_id=1127440742]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 5)
+[node name="Wall_8_7_8_8" type="Node3D" parent="Walls" unique_id=1252937171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 7)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 2)
+end_point = Vector3(0, 0, 1)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 0.12,
+"to": 0.88,
+"top": 2.2
+}])
 
-[node name="Wall_11_8_11_11" type="Node3D" parent="Walls" unique_id=1690353668]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 8)
+[node name="Wall_8_8_8_11" type="Node3D" parent="Walls" unique_id=1320694950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 8)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 3)
 wall_height = 2.75
@@ -272,8 +135,161 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_21_8_21_11" type="Node3D" parent="Walls" unique_id=97043056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 8)
+[node name="Wall_8_11_8_12" type="Node3D" parent="Walls" unique_id=507634334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 11)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 1)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 0.12,
+"to": 0.88,
+"top": 2.2
+}])
+
+[node name="Wall_8_12_8_14" type="Node3D" parent="Walls" unique_id=429986920]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 12)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 2)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_8_16_8_23" type="Node3D" parent="Walls" unique_id=260830238]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 16)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 7)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_8_23_8_24" type="Node3D" parent="Walls" unique_id=1141470308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 23)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 1)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 0.12,
+"to": 0.88,
+"top": 2.2
+}])
+
+[node name="Wall_8_24_8_25" type="Node3D" parent="Walls" unique_id=587661301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 24)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 1)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_2_13_7_13" type="Node3D" parent="Walls" unique_id=1391502119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 13)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(5, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_2_21_7_21" type="Node3D" parent="Walls" unique_id=921614496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 21)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(5, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_2_13_2_21" type="Node3D" parent="Walls" unique_id=1407600366]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 13)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 8)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_2_17_4_17" type="Node3D" parent="Walls" unique_id=1298894118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 17)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(2, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_7_13_7_14" type="Node3D" parent="Walls" unique_id=1085010736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 13)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 1)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_7_16_7_21" type="Node3D" parent="Walls" unique_id=349349962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 16)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 5)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_7_14_8_14" type="Node3D" parent="Walls" unique_id=375124993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 14)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(1, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_7_16_8_16" type="Node3D" parent="Walls" unique_id=885526465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 16)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(1, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_24_5_24_7" type="Node3D" parent="Walls" unique_id=897587437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 5)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 2)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_24_7_24_8" type="Node3D" parent="Walls" unique_id=1723605719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 7)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 1)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 0.12,
+"to": 0.88,
+"top": 2.2
+}])
+
+[node name="Wall_24_8_24_11" type="Node3D" parent="Walls" unique_id=699967900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 8)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 3)
 wall_height = 2.75
@@ -281,26 +297,23 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_11_12_11_13" type="Node3D" parent="Walls" unique_id=1747173745]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 12)
+[node name="Wall_24_11_24_12" type="Node3D" parent="Walls" unique_id=2006076919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 11)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 1)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 0.12,
+"to": 0.88,
+"top": 2.2
+}])
 
-[node name="Wall_21_12_21_13" type="Node3D" parent="Walls" unique_id=2109060753]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 12)
-script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 1)
-wall_height = 2.75
-wall_thickness = 0.13
-grid_snap = 0.0
-skirting_enabled = false
-
-[node name="Wall_11_21_11_23" type="Node3D" parent="Walls" unique_id=673890037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 21)
+[node name="Wall_24_12_24_14" type="Node3D" parent="Walls" unique_id=376580326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 12)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 2)
 wall_height = 2.75
@@ -308,17 +321,32 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_21_21_21_23" type="Node3D" parent="Walls" unique_id=349433438]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 21)
+[node name="Wall_24_16_24_23" type="Node3D" parent="Walls" unique_id=1656040198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 16)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 2)
+end_point = Vector3(0, 0, 7)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_11_24_11_25" type="Node3D" parent="Walls" unique_id=1546572464]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 24)
+[node name="Wall_24_23_24_24" type="Node3D" parent="Walls" unique_id=903185774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 23)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 1)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 0.12,
+"to": 0.88,
+"top": 2.2
+}])
+
+[node name="Wall_24_24_24_25" type="Node3D" parent="Walls" unique_id=1423360415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 24)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 1)
 wall_height = 2.75
@@ -326,8 +354,44 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_21_24_21_25" type="Node3D" parent="Walls" unique_id=1104555126]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 24)
+[node name="Wall_25_13_30_13" type="Node3D" parent="Walls" unique_id=1570851786]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 13)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(5, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_25_21_30_21" type="Node3D" parent="Walls" unique_id=1150661184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 21)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(5, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_30_13_30_21" type="Node3D" parent="Walls" unique_id=1985853522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 13)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(0, 0, 8)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_28_17_30_17" type="Node3D" parent="Walls" unique_id=1562341303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 17)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(2, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_25_13_25_14" type="Node3D" parent="Walls" unique_id=42323026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 13)
 script = ExtResource("3_g6ln4")
 end_point = Vector3(0, 0, 1)
 wall_height = 2.75
@@ -335,19 +399,28 @@ wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_6_13_6_21" type="Node3D" parent="Walls" unique_id=386753820]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 13)
+[node name="Wall_25_16_25_21" type="Node3D" parent="Walls" unique_id=1765835140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 16)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 8)
+end_point = Vector3(0, 0, 5)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
 skirting_enabled = false
 
-[node name="Wall_26_13_26_21" type="Node3D" parent="Walls" unique_id=1168305296]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 13)
+[node name="Wall_24_14_25_14" type="Node3D" parent="Walls" unique_id=1166715992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 14)
 script = ExtResource("3_g6ln4")
-end_point = Vector3(0, 0, 8)
+end_point = Vector3(1, 0, 0)
+wall_height = 2.75
+wall_thickness = 0.13
+grid_snap = 0.0
+skirting_enabled = false
+
+[node name="Wall_24_16_25_16" type="Node3D" parent="Walls" unique_id=1016217358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 16)
+script = ExtResource("3_g6ln4")
+end_point = Vector3(1, 0, 0)
 wall_height = 2.75
 wall_thickness = 0.13
 grid_snap = 0.0
@@ -356,134 +429,134 @@ skirting_enabled = false
 [node name="Anchors" type="Node3D" parent="." unique_id=2015371665]
 
 [node name="Object1" type="Marker3D" parent="Anchors" unique_id=1661926204]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 14.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 14.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "object_1"
 role = "object"
 guid = 116015881
 extra = {
-"cell": Vector2i(23, 14),
+"cell": Vector2i(27, 14),
 "dir": 0,
 "yaw": 0.0
 }
 
 [node name="Object2" type="Marker3D" parent="Anchors" unique_id=1673809220]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 0, 17.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 0, 17.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "object_2"
 role = "object"
 guid = 1575633904
 extra = {
-"cell": Vector2i(24, 17),
+"cell": Vector2i(28, 17),
 "dir": 0,
 "yaw": 0.0
 }
 
 [node name="Object3" type="Marker3D" parent="Anchors" unique_id=867598786]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 14.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 14.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "object_3"
 role = "object"
 guid = 1760183082
 extra = {
-"cell": Vector2i(7, 14),
+"cell": Vector2i(3, 14),
 "dir": 0,
 "yaw": 0.0
 }
 
 [node name="Object4" type="Marker3D" parent="Anchors" unique_id=1876757674]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 18.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 18.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "object_4"
 role = "object"
 guid = 1760183082
 extra = {
-"cell": Vector2i(7, 18),
+"cell": Vector2i(3, 18),
 "dir": 0,
 "yaw": 0.0
 }
 
 [node name="Window1" type="Marker3D" parent="Anchors" unique_id=935415126]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 7.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "window_1"
 role = "window"
 label = "Lancet"
 guid = 687788384
 extra = {
-"cell": Vector2i(11, 7),
+"cell": Vector2i(8, 7),
 "dir": 6,
-&"window_edge": Vector4i(11, 7, 11, 8),
+&"window_edge": Vector4i(8, 7, 8, 8),
 "yaw": -4.71238898038469
 }
 
 [node name="Window2" type="Marker3D" parent="Anchors" unique_id=611863142]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 11.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 11.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "window_2"
 role = "window"
 label = "Lancet"
 guid = 687788384
 extra = {
-"cell": Vector2i(11, 11),
+"cell": Vector2i(8, 11),
 "dir": 6,
-&"window_edge": Vector4i(11, 11, 11, 12),
+&"window_edge": Vector4i(8, 11, 8, 12),
 "yaw": -4.71238898038469
 }
 
 [node name="Window3" type="Marker3D" parent="Anchors" unique_id=1972223455]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 23.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 23.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "window_3"
 role = "window"
 label = "Lancet"
 guid = 687788384
 extra = {
-"cell": Vector2i(11, 23),
+"cell": Vector2i(8, 23),
 "dir": 6,
-&"window_edge": Vector4i(11, 23, 11, 24),
+&"window_edge": Vector4i(8, 23, 8, 24),
 "yaw": -4.71238898038469
 }
 
 [node name="Window4" type="Marker3D" parent="Anchors" unique_id=957924660]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, 7.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 7.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "window_4"
 role = "window"
 label = "Lancet"
 guid = 687788384
 extra = {
-"cell": Vector2i(20, 7),
+"cell": Vector2i(23, 7),
 "dir": 2,
-&"window_edge": Vector4i(21, 7, 21, 8),
+&"window_edge": Vector4i(24, 7, 24, 8),
 "yaw": -1.5707963267948966
 }
 
 [node name="Window5" type="Marker3D" parent="Anchors" unique_id=1337407909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, 11.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 11.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "window_5"
 role = "window"
 label = "Lancet"
 guid = 687788384
 extra = {
-"cell": Vector2i(20, 11),
+"cell": Vector2i(23, 11),
 "dir": 2,
-&"window_edge": Vector4i(21, 11, 21, 12),
+&"window_edge": Vector4i(24, 11, 24, 12),
 "yaw": -1.5707963267948966
 }
 
 [node name="Window6" type="Marker3D" parent="Anchors" unique_id=1135903866]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.5, 0, 23.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 23.5)
 script = ExtResource("4_a6vuq")
 anchor_id = "window_6"
 role = "window"
 label = "Lancet"
 guid = 687788384
 extra = {
-"cell": Vector2i(20, 23),
+"cell": Vector2i(23, 23),
 "dir": 2,
-&"window_edge": Vector4i(21, 23, 21, 24),
+&"window_edge": Vector4i(24, 23, 24, 24),
 "yaw": -1.5707963267948966
 }
 
@@ -529,7 +602,7 @@ script = ExtResource("4_a6vuq")
 anchor_id = "spawn"
 
 [node name="Cot" type="Marker3D" parent="Anchors" unique_id=279082282]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.65, 0, 18.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 0, 18.45)
 script = ExtResource("4_a6vuq")
 anchor_id = "cot"
 
@@ -553,8 +626,9 @@ script = ExtResource("5_la5j6")
 [node name="Nave" type="Node3D" parent="PublicHallGothic" unique_id=342453372]
 
 [node name="Vault" type="Node3D" parent="PublicHallGothic/Nave" unique_id=647617927]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.3, 6, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.87, 8.2, 5)
 script = ExtResource("6_o38vw")
+size = Vector2(8.26, 20)
 
 [node name="Piers" type="Node3D" parent="PublicHallGothic/Nave" unique_id=322760737]
 
@@ -614,233 +688,274 @@ inward = -1.0
 
 [node name="SideBays" type="Node3D" parent="PublicHallGothic/Nave" unique_id=373600219]
 
-[node name="BayWallW0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=795425564]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 5)
-script = ExtResource("93_baywall")
-top = 4.8
-
-[node name="LancetW0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1857194951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 1.38, 7)
-script = ExtResource("8_02mi4")
-length = 3.2
-height = 2.85
-
-[node name="BayWallW1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=2135525362]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 9)
-script = ExtResource("93_baywall")
-top = 4.8
-
-[node name="LancetW1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=235769919]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 1.38, 11)
-script = ExtResource("8_02mi4")
-variant = 1
-length = 3.2
-height = 2.85
-
-[node name="BayWallW4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=423946139]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 21)
-script = ExtResource("93_baywall")
-top = 4.8
-
-[node name="LancetW4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1328945142]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 1.38, 23)
-script = ExtResource("8_02mi4")
-length = 3.2
-height = 2.85
-
-[node name="BayWallE0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=947876999]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 5)
-script = ExtResource("93_baywall")
-inward = -1.0
-top = 4.8
-
-[node name="LancetE0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=599253937]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 1.38, 7)
-script = ExtResource("8_02mi4")
-inward = -1.0
-variant = 1
-length = 3.2
-height = 2.85
-
-[node name="BayWallE1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1497871144]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 9)
-script = ExtResource("93_baywall")
-inward = -1.0
-top = 4.8
-
-[node name="LancetE1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=404154810]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 1.38, 11)
-script = ExtResource("8_02mi4")
-inward = -1.0
-variant = 2
-length = 3.2
-height = 2.85
-
-[node name="BayWallE4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=203694312]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 21)
-script = ExtResource("93_baywall")
-inward = -1.0
-top = 4.8
-
-[node name="LancetE4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=499118433]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 1.38, 23)
-script = ExtResource("8_02mi4")
-inward = -1.0
-variant = 1
-length = 3.2
-height = 2.85
-
 [node name="ArcadeW0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1643694207]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 0, 5)
 script = ExtResource("95_arcade")
 
 [node name="ArcadeW1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=308808978]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 0, 9)
 script = ExtResource("95_arcade")
 
 [node name="ArcadeW2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1264261718]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 0, 13)
 script = ExtResource("95_arcade")
 
 [node name="ArcadeW3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=2085394855]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 0, 17)
 script = ExtResource("95_arcade")
 
 [node name="ArcadeW4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=132504954]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 0, 21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 0, 21)
 script = ExtResource("95_arcade")
 
 [node name="ArcadeE0" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=723596641]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 0, 5)
 script = ExtResource("95_arcade")
 inward = -1.0
 
 [node name="ArcadeE1" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=1895551522]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 0, 9)
 script = ExtResource("95_arcade")
 inward = -1.0
 
 [node name="ArcadeE2" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=759958562]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 0, 13)
 script = ExtResource("95_arcade")
 inward = -1.0
 
 [node name="ArcadeE3" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=653044546]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 0, 17)
 script = ExtResource("95_arcade")
 inward = -1.0
 
 [node name="ArcadeE4" type="Node3D" parent="PublicHallGothic/Nave/SideBays" unique_id=204002951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 0, 21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 0, 21)
 script = ExtResource("95_arcade")
 inward = -1.0
 
 [node name="Triforium" type="Node3D" parent="PublicHallGothic/Nave" unique_id=1568333016]
 
 [node name="TriforiumW0" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1435589016]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 5.6, 7)
 script = ExtResource("96_triforium")
 
 [node name="TriforiumW1" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1811756544]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 5.6, 11)
 script = ExtResource("96_triforium")
 
 [node name="TriforiumW2" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1589583982]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 5.6, 15)
 script = ExtResource("96_triforium")
 
 [node name="TriforiumW3" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1421263030]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 5.6, 19)
 script = ExtResource("96_triforium")
 
 [node name="TriforiumW4" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1882145922]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 4.8, 23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 5.6, 23)
 script = ExtResource("96_triforium")
 
 [node name="TriforiumE0" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1382270609]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 5.6, 7)
 script = ExtResource("96_triforium")
 inward = -1.0
 
 [node name="TriforiumE1" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1736861835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 5.6, 11)
 script = ExtResource("96_triforium")
 inward = -1.0
 
 [node name="TriforiumE2" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=1460489982]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 5.6, 15)
 script = ExtResource("96_triforium")
 inward = -1.0
 
 [node name="TriforiumE3" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=373812566]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 5.6, 19)
 script = ExtResource("96_triforium")
 inward = -1.0
 
 [node name="TriforiumE4" type="Node3D" parent="PublicHallGothic/Nave/Triforium" unique_id=680130800]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 4.8, 23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 5.6, 23)
 script = ExtResource("96_triforium")
 inward = -1.0
 
 [node name="Clerestory" type="Node3D" parent="PublicHallGothic/Nave" unique_id=1908967950]
 
 [node name="ClerestoryW0" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=13250475]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 7.7, 7)
 script = ExtResource("97_clerestory")
 
 [node name="ClerestoryW1" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1432704780]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 7.7, 11)
 script = ExtResource("97_clerestory")
 variant = 1
 
 [node name="ClerestoryW2" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=452696271]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 7.7, 15)
 script = ExtResource("97_clerestory")
 variant = 2
 
 [node name="ClerestoryW3" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=221896133]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 7.7, 19)
 script = ExtResource("97_clerestory")
 variant = 3
 
 [node name="ClerestoryW4" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1942920652]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.34, 6.25, 23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.59, 7.7, 23)
 script = ExtResource("97_clerestory")
 
 [node name="ClerestoryE0" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1607563244]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 7.7, 7)
 script = ExtResource("97_clerestory")
 inward = -1.0
 variant = 2
 
 [node name="ClerestoryE1" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1403988146]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 7.7, 11)
 script = ExtResource("97_clerestory")
 inward = -1.0
 variant = 3
 
 [node name="ClerestoryE2" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=1838511078]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 7.7, 15)
 script = ExtResource("97_clerestory")
 inward = -1.0
 
 [node name="ClerestoryE3" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=514161312]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 7.7, 19)
 script = ExtResource("97_clerestory")
 inward = -1.0
 variant = 1
 
 [node name="ClerestoryE4" type="Node3D" parent="PublicHallGothic/Nave/Clerestory" unique_id=745288917]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.66, 6.25, 23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.41, 7.7, 23)
 script = ExtResource("97_clerestory")
 inward = -1.0
 variant = 2
 
+[node name="Aisles" type="Node3D" parent="PublicHallGothic/Nave" unique_id=190700096]
+
+[node name="AisleVaultW" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=1528563741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.4, 5)
+script = ExtResource("6_o38vw")
+size = Vector2(3.31, 20)
+spring = 3.4
+rise = 1.7
+lunette = 1.0
+rib_inset = 0.12
+boss_material = "rib"
+
+[node name="AisleWallW0" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=79091613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5)
+script = ExtResource("98_aislewall")
+
+[node name="AisleWindowW0" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=1009897094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 1.5, 7)
+script = ExtResource("8_02mi4")
+length = 2.25
+height = 2.8
+
+[node name="AisleWallW1" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=960844023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 9)
+script = ExtResource("98_aislewall")
+
+[node name="AisleWindowW1" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=894258256]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 1.5, 11)
+script = ExtResource("8_02mi4")
+variant = 1
+length = 2.25
+height = 2.8
+
+[node name="AisleWallW2" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=118232524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 13)
+script = ExtResource("98_aislewall")
+opening = 1
+
+[node name="AisleWallW3" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=208455669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 17)
+script = ExtResource("98_aislewall")
+opening = 2
+
+[node name="AisleWallW4" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=317538698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 21)
+script = ExtResource("98_aislewall")
+end_respond = true
+
+[node name="AisleWindowW4" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=759869005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.3, 1.5, 23)
+script = ExtResource("8_02mi4")
+length = 2.25
+height = 2.8
+
+[node name="AisleVaultE" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=169265670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.69, 3.4, 5)
+script = ExtResource("6_o38vw")
+size = Vector2(3.31, 20)
+spring = 3.4
+rise = 1.7
+lunette = 1.0
+rib_inset = 0.12
+boss_material = "rib"
+
+[node name="AisleWallE0" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=707948941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 5)
+script = ExtResource("98_aislewall")
+inward = -1.0
+
+[node name="AisleWindowE0" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=1363464727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7, 1.5, 7)
+script = ExtResource("8_02mi4")
+inward = -1.0
+variant = 2
+length = 2.25
+height = 2.8
+
+[node name="AisleWallE1" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=55633316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 9)
+script = ExtResource("98_aislewall")
+inward = -1.0
+
+[node name="AisleWindowE1" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=1315834494]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7, 1.5, 11)
+script = ExtResource("8_02mi4")
+inward = -1.0
+variant = 3
+length = 2.25
+height = 2.8
+
+[node name="AisleWallE2" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=1066074185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 13)
+script = ExtResource("98_aislewall")
+inward = -1.0
+opening = 1
+
+[node name="AisleWallE3" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=897785998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 17)
+script = ExtResource("98_aislewall")
+inward = -1.0
+opening = 2
+
+[node name="AisleWallE4" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=17176954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 21)
+script = ExtResource("98_aislewall")
+inward = -1.0
+end_respond = true
+
+[node name="AisleWindowE4" type="Node3D" parent="PublicHallGothic/Nave/Aisles" unique_id=1093612624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7, 1.5, 23)
+script = ExtResource("8_02mi4")
+inward = -1.0
+variant = 2
+length = 2.25
+height = 2.8
+
 [node name="Gables" type="Node3D" parent="PublicHallGothic/Nave" unique_id=440630558]
 
 [node name="NorthEndWall" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=1319138366]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 5.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5.04)
 script = ExtResource("91_endwall")
+width = 16.0
 
 [node name="NorthPortalW" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=255555737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 5.04)
@@ -851,27 +966,30 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 5.04)
 script = ExtResource("94_portal")
 
 [node name="NorthGable" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=264637642]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 6, 5.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.87, 8.2, 5.04)
 script = ExtResource("11_yl8n8")
+width = 8.26
 
 [node name="NorthRose" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=2000362666]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6.28, 5.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 10, 5.04)
 script = ExtResource("92_rose")
 
 [node name="SouthEndWall" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=553155818]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 24.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 24.96)
 script = ExtResource("91_endwall")
 inward = -1.0
 north = false
+width = 16.0
 
 [node name="SouthGable" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=807256797]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 6, 24.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.87, 8.2, 24.96)
 script = ExtResource("11_yl8n8")
 inward = -1.0
 north = false
+width = 8.26
 
 [node name="SouthRose" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=1344554115]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 6.85, 24.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 10.25, 24.96)
 script = ExtResource("92_rose")
 inward = -1.0
 north = false
@@ -932,43 +1050,35 @@ script = ExtResource("15_f4dyh")
 [node name="Lighting" type="Node3D" parent="PublicHallGothic" unique_id=1335857272]
 
 [node name="LanternW0" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=1045076229]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.64, 5.5, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.99, 3.1, 9)
 script = ExtResource("16_bthx7")
 
 [node name="LanternE0" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=78918390]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.36, 5.5, 7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.01, 3.1, 9)
 script = ExtResource("16_bthx7")
 
 [node name="LanternW1" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=1575448641]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.64, 5.5, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.99, 3.1, 13)
 script = ExtResource("16_bthx7")
 
 [node name="LanternE1" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=2054704777]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.36, 5.5, 11)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.01, 3.1, 13)
 script = ExtResource("16_bthx7")
 
 [node name="LanternW2" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=1462219181]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.64, 5.5, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.99, 3.1, 17)
 script = ExtResource("16_bthx7")
 
 [node name="LanternE2" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=1413669742]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.36, 5.5, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.01, 3.1, 17)
 script = ExtResource("16_bthx7")
 
 [node name="LanternW3" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=483282582]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.64, 5.5, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.99, 3.1, 21)
 script = ExtResource("16_bthx7")
 
 [node name="LanternE3" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=2008569835]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.36, 5.5, 19)
-script = ExtResource("16_bthx7")
-
-[node name="LanternW4" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=1516523632]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.64, 5.5, 23)
-script = ExtResource("16_bthx7")
-
-[node name="LanternE4" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=1734764301]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.36, 5.5, 23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.01, 3.1, 21)
 script = ExtResource("16_bthx7")
 
 [node name="FloorLampNW" type="Node3D" parent="PublicHallGothic/Lighting" unique_id=588137343]
@@ -1106,12 +1216,12 @@ energy = 1.15
 reach = 3.6
 
 [node name="WakeBedLamp" type="Node3D" parent="PublicHallGothic/WatchCotAlcove" unique_id=959158474]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, 17.67)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 17.67)
 script = ExtResource("20_goihm")
 recipe = "Lighting/CagedLamp"
 
 [node name="WakeBedGlow" type="Node3D" parent="PublicHallGothic/WatchCotAlcove" unique_id=267673027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 0.55, 17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0.55, 17.6)
 script = ExtResource("18_gmde4")
 
 [node name="WatchStudy" type="Node3D" parent="PublicHallGothic" unique_id=1058252763]
@@ -1224,92 +1334,92 @@ reach = 4.8
 [node name="Shell" type="Node3D" parent="PublicHallGothic/WestWing" unique_id=265003212]
 
 [node name="EndWall13" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1312929626]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.65, 2.6, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2.6, 13)
 script = ExtResource("21_umrmr")
 size = Vector3(5.3, 5.2, 0.12)
 
 [node name="EndDado13" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=328416331]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.6, 13.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.6, 13.08)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 1.2, 0.12)
 material_key = "wood"
 
 [node name="EndWall21" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1058651179]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.65, 2.6, 21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 2.6, 21)
 script = ExtResource("21_umrmr")
 size = Vector3(5.3, 5.2, 0.12)
 
 [node name="EndDado21" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1818273682]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0.6, 20.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.6, 20.92)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 1.2, 0.12)
 material_key = "wood"
 
 [node name="BayWall0" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1250797845]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 13)
 script = ExtResource("93_baywall")
 top = 5.2
 
 [node name="Lancet0" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1485151219]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.38, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.38, 15)
 script = ExtResource("8_02mi4")
 height = 3.82
 
 [node name="BayWall1" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=302142728]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 17)
 script = ExtResource("93_baywall")
 top = 5.2
 
 [node name="Lancet1" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1053055699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.38, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.38, 19)
 script = ExtResource("8_02mi4")
 variant = 1
 height = 3.82
 
 [node name="Roof" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=855326530]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.65, 5.2, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.65, 5.2, 17)
 script = ExtResource("21_umrmr")
 size = Vector3(5.3, 0.18, 8)
 material_key = "vault"
 
 [node name="RoofRib" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=316683567]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.03, 13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5.03, 13.2)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 0.24, 0.23)
 material_key = "rib"
 
 [node name="RoofRib2" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1444061629]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.03, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5.03, 17)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 0.24, 0.23)
 material_key = "rib"
 
 [node name="RoofRib3" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1497043502]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 5.03, 20.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 5.03, 20.8)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 0.24, 0.23)
 material_key = "rib"
 
 [node name="Partition" type="Node3D" parent="PublicHallGothic/WestWing/Shell" unique_id=1824480956]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 17)
 script = ExtResource("22_v2c7p")
 
 [node name="Dormitory" type="Node3D" parent="PublicHallGothic/WestWing" unique_id=2015163664]
 
 [node name="LinenCabinet" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=1609338212]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 9.65, 0, 20.62)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.65, 0, 20.62)
 script = ExtResource("20_goihm")
 recipe = "Cabinets/LinenCabinet"
 station_size = Vector2(1.45, 0.68)
 station_height = 1.9
 
 [node name="Washstand" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=143105412]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.53, 0, 16.9)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.53, 0, 16.9)
 script = ExtResource("20_goihm")
 recipe = "Props/Washstand"
 
 [node name="MedicineCabinet" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=2107909242]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, 0, 13.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.35, 0, 13.38)
 script = ExtResource("20_goihm")
 recipe = "Cabinets/MedicineCabinet"
 
@@ -1319,12 +1429,12 @@ script = ExtResource("20_goihm")
 recipe = "Props/Screen"
 
 [node name="ArchScreen" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=541716962]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.55, 0, 13.85)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.55, 0, 13.85)
 script = ExtResource("20_goihm")
 recipe = "Props/Screen"
 
 [node name="Bed1" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=806301779]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.65, 0, 14.25)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 14.25)
 script = ExtResource("20_goihm")
 recipe = "Beds/Bed"
 params = {
@@ -1334,7 +1444,7 @@ station_size = Vector2(2.15, 1.15)
 station_height = 0.52
 
 [node name="Bed2" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=449767235]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.65, 0, 15.85)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 15.85)
 script = ExtResource("20_goihm")
 recipe = "Beds/Bed"
 params = {
@@ -1344,7 +1454,7 @@ station_size = Vector2(2.15, 1.15)
 station_height = 0.52
 
 [node name="Bed3" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=551917682]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.65, 0, 18.45)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 18.45)
 script = ExtResource("20_goihm")
 recipe = "Beds/Bed"
 params = {
@@ -1354,7 +1464,7 @@ station_size = Vector2(2.15, 1.15)
 station_height = 0.52
 
 [node name="Bed4" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=2040518298]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.65, 0, 20)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 20)
 script = ExtResource("20_goihm")
 recipe = "Beds/Bed"
 params = {
@@ -1364,21 +1474,21 @@ station_size = Vector2(2.15, 1.15)
 station_height = 0.52
 
 [node name="Stool1" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=1515944934]
-transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 6.65, 0, 15.05)
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, 2.65, 0, 15.05)
 script = ExtResource("20_goihm")
 glb = "res://assets/furniture/kaykit_cc0/stool.glb"
 preset = "oak_aged"
 uniform_scale = 0.7
 
 [node name="Stool2" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=966151507]
-transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 6.65, 0, 19.22)
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 2.65, 0, 19.22)
 script = ExtResource("20_goihm")
 glb = "res://assets/furniture/kaykit_cc0/stool.glb"
 preset = "oak_aged"
 uniform_scale = 0.7
 
 [node name="DormGlow" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=19041691]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 2.45, 16.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.45, 16.2)
 script = ExtResource("18_gmde4")
 color = Color(0.78431374, 0.8862745, 1, 1)
 energy = 3.2
@@ -1389,98 +1499,98 @@ reach = 6.2
 [node name="Shell" type="Node3D" parent="PublicHallGothic/EastWing" unique_id=993213093]
 
 [node name="EndWall13" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=471318908]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.35, 2.6, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.35, 2.6, 13)
 script = ExtResource("21_umrmr")
 size = Vector3(5.3, 5.2, 0.12)
 
 [node name="EndDado13" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1459402115]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0.6, 13.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0.6, 13.08)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 1.2, 0.12)
 material_key = "wood"
 
 [node name="EndWall21" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1089808764]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.35, 2.6, 21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.35, 2.6, 21)
 script = ExtResource("21_umrmr")
 size = Vector3(5.3, 5.2, 0.12)
 
 [node name="EndDado21" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1998888218]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0.6, 20.92)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0.6, 20.92)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 1.2, 0.12)
 material_key = "wood"
 
 [node name="BayWall0" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=885310972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 13)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 13)
 script = ExtResource("93_baywall")
 inward = -1.0
 top = 5.2
 
 [node name="Lancet0" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1927982726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.38, 15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.38, 15)
 script = ExtResource("8_02mi4")
 inward = -1.0
 variant = 2
 height = 3.82
 
 [node name="BayWall1" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1351527726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 17)
 script = ExtResource("93_baywall")
 inward = -1.0
 top = 5.2
 
 [node name="Lancet1" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=560867885]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1.38, 19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 1.38, 19)
 script = ExtResource("8_02mi4")
 inward = -1.0
 variant = 3
 height = 3.82
 
 [node name="Roof" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=196889077]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.35, 5.2, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.35, 5.2, 17)
 script = ExtResource("21_umrmr")
 size = Vector3(5.3, 0.18, 8)
 material_key = "vault"
 
 [node name="RoofRib" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1086798260]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 5.03, 13.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 5.03, 13.2)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 0.24, 0.23)
 material_key = "rib"
 
 [node name="RoofRib2" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1861931900]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 5.03, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 5.03, 17)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 0.24, 0.23)
 material_key = "rib"
 
 [node name="RoofRib3" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=1612396224]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 5.03, 20.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 5.03, 20.8)
 script = ExtResource("21_umrmr")
 size = Vector3(5, 0.24, 0.23)
 material_key = "rib"
 
 [node name="Partition" type="Node3D" parent="PublicHallGothic/EastWing/Shell" unique_id=906112789]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.5, 0, 17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.5, 0, 17)
 script = ExtResource("22_v2c7p")
 side = 1
 
 [node name="Refectory" type="Node3D" parent="PublicHallGothic/EastWing" unique_id=1138311116]
 
 [node name="WorkCounter" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=189010936]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.65, 0, 13.52)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.65, 0, 13.52)
 script = ExtResource("20_goihm")
 recipe = "Tables/WorkCounter"
 station_size = Vector2(1.95, 0.72)
 station_height = 0.94
 
 [node name="CrockeryShelf" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=2025143441]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 25.75, 0, 18.7)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 29.75, 0, 18.7)
 script = ExtResource("20_goihm")
 recipe = "Props/CrockeryShelf"
 
 [node name="RefectoryTable" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=1685913929]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24.15, 0, 18.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28.15, 0, 18.7)
 script = ExtResource("20_goihm")
 recipe = "Tables/Table"
 params = {
@@ -1490,14 +1600,14 @@ station_size = Vector2(2.05, 3.4)
 station_height = 0.75
 
 [node name="TableCandles" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=1015140003]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.15, 0.75, 18.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.15, 0.75, 18.7)
 script = ExtResource("20_goihm")
 glb = "res://assets/furniture/kaykit_cc0/candle_triple.glb"
 preset = "brass_antique"
 uniform_scale = 0.7
 
 [node name="Bench" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=55465064]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 23.37, 0, 18.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 27.37, 0, 18.7)
 script = ExtResource("20_goihm")
 recipe = "Chairs/Bench"
 params = {
@@ -1505,7 +1615,7 @@ params = {
 }
 
 [node name="Bench2" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=270391160]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 24.93, 0, 18.7)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 28.93, 0, 18.7)
 script = ExtResource("20_goihm")
 recipe = "Chairs/Bench"
 params = {
@@ -1513,7 +1623,7 @@ params = {
 }
 
 [node name="Hearth" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=1997805502]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.35, 0, 14.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.35, 0, 14.55)
 
 [node name="Stove" type="Node3D" parent="PublicHallGothic/EastWing/Refectory/Hearth" unique_id=1411704248]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 0, 0)
@@ -1598,14 +1708,14 @@ energy = 5.2
 reach = 7.8
 
 [node name="TableGlow" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=1995843975]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.4, 1.65, 18.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.4, 1.65, 18.7)
 script = ExtResource("18_gmde4")
 color = Color(1, 0.78039217, 0.53333336, 1)
 energy = 2.1
 reach = 5.2
 
 [node name="SupplyCrates" type="Node3D" parent="PublicHallGothic/EastWing/Refectory" unique_id=1971717607]
-transform = Transform3D(0.9887711, 0, 0.14943814, 0, 1, 0, -0.14943814, 0, 0.9887711, 21.65, 0, 20.35)
+transform = Transform3D(0.9887711, 0, 0.14943814, 0, 1, 0, -0.14943814, 0, 0.9887711, 25.65, 0, 20.35)
 script = ExtResource("20_goihm")
 glb = "res://assets/furniture/kaykit_cc0/crates_stacked.glb"
 preset = "oak_aged"

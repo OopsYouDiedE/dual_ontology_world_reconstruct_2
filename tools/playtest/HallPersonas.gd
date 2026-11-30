@@ -121,7 +121,7 @@ func pendulum_timing(misses := 0) -> void:
 		pilot.want("掐摆：手快了，摆锤还没到底就按")
 		await pilot.wait_until(func(): return gothic.pendulum_seconds_from_bottom() > 1.2, 8.0)
 		await pilot.tap(KEY_E, "按早了")
-		pilot.expect(["timing_miss_plain", "timing_miss_wary"], 2.0, "按偏 → 表针归零，霍铎纠正")
+		pilot.expect(["timing_miss_plain", "timing_miss_wary", "timing_miss_solo"], 2.0, "按偏 → 表针归零，霍铎纠正")
 		await pilot.read()
 	for beat in 3:
 		pilot.want("掐摆：第 %d 拍，盯着摆锤等它到底" % (beat + 1))
@@ -595,7 +595,7 @@ func _wanderer() -> void:
 					await pilot.wait(pilot.jitter(1.0, 5.0))
 					await pilot.tap(KEY_TAB, "合上手册")
 			"pendulum":
-				if bool(_var("watch.held")) and bool(_var("hale.offered_test")):
+				if bool(_var("watch.held")) and (bool(_var("hale.offered_test")) or bool(_var("pendulum.seen"))):
 					await pendulum_timing(pilot.rng.randi() % 2)
 				else:
 					pilot.want("没拿表也去摸摸摆锤")

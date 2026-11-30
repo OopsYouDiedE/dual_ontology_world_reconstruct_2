@@ -12,6 +12,14 @@ aggregates them into statistics and route maps.
   python tools/playtest/hall_batch.py run wanderer --seeds 1-100
   python tools/playtest/hall_batch.py report .runtime/hall_batch/big
   python tools/playtest/hall_batch.py replay .runtime/hall_batch/big reader 17   # record that case to MP4
+  python tools/playtest/hall_batch.py videos .runtime/hall_batch/big   # one representative MP4 per persona
+  python tools/playtest/hall_batch.py play --name alice                # a real player plays; recorded for the report
+
+`run` ends by recording one representative case per persona to videos/<persona>.mp4 (windowed,
+real time; --no-videos skips it). `play` opens the game in a window for a real player; the pilot
+only watches (keys, route, every story trigger, the rule audit, cognition) and saves the run to
+.runtime/hall_players/<name>-<stamp>/. Every report includes those real-player runs as the
+persona "真人" (human) next to the AI personas (--players DIR for another folder).
 
 Output .runtime/hall_batch/<name>/: cases/<persona>-<seed>/ (timeline JSON, case.json, log),
 report.html (the batch report: overview, trigger audit, story timing / order / flow,
@@ -36,7 +44,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PERSONAS = ["reader", "rusher", "explorer", "chaotic", "idler", "wanderer"]
-ZH = {"reader": "细读型", "rusher": "速通型", "explorer": "探索型", "chaotic": "莽撞型", "idler": "发呆型", "wanderer": "漫游型"}
+ZH = {"reader": "细读型", "rusher": "速通型", "explorer": "探索型", "chaotic": "莽撞型", "idler": "发呆型", "wanderer": "漫游型", "human": "真人"}
+PLAYERS = ROOT / ".runtime/hall_players"
 CAP = {"reader": 420, "rusher": 150, "explorer": 480, "chaotic": 420, "idler": 480, "wanderer": 420}
 COLOR = {"reader": "#2f6fdb", "rusher": "#d8452c", "explorer": "#2a9d62", "chaotic": "#c2408f", "idler": "#8a6d1f", "wanderer": "#6b5bd6"}
 KIND_COLOR = {"gaze": "#2f6fdb", "interact": "#d8452c", "enter": "#2a9d62", "tick": "#8a6d1f", "choice": "#c2408f",
@@ -151,7 +160,10 @@ def cmd_run(a) -> int:
                 print(f"[{n}/{len(todo)}] {info['persona']}-{info['seed']}: {info['status']} {info['wall_s']} s"
                       + (f"  {info['errors'][0]}" if info["errors"] else ""), flush=True)
     print(f"batch wall {time.time() - t0:.0f} s", flush=True)
-    return cmd_report(argparse.Namespace(dir=str(out)))
+    cmd_report(argparse.Namespace(dir=str(out)))
+    if a.no_videos:
+        return 0
+    return cmd_videos(argparse.Namespace(dir=str(out), personas=personas, redo=False))
 
 
 def git_dirty() -> list[str]:
@@ -186,6 +198,21 @@ def load_cases(out: Path) -> list[dict]:
     return cases
 
 
+def load_players(folder: Path) -> list[dict]:
+    """Real-player runs saved by `play` (persona "human", seed = the run's folder name)."""
+    cases = []
+    for d in sorted(folder.glob("*")) if folder.exists() else []:
+        tl = d / "human.timeline.json"
+        if not tl.exists():
+            continue
+        info = json.loads((d / "case.json").read_text(encoding="utf-8")) if (d / "case.json").exists() else {}
+        data = json.loads(tl.read_text(encoding="utf-8"))
+        info.update({"persona": "human", "seed": d.name, "status": info.get("status", "ok"), "wall_s": data.get("seconds", 0),
+                     "data": data, "dir": d})
+        cases.append(info)
+    return cases
+
+
 def pct(n: int, d: int) -> str:
     return f"{100.0 * n / d:.0f}%" if d else "—"
 
@@ -204,7 +231,10 @@ def cmd_report(a) -> int:
     if not cases:
         print("no cases in", out)
         return 1
-    personas = [p for p in PERSONAS if any(c["persona"] == p for c in cases)]
+    players = None if getattr(a, "no_players", False) else Path(getattr(a, "players", "") or PLAYERS)
+    if players:
+        cases += load_players(players)
+    personas = [p for p in PERSONAS + ["human"] if any(c["persona"] == p for c in cases)]
     by_p = defaultdict(list)
     for c in cases:
         by_p[c["persona"]].append(c)
@@ -413,6 +443,112 @@ def cmd_replay(a) -> int:
     return 0
 
 
+# ── videos: one representative case per persona ──────────────────────────────
+
+def pick_representative(cs: list[dict]) -> tuple[dict, str] | None:
+    """The case closest to its persona's typical run: finished normally, left the hall if most
+    runs did, fewest failed checks, then game length nearest the persona's median."""
+    ok = [c for c in cs if c.get("data") and c["status"] == "ok"]
+    if not ok:
+        return None
+    exits = [c for c in ok if c["data"].get("end_phase") == "first_expedition"]
+    stay = [c for c in ok if c not in exits]
+    pool = exits if len(exits) * 2 >= len(ok) else stay
+
+    def bad(c):
+        return sum((not x["ok"]) and not x["soft"] for x in c["data"].get("checks", []))
+
+    fewest = min(bad(c) for c in pool)
+    pool = [c for c in pool if bad(c) == fewest]
+    m = statistics.median(float(c["data"]["seconds"]) for c in pool)
+    best = min(pool, key=lambda c: (abs(float(c["data"]["seconds"]) - m), c["seed"]))
+    why = (f"{len(ok)} 局里{'出了门' if best in exits else '没出门'}、检查 ✗ 最少（{fewest}）的 {len(pool)} 局中，"
+           f"游戏时长 {float(best['data']['seconds']):.0f} s 最接近中位 {m:.0f} s")
+    return best, why
+
+
+def cmd_videos(a) -> int:
+    out = Path(a.dir)
+    cases = load_cases(out)
+    by_p = defaultdict(list)
+    for c in cases:
+        by_p[c["persona"]].append(c)
+    vdir = out / "videos"
+    vdir.mkdir(exist_ok=True)
+    meta_p = vdir / "videos.json"
+    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
+    sys.path.insert(0, str(Path(__file__).parent))
+    import record_hall
+    for p in [p for p in (a.personas or PERSONAS) if by_p.get(p)]:
+        pick = pick_representative(by_p[p])
+        if not pick:
+            continue
+        c, why = pick
+        mp4 = vdir / f"{p}.mp4"
+        if mp4.exists() and not a.redo and meta.get(p, {}).get("seed") == c["seed"]:
+            print(f"[{p}] {mp4.name} already recorded (seed {c['seed']})", flush=True)
+            continue
+        print(f"[{p}] recording seed {c['seed']}: {why}", flush=True)
+        tmp = vdir / f"_{p}"
+        tmp.mkdir(exist_ok=True)
+        record_hall.CAP.setdefault(p, CAP[p])
+        record_hall.EXTRA_ARGS = ["--vary"] if c.get("vary") else []
+        t0 = time.time()
+        avi, summary = record_hall.record(p, tmp, c["seed"], True, "1280x720", 30)
+        if not avi.exists():
+            print(f"[{p}] failed: {summary}", flush=True)
+            continue
+        record_hall.encode(avi, mp4, 28)
+        avi.unlink()
+        for f in tmp.glob(f"{p}.timeline.*"):
+            f.replace(vdir / f.name)
+        try:
+            tmp.rmdir()
+        except OSError:
+            pass
+        tl = vdir / f"{p}.timeline.json"
+        rec = json.loads(tl.read_text(encoding="utf-8")) if tl.exists() else {}
+        batch_d = c["data"]
+        meta[p] = {"seed": c["seed"], "why": why, "mp4": mp4.name, "mb": round(mp4.stat().st_size / 1e6, 1),
+                   "wall_s": round(time.time() - t0), "summary": summary,
+                   "seconds": rec.get("seconds"), "batch_seconds": batch_d.get("seconds"),
+                   "same_lines": sorted(set(rec.get("fired", []))) == sorted(set(batch_d.get("fired", [])))}
+        meta_p.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"[{p}] {mp4.name} {meta[p]['mb']} MB · {summary}", flush=True)
+    cmd_report(argparse.Namespace(dir=str(out)))
+    return 0
+
+
+# ── play: a real player ──────────────────────────────────────────────────────
+
+def cmd_play(a) -> int:
+    name = (a.name or os.environ.get("USERNAME") or "player").strip().replace(" ", "_")
+    folder = Path(a.players) if a.players else PLAYERS
+    d = folder / f"{name}-{dt.datetime.now().strftime('%Y%m%d-%H%M')}"
+    d.mkdir(parents=True, exist_ok=True)
+    exe = godot() if a.console else godot().replace("_console.exe", ".exe")
+    cmd = [exe, "--path", str(ROOT), "-s", "res://tools/playtest/hall_autoplay.gd", "--", "--human", f"--player={name}",
+           f"--out={d}", f"--max-seconds={a.max_seconds}"]
+    if a.skip_intro:
+        cmd.append("--skip-intro")
+    print(f"试玩记录 -> {d}", flush=True)
+    print("游戏窗口打开后正常游玩；推开北门 4 秒后自动结束，中途关窗也会保存。", flush=True)
+    t0 = time.time()
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    text = proc.stdout + proc.stderr
+    (d / "run.log").write_text("\n".join(l for l in text.splitlines() if l.strip())[-20000:], encoding="utf-8")
+    tl = d / "human.timeline.json"
+    info = {"persona": "human", "player": name, "status": "ok" if tl.exists() else "no_report", "exit": proc.returncode,
+            "wall_s": round(time.time() - t0, 1), "git": git_head(), "dirty": git_dirty(),
+            "started": dt.datetime.fromtimestamp(t0).isoformat(timespec="seconds"), "cmd": cmd}
+    (d / "case.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(next((l for l in text.splitlines() if l.startswith("PLAYTEST_DONE")), f"exit {proc.returncode}"))
+    print("记录：", d / "human.timeline.md")
+    if a.report:
+        return cmd_report(argparse.Namespace(dir=a.report, players=str(folder)))
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -426,14 +562,28 @@ def main() -> int:
     r.add_argument("--redo", action="store_true")
     r.add_argument("--retry-failed", action="store_true")
     r.add_argument("--timeout-scale", type=float, default=1.5, help="wall timeout per case = game cap x this + 120 s")
+    r.add_argument("--no-videos", action="store_true", help="skip the per-persona representative MP4s")
     rp = sub.add_parser("report")
     rp.add_argument("dir")
+    rp.add_argument("--players", default="", help="real-player runs folder (default .runtime/hall_players)")
+    rp.add_argument("--no-players", action="store_true")
+    rv = sub.add_parser("videos")
+    rv.add_argument("dir")
+    rv.add_argument("personas", nargs="*")
+    rv.add_argument("--redo", action="store_true")
+    pl = sub.add_parser("play")
+    pl.add_argument("--name", default="", help="player name (folder prefix)")
+    pl.add_argument("--players", default="")
+    pl.add_argument("--max-seconds", type=int, default=1800)
+    pl.add_argument("--skip-intro", action="store_true")
+    pl.add_argument("--console", action="store_true", help="use the console Godot build")
+    pl.add_argument("--report", default="", help="rebuild this batch report afterwards, with the new run in it")
     rr = sub.add_parser("replay")
     rr.add_argument("dir")
     rr.add_argument("persona")
     rr.add_argument("seed", type=int)
     a = ap.parse_args()
-    return {"run": cmd_run, "report": cmd_report, "replay": cmd_replay}[a.cmd](a)
+    return {"run": cmd_run, "report": cmd_report, "replay": cmd_replay, "videos": cmd_videos, "play": cmd_play}[a.cmd](a)
 
 
 if __name__ == "__main__":

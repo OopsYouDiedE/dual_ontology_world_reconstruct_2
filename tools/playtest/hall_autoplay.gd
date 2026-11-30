@@ -8,6 +8,9 @@ extends SceneTree
 ##            --no-overlay (clean picture)  --max-seconds=N (hard stop, default 420)
 ##            --vary (seeded variant of the persona's habits)  --no-md (JSON only)
 ##            --play-intro (read by the game: keep the 03:38 wake-up even when --headless)
+##            --human --player=<name>  a real player plays; the pilot only observes (no overlay,
+##            default cap 1800 s). Stops 4 s after the north door opens, when the window is
+##            closed, or at the cap; writes human.timeline.json every 10 s in between.
 ## Headless batches (hall_batch.py) run this with --headless --fixed-fps 60: physics and story
 ## run unthrottled, nothing is drawn.
 ## Writes <out>/<persona>.timeline.json and <persona>.timeline.md: every intent, input, story
@@ -29,6 +32,10 @@ var write_md := true
 var pilot
 var game
 var params := {}
+var human := false
+var player_name := "player"
+var _closing := false
+var _autosave_next := 10.0
 
 ## Wall-clock guard: a script error inside the routine would otherwise leave the run waiting forever.
 var _wall_deadline := 0
@@ -56,8 +63,19 @@ func _initialize() -> void:
 			vary = true
 		elif a == "--no-md":
 			write_md = false
+		elif a == "--human":
+			human = true
+		elif a.begins_with("--player="):
+			player_name = a.get_slice("=", 1)
+	if human:
+		persona = "human"
+		overlay = false
+		if not ("--max-seconds" in " ".join(OS.get_cmdline_user_args())):
+			max_seconds = 1800.0
+		auto_accept_quit = false
+		root.close_requested.connect(func() -> void: _closing = true)
 	_wall_deadline = Time.get_ticks_msec() + int((max_seconds * 3.0 + 120.0) * 1000.0)
-	if not Personas.PROFILES.has(persona):
+	if not human and not Personas.PROFILES.has(persona):
 		push_error("unknown persona %s (have %s)" % [persona, str(Personas.PROFILES.keys())])
 		quit(2)
 		return
@@ -71,12 +89,19 @@ func run() -> void:
 	pilot = Pilot.new()
 	pilot.name = "HumanPilot"
 	root.add_child(pilot)
-	var prof: Dictionary = Personas.PROFILES[persona]
-	if vary:
+	var prof: Dictionary = {"zh": "真人", "player": player_name} if human else Personas.PROFILES[persona]
+	if vary and not human:
 		prof = Personas.vary(prof, seed_value)
+	pilot.observer = human
 	pilot.setup(game, prof, seed_value)
-	pilot.note("state", "人格 %s（%s），种子 %d%s" % [prof.zh, persona, seed_value, "（变种）" if vary else ""])
+	if human:
+		pilot.note("state", "真人试玩：%s" % player_name)
+	else:
+		pilot.note("state", "人格 %s（%s），种子 %d%s" % [prof.zh, persona, seed_value, "（变种）" if vary else ""])
 	params = prof
+	if human:
+		await _observe_human()
+		return
 	if overlay:
 		var ov := Overlay.new()
 		root.add_child(ov)
@@ -105,7 +130,33 @@ func run() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	quit(0)
 
-func _write_report(finished: bool) -> void:
+## Real player: record until the north door opens (+4 s), the window closes, or the cap.
+func _observe_human() -> void:
+	var hooked := false
+	var out_at := -1.0
+	while not _closing and pilot.t < max_seconds:
+		if not hooked and is_instance_valid(game.dialogue_presenter):
+			game.dialogue_presenter.line_posted.connect(pilot.on_caption_shown)
+			hooked = true
+		if out_at < 0.0 and game.phase == "first_expedition":
+			out_at = pilot.t
+			pilot.note("state", "推开北门，离开大厅")
+		if out_at >= 0.0 and pilot.t > out_at + 4.0:
+			break
+		if pilot.t >= _autosave_next:
+			_autosave_next = pilot.t + 10.0
+			_write_report(false, true)
+		await process_frame
+	if _closing:
+		pilot.note("state", "玩家关闭窗口")
+	elif out_at < 0.0:
+		pilot.note("state", "到达记录上限 %.0f s，停止" % max_seconds)
+	pilot.finish_audit()
+	_write_report(out_at >= 0.0)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	quit(0)
+
+func _write_report(finished: bool, quiet := false) -> void:
 	var dir := ProjectSettings.globalize_path(out_dir) if out_dir.begins_with("res://") else out_dir
 	DirAccess.make_dir_recursive_absolute(dir)
 	var eng = game._story.engine
@@ -115,7 +166,7 @@ func _write_report(finished: bool) -> void:
 			unplayed.append({"id": r.id, "on": r.on, "status": r.status, "blockers": r.blockers})
 	var checks: Array = pilot.expectations.map(func(x): return {"ids": x.ids, "label": x.label, "ok": x.ok, "soft": x.soft,
 		"negative": x.negative, "hit": x.hit, "at": snappedf(float(x.get("at", -1.0)), 0.01), "made": snappedf(x.made, 0.01)})
-	var data := {"persona": persona, "persona_zh": Personas.PROFILES[persona].zh, "seed": seed_value, "seconds": snappedf(pilot.t, 0.01),
+	var data := {"persona": persona, "persona_zh": str(params.get("zh", persona)), "seed": player_name if human else seed_value, "player": player_name if human else "", "seconds": snappedf(pilot.t, 0.01),
 		"scene": eng.state.scene, "end_phase": game.phase, "fired": eng.state.fired.keys(), "entries": pilot.entries,
 		"checks": checks, "unplayed": unplayed, "vars": eng.state.to_dict().get("vars", {}),
 		"finished": finished, "vary": vary, "params": params, "posts": pilot.posts, "rules": pilot.rule_log,
@@ -127,6 +178,8 @@ func _write_report(finished: bool) -> void:
 	var soft := checks.filter(func(c): return not c.ok and c.soft).size()
 	var bad := checks.filter(func(c): return not c.ok and not c.soft).size()
 	var broken: int = pilot.rule_log.filter(func(r): return not r.ok).size()
+	if quiet:
+		return
 	if write_md:
 		_write_md(dir, data, unplayed, ok, soft, bad)
 	print("PLAYTEST_DONE persona=%s seconds=%.1f checks ok=%d soft=%d bad=%d rules_bad=%d phase=%s" % [persona, pilot.t, ok, soft, bad, broken, game.phase])
@@ -145,7 +198,7 @@ func _points() -> Dictionary:
 func _write_md(dir: String, data: Dictionary, unplayed: Array, ok: int, soft: int, bad: int) -> void:
 	var f: FileAccess
 	var md := PackedStringArray()
-	md.append("# 公共大厅自动试玩 · %s（%s）· 种子 %d" % [data.persona_zh, persona, seed_value])
+	md.append(("# 公共大厅真人试玩 · %s" % player_name) if human else ("# 公共大厅自动试玩 · %s（%s）· 种子 %d" % [data.persona_zh, persona, seed_value]))
 	md.append("")
 	md.append("时长 %.1f s · 结束时阶段 `%s` · 检查 ✓%d △%d ✗%d · 播过 %d 句" % [pilot.t, game.phase, ok, soft, bad, data.fired.size()])
 	md.append("")

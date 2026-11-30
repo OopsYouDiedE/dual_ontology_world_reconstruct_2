@@ -18,6 +18,8 @@ extends Node
 ##            bar, interact / choice lines right after a key, actions cutting in at once, enter
 ##            lines only inside the zone, one-shot lines only once) — see _audit_post.
 ##   track    feet / view samples every TRACK_DT for route maps in batch statistics.
+##   observer a real player plays (hall_autoplay.gd --human): the pilot drives nothing, records
+##            the player's own keys / clicks / wheel, and runs the same rules, track and cognition.
 
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
 
@@ -79,6 +81,8 @@ var _nav_dump := {}
 ## Cognition: every change of a story variable the script itself writes (what the characters
 ## know, hold, feel and think of each other), with the cue that changed it.
 var cognition: Array = []
+## Real-player recording: no eyes / feet / keys from the pilot, only observation.
+var observer := false
 var _vars_seen := {}
 var _last_cause := ""
 var _last_cause_t := -99.0
@@ -103,13 +107,34 @@ func _process(dt: float) -> void:
 	_noise_t += dt
 	if not is_instance_valid(player):
 		return
-	_drive_eyes(dt)
+	if not observer:
+		_drive_eyes(dt)
 	_observe()
 	_watch_silent()
 	_watch_cognition()
 	_check_expectations()
 	if last_key_t < t - 0.6:
 		last_key = ""
+
+## Observer mode: the player's own presses are the "key" evidence for interact / choice lines.
+## Runs before the game sees the event (later root children get input first); never consumes it.
+const OBSERVED_SKIP := [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_SHIFT]
+
+func _input(event: InputEvent) -> void:
+	if not observer:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code: Key = event.physical_keycode
+		if code in OBSERVED_SKIP:
+			return
+		_last_tap_t = t
+		last_key = OS.get_keycode_string(code)
+		last_key_t = t
+		note("input", "按 " + last_key)
+	elif event is InputEventMouseButton and event.pressed:
+		_last_tap_t = t
+		var names := {MOUSE_BUTTON_LEFT: "左键", MOUSE_BUTTON_RIGHT: "右键", MOUSE_BUTTON_WHEEL_UP: "滚轮上", MOUSE_BUTTON_WHEEL_DOWN: "滚轮下", MOUSE_BUTTON_MIDDLE: "中键"}
+		note("input", "鼠标 " + str(names.get(event.button_index, event.button_index)))
 
 # ── log ───────────────────────────────────────────────────────────────────────
 
@@ -871,6 +896,9 @@ func _observe() -> void:
 		_track_next = t + TRACK_DT
 		var f := feet()
 		var moving := 2 if bool(held.get("rogue_sprint", false)) else (1 if not held.is_empty() else 0)
+		if observer:
+			var v: Vector3 = player.velocity
+			moving = 0 if Vector2(v.x, v.z).length() < 0.2 else (2 if Input.is_action_pressed("rogue_sprint") else 1)
 		track.append([snappedf(t, 0.01), snappedf(f.x, 0.01), snappedf(f.z, 0.01), snappedf(player._yaw, 0.01), snappedf(player._pitch, 0.01), moving])
 
 func _rule(ok: bool, code: String, row: Dictionary, detail: String) -> void:

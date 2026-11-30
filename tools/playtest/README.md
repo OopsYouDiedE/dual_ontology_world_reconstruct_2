@@ -1,11 +1,12 @@
-# 自动试玩（公共大厅开场）：录像 + 无头批量统计
+# 自动试玩（公共大厅开场）：录像 + 无头批量统计 + 真人试玩记录
 
-两种用法共用同一个驾驶员（`HumanPilot.gd`）和同一套人格（`HallPersonas.gd`）：
+三种用法共用同一个驾驶员（`HumanPilot.gd`）和同一套人格（`HallPersonas.gd`）：
 
 | 用法 | 命令 | 产出 |
 |---|---|---|
 | 录像评审 | `python tools/playtest/record_hall.py` | 每个人格一段 MP4 + 时间线，给人或 Gemini 看画面 |
-| 无头批量统计 | `python tools/playtest/hall_batch.py run` | 几十到几百局只算物理不渲染的试玩，汇总成一份 HTML 报告 |
+| 无头批量统计 | `python tools/playtest/hall_batch.py run` | 几十到几百局只算物理不渲染的试玩，汇总成一份 HTML 报告；跑完每种人格自动录一段代表局 MP4 |
+| 真人试玩记录 | `python tools/playtest/hall_batch.py play --name 名字` | 真人开窗玩一局，驾驶员只观察，记录并入同一份报告（人格“真人”） |
 
 ## 录像评审
 
@@ -48,6 +49,22 @@ python tools/playtest/hall_batch.py replay .runtime/hall_batch/big reader 17
 - 默认 `--vary`：每个种子给人格一套不同习惯（阅读速度、转头速度、犹豫、过冲、是否耐心、冲刺、滚轮），按种子可原样复现。`--no-vary` 关闭。
 - 第六种人格漫游型 `wanderer` 不按剧本走，每一步随机选做什么，用来扫覆盖面。
 - 可以续跑：已完成的局会跳过；`--redo` 全部重跑，`--retry-failed` 只重跑失败的局。`replay` 用同一人格、种子和变种参数开窗口录成 MP4。
+- 跑完后自动为每种人格挑一局**代表局**录成 MP4（`videos/<人格>.mp4`，报告里可直接播放）：先看多数局是否出了门，取同类里期望检查 ✗ 最少的，再取游戏时长最接近中位数的那局。录像是开窗实时重跑，会占用鼠标，6 种人格共约 20 分钟；`--no-videos` 跳过，之后可单独运行：
+
+```powershell
+python tools/playtest/hall_batch.py videos .runtime/hall_batch/big
+```
+
+## 真人试玩记录
+
+```powershell
+python tools/playtest/hall_batch.py play --name 小王
+```
+
+- 开窗正常玩开场；推开北门 4 秒后自动结束，中途关窗也会保存，最长 30 分钟（`--max-seconds`）。`--skip-intro` 跳过醒来过场。
+- 驾驶员不操作，只记录：玩家自己的按键 / 鼠标键 / 滚轮、每 0.2 秒的位置和视角、每句台词的触发方式和是否上屏、七条触发规则的独立核对、人物认知的每次变化。每 10 秒存盘一次。
+- 存到 `.runtime/hall_players/<名字>-<时间>/`：`human.timeline.json` / `.md`（逐条时间线）、`case.json`（提交号、未提交文件）。
+- 之后生成的每份批量报告都会自动并入这些记录：所有图表多一类“真人”（紫色），“真人试玩记录”一节列出每局时长、结果、规则违例、霍铎信任、最像哪种 AI 人格（台词重合度），以及 **AI 从没触发过、真人触发了**的台词（驾驶员没覆盖到的玩法）和 AI 常见而真人没触发的台词。`--players <目录>` 换记录目录，`--no-players` 不并入；`play --report <批次目录>` 玩完直接重新生成那份报告。
 
 输出 `.runtime/hall_batch/<名字>/`：
 
@@ -58,6 +75,7 @@ python tools/playtest/hall_batch.py replay .runtime/hall_batch/big reader 17
 | `findings.md`（可选，手写） | 人工分析结论；如果存在，`report` 会把它渲染成报告里的“分析结论”一节（重新生成：`python tools/playtest/hall_batch.py report <目录>`） |
 | `runs.csv` `lines.csv` `checks.csv` `rules.csv` `cognition.csv` | 每局、每句台词、每项检查、每条规则违例、每次认知变化 |
 | `cases/<人格>-<种子>/` | 该局的完整时间线 JSON、`case.json`（进程状态、耗时）、`run.log` |
+| `videos/` | 每种人格一段代表局 MP4、对应时间线、`videos.json`（挑选理由、录像与无头那局台词是否一致） |
 
 ### 驾驶员如何独立核对触发方式
 
@@ -102,12 +120,12 @@ python tools/playtest/hall_batch.py replay .runtime/hall_batch/big reader 17
 
 | 文件 | 作用 |
 |---|---|
-| `hall_autoplay.gd` | 入口（SceneTree）：开游戏、挂驾驶员和面板、写时间线 |
+| `hall_autoplay.gd` | 入口（SceneTree）：开游戏、挂驾驶员和面板、写时间线；`--human` 真人试玩时只观察 |
 | `HumanPilot.gd` | 驾驶员：眼（鼠标）、脚（寻路 + 按键）、手（按键）、阅读、检查 |
 | `HallPersonas.gd` | 五种人格的参数和流程 |
 | `PlaytestOverlay.gd` | 录进画面的评审面板 |
 | `record_hall.py` | 批量录制 + 转码 + 写评审说明（`--vary` 录变种） |
-| `hall_batch.py` | 无头批量：并行调度、续跑、汇总统计、复现 |
+| `hall_batch.py` | 无头批量：并行调度、续跑、汇总统计、复现、代表局录像（`videos`）、真人试玩（`play`） |
 | `hall_report.py` | 批量 HTML 报告（纯 SVG，无外部依赖） |
 
 剧情引擎发出的每条台词带 `trigger` 字段（如 `gaze rules`、`interact lamp`、`choice ask_who`、`after ask_who`、`tick`），录像面板和时间线据此标出触发方式。

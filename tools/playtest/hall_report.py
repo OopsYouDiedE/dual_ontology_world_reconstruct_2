@@ -15,10 +15,13 @@ import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PERSONAS = ["reader", "rusher", "explorer", "chaotic", "idler", "wanderer"]
-ZH = {"reader": "细读型", "rusher": "速通型", "explorer": "探索型", "chaotic": "莽撞型", "idler": "发呆型", "wanderer": "漫游型"}
-# Categorical slots 1-6 of the reference palette, in fixed order (identity always also by label).
-PCOL = {"reader": "#2a78d6", "rusher": "#eb6834", "explorer": "#1baf7a", "chaotic": "#eda100", "idler": "#e87ba4", "wanderer": "#008300"}
+PERSONAS = ["reader", "rusher", "explorer", "chaotic", "idler", "wanderer", "human"]
+AI = PERSONAS[:-1]
+ZH = {"reader": "细读型", "rusher": "速通型", "explorer": "探索型", "chaotic": "莽撞型", "idler": "发呆型", "wanderer": "漫游型", "human": "真人"}
+# Categorical slots 1-7 of the reference palette, in fixed order (identity always also by label);
+# slot 7 (violet) is the real players.
+PCOL = {"reader": "#2a78d6", "rusher": "#eb6834", "explorer": "#1baf7a", "chaotic": "#eda100", "idler": "#e87ba4", "wanderer": "#008300",
+        "human": "#6250d6"}
 KINDS = ["gaze", "interact", "enter", "tick", "choice", "after", "event", "force"]
 KZH = {"gaze": "凝视", "interact": "交互", "enter": "进入区域", "tick": "时间", "choice": "对话选项", "after": "接话", "event": "事件", "force": "强制"}
 KCOL = {"gaze": "#2a78d6", "interact": "#eb6834", "enter": "#1baf7a", "tick": "#eda100", "choice": "#e87ba4", "after": "#008300", "event": "#6250d6", "force": "#e34948"}
@@ -204,7 +207,8 @@ def sec_rules(b: Batch, out_rel: str) -> str:
         h += ('<h3>违例明细</h3><table><tr><th>人格</th><th>种子</th><th>时间</th><th>规则</th><th>台词 ← 触发</th><th>细节</th><th>复现</th></tr>'
               + "".join(f'<tr class="p-{c["persona"]}"><td>{ZH[c["persona"]]}</td><td class="n">{c["seed"]}</td><td class="n">{mmss(float(r["t"]))}</td>'
                         f'<td>{RULE_ZH.get(r["rule"], r["rule"])}</td><td><code>{E(r["id"])}</code> ← {E(r["trigger"])}</td><td>{E(r["detail"])}</td>'
-                        f'<td><code>python tools/playtest/hall_batch.py replay {E(out_rel)} {c["persona"]} {c["seed"]}</code></td></tr>' for c, r in bad[:80])
+                        + (f'<td>真人记录 <code>{E(str(c["seed"]))}</code></td></tr>' if c["persona"] == "human" else
+                           f'<td><code>python tools/playtest/hall_batch.py replay {E(out_rel)} {c["persona"]} {c["seed"]}</code></td></tr>') for c, r in bad[:80])
               + "</table>")
     else:
         h += '<p class="ok">✓ 本批没有触发规则违例。</p>'
@@ -743,7 +747,7 @@ def sec_auto(b: Batch, stats) -> str:
     for p in b.personas:
         cs = b.by_p[p]
         ex = sum(c["data"].get("end_phase") == "first_expedition" for c in cs)
-        if p != "idler" and ex < len(cs):
+        if p not in ("idler", "human") and ex < len(cs):
             items.append(f"{ZH[p]}有 {len(cs) - ex}/{len(cs)} 局没走出大厅。")
     early = [i for i in stats if stats[i]["med"] is not None and stats[i]["med"] < 20 and i not in ("wake_where", "wake_memory")
              and stats[i]["kinds"] and stats[i]["kinds"].most_common(1)[0][0] == "gaze"]
@@ -778,6 +782,77 @@ def sec_auto(b: Batch, stats) -> str:
     if never:
         items.append(f"整批一次都没播的台词 {len(never)} 句（见“瞄准与未播台词”）。")
     return "<ul class=\"auto\">" + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
+
+def sec_videos(out: Path) -> str:
+    """One representative MP4 per persona (hall_batch.py videos), played in the page."""
+    meta_p = out / "videos" / "videos.json"
+    meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {}
+    if not meta:
+        return ('<p class="note">还没有录像。<code>run</code> 跑完会自动为每种人格挑一局代表局录成 MP4；'
+                '也可以单独运行 <code>python tools/playtest/hall_batch.py videos &lt;批次目录&gt;</code>。</p>')
+    cards = []
+    for p in [p for p in AI if p in meta]:
+        m = meta[p]
+        same = ("✓ 录像里播出的台词和无头那局完全一致" if m.get("same_lines") else
+                "△ 录像是开窗实时重跑，播出的台词和无头那局有出入（逐帧时序不同），以录像旁的时间线为准")
+        cards.append(f'<div class="vid p-{p}"><h3><i class="sw" style="background:{PCOL[p]}"></i>{ZH[p]} · 种子 {m["seed"]}</h3>'
+                     f'<video controls preload="metadata" src="videos/{E(m["mp4"])}"></video>'
+                     f'<p class="note">{E(m.get("why", ""))}。录像 {float(m.get("seconds") or 0):.0f} s · {m.get("mb", 0)} MB · '
+                     f'<a href="videos/{p}.timeline.md">逐条时间线</a><br>{same}</p></div>')
+    return ('<p>每种人格挑一局最典型的（见每段下的挑选理由），用同样的种子和习惯参数开窗口重跑并录像；'
+            '右上角面板显示意图、按键、凝视蓄力、字幕状态和剧情触发。</p><div class="vids">' + "".join(cards) + "</div>")
+
+
+def sec_players(b: Batch, out: Path) -> str:
+    """Real-player runs (hall_batch.py play) next to the AI personas."""
+    hs = sorted(b.by_p.get("human", []), key=lambda c: str(c.get("started", c["seed"])))
+    how = ('<p class="note">录一局真人试玩：<code>python tools/playtest/hall_batch.py play --name 名字</code>。'
+           '游戏开窗正常游玩，推开北门 4 秒后自动结束（中途关窗也会保存）；驾驶员不操作，只记录按键、路线、每句台词的触发、'
+           '规则核对和人物认知，下次生成报告时自动并入这里和上面的每张图（人格“真人”）。</p>')
+    if not hs:
+        return '<p>还没有真人试玩记录。</p>' + how
+    ai_sets = {p: [set(c["first"]) for c in b.by_p[p]] for p in AI if b.by_p.get(p)}
+    ai_any = set().union(*[x for v in ai_sets.values() for x in v]) if ai_sets else set()
+    ai_common = {i for i in b.cue_order if sum(i in x for v in ai_sets.values() for x in v) >= 0.5 * max(1, sum(len(v) for v in ai_sets.values()))}
+
+    def jac(a, z):
+        return len(a & z) / max(1, len(a | z))
+
+    rows, details = [], []
+    for c in hs:
+        d = c["data"]
+        mine = set(c["first"])
+        sim = sorted(((sum(jac(mine, x) for x in v) / len(v), p) for p, v in ai_sets.items()), reverse=True)
+        like = "、".join(f"{ZH[p]} {v:.0%}" for v, p in sim[:2]) if sim else "—"
+        bad = sum(1 for r in d.get("rules", []) if not r["ok"])
+        trust = d.get("vars", {}).get("hale.trust", 0)
+        try:
+            rel = Path(__import__("os").path.relpath(c["dir"] / "human.timeline.md", out)).as_posix()
+        except (ValueError, KeyError):
+            rel = ""
+        link = '<a href="%s">时间线</a>' % E(rel) if rel else ""
+        rows.append(f'<tr class="p-human"><td>{E(str(d.get("player") or c.get("player") or c["seed"]))}</td><td>{E(str(c.get("started", ""))[:16].replace("T", " "))}</td>'
+                    f'<td><code>{E(str(c.get("git", "?")))}</code>{" *" if c.get("dirty") else ""}</td><td class="n">{mmss(float(d.get("seconds", 0)))}</td>'
+                    f'<td>{"✓ 出门" if d.get("end_phase") == "first_expedition" else "没出门"}</td><td class="n">{len(mine)}</td>'
+                    f'<td class="n {"bad" if bad else ""}">{bad}</td><td class="n">{float(trust):+.0f}</td><td>{like}</td>'
+                    f'<td>{link}</td></tr>')
+        only = sorted(mine - ai_any)
+        missed = [i for i in b.cue_order if i in ai_common and i not in mine]
+        bits = []
+        if only:
+            bits.append("<b>AI 从没触发过、真人触发了：</b>" + "、".join(f"<code>{E(i)}</code>" for i in only) + "（驾驶员没覆盖到的玩法）")
+        if missed:
+            bits.append("<b>AI 过半局都触发、真人没触发：</b>" + "、".join(f"<code>{E(i)}</code>" for i in missed[:12]))
+        cog = [r for r in d.get("cognition", []) if r["key"] in MILESTONES and r["to"] not in (False, 0, None)]
+        if cog:
+            bits.append("<b>认知形成顺序：</b>" + " → ".join(f"{E(b.var_notes.get(r['key'], r['key'])[:14])}（{mmss(float(r['t']))}）" for r in cog))
+        if bits:
+            details.append(f'<li><b>{E(str(c["seed"]))}</b><br>' + "<br>".join(bits) + "</li>")
+    tbl = ('<table><tr><th>玩家</th><th>时间</th><th>提交</th><th>时长</th><th>结果</th><th>播过台词</th><th>规则违例</th><th>霍铎信任</th>'
+           '<th>最像的人格（台词重合度）</th><th>记录</th></tr>' + "".join(rows) + "</table>")
+    note = '<p class="note">提交后带 * 表示录制时工作区有未提交改动。台词重合度 = 两局播过的台词集合的交并比，对该人格所有局取平均。</p>'
+    return tbl + note + (f'<ul class="auto">{"".join(details)}</ul>' if details else "") + how
 
 
 def md_to_html(md: str) -> str:
@@ -844,6 +919,7 @@ code{font:12px ui-monospace,Consolas,monospace;background:#f0efec;padding:0 3px;
 #tip{position:fixed;pointer-events:none;background:#0b0b0b;color:#f0efec;font-size:12px;padding:6px 8px;border-radius:6px;white-space:pre-line;max-width:420px;display:none;z-index:9}
 [data-tip]{cursor:default}[data-tip]:hover{stroke:#0b0b0b;stroke-width:1.5}
 details summary{cursor:pointer;color:#52514e;margin:6px 0}
+.vids{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.vid h3{margin:4px 0}.vid video{width:100%;border-radius:8px;background:#0b0b0b}
 ul.auto li{margin:3px 0}.findings{background:#fcfcfb;border:1px solid rgba(11,11,11,.08);border-radius:10px;padding:4px 18px 10px}
 """
 
@@ -876,6 +952,8 @@ def build(out: Path, cases: list[dict], out_rel: str) -> Path:
     if findings.exists():
         sections.append(("findings", "分析结论", '<div class="findings">' + md_to_html(findings.read_text(encoding="utf-8")) + "</div>"))
     sections += [
+        ("videos", "代表局录像", sec_videos(out)),
+        ("players", "真人试玩记录", sec_players(b, out)),
         ("rules", "触发规则核对", sec_rules(b, out_rel)),
         ("checks", "期望检查", sec_checks(b)),
         ("timeline", "台词时间线", sec_swimlanes(b)),

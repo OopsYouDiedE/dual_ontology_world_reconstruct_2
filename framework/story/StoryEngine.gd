@@ -1,0 +1,297 @@
+extends RefCounted
+class_name StoryEngine
+## Runs the one story script (the story twin of RuleAstEngine). The host only reports what the
+## player does and sees — triggers (gaze / interact / enter / choice / event) and the object
+## variables it owns — and shows what comes back. The engine decides which cue plays:
+##   - a trigger plays every silent cue that listens and holds, plus the best spoken one
+##     (highest PRIORITY, then script order); once-cues never play twice;
+##   - `ON after <cue>` chains run right after that cue, so replies follow questions;
+##   - `tick` cues (and `ON time HH:MM`) are judged every frame against the scene clock, which
+##     runs at the scene's CLOCK rate (P1: 10 real seconds per game minute in the Hall);
+##   - gaze / tick lines never queue: while a caption is showing they wait, and if the player
+##     looks away first they are simply never said.
+## `rows()` lists every cue of the script with why it can or cannot play now: the story
+## debugger (addons/story_director) and the tests read that same list.
+
+signal posted(post: Dictionary)
+signal hook(name: String, cue_id: String)
+signal changed
+
+const Compiler := preload("res://framework/story/StoryDslCompiler.gd")
+const State := preload("res://framework/story/StoryState.gd")
+const R18n := preload("res://framework/ui/R18n.gd")
+
+const MAX_CHAIN := 8
+## Status words of rows(): ready = can play on its trigger now; fired = once-cue already played;
+## blocked = a WHEN term fails; scene = belongs to another scene.
+const STATUS := ["ready", "fired", "blocked", "scene"]
+
+var book: StoryBook
+var state: StoryState
+var clock_running := true
+## The last posts, newest last (debug and tests).
+var log: Array = []
+
+static func from_source(source: String) -> StoryEngine:
+	var e := StoryEngine.new()
+	e.book = Compiler.compile(source)
+	e.state = State.new(e.book)
+	e.state.reset_vars()
+	return e
+
+# ── scene & clock ─────────────────────────────────────────────────────────────
+
+## Load a scene: its clock restarts at the scene's CLOCK time. reset = also clear variables
+## and played cues (a new run); otherwise the variables carry over between scenes.
+func load_scene(scene_id: String, reset := true) -> void:
+	if reset:
+		state.reset_vars()
+	state.scene = scene_id
+	var info: Dictionary = book.scenes.get(scene_id, {})
+	state.clock_minutes = float(info.get("start", 0.0))
+	state.set_var("story.scene_s", 0.0)
+	state.set_var("story.quiet_s", 99.0)
+	log.clear()
+	changed.emit()
+
+func seconds_per_minute() -> float:
+	return float(book.scenes.get(state.scene, {}).get("spm", 10.0))
+
+func set_clock(minutes: float) -> void:
+	state.clock_minutes = minutes
+	changed.emit()
+
+func clock_text() -> String:
+	return StoryTerm.minutes_to_hhmm(state.clock_minutes)
+
+func set_var(key: String, value) -> void:
+	if state.get_var(key) == value:
+		return
+	state.set_var(key, value)
+	changed.emit()
+
+func get_var(key: String):
+	return state.get_var(key)
+
+## Advance the clock and engine timers by dt and play due tick cues. busy = a caption is showing.
+func tick(dt: float, busy := false) -> Array:
+	if clock_running:
+		state.clock_minutes += dt / maxf(seconds_per_minute(), 0.01)
+	state.set_var("story.scene_s", float(state.get_var("story.scene_s")) + dt)
+	if not busy:
+		state.set_var("story.quiet_s", float(state.get_var("story.quiet_s")) + dt)
+	return fire("tick", "", busy)
+
+# ── triggers ──────────────────────────────────────────────────────────────────
+
+## Cues that would answer this trigger now, best first (spoken and silent).
+func candidates(kind: String, target := "") -> Array:
+	var out: Array = []
+	for c in book.cues:
+		if c.listens(kind, target) and _playable(c):
+			out.append(c)
+	out.sort_custom(_better)
+	return out
+
+func fire(kind: String, target := "", busy := false) -> Array:
+	var out: Array = []
+	var cands := candidates(kind, target)
+	var spoken: StoryCue = null
+	for c in cands:
+		if c.silent():
+			_play(c, out, 0)
+		elif spoken == null and not (busy and c.droppable()):
+			spoken = c
+	if spoken != null and _playable(spoken):
+		_play(spoken, out, 0)
+	return out
+
+## Menu of what the player can say to `who` right now (ON choice <who>).
+func choices(who: String) -> Array:
+	return candidates("choice", who).filter(func(c): return not c.silent())
+
+func choose(cue_id: String) -> Array:
+	var out: Array = []
+	var c := book.cue(cue_id)
+	if c != null and c.listens_kind("choice") and _playable(c):
+		_play(c, out, 0)
+	return out
+
+## Debug: play a cue regardless of its trigger (still honours nothing else: it is a cheat).
+func force(cue_id: String) -> Array:
+	var out: Array = []
+	var c := book.cue(cue_id)
+	if c != null:
+		_play(c, out, 0)
+	return out
+
+func _playable(c: StoryCue) -> bool:
+	return (c.repeat or not state.fired.has(c.id)) and c.holds(state)
+
+static func _better(a: StoryCue, b: StoryCue) -> bool:
+	if a.priority != b.priority:
+		return a.priority > b.priority
+	return a.order < b.order
+
+func _play(c: StoryCue, out: Array, depth: int) -> void:
+	state.fired[c.id] = true
+	for e in c.effects:
+		var cur = state.get_var(e.key)
+		match str(e.op):
+			"=": state.set_var(e.key, e.value)
+			"+=": state.set_var(e.key, float(cur) + float(e.value))
+			"-=": state.set_var(e.key, float(cur) - float(e.value))
+	if not c.silent():
+		var p := post_of(c)
+		out.append(p)
+		log.append(p)
+		state.set_var("story.quiet_s", 0.0)
+		posted.emit(p)
+	for h in c.calls:
+		hook.emit(h, c.id)
+	changed.emit()
+	if depth >= MAX_CHAIN:
+		return
+	var spoken: StoryCue = null
+	for f in candidates("after", c.id):
+		if f.silent():
+			_play(f, out, depth + 1)
+		elif spoken == null:
+			spoken = f
+	if spoken != null and _playable(spoken):
+		_play(spoken, out, depth + 1)
+
+## {id, by, speaker, text, text_zh, text_en, calls, droppable}
+func post_of(c: StoryCue) -> Dictionary:
+	var zh := _fill(c.text_zh, true)
+	var en := _fill(c.text_en, false)
+	return {"id": c.id, "by": c.by, "speaker": speaker_name(c.by), "text": R18n.pick(zh, en), "text_zh": zh, "text_en": en,
+		"calls": c.calls, "droppable": c.droppable()}
+
+## What the caption calls a speaker now: its ALIAS until the alias variable turns true.
+func speaker_name(by: String) -> String:
+	if by == "player":
+		return R18n.pick("我", "Me")
+	var sp: Dictionary = book.speakers.get(by, {})
+	if sp.is_empty():
+		return ""
+	var alias: Dictionary = sp.get("alias", {})
+	if not alias.is_empty() and not bool(state.get_var(alias.until)):
+		return R18n.pick(alias.zh, alias.en)
+	return R18n.pick(sp.zh, sp.en)
+
+func _fill(text: String, zh: bool) -> String:
+	if not "{" in text:
+		return text
+	var m := state.clock_minutes
+	return (text.replace("{clock_zh}", clock_words_zh(m)).replace("{clock_en}", clock_words_en(m))
+		.replace("{hm_zh}", hm_words_zh(m)).replace("{hm_en}", clock_words_en(m).get_slice(" ", 0)))
+
+## 218 → 凌晨三点三十八分
+static func clock_words_zh(minutes: float) -> String:
+	var t := int(floor(minutes))
+	var h := (t / 60) % 24
+	var m := t % 60
+	var period := "凌晨" if h < 6 else ("上午" if h < 12 else ("下午" if h < 18 else "晚上"))
+	var hh := h if h <= 12 else h - 12
+	var s := period + _zh_hour(hh) + "点"
+	if m == 0:
+		return s + "整"
+	return s + ("零" if m < 10 else "") + _zh_num(m) + "分"
+
+## 218 → 三点三十八 · 240 → 四点
+static func hm_words_zh(minutes: float) -> String:
+	var t := int(floor(minutes))
+	var h := (t / 60) % 24
+	var hh := h if h <= 12 else h - 12
+	var m := t % 60
+	return _zh_hour(hh) + "点" + ("" if m == 0 else ("零" if m < 10 else "") + _zh_num(m))
+
+static func _zh_hour(h: int) -> String:
+	return "两" if h == 2 else _zh_num(h)
+
+static func clock_words_en(minutes: float) -> String:
+	var t := int(floor(minutes))
+	var h := (t / 60) % 24
+	var hh := 12 if h % 12 == 0 else h % 12
+	return "%d:%02d %s" % [hh, t % 60, "a.m." if h < 12 else "p.m."]
+
+static func _zh_num(n: int) -> String:
+	const D := ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"]
+	if n < 10:
+		return D[n]
+	if n < 20:
+		return "十" + (D[n % 10] if n % 10 != 0 else "")
+	return D[n / 10] + "十" + (D[n % 10] if n % 10 != 0 else "")
+
+# ── debug list ────────────────────────────────────────────────────────────────
+
+## Every cue of the script with its status under the current state.
+## [{id, scene, on, by, choice, text, status, blockers, effects, calls, priority, repeat, note, source}]
+func rows() -> Array:
+	var out: Array = []
+	for c in book.cues:
+		var status := "ready"
+		var why := PackedStringArray()
+		if c.scene != "" and c.scene != state.scene:
+			status = "scene"
+			why.append("scene.%s" % c.scene)
+		elif not c.repeat and state.fired.has(c.id):
+			status = "fired"
+		else:
+			why = c.blockers(state)
+			if not why.is_empty():
+				status = "blocked"
+		out.append({"id": c.id, "scene": c.scene, "on": " | ".join(c.on), "by": c.by,
+			"choice": R18n.pick(c.choice_zh, c.choice_en), "text": R18n.pick(_fill(c.text_zh, true), _fill(c.text_en, false)),
+			"text_zh": c.text_zh, "text_en": c.text_en, "status": status, "blockers": why,
+			"effects": c.effects, "calls": c.calls, "priority": c.priority, "repeat": c.repeat,
+			"note": c.note, "source": c.source, "silent": c.silent()})
+	return out
+
+## Only the cues that can play now (optionally only those answering one trigger kind).
+func ready_rows(kind := "") -> Array:
+	return rows().filter(func(r): return r.status == "ready" and (kind == "" or (" " + r.on + " ").contains(kind)))
+
+# ── live link with the editor's story debugger (EngineDebugger, game side) ────
+
+const CAPTURE := "story"
+
+func attach_debugger() -> void:
+	if not EngineDebugger.is_active() or EngineDebugger.has_capture(CAPTURE):
+		return
+	EngineDebugger.register_message_capture(CAPTURE, _on_debug_message)
+	changed.connect(_send_state)
+	_send_state()
+
+func detach_debugger() -> void:
+	if EngineDebugger.is_active() and EngineDebugger.has_capture(CAPTURE):
+		EngineDebugger.unregister_message_capture(CAPTURE)
+	if changed.is_connected(_send_state):
+		changed.disconnect(_send_state)
+
+var _last_sent := -1.0
+
+func _send_state() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last_sent < 0.2:
+		return
+	_last_sent = now
+	EngineDebugger.send_message("story:state", [state.to_dict(), log.slice(-6).map(func(p): return p.id)])
+
+## Messages from the editor: set [key, value] · fire [cue_id] · clock [minutes] · pull [].
+func _on_debug_message(message: String, data: Array) -> bool:
+	var m := message.trim_prefix(CAPTURE + ":")
+	match m:
+		"set":
+			set_var(str(data[0]), data[1])
+		"fire":
+			force(str(data[0]))
+		"clock":
+			set_clock(float(data[0]))
+		"pull":
+			_last_sent = -1.0
+			_send_state()
+		_:
+			return false
+	return true

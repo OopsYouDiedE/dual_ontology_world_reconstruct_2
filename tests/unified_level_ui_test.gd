@@ -72,12 +72,22 @@ func run() -> void:
 		if str(g.id) == "Hale":
 			hale_group = g
 	var order_ids: Array = hale_group.get("hotspots", []).map(func(h): return str(h.get("order_id", "")))
-	check(bool(hale_group.get("teammate", false)) and "talk_hale" in order_ids and "depart_north" in order_ids
-		and ("measure_pendulum" in order_ids or "ask_pendulum" in order_ids),
-		"Hale's orders are HUD hotspots (%s)" % str(order_ids))
-	var talk_idx := order_ids.find("talk_hale")
+	# Before meeting him the only order is to walk up; afterwards his orders are the story
+	# script's ON choice hale lines plus the north door.
+	check(bool(hale_group.get("teammate", false)) and order_ids == ["greet"],
+		"Before meeting, Hale's only HUD order is to walk up to him (%s)" % str(order_ids))
+	hall._story.engine.set_var("hale.met", true)
+	hall.runtime.refresh_interactions()
+	for g in hall.runtime.interactions.last_groups():
+		if str(g.id) == "Hale":
+			hale_group = g
+	order_ids = hale_group.get("hotspots", []).map(func(h): return str(h.get("order_id", "")))
+	check("say:ask_who" in order_ids and "say:ask_what" in order_ids and "depart_north" in order_ids,
+		"Hale's orders are the script's choices (%s)" % str(order_ids))
+	var talk_idx := order_ids.find("say:ask_what")
 	await send_key(KEY_1 + talk_idx)
-	check(acts.has("teammate:talk_hale"), "Number key picks Hale's order through the HUD (%s)" % str(acts))
+	check(acts.has("teammate:say:ask_what"), "Number key picks Hale's order through the HUD (%s)" % str(acts))
+	await frames(2)
 	check(hall.phase == "camp" and hall.dialogue_presenter.has_active_caption(), "Talking to Hale stays in the Hall with a caption")
 	await send_key(KEY_ESCAPE)
 	check(hall.phase == "camp", "Esc without a pointed order leaves the Hall untouched")

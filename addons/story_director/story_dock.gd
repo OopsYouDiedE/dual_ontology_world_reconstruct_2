@@ -1,0 +1,474 @@
+@tool
+extends Node
+## The 「剧情」 dock: the story debugger. It reads the ONE story script
+## (gameplay/story/AcademyStoryScript.gd) through the same StoryEngine the game runs, so the
+## list it shows is exactly what would play:
+##   - pick the loaded scene, scrub the scene clock (or play it), set every object variable;
+##   - the cue list shows every cue of the script with its status under that state —
+##     ● 可触发  ✓ 已播  ✗ 被挡下（第一条不满足的条件）  — 他场景 — filtered by status, trigger
+##     kind and text;
+##   - the detail tab shows a cue's source block and each WHEN term ✓/✗; simulate its trigger
+##     (the engine picks, so priorities and silent cues show up), force it, or mark it unplayed;
+##   - 跟随游戏: while the game runs from the editor, the dock mirrors the game's live story
+##     state, and edits / plays are sent into the game instead (EngineDebugger link).
+
+const ScriptPath := "res://gameplay/story/AcademyStoryScript.gd"
+const Compiler := preload("res://framework/story/StoryDslCompiler.gd")
+const EngineScript := preload("res://framework/story/StoryEngine.gd")
+const StateScript := preload("res://framework/story/StoryState.gd")
+const Term := preload("res://framework/story/StoryTerm.gd")
+
+const SHOW := ["可触发", "全部", "已播", "被挡下", "他场景"]
+const SHOW_STATUS := ["ready", "", "fired", "blocked", "scene"]
+const KINDS := ["全部触发", "tick", "event", "gaze", "interact", "enter", "choice", "after"]
+const STATUS_TEXT := {"ready": "● 可触发", "fired": "✓ 已播", "blocked": "✗ 挡下", "scene": "— 他场景"}
+const STATUS_COLOR := {"ready": Color("7fd18b"), "fired": Color("8d95a3"), "blocked": Color("ef8f6b"), "scene": Color("5d6470")}
+const CLOCK_SPAN := 45.0
+
+var plugin: EditorPlugin
+var bridge
+var root: Control
+var engine: StoryEngine
+var selected := ""
+var follow := false
+var playing := false
+
+var _scene_menu: OptionButton
+var _errors: Label
+var _clock_slider: HSlider
+var _clock_label: Label
+var _play_btn: Button
+var _follow_btn: CheckButton
+var _show_menu: OptionButton
+var _kind_menu: OptionButton
+var _search: LineEdit
+var _tree: Tree
+var _count: Label
+var _tabs: TabContainer
+var _vars_box: VBoxContainer
+var _detail: RichTextLabel
+var _output: RichTextLabel
+var _var_widgets := {}
+var _syncing := false
+var _dirty := true
+var _live_recent: Array = []
+
+func setup(p: EditorPlugin = null) -> void:
+	plugin = p
+	root = _build()
+	recompile()
+
+func _px(v: float) -> int:
+	return roundi(v * (EditorInterface.get_editor_scale() if Engine.is_editor_hint() and plugin != null else 1.0))
+
+# ── model ─────────────────────────────────────────────────────────────────────
+
+## Re-read the story script from disk (picks up edits without restarting the editor).
+func recompile() -> void:
+	var scr: GDScript = load(ScriptPath) if not Engine.is_editor_hint() else ResourceLoader.load(ScriptPath, "", ResourceLoader.CACHE_MODE_REPLACE)
+	var source := str(scr.get_script_constant_map().get("SCRIPT", "")) if scr != null else ""
+	var prev_scene := engine.state.scene if engine != null else ""
+	var prev: Dictionary = engine.state.to_dict() if engine != null else {}
+	engine = EngineScript.new()
+	engine.book = Compiler.compile(source)
+	engine.state = StateScript.new(engine.book)
+	engine.state.reset_vars()
+	engine.posted.connect(_on_posted)
+	engine.changed.connect(func(): _dirty = true)
+	_errors.text = "编译错误：\n" + "\n".join(engine.book.errors) if not engine.book.ok() else ""
+	_errors.visible = not engine.book.ok()
+	_scene_menu.clear()
+	for id in engine.book.scenes:
+		_scene_menu.add_item("%s (%s)" % [engine.book.scenes[id].zh, id])
+		_scene_menu.set_item_metadata(_scene_menu.item_count - 1, id)
+	var scene: String = prev_scene if engine.book.scenes.has(prev_scene) else (str(engine.book.scenes.keys()[0]) if not engine.book.scenes.is_empty() else "")
+	load_scene(scene)
+	if not prev.is_empty() and prev.get("scene", "") == scene:
+		engine.state.from_dict(prev)
+	_build_vars()
+	_dirty = true
+	_refresh()
+
+func load_scene(scene_id: String) -> void:
+	engine.load_scene(scene_id, true)
+	engine.fire("event", "scene_loaded")
+	for i in _scene_menu.item_count:
+		if _scene_menu.get_item_metadata(i) == scene_id:
+			_scene_menu.select(i)
+	var start := float(engine.book.scenes.get(scene_id, {}).get("start", 0.0))
+	_syncing = true
+	_clock_slider.min_value = start
+	_clock_slider.max_value = start + CLOCK_SPAN
+	_clock_slider.value = start
+	_syncing = false
+	_output.clear()
+	_dirty = true
+
+## Rows shown under the current filters.
+func visible_rows() -> Array:
+	var want: String = SHOW_STATUS[_show_menu.selected]
+	var kind: String = "" if _kind_menu.selected <= 0 else KINDS[_kind_menu.selected]
+	var needle := _search.text.strip_edges().to_lower()
+	var out: Array = []
+	for r in engine.rows():
+		if want != "" and r.status != want:
+			continue
+		if kind != "" and not _on_has_kind(str(r.on), kind):
+			continue
+		if needle != "" and not (needle in str(r.id).to_lower() or needle in str(r.text_zh).to_lower() or needle in str(r.text_en).to_lower() or needle in str(r.on).to_lower()):
+			continue
+		out.append(r)
+	return out
+
+static func _on_has_kind(on: String, kind: String) -> bool:
+	for alt in on.split("|"):
+		if alt.strip_edges().get_slice(" ", 0) == kind:
+			return true
+	return false
+
+## Fire the selected cue's first trigger the way the game would (the engine picks the cue).
+func simulate(cue_id: String) -> Array:
+	var c: StoryCue = engine.book.cue(cue_id)
+	if c == null or c.on.is_empty():
+		return []
+	var t := c.on[0]
+	var kind := t.get_slice(" ", 0)
+	var target := t.substr(kind.length()).strip_edges()
+	if _live():
+		bridge.send("fire", [cue_id])
+		return []
+	match kind:
+		"choice":
+			return engine.choose(cue_id)
+		"after":
+			return engine.force(target) if not engine.state.fired.has(target) else engine.force(cue_id)
+		_:
+			return engine.fire(kind, target, false)
+
+func force(cue_id: String) -> void:
+	if _live():
+		bridge.send("fire", [cue_id])
+	else:
+		engine.force(cue_id)
+
+func unfire(cue_id: String) -> void:
+	engine.state.fired.erase(cue_id)
+	_dirty = true
+
+func set_var(key: String, value) -> void:
+	if _syncing:
+		return
+	if _live():
+		bridge.send("set", [key, value])
+	engine.set_var(key, value)
+
+func set_clock(minutes: float) -> void:
+	if _live():
+		bridge.send("clock", [minutes])
+	engine.set_clock(minutes)
+
+func _live() -> bool:
+	return follow and bridge != null and bridge.live()
+
+## From the running game (story_debugger.gd).
+func on_live_state(d: Dictionary, recent: Array) -> void:
+	if not follow:
+		return
+	if str(d.get("scene", "")) != engine.state.scene and engine.book.scenes.has(str(d.get("scene", ""))):
+		load_scene(str(d.scene))
+	engine.state.from_dict(d)
+	_live_recent = recent
+	_dirty = true
+
+func _on_posted(p: Dictionary) -> void:
+	var who := str(p.speaker) if str(p.speaker) != "" else "（心声）"
+	_output.append_text("[color=#8d95a3]%s  %s[/color]  [b]%s[/b]：%s\n" % [engine.clock_text(), p.id, who, p.text])
+
+# ── per frame ─────────────────────────────────────────────────────────────────
+
+func _process(dt: float) -> void:
+	if engine == null:
+		return
+	if playing and not _live():
+		engine.tick(dt, false)
+	if _dirty:
+		_dirty = false
+		_refresh()
+
+# ── UI ────────────────────────────────────────────────────────────────────────
+
+func _build() -> Control:
+	var box := VBoxContainer.new()
+	box.name = "剧情"
+	box.tooltip_text = "剧情调试：全部台词出自同一份剧情脚本，按当前场景、时间与物体变量筛出此刻能播的那些。"
+	box.custom_minimum_size = Vector2(0, _px(420))
+	box.add_theme_constant_override("separation", _px(4))
+
+	var top := HBoxContainer.new()
+	box.add_child(top)
+	_scene_menu = OptionButton.new()
+	_scene_menu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scene_menu.clip_text = true
+	_scene_menu.tooltip_text = "载入场景：时钟回到该场景的 CLOCK 起点，变量回到默认值"
+	_scene_menu.item_selected.connect(func(i): load_scene(str(_scene_menu.get_item_metadata(i))); _build_vars())
+	top.add_child(_scene_menu)
+	top.add_child(_button("重编译", "重新读取剧情脚本（改完脚本后点一下）", recompile))
+	top.add_child(_button("重置", "当前场景从头开始：变量回默认，已播清空", func(): load_scene(engine.state.scene)))
+	_follow_btn = CheckButton.new()
+	_follow_btn.text = "跟随游戏"
+	_follow_btn.tooltip_text = "从编辑器运行游戏时，镜像游戏里的实时剧情状态；改变量、播台词都发进游戏"
+	_follow_btn.toggled.connect(func(on: bool):
+		follow = on
+		if on and bridge != null:
+			bridge.send("pull", []))
+	top.add_child(_follow_btn)
+
+	_errors = Label.new()
+	_errors.add_theme_color_override("font_color", Color("ef6b62"))
+	_errors.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_errors.visible = false
+	box.add_child(_errors)
+
+	var clock := HBoxContainer.new()
+	box.add_child(clock)
+	var cl := Label.new()
+	cl.text = "时间"
+	clock.add_child(cl)
+	_clock_slider = HSlider.new()
+	_clock_slider.step = 1.0
+	_clock_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_clock_slider.tooltip_text = "场景时钟（游戏里每 CLOCK 秒走一分钟）：拖到某个时刻，看那时能播的台词"
+	_clock_slider.value_changed.connect(func(v: float):
+		if not _syncing:
+			set_clock(v))
+	clock.add_child(_clock_slider)
+	_clock_label = Label.new()
+	_clock_label.custom_minimum_size.x = _px(44)
+	clock.add_child(_clock_label)
+	_play_btn = Button.new()
+	_play_btn.text = "▶"
+	_play_btn.toggle_mode = true
+	_play_btn.tooltip_text = "按游戏速度走时间，并像游戏一样逐帧评估 tick / 定时台词（输出页可看）"
+	_play_btn.toggled.connect(func(on: bool):
+		playing = on
+		_play_btn.text = "❚❚" if on else "▶")
+	clock.add_child(_play_btn)
+
+	var filters := HBoxContainer.new()
+	box.add_child(filters)
+	_show_menu = OptionButton.new()
+	for s in SHOW:
+		_show_menu.add_item(s)
+	_show_menu.select(0)
+	_show_menu.item_selected.connect(func(_i): _dirty = true)
+	filters.add_child(_show_menu)
+	_kind_menu = OptionButton.new()
+	for k in KINDS:
+		_kind_menu.add_item(k)
+	_kind_menu.item_selected.connect(func(_i): _dirty = true)
+	filters.add_child(_kind_menu)
+	_search = LineEdit.new()
+	_search.placeholder_text = "搜 id / 台词 / 触发"
+	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_search.clear_button_enabled = true
+	_search.text_changed.connect(func(_t): _dirty = true)
+	filters.add_child(_search)
+
+	var split := VSplitContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(split)
+	var list := VBoxContainer.new()
+	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_child(list)
+	_count = Label.new()
+	_count.add_theme_color_override("font_color", Color("8d95a3"))
+	list.add_child(_count)
+	_tree = Tree.new()
+	_tree.columns = 4
+	_tree.hide_root = true
+	_tree.column_titles_visible = true
+	for i in 4:
+		_tree.set_column_title(i, ["状态", "触发", "谁", "台词 / 效果"][i])
+		_tree.set_column_expand(i, i == 3)
+	_tree.set_column_custom_minimum_width(0, _px(86))
+	_tree.set_column_custom_minimum_width(1, _px(110))
+	_tree.set_column_custom_minimum_width(2, _px(44))
+	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tree.custom_minimum_size.y = _px(200)
+	_tree.item_selected.connect(func():
+		var it := _tree.get_selected()
+		selected = str(it.get_metadata(0)) if it != null else ""
+		_tabs.current_tab = 1
+		_refresh_detail())
+	list.add_child(_tree)
+
+	_tabs = TabContainer.new()
+	_tabs.custom_minimum_size.y = _px(110)
+	split.add_child(_tabs)
+	var vs := ScrollContainer.new()
+	vs.name = "变量"
+	vs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_tabs.add_child(vs)
+	_vars_box = VBoxContainer.new()
+	_vars_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vs.add_child(_vars_box)
+	var det := VBoxContainer.new()
+	det.name = "详情"
+	_tabs.add_child(det)
+	var acts := HBoxContainer.new()
+	det.add_child(acts)
+	acts.add_child(_button("按触发模拟", "用这句的第一个触发去触发引擎：引擎按优先级挑台词（可看出被谁抢先）", func(): simulate(selected)))
+	acts.add_child(_button("强制播放", "无视条件直接播这句（并执行它的 DO / CALL）", func(): force(selected)))
+	acts.add_child(_button("设为未播", "从已播列表去掉这句", func(): unfire(selected)))
+	_detail = RichTextLabel.new()
+	_detail.bbcode_enabled = true
+	_detail.selection_enabled = true
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	det.add_child(_detail)
+	_output = RichTextLabel.new()
+	_output.name = "输出"
+	_output.bbcode_enabled = true
+	_output.scroll_following = true
+	_output.selection_enabled = true
+	_tabs.add_child(_output)
+	return box
+
+func _button(text: String, tip: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.tooltip_text = tip
+	b.pressed.connect(cb)
+	return b
+
+## One row per variable, grouped by object; engine-maintained ones are read-only.
+func _build_vars() -> void:
+	for c in _vars_box.get_children():
+		c.queue_free()
+	_var_widgets.clear()
+	for obj in engine.book.objects:
+		var keys := engine.book.vars_of(obj)
+		if keys.is_empty():
+			continue
+		var head := Label.new()
+		head.text = "%s  (%s)" % [engine.book.objects[obj].zh, obj]
+		head.add_theme_color_override("font_color", Color("e0c79a"))
+		_vars_box.add_child(head)
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_vars_box.add_child(grid)
+		for key in keys:
+			var info: Dictionary = engine.book.vars[key]
+			var name := Label.new()
+			name.text = key.get_slice(".", 1)
+			name.tooltip_text = "%s\n%s" % [key, info.get("zh", "")]
+			name.mouse_filter = Control.MOUSE_FILTER_STOP
+			name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			grid.add_child(name)
+			var w: Control
+			if info.type == "bool":
+				var cb := CheckBox.new()
+				cb.toggled.connect(func(on: bool): set_var(key, on))
+				w = cb
+			else:
+				var sb := SpinBox.new()
+				sb.step = 0.5 if key.ends_with("_s") else 1.0
+				sb.min_value = float(info.get("min", -9999.0))
+				sb.max_value = float(info.get("max", 9999.0))
+				sb.allow_greater = not info.has("max")
+				sb.value_changed.connect(func(v: float): set_var(key, v))
+				w = sb
+			w.tooltip_text = name.tooltip_text
+			if w is BaseButton:
+				(w as BaseButton).disabled = key.begins_with("story.")
+			if w is SpinBox:
+				(w as SpinBox).editable = not key.begins_with("story.")
+			grid.add_child(w)
+			_var_widgets[key] = w
+
+func _refresh() -> void:
+	if engine == null or _tree == null:
+		return
+	_syncing = true
+	_clock_slider.value = engine.state.clock_minutes
+	_clock_label.text = engine.clock_text()
+	for key in _var_widgets:
+		var w: Control = _var_widgets[key]
+		var v = engine.get_var(key)
+		if w is CheckBox:
+			(w as CheckBox).set_pressed_no_signal(bool(v))
+		elif w is SpinBox:
+			(w as SpinBox).set_value_no_signal(float(v))
+	_syncing = false
+	var rows := visible_rows()
+	_tree.clear()
+	var top := _tree.create_item()
+	var all := engine.rows()
+	var ready := all.filter(func(r): return r.status == "ready").size()
+	_count.text = "%s · %s · 共 %d 句 · 可触发 %d · 已播 %d%s" % [engine.state.scene, engine.clock_text(), all.size(), ready,
+		engine.state.fired.size(), ("  · 跟随游戏中" if _live() else "")]
+	for r in rows:
+		var it := _tree.create_item(top)
+		it.set_metadata(0, r.id)
+		it.set_text(0, STATUS_TEXT[r.status])
+		it.set_custom_color(0, STATUS_COLOR[r.status])
+		it.set_text(1, str(r.on))
+		it.set_text(2, _who(str(r.by), bool(r.silent)))
+		var text := str(r.text) if not r.silent else "（静默）" + _effects_text(r)
+		if str(r.choice) != "":
+			text = "〔%s〕 %s" % [r.choice, text]
+		it.set_text(3, text)
+		var tip := "%s\n%s" % [r.id, text]
+		if not r.blockers.is_empty():
+			tip += "\n挡下：" + "  ·  ".join(r.blockers)
+		it.set_tooltip_text(3, tip)
+		it.set_tooltip_text(0, tip)
+		if r.id == selected:
+			it.select(0)
+		if r.id in _live_recent:
+			it.set_custom_bg_color(3, Color(0.3, 0.45, 0.3, 0.25))
+	_refresh_detail()
+
+func _who(by: String, silent: bool) -> String:
+	if silent:
+		return "—"
+	match by:
+		"thought": return "心声"
+		"player": return "主角"
+	var sp: Dictionary = engine.book.speakers.get(by, {})
+	return str(sp.get("zh", by))
+
+func _effects_text(r: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for e in r.effects:
+		parts.append("%s %s %s" % [e.key, e.op, str(e.value)])
+	for c in r.calls:
+		parts.append("CALL " + c)
+	return "  ".join(parts)
+
+func _refresh_detail() -> void:
+	if _detail == null:
+		return
+	var c: StoryCue = engine.book.cue(selected)
+	if c == null:
+		_detail.text = "[i]在上面的列表里选一句台词。[/i]"
+		return
+	var lines := PackedStringArray()
+	var status := "fired" if (not c.repeat and engine.state.fired.has(c.id)) else ("scene" if c.scene != "" and c.scene != engine.state.scene else ("ready" if c.holds(engine.state) else "blocked"))
+	lines.append("[b]%s[/b]   [color=#%s]%s[/color]   场景 %s   优先级 %d%s" % [c.id, STATUS_COLOR[status].to_html(false), STATUS_TEXT[status],
+		c.scene if c.scene != "" else "any", c.priority, "   可重复" if c.repeat else ""])
+	lines.append("触发：" + " | ".join(c.on))
+	if c.when_all.is_empty():
+		lines.append("条件：（无）")
+	for t in c.when_all:
+		var ok: bool = t.test(engine.state)
+		lines.append("  [color=#%s]%s[/color]  %s" % [("7fd18b" if ok else "ef8f6b"), ("✓" if ok else "✗"), t.to_dsl()])
+	if not c.effects.is_empty() or not c.calls.is_empty():
+		lines.append("效果：" + _effects_text({"effects": c.effects, "calls": c.calls}))
+	if c.note != "":
+		lines.append("[color=#8d95a3]注：%s[/color]" % c.note)
+	if not c.silent():
+		lines.append("中：" + c.text_zh)
+		lines.append("[color=#8d95a3]EN：%s[/color]" % c.text_en)
+	lines.append("[code]%s[/code]" % c.source.replace("[", "[lb]"))
+	_detail.text = "\n".join(lines)

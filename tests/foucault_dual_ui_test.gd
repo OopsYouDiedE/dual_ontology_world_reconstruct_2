@@ -73,7 +73,11 @@ func run() -> void:
 	var pend: Vector3 = anchors.pendulum
 	var pin := pend + Vector3(0.0, 0.14, 0.0)
 
-	# Hide top-left / bottom-left dev overlay clutter only? No, keep real in-game HUD authentic!
+	# The screenplay has Hale crouched beside the pendulum; this test is about the pendulum's own
+	# hotspot states, so he steps out of the way (his orders are covered by unified_level_ui_test).
+	var hale_home: Vector3 = game.hall_hale.position
+	game.hall_hale.position = pend + Vector3(14.0, 0.0, -10.0)
+		# Hide top-left / bottom-left dev overlay clutter only? No, keep real in-game HUD authentic!
 	# Capture 1: C+ Potential (~6.0m away)
 	game.dual_ui.set_mode(DualHud.Mode.AGGREGATED_CPLUS, false)
 	await aim_player_at(view, player, pend + Vector3(0.0, 0.0, 6.0), pin)
@@ -118,15 +122,27 @@ func run() -> void:
 	await snap("06_detroit_potential")
 
 	# Functional test: step back to Selected and press E -> directly launches in-world pendulum timing (NO wrpg popup)
+	game.hall_hale.position = hale_home
+	# Timing is unlocked by the story (Hale's "test it yourself") and needs the watch in hand.
+	game._story.engine.set_var("hale.offered_test", true)
+	game._story.engine.set_var("watch.held", true)
 	await aim_player_at(view, player, pend + Vector3(0.0, 0.0, 2.15), pin)
 	await send_key(KEY_E)
 	check(game.modal == "" and game._pendulum_measuring == true,
 		"Pressing E in Selected state directly starts in-world pendulum timing without popup modal (modal=%s, measuring=%s)" % [game.modal, str(game._pendulum_measuring)])
-	await create_timer(2.1).timeout
+	var gothic = game.room_view.find_child("PublicHallGothic", true, false)
+	for beat in 3:
+		while gothic.pendulum_seconds_from_bottom() > 0.08:
+			await process_frame
+		await send_key(KEY_E)
+		while gothic.pendulum_seconds_from_bottom() < 0.6:
+			await process_frame
 	check(game.pendulum_measured == true and game.modal == "",
-		"Pendulum timing completes in-world without popup modal (measured=%s, sec=%.1f)" % [str(game.pendulum_measured), game.pendulum_measured_sec])
+		"Three E presses at the bottom passes complete the timing in-world without popup modal (measured=%s, sec=%.1f)" % [str(game.pendulum_measured), game.pendulum_measured_sec])
 
 	# Verify Field Manual localization in Chinese (default) and English (F8)
+	game._story_interact("rules")  # the manual opens once the bedside copy has been read
+	await frames(2)
 	await send_key(KEY_TAB)
 	var zh_texts := PackedStringArray()
 	for child in game._hud.sheet.get_children():

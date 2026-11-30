@@ -17,7 +17,8 @@ const Hud := preload("WatchHud.gd")
 const Storage := preload("WatchStorage.gd")
 const FirstExpedition := preload("res://levels/expedition_01/Sortie.tscn")
 const HallOpening := preload("HallOpeningSequence.gd")
-const HallAwakening := preload("HallAwakening.gd")
+const HallStory := preload("HallStoryDriver.gd")
+const TowerSound := preload("HallTowerSound.gd")
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const LevelRuntime := preload("res://framework/level/AcademyLevelRuntime.gd")
 const InteractionSchema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
@@ -26,7 +27,8 @@ const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 
 const MARGINS := Storage.MARGINS
 const FIRST_SEAL := Storage.FIRST_SEAL
-const FIRST_BRIEF := "03:38 · 公共大厅。可先观察中央傅科摆或与霍铎交谈，再前往北翼门廊。"
+## Three-beat timing: a press counts when the bob is this close (s) to the bottom of its swing.
+const TIMING_TOLERANCE := 0.4
 
 var first_sortie
 var first_returned := false
@@ -44,8 +46,13 @@ var _wrpg_choices: VBoxContainer
 var _wrpg_actions: Array[Callable] = []
 var _opening: CanvasLayer
 var _opening_played := false
-## Free-roam inner voice after the 2.5 s wake-up (looking around the west wing).
-var _awakening := HallAwakening.new()
+## The Hall's story: every line comes from gameplay/story/AcademyStoryScript.gd via this driver.
+var _story := HallStory.new()
+var _story_run := -1
+var _tower: Node
+var _timing_taps: Array[float] = []
+var _readout_clock := ""
+var _game_time := 0.0
 var runtime: AcademyLevelRuntime
 var dual_ui: DualModeInteractionHud
 var dialogue_presenter: DialoguePresenter
@@ -220,7 +227,7 @@ func new_run(value: int) -> void:
 	moves = 0
 	crew = Crew.new()
 	camp = Camp.new()
-	handbook = true
+	handbook = first_returned  # before the first sortie: only once the bedside copy has been read
 	inherited = false
 	_performing = false
 	_watch_number += 1
@@ -229,7 +236,9 @@ func new_run(value: int) -> void:
 	_pendulum_measuring = false
 	field_notes.clear()
 	_opening_played = false
-	_awakening.stop()
+	_story.stop()
+	_story_run = -1
+	_timing_taps.clear()
 	message = ""
 	_refresh()
 
@@ -269,13 +278,22 @@ func _input(event: InputEvent) -> void:
 		return
 	if _performing or house == null:
 		return
+	if _pendulum_measuring and event is InputEventKey and event.pressed and not event.echo and phase == "camp" and modal.is_empty():
+		if event.physical_keycode == KEY_E:
+			_pendulum_tap()
+			get_viewport().set_input_as_handled()
+			return
+		if event.physical_keycode == KEY_ESCAPE:
+			_stop_pendulum_timing()
+			get_viewport().set_input_as_handled()
+			return
 	if _handle_dual_ui_input(event):
 		get_viewport().set_input_as_handled()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	if event.physical_keycode == KEY_T and phase == "camp" and modal.is_empty():
-		_check_pocket_watch()
+		_story_interact("watch_check")
 	elif event.physical_keycode == KEY_F8:
 		R18n.toggle_locale()
 		var was_guide := modal == "guide"
@@ -433,20 +451,12 @@ func _take_deposition(id: String) -> void:
 		return
 	# Foucault Pendulum observation & single-pass period measurement
 	if id == "FoucaultPendulum":
-		_open_pendulum_sheet()
+		_story_interact("pendulum")
 		return
 
 	# Pre-sortie Hale: Unified bottom subtitle + voice + Q-call hint (no popup modal)
 	if id == "Hale" and not first_returned:
-		if is_instance_valid(hall_hale) and hall_hale.has_meta("animation_player"):
-			(hall_hale.get_meta("animation_player") as AnimationPlayer).play(&"signal", 0.25)
-		var line := R18n.pick(
-			"大厅里没有任何外力损坏，只有北门门缝在往里渗白雾和海盐味。整点前我们得进北翼查一趟。",
-			"Nothing in the Hall is damaged—only the north archway is leaking mist and sea-salt air. We should check the North Wing before the hour bell."
-		)
-		_speak_hall_mumble(line, "hale")
-		if is_instance_valid(dual_ui):
-			dual_ui.show_toast(R18n.pick("按 Q 呼叫霍铎：询问傅科摆，或与他一同进入北翼", "Press Q to call Hale: ask about the pendulum or enter the North Wing"), 2.8)
+		_story_interact("hale")
 		return
 
 	if id not in Cast.NAMES:
@@ -554,6 +564,7 @@ func _leave_hall() -> void:
 	camp_time = 0.0
 
 func _enter_hall() -> void:
+	_begin_story()
 	if not first_returned:
 		_post_hall_hale()
 		return
@@ -578,10 +589,13 @@ func _post_hall_hale() -> void:
 	hall_hale = Node3D.new()
 	hall_hale.name = "HallHale"
 	room_view.mount_viewport_node(hall_hale)
-	hall_hale.position = anchors.gate + Vector3(1.15, 0.0, 1.3)
-	hall_hale.rotation.y = 0.35
+	# He woke a few minutes earlier and is beside the pendulum, re-timing its second round.
+	hall_hale.position = anchors.pendulum + Vector3(2.6, 0.0, -0.4)
+	hall_hale.rotation.y = -1.75
 	HeroCast.attach_hero(hall_hale, "hale")
 	var hale_tag := Label3D.new()
+	hale_tag.name = "HaleTag"
+	hale_tag.visible = first_returned
 	hale_tag.text = "Hale"
 	hale_tag.modulate = Color("f4dca8")
 	hale_tag.pixel_size = 0.0022
@@ -645,7 +659,7 @@ func travel(index: int) -> void:
 	if _performing or phase in ["lost", "won"] or not modal.is_empty() or not cleared.has(current) or index < 0 or index >= destinations.size():
 		return
 	if not first_returned and phase == "camp":
-		_depart_first()
+		_attempt_north_door()
 		return
 	_leave_hall()
 	var previous := current
@@ -760,7 +774,7 @@ func _refresh() -> void:
 	if not is_instance_valid(_hud):
 		return
 	if phase == "camp" and not first_returned:
-		_hud.update_pre_sortie_readout(R18n.pick("公共大厅", "Public Hall"), "03:38")
+		_update_story_readout(true)
 	else:
 		_hud.update_readout(R18n.pick("公共大厅", "Public Hall") if phase == "camp" else title, clock, hp, nerve, party.size(), crew.supplies, pack)
 	if phase == "won":
@@ -778,8 +792,9 @@ func _refresh() -> void:
 		if phase == "camp" and message.is_empty():
 			_instruction.text = R18n.pick("选择一条补给路线。出发前可与大厅居民交谈招募队员。", "Choose a supply route. Speak to a resident to recruit before leaving.")
 		if phase == "camp" and not first_returned:
-			_instruction.text = R18n.pick("大厅傅科摆周期异常，霍铎正在等你。可先观测傅科摆，或走近与他交谈。", FIRST_BRIEF)
-		for i in destinations.size():
+			_instruction.text = ""  # the corner shows only place and time before the first sortie
+		# Before the first sortie the way out is the north door itself, not a button.
+		for i in (destinations.size() if (first_returned or phase != "camp") else 0):
 			_button(_flow, _route_name(destinations[i]), travel.bind(i))
 		if first_returned or phase != "camp":
 			_button(_flow, R18n.pick("路线图", "Route chart"), _chart).disabled = _performing
@@ -793,6 +808,7 @@ func _refresh() -> void:
 	_hud.fit_instruction(get_viewport_rect().size.x)
 
 func _process(dt: float) -> void:
+	_game_time += dt
 	_sync_dual_ui()
 	_tick_awakening(dt)
 	if phase == "camp" and is_instance_valid(hall_hale) and is_instance_valid(room_view) and is_instance_valid(room_view._player):
@@ -856,27 +872,59 @@ func _on_opening_finished() -> void:
 		hall_hale.show()
 	room_view.set_essence_instability(room_view.essence_baseline())
 	room_view.set_modal(not modal.is_empty() or phase in ["lost", "won"])
-	if phase == "camp" and not first_returned and is_instance_valid(_hud):
-		_instruction.text = R18n.pick("大厅傅科摆周期异常，霍铎正在等你。可先观测傅科摆，或走近与他交谈。", FIRST_BRIEF)
-		_hud.fit_instruction(get_viewport_rect().size.x)
 	if phase == "camp" and not first_returned:
-		_begin_awakening()
+		_wake_story()
 
-## The wake cot, its bedside watch + lamp, and the other (empty) beds of the west wing.
-func _begin_awakening() -> void:
+## ---- Hall story (every line from gameplay/story/AcademyStoryScript.gd) ----
+
+## Load the hall's story scene once per run: the opening at 03:38 before the first sortie, the
+## quieter after-scene once the first sortie has been filed.
+func _begin_story() -> void:
+	if _story_run == _watch_number or phase != "camp":
+		return
 	var anchors: Dictionary = room_view.hall_opening_anchors()
 	if anchors.is_empty():
 		return
+	_story_run = _watch_number
+	if not _story.engine.hook.is_connected(_on_story_hook):
+		_story.engine.hook.connect(_on_story_hook)
+	if not is_instance_valid(_tower):
+		_tower = TowerSound.new()
+		_tower.name = "HallTowerSound"
+		add_child(_tower)
+	_story.begin("public_hall_after" if first_returned else "public_hall", _story_points(anchors))
+	_timing_taps.clear()
+	_pendulum_measuring = false
+	if not first_returned and (_should_skip_opening() or _opening_played and not (is_instance_valid(_opening) and _opening.active)):
+		_wake_story()
+
+func _wake_story() -> void:
+	if _story.active and not _story.engine.state.fired.has("wake_where"):
+		_story.event("wake")
+
+## World points the story sensor watches: the wake cot and what lies within reach of it, the
+## other beds of the west wing, the watch desk, the north door and the pendulum.
+func _story_points(anchors: Dictionary) -> Dictionary:
 	var cot: Vector3 = anchors.cot
-	var bedside: Array[Vector3] = []
+	var pts := {"cot": cot, "pendulum": anchors.pendulum, "gate": anchors.gate + Vector3(0.0, 0.35, 0.65),
+		"desk": anchors.get("lectern", anchors.pendulum) + Vector3(0.0, 1.05, 0.0)}
 	for item in _wake_bedside_items(cot):
-		bedside.append(item.pos)
-	var beds: Array[Vector3] = []
+		pts[str(item.id).trim_prefix("wake_")] = item.pos
+	var beds: Array = []
+	var neighbor := Vector3(INF, 0.0, INF)
 	for bed_name in ["Bed1", "Bed2", "Bed3", "Bed4"]:
 		var bed := room_view.find_child(bed_name, true, false) as Node3D
-		if bed != null and Vector2(bed.global_position.x - cot.x, bed.global_position.z - cot.z).length() > 0.6:
-			beds.append(bed.global_position + Vector3(0.0, 0.45, 0.0))
-	_awakening.begin(cot, bedside, beds)
+		if bed == null:
+			continue
+		var d := Vector2(bed.global_position.x - cot.x, bed.global_position.z - cot.z).length()
+		if d > 0.6:
+			var top := bed.global_position + Vector3(0.0, 0.45, 0.0)
+			beds.append(top)
+			if not is_finite(neighbor.x) or d < Vector2(neighbor.x - cot.x, neighbor.z - cot.z).length():
+				neighbor = top
+	pts["beds"] = beds
+	pts["neighbor_bed"] = neighbor
+	return pts
 
 ## Bedside things the wake cot keeps within reach: the stool at the head (watch + rules copy)
 ## and the caged lamp at the foot. Scene nodes when present, else offsets from the cot anchor.
@@ -892,29 +940,136 @@ func _wake_bedside_items(cot: Vector3) -> Array[Dictionary]:
 	]
 
 func _tick_awakening(dt: float) -> void:
-	if not _awakening.active:
+	if not _story.active:
 		return
-	if phase != "camp" or first_returned or is_instance_valid(first_sortie):
-		_awakening.stop()
+	if phase != "camp" or is_instance_valid(first_sortie):
 		return
 	if not modal.is_empty() or (is_instance_valid(_opening) and _opening.active) or not is_instance_valid(room_view) or not is_instance_valid(room_view._player):
 		return
 	_ensure_dual_ui()
 	var busy := is_instance_valid(dialogue_presenter) and dialogue_presenter.has_active_caption()
-	var line: Array = _awakening.tick(dt, room_view._player.camera(), room_view._player.global_position, busy)
-	if not line.is_empty() and is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought(line[0], line[1])
+	var post: Dictionary = _story.tick(dt, room_view._player.camera(), room_view._player.global_position, busy)
+	if not post.is_empty():
+		_show_story_post(post)
+	_update_story_readout(false)
+	_sync_story_props()
+	_sync_hale_name()
+	if _pendulum_measuring and not _timing_taps.is_empty() and _now() - _timing_taps[-1] > _hall_pendulum_period():
+		_timing_taps.clear()  # wandered off mid-count: the watch simply resets
 
-## E on a bedside item: the matching thought (queued behind any line already showing).
-func _wake_pick_up(line_id: String) -> void:
-	if _awakening.active:
-		_awakening.notice(line_id)
+func _show_story_post(post: Dictionary) -> void:
+	if not is_instance_valid(dialogue_presenter):
 		return
-	_ensure_dual_ui()
-	if is_instance_valid(dialogue_presenter):
-		var row: Array = HallAwakening.LINES[line_id]
-		dialogue_presenter.thought(line_id, R18n.pick(row[0], row[1]))
+	match str(post.by):
+		"thought":
+			dialogue_presenter.thought(post.id, post.text)
+		"hale":
+			_hale_gesture()
+			dialogue_presenter.say(post.id, post.speaker, post.text, "hale")
+		_:
+			dialogue_presenter.say(post.id, post.speaker, post.text, "resident")
 
+## The corner readout: place and the story clock; partner and kit only once met / picked up.
+func _update_story_readout(force: bool) -> void:
+	if not is_instance_valid(_hud) or phase != "camp" or first_returned:
+		return
+	var clock_text := _story.engine.clock_text() if _story.active else "03:38"
+	if clock_text == _readout_clock and not force:
+		return
+	_readout_clock = clock_text
+	var status := (R18n.pick("同行：", "With: ") + _story.engine.speaker_name("hale")) if bool(_story.var_of("hale.met")) else ""
+	var kit := PackedStringArray()
+	if bool(_story.var_of("lamp.held")):
+		kit.append(R18n.pick("煤油提灯", "Kerosene lantern"))
+	if bool(_story.var_of("watch.held")):
+		kit.append(R18n.pick("机械怀表 [T]", "Pocket watch [T]"))
+	if bool(_story.var_of("rules.held")):
+		kit.append(R18n.pick("守则抄本 [Tab]", "Rules copy [Tab]"))
+	var kit_text := (R18n.pick("随身：", "Carried: ") + " · ".join(kit)) if not kit.is_empty() else ""
+	_hud.update_pre_sortie_readout(R18n.pick("公共大厅", "Public Hall"), clock_text, status, kit_text)
+
+## Hale's name tag and HUD title follow the story: no tag until he has said his name, and the
+## order group is titled by what the captions call him.
+func _sync_hale_name() -> void:
+	if not is_instance_valid(hall_hale) or first_returned:
+		return
+	var named := bool(_story.var_of("hale.named"))
+	var tag := hall_hale.get_node_or_null("HaleTag") as Label3D
+	if tag != null:
+		tag.visible = named
+	var orders := hall_hale.get_node_or_null("HaleOrders")
+	if orders != null:
+		var zh_en := ["霍铎", "Hale"] if named else ["那人", "The man"]
+		orders.title_zh = zh_en[0]
+		orders.title_en = zh_en[1]
+
+## Things the player has picked up leave the bedside.
+func _sync_story_props() -> void:
+	var lamp := room_view.find_child("WakeBedLamp", true, false) as Node3D
+	if lamp != null:
+		lamp.visible = not bool(_story.var_of("lamp.held")) or first_returned
+
+func _story_interact(target: String) -> void:
+	_ensure_dual_ui()
+	if not _story.active:
+		_begin_story()
+	if target == "pendulum" and _pendulum_measuring:
+		_pendulum_tap()
+		return
+	_story.interact(target)
+
+func _hale_gesture() -> void:
+	if is_instance_valid(hall_hale) and hall_hale.has_meta("animation_player"):
+		var ap := hall_hale.get_meta("animation_player") as AnimationPlayer
+		if ap != null and ap.has_animation(&"signal"):
+			ap.play(&"signal", 0.25)
+
+var _door_blocked := false
+
+## Pushing the north door: the script decides (no lantern → Hale stops you; watch or booklet
+## left behind → one soft reminder; otherwise it opens).
+func _attempt_north_door() -> void:
+	if first_returned or phase != "camp":
+		_depart_first()
+		return
+	_door_blocked = false
+	_story_interact_event("door_try")
+
+func _story_interact_event(name: String) -> void:
+	_ensure_dual_ui()
+	if not _story.active:
+		_begin_story()
+	_story.event(name)
+
+func _on_story_hook(name: String, _cue_id: String) -> void:
+	match name:
+		"hale_stand", "hale_wave", "hale_step", "hale_look_up", "hale_join":
+			_hale_gesture()
+		"hale_block_door":
+			_door_blocked = true
+		"start_timing":
+			_start_pendulum_timing()
+		"open_handbook":
+			if not handbook and is_instance_valid(_hud):
+				_button(_flow, R18n.pick("外勤手册 · Tab", "Field manual · Tab"), _read_guide)
+			handbook = true
+			if is_instance_valid(dual_ui):
+				dual_ui.show_toast(R18n.pick("守则抄本已收好 · Tab 翻看", "Rules copy kept · Tab to read"), 2.4)
+		"open_north_door":
+			if not _door_blocked:
+				_depart_first.call_deferred()
+		"mist_spread":
+			var mist: Node = room_view.find_child("NorthGateMist", true, false)
+			if mist != null and mist.has_method("set_level"):
+				mist.set_level(float(_story.var_of("north_gate.mist")))
+		"tower_click":
+			if is_instance_valid(_tower):
+				_tower.click()
+		"bell_toll":
+			if is_instance_valid(_tower):
+				_tower.toll(4)
+		"dust_fall":
+			pass  # the vault sheds a few grains: the hall itself stays rock-steady
 
 ## ---- Compact Western-RPG Bottom Action Menu (Pendulum & Hale) ----
 func _ensure_wrpg_menu() -> void:
@@ -1039,64 +1194,61 @@ func _hall_pendulum_period() -> float:
 		return float(gothic.get_pendulum_period_sec())
 	return 7.0 if first_returned else 8.1
 
-func _post_pendulum_feedback(id: String, text: String, duration := 2.8) -> void:
+func _pendulum_from_bottom() -> float:
+	var gothic: Node = room_view.find_child("PublicHallGothic", true, false) if is_instance_valid(room_view) else null
+	if gothic != null and gothic.has_method("pendulum_seconds_from_bottom"):
+		return float(gothic.pendulum_seconds_from_bottom())
+	return 0.0
+
+## Game time (sum of frame deltas): the same clock the pendulum swings on.
+func _now() -> float:
+	return _game_time
+
+## Watch readout while timing (UI, not dialogue).
+func _post_pendulum_feedback(_id: String, text: String, duration := 2.8) -> void:
 	_ensure_dual_ui()
-	if is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought(id, text)
 	if is_instance_valid(dual_ui):
 		dual_ui.show_toast(text, duration)
 
-func _open_pendulum_sheet() -> void:
-	if not pendulum_measured:
-		_begin_pendulum_judge()
-	elif not pendulum_note_recorded:
-		_record_pendulum_note()
-	else:
-		var traj := R18n.pick("摆迹掠过中心铜钉", "crosses center pin") if first_returned else R18n.pick("摆迹绕开中心铜钉", "misses center pin")
-		var body := R18n.pick("实测周期：%.1f 秒（%s）；悬索与摆锤完好无损。", "Measured: %.1f s (%s). Wire and bob undamaged.") % [pendulum_measured_sec, traj]
-		_post_pendulum_feedback("pendulum_status", body, 3.0)
-
-func _begin_pendulum_judge() -> void:
-	if _pendulum_measuring or _performing or phase != "camp":
-		return
-	_run_pendulum_cycle_anim()
-
-func _run_pendulum_cycle_anim() -> void:
-	if _pendulum_measuring:
+## Three-beat timing (story hook start_timing): press E each time the bob passes the lowest point —
+## start, half a swing (4.05 s), back again (8.1 s). A press off the bottom, or one that skips a
+## pass, zeroes the watch and the story hears timing_fail; no popup, no penalty.
+func _start_pendulum_timing() -> void:
+	if _pendulum_measuring or phase != "camp":
 		return
 	_pendulum_measuring = true
-	var watch := _watch_number
-	var start_msg := R18n.pick(
-		"怀表计时中：以中心铜钉为起点，观测摆锤掠过远端折返点……",
-		"Pocket watch ticking: marking center pin pass, watching bob sweep to far apex..."
-	)
-	_post_pendulum_feedback("pendulum_measure", start_msg, 1.8)
-	await get_tree().create_timer(0.95).timeout
-	if watch != _watch_number or phase != "camp":
-		_pendulum_measuring = false
-		return
-	var mid_msg := R18n.pick(
-		"怀表计时中：摆锤回摆，完成 1 个完整周期……",
-		"Pocket watch ticking: bob returning to complete 1 full cycle..."
-	)
-	_post_pendulum_feedback("pendulum_measure", mid_msg, 1.8)
-	await get_tree().create_timer(0.95).timeout
-	if watch != _watch_number or phase != "camp":
-		_pendulum_measuring = false
-		return
+	_timing_taps.clear()
+	_post_pendulum_feedback("pendulum_measure", R18n.pick("怀表就绪 · 摆锤过最低点时按 E（共三拍） · Esc 放下", "Watch ready · Press E as the bob passes the bottom (three beats) · Esc to stop"), 3.2)
+
+func _stop_pendulum_timing() -> void:
 	_pendulum_measuring = false
-	pendulum_measured = true
-	pendulum_measured_sec = _hall_pendulum_period()
-	var traj := R18n.pick("摆迹掠过中心铜钉", "crosses center pin") if first_returned else R18n.pick("摆迹绕开中心铜钉", "misses center pin")
-	var done_msg := R18n.pick(
-		"实测周期：%.1f 秒（%s）；悬索与摆锤完好无损。可对准刻度外环按 E 记入笔记，或询问霍铎。",
-		"Measured: %.1f s (%s). Wire and bob undamaged. Aim at the outer ring and press E to record, or ask Hale."
-	) % [pendulum_measured_sec, traj]
-	message = done_msg
-	_post_pendulum_feedback("pendulum_result", done_msg, 3.4)
-	if is_instance_valid(_hud) and is_instance_valid(_instruction):
-		_instruction.text = done_msg
-		_hud.fit_instruction(get_viewport_rect().size.x)
+	_timing_taps.clear()
+	_story.engine.set_var("pendulum.timing", false)
+
+func _pendulum_tap() -> void:
+	var t := _now()
+	var half := _hall_pendulum_period() * 0.5
+	var ok := _pendulum_from_bottom() <= TIMING_TOLERANCE
+	if ok and not _timing_taps.is_empty():
+		ok = absf((t - _timing_taps[-1]) - half) <= TIMING_TOLERANCE * 1.5
+	if not ok:
+		_timing_taps.clear()
+		_post_pendulum_feedback("pendulum_measure", R18n.pick("表针归零", "Watch reset"), 1.2)
+		_story.event("timing_fail")
+		return
+	_timing_taps.append(t)
+	match _timing_taps.size():
+		1:
+			_post_pendulum_feedback("pendulum_measure", R18n.pick("起表", "Start"), 1.2)
+		2:
+			_post_pendulum_feedback("pendulum_measure", "%.2f s" % (t - _timing_taps[0]), 1.6)
+		_:
+			pendulum_measured = true
+			pendulum_measured_sec = _hall_pendulum_period()
+			_post_pendulum_feedback("pendulum_measure", "%.1f s" % pendulum_measured_sec, 2.4)
+			_pendulum_measuring = false
+			_timing_taps.clear()
+			_story.event("timing_success")
 
 func _record_pendulum_note() -> void:
 	if not pendulum_note_recorded:
@@ -1115,16 +1267,6 @@ func _record_pendulum_note() -> void:
 	else:
 		var latest := field_notes[-1] if not field_notes.is_empty() else R18n.pick("随身笔记已有记录。", "Already recorded in notebook.")
 		_post_pendulum_feedback("pendulum_note", latest, 3.0)
-
-func _ask_hale_pendulum() -> void:
-	var line := R18n.pick(
-		"你也掐出来 %.1f 秒了？按大厅 12.24 米摆长和标准重力算，正常周期该是 7.0 秒，且必经中心铜钉。仪器没坏却走慢偏心，说明出问题的是这间大厅本身。",
-		"You timed %.1f s too? With a 12.24 m cable under standard gravity, its normal period is 7.0 s and it always crosses the center pin. It's not the pendulum—it's the Hall."
-	) % pendulum_measured_sec
-	_speak_hall_mumble(line, "hale")
-	if is_instance_valid(dual_ui):
-		dual_ui.show_toast(R18n.pick("按 Q 呼叫霍铎，可与他一同进入北翼", "Press Q to call Hale and enter the North Wing together"), 2.8)
-
 
 ## ---- Dual-Mode Three-State Spatial Interaction UI (Unified Across Hall & All Campaign Rooms) ----
 func _ensure_dual_ui() -> void:
@@ -1147,24 +1289,27 @@ func _ensure_dual_ui() -> void:
 
 ## TeammateInteractable provider for the pre-sortie Hall Hale: his orders are hotspots of one
 ## group in the shared HUD (Q calls him up; E / 1-4 / mouse wheel pick, or aim at the part).
+## Before you have met him the only order is to walk up to him; after that the orders are
+## exactly what the story script lets you say to him now (ON choice hale), plus the north door.
 func teammate_orders() -> Array:
 	if phase != "camp" or first_returned or not modal.is_empty() or _performing:
 		return []
 	var orders: Array = []
-	if pendulum_measured:
-		orders.append({"id": "ask_pendulum", "verb_zh": "询问傅科摆", "verb_en": "Ask about the pendulum", "part": "head", "urgent": false, "needs_point": false})
-	else:
-		orders.append({"id": "measure_pendulum", "verb_zh": "一起观测傅科摆", "verb_en": "Measure the pendulum", "part": "hand", "urgent": false, "needs_point": false})
-	orders.append({"id": "talk_hale", "verb_zh": "与霍铎交谈", "verb_en": "Speak to Hale", "part": "head", "urgent": false, "needs_point": false})
-	orders.append({"id": "depart_north", "verb_zh": "一同进入北翼", "verb_en": "Enter the North Wing together", "part": "body", "urgent": false, "needs_point": false})
+	if not bool(_story.var_of("hale.met")):
+		orders.append({"id": "greet", "verb_zh": "走近霍铎", "verb_en": "Walk up to Hale", "part": "head", "urgent": false, "needs_point": false})
+		return orders
+	for cue in _story.choices("hale"):
+		orders.append({"id": "say:" + cue.id, "verb_zh": cue.choice_zh, "verb_en": cue.choice_en, "part": "head", "urgent": false, "needs_point": false})
+	orders.append({"id": "depart_north", "verb_zh": "一起去北翼门", "verb_en": "Go to the North Wing door together", "part": "body", "urgent": false, "needs_point": false})
 	return orders
 
 func on_teammate_order(order_id: String, _ctx: Dictionary) -> void:
+	if order_id.begins_with("say:"):
+		_story.choose(order_id.trim_prefix("say:"))
+		return
 	match order_id:
-		"ask_pendulum": _ask_hale_pendulum()
-		"measure_pendulum": _begin_pendulum_judge()
-		"talk_hale": _take_deposition("Hale")
-		"depart_north": _depart_first()
+		"greet": _story_interact("hale")
+		"depart_north": _attempt_north_door()
 
 func _sync_dual_ui() -> void:
 	_ensure_dual_ui()
@@ -1200,81 +1345,64 @@ func _hall_interaction_groups() -> Array:
 			var pin_pos := pend_base + Vector3(0.0, 0.14, 0.0)
 			var ring_pos := pend_base + Vector3(-1.35, 0.08, 0.35)
 			var hale_pos := (hall_hale.position + Vector3(0.0, 1.45, 0.0)) if is_instance_valid(hall_hale) else (pend_base + Vector3(1.25, 0.35, -0.35))
-			var measure_verb := R18n.pick("重新测周期 (%.1fs)" % pendulum_measured_sec, "Re-measure (%.1fs)" % pendulum_measured_sec) if pendulum_measured else R18n.pick("统计周期", "Measure period")
-			# Strictly enforce H1 progression: before measuring period, only offer Measure + Inspect Dial;
-			# only after measuring unlock Record in Notebook & Ask Hale about Pendulum!
-			var pend_hotspots: Array[Dictionary] = [
-				{
-					"id": "pin",
-					"part_name": R18n.pick("中心铜钉", "Center Brass Pin"),
-					"verb": measure_verb,
-					"world_pos": pin_pos,
-					"callback": _begin_pendulum_judge,
-				},
-			]
-			if pendulum_measured:
-				var note_verb := R18n.pick("查看笔记记录", "Review note") if pendulum_note_recorded else R18n.pick("记入笔记", "Record in notebook")
-				pend_hotspots.append({
-					"id": "ring",
-					"part_name": R18n.pick("刻度外环", "Outer Degree Ring"),
-					"verb": note_verb,
-					"world_pos": ring_pos,
-					"callback": _dual_ui_record_note,
+			if first_returned:
+				groups.append({
+					"id": "FoucaultPendulum",
+					"title": R18n.pick("傅科摆", "Foucault Pendulum"),
+					"anchor_world": pin_pos,
+					"hotspots": [
+						{"id": "pin", "part_name": R18n.pick("中心铜钉", "Center Brass Pin"), "verb": R18n.pick("看摆锤过底", "Watch the bob pass"), "world_pos": pin_pos, "callback": _story_interact.bind("pendulum")},
+						{"id": "ring", "part_name": R18n.pick("刻度外环", "Outer Degree Ring"), "verb": R18n.pick("查看笔记记录", "Review note") if pendulum_note_recorded else R18n.pick("记入笔记", "Record in notebook"), "world_pos": ring_pos, "callback": _dual_ui_record_note},
+					],
 				})
-				if not first_returned:
-					pend_hotspots.append({
-						"id": "hale",
-						"part_name": R18n.pick("询问霍铎", "Ask Hale"),
-						"verb": R18n.pick("询问霍铎关于傅科摆", "Ask Hale on pendulum"),
-						"world_pos": hale_pos,
-						"callback": _dual_ui_ask_hale,
-					})
-			else:
-				pend_hotspots.append({
-					"id": "ring",
-					"part_name": R18n.pick("刻度外环", "Outer Degree Ring"),
-					"verb": R18n.pick("观察立柱与摆迹", "Inspect pegs & track"),
-					"world_pos": ring_pos,
-					"callback": _inspect_pendulum_dial,
-				})
-			groups.append({
-				"id": "FoucaultPendulum",
-				"title": R18n.pick("傅科摆", "Foucault Pendulum"),
-				"anchor_world": pin_pos,
-				"hotspots": pend_hotspots,
-			})
-
-			# Elimination-method Hall clues (strict epistemic firewall: observable physical phenomena only)
+			# Pre-sortie hall: every hotspot only reports a story trigger; the script answers.
 			if not first_returned:
+				var timing_unlocked := bool(_story.var_of("hale.offered_test"))
+				var pin_verb := R18n.pick("观察摆锤与刻度", "Look at the bob and ring")
+				if _pendulum_measuring:
+					pin_verb = R18n.pick("摆锤过最低点 · 按下计时", "Bob at the bottom · press to time")
+				elif timing_unlocked:
+					pin_verb = R18n.pick("用怀表掐周期", "Time it with the watch")
+				groups.append({
+					"id": "FoucaultPendulum",
+					"title": R18n.pick("傅科摆", "Foucault Pendulum"),
+					"anchor_world": pin_pos,
+					"hotspots": [{"id": "pin", "part_name": R18n.pick("中心铜钉", "Center Brass Pin"), "verb": pin_verb, "world_pos": pin_pos, "callback": _story_interact.bind("pendulum")}],
+				})
 				var wake_hotspots: Array[Dictionary] = []
 				var wake_labels := {
-					"wake_watch": [R18n.pick("怀表", "Pocket Watch"), R18n.pick("拿起怀表", "Pick up watch"), "wake_not_taken"],
-					"wake_lamp": [R18n.pick("提灯", "Lantern"), R18n.pick("拿起提灯", "Pick up lantern"), "wake_not_taken"],
-					"wake_rules": [R18n.pick("守则抄本", "Rules Copy"), R18n.pick("翻看抄本", "Read the copy"), "wake_rules_copy"],
+					"wake_watch": ["watch.held", R18n.pick("怀表", "Pocket Watch"), R18n.pick("拿起怀表", "Pick up watch"), "watch"],
+					"wake_lamp": ["lamp.held", R18n.pick("提灯", "Lantern"), R18n.pick("拎起提灯", "Pick up lantern"), "lamp"],
+					"wake_rules": ["rules.held", R18n.pick("守则抄本", "Rules Copy"), R18n.pick("翻开抄本", "Open the copy"), "rules"],
 				}
 				var wake_anchor := Vector3.ZERO
 				for item in _wake_bedside_items(anchors.cot):
 					var meta: Array = wake_labels[item.id]
+					if bool(_story.var_of(meta[0])):
+						continue
 					wake_anchor = item.pos if wake_anchor == Vector3.ZERO else wake_anchor
-					wake_hotspots.append({"id": item.id, "part_name": meta[0], "verb": meta[1], "world_pos": item.pos, "callback": _wake_pick_up.bind(meta[2])})
-				groups.append({
-					"id": "WakeBedside",
-					"title": R18n.pick("床头", "Bedside"),
-					"anchor_world": wake_anchor,
-					"hotspots": wake_hotspots,
-				})
+					wake_hotspots.append({"id": item.id, "part_name": meta[1], "verb": meta[2], "world_pos": item.pos, "callback": _story_interact.bind(meta[3])})
+				var neighbor: Vector3 = _story.points.get("neighbor_bed", Vector3(INF, 0, INF))
+				if is_finite(neighbor.x):
+					wake_hotspots.append({"id": "neighbor_bed", "part_name": R18n.pick("隔壁行军床", "Next cot"), "verb": R18n.pick("摸一下床铺", "Touch the bedding"), "world_pos": neighbor, "callback": _story_interact.bind("neighbor_bed")})
+					if wake_anchor == Vector3.ZERO:
+						wake_anchor = neighbor
+				if not wake_hotspots.is_empty():
+					groups.append({
+						"id": "WakeBedside",
+						"title": R18n.pick("床头", "Bedside"),
+						"anchor_world": wake_anchor,
+						"hotspots": wake_hotspots,
+					})
 				var draft_pos: Vector3 = anchors.gate + Vector3(0.0, 0.35, 0.65)
 				groups.append({
 					"id": "NorthGateDraft",
-					"title": R18n.pick("北翼门缝", "North Archway Threshold"),
+					"title": R18n.pick("北翼门", "North Wing Door"),
 					"anchor_world": draft_pos,
-					"hotspots": [{
-						"id": "north_draft",
-						"part_name": R18n.pick("北翼门缝", "North Archway Threshold"),
-						"verb": R18n.pick("查看贴地白雾", "Inspect mist & draft"),
-						"world_pos": draft_pos,
-						"callback": _inspect_north_draft,
-					}],
+					"hotspots": [
+						{"id": "north_draft", "part_name": R18n.pick("门底缝", "Door gap"), "verb": R18n.pick("查看门缝", "Look at the gap"), "world_pos": draft_pos, "callback": _story_interact.bind("north_gate")},
+						{"id": "north_door", "part_name": R18n.pick("北翼厚木门", "North Wing door"), "verb": R18n.pick("推开北翼门", "Push the door open"), "world_pos": draft_pos + Vector3(0.0, 1.1, -0.25), "callback": _attempt_north_door},
+					],
 				})
 				var desk_pos: Vector3 = anchors.get("lectern", pend_base) + Vector3(0.0, 1.05, 0.0)
 				groups.append({
@@ -1283,10 +1411,10 @@ func _hall_interaction_groups() -> Array:
 					"anchor_world": desk_pos,
 					"hotspots": [{
 						"id": "watch_desk",
-						"part_name": R18n.pick("值班书案", "Watch Officer's Desk"),
-						"verb": R18n.pick("翻阅大厅值班簿", "Read Hall watch log"),
+						"part_name": R18n.pick("值班簿", "Watch log"),
+						"verb": R18n.pick("翻到末页", "Turn to the last page"),
 						"world_pos": desk_pos,
-						"callback": _inspect_watch_desk,
+						"callback": _story_interact.bind("log"),
 					}],
 				})
 			else:
@@ -1318,17 +1446,14 @@ func _room_interaction_groups() -> Array:
 	return room_view.unified_room_targets(exclude)
 
 func _dual_ui_record_note() -> void:
+	if first_returned and not pendulum_measured:
+		pendulum_measured = true
+		pendulum_measured_sec = _hall_pendulum_period()
 	if not pendulum_measured:
 		if is_instance_valid(dual_ui):
 			dual_ui.show_toast(R18n.pick("先对准中心铜钉按 E 统计周期，再记入笔记", "Measure the pendulum period first before recording"))
 		return
 	_record_pendulum_note()
-
-func _dual_ui_ask_hale() -> void:
-	if pendulum_measured:
-		_ask_hale_pendulum()
-	else:
-		_take_deposition("Hale")
 
 func _handle_dual_ui_input(event: InputEvent) -> bool:
 	if not modal.is_empty():
@@ -1336,25 +1461,3 @@ func _handle_dual_ui_input(event: InputEvent) -> bool:
 	if not is_instance_valid(runtime):
 		return false
 	return runtime.handle_input(event)
-
-func _inspect_pendulum_dial() -> void:
-	_ensure_dual_ui()
-	if is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought("pendulum_dial", R18n.pick("悬索与黄铜摆锤完好无损，深石板周圈 24 根铜柱已倒伏两根，摆锤轨迹似乎略微偏离中心铜钉——先测一次完整周期看看。", "Wire and brass bob are undamaged; two of twenty-four brass pegs lie tipped, and the swing seems to miss the center pin—better time one full cycle first."))
-
-func _inspect_north_draft() -> void:
-	north_draft_inspected = true
-	_ensure_dual_ui()
-	if is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought("north_draft", R18n.pick("北翼厚木门底缝正往大厅渗出一层贴地白雾，夹带湿咸的海盐味；大厅其余门窗紧闭无损。整点前必须进北翼核查。", "A thin layer of ground mist carrying damp sea-salt air is seeping under the North Wing doorway; every other Hall window and door is intact."))
-
-func _inspect_watch_desk() -> void:
-	watch_desk_inspected = true
-	_ensure_dual_ui()
-	if is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought("watch_desk", R18n.pick("值班簿末页停在 03:00：全院高精度仪器例行检查完好，大厅无任何外力损毁记录。", "The watch log's last entry is 03:00: all precision instruments passed inspection, with zero structural damage reported in the Hall."))
-
-func _check_pocket_watch() -> void:
-	_ensure_dual_ui()
-	if is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought("pocket_watch", R18n.pick("低头核对随身机械怀表：当前 03:38，秒针走时均匀清脆，可用来对标大厅傅科摆周期。", "Pocket watch reads 03:38—second hand ticking steadily, ready to time the Hall's Foucault pendulum."))

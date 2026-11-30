@@ -1,0 +1,197 @@
+extends SceneTree
+## Story script (gameplay/story/AcademyStoryScript.gd) through StoryEngine and the 「剧情」 dock:
+##   - the one script compiles with no errors; every spoken cue has ZH + EN and passes the
+##     epistemic firewall; unknown words in a cue are compile errors;
+##   - the debug list holds every cue, and its 可触发 filter is exactly what can play now;
+##   - playthroughs in different orders hear each key fact once, in its right variant
+##     (knowing something downgrades the other triggers), tone follows Hale's trust, the
+##     pendulum timing unlocks only after Hale offers it, the north door is gated by the kit;
+##   - the clock runs 03:38 → 04:00 at 10 s a minute and keeps going; time cues fire in order.
+##   Godot --headless --path . -s res://tests/story_script_test.gd
+
+const StoryScript := preload("res://gameplay/story/AcademyStoryScript.gd")
+const Compiler := preload("res://framework/story/StoryDslCompiler.gd")
+const LevelAudit := preload("res://framework/level/AcademyLevelAudit.gd")
+const Dock := preload("res://addons/story_director/story_dock.gd")
+const R18n := preload("res://framework/ui/R18n.gd")
+
+var failed := 0
+
+func check(ok: bool, label: String) -> void:
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		failed += 1
+
+func ids(posts: Array) -> Array:
+	return posts.map(func(p): return p.id)
+
+func fresh() -> StoryEngine:
+	var e := StoryScript.engine()
+	e.load_scene("public_hall")
+	e.fire("event", "scene_loaded")
+	return e
+
+## Run the clock for `seconds` real seconds in 0.1 s frames; returns every post.
+func run(e: StoryEngine, seconds: float, busy := false) -> Array:
+	var out: Array = []
+	var t := 0.0
+	while t < seconds:
+		out.append_array(e.tick(0.1, busy))
+		t += 0.1
+	return out
+
+func _initialize() -> void:
+	R18n.set_locale("zh")
+	var e := fresh()
+	check(e.book.ok(), "the story script compiles (%s)" % str(e.book.errors))
+	check(e.book.cues.size() >= 70, "the opening is scripted as cues (%d)" % e.book.cues.size())
+	var spoken: Array = e.book.cues.filter(func(c): return not c.silent())
+	check(spoken.all(func(c): return not c.text_zh.is_empty() and not c.text_en.is_empty()), "every spoken cue has Chinese and English")
+	var dialogues: Array = spoken.map(func(c): return {"id": c.id, "text_zh": c.text_zh, "text_en": c.text_en})
+	var audit := LevelAudit.validate_manifest({"level_id": "story_script", "title": "Story", "capabilities": {"level_kind": "hall"}, "dialogues": dialogues})
+	check(audit.ok, "every line passes the epistemic firewall (%s)" % str(audit.errors))
+	check(spoken.all(func(c): return not ("落闸" in c.text_zh or "整点重排" in c.text_zh)), "no unrevealed rule names in the opening")
+	var bad := Compiler.compile("OBJECT a A\nVAR a.x bool false x\nCUE c\nON gaze nowhere\nWHEN a.y AND not a.x\nBY nobody\nDO a.z = 1\nZH 测\nEN t")
+	check(bad.errors.size() >= 4, "undeclared triggers / variables / speakers are compile errors (%d)" % bad.errors.size())
+
+	# ── debug list ──
+	check(e.rows().size() == e.book.cues.size(), "the debug list holds every cue of the script")
+	var ready0: Array = e.ready_rows().map(func(r): return r.id)
+	check("wake_where" in ready0 and "watch_take" in ready0 and not "watch_check" in ready0 and not "after_pendulum" in ready0,
+		"at 03:38 the ready list holds the wake line and the watch, not the held-watch line or the other scene")
+	check(e.rows().filter(func(r): return r.id == "watch_check")[0].blockers == PackedStringArray(["watch.held"]), "a blocked cue names the term that blocks it")
+
+	# ── A: equipped, cooperative, measures the pendulum ──
+	var heard: Array = []
+	heard.append_array(ids(e.fire("event", "wake")))
+	heard.append_array(ids(run(e, 0.5)))
+	e.set_var("player.awake_s", 5.0)
+	heard.append_array(ids(run(e, 0.2)))
+	check(heard == ["wake_where", "wake_memory"], "wake: where am I, then the blank memory after ~4.5 s (%s)" % str(heard))
+	var watch := e.fire("interact", "watch")
+	check(ids(watch) == ["watch_take"] and "凌晨三点三十八分" in watch[0].text, "the watch reads the story clock (%s)" % (watch[0].text if not watch.is_empty() else ""))
+	check(e.fire("gaze", "stool").is_empty(), "the stool says nothing once the watch is in hand")
+	check(ids(e.fire("interact", "lamp")) == ["lamp_take_reason"], "without the stool glance, the lamp is what rules out a kidnapping")
+	check(ids(e.fire("gaze", "high_window")) == ["window_dark"], "after the blank memory the dark windows read as 'where is this'")
+	check(ids(e.fire("enter", "left_wing")) == ["vault_church"], "leaving the wing: stone arches, a church with beds")
+	check(e.fire("gaze", "vault").is_empty(), "the vault line is not repeated")
+	check(ids(e.fire("gaze", "pendulum_far")) == ["pendulum_far"], "from afar: a pendulum and someone crouched beside it")
+	check(ids(e.fire("interact", "pendulum")) == ["pendulum_close"], "before talking to Hale the pendulum can only be looked at")
+	check(e.fire("interact", "pendulum").is_empty(), "…and the close look is not repeated")
+	var greet := e.fire("enter", "nave")
+	check(ids(greet) == ["hale_greet_kit"], "walking into the nave with the watch: Hale's 'just woke up?'")
+	check(greet[0].speaker == "那人", "before he gives his name the caption calls him 'that man' (%s)" % greet[0].speaker)
+	var menu: Array = e.choices("hale").map(func(c): return c.id)
+	check(menu == ["ask_who", "ask_what"], "Hale's menu: who are you / what were you looking at (%s)" % str(menu))
+	var what := e.choose("ask_what")
+	check(ids(what) == ["ask_what", "ask_what_plain"], "a calm question gets the cooperative answer and the offer to test")
+	check(what[0].speaker == "我" and what[1].speaker == "霍铎", "'I'm Hale' names him in the caption of that very line")
+	check(bool(e.get_var("hale.offered_test")) and bool(e.get_var("player.knows_gravity")), "Hale's offer unlocks the timing")
+	var hooks: Array = []
+	e.hook.connect(func(n, _c): hooks.append(n))
+	e.fire("interact", "pendulum")
+	check(hooks == ["start_timing"], "with the watch in hand the pendulum starts the three-beat timing (%s)" % str(hooks))
+	check(ids(e.fire("event", "timing_fail")) == ["timing_miss_plain"], "a missed beat: Hale's patient correction")
+	check(ids(e.fire("event", "timing_fail")) == ["timing_miss_plain"], "…every time it is missed")
+	check(ids(e.fire("event", "timing_success")) == ["timing_done", "timing_done_plain"], "three good beats: 8.1 s thought, then Hale agrees")
+	check(e.fire("event", "timing_success").is_empty(), "timing it again says nothing new")
+	check(ids(e.fire("gaze", "pendulum")) == ["pendulum_after"], "the pendulum now reads as measured")
+	check(ids(e.fire("gaze", "vault_pivot")) == ["vault_pivot"], "the vault pivot line comes only after measuring")
+	var log_line := e.fire("interact", "log")
+	check(ids(log_line) == ["log_since"] and "现在才三点三十八" in log_line[0].text, "once gravity is known, the log reads 'three sharp was fine; it changed since' (%s)" % (log_line[0].text if not log_line.is_empty() else ""))
+	check(ids(e.fire("interact", "north_gate")) == ["gate_first"], "first look at the gap: mist and sea smell (never skipped)")
+	check(ids(e.fire("interact", "north_gate")) == ["gate_only_exit"], "looking again, knowing gravity: the only way out, not a cause")
+	var go := run(e, 5.0)
+	check(ids(go) == ["go_north_plain"], "after a quiet beat Hale proposes the north door together (%s)" % str(ids(go)))
+	hooks.clear()
+	check(ids(e.fire("event", "door_try")) == ["door_kit_reminder"] and hooks.has("hale_block_door") and not hooks.has("open_north_door"),
+		"pushing the door without the booklet: one soft reminder, door stays shut")
+	hooks.clear()
+	e.fire("event", "door_try")
+	check(hooks == ["open_north_door"], "pushing again opens the door (%s)" % str(hooks))
+
+	# ── B: runs out empty-handed ──
+	e = fresh()
+	e.fire("event", "wake")
+	check(ids(e.fire("enter", "nave")) == ["hale_greet_empty"], "empty-handed: 'you left something at your bedside'")
+	hooks.clear()
+	e.hook.connect(func(n, _c): hooks.append(n))
+	check(ids(e.fire("event", "door_try")) == ["door_no_lamp"] and hooks == ["hale_block_door"], "no lantern: Hale bars the door")
+	check(ids(e.fire("event", "door_try")) == ["door_no_lamp"], "…every time")
+	check(ids(e.fire("gaze", "stool")) == ["stool_not_kidnapped"], "the stool glance rules out a kidnapping")
+	check(ids(e.fire("interact", "lamp")) == ["lamp_take_calm"], "…so picking up the lamp no longer repeats it")
+	check(ids(e.fire("gaze", "neighbor_bed")) == ["neighbor_was_hale"], "after meeting Hale the next cot was his")
+
+	# ── C: suspicious first question, then tone stays wary ──
+	e = fresh()
+	e.fire("event", "wake")
+	e.fire("interact", "rules")
+	run(e, 0.2, true)
+	e.fire("enter", "nave")
+	check(ids(e.choose("ask_who")) == ["ask_who", "ask_who_plain"], "'who are you?' at default trust: 'Hale. And who are you?'")
+	check(float(e.get_var("hale.trust")) < 0.0, "the hostile question cools Hale down")
+	check(ids(e.choose("ask_what")) == ["ask_what", "ask_what_wary"], "afterwards his answers are guarded")
+	check(e.fire("interact", "pendulum").map(func(p): return p.id) == ["pendulum_need_watch"], "unlocked but no watch: counting in my head is too rough")
+	check(ids(e.fire("interact", "north_gate")) == ["gate_only_exit"], "Hale's word is enough to know gravity (skipping the test is allowed)")
+
+	# ── D: sharing first warms him up ──
+	e = fresh()
+	e.fire("event", "wake")
+	e.set_var("player.walk_s", 7.0)
+	check(ids(run(e, 0.2)) == ["wake_woozy"], "walking a while: 'did I drink too much?'")
+	e.fire("gaze", "north_gate")
+	e.fire("enter", "nave")
+	check(ids(e.choose("tell_woozy")) == ["tell_woozy", "tell_woozy_plain"], "mentioning the light feeling: 'I knew it wasn't just me'")
+	check(ids(e.choose("tell_mist")) == ["tell_mist", "tell_mist_reply"], "mentioning the mist: 'is this church by the sea?'")
+	check(ids(e.choose("ask_who")) == ["ask_who", "ask_who_trust"], "with trust earned, 'who are you' gets the trusting answer")
+
+	# ── E: the clock ──
+	e = fresh()
+	e.fire("event", "wake")
+	e.set_var("player.awake_s", 5.0)
+	var timeline: Array = []
+	hooks.clear()
+	e.hook.connect(func(n, _c): hooks.append(n))
+	var spm := e.seconds_per_minute()
+	check(is_equal_approx(spm, 10.0) and e.clock_text() == "03:38", "the hall clock starts at 03:38 and runs 10 s a minute")
+	timeline.append_array(ids(run(e, 23.0 * spm + 1.0)))
+	check(e.clock_text() == "04:01", "after 3 min 50 s the clock reads 04:01 (%s)" % e.clock_text())
+	check(timeline == ["wake_memory", "t0345_call", "t0354_hale", "t0401_hale"], "time lines in order (%s)" % str(timeline))
+	check(hooks.has("hale_step") and hooks.has("mist_spread") and hooks.has("tower_click") and hooks.has("bell_toll"), "time hooks fire: Hale steps out, mist spreads, tower clicks, bell tolls (%s)" % str(hooks))
+	check(float(e.get_var("north_gate.mist")) == 2.0 and bool(e.get_var("tower.bell")), "time changes object variables (mist 2, bell rung)")
+	run(e, 30.0)
+	check(e.clock_text() == "04:04", "the clock keeps going after four; nothing locks (%s)" % e.clock_text())
+	# A gaze line is not queued while a caption shows.
+	e = fresh()
+	check(e.fire("gaze", "beds", true).is_empty() and e.fire("gaze", "beds", false).size() == 1, "gaze lines wait while a caption shows instead of queueing")
+
+	# ── F: the after-scene ──
+	e = StoryScript.engine()
+	e.load_scene("public_hall_after")
+	e.fire("event", "scene_loaded")
+	check(bool(e.get_var("watch.held")) and ids(e.fire("interact", "pendulum")) == ["after_pendulum"], "after the first sortie the hall has its own pendulum line")
+	check(e.rows().filter(func(r): return r.status == "scene").size() > 50, "opening cues are listed as other-scene there")
+
+	# ── G: the dock filters the same list ──
+	var dock := Dock.new()
+	dock.setup(null)
+	check(dock.engine.book.ok() and dock.engine.state.scene == "public_hall", "the dock loads the same script and scene")
+	var shown: Array = dock.visible_rows().map(func(r): return r.id)
+	check(shown == dock.engine.ready_rows().map(func(r): return r.id), "the dock's 可触发 view is the engine's ready list")
+	dock.set_var("watch.held", true)
+	shown = dock.visible_rows().map(func(r): return r.id)
+	check("watch_check" in shown and not "watch_take" in shown, "setting a variable in the dock re-filters the list")
+	dock._kind_menu.select(dock.KINDS.find("choice"))
+	check(dock.visible_rows().is_empty(), "no choice cue is ready before meeting Hale")
+	dock.set_var("hale.met", true)
+	check(dock.visible_rows().map(func(r): return r.id) == ["ask_who", "ask_what"], "the dock lists Hale's menu once he is met")
+	dock._kind_menu.select(0)
+	dock.set_var("hale.met", false)
+	dock.set_clock(dock.engine.state.clock_minutes + 7.0)
+	dock.simulate("t0345_call")
+	check(dock.engine.state.fired.has("t0345_call"), "simulating a time cue at 03:45 plays it")
+	dock.root.free()
+	dock.free()
+
+	print("STORY_SCRIPT_SUMMARY failed=%d" % failed)
+	quit(0 if failed == 0 else 1)

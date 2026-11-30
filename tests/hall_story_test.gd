@@ -1,0 +1,105 @@
+extends SceneTree
+## The Public Hall plays the story script for real (Run.tscn, headless):
+##   - the hall loads story scene public_hall at 03:38, the wake line plays, the corner shows
+##     only place and time until Hale is met / things are picked up;
+##   - bedside hotspots and Hale's orders come from the story state; picking things up hides them;
+##   - the three-beat pendulum timing reads the real swing (presses at the bottom pass);
+##   - the north door is barred without the lantern and opens the sortie with the kit.
+##   Godot --headless --path . -s res://tests/hall_story_test.gd
+
+const RunScene = preload("res://app/Run.tscn")
+
+var failed := 0
+
+func check(ok: bool, msg: String) -> void:
+	print(("PASS " if ok else "FAIL ") + msg)
+	if not ok:
+		failed += 1
+
+func frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func hotspot_ids(game, group_id: String) -> Array:
+	for g in game.runtime.interactions.last_groups():
+		if str(g.id) == group_id:
+			return g.hotspots.map(func(h): return str(h.id))
+	return []
+
+func wait_bottom(gothic, limit := 12.0) -> bool:
+	var end := Time.get_ticks_msec() + int(limit * 1000.0)
+	while Time.get_ticks_msec() < end:
+		if gothic.pendulum_seconds_from_bottom() < 0.08:
+			return true
+		await process_frame
+	return false
+
+func run() -> void:
+	var game = RunScene.instantiate()
+	root.add_child(game)
+	await frames(4)
+	var story = game._story
+	check(story.active and story.engine.state.scene == "public_hall", "the hall loads story scene public_hall")
+	check(story.engine.state.fired.has("wake_where"), "with the opening skipped (headless), the wake line has played")
+	check(story.engine.clock_text() == "03:38", "the story clock starts at 03:38")
+	game._update_story_readout(true)
+	check(game._hud.status_label.text == "" and game._hud.kit_label.text == "", "the corner shows no partner and no kit before meeting / picking up")
+	game.runtime.refresh_interactions()
+	var bedside: Array = hotspot_ids(game, "WakeBedside")
+	check("wake_watch" in bedside and "wake_lamp" in bedside and "wake_rules" in bedside and "neighbor_bed" in bedside, "bedside offers watch, lamp, copy and the next cot (%s)" % str(bedside))
+	check(game.teammate_orders().map(func(o): return o.id) == ["greet"], "before meeting, Hale's only order is to walk up")
+	check(not game.handbook and not game._hud.visible_buttons(false).any(func(b): return "Hale" in str(b) or "手册" in str(b)), "no sortie or manual button names the unseen before the first sortie (%s)" % str(game._hud.visible_buttons(false)))
+	var tag := game.hall_hale.get_node("HaleTag") as Label3D
+	check(not tag.visible, "Hale's name tag is hidden before he says his name")
+
+	game._story_interact("watch")
+	game._story_interact("lamp")
+	await frames(2)
+	game.runtime.refresh_interactions()
+	bedside = hotspot_ids(game, "WakeBedside")
+	check(not "wake_watch" in bedside and not "wake_lamp" in bedside and "wake_rules" in bedside, "picked-up things leave the bedside (%s)" % str(bedside))
+	var lamp := game.room_view.find_child("WakeBedLamp", true, false) as Node3D
+	check(lamp == null or not lamp.visible, "the bedside lantern model is gone once carried")
+	game._update_story_readout(true)
+	check("怀表" in game._hud.kit_label.text and "提灯" in game._hud.kit_label.text, "the corner lists what is carried (%s)" % game._hud.kit_label.text)
+
+	game.on_teammate_order("greet", {})
+	check(bool(story.var_of("hale.met")), "walking up to Hale meets him")
+	var orders: Array = game.teammate_orders().map(func(o): return o.id)
+	check("say:ask_who" in orders and "say:ask_what" in orders and "depart_north" in orders, "Hale's orders become the script's choices (%s)" % str(orders))
+	game.on_teammate_order("say:ask_what", {})
+	check(bool(story.var_of("hale.offered_test")), "asking what he was looking at unlocks the timing")
+	await frames(2)
+	check(tag.visible and story.engine.speaker_name("hale") == "霍铎", "after 'I'm Hale' the tag and captions use his name")
+
+	game._story_interact("pendulum")
+	check(game._pendulum_measuring, "E on the pendulum starts the three-beat timing")
+	var gothic = game.room_view.find_child("PublicHallGothic", true, false)
+	await frames(1)
+	# An off-bottom press zeroes the watch.
+	while gothic.pendulum_seconds_from_bottom() < 1.0:
+		await process_frame
+	var fails_before := int(story.var_of("pendulum.fails"))
+	game._pendulum_tap()
+	check(int(story.var_of("pendulum.fails")) == fails_before + 1 and game._timing_taps.is_empty(), "a press away from the bottom zeroes the watch and Hale corrects")
+	for beat in 3:
+		check(await wait_bottom(gothic), "bob reaches the bottom for beat %d" % (beat + 1))
+		game._pendulum_tap()
+		while gothic.pendulum_seconds_from_bottom() < 0.6:
+			await process_frame
+	check(game.pendulum_measured and is_equal_approx(game.pendulum_measured_sec, 8.1), "three presses at the bottom passes measure 8.1 s (%.1f)" % game.pendulum_measured_sec)
+	check(bool(story.var_of("pendulum.timed")) and not game._pendulum_measuring, "the story hears the success and timing ends")
+
+	# Door: without the copy, one soft reminder; then it opens.
+	game._attempt_north_door()
+	await frames(2)
+	check(game.phase == "camp" and bool(story.var_of("north_gate.warned")), "without the booklet Hale stops you once")
+	game._attempt_north_door()
+	await frames(3)
+	check(game.phase == "first_expedition", "pushing again opens the north door into the first sortie (%s)" % game.phase)
+
+	print("HALL_STORY_SUMMARY failed=%d" % failed)
+	quit(0 if failed == 0 else 1)

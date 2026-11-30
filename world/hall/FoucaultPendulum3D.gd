@@ -56,6 +56,12 @@ var _g_horizontal := Vector2.ZERO
 var _sample_left := 0.0
 var _shown_drift := -1
 
+## Seconds from the bob to its nearest pass through the lowest point (0 = right at the bottom).
+## The bob is at the bottom when sin(phase) = 0, i.e. twice per period.
+func seconds_from_bottom() -> float:
+	var half := fposmod(_phase, PI)
+	return minf(half, PI - half) * _period / TAU
+
 func get_pendulum_period_sec() -> float:
 	_read_field()
 	return snappedf(_period, 0.1)

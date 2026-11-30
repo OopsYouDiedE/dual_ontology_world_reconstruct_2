@@ -30,7 +30,7 @@ project/assembly_name="DualOntologyWorldReconstruct2"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg")
+enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/story_director/plugin.cfg")
 
 [input]
 

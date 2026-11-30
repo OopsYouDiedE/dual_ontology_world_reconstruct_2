@@ -73,5 +73,8 @@ func set_drift_state(is_drifting: bool) -> void:
 	if _pendulum:
 		_pendulum.set_drift_state(is_drifting)
 
+func pendulum_seconds_from_bottom() -> float:
+	return _pendulum.seconds_from_bottom() if _pendulum else 0.0
+
 func get_pendulum_period_sec() -> float:
 	return _pendulum.get_pendulum_period_sec() if _pendulum else 7.0

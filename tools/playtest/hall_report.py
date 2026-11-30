@@ -846,7 +846,7 @@ def sec_players(b: Batch, out: Path) -> str:
             bits.append("<b>AI 过半局都触发、真人没触发：</b>" + "、".join(f"<code>{E(i)}</code>" for i in missed[:12]))
         cog = [r for r in d.get("cognition", []) if r["key"] in MILESTONES and r["to"] not in (False, 0, None)]
         if cog:
-            bits.append("<b>认知形成顺序：</b>" + " → ".join(f"{E(b.var_notes.get(r['key'], r['key'])[:14])}（{mmss(float(r['t']))}）" for r in cog))
+            bits.append("<b>认知形成顺序：</b>" + " → ".join(f"<code>{E(r['key'])}</code> {E(b.var_notes.get(r['key'], '').replace('宿主：', '')[:14])}（{mmss(float(r['t']))}）" for r in cog))
         if bits:
             details.append(f'<li><b>{E(str(c["seed"]))}</b><br>' + "<br>".join(bits) + "</li>")
     tbl = ('<table><tr><th>玩家</th><th>时间</th><th>提交</th><th>时长</th><th>结果</th><th>播过台词</th><th>规则违例</th><th>霍铎信任</th>'

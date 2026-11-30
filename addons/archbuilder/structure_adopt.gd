@@ -9,11 +9,17 @@ extends RefCounted
 ## still never saved (only nodes owned by the scene root are packed).
 
 const META := &"_structure_generated"
+## Set by pieces on see-through effect meshes (light beams, halos, floor caustics) that must
+## not catch clicks meant for what lies behind them.
+const NO_PICK := &"_editor_no_pick"
 
 ## Visible geometry, plus roots of scenes instanced at build time (catalog GLBs, whose own
 ## meshes are owned by that root). No collision shapes or lights: their gizmos would clutter.
+## No light effects either (NO_PICK).
 static func wants(node: Node) -> bool:
-	return node.owner == null and (node is GeometryInstance3D or (node is Node3D and node.scene_file_path != ""))
+	if node.owner != null or node.has_meta(NO_PICK):
+		return false
+	return node is GeometryInstance3D or (node is Node3D and node.scene_file_path != "")
 
 ## Adopt one node if it is generated geometry inside `root` (the edited scene). Returns true
 ## when adopted. Must run after the editor had its chance to own a node it added itself.

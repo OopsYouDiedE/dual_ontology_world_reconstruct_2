@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://world/structure/actions/SetPropertyAction.gd" id="24_j7k0n"]
 [ext_resource type="Script" path="res://world/structure/LevelStation3D.gd" id="25_vac40"]
 [ext_resource type="Script" path="res://world/building/gallery/GallerySample3D.gd" id="26_mx6u4"]
+[ext_resource type="Script" path="res://world/hall/GothicBayWall3D.gd" id="27_baywall"]
 
 [sub_resource type="Environment" id="Environment_67711"]
 background_mode = 1
@@ -1039,7 +1040,7 @@ title = "彩窗玻璃与时间光"
 body = "第一章大厅的彩窗：StainedGlass 玻璃、Tyndall 光柱、光晕三种着色器，外加投影聚光灯。
 只有外窗引入时间光：set_hour(h) 传到每个窗构件的 apply_hour(h)，白天光柱和地面光斑亮起，夜里只剩玻璃的微光。
 演示：时间从凌晨 4 点扫到正午再回去（E 暂停）。
-构件：GothicLancetBay3D 尖券窗开间、GothicOculus3D 圆窗。"
+构件：GothicLancetBay3D 尖券窗（墙体是 GothicBayWall3D）、GothicOculus3D 圆窗。"
 plaque_size = Vector2(2.1, 1.25)
 show_in_game = true
 metadata/view_from = Vector3(49.9, 0, 35.2)
@@ -2329,8 +2330,12 @@ radius = 0.7
 
 [node name="TimeOfDay" type="Node3D" parent="Windows" unique_id=1779029639]
 
-[node name="LancetBay" type="Node3D" parent="Windows/TimeOfDay" unique_id=821443691]
+[node name="LancetBayWall" type="Node3D" parent="Windows/TimeOfDay" unique_id=224551738]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45.5, 0, 47.8)
+script = ExtResource("27_baywall")
+
+[node name="LancetBay" type="Node3D" parent="Windows/TimeOfDay" unique_id=821443691]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 47.5, 1.38, 47.8)
 script = ExtResource("18_oxbqb")
 
 [node name="Oculus" type="Node3D" parent="Windows/TimeOfDay" unique_id=1566158902]

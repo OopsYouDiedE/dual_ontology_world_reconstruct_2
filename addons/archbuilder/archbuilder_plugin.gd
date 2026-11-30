@@ -106,6 +106,7 @@ func _enter_tree() -> void:
 	plan.setup(self, ops)
 	add_child(plan)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
+	add_control_to_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
 	env = EnvDock.new()
 	env.name = "EnvDock"
 	env.setup(self, ops)
@@ -146,6 +147,8 @@ func _exit_tree() -> void:
 	if plan:
 		remove_control_from_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
 		plan.toolbar.queue_free()
+		remove_control_from_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
+		plan.slice_panel.queue_free()
 		plan.queue_free()
 	if dock:
 		remove_control_from_docks(dock)

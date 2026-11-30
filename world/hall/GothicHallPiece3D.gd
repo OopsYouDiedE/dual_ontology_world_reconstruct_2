@@ -51,6 +51,10 @@ var _active_hour := NAN
 const FX_HOLDER := &"_LightEffects"
 const FX_LOCAL := &"fx_local"
 const FX_WANT := &"fx_visible"
+## Light beams, halos and floor caustics are big see-through meshes: clickable, they would
+## catch every click on what lies behind them (the rose beam is 12 m long). The editor
+## plugin leaves nodes with this meta out when it makes generated meshes clickable.
+const NO_PICK := &"_editor_no_pick"
 var _fx: Array[Node3D] = []
 var _fx_marked: Array[Node3D] = []
 
@@ -242,6 +246,12 @@ func _sync_fx() -> void:
 
 # ── helpers (shared geometry code, local space) ───────────────────────────────
 
+## Local Y of the structure floor (scope y = 0) below the origin, for floor caustics of
+## pieces whose origin sits up on the wall.
+func _floor_y() -> float:
+	var xf := to_scope()
+	return (xf.affine_inverse() * Vector3(xf.origin.x, 0.0, xf.origin.z)).y
+
 func _reserve_station(pos: Vector3, footprint: Vector2, height: float, local_axes := false) -> void:
 	if local_axes:
 		var outline := _rect_outline(Rect2(Vector2(pos.x, pos.z) - footprint * 0.5, footprint))
@@ -331,6 +341,7 @@ func _build_glass_glow_quad(parent: Node3D, center: Vector3, u_vec: Vector3, v_v
 	inst.material_override = m
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	inst.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	inst.set_meta(NO_PICK, true)
 	parent.add_child(inst)
 	if "Caustic" in quad_name:
 		_fx_marked.append(inst)
@@ -367,6 +378,7 @@ func _build_tyndall_beam(parent: Node3D, origin: Vector3, dir: Vector3, start_r:
 	cone.material_override = cone_mat
 	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	cone.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	cone.set_meta(NO_PICK, true)
 	parent.add_child(cone)
 	_fx_marked.append(cone)
 	var rib_mat := cone_mat.duplicate() as ShaderMaterial
@@ -386,6 +398,7 @@ func _build_tyndall_beam(parent: Node3D, origin: Vector3, dir: Vector3, start_r:
 	ribs.material_override = rib_mat
 	ribs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ribs.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	ribs.set_meta(NO_PICK, true)
 	parent.add_child(ribs)
 	_fx_marked.append(ribs)
 

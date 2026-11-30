@@ -92,7 +92,7 @@ python tools/inspect_level.py --scene r01
 
 | 分组 | 构件（`world/hall/`） | 可调参数举例 |
 |---|---|---|
-| `Nave` | `GothicVault3D` 拱顶、`GothicPier3D` 束柱 ×12、`GothicLancetBay3D` 窗间、`GothicOpenArch3D` 侧廊拱、`GothicBlindArcade3D` 盲拱廊、`GothicEndWall3D` 端墙（墙裙与门廊）、`GothicGableWall3D` 山花、`GothicRoseWindow3D` 玫瑰窗、`GothicOculus3D` 高侧圆窗 | 尺寸、开间数、朝向、彩窗贴图与分格、窗顶高度、门洞距墙端距离、玫瑰窗高度 |
+| `Nave` | `GothicVault3D` 拱顶、`GothicPier3D` 束柱 ×12、`GothicBayWall3D` 开间墙（墙裙、石墙、檐口）、`GothicLancetBay3D` 尖券窗（原点在窗台中心）、`GothicOpenArch3D` 侧廊拱、`GothicBlindArcade3D` 盲拱廊、`GothicEndWall3D` 端墙（墙裙与束带）、`GothicPortal3D` 门廊、`GothicGableWall3D` 山花、`GothicRoseWindow3D` 玫瑰窗、`GothicOculus3D` 高侧圆窗 | 尺寸、开间数、朝向、彩窗贴图与分格、檐口高度、窗高；门廊、玫瑰窗直接移动节点 |
 | `Floor` | `NavePaving3D` 分格石带、`HallRug3D` 走道与地毯 | 尺寸、避让区、厚度、包边材质 |
 | `FoucaultPendulum` | `FoucaultPendulum3D`（含地面刻度盘） | 悬挂高度、刻度盘格数、是否漂移、编辑器里预览摆动 |
 | `Lighting` | `HallLantern3D` 吊灯、`HallFloorLamp3D` 落地灯、`HallLight3D` 光池 / 日光补光 / 常亮补光 | 亮度、范围、白天/夜晚亮度 |
@@ -179,6 +179,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | 吸附提示 | 吸到其他构件的吸附点（柱心、墙端、柱廊柱位）时，显示青色圆圈 |
 | 方向键微移 | 按一个网格步长移动选中构件，Shift 时 ×4，每次一步撤销 |
 | 适配视图 | 按 Home 或点「适配」，平面图铺满 2D 视口；Home 在有选中时只框选中构件 |
+| 高度切片 | 2D 视口左侧的「切片高度」面板（滑条、数值框、开关；PgUp / PgDn 每次 ±0.25 m）。平面图在这个高度被水平切开：几何穿过切片高度的构件正常着色，可以点选、悬停和框选；其余构件显示为灰色，鼠标不会选中。默认 1.2 m；关掉开关后所有构件都可以选 |
 | 注释牌 `LevelNote3D`（O） | 写在关卡里的说明牌：平面上显示标题卡，3D 里是立牌；默认只在编辑器显示，`show_in_game` 打开后运行时也显示 |
 | 面板「关卡结构」 | 见 6.4：标题行、三段切换、添加前预览、唯一的主按钮「添加到场景」 |
 

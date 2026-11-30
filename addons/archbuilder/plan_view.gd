@@ -18,6 +18,9 @@ extends Node
 ##       Ctrl+D = duplicate · Ctrl+click = add / remove a vertex or opening
 ##       Esc = stop drawing · G = toggle snapping · Alt while dragging = no snapping
 ##       arrows = nudge one grid step (Shift ×4) · Home = frame the plan · F1 = help card
+## Height slice (left panel, PgUp / PgDn): the plan is cut by a horizontal plane at the
+## slice height. Only pieces whose geometry reaches that height are drawn in colour and can
+## be picked, hovered or box-selected; everything else is drawn grey and ignored by the mouse.
 ## Feedback: hovered handles grow and name themselves, a ring marks a snap to another
 ## piece's snap point, selected pieces show their size, and the help card (piece_help.gd)
 ## explains the current tool or the selected piece.
@@ -110,12 +113,27 @@ var ghost_label := ""
 var _dirty := true
 var _last_rebuilds := -1
 var _refresh_clock := 0.0
+## Height slice: only pieces whose vertical extent (structure space) contains slice_h are
+## live; the rest are drawn grey and the mouse ignores them.
+const SLICE_STEP := 0.25
+const GREY := [Color(0.5, 0.52, 0.56, 0.05), Color(0.5, 0.52, 0.56, 0.32)]
+const FX_HOLDER := &"_LightEffects"
+const NO_PICK := &"_editor_no_pick"
+var slice_on := true
+var slice_h := 1.2
+var slice_panel: VBoxContainer
+var slice_check: CheckBox
+var slice_slider: VSlider
+var slice_spin: SpinBox
+var _y_cache := {}  # node instance id -> Vector2(lowest, highest) in structure space
 
 func setup(p: EditorPlugin, o) -> void:
 	plugin = p
 	ops = o
 	toolbar = _build_toolbar()
 	toolbar.visible = false
+	slice_panel = _build_slice_panel()
+	slice_panel.visible = false
 	EditorInterface.get_selection().selection_changed.connect(_from_editor_selection)
 
 func _exit_tree() -> void:
@@ -189,6 +207,91 @@ func _build_toolbar() -> HBoxContainer:
 	bar.add_child(help_button)
 	return bar
 
+## Left side of the 2D viewport: slice on / off, height spin box and a tall slider.
+func _build_slice_panel() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(64, 0)
+	box.add_theme_constant_override("separation", 4)
+	var title := Label.new()
+	title.text = "切片高度"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", ToolTheme.MUTED)
+	box.add_child(title)
+	slice_check = CheckBox.new()
+	slice_check.text = "切片"
+	slice_check.button_pressed = slice_on
+	slice_check.focus_mode = Control.FOCUS_NONE
+	slice_check.tooltip_text = "按高度切片\n开：只有几何穿过切片高度的构件才高亮、可点选，其余显示为灰色\n关：所有构件都可选"
+	slice_check.toggled.connect(func(on):
+		slice_on = on
+		slice_slider.editable = on
+		slice_spin.editable = on
+		_after_slice())
+	box.add_child(slice_check)
+	slice_spin = SpinBox.new()
+	slice_spin.step = 0.05
+	slice_spin.min_value = -2.0
+	slice_spin.max_value = 20.0
+	slice_spin.allow_greater = true
+	slice_spin.allow_lesser = true
+	slice_spin.suffix = "m"
+	slice_spin.value = slice_h
+	slice_spin.tooltip_text = "切片高度（结构空间，地面 = 0）"
+	slice_spin.value_changed.connect(set_slice)
+	box.add_child(slice_spin)
+	slice_slider = VSlider.new()
+	slice_slider.step = 0.05
+	slice_slider.min_value = -0.5
+	slice_slider.max_value = 13.0
+	slice_slider.value = slice_h
+	slice_slider.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	slice_slider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	slice_slider.custom_minimum_size = Vector2(0, 260)
+	slice_slider.focus_mode = Control.FOCUS_NONE
+	slice_slider.tooltip_text = "拖动调整切片高度（PgUp / PgDn 每次 %s m）" % str(SLICE_STEP)
+	slice_slider.value_changed.connect(set_slice)
+	box.add_child(slice_slider)
+	return box
+
+func set_slice(h: float) -> void:
+	if is_equal_approx(h, slice_h):
+		return
+	slice_h = h
+	if slice_spin and not is_equal_approx(slice_spin.value, h):
+		slice_spin.set_value_no_signal(h)
+	if slice_slider:
+		if h > slice_slider.max_value:
+			slice_slider.max_value = ceilf(h)
+		if h < slice_slider.min_value:
+			slice_slider.min_value = floorf(h)
+		if not is_equal_approx(slice_slider.value, h):
+			slice_slider.set_value_no_signal(h)
+	_after_slice()
+
+func _after_slice() -> void:
+	hover = null
+	hover_handle = {}
+	redraw()
+
+## Is the item cut by the slice plane (always true with slicing off)?
+func in_slice(it: Dictionary) -> bool:
+	if not slice_on or not it.has("y"):
+		return true
+	var y: Vector2 = it.y
+	return slice_h >= y.x - 0.02 and slice_h <= y.y + 0.02
+
+## Fit the slider to the structure's height (lowest to highest piece).
+func _fit_slice_range() -> void:
+	if slice_slider == null or items.is_empty():
+		return
+	var lo := INF
+	var hi := -INF
+	for it in items:
+		lo = minf(lo, it.y.x)
+		hi = maxf(hi, it.y.y)
+	slice_slider.min_value = minf(floorf(lo), slice_h)
+	slice_slider.max_value = maxf(ceilf(hi), slice_h)
+
 func set_tool(id: String) -> void:
 	cancel_drag()
 	tool = id
@@ -261,7 +364,11 @@ func refresh() -> void:
 					grid_menu.select(i)
 	if toolbar:
 		toolbar.visible = structure != null
+	if slice_panel:
+		slice_panel.visible = structure != null
+	_y_cache.clear()  # rebuilt pieces may have changed height; plan drags never do
 	_collect()
+	_fit_slice_range()
 	selected = selected.filter(func(n): return is_instance_valid(n) and n.is_inside_tree() and n != structure)
 	redraw()
 
@@ -311,9 +418,51 @@ func _collect() -> void:
 		else:
 			continue
 		item.area = absf(_area(item.outline)) if item.outline.size() >= 3 else 0.01
+		item.y = _height_of(n)
 		if not COLORS.has(item.kind) and item.kind != "anchor":
 			item.kind = "piece"
 		items.append(item)
+
+## Vertical extent of a node in structure space: its own and its generated geometry (not
+## authored children, which are items of their own, nor lights and light effects). Nodes
+## without geometry of their own (assemblies, groups) use their authored children's; markers
+## (anchors, notes, routes…) reach from their origin to standing height, triggers their box.
+func _height_of(n: Node3D) -> Vector2:
+	var id := n.get_instance_id()
+	if _y_cache.has(id):
+		return _y_cache[id]
+	var r := _visual_height(n, false)
+	if r.x > r.y:
+		r = _visual_height(n, true)
+	if r.x > r.y:
+		var o := Ops.relative(structure, n).origin.y
+		var h := 2.2
+		var sz = n.get(&"size")
+		if sz is Vector3:
+			h = (sz as Vector3).y
+		r = Vector2(o - 0.05, o + h)
+	_y_cache[id] = r
+	return r
+
+func _visual_height(n: Node3D, with_authored: bool) -> Vector2:
+	var inv := structure.global_transform.affine_inverse()
+	var lo := INF
+	var hi := -INF
+	var stack: Array = [n]
+	while not stack.is_empty():
+		var c: Node = stack.pop_back()
+		if c != n and ((not with_authored and _authored(c)) or c.name == FX_HOLDER or c.has_meta(NO_PICK)):
+			continue
+		if c is VisualInstance3D and not (c is Light3D) and c.is_inside_tree():
+			var a: AABB = (c as VisualInstance3D).get_aabb()
+			if a.size != Vector3.ZERO:
+				var t: Transform3D = inv * (c as Node3D).global_transform
+				for k in 8:
+					var y := (t * a.get_endpoint(k)).y
+					lo = minf(lo, y)
+					hi = maxf(hi, y)
+		stack.append_array(c.get_children())
+	return Vector2(lo, hi)
 
 func _has_authored_children(n: Node) -> bool:
 	for c in n.get_children():
@@ -483,7 +632,7 @@ func _pick(s: Vector2) -> Dictionary:
 	var line := {}
 	var line_d := PICK_PX
 	for it in items:
-		if not is_instance_valid(it.node) or not it.node.is_inside_tree():
+		if not is_instance_valid(it.node) or not it.node.is_inside_tree() or not in_slice(it):
 			continue
 		if it.kind == "anchor":
 			if to_screen(_plan_of(it.node)).distance_to(s) < 9.0:
@@ -769,7 +918,7 @@ func _box_hits(r: Rect2, crossing: bool) -> Array:
 	var corners := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
 	var inside := r.grow(0.001)
 	for it in items:
-		if not is_instance_valid(it.node) or it.outline.is_empty():
+		if not is_instance_valid(it.node) or it.outline.is_empty() or not in_slice(it):
 			continue
 		var n: int = it.outline.size()
 		var count := 0
@@ -850,6 +999,10 @@ func _key(event: InputEventKey) -> bool:
 		help_button.button_pressed = not help_button.button_pressed
 	elif event.keycode == KEY_HOME:
 		frame_view()
+	elif event.keycode in [KEY_PAGEUP, KEY_PAGEDOWN]:
+		if not slice_on:
+			slice_check.button_pressed = true
+		set_slice(snappedf(slice_h, SLICE_STEP) + (SLICE_STEP if event.keycode == KEY_PAGEUP else -SLICE_STEP))
 	elif event.keycode in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN] and not event.ctrl_pressed:
 		if selected.is_empty():
 			return false
@@ -902,8 +1055,14 @@ func draw(overlay: Control) -> void:
 	if plugin != null and plugin.get("env") != null:
 		plugin.env.draw_plan(self)
 	var by_kind := {}
+	var grey := {}
 	for it in items:
-		by_kind.get_or_add(it.kind, []).append(it)
+		(by_kind if in_slice(it) else grey).get_or_add(it.kind, []).append(it)
+	for kind in DRAW_ORDER:  # outside the slice first, underneath
+		for it in grey.get(kind, []):
+			_draw_item(it, true)
+	for it in grey.get("anchor", []):
+		_draw_anchor(it, true)
 	for kind in DRAW_ORDER:
 		for it in by_kind.get(kind, []):
 			_draw_item(it)
@@ -955,8 +1114,9 @@ func _draw_grid() -> void:
 			canvas.draw_line(Vector2(0, sy), Vector2(canvas.size.x, sy), spec[1])
 			y += step
 
-func _draw_item(it: Dictionary) -> void:
-	var col: Array = it.get("colors", COLORS.get(it.kind, COLORS.piece))
+## grey = outside the height slice: flat grey outline, no labels or details.
+func _draw_item(it: Dictionary, grey := false) -> void:
+	var col: Array = GREY if grey else it.get("colors", COLORS.get(it.kind, COLORS.piece))
 	var pts := PackedVector2Array()
 	for p in it.outline:
 		pts.append(to_screen(p))
@@ -973,7 +1133,7 @@ func _draw_item(it: Dictionary) -> void:
 			_poly_line(it.outline, col[1].darkened(0.25), 1.0)
 	elif pts.size() == 2:
 		canvas.draw_line(pts[0], pts[1], col[1], 2.0)
-	if not is_instance_valid(it.node) or not it.node.is_inside_tree():
+	if grey or not is_instance_valid(it.node) or not it.node.is_inside_tree():
 		return
 	match it.kind:
 		"wall": _draw_openings(it.node)
@@ -1018,13 +1178,13 @@ func _draw_steps(stair: Node3D) -> void:
 		canvas.draw_line(to_screen(p + side), to_screen(p - side), Color(0, 0, 0, 0.35))
 	canvas.draw_line(to_screen(a), to_screen(b), Color(1, 1, 1, 0.5), 1.0)
 
-func _draw_anchor(it: Dictionary) -> void:
+func _draw_anchor(it: Dictionary, grey := false) -> void:
 	if not is_instance_valid(it.node) or not it.node.is_inside_tree():
 		return
 	var s := to_screen(_plan_of(it.node))
 	var r := 6.0
-	canvas.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -r), s + Vector2(r, 0), s + Vector2(0, r), s + Vector2(-r, 0)]), Color(1.0, 0.85, 0.3))
-	if zoom > 8.0:
+	canvas.draw_colored_polygon(PackedVector2Array([s + Vector2(0, -r), s + Vector2(r, 0), s + Vector2(0, r), s + Vector2(-r, 0)]), GREY[1] if grey else Color(1.0, 0.85, 0.3))
+	if zoom > 8.0 and not grey:
 		canvas.draw_string(canvas.get_theme_default_font(), s + Vector2(8, 4), str(it.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1.0, 0.9, 0.55))
 
 ## The piece about to be added, in its own colour (mint: orange is the selection): a dark halo so it
@@ -1099,8 +1259,9 @@ func _draw_status() -> void:
 	if drag.get("mode") == "box" and drag.moved:
 		hint = "碰到即选中（右→左）" if cursor.x < drag.start.x else "完全框住才选中（左→右）"
 		hint += " · 松开确定 · 右键 / Esc 取消"
-	var text := "%s · %d 个构件 · 选中 %d　|　X %.2f  Z %.2f m　|　%s　|　网格 %s m%s" % [
-		structure.name, items.size(), selected.size(), cursor.x, cursor.y, hint, str(grid()), "" if snap else "（吸附关）"]
+	var slice := ("切片 %.2f m（%d 个可选）" % [slice_h, items.filter(in_slice).size()]) if slice_on else "切片关"
+	var text := "%s · %d 个构件 · 选中 %d　|　X %.2f  Z %.2f m　|　%s　|　%s　|　网格 %s m%s" % [
+		structure.name, items.size(), selected.size(), cursor.x, cursor.y, slice, hint, str(grid()), "" if snap else "（吸附关）"]
 	var font := canvas.get_theme_default_font()
 	var pos := Vector2(28, canvas.size.y - 12)
 	canvas.draw_rect(Rect2(pos + Vector2(-6, -16), Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 12, 22)), Color(0, 0, 0, 0.55))
@@ -1178,6 +1339,7 @@ func help_lines() -> Array:
 			out.append(["  " + line, false])
 		if tool == "select":
 			out.append(["  Del 删除 · Ctrl+D 复制 · R 旋转 90° · G 吸附 · Home 适配 · F1 隐藏本卡", false])
+			out.append(["  PgUp / PgDn 升降切片高度（左侧面板）：灰色构件不在这个高度上，点不中", false])
 		else:
 			out.append(["  按住 Alt 不吸附 · 青色圆圈 = 吸到了其他构件 · Esc 回到选择", false])
 	return out

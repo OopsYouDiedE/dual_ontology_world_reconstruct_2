@@ -17,11 +17,6 @@ extends GothicHallPiece3D
 
 func plan_outline() -> PackedVector2Array: return _rect_outline(Rect2(-radius, -0.1, radius * 2.0, 0.3))
 
-## Local Y of the structure floor (scope y = 0) below the rose.
-func _floor_y() -> float:
-	var xf := to_scope()
-	return (xf.affine_inverse() * Vector3(xf.origin.x, 0.0, xf.origin.z)).y
-
 func _build() -> void:
 	var rose_tex := rose_texture if rose_texture else load_texture(ROSE_NORTH_TEX if north else ROSE_SOUTH_TEX)
 	var inward_z := inward

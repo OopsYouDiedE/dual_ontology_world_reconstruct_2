@@ -31,6 +31,7 @@ const Trigger := preload("res://world/structure/LevelTrigger3D.gd")
 const Mover := preload("res://world/structure/LevelMover3D.gd")
 const Note := preload("res://world/structure/LevelNote3D.gd")
 const LancetBay := preload("res://world/hall/GothicLancetBay3D.gd")
+const BayWall := preload("res://world/hall/GothicBayWall3D.gd")
 const Oculus := preload("res://world/hall/GothicOculus3D.gd")
 const ArchedWindow := preload("res://world/building/recipes/Windows/RecipeArchedWindow.gd")
 const RoundWindow := preload("res://world/building/recipes/Windows/RecipeRoundWindow.gd")
@@ -775,14 +776,17 @@ func _glass_exhibit(x: float) -> void:
 		"第一章大厅的彩窗：StainedGlass 玻璃、Tyndall 光柱、光晕三种着色器，外加投影聚光灯。\n" +
 		"只有外窗引入时间光：set_hour(h) 传到每个窗构件的 apply_hour(h)，白天光柱和地面光斑亮起，夜里只剩玻璃的微光。\n" +
 		"演示：时间从凌晨 4 点扫到正午再回去（E 暂停）。\n" +
-		"构件：GothicLancetBay3D 尖券窗开间、GothicOculus3D 圆窗。",
+		"构件：GothicLancetBay3D 尖券窗（墙体是 GothicBayWall3D）、GothicOculus3D 圆窗。",
 		x + 5.0, true)
 	var piece_root := Node3D.new()
 	put(group("Windows"), piece_root, "TimeOfDay")
+	var bay_wall: Node3D = BayWall.new()
+	at(bay_wall, Vector3(x + 1.5, 0, 21.8), PI * 0.5)
+	put(piece_root, bay_wall, "LancetBayWall")
 	var bay: Node3D = LancetBay.new()
 	bay.length = 4.0
 	bay.inward = 1.0
-	at(bay, Vector3(x + 1.5, 0, 21.8), PI * 0.5)
+	at(bay, Vector3(x + 3.5, 1.38, 21.8), PI * 0.5)  # origin = sill at the bay centre
 	put(piece_root, bay, "LancetBay")
 	var oc: Node3D = Oculus.new()
 	oc.radius = 0.62

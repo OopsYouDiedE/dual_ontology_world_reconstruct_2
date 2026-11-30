@@ -35,6 +35,8 @@ var _stride := 0.0
 var _bob_amp := 0.0
 var _roll := 0.0
 var _sprinting := false
+## Mouse look not yet applied (radians: x = yaw, y = pitch); eased in by _apply_look.
+var _look_pending := Vector2.ZERO
 
 func _ready() -> void:
 	_camera_shape.radius = 0.20
@@ -53,6 +55,7 @@ func _ready() -> void:
 	_update_camera(0.0)
 
 func spawn_at(world_feet: Vector3, yaw: float = NAN) -> void:
+	_look_pending = Vector2.ZERO
 	if is_finite(yaw):
 		_yaw = yaw
 	if not is_node_ready():
@@ -75,21 +78,33 @@ func spawn_at(world_feet: Vector3, yaw: float = NAN) -> void:
 func set_controls_enabled(enabled: bool) -> void:
 	_controls = enabled
 	if not enabled:
+		_look_pending = Vector2.ZERO
 		velocity.x = 0.0
 		velocity.z = 0.0
 
 func set_first_person_framing(vertical_fov: float, pitch: float) -> void:
 	first_person_fov = vertical_fov
+	_look_pending = Vector2.ZERO
 	_pitch = pitch
 
 func orbit_by(relative: Vector2) -> void:
 	if not _controls:
 		return
-	_yaw = wrapf(_yaw - relative.x * (Stage.LOOK_SENSITIVITY if first_person else 0.008), -PI, PI)
-	if first_person:
-		_pitch = clampf(_pitch - relative.y * Stage.LOOK_SENSITIVITY, -Stage.PITCH_LIMIT, Stage.PITCH_LIMIT)
-	else:
-		_pitch = clampf(_pitch + relative.y * 0.006, 0.18, 1.45)
+	var dyaw := -relative.x * (Stage.LOOK_SENSITIVITY if first_person else 0.008)
+	var dpitch := -relative.y * Stage.LOOK_SENSITIVITY if first_person else relative.y * 0.006
+	_look_pending += Vector2(dyaw, dpitch)
+
+func _apply_look(delta: float) -> void:
+	if _look_pending == Vector2.ZERO:
+		return
+	var step := Stage.look_step(_look_pending, delta)
+	_look_pending -= step
+	_yaw = wrapf(_yaw + step.x, -PI, PI)
+	var lo := -Stage.PITCH_LIMIT if first_person else 0.18
+	var hi := Stage.PITCH_LIMIT if first_person else 1.45
+	_pitch = clampf(_pitch + step.y, lo, hi)
+	if (_pitch <= lo and _look_pending.y < 0.0) or (_pitch >= hi and _look_pending.y > 0.0):
+		_look_pending.y = 0.0
 
 func zoom_by(steps: float) -> void:
 	if _controls and not first_person:
@@ -169,6 +184,7 @@ func _on_animation_finished(clip: StringName) -> void:
 		_play_loop(&"idle")
 
 func _update_camera(delta: float) -> void:
+	_apply_look(delta)
 	if first_person:
 		var planar_speed := Vector2(velocity.x, velocity.z).length()
 		var moving := is_on_floor() and planar_speed > 0.35
@@ -203,6 +219,7 @@ func _update_camera(delta: float) -> void:
 
 ## Initial framing preset; movement and subsequent camera input stay unchanged.
 func set_room_camera(pitch: float, distance: float) -> void:
+	_look_pending = Vector2.ZERO
 	_pitch = clampf(pitch,0.18,1.45)
 	_distance = clampf(distance,3.0,14.0)
 	_distance_smooth = _distance

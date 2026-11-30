@@ -7,6 +7,16 @@ const EYE_HEIGHT := 1.57
 ## Radians per viewport pixel of mouse travel; pitch stops just short of straight up/down.
 const LOOK_SENSITIVITY := 0.0022
 const PITCH_LIMIT := 1.48
+## Mouse look settles toward the input over a short exponential lag (rate per second, ~60 ms
+## time constant): raw per-event snaps are what make first-person turning queasy.
+const LOOK_SMOOTHING := 16.0
+
+## Share of the pending look delta to apply this frame.
+static func look_step(pending: Vector2, dt: float) -> Vector2:
+	if dt <= 0.0:
+		return pending
+	var step := pending * (1.0 - exp(-LOOK_SMOOTHING * dt))
+	return pending if (pending - step).length_squared() < 1e-10 else step
 
 ## A fresh Environment per call: rooms may grade fog and GI at runtime without touching each other.
 static func environment() -> Environment:

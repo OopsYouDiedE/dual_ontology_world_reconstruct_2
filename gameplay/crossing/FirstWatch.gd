@@ -17,6 +17,7 @@ const Hud := preload("WatchHud.gd")
 const Storage := preload("WatchStorage.gd")
 const FirstExpedition := preload("res://levels/expedition_01/Sortie.tscn")
 const HallOpening := preload("HallOpeningSequence.gd")
+const HallAwakening := preload("HallAwakening.gd")
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const LevelRuntime := preload("res://framework/level/AcademyLevelRuntime.gd")
 const InteractionSchema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
@@ -43,6 +44,8 @@ var _wrpg_choices: VBoxContainer
 var _wrpg_actions: Array[Callable] = []
 var _opening: CanvasLayer
 var _opening_played := false
+## Free-roam inner voice after the 2.5 s wake-up (looking around the west wing).
+var _awakening := HallAwakening.new()
 var runtime: AcademyLevelRuntime
 var dual_ui: DualModeInteractionHud
 var dialogue_presenter: DialoguePresenter
@@ -226,6 +229,7 @@ func new_run(value: int) -> void:
 	_pendulum_measuring = false
 	field_notes.clear()
 	_opening_played = false
+	_awakening.stop()
 	message = ""
 	_refresh()
 
@@ -790,6 +794,7 @@ func _refresh() -> void:
 
 func _process(dt: float) -> void:
 	_sync_dual_ui()
+	_tick_awakening(dt)
 	if phase == "camp" and is_instance_valid(hall_hale) and is_instance_valid(room_view) and is_instance_valid(room_view._player):
 		var p_pos: Vector3 = room_view._player.position
 		var d := Vector2(p_pos.x - hall_hale.position.x, p_pos.z - hall_hale.position.z)
@@ -854,6 +859,61 @@ func _on_opening_finished() -> void:
 	if phase == "camp" and not first_returned and is_instance_valid(_hud):
 		_instruction.text = R18n.pick("大厅傅科摆周期异常，霍铎正在等你。可先观测傅科摆，或走近与他交谈。", FIRST_BRIEF)
 		_hud.fit_instruction(get_viewport_rect().size.x)
+	if phase == "camp" and not first_returned:
+		_begin_awakening()
+
+## The wake cot, its bedside watch + lamp, and the other (empty) beds of the west wing.
+func _begin_awakening() -> void:
+	var anchors: Dictionary = room_view.hall_opening_anchors()
+	if anchors.is_empty():
+		return
+	var cot: Vector3 = anchors.cot
+	var bedside: Array[Vector3] = []
+	for item in _wake_bedside_items(cot):
+		bedside.append(item.pos)
+	var beds: Array[Vector3] = []
+	for bed_name in ["Bed1", "Bed2", "Bed3", "Bed4"]:
+		var bed := room_view.find_child(bed_name, true, false) as Node3D
+		if bed != null and Vector2(bed.global_position.x - cot.x, bed.global_position.z - cot.z).length() > 0.6:
+			beds.append(bed.global_position + Vector3(0.0, 0.45, 0.0))
+	_awakening.begin(cot, bedside, beds)
+
+## Bedside things the wake cot keeps within reach: the stool at the head (watch + rules copy)
+## and the caged lamp at the foot. Scene nodes when present, else offsets from the cot anchor.
+func _wake_bedside_items(cot: Vector3) -> Array[Dictionary]:
+	var stool := room_view.find_child("Stool2", true, false) as Node3D
+	var lamp := room_view.find_child("WakeBedLamp", true, false) as Node3D
+	var stool_top := (stool.global_position if stool != null else cot + Vector3(-1.0, 0.0, 0.77)) + Vector3(0.0, 0.48, 0.0)
+	var lamp_pos := (lamp.global_position if lamp != null else cot + Vector3(0.55, 0.0, -0.78)) + Vector3(0.0, 0.30, 0.0)
+	return [
+		{"id": "wake_watch", "pos": stool_top + Vector3(0.0, 0.0, -0.10)},
+		{"id": "wake_rules", "pos": stool_top + Vector3(0.0, 0.02, 0.12)},
+		{"id": "wake_lamp", "pos": lamp_pos},
+	]
+
+func _tick_awakening(dt: float) -> void:
+	if not _awakening.active:
+		return
+	if phase != "camp" or first_returned or is_instance_valid(first_sortie):
+		_awakening.stop()
+		return
+	if not modal.is_empty() or (is_instance_valid(_opening) and _opening.active) or not is_instance_valid(room_view) or not is_instance_valid(room_view._player):
+		return
+	_ensure_dual_ui()
+	var busy := is_instance_valid(dialogue_presenter) and dialogue_presenter.has_active_caption()
+	var line: Array = _awakening.tick(dt, room_view._player.camera(), room_view._player.global_position, busy)
+	if not line.is_empty() and is_instance_valid(dialogue_presenter):
+		dialogue_presenter.thought(line[0], line[1])
+
+## E on a bedside item: the matching thought (queued behind any line already showing).
+func _wake_pick_up(line_id: String) -> void:
+	if _awakening.active:
+		_awakening.notice(line_id)
+		return
+	_ensure_dual_ui()
+	if is_instance_valid(dialogue_presenter):
+		var row: Array = HallAwakening.LINES[line_id]
+		dialogue_presenter.thought(line_id, R18n.pick(row[0], row[1]))
 
 
 ## ---- Compact Western-RPG Bottom Action Menu (Pendulum & Hale) ----
@@ -1186,6 +1246,23 @@ func _hall_interaction_groups() -> Array:
 
 			# Elimination-method Hall clues (strict epistemic firewall: observable physical phenomena only)
 			if not first_returned:
+				var wake_hotspots: Array[Dictionary] = []
+				var wake_labels := {
+					"wake_watch": [R18n.pick("怀表", "Pocket Watch"), R18n.pick("拿起怀表", "Pick up watch"), "wake_not_taken"],
+					"wake_lamp": [R18n.pick("提灯", "Lantern"), R18n.pick("拿起提灯", "Pick up lantern"), "wake_not_taken"],
+					"wake_rules": [R18n.pick("守则抄本", "Rules Copy"), R18n.pick("翻看抄本", "Read the copy"), "wake_rules_copy"],
+				}
+				var wake_anchor := Vector3.ZERO
+				for item in _wake_bedside_items(anchors.cot):
+					var meta: Array = wake_labels[item.id]
+					wake_anchor = item.pos if wake_anchor == Vector3.ZERO else wake_anchor
+					wake_hotspots.append({"id": item.id, "part_name": meta[0], "verb": meta[1], "world_pos": item.pos, "callback": _wake_pick_up.bind(meta[2])})
+				groups.append({
+					"id": "WakeBedside",
+					"title": R18n.pick("床头", "Bedside"),
+					"anchor_world": wake_anchor,
+					"hotspots": wake_hotspots,
+				})
 				var draft_pos: Vector3 = anchors.gate + Vector3(0.0, 0.35, 0.65)
 				groups.append({
 					"id": "NorthGateDraft",

@@ -19,6 +19,8 @@ const InteractionSchema=preload("res://framework/interaction/AcademyInteractionS
 var kit:=Kit.new()
 var walker:=CharacterBody3D.new()
 var eye:=Camera3D.new()
+## Mouse look still to apply (radians: x yaw, y pitch), eased in per frame so turns don't snap.
+var look_pending:=Vector2.ZERO
 var survey:=Camera3D.new()
 var hale:=Node3D.new()
 var trail:=PackedVector3Array()
@@ -596,7 +598,7 @@ func _input(ev:InputEvent)->void:
 		aiming=ev.pressed;return
 	if ev is InputEventMouseMotion and mode<0 and Input.mouse_mode==Input.MOUSE_MODE_CAPTURED:
 		var gain:=look_sens*Feel.aim_gain_scale(aim)
-		walker.rotate_y(-ev.relative.x*gain);eye.rotation.x=clampf(eye.rotation.x-ev.relative.y*gain,-1.48,1.48)
+		look_pending+=Vector2(-ev.relative.x,-ev.relative.y)*gain
 	if key==KEY_F4 or ev.is_action_pressed("expedition_section"):section_view();return
 	if mode>=0:
 		if key==KEY_F6 or ev.is_action_pressed("expedition_detail"):detail_camera();return
@@ -1114,6 +1116,12 @@ func landing_check(was_grounded:bool)->void:
 			foot.play()
 		air_peak=0.
 	last_vy=walker.velocity.y
+
+func _process(dt:float)->void:
+	if look_pending==Vector2.ZERO:return
+	if finished or mode>=0 or Input.mouse_mode!=Input.MOUSE_MODE_CAPTURED:look_pending=Vector2.ZERO;return
+	var step:=Stage.look_step(look_pending,dt);look_pending-=step
+	walker.rotate_y(step.x);eye.rotation.x=clampf(eye.rotation.x+step.y,-1.48,1.48)
 
 func _physics_process(dt:float)->void:
 	if finished:

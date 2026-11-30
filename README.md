@@ -21,6 +21,7 @@ WASD 移动，点击画面控制视角，E 操作或过门，Tab 查手册，Esc
 - **[工具图解](docs/production/tools-guide.md)**：ArchBuilder、组件库（物品属性与交互配置）、F2 蓝图检视器、`inspect_level.py`，附实机截图。
 - **平面图导出**：`tools/archbuilder_dump.gd` 把关卡平面（构件轮廓、环境场、AI 路线、触发器、锚点、交互物）导成 JSON 与 SVG，AI 和脚本与 2D 标签用同一份数据；用法见[工具图解 §8](docs/production/tools-guide.md#8-平面图导出ai-与脚本看到的关卡平面)，测试 `tests/structure_dump_test.gd`。
 - **剧情**：所有台词出自同一份脚本 [`gameplay/story/AcademyStoryScript.gd`](gameplay/story/AcademyStoryScript.gd)（场景、物体变量、触发、时钟都在里面声明，`framework/story/` 编译与裁决）；编辑器右下「剧情」Dock 按当前场景、时间与变量筛出此刻能播的台词，运行中可跟随游戏实时状态。开局剧本与对照见 [docs/design/opening-0338-story.md](docs/design/opening-0338-story.md)，测试 `tests/story_script_test.gd`、`tests/hall_story_test.gd`。
+- **自动试玩录像**：`python tools/playtest/record_hall.py` 让五种玩法的“人”用真实鼠标键盘玩开场，录成带触发面板的 MP4 和逐条时间线，供人工或 Gemini 检查台词触发方式；见 [tools/playtest/README.md](tools/playtest/README.md)。
 - 建筑工具：Godot 原生插件 ArchBuilder（`addons/archbuilder/`）。[参数与生成代码](world/building/production/README.zh-CN.md)按线控结构、规则构件、复合装配分类。
 - 设计参考：《蓝图王子》主导第一人称三渲二，《巴别塔圣歌》补充建筑色面与高差导向；《邪恶冥刻》主导分支连接与事件节奏。[视频帧与出处](docs/research/expedition/README.md)供同机位比对。
 - [项目 MCP](mcp/game/README.md)从正式入口操作实机。实验场景独立启动；正式玩法和美术以制作文档为准。

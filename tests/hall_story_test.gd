@@ -68,6 +68,7 @@ func pacing() -> void:
 	d.interact("watch")
 	var now: Dictionary = d.tick(0.016, cam, feet, true)
 	check(now.get("id", "") == "watch_take" and bool(now.get("replace", false)), "E on the watch replaces the caption on screen at once (%s)" % str(now.get("id", "")))
+	check(str(got[0].get("trigger", "")) == "gaze rules" and str(now.get("trigger", "")) == "interact watch", "posts name the trigger that set them off (%s / %s)" % [str(got[0].get("trigger", "")), str(now.get("trigger", ""))])
 	d.interact("lamp")
 	now = d.tick(0.016, cam, feet, true)
 	check(now.get("id", "").begins_with("lamp_take") and not d.has_pending(), "a second E right away replaces the first instead of queueing behind it")

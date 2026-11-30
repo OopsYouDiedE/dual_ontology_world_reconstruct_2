@@ -105,7 +105,9 @@ static func passive_kind(kind: String) -> bool:
 func fire(kind: String, target := "", busy := false) -> Array:
 	var out: Array = []
 	var was := _passive
+	var was_trigger := _trigger
 	_passive = passive_kind(kind)
+	_trigger = (kind + " " + target).strip_edges()
 	var cands := candidates(kind, target)
 	var spoken: StoryCue = null
 	for c in cands:
@@ -116,6 +118,7 @@ func fire(kind: String, target := "", busy := false) -> Array:
 	if spoken != null and _playable(spoken):
 		_play(spoken, out, 0)
 	_passive = was
+	_trigger = was_trigger
 	return out
 
 ## Menu of what the player can say to `who` right now (ON choice <who>).
@@ -126,7 +129,10 @@ func choose(cue_id: String) -> Array:
 	var out: Array = []
 	var c := book.cue(cue_id)
 	if c != null and c.listens_kind("choice") and _playable(c):
+		var was_trigger := _trigger
+		_trigger = "choice " + cue_id
 		_play(c, out, 0)
+		_trigger = was_trigger
 	return out
 
 ## Debug: play a cue regardless of its trigger (still honours nothing else: it is a cheat).
@@ -134,7 +140,10 @@ func force(cue_id: String) -> Array:
 	var out: Array = []
 	var c := book.cue(cue_id)
 	if c != null:
+		var was_trigger := _trigger
+		_trigger = "force " + cue_id
 		_play(c, out, 0)
+		_trigger = was_trigger
 	return out
 
 func _playable(c: StoryCue) -> bool:
@@ -164,6 +173,8 @@ func _play(c: StoryCue, out: Array, depth: int) -> void:
 	changed.emit()
 	if depth >= MAX_CHAIN:
 		return
+	var parent_trigger := _trigger
+	_trigger = "after " + c.id
 	var spoken: StoryCue = null
 	for f in candidates("after", c.id):
 		if f.silent():
@@ -172,16 +183,19 @@ func _play(c: StoryCue, out: Array, depth: int) -> void:
 			spoken = f
 	if spoken != null and _playable(spoken):
 		_play(spoken, out, depth + 1)
+	_trigger = parent_trigger
 
 var _passive := false
+var _trigger := ""
 
-## {id, by, speaker, text, text_zh, text_en, calls, passive}; passive = it came from a passive
-## trigger (or a chain after one), so a player action may cut it short.
+## {id, by, speaker, text, text_zh, text_en, calls, passive, trigger}; passive = it came from a
+## passive trigger (or a chain after one), so a player action may cut it short; trigger = what
+## set it off ("gaze rules", "interact lamp", "choice ask_who", "after ask_who", "tick", "force x").
 func post_of(c: StoryCue) -> Dictionary:
 	var zh := _fill(c.text_zh, true)
 	var en := _fill(c.text_en, false)
 	return {"id": c.id, "by": c.by, "speaker": speaker_name(c.by), "text": R18n.pick(zh, en), "text_zh": zh, "text_en": en,
-		"calls": c.calls, "passive": _passive}
+		"calls": c.calls, "passive": _passive, "trigger": _trigger}
 
 ## What the caption calls a speaker now: its ALIAS until the alias variable turns true.
 func speaker_name(by: String) -> String:

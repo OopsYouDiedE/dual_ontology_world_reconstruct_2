@@ -799,7 +799,7 @@ def sec_videos(out: Path) -> str:
         cards.append(f'<div class="vid p-{p}"><h3><i class="sw" style="background:{PCOL[p]}"></i>{ZH[p]} · 种子 {m["seed"]}</h3>'
                      f'<video controls preload="metadata" src="videos/{E(m["mp4"])}"></video>'
                      f'<p class="note">{E(m.get("why", ""))}。录像 {float(m.get("seconds") or 0):.0f} s · {m.get("mb", 0)} MB · '
-                     f'<a href="videos/{p}.timeline.md">逐条时间线</a><br>{same}</p></div>')
+                     f'<a href="videos/{p}.story.md">剧情</a> · <a href="videos/{p}.timeline.md">逐条时间线</a><br>{same}</p></div>')
     return ('<p>每种人格挑一局最典型的（见每段下的挑选理由），用同样的种子和习惯参数开窗口重跑并录像；'
             '右上角面板显示意图、按键、凝视蓄力、字幕状态和剧情触发。</p><div class="vids">' + "".join(cards) + "</div>")
 
@@ -831,7 +831,7 @@ def sec_players(b: Batch, out: Path) -> str:
             rel = Path(__import__("os").path.relpath(c["dir"] / "human.timeline.md", out)).as_posix()
         except (ValueError, KeyError):
             rel = ""
-        link = '<a href="%s">时间线</a>' % E(rel) if rel else ""
+        link = ('<a href="%s">剧情</a> · <a href="%s">时间线</a>' % (E(rel.replace(".timeline.md", ".story.md")), E(rel))) if rel else ""
         mp4 = c["dir"] / "human.mp4" if "dir" in c else None
         if mp4 is not None and mp4.exists():
             vrel = Path(__import__("os").path.relpath(mp4, out)).as_posix()

@@ -234,6 +234,10 @@ def cmd_report(a) -> int:
     players = None if getattr(a, "no_players", False) else Path(getattr(a, "players", "") or PLAYERS)
     if players:
         cases += load_players(players)
+    import story_log  # plain Chinese story order next to every timeline
+    for tl in [c["dir"] / f"{c['persona']}.timeline.json" for c in cases if c.get("data")] + list((out / "videos").glob("*.timeline.json")):
+        if tl.exists():
+            story_log.write(tl)
     personas = [p for p in PERSONAS + ["human"] if any(c["persona"] == p for c in cases)]
     by_p = defaultdict(list)
     for c in cases:
@@ -548,6 +552,9 @@ def cmd_play(a) -> int:
             "started": dt.datetime.fromtimestamp(t0).isoformat(timespec="seconds"), "cmd": cmd}
     (d / "case.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(next((l for l in text.splitlines() if l.startswith("PLAYTEST_DONE")), f"exit {proc.returncode}"))
+    if tl.exists():
+        import story_log
+        print("剧情：", story_log.write(tl))
     print("记录：", d / "human.timeline.md")
     if a.video and avi.exists():
         import record_hall  # same encoder as the review videos

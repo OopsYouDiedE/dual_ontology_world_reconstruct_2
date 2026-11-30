@@ -71,6 +71,7 @@ python tools/playtest/hall_batch.py play --name 小王
 
 | 文件 | 内容 |
 |---|---|
+| `*.story.md` | **剧情记录**：每局（含代表局录像、真人试玩）一份，只按先后顺序列出玩家的动作〔拿起怀表〕和每句中文台词，没有秒数和英文 id；排了队却没来得及上屏的台词会标出来。报告里每段录像和真人记录旁的“剧情”链接直达。单独生成：`python tools/playtest/story_log.py <timeline.json>` |
 | `report.html` | **批量报告**：总览、触发规则核对、期望检查、台词时间线（可切换录像秒 / 游戏钟点）、每句台词的触发时间、先后顺序矩阵、剧情流向（可按人格切换）、字幕节奏、人物认知变化、路线俯视图、瞄准失败与未播台词。悬停看细节，顶部勾选框按人格筛选 |
 | `summary.md` | 文字版摘要 |
 | `findings.md`（可选，手写） | 人工分析结论；如果存在，`report` 会把它渲染成报告里的“分析结论”一节（重新生成：`python tools/playtest/hall_batch.py report <目录>`） |

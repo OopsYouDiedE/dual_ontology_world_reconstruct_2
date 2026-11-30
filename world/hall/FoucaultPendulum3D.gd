@@ -24,6 +24,10 @@ const DRIFT_PERIOD_S := 8.1
 		shape_changed()
 @export var flush_dial := true:
 	set(v): flush_dial = v; changed()
+## The rail blocks bodies (the hall: nobody walks into the bob's sweep). Off only where a compact
+## fixture packs actors inside the rail on purpose (the rule/env testbed).
+@export var solid_rail := true:
+	set(v): solid_rail = v; changed()
 ## Physical length used for the period (the real hall pendulum, not the drawn cable).
 @export var pendulum_length := 12.24
 ## True while the field makes the swing abnormal (period off by > 0.2 s or off centre).
@@ -61,6 +65,16 @@ var _shown_drift := -1
 func seconds_from_bottom() -> float:
 	var half := fposmod(_phase, PI)
 	return minf(half, PI - half) * _period / TAU
+
+## Signed offset to the nearest bottom pass: < 0 the bob is still approaching it (a press now is
+## early), > 0 it has just passed (a press now is late).
+func signed_seconds_from_bottom() -> float:
+	var half := fposmod(_phase, PI)
+	return (half if half < PI * 0.5 else half - PI) * _period / TAU
+
+## 0 right after a bottom pass, rising to 1 at the next one (the timing ring's charge).
+func bottom_progress() -> float:
+	return fposmod(_phase, PI) / PI
 
 func get_pendulum_period_sec() -> float:
 	_read_field()
@@ -149,6 +163,21 @@ func _build() -> void:
 	rail_ring.position = Vector3(0.0, rail_h, 0.0)
 	rail_ring.material_override = mat("brass")
 	add_child(rail_ring)
+	# The rail is solid: nobody walks into the bob's sweep. Radius = the rail itself; the 0.25 m
+	# walk grid (player capsule, pilot planner, AI routes) keeps its own clearance outside it.
+	var guard := StaticBody3D.new()
+	guard.name = "SweepGuard"
+	var guard_shape := CylinderShape3D.new()
+	guard_shape.radius = rail_r + 0.02
+	guard_shape.height = rail_h + 0.1
+	var guard_col := CollisionShape3D.new()
+	guard_col.shape = guard_shape
+	guard_col.position = Vector3(0.0, (rail_h + 0.1) * 0.5, 0.0)
+	guard.add_child(guard_col)
+	if solid_rail:
+		add_child(guard)
+	else:
+		guard.free()
 	for k in 8:
 		var ang := TAU * float(k) / 8.0
 		var post := MeshInstance3D.new()

@@ -1172,6 +1172,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3.6)
 script = ExtResource("19_rgvqx")
 ceiling_height = 6.0
 preview_swing = true
+solid_rail = false
 
 [node name="Interactable" type="Node3D" parent="Instruments/FoucaultPendulum" unique_id=213052801]
 script = ExtResource("8_uoxy3")

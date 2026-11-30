@@ -88,10 +88,11 @@ TRIGGER gaze high_window 望向高窗
 TRIGGER gaze vault_pivot 在摆下仰望悬点
 TRIGGER gaze beds 侧廊的空床
 TRIGGER gaze neighbor_bed 隔壁那张床
-TRIGGER gaze stool 床头凳（怀表与提灯都还没拿）
+TRIGGER gaze stool 床头柜（怀表与提灯都还没拿）
 TRIGGER gaze lamp 煤油提灯
 TRIGGER gaze rules 床头的守则抄本
 TRIGGER gaze desk 值班书案
+TRIGGER gaze refectory 东侧廊食堂的长桌
 TRIGGER gaze north_gate 北翼门缝
 TRIGGER gaze pendulum_far 从侧廊远望傅科摆
 TRIGGER gaze pendulum 走近看摆与外圈刻度
@@ -158,6 +159,13 @@ BY thought
 ZH 不止一张床。可整间大厅安静得像只剩我一个人。
 EN More than one bed. Yet the whole hall is so quiet it's as if I'm the only one here.
 
+CUE refectory_glance
+ON gaze refectory
+BY thought
+NOTE 东侧廊尽头的回报：走到这里不白走一趟
+ZH 长桌上碗碟摆得整整齐齐，炉膛里还有余烬……可这一侧也一个人都没有。
+EN Bowls laid out neatly on the long table, embers still in the hearth... and not a soul on this side either.
+
 CUE neighbor_warm
 ON interact neighbor_bed
 WHEN not hale.met
@@ -196,7 +204,7 @@ BY thought
 ZH 十余米高的拱顶正中悬着钢索，底下那根摆连着如此沉重的铁球——能把这种尺度做进大厅的，绝不是普通教堂。
 EN A steel cable hangs from the crown of a vault more than ten metres up, carrying a bob that heavy—no ordinary church builds something of this scale into its hall.
 
-# ── 三-3 床头凳上的机械怀表 ──────────────────────────────────────────────────
+# ── 三-3 床头柜上的机械怀表 ─────────────────────────────────────────────────
 
 CUE stool_not_kidnapped
 ON gaze stool
@@ -421,40 +429,59 @@ NOTE 03:45 隔空招呼后又拖了五分钟以上才过来：关系从务实降
 
 CUE ask_who
 ON choice hale
-WHEN hale.met
+WHEN hale.met AND not hale.named
 CHOICE 问他是谁 | Ask who he is
 BY player
-NOTE 关键冲突节点：保留三档回应，会令关系略微降温
-ZH 你是谁？这地方是哪，是不是你把我弄进来的？
-EN Who are you? Where is this place—did you bring me here?
+NOTE 中性提问，不影响关系；他报过名字后这一项收起
+ZH 你是谁？你也是在这儿醒过来的？
+EN Who are you? Did you wake up in here too?
 
 CUE ask_who_wary
 ON after ask_who
 WHEN hale.trust < 0
 BY hale
-DO hale.asked_name = true, hale.trust -= 1
-ZH 不要用绑匪的眼神看我，你又是谁？
-EN Don't look at me like I'm a kidnapper. Who are you, then?
+DO hale.asked_name = true, hale.named = true
+ZH ……霍铎。你又是谁？
+EN ...Hale. And you are?
 
 CUE ask_who_plain
 ON after ask_who
-WHEN hale.trust == 0
+WHEN hale.trust >= 0
 BY hale
-DO hale.asked_name = true, hale.trust -= 1, hale.named = true
+DO hale.asked_name = true, hale.named = true
 ZH 霍铎。那你是谁？
 EN Hale. And who are you?
 
-CUE ask_who_trust
-ON after ask_who
-WHEN hale.trust > 0
+CUE ask_kidnap
+ON choice hale
+WHEN hale.met AND not hale.named AND not player.not_kidnapped
+CHOICE 质问是不是他把你弄来的 | Accuse him of bringing you here
+BY player
+NOTE 敌意质问，单独一项：只有还没排除绑架时才会这么问，问了关系降一档
+DO hale.trust -= 1
+ZH 这地方是哪？是不是你把我弄进来的？
+EN Where is this place? Did you bring me here?
+
+CUE ask_kidnap_wary
+ON after ask_kidnap
+WHEN hale.trust < 0
 BY hale
-DO hale.trust -= 1, hale.named = true
+DO hale.asked_name = true
+ZH 不要用绑匪的眼神看我，你又是谁？
+EN Don't look at me like I'm a kidnapper. Who are you, then?
+
+CUE ask_kidnap_calm
+ON after ask_kidnap
+WHEN hale.trust >= 0
+BY hale
+DO hale.named = true
 ZH 霍铎。这个地方我也不知道，不过显然，把我们弄进来的，肯定不是你或者我。
 EN Hale. I don't know this place either—but clearly, whoever brought us here, it wasn't you or me.
 
 CUE ask_what
 ON choice hale
-WHEN hale.met
+WHEN hale.met AND not player.knows_gravity
+NOTE 他已经讲过摆（或在门口交代过）后收起
 CHOICE 问他在看什么 | Ask what he was looking at
 BY player
 ZH 你刚才蹲在这里看什么？
@@ -478,7 +505,8 @@ EN I'm Hale. Have you noticed? This Foucault pendulum misses the centre, and it'
 
 CUE tell_woozy
 ON choice hale
-WHEN hale.met AND player.woozy
+WHEN hale.met AND player.woozy AND not pendulum.timed
+NOTE 亲手掐过摆之后不必再说
 CHOICE 说起走路发飘 | Mention feeling light on your feet
 BY player
 ZH 我刚才走过来感觉身体轻飘飘的、有点发晃，还以为是宿醉。
@@ -626,9 +654,15 @@ PRIORITY 8
 BY hale
 DO hale.met = true, hale.named = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
 CALL hale_block_door, hale_join
-NOTE 速通兜底：没和霍铎聊过就推门，他拦一次，一句话交代名字、同样失忆、摆慢且绕开中心（重力异常）、门缝白雾；再推即走（缺东西时仍会再提醒一次）。只差亲手掐摆
-ZH 等等，先听我说两句。我叫霍铎，就睡在你隔壁，怎么到这儿的我也想不起来。中间那根傅科摆变慢了，还绕开正中——这里的重力不对劲，你走路发飘不是宿醉。门缝底下在渗带海盐味的白雾，小心点，我跟你一起走。
-EN Wait—hear me out first. I'm Hale. I was in the cot next to yours, and I can't remember how I got here either. That pendulum in the middle has slowed down and keeps missing the centre—gravity in here is off; that light feeling isn't a hangover. Mist that smells of sea salt is seeping under this door. Careful. I'm coming with you.
+NOTE 速通兜底：没和霍铎聊过就推门，他拦一次，分两句交代名字、同样失忆、摆慢且绕开中心（重力异常）、门缝白雾；再推即走（缺东西时仍会再提醒一次）。只差亲手掐摆
+ZH 等等，先听我说两句。我叫霍铎，就睡你隔壁，怎么到这儿的我也想不起来。
+EN Wait—hear me out. I'm Hale. I was in the cot next to yours, and I can't remember how I got here either.
+
+CUE door_brief_more
+ON after door_brief
+BY hale
+ZH 中间那根摆变慢了，还绕开正中——这里重力不对劲，你发飘不是宿醉。门缝在渗海盐味的白雾，小心，我跟你一起走。
+EN That pendulum has slowed and keeps missing the centre—gravity in here is off; the light feeling isn't a hangover. Sea-salt mist is seeping under this door. Careful. I'm coming with you.
 
 CUE door_brief_named
 ON event door_try
@@ -637,9 +671,15 @@ PRIORITY 8
 BY hale
 DO hale.met = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
 CALL hale_block_door, hale_join
-NOTE 同上（已报过名字）
-ZH 等等，出门前你得知道：中间那根傅科摆变慢了，还绕开正中——这里的重力不对劲，你走路发飘不是宿醉。我也想不起来是怎么到这儿的。门缝底下在渗带海盐味的白雾，小心点，我跟你一起走。
-EN Wait—before we go, you should know: that pendulum in the middle has slowed down and keeps missing the centre—gravity in here is off; that light feeling isn't a hangover. I can't remember how I got here either. Mist that smells of sea salt is seeping under this door. Careful. I'm coming with you.
+NOTE 同上（已报过名字），同样分两句
+ZH 等等，出门前你得知道：中间那根摆变慢了，还绕开正中——这里重力不对劲，你发飘不是宿醉。
+EN Wait—before we go, you should know: that pendulum has slowed and keeps missing the centre. Gravity in here is off; the light feeling isn't a hangover.
+
+CUE door_brief_named_more
+ON after door_brief_named
+BY hale
+ZH 我也想不起是怎么到这儿的。门缝在渗海盐味的白雾，小心，我跟你一起走。
+EN I can't remember how I got here either. Sea-salt mist is seeping under this door. Careful. I'm coming with you.
 
 CUE door_kit_reminder_both
 ON event door_try

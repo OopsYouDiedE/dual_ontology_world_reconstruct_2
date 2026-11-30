@@ -221,6 +221,8 @@ func set_flow_disabled(disabled: bool) -> void:
 
 func update_readout(room_title: String, clock: float, hp: int, nerve: int, party_count: int, supplies: int, pack: Dictionary) -> void:
 	place_label.text = "%s    %02d:%02d" % [room_title, floori(clock) % 24, floori(fposmod(clock, 1.0) * 60)]
+	status_label.visible = true
+	kit_label.visible = true
 	status_label.text = R18n.pick(
 		"生命 %d/9   ·   镇定 %d   ·   队伍 %d   ·   补给箱 %d",
 		"HP %d/9   ·   Nerve %d   ·   Party %d   ·   Crates %d"
@@ -263,4 +265,19 @@ func visible_buttons(modal_active: bool) -> Array:
 func update_pre_sortie_readout(place: String, clock_text: String, status := "", kit := "") -> void:
 	place_label.text = "%s   %s" % [place, clock_text]
 	status_label.text = status
+	var gained := kit.length() > kit_label.text.length()
 	kit_label.text = kit
+	# Empty rows fold away so the corner card never shows a blank dark box.
+	status_label.visible = not status.is_empty()
+	kit_label.visible = not kit.is_empty()
+	card.reset_size()
+	if gained:
+		flash_kit()
+
+## A picked-up item lights the carried row brass for a moment (pickup feedback beside the sound).
+func flash_kit() -> void:
+	if not is_instance_valid(kit_label):
+		return
+	kit_label.modulate = Color(1.9, 1.55, 0.9)
+	var tw := kit_label.create_tween()
+	tw.tween_property(kit_label, "modulate", Color.WHITE, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

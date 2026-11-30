@@ -310,6 +310,12 @@ static func recipe_preset(recipe: String) -> String:
 		return "brass_antique"
 	if recipe == "Props/Schematic":
 		return "linen_cream"
+	if recipe == "Props/PocketWatch":
+		return "brass_antique"
+	if recipe == "Props/RulesBooklet":
+		return "leather_oxblood"
+	if recipe == "Cabinets/BedsideCabinet":
+		return "walnut_varnish"
 	return "oak_aged"
 
 func _prop(parent: Node3D, recipe: String, pos: Vector3, yaw := 0.0, params := {}) -> Node3D:

@@ -9,7 +9,8 @@ extends RefCounted
 ## Pacing: passive triggers (gaze / enter / the clock) speak only when the bar is clear and has
 ## been quiet for PASSIVE_QUIET seconds — otherwise they are skipped, never queued (an entered
 ## zone is retried while the player is still in it). A player action (E, T, a word to Hale, the
-## timing, the door) drops whatever is waiting and its first line replaces what is on screen.
+## timing, the door) drops passive lines still waiting, keeps replies owed to earlier actions,
+## and its first line replaces what is on screen.
 
 const StoryScript := preload("res://gameplay/story/AcademyStoryScript.gd")
 
@@ -26,6 +27,8 @@ const GAZE_HOLD := 0.9
 const WALK_SPEED := 0.35
 const LINE_GAP := 0.6
 const PASSIVE_QUIET := 2.5
+## Gaze targets small enough that the eye draws in a little as the gaze charges.
+const SMALL_GAZE_TARGETS := ["stool", "rules", "lamp", "desk", "neighbor_bed"]
 
 var engine: StoryEngine
 var active := false
@@ -85,16 +88,24 @@ func choices(who: String) -> Array:
 func has_pending() -> bool:
 	return not _queue.is_empty()
 
-## A player action answers at once: if it says something, everything still waiting is dropped
-## and its first line replaces the caption on screen; if it says nothing, only the passive
-## lines still waiting are dropped.
+## The gaze now charging: {target, progress 0..1} ({} when none).
+func gaze_progress() -> Dictionary:
+	for key in _gaze:
+		return {"target": key, "progress": clampf(float(_gaze[key]) / GAZE_HOLD, 0.0, 1.0)}
+	return {}
+
+## A player action answers at once: its first line replaces the caption on screen. Passive lines
+## still waiting (gaze / tick / enter) are dropped; a reply still owed to something the player
+## did (a non-passive line, e.g. Hale's answer to a question) is kept and plays after the new
+## lines, so a question and its answer always arrive as a pair.
 func _act(play: Callable) -> void:
-	var before := _queue
+	var owed := _queue.filter(func(p): return not bool(p.get("passive", false)))
 	_queue = []
 	play.call()
 	if _queue.is_empty():
-		_queue = before.filter(func(p): return not bool(p.get("passive", false)))
+		_queue = owed
 	else:
+		_queue.append_array(owed)
 		_preempt = true
 		_gaze.clear()
 
@@ -180,6 +191,7 @@ func _gazes(dt: float, cam: Camera3D, feet: Vector3, busy: bool) -> void:
 		["stool", [points.get("watch", Vector3(INF, 0, INF))], 2.8],
 		["rules", [points.get("rules", Vector3(INF, 0, INF))], 2.8],
 		["desk", [points.get("desk", Vector3(INF, 0, INF))], 4.0],
+		["refectory", [points.get("refectory", Vector3(INF, 0, INF))], 6.0],
 		["north_gate", [points.get("gate", Vector3(INF, 0, INF))], 6.0],
 		["pendulum", [bob], 4.5],
 	]

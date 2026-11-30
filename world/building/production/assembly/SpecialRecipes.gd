@@ -359,3 +359,74 @@ static func gen_sacks(v_name, v_mats, v_count = 3, v_parent = null):
 		v_obj.scale = [0.72, 0.65, 1]
 		Geo.gen_cylinder(Sem.add(v_name, "_Tie"), [v_x, v_y, 0.66], 0.07, 0.08, v_mats["wood"], 8, v_root)
 	return v_root
+
+## A cot whose sleeper has just got up: the blanket thrown back over the foot half with its top
+## corner turned down, the pale under-sheet showing, the pillow pressed. Same frame as gen_bed.
+static func gen_bed_turned_down(v_name, v_mats, v_width = 1.15, v_length = 2.15, v_height = 0.52, v_medical = false, v_parent = null):
+	var v_root = Geo.gen_group(v_name, [0, 0, 0], 0, v_parent)
+	var v_mat = (v_mats["stone_dark"] if Sem.truth(v_medical) else v_mats["wood"])
+	for v_x in [v_width * -0.43, v_width * 0.43]:
+		for v_y in [v_length * -0.43, v_length * 0.43]:
+			Geo.gen_box(v_name + "_Leg", [v_x, v_y, 0.25], [0.09, 0.09, 0.5], v_mat, 0.012, v_root)
+	Geo.gen_box(v_name + "_Frame", [0, 0, v_height - 0.13], [v_width, v_length, 0.16], v_mat, 0.02, v_root)
+	Geo.gen_box(v_name + "_Mattress", [0, 0, v_height - 0.015], [v_width * 0.94, v_length * 0.97, 0.15], v_mats["cream"], 0.035, v_root)
+	# Under-sheet: a paler layer over the head two thirds, rumpled where someone lay.
+	Geo.gen_box(v_name + "_SheetLinen", [0, v_length * 0.12, v_height + 0.064], [v_width * 0.92, v_length * 0.62, 0.012], v_mats["cream"], 0.004, v_root)
+	Geo.gen_box(v_name + "_SheetRuckLinen", [v_width * 0.08, v_length * 0.05, v_height + 0.078], [v_width * 0.5, 0.16, 0.03], v_mats["cream"], 0.012, v_root)
+	# Blanket thrown back over the foot.
+	Geo.gen_box(v_name + "_Blanket", [0, v_length * -0.27, v_height + 0.085], [v_width * 0.96, v_length * 0.40, 0.05], v_mats["green"], 0.02, v_root)
+	Geo.gen_box(v_name + "_BlanketRoll", [0, v_length * -0.07, v_height + 0.11], [v_width * 0.96, 0.15, 0.09], v_mats["green"], 0.035, v_root)
+	# The turned-down corner: a triangular flap of blanket folded back toward the head.
+	var hw = v_width * 0.48
+	var y0 = v_length * -0.02
+	var flap = Geo.gen_mesh(v_name + "_BlanketCornerLinen", [[hw, y0, 0.0], [hw - v_width * 0.55, y0, 0.0], [hw, y0 + v_length * 0.30, 0.0], [hw, y0, 0.018], [hw - v_width * 0.55, y0, 0.018], [hw, y0 + v_length * 0.30, 0.018]],
+		[[0, 1, 2], [5, 4, 3], [0, 3, 4, 1], [1, 4, 5, 2], [2, 5, 3, 0]], v_mats["book_green"], v_root)
+	flap.location = [0, 0, v_height + 0.07]
+	Geo.gen_box(v_name + "_Pillow", [v_width * -0.05, v_length * 0.34, v_height + 0.09], [v_width * 0.69, 0.42, 0.09], v_mats["cream"], 0.05, v_root)
+	for v_pair in [[v_length * 0.47, 1.02], [v_length * -0.47, 0.67]]:
+		var v_y = v_pair[0]
+		var v_h = v_pair[1]
+		Geo.gen_box(v_name + "_HeadFoot", [0, v_y, v_h * 0.5], [v_width + 0.07, 0.09, v_h], v_mat, 0.018, v_root)
+		Geo.gen_box(v_name + "_Inset", [0, v_y - 0.055, v_h * 0.65], [v_width * 0.8, 0.035, v_h * 0.37], (v_mats["wood_light"] if not Sem.truth(v_medical) else v_mats["cream"]), 0.008, v_root)
+	v_root["kind"] = "bed"
+	v_root["surface_height"] = v_height + 0.06
+	return v_root
+
+## Pocket watch lying face up, crown and a short loop of chain (hero scale: drawn at `v_scale`
+## times a real 52 mm watch so it reads from standing height).
+static func gen_pocket_watch(v_name, v_mats, v_scale = 1.6, v_parent = null):
+	var v_root = Geo.gen_group(v_name, [0, 0, 0], 0, v_parent)
+	var r = 0.026 * v_scale
+	var t = 0.011 * v_scale
+	Geo.gen_cylinder(v_name + "_CaseBrass", [0, 0, t * 0.5], r, t, v_mats["gold"], 24, v_root)
+	Geo.gen_cylinder(v_name + "_BezelBrass", [0, 0, t + 0.0015], r * 0.96, 0.003, v_mats["gold"], 24, v_root)
+	Geo.gen_cylinder(v_name + "_DialPaper", [0, 0, t + 0.0032], r * 0.84, 0.0012, v_mats["cream"], 24, v_root)
+	Geo.gen_box(v_name + "_HourIron", [0, r * 0.22, t + 0.0045], [0.0022 * v_scale, r * 0.45, 0.0008], v_mats["iron_dark"], 0, v_root)
+	Geo.gen_box(v_name + "_MinuteIron", [r * 0.30, 0, t + 0.0047], [r * 0.62, 0.0016 * v_scale, 0.0008], v_mats["iron_dark"], 0, v_root)
+	Geo.gen_cylinder(v_name + "_StemBrass", [0, r + 0.004 * v_scale, t * 0.5], 0.0028 * v_scale, 0.008 * v_scale, v_mats["gold"], 8, v_root).rotation_euler = [PI * 0.5, 0, 0]
+	Geo.gen_cylinder(v_name + "_CrownBrass", [0, r + 0.010 * v_scale, t * 0.5], 0.0042 * v_scale, 0.005 * v_scale, v_mats["gold"], 12, v_root).rotation_euler = [PI * 0.5, 0, 0]
+	# A short loop of chain trailing off the bow.
+	var prev = [0, r + 0.014 * v_scale, t * 0.5]
+	for i in 7:
+		var a = 0.55 + i * 0.42
+		var p = [cos(a) * r * 1.25, r * 0.6 + sin(a) * r * 0.9, 0.003]
+		Geo.gen_beam(v_name + "_ChainBrass", prev, p, 0.0022 * v_scale, 0.0022 * v_scale, v_mats["gold"], v_root, 0.0)
+		prev = p
+	v_root["kind"] = "pocket_watch"
+	return v_root
+
+## Thin thread-bound booklet (the rules copy): soft cover, a block of pages, stab-stitching
+## along the spine. Hero scale `v_scale` over a 150 x 210 mm copy.
+static func gen_rules_booklet(v_name, v_mats, v_scale = 1.3, v_parent = null):
+	var v_root = Geo.gen_group(v_name, [0, 0, 0], 0, v_parent)
+	var w = 0.15 * v_scale
+	var d = 0.21 * v_scale
+	var h = 0.012 * v_scale
+	Geo.gen_box(v_name + "_Cover", [0, 0, 0.0015], [w, d, 0.003], v_mats["book_red"], 0.001, v_root)
+	Geo.gen_box(v_name + "_PagesPaper", [0.002, 0, h * 0.5 + 0.002], [w - 0.008, d - 0.008, h - 0.004], v_mats["cream"], 0.001, v_root)
+	Geo.gen_box(v_name + "_TopCover", [0, 0, h + 0.0005], [w, d, 0.003], v_mats["book_red"], 0.001, v_root)
+	Geo.gen_box(v_name + "_LabelPaper", [0.01, d * 0.18, h + 0.0022], [w * 0.42, d * 0.22, 0.0008], v_mats["cream"], 0, v_root)
+	for i in 4:
+		Geo.gen_box(v_name + "_StitchLinen", [-w * 0.5 + 0.012, -d * 0.36 + i * d * 0.24, h + 0.0022], [0.004, d * 0.10, 0.0012], v_mats["cream"], 0, v_root)
+	v_root["kind"] = "booklet"
+	return v_root

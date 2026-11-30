@@ -279,6 +279,7 @@ func build() -> void:
 	var pend = Pendulum.new()
 	pend.ceiling_height = 6.0
 	pend.preview_swing = true
+	pend.solid_rail = false  # Hale's home and pendulum beat sit inside the compact rail
 	put(group("Instruments"), pend, "FoucaultPendulum", Vector3(5, 0, 3.6))
 	interactable(pend, {"id": "pendulum", "title_zh": "傅科摆", "title_en": "Foucault pendulum",
 		"verb_zh": "对表默数", "verb_en": "Time it", "action_id": "time_pendulum", "anchor_offset": Vector3(0, 0.9, 0)})

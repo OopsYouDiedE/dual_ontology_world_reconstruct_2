@@ -29,6 +29,8 @@
 [ext_resource type="Script" path="res://world/hall/GothicTriforium3D.gd" id="96_triforium"]
 [ext_resource type="Script" path="res://world/hall/GothicClerestory3D.gd" id="97_clerestory"]
 [ext_resource type="Script" path="res://world/hall/GothicAisleWall3D.gd" id="98_aislewall"]
+[ext_resource type="Script" path="res://world/hall/GothicWingDoor3D.gd" id="99_wingdoor"]
+[ext_resource type="Script" path="res://world/hall/NorthGateMist3D.gd" id="99_mist"]
 
 [node name="PublicNaveStructure" type="Node3D" unique_id=1653842335]
 script = ExtResource("1_t3fxe")
@@ -602,7 +604,7 @@ script = ExtResource("4_a6vuq")
 anchor_id = "spawn"
 
 [node name="Cot" type="Marker3D" parent="Anchors" unique_id=279082282]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 0, 18.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.65, 0, 17.78)
 script = ExtResource("4_a6vuq")
 anchor_id = "cot"
 
@@ -965,6 +967,14 @@ script = ExtResource("94_portal")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 5.04)
 script = ExtResource("94_portal")
 
+
+[node name="NorthWingDoor" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=1300047514]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 5.04)
+script = ExtResource("99_wingdoor")
+
+[node name="NorthGateMist" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=1300055433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 5.32)
+script = ExtResource("99_mist")
 [node name="NorthGable" type="Node3D" parent="PublicHallGothic/Nave/Gables" unique_id=264637642]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.87, 8.2, 5.04)
 script = ExtResource("11_yl8n8")
@@ -1216,12 +1226,19 @@ energy = 1.15
 reach = 3.6
 
 [node name="WakeBedLamp" type="Node3D" parent="PublicHallGothic/WatchCotAlcove" unique_id=959158474]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 17.67)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 5.02, 0.41, 17.78)
 script = ExtResource("20_goihm")
 recipe = "Lighting/CagedLamp"
 
+
+[node name="WakeFootChest" type="Node3D" parent="PublicHallGothic/WatchCotAlcove" unique_id=1300031676]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.02, 0, 17.78)
+script = ExtResource("20_goihm")
+recipe = "Props/Chest"
+station_size = Vector2(0.42, 0.62)
+station_height = 0.42
 [node name="WakeBedGlow" type="Node3D" parent="PublicHallGothic/WatchCotAlcove" unique_id=267673027]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 0.55, 17.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.02, 0.95, 17.78)
 script = ExtResource("18_gmde4")
 
 [node name="WatchStudy" type="Node3D" parent="PublicHallGothic" unique_id=1058252763]
@@ -1240,6 +1257,16 @@ params = {
 station_size = Vector2(1.8, 0.9)
 station_height = 1.08
 
+
+[node name="WatchLog" type="Node3D" parent="PublicHallGothic/WatchStudy/EssenceCalibrationLectern" unique_id=1300039595]
+transform = Transform3D(0.9848078, 0, -0.17364818, 0, 1, 0, 0.17364818, 0, 0.9848078, 0.22, 0.84, 0.2)
+script = ExtResource("20_goihm")
+recipe = "Props/OpenBook"
+params = {
+"depth": 0.39,
+"height": 0.07,
+"width": 0.585
+}
 [node name="BankerLamp" type="Node3D" parent="PublicHallGothic/WatchStudy/EssenceCalibrationLectern" unique_id=867801203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.08, 0)
 script = ExtResource("20_goihm")
@@ -1265,7 +1292,7 @@ preset = "brass_antique"
 uniform_scale = 0.68
 
 [node name="OfficerChair" type="Node3D" parent="PublicHallGothic/WatchStudy" unique_id=1207863389]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 13.35, 0, 9.35)
+transform = Transform3D(-0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.70710677, 13.95, 0, 9.3)
 script = ExtResource("20_goihm")
 glb = "res://assets/furniture/kaykit_cc0/chair.glb"
 preset = "walnut_varnish"
@@ -1454,7 +1481,7 @@ station_size = Vector2(2.15, 1.15)
 station_height = 0.52
 
 [node name="Bed3" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=551917682]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 18.45)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 17.78)
 script = ExtResource("20_goihm")
 recipe = "Beds/Bed"
 params = {
@@ -1464,9 +1491,9 @@ station_size = Vector2(2.15, 1.15)
 station_height = 0.52
 
 [node name="Bed4" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=2040518298]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 20)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.65, 0, 19.93)
 script = ExtResource("20_goihm")
-recipe = "Beds/Bed"
+recipe = "Beds/BedTurnedDown"
 params = {
 "medical": false
 }
@@ -1480,13 +1507,29 @@ glb = "res://assets/furniture/kaykit_cc0/stool.glb"
 preset = "oak_aged"
 uniform_scale = 0.7
 
-[node name="Stool2" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=966151507]
-transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 2.65, 0, 19.22)
+[node name="WakeBedsideCabinet" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=966151507]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.36, 0, 18.855)
 script = ExtResource("20_goihm")
-glb = "res://assets/furniture/kaykit_cc0/stool.glb"
-preset = "oak_aged"
-uniform_scale = 0.7
+recipe = "Cabinets/BedsideCabinet"
+station_size = Vector2(0.48, 0.6)
+station_height = 0.6
 
+[node name="WakeWatch" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=1300007919]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 2.41, 0.59, 18.735)
+script = ExtResource("20_goihm")
+recipe = "Props/PocketWatch"
+
+[node name="WakeRules" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=1300015838]
+transform = Transform3D(0.9848078, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848078, 2.31, 0.59, 18.965)
+script = ExtResource("20_goihm")
+recipe = "Props/RulesBooklet"
+
+[node name="BedsidePool" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=1300023757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 1.25, 18.855)
+script = ExtResource("18_gmde4")
+color = Color(1, 0.8, 0.55, 1)
+energy = 0.85
+reach = 1.9
 [node name="DormGlow" type="Node3D" parent="PublicHallGothic/WestWing/Dormitory" unique_id=19041691]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 2.45, 16.2)
 script = ExtResource("18_gmde4")
@@ -1763,7 +1806,7 @@ uniform_scale = 0.76
 [node name="NorthLibrary" type="Node3D" parent="PublicHallGothic" unique_id=831367207]
 
 [node name="BookshelfW" type="Node3D" parent="PublicHallGothic/NorthLibrary" unique_id=243861212]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0, 5.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 0, 5.38)
 script = ExtResource("20_goihm")
 recipe = "Cabinets/Bookshelf"
 params = {
@@ -1773,7 +1816,7 @@ params = {
 }
 
 [node name="BenchW" type="Node3D" parent="PublicHallGothic/NorthLibrary" unique_id=735578839]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1, 0, 6.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 0, 6.65)
 script = ExtResource("20_goihm")
 recipe = "Chairs/Bench"
 params = {
@@ -1781,7 +1824,7 @@ params = {
 }
 
 [node name="BookshelfE" type="Node3D" parent="PublicHallGothic/NorthLibrary" unique_id=435910472]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 0, 5.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 0, 5.38)
 script = ExtResource("20_goihm")
 recipe = "Cabinets/Bookshelf"
 params = {
@@ -1791,7 +1834,7 @@ params = {
 }
 
 [node name="BenchE" type="Node3D" parent="PublicHallGothic/NorthLibrary" unique_id=1720532809]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, 0, 6.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.25, 0, 6.65)
 script = ExtResource("20_goihm")
 recipe = "Chairs/Bench"
 params = {

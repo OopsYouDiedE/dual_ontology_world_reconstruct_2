@@ -9,7 +9,14 @@ signal finished
 const StoryDirector = preload("res://framework/level/StoryDirector.gd")
 
 const WAKE_EYE := Vector3(-0.72, 0.86, 0.0)
-const STAND_EYE := Vector3(0.62, 1.55, -0.95)
+## Standing up into the 1 m gap between the two cots, clear of the bedside cabinet that stands
+## flush against the head wall behind (its pool of light spills past): the first view holds the
+## lantern on the chest at the foot (middle) and the arch out of the wing to the nave (far) —
+## never a wall. The strip between the cots stays open to the aisle (capsule 0.29 m).
+const STAND_EYE := Vector3(-0.40, 1.55, 1.075)
+## Heading and pitch (radians, < 0 looks down) of that first view.
+const STAND_FACING := Vector3(1.0, 0.0, -0.10)
+const STAND_PITCH := -0.24
 const WAKE_SECONDS := 2.5
 
 const BEATS := [

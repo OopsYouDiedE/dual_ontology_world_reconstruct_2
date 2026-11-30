@@ -49,7 +49,7 @@ rt.set_view_provider(func(): return {"camera": cam, "rect": rect, "vp_size": rec
   - **北翼远征与后续探索关（`capabilities_expedition`）**：`allow_jump = true`、`allow_lamp = true`、`allow_stomp = true`；其余 100% 统一。
 
 ## 2. 统一渲染与相机契约（`AcademyStage.gd`）
-- 固定共享参数：`BASE_FOV = 73.0`、`EYE_HEIGHT = 1.57`、`LOOK_SENSITIVITY = 0.0022`、`PITCH_LIMIT = 1.48`、MSAA 4x、Filmic 色调映射、`HallInk` 原分辨率描边、`EssenceShiftPass` 与 `gl_compatibility` 自动补光。
+- 固定共享参数：`BASE_FOV = 62.0`（16:9 水平约 93°，冲刺 +2°）、鼠标 1:1 原始输入（`LOOK_SMOOTHING = 0`，设置可选平滑）、`EYE_HEIGHT = 1.57`、`LOOK_SENSITIVITY = 0.0022`、`PITCH_LIMIT = 1.48`、MSAA 4x、Filmic 色调映射、`HallInk` 原分辨率描边、`EssenceShiftPass` 与 `gl_compatibility` 自动补光。
 
 ## 3. 统一操作键位与跨关卡持久化偏好（`AcademyUnifiedInput.gd`）
 - **`E`**：全游戏唯一主交互键（C+ 集合式与底特律分散式一致）

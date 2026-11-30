@@ -44,25 +44,57 @@ const PROFILES := {
 	},
 }
 
-var _player: AudioStreamPlayer
+## Hard ceiling of the mumble's low-pass (Hz): never bright or piercing.
+const MAX_CUTOFF := 3000.0
+## A new line from the same voice this soon after the last is dropped (spam guard).
+const MIN_GAP_S := 0.07
+## Fade at both ends of every line (s): no clicks when a line starts or is cut.
+const EDGE_FADE_S := 0.01
 
-func _ready() -> void:
-	_player = AudioStreamPlayer.new()
-	_player.volume_db = -14.0
-	add_child(_player)
+## One channel per voice (max polyphony 1): a new line from a speaker replaces their last one;
+## different speakers may overlap. {voice id: AudioStreamPlayer}
+var _channels := {}
+var _last_text := {}
+var _last_at := {}
+var _clock := 0.0
+
+func _process(dt: float) -> void:
+	_clock += dt
+
+func _channel(voice_id: String) -> AudioStreamPlayer:
+	var p: AudioStreamPlayer = _channels.get(voice_id)
+	if not is_instance_valid(p):
+		p = AudioStreamPlayer.new()
+		p.volume_db = -14.0
+		add_child(p)
+		_channels[voice_id] = p
+	return p
 
 func speak_line(text: String, speaker_id: String = "hale") -> void:
-	if not is_instance_valid(_player) or text.strip_edges().is_empty():
+	if not is_inside_tree() or text.strip_edges().is_empty():
 		return
-	var profile: Dictionary = PROFILES.get(speaker_id.to_lower(), PROFILES["hale"])
+	var voice_id := speaker_id.to_lower()
+	var p := _channel(voice_id)
+	if _clock - float(_last_at.get(voice_id, -1.0)) < MIN_GAP_S:
+		return
+	# The same line pushed again while it is still being said (e.g. a door pushed twice) keeps
+	# the one already playing instead of restarting it on top of itself.
+	if p.playing and str(_last_text.get(voice_id, "")) == text:
+		return
+	var profile: Dictionary = PROFILES.get(voice_id, PROFILES["hale"])
 	var wav := synthesize_mumble_wav(text, profile)
 	if wav != null:
-		_player.stream = wav
-		_player.play()
+		_last_at[voice_id] = _clock
+		_last_text[voice_id] = text
+		p.stop()
+		p.stream = wav
+		p.play()
 
 func stop_voice() -> void:
-	if is_instance_valid(_player):
-		_player.stop()
+	for p in _channels.values():
+		if is_instance_valid(p):
+			p.stop()
+	_last_text.clear()
 
 ## Synthesizes a copyright-free human mumble AudioStreamWAV (no musical notes).
 static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStreamWAV:
@@ -72,7 +104,7 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 	var breath_amt: float = float(profile.get("breath", 0.14))
 	var syl_samples := int(SAMPLE_RATE * float(profile.get("syllable_ms", 105.0)) / 1000.0)
 	var gap_samples := int(SAMPLE_RATE * float(profile.get("gap_ms", 42.0)) / 1000.0)
-	var cutoff_hz: float = float(profile.get("cutoff", 1450.0))
+	var cutoff_hz: float = minf(float(profile.get("cutoff", 1450.0)), MAX_CUTOFF)
 
 	var syllables: Array[Dictionary] = []
 	var chars := text.strip_edges()
@@ -192,9 +224,19 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 			pcm[bi + 1] = (i16 >> 8) & 0xFF
 			cursor += 1
 
+	_fade_edges(pcm, int(SAMPLE_RATE * EDGE_FADE_S))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = SAMPLE_RATE
 	wav.stereo = false
 	wav.data = pcm
 	return wav
+
+static func _fade_edges(pcm: PackedByteArray, fade: int) -> void:
+	var count := pcm.size() / 2
+	fade = mini(fade, count / 2)
+	for i in fade:
+		var k := float(i) / float(maxi(fade, 1))
+		for idx: int in [i, count - 1 - i]:
+			var v := pcm.decode_s16(idx * 2)
+			pcm.encode_s16(idx * 2, int(v * k))

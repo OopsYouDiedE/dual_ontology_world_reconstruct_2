@@ -144,6 +144,84 @@
       }
     },
     {
+      "id": "RecipeBedTurnedDown",
+      "category": "Beds",
+      "label": "bed_turned_down",
+      "path": "res://world/building/recipes/Beds/RecipeBedTurnedDown.gd",
+      "parametric": true,
+      "source": "special_props::bed_turned_down",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/SpecialRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeBedsideCabinet",
+      "category": "Cabinets",
+      "label": "bedside_cabinet",
+      "path": "res://world/building/recipes/Cabinets/RecipeBedsideCabinet.gd",
+      "parametric": true,
+      "source": "special_props::cabinet",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/SpecialRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeChest",
+      "category": "Props",
+      "label": "chest",
+      "path": "res://world/building/recipes/Props/RecipeChest.gd",
+      "parametric": true,
+      "source": "special_props::chest",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/SpecialRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipePocketWatch",
+      "category": "Props",
+      "label": "pocket_watch",
+      "path": "res://world/building/recipes/Props/RecipePocketWatch.gd",
+      "parametric": true,
+      "source": "special_props::pocket_watch",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/SpecialRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeRulesBooklet",
+      "category": "Props",
+      "label": "rules_booklet",
+      "path": "res://world/building/recipes/Props/RecipeRulesBooklet.gd",
+      "parametric": true,
+      "source": "special_props::rules_booklet",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/SpecialRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeOpenBook",
+      "category": "Props",
+      "label": "open_book",
+      "path": "res://world/building/recipes/Props/RecipeOpenBook.gd",
+      "parametric": true,
+      "source": "furniture::open_book",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/FurnitureRecipes.gd"
+      }
+    },
+    {
       "id": "RecipeStove",
       "category": "Props",
       "label": "stove",

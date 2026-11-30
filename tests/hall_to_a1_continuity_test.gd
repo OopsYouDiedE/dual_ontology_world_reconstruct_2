@@ -145,7 +145,8 @@ func run() -> void:
 		check("霍铎" in a1b.polish.hale_brief.text and not ("Hale" in a1b.polish.hale_brief.text),
 			"chaotic.mp4: A1 top-left HUD shows '霍铎' instead of 'Hale' (%s)" % a1b.polish.hale_brief.text)
 		var start_entry2: Dictionary = a1b.captions.entries.get("Hale", {})
-		var start_text2: String = start_entry2.get("label").text if start_entry2.has("label") else ""
+		# Captions page long lines; the entry keeps the whole line.
+		var start_text2: String = str(start_entry2.get("prefix", "")) + str(start_entry2.get("text", "")) if start_entry2.has("text") else ""
 		check(start_entry2.get("id", "") == "start" and start_text2.begins_with("霍铎：") and ("傅科摆已经偏了三度" in start_text2),
 			"chaotic.mp4: A1 start caption is spoken by '霍铎' and keeps pendulum line (%s)" % start_text2)
 	game2.queue_free()

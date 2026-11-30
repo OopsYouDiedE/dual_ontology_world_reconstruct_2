@@ -914,7 +914,8 @@ func _gaze_share(target: String) -> float:
 	var spec := {"beds": [pts.get("beds", []), 7.0], "neighbor_bed": [[pts.get("neighbor_bed", Vector3.INF)], 3.0],
 		"stool": [[pts.get("watch", Vector3.INF)], 2.8], "rules": [[pts.get("rules", Vector3.INF)], 2.8],
 		"desk": [[pts.get("desk", Vector3.INF)], 4.0], "north_gate": [[pts.get("gate", Vector3.INF)], 6.0],
-		"pendulum": [[bob], 4.5], "pendulum_far": [[bob], 60.0], "lamp": [[pts.get("lamp", Vector3.INF)], 2.8]}
+		"pendulum": [[bob], 4.5], "pendulum_far": [[bob], 60.0], "lamp": [[pts.get("lamp", Vector3.INF)], 2.8],
+		"refectory": [[pts.get("refectory", Vector3.INF)], 6.0]}
 	var n := 0
 	var hit := 0
 	for fr in _view_log:

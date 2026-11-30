@@ -531,6 +531,11 @@ def cmd_play(a) -> int:
            f"--out={d}", f"--max-seconds={a.max_seconds}"]
     if a.skip_intro:
         cmd.append("--skip-intro")
+    avi = d / "human.avi"
+    if a.video:
+        # Same capture as the review videos: Movie Maker at 30 fps (the game steps one frame per
+        # captured frame, so it stays playable as long as it renders >= 30 fps), then H.264.
+        cmd[1:1] = ["--resolution", "1280x720", "--fixed-fps", "30", "--write-movie", str(avi)]
     print(f"试玩记录 -> {d}", flush=True)
     print("游戏窗口打开后正常游玩；推开北门 4 秒后自动结束，中途关窗也会保存。", flush=True)
     t0 = time.time()
@@ -544,8 +549,20 @@ def cmd_play(a) -> int:
     (d / "case.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
     print(next((l for l in text.splitlines() if l.startswith("PLAYTEST_DONE")), f"exit {proc.returncode}"))
     print("记录：", d / "human.timeline.md")
-    if a.report:
-        return cmd_report(argparse.Namespace(dir=a.report, players=str(folder)))
+    if a.video and avi.exists():
+        import record_hall  # same encoder as the review videos
+        mp4 = d / "human.mp4"
+        record_hall.encode(avi, mp4, 28)
+        avi.unlink()
+        print("录像：", mp4)
+    report = a.report
+    if report == "latest":
+        done = sorted((p for p in (ROOT / ".runtime/hall_batch").glob("*/report.html")), key=lambda p: p.stat().st_mtime)
+        report = str(done[-1].parent) if done else ""
+    if report and report != "none":
+        rc = cmd_report(argparse.Namespace(dir=report, players=str(folder)))
+        print("报告：", Path(report) / "report.html")
+        return rc
     return 0
 
 
@@ -577,7 +594,8 @@ def main() -> int:
     pl.add_argument("--max-seconds", type=int, default=1800)
     pl.add_argument("--skip-intro", action="store_true")
     pl.add_argument("--console", action="store_true", help="use the console Godot build")
-    pl.add_argument("--report", default="", help="rebuild this batch report afterwards, with the new run in it")
+    pl.add_argument("--no-video", dest="video", action="store_false", help="skip recording human.mp4 (Movie Maker, 30 fps)")
+    pl.add_argument("--report", default="latest", help="batch folder whose report gets rebuilt with the new run (default: the newest report; 'none' skips)")
     rr = sub.add_parser("replay")
     rr.add_argument("dir")
     rr.add_argument("persona")

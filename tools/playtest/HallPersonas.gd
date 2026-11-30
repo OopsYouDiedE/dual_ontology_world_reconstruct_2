@@ -119,11 +119,18 @@ func pendulum_timing(misses := 0) -> void:
 	await pilot.look_at(bob())
 	for m in misses:
 		pilot.want("掐摆：手快了，摆锤还没到底就按")
-		await pilot.wait_until(func(): return gothic.pendulum_seconds_from_bottom() > 1.2, 8.0)
+		# A near miss: about 0.2 s before the bottom (further off is a stray tap and is ignored).
+		await pilot.wait_until(func():
+			var s: float = gothic.pendulum_signed_seconds_from_bottom()
+			return s < -0.17 and s > -0.26, 9.0)
 		await pilot.tap(KEY_E, "按早了")
-		pilot.expect(["timing_miss_plain", "timing_miss_wary", "timing_miss_solo"], 2.0, "按偏 → 表针归零，霍铎纠正")
+		pilot.expect(["timing_miss_plain", "timing_miss_wary", "timing_miss_solo"], 2.0, "按偏 → 霍铎纠正，已掐的拍保留")
 		await pilot.read()
-	for beat in 3:
+	# Keep pressing at the bottom until three beats count (a miss keeps the beats already taken).
+	var presses := 0
+	while pilot.game._pendulum_measuring and presses < 9:
+		presses += 1
+		var beat: int = pilot.game._timing_taps.size()
 		pilot.want("掐摆：第 %d 拍，盯着摆锤等它到底" % (beat + 1))
 		# Human timing: anticipate the bottom, press within a reaction error of it.
 		var err := clampf(pilot.rng.randfn(0.04, 0.09), -0.22, 0.25)
@@ -140,6 +147,8 @@ func pendulum_timing(misses := 0) -> void:
 				await pilot.get_tree().process_frame
 		await pilot.tap(KEY_E, "第 %d 拍（偏差 %+.2f s）" % [beat + 1, err])
 		await pilot.wait(0.6)
+		if not pilot.game._pendulum_measuring:
+			break
 	pilot.expect(["timing_done", "timing_again"], 2.5, "三拍掐准 → 8.1 秒")
 
 func talk_through(topics: Array) -> void:
@@ -197,7 +206,7 @@ func _reader() -> void:
 	await pilot.gaze(pt("rules") + Vector3(0, 0.0, 0.06), 1.6)
 	await pilot.read()
 	pilot.want("翻开抄本")
-	if await pilot.use("WakeBedside", "wake_rules", "细读"):
+	if await pilot.use("WakeRules", "wake_rules", "细读"):
 		pilot.expect(["rules_open"], 1.5, "翻开抄本")
 		await pilot.read()
 	pilot.want("按 Tab 把手册从头读一遍")
@@ -206,7 +215,7 @@ func _reader() -> void:
 	await pilot.tap(KEY_TAB, "合上手册")
 	await pilot.wait(0.6)
 	pilot.want("拿怀表")
-	if await pilot.use("WakeBedside", "wake_watch"):
+	if await pilot.use("WakeWatch", "wake_watch"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.5, "拿起怀表")
 		await pilot.read()
 	pilot.want("按 T 看一眼表")
@@ -219,11 +228,11 @@ func _reader() -> void:
 	await pilot.gaze(pt("lamp"), 1.6)
 	await pilot.read()
 	pilot.want("拎起提灯")
-	if await pilot.use("WakeBedside", "wake_lamp"):
+	if await pilot.use("WakeLamp", "wake_lamp"):
 		pilot.expect(["lamp_take_calm"], 1.5, "已确认不是被绑来 → 平静地拎灯")
 		await pilot.read()
 	pilot.want("摸一下隔壁的床铺")
-	if await pilot.use("WakeBedside", "neighbor_bed"):
+	if await pilot.use("NeighborCot", "neighbor_bed"):
 		pilot.expect(["neighbor_warm"], 1.5, "隔壁床还是温的")
 		await pilot.read()
 	await pilot.settle(2.8)
@@ -255,9 +264,11 @@ func _reader() -> void:
 	await pilot.read(14.0)
 	await pilot.settle(2.8)
 	pilot.want("摆下抬头看悬点（凝视）")
-	pilot.expect(["vault_pivot"], 4.0, "掐完摆后看悬点")
+	pilot.expect(["vault_pivot"], 12.0, "掐完摆后看悬点")
 	await pilot.look_angles(pilot._aim_base().x, 1.05)
-	await pilot.idle(1.7)
+	# A clock line may start just as the head goes up: keep looking until the bar is quiet.
+	await pilot.wait_until(func(): return not pilot.caption_busy(), 8.0)
+	await pilot.idle(3.6)
 	await pilot.read()
 	pilot.want("去值班书案翻值班簿")
 	if await pilot.use("WatchOfficerDesk", "watch_desk"):
@@ -279,10 +290,10 @@ func _rusher() -> void:
 	await pilot.tap(KEY_ESCAPE, "跳过开场")
 	await wake_up()
 	pilot.want("床头的东西一把抓：连按 E")
-	if await pilot.use("WakeBedside", "wake_watch", "不看字幕"):
+	if await pilot.use("WakeWatch", "wake_watch", "不看字幕"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.0, "拿表")
 	await pilot.wait(0.25)
-	if await pilot.use("WakeBedside", "wake_lamp", "抢在上一句没播完时"):
+	if await pilot.use("WakeLamp", "wake_lamp", "抢在上一句没播完时"):
 		pilot.expect(["lamp_take_reason"], 1.0, "拿灯（立刻顶掉上一句）")
 	pilot.want("冲出西廊直奔北门（贴着墙，不进中殿）")
 	await pilot.walk_to(spot("wing_mouth"), {"sprint": true})
@@ -315,7 +326,7 @@ func _explorer() -> void:
 	await pilot.gaze(pt("watch"), 1.5)
 	await pilot.read()
 	pilot.want("拎起提灯（别的先不拿）")
-	if await pilot.use("WakeBedside", "wake_lamp"):
+	if await pilot.use("WakeLamp", "wake_lamp"):
 		pilot.expect(["lamp_take_calm"], 1.5, "拎灯")
 		await pilot.read()
 	pilot.want("沿着床走一圈，边走边看")
@@ -372,10 +383,10 @@ func _explorer() -> void:
 	pilot.expect(["neighbor_was_hale"], 4.0, "见过霍铎后看隔壁床", true)
 	await pilot.gaze(pt("neighbor_bed"), 1.6)
 	await pilot.read()
-	if await pilot.use("WakeBedside", "wake_watch"):
+	if await pilot.use("WakeWatch", "wake_watch"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.5)
 		await pilot.read()
-	if await pilot.use("WakeBedside", "wake_rules"):
+	if await pilot.use("WakeRules", "wake_rules"):
 		pilot.expect(["rules_open"], 1.5)
 		await pilot.read()
 	pilot.want("回摆锤，这次带着表")
@@ -398,10 +409,10 @@ func _chaotic() -> void:
 		await pilot.flick(bed(0), 0.18)
 		await pilot.flick(pt("watch"), 0.2)
 	pilot.want("字幕还在播就按 E 翻抄本")
-	if await pilot.use("WakeBedside", "wake_rules", "打断字幕"):
+	if await pilot.use("WakeRules", "wake_rules", "打断字幕"):
 		pilot.expect(["rules_open"], 1.0, "交互立刻顶掉字幕")
 	await pilot.wait(0.3)
-	if await pilot.use("WakeBedside", "wake_watch", "又打断"):
+	if await pilot.use("WakeWatch", "wake_watch", "又打断"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.0)
 	pilot.want("没人在旁边也按 Q")
 	await pilot.tap(KEY_Q, "叫队友")
@@ -434,7 +445,7 @@ func _chaotic() -> void:
 	await pilot.walk_to(spot("wing_out"), {"sprint": true})
 	await pilot.tap(KEY_V)
 	await pilot.walk_to(spot("wing_mouth"), {"sprint": true})
-	if await pilot.use("WakeBedside", "wake_lamp", "", {"sprint": true}):
+	if await pilot.use("WakeLamp", "wake_lamp", "", {"sprint": true}):
 		pilot.expect(["lamp_take_reason", "lamp_take_calm"], 1.5)
 	await pilot.walk_to(spot("wing_mouth"), {"sprint": true})
 	await pilot.walk_to(spot("wing_out"), {"sprint": true})
@@ -455,7 +466,7 @@ func _idler() -> void:
 	await pilot.scan(1.2, 3)
 	await pilot.idle(6.0)
 	pilot.want("拿表")
-	if await pilot.use("WakeBedside", "wake_watch"):
+	if await pilot.use("WakeWatch", "wake_watch"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.5)
 		await pilot.read()
 	pilot.want("一直待在西廊，等到 03:45")
@@ -468,7 +479,7 @@ func _idler() -> void:
 	await pilot.read()
 	await pilot.idle(4.0)
 	pilot.want("拎上灯，慢慢踱出去，但先不过去")
-	if await pilot.use("WakeBedside", "wake_lamp"):
+	if await pilot.use("WakeLamp", "wake_lamp"):
 		await pilot.read()
 	await pilot.walk_to(spot("wing_mouth"))
 	await pilot.walk_to(spot("wing_out"))

@@ -707,7 +707,7 @@ func read_stele(kind:String)->void:
 	var bank:Dictionary=STELE_TEXT_EN if R18n.is_en() else STELE_TEXT_ZH
 	var rule_text:String=bank["sound"] if kind=="sound" else bank["light"]
 	captions.post(id,"",rule_text)
-	polish.letterbox(captions.reading_time(rule_text)+.3)
+	polish.letterbox(captions.line_time(rule_text)+.3)
 	if cues.has("stele_sound") and cues.has("stele_light"):
 		toast(R18n.pick("两处刻文已誊入手册","Both inscriptions copied into manual"))
 func talk_to_hale()->void:
@@ -1384,7 +1384,7 @@ func hale_in_earshot()->bool:
 func show_line(id:String,text:String)->void:
 	# Caption and voice cue share a local hearing range. Story cues still record normally.
 	if not hale_in_earshot():return
-	if id in Polish.CINEMATIC_LINES:polish.letterbox(captions.reading_time(text)+.4)
+	if id in Polish.CINEMATIC_LINES:polish.letterbox(captions.line_time(text)+.4)
 	subtitle_id=id;captions.post(id,hale_display_name(),text.trim_prefix("Hale：").trim_prefix("霍铎：").trim_prefix("那人："),"Hale");play_ui("cue",-23.)
 func announce_north_ready()->void:
 	if hale_in_earshot():

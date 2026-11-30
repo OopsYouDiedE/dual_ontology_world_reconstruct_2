@@ -25,6 +25,18 @@ const DIST_POTENTIAL := 9.5
 const DIST_ACTIVATABLE := 4.6
 const DIST_SELECTED := 2.85
 const AIM_HALF_ANGLE_DEG := 24.0
+## Focus hysteresis: a focused target keeps the focus inside a wider cone (enter cone + this, or
+## the group's own `aim_keep`), and is let go only after it has been outside that cone for
+## FOCUS_RELEASE_S, so a small mouse tremor never swaps the prompt under the player's finger.
+const FOCUS_KEEP_EXTRA_DEG := 8.0
+const FOCUS_RELEASE_S := 0.20
+## Score handicap a challenger must beat to take the focus from the current holder.
+const FOCUS_STICKY_BONUS := 6.0
+## E repeat guard: presses closer together than this are swallowed.
+const INTERACT_COOLDOWN_S := 0.28
+## After an interaction, a newly focused target must hold the focus this long before E acts on
+## it: mashing E at a bedside picks up one thing, not everything in turn.
+const FOCUS_SETTLE_S := 0.20
 
 const COL_BRASS := Color("c9a35b")
 const COL_BRASS_HI := Color("f0d394")
@@ -36,6 +48,8 @@ const COL_BG_SOFT := Color(0.055, 0.068, 0.095, 0.56)
 var mode: int = Mode.AGGREGATED_CPLUS
 var active_enabled := false
 var mode_pill_y := 62.0
+## The style pill is a settings/debug aid; play shows only a toast when V switches the style.
+var show_mode_pill := false
 
 ## Universal multi-group data:
 ## Each group dict: {id, title, anchor_world, hotspots: Array[{id, part_name, verb, world_pos, callback, dist_selected, dist_activatable, dist_potential, force_selected}]}
@@ -60,6 +74,19 @@ var _detroit_states: Dictionary = {}    # hotspot_id -> State
 var _detroit_focus_id := ""
 var _detroit_override_focus_id := ""
 var _time := 0.0
+## Hysteresis bookkeeping (C+ group id / Detroit hotspot id): who holds the focus and since when
+## it has been outside its keep cone (-1 = inside); what the player is acting on and since when.
+var _cplus_hold := ""
+var _cplus_out_since := -1.0
+var _detroit_hold := ""
+var _detroit_out_since := -1.0
+var _focus_key := ""
+var _focus_since := 0.0
+var _last_trigger_at := -100.0
+var _last_trigger_key := ""
+var _settle_after_trigger := false
+## The current focus was put there explicitly (a summoned teammate's orders), not by drifting aim.
+var _focus_forced := false
 var _toast_text := ""
 var _toast_timer := 0.0
 var _font: Font
@@ -76,13 +103,16 @@ func set_mode(new_mode: int, announce := false) -> void:
 	mode = Mode.DISTRIBUTED_DETROIT if new_mode == Mode.DISTRIBUTED_DETROIT else Mode.AGGREGATED_CPLUS
 	UnifiedInput.set_ui_mode(mode)
 	if announce:
-		var label := R18n.pick("C+ 集合式（右下角语境条）", "C+ Aggregated (Corner Bar)") if mode == Mode.AGGREGATED_CPLUS else R18n.pick("底特律分散式（多热点折线）", "Detroit Distributed (Spatial Hotspots)")
-		show_toast(R18n.pick("交互样式已切换：", "Interaction UI: ") + label)
+		show_toast(R18n.pick("交互方式：", "Interaction: ") + mode_label())
 	queue_redraw()
 
 func toggle_mode() -> void:
 	var next := UnifiedInput.toggle_ui_mode()
 	set_mode(next, true)
+
+## Player-facing name of the interaction style (no internal architecture terms on screen).
+func mode_label() -> String:
+	return R18n.pick("列表交互", "List") if mode == Mode.AGGREGATED_CPLUS else R18n.pick("瞄准交互", "Aim")
 
 func get_mode_name() -> String:
 	return "cplus" if mode == Mode.AGGREGATED_CPLUS else "detroit"
@@ -169,9 +199,23 @@ func is_selected_active() -> bool:
 		return _cplus_state == State.SELECTED and not _active_cplus_items().is_empty()
 	return not _detroit_focus_id.is_empty() and int(_detroit_states.get(_detroit_focus_id, State.NONE)) == State.SELECTED
 
+## True when an E press right now should be swallowed: too soon after the last one, or the
+## focus moved to a new target after an interaction and has not settled on it yet.
+func interact_guarded() -> bool:
+	if _focus_key == _last_trigger_key and _time - _last_trigger_at < INTERACT_COOLDOWN_S:
+		return true
+	return _settle_after_trigger and not _focus_forced and _time - _focus_since < FOCUS_SETTLE_S
+
+func _mark_triggered() -> void:
+	_last_trigger_at = _time
+	_last_trigger_key = _focus_key
+	_settle_after_trigger = true
+
 func trigger_selected() -> bool:
 	if not is_selected_active():
 		return false
+	if interact_guarded():
+		return true
 	if mode == Mode.AGGREGATED_CPLUS:
 		return trigger_index(_cplus_index)
 	for g in groups:
@@ -179,6 +223,7 @@ func trigger_selected() -> bool:
 			if str(h.get("id", "")) == _detroit_focus_id:
 				var cb: Callable = h.get("callback", Callable())
 				if cb.is_valid():
+					_mark_triggered()
 					cb.call()
 					return true
 	return false
@@ -189,9 +234,12 @@ func trigger_index(idx: int) -> bool:
 	var items := _active_cplus_items()
 	if idx < 0 or idx >= items.size():
 		return false
+	if interact_guarded():
+		return true
 	_cplus_index = idx
 	var cb: Callable = items[idx].get("callback", Callable())
 	if cb.is_valid():
+		_mark_triggered()
 		cb.call()
 		queue_redraw()
 		return true
@@ -295,6 +343,7 @@ func _evaluate_states() -> void:
 	# 1. C+ Aggregated state per group (at most 1 primary SELECTED group, or nearest ACTIVATABLE preview)
 	var best_sel_gid := ""
 	var best_sel_score := INF
+	var best_sel_forced := false
 	var best_act_gid := ""
 	var best_act_dist := INF
 	var best_pot_gid := ""
@@ -308,16 +357,27 @@ func _evaluate_states() -> void:
 		var d_pot := float(g.get("dist_potential", DIST_POTENTIAL))
 		var force_sel := bool(g.get("force_selected", false))
 		var aim := float(g.get("aim_half_angle", AIM_HALF_ANGLE_DEG))
+		var holder := gid == _cplus_hold
+		var cone := float(g.get("aim_keep", aim + FOCUS_KEEP_EXTRA_DEG)) if holder else aim
 		var d := _flat_dist(anchor)
 		var ang := _aim_angle_deg(anchor)
 
 		var gst := State.NONE
-		if force_sel or (d <= d_sel and ang <= aim):
+		var in_cone := d <= d_sel and ang <= cone
+		if holder and not force_sel:
+			if in_cone:
+				_cplus_out_since = -1.0
+			elif d <= d_sel * 1.15:
+				if _cplus_out_since < 0.0:
+					_cplus_out_since = _time
+				in_cone = _time - _cplus_out_since < FOCUS_RELEASE_S
+		if force_sel or in_cone:
 			gst = State.ACTIVATABLE
-			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5)
+			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5 - (FOCUS_STICKY_BONUS if holder else 0.0))
 			if score < best_sel_score:
 				best_sel_score = score
 				best_sel_gid = gid
+				best_sel_forced = force_sel
 		elif d <= d_act:
 			gst = State.ACTIVATABLE
 			if d < best_act_dist:
@@ -338,6 +398,9 @@ func _evaluate_states() -> void:
 		_group_states[best_sel_gid] = State.SELECTED
 		_cplus_focus_group_id = best_sel_gid
 		_cplus_state = State.SELECTED
+		if best_sel_gid != _cplus_hold:
+			_cplus_out_since = -1.0
+		_cplus_hold = best_sel_gid
 	elif not best_act_gid.is_empty():
 		_cplus_focus_group_id = best_act_gid
 		_cplus_state = State.ACTIVATABLE
@@ -345,9 +408,14 @@ func _evaluate_states() -> void:
 		_cplus_focus_group_id = best_pot_gid
 		_cplus_state = State.POTENTIAL
 
+	if best_sel_gid.is_empty():
+		_cplus_hold = ""
+		_cplus_out_since = -1.0
+
 	# 2. Detroit Distributed state per hotspot across all groups (strictly at most 1 SELECTED focus)
 	var best_hid := ""
 	var best_hscore := INF
+	var best_hforced := false
 	for g in groups:
 		for h in g.get("hotspots", []):
 			var hid := str(h.get("id", ""))
@@ -357,20 +425,31 @@ func _evaluate_states() -> void:
 			var d_pot := float(h.get("dist_potential", g.get("dist_potential", DIST_POTENTIAL)))
 			var force_sel := bool(h.get("force_selected", g.get("force_selected", false)))
 			var aim := float(h.get("aim_half_angle", g.get("aim_half_angle", AIM_HALF_ANGLE_DEG)))
+			var holder := hid == _detroit_hold
+			var cone := float(h.get("aim_keep", g.get("aim_keep", aim + FOCUS_KEEP_EXTRA_DEG))) if holder else aim
 			var d := _flat_dist(wpos)
 			var ang := _aim_angle_deg(wpos)
 
 			var hst := State.NONE
-			if force_sel or (d <= d_sel and ang <= aim):
+			var in_cone := d <= d_sel and ang <= cone
+			if holder and not force_sel:
+				if in_cone:
+					_detroit_out_since = -1.0
+				elif d <= d_sel * 1.15:
+					if _detroit_out_since < 0.0:
+						_detroit_out_since = _time
+					in_cone = _time - _detroit_out_since < FOCUS_RELEASE_S
+			if force_sel or in_cone:
 				hst = State.ACTIVATABLE
 				# Forced hotspots (a summoned teammate's orders) still rank among themselves by aim,
 				# so the player can pick any of them by looking at it.
-				var score := (-10.0 + (ang + d * 2.2) * 0.001) if force_sel else (ang + d * 2.2)
+				var score := (-10.0 + (ang + d * 2.2) * 0.001) if force_sel else (ang + d * 2.2 - (FOCUS_STICKY_BONUS if holder else 0.0))
 				if hid == _detroit_override_focus_id:
 					score = -20.0
 				if score < best_hscore:
 					best_hscore = score
 					best_hid = hid
+					best_hforced = force_sel
 			elif d <= d_act:
 				hst = State.ACTIVATABLE
 			elif d <= d_pot:
@@ -384,12 +463,26 @@ func _evaluate_states() -> void:
 		if int(_detroit_states[_detroit_override_focus_id]) >= State.ACTIVATABLE:
 			_detroit_focus_id = _detroit_override_focus_id
 			_detroit_states[_detroit_override_focus_id] = State.SELECTED
+	if _detroit_focus_id != _detroit_hold:
+		_detroit_out_since = -1.0
+	_detroit_hold = _detroit_focus_id
+	# What the player is acting on now (for the settle guard after an interaction).
+	var key := ""
+	if mode == Mode.AGGREGATED_CPLUS:
+		key = ("c:" + _cplus_focus_group_id) if _cplus_state == State.SELECTED else ""
+	else:
+		key = "d:" + _detroit_focus_id
+	_focus_forced = best_sel_forced if mode == Mode.AGGREGATED_CPLUS else best_hforced
+	if key != _focus_key:
+		_focus_key = key
+		_focus_since = _time
 
 func _draw() -> void:
 	if _font == null:
 		return
 	if active_enabled:
-		_draw_mode_pill()
+		if show_mode_pill:
+			_draw_mode_pill()
 		if mode == Mode.AGGREGATED_CPLUS:
 			_draw_cplus()
 		else:
@@ -398,7 +491,7 @@ func _draw() -> void:
 		_draw_toast()
 
 func _draw_mode_pill() -> void:
-	var txt := R18n.pick("[V] 交互样式：C+ 集合式", "[V] UI: C+ Aggregated") if mode == Mode.AGGREGATED_CPLUS else R18n.pick("[V] 交互样式：底特律分散式", "[V] UI: Detroit Spatial")
+	var txt := "[V] " + mode_label()
 	var fsize := 12
 	var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
 	var pad := Vector2(12, 6)

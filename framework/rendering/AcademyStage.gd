@@ -2,20 +2,27 @@ extends RefCounted
 ## One Forward+ stage for every first-person space: the Public Hall, the night-watch rooms and
 ## Expedition-01 share the same grading, contact shading, GI, bloom, aerial fog, ink and eye.
 
-const BASE_FOV := 73.0
+## Vertical FOV (Camera3D keeps height): 62° is ~93° horizontal at 16:9 — wide enough to read a
+## room, narrow enough that bedside props keep their size and the edges do not fish-eye.
+const BASE_FOV := 62.0
+## Extra FOV while sprinting (kept small: a big kick reads as lens warp indoors).
+const SPRINT_FOV_KICK := 2.0
+## Gazing at a small prop draws the eye in by this much once the gaze has started to charge.
+const FOCUS_FOV_PULL := 3.5
 const EYE_HEIGHT := 1.57
 ## Radians per viewport pixel of mouse travel; pitch stops just short of straight up/down.
 const LOOK_SENSITIVITY := 0.0022
 const PITCH_LIMIT := 1.48
-## Mouse look settles toward the input over a short exponential lag (rate per second, ~60 ms
-## time constant): raw per-event snaps are what make first-person turning queasy.
-const LOOK_SMOOTHING := 16.0
+## First-person look is 1:1 raw input by default (any lag after the hand stops reads as the view
+## "floating"). A settings page may opt into smoothing (rate per second; 0 = raw).
+const LOOK_SMOOTHING := 0.0
+static var look_smoothing := LOOK_SMOOTHING
 
 ## Share of the pending look delta to apply this frame.
 static func look_step(pending: Vector2, dt: float) -> Vector2:
-	if dt <= 0.0:
+	if dt <= 0.0 or look_smoothing <= 0.0:
 		return pending
-	var step := pending * (1.0 - exp(-LOOK_SMOOTHING * dt))
+	var step := pending * (1.0 - exp(-look_smoothing * dt))
 	return pending if (pending - step).length_squared() < 1e-10 else step
 
 ## A fresh Environment per call: rooms may grade fog and GI at runtime without touching each other.

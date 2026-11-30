@@ -30,6 +30,13 @@ func hotspot_ids(game, group_id: String) -> Array:
 			return g.hotspots.map(func(h): return str(h.id))
 	return []
 
+## Bedside things are one group each (watch, lamp, copy, the next cot).
+func bedside_ids(game) -> Array:
+	var out: Array = []
+	for gid in ["WakeWatch", "WakeLamp", "WakeRules", "NeighborCot"]:
+		out.append_array(hotspot_ids(game, gid))
+	return out
+
 func wait_bottom(gothic, limit := 12.0) -> bool:
 	var end := Time.get_ticks_msec() + int(limit * 1000.0)
 	while Time.get_ticks_msec() < end:
@@ -94,8 +101,11 @@ func run() -> void:
 	game._update_story_readout(true)
 	check(game._hud.status_label.text == "" and game._hud.kit_label.text == "", "the corner shows no partner and no kit before meeting / picking up")
 	game.runtime.refresh_interactions()
-	var bedside: Array = hotspot_ids(game, "WakeBedside")
+	var bedside: Array = bedside_ids(game)
 	check("wake_watch" in bedside and "wake_lamp" in bedside and "wake_rules" in bedside and "neighbor_bed" in bedside, "bedside offers watch, lamp, copy and the next cot (%s)" % str(bedside))
+	check(hotspot_ids(game, "WakeBedside").is_empty() and hotspot_ids(game, "WakeWatch") == ["wake_watch"], "one bedside thing per group, not one bundle")
+	for name in ["WakeWatch", "WakeRules", "WakeBedLamp", "WakeBedsideCabinet", "WakeFootChest"]:
+		check(game.room_view.find_child(name, true, false) != null, "the bedside %s is a scene node" % name)
 	check(game.teammate_orders().map(func(o): return o.id) == ["greet"], "before meeting, Hale's only order is to walk up")
 	check(not game.handbook and not game._hud.visible_buttons(false).any(func(b): return "Hale" in str(b) or "手册" in str(b)), "no sortie or manual button names the unseen before the first sortie (%s)" % str(game._hud.visible_buttons(false)))
 	var tag := game.hall_hale.get_node("HaleTag") as Label3D
@@ -105,8 +115,10 @@ func run() -> void:
 	game._story_interact("lamp")
 	await frames(2)
 	game.runtime.refresh_interactions()
-	bedside = hotspot_ids(game, "WakeBedside")
+	bedside = bedside_ids(game)
 	check(not "wake_watch" in bedside and not "wake_lamp" in bedside and "wake_rules" in bedside, "picked-up things leave the bedside (%s)" % str(bedside))
+	var watch_model := game.room_view.find_child("WakeWatch", true, false) as Node3D
+	check(watch_model != null and not watch_model.visible, "the watch model leaves the cabinet once taken")
 	var lamp := game.room_view.find_child("WakeBedLamp", true, false) as Node3D
 	check(lamp == null or not lamp.visible, "the bedside lantern model is gone once carried")
 	game._update_story_readout(true)
@@ -115,9 +127,11 @@ func run() -> void:
 	game.on_teammate_order("greet", {})
 	check(bool(story.var_of("hale.met")), "walking up to Hale meets him")
 	var orders: Array = game.teammate_orders().map(func(o): return o.id)
-	check("say:ask_who" in orders and "say:ask_what" in orders and "depart_north" in orders, "Hale's orders become the script's choices (%s)" % str(orders))
+	check("say:ask_who" in orders and "say:ask_what" in orders and not "depart_north" in orders, "Hale's orders become the script's choices; no 'go to the door' before there is a reason (%s)" % str(orders))
 	game.on_teammate_order("say:ask_what", {})
 	check(bool(story.var_of("hale.offered_test")), "asking what he was looking at unlocks the timing")
+	orders = game.teammate_orders().map(func(o): return o.id)
+	check("depart_north" in orders and not "say:ask_what" in orders, "after the pendulum talk: the door order opens and the answered question closes (%s)" % str(orders))
 	await frames(2)
 	check(tag.visible and story.engine.speaker_name("hale") == "霍铎", "after 'I'm Hale' the tag and captions use his name")
 
@@ -125,13 +139,28 @@ func run() -> void:
 	check(game._pendulum_measuring, "E on the pendulum starts the three-beat timing")
 	var gothic = game.room_view.find_child("PublicHallGothic", true, false)
 	await frames(1)
-	# An off-bottom press zeroes the watch.
-	while gothic.pendulum_seconds_from_bottom() < 1.0:
+	game.runtime.refresh_interactions()
+	check(hotspot_ids(game, "FoucaultPendulum").is_empty(), "while timing, no pin label sits over the bob")
+	var ring: Control = game._timing_ring
+	check(ring != null and ring.visible, "the timing ring is up, right of centre")
+	while game._now() - game._timing_started_at < game.TIMING_ENTRY_GUARD + 0.02:
+		await process_frame
+	# One good beat, then a near miss: Hale corrects, the beat already taken is kept.
+	check(await wait_bottom(gothic), "bob reaches the bottom for the first beat")
+	game._pendulum_tap()
+	check(game._timing_taps.size() == 1, "a press at the bottom counts a beat")
+	while gothic.pendulum_signed_seconds_from_bottom() > -0.25 or gothic.pendulum_signed_seconds_from_bottom() < -0.5:
+		await process_frame
+	while gothic.pendulum_signed_seconds_from_bottom() < -0.2:
 		await process_frame
 	var fails_before := int(story.var_of("pendulum.fails"))
 	game._pendulum_tap()
-	check(int(story.var_of("pendulum.fails")) == fails_before + 1 and game._timing_taps.is_empty(), "a press away from the bottom zeroes the watch and Hale corrects")
-	for beat in 3:
+	check(int(story.var_of("pendulum.fails")) == fails_before + 1 and game._timing_taps.size() == 1, "a near miss: Hale corrects and the beat already taken is kept")
+	while gothic.pendulum_seconds_from_bottom() < 1.0:
+		await process_frame
+	game._pendulum_tap()
+	check(int(story.var_of("pendulum.fails")) == fails_before + 1 and game._timing_taps.size() == 1, "a stray tap far from the bottom is only marked, not a miss")
+	for beat in 2:
 		check(await wait_bottom(gothic), "bob reaches the bottom for beat %d" % (beat + 1))
 		game._pendulum_tap()
 		while gothic.pendulum_seconds_from_bottom() < 0.6:

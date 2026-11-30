@@ -808,7 +808,7 @@ def sec_players(b: Batch, out: Path) -> str:
     """Real-player runs (hall_batch.py play) next to the AI personas."""
     hs = sorted(b.by_p.get("human", []), key=lambda c: str(c.get("started", c["seed"])))
     how = ('<p class="note">录一局真人试玩：<code>python tools/playtest/hall_batch.py play --name 名字</code>。'
-           '游戏开窗正常游玩，推开北门 4 秒后自动结束（中途关窗也会保存）；驾驶员不操作，只记录按键、路线、每句台词的触发、'
+           '游戏开窗正常游玩并同时录像，推开北门 4 秒后自动结束（中途关窗也会保存），录像和记录随即并入最新一份批量报告；驾驶员不操作，只记录按键、路线、每句台词的触发、'
            '规则核对和人物认知，下次生成报告时自动并入这里和上面的每张图（人格“真人”）。</p>')
     if not hs:
         return '<p>还没有真人试玩记录。</p>' + how
@@ -819,7 +819,7 @@ def sec_players(b: Batch, out: Path) -> str:
     def jac(a, z):
         return len(a & z) / max(1, len(a | z))
 
-    rows, details = [], []
+    rows, details, videos = [], [], []
     for c in hs:
         d = c["data"]
         mine = set(c["first"])
@@ -832,6 +832,12 @@ def sec_players(b: Batch, out: Path) -> str:
         except (ValueError, KeyError):
             rel = ""
         link = '<a href="%s">时间线</a>' % E(rel) if rel else ""
+        mp4 = c["dir"] / "human.mp4" if "dir" in c else None
+        if mp4 is not None and mp4.exists():
+            vrel = Path(__import__("os").path.relpath(mp4, out)).as_posix()
+            link += ' · <a href="%s">录像</a>' % E(vrel)
+            videos.append(f'<div class="vid"><b>{E(str(d.get("player") or c["seed"]))}</b> · {E(str(c.get("started", ""))[:16].replace("T", " "))}<br>'
+                          f'<video controls preload="metadata" src="{E(vrel)}"></video></div>')
         rows.append(f'<tr class="p-human"><td>{E(str(d.get("player") or c.get("player") or c["seed"]))}</td><td>{E(str(c.get("started", ""))[:16].replace("T", " "))}</td>'
                     f'<td><code>{E(str(c.get("git", "?")))}</code>{" *" if c.get("dirty") else ""}</td><td class="n">{mmss(float(d.get("seconds", 0)))}</td>'
                     f'<td>{"✓ 出门" if d.get("end_phase") == "first_expedition" else "没出门"}</td><td class="n">{len(mine)}</td>'
@@ -852,7 +858,7 @@ def sec_players(b: Batch, out: Path) -> str:
     tbl = ('<table><tr><th>玩家</th><th>时间</th><th>提交</th><th>时长</th><th>结果</th><th>播过台词</th><th>规则违例</th><th>霍铎信任</th>'
            '<th>最像的人格（台词重合度）</th><th>记录</th></tr>' + "".join(rows) + "</table>")
     note = '<p class="note">提交后带 * 表示录制时工作区有未提交改动。台词重合度 = 两局播过的台词集合的交并比，对该人格所有局取平均。</p>'
-    return tbl + note + (f'<ul class="auto">{"".join(details)}</ul>' if details else "") + how
+    return tbl + note + "".join(videos) + (f'<ul class="auto">{"".join(details)}</ul>' if details else "") + how
 
 
 def md_to_html(md: str) -> str:

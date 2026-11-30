@@ -124,15 +124,24 @@ func _initialize() -> void:
 	check(ids(e.fire("interact", "lamp")) == ["lamp_take_calm"], "…so picking up the lamp no longer repeats it")
 	check(ids(e.fire("gaze", "neighbor_bed")) == ["neighbor_was_hale"], "after meeting Hale the next cot was his")
 
-	# ── C: suspicious first question, then tone stays wary ──
+	# ── C: a neutral "who are you" costs nothing; the accusation is its own option ──
 	e = fresh()
 	e.fire("event", "wake")
 	e.fire("interact", "rules")
 	run(e, 0.2, true)
 	e.fire("enter", "nave")
-	check(ids(e.choose("ask_who")) == ["ask_who", "ask_who_plain"], "'who are you?' at default trust: 'Hale. And who are you?'")
+	var c_menu: Array = e.choices("hale").map(func(c): return c.id)
+	check(c_menu == ["ask_who", "ask_kidnap", "ask_what"], "kidnapping not ruled out: the accusation is a separate option (%s)" % str(c_menu))
+	var neutral := fresh()
+	neutral.fire("event", "wake")
+	neutral.fire("interact", "rules")
+	neutral.fire("enter", "nave")
+	check(ids(neutral.choose("ask_who")) == ["ask_who", "ask_who_plain"] and float(neutral.get_var("hale.trust")) == 0.0, "'who are you?' is neutral: 'Hale. And who are you?', trust unchanged")
+	check(not neutral.choices("hale").any(func(c): return c.id in ["ask_who", "ask_kidnap"]), "once he has said his name, neither 'who' option is offered again")
+	check(ids(e.choose("ask_kidnap")) == ["ask_kidnap", "ask_kidnap_wary"], "the accusation: 'don't look at me like a kidnapper'")
 	check(float(e.get_var("hale.trust")) < 0.0, "the hostile question cools Hale down")
 	check(ids(e.choose("ask_what")) == ["ask_what", "ask_what_wary"], "afterwards his answers are guarded")
+	check(not e.choices("hale").any(func(c): return c.id == "ask_what"), "once he has explained the pendulum, 'what were you looking at' closes")
 	check(e.fire("interact", "pendulum").map(func(p): return p.id) == ["pendulum_need_watch"], "unlocked but no watch: counting in my head is too rough")
 	check(ids(e.fire("interact", "north_gate")) == ["gate_only_exit"], "Hale's word is enough to know gravity (skipping the test is allowed)")
 
@@ -145,7 +154,8 @@ func _initialize() -> void:
 	e.fire("enter", "nave")
 	check(ids(e.choose("tell_woozy")) == ["tell_woozy", "tell_woozy_plain"], "mentioning the light feeling: 'I knew it wasn't just me'")
 	check(ids(e.choose("tell_mist")) == ["tell_mist", "tell_mist_reply"], "mentioning the mist: 'is this church by the sea?'")
-	check(ids(e.choose("ask_who")) == ["ask_who", "ask_who_trust"], "with trust earned, 'who are you' gets the trusting answer")
+	var warm := float(e.get_var("hale.trust"))
+	check(ids(e.choose("ask_who")) == ["ask_who", "ask_who_plain"] and float(e.get_var("hale.trust")) == warm, "with trust earned, 'who are you' still costs nothing")
 
 	# ── E: the clock ──
 	e = fresh()
@@ -186,7 +196,7 @@ func _initialize() -> void:
 	dock._kind_menu.select(dock.KINDS.find("choice"))
 	check(dock.visible_rows().is_empty(), "no choice cue is ready before meeting Hale")
 	dock.set_var("hale.met", true)
-	check(dock.visible_rows().map(func(r): return r.id) == ["ask_who", "ask_what"], "the dock lists Hale's menu once he is met")
+	check(dock.visible_rows().map(func(r): return r.id) == ["ask_who", "ask_kidnap", "ask_what"], "the dock lists Hale's menu once he is met")
 	dock._kind_menu.select(0)
 	dock.set_var("hale.met", false)
 	dock.set_clock(dock.engine.state.clock_minutes + 7.0)
@@ -222,10 +232,12 @@ func _initialize() -> void:
 	var rush_hooks: Array = []
 	rush.hook.connect(func(n, _c): rush_hooks.append(n))
 	var brief := rush.fire("event", "door_try")
-	check(ids(brief) == ["door_brief"] and rush_hooks.has("hale_block_door") and not rush_hooks.has("open_north_door"),
-		"speedrun: Hale stops the first push and briefs (%s)" % str(ids(brief)))
-	check(brief[0].speaker == "霍铎" and "霍铎" in brief[0].text and "重力" in brief[0].text and "白雾" in brief[0].text and "想不起来" in brief[0].text,
+	check(ids(brief) == ["door_brief", "door_brief_more"] and rush_hooks.has("hale_block_door") and not rush_hooks.has("open_north_door"),
+		"speedrun: Hale stops the first push and briefs in two short lines (%s)" % str(ids(brief)))
+	var brief_text: String = brief[0].text + brief[1].text
+	check(brief[0].speaker == "霍铎" and "霍铎" in brief_text and "重力" in brief_text and "白雾" in brief_text and "想不起来" in brief_text,
 		"the brief names him, the gravity, the mist and the shared blank memory")
+	check(brief.all(func(p): return str(p.text_zh).length() <= 56), "each half of the brief fits two caption screens")
 	for k in ["hale.named", "player.knows_gravity", "player.woozy", "player.amnesia", "north_gate.seen", "hale.offered_test"]:
 		check(bool(rush.get_var(k)), "speedrun knows %s at the door" % k)
 	check(not bool(rush.get_var("pendulum.timed")), "…all but having timed the pendulum personally")
@@ -238,7 +250,7 @@ func _initialize() -> void:
 	named.fire("interact", "lamp")
 	named.fire("enter", "nave")
 	named.choose("ask_who")
-	check(ids(named.fire("event", "door_try")) == ["door_brief_named"], "already named: the brief skips the introduction")
+	check(ids(named.fire("event", "door_try")) == ["door_brief_named", "door_brief_named_more"], "already named: the brief skips the introduction")
 
 	print("STORY_SCRIPT_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

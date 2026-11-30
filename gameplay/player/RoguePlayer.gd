@@ -8,8 +8,13 @@ const DEFAULT_YAW := 0.65
 const DEFAULT_PITCH := 1.25
 const DEFAULT_DISTANCE := 9.5
 const CAMERA_HEIGHT := 1.05
-const WALK_SPEED := 3.0
-const SPRINT_SPEED := 5.0
+## Indoor pace: a steady walk that does not rush past the props, a sprint for crossing the nave.
+const WALK_SPEED := 2.4
+const SPRINT_SPEED := 3.9
+## Situational pace (just woken, talking, timing the pendulum): soft cap, sprint off.
+const CAREFUL_SPEED := 1.5
+## Sideways lean of the eye while strafing (radians at full sprint).
+const STRAFE_ROLL := 0.007
 ## First person shares the expedition eye: same FOV, eye height, sensitivity and pitch range.
 const FP_BASE_FOV := Stage.BASE_FOV
 
@@ -37,6 +42,10 @@ var _roll := 0.0
 var _sprinting := false
 ## Mouse look not yet applied (radians: x = yaw, y = pitch); eased in by _apply_look.
 var _look_pending := Vector2.ZERO
+## Host-set pace cap (m/s, INF = none): set_pace_limit(); sprint is off while capped.
+var _pace_limit := INF
+## Host-set gaze pull-in (degrees of FOV narrowed while the eye settles on a small prop).
+var _focus_pull := 0.0
 
 func _ready() -> void:
 	_camera_shape.radius = 0.20
@@ -54,10 +63,12 @@ func _ready() -> void:
 	_distance_smooth = _distance
 	_update_camera(0.0)
 
-func spawn_at(world_feet: Vector3, yaw: float = NAN) -> void:
+func spawn_at(world_feet: Vector3, yaw: float = NAN, pitch: float = NAN) -> void:
 	_look_pending = Vector2.ZERO
 	if is_finite(yaw):
 		_yaw = yaw
+	if is_finite(pitch):
+		_pitch = clampf(pitch, -Stage.PITCH_LIMIT, Stage.PITCH_LIMIT) if first_person else _pitch
 	if not is_node_ready():
 		_pending_spawn = world_feet
 		_has_pending_spawn = true
@@ -81,6 +92,17 @@ func set_controls_enabled(enabled: bool) -> void:
 		_look_pending = Vector2.ZERO
 		velocity.x = 0.0
 		velocity.z = 0.0
+
+## Soft pace cap for story beats (just woken, a conversation, the pendulum timing); INF lifts it.
+func set_pace_limit(speed: float) -> void:
+	_pace_limit = speed if speed > 0.0 else INF
+
+func pace_limit() -> float:
+	return _pace_limit
+
+## Narrow the first-person FOV a little while a gaze charges on a small prop (0 = none).
+func set_focus_pull(degrees: float) -> void:
+	_focus_pull = clampf(degrees, 0.0, 8.0)
 
 func set_first_person_framing(vertical_fov: float, pitch: float) -> void:
 	first_person_fov = vertical_fov
@@ -142,9 +164,9 @@ func _physics_process(delta: float) -> void:
 		if _action == &"":
 			var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 			direction = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, _yaw)
-			sprint = Input.is_action_pressed("rogue_sprint")
+			sprint = Input.is_action_pressed("rogue_sprint") and not is_finite(_pace_limit)
 	_sprinting = sprint and not direction.is_zero_approx()
-	var speed := SPRINT_SPEED if sprint else WALK_SPEED
+	var speed := minf(SPRINT_SPEED if sprint else WALK_SPEED, _pace_limit)
 	var grounded := is_on_floor()
 	var planar := Feel.step_planar_velocity(
 		Vector2(velocity.x, velocity.z),
@@ -191,10 +213,10 @@ func _update_camera(delta: float) -> void:
 		_bob_amp = lerpf(_bob_amp, clampf(planar_speed / WALK_SPEED, 0.0, 1.45) if moving else 0.0, Feel.exp_damp(9.0, delta))
 		var bob := -cos(TAU * _stride) * 0.014 * _bob_amp
 		var local_v := Vector3(velocity.x, 0.0, velocity.z).rotated(Vector3.UP, -_yaw)
-		_roll = lerpf(_roll, -clampf(local_v.x / SPRINT_SPEED, -1.0, 1.0) * 0.018, Feel.exp_damp(8.0, delta))
+		_roll = lerpf(_roll, -clampf(local_v.x / SPRINT_SPEED, -1.0, 1.0) * STRAFE_ROLL, Feel.exp_damp(8.0, delta))
 		_camera.global_position = global_position + Vector3.UP * (Stage.EYE_HEIGHT + bob)
 		_camera.rotation = Vector3(_pitch, _yaw, _roll)
-		var target_fov := first_person_fov + (4.5 if _sprinting else 0.0)
+		var target_fov := first_person_fov + (Stage.SPRINT_FOV_KICK if _sprinting else 0.0) - _focus_pull
 		_camera.fov = lerpf(_camera.fov, target_fov, Feel.exp_damp(7.0, delta)) if delta > 0.0 else target_fov
 		return
 	var target_dist := clampf(_distance + (0.35 if _sprinting else 0.0), 3.0, 14.0)

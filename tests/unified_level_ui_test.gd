@@ -82,8 +82,8 @@ func run() -> void:
 		if str(g.id) == "Hale":
 			hale_group = g
 	order_ids = hale_group.get("hotspots", []).map(func(h): return str(h.get("order_id", "")))
-	check("say:ask_who" in order_ids and "say:ask_what" in order_ids and "depart_north" in order_ids,
-		"Hale's orders are the script's choices (%s)" % str(order_ids))
+	check("say:ask_who" in order_ids and "say:ask_what" in order_ids and not "depart_north" in order_ids,
+		"Hale's orders are the script's choices; the door order waits until gravity is known (%s)" % str(order_ids))
 	var talk_idx := order_ids.find("say:ask_what")
 	await send_key(KEY_1 + talk_idx)
 	check(acts.has("teammate:say:ask_what"), "Number key picks Hale's order through the HUD (%s)" % str(acts))

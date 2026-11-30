@@ -36,9 +36,12 @@ func thought(id: String, text: String) -> void:
 	if is_instance_valid(captions):
 		captions.post(id, "", text)
 
+## Clears the caption bar and silences every voice (a scene cut leaves nothing half-said).
 func clear() -> void:
 	if is_instance_valid(captions):
 		captions.clear()
+	if is_instance_valid(voice) and voice.has_method("stop_voice"):
+		voice.stop_voice()
 
 func has_active_caption() -> bool:
 	return is_instance_valid(captions) and not captions.entries.is_empty()

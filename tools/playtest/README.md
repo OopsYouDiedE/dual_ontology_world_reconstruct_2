@@ -64,6 +64,7 @@ python tools/playtest/hall_batch.py play --name 小王
 - 开窗正常玩开场；推开北门 4 秒后自动结束，中途关窗也会保存，最长 30 分钟（`--max-seconds`）。`--skip-intro` 跳过醒来过场。
 - 驾驶员不操作，只记录：玩家自己的按键 / 鼠标键 / 滚轮、每 0.2 秒的位置和视角、每句台词的触发方式和是否上屏、七条触发规则的独立核对、人物认知的每次变化。每 10 秒存盘一次。
 - 存到 `.runtime/hall_players/<名字>-<时间>/`：`human.timeline.json` / `.md`（逐条时间线）、`case.json`（提交号、未提交文件）。
+- 一键完成：默认同时录像（Movie Maker 以 30 fps 逐帧录 1280×720，游戏每录一帧走一步，渲染不足 30 fps 时会变慢），结束后转成 `human.mp4`（H.264，与评审录像同一编码），再重新生成最新一份批量报告，录像嵌在“真人试玩记录”一节。`--no-video` 不录像，`--report <批次目录>` 换报告，`--report none` 不生成。
 - 之后生成的每份批量报告都会自动并入这些记录：所有图表多一类“真人”（紫色），“真人试玩记录”一节列出每局时长、结果、规则违例、霍铎信任、最像哪种 AI 人格（台词重合度），以及 **AI 从没触发过、真人触发了**的台词（驾驶员没覆盖到的玩法）和 AI 常见而真人没触发的台词。`--players <目录>` 换记录目录，`--no-players` 不并入；`play --report <批次目录>` 玩完直接重新生成那份报告。
 
 输出 `.runtime/hall_batch/<名字>/`：
@@ -129,3 +130,11 @@ python tools/playtest/hall_batch.py play --name 小王
 | `hall_report.py` | 批量 HTML 报告（纯 SVG，无外部依赖） |
 
 剧情引擎发出的每条台词带 `trigger` 字段（如 `gaze rules`、`interact lamp`、`choice ask_who`、`after ask_who`、`tick`），录像面板和时间线据此标出触发方式。
+
+## 大厅检视截图
+
+`capture_hall_views.gd` 在真实 Forward+ 窗口里依次截取：开场交还视角后的第一眼、床头柜近景、从床尾回看床头、北翼门（含一句分页后的霍铎字幕）、门缝白雾、掐表圆环、值班书案。PNG 默认写到 `.runtime/hall_review/`，可用 `--out=<目录>` 改。
+
+```powershell
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1280x720 -s res://tools/playtest/capture_hall_views.gd -- --run-seed=1
+```

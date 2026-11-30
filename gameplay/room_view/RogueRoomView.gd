@@ -73,6 +73,8 @@ var _targets: Array[Dictionary] = []
 var _clicks: Array[Vector2] = []
 var _keyboard_interact := false
 var _can_interact := false
+## 0..1 charge of the story gaze under the crosshair (set by the host each frame).
+var _gaze_progress := 0.0
 var _walkable_cells := {}
 
 var _kitchen
@@ -152,6 +154,9 @@ func _ready() -> void:
 			_crosshair.draw_circle(Vector2.ZERO, 2.2, Color(1, 1, 1, 0.92 if _can_interact else 0.58))
 			if _can_interact:
 				_crosshair.draw_arc(Vector2.ZERO, 9.0, 0, TAU, 40, Color(UiStyle.ACCENT, 0.9), 1.8, true)
+			# A quiet gaze charging on something worth a thought: a thin gold arc fills clockwise.
+			if _gaze_progress > 0.02:
+				_crosshair.draw_arc(Vector2.ZERO, 13.0, -PI * 0.5, -PI * 0.5 + TAU * _gaze_progress, 40, Color(0.93, 0.80, 0.50, 0.85), 1.4, true)
 		)
 	_pixels.gui_input.connect(_on_pixels_input)
 	_build_hud_overlay()
@@ -735,9 +740,15 @@ func set_pendulum_drifting(drifting: bool) -> void:
 	if is_instance_valid(_gothic_hall) and _gothic_hall.has_method("set_drift_state"):
 		_gothic_hall.set_drift_state(drifting)
 
-func place_player(point: Vector3, facing: Vector3) -> void:
+func place_player(point: Vector3, facing: Vector3, pitch: float = NAN) -> void:
 	if is_instance_valid(_player):
-		_player.spawn_at(point, atan2(-facing.x, -facing.z))
+		_player.spawn_at(point, atan2(-facing.x, -facing.z), pitch)
+
+func set_gaze_progress(value: float) -> void:
+	var v := clampf(value, 0.0, 1.0)
+	if absf(v - _gaze_progress) > 0.001 and is_instance_valid(_crosshair):
+		_gaze_progress = v
+		_crosshair.queue_redraw()
 
 func set_essence_instability(value: float) -> void:
 	if not is_instance_valid(_shift_pass):

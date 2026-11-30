@@ -18,6 +18,7 @@ const Storage := preload("WatchStorage.gd")
 const FirstExpedition := preload("res://levels/expedition_01/Sortie.tscn")
 const HallOpening := preload("HallOpeningSequence.gd")
 const HallStory := preload("HallStoryDriver.gd")
+const Stage := preload("res://framework/rendering/AcademyStage.gd")
 const TowerSound := preload("HallTowerSound.gd")
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const LevelRuntime := preload("res://framework/level/AcademyLevelRuntime.gd")
@@ -27,8 +28,18 @@ const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 
 const MARGINS := Storage.MARGINS
 const FIRST_SEAL := Storage.FIRST_SEAL
-## Three-beat timing: a press counts when the bob is this close (s) to the bottom of its swing.
-const TIMING_TOLERANCE := 0.4
+## Three-beat timing window around each bottom pass (s; < 0 early, > 0 late). Perfect and good
+## both count; the 300 ms pass window leans late (a reaction lands just after what the eye saw).
+const TIMING_PERFECT := Vector2(-0.075, 0.085)
+const TIMING_GOOD := Vector2(-0.140, 0.160)
+## A press further than this from any bottom pass is a stray tap: marked, otherwise ignored.
+const TIMING_IGNORE := 0.28
+## The press that took the watch out is not the first beat: presses this soon are ignored.
+const TIMING_ENTRY_GUARD := 0.28
+## Hall story beats that slow the walk (just woken, Hale talking, timing the pendulum).
+const CAREFUL_AFTER_WAKE_S := 5.0
+const PendulumRing := preload("PendulumTimingRing.gd")
+const PickupSound := preload("HallPickupSound.gd")
 ## Auto-put away the watch if the player walks this far (m, XZ) from the pendulum while timing.
 const PENDULUM_TIMING_MAX_DIST := 5.5
 
@@ -53,7 +64,12 @@ var _opening_played := false
 var _story := HallStory.new()
 var _story_run := -1
 var _tower: Node
+## Counted beats of the current timing (game time of each); a miss keeps them.
 var _timing_taps: Array[float] = []
+var _timing_started_at := -100.0
+var _timing_ring: Control
+var _pickup_audio: AudioStreamPlayer
+var _props_held := {}
 var _readout_clock := ""
 var _game_time := 0.0
 var runtime: AcademyLevelRuntime
@@ -243,6 +259,9 @@ func new_run(value: int) -> void:
 	_story.stop()
 	_story_run = -1
 	_timing_taps.clear()
+	_props_held.clear()
+	if is_instance_valid(_timing_ring):
+		_timing_ring.end()
 	message = ""
 	_refresh()
 
@@ -637,6 +656,15 @@ func _set_hall_active(active: bool) -> void:
 
 func _depart_first() -> void:
 	_close()
+	if _pendulum_measuring:
+		_stop_pendulum_timing()
+	if is_instance_valid(dialogue_presenter):
+		dialogue_presenter.clear()  # the Hall's captions and voice stop at the door
+	if is_instance_valid(_hall_voice):
+		_hall_voice.stop_voice()
+	if is_instance_valid(room_view) and is_instance_valid(room_view._player):
+		room_view._player.set_pace_limit(INF)
+		room_view._player.set_focus_pull(0.0)
 	if is_instance_valid(room_view) and room_view.has_method("close_plan"):
 		room_view.close_plan()
 	phase = "first_expedition"
@@ -649,7 +677,7 @@ func _depart_first() -> void:
 		"hale_named": bool(_story.var_of("hale.named")) if _story.active else true,
 		"hale_met": bool(_story.var_of("hale.met")) if _story.active else true,
 		"knows_gravity": bool(_story.var_of("player.knows_gravity")) if _story.active else true,
-		"pendulum_measured": bool(_story.var_of("pendulum.measured")) if _story.active else pendulum_measured,
+		"pendulum_measured": bool(_story.var_of("pendulum.timed")) if _story.active else pendulum_measured,
 		"rules_held": bool(_story.var_of("rules.held")) if _story.active else handbook,
 		"watch_held": bool(_story.var_of("watch.held")) if _story.active else true,
 		"lamp_held": bool(_story.var_of("lamp.held")) if _story.active else true,
@@ -880,7 +908,7 @@ func play_hall_opening(force := false) -> bool:
 	room_view.set_cinematic(true)
 	if is_instance_valid(hall_hale):
 		hall_hale.hide()
-	room_view.place_player(anchors.cot + HallOpening.STAND_EYE * Vector3(1, 0, 1), Vector3(1, 0, 0.35))
+	room_view.place_player(anchors.cot + HallOpening.STAND_EYE * Vector3(1, 0, 1), HallOpening.STAND_FACING, HallOpening.STAND_PITCH)
 	_opening.start(anchors.viewport, anchors.camera, anchors.cot, anchors.pendulum, anchors.gate, room_view.set_essence_instability)
 	return true
 
@@ -946,20 +974,29 @@ func _story_points(anchors: Dictionary) -> Dictionary:
 			beds.append(top)
 			if not is_finite(neighbor.x) or d < Vector2(neighbor.x - cot.x, neighbor.z - cot.z).length():
 				neighbor = top
+	var refectory := room_view.find_child("RefectoryTable", true, false) as Node3D
+	if refectory != null:
+		pts["refectory"] = refectory.global_position + Vector3(0.0, 0.8, 0.0)
+	var hale_bed := room_view.find_child("Bed4", true, false) as Node3D
+	if hale_bed != null:
+		neighbor = hale_bed.global_position + Vector3(0.0, 0.45, 0.0)
 	pts["beds"] = beds
 	pts["neighbor_bed"] = neighbor
 	return pts
 
-## Bedside things the wake cot keeps within reach: the stool at the head (watch + rules copy)
-## and the caged lamp at the foot. Scene nodes when present, else offsets from the cot anchor.
+## Bedside things the wake cot keeps within reach: the watch and the rules copy on the bedside
+## cabinet between the two cots, the caged lamp on the low chest at the foot. All three are
+## scene nodes (levels/structures/public_nave.tscn); offsets from the cot are only a fallback.
 func _wake_bedside_items(cot: Vector3) -> Array[Dictionary]:
-	var stool := room_view.find_child("Stool2", true, false) as Node3D
+	var watch := room_view.find_child("WakeWatch", true, false) as Node3D
+	var rules := room_view.find_child("WakeRules", true, false) as Node3D
 	var lamp := room_view.find_child("WakeBedLamp", true, false) as Node3D
-	var stool_top := (stool.global_position if stool != null else cot + Vector3(-1.0, 0.0, 0.77)) + Vector3(0.0, 0.48, 0.0)
-	var lamp_pos := (lamp.global_position if lamp != null else cot + Vector3(0.55, 0.0, -0.78)) + Vector3(0.0, 0.30, 0.0)
+	var watch_pos := (watch.global_position if watch != null else cot + Vector3(-0.15, 0.6, 1.0)) + Vector3(0.0, 0.03, 0.0)
+	var rules_pos := (rules.global_position if rules != null else cot + Vector3(0.15, 0.6, 1.1)) + Vector3(0.0, 0.03, 0.0)
+	var lamp_pos := (lamp.global_position if lamp != null else cot + Vector3(1.45, 0.4, 0.0)) + Vector3(0.0, 0.30, 0.0)
 	return [
-		{"id": "wake_watch", "pos": stool_top + Vector3(0.0, 0.0, -0.10)},
-		{"id": "wake_rules", "pos": stool_top + Vector3(0.0, 0.02, 0.12)},
+		{"id": "wake_watch", "pos": watch_pos},
+		{"id": "wake_rules", "pos": rules_pos},
 		{"id": "wake_lamp", "pos": lamp_pos},
 	]
 
@@ -978,8 +1015,24 @@ func _tick_awakening(dt: float) -> void:
 	_update_story_readout(false)
 	_sync_story_props()
 	_sync_hale_name()
-	if _pendulum_measuring and not _timing_taps.is_empty() and _now() - _timing_taps[-1] > _hall_pendulum_period():
-		_timing_taps.clear()  # wandered off mid-count: the watch simply resets
+	_sync_story_feel()
+	_track_timing_ring()
+
+## Story-paced feel: a careful walk (no sprint) right after waking, while Hale is talking and
+## while timing; the eye draws in a little as a gaze settles on a small prop; the crosshair
+## shows how far that gaze has charged.
+func _sync_story_feel() -> void:
+	var player = room_view._player
+	var careful := _pendulum_measuring or (not first_returned and float(_story.var_of("player.awake_s")) < CAREFUL_AFTER_WAKE_S)
+	if not careful and is_instance_valid(dialogue_presenter):
+		careful = dialogue_presenter.get_active_speakers().any(func(k): return str(k) != "")
+	player.set_pace_limit(player.CAREFUL_SPEED if careful else INF)
+	var gaze: Dictionary = _story.gaze_progress()
+	var small := str(gaze.get("target", "")) in HallStory.SMALL_GAZE_TARGETS
+	var k := smoothstep(0.25, 1.0, float(gaze.get("progress", 0.0)))
+	player.set_focus_pull(Stage.FOCUS_FOV_PULL * k if small else 0.0)
+	if room_view.has_method("set_gaze_progress"):
+		room_view.set_gaze_progress(float(gaze.get("progress", 0.0)))
 
 func _show_story_post(post: Dictionary) -> void:
 	if not is_instance_valid(dialogue_presenter):
@@ -1033,9 +1086,22 @@ func _sync_hale_name() -> void:
 
 ## Things the player has picked up leave the bedside.
 func _sync_story_props() -> void:
-	var lamp := room_view.find_child("WakeBedLamp", true, false) as Node3D
-	if lamp != null:
-		lamp.visible = not bool(_story.var_of("lamp.held")) or first_returned
+	for pair in [["WakeBedLamp", "lamp"], ["WakeWatch", "watch"], ["WakeRules", "rules"]]:
+		var held := bool(_story.var_of(pair[1] + ".held")) and not first_returned
+		var node := room_view.find_child(pair[0], true, false) as Node3D
+		if node != null:
+			node.visible = not held
+		if held and not bool(_props_held.get(pair[1], false)):
+			_play_pickup(pair[1])
+		_props_held[pair[1]] = held
+
+func _play_pickup(kind: String) -> void:
+	if not is_instance_valid(_pickup_audio):
+		_pickup_audio = AudioStreamPlayer.new()
+		_pickup_audio.volume_db = -13.0
+		add_child(_pickup_audio)
+	_pickup_audio.stream = PickupSound.stream("paper" if kind == "rules" else kind)
+	_pickup_audio.play()
 
 func _story_interact(target: String) -> void:
 	_ensure_dual_ui()
@@ -1058,7 +1124,7 @@ var _door_blocked := false
 ## screen (at most DOOR_BLOCK_MAX s), so a quick double-tap cannot skip what he says.
 var _door_block_at := -100.0
 const DOOR_BLOCK_HOLD := 1.5
-const DOOR_BLOCK_MAX := 6.0
+const DOOR_BLOCK_MAX := 12.0
 
 func _door_held() -> bool:
 	if not _story.active:
@@ -1066,7 +1132,8 @@ func _door_held() -> bool:
 	var since := float(_story.var_of("story.scene_s")) - _door_block_at
 	if since < DOOR_BLOCK_HOLD:
 		return true
-	return since < DOOR_BLOCK_MAX and is_instance_valid(dialogue_presenter) and dialogue_presenter.has_active_caption()
+	var talking := _story.has_pending() or (is_instance_valid(dialogue_presenter) and dialogue_presenter.has_active_caption())
+	return since < DOOR_BLOCK_MAX and talking
 
 ## Pushing the north door: the script decides (no lantern → Hale stops you; never talked to him
 ## → he briefs you once; watch or booklet left behind → one soft reminder; otherwise it opens).
@@ -1253,9 +1320,11 @@ func _post_pendulum_feedback(_id: String, text: String, duration := 2.8) -> void
 	if is_instance_valid(dual_ui):
 		dual_ui.show_toast(text, duration)
 
-## Three-beat timing (story hook start_timing): press E each time the bob passes the lowest point —
-## start, half a swing (4.05 s), back again (8.1 s). A press off the bottom, or one that skips a
-## pass, zeroes the watch and the story hears timing_fail; no popup, no penalty.
+## Three-beat timing (story hook start_timing): press E each time the bob passes the lowest point.
+## The read-out is a charge ring right of centre (PendulumTimingRing) so the bob itself stays in
+## clear view. A press inside TIMING_GOOD counts a beat; one outside it but within TIMING_IGNORE
+## is a miss — marked early/late on the ring, the story hears timing_fail, and the beats already
+## counted are kept; anything further off is a stray tap and only leaves a mark.
 func _is_near_pendulum(max_dist := PENDULUM_TIMING_MAX_DIST) -> bool:
 	if not is_instance_valid(room_view) or not is_instance_valid(room_view._player):
 		return false
@@ -1272,38 +1341,73 @@ func _start_pendulum_timing() -> void:
 	_pendulum_measuring = true
 	_pendulum_timing_started_near = _is_near_pendulum()
 	_timing_taps.clear()
-	_post_pendulum_feedback("pendulum_measure", R18n.pick("怀表就绪 · 摆锤过最低点时按 E（共三拍） · Esc 放下", "Watch ready · Press E as the bob passes the bottom (three beats) · Esc to stop"), 3.2)
+	_timing_started_at = _now()
+	_ensure_timing_ring()
+	_timing_ring.begin()
+	_post_pendulum_feedback("pendulum_measure", R18n.pick("摆锤过最低点时按 E，共三拍 · Esc 放下", "Press E as the bob passes the bottom, three beats · Esc to stop"), 3.2)
 
 func _stop_pendulum_timing() -> void:
 	_pendulum_measuring = false
 	_pendulum_timing_started_near = false
 	_timing_taps.clear()
 	_story.engine.set_var("pendulum.timing", false)
+	if is_instance_valid(_timing_ring):
+		_timing_ring.end()
+
+func _ensure_timing_ring() -> void:
+	if is_instance_valid(_timing_ring):
+		return
+	_timing_ring = PendulumRing.new()
+	_timing_ring.name = "PendulumTimingRing"
+	(dual_ui.get_parent() if is_instance_valid(dual_ui) else self).add_child(_timing_ring)
+
+func _track_timing_ring() -> void:
+	if not _pendulum_measuring or not is_instance_valid(_timing_ring):
+		return
+	var gothic: Node = room_view.find_child("PublicHallGothic", true, false)
+	var prog := float(gothic.pendulum_bottom_progress()) if gothic != null and gothic.has_method("pendulum_bottom_progress") else 0.0
+	_timing_ring.view_rect = room_view._pixels.get_global_rect()
+	_timing_ring.track(prog, (1.0 - prog) * _hall_pendulum_period() * 0.5, _timing_taps.size())
+
+## Signed seconds from the nearest bottom pass (< 0 early, > 0 late).
+func _pendulum_offset() -> float:
+	var gothic: Node = room_view.find_child("PublicHallGothic", true, false) if is_instance_valid(room_view) else null
+	if gothic != null and gothic.has_method("pendulum_signed_seconds_from_bottom"):
+		return float(gothic.pendulum_signed_seconds_from_bottom())
+	return _pendulum_from_bottom()
 
 func _pendulum_tap() -> void:
 	var t := _now()
-	var half := _hall_pendulum_period() * 0.5
-	var ok := _pendulum_from_bottom() <= TIMING_TOLERANCE
-	if ok and not _timing_taps.is_empty():
-		ok = absf((t - _timing_taps[-1]) - half) <= TIMING_TOLERANCE * 1.5
-	if not ok:
-		_timing_taps.clear()
-		_post_pendulum_feedback("pendulum_measure", R18n.pick("表针归零", "Watch reset"), 1.2)
+	if t - _timing_started_at < TIMING_ENTRY_GUARD:
+		return
+	_ensure_timing_ring()
+	var off := _pendulum_offset()
+	if absf(off) > TIMING_IGNORE:
+		_timing_ring.mark(off, false)
+		return
+	if off < TIMING_GOOD.x or off > TIMING_GOOD.y:
+		_timing_ring.mark(off, false)
+		_post_pendulum_feedback("pendulum_measure", R18n.pick("偏早", "Early") if off < 0.0 else R18n.pick("偏晚", "Late"), 0.9)
 		_story.event("timing_fail")
 		return
+	if not _timing_taps.is_empty() and t - _timing_taps[-1] < _hall_pendulum_period() * 0.25:
+		return  # the same bottom pass twice
 	_timing_taps.append(t)
+	_timing_ring.mark(off, true)
 	match _timing_taps.size():
 		1:
-			_post_pendulum_feedback("pendulum_measure", R18n.pick("起表", "Start"), 1.2)
+			_timing_ring.elapsed_text = "0.00 s"
 		2:
-			_post_pendulum_feedback("pendulum_measure", "%.2f s" % (t - _timing_taps[0]), 1.6)
+			_timing_ring.elapsed_text = "%.2f s" % (t - _timing_taps[0])
 		_:
 			pendulum_measured = true
 			pendulum_measured_sec = _hall_pendulum_period()
+			_timing_ring.elapsed_text = "%.1f s" % pendulum_measured_sec
 			_post_pendulum_feedback("pendulum_measure", "%.1f s" % pendulum_measured_sec, 2.4)
 			_pendulum_measuring = false
 			_pendulum_timing_started_near = false
 			_timing_taps.clear()
+			_timing_ring.end.call_deferred()
 			_story.event("timing_success")
 
 func _record_pendulum_note() -> void:
@@ -1357,7 +1461,9 @@ func teammate_orders() -> Array:
 		return orders
 	for cue in _story.choices("hale"):
 		orders.append({"id": "say:" + cue.id, "verb_zh": cue.choice_zh, "verb_en": cue.choice_en, "part": "head", "urgent": false, "needs_point": false})
-	orders.append({"id": "depart_north", "verb_zh": "一起去北翼门", "verb_en": "Go to the North Wing door together", "part": "body", "urgent": false, "needs_point": false})
+	# "Let's go to the door" only once there is a reason to go (gravity is known to be off).
+	if bool(_story.var_of("player.knows_gravity")):
+		orders.append({"id": "depart_north", "verb_zh": "一起去北翼门", "verb_en": "Go to the North Wing door together", "part": "body", "urgent": false, "needs_point": false})
 	return orders
 
 func on_teammate_order(order_id: String, _ctx: Dictionary) -> void:
@@ -1420,37 +1526,30 @@ func _hall_interaction_groups() -> Array:
 					pin_verb = R18n.pick("摆锤过最低点 · 按下计时", "Bob at the bottom · press to time")
 				elif timing_unlocked:
 					pin_verb = R18n.pick("用怀表掐周期", "Time it with the watch")
-				groups.append({
-					"id": "FoucaultPendulum",
-					"title": R18n.pick("傅科摆", "Foucault Pendulum"),
-					"anchor_world": pin_pos,
-					"hotspots": [{"id": "pin", "part_name": R18n.pick("中心铜钉", "Center Brass Pin"), "verb": pin_verb, "world_pos": pin_pos, "callback": _story_interact.bind("pendulum")}],
-				})
-				var wake_hotspots: Array[Dictionary] = []
+				# While timing, E is read by _input and the ring is the read-out: no diamond label
+				# over the pin to hide the bob as it passes the bottom.
+				if not _pendulum_measuring:
+					groups.append({
+						"id": "FoucaultPendulum",
+						"title": R18n.pick("傅科摆", "Foucault Pendulum"),
+						"anchor_world": pin_pos,
+						"hotspots": [{"id": "pin", "part_name": R18n.pick("中心铜钉", "Center Brass Pin"), "verb": pin_verb, "world_pos": pin_pos, "callback": _story_interact.bind("pendulum")}],
+					})
+				# Bedside: one thing per group, anchored on the thing itself, with a narrow enter
+				# cone and a wider keep cone — look at the lamp and the lamp is what E takes.
 				var wake_labels := {
-					"wake_watch": ["watch.held", R18n.pick("怀表", "Pocket Watch"), R18n.pick("拿起怀表", "Pick up watch"), "watch"],
-					"wake_lamp": ["lamp.held", R18n.pick("提灯", "Lantern"), R18n.pick("拎起提灯", "Pick up lantern"), "lamp"],
-					"wake_rules": ["rules.held", R18n.pick("守则抄本", "Rules Copy"), R18n.pick("翻开抄本", "Open the copy"), "rules"],
+					"wake_watch": ["WakeWatch", "watch.held", R18n.pick("怀表", "Pocket Watch"), R18n.pick("拿起怀表", "Pick up watch"), "watch"],
+					"wake_lamp": ["WakeLamp", "lamp.held", R18n.pick("提灯", "Lantern"), R18n.pick("拎起提灯", "Pick up lantern"), "lamp"],
+					"wake_rules": ["WakeRules", "rules.held", R18n.pick("守则抄本", "Rules Copy"), R18n.pick("翻开抄本", "Open the copy"), "rules"],
 				}
-				var wake_anchor := Vector3.ZERO
 				for item in _wake_bedside_items(anchors.cot):
 					var meta: Array = wake_labels[item.id]
-					if bool(_story.var_of(meta[0])):
+					if bool(_story.var_of(meta[1])):
 						continue
-					wake_anchor = item.pos if wake_anchor == Vector3.ZERO else wake_anchor
-					wake_hotspots.append({"id": item.id, "part_name": meta[1], "verb": meta[2], "world_pos": item.pos, "callback": _story_interact.bind(meta[3])})
+					groups.append(_bedside_group(meta[0], meta[2], item.id, meta[3], item.pos, meta[4]))
 				var neighbor: Vector3 = _story.points.get("neighbor_bed", Vector3(INF, 0, INF))
 				if is_finite(neighbor.x):
-					wake_hotspots.append({"id": "neighbor_bed", "part_name": R18n.pick("隔壁行军床", "Next cot"), "verb": R18n.pick("摸一下床铺", "Touch the bedding"), "world_pos": neighbor, "callback": _story_interact.bind("neighbor_bed")})
-					if wake_anchor == Vector3.ZERO:
-						wake_anchor = neighbor
-				if not wake_hotspots.is_empty():
-					groups.append({
-						"id": "WakeBedside",
-						"title": R18n.pick("床头", "Bedside"),
-						"anchor_world": wake_anchor,
-						"hotspots": wake_hotspots,
-					})
+					groups.append(_bedside_group("NeighborCot", R18n.pick("隔壁行军床", "Next cot"), "neighbor_bed", R18n.pick("摸一下床铺", "Touch the bedding"), neighbor, "neighbor_bed"))
 				var draft_pos: Vector3 = anchors.gate + Vector3(0.0, 0.35, 0.65)
 				groups.append({
 					"id": "NorthGateDraft",
@@ -1492,6 +1591,13 @@ func _hall_interaction_groups() -> Array:
 				})
 
 	return groups
+
+## One bedside thing as its own interaction group.
+func _bedside_group(gid: String, title: String, hid: String, verb: String, pos: Vector3, target: String) -> Dictionary:
+	return {
+		"id": gid, "title": title, "anchor_world": pos, "aim_half_angle": 12.0, "aim_keep": 20.0,
+		"hotspots": [{"id": hid, "part_name": title, "verb": verb, "world_pos": pos, "aim_half_angle": 12.0, "aim_keep": 20.0, "callback": _story_interact.bind(target)}],
+	}
 
 ## Every remaining room target (Hale, residents, crossing stations, fixtures, exits).
 func _room_interaction_groups() -> Array:

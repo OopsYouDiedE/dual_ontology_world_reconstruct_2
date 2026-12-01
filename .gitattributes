@@ -3,3 +3,6 @@
 
 # Fixed byte representation for checked red-team receipts.
 docs/design/mechanism-trials/*-red-*.json text eol=lf
+
+# Git hooks run by sh: keep LF on every checkout.
+tools/repo/hooks/* text eol=lf

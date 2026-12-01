@@ -12,18 +12,21 @@
 
 ## 目录与放置
 
-完整规范见 [项目结构与放置规范](docs/production/project-structure.html)。
+目录结构契约写在仓库根 [`layout.toml`](layout.toml)（允许的顶层目录、分层依赖、单目录文件数上限、禁止项、README 要求），由架构审计 `layout.*` 规则执行；完整规范见 [项目结构与放置规范](docs/production/project-structure.html)。每个顶层与第二层目录都有一份简短 README。
 
 | 目录 | 放什么 |
 |---|---|
 | `app/` | 主场景 `Run.tscn` 与 C# 桥（csproj 只编译 `app/**/*.cs`） |
-| `gameplay/` | 玩法系统：`player/ crossing/ camp/ crew/ room_view/` |
-| `levels/` | 关卡内容：`<chapter>/` 关卡类、`structures/` 房间结构、`stages/` 种子机关、`expedition_01/` |
-| `world/` | 可复用构件：`structure/ hall/ props/ furniture/ building/`（ArchBuilder 配方与展厅）`assemblies/` |
-| `framework/` | 统一管线：`level/ ui/ interaction/ rendering/` |
-| `tests/` | 全部断言型测试（`expedition/`、`e2e/`、`fixtures/`）；`tools/` 只放验收、录制、检视脚本 |
-| `core/` `assets/` `addons/` `mcp/` `docs/` | 纯 C# 逻辑 / 原始美术 / 编辑器插件 / 游戏 MCP / 文档 |
+| `gameplay/` | 玩法系统：`player/ crossing/ camp/ crew/ room_view/ rulebook/`（规则书）`screenplay/`（剧本） |
+| `levels/` | 关卡内容：`chapter1/` 关卡类、`expedition_01/`、`_shared/{structures,stages}/` 共享房间结构与种子机关、`sandbox/` 试验关卡 |
+| `world/` | 可复用构件：`structure/ environment/ instruments/ actors/ hall/{gothic,props,atmosphere}/ props/ furniture/ building/`（ArchBuilder 配方与展厅） |
+| `framework/` | 统一管线：`level/ ui/ interaction/ rendering/ environment/ rules/ story/ audio/` |
+| `tests/` | 全部断言型测试，按被测层分：`architecture/ framework/ world/ gameplay/ levels/{hall,expedition}/ addons/ repo/ e2e/ fixtures/` |
+| `tools/` | 非测试脚本：`inspect/ capture/ character_pipeline/ expedition/ playtest/ repo/`（含 git hook） |
+| `core/` `assets/` `addons/` `mcp/` `docs/` | 纯 C# 逻辑 / 原始美术 / 编辑器插件（`archbuilder/ path_guard/ story_director/`）/ 游戏 MCP / 文档 |
 
-- 依赖只能向左：`framework ← world ← gameplay ⇄ levels ← app`；运行时代码不引用 `tests/ tools/ mcp/`。由架构审计 `layout.*` 规则检查，新增例外须在审计中登记原因。
+- 依赖只能向左：`framework ← world ← gameplay ⇄ levels ← app`；运行时代码不引用 `tests/ tools/ mcp/`。由架构审计 `layout.*` 规则检查，新增例外须登记在 `layout.toml`（或审计规则的 `allow`）并写明原因。
+- 单目录直接放的文件不超过 25 个（`.uid` / `.import` 不计）；`*_test.gd` 只放 `tests/`；不提交 `__pycache__`、`*.pyc` 与空目录；新增顶层或第二层目录时同时写 README。
+- 移动或改名文件、目录必须用 `addons/path_guard`（编辑器 FileSystem 拖动，或无头 `addons/path_guard/move.gd`），不要手工 `git mv`；提交前 `addons/path_guard/check.gd` 必须通过。`python tools/repo/install_hooks.py` 安装的 pre-commit 会依次跑 `check.gd` 与架构审计。
 - 跨目录一律用 `res://` 绝对路径，同目录可写文件名；`.uid` / `.import` 随本体一起提交和移动。
-- 命名：目录与内容场景 snake_case，类脚本 PascalCase（3D 节点加 `3D`），新测试 `*_test.gd`。移动文件后用 `git grep` 清掉旧路径（含文档与 Python）。
+- 命名：目录与内容场景 snake_case，类脚本 PascalCase（3D 节点加 `3D`），新测试 `*_test.gd`。

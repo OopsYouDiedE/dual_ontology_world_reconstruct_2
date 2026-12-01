@@ -1,0 +1,42 @@
+#!/bin/sh
+# Pre-commit gate (install once per clone: python tools/repo/install_hooks.py).
+#   1. addons/path_guard/check.gd      -> no broken res:// / relative references
+#   2. tools/repo/architecture_audit.gd -> unified-pipeline rules + layout.toml directory contract
+# Godot is taken from $GODOT, then .runtime/godot/ of this checkout or the main checkout, then PATH.
+# If none is found the hook prints a notice and lets the commit through.
+# Bypass once (not recommended): git commit --no-verify
+
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+cd "$ROOT" || exit 0
+
+EXE=Godot_v4.7.2-stable_mono_win64_console.exe
+MAIN=$(cd "$(git rev-parse --git-common-dir)/.." 2>/dev/null && pwd)
+GODOT_BIN="${GODOT:-}"
+if [ -z "$GODOT_BIN" ]; then
+	for c in ".runtime/godot/4.7.2/$EXE" ".runtime/godot/$EXE" "$MAIN/.runtime/godot/4.7.2/$EXE" "$MAIN/.runtime/godot/$EXE"; do
+		if [ -f "$c" ]; then GODOT_BIN="$c"; break; fi
+	done
+fi
+if [ -z "$GODOT_BIN" ]; then
+	GODOT_BIN=$(command -v godot 2>/dev/null || command -v godot4 2>/dev/null || true)
+fi
+if [ -z "$GODOT_BIN" ]; then
+	echo "pre-commit: Godot not found (set GODOT or put it under .runtime/godot/4.7.2/); skipping path_guard check and architecture audit." >&2
+	exit 0
+fi
+
+run() {
+	label=$1; shift
+	out=$("$GODOT_BIN" --headless --path . "$@" 2>&1)
+	code=$?
+	if [ $code -ne 0 ]; then
+		echo "$out" | grep -v "ObjectDB instances were leaked\|object.cpp" >&2
+		echo "pre-commit: $label FAILED (exit $code)." >&2
+		exit 1
+	fi
+	echo "pre-commit: $label PASS"
+}
+
+run "path_guard check" --script res://addons/path_guard/check.gd
+run "architecture audit" --script res://tools/repo/architecture_audit.gd
+exit 0

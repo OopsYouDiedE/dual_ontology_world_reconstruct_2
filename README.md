@@ -17,7 +17,8 @@ WASD 移动，点击画面控制视角，E 操作或过门，Tab 查手册，Esc
 
 ## 开发入口
 
-- **[项目结构与放置规范](docs/production/project-structure.html)**：各目录放什么、分层依赖方向、命名与路径约定。
+- **[项目结构与放置规范](docs/production/project-structure.html)**：各目录放什么、分层依赖方向、命名与路径约定。目录结构契约写在仓库根 [`layout.toml`](layout.toml)，由架构审计 `layout.*` 规则检查；每个顶层与第二层目录都有简短 README。
+- **提交前检查**：`python tools/repo/install_hooks.py` 一次性把 git hook 指向 `tools/repo/hooks/`，之后每次提交自动跑 `addons/path_guard/check.gd` 与架构审计（`tools/repo/architecture_audit.gd`），找不到 Godot 时只提示并跳过；见 [tools/repo/README.md](tools/repo/README.md)。
 - **[工具图解](docs/production/tools-guide.md)**：ArchBuilder、组件库（物品属性与交互配置）、F2 蓝图检视器、`inspect_level.py`，附实机截图。
 - **平面图导出**：`tools/inspect/archbuilder_dump.gd` 把关卡平面（构件轮廓、环境场、AI 路线、触发器、锚点、交互物）导成 JSON 与 SVG，AI 和脚本与 2D 标签用同一份数据；用法见[工具图解 §8](docs/production/tools-guide.md#8-平面图导出ai-与脚本看到的关卡平面)，测试 `tests/addons/structure_dump_test.gd`。
 - **剧情**：所有台词出自同一份脚本 [`gameplay/screenplay/AcademyStoryScript.gd`](gameplay/screenplay/AcademyStoryScript.gd)（场景、物体变量、触发、时钟都在里面声明，`framework/story/` 编译与裁决）；编辑器右下「剧情」Dock 按当前场景、时间与变量筛出此刻能播的台词，运行中可跟随游戏实时状态。开局剧本与对照见 [docs/design/opening-0338-story.md](docs/design/opening-0338-story.md)，测试 `tests/framework/story_script_test.gd`、`tests/levels/hall/hall_story_test.gd`。

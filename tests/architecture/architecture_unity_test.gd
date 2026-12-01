@@ -68,6 +68,7 @@ func _ready():
 	var hud_src := FileAccess.get_file_as_string("res://framework/ui/DualModeInteractionHud.gd")
 	check(not hud_src.contains("AcademyInteractable") and not hud_src.contains("get_nodes_in_group"),
 		"DualModeInteractionHud never reaches into scene nodes")
+	await _check_layout_contract()
 
 	# 2. Schema contract
 	var bad := Schema.validate_groups([{"id": "", "anchor_world": 3, "hotspots": []}, {"id": "a", "anchor_world": Vector3.ZERO, "hotspots": [{"id": "h", "world_pos": Vector3.ZERO}]}])
@@ -178,3 +179,48 @@ func on_teammate_order(id: String, _ctx: Dictionary) -> void:
 
 	print("ARCHITECTURE_UNITY_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)
+
+## Directory contract (repo-root layout.toml): the repo passes, and a probe tree that breaks
+## every layout.* rule is caught rule by rule.
+func _check_layout_contract() -> void:
+	var loaded := Audit.load_layout()
+	check(loaded.errors.is_empty() and loaded.data.has("top_level") and loaded.data.has("dependencies"),
+		"layout.toml parses (%s)" % str(loaded.errors))
+	var layout_report := Audit.scan_layout()
+	print(Audit.format_report(layout_report, "Layout contract (%s)" % layout_report.source))
+	check(layout_report.ok and int(layout_report.scanned) > 500, "Repo satisfies the layout.toml directory contract (%d files)" % int(layout_report.scanned))
+	var bad_toml := Audit.parse_toml("[ok]\nkey = \"open\nlist = [\"a\", b]\n[[array_tables]]\n")
+	var missing := Audit.scan_layout({}, "user://layout_probe_missing")
+	check(bad_toml.errors.size() == 3 and not missing.ok and missing.violations[0].rule == "layout.contract_file",
+		"Malformed or missing layout.toml is reported (%s)" % str(bad_toml.errors))
+	# Negative control: one probe file per rule.
+	var probe_root := "user://layout_probe"
+	var probe_files := {
+		"stray.txt": "x", "stray_dir/x.txt": "x",
+		"world/README.md": "x", "world/structure/README.md": "x",
+		"world/structure/UpLevel.gd": "extends Node\nconst L := preload(\"res://levels/chapter1/Chapter1R01Level.gd\")\n",  # path-guard: ignore (probe paths)
+		"world/structure/stray_test.gd": "extends SceneTree\n",  # path-guard: ignore (probe paths)
+		"tools/README.md": "x", "tools/__pycache__/m.pyc": "x",  # path-guard: ignore (probe paths)
+		"levels/README.md": "x",
+	}
+	for i in 26:
+		probe_files["levels/README_less/f%02d.txt" % i] = "x"
+	for rel in probe_files:
+		DirAccess.make_dir_recursive_absolute(probe_root.path_join(str(rel).get_base_dir()))
+		var f := FileAccess.open(probe_root.path_join(rel), FileAccess.WRITE)
+		f.store_string(probe_files[rel])
+		f.close()
+	DirAccess.make_dir_recursive_absolute(probe_root.path_join("world/empty_dir/inner"))
+	var listed := PackedStringArray(probe_files.keys())
+	var neg := Audit.scan_layout(loaded.data, probe_root, listed)
+	var hits := {}
+	for v in neg.violations:
+		hits["%s %s" % [v.rule, v.file]] = true
+	var expected := [
+		"layout.top_level_allowed stray.txt", "layout.top_level_allowed stray_dir/",
+		"layout.dependency world/structure/UpLevel.gd", "layout.max_files_per_dir levels/README_less/",  # path-guard: ignore (probe paths)
+		"layout.forbidden tools/__pycache__/m.pyc", "layout.test_location world/structure/stray_test.gd",  # path-guard: ignore (probe paths)
+		"layout.no_empty_dirs world/empty_dir/", "layout.readme_present levels/README_less/",  # path-guard: ignore (probe paths)
+	]
+	var caught := expected.filter(func(e): return hits.has(e))
+	check(caught.size() == expected.size(), "Layout audit catches every layout.* violation in a probe tree (%d/%d: %s)" % [caught.size(), expected.size(), str(hits.keys())])

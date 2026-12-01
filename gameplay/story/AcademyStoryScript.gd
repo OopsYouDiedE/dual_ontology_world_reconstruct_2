@@ -190,7 +190,7 @@ ZH 石拱、高窗……看起来像一座教堂。可哪有教堂在侧廊摆�
 EN Stone arches, tall windows... it looks like a church. But what church keeps a row of beds in its side aisle?
 
 CUE window_dark
-ON gaze high_window | gaze vault
+ON gaze high_window
 WHEN player.amnesia
 PRIORITY -1
 BY thought
@@ -347,8 +347,8 @@ ON interact north_gate
 WHEN rules.read AND not player.knows_gravity
 BY thought
 DO north_gate.seen = true
-ZH 贴地白雾……抄本第一条写着不要裸手碰、不要俯身靠近。现在还没漫过鞋面，但明显是从北翼门后漏进来的。
-EN Floor mist... the copy's first rule says don't touch it bare-handed, don't bend down to it. It's not over my shoes yet, but it's clearly leaking in from behind the North Wing door.
+ZH 贴地白雾，还带股湿咸的海风味……抄本第一条写着不要裸手碰、不要俯身靠近。现在还没漫过鞋面，但明显是从北翼门后漏进来的。
+EN Floor mist, with a damp, salty sea-wind smell... the copy's first rule says don't touch it bare-handed, don't bend down to it. It's not over my shoes yet, but it's clearly leaking in from behind the North Wing door.
 
 CUE gate_only_exit
 ON interact north_gate
@@ -356,8 +356,8 @@ WHEN player.knows_gravity
 BY thought
 DO north_gate.seen = true
 NOTE 不强行把白雾和重力异常归因到一起
-ZH 一层白雾按常理和重力偏折扯不上关系……可大厅其他门窗封得严严实实，唯一有动静、又能走出去的口子就只有这扇门。
-EN By any common sense, a layer of mist has nothing to do with gravity going crooked... but every other door and window here is sealed tight. The only opening with anything happening at it, and the only way out, is this door.
+ZH 一层带海盐味的白雾按常理和重力偏折扯不上关系……可大厅其他门窗封得严严实实，唯一有动静、又能走出去的口子就只有这扇门。
+EN By any common sense, a layer of sea-salt mist has nothing to do with gravity going crooked... but every other door and window here is sealed tight. The only opening with anything happening at it, and the only way out, is this door.
 
 # ── 三-8 中央大厅的傅科摆 ────────────────────────────────────────────────────
 
@@ -474,7 +474,7 @@ CUE ask_kidnap_calm
 ON after ask_kidnap
 WHEN hale.trust >= 0
 BY hale
-DO hale.named = true
+DO hale.named = true, hale.asked_name = true
 ZH 霍铎。这个地方我也不知道，不过显然，把我们弄进来的，肯定不是你或者我。
 EN Hale. I don't know this place either—but clearly, whoever brought us here, it wasn't you or me.
 
@@ -516,7 +516,7 @@ CUE tell_woozy_wary
 ON after tell_woozy
 WHEN hale.trust < 0
 BY hale
-DO hale.trust += 1
+DO hale.trust += 1, player.knows_gravity = true
 ZH 应该是引力变低了。
 EN Gravity's probably lower.
 
@@ -524,7 +524,7 @@ CUE tell_woozy_plain
 ON after tell_woozy
 WHEN hale.trust >= 0
 BY hale
-DO hale.trust += 1
+DO hale.trust += 1, player.knows_gravity = true
 ZH 我就知道不是我一个人犯晕。我猜，应该是房间的引力变低了。
 EN I knew I wasn't the only one feeling dizzy. My guess is the gravity in this room has dropped.
 
@@ -781,6 +781,7 @@ CUE t0354_hale
 ON time 03:54
 WHEN time < 04:00
 BY hale
+DO hale.urged = true
 ZH 外面有钟楼？快四点了……别一直耗在这间大厅里，去北边那扇门看看吧。
 EN There's a clock tower out there? It's nearly four... let's not keep wasting time in this hall. Let's go and check that north door.
 
@@ -792,6 +793,7 @@ CALL bell_toll, dust_fall
 CUE t0401_hale
 ON time 04:01
 BY hale
+DO hale.urged = true
 NOTE 钟声彻底散尽后；时钟继续走，不锁死流程
 ZH 四点了……听这钟声的回响，这地方比我们想的要大得多。走吧，先去北边那扇门看看。
 EN Four o'clock... from the way that bell echoes, this place is far bigger than we thought. Come on. Let's check the north door first.
@@ -801,7 +803,7 @@ IN public_hall_after
 
 CUE after_kit
 ON event scene_loaded
-DO watch.held = true, lamp.held = true, rules.held = true, rules.read = true, hale.met = true, player.knows_gravity = true
+DO watch.held = true, lamp.held = true, rules.held = true, rules.read = true, hale.met = true, hale.named = true, player.knows_gravity = true
 
 CUE after_pendulum
 ON interact pendulum

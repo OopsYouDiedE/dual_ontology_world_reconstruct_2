@@ -620,7 +620,8 @@ func _post_hall_hale() -> void:
 	# He woke a few minutes earlier and is beside the pendulum, re-timing its second round.
 	hall_hale.position = anchors.pendulum + Vector3(2.6, 0.0, -0.4)
 	hall_hale.rotation.y = -1.75
-	HeroCast.attach_hero(hall_hale, "hale")
+	if not ("--logic-lite" in OS.get_cmdline_user_args()):
+		HeroCast.attach_hero(hall_hale, "hale")
 	var hale_tag := Label3D.new()
 	hale_tag.name = "HaleTag"
 	hale_tag.visible = first_returned

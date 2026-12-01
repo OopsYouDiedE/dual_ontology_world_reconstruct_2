@@ -9,13 +9,15 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENE = 'res://levels/expedition_01/'
+SCENE = 'res://tests/expedition/'
 TOOLS = 'res://tools/expedition/'
+TESTS = 'res://tests/expedition/'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--logic-only', action='store_true')
+    parser.add_argument('--renderer', default='gl_compatibility', choices=['gl_compatibility', 'forward_plus'])
     parser.add_argument('--seed', type=int, default=31)
     args = parser.parse_args()
     out = ROOT / '.runtime' / 'first-expedition-checks' / str(args.seed)
@@ -23,14 +25,14 @@ def main():
     exe = os.environ.get('DV_GODOT') or ROOT / '.runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe'
     cases = [(n, SCENE + n, [], False) for n in ('ContractTest', 'ArchiveTest', 'BoardBlackoutTest', 'StoryOrderTest', 'HaleFollowTest', 'FeelTest', 'HearingTest', 'NewVerbsTest', 'NicheTest', 'MaintenanceLoopTest', 'ShaftRecoveryTest', 'WalkTest')]
     cases.extend((flag, SCENE + 'WalkTest', ['--' + flag], False) for flag in ('south', 'clock-only', 'oil-only', 'skip-window', 'transit-only'))
-    cases += [('collision-parity', TOOLS + 'collision_fixture_test', [], False), ('rule-sweep', TOOLS + 'rule_sweep', [], False), ('human-policy', TOOLS + 'human_sol_test', [], False), ('rehearsal', TOOLS + 'record_first_expedition', [], False)]
+    cases += [('collision-parity', TESTS + 'collision_fixture_test', [], False), ('rule-sweep', TOOLS + 'rule_sweep', [], False), ('human-policy', TESTS + 'human_sol_test', [], False), ('rehearsal', TOOLS + 'record_first_expedition', [], False)]
     if not args.logic_only:
         cases += [('framing', TOOLS + 'framing_audit', [], True), ('mouse', SCENE + 'MouseLifecycleTest', [], True)]
     cases.insert(2, ('archive-replay', SCENE + 'ArchiveTest', [], False))
     rows = []
     for label, script, flags, display in cases:
         log = out / (label + '.log')
-        renderer = ['--rendering-method', 'forward_plus', '--windowed', '--position', '-32000,-32000'] if display else ['--headless']
+        renderer = ['--rendering-method', args.renderer, '--windowed', '--position', '-32000,-32000'] if display else ['--headless']
         cmd = [exe, '--path', '.', *renderer, '--audio-driver', 'Dummy', '--fixed-fps', '60', '--script', script + '.gd', '--', '--run-seed=' + str(args.seed), *flags]
         is_trace = label in ('ArchiveTest', 'archive-replay')
         if is_trace:

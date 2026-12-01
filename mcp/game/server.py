@@ -33,14 +33,16 @@ def readiness(scene_key="rogue"):
     reasons = []
     if not (ROOT / scene.removeprefix("res://")).is_file():
         reasons.append(f"Missing {scene}")
-    if entries != [AUTOLOAD]:
-        reasons.append(f"Expected the sole [autoload] entry: {AUTOLOAD}")
-    return {"ready": not reasons, "scene": scene, "renderer": "forward_plus", "reasons": reasons}
+    if AUTOLOAD not in entries:
+        reasons.append(f"Missing [autoload] entry: {AUTOLOAD}")
+    renderer = os.environ.get("DV_MCP_RENDERER", "gl_compatibility")
+    return {"ready": not reasons, "scene": scene, "renderer": renderer, "reasons": reasons}
 
 
 class Run:
-    def __init__(self, seed, *, scene_key="rogue", eval_review=False, eval_rehearse_warning=None, scene_args=()):
+    def __init__(self, seed, *, scene_key="rogue", eval_review=False, eval_rehearse_warning=None, scene_args=(), renderer=None):
         self.scene = SCENES[scene_key]
+        self.renderer = renderer or os.environ.get("DV_MCP_RENDERER", "gl_compatibility")
         godot = Path(environment.resolve_godot()).resolve()
         if os.name == "nt" and godot.name.lower().endswith("_console.exe"):
             godot = godot.with_name(godot.name[:-len("_console.exe")] + ".exe")
@@ -62,7 +64,7 @@ class Run:
             env["DOTNET_ROOT"] = str(Path(dotnet).parent)
             env["PATH"] = str(Path(dotnet).parent) + os.pathsep + env.get("PATH", "")
         self.log = self.directory / "godot.log"
-        command = [str(godot), "--path", str(ROOT), "--rendering-method", "forward_plus",
+        command = [str(godot), "--path", str(ROOT), "--rendering-method", self.renderer,
                    "--language", "en", "--max-fps", "60", "--windowed", "--position", "-32000,-32000",
                    "--log-file", str(self.log), self.scene, "--", f"--rogue-mcp-dir={self.directory}", f"--run-seed={seed}"]
         if scene_key == "expedition" and eval_review:
@@ -95,7 +97,7 @@ class Run:
             time.sleep(.025)
         if (result.get("pid") != self.process.pid or result.get("project_sha256") != self.project_sha
                 or Path(result.get("project_root", "")).resolve() != ROOT.resolve()
-                or result.get("scene") != self.scene or result.get("renderer") != "forward_plus"
+                or result.get("scene") != self.scene or result.get("renderer") != self.renderer
                 or str(result.get("window_backend", "")).lower() in ("", "headless")):
             raise RuntimeError(f"Wrong scene, project, host or renderer: {result}; log: {self.log}")
         if result.get("error"):

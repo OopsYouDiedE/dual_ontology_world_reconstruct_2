@@ -88,7 +88,7 @@ def run_case(out: Path, persona: str, seed: int, vary: bool, slot: int, scale: f
     d.mkdir(parents=True, exist_ok=True)
     cap = CAP[persona]
     cmd = [godot(), "--headless", "--audio-driver", "Dummy", "--path", str(ROOT), "--fixed-fps", "60", "-s", "res://tools/playtest/hall_autoplay.gd", "--",
-           f"--persona={persona}", f"--seed={seed}", f"--out={d}", f"--max-seconds={cap}", "--no-md", "--play-intro", "--no-overlay"]
+           f"--persona={persona}", f"--seed={seed}", f"--out={d}", f"--max-seconds={cap}", "--no-md", "--play-intro", "--no-overlay", "--logic-lite"]
     if vary:
         cmd.append("--vary")
     env = os.environ.copy()

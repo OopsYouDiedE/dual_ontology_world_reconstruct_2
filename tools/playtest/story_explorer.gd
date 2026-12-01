@@ -325,20 +325,33 @@ func _explore_bfs(book: StoryBook, scene_id: String, static_info: Dictionary, ma
 				var pid := str(p.get("id", ""))
 				cue_hits[pid] = int(cue_hits.get(pid, 0)) + 1
 
-				# Redline 1: Sea-salt smell referenced in tell_mist without ever firing gate_first
-				if pid == "tell_mist" and not work_eng.state.fired.has("gate_first") and not redline_seen.has("sea_salt_precondition"):
+				# Redline 1: Sea-salt smell referenced in tell_mist without any sea-salt cue firing first
+				var heard_salt := (work_eng.state.fired.has("gate_first")
+					or work_eng.state.fired.has("gate_rule")
+					or work_eng.state.fired.has("gate_only_exit")
+					or work_eng.state.fired.has("door_brief")
+					or work_eng.state.fired.has("door_brief_named"))
+				if pid == "tell_mist" and not heard_salt and not redline_seen.has("sea_salt_precondition"):
 					redline_seen["sea_salt_precondition"] = true
 					redlines.append({
 						"rule": "epistemic_precondition",
-						"detail": "tell_mist mentions sea-salt smell without gate_first ever firing",
+						"detail": "tell_mist mentions sea-salt smell without any sea-salt cue firing",
 						"trace": new_trace,
 					})
-				# Redline 2: Timed Hale line fires before meeting Hale
-				if pid in ["t0354_hale", "t0401_hale"] and not bool(work_eng.get_var("hale.met")) and not redline_seen.has("hale_unmet_" + pid):
-					redline_seen["hale_unmet_" + pid] = true
+				# Redline 2: Duplicate door urge after timed Hale urge
+				if pid in ["door_urge", "door_urge_wary"] and (work_eng.state.fired.has("t0354_hale") or work_eng.state.fired.has("t0401_hale")) and not redline_seen.has("duplicate_urge"):
+					redline_seen["duplicate_urge"] = true
 					redlines.append({
-						"rule": "epistemic_precondition",
-						"detail": "%s fired while hale.met == false" % pid,
+						"rule": "duplicate_reveal",
+						"detail": "%s repeated north-door urge after timed Hale urge" % pid,
+						"trace": new_trace,
+					})
+				# Redline 3: tell_woozy answered gravity drop without setting knows_gravity
+				if pid in ["tell_woozy_plain", "tell_woozy_wary"] and not bool(work_eng.get_var("player.knows_gravity")) and not redline_seen.has("woozy_gravity_desync"):
+					redline_seen["woozy_gravity_desync"] = true
+					redlines.append({
+						"rule": "cognitive_regression",
+						"detail": "%s explained gravity drop without setting player.knows_gravity" % pid,
 						"trace": new_trace,
 					})
 

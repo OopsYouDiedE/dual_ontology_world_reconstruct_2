@@ -123,7 +123,10 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 			want_n = n
 			want_w = 1.0 - smoothstep(lo, hi, lift)
 		f.off = lerpf(f.off, want_off, k_ground)
-		f.normal = (f.normal as Vector3).slerp(want_n, k_ground).normalized()
+		var cur_n := f.normal as Vector3
+		# slerp's cross-product axis underflows to a denormal when the normals are nearly parallel,
+		# which spams "axis must be normalized"; lerp is exact enough there.
+		f.normal = (cur_n.lerp(want_n, k_ground) if cur_n.dot(want_n) > 0.9999 else cur_n.slerp(want_n, k_ground)).normalized()
 		f.w = lerpf(f.w, want_w, k_w)
 		pelvis_want = minf(pelvis_want, f.off * f.w)
 	pelvis_offset = lerpf(pelvis_offset, pelvis_want, k_pelvis)

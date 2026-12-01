@@ -450,7 +450,12 @@ func _data(key: String, override: Variant) -> Variant:
 	if override != null:
 		return override
 	if model_source != "":
+		# Sidecar is <model>.<key>.json; fall back to <dir>/<hero>.<key>.json so a renamed
+		# model file (e.g. detective_final.glb) still finds detective.correctives.json.
 		var path := "%s.%s.json" % [model_source.get_basename(), key]
+		var hero := str(owner.get_meta("hero", "")) if owner != null else ""
+		if not FileAccess.file_exists(path) and hero != "":
+			path = "%s/%s.%s.json" % [model_source.get_base_dir(), hero, key]
 		if FileAccess.file_exists(path):
 			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if parsed != null:

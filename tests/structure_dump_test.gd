@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: <godot> --headless --path . --script res://tests/structure_dump_test.gd
 
 const Dump := preload("res://addons/archbuilder/structure_dump.gd")
-const SCENES := ["res://levels/testbeds/rule_env_testbed.tscn", "res://levels/structures/public_nave.tscn"]
+const SCENES := ["res://levels/sandbox/rule_env_testbed.tscn", "res://levels/_shared/structures/public_nave.tscn"]
 
 var failed := 0
 

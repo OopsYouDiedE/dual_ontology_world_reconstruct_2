@@ -166,4 +166,4 @@
 4. **`levels/chapter1/Chapter1R01Level.gd`**：删除 `dlg_hale_h2_turn`、`r01_letter_inspect`（“勿徒手收起”）与 `dlg_hale_h5_nod` 的剧透式文本；改为 1.5 秒声振前摇 + 霍铎无台词背窗遮眼，保留“徒手拾取”选项供霍铎冲出拦截演示 H5。
 5. **`world/hall/FoucaultPendulum3D.gd` & `gameplay/crossing/HallOpeningSequence.gd`**：傅科摆硬编码 `drifting` 开关已移除，周期与偏心由 `EnvSample.g_eff` 算出（大厅场景里的 `HallAnchorDrift` 度量区给出 8.1 s），接入克制的摆锤边缘多普勒色偏；开场保持深夜 03:38 零剧透台词与随身怀表接入。
 6. **`levels/expedition_01/ExpeditionContracts.gd` & `Expedition.gd`**：清理旧版“契约 A/B”直白 HUD、拔源核跑酷与栈桥扣油即死残留，逐步迁移至 `AcademyLevelBase` 声明式管线。
-7. **`levels/testbeds/rule_env_testbed.tscn`（已建怪谈测试屋）**：复用 `StructureGallery` 的搭法与 `F2` 检视 UI，单间摆齐全部机关与霍铎，配可拖拽 3D 源质源点、环境滑条、昼夜开关及 `序章昏迷 / 正篇致死` 一键切换，专门用于独立验收环境变形与四拍演出。
+7. **`levels/sandbox/rule_env_testbed.tscn`（已建怪谈测试屋）**：复用 `StructureGallery` 的搭法与 `F2` 检视 UI，单间摆齐全部机关与霍铎，配可拖拽 3D 源质源点、环境滑条、昼夜开关及 `序章昏迷 / 正篇致死` 一键切换，专门用于独立验收环境变形与四拍演出。

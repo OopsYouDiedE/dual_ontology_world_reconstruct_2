@@ -27,7 +27,7 @@
 | `scenes/components/hall/FoucaultPendulum3D.gd` | `world/hall/FoucaultPendulum3D.gd` | 已存在 |
 | `scenes/rogue_crossing/HallOpeningSequence.gd` | `gameplay/crossing/HallOpeningSequence.gd` | 已存在 |
 | `scenes/expedition_01/...` | `levels/expedition_01/...` | 已存在 |
-| `RuleEnvTestbed.tscn` | `levels/testbeds/rule_env_testbed.tscn` + `RuleEnvTestbedLevel.gd` | 内容场景 snake_case |
+| `RuleEnvTestbed.tscn` | `levels/sandbox/rule_env_testbed.tscn` + `RuleEnvTestbedLevel.gd` | 内容场景 snake_case |
 
 ## 2. 环境场（`framework/environment/`）
 
@@ -121,7 +121,7 @@
 
 ## 6. 组合测试场景：规则环境测试屋
 
-`levels/testbeds/rule_env_testbed.tscn`，`RuleEnvTestbedLevel extends AcademyLevelBase`，全部用 ArchBuilder 构件与家具库搭建，场源、器物、路线都是场景节点。
+`levels/sandbox/rule_env_testbed.tscn`，`RuleEnvTestbedLevel extends AcademyLevelBase`，全部用 ArchBuilder 构件与家具库搭建，场源、器物、路线都是场景节点。
 
 ```
             [值班室 · 锚定]──── 编号通道 C1 ────[挂钟房 A · 停]──[挂钟房 B · 停]
@@ -157,7 +157,7 @@
 | 6 | 统一队友交互，删除 Q 轮盘，改三处调用方与审计 | `framework/interaction/TeammateInteractable.gd` 等 |
 | 7 | 编辑器：场叠层、探针、时间轴、规则页、新构件分类 | `addons/archbuilder/env_overlay.gd`、`env_dock.gd` |
 | 8 | 审计 F1–F8 + `env_profile` 校验 | `AcademyLevelAudit.gd` |
-| 9 | 组合测试屋场景与关卡类 | `levels/testbeds/*` |
+| 9 | 组合测试屋场景与关卡类 | `levels/sandbox/*` |
 | 10 | 文档：终稿第九节路径改正、工具指南新增“环境场”章节、契约文档 Q 键条款 | `docs/` |
 
 ## 8. 验收
@@ -188,5 +188,5 @@
 | 统一队友交互 | `framework/interaction/TeammateInteractable.gd`；大厅、远征、展厅三处迁移完毕 | — |
 | 编辑器 | `addons/archbuilder/env_dock.gd`（「环境场」面板）+ 平面图支持新构件 | 命令行 `--archbuilder-env=<通道>[,<高度>]` 可直接打开热图，用于截图 |
 | 审计 | `framework/level/AcademyEnvironmentAudit.gd`（F1–F8、P5、env.climate），清单审计检查 `env_profile` | F8 是结构性保证（角色不读 `time_rate`），只登记不检测 |
-| 测试屋 | `levels/testbeds/rule_env_testbed.tscn`（由 `build_rule_env_testbed.gd` 生成，之后是普通场景）+ `RuleEnvTestbedLevel.gd` | 测试面板用按钮和 F3–F11 / G 键 |
+| 测试屋 | `levels/sandbox/rule_env_testbed.tscn`（由 `build_rule_env_testbed.gd` 生成，之后是普通场景）+ `RuleEnvTestbedLevel.gd` | 测试面板用按钮和 F3–F11 / G 键 |
 

@@ -70,7 +70,7 @@ func dump_legacy() -> void:
 func check_scene() -> void:
 	var ref: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FIXTURE))
 	check(ref != null and not ref.entries.is_empty(), "legacy reference loads (%d entries)" % (ref.entries.size() if ref else 0))
-	var structure: Node3D = (load("res://levels/structures/public_nave.tscn") as PackedScene).instantiate()
+	var structure: Node3D = (load("res://levels/_shared/structures/public_nave.tscn") as PackedScene).instantiate()
 	root.add_child(structure)
 	for i in 4:
 		await process_frame

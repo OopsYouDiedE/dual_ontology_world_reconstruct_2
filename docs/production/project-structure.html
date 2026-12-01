@@ -86,7 +86,7 @@ li{margin:2px 0}
 <table>
 <tr><th>规则</th><th>内容</th><th>审计规则 id</th></tr>
 <tr><td>framework 是底层</td><td>只引用 <code>assets/</code> 和 <code>world/furniture/</code> 家具库入口（家具铁律要求关卡基类经由它加载家具）</td><td><code>layout.framework_upward</code></td></tr>
-<tr><td>world 可复用</td><td>不得引用 <code>app/ gameplay/ levels/</code>。登记例外：<code>StageSocket3D.gd</code> 按名加载 <code>levels/stages/</code>；展厅 <code>GallerySample3D.gd</code>、<code>GalleryTeammate.gd</code> 借用正式角色</td><td><code>layout.world_upward</code></td></tr>
+<tr><td>world 可复用</td><td>不得引用 <code>app/ gameplay/ levels/</code>。登记例外：<code>StageSocket3D.gd</code> 按名加载 <code>levels/_shared/stages/</code>；展厅 <code>GallerySample3D.gd</code>、<code>GalleryTeammate.gd</code> 借用正式角色</td><td><code>layout.world_upward</code></td></tr>
 <tr><td>共享层不绑关卡</td><td>framework 与 world 不得引用 <code>levels/expedition_01/</code></td><td><code>render.shared_to_expedition</code></td></tr>
 <tr><td>运行时不依赖工具</td><td>五个运行时目录不得引用 <code>tests/ tools/ mcp/</code>（MCP 只经 project.godot 自动加载接入）</td><td><code>layout.runtime_to_tooling</code></td></tr>
 </table>
@@ -96,8 +96,8 @@ li{margin:2px 0}
 <table>
 <tr><th>我要新增……</th><th>放在</th><th>说明</th></tr>
 <tr><td>一个新关卡 / 章节房间</td><td><code>levels/&lt;chapter&gt;/</code></td><td><code>extends AcademyLevelBase</code>，用 <code>define_level_manifest()</code> 声明；提测前跑 <code>tests/validate_level_pipeline.gd</code></td></tr>
-<tr><td>房间结构（墙、楼梯、窗、灯）</td><td><code>levels/structures/&lt;room&gt;.tscn</code></td><td>用 ArchBuilder 在场景里搭，内容写进场景节点</td></tr>
-<tr><td>随种子插入的机关</td><td><code>levels/stages/&lt;stage&gt;.tscn</code></td><td>独立可编辑场景，由 <code>StageSocket3D</code> 插入，可 F6 单独预览</td></tr>
+<tr><td>房间结构（墙、楼梯、窗、灯）</td><td><code>levels/_shared/structures/&lt;room&gt;.tscn</code></td><td>用 ArchBuilder 在场景里搭，内容写进场景节点</td></tr>
+<tr><td>随种子插入的机关</td><td><code>levels/_shared/stages/&lt;stage&gt;.tscn</code></td><td>独立可编辑场景，由 <code>StageSocket3D</code> 插入，可 F6 单独预览</td></tr>
 <tr><td>可在多个房间复用的节点类型</td><td><code>world/structure/</code> 或 <code>world/hall/</code></td><td>Inspector 可调参数，不读玩法状态</td></tr>
 <tr><td>有自己模型与场景的器物</td><td><code>world/props/&lt;name&gt;/</code></td><td>脚本、场景、shader、<code>meshes/</code> 放同一文件夹</td></tr>
 <tr><td>家具款式 / 材质</td><td><code>world/building/recipes/</code> + <code>world/building/catalog.json</code></td><td>只经 <code>AcademyFurnitureCatalog</code> 加载，禁止关卡内平涂或绕过</td></tr>

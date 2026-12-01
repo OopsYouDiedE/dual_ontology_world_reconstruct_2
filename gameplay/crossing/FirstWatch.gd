@@ -815,7 +815,7 @@ func _refresh() -> void:
 	var title: String = "Return Junction" if current == "turntable" else Rooms.TITLES[_stage()]
 	# Every room is an editable Godot structure scene (LevelStructure3D).
 	var template: String = "public_nave" if phase == "camp" else str(house.template_id(current))
-	var path := "res://levels/structures/%s.tscn" % template
+	var path := "res://levels/_shared/structures/%s.tscn" % template
 	var err: Error = room_view.set_blueprint_room(title, labels, path)
 	assert(err == OK, "Missing native room blueprint " + path)
 	if phase != "camp":
@@ -1008,7 +1008,7 @@ func _story_points(anchors: Dictionary) -> Dictionary:
 
 ## Bedside things the wake cot keeps within reach: the watch and the rules copy on the bedside
 ## cabinet between the two cots, the caged lamp on the low chest at the foot. All three are
-## scene nodes (levels/structures/public_nave.tscn); offsets from the cot are only a fallback.
+## scene nodes (levels/_shared/structures/public_nave.tscn); offsets from the cot are only a fallback.
 func _wake_bedside_items(cot: Vector3) -> Array[Dictionary]:
 	var watch := room_view.find_child("WakeWatch", true, false) as Node3D
 	var rules := room_view.find_child("WakeRules", true, false) as Node3D

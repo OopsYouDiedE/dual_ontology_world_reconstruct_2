@@ -1,16 +1,16 @@
 extends SceneTree
-## Builds levels/testbeds/rule_env_testbed.tscn — the rule / environment test house: every
+## Builds levels/sandbox/rule_env_testbed.tscn — the rule / environment test house: every
 ## field source, instrument and rule of the initial rule set in one walkable block, built from
 ## ordinary ArchBuilder pieces (walls, floors, movers, notes), catalog furniture and the Env*3D
 ## field nodes. After building it is a normal authored scene: open it in the editor and drag.
-##   Godot --headless --path . -s levels/testbeds/build_rule_env_testbed.gd
+##   Godot --headless --path . -s levels/sandbox/build_rule_env_testbed.gd
 ##
 ## Plan (x → east, z → north; 10 × 8 m cells, walls 3 m):
 ##   z 16–24 │ glass gallery │ archive (dry)  │ anomaly zone   │ loop corridor (x 30–34, z 8–26)
 ##   z  8–16 │ wet corridor  │ C2 numbered    │ clock room B   │
 ##   z  0– 8 │ hall fragment │ C1 numbered    │ clock room A   │ duty room (x 30–36)
 
-const OUT := "res://levels/testbeds/rule_env_testbed.tscn"
+const OUT := "res://levels/sandbox/rule_env_testbed.tscn"
 const Structure := preload("res://world/structure/LevelStructure3D.gd")
 const Wall := preload("res://world/building/recipes/Walls/SmartWall3D.gd")
 const FloorZone := preload("res://world/building/recipes/Floors/SmartFloorZone3D.gd")
@@ -37,7 +37,7 @@ const Latch := preload("res://world/instruments/EnvLatch3D.gd")
 const Route := preload("res://world/actors/ActorRoute3D.gd")
 const Beat := preload("res://world/actors/ActorBeat3D.gd")
 const Teammate := preload("res://gameplay/crew/StagedTeammate3D.gd")
-const LevelScript := preload("res://levels/testbeds/RuleEnvTestbedLevel.gd")
+const LevelScript := preload("res://levels/sandbox/RuleEnvTestbedLevel.gd")
 const Visitor := preload("res://world/building/gallery/GalleryVisitor.gd")
 const Interactable := preload("res://framework/interaction/AcademyInteractable.gd")
 const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")

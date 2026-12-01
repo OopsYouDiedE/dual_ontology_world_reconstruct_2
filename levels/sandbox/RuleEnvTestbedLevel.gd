@@ -1,5 +1,5 @@
 extends AcademyLevelBase
-## Rule / environment test house (levels/testbeds/rule_env_testbed.tscn): every rule of the
+## Rule / environment test house (levels/sandbox/rule_env_testbed.tscn): every rule of the
 ## initial set (01–08, H1–H6) and every environment channel in one walkable enclosed block,
 ## run through the same pipeline as any level. What it adds on top of the authored scene:
 ##   - player tools: lantern (R, a 1.5 s dark-adaptation outline when doused), pocket watch (T),

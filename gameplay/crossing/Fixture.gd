@@ -22,7 +22,7 @@ var _settled := false
 var _idle_clock := 0.0
 var _idle_ring := 0
 
-## The fixture is an editable scene (levels/stages/<stage>.tscn):
+## The fixture is an editable scene (levels/_shared/stages/<stage>.tscn):
 ## model, plates, lamp, collider and the
 ## three approach points are authored nodes. install() only places it and fills the text that
 ## depends on the run (folio variant, the arriving survivor).

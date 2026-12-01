@@ -32,7 +32,7 @@ func _run() -> void:
 		check(finished, "%s model carries the hall finish" % stage)
 		fixture.queue_free()
 	for room in ROOMS:
-		var s: Node3D = (load("res://levels/structures/%s.tscn" % room) as PackedScene).instantiate()
+		var s: Node3D = (load("res://levels/_shared/structures/%s.tscn" % room) as PackedScene).instantiate()
 		root.add_child(s)
 		await process_frame
 		var lot: Dictionary = s.derive_lot()

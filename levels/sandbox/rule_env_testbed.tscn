@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_qa3xe"]
-[ext_resource type="Script" path="res://levels/testbeds/RuleEnvTestbedLevel.gd" id="2_fej00"]
+[ext_resource type="Script" path="res://levels/sandbox/RuleEnvTestbedLevel.gd" id="2_fej00"]
 [ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="3_ceabo"]
 [ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="4_31wfn"]
 [ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="5_3lsfx"]

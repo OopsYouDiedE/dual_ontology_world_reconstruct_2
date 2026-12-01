@@ -64,8 +64,8 @@ python tools/inspect_level.py --scene r01
 
 | 关卡 | 结构从哪来 | 家具从哪来 | 读 ArchBuilder 文档 |
 |---|---|---|---|
-| 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`levels/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
-| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`levels/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `levels/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜、落地灯 `floor_lamp`、盆栽 `potted_plant`），不再有剪影占位 | 是（场景即数据） |
+| 公共大厅（FirstWatch 营地） | **已迁入（2026-11-28）**：`levels/_shared/structures/public_nave.tscn` 里的 154 个可编辑构件（拱顶、柱、窗间、山墙玫瑰窗、高侧窗、地面、灯、傅科摆、家具），见第 7 节 | 统一家具库，作为 `HallFurniture3D` 节点摆在场景里 | 是（场景即数据） |
+| 战役房间（clinic、dining、lecture、service_stair、valve_gallery） | **已完整迁入（2026-11-29）**：`levels/_shared/structures/*.tscn` 里有墙、地面、锚点、机关插槽 `StageSocket3D`、房间灯 `RoomLight3D`；机关是 `levels/_shared/stages/<关卡类型>.tscn` 独立场景 | 锚点的 `model` 字段走统一家具库（床、桌、椅、柜、落地灯 `floor_lamp`、盆栽 `potted_plant`），不再有剪影占位 | 是（场景即数据） |
 | Expedition-01 | `ExpeditionKit.gd` / `Masonry.gd` 代码拼方块 | 主要手写，只有书架走家具库 | 否 |
 | 第一章 R01 | `Chapter1R01Level.gd` 里一块地板两面墙的占位 | 关卡清单 `objects[]` 走家具库 | 否 |
 
@@ -76,17 +76,17 @@ python tools/inspect_level.py --scene r01
 
 | 想改什么 | 打开哪个场景 | 改哪里 |
 |---|---|---|
-| 房间的墙、地面、门 | `levels/structures/<房间>.tscn` | 墙与地面节点（2D/3D 都能拖） |
+| 房间的墙、地面、门 | `levels/_shared/structures/<房间>.tscn` | 墙与地面节点（2D/3D 都能拖） |
 | 家具 | 同上，`Anchors` 下带 `model` 的锚点 | 拖动或旋转锚点；检视器里 `Model` 组换家具（下拉列出统一家具库的全部条目）、材质预设和参数 |
 | 机关放在哪 | 同上，`StageSocket` 节点 | 拖动或旋转（机关正面朝 +Z，玩家出生在正面 2.2 m 处）；`preview_stage` 下拉选一种关卡类型，在房间里直接预览该机关（仅编辑器内显示，不会保存进房间） |
 | 灯 | 同上，`RoomLights` 下的 `RoomLight3D` | 位置、范围、颜色；`kind`：lamp 随关卡氛围变色，window 跟时间光，hearth 闪烁，fill 保持原样 |
-| 机关本身（模型、铭牌、聚光灯、碰撞、三个交互点、幸存者站位） | `levels/stages/<关卡类型>.tscn` | 直接改节点；`Targets/Approach0–2` 是三个交互点 |
+| 机关本身（模型、铭牌、聚光灯、碰撞、三个交互点、幸存者站位） | `levels/_shared/stages/<关卡类型>.tscn` | 直接改节点；`Targets/Approach0–2` 是三个交互点 |
 
 种子只决定“哪个房间配哪种机关”，运行时把对应机关场景装进房间的 `StageSocket`，随运行变化的只有铭牌上的变体文字和来访幸存者。路线门牌与门仍按种子在运行时生成。迁移是一次性的，之后以场景为准（迁移脚本已执行并删除，见提交历史）；回归测试是 `tests/room_scene_test.gd`。单独按 F6 运行任一结构场景，会自动加上统一渲染管线和自由相机预览（`StructurePreview.gd`）。
 
 ## 4. 在 Godot 编辑器里编辑公共大厅
 
-大厅不再由代码生成：打开 `levels/structures/public_nave.tscn`，`PublicHallGothic` 节点下就是整座大厅的构件。选中任何一个，在检视器里改参数、用移动手柄挪位置，保存后进游戏即生效。
+大厅不再由代码生成：打开 `levels/_shared/structures/public_nave.tscn`，`PublicHallGothic` 节点下就是整座大厅的构件。选中任何一个，在检视器里改参数、用移动手柄挪位置，保存后进游戏即生效。
 
 ![Godot 编辑器里的公共大厅：选中西侧第一个窗间，检视器显示 Length / Inward / Variant / Window Top 等参数](media/tools/11_hall_in_godot_editor.jpg)
 
@@ -185,7 +185,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 
 ### 6.2 打开房间场景时视口是空的（已修复）
 
-`levels/structures/` 下的诊疗室、餐厅、门厅、讲堂、客厅、服务楼梯、阀门廊都在使用中：战役里每个房间都由 `FirstWatch.gd` 按房型加载这些场景，所以不能删。它们的墙和地面在 12–21 m 处，而 Godot 默认的编辑器镜头绕原点转、离原点只有 4 m，所以打开后什么也看不到。
+`levels/_shared/structures/` 下的诊疗室、餐厅、门厅、讲堂、客厅、服务楼梯、阀门廊都在使用中：战役里每个房间都由 `FirstWatch.gd` 按房型加载这些场景，所以不能删。它们的墙和地面在 12–21 m 处，而 Godot 默认的编辑器镜头绕原点转、离原点只有 4 m，所以打开后什么也看不到。
 
 插件现在会在打开结构场景时检查。如果整个结构都不在镜头里，或者这个场景的镜头从来没有动过，就自动对准整个结构。Godot 没有给插件开放直接设置镜头的接口，具体做法如下：
 
@@ -328,7 +328,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 **用实机截图检查面板。** `view` 取 `ui` 时，插件在真实编辑器里把两侧面板的每一页、每一种构件的预览都截一遍（PNG，按面板裁切），存到 `<out>` 同目录，文件名以 `<out>_structure_` 和 `<out>_env_` 开头：
 
 ```
-Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/testbeds/rule_env_testbed.tscn,res://.runtime/ui_tour/editor.jpg,Walls/S_Duty,ui"
+Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/sandbox/rule_env_testbed.tscn,res://.runtime/ui_tour/editor.jpg,Walls/S_Duty,ui"
 ```
 
 同时输出两行自检：`TOUR_STRUCTURE_CHECK`（用鼠标和键盘事件点右侧面板：单击只预览、再点取消、Esc 取消、双击添加并落在落点、主按钮添加后的轮廓与虚线一致、目录件添加、每步都能撤销）和 `TOUR_ENV_CHECK`（左侧面板的添加、路拍限制、路线增删移）。每个 `TOUR_KIND` 行报告一种构件在预览画框里的范围。`view` 取 `uicheck` 只跑右侧的输入自检和历史名，不截图。巡检结束时场景恢复原状，不保存。
@@ -381,7 +381,7 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/testbeds/r
 
 ### 怪谈测试屋
 
-打开 `levels/testbeds/rule_env_testbed.tscn`，F6 运行。十一个房间各触发一条或几条规则：
+打开 `levels/sandbox/rule_env_testbed.tscn`，F6 运行。十一个房间各触发一条或几条规则：
 
 | 房间 | 规则 | 怎么试 |
 |---|---|---|
@@ -401,7 +401,7 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/testbeds/r
 
 ![挂钟房 B：霍铎连续经过两间停钟房，伸手掏表（盲区 08），头顶倒数前摇，交互组只剩强制选中的「停下！」](media/tools/34_testbed_hale_stop.jpg)
 
-重新生成：`Godot --headless --path . -s res://levels/testbeds/build_rule_env_testbed.gd`（生成后就是普通场景，可以直接在编辑器里改）。
+重新生成：`Godot --headless --path . -s res://levels/sandbox/build_rule_env_testbed.gd`（生成后就是普通场景，可以直接在编辑器里改）。
 
 验证：`tests/env_field_test.gd`、`tests/rule_ast_test.gd`、`tests/teammate_interaction_test.gd`、`tests/e2e/rule_env_testbed_test.gd`。截图脚本：`tools/testbeds/capture_rule_env_testbed.gd`（需要窗口）。
 
@@ -410,7 +410,7 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/testbeds/r
 2D 标签里的关卡平面图只有编辑器里的人看得到。`tools/archbuilder_dump.gd` 把同一份数据导成 JSON 和 SVG：构件的收集规则与 `plan_view.gd` 的 `_collect()` 一致（只收场景里手作的节点，跳过生成的辅助节点；`plan_kind()` / `plan_outline()` / `plan_handles()` / `plan_label()`、锚点菱形、通用节点按可见包围盒），实现在 `addons/archbuilder/structure_dump.gd`（纯静态，不依赖 `EditorInterface`，无头可跑）。
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --script res://tools/archbuilder_dump.gd -- res://levels/testbeds/rule_env_testbed.tscn [--json 路径] [--svg 路径]
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --script res://tools/archbuilder_dump.gd -- res://levels/sandbox/rule_env_testbed.tscn [--json 路径] [--svg 路径]
 ```
 
 默认输出 `.runtime/archbuilder_dump/<场景名>.json` 与 `.svg`，stdout 打印各 kind 数量、路线与节拍数和发现的问题。场景加载失败退出码 2，场景里没有 `LevelStructure3D` 退出码 3。

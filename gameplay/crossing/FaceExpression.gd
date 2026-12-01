@@ -133,11 +133,9 @@ func update(delta: float) -> void:
 	for shape in _expr:
 		out[shape] = float(_expr[shape].value)
 	for s in ["blink_l", "blink_r"]:
-		if _blink > 0.0 or out.has(s):
-			out[s] = maxf(float(out.get(s, 0.0)), _blink)
+		out[s] = maxf(float(out.get(s, 0.0)), _blink)
 	for s in ["eye_look_down_lid_l", "eye_look_down_lid_r"]:
-		if _lid > 0.0 or out.has(s):
-			out[s] = maxf(float(out.get(s, 0.0)), _lid)
+		out[s] = maxf(float(out.get(s, 0.0)), _lid)
 	for shape in out:
 		_write(shape, out[shape])
 
@@ -177,7 +175,7 @@ func _set_channel(shape: String, target: float, rate: float) -> void:
 func _write(shape: String, value: float) -> void:
 	if not _targets.has(shape):
 		return
-	if is_equal_approx(float(_applied.get(shape, -1.0)), value):
+	if float(_applied.get(shape, -1.0)) == value:
 		return
 	_applied[shape] = value
 	for t in _targets[shape]:

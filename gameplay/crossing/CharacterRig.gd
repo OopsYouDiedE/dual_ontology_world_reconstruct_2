@@ -5,7 +5,8 @@ extends RefCounted
 ## Modifier order under the Skeleton3D (after the AnimationTree pose):
 ##   FootPlan (FootGrounding3D PLAN) -> FootIK (TwoBoneIK3D) -> FootLimit (LimitAngularVelocity)
 ##   -> FootAlign (FootGrounding3D ALIGN) -> TwistDisperser (BoneTwistDisperser3D)
-##   -> SpringBones (SpringBoneSimulator3D + leg capsules) -> Correctives (CorrectivePoseDriver3D)
+##   -> SpringBones (SpringBoneSimulator3D + leg capsules) -> SpringGuard (SpringCollisionGuard3D)
+##   -> Correctives (CorrectivePoseDriver3D)
 ##
 ## Features (all switchable per character, see DEFAULT_FEATURES):
 ##   foot_ik, twist, correctives, spring_bones, expression, blink
@@ -16,6 +17,7 @@ extends RefCounted
 
 const FootGrounding := preload("res://framework/rendering/actors/FootGrounding3D.gd")
 const CorrectiveDriver := preload("res://framework/rendering/actors/CorrectivePoseDriver3D.gd")
+const CollisionGuard := preload("res://framework/rendering/actors/SpringCollisionGuard3D.gd")
 
 const DEFAULT_FEATURES := {
 	"foot_ik": true,
@@ -28,8 +30,10 @@ const DEFAULT_FEATURES := {
 	"foot_limit_velocity": false,
 	"forearm_twist_ratio": 0.5,
 	"upperarm_twist_ratio": 0.5,
-	"spring_inertia": 0.06,
-	"spring_inertia_max": 1.5,
+	"spring_inertia": 0.02,
+	"spring_inertia_max": 0.3,
+	"spring_collision_guard": true,
+	"spring_native_collisions": false,
 }
 const SPRING_PREFIXES := ["hem_", "braid_"]
 ## Default spring parameters per chain prefix: stiffness, drag, gravity, joint radius.
@@ -55,6 +59,7 @@ var foot_limit: LimitAngularVelocityModifier3D
 var foot_align: SkeletonModifier3D
 var twist: BoneTwistDisperser3D
 var springs: SpringBoneSimulator3D
+var spring_guard: SkeletonModifier3D
 var correctives: SkeletonModifier3D
 var spring_chains: Array[Dictionary] = []
 var spring_colliders: Array[SpringBoneCollisionCapsule3D] = []
@@ -89,14 +94,14 @@ func build(owner_node: Node3D, body_node: Node3D, skel: Skeleton3D, feature_set:
 		_build_correctives(_data("correctives", features.get("correctives_data", null)))
 
 func teardown() -> void:
-	for n in [foot_plan, foot_ik, foot_limit, foot_align, twist, springs, correctives]:
+	for n in [foot_plan, foot_ik, foot_limit, foot_align, twist, springs, spring_guard, correctives]:
 		if n != null and is_instance_valid(n):
 			if n == correctives:
 				correctives.clear_weights()
 			n.get_parent().remove_child(n)
 			n.free()
 	foot_plan = null; foot_ik = null; foot_limit = null; foot_align = null
-	twist = null; springs = null; correctives = null
+	twist = null; springs = null; spring_guard = null; correctives = null
 	_twist_ratios = []
 	spring_chains.clear()
 	spring_colliders.clear()
@@ -129,6 +134,8 @@ func set_enabled(feature: String, on: bool) -> void:
 				springs.active = on
 				if on:
 					springs.reset()
+			if spring_guard != null:
+				spring_guard.active = on
 		"correctives":
 			if on and correctives == null:
 				_build_correctives(_data("correctives", features.get("correctives_data", null)))
@@ -155,9 +162,9 @@ func update(delta: float, locomotion_speed: float) -> void:
 	var acc := (vel - _last_vel) / delta
 	_last_vel = vel
 	_accel = _accel.lerp(acc, 1.0 - exp(-12.0 * delta))
-	var force := -_accel * float(features.get("spring_inertia", 0.06))
+	var force := -_accel * float(features.get("spring_inertia", 0.02))
 	force.y = 0.0
-	springs.external_force = force.limit_length(float(features.get("spring_inertia_max", 1.5)))
+	springs.external_force = force.limit_length(float(features.get("spring_inertia_max", 0.3)))
 
 # ---------------------------------------------------------------- foot IK
 
@@ -296,6 +303,10 @@ func build_springs(data: Variant = null) -> int:
 		springs.get_parent().remove_child(springs)
 		springs.free()
 		springs = null
+	if spring_guard != null:
+		spring_guard.get_parent().remove_child(spring_guard)
+		spring_guard.free()
+		spring_guard = null
 		spring_chains.clear()
 		spring_colliders.clear()
 	var d: Dictionary = data if data is Dictionary else {}
@@ -334,14 +345,39 @@ func build_springs(data: Variant = null) -> int:
 		if center >= 0:
 			springs.set_center_from(i, SpringBoneSimulator3D.CENTER_FROM_BONE)
 			springs.set_center_bone(i, center)
-		springs.set_enable_all_child_collisions(i, bool(c.get("collide", true)))
-		spring_chains.append({"root": c.root_i, "end": c.end_i, "name": skeleton.get_bone_name(c.root_i)})
+		# Godot 4.7.2 resolves SpringBoneCollision3D shapes from their world transforms while
+		# CENTER_FROM_BONE joints live in skeleton (bone) space, so native collisions drift as soon
+		# as the character leaves the world origin. Leg capsules are therefore enforced by the
+		# SpringCollisionGuard3D pass (skeleton space) unless spring_native_collisions is set.
+		springs.set_enable_all_child_collisions(i, bool(c.get("collide", true)) and bool(features.get("spring_native_collisions", false)))
+		spring_chains.append({"root": c.root_i, "end": c.end_i, "name": skeleton.get_bone_name(c.root_i),
+			"radius": springs.get_radius(i), "collide": bool(c.get("collide", true))})
 	var colliders: Array = d.get("colliders", [])
 	if colliders.is_empty():
 		for b in LEG_CAPSULES:
 			colliders.append({"bone": b, "tail": LEG_CAPSULES[b][0], "radius": LEG_CAPSULES[b][1]})
 	for col in colliders:
 		_add_capsule(col)
+	if features.get("spring_collision_guard", true) and not spring_colliders.is_empty():
+		var guard := CollisionGuard.new()
+		guard.name = "SpringGuard"
+		for c in spring_chains:
+			if not c.collide:
+				continue
+			var joints := PackedInt32Array()
+			var b: int = c.end
+			while b >= 0:
+				joints.insert(0, b)
+				if b == c.root:
+					break
+				b = skeleton.get_bone_parent(b)
+			guard.chains.append({"joints": joints, "radius": c.radius})
+		guard.capsules = spring_colliders.duplicate()
+		if guard.chains.is_empty():
+			guard.free()
+		else:
+			skeleton.add_child(guard)
+			spring_guard = guard
 	_order()
 	return chains.size()
 
@@ -436,7 +472,7 @@ func _data(key: String, override: Variant) -> Variant:
 
 func _order() -> void:
 	# Keep the modifier stack order regardless of build order.
-	for n in [foot_plan, foot_ik, foot_limit, foot_align, twist, springs, correctives]:
+	for n in [foot_plan, foot_ik, foot_limit, foot_align, twist, springs, spring_guard, correctives]:
 		if n != null and n.get_parent() == skeleton:
 			skeleton.move_child(n, skeleton.get_child_count() - 1)
 

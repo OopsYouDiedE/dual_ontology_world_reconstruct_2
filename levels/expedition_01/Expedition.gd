@@ -1349,28 +1349,34 @@ func walking_feedback(dt:float)->void:
 
 func speed_quiet()->bool:return Input.is_physical_key_pressed(KEY_CTRL) or Input.is_action_pressed("expedition_quiet")
 func setup_hale_animation()->void:
-	var anim:AnimationPlayer=hale.get_meta("animation_player")
-	var tree:=AnimationTree.new();var machine:=AnimationNodeStateMachine.new()
-	var states: Array[StringName]=[&"idle",&"walk",&"run",&"gate_effort",&"watch_plate",&"ward",&"peek"]
-	for clip in states:
-		var node:=AnimationNodeAnimation.new();node.animation=clip;machine.add_node(clip,node)
-	for origin in states:
-		for destination in states:
-			if origin==destination:continue
-			var blend:=AnimationNodeStateMachineTransition.new();blend.xfade_time=.14
-			machine.add_transition(origin,destination,blend)
-	anim.get_parent().add_child(tree);tree.anim_player=tree.get_path_to(anim);tree.tree_root=machine;tree.active=true
-	hale_loco=tree.get("parameters/playback");hale_loco.start(&"idle")
+	var ca := hale.get_meta("character_animator", null) as CharacterAnimator
+	if ca != null:
+		ca.activate()
 func animate_hale(prior:Vector3,dt:float)->void:
 	var d:=hale.position-prior;d.y=0;var speed:=d.length()/maxf(dt,.00001)
 	hale_speed=lerpf(hale_speed,speed,1.-exp(-10.*dt))
 	var pushing:=hale_gate_attempt and hale.position.distance_to(hale_gate_target)<.025
-	var clip:=&"gate_effort" if pushing else archive.pose if archive.pose!=&"" else &"run" if hale_speed>4.8 else &"walk" if hale_speed>.18 else &"idle"
-	if hale_clip!=clip:hale_loco.travel(clip);hale_clip=clip
+	var ca := hale.get_meta("character_animator", null) as CharacterAnimator
+	if ca != null:
+		ca.drive_locomotion(0.0 if pushing else hale_speed, dt)
+		if pushing:
+			ca.set_pose(&"gate_effort")
+		elif archive.pose != &"":
+			ca.set_pose(archive.pose)
+		else:
+			ca.clear_pose()
+		if archive.gaze != Vector3.ZERO:
+			ca.set_look_target(archive.gaze)
+		elif hale_speed < 0.25 and is_instance_valid(walker) and hale.position.distance_to(walker.position) < 6.0:
+			ca.set_look_target(walker.position + Vector3(0.0, 1.55, 0.0))
+		else:
+			ca.clear_look_target()
+		hale_clip = ca.current_clip()
 	var target_yaw:=hale.rotation.y
 	if hale_face_motion and speed>HALE_FACE_SPEED and hale_speed>HALE_FACE_SPEED and not pushing and archive.pose==&"" and archive.gaze==Vector3.ZERO:
 		target_yaw=atan2(d.x,d.z)
-	hale.rotation.y=rotate_toward(hale_yaw_before_step,target_yaw,HALE_TURN_RATE*dt)
+	var yaw_diff:=angle_difference(hale_yaw_before_step,target_yaw)
+	hale.rotation.y=wrapf(hale_yaw_before_step+clampf(yaw_diff,-HALE_TURN_RATE*dt,HALE_TURN_RATE*dt),-PI,PI)
 func line_once(id:String,text:String)->void:
 	if cues.has(id):return
 	# Only mark delivered when Hale is actually in earshot so rushing ahead
@@ -1471,7 +1477,7 @@ func advance_hale(dt:float)->void:
 			if north_pause==0.:show_line("post",R18n.pick("行，这次信你。我上北窗，亮灯你就迈步。","Alright, I'm with you. Taking the north window—cross when my lantern lights."))
 			return
 		if command_path.is_empty():
-			posting=false;holding=true;hale.rotation.y=0.
+			posting=false;holding=true;hale.rotation.y=lerp_angle(hale.rotation.y,0.,1.-exp(-8.*dt))
 			announce_north_ready()
 			return
 		var budget:=9.6*dt
@@ -1480,7 +1486,7 @@ func advance_hale(dt:float)->void:
 			hale.position=hale.position.move_toward(command_path[0],budget);budget-=distance
 			if budget>=0.:command_path.remove_at(0)
 	elif holding:
-		hale.rotation.y=0.
+		hale.rotation.y=lerp_angle(hale.rotation.y,0.,1.-exp(-6.*dt))
 	else:
 		# Q 的留守令：Hale 原地驻守并面向玩家；离得太远会自己归队。
 		if hale_hold:

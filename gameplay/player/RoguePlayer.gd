@@ -25,6 +25,7 @@ const FP_BASE_FOV := Stage.BASE_FOV
 var first_person := false
 var first_person_fov := FP_BASE_FOV
 var _animation: AnimationPlayer
+var _char_anim: CharacterAnimator
 var _controls := true
 var _yaw := DEFAULT_YAW
 var _pitch := DEFAULT_PITCH
@@ -52,6 +53,7 @@ func _ready() -> void:
 	_visual.visible = not first_person
 	if not first_person and Visual.attach(_visual, "detective"):
 		_animation = _visual.get_meta("animation_player", null) as AnimationPlayer
+		_char_anim = _visual.get_meta("character_animator", null) as CharacterAnimator
 		if _animation != null:
 			_animation.animation_finished.connect(_on_animation_finished)
 	if _animation == null and not first_person:
@@ -77,7 +79,9 @@ func spawn_at(world_feet: Vector3, yaw: float = NAN, pitch: float = NAN) -> void
 	velocity = Vector3.ZERO
 	_visual.rotation.y = _yaw + PI
 	_action = &""
-	_play_loop(&"idle")
+	if _char_anim != null:
+		_char_anim.clear_pose()
+		_char_anim.drive_locomotion(0.0, 0.016)
 	reset_physics_interpolation()
 	_distance_smooth = _distance
 	_camera_range = _distance
@@ -142,23 +146,32 @@ func play_action(clip: StringName = &"interact") -> bool:
 	if _animation.get_animation(clip).loop_mode != Animation.LOOP_NONE:
 		return false
 	_action = clip
-	_animation.stop(true)
-	_animation.play(clip, 0.10)
+	if _char_anim != null:
+		_char_anim.play_gesture(clip)
+	else:
+		_animation.stop(true)
+		_animation.play(clip, 0.10)
 	return true
 
 func snapshot() -> Dictionary:
+	var cur_anim := ""
+	if _char_anim != null:
+		cur_anim = str(_char_anim.current_clip())
+	elif _animation != null:
+		cur_anim = _animation.current_animation
 	return {
 		"position": global_position, "velocity": velocity, "grounded": is_on_floor(),
 		"yaw": _yaw, "pitch": _pitch, "camera_distance": 0.0 if first_person else _camera_range,
-		"animation": _animation.current_animation if _animation != null else "",
+		"animation": cur_anim,
 		"rig": _visual.get_meta("model_source", ""), "controls": _controls,
 	}
 
 func _physics_process(delta: float) -> void:
+	if _action != &"" and _char_anim != null and not _char_anim.is_gesture_active():
+		_action = &""
 	var direction := Vector3.ZERO
 	var sprint := false
 	if _controls:
-		# Q/R orbit the third-person camera only; first person turns with the mouse, as in the expedition.
 		if not first_person:
 			_yaw = wrapf(_yaw + Input.get_axis("rogue_orbit_left", "rogue_orbit_right") * delta * 1.8, -PI, PI)
 		if _action == &"":
@@ -192,18 +205,13 @@ func _physics_process(delta: float) -> void:
 		_stride = fmod(_stride + actual.length() * delta / step_len, 1.0)
 	if not direction.is_zero_approx():
 		_visual.rotation.y = lerp_angle(_visual.rotation.y, atan2(direction.x, direction.z), Feel.exp_damp(14.0, delta))
-	if _action == &"":
-		_play_loop((&"run" if sprint else &"walk") if actual.length_squared() > 0.02 else &"idle")
+	if _char_anim != null and not first_person:
+		_char_anim.drive_locomotion(actual.length() if _action == &"" else 0.0, delta)
 	_update_camera(delta)
-
-func _play_loop(clip: StringName) -> void:
-	if _animation != null and _animation.current_animation != clip:
-		_animation.play(clip, 0.16)
 
 func _on_animation_finished(clip: StringName) -> void:
 	if clip == _action:
 		_action = &""
-		_play_loop(&"idle")
 
 func _update_camera(delta: float) -> void:
 	_apply_look(delta)

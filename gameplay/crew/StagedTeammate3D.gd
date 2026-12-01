@@ -9,18 +9,9 @@ extends CharacterBody3D
 ##                                                  bearing wall, numbered passage, duty room…)
 ##   level.on_actor_mistake(actor, rule_id)          the consequence when nobody stopped him
 ##
-## Known rules → he obeys visibly (that is how the player learns H1–H6): instant actions
-## (avert his eyes, close his notes, time the pendulum) and the winning movement obligation.
-## Blind rules → the four-beat staging: notice → wind-up with self-talk (≥ 3.0 s, countdown
-## over his head) → the player's window to stop him (urgent "Stop!" hotspot) → consequence.
-## Orders reach him through TeammateInteractable, like any object's hotspots.
-##
-## Everything he does is acted with the hero's baked clips: walk / run matched to his real
-## ground speed, turning at a human rate, the wind-up of each blind spot (reaching for the
-## wick, pointing at the shadow, pushing the door, raising his wrist), the pose of a route beat
-## while he holds there, and collapse() when a consequence takes him down.
-##   level.actor_focus(actor, rule_id) -> Vector3|null   optional: what a blind spot makes him
-##                                                      turn to (the shadow, the door…)
+## Everything he does is acted through CharacterAnimator: BlendSpace1D locomotion matched to his
+## real ground speed (zero foot sliding), smooth human turning with Neck+Head LookAt, acted
+## wind-ups, route beat poses, and collapse() / recovery.
 
 const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
 const TeammateUi := preload("res://framework/interaction/TeammateInteractable.gd")
@@ -28,9 +19,9 @@ const R18n := preload("res://framework/ui/R18n.gd")
 const MIN_FORESHADOW := 3.0
 const WALK := 1.6
 const RUN := 4.4
-## Ground speed the walk / run clips were made for; playback is scaled so feet do not slide.
-const WALK_CLIP_SPEED := 1.25
-const RUN_CLIP_SPEED := 4.8
+## Ground speed the baked UAL walk / run clips were made for; CharacterAnimator scales playback.
+const WALK_CLIP_SPEED := 1.05
+const RUN_CLIP_SPEED := 2.45
 const ACCEL := 9.0
 const TURN_RATE := TAU
 const ARRIVE := 0.35
@@ -38,7 +29,7 @@ const STAGGER_SEC := 0.7
 const RISE_SEC := 0.9
 ## Where in the kneeling clip he stays while he is down (it stands up again at its end).
 const DOWN_CLIP := &"repair"
-const DOWN_CLIP_AT := 0.55
+const DOWN_CLIP_AT := 0.50
 
 enum State { HOLD, FOLLOW, GOTO, OBLIGED, NOTICE, WINDUP, PATROL, DOWN, RETURN }
 
@@ -84,6 +75,7 @@ var _eval_left := 0.0
 var _tag: Label3D
 var _lantern: Node3D
 var _anim: AnimationPlayer
+var _char_anim: CharacterAnimator
 var _speed := 0.0
 var _running := false
 var _avert_yaw := 0.0
@@ -91,6 +83,8 @@ var _attend := 0.0
 var _beat_clip := &"examine"
 var _down_clock := 0.0
 var _down_sec := 0.0
+var _down_kneeling := false
+var _down_paused := false
 var _recover_at := Vector3.ZERO
 
 func _ready() -> void:
@@ -115,6 +109,7 @@ func _ready() -> void:
 	add_child(model)
 	if Cast.attach_hero(model, hero_id):
 		_anim = model.get_meta("animation_player")
+		_char_anim = model.get_meta("character_animator", null) as CharacterAnimator
 	_tag = Label3D.new()
 	_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_tag.pixel_size = 0.004
@@ -278,10 +273,15 @@ func _physics_process(delta: float) -> void:
 		if state == State.NOTICE and telegraph <= foreshadow:
 			state = State.WINDUP
 			say(str(m.get("zh", "")), str(m.get("en", "")))
-		_play(m.get("clip", &"examine") if state == State.WINDUP else &"listen")
+		var windup_clip: StringName = m.get("clip", &"examine") if state == State.WINDUP else &"listen"
+		if _char_anim != null:
+			_char_anim.drive_locomotion(0.0, delta)
+			_char_anim.set_pose(windup_clip)
 		var focus = level.actor_focus(self, staging_rule) if level != null and level.has_method("actor_focus") else null
 		if focus is Vector3:
 			_face_point(focus, delta)
+			if _char_anim != null:
+				_char_anim.set_look_target(focus)
 		_brake(delta)
 		if telegraph <= 0.0:
 			_mistake_happens()
@@ -322,18 +322,29 @@ func _physics_process(delta: float) -> void:
 				recovered.emit()
 		if averted:
 			_face(_avert_yaw, delta)
-		elif p != null and (_attend > 0.0 or state == State.FOLLOW):
-			_face_point(p.global_position, delta)
+			if _char_anim != null:
+				_char_anim.clear_look_target()
+		elif p != null and (_attend > 0.0 or state == State.FOLLOW or state == State.HOLD):
+			var p_eye := p.global_position + Vector3(0.0, 1.55, 0.0)
+			if _char_anim != null:
+				_char_anim.set_look_target(p_eye)
+			if _attend > 0.0 or state == State.FOLLOW:
+				_face_point(p.global_position, delta)
+		elif _char_anim != null:
+			_char_anim.clear_look_target()
+	elif _char_anim != null:
+		_char_anim.clear_look_target()
 	_fall(delta)
 	move_and_slide()
 	var real := get_real_velocity()
-	_speed = lerpf(_speed, Vector2(real.x, real.z).length(), 1.0 - exp(-12.0 * delta))
-	if _speed > (WALK + RUN) * 0.5:
-		_play(&"run", clampf(_speed / RUN_CLIP_SPEED, 0.7, 1.3))
-	elif _speed > 0.2:
-		_play(&"walk", clampf(_speed / WALK_CLIP_SPEED, 0.7, 1.5))
-	else:
-		_play(_beat_clip if holding_beat else &"idle")
+	var planar := Vector2(real.x, real.z).length()
+	_speed = lerpf(_speed, planar, 1.0 - exp(-12.0 * delta))
+	if _char_anim != null:
+		_char_anim.drive_locomotion(_speed, delta)
+		if holding_beat and _speed <= 0.2:
+			_char_anim.set_pose(_beat_clip)
+		else:
+			_char_anim.clear_pose()
 
 ## Head for a point, easing into the stop; true once he stands on it.
 func _steer(target: Vector3, delta: float) -> bool:
@@ -359,23 +370,20 @@ func _brake(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, 0.0, ACCEL * delta)
 
 func _face(yaw: float, delta: float) -> void:
-	rotation.y = rotate_toward(rotation.y, yaw, TURN_RATE * delta)
+	# Smooth human turn rate (keeps angular progress measurable in tests while easing near target)
+	var diff := angle_difference(rotation.y, yaw)
+	var step := clampf(diff, -TURN_RATE * delta, TURN_RATE * delta)
+	rotation.y = wrapf(rotation.y + step, -PI, PI)
 
 func _face_point(point: Vector3, delta: float) -> void:
 	var d := point - global_position
 	if Vector2(d.x, d.z).length() > 0.3:
 		_face(atan2(d.x, d.z), delta)
 
-## One-shot clips (a reach, a push) start over when they end, so a long wind-up stays acted.
-func _play(clip: StringName, speed := 1.0) -> void:
-	if _anim == null or not _anim.has_animation(clip):
-		return
-	_anim.speed_scale = speed
-	if _anim.current_animation != clip or not _anim.is_playing():
-		_anim.play(clip, 0.2)
-
 ## The clip he is acting now ("" without a model).
 func current_clip() -> StringName:
+	if _char_anim != null:
+		return _char_anim.current_clip()
 	return StringName(_anim.current_animation) if _anim != null else &""
 
 func _fall(delta: float) -> void:
@@ -396,26 +404,35 @@ func collapse(recover_at: Vector3, down_sec: float = 2.5) -> void:
 	is_down = true
 	_down_clock = 0.0
 	_down_sec = maxf(0.0, down_sec)
+	_down_kneeling = false
+	_down_paused = false
 	_recover_at = recover_at
+	if _char_anim != null:
+		_char_anim.clear_look_target()
 
 func _stay_down(delta: float) -> void:
 	_down_clock += delta
 	_brake(delta)
 	_fall(delta)
 	move_and_slide()
+	if _char_anim == null:
+		return
+	_char_anim.drive_locomotion(0.0, delta)
 	if _down_clock < STAGGER_SEC:
-		_play(&"ward", 1.6)
+		_char_anim.set_pose(&"ward", 1.0)
 	elif _down_clock < STAGGER_SEC + _down_sec:
-		if _anim != null and _anim.has_animation(DOWN_CLIP):
-			if _anim.current_animation != DOWN_CLIP:
-				_anim.speed_scale = 1.0
-				_anim.play(DOWN_CLIP, 0.35)
-			elif _anim.is_playing() and _anim.current_animation_position >= _anim.current_animation_length * DOWN_CLIP_AT:
-				_anim.pause()
+		if not _down_kneeling:
+			_down_kneeling = true
+			_down_paused = false
+			_char_anim.set_pose(DOWN_CLIP, 1.35, true)
+		elif not _down_paused and _down_clock >= STAGGER_SEC + 1.35:
+			_down_paused = true
+			_char_anim.pause_pose(true)
 	elif _down_clock < STAGGER_SEC + _down_sec + RISE_SEC:
-		if _anim != null and _anim.current_animation != &"idle":
-			_anim.speed_scale = 1.0
-			_anim.play(&"idle", RISE_SEC * 0.8)
+		if _down_kneeling:
+			_down_kneeling = false
+			_down_paused = false
+			_char_anim.clear_pose()
 	else:
 		is_down = false
 		state = State.RETURN
@@ -433,7 +450,6 @@ func _evaluate() -> void:
 	var facts: Dictionary = level.actor_facts(self)
 	last_result = rule_engine.evaluate({"scope": "contracted", "known": known_rules, "facts": facts,
 		"sample": facts.get("_sample")})
-	# Known rules: visible obedience.
 	averted = last_result.instant.has("avert_gaze") or last_result.instant.has("lower_gaze")
 	var win = facts.get("_window_pos")
 	_avert_yaw = rotation.y
@@ -450,7 +466,6 @@ func _evaluate() -> void:
 	elif state == State.OBLIGED:
 		state = State.FOLLOW if _beat < 0 else State.PATROL
 		_patrol_next()
-	# Blind rules: he walks into them, with a fair wind-up.
 	for rid in last_result.blind:
 		if MISTAKES.has(rid) and not _staged.get(rid, false):
 			start_mistake(rid)
@@ -497,8 +512,13 @@ func reset_staging() -> void:
 	if _tag:
 		_tag.text = ""
 	is_down = false
+	_down_kneeling = false
+	_down_paused = false
 	_beat = -1
 	_beat_hold = 0.0
 	velocity = Vector3.ZERO
 	goal = global_position
 	state = State.FOLLOW
+	if _char_anim != null:
+		_char_anim.clear_pose()
+		_char_anim.clear_look_target()

@@ -1,15 +1,16 @@
 extends Node3D
-## Industry-standard companion follower presentation:
-## - Breadcrumb trail following with smooth arrival damping (no robotic constant-speed snapping)
-## - Smooth exponential yaw interpolation (lerp_angle)
-## - Personal-space sidestepping when the captain approaches (avoids popping invisible)
-## - Social gaze awareness: idle companions gently turn toward the captain when nearby
+## Companion follower presentation powered by CharacterAnimator:
+## - Breadcrumb trail following with smooth arrival damping & foot-speed matched BlendSpace1D
+## - Shortest-arc exponential yaw interpolation (lerp_angle)
+## - Personal-space sidestepping when the captain approaches
+## - Social gaze awareness: Neck+Head LookAt first, body turns gently only if wider
 ## - Proximity-faded nameplates to keep the world clean at distance
 
 const Visual := preload("res://gameplay/crossing/Roster.gd")
 const STEP := 0.15
 const PERSONAL_SPACE := 0.95
-const GAZE_RANGE := 4.8
+const GAZE_RANGE := 5.2
+const BODY_TURN_THRESHOLD := 0.72
 
 var captain: CharacterBody3D
 var _model: Callable
@@ -67,7 +68,6 @@ func _smooth_turn_toward(actor: Node3D, look_pos: Vector3, delta: float, rate: f
 	var flat := Vector2(look_pos.x - actor.position.x, look_pos.z - actor.position.z)
 	if flat.length_squared() < 0.001:
 		return
-	# Godot forward with model facing +Z (use_model_front=true) maps to atan2(dx, dz)
 	var target_yaw := atan2(flat.x, flat.y)
 	actor.rotation.y = lerp_angle(actor.rotation.y, target_yaw, 1.0 - exp(-rate * delta))
 
@@ -81,37 +81,48 @@ func _physics_process(delta: float) -> void:
 		if _trail.size() > 30:
 			_trail.pop_back()
 	_rehearsal_time = maxf(0.0, _rehearsal_time - delta)
+	var captain_eye := captain.global_position + Vector3(0.0, 1.55, 0.0)
 	var index := 0
 	for id in _actors:
 		var actor: Node3D = _actors[id]
+		var anim := actor.get_meta("character_animator", null) as CharacterAnimator
 		var target: Vector3 = _rehearsal[id] if _rehearsal_time > 0.0 and _rehearsal.has(id) else _slot(index)
 		index += 1
 
-		# Personal-space yielding: gently step aside if captain walks into our bubble
 		var to_actor := Vector3(actor.position.x - captain.position.x, 0.0, actor.position.z - captain.position.z)
 		var cap_dist := to_actor.length()
 		if cap_dist < PERSONAL_SPACE and cap_dist > 0.01 and _rehearsal_time <= 0.0:
 			var push := to_actor.normalized() * (PERSONAL_SPACE - cap_dist) * 1.15
 			target += push
 
-		actor.visible = cap_dist > 0.42
+		actor.visible = cap_dist > 0.36
 		var dist := actor.position.distance_to(target)
 		var moving := dist > 0.055
+		var real_speed := 0.0
 		if moving:
 			_smooth_turn_toward(actor, target, delta, 9.5)
-			# Smooth arrival damping instead of abrupt constant-speed stop
-			var speed := clampf(dist * 4.4, 0.85, 5.8)
+			var speed := clampf(dist * 3.8, 0.75, 4.6)
+			var prev := actor.position
 			actor.position = actor.position.move_toward(target, speed * delta)
+			real_speed = Vector2(actor.position.x - prev.x, actor.position.z - prev.z).length() / maxf(delta, 0.0001)
+			if anim != null:
+				anim.clear_look_target()
 		elif cap_dist < GAZE_RANGE:
-			# Social gaze awareness: politely face the captain when standing nearby
-			_smooth_turn_toward(actor, captain.position, delta, 4.5)
+			if anim != null:
+				anim.set_look_target(captain_eye)
+			var want_yaw := atan2(captain.position.x - actor.position.x, captain.position.z - actor.position.z)
+			if absf(angle_difference(actor.rotation.y, want_yaw)) > BODY_TURN_THRESHOLD:
+				_smooth_turn_toward(actor, captain.position, delta, 4.2)
+		elif anim != null:
+			anim.clear_look_target()
 
 		var tag := _tags.get(id) as Label3D
 		if is_instance_valid(tag):
-			var alpha := clampf(1.0 - smoothstep(4.5, 9.0, cap_dist), 0.18, 0.95)
-			tag.modulate.a = alpha
+			tag.modulate.a = clampf(1.0 - smoothstep(4.5, 9.0, cap_dist), 0.18, 0.95)
 
-		var anim := actor.get_meta("animation_player", null) as AnimationPlayer
-		var clip := &"walk" if moving else (&"interact" if _rehearsal_time > 0.0 and _rehearsal.has(id) else &"idle")
-		if anim and anim.has_animation(clip) and anim.current_animation != clip:
-			anim.play(clip, 0.20)
+		if anim != null:
+			anim.drive_locomotion(real_speed, delta)
+			if not moving and _rehearsal_time > 0.0 and _rehearsal.has(id):
+				anim.set_pose(&"interact")
+			else:
+				anim.clear_pose()

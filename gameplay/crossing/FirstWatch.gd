@@ -863,8 +863,17 @@ func _process(dt: float) -> void:
 	if phase == "camp" and is_instance_valid(hall_hale) and is_instance_valid(room_view) and is_instance_valid(room_view._player):
 		var p_pos: Vector3 = room_view._player.position
 		var d := Vector2(p_pos.x - hall_hale.position.x, p_pos.z - hall_hale.position.z)
-		if d.length() < 4.5 and d.length() > 0.35:
-			hall_hale.rotation.y = lerp_angle(hall_hale.rotation.y, atan2(d.x, d.y), 1.0 - exp(-5.0 * dt))
+		var hale_anim := hall_hale.get_meta("character_animator", null) as CharacterAnimator
+		if hale_anim != null:
+			hale_anim.drive_locomotion(0.0, dt)
+		if d.length() < 5.0 and d.length() > 0.35:
+			if hale_anim != null:
+				hale_anim.set_look_target(p_pos + Vector3(0.0, 1.55, 0.0))
+			var want_yaw := atan2(d.x, d.y)
+			if absf(angle_difference(hall_hale.rotation.y, want_yaw)) > 0.72:
+				hall_hale.rotation.y = lerp_angle(hall_hale.rotation.y, want_yaw, 1.0 - exp(-3.8 * dt))
+		elif hale_anim != null:
+			hale_anim.clear_look_target()
 	if phase != "camp" or not is_instance_valid(camp_actors):
 		return
 	crew.rest(dt)
@@ -1113,10 +1122,14 @@ func _story_interact(target: String) -> void:
 	_story.interact(target)
 
 func _hale_gesture() -> void:
-	if is_instance_valid(hall_hale) and hall_hale.has_meta("animation_player"):
-		var ap := hall_hale.get_meta("animation_player") as AnimationPlayer
-		if ap != null and ap.has_animation(&"signal"):
-			ap.play(&"signal", 0.25)
+	if is_instance_valid(hall_hale):
+		var hale_anim := hall_hale.get_meta("character_animator", null) as CharacterAnimator
+		if hale_anim != null:
+			hale_anim.play_gesture(&"talk", 2.9)
+		elif hall_hale.has_meta("animation_player"):
+			var ap := hall_hale.get_meta("animation_player") as AnimationPlayer
+			if ap != null and ap.has_animation(&"signal"):
+				ap.play(&"signal", 0.25)
 
 var _door_blocked := false
 ## Scene time (story.scene_s) of Hale's last bar at the door. He stands in the door frame while

@@ -252,5 +252,18 @@ func _initialize() -> void:
 	named.choose("ask_who")
 	check(ids(named.fire("event", "door_try")) == ["door_brief_named", "door_brief_named_more"], "already named: the brief skips the introduction")
 
+		# ── H: DSL static checks, COOLDOWN, STOP, VAR PERSIST & plan_event ──
+	var bad_types := StoryDslCompiler.compile("SCENE s S | S\nOBJECT o O | O\nVAR PERSIST o.flag bool false f\nIN s\nCUE a\nON tick\nDO o.flag += 1\nCUE b\nON after c\nDO o.flag = true\nCUE c\nON after b\nDO o.flag = false")
+	check(not bad_types.ok() and Array(bad_types.errors).any(func(err): return "bool" in err) and Array(bad_types.errors).any(func(err): return "cycle" in err), "compiler rejects bool += and ON after cycles (%s)" % str(bad_types.errors))
+	var cd_eng := StoryEngine.from_source("SCENE s S | S\nCLOCK 03:38 10\nOBJECT o O | O\nVAR PERSIST o.p num 0 0..9 p\nTRIGGER interact x x\nIN s\nCUE c1\nON interact x\nPRIORITY 5\nREPEAT\nCOOLDOWN 3.0\nSTOP\nBY thought\nDO o.p += 1\nZH 一\nEN one\nCUE c2\nON interact x\nPRIORITY 1\nREPEAT\nBY thought\nZH 二\nEN two")
+	cd_eng.load_scene("s", true)
+	check(cd_eng.book.ok() and bool(cd_eng.book.vars["o.p"].persist), "VAR PERSIST, COOLDOWN and STOP compile cleanly")
+	check(cd_eng.plan_event("interact", "x").spoken_id == "c1", "plan_event previews c1 with zero side effects")
+	check(float(cd_eng.get_var("o.p")) == 0.0, "plan_event does not mutate state")
+	check(ids(cd_eng.fire("interact", "x")) == ["c1"], "STOP barrier blocks lower-priority cue c2")
+	check(ids(cd_eng.fire("interact", "x")) == ["c2"], "COOLDOWN suppresses c1 within 3s so c2 runs")
+	cd_eng.tick(3.5, false, 0.0)
+	check(ids(cd_eng.fire("interact", "x")) == ["c1"], "after 3.5s COOLDOWN expires and c1 runs again")
+
 	print("STORY_SCRIPT_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

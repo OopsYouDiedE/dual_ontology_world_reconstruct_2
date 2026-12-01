@@ -100,11 +100,11 @@ var a_reason:=""
 
 func a_hint()->String:
 	if a_state=="blackout":
-		return R18n.pick("契约A · 板面熄灭 %.1fs","Contract A · Plate blackout %.1fs")%maxf(0.,a_blackout)
+		return R18n.pick("视线稳态 · 板面熄灭 %.1fs","Gaze hold · Plate blackout %.1fs")%maxf(0.,a_blackout)
 	if a_state=="overlap":
 		if a_role==Seer.PLAYER:
-			return R18n.pick("契约A · 你先看见 → 移开视线 %.1fs","Contract A · You saw first → Look away %.1fs")%maxf(0.,A_GRACE-a_timer)
-		return R18n.pick("契约A · 你在后 → 继续注视 %.1fs","Contract A · You saw second → Hold gaze %.1fs")%maxf(0.,A_HOLD-a_hold)
+			return R18n.pick("视线稳态 · 你先看见 → 移开视线 %.1fs","Gaze hold · You saw first → Look away %.1fs")%maxf(0.,A_GRACE-a_timer)
+		return R18n.pick("视线稳态 · 你在后 → 继续注视 %.1fs","Gaze hold · You saw second → Hold gaze %.1fs")%maxf(0.,A_HOLD-a_hold)
 	return ""
 
 func a_line()->String:
@@ -141,9 +141,9 @@ func b_pardon()->bool:
 func b_beads()->int:return b_steps
 func b_hint()->String:
 	if b_remembered:
-		return R18n.pick("契约B · 井底已经记住你（投出节拍器可赎回）","Contract B · The shaft remembers you (throw metronome to pardon)")
+		return R18n.pick("铁网回声 · 井底已经记住你（投出节拍器可引开）","Iron echo · The shaft remembers you (throw metronome to distract)")
 	if b_steps>0:
-		return R18n.pick("契约B · 铁网呼唤 %d/%d","Contract B · Iron calls %d/%d")%[b_calls*B_CALLS+b_steps,B_CALLS*B_CALLS]
+		return R18n.pick("铁网回声 · 脚步计数 %d/%d","Iron echo · Step count %d/%d")%[b_calls*B_CALLS+b_steps,B_CALLS*B_CALLS]
 	return ""
 
 func b_line(has_metronome_or_level: Variant = false)->String:
@@ -160,13 +160,13 @@ func b_line(has_metronome_or_level: Variant = false)->String:
 static func manual_pages(annotated:bool,sound_read:=false,light_read:=false)->Array[String]:
 	var pages:Array[String]=[]
 	if R18n.is_en():
-		var first_en:="[b]Caisson Watch Log[/b]  01 / 05\n\nNight handover: the caisson is sealed, and amber-plate records remain in the Archive Wing. Verify on arrival.\n\nSomeone ran across the iron grate last night. The moment the footsteps stopped, an impact rang from below."
+		var first_en:="[b]North Shaft Watch Log[/b]  01 / 05\n\nNight handover: the north shaft is sealed, and amber-plate records remain in the Archive Wing. Verify on arrival.\n\nSomeone ran across the iron grate last night. The moment the footsteps stopped, an impact rang from below."
 		if annotated:first_en+="\n\n[color=#862f25]Field Note  Watching through glass still counts. With only one pair of eyes on it, the amber ripples settle.[/color]"
 		pages.append(first_en)
 		pages.append("[b]Observation Window Handover[/b]  02 / 05\n\nEnd of night watch: my pencil rolled off the sill. I stooped to pick it up as my partner called out. When I looked back, only darkness lay beyond the glass.\n\nBring a dry cloth on morning shift—fingerprints smear the glare.")
-		pages.append("[b]Iron-Grate Patrol Note[/b]  03 / 05\n\nThe oil bearer sprinted across the catwalk; the iron grate drowned out my call. After he froze at the rail, scraping kept climbing the caisson wall below.\n\nThe oil tin sits by the mouth. No answer on the span. Going back for help.")
-		pages.append("[b]Duty Dispatch[/b]  04 / 05\n\nAfter last night's seal, the spare core remains on the far side. Stabilizer orders: recover the core and return it to Anchor Hall.\n\nLog both lamp oil and headcount at handover.")
-		var insc_en:="[b]Caisson Inscriptions[/b]  05 / 05"
+		pages.append("[b]Iron-Grate Patrol Note[/b]  03 / 05\n\nThe oil bearer sprinted across the catwalk; the iron grate drowned out my call. After he froze at the rail, scraping kept climbing the shaft wall below.\n\nThe oil tin sits by the mouth. No answer on the span. Going back for help.")
+		pages.append("[b]Duty Dispatch[/b]  04 / 05\n\nAfter last night's seal, the sealed calibration unit remains on the far side. Duty orders: recover the unit and bring it back to the Public Hall.\n\nLog both lamp oil and headcount at handover.")
+		var insc_en:="[b]Shaft Inscriptions[/b]  05 / 05"
 		if sound_read:insc_en+="\n\n[color=#862f25]Unison Rule[/color]\nThe shaft counts sounds, not heads. Two overlapping footsteps read as prey—one walks while the other listens."
 		if light_read:insc_en+="\n\n[color=#862f25]Single-Lamp Rule[/color]\nOnly one flame may burn in the shaft. Two crackling wicks sound like two walkers."
 		if not sound_read and not light_read:insc_en+="\n\nBlank page awaiting transcription."
@@ -177,7 +177,7 @@ static func manual_pages(annotated:bool,sound_read:=false,light_read:=false)->Ar
 	pages.append(first)
 	pages.append("[b]观察窗交班记录[/b]　02 / 05\n\n夜班末，窗台上的铅笔滚到了地上。我弯腰去捡，身后的同事喊了一声。我再抬头时，玻璃外只剩一片暗色。\n\n早班来时请带块干布。窗上都是手印，迎着灯看不清。")
 	pages.append("[b]铁网巡夜记录[/b]　03 / 05\n\n送油的人跑过栈桥，铁网响得盖住了我的喊声。他在栏杆边站住后，下面还响了一阵，像有什么蹭着井壁往上爬。\n\n油壶搁在入口，桥上没人应声。我先回去叫人。")
-	pages.append("[b]出勤备忘[/b]　04 / 05\n\n昨夜封井后，备用源核仍留在对岸。稳压室向井区发出调拨令：回收源核，交回锚定厅。\n\n交班时清点灯油与人员，两项都要记在册上。")
+	pages.append("[b]出勤备忘[/b]　04 / 05\n\n昨夜封井后，封存校准件仍留在对岸。值班室留下条子：取回校准件，带回公共大厅核对。\n\n交班时清点灯油与人员，两项都要记在册上。")
 	var inscriptions:="[b]井区刻文抄本[/b]　05 / 05"
 	if sound_read:inscriptions+="\n\n[color=#862f25]同声律[/color]\n井底只数声音。两个人的脚步叠在一起，它会当成一顿饭。一个人走，另一个站着听。"
 	if light_read:inscriptions+="\n\n[color=#862f25]独灯律[/color]\n井里只许点一盏灯。两盏灯芯一起爆响，井底会听成两个人的脚步。"
@@ -188,24 +188,24 @@ static func manual_pages(annotated:bool,sound_read:=false,light_read:=false)->Ar
 static func region_card(id:String)->Dictionary:
 	if R18n.is_en():
 		match id:
-			"arcade":return {"title":"A1 · Immersion Arcade","rule":"Contract B · Iron steps carry to the shaft","note":"Stone here is quiet, but learn your stride before the well."}
-			"niche":return {"title":"A2 · Quiet Niche","rule":"Contract B · Stillness pays","note":"The oil tin lifts only from a stopped stance."}
-			"archive":return {"title":"B1 / B2 · Archive Wing","rule":"Contract A · Solo gaze holds","note":"Observation through glass counts as a live gaze."}
-			"trial":return {"title":"B3 · Trial Chamber","rule":"Contract A · First seer breaks away","note":"The clause line under the reticle tracks gaze order."}
-			"pump":return {"title":"B6 · Pump Room","rule":"Contract B · Early release wakes the shaft","note":"Skipping the control room costs one loud call."}
-			"release":return {"title":"B5 · Master Control","rule":"Contract A · Gate release preserves gaze","note":"Reset the brass isolating lever here."}
-			"shaft":return {"title":"C1 · Source Caisson","rule":"Contracts A + B active together","note":"Mind your gaze on the span and your steps on iron."}
-			"underdeck":return {"title":"C2 · Underdeck Ring","rule":"Contract B · No gaze plate below","note":"Only footsteps are counted along the lower ring."}
+			"arcade":return {"title":"A1 · Immersion Arcade","rule":"Iron echo · Heavy steps carry to the shaft","note":"Stone here is quiet, but learn your stride before the well."}
+			"niche":return {"title":"A2 · Quiet Niche","rule":"Iron echo · Stillness pays","note":"The oil tin lifts only from a stopped stance."}
+			"archive":return {"title":"B1 / B2 · Archive Wing","rule":"Gaze hold · Solo gaze stays steady","note":"Observation through glass counts as a live gaze."}
+			"trial":return {"title":"B3 · Trial Chamber","rule":"Gaze hold · First seer breaks away","note":"The status line under the reticle tracks gaze order."}
+			"pump":return {"title":"B6 · Pump Room","rule":"Iron echo · Early release wakes the shaft","note":"Skipping the control room costs one loud call."}
+			"release":return {"title":"B5 · Master Control","rule":"Gaze hold · Gate release preserves gaze","note":"Reset the brass isolating lever here."}
+			"shaft":return {"title":"C1 · Deep Shaft","rule":"Gaze hold + iron echo both active","note":"Mind your gaze on the span and your steps on iron."}
+			"underdeck":return {"title":"C2 · Underdeck Ring","rule":"Iron echo · No gaze plate below","note":"Only footsteps are counted along the lower ring."}
 			"return":return {"title":"C5 · Service Gallery","rule":"——","note":"The shaft cannot hear you inside this corridor."}
 		return {}
 	match id:
-		"arcade":return {"title":"A1 沉浸长廊","rule":"契约B · 铁网步声直通井底","note":"长廊石面安静，但学跑的地方在这里。"}
-		"niche":return {"title":"A2 侧龛","rule":"契约B · 静步成契","note":"龛内的灯油只奖给不用跑的人。"}
-		"archive":return {"title":"B1 / B2 档案翼","rule":"契约A · 单人注视优先","note":"隔窗也算目击，登记在册。"}
-		"trial":return {"title":"B3 试验区","rule":"契约A · 先看见者先移开","note":"准星旁的契约行说明此刻你是谁。"}
-		"pump":return {"title":"B6 泵房","rule":"契约B · 合闸会吵醒井底","note":"省掉总控室，就要换一次呼唤。"}
-		"release":return {"title":"B5 总控室","rule":"契约A · 通闸不改视线","note":"黄铜总闸在此复位。"}
-		"shaft":return {"title":"C1 源井","rule":"契约A + B 同时生效","note":"桥面看视线，脚下数呼唤。"}
-		"underdeck":return {"title":"C2 桥下检修道","rule":"契约B · 板面不会看见你","note":"没有视线审判，只有脚步的账。"}
+		"arcade":return {"title":"A1 沉浸长廊","rule":"铁网回声 · 脚步声直通井底","note":"长廊石面安静，进井前先收住脚步。"}
+		"niche":return {"title":"A2 侧龛","rule":"铁网回声 · 静步取物","note":"龛内的灯油只在站稳时取下。"}
+		"archive":return {"title":"B1 / B2 档案翼","rule":"视线稳态 · 单人注视优先","note":"隔窗也算目击，已记入随身笔记。"}
+		"trial":return {"title":"B3 试验区","rule":"视线稳态 · 先看见者先移开","note":"准星下方提示此刻的注视顺序。"}
+		"pump":return {"title":"B6 泵房","rule":"铁网回声 · 强行合闸会惊动井底","note":"绕开总控室会多响一次。"}
+		"release":return {"title":"B5 总控室","rule":"视线稳态 · 通闸不改视线","note":"黄铜总闸在此复位。"}
+		"shaft":return {"title":"C1 深井","rule":"视线稳态 + 铁网回声同时生效","note":"桥面顾视线，脚下控步声。"}
+		"underdeck":return {"title":"C2 桥下检修道","rule":"铁网回声 · 板面看不到下方","note":"桥下没有板面视线，只数脚步声。"}
 		"return":return {"title":"C5 检修回廊","rule":"——","note":"井底听不见这一段。"}
 	return {}

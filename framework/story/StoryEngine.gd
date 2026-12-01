@@ -31,6 +31,7 @@ var state: StoryState
 var clock_running := true
 ## The last posts, newest last (debug and tests).
 var log: Array = []
+var _cooldown_until: Dictionary = {}
 
 static func from_source(source: String) -> StoryEngine:
 	var e := StoryEngine.new()
@@ -52,6 +53,7 @@ func load_scene(scene_id: String, reset := true) -> void:
 	state.set_var("story.scene_s", 0.0)
 	state.set_var("story.quiet_s", 99.0)
 	log.clear()
+	_cooldown_until.clear()
 	changed.emit()
 
 func seconds_per_minute() -> float:
@@ -110,14 +112,20 @@ func fire(kind: String, target := "", busy := false) -> Array:
 	_trigger = (kind + " " + target).strip_edges()
 	var cands := candidates(kind, target)
 	var ran_silent := false
+	var stopped := false
 	var spoken: StoryCue = null
 	for c in cands:
 		if c.silent():
 			_play(c, out, 0)
 			ran_silent = true
+			if c.stop_chain:
+				stopped = true
+				break
 		elif spoken == null and not (busy and _passive):
 			spoken = c
-	if not (busy and _passive):
+			if c.stop_chain:
+				break
+	if not stopped and not (busy and _passive):
 		if ran_silent:
 			spoken = null
 			for c in candidates(kind, target):
@@ -156,7 +164,29 @@ func force(cue_id: String) -> Array:
 	return out
 
 func _playable(c: StoryCue) -> bool:
-	return (c.repeat or not state.fired.has(c.id)) and c.holds(state)
+	if not (c.repeat or not state.fired.has(c.id)):
+		return false
+	if c.cooldown_s > 0.0 and float(state.get_var("story.scene_s")) < float(_cooldown_until.get(c.id, -1.0)):
+		return false
+	return c.holds(state)
+
+## Zero-side-effect preview of what fire(kind, target, busy) would choose right now.
+func plan_event(kind: String, target := "", busy := false) -> Dictionary:
+	var cands := candidates(kind, target)
+	var silent_ids: Array = []
+	var spoken_cue: StoryCue = null
+	var is_passive := passive_kind(kind)
+	for c in cands:
+		if c.silent():
+			silent_ids.append(c.id)
+			if c.stop_chain:
+				break
+		elif spoken_cue == null and not (busy and is_passive):
+			spoken_cue = c
+			if c.stop_chain:
+				break
+	return {"kind": kind, "target": target, "silent_ids": silent_ids,
+		"spoken_id": spoken_cue.id if spoken_cue != null else "", "playable": not silent_ids.is_empty() or spoken_cue != null}
 
 static func _better(a: StoryCue, b: StoryCue) -> bool:
 	if a.priority != b.priority:
@@ -166,6 +196,8 @@ static func _better(a: StoryCue, b: StoryCue) -> bool:
 func _play(c: StoryCue, out: Array, depth: int) -> void:
 	var first := not state.fired.has(c.id)
 	state.fired[c.id] = true
+	if c.cooldown_s > 0.0:
+		_cooldown_until[c.id] = float(state.get_var("story.scene_s")) + c.cooldown_s
 	var undo: Array = []
 	for e in c.effects:
 		var cur = state.get_var(e.key)

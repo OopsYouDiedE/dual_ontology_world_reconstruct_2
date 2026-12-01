@@ -352,8 +352,22 @@ func _read_guide() -> void:
 		R18n.pick("夜间值守外勤守则", "Night watch field manual"),
 		R18n.pick("学院印务  /  象牙版  /  第 04 号", "ACADEMY PRESS  /  IVORY  /  No. 04")
 	)
-	for line in Rooms.ivory_lines():
-		_label(line)
+	if not first_returned:
+		var general_rules: Array[String] = [
+			R18n.pick("01 地雾：地面白雾站立无视，勿裸手触碰或俯身靠近；没过鞋面立刻前往高处。", "01 Floor Mist: Ignore low mist while standing; never touch bare-handed or stoop. Climb high if it passes your shoes."),
+			R18n.pick("02 高精度仪器：无外力损坏，不可能工作异常。", "02 Precision Instruments: Undamaged precision instruments cannot malfunction on their own."),
+			R18n.pick("03 重复走廊：门牌与陈设与刚走过一段完全相同时，立刻原路退回一段至明确编号通道。", "03 Repeating Corridor: If signage and furnishings repeat the last stretch, step back one segment immediately."),
+			R18n.pick("04 提灯焰色：无风室焰苗倒向一侧或变苍白时，勿调大灯芯，立刻盖灭提灯并暗适应后撤离。", "04 Lantern Flame: In still air, if the flame leans or turns pale, do not turn up the wick—douse it and withdraw."),
+			R18n.pick("05 多余的影子：提灯行进时影数多于在场人数，勿回头、急跑或久停，保持步速走过下一处常明壁灯。", "05 Extra Shadow: If shadows outnumber people, do not turn back, sprint, or halt—walk steadily past the next wall sconce."),
+			R18n.pick("06 玻璃倒影：廊窗或室内玻璃倒影慢半拍或映出不存在之人，勿继续观察任何玻璃，立刻退出房间。", "06 Glass Reflection: If a reflection lags or shows someone absent, look away from all glass and leave at once."),
+			R18n.pick("07 自开的门：亲手关紧的防风铜闩门悄然敞开，勿再穿过，改道绕行。", "07 Self-Opening Door: If a latched brass door stands open by itself, do not pass through—detour."),
+			R18n.pick("08 挂钟同停：连续两房挂钟停在同一刻度且滴答静音，勿核对怀表，退回走动区域或静候整点校准。", "08 Stopped Clocks: If two rooms' clocks stop on the same mark in silence, do not check your watch—retreat or wait for the hour."),
+		]
+		for line in general_rules:
+			_label(line, 14)
+	else:
+		for line in Rooms.ivory_lines():
+			_label(line)
 	for id in party:
 		var edition := _protocol(id)
 		var ed_disp := Cast.edition_localized(edition, R18n.is_en())

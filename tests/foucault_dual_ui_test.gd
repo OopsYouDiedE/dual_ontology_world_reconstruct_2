@@ -141,9 +141,8 @@ func run() -> void:
 		"Three E presses at the bottom passes complete the timing in-world without popup modal (measured=%s, sec=%.1f)" % [str(game.pendulum_measured), game.pendulum_measured_sec])
 
 	# Verify Field Manual localization in Chinese (default) and English (F8)
-	game._story_interact("rules")  # the manual opens once the bedside copy has been read
+	game._story_interact("rules")  # taking the bedside copy opens the manual at once, on the eight rules
 	await frames(2)
-	await send_key(KEY_TAB)
 	var zh_texts := PackedStringArray()
 	for child in game._hud.sheet.get_children():
 		if child is Label:
@@ -151,6 +150,13 @@ func run() -> void:
 	var zh_joined := "\n".join(zh_texts)
 	check(game.modal == "guide" and "夜间值守外勤守则" in zh_joined and not ("Night watch field manual" in zh_joined),
 		"Field Manual renders in Chinese when locale is zh")
+	var rule_lines := 0
+	for t in zh_texts:
+		for n in 8:
+			if t.begins_with("0%d / " % (n + 1)):
+				rule_lines += 1
+	check(rule_lines == 8 and "夜里地面飘起白雾" in zh_joined and "挂钟" in zh_joined and not ("传声筒" in zh_joined),
+		"taking the rules copy opens the manual on the eight new rules, not the old four (%d numbered lines)" % rule_lines)
 	await send_key(KEY_F8)
 	var en_texts := PackedStringArray()
 	for child in game._hud.sheet.get_children():

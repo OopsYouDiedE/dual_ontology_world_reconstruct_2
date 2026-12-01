@@ -14,10 +14,10 @@ from pathlib import Path
 
 ACT = {
     "event": {"wake": "醒来", "door_try": "推北门", "timing_fail": "测摆没按准", "timing_success": "测满三拍"},
-    "interact": {"hale": "和那人说话", "lamp": "拿起床头灯", "log": "翻值班书案", "neighbor_bed": "伸手摸隔壁的床",
+    "interact": {"hale": "和那人说话", "lamp": "拿起提灯", "log": "翻值班书案", "neighbor_bed": "伸手摸隔壁的床",
                  "north_gate": "查看北门", "pendulum": "到傅科摆前", "rules": "翻开守则", "watch": "拿起怀表",
                  "watch_check": "看怀表"},
-    "gaze": {"beds": "看那排床", "desk": "看值班书案", "high_window": "望向高窗", "lamp": "看床头灯",
+    "gaze": {"beds": "看那排床", "desk": "看值班书案", "high_window": "望向高窗", "lamp": "看提灯",
              "neighbor_bed": "看隔壁的床", "north_gate": "看北门", "pendulum": "看傅科摆", "pendulum_far": "远远看见傅科摆",
              "refectory": "看餐厅长桌", "rules": "看守则", "stool": "看床头柜", "vault": "抬头看拱顶",
              "vault_pivot": "抬头看摆锤悬点"},
@@ -39,7 +39,7 @@ def story(data: dict) -> str:
     shown = {(p["id"], round(float(p["t"]), 2)): bool(p.get("shown")) for p in data.get("posts", [])}
     labels: dict[str, str] = {}
     for e in data.get("entries", []):
-        if e.get("kind") == "shown" and "：" in e.get("text", ""):
+        if e.get("kind") == "shown" and "：" in e.get("text", "") and e.get("id"):
             labels.setdefault(e["id"], e["text"].split("：", 1)[0])
     who = data.get("persona_zh") or data.get("persona", "")
     if data.get("player"):

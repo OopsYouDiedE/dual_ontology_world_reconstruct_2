@@ -38,6 +38,7 @@ VAR neighbor_bed.touched bool false 摸过毯子的余温
 
 OBJECT watch 机械怀表 | Pocket watch
 VAR watch.held bool false 拿在手里
+VAR watch.checked bool false 低头细看过表
 
 OBJECT lamp 煤油提灯 | Kerosene lantern
 VAR lamp.held bool false 拎在手里
@@ -68,6 +69,7 @@ VAR hale.asked_name bool false 他反问过“你是谁”
 VAR hale.offered_test bool false 他说过“不信可以自己测”（解锁三拍掐表）
 VAR hale.called bool false 03:45 隔空招呼过
 VAR hale.urged bool false 已提议一起去北门
+VAR hale.lamp_nagged bool false 已提醒过去拿提灯
 
 OBJECT tower 钟楼 | Clock tower
 VAR tower.clicked bool false 03:54 听见预上弦
@@ -201,8 +203,8 @@ CUE vault_pivot
 ON gaze vault_pivot
 WHEN pendulum.timed
 BY thought
-ZH 十余米高的拱顶正中悬着钢索，底下那根摆连着如此沉重的铁球——能把这种尺度做进大厅的，绝不是普通教堂。
-EN A steel cable hangs from the crown of a vault more than ten metres up, carrying a bob that heavy—no ordinary church builds something of this scale into its hall.
+ZH 十余米高的拱顶正中悬着钢索，底下那根摆连着如此沉重的黄铜摆锤——能把这种尺度做进大厅的，绝不是普通教堂。
+EN A steel cable hangs from the crown of a vault more than ten metres up, carrying a brass bob that heavy—no ordinary church builds something of this scale into its hall.
 
 # ── 三-3 床头柜上的机械怀表 ─────────────────────────────────────────────────
 
@@ -219,8 +221,8 @@ ON interact watch
 WHEN not watch.held
 BY thought
 DO watch.held = true
-ZH {clock_zh}，怀表正常工作，说明两天之内有人上了发条。
-EN {clock_en}, and the watch is running—someone wound it within the last two days.
+ZH {clock_zh}，怀表正常工作，上弦很足，像是不久前才有人上过发条。
+EN {clock_en}, and the watch is running, wound tight—as if someone wound it not long ago.
 
 CUE watch_take_blank
 ON interact watch
@@ -229,18 +231,25 @@ PRIORITY 1
 BY thought
 DO watch.held = true, player.amnesia = true
 NOTE 抢在“记忆空白”那句之前拿表（速通一直按 E，被动台词排不上）：看表时顺带意识到失忆
-ZH {clock_zh}，表还在走，两天之内有人上过发条……可我昨晚睡在哪来着？想不起来。
-EN {clock_en}, and the watch is still running—someone wound it within two days... but where did I sleep last night? I can't remember.
+ZH {clock_zh}，表还在走，上弦很足，像是不久前有人上过发条……可我昨晚睡在哪来着？想不起来。
+EN {clock_en}, and the watch is still running, freshly wound... but where did I sleep last night? I can't remember.
 
 CUE watch_check
 ON interact watch_check
-WHEN watch.held
-REPEAT
+WHEN watch.held AND not watch.checked
 BY thought
-ZH 机械机芯的滴答声很清脆，走时均匀。
-EN The movement ticks crisply and keeps an even pace.
+DO watch.checked = true
+ZH 秒针一格一格地走，{clock_zh}。
+EN The second hand ticks along evenly; {clock_en}.
 
-# ── 三-4 床尾的煤油提灯 ──────────────────────────────────────────────────────
+CUE watch_check_again
+ON interact watch_check
+WHEN watch.held AND watch.checked
+BY thought
+ZH {clock_zh}。
+EN {clock_en}.
+
+# ── 三-4 床头的煤油提灯 ──────────────────────────────────────────────────────
 
 CUE lamp_far
 ON gaze lamp
@@ -262,15 +271,15 @@ ON interact lamp
 WHEN not lamp.held AND not player.not_kidnapped
 BY thought
 DO lamp.held = true, player.not_kidnapped = true
-ZH 火焰暖黄，直直往上烧。把灯和表留在我床边的人，显然不是来绑架我的。
-EN The flame is warm yellow and burns straight up. Whoever left a lamp and a watch by my bed clearly didn't come to kidnap me.
+ZH 火焰暖黄，直直往上烧，油壶也是满的。有人特意把灯备好留在我床边，应该不是来绑架我的。
+EN The flame is warm yellow and burns straight up, and the tank is full. Someone set this lamp ready by my bed on purpose—probably not a kidnapper.
 
 CUE lamp_rule
 ON gaze lamp
 WHEN rules.read
 BY thought
-ZH 抄本上说，正常燃烧就是暖黄、垂直向上。看来这盏灯不只是用来照路的。
-EN The copy says a normal flame is warm yellow and stands straight up. So this lamp isn't only for lighting the way.
+ZH 守则上说，正常燃烧就是暖黄、垂直向上。看来这盏灯不只是用来照路的。
+EN The rules say a normal flame is warm yellow and stands straight up. So this lamp isn't only for lighting the way.
 
 # ── 三-5 床头的《守则抄本》 ──────────────────────────────────────────────────
 
@@ -287,8 +296,8 @@ WHEN not rules.read
 BY thought
 DO rules.held = true, rules.read = true
 CALL open_handbook
-ZH 没有署名，只有八条守则……语气冷得像安全操作规程。是谁写上去的呢？
-EN No signature, just eight rules... as cold as a safety procedure. Who wrote them?
+ZH 床头这本薄册子没有署名，只有八条守则……语气冷得像安全操作规程。是谁写上去的呢？
+EN This booklet from my bedside has no signature, just eight rules... as cold as a safety procedure. Who wrote them?
 
 CUE rules_reopen
 ON interact rules
@@ -308,7 +317,6 @@ EN A lectern-style desk with a watch log lying open on it. The ink dried long ag
 CUE log_read
 ON interact log
 WHEN not player.knows_gravity
-REPEAT
 BY thought
 DO log.read = true
 ZH 三点：公共大厅例行巡检，全院高精度仪器完好，门窗及建筑结构无外力损毁。
@@ -320,8 +328,8 @@ WHEN player.knows_gravity AND time < 04:00
 PRIORITY 1
 BY thought
 DO log.read = true
-ZH 三点整的巡检还一切正常，现在才{hm_zh}。变化是这半个多小时里发生的。
-EN At three sharp the inspection found nothing wrong, and it's only {hm_en} now. Whatever changed, changed in the last half hour or so.
+ZH 值班簿最后一条：三点整巡检，一切正常。现在才{hm_zh}——变化就出在这之后。
+EN At three sharp the inspection found nothing wrong, and it's only {hm_en} now. Whatever changed, changed in the time since.
 
 CUE log_since_hour
 ON interact log
@@ -329,7 +337,7 @@ WHEN player.knows_gravity AND time >= 04:00
 PRIORITY 1
 BY thought
 DO log.read = true
-ZH 三点整的巡检还一切正常，现在已经{hm_zh}了。变化是这一个小时里发生的。
+ZH 值班簿最后一条：三点整巡检，一切正常。现在已经{hm_zh}了——变化就出在这一个小时里。
 EN At three sharp the inspection found nothing wrong, and it's already {hm_en}. Whatever changed, changed within this past hour.
 
 # ── 三-7 北翼厚木门底缝与贴地白雾 ────────────────────────────────────────────
@@ -347,8 +355,8 @@ ON interact north_gate
 WHEN rules.read AND not player.knows_gravity
 BY thought
 DO north_gate.seen = true
-ZH 贴地白雾……抄本第一条写着不要裸手碰、不要俯身靠近。现在还没漫过鞋面，但明显是从北翼门后漏进来的。
-EN Floor mist... the copy's first rule says don't touch it bare-handed, don't bend down to it. It's not over my shoes yet, but it's clearly leaking in from behind the North Wing door.
+ZH 贴地白雾……守则第一条写着不要裸手碰、不要俯身靠近。现在还没漫过鞋面，但明显是从北翼门后漏进来的。
+EN Floor mist... the first rule says don't touch it bare-handed, don't bend down to it. It's not over my shoes yet, but it's clearly leaking in from behind the North Wing door.
 
 CUE gate_only_exit
 ON interact north_gate
@@ -356,8 +364,8 @@ WHEN player.knows_gravity
 BY thought
 DO north_gate.seen = true
 NOTE 不强行把白雾和重力异常归因到一起
-ZH 一层白雾按常理和重力偏折扯不上关系……可大厅其他门窗封得严严实实，唯一有动静、又能走出去的口子就只有这扇门。
-EN By any common sense, a layer of mist has nothing to do with gravity going crooked... but every other door and window here is sealed tight. The only opening with anything happening at it, and the only way out, is this door.
+ZH 门缝底下渗进来一层贴地的白雾。雾和重力，按理扯不上关系……可其余门窗都封死了，能走出去的只有这扇。
+EN A layer of mist is creeping in under the door. Mist and gravity shouldn't have anything to do with each other... but every other door and window is sealed. This is the only way out.
 
 # ── 三-8 中央大厅的傅科摆 ────────────────────────────────────────────────────
 
@@ -373,7 +381,7 @@ ON gaze pendulum | interact pendulum
 WHEN not hale.offered_test AND not pendulum.timed
 BY thought
 DO pendulum.seen = true
-ZH 悬索笔直，铜锤光洁，外圈二十四根铜柱倒了两根……摆锤过底时好像绕开了正中的铜钉？先问问旁边那人在看什么。
+ZH 钢索笔直，铜锤光洁，外圈二十四根铜柱倒了两根……摆锤过底时好像绕开了正中的铜钉？先问问旁边的人在看什么。
 EN The cable is straight, the bob polished, and two of the twenty-four brass pegs round the ring are down... does the bob skirt the centre pin as it passes the bottom? I should ask whoever's beside it what they're looking at.
 
 CUE pendulum_need_watch
@@ -396,31 +404,49 @@ CUE pendulum_after
 ON gaze pendulum
 WHEN pendulum.timed
 BY thought
-ZH 八点一秒，摆迹绕开中心铜钉，悬索和摆锤完好无损。刚才走路发飘真不是宿醉。
-EN Eight point one seconds, the swing skirts the centre pin, and the cable and bob are undamaged. That light-headed walk wasn't a hangover after all.
+ZH 钢索和摆锤都完好无损，不是摆坏了。
+EN The cable and bob are undamaged. It isn't that the pendulum is broken.
 
 # ── 四-1 初次照面的两种开场 ──────────────────────────────────────────────────
 
 CUE hale_greet_kit
 ON enter nave | interact hale
-WHEN not hale.met AND any(watch.held | rules.held)
+WHEN not hale.met AND not hale.called AND any(watch.held | rules.held)
 BY hale
 DO hale.met = true
 CALL hale_stand
-ZH 刚醒？本来打算测完这圈就去那边床铺看看的。看你手里的东西，应该已经缓过来了。
-EN Just woke up? I meant to check on the cots once I'd timed this round. From what you're carrying, you've come round already.
+ZH 刚醒？我本来打算测完这一圈，就过去那边床铺看看。
+EN Just woke up? I meant to go and check the cots once I'd timed this round.
 
 CUE hale_greet_empty
 ON enter nave | interact hale
-WHEN not hale.met AND not watch.held AND not rules.held
+WHEN not hale.met AND not hale.called AND not watch.held AND not rules.held
 BY hale
 DO hale.met = true
 CALL hale_wave
-ZH 你似乎少拿了点什么，就在你的床头。
-EN You seem to have left something behind. It's at your bedside.
+ZH 醒了？……你床头还有东西，不拿上吗？
+EN You're up? ...There's still stuff at your bedside. Not taking it?
+
+CUE hale_greet_kit_late
+ON enter nave | interact hale
+WHEN not hale.met AND hale.called AND any(watch.held | rules.held)
+BY hale
+DO hale.met = true
+CALL hale_stand
+ZH 总算过来了。刚才喊你没动静，还以为你没醒透。
+EN There you are. You didn't answer when I called—I thought you weren't properly awake.
+
+CUE hale_greet_empty_late
+ON enter nave | interact hale
+WHEN not hale.met AND hale.called AND not watch.held AND not rules.held
+BY hale
+DO hale.met = true
+CALL hale_wave
+ZH 总算过来了。……你床头还有东西，不拿上吗？
+EN There you are. ...There's still stuff at your bedside. Not taking it?
 
 CUE greet_after_ignored_call
-ON after hale_greet_kit | after hale_greet_empty
+ON after hale_greet_kit | after hale_greet_empty | after hale_greet_kit_late | after hale_greet_empty_late
 WHEN hale.called AND time >= 03:50
 DO hale.trust -= 1
 NOTE 03:45 隔空招呼后又拖了五分钟以上才过来：关系从务实降到戒备
@@ -441,16 +467,16 @@ ON after ask_who
 WHEN hale.trust < 0
 BY hale
 DO hale.asked_name = true, hale.named = true
-ZH ……霍铎。你又是谁？
-EN ...Hale. And you are?
+ZH ……霍铎。
+EN ...Hale.
 
 CUE ask_who_plain
 ON after ask_who
 WHEN hale.trust >= 0
 BY hale
 DO hale.asked_name = true, hale.named = true
-ZH 霍铎。那你是谁？
-EN Hale. And who are you?
+ZH 霍铎。我也是在这儿醒的，怎么来的想不起来。
+EN Hale. I woke up here too, and I can't remember how I came.
 
 CUE ask_kidnap
 ON choice hale
@@ -467,8 +493,8 @@ ON after ask_kidnap
 WHEN hale.trust < 0
 BY hale
 DO hale.asked_name = true
-ZH 不要用绑匪的眼神看我，你又是谁？
-EN Don't look at me like I'm a kidnapper. Who are you, then?
+ZH 不要用绑匪的眼神看我。
+EN Don't look at me like I'm a kidnapper.
 
 CUE ask_kidnap_calm
 ON after ask_kidnap
@@ -484,29 +510,44 @@ WHEN hale.met AND not player.knows_gravity
 NOTE 他已经讲过摆（或在门口交代过）后收起
 CHOICE 问他在看什么 | Ask what he was looking at
 BY player
-ZH 你刚才蹲在这里看什么？
-EN What were you crouched here looking at?
+ZH 你在看什么？
+EN What are you looking at?
 
 CUE ask_what_wary
 ON after ask_what
 WHEN hale.trust < 0
 BY hale
 DO hale.offered_test = true, player.knows_gravity = true
-ZH 看这根摆——这根摆出了问题，不信你自己拿表掐。
-EN This pendulum. Something's wrong with it. Don't believe me? Time it yourself.
+ZH 看这根摆——铭牌写七秒上下，现在慢多了。不信你自己拿表掐。
+EN This pendulum. The plate says seven seconds or so, and it's far slower now. Don't believe me? Time it yourself.
+
+CUE ask_what_plain_named
+ON after ask_what
+WHEN hale.trust >= 0 AND hale.named
+BY hale
+DO hale.offered_test = true, player.knows_gravity = true
+NOTE 已报过名字就不再自我介绍
+ZH 你注意到了吗？这根傅科摆绕开了中央，而且比正常慢。
+EN Have you noticed? This Foucault pendulum misses the centre, and it's slower than it should be.
 
 CUE ask_what_plain
 ON after ask_what
-WHEN hale.trust >= 0
+WHEN hale.trust >= 0 AND not hale.named
 BY hale
 DO hale.offered_test = true, player.knows_gravity = true, hale.named = true
-ZH 我叫霍铎。你注意到了吗？这根傅科摆绕开了中央，而且摆的速度放慢了。如果你不信的话，拿你的表，自己也可以测验一下。
-EN I'm Hale. Have you noticed? This Foucault pendulum misses the centre, and it's swinging slower. If you don't believe me, take your watch and test it yourself.
+ZH 我叫霍铎。你注意到了吗？这根傅科摆绕开了中央，而且比正常慢。
+EN I'm Hale. Have you noticed? This Foucault pendulum misses the centre, and it's slower than it should be.
+
+CUE ask_what_plain_more
+ON after ask_what_plain | after ask_what_plain_named
+BY hale
+ZH 铭牌上写周期七秒上下。不信的话，拿你的表自己测一下。
+EN The plate says seven seconds or so. If you doubt me, time it with your own watch.
 
 CUE tell_woozy
 ON choice hale
-WHEN hale.met AND player.woozy AND not pendulum.timed
-NOTE 亲手掐过摆之后不必再说
+WHEN hale.met AND player.woozy AND not player.knows_gravity AND not pendulum.timed
+NOTE 亲手掐过摆、或霍铎已讲明重力异常之后不必再说（否则认知倒退）
 CHOICE 说起走路发飘 | Mention feeling light on your feet
 BY player
 ZH 我刚才走过来感觉身体轻飘飘的、有点发晃，还以为是宿醉。
@@ -533,16 +574,16 @@ ON choice hale
 WHEN hale.met AND north_gate.seen
 CHOICE 说起北门的白雾 | Mention the mist at the north door
 BY player
-ZH 北翼那扇门底缝在往里渗白雾，带海盐味。
-EN White mist is seeping in under the North Wing door. It smells of sea salt.
+ZH 北边那扇门底下在渗白雾，你看见没有？一股海盐味。
+EN There's mist seeping under the north door—did you see? It smells of sea salt.
 
 CUE tell_mist_reply
 ON after tell_mist
 BY hale
 DO hale.trust += 1
 NOTE 两档一致：他同样不知身在何处
-ZH 奇怪了，难道这个教堂在海边吗？可是窗户是黑的，也没办法判断啊。
-EN Strange. Is this church by the sea? But the windows are black—there's no way to tell.
+ZH 奇怪了，这地方难道在海边？可窗户是黑的，也没法判断啊。
+EN Strange. Is this place by the sea? But the windows are black—there's no way to tell.
 
 # ── 五、傅科摆三拍掐表验证 ──────────────────────────────────────────────────
 
@@ -551,24 +592,24 @@ ON event timing_success
 WHEN not pendulum.timed
 BY thought
 DO pendulum.timed = true, pendulum.timing = false, player.knows_gravity = true
-ZH 八点一秒……而且两次都没过中心铜钉。所以，刚才轻飘飘的感觉不是宿醉——真的是空间和重力本身出现了异常吗？可是，这又是怎么回事？
-EN Eight point one seconds... and both passes missed the centre pin. So that light feeling wasn't a hangover—is it really space and gravity themselves that have gone wrong? But how could that be?
+ZH 八秒一，比铭牌上的七秒上下慢了一截，三拍也都没过中心铜钉。刚才轻飘飘的不是宿醉——这屋子里的重力，真的变了。
+EN Eight point one seconds, slower than the plate's seven or so, and all three passes missed the centre pin. That light feeling wasn't a hangover—gravity in this room really has changed.
 
 CUE timing_done_wary
 ON after timing_done
 WHEN hale.met AND hale.trust < 0
 BY hale
 DO hale.trust += 1
-ZH 跟我测的一字不差。现在信了？
-EN Exactly what I got. Believe me now?
+ZH 果然慢了一截。现在信了？
+EN Slow, just as I said. Believe me now?
 
 CUE timing_done_plain
 ON after timing_done
 WHEN hale.met AND hale.trust >= 0
 BY hale
 DO hale.trust += 1
-ZH 八点一秒，还绕开了中心。按这拱顶的高度，正常摆绝不会慢成这样——刚才脚底发飘，真不是咱俩的错觉。
-EN Eight point one, and off centre too. With a vault this high, a normal pendulum would never swing that slow—that light feeling underfoot wasn't just us imagining it.
+ZH 看你那表情，数是对得上的……那这摆是真的慢了，不是我眼花。
+EN Judging by your face, the number matched... so the pendulum really is slow. I wasn't imagining it.
 
 CUE timing_again
 ON event timing_success
@@ -578,7 +619,7 @@ DO pendulum.timing = false
 
 CUE timing_miss_wary
 ON event timing_fail
-WHEN hale.met AND hale.trust < 0
+WHEN hale.met AND hale.trust < 0 AND pendulum.fails < 1
 REPEAT
 BY hale
 DO pendulum.fails += 1
@@ -587,12 +628,21 @@ EN You missed it. Watch the lowest point, not the top. Time another round.
 
 CUE timing_miss_plain
 ON event timing_fail
-WHEN hale.met AND hale.trust >= 0
+WHEN hale.met AND hale.trust >= 0 AND pendulum.fails < 1
 REPEAT
 BY hale
 DO pendulum.fails += 1
-ZH 别急，摆锤荡到谷底那一瞬最准——重按就行，我陪你盯着。
-EN Easy. The instant the bob reaches the bottom is the most accurate. Just press again—I'll watch with you.
+ZH 别急，摆锤荡到谷底那一瞬最准——再按一次就行，我陪你盯着。
+EN Easy. The instant the bob reaches the bottom is the most accurate. Press once more—I'll watch with you.
+
+CUE timing_miss_again
+ON event timing_fail
+WHEN hale.met AND pendulum.fails >= 1
+REPEAT
+BY hale
+DO pendulum.fails += 1
+ZH 差一点。盯着谷底那一下再按。
+EN Close. Watch the bottom of the swing, then press.
 
 CUE timing_miss_solo
 ON event timing_fail
@@ -610,8 +660,8 @@ ON choice hale
 WHEN hale.met AND north_gate.seen AND player.knows_gravity
 CHOICE 质疑白雾与重力的关系 | Question the mist and gravity link
 BY player
-ZH 可门缝里渗出来的只是白雾，这和重力异常能有什么关系？
-EN But it's only mist seeping under the door. What could that have to do with gravity going wrong?
+ZH 可门缝里渗的只是白雾，跟脚底发飘能有什么关系？
+EN But it's only mist under the door. What's that got to do with feeling light on your feet?
 
 CUE doubt_mist_reply
 ON after doubt_mist
@@ -621,7 +671,7 @@ EN I don't think the two are directly linked either. But every other door and wi
 
 CUE go_north_wary
 ON tick
-WHEN hale.met AND player.knows_gravity AND hale.trust < 0 AND not hale.urged AND story.quiet_s >= 4
+WHEN hale.met AND player.knows_gravity AND hale.trust < 0 AND not hale.urged AND story.quiet_s >= 4 AND any(pendulum.timed | not hale.offered_test)
 BY hale
 DO hale.urged = true
 ZH 其余门窗都封死了，能走出去的就北边那扇门。留在这儿等天亮还是出去看看，随你。
@@ -629,40 +679,51 @@ EN Every other door and window is sealed. The only way out is that north door. S
 
 CUE go_north_plain
 ON tick
-WHEN hale.met AND player.knows_gravity AND hale.trust >= 0 AND not hale.urged AND story.quiet_s >= 4
+WHEN hale.met AND player.knows_gravity AND hale.trust >= 0 AND not hale.urged AND story.quiet_s >= 4 AND any(pendulum.timed | not hale.offered_test)
 BY hale
 DO hale.urged = true
 CALL hale_join
-ZH 干坐在这间重力不对劲的大厅里也弄不清状况。窗户全黑还封着，能走出去的只有北边那扇门——门缝底下还在往里渗白雾，小心点，一起过去看看？
-EN Sitting in a hall where gravity's off won't tell us anything. The windows are black and sealed; the only way out is the north door—and mist is still seeping under it. Careful. Shall we go and look together?
+ZH 光待在这间不对劲的大厅里弄不清状况。窗户全黑还封着，能走出去的只有北边那扇门。小心点，一起过去看看？
+EN Staying in a hall this strange won't tell us anything. The windows are black and sealed; the only way out is the north door. Careful. Shall we go and look together?
 
 CUE door_no_lamp
 ON event door_try
-WHEN not lamp.held
+WHEN not lamp.held AND not hale.lamp_nagged
+PRIORITY 10
+BY hale
+DO hale.met = true, hale.lamp_nagged = true
+CALL hale_block_door
+ZH 等等！门后头指不定黑得伸手不见五指——你床头我瞅见有盏提灯，先拎上。
+EN Wait! It could be pitch dark behind that door—I saw a lantern by your bed. Take it first.
+
+CUE door_no_lamp_again
+ON event door_try
+WHEN not lamp.held AND hale.lamp_nagged
 REPEAT
 PRIORITY 10
 BY hale
 DO hale.met = true
 CALL hale_block_door
-ZH 等等。门后头指不定黑得伸手不见五指，去把你床尾那盏煤油提灯拎上吧。
-EN Wait. It could be pitch dark behind that door. Go and get the kerosene lantern at the foot of your bed.
+ZH 灯还在你床头，先拿上。
+EN The lantern's still at your bedside. Get it first.
 
 CUE door_brief
 ON event door_try
 WHEN lamp.held AND not player.knows_gravity AND not hale.named
 PRIORITY 8
 BY hale
-DO hale.met = true, hale.named = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
+DO hale.met = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
 CALL hale_block_door, hale_join
 NOTE 速通兜底：没和霍铎聊过就推门，他拦一次，分两句交代名字、同样失忆、摆慢且绕开中心（重力异常）、门缝白雾；再推即走（缺东西时仍会再提醒一次）。只差亲手掐摆
-ZH 等等，先听我说两句。我叫霍铎，就睡你隔壁，怎么到这儿的我也想不起来。
-EN Wait—hear me out. I'm Hale. I was in the cot next to yours, and I can't remember how I got here either.
+ZH 等等——别碰那扇门！……你也是刚醒的吧？我也是，怎么来的想不起来。
+EN Wait—don't touch that door! ...You just woke up too, didn't you? So did I, and I can't remember how I came.
 
 CUE door_brief_more
 ON after door_brief
 BY hale
-ZH 中间那根摆变慢了，还绕开正中——这里重力不对劲，你发飘不是宿醉。门缝在渗海盐味的白雾，小心，我跟你一起走。
-EN That pendulum has slowed and keeps missing the centre—gravity in here is off; the light feeling isn't a hangover. Sea-salt mist is seeping under this door. Careful. I'm coming with you.
+DO hale.named = true
+ZH 我叫霍铎。门缝在渗海盐味的白雾——还有，这屋子重力好像不对，我站着都脚底发虚。
+EN I'm Hale. Mist that smells of sea salt is seeping under that door—and gravity in this room feels off; my feet feel unsteady just standing here.
 
 CUE door_brief_named
 ON event door_try
@@ -672,14 +733,14 @@ BY hale
 DO hale.met = true, hale.urged = true, hale.offered_test = true, player.knows_gravity = true, player.woozy = true, player.amnesia = true, north_gate.seen = true
 CALL hale_block_door, hale_join
 NOTE 同上（已报过名字），同样分两句
-ZH 等等，出门前你得知道：中间那根摆变慢了，还绕开正中——这里重力不对劲，你发飘不是宿醉。
-EN Wait—before we go, you should know: that pendulum has slowed and keeps missing the centre. Gravity in here is off; the light feeling isn't a hangover.
+ZH 慢着，出门前问一句：你是不是也觉得脚底发飘？大厅正中那根摆，我总觉得荡得不对。
+EN Hold on, one question before we go: do your feet feel unsteady too? That pendulum in the middle of the hall—something about its swing is wrong.
 
 CUE door_brief_named_more
 ON after door_brief_named
 BY hale
-ZH 我也想不起是怎么到这儿的。门缝在渗海盐味的白雾，小心，我跟你一起走。
-EN I can't remember how I got here either. Sea-salt mist is seeping under this door. Careful. I'm coming with you.
+ZH 门缝在渗海盐味的白雾，小心，我跟你一起走。
+EN Sea-salt mist is seeping under this door. Careful. I'm coming with you.
 
 CUE door_urge
 ON event door_try
@@ -689,8 +750,8 @@ BY hale
 DO hale.met = true, hale.urged = true
 CALL hale_block_door, hale_join
 NOTE 出门动机兜底：知道重力异常、但霍铎还没交代“其余门窗封死、只能走北门、一起走”就推门，他先拦下说完这句再放行，绝不静默切场
-ZH 等等，一起走。其余门窗都封死了，能出去的只有这扇——门缝底下还在渗白雾。你提灯在前，我盯着脚下。
-EN Wait—we go together. Every other door and window is sealed; this is the only way out, and mist is still seeping under it. You take the lantern ahead; I'll watch our footing.
+ZH 等等，一起走。其余门窗都封死了，能出去的只有这扇。你提灯在前，我盯着脚下。
+EN Wait—we go together. Every other door and window is sealed; this is the only way out. You take the lantern ahead; I'll watch our footing.
 
 CUE door_urge_wary
 ON event door_try
@@ -700,8 +761,8 @@ BY hale
 DO hale.met = true, hale.urged = true
 CALL hale_block_door, hale_join
 NOTE 同上，信任为负时的口气
-ZH 慢着。其余门窗都封死了，只能走这扇。你非要出去，我跟着——一个人钻进那片雾里太蠢。
-EN Hold on. Everything else is sealed; this is the only way. If you're going, I'm coming—walking into that mist alone is stupid.
+ZH 慢着。其余门窗都封死了，只能走这扇。要出去就一起，一个人钻进那片雾里太蠢。
+EN Hold on. Everything else is sealed; this is the only way. If we go, we go together—walking into that mist alone is stupid.
 
 CUE door_kit_reminder_both
 ON event door_try
@@ -711,8 +772,8 @@ BY hale
 DO north_gate.warned = true, hale.met = true
 CALL hale_block_door
 NOTE 软提醒（缺怀表与抄本）：再推一次门即可直接出发
-ZH 床头那块怀表和薄册子不带上？刚醒什么都不记得，身上多留点线索总没错。
-EN Not taking the watch and the booklet from your bedside? We woke up remembering nothing. Carrying a few more clues can't hurt.
+ZH 床头那块怀表和那本薄册子，不带上？指不定用得上。
+EN The watch and that thin booklet by your bed—not taking them? They might come in handy.
 
 CUE door_kit_reminder
 ON event door_try
@@ -722,8 +783,8 @@ BY hale
 DO north_gate.warned = true, hale.met = true
 CALL hale_block_door
 NOTE 软提醒（仅缺抄本）：再推一次门即可直接出发
-ZH 床头那本薄册子不带上？刚醒什么都不记得，身上多留点线索总没错。
-EN Not taking that thin booklet from your bedside? We woke up remembering nothing. Carrying a few more clues can't hurt.
+ZH 床头压着本薄册子，不带上？指不定用得上。
+EN There's a thin booklet by your bedside—not taking it? It might come in handy.
 
 CUE door_kit_reminder_watch
 ON event door_try
@@ -733,8 +794,8 @@ BY hale
 DO north_gate.warned = true, hale.met = true
 CALL hale_block_door
 NOTE 软提醒（仅缺怀表）：再推一次门即可直接出发
-ZH 床头那块怀表不带上？刚醒什么都不记得，身上留块表总没错。
-EN Not taking the pocket watch from your bedside? We woke up remembering nothing. Keeping a watch on you can't hurt.
+ZH 床头那块怀表不带上？指不定用得上。
+EN The pocket watch by your bed—not taking it? It might come in handy.
 
 CUE door_open
 ON event door_try
@@ -779,10 +840,10 @@ CALL tower_click, hale_look_up
 
 CUE t0354_hale
 ON time 03:54
-WHEN time < 04:00
+WHEN time < 04:00 AND not hale.urged
 BY hale
-ZH 外面有钟楼？快四点了……别一直耗在这间大厅里，去北边那扇门看看吧。
-EN There's a clock tower out there? It's nearly four... let's not keep wasting time in this hall. Let's go and check that north door.
+ZH 高处有齿轮在咔嗒上弦……快四点了。
+EN Gears winding up somewhere high above... it's nearly four.
 
 CUE t0400_bell
 ON time 04:00
@@ -793,8 +854,8 @@ CUE t0401_hale
 ON time 04:01
 BY hale
 NOTE 钟声彻底散尽后；时钟继续走，不锁死流程
-ZH 四点了……听这钟声的回响，这地方比我们想的要大得多。走吧，先去北边那扇门看看。
-EN Four o'clock... from the way that bell echoes, this place is far bigger than we thought. Come on. Let's check the north door first.
+ZH 钟敲了四下……听这回响，这地方比我们想的要大得多。
+EN Four strokes... from the way that echoes, this place is far bigger than we thought.
 
 # ═══════════════════════════════════════════════════════════════════════════
 IN public_hall_after

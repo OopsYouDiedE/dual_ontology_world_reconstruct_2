@@ -124,7 +124,7 @@ func pendulum_timing(misses := 0) -> void:
 			var s: float = gothic.pendulum_signed_seconds_from_bottom()
 			return s < -0.17 and s > -0.26, 9.0)
 		await pilot.tap(KEY_E, "按早了")
-		pilot.expect(["timing_miss_plain", "timing_miss_wary", "timing_miss_solo"], 2.0, "按偏 → 霍铎纠正，已掐的拍保留")
+		pilot.expect(["timing_miss_plain", "timing_miss_wary", "timing_miss_solo", "timing_miss_again"], 2.0, "按偏 → 霍铎纠正，已掐的拍保留")
 		await pilot.read()
 	# Keep pressing at the bottom until three beats count (a miss keeps the beats already taken).
 	var presses := 0
@@ -215,12 +215,12 @@ func _reader() -> void:
 	await pilot.gaze(pt("rules") + Vector3(0, 0.0, 0.06), 1.6)
 	await pilot.read()
 	pilot.want("翻开抄本")
+	pilot.expect(["rules_open"], 6.0, "翻开抄本")  # taking it opens the manual: use() returns once it is folded
 	if await pilot.use("WakeRules", "wake_rules", "细读"):
-		pilot.expect(["rules_open"], 1.5, "翻开抄本")
 		await pilot.read()
-	pilot.want("按 Tab 把手册从头读一遍")
+	pilot.want("再按 Tab 把手册从头读一遍")
 	await pilot.tap(KEY_TAB, "翻手册")
-	await pilot.wait(7.0)
+	await pilot.wait(5.0)
 	await pilot.tap(KEY_TAB, "合上手册")
 	await pilot.wait(0.6)
 	pilot.want("拿怀表")
@@ -229,7 +229,7 @@ func _reader() -> void:
 		await pilot.read()
 	pilot.want("按 T 看一眼表")
 	await pilot.tap(KEY_T, "看表")
-	pilot.expect(["watch_check"], 1.5, "T 看表（可重复）")
+	pilot.expect(["watch_check", "watch_check_again"], 1.5, "T 看表（可重复）")
 	await pilot.read()
 	await pilot.settle(2.8)
 	pilot.want("床尾的提灯（凝视，已读守则）")
@@ -262,7 +262,7 @@ func _reader() -> void:
 	await pilot.read()
 	pilot.want("走进中殿，去找那个人")
 	# Ignored the 03:45 call (a slow reader often does): the greeting takes that branch instead.
-	pilot.expect(["hale_greet_kit", "greet_after_ignored_call"], 20.0, "进中殿 → 带着东西被招呼")
+	pilot.expect(["hale_greet_kit", "hale_greet_kit_late", "greet_after_ignored_call"], 20.0, "进中殿 → 带着东西被招呼")
 	await pilot.walk_to(spot("nave_edge"), {"look": pilot.hale_head()})
 	await pilot.walk_to(spot("nave"), {"look": pilot.hale_head()})
 	await pilot.look_at(pilot.hale_head())
@@ -313,9 +313,9 @@ func _rusher() -> void:
 	await pilot.wait(1.0)
 	await pilot.tap(KEY_E, "连按")
 	pilot.expect_none(["door_kit_reminder", "door_open_warned"], 0.6, "霍铎说话时连按推不开门")
-	await pilot.wait_until(func(): return not pilot.game.dialogue_presenter.has_active_caption(), 7.0)
+	await pilot.wait_until(func(): return not pilot.game._door_held(), 14.0)
 	await push_door(["door_kit_reminder"], "缺抄本 → 霍铎提醒一次")
-	await pilot.wait_until(func(): return not pilot.game.dialogue_presenter.has_active_caption(), 7.0)
+	await pilot.wait_until(func(): return not pilot.game._door_held(), 14.0)
 	pilot.want("不理提醒，再推一次")
 	await push_door(["door_open_warned"], "提醒过后再推 → 开门")
 	await finish()
@@ -371,7 +371,7 @@ func _explorer() -> void:
 		pilot.expect(["log_read"], 1.5, "还不知道重力时翻值班簿")
 		await pilot.read()
 	pilot.want("走去摆锤那里")
-	pilot.expect(["hale_greet_empty"], 10.0, "空手进中殿 → 招手")
+	pilot.expect(["hale_greet_empty", "hale_greet_empty_late"], 10.0, "空手进中殿 → 招手")
 	await pilot.walk_to(spot("nave"), {"look": bob()})
 	await pilot.read(14.0)
 	await pilot.settle(2.8)
@@ -395,8 +395,8 @@ func _explorer() -> void:
 	if await pilot.use("WakeWatch", "wake_watch"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.5)
 		await pilot.read()
+	pilot.expect(["rules_open"], 6.0)
 	if await pilot.use("WakeRules", "wake_rules"):
-		pilot.expect(["rules_open"], 1.5)
 		await pilot.read()
 	pilot.want("回摆锤，这次带着表")
 	await pilot.walk_to(spot("wing_mouth"))
@@ -418,8 +418,8 @@ func _chaotic() -> void:
 		await pilot.flick(bed(0), 0.18)
 		await pilot.flick(pt("watch"), 0.2)
 	pilot.want("字幕还在播就按 E 翻抄本")
-	if await pilot.use("WakeRules", "wake_rules", "打断字幕"):
-		pilot.expect(["rules_open"], 1.0, "交互立刻顶掉字幕")
+	pilot.expect(["rules_open"], 6.0, "交互立刻顶掉字幕")
+	await pilot.use("WakeRules", "wake_rules", "打断字幕")
 	await pilot.wait(0.3)
 	if await pilot.use("WakeWatch", "wake_watch", "又打断"):
 		pilot.expect(["watch_take", "watch_take_blank"], 1.0)
@@ -427,14 +427,14 @@ func _chaotic() -> void:
 	await pilot.tap(KEY_Q, "叫队友")
 	await pilot.wait(0.4)
 	await pilot.tap(KEY_T, "看表")
-	pilot.expect(["watch_check"], 1.5)
+	pilot.expect(["watch_check", "watch_check_again"], 1.5)
 	pilot.want("灯都不拿，直接冲北门")
 	await pilot.walk_to(spot("wing_mouth"), {"sprint": true})
 	await pilot.walk_to(spot("wing_out"), {"sprint": true})
 	await pilot.walk_to(spot("north_aisle"), {"sprint": true})
 	await push_door(["door_no_lamp"], "没提灯 → 霍铎拦门")
 	await pilot.wait(0.8)
-	await push_door(["door_no_lamp"], "再推还是拦（可重复）")
+	await push_door(["door_no_lamp_again"], "再推还是拦（可重复）")
 	await pilot.read()
 	pilot.want("问一句就走开")
 	if await pilot.order("say:ask_who"):
@@ -497,7 +497,7 @@ func _idler() -> void:
 		await pilot.idle(4.0)
 		await pilot.read()
 	pilot.want("03:50 后才走进中殿")
-	pilot.expect(["hale_greet_kit"], 10.0, "进中殿被招呼")
+	pilot.expect(["hale_greet_kit", "hale_greet_kit_late"], 10.0, "进中殿被招呼")
 	pilot.expect(["greet_after_ignored_call", "t0350_notice"], 14.0, "无视过呼唤 / 03:50 雾", true)
 	await pilot.walk_to(spot("nave"), {"look": pilot.hale_head()})
 	await pilot.read(16.0)
@@ -515,8 +515,15 @@ func _idler() -> void:
 	if await pilot.use("WatchOfficerDesk", "watch_desk"):
 		pilot.expect(["log_since_hour"], 1.5, "04:00 以后翻值班簿")
 		await pilot.read()
-	await push_door(["door_kit_reminder"], "没拿抄本 → 提醒一次")
+	await push_door(["door_kit_reminder", "door_urge", "door_urge_wary"], "没拿抄本 → 提醒一次 / 先被交代一起走")
 	await pilot.read()
+	for i in 2:
+		if _left_hall():
+			break
+		await pilot.wait_until(func(): return not pilot.game._door_held(), 14.0)
+		await pilot.read()
+		await push_door(["door_open", "door_open_warned", "door_kit_reminder"], "交代完再推门")
+		await pilot.read()
 	await finish(2.0)
 
 # ── 漫游型 ────────────────────────────────────────────────────────────────────

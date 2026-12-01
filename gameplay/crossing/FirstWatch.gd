@@ -352,7 +352,8 @@ func _read_guide() -> void:
 	)
 	for line in Rooms.ivory_lines():
 		_label(line)
-	for id in party:
+	# The per-copy field lines belong to the expedition ledger: not in the bedside copy.
+	for id in (party if first_returned else []):
 		var edition := _protocol(id)
 		var ed_disp := Cast.edition_localized(edition, R18n.is_en())
 		_label(R18n.pick("%s · %s", "%s · %s copy") % [id, ed_disp], 15, true)
@@ -1014,7 +1015,9 @@ func _tick_awakening(dt: float) -> void:
 		return
 	if phase != "camp" or is_instance_valid(first_sortie):
 		return
-	if not modal.is_empty() or (is_instance_valid(_opening) and _opening.active) or not is_instance_valid(room_view) or not is_instance_valid(room_view._player):
+	# The open rules copy does not pause the story: the thought that answers taking it, and
+	# anything Hale says meanwhile, still reaches the bottom subtitle.
+	if (not modal.is_empty() and modal != "guide") or (is_instance_valid(_opening) and _opening.active) or not is_instance_valid(room_view) or not is_instance_valid(room_view._player):
 		return
 	_ensure_dual_ui()
 	var busy := is_instance_valid(dialogue_presenter) and dialogue_presenter.has_active_caption()
@@ -1178,8 +1181,9 @@ func _on_story_hook(name: String, _cue_id: String) -> void:
 			_start_pendulum_timing()
 		"open_handbook":
 			handbook = true
-			if is_instance_valid(dual_ui):
-				dual_ui.show_toast(R18n.pick("守则抄本已收好 · Tab 翻看", "Rules copy kept · Tab to read"), 2.4)
+			# Taking the copy opens it at once, on the eight rules; Tab / Esc folds it again.
+			if modal.is_empty():
+				_read_guide()
 		"open_north_door":
 			if not _door_blocked:
 				_depart_first.call_deferred()

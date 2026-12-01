@@ -57,6 +57,10 @@ func run() -> void:
 	if cab != null:
 		await place(cab.global_position + Vector3(0.95, 0, 0.0), Vector3(-1, 0, 0), -38.0)
 		await shot("02_bedside_close")
+		await place(cab.global_position + Vector3(0.62, 0, 0.0), Vector3(-1, 0, 0), -52.0)
+		await shot("02b_bedside_top")
+		await place(cab.global_position + Vector3(2.4, 0, -1.6), Vector3(-1, 0, 0.6), -14.0)
+		await shot("02c_bedside_wide")
 	await place(cot + Vector3(2.9, 0, 0.0), Vector3(-1, 0, 0.55), -18.0)
 	await shot("03_bedside_from_foot")
 	var mist: Node = game.room_view.find_child("NorthGateMist", true, false)
@@ -79,5 +83,11 @@ func run() -> void:
 	var desk: Vector3 = game.room_view.hall_opening_anchors().get("lectern", pend)
 	await place(desk + Vector3(0.0, 0.0, 1.5), Vector3(0, 0, -1), -30.0)
 	await shot("07_watch_desk")
+	# Taking the rules copy opens the manual on the eight rules, with the thought still showing.
+	await place(cot + Vector3(-0.8, 0, 1.0), Vector3(-1, 0, 0), -10.0)
+	game._story_interact("rules")
+	await seconds(2.2)
+	await shot("08_rules_open")
+	game._close()
 	print("CAPTURE_DONE")
 	quit(0)

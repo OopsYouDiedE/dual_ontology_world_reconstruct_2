@@ -1603,7 +1603,9 @@ func rules(dt:float)->void:
 			if not hale_near:captions.remove_speaker("Hale")
 	if hale_near and not captions.entries.has("Hale"):
 		if at_entry and not cues.has("gate"):
-			if hall_knows_gravity:
+			if hall_knows_gravity and not hall_pendulum_measured:
+				line_once("start",R18n.pick("先沿主廊去试闸。前班反锁了隔离闸，备用源核还在井里，这地方的重力不对，别耽搁。","Check the gate down the hall first. Night shift bolted it with the spare core inside, and gravity's off in here—let's not dawdle."))
+			elif hall_knows_gravity:
 				line_once("start",R18n.pick("先沿主廊去试闸。前班反锁了隔离闸，备用源核还在井里，傅科摆已经偏了三度。","Check the gate down the hall first. Night shift bolted it with the spare core inside, and the pendulum is already off three degrees."))
 			else:
 				line_once("start",R18n.pick("先沿主廊往前看看。前头有道铁闸被人从里面锁死了，先去试一下能不能推开。","Let's head down the main corridor first. There's an iron gate ahead bolted from the inside—let's see if it gives."))

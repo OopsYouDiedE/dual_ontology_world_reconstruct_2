@@ -95,6 +95,16 @@ func pacing() -> void:
 	d.stop()
 	cam.queue_free()
 
+## World-space AABB of every mesh under `node` (the prop as it stands in the hall).
+func world_box(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
 func run() -> void:
 	var game = RunScene.instantiate()
 	root.add_child(game)
@@ -111,6 +121,15 @@ func run() -> void:
 	check(hotspot_ids(game, "WakeBedside").is_empty() and hotspot_ids(game, "WakeWatch") == ["wake_watch"], "one bedside thing per group, not one bundle")
 	for name in ["WakeWatch", "WakeRules", "WakeBedLamp", "WakeBedsideCabinet", "WakeFootChest"]:
 		check(game.room_view.find_child(name, true, false) != null, "the bedside %s is a scene node" % name)
+	var cab_box := world_box(game.room_view.find_child("WakeBedsideCabinet", true, false) as Node3D)
+	var watch_box := world_box(game.room_view.find_child("WakeWatch", true, false) as Node3D)
+	var book_box := world_box(game.room_view.find_child("WakeRules", true, false) as Node3D)
+	check(cab_box.size.x >= 0.7 or cab_box.size.z >= 0.7, "the bedside cabinet is a full-size one (%s)" % str(cab_box.size))
+	check(absf(cab_box.end.y - 0.67) < 0.08, "the cabinet top sits at 0.6-0.7 m (%.2f)" % cab_box.end.y)
+	check(maxf(watch_box.size.x, watch_box.size.z) >= 0.12, "the pocket watch reads from the third person: >= 12 cm across incl. chain (%s)" % str(watch_box.size))
+	check(maxf(book_box.size.x, book_box.size.z) >= 0.3 and book_box.size.y < 0.05, "the rules copy is a hand-sized booklet (%s)" % str(book_box.size))
+	check(abs(watch_box.position.y - cab_box.end.y) < 0.03 and abs(book_box.position.y - cab_box.end.y) < 0.03, "watch and booklet rest on the cabinet top")
+	check(not watch_box.grow(-0.01).intersects(book_box.grow(-0.01)), "the watch and the booklet do not overlap")
 	check(game.teammate_orders().map(func(o): return o.id) == ["greet"], "before meeting, Hale's only order is to walk up")
 	check(not game.handbook and not game._hud.visible_buttons(false).any(func(b): return "Hale" in str(b) or "手册" in str(b)), "no sortie or manual button names the unseen before the first sortie (%s)" % str(game._hud.visible_buttons(false)))
 	var tag := game.hall_hale.get_node("HaleTag") as Label3D
@@ -149,6 +168,14 @@ func run() -> void:
 		await process_frame
 		reopened += 1.0 / 60.0
 	orders = game.teammate_orders().map(func(o): return o.id)
+	if orders == ["hear"]:
+		# His answer comes in two lines: hear the second one out too.
+		game.on_teammate_order("hear", {})
+		reopened = 0.0
+		while game.teammate_orders().map(func(o): return o.id) == ["hear"] and reopened < 3.0:
+			await process_frame
+			reopened += 1.0 / 60.0
+		orders = game.teammate_orders().map(func(o): return o.id)
 	check(not "depart_north" in orders and not "say:ask_what" in orders and not "hear" in orders, "once his reply has been seen the menu reopens: no door order, the answered question closed (%s)" % str(orders))
 	await frames(2)
 	check(tag.visible and story.engine.speaker_name("hale") == "霍铎", "after 'I'm Hale' the tag and captions use his name")
@@ -238,6 +265,29 @@ func run() -> void:
 			late.append(post.id)
 	check(not ("vault_church" in late), "stepping back into west wing cancels pending vault_church (%s)" % str(late))
 	zcam.queue_free()
+
+	# Taking the rules copy opens the manual (fresh hall: it changes what the door script says).
+	var rgame = RunScene.instantiate()
+	root.add_child(rgame)
+	await frames(4)
+	rgame._story_interact("rules")
+	await frames(3)
+	check(rgame.handbook and rgame.modal == "guide", "taking the rules copy opens the manual at once (modal=%s)" % rgame.modal)
+	var rule_labels := 0
+	for child in rgame._hud.sheet.get_children():
+		if child is Label and (child as Label).text.length() > 3 and (child as Label).text.substr(0, 4).match("0? /"):
+			rule_labels += 1
+	check(rule_labels == 8, "the open manual lists the eight rules (%d)" % rule_labels)
+	check(rgame._story.engine.state.fired.has("rules_open"), "the thought that answers taking the copy fires")
+	for i in 20:
+		await frames(5)
+		if rgame.dialogue_presenter.has_active_caption():
+			break
+	check(rgame.dialogue_presenter.has_active_caption() and rgame.modal == "guide", "the thought still reaches the subtitle while the manual is open")
+	rgame._close()
+	check(rgame.modal == "", "closing the manual returns to the game")
+
+	rgame.queue_free()
 
 	await pacing()
 	print("HALL_STORY_SUMMARY failed=%d" % failed)

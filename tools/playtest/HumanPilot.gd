@@ -817,6 +817,7 @@ func use(group_id: String, hotspot_id: String, why := "", opts := {}) -> bool:
 		label += "（" + why + "）"
 	if detroit():
 		await tap(KEY_E, label)
+		await _fold_handbook()
 		return true
 	var count: int = f.group.hotspots.size()
 	var cur: int = game.dual_ui._cplus_index
@@ -829,7 +830,19 @@ func use(group_id: String, hotspot_id: String, why := "", opts := {}) -> bool:
 		await tap(KEY_E, label)
 	else:
 		await tap(KEY_1 + f.index, label)
+	await _fold_handbook()
 	return true
+
+## Taking the rules copy opens it on the eight rules: read it a while, then fold it with Tab
+## (a player who never folds it just stands there; the personas that do not want that read less).
+func _fold_handbook(read_s := -1.0) -> void:
+	if str(game.modal) != "guide":
+		return
+	note("state", "拾起抄本，手册自动翻开（八条守则）")
+	await wait(read_s if read_s >= 0.0 else jitter(float(p.get("handbook_min", 2.0)), float(p.get("handbook_max", 5.0))))
+	if str(game.modal) == "guide":
+		await tap(KEY_TAB, "合上手册")
+		await wait(0.3)
 
 ## Call Hale up with Q and pick one of his orders.
 func order(order_id: String, why := "") -> bool:

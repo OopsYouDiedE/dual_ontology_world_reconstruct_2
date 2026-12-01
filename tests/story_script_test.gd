@@ -86,7 +86,7 @@ func _initialize() -> void:
 	var menu: Array = e.choices("hale").map(func(c): return c.id)
 	check(menu == ["ask_who", "ask_what"], "Hale's menu: who are you / what were you looking at (%s)" % str(menu))
 	var what := e.choose("ask_what")
-	check(ids(what) == ["ask_what", "ask_what_plain"], "a calm question gets the cooperative answer and the offer to test")
+	check(ids(what) == ["ask_what", "ask_what_plain", "ask_what_plain_more"], "a calm question gets the cooperative answer and the offer to test")
 	check(what[0].speaker == "我" and what[1].speaker == "霍铎", "'I'm Hale' names him in the caption of that very line")
 	check(bool(e.get_var("hale.offered_test")) and bool(e.get_var("player.knows_gravity")), "Hale's offer unlocks the timing")
 	var hooks: Array = []
@@ -94,7 +94,7 @@ func _initialize() -> void:
 	e.fire("interact", "pendulum")
 	check(hooks == ["start_timing"], "with the watch in hand the pendulum starts the three-beat timing (%s)" % str(hooks))
 	check(ids(e.fire("event", "timing_fail")) == ["timing_miss_plain"], "a missed beat: Hale's patient correction")
-	check(ids(e.fire("event", "timing_fail")) == ["timing_miss_plain"], "…every time it is missed")
+	check(ids(e.fire("event", "timing_fail")) == ["timing_miss_again"], "…a shorter nudge after the first miss")
 	check(ids(e.fire("event", "timing_success")) == ["timing_done", "timing_done_plain"], "three good beats: 8.1 s thought, then Hale agrees")
 	check(e.fire("event", "timing_success").is_empty(), "timing it again says nothing new")
 	check(ids(e.fire("gaze", "pendulum")) == ["pendulum_after"], "the pendulum now reads as measured")
@@ -119,7 +119,7 @@ func _initialize() -> void:
 	hooks.clear()
 	e.hook.connect(func(n, _c): hooks.append(n))
 	check(ids(e.fire("event", "door_try")) == ["door_no_lamp"] and hooks == ["hale_block_door"], "no lantern: Hale bars the door")
-	check(ids(e.fire("event", "door_try")) == ["door_no_lamp"], "…every time")
+	check(ids(e.fire("event", "door_try")) == ["door_no_lamp_again"], "…every time, in a shorter nudge")
 	check(ids(e.fire("gaze", "stool")) == ["stool_not_kidnapped"], "the stool glance rules out a kidnapping")
 	check(ids(e.fire("interact", "lamp")) == ["lamp_take_calm"], "…so picking up the lamp no longer repeats it")
 	check(ids(e.fire("gaze", "neighbor_bed")) == ["neighbor_was_hale"], "after meeting Hale the next cot was his")
@@ -235,7 +235,7 @@ func _initialize() -> void:
 	check(ids(brief) == ["door_brief", "door_brief_more"] and rush_hooks.has("hale_block_door") and not rush_hooks.has("open_north_door"),
 		"speedrun: Hale stops the first push and briefs in two short lines (%s)" % str(ids(brief)))
 	var brief_text: String = brief[0].text + brief[1].text
-	check(brief[0].speaker == "霍铎" and "霍铎" in brief_text and "重力" in brief_text and "白雾" in brief_text and "想不起来" in brief_text,
+	check(brief[0].speaker == "那人" and brief[1].speaker == "霍铎" and "霍铎" in brief_text and "重力" in brief_text and "白雾" in brief_text and "想不起来" in brief_text,
 		"the brief names him, the gravity, the mist and the shared blank memory")
 	check(brief.all(func(p): return str(p.text_zh).length() <= 56), "each half of the brief fits two caption screens")
 	for k in ["hale.named", "player.knows_gravity", "player.woozy", "player.amnesia", "north_gate.seen", "hale.offered_test"]:
@@ -251,6 +251,21 @@ func _initialize() -> void:
 	named.fire("enter", "nave")
 	named.choose("ask_who")
 	check(ids(named.fire("event", "door_try")) == ["door_brief_named", "door_brief_named_more"], "already named: the brief skips the introduction")
+	# Regression: Hale already explained gravity, so the player must not be offered "I thought it was a hangover" again.
+	var rewind := fresh()
+	rewind.fire("event", "wake")
+	rewind.fire("interact", "lamp")
+	rewind.fire("enter", "nave")
+	rewind.choose("ask_who")
+	rewind.fire("event", "door_try")
+	check(not rewind.choices("hale").any(func(c): return c.id == "tell_woozy"), "no cognitive rewind: hangover choice is gone once Hale explained gravity")
+	# Regression: named once, never re-introduces himself in the pendulum reply.
+	var twice := fresh()
+	twice.fire("event", "wake")
+	twice.fire("enter", "nave")
+	twice.choose("ask_who")
+	var twice_what := twice.choose("ask_what")
+	check(not twice_what.any(func(p): return "我叫霍铎" in p.text), "no second self-introduction after he already gave his name")
 
 	print("STORY_SCRIPT_SUMMARY failed=%d" % failed)
 	quit(0 if failed == 0 else 1)

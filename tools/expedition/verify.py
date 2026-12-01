@@ -25,7 +25,8 @@ def check(name, args, *, marker=None, timeout=600):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--logic-only', action='store_true', help='skip the Forward+ gates')
+    parser.add_argument('--logic-only', action='store_true', help='skip rendered visual gates')
+    parser.add_argument('--compat-e2e', action='store_true', help='run E2E viewport lanes in gl_compatibility')
     args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     check('build', ['dotnet', 'build', 'DualOntologyWorldReconstruct2.csproj'])
@@ -37,8 +38,10 @@ def main():
         ('architecture', 'tests/architecture_unity_test', 'PASS ', []),
         ('daylight', 'tests/room_daylight', 'Room daylight contract: PASS', []),
         ('campaign', 'tests/night_watch', 'Expedition integration passed:', ['--', '--no-rule-save']),
+        ('story_script', 'tests/story_script_test', 'STORY_SCRIPT_SUMMARY failed=0', []),
+        ('story_explorer', 'tools/playtest/story_explorer', 'STORY_EXPLORER ', []),
     ]:
-        check(name, [GODOT, '--headless', '--path', '.', '-s', f'res://{script}.gd', *tail], marker=marker)
+        check(name, [GODOT, '--headless', '--audio-driver', 'Dummy', '--path', '.', '-s', f'res://{script}.gd', *tail], marker=marker)
     if not args.logic_only:
         check('cast', [GODOT, '--path', '.', '--rendering-method', 'forward_plus', '-s',
                        'res://tests/expedition/production_cast_test.gd'], marker='PASS: one 6.5-head')

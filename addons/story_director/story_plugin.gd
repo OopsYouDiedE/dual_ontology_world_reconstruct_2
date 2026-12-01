@@ -26,7 +26,12 @@ func _enter_tree() -> void:
 ## `--story-dock-capture=res://.runtime/x.png`: picture of the dock in the real editor, then quit
 ## (layout check by eye; nothing here runs while editing).
 func _capture(path: String) -> void:
-	const UiCapture := preload("res://addons/archbuilder/ui_capture.gd")
+	var cap_path := "res://addons/archbuilder/ui_capture.gd"
+	if not ResourceLoader.exists(cap_path):
+		push_warning("story_director: ui_capture.gd not found, skipping capture")
+		get_tree().quit()
+		return
+	var UiCapture = load(cap_path)
 	for i in 90:
 		await get_tree().process_frame
 	UiCapture.raise_dock(dock.root)
@@ -48,10 +53,12 @@ func _capture(path: String) -> void:
 
 func _exit_tree() -> void:
 	if bridge != null:
+		bridge.dock = null
 		remove_debugger_plugin(bridge)
 		bridge = null
-	if dock != null:
-		remove_control_from_docks(dock.root)
-		dock.root.queue_free()
+	if is_instance_valid(dock):
+		if is_instance_valid(dock.root):
+			remove_control_from_docks(dock.root)
+			dock.root.queue_free()
 		dock.queue_free()
-		dock = null
+	dock = null

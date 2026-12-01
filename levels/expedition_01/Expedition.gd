@@ -221,22 +221,22 @@ const STELE_A:=Vector3(31.5,1.5,17.40)
 const STELE_B:=Vector3(52.3,2.04,22.47)
 const STELE_TEXT_ZH:={
 	"sound":"【井壁刻文 · 同声律】它没有眼睛，只数回声。两双鞋底同时落在铁网上，井底会听成一顿活祭——一人迈步，另一人必须屏息站死。",
-	"light":"【井壁刻文 · 独灯律】源井之下只容一盏灯芯。两盏煤油灯同时爆响，会被它错认成两道脚步。按 R 掐灭自己的火苗，借同伴的微光过桥。"}
+	"light":"【井壁刻文 · 独灯律】深井之下只容一盏灯芯。两盏煤油灯同时爆响，会被它错认成两道脚步。按 R 掐灭自己的火苗，借同伴的微光过桥。"}
 const STELE_TEXT_EN:={
-	"sound":"[Caisson Wall Inscription · Unison Rule] It has no eyes—only counts echoes. Two soles hitting the iron grate together read as a feast below; one walks while the other holds breath and stillness.",
-	"light":"[Caisson Wall Inscription · Single-Lamp Rule] Only one wick may burn beneath the caisson. Two crackling kerosene flames read as two pairs of boots. Press R to douse your light and borrow your partner's glow."}
+	"sound":"[Shaft Wall Inscription · Unison Rule] It has no eyes—only counts echoes. Two soles hitting the iron grate together read as a feast below; one walks while the other holds breath and stillness.",
+	"light":"[Shaft Wall Inscription · Single-Lamp Rule] Only one wick may burn beneath the shaft. Two crackling kerosene flames read as two pairs of boots. Press R to douse your light and borrow your partner's glow."}
 const HALE_TALK_ZH:={
-	"talk_rules":"别把《守则》当废纸。昨夜值班的抄表员是我的师兄——他宁可机械锁死隔离闸弃核而逃，也不敢再多看井口一眼。",
-	"talk_b4":"墙上的字是师兄临走前用铅笔硬划上去的……火漆封条都没来得及撕，他们撤得太急了。",
+	"talk_rules":"别把随身抄本和这里的记录当废纸。昨夜值班的人宁可从里面反锁隔离闸，也没敢再多看井口一眼。",
+	"talk_b4":"墙上的字像是撤离前用铅笔仓促划上去的……火漆封条都没来得及撕，他们走得太急了。",
 	"talk_well":"脚下铁网每响一下，我后背都在发凉。你盯着前面，我替你听着井底。",
-	"talk_exit":"傅科摆撑不了多久了。你拿好源核先走，我断后。",
-	"talk_idle":"……听见上面锚定厅的钟摆声了吗？它偏得越来越厉害了。我们得抓紧。"}
+	"talk_exit":"大厅的摆撑不了多久了。你拿好校准件先走，我断后。",
+	"talk_idle":"……听见上面公共大厅的动静了吗？摆速偏得越来越厉害了。我们得抓紧。"}
 const HALE_TALK_EN:={
-	"talk_rules":"Don't treat the manual as scrap paper. Last watch's meter-reader was my senior—he bolted the isolating gate shut and left the spare core rather than look down that well one more second.",
-	"talk_b4":"My senior scratched those words into the plaster in pencil right before they ran... never even tore off the wax seals.",
+	"talk_rules":"Don't treat the copy and watch logs as scrap paper. Whoever was on watch last night bolted the isolating gate from inside rather than look down that well one more second.",
+	"talk_b4":"Those words were scratched into the plaster in pencil in a rush... they never even tore off the wax seals.",
 	"talk_well":"Every ring from the iron grate under us sends a chill up my spine. Watch ahead—I'll listen to the shaft.",
-	"talk_exit":"The Foucault pendulum won't hold much longer. Take the core and go—I'll guard the rear.",
-	"talk_idle":"...Hear the pendulum overhead in Anchor Hall? Its swing is drifting worse. We need to hurry."}
+	"talk_exit":"The pendulum in the hall won't hold much longer. Take the unit and go—I'll guard the rear.",
+	"talk_idle":"...Hear that overhead in the Public Hall? The pendulum drift is getting worse. We need to hurry."}
 var hall_hale_named:=true
 var hall_hale_met:=true
 var hall_knows_gravity:=true
@@ -306,7 +306,7 @@ func _ready()->void:
 	review_hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	# Unified runtime: interaction UI and bottom captions are the shared components every level
 	# uses; this level advances captions on its own clock. Hale is a TeammateInteractable group.
-	runtime=LevelRuntime.install(self,canvas,level_capabilities,{"mode_pill_y":18.0,"caption_bottom":-52.0,"auto_refresh":false,"caption_auto_advance":false})
+	runtime=LevelRuntime.install(self,canvas,level_capabilities,{"mode_pill_y":18.0,"caption_bottom":-72.0,"auto_refresh":false,"caption_auto_advance":false})
 	dual_ui=runtime.dual_ui;captions=runtime.dialogue.captions
 	runtime.set_view_provider(_expedition_interaction_view)
 	runtime.interactions.register_provider("expedition",_expedition_interaction_groups)
@@ -337,7 +337,7 @@ func _ready()->void:
 	hale_lantern.light_color=Color("f6c184");hale_lantern.omni_range=3.6;hale_lantern.light_energy=.42
 	add_child(north_beacon);north_beacon.position=kit.north_spot.global_position+Vector3(.38,1.8,-.9)
 	north_beacon.light_color=Color("ffca80");north_beacon.omni_range=3.5;north_beacon.light_energy=.85;north_beacon.hide()
-	kit.section=kit.get_child(0);kit.plaque(R18n.pick("锚定厅 · 稳压区","ANCHOR HALL"),Vector3(.25,2.94,0),1.62,PI*.5)
+	kit.section=kit.get_child(0);kit.plaque(R18n.pick("公共大厅 · 北翼入口","PUBLIC HALL · NORTH WING"),Vector3(.25,2.94,0),1.62,PI*.5)
 	kit.section=kit.get_child(2);kit.plaque(R18n.pick("北窗","NORTH WINDOW"),kit.polar(10.9,1.5*PI,6.82),.68)
 	sounds=Sound.clips()
 	add_child(ambient_bed);ambient_bed.stream=sounds.ambience;ambient_bed.volume_db=-26.;ambient_bed.play()
@@ -348,12 +348,12 @@ func _ready()->void:
 	add_child(gallery_impact);gallery_impact.stream=sounds.gallery_impact
 	add_child(foot);add_child(chime);add_child(board_audio);foot.volume_db=-21;chime.volume_db=-14;board_audio.position=Vector3(23.85,.4,12.02);board_audio.max_distance=12;board_audio.volume_db=-9
 	for pos in [Vector3(23.6,2.1,4.),Vector3(24.65,2.7,8.1),Vector3(20.95,2.25,9.05),Vector3(23.85,2.4,12),Vector3(36.3,2.4,8.2),Vector3(.8,2.55,0)]:
-		var lamp:=OmniLight3D.new();lamp.position=pos;lamp.omni_range=4.;lamp.light_energy=.62;lamp.light_color=Color("ffebc5");lamp.omni_attenuation=1.3;lamp.shadow_enabled=true;lamp.shadow_bias=.035;lamp.shadow_normal_bias=.42;add_child(lamp)
+		var lamp:=OmniLight3D.new();lamp.position=pos;lamp.omni_range=4.;lamp.light_energy=.62;lamp.light_color=Color("ffebc5");lamp.omni_attenuation=1.3;lamp.shadow_enabled=false;add_child(lamp)
 	var annex:=OmniLight3D.new();add_child(annex);annex.position=Vector3(-3.4,2.22,0)
 	annex.omni_range=6.2;annex.light_energy=2.4;annex.light_color=Color("ffc475");annex.shadow_enabled=true
 	for marker in kit.find_children("GalleryLamp*","Marker3D",true,false):
 		var service_light:=OmniLight3D.new();add_child(service_light);service_light.position=marker.global_position
-		service_light.omni_range=6.;service_light.light_energy=.81;service_light.light_color=Color("ffd99d");service_light.shadow_enabled=true
+		service_light.omni_range=6.;service_light.light_energy=.81;service_light.light_color=Color("ffd99d");service_light.shadow_enabled=false
 		service_light.shadow_bias=.06;service_light.shadow_normal_bias=.5
 	add_child(hunter);hale.add_child(metal_foot);metal_foot.stream=sounds.iron;metal_foot.volume_db=-12;add_child(siren);siren.position=Vector3(73.15,5.25,9.25);siren.max_distance=24.;siren.volume_db=-17.
 	add_child(halo);halo.position=Vector3(31,2.1,2.9);halo.light_color=Color("ffbd70");halo.omni_range=6;halo.light_energy=1.4;halo.shadow_enabled=true
@@ -381,6 +381,7 @@ func _ready()->void:
 		cues["evidence"] = true
 		evidence_thought_delay = delay)
 	contracts.reset()
+	contracts.trust = clampi(int(round(hall_hale_trust)) + 1, 0, 2)
 	update_target()
 	toast(R18n.t("hud.start_toast"))
 	for arg in OS.get_cmdline_user_args():
@@ -1604,9 +1605,9 @@ func rules(dt:float)->void:
 	if hale_near and not captions.entries.has("Hale"):
 		if at_entry and not cues.has("gate"):
 			if hall_knows_gravity and not hall_pendulum_measured:
-				line_once("start",R18n.pick("先沿主廊去试闸。前班反锁了隔离闸，备用源核还在井里，这地方的重力不对，别耽搁。","Check the gate down the hall first. Night shift bolted it with the spare core inside, and gravity's off in here—let's not dawdle."))
+				line_once("start",R18n.pick("先沿主廊去试闸。前头隔离闸被人从里面反锁了，大厅那根傅科摆摆得不对劲，这地方的重力有问题，别耽搁。","Check the gate down the hall first. The isolating gate ahead is bolted from inside, and the hall's Foucault pendulum isn't swinging right—gravity's off in here, let's not dawdle."))
 			elif hall_knows_gravity:
-				line_once("start",R18n.pick("先沿主廊去试闸。前班反锁了隔离闸，备用源核还在井里，傅科摆已经偏了三度。","Check the gate down the hall first. Night shift bolted it with the spare core inside, and the pendulum is already off three degrees."))
+				line_once("start",R18n.pick("先沿主廊去试闸。前头隔离闸被人从里面反锁了，大厅那根傅科摆还在偏心慢摆，周期拖到八秒多。","Check the gate down the hall first. The isolating gate ahead is bolted from inside, and the hall's Foucault pendulum is still drifting slow past eight seconds."))
 			else:
 				line_once("start",R18n.pick("先沿主廊往前看看。前头有道铁闸被人从里面锁死了，先去试一下能不能推开。","Let's head down the main corridor first. There's an iron gate ahead bolted from the inside—let's see if it gives."))
 		elif at_gate and cues.has("gate"):
@@ -1622,7 +1623,7 @@ func rules(dt:float)->void:
 	var radial:=Vector2(p.x-kit.CX,p.z-kit.CZ)
 	# Give the caisson bed and west spiral a chance to catch a falling player.
 	var fall_limit:float=kit.SHAFT_FLOOR_Y-.55 if radial.length_squared()<=kit.SHAFT_RECOVERY_RADIUS*kit.SHAFT_RECOVERY_RADIUS else -1.8
-	if p.y<fall_limit:fail(R18n.pick("坠入源井","Fell into the caisson"));return
+	if p.y<fall_limit:fail(R18n.pick("坠入深井","Fell into the shaft"));return
 	var service:=radial.y>2.65 and radial.length()>12.35 and radial.length()<14.25 and absf(p.y)<.35
 	var drain:float=float(genome.catwalk_oil_drain) if service else (float(genome.dark_oil_drain) if in_b4(p) else (float(genome.base_oil_drain) if lamp_on and p.x>2.0 else 0.))
 	if drain>0.:oil=maxf(0.,oil-dt*drain)

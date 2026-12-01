@@ -89,7 +89,9 @@ func commit_drag(action: String, node: Node, before: Dictionary) -> void:
 		for c in node.authored_children():
 			nodes.append(c)
 			befores.append(snapshot(c))
+		Piece.magnet_suspended = true
 		node.recenter_origin()
+		Piece.magnet_suspended = false
 	commit(action, nodes, befores)
 
 func commit(action: String, nodes: Array, before: Array) -> void:
@@ -196,6 +198,7 @@ func delete(nodes: Array) -> void:
 		return
 	var ur := undo()
 	ur.create_action("删除%s" % describe(targets), UndoRedo.MERGE_DISABLE, scene_root())
+	targets.sort_custom(func(a: Node, b: Node): return a.get_index() < b.get_index())
 	for node: Node in targets:
 		var parent := node.get_parent()
 		if parent == null:
@@ -216,11 +219,14 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 	var out: Array = []
 	var ur := undo()
 	ur.create_action("复制%s" % describe(targets), UndoRedo.MERGE_DISABLE, scene_root())
-	for node: Node3D in targets:
+	for raw_node: Node in targets:
+		if not raw_node is Node3D:
+			continue
+		var node := raw_node as Node3D
 		var parent := node.get_parent()
 		if parent == null:
 			continue
-		var copy := node.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS) as Node3D
+		var copy := node.duplicate(Node.DUPLICATE_SIGNALS | Node.DUPLICATE_GROUPS | Node.DUPLICATE_SCRIPTS | Node.DUPLICATE_USE_INSTANTIATION) as Node3D
 		var authored_copies: Array = [copy]
 		_prune_and_collect_authored(copy, node, authored_copies)
 		var p := parent_to_structure(structure, node)
@@ -235,6 +241,8 @@ func duplicate(structure: Node3D, nodes: Array, offset: Vector2) -> Array:
 	return out
 
 static func _prune_and_collect_authored(copy_node: Node, src_node: Node, out_authored: Array) -> void:
+	if src_node.scene_file_path != "":
+		return
 	var count := mini(copy_node.get_child_count(), src_node.get_child_count())
 	for i in range(count - 1, -1, -1):
 		var src_child := src_node.get_child(i)

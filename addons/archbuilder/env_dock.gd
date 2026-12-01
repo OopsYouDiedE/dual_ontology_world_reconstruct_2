@@ -1447,8 +1447,10 @@ func _reprobe() -> void:
 static func ramp(channel_name: String, v: float) -> Color:
 	var r: Vector2 = RANGES.get(channel_name, Vector2(0, 1))
 	var t := clampf((v - r.x) / maxf(0.0001, r.y - r.x), 0.0, 1.0)
-	if channel_name == "g_eff" or channel_name == "time_rate":
-		t = 1.0 - t  # deviation from normal glows
+	if channel_name == "g_eff":
+		t = clampf(absf(v - 9.80665) / 2.5, 0.0, 1.0)
+	elif channel_name == "time_rate":
+		t = clampf(absf(v - 1.0) / 0.5, 0.0, 1.0)
 	if t < 0.02:
 		return Color(0, 0, 0, 0)
 	var cold := Color(0.15, 0.35, 0.9, 0.25)

@@ -126,9 +126,19 @@ static func compile(source: String) -> StoryBook:
 				_clause(book, cue, head, rest, where, pending_after)
 	if cue != null:
 		_finish(book, cue, cue_lines)
+	var after_edges := {}
+	for c in book.cues:
+		for trig_raw in c.on:
+			var trig := str(trig_raw)
+			if trig.begins_with("after "):
+				var parent_id: String = trig.trim_prefix("after ").strip_edges()
+				if not after_edges.has(parent_id):
+					after_edges[parent_id] = []
+				after_edges[parent_id].append(c.id)
 	for p in pending_after:
 		if not book.cue_by_id.has(p[1]):
 			book.errors.append("%s: ON after '%s' names no cue" % [p[0], p[1]])
+	_check_after_cycles(book, after_edges)
 	for p in book.seen_refs:
 		if not book.cue_by_id.has(p[1]):
 			book.errors.append("%s: seen.%s names no cue" % [p[0], p[1]])
@@ -157,7 +167,12 @@ static func _pair(text: String) -> Array:
 	return [zh, en]
 
 static func _var(book: StoryBook, rest: String, where: String) -> void:
-	var parts := rest.split(" ", false, 3)
+	var persist := false
+	var body := rest
+	if body.begins_with("PERSIST "):
+		persist = true
+		body = body.trim_prefix("PERSIST ").strip_edges()
+	var parts := body.split(" ", false, 3)
 	if parts.size() < 3 or not parts[1] in ["bool", "num"] or not "." in parts[0]:
 		book.errors.append("%s: VAR reads 'VAR <object>.<var> bool|num <default> [lo..hi] <note>'" % where)
 		return
@@ -165,7 +180,7 @@ static func _var(book: StoryBook, rest: String, where: String) -> void:
 	var obj := key.get_slice(".", 0)
 	if not book.objects.has(obj):
 		book.errors.append("%s: VAR %s belongs to undeclared OBJECT '%s'" % [where, key, obj])
-	var info := {"type": parts[1], "zh": ""}
+	var info := {"type": parts[1], "zh": "", "persist": persist}
 	info.default = _value(parts[2], parts[1])
 	var tail := parts[3] if parts.size() > 3 else ""
 	var first := tail.get_slice(" ", 0)
@@ -237,6 +252,9 @@ static func _clause(book: StoryBook, cue: StoryCue, head: String, rest: String, 
 				if not (rhs.is_valid_float() or rhs in ["true", "false"]):
 					book.errors.append("%s: DO value must be a number or true/false: '%s'" % [where, e])
 					continue
+				if book.vars[lhs].type == "bool" and op != "=":
+					book.errors.append("%s: DO cannot use '%s' on bool variable '%s'" % [where, op, lhs])
+					continue
 				cue.effects.append({"key": lhs, "op": op, "value": _value(rhs, book.vars[lhs].type)})
 		"CALL":
 			for h in rest.split(",", false):
@@ -248,6 +266,13 @@ static func _clause(book: StoryBook, cue: StoryCue, head: String, rest: String, 
 			cue.priority = int(rest)
 		"REPEAT":
 			cue.repeat = true
+		"COOLDOWN":
+			if not rest.is_valid_float() or rest.to_float() < 0.0:
+				book.errors.append("%s: COOLDOWN reads 'COOLDOWN <seconds>'" % where)
+			else:
+				cue.cooldown_s = rest.to_float()
+		"STOP":
+			cue.stop_chain = true
 		"NOTE":
 			cue.note = rest
 		"ZH":
@@ -332,3 +357,25 @@ static func _term(book: StoryBook, text: String, where: String) -> StoryTerm:
 		return t
 	book.errors.append("%s: cannot read term '%s'" % [where, text])
 	return null
+
+
+static func _check_after_cycles(book: StoryBook, edges: Dictionary) -> void:
+	var color := {}
+	for start in edges:
+		if int(color.get(start, 0)) == 0:
+			_dfs_after(book, str(start), edges, color, [])
+
+static func _dfs_after(book: StoryBook, u: String, edges: Dictionary, color: Dictionary, stack: Array) -> void:
+	color[u] = 1
+	stack.append(u)
+	for v_raw in edges.get(u, []):
+		var v := str(v_raw)
+		var c := int(color.get(v, 0))
+		if c == 1:
+			var idx := stack.find(v)
+			if idx >= 0:
+				book.errors.append("ON after cycle: %s" % " -> ".join(stack.slice(idx) + [v]))
+		elif c == 0:
+			_dfs_after(book, v, edges, color, stack)
+	stack.pop_back()
+	color[u] = 2

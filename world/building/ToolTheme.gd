@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Shared modern-minimal theme for the building tools (ArchBuilder + Component Library).
 ## Flat dark surfaces, one accent colour, rounded controls, quiet borders.

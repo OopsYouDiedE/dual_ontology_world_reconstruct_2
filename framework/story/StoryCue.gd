@@ -24,12 +24,17 @@ class_name StoryCue
 @export var calls: PackedStringArray = PackedStringArray()
 @export var priority := 0
 @export var repeat := false
+@export var cooldown_s := 0.0
+@export var stop_chain := false
 @export var note := ""
 @export var order := 0                      ## position in the script (ties break by script order)
 @export_multiline var source := ""
 
 func silent() -> bool:
 	return text_zh.is_empty() and text_en.is_empty()
+
+func specificity() -> int:
+	return when_all.size() + (1 if scene != "" else 0)
 
 func listens(kind: String, target := "") -> bool:
 	for t in on:

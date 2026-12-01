@@ -84,6 +84,9 @@ static func ink() -> MeshInstance3D:
 static func is_compatibility() -> bool:
 	return RenderingServer.get_current_rendering_method() == &"gl_compatibility"
 
+static func is_render_lite() -> bool:
+	return DisplayServer.get_name() == "headless" or "--render-lite" in OS.get_cmdline_user_args() or OS.get_environment("ACADEMY_RENDER_LITE") == "1"
+
 static func create_compatibility_fill_light() -> DirectionalLight3D:
 	var fill := DirectionalLight3D.new()
 	fill.name = "CompatibilityFillLight"
@@ -99,10 +102,19 @@ static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, 
 	var holder: Node = attach_parent if attach_parent != null else vp
 	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null}
 	var env := environment()
+	if is_render_lite():
+		env.sdfgi_enabled = false
+		env.ssao_enabled = false
+		env.glow_enabled = false
 	if world_env != null:
 		world_env.environment = env
 	result.environment = env
-	tune_viewport(vp)
+	if is_render_lite():
+		vp.msaa_3d = Viewport.MSAA_DISABLED
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		vp.positional_shadow_atlas_size = 1024
+	else:
+		tune_viewport(vp)
 	if is_compatibility():
 		var existing_fill := holder.get_node_or_null("CompatibilityFillLight") as DirectionalLight3D
 		if existing_fill == null:

@@ -128,6 +128,9 @@ func _fill_window() -> void:
 func _ready() -> void:
 	_pixels.resized.connect(_resize_render_target)
 	_resize_render_target.call_deferred()
+	var logic_lite := DisplayServer.get_name() == "headless" or "--logic-lite" in OS.get_cmdline_user_args()
+	if logic_lite:
+		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	if expedition_view:
 		# Same render stage contract as every other level (environment, ink, essence post).
 		var caps := LevelPipeline.capabilities_campaign_room() if campaign_view else LevelPipeline.capabilities_hall()

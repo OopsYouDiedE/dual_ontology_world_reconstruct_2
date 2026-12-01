@@ -192,7 +192,7 @@ ZH 石拱、高窗……看起来像一座教堂。可哪有教堂在侧廊摆�
 EN Stone arches, tall windows... it looks like a church. But what church keeps a row of beds in its side aisle?
 
 CUE window_dark
-ON gaze high_window | gaze vault
+ON gaze high_window
 WHEN player.amnesia
 PRIORITY -1
 BY thought
@@ -355,8 +355,8 @@ ON interact north_gate
 WHEN rules.read AND not player.knows_gravity
 BY thought
 DO north_gate.seen = true
-ZH 贴地白雾……守则第一条写着不要裸手碰、不要俯身靠近。现在还没漫过鞋面，但明显是从北翼门后漏进来的。
-EN Floor mist... the first rule says don't touch it bare-handed, don't bend down to it. It's not over my shoes yet, but it's clearly leaking in from behind the North Wing door.
+ZH 贴地白雾，还带股湿咸的海风味……抄本第一条写着不要裸手碰、不要俯身靠近。现在还没漫过鞋面，但明显是从北翼门后漏进来的。
+EN Floor mist, with a damp, salty sea-wind smell... the copy's first rule says don't touch it bare-handed, don't bend down to it. It's not over my shoes yet, but it's clearly leaking in from behind the North Wing door.
 
 CUE gate_only_exit
 ON interact north_gate
@@ -500,7 +500,7 @@ CUE ask_kidnap_calm
 ON after ask_kidnap
 WHEN hale.trust >= 0
 BY hale
-DO hale.named = true
+DO hale.named = true, hale.asked_name = true
 ZH 霍铎。这个地方我也不知道，不过显然，把我们弄进来的，肯定不是你或者我。
 EN Hale. I don't know this place either—but clearly, whoever brought us here, it wasn't you or me.
 
@@ -557,7 +557,7 @@ CUE tell_woozy_wary
 ON after tell_woozy
 WHEN hale.trust < 0
 BY hale
-DO hale.trust += 1
+DO hale.trust += 1, player.knows_gravity = true
 ZH 应该是引力变低了。
 EN Gravity's probably lower.
 
@@ -565,7 +565,7 @@ CUE tell_woozy_plain
 ON after tell_woozy
 WHEN hale.trust >= 0
 BY hale
-DO hale.trust += 1
+DO hale.trust += 1, player.knows_gravity = true
 ZH 我就知道不是我一个人犯晕。我猜，应该是房间的引力变低了。
 EN I knew I wasn't the only one feeling dizzy. My guess is the gravity in this room has dropped.
 
@@ -842,8 +842,9 @@ CUE t0354_hale
 ON time 03:54
 WHEN time < 04:00 AND not hale.urged
 BY hale
-ZH 高处有齿轮在咔嗒上弦……快四点了。
-EN Gears winding up somewhere high above... it's nearly four.
+DO hale.urged = true
+ZH 外面有钟楼？快四点了……别一直耗在这间大厅里，去北边那扇门看看吧。
+EN There's a clock tower out there? It's nearly four... let's not keep wasting time in this hall. Let's go and check that north door.
 
 CUE t0400_bell
 ON time 04:00
@@ -862,7 +863,7 @@ IN public_hall_after
 
 CUE after_kit
 ON event scene_loaded
-DO watch.held = true, lamp.held = true, rules.held = true, rules.read = true, hale.met = true, player.knows_gravity = true
+DO watch.held = true, lamp.held = true, rules.held = true, rules.read = true, hale.met = true, hale.named = true, player.knows_gravity = true
 
 CUE after_pendulum
 ON interact pendulum

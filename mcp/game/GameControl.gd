@@ -110,8 +110,8 @@ func _handle(request: Dictionary) -> void:
 		else:
 			error = "mcp_observe() must return a Dictionary"
 	if error.is_empty() and request.get("screenshot", false):
-		if result.renderer != "forward_plus" or str(result.window_backend).to_lower() == "headless":
-			error = "Screenshots require a real Forward+ window"
+		if result.renderer not in ["forward_plus", "gl_compatibility"] or str(result.window_backend).to_lower() == "headless":
+			error = "Screenshots require a real window (gl_compatibility or forward_plus)"
 		else:
 			await RenderingServer.frame_post_draw
 			var image := get_viewport().get_texture().get_image()

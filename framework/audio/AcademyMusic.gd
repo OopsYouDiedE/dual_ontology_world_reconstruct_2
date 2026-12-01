@@ -13,6 +13,8 @@ var _fade: Tween
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() == "headless" or AudioServer.get_driver_name() == "Dummy":
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var stream := MAIN_THEME.duplicate() as AudioStreamOggVorbis
 	stream.loop = true
@@ -25,6 +27,8 @@ func _ready() -> void:
 
 ## Fade the main theme in (restarts only when stopped).
 func play_main_theme(fade_seconds := 2.5, volume_db := DEFAULT_DB) -> void:
+	if not player.is_inside_tree():
+		return
 	if not player.playing:
 		player.volume_db = SILENT_DB
 		player.play()
@@ -33,10 +37,14 @@ func play_main_theme(fade_seconds := 2.5, volume_db := DEFAULT_DB) -> void:
 
 ## Duck or restore the music level without stopping it (e.g. under a cutscene).
 func set_level(volume_db: float, fade_seconds := 1.0) -> void:
+	if not player.is_inside_tree():
+		return
 	_fade_to(volume_db, fade_seconds)
 
 
 func stop(fade_seconds := 1.5) -> void:
+	if not player.is_inside_tree():
+		return
 	_fade_to(SILENT_DB, fade_seconds)
 	if _fade:
 		_fade.tween_callback(player.stop)

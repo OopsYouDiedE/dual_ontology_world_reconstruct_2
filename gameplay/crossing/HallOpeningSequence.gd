@@ -37,6 +37,8 @@ var active: bool:
 var beat_index: int:
 	get: return _director.beat_index if is_instance_valid(_director) else -1
 
+var last_skipped := false
+
 var _director: CanvasLayer
 var _cot_pos := Vector3.ZERO
 var _player_eye_pos := Vector3.ZERO
@@ -47,11 +49,15 @@ func _ready() -> void:
 	layer = 20
 	_director = StoryDirector.new()
 	add_child(_director)
-	_director.finished.connect(func(_skipped: bool) -> void: finished.emit())
+	_director.finished.connect(func(skipped: bool) -> void:
+		last_skipped = skipped
+		finished.emit()
+	)
 
 func start(viewport: SubViewport, player_cam: Camera3D, cot_pos: Vector3, _pendulum_pos: Vector3, _gate_pos: Vector3, shift := Callable()) -> void:
 	if active or viewport == null or player_cam == null:
 		return
+	last_skipped = false
 	_cot_pos = cot_pos
 	_player_eye_pos = player_cam.global_position
 	_player_look = -player_cam.global_transform.basis.z

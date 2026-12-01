@@ -49,7 +49,11 @@ func run() -> void:
 	check(level is AcademyLevelBase and level.audit_report.get("ok", false), "it runs as an AcademyLevelBase level whose manifest passes the audit (%s)" % str(level.audit_report.get("errors", [])))
 	check(level.runtime != null and level.dual_ui != null and level.dialogue_presenter != null and level.runtime.has_method("call_teammate"), "unified runtime: HUD, captions and teammate call installed")
 	var env: Environment = g.get_node("Level/WorldEnvironment").environment
-	check(env.sdfgi_enabled and env.glow_enabled, "the stage environment comes from bootstrap_viewport")
+	const Stage := preload("res://framework/rendering/AcademyStage.gd")
+	if Stage.is_render_lite():
+		check(env.tonemap_mode == Environment.TONE_MAPPER_FILMIC and not env.sdfgi_enabled, "the stage environment comes from bootstrap_viewport (render-lite)")
+	else:
+		check(env.sdfgi_enabled and env.glow_enabled, "the stage environment comes from bootstrap_viewport")
 	var forward_plus := RenderingServer.get_current_rendering_method() == &"forward_plus"
 
 	# ── plaques ────────────────────────────────────────────────────────────────

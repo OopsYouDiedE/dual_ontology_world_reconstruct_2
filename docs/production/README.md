@@ -12,7 +12,6 @@ docs/production/
   art.md                                          房间构图、色面、Shader 和后处理
   characters.md                                   写实 6.5 头身与角色变体
   media/hall-04.jpg                                 大厅 04 原始画面标尺
-  media/r05-formal.jpg                        R-05 实机全身
   verification.md                                 逻辑、资产、实机三层验证
 world/building/production/README.zh-CN.md  建筑生成、参数与装配
 mcp/game/README.md                                实机输入与观察协议
@@ -29,7 +28,7 @@ docs/research/expedition/
 | 一个居民 | [人物](characters.md) | 裸足比例有测量，服饰、动作和角色 ID 都经过正式加载器 |
 | 一次合入 | [验证](verification.md) → [实机协议](../../mcp/game/README.md) | 逻辑日志与同种子实机各回答自己的问题 |
 
-**首轮制作顺序：** 用折返闸验证路线图、物理门与第一人称读图，再复查营地与天文台。沿用已接入的固定地标、一次折返和晨钟三解。正式人物已统一使用 MPFB2 R-05 基模和动作库；逐个完善居民的脸型、裁片与动作。
+**首轮制作顺序：** 用折返闸验证路线图、物理门与第一人称读图，再复查营地与天文台。沿用已接入的固定地标、一次折返和晨钟三解。正式人物为主角 GLB（assets/characters/heroes），居民暂无身体模型；逐个完善居民的脸型、裁片与动作。
 
 代码放置：新增文件前查[项目结构与放置规范](project-structure.html)。
 

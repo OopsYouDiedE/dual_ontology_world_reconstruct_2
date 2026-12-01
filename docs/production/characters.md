@@ -1,6 +1,7 @@
 # 人物｜一套写实 6.5 头身制作管线
 
-正式大厅、出征伙伴、沿途居民和暗房留影共用 [Roster](../../gameplay/crossing/Roster.gd) → [ProductionCast](../../gameplay/crossing/ProductionCast.gd) → **MPFB2 R-05 正装 GLB + CastDielectric Toon**。角色 ID、职业、证词、招募和行动规则沿用原数据；旧编号小人及其手办材质已退出运行与测试。
+正式大厅、出征伙伴和暗房留影共用 [Roster](../../gameplay/crossing/Roster.gd) → [ProductionCast](../../gameplay/crossing/ProductionCast.gd) → **主角 GLB + CastDielectric Toon**。角色 ID、职业、证词、招募和行动规则沿用原数据；旧编号小人、手办材质和 MPFB2 R-05 正装模型已退出运行与测试。
+
 
 | 项目 | 约定 |
 |---|---|
@@ -9,8 +10,16 @@
 | 绑定与动作 | 同一骨架和播放协议统一站立、行走、跑步和短时操作。新增独立体型或坐姿时，核对脚底接地、手到交互点及衣领袖口穿插。 |
 | 关卡接入 | 保留角色 ID；在营地招募和出征/折返回归中核对身份。所有最终导入的角色走同一个加载器，服装变体有自己的材质配方。 |
 
-正式人物使用 [MPFB2 R-05 Formal](../../assets/characters/mpfb/r05_formal.glb)，即 Hall 04 对照中的 B。保留原版西装贴图、发型和站姿；16 名居民共享骨架，通过身高、服装色调和名牌区分。6.5 头身是制作验收目标，R-05 的赤足比例待复测。
+正式人形只有主线角色（侦探、Hale、雀儿、卢西安、恶魔）的成衣 GLB，位于 `assets/characters/heroes/`，统一通过 `ProductionCast.attach_hero` 加载；侦探不再有回退模型。
 
-主线角色（侦探、Hale、雀儿、卢西安、恶魔）改用独立成衣模型，（离线成衣产线 `tools/cast` 已下线，成品 GLB 位于 `assets/characters/heroes/`），通过 `ProductionCast.attach_hero` 加载。目前已接入大厅开场和大厅里的 Hale；出征中的 Hale 和第三人称侦探仍使用 R-05。
+沿途居民（16 名名册中的非主角）暂时没有身体模型：`Roster.attach` 返回 false，场景中仍保留带名牌、位置和台词数据的节点，不播放动画。等待新的居民管线接入。MPFB2 参数化人脸拟合正在 `tools/characters/` 中单独评估，尚未进入正式管线。
 
-![R-05 实机全身](media/r05-formal.jpg)
+## 角色网格检视与 MPFB2 脸型拟合（`tools/characters/`）
+
+| 脚本 | 用途 |
+|---|---|
+| `compare_meshes.py` | 并排比较任意 GLB：面数、部件、骨骼、表情键、贴图、开放边与非流形边 |
+| `meshkit.py` | 共用函数：按静止姿势蒙皮读取 GLB、正面高度场五官检测、拓扑统计、软件渲染 |
+| `mpfb_face_fit.py` | 先在 Blender 4.2 + MPFB 2.0.18 中导出基础人体和 176 个脸型滑杆（`blender -b --python tools/characters/mpfb_face_fit.py -- export --gender 1.0 --out .runtime/mpfb/base_male.npz`，女性用 `--gender 0.0` 输出 `base_female.npz`），再用 `python -I tools/characters/mpfb_face_fit.py fit` 为四位主角求解滑杆权重；配方与对比图写到 `.runtime/mpfb_fit/<角色>/` |
+
+拟合以主角的唇缝开口定位嘴部，用同一检测器找鼻尖、内眼角和下巴，然后迭代"匹配主角皮肤 → 有界最小二乘求滑杆 → 更新相似变换"。结果仅供评估，尚未接入运行时。

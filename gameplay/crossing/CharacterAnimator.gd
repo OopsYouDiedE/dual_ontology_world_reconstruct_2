@@ -1,7 +1,6 @@
 class_name CharacterAnimator
 extends Node
-## Unified runtime character animation controller for both Mixamo 52-bone heroes and MPFB2 R-05
-## residents:
+## Unified runtime character animation controller for the Mixamo 52-bone hero GLBs:
 ## - AnimationTree BlendSpace1D (idle <-> walk <-> run) + TimeScale foot-speed synchronization
 ## - Smooth pose state blending + automatic one-shot gesture return-to-idle
 ## - Axis-agnostic world-space Neck + Head LookAt with realistic human angle limits & damping
@@ -11,7 +10,6 @@ extends Node
 
 const ONE_SHOT_CLIPS := [&"interact", &"ward", &"repair"]
 const WALK_REF_HERO := 1.05
-const WALK_REF_R05 := 1.08
 const RUN_REF_SPEED := 2.45
 
 var _body: Node3D
@@ -20,7 +18,6 @@ var _anim: AnimationPlayer
 var _tree: AnimationTree
 var _playback: AnimationNodeStateMachinePlayback
 var _active := false
-var _is_r05 := false
 
 var _walk_ref := WALK_REF_HERO
 var _run_ref := RUN_REF_SPEED
@@ -33,7 +30,7 @@ var _gesture_clip: StringName = &""
 var _gesture_left := 0.0
 var _semantic_clip: StringName = &"idle"
 
-# World-space LookAt state (axis-agnostic across Mixamo & MPFB2)
+# World-space LookAt state (axis-agnostic for the Mixamo hero rigs)
 var _neck_idx := -1
 var _head_idx := -1
 var _has_look_target := false
@@ -42,14 +39,13 @@ var _look_yaw := 0.0
 var _look_pitch := 0.0
 var _look_weight := 0.0
 
-static func attach(parent: Node3D, body: Node3D, skeleton: Skeleton3D, anim: AnimationPlayer, is_r05: bool = false) -> CharacterAnimator:
+static func attach(parent: Node3D, body: Node3D, skeleton: Skeleton3D, anim: AnimationPlayer) -> CharacterAnimator:
 	var ctrl := CharacterAnimator.new()
 	ctrl.name = "CharacterAnimator"
 	ctrl._body = body
 	ctrl._skeleton = skeleton
 	ctrl._anim = anim
-	ctrl._is_r05 = is_r05
-	ctrl._walk_ref = WALK_REF_R05 if is_r05 else WALK_REF_HERO
+	ctrl._walk_ref = WALK_REF_HERO
 	ctrl._run_ref = RUN_REF_SPEED
 	parent.add_child(ctrl)
 	parent.set_meta("character_animator", ctrl)
@@ -114,7 +110,7 @@ func _build_tree() -> void:
 	var added: Array[StringName] = []
 	for c in clips:
 		var sn := StringName(c)
-		if sn == &"MPFB_Pose_Check" or sn == &"RESET":
+		if sn == &"RESET":
 			continue
 		var node := AnimationNodeAnimation.new()
 		node.animation = sn

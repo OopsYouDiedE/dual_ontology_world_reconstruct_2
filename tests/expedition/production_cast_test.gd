@@ -13,14 +13,20 @@ func _find_thigh_bone(skeleton: Skeleton3D) -> int:
 	return -1
 
 func _roster_works() -> bool:
-	var uniforms := {}
-	var r05_count := 0
+	var hero_count := 0
 	for id: String in Cast.NAMES:
 		var is_hero := id.to_lower() in Cast.HERO_IDS
-		var expected_src: String = (Body.HERO_DIR % id.to_lower()) if is_hero else Body.MODEL.resource_path
 		var holder := Node3D.new()
 		root.add_child(holder)
-		var ok: bool = Cast.attach(holder, id) and holder.get_meta("model_source", "") == expected_src
+		var attached: bool = Cast.attach(holder, id)
+		if not is_hero:
+			# Residents have no body yet: no model, no children, no animator, no error.
+			var bare := not attached and holder.get_child_count() == 0 and not holder.has_meta("model_source") and not holder.has_meta("character_animator")
+			holder.queue_free()
+			if not bare: return false
+			continue
+		hero_count += 1
+		var ok: bool = attached and holder.get_meta("model_source", "") == (Body.HERO_DIR % id.to_lower())
 		if not ok:
 			holder.queue_free()
 			return false
@@ -28,38 +34,46 @@ func _roster_works() -> bool:
 		var skeleton := holder.get_meta("skeleton") as Skeleton3D
 		var model := holder.get_child(0) as Node3D
 		var torso := _find_thigh_bone(skeleton)
-		ok = torso >= 0 and model.scale.is_equal_approx(Vector3.ONE * model.scale.x)
-		ok = ok and player.has_animation(&"idle") and player.has_animation(&"walk") and player.has_animation(&"interact")
+		ok = torso >= 0 and player.has_animation(&"idle") and player.has_animation(&"walk") and player.has_animation(&"interact")
 		if ok:
 			player.play(&"walk")
 			player.advance(0.0)
 			var neutral := skeleton.get_bone_pose_rotation(torso)
 			player.advance(0.225)
 			ok = not neutral.is_equal_approx(skeleton.get_bone_pose_rotation(torso))
-		var coat_found := is_hero
 		var toon_found := false
 		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			for i in mesh.mesh.get_surface_count():
 				var active := mesh.get_active_material(i) as ShaderMaterial
 				if active != null and active.shader == Body.FINISH and active.get_shader_parameter("toon_on"):
 					toon_found = true
-				if is_hero: continue
-				var imported := mesh.mesh.surface_get_material(i)
-				if imported == null or imported.resource_name != "Human.male_elegantsuit01": continue
-				if active == null: continue
-				uniforms[active.get_shader_parameter("base_color")] = true
-				coat_found = true
-		if not is_hero:
-			r05_count += 1
 		await process_frame
 		holder.queue_free()
 		await process_frame
-		if not ok or not coat_found or not toon_found: return false
-	return uniforms.size() == r05_count
+		if not ok or not toon_found: return false
+	return hero_count == 2  # Quer, Lucian are the roster names that are heroes
+
+func _no_r05_references() -> bool:
+	if FileAccess.file_exists("res://assets/characters/mpfb/r05_formal.glb"): return false
+	return not _scan("res://", ["gd", "tscn", "tres", "cs"])
+
+func _scan(dir_path: String, exts: Array) -> bool:
+	for dir in DirAccess.get_directories_at(dir_path):
+		if dir.begins_with(".") or dir in ["tools", "tests", "docs", "addons"]: continue
+		if _scan(dir_path.path_join(dir), exts): return true
+	for file in DirAccess.get_files_at(dir_path):
+		if file.get_extension() not in exts: continue
+		var text := FileAccess.get_file_as_string(dir_path.path_join(file)).to_lower()
+		if text.contains("r05_formal") or text.contains("characters/mpfb"):
+			printerr("R-05 reference remains: ", dir_path.path_join(file))
+			return true
+	return false
 
 func run() -> void:
 	if not await _roster_works():
-		printerr("Cast requires distinct uniform recipes, Toon finish, and working bone animation for every resident and hero"); quit(1); return
+		printerr("Heroes must load from HERO_DIR with Toon finish and animation; residents must have no body and no errors"); quit(1); return
+	if not _no_r05_references():
+		printerr("R-05 / MPFB assets must be gone from res://"); quit(1); return
 	var model := Node3D.new()
 	root.add_child(model)
 	if not Cast.attach(model, "detective") or model.get_meta("model_source", "") != (Body.HERO_DIR % "detective"):
@@ -139,5 +153,5 @@ func run() -> void:
 		for i in 8: await RenderingServer.frame_post_draw
 		var back_img := root.get_texture().get_image()
 		back_img.save_jpg(path + "/heroes-back.jpg", 0.94)
-	print("PASS: one 6.5-head MPFB2 R-05 + Tripo hero Toon roster (14 residents, 4 heroes)")
+	print("PASS: hero GLB Toon roster; residents have no body model")
 	quit(0)

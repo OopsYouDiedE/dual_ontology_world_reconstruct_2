@@ -52,11 +52,8 @@ const HERO_IDS := ["detective", "hale", "quer", "lucian", "demon"]
 
 static func attach(parent: Node3D, id: String) -> bool:
 	var low := id.to_lower()
-	if low in HERO_IDS and Cast.attach_hero(parent, low):
-		return true
-	if id == "detective": return Cast.attach(parent)
-	var variant := NAMES.find(id)
-	return variant >= 0 and Cast.attach(parent, variant)
+	# Only the hero GLBs have bodies; residents have none pending a new resident pipeline.
+	return low in HERO_IDS and Cast.attach_hero(parent, low)
 
 static func encounter(seed_value: int, slot: int) -> String:
 	var candidates := COBALT if slot == 0 else OCHRE

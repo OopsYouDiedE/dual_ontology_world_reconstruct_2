@@ -763,7 +763,7 @@ func _furniture_exhibit(x: float) -> void:
 func _character_exhibit(x: float) -> void:
 	plaque("2.9", "角色 Toon（ProductionCast）",
 		"正式人形统一写实 6.5 头身，走同一条加载管线：ProductionCast.attach_hero(节点, 角色) 载入模型、上 CastDielectric 饰面、播放 idle。\n" +
-		"群众角色用 attach(节点, 体型) 从同一副 R-05 骨架生成。\n" +
+		"居民暂无身体模型，等待新的居民管线。\n" +
 		"演示：轮换几位主角。\n" +
 		"管线说明见 docs/production/characters.md。",
 		x + 5.0, true)

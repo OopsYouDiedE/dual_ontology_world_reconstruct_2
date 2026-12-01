@@ -320,11 +320,23 @@ static func _zh_num(n: int) -> String:
 
 ## Every cue of the script with its status under the current state.
 ## [{id, scene, on, by, choice, text, status, blockers, effects, calls, priority, repeat, note, source}]
+func unfire(cue_id: String) -> void:
+	state.fired.erase(cue_id)
+	_cooldown_until.erase(cue_id)
+	changed.emit()
+
+func cooldown_remaining(cue_id: String) -> float:
+	var until := float(_cooldown_until.get(cue_id, -1.0))
+	if until < 0.0:
+		return 0.0
+	return maxf(0.0, until - float(state.get_var("story.scene_s")))
+
 func rows() -> Array:
 	var out: Array = []
 	for c in book.cues:
 		var status := "ready"
 		var why := PackedStringArray()
+		var cd_left := cooldown_remaining(c.id)
 		if c.scene != "" and c.scene != state.scene:
 			status = "scene"
 			why.append("scene.%s" % c.scene)
@@ -332,13 +344,16 @@ func rows() -> Array:
 			status = "fired"
 		else:
 			why = c.blockers(state)
+			if cd_left > 0.0:
+				why.append("cooldown (%.1fs)" % cd_left)
 			if not why.is_empty():
 				status = "blocked"
 		out.append({"id": c.id, "scene": c.scene, "on": " | ".join(c.on), "by": c.by,
 			"choice": R18n.pick(c.choice_zh, c.choice_en), "text": R18n.pick(_fill(c.text_zh, true), _fill(c.text_en, false)),
 			"text_zh": c.text_zh, "text_en": c.text_en, "status": status, "blockers": why,
 			"effects": c.effects, "calls": c.calls, "priority": c.priority, "repeat": c.repeat,
-			"note": c.note, "source": c.source, "silent": c.silent()})
+			"cooldown_s": c.cooldown_s, "cooldown_left": cd_left, "stop_chain": c.stop_chain,
+			"specificity": c.specificity(), "note": c.note, "source": c.source, "silent": c.silent()})
 	return out
 
 ## Only the cues that can play now (optionally only those answering one trigger kind).
@@ -386,6 +401,16 @@ func _on_debug_message(message: String, data: Array) -> bool:
 			set_var(str(data[0]), data[1])
 		"fire":
 			force(str(data[0]))
+		"sim":
+			var kind := str(data[0])
+			var target := str(data[1]) if data.size() > 1 else ""
+			var cid := str(data[2]) if data.size() > 2 else ""
+			if kind == "choice" and cid != "":
+				choose(cid)
+			else:
+				fire(kind, target, false)
+		"unfire":
+			unfire(str(data[0]))
 		"clock":
 			set_clock(float(data[0]))
 		"pull":

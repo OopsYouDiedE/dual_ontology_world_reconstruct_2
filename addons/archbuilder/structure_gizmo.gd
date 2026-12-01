@@ -45,18 +45,21 @@ func _redraw(gizmo: EditorNode3DGizmo) -> void:
 		return
 	var outline: PackedVector2Array = node.plan_outline()
 	if outline.size() >= 2:
+		var is_open := node.has_method("plan_open_path") and bool(node.plan_open_path())
+		var segs := outline.size() - 1 if is_open else outline.size()
 		var lines := PackedVector3Array()
-		for i in outline.size():
+		for i in segs:
 			lines.append(_local(node, outline[i], 0.03))
 			lines.append(_local(node, outline[(i + 1) % outline.size()], 0.03))
 		gizmo.add_lines(lines, get_material("outline", gizmo))
 	if node.has_method("plan_open_outline"):
 		var ghost: PackedVector2Array = node.plan_open_outline()
-		var gl := PackedVector3Array()
-		for i in ghost.size():
-			gl.append(_local(node, ghost[i], 0.05))
-			gl.append(_local(node, ghost[(i + 1) % ghost.size()], 0.05))
-		gizmo.add_lines(gl, get_material("ghost", gizmo))
+		if ghost.size() >= 2:
+			var gl := PackedVector3Array()
+			for i in ghost.size():
+				gl.append(_local(node, ghost[i], 0.05))
+				gl.append(_local(node, ghost[(i + 1) % ghost.size()], 0.05))
+			gizmo.add_lines(gl, get_material("ghost", gizmo))
 	var handles: Array = node.plan_handles()
 	if handles.is_empty():
 		return
@@ -94,17 +97,24 @@ func _set_handle(gizmo: EditorNode3DGizmo, handle_id: int, _secondary: bool, cam
 	var xf: Transform3D = node.to_scope()
 	var hy := (xf * Vector3(0, node.handle_height(id), 0)).y
 	var plane := Plane(s.basis.y.normalized(), s * Vector3(h.x, hy, h.y))
-	var hit = plane.intersects_ray(camera.project_ray_origin(screen_pos), camera.project_ray_normal(screen_pos))
+	var ray_origin := camera.project_ray_origin(screen_pos)
+	var ray_dir := camera.project_ray_normal(screen_pos)
+	if absf(ray_dir.dot(plane.normal)) < 0.08:
+		return
+	var hit = plane.intersects_ray(ray_origin, ray_dir)
 	if hit == null:
 		return
 	var local: Vector3 = s.affine_inverse() * hit
 	var p := Vector2(local.x, local.z)
+	if p.distance_to(h) > 50.0:
+		p = h + (p - h).normalized() * 50.0
 	var grid: float = scope.get(&"editor_grid") if scope.get(&"editor_grid") != null else 0.25
-	if not Input.is_key_pressed(KEY_ALT):
+	var magnet_r: float = scope.get(&"editor_magnet") if scope.get(&"editor_magnet") != null else 0.2
+	if not Input.is_key_pressed(KEY_ALT) and magnet_r > 0.0:
 		var targets := PackedVector2Array()
 		for n in Queue.query(scope, Rect2(p, Vector2.ZERO).grow(1.0), node):
 			targets.append_array(n.snap_targets())
-		p = Piece.snap_point(p, grid, targets, 0.25)
+		p = Piece.snap_point(p, grid, targets, magnet_r)
 	node.set_plan_handle(id, p)
 	node.update_gizmos()
 
@@ -116,7 +126,11 @@ func _commit_handle(gizmo: EditorNode3DGizmo, _handle_id: int, _secondary: bool,
 	if before.is_empty():
 		return
 	if cancel:
+		Piece.magnet_suspended = true
 		Ops.restore(node, before)
+		Piece.magnet_suspended = false
+		if node is Piece:
+			node.mesh_changed()
 	elif ops != null:
 		ops.commit_drag("拖动%s的手柄" % ops.describe([node]), node, before)
 	node.update_gizmos()

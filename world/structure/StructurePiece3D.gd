@@ -183,6 +183,8 @@ func _shape_signature() -> String:
 ## While a piece is moved in the 3D viewport, pull it onto a neighbour's snap point when one
 ## of its own snap points comes within LevelStructure3D.editor_magnet metres.
 func _magnet() -> void:
+	if magnet_suspended:
+		return
 	var s := scope()
 	var radius: float = s.get(&"editor_magnet") if s != null and s.get(&"editor_magnet") != null else 0.0
 	var own := snap_targets()

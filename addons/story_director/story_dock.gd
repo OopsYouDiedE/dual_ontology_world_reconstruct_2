@@ -135,7 +135,7 @@ func simulate(cue_id: String) -> Array:
 	var kind := t.get_slice(" ", 0)
 	var target := t.substr(kind.length()).strip_edges()
 	if _live():
-		bridge.send("fire", [cue_id])
+		bridge.send("sim", [kind, target, cue_id])
 		return []
 	match kind:
 		"choice":
@@ -152,7 +152,9 @@ func force(cue_id: String) -> void:
 		engine.force(cue_id)
 
 func unfire(cue_id: String) -> void:
-	engine.state.fired.erase(cue_id)
+	if _live():
+		bridge.send("unfire", [cue_id])
+	engine.unfire(cue_id)
 	_dirty = true
 
 func set_var(key: String, value) -> void:
@@ -182,15 +184,21 @@ func on_live_state(d: Dictionary, recent: Array) -> void:
 
 func _on_posted(p: Dictionary) -> void:
 	var who := str(p.speaker) if str(p.speaker) != "" else "（心声）"
-	_output.append_text("[color=#8d95a3]%s  %s[/color]  [b]%s[/b]：%s\n" % [engine.clock_text(), p.id, who, p.text])
+	_output.append_text("[color=#8d95a3]%s  %s[/color]  [b]%s[/b]：%s\n" % [engine.clock_text(), p.id, who, str(p.text).replace("[", "[lb]")])
 
 # ── per frame ─────────────────────────────────────────────────────────────────
+
+var _play_ui_accum := 0.0
 
 func _process(dt: float) -> void:
 	if engine == null:
 		return
 	if playing and not _live():
 		engine.tick(dt, false)
+		_play_ui_accum += dt
+		if _play_ui_accum >= 0.25:
+			_play_ui_accum = 0.0
+			_dirty = true
 	if _dirty:
 		_dirty = false
 		_refresh()
@@ -201,7 +209,7 @@ func _build() -> Control:
 	var box := VBoxContainer.new()
 	box.name = "剧情"
 	box.tooltip_text = "剧情调试：全部台词出自同一份剧情脚本，按当前场景、时间与物体变量筛出此刻能播的那些。"
-	box.custom_minimum_size = Vector2(0, _px(420))
+	box.custom_minimum_size = Vector2(0, _px(200))
 	box.add_theme_constant_override("separation", _px(4))
 
 	var top := HBoxContainer.new()
@@ -435,8 +443,8 @@ func _who(by: String, silent: bool) -> String:
 	match by:
 		"thought": return "心声"
 		"player": return "主角"
-	var sp: Dictionary = engine.book.speakers.get(by, {})
-	return str(sp.get("zh", by))
+	var sp_name := engine.speaker_name(by)
+	return sp_name if sp_name != "" else by
 
 func _effects_text(r: Dictionary) -> String:
 	var parts := PackedStringArray()
@@ -454,10 +462,27 @@ func _refresh_detail() -> void:
 		_detail.text = "[i]在上面的列表里选一句台词。[/i]"
 		return
 	var lines := PackedStringArray()
-	var status := "fired" if (not c.repeat and engine.state.fired.has(c.id)) else ("scene" if c.scene != "" and c.scene != engine.state.scene else ("ready" if c.holds(engine.state) else "blocked"))
-	lines.append("[b]%s[/b]   [color=#%s]%s[/color]   场景 %s   优先级 %d%s" % [c.id, STATUS_COLOR[status].to_html(false), STATUS_TEXT[status],
-		c.scene if c.scene != "" else "any", c.priority, "   可重复" if c.repeat else ""])
+	var cd_left := engine.cooldown_remaining(c.id)
+	var status := "fired" if (not c.repeat and engine.state.fired.has(c.id)) else ("scene" if c.scene != "" and c.scene != engine.state.scene else ("ready" if (c.holds(engine.state) and cd_left <= 0.0) else "blocked"))
+	var tags := ""
+	if c.repeat:
+		tags += "   可重复"
+	if c.cooldown_s > 0.0:
+		tags += "   冷却 %.1fs%s" % [c.cooldown_s, ("（余 %.1fs）" % cd_left) if cd_left > 0.0 else ""]
+	if c.stop_chain:
+		tags += "   [STOP]"
+	lines.append("[b]%s[/b]   [color=#%s]%s[/color]   场景 %s   优先级 %d · 特异度 %d%s" % [c.id, STATUS_COLOR[status].to_html(false), STATUS_TEXT[status],
+		c.scene if c.scene != "" else "全场景", c.priority, c.specificity(), tags])
 	lines.append("触发：" + " | ".join(c.on))
+	if not c.on.is_empty():
+		var t0 := c.on[0]
+		var k0 := t0.get_slice(" ", 0)
+		var tg0 := t0.substr(k0.length()).strip_edges()
+		if k0 != "after":
+			var plan := engine.plan_event(k0, tg0, false)
+			var win := str(plan.get("spoken_id", ""))
+			if win != "":
+				lines.append("[color=#8d95a3]当前触发预演：胜出 %s%s[/color]" % [win, "" if win == c.id else "（高于本条）"])
 	if c.when_all.is_empty():
 		lines.append("条件：（无）")
 	for t in c.when_all:
@@ -466,9 +491,9 @@ func _refresh_detail() -> void:
 	if not c.effects.is_empty() or not c.calls.is_empty():
 		lines.append("效果：" + _effects_text({"effects": c.effects, "calls": c.calls}))
 	if c.note != "":
-		lines.append("[color=#8d95a3]注：%s[/color]" % c.note)
+		lines.append("[color=#8d95a3]注：%s[/color]" % c.note.replace("[", "[lb]"))
 	if not c.silent():
-		lines.append("中：" + c.text_zh)
-		lines.append("[color=#8d95a3]EN：%s[/color]" % c.text_en)
+		lines.append("中：" + c.text_zh.replace("[", "[lb]"))
+		lines.append("[color=#8d95a3]EN：%s[/color]" % c.text_en.replace("[", "[lb]"))
 	lines.append("[code]%s[/code]" % c.source.replace("[", "[lb]"))
 	_detail.text = "\n".join(lines)

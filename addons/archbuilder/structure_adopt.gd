@@ -19,6 +19,11 @@ const NO_PICK := &"_editor_no_pick"
 static func wants(node: Node) -> bool:
 	if node.owner != null or node.has_meta(NO_PICK):
 		return false
+	var p := node.get_parent()
+	while p != null and p.owner == null:
+		if p.has_meta(NO_PICK):
+			return false
+		p = p.get_parent()
 	return node is GeometryInstance3D or (node is Node3D and node.scene_file_path != "")
 
 ## Adopt one node if it is generated geometry inside `root` (the edited scene). Returns true

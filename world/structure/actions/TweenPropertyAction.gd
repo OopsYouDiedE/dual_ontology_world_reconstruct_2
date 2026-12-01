@@ -19,8 +19,8 @@ func run(trigger: Node, _ctx: Dictionary) -> void:
 	var val: Variant = parse(to)
 	if node == null or val == null or not node.is_inside_tree():
 		return
-	var key := StringName("_action_tween_" + property)
-	var prev = node.get_meta(key, null)
+	var key := StringName("_action_tween_" + property.replace(":", "_").replace("/", "_"))
+	var prev = node.get_meta(key) if node.has_meta(key) else null
 	if prev is Tween and (prev as Tween).is_valid():
 		(prev as Tween).kill()
 	var tween := node.create_tween()

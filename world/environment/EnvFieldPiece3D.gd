@@ -84,6 +84,7 @@ func add_sphere_marker(radius: float, at := Vector3.ZERO, alpha := 0.16) -> void
 	mesh.material = marker_material(alpha)
 	var mi := MeshInstance3D.new()
 	mi.name = "EnvMarker"
+	mi.set_meta(&"_editor_no_pick", true)
 	mi.mesh = mesh
 	mi.position = at
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

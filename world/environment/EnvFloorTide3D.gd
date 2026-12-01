@@ -107,6 +107,7 @@ func rebuild() -> void:
 	var mesh := st.commit()
 	_mist = Node3D.new()
 	_mist.name = "MistLayer"
+	_mist.set_meta(&"_editor_no_pick", true)
 	for i in MIST_SHEETS:
 		var mat := ShaderMaterial.new()
 		mat.shader = MIST_SHADER

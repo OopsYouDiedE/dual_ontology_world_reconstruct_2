@@ -36,10 +36,12 @@ static func _apply_finish(body: Node3D, key: String) -> void:
 			var stock := mesh.get_active_material(i) as StandardMaterial3D
 			if stock == null: continue
 			if not finishes.has(stock):
+				var is_eye := stock.resource_name.ends_with("_Eye") or mesh.name.contains("Eye")
 				var mat := ShaderMaterial.new()
 				mat.shader = FINISH
 				mat.set_shader_parameter("toon_on", true)
-				mat.set_shader_parameter("toon_strength", 0.86)
+				mat.set_shader_parameter("toon_strength", 0.35 if is_eye else 0.86)
+				mat.set_shader_parameter("eye_wet_on", is_eye)
 				var color := stock.albedo_color
 				mat.set_shader_parameter("base_color", color)
 				mat.set_shader_parameter("surface_roughness", stock.roughness)

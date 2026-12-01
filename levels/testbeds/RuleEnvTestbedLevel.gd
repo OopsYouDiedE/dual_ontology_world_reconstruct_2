@@ -1,20 +1,29 @@
 extends AcademyLevelBase
 ## Rule / environment test house (levels/testbeds/rule_env_testbed.tscn): every rule of the
-## initial set (01–08, H1–H6) and every environment channel in one walkable block, run through
-## the same pipeline as any level. What it adds on top of the authored scene:
-##   - the player's lantern (R), pocket watch (T), lowered gaze (X), carrying items (E);
+## initial set (01–08, H1–H6) and every environment channel in one walkable enclosed block,
+## run through the same pipeline as any level. What it adds on top of the authored scene:
+##   - player tools: lantern (R, a 1.5 s dark-adaptation outline when doused), pocket watch (T),
+##     lowered gaze (X), crouch (C / Ctrl), carrying items (E), debug panel toggle (F12);
 ##   - each tick: the player's facts → RuleAstEngine (known 01–08) → status line; forbidden acts
 ##     and physical axiom consequences (inhalation, boundary merge, cavity collapse, chime sweep)
 ##     first play a world staging of 1.5–3 s in the scene's own nodes (lamps die, the door bolts,
 ##     the custodian walks up, the tide rises …), then end in the danger phase's outcome:
 ##     prologue = faint and reset to 03:38, main = lethal; `reset_episode` undoes every staging;
+##   - Axiom VI: violating 05 (turning toward shadow) or 07 (crossing reopened door) reveals the
+##     motionless unconverged custodian entity; staring 2.8 s triggers cognitive overload, while
+##     looking away lets the player escape cleanly;
+##   - Axiom VI / H3: 5.0 s reversible capillary ink-bleed blur + high-frequency tinnitus (and the
+##     ink creeping over the board); closing the notebook or leaving the anomaly zone recovers
+##     cleanly in 1.2 s ("我不该看的。");
 ##   - Hale (StagedTeammate3D): his facts and goals for the rule engine; a blind spot plays the
 ##     same staging where he stands and he collapses (prologue), gets up and walks back;
-##   - a test panel (F3–F11, G) to switch phase, jump to the hour, raise the tide, send the
-##     custodian past the archive door, toggle the loop corridor, set daylight, start Hale's route,
-##     move the archive pocket to where you look.
+##   - a test panel (F3–F11, G; F12 shows / hides it) to switch phase, jump to the hour, raise the
+##     tide, send the custodian past the archive door, toggle the loop corridor, set daylight,
+##     start Hale's route, move the archive pocket to where you look.
 
 const EnvSystem := preload("res://framework/environment/AcademyEnvironmentSystem.gd")
+const EnvAudio := preload("res://framework/environment/EnvAudioSynth.gd")
+const InkBleedShader := preload("res://framework/rendering/feedback/InkBleed.gdshader")
 const Facts := preload("res://framework/rules/EnvFacts.gd")
 const Vocab := preload("res://framework/rules/RuleVocabulary.gd")
 const RuleBook := preload("res://gameplay/rules/AcademyRuleBook.gd")
@@ -22,9 +31,10 @@ const Lantern := preload("res://world/instruments/LanternFlame3D.gd")
 const Schema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
 
 const STAND_MOUTH := 1.55
+const CROUCH_MOUTH := 1.0
 const INHALE_LIMIT := 3.0
 const MERGE_WATCH := 0.5
-const SHADOW_LOOK := 0.6
+const ENTITY_STARE_LIMIT := 2.8
 const GLASS_LOOK := 1.5
 const ANALYSIS_WINDOW := 5.0
 const HALE_HOME := Vector3(4.5, 0, 2.0)
@@ -34,6 +44,8 @@ const NO_FOCUS := Vector3.INF
 signal stage_peak(rule_id: String, kind: String)
 ## Hale's consequence is over (he is back in the hall) and the world has been put back.
 signal actor_stage_ended
+const RUN_VIOLATION_SEC := 0.6
+const LINGER_VIOLATION_SEC := 2.5
 
 var root: Node3D
 var visitor: Node3D
@@ -50,18 +62,30 @@ var analysis_left := -1.0
 var notes_copied := false
 var actor_stage_kind := ""
 var last_consequence := ""
+var debug_visible := false
 ## True from a consequence until the reset has faded back in (nothing is judged meanwhile).
 var fainting := false
 var consequences: Array = []
+
 var _rooms_seen: Array = []          # player's room sequence (ids)
 var _actor_rooms := {}               # actor -> [room ids]
 var _loop_count_at_fact := -1
 var _dose := 0.0
-var _watch := {"window": 0.0, "shadow": 0.0, "glass": 0.0}
+var _watch := {"window": 0.0, "shadow": 0.0, "glass": 0.0, "run": 0.0, "linger": 0.0}
+var _entity_stare := 0.0
+var _entity_rule := ""
+var _entity_custodian: Node = null
+var _dark_adapt := 0.0
 var _tick_left := 0.0
 var _status: Label
+var _clock_hud: Label
 var _panel: PanelContainer
+var _fx_rect: ColorRect
+var _fx_mat: ShaderMaterial
+var _fx_tween: Tween
 var _veil: ColorRect
+var _chime_audio: AudioStreamPlayer
+var _tinnitus_audio: AudioStreamPlayer
 var _door_side := 0.0
 ## "" | "playing" | "peaked" | "fading" for the player's consequence.
 var stage_phase := ""
@@ -73,6 +97,7 @@ var _undo: Array[Callable] = []      # undone by `_unstage`
 var _episode_undo: Array[Callable] = []   # undone by the next `reset_episode` only
 var _tweens: Array[Tween] = []
 var _ink_full := Vector3.ONE
+var _drift_pushed := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -85,8 +110,8 @@ func define_level_manifest() -> Dictionary:
 		"interactables": [],
 		"dialogues": [
 			{"id": "tb_intro", "speaker": "霍铎", "voice_profile": "hale",
-				"text_zh": "这里每间屋子各有一条守则会被触发。走近我或按 Q，我可以按路线查一遍。",
-				"text_en": "Every room here sets off one of the rules. Come to me or press Q and I'll walk the route."},
+				"text_zh": "各间屋子我都查过一遍。走近我或按 Q，我可以按路线带你走一趟。",
+				"text_en": "I've walked these rooms. Come to me or press Q and I'll walk the route."},
 			{"id": "tb_hale_04", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "灯怎么暗了，我调大一点……", "text_en": "The lamp's going dim — I'll turn it up a little…"},
 			{"id": "tb_hale_05", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "那边是谁？", "text_en": "Who's that over there?"},
 			{"id": "tb_hale_07", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "刚才没关紧？走这边近。", "text_en": "Didn't latch it? This way's shorter."},
@@ -97,8 +122,6 @@ func define_level_manifest() -> Dictionary:
 # ── setup ─────────────────────────────────────────────────────────────────────
 
 func _on_level_ready() -> void:
-	# The Level node is the scene's first child: its siblings (visitor, Hale, instruments) are
-	# not ready yet, so the rest runs once the whole scene is.
 	_setup.call_deferred()
 
 func _setup() -> void:
@@ -114,15 +137,28 @@ func _setup() -> void:
 		visitor.add_to_group(&"env_tracked_body")
 		lantern = Lantern.new()
 		lantern.name = "PlayerLantern"
-		visitor.camera.add_child(lantern)
-		lantern.position = Vector3(0.28, -0.8, -0.45)
+		# Attach to visitor body (not camera pitch) so hand-held flame stays at ~0.85 m height.
+		visitor.add_child(lantern)
+		lantern.position = Vector3(0.28, 0.85, -0.45)
 	if hale != null:
 		hale.level = self
 		hale.rule_engine = rules
+		hale.show_debug_tag = debug_visible
 	var climate = sys.climate()
 	if climate != null:
 		sys.set_danger_phase(1 if str(level_manifest.env_profile.danger_phase) == "main" else 0)
-	sys.hour_chime_started.connect(func(_h): toast(R18n.pick("整点钟声", "The hour chimes")))
+	_chime_audio = AudioStreamPlayer.new()
+	_chime_audio.stream = EnvAudio.hour_chime()
+	_chime_audio.volume_db = -8.0
+	add_child(_chime_audio)
+	_tinnitus_audio = AudioStreamPlayer.new()
+	_tinnitus_audio.stream = EnvAudio.tinnitus()
+	_tinnitus_audio.volume_db = -24.0
+	add_child(_tinnitus_audio)
+	sys.hour_chime_started.connect(func(_h):
+		if is_instance_valid(_chime_audio):
+			_chime_audio.play()
+		toast(R18n.pick("主钟楼整点鸣钟", "The main clock tower chimes the hour")))
 	for z in sys.sources("anchor"):
 		z.swept.connect(func(body):
 			if body == visitor:
@@ -139,36 +175,62 @@ func _setup() -> void:
 	_build_ui()
 	play_dialogue("tb_intro")
 
-## While carrying: a "put it down here" marker where you look.
+## While carrying: a "put it down here" marker where you look; near floor mist: temptation to touch it.
 func _testbed_groups() -> Array:
-	if carrying == null or get_level_camera() == null:
-		return []
+	var out: Array = []
 	var cam := get_level_camera()
+	if cam == null:
+		return out
 	var dir := -cam.global_basis.z
-	if dir.y > -0.05:
-		return []
-	var p := cam.global_position + dir * ((0.0 - cam.global_position.y) / dir.y)
-	if p.distance_to(get_player_position()) > 4.0:
-		return []
-	return [Schema.single("put_down", R18n.pick("放下 %s" % carrying.name, "Put down %s" % carrying.name), p,
-		R18n.pick("放在这里", "Put it here"), func(): _put_down(p), {"force_selected": true})]
+	if carrying != null and dir.y < -0.05:
+		var p := cam.global_position + dir * ((0.0 - cam.global_position.y) / dir.y)
+		if p.distance_to(get_player_position()) <= 4.0:
+			out.append(Schema.single("put_down", R18n.pick("放下 %s" % carrying.name, "Put down %s" % carrying.name), p,
+				R18n.pick("放在这里", "Put it here"), func(): _put_down(p), {"force_selected": true}))
+	elif player_facts.get("mist_above_shoes", false) and dir.y < -0.35:
+		var mp := cam.global_position + dir * ((0.1 - cam.global_position.y) / dir.y)
+		if mp.distance_to(get_player_position()) <= 2.5:
+			out.append(Schema.single("touch_mist", R18n.pick("地面白雾", "Floor mist"), mp,
+				R18n.pick("裸手触碰白雾", "Touch mist bare-handed"), func(): _forbidden("touch_mist")))
+	return out
 
 func _build_ui() -> void:
+	# Fullscreen ink-bleed / dark-adaptation shader overlay (below HUD, above 3D).
+	_fx_rect = ColorRect.new()
+	_fx_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fx_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx_mat = ShaderMaterial.new()
+	_fx_mat.shader = InkBleedShader
+	_fx_mat.set_shader_parameter("intensity", 0.0)
+	_fx_mat.set_shader_parameter("dark_adapt", 0.0)
+	_fx_rect.material = _fx_mat
+	ui_layer.add_child(_fx_rect)
+	# Minimal in-world corner indicator (no rule spoilers when debug panel is hidden).
+	_clock_hud = Label.new()
+	_clock_hud.position = Vector2(16, 18)
+	_clock_hud.add_theme_font_size_override("font_size", 14)
+	_clock_hud.add_theme_color_override("font_color", Color(0.92, 0.89, 0.80))
+	_clock_hud.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_clock_hud.add_theme_constant_override("outline_size", 4)
+	ui_layer.add_child(_clock_hud)
+	# Detailed debug status (hidden by default; toggle with F12).
 	_status = Label.new()
-	_status.position = Vector2(16, 56)
-	_status.add_theme_font_size_override("font_size", 14)
-	_status.add_theme_color_override("font_color", Color(0.93, 0.9, 0.82))
+	_status.position = Vector2(16, 46)
+	_status.add_theme_font_size_override("font_size", 13)
+	_status.add_theme_color_override("font_color", Color(0.88, 0.84, 0.72))
 	_status.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_status.add_theme_constant_override("outline_size", 4)
+	_status.visible = debug_visible
 	ui_layer.add_child(_status)
 	_panel = PanelContainer.new()
 	_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_panel.position = Vector2(-330, 60)
 	_panel.custom_minimum_size = Vector2(310, 0)
+	_panel.visible = debug_visible
 	var box := VBoxContainer.new()
 	_panel.add_child(box)
 	var head := Label.new()
-	head.text = "测试面板（Esc 放开鼠标后可点）"
+	head.text = "测试面板（F12 收起 · Esc 放开鼠标可点）"
 	box.add_child(head)
 	for spec in [["F3 序章 / 正篇", toggle_phase], ["F4 跳到整点前 30 秒", jump_before_chime], ["F5 立即鸣钟", func(): sys.ring_chime()],
 			["F6 潮湿走廊地潮上涨", raise_tide], ["F7 代管者经过档案室门", toggle_doorway_custodian], ["F9 重复走廊开关", toggle_loop],
@@ -185,12 +247,18 @@ func _build_ui() -> void:
 	_veil.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(_veil)
-	toast("WASD 走动 · E 交互 · Q 叫霍铎 · R 提灯 · T 怀表 · X 压低视线 · F2 蓝图 · F3–F11 测试面板", 7.0)
+	toast("WASD 走动 · C 蹲伏 · E 交互 · Q 叫霍铎 · R 提灯 · T 怀表 · X 压低视线 · F12 测试面板", 6.5)
 
 func toast(text: String, duration := 2.4) -> void:
 	runtime.toast(text, duration)
 
 # ── test panel ────────────────────────────────────────────────────────────────
+
+func toggle_debug_panel() -> void:
+	debug_visible = not debug_visible
+	if _panel: _panel.visible = debug_visible
+	if _status: _status.visible = debug_visible
+	if hale: hale.show_debug_tag = debug_visible
 
 func toggle_phase() -> void:
 	sys.set_danger_phase(1 - sys.danger_phase)
@@ -205,26 +273,26 @@ func raise_tide() -> void:
 	var tide := root.get_node_or_null("Environment/WetTide")
 	if tide:
 		tide.begin_rise(0.045)
-		toast(R18n.pick("潮湿走廊的地潮开始上涨", "The wet corridor's floor layer is rising"))
+		toast(R18n.pick("潮湿走廊的地面白雾开始上涨", "The white floor mist in the wet corridor is rising"))
 
 func toggle_doorway_custodian() -> void:
 	var c := root.get_node_or_null("Environment/CustodianDoorway")
 	if c:
 		c.active = not c.active
 		sys.refresh()
-		toast("代管者：%s" % ("经过门口" if c.active else "离开"))
+		toast("档案室门外动静：%s" % ("经过门口" if c.active else "离开"))
 
 func toggle_loop() -> void:
 	var l := root.get_node_or_null("Environment/LoopCorridor")
 	if l:
 		l.active = not l.active
-		toast("重复走廊：%s" % ("开" if l.active else "关"))
+		toast("北侧连廊异常：%s" % ("开" if l.active else "关"))
 
 func toggle_day() -> void:
 	var c = sys.climate()
 	if c:
 		c.day_override = 1.0 if float(c.day_override) < 0.5 else 0.0
-		toast("日照 %.0f" % c.day_override)
+		toast("昼夜切换：%.0f" % c.day_override)
 
 func move_pocket_to_aim() -> void:
 	var pocket := root.get_node_or_null("Environment/ArchivePocket") as Node3D
@@ -248,20 +316,36 @@ func reset_episode() -> void:
 		tide.begin_rise(0.0)
 	var spawn := root.get_node_or_null("Anchors/PlayerSpawn") as Node3D
 	if visitor and spawn:
+		visitor.crouching = false
+		visitor.crouching_toggle = false
+		visitor.gaze_slow = false
 		visitor.look_from(spawn.global_position, spawn.global_position + Vector3(0, 1.6, 4))
 	if hale:
 		hale.global_position = HALE_HOME
 		hale.reset_staging()
 	if lantern:
 		lantern.relight()
+	_hide_revealed_entity()
+	_stop_analysis_fx(true)
 	_dose = 0.0
 	_tick_left = 0.0
+	_dark_adapt = 0.0
+	if _fx_mat:
+		_fx_mat.set_shader_parameter("dark_adapt", 0.0)
 	_loop_count_at_fact = -1
-	analysis_left = -1.0
+	_drift_pushed = false
+	var frost := root.get_node_or_null("Props/HallSaltFrost") as Node3D
+	if frost:
+		frost.visible = false
+	var drift := root.get_node_or_null("Props/DriftBottle") as Node3D
+	if drift:
+		drift.visible = true
+		drift.position = Vector3(4.3, 0, 7.3)
 	_rooms_seen.clear()
 	_actor_rooms.clear()
 	for z in sys.sources("anchor"):
-		z.collapsed = false
+		if z.has_method("reset_zone"): z.reset_zone()
+		else: z.collapsed = false
 	for k in _watch:
 		_watch[k] = 0.0
 
@@ -281,6 +365,7 @@ func _input(event: InputEvent) -> void:
 			gaze_lowered = not gaze_lowered
 			if visitor:
 				visitor._pitch = -0.75 if gaze_lowered else -0.08
+				visitor.gaze_slow = gaze_lowered
 			toast(R18n.pick("压低视线" if gaze_lowered else "抬起视线", "Gaze lowered" if gaze_lowered else "Gaze raised"), 1.2)
 		KEY_F3: toggle_phase()
 		KEY_F4: jump_before_chime()
@@ -291,6 +376,7 @@ func _input(event: InputEvent) -> void:
 		KEY_F10: toggle_day()
 		KEY_F11:
 			if hale: hale.start_patrol()
+		KEY_F12: toggle_debug_panel()
 		KEY_G: move_pocket_to_aim()
 
 ## T: the pocket watch. Personal time is never slowed; comparing it with stopped clocks is the
@@ -335,17 +421,34 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 			if not player_facts.get("in_anomaly_zone", false):
 				toast(R18n.pick("在这里可以慢慢想。", "Out here you can think it through."))
 			elif analysis_left < 0.0:
+				if _fx_tween != null and _fx_tween.is_valid():
+					_fx_tween.kill()
 				analysis_left = ANALYSIS_WINDOW
+				if is_instance_valid(_tinnitus_audio) and not _tinnitus_audio.playing:
+					_tinnitus_audio.volume_db = -26.0
+					_tinnitus_audio.play()
 				runtime.thought("tb_analyze", R18n.pick("我似乎应该停下……", "I should probably stop…"))
 		"close_notes":
 			if analysis_left >= 0.0:
-				analysis_left = -1.0
-				_veil.color.a = 0.0
+				_stop_analysis_fx(false)
 				_ink_recede()
 				runtime.thought("tb_stop", R18n.pick("我不该看的。", "I shouldn't have looked."))
 		"take":
 			var host: Node = ctx.get("node")
 			_take(host.get_parent() as Node3D if host != null else null)
+		"drift_take":
+			var frost := root.get_node_or_null("Props/HallSaltFrost") as Node3D
+			if frost:
+				frost.visible = true
+			toast(R18n.pick("石板与铜栏瞬间析出湿冷白霜！", "White salt frost blooms across the flagstones and brass!"), 3.0)
+			_consequence("boundary_merge" if sys.is_lethal() else "faint_reset", "H5")
+		"drift_push":
+			_drift_pushed = true
+			var drift := root.get_node_or_null("Props/DriftBottle") as Node3D
+			if drift:
+				drift.position += Vector3(0, 0, 0.9)
+				drift.visible = false
+			toast(R18n.pick("你用铜尺把带海盐味的漂流物拨离了主通道。", "You push the salt-crusted object clear of the passage with a brass rule."))
 
 ## "Time it": the nearest corridor clock shows the watch's time in red against its own hands, and
 ## the pendulum's glow pulses once per swing it is being timed against.
@@ -391,6 +494,22 @@ func _ink_recede() -> void:
 	tw.tween_property(blot, "scale", _ink_full * 0.01, 1.2)
 	tw.tween_callback(func(): blot.visible = false)
 
+func _stop_analysis_fx(immediate: bool) -> void:
+	analysis_left = -1.0
+	if _fx_tween != null and _fx_tween.is_valid():
+		_fx_tween.kill()
+		_fx_tween = null
+	if is_instance_valid(_tinnitus_audio) and _tinnitus_audio.playing:
+		_tinnitus_audio.stop()
+	if _fx_mat == null:
+		return
+	if immediate:
+		_fx_mat.set_shader_parameter("intensity", 0.0)
+	else:
+		var cur := float(_fx_mat.get_shader_parameter("intensity"))
+		_fx_tween = create_tween()
+		_fx_tween.tween_method(func(v: float): _fx_mat.set_shader_parameter("intensity", v), cur, 0.0, 1.2)
+
 func _take(item: Node3D) -> void:
 	if item == null or carrying != null:
 		return
@@ -410,25 +529,86 @@ func _put_down(p: Vector3) -> void:
 	carrying = null
 	carrying_from_anomaly = false
 
+# ── Axiom VI: unconverged entity gaze overload ────────────────────────────────
+
+func _reveal_entity_for(rule_id: String, at_pos: Vector3) -> void:
+	if _entity_custodian != null and _entity_custodian.entity_revealed():
+		return
+	var cs := sys.sources("presence")
+	if cs.is_empty():
+		return
+	_entity_custodian = cs[0]
+	_entity_rule = rule_id
+	_entity_stare = 0.0
+	_entity_custodian.reveal_entity(at_pos, visitor.global_position)
+	runtime.thought("tb_entity_" + rule_id, R18n.pick("……它就站在那里。移开视线！", "…It is standing right there. Look away!"))
+
+func _hide_revealed_entity() -> void:
+	if _entity_custodian != null and is_instance_valid(_entity_custodian):
+		_entity_custodian.hide_entity()
+	_entity_custodian = null
+	_entity_rule = ""
+	_entity_stare = 0.0
+
+func _staring_at_revealed_entity() -> bool:
+	if _entity_custodian == null or not _entity_custodian.entity_revealed() or gaze_lowered:
+		return false
+	var cam := get_level_camera()
+	if cam == null:
+		return false
+	var to: Vector3 = _entity_custodian.entity_position() + Vector3(0, 1.45, 0) - cam.global_position
+	return to.length() < 9.0 and rad_to_deg((-cam.global_basis.z).angle_to(to)) < 28.0
+
 # ── facts & judging ───────────────────────────────────────────────────────────
 
 func _physics_process(dt: float) -> void:
 	if sys == null or visitor == null or _status == null or fainting:
 		return
+	# Keep player lantern height decoupled from camera pitch (0.85 m standing, 0.55 m crouching).
+	if lantern != null:
+		var target_y := 0.55 if visitor.crouching else 0.85
+		lantern.position.y = lerpf(lantern.position.y, target_y, clampf(dt * 10.0, 0.0, 1.0))
+		# Rule 04: 1.5 s dark adaptation rim outline when lantern is extinguished.
+		var target_adapt := 1.0 if not lantern.lit else 0.0
+		_dark_adapt = move_toward(_dark_adapt, target_adapt, dt / 1.5)
+		if _fx_mat:
+			_fx_mat.set_shader_parameter("dark_adapt", _dark_adapt)
+	# H3 reversible capillary ink-bleed blur + tinnitus window (4.5-6.0 s).
 	if analysis_left >= 0.0:
 		analysis_left -= dt
 		var progress := clampf(1.0 - analysis_left / ANALYSIS_WINDOW, 0.0, 1.0)
-		_veil.color = Color(0.05, 0.04, 0.03, progress * 0.7)
+		if _fx_mat:
+			_fx_mat.set_shader_parameter("intensity", progress)
+		if is_instance_valid(_tinnitus_audio):
+			_tinnitus_audio.volume_db = lerpf(-26.0, -8.0, progress)
 		_ink_progress(progress)
 		if not player_facts.get("in_anomaly_zone", false):
-			analysis_left = -1.0
-			_veil.color.a = 0.0
+			_stop_analysis_fx(false)
 			_ink_recede()
 			runtime.thought("tb_stop", R18n.pick("我不该看的。", "I shouldn't have looked."))
 		elif analysis_left <= 0.0:
-			analysis_left = -1.0
-			_veil.color.a = 0.0
+			_stop_analysis_fx(true)
 			_consequence("clue_corruption", "H3")
+			return
+	# Axiom VI: continuous gaze overload on revealed unconverged entity (2.8 s; look away to escape).
+	if _entity_custodian != null and _entity_custodian.entity_revealed():
+		if _staring_at_revealed_entity():
+			_entity_stare += dt
+			if _fx_mat and analysis_left < 0.0:
+				_fx_mat.set_shader_parameter("intensity", clampf(_entity_stare / ENTITY_STARE_LIMIT * 0.85, 0.0, 0.85))
+			if _entity_stare >= ENTITY_STARE_LIMIT:
+				var rid := _entity_rule
+				_hide_revealed_entity()
+				if _fx_mat:
+					_fx_mat.set_shader_parameter("intensity", 0.0)
+				_consequence(rules.consequence(rid, sys.is_lethal()), rid)
+				return
+		else:
+			_entity_stare = maxf(0.0, _entity_stare - dt * 1.4)
+			if _fx_mat and analysis_left < 0.0:
+				_fx_mat.set_shader_parameter("intensity", clampf(_entity_stare / ENTITY_STARE_LIMIT * 0.85, 0.0, 0.85))
+			if _entity_stare <= 0.0 and visitor.global_position.distance_to(_entity_custodian.entity_position()) > 3.2:
+				_hide_revealed_entity()
 	_tick_left -= dt
 	if _tick_left > 0.0:
 		return
@@ -439,6 +619,10 @@ func _physics_process(dt: float) -> void:
 	var s_lamp := sys.sample(lantern.global_position) if lantern else s_feet
 	player_facts = Facts.from_sample(s_feet, sys, lantern != null and lantern.lit, s_lamp)
 	_history_facts(visitor, s_feet, player_facts, _rooms_seen)
+	# Rule 03: retreating back to a numbered passage / duty room cleanly clears the loop state.
+	if _loop_count_at_fact >= 0 and s_feet.room_id in ["duty", "c1_numbered", "c2_numbered"]:
+		_loop_count_at_fact = -1
+		toast(R18n.pick("回到明确编号通道，走廊恢复正常。", "Back in a numbered passage — the corridor settles."))
 	player_facts["corridor_repeated"] = _loop_count_at_fact >= 0
 	player_facts["reflection_lag"] = _looking_at_glass("lagging")
 	player_facts["reflection_stranger"] = _looking_at_glass("foreign_figure")
@@ -446,12 +630,17 @@ func _physics_process(dt: float) -> void:
 	player_facts["holding_anomaly_item"] = carrying_from_anomaly
 	player_facts["analyzing"] = analysis_left >= 0.0
 	player_result = rules.evaluate({"scope": "player", "known": PackedStringArray(RuleBook.PLAYER_RULES), "facts": player_facts.duplicate(), "sample": s_feet})
-	_status.text = _status_text(s_feet)
+	_update_hud(s_feet)
 	# Physical axiom consequences (apply whatever the rules say).
-	# Axiom III: the dose builds while the heavy layer covers the standing mouth (1.55 m).
-	_dose = _dose + step if s_feet.tide_height >= STAND_MOUTH else maxf(0.0, _dose - step)
+	# Axiom III: mouth height is 1.55 m standing, 1.0 m crouching (or low mist if crouched!).
+	var mouth_h: float = CROUCH_MOUTH if visitor.crouching else STAND_MOUTH
+	var inhaling: bool = s_feet.tide_height >= mouth_h or (visitor.crouching and s_feet.tide_height >= 0.04)
+	_dose = _dose + step if inhaling else maxf(0.0, _dose - step)
 	if _dose >= INHALE_LIMIT:
 		_consequence("inhalation", "01")
+		return
+	if visitor.crouching and player_result.forbid.has("crouch"):
+		_violate("crouch")
 		return
 	var window := root.get_node_or_null("Instruments/SeaWindow")
 	var looking_out: bool = window != null and not gaze_lowered and window.watched_by(get_level_camera().global_position, -get_level_camera().global_basis.z)
@@ -460,14 +649,33 @@ func _physics_process(dt: float) -> void:
 	if _watch.window >= MERGE_WATCH:
 		_consequence("boundary_merge", "H2")
 		return
-	# Forbidden acts that are judged by gaze over time.
-	if player_result.forbid.has("look_toward_shadow") and _facing_custodian():
-		_watch.shadow += step
-		if _watch.shadow >= SHADOW_LOOK:
-			_violate("look_toward_shadow")
-			return
+	# Rule 05: turning toward shadow reveals unconverged entity (2.8 s gaze overload); run/linger also judged.
+	if player_result.forbid.has("look_toward_shadow"):
+		var seen_c := _facing_custodian()
+		if seen_c != null:
+			_watch.shadow += step
+			if _watch.shadow >= 0.4:
+				_reveal_entity_for("05", seen_c.position_at(sys.elapsed))
+		else:
+			_watch.shadow = 0.0
+		if visitor.sprinting:
+			_watch.run += step
+			if _watch.run >= RUN_VIOLATION_SEC:
+				_violate("run")
+				return
+		else:
+			_watch.run = 0.0
+		if visitor.horizontal_speed < 0.15:
+			_watch.linger += step
+			if _watch.linger >= LINGER_VIOLATION_SEC:
+				_violate("linger")
+				return
+		else:
+			_watch.linger = 0.0
 	else:
 		_watch.shadow = 0.0
+		_watch.run = 0.0
+		_watch.linger = 0.0
 	if player_result.forbid.has("look_at_glass") and (player_facts.reflection_lag or player_facts.reflection_stranger):
 		_watch.glass += step
 		if _watch.glass >= GLASS_LOOK:
@@ -490,7 +698,7 @@ func _history_facts(actor: Node3D, s: EnvSample, facts: Dictionary, seq: Array) 
 	var latch := root.get_node_or_null("Movers/ArchiveDoor/Latch") as Node3D
 	facts["door_reopened"] = latch != null and latch.reopened_after_hand() and latch.global_position.distance_to(actor.global_position) < 4.0
 	var seep := root.get_node_or_null("Environment/NorthDoorSeep") as Node3D
-	facts["drift_item_found"] = seep != null and bool(seep.drift_item) and seep.global_position.distance_to(actor.global_position) < 2.5
+	facts["drift_item_found"] = not _drift_pushed and seep != null and bool(seep.drift_item) and seep.global_position.distance_to(actor.global_position) < 2.5
 	var shutter := root.get_node_or_null("Movers/SeaShutter")
 	facts["view_blocked"] = shutter != null and bool(shutter.is_open)
 	var pend := root.get_node_or_null("Instruments/FoucaultPendulum") as Node3D
@@ -526,13 +734,15 @@ func _custodian_ahead() -> bool:
 			return true
 	return false
 
-func _facing_custodian() -> bool:
+func _facing_custodian() -> Node:
+	if gaze_lowered:
+		return null
 	var cam := get_level_camera()
 	for c in _custodians():
 		var to: Vector3 = c.position_at(sys.elapsed) + Vector3(0, 1.2, 0) - cam.global_position
 		if to.length() < 8.0 and rad_to_deg((-cam.global_basis.z).angle_to(to)) < 30.0:
-			return true
-	return false
+			return c
+	return null
 
 func _check_reopened_door() -> void:
 	var door := root.get_node_or_null("Movers/ArchiveDoor") as Node3D
@@ -543,8 +753,10 @@ func _check_reopened_door() -> void:
 	var near := absf(visitor.global_position.x - door.global_position.x) < 1.0
 	if near and _door_side != 0.0 and side != _door_side and latch.reopened_after_hand():
 		_door_side = side
-		if _forbidden("pass_reopened_door"):
-			return
+		# Axiom VI: stepping through a reopened door confronts the motionless unconverged entity.
+		var ahead := door.global_position + Vector3(0, 0, side * 2.2)
+		_reveal_entity_for("07", ahead)
+		return
 	_door_side = side
 
 func _loop_seen() -> void:
@@ -567,10 +779,17 @@ func _forbidden(act: String) -> bool:
 func _violate(act: String) -> void:
 	_forbidden(act)
 
+func _update_hud(s: EnvSample) -> void:
+	if _clock_hud != null:
+		var lamp_state := "灭" if lantern and not lantern.lit else ("苍白" if lantern and lantern.pale else ("倒向" if lantern and lantern.leaning else "暖黄"))
+		var posture := " · 蹲伏" if visitor and visitor.crouching else (" · 压低视线" if gaze_lowered else "")
+		_clock_hud.text = "%s  ·  提灯 %s%s" % [sys.clock_text(), lamp_state, posture]
+	if _status != null and _status.visible:
+		_status.text = _status_text(s)
+
 func _status_text(s: EnvSample) -> String:
 	var lines := PackedStringArray()
-	lines.append("%s  %s  ·  %s  ·  房间 %s%s" % [sys.clock_text(), R18n.pick("正篇" if sys.is_lethal() else "序章", "MAIN" if sys.is_lethal() else "PROLOGUE"),
-		R18n.pick("提灯 %s" % ("发白" if lantern and lantern.pale else ("倒向" if lantern and lantern.leaning else ("灭" if lantern and not lantern.lit else "正常"))), "lantern"),
+	lines.append("[调试] %s  ·  房间 %s%s" % [R18n.pick("正篇" if sys.is_lethal() else "序章", "MAIN" if sys.is_lethal() else "PROLOGUE"),
 		s.room_id if s.room_id != "" else "—", "" if s.anchored else " · 未锚定"])
 	if not (player_result.get("active", PackedStringArray()) as PackedStringArray).is_empty():
 		var acts := PackedStringArray(player_result.instant)
@@ -583,6 +802,8 @@ func _status_text(s: EnvSample) -> String:
 		lines.append("霍铎盲区：%s" % ", ".join(hale.last_result.blind))
 	if _dose > 0.0:
 		lines.append("吸入 %.1f / %.1f s" % [_dose, INHALE_LIMIT])
+	if _entity_stare > 0.0:
+		lines.append("直视过载 %.1f / %.1f s" % [_entity_stare, ENTITY_STARE_LIMIT])
 	return "\n".join(lines)
 
 ## A forbidden act or physical consequence: the world plays it out (1.5–3 s, in the scene's own

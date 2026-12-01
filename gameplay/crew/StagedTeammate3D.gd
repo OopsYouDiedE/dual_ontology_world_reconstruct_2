@@ -15,6 +15,7 @@ extends CharacterBody3D
 
 const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
 const TeammateUi := preload("res://framework/interaction/TeammateInteractable.gd")
+const EnvSystem := preload("res://framework/environment/AcademyEnvironmentSystem.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 const MIN_FORESHADOW := 3.0
 const WALK := 1.6
@@ -55,11 +56,14 @@ signal recovered
 @export var known_rules: PackedStringArray = PackedStringArray(["01", "02", "03", "06", "H1", "H2", "H3", "H4", "H5", "H6", "H6.brace"])
 @export var route_path: NodePath
 @export_range(2.0, 8.0, 0.1) var foreshadow := 4.0
+@export var show_debug_tag := false
 
 var level: Node
 var rule_engine  # RuleAstEngine
 var state := State.HOLD
 var goal := Vector3.ZERO
+var _path_points: Array[Vector3] = []
+var _path_target := Vector3(INF, INF, INF)
 var telegraph := 0.0
 var staging_rule := ""
 var trust := 0
@@ -117,6 +121,7 @@ func _ready() -> void:
 	_tag.outline_size = 10
 	_tag.position.y = 2.3
 	_tag.modulate = Color(1.0, 0.62, 0.28)
+	_tag.visible = show_debug_tag
 	add_child(_tag)
 	if find_children("*", "TeammateInteractable", true, false).is_empty():
 		var ui := TeammateUi.new()
@@ -128,6 +133,8 @@ func _ready() -> void:
 	for c in find_children("*", "Node3D", true, false):
 		if c.has_method("turn_up_wick"):
 			_lantern = c
+	if _lantern != null:
+		_attach_lantern_to_hand(model, _lantern)
 	goal = global_position
 
 func _editor_marker() -> void:
@@ -268,7 +275,9 @@ func _physics_process(delta: float) -> void:
 		return
 	if state == State.WINDUP or state == State.NOTICE:
 		telegraph = maxf(0.0, telegraph - delta)
-		_tag.text = R18n.pick("前摇 %.1f s · 可喊停", "Wind-up %.1f s · stop him") % telegraph
+		_tag.visible = show_debug_tag
+		if show_debug_tag:
+			_tag.text = R18n.pick("前摇 %.1f s · 可喊停", "Wind-up %.1f s · stop him") % telegraph
 		var m: Dictionary = _line_override.get(staging_rule, {}).merged(MISTAKES.get(staging_rule, {}))
 		if state == State.NOTICE and telegraph <= foreshadow:
 			state = State.WINDUP
@@ -348,17 +357,23 @@ func _physics_process(delta: float) -> void:
 
 ## Head for a point, easing into the stop; true once he stands on it.
 func _steer(target: Vector3, delta: float) -> bool:
-	var flat := Vector3(target.x - global_position.x, 0, target.z - global_position.z)
-	var dist := flat.length()
+	var flat_goal := Vector3(target.x - global_position.x, 0, target.z - global_position.z)
+	var dist := flat_goal.length()
 	if dist <= ARRIVE:
 		_running = false
+		_path_points.clear()
 		_brake(delta)
 		return true
 	if dist > 6.0:
 		_running = true
 	elif dist < 2.5:
 		_running = false
-	var want := flat / dist * minf(RUN if _running else WALK, maxf(0.7, dist * 2.5))
+	# Head for the next doorway waypoint on the room-graph path, not straight into a wall.
+	var wp := _next_waypoint(target)
+	var flat := Vector3(wp.x - global_position.x, 0, wp.z - global_position.z)
+	if flat.length() < 0.05:
+		flat = flat_goal
+	var want := flat.normalized() * minf(RUN if _running else WALK, maxf(0.7, dist * 2.5))
 	velocity.x = move_toward(velocity.x, want.x, ACCEL * delta)
 	velocity.z = move_toward(velocity.z, want.z, ACCEL * delta)
 	if not averted:
@@ -518,7 +533,89 @@ func reset_staging() -> void:
 	_beat_hold = 0.0
 	velocity = Vector3.ZERO
 	goal = global_position
+	_path_points.clear()
 	state = State.FOLLOW
 	if _char_anim != null:
 		_char_anim.clear_pose()
 		_char_anim.clear_look_target()
+
+func _attach_lantern_to_hand(model: Node3D, lamp: Node3D) -> void:
+	var skels := model.find_children("*", "Skeleton3D", true, false)
+	for sk in skels:
+		var s := sk as Skeleton3D
+		for bname in ["mixamorig_RightHand", "RightHand", "hand_r", "Hand.R"]:
+			var idx := s.find_bone(bname)
+			if idx >= 0:
+				var att := BoneAttachment3D.new()
+				att.bone_name = bname
+				s.add_child(att)
+				lamp.reparent(att, false)
+				lamp.position = Vector3(0.0, -0.06, 0.06)
+				return
+	# Fallback: snug at right-hand carry position instead of floating away.
+	lamp.position = Vector3(0.24, 0.90, 0.22)
+
+## Room-graph doorway BFS pathfinding so Hale walks through doors instead of into walls.
+func _next_waypoint(target: Vector3) -> Vector3:
+	if target.distance_to(_path_target) > 0.5 or _path_points.is_empty():
+		_path_target = target
+		_path_points = _compute_room_path(global_position, target)
+	while _path_points.size() > 1:
+		var wp := _path_points[0]
+		if Vector2(wp.x - global_position.x, wp.z - global_position.z).length() <= 0.45:
+			_path_points.pop_front()
+		else:
+			break
+	return _path_points[0] if not _path_points.is_empty() else target
+
+func _compute_room_path(from_pos: Vector3, to_pos: Vector3) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var sys := EnvSystem.of(self)
+	if sys == null or sys.graph.rooms.is_empty():
+		out.append(to_pos)
+		return out
+	var g = sys.graph
+	var r_from: int = g.room_at(from_pos + Vector3(0, 0.3, 0))
+	var r_to: int = g.room_at(to_pos + Vector3(0, 0.3, 0))
+	if r_from < 0 or r_to < 0 or r_from == r_to:
+		out.append(to_pos)
+		return out
+	# BFS over non-window doorways in the room graph.
+	var prev_room := {r_from: -1}
+	var prev_portal := {}
+	var q: Array[int] = [r_from]
+	var found := false
+	while not q.is_empty():
+		var cur: int = q.pop_front()
+		if cur == r_to:
+			found = true
+			break
+		for portal in g.portals_of(cur):
+			if portal.b < 0 or bool(portal.window):
+				continue
+			var nxt: int = portal.b if portal.a == cur else portal.a
+			if prev_room.has(nxt):
+				continue
+			prev_room[nxt] = cur
+			prev_portal[nxt] = portal
+			q.append(nxt)
+	if not found:
+		out.append(to_pos)
+		return out
+	var chain: Array = []
+	var r := r_to
+	while r != r_from:
+		chain.append({"room": r, "portal": prev_portal[r]})
+		r = prev_room[r]
+	chain.reverse()
+	var cur_r := r_from
+	for step in chain:
+		var portal: Dictionary = step.portal
+		var c: Vector3 = portal.centre
+		var n: Vector3 = portal.normal if portal.a == cur_r else -Vector3(portal.normal)
+		# Approach slightly before the doorway, pass through its centre, step cleanly into next room.
+		out.append(Vector3(c.x - n.x * 0.55, from_pos.y, c.z - n.z * 0.55))
+		out.append(Vector3(c.x + n.x * 0.55, from_pos.y, c.z + n.z * 0.55))
+		cur_r = int(step.room)
+	out.append(to_pos)
+	return out

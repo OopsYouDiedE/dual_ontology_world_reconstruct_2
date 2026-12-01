@@ -277,8 +277,10 @@ func run() -> void:
 	await place(Vector3(15, 0, 14.8), Vector3(15, 1.6, 18))
 	check(lv.player_facts.door_reopened and lv.player_result.active.has("07") and lv.player_result.move == "detour", "07 holds: take another way")
 	n = count()
-	v.global_position = Vector3(15, 0, 17.0)
-	check(await happened(n) and last() == "07:faint_reset", "walking through that door breaks 07")
+	v.look_from(Vector3(15, 0, 17.0), Vector3(15, 1.45, 18.2))
+	await wait(0.4)
+	check(lv._entity_custodian != null and lv._entity_custodian.entity_revealed() and count() == n, "07: crossing reopened door reveals motionless unconverged entity (no instant blackout)")
+	check(await happened(n, 5.0) and count() == n + 1 and last() == "07:faint_reset", "07: staring continuously >= 2.8 s triggers cognitive overload")
 	check(await peak() and lv.stage_kind == "cognitive_overload", "07 plays 'cognitive_overload' at the door")
 	var cpos: Vector3 = doorway.position_at(lv.sys.elapsed)
 	check(not door.is_open and latch.locked and latch.bolt_extension() > 0.9, "07 staging: the door slammed itself shut and the bolt is home (%.2f)" % latch.bolt_extension())
@@ -382,6 +384,39 @@ func run() -> void:
 	check(await peak() and clock_a.locked and clock_b.locked and hour_gap(clock_a.reading, lv.sys.clock_minutes()) > 30.0, "main phase: the same staging, clocks locked on %s" % clock_a.reading_text())
 	await recover()
 	check(not clock_a.locked, "main phase: the testbed resets after the written outcome")
+
+	# Verify EnvAnchorZone3D rearrangement produces 3 distinct positions (no in-place overwrite overlap bug).
+	var p0: Vector3 = s.get_node("Props/Partition0").global_position
+	var p1: Vector3 = s.get_node("Props/Partition1").global_position
+	var p2: Vector3 = s.get_node("Props/Partition2").global_position
+	check(p0.distance_to(p1) > 1.0 and p1.distance_to(p2) > 1.0 and p0.distance_to(p2) > 1.0, "H6 rearrangement keeps all 3 partitions at distinct positions (no overlap)")
+
+	# Rule 03 retreat reset: stepping back to duty room clears corridor_repeated.
+	s.get_node("Environment/LoopCorridor").active = true
+	await place(Vector3(32, 0, 21.0), Vector3(32, 1.6, 26))
+	check(lv.player_facts.corridor_repeated, "03: loop triggered")
+	await place(Vector3(33, 0, 4.0), Vector3(33, 1.6, 0.0))
+	check(not lv.player_facts.corridor_repeated, "03: retreating to duty room clears loop state")
+	s.get_node("Environment/LoopCorridor").active = false
+
+	# H3 reversible ink-bleed window: analyze in anomaly zone, close_notes recovers cleanly.
+	await place(Vector3(23, 0, 19), Vector3(21.6, 1.2, 17.0))
+	lv._on_level_action("analyze", {})
+	await wait(0.6)
+	check(lv.analysis_left > 0.0 and lv.analysis_left < lv.ANALYSIS_WINDOW, "H3: reversible ink-bleed warning active")
+	lv._on_level_action("close_notes", {})
+	await wait(0.2)
+	check(lv.analysis_left < 0.0, "H3: closing notebook recovers cleanly without penalty")
+
+	# H5 pickable drift bottle: pushing with brass rule resolves safely.
+	lv._on_level_action("drift_push", {})
+	check(lv._drift_pushed and not s.get_node("Props/DriftBottle").visible, "H5: pushing drift bottle aside resolves safely")
+
+	# Hale real doorway pathfinding: hall (4.5, 0, 4) -> c1 (14.5, 0, 4) through V10_Hall_C1 door at (10, 0, 4).
+	hale.process_mode = Node.PROCESS_MODE_INHERIT
+	hale.global_position = Vector3(4.5, 0, 4.0)
+	var path: Array[Vector3] = hale._compute_room_path(Vector3(4.5, 0, 4.0), Vector3(14.5, 0, 4.0))
+	check(path.size() >= 3 and path.any(func(pt): return absf(pt.x - 10.0) < 0.8 and absf(pt.z - 4.0) < 0.8), "Hale room-graph BFS routes through the V10 doorway instead of straight into walls")
 
 	# Hale walks his authored route: he really moves, reaches a beat and keeps going.
 	hale.process_mode = Node.PROCESS_MODE_INHERIT

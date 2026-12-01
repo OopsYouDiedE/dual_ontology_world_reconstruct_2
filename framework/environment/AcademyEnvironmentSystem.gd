@@ -337,7 +337,24 @@ func phi_at(p: Vector3, room := -2, floor_y := 0.0) -> float:
 func _diffused(src: Node, info: Dictionary, room: int, p: Vector3, t: float) -> float:
 	var reach: PackedFloat32Array = info.reach
 	var emission: float = src.env_emission(t)
-	var own := emission * (reach[room] if room < reach.size() else 0.0)
+	var base_own := emission * (reach[room] if room < reach.size() else 0.0)
+	if base_own <= 0.0001:
+		return 0.0
+	# Attenuate gently with distance from the highest-reach conducting portal so -grad(phi)
+	# points back toward the leaking doorway throughout the neighbour room (axiom II).
+	var best_upstream_d := INF
+	var best_upstream_reach := -1.0
+	for portal in graph.portals_of(room):
+		if portal.b < 0 or RoomGraph.conductance(portal) <= 0.0:
+			continue
+		var other: int = portal.b if portal.a == room else portal.a
+		var r_other := reach[other] if other < reach.size() else 0.0
+		if r_other > (reach[room] if room < reach.size() else 0.0) + 0.0001:
+			var dp := Vector2(p.x - portal.centre.x, p.z - portal.centre.z).length()
+			if r_other > best_upstream_reach + 0.001 or (absf(r_other - best_upstream_reach) <= 0.001 and dp < best_upstream_d):
+				best_upstream_reach = r_other
+				best_upstream_d = dp
+	var own := base_own * (exp(-best_upstream_d / 9.0) if best_upstream_d < INF else 1.0)
 	var best_d := DOORWAY_BAND
 	var blended := own
 	for portal in graph.portals_of(room):

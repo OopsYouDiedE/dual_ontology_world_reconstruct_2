@@ -112,21 +112,24 @@ static func validate(root: Node) -> Dictionary:
 			frontier = nxt
 		if not ok:
 			errors.append("F4: stopped-clock room '%s' cannot reach a running, anchored room without crossing an unanchored zone" % graph.room_id(i))
-	# F5
+	# F5: spare replacements must exist OUTSIDE the unanchored zone within reach (not just slotted items inside it).
 	checked.append("F5")
 	var tags := all.filter(func(n): return n.is_in_group(&"env_volume_item"))
 	for z in sources.filter(func(n): return _kind(n) == "anchor"):
 		for cls in ["small", "medium", "large"]:
-			var have := tags.any(func(t): return t.volume_class == cls and (z.contains_world(t.global_position, 1.5) or _near_zone(z, t.global_position)))
+			var have := tags.any(func(t): return t.volume_class == cls and not z.contains_world(t.global_position, 0.15) and _near_zone(z, t.global_position))
 			if not have:
-				errors.append("F5: anchor zone %s has no '%s' replacement at hand (H4 must stay solvable)" % [z.name, cls])
-	# F6
+				errors.append("F5: anchor zone %s has no external '%s' replacement within %.0f m (H4 must stay solvable)" % [z.name, cls, REPLACEMENT_REACH])
+	# F6: teammate wind-ups >= 3.0 s AND boundary pulse telegraph in [1.5, 2.0] s.
 	checked.append("F6")
 	for n in all:
 		if n.has_method("start_mistake") and "foreshadow" in n and float(n.foreshadow) < 3.0:
 			errors.append("F6: teammate %s wind-up %.1f s < 3.0 s" % [n.name, float(n.foreshadow)])
 		if n.has_method("manifest_entry") and "is_rule_mistake" in n and n.is_rule_mistake and float(n.foreshadow_sec) < 3.0:
 			errors.append("F6: route beat %s is a rule mistake with a %.1f s wind-up (< 3.0 s)" % [n.get_path(), float(n.foreshadow_sec)])
+	for b in sources.filter(func(n): return _kind(n) == "boundary"):
+		if "telegraph_seconds" in b and (float(b.telegraph_seconds) < 1.5 or float(b.telegraph_seconds) > 2.0):
+			errors.append("F6: boundary %s telegraph %.2f s outside fair 1.5-2.0 s window" % [b.name, float(b.telegraph_seconds)])
 	# F7
 	checked.append("F7")
 	if sources.any(func(n): return _kind(n) == "presence"):

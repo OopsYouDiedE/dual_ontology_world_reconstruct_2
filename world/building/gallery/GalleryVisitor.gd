@@ -12,6 +12,11 @@ const SPEED := 3.2
 
 var camera: Camera3D
 var _pitch := -0.08
+var crouching := false
+var crouching_toggle := false
+var sprinting := false
+var gaze_slow := false
+var horizontal_speed := 0.0
 var _spots: Array = []  # exhibit plaques in number order (1.1 … 4.6)
 var _halls: Array = []  # hall entrance plaques "1" … "4"
 var _plaques: Array = []
@@ -61,6 +66,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_ESCAPE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			KEY_C:
+				crouching_toggle = not crouching_toggle
 			KEY_BRACKETRIGHT:
 				go_to(_spot_index + 1)
 			KEY_BRACKETLEFT:
@@ -108,15 +115,21 @@ func look_from(from: Vector3, target: Vector3) -> void:
 
 func _physics_process(delta: float) -> void:
 	camera.rotation.x = _pitch
+	var hold_crouch := crouching_toggle or Input.is_physical_key_pressed(KEY_CTRL)
+	crouching = hold_crouch
+	var target_eye := 1.0 if hold_crouch else Stage.EYE_HEIGHT
+	camera.position.y = lerpf(camera.position.y, target_eye, clampf(delta * 10.0, 0.0, 1.0))
 	var input := Vector2(
 		float(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT)),
 		float(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP)))
 	var dir := (transform.basis * Vector3(input.x, 0, input.y)).normalized()
-	var speed := SPEED * (2.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.0)
+	sprinting = Input.is_physical_key_pressed(KEY_SHIFT) and not hold_crouch and not gaze_slow and dir.length() > 0.1
+	var speed := SPEED * (2.0 if sprinting else (0.55 if hold_crouch else (0.65 if gaze_slow else 1.0)))
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	move_and_slide()
+	horizontal_speed = Vector2(velocity.x, velocity.z).length()
 	var plaque := nearest_plaque()
 	if plaque != _current:
 		_current = plaque

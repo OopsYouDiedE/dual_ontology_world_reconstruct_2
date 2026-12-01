@@ -16,11 +16,13 @@ const WINDOW_CONDUCTANCE := 0.35
 ## Plan distance probed on either side of an opening to find its two rooms.
 const SIDE_PROBE := 0.45
 
+## Native setting-list SkeletonModifier3D nodes (TwoBoneIK3D, SpringBoneSimulator3D, ...) answer
+## `in` for any property name, so they are excluded from duck typing explicitly.
 static func is_floor(n: Node) -> bool:
-	return "polygon" in n and "floor_thickness" in n
+	return not (n is SkeletonModifier3D) and "polygon" in n and "floor_thickness" in n
 
 static func is_wall(n: Node) -> bool:
-	return "start_point" in n and "end_point" in n and "openings" in n and "wall_height" in n
+	return not (n is SkeletonModifier3D) and "start_point" in n and "end_point" in n and "openings" in n and "wall_height" in n
 
 static func is_mover(n: Node) -> bool:
 	return n.has_method("plan_open_outline") and "is_open" in n

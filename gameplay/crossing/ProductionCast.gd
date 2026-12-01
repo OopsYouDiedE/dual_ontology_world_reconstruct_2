@@ -8,8 +8,12 @@ static var _materials := {}
 ## Story heroes (detective, hale, quer, lucian, demon): own GLB with clean retargeted clips.
 const HERO_DIR := "res://assets/characters/heroes/%s.glb"
 const HERO_ONE_SHOT := [&"interact", &"ward", &"repair"]
+## Per-hero precision-rig switches (CharacterRig.DEFAULT_FEATURES keys), e.g.
+## "demon": {"spring_bones": false}. Callers can still override per instance with the
+## `features` argument or a "rig_features" meta on the parent.
+const HERO_FEATURES := {}
 
-static func attach_hero(parent: Node3D, id: String) -> bool:
+static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -> bool:
 	var scene := load(HERO_DIR % id) as PackedScene
 	if scene == null: return false
 	var body := scene.instantiate() as Node3D
@@ -23,7 +27,12 @@ static func attach_hero(parent: Node3D, id: String) -> bool:
 	parent.set_meta("hero", id)
 	parent.set_meta("skeleton", skeleton)
 	parent.set_meta("animation_player", animation)
-	Animator.attach(parent, body, skeleton, animation)
+	var wanted: Dictionary = (HERO_FEATURES.get(id, {}) as Dictionary).duplicate()
+	var meta_features: Variant = parent.get_meta("rig_features", {})
+	if meta_features is Dictionary:
+		wanted.merge(meta_features, true)
+	wanted.merge(features, true)
+	Animator.attach(parent, body, skeleton, animation, wanted)
 	animation.play(&"idle")
 	return true
 

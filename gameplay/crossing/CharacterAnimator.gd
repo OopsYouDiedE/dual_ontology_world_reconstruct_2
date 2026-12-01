@@ -7,7 +7,13 @@ extends Node
 ## - Randomized idle phase offset so crowds do not breathe in robotic lockstep
 ## - Lazy AnimationTree activation so unit tests that directly call AnimationPlayer.advance()
 ##   keep working without interference.
+## - Precision rig (CharacterRig, per-character switchable): foot IK grounding (TwoBoneIK3D),
+##   forearm / upper-arm twist dispersal (BoneTwistDisperser3D), PSD corrective shapes
+##   (CorrectivePoseDriver3D), hem / braid spring bones (SpringBoneSimulator3D)
+## - Facial expression layer (FaceExpression): presets, auto blink, look-down lid follow
 
+const Rig := preload("res://gameplay/crossing/CharacterRig.gd")
+const Face := preload("res://gameplay/crossing/FaceExpression.gd")
 const ONE_SHOT_CLIPS := [&"interact", &"ward", &"repair"]
 const WALK_REF_HERO := 1.05
 const RUN_REF_SPEED := 2.45
@@ -38,8 +44,17 @@ var _look_target := Vector3.ZERO
 var _look_yaw := 0.0
 var _look_pitch := 0.0
 var _look_weight := 0.0
+var _head_fwd_local := Vector3.BACK
+var _head_rest_pitch := 0.0
 
-static func attach(parent: Node3D, body: Node3D, skeleton: Skeleton3D, anim: AnimationPlayer) -> CharacterAnimator:
+var _rig: Rig
+var _face: Face
+var _features := {}
+
+## `features` switches the precision rig per character (see CharacterRig.DEFAULT_FEATURES):
+## foot_ik, twist, correctives, spring_bones, expression, blink (+ tuning keys). Precedence:
+## defaults < parent meta "rig_features" < `features`.
+static func attach(parent: Node3D, body: Node3D, skeleton: Skeleton3D, anim: AnimationPlayer, features: Dictionary = {}) -> CharacterAnimator:
 	var ctrl := CharacterAnimator.new()
 	ctrl.name = "CharacterAnimator"
 	ctrl._body = body
@@ -51,7 +66,76 @@ static func attach(parent: Node3D, body: Node3D, skeleton: Skeleton3D, anim: Ani
 	parent.set_meta("character_animator", ctrl)
 	ctrl._resolve_head_bones()
 	ctrl._build_tree()
+	var meta_features: Variant = parent.get_meta("rig_features", {})
+	ctrl._features = Rig.merge_features(meta_features if meta_features is Dictionary else {}, features)
+	ctrl._build_rig()
 	return ctrl
+
+func _build_rig() -> void:
+	_rig = Rig.new()
+	_rig.build(get_parent() as Node3D, _body, _skeleton, _features)
+	_face = Face.new()
+	_face.bind(_body)
+	_face.blink_enabled = _rig.is_enabled("blink")
+
+## Rebuild the precision rig (e.g. after the skeleton or meshes changed). `features` overrides
+## the current set key by key.
+func rebuild_rig(features: Dictionary = {}) -> void:
+	if _rig != null:
+		_rig.teardown()
+	_features = Rig.merge_features(_features, features)
+	_build_rig()
+
+func rig() -> Rig:
+	return _rig
+
+func face() -> Face:
+	return _face
+
+## Switch one precision feature at runtime: foot_ik, twist, correctives, spring_bones,
+## expression, blink.
+func set_feature_enabled(feature: StringName, enabled: bool) -> void:
+	_features[str(feature)] = enabled
+	match str(feature):
+		"expression":
+			if _rig != null:
+				_rig.features["expression"] = enabled
+			if not enabled and _face != null:
+				_face.set_expression(&"neutral", 1.0, 0.0)
+				_face.blink_enabled = false
+				_face.update(0.0)
+			elif _face != null:
+				_face.blink_enabled = _rig.is_enabled("blink")
+		"blink":
+			if _rig != null:
+				_rig.features["blink"] = enabled
+			if _face != null:
+				_face.blink_enabled = enabled and is_feature_enabled(&"expression")
+		_:
+			if _rig != null:
+				_rig.set_enabled(str(feature), enabled)
+
+func is_feature_enabled(feature: StringName) -> bool:
+	return _rig != null and _rig.is_enabled(str(feature))
+
+## Facial expression: a preset (neutral, duchenne, smirk, sad, focused) or a raw blend shape
+## name, at `weight`, reached over `fade` seconds. Missing shapes are ignored. Returns false
+## when nothing on this face can show it.
+func set_expression(expr_name: StringName, weight: float = 1.0, fade: float = 0.25) -> bool:
+	if _face == null or not is_feature_enabled(&"expression"):
+		return false
+	return _face.set_expression(expr_name, weight, fade)
+
+## Current value of a face blend shape (0 when absent).
+func get_expression_weight(shape: StringName) -> float:
+	return _face.get_weight(str(shape)) if _face != null else 0.0
+
+func current_expression() -> StringName:
+	return _face.current_expression() if _face != null else &"neutral"
+
+## Head pitch (deg, negative = down) measured on the final skeleton pose.
+func head_pitch_degrees() -> float:
+	return _face.head_pitch_deg if _face != null else 0.0
 
 func _resolve_head_bones() -> void:
 	if _skeleton == null:
@@ -66,6 +150,11 @@ func _resolve_head_bones() -> void:
 		if idx >= 0:
 			_head_idx = idx
 			break
+	if _head_idx >= 0:
+		# Head forward axis in the head bone's frame, from the rest pose (character faces +Z).
+		var rest := _skeleton.get_bone_global_rest(_head_idx).basis.orthonormalized()
+		_head_fwd_local = (rest.inverse() * Vector3.BACK).normalized()
+		_head_rest_pitch = 0.0
 	if _neck_idx >= 0 or _head_idx >= 0:
 		if not _skeleton.skeleton_updated.is_connected(_on_skeleton_updated):
 			_skeleton.skeleton_updated.connect(_on_skeleton_updated)
@@ -260,6 +349,10 @@ func is_gesture_active() -> bool:
 	return _gesture_left > 0.0
 
 func _process(delta: float) -> void:
+	if _rig != null:
+		_rig.update(delta, _smooth_speed)
+	if _face != null and is_feature_enabled(&"expression"):
+		_face.update(delta)
 	if _active and _tree != null:
 		if _gesture_left > 0.0:
 			_gesture_left -= delta
@@ -303,8 +396,14 @@ func _process(delta: float) -> void:
 	_look_pitch = lerpf(_look_pitch, want_pitch, damp)
 
 func _on_skeleton_updated() -> void:
-	if _look_weight < 0.01 or _skeleton == null or _body == null or not _body.is_inside_tree():
-		return
+	if _look_weight >= 0.01 and _skeleton != null and _body != null and _body.is_inside_tree():
+		_apply_look_at()
+	if _face != null and _head_idx >= 0 and _skeleton != null and _skeleton.is_inside_tree():
+		var head_b := _skeleton.global_transform.basis.orthonormalized() * _skeleton.get_bone_global_pose(_head_idx).basis.orthonormalized()
+		var fwd := (head_b * _head_fwd_local).normalized()
+		_face.head_pitch_deg = rad_to_deg(asin(clampf(fwd.y, -1.0, 1.0))) - _head_rest_pitch
+
+func _apply_look_at() -> void:
 	var skel_basis := _skeleton.global_transform.basis.orthonormalized()
 	var body_right := _body.global_transform.basis.x.normalized()
 	# Apply 35% of gaze to Neck and 65% to Head in world space (100% bone-axis agnostic!)

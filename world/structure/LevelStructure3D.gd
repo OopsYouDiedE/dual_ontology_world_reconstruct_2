@@ -50,11 +50,12 @@ func _add_standalone_preview() -> void:
 
 # ── node queries (work both in and out of the scene tree) ─────────────────────
 
+## SkeletonModifier3D setting-list nodes answer `in` for any name; never treat them as structure.
 static func is_wall(node: Node) -> bool:
-	return "start_point" in node and "end_point" in node and "openings" in node and "wall_height" in node
+	return not (node is SkeletonModifier3D) and "start_point" in node and "end_point" in node and "openings" in node and "wall_height" in node
 
 static func is_floor(node: Node) -> bool:
-	return "polygon" in node and "floor_thickness" in node
+	return not (node is SkeletonModifier3D) and "polygon" in node and "floor_thickness" in node
 
 func walls() -> Array:
 	return _collect(is_wall)

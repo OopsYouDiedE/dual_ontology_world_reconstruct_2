@@ -53,13 +53,16 @@ def ffmpeg() -> str:
     return str(guess) if guess.exists() else "ffmpeg"
 
 
-def record(persona: str, out: Path, seed: int, overlay: bool, size: str, fps: int, extra: list[str] | None = None) -> tuple[Path, str]:
+def record(persona: str, out: Path, seed: int, overlay: bool, size: str, fps: int, extra: list[str] | None = None,
+           renderer: str = "gl_compatibility") -> tuple[Path, str]:
     extra = EXTRA_ARGS if extra is None else extra  # per-call args keep parallel recordings apart
     avi = out / f"{persona}-{seed}.avi" if extra else out / f"{persona}.avi"
     res_out = "res://" + out.relative_to(ROOT).as_posix() if out.is_relative_to(ROOT) else str(out)
-    cmd = [godot(), "--path", str(ROOT), "--resolution", size, "--fixed-fps", str(fps), "--write-movie", str(avi),
-           "-s", "res://tools/playtest/hall_autoplay.gd", "--", f"--persona={persona}", f"--seed={seed}",
-           f"--out={res_out}", f"--max-seconds={CAP[persona]}"]
+    cmd = [godot(), "--path", str(ROOT), "--rendering-method", renderer, "--resolution", size, "--fixed-fps", str(fps),
+           "--write-movie", str(avi), "-s", "res://tools/playtest/hall_autoplay.gd", "--",
+           f"--persona={persona}", f"--seed={seed}", f"--out={res_out}", f"--max-seconds={CAP[persona]}"]
+    if renderer == "gl_compatibility":
+        cmd.append("--render-lite")
     if not overlay:
         cmd.append("--no-overlay")
     cmd += extra
@@ -72,8 +75,8 @@ def record(persona: str, out: Path, seed: int, overlay: bool, size: str, fps: in
     return avi, summary or f"exit {proc.returncode}"
 
 
-def encode(avi: Path, mp4: Path, crf: int) -> None:
-    subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", str(avi), "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
+def encode(avi: Path, mp4: Path, crf: int, preset: str = "veryfast") -> None:
+    subprocess.run([ffmpeg(), "-v", "error", "-y", "-i", str(avi), "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", str(mp4)], check=True)
 
 
@@ -125,6 +128,8 @@ def main() -> int:
     ap.add_argument("--crf", type=int, default=28)
     ap.add_argument("--size", default="1280x720")
     ap.add_argument("--fps", type=int, default=30)
+    ap.add_argument("--renderer", default="gl_compatibility", choices=["gl_compatibility", "forward_plus"])
+    ap.add_argument("--preset", default="veryfast")
     ap.add_argument("--no-overlay", action="store_true")
     ap.add_argument("--keep-avi", action="store_true")
     ap.add_argument("--out", default="")
@@ -141,11 +146,11 @@ def main() -> int:
     rows = []
     for persona in a.personas:
         print(f"[{persona}] recording…", flush=True)
-        avi, summary = record(persona, out, a.seed, not a.no_overlay, a.size, a.fps)
+        avi, summary = record(persona, out, a.seed, not a.no_overlay, a.size, a.fps, renderer=a.renderer)
         print(f"[{persona}] {summary}", flush=True)
         mp4 = avi.with_suffix(".mp4")
         if avi.exists():
-            encode(avi, mp4, a.crf)
+            encode(avi, mp4, a.crf, preset=a.preset)
             if not a.keep_avi:
                 avi.unlink()
         size_mb = mp4.stat().st_size / 1e6 if mp4.exists() else 0.0

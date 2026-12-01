@@ -35,8 +35,24 @@ def action(trigger: str, passive: bool) -> str:
     return ACT[kind].get(what, "")
 
 
+def _match_post(posts: list[dict], used: set[int], cue_id: str, t_val: float) -> dict | None:
+    best_idx, best_dt = -1, 0.03
+    for i, p in enumerate(posts):
+        if i in used or p.get("id") != cue_id:
+            continue
+        dt = abs(float(p.get("t", -999.0)) - t_val)
+        if dt < best_dt:
+            best_dt = dt
+            best_idx = i
+    if best_idx >= 0:
+        used.add(best_idx)
+        return posts[best_idx]
+    return None
+
+
 def story(data: dict) -> str:
-    shown = {(p["id"], round(float(p["t"]), 2)): bool(p.get("shown")) for p in data.get("posts", [])}
+    posts = data.get("posts", [])
+    used_posts: set[int] = set()
     labels: dict[str, str] = {}
     for e in data.get("entries", []):
         if e.get("kind") == "shown" and "：" in e.get("text", ""):
@@ -60,11 +76,17 @@ def story(data: dict) -> str:
         if a and a != last_act and not e.get("trigger", "").startswith(("choice", "after")):
             out.append(f"〔{a}〕")
         last_act = a or last_act
-        by = next((p.get("by") for p in data.get("posts", []) if p["id"] == e["id"] and abs(float(p["t"]) - float(e["t"])) < 0.02), "")
+        matched = _match_post(posts, used_posts, e.get("id", ""), float(e.get("t", -999.0)))
+        by = matched.get("by", "") if matched else ""
         name = labels.get(e["id"]) or (last_hale if by == "hale" else SPEAKER.get(by, ""))
         if by == "hale" and e["id"] in labels:
             last_hale = labels[e["id"]]
-        seen = shown.get((e["id"], round(float(e["t"]), 2)), e["id"] in labels)
+        if matched is not None and "status" in matched:
+            seen = matched["status"] == "shown"
+        elif matched is not None:
+            seen = bool(matched.get("shown"))
+        else:
+            seen = e["id"] in labels
         n += 1
         out.append(f"{n}. {name}：{e.get('line', '')}" + ("" if seen else "　*（没来得及显示）*"))
     return "\n".join(out) + "\n"

@@ -116,6 +116,11 @@ func hurry() -> void:
 		return
 	var at := _queue.find_custom(func(p): return str(p.get("trigger", "")).begins_with("after "))
 	if at > 0:
+		var skipped := _queue.slice(0, at)
+		_drop(skipped.filter(func(p): return bool(p.get("passive", false))))
+		for p in skipped:
+			if not bool(p.get("passive", false)):
+				p["status"] = "skipped"
 		_queue = _queue.slice(at)
 	_preempt = true
 
@@ -151,6 +156,12 @@ func _act(play: Callable) -> void:
 func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictionary:
 	if not active or cam == null:
 		return {}
+	return tick_pose(dt, cam.global_position, -cam.global_transform.basis.z, feet, caption_busy)
+
+## Pure-vector tick entry point (no Camera3D or SceneTree dependency, usable in zero-render L0 tests).
+func tick_pose(dt: float, eye: Vector3, forward: Vector3, feet: Vector3, caption_busy: bool, ray_occluded := Callable()) -> Dictionary:
+	if not active:
+		return {}
 	_since_line += dt
 	_clock += dt
 	if _preempt and not _queue.is_empty():
@@ -171,7 +182,7 @@ func tick(dt: float, cam: Camera3D, feet: Vector3, caption_busy: bool) -> Dictio
 	var passive_busy := busy or not _queue.is_empty() or float(engine.get_var("story.quiet_s")) < PASSIVE_QUIET
 	_zones(feet, passive_busy)
 	passive_busy = passive_busy or not _queue.is_empty()
-	_gazes(dt, cam, feet, passive_busy)
+	_gazes_pose(dt, eye, forward, feet, passive_busy, ray_occluded)
 	if _queue.is_empty() or caption_busy or _since_line < LINE_GAP:
 		return {}
 	_since_line = 0.0
@@ -210,12 +221,10 @@ func _zones(feet: Vector3, busy: bool) -> void:
 		if not _queue.is_empty():
 			return
 
-func _gazes(dt: float, cam: Camera3D, feet: Vector3, busy: bool) -> void:
+func _gazes_pose(dt: float, eye: Vector3, forward: Vector3, feet: Vector3, busy: bool, ray_occluded := Callable()) -> void:
 	if busy:
 		_gaze.clear()  # no charging up while a line shows or the bar is still settling
 		return
-	var forward := -cam.global_transform.basis.z
-	var eye := cam.global_position
 	var pend: Vector3 = points.get("pendulum", Vector3(INF, 0, INF))
 	var near_pend := Vector2(feet.x - pend.x, feet.z - pend.z).length()
 	var bob := pend + Vector3(0.0, 1.2, 0.0)
@@ -254,6 +263,11 @@ func _gazes(dt: float, cam: Camera3D, feet: Vector3, busy: bool) -> void:
 	# fill several gaze timers at once (look-up / look-down targets win only when alone).
 	var best := ""
 	for key in seen:
+		# Do not charge gaze or pull FOV on targets with no playable gaze cue right now.
+		if engine.candidates("gaze", key).is_empty():
+			continue
+		if ray_occluded.is_valid() and bool(ray_occluded.call(eye, key)):
+			continue
 		if best == "" or float(seen[key]) > float(seen[best]):
 			best = key
 	for key in _gaze.keys():

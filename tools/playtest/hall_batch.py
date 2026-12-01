@@ -87,7 +87,7 @@ def run_case(out: Path, persona: str, seed: int, vary: bool, slot: int, scale: f
     d = case_dir(out, persona, seed)
     d.mkdir(parents=True, exist_ok=True)
     cap = CAP[persona]
-    cmd = [godot(), "--headless", "--path", str(ROOT), "--fixed-fps", "60", "-s", "res://tools/playtest/hall_autoplay.gd", "--",
+    cmd = [godot(), "--headless", "--audio-driver", "Dummy", "--path", str(ROOT), "--fixed-fps", "60", "-s", "res://tools/playtest/hall_autoplay.gd", "--",
            f"--persona={persona}", f"--seed={seed}", f"--out={d}", f"--max-seconds={cap}", "--no-md", "--play-intro", "--no-overlay"]
     if vary:
         cmd.append("--vary")
@@ -161,9 +161,9 @@ def cmd_run(a) -> int:
                       + (f"  {info['errors'][0]}" if info["errors"] else ""), flush=True)
     print(f"batch wall {time.time() - t0:.0f} s", flush=True)
     cmd_report(argparse.Namespace(dir=str(out)))
-    if a.no_videos:
+    if not getattr(a, "with_videos", False) or getattr(a, "no_videos", False):
         return 0
-    return cmd_videos(argparse.Namespace(dir=str(out), personas=personas, redo=False, jobs=0))
+    return cmd_videos(argparse.Namespace(dir=str(out), personas=personas, redo=False, jobs=2, renderer=getattr(a, "renderer", "gl_compatibility")))
 
 
 def git_dirty() -> list[str]:
@@ -501,7 +501,8 @@ def cmd_videos(a) -> int:
         with lock:
             record_hall.CAP.setdefault(p, CAP[p])
         t0 = time.time()
-        avi, summary = record_hall.record(p, tmp, c["seed"], True, "1280x720", 30, ["--vary"] if c.get("vary") else [])
+        avi, summary = record_hall.record(p, tmp, c["seed"], True, "1280x720", 30, ["--vary"] if c.get("vary") else [],
+                                          renderer=getattr(a, "renderer", "gl_compatibility"))
         if not avi.exists():
             print(f"[{p}] failed: {summary}", flush=True)
             return
@@ -527,7 +528,8 @@ def cmd_videos(a) -> int:
     todo = [p for p in (a.personas or PERSONAS) if by_p.get(p)]
     # Each recording is its own windowed Godot (it never takes the desktop mouse or focus), so
     # they run side by side: wall time is the longest persona, not the sum.
-    with cf.ThreadPoolExecutor(max_workers=max(1, int(getattr(a, "jobs", 0) or len(todo) or 1))) as pool:
+    default_jobs = min(2, len(todo) or 1)
+    with cf.ThreadPoolExecutor(max_workers=max(1, int(getattr(a, "jobs", 0) or default_jobs))) as pool:
         list(pool.map(one, todo))
     cmd_report(argparse.Namespace(dir=str(out)))
     return 0
@@ -596,7 +598,9 @@ def main() -> int:
     r.add_argument("--redo", action="store_true")
     r.add_argument("--retry-failed", action="store_true")
     r.add_argument("--timeout-scale", type=float, default=1.5, help="wall timeout per case = game cap x this + 120 s")
-    r.add_argument("--no-videos", action="store_true", help="skip the per-persona representative MP4s")
+    r.add_argument("--with-videos", action="store_true", help="also record representative MP4s (compatibility mode)")
+    r.add_argument("--no-videos", action="store_true", help="(default) skip representative MP4s")
+    r.add_argument("--renderer", default="gl_compatibility", choices=["gl_compatibility", "forward_plus"])
     rp = sub.add_parser("report")
     rp.add_argument("dir")
     rp.add_argument("--players", default="", help="real-player runs folder (default .runtime/hall_players)")
@@ -605,7 +609,8 @@ def main() -> int:
     rv.add_argument("dir")
     rv.add_argument("personas", nargs="*")
     rv.add_argument("--redo", action="store_true")
-    rv.add_argument("--jobs", type=int, default=0, help="recordings at once (default: all personas side by side)")
+    rv.add_argument("--jobs", type=int, default=2, help="recordings at once (default: 2)")
+    rv.add_argument("--renderer", default="gl_compatibility", choices=["gl_compatibility", "forward_plus"])
     pl = sub.add_parser("play")
     pl.add_argument("--name", default="", help="player name (folder prefix)")
     pl.add_argument("--players", default="")
@@ -618,7 +623,18 @@ def main() -> int:
     rr.add_argument("dir")
     rr.add_argument("persona")
     rr.add_argument("seed", type=int)
+    ex = sub.add_parser("explore", help="Track A zero-render combinatorial narrative exploration")
+    ex.add_argument("--scene", default="public_hall")
+    ex.add_argument("--max-states", type=int, default=2500)
+    ex.add_argument("--out", default="")
     a = ap.parse_args()
+    if a.cmd == "explore":
+        cmd = [godot(), "--headless", "--audio-driver", "Dummy", "--path", str(ROOT),
+               "-s", "res://tools/playtest/story_explorer.gd", "--",
+               f"--scene={a.scene}", f"--max-states={a.max_states}"]
+        if a.out:
+            cmd.append(f"--out={a.out}")
+        return subprocess.run(cmd, cwd=ROOT).returncode
     return {"run": cmd_run, "report": cmd_report, "replay": cmd_replay, "videos": cmd_videos, "play": cmd_play}[a.cmd](a)
 
 

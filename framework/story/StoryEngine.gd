@@ -109,14 +109,23 @@ func fire(kind: String, target := "", busy := false) -> Array:
 	_passive = passive_kind(kind)
 	_trigger = (kind + " " + target).strip_edges()
 	var cands := candidates(kind, target)
+	var ran_silent := false
 	var spoken: StoryCue = null
 	for c in cands:
 		if c.silent():
 			_play(c, out, 0)
+			ran_silent = true
 		elif spoken == null and not (busy and _passive):
 			spoken = c
-	if spoken != null and _playable(spoken):
-		_play(spoken, out, 0)
+	if not (busy and _passive):
+		if ran_silent:
+			spoken = null
+			for c in candidates(kind, target):
+				if not c.silent():
+					spoken = c
+					break
+		if spoken != null and _playable(spoken):
+			_play(spoken, out, 0)
 	_passive = was
 	_trigger = was_trigger
 	return out
@@ -204,6 +213,10 @@ func revert(post: Dictionary) -> void:
 			state.set_var(u.key, u.before)
 	if bool(post.get("first", false)):
 		state.fired.erase(post.get("id", ""))
+	post["status"] = "dropped"
+	var idx := log.rfind(post)
+	if idx >= 0:
+		log.remove_at(idx)
 	changed.emit()
 
 ## {id, by, speaker, text, text_zh, text_en, calls, passive, trigger}; passive = it came from a
@@ -298,7 +311,14 @@ func rows() -> Array:
 
 ## Only the cues that can play now (optionally only those answering one trigger kind).
 func ready_rows(kind := "") -> Array:
-	return rows().filter(func(r): return r.status == "ready" and (kind == "" or (" " + r.on + " ").contains(kind)))
+	if kind == "":
+		return rows().filter(func(r): return r.status == "ready")
+	return rows().filter(func(r):
+		if r.status != "ready":
+			return false
+		var c := book.cue(str(r.id))
+		return c != null and c.listens_kind(kind)
+	)
 
 # ── live link with the editor's story debugger (EngineDebugger, game side) ────
 

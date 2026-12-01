@@ -258,6 +258,8 @@ func new_run(value: int) -> void:
 	_opening_played = false
 	_story.stop()
 	_story_run = -1
+	_door_blocked = false
+	_door_block_at = -100.0
 	_timing_taps.clear()
 	_props_held.clear()
 	if is_instance_valid(_timing_ring):
@@ -693,6 +695,10 @@ func _return_first() -> void:
 	first_sortie.queue_free()
 	first_sortie = null
 	first_returned = true
+	_story.stop()
+	_story_run = -1
+	_door_blocked = false
+	_door_block_at = -100.0
 	pendulum_measured = false
 	pendulum_measured_sec = _hall_pendulum_period()
 	_storage.mark_first_seal()
@@ -925,7 +931,12 @@ func _on_opening_finished() -> void:
 	room_view.set_essence_instability(room_view.essence_baseline())
 	room_view.set_modal(not modal.is_empty() or phase in ["lost", "won"])
 	if phase == "camp" and not first_returned:
-		_wake_story()
+		# Opening beat already spoke "……我在哪？"; avoid firing wake_where a second time unless skipped.
+		if is_instance_valid(_opening) and not _opening.last_skipped and _story.active:
+			_story.engine.state.fired["wake_where"] = true
+			_story.engine.set_var("story.quiet_s", 0.0)
+		else:
+			_wake_story()
 
 ## ---- Hall story (every line from gameplay/story/AcademyStoryScript.gd) ----
 

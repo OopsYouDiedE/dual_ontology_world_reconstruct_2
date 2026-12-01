@@ -13,7 +13,7 @@ extends Node
 
 const EnvSystem := preload("res://framework/environment/AcademyEnvironmentSystem.gd")
 const Facts := preload("res://framework/rules/EnvFacts.gd")
-const RuleBook := preload("res://gameplay/rules/AcademyRuleBook.gd")
+const RuleBook := preload("res://gameplay/rulebook/AcademyRuleBook.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
 const BeatScript := preload("res://world/actors/ActorBeat3D.gd")
 const UiCapture := preload("res://addons/archbuilder/ui_capture.gd")

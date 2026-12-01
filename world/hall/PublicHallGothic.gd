@@ -1,13 +1,13 @@
 @tool
 extends Node3D
 ## The Public Hall: the root of the hall's editable components inside the level structure
-## (levels/structures/public_nave.tscn → PublicHallGothic). Everything visible —
+## (levels/_shared/structures/public_nave.tscn → PublicHallGothic). Everything visible —
 ## vault, piers, arcade / triforium / clerestory, aisles, gables and roses, paving, lamps, pendulum, furniture —
 ## is a component node under here (world/hall/*): move, add, delete and tune
 ## them in the Godot editor. This node only gathers gameplay data from them and forwards
 ## time of day / pendulum state. Nothing here builds geometry.
 
-const Pendulum := preload("res://world/hall/FoucaultPendulum3D.gd")
+const Pendulum := preload("res://world/hall/props/FoucaultPendulum3D.gd")
 
 ## Gameplay points (structure space), read from LevelAnchor3D nodes and the pendulum.
 var watch_cot_pos := Vector3.ZERO

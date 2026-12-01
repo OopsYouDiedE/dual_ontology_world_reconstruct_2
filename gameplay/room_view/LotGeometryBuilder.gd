@@ -7,7 +7,7 @@ const Plan = preload("res://gameplay/room_view/NativeLotPlan.gd")
 
 const Lighting = preload("res://gameplay/room_view/render/RoomLighting.gd")
 const PublicHallGothic = preload("res://world/hall/PublicHallGothic.gd")
-const MeridianWell = preload("res://world/hall/MeridianWell.gd")
+const MeridianWell = preload("res://world/hall/props/MeridianWell.gd")
 const HallFinish = preload("res://framework/rendering/surfaces/HallFinish.gdshader")
 const RenderProfile = preload("res://framework/rendering/AcademyRenderProfile.gd")
 const Roster = preload("res://gameplay/crossing/Roster.gd")

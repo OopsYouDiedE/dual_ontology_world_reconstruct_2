@@ -1,7 +1,7 @@
 @tool
 class_name StagedTeammate3D
 extends CharacterBody3D
-## A teammate bound by the academy rules he knows (gameplay/rules/AcademyRuleBook): Hale knows
+## A teammate bound by the academy rules he knows (gameplay/rulebook/AcademyRuleBook): Hale knows
 ## his own habits H1–H6 and the common rules, but not 04 / 05 / 07 / 08 (§8). He is an
 ## authored scene node; the level hands him the rule engine and answers three questions:
 ##   level.actor_facts(actor) -> Dictionary        observable facts around him (RuleVocabulary)

@@ -26,7 +26,7 @@ const EnvAudio := preload("res://framework/environment/EnvAudioSynth.gd")
 const InkBleedShader := preload("res://framework/rendering/feedback/InkBleed.gdshader")
 const Facts := preload("res://framework/rules/EnvFacts.gd")
 const Vocab := preload("res://framework/rules/RuleVocabulary.gd")
-const RuleBook := preload("res://gameplay/rules/AcademyRuleBook.gd")
+const RuleBook := preload("res://gameplay/rulebook/AcademyRuleBook.gd")
 const Lantern := preload("res://world/instruments/LanternFlame3D.gd")
 const Schema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
 

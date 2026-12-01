@@ -2,11 +2,11 @@
 class_name StageSocket3D
 extends Marker3D
 ## Where a room hosts its crossing fixture. The seed decides which stage a room plays, so the
-## fixture itself lives in its own editable scene (levels/stages/<stage>.tscn) and the
+## fixture itself lives in its own editable scene (levels/_shared/stages/<stage>.tscn) and the
 ## game installs it here. Pick `preview_stage` to see any fixture in place while editing; the
 ## preview is editor-only and never saved. The fixture's front (+Z) faces the player's side.
 
-const STAGE_DIR := "res://levels/stages/"
+const STAGE_DIR := "res://levels/_shared/stages/"
 
 @export var preview_stage: String = "":
 	set(v):

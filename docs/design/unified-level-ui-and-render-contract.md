@@ -27,10 +27,10 @@ rt.set_view_provider(func(): return {"camera": cam, "rect": rect, "vp_size": rec
 
 关卡清单（`AcademyLevelBase`）中的 `interactables[]` 会生成 `AcademyInteractable` 节点；`objects[]` 可写 `interaction: {from_catalog = true, action_id = ..., dialogue_id = ...}`，交互挂在物品节点上，审计同样校验认知防火墙与台词引用。
 
-**强制门禁：** `AcademyArchitectureAudit`（`framework/level/AcademyArchitectureAudit.gd`）逐行扫描正式运行时目录，凡在白名单之外新建 HUD/字幕/轮盘、直接 `sync_groups`、自建渲染环境或后处理、依赖 `blue_prince_lab`、或直接读 `catalog.json`，`tests/architecture_unity_test.gd` 即失败；`python tools/inspect_level.py` 同时打印该门禁结果。
+**强制门禁：** `AcademyArchitectureAudit`（`framework/level/AcademyArchitectureAudit.gd`）逐行扫描正式运行时目录，凡在白名单之外新建 HUD/字幕/轮盘、直接 `sync_groups`、自建渲染环境或后处理、依赖 `blue_prince_lab`、或直接读 `catalog.json`，`tests/architecture/architecture_unity_test.gd` 即失败；`python tools/inspect/inspect_level.py` 同时打印该门禁结果。
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . -s res://tests/architecture_unity_test.gd
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . -s res://tests/architecture/architecture_unity_test.gd
 ```
 
 该测试还覆盖：场景节点 ↔ UI 只经描述数据与信号往返、解锁旗标、目录物品交互、ArchBuilder（BuildingSimulator）与组件库（物品属性检视器）加载共享目录并编辑物品交互属性。

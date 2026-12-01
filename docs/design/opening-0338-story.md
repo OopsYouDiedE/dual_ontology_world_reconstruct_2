@@ -1,7 +1,7 @@
 # 《沉睡学院》开局剧本（03:38 · 公共大厅）
 
-> **台词真源**：[`gameplay/story/AcademyStoryScript.gd`](../../gameplay/story/AcademyStoryScript.gd)。本文是它的可读版，每条台词后的 `cue_id` 就是脚本里的 `CUE` 名；两边冲突时以脚本为准，改台词只改脚本。
-> **调试**：编辑器右下「剧情」Dock（`addons/story_director/`）。测试：`tests/story_script_test.gd`（脚本与引擎）、`tests/hall_story_test.gd`（实机大厅）。
+> **台词真源**：[`gameplay/screenplay/AcademyStoryScript.gd`](../../gameplay/screenplay/AcademyStoryScript.gd)。本文是它的可读版，每条台词后的 `cue_id` 就是脚本里的 `CUE` 名；两边冲突时以脚本为准，改台词只改脚本。
+> **调试**：编辑器右下「剧情」Dock（`addons/story_director/`）。测试：`tests/framework/story_script_test.gd`（脚本与引擎）、`tests/levels/hall/hall_story_test.gd`（实机大厅）。
 
 > **写作基准**
 > 1. 玩家无论按什么顺序探索、先看哪样东西、先拿装备还是先找人说话，都不会错过关键信息，也不会提前剧透。

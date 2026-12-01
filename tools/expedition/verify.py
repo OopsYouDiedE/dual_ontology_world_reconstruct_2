@@ -33,18 +33,18 @@ def main():
     check('import', [GODOT, '--headless', '--editor', '--import', '--path', '.'])
     check('topology', ['dotnet', 'run', '--project', 'core/rogue_topology/tests/DuelView.RogueTopology.Tests.csproj'])
     for name, script, marker, tail in [
-        ('look', 'tests/expedition/hall04_test', 'PASS: Hall 04', []),
-        ('route', 'tests/expedition/route_test', 'PASS: 256 seeds', []),
-        ('architecture', 'tests/architecture_unity_test', 'PASS ', []),
-        ('daylight', 'tests/room_daylight', 'Room daylight contract: PASS', []),
-        ('campaign', 'tests/night_watch', 'Expedition integration passed:', ['--', '--no-rule-save']),
-        ('story_script', 'tests/story_script_test', 'STORY_SCRIPT_SUMMARY failed=0', []),
+        ('look', 'tests/levels/expedition/hall04_test', 'PASS: Hall 04', []),
+        ('route', 'tests/levels/expedition/route_test', 'PASS: 256 seeds', []),
+        ('architecture', 'tests/architecture/architecture_unity_test', 'PASS ', []),
+        ('daylight', 'tests/gameplay/room_daylight', 'Room daylight contract: PASS', []),
+        ('campaign', 'tests/gameplay/night_watch', 'Expedition integration passed:', ['--', '--no-rule-save']),
+        ('story_script', 'tests/framework/story_script_test', 'STORY_SCRIPT_SUMMARY failed=0', []),
         ('story_explorer', 'tools/playtest/story_explorer', 'STORY_EXPLORER ', []),
     ]:
         check(name, [GODOT, '--headless', '--audio-driver', 'Dummy', '--path', '.', '-s', f'res://{script}.gd', *tail], marker=marker)
     if not args.logic_only:
         check('cast', [GODOT, '--path', '.', '--rendering-method', 'forward_plus', '-s',
-                       'res://tests/expedition/production_cast_test.gd'], marker='PASS: one 6.5-head')
+                       'res://tests/levels/expedition/production_cast_test.gd'], marker='PASS: one 6.5-head')
         for lane, seed in [('east', '1'), ('west', '2')]:
             check(lane, [sys.executable, 'tools/expedition/viewport_run.py', '--lane', lane,
                          '--seed', seed, '--out', str(OUT / lane)], timeout=1200)

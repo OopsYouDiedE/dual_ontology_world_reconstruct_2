@@ -137,5 +137,5 @@ python tools/playtest/hall_batch.py play --name 小王
 `capture_hall_views.gd` 在真实 Forward+ 窗口里依次截取：开场交还视角后的第一眼、床头柜近景、从床尾回看床头、北翼门（含一句分页后的霍铎字幕）、门缝白雾、掐表圆环、值班书案。PNG 默认写到 `.runtime/hall_review/`，可用 `--out=<目录>` 改。
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1280x720 -s res://tools/playtest/capture_hall_views.gd -- --run-seed=1
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1280x720 -s res://tools/capture/capture_hall_views.gd -- --run-seed=1
 ```

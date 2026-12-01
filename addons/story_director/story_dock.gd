@@ -1,7 +1,7 @@
 @tool
 extends Node
 ## The 「剧情」 dock: the story debugger. It reads the ONE story script
-## (gameplay/story/AcademyStoryScript.gd) through the same StoryEngine the game runs, so the
+## (gameplay/screenplay/AcademyStoryScript.gd) through the same StoryEngine the game runs, so the
 ## list it shows is exactly what would play:
 ##   - pick the loaded scene, scrub the scene clock (or play it), set every object variable;
 ##   - the cue list shows every cue of the script with its status under that state —
@@ -12,7 +12,7 @@ extends Node
 ##   - 跟随游戏: while the game runs from the editor, the dock mirrors the game's live story
 ##     state, and edits / plays are sent into the game instead (EngineDebugger link).
 
-const ScriptPath := "res://gameplay/story/AcademyStoryScript.gd"
+const ScriptPath := "res://gameplay/screenplay/AcademyStoryScript.gd"
 const Compiler := preload("res://framework/story/StoryDslCompiler.gd")
 const EngineScript := preload("res://framework/story/StoryEngine.gd")
 const StateScript := preload("res://framework/story/StoryState.gd")

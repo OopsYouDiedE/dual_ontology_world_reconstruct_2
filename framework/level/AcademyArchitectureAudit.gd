@@ -4,7 +4,7 @@ class_name AcademyArchitectureAudit
 ##
 ## Each rule names a construct that only the shared pipeline may use, and the files that
 ## implement that pipeline. Any other formal-runtime file using it is a bypass and fails
-## `tests/architecture_unity_test.gd` (and `tools/inspect_level.py`).
+## `tests/architecture/architecture_unity_test.gd` (and `tools/inspect/inspect_level.py`).
 ##
 ##   level logic ─▶ AcademyLevelRuntime.install()            (UI stack, input routing)
 ##                   └▶ AcademyInteractionDirector ─▶ DualModeInteractionHud (presenter)

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Hall story sensor: turns what the player does and sees in the Public Hall into story triggers
-## and host-owned variables for the one story script (gameplay/story/AcademyStoryScript.gd).
+## and host-owned variables for the one story script (gameplay/screenplay/AcademyStoryScript.gd).
 ## It holds no lines of its own — StoryEngine decides every cue; this only reports:
 ##   zones    player.left_wing / player.in_nave  (+ enter left_wing / enter nave on the way in)
 ##   timers   player.awake_s / player.walk_s
@@ -16,7 +16,7 @@ extends RefCounted
 ## never dropped, and while one is owed (or has only just appeared) the menu of things to say is
 ## closed — E then only brings the reply up (hurry()), it never picks the next question.
 
-const StoryScript := preload("res://gameplay/story/AcademyStoryScript.gd")
+const StoryScript := preload("res://gameplay/screenplay/AcademyStoryScript.gd")
 
 ## Leaving the west wing: this far east (+x) of the wake cot is the nave side of the screen.
 const WING_EXIT_DX := 3.6

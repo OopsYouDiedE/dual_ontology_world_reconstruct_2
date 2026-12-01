@@ -60,7 +60,7 @@ var _wrpg_choices: VBoxContainer
 var _wrpg_actions: Array[Callable] = []
 var _opening: CanvasLayer
 var _opening_played := false
-## The Hall's story: every line comes from gameplay/story/AcademyStoryScript.gd via this driver.
+## The Hall's story: every line comes from gameplay/screenplay/AcademyStoryScript.gd via this driver.
 var _story := HallStory.new()
 var _story_run := -1
 var _tower: Node
@@ -949,7 +949,7 @@ func _on_opening_finished() -> void:
 		else:
 			_wake_story()
 
-## ---- Hall story (every line from gameplay/story/AcademyStoryScript.gd) ----
+## ---- Hall story (every line from gameplay/screenplay/AcademyStoryScript.gd) ----
 
 ## Load the hall's story scene once per run: the opening at 03:38 before the first sortie, the
 ## quieter after-scene once the first sortie has been filed.

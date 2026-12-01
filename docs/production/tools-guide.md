@@ -11,7 +11,7 @@
 | 1. 搭房间：墙、地面、门窗、楼梯、家具 | **ArchBuilder** 原生插件（`addons/archbuilder/`） | 建筑文档 JSON/YAML，可导出 Godot 场景 |
 | 2. 摆物品并配置属性，包括可交互属性 | Godot 检视器 + `AcademyInteractable` 节点（旧组件库已下线） | 候选场景，物品上带 `Interactable` 节点 |
 | 3. 写进关卡 | 关卡清单（`AcademyLevelBase`）的 `objects[]` / `interactables[]` | 运行时自动生成物品和交互点 |
-| 4. 进游戏查看 | 关卡运行时（统一交互 UI）+ **F2 蓝图检视器** / `python tools/inspect_level.py` | 实机提示、设计清单、门禁结果 |
+| 4. 进游戏查看 | 关卡运行时（统一交互 UI）+ **F2 蓝图检视器** / `python tools/inspect/inspect_level.py` | 实机提示、设计清单、门禁结果 |
 
 关卡与编辑器读的是同一份物品目录（`ComponentFactory.load_catalog()`）。物品只存数据，提示框由所在关卡的运行时统一绘制。
 
@@ -49,7 +49,7 @@
 ### 单命令检视 + 统一架构门禁（命令行）
 
 ```powershell
-python tools/inspect_level.py --scene r01
+python tools/inspect/inspect_level.py --scene r01
 ```
 
 `--scene` 可选 `hall`、`r01`、`expedition`。输出依次是：当前关卡、运行管线、能力开关、**依赖唯一门禁**、**统一架构门禁**（有违规时逐条列出文件和行号）、门拓扑、物体、可交互候选（带三态）、AI 路线。加 `--json` 输出原始数据。
@@ -82,7 +82,7 @@ python tools/inspect_level.py --scene r01
 | 灯 | 同上，`RoomLights` 下的 `RoomLight3D` | 位置、范围、颜色；`kind`：lamp 随关卡氛围变色，window 跟时间光，hearth 闪烁，fill 保持原样 |
 | 机关本身（模型、铭牌、聚光灯、碰撞、三个交互点、幸存者站位） | `levels/_shared/stages/<关卡类型>.tscn` | 直接改节点；`Targets/Approach0–2` 是三个交互点 |
 
-种子只决定“哪个房间配哪种机关”，运行时把对应机关场景装进房间的 `StageSocket`，随运行变化的只有铭牌上的变体文字和来访幸存者。路线门牌与门仍按种子在运行时生成。迁移是一次性的，之后以场景为准（迁移脚本已执行并删除，见提交历史）；回归测试是 `tests/room_scene_test.gd`。单独按 F6 运行任一结构场景，会自动加上统一渲染管线和自由相机预览（`StructurePreview.gd`）。
+种子只决定“哪个房间配哪种机关”，运行时把对应机关场景装进房间的 `StageSocket`，随运行变化的只有铭牌上的变体文字和来访幸存者。路线门牌与门仍按种子在运行时生成。迁移是一次性的，之后以场景为准（迁移脚本已执行并删除，见提交历史）；回归测试是 `tests/gameplay/room_scene_test.gd`。单独按 F6 运行任一结构场景，会自动加上统一渲染管线和自由相机预览（`StructurePreview.gd`）。
 
 ## 4. 在 Godot 编辑器里编辑公共大厅
 
@@ -99,7 +99,7 @@ python tools/inspect_level.py --scene r01
 | 各功能区 | `HallFurniture3D`（家具库配方或 GLB）、`HallCot3D`、`HallBox3D` | 配方、参数、材质预设、占地（自动生成碰撞并阻挡寻路） |
 | `Anchors` | `LevelAnchor3D`：`spawn`、`cot`、`north_gate`、`lectern` | 位置（出生点、醒来床位、北门、值班书案） |
 
-验证：`tests/hall_parity_test.gd` 把场景与原程序化大厅逐个比对，2259 个网格、1212 个碰撞体、28 盏灯、23 个占地全部一致（唯一差异是书架书脊颜色的循环顺序，原版依赖引擎运行时的节点编号）。改造前后实机对比：
+验证：`tests/levels/hall/hall_parity_test.gd` 把场景与原程序化大厅逐个比对，2259 个网格、1212 个碰撞体、28 盏灯、23 个占地全部一致（唯一差异是书架书脊颜色的循环顺序，原版依赖引擎运行时的节点编号）。改造前后实机对比：
 
 ![左：原程序化大厅；右：构件场景。上起：中殿、北侧书房与客厅、西翼宿舍、东翼餐厅](media/tools/10_hall_before_after.jpg)
 
@@ -152,7 +152,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | 切换场景标签卡顿约 0.9 秒 | 场景离开树时，每个构件都重建一次邻居索引（154 个构件 × 5500 个节点） | 改为在下一次重建时统一处理，整个场景离开时什么都不做：0.9 s → 4 ms |
 | 每次点选都卡一下 | 面板在每次选择变化时遍历整个结构生成统计 | 改为每帧最多刷新一次，只显示缓存的统计 |
 
-验证：`tests/structure_editor_test.gd`（柱、拱、柱廊、结构组参数、楼梯/站位/门窗/地面顶点手柄、触发器动作链、移动体、清单审计、点选过继、退出耗时），以及下方实机截图。
+验证：`tests/addons/structure_editor_test.gd`（柱、拱、柱廊、结构组参数、楼梯/站位/门窗/地面顶点手柄、触发器动作链、移动体、清单审计、点选过继、退出耗时），以及下方实机截图。
 
 实机截图（真实编辑器窗口，`--archbuilder-editor-capture`）：
 
@@ -268,7 +268,7 @@ Godot 的 2D 编辑器本身只显示 2D 节点，关卡结构是 3D 节点，�
 | 运行（F6） | WASD 走动，单击窗口后鼠标环视，Esc 释放，Shift 快走。其余是统一界面：E 交互，V 切换界面风格，Q 叫队友，F2 打开蓝图。长廊专用键：`[` / `]` 上一个 / 下一个展台，PgUp / PgDn 换展厅。走到展台前会弹出提示条，显示展台编号和名字 |
 | 重新生成 | `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd`。说明牌文字也在这个文件里；布局常量在 `GalleryLayout.gd` |
 
-验证：`tests/structure_gallery_test.gd` 共 74 项，覆盖：
+验证：`tests/world/structure_gallery_test.gd` 共 74 项，覆盖：
 
 - 33 块说明牌；
 - 每个演示都能找到目标，轮换的每个值或预设都能写进去；
@@ -356,7 +356,7 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/sandbox/ru
 | | `GlassPane3D` 玻璃 | 自带反射相机，能拍到只在玻璃里的图层（06） | `size`、`exterior` |
 | | `EnvLatch3D` 铜门闩 | 挂在门（`LevelMover3D`）下，尾迹压开弹簧（07） | — |
 | | `FoucaultPendulum3D` 傅科摆 | 周期 = 2π√(12.24 / g)，偏心来自 g 的水平分量 | 大厅的 8.1 s 来自场景里的 `HallAnchorDrift` 度量区 |
-| 角色 | `ActorRoute3D` + `ActorBeat3D` | AI 路线与路拍。路拍的 `hold_sec` 生效：队友走到非失误路拍后停留这么多秒，并播放路拍的 `pose` 片段（examine / listen / watch_plate / peek / ward / signal / interact / repair，默认 examine），`hold_sec = 0` 直接走过。盲区失误按四拍演出（前摇 ≥ 3.0 s）：前摇期间队友做对应动作（04 伸手拧灯芯、05 抬臂指向影子、07 推门、08 抬腕看表），头顶倒计时保留，关卡可选钩子 `actor_focus(actor, rule_id)` 指定他转向的点；后果发生时关卡调用 `collapse(recover_at, down_sec)`，他踉跄、跪倒，起身后自己走回指定位置并发出 `recovered`。队友移动时按真实地面速度播放 walk / run（步行 1.6 m/s，离目标超过 6 m 起跑 4.4 m/s，接近时减速），转身有速率限制 | 拖路拍；自动并入关卡清单、F2 和审计。对应测试 `tests/teammate_motion_test.gd` |
+| 角色 | `ActorRoute3D` + `ActorBeat3D` | AI 路线与路拍。路拍的 `hold_sec` 生效：队友走到非失误路拍后停留这么多秒，并播放路拍的 `pose` 片段（examine / listen / watch_plate / peek / ward / signal / interact / repair，默认 examine），`hold_sec = 0` 直接走过。盲区失误按四拍演出（前摇 ≥ 3.0 s）：前摇期间队友做对应动作（04 伸手拧灯芯、05 抬臂指向影子、07 推门、08 抬腕看表），头顶倒计时保留，关卡可选钩子 `actor_focus(actor, rule_id)` 指定他转向的点；后果发生时关卡调用 `collapse(recover_at, down_sec)`，他踉跄、跪倒，起身后自己走回指定位置并发出 `recovered`。队友移动时按真实地面速度播放 walk / run（步行 1.6 m/s，离目标超过 6 m 起跑 4.4 m/s，接近时减速），转身有速率限制 | 拖路拍；自动并入关卡清单、F2 和审计。对应测试 `tests/gameplay/teammate_motion_test.gd` |
 
 ### 「环境场」面板
 
@@ -377,7 +377,7 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/sandbox/ru
 
 ### 规则
 
-规则写成类型化 DSL（`gameplay/rules/AcademyRuleBook.gd`），启动时由 `RuleDslCompiler` 编译成 `RuleAstRule`，词表在 `framework/rules/RuleVocabulary.gd`。`RuleAstEngine` 的裁决：禁止项全部同时生效；瞬时动作（盖灯、压低视线、合上笔记）一起执行；移动与姿态动作按 01 > 04 > H6 > 06 > 05 > 07 > 03 > 08 取最高者。角色只受自己知道的规则约束，成立但不知道的规则记为「盲区」：霍铎缺 04 / 05 / 07 / 08，踩进去时有 ≥ 3 秒前摇，期间他的交互组只剩一个强制选中的「停下！」。
+规则写成类型化 DSL（`gameplay/rulebook/AcademyRuleBook.gd`），启动时由 `RuleDslCompiler` 编译成 `RuleAstRule`，词表在 `framework/rules/RuleVocabulary.gd`。`RuleAstEngine` 的裁决：禁止项全部同时生效；瞬时动作（盖灯、压低视线、合上笔记）一起执行；移动与姿态动作按 01 > 04 > H6 > 06 > 05 > 07 > 03 > 08 取最高者。角色只受自己知道的规则约束，成立但不知道的规则记为「盲区」：霍铎缺 04 / 05 / 07 / 08，踩进去时有 ≥ 3 秒前摇，期间他的交互组只剩一个强制选中的「停下！」。
 
 ### 怪谈测试屋
 
@@ -403,14 +403,14 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/sandbox/ru
 
 重新生成：`Godot --headless --path . -s res://levels/sandbox/build_rule_env_testbed.gd`（生成后就是普通场景，可以直接在编辑器里改）。
 
-验证：`tests/env_field_test.gd`、`tests/rule_ast_test.gd`、`tests/teammate_interaction_test.gd`、`tests/e2e/rule_env_testbed_test.gd`。截图脚本：`tools/testbeds/capture_rule_env_testbed.gd`（需要窗口）。
+验证：`tests/world/env_field_test.gd`、`tests/framework/rule_ast_test.gd`、`tests/framework/teammate_interaction_test.gd`、`tests/e2e/rule_env_testbed_test.gd`。截图脚本：`tools/capture/capture_rule_env_testbed.gd`（需要窗口）。
 
 ## 8. 平面图导出：AI 与脚本看到的关卡平面
 
-2D 标签里的关卡平面图只有编辑器里的人看得到。`tools/archbuilder_dump.gd` 把同一份数据导成 JSON 和 SVG：构件的收集规则与 `plan_view.gd` 的 `_collect()` 一致（只收场景里手作的节点，跳过生成的辅助节点；`plan_kind()` / `plan_outline()` / `plan_handles()` / `plan_label()`、锚点菱形、通用节点按可见包围盒），实现在 `addons/archbuilder/structure_dump.gd`（纯静态，不依赖 `EditorInterface`，无头可跑）。
+2D 标签里的关卡平面图只有编辑器里的人看得到。`tools/inspect/archbuilder_dump.gd` 把同一份数据导成 JSON 和 SVG：构件的收集规则与 `plan_view.gd` 的 `_collect()` 一致（只收场景里手作的节点，跳过生成的辅助节点；`plan_kind()` / `plan_outline()` / `plan_handles()` / `plan_label()`、锚点菱形、通用节点按可见包围盒），实现在 `addons/archbuilder/structure_dump.gd`（纯静态，不依赖 `EditorInterface`，无头可跑）。
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --script res://tools/archbuilder_dump.gd -- res://levels/sandbox/rule_env_testbed.tscn [--json 路径] [--svg 路径]
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --headless --path . --script res://tools/inspect/archbuilder_dump.gd -- res://levels/sandbox/rule_env_testbed.tscn [--json 路径] [--svg 路径]
 ```
 
 默认输出 `.runtime/archbuilder_dump/<场景名>.json` 与 `.svg`，stdout 打印各 kind 数量、路线与节拍数和发现的问题。场景加载失败退出码 2，场景里没有 `LevelStructure3D` 退出码 3。
@@ -425,4 +425,4 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/sandbox/ru
 | `interactables` | `AcademyInteractable` / `TeammateInteractable`：id、标题、位置、可用命令（热点的动词与 `action_id`；队友是当下 `teammate_orders()`） |
 | `problems` | 所有路线问题汇总 |
 
-SVG 是文本，可直接打开或读：每个构件一个 `class="piece k-<kind>"` 图形（`<title>` 里有节点路径），配色取自 `plan_view.gd` 的 `COLORS`，路线节拍带序号（`beat-no`，规则失误为橙色），1 m 网格、每 5 m 一条粗线并标坐标，左下角比例尺。局限：编辑器里的选中态、手柄悬停、门窗开口与楼梯踏步不画；运行时才出现的内容（`StagedTeammate3D` 的实时订单、触发器的 `Interactable`）只反映场景刚实例化的状态。测试：`tests/structure_dump_test.gd`。
+SVG 是文本，可直接打开或读：每个构件一个 `class="piece k-<kind>"` 图形（`<title>` 里有节点路径），配色取自 `plan_view.gd` 的 `COLORS`，路线节拍带序号（`beat-no`，规则失误为橙色），1 m 网格、每 5 m 一条粗线并标坐标，左下角比例尺。局限：编辑器里的选中态、手柄悬停、门窗开口与楼梯踏步不画；运行时才出现的内容（`StagedTeammate3D` 的实时订单、触发器的 `Interactable`）只反映场景刚实例化的状态。测试：`tests/addons/structure_dump_test.gd`。

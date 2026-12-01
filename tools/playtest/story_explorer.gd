@@ -8,7 +8,7 @@ extends SceneTree
 ## Usage:
 ##   godot --headless --audio-driver Dummy --path . -s res://tools/playtest/story_explorer.gd [-- --scene=public_hall --max-states=3000 --out=.runtime/story_explore.json]
 
-const StoryScript := preload("res://gameplay/story/AcademyStoryScript.gd")
+const StoryScript := preload("res://gameplay/screenplay/AcademyStoryScript.gd")
 const LevelAudit := preload("res://framework/level/AcademyLevelAudit.gd")
 
 const CLOCK_MILESTONES := [218.0, 225.0, 230.0, 234.0, 240.0, 241.0] # 03:38, 03:45, 03:50, 03:54, 04:00, 04:01

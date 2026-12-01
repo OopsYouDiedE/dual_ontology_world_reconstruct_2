@@ -5,7 +5,7 @@ extends "res://world/structure/StructurePiece3D.gd"
 ## point for walls, arches and other columns. Drag the radius handle (3D or the 2D tab plan),
 ## or tune everything in the Inspector.
 
-const Hall := preload("res://world/hall/GothicHallPiece3D.gd")
+const Hall := preload("res://world/hall/gothic/GothicHallPiece3D.gd")
 
 enum Style { ROUND, SQUARE, OCTAGONAL, CLUSTERED }
 

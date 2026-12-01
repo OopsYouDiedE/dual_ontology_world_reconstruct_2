@@ -1,7 +1,7 @@
 # path_guard known-missing targets: references to these paths are reported but do not fail
 # check.gd. Remove a line once its stale references are fixed; moves rewrite these paths too.
 addons/archbuilder/env_overlay.gd  # first seen docs/design/editor-field-structure-plan.md
-assets/characters/mpfb/r05_formal.glb  # first seen tests/expedition/production_cast_test.gd
+assets/characters/mpfb/r05_formal.glb  # first seen tests/levels/expedition/production_cast_test.gd
 docs/design/kitchen-paintover/kitchen-blockout.png  # first seen docs/design/kitchen-paintover/README.md
 docs/production/structure-editor-tutorial  # first seen addons/archbuilder/piece_help.gd
 mcp/evaluation/README.md  # first seen goal.md

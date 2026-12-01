@@ -13,7 +13,7 @@
 大厅与出征共用画面和视角的契约需要真实窗口（无头模式无法捕获鼠标）：
 
 ```powershell
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1280x720 -s res://tests/hall_view_test.gd -- --no-rule-save --skip-intro
+& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1280x720 -s res://tests/levels/hall/hall_view_test.gd -- --no-rule-save --skip-intro
 ```
 
 它检查大厅铺满窗口、与出征同一环境/墨线/MSAA/FOV/眼高，Q 不再旋转第一人称，点击任意画面位置取得视角、灵敏度与俯仰上限一致、失焦释放鼠标，以及从大厅进入第一次出征后仍能捕获鼠标并转视角。

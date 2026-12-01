@@ -16,8 +16,8 @@
 [ext_resource type="Script" path="res://world/structure/StructureAssembly3D.gd" id="14_khte6"]
 [ext_resource type="Script" path="res://world/building/recipes/Windows/RecipeGothicLancetBay.gd" id="15_74me5"]
 [ext_resource type="Script" path="res://world/building/recipes/Windows/RecipeGothicRoseWindow.gd" id="16_oi2x8"]
-[ext_resource type="Script" path="res://world/hall/GothicOculus3D.gd" id="17_wi6n6"]
-[ext_resource type="Script" path="res://world/hall/GothicLancetBay3D.gd" id="18_oxbqb"]
+[ext_resource type="Script" path="res://world/hall/gothic/GothicOculus3D.gd" id="17_wi6n6"]
+[ext_resource type="Script" path="res://world/hall/gothic/GothicLancetBay3D.gd" id="18_oxbqb"]
 [ext_resource type="Script" path="res://world/building/recipes/Stairs/SmartStair3D.gd" id="19_eootm"]
 [ext_resource type="Script" path="res://world/structure/LevelMover3D.gd" id="20_4c0u8"]
 [ext_resource type="Script" path="res://world/structure/LevelTrigger3D.gd" id="21_flkfd"]
@@ -26,7 +26,7 @@
 [ext_resource type="Script" path="res://world/structure/actions/SetPropertyAction.gd" id="24_j7k0n"]
 [ext_resource type="Script" path="res://world/structure/LevelStation3D.gd" id="25_vac40"]
 [ext_resource type="Script" path="res://world/building/gallery/GallerySample3D.gd" id="26_mx6u4"]
-[ext_resource type="Script" path="res://world/hall/GothicBayWall3D.gd" id="27_baywall"]
+[ext_resource type="Script" path="res://world/hall/gothic/GothicBayWall3D.gd" id="27_baywall"]
 
 [sub_resource type="Environment" id="Environment_67711"]
 background_mode = 1

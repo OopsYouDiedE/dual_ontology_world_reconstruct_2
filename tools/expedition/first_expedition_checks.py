@@ -9,9 +9,9 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
-SCENE = 'res://tests/expedition/'
+SCENE = 'res://tests/levels/expedition/'
 TOOLS = 'res://tools/expedition/'
-TESTS = 'res://tests/expedition/'
+TESTS = 'res://tests/levels/expedition/'
 
 
 def main():

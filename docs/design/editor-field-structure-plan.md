@@ -21,10 +21,10 @@
 | 终稿写法 | 实际落位 | 理由 |
 | :--- | :--- | :--- |
 | `scenes/components/shared/AcademyEnvironmentSystem.gd` | `framework/environment/AcademyEnvironmentSystem.gd` | 被 world 器物读取，必须在最底层 |
-| `scenes/components/shared/RuleAstEngine.gd` | `framework/rules/RuleAstEngine.gd`（引擎）+ `gameplay/rules/*.tres`（14 条规则内容） | 引擎通用，规则内容属于玩法 |
+| `scenes/components/shared/RuleAstEngine.gd` | `framework/rules/RuleAstEngine.gd`（引擎）+ `gameplay/rulebook/*.tres`（14 条规则内容） | 引擎通用，规则内容属于玩法 |
 | `scenes/components/shared/AcademyLevelBase.gd` | `framework/level/AcademyLevelBase.gd` | 已存在 |
 | `scenes/levels/Chapter1R01Level.gd` | `levels/chapter1/Chapter1R01Level.gd` | 已存在 |
-| `scenes/components/hall/FoucaultPendulum3D.gd` | `world/hall/FoucaultPendulum3D.gd` | 已存在 |
+| `scenes/components/hall/FoucaultPendulum3D.gd` | `world/hall/props/FoucaultPendulum3D.gd` | 已存在 |
 | `scenes/rogue_crossing/HallOpeningSequence.gd` | `gameplay/crossing/HallOpeningSequence.gd` | 已存在 |
 | `scenes/expedition_01/...` | `levels/expedition_01/...` | 已存在 |
 | `RuleEnvTestbed.tscn` | `levels/sandbox/rule_env_testbed.tscn` + `RuleEnvTestbedLevel.gd` | 内容场景 snake_case |
@@ -80,14 +80,14 @@
 
 新增插件文件：`addons/archbuilder/env_overlay.gd`（两种视图的叠层）、`addons/archbuilder/env_dock.gd`（通道选择、探针、时间轴）。新增构件进 dock 的“环境场”分类，复用 `piece_help.gd` 说明卡。
 
-## 3. 规则 AST（`framework/rules/` + `gameplay/rules/`）
+## 3. 规则 AST（`framework/rules/` + `gameplay/rulebook/`）
 
 | 部分 | 内容 |
 | :--- | :--- |
 | `RuleAstNode.gd` 系列 Resource | `RuleDef`（id、中英文条文、作用对象：主角 / 在册同伴 / 全体）→ `Trigger`（谓词：场通道阈值、观测事件如“连续两房同停”“亲手关的门敞开”“影子数不符”）→ `Prohibition[]`（不回头、不看玻璃、不对表、不分析、不俯身……）+ `Action[]`（带第五节优先级）+ `Consequence`（序章 / 正篇两槽） |
 | `RuleAstEngine.gd` | 每 3 Hz 用 `EnvSample` + 观测事件求值；禁止项全部并行、瞬时动作先执行、移动 / 姿态动作按 01 > 04 > H6 > 06 > 05 > 07 > 03 > 08 取最高；输出每个角色的“当前义务” |
 | `RuleDslCompiler.gd` | 类型化槽位语法 → `RuleDef`，1:1 无歧义；本计划只实现编译器与测试，玩家端《守则抄本》改写 UI 不在本计划内 |
-| `gameplay/rules/*.tres` | 8 条主角规则 + H1–H6，各一份资源 |
+| `gameplay/rulebook/*.tres` | 8 条主角规则 + H1–H6，各一份资源 |
 | 角色知识 | 角色节点上 `known_rules`：主角全部 8 条；霍铎 H1–H6，缺 04 / 05 / 07 / 08，由此产生盲区踩雷 |
 
 编辑器：插件 dock 增“规则”页，列出 14 条规则，探针点上显示哪些规则成立、谁的义务是什么；Inspector 可直接编辑 `.tres`。
@@ -152,7 +152,7 @@
 | 1 | `EnvSample`、房间图、采样器、游戏时钟 / 昼夜 / 阶段 | `framework/environment/*` |
 | 2 | 8 种场源节点 + `LevelStructure3D.env_nodes()` | `world/environment/*`（继承 `StructurePiece3D`） |
 | 3 | 传感器：提灯焰、傅科摆改造、挂钟、玻璃、门闩、怀表 | `world/hall/`、`world/props/` |
-| 4 | 规则 AST、裁决器、DSL 编译器、14 条规则资源 | `framework/rules/*`、`gameplay/rules/*` |
+| 4 | 规则 AST、裁决器、DSL 编译器、14 条规则资源 | `framework/rules/*`、`gameplay/rulebook/*` |
 | 5 | 角色出生 / 路线 / 踩雷四拍节点，清单自动并入 | `world/structure/Actor*.gd`、`AcademyLevelBase.gd` |
 | 6 | 统一队友交互，删除 Q 轮盘，改三处调用方与审计 | `framework/interaction/TeammateInteractable.gd` 等 |
 | 7 | 编辑器：场叠层、探针、时间轴、规则页、新构件分类 | `addons/archbuilder/env_overlay.gd`、`env_dock.gd` |
@@ -164,11 +164,11 @@
 
 | 检查 | 方式 |
 | :--- | :--- |
-| 场采样数值 | `tests/env_field_test.gd`：g_eff 7.37 → 周期 8.1 s；关门 conductance = 0；门洞插值连续；潮位上涨速度 |
-| 规则裁决 | `tests/rule_ast_test.gd`：14 条规则触发、禁止项并行、优先级、霍铎盲区、DSL 编译往返 |
-| 队友交互 | `tests/teammate_interaction_test.gd`：队友组通过 `validate_groups`；前摇期 “停下！” 强制选中；Q 呼叫；“去那里”两步确认 |
-| 编辑器 | 扩展 `tests/structure_editor_test.gd`：场源手柄、2D 拖拽、探针、时间轴复位不落盘 |
-| 测试屋 | `tests/e2e/rule_env_testbed_test.gd` 逐区触发；`tests/validate_level_pipeline.gd`；`tests/architecture_unity_test.gd` |
+| 场采样数值 | `tests/world/env_field_test.gd`：g_eff 7.37 → 周期 8.1 s；关门 conductance = 0；门洞插值连续；潮位上涨速度 |
+| 规则裁决 | `tests/framework/rule_ast_test.gd`：14 条规则触发、禁止项并行、优先级、霍铎盲区、DSL 编译往返 |
+| 队友交互 | `tests/framework/teammate_interaction_test.gd`：队友组通过 `validate_groups`；前摇期 “停下！” 强制选中；Q 呼叫；“去那里”两步确认 |
+| 编辑器 | 扩展 `tests/addons/structure_editor_test.gd`：场源手柄、2D 拖拽、探针、时间轴复位不落盘 |
+| 测试屋 | `tests/e2e/rule_env_testbed_test.gd` 逐区触发；`tests/architecture/validate_level_pipeline.gd`；`tests/architecture/architecture_unity_test.gd` |
 | 真实画面 | `--archbuilder-editor-capture` 截编辑器 3D / 2D 场叠层；游戏 MCP 截测试屋实机画面 |
 
 ## 9. 不在本计划内
@@ -182,8 +182,8 @@
 | :--- | :--- | :--- |
 | 环境场核心 | `framework/environment/`：`EnvSample`、`EnvRoomGraph`、`AcademyEnvironmentSystem` | 系统是场景根的内部子节点（不保存），由 `AcademyEnvironmentSystem.of(node)` 按需创建，编辑器与运行时同一个 |
 | 场源节点 | `world/environment/`：气囊、渗漏、地潮、度量区、边界声源、气候、锚定区、代管者 | 另加 `EnvLoopCorridor3D`（规则 03 的拓扑循环）和 `EnvVolumeItem3D`（H4 体积档位标签），原计划把它们并在锚定区里 |
-| 器物 | `world/instruments/`：提灯焰、走廊挂钟、玻璃、门闩；`world/hall/FoucaultPendulum3D` 改为读 `g_eff` | 怀表不单独做节点：个人时间就是游戏时钟，不受 `time_rate` 影响 |
-| 规则 AST | `framework/rules/`：词表、谓词 / 规则资源、DSL 编译器、裁决引擎、`EnvFacts` | 14 条规则写成 DSL 文本放在 `gameplay/rules/AcademyRuleBook.gd`，启动时编译，没有存成 `.tres`；H6 拆成「整点前撤离」「钟声中贴墙」两条，共 15 条 |
+| 器物 | `world/instruments/`：提灯焰、走廊挂钟、玻璃、门闩；`world/hall/props/FoucaultPendulum3D` 改为读 `g_eff` | 怀表不单独做节点：个人时间就是游戏时钟，不受 `time_rate` 影响 |
+| 规则 AST | `framework/rules/`：词表、谓词 / 规则资源、DSL 编译器、裁决引擎、`EnvFacts` | 14 条规则写成 DSL 文本放在 `gameplay/rulebook/AcademyRuleBook.gd`，启动时编译，没有存成 `.tres`；H6 拆成「整点前撤离」「钟声中贴墙」两条，共 15 条 |
 | 角色路线 | `world/actors/ActorRoute3D` + `ActorBeat3D`，并入清单、F2、审计 | 没有单独的 `ActorSpawn3D`：队友本身就是场景节点（`gameplay/crew/StagedTeammate3D`），出生点即其位置 |
 | 统一队友交互 | `framework/interaction/TeammateInteractable.gd`；大厅、远征、展厅三处迁移完毕 | — |
 | 编辑器 | `addons/archbuilder/env_dock.gd`（「环境场」面板）+ 平面图支持新构件 | 命令行 `--archbuilder-env=<通道>[,<高度>]` 可直接打开热图，用于截图 |

@@ -12,14 +12,14 @@
 
 正式人形只有主线角色（侦探、Hale、雀儿、卢西安、恶魔）的成衣 GLB，位于 `assets/characters/heroes/`，统一通过 `ProductionCast.attach_hero` 加载；侦探不再有回退模型。
 
-沿途居民（16 名名册中的非主角）暂时没有身体模型：`Roster.attach` 返回 false，场景中仍保留带名牌、位置和台词数据的节点，不播放动画。等待新的居民管线接入。MPFB2 参数化人脸拟合正在 `tools/characters/` 中单独评估，尚未进入正式管线。
+沿途居民（16 名名册中的非主角）暂时没有身体模型：`Roster.attach` 返回 false，场景中仍保留带名牌、位置和台词数据的节点，不播放动画。等待新的居民管线接入。MPFB2 参数化人脸拟合正在 `tools/character_pipeline/` 中单独评估，尚未进入正式管线。
 
-## 角色网格检视与 MPFB2 脸型拟合（`tools/characters/`）
+## 角色网格检视与 MPFB2 脸型拟合（`tools/character_pipeline/`）
 
 | 脚本 | 用途 |
 |---|---|
 | `compare_meshes.py` | 并排比较任意 GLB：面数、部件、骨骼、表情键、贴图、开放边与非流形边 |
 | `meshkit.py` | 共用函数：按静止姿势蒙皮读取 GLB、正面高度场五官检测、拓扑统计、软件渲染 |
-| `mpfb_face_fit.py` | 先在 Blender 4.2 + MPFB 2.0.18 中导出基础人体和 176 个脸型滑杆（`blender -b --python tools/characters/mpfb_face_fit.py -- export --gender 1.0 --out .runtime/mpfb/base_male.npz`，女性用 `--gender 0.0` 输出 `base_female.npz`），再用 `python -I tools/characters/mpfb_face_fit.py fit` 为四位主角求解滑杆权重；配方与对比图写到 `.runtime/mpfb_fit/<角色>/` |
+| `mpfb_face_fit.py` | 先在 Blender 4.2 + MPFB 2.0.18 中导出基础人体和 176 个脸型滑杆（`blender -b --python tools/character_pipeline/mpfb_face_fit.py -- export --gender 1.0 --out .runtime/mpfb/base_male.npz`，女性用 `--gender 0.0` 输出 `base_female.npz`），再用 `python -I tools/character_pipeline/mpfb_face_fit.py fit` 为四位主角求解滑杆权重；配方与对比图写到 `.runtime/mpfb_fit/<角色>/` |
 
 拟合以主角的唇缝开口定位嘴部，用同一检测器找鼻尖、内眼角和下巴，然后迭代"匹配主角皮肤 → 有界最小二乘求滑杆 → 更新相似变换"。结果仅供评估，尚未接入运行时。

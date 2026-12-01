@@ -6,7 +6,7 @@ extends "res://world/structure/StructurePiece3D.gd"
 ## `fill_to`. Its ends snap onto columns and wall ends. Drag the end handles in 3D or in
 ## the 2D tab plan; set the rise in the Inspector.
 
-const Hall := preload("res://world/hall/GothicHallPiece3D.gd")
+const Hall := preload("res://world/hall/gothic/GothicHallPiece3D.gd")
 
 enum Profile { ROUND, POINTED, SEGMENTAL, FLAT }
 

@@ -95,7 +95,7 @@ li{margin:2px 0}
 <h2><em>3</em>新增文件放哪里</h2>
 <table>
 <tr><th>我要新增……</th><th>放在</th><th>说明</th></tr>
-<tr><td>一个新关卡 / 章节房间</td><td><code>levels/&lt;chapter&gt;/</code></td><td><code>extends AcademyLevelBase</code>，用 <code>define_level_manifest()</code> 声明；提测前跑 <code>tests/validate_level_pipeline.gd</code></td></tr>
+<tr><td>一个新关卡 / 章节房间</td><td><code>levels/&lt;chapter&gt;/</code></td><td><code>extends AcademyLevelBase</code>，用 <code>define_level_manifest()</code> 声明；提测前跑 <code>tests/architecture/validate_level_pipeline.gd</code></td></tr>
 <tr><td>房间结构（墙、楼梯、窗、灯）</td><td><code>levels/_shared/structures/&lt;room&gt;.tscn</code></td><td>用 ArchBuilder 在场景里搭，内容写进场景节点</td></tr>
 <tr><td>随种子插入的机关</td><td><code>levels/_shared/stages/&lt;stage&gt;.tscn</code></td><td>独立可编辑场景，由 <code>StageSocket3D</code> 插入，可 F6 单独预览</td></tr>
 <tr><td>可在多个房间复用的节点类型</td><td><code>world/structure/</code> 或 <code>world/hall/</code></td><td>Inspector 可调参数，不读玩法状态</td></tr>
@@ -106,7 +106,7 @@ li{margin:2px 0}
 <tr><td>通用 shader / 后处理</td><td><code>framework/rendering/{surfaces,post,actors,feedback}/</code></td><td>只服务某类构件的 shader 跟着构件放（如彩窗在 <code>world/hall/</code>）</td></tr>
 <tr><td>玩法系统（路线、库存、队伍）</td><td><code>gameplay/&lt;system&gt;/</code></td><td>目录名用系统名，不加 <code>rogue_</code> 前缀</td></tr>
 <tr><td>纯逻辑、可脱离引擎测试</td><td><code>core/&lt;module&gt;/</code></td><td>独立 csproj + <code>tests/</code> 子项目，在 <code>app/</code> 用 C# 桥接入</td></tr>
-<tr><td>断言型测试</td><td><code>tests/</code>（出征相关放 <code>tests/expedition/</code>）</td><td><code>extends SceneTree</code>，失败时非零退出</td></tr>
+<tr><td>断言型测试</td><td><code>tests/</code>（出征相关放 <code>tests/levels/expedition/</code>）</td><td><code>extends SceneTree</code>，失败时非零退出</td></tr>
 <tr><td>录制、截图、检视、导出脚本</td><td><code>tools/</code></td><td>输出写到 <code>.runtime/&lt;任务名&gt;/</code></td></tr>
 <tr><td>原始美术（GLB/PNG）</td><td><code>assets/&lt;类别&gt;/&lt;来源或系列&gt;/</code></td><td>连同 <code>.import</code> 一起提交；某个器物独占的网格可随器物放 <code>world/props/</code></td></tr>
 <tr><td>文档</td><td><code>docs/production/</code>（现役）<code>docs/design/</code>（设计）<code>docs/research/</code>（参考素材）</td><td>HTML/PDF 规范与 Markdown 放一起</td></tr>
@@ -120,7 +120,7 @@ li{margin:2px 0}
 <tr><td>内容场景</td><td>snake_case，与种子里的房间 / 舞台 id 一致</td><td><code>public_nave.tscn</code> <code>airlock.tscn</code></td></tr>
 <tr><td>测试</td><td>新测试一律 <code>snake_case_test.gd</code>（旧的 <code>PascalCaseTest.gd</code> 保留）</td><td><code>room_scene_test.gd</code></td></tr>
 <tr><td>工具脚本</td><td>snake_case（.gd / .py）</td><td><code>inspect_level.py</code></td></tr>
-<tr><td>跨目录引用</td><td>一律 <code>res://</code> 绝对路径；<code>../</code> 只允许在同一模块内部</td><td><code>preload("res://world/hall/MeridianWell.gd")</code></td></tr>
+<tr><td>跨目录引用</td><td>一律 <code>res://</code> 绝对路径；<code>../</code> 只允许在同一模块内部</td><td><code>preload("res://world/hall/props/MeridianWell.gd")</code></td></tr>
 <tr><td>同目录引用</td><td>可写文件名（随目录整体移动时仍有效）</td><td><code>preload("Rooms.gd")</code></td></tr>
 <tr><td>伴随文件</td><td><code>.gd.uid</code>、<code>.gdshader.uid</code>、资源 <code>.import</code> 与本体一起提交、一起移动</td><td>—</td></tr>
 </table>
@@ -140,7 +140,7 @@ li{margin:2px 0}
 <tr><td><code>scenes/rogue_player/ rogue_crossing/ rogue_camp/ rogue_rules/ rogue_view/</code></td><td><code>gameplay/player/ crossing/ camp/ crew/ room_view/</code></td></tr>
 <tr><td><code>scenes/levels/</code>、<code>scenes/levels/Chapter1R01Level.gd</code></td><td><code>levels/</code>、<code>levels/chapter1/Chapter1R01Level.gd</code></td></tr>
 <tr><td><code>scenes/expedition_01/</code>（运行时部分）</td><td><code>levels/expedition_01/</code></td></tr>
-<tr><td><code>scenes/expedition_01/*Test.gd</code>、<code>tools/expedition/*_test.gd</code> 及辅助</td><td><code>tests/expedition/</code></td></tr>
+<tr><td><code>scenes/expedition_01/*Test.gd</code>、<code>tools/expedition/*_test.gd</code> 及辅助</td><td><code>tests/levels/expedition/</code></td></tr>
 <tr><td><code>scenes/components/shared/</code></td><td>拆为 <code>framework/level/</code>、<code>framework/ui/</code>、<code>world/furniture/</code></td></tr>
 <tr><td><code>scenes/components/interaction/ rendering/</code></td><td><code>framework/interaction/ rendering/</code></td></tr>
 <tr><td><code>scenes/components/structure/ hall/ props/</code></td><td><code>world/structure/ hall/ props/</code></td></tr>
@@ -154,7 +154,7 @@ li{margin:2px 0}
 <ol>
 <li>新文件落在第 3 节对应位置，命名符合第 4 节。</li>
 <li><code>dotnet build DualOntologyWorldReconstruct2.csproj</code> 通过。</li>
-<li><code>tests/architecture_unity_test.gd</code>（含 <code>layout.*</code> 分层规则）与 <code>tests/validate_level_pipeline.gd</code> 无头通过。</li>
+<li><code>tests/architecture/architecture_unity_test.gd</code>（含 <code>layout.*</code> 分层规则）与 <code>tests/architecture/validate_level_pipeline.gd</code> 无头通过。</li>
 <li>移动文件后全仓搜索旧路径（<code>git grep "旧/路径"</code>），连同文档、Python、<code>.import</code> 一起改。</li>
 <li>正式验收：<code>tools/expedition/verify.py</code>（无图形设备时加 <code>--logic-only</code>）。</li>
 </ol>

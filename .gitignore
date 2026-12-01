@@ -13,3 +13,12 @@ artifacts/
 .env.*
 !.env.example
 outputs/subtitles/
+
+# MuseScore backups / temp files (Music/ is user score work)
+*.mscbackup
+.mscbackup/
+*.mscz~
+*.mscx~
+Music/**/*.autosave
+Music/**/.~lock.*
+Music/**/~$*

@@ -20,6 +20,19 @@ const FORMAL_DIRS := [
 	"res://levels",
 ]
 
+## Editor/CLI tooling that is audited alongside the runtime (layout rules only apply by prefix).
+const TOOLING_DIRS := [
+	"res://addons/path_guard",
+]
+const SCAN_DIRS := [
+	"res://app",
+	"res://framework",
+	"res://world",
+	"res://gameplay",
+	"res://levels",
+	"res://addons/path_guard",
+]
+
 const SELF_PATH := "res://framework/level/AcademyArchitectureAudit.gd"
 const PIPELINE := "res://framework/level/AcademyLevelPipeline.gd"
 const RUNTIME := "res://framework/level/AcademyLevelRuntime.gd"
@@ -64,10 +77,14 @@ const RULES := [
 		], "why": "world/ components are reusable: no app/gameplay/levels references (listed exceptions only)."},
 	{"id": "layout.runtime_to_tooling", "pattern": "res://(tests|tools|mcp)/",
 		"allow_prefix_block": FORMAL_DIRS, "why": "Runtime code never depends on tests/, tools/ or mcp/."},
+	# Registered exception: addons/path_guard is not runtime code, it is the move/check tool the
+	# whole repo relies on (enabled in project.godot). tests/ may load it, never the reverse.
+	{"id": "layout.tooling_addon_to_tests", "pattern": "res://(tests|tools)/",
+		"allow_prefix_block": TOOLING_DIRS, "why": "addons/path_guard must stay self-contained: it may not load tests/ or tools/."},
 ]
 
 ## Returns {ok, violations: [{rule, file, line, text, why}], scanned}
-static func scan(dirs: Array = FORMAL_DIRS) -> Dictionary:
+static func scan(dirs: Array = SCAN_DIRS) -> Dictionary:
 	var files: PackedStringArray = []
 	for d in dirs:
 		_collect(str(d), files)

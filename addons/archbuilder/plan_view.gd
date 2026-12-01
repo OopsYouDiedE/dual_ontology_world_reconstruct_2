@@ -162,6 +162,10 @@ func _build_toolbar() -> HBoxContainer:
 		b.button_group = group
 		b.tooltip_text = "%s（%s）\n%s" % [t[1], OS.get_keycode_string(t[2]), t[3]]
 		b.focus_mode = Control.FOCUS_NONE
+		var active_sb := ToolTheme.box(Color("4a5a78"), 4, Vector4(6, 2, 6, 2), 1, Color("b9cdf2"))
+		b.add_theme_stylebox_override("pressed", active_sb)
+		b.add_theme_stylebox_override("hover_pressed", active_sb)
+		b.add_theme_color_override("font_pressed_color", Color.WHITE)
 		b.pressed.connect(set_tool.bind(t[0]))
 		bar.add_child(b)
 		tool_buttons[t[0]] = b
@@ -209,9 +213,10 @@ func _build_toolbar() -> HBoxContainer:
 
 ## Left side of the 2D viewport: slice on / off, height spin box and a tall slider.
 func _build_slice_panel() -> VBoxContainer:
+	var sc := EditorInterface.get_editor_scale()
 	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(64, 0)
-	box.add_theme_constant_override("separation", 4)
+	box.custom_minimum_size = Vector2(roundi(72 * sc), 0)
+	box.add_theme_constant_override("separation", roundi(4 * sc))
 	var title := Label.new()
 	title.text = "切片高度"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -239,6 +244,27 @@ func _build_slice_panel() -> VBoxContainer:
 	slice_spin.tooltip_text = "切片高度（结构空间，地面 = 0）"
 	slice_spin.value_changed.connect(set_slice)
 	box.add_child(slice_spin)
+	var presets := GridContainer.new()
+	presets.columns = 2
+	presets.add_theme_constant_override("h_separation", roundi(2 * sc))
+	presets.add_theme_constant_override("v_separation", roundi(2 * sc))
+	for sp in [["0.1", 0.1, "地雾 / 地面层 (0.1 m)"], ["1.2", 1.2, "常规门窗剖切 (1.2 m)"], ["2.8", 2.8, "高窗 / 上层 (2.8 m)"], ["全高", -1.0, "关闭高度切片，显示全部构件"]]:
+		var pb := Button.new()
+		pb.text = sp[0]
+		pb.flat = false
+		pb.focus_mode = Control.FOCUS_NONE
+		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pb.tooltip_text = sp[2]
+		var target_h: float = sp[1]
+		pb.pressed.connect(func():
+			if target_h < 0.0:
+				slice_check.button_pressed = false
+			else:
+				if not slice_check.button_pressed:
+					slice_check.button_pressed = true
+				set_slice(target_h))
+		presets.add_child(pb)
+	box.add_child(presets)
 	slice_slider = VSlider.new()
 	slice_slider.step = 0.05
 	slice_slider.min_value = -0.5

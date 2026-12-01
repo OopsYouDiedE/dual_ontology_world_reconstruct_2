@@ -470,13 +470,23 @@ func _build() -> Control:
 	tabs.add_theme_constant_override("separation", _px(2))
 	root.add_child(tabs)
 	var group := ButtonGroup.new()
+	var tab_pad := Vector4(_px(2), _px(4), _px(2), _px(4))
+	var tab_off := ToolTheme.box(Color("2c303a"), 4, tab_pad, 1, Color("3d4352"))
+	var tab_hov := ToolTheme.box(Color("383e4c"), 4, tab_pad, 1, Color("565f75"))
+	var tab_on := ToolTheme.box(Color("565d6e"), 4, tab_pad, 1, Color("d3d8e3"))
 	for i in PAGES.size():
 		var b := Button.new()
 		b.text = PAGES[i]
 		b.toggle_mode = true
 		b.button_group = group
-		_style_pressed(b)
+		b.add_theme_stylebox_override("normal", tab_off)
+		b.add_theme_stylebox_override("hover", tab_hov)
+		b.add_theme_stylebox_override("pressed", tab_on)
+		b.add_theme_stylebox_override("hover_pressed", tab_on)
+		b.add_theme_color_override("font_pressed_color", Color.WHITE)
+		b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(_show_page.bind(i))
 		tabs.add_child(b)
@@ -524,7 +534,10 @@ func _toggle(text: String, tip: String, cb: Callable) -> Button:
 
 ## A pressed toggle must be obvious at a glance, yet stay clearly below the one accent-coloured button.
 func _style_pressed(b: Button) -> void:
-	var on := ToolTheme.box(Color("565d6e"), 5, Vector4(_px(8), _px(4), _px(8), _px(4)), 1, Color("d3d8e3"))
+	var pad := Vector4(_px(3), _px(4), _px(3), _px(4))
+	var off := ToolTheme.box(Color("2c303a"), 4, pad, 1, Color("3d4352"))
+	var on := ToolTheme.box(Color("565d6e"), 4, pad, 1, Color("d3d8e3"))
+	b.add_theme_stylebox_override("normal", off)
 	b.add_theme_stylebox_override("pressed", on)
 	b.add_theme_stylebox_override("hover_pressed", on)
 	b.add_theme_color_override("font_pressed_color", Color.WHITE)
@@ -559,6 +572,7 @@ func _build_view(box: Control) -> void:
 	box.add_child(_scale_bar)
 	var ends := HBoxContainer.new()
 	box.add_child(ends)
+	var mono := EditorInterface.get_base_control().get_theme_font(&"source", &"EditorFonts")
 	_scale_min = Label.new()
 	_scale_name = Label.new()
 	_scale_name.theme_type_variation = "HintLabel"
@@ -566,6 +580,9 @@ func _build_view(box: Control) -> void:
 	_scale_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_scale_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_scale_max = Label.new()
+	if mono != null:
+		_scale_min.add_theme_font_override("font", mono)
+		_scale_max.add_theme_font_override("font", mono)
 	for l in [_scale_min, _scale_name, _scale_max]:
 		ends.add_child(l)
 	var toggles := HBoxContainer.new()
@@ -580,7 +597,9 @@ func _build_view(box: Control) -> void:
 	var hrow := HBoxContainer.new()
 	box.add_child(hrow)
 	_height_label = Label.new()
-	_height_label.custom_minimum_size.x = _px(66)
+	_height_label.custom_minimum_size.x = _px(78)
+	if mono != null:
+		_height_label.add_theme_font_override("font", mono)
 	hrow.add_child(_height_label)
 	_height_slider = HSlider.new()
 	_height_slider.min_value = 0.05
@@ -598,9 +617,13 @@ func _build_view(box: Control) -> void:
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", _px(2))
 	box.add_child(chips)
+	var chip_pad := Vector4(_px(2), _px(3), _px(2), _px(3))
+	var chip_sb := ToolTheme.box(Color("2c303a"), 4, chip_pad, 1, Color("3d4352"))
 	for i in HEIGHT_PRESETS.size():
 		var b := Button.new()
 		b.text = String.num(HEIGHT_PRESETS[i][0], 2)
+		b.clip_text = true
+		b.add_theme_stylebox_override("normal", chip_sb)
 		b.tooltip_text = HEIGHT_TIPS[i]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func(): _height_slider.value = HEIGHT_PRESETS[i][0])
@@ -615,14 +638,19 @@ func _build_view(box: Control) -> void:
 	probe_label.fit_content = true
 	probe_label.bbcode_enabled = true
 	probe_label.scroll_active = false
+	if mono != null:
+		probe_label.add_theme_font_override("mono_font", mono)
 	probe_label.text = PROBE_HINT
 	box.add_child(probe_label)
 
 func _build_time(box: Control) -> void:
+	var mono := EditorInterface.get_base_control().get_theme_font(&"source", &"EditorFonts")
 	clock_label = Label.new()
 	clock_label.text = "03:38"
 	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	clock_label.add_theme_font_size_override("font_size", _px(30))
+	if mono != null:
+		clock_label.add_theme_font_override("font", mono)
 	box.add_child(clock_label)
 	clock_detail = _hint("拖动下面的滑条推进关卡时钟，场按该时刻重算。")
 	clock_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -633,6 +661,25 @@ func _build_time(box: Control) -> void:
 	time_slider.step = 1.0
 	time_slider.value_changed.connect(_scrub)
 	box.add_child(time_slider)
+	var step_row := HBoxContainer.new()
+	step_row.add_theme_constant_override("separation", _px(3))
+	box.add_child(step_row)
+	for spec in [["-5m", -300.0, "倒回 5 分钟"], ["+5m", 300.0, "前进 5 分钟"], ["整点前", 0.0, "跳到整点前 15 秒，便于测试 H6 鸣钟重排"]]:
+		var sb := Button.new()
+		sb.text = spec[0]
+		sb.clip_text = true
+		sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sb.tooltip_text = spec[2]
+		var delta_s: float = spec[1]
+		sb.pressed.connect(func():
+			if is_zero_approx(delta_s):
+				var sys := system()
+				var to_chime: float = sys.seconds_to_chime() if sys != null and sys.has_method("seconds_to_chime") else 0.0
+				var target := clampf(time_slider.value + maxf(0.0, to_chime - 15.0), time_slider.min_value, time_slider.max_value)
+				time_slider.value = target
+			else:
+				time_slider.value = clampf(time_slider.value + delta_s, time_slider.min_value, time_slider.max_value))
+		step_row.add_child(sb)
 	var trow := HBoxContainer.new()
 	box.add_child(trow)
 	play_check = _toggle("播放", "让关卡时钟在编辑器里自己走", func(on):

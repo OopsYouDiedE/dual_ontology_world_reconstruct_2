@@ -39,7 +39,9 @@ var _clock_slider: HSlider
 var _clock_label: Label
 var _play_btn: Button
 var _follow_btn: CheckButton
+var _live_badge: Label
 var _show_menu: OptionButton
+var _show_pills: Array[Button] = []
 var _kind_menu: OptionButton
 var _search: LineEdit
 var _tree: Tree
@@ -220,8 +222,14 @@ func _build() -> Control:
 	_follow_btn.toggled.connect(func(on: bool):
 		follow = on
 		if on and bridge != null:
-			bridge.send("pull", []))
+			bridge.send("pull", [])
+		_dirty = true)
 	top.add_child(_follow_btn)
+	_live_badge = Label.new()
+	_live_badge.text = "○ 离线沙盒"
+	_live_badge.tooltip_text = "实时状态：开启「跟随游戏」且从编辑器运行游戏时切为实时跟随，否则为本地离线沙盒推演"
+	_live_badge.add_theme_color_override("font_color", Color("8d95a3"))
+	top.add_child(_live_badge)
 
 	_errors = Label.new()
 	_errors.add_theme_color_override("font_color", Color("ef6b62"))
@@ -243,7 +251,11 @@ func _build() -> Control:
 			set_clock(v))
 	clock.add_child(_clock_slider)
 	_clock_label = Label.new()
-	_clock_label.custom_minimum_size.x = _px(44)
+	_clock_label.custom_minimum_size.x = _px(48)
+	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var mono := EditorInterface.get_base_control().get_theme_font(&"source", &"EditorFonts") if Engine.is_editor_hint() and plugin != null else null
+	if mono != null:
+		_clock_label.add_theme_font_override("font", mono)
 	clock.add_child(_clock_label)
 	_play_btn = Button.new()
 	_play_btn.text = "▶"
@@ -254,13 +266,47 @@ func _build() -> Control:
 		_play_btn.text = "❚❚" if on else "▶")
 	clock.add_child(_play_btn)
 
+	var pills := HFlowContainer.new()
+	pills.add_theme_constant_override("h_separation", _px(4))
+	pills.add_theme_constant_override("v_separation", _px(3))
+	box.add_child(pills)
+	var pill_group := ButtonGroup.new()
+	var pill_sb := StyleBoxFlat.new()
+	pill_sb.bg_color = Color("4a5a78")
+	pill_sb.border_color = Color("b9cdf2")
+	pill_sb.set_border_width_all(1)
+	pill_sb.set_corner_radius_all(_px(4))
+	pill_sb.content_margin_left = _px(7)
+	pill_sb.content_margin_right = _px(7)
+	pill_sb.content_margin_top = _px(2)
+	pill_sb.content_margin_bottom = _px(2)
+	_show_pills.clear()
+	for i in SHOW.size():
+		var pb := Button.new()
+		pb.text = SHOW[i]
+		pb.toggle_mode = true
+		pb.button_group = pill_group
+		pb.button_pressed = i == 0
+		pb.add_theme_stylebox_override("pressed", pill_sb)
+		pb.add_theme_stylebox_override("hover_pressed", pill_sb)
+		pb.add_theme_color_override("font_pressed_color", Color.WHITE)
+		pb.pressed.connect(func():
+			_show_menu.select(i)
+			_dirty = true)
+		pills.add_child(pb)
+		_show_pills.append(pb)
+
 	var filters := HBoxContainer.new()
 	box.add_child(filters)
 	_show_menu = OptionButton.new()
 	for s in SHOW:
 		_show_menu.add_item(s)
 	_show_menu.select(0)
-	_show_menu.item_selected.connect(func(_i): _dirty = true)
+	_show_menu.visible = false
+	_show_menu.item_selected.connect(func(i):
+		if i >= 0 and i < _show_pills.size():
+			_show_pills[i].set_pressed_no_signal(true)
+		_dirty = true)
 	filters.add_child(_show_menu)
 	_kind_menu = OptionButton.new()
 	for k in KINDS:
@@ -271,6 +317,8 @@ func _build() -> Control:
 	_search.placeholder_text = "搜 id / 台词 / 触发"
 	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_search.clear_button_enabled = true
+	if Engine.is_editor_hint() and plugin != null:
+		_search.right_icon = EditorInterface.get_base_control().get_theme_icon(&"Search", &"EditorIcons")
 	_search.text_changed.connect(func(_t): _dirty = true)
 	filters.add_child(_search)
 
@@ -279,6 +327,7 @@ func _build() -> Control:
 	box.add_child(split)
 	var list := VBoxContainer.new()
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.size_flags_stretch_ratio = 1.15
 	split.add_child(list)
 	_count = Label.new()
 	_count.add_theme_color_override("font_color", Color("8d95a3"))
@@ -290,11 +339,11 @@ func _build() -> Control:
 	for i in 4:
 		_tree.set_column_title(i, ["状态", "触发", "谁", "台词 / 效果"][i])
 		_tree.set_column_expand(i, i == 3)
-	_tree.set_column_custom_minimum_width(0, _px(86))
-	_tree.set_column_custom_minimum_width(1, _px(110))
-	_tree.set_column_custom_minimum_width(2, _px(44))
+	_tree.set_column_custom_minimum_width(0, _px(88))
+	_tree.set_column_custom_minimum_width(1, _px(102))
+	_tree.set_column_custom_minimum_width(2, _px(42))
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tree.custom_minimum_size.y = _px(200)
+	_tree.custom_minimum_size.y = _px(135)
 	_tree.item_selected.connect(func():
 		var it := _tree.get_selected()
 		selected = str(it.get_metadata(0)) if it != null else ""
@@ -303,7 +352,9 @@ func _build() -> Control:
 	list.add_child(_tree)
 
 	_tabs = TabContainer.new()
-	_tabs.custom_minimum_size.y = _px(110)
+	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tabs.size_flags_stretch_ratio = 1.0
+	_tabs.custom_minimum_size.y = _px(180)
 	split.add_child(_tabs)
 	var vs := ScrollContainer.new()
 	vs.name = "变量"
@@ -314,12 +365,23 @@ func _build() -> Control:
 	vs.add_child(_vars_box)
 	var det := VBoxContainer.new()
 	det.name = "详情"
+	det.add_theme_constant_override("separation", _px(4))
 	_tabs.add_child(det)
 	var acts := HBoxContainer.new()
+	acts.add_theme_constant_override("separation", _px(6))
 	det.add_child(acts)
-	acts.add_child(_button("按触发模拟", "用这句的第一个触发去触发引擎：引擎按优先级挑台词（可看出被谁抢先）", func(): simulate(selected)))
-	acts.add_child(_button("强制播放", "无视条件直接播这句（并执行它的 DO / CALL）", func(): force(selected)))
-	acts.add_child(_button("设为未播", "从已播列表去掉这句", func(): unfire(selected)))
+	var sim_btn := _button("按触发模拟", "安全模拟：用这句的第一个触发去触发引擎，按优先级挑台词（可看出被谁抢先）", func(): simulate(selected))
+	sim_btn.add_theme_color_override("font_color", Color("8ce39b"))
+	acts.add_child(sim_btn)
+	var force_btn := _button("强制播放", "受控干预：无视 WHEN 条件直接播这句（并执行它的 DO / CALL）", func(): force(selected))
+	force_btn.add_theme_color_override("font_color", Color("f2b866"))
+	acts.add_child(force_btn)
+	var act_spacer := Control.new()
+	act_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	acts.add_child(act_spacer)
+	var unfire_btn := _button("设为未播", "状态回退：从已播列表去掉这句", func(): unfire(selected))
+	unfire_btn.add_theme_color_override("font_color", Color("a9b2c0"))
+	acts.add_child(unfire_btn)
 	_detail = RichTextLabel.new()
 	_detail.bbcode_enabled = true
 	_detail.selection_enabled = true
@@ -404,9 +466,20 @@ func _refresh() -> void:
 	_tree.clear()
 	var top := _tree.create_item()
 	var all := engine.rows()
-	var ready := all.filter(func(r): return r.status == "ready").size()
-	_count.text = "%s · %s · 共 %d 句 · 可触发 %d · 已播 %d%s" % [engine.state.scene, engine.clock_text(), all.size(), ready,
-		engine.state.fired.size(), ("  · 跟随游戏中" if _live() else "")]
+	var counts := {"ready": 0, "fired": 0, "blocked": 0, "scene": 0}
+	for r in all:
+		counts[r.status] = int(counts.get(r.status, 0)) + 1
+	if _live_badge != null:
+		var live_now := _live()
+		_live_badge.text = "● 实时跟随" if live_now else ("◐ 等待运行" if follow else "○ 离线沙盒")
+		_live_badge.add_theme_color_override("font_color", Color("7fd18b") if live_now else (Color("f2b866") if follow else Color("8d95a3")))
+	for i in _show_pills.size():
+		var st: String = str(SHOW_STATUS[i])
+		var n: int = all.size() if st == "" else int(counts.get(st, 0))
+		_show_pills[i].text = "%s %d" % [SHOW[i], n]
+		_show_pills[i].set_pressed_no_signal(_show_menu.selected == i)
+		_show_pills[i].modulate.a = 0.55 if (n == 0 and _show_menu.selected != i) else 1.0
+	_count.text = "%s · %s · 当前显示 %d / %d 句" % [engine.state.scene, engine.clock_text(), rows.size(), all.size()]
 	for r in rows:
 		var it := _tree.create_item(top)
 		it.set_metadata(0, r.id)

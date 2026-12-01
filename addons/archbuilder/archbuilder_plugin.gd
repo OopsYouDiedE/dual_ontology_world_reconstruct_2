@@ -49,6 +49,11 @@ const MOUNT_ZH := {"ground": "落在地面上", "wall": "挂在墙上", "surface
 const GALLERY := "res://world/building/gallery/StructureGallery.tscn"
 
 var dock: Control
+var _scroll: ScrollContainer
+var _mode_bar: PanelContainer
+var _mode_label: Label
+var _cancel_pending_btn: Button
+var _action_footer: VBoxContainer
 var category: OptionButton
 var items: ItemList
 var search: LineEdit
@@ -390,25 +395,25 @@ func _px(v: float) -> int:
 
 func _build_dock() -> Control:
 	var sc := EditorInterface.get_editor_scale()
-	var scroll := ScrollContainer.new()
-	scroll.name = "关卡结构"
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.gui_input.connect(_on_dock_input)
-	var margin := MarginContainer.new()
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, _px(4))
-	scroll.add_child(margin)
-	var root := VBoxContainer.new()
-	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	root.add_theme_constant_override("separation", _px(6))
-	margin.add_child(root)
+	var outer := VBoxContainer.new()
+	outer.name = "关卡结构"
+	outer.add_theme_constant_override("separation", _px(4))
+	outer.gui_input.connect(_on_dock_input)
 
-	# 1. Title row: structure name, 2D tab, maintenance menu; then the counts.
+	# 1. Sticky Header: title, 2D tab, menu, stats, and dual-channel mode badge.
+	var header_margin := MarginContainer.new()
+	for side in ["left", "right", "top"]:
+		header_margin.add_theme_constant_override("margin_" + side, _px(4))
+	header_margin.add_theme_constant_override("margin_bottom", _px(2))
+	outer.add_child(header_margin)
+	var header_box := VBoxContainer.new()
+	header_box.add_theme_constant_override("separation", _px(4))
+	header_margin.add_child(header_box)
+
 	var base_size := EditorInterface.get_base_control().get_theme_font_size("main_size", "EditorFonts")
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", _px(4))
-	root.add_child(head)
+	header_box.add_child(head)
 	title_label = Label.new()
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_label.clip_text = true
@@ -437,7 +442,41 @@ func _build_dock() -> Control:
 	stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	stats_label.theme_type_variation = "HintLabel"
 	stats_label.mouse_filter = Control.MOUSE_FILTER_PASS
-	root.add_child(stats_label)
+	header_box.add_child(stats_label)
+
+	_mode_bar = PanelContainer.new()
+	_mode_bar.visible = false
+	_mode_bar.add_theme_stylebox_override("panel", ToolTheme.box(Color("273a54"), _px(4), Vector4(_px(8), _px(3), _px(8), _px(3)), 1, Color("6ca0dc")))
+	var mode_row := HBoxContainer.new()
+	mode_row.add_theme_constant_override("separation", _px(4))
+	_mode_bar.add_child(mode_row)
+	_mode_label = Label.new()
+	_mode_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_mode_label.clip_text = true
+	_mode_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_mode_label.text = "编辑态：点击下方构件预览并添加"
+	mode_row.add_child(_mode_label)
+	_cancel_pending_btn = Button.new()
+	_cancel_pending_btn.text = "取消 (Esc)"
+	_cancel_pending_btn.flat = true
+	_cancel_pending_btn.visible = false
+	_cancel_pending_btn.pressed.connect(func(): _set_pending({}))
+	mode_row.add_child(_cancel_pending_btn)
+	header_box.add_child(_mode_bar)
+
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(_scroll)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, _px(4))
+	_scroll.add_child(margin)
+	var root := VBoxContainer.new()
+	root.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	root.add_theme_constant_override("separation", _px(6))
+	margin.add_child(root)
 
 	# Empty state.
 	empty_card = PanelContainer.new()
@@ -508,6 +547,7 @@ func _build_dock() -> Control:
 	search = LineEdit.new()
 	search.placeholder_text = "搜索构件…"
 	search.clear_button_enabled = true
+	search.right_icon = EditorInterface.get_base_control().get_theme_icon(&"Search", &"EditorIcons")
 	search.text_changed.connect(func(_t): _refresh())
 	catalog_box.add_child(search)
 	category = OptionButton.new()
@@ -536,25 +576,6 @@ func _build_dock() -> Control:
 
 	preview = AddPreview.new()
 	body.add_child(preview)
-	where_label = Label.new()
-	where_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	where_label.add_theme_color_override("font_color", ToolTheme.MUTED)
-	body.add_child(where_label)
-	var add_row := HBoxContainer.new()
-	add_row.add_theme_constant_override("separation", _px(4))
-	body.add_child(add_row)
-	add_btn = Button.new()
-	add_btn.text = "添加到场景"
-	add_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	add_btn.custom_minimum_size = Vector2(0, _px(30))
-	_style_primary(add_btn)
-	add_btn.pressed.connect(_add_pending)
-	add_row.add_child(add_btn)
-	draw_btn = Button.new()
-	draw_btn.text = "去 2D 里画"
-	draw_btn.flat = true
-	draw_btn.pressed.connect(_draw_in_2d)
-	add_row.add_child(draw_btn)
 
 	# 4. Grouping (folded unless it applies).
 	var group_box := _fold(body, "组合结构", false)
@@ -607,8 +628,41 @@ func _build_dock() -> Control:
 	footer_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	footer_label.theme_type_variation = "HintLabel"
 	body.add_child(footer_label)
+	# 6. Sticky Action Footer (always visible regardless of scroll).
+	_action_footer = VBoxContainer.new()
+	_action_footer.add_theme_constant_override("separation", _px(4))
+	outer.add_child(_action_footer)
+	_action_footer.add_child(HSeparator.new())
+	var f_margin := MarginContainer.new()
+	for side in ["left", "right", "bottom"]:
+		f_margin.add_theme_constant_override("margin_" + side, _px(4))
+	f_margin.add_theme_constant_override("margin_top", _px(2))
+	_action_footer.add_child(f_margin)
+	var f_box := VBoxContainer.new()
+	f_box.add_theme_constant_override("separation", _px(4))
+	f_margin.add_child(f_box)
+	where_label = Label.new()
+	where_label.clip_text = true
+	where_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	where_label.add_theme_color_override("font_color", ToolTheme.MUTED)
+	f_box.add_child(where_label)
+	var add_row := HBoxContainer.new()
+	add_row.add_theme_constant_override("separation", _px(4))
+	f_box.add_child(add_row)
+	add_btn = Button.new()
+	add_btn.text = "添加到场景"
+	add_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_btn.custom_minimum_size = Vector2(0, _px(30))
+	_style_primary(add_btn)
+	add_btn.pressed.connect(_add_pending)
+	add_row.add_child(add_btn)
+	draw_btn = Button.new()
+	draw_btn.text = "去 2D 里画"
+	draw_btn.flat = true
+	draw_btn.pressed.connect(_draw_in_2d)
+	add_row.add_child(draw_btn)
 	_set_segment(0)
-	return scroll
+	return outer
 
 ## A foldable section; returns the box its controls go in (its parent is the FoldableContainer).
 func _fold(parent: Control, title: String, open: bool) -> VBoxContainer:
@@ -774,6 +828,12 @@ func _update_landing() -> void:
 		return
 	var s := _structure()
 	var has := not pending.is_empty()
+	if _mode_bar != null:
+		_mode_bar.visible = has and s != null
+		if has:
+			_mode_label.text = "待放置：%s" % str(pending.get("label", ""))
+			_cancel_pending_btn.visible = true
+	where_label.visible = has or s == null
 	add_btn.disabled = not has or s == null
 	add_btn.tooltip_text = "把预览的这一件放进场景（可用 Ctrl+Z 撤销）。" if has else "先在上面选一项：单击会在预览框里显示它，这里才能添加。"
 	draw_btn.disabled = not has or not PLAN_TOOLS.has(str(pending.get("kind", "")))
@@ -855,6 +915,10 @@ func _update_info() -> void:
 	var s := _structure()
 	empty_card.visible = s == null
 	body.visible = s != null
+	if _action_footer != null:
+		_action_footer.visible = s != null
+	if _mode_bar != null:
+		_mode_bar.visible = s != null and not pending.is_empty()
 	plan_btn.disabled = s == null
 	if s == null:
 		title_label.text = "关卡结构"
@@ -1244,7 +1308,7 @@ func _capture(spec: String) -> void:
 		UiCapture.raise_dock(dock)
 		for i in 20:
 			await get_tree().process_frame
-		await _tour_checks(_structure(), dock as ScrollContainer)
+		await _tour_checks(_structure(), _scroll)
 		await _tour_history(_structure())
 	elif view == "pick":
 		report += " " + await _pick_test(vp3)
@@ -1270,7 +1334,7 @@ func _tour_structure(base: String) -> int:
 	var shots := 0
 	var sel_before: Array = EditorInterface.get_selection().get_selected_nodes().duplicate()
 	var s := _structure()
-	var scroll := dock as ScrollContainer
+	var scroll := _scroll
 	UiCapture.raise_dock(dock)
 	for i in 20:
 		await get_tree().process_frame
@@ -1662,7 +1726,7 @@ func _t_press_release(at: Vector2, dbl := false) -> void:
 		await get_tree().process_frame
 
 func _t_click(c: Control, dbl := false, at := Vector2.INF) -> void:
-	(dock as ScrollContainer).ensure_control_visible(c)
+	(_scroll).ensure_control_visible(c)
 	for i in 4:
 		await get_tree().process_frame
 	var pos := c.get_global_rect().get_center() if at == Vector2.INF else at

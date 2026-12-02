@@ -8,8 +8,8 @@ extends DeskProp3D
 ## Hand-feel numbers: docs/design/desk-calibration-level.md §2.1.
 
 const PAPER := preload("res://world/props/desk_kit/PaperSheet.gdshader")
-## Ink texture resolution (pixels per millimetre of sheet).
-const PX_PER_MM := 8.0
+## Ink texture width in pixels (height follows the sheet's aspect).
+const INK_WIDTH := 1024
 ## Spring of the flex (rad/s natural frequency ≈ 2.2 Hz, damping ratio 0.32): paper, not card.
 const FLEX_W := 13.8
 const FLEX_ZETA := 0.32
@@ -58,30 +58,42 @@ func paper_material(albedo: Color, back: Color) -> ShaderMaterial:
 	m.set_shader_parameter("back_albedo", back)
 	return m
 
-## Renders `text` once into a transparent texture (alpha = ink) the size of the sheet.
-## `margin` is the blank border as a fraction of the sheet (≥ 0.15 for a letter).
+## Renders `text` once into a transparent texture (alpha = ink): a SubViewport INK_WIDTH px across
+## (1024 × 1446 for the 170 × 240 mm note), a MarginContainer holding the blank border, and the
+## label centred inside it, word-wrapped — the writing can never run off the sheet.
+## `margin` is the border as a fraction of the sheet's width / height (≥ 0.15 per spec v2).
 func ink_texture(size: Vector2, text: String, line_mm: float, margin: Vector2, align := HORIZONTAL_ALIGNMENT_LEFT,
 		v_align := VERTICAL_ALIGNMENT_CENTER) -> Texture2D:
-	var px := Vector2i(roundi(size.x * 1000.0 * PX_PER_MM), roundi(size.y * 1000.0 * PX_PER_MM))
+	var px_per_mm := INK_WIDTH / (size.x * 1000.0)
+	var px := Vector2i(INK_WIDTH, roundi(size.y * 1000.0 * px_per_mm))
 	var sv := SubViewport.new()
 	sv.size = px
 	sv.transparent_bg = true
 	sv.disable_3d = true
 	sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var box := MarginContainer.new()
+	box.size = Vector2(px)
+	var mx := roundi(px.x * margin.x)
+	var my := roundi(px.y * margin.y)
+	box.add_theme_constant_override("margin_left", mx)
+	box.add_theme_constant_override("margin_right", mx)
+	box.add_theme_constant_override("margin_top", my)
+	box.add_theme_constant_override("margin_bottom", my)
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", Mats.pen_font())
 	# A line is ≈ 1.3 em: font size from the line height in pixels.
-	var line_px := line_mm * PX_PER_MM
+	var line_px := line_mm * px_per_mm
 	l.add_theme_font_size_override("font_size", roundi(line_px / 1.3))
 	l.add_theme_color_override("font_color", Color.WHITE)
 	l.add_theme_constant_override("line_spacing", roundi(line_px * 0.12))
-	l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = align
 	l.vertical_alignment = v_align
-	l.position = Vector2(px) * margin
-	l.size = Vector2(px) * (Vector2.ONE - margin * 2.0)
-	sv.add_child(l)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(l)
+	sv.add_child(box)
 	gen(sv)
 	return sv.get_texture()
 

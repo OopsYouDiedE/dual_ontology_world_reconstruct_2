@@ -3,6 +3,10 @@ shader_type spatial;
 #include "res://framework/rendering/surfaces/HallToon.gdshaderinc"
 
 #include "res://framework/rendering/surfaces/Exposure.gdshaderinc"
+// Cold ambient floor (linear radiance, tinted by look_shadow_tint): 0 by default; a level's
+// AcademyLook raises it so the darkest cloth and stone never fall to pure black (desk: V-02).
+global uniform float look_ambient_floor;
+global uniform vec4 look_shadow_tint;
 uniform bool two_editions = false;
 
 uniform vec4 pigment : source_color = vec4(0.5, 0.54, 0.6, 1.0);
@@ -144,4 +148,8 @@ void fragment() {
 		EMISSION += exposure_line(margin)*vec3(.92,.48,.14);
 	}
 	ROUGHNESS = rough_out;
+	if (look_ambient_floor > 0.0) {
+		vec3 cold = look_shadow_tint.rgb / max(max(look_shadow_tint.r, look_shadow_tint.g), max(look_shadow_tint.b, 1e-4));
+		EMISSION += cold * look_ambient_floor * (0.15 + 0.5 * ALBEDO);
+	}
 }

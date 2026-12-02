@@ -10,14 +10,14 @@ const R18n := preload("res://framework/ui/R18n.gd")
 const SIZE := Vector3(0.220, 0.004, 0.110)
 ## The seal on the back holds the folded letter this far off the desk.
 const LIFT := 0.0032
-const PARCHMENT := Color("dcc69c")
+const PARCHMENT := Color("c39c5e")
 
 @export var address_zh := "北翼值夜人  亲启"
 @export var address_en := "By hand — the Night Warden, North Wing"
 
 func _init() -> void:
 	prop_id = "letter"
-	examine_distance = 0.36
+	examine_distance = 0.34
 	# Three layers of folded paper are stiff: no bow, a quarter of a leaf's flutter.
 	held_bow = 0.0
 	flex_scale = 0.25

@@ -112,6 +112,10 @@ look_shadow_floor={
 "type": "float",
 "value": 0.065
 }
+look_ambient_floor={
+"type": "float",
+"value": 0.0
+}
 look_specular_hard_cut={
 "type": "float",
 "value": 0.35

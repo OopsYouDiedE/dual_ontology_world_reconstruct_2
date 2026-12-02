@@ -2,12 +2,14 @@ extends CharacterBody3D
 class_name ShoulderPlayer3D
 ## The detective in third person: tight over-the-shoulder exploring, with ONE Camera3D whose
 ## target moves between states (route C of docs/design/desk-calibration-level.md §2):
-##   EXPLORE       shoulder cam (pivot 1.52 m, +0.42 m, arm 1.85 m, vFOV 56°); auto-tightens in
-##                 narrow halls (0.34 m / 1.35 m when side clearance < 1.8 m); F4 = 1P compare
-##                 (eye 1.62 m, vFOV 68°); hold RMB with the lantern = "raise and read" (push 0.6 m)
-##   TABLE_FOCUS   1P over the desk (38–45° down, vFOV 48°, near 0.03 m), small mouse parallax
-##   EXAMINE       the eye holds; mouse turns the held prop, wheel brings it nearer
-## Every hand-over is a 0.22–0.35 s eased blend of the same camera — never a cut, never a second
+##   EXPLORE       Explore_OTS: tight shoulder cam (pivot 1.54 m, +0.32 m, arm 1.35 m, vFOV 66°,
+##                 near 0.03 m); tighter still in narrow halls (0.26 m / 1.05 m when side clearance
+##                 < 1.8 m); F4 = 1P compare (eye 1.62 m, vFOV 68°); hold RMB with the lantern =
+##                 "raise and read" (push 0.6 m). Carrying (Explore_Carry): lantern in the LEFT hand,
+##                 watch in the RIGHT; both arrive by a 0.22 s cubic-out re-parent, never a respawn.
+##   TABLE_FOCUS   Table_Focus_1P: 1P over the desk (42° down, vFOV 50°, near 0.03 m), parallax
+##   EXAMINE       Item_Examine_1P: the eye holds; mouse turns the held prop, wheel nearer/farther
+## Every hand-over is a 0.20–0.28 s eased blend of the same camera — never a cut, never a second
 ## camera. The body hides (shadow only) in 1P states. Spring arm: sphere probe r 0.18 m, margin
 ## 0.08 m, fast-in (λ 22) / slow-out (λ 5.5); below 0.65 m the body dithers out to 15 %.
 
@@ -33,12 +35,12 @@ const START_STOP_TIME := 0.12
 const TURN_RATE := deg_to_rad(480.0)
 
 # ── shoulder camera ──
-const PIVOT_HEIGHT := 1.52
-const SHOULDER_X := 0.42
-const ARM_LENGTH := 1.85
-const OTS_FOV := 56.0
-const TIGHT_SHOULDER_X := 0.34
-const TIGHT_ARM := 1.35
+const PIVOT_HEIGHT := 1.54
+const SHOULDER_X := 0.32
+const ARM_LENGTH := 1.35
+const OTS_FOV := 66.0
+const TIGHT_SHOULDER_X := 0.26
+const TIGHT_ARM := 1.05
 const TIGHT_CLEARANCE := 1.8
 const ARM_PROBE_RADIUS := 0.18
 const ARM_MARGIN := 0.08
@@ -54,15 +56,17 @@ const OTS_PITCH_MAX := deg_to_rad(55.0)
 # ── first person (compare / focus) ──
 const EYE_HEIGHT := 1.62
 const FP_FOV := 68.0
-const NEAR_EXPLORE := 0.06
+const NEAR_EXPLORE := 0.03
 const NEAR_FOCUS := 0.03
 const FAR_INDOOR := 90.0
 
 # ── focus / examine ──
-const FOCUS_IN := 0.28
+const FOCUS_IN := 0.26
 const FOCUS_OUT := 0.22
-const TABLE_FOV := 48.0
-const EXAMINE_FOV := 44.0
+const EXAMINE_BLEND := 0.20
+const TABLE_FOV := 50.0
+## 52°: a 240 mm sheet at 0.34 m fills ≈ 72 % of the screen height (spec 68–75 %).
+const EXAMINE_FOV := 52.0
 const PARALLAX_YAW := deg_to_rad(26.0)
 const PARALLAX_PITCH := deg_to_rad(16.0)
 const STAND_IN := 0.25
@@ -70,9 +74,15 @@ const STAND_IN := 0.25
 # ── lantern ──
 const LANTERN_READ_PUSH := 0.6
 const LANTERN_READ_FOV := 42.0
-const HAND_REST := Vector3(0.25, 0.80, -0.10)
-const HAND_TUCK := Vector3(0.16, 0.92, 0.05)
-const HAND_PROBE := 0.55
+## Lantern in the LEFT hand, at the hip; within 0.35 m of a wall it draws 0.18 m in to the chest.
+const HAND_REST := Vector3(-0.25, 0.80, -0.10)
+const HAND_PROBE := 0.35
+const HAND_RETRACT := 0.18
+const CHEST := Vector3(0.0, 1.05, 0.0)
+## Watch in the RIGHT hand, dial turned up and back so the shoulder cam sees it.
+const RIGHT_HAND := Vector3(0.24, 0.88, -0.14)
+const WATCH_POSE := Vector3(deg_to_rad(62.0), deg_to_rad(-20.0), 0.0)
+const HAND_OVER := 0.22
 
 @export_flags_3d_physics var camera_collision_mask := 1
 @export var hero_id := "detective"
@@ -83,7 +93,9 @@ var camera: Camera3D
 var facing: Node3D
 var visual: Node3D
 var hand: Node3D
+var right_hand: Node3D
 var held_lantern: Node3D
+var held_watch: Node3D
 var controls := true
 
 var yaw := 0.0
@@ -137,6 +149,10 @@ func _ready() -> void:
 	hand.name = "LanternHand"
 	hand.position = HAND_REST
 	facing.add_child(hand)
+	right_hand = Node3D.new()
+	right_hand.name = "WatchHand"
+	right_hand.position = RIGHT_HAND
+	facing.add_child(right_hand)
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
 	camera.top_level = true
@@ -195,7 +211,7 @@ func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float) 
 
 func enter_examine() -> void:
 	if state == TABLE_FOCUS:
-		_begin_blend(0.22)
+		_begin_blend(EXAMINE_BLEND)
 		_set_state(EXAMINE)
 
 func leave_examine() -> void:
@@ -216,10 +232,22 @@ func leave_focus() -> void:
 func eye_transform() -> Transform3D:
 	return camera.global_transform
 
-func hold_lantern(lantern: Node3D) -> void:
+## The lantern goes to the left hand: re-parented keeping its world pose (no jump, no respawn —
+## its one shadowed light stays the same light), then eased 0.22 s cubic-out into the grip.
+func hold_lantern(lantern: Node3D) -> Tween:
 	held_lantern = lantern
-	lantern.reparent(hand, false)
-	lantern.transform = Transform3D(Basis(), Vector3(0, -0.30, 0))
+	return _hand_over(lantern, hand, Transform3D(Basis(), Vector3(0, -0.30, 0)))
+
+## The watch goes to the right hand the same way, dial up toward the camera.
+func hold_watch(watch: Node3D) -> Tween:
+	held_watch = watch
+	return _hand_over(watch, right_hand, Transform3D(Basis.from_euler(WATCH_POSE), Vector3.ZERO))
+
+func _hand_over(n: Node3D, socket: Node3D, grip: Transform3D) -> Tween:
+	n.reparent(socket, true)
+	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "transform", grip, HAND_OVER)
+	return tw
 
 func is_first_person() -> bool:
 	return state != EXPLORE or view == VIEW_FIRST
@@ -405,22 +433,26 @@ func _tight_target(pivot: Vector3) -> float:
 		total += pivot.distance_to(hit.position) if not hit.is_empty() else TIGHT_CLEARANCE
 	return 1.0 if total < TIGHT_CLEARANCE else 0.0
 
-## The lantern hand tucks to the chest when a wall is within 0.55 m (light never enters the wall).
+## The lantern hand draws 0.18 m in toward the chest when a wall is within 0.35 m of the hand
+## (the flame never enters a wall, its light never leaks through).
 func _update_hand(delta: float) -> void:
 	if held_lantern == null:
 		return
 	var tuck := 0.0
 	if is_inside_tree():
-		var chest := global_position + Vector3.UP * 1.0
-		var fwd := -Basis(Vector3.UP, body_yaw).z
-		var side := Basis(Vector3.UP, body_yaw).x
+		var b := Basis(Vector3.UP, body_yaw)
+		var from := global_position + b * Vector3(HAND_REST.x * 0.5, CHEST.y, 0.0)
+		var fwd := -b.z
+		var side := -b.x
 		var space := get_world_3d().direct_space_state
-		for dir in [fwd, (fwd + side * 0.6).normalized(), side]:
-			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, chest + dir * HAND_PROBE, camera_collision_mask, [get_rid()]))
+		for dir in [fwd, (fwd + side).normalized(), side]:
+			var reach := HAND_PROBE + absf(HAND_REST.x) * 0.5
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + dir * reach, camera_collision_mask, [get_rid()]))
 			if not hit.is_empty():
-				tuck = maxf(tuck, 1.0 - chest.distance_to(hit.position) / HAND_PROBE)
-	_hand_tuck = lerpf(_hand_tuck, clampf(tuck * 1.6, 0.0, 1.0), Feel.exp_damp(14.0, delta))
-	hand.position = HAND_REST.lerp(HAND_TUCK, _hand_tuck)
+				var gap := from.distance_to(hit.position) - absf(HAND_REST.x) * 0.5
+				tuck = maxf(tuck, 1.0 - smoothstep(HAND_PROBE - 0.12, HAND_PROBE, gap))
+	_hand_tuck = lerpf(_hand_tuck, tuck, Feel.exp_damp(14.0, delta))
+	hand.position = HAND_REST + (CHEST - HAND_REST).normalized() * HAND_RETRACT * _hand_tuck
 	# A short pendulum sway from acceleration (body-local), damped.
 	var acc := (velocity - _last_velocity) / maxf(delta, 1e-4)
 	var local_acc := Basis(Vector3.UP, body_yaw).inverse() * acc

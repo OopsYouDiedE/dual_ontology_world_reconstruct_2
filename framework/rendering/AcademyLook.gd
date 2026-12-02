@@ -24,6 +24,8 @@ class_name AcademyLook
 @export_range(0.0, 10.0, 0.1) var outline_grazing_gain := 5.5
 ## Polished metal (roughness < 0.22) keeps only its silhouette: crease ink × (1 - this).
 @export_range(0.0, 1.0, 0.01) var outline_polish_suppress := 0.82
+## Near-field silhouettes with a depth step below this (mm) fade out (0 = off): watch chains.
+@export_range(0.0, 20.0, 0.1) var outline_fine_detail_mm := 0.0
 
 # ── screen grade (LookGradeEffect) ──
 @export_range(0.0, 1.0, 0.01) var wpa_band_weight := 0.25
@@ -38,6 +40,9 @@ class_name AcademyLook
 # ── environment ──
 @export var ambient_color := Color("1b2a44")
 @export_range(0.0, 2.0, 0.01) var ambient_energy := 0.35
+## Cold floor (linear radiance) the room surfaces and actors never fall below (0 = off): the dark
+## coat and the stone corners keep their folds instead of turning into black blocks.
+@export_range(0.0, 0.3, 0.001) var ambient_floor := 0.0
 @export var background_color := Color("0e1420")
 @export_range(0.2, 3.0, 0.01) var exposure := 1.05
 @export_range(0.5, 3.0, 0.01) var glow_threshold := 1.25
@@ -50,16 +55,17 @@ class_name AcademyLook
 @export_range(0.5, 1.5, 0.01) var contrast := 1.04
 
 const FLOATS := ["ramp_smoothness", "shadow_floor", "specular_hard_cut", "outline_strength",
-	"outline_grazing_gain", "outline_polish_suppress", "wpa_band_weight", "deco_radial_vignette",
+	"outline_grazing_gain", "outline_polish_suppress", "outline_fine_detail_mm", "wpa_band_weight", "deco_radial_vignette",
 	"deco_gold_boost", "riso_duotone_mix", "riso_misregister_px", "riso_halftone_alpha",
-	"ambient_energy", "exposure", "glow_threshold", "glow_intensity", "sdfgi_energy", "sdfgi_bounce",
+	"ambient_energy", "ambient_floor", "exposure", "glow_threshold", "glow_intensity", "sdfgi_energy", "sdfgi_bounce",
 	"fog_density", "saturation", "contrast"]
 const COLORS := ["shadow_tint", "outline_color", "wpa_cold", "wpa_warm", "ambient_color",
 	"background_color", "fog_color"]
 
 ## Global shader uniforms (registered in project.godot [shader_globals]).
 const GLOBALS := {"look_ramp_smoothness": "ramp_smoothness", "look_shadow_tint": "shadow_tint",
-	"look_shadow_floor": "shadow_floor", "look_specular_hard_cut": "specular_hard_cut"}
+	"look_shadow_floor": "shadow_floor", "look_specular_hard_cut": "specular_hard_cut",
+	"look_ambient_floor": "ambient_floor"}
 
 ## Cubic ease-in-out: soft start, decisive middle, no overshoot.
 static func ease_cubic(t: float) -> float:
@@ -118,3 +124,4 @@ func apply_ink(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("ink_color", Vector3(lin.r, lin.g, lin.b))
 	m.set_shader_parameter("grazing_gain", outline_grazing_gain)
 	m.set_shader_parameter("polish_suppress", outline_polish_suppress)
+	m.set_shader_parameter("fine_detail_mm", outline_fine_detail_mm)

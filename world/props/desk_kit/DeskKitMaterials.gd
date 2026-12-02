@@ -23,13 +23,16 @@ const TABLE := {
 	"wax": {"albedo": Color("6a1210"), "roughness": 0.42, "steps": 2, "smooth": 0.6,
 		"fresnel": 0.18, "rim": WARM_RIM, "floor": 0.10, "spec_threshold": 0.62, "spec": 0.7},
 	# brushed brass lantern body: 3-band metal hard cut, warm rim
-	"brass_brushed": {"albedo": Color("c0924a"), "roughness": 0.39, "metallic": 0.92, "steps": 3,
-		"smooth": 0.5, "fresnel": 0.40, "rim": WARM_RIM, "floor": 0.075, "spec_threshold": 0.62, "spec": 0.6, "metal_fill": 0.10},
+	"brass_brushed": {"albedo": Color("b88d44"), "roughness": 0.36, "metallic": 0.80, "steps": 3,
+		"smooth": 0.5, "fresnel": 0.40, "rim": WARM_RIM, "floor": 0.075, "spec_threshold": 0.62, "spec": 0.6, "metal_fill": 0.22},
 	# polished watch brass: 15 % brighter, 2-band, strong cold contour instead of heavy ink
 	"brass_polished": {"albedo": Color("c89b45"), "roughness": 0.26, "metallic": 0.85, "steps": 2,
 		"smooth": 0.3, "fresnel": 0.45, "rim": WARM_RIM, "floor": 0.09, "spec_threshold": 0.58, "spec": 0.7, "metal_fill": 0.18},
-	"porcelain": {"albedo": Color("f2efe6"), "roughness": 0.15, "steps": 2, "smooth": 1.0,
-		"fresnel": 0.22, "rim": COLD_RIM, "floor": 0.34, "spec_threshold": 0.85, "spec": 0.35},
+	# watch chain: same brass, burnished links (roughness < 0.22 keeps only their silhouette ink)
+	"brass_chain": {"albedo": Color("c89b45"), "roughness": 0.18, "metallic": 0.85, "steps": 2,
+		"smooth": 0.5, "fresnel": 0.35, "rim": WARM_RIM, "floor": 0.10, "spec_threshold": 0.6, "spec": 0.6, "metal_fill": 0.22},
+	"porcelain": {"albedo": Color("f2efe6"), "roughness": 0.38, "steps": 2, "smooth": 1.0,
+		"fresnel": 0.08, "rim": COLD_RIM, "floor": 0.34, "spec_threshold": 0.85, "spec": 0.15},
 	"blued_steel": {"albedo": Color("0f1726"), "roughness": 0.30, "metallic": 0.75, "steps": 2,
 		"smooth": 0.6, "fresnel": 0.3, "rim": COLD_RIM, "floor": 0.05, "spec_threshold": 0.6, "spec": 0.5},
 	"iron": {"albedo": Color("2b2d31"), "roughness": 0.55, "metallic": 0.7, "steps": 3,
@@ -79,10 +82,10 @@ static func chimney_glass() -> StandardMaterial3D:
 static func crystal_glass() -> StandardMaterial3D:
 	var g := StandardMaterial3D.new()
 	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	g.albedo_color = Color(0.92, 0.96, 1.0, 0.05)
+	g.albedo_color = Color(0.92, 0.96, 1.0, 0.03)
 	g.roughness = 0.08
 	# Low specular: a night room mirrored in a 44 mm crystal turns the dial navy.
-	g.metallic_specular = 0.25
+	g.metallic_specular = 0.08
 	return g
 
 static func flame(color: Color, energy: float) -> StandardMaterial3D:

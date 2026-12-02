@@ -5,8 +5,9 @@ class_name DeskCalibrationLevel
 ## writing desk, at true scale, in the level's own look (AcademyLook desk_baseline).
 ## Story: the player leans over the desk, picks up the sheet left there and reads it; once it is
 ## read, the letter and the lantern (and, if they like, the watch) come along.
-## Camera route C: shoulder cam while walking, one camera easing into a 1P desk view and an
-## examine view. Spec: docs/design/desk-calibration-level.md.
+## Camera route C, four shots of one camera (storyboard spec v2): Explore_OTS -> Table_Focus_1P ->
+## Item_Examine_1P -> Explore_Carry (lantern left hand, watch right hand), every hand-over
+## 0.20-0.28 s. Spec: docs/design/desk-calibration-level.md.
 ##
 ## Keys: WASD walk (Shift hurry) · mouse look · E interact / take · Esc put back / stand up /
 ## release mouse · F read as plain text · wheel bring nearer · hold RMB raise the lantern ·
@@ -20,9 +21,16 @@ const LOOK_DECO := "res://framework/rendering/looks/desk_deco.tres"
 const LOOK_RISO := "res://framework/rendering/looks/desk_riso_pulse.tres"
 ## A read counts once the sheet has been held up this long (or opened as plain text).
 const READ_SECONDS := 1.2
-const EXAMINE_IN := 0.28
+const EXAMINE_IN := 0.20
 const EXAMINE_OUT := 0.22
-const EXAMINE_DIST_RANGE := Vector2(0.16, 0.55)
+## Wheel range of the examine distance (m).
+const EXAMINE_DIST_RANGE := Vector2(0.26, 0.40)
+## The desk's soft lock is never drawn "through" the back of the hero's head: its anchor slides
+## along the desk's front edge to the nearest point the hero's head and shoulders do not cover,
+## and the lock fades out only while the whole edge is hidden.
+const OCCLUDER_RADIUS := 0.24
+const OCCLUDER_SPAN := Vector2(0.95, 1.80)
+const DESK_ANCHOR_SLIDE := [0.0, 0.22, -0.22, 0.44, -0.44, 0.62, -0.62]
 
 signal story_beat(beat: String)
 
@@ -49,11 +57,20 @@ var _focus_seen := false
 var _readout: Label
 var _readout_on := false
 var _deco := false
-var _lantern_fly: Tween
-## Examine fill: a small warm-neutral lamp riding just above-left of the eye, no shadow, so paper
-## held up reads as paper (the window is behind the sheet; the lantern is beside it).
+var _exam_base := Basis()
+var _exam_turn := Vector2.ZERO
+var _desk_hidden := false
+var _desk_anchor_home := Vector3.ZERO
+## Examine fill: one warm-white lamp riding just above-left of the eye, no shadow, lighting render
+## layer 18 only (the held prop joins that layer), so a sheet held up with its back to the
+## lantern reads as warm paper, never as a grey-blue plate, and nothing else in the room changes
+## (outside the 3-shadowed-light budget).
 var _exam_fill: OmniLight3D
-const EXAM_FILL_ENERGY := 0.9
+const EXAM_FILL_ENERGY := 0.65
+## Examine depth of field: the desk behind the held prop goes soft but keeps the lamp and the
+## watch readable as shapes.
+var _dof: CameraAttributesPractical
+const DOF_AMOUNT := 0.06
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -67,7 +84,7 @@ func define_level_manifest() -> Dictionary:
 		"objects": [],
 		"interactables": [],
 		"triggers": [
-			{"id": "trg_desk_focus", "how": "E 俯身检视桌面", "source_id": "desk", "condition": "距桌沿 ≤ 1.6 m", "effect": "0.28 s 平滑进入 1P 桌面聚焦", "dialogue_id": "dlg_desk_first"},
+			{"id": "trg_desk_focus", "how": "E 俯身检视桌面", "source_id": "desk", "condition": "距桌沿 ≤ 1.6 m 且未被主角遮挡", "effect": "0.26 s 平滑进入 1P 桌面聚焦", "dialogue_id": "dlg_desk_first"},
 			{"id": "trg_note_read", "how": "拿起纸条阅读 ≥ 1.2 s 或按 F", "source_id": "note", "condition": "首次", "effect": "解锁信 / 提灯 / 怀表", "dialogue_id": "dlg_note_read"},
 			{"id": "trg_kit_ready", "how": "信与提灯都已带上", "source_id": "letter+lantern", "condition": "两件齐", "effect": "标定流程完成", "dialogue_id": "dlg_kit_ready"},
 		],
@@ -94,6 +111,7 @@ func _setup() -> void:
 	focus_eye = root.get_node("DeskStation/FocusEye") as Marker3D
 	stand_spot = root.get_node("DeskStation/StandSpot") as Marker3D
 	desk_interactable = root.get_node("DeskStation/DeskInteractable") as AcademyInteractable
+	_desk_anchor_home = desk_interactable.anchor_offset
 	for p in root.get_node("DeskStation/DeskKit").get_children():
 		if p is DeskProp3D:
 			props[p.prop_id] = p
@@ -113,14 +131,27 @@ func _setup() -> void:
 	ui_layer.add_child(_readout)
 	_exam_fill = OmniLight3D.new()
 	_exam_fill.name = "ExamineFill"
-	_exam_fill.light_color = Color("ffe9cc")
+	_exam_fill.light_color = Color("fff1d6")
 	_exam_fill.light_energy = 0.0
 	_exam_fill.omni_range = 1.1
-	_exam_fill.omni_attenuation = 1.0
+	_exam_fill.omni_attenuation = 0.6
 	_exam_fill.shadow_enabled = false
-	_exam_fill.light_specular = 0.15
+	_exam_fill.light_specular = 0.0
+	_exam_fill.light_cull_mask = DeskProp3D.EXAMINE_LAYER
 	_exam_fill.position = Vector3(-0.16, 0.10, 0.04)
 	player.camera.add_child(_exam_fill)
+	_dof = CameraAttributesPractical.new()
+	_dof.dof_blur_far_enabled = false
+	_dof.dof_blur_far_distance = 0.6
+	_dof.dof_blur_far_transition = 0.45
+	_dof.dof_blur_amount = 0.0
+	player.camera.attributes = _dof
+	# Three shadowed lights in the whole level (lantern flame, window key, window spill): the
+	# shared 4096 atlas gives them one 2048 px and four 1024 px slots instead of 512 px ones, so
+	# the desk and chair never print stair-stepped shadows on the walls.
+	if get_viewport().positional_shadow_atlas_size >= 4096:
+		get_viewport().positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
+		get_viewport().positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
 	_on_player_state(player.state)
 	_hint_explore()
 
@@ -162,7 +193,11 @@ func _begin_examine(p: DeskProp3D) -> void:
 	if p == null or p.taken or examined != null:
 		return
 	examined = p
-	_exam_rot = Basis.from_euler(p.examine_tilt_deg * PI / 180.0)
+	_exam_base = Basis.from_euler(p.examine_tilt_deg * PI / 180.0)
+	_exam_rot = _exam_base
+	_exam_turn = Vector2.ZERO
+	p.set_contact(false)
+	p.set_examine_layer(true)
 	_exam_dist = p.examine_distance
 	_exam_from = p.global_transform
 	_exam_t = 0.0
@@ -184,12 +219,15 @@ func _end_examine(take: bool) -> void:
 		return
 	overlay.set_reading(false)
 	overlay.show_keys("")
-	if p is PocketWatch3D:
+	if p is PocketWatch3D and not take:
 		(p as PocketWatch3D).set_held(false)
 	if take:
 		p.take()
 		examined = null
 		player.leave_examine()
+		if p is PocketWatch3D:
+			# Explore_Carry: the open watch rides in the right hand, the dial toward the camera.
+			player.hold_watch(p)
 		match p.prop_id:
 			"letter":
 				_speak("dlg_letter_take")
@@ -222,14 +260,9 @@ func _take_lantern() -> void:
 		return
 	lantern.take()
 	(prop_interactables.lantern as AcademyInteractable).enabled = false
-	# Lift it out of the desk view toward the right hand, then hang it there.
-	var eye := player.eye_transform()
-	var exit := eye.origin + eye.basis * Vector3(0.34, -0.42, -0.30)
-	if _lantern_fly != null:
-		_lantern_fly.kill()
-	_lantern_fly = create_tween()
-	_lantern_fly.tween_property(lantern, "global_position", exit, 0.30).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_lantern_fly.tween_callback(func(): player.hold_lantern(lantern))
+	# Seamless hand-over: re-parented to the left hand keeping its world pose, then eased 0.22 s
+	# into the grip: the same node and the same shadowed light, never destroyed and rebuilt.
+	player.hold_lantern(lantern)
 	_speak("dlg_lantern_take")
 	_beat("take_lantern")
 	_after_take()
@@ -276,9 +309,13 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_drive_examine(delta)
-	var fill_to := EXAM_FILL_ENERGY if examined != null and not _exam_leaving else 0.0
-	_exam_fill.light_energy = move_toward(_exam_fill.light_energy, fill_to, delta * EXAM_FILL_ENERGY / EXAMINE_IN)
+	var exam_on := examined != null and not _exam_leaving
+	_exam_fill.light_energy = move_toward(_exam_fill.light_energy, EXAM_FILL_ENERGY if exam_on else 0.0, delta * EXAM_FILL_ENERGY / EXAMINE_IN)
 	_exam_fill.visible = _exam_fill.light_energy > 0.001
+	_dof.dof_blur_amount = move_toward(_dof.dof_blur_amount, DOF_AMOUNT if exam_on else 0.0, delta * DOF_AMOUNT / EXAMINE_IN)
+	_dof.dof_blur_far_enabled = _dof.dof_blur_amount > 0.0005
+	_dof.dof_blur_far_distance = _exam_dist + 0.16
+	_drive_desk_soft_lock()
 	_drive_highlight()
 	if _readout_on:
 		_readout.text = _readout_text()
@@ -313,9 +350,49 @@ func _on_examine_turn(relative: Vector2) -> void:
 		return
 	# Drag turns the prop about the eye's own axes (screen-x drag = yaw, screen-y drag = pitch):
 	# the held pose relative to the eye is Rx(90°)·rot, so spin that and solve back for rot.
+	var limit := deg_to_rad(examined.turn_limit_deg)
+	if limit > 0.0:
+		# A sheet only tilts (±30° each way) to catch the light; it never turns its back.
+		_exam_turn = (_exam_turn + relative * 0.006).clamp(Vector2(-limit, -limit), Vector2(limit, limit))
+		var tilt := Basis(Vector3.UP, _exam_turn.x) * Basis(Vector3.RIGHT, _exam_turn.y)
+		_exam_rot = (Basis(Vector3.RIGHT, -PI * 0.5) * tilt * Basis(Vector3.RIGHT, PI * 0.5) * _exam_base).orthonormalized()
+		return
 	var spin := Basis(Vector3.UP, relative.x * 0.006) * Basis(Vector3.RIGHT, relative.y * 0.006)
 	var held := spin * Basis(Vector3.RIGHT, PI * 0.5) * _exam_rot
 	_exam_rot = (Basis(Vector3.RIGHT, -PI * 0.5) * held).orthonormalized()
+
+## Explore_OTS soft lock: the desk is offered (within 1.6 m, by its interactable's distances) only
+## while the hero's head and shoulders are not between the camera and the desk's anchor.
+func _drive_desk_soft_lock() -> void:
+	var hidden := false
+	if player.state == ShoulderPlayer3D.EXPLORE:
+		hidden = true
+		var right := desk_interactable.global_basis.x
+		for dx in DESK_ANCHOR_SLIDE:
+			var off: Vector3 = _desk_anchor_home + desk_interactable.global_basis.inverse() * (right * dx)
+			if not hero_occludes(desk_interactable.global_position + off):
+				desk_interactable.anchor_offset = off
+				hidden = false
+				break
+	if hidden == _desk_hidden:
+		return
+	_desk_hidden = hidden
+	desk_interactable.enabled = player.state == ShoulderPlayer3D.EXPLORE and not hidden
+	runtime.refresh_interactions()
+
+## True when the segment camera -> `world_pos` passes through the hero's upper body.
+func hero_occludes(world_pos: Vector3) -> bool:
+	if player.view != ShoulderPlayer3D.VIEW_SHOULDER:
+		return false
+	var a := player.camera.global_position
+	var axis_a := player.global_position + Vector3.UP * OCCLUDER_SPAN.x
+	var axis_b := player.global_position + Vector3.UP * OCCLUDER_SPAN.y
+	var closest := Geometry3D.get_closest_points_between_segments(a, world_pos, axis_a, axis_b)
+	var on_ray: Vector3 = closest[0]
+	# Only a hero standing between the eye and the target hides it.
+	if a.distance_to(on_ray) >= a.distance_to(world_pos) - 0.05:
+		return false
+	return on_ray.distance_to(closest[1]) < OCCLUDER_RADIUS
 
 ## The soft-locked prop wears a warm brass rim (the HUD decides which; we only mirror it).
 func _drive_highlight() -> void:
@@ -336,7 +413,7 @@ func _on_player_state(s: int) -> void:
 	for pid in prop_interactables:
 		var it: AcademyInteractable = prop_interactables[pid]
 		it.enabled = focus and not (props[pid] as DeskProp3D).taken
-	desk_interactable.enabled = s == ShoulderPlayer3D.EXPLORE
+	desk_interactable.enabled = s == ShoulderPlayer3D.EXPLORE and not _desk_hidden
 	if is_instance_valid(runtime):
 		runtime.refresh_interactions()
 	# Over the desk the subtitle rises off the desk edge and clear of the key line.
@@ -472,5 +549,5 @@ func _readout_text() -> String:
 		"blend %.2f · lantern read %.2f · hand tuck %.2f" % [s.blend, s.lantern_read, s.hand_tuck],
 		"look %s%s" % [b.target_name if b != null else "-", " (blending)" if b != null and b.is_blending() else ""],
 		"shadowed point lights %d / 3 · flame %.2f %s" % [shadowed_point_lights(), l.light.light_energy if l != null and is_instance_valid(l.light) else 0.0, "pale" if l != null and l.pale else "warm"],
-		"note read %s · letter %s · lantern %s · watch %s" % [note_read, props.letter.taken, props.lantern.taken, props.watch.taken],
+		"note read %s · letter %s · lantern %s · watch %s · desk lock %s" % [note_read, props.letter.taken, props.lantern.taken, props.watch.taken, "hidden by hero" if _desk_hidden else "free"],
 	])

@@ -1,17 +1,20 @@
 @tool
 class_name DeskLantern3D
 extends DeskProp3D
-## Hand kerosene lantern at true scale (≈ 0.31 m to the top of the bail): brushed-brass foot and
-## oil font, warm blown-glass chimney in four guard wires, cap, bail ring. The one dynamic-shadow
-## point light of the room is its flame (docs §3.2): 2400 K #FFAE52, 1.65, range 4.2 m, breathing
-## 0.8 Hz + 2.3 Hz within ±7 %. Pale (rule 04): 8800 K #BFE5FF, 1.05, nearly still (0.15 Hz).
+## Hand kerosene lantern at true scale (0.32 m to the top of the bail, foot Ø 0.15 m): brushed
+## brass #B88D44 foot and oil font, warm blown-glass chimney in four guard wires, cap, bail ring.
+## The one dynamic-shadow point light of the room is its flame (docs §3.2): 2400 K amber #FFBA66,
+## 1.65, range 6.5 m, specular 0.28, bias 0.04 / normal 1.8, breathing 0.8 Hz + 2.3 Hz within
+## ±7 %. Pale (rule 04): 8800 K #BFE5FF, 1.05, nearly still (0.15 Hz). The body casts no shadow at
+## all (cap, chimney, wires, foot); a soft contact decal seats it on the desk instead.
 ## The flame is drawn 1.6× life size so its colour and lean read at shoulder distance.
 
 signal lit_changed(lit: bool)
 
-const FLAME_Y := 0.118
-const HEIGHT := 0.312
-const WARM := Color("ffae52")
+const FLAME_Y := 0.122
+const HEIGHT := 0.32
+const FOOT_R := 0.075
+const WARM := Color("ffba66")
 const PALE := Color("bfe5ff")
 const FLAME_SCALE := 1.6
 
@@ -41,25 +44,24 @@ func _init() -> void:
 	examine_distance = 0.55
 
 func true_size() -> Vector3:
-	return Vector3(0.11, HEIGHT, 0.11)
+	return Vector3(FOOT_R * 2.0, HEIGHT, FOOT_R * 2.0)
 
 func _build() -> void:
 	var brass := toon("brass_brushed")
-	part(cyl(0.050, 0.055, 0.022), brass, Vector3(0, 0.011, 0))
-	part(cyl(0.046, 0.050, 0.044), brass, Vector3(0, 0.044, 0))
-	part(cyl(0.012, 0.016, 0.014), brass, Vector3(0, 0.073, 0))          # burner
-	part(cyl(0.040, 0.040, 0.006), brass, Vector3(0, 0.083, 0))          # gallery
+	part(cyl(0.068, FOOT_R, 0.020, 40), brass, Vector3(0, 0.010, 0))      # foot Ø 150 mm
+	part(cyl(0.058, 0.066, 0.046, 40), brass, Vector3(0, 0.043, 0))       # oil font
+	part(cyl(0.014, 0.019, 0.016), brass, Vector3(0, 0.074, 0))           # burner
+	part(cyl(0.050, 0.050, 0.006, 40), brass, Vector3(0, 0.085, 0))       # gallery
 	_glass = Mats.chimney_glass()
-	var chimney := part(cyl(0.034, 0.038, 0.132, 40), _glass, Vector3(0, 0.152, 0), Vector3.ZERO, null, false)
-	chimney.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	part(cyl(0.040, 0.045, 0.136, 40), _glass, Vector3(0, 0.156, 0), Vector3.ZERO, null, false)
 	var iron := toon("iron")
 	for i in 4:
 		var ang := TAU * (float(i) + 0.5) / 4.0
-		part(cyl(0.0022, 0.0022, 0.136, 6), iron, Vector3(cos(ang) * 0.043, 0.152, sin(ang) * 0.043))
-	part(cyl(0.020, 0.044, 0.030), brass, Vector3(0, 0.233, 0))          # cap
-	part(cyl(0.010, 0.012, 0.016, 12), brass, Vector3(0, 0.256, 0))     # vent
-	part(torus(0.044, 0.049, 32, 8), iron, Vector3(0, 0.264, 0), Vector3(90, 0, 0))   # bail
-	part(torus(0.006, 0.0085, 16, 6), brass, Vector3(0, 0.306, 0), Vector3(90, 0, 0)) # ring
+		part(cyl(0.0024, 0.0024, 0.140, 6), iron, Vector3(cos(ang) * 0.052, 0.156, sin(ang) * 0.052))
+	part(cyl(0.024, 0.054, 0.032), brass, Vector3(0, 0.240, 0))           # cap
+	part(cyl(0.012, 0.014, 0.018, 12), brass, Vector3(0, 0.265, 0))       # vent
+	part(torus(0.054, 0.059, 32, 8), iron, Vector3(0, 0.268, 0), Vector3(90, 0, 0))   # bail
+	part(torus(0.0065, 0.009, 16, 6), brass, Vector3(0, 0.311, 0), Vector3(90, 0, 0)) # ring
 	# Flame: outer teardrop + hot core; stylised 1.6× so colour/lean read from the shoulder cam.
 	_flame = gen(Node3D.new()) as Node3D
 	_flame.position = Vector3(0, FLAME_Y - 0.03, 0)
@@ -77,26 +79,22 @@ func _build() -> void:
 	light = gen(OmniLight3D.new()) as OmniLight3D
 	light.name = "FlameLight"
 	light.position = Vector3(0, FLAME_Y + 0.01, 0)
-	light.omni_range = 4.2
+	light.omni_range = 6.5
 	light.omni_attenuation = 1.35
 	light.shadow_enabled = true
 	light.shadow_bias = 0.04
-	light.shadow_normal_bias = 1.6
-	# A bare flame 0.4 m above varnished walnut must not burn a white spot into it.
-	light.light_specular = 0.3
-	light.shadow_blur = 0.65
+	light.shadow_normal_bias = 1.8
+	# A bare flame 0.4 m above the walnut must not burn a white plastic spot into it.
+	light.light_specular = 0.28
+	# Soft enough that the desk and chair never print stair-stepped shadows on the walls.
+	light.shadow_blur = 1.4
 	light.light_bake_mode = Light3D.BAKE_DYNAMIC
 	light.light_size = 0.02
 	# The flame sits inside the lamp: its own foot, cap and wires would throw a black disc on the
 	# desk and bars over the walls. The body casts no shadow; the room around it does.
 	_no_shadows(self)
+	contact_shadow(Vector2(0.21, 0.21), 0.7)
 	_refresh()
-
-static func _no_shadows(n: Node) -> void:
-	for c in n.get_children(true):
-		if c is GeometryInstance3D:
-			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_no_shadows(c)
 
 func _process(delta: float) -> void:
 	if not is_instance_valid(light) or not lit:
@@ -143,3 +141,4 @@ func focus_point() -> Vector3:
 ## The lantern goes into the hand (the player re-parents it); it stays visible and lit.
 func take() -> void:
 	taken = true
+	set_contact(false)

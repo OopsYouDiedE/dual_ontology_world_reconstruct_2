@@ -85,6 +85,25 @@ static func material(preset: String) -> StandardMaterial3D:
 			m.rim_enabled = true
 			m.rim = 0.14
 			m.rim_tint = 0.35
+		"walnut_matte":
+			# Writing-desk walnut under an oil finish (desk calibration spec v2): the same wood as
+			# walnut_varnish without the clearcoat, roughness 0.65, metallic 0, so a bare flame
+			# 0.4 m above it spreads a warm sheen instead of a white plastic spot.
+			m.albedo_color = Color("5a3b28")
+			if wood_albedo != null:
+				m.albedo_texture = wood_albedo
+				m.uv1_triplanar = true
+				m.uv1_scale = Vector3(0.85, 0.85, 0.85)
+			if wood_normal != null:
+				m.normal_enabled = true
+				m.normal_texture = wood_normal
+				m.normal_scale = 0.45
+			m.metallic = 0.0
+			m.roughness = 0.65
+			m.metallic_specular = 0.38
+			m.rim_enabled = true
+			m.rim = 0.10
+			m.rim_tint = 0.35
 		"oak_aged":
 			m.albedo_color = Color("765339")
 			if wood_albedo != null:

@@ -12,6 +12,9 @@ uniform vec3 ink_color = vec3(0.035, 0.047, 0.064);
 uniform float grazing_gain = 0.0;
 // Polished metal (roughness < ~0.22) keeps only its silhouette: crease ink x (1 - suppress).
 uniform float polish_suppress = 0.0;
+// Near-field fine detail (watch chains, pen nibs): silhouettes whose depth step is under this many
+// millimetres fade out within ~2 m of the eye (0 = off), so tiny links read as metal, not soot.
+uniform float fine_detail_mm = 0.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -57,6 +60,11 @@ void fragment() {
 	vec3 luminous = textureLod(opaque_scene, uv, 1.75).rgb;
 	float luma = dot(luminous, vec3(0.2126, 0.7152, 0.0722));
 	float highlight_relief = 1.0 - 0.67 * smoothstep(0.73, 1.55, luma);
+	if (fine_detail_mm > 0.0) {
+		float near_w = 1.0 - smoothstep(1.2, 2.4, mid);
+		float fine = smoothstep(fine_detail_mm * 0.0004, fine_detail_mm * 0.001, max(step_size, 0.0));
+		silhouette *= mix(1.0, fine, near_w);
+	}
 	float cover = max(silhouette * mix(1.0, 0.49, distance_fade), crease)
 		* opacity * highlight_relief * (1.0-smoothstep(22.0,37.0,mid));
 	// Multiplication leaves unmarked pixels exactly unchanged and keeps ink dark through tonemapping.

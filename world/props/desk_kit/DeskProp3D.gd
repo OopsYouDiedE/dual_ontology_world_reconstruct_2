@@ -18,12 +18,19 @@ const Mats := preload("res://world/props/desk_kit/DeskKitMaterials.gd")
 @export var examine_tilt_deg := Vector3(0, 0, 0)
 ## True when E in the examine view takes the prop with you.
 @export var takeable := true
+## Mouse drag in the examine view turns the prop at most this far each way (degrees; 0 = free).
+@export_range(0.0, 180.0, 1.0) var turn_limit_deg := 0.0
+
+## Render layer 18: only the examine fill light (cull mask = this layer) lights it. A prop joins
+## the layer while held up and leaves it on the desk, so the fill never touches the scene.
+const EXAMINE_LAYER := 1 << 17
 
 var taken := false
 var home := Transform3D.IDENTITY
 var _home_parent: Node
 var _toon: Array[ShaderMaterial] = []
 var _built := false
+var _contact: Decal
 
 func _ready() -> void:
 	_rebuild()
@@ -117,6 +124,62 @@ func writing(text: String, pos: Vector3, line_mm: float, width_m: float, align :
 	gen(l, parent)
 	return l
 
+## No generated part casts a shadow (lantern body, watch): a lamp inside a prop must not throw
+## the prop over the walls, and a small case near a lamp shows point-shadow acne on the desk.
+static func _no_shadows(n: Node) -> void:
+	for c in n.get_children(true):
+		if c is GeometryInstance3D:
+			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_no_shadows(c)
+
+## Soft contact shadow under a prop whose own mesh casts none (lantern, watch): a projected
+## radial-gradient decal `size` (x, z) across, a few mm deep, so it only darkens the desk under it.
+func contact_shadow(size: Vector2, strength := 0.62) -> Decal:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, strength))
+	g.set_color(1, Color(0, 0, 0, 0))
+	g.add_point(0.45, Color(0, 0, 0, strength * 0.55))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	_contact = Decal.new()
+	_contact.texture_albedo = tex
+	_contact.modulate = Color(0.05, 0.06, 0.09)
+	_contact.albedo_mix = 1.0
+	_contact.size = Vector3(size.x, 0.024, size.y)
+	# The box reaches 4 mm above the desk only: it darkens the desk, not the prop standing on it.
+	_contact.position = Vector3(0, -0.008, 0)
+	_contact.upper_fade = 0.2
+	_contact.lower_fade = 0.2
+	_contact.cull_mask = 1
+	gen(_contact)
+	return _contact
+
+## The contact shadow shows only while the prop lies on the desk.
+func set_contact(on: bool) -> void:
+	if is_instance_valid(_contact):
+		_contact.visible = on
+
+## Join / leave the examine fill's light layer (all generated meshes, labels included).
+func set_examine_layer(on: bool) -> void:
+	for n in _internal_visuals(self):
+		var v := n as VisualInstance3D
+		if v is Decal or v is Light3D:
+			continue
+		v.layers = (v.layers | EXAMINE_LAYER) if on else (v.layers & ~EXAMINE_LAYER)
+
+static func _internal_visuals(n: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	for c in n.get_children(true):
+		if c is VisualInstance3D:
+			out.append(c)
+		out.append_array(_internal_visuals(c))
+	return out
+
 ## Warm brass rim on the soft-locked prop (0 = off).
 func set_highlight(v: float) -> void:
 	for m in _toon:
@@ -139,8 +202,12 @@ func put_back() -> void:
 		reparent(_home_parent, false)
 	transform = home
 	visible = true
+	set_contact(true)
+	set_examine_layer(false)
 
 ## Taken along: hidden (letter, watch go in a pocket); the lantern overrides this.
 func take() -> void:
 	taken = true
 	visible = false
+	set_contact(false)
+	set_examine_layer(false)

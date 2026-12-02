@@ -8,7 +8,7 @@ render_mode blend_mix, depth_draw_opaque, cull_disabled;
 //   bow    a held sheet bowing across its width (thumbs at the side edges)
 //   flex   the dynamic bend along its length: the sheet flutters when lifted, turned, set down
 //          (the prop drives it with a damped spring from its own motion)
-// Surface: warm matte (roughness 0.95, no specular), long fibres + faint laid lines, a softened
+// Surface: warm matte (roughness 0.94, no specular), long fibres + faint laid lines, a softened
 // crease line, slightly aged edges, ink from a texture (alpha = ink) that bends with the sheet,
 // and translucency: light from behind glows through and the writing shows through, mirrored.
 // docs/design/desk-calibration-level.md §2.1.
@@ -101,10 +101,12 @@ void fragment() {
 		ink = max(ink, ink_bleed_amount * smoothstep(0.55, 0.9, n) * 0.6);
 	}
 	ALBEDO = mix(base, ink_color.rgb, ink);
-	ROUGHNESS = mix(0.95, 0.7, ink);
+	ROUGHNESS = mix(0.94, 0.7, ink);
 	SPECULAR = 0.0;
 	METALLIC = 0.0;
-	vec3 tint = look_shadow_tint.rgb / max(max(look_shadow_tint.r, look_shadow_tint.g), max(look_shadow_tint.b, 1e-4));
+	// Paper keeps its own warmth in shadow: the floor leans to the sheet's colour, only a third cold.
+	vec3 tint = mix(ALBEDO / max(max(ALBEDO.r, ALBEDO.g), max(ALBEDO.b, 1e-4)),
+		look_shadow_tint.rgb / max(max(look_shadow_tint.r, look_shadow_tint.g), max(look_shadow_tint.b, 1e-4)), 0.33);
 	float rim_v = pow(1.0 - clamp(abs(dot(NORMAL, VIEW)), 0.0, 1.0), 3.0);
 	EMISSION = tint * look_shadow_floor * shadow_floor_scale * (0.35 + 0.65 * ALBEDO)
 		+ vec3(1.0, 0.72, 0.32) * highlight * (0.08 + 0.9 * rim_v);

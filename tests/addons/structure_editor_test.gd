@@ -218,9 +218,9 @@ func run() -> void:
 	trig.action_id = "gate_opened"
 	trig.dialogue_id = "dlg_gate"
 	trig.condition = "首次走到闸门前"
-	var a1 := SetPropertyAction.new(); a1.target = NodePath("../../Lamp"); a1.property = "light_energy"; a1.value = "3.5"
-	var a2 := MoverAction.new(); a2.mover = NodePath("../../Portcullis"); a2.command = MoverAction.Command.OPEN; a2.wait = true
-	var a3 := TweenPropertyAction.new(); a3.target = NodePath("../../Lamp"); a3.property = "position:y"; a3.to = "2.0"; a3.duration = 0.1
+	var a1 := SetPropertyAction.new(); a1.target = NodePath("../Lamp"); a1.property = "light_energy"; a1.value = "3.5"
+	var a2 := MoverAction.new(); a2.mover = NodePath("../Portcullis"); a2.command = MoverAction.Command.OPEN; a2.wait = true
+	var a3 := TweenPropertyAction.new(); a3.target = NodePath("../Lamp"); a3.property = "position:y"; a3.to = "2.0"; a3.duration = 0.1
 	var a4 := LevelEventAction.new(); a4.action_id = "second_beat"; a4.set_flag = "gate_seen"
 	var acts: Array[LevelAction] = [a1, a2, a3, a4]
 	trig.actions = acts

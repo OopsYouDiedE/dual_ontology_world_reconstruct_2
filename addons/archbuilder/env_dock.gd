@@ -825,9 +825,6 @@ func _sync_ui() -> void:
 	_height_slider.set_value_no_signal(height)
 	_set_height_label()
 
-func _exit_tree() -> void:
-	_clear_slice()
-
 func _dirty() -> void:
 	_cells_left = 0.0
 	_slice_dirty = true
@@ -1552,7 +1549,7 @@ func _update_slice() -> void:
 	if sys == null or s == null or _cells.is_empty():
 		return
 	if is_instance_valid(_slice) and _slice.get_parent() != sys:
-		_clear_slice()
+		_free_slice()
 	if not is_instance_valid(_slice):
 		_slice = MeshInstance3D.new()
 		_slice.name = "EnvSlice"

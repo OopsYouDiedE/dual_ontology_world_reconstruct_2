@@ -199,6 +199,7 @@ func run() -> void:
 	scenario_e2()
 	scenario_f()
 	scenario_f2()
+	scenario_nodepath_untouched()
 	scenario_moved_markdown()
 	scenario_prefix_risk()
 	scenario_conflicts()
@@ -353,6 +354,21 @@ func scenario_f2() -> void:
 	check(read("docs/guide/README.md").contains("[chart](../../play/route/Chart.gd)"), "(f2) Markdown link rewritten")
 	check(read("scripts/run_all.py").contains("'play/route/Chart'"), "(f2) extension-less stem rewritten")
 	clean_check("(f2)")
+
+
+## Regression: moving a script one level deeper must not touch NodePath strings like "../Lamp"
+## (they looked like dangling relative files and were rewritten to "../../Lamp").
+func scenario_nodepath_untouched() -> void:
+	build()
+	var src := "extends Node\nfunc go() -> void:\n\tvar a := NodePath(\"../Lamp\")\n\tvar b := get_node(\"../Portcullis\")\n"
+	var p := fx.path_join("play/editor_case.gd")
+	var f := FileAccess.open(p, FileAccess.WRITE)
+	f.store_string(src)
+	f.close()
+	var r := move([["play/editor_case.gd", "play/deeper/"]])
+	var text := read("play/deeper/editor_case.gd")
+	check(r.executed and text.contains("NodePath(\"../Lamp\")") and text.contains("get_node(\"../Portcullis\")"),
+		"(nodepath) node paths in a moved script stay as written")
 
 
 func scenario_moved_markdown() -> void:

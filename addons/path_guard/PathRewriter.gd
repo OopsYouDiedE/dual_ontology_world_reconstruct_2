@@ -435,8 +435,9 @@ static func rewrite_text(root: String, map: Dictionary, old_file: String, new_fi
 	var pos := 0
 	for ref in refs:
 		var c: Variant = resolve_ref(root, map, ref)
-		if c == null and moved:
+		if c == null and moved and (ref.ctx == "link" or ref.ctx == "loader"):
 			# A moving file keeps even a dangling relative link pointing at the same target.
+			# Only links and loader strings: a bare "../Lamp" in code is a NodePath, not a file.
 			for fc in ref.cands:
 				if fc.kind == "file":
 					c = fc

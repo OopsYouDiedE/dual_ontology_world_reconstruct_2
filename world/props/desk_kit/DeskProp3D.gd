@@ -1,0 +1,146 @@
+@tool
+class_name DeskProp3D
+extends Node3D
+## A hand prop of the desk kit (note, letter, lantern, pocket watch) at true scale. It draws
+## itself (internal children, never saved), publishes its examine pose and real size, and
+## remembers where it lies so "put back" returns it exactly. Interaction is not built here: the
+## scene gives it an AcademyInteractable child (the HUD only sees that).
+## Sizes and materials: docs/design/desk-calibration-level.md §2–3.
+
+const Mats := preload("res://world/props/desk_kit/DeskKitMaterials.gd")
+
+## Stable id the level uses (note / letter / lantern / watch).
+@export var prop_id := ""
+## Distance from the eye while examined (m). 0.32 for paper per spec.
+@export_range(0.12, 0.8, 0.01) var examine_distance := 0.32
+## Local rotation shown to the eye at the start of an examine (degrees, applied after facing
+## the camera with the prop's local +Y towards it).
+@export var examine_tilt_deg := Vector3(0, 0, 0)
+## True when E in the examine view takes the prop with you.
+@export var takeable := true
+
+var taken := false
+var home := Transform3D.IDENTITY
+var _home_parent: Node
+var _toon: Array[ShaderMaterial] = []
+var _built := false
+
+func _ready() -> void:
+	_rebuild()
+	home = transform
+	_home_parent = get_parent()
+
+func _rebuild() -> void:
+	for c in get_children(true):
+		if c.has_meta(&"_desk_generated"):
+			c.free()
+	_toon.clear()
+	_build()
+	_built = true
+
+## Subclasses draw here with `part()`.
+func _build() -> void:
+	pass
+
+## Real-world bounding size in metres (x, y, z) — what the calibration test checks.
+func true_size() -> Vector3:
+	return Vector3.ZERO
+
+func gen(n: Node, parent: Node = null) -> Node:
+	n.set_meta(&"_desk_generated", true)
+	(parent if parent != null else self).add_child(n, false, Node.INTERNAL_MODE_BACK)
+	return n
+
+func toon(key: String) -> ShaderMaterial:
+	var m := Mats.toon(key)
+	_toon.append(m)
+	return m
+
+## A mesh part with material, local position / rotation (degrees).
+func part(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot_deg := Vector3.ZERO, parent: Node = null, shadows := true) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gen(mi, parent)
+	return mi
+
+static func box(size: Vector3) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = size
+	return b
+
+static func cyl(r_top: float, r_bottom: float, h: float, segments := 32) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r_top
+	c.bottom_radius = r_bottom
+	c.height = h
+	c.radial_segments = segments
+	c.rings = 1
+	return c
+
+static func torus(inner: float, outer: float, rings := 24, ring_segments := 10) -> TorusMesh:
+	var t := TorusMesh.new()
+	t.inner_radius = inner
+	t.outer_radius = outer
+	t.rings = rings
+	t.ring_segments = ring_segments
+	return t
+
+## Ink writing lying on a surface (Label3D, MSDF pen face, shaded so lamp and window light it).
+func writing(text: String, pos: Vector3, line_mm: float, width_m: float, align := HORIZONTAL_ALIGNMENT_LEFT, parent: Node = null, color := Color("1c2230")) -> Label3D:
+	var l := Label3D.new()
+	l.text = text
+	l.font = Mats.pen_font()
+	l.font_size = 64
+	# pixel_size: one font pixel in metres so a line (≈1.25 em) is `line_mm` tall.
+	l.pixel_size = line_mm * 0.001 / (64.0 * 1.25)
+	l.width = width_m / l.pixel_size
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = align
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.line_spacing = 2.0
+	l.modulate = color
+	l.outline_size = 0
+	l.shaded = true
+	l.double_sided = false
+	l.alpha_cut = Label3D.ALPHA_CUT_OPAQUE_PREPASS
+	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	# Label3D starts a LEFT line at its origin (RIGHT ends there): shift so `pos` is the centre
+	# of the text column.
+	var shift := {HORIZONTAL_ALIGNMENT_LEFT: -0.5, HORIZONTAL_ALIGNMENT_RIGHT: 0.5}.get(align, 0.0) as float
+	l.position = pos + Vector3(width_m * shift, 0, 0)
+	l.rotation_degrees = Vector3(-90, 0, 0)
+	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gen(l, parent)
+	return l
+
+## Warm brass rim on the soft-locked prop (0 = off).
+func set_highlight(v: float) -> void:
+	for m in _toon:
+		m.set_shader_parameter("highlight", v)
+
+func set_ink_bleed(v: float) -> void:
+	for m in _toon:
+		m.set_shader_parameter("ink_bleed_amount", v)
+
+## World point the eye should look at (the prop's centre of interest).
+func focus_point() -> Vector3:
+	return global_position
+
+## Lies where the scene put it.
+func is_home() -> bool:
+	return transform.is_equal_approx(home) and get_parent() == _home_parent
+
+func put_back() -> void:
+	if _home_parent != null and get_parent() != _home_parent:
+		reparent(_home_parent, false)
+	transform = home
+	visible = true
+
+## Taken along: hidden (letter, watch go in a pocket); the lantern overrides this.
+func take() -> void:
+	taken = true
+	visible = false

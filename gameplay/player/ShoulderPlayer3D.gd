@@ -1,0 +1,465 @@
+extends CharacterBody3D
+class_name ShoulderPlayer3D
+## The detective in third person: tight over-the-shoulder exploring, with ONE Camera3D whose
+## target moves between states (route C of docs/design/desk-calibration-level.md §2):
+##   EXPLORE       shoulder cam (pivot 1.52 m, +0.42 m, arm 1.85 m, vFOV 56°); auto-tightens in
+##                 narrow halls (0.34 m / 1.35 m when side clearance < 1.8 m); F4 = 1P compare
+##                 (eye 1.62 m, vFOV 68°); hold RMB with the lantern = "raise and read" (push 0.6 m)
+##   TABLE_FOCUS   1P over the desk (38–45° down, vFOV 48°, near 0.03 m), small mouse parallax
+##   EXAMINE       the eye holds; mouse turns the held prop, wheel brings it nearer
+## Every hand-over is a 0.22–0.35 s eased blend of the same camera — never a cut, never a second
+## camera. The body hides (shadow only) in 1P states. Spring arm: sphere probe r 0.18 m, margin
+## 0.08 m, fast-in (λ 22) / slow-out (λ 5.5); below 0.65 m the body dithers out to 15 %.
+
+const Roster := preload("res://gameplay/crossing/Roster.gd")
+const Feel := preload("res://framework/level/FeelProfile.gd")
+const Stage := preload("res://framework/rendering/AcademyStage.gd")
+
+signal state_changed(state: int)
+## Mouse travel while examining (the level turns the held prop).
+signal examine_turn(relative: Vector2)
+signal examine_zoom(steps: float)
+
+enum { EXPLORE, TABLE_FOCUS, EXAMINE }
+enum { VIEW_SHOULDER, VIEW_FIRST }
+
+# ── body (1.76 m detective, 6.5 heads) ──
+const CAPSULE_RADIUS := 0.28
+const CAPSULE_HEIGHT := 1.76
+const WALK_SPEED := 1.85
+const SPRINT_SPEED := 3.4
+## 0.12 s to full pace and to a stop: short inertia for precise stops at door frames.
+const START_STOP_TIME := 0.12
+const TURN_RATE := deg_to_rad(480.0)
+
+# ── shoulder camera ──
+const PIVOT_HEIGHT := 1.52
+const SHOULDER_X := 0.42
+const ARM_LENGTH := 1.85
+const OTS_FOV := 56.0
+const TIGHT_SHOULDER_X := 0.34
+const TIGHT_ARM := 1.35
+const TIGHT_CLEARANCE := 1.8
+const ARM_PROBE_RADIUS := 0.18
+const ARM_MARGIN := 0.08
+const LAMBDA_IN := 22.0
+const LAMBDA_OUT := 5.5
+const DITHER_START := 0.65
+const DITHER_END := 0.35
+const DITHER_MIN_ALPHA := 0.15
+const SHOULDER_SWAP_TIME := 0.25
+const OTS_PITCH_MIN := deg_to_rad(-65.0)
+const OTS_PITCH_MAX := deg_to_rad(55.0)
+
+# ── first person (compare / focus) ──
+const EYE_HEIGHT := 1.62
+const FP_FOV := 68.0
+const NEAR_EXPLORE := 0.06
+const NEAR_FOCUS := 0.03
+const FAR_INDOOR := 90.0
+
+# ── focus / examine ──
+const FOCUS_IN := 0.28
+const FOCUS_OUT := 0.22
+const TABLE_FOV := 48.0
+const EXAMINE_FOV := 44.0
+const PARALLAX_YAW := deg_to_rad(26.0)
+const PARALLAX_PITCH := deg_to_rad(16.0)
+const STAND_IN := 0.25
+
+# ── lantern ──
+const LANTERN_READ_PUSH := 0.6
+const LANTERN_READ_FOV := 42.0
+const HAND_REST := Vector3(0.25, 0.80, -0.10)
+const HAND_TUCK := Vector3(0.16, 0.92, 0.05)
+const HAND_PROBE := 0.55
+
+@export_flags_3d_physics var camera_collision_mask := 1
+@export var hero_id := "detective"
+
+var state := EXPLORE
+var view := VIEW_SHOULDER
+var camera: Camera3D
+var facing: Node3D
+var visual: Node3D
+var hand: Node3D
+var held_lantern: Node3D
+var controls := true
+
+var yaw := 0.0
+var pitch := deg_to_rad(-8.0)
+var body_yaw := 0.0
+var shoulder_sign := 1.0
+var arm := ARM_LENGTH
+var tight := 0.0
+var lantern_read := 0.0
+var sprinting := false
+
+var _shoulder := 1.0
+var _char_anim: CharacterAnimator
+var _blend_from := Transform3D.IDENTITY
+var _blend_from_fov := OTS_FOV
+var _blend_t := 1.0
+var _blend_dur := FOCUS_IN
+var _focus_xform := Transform3D.IDENTITY
+var _parallax := Vector2.ZERO
+var _stand_from := Vector3.ZERO
+var _stand_to := Vector3.ZERO
+var _stand_yaw := 0.0
+var _stand_t := 1.0
+var _hand_tuck := 0.0
+var _sway := Vector2.ZERO
+var _last_velocity := Vector3.ZERO
+var _geoms: Array[GeometryInstance3D] = []
+var _fade := 1.0
+
+func _ready() -> void:
+	add_to_group(&"player")
+	add_to_group(&"env_tracked_body")
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = CAPSULE_RADIUS
+	capsule.height = CAPSULE_HEIGHT
+	shape.shape = capsule
+	shape.position.y = CAPSULE_HEIGHT * 0.5
+	add_child(shape)
+	facing = Node3D.new()
+	facing.name = "Facing"
+	add_child(facing)
+	visual = Node3D.new()
+	visual.name = "Visual"
+	visual.rotation.y = PI
+	facing.add_child(visual)
+	if Roster.attach(visual, hero_id):
+		_char_anim = visual.get_meta("character_animator", null) as CharacterAnimator
+	_collect_geoms()
+	hand = Node3D.new()
+	hand.name = "LanternHand"
+	hand.position = HAND_REST
+	facing.add_child(hand)
+	camera = Camera3D.new()
+	camera.name = "Camera3D"
+	camera.top_level = true
+	camera.near = NEAR_EXPLORE
+	camera.far = FAR_INDOOR
+	camera.fov = OTS_FOV
+	add_child(camera)
+	camera.make_current()
+	body_yaw = yaw
+	facing.rotation.y = body_yaw
+	camera.global_transform = _explore_target()
+
+func _collect_geoms() -> void:
+	_geoms.clear()
+	for n in visual.find_children("*", "GeometryInstance3D", true, false):
+		_geoms.append(n as GeometryInstance3D)
+
+# ── public API ───────────────────────────────────────────────────────────────
+
+func spawn_at(feet: Vector3, look_yaw: float) -> void:
+	global_position = feet
+	yaw = look_yaw
+	body_yaw = look_yaw
+	velocity = Vector3.ZERO
+	if is_instance_valid(facing):
+		facing.rotation.y = body_yaw
+	if is_instance_valid(camera):
+		camera.global_transform = _explore_target()
+		_blend_t = 1.0
+
+func set_view(v: int) -> void:
+	if v == view or state != EXPLORE:
+		return
+	_begin_blend(0.30)
+	view = v
+	_apply_body_visibility()
+
+func toggle_view() -> void:
+	set_view(VIEW_FIRST if view == VIEW_SHOULDER else VIEW_SHOULDER)
+
+func swap_shoulder() -> void:
+	shoulder_sign = -shoulder_sign
+
+## Fly into the desk: the body steps to `stand_feet` facing `stand_yaw` (0.25 s) while the one
+## camera eases (0.28 s cubic out) into `eye` (its basis looks at the desk).
+func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float) -> void:
+	_focus_xform = eye
+	_parallax = Vector2.ZERO
+	_stand_from = global_position
+	_stand_to = stand_feet
+	_stand_yaw = stand_yaw
+	_stand_t = 0.0
+	velocity = Vector3.ZERO
+	_begin_blend(FOCUS_IN)
+	_set_state(TABLE_FOCUS)
+
+func enter_examine() -> void:
+	if state == TABLE_FOCUS:
+		_begin_blend(0.22)
+		_set_state(EXAMINE)
+
+func leave_examine() -> void:
+	if state == EXAMINE:
+		_begin_blend(0.22)
+		_set_state(TABLE_FOCUS)
+
+func leave_focus() -> void:
+	if state == EXPLORE:
+		return
+	# Back behind the shoulder, looking where the desk eye looked.
+	yaw = body_yaw
+	pitch = deg_to_rad(-14.0)
+	_begin_blend(FOCUS_OUT)
+	_set_state(EXPLORE)
+
+## The eye in table focus / examine: where to hold an examined prop.
+func eye_transform() -> Transform3D:
+	return camera.global_transform
+
+func hold_lantern(lantern: Node3D) -> void:
+	held_lantern = lantern
+	lantern.reparent(hand, false)
+	lantern.transform = Transform3D(Basis(), Vector3(0, -0.30, 0))
+
+func is_first_person() -> bool:
+	return state != EXPLORE or view == VIEW_FIRST
+
+func snapshot() -> Dictionary:
+	return {
+		"state": ["explore", "table_focus", "examine"][state],
+		"view": "first" if view == VIEW_FIRST else "shoulder",
+		"fov": camera.fov, "near": camera.near, "far": camera.far,
+		"arm": arm, "tight": tight, "shoulder": _shoulder, "lantern_read": lantern_read,
+		"blend": _blend_t, "fade": _fade, "position": global_position,
+		"camera": camera.global_position, "hand_tuck": _hand_tuck,
+	}
+
+# ── input ────────────────────────────────────────────────────────────────────
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not controls:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		look(event.relative)
+	elif event is InputEventMouseButton and event.pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
+
+## Raw 1:1 look (no smoothing, no acceleration).
+func look(relative: Vector2) -> void:
+	match state:
+		EXPLORE:
+			yaw = wrapf(yaw - relative.x * Stage.LOOK_SENSITIVITY, -PI, PI)
+			var lo := -Stage.PITCH_LIMIT if view == VIEW_FIRST else OTS_PITCH_MIN
+			var hi := Stage.PITCH_LIMIT if view == VIEW_FIRST else OTS_PITCH_MAX
+			pitch = clampf(pitch - relative.y * Stage.LOOK_SENSITIVITY, lo, hi)
+		TABLE_FOCUS:
+			_parallax.x = clampf(_parallax.x - relative.x * Stage.LOOK_SENSITIVITY, -PARALLAX_YAW, PARALLAX_YAW)
+			_parallax.y = clampf(_parallax.y - relative.y * Stage.LOOK_SENSITIVITY, -PARALLAX_PITCH, PARALLAX_PITCH)
+		EXAMINE:
+			examine_turn.emit(relative)
+
+# ── simulation ───────────────────────────────────────────────────────────────
+
+func _physics_process(delta: float) -> void:
+	var wish := Vector3.ZERO
+	sprinting = false
+	if controls and state == EXPLORE:
+		var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		wish = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, yaw)
+		sprinting = Input.is_key_pressed(KEY_SHIFT) and not wish.is_zero_approx()
+	var speed := SPRINT_SPEED if sprinting else WALK_SPEED
+	var accel := SPRINT_SPEED / START_STOP_TIME
+	var planar := Feel.step_planar_velocity(Vector2(velocity.x, velocity.z),
+		Vector2(wish.x, wish.z) * speed, delta, is_on_floor(), accel, accel * 1.4, accel, Feel.AIR_CONTROL, false)
+	if state != EXPLORE:
+		planar = Vector2.ZERO
+	velocity.x = planar.x
+	velocity.z = planar.y
+	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+	if _stand_t < 1.0:
+		_stand_t = minf(_stand_t + delta / STAND_IN, 1.0)
+		var k := 1.0 - pow(1.0 - _stand_t, 3.0)
+		global_position = _stand_from.lerp(_stand_to, k)
+		body_yaw = lerp_angle(body_yaw, _stand_yaw, k)
+	else:
+		move_and_slide()
+	var moving := Vector2(velocity.x, velocity.z)
+	# Face the way you walk, turning at ≤ 480°/s: tight turns, no wide arcs into the walls.
+	if moving.length() > 0.15 and state == EXPLORE:
+		var want := atan2(-moving.x, -moving.y)
+		body_yaw = _turn_toward(body_yaw, want, TURN_RATE * delta)
+	elif state == EXPLORE and (lantern_read > 0.5 or view == VIEW_FIRST):
+		body_yaw = _turn_toward(body_yaw, yaw, TURN_RATE * delta)
+	facing.rotation.y = body_yaw
+	if _char_anim != null:
+		_char_anim.drive_locomotion(moving.length(), delta)
+	_update_hand(delta)
+	_last_velocity = velocity
+
+func _process(delta: float) -> void:
+	var read_target := 1.0 if (state == EXPLORE and view == VIEW_SHOULDER and held_lantern != null
+		and controls and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) else 0.0
+	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
+	_shoulder = move_toward(_shoulder, shoulder_sign, delta * 2.0 / SHOULDER_SWAP_TIME)
+	var target := _state_target(delta)
+	var target_fov := _state_fov()
+	if _blend_t < 1.0:
+		_blend_t = minf(_blend_t + delta / _blend_dur, 1.0)
+		var k := 1.0 - pow(1.0 - _blend_t, 3.0)
+		camera.global_transform = _blend_from.interpolate_with(target, k)
+		camera.fov = lerpf(_blend_from_fov, target_fov, k)
+	else:
+		camera.global_transform = target
+		camera.fov = target_fov
+	camera.near = NEAR_EXPLORE if state == EXPLORE else NEAR_FOCUS
+	_update_fade()
+
+func _state_target(delta: float) -> Transform3D:
+	match state:
+		TABLE_FOCUS:
+			return _focus_with_parallax()
+		EXAMINE:
+			return _focus_xform
+	var t := _explore_target(delta)
+	if lantern_read > 0.001 and held_lantern != null:
+		t = t.interpolate_with(_lantern_read_target(t), _ease(lantern_read))
+	return t
+
+func _state_fov() -> float:
+	match state:
+		TABLE_FOCUS: return TABLE_FOV
+		EXAMINE: return EXAMINE_FOV
+	if view == VIEW_FIRST:
+		return FP_FOV
+	return lerpf(OTS_FOV, LANTERN_READ_FOV, _ease(lantern_read))
+
+func _focus_with_parallax() -> Transform3D:
+	var b := _focus_xform.basis
+	b = Basis(Vector3.UP, _parallax.x) * b
+	b = b * Basis(Vector3.RIGHT, _parallax.y)
+	return Transform3D(b.orthonormalized(), _focus_xform.origin)
+
+## Shoulder (or first-person) camera for this frame, with spring-arm collision.
+func _explore_target(delta := 0.0) -> Transform3D:
+	var look_basis := Basis.from_euler(Vector3(pitch, yaw, 0.0))
+	if view == VIEW_FIRST:
+		return Transform3D(look_basis, global_position + Vector3.UP * EYE_HEIGHT)
+	var pivot := global_position + Vector3.UP * PIVOT_HEIGHT
+	tight = lerpf(tight, _tight_target(pivot), Feel.exp_damp(6.0, delta)) if delta > 0.0 else _tight_target(pivot)
+	var side := lerpf(SHOULDER_X, TIGHT_SHOULDER_X, tight) * _shoulder
+	var want_arm := lerpf(ARM_LENGTH, TIGHT_ARM, tight)
+	var right := look_basis.x
+	var back := look_basis.z
+	# The shoulder offset itself is swept first so it never pushes the eye into a pillar.
+	var shoulder := pivot + right * side
+	var side_free := _sweep(pivot, shoulder)
+	shoulder = pivot + (shoulder - pivot) * side_free
+	var free := _sweep(shoulder, shoulder + back * want_arm) * want_arm
+	var safe := maxf(free - ARM_MARGIN, 0.05)
+	if delta <= 0.0:
+		arm = safe
+	elif safe < arm:
+		# Fast in, and never further out than the probe allows: zero wall clipping.
+		arm = minf(lerpf(arm, safe, Feel.exp_damp(LAMBDA_IN, delta)), safe + ARM_MARGIN * 0.5)
+	else:
+		arm = lerpf(arm, safe, Feel.exp_damp(LAMBDA_OUT, delta))
+	return Transform3D(look_basis, shoulder + back * arm)
+
+func _lantern_read_target(from: Transform3D) -> Transform3D:
+	var flame: Vector3 = held_lantern.focus_point() if held_lantern.has_method("focus_point") else held_lantern.global_position
+	var dir := (flame - from.origin)
+	var dist := dir.length()
+	var eye := from.origin + dir.normalized() * minf(LANTERN_READ_PUSH, maxf(dist - 0.35, 0.0))
+	var b := Basis.looking_at(flame - eye, Vector3.UP)
+	return Transform3D(b, eye)
+
+## Fraction (0–1) of the segment a→b the camera probe can travel.
+func _sweep(a: Vector3, b: Vector3) -> float:
+	if not is_inside_tree() or a.is_equal_approx(b):
+		return 1.0
+	var q := PhysicsShapeQueryParameters3D.new()
+	var s := SphereShape3D.new()
+	s.radius = ARM_PROBE_RADIUS
+	q.shape = s
+	q.transform = Transform3D(Basis(), a)
+	q.motion = b - a
+	q.collision_mask = camera_collision_mask
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.cast_motion(q)
+	return hit[0] if not hit.is_empty() else 1.0
+
+## 1 when the hall is narrower than 1.8 m beside the pivot, 0 in rooms.
+func _tight_target(pivot: Vector3) -> float:
+	if not is_inside_tree():
+		return 0.0
+	var space := get_world_3d().direct_space_state
+	var right := Basis(Vector3.UP, yaw).x
+	var total := 0.0
+	for s in [1.0, -1.0]:
+		var q := PhysicsRayQueryParameters3D.create(pivot, pivot + right * s * TIGHT_CLEARANCE, camera_collision_mask, [get_rid()])
+		var hit := space.intersect_ray(q)
+		total += pivot.distance_to(hit.position) if not hit.is_empty() else TIGHT_CLEARANCE
+	return 1.0 if total < TIGHT_CLEARANCE else 0.0
+
+## The lantern hand tucks to the chest when a wall is within 0.55 m (light never enters the wall).
+func _update_hand(delta: float) -> void:
+	if held_lantern == null:
+		return
+	var tuck := 0.0
+	if is_inside_tree():
+		var chest := global_position + Vector3.UP * 1.0
+		var fwd := -Basis(Vector3.UP, body_yaw).z
+		var side := Basis(Vector3.UP, body_yaw).x
+		var space := get_world_3d().direct_space_state
+		for dir in [fwd, (fwd + side * 0.6).normalized(), side]:
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(chest, chest + dir * HAND_PROBE, camera_collision_mask, [get_rid()]))
+			if not hit.is_empty():
+				tuck = maxf(tuck, 1.0 - chest.distance_to(hit.position) / HAND_PROBE)
+	_hand_tuck = lerpf(_hand_tuck, clampf(tuck * 1.6, 0.0, 1.0), Feel.exp_damp(14.0, delta))
+	hand.position = HAND_REST.lerp(HAND_TUCK, _hand_tuck)
+	# A short pendulum sway from acceleration (body-local), damped.
+	var acc := (velocity - _last_velocity) / maxf(delta, 1e-4)
+	var local_acc := Basis(Vector3.UP, body_yaw).inverse() * acc
+	_sway = _sway.lerp(Vector2(local_acc.z, -local_acc.x) * 0.012, Feel.exp_damp(5.0, delta))
+	hand.rotation = Vector3(clampf(_sway.x, -0.25, 0.25), 0.0, clampf(_sway.y, -0.25, 0.25))
+
+## Below 0.65 m of arm the body dithers out (15 % at 0.35 m); 1P states keep only its shadow.
+func _update_fade() -> void:
+	var a := 1.0
+	if state == EXPLORE and view == VIEW_SHOULDER:
+		a = lerpf(DITHER_MIN_ALPHA, 1.0, clampf((arm - DITHER_END) / (DITHER_START - DITHER_END), 0.0, 1.0))
+	if absf(a - _fade) < 0.002:
+		return
+	_fade = a
+	for g in _geoms:
+		if is_instance_valid(g):
+			g.transparency = 1.0 - a
+
+func _apply_body_visibility() -> void:
+	var shadow_only := is_first_person()
+	for g in _geoms:
+		if is_instance_valid(g):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if shadow_only else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+func _set_state(s: int) -> void:
+	state = s
+	_apply_body_visibility()
+	state_changed.emit(s)
+
+func _begin_blend(duration: float) -> void:
+	_blend_from = camera.global_transform
+	_blend_from_fov = camera.fov
+	_blend_dur = duration
+	_blend_t = 0.0
+
+static func _ease(t: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	return 4.0 * t * t * t if t < 0.5 else 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0
+
+static func _turn_toward(from: float, to: float, max_step: float) -> float:
+	var d := wrapf(to - from, -PI, PI)
+	return from + clampf(d, -max_step, max_step)

@@ -97,3 +97,22 @@ toggle_interaction_ui={
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.04, 0.06, 0.07, 1)
+
+[shader_globals]
+
+look_ramp_smoothness={
+"type": "float",
+"value": 0.1
+}
+look_shadow_tint={
+"type": "color",
+"value": Color(0.105882, 0.172549, 0.290196, 1)
+}
+look_shadow_floor={
+"type": "float",
+"value": 0.065
+}
+look_specular_hard_cut={
+"type": "float",
+"value": 0.35
+}

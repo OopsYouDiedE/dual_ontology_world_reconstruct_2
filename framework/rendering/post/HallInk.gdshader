@@ -6,6 +6,12 @@ uniform sampler2D normals : hint_normal_roughness_texture, repeat_disable, filte
 uniform sampler2D opaque_scene : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 uniform float ink_radius = 1.0;
 uniform float opacity = 0.84;
+// Level looks (AcademyLook) tune these; the defaults leave the shared outline unchanged.
+uniform vec3 ink_color = vec3(0.035, 0.047, 0.064);
+// Raises the depth threshold at grazing angles: x (1 + gain (1 - N.V)^3); kills desk-top smudges.
+uniform float grazing_gain = 0.0;
+// Polished metal (roughness < ~0.22) keeps only its silhouette: crease ink x (1 - suppress).
+uniform float polish_suppress = 0.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -35,14 +41,18 @@ void fragment() {
 	float step_size = max(max(left - mid, right - mid), max(bottom - mid, top - mid));
 	float curvature = max(abs(left + right - 2.0 * mid), abs(bottom + top - 2.0 * mid));
 	float depth_scale = max(mid,0.1);
-	float silhouette = smoothstep(mix(0.0036,0.010,distance_fade),
-		mix(0.014,0.028,distance_fade), max(step_size,0.0)/depth_scale)
+	vec4 nr = texture(normals, uv);
+	vec3 n = nr.xyz * 2.0 - 1.0;
+	float ndotv = clamp(n.z / max(length(n), 1e-4), 0.0, 1.0);
+	float grazing = 1.0 + grazing_gain * pow(1.0 - ndotv, 3.0);
+	float silhouette = smoothstep(mix(0.0036,0.010,distance_fade) * grazing,
+		mix(0.014,0.028,distance_fade) * grazing, max(step_size,0.0)/depth_scale)
 		* smoothstep(mix(0.003,0.008,distance_fade), mix(0.011,0.024,distance_fade),curvature/depth_scale);
-	vec3 n = face_normal(uv);
 	float jump = max(max(length(n-face_normal(uv-x)),length(n-face_normal(uv+x))),
 		max(length(n-face_normal(uv-y)),length(n-face_normal(uv+y))));
 	float crease = smoothstep(mix(0.38, 0.67, distance_fade), mix(0.83, 1.03, distance_fade), jump)
-		* mix(0.53, 0.24, distance_fade);
+		* mix(0.53, 0.24, distance_fade)
+		* mix(1.0 - polish_suppress, 1.0, smoothstep(0.16, 0.32, nr.a));
 	// Test a softly filtered HDR neighborhood so a highlight can wrap a thin metal rib.
 	vec3 luminous = textureLod(opaque_scene, uv, 1.75).rgb;
 	float luma = dot(luminous, vec3(0.2126, 0.7152, 0.0722));
@@ -50,6 +60,6 @@ void fragment() {
 	float cover = max(silhouette * mix(1.0, 0.49, distance_fade), crease)
 		* opacity * highlight_relief * (1.0-smoothstep(22.0,37.0,mid));
 	// Multiplication leaves unmarked pixels exactly unchanged and keeps ink dark through tonemapping.
-	ALBEDO = mix(vec3(1.0), vec3(0.035,0.047,0.064), cover);
+	ALBEDO = mix(vec3(1.0), ink_color, cover);
 	ALPHA = 1.0;
 }

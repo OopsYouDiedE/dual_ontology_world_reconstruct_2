@@ -98,9 +98,12 @@ static func create_compatibility_fill_light() -> DirectionalLight3D:
 
 ## Single-call rendering contract for ALL current and future first-person levels.
 ## Applies shared Environment, MSAA/shadow tuning, CompatibilityFillLight, HallInk, and optional EssenceShiftPass.
-static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, attach_ink := true, attach_essence := false, attach_parent: Node = null) -> Dictionary:
+## `look_path`: the level's own AcademyLook (.tres) on top of the shared stage — graded
+## Environment, global material uniforms, outline tuning and the LookGradeEffect compute pass,
+## run by an AcademyLookBlender (0.4 s blends between looks). Empty = the shared look only.
+static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, attach_ink := true, attach_essence := false, attach_parent: Node = null, look_path := "") -> Dictionary:
 	var holder: Node = attach_parent if attach_parent != null else vp
-	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null}
+	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null, "look": null}
 	var env := environment()
 	if is_render_lite():
 		env.sdfgi_enabled = false
@@ -137,4 +140,26 @@ static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, 
 				shift_node.name = "EssenceShift"
 				holder.add_child(shift_node)
 			result.essence = shift_node
+	if not look_path.is_empty():
+		result.look = _mount_look(holder, world_env, env, result.ink, look_path)
 	return result
+
+static func _mount_look(holder: Node, world_env: WorldEnvironment, env: Environment, ink_node: MeshInstance3D, look_path: String) -> AcademyLookBlender:
+	var look := load(look_path) as AcademyLook
+	if look == null:
+		push_error("AcademyStage: render_look '%s' is not an AcademyLook resource" % look_path)
+		return null
+	var grade: LookGradeEffect = null
+	if world_env != null and RenderingServer.get_current_rendering_method() == &"forward_plus" and not is_render_lite():
+		grade = LookGradeEffect.new()
+		var comp := Compositor.new()
+		comp.compositor_effects = [grade]
+		world_env.compositor = comp
+	var blender := holder.get_node_or_null("AcademyLookBlender") as AcademyLookBlender
+	if blender == null:
+		blender = AcademyLookBlender.new()
+		blender.name = "AcademyLookBlender"
+		holder.add_child(blender)
+	var ink_mat: ShaderMaterial = ink_node.material_override as ShaderMaterial if ink_node != null else null
+	blender.setup(env, ink_mat, grade, look)
+	return blender

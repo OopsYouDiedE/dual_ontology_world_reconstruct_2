@@ -1,9 +1,10 @@
 @tool
 class_name PocketWatch3D
 extends DeskProp3D
-## Open-face pocket watch, hero scale (spec v2: drawn at Ø 80 mm so it reads from the shoulder
-## cam): polished warm-brass case #C89B45 Ø 80 × 21 mm, white porcelain dial with blued-steel
-## hands and baton markers, crystal above the dial, crown and bow at XII, and a 20 cm chain coiled
+## Hunter-case pocket watch, hero scale (spec v2: drawn at Ø 80 mm so it reads from the shoulder
+## cam): polished warm-brass case #C89B45 Ø 80 × 21 mm with its domed front lid hinged open at IX
+## (110°, standing beside the dial), white porcelain dial with blued-steel hands and baton markers,
+## crystal above the dial, crown and bow at XII, and a 20 cm chain of heavy round links coiled
 ## loosely round the case on the desk. Built at the true 50 mm and scaled 1.6× as one body, so
 ## every proportion stays a real watch's. Lies dial up, XII toward local −Z.
 ## Time runs from `start_time` (03:38 by default) unless `stopped` (rule 08: clocks stop together).
@@ -16,6 +17,8 @@ const DIAL_R := 0.022
 const HERO := 1.6
 ## Chain length lying on the desk (m, hero scale).
 const CHAIN_LEN := 0.20
+## The hunter lid stands open this far about its hinge at IX.
+const LID_OPEN_DEG := 110.0
 
 ## Seconds since midnight shown when the scene starts.
 @export var start_time := 3 * 3600 + 38 * 60
@@ -56,6 +59,18 @@ func _build() -> void:
 	part(cyl(0.0022, 0.0022, 0.004, 12), brass, Vector3(0, CASE_H * 0.5, -CASE_R - 0.002), Vector3(90, 0, 0), _body)
 	part(cyl(0.0036, 0.0036, 0.0045, 18), brass, Vector3(0, CASE_H * 0.5, -CASE_R - 0.0055), Vector3(90, 0, 0), _body)
 	part(torus(0.0068, 0.0085, 24, 8), brass, Vector3(0, CASE_H * 0.5, -CASE_R - 0.014), Vector3(0, 0, 0), _body)
+	# Hunter lid: a shallow brass dome hinged at IX (−X), open 110°; a hinge knuckle and the lid's
+	# lift spring catch at its free edge.
+	var hinge := gen(Node3D.new(), _body) as Node3D
+	hinge.name = "LidHinge"
+	hinge.position = Vector3(-CASE_R, CASE_H, 0)
+	hinge.rotation_degrees = Vector3(0, 0, LID_OPEN_DEG)
+	part(lathe(PackedVector2Array([Vector2(CASE_R, 0.0), Vector2(CASE_R * 0.97, 0.0016), Vector2(CASE_R * 0.8, 0.0034),
+		Vector2(CASE_R * 0.45, 0.0042), Vector2(0, 0.0044)]), 40), brass, Vector3(CASE_R, 0, 0), Vector3.ZERO, hinge)
+	part(cyl(CASE_R * 0.995, CASE_R * 0.995, 0.0007, 40), toon("brass_brushed"), Vector3(CASE_R, -0.0003, 0), Vector3.ZERO, hinge)
+	part(torus(CASE_R * 0.55, CASE_R * 0.6, 32, 4), brass, Vector3(CASE_R, 0.0038, 0), Vector3.ZERO, hinge)
+	part(cyl(0.0016, 0.0016, 0.012, 10), brass, Vector3(-CASE_R, CASE_H, 0), Vector3(90, 0, 0), _body)
+	part(box(Vector3(0.002, 0.0012, 0.003)), brass, Vector3(CASE_R * 2.0 + 0.0008, 0.0008, 0), Vector3.ZERO, hinge)
 	# Markers: batons every hour (long at the quarters), numerals XII / III / VI / IX.
 	var face_y := CASE_H - 0.0001
 	for i in 12:
@@ -82,7 +97,7 @@ func _build() -> void:
 	var bow := Vector3(0, 0.0026, -(CASE_R + 0.017) * HERO)
 	var r0 := bow.length() + 0.006
 	var a0 := atan2(bow.x, -bow.z)
-	var pitch := 0.0092
+	var pitch := 0.0108
 	var n := int(CHAIN_LEN / pitch)
 	var prev := bow
 	for i in n:
@@ -92,13 +107,14 @@ func _build() -> void:
 		var p := Vector3(sin(a) * r, 0.0026, -cos(a) * r)
 		var dir := p - prev
 		var yaw := atan2(dir.x, dir.z) if dir.length() > 1e-5 else 0.0
-		part(torus(0.0040, 0.0062, 16, 6), link_mat, p, Vector3(90 if i % 2 == 0 else 0, rad_to_deg(yaw), 0), chain, false)
+		# Heavy round links (wire Ø 3.4 mm), each turned 90° to the last.
+		part(torus(0.0040, 0.0074, 16, 8), link_mat, p, Vector3(90 if i % 2 == 0 else 0, rad_to_deg(yaw), 0), chain, false)
 		prev = p
 	part(box(Vector3(0.028, 0.0045, 0.0045)), link_mat, prev, Vector3(0, rad_to_deg(atan2(prev.x, -prev.z)), 0), chain, false)
 	# Nothing here casts a shadow (a 21 mm case this close to the lamp shows point-shadow acne
 	# on the desk); a soft contact decal seats the case instead.
 	_no_shadows(self)
-	contact_shadow(Vector2(CASE_R * 2.0 * HERO + 0.03, CASE_R * 2.0 * HERO + 0.03), 0.55)
+	contact_shadow(Vector2(CASE_R * 3.2 * HERO, CASE_R * 2.0 * HERO + 0.03), 0.55)
 	_update_hands()
 
 func _hand(length: float, width: float, y: float, mat: Material) -> Node3D:

@@ -3,13 +3,17 @@ extends SceneTree
 ## the desk kit). After building it is an ordinary authored scene: open it and drag things.
 ##   Godot --headless --path . -s levels/sandbox/build_desk_calibration.gd
 ##
-## Plan (x → east, z → south; walls 3 m, 0.2 m thick, on the lines below):
-##   study    x 0–4.8, z 0–4.2, stone-flagged   walnut writing desk 1.50 × 0.80 m, top 0.77 m,
-##            against the north wall (centre 1.5, 0.75); tall gridded window in the west wall
-##            beside it (cold 7500 K: a key light on the desk and a spill that lays the window
-##            grid on the flags), sconce on the east wall (warm, no shadow), bookshelf east
-##   corridor x 1.7–3.1, z 4.2–9.2  (1.2 m clear: the shoulder cam's tight-hall test), start at
-##            its south end facing the study door.
+## Plan (x → east, z → south; walls 0.2 m thick, on the lines below):
+##   study    x 0–6.4, z 0–5.6, a small Gothic reading room: walls rise 3.4 m to the springing
+##            of one quadripartite rib vault (crown 5.1 m), clustered piers at the corners and
+##            mid-walls carrying pointed wall arches, cracked stone flags. Walnut writing desk
+##            1.50 × 0.80 m, top 0.77 m, against the north wall (centre 1.5, 0.75); a paired
+##            lancet window (ArchBuilder gothic_lancet_bay) in the west wall beside it (cold
+##            7500 K: a key light on the desk and a spill that lays the tracery on the flags),
+##            bookcases along the east wall and the north wall's east bay, a dim warm sconce.
+##   corridor x 1.7–3.1, z 5.6–10.6 (1.2 m clear, 3 m high: the shoulder cam's tight-hall test),
+##            start at its south end facing the study door.
+## Look reference: docs/production/media/desk_calibration/reference/ (spec v2 paint-overs).
 ## Spec: docs/design/desk-calibration-level.md.
 
 const OUT := "res://levels/sandbox/desk_calibration.tscn"
@@ -25,9 +29,22 @@ const Note := preload("res://world/props/desk_kit/DeskNote3D.gd")
 const Letter := preload("res://world/props/desk_kit/DeskLetter3D.gd")
 const Lantern := preload("res://world/props/desk_kit/DeskLantern3D.gd")
 const Watch := preload("res://world/props/desk_kit/PocketWatch3D.gd")
+const Vault := preload("res://world/hall/gothic/GothicVault3D.gd")
+const Column := preload("res://world/structure/StructureColumn3D.gd")
+const Arch := preload("res://world/structure/StructureArch3D.gd")
+const LancetRecipe := preload("res://world/building/recipes/Windows/RecipeGothicLancetBay.gd")
 
 const H := 3.0
-const DESK := Vector3(1.5, 0.77, 0.75)
+const STUDY := Vector2(6.4, 5.6)
+## Study walls rise to the vault's springing; the corridor keeps a flat 3 m ceiling.
+const SPRING := 3.4
+const VAULT_RISE := 1.7
+const WINDOW_Z := 1.1
+## Window sill just above the desk top: from the desk the sill sits in frame, level with the work.
+const WINDOW_SILL := 0.84
+const EAST_DOOR_Z := 2.8
+const FOCUS_YAW_DEG := 20.0
+const DESK := Vector3(1.25, 0.77, 0.75)
 const WINDOW_BARS := 1 << 1
 const NOTE_ZH := "致醒来的人：\n\n桌上的信，替我带走。别拆。\n提灯一路点着。
 火若发白，原地站住。\n表已经上好发条。\n\n不必找我。"
@@ -66,11 +83,11 @@ func group(node_name: String, parent: Node = null) -> Node3D:
 func rect(w: float, d: float) -> PackedVector2Array:
 	return PackedVector2Array([Vector2(-w / 2, -d / 2), Vector2(w / 2, -d / 2), Vector2(w / 2, d / 2), Vector2(-w / 2, d / 2)])
 
-func wall(node_name: String, a: Vector2, b: Vector2, mat: Material, openings := []) -> Node3D:
+func wall(node_name: String, a: Vector2, b: Vector2, mat: Material, openings := [], height := H) -> Node3D:
 	var w = Wall.new()
 	w.start_point = Vector3.ZERO
 	w.end_point = Vector3(b.x - a.x, 0, b.y - a.y)
-	w.wall_height = H
+	w.wall_height = height
 	w.wall_thickness = 0.2
 	w.grid_snap = 0.0
 	w.skirting_enabled = true
@@ -81,7 +98,7 @@ func wall(node_name: String, a: Vector2, b: Vector2, mat: Material, openings := 
 	w.openings = ops
 	return put(group("Walls"), w, node_name, Vector3(a.x, 0, a.y))
 
-func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, mat: Material, ceil_mat: Material) -> void:
+func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, mat: Material, ceil_mat: Material, ceil_y := H) -> void:
 	var f = FloorZone.new()
 	f.room_id = room_id
 	f.polygon = rect(x1 - x0, z1 - z0)
@@ -94,7 +111,10 @@ func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, mat
 	c.material = ceil_mat
 	# Solid ceiling: the shoulder cam's probe must not rise through it when looking down.
 	c.use_collision = true
-	put(group("Ceilings"), c, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, H + 0.08, (z0 + z1) / 2))
+	if ceil_mat == null:
+		# Under a vault: an invisible lid just above the crown keeps the camera probe inside.
+		c.visible = false
+	put(group("Ceilings"), c, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, ceil_y + 0.08, (z0 + z1) / 2))
 
 func mesh_box(parent: Node, node_name: String, size: Vector3, pos: Vector3, mat: Material, shadows := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -141,45 +161,122 @@ func build() -> void:
 	env.environment = we
 	put(scene.get_node("Level"), env, "WorldEnvironment")
 
-	# ── shell ──
-	var plaster := RenderProfile.make_hall_finish(Color("6f7886"), 0.88, 0.06)
+	# ── shell: a small Gothic reading room ──
+	# Cool ashlar and dark slate (spec v2: a deep Prussian-blue room where the window and the
+	# lantern are the only bright things); the flags carry joints and hairline cracks drawn as ink.
+	var ashlar := RenderProfile.make_hall_finish(Color("5a6475"), 0.9, 0.07)
+	var rib := RenderProfile.make_hall_finish(Color("74808f"), 0.86, 0.05)
 	var floor_wood := RenderProfile.make_hall_finish(Color("4a3526"), 0.62, 0.08, true)
-	# Cold grey flags in the study: the window's 7500 K grid reads on stone, not on warm boards.
-	var floor_stone := RenderProfile.make_hall_finish(Color("5b616b"), 0.84, 0.12)
+	var floor_stone := RenderProfile.make_hall_finish(Color("5b6472"), 0.86, 0.10)
+	floor_stone.set_shader_parameter("flags", 1.0)
 	var ceil_mat := RenderProfile.make_hall_finish(Color("3a414d"), 0.95, 0.04)
-	floor_room("study", 0, 0, 4.8, 4.2, floor_stone, ceil_mat)
-	floor_room("corridor", 1.7, 4.2, 3.1, 9.2, floor_wood, ceil_mat)
-	wall("N_Study", Vector2(0, 0), Vector2(4.8, 0), plaster)
-	wall("W_Study", Vector2(0, 0), Vector2(0, 4.2), plaster, [[1.1, 1.2, 0.9, 2.4]])
-	wall("E_Study", Vector2(4.8, 0), Vector2(4.8, 4.2), plaster)
-	wall("S_Study", Vector2(0, 4.2), Vector2(4.8, 4.2), plaster, [[2.4, 1.2, 0.0, 2.2]])
-	wall("W_Corridor", Vector2(1.7, 4.2), Vector2(1.7, 9.2), plaster)
-	wall("E_Corridor", Vector2(3.1, 4.2), Vector2(3.1, 9.2), plaster)
-	wall("S_Corridor", Vector2(1.7, 9.2), Vector2(3.1, 9.2), plaster)
+	var panel := RenderProfile.make_hall_finish(Color("3e2a1f"), 0.6, 0.06, true)
+	floor_room("study", 0, 0, STUDY.x, STUDY.y, floor_stone, null, SPRING + VAULT_RISE)
+	floor_room("corridor", 1.7, STUDY.y, 3.1, STUDY.y + 5.0, floor_wood, ceil_mat)
+	wall("N_Study", Vector2(0, 0), Vector2(STUDY.x, 0), ashlar, [], SPRING)
+	wall("W_Study", Vector2(0, 0), Vector2(0, STUDY.y), ashlar, [[WINDOW_Z, 1.5, WINDOW_SILL, 3.2]], SPRING)
+	wall("E_Study", Vector2(STUDY.x, 0), Vector2(STUDY.x, STUDY.y), ashlar, [[EAST_DOOR_Z, 1.3, 0.0, 2.36]], SPRING)
+	wall("S_Study", Vector2(0, STUDY.y), Vector2(STUDY.x, STUDY.y), ashlar, [[2.4, 1.24, 0.0, 2.26]], SPRING)
+	wall("W_Corridor", Vector2(1.7, STUDY.y), Vector2(1.7, STUDY.y + 5.0), ashlar)
+	wall("E_Corridor", Vector2(3.1, STUDY.y), Vector2(3.1, STUDY.y + 5.0), ashlar)
+	wall("S_Corridor", Vector2(1.7, STUDY.y + 5.0), Vector2(3.1, STUDY.y + 5.0), ashlar)
+	# East passage: through a deep pointed arch into a short, cold-lit vaulted passage whose far
+	# end is another arch (the way on; the Explore_Carry shot frames it at the right).
+	var vz0 := EAST_DOOR_Z - 0.8
+	var vz1 := EAST_DOOR_Z + 0.8
+	floor_room("passage", STUDY.x, vz0, STUDY.x + 2.4, vz1, floor_stone, ceil_mat)
+	wall("N_Passage", Vector2(STUDY.x, vz0), Vector2(STUDY.x + 2.4, vz0), ashlar)
+	wall("S_Passage", Vector2(STUDY.x, vz1), Vector2(STUDY.x + 2.4, vz1), ashlar)
+	wall("E_Passage", Vector2(STUDY.x + 2.4, vz0), Vector2(STUDY.x + 2.4, vz1), ashlar)
 
-	# ── window: iron frame, faint glass, night sky behind, cold side light through it ──
+	# One quadripartite rib vault over the study (its ribs land on the corner piers).
+	var vault = Vault.new()
+	vault.size = Vector2(STUDY.x - 0.2, STUDY.y - 0.2)
+	vault.bays = 1
+	vault.spring = SPRING
+	vault.rise = VAULT_RISE
+	vault.side_webs = true
+	vault.rib_inset = 0.16
+	put(group("Gothic"), vault, "Vault", Vector3(0.1, SPRING, 0.1))
+	# Clustered piers at the corners and mid-walls; pointed wall arches between them frame the
+	# bays (the desk sits in the north-west bay, the window in the west one).
+	var piers := [Vector2(0.24, 0.24), Vector2(3.25, 0.22), Vector2(STUDY.x - 0.24, 0.24),
+		Vector2(0.22, 3.0), Vector2(0.24, STUDY.y - 0.24), Vector2(4.1, STUDY.y - 0.22),
+		Vector2(STUDY.x - 0.24, STUDY.y - 0.24)]
+	for i in piers.size():
+		var c = Column.new()
+		c.style = Column.Style.CLUSTERED
+		c.radius = 0.15
+		c.height = SPRING
+		c.base_height = 0.3
+		c.capital_height = 0.24
+		c.material = rib
+		put(group("Gothic"), c, "Pier%d" % (i + 1), Vector3(piers[i].x, 0, piers[i].y))
+	var arches := [[piers[0], piers[1]], [piers[1], piers[2]], [piers[3], piers[4]], [piers[5], piers[6]]]
+	for i in arches.size():
+		var ar = Arch.new()
+		var a0: Vector2 = arches[i][0]
+		var a1: Vector2 = arches[i][1]
+		ar.start_point = Vector3.ZERO
+		ar.end_point = Vector3(a1.x - a0.x, 0, a1.y - a0.y)
+		ar.profile = Arch.Profile.POINTED
+		ar.spring_height = 2.35
+		ar.rise = 0.85
+		ar.band = 0.16
+		ar.depth = 0.14
+		ar.jambs = false
+		ar.fill_to = 0.0
+		ar.material = rib
+		ar.collision = false
+		put(group("Gothic"), ar, "WallArch%d" % (i + 1), Vector3(a0.x, 0, a0.y))
+	# The study door: a deep pointed stone arch with jambs, its spandrels filled to the opening.
+	var door = Arch.new()
+	door.start_point = Vector3.ZERO
+	door.end_point = Vector3(1.24, 0, 0)
+	door.profile = Arch.Profile.POINTED
+	door.spring_height = 1.62
+	door.rise = 0.62
+	door.band = 0.26
+	door.depth = 0.52
+	door.jambs = true
+	door.fill_to = 2.26
+	door.material = rib
+	door.collision = false
+	put(group("Gothic"), door, "DoorArch", Vector3(1.78, 0, STUDY.y))
+	for d in [[Vector3(STUDY.x, 0, EAST_DOOR_Z - 0.65), Vector3(0, 0, 1.3), 1.66, 0.7, 0.3, 0.42],
+			[Vector3(STUDY.x + 2.4, 0, EAST_DOOR_Z - 0.55), Vector3(0, 0, 1.1), 1.5, 0.55, 0.18, 0.12]]:
+		var ea = Arch.new()
+		ea.start_point = Vector3.ZERO
+		ea.end_point = d[1]
+		ea.profile = Arch.Profile.POINTED
+		ea.spring_height = d[2]
+		ea.rise = d[3]
+		ea.band = d[4]
+		ea.depth = d[5]
+		ea.jambs = true
+		ea.fill_to = d[2] + d[3] + 0.02
+		ea.material = rib
+		ea.collision = false
+		put(group("Gothic"), ea, "EastArch" if d[5] > 0.3 else "PassageArch", d[0])
+	# Walnut wainscot on the north wall's east bay and the south wall (the bookcases stand on the
+	# east wall), 1.1 m high with a moulded rail.
+	var wainscot := [[Vector3(4.8, 0.55, 0.13), Vector3(2.6, 1.1, 0.05)], [Vector3(1.0, 0.55, STUDY.y - 0.13), Vector3(1.5, 1.1, 0.05)],
+		[Vector3(5.0, 0.55, STUDY.y - 0.13), Vector3(2.2, 1.1, 0.05)]]
+	for i in wainscot.size():
+		var pos: Vector3 = wainscot[i][0]
+		var sz: Vector3 = wainscot[i][1]
+		mesh_box(group("Wainscot"), "Panel%d" % (i + 1), sz, pos, panel)
+		mesh_box(group("Wainscot"), "Rail%d" % (i + 1), Vector3(sz.x + 0.04, 0.06, 0.09), pos + Vector3(0, 0.58, 0), panel)
+
+	# ── window: an ArchBuilder paired lancet with tracery, night sky behind, cold light ──
 	var win := group("Window")
-	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color("2b2d31")
-	iron.metallic = 0.6
-	iron.roughness = 0.55
-	# 3 × 3 panes: the spill light lays this grid on the floor.
-	# The bars sit on render layer 2: the desk key light leaves that layer out of its shadow casters
-	# (no bars across the desk top, V-01), the floor spill keeps it.
-	for i in 2:
-		(mesh_box(win, "Mullion%d" % (i + 1), Vector3(0.06, 1.5, 0.05), Vector3(0.0, 1.65, 0.9 + 0.4 * i), iron) as MeshInstance3D).layers = WINDOW_BARS
-		(mesh_box(win, "Transom%d" % (i + 1), Vector3(0.06, 0.05, 1.2), Vector3(0.0, 1.4 + 0.5 * i, 1.1), iron) as MeshInstance3D).layers = WINDOW_BARS
-	mesh_box(win, "Sill", Vector3(0.32, 0.05, 1.3), Vector3(0.06, 0.88, 1.1), RenderProfile.make_hall_finish(Color("5b4433"), 0.6, 0.06, true))
-	var glass := StandardMaterial3D.new()
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.albedo_color = Color(0.75, 0.85, 0.95, 0.10)
-	glass.roughness = 0.05
-	glass.metallic_specular = 0.9
-	mesh_box(win, "Glass", Vector3(0.01, 1.5, 1.2), Vector3(0.0, 1.65, 1.1), glass, false)
+	var lancet = LancetRecipe.new()
+	lancet.recipe_parameters = {"width": 1.9, "height": 3.25, "sill_height": WINDOW_SILL, "bay_variant": 0}
+	put(win, lancet, "LancetBay", Vector3(0.12, 0, WINDOW_Z), PI * 0.5)
 	var sky := StandardMaterial3D.new()
 	sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sky.albedo_color = Color("2e4a78")
-	mesh_box(win, "NightSky", Vector3(0.02, 4.0, 5.0), Vector3(-1.6, 1.8, 1.1), sky, false)
+	sky.albedo_color = Color("6f93c4")
+	mesh_box(win, "NightSky", Vector3(0.02, 4.0, 5.0), Vector3(-1.6, 1.8, WINDOW_Z), sky, false)
 	var spot := SpotLight3D.new()
 	spot.light_color = Color("7aa7e8")
 	spot.light_energy = 6.0
@@ -191,16 +288,18 @@ func build() -> void:
 	spot.shadow_bias = 0.03
 	spot.shadow_normal_bias = 1.0
 	spot.shadow_blur = 1.2
+	# The level puts the lancet's mullion and tracery on render layer 2 once the recipe has built:
+	# the desk key light leaves that layer out of its shadow casters (no bars on the desk, V-01).
 	spot.shadow_caster_mask = 0xFFFFF & ~WINDOW_BARS
-	put(win, spot, "WindowLight", Vector3(-2.4, 2.9, 1.0))
-	spot.basis = Basis.looking_at(DESK - Vector3(-2.4, 2.9, 1.0), Vector3.UP)
-	# Cold spill: the same 7500 K sky, wide, through the panes onto the flags. It casts shadows so
-	# the mullions and transoms draw the window grid on the floor (a spot: outside the budget of
+	put(win, spot, "WindowLight", Vector3(-2.4, 2.9, WINDOW_Z - 0.1))
+	spot.basis = Basis.looking_at(DESK - Vector3(-2.4, 2.9, WINDOW_Z - 0.1), Vector3.UP)
+	# Cold spill: the same 7500 K sky, wide, through the lancets onto the flags; it casts shadows
+	# so the mullion and the tracery draw the window on the floor (a spot: outside the budget of
 	# 3 shadowed point lights).
 	var spill := SpotLight3D.new()
 	spill.light_color = Color("8fb4ea")
-	spill.light_energy = 3.2
-	spill.spot_range = 8.0
+	spill.light_energy = 4.0
+	spill.spot_range = 9.0
 	spill.spot_angle = 40.0
 	spill.spot_angle_attenuation = 0.7
 	spill.light_specular = 0.2
@@ -208,17 +307,29 @@ func build() -> void:
 	spill.shadow_bias = 0.03
 	spill.shadow_normal_bias = 1.0
 	spill.shadow_blur = 0.6
-	put(win, spill, "WindowSpill", Vector3(-1.6, 3.0, 1.1))
-	spill.basis = Basis.looking_at(Vector3(1.9, 0, 1.7) - Vector3(-1.6, 3.0, 1.1), Vector3.UP)
+	put(win, spill, "WindowSpill", Vector3(-1.8, 3.4, WINDOW_Z))
+	spill.basis = Basis.looking_at(Vector3(2.3, 0, 2.2) - Vector3(-1.8, 3.4, WINDOW_Z), Vector3.UP)
+	var iron := StandardMaterial3D.new()
+	iron.albedo_color = Color("2b2d31")
+	iron.metallic = 0.6
+	iron.roughness = 0.55
+
+	# The passage keeps the window's cold: a dim blue fill, no shadow.
+	var cold := OmniLight3D.new()
+	cold.light_color = Color("6d8fc4")
+	cold.light_energy = 0.7
+	cold.omni_range = 3.2
+	cold.shadow_enabled = false
+	put(scene, cold, "PassageCold", Vector3(STUDY.x + 1.6, 2.4, EAST_DOOR_Z))
 
 	# ── sconce: always-on warm fill, no shadow (the lantern owns the shadow budget) ──
 	var sconce := OmniLight3D.new()
 	sconce.light_color = Color("ffd9a0")
-	sconce.light_energy = 1.0
+	sconce.light_energy = 0.45
 	sconce.omni_range = 6.5
 	sconce.omni_attenuation = 1.4
 	sconce.shadow_enabled = false
-	put(scene, sconce, "Sconce", Vector3(4.6, 2.05, 2.4))
+	put(scene, sconce, "Sconce", Vector3(5.3, 2.15, STUDY.y - 0.2), PI)
 	var globe := MeshInstance3D.new()
 	var gm := SphereMesh.new()
 	gm.radius = 0.07
@@ -236,22 +347,29 @@ func build() -> void:
 
 	# ── furniture (unified catalog) ──
 	var desk = Furniture.new()
-	desk.recipe = "dining_table"
+	# Victorian twin-pedestal writing desk (unified catalog, ArchBuilder StudyRecipes).
+	desk.recipe = "pedestal_desk"
 	# Oil-finished walnut from the unified catalog: roughness 0.65, metallic 0 (spec v2).
 	desk.preset = "walnut_matte"
 	desk.params = {"width": 1.5, "depth": 0.8, "height": 0.77}
 	desk.station_size = Vector2(1.5, 0.8)
 	desk.station_height = 0.77
 	put(group("Furniture"), desk, "Desk", Vector3(DESK.x, 0, DESK.z))
-	var shelf = Furniture.new()
-	shelf.recipe = "bookshelf"
-	shelf.params = {"width": 1.6, "bays": 2, "shelves": 4}
-	shelf.station_size = Vector2(1.6, 0.4)
-	put(group("Furniture"), shelf, "Bookshelf", Vector3(4.45, 0, 1.4), -PI * 0.5)
+	# Bookcases: two along the east wall, one in the north wall's east bay.
+	var shelves := [[Vector3(STUDY.x - 0.35, 0, 1.05), -PI * 0.5, 1.4], [Vector3(STUDY.x - 0.35, 0, 4.45), -PI * 0.5, 1.5],
+		[Vector3(4.8, 0, 0.35), 0.0, 2.2]]
+	for i in shelves.size():
+		var shelf = Furniture.new()
+		shelf.recipe = "bookshelf"
+		shelf.preset = "walnut_matte"
+		shelf.params = {"width": shelves[i][2], "bays": 2, "shelves": 5}
+		shelf.station_size = Vector2(shelves[i][2], 0.4)
+		put(group("Furniture"), shelf, "Bookshelf%d" % (i + 1), shelves[i][0], shelves[i][1])
 	var chair = Furniture.new()
-	chair.glb = "res://assets/props/academy/academy_side_chair.glb"
-	chair.preset = "walnut_varnish"
-	put(group("Furniture"), chair, "Chair", Vector3(2.62, 0, 1.05), -0.7)
+	chair.recipe = "high_back_chair"
+	chair.station_size = Vector2(0.5, 0.5)
+	# Pulled out at the desk's east end, turned toward the room (clear of the stand spot).
+	put(group("Furniture"), chair, "Chair", Vector3(2.55, 0, 1.45), -2.3)
 
 	# ── desk station: the kit at true scale, the desk's own interactable, the focus eye ──
 	var station := put(scene, Node3D.new(), "DeskStation", DESK) as Node3D
@@ -263,14 +381,27 @@ func build() -> void:
 	# Balanced triangle (spec v2, V-04): the lantern back-left rakes warm light across the paper
 	# and the watch; the sealed letter and the sheet (turned 10°) front-centre, side by side;
 	# the watch front-right in its coiled chain.
-	put(kit, note, "Note", Vector3(0.05, 0, 0.13), deg_to_rad(10.0))
+	# The sheet lies a little over the sealed envelope's right corner (spec v2 reference: natural
+	# overlap, one thing laid on another, not two cards set out side by side).
+	put(kit, note, "Note", Vector3(-0.015, 0.0045, 0.13), deg_to_rad(-9.0))
 	interactable(note, "note", "纸条", "Note", "拿起来读", "Pick up and read", "note_pick")
 	var letter = Letter.new()
-	put(kit, letter, "Letter", Vector3(-0.22, 0, 0.10), deg_to_rad(14.0))
+	put(kit, letter, "Letter", Vector3(-0.17, 0, 0.07), deg_to_rad(8.0))
 	interactable(letter, "letter", "信", "Letter", "拿起", "Pick up", "letter_pick", Vector3(0, 0.012, 0), "note_read")
 	var watch = Watch.new()
 	put(kit, watch, "Watch", Vector3(0.38, 0, 0.14), deg_to_rad(-25.0))
 	interactable(watch, "watch", "怀表", "Pocket watch", "拿起", "Pick up", "watch_pick", Vector3(0, 0.024, 0), "note_read")
+	# Set dressing (unified catalog): hardbacks and the inkwell with its quill at the back right,
+	# loose written sheets at the right edge — someone was writing here a moment ago.
+	var dressing := put(station, Node3D.new(), "Dressing") as Node3D
+	for d in [["book_stack", Vector3(0.5, 0, -0.24), 0.25, {"count": 3, "seed": 3}],
+			["inkwell_quill", Vector3(0.22, 0, -0.27), 0.4, {}],
+			["loose_papers", Vector3(0.6, 0, 0.0), -0.35, {"count": 3, "seed": 5}],
+			["book_stack", Vector3(-0.12, 0, -0.29), -0.1, {"count": 1, "seed": 11}]]:
+		var f = Furniture.new()
+		f.recipe = d[0]
+		f.params = d[3]
+		put(dressing, f, (d[0] as String).to_pascal_case() + str(dressing.get_child_count() + 1), d[1], d[2])
 	var lantern = Lantern.new()
 	put(kit, lantern, "Lantern", Vector3(-0.48, 0, -0.20), deg_to_rad(15.0))
 	interactable(lantern, "lantern", "提灯", "Lantern", "提起", "Lift", "lantern_take", Vector3(0, 0.16, 0), "note_read")
@@ -279,14 +410,16 @@ func build() -> void:
 	interactable(station, "desk", "书桌", "Writing desk", "俯身检视桌面", "Lean over the desk", "desk_focus", Vector3(0, 0.08, 0.32), "", Vector3(1.2, 1.6, 1.6))
 	station.get_node("Interactable").name = "DeskInteractable"
 	var eye := Marker3D.new()
-	# Table_Focus_1P: 0.52 m above the top, over the front edge, looking 42° down.
-	var eye_local := Vector3(0, 0.52, 0.62)
+	# Table_Focus_1P: 0.52 m above the top, over the front edge right of centre, looking 42° down
+	# and turned 20° toward the window, so the cold sill sits in the top-left corner (the light's
+	# source in frame) and the desk reads at a slant, not square-on.
+	var eye_local := Vector3(0.24, 0.52, 0.6)
 	put(station, eye, "FocusEye", eye_local)
-	eye.basis = Basis.from_euler(Vector3(deg_to_rad(-42.0), 0, 0))
+	eye.basis = Basis.from_euler(Vector3(deg_to_rad(-42.0), deg_to_rad(FOCUS_YAW_DEG), 0))
 	put(station, Marker3D.new(), "StandSpot", Vector3(0, -DESK.y, 0.74))
 
 	# ── the detective ──
-	put(scene, Player.new(), "Player", Vector3(2.4, 0, 8.6))
+	put(scene, Player.new(), "Player", Vector3(2.4, 0, STUDY.y + 4.4))
 
 	var packed := PackedScene.new()
 	var err := packed.pack(scene)

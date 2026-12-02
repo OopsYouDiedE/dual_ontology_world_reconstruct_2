@@ -450,6 +450,71 @@
         "kind": "assembly",
         "generator": "res://world/building/production/assembly/ResidentialRecipes.gd"
       }
+    },
+    {
+      "id": "RecipePedestalDesk",
+      "category": "Tables",
+      "label": "pedestal_desk",
+      "path": "res://world/building/recipes/Tables/RecipePedestalDesk.gd",
+      "parametric": true,
+      "source": "production/assembly/StudyRecipes.gd::pedestal_desk",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/StudyRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeHighBackChair",
+      "category": "Chairs",
+      "label": "high_back_chair",
+      "path": "res://world/building/recipes/Chairs/RecipeHighBackChair.gd",
+      "parametric": true,
+      "source": "production/assembly/StudyRecipes.gd::high_back_chair",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/StudyRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeBookStack",
+      "category": "Props",
+      "label": "book_stack",
+      "path": "res://world/building/recipes/Props/RecipeBookStack.gd",
+      "parametric": true,
+      "source": "production/assembly/StudyRecipes.gd::book_stack",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/StudyRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeInkwellQuill",
+      "category": "Props",
+      "label": "inkwell_quill",
+      "path": "res://world/building/recipes/Props/RecipeInkwellQuill.gd",
+      "parametric": true,
+      "source": "production/assembly/StudyRecipes.gd::inkwell_quill",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/StudyRecipes.gd"
+      }
+    },
+    {
+      "id": "RecipeLoosePapers",
+      "category": "Props",
+      "label": "loose_papers",
+      "path": "res://world/building/recipes/Props/RecipeLoosePapers.gd",
+      "parametric": true,
+      "source": "production/assembly/StudyRecipes.gd::loose_papers",
+      "mount": "ground",
+      "production": {
+        "kind": "assembly",
+        "generator": "res://world/building/production/assembly/StudyRecipes.gd"
+      }
     }
   ]
 }

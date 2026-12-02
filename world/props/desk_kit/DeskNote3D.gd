@@ -2,7 +2,7 @@
 class_name DeskNote3D
 extends DeskPaper3D
 ## The sheet left on the desk: one leaf of laid paper 170 × 240 mm (spec v2), written in
-## dark-brown ink #2A1E17 in a longhand face, warm matte (roughness 0.94, no specular). It was
+## deep sepia ink #1A110B in a longhand face, 11.5 mm lines from the top margin down, warm matte (roughness 0.94, no specular). It was
 ## folded once across the middle and opened again, so its ends lift ≈ 3 mm off the crease and one
 ## corner curls; in the hand it bows and flutters (DeskPaper3D). Writing's top toward local −Z;
 ## the eye reads it from +Z.
@@ -18,8 +18,10 @@ const MARGIN := Vector2(160.0 / 1024.0, 0.15)
 	set(v): text_zh = v; if _built: _rebuild()
 @export_multiline var text_en := "":
 	set(v): text_en = v; if _built: _rebuild()
-## Line height of the hand (mm). 8.7 mm (1.4 × 11 pt longhand): reads at 0.34 m in 1080p.
-@export_range(3.0, 12.0, 0.1) var line_mm := 8.7
+## Line height of the hand (mm). 11.5 mm: a full, easy hand that fills the leaf from the top
+## margin down (the reference paint-over), read at 0.34 m.
+@export_range(3.0, 14.0, 0.1) var line_mm := 11.5
+const INK := Color("1a110b")
 
 var paper: ShaderMaterial
 
@@ -42,7 +44,7 @@ func _build() -> void:
 	paper.set_shader_parameter("fold_lift", 0.025)
 	paper.set_shader_parameter("curl", 0.0035)
 	sheet(SIZE, paper, Vector3(0, 0.0004, 0))
-	set_ink(paper, ink_texture(SIZE, text(), line_mm, MARGIN))
+	set_ink(paper, ink_texture(SIZE, text(), line_mm, MARGIN, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP), INK)
 
 func focus_point() -> Vector3:
 	return global_transform * Vector3(0, 0.002, 0)

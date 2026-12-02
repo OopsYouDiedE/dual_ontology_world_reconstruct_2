@@ -16,6 +16,7 @@ class_name DeskCalibrationLevel
 ## F6 pale flame (rule 04 sample) · F7 Riso pulse · F2 blueprint.
 
 const Overlay := preload("res://framework/ui/ExamineOverlay.gd")
+const RenderProfile := preload("res://framework/rendering/AcademyRenderProfile.gd")
 const LOOK_BASELINE := "res://framework/rendering/looks/desk_baseline.tres"
 const LOOK_DECO := "res://framework/rendering/looks/desk_deco.tres"
 const LOOK_RISO := "res://framework/rendering/looks/desk_riso_pulse.tres"
@@ -152,8 +153,29 @@ func _setup() -> void:
 	if get_viewport().positional_shadow_atlas_size >= 4096:
 		get_viewport().positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
 		get_viewport().positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
+	_dress_window()
 	_on_player_state(player.state)
 	_hint_explore()
+
+## The lancet bay is an ArchBuilder recipe that builds its geometry when it enters the tree, in
+## the recipe palette. Re-dress it in the room's toon ashlar (so it inks and grades like the
+## walls) and put it on render layer 2, which the desk key light leaves out of its shadow
+## casters (no tracery bars across the desk, V-01); the floor spill still draws it on the flags.
+const WINDOW_LAYER := 1 << 1
+func _dress_window() -> void:
+	var bay := root.get_node_or_null("Window/LancetBay")
+	if bay == null:
+		return
+	var stone := RenderProfile.make_hall_finish(Color("7d8796"), 0.86, 0.05)
+	var frame := RenderProfile.make_hall_finish(Color("8e98a6"), 0.8, 0.04)
+	for mi in bay.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		m.layers = WINDOW_LAYER
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i)
+			if mat is BaseMaterial3D and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			m.set_surface_override_material(i, frame if "Frame" in m.name or "Shaft" in m.name or "Mould" in m.name or "Cornice" in m.name else stone)
 
 func get_level_camera() -> Camera3D:
 	return player.camera if is_instance_valid(player) else super.get_level_camera()

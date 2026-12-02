@@ -1,12 +1,14 @@
 @tool
 class_name DeskLantern3D
 extends DeskProp3D
-## Hand kerosene lantern at true scale (0.32 m to the top of the bail, foot Ø 0.15 m): brushed
-## brass #B88D44 foot and oil font, warm blown-glass chimney in four guard wires, cap, bail ring.
+## Cold-blast hurricane lantern (c. 1900) at true scale, 0.32 m to the top of the bail ring, foot
+## Ø 0.15 m: a squat brushed-brass #B88D44 oil font with its wick knob, a bulging blown-glass globe
+## in a wire guard (four meridians and two crossing wires), the twin side air tubes arcing over
+## into the canopy, a domed cap and the iron bail with its ring.
 ## The one dynamic-shadow point light of the room is its flame (docs §3.2): 2400 K amber #FFBA66,
 ## 1.65, range 6.5 m, specular 0.28, bias 0.04 / normal 1.8, breathing 0.8 Hz + 2.3 Hz within
 ## ±7 %. Pale (rule 04): 8800 K #BFE5FF, 1.05, nearly still (0.15 Hz). The body casts no shadow at
-## all (cap, chimney, wires, foot); a soft contact decal seats it on the desk instead.
+## all (cap, globe, wires, tubes, foot); a soft contact decal seats it on the desk instead.
 ## The flame is drawn 1.6× life size so its colour and lean read at shoulder distance.
 
 signal lit_changed(lit: bool)
@@ -48,20 +50,54 @@ func true_size() -> Vector3:
 
 func _build() -> void:
 	var brass := toon("brass_brushed")
-	part(cyl(0.068, FOOT_R, 0.020, 40), brass, Vector3(0, 0.010, 0))      # foot Ø 150 mm
-	part(cyl(0.058, 0.066, 0.046, 40), brass, Vector3(0, 0.043, 0))       # oil font
-	part(cyl(0.014, 0.019, 0.016), brass, Vector3(0, 0.074, 0))           # burner
-	part(cyl(0.050, 0.050, 0.006, 40), brass, Vector3(0, 0.085, 0))       # gallery
-	_glass = Mats.chimney_glass()
-	part(cyl(0.040, 0.045, 0.136, 40), _glass, Vector3(0, 0.156, 0), Vector3.ZERO, null, false)
 	var iron := toon("iron")
+	# Font: squat, wide-shouldered oil tank on the Ø 150 mm foot.
+	part(lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.066, 0), Vector2(0.074, 0.006), Vector2(0.075, 0.018),
+		Vector2(0.071, 0.033), Vector2(0.059, 0.046), Vector2(0.041, 0.054), Vector2(0.03, 0.058), Vector2(0, 0.058)]), 40), brass)
+	part(cyl(0.029, 0.031, 0.013, 28), brass, Vector3(0, 0.064, 0))                          # burner collar
+	part(torus(0.036, 0.042, 32, 6), brass, Vector3(0, 0.071, 0))                             # globe gallery
+	# Wick-raiser knob on the burner's side.
+	part(cyl(0.0035, 0.0035, 0.016, 10), brass, Vector3(0.036, 0.064, 0), Vector3(0, 0, 90))
+	part(cyl(0.011, 0.011, 0.005, 16), brass, Vector3(0.046, 0.064, 0), Vector3(0, 0, 90))
+	# Globe: blown glass, bulging to Ø 116 mm.
+	_glass = Mats.chimney_glass()
+	var globe := PackedVector2Array([Vector2(0.032, 0.072), Vector2(0.045, 0.086), Vector2(0.055, 0.108), Vector2(0.058, 0.134),
+		Vector2(0.053, 0.163), Vector2(0.04, 0.188), Vector2(0.029, 0.2)])
+	part(lathe(globe, 40), _glass, Vector3.ZERO, Vector3.ZERO, null, false)
+	# Wire guard: four meridians 6 mm off the glass, two wires crossing round it in an X.
 	for i in 4:
 		var ang := TAU * (float(i) + 0.5) / 4.0
-		part(cyl(0.0024, 0.0024, 0.140, 6), iron, Vector3(cos(ang) * 0.052, 0.156, sin(ang) * 0.052))
-	part(cyl(0.024, 0.054, 0.032), brass, Vector3(0, 0.240, 0))           # cap
-	part(cyl(0.012, 0.014, 0.018, 12), brass, Vector3(0, 0.265, 0))       # vent
-	part(torus(0.054, 0.059, 32, 8), iron, Vector3(0, 0.268, 0), Vector3(90, 0, 0))   # bail
-	part(torus(0.0065, 0.009, 16, 6), brass, Vector3(0, 0.311, 0), Vector3(90, 0, 0)) # ring
+		var pts := PackedVector3Array()
+		for g in globe:
+			pts.append(Vector3(cos(ang) * (g.x + 0.006), g.y, sin(ang) * (g.x + 0.006)))
+		part(tube(pts, 0.0016, 6), iron, Vector3.ZERO, Vector3.ZERO)
+	for dir in [-1.0, 1.0]:
+		var pts := PackedVector3Array()
+		for k in 17:
+			var t := float(k) / 16.0
+			var y := lerpf(0.09, 0.185, t)
+			var r := _globe_r(globe, y) + 0.0065
+			var ang: float = 0.6 + dir * PI * 0.9 * t
+			pts.append(Vector3(cos(ang) * r, y, sin(ang) * r))
+		part(tube(pts, 0.0015, 6), iron, Vector3.ZERO, Vector3.ZERO)
+	# Canopy and domed cap with its vent.
+	part(lathe(PackedVector2Array([Vector2(0, 0.198), Vector2(0.034, 0.198), Vector2(0.046, 0.206), Vector2(0.05, 0.216),
+		Vector2(0.043, 0.231), Vector2(0.03, 0.242), Vector2(0.02, 0.25), Vector2(0, 0.252)]), 32), brass)
+	part(cyl(0.011, 0.014, 0.014, 14), brass, Vector3(0, 0.259, 0))
+	# Twin side air tubes: up from the font's shoulder, arcing over into the canopy (cold blast).
+	for side in [-1.0, 1.0]:
+		var pts := PackedVector3Array()
+		for q in [Vector2(0.067, 0.036), Vector2(0.07, 0.08), Vector2(0.071, 0.16), Vector2(0.07, 0.2),
+				Vector2(0.065, 0.222), Vector2(0.054, 0.238), Vector2(0.04, 0.246)]:
+			pts.append(Vector3(side * q.x, q.y, 0))
+		part(tube(pts, 0.0058, 10), brass, Vector3.ZERO, Vector3.ZERO)
+	# Iron bail over the top, pivoting on the air tubes, and its carrying ring.
+	var bail := PackedVector3Array()
+	for k in 25:
+		var th := PI * float(k) / 24.0
+		bail.append(Vector3(cos(th) * 0.077, 0.2 + sin(th) * 0.111, 0))
+	part(tube(bail, 0.0021, 6), iron, Vector3.ZERO, Vector3.ZERO)
+	part(torus(0.0065, 0.009, 16, 6), brass, Vector3(0, 0.311, 0), Vector3(90, 0, 0))
 	# Flame: outer teardrop + hot core; stylised 1.6× so colour/lean read from the shoulder cam.
 	_flame = gen(Node3D.new()) as Node3D
 	_flame.position = Vector3(0, FLAME_Y - 0.03, 0)
@@ -108,6 +144,12 @@ func _process(delta: float) -> void:
 		breathe = 0.045 * sin(TAU * 0.8 * _t) + 0.025 * sin(TAU * 2.3 * _t + 1.3)
 	light.light_energy = energy() * (1.0 + breathe)
 	_outer.scale.y = 0.028 * FLAME_SCALE * (1.0 + breathe * 1.6)
+
+static func _globe_r(profile: PackedVector2Array, y: float) -> float:
+	for i in profile.size() - 1:
+		if y <= profile[i + 1].y:
+			return lerpf(profile[i].x, profile[i + 1].x, inverse_lerp(profile[i].y, profile[i + 1].y, y))
+	return profile[profile.size() - 1].x
 
 func energy() -> float:
 	return (1.05 if pale else base_energy) if lit else 0.0

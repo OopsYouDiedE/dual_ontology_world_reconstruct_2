@@ -47,6 +47,12 @@ const RECIPE_CATALOG := {
 	"crates": {"recipe": "Props/Crates", "preset": "oak_aged"},
 	"floor_lamp": {"recipe": "Lighting/FloorLamp", "preset": "brass_antique"},
 	"potted_plant": {"recipe": "Props/PottedPlant", "preset": "walnut_varnish"},
+	# Gothic study (desk calibration room): oil-finished walnut, library leathers.
+	"pedestal_desk": {"recipe": "Tables/PedestalDesk", "preset": "walnut_matte"},
+	"high_back_chair": {"recipe": "Chairs/HighBackChair", "preset": "walnut_matte"},
+	"book_stack": {"recipe": "Props/BookStack", "preset": "walnut_matte"},
+	"inkwell_quill": {"recipe": "Props/InkwellQuill", "preset": "slate_honed"},
+	"loose_papers": {"recipe": "Props/LoosePapers", "preset": "linen_cream"},
 }
 
 static var _mat_cache: Dictionary = {}
@@ -161,6 +167,16 @@ static func material(preset: String) -> StandardMaterial3D:
 			m.emission_enabled = true
 			m.emission = Color("ffcf80")
 			m.emission_energy_multiplier = 0.22
+		"leather_navy":
+			m.albedo_color = Color("26324a")
+			m.metallic = 0.02
+			m.roughness = 0.58
+			m.metallic_specular = 0.42
+		"leather_tan":
+			m.albedo_color = Color("7a5532")
+			m.metallic = 0.02
+			m.roughness = 0.6
+			m.metallic_specular = 0.42
 		"slate_honed":
 			m.albedo_color = Color("1f242b")
 			m.metallic = 0.04
@@ -178,6 +194,10 @@ static func refine_furniture_materials(root: Node, default_preset: String = "wal
 	if root == null:
 		return
 	var book_palette := ["leather_oxblood", "wool_baize", "walnut_varnish", "slate_honed"]
+	# The oiled-walnut study keeps its library in one register (oxblood, navy, tan, walnut):
+	# no baize-green spines next to the warm desk.
+	if default_preset == "walnut_matte":
+		book_palette = ["leather_oxblood", "leather_navy", "leather_tan", "walnut_matte", "leather_navy"]
 	var book_idx := 0
 	for child in root.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D

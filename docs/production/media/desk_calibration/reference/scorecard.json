@@ -1,0 +1,47 @@
+{
+ "total": 60.578,
+ "shots": {
+  "explore_ots": 12.623,
+  "table_focus": 11.071,
+  "item_examine": 13.302,
+  "explore_carry": 23.582
+ },
+ "measures": {
+  "explore_ots": {
+   "value": 0.219,
+   "contrast": 0.0955,
+   "saturation": 0.341,
+   "warm": 0.0463,
+   "cold": 0.4928,
+   "black": 0.0868,
+   "ink": 0.0192
+  },
+  "table_focus": {
+   "value": 0.3639,
+   "contrast": 0.1898,
+   "saturation": 0.3449,
+   "warm": 0.4784,
+   "cold": 0.0144,
+   "black": 0.0007,
+   "ink": 0.0052
+  },
+  "item_examine": {
+   "value": 0.4528,
+   "contrast": 0.26,
+   "saturation": 0.3051,
+   "warm": 0.4064,
+   "cold": 0.0161,
+   "black": 0.0208,
+   "ink": 0.0041
+  },
+  "explore_carry": {
+   "value": 0.2318,
+   "contrast": 0.0621,
+   "saturation": 0.2574,
+   "warm": 0.0212,
+   "cold": 0.4671,
+   "black": 0.0093,
+   "ink": 0.0146
+  }
+ }
+}

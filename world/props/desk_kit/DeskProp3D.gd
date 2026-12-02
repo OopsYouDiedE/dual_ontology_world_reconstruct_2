@@ -88,6 +88,62 @@ static func cyl(r_top: float, r_bottom: float, h: float, segments := 32) -> Cyli
 	c.rings = 1
 	return c
 
+## Surface of revolution about +Y (Godot's clockwise front faces, normals outward): `profile` is (radius, height) from bottom to top; radius 0 closes.
+static func lathe(profile: PackedVector2Array, segments := 32) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(0)
+	for i in profile.size() - 1:
+		var a := profile[i]
+		var b := profile[i + 1]
+		for k in segments:
+			var t0 := TAU * float(k) / float(segments)
+			var t1 := TAU * float(k + 1) / float(segments)
+			var p00 := Vector3(cos(t0) * a.x, a.y, sin(t0) * a.x)
+			var p01 := Vector3(cos(t1) * a.x, a.y, sin(t1) * a.x)
+			var p10 := Vector3(cos(t0) * b.x, b.y, sin(t0) * b.x)
+			var p11 := Vector3(cos(t1) * b.x, b.y, sin(t1) * b.x)
+			for v in [p00, p11, p10, p00, p01, p11]:
+				st.add_vertex(v)
+	st.generate_normals()
+	return st.commit()
+
+## A round wire / tube along `points` (radius `r`), capped at both ends.
+static func tube(points: PackedVector3Array, r: float, sides := 8) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings: Array[PackedVector3Array] = []
+	var prev_side := Vector3.ZERO
+	for i in points.size():
+		var t := (points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]).normalized()
+		var ref := Vector3.UP if absf(t.y) < 0.9 else Vector3.RIGHT
+		var side := t.cross(ref).normalized()
+		if prev_side != Vector3.ZERO and prev_side.dot(side) < 0.0:
+			side = -side
+		prev_side = side
+		var up := side.cross(t).normalized()
+		var ring := PackedVector3Array()
+		for k in sides:
+			var ang := TAU * float(k) / float(sides)
+			ring.append(points[i] + (side * cos(ang) + up * sin(ang)) * r)
+		rings.append(ring)
+	for i in rings.size() - 1:
+		for k in sides:
+			var k1 := (k + 1) % sides
+			for v in [rings[i][k], rings[i + 1][k1], rings[i + 1][k], rings[i][k], rings[i][k1], rings[i + 1][k1]]:
+				st.add_vertex(v)
+	for e in [[0, true], [rings.size() - 1, false]]:
+		var ring: PackedVector3Array = rings[e[0]]
+		var c := points[e[0]]
+		for k in sides:
+			var k1 := (k + 1) % sides
+			if e[1]:
+				st.add_vertex(c); st.add_vertex(ring[k]); st.add_vertex(ring[k1])
+			else:
+				st.add_vertex(c); st.add_vertex(ring[k1]); st.add_vertex(ring[k])
+	st.generate_normals()
+	return st.commit()
+
 static func torus(inner: float, outer: float, rings := 24, ring_segments := 10) -> TorusMesh:
 	var t := TorusMesh.new()
 	t.inner_radius = inner

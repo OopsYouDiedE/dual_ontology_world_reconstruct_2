@@ -42,3 +42,22 @@
 ### 分区缝合与固定套装遮挡
 
 新衣物重做时使用 [Blender 分区缝合与遮挡烘焙](../../tools/character_pipeline/README.md#分区缝合与内层遮挡烘焙blender)。衣身和袖管先独立绑骨，接缝只焊对应边；素体/内搭仅将经过各姿势覆盖检查的面列入裁切预览。工具已通过 Blender 几何夹具测试，正式四人的分片与覆盖包络需逐件制备、实机验收，再替换当前 GLB。
+
+### 成衣重拓扑参考：真实纸样与原始网格
+
+袖窿设计使用两类可核查的资料：
+
+- **真实裁缝纸样：** W. D. F. Vincent 的 [《Vincent’s Systems of Cutting》，Overcoats 章](https://en.wikisource.org/wiki/Page:Vincent%27s_systems_of_cutting_all_kinds_of_tailor-made_garments.djvu/145)。扫描页 146–147 对照真实人体定位前后袖窿；[扫描页 151](https://en.wikisource.org/wiki/Page:Vincent%27s_systems_of_cutting_all_kinds_of_tailor-made_garments.djvu/151) 对照普通大衣袖（图 250）。用纸样确定各片连接关系、肘部转向和腋下余量；尺寸重新取自项目本人的骨架和体型。
+- **可直接看布线的网格：** [MakeHuman 官方 CC0 系统包](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)。已打开原始 OBJ，查看 `male_casualsuit05` 夹克、`male_elegantsuit01` 西装外套、`male_worksuit01` 工作装、`male_casualsuit06` 贴身短袖、`female_elegantsuit01` 女装上衣和 `female_casualsuit01` 女装短袖。前三种主要看袖根、袖筒与肘部，后几种用于比较窄腋窝和短袖收口。源 OBJ 保留四边面，参考图和下载物放 `.runtime/wardrobe_references/`，没有导入正式关卡。下载的 CharacterCreator 长外套是夹克加程序下摆的衍生样件，不作为历史版型依据。
+- **可核对缝线关系的数据：** [ETH GarmentCode 的上衣装配代码](https://github.com/maria-korosteleva/GarmentCode/blob/d449629979028123a5c4dc9e732a2ec19b7fce31/assets/garment_programs/bodice.py#L265-L291) 配合 [实际裁片 JSON](https://github.com/maria-korosteleva/GarmentCode/blob/d449629979028123a5c4dc9e732a2ec19b7fce31/assets/Patterns/shirt_mean_specification.json)：前后衣身分别开出袖窿曲线，合起来与袖山连接；袖管另有自己的纵向缝线。上衣示例用于校对连接关系，大衣造型以裁缝纸样为准。
+
+**侦探实机复盘。** 提灯姿势下，原版腰侧受到了前臂权重；一条腋腰附近的边从约 32 mm 拉到 100 mm。上一版沿合批网格切开大三角后，露出了袖根和腰侧的断边。该预览可以作为对照，不作为下一版的袖窿底网。四边面是便于重拓扑和编辑的源数据；游戏 GLB 的三角化本身并非故障，关键是腋下的边线要围绕正确的袖窿，衣身顶点不能跨到前臂的蒙皮区。
+
+| 角色 | 下一版的实际裁片/网格边界 |
+|---|---|
+| 侦探 | 前身、后身及侧片接成闭合袖窿；每只袖做上袖与下袖，中间按肘部弯曲布线。领口、门襟、袋盖和长下摆保留原造型；里层马甲保留独立。 |
+| 霍铎 | 工装外套按前后片和袖管做，卷袖是独立的翻折边环，外套和背带裤/胸兜分别绑定。 |
+| 雀儿 | 参照女装上衣的袖根做窄袖窿；裙摆、袖内层和围巾各自维护，不靠整体外扩腾空间。 |
+| 卢西安 | 合体外套建立独立的闭合袖窿；披肩单独从肩部附着，外套、腰带和披肩使用彼此独立的权重和遮挡条件。 |
+
+侦探先做一件样衣：从项目角色骨架上重建**闭合袖窿和完整的袖管**，并把小臂权重隔离在袖管；以实机垂臂、提灯、拾物、行走的正/斜侧/背面检查。不允许在腋下出现非设计开边、残片或腰侧被袖口牵动。样衣通过再套用同样的检验给其余三人；内层遮挡烘焙在外套结构通过后执行。

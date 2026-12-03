@@ -38,3 +38,7 @@
 | `mpfb_face_fit.py` | 先在 Blender 4.2 + MPFB 2.0.18 中导出基础人体和 176 个脸型滑杆（`blender -b --python tools/character_pipeline/mpfb_face_fit.py -- export --gender 1.0 --out .runtime/mpfb/base_male.npz`，女性用 `--gender 0.0` 输出 `base_female.npz`），再用 `python -I tools/character_pipeline/mpfb_face_fit.py fit` 为四位主角求解滑杆权重；配方与对比图写到 `.runtime/mpfb_fit/<角色>/` |
 
 拟合以主角的唇缝开口定位嘴部，用同一检测器找鼻尖、内眼角和下巴，然后迭代"匹配主角皮肤 → 有界最小二乘求滑杆 → 更新相似变换"。结果仅供评估，尚未接入运行时。
+
+### 分区缝合与固定套装遮挡
+
+新衣物重做时使用 [Blender 分区缝合与遮挡烘焙](../../tools/character_pipeline/README.md#分区缝合与内层遮挡烘焙blender)。衣身和袖管先独立绑骨，接缝只焊对应边；素体/内搭仅将经过各姿势覆盖检查的面列入裁切预览。工具已通过 Blender 几何夹具测试，正式四人的分片与覆盖包络需逐件制备、实机验收，再替换当前 GLB。

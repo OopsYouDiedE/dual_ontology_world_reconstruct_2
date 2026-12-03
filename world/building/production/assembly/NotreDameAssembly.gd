@@ -91,10 +91,10 @@ static func build_cathedral_structure() -> Node3D:
 	_spawn(idx, "RecipeCathedralKingsGallery", "GalleryOfKings",
 		Vector3(-65.6, 20.0, 0.0), -PI * 0.5,
 		{"width": 43.5, "height": 4.6, "depth": 2.6, "statue_count": 28, "has_balustrade": true}, west)
-	# West Rose Window (existing GothicRecipes piece, 9.6 m diameter at Y = 26.5 m)
-	_spawn(idx, "RecipeGothicRoseWindow", "WestRoseWindow",
-		Vector3(-66.0, 26.5, 0.61), -PI * 0.5,
-		{"width": 12.0, "height": 12.5, "sill_height": 1.2, "radius": 4.8, "spokes": 12}, west)
+	# West Rose Window Tier (4 continuous buttresses, 9.6m upright Rose, twin lancets & flank walls)
+	_spawn(idx, "RecipeCathedralWestRoseTier", "WestRoseTier",
+		Vector3(-65.6, 24.6, 0.0), -PI * 0.5,
+		{"width": 43.5, "tier_height": 15.0, "rose_radius": 4.8, "flank_depth": 12.0}, west)
 	# Grand Gallery & Chimera Parapet (Y = 39.5 -> 45.0 m)
 	_spawn(idx, "RecipeCathedralGrandGallery", "GrandGallery",
 		Vector3(-65.6, 39.5, 0.0), -PI * 0.5,

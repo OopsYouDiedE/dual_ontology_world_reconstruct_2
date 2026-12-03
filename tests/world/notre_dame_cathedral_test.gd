@@ -9,6 +9,7 @@ const SCENE_PATH := "res://levels/_shared/structures/notre_dame_cathedral.tscn"
 const EXPECTED_IDS := [
 	"RecipeCathedralPortalBay",
 	"RecipeCathedralKingsGallery",
+	"RecipeCathedralWestRoseTier",
 	"RecipeCathedralGrandGallery",
 	"RecipeCathedralBellTower",
 	"RecipeCathedralNaveBay",

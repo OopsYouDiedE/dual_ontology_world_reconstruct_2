@@ -648,6 +648,18 @@
         "kind": "rule",
         "generator": "res://world/building/production/rule/CathedralRecipes.gd"
       }
+    },
+    {
+      "id": "RecipeCathedralWestRoseTier",
+      "category": "Cathedral",
+      "label": "Cathedral West Rose Tier & Buttresses",
+      "path": "res://world/building/recipes/Cathedral/RecipeCathedralWestRoseTier.gd",
+      "parametric": true,
+      "mount": "wall",
+      "production": {
+        "kind": "rule",
+        "generator": "res://world/building/production/rule/CathedralRecipes.gd"
+      }
     }
   ]
 }

@@ -52,3 +52,36 @@ blender -b --factory-startup --python-exit-code 1 --python tests/world/wardrobe_
 ```
 
 默认输出缝合后的副本和 `wardrobe_occluded` 面属性，检查这个属性选中的面在引擎姿势下是否完全藏住。独立验证包络后，才将 `reviewed_envelope` 设为 `true` 并加 `--apply` 写出一个新的 `.blend`。缝合应早于姿势修形；带形态键的内层保持预览，裁切需走单独的形态键保留流程。对正式四人分别审核并记录裁片、保护边界与姿势；既有合批 GLB 不作为可自动猜测裁缝边界的打版源。
+
+### 开场四人：重拓扑、UV 和 Toon 试衣
+
+四套正式外观载于 `assets/characters/heroes`，通过同一套 `ProductionCast` 加载。整合时保留原有骨架、动画、脸和道具；烘焙工具只替换审核过的旧衣片，不为了盖住内层而全局放大，也不自动删掉可能暴露的身体面。
+
+| 角色 | 重画的衣物结构与 UV |
+| --- | --- |
+| 侦探 | 石板蓝长大衣：闭合袖窿、上下袖片、翻领、袋盖、袖口和中后衩。袖山和衣身共享缝合边；旧里衫、裤子、背带和挎包仍沿用。 |
+| 霍铎 | 工作罩衣、卷袖、胸兜、吊带、工作裤和靴子的裁片各自布线，烘焙车缝线迹。 |
+| 雀儿 | 橄榄色外衣、内裙和酒红围巾分层布线，分别展开袖片、裙片和围巾流苏。 |
+| 卢西安 | 梅色长外衣加单肩披衣，后背与手臂的活动边分开，保留乐器与腰带；调整了袖窿方向及上臂权重。 |
+
+新衣料图集保留原有色系，使用分片染色、斜纹或微纤维与缝线。`Wardrobe_` 材质走 `WardrobeCloth.gdshader`：关闭镜面高光，使用平滑的二阶 Toon 明暗分面与视角轮廓压暗；物理灯距衰减连续，灯具、眼睛和原配件材质仍由普通人物材质处理。
+
+从项目根目录重烘焙（NumPy；`.runtime/` 不提交）：
+
+```powershell
+python tools/character_pipeline/stage_wardrobe_atlas.py baseline .runtime/wardrobe_stage/baseline
+$ref = '.runtime/wardrobe_stage/baseline'
+python tools/character_pipeline/bake_detective_coat.py "$ref/detective.glb" .runtime/wardrobe_review/detective.glb --mesh-report .runtime/wardrobe_review/detective-mesh.npz --pattern-obj .runtime/wardrobe_review/detective-pattern.obj
+python tools/character_pipeline/bake_hale_workwear.py "$ref/hale.glb" .runtime/wardrobe_hale/hale-workwear.glb
+python tools/character_pipeline/bake_quer_outfit.py --source "$ref/quer.glb" --output .runtime/wardrobe_quer/quer_wardrobe.glb
+python tools/character_pipeline/bake_lucian_outfit.py "$ref/lucian.glb" .runtime/wardrobe_lucian/lucian-armhole-fix.glb
+python tests/world/detective_coat_bake_test.py
+```
+
+`stage_wardrobe_atlas.py pack ORIGINAL CANDIDATE .runtime/wardrobe_stage` 生成待安装 GLB 并将新图集放入其相对的 `wardrobe/`，让正式资产保持既有目录和加载路径。先用 Forward+ 验证肩、肘、领口、裙摆和披肩的实际动作，再替换正式文件及图集。
+
+```powershell
+Godot --path . --rendering-method forward_plus --script res://tools/capture/review_wardrobe.gd -- detective res://assets/characters/heroes/detective.glb --original res://.runtime/wardrobe_stage/baseline/detective.glb
+```
+
+试衣窗口的 `Space` 切换原版和重做版，`A / D` 环绕，`1` 站姿、`2` 步行、`3` 互动、`4` 侦探实际提灯姿势，`L` 开关灯光。把角色 ID 和两个 GLB 路径一起替换可查看其他三位。末尾加 `--capture` 批量保存正面、斜侧和背面的关键动作帧。关卡验收入口是 `app/Run.tscn`（开场）和远征正式场景。

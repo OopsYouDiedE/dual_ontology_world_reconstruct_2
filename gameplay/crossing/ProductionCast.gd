@@ -2,6 +2,7 @@ extends RefCounted
 ## Production cast: Mixamo 52-bone story heroes (assets/characters/heroes/*.glb) with clean retargeted
 ## UAL mocap clips, unified CharacterAnimator, and CastDielectric Toon. Residents have no body model yet.
 const FINISH := preload("res://framework/rendering/actors/CastDielectric.gdshader")
+const CLOTH := preload("res://framework/rendering/actors/WardrobeCloth.gdshader")
 const Animator := preload("res://gameplay/crossing/CharacterAnimator.gd")
 static var _materials := {}
 
@@ -46,15 +47,18 @@ static func _apply_finish(body: Node3D, key: String) -> void:
 			if stock == null: continue
 			if not finishes.has(stock):
 				var is_eye := stock.resource_name.ends_with("_Eye") or mesh.name.contains("Eye")
+				var is_cloth := stock.resource_name.begins_with("Wardrobe_")
 				var mat := ShaderMaterial.new()
-				mat.shader = FINISH
+				mat.shader = CLOTH if is_cloth else FINISH
 				mat.set_shader_parameter("toon_on", true)
-				mat.set_shader_parameter("toon_strength", 0.35 if is_eye else 0.86)
-				mat.set_shader_parameter("eye_wet_on", is_eye)
-				var color := stock.albedo_color
-				mat.set_shader_parameter("base_color", color)
-				mat.set_shader_parameter("surface_roughness", stock.roughness)
+				mat.set_shader_parameter("toon_strength", 0.91 if is_cloth else (0.35 if is_eye else 0.86))
+				mat.set_shader_parameter("base_color", stock.albedo_color)
 				mat.set_shader_parameter("double_sided", stock.cull_mode == BaseMaterial3D.CULL_DISABLED)
+				if is_cloth:
+					mat.set_shader_parameter("two_tone", true)
+				else:
+					mat.set_shader_parameter("eye_wet_on", is_eye)
+					mat.set_shader_parameter("surface_roughness", stock.roughness)
 				if stock.albedo_texture: mat.set_shader_parameter("base_texture", stock.albedo_texture)
 				finishes[stock] = mat
 			mesh.set_surface_override_material(i, finishes[stock])

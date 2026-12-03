@@ -80,7 +80,13 @@ func _fitted_heroes_animate() -> bool:
 		var skeleton := holder.get_meta("skeleton") as Skeleton3D
 		var player := holder.get_meta("animation_player") as AnimationPlayer
 		var thigh := _find_thigh_bone(skeleton)
-		var ok: bool = thigh >= 0 and skeleton.get_bone_count() == 52 and holder.get_meta("model_source") == (Body.HERO_DIR % id)
+		var cloth := false
+		for mesh: MeshInstance3D in holder.find_children("*", "MeshInstance3D", true, false):
+			for surface in mesh.mesh.get_surface_count():
+				var active := mesh.get_active_material(surface) as ShaderMaterial
+				if active != null and active.shader == Body.CLOTH:
+					cloth = cloth or (active.get_shader_parameter("toon_on") and active.get_shader_parameter("two_tone") and active.get_shader_parameter("base_texture") != null)
+		var ok: bool = cloth and thigh >= 0 and skeleton.get_bone_count() == 52 and holder.get_meta("model_source") == (Body.HERO_DIR % id)
 		for clip: StringName in OUTFIT_CLIPS:
 			if not player.has_animation(clip):
 				ok = false
@@ -113,7 +119,7 @@ func run() -> void:
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mesh.mesh.get_surface_count():
 			var mat := mesh.get_active_material(i) as ShaderMaterial
-			if not mat or mat.shader != Body.FINISH or not mat.get_shader_parameter("toon_on"):
+			if not mat or mat.shader not in [Body.FINISH, Body.CLOTH] or not mat.get_shader_parameter("toon_on"):
 				printerr("Missing shared Toon finish: ", mesh.name, " surface ", i); quit(1); return
 			count += 1
 	if count == 0:

@@ -4,22 +4,26 @@
 
 [resource]
 script = ExtResource("1_look")
-ramp_smoothness = 0.1
+ramp_smoothness = 0.035
 shadow_tint = Color(0.105882, 0.172549, 0.290196, 1)
 shadow_floor = 0.065
 specular_hard_cut = 0.35
-outline_strength = 0.72
-outline_color = Color(0.0941176, 0.141176, 0.2, 1)
-outline_grazing_gain = 5.5
+outline_strength = 0.78
+outline_color = Color(0.075, 0.11, 0.16, 1)
+outline_grazing_gain = 1.8
 outline_polish_suppress = 0.82
-outline_fine_detail_mm = 6.0
+outline_fine_detail_mm = 2.0
 wpa_band_weight = 0.25
 deco_radial_vignette = 0.12
 deco_gold_boost = 1.0
 riso_duotone_mix = 0.0
 riso_misregister_px = 0.0
 riso_halftone_alpha = 0.0
-ambient_color = Color(0.117647, 0.196078, 0.290196, 1)
-ambient_energy = 0.55
-ambient_floor = 0.13
-exposure = 1.15
+ambient_color = Color(0.11, 0.19, 0.30, 1)
+ambient_energy = 0.52
+ambient_floor = 0.11
+exposure = 1.12
+glow_threshold = 1.05
+glow_intensity = 0.45
+glow_blend_mode = 1
+sdfgi_energy = 0.42

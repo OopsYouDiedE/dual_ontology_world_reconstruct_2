@@ -20,6 +20,8 @@ SCENE public_hall_after 公共大厅 · 首次出征归来 | Public Hall · Afte
 CLOCK 05:10 10
 SCENE wake_room 值夜休息室 · 开局 | Night Watch Room · Opening
 CLOCK 03:38 10
+SCENE north_wing 北翼初探 · 第一章 | North Wing · Chapter 1
+CLOCK 03:45 10
 
 # ═══ 说话人 ═════════════════════════════════════════════════════════════════
 SPEAKER opening_hint 操作提示 | Control hint
@@ -32,12 +34,19 @@ VAR opening.letter_held bool false 已收下信件
 VAR opening.exit_ready bool false 信、怀表和提灯都已收下，门可以打开
 VAR opening.room_locked bool false 宿主确认玩家离室，门已合拢并上锁
 VAR opening.route_stage num 0 0..2 走廊进度：1 文具过道 · 2 值夜廊
+VAR opening.rules_shared bool false 已把八条守则抄本递给霍铎读完
+VAR opening.side_door_latched bool false 亲手扣紧 G-01S 侧门铜闩
+VAR opening.g02_entered bool false 已踏入 G-02 无风库房
+VAR opening.g02_cleared bool false 已完成首次异常（自救或霍铎出手按灯）
+VAR opening.g03_crisis bool false 与霍铎协同拉开配重导致气管爆裂与雾涌
+VAR opening.g03_hale_stopped bool false 已阻拦慌乱中试图穿过自开侧门的霍铎
 
 OBJECT player 主角 | Protagonist
 VAR player.awake_s num 0 宿主：交还控制后的自由活动秒数
 VAR player.walk_s num 0 宿主：累计行走秒数
 VAR player.left_wing bool false 宿主：走出了西侧廊屏风
 VAR player.in_nave bool false 宿主：此刻站在中殿
+VAR player.from_wake_room bool false 宿主：由序章 G-03 冲入公共大厅（避免失忆重演）
 VAR player.amnesia bool false 意识到醒前记忆空白
 VAR player.woozy bool false 察觉走路发飘发晃
 VAR player.not_kidnapped bool false 已排除绑架
@@ -103,8 +112,31 @@ TRIGGER interact opening_hale_lantern 向廊下的人提灯示意
 TRIGGER interact opening_hale_voice 在交谈距离轻声招呼
 TRIGGER interact opening_hale_lead 请霍铎带到廊牌
 TRIGGER interact opening_hale_hold 请霍铎留在壁灯下
+TRIGGER interact opening_share_note 把八条守则抄本递给霍铎共读
+TRIGGER interact shut_side_door 亲手推合 G-01S 侧门并扣上铜闩
 TRIGGER interact opening_gallery_plate 亲眼核对 G-01 廊牌
 TRIGGER event opening_hale_at_plate 两人在 G-01 汇合
+TRIGGER event opening_g02_pocket 进入 G-02 无风气囊区
+TRIGGER interact opening_g02_douse_self 玩家自己按 R 熄灯通过 G-02
+TRIGGER event opening_g02_hale_save 霍铎按 shared rule 04 出手按熄玩家提灯
+TRIGGER interact g03_joint_release 与霍铎协同拉开 G-03 配重释放销
+TRIGGER event g03_hale_panic_mistake 霍铎在慌乱中遗忘 07 企图穿过自开的 G-01S
+TRIGGER interact g03_hale_stop 玩家喊停慌乱中的霍铎
+TRIGGER interact g03_bypass_wheel 扳动绕行栈道终点手轮撑开公共大厅南闸
+TRIGGER event n01_enter 踏入 N-01 北翼门廊
+TRIGGER event n01_foghorn N-01 海侧窗外传出远海汽笛声震
+TRIGGER interact n01_drift_sweep 用工具将湿咸信件拨离主通道
+TRIGGER event n02_cavity_open 取走重物后桌面空腔出现抽吸
+TRIGGER event n02_ink_bleed 异常区强行翻看笔记推演
+TRIGGER event n02_shadow_mistake 霍铎斜前方出现无主黑影且起意转头
+TRIGGER interact n02_shadow_stop 玩家及时喊停无主黑影盲区中的霍铎
+TRIGGER interact n02_floodgate_shut 在 N-02 泵阀间合上外海防水铁门
+TRIGGER event n03_loop_detected 发现连续走廊一模一样
+TRIGGER event n03_loop_escape 原路退回 N-02 并找到侧旁通道
+TRIGGER event n03_clock_stop_pair 连续走过两间停在同一刻度的钟室
+TRIGGER event n03_clock_watch_mistake 霍铎临近整点下意识想掏表
+TRIGGER interact n03_clock_watch_stop 玩家出手按住霍铎怀表
+TRIGGER interact n03_duty_complete N-03 归档总册并打开东宿舍门
 TRIGGER event wake 睁眼坐起（开场 2.5 秒后交还控制）
 TRIGGER event scene_loaded 场景载入完成
 TRIGGER event timing_success 三拍均掐准
@@ -323,8 +355,78 @@ EN G-01, Night Gallery. Remember that number. The hall is ahead.
 CUE opening_hale_at_plate
 ON event opening_hale_at_plate
 BY hale
-ZH G-01。我也看见了。走，一起进大厅。
-EN G-01. I see it too. Let's go into the hall together.
+ZH G-01。我也看见了。记住，刚才那扇带弹簧铜闩的侧门绝不该自己弹开——往东边的无风库房走吧。
+EN G-01. I see it too. Keep in mind that brass-latched side door must never spring open by itself—head east toward the windless storeroom.
+
+CUE opening_share_note_hale
+ON interact opening_share_note
+WHEN opening.room_locked AND not opening.rules_shared
+DO opening.rules_shared = true
+BY hale
+ZH 八条？连背面也有……雾过鞋面上高处、无风灯发白要熄、铜门闩不会自开、双停钟别看怀表。行，我都记下了。
+EN Eight rules—four more on the back... mist above shoes means go high, douse a pale still flame, latches never open by themselves, and don't check a watch between two stopped clocks. Got it—I've memorized them.
+
+CUE opening_shut_side_door
+ON interact shut_side_door
+WHEN not opening.side_door_latched
+DO opening.side_door_latched = true
+BY thought
+ZH 门闩弹回槽底，咔嚓咬死了。带防风弹簧，绝不会自己弹开。
+EN The bolt snapped home into the strike plate. Sprung against draughts—it won't swing open on its own.
+
+CUE opening_g02_entered
+ON event opening_g02_pocket
+WHEN not opening.g02_entered
+DO opening.g02_entered = true
+BY thought
+ZH 四面都没窗，半点风也没有……我手里提灯的火苗怎么变白还歪向一边？
+EN No windows, not a breath of air... why did my lantern flame turn pale and lean sideways?
+
+CUE opening_g02_douse_self
+ON interact opening_g02_douse_self
+WHEN not opening.g02_cleared
+DO opening.g02_cleared = true
+BY hale
+ZH 对，按住盖熄就对了！纸上第四条真没写虚。走，站直慢退过去。
+EN Right—smothering it was the call! That fourth rule on your sheet isn't a joke. Stay upright and ease on through.
+
+CUE opening_g02_hale_save
+ON event opening_g02_hale_save
+WHEN not opening.g02_cleared
+DO opening.g02_cleared = true
+BY hale
+ZH 别盯着看也别调灯芯！——按你纸上写的那样，先盖熄再缓步走过去。
+EN Don't stare and don't crank the wick! —Just like your sheet said, smother it first and walk out steady.
+
+CUE opening_g03_crisis_start
+ON interact g03_joint_release
+WHEN not opening.g03_crisis
+DO opening.g03_crisis = true
+BY hale
+ZH 链子断了！雾管炸开了——雾漫上鞋面了，南门在倒合！快上二楼高台！
+EN The chain snapped! A pipe blew out—mist is rising over our shoes and that south gate is swinging shut! Get up to the upper gallery!
+
+CUE opening_g03_hale_panic_mistake
+ON event g03_hale_panic_mistake
+WHEN opening.g03_crisis AND not opening.g03_hale_stopped
+BY hale
+ZH 没时间绕远栈道了！这扇侧门刚才本来就没闩好吧？从这儿直接近道穿过——
+EN No time for the outer catwalk! That side door must've never caught properly—it's shorter right through here—
+
+CUE opening_g03_hale_stop
+ON interact g03_hale_stop
+WHEN opening.g03_crisis AND not opening.g03_hale_stopped
+DO opening.g03_hale_stopped = true
+BY hale
+ZH ……门是自己弹开的，里面还有个东西站着。谢了——刚才一急脑子全乱了。走栈道扳总轮！
+EN ...That door opened by itself, and something's standing inside. Thanks—panic wiped my head clean. Take the catwalk wheel!
+
+CUE opening_g03_bypass_wheel
+ON interact g03_bypass_wheel
+WHEN opening.g03_crisis AND opening.g03_hale_stopped
+BY hale
+ZH 门撑开了！先滚进去——把那层白雾死死挡在门外！
+EN Gate's wedged up! Roll through now—shut that mist outside!
 
 IN public_hall
 # ── 二、序幕：苏醒与异常体感 ────────────────────────────────────────────────
@@ -369,9 +471,17 @@ NOTE 东侧廊尽头的回报：走到这里不白走一趟
 ZH 长桌上碗碟摆得整整齐齐，炉膛里还有余烬……可这一侧也一个人都没有。
 EN Bowls laid out neatly on the long table, embers still in the hearth... and not a soul on this side either.
 
+CUE neighbor_warm_after_prologue
+ON gaze neighbor_bed | interact neighbor_bed
+WHEN player.from_wake_room
+PRIORITY 1
+BY thought
+ZH 床毯被匆忙掀开着，柜里还留着几卷备用绷带和一盒火柴——凌晨三点后这里的值守人员曾经集体撤离过。
+EN Blankets thrown back in a hurry, spare bandages and matches left in the cabinet—the watch crew evacuated from here after 03:00.
+
 CUE neighbor_warm
 ON interact neighbor_bed
-WHEN not hale.met
+WHEN not hale.met AND not player.from_wake_room
 BY thought
 DO neighbor_bed.touched = true
 ZH 隔壁那张床的毯子掀开了，手背碰上去还有一点余温。有人刚起不久。
@@ -379,7 +489,7 @@ EN The blanket on the next cot is thrown back, and it's still a little warm agai
 
 CUE neighbor_was_hale
 ON gaze neighbor_bed | interact neighbor_bed
-WHEN hale.met
+WHEN hale.met AND not player.from_wake_room
 BY thought
 ZH 原来刚才睡在隔壁的是他。醒得比我早几分钟。
 EN So he was the one sleeping in the next cot. He woke a few minutes before me.
@@ -1084,6 +1194,93 @@ CUE after_rules
 ON interact rules
 REPEAT
 CALL open_handbook
+
+# ═══════════════════════════════════════════════════════════════════════════
+IN north_wing
+
+CUE n01_enter_cue
+ON event n01_enter
+BY hale
+ZH 门牌是 N-01。记住这里的牌子——要是前面的走廊长得丝毫不差，立刻退回这里。
+EN Plaque says N-01. Remember the number—if the next corridor looks identical to the last one, back straight out here.
+
+CUE n01_foghorn_cue
+ON event n01_foghorn
+BY hale
+ZH ……刚才海上响了一声闷笛。我先把百叶拉低一点，总觉得外窗亮得晃眼。
+EN ...Dull foghorn out on the water. I'll pull the shutter down a touch—that outer glass feels too glaring.
+
+CUE n01_drift_sweep_cue
+ON interact n01_drift_sweep
+BY hale
+ZH 纸角全是潮咸的盐渍，邮戳还是昨天——先用铜尺拨出主路，别随身揣进主楼。
+EN Nothing but damp salt stains on the paper, and yesterday's postmark—knock it clear of the passage with a brass rule, don't carry it back to the hall.
+
+CUE n02_cavity_open_cue
+ON event n02_cavity_open
+BY thought
+ZH 空出来的桌角好像在往里抽气、连灰尘都在往那个空位偏……得找个差不多大重量的东西填回去。
+EN Air's warping over the empty spot on the table, drawing dust inward... I need something the same heft to fill the space.
+
+CUE n02_ink_bleed_cue
+ON event n02_ink_bleed
+BY thought
+ZH 字迹在纸上自己洇开了……耳边全是尖鸣。先合上本子，这里只记不推演！
+EN The ink is bleeding across the page... ears ringing. Snap the notebook shut—only copy here, don't work it out!
+
+CUE n02_shadow_mistake_cue
+ON event n02_shadow_mistake
+BY hale
+ZH ……那道墙角是谁？怎么多出一道影子？我去转过头瞄一眼——
+EN ...Who's round that corner? Since when is there another shadow? Let me glance back—
+
+CUE n02_shadow_stop_cue
+ON interact n02_shadow_stop
+BY hale
+ZH ……不回头、不停步。好，盯着前面那盏常明壁灯走过去。
+EN ...Eyes forward, keep the pace. Right—walk straight past that wall lamp ahead.
+
+CUE n02_floodgate_shut_cue
+ON interact n02_floodgate_shut
+BY hale
+ZH 外海的防水重闸压下来了！下面门廊的白雾散了大半——往里看，旁边的侧门竟震得自己敞开了，咱们走检修梯绕过去。
+EN That outer sea bulkhead slammed right down! Half the floor mist below is already clearing—and look, that side door bounced open by itself. Take the maintenance ladder around it.
+
+CUE n03_loop_detected_cue
+ON event n03_loop_detected
+BY thought
+ZH 又是一样的拱肋、一样的壁灯高度……我们一直在绕圈！别往前走了，沿着原路退回 N-02。
+EN Same arches, same sconce height... we're looping! Don't go forward—back straight out toward N-02.
+
+CUE n03_loop_escape_cue
+ON event n03_loop_escape
+BY thought
+ZH 退回挂着 N-02 牌子的门框旁，侧面竟然露出了一扇检修暗门。
+EN Back at the N-02 doorway—a maintenance side door opens just beside the frame.
+
+CUE n03_clock_stop_pair_cue
+ON event n03_clock_stop_pair
+BY thought
+ZH 两间屋子的挂钟都停在三点四十七分，屋里一点走表声都没有……绝对不能再核对自己的怀表。
+EN Both corridor clocks stopped at 03:47, not a tick in the air... whatever happens, do not check my own pocket watch.
+
+CUE n03_clock_watch_mistake_cue
+ON event n03_clock_watch_mistake
+BY hale
+ZH 钟楼正要响！得赶在鸣钟前摸清时间……我看看我那块怀表还有几分钟——
+EN Clock tower's winding up! Gotta know how many minutes before the stroke—let me check my watch—
+
+CUE n03_clock_watch_stop_cue
+ON interact n03_clock_watch_stop
+BY hale
+ZH 差点忘了双停钟不能对表！快——先紧贴着那边那堵实心承重墙站稳，等这一轮敲钟过去！
+EN Nearly forgot not to touch my watch between two stopped clocks! Quick—brace against that solid bearing wall until the strokes pass!
+
+CUE n03_duty_complete_cue
+ON interact n03_duty_complete
+BY hale
+ZH 母钟走动了，北翼总控释放杆也拉了下来，大厅东西偏翼的总门应该全解开了——先去打开东宿舍隔离门救大家回大厅！
+EN The master clock's ticking, and the portal release lever is down—the East and West doors in the Hall should both unlock now. Open the east dorm gate and get everyone back!
 """
 
 static var _book: StoryBook

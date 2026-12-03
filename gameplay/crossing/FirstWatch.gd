@@ -16,6 +16,7 @@ const UiStyle := preload("res://framework/ui/UiTheme.gd")
 const Hud := preload("WatchHud.gd")
 const Storage := preload("WatchStorage.gd")
 const FirstExpedition := preload("res://levels/expedition_01/Sortie.tscn")
+const NorthWingScene := preload("res://levels/chapter1/chapter1_north_wing.tscn")
 const HallOpening := preload("HallOpeningSequence.gd")
 const WakeRoom := preload("res://levels/chapter1/wake_room.tscn")
 const HallStory := preload("HallStoryDriver.gd")
@@ -133,10 +134,6 @@ var _scroll: ScrollContainer
 var _entry: LineEdit
 
 func _ready() -> void:
-	if "--lang=en" in OS.get_cmdline_user_args():
-		R18n.set_locale("en")
-	else:
-		R18n.set_locale("zh")
 	_no_save = "--no-rule-save" in OS.get_cmdline_user_args()
 	_storage = Storage.new(_no_save)
 	margins = _storage.load_margins()
@@ -699,6 +696,11 @@ func _set_hall_active(active: bool) -> void:
 	if is_instance_valid(_hud):
 		_hud.set_sortie_mode(not active)
 
+func _expedition_target() -> Node:
+	if not is_instance_valid(first_sortie):
+		return null
+	return first_sortie.get_node("Level") if first_sortie.has_node("Level") else first_sortie
+
 func _depart_first() -> void:
 	_close()
 	if _pendulum_measuring:
@@ -728,14 +730,20 @@ func _depart_first() -> void:
 		"lamp_held": bool(_story.var_of("lamp.held")) if _story.active else true,
 		"hale_trust": float(_story.var_of("hale.trust")) if _story.active else 0.0,
 	}
-	first_sortie = FirstExpedition.instantiate()
-	if first_sortie.has_method("apply_hall_context"):
-		first_sortie.apply_hall_context(hall_context)
-	first_sortie.returned.connect(_return_first, CONNECT_DEFERRED)
+	var use_legacy := "--legacy-expedition" in OS.get_cmdline_user_args()
+	first_sortie = (FirstExpedition if use_legacy else NorthWingScene).instantiate()
+	var target := _expedition_target()
+	if target != null and target.has_method("apply_hall_context"):
+		target.apply_hall_context(hall_context)
+	if target != null and target.has_signal("returned"):
+		target.returned.connect(_return_first, CONNECT_DEFERRED)
 	add_child(first_sortie)
 
-func _return_first() -> void:
-	first_sortie.queue_free()
+func _return_first(_summary: Dictionary = {}) -> void:
+	if is_instance_valid(first_sortie):
+		if first_sortie.get_parent() == self:
+			remove_child(first_sortie)
+		first_sortie.queue_free()
 	first_sortie = null
 	first_returned = true
 	_story.stop()
@@ -942,7 +950,7 @@ func mcp_observe() -> Dictionary:
 		state["seed"] = run_seed
 		return state
 	if is_instance_valid(first_sortie):
-		return first_sortie.mcp_observe()
+		return _expedition_target().mcp_observe()
 	var opening_active: bool = is_instance_valid(_opening) and bool(_opening.active)
 	var buttons := _hud.visible_buttons(not modal.is_empty()) if (is_instance_valid(_hud) and not opening_active) else []
 	var r := _room()
@@ -1016,16 +1024,22 @@ func _begin_story() -> void:
 	_story.begin("public_hall_after" if first_returned else "public_hall", _story_points(anchors))
 	if not _wake_handoff.is_empty():
 		var fields := {"letter_held": "opening.letter_held", "watch_held": "watch.held",
-			"lamp_held": "lamp.held", "hale_met": "hale.met", "rules_read": "rules.read"}
+			"lamp_held": "lamp.held", "hale_met": "hale.met", "rules_read": "rules.read",
+			"rules_shared": "opening.rules_shared", "side_door_latched": "opening.side_door_latched",
+			"g02_cleared": "opening.g02_cleared", "g03_crisis": "opening.g03_crisis",
+			"player_stopped_hale": "opening.g03_hale_stopped"}
 		for source: String in fields:
 			_story.engine.set_var(fields[source], bool(_wake_handoff.get(source, false)))
 		_story.engine.set_var("rules.held", bool(_wake_handoff.get("letter_held", false)))
 		_story.engine.set_var("hale.named", bool(_wake_handoff.get("hale_met", false)))
+		if _wake_handoff.has("hale_trust"):
+			_story.engine.set_var("hale.trust", clampf(float(_wake_handoff.get("hale_trust", 0)), -1.0, 1.0))
 		_story.engine.set_clock(float(_wake_handoff.get("clock_minutes", _story.engine.state.clock_minutes)))
+		_story.engine.set_var("player.from_wake_room", bool(_wake_handoff.get("from_wake_room", true)))
 		_story.engine.set_var("player.amnesia", true)
 		_story.engine.set_var("player.left_wing", true)
 		_story.engine.state.fired["wake_where"] = true
-		_props_held.merge({"watch": true, "lamp": true}, true)
+		_props_held.merge({"watch": true, "lamp": true, "rules": true}, true)
 		_sync_story_props()
 	_timing_taps.clear()
 	_pendulum_measuring = false

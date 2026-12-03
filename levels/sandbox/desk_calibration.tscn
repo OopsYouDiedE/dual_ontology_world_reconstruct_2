@@ -290,21 +290,21 @@ roughness = 0.55
 [sub_resource type="BoxMesh" id="BoxMesh_kh7us"]
 size = Vector3(0.12, 0.03, 0.03)
 
-[node name="DeskCalibration" type="Node3D" unique_id=1260931489]
+[node name="DeskCalibration" type="Node3D" unique_id=255263618]
 script = ExtResource("1_hbqqy")
 template_id = "desk_calibration"
 room_label = "Desk Calibration Room"
 lot_size = 12
 
-[node name="Level" type="Node3D" parent="." unique_id=1307114679]
+[node name="Level" type="Node3D" parent="." unique_id=1241726268]
 script = ExtResource("2_dvvle")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1513790783]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1945046631]
 environment = SubResource("Environment_hccgs")
 
-[node name="Floors" type="Node3D" parent="." unique_id=1404897724]
+[node name="Floors" type="Node3D" parent="." unique_id=1007218740]
 
-[node name="Floor_study" type="Node3D" parent="Floors" unique_id=951595044]
+[node name="Floor_study" type="Node3D" parent="Floors" unique_id=1848650850]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, 2.8)
 script = ExtResource("3_yp5wm")
 room_id = "study"
@@ -313,7 +313,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_rhbhm")
 
-[node name="Floor_corridor" type="Node3D" parent="Floors" unique_id=314611637]
+[node name="Floor_corridor" type="Node3D" parent="Floors" unique_id=1860937027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 8.1)
 script = ExtResource("3_yp5wm")
 room_id = "corridor"
@@ -322,7 +322,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_y77rt")
 
-[node name="Floor_passage" type="Node3D" parent="Floors" unique_id=1193330292]
+[node name="Floor_passage" type="Node3D" parent="Floors" unique_id=1518905801]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0, 2.8)
 script = ExtResource("3_yp5wm")
 room_id = "passage"
@@ -331,29 +331,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_rhbhm")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=593386295]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1999350072]
 
-[node name="Ceiling_study" type="CSGBox3D" parent="Ceilings" unique_id=140726304]
+[node name="Ceiling_study" type="CSGBox3D" parent="Ceilings" unique_id=1296432013]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 5.18, 2.8)
 visible = false
 use_collision = true
 size = Vector3(6.4, 0.16, 5.6)
 
-[node name="Ceiling_corridor" type="CSGBox3D" parent="Ceilings" unique_id=1981143481]
+[node name="Ceiling_corridor" type="CSGBox3D" parent="Ceilings" unique_id=1698427291]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.08, 8.1)
 use_collision = true
 size = Vector3(1.4, 0.16, 5)
 material = SubResource("ShaderMaterial_cooe6")
 
-[node name="Ceiling_passage" type="CSGBox3D" parent="Ceilings" unique_id=1298566637]
+[node name="Ceiling_passage" type="CSGBox3D" parent="Ceilings" unique_id=1922713649]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 3.08, 2.8)
 use_collision = true
 size = Vector3(2.4, 0.16, 1.6)
 material = SubResource("ShaderMaterial_cooe6")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1892639141]
+[node name="Walls" type="Node3D" parent="." unique_id=940634556]
 
-[node name="N_Study" type="Node3D" parent="Walls" unique_id=1504277645]
+[node name="N_Study" type="Node3D" parent="Walls" unique_id=764197022]
 script = ExtResource("10_uwiwy")
 end_point = Vector3(6.5, 0, 0)
 wall_height = 3.4
@@ -361,7 +361,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="W_Study" type="Node3D" parent="Walls" unique_id=1153351455]
+[node name="W_Study" type="Node3D" parent="Walls" unique_id=1965649284]
 script = ExtResource("10_uwiwy")
 end_point = Vector3(0, 0, 5.5)
 wall_height = 3.4
@@ -370,12 +370,12 @@ grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 openings = Array[Dictionary]([{
 "bottom": 0.84,
-"from": 0.3500000000000001,
-"to": 1.85,
-"top": 3.2
+"from": 0.15000000000000013,
+"to": 2.05,
+"top": 3.25
 }])
 
-[node name="E_Study" type="Node3D" parent="Walls" unique_id=380022347]
+[node name="E_Study" type="Node3D" parent="Walls" unique_id=1746919162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 0)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(0, 0, 5.5)
@@ -390,7 +390,7 @@ openings = Array[Dictionary]([{
 "top": 2.36
 }])
 
-[node name="S_Study" type="Node3D" parent="Walls" unique_id=2092579640]
+[node name="S_Study" type="Node3D" parent="Walls" unique_id=1289643112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(6.5, 0, 0)
@@ -405,7 +405,7 @@ openings = Array[Dictionary]([{
 "top": 2.26
 }])
 
-[node name="W_Corridor" type="Node3D" parent="Walls" unique_id=1502537227]
+[node name="W_Corridor" type="Node3D" parent="Walls" unique_id=656312792]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, 5.6)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(0, 0, 5)
@@ -413,7 +413,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="E_Corridor" type="Node3D" parent="Walls" unique_id=933094868]
+[node name="E_Corridor" type="Node3D" parent="Walls" unique_id=1507373474]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0, 5.6)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(0, 0, 5)
@@ -421,7 +421,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="S_Corridor" type="Node3D" parent="Walls" unique_id=1510819687]
+[node name="S_Corridor" type="Node3D" parent="Walls" unique_id=1033642384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, 10.6)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(1.5, 0, 0)
@@ -429,7 +429,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="N_Passage" type="Node3D" parent="Walls" unique_id=1113534086]
+[node name="N_Passage" type="Node3D" parent="Walls" unique_id=1449217550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 2)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(2.5, 0, 0)
@@ -437,7 +437,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="S_Passage" type="Node3D" parent="Walls" unique_id=330640780]
+[node name="S_Passage" type="Node3D" parent="Walls" unique_id=1158630015]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 3.6)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(2.5, 0, 0)
@@ -445,7 +445,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="E_Passage" type="Node3D" parent="Walls" unique_id=1794505528]
+[node name="E_Passage" type="Node3D" parent="Walls" unique_id=119652685]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, 2)
 script = ExtResource("10_uwiwy")
 end_point = Vector3(0, 0, 1.5)
@@ -453,9 +453,9 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ol7j6")
 
-[node name="Gothic" type="Node3D" parent="." unique_id=1010816961]
+[node name="Gothic" type="Node3D" parent="." unique_id=2033385311]
 
-[node name="Vault" type="Node3D" parent="Gothic" unique_id=1793512777]
+[node name="Vault" type="Node3D" parent="Gothic" unique_id=1487127914]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 3.4, 0.1)
 script = ExtResource("11_pv17h")
 size = Vector2(6.2000003, 5.4)
@@ -465,7 +465,7 @@ rise = 1.7
 side_webs = true
 rib_inset = 0.16
 
-[node name="Pier1" type="Node3D" parent="Gothic" unique_id=731028393]
+[node name="Pier1" type="Node3D" parent="Gothic" unique_id=1624865081]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 0.24)
 script = ExtResource("12_aavoi")
 style = 3
@@ -475,7 +475,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="Pier2" type="Node3D" parent="Gothic" unique_id=1595093600]
+[node name="Pier2" type="Node3D" parent="Gothic" unique_id=1424847929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, 0.22)
 script = ExtResource("12_aavoi")
 style = 3
@@ -485,7 +485,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="Pier3" type="Node3D" parent="Gothic" unique_id=317363430]
+[node name="Pier3" type="Node3D" parent="Gothic" unique_id=939616925]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1600003, 0, 0.24)
 script = ExtResource("12_aavoi")
 style = 3
@@ -495,7 +495,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="Pier4" type="Node3D" parent="Gothic" unique_id=531282184]
+[node name="Pier4" type="Node3D" parent="Gothic" unique_id=1168149247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 3)
 script = ExtResource("12_aavoi")
 style = 3
@@ -505,7 +505,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="Pier5" type="Node3D" parent="Gothic" unique_id=1653207776]
+[node name="Pier5" type="Node3D" parent="Gothic" unique_id=303220487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 5.36)
 script = ExtResource("12_aavoi")
 style = 3
@@ -515,7 +515,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="Pier6" type="Node3D" parent="Gothic" unique_id=407398638]
+[node name="Pier6" type="Node3D" parent="Gothic" unique_id=164666066]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 5.38)
 script = ExtResource("12_aavoi")
 style = 3
@@ -525,7 +525,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="Pier7" type="Node3D" parent="Gothic" unique_id=1401445775]
+[node name="Pier7" type="Node3D" parent="Gothic" unique_id=794040513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.1600003, 0, 5.36)
 script = ExtResource("12_aavoi")
 style = 3
@@ -535,7 +535,7 @@ base_height = 0.3
 capital_height = 0.24
 material = SubResource("ShaderMaterial_dt65r")
 
-[node name="WallArch1" type="Node3D" parent="Gothic" unique_id=772948531]
+[node name="WallArch1" type="Node3D" parent="Gothic" unique_id=784884804]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0, 0.24)
 script = ExtResource("13_qho35")
 end_point = Vector3(3.01, 0, -0.019999996)
@@ -547,7 +547,7 @@ jambs = false
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="WallArch2" type="Node3D" parent="Gothic" unique_id=188476421]
+[node name="WallArch2" type="Node3D" parent="Gothic" unique_id=965915037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 0, 0.22)
 script = ExtResource("13_qho35")
 end_point = Vector3(2.9100003, 0, 0.019999996)
@@ -559,7 +559,7 @@ jambs = false
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="WallArch3" type="Node3D" parent="Gothic" unique_id=1441343554]
+[node name="WallArch3" type="Node3D" parent="Gothic" unique_id=1526785754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0, 3)
 script = ExtResource("13_qho35")
 end_point = Vector3(0.019999996, 0, 2.3600001)
@@ -571,7 +571,7 @@ jambs = false
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="WallArch4" type="Node3D" parent="Gothic" unique_id=1167185189]
+[node name="WallArch4" type="Node3D" parent="Gothic" unique_id=1212393060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0, 5.38)
 script = ExtResource("13_qho35")
 end_point = Vector3(2.0600004, 0, -0.01999998)
@@ -583,7 +583,7 @@ jambs = false
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="DoorArch" type="Node3D" parent="Gothic" unique_id=551871026]
+[node name="DoorArch" type="Node3D" parent="Gothic" unique_id=1376028098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.78, 0, 5.6)
 script = ExtResource("13_qho35")
 end_point = Vector3(1.24, 0, 0)
@@ -595,7 +595,7 @@ fill_to = 2.26
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="EastArch" type="Node3D" parent="Gothic" unique_id=689966375]
+[node name="EastArch" type="Node3D" parent="Gothic" unique_id=1552142422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, 2.15)
 script = ExtResource("13_qho35")
 end_point = Vector3(0, 0, 1.3)
@@ -606,7 +606,7 @@ fill_to = 2.38
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="PassageArch" type="Node3D" parent="Gothic" unique_id=1069141355]
+[node name="PassageArch" type="Node3D" parent="Gothic" unique_id=756130465]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0, 2.25)
 script = ExtResource("13_qho35")
 end_point = Vector3(0, 0, 1.1)
@@ -618,41 +618,41 @@ fill_to = 2.07
 material = SubResource("ShaderMaterial_dt65r")
 collision = false
 
-[node name="Wainscot" type="Node3D" parent="." unique_id=1633042790]
+[node name="Wainscot" type="Node3D" parent="." unique_id=1952739593]
 
-[node name="Panel1" type="MeshInstance3D" parent="Wainscot" unique_id=1516905842]
+[node name="Panel1" type="MeshInstance3D" parent="Wainscot" unique_id=1948000787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.55, 0.13)
 material_override = SubResource("ShaderMaterial_jdgo8")
 mesh = SubResource("BoxMesh_wotsp")
 
-[node name="Rail1" type="MeshInstance3D" parent="Wainscot" unique_id=94328369]
+[node name="Rail1" type="MeshInstance3D" parent="Wainscot" unique_id=488104382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.13, 0.13)
 material_override = SubResource("ShaderMaterial_jdgo8")
 mesh = SubResource("BoxMesh_8y6c6")
 
-[node name="Panel2" type="MeshInstance3D" parent="Wainscot" unique_id=225349116]
+[node name="Panel2" type="MeshInstance3D" parent="Wainscot" unique_id=1177958070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.55, 5.47)
 material_override = SubResource("ShaderMaterial_jdgo8")
 mesh = SubResource("BoxMesh_xm8m0")
 
-[node name="Rail2" type="MeshInstance3D" parent="Wainscot" unique_id=698612472]
+[node name="Rail2" type="MeshInstance3D" parent="Wainscot" unique_id=1347599029]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.13, 5.47)
 material_override = SubResource("ShaderMaterial_jdgo8")
 mesh = SubResource("BoxMesh_07kip")
 
-[node name="Panel3" type="MeshInstance3D" parent="Wainscot" unique_id=1797620231]
+[node name="Panel3" type="MeshInstance3D" parent="Wainscot" unique_id=558075064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.55, 5.47)
 material_override = SubResource("ShaderMaterial_jdgo8")
 mesh = SubResource("BoxMesh_ltx26")
 
-[node name="Rail3" type="MeshInstance3D" parent="Wainscot" unique_id=612410204]
+[node name="Rail3" type="MeshInstance3D" parent="Wainscot" unique_id=754608586]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.13, 5.47)
 material_override = SubResource("ShaderMaterial_jdgo8")
 mesh = SubResource("BoxMesh_i705x")
 
-[node name="Window" type="Node3D" parent="." unique_id=2086802148]
+[node name="Window" type="Node3D" parent="." unique_id=978459362]
 
-[node name="LancetBay" type="Node3D" parent="Window" unique_id=1701465423]
+[node name="LancetBay" type="Node3D" parent="Window" unique_id=1219186147]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.12, 0, 1.1)
 script = ExtResource("14_3t75m")
 recipe_module = "res://world/building/production/rule/GothicRecipes.gd"
@@ -668,61 +668,64 @@ height = 3.25
 sill_height = 0.84
 bay_variant = 0
 
-[node name="NightSky" type="MeshInstance3D" parent="Window" unique_id=428047548]
+[node name="NightSky" type="MeshInstance3D" parent="Window" unique_id=995747299]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 1.8, 1.1)
 material_override = SubResource("StandardMaterial3D_bolau")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_qty67")
 
-[node name="WindowLight" type="SpotLight3D" parent="Window" unique_id=16605859]
-transform = Transform3D(0.068333045, 0.5019625, -0.8621858, 0, 0.86420584, 0.50313854, 0.99766254, -0.034380987, 0.059053816, -2.4, 2.9, 1)
+[node name="WindowLight" type="SpotLight3D" parent="Window" unique_id=143098558]
+transform = Transform3D(-0.013697332, 0.5039356, -0.86363256, 0, 0.8637137, 0.50398284, 0.99990624, 0.00690322, -0.011830571, -2.4, 2.9, 1)
 light_color = Color(0.47843137, 0.654902, 0.9098039, 1)
-light_energy = 6.0
+light_energy = 2.4
 shadow_enabled = true
 shadow_blur = 1.2
 shadow_caster_mask = 1048573
 spot_range = 9.0
 spot_attenuation = 0.5
-spot_angle = 24.0
+spot_angle = 20.0
 spot_angle_attenuation = 0.35
 
-[node name="WindowSpill" type="SpotLight3D" parent="Window" unique_id=194641777]
+[node name="WindowSpill" type="SpotLight3D" parent="Window" unique_id=1902010296]
 transform = Transform3D(-0.2591286, 0.60379064, -0.7538497, 0, 0.7805097, 0.6251437, 0.9658429, 0.16199261, -0.20225237, -1.8, 3.4, 1.1)
 light_color = Color(0.56078434, 0.7058824, 0.91764706, 1)
-light_energy = 4.0
+light_energy = 5.5
 light_specular = 0.2
 shadow_enabled = true
-shadow_blur = 0.6
+shadow_bias = 0.015
+shadow_normal_bias = 0.2
+shadow_blur = 0.25
+shadow_caster_mask = 1048573
 spot_range = 9.0
-spot_angle = 40.0
+spot_angle = 32.0
 spot_angle_attenuation = 0.7
 
-[node name="PassageCold" type="OmniLight3D" parent="." unique_id=1124758983]
+[node name="PassageCold" type="OmniLight3D" parent="." unique_id=40444200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.4, 2.8)
 light_color = Color(0.42745098, 0.56078434, 0.76862746, 1)
 light_energy = 0.7
 omni_range = 3.2
 
-[node name="Sconce" type="OmniLight3D" parent="." unique_id=313094140]
+[node name="Sconce" type="OmniLight3D" parent="." unique_id=1709073902]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.3, 2.15, 5.4)
 light_color = Color(1, 0.8509804, 0.627451, 1)
-light_energy = 0.45
-omni_range = 6.5
-omni_attenuation = 1.4
+light_energy = 0.18
+omni_range = 2.6
+omni_attenuation = 1.8
 
-[node name="Globe" type="MeshInstance3D" parent="Sconce" unique_id=1698917195]
+[node name="Globe" type="MeshInstance3D" parent="Sconce" unique_id=1682268702]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_qbtkq")
 
-[node name="Bracket" type="MeshInstance3D" parent="Sconce" unique_id=862848516]
+[node name="Bracket" type="MeshInstance3D" parent="Sconce" unique_id=553812552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, -0.08, 0)
 material_override = SubResource("StandardMaterial3D_pqdd3")
 mesh = SubResource("BoxMesh_kh7us")
 
-[node name="Furniture" type="Node3D" parent="." unique_id=1734771087]
+[node name="Furniture" type="Node3D" parent="." unique_id=810331663]
 
-[node name="Desk" type="Node3D" parent="Furniture" unique_id=241655312]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 0.75)
+[node name="Desk" type="Node3D" parent="Furniture" unique_id=682445896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0, 1.05)
 script = ExtResource("15_vlc8x")
 recipe = "pedestal_desk"
 preset = "walnut_matte"
@@ -734,7 +737,7 @@ params = {
 station_size = Vector2(1.5, 0.8)
 station_height = 0.77
 
-[node name="Bookshelf1" type="Node3D" parent="Furniture" unique_id=917224244]
+[node name="Bookshelf1" type="Node3D" parent="Furniture" unique_id=1355069014]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.05, 0, 1.05)
 script = ExtResource("15_vlc8x")
 recipe = "bookshelf"
@@ -746,7 +749,7 @@ params = {
 }
 station_size = Vector2(1.4, 0.4)
 
-[node name="Bookshelf2" type="Node3D" parent="Furniture" unique_id=1235242740]
+[node name="Bookshelf2" type="Node3D" parent="Furniture" unique_id=14741808]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6.05, 0, 4.45)
 script = ExtResource("15_vlc8x")
 recipe = "bookshelf"
@@ -758,7 +761,7 @@ params = {
 }
 station_size = Vector2(1.5, 0.4)
 
-[node name="Bookshelf3" type="Node3D" parent="Furniture" unique_id=1888256284]
+[node name="Bookshelf3" type="Node3D" parent="Furniture" unique_id=1727530497]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0, 0.35)
 script = ExtResource("15_vlc8x")
 recipe = "bookshelf"
@@ -770,18 +773,18 @@ params = {
 }
 station_size = Vector2(2.2, 0.4)
 
-[node name="Chair" type="Node3D" parent="Furniture" unique_id=497910614]
-transform = Transform3D(-0.666276, 0, -0.74570525, 0, 1, 0, 0.74570525, 0, -0.666276, 2.55, 0, 1.45)
+[node name="Chair" type="Node3D" parent="Furniture" unique_id=890502861]
+transform = Transform3D(0.9887711, 0, 0.14943814, 0, 1, 0, -0.14943814, 0, 0.9887711, 1.25, 0, 0.42)
 script = ExtResource("15_vlc8x")
 recipe = "high_back_chair"
 station_size = Vector2(0.5, 0.5)
 
-[node name="DeskStation" type="Node3D" parent="." unique_id=252408204]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.77, 0.75)
+[node name="DeskStation" type="Node3D" parent="." unique_id=1738804686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 0.77, 1.05)
 
-[node name="DeskKit" type="Node3D" parent="DeskStation" unique_id=642486493]
+[node name="DeskKit" type="Node3D" parent="DeskStation" unique_id=400218848]
 
-[node name="Note" type="Node3D" parent="DeskStation/DeskKit" unique_id=1802956732]
+[node name="Note" type="Node3D" parent="DeskStation/DeskKit" unique_id=1830700217]
 transform = Transform3D(0.98768836, 0, -0.15643448, 0, 1, 0, 0.15643448, 0, 0.98768836, -0.015, 0.0045, 0.13)
 script = ExtResource("16_5rqf6")
 text_zh = "致醒来的人：
@@ -801,11 +804,11 @@ The watch is wound.
 
 Don't look for me."
 prop_id = "note"
-examine_distance = 0.34
+examine_distance = 0.331
 takeable = false
 turn_limit_deg = 30.0
 
-[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Note" unique_id=1714006675]
+[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Note" unique_id=228555693]
 script = ExtResource("17_8jtf5")
 interactable_id = "note"
 title_zh = "纸条"
@@ -818,7 +821,7 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.0
 
-[node name="Letter" type="Node3D" parent="DeskStation/DeskKit" unique_id=103932112]
+[node name="Letter" type="Node3D" parent="DeskStation/DeskKit" unique_id=1364261794]
 transform = Transform3D(0.99026805, 0, 0.1391731, 0, 1, 0, -0.1391731, 0, 0.99026805, -0.17, 0, 0.07)
 script = ExtResource("18_8bexs")
 held_bow = 0.0
@@ -826,7 +829,7 @@ flex_scale = 0.25
 prop_id = "letter"
 examine_distance = 0.34
 
-[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Letter" unique_id=339979895]
+[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Letter" unique_id=905777866]
 script = ExtResource("17_8jtf5")
 interactable_id = "letter"
 title_zh = "信"
@@ -840,13 +843,13 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.0
 
-[node name="Watch" type="Node3D" parent="DeskStation/DeskKit" unique_id=764631709]
+[node name="Watch" type="Node3D" parent="DeskStation/DeskKit" unique_id=1396271043]
 transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 0.38, 0, 0.14)
 script = ExtResource("19_ehwlm")
 prop_id = "watch"
 examine_distance = 0.26
 
-[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Watch" unique_id=1442910060]
+[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Watch" unique_id=692080946]
 script = ExtResource("17_8jtf5")
 interactable_id = "watch"
 title_zh = "怀表"
@@ -860,13 +863,13 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.0
 
-[node name="Lantern" type="Node3D" parent="DeskStation/DeskKit" unique_id=960708533]
+[node name="Lantern" type="Node3D" parent="DeskStation/DeskKit" unique_id=167086600]
 transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, -0.48, 0, -0.2)
 script = ExtResource("20_2y8ix")
 prop_id = "lantern"
 examine_distance = 0.55
 
-[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Lantern" unique_id=162738913]
+[node name="Interactable" type="Node3D" parent="DeskStation/DeskKit/Lantern" unique_id=258611712]
 script = ExtResource("17_8jtf5")
 interactable_id = "lantern"
 title_zh = "提灯"
@@ -880,9 +883,9 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.0
 
-[node name="Dressing" type="Node3D" parent="DeskStation" unique_id=966184102]
+[node name="Dressing" type="Node3D" parent="DeskStation" unique_id=1800357838]
 
-[node name="BookStack1" type="Node3D" parent="DeskStation/Dressing" unique_id=1826388172]
+[node name="BookStack1" type="Node3D" parent="DeskStation/Dressing" unique_id=1957232157]
 transform = Transform3D(0.9689124, 0, 0.24740396, 0, 1, 0, -0.24740396, 0, 0.9689124, 0.5, 0, -0.24)
 script = ExtResource("15_vlc8x")
 recipe = "book_stack"
@@ -891,12 +894,12 @@ params = {
 "seed": 3
 }
 
-[node name="InkwellQuill2" type="Node3D" parent="DeskStation/Dressing" unique_id=478711501]
+[node name="InkwellQuill2" type="Node3D" parent="DeskStation/Dressing" unique_id=1696581444]
 transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 0.22, 0, -0.27)
 script = ExtResource("15_vlc8x")
 recipe = "inkwell_quill"
 
-[node name="LoosePapers3" type="Node3D" parent="DeskStation/Dressing" unique_id=416824575]
+[node name="LoosePapers3" type="Node3D" parent="DeskStation/Dressing" unique_id=1015916609]
 transform = Transform3D(0.9393727, 0, -0.3428978, 0, 1, 0, 0.3428978, 0, 0.9393727, 0.6, 0, 0)
 script = ExtResource("15_vlc8x")
 recipe = "loose_papers"
@@ -905,7 +908,7 @@ params = {
 "seed": 5
 }
 
-[node name="BookStack4" type="Node3D" parent="DeskStation/Dressing" unique_id=1978248831]
+[node name="BookStack4" type="Node3D" parent="DeskStation/Dressing" unique_id=2073271165]
 transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, -0.12, 0, -0.29)
 script = ExtResource("15_vlc8x")
 recipe = "book_stack"
@@ -914,7 +917,7 @@ params = {
 "seed": 11
 }
 
-[node name="DeskInteractable" type="Node3D" parent="DeskStation" unique_id=2007187223]
+[node name="DeskInteractable" type="Node3D" parent="DeskStation" unique_id=1387388072]
 script = ExtResource("17_8jtf5")
 interactable_id = "desk"
 title_zh = "书桌"
@@ -927,12 +930,12 @@ dist_selected = 1.2
 dist_activatable = 1.6
 dist_potential = 1.6
 
-[node name="FocusEye" type="Marker3D" parent="DeskStation" unique_id=1043494446]
-transform = Transform3D(0.9659258, -0.17318375, 0.19234003, 0, 0.7431448, 0.6691306, -0.25881904, -0.64633054, 0.71782273, 0.24, 0.52, 0.6)
+[node name="FocusEye" type="Marker3D" parent="DeskStation" unique_id=335747935]
+transform = Transform3D(0.9396926, -0.22885615, 0.25417048, 0, 0.7431448, 0.6691306, -0.34202012, -0.6287771, 0.6983277, 0.24, 0.52, 0.6)
 
-[node name="StandSpot" type="Marker3D" parent="DeskStation" unique_id=926876692]
+[node name="StandSpot" type="Marker3D" parent="DeskStation" unique_id=434500641]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.77, 0.74)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1608354211]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1027429656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 10)
 script = ExtResource("21_8ax47")

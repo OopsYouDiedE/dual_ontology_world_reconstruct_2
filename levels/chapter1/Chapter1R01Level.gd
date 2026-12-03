@@ -66,17 +66,17 @@ func define_level_manifest() -> Dictionary:
 		],
 		"triggers": [
 			{"id": "trg_enter_r01", "how": "进入区域自动触发", "source_id": "r01_entry_zone", "condition": "首次跨过北门", "dialogue_id": "dlg_hale_entry", "effect": "启动霍铎沿门廊自主排查"},
-			{"id": "trg_foghorn_h2", "how": "远海汽笛声事件", "source_id": "r01_sea_window", "condition": "霍铎行至海侧窗前", "dialogue_id": "dlg_hale_h2_turn", "effect": "霍铎立刻背对所有窗户（演示 H2）"},
-			{"id": "trg_lantern_r04", "how": "无风室焰色倒伏前摇", "source_id": "r01_mist_pocket", "condition": "进入低洼雾囊且未拦截", "dialogue_id": "dlg_hale_r04_mistake", "effect": "4.0s 可视前摇：玩家按 Q/E 喊停并盖灭提灯"},
+			{"id": "trg_foghorn_h2", "how": "远海汽笛声事件", "source_id": "r01_sea_window", "condition": "霍铎行至海侧窗前", "dialogue_id": "dlg_hale_h2_turn", "effect": "霍铎不声张地拉低百叶并转过身去（供玩家观察）"},
+			{"id": "trg_lantern_r04", "how": "无风室焰色倒伏前摇", "source_id": "r01_mist_pocket", "condition": "霍铎走进气囊且未拦截", "dialogue_id": "dlg_hale_r04_mistake", "effect": "4.0s 可视前摇：玩家按 Q/E 喊停并盖灭提灯"},
 		],
 		"dialogues": [
-			{"id": "dlg_hale_entry", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "门牌写着 N-01。记住编号，如果前面走廊长得一模一样，立刻原路退回这里。", "text_en": "Plaque says N-01. Remember the number—if the next corridor looks identical, back straight out."},
-			{"id": "dlg_log_read", "speaker": "", "voice_profile": "resident", "text_zh": "登记簿记着正常编号序列：N-01 门廊 → N-02 下沉档案廊。墨迹干燥，没有撕页。", "text_en": "The log lists the numbered sequence: N-01 Porch -> N-02 Sunken Archive. Ink dry, no torn pages."},
-			{"id": "dlg_letter_salt", "speaker": "", "voice_profile": "resident", "text_zh": "信封潮湿并带着浓重海盐味，邮戳日期竟是昨天——绝不能带回主楼。", "text_en": "The envelope is damp with sea salt and postmarked yesterday—do not bring this into the main hall."},
-			{"id": "dlg_hale_h2_turn", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "……汽笛声。别看窗户，低头等它过去。", "text_en": "...A foghorn. Don't look at the windows—keep your eyes down until it passes."},
-			{"id": "dlg_hale_r04_mistake", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "奇怪，这儿没风，提灯火苗怎么发白还往一边倒？我把灯芯拧大一点看看……", "text_en": "Odd—no draft here, yet the flame went pale and tilted. Let me turn the wick up a bit..."},
+			{"id": "dlg_hale_entry", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "门牌写着 N-01。把数字记清楚——走廊要是看着一样，别硬往里走。", "text_en": "Plaque says N-01. Remember the number—don't keep pushing if the hall repeats."},
+			{"id": "dlg_log_read", "speaker": "", "voice_profile": "resident", "text_zh": "登记簿记着通道顺序：N-01 门廊 → N-02 下沉档案廊。墨迹干燥，没有撕页。", "text_en": "The log lists the sequence: N-01 Porch -> N-02 Sunken Archive. Ink dry, no torn pages."},
+			{"id": "dlg_letter_salt", "speaker": "", "voice_profile": "resident", "text_zh": "信封表面渗满湿咸盐渍，邮戳竟是昨天——拿在手里总觉得发凉发沉。", "text_en": "The envelope is damp with sea salt and postmarked yesterday—cold and oddly heavy in the palm."},
+			{"id": "dlg_hale_h2_turn", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "……外海好像响了一声闷笛。这排高窗亮得刺眼，我先把百叶拉低一点。", "text_en": "...A dull foghorn out over the water. Those tall windows glare too hard—I'll draw the shutter down a touch."},
+			{"id": "dlg_hale_r04_mistake", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "奇怪，明明一丝风也没有……怎么手边亮得有点发白，我调调旋钮看看。", "text_en": "Odd, not a breath of air here... why is the glass glowing so pale? Let me adjust the wick a touch."},
 			{"id": "dlg_chest_supplies", "speaker": "", "voice_profile": "resident", "text_zh": "箱里只有几截受潮的蜡烛头和一卷麻绳，封条完好。", "text_en": "Only a few damp candle stubs and a coil of rope inside; the seal was intact."},
-			{"id": "dlg_hale_h5_nod", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "做得对，别徒手碰带海盐味和近日期的东西。我们可以往 N-02 走了。", "text_en": "Good call—never pocket anything damp with sea salt and a fresh date. Let's push on to N-02."},
+			{"id": "dlg_hale_h5_nod", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "别直接揣怀里，用桌面铜尺挑去一边更稳妥。咱们继续往 N-02 走。", "text_en": "Safer not to pocket that bare-handed—nudge it aside with the brass rule. Let's move on toward N-02."},
 		],
 		"ai_routes": [
 			{

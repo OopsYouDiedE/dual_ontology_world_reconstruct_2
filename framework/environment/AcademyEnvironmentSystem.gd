@@ -86,8 +86,28 @@ static func of(node: Node) -> AcademyEnvironmentSystem:
 			root.add_child.call_deferred(sys, false, Node.INTERNAL_MODE_BACK)
 	return sys
 
+static func _is_level_container(n: Node) -> bool:
+	if n == null:
+		return false
+	var lvl := n.get_node_or_null("Level")
+	if lvl != null and "audit_report" in lvl:
+		return true
+	for c in n.get_children():
+		if c.has_method("env_kind") and str(c.env_kind()) == "climate":
+			return true
+	return false
+
 static func scene_root_of(node: Node) -> Node:
+	if node == null:
+		return null
 	var tree := node.get_tree()
+	if tree == null:
+		return node
+	var probe := node
+	while probe != null and probe != tree.root:
+		if _is_level_container(probe):
+			return probe
+		probe = probe.get_parent()
 	if Engine.is_editor_hint():
 		var edited := tree.edited_scene_root
 		if edited != null and (edited == node or edited.is_ancestor_of(node)):

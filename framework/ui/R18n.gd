@@ -1,7 +1,7 @@
 extends RefCounted
 ## Lightweight runtime bilingual localization (r18n) for The Sleeping Academy.
 ## Works in both full gameplay and headless SceneTree tests without requiring an
-## autoload. Default locale is "zh" unless overridden via --lang=en or set_locale().
+## autoload. Default locale is "en" unless overridden via --lang=zh or set_locale().
 
 const LOCALE_META := &"r18n_locale"
 const SUPPORTED := ["zh", "en"]
@@ -111,11 +111,11 @@ static func locale() -> String:
 		if args[i] == "--language=zh" or (args[i] == "--language" and i + 1 < args.size() and args[i + 1].begins_with("zh")):
 			Engine.set_meta(LOCALE_META, "zh")
 			return "zh"
-	Engine.set_meta(LOCALE_META, "zh")
-	return "zh"
+	Engine.set_meta(LOCALE_META, "en")
+	return "en"
 
 static func set_locale(lang: String) -> String:
-	var target := lang if lang in SUPPORTED else "zh"
+	var target := lang if lang in SUPPORTED else "en"
 	Engine.set_meta(LOCALE_META, target)
 	return target
 

@@ -45,6 +45,8 @@ const MISTAKES := {
 signal mistake_started(rule_id: String)
 signal mistake_stopped(rule_id: String)
 signal mistake_happened(rule_id: String)
+signal player_assisted(rule_id: String)
+signal panic_changed(panicked: bool)
 ## He is back on his feet and has walked to where collapse() sent him.
 signal recovered
 
@@ -54,6 +56,7 @@ signal recovered
 @export var hero_id := "hale"
 @export var voice_profile := "hale"
 @export var known_rules: PackedStringArray = PackedStringArray(["01", "02", "03", "06", "H1", "H2", "H3", "H4", "H5", "H6", "H6.brace"])
+@export var panic := false
 @export var route_path: NodePath
 @export_range(2.0, 8.0, 0.1) var foreshadow := 4.0
 @export var show_debug_tag := false
@@ -62,6 +65,13 @@ var level: Node
 var rule_engine  # RuleAstEngine
 var state := State.HOLD
 var goal := Vector3.ZERO
+## Optional level callback returning contextual teammate orders before generic follow/hold.
+var extra_orders_provider: Callable = Callable()
+## Optional level callback handling contextual order ids; returns true when consumed.
+var extra_order_handler: Callable = Callable()
+var _base_known_rules := PackedStringArray()
+var _shared_rules := PackedStringArray()
+var _panic_masked := PackedStringArray()
 var _path_points: Array[Vector3] = []
 var _path_target := Vector3(INF, INF, INF)
 var telegraph := 0.0
@@ -136,6 +146,8 @@ func _ready() -> void:
 	if _lantern != null:
 		_attach_lantern_to_hand(model, _lantern)
 	goal = global_position
+	_base_known_rules = known_rules.duplicate()
+	_rebuild_known_rules()
 
 func _editor_marker() -> void:
 	if get_node_or_null("EditorBody") != null:
@@ -161,6 +173,46 @@ func say(zh: String, en: String) -> void:
 	if level != null and level.has_method("actor_say"):
 		level.actor_say(self, R18n.pick(zh, en))
 
+func share_rules(rule_ids: PackedStringArray) -> void:
+	if _base_known_rules.is_empty():
+		_base_known_rules = known_rules.duplicate()
+	for rid in rule_ids:
+		if not (rid in _shared_rules):
+			_shared_rules.append(rid)
+	_rebuild_known_rules()
+
+func enter_panic(masked := PackedStringArray(["04", "05", "07", "08"])) -> void:
+	if _base_known_rules.is_empty():
+		_base_known_rules = known_rules.duplicate()
+	panic = true
+	_panic_masked = masked.duplicate()
+	_rebuild_known_rules()
+	panic_changed.emit(true)
+
+func calm_down() -> void:
+	panic = false
+	_panic_masked.clear()
+	_rebuild_known_rules()
+	panic_changed.emit(false)
+
+func _rebuild_known_rules() -> void:
+	var merged := PackedStringArray()
+	for rid in _base_known_rules:
+		if not (rid in merged) and (not panic or not (rid in _panic_masked)):
+			merged.append(rid)
+	for rid in _shared_rules:
+		if not (rid in merged) and (not panic or not (rid in _panic_masked)):
+			merged.append(rid)
+	known_rules = merged
+
+func assist_player(rule_id: String, zh := "", en := "") -> void:
+	_attend = 2.5
+	if _char_anim != null:
+		_char_anim.set_pose(&"interact", 0.9)
+	if not zh.is_empty() or not en.is_empty():
+		say(zh, en)
+	player_assisted.emit(rule_id)
+
 # ── orders (TeammateInteractable) ─────────────────────────────────────────────
 
 func teammate_orders() -> Array:
@@ -169,6 +221,11 @@ func teammate_orders() -> Array:
 	if state == State.WINDUP or state == State.NOTICE:
 		return [{"id": "stop", "verb_zh": "停下！", "verb_en": "Stop!", "part": "hand", "urgent": true}]
 	var out: Array = []
+	if extra_orders_provider.is_valid():
+		var custom = extra_orders_provider.call()
+		if custom is Array:
+			for item in custom:
+				out.append(item)
 	if state in [State.FOLLOW, State.GOTO]:
 		out.append({"id": "hold", "verb_zh": "原地等待", "verb_en": "Hold here", "part": "shoulder"})
 	else:
@@ -181,6 +238,8 @@ func teammate_orders() -> Array:
 
 func on_teammate_order(id: String, ctx: Dictionary) -> void:
 	if (state == State.DOWN or state == State.RETURN) and id != "ask":
+		return
+	if extra_order_handler.is_valid() and bool(extra_order_handler.call(id, ctx)):
 		return
 	match id:
 		"stop":
@@ -521,6 +580,7 @@ func _mistake_happens() -> void:
 
 ## Forget staged blind spots (new episode / after a reset).
 func reset_staging() -> void:
+	calm_down()
 	_staged.clear()
 	staging_rule = ""
 	telegraph = 0.0

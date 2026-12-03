@@ -51,10 +51,14 @@ func run() -> void:
 	p = s.get_node("Player") as ShoulderPlayer3D
 	p.controls = false
 	# 1. Explore_OTS: behind the right shoulder, window left, the lit desk right of the hero.
-	p.spawn_at(Vector3(1.05, 0, 3.05), -0.12)
-	p.pitch = deg_to_rad(-14.0)
+	p.shoulder_x_override = 0.45
+	p.arm_length_override = 1.45
+	p.spawn_at(Vector3(1.10, 0, 2.35), 0.25)
+	p.pitch = deg_to_rad(-9.0)
 	await wait(1.4)
 	await shot("shot_1.png")
+	p.shoulder_x_override = -1.0
+	p.arm_length_override = -1.0
 	# 2. Table_Focus_1P.
 	lv._on_level_action("desk_focus", {})
 	await wait(1.4)
@@ -81,8 +85,9 @@ func run() -> void:
 	# 4. Explore_Carry: left shoulder, three beats in one frame — the empty desk under the cold
 	# window (left), the hero with the lantern (centre right), the east arch onward (right).
 	p.swap_shoulder()
-	p.spawn_at(Vector3(3.4, 0, 3.9), -0.1)
-	p.pitch = deg_to_rad(-12.0)
+	p.ots_fov_override = 72.0
+	p.spawn_at(Vector3(3.35, 0, 3.85), -0.22)
+	p.pitch = deg_to_rad(-9.0)
 	await wait(1.4)
 	await shot("shot_4.png")
 	quit()

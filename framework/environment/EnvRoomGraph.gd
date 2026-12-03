@@ -16,10 +16,21 @@ const WINDOW_CONDUCTANCE := 0.35
 ## Plan distance probed on either side of an opening to find its two rooms.
 const SIDE_PROBE := 0.45
 
+static func _poly_area(poly: PackedVector2Array) -> float:
+	var n := poly.size()
+	if n < 3:
+		return 0.0
+	var s := 0.0
+	for i in n:
+		var a := poly[i]
+		var b := poly[(i + 1) % n]
+		s += a.x * b.y - b.x * a.y
+	return absf(s) * 0.5
+
 ## Native setting-list SkeletonModifier3D nodes (TwoBoneIK3D, SpringBoneSimulator3D, ...) answer
 ## `in` for any property name, so they are excluded from duck typing explicitly.
 static func is_floor(n: Node) -> bool:
-	return not (n is SkeletonModifier3D) and "polygon" in n and "floor_thickness" in n
+	return not (n is SkeletonModifier3D) and "polygon" in n and "floor_thickness" in n and _poly_area(n.polygon) >= 1.0
 
 static func is_wall(n: Node) -> bool:
 	return not (n is SkeletonModifier3D) and "start_point" in n and "end_point" in n and "openings" in n and "wall_height" in n

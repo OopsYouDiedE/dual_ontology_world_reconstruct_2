@@ -84,7 +84,10 @@ float ramp(float l) {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float lambert = max(ndl, 0.0);
-	DIFFUSE_LIGHT += ramp(lambert) * ATTENUATION * LIGHT_COLOR / PI;
+	float att_band = 0.35 * smoothstep(0.05, 0.14, ATTENUATION)
+		+ 0.35 * smoothstep(0.28, 0.38, ATTENUATION)
+		+ 0.30 * smoothstep(0.62, 0.72, ATTENUATION);
+	DIFFUSE_LIGHT += ramp(lambert) * att_band * LIGHT_COLOR / PI;
 
 	vec3 h = normalize(LIGHT + VIEW);
 	float ndh = max(dot(NORMAL, h), 0.0);

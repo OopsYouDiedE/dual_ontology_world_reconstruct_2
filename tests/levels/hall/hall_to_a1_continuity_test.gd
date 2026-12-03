@@ -94,15 +94,16 @@ func run() -> void:
 	game._attempt_north_door()
 	await frames(6)
 	var a1 = game.first_sortie
-	check(a1 != null, "speedrun: 3rd push enters A1")
+	check(a1 != null, "speedrun: 3rd push enters first expedition")
 	if a1 != null:
-		check(a1.hall_hale_named == true and a1.hall_knows_gravity == true and a1.hall_rules_held == false,
-			"speedrun: A1 receives the briefed context (named=%s, gravity=%s, rules=%s)" % [str(a1.hall_hale_named), str(a1.hall_knows_gravity), str(a1.hall_rules_held)])
-		check(a1.hale_display_name() == "霍铎", "speedrun: Hale introduced himself at the door (%s)" % a1.hale_display_name())
+		var lvl = a1.get_node("Level") if a1.has_node("Level") else a1
+		check(lvl.hall_hale_named == true and lvl.hall_knows_gravity == true and lvl.hall_rules_held == false,
+			"speedrun: expedition receives the briefed context (named=%s, gravity=%s, rules=%s)" % [str(lvl.hall_hale_named), str(lvl.hall_knows_gravity), str(lvl.hall_rules_held)])
+		check(lvl.hale_display_name() == "霍铎", "speedrun: Hale introduced himself at the door (%s)" % lvl.hale_display_name())
 	game.queue_free()
 	await frames(3)
 
-	# 2b. Timed the pendulum alone, never asked his name -> no brief; he stays '那人' in A1.
+	# 2b. Timed the pendulum alone, never asked his name -> no brief; he stays '那人' in North Wing.
 	var game1 := RunScene.instantiate()
 	root.add_child(game1)
 	await frames(3)
@@ -122,20 +123,30 @@ func run() -> void:
 	game1._attempt_north_door()
 	await frames(6)
 	var a1s = game1.first_sortie
-	check(a1s != null, "solo-timed: the next push enters A1")
+	check(a1s != null, "solo-timed: the next push enters first expedition")
 	if a1s != null:
-		check(a1s.hall_hale_named == false and a1s.hale_display_name() == "那人" and a1s.hale_ix.title_zh == "那人",
-			"unnamed companion stays '那人' in A1 (display=%s, ix=%s)" % [a1s.hale_display_name(), a1s.hale_ix.title_zh])
-		check("那人" in a1s.polish.hale_brief.text and not ("Hale" in a1s.polish.hale_brief.text),
-			"A1 top-left HUD shows '那人' without 'Hale' (%s)" % a1s.polish.hale_brief.text)
-		var start_entry: Dictionary = a1s.captions.entries.get("Hale", {})
-		var start_text: String = start_entry.get("label").text if start_entry.has("label") else ""
-		check(start_entry.get("id", "") == "start" and start_text.begins_with("那人："),
-			"A1 start caption is spoken by '那人' (%s)" % start_text)
+		var lvls = a1s.get_node("Level") if a1s.has_node("Level") else a1s
+		if a1s.has_node("Level"):
+			var h_ui = lvls.hale.get_node_or_null("TeammateInteractable")
+			check(lvls.hall_hale_named == false and lvls.hale_display_name() == "那人" and h_ui != null and h_ui.title_zh == "那人",
+				"unnamed companion stays '那人' in North Wing (display=%s, ui=%s)" % [lvls.hale_display_name(), h_ui.title_zh if h_ui != null else ""])
+			var start_entry: Dictionary = lvls.dialogue_presenter.captions.entries.get("那人", {})
+			var start_text: String = str(start_entry.get("prefix", "")) + str(start_entry.get("text", "")) if start_entry.has("text") else ""
+			check(start_entry.get("id", "") == "n01_enter_cue" and start_text.begins_with("那人："),
+				"North Wing start caption is spoken by '那人' (%s)" % start_text)
+		else:
+			check(a1s.hall_hale_named == false and a1s.hale_display_name() == "那人" and a1s.hale_ix.title_zh == "那人",
+				"unnamed companion stays '那人' in A1 (display=%s, ix=%s)" % [a1s.hale_display_name(), a1s.hale_ix.title_zh])
+			check("那人" in a1s.polish.hale_brief.text and not ("Hale" in a1s.polish.hale_brief.text),
+				"A1 top-left HUD shows '那人' without 'Hale' (%s)" % a1s.polish.hale_brief.text)
+			var start_entry: Dictionary = a1s.captions.entries.get("Hale", {})
+			var start_text: String = start_entry.get("label").text if start_entry.has("label") else ""
+			check(start_entry.get("id", "") == "start" and start_text.begins_with("那人："),
+				"A1 start caption is spoken by '那人' (%s)" % start_text)
 	game1.queue_free()
 	await frames(3)
 
-	# 3. chaotic.mp4 scenario: unlocked 霍铎 + knows gravity + full kit -> enter A1
+	# 3. chaotic.mp4 scenario: unlocked 霍铎 + knows gravity + full kit -> enter North Wing
 	var game2 := RunScene.instantiate()
 	root.add_child(game2)
 	await frames(3)
@@ -157,19 +168,31 @@ func run() -> void:
 	game2._attempt_north_door()
 	await frames(6)
 	var a1b = game2.first_sortie
-	check(a1b != null, "chaotic.mp4: full kit enters A1 once that is said")
+	check(a1b != null, "chaotic.mp4: full kit enters first expedition once that is said")
 	if a1b != null:
-		check(a1b.hall_hale_named == true and a1b.hall_knows_gravity == true and a1b.hall_rules_held == true,
-			"chaotic.mp4: A1 receives named=true, gravity=true, rules=true")
-		check(a1b.hale_display_name() == "霍铎" and a1b.hale_ix.title_zh == "霍铎",
-			"chaotic.mp4: A1 keeps Chinese name '霍铎' instead of falling back to 'Hale' (display=%s, ix=%s)" % [a1b.hale_display_name(), a1b.hale_ix.title_zh])
-		check("霍铎" in a1b.polish.hale_brief.text and not ("Hale" in a1b.polish.hale_brief.text),
-			"chaotic.mp4: A1 top-left HUD shows '霍铎' instead of 'Hale' (%s)" % a1b.polish.hale_brief.text)
-		var start_entry2: Dictionary = a1b.captions.entries.get("Hale", {})
-		# Captions page long lines; the entry keeps the whole line.
-		var start_text2: String = str(start_entry2.get("prefix", "")) + str(start_entry2.get("text", "")) if start_entry2.has("text") else ""
-		check(start_entry2.get("id", "") == "start" and start_text2.begins_with("霍铎：") and ("傅科摆" in start_text2) and not ("备用源核" in start_text2) and not ("八秒" in start_text2),
-			"chaotic.mp4: A1 start caption is spoken by '霍铎', keeps the pendulum, obeys the epistemic firewall and claims no measured period when never timed (%s)" % start_text2)
+		var lvlb = a1b.get_node("Level") if a1b.has_node("Level") else a1b
+		if a1b.has_node("Level"):
+			var h_uib = lvlb.hale.get_node_or_null("TeammateInteractable")
+			check(lvlb.hall_hale_named == true and lvlb.hall_knows_gravity == true and lvlb.hall_rules_held == true,
+				"chaotic.mp4: North Wing receives named=true, gravity=true, rules=true")
+			check(lvlb.hale_display_name() == "霍铎" and h_uib != null and h_uib.title_zh == "霍铎",
+				"chaotic.mp4: North Wing keeps Chinese name '霍铎' (display=%s, ui=%s)" % [lvlb.hale_display_name(), h_uib.title_zh if h_uib != null else ""])
+			var start_entry2: Dictionary = lvlb.dialogue_presenter.captions.entries.get("霍铎", {})
+			var start_text2: String = str(start_entry2.get("prefix", "")) + str(start_entry2.get("text", "")) if start_entry2.has("text") else ""
+			check(start_entry2.get("id", "") == "n01_enter_cue" and start_text2.begins_with("霍铎：") and not ("备用源核" in start_text2) and not ("八秒" in start_text2),
+				"chaotic.mp4: North Wing start caption is spoken by '霍铎', obeys epistemic firewall (%s)" % start_text2)
+		else:
+			check(a1b.hall_hale_named == true and a1b.hall_knows_gravity == true and a1b.hall_rules_held == true,
+				"chaotic.mp4: A1 receives named=true, gravity=true, rules=true")
+			check(a1b.hale_display_name() == "霍铎" and a1b.hale_ix.title_zh == "霍铎",
+				"chaotic.mp4: A1 keeps Chinese name '霍铎' instead of falling back to 'Hale' (display=%s, ix=%s)" % [a1b.hale_display_name(), a1b.hale_ix.title_zh])
+			check("霍铎" in a1b.polish.hale_brief.text and not ("Hale" in a1b.polish.hale_brief.text),
+				"chaotic.mp4: A1 top-left HUD shows '霍铎' instead of 'Hale' (%s)" % a1b.polish.hale_brief.text)
+			var start_entry2: Dictionary = a1b.captions.entries.get("Hale", {})
+			# Captions page long lines; the entry keeps the whole line.
+			var start_text2: String = str(start_entry2.get("prefix", "")) + str(start_entry2.get("text", "")) if start_entry2.has("text") else ""
+			check(start_entry2.get("id", "") == "start" and start_text2.begins_with("霍铎：") and ("傅科摆" in start_text2) and not ("备用源核" in start_text2) and not ("八秒" in start_text2),
+				"chaotic.mp4: A1 start caption is spoken by '霍铎', keeps the pendulum, obeys the epistemic firewall and claims no measured period when never timed (%s)" % start_text2)
 	game2.queue_free()
 	await frames(2)
 

@@ -33,7 +33,7 @@ func run() -> void:
 		await process_frame
 
 	# 1. r18n live bilingual switching (ZH <-> EN via F8)
-	check(R18n.locale() == "zh", "default locale is zh")
+	check(R18n.locale() == "zh", "explicit Chinese locale is respected")
 	check("灯油" in level.polish.oil_label.text, "oil label renders in zh")
 	level._input(_key(KEY_F8))
 	await process_frame

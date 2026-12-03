@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_disabled, blend_mul;
+render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_disabled, blend_mix;
 
 uniform sampler2D z_buffer : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D normals : hint_normal_roughness_texture, repeat_disable, filter_linear;
@@ -54,12 +54,12 @@ void fragment() {
 	float jump = max(max(length(n-face_normal(uv-x)),length(n-face_normal(uv+x))),
 		max(length(n-face_normal(uv-y)),length(n-face_normal(uv+y))));
 	float crease = smoothstep(mix(0.38, 0.67, distance_fade), mix(0.83, 1.03, distance_fade), jump)
-		* mix(0.53, 0.24, distance_fade)
+		* mix(0.72, 0.32, distance_fade)
 		* mix(1.0 - polish_suppress, 1.0, smoothstep(0.16, 0.32, nr.a));
 	// Test a softly filtered HDR neighborhood so a highlight can wrap a thin metal rib.
 	vec3 luminous = textureLod(opaque_scene, uv, 1.75).rgb;
 	float luma = dot(luminous, vec3(0.2126, 0.7152, 0.0722));
-	float highlight_relief = 1.0 - 0.67 * smoothstep(0.73, 1.55, luma);
+	float highlight_relief = 1.0 - 0.25 * smoothstep(0.85, 1.80, luma);
 	if (fine_detail_mm > 0.0) {
 		float near_w = 1.0 - smoothstep(1.2, 2.4, mid);
 		float fine = smoothstep(fine_detail_mm * 0.0004, fine_detail_mm * 0.001, max(step_size, 0.0));
@@ -67,7 +67,7 @@ void fragment() {
 	}
 	float cover = max(silhouette * mix(1.0, 0.49, distance_fade), crease)
 		* opacity * highlight_relief * (1.0-smoothstep(22.0,37.0,mid));
-	// Multiplication leaves unmarked pixels exactly unchanged and keeps ink dark through tonemapping.
-	ALBEDO = mix(vec3(1.0), ink_color, cover);
-	ALPHA = 1.0;
+	// Alpha mix ensures ink stays visible over dark walnut and deep charcoal coats.
+	ALBEDO = ink_color;
+	ALPHA = clamp(cover, 0.0, 1.0);
 }

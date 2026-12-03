@@ -22,6 +22,10 @@ signal state_changed(state: int)
 ## Mouse travel while examining (the level turns the held prop).
 signal examine_turn(relative: Vector2)
 signal examine_zoom(steps: float)
+## Survival tool signals (lantern toggle R, pocket watch peek T, lowered gaze X, crouch C/Ctrl).
+signal lantern_toggled(lit: bool)
+signal watch_inspected()
+signal gaze_lowered_changed(lowered: bool)
 
 enum { EXPLORE, TABLE_FOCUS, EXAMINE }
 enum { VIEW_SHOULDER, VIEW_FIRST }
@@ -76,12 +80,12 @@ const STAND_IN := 0.25
 const LANTERN_READ_PUSH := 0.6
 const LANTERN_READ_FOV := 42.0
 ## Lantern in the LEFT hand, at the hip; within 0.35 m of a wall it draws 0.18 m in to the chest.
-const HAND_REST := Vector3(-0.25, 0.80, -0.10)
+const HAND_REST := Vector3(-0.42, 1.08, -0.18)
 const HAND_PROBE := 0.35
 const HAND_RETRACT := 0.18
 const CHEST := Vector3(0.0, 1.05, 0.0)
 ## Watch in the RIGHT hand, dial turned up and back so the shoulder cam sees it.
-const RIGHT_HAND := Vector3(0.24, 0.88, -0.14)
+const RIGHT_HAND := Vector3(0.36, 0.96, -0.02)
 const WATCH_POSE := Vector3(deg_to_rad(18.0), deg_to_rad(-12.0), 0.0)
 const LANTERN_RING_GRIP := Transform3D(Basis.IDENTITY, Vector3(0, 0.318, 0))
 const HAND_OVER := 0.22
@@ -118,6 +122,22 @@ var _blend_t := 1.0
 var _blend_dur := FOCUS_IN
 var _focus_xform := Transform3D.IDENTITY
 var _read_from_explore := false
+var _examine_xform := Transform3D.IDENTITY
+var _has_examine_xform := false
+var pivot_height_override := -1.0
+var shoulder_x_override := -1.0
+var arm_length_override := -1.0
+var ots_fov_override := -1.0
+## Opt-in survival tool bindings (enabled progressively in WakeRoom and on in expeditions).
+var allow_lamp_toggle := false
+var allow_watch_peek := false
+var allow_gaze_lower := false
+var allow_crouch := false
+var lantern_lit := true
+var gaze_lowered := false
+var crouching := false
+var _crouch_t := 0.0
+var _watch_peek_left := 0.0
 var _parallax := Vector2.ZERO
 var _stand_from := Vector3.ZERO
 var _stand_to := Vector3.ZERO
@@ -220,8 +240,10 @@ func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float) 
 	_begin_blend(FOCUS_IN)
 	_set_state(TABLE_FOCUS)
 
-func enter_examine() -> void:
+func enter_examine(eye: Transform3D = Transform3D.IDENTITY, use_eye := false) -> void:
 	if state == TABLE_FOCUS:
+		_examine_xform = eye
+		_has_examine_xform = use_eye
 		_begin_blend(EXAMINE_BLEND)
 		_set_state(EXAMINE)
 
@@ -280,6 +302,38 @@ func _hand_over(n: Node3D, socket: Node3D, grip: Transform3D) -> Tween:
 	tw.tween_property(n, "transform", grip, HAND_OVER)
 	return tw
 
+func set_lantern_lit(lit: bool) -> void:
+	if not is_instance_valid(held_lantern):
+		return
+	lantern_lit = lit
+	if "lit" in held_lantern:
+		held_lantern.lit = lit
+	lantern_toggled.emit(lit)
+
+func toggle_lantern() -> bool:
+	if not _lantern_is_carried():
+		return lantern_lit
+	set_lantern_lit(not lantern_lit)
+	return lantern_lit
+
+func peek_watch(duration := 1.2) -> bool:
+	if not is_instance_valid(held_watch):
+		return false
+	_watch_peek_left = maxf(_watch_peek_left, duration)
+	watch_inspected.emit()
+	return true
+
+func set_gaze_lowered(lowered: bool) -> void:
+	if gaze_lowered == lowered:
+		return
+	gaze_lowered = lowered
+	if lowered:
+		pitch = minf(pitch, deg_to_rad(-28.0))
+	gaze_lowered_changed.emit(lowered)
+
+func set_crouching(down: bool) -> void:
+	crouching = down
+
 func is_first_person() -> bool:
 	return state != EXPLORE or view == VIEW_FIRST
 
@@ -289,6 +343,7 @@ func snapshot() -> Dictionary:
 		"view": "first" if view == VIEW_FIRST else "shoulder",
 		"fov": camera.fov, "near": camera.near, "far": camera.far,
 		"arm": arm, "tight": tight, "shoulder": _shoulder, "lantern_read": lantern_read,
+		"lantern_lit": lantern_lit, "gaze_lowered": gaze_lowered, "crouching": crouching,
 		"blend": _blend_t, "fade": _fade, "position": global_position,
 		"camera": camera.global_position, "hand_tuck": _hand_tuck,
 	}
@@ -306,6 +361,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
+	elif event is InputEventKey and event.pressed and not event.echo and state == EXPLORE:
+		var k := (event as InputEventKey).physical_keycode
+		if k == KEY_R and allow_lamp_toggle and _lantern_is_carried():
+			toggle_lantern()
+			get_viewport().set_input_as_handled()
+		elif k == KEY_T and allow_watch_peek and is_instance_valid(held_watch):
+			peek_watch()
+			get_viewport().set_input_as_handled()
+		elif k == KEY_X and allow_gaze_lower:
+			set_gaze_lowered(not gaze_lowered)
+			get_viewport().set_input_as_handled()
+		elif k == KEY_C and allow_crouch:
+			set_crouching(not crouching)
+			get_viewport().set_input_as_handled()
 
 ## Raw 1:1 look (no smoothing, no acceleration).
 func look(relative: Vector2) -> void:
@@ -314,6 +383,8 @@ func look(relative: Vector2) -> void:
 			yaw = wrapf(yaw - relative.x * Stage.LOOK_SENSITIVITY, -PI, PI)
 			var lo := -Stage.PITCH_LIMIT if view == VIEW_FIRST else OTS_PITCH_MIN
 			var hi := Stage.PITCH_LIMIT if view == VIEW_FIRST else OTS_PITCH_MAX
+			if gaze_lowered:
+				hi = minf(hi, deg_to_rad(-22.0))
 			pitch = clampf(pitch - relative.y * Stage.LOOK_SENSITIVITY, lo, hi)
 		TABLE_FOCUS:
 			_parallax.x = clampf(_parallax.x - relative.x * Stage.LOOK_SENSITIVITY, -PARALLAX_YAW, PARALLAX_YAW)
@@ -363,6 +434,12 @@ func _process(delta: float) -> void:
 	var read_target := 1.0 if (state == EXPLORE and view == VIEW_SHOULDER and _lantern_is_carried()
 		and controls and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) else 0.0
 	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
+	_crouch_t = move_toward(_crouch_t, 1.0 if (crouching and state == EXPLORE) else 0.0, delta / 0.22)
+	if _watch_peek_left > 0.0:
+		_watch_peek_left = maxf(0.0, _watch_peek_left - delta)
+		right_hand.position = right_hand.position.lerp(Vector3(0.24, 1.24, -0.26), minf(1.0, delta * 12.0))
+	else:
+		right_hand.position = right_hand.position.lerp(RIGHT_HAND, minf(1.0, delta * 10.0))
 	if _carry_hands != null:
 		_carry_hands.read_amount = lantern_read
 	_shoulder = move_toward(_shoulder, shoulder_sign, delta * 2.0 / SHOULDER_SWAP_TIME)
@@ -384,7 +461,7 @@ func _state_target(delta: float) -> Transform3D:
 		TABLE_FOCUS:
 			return _focus_with_parallax()
 		EXAMINE:
-			return _focus_xform
+			return _examine_xform if _has_examine_xform and not _read_from_explore else _focus_xform
 	var t := _explore_target(delta)
 	if lantern_read > 0.001 and _lantern_is_carried():
 		t = t.interpolate_with(_lantern_read_target(t), _ease(lantern_read))
@@ -396,7 +473,8 @@ func _state_fov() -> float:
 		EXAMINE: return EXAMINE_FOV
 	if view == VIEW_FIRST:
 		return FP_FOV
-	return lerpf(OTS_FOV, LANTERN_READ_FOV, _ease(lantern_read))
+	var base_ots := ots_fov_override if ots_fov_override > 0.0 else OTS_FOV
+	return lerpf(base_ots, LANTERN_READ_FOV, _ease(lantern_read))
 
 func _focus_with_parallax() -> Transform3D:
 	var b := _focus_xform.basis
@@ -408,11 +486,14 @@ func _focus_with_parallax() -> Transform3D:
 func _explore_target(delta := 0.0) -> Transform3D:
 	var look_basis := Basis.from_euler(Vector3(pitch, yaw, 0.0))
 	if view == VIEW_FIRST:
-		return Transform3D(look_basis, global_position + Vector3.UP * EYE_HEIGHT)
-	var pivot := global_position + Vector3.UP * PIVOT_HEIGHT
+		return Transform3D(look_basis, global_position + Vector3.UP * (EYE_HEIGHT - 0.42 * _crouch_t))
+	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.42 * _crouch_t
+	var pivot := global_position + Vector3.UP * ph
 	tight = lerpf(tight, _tight_target(pivot), Feel.exp_damp(6.0, delta)) if delta > 0.0 else _tight_target(pivot)
-	var side := lerpf(SHOULDER_X, TIGHT_SHOULDER_X, tight) * _shoulder
-	var want_arm := lerpf(ARM_LENGTH, TIGHT_ARM, tight)
+	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else SHOULDER_X
+	var side := lerpf(sx, TIGHT_SHOULDER_X, tight) * _shoulder
+	var al := arm_length_override if arm_length_override > 0.0 else ARM_LENGTH
+	var want_arm := lerpf(al, TIGHT_ARM, tight)
 	var right := look_basis.x
 	var back := look_basis.z
 	# The shoulder offset itself is swept first so it never pushes the eye into a pillar.

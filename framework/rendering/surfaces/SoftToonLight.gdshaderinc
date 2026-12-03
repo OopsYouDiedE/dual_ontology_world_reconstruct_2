@@ -25,7 +25,10 @@ float soft_toon_response(float lambert) {
 void light() {
 	float lambert = max(dot(NORMAL, LIGHT), 0.0);
 	float response = soft_toon_response(lambert);
-	DIFFUSE_LIGHT += response * ATTENUATION * LIGHT_COLOR / PI;
+	float att_band = 0.35 * smoothstep(0.05, 0.14, ATTENUATION)
+		+ 0.35 * smoothstep(0.28, 0.38, ATTENUATION)
+		+ 0.30 * smoothstep(0.62, 0.72, ATTENUATION);
+	DIFFUSE_LIGHT += response * att_band * LIGHT_COLOR / PI;
 	if (stone_sheen > 0.0) {
 		vec3 half_vec = normalize(LIGHT + VIEW);
 		float lobe = pow(max(dot(NORMAL, half_vec), 0.0), 13.0);

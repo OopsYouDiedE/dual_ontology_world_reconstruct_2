@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbw7vgs1jirog"
-path="res://.godot/imported/detective_detective_face.png-0a294b4b2ad0d3de28d85163bd9abe01.ctex"
+path.s3tc="res://.godot/imported/detective_detective_face.png-0a294b4b2ad0d3de28d85163bd9abe01.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "46f9ef19d16404c0bb99a0d24c3c8740"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/heroes/detective_detective_face.png"
-dest_files=["res://.godot/imported/detective_detective_face.png-0a294b4b2ad0d3de28d85163bd9abe01.ctex"]
+dest_files=["res://.godot/imported/detective_detective_face.png-0a294b4b2ad0d3de28d85163bd9abe01.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

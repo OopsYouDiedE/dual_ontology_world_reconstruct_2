@@ -41,6 +41,7 @@ var props := {}               # prop_id -> DeskProp3D
 var prop_interactables := {}  # prop_id -> AcademyInteractable
 var desk_interactable: AcademyInteractable
 var focus_eye: Marker3D
+var examine_eye: Marker3D
 var stand_spot: Marker3D
 var overlay: ExamineOverlay
 var examined: DeskProp3D
@@ -110,6 +111,7 @@ func _setup() -> void:
 	runtime.interactions.add_scan_root(root)
 	player = root.get_node("Player") as ShoulderPlayer3D
 	focus_eye = root.get_node("DeskStation/FocusEye") as Marker3D
+	examine_eye = root.get_node_or_null("DeskStation/ExamineEye") as Marker3D
 	stand_spot = root.get_node("DeskStation/StandSpot") as Marker3D
 	desk_interactable = root.get_node("DeskStation/DeskInteractable") as AcademyInteractable
 	_desk_anchor_home = desk_interactable.anchor_offset
@@ -143,8 +145,8 @@ func _setup() -> void:
 	player.camera.add_child(_exam_fill)
 	_dof = CameraAttributesPractical.new()
 	_dof.dof_blur_far_enabled = false
-	_dof.dof_blur_far_distance = 0.6
-	_dof.dof_blur_far_transition = 0.45
+	_dof.dof_blur_far_distance = 0.40
+	_dof.dof_blur_far_transition = 0.35
 	_dof.dof_blur_amount = 0.0
 	player.camera.attributes = _dof
 	# Three shadowed lights in the whole level (lantern flame, window key, window spill): the
@@ -154,6 +156,7 @@ func _setup() -> void:
 		get_viewport().positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_1
 		get_viewport().positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
 	_dress_window()
+	_apply_look_polish()
 	_on_player_state(player.state)
 	_hint_explore()
 
@@ -225,7 +228,10 @@ func _begin_examine(p: DeskProp3D) -> void:
 	_exam_t = 0.0
 	_exam_leaving = false
 	_exam_held = 0.0
-	player.enter_examine()
+	if is_instance_valid(examine_eye):
+		player.enter_examine(examine_eye.global_transform, true)
+	else:
+		player.enter_examine()
 	if p is PocketWatch3D:
 		(p as PocketWatch3D).set_held(true)
 	var page := ""
@@ -281,6 +287,8 @@ func _take_lantern() -> void:
 	if lantern == null or lantern.taken:
 		return
 	lantern.take()
+	if is_instance_valid(_desk_warm_bounce):
+		_desk_warm_bounce.visible = false
 	(prop_interactables.lantern as AcademyInteractable).enabled = false
 	# Seamless hand-over: re-parented to the left hand keeping its world pose, then eased 0.22 s
 	# into the grip: the same node and the same shadowed light, never destroyed and rebuilt.
@@ -573,3 +581,76 @@ func _readout_text() -> String:
 		"shadowed point lights %d / 3 · flame %.2f %s" % [shadowed_point_lights(), l.light.light_energy if l != null and is_instance_valid(l.light) else 0.0, "pale" if l != null and l.pale else "warm"],
 		"note read %s · letter %s · lantern %s · watch %s · desk lock %s" % [note_read, props.letter.taken, props.lantern.taken, props.watch.taken, "hidden by hero" if _desk_hidden else "free"],
 	])
+
+var _desk_warm_bounce: OmniLight3D
+
+func _apply_look_polish() -> void:
+	# Brighter pale-mist sky behind the gothic window (matches ref_1/ref_4 window luminance).
+	var sky := root.get_node_or_null("Window/NightSky") as MeshInstance3D
+	if sky != null and sky.material_override is StandardMaterial3D:
+		var sm := (sky.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+		sm.albedo_color = Color("96b8e0")
+		sky.material_override = sm
+	# Unshadowed warm bounce from the lantern on the desk (zero shadow budget; turns off when taken for V-08).
+	var lantern := props.get("lantern", null) as DeskLantern3D
+	if lantern != null:
+		_desk_warm_bounce = OmniLight3D.new()
+		_desk_warm_bounce.name = "LanternDeskWarmth"
+		_desk_warm_bounce.light_color = Color("ff9a38")
+		_desk_warm_bounce.light_energy = 0.95
+		_desk_warm_bounce.light_specular = 0.15
+		_desk_warm_bounce.shadow_enabled = false
+		_desk_warm_bounce.omni_range = 1.65
+		_desk_warm_bounce.omni_attenuation = 1.4
+		_desk_warm_bounce.position = lantern.global_position + Vector3(0.08, 0.28, 0.08)
+		root.add_child(_desk_warm_bounce)
+		lantern.lit_changed.connect(func(v: bool) -> void:
+			if is_instance_valid(_desk_warm_bounce):
+				_desk_warm_bounce.visible = v and not lantern.taken)
+	# Gothic lancet Gobo projector on WindowSpill for crisp tracery floor light (0 extra shadow lights).
+	var spill := root.get_node_or_null("Window/WindowSpill") as SpotLight3D
+	if spill != null:
+		spill.light_projector = _make_lancet_gobo()
+	# Upgrade Desk & study furniture to LookToon cel-shading at runtime (keeps catalog StandardMaterial3D intact).
+	var furn := root.get_node_or_null("Furniture")
+	if furn != null:
+		var look_toon := load("res://framework/rendering/surfaces/LookToon.gdshader") as Shader
+		if look_toon != null:
+			for mi in furn.find_children("*", "MeshInstance3D", true, false):
+				var mesh_inst := mi as MeshInstance3D
+				var base_mat: Material = mesh_inst.material_override
+				if base_mat == null and mesh_inst.mesh != null and mesh_inst.mesh.get_surface_count() > 0:
+					base_mat = mesh_inst.mesh.surface_get_material(0)
+				if base_mat is StandardMaterial3D:
+					var sm := base_mat as StandardMaterial3D
+					var sh := ShaderMaterial.new()
+					sh.shader = look_toon
+					sh.set_shader_parameter("albedo", sm.albedo_color)
+					sh.set_shader_parameter("roughness", sm.roughness)
+					sh.set_shader_parameter("metallic", sm.metallic)
+					sh.set_shader_parameter("ramp_steps", 3)
+					sh.set_shader_parameter("ramp_smoothness_scale", 1.1)
+					sh.set_shader_parameter("fresnel_strength", 0.04)
+					sh.set_shader_parameter("fresnel_color", Color("d8a060"))
+					sh.set_shader_parameter("spec_intensity", 0.25)
+					sh.set_shader_parameter("shadow_floor_scale", 0.25)
+					sh.set_shader_parameter("use_albedo_tex", false)
+					mesh_inst.material_override = sh
+
+static func _make_lancet_gobo() -> ImageTexture:
+	var sz := 256
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.0, 0.0, 0.0, 1.0))
+	for y in sz:
+		for x in sz:
+			var u := (float(x) + 0.5) / float(sz) * 2.0 - 1.0
+			var v := (float(y) + 0.5) / float(sz) * 2.0 - 1.0
+			# Twin lancet openings with central mullion and horizontal lead transoms.
+			var in_left := u > -0.74 and u < -0.07
+			var in_right := u > 0.07 and u < 0.74
+			var lancet_top := -0.78 + absf(absf(u) - 0.405) * 0.72
+			var in_arch := (in_left or in_right) and v > lancet_top and v < 0.78
+			var bar_h := absf(v + 0.15) < 0.032 or absf(v - 0.30) < 0.032
+			if in_arch and not bar_h:
+				img.set_pixel(x, y, Color(1.0, 1.0, 1.0, 1.0))
+	return ImageTexture.create_from_image(img)

@@ -88,13 +88,15 @@ func run() -> void:
 	game._depart_first()
 	await frames(10)
 	var sortie = game.first_sortie
+	var actor: Node3D = sortie.get_node("Level").player if sortie.has_node("Level") else sortie.walker
 	root.focus_entered.emit()
 	await frames(1)
-	var before: float = sortie.walker.rotation.y
+	var before: float = actor.yaw if "yaw" in actor else actor.rotation.y
 	await click(screen.size * 0.5)
 	check(captured(), "First expedition captures the mouse when launched from the Hall")
 	await look(Vector2(100, 0))
-	check(sortie.walker.rotation.y < before - 0.1, "First expedition turns with the mouse")
+	var after: float = actor.yaw if "yaw" in actor else actor.rotation.y
+	check(after < before - 0.1, "First expedition turns with the mouse")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	game.queue_free()

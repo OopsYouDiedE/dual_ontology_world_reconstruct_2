@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://kqd0g6s7p753"]
 
-[ext_resource type="Script" path="res://gameplay/crossing/FirstWatch.gd" id="1"]
+[ext_resource type="Script" uid="uid://c1nbeeonmihj8" path="res://gameplay/crossing/FirstWatch.gd" id="1"]
 
-[node name="Run" type="Control"]
+[node name="Run" type="Control" unique_id=2125892280]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,3 +11,4 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
+metadata/movie_file = "C:\\Users\\iii\\Desktop\\dual_ontology_world_reconstruct_2\\.runtime\\playtest\\hall-20261130\\human.avi"

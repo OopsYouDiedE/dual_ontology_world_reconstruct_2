@@ -47,6 +47,7 @@ class_name AcademyLook
 @export_range(0.2, 3.0, 0.01) var exposure := 1.05
 @export_range(0.5, 3.0, 0.01) var glow_threshold := 1.25
 @export_range(0.0, 1.0, 0.01) var glow_intensity := 0.22
+@export var glow_blend_mode := Environment.GLOW_BLEND_MODE_SOFTLIGHT
 @export_range(0.0, 2.0, 0.01) var sdfgi_energy := 0.75
 @export_range(0.0, 1.0, 0.01) var sdfgi_bounce := 0.45
 @export_range(0.0, 0.05, 0.0005) var fog_density := 0.0035
@@ -97,7 +98,7 @@ func apply_environment(e: Environment) -> void:
 	e.tonemap_exposure = exposure
 	e.glow_hdr_threshold = glow_threshold
 	e.glow_intensity = glow_intensity
-	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	e.glow_blend_mode = glow_blend_mode
 	e.sdfgi_energy = sdfgi_energy
 	e.sdfgi_bounce_feedback = sdfgi_bounce
 	e.sdfgi_min_cell_size = 0.2
@@ -107,7 +108,7 @@ func apply_environment(e: Environment) -> void:
 	e.adjustment_saturation = saturation
 	e.adjustment_contrast = contrast
 	# Desk-scale contact shading: small radius so paper on walnut keeps a thin dark rim only.
-	e.ssao_radius = 0.6
+	e.ssao_radius = 0.42
 	e.ssao_intensity = 1.6
 
 func push_globals() -> void:

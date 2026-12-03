@@ -20,7 +20,7 @@ const TABLE := {
 		"fresnel": 0.0, "rim": COLD_RIM, "floor": 0.09, "spec_threshold": 0.7, "spec": 0.5},
 	"stamp": {"albedo": Color("7a2c2a"), "roughness": 0.85, "steps": 2, "smooth": 1.2,
 		"fresnel": 0.05, "rim": COLD_RIM, "floor": 0.12, "spec_threshold": 0.9, "spec": 0.2},
-	"wax": {"albedo": Color("6a1210"), "roughness": 0.42, "steps": 2, "smooth": 0.6,
+	"wax": {"albedo": Color("8e181b"), "roughness": 0.34, "steps": 2, "smooth": 0.6,
 		"fresnel": 0.18, "rim": WARM_RIM, "floor": 0.10, "spec_threshold": 0.62, "spec": 0.7},
 	# brushed brass lantern body: 3-band metal hard cut, warm rim
 	"brass_brushed": {"albedo": Color("b88d44"), "roughness": 0.36, "metallic": 0.80, "steps": 3,
@@ -108,5 +108,5 @@ static func pen_font() -> Font:
 	var font := SystemFont.new()
 	font.font_names = PackedStringArray(["KaiTi", "STKaiti", "Kaiti SC", "Georgia", "Times New Roman", "Noto Serif CJK SC", "SimSun", "DejaVu Serif"])
 	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	font.multichannel_signed_distance_field = true
+	font.multichannel_signed_distance_field = false
 	return font

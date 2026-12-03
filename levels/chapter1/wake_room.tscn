@@ -13,6 +13,15 @@
 [ext_resource type="Shader" path="res://framework/rendering/surfaces/HallFinish.gdshader" id="10_finish"]
 
 [ext_resource type="Script" path="res://world/building/recipes/Walls/RecipePanelDado.gd" id="11_dado"]
+[ext_resource type="Script" path="res://world/building/recipes/Stairs/SmartStair3D.gd" id="12_stair"]
+[ext_resource type="Script" path="res://world/building/recipes/Railings/SmartRailing3D.gd" id="13_rail"]
+[ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="14_light"]
+[ext_resource type="Script" path="res://world/environment/EnvClimate3D.gd" id="15_climate"]
+[ext_resource type="Script" path="res://world/environment/EnvGaussPocket3D.gd" id="16_pocket"]
+[ext_resource type="Script" path="res://world/environment/EnvFloorTide3D.gd" id="17_tide"]
+[ext_resource type="Script" path="res://world/environment/CustodianPresence3D.gd" id="18_cust"]
+[ext_resource type="Script" path="res://world/structure/LevelMover3D.gd" id="19_mover"]
+[ext_resource type="Script" path="res://world/instruments/EnvLatch3D.gd" id="20_latch"]
 
 [sub_resource type="ShaderMaterial" id="room"]
 shader = ExtResource("10_finish")
@@ -226,6 +235,7 @@ wall_thickness = 0.22
 grid_snap = 0.0
 skirting_enabled = true
 wall_material = SubResource("gallery")
+openings = Array[Dictionary]([{"from": 7.96, "to": 9.16, "bottom": 0.0, "top": 2.35}])
 
 [node name="GalleryWest" type="Node3D" parent="."]
 position = Vector3(-1.16, 0, -7.55)
@@ -267,6 +277,7 @@ wall_thickness = 0.22
 grid_snap = 0.0
 skirting_enabled = true
 wall_material = SubResource("gallery")
+openings = Array[Dictionary]([{"from": 0.85, "to": 2.35, "bottom": 0.0, "top": 2.68}])
 
 [node name="GalleryArch1" type="Node3D" parent="."]
 position = Vector3(1.4, 0, -7.42)
@@ -377,6 +388,7 @@ join_corners = false
 skirting_height = 0.091
 skirting_material = SubResource("rib")
 wall_material = SubResource("dado")
+openings = Array[Dictionary]([{"from": 7.75, "to": 8.95, "bottom": 0.0, "top": 1.04}])
 
 [node name="GallerySouthDado" type="Node3D" parent="."]
 position = Vector3(1.43, 0, -4.66)
@@ -647,6 +659,297 @@ light_energy = 3.1
 omni_range = 6.9
 omni_attenuation = 1.5
 shadow_enabled = false
+
+[node name="Floor_G01S_Alley" type="Node3D" parent="."]
+position = Vector3(7.6, 0, -9.175)
+script = ExtResource("3")
+room_id = "g01s_alley"
+polygon = PackedVector2Array(-1.2, -1.625, 9.2, -1.625, 9.2, 0.675, 1.2, 0.675, 1.2, 1.625, -1.2, 1.625)
+show_grid = false
+floor_material = SubResource("floor")
+ceiling_enabled = true
+ceiling_height = 4.8
+ceiling_material = SubResource("ceiling")
+
+[node name="Floor_G02" type="Node3D" parent="."]
+position = Vector3(12.8, 0, -5.5)
+script = ExtResource("3")
+room_id = "g02_storeroom"
+polygon = PackedVector2Array(-4, -3, 4, -3, 4, 3, -4, 3)
+show_grid = false
+floor_material = SubResource("floor")
+ceiling_enabled = true
+ceiling_height = 3.2
+ceiling_material = SubResource("ceiling")
+
+[node name="Floor_G03" type="Node3D" parent="."]
+position = Vector3(21.8, 0, -6.15)
+script = ExtResource("3")
+room_id = "g03_lock_chamber"
+polygon = PackedVector2Array(-5, -4.65, 5, -4.65, 5, 4.65, -5, 4.65)
+show_grid = false
+floor_material = SubResource("floor")
+ceiling_enabled = true
+ceiling_height = 5.4
+ceiling_material = SubResource("ceiling")
+
+[node name="Floor_G03_L2" type="Node3D" parent="."]
+position = Vector3(0, 2.4, 0)
+script = ExtResource("3")
+room_id = "g03_upper_gallery"
+polygon = PackedVector2Array(16.8, -10.8, 26.8, -10.8, 26.8, -1.5, 23, -1.5, 23, -8, 16.8, -8)
+show_grid = false
+floor_material = SubResource("floor")
+
+[node name="G01SAlleyWest" type="Node3D" parent="."]
+position = Vector3(6.4, 0, -10.8)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 3.25)
+wall_height = 4.8
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G01SAlleyNorth" type="Node3D" parent="."]
+position = Vector3(6.4, 0, -10.8)
+script = ExtResource("2")
+end_point = Vector3(10.4, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G01SAlleyStep" type="Node3D" parent="."]
+position = Vector3(8.8, 0, -8.5)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 0.95)
+wall_height = 4.8
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G01SStair" type="Node3D" parent="."]
+position = Vector3(9.8, 0, -9.65)
+script = ExtResource("12_stair")
+start_point = Vector3(0, 0, 0)
+end_point = Vector3(5, 2.4, 0)
+stair_width = 1.6
+has_left_railing = true
+has_right_railing = true
+stair_material = SubResource("gallery")
+
+[node name="G02North" type="Node3D" parent="."]
+position = Vector3(8.8, 0, -8.5)
+script = ExtResource("2")
+end_point = Vector3(8, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="G02South" type="Node3D" parent="."]
+position = Vector3(8.8, 0, -2.5)
+script = ExtResource("2")
+end_point = Vector3(8, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="G02WestNorth" type="Node3D" parent="."]
+position = Vector3(8.8, 0, -8.5)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 0.95)
+wall_height = 3.2
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="G02WestSouth" type="Node3D" parent="."]
+position = Vector3(8.8, 0, -4.6)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 2.1)
+wall_height = 3.2
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="G02G03Divider" type="Node3D" parent="."]
+position = Vector3(16.8, 0, -8.5)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 6)
+wall_height = 5.4
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+openings = Array[Dictionary]([{"from": 2.3, "to": 3.7, "bottom": 0.0, "top": 2.5}])
+
+[node name="G03WestNorthLower" type="Node3D" parent="."]
+position = Vector3(16.8, 0, -10.8)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 2.3)
+wall_height = 2.4
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G03WestNorthUpper" type="Node3D" parent="."]
+position = Vector3(16.8, 2.4, -10.8)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 2.3)
+wall_height = 3.0
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+openings = Array[Dictionary]([{"from": 0.4, "to": 1.9, "bottom": 0.0, "top": 2.4}])
+
+[node name="G03WestSouth" type="Node3D" parent="."]
+position = Vector3(16.8, 0, -2.5)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 1)
+wall_height = 5.4
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G03North" type="Node3D" parent="."]
+position = Vector3(16.8, 0, -10.8)
+script = ExtResource("2")
+end_point = Vector3(10, 0, 0)
+wall_height = 5.4
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G03South" type="Node3D" parent="."]
+position = Vector3(16.8, 0, -1.5)
+script = ExtResource("2")
+end_point = Vector3(10, 0, 0)
+wall_height = 5.4
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G03EastLower" type="Node3D" parent="."]
+position = Vector3(26.8, 0, -10.8)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 9.3)
+wall_height = 2.4
+wall_thickness = 0.28
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="G03EastUpper" type="Node3D" parent="."]
+position = Vector3(26.8, 2.4, -10.8)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 9.3)
+wall_height = 3.0
+wall_thickness = 0.28
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+openings = Array[Dictionary]([{"from": 4.4, "to": 6.2, "bottom": 0.0, "top": 2.6}])
+
+[node name="G03Stair" type="Node3D" parent="."]
+position = Vector3(18.6, 0, -2.6)
+script = ExtResource("12_stair")
+start_point = Vector3(0, 0, 0)
+end_point = Vector3(4.4, 2.4, 0)
+stair_width = 1.5
+has_left_railing = true
+has_right_railing = true
+stair_material = SubResource("gallery")
+
+[node name="SideDoor_G01S" type="Node3D" parent="."]
+position = Vector3(6.8, 0, -7.55)
+script = ExtResource("19_mover")
+open_offset = Vector3(0, 0, 0)
+open_rotation_degrees = Vector3(0, -95, 0)
+duration = 0.5
+plan_size = Vector2(1.2, 0.16)
+
+[node name="Latch" type="Node3D" parent="SideDoor_G01S"]
+position = Vector3(0.6, 1.05, 0.25)
+script = ExtResource("20_latch")
+wake_threshold = 0.28
+
+[node name="HallSouthBulkhead" type="Node3D" parent="."]
+position = Vector3(26.8, 2.4, -5.5)
+script = ExtResource("19_mover")
+open_offset = Vector3(0, 2.6, 0)
+open_rotation_degrees = Vector3(0, 0, 0)
+duration = 1.4
+plan_size = Vector2(0.24, 1.8)
+
+[node name="AlleyLampW" type="OmniLight3D" parent="."]
+position = Vector3(8, 2.4, -9.2)
+script = ExtResource("14_light")
+kind = "lamp"
+
+[node name="AlleyLampE" type="OmniLight3D" parent="."]
+position = Vector3(14.5, 4.1, -9.6)
+script = ExtResource("14_light")
+kind = "lamp"
+
+[node name="G02LampW" type="OmniLight3D" parent="."]
+position = Vector3(9.8, 2.8, -5.5)
+script = ExtResource("14_light")
+kind = "lamp"
+
+[node name="G02LampE" type="OmniLight3D" parent="."]
+position = Vector3(15.6, 2.8, -5.5)
+script = ExtResource("14_light")
+kind = "lamp"
+
+[node name="G03LampL1" type="OmniLight3D" parent="."]
+position = Vector3(19.5, 2.1, -5.5)
+script = ExtResource("14_light")
+kind = "lamp"
+
+[node name="G03LampL2" type="OmniLight3D" parent="."]
+position = Vector3(24.8, 4.8, -7.2)
+script = ExtResource("14_light")
+kind = "lamp"
+
+[node name="Climate" type="Node3D" parent="."]
+script = ExtResource("15_climate")
+danger_phase = 0
+
+[node name="G02_Pocket" type="Node3D" parent="."]
+position = Vector3(12.8, 0, -5.5)
+script = ExtResource("16_pocket")
+peak = 1.2
+sigma = 1.6
+centre_height = 0.9
+
+[node name="G03_Tide" type="Node3D" parent="."]
+position = Vector3(21.8, 0, -6.15)
+script = ExtResource("17_tide")
+polygon = PackedVector2Array(-4.8, -4.4, 4.8, -4.4, 4.8, 4.4, -4.8, 4.4)
+zone_height = 2.3
+start_height = 0.02
+rise_rate = 0.0
+max_height = 1.56
+
+[node name="G01S_Custodian" type="Node3D" parent="."]
+script = ExtResource("18_cust")
+path = PackedVector3Array(15.6, 2.4, -9.6, 10, 0.2, -9.6, 7.4, 0, -7.8)
+loop = false
+active = false
 
 [node name="Level" type="Node3D" parent="."]
 script = ExtResource("6")

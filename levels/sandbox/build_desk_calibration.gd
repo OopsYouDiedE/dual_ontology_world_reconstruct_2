@@ -44,7 +44,7 @@ const WINDOW_Z := 1.1
 const WINDOW_SILL := 0.84
 const EAST_DOOR_Z := 2.8
 const FOCUS_YAW_DEG := 20.0
-const DESK := Vector3(1.25, 0.77, 0.75)
+const DESK := Vector3(1.25, 0.77, 1.05)
 const WINDOW_BARS := 1 << 1
 const NOTE_ZH := "致醒来的人：\n\n桌上的信，替我带走。别拆。\n提灯一路点着。
 火若发白，原地站住。\n表已经上好发条。\n\n不必找我。"
@@ -174,7 +174,7 @@ func build() -> void:
 	floor_room("study", 0, 0, STUDY.x, STUDY.y, floor_stone, null, SPRING + VAULT_RISE)
 	floor_room("corridor", 1.7, STUDY.y, 3.1, STUDY.y + 5.0, floor_wood, ceil_mat)
 	wall("N_Study", Vector2(0, 0), Vector2(STUDY.x, 0), ashlar, [], SPRING)
-	wall("W_Study", Vector2(0, 0), Vector2(0, STUDY.y), ashlar, [[WINDOW_Z, 1.5, WINDOW_SILL, 3.2]], SPRING)
+	wall("W_Study", Vector2(0, 0), Vector2(0, STUDY.y), ashlar, [[WINDOW_Z, 1.9, WINDOW_SILL, 3.25]], SPRING)
 	wall("E_Study", Vector2(STUDY.x, 0), Vector2(STUDY.x, STUDY.y), ashlar, [[EAST_DOOR_Z, 1.3, 0.0, 2.36]], SPRING)
 	wall("S_Study", Vector2(0, STUDY.y), Vector2(STUDY.x, STUDY.y), ashlar, [[2.4, 1.24, 0.0, 2.26]], SPRING)
 	wall("W_Corridor", Vector2(1.7, STUDY.y), Vector2(1.7, STUDY.y + 5.0), ashlar)
@@ -279,9 +279,9 @@ func build() -> void:
 	mesh_box(win, "NightSky", Vector3(0.02, 4.0, 5.0), Vector3(-1.6, 1.8, WINDOW_Z), sky, false)
 	var spot := SpotLight3D.new()
 	spot.light_color = Color("7aa7e8")
-	spot.light_energy = 6.0
+	spot.light_energy = 2.4
 	spot.spot_range = 9.0
-	spot.spot_angle = 24.0
+	spot.spot_angle = 20.0
 	spot.spot_angle_attenuation = 0.35
 	spot.spot_attenuation = 0.5
 	spot.shadow_enabled = true
@@ -298,15 +298,16 @@ func build() -> void:
 	# 3 shadowed point lights).
 	var spill := SpotLight3D.new()
 	spill.light_color = Color("8fb4ea")
-	spill.light_energy = 4.0
+	spill.light_energy = 5.5
 	spill.spot_range = 9.0
-	spill.spot_angle = 40.0
+	spill.spot_angle = 32.0
 	spill.spot_angle_attenuation = 0.7
 	spill.light_specular = 0.2
 	spill.shadow_enabled = true
-	spill.shadow_bias = 0.03
-	spill.shadow_normal_bias = 1.0
-	spill.shadow_blur = 0.6
+	spill.shadow_bias = 0.015
+	spill.shadow_normal_bias = 0.2
+	spill.shadow_blur = 0.25
+	spill.shadow_caster_mask = 0xFFFFF & ~WINDOW_BARS
 	put(win, spill, "WindowSpill", Vector3(-1.8, 3.4, WINDOW_Z))
 	spill.basis = Basis.looking_at(Vector3(2.3, 0, 2.2) - Vector3(-1.8, 3.4, WINDOW_Z), Vector3.UP)
 	var iron := StandardMaterial3D.new()
@@ -325,9 +326,9 @@ func build() -> void:
 	# ── sconce: always-on warm fill, no shadow (the lantern owns the shadow budget) ──
 	var sconce := OmniLight3D.new()
 	sconce.light_color = Color("ffd9a0")
-	sconce.light_energy = 0.45
-	sconce.omni_range = 6.5
-	sconce.omni_attenuation = 1.4
+	sconce.light_energy = 0.18
+	sconce.omni_range = 2.6
+	sconce.omni_attenuation = 1.8
 	sconce.shadow_enabled = false
 	put(scene, sconce, "Sconce", Vector3(5.3, 2.15, STUDY.y - 0.2), PI)
 	var globe := MeshInstance3D.new()
@@ -368,8 +369,8 @@ func build() -> void:
 	var chair = Furniture.new()
 	chair.recipe = "high_back_chair"
 	chair.station_size = Vector2(0.5, 0.5)
-	# Pulled out at the desk's east end, turned toward the room (clear of the stand spot).
-	put(group("Furniture"), chair, "Chair", Vector3(2.55, 0, 1.45), -2.3)
+	# Tucked behind the desk facing the room (matches ref_1/ref_4, clear of the front stand spot).
+	put(group("Furniture"), chair, "Chair", Vector3(1.25, 0, 0.42), 0.15)
 
 	# ── desk station: the kit at true scale, the desk's own interactable, the focus eye ──
 	var station := put(scene, Node3D.new(), "DeskStation", DESK) as Node3D

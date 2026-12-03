@@ -6,11 +6,11 @@
 
 | 实例 | 观察纸样或实物 | 游戏建模 |
 |---|---|---|
-| 法式 Frock coat，约 1815 | 贴合的上身在腰线接宽下摆；左右袖各有上袖、下袖。后中箱褶式开衩在顶端加固，后背里布还有活动褶。[LACMA 实物及纸样](https://www.lacma.org/sites/default/files/FF%20patterns_M.2010.33.7.pdf) | 衣身和袖管用闭合袖窿连接；腰上跟躯干，腰下沿真实分片给活动量。后衩建两条可分开的边，顶端缝牢。侦探可借袖窿和后衩，维持现有腰线和衣长。 |
+| 法式 Frock coat，约 1815 | 贴合的上身在腰线接宽下摆；左右袖各有上袖、下袖。后中箱褶式开衩在顶端加固，后背里布还有活动褶。[LACMA 实物及纸样](https://www.lacma.org/sites/default/files/module-uploads/FF%20patterns_M.2010.33.7.pdf) | 衣身和袖管用闭合袖窿连接；腰上跟躯干，腰下沿真实分片给活动量。后衩建两条可分开的边，顶端缝牢。侦探可借袖窿和后衩，维持现有腰线和衣长。 |
 | Raglan 插肩大衣 | Vincent 图 251–252 对比传统 Chesterfield 肩线：改变前后衣身的上部曲线，袖片延伸到领口附近，匹配前后接合曲线。[Vincent 插肩纸样说明](https://en.wikisource.org/wiki/Page:Vincent%27s_systems_of_cutting_all_kinds_of_tailor-made_garments.djvu/154) | 从领口到腋下走斜缝。斜缝附近做胸背—肩—上臂权重过渡；肘以下留在袖管。可用于宽松外套或夜巡雨衣。 |
 | 日本 Tonbi（Inverness 衍生），1925–35 | 无传统袖筒，手臂通过从肩附近延至腰线的大开口，给里面的和服宽袖预留空间。披片正面看似只在领口固定，后边实际缝在深袖窿后的侧背。[LACMA 实物及纸样](https://www.lacma.org/sites/default/files/module-uploads/RMen_Patterns_M.2012.188.200.pdf) | 把衣身、臂口、披片的固定线做清楚，活动端留自由；抬手时应看见内袖穿出原有开口。卢西安可借侧背锚点，同时保留原有单侧披肩。 |
 | 女式 Dolman，约 1885 | 披风状长袖缝入侧背缝；LACMA 实物的后中褶带阶梯式剪口，让合体后背过渡到宽大的裙撑轮廓时，接缝少堆积几层布。[LACMA 女式大衣纸样，图纸在第 2 页](https://www.lacma.org/sites/default/files/module-uploads/FF_patterns_M.2007.211.780_0.pdf) | 宽腋下是纸样给出的有意垂坠。保留侧背固定缝和明确的出手位置；在大幅伸手、背包、肩扛时检查是否拖起整个下摆。 |
-| Balenciaga 方身大衣与三片式大衣 | Met 记载方身大衣将袖与过肩片连裁；另一件 1964 年箱形和服袖大衣用三块主裁片，借接缝和省道控制悬离身体的轮廓。[方身大衣](https://www.metmuseum.org/ko/essays/cristobal-balenciaga-1895-1972)、[1964 实物](https://www.metmuseum.org/art/collection/search/79413) | 大面连裁用在明确需要雕塑轮廓的角色。把腋袖弯折和布面体积分配到真实纸样上，不把所有上身面绑成同一块。两件是不同案例，不混成一份纸样。 |
+| Balenciaga 方身大衣与三片式大衣 | Met 记载方身大衣将袖与过肩片连裁；另一件 1964 年箱形和服袖大衣用三块主裁片，借接缝和省道控制悬离身体的轮廓。[方身大衣](https://www.metmuseum.org/essays/cristobal-balenciaga-1895-1972)、[1964 实物](https://www.metmuseum.org/art/collection/search/79413) | 大面连裁用在明确需要雕塑轮廓的角色。把腋袖弯折和布面体积分配到真实纸样上，不把所有上身面绑成同一块。两件是不同案例，不混成一份纸样。 |
 
 ## 开口、层片和局部厚度
 

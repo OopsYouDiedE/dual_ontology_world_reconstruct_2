@@ -6,7 +6,7 @@
   - `module_transept_spire.py`：交叉厅复式束柱、青铜主祭坛、南北耳堂 13.1 m 辐射式玫瑰窗立面与维奥莱-勒-杜克 96 m 中央尖塔。
   - `module_choir_apse_buttresses.py`：唱诗班、半圆形后殿、双回廊放射礼拜堂与 15 m 单/双跨飞扶壁系统。
   - `assemble_and_render.py`：总装入口、PBR 材质库、物理天空布光与 5 视角 Cycles 渲染（输出至 `.runtime/notre_dame_blender/`）。
-- 不放：运行时 Godot 代码或测试脚本（对应 Godot 拆分构件位于 `world/building/production/rule/CathedralRecipes.gd` 与 `world/building/recipes/Cathedral/`）。
+- 不放：运行时 Godot 代码或测试脚本（Godot 端教堂拆分构件待按本目录 Blender 参考在游戏内完整重建）。
 - 运行方式（仓库根目录）：
   ```bash
   blender --background --python tools/notre_dame_blender/assemble_and_render.py

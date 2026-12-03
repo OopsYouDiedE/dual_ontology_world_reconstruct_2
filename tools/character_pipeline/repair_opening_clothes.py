@@ -1,4 +1,4 @@
-"""Rebuild the opening outfit fit for the two audited production GLB exports.
+"""Bake localized outfit fitting for the four audited production heroes.
 
     python tools/character_pipeline/repair_opening_clothes.py ORIGINAL.glb OUTPUT.glb
 
@@ -13,7 +13,6 @@ from pathlib import Path
 import struct
 
 import numpy as np
-from scipy.spatial import cKDTree
 
 from compare_meshes import Glb, world_matrices
 
@@ -23,6 +22,13 @@ from compare_meshes import Glb, world_matrices
 RECIPES = {
     "detective": ("34ab0327e3981f3c743fe30c02b498716dfbeecd35dee7cb27a82a5a9a721509", (5566, 10562)),
     "hale": ("6f2abb1d366ddb35f1fe0d976570560142c40910185102d8054843db0f9f75f6", (3190, 8048)),
+}
+# Second pass starts from the shipped GLBs, preserving the earlier opening fit.
+CAST_RECIPES = {
+    "detective": ("d5028b716ad1d4259f7ca03cd8903990d883fb88b5769454b9571ab39df7099d", (5566, 10562)),
+    "hale": ("ae63cecb01c6b269ea7424469c026925555a2859ae8aa6c9e35a6d0a1d04f5e9", (3190, 8048)),
+    "quer": ("4d755c15a33ba54daf76e1ec583b9d3f6e2d8e3cf22323b7c2e5e30c155c3af8", (9041, 13715)),
+    "lucian": ("9fd475691fd7588a2651a2c2c954e1a7a2bcc6ca12e572f6798b6d1b0dd00327", (2658, 6018)),
 }
 HALE_BIB = (9346, 13107)
 HALE_ARMS = (
@@ -37,7 +43,7 @@ def ramp(start: float, end: float, value: np.ndarray) -> np.ndarray:
 
 
 class Outfit:
-    def __init__(self, glb: Glb, hero: str):
+    def __init__(self, glb: Glb, coat: tuple[int, int]):
         self.primitive = glb.j["meshes"][0]["primitives"][0]
         attrs = self.primitive["attributes"]
         self.rest = glb.accessor(attrs["POSITION"])
@@ -52,7 +58,7 @@ class Outfit:
         self.original = np.zeros((len(self.rest), len(nodes)))
         np.add.at(self.original, (np.arange(len(self.rest))[:, None], self.joints), self.weights)
         self.edited = self.original.copy()
-        self.coat = self.part(RECIPES[hero][1])
+        self.coat = self.part(coat)
 
     def part(self, bounds: tuple[int, int]) -> np.ndarray:
         return np.unique(self.triangles[slice(*bounds)])
@@ -76,6 +82,8 @@ class Outfit:
         self.blend(ids, blend, weights)
 
     def fit_hale(self) -> None:
+        from scipy.spatial import cKDTree
+
         self._fit_hale_bib()
         for side, bounds, opening in HALE_ARMS:
             sleeve, skin = self.coat, self.part(bounds)
@@ -126,6 +134,61 @@ class Outfit:
         self.positions[ids, 0] -= np.sign(x) * covered * 0.0104
         self.positions[ids, 2] -= covered * ramp(0.045, 0.129, z) * 0.0078
 
+    def tuck_axis(self, ids, start, end, fade, amount) -> None:
+        """Inset an inner layer radially around the limb, with the opening held in place."""
+        a, b = (self.pivots[self.joint[name]] for name in (start, end))
+        axis = (b - a) / np.linalg.norm(b - a)
+        p = self.rest[ids] - a
+        axial = p @ axis
+        radial = p - axial[:, None] * axis
+        radius = np.linalg.norm(radial, axis=1)
+        inset = np.minimum(radius * 0.3, amount) * fade
+        self.positions[ids] -= radial * (inset / np.maximum(radius, 1e-8))[:, None]
+
+    def fit_cast(self, hero: str) -> None:
+        if hero == "detective":
+            # Vest sides sit behind the exposed central button line and high collar.
+            ids = self.part((12131, 13729))
+            self.tuck_torso(ids, sides=(0.042, 0.087), lower=0.90, upper=1.42, inset_x=0.012, inset_z=0.0)
+        elif hero == "hale":
+            # Keep the existing sleeve/forearm treatment, and finish the bib below the lapels.
+            self.tuck_torso(self.part(HALE_BIB), sides=(0.035, 0.087), lower=0.94, upper=1.45,
+                            inset_x=0.006, inset_z=0.014)
+        elif hero == "quer":
+            for side, sleeve, stocking in (("Right", (0, 569), (1618, 3144)), ("Left", (3144, 3695), (15753, 17231))):
+                ids = self.part(sleeve)
+                self.tuck_axis(ids, side + "ForeArm", side + "Hand", ramp(0.752, 0.82, self.rest[ids, 1]), 0.008)
+                ids = self.part(stocking)
+                self.tuck_axis(ids, side + "UpLeg", side + "Leg", ramp(0.380, 0.490, self.rest[ids, 1]), 0.008)
+        elif hero == "lucian":
+            # Recess the covered belt sides, preserving the front buckle and coat contours.
+            ids = self.part((9434, 10553))
+            x, y, z = self.rest[ids].T
+            mask = (1 - ramp(0.075, 0.135, z)) * ramp(0.041, 0.100, abs(x))
+            self.positions[ids, 0] -= np.sign(x) * mask * 0.011
+            self.positions[ids, 2] += mask * (1 - ramp(-0.065, 0.01, z)) * 0.004
+            shell = np.union1d(self.coat, self.part((16131, 18121)))
+            self.follow_legs(shell, center=0.0, edges=(0.065, 0.125), height=(0.58, 0.93), strength=0.62)
+
+    def tuck_torso(self, ids, *, sides, lower, upper, inset_x, inset_z) -> None:
+        x, y, z = self.rest[ids].T
+        mask = ramp(*sides, abs(x)) * ramp(lower, lower + 0.075, y) * (1 - ramp(upper, upper + 0.060, y))
+        self.positions[ids, 0] -= np.sign(x) * mask * inset_x
+        self.positions[ids, 2] -= mask * ramp(0.042, 0.090, z) * inset_z
+
+    def follow_legs(self, ids, center, edges, height, strength) -> None:
+        # Keep the upper garment pinned. Use the same leg influences as the layer beneath the hem.
+        x, y, _ = self.rest[ids].T
+        side = x - center
+        blend = strength * ramp(*edges, abs(side)) * (1 - ramp(*height, y))
+        target = np.zeros_like(self.edited[ids])
+        for name, mask in (("Left", side >= 0), ("Right", side < 0)):
+            knee_y = self.pivots[self.joint[name + "Leg"], 1]
+            knee = 0.27 * (1 - ramp(knee_y, knee_y + 0.13, y[mask]))
+            target[mask, self.joint[name + "UpLeg"]] = 1 - knee
+            target[mask, self.joint[name + "Leg"]] = knee
+        self.blend(ids, blend, target)
+
     def finish(self) -> None:
         changed = np.max(abs(self.edited - self.original), axis=1) > 1e-7
         weights = self.edited[changed]
@@ -149,12 +212,16 @@ def replace_accessor(glb: Glb, binary: bytearray, index: int, values: np.ndarray
 
 def repair(source: Path, output: Path) -> None:
     digest = sha256(source.read_bytes()).hexdigest()
-    hero = next((key for key, (expected, _) in RECIPES.items() if digest == expected), None)
-    if hero is None:
+    match = next(((hero, bounds, cast) for recipes, cast in ((RECIPES, False), (CAST_RECIPES, True))
+                  for hero, (expected, bounds) in recipes.items() if digest == expected), None)
+    if match is None:
         raise ValueError(f"Unaudited base export: {source} ({digest}). Recheck the garment ranges before fitting.")
     glb = Glb(source)
-    outfit = Outfit(glb, hero)
-    if hero == "detective":
+    hero, bounds, cast = match
+    outfit = Outfit(glb, bounds)
+    if cast:
+        outfit.fit_cast(hero)
+    elif hero == "detective":
         outfit.fit_detective()
     else:
         outfit.fit_hale()
@@ -164,7 +231,7 @@ def repair(source: Path, output: Path) -> None:
     # would also rewrite the skeleton, clips, face morphs, embedded textures, and vertex IDs.
     attrs = outfit.primitive["attributes"]
     binary = bytearray(glb.bin)
-    if hero == "hale":
+    if np.any(outfit.positions != outfit.rest):
         replace_accessor(glb, binary, attrs["POSITION"], outfit.positions)
     replace_accessor(glb, binary, attrs["JOINTS_0"], outfit.joints)
     replace_accessor(glb, binary, attrs["WEIGHTS_0"], outfit.weights)

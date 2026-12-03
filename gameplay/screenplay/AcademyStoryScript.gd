@@ -198,8 +198,8 @@ DO opening.exit_ready = true
 CUE opening_letter_read
 ON after opening_letter_collect
 BY opening_letter
-ZH 醒来后，带上这张纸、怀表和提灯。沿黄铜条走，值夜廊通往大厅。守则两面都有。——夜班门房
-EN Take this sheet, the watch, and the lantern. Follow the brass strip to the night gallery and on to the hall. Rules on both sides. — The Night Porter
+ZH 醒来后，把这封信、怀表和提灯都带上。出门沿地上的黄铜条走，穿过值夜廊就到大厅。——夜班门房
+EN When you wake, take this letter, the watch, and the lantern with you. Follow the brass strip on the floor. The night gallery leads to the hall. — The Night Porter
 
 CUE opening_watch_take
 ON after opening_watch_collect

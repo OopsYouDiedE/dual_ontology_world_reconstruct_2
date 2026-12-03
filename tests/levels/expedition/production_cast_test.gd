@@ -2,6 +2,8 @@ extends SceneTree
 ## Headless: verify the production loader. Forward+: also photograph the same surfaces.
 const Cast := preload("res://gameplay/crossing/Roster.gd")
 const Body := preload("res://gameplay/crossing/ProductionCast.gd")
+const OUTFIT_HEROES := ["detective", "hale", "quer", "lucian"]
+const OUTFIT_CLIPS := [&"idle", &"walk", &"run", &"interact", &"examine"]
 func _initialize() -> void:
 	run.call_deferred()
 
@@ -69,7 +71,33 @@ func _scan(dir_path: String, exts: Array) -> bool:
 			return true
 	return false
 
+func _fitted_heroes_animate() -> bool:
+	for id: String in OUTFIT_HEROES:
+		var holder := Node3D.new()
+		root.add_child(holder)
+		if not Body.attach_hero(holder, id):
+			return false
+		var skeleton := holder.get_meta("skeleton") as Skeleton3D
+		var player := holder.get_meta("animation_player") as AnimationPlayer
+		var thigh := _find_thigh_bone(skeleton)
+		var ok: bool = thigh >= 0 and skeleton.get_bone_count() == 52 and holder.get_meta("model_source") == (Body.HERO_DIR % id)
+		for clip: StringName in OUTFIT_CLIPS:
+			if not player.has_animation(clip):
+				ok = false
+				break
+			player.play(clip)
+			player.advance(0.0)
+			player.seek(player.get_animation(clip).length * 0.4, true)
+			ok = ok and skeleton.get_bone_global_pose(thigh).is_finite()
+		holder.free()
+		if not ok:
+			printerr("Invalid fitted outfit rig or clip: ", id)
+			return false
+	return true
+
 func run() -> void:
+	if not _fitted_heroes_animate():
+		quit(1); return
 	if not await _roster_works():
 		printerr("Heroes must load from HERO_DIR with Toon finish and animation; residents must have no body and no errors"); quit(1); return
 	if not _no_r05_references():
@@ -133,13 +161,12 @@ func run() -> void:
 		# Also capture all 4 Tripo heroes side-by-side (detective, hale, quer, lucian)
 		for c in copies: c.queue_free()
 		await process_frame
-		var heroes := ["detective", "hale", "quer", "lucian"]
 		var xs := [-1.35, -0.45, 0.45, 1.35]
 		var lineup := []
-		for i in heroes.size():
+		for i in OUTFIT_HEROES.size():
 			var h := Node3D.new()
 			root.add_child(h)
-			Cast.attach(h, heroes[i])
+			Cast.attach(h, OUTFIT_HEROES[i])
 			h.position.x = xs[i]
 			h.rotation.y = [0.15, -0.20, 0.25, -0.15][i]
 			lineup.append(h)
@@ -153,5 +180,17 @@ func run() -> void:
 		for i in 8: await RenderingServer.frame_post_draw
 		var back_img := root.get_texture().get_image()
 		back_img.save_jpg(path + "/heroes-back.jpg", 0.94)
+		for clip: StringName in [&"walk", &"interact"]:
+			for i in lineup.size():
+				lineup[i].rotation.y = [-0.52, 0.35, -0.35, 0.52][i]
+				var anim := lineup[i].get_meta("animation_player") as AnimationPlayer
+				anim.play(clip)
+				anim.advance(0.0)
+				anim.seek(anim.get_animation(clip).length * 0.4, true)
+				anim.pause()
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_jpg(path + "/heroes-%s.jpg" % clip, 0.94)
+
 	print("PASS: hero GLB Toon roster; residents have no body model")
 	quit(0)

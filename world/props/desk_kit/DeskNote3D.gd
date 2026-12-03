@@ -26,6 +26,7 @@ var paper: ShaderMaterial
 var _leaf: MeshInstance3D
 var rules_front := {"zh": "", "en": ""}
 var rules_back := {"zh": "", "en": ""}
+var preface_layout: Label
 var front_layout: Label
 var back_layout: Label
 
@@ -61,9 +62,12 @@ func _build() -> void:
 	_leaf = sheet(SIZE, paper, Vector3(0, 0.0004, 0))
 	var front := str(R18n.pick(rules_front.zh, rules_front.en))
 	var back := str(R18n.pick(rules_back.zh, rules_back.en))
-	var body := text() if front.is_empty() else text() + "\n\n" + front
+	var body := text() if front.is_empty() else front
+	var preface := "" if front.is_empty() else text()
 	var margin := MARGIN if front.is_empty() else Vector2(0.13, 0.068)
-	var front_tex := ink_texture(SIZE, body, line_mm, margin, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	var front_tex := ink_texture(SIZE, body, line_mm, margin, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP, preface, _handwriting_font())
+	preface_layout = _ink_label(front_tex, "PrefaceInk")
+	back_layout = null
 	front_layout = _ink_label(front_tex)
 	set_ink(paper, front_tex, INK)
 	if not back.is_empty():
@@ -73,19 +77,24 @@ func _build() -> void:
 		paper.set_shader_parameter("use_reverse_ink", true)
 	_build_examine_hands()
 
-func _ink_label(tex: Texture2D) -> Label:
+func _ink_label(tex: Texture2D, label := "BodyInk") -> Label:
 	for child in get_children(true):
 		if child is SubViewport and child.get_texture() == tex:
-			return child.get_child(0).get_child(0) as Label
+			return child.find_child(label, true, false) as Label
 	return null
 
 func ink_font() -> Font:
+	if rules_front.en.is_empty():
+		return _handwriting_font()
+	var printed := SystemFont.new()
+	printed.font_names = PackedStringArray(["Georgia", "Liberation Serif", "DejaVu Serif"] if R18n.is_en()
+		else ["SimSun", "Songti SC", "Noto Serif CJK SC"])
+	return printed
+
+func _handwriting_font() -> Font:
 	if not R18n.is_en():
 		return super.ink_font()
 	var handwriting := SystemFont.new()
-	if not str(rules_front.en).is_empty():
-		handwriting.font_names = PackedStringArray(["Georgia", "Liberation Serif", "DejaVu Serif"])
-		return handwriting
 	handwriting.font_names = PackedStringArray(["Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Liberation Serif"])
 	return handwriting
 

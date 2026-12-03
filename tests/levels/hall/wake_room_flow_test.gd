@@ -94,8 +94,16 @@ func _run() -> void:
 	level.player.look(Vector2(35, -7))
 	await _frames(3)
 	_check(not paper_before.basis.is_equal_approx(level._reading.global_basis), "Mouse turns the actual sheet and its hand grips together")
-	for side in [level._reading.front_layout, level._reading.back_layout]:
-		_check(side != null and side.get_line_count() == side.get_visible_line_count(), "Complete printed side fits the paper")
+	var preface: Label = level._reading.preface_layout
+	var printed: Label = level._reading.front_layout
+	var expected: String = level.story.book.cue("opening_letter_read").text_zh
+	if "--lang=zh" not in OS.get_cmdline_user_args():
+		expected = level.story.book.cue("opening_letter_read").text_en
+	_check(preface != null and printed != null and preface.text.replace("\n\n— ", " — ") == expected
+		and preface.get_theme_font("font") != printed.get_theme_font("font"), "Original porter message has its own handwriting above the print")
+	for block: Label in [preface, printed, level._reading.back_layout]:
+		_check(block != null and block.get_line_count() == block.get_visible_line_count()
+			and block.get_global_rect().end.y < block.get_viewport_rect().size.y, "Each ink block fits on its printed side")
 	for i in range(1, 9):
 		var face: Label = level._reading.front_layout if i <= 4 else level._reading.back_layout
 		_check(face != null and face.text.contains("%02d. " % i), "Public rule %02d is visible on its intended side" % i)

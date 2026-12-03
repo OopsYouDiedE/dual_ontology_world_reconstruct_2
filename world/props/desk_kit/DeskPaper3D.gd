@@ -63,7 +63,7 @@ func paper_material(albedo: Color, back: Color) -> ShaderMaterial:
 ## label centred inside it, word-wrapped — the writing can never run off the sheet.
 ## `margin` is the border as a fraction of the sheet's width / height (≥ 0.15 per spec v2).
 func ink_texture(size: Vector2, text: String, line_mm: float, margin: Vector2, align := HORIZONTAL_ALIGNMENT_LEFT,
-		v_align := VERTICAL_ALIGNMENT_CENTER) -> Texture2D:
+		v_align := VERTICAL_ALIGNMENT_CENTER, preface := "", preface_font: Font = null) -> Texture2D:
 	var px_per_mm := INK_WIDTH / (size.x * 1000.0)
 	var px := Vector2i(INK_WIDTH, roundi(size.y * 1000.0 * px_per_mm))
 	var sv := SubViewport.new()
@@ -79,23 +79,36 @@ func ink_texture(size: Vector2, text: String, line_mm: float, margin: Vector2, a
 	box.add_theme_constant_override("margin_right", mx)
 	box.add_theme_constant_override("margin_top", my)
 	box.add_theme_constant_override("margin_bottom", my)
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_override("font", ink_font())
-	# A line is ≈ 1.3 em: font size from the line height in pixels.
 	var line_px := line_mm * px_per_mm
+	var l := _ink_block(text, ink_font(), line_px, align, v_align)
+	l.name = "BodyInk"
+	if preface.is_empty():
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(l)
+	else:
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", roundi(line_px * 0.65))
+		var top := _ink_block(preface, preface_font, line_px * 1.06, align, VERTICAL_ALIGNMENT_TOP)
+		top.name = "PrefaceInk"
+		column.add_child(top)
+		column.add_child(l)
+		box.add_child(column)
+	sv.add_child(box)
+	gen(sv)
+	return sv.get_texture()
+
+func _ink_block(content: String, font: Font, line_px: float, align: HorizontalAlignment, v_align: VerticalAlignment) -> Label:
+	var l := Label.new()
+	l.text = content
+	l.add_theme_font_override("font", font)
+	# A line is approximately 1.3 em.
 	l.add_theme_font_size_override("font_size", roundi(line_px / 1.3))
 	l.add_theme_color_override("font_color", Color.WHITE)
 	l.add_theme_constant_override("line_spacing", roundi(line_px * 0.12))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = align
 	l.vertical_alignment = v_align
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(l)
-	sv.add_child(box)
-	gen(sv)
-	return sv.get_texture()
+	return l
 
 func ink_font() -> Font:
 	return Mats.pen_font()

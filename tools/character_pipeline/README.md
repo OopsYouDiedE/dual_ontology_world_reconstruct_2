@@ -2,7 +2,7 @@
 
 - 放：人物网格检视与离线加工工具：`compare_meshes.py`（GLB 并排比对）、`mpfb_face_fit.py`（MPFB2 脸型拟合）、共享助手 `meshkit.py`。
 - 不放：人物资产（`assets/characters/`）。规范见 `docs/production/characters.md`。
-- `repair_opening_clothes.py`：给正式侦探与霍铎的指定基础 GLB 做离线衣物贴合。输入原版、输出新的 GLB（建议写到 `.runtime/`）；脚本按内容哈希检查来源，避免把分片区间套到不同拓扑。侦探只改外套下摆蒙皮。霍铎对齐袖口与手臂的权重，并将内衬侧片、袖口下方的遮挡区向内收。外套顶点、骨架、动作、脸部形变与贴图原样保留。需要 NumPy、SciPy。
+- `repair_opening_clothes.py`：按基线 GLB 的哈希选择四位主角的局部贴合配方。侦探和霍铎收内层侧片，雀儿收袖口内层及上段长袜，卢西安收腰带侧片并重新分配下摆腿部权重。流程不放大外套，不改脸部、骨架、动作或贴图。用 `python tools/character_pipeline/repair_opening_clothes.py ORIGINAL.glb OUTPUT.glb` 从修改前的版本重建（输出放 `.runtime/`）。统一贴合依赖 NumPy；复现更早的霍铎袖口修复还需 SciPy。
 
 ### Close-up note grips
 

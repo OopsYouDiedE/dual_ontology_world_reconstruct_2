@@ -16,6 +16,7 @@ class_name ShoulderPlayer3D
 const Roster := preload("res://gameplay/crossing/Roster.gd")
 const Feel := preload("res://framework/level/FeelProfile.gd")
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
+const CarryHands := preload("CarryHandPose3D.gd")
 
 signal state_changed(state: int)
 ## Mouse travel while examining (the level turns the held prop).
@@ -81,7 +82,8 @@ const HAND_RETRACT := 0.18
 const CHEST := Vector3(0.0, 1.05, 0.0)
 ## Watch in the RIGHT hand, dial turned up and back so the shoulder cam sees it.
 const RIGHT_HAND := Vector3(0.24, 0.88, -0.14)
-const WATCH_POSE := Vector3(deg_to_rad(62.0), deg_to_rad(-20.0), 0.0)
+const WATCH_POSE := Vector3(deg_to_rad(18.0), deg_to_rad(-12.0), 0.0)
+const LANTERN_RING_GRIP := Transform3D(Basis.IDENTITY, Vector3(0, 0.318, 0))
 const HAND_OVER := 0.22
 
 @export_flags_3d_physics var camera_collision_mask := 1
@@ -109,6 +111,7 @@ var sprinting := false
 
 var _shoulder := 1.0
 var _char_anim: CharacterAnimator
+var _carry_hands: CarryHands
 var _blend_from := Transform3D.IDENTITY
 var _blend_from_fov := OTS_FOV
 var _blend_t := 1.0
@@ -152,7 +155,14 @@ func _ready() -> void:
 	right_hand = Node3D.new()
 	right_hand.name = "WatchHand"
 	right_hand.position = RIGHT_HAND
+	right_hand.rotation = WATCH_POSE
 	facing.add_child(right_hand)
+	var skeleton := visual.get_meta("skeleton", null) as Skeleton3D if visual.has_meta("skeleton") else null
+	if skeleton != null:
+		_carry_hands = CarryHands.new()
+		_carry_hands.name = "CarryHandPose"
+		_carry_hands.configure(skeleton, facing, hand, right_hand)
+		skeleton.add_child(_carry_hands)
 	camera = Camera3D.new()
 	camera.name = "Camera3D"
 	camera.top_level = true
@@ -232,20 +242,28 @@ func leave_focus() -> void:
 func eye_transform() -> Transform3D:
 	return camera.global_transform
 
-## The lantern goes to the left hand: re-parented keeping its world pose (no jump, no respawn —
-## its one shadowed light stays the same light), then eased 0.22 s cubic-out into the grip.
-func hold_lantern(lantern: Node3D) -> Tween:
+## Both methods take a live prop and return the existing 0.22 s reparent tween.
+## `prop_grip` is the contact frame in prop-local space: it will align with the hand socket.
+## The default matches DeskLantern3D's ring; a revised prop can pass its own grip marker transform.
+func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP) -> Tween:
 	held_lantern = lantern
-	return _hand_over(lantern, hand, Transform3D(Basis(), Vector3(0, -0.30, 0)))
+	if _carry_hands != null:
+		_carry_hands.set_item(0, lantern)
+	return _hand_over(lantern, hand, prop_grip.affine_inverse())
 
-## The watch goes to the right hand the same way, dial up toward the camera.
-func hold_watch(watch: Node3D) -> Tween:
+## The default supports a dial-up watch with XII along the prop's local -Z.
+func hold_watch(watch: Node3D, prop_grip: Transform3D = Transform3D.IDENTITY) -> Tween:
 	held_watch = watch
-	return _hand_over(watch, right_hand, Transform3D(Basis.from_euler(WATCH_POSE), Vector3.ZERO))
+	if _carry_hands != null:
+		_carry_hands.set_item(1, watch)
+	return _hand_over(watch, right_hand, prop_grip.affine_inverse())
 
 func _hand_over(n: Node3D, socket: Node3D, grip: Transform3D) -> Tween:
-	n.reparent(socket, true)
-	var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if n.get_parent() == null:
+		socket.add_child(n)
+	elif n.get_parent() != socket:
+		n.reparent(socket, true)
+	var tw := create_tween().bind_node(n).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	tw.tween_property(n, "transform", grip, HAND_OVER)
 	return tw
 
@@ -329,9 +347,11 @@ func _physics_process(delta: float) -> void:
 	_last_velocity = velocity
 
 func _process(delta: float) -> void:
-	var read_target := 1.0 if (state == EXPLORE and view == VIEW_SHOULDER and held_lantern != null
+	var read_target := 1.0 if (state == EXPLORE and view == VIEW_SHOULDER and _lantern_is_carried()
 		and controls and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) else 0.0
 	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
+	if _carry_hands != null:
+		_carry_hands.read_amount = lantern_read
 	_shoulder = move_toward(_shoulder, shoulder_sign, delta * 2.0 / SHOULDER_SWAP_TIME)
 	var target := _state_target(delta)
 	var target_fov := _state_fov()
@@ -353,7 +373,7 @@ func _state_target(delta: float) -> Transform3D:
 		EXAMINE:
 			return _focus_xform
 	var t := _explore_target(delta)
-	if lantern_read > 0.001 and held_lantern != null:
+	if lantern_read > 0.001 and _lantern_is_carried():
 		t = t.interpolate_with(_lantern_read_target(t), _ease(lantern_read))
 	return t
 
@@ -433,10 +453,13 @@ func _tight_target(pivot: Vector3) -> float:
 		total += pivot.distance_to(hit.position) if not hit.is_empty() else TIGHT_CLEARANCE
 	return 1.0 if total < TIGHT_CLEARANCE else 0.0
 
+func _lantern_is_carried() -> bool:
+	return is_instance_valid(held_lantern) and held_lantern.get_parent() == hand
+
 ## The lantern hand draws 0.18 m in toward the chest when a wall is within 0.35 m of the hand
 ## (the flame never enters a wall, its light never leaks through).
 func _update_hand(delta: float) -> void:
-	if held_lantern == null:
+	if not _lantern_is_carried():
 		return
 	var tuck := 0.0
 	if is_inside_tree():

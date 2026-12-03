@@ -51,14 +51,27 @@ func true_size() -> Vector3:
 func _build() -> void:
 	var brass := toon("brass_brushed")
 	var iron := toon("iron")
-	# Font: squat, wide-shouldered oil tank on the Ø 150 mm foot.
-	part(lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.066, 0), Vector2(0.074, 0.006), Vector2(0.075, 0.018),
-		Vector2(0.071, 0.033), Vector2(0.059, 0.046), Vector2(0.041, 0.054), Vector2(0.03, 0.058), Vector2(0, 0.058)]), 40), brass)
-	part(cyl(0.029, 0.031, 0.013, 28), brass, Vector3(0, 0.064, 0))                          # burner collar
-	part(torus(0.036, 0.042, 32, 6), brass, Vector3(0, 0.071, 0))                             # globe gallery
-	# Wick-raiser knob on the burner's side.
-	part(cyl(0.0035, 0.0035, 0.016, 10), brass, Vector3(0.036, 0.064, 0), Vector3(0, 0, 90))
-	part(cyl(0.011, 0.011, 0.005, 16), brass, Vector3(0.046, 0.064, 0), Vector3(0, 0, 90))
+	# Beaded foot, rolled tank shoulder, burner and offset threaded filler cap.
+	part(lathe(PackedVector2Array([Vector2(0, 0), Vector2(0.066, 0), Vector2(0.073, 0.003),
+		Vector2(0.075, 0.007), Vector2(0.074, 0.012), Vector2(0.072, 0.014), Vector2(0.074, 0.017),
+		Vector2(0.075, 0.022), Vector2(0.071, 0.033), Vector2(0.059, 0.046),
+		Vector2(0.041, 0.054), Vector2(0.03, 0.058), Vector2(0, 0.058)]), 56), brass)
+	part(torus(0.0710, 0.0743, 48, 8), toon("brass_polished"), Vector3(0, 0.013, 0))
+	part(cyl(0.029, 0.031, 0.013, 32), iron, Vector3(0, 0.064, 0))
+	part(torus(0.036, 0.042, 40, 8), iron, Vector3(0, 0.071, 0))
+	var fuel := Vector3(-0.030, 0.048, 0.041)
+	part(cyl(0.008, 0.010, 0.009, 16), iron, fuel)
+	part(cyl(0.009, 0.0105, 0.005, 12), brass, fuel + Vector3.UP * 0.006)
+	# Wick wheel with scalloped rim and a central axle.
+	var axle := Vector3(0.046, 0.064, 0)
+	part(cyl(0.0035, 0.0035, 0.016, 10), brass, Vector3(0.036, axle.y, 0), Vector3(0, 0, 90))
+	part(cyl(0.0102, 0.0102, 0.005, 24), brass, axle, Vector3(0, 0, 90))
+	var ribs: Array[Transform3D] = []
+	for i in 16:
+		var spin := Basis(Vector3.RIGHT, TAU * i / 16.0)
+		ribs.append(Transform3D(spin, axle + spin.y * 0.0101))
+	part(copies(box(Vector3(0.0045, 0.00155, 0.0016)), ribs), brass)
+	part(cyl(0.0044, 0.0044, 0.0018, 16), iron, axle + Vector3.RIGHT * 0.003, Vector3(0, 0, 90))
 	# Globe: blown glass, bulging to Ø 116 mm.
 	_glass = Mats.chimney_glass()
 	var globe := PackedVector2Array([Vector2(0.032, 0.072), Vector2(0.045, 0.086), Vector2(0.055, 0.108), Vector2(0.058, 0.134),
@@ -80,17 +93,28 @@ func _build() -> void:
 			var ang: float = 0.6 + dir * PI * 0.9 * t
 			pts.append(Vector3(cos(ang) * r, y, sin(ang) * r))
 		part(tube(pts, 0.0015, 6), iron, Vector3.ZERO, Vector3.ZERO)
-	# Canopy and domed cap with its vent.
-	part(lathe(PackedVector2Array([Vector2(0, 0.198), Vector2(0.034, 0.198), Vector2(0.046, 0.206), Vector2(0.05, 0.216),
-		Vector2(0.043, 0.231), Vector2(0.03, 0.242), Vector2(0.02, 0.25), Vector2(0, 0.252)]), 32), brass)
-	part(cyl(0.011, 0.014, 0.014, 14), brass, Vector3(0, 0.259, 0))
-	# Twin side air tubes: up from the font's shoulder, arcing over into the canopy (cold blast).
+	# True louver openings between the canopy rim and the dome, backed by a dark flue.
+	part(lathe(PackedVector2Array([Vector2(0, 0.198), Vector2(0.034, 0.198), Vector2(0.045, 0.205),
+		Vector2(0.049, 0.209), Vector2(0.049, 0.213), Vector2(0, 0.213)]), 48), brass)
+	part(cyl(0.025, 0.027, 0.031, 24), iron, Vector3(0, 0.223, 0))
+	var louvers: Array[Transform3D] = []
+	for i in 18:
+		var spin := Basis(Vector3.UP, TAU * i / 18.0)
+		louvers.append(Transform3D(spin, Vector3(0, 0.219, 0) + spin.x * 0.043))
+	part(copies(box(Vector3(0.007, 0.014, 0.0072)), louvers), brass)
+	part(lathe(PackedVector2Array([Vector2(0, 0.224), Vector2(0.048, 0.224), Vector2(0.048, 0.228),
+		Vector2(0.043, 0.233), Vector2(0.03, 0.243), Vector2(0.02, 0.249), Vector2(0, 0.252)]), 48), brass)
+	part(cyl(0.011, 0.014, 0.014, 18), brass, Vector3(0, 0.259, 0))
+	# Twin cold-air pipes: rounded bends, soldered foot collars and riveted bail pivots.
 	for side in [-1.0, 1.0]:
-		var pts := PackedVector3Array()
-		for q in [Vector2(0.067, 0.036), Vector2(0.07, 0.08), Vector2(0.071, 0.16), Vector2(0.07, 0.2),
-				Vector2(0.065, 0.222), Vector2(0.054, 0.238), Vector2(0.04, 0.246)]:
-			pts.append(Vector3(side * q.x, q.y, 0))
-		part(tube(pts, 0.0058, 10), brass, Vector3.ZERO, Vector3.ZERO)
+		var run := Curve3D.new()
+		run.bake_interval = 0.006
+		run.add_point(Vector3(side * 0.066, 0.032, 0), Vector3.ZERO, Vector3(side * 0.008, 0.034, 0))
+		run.add_point(Vector3(side * 0.073, 0.186, 0), Vector3(0, -0.052, 0), Vector3(0, 0.045, 0))
+		run.add_point(Vector3(side * 0.032, 0.242, 0), Vector3(side * 0.022, -0.008, 0))
+		part(tube(run.get_baked_points(), 0.0060, 12), brass)
+		part(cyl(0.008, 0.009, 0.011, 16), brass, Vector3(side * 0.067, 0.037, 0))
+		part(cyl(0.0040, 0.0048, 0.006, 14), iron, Vector3(side * 0.077, 0.2, 0), Vector3(0, 0, 90))
 	# Iron bail over the top, pivoting on the air tubes, and its carrying ring.
 	var bail := PackedVector3Array()
 	for k in 25:
@@ -103,11 +127,9 @@ func _build() -> void:
 	_flame.position = Vector3(0, FLAME_Y - 0.03, 0)
 	_outer_mat = Mats.flame(WARM, 3.0)
 	_core_mat = Mats.flame(Color("fff1c4"), 5.0)
-	var tear := SphereMesh.new()
-	tear.radius = 0.5
-	tear.height = 1.0
-	tear.radial_segments = 16
-	tear.rings = 8
+	var tear := lathe(PackedVector2Array([Vector2(0, -0.50), Vector2(0.33, -0.42),
+		Vector2(0.50, -0.24), Vector2(0.45, -0.04), Vector2(0.31, 0.14),
+		Vector2(0.16, 0.33), Vector2(0.07, 0.44), Vector2(0, 0.50)]), 20)
 	_outer = part(tear, _outer_mat, Vector3(0, 0.03, 0), Vector3.ZERO, _flame, false)
 	_outer.scale = Vector3(0.011, 0.028, 0.011) * FLAME_SCALE
 	_core = part(tear, _core_mat, Vector3(0, 0.024, 0), Vector3.ZERO, _flame, false)

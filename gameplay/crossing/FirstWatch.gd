@@ -17,6 +17,7 @@ const Hud := preload("WatchHud.gd")
 const Storage := preload("WatchStorage.gd")
 const FirstExpedition := preload("res://levels/expedition_01/Sortie.tscn")
 const HallOpening := preload("HallOpeningSequence.gd")
+const WakeRoom := preload("res://levels/chapter1/wake_room.tscn")
 const HallStory := preload("HallStoryDriver.gd")
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
 const TowerSound := preload("HallTowerSound.gd")
@@ -60,6 +61,8 @@ var _wrpg_choices: VBoxContainer
 var _wrpg_actions: Array[Callable] = []
 var _opening: CanvasLayer
 var _opening_played := false
+var _wake_room: Node3D
+var _wake_handoff := {}
 ## The Hall's story: every line comes from gameplay/screenplay/AcademyStoryScript.gd via this driver.
 var _story := HallStory.new()
 var _story_run := -1
@@ -217,6 +220,8 @@ func _close() -> void:
 	room_view.set_modal(_performing or phase in ["lost", "won"])
 
 func new_run(value: int) -> void:
+	_remove_wake_room()
+	_wake_handoff.clear()
 	if is_instance_valid(_opening) and _opening.active:
 		_opening.skip()
 	_close()
@@ -265,7 +270,41 @@ func new_run(value: int) -> void:
 	if is_instance_valid(_timing_ring):
 		_timing_ring.end()
 	message = ""
+	if not first_returned and not _should_skip_opening():
+		_start_wake_room()
+	else:
+		_refresh()
+
+func _start_wake_room() -> void:
+	_backdrop.hide()
+	_hud.hide()
+	room_view.hide()
+	room_view.set_modal(true)
+	room_view.process_mode = Node.PROCESS_MODE_DISABLED
+	_wake_room = WakeRoom.instantiate()
+	_wake_room.get_node("Level").enter_hall.connect(_finish_wake_room, CONNECT_DEFERRED)
+	add_child(_wake_room)
+
+func _remove_wake_room() -> void:
+	if not is_instance_valid(_wake_room):
+		return
+	remove_child(_wake_room)
+	_wake_room.queue_free()
+	_wake_room = null
+	_backdrop.show()
+	_hud.show()
+	room_view.show()
+	room_view.process_mode = Node.PROCESS_MODE_INHERIT
+
+func _finish_wake_room(state: Dictionary) -> void:
+	if not is_instance_valid(_wake_room):
+		return
+	_wake_handoff = state
+	_remove_wake_room()
+	_opening_played = true
 	_refresh()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _stage() -> String:
 	return house.room_stage(current)
@@ -299,6 +338,8 @@ func _can_agree() -> bool:
 	return prospect >= 4 and party.all(func(id): return crew.people[id].trust >= 3 and crew.people[id].stress < 3)
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(_wake_room):
+		return
 	if is_instance_valid(first_sortie) or (is_instance_valid(_opening) and _opening.active):
 		return
 	if _performing or house == null:
@@ -862,6 +903,8 @@ func _refresh() -> void:
 	_hud.fit_instruction(get_viewport_rect().size.x)
 
 func _process(dt: float) -> void:
+	if is_instance_valid(_wake_room):
+		return
 	_game_time += dt
 	_sync_dual_ui()
 	_tick_awakening(dt)
@@ -871,7 +914,7 @@ func _process(dt: float) -> void:
 	if phase == "camp" and is_instance_valid(hall_hale) and is_instance_valid(room_view) and is_instance_valid(room_view._player):
 		var p_pos: Vector3 = room_view._player.position
 		var d := Vector2(p_pos.x - hall_hale.position.x, p_pos.z - hall_hale.position.z)
-		var hale_anim := hall_hale.get_meta("character_animator", null) as CharacterAnimator
+		var hale_anim := hall_hale.get_meta("character_animator") as CharacterAnimator if hall_hale.has_meta("character_animator") else null
 		if hale_anim != null:
 			hale_anim.drive_locomotion(0.0, dt)
 		if d.length() < 5.0 and d.length() > 0.35:
@@ -894,6 +937,10 @@ func _process(dt: float) -> void:
 		_update_hall(Camp.TICK_SECONDS)
 
 func mcp_observe() -> Dictionary:
+	if is_instance_valid(_wake_room):
+		var state: Dictionary = _wake_room.get_node("Level").mcp_observe()
+		state["seed"] = run_seed
+		return state
 	if is_instance_valid(first_sortie):
 		return first_sortie.mcp_observe()
 	var opening_active: bool = is_instance_valid(_opening) and bool(_opening.active)
@@ -967,6 +1014,18 @@ func _begin_story() -> void:
 		_tower.name = "HallTowerSound"
 		add_child(_tower)
 	_story.begin("public_hall_after" if first_returned else "public_hall", _story_points(anchors))
+	if not _wake_handoff.is_empty():
+		var fields := {"letter_held": "opening.letter_held", "watch_held": "watch.held",
+			"lamp_held": "lamp.held", "hale_met": "hale.met"}
+		for source: String in fields:
+			_story.engine.set_var(fields[source], bool(_wake_handoff.get(source, false)))
+		_story.engine.set_var("hale.named", bool(_wake_handoff.get("hale_met", false)))
+		_story.engine.set_clock(float(_wake_handoff.get("clock_minutes", _story.engine.state.clock_minutes)))
+		_story.engine.set_var("player.amnesia", true)
+		_story.engine.set_var("player.left_wing", true)
+		_story.engine.state.fired["wake_where"] = true
+		_props_held.merge({"watch": true, "lamp": true}, true)
+		_sync_story_props()
 	_timing_taps.clear()
 	_pendulum_measuring = false
 	if not first_returned and (_should_skip_opening() or _opening_played and not (is_instance_valid(_opening) and _opening.active)):
@@ -1138,7 +1197,7 @@ func _story_interact(target: String) -> void:
 
 func _hale_gesture() -> void:
 	if is_instance_valid(hall_hale):
-		var hale_anim := hall_hale.get_meta("character_animator", null) as CharacterAnimator
+		var hale_anim := hall_hale.get_meta("character_animator") as CharacterAnimator if hall_hale.has_meta("character_animator") else null
 		if hale_anim != null:
 			hale_anim.play_gesture(&"talk", 2.9)
 		elif hall_hale.has_meta("animation_player"):

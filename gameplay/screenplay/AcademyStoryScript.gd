@@ -18,11 +18,21 @@ SCENE public_hall 公共大厅 · 开局 | Public Hall · Opening
 CLOCK 03:38 10
 SCENE public_hall_after 公共大厅 · 首次出征归来 | Public Hall · After the first sortie
 CLOCK 05:10 10
+SCENE wake_room 值夜休息室 · 开局 | Night Watch Room · Opening
+CLOCK 03:38 10
 
 # ═══ 说话人 ═════════════════════════════════════════════════════════════════
+SPEAKER opening_hint 操作提示 | Control hint
+SPEAKER opening_letter 留给你的信 | Letter addressed to you
 SPEAKER hale 霍铎 | Hale
 
 # ═══ 物体与变量（宿主维护的标注“宿主”，其余只由本脚本 DO 改写）═══════════════════
+OBJECT opening 值夜休息室序章 | Wake-room prologue
+VAR opening.letter_held bool false 已收下信件
+VAR opening.exit_ready bool false 信、怀表和提灯都已收下，门可以打开
+VAR opening.room_locked bool false 宿主确认玩家离室，门已合拢并上锁
+VAR opening.route_stage num 0 0..2 走廊进度：1 文具过道 · 2 值夜廊
+
 OBJECT player 主角 | Protagonist
 VAR player.awake_s num 0 宿主：交还控制后的自由活动秒数
 VAR player.walk_s num 0 宿主：累计行走秒数
@@ -78,6 +88,18 @@ VAR tower.bell bool false 04:00 钟声敲过
 ALIAS hale hale.named 那人 | The man
 
 # ═══ 触发 ═══════════════════════════════════════════════════════════════════
+TRIGGER event opening_wake 睁眼并交还角色控制
+TRIGGER event opening_look_hint 前进提示退场、玩家可自由转动视角
+TRIGGER event opening_interact_hint 桌面进入可交互距离且有未收下的物品
+TRIGGER event opening_room_locked 玩家清空门扇范围、门确实锁闭
+TRIGGER event opening_stationery_passage 离室后进入文具过道
+TRIGGER event opening_service_gallery 走过过道的折角、进入值夜廊
+TRIGGER event opening_hale_visible 廊端的霍铎进入可见视野
+TRIGGER interact opening_letter 成功收下桌面的信
+TRIGGER interact opening_watch 成功拿起桌面的怀表
+TRIGGER interact opening_lamp 成功拿起桌面的提灯
+TRIGGER interact opening_exit 尝试打开休息室门
+TRIGGER interact opening_hale 走近霍铎并主动搭话
 TRIGGER event wake 睁眼坐起（开场 2.5 秒后交还控制）
 TRIGGER event scene_loaded 场景载入完成
 TRIGGER event timing_success 三拍均掐准
@@ -125,6 +147,142 @@ HOOK bell_toll 远处青铜钟敲四下
 HOOK dust_fall 拱顶震落几粒灰尘
 
 # ═══════════════════════════════════════════════════════════════════════════
+IN wake_room
+
+CUE opening_hint_move
+ON event opening_wake
+BY opening_hint
+ZH 按 W 前进
+EN Press W to move forward
+
+CUE opening_hint_look
+ON event opening_look_hint
+WHEN seen.opening_hint_move AND not opening.exit_ready
+BY opening_hint
+ZH 移动鼠标转动视角
+EN Move the mouse to look around
+
+CUE opening_hint_interact
+ON event opening_interact_hint
+WHEN seen.opening_hint_move AND not opening.exit_ready
+BY opening_hint
+ZH 按 E 互动
+EN Press E to interact
+
+# Silent pickup state survives presentation/pacing changes to the associated text.
+CUE opening_letter_collect
+ON interact opening_letter
+WHEN not opening.letter_held
+DO opening.letter_held = true
+
+CUE opening_watch_collect
+ON interact opening_watch
+WHEN not watch.held
+DO watch.held = true, player.amnesia = true
+
+CUE opening_lamp_collect
+ON interact opening_lamp
+WHEN not lamp.held
+DO lamp.held = true
+
+CUE opening_pack_complete
+ON after opening_letter_collect | after opening_watch_collect | after opening_lamp_collect
+WHEN opening.letter_held AND watch.held AND lamp.held
+DO opening.exit_ready = true
+
+CUE opening_letter_read
+ON after opening_letter_collect
+BY opening_letter
+ZH 醒来后，把这封信、怀表和提灯都带上。出门沿地上的黄铜条走，穿过值夜廊就到大厅。——夜班门房
+EN When you wake, take this letter, the watch, and the lantern with you. Follow the brass strip on the floor. The night gallery leads to the hall. — The Night Porter
+
+CUE opening_watch_take
+ON after opening_watch_collect
+BY thought
+ZH 表还在走。昨晚我是怎么到这儿来的？一点也想不起来。
+EN The watch is still ticking. How did I get here last night? It's a blank.
+
+CUE opening_lamp_take
+ON after opening_lamp_collect
+BY thought
+ZH 灯罩是暖的。有人刚点过灯。
+EN The glass is warm. Someone lit this recently.
+
+CUE opening_exit_missing_letter
+ON interact opening_exit
+WHEN not opening.letter_held AND watch.held AND lamp.held
+PRIORITY 10
+REPEAT
+COOLDOWN 4
+BY thought
+ZH 信还在桌上。我得带上它。
+EN The letter's still on the desk. I'd better take it.
+
+CUE opening_exit_missing_watch
+ON interact opening_exit
+WHEN opening.letter_held AND not watch.held AND lamp.held
+PRIORITY 10
+REPEAT
+COOLDOWN 4
+BY thought
+ZH 怀表还在桌上。我得带上它。
+EN The watch is still on the desk. I'd better take it.
+
+CUE opening_exit_missing_lamp
+ON interact opening_exit
+WHEN opening.letter_held AND watch.held AND not lamp.held
+PRIORITY 10
+REPEAT
+COOLDOWN 4
+BY thought
+ZH 提灯还在桌上。过道里可能用得上。
+EN The lantern's still on the desk. I might need it out there.
+
+CUE opening_exit_missing_kit
+ON interact opening_exit
+WHEN not opening.exit_ready AND any(not opening.letter_held | not watch.held) AND any(not opening.letter_held | not lamp.held) AND any(not watch.held | not lamp.held)
+REPEAT
+COOLDOWN 4
+BY thought
+ZH 先回桌边。信、怀表、提灯，都得带上。
+EN Back to the desk first. The letter, the watch, and the lantern all come with me.
+
+CUE opening_lock_state
+ON event opening_room_locked
+WHEN opening.exit_ready
+DO opening.room_locked = true
+
+CUE opening_lock_heard
+ON after opening_lock_state
+BY thought
+ZH 身后咔哒一声。门锁上了。
+EN A click behind me. The door's locked.
+
+CUE opening_route_stationery
+ON event opening_stationery_passage
+WHEN opening.room_locked AND opening.route_stage == 0
+DO opening.route_stage = 1
+
+CUE opening_route_gallery
+ON event opening_service_gallery
+WHEN opening.room_locked AND opening.route_stage < 2
+DO opening.route_stage = 2
+
+CUE opening_hale_signal
+ON event opening_hale_visible
+WHEN opening.room_locked AND not hale.met
+BY hale
+ZH 这边。沿黄铜条过来。
+EN Over here. Follow the brass strip.
+
+CUE opening_hale_meet
+ON interact opening_hale
+WHEN opening.room_locked AND not hale.met
+DO hale.met = true, hale.named = true
+BY hale
+ZH 我叫霍铎。我也刚醒。前面是大厅；我听见里面有东西在摆动。一起去看看？
+EN I'm Hale. I just woke up too. The hall's ahead. I heard something swinging in there. Shall we take a look?
+
 IN public_hall
 # ── 二、序幕：苏醒与异常体感 ────────────────────────────────────────────────
 

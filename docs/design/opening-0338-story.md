@@ -1,4 +1,6 @@
-# 《沉睡学院》开局剧本（03:38 · 公共大厅）
+# 《沉睡学院》公共大厅剧本（03:38 · 大厅独立入口）
+
+> **新开场**：[值夜休息室序章](wake-room-opening.md)单独使用 `wake_room` 剧情场景。本文继续记录 `public_hall` 的独立开场、摆钟验证与北翼推进。
 
 > **台词真源**：[`gameplay/screenplay/AcademyStoryScript.gd`](../../gameplay/screenplay/AcademyStoryScript.gd)。本文是它的可读版，每条台词后的 `cue_id` 就是脚本里的 `CUE` 名；两边冲突时以脚本为准，改台词只改脚本。
 > **调试**：编辑器右下「剧情」Dock（`addons/story_director/`）。测试：`tests/framework/story_script_test.gd`（脚本与引擎）、`tests/levels/hall/hall_story_test.gd`（实机大厅）。

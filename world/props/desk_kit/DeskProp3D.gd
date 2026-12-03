@@ -88,24 +88,51 @@ static func cyl(r_top: float, r_bottom: float, h: float, segments := 32) -> Cyli
 	c.rings = 1
 	return c
 
-## Surface of revolution about +Y (Godot's clockwise front faces, normals outward): `profile` is (radius, height) from bottom to top; radius 0 closes.
+## Surface of revolution about +Y. The radius/height profile runs from bottom to top.
+## Analytic normals keep the seam smooth; poles emit one triangle per segment.
 static func lathe(profile: PackedVector2Array, segments := 32) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(0)
+	var ys := profile[0].y
+	var height := maxf(profile[-1].y - ys, 0.00001)
 	for i in profile.size() - 1:
 		var a := profile[i]
 		var b := profile[i + 1]
+		var along := (b - a).normalized()
+		var na := along
+		var nb := along
+		if i > 0:
+			var before := (a - profile[i - 1]).normalized()
+			if before.dot(along) > 0.55:
+				na = (before + along).normalized()
+		if i + 2 < profile.size():
+			var after := (profile[i + 2] - b).normalized()
+			if after.dot(along) > 0.55:
+				nb = (along + after).normalized()
 		for k in segments:
-			var t0 := TAU * float(k) / float(segments)
-			var t1 := TAU * float(k + 1) / float(segments)
-			var p00 := Vector3(cos(t0) * a.x, a.y, sin(t0) * a.x)
-			var p01 := Vector3(cos(t1) * a.x, a.y, sin(t1) * a.x)
-			var p10 := Vector3(cos(t0) * b.x, b.y, sin(t0) * b.x)
-			var p11 := Vector3(cos(t1) * b.x, b.y, sin(t1) * b.x)
-			for v in [p00, p11, p10, p00, p01, p11]:
-				st.add_vertex(v)
-	st.generate_normals()
+			if b.x > 0.0:
+				_lathe_vertex(st, a, na, float(k) / segments, ys, height)
+				_lathe_vertex(st, b, nb, float(k + 1) / segments, ys, height)
+				_lathe_vertex(st, b, nb, float(k) / segments, ys, height)
+			if a.x > 0.0:
+				_lathe_vertex(st, a, na, float(k) / segments, ys, height)
+				_lathe_vertex(st, a, na, float(k + 1) / segments, ys, height)
+				_lathe_vertex(st, b, nb, float(k + 1) / segments, ys, height)
+	st.index()
+	return st.commit()
+
+static func _lathe_vertex(st: SurfaceTool, p: Vector2, tangent: Vector2, u: float, y0: float, height: float) -> void:
+	var a := TAU * (0.0 if u == 1.0 else u)
+	var radial := Vector3(cos(a), 0, sin(a))
+	st.set_normal(radial * tangent.y - Vector3.UP * tangent.x)
+	st.set_uv(Vector2(u, (p.y - y0) / height))
+	st.add_vertex(radial * p.x + Vector3.UP * p.y)
+
+## Bake static copies of one mesh into a single surface for one material.
+static func copies(mesh: Mesh, transforms: Array[Transform3D]) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	for xf in transforms:
+		st.append_from(mesh, 0, xf)
 	return st.commit()
 
 ## A round wire / tube along `points` (radius `r`), capped at both ends.

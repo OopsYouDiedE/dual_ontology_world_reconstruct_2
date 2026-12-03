@@ -1,0 +1,388 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="2"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="3"]
+[ext_resource type="Script" path="res://world/structure/StructureArch3D.gd" id="4"]
+[ext_resource type="Script" path="res://world/structure/LevelStation3D.gd" id="5"]
+[ext_resource type="Script" path="res://levels/chapter1/WakeRoomLevel.gd" id="6"]
+
+[sub_resource type="StandardMaterial3D" id="room"]
+albedo_color = Color(0.45, 0.39, 0.31, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="passage"]
+albedo_color = Color(0.30, 0.34, 0.34, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="gallery"]
+albedo_color = Color(0.41, 0.40, 0.34, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="floor"]
+albedo_color = Color(0.26, 0.26, 0.24, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="ceiling"]
+albedo_color = Color(0.24, 0.22, 0.19, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="rib"]
+albedo_color = Color(0.54, 0.45, 0.34, 1)
+roughness = 0.88
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.59, 0.38, 0.15, 1)
+roughness = 0.48
+metallic = 0.55
+
+[sub_resource type="StandardMaterial3D" id="dado"]
+albedo_color = Color(0.23, 0.19, 0.145, 1)
+roughness = 0.81
+
+
+[node name="WakeRoom" type="Node3D"]
+script = ExtResource("1")
+template_id = "wake_room"
+room_label = "Porter's Rest Room"
+
+[node name="RestRoom" type="Node3D" parent="."]
+script = ExtResource("3")
+room_id = "RestRoom"
+polygon = PackedVector2Array(-2.35, 0, 2.35, 0, 2.35, 6.35, -2.35, 6.35)
+show_grid = false
+floor_material = SubResource("floor")
+ceiling_enabled = true
+ceiling_height = 3.0
+ceiling_material = SubResource("ceiling")
+
+[node name="StationeryPassage" type="Node3D" parent="."]
+script = ExtResource("3")
+room_id = "StationeryPassage"
+polygon = PackedVector2Array(-1.16, -4.6, 1.16, -4.6, 1.16, 0, -1.16, 0)
+show_grid = false
+floor_material = SubResource("floor")
+ceiling_enabled = true
+ceiling_height = 2.65
+ceiling_material = SubResource("ceiling")
+
+[node name="NightGallery" type="Node3D" parent="."]
+script = ExtResource("3")
+room_id = "NightGallery"
+polygon = PackedVector2Array(-1.16, -7.55, 8.8, -7.55, 8.8, -4.6, -1.16, -4.6)
+show_grid = false
+floor_material = SubResource("floor")
+ceiling_enabled = true
+ceiling_height = 3.75
+ceiling_material = SubResource("ceiling")
+
+[node name="RoomInlay" type="Node3D" parent="."]
+position = Vector3(0, 0.006, 0)
+script = ExtResource("3")
+room_id = "RoomInlay"
+polygon = PackedVector2Array(-0.045, 0.09, 0.045, 0.09, 0.045, 1.84, -0.045, 1.84)
+show_grid = false
+floor_material = SubResource("brass")
+
+[node name="PassageInlay" type="Node3D" parent="."]
+position = Vector3(0, 0.006, 0)
+script = ExtResource("3")
+room_id = "PassageInlay"
+polygon = PackedVector2Array(-0.045, -5.99, 0.045, -5.99, 0.045, -0.12, -0.045, -0.12)
+show_grid = false
+floor_material = SubResource("brass")
+
+[node name="GalleryInlay" type="Node3D" parent="."]
+position = Vector3(0, 0.006, 0)
+script = ExtResource("3")
+room_id = "GalleryInlay"
+polygon = PackedVector2Array(0.045, -5.99, 8.65, -5.99, 8.65, -5.9, 0.045, -5.9)
+show_grid = false
+floor_material = SubResource("brass")
+
+[node name="RoomWest" type="Node3D" parent="."]
+position = Vector3(-2.35, 0, 0)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 6.35)
+wall_height = 3
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="RoomEast" type="Node3D" parent="."]
+position = Vector3(2.35, 0, 0)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 6.35)
+wall_height = 3
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="BehindBed" type="Node3D" parent="."]
+position = Vector3(-2.35, 0, 6.35)
+script = ExtResource("2")
+end_point = Vector3(4.7, 0, 0)
+wall_height = 3
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+
+[node name="DoorWall" type="Node3D" parent="."]
+position = Vector3(-2.35, 0, 0)
+script = ExtResource("2")
+end_point = Vector3(4.7, 0, 0)
+wall_height = 3
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("room")
+openings = Array[Dictionary]([{"from": 1.65, "to": 3.05, "bottom": 0.0, "top": 2.36}])
+
+[node name="PassageWest" type="Node3D" parent="."]
+position = Vector3(-1.16, 0, -4.6)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 4.6)
+wall_height = 2.65
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("passage")
+
+[node name="PassageEast" type="Node3D" parent="."]
+position = Vector3(1.16, 0, -4.6)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 4.6)
+wall_height = 2.65
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("passage")
+
+[node name="GalleryNorth" type="Node3D" parent="."]
+position = Vector3(-1.16, 0, -7.55)
+script = ExtResource("2")
+end_point = Vector3(9.96, 0, 0)
+wall_height = 3.75
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="GalleryWest" type="Node3D" parent="."]
+position = Vector3(-1.16, 0, -7.55)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 2.95)
+wall_height = 3.75
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="GallerySouth" type="Node3D" parent="."]
+position = Vector3(1.16, 0, -4.6)
+script = ExtResource("2")
+end_point = Vector3(7.64, 0, 0)
+wall_height = 3.75
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="PassageCrown" type="Node3D" parent="."]
+position = Vector3(-1.16, 0, -4.6)
+script = ExtResource("2")
+end_point = Vector3(2.32, 0, 0)
+wall_height = 3.75
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("passage")
+openings = Array[Dictionary]([{"from": 0, "to": 2.32, "bottom": 0.0, "top": 2.65}])
+
+[node name="HallThreshold" type="Node3D" parent="."]
+position = Vector3(8.8, 0, -7.55)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 2.95)
+wall_height = 3.75
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_enabled = true
+wall_material = SubResource("gallery")
+
+[node name="GalleryArch1" type="Node3D" parent="."]
+position = Vector3(1.4, 0, -7.42)
+script = ExtResource("4")
+end_point = Vector3(0, 0, 2.69)
+spring_height = 2.15
+rise = 1.1
+band = 0.22
+depth = 0.31
+material = SubResource("rib")
+
+[node name="GalleryArch2" type="Node3D" parent="."]
+position = Vector3(3.75, 0, -7.42)
+script = ExtResource("4")
+end_point = Vector3(0, 0, 2.69)
+spring_height = 2.15
+rise = 1.1
+band = 0.22
+depth = 0.31
+material = SubResource("rib")
+
+[node name="GalleryArch3" type="Node3D" parent="."]
+position = Vector3(6.35, 0, -7.42)
+script = ExtResource("4")
+end_point = Vector3(0, 0, 2.69)
+spring_height = 2.15
+rise = 1.1
+band = 0.22
+depth = 0.31
+material = SubResource("rib")
+
+[node name="GalleryArch4" type="Node3D" parent="."]
+position = Vector3(8.52, 0, -7.42)
+script = ExtResource("4")
+end_point = Vector3(0, 0, 2.69)
+spring_height = 2.15
+rise = 1.1
+band = 0.22
+depth = 0.31
+material = SubResource("rib")
+
+[node name="RestWestDado" type="Node3D" parent="."]
+position = Vector3(-2.298, 0, 0.02)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 6.29)
+wall_height = 1.04
+wall_thickness = 0.145
+grid_snap = 0.0
+join_corners = false
+skirting_height = 0.091
+skirting_material = SubResource("rib")
+wall_material = SubResource("dado")
+
+[node name="RestEastDado" type="Node3D" parent="."]
+position = Vector3(2.298, 0, 0.02)
+script = ExtResource("2")
+end_point = Vector3(0, 0, 6.29)
+wall_height = 1.04
+wall_thickness = 0.145
+grid_snap = 0.0
+join_corners = false
+skirting_height = 0.091
+skirting_material = SubResource("rib")
+wall_material = SubResource("dado")
+
+[node name="DoorLeftDado" type="Node3D" parent="."]
+position = Vector3(-2.3, 0, 0.073)
+script = ExtResource("2")
+end_point = Vector3(1.54, 0, 0)
+wall_height = 1.04
+wall_thickness = 0.145
+grid_snap = 0.0
+join_corners = false
+skirting_height = 0.091
+skirting_material = SubResource("rib")
+wall_material = SubResource("dado")
+
+[node name="DoorRightDado" type="Node3D" parent="."]
+position = Vector3(0.76, 0, 0.073)
+script = ExtResource("2")
+end_point = Vector3(1.54, 0, 0)
+wall_height = 1.04
+wall_thickness = 0.145
+grid_snap = 0.0
+join_corners = false
+skirting_height = 0.091
+skirting_material = SubResource("rib")
+wall_material = SubResource("dado")
+
+[node name="GalleryNorthDado" type="Node3D" parent="."]
+position = Vector3(-0.95, 0, -7.49)
+script = ExtResource("2")
+end_point = Vector3(9.6, 0, 0)
+wall_height = 1.04
+wall_thickness = 0.145
+grid_snap = 0.0
+join_corners = false
+skirting_height = 0.091
+skirting_material = SubResource("rib")
+wall_material = SubResource("dado")
+
+[node name="GallerySouthDado" type="Node3D" parent="."]
+position = Vector3(1.43, 0, -4.66)
+script = ExtResource("2")
+end_point = Vector3(7.21, 0, 0)
+wall_height = 1.04
+wall_thickness = 0.145
+grid_snap = 0.0
+join_corners = false
+skirting_height = 0.091
+skirting_material = SubResource("rib")
+wall_material = SubResource("dado")
+
+[node name="DeskFootprint" type="Node3D" parent="."]
+position = Vector3(0, 0, 2.82)
+script = ExtResource("5")
+footprint = Vector2(2.32, 0.82)
+height = 0.76
+
+[node name="RestRoomSconce" type="OmniLight3D" parent="."]
+position = Vector3(-1.8, 2.34, 3.63)
+light_color = Color(1, 0.76, 0.48, 1)
+light_energy = 3.2
+omni_range = 6.5
+omni_attenuation = 1.5
+shadow_enabled = true
+
+[node name="RestRoomFill" type="OmniLight3D" parent="."]
+position = Vector3(1.43, 2.2, 1.09)
+light_color = Color(0.87, 0.72, 0.51, 1)
+light_energy = 1.1
+omni_range = 4.9
+omni_attenuation = 1.5
+shadow_enabled = false
+
+[node name="PassageSconce" type="OmniLight3D" parent="."]
+position = Vector3(0.84, 2.22, -2.35)
+light_color = Color(0.95, 0.78, 0.53, 1)
+light_energy = 2.6
+omni_range = 5.0
+omni_attenuation = 1.5
+shadow_enabled = false
+
+[node name="CornerSconce" type="OmniLight3D" parent="."]
+position = Vector3(-0.78, 2.39, -6.61)
+light_color = Color(1, 0.77, 0.49, 1)
+light_energy = 2.35
+omni_range = 5.0
+omni_attenuation = 1.5
+shadow_enabled = false
+
+[node name="GallerySconce" type="OmniLight3D" parent="."]
+position = Vector3(3.58, 2.76, -7.0)
+light_color = Color(0.95, 0.75, 0.53, 1)
+light_energy = 2.5
+omni_range = 6.2
+omni_attenuation = 1.5
+shadow_enabled = true
+
+[node name="HallSconce" type="OmniLight3D" parent="."]
+position = Vector3(7.73, 2.77, -5.21)
+light_color = Color(1, 0.83, 0.62, 1)
+light_energy = 3.1
+omni_range = 6.9
+omni_attenuation = 1.5
+shadow_enabled = false
+
+[node name="Level" type="Node3D" parent="."]
+script = ExtResource("6")

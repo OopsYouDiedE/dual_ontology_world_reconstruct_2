@@ -1,19 +1,19 @@
 # 沉睡学院 · The Sleeping Academy
 
-第一人称规则怪谈肉鸽。每局从公共大厅出发，在固定大地图上选路，用途中带走的物资解机关，最后到同一座天文台敲响晨钟。
+规则怪谈肉鸽。首次值夜从休息室醒来，收齐桌面装备，跟霍铎进入公共大厅。之后在固定大地图上选路，用途中带走的物资解机关，最后到同一座天文台敲响晨钟。
 
 **[现役制作文档](docs/production/README.md)** · [路线与事件](docs/production/gameplay.md) · [单房与楼层布局](docs/production/layout.md) · [三渲二美术](docs/production/art.md) · [写实 6.5 头身人物](docs/production/characters.md) · [运行与测试](docs/production/verification.md)
 
 ## 开始游戏
 
-直接运行 `Expedition.tscn` 与启动主游戏共用同一个公共大厅开场。主场景：[app/Run.tscn](app/Run.tscn)。准备好 Godot 4.7.2 .NET 与 .NET 8 后，在仓库根运行：
+主场景：[app/Run.tscn](app/Run.tscn)。开场路线与触发见[值夜休息室设计](docs/design/wake-room-opening.md)。已有首次出征完成存档的玩家延续大厅流程。准备好 Godot 4.7.2 .NET 与 .NET 8 后，在仓库根运行：
 
 ```powershell
 dotnet build DualOntologyWorldReconstruct2.csproj
 & .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64.exe --path . -- --run-seed=1
 ```
 
-WASD 移动，点击画面控制视角，E 操作或过门，Tab 查手册，Esc 放下文件。可以独行或在大厅先招募居民。看路线图选西边的毛毡或东边的棘轮；到折返闸后可继续，也可回营休整一次，再从原处出发。
+WASD 移动，鼠标转动视角（释放后可点击画面重新捕获），E 操作或过门，Tab 查手册，Esc 放下文件。可以独行或在大厅先招募居民。看路线图选西边的毛毡或东边的棘轮；到折返闸后可继续，也可回营休整一次，再从原处出发。
 
 ## 开发入口
 

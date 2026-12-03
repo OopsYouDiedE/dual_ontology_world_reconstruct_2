@@ -1,0 +1,368 @@
+extends AcademyLevelBase
+## The first watch starts in the porter's rest room. The authored ArchBuilder shell
+## owns all three spaces; this controller owns the kit, the latch and the handoff.
+
+signal enter_hall(state: Dictionary)
+
+const Story := preload("res://gameplay/screenplay/AcademyStoryScript.gd")
+const Player := preload("res://gameplay/player/ShoulderPlayer3D.gd")
+const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
+const Pickup := preload("res://gameplay/crossing/HallPickupSound.gd")
+const Note := preload("res://world/props/desk_kit/DeskNote3D.gd")
+const Watch := preload("res://world/props/desk_kit/PocketWatch3D.gd")
+const Lantern := preload("res://world/props/desk_kit/DeskLantern3D.gd")
+const DoorRecipe := preload("res://world/building/production/rule/OpeningRecipes.gd")
+const Geometry := preload("res://world/building/recipes/Shared/RecipeGeometry.gd")
+const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
+const DESK := Vector3(0, 0, 2.82)
+const WAKE := Vector3(0, 0.035, 5.28)
+const HALE_MARK := Vector3(5.42, 0, -6.18)
+const HALE_EXIT := Vector3(7.68, 0, -6.74)
+const HALL_DOOR := Vector3(8.52, 1.13, -5.95)
+const KIT := {
+	"letter": {"label": "Handwritten note", "zh": "手写信纸", "pos": Vector3(0, 0.808, 3.02), "aim": Vector3(0, 0.838, 3.02)},
+	"watch": {"label": "Pocket watch", "zh": "怀表", "pos": Vector3(0.35, 0.809, 2.99), "aim": Vector3(0.35, 0.835, 2.99)},
+	"lamp": {"label": "Lantern", "zh": "提灯", "pos": Vector3(-0.36, 0.808, 2.86), "aim": Vector3(-0.36, 0.97, 2.86)},
+}
+
+var player: ShoulderPlayer3D
+var story := Story.engine()
+var _kit := {}
+var _door: LevelMover3D
+var _door_body: AnimatableBody3D
+var _one_way_block: CollisionShape3D
+var _hale: Node3D
+var _hale_target: TeammateInteractable
+var _hale_anim: CharacterAnimator
+var _hale_walking := false
+var _woke := false
+var _leaving := false
+var _latching := false
+var _door_locked := false
+var _at_closed_door := false
+var _look_hint := false
+var _e_hint := false
+var _said_hello := false
+var _elapsed := 0.0
+var _latched_at := -10.0
+var _met_at := -10.0
+var _pickup_sfx: AudioStreamPlayer
+var _latch_sfx: AudioStreamPlayer3D
+
+func define_level_manifest() -> Dictionary:
+	var groups: Array = []
+	for id: String in KIT:
+		var item: Dictionary = KIT[id]
+		groups.append(_group(id, item.zh, item.label, item.aim, "读信并收下" if id == "letter" else "收下",
+			"Read and take" if id == "letter" else "Take", "take_" + id))
+	groups.append(_group("rest_door", "休息室门", "Rest room door", Vector3(0, 1.18, 0.08), "开门", "Open", "try_door"))
+	var exit := _group("hall_door", "公共大厅", "Public Hall", HALL_DOOR, "走进大厅", "Enter the hall", "enter_hall")
+	exit["unlock_when"] = "hall_available"
+	groups.append(exit)
+	var lines: Array = []
+	for cue: StoryCue in story.book.cues_in("wake_room"):
+		if cue.scene != "wake_room" or cue.silent():
+			continue
+		lines.append({"id": cue.id, "text_en": cue.text_en, "text_zh": cue.text_zh,
+			"speaker": "霍铎" if cue.by == "hale" else "", "voice_profile": "hale" if cue.by == "hale" else "resident"})
+	return {
+		"level_id": "wake_room", "title": "The Porter's Rest Room",
+		"capabilities": LevelPipeline.capabilities_for("hall", {"render_look": "res://framework/rendering/looks/desk_baseline.tres"}),
+		"objects": [
+			{"id": "writing_desk", "kind": "recipe", "catalog_id": "pedestal_desk", "pos": DESK,
+			 "material_preset": "walnut_varnish", "params": {"width": 2.32, "depth": 0.82, "height": 0.80}},
+			{"id": "porter_bed", "kind": "recipe", "catalog_id": "bed_turned_down", "pos": Vector3(-1.52, 0, 5.0), "yaw": PI},
+			{"id": "bedside_cabinet", "kind": "recipe", "catalog_id": "bedside_cabinet", "pos": Vector3(-0.62, 0, 5.94)},
+			{"id": "passage_shelf", "kind": "recipe", "catalog_id": "bookshelf", "pos": Vector3(0.90, 0, -2.55), "yaw": -PI / 2,
+			 "params": {"width": 1.8, "depth": 0.24, "height": 2.05, "bays": 2, "shelves": 4}},
+			{"id": "desk_inkwell", "kind": "recipe", "catalog_id": "inkwell_quill", "pos": DESK + Vector3(0.89, 0.807, -0.21)},
+			{"id": "desk_ledger", "kind": "recipe", "catalog_id": "book_stack", "pos": DESK + Vector3(-0.81, 0.807, -0.18)},
+		],
+		"interactables": groups,
+		"triggers": [
+			{"id": "open_eyes", "source_id": "WakePlayer", "how": "Wake fade completes", "dialogue_id": "opening_hint_move"},
+			{"id": "show_look", "source_id": "WakePlayer", "how": "First movement or a short pause", "dialogue_id": "opening_hint_look"},
+			{"id": "reach_kit", "source_id": "DeskFootprint", "how": "Approach the desk", "dialogue_id": "opening_hint_interact"},
+			{"id": "release_latch", "source_id": "rest_door", "how": "Interact with the rest room door", "condition": "All three items held"},
+			{"id": "one_way_lock", "source_id": "RestDoorHinge", "how": "Clear the threshold and finish closing", "dialogue_id": "opening_lock_heard"},
+			{"id": "hale_calls", "source_id": "GalleryHale", "how": "Turn into the gallery and see Hale", "dialogue_id": "opening_hale_signal"},
+			{"id": "hale_introduces", "source_id": "GalleryHale", "how": "Talk to Hale in the gallery", "dialogue_id": "opening_hale_meet"},
+			{"id": "hall_handoff", "source_id": "hall_door", "how": "Interact with the hall threshold after meeting Hale"},
+		],
+		"dialogues": lines,
+		"ai_routes": [{"actor_id": "hale", "actor_name": "Hale", "role": "partner", "waypoints": [
+			{"pos": HALE_MARK, "action": "Turn toward the player and call from the arch", "dialogue_id": "opening_hale_signal"},
+			{"pos": HALE_EXIT, "action": "Lead the player to the hall after introductions", "dialogue_id": "opening_hale_meet"},
+		]}],
+	}
+
+static func _group(id: String, zh: String, en: String, anchor: Vector3, verb_zh: String, verb_en: String, action: String) -> Dictionary:
+	return {"id": id, "title": zh, "title_en": en, "anchor_world": anchor,
+		"dist_selected": 1.84, "dist_activatable": 2.10, "dist_potential": 2.9,
+		"hotspots": [{"id": id + "_use", "part_name": zh, "part_name_en": en, "verb": verb_zh, "verb_en": verb_en, "world_pos": anchor, "action_id": action}]}
+
+func _on_level_ready() -> void:
+	story.load_scene("wake_room", true)
+	story.attach_debugger()
+	story.posted.connect(_present)
+	_build_door()
+	var sheet := Note.new()
+	var message := story.book.cue("opening_letter_read")
+	sheet.text_zh = message.text_zh
+	sheet.text_en = message.text_en
+	sheet.line_mm = 8.4
+	_add_kit("letter", sheet, -0.13)
+	_add_kit("watch", Watch.new(), 0.38)
+	_add_kit("lamp", Lantern.new(), -0.19)
+	_pickup_sfx = AudioStreamPlayer.new()
+	_pickup_sfx.volume_db = -13.0
+	add_child(_pickup_sfx)
+	player = Player.new()
+	player.name = "WakePlayer"
+	player.pitch = deg_to_rad(-15.0)
+	player.controls = false
+	player.position = WAKE
+	add_child(player)
+	player.set_view(Player.VIEW_FIRST)
+	player.spawn_at(WAKE, 0.0)
+	_stage_hale()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var veil := ColorRect.new()
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.color = Color(0.026, 0.019, 0.016, 1)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui_layer.add_child(veil)
+	var fade := create_tween()
+	fade.tween_property(veil, "color:a", 0.0, 0.85).set_trans(Tween.TRANS_SINE)
+	fade.tween_callback(veil.queue_free)
+	fade.tween_callback(func():
+		_woke = true
+		player.controls = true
+		story.fire("event", "opening_wake"))
+
+func _exit_tree() -> void:
+	story.detach_debugger()
+
+func _add_kit(id: String, prop: DeskProp3D, yaw: float) -> void:
+	prop.name = id.capitalize()
+	prop.position = KIT[id].pos
+	prop.rotation.y = yaw
+	add_child(prop)
+	_kit[id] = prop
+
+func _build_door() -> void:
+	var palette: Dictionary = Geometry.gen_palette()
+	palette.wood_dark = FurnitureCatalog.material("oak_aged")
+	palette.wood = FurnitureCatalog.material("walnut_matte")
+	palette.wood_light = FurnitureCatalog.material("walnut_varnish")
+	palette.brass = FurnitureCatalog.material("brass_antique")
+	var door := Geometry.finish(DoorRecipe.gen_closed_door("PorterDoor", palette, 1.38, 2.35))
+	add_child(door)
+	var exit_door := Geometry.finish(DoorRecipe.gen_closed_door("HallEntryDoor", palette, 1.76, 2.68, true))
+	exit_door.position = Vector3(8.66, 0, -5.95)
+	exit_door.rotation.y = -PI / 2.0
+	add_child(exit_door)
+	var leaf := door.get_node("PorterDoor_Left_hinge") as Node3D
+	_door = LevelMover3D.new()
+	_door.name = "RestDoorHinge"
+	_door.open_offset = Vector3.ZERO
+	_door.open_rotation_degrees.y = 103.0
+	_door.duration = 0.55
+	_door.position = leaf.position
+	_door.plan_size = Vector2(1.38, 0.18)
+	add_child(_door)
+	leaf.reparent(_door, true)
+	leaf.owner = self  # LevelMover3D poses authored children, not generated helper nodes.
+	_door_body = AnimatableBody3D.new()
+	_door_body.sync_to_physics = false
+	_door_body.position = Vector3(0.681, 1.17, -0.06)
+	var collision := CollisionShape3D.new()
+	var slab := BoxShape3D.new()
+	slab.size = Vector3(1.365, 2.34, 0.16)
+	collision.shape = slab
+	_door_body.add_child(collision)
+	_door.add_child(_door_body)
+	_door_body.owner = self
+	# Close the threshold immediately after the player clears it, so reversing at a
+	# sprint during the swing can never put the player inside the closing leaf.
+	var block := StaticBody3D.new()
+	block.name = "OneWayThreshold"
+	block.position = Vector3(0, 1.16, -0.125)
+	add_child(block)
+	_one_way_block = CollisionShape3D.new()
+	_one_way_block.shape = slab
+	_one_way_block.disabled = true
+	block.add_child(_one_way_block)
+	_latch_sfx = AudioStreamPlayer3D.new()
+	_latch_sfx.stream = Pickup.stream("watch")
+	_latch_sfx.position = Vector3(0.65, 1.04, 0)
+	_latch_sfx.volume_db = -7.0
+	_latch_sfx.unit_size = 2.0
+	add_child(_latch_sfx)
+	_door.motion_finished.connect(func(is_open: bool):
+		if not is_open and _latching:
+			_door_locked = true
+			_latched_at = _elapsed
+			_latch_sfx.play()
+			story.fire("event", "opening_room_locked"))
+
+func _stage_hale() -> void:
+	_hale = Node3D.new()
+	_hale.name = "GalleryHale"
+	_hale.position = HALE_MARK
+	_hale.rotation.y = -1.0
+	add_child(_hale)
+	if not "--logic-lite" in OS.get_cmdline_user_args():
+		if Cast.attach_hero(_hale, "hale"):
+			_hale_anim = _hale.get_meta("character_animator") as CharacterAnimator
+	_hale_target = Teammate.new()
+	_hale_target.interactable_id = "gallery_hale"
+	_hale_target.title_en = "Figure in the gallery"
+	_hale_target.title_zh = "廊下的人"
+	_hale_target.dist_selected = 2.1
+	_hale_target.dist_activatable = 2.65
+	_hale_target.dist_potential = 4.6
+	_hale.add_child(_hale_target)
+	_hale_target.provider_path = _hale_target.get_path_to(self)
+
+func teammate_orders() -> Array:
+	if not _said_hello or bool(story.get_var("hale.met")):
+		return []
+	return [{"id": "opening_hale", "verb_en": "Speak to him", "verb_zh": "过去搭话", "part": "head"}]
+
+func on_teammate_order(id: String, _ctx: Dictionary) -> void:
+	if id != "opening_hale" or not _said_hello or _hale.position.distance_to(player.position) > 2.8:
+		return
+	story.fire("interact", "opening_hale")
+	if bool(story.get_var("hale.met")):
+		_met_at = _elapsed
+		_hale_target.title_en = "Hale"
+		_hale_target.title_zh = "霍铎"
+		unlocked_flags["hall_available"] = true
+
+func _process(dt: float) -> void:
+	if not _woke or _leaving:
+		return
+	_elapsed += dt
+	story.tick(dt)
+	var feet := player.global_position
+	if not _look_hint and (_elapsed > 2.2 or WAKE.distance_to(feet) > 0.45):
+		_look_hint = true
+		story.fire("event", "opening_look_hint")
+	if not _e_hint and _look_hint and feet.distance_to(DESK) < 1.95:
+		_e_hint = true
+		story.fire("event", "opening_interact_hint")
+	var at_door := feet.z > 0.0 and feet.z < 0.95 and absf(feet.x) < 0.87
+	if at_door and not _at_closed_door and not _door.is_open and not bool(story.get_var("opening.exit_ready")):
+		story.fire("interact", "opening_exit")
+	_at_closed_door = at_door
+	if _door.is_open and not _latching and feet.z < -1.76:
+		_latching = true
+		_one_way_block.set_deferred("disabled", false)
+		_door.close()
+	if _door_locked:
+		if feet.z < -1.0 and feet.z > -4.6:
+			story.fire("event", "opening_stationery_passage")
+		if feet.z < -4.95:
+			story.fire("event", "opening_service_gallery")
+			if not _said_hello and _elapsed - _latched_at > 1.1 and _can_see_hale():
+				_said_hello = true
+				if _hale_anim != null:
+					_hale_anim.play_gesture(&"interact", 0.9)
+				story.fire("event", "opening_hale_visible")
+	_update_hale(feet, dt)
+
+func _can_see_hale() -> bool:
+	var eye := player.camera.global_position
+	var target := _hale.global_position + Vector3.UP * 1.52
+	if player.camera.is_position_behind(target) or not player.camera.is_position_in_frustum(target):
+		return false
+	var ray := PhysicsRayQueryParameters3D.create(eye, target, 1, [player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _update_hale(feet: Vector3, dt: float) -> void:
+	var target := _hale.position
+	if _said_hello:
+		target = feet
+	if _elapsed >= _met_at + 2.0 and bool(story.get_var("hale.met")):
+		_hale_walking = _hale.position.distance_to(HALE_EXIT) > 0.035
+		if _hale_walking:
+			target = HALE_EXIT
+	var direction := target - _hale.position
+	if direction.length_squared() > 0.0005:
+		_hale.rotation.y = lerp_angle(_hale.rotation.y, atan2(direction.x, direction.z), minf(1.0, dt * 6.5))
+	if _hale_walking:
+		_hale.position = _hale.position.move_toward(HALE_EXIT, dt * 1.55)
+	if _hale_anim != null:
+		_hale_anim.drive_locomotion(1.55 if _hale_walking else 0.0, dt)
+
+func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
+	if not _woke or _leaving:
+		return
+	if action_id.begins_with("take_"):
+		_take(action_id.trim_prefix("take_"))
+	elif action_id == "try_door" and not _latching and not _door.is_open:
+		story.fire("interact", "opening_exit")
+		if bool(story.get_var("opening.exit_ready")):
+			interactable_nodes["rest_door"].enabled = false
+			_door.open()
+	elif action_id == "enter_hall" and bool(story.get_var("hale.met")):
+		_leaving = true
+		player.controls = false
+		enter_hall.emit({"letter_held": true, "watch_held": true, "lamp_held": true, "hale_met": true,
+			"clock_minutes": story.state.clock_minutes})
+
+func _take(id: String) -> void:
+	var prop := _kit.get(id) as DeskProp3D
+	if not is_instance_valid(prop) or prop.taken:
+		return
+	story.fire("interact", "opening_" + id)
+	prop.take()
+	interactable_nodes[id].enabled = false
+	_pickup_sfx.stream = Pickup.stream("paper" if id == "letter" else id)
+	_pickup_sfx.play()
+	if id in ["watch", "lamp"]:
+		player.set_view(Player.VIEW_SHOULDER)
+		prop.show()
+	match id:
+		"watch":
+			prop.set_held(true)
+			player.hold_watch(prop)
+		"lamp": player.hold_lantern(prop)
+
+func _present(post: Dictionary) -> void:
+	match str(post.by):
+		"opening_hint": runtime.toast(post.text, 2.2)
+		"thought": runtime.thought(post.id, post.text)
+		"opening_letter": dialogue_presenter.captions.post(post.id, "", post.text, "opening_letter")
+		_: runtime.say(post.id, post.speaker, post.text, "hale")
+
+func get_player_position() -> Vector3:
+	return player.global_position if is_instance_valid(player) else WAKE
+
+func get_level_camera() -> Camera3D:
+	return player.camera if is_instance_valid(player) else null
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_ESCAPE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif event.physical_keycode == KEY_F8:
+			R18n.toggle_locale()
+			var sheet := _kit.get("letter") as DeskNote3D
+			if is_instance_valid(sheet) and not sheet.taken:
+				var ink := sheet.text_en
+				sheet.text_en = ink  # rebake the paper in the selected locale
+			get_viewport().set_input_as_handled()
+			return
+	super._input(event)
+
+func mcp_observe() -> Dictionary:
+	return {"phase": "wake_room", "stage": "night_gallery" if player.position.z < -4.95 else (
+		"stationery_passage" if player.position.z < -0.65 else "rest_room"),
+		"player_observation": player.snapshot().merged({"yaw": player.yaw, "pitch": player.pitch}), "held": {"letter": story.get_var("opening.letter_held"),
+		"watch": story.get_var("watch.held"), "lantern": story.get_var("lamp.held")},
+		"door_open": _door.is_open, "door_locked": _door_locked,
+		"hale_visible": _said_hello, "hale_met": story.get_var("hale.met"),
+		"interaction": dual_ui.get_state_snapshot(), "story_cues": story.state.fired.keys()}

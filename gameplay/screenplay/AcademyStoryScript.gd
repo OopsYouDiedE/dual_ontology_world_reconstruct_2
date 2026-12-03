@@ -99,7 +99,12 @@ TRIGGER interact opening_letter 成功收下桌面的信
 TRIGGER interact opening_watch 成功拿起桌面的怀表
 TRIGGER interact opening_lamp 成功拿起桌面的提灯
 TRIGGER interact opening_exit 尝试打开休息室门
-TRIGGER interact opening_hale 走近霍铎并主动搭话
+TRIGGER interact opening_hale_lantern 向廊下的人提灯示意
+TRIGGER interact opening_hale_voice 在交谈距离轻声招呼
+TRIGGER interact opening_hale_lead 请霍铎带到廊牌
+TRIGGER interact opening_hale_hold 请霍铎留在壁灯下
+TRIGGER interact opening_gallery_plate 亲眼核对 G-01 廊牌
+TRIGGER event opening_hale_at_plate 两人在 G-01 汇合
 TRIGGER event wake 睁眼坐起（开场 2.5 秒后交还控制）
 TRIGGER event scene_loaded 场景载入完成
 TRIGGER event timing_success 三拍均掐准
@@ -173,7 +178,7 @@ EN Press E to interact
 CUE opening_letter_collect
 ON interact opening_letter
 WHEN not opening.letter_held
-DO opening.letter_held = true
+DO opening.letter_held = true, rules.held = true
 
 CUE opening_watch_collect
 ON interact opening_watch
@@ -193,8 +198,8 @@ DO opening.exit_ready = true
 CUE opening_letter_read
 ON after opening_letter_collect
 BY opening_letter
-ZH 醒来后，把这封信、怀表和提灯都带上。出门沿地上的黄铜条走，穿过值夜廊就到大厅。——夜班门房
-EN When you wake, take this letter, the watch, and the lantern with you. Follow the brass strip on the floor. The night gallery leads to the hall. — The Night Porter
+ZH 醒来后，带上这张纸、怀表和提灯。沿黄铜条走，值夜廊通往大厅。守则两面都有。——夜班门房
+EN Take this sheet, the watch, and the lantern. Follow the brass strip to the night gallery and on to the hall. Rules on both sides. — The Night Porter
 
 CUE opening_watch_take
 ON after opening_watch_collect
@@ -271,17 +276,55 @@ DO opening.route_stage = 2
 CUE opening_hale_signal
 ON event opening_hale_visible
 WHEN opening.room_locked AND not hale.met
+BY thought
+ZH 壁灯下的人抬了抬手。我可以走近些，亮灯示意，或者轻声招呼。
+EN The figure by the lamp raises a hand. I can get closer and show my light, or call softly.
+
+CUE opening_hale_answer_light
+ON interact opening_hale_lantern
+WHEN opening.room_locked AND not hale.met
 BY hale
-ZH 这边。沿黄铜条过来。
-EN Over here. Follow the brass strip.
+ZH 看见你的灯了。这边。
+EN I see your light. Over here.
+
+CUE opening_hale_answer_voice
+ON interact opening_hale_voice
+WHEN opening.room_locked AND not hale.met
+BY hale
+ZH 我听见了。我就在壁灯下面。
+EN I heard you. I'm under the wall lamp.
 
 CUE opening_hale_meet
-ON interact opening_hale
+ON after opening_hale_answer_light | after opening_hale_answer_voice
 WHEN opening.room_locked AND not hale.met
 DO hale.met = true, hale.named = true
 BY hale
-ZH 我叫霍铎。我也刚醒。前面是大厅；我听见里面有东西在摆动。一起去看看？
-EN I'm Hale. I just woke up too. The hall's ahead. I heard something swinging in there. Shall we take a look?
+ZH 我叫霍铎。我也刚醒。大厅前有块 G-01 廊牌。你想让我带路，还是你先去核对？
+EN I'm Hale. I just woke up too. There's a G-01 plate before the hall. Shall I lead, or do you want to check it first?
+
+CUE opening_hale_lead
+ON interact opening_hale_lead
+BY hale
+ZH 跟上。我沿墙走，到了廊牌旁就停。
+EN Follow me. I'll keep to the wall and stop at the plate.
+
+CUE opening_hale_hold
+ON interact opening_hale_hold
+BY hale
+ZH 我留在壁灯下。你核对廊牌，我再过来。
+EN I'll hold at the lamp. Check the plate, then I'll join you.
+
+CUE opening_plate_confirm
+ON interact opening_gallery_plate
+BY thought
+ZH G-01，值夜廊。记住这个编号，前面就是大厅。
+EN G-01, Night Gallery. Remember that number. The hall is ahead.
+
+CUE opening_hale_at_plate
+ON event opening_hale_at_plate
+BY hale
+ZH G-01。我也看见了。走，一起进大厅。
+EN G-01. I see it too. Let's go into the hall together.
 
 IN public_hall
 # ── 二、序幕：苏醒与异常体感 ────────────────────────────────────────────────

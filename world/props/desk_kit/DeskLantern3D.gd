@@ -203,6 +203,13 @@ func _build() -> void:
 	contact_shadow(Vector2(0.21, 0.21), 0.7)
 	_refresh()
 
+const SIGNAL_SECONDS := 0.85
+var _signal_remaining := 0.0
+
+## One deliberate, warm lantern signal; it leaves the grip and normal flame state intact.
+func signal_light() -> void:
+	_signal_remaining = SIGNAL_SECONDS if lit and not pale else 0.0
+
 func _process(delta: float) -> void:
 	if not is_instance_valid(light) or not lit:
 		return
@@ -213,7 +220,9 @@ func _process(delta: float) -> void:
 		breathe = 0.02 * sin(TAU * 0.15 * _t)
 	else:
 		breathe = 0.045 * sin(TAU * 0.8 * _t) + 0.025 * sin(TAU * 2.3 * _t + 1.3)
-	light.light_energy = energy() * (1.0 + breathe)
+	_signal_remaining = maxf(0.0, _signal_remaining - delta)
+	var signal_glow := sin(PI * _signal_remaining / SIGNAL_SECONDS) if not pale else 0.0
+	light.light_energy = energy() * (1.0 + breathe + 0.85 * signal_glow)
 	_outer.scale.y = 0.030 * FLAME_SCALE * (1.0 + breathe * 1.6)
 
 static func _globe_r(profile: PackedVector2Array, y: float) -> float:

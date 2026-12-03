@@ -22,6 +22,8 @@ uniform vec4 albedo : source_color = vec4(0.918, 0.882, 0.8, 1.0);
 uniform vec4 back_albedo : source_color = vec4(0.9, 0.862, 0.78, 1.0);
 uniform sampler2D ink_tex : source_color, filter_linear_mipmap;
 uniform bool use_ink = false;
+uniform sampler2D reverse_ink_tex : source_color, filter_linear_mipmap;
+uniform bool use_reverse_ink = false;
 uniform vec4 ink_color : source_color = vec4(0.165, 0.118, 0.09, 1.0);
 // Fold: crease along local x at z = fold_z (m); fold_lift = edge rise per metre from the crease.
 uniform float fold_z = 0.0;
@@ -92,8 +94,7 @@ void fragment() {
 	if (use_ink) {
 		ink = texture(ink_tex, uv).a;
 		if (!FRONT_FACING) {
-			// Writing seen through the sheet from behind (same texel, so it reads mirrored), faint.
-			ink *= 0.18;
+			ink = use_reverse_ink ? texture(reverse_ink_tex, vec2(1.0 - uv.x, uv.y)).a : ink * 0.18;
 		}
 	}
 	if (ink_bleed_amount > 0.0) {

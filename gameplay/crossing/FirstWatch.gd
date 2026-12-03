@@ -1016,9 +1016,10 @@ func _begin_story() -> void:
 	_story.begin("public_hall_after" if first_returned else "public_hall", _story_points(anchors))
 	if not _wake_handoff.is_empty():
 		var fields := {"letter_held": "opening.letter_held", "watch_held": "watch.held",
-			"lamp_held": "lamp.held", "hale_met": "hale.met"}
+			"lamp_held": "lamp.held", "hale_met": "hale.met", "rules_read": "rules.read"}
 		for source: String in fields:
 			_story.engine.set_var(fields[source], bool(_wake_handoff.get(source, false)))
+		_story.engine.set_var("rules.held", bool(_wake_handoff.get("letter_held", false)))
 		_story.engine.set_var("hale.named", bool(_wake_handoff.get("hale_met", false)))
 		_story.engine.set_clock(float(_wake_handoff.get("clock_minutes", _story.engine.state.clock_minutes)))
 		_story.engine.set_var("player.amnesia", true)

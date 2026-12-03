@@ -30,8 +30,9 @@ func _send_key(code: Key) -> void:
 
 ## Check that each sculpted grip covers both sides of the edge, then sample every
 ## triangle edge across the paper's ±1 mm seated contact envelope through the raise.
-func _grip_clearance(note: DeskNote3D) -> bool:
+func _grip_clearance(note: DeskNote3D, turn := 0.0) -> bool:
 	var half := DeskNote3D.SIZE * 0.5
+	var to_leaf := Basis(Vector3.BACK, -DeskNote3D.leaf_angle(turn))
 	for hand: String in ["LeftGrip", "RightGrip"]:
 		var grip := note.get_node("ExamineHands/" + hand) as Node3D
 		var skin := grip.get_child(0, true) as MeshInstance3D
@@ -39,7 +40,7 @@ func _grip_clearance(note: DeskNote3D) -> bool:
 		var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 		var ids: PackedInt32Array = data[Mesh.ARRAY_INDEX]
 		for reach: float in [0.28, 0.45, 0.60, 0.75, 1.0]:
-			note.set_grip_reach(reach)
+			note.set_grip_reach(reach, turn)
 			var front := false
 			var back := false
 			for vertex in verts:
@@ -47,13 +48,13 @@ func _grip_clearance(note: DeskNote3D) -> bool:
 				if absf(p.x) <= half.x - 0.004 and absf(p.z) < half.y:
 					front = front or p.y > 0.003
 					back = back or p.y < -0.003
-			if reach == 1.0 and (not front or not back):
+			if reach == 1.0 and (turn == 0.0 or turn == 1.0) and (not front or not back):
 				return false
 			for t in range(0, ids.size(), 3):
 				for edge in 3:
-					var a := grip.transform * verts[ids[t + edge]]
-					var b := grip.transform * verts[ids[t + (edge + 1) % 3]]
-					for y: float in [-0.001, 0.0, 0.0005, 0.001, 0.0015, 0.002, 0.0025]:
+					var a := to_leaf * (grip.transform * verts[ids[t + edge]] - Vector3(0, 0.0004, 0))
+					var b := to_leaf * (grip.transform * verts[ids[t + (edge + 1) % 3]] - Vector3(0, 0.0004, 0))
+					for y: float in [-0.0014, -0.0004, 0.0001, 0.0006, 0.0011, 0.0016, 0.0021]:
 						if (a.y < y) == (b.y < y):
 							continue
 						var p := a.lerp(b, (y - a.y) / (b.y - a.y))
@@ -93,6 +94,19 @@ func _run() -> void:
 	level.player.look(Vector2(35, -7))
 	await _frames(3)
 	_check(not paper_before.basis.is_equal_approx(level._reading.global_basis), "Mouse turns the actual sheet and its hand grips together")
+	for side in [level._reading.front_layout, level._reading.back_layout]:
+		_check(side != null and side.get_line_count() == side.get_visible_line_count(), "Complete printed side fits the paper")
+	for i in range(1, 9):
+		var face: Label = level._reading.front_layout if i <= 4 else level._reading.back_layout
+		_check(face != null and face.text.contains("%02d. " % i), "Public rule %02d is visible on its intended side" % i)
+	_send_key(KEY_R)
+	await _frames(38)
+	_check(level._read_reverse_seen and is_equal_approx(level._flip, 1.0), "R turns the sheet to its printed back")
+	for turn: float in [0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 0.85, 0.9, 0.95, 1.0]:
+		_check(_grip_clearance(level._reading, turn), "Grip stays clear during the turn at %.2f" % turn)
+	_send_key(KEY_R)
+	await _frames(38)
+	_check(is_zero_approx(level._flip), "R returns to the front")
 	_send_key(KEY_ESCAPE)
 	await _frames(26)
 	_check(level._reading == null and level._kit.letter.is_home() and not level.story.get_var("opening.letter_held"), "Esc returns the same sheet to its place without registering pickup")
@@ -120,11 +134,36 @@ func _run() -> void:
 	_check(level.story.get_var("opening.route_stage") == 2 and level._said_hello, "Turning into the gallery reveals Hale in line of sight")
 	level.player.spawn_at(Vector3(3.6, 0.02, -5.95), -PI / 2)
 	await _frames(10)
-	level.on_teammate_order("opening_hale", {})
-	_check(level.story.get_var("hale.met") and level.unlocked_flags.get("hall_available", false), "Hale introduces himself and reveals the hall exit")
+	var lead := "--lead" in OS.get_cmdline_user_args()
+	var contact := "opening_hale_lantern" if lead else "opening_hale_voice"
+	var order := "opening_hale_lead" if lead else "opening_hale_hold"
+	_check(level.teammate_orders().size() == 2, "Both ways to make contact are offered")
+	level.on_teammate_order(order, {})
+	_check(level._hale_task.is_empty(), "Orders cannot skip the introduction")
+	level.on_teammate_order(contact, {})
+	_check(level.story.get_var("hale.met") and level.teammate_orders().is_empty(), "Hale introduces himself before the orders appear")
+	await _frames(183)
+	_check(level.teammate_orders().size() == 2, "Both scouting orders are offered")
+	level.on_teammate_order(order, {})
+	_check(level._hale_task == ("lead" if lead else "hold"), "Selected order is accepted")
+	level._on_level_action("enter_hall", {})
+	_check(not level._leaving, "The hall cannot be entered before a verified rendezvous")
+	var before: Vector3 = level._hale.position
+	await _frames(100)
+	_check(before.is_equal_approx(level._hale.position), "Hale stays at the lamp during the advance cue")
+	await _frames(169)
+	_check(before.is_equal_approx(level._hale.position) != lead, "Hale departs only when the chosen order permits it")
+	level.player.spawn_at(Vector3(6.58, 0.02, -6.21), -PI / 2)
+	level._on_level_action("verify_plate", {})
+	_check(level._plate_verified, "The player checks the brass plate")
+	if not lead:
+		_check(not level.unlocked_flags.get("hall_available", false), "Scouting is followed by a rendezvous")
+	await _frames(340)
+	_check(level.unlocked_flags.get("hall_available", false), "Verified plate and both people present unlock the hall")
 	level._on_level_action("enter_hall", {})
 	await _frames(15)
 	_check(game._wake_room == null and game.phase == "camp", "Run hands off to the existing Public Hall")
 	_check(game._story.var_of("opening.letter_held") and game._story.var_of("watch.held") and game._story.var_of("lamp.held") and game._story.var_of("hale.named"), "Letter, gear and Hale's introduction survive the scene transition")
+	_check(game._story.var_of("rules.held") and game._story.var_of("rules.read"), "Rule sheet and reverse-side progress carry into the hall")
 	game.free()
 	quit(1 if failures else 0)

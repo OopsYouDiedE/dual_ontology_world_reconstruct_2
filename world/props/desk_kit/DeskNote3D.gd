@@ -23,6 +23,20 @@ const MARGIN := Vector2(0.15625, 0.15)
 const INK := Color("1a110b")
 
 var paper: ShaderMaterial
+var _leaf: MeshInstance3D
+var rules_front := {"zh": "", "en": ""}
+var rules_back := {"zh": "", "en": ""}
+var front_layout: Label
+var back_layout: Label
+
+func set_rule_sides(front: Dictionary, back: Dictionary) -> void:
+	rules_front = front.duplicate()
+	rules_back = back.duplicate()
+	refresh_ink()
+
+func refresh_ink() -> void:
+	if _built:
+		_rebuild()
 
 func _init() -> void:
 	prop_id = "note"
@@ -44,14 +58,34 @@ func _build() -> void:
 	# Gentle, nearly flat sheet so held reading stays crisp and fingers never clip through.
 	paper.set_shader_parameter("fold_lift", 0.012)
 	paper.set_shader_parameter("curl", 0.0018)
-	sheet(SIZE, paper, Vector3(0, 0.0004, 0))
-	set_ink(paper, ink_texture(SIZE, text(), line_mm, MARGIN, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP), INK)
+	_leaf = sheet(SIZE, paper, Vector3(0, 0.0004, 0))
+	var front := str(R18n.pick(rules_front.zh, rules_front.en))
+	var back := str(R18n.pick(rules_back.zh, rules_back.en))
+	var body := text() if front.is_empty() else text() + "\n\n" + front
+	var margin := MARGIN if front.is_empty() else Vector2(0.13, 0.068)
+	var front_tex := ink_texture(SIZE, body, line_mm, margin, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+	front_layout = _ink_label(front_tex)
+	set_ink(paper, front_tex, INK)
+	if not back.is_empty():
+		var back_tex := ink_texture(SIZE, back, line_mm, margin, HORIZONTAL_ALIGNMENT_LEFT, VERTICAL_ALIGNMENT_TOP)
+		back_layout = _ink_label(back_tex)
+		paper.set_shader_parameter("reverse_ink_tex", back_tex)
+		paper.set_shader_parameter("use_reverse_ink", true)
 	_build_examine_hands()
+
+func _ink_label(tex: Texture2D) -> Label:
+	for child in get_children(true):
+		if child is SubViewport and child.get_texture() == tex:
+			return child.get_child(0).get_child(0) as Label
+	return null
 
 func ink_font() -> Font:
 	if not R18n.is_en():
 		return super.ink_font()
 	var handwriting := SystemFont.new()
+	if not str(rules_front.en).is_empty():
+		handwriting.font_names = PackedStringArray(["Georgia", "Liberation Serif", "DejaVu Serif"])
+		return handwriting
 	handwriting.font_names = PackedStringArray(["Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", "Liberation Serif"])
 	return handwriting
 
@@ -104,15 +138,25 @@ func _arm_segment(parent: Node3D, mat: Material, start: Vector3, end: Vector3, e
 	segment.basis = Basis(Quaternion(Vector3.UP, start.direction_to(end)))
 
 ## Hands approach the paper from below as it rises, then follow its grip points exactly.
-func set_grip_reach(amount: float) -> void:
+static func leaf_angle(turn: float) -> float:
+	return PI * smoothstep(0.10, 0.90, turn)
+
+func set_reading_side(turn: float) -> void:
+	if is_instance_valid(_leaf):
+		var spin := leaf_angle(turn)
+		_leaf.transform = Transform3D(Basis(Vector3.BACK, spin), Vector3(0, 0.0004, 0))
+
+func set_grip_reach(amount: float, turn := 0.0) -> void:
 	if not is_instance_valid(_hands):
 		return
 	var reach := smoothstep(0.14, 0.78, amount)
+	# Release the pressure before turning, then close both grips on the new reading face.
+	var release := 0.046 * smoothstep(0.0, 0.16, minf(turn, 1.0 - turn))
 	_hands.visible = amount > 0.10
 	for grip in _hands.get_children(true):
 		var g := grip as Node3D
 		var sign_x := -1.0 if g.name == &"LeftGrip" else 1.0
-		g.position = Vector3(sign_x * (GRIP_SIDE + 0.027 * (1.0 - reach)),
+		g.position = Vector3(sign_x * (GRIP_SIDE + 0.027 * (1.0 - reach) + release),
 			GRIP_HEIGHT, GRIP_DOWN + 0.043 * (1.0 - reach))
 
 func set_examine_layer(on: bool) -> void:

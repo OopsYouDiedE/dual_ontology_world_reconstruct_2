@@ -18,9 +18,13 @@ const DESK := Vector3(0, 0, 2.82)
 const WAKE := Vector3(0, 0.035, 5.28)
 const HALE_MARK := Vector3(5.42, 0, -6.18)
 const HALE_EXIT := Vector3(7.68, 0, -6.74)
+const PLATE := Vector3(6.58, 1.99, -7.30)
+const HALE_CHECKPOINT := Vector3(6.14, 0, -7.06)
+const COMMAND_LEAD_IN := 3.0
+const PLATE_ID := "G-01"
 const HALL_DOOR := Vector3(8.52, 1.13, -5.95)
 const KIT := {
-	"letter": {"label": "Handwritten note", "zh": "手写信纸", "pos": Vector3(0, 0.808, 3.02), "aim": Vector3(0, 0.838, 3.02)},
+	"letter": {"label": "Night porter’s note", "zh": "夜班门房的信纸", "pos": Vector3(0, 0.808, 3.02), "aim": Vector3(0, 0.838, 3.02)},
 	"watch": {"label": "Pocket watch", "zh": "怀表", "pos": Vector3(0.57, 0.809, 3.00), "aim": Vector3(0.57, 0.835, 3.00)},
 	"lamp": {"label": "Lantern", "zh": "提灯", "pos": Vector3(-0.61, 0.808, 2.89), "aim": Vector3(-0.61, 0.97, 2.89)},
 }
@@ -46,6 +50,13 @@ var _said_hello := false
 var _elapsed := 0.0
 var _latched_at := -10.0
 var _met_at := -10.0
+var _hale_task := ""
+var _hale_depart_at := INF
+var _plate_verified := false
+var _reunited_at := INF
+var _read_reverse := false
+var _read_reverse_seen := false
+var _flip := 0.0
 var _pickup_sfx: AudioStreamPlayer
 var _latch_sfx: AudioStreamPlayer3D
 var _reading: DeskNote3D
@@ -67,6 +78,9 @@ func define_level_manifest() -> Dictionary:
 	var exit := _group("hall_door", "公共大厅", "Public Hall", HALL_DOOR, "走进大厅", "Enter the hall", "enter_hall")
 	exit["unlock_when"] = "hall_available"
 	groups.append(exit)
+	var plate := _group("gallery_plate", "G-01 廊牌", "G-01 gallery plate", PLATE, "核对编号", "Verify the number", "verify_plate")
+	plate["unlock_when"] = "plate_available"
+	groups.append(plate)
 	var lines: Array = []
 	for cue: StoryCue in story.book.cues_in("wake_room"):
 		if cue.scene != "wake_room" or cue.silent():
@@ -101,12 +115,15 @@ func define_level_manifest() -> Dictionary:
 			{"id": "one_way_lock", "source_id": "RestDoorHinge", "how": "Clear the threshold and finish closing", "dialogue_id": "opening_lock_heard"},
 			{"id": "hale_calls", "source_id": "GalleryHale", "how": "Turn into the gallery and see Hale", "dialogue_id": "opening_hale_signal"},
 			{"id": "hale_introduces", "source_id": "GalleryHale", "how": "Talk to Hale in the gallery", "dialogue_id": "opening_hale_meet"},
-			{"id": "hall_handoff", "source_id": "hall_door", "how": "Interact with the hall threshold after meeting Hale"},
+			{"id": "check_plate", "source_id": "gallery_plate", "how": "Verify G-01 after agreeing who leads", "dialogue_id": "opening_plate_confirm"},
+			{"id": "rejoin_plate", "source_id": "GalleryHale", "how": "Both people reach the verified plate", "dialogue_id": "opening_hale_at_plate"},
+			{"id": "hall_handoff", "source_id": "hall_door", "how": "Interact with the hall threshold after both verify G-01"},
 		],
 		"dialogues": lines,
 		"ai_routes": [{"actor_id": "hale", "actor_name": "Hale", "role": "partner", "waypoints": [
-			{"pos": HALE_MARK, "action": "Turn toward the player and call from the arch", "dialogue_id": "opening_hale_signal"},
-			{"pos": HALE_EXIT, "action": "Lead the player to the hall after introductions", "dialogue_id": "opening_hale_meet"},
+			{"pos": HALE_MARK, "action": "Turn toward the player and raise a hand under the lamp", "dialogue_id": "opening_hale_signal"},
+			{"pos": HALE_CHECKPOINT, "action": "Reach G-01 after the lead command, or after the player scouts", "dialogue_id": "opening_hale_at_plate", "foreshadow_sec": COMMAND_LEAD_IN},
+			{"pos": HALE_EXIT, "action": "Move to the hall threshold when both have confirmed G-01", "dialogue_id": "opening_hale_at_plate", "foreshadow_sec": COMMAND_LEAD_IN},
 		]}],
 	}
 
@@ -124,7 +141,9 @@ func _on_level_ready() -> void:
 	var message := story.book.cue("opening_letter_read")
 	sheet.text_zh = message.text_zh
 	sheet.text_en = message.text_en.replace(" — ", "\n\n— ")
-	sheet.line_mm = 10.6
+	sheet.line_mm = 7.0
+	sheet.set_rule_sides(_printed_side(0, 4), _printed_side(4, 8))
+	_build_gallery_plate()
 	_add_kit("letter", sheet, -0.13)
 	_add_kit("watch", Watch.new(), 0.38)
 	_add_kit("lamp", Lantern.new(), -0.19)
@@ -168,6 +187,41 @@ func _on_level_ready() -> void:
 
 func _exit_tree() -> void:
 	story.detach_debugger()
+
+static func _printed_side(start: int, end: int) -> Dictionary:
+	var zh: PackedStringArray = ["夜班守则  ·  %s / 2" % ("1" if start == 0 else "2")]
+	var en: PackedStringArray = ["NIGHT WATCH RULES  ·  %s / 2" % ("1" if start == 0 else "2")]
+	var printed := AcademyRuleBook.printed()
+	for i in range(start, end):
+		var rule: Dictionary = printed[i]
+		zh.append("%s. %s" % [rule.id, rule.zh])
+		en.append("%s. %s" % [rule.id, rule.en])
+	return {"zh": "\n\n".join(zh), "en": "\n\n".join(en)}
+
+func _build_gallery_plate() -> void:
+	var plaque := Node3D.new()
+	plaque.name = "NumberedGalleryPlate"
+	plaque.position = PLATE
+	add_child(plaque)
+	var brass: StandardMaterial3D = Geometry.gen_solid_material("Gallery brass", Color("754a21"), 0.51, 0.53)
+	plaque.add_child(Geometry.finish(Geometry.gen_box("Gallery plate", [0, 0, 0], [0.46, 0.19, 0.03], brass, 0.006)))
+	var digits := Label3D.new()
+	digits.text = PLATE_ID
+	digits.position.y = 0.028
+	digits.font_size = 46
+	digits.pixel_size = 0.0026
+	digits.position.z = 0.020
+	digits.modulate = Color("fff1cb")
+	digits.outline_modulate = Color("271a14")
+	plaque.add_child(digits)
+	var nameplate := Label3D.new()
+	nameplate.text = R18n.pick("值夜廊", "NIGHT GALLERY")
+	nameplate.font_size = 26
+	nameplate.pixel_size = 0.0013
+	nameplate.position = Vector3(0, -0.048, 0.020)
+	nameplate.modulate = digits.modulate
+	nameplate.outline_modulate = digits.outline_modulate
+	plaque.add_child(nameplate)
 
 func _add_kit(id: String, prop: DeskProp3D, yaw: float) -> void:
 	prop.name = id.capitalize()
@@ -252,19 +306,42 @@ func _stage_hale() -> void:
 	_hale_target.provider_path = _hale_target.get_path_to(self)
 
 func teammate_orders() -> Array:
-	if not _said_hello or bool(story.get_var("hale.met")):
+	if not _said_hello or not is_instance_valid(_hale):
 		return []
-	return [{"id": "opening_hale", "verb_en": "Speak to him", "verb_zh": "过去搭话", "part": "head"}]
+	if not bool(story.get_var("hale.met")):
+		return [
+			{"id": "opening_hale_lantern", "verb_en": "Show your lantern", "verb_zh": "亮灯示意", "part": "hand"},
+			{"id": "opening_hale_voice", "verb_en": "Call softly", "verb_zh": "轻声招呼", "part": "head"},
+		]
+	if _hale_task.is_empty() and _elapsed >= _met_at + COMMAND_LEAD_IN:
+		return [
+			{"id": "opening_hale_lead", "verb_en": "Lead to G-01", "verb_zh": "带路到 G-01", "part": "shoulder"},
+			{"id": "opening_hale_hold", "verb_en": "Hold here; I'll check", "verb_zh": "留在灯下，我去核对", "part": "head"},
+		]
+	return []
 
 func on_teammate_order(id: String, _ctx: Dictionary) -> void:
-	if id != "opening_hale" or not _said_hello or _hale.position.distance_to(player.position) > 2.8:
+	if not _said_hello or _hale.position.distance_to(player.position) > 2.8 or not _can_see_hale():
 		return
-	story.fire("interact", "opening_hale")
-	if bool(story.get_var("hale.met")):
+	if not teammate_orders().any(func(order): return order.id == id):
+		return
+	story.fire("interact", id)
+	if id in ["opening_hale_lantern", "opening_hale_voice"] and bool(story.get_var("hale.met")):
+		if id == "opening_hale_lantern":
+			var lamp := player.held_lantern as DeskLantern3D
+			if is_instance_valid(lamp):
+				lamp.signal_light()
 		_met_at = _elapsed
 		_hale_target.title_en = "Hale"
 		_hale_target.title_zh = "霍铎"
-		unlocked_flags["hall_available"] = true
+		if _hale_anim != null:
+			_hale_anim.play_gesture(&"interact", 0.9)
+	elif id in ["opening_hale_lead", "opening_hale_hold"]:
+		_hale_task = "lead" if id == "opening_hale_lead" else "hold"
+		if _hale_task == "lead":
+			_hale_depart_at = _elapsed + COMMAND_LEAD_IN
+		unlocked_flags["plate_available"] = true
+		runtime.refresh_interactions()
 
 func _process(dt: float) -> void:
 	if not _woke or _leaving:
@@ -308,18 +385,24 @@ func _can_see_hale() -> bool:
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
 func _update_hale(feet: Vector3, dt: float) -> void:
-	var target := _hale.position
-	if _said_hello:
-		target = feet
-	if _elapsed >= _met_at + 2.0 and bool(story.get_var("hale.met")):
-		_hale_walking = _hale.position.distance_to(HALE_EXIT) > 0.035
-		if _hale_walking:
-			target = HALE_EXIT
+	var target := feet if _said_hello else _hale.position
+	var destination := _hale.position
+	if _elapsed >= _hale_depart_at:
+		destination = HALE_CHECKPOINT
+	if _elapsed >= _reunited_at + COMMAND_LEAD_IN:
+		destination = HALE_EXIT
+	_hale_walking = _hale.position.distance_to(destination) > 0.035
+	if _hale_walking:
+		target = destination
 	var direction := target - _hale.position
 	if direction.length_squared() > 0.0005:
 		_hale.rotation.y = lerp_angle(_hale.rotation.y, atan2(direction.x, direction.z), minf(1.0, dt * 6.5))
 	if _hale_walking:
-		_hale.position = _hale.position.move_toward(HALE_EXIT, dt * 1.55)
+		_hale.position = _hale.position.move_toward(destination, dt * 1.55)
+	if _plate_verified and is_inf(_reunited_at) and _hale.position.distance_to(HALE_CHECKPOINT) <= 0.06 and feet.distance_to(HALE_CHECKPOINT) < 2.6:
+		_reunited_at = _elapsed
+		story.fire("event", "opening_hale_at_plate")
+		unlocked_flags["hall_available"] = true
 	if _hale_anim != null:
 		_hale_anim.drive_locomotion(1.55 if _hale_walking else 0.0, dt)
 
@@ -335,11 +418,17 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		if bool(story.get_var("opening.exit_ready")):
 			interactable_nodes["rest_door"].enabled = false
 			_door.open()
-	elif action_id == "enter_hall" and bool(story.get_var("hale.met")):
+	elif action_id == "verify_plate" and not _plate_verified and not _hale_task.is_empty() and player.position.distance_to(Vector3(PLATE.x, 0, PLATE.z)) < 2.2:
+		_plate_verified = true
+		interactable_nodes["gallery_plate"].enabled = false
+		story.fire("interact", "opening_gallery_plate")
+		if _hale_task == "hold":
+			_hale_depart_at = _elapsed + COMMAND_LEAD_IN
+	elif action_id == "enter_hall" and unlocked_flags.get("hall_available", false):
 		_leaving = true
 		player.controls = false
 		enter_hall.emit({"letter_held": true, "watch_held": true, "lamp_held": true, "hale_met": true,
-			"clock_minutes": story.state.clock_minutes})
+			"rules_read": _read_reverse_seen, "clock_minutes": story.state.clock_minutes})
 
 func _begin_note() -> void:
 	var note := _kit.get("letter") as DeskNote3D
@@ -349,6 +438,8 @@ func _begin_note() -> void:
 	_read_from = note.global_transform
 	_read_t = 0.0
 	_read_tilt = Vector2.ZERO
+	_read_reverse = false
+	_flip = 0.0
 	_returning_note = false
 	var eye := player.global_position + Vector3.UP * (Player.EYE_HEIGHT - 0.18)
 	var toward := note.global_position - eye
@@ -364,7 +455,7 @@ func _begin_note() -> void:
 	_reading.set_grip_reach(0.0)
 	_reading_fill.show()
 	runtime.refresh_interactions()
-	runtime.toast(R18n.pick("鼠标：轻转信纸    E：收下    Esc：放回", "Mouse: tilt    E: keep note    Esc: put back"), 90.0)
+	runtime.toast(R18n.pick("R：翻面    E：收下    Esc：放回", "R: flip sheet    E: keep    Esc: put back"), 90.0)
 
 func _tilt_note(relative: Vector2) -> void:
 	if _reading != null and not _returning_note:
@@ -379,15 +470,21 @@ func _update_note(dt: float) -> void:
 	if _returning_note:
 		var home := global_transform * _reading.home
 		_reading.global_transform = _read_from.interpolate_with(home, k)
-		_reading.set_grip_reach(1.0 - k)
+		_flip = move_toward(_flip, 0.0, dt / RETURN_SECONDS)
+		_reading.set_reading_side(_flip)
+		_reading.set_grip_reach(1.0 - k, _flip)
 		if _read_t >= 1.0:
 			_finish_note(false)
 		return
+	_flip = move_toward(_flip, 1.0 if _read_reverse else 0.0, dt / 0.46)
+	if _flip >= 1.0:
+		_read_reverse_seen = true
 	var eye := player.eye_transform()
-	var face := Basis(Vector3.UP, _read_tilt.x) * Basis(Vector3.RIGHT, _read_tilt.y + PI * 0.5)
+	var face := Basis(Vector3.UP, _read_tilt.x) * Basis(Vector3.RIGHT, _read_tilt.y) * Basis(Vector3.RIGHT, PI * 0.5)
 	var held := eye * Transform3D(face, Vector3(0, -0.006, -_reading.examine_distance))
 	_reading.global_transform = _read_from.interpolate_with(held, k)
-	_reading.set_grip_reach(k)
+	_reading.set_reading_side(_flip)
+	_reading.set_grip_reach(k, _flip)
 
 func _finish_note(keep: bool) -> void:
 	var note := _reading
@@ -445,6 +542,11 @@ func _input(event: InputEvent) -> void:
 				_finish_note(true)
 			get_viewport().set_input_as_handled()
 			return
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+			if _read_t >= 1.0 and not _returning_note:
+				_read_reverse = not _read_reverse
+			get_viewport().set_input_as_handled()
+			return
 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
 			if not _returning_note:
 				_returning_note = true
@@ -459,8 +561,7 @@ func _input(event: InputEvent) -> void:
 			R18n.toggle_locale()
 			var sheet := _kit.get("letter") as DeskNote3D
 			if is_instance_valid(sheet) and not sheet.taken:
-				var ink := sheet.text_en
-				sheet.text_en = ink  # rebake the paper in the selected locale
+				sheet.refresh_ink()
 				if _reading == sheet:
 					sheet.set_examine_layer(true)
 			get_viewport().set_input_as_handled()
@@ -474,5 +575,7 @@ func mcp_observe() -> Dictionary:
 		"watch": story.get_var("watch.held"), "lantern": story.get_var("lamp.held")},
 		"door_open": _door.is_open, "door_locked": _door_locked,
 		"reading_note": _reading != null, "note_ready": _reading != null and _read_t >= 1.0 and not _returning_note,
-		"hale_visible": _said_hello, "hale_met": story.get_var("hale.met"),
+		"note_side": "reverse" if _read_reverse else "front",
+		"hale_visible": _said_hello, "hale_met": story.get_var("hale.met"), "hale_task": _hale_task,
+		"plate_verified": _plate_verified, "hall_available": unlocked_flags.get("hall_available", false),
 		"interaction": dual_ui.get_state_snapshot(), "story_cues": story.state.fired.keys()}

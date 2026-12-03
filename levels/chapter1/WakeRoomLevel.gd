@@ -32,8 +32,26 @@ const G03_HALE_BRACE := Vector3(22.2, 0.0, -6.55)
 const G03_HALE_PANIC_PT := Vector3(20.2, 2.4, -9.25)
 const G03_BYPASS_POS := Vector3(25.4, 3.45, -6.20)
 const HALL_DOOR := Vector3(26.75, 3.55, -5.50)
+const HALE_ROOM_INSIDE := Vector3(0.0, 0.0, 1.15)
+const HALE_IDLE_EXIT := Vector3(0.0, 0.0, -0.95)
+const SAFE_LANDING := Vector3(24.0, 2.4, -9.15)
+const SAFE_REST_POINT := Vector3(23.35, 2.4, -9.05)
+const SAFE_REST_ANCHOR := Vector3(24.35, 3.16, -9.50)
 const COMMAND_LEAD_IN := 3.0
+const COMMAND_NEAR_RADIUS := 1.8
+const IDLE_VISIT_SECONDS := 8.0
+const REST_FLOOD_DELAY := 5.0
+const SLOW_RISE_RATE := 0.012
+const FLOOD_TARGET_HEIGHT := 3.9
+const FLOOD_SURGE_SECONDS := 9.0
+const RUN_WARNING_DELAY := 3.2
+const RULE_WARNING_LEAD := 0.75
 const PLATE_ID := "G-01"
+const G03_REPLAY_CUES := ["opening_g03_brace_needed", "opening_g03_brace_arrival_needed",
+	"opening_g03_brace_order", "opening_g03_crisis_start", "opening_g03_climb_with_me",
+	"opening_g03_safe_landing", "opening_g03_safe_rest", "opening_g03_flood_start",
+	"opening_g03_run_with_me", "opening_g03_rule_warning", "opening_g03_hale_panic_mistake",
+	"opening_g03_hale_stop", "opening_g03_bypass_wheel"]
 const KIT := {
 	"letter": {"label": "Night porter’s note", "zh": "夜班门房的信纸", "pos": Vector3(0, 0.808, 3.02), "aim": Vector3(0, 0.838, 3.02)},
 	"watch": {"label": "Pocket watch", "zh": "怀表", "pos": Vector3(0.57, 0.809, 3.00), "aim": Vector3(0.57, 0.835, 3.00)},
@@ -55,6 +73,7 @@ var _g03_tide: Node3D
 var _custodian_g01s: Node3D
 var _lamp_sensor: LanternFlame3D
 var _door_body: AnimatableBody3D
+var _door_collision: CollisionShape3D
 var _one_way_block: CollisionShape3D
 var _hale: TeammateActor
 var _hale_target: TeammateInteractable
@@ -67,6 +86,10 @@ var _look_hint := false
 var _e_hint := false
 var _said_hello := false
 var _elapsed := 0.0
+var _idle_seconds := 0.0
+var _idle_anchor := WAKE
+var _idle_hale_called := false
+var _idle_hale_entered := false
 var _latched_at := -10.0
 var _met_at := -10.0
 var _rules_shared := false
@@ -85,6 +108,15 @@ var _g03_crisis_at := INF
 var _g03_panic_started := false
 var _g03_hale_stopped := false
 var _g03_hale_climb_stage := 0
+var _g03_withdraw_ordered := false
+var _g03_safe_arrived := false
+var _g03_rest_started_at := INF
+var _g03_flood_at := INF
+var _g03_run_ordered := false
+var _g03_run_ordered_at := INF
+var _g03_rule_warned := false
+var _g03_rule_warning_at := INF
+var _g03_rule_mistake_at := INF
 var _fainting := false
 var _read_reverse := false
 var _read_reverse_seen := false
@@ -120,6 +152,9 @@ func define_level_manifest() -> Dictionary:
 	var lever := _group("g03_lever", "配重释放杆", "Counterweight Release", G03_LEVER_POS, "协同拔出释放销", "Pull release pin", "g03_joint_release")
 	lever["unlock_when"] = "g02_cleared"
 	groups.append(lever)
+	var rest := _group("g03_safe_rest", "安全高台长凳", "Safe Landing Bench", SAFE_REST_ANCHOR, "坐下歇息", "Sit and rest", "rest_safe")
+	rest["unlock_when"] = "safe_rest_available"
+	groups.append(rest)
 	var wheel := _group("g03_bypass_wheel", "二层总闸手轮", "Bypass Gate Wheel", G03_BYPASS_POS, "转动手轮撑开大厅闸门", "Turn wheel to raise bulkhead", "g03_bypass_wheel")
 	wheel["unlock_when"] = "bypass_ready"
 	groups.append(wheel)
@@ -159,6 +194,8 @@ func define_level_manifest() -> Dictionary:
 			{"id": "g03_work_counter", "kind": "recipe", "catalog_id": "work_counter", "pos": Vector3(22.2, 0, -5.5),
 			 "params": {"width": 1.4, "depth": 0.8, "height": 0.95}},
 			{"id": "g03_crates", "kind": "glb", "catalog_id": "supply_crates", "pos": Vector3(25.4, 2.4, -6.2), "scale": 0.75},
+			{"id": "g03_safe_bench", "kind": "recipe", "catalog_id": "bench", "pos": Vector3(24.2, 2.4, -9.82),
+			 "params": {"width": 2.1, "depth": 0.58, "height": 1.0}, "zone": "G-03 L2 safe landing"},
 		],
 		"interactables": groups,
 		"triggers": [
@@ -168,22 +205,31 @@ func define_level_manifest() -> Dictionary:
 			{"id": "release_latch", "source_id": "rest_door", "how": "Interact with the rest room door", "condition": "All three items held"},
 			{"id": "one_way_lock", "source_id": "RestDoorHinge", "how": "Clear the threshold and finish closing", "dialogue_id": "opening_lock_heard"},
 			{"id": "hale_calls", "source_id": "GalleryHale", "how": "Turn into the gallery and see Hale", "dialogue_id": "opening_hale_signal"},
+			{"id": "hale_room_visit", "source_id": "GalleryHale", "how": "Stay idle after collecting all gear", "condition": "exit_ready and not room_locked", "dialogue_id": "opening_hale_enters_room"},
 			{"id": "hale_introduces", "source_id": "GalleryHale", "how": "Talk to Hale in the gallery", "dialogue_id": "opening_hale_meet"},
 			{"id": "share_note", "source_id": "GalleryHale", "how": "Give Hale the 8-rule sheet via Q/E", "dialogue_id": "opening_share_note_hale"},
 			{"id": "latch_side_door", "source_id": "side_door_g01s", "how": "Shut the brass-latched side door G-01S", "dialogue_id": "opening_shut_side_door"},
 			{"id": "check_plate", "source_id": "gallery_plate", "how": "Verify G-01 after agreeing who leads", "dialogue_id": "opening_plate_confirm"},
 			{"id": "g02_pocket_trigger", "source_id": "G02_Pocket", "how": "Step into windless room G-02 while carrying the lit lantern", "dialogue_id": "opening_g02_entered"},
 			{"id": "g03_release_trigger", "source_id": "g03_lever", "how": "Coordinate with Hale to pull counterweight release", "dialogue_id": "opening_g03_crisis_start"},
-			{"id": "g03_panic_mistake", "source_id": "GalleryHale", "how": "Reach G-03 L2 gallery while Hale is panicked", "dialogue_id": "opening_g03_hale_panic_mistake"},
+			{"id": "g03_climb_order", "source_id": "GalleryHale", "how": "Order Hale up to the safe landing", "dialogue_id": "opening_g03_climb_with_me"},
+			{"id": "g03_safe_landing", "source_id": "G03SafeLanding", "how": "Both reach the G-03 L2 landing", "dialogue_id": "opening_g03_safe_landing"},
+			{"id": "g03_safe_rest", "source_id": "g03_safe_rest", "how": "Sit on the safe landing bench", "dialogue_id": "opening_g03_safe_rest"},
+			{"id": "g03_flood_start", "source_id": "G03_Tide", "how": "White mist accelerates while the pair rests", "dialogue_id": "opening_g03_flood_start"},
+			{"id": "g03_run_order", "source_id": "GalleryHale", "how": "Order Hale to run with the player", "dialogue_id": "opening_g03_run_with_me"},
+			{"id": "g03_rule_warning", "source_id": "GalleryHale", "how": "Hale turns toward the self-opened side door", "dialogue_id": "opening_g03_rule_warning"},
+			{"id": "g03_panic_mistake", "source_id": "GalleryHale", "how": "Hale forgets Rule 07 during the evacuation", "dialogue_id": "opening_g03_hale_panic_mistake"},
 			{"id": "hall_handoff", "source_id": "hall_door", "how": "Cross HallSouthBulkhead after turning L2 wheel"},
 		],
 		"dialogues": lines,
 		"ai_routes": [{"actor_id": "hale", "actor_name": "Hale", "role": "partner", "waypoints": [
 			{"pos": HALE_MARK, "action": "Turn toward the player and raise a hand under the lamp", "dialogue_id": "opening_hale_signal"},
+			{"pos": HALE_ROOM_INSIDE, "action": "Optional: enter the rest room after the player idles with the full kit", "dialogue_id": "opening_hale_enters_room"},
 			{"pos": HALE_CHECKPOINT, "action": "Reach G-01 after sharing the 8-rule note and receiving the lead/hold order", "dialogue_id": "opening_hale_at_plate", "foreshadow_sec": COMMAND_LEAD_IN},
 			{"pos": Vector3(12.2, 0, -5.5), "action": "Follow into G-02 and step in to smother the pale flame if the player freezes (Rule 04)", "rule_tag": "Rule-04"},
 			{"pos": G03_HALE_BRACE, "action": "Brace the counterweight opposite the release pin", "dialogue_id": "opening_g03_crisis_start"},
-			{"pos": G03_HALE_PANIC_PT, "action": "Panicked mistake: forget Rule 07 and bolt toward the self-reopened G-01S shortcut", "rule_tag": "Rule-07", "is_rule_mistake": true, "foreshadow_sec": 4.0, "dialogue_id": "opening_g03_hale_panic_mistake"},
+			{"pos": SAFE_LANDING, "action": "Climb with the player and rest on the safe landing", "dialogue_id": "opening_g03_safe_landing"},
+			{"pos": G03_HALE_PANIC_PT, "action": "Panicked mistake: forget Rule 07 and bolt toward the self-reopened side-door shortcut", "rule_tag": "Rule-07", "is_rule_mistake": true, "foreshadow_sec": 4.0, "dialogue_id": "opening_g03_hale_panic_mistake"},
 			{"pos": HALL_DOOR, "action": "Follow across the L2 catwalk to HallSouthBulkhead", "dialogue_id": "opening_g03_bypass_wheel", "foreshadow_sec": COMMAND_LEAD_IN},
 		]}],
 	}
@@ -339,6 +385,7 @@ func _build_door() -> void:
 	var slab := BoxShape3D.new()
 	slab.size = Vector3(1.365, 2.34, 0.16)
 	collision.shape = slab
+	_door_collision = collision
 	_door_body.add_child(collision)
 	_door.add_child(_door_body)
 	_door_body.owner = self
@@ -423,6 +470,8 @@ func _build_door() -> void:
 		if not is_open and _latching:
 			_door_locked = true
 			_latched_at = _elapsed
+			if is_instance_valid(_door_collision):
+				_door_collision.set_deferred("disabled", false)
 			_latch_sfx.play()
 			story.fire("event", "opening_room_locked"))
 
@@ -489,7 +538,7 @@ func actor_say(_actor: Node, text: String) -> void:
 		dialogue_presenter.say("hale_live", R18n.pick("霍铎", "Hale"), text, "hale")
 
 func on_actor_mistake(_actor: Node, _rule_id: String) -> void:
-	_trigger_prologue_reset(R18n.pick("他还是踏进了那扇自己弹开的门——意识一黑……", "He stepped into the self-opened doorway—everything goes dark..."))
+	_trigger_prologue_reset("rule07")
 
 func teammate_orders() -> Array:
 	if not _said_hello or not is_instance_valid(_hale):
@@ -512,17 +561,27 @@ func teammate_orders() -> Array:
 			{"id": "opening_hale_lead", "verb_en": "Lead to G-01", "verb_zh": "带路到 G-01", "part": "shoulder"},
 			{"id": "opening_hale_hold", "verb_en": "Hold here; I'll check", "verb_zh": "留在灯下，我去核对", "part": "head"},
 		]
-	if _g02_cleared and not _g03_crisis and not _g03_braced and player.global_position.x >= 16.5:
+	if _g02_cleared and not _g03_counterweight_ready() and not _g03_braced and player.global_position.x >= 16.5:
 		return [
 			{"id": "brace_lever", "verb_en": "Brace opposite counterweight", "verb_zh": "拉住对侧配重掣杆", "part": "hand"},
+		]
+	if _g03_counterweight_ready() and not _g03_safe_arrived and not _g03_withdraw_ordered:
+		return [
+			{"id": "g03_climb_with_me", "verb_en": "Come up to the safe landing", "verb_zh": "跟我上安全高台", "part": "shoulder"},
+		]
+	if _g03_crisis and not _g03_hale_stopped and not _g03_run_ordered:
+		return [
+			{"id": "g03_run_with_me", "verb_en": "Hale—run with me!", "verb_zh": "霍铎，跟我跑！", "part": "hand"},
 		]
 	return []
 
 func on_teammate_order(id: String, _ctx: Dictionary) -> void:
-	var max_dist := 7.5 if id == "stop" else 3.4
-	if not _said_hello or _hale.global_position.distance_to(player.global_position) > max_dist:
+	var room_contact := _idle_hale_entered and not _door_locked
+	var max_dist := 14.0 if id == "stop" else (6.0 if room_contact else 3.4)
+	var hale_dist := _hale.global_position.distance_to(player.global_position)
+	if not _said_hello or hale_dist > max_dist:
 		return
-	if id != "stop" and not _can_see_hale():
+	if id != "stop" and not room_contact and hale_dist > COMMAND_NEAR_RADIUS and not _can_call_hale():
 		return
 	if not teammate_orders().any(func(order): return order.id == id):
 		return
@@ -534,6 +593,10 @@ func on_teammate_order(id: String, _ctx: Dictionary) -> void:
 		_hale.share_rules(PackedStringArray(["04", "05", "07", "08"]))
 		story.fire("interact", "opening_share_note")
 		_hale.assist_player("share")
+		if _idle_hale_entered:
+			_hale_task = "follow"
+			_hale.state = TeammateActor.State.FOLLOW
+			unlocked_flags["plate_available"] = true
 		unlocked_flags["rules_shared"] = true
 		runtime.refresh_interactions()
 		return
@@ -541,7 +604,21 @@ func on_teammate_order(id: String, _ctx: Dictionary) -> void:
 		_g03_braced = true
 		_hale.state = TeammateActor.State.GOTO
 		_hale.goal = G03_HALE_BRACE
-		_hale.say("我稳住这边的配重！你拉掉释放销！", "Holding this counterweight—pull the release pin!")
+		story.fire("interact", "opening_g03_brace_order")
+		runtime.refresh_interactions()
+		return
+	if id == "g03_climb_with_me":
+		_g03_withdraw_ordered = true
+		_g03_hale_climb_stage = 0
+		_hale.state = TeammateActor.State.GOTO
+		story.fire("interact", "g03_climb_with_me")
+		runtime.refresh_interactions()
+		return
+	if id == "g03_run_with_me":
+		_g03_run_ordered = true
+		_g03_run_ordered_at = _elapsed
+		_hale.state = TeammateActor.State.FOLLOW
+		story.fire("interact", "g03_run_with_me")
 		runtime.refresh_interactions()
 		return
 	story.fire("interact", id)
@@ -568,6 +645,7 @@ func _process(dt: float) -> void:
 	_elapsed += dt
 	story.tick(dt)
 	var feet := player.global_position
+	_tick_idle_visit(feet, dt)
 	_sync_held_lantern_to_env()
 	if not _look_hint and (_elapsed > 2.2 or WAKE.distance_to(feet) > 0.45):
 		_look_hint = true
@@ -580,9 +658,13 @@ func _process(dt: float) -> void:
 		story.fire("interact", "opening_exit")
 	_at_closed_door = at_door
 	if _door.is_open and not _latching and feet.z < -1.76:
-		_latching = true
-		_one_way_block.set_deferred("disabled", false)
-		_door.close()
+		if _idle_hale_entered and not _door_locked and is_instance_valid(_hale) and _hale.global_position.z > -0.35:
+			# The idle-route Hale entered the room; let him clear the leaf before locking it behind both.
+			pass
+		else:
+			_latching = true
+			_one_way_block.set_deferred("disabled", false)
+			_door.close()
 	if _door_locked:
 		if feet.z < -1.0 and feet.z > -4.6:
 			story.fire("event", "opening_stationery_passage")
@@ -595,6 +677,31 @@ func _process(dt: float) -> void:
 	_tick_g02(feet, dt)
 	_tick_g03(feet, dt)
 	_update_hale(feet, dt)
+
+func _tick_idle_visit(feet: Vector3, dt: float) -> void:
+	if _idle_hale_called or _idle_hale_entered or _door.is_open or _door_locked:
+		return
+	if not bool(story.get_var("opening.exit_ready")) or _reading != null or is_instance_valid(_guide_panel):
+		_idle_anchor = feet
+		_idle_seconds = 0.0
+		return
+	if _idle_anchor.distance_to(feet) > 0.08:
+		_idle_anchor = feet
+		_idle_seconds = 0.0
+		return
+	_idle_seconds += dt
+	if _idle_seconds < IDLE_VISIT_SECONDS:
+		return
+	_idle_hale_called = true
+	_idle_seconds = 0.0
+	_door.open()
+	if is_instance_valid(_door_collision):
+		_door_collision.set_deferred("disabled", true)
+	if interactable_nodes.has("rest_door"):
+		interactable_nodes["rest_door"].enabled = false
+	if is_instance_valid(_hale):
+		_hale.state = TeammateActor.State.GOTO
+		_hale.goal = HALE_ROOM_INSIDE
 
 func _sync_held_lantern_to_env() -> void:
 	var lamp := player.held_lantern as DeskLantern3D
@@ -624,20 +731,71 @@ func _tick_g02(feet: Vector3, dt: float) -> void:
 			runtime.refresh_interactions()
 
 func _tick_g03(feet: Vector3, _dt: float) -> void:
+	if not _g03_counterweight_ready():
+		return
 	if not _g03_crisis:
+		if _g03_safe_arrived:
+			if not is_inf(_g03_flood_at) and _elapsed >= _g03_flood_at:
+				_start_g03_flood()
+			return
+		if _g03_withdraw_ordered and feet.y >= 2.15:
+			var player_safe := Vector2(feet.x - SAFE_LANDING.x, feet.z - SAFE_LANDING.z).length()
+			var hale_safe := Vector2(_hale.global_position.x - SAFE_REST_POINT.x, _hale.global_position.z - SAFE_REST_POINT.z).length()
+			if player_safe <= 2.2 and hale_safe <= 1.1:
+				_arrive_safe()
 		return
 	if is_instance_valid(env_sys):
-		var s: EnvSample = env_sys.sample(feet + Vector3(0, 1.45, 0))
-		if s.tide_height >= 1.52:
-			_trigger_prologue_reset(R18n.pick("地雾没过胸口，视线发黑……得更快登上二楼高台。", "Mist swallows your chest—need to reach the upper gallery faster."))
+		var s: EnvSample = env_sys.sample(feet + Vector3(0, 0.05, 0))
+		if s.tide_height >= feet.y + 1.45:
+			_trigger_prologue_reset("mist")
 			return
 	if is_instance_valid(_latch_g01s) and _latch_g01s.reopened_after_hand() and feet.z < -8.0 and feet.x < 16.0:
-		_trigger_prologue_reset(R18n.pick("刚才自己打开的侧门后面有道人影……大脑一片空白。", "Something stands inside the self-opened side door—your mind goes blank."))
-		return
-	if not _g03_hale_stopped and not _g03_panic_started and feet.y >= 1.9 and is_instance_valid(_hale) and _hale.global_position.distance_to(G03_HALE_PANIC_PT) <= 0.6:
-		_hale.start_mistake("07")
+		_trigger_prologue_reset("shadow")
+	if not _g03_hale_stopped and _g03_run_ordered:
+		if not _g03_rule_warned and _elapsed >= _g03_run_ordered_at + RUN_WARNING_DELAY:
+			_g03_rule_warned = true
+			_g03_rule_warning_at = _elapsed
+			_g03_rule_mistake_at = _elapsed + RULE_WARNING_LEAD
+			story.fire("event", "g03_rule_warning")
+			runtime.refresh_interactions()
+		if _g03_rule_warned and not _g03_panic_started and _elapsed >= _g03_rule_mistake_at:
+			_hale.start_mistake("07")
 	if unlocked_flags.get("hall_available", false) and feet.x >= 26.2 and feet.y >= 1.8:
 		_enter_hall_now()
+
+func _g03_counterweight_ready() -> bool:
+	return bool(story.get_var("opening.g03_counterweight_ready"))
+
+func _arrive_safe() -> void:
+	if _g03_safe_arrived:
+		return
+	_g03_safe_arrived = true
+	_hale.state = TeammateActor.State.HOLD
+	_hale.goal = SAFE_REST_POINT
+	unlocked_flags["safe_rest_available"] = true
+	story.fire("event", "g03_safe_landing")
+	runtime.refresh_interactions()
+
+func _start_g03_flood() -> void:
+	if _g03_crisis or not _g03_safe_arrived:
+		return
+	_g03_crisis = true
+	_g03_crisis_at = _elapsed
+	if is_instance_valid(_g03_tide):
+		if _g03_tide.has_method("surge"):
+			_g03_tide.surge(FLOOD_TARGET_HEIGHT, FLOOD_SURGE_SECONDS)
+		else:
+			_g03_tide.rise_rate = 0.052
+	if is_instance_valid(_custodian_g01s):
+		_custodian_g01s.active = true
+	if is_instance_valid(_door_g01s):
+		_door_g01s.open()
+	if is_instance_valid(_latch_g01s):
+		_latch_g01s.sprung = true
+	_hale.state = TeammateActor.State.HOLD
+	_hale.goal = _hale.global_position
+	story.fire("event", "g03_flood_start")
+	runtime.refresh_interactions()
 
 func _can_see_hale() -> bool:
 	var eye := player.camera.global_position
@@ -647,30 +805,71 @@ func _can_see_hale() -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(eye, target, 1, [player.get_rid()])
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
+## Voice orders work while the pair are close and nothing solid separates them.
+## Facing Hale is useful for aiming, but turning away should not swallow a command.
+func _can_call_hale() -> bool:
+	var eye := player.camera.global_position
+	var target := _hale.global_position + Vector3.UP * 1.52
+	var ray := PhysicsRayQueryParameters3D.create(eye, target, 1, [player.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
 func _update_hale(feet: Vector3, _dt: float) -> void:
 	if not is_instance_valid(_hale) or _hale.state in [TeammateActor.State.NOTICE, TeammateActor.State.WINDUP, TeammateActor.State.DOWN]:
 		return
-	if _g03_crisis and not _g03_hale_stopped:
-		# 4-stage climb around L1 stair rails -> up G03Stair -> L2 East deck -> L2 North bridge to panic point
+	if _idle_hale_called and not _idle_hale_entered:
 		_hale.state = TeammateActor.State.GOTO
-		var hp := _hale.global_position
-		if _g03_hale_climb_stage == 0:
-			var stair_approach := Vector3(17.8, 0.0, -2.6)
-			_hale.goal = stair_approach
-			if hp.distance_to(stair_approach) <= 0.65:
-				_g03_hale_climb_stage = 1
-		elif _g03_hale_climb_stage == 1:
-			var stair_top := Vector3(23.6, 2.4, -2.6)
-			_hale.goal = stair_top
-			if hp.y >= 2.15 and hp.x >= 23.0:
-				_g03_hale_climb_stage = 2
-		elif _g03_hale_climb_stage == 2:
-			var north_corner := Vector3(24.0, 2.4, -9.25)
-			_hale.goal = north_corner
-			if hp.z <= -8.5:
-				_g03_hale_climb_stage = 3
+		_hale.goal = HALE_ROOM_INSIDE
+		if _hale.global_position.distance_to(HALE_ROOM_INSIDE) <= 0.65:
+			_idle_hale_entered = true
+			_said_hello = true
+			_met_at = _elapsed
+			_hale.state = TeammateActor.State.HOLD
+			_hale.goal = HALE_ROOM_INSIDE
+			_hale_target.title_en = "Hale"
+			_hale_target.title_zh = "霍铎"
+			_hale.assist_player("greet")
+			story.fire("event", "opening_hale_enters_room")
+			runtime.refresh_interactions()
+		return
+	if _idle_hale_entered and not _door_locked:
+		if _rules_shared and feet.z < -0.4:
+			_hale.state = TeammateActor.State.GOTO
+			_hale.goal = HALE_IDLE_EXIT
 		else:
+			_hale.state = TeammateActor.State.HOLD
+			_hale.goal = _hale.global_position
+		return
+	if _idle_hale_entered and is_inf(_reunited_at):
+		if _plate_verified:
+			if _hale.global_position.distance_to(HALE_CHECKPOINT) <= 0.5:
+				_reunited_at = _elapsed
+				_hale.state = TeammateActor.State.HOLD
+				story.fire("event", "opening_hale_at_plate")
+				_check_g02_door_unlock()
+			else:
+				_hale.state = TeammateActor.State.GOTO
+				_hale.goal = HALE_CHECKPOINT
+		else:
+			_hale.state = TeammateActor.State.FOLLOW
+		return
+	if _g03_counterweight_ready() and not _g03_hale_stopped and not _g03_crisis:
+		if not _g03_withdraw_ordered:
+			_hale.state = TeammateActor.State.HOLD
+			_hale.goal = G03_HALE_BRACE
+		elif not _g03_safe_arrived:
+			_stage_hale_safe_climb()
+		else:
+			_hale.state = TeammateActor.State.HOLD
+		return
+	if _g03_crisis and not _g03_hale_stopped:
+		if _g03_rule_warned and not _g03_panic_started:
+			_hale.state = TeammateActor.State.GOTO
 			_hale.goal = G03_HALE_PANIC_PT
+		elif _g03_run_ordered:
+			_hale.state = TeammateActor.State.FOLLOW
+		else:
+			_hale.state = TeammateActor.State.HOLD
+			_hale.goal = _hale.global_position
 		return
 	if _g03_hale_stopped:
 		_hale.state = TeammateActor.State.FOLLOW
@@ -678,7 +877,7 @@ func _update_hale(feet: Vector3, _dt: float) -> void:
 	if _g02_entered and _hale.state != TeammateActor.State.FOLLOW and not _g03_braced:
 		_hale.state = TeammateActor.State.FOLLOW
 		return
-	if _elapsed >= _reunited_at + COMMAND_LEAD_IN and _hale.goal != HALE_EXIT:
+	if _elapsed >= _reunited_at + COMMAND_LEAD_IN and _hale.goal != HALE_EXIT and not _g03_braced:
 		_hale.state = TeammateActor.State.GOTO
 		_hale.goal = HALE_EXIT
 	elif _elapsed >= _depart_at_or_inf() and _hale.goal != HALE_CHECKPOINT and is_inf(_reunited_at):
@@ -688,6 +887,33 @@ func _update_hale(feet: Vector3, _dt: float) -> void:
 		_reunited_at = _elapsed
 		story.fire("event", "opening_hale_at_plate")
 		_check_g02_door_unlock()
+
+func _stage_hale_safe_climb() -> void:
+	_hale.state = TeammateActor.State.GOTO
+	var hp := _hale.global_position
+	if Vector2(hp.x - SAFE_REST_POINT.x, hp.z - SAFE_REST_POINT.z).length() <= 0.55:
+		_g03_hale_climb_stage = 3
+		_hale.state = TeammateActor.State.HOLD
+		return
+	if _g03_hale_climb_stage == 0:
+		var stair_approach := Vector3(17.8, 0.0, -2.6)
+		_hale.goal = stair_approach
+		if hp.distance_to(stair_approach) <= 0.65:
+			_g03_hale_climb_stage = 1
+	elif _g03_hale_climb_stage == 1:
+		var stair_top := Vector3(23.6, 2.4, -2.6)
+		_hale.goal = stair_top
+		if hp.y >= 2.15 and hp.x >= 23.0:
+			_g03_hale_climb_stage = 2
+	elif _g03_hale_climb_stage == 2:
+		var north_corner := Vector3(24.0, 2.4, -9.25)
+		_hale.goal = north_corner
+		if hp.z <= -8.5:
+			_g03_hale_climb_stage = 3
+	else:
+		_hale.goal = SAFE_REST_POINT
+		if Vector2(hp.x - SAFE_REST_POINT.x, hp.z - SAFE_REST_POINT.z).length() <= 0.55:
+			_hale.state = TeammateActor.State.HOLD
 
 func _depart_at_or_inf() -> float:
 	return _hale_depart_at
@@ -709,6 +935,8 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		if bool(story.get_var("opening.exit_ready")):
 			interactable_nodes["rest_door"].enabled = false
 			_door.open()
+			if is_instance_valid(_door_collision):
+				_door_collision.set_deferred("disabled", true)
 	elif action_id == "verify_plate" and not _plate_verified and not _hale_task.is_empty() and player.position.distance_to(Vector3(PLATE.x, 0, PLATE.z)) < 2.4:
 		_plate_verified = true
 		interactable_nodes["gallery_plate"].enabled = false
@@ -729,25 +957,30 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		interactable_nodes["g02_door"].enabled = false
 		if is_instance_valid(_door_g02):
 			_door_g02.open()
-	elif action_id == "g03_joint_release" and not _g03_crisis and _g02_cleared:
+	elif action_id == "g03_joint_release" and not _g03_counterweight_ready() and _g02_cleared:
 		if not _g03_braced:
-			if is_instance_valid(dialogue_presenter):
-				dialogue_presenter.thought("need_brace", R18n.pick("配重太沉了——先按 Q 让霍铎拉住对侧掣杆！", "Too heavy alone—press Q and tell Hale to brace the counterweight first!"))
+			story.fire("event", "opening_g03_brace_needed")
 			return
-		_g03_crisis = true
-		_g03_crisis_at = _elapsed
+		if _hale.global_position.distance_to(G03_HALE_BRACE) > 1.1:
+			story.fire("event", "opening_g03_brace_arrival_needed")
+			return
 		_g03_hale_climb_stage = 0
 		interactable_nodes["g03_lever"].enabled = false
-		if is_instance_valid(_g03_tide):
-			_g03_tide.rise_rate = 0.048
-		if is_instance_valid(_custodian_g01s):
-			_custodian_g01s.active = true
-		if is_instance_valid(_door_g01s):
-			_door_g01s.open()
-		if is_instance_valid(_latch_g01s):
-			_latch_g01s.sprung = true
-		_hale.enter_panic(PackedStringArray(["04", "05", "07", "08"]))
+		_hale.state = TeammateActor.State.HOLD
+		_hale.goal = G03_HALE_BRACE
 		story.fire("interact", "g03_joint_release")
+		runtime.refresh_interactions()
+	elif action_id == "rest_safe" and _g03_safe_arrived and not _g03_crisis:
+		if interactable_nodes.has("g03_safe_rest"):
+			interactable_nodes["g03_safe_rest"].enabled = false
+		_g03_rest_started_at = _elapsed
+		_g03_flood_at = _elapsed + REST_FLOOD_DELAY
+		if is_instance_valid(_g03_tide):
+			if _g03_tide.has_method("begin_rise"):
+				_g03_tide.begin_rise(SLOW_RISE_RATE)
+			else:
+				_g03_tide.rise_rate = SLOW_RISE_RATE
+		story.fire("interact", "g03_rest_safe")
 		runtime.refresh_interactions()
 	elif action_id == "g03_bypass_wheel" and unlocked_flags.get("bypass_ready", false):
 		interactable_nodes["g03_bypass_wheel"].enabled = false
@@ -777,8 +1010,13 @@ func _enter_hall_now() -> void:
 		"side_door_latched": _side_door_latched,
 		"g02_cleared": _g02_cleared,
 		"hale_saved_player": _hale_saved_player,
+		"g03_counterweight_ready": _g03_counterweight_ready(),
+		"g03_safe": _g03_safe_arrived,
+		"g03_rested": not is_inf(_g03_rest_started_at),
+		"g03_evacuating": _g03_run_ordered,
 		"g03_crisis": _g03_crisis,
 		"player_stopped_hale": _g03_hale_stopped,
+		"hale_entered_room": _idle_hale_entered,
 		"hale_trust": _hale.trust if is_instance_valid(_hale) else 0,
 		"clock_minutes": story.state.clock_minutes,
 	})
@@ -813,13 +1051,12 @@ func _flash_g01s_silhouette() -> void:
 	tw.tween_property(m, "albedo_color:a", 0.0, 0.4)
 	tw.tween_callback(sil.queue_free)
 
-func _trigger_prologue_reset(msg: String) -> void:
+func _trigger_prologue_reset(reason: String) -> void:
 	if _fainting:
 		return
 	_fainting = true
 	player.controls = false
-	if is_instance_valid(dialogue_presenter):
-		dialogue_presenter.thought("prologue_faint", msg)
+	story.fire("event", "prologue_reset_" + reason)
 	var veil := ColorRect.new()
 	veil.color = Color(0.02, 0.015, 0.015, 0.0)
 	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -834,14 +1071,38 @@ func _trigger_prologue_reset(msg: String) -> void:
 		_g03_panic_started = false
 		_g03_hale_stopped = false
 		_g03_hale_climb_stage = 0
+		_g03_withdraw_ordered = false
+		_g03_safe_arrived = false
+		_g03_rest_started_at = INF
+		_g03_flood_at = INF
+		_g03_run_ordered = false
+		_g03_run_ordered_at = INF
+		_g03_rule_warned = false
+		_g03_rule_warning_at = INF
+		_g03_rule_mistake_at = INF
+		for cue_id: String in G03_REPLAY_CUES:
+			story.unfire(cue_id)
+		story.set_var("opening.g03_counterweight_ready", false)
+		story.set_var("opening.g03_safe", false)
+		story.set_var("opening.g03_rested", false)
+		story.set_var("opening.g03_crisis", false)
+		story.set_var("opening.g03_evacuating", false)
+		story.set_var("opening.g03_hale_stopped", false)
 		unlocked_flags["bypass_ready"] = false
+		unlocked_flags["safe_rest_available"] = false
 		unlocked_flags["hall_available"] = false
 		if interactable_nodes.has("g03_lever"):
 			interactable_nodes["g03_lever"].enabled = true
+		if interactable_nodes.has("g03_safe_rest"):
+			interactable_nodes["g03_safe_rest"].enabled = true
+		if interactable_nodes.has("g03_bypass_wheel"):
+			interactable_nodes["g03_bypass_wheel"].enabled = true
 		if is_instance_valid(_g03_tide):
 			_g03_tide.rise_rate = 0.0
-			if _g03_tide.has_method("reset"):
-				_g03_tide.reset()
+			if _g03_tide.has_method("clear_surge"):
+				_g03_tide.clear_surge()
+			if _g03_tide.has_method("begin_rise"):
+				_g03_tide.begin_rise(0.0)
 		if is_instance_valid(_custodian_g01s):
 			_custodian_g01s.active = false
 		if is_instance_valid(_latch_g01s):
@@ -849,11 +1110,12 @@ func _trigger_prologue_reset(msg: String) -> void:
 			_latch_g01s.closed_by_hand = true
 			if is_instance_valid(_door_g01s):
 				_door_g01s.close()
+		player.spawn_at(Vector3(17.2, 0.05, -5.5), -PI / 2.0)
 		if is_instance_valid(_hale):
 			_hale.reset_staging()
 			_hale.global_position = Vector3(17.5, 0.0, -5.5)
 			_hale.state = TeammateActor.State.FOLLOW
-		player.spawn_at(Vector3(17.2, 0.05, -5.5), -PI / 2.0)
+			_hale.goal = player.global_position
 		runtime.refresh_interactions())
 	tw.tween_property(veil, "color:a", 0.0, 0.6)
 	tw.tween_callback(func():

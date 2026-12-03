@@ -11,40 +11,79 @@ const Geo = preload("res://world/building/recipes/Shared/RecipeGeometry.gd")
 static var _nd_palette: Dictionary = {}
 
 
+static func _stained_glass_texture(tint_a: Color, tint_b: Color, accent: Color) -> ImageTexture:
+	var sz := 96
+	var img := Image.create(sz, sz, false, Image.FORMAT_RGBA8)
+	var cells := 8
+	var step := sz / cells
+	for y in sz:
+		for x in sz:
+			var gx := int(x / step)
+			var gy := int(y / step)
+			var lx := x % step
+			var ly := y % step
+			var border := lx == 0 or ly == 0 or lx == step - 1 or ly == step - 1
+			var diag := absf(float(lx) - float(ly)) < 1.1 or absf(float(lx + ly) - float(step - 1)) < 1.1
+			if border or (diag and ((gx + gy) % 3 == 0)):
+				img.set_pixel(x, y, Color(0.10, 0.11, 0.14, 0.96))
+			else:
+				var h := (gx * 37 + gy * 73) % 7
+				var col := tint_a if h < 3 else (tint_b if h < 6 else accent)
+				img.set_pixel(x, y, col)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
 static func _nd_mats() -> Dictionary:
 	if not _nd_palette.is_empty():
 		return _nd_palette
 	var p := {}
-	p["stone"] = Geo.gen_solid_material("ND_Limestone_Main", "#B5A384", 0.78, 0.0, 0.0, false)
-	p["trim"] = Geo.gen_solid_material("ND_Limestone_Trim", "#C8B89A", 0.70, 0.0, 0.0, false)
-	p["dark"] = Geo.gen_solid_material("ND_Limestone_Dark", "#645C50", 0.85, 0.0, 0.0, false)
-	p["lead"] = Geo.gen_solid_material("ND_Lead_Roof", "#58636E", 0.56, 0.28, 0.0, false)
-	p["patina"] = Geo.gen_solid_material("ND_Bronze_Patina", "#35735F", 0.38, 0.72, 0.0, false)
-	p["bronze"] = Geo.gen_solid_material("ND_Bronze_Altar", "#2E2218", 0.28, 0.85, 0.0, false)
+	p["stone"] = Geo.gen_solid_material("ND_Limestone_Main", "#CFC0A4", 0.78, 0.0, 0.0, false)
+	p["trim"] = Geo.gen_solid_material("ND_Limestone_Trim", "#DDD0B8", 0.70, 0.0, 0.0, false)
+	p["dark"] = Geo.gen_solid_material("ND_Limestone_Dark", "#837868", 0.84, 0.0, 0.0, false)
+	p["lead"] = Geo.gen_solid_material("ND_Lead_Roof", "#606B77", 0.56, 0.28, 0.0, false)
+	p["patina"] = Geo.gen_solid_material("ND_Bronze_Patina", "#3C7F6A", 0.38, 0.72, 0.0, false)
+	p["bronze"] = Geo.gen_solid_material("ND_Bronze_Altar", "#4A3624", 0.28, 0.85, 0.0, false)
 	p["gold"] = Geo.gen_solid_material("ND_Gold_Gilt", "#F2C44B", 0.20, 0.95, 0.0, false)
-	p["oak"] = Geo.gen_solid_material("ND_Oak_Dark", "#331E10", 0.48, 0.0, 0.0, false)
+	p["oak"] = Geo.gen_solid_material("ND_Oak_Dark", "#5E3C26", 0.50, 0.0, 0.0, false)
 	p["pipes"] = Geo.gen_solid_material("ND_Organ_Pipes", "#BCC2C7", 0.25, 0.92, 0.0, false)
-	p["marble_w"] = Geo.gen_solid_material("ND_Marble_White", "#E4DFD4", 0.22, 0.0, 0.0, false)
-	p["marble_b"] = Geo.gen_solid_material("ND_Marble_Black", "#22252B", 0.20, 0.0, 0.0, false)
+	p["marble_w"] = Geo.gen_solid_material("ND_Marble_White", "#ECE7DC", 0.24, 0.0, 0.0, false)
+	p["marble_b"] = Geo.gen_solid_material("ND_Marble_Black", "#464C56", 0.24, 0.0, 0.0, false)
 
-	var rose_blue: StandardMaterial3D = Geo.gen_solid_material("ND_Glass_Rose_Blue", "#3B5EDB", 0.18, 0.0, 1.6, true)
-	rose_blue.albedo_color.a = 0.78
+	var tex_rose_b := _stained_glass_texture(Color(0.20, 0.36, 0.88, 0.84), Color(0.30, 0.50, 0.94, 0.84), Color(0.92, 0.72, 0.26, 0.86))
+	var tex_rose_r := _stained_glass_texture(Color(0.80, 0.18, 0.34, 0.84), Color(0.28, 0.42, 0.86, 0.84), Color(0.95, 0.76, 0.30, 0.86))
+	var tex_cler := _stained_glass_texture(Color(0.32, 0.50, 0.88, 0.78), Color(0.68, 0.24, 0.40, 0.78), Color(0.88, 0.70, 0.30, 0.80))
+
+	var rose_blue: StandardMaterial3D = Geo.gen_solid_material("ND_Glass_Rose_Blue", "#FFFFFF", 0.18, 0.0, 1.35, true)
+	rose_blue.albedo_texture = tex_rose_b
+	rose_blue.emission_texture = tex_rose_b
+	rose_blue.uv1_triplanar = true
+	rose_blue.uv1_scale = Vector3(0.42, 0.42, 0.42)
 	rose_blue.cull_mode = BaseMaterial3D.CULL_DISABLED
 	p["rose_blue"] = rose_blue
 
-	var rose_ruby: StandardMaterial3D = Geo.gen_solid_material("ND_Glass_Rose_Ruby", "#C93252", 0.18, 0.0, 1.6, true)
-	rose_ruby.albedo_color.a = 0.78
+	var rose_ruby: StandardMaterial3D = Geo.gen_solid_material("ND_Glass_Rose_Ruby", "#FFFFFF", 0.18, 0.0, 1.35, true)
+	rose_ruby.albedo_texture = tex_rose_r
+	rose_ruby.emission_texture = tex_rose_r
+	rose_ruby.uv1_triplanar = true
+	rose_ruby.uv1_scale = Vector3(0.42, 0.42, 0.42)
 	rose_ruby.cull_mode = BaseMaterial3D.CULL_DISABLED
 	p["rose_ruby"] = rose_ruby
 
-	var glass_cler: StandardMaterial3D = Geo.gen_solid_material("ND_Glass_Clerestory", "#7C9BE0", 0.22, 0.0, 1.15, true)
-	glass_cler.albedo_color.a = 0.72
+	var glass_cler: StandardMaterial3D = Geo.gen_solid_material("ND_Glass_Clerestory", "#FFFFFF", 0.22, 0.0, 1.05, true)
+	glass_cler.albedo_texture = tex_cler
+	glass_cler.emission_texture = tex_cler
+	glass_cler.uv1_triplanar = true
+	glass_cler.uv1_scale = Vector3(0.48, 0.48, 0.48)
 	glass_cler.cull_mode = BaseMaterial3D.CULL_DISABLED
 	p["glass"] = glass_cler
 
 	# Ensure roof/vault sheet materials render cleanly from both sides
 	(p["lead"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	(p["stone"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	(p["dark"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	(p["trim"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	(p["oak"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	_nd_palette = p
 	return _nd_palette
 
@@ -173,7 +212,7 @@ static func _balustrade(label: String, x0: float, x1: float, y0: float, z0: floa
 			Geo.gen_box("%s_P%d" % [label, i], [y0, py, z0 + height * 0.5], [thick * 0.85, 0.10, height - 0.28], mat, 0.0, parent)
 
 
-static func _checker_floor(label: String, x0: float, x1: float, y0: float, y1: float, tile_sz: float, m_w, m_b, parent) -> void:
+static func _checker_floor(label: String, x0: float, x1: float, y0: float, y1: float, tile_sz: float, m_w, m_b, parent, max_r: float = -1.0) -> void:
 	var verts_w: Array = []
 	var faces_w: Array = []
 	var verts_b: Array = []
@@ -188,16 +227,23 @@ static func _checker_floor(label: String, x0: float, x1: float, y0: float, y1: f
 			var xb := xa + dx
 			var ya := y0 + float(iy) * dy
 			var yb := ya + dy
+			if max_r > 0.0:
+				var cx := 0.5 * (xa + xb)
+				var cy := 0.5 * (ya + yb)
+				if cx * cx + cy * cy > max_r * max_r:
+					continue
 			if (ix + iy) % 2 == 0:
 				var b := verts_w.size()
-				verts_w.append_array([[xa, ya, 0.02], [xb, ya, 0.02], [xb, yb, 0.02], [xa, yb, 0.02]])
+				verts_w.append_array([[xa, ya, 0.03], [xb, ya, 0.03], [xb, yb, 0.03], [xa, yb, 0.03]])
 				faces_w.append([b, b + 1, b + 2, b + 3])
 			else:
 				var b := verts_b.size()
-				verts_b.append_array([[xa, ya, 0.02], [xb, ya, 0.02], [xb, yb, 0.02], [xa, yb, 0.02]])
+				verts_b.append_array([[xa, ya, 0.03], [xb, ya, 0.03], [xb, yb, 0.03], [xa, yb, 0.03]])
 				faces_b.append([b, b + 1, b + 2, b + 3])
-	Geo.gen_mesh(label + "_White", verts_w, faces_w, m_w, parent, 0)
-	Geo.gen_mesh(label + "_Black", verts_b, faces_b, m_b, parent, 0)
+	if not faces_w.is_empty():
+		Geo.gen_mesh(label + "_White", verts_w, faces_w, m_w, parent, 0)
+	if not faces_b.is_empty():
+		Geo.gen_mesh(label + "_Black", verts_b, faces_b, m_b, parent, 0)
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +263,8 @@ static func gen_cathedral_portal_bay(label: String, _mats: Dictionary, span: flo
 	Geo.gen_box(label + "_CheekR", [hw - cheek_w * 0.5, 0.0, height * 0.5], [cheek_w, depth, height], m.stone, 0.0, group)
 	var arch_top := minf(height - 1.2, d_h + d_hw * 3.1)
 	Geo.gen_box(label + "_UpperWall", [0.0, 0.0, (arch_top + height) * 0.5], [span, depth * 0.92, maxf(0.6, height - arch_top)], m.stone, 0.0, group)
+	# Solid masonry backing behind stepped archivolts and doors to seal spandrel corners
+	Geo.gen_box(label + "_BackWall", [0.0, depth * 0.5 + 0.16, height * 0.5], [span, 0.55, height], m.stone, 0.0, group)
 
 	for i in n_ord:
 		var t := float(i) / float(maxi(1, n_ord - 1))
@@ -290,9 +338,14 @@ static func gen_cathedral_west_rose_tier(label: String, _mats: Dictionary, width
 
 	# Four continuous vertical stepped buttresses spanning full facade height (-24.6 -> +20.4 relative to Z=24.6)
 	for bx: float in [-hw + 1.1, -8.06, 6.84, hw - 1.1]:
-		Geo.gen_box("%s_ButLow_%d" % [label, int(bx)], [bx, 0.0, -12.3], [2.2, 3.2, 24.6], m.stone, 0.0, group)
-		Geo.gen_box("%s_ButMid_%d" % [label, int(bx)], [bx, 0.18, h * 0.5], [2.1, 2.8, h], m.stone, 0.0, group)
-		Geo.gen_box("%s_ButTop_%d" % [label, int(bx)], [bx, 0.32, h + 2.75], [1.95, 2.5, 5.5], m.stone, 0.0, group)
+		Geo.gen_box("%s_ButLow_%d" % [label, int(bx)], [bx, 0.0, -12.3], [3.1, 3.2, 24.6], m.stone, 0.0, group)
+		Geo.gen_box("%s_ButMid_%d" % [label, int(bx)], [bx, 0.18, h * 0.5], [2.2, 2.8, h], m.stone, 0.0, group)
+		Geo.gen_box("%s_ButTop_%d" % [label, int(bx)], [bx, 0.32, h + 2.75], [2.05, 2.5, 5.5], m.stone, 0.0, group)
+	# Solid masonry pier infill sealing gaps between the three asymmetric West Portals
+	for gap: Array in [[-20.85, 2.2], [-7.25, 3.6], [8.15, 3.4], [20.85, 2.2]]:
+		Geo.gen_box("%s_PortalInfill_%d" % [label, int(gap[0] * 10)], [gap[0], 0.9, -14.7], [gap[1], 1.8, 19.8], m.stone, 0.0, group)
+	# West Parvis plaza steps in front of the three portals
+	Geo.gen_box(label + "_Parvis", [0.0, -3.4, -24.55], [width + 3.0, 4.6, 0.26], m.trim, 0.0, group)
 
 	# Central Bay: Upright 9.6m West Rose Window with true circular spandrel & 12/24 tracery
 	var rc_x := -0.61
@@ -321,7 +374,8 @@ static func gen_cathedral_west_rose_tier(label: String, _mats: Dictionary, width
 	# North & South Flanking Bays: Twin pointed lancets + upper oculus inside stone surround
 	for cx: float in [-14.90, 14.30]:
 		Geo.gen_box("%s_FlankTop_%d" % [label, int(cx)], [cx, 0.15, h - 1.5], [10.6, 1.45, 3.0], m.stone, 0.0, group)
-		Geo.gen_box("%s_FlankBack_%d" % [label, int(cx)], [cx, 0.85, h * 0.5], [10.6, 0.45, h], m.dark, 0.0, group)
+		Geo.gen_box("%s_FlankBack_%d" % [label, int(cx)], [cx, 0.65, h * 0.5], [10.8, 0.85, h], m.dark, 0.0, group)
+		Geo.gen_box("%s_FlankSpandrel_%d" % [label, int(cx)], [cx, 0.32, 11.1], [9.6, 0.95, 3.8], m.stone, 0.0, group)
 		Geo.gen_box("%s_FlankL_%d" % [label, int(cx)], [cx - 4.4, 0.15, h * 0.5], [1.9, 1.35, h], m.stone, 0.0, group)
 		Geo.gen_box("%s_FlankR_%d" % [label, int(cx)], [cx + 4.4, 0.15, h * 0.5], [1.9, 1.35, h], m.stone, 0.0, group)
 		Geo.gen_box("%s_FlankMull_%d" % [label, int(cx)], [cx, 0.15, 4.8], [0.42, 0.75, 9.6], m.trim, 0.0, group)
@@ -329,12 +383,14 @@ static func gen_cathedral_west_rose_tier(label: String, _mats: Dictionary, width
 		for s: float in [-1.0, 1.0]:
 			_pointed_arch_beams("%s_Lanc_%d_%d" % [label, int(cx), int(s)], Vector3(cx + s * 1.85, 0.0, 6.6), 1.55, 2.8, 0.22, 0.55, m.trim, group, 5, false)
 			Geo.gen_box("%s_LancG_%d_%d" % [label, int(cx), int(s)], [cx + s * 1.85, 0.18, 4.8], [3.0, 0.08, 8.8], m.glass, 0.0, group)
-		_upright_rose_disc("%s_Oc_%d" % [label, int(cx)], cx, 0.18, 10.8, 1.25, m.rose_blue, m.rose_ruby, group, 12)
+		_upright_rose_disc("%s_Oc_%d" % [label, int(cx)], cx, -0.18, 10.8, 1.25, m.rose_blue, m.rose_ruby, group, 12)
 
-	# Side tower-base enclosure walls connecting West Facade to Nave (Y in [0, flank_depth])
+	# Side tower-base enclosure walls & west aisle return walls connecting West Facade to Nave (Y in [0, flank_depth])
 	for sx: float in [-1.0, 1.0]:
 		Geo.gen_box("%s_SideWall_%d" % [label, int(sx)], [sx * (hw - 1.0), flank_depth * 0.5, -2.1], [2.0, flank_depth, 45.0], m.stone, 0.0, group)
-	# Narthex roof connecting West Facade back to Nave roof (Z = 34.5 -> 43.5 => local 9.9 -> 18.9)
+		Geo.gen_box("%s_WestAisleEnd_%d" % [label, int(sx)], [sx * 14.25, flank_depth, -14.8], [15.5, 1.1, 19.6], m.stone, 0.0, group)
+	# Narthex ceiling & roof connecting West Facade back to Nave roof (Z = 34.5 -> 43.5 => local 9.9 -> 18.9)
+	Geo.gen_box(label + "_NarthexVault", [0.0, flank_depth * 0.5, 9.5], [14.0, flank_depth, 0.55], m.stone, 0.0, group)
 	for sx: float in [-1.0, 1.0]:
 		var rv := [[sx * 7.2, 1.5, 9.9], [sx * 7.2, flank_depth, 9.9], [0.0, flank_depth, 18.9], [0.0, 1.5, 18.9]]
 		Geo.gen_mesh("%s_NarthexRoof_%d" % [label, int(sx)], rv, [[0, 1, 2, 3], [3, 2, 1, 0]], m.lead, group, 0)
@@ -353,6 +409,9 @@ static func gen_cathedral_grand_gallery(label: String, _mats: Dictionary, width:
 
 	Geo.gen_box(label + "_BaseCornice", [0.0, 0.0, 0.25], [width + 0.5, depth + 0.3, 0.50], m.trim, 0.0, group)
 	Geo.gen_box(label + "_TopCornice", [0.0, 0.0, height - 0.28], [width + 0.6, depth + 0.4, 0.56], m.trim, 0.0, group)
+	# Recessed masonry backing & tower-base deck so the twin bell towers do not appear to float
+	Geo.gen_box(label + "_BackWall", [0.0, depth * 0.35, height * 0.5], [width - 0.4, 0.9, height - 0.5], m.dark, 0.0, group)
+	Geo.gen_box(label + "_TowerDeck", [0.0, 4.8, height - 0.22], [width - 0.4, 11.4, 0.45], m.stone, 0.0, group)
 	var step := (width - 1.0) / float(n)
 	for i in range(n + 1):
 		var px := -hw + 0.5 + float(i) * step
@@ -456,21 +515,46 @@ static func gen_cathedral_nave_bay(label: String, _mats: Dictionary, bay_length:
 			_pointed_arch_beams("%s_Arc_%d_%d" % [label, bi, int(side)], Vector3(xc, py, 8.5), single_len * 0.42, 2.0, 0.34, 0.90, m.trim, group, 5, false)
 			Geo.gen_box("%s_SpandArc_%d_%d" % [label, bi, int(side)], [xc, py, 10.85], [single_len, 0.92, 0.70], m.stone, 0.0, group)
 			Geo.gen_box("%s_TribFloor_%d_%d" % [label, bi, int(side)], [xc, side * (yn + aisle_width * 0.5), 11.0], [single_len, aisle_width, 0.45], m.stone, 0.0, group)
-			Geo.gen_box("%s_AisleRoof_%d_%d" % [label, bi, int(side)], [xc, side * (yi + (yc - yi) * 0.5), 10.5], [single_len, yc - yi, 0.45], m.dark, 0.0, group)
+			Geo.gen_box("%s_AisleCeil_%d_%d" % [label, bi, int(side)], [xc, side * (yi + (yc - yi) * 0.5), 9.65], [single_len, yc - yi, 0.35], m.stone, 0.0, group)
+			# Sloped lead lean-to roof over outer aisle & chapels (yi -> yc, z = 11.4 -> 9.8)
+			var ar_v := [[xc - single_len * 0.5, side * yi, 11.4], [xc + single_len * 0.5, side * yi, 11.4],
+						 [xc + single_len * 0.5, side * (yc + 0.35), 9.8], [xc - single_len * 0.5, side * (yc + 0.35), 9.8]]
+			Geo.gen_mesh("%s_AisleRoof_%d_%d" % [label, bi, int(side)], ar_v, [[0, 1, 2, 3]], m.lead, group, 0)
 			Geo.gen_box("%s_ChapSill_%d_%d" % [label, bi, int(side)], [xc, side * yc, 1.3], [single_len - 0.8, 0.85, 2.6], m.stone, 0.0, group)
-			Geo.gen_box("%s_ChapTop_%d_%d" % [label, bi, int(side)], [xc, side * yc, 9.8], [single_len - 0.8, 0.85, 1.6], m.stone, 0.0, group)
-			Geo.gen_box("%s_ChapGlass_%d_%d" % [label, bi, int(side)], [xc, side * yc, 5.8], [single_len - 1.8, 0.08, 6.6], m.glass, 0.0, group)
-			# Tribune Gallery
+			Geo.gen_box("%s_ChapJambL_%d_%d" % [label, bi, int(side)], [xc - 2.25, side * yc, 5.8], [0.95, 0.85, 6.4], m.stone, 0.0, group)
+			Geo.gen_box("%s_ChapJambR_%d_%d" % [label, bi, int(side)], [xc + 2.25, side * yc, 5.8], [0.95, 0.85, 6.4], m.stone, 0.0, group)
+			Geo.gen_box("%s_ChapTop_%d_%d" % [label, bi, int(side)], [xc, side * yc, 9.7], [single_len - 0.8, 0.85, 1.8], m.stone, 0.0, group)
+			Geo.gen_box("%s_ChapMull_%d_%d" % [label, bi, int(side)], [xc, side * yc, 5.6], [0.22, 0.36, 6.0], m.trim, 0.0, group)
+			_pointed_arch_beams("%s_ChapArc_%d_%d" % [label, bi, int(side)], Vector3(xc, side * yc, 6.8), 1.85, 2.0, 0.24, 0.55, m.trim, group, 5, false)
+			Geo.gen_box("%s_ChapGlass_%d_%d" % [label, bi, int(side)], [xc, side * yc, 5.7], [3.6, 0.08, 6.2], m.glass, 0.0, group)
+			# Tribune Gallery (inner arcade facing nave + 2F outer wall window + sloped lead roof)
 			Geo.gen_box("%s_TribRail_%d_%d" % [label, bi, int(side)], [xc, py, 11.75], [single_len - 1.0, 0.35, 0.95], m.trim, 0.0, group)
 			for k in 2:
 				Geo.gen_cylinder("%s_TCol_%d_%d_%d" % [label, bi, int(side), k], [xc - 0.78 + float(k) * 1.56, py, 14.0], 0.11, 3.6, m.trim, 6, group)
+			for k in 3:
+				_pointed_arch_beams("%s_TSub_%d_%d_%d" % [label, bi, int(side), k], Vector3(xc - 1.56 + float(k) * 1.56, py, 15.8), 0.74, 1.05, 0.20, 0.32, m.trim, group, 4, false)
 			_pointed_arch_beams("%s_TArc_%d_%d" % [label, bi, int(side)], Vector3(xc, py, 16.0), single_len * 0.41, 2.5, 0.28, 0.85, m.trim, group, 5, false)
-			Geo.gen_box("%s_TribTop_%d_%d" % [label, bi, int(side)], [xc, py, 19.35], [single_len, 0.95, 1.35], m.stone, 0.0, group)
-			Geo.gen_box("%s_TribRoof_%d_%d" % [label, bi, int(side)], [xc, side * (yn + aisle_width * 0.5), 19.6], [single_len, aisle_width + 0.4, 0.55], m.dark, 0.0, group)
-			# Clerestory
+			Geo.gen_box("%s_TribTop_%d_%d" % [label, bi, int(side)], [xc, py, 19.15], [single_len, 0.95, 1.75], m.stone, 0.0, group)
+			# 2F Outer Tribune wall & lancet stained-glass window at yi
+			Geo.gen_box("%s_TribOutSill_%d_%d" % [label, bi, int(side)], [xc, side * yi, 12.1], [single_len - 0.6, 0.80, 2.0], m.stone, 0.0, group)
+			Geo.gen_box("%s_TribOutJL_%d_%d" % [label, bi, int(side)], [xc - 2.30, side * yi, 15.6], [1.0, 0.80, 5.4], m.stone, 0.0, group)
+			Geo.gen_box("%s_TribOutJR_%d_%d" % [label, bi, int(side)], [xc + 2.30, side * yi, 15.6], [1.0, 0.80, 5.4], m.stone, 0.0, group)
+			Geo.gen_box("%s_TribOutTop_%d_%d" % [label, bi, int(side)], [xc, side * yi, 18.4], [single_len - 0.6, 0.80, 2.2], m.stone, 0.0, group)
+			Geo.gen_box("%s_TribOutMull_%d_%d" % [label, bi, int(side)], [xc, side * yi, 15.1], [0.20, 0.32, 4.4], m.trim, 0.0, group)
+			_pointed_arch_beams("%s_TribOutArc_%d_%d" % [label, bi, int(side)], Vector3(xc, side * yi, 16.0), 1.80, 1.8, 0.22, 0.50, m.trim, group, 5, false)
+			Geo.gen_box("%s_TribOutGlass_%d_%d" % [label, bi, int(side)], [xc, side * yi, 15.2], [3.6, 0.07, 4.5], m.glass, 0.0, group)
+			Geo.gen_box("%s_TribCeil_%d_%d" % [label, bi, int(side)], [xc, side * (yn + aisle_width * 0.5), 18.75], [single_len, aisle_width, 0.35], m.stone, 0.0, group)
+			var tr_v := [[xc - single_len * 0.5, side * yn, 20.3], [xc + single_len * 0.5, side * yn, 20.3],
+						 [xc + single_len * 0.5, side * (yi + 0.35), 18.9], [xc - single_len * 0.5, side * (yi + 0.35), 18.9]]
+			Geo.gen_mesh("%s_TribRoof_%d_%d" % [label, bi, int(side)], tr_v, [[0, 1, 2, 3]], m.lead, group, 0)
+			# Clerestory + twin lancets + upper spandrel wall sealing up to roof eave
 			Geo.gen_box("%s_ClerSill_%d_%d" % [label, bi, int(side)], [xc, py, 20.1], [single_len, 1.10, 0.35], m.trim, 0.0, group)
 			Geo.gen_box("%s_ClerP_%d_%d" % [label, bi, int(side)], [xc - single_len * 0.44, py, 27.0], [0.95, 0.95, 14.0], m.stone, 0.0, group)
+			Geo.gen_box("%s_ClerPR_%d_%d" % [label, bi, int(side)], [xc + single_len * 0.44, py, 27.0], [0.95, 0.95, 14.0], m.stone, 0.0, group)
+			Geo.gen_box("%s_ClerSpandrel_%d_%d" % [label, bi, int(side)], [xc, py, 32.3], [single_len, 0.95, 4.4], m.stone, 0.0, group)
 			Geo.gen_box("%s_ClerMull_%d_%d" % [label, bi, int(side)], [xc, py, 24.4], [0.22, 0.38, 8.2], m.trim, 0.0, group)
+			for s_l: float in [-1.0, 1.0]:
+				_pointed_arch_beams("%s_ClerSub_%d_%d_%d" % [label, bi, int(side), int(s_l)], Vector3(xc + s_l * 1.15, py, 26.8), 1.05, 1.75, 0.18, 0.34, m.trim, group, 4, false)
 			Geo.gen_box("%s_ClerGlass_%d_%d" % [label, bi, int(side)], [xc, py, 25.8], [single_len - 1.4, 0.06, 10.6], m.glass, 0.0, group)
 			_pointed_arch_beams("%s_ClerArc_%d_%d" % [label, bi, int(side)], Vector3(xc, py, 28.0), single_len * 0.42, 4.0, 0.28, 0.90, m.trim, group, 5, false)
 			Geo.gen_box("%s_Eave_%d_%d" % [label, bi, int(side)], [xc, py, z_eave - 0.15], [single_len, 1.35, 0.45], m.trim, 0.0, group)
@@ -563,8 +647,29 @@ static func gen_cathedral_crossing_bay(label: String, _mats: Dictionary, width: 
 			for sx: float in [-1.0, 1.0]:
 				Geo.gen_box("%s_TrClP_%d_%d_%d" % [label, int(sign_y), bi, int(sx)], [sx * (hx - 0.2), y1, 27.0], [0.95, 1.1, 14.8], m.stone, 0.0, group)
 				Geo.gen_box("%s_TrClG_%d_%d_%d" % [label, int(sign_y), bi, int(sx)], [sx * (hx - 0.2), ym, 25.0], [0.08, 4.4, 9.2], m.glass, 0.0, group)
-				if absf(ym) > 17.5:
+				Geo.gen_box("%s_TrClSp_%d_%d_%d" % [label, int(sign_y), bi, int(sx)], [sx * (hx - 0.2), ym, 32.1], [0.95, 5.7, 4.6], m.stone, 0.0, group)
+				if absf(ym) > 12.2:
 					Geo.gen_box("%s_TrLow_%d_%d_%d" % [label, int(sign_y), bi, int(sx)], [sx * (hx - 0.2), ym, 10.0], [1.05, 5.7, 20.0], m.stone, 0.0, group)
+
+	# Curved Transept & Crossing Vault Shells under Lead Roof
+	var tv_verts: Array = []
+	var tv_faces: Array = []
+	var tres := 6
+	for iy in range(13):
+		var vy := lerpf(-23.6, 23.6, float(iy) / 12.0)
+		for ix in range(tres + 1):
+			var vn := lerpf(-1.0, 1.0, float(ix) / float(tres))
+			var vx := vn * hx
+			var vz := z_sp + (vault_height - z_sp) * pow(maxf(0.0, cos(vn * PI * 0.5)), 0.58)
+			tv_verts.append([vx, vy, vz + 0.18])
+	for iy in 12:
+		for ix in tres:
+			var a := iy * (tres + 1) + ix
+			var b := a + 1
+			var c := (iy + 1) * (tres + 1) + ix + 1
+			var d := (iy + 1) * (tres + 1) + ix
+			tv_faces.append([a, b, c, d])
+	Geo.gen_mesh(label + "_VaultShell", tv_verts, tv_faces, m.stone, group, 0)
 
 	# Steep 55-deg N-S Lead Pitched Roof over Transept
 	for sx: float in [-1.0, 1.0]:
@@ -599,14 +704,27 @@ static func gen_cathedral_transept_facade(label: String, _mats: Dictionary, widt
 
 	Geo.gen_box(label + "_PortalL", [-4.8, 0.0, 7.0], [2.8, 1.4, 14.0], m.stone, 0.0, group)
 	Geo.gen_box(label + "_PortalR", [4.8, 0.0, 7.0], [2.8, 1.4, 14.0], m.stone, 0.0, group)
-	Geo.gen_box(label + "_Door", [0.0, 0.0, 3.0], [4.8, 0.45, 6.0], m.oak, 0.0, group)
+	Geo.gen_box(label + "_PortalJambL", [-2.95, 0.0, 7.0], [1.3, 1.4, 14.0], m.stone, 0.0, group)
+	Geo.gen_box(label + "_PortalJambR", [2.95, 0.0, 7.0], [1.3, 1.4, 14.0], m.stone, 0.0, group)
+	Geo.gen_box(label + "_PortalBack", [0.0, 0.38, 7.2], [12.4, 0.65, 14.4], m.stone, 0.0, group)
+	Geo.gen_box(label + "_PortalSpandrel", [0.0, 0.0, 12.3], [7.2, 1.35, 4.2], m.stone, 0.0, group)
+	Geo.gen_box(label + "_PortalTymp", [0.0, 0.05, 9.0], [6.0, 0.65, 5.6], m.dark, 0.0, group)
+	Geo.gen_box(label + "_PortalLintel", [0.0, -0.05, 6.15], [5.2, 0.95, 0.55], m.trim, 0.0, group)
+	Geo.gen_box(label + "_Door", [0.0, -0.02, 3.0], [4.8, 0.45, 6.0], m.oak, 0.0, group)
+	Geo.gen_box(label + "_Trumeau", [0.0, -0.18, 3.0], [0.46, 0.55, 6.0], m.trim, 0.0, group)
 	_pointed_arch_beams(label + "_PortalArc", Vector3(0.0, -0.35, 6.2), 3.6, 6.8, 0.55, 1.2, m.trim, group, 6, false)
+	var pg_v := [[-4.2, -0.55, 10.0], [4.2, -0.55, 10.0], [0.0, -0.55, 14.2],
+				 [-4.2, -0.15, 10.0], [4.2, -0.15, 10.0], [0.0, -0.15, 14.2]]
+	Geo.gen_mesh(label + "_PortalGable", pg_v, [[0, 1, 2], [5, 4, 3]], m.trim, group, 0)
 
 	Geo.gen_box(label + "_TrifBot", [0.0, 0.0, 14.4], [width - 1.5, 1.5, 0.45], m.trim, 0.0, group)
 	Geo.gen_box(label + "_TrifTop", [0.0, 0.0, 19.6], [width - 1.5, 1.5, 0.45], m.trim, 0.0, group)
+	Geo.gen_box(label + "_TrifSpandrel", [0.0, 0.0, 19.1], [width - 1.8, 0.95, 1.1], m.stone, 0.0, group)
 	Geo.gen_box(label + "_TrifGlass", [0.0, 0.0, 17.0], [width - 2.2, 0.08, 4.8], m.glass, 0.0, group)
 	for i in 9:
 		Geo.gen_cylinder("%s_TC%d" % [label, i], [-5.6 + float(i) * 1.4, 0.0, 17.0], 0.12, 4.8, m.trim, 6, group)
+		if i < 8:
+			_pointed_arch_beams("%s_TA%d" % [label, i], Vector3(-4.9 + float(i) * 1.4, -0.12, 18.0), 0.65, 1.1, 0.18, 0.36, m.trim, group, 4, false)
 
 	# Upright 13.1 m Rayonnant Rose Window + Circular Spandrel (FIXED upright orientation!)
 	var rz := 26.5
@@ -703,6 +821,8 @@ static func gen_cathedral_apse_chevet(label: String, _mats: Dictionary, inner_ra
 	var z_eave := vault_height + 1.5
 	var z_ridge := z_eave + 9.0
 
+	_checker_floor(label + "_Floor", 0.0, r4, -r4, r4, 1.5, m.marble_w, m.marble_b, group, r4 - 0.5)
+
 	for i in range(n + 1):
 		var a := -PI * 0.5 + PI * float(i) / float(n)
 		var ca := cos(a)
@@ -711,6 +831,24 @@ static func gen_cathedral_apse_chevet(label: String, _mats: Dictionary, inner_ra
 		Geo.gen_cylinder("%s_P2_%d" % [label, i], [r2 * ca, r2 * sa, 5.25], 0.50, 10.5, m.stone, 10, group)
 		Geo.gen_cylinder("%s_P3_%d" % [label, i], [r3 * ca, r3 * sa, 5.25], 0.52, 10.5, m.stone, 10, group)
 		Geo.gen_beam("%s_UmbRib_%d" % [label, i], [r1 * ca, r1 * sa, vault_height - 11.0], [0.0, 0.0, vault_height], 0.32, 0.36, m.trim, group, 0.0)
+
+	# Curved radial umbrella vault shell over apse
+	var av_verts: Array = [[0.0, 0.0, vault_height + 0.15]]
+	var av_faces: Array = []
+	for i in range(n + 1):
+		var a := -PI * 0.5 + PI * float(i) / float(n)
+		var ca := cos(a)
+		var sa := sin(a)
+		av_verts.append([r1 * ca * 0.5, r1 * sa * 0.5, vault_height - 2.2])
+		av_verts.append([r1 * ca, r1 * sa, vault_height - 10.8])
+	for i in n:
+		var m0 := 1 + i * 2
+		var b0 := m0 + 1
+		var m1 := 1 + (i + 1) * 2
+		var b1 := m1 + 1
+		av_faces.append([0, m0, m1])
+		av_faces.append([m0, b0, b1, m1])
+	Geo.gen_mesh(label + "_VaultShell", av_verts, av_faces, m.stone, group, 0)
 
 	for i in n:
 		var a0 := -PI * 0.5 + PI * float(i) / float(n)
@@ -722,6 +860,8 @@ static func gen_cathedral_apse_chevet(label: String, _mats: Dictionary, inner_ra
 		var chord := p0.distance_to(p1)
 		var g_box = Geo.gen_box("%s_ClerG_%d" % [label, i], [pm.x, pm.y, 26.0], [0.12, chord * 0.78, 10.5], m.glass, 0.0, group)
 		g_box.rotation_euler[2] = am
+		var sp_box = Geo.gen_box("%s_ClerSp_%d" % [label, i], [pm.x, pm.y, 32.3], [0.95, chord * 1.06, 4.4], m.stone, 0.0, group)
+		sp_box.rotation_euler[2] = am
 		Geo.gen_beam("%s_Eave_%d" % [label, i], [p0.x, p0.y, z_eave], [p1.x, p1.y, z_eave], 0.95, 0.85, m.trim, group, 0.0)
 		# Solid lower apse wall (0->20m) & ambulatory/chapel perimeter enclosure walls
 		var p_in_m := (p0 + p1) * 0.5
@@ -739,15 +879,17 @@ static func gen_cathedral_apse_chevet(label: String, _mats: Dictionary, inner_ra
 		w_trib.rotation_euler[2] = am
 		var rv := [[p0.x * 1.08, p0.y * 1.08, z_eave], [p1.x * 1.08, p1.y * 1.08, z_eave], [0.0, 0.0, z_ridge]]
 		Geo.gen_mesh("%s_LeadSeg_%d" % [label, i], rv, [[0, 1, 2]], m.lead, group, 0)
+		# Sloped lead roofs over both Inner Gallery (r1->r2) and Outer Ambulatory (r2->r3)
+		var gr_v := [[p0.x, p0.y, 20.3], [p1.x, p1.y, 20.3], [t1.x, t1.y, 18.8], [t0.x, t0.y, 18.8]]
+		Geo.gen_mesh("%s_GalRoof_%d" % [label, i], gr_v, [[0, 1, 2, 3]], m.lead, group, 0)
+		var ar_v := [[t0.x, t0.y, 11.4], [t1.x, t1.y, 11.4], [q1.x, q1.y, 9.8], [q0.x, q0.y, 9.8]]
+		Geo.gen_mesh("%s_AmbOutRoof_%d" % [label, i], ar_v, [[0, 1, 2, 3]], m.lead, group, 0)
 		var cx := (r3 + r4) * 0.5 * cos(am)
 		var cy := (r3 + r4) * 0.5 * sin(am)
 		var chap_r := maxf(2.2, (r4 - r3) * 0.58)
 		Geo.gen_cylinder("%s_Chap_%d" % [label, i], [cx, cy, 5.2], chap_r, 10.4, m.stone, 6, group)
 		Geo.gen_cylinder("%s_ChapG_%d" % [label, i], [cx + cos(am) * chap_r * 0.85, cy + sin(am) * chap_r * 0.85, 5.8], chap_r * 0.35, 5.8, m.glass, 6, group)
-		Geo.gen_cylinder("%s_ChapRoof_%d" % [label, i], [cx, cy, 11.8], chap_r * 0.85, 2.8, m.lead, 6, group)
-		var ax := (r1 + r2) * 0.5 * cos(am)
-		var ay := (r1 + r2) * 0.5 * sin(am)
-		Geo.gen_cylinder("%s_AmbRoof_%d" % [label, i], [ax, ay, 19.4], (r2 - r1) * 0.65, 0.55, m.dark, 6, group)
+		Geo.gen_lathe("%s_ChapRoof_%d" % [label, i], [[chap_r * 1.08, 10.4], [0.0, 13.8]], 6, m.lead, group, [cx, cy, 0.0])
 
 	Geo.gen_cylinder(label + "_ApseKeystone", [0.0, 0.0, vault_height - 0.15], 0.62, 0.45, m.trim, 10, group)
 	if include_golden_cross:

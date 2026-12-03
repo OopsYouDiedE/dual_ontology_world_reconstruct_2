@@ -418,7 +418,9 @@ func _physics_process(delta: float) -> void:
 func _steer(target: Vector3, delta: float) -> bool:
 	var flat_goal := Vector3(target.x - global_position.x, 0, target.z - global_position.z)
 	var dist := flat_goal.length()
-	if dist <= ARRIVE:
+	var waypoint := _next_waypoint(target)
+	var at_waypoint_end := waypoint.distance_to(target) <= 0.03
+	if dist <= ARRIVE and at_waypoint_end:
 		_running = false
 		_path_points.clear()
 		_brake(delta)
@@ -428,8 +430,7 @@ func _steer(target: Vector3, delta: float) -> bool:
 	elif dist < 2.5:
 		_running = false
 	# Head for the next doorway waypoint on the room-graph path, not straight into a wall.
-	var wp := _next_waypoint(target)
-	var flat := Vector3(wp.x - global_position.x, 0, wp.z - global_position.z)
+	var flat := Vector3(waypoint.x - global_position.x, 0, waypoint.z - global_position.z)
 	if flat.length() < 0.05:
 		flat = flat_goal
 	var want := flat.normalized() * minf(RUN if _running else WALK, maxf(0.7, dist * 2.5))

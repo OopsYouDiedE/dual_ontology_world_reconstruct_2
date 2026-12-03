@@ -38,7 +38,12 @@ VAR opening.rules_shared bool false 已把八条守则抄本递给霍铎读完
 VAR opening.side_door_latched bool false 亲手扣紧 G-01S 侧门铜闩
 VAR opening.g02_entered bool false 已踏入 G-02 无风库房
 VAR opening.g02_cleared bool false 已完成首次异常（自救或霍铎出手按灯）
-VAR opening.g03_crisis bool false 与霍铎协同拉开配重导致气管爆裂与雾涌
+VAR opening.hale_entered_room bool false 玩家久留时霍铎主动进入休息室
+VAR opening.g03_counterweight_ready bool false 与霍铎协同卸下配重
+VAR opening.g03_safe bool false 两人抵达 G-03 二层安全高台
+VAR opening.g03_rested bool false 在安全高台坐下休整
+VAR opening.g03_crisis bool false 白雾越过下层栏杆并加速上涨
+VAR opening.g03_evacuating bool false 已下令霍铎一起撤离
 VAR opening.g03_hale_stopped bool false 已阻拦慌乱中试图穿过自开侧门的霍铎
 
 OBJECT player 主角 | Protagonist
@@ -104,6 +109,7 @@ TRIGGER event opening_room_locked 玩家清空门扇范围、门确实锁闭
 TRIGGER event opening_stationery_passage 离室后进入文具过道
 TRIGGER event opening_service_gallery 走过过道的折角、进入值夜廊
 TRIGGER event opening_hale_visible 廊端的霍铎进入可见视野
+TRIGGER event opening_hale_enters_room 玩家收齐装备后久留，霍铎主动进门
 TRIGGER interact opening_letter 成功收下桌面的信
 TRIGGER interact opening_watch 成功拿起桌面的怀表
 TRIGGER interact opening_lamp 成功拿起桌面的提灯
@@ -119,10 +125,22 @@ TRIGGER event opening_hale_at_plate 两人在 G-01 汇合
 TRIGGER event opening_g02_pocket 进入 G-02 无风气囊区
 TRIGGER interact opening_g02_douse_self 玩家自己按 R 熄灯通过 G-02
 TRIGGER event opening_g02_hale_save 霍铎按 shared rule 04 出手按熄玩家提灯
+TRIGGER event opening_g03_brace_needed 配重太沉且尚未下令霍铎协同
+TRIGGER event opening_g03_brace_arrival_needed 已下令霍铎但尚未站稳在对侧掣杆
+TRIGGER interact opening_g03_brace_order 下令霍铎拉住对侧配重
 TRIGGER interact g03_joint_release 与霍铎协同拉开 G-03 配重释放销
+TRIGGER interact g03_climb_with_me 下令霍铎一起登上安全高台
+TRIGGER event g03_safe_landing 两人抵达 G-03 二层安全高台
+TRIGGER interact g03_rest_safe 在安全高台长凳坐下休整
+TRIGGER event g03_flood_start 白雾加速上涨并撞开侧门
+TRIGGER interact g03_run_with_me 命令霍铎一起撤离
+TRIGGER event g03_rule_warning 心声提醒霍铎正走向自开的侧门
 TRIGGER event g03_hale_panic_mistake 霍铎在慌乱中遗忘 07 企图穿过自开的 G-01S
 TRIGGER interact g03_hale_stop 玩家喊停慌乱中的霍铎
 TRIGGER interact g03_bypass_wheel 扳动绕行栈道终点手轮撑开公共大厅南闸
+TRIGGER event prologue_reset_mist 地雾没过头顶，失败重置回 G-03 安全高台
+TRIGGER event prologue_reset_shadow 玩家走进自开侧门后的异常，失败重置回 G-03 安全高台
+TRIGGER event prologue_reset_rule07 霍铎穿过自开侧门，失败重置回 G-03 安全高台
 TRIGGER event n01_enter 踏入 N-01 北翼门廊
 TRIGGER event n01_foghorn N-01 海侧窗外传出远海汽笛声震
 TRIGGER interact n01_drift_sweep 用工具将湿咸信件拨离主通道
@@ -230,8 +248,8 @@ DO opening.exit_ready = true
 CUE opening_letter_read
 ON after opening_letter_collect
 BY opening_letter
-ZH 醒来后，把这封信、怀表和提灯都带上。出门沿地上的黄铜条走，穿过值夜廊就到大厅。——夜班门房
-EN When you wake, take this letter, the watch, and the lantern with you. Follow the brass strip on the floor. The night gallery leads to the hall. — The Night Porter
+ZH 醒来后，把这封信、怀表和提灯都带上。值夜廊里会有人等你；见到他，就一起沿地上的黄铜条去大厅。——夜班门房
+EN When you wake, take this letter, the watch, and the lantern with you. Someone will be waiting in the night gallery; join them and follow the brass strip to the hall. — The Night Porter
 
 CUE opening_watch_take
 ON after opening_watch_collect
@@ -312,6 +330,14 @@ BY thought
 ZH 壁灯下的人抬了抬手。我可以走近些，亮灯示意，或者轻声招呼。
 EN The figure by the lamp raises a hand. I can get closer and show my light, or call softly.
 
+CUE opening_hale_enters_room
+ON event opening_hale_enters_room
+WHEN opening.exit_ready AND not opening.room_locked AND not hale.met
+DO opening.hale_entered_room = true, hale.met = true, hale.named = true
+BY hale
+ZH 你一直没出来，我只好自己进来了。我也收到一张纸，上面说会在这里遇见队友——所以我一路找到这间休息室。
+EN You never came out, so I let myself in. I got a sheet too. It says I would meet my partner here—so I followed it to this rest room.
+
 CUE opening_hale_answer_light
 ON interact opening_hale_lantern
 WHEN opening.room_locked AND not hale.met
@@ -331,8 +357,8 @@ ON after opening_hale_answer_light | after opening_hale_answer_voice
 WHEN opening.room_locked AND not hale.met
 DO hale.met = true, hale.named = true
 BY hale
-ZH 我叫霍铎。我也刚醒。大厅前有块 G-01 廊牌。你想让我带路，还是你先去核对？
-EN I'm Hale. I just woke up too. There's a G-01 plate before the hall. Shall I lead, or do you want to check it first?
+ZH 我叫霍铎。我也收到一张纸，上面说会在这条廊里遇见队友，所以我过来找你。大厅前有块 G-01 廊牌——你想让我带路，还是你先去核对？
+EN I'm Hale. I got a sheet too. It said I'd meet my partner in this gallery, so I came looking for you. There's a G-01 plate before the hall—shall I lead, or do you want to check it first?
 
 CUE opening_hale_lead
 ON interact opening_hale_lead
@@ -360,11 +386,18 @@ EN G-01. I see it too. Keep in mind that brass-latched side door must never spri
 
 CUE opening_share_note_hale
 ON interact opening_share_note
-WHEN opening.room_locked AND not opening.rules_shared
+WHEN not opening.rules_shared
 DO opening.rules_shared = true
 BY hale
 ZH 八条？连背面也有……雾过鞋面上高处、无风灯发白要熄、铜门闩不会自开、双停钟别看怀表。行，我都记下了。
 EN Eight rules—four more on the back... mist above shoes means go high, douse a pale still flame, latches never open by themselves, and don't check a watch between two stopped clocks. Got it—I've memorized them.
+
+CUE opening_hale_leave_together
+ON after opening_share_note_hale
+WHEN opening.hale_entered_room
+BY hale
+ZH 那就一起走。门开着，我先跟着你。
+EN Then we go together. The door's open—I'll follow you.
 
 CUE opening_shut_side_door
 ON interact shut_side_door
@@ -398,35 +431,126 @@ BY hale
 ZH 别盯着看也别调灯芯！——按你纸上写的那样，先盖熄再缓步走过去。
 EN Don't stare and don't crank the wick! —Just like your sheet said, smother it first and walk out steady.
 
+CUE opening_g03_brace_needed
+ON event opening_g03_brace_needed
+WHEN opening.g02_cleared AND not opening.g03_counterweight_ready
+BY thought
+ZH 配重太沉了——先按 Q 让霍铎拉住对侧掣杆！
+EN Too heavy alone—press Q and tell Hale to brace the counterweight first!
+
+CUE opening_g03_brace_arrival_needed
+ON event opening_g03_brace_arrival_needed
+WHEN opening.g02_cleared AND not opening.g03_counterweight_ready
+BY thought
+ZH 霍铎还没站稳。等他抓住对侧掣杆再拔释放销。
+EN Hale isn't braced yet. Wait for him to take the opposite lever.
+
+CUE opening_g03_brace_order
+ON interact opening_g03_brace_order
+WHEN opening.g02_cleared AND not opening.g03_counterweight_ready
+BY hale
+ZH 我稳住这边的配重！你拉掉释放销！
+EN Holding this counterweight—pull the release pin!
+
 CUE opening_g03_crisis_start
 ON interact g03_joint_release
-WHEN not opening.g03_crisis
-DO opening.g03_crisis = true
+WHEN not opening.g03_counterweight_ready
+DO opening.g03_counterweight_ready = true
 BY hale
-ZH 链子断了！雾管炸开了——雾漫上鞋面了，南门在倒合！快上二楼高台！
-EN The chain snapped! A pipe blew out—mist is rising over our shoes and that south gate is swinging shut! Get up to the upper gallery!
+ZH 配重到位了！上头二层有个安全台，先下令让我跟你上去喘口气。
+EN Counterweight's seated! There's a safe landing on the upper gallery—order me up with you and we can catch our breath.
+
+CUE opening_g03_climb_with_me
+ON interact g03_climb_with_me
+WHEN opening.g03_counterweight_ready AND not opening.g03_safe
+BY hale
+ZH 收到。你走前面，我贴着楼梯跟。
+EN Got it. Go ahead—I'll stay right behind you on the stairs.
+
+CUE opening_g03_safe_landing
+ON event g03_safe_landing
+WHEN opening.g03_counterweight_ready AND not opening.g03_safe
+DO opening.g03_safe = true
+BY thought
+ZH 二层高台暂时安全。雾还没越过栏杆，先让霍铎坐下歇口气。
+EN The upper landing is safe for now. The mist hasn't crossed the rail yet—let Hale sit and catch his breath.
+
+CUE opening_g03_safe_rest
+ON interact g03_rest_safe
+WHEN opening.g03_safe AND not opening.g03_crisis
+DO opening.g03_rested = true
+BY hale
+ZH 刚才那一下配合得漂亮。长凳下面还有半盒冷蜂蜜饼干——先垫两口，我替你盯着雾线。
+EN That was a clean piece of teamwork. There's half a tin of cold honey biscuits under the bench—eat something. I'll watch the mist line.
+
+CUE opening_g03_flood_start
+ON event g03_flood_start
+WHEN opening.g03_safe AND not opening.g03_crisis
+DO opening.g03_crisis = true
+BY thought
+ZH 白雾正从栏杆外一层层漫上来，侧门也被顶开了。霍铎还在长凳边——先让他跟我一起撤。
+EN The white mist is climbing past the rail, and the side door has forced itself open. Hale is still by the bench—get him moving with me.
+
+CUE opening_g03_run_with_me
+ON interact g03_run_with_me
+WHEN opening.g03_crisis AND not opening.g03_hale_stopped
+DO opening.g03_evacuating = true
+BY hale
+ZH 跟你跑！别回头！
+EN Right with you—don't look back!
+
+CUE opening_g03_rule_warning
+ON event g03_rule_warning
+WHEN opening.g03_crisis AND opening.g03_evacuating AND not opening.g03_hale_stopped
+BY thought
+ZH 霍铎正盯着那扇自己弹开的门。守则第七条：铜门闩不会自己开。叫住他。
+EN Hale is staring at the door that opened itself. Rule seven: a brass latch never opens on its own. Stop him.
 
 CUE opening_g03_hale_panic_mistake
 ON event g03_hale_panic_mistake
-WHEN opening.g03_crisis AND not opening.g03_hale_stopped
+WHEN opening.g03_crisis AND opening.g03_evacuating AND not opening.g03_hale_stopped
 BY hale
 ZH 没时间绕远栈道了！这扇侧门刚才本来就没闩好吧？从这儿直接近道穿过——
 EN No time for the outer catwalk! That side door must've never caught properly—it's shorter right through here—
 
 CUE opening_g03_hale_stop
 ON interact g03_hale_stop
-WHEN opening.g03_crisis AND not opening.g03_hale_stopped
+WHEN opening.g03_crisis AND opening.g03_evacuating AND not opening.g03_hale_stopped
 DO opening.g03_hale_stopped = true
 BY hale
-ZH ……门是自己弹开的，里面还有个东西站着。谢了——刚才一急脑子全乱了。走栈道扳总轮！
-EN ...That door opened by itself, and something's standing inside. Thanks—panic wiped my head clean. Take the catwalk wheel!
+ZH ……门是自己弹开的。我又把守则忘了。谢了——走栈道扳总轮，先把雾挡在门后！
+EN ...The door opened itself. I forgot the rule again. Thanks—get to the catwalk wheel and shut the mist behind us!
 
 CUE opening_g03_bypass_wheel
 ON interact g03_bypass_wheel
 WHEN opening.g03_crisis AND opening.g03_hale_stopped
 BY hale
-ZH 门撑开了！先滚进去——把那层白雾死死挡在门外！
-EN Gate's wedged up! Roll through now—shut that mist outside!
+ZH 门撑开了！先进去——把白雾和那扇侧门全留在身后！
+EN Gate's up! Get through—leave the mist and that side door behind us!
+
+CUE opening_prologue_reset_mist
+ON event prologue_reset_mist
+PRIORITY 20
+REPEAT
+BY thought
+ZH 白雾已漫过胸口，视野沉进水里……退回 G-03 排查点，把撤离路线重新走一遍。
+EN The white mist is over your chest and the room sinks out of sight... Return to the G-03 checkpoint and read the evacuation route again.
+
+CUE opening_prologue_reset_shadow
+ON event prologue_reset_shadow
+PRIORITY 20
+REPEAT
+BY thought
+ZH 那道人影就在自开的侧门后。意识一黑——回到 G-03 排查点，先确认侧门和霍铎的位置。
+EN The figure is behind the self-opened side door. Everything goes dark—return to the G-03 checkpoint and check the door and Hale first.
+
+CUE opening_prologue_reset_rule07
+ON event prologue_reset_rule07
+PRIORITY 20
+REPEAT
+BY thought
+ZH 霍铎踏进了自开的侧门，雾色从门缝里涌上来……回到 G-03 排查点，重来一次。
+EN Hale stepped through the self-opened side door and mist pours from the gap... Return to the G-03 checkpoint and try again.
 
 IN public_hall
 # ── 二、序幕：苏醒与异常体感 ────────────────────────────────────────────────

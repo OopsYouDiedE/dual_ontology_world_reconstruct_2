@@ -19,18 +19,20 @@ var _yaw := 0.0
 var _pitch := 0.0
 var _looking := false
 var _hint: Label
+var _world_env: WorldEnvironment
+var _sun: DirectionalLight3D
 
 func _ready() -> void:
-	var world_env := WorldEnvironment.new()
-	world_env.name = "PreviewEnvironment"
-	add_child(world_env)
-	Pipeline.bootstrap_viewport(get_viewport(), world_env, {"attach_ink": true}, self)
-	var sun := DirectionalLight3D.new()
-	sun.name = "PreviewSun"
-	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.light_energy = 0.6
-	sun.shadow_enabled = true
-	add_child(sun)
+	_world_env = WorldEnvironment.new()
+	_world_env.name = "PreviewEnvironment"
+	add_child(_world_env)
+	Pipeline.bootstrap_viewport(get_viewport(), _world_env, {"attach_ink": true}, self)
+	_sun = DirectionalLight3D.new()
+	_sun.name = "PreviewSun"
+	_sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
+	_sun.light_energy = 0.6
+	_sun.shadow_enabled = true
+	add_child(_sun)
 	camera = Camera3D.new()
 	camera.name = "PreviewCamera"
 	camera.fov = 70.0
@@ -41,6 +43,7 @@ func _ready() -> void:
 	# Generated pieces finish building during the first frames; frame afterwards.
 	await get_tree().process_frame
 	await get_tree().process_frame
+	_tune_for_scale(bounds())
 	view_spawn()
 
 func structure() -> Node3D:
@@ -69,8 +72,26 @@ func view_overview() -> void:
 		return
 	var c := box.get_center()
 	var radius := box.size.length() * 0.5
-	var dist := radius / tan(deg_to_rad(camera.fov * 0.5)) * 0.85
+	var fit := 1.02 if box.size.length() > 60.0 else 0.85
+	var dist := radius / tan(deg_to_rad(camera.fov * 0.5)) * fit
 	_place(c + Vector3(0.55, 0.6, 0.75).normalized() * dist, c)
+
+func _tune_for_scale(box: AABB) -> void:
+	var span := box.size.length()
+	if span <= 60.0:
+		return
+	# Keep the standard AcademyStage rendering/atmosphere, only extending clip/shadow/speed for large spans.
+	camera.near = 0.25
+	camera.far = maxf(450.0, span * 4.5)
+	_speed = 12.0
+	if is_instance_valid(_sun):
+		_sun.directional_shadow_max_distance = 260.0
+	var env := _world_env.environment if is_instance_valid(_world_env) else null
+	if env != null:
+		env.fog_density = 0.0006
+		if env.sdfgi_enabled:
+			env.sdfgi_cascades = 4
+			env.sdfgi_min_cell_size = 0.6
 
 func bounds() -> AABB:
 	var box := AABB()

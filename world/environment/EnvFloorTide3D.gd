@@ -18,6 +18,8 @@ extends "res://world/environment/EnvZonePiece3D.gd"
 @export_range(0.0, 0.6, 0.01) var humidity_bonus := 0.3
 @export var harmless_sea_fog := false:
 	set(v): harmless_sea_fog = v; mesh_changed()
+## Scripted anomalies can require the mist sheets in a dry volume.
+@export var force_mist_visible := false
 
 var _rise_started := -1.0
 var _extra_rate := 0.0
@@ -83,7 +85,7 @@ func env_tick(sys, dt: float) -> void:
 		c += Vector3(p.x, 0, p.y)
 	c /= maxf(1.0, float(polygon.size()))
 	var s = sys.sample(global_transform * (c + Vector3(0, 0.05, 0)))
-	_mist.visible = s.humidity >= dew or harmless_sea_fog or Engine.is_editor_hint()
+	_mist.visible = force_mist_visible or s.humidity >= dew or harmless_sea_fog or Engine.is_editor_hint()
 	_place_sheets(h)
 
 func _place_sheets(h: float) -> void:

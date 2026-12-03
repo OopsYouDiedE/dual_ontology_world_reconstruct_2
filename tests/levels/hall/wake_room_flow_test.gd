@@ -3,9 +3,30 @@ extends SceneTree
 
 const Run := preload("res://app/Run.tscn")
 var failures := 0
+var capture := false
+var _capture_dir := ""
 
 func _initialize() -> void:
+	capture = "--capture" in OS.get_cmdline_user_args()
+	if capture:
+		_capture_dir = ProjectSettings.globalize_path("res://.runtime/capture/wake_flow")
+		DirAccess.make_dir_recursive_absolute(_capture_dir)
 	_run.call_deferred()
+
+func _shot(shot_name: String) -> void:
+	if not capture or DisplayServer.get_name() == "headless":
+		return
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	var path := _capture_dir.path_join(shot_name + ".png")
+	var result := image.save_png(path)
+	print("CAPTURE %s %s" % [shot_name, "PASS" if result == OK else "FAIL"])
+
+func _aim_at(level, point: Vector3) -> void:
+	var eye: Vector3 = level.player.global_position
+	var flat := point - eye
+	level.player.spawn_at(eye, atan2(-flat.x, -flat.z))
+	level.player.pitch = deg_to_rad(-8.0)
 
 func _check(condition: bool, detail: String) -> void:
 	print(("PASS " if condition else "FAIL ") + detail)
@@ -146,49 +167,90 @@ func _run() -> void:
 	_send_key(KEY_ESCAPE)
 	await _frames(3)
 	_check(not is_instance_valid(level._guide_panel), "Esc closes the reference sheet without pausing progression")
-	level._on_level_action("try_door", {})
-	await _frames(38)
-	_check(level._door.is_open and not level._door_locked, "All items release the hinged door, which waits for the player to leave")
-	level.player.spawn_at(Vector3(0, 0.02, 0.8), 0.0)
-	await _walk(&"move_up", 85)
-	await _frames(40)
-	_check(level.player.position.z < -1.0 and level._door_locked and level.story.get_var("opening.room_locked"), "Player clears the threshold and hears the physical door lock")
-	await _walk(&"move_down", 90)
-	_check(level.player.position.z < 0.0 and not level._door.is_open, "The locked door physically prevents a return")
+	var idle_visit := "--idle-visit" in OS.get_cmdline_user_args()
+	var lead := "--lead" in OS.get_cmdline_user_args()
+	var reset_retry := "--reset-retry" in OS.get_cmdline_user_args()
+	if idle_visit:
+		var idle_f := 0
+		while not level._idle_hale_called and idle_f < 600:
+			await _frames(5)
+			idle_f += 5
+		_check(level._idle_hale_called and level._door.is_open, "Staying with the full kit for eight seconds makes Hale open the rest-room door")
+		var enter_f := 0
+		while not level._idle_hale_entered and enter_f < 600:
+			await _frames(5)
+			enter_f += 5
+		_check(level._idle_hale_entered and level.story.state.fired.has("opening_hale_enters_room"), "Hale enters the room and says the note told him to meet his partner")
+		if capture:
+			_aim_at(level, level._hale.global_position + Vector3.UP * 1.3)
+			await _frames(3)
+		await _shot("01_hale_enters_room")
+		var share_wait := 0
+		while level.teammate_orders().is_empty() and share_wait < 300:
+			await _frames(5)
+			share_wait += 5
+		_check(level.teammate_orders().size() == 1 and level.teammate_orders()[0].id == "share_note", "The idle-route introduction leads directly to sharing the rule sheet")
+		level.on_teammate_order("share_note", {})
+		_check(level._rules_shared and level._hale_task == "follow" and level.unlocked_flags.get("plate_available", false), "Sharing the rules in the room prepares Hale to follow and exposes the G-01 plate")
+		level.player.spawn_at(Vector3(0, 0.02, -1.9), 0.0)
+		var lock_f := 0
+		while not level._door_locked and lock_f < 600:
+			await _frames(5)
+			lock_f += 5
+		_check(level._door_locked and not level._door.is_open and level.story.get_var("opening.room_locked"),
+			"Both leave together and the hinged door locks behind them (hale=%s goal=%s state=%d player=%s)" % [
+				level._hale.global_position, level._hale.goal, level._hale.state, level.player.global_position])
+	else:
+		level._on_level_action("try_door", {})
+		await _frames(38)
+		_check(level._door.is_open and not level._door_locked, "All items release the hinged door, which waits for the player to leave")
+		level.player.spawn_at(Vector3(0, 0.02, 0.8), 0.0)
+		await _walk(&"move_up", 85)
+		await _frames(40)
+		_check(level.player.position.z < -1.0 and level._door_locked and level.story.get_var("opening.room_locked"), "Player clears the threshold and hears the physical door lock")
+		await _walk(&"move_down", 90)
+		_check(level.player.position.z < 0.0 and not level._door.is_open, "The locked door physically prevents a return")
 	level.player.spawn_at(Vector3(0, 0.02, -5.95), -PI / 2)
 	level.player.pitch = -0.05
 	await _frames(12)
 	_check(level.story.get_var("opening.route_stage") == 2 and level._said_hello, "Turning into the gallery reveals Hale in line of sight")
 	level.player.spawn_at(Vector3(3.6, 0.02, -5.95), -PI / 2)
 	await _frames(10)
-	var lead := "--lead" in OS.get_cmdline_user_args()
-	var contact := "opening_hale_lantern" if lead else "opening_hale_voice"
-	var order := "opening_hale_lead" if lead else "opening_hale_hold"
-	_check(level.teammate_orders().size() == 2, "Both ways to make contact are offered")
-	level.on_teammate_order(order, {})
-	_check(level._hale_task.is_empty(), "Orders cannot skip the introduction")
-	level.on_teammate_order(contact, {})
-	_check(level.story.get_var("hale.met") and level.teammate_orders().is_empty(), "Hale introduces himself before the orders appear")
-	await _frames(185)
-	var share_orders: Array = level.teammate_orders()
-	_check(share_orders.size() == 1 and share_orders[0].id == "share_note", "Sharing the 8-rule note is offered before scouting orders")
-	level.on_teammate_order("share_note", {})
-	_check(level._rules_shared and level._hale.known_rules.has("04") and level._hale.known_rules.has("07"), "Hale receives and registers the 8-rule note")
-	_check(level.teammate_orders().size() == 2, "Both scouting orders appear after sharing the note")
-	level.on_teammate_order(order, {})
-	_check(level._hale_task == ("lead" if lead else "hold"), "Selected order is accepted")
+	if not idle_visit:
+		var contact := "opening_hale_lantern" if lead else "opening_hale_voice"
+		var order := "opening_hale_lead" if lead else "opening_hale_hold"
+		_check(level.teammate_orders().size() == 2, "Both ways to make contact are offered")
+		level.on_teammate_order(order, {})
+		_check(level._hale_task.is_empty(), "Orders cannot skip the introduction")
+		level.on_teammate_order(contact, {})
+		_check(level.story.get_var("hale.met") and level.teammate_orders().is_empty(), "Hale introduces himself before the orders appear")
+		await _frames(185)
+		var share_orders: Array = level.teammate_orders()
+		_check(share_orders.size() == 1 and share_orders[0].id == "share_note", "Sharing the 8-rule note is offered before scouting orders")
+		level.on_teammate_order("share_note", {})
+		_check(level._rules_shared and level._hale.known_rules.has("04") and level._hale.known_rules.has("07"), "Hale receives and registers the 8-rule note")
+		_check(level.teammate_orders().size() == 2, "Both scouting orders appear after sharing the note")
+		level.on_teammate_order(order, {})
+		_check(level._hale_task == ("lead" if lead else "hold"), "Selected order is accepted")
 	level._on_level_action("enter_hall", {})
 	_check(not level._leaving, "The hall cannot be entered before the prologue lock-chamber gate")
-	var before: Vector3 = level._hale.position
-	await _frames(100)
-	_check(before.is_equal_approx(level._hale.position), "Hale stays at the lamp during the advance cue")
-	await _frames(169)
-	_check(before.is_equal_approx(level._hale.position) != lead, "Hale departs only when the chosen order permits it")
+	if not idle_visit:
+		var before: Vector3 = level._hale.position
+		await _frames(100)
+		_check(before.is_equal_approx(level._hale.position), "Hale stays at the lamp during the advance cue")
+		await _frames(169)
+		_check(before.is_equal_approx(level._hale.position) != lead, "Hale departs only when the chosen order permits it")
 	level.player.spawn_at(Vector3(6.58, 0.02, -6.21), -PI / 2)
 	level._on_level_action("verify_plate", {})
 	_check(level._plate_verified, "The player checks the brass plate")
 	await _frames(340)
 	_check(not level.unlocked_flags.get("g02_unlocked", false), "G-02 remains locked until the G-01S side door is latched")
+	if idle_visit:
+		var reunion_f := 0
+		while is_inf(level._reunited_at) and reunion_f < 900:
+			await _frames(5)
+			reunion_f += 5
+		_check(not is_inf(level._reunited_at), "Hale follows the idle-route player back to the G-01 checkpoint")
 	level.player.spawn_at(Vector3(7.4, 0.02, -6.6), 0.0)
 	await _frames(6)
 	level._on_level_action("shut_side_door", {})
@@ -201,38 +263,112 @@ func _run() -> void:
 	await _frames(190)
 	_check(level.story.state.fired.has("opening_g02_entered") and level.story.state.fired.has("opening_g02_hale_save") and level._g02_cleared and level._hale_saved_player and not level.player.lantern_lit,
 		"G-02 anomaly triggers Rule 04 and Hale steps in to extinguish the lantern")
-	# Move to G-03 lock chamber counterweight, face west so Hale approaches in sight
+	# G-03: order the brace, wait for Hale to take the opposite lever, then release together.
 	level.player.spawn_at(Vector3(21.2, 0.02, -5.8), PI / 2)
-	var catchup_f := 0
-	while level._hale.global_position.distance_to(level.player.global_position) > 2.8 and catchup_f < 480:
-		await _frames(5)
-		catchup_f += 5
+	level._hale.global_position = Vector3(20.4, 0, -6.55)
+	level._hale.state = level._hale.State.HOLD
+	await _frames(2)
 	level._on_level_action("g03_joint_release", {})
-	_check(not level._g03_crisis, "Release pin cannot be pulled before commanding Hale to brace counterweight")
+	_check(not level._g03_crisis and level.story.state.fired.has("opening_g03_brace_needed"), "The release pin explains that Hale must brace the counterweight first")
 	level.on_teammate_order("brace_lever", {})
-	_check(level._g03_braced, "Ordering Hale to brace counterweight prepares joint release")
+	_check(level._g03_braced, "Ordering Hale to brace counterweight starts him toward the opposite lever")
 	level._on_level_action("g03_joint_release", {})
-	_check(level._g03_crisis and level._hale.panic and level._latch_g01s.sprung and level._g03_tide.rise_rate > 0.0, "Joint release sparks crisis: rising mist, sprung side door, and Hale enters panic")
-	# Retreat up to G-03 L2 gallery and wait for panicked Hale's Rule-07 mistake windup
-	level.player.spawn_at(Vector3(24.2, 2.45, -6.2), PI / 2)
-	var wait_f := 0
-	while not level._g03_panic_started and wait_f < 1080:
+	_check(not level._g03_counterweight_ready() and level.story.state.fired.has("opening_g03_brace_arrival_needed"), "The pin waits until Hale has actually reached and held the opposite lever")
+	var brace_f := 0
+	while level._hale.global_position.distance_to(level.G03_HALE_BRACE) > 0.8 and brace_f < 360:
 		await _frames(5)
-		wait_f += 5
-	_check(level._g03_panic_started and level.story.state.fired.has("opening_g03_hale_panic_mistake"), "Panicked Hale forgets Rule 07 and starts heading into the self-opened side doorway")
+		brace_f += 5
+	level._on_level_action("g03_joint_release", {})
+	_check(level._g03_counterweight_ready() and not level._g03_crisis and not level._latch_g01s.sprung,
+		"Joint release seats the counterweight without starting the flood (ready=%s crisis=%s sprung=%s distance=%.2f)" % [
+			level._g03_counterweight_ready(), level._g03_crisis, level._latch_g01s.sprung,
+			level._hale.global_position.distance_to(level.G03_HALE_BRACE)])
+	var climb_orders: Array = level.teammate_orders()
+	_check(climb_orders.size() == 1 and climb_orders[0].id == "g03_climb_with_me", "After the puzzle, the player orders Hale up to the safe landing")
+	level.on_teammate_order("g03_climb_with_me", {})
+	level.player.spawn_at(level.SAFE_LANDING + Vector3(0.2, 0.05, 0), PI / 2)
+	level._hale.global_position = level.SAFE_REST_POINT
+	await _frames(10)
+	_check(level._g03_safe_arrived and level.unlocked_flags.get("safe_rest_available", false), "Both reach the upper landing and the bench becomes available")
+	var tide_before: float = level._g03_tide.env_tide_height(level.env_sys.elapsed)
+	level._on_level_action("rest_safe", {})
+	_check(level.story.get_var("opening.g03_rested") and not level._g03_crisis, "Sitting and resting starts the quiet phase without an immediate flood")
+	await _frames(120)
+	var tide_quiet: float = level._g03_tide.env_tide_height(level.env_sys.elapsed)
+	_check(tide_quiet > tide_before and not level._g03_crisis, "White mist rises slowly while the pair rest")
+	if capture:
+		_aim_at(level, level._hale.global_position + Vector3.UP * 1.1)
+		await _frames(3)
+	await _shot("02_safe_landing_rest")
+	var flood_f := 0
+	while not level._g03_crisis and flood_f < 360:
+		await _frames(5)
+		flood_f += 5
+	_check(level._g03_crisis and level._g03_tide._surge_tween != null and level._latch_g01s.sprung, "The flood accelerates, the side door springs open, and Hale stays waiting for an order")
+	_check(level._g03_tide._mist.visible, "The white mist sheets are visible during the surge")
+	if capture:
+		_aim_at(level, Vector3(21.8, 1.2, -6.15))
+		await _frames(150)
+	await _shot("03_flood_surge_side_door")
+	if reset_retry:
+		level._trigger_prologue_reset("mist")
+		await _frames(110)
+		_check(level.story.state.fired.has("opening_prologue_reset_mist") and level.story.state.fired.has("opening_g03_hale_stop") == false, "The mist reset is spoken by a repeatable story cue")
+		_check(not level._g03_crisis and level.story.get_var("opening.g03_crisis") == false and level._g03_tide._surge == -1.0, "Reset clears the surge and the crisis state")
+		_check(not level.story.state.fired.has("opening_g03_safe_landing") and not level.story.state.fired.has("opening_g03_safe_rest") and not level.story.state.fired.has("opening_g03_flood_start"), "Reset rewinds the landing, rest, and flood cues")
+		_check(level.interactable_nodes["g03_lever"].enabled and level.interactable_nodes["g03_safe_rest"].enabled and level.interactable_nodes["g03_bypass_wheel"].enabled, "Reset restores every G-03 interaction for another attempt")
+		level.player.spawn_at(Vector3(21.2, 0.02, -5.8), PI / 2)
+		level._hale.global_position = Vector3(20.4, 0, -6.55)
+		level._hale.state = level._hale.State.HOLD
+		await _frames(10)
+		level.on_teammate_order("brace_lever", {})
+		level._hale.global_position = level.G03_HALE_BRACE
+		level._hale.state = level._hale.State.HOLD
+		await _frames(2)
+		level._on_level_action("g03_joint_release", {})
+		_check(level._g03_counterweight_ready() and not level._g03_crisis, "The counterweight puzzle can be completed again after reset")
+		level.on_teammate_order("g03_climb_with_me", {})
+		_check(level._g03_withdraw_ordered, "The climb order is accepted again after reset")
+		level.player.spawn_at(level.SAFE_LANDING + Vector3(0.2, 0.05, 0), PI / 2)
+		level._hale.global_position = level.SAFE_REST_POINT
+		await _frames(10)
+		_check(level._g03_safe_arrived and level.unlocked_flags.get("safe_rest_available", false), "The second climb reopens the bench")
+		level._on_level_action("rest_safe", {})
+		var retry_f := 0
+		while not level._g03_crisis and retry_f < 360:
+			await _frames(5)
+			retry_f += 5
+		_check(level._g03_crisis and level._g03_tide._surge_tween != null, "The white mist surge replays after the retry")
+	_check(not level._g03_hale_stopped and not level._g03_run_ordered, "The crisis first asks the player to order Hale to run")
+	level.on_teammate_order("g03_run_with_me", {})
+	var warning_f := 0
+	while not level._g03_rule_warned and warning_f < 300:
+		await _frames(5)
+		warning_f += 5
+	_check(level.story.state.fired.has("opening_g03_rule_warning") and level._g03_rule_mistake_at - level._g03_rule_warning_at >= 0.75, "A thought warns about Rule 07 with time enough to react")
+	var panic_f := 0
+	while not level._g03_panic_started and panic_f < 300:
+		await _frames(5)
+		panic_f += 5
+	_check(level._g03_panic_started and level.story.state.fired.has("opening_g03_hale_panic_mistake"), "Hale forgets Rule 07 and starts toward the self-opened side door")
 	var urgent: Array = level.teammate_orders()
 	_check(urgent.size() == 1 and urgent[0].id == "stop" and bool(urgent[0].get("urgent", false)), "Urgent 'stop' hotspot overrides Hale's orders")
+	if capture:
+		_aim_at(level, level._hale.global_position + Vector3.UP * 1.2)
+		await _frames(3)
+		await _shot("04_urgent_stop")
 	level.on_teammate_order("stop", {})
 	await _frames(5)
-	_check(level._g03_hale_stopped and not level._hale.panic and level.unlocked_flags.get("bypass_ready", false), "Stopping Hale snaps him out of panic and reveals the bypass wheel")
+	_check(level._g03_hale_stopped and level.unlocked_flags.get("bypass_ready", false), "Stopping Hale ends the Rule-07 wind-up and reveals the bypass wheel")
 	level._on_level_action("g03_bypass_wheel", {})
 	await _frames(15)
 	_check(level.unlocked_flags.get("hall_available", false) and level._bulkhead.is_open, "Bypass wheel raises the Public Hall South Bulkhead")
 	level._on_level_action("enter_hall", {})
 	await _frames(15)
 	_check(game._wake_room == null and game.phase == "camp", "Run hands off to the existing Public Hall")
+	await _shot("05_hall_handoff")
 	_check(game._story.var_of("opening.letter_held") and game._story.var_of("watch.held") and game._story.var_of("lamp.held") and game._story.var_of("hale.named"), "Letter, gear and Hale's introduction survive the scene transition")
-	_check(game._story.var_of("opening.rules_shared") and game._story.var_of("opening.side_door_latched") and game._story.var_of("opening.g02_cleared") and game._story.var_of("opening.g03_hale_stopped") and game._story.var_of("player.from_wake_room"), "Prologue crisis flags and roommate bond carry into the Public Hall")
+	_check(game._story.var_of("opening.rules_shared") and game._story.var_of("opening.side_door_latched") and game._story.var_of("opening.g02_cleared") and game._story.var_of("opening.g03_safe") and game._story.var_of("opening.g03_rested") and game._story.var_of("opening.g03_evacuating") and game._story.var_of("opening.g03_hale_stopped") and game._story.var_of("player.from_wake_room"), "Prologue puzzle, rest, evacuation and stop flags carry into the Public Hall")
 	_check(game._story.var_of("rules.held") and game._story.var_of("rules.read"), "Rule sheet and reverse-side progress carry into the hall")
 	game.free()
 	quit(1 if failures else 0)

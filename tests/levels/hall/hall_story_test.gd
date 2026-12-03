@@ -9,6 +9,7 @@ extends SceneTree
 
 const RunScene = preload("res://app/Run.tscn")
 const Driver = preload("res://gameplay/crossing/HallStoryDriver.gd")
+const R18n = preload("res://framework/ui/R18n.gd")
 
 var failed := 0
 
@@ -146,7 +147,7 @@ func run() -> void:
 	var lamp := game.room_view.find_child("WakeBedLamp", true, false) as Node3D
 	check(lamp == null or not lamp.visible, "the bedside lantern model is gone once carried")
 	game._update_story_readout(true)
-	check("怀表" in game._hud.kit_label.text and "提灯" in game._hud.kit_label.text, "the corner lists what is carried (%s)" % game._hud.kit_label.text)
+	check(R18n.pick("怀表", "Pocket watch") in game._hud.kit_label.text and R18n.pick("提灯", "lantern") in game._hud.kit_label.text, "the corner lists what is carried (%s)" % game._hud.kit_label.text)
 
 	game.on_teammate_order("greet", {})
 	check(bool(story.var_of("hale.met")), "walking up to Hale meets him")
@@ -161,7 +162,7 @@ func run() -> void:
 	for i in 30:
 		await process_frame
 		for e in game.dialogue_presenter.captions.entries.values():
-			heard = heard or str(e.get("text", "")).contains("傅科摆绕开了中央")
+			heard = heard or str(e.get("id", "")) in ["ask_what_plain", "ask_what_plain_named"]
 	check(heard, "'hear him out' puts his reply on screen at once")
 	var reopened := 0.0
 	while game.teammate_orders().map(func(o): return o.id) == ["hear"] and reopened < 3.0:
@@ -178,7 +179,7 @@ func run() -> void:
 		orders = game.teammate_orders().map(func(o): return o.id)
 	check(not "depart_north" in orders and not "say:ask_what" in orders and not "hear" in orders, "once his reply has been seen the menu reopens: no door order, the answered question closed (%s)" % str(orders))
 	await frames(2)
-	check(tag.visible and story.engine.speaker_name("hale") == "霍铎", "after 'I'm Hale' the tag and captions use his name")
+	check(tag.visible and story.engine.speaker_name("hale") == R18n.pick("霍铎", "Hale"), "after 'I'm Hale' the tag and captions use his name")
 
 	game._story_interact("pendulum")
 	check(game._pendulum_measuring, "E on the pendulum starts the three-beat timing")

@@ -1026,7 +1026,10 @@ func _begin_story() -> void:
 		var fields := {"letter_held": "opening.letter_held", "watch_held": "watch.held",
 			"lamp_held": "lamp.held", "hale_met": "hale.met", "rules_read": "rules.read",
 			"rules_shared": "opening.rules_shared", "side_door_latched": "opening.side_door_latched",
-			"g02_cleared": "opening.g02_cleared", "g03_crisis": "opening.g03_crisis",
+			"g02_cleared": "opening.g02_cleared", "g03_counterweight_ready": "opening.g03_counterweight_ready",
+			"g03_safe": "opening.g03_safe", "g03_rested": "opening.g03_rested",
+			"g03_evacuating": "opening.g03_evacuating", "g03_crisis": "opening.g03_crisis",
+			"hale_entered_room": "opening.hale_entered_room",
 			"player_stopped_hale": "opening.g03_hale_stopped"}
 		for source: String in fields:
 			_story.engine.set_var(fields[source], bool(_wake_handoff.get(source, false)))

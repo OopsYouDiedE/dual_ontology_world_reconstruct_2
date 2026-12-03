@@ -67,10 +67,16 @@ static func build_cathedral_structure() -> Node3D:
 	root.add_child(floors)
 	var floor_zone := SmartFloorScript.new() as Node3D
 	floor_zone.name = "CathedralFloor"
-	floor_zone.set("polygon", PackedVector2Array([
-		Vector2(-67.0, -24.0), Vector2(54.0, -24.0),
-		Vector2(54.0, 24.0), Vector2(-67.0, 24.0),
-	]))
+	var floor_poly := PackedVector2Array([
+		Vector2(-67.0, -24.0),
+		Vector2(31.0, -24.0),
+	])
+	for i in range(1, 10):
+		var a := -PI * 0.5 + PI * float(i) / 10.0
+		floor_poly.append(Vector2(31.0 + 23.0 * cos(a), 23.5 * sin(a)))
+	floor_poly.append(Vector2(31.0, 24.0))
+	floor_poly.append(Vector2(-67.0, 24.0))
+	floor_zone.set("polygon", floor_poly)
 	floor_zone.set("floor_thickness", 0.20)
 	floor_zone.set("show_grid", false)
 	floors.add_child(floor_zone)

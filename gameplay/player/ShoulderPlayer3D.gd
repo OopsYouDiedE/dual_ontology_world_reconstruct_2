@@ -117,6 +117,7 @@ var _blend_from_fov := OTS_FOV
 var _blend_t := 1.0
 var _blend_dur := FOCUS_IN
 var _focus_xform := Transform3D.IDENTITY
+var _read_from_explore := false
 var _parallax := Vector2.ZERO
 var _stand_from := Vector3.ZERO
 var _stand_to := Vector3.ZERO
@@ -224,10 +225,22 @@ func enter_examine() -> void:
 		_begin_blend(EXAMINE_BLEND)
 		_set_state(EXAMINE)
 
+## Inspect from the current physical eye without the table-focus foot snap.
+func enter_first_person_examine(eye: Transform3D) -> void:
+	if state != EXPLORE:
+		return
+	_read_from_explore = true
+	_focus_xform = eye
+	velocity = Vector3.ZERO
+	_begin_blend(EXAMINE_BLEND)
+	_set_state(EXAMINE)
+
 func leave_examine() -> void:
 	if state == EXAMINE:
 		_begin_blend(0.22)
-		_set_state(TABLE_FOCUS)
+		var resume := EXPLORE if _read_from_explore else TABLE_FOCUS
+		_read_from_explore = false
+		_set_state(resume)
 
 func leave_focus() -> void:
 	if state == EXPLORE:

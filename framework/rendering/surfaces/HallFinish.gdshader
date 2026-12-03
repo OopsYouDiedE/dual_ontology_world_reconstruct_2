@@ -18,8 +18,8 @@ uniform float emission_gain = 0.0;
 uniform float pale_wash = 0.0;
 uniform float vault_fill = 0.0;
 uniform bool shaft_flat = false;
-// Flagstone floor (0 = off): staggered rows of `flag_size` (m) laid in world XZ, dark mortar
-// joints and a few hairline cracks drawn like ink, each stone a little lighter or darker.
+// Staggered stone courses: 0 = off, 1 = floor flags in world XZ, 2 = wall ashlar in XY/ZY.
+// Each block has ink-dark mortar, faint painterly grain and a slight tint variation.
 uniform float flags = 0.0;
 uniform vec2 flag_size = vec2(0.72, 0.56);
 uniform vec4 joint_color : source_color = vec4(0.10, 0.12, 0.17, 1.0);
@@ -132,21 +132,23 @@ void fragment() {
 		float stroke = field(point_world * vec3(8.0,0.65,47.0));
 		tone *= 0.74 + 0.44 * stroke;
 	}
-	if (flags > 0.5 && normal_world.y > 0.7) {
+	bool ashlar = flags > 1.5;
+	if ((ashlar && abs(normal_world.y) < 0.15) || (flags > 0.5 && !ashlar && normal_world.y > 0.7)) {
+		vec2 masonry = ashlar ? vec2(abs(normal_world.x) > 0.5 ? point_world.z : point_world.x, point_world.y) : point_world.xz;
 		// Courses alternate narrow / wide (0.8 x and 1.2 x flag_size.y); within a course about a
 		// third of the joints are left out, so stones run one or two lengths: random ashlar.
 		float period = 2.0 * flag_size.y;
-		float yy = mod(point_world.z, period);
-		float pair = floor(point_world.z / period);
+		float yy = mod(masonry.y, period);
+		float pair = floor(masonry.y / period);
 		float wide = step(0.8 * flag_size.y, yy);
 		float row = pair * 2.0 + wide;
 		float fy = wide > 0.5 ? (yy - 0.8 * flag_size.y) / (1.2 * flag_size.y) : yy / (0.8 * flag_size.y);
-		float qx = point_world.x / flag_size.x + hash(vec3(row, 3.1, 7.7)) * 0.9 + 0.5 * mod(row, 2.0);
+		float qx = masonry.x / flag_size.x + hash(vec3(row, 3.1, 7.7)) * 0.9 + 0.5 * mod(row, 2.0);
 		vec2 q = vec2(qx, row + fy);
 		vec2 cell = floor(q);
 		vec2 f = vec2(fract(qx), fy);
-		vec2 px = max(fwidth(vec2(qx, point_world.z / flag_size.y)), vec2(1e-5));
-		float jw = 0.010 / min(flag_size.x, flag_size.y);
+		vec2 px = max(fwidth(vec2(qx, masonry.y / flag_size.y)), vec2(1e-5));
+		float jw = (ashlar ? 0.006 : 0.010) / min(flag_size.x, flag_size.y);
 		float left_open = step(0.66, hash(vec3(cell.x, row, 5.0)));
 		float right_open = step(0.66, hash(vec3(cell.x + 1.0, row, 5.0)));
 		float dx = min(left_open > 0.5 ? 9.0 : f.x, right_open > 0.5 ? 9.0 : 1.0 - f.x) / px.x;
@@ -158,10 +160,10 @@ void fragment() {
 		tone *= 0.86 + 0.26 * stone;
 		// Hairline cracks: a noise isoline inside about a third of the stones.
 		float crack_on = step(0.64, hash(vec3(cell.yx, 11.0)));
-		float n = field(vec3(point_world.xz * 3.1, stone * 9.0));
+		float n = field(vec3(masonry * 3.1, stone * 9.0));
 		float crack = crack_on * (1.0 - smoothstep(0.0, 1.0, abs(n - 0.5) / max(fwidth(n) * 1.1, 1e-5)))
 			* smoothstep(0.08, 0.2, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
-		tone = mix(tone, joint_color.rgb, clamp(max(joint, crack * 0.85), 0.0, 1.0));
+		tone = mix(tone, joint_color.rgb, clamp(max(joint, crack * (ashlar ? 0.34 : 0.85)), 0.0, 1.0));
 	}
 	ALBEDO = tone;
 	float falloff = 1.0 - smoothstep(2.6, 6.6, point_world.y);

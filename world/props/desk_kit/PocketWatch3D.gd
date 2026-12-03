@@ -3,19 +3,19 @@ class_name PocketWatch3D
 extends DeskProp3D
 ## Hunter-case pocket watch, hero scale (spec v2: drawn at Ø 80 mm so it reads from the shoulder
 ## cam): polished warm-brass case #C89B45 Ø 80 mm with its domed front lid hinged open at IX
-## (110°, standing beside the dial), white porcelain dial with blued-steel hands and baton markers,
-## crystal above the dial, crown and bow at XII, and a 20 cm chain of heavy round links coiled
-## loosely round the case on the desk. Built at the true 50 mm and scaled 1.6× as one body, so
+## (110°, standing beside the dial), white porcelain dial with Roman numerals and a separate blued-steel seconds dial,
+## crystal above the dial, crown and bow at XII, and an interleaved oval-link chain coiled
+## loosely beside the case on the desk. Built at the true 50 mm and scaled 1.6× as one body, so
 ## every proportion stays a real watch's. Lies dial up, XII toward local −Z.
 ## Time runs from `start_time` (03:38 by default) unless `stopped` (rule 08: clocks stop together).
 
 const CASE_R := 0.025
-const CASE_H := 0.013
-const DIAL_R := 0.022
+const CASE_H := 0.0085
+const DIAL_R := 0.0238
 ## Hero scale: the whole watch is drawn 1.6× (Ø 50 → 80 mm).
 const HERO := 1.6
 ## Chain length lying on the desk (m, hero scale).
-const CHAIN_LEN := 0.20
+const CHAIN_LEN := 0.32
 ## The hunter lid stands open this far about its hinge at IX.
 const LID_OPEN_DEG := 110.0
 
@@ -32,6 +32,7 @@ var _hour: Node3D
 var _minute: Node3D
 var _second: Node3D
 var _body: Node3D
+var lid_hinge: Node3D
 
 func _init() -> void:
 	prop_id = "watch"
@@ -69,7 +70,8 @@ func _build() -> void:
 	part(torus(0.0068, 0.0085, 32, 10), brass, Vector3(0, crown.y, -CASE_R - 0.014), Vector3.ZERO, _body)
 	# Hunter lid: a shallow brass dome hinged at IX (−X), open 110°; a hinge knuckle and the lid's
 	# lift spring catch at its free edge.
-	var hinge := gen(Node3D.new(), _body) as Node3D
+	lid_hinge = gen(Node3D.new(), _body) as Node3D
+	var hinge := lid_hinge
 	hinge.name = "LidHinge"
 	hinge.position = Vector3(-CASE_R, CASE_H, 0)
 	hinge.rotation_degrees = Vector3(0, 0, LID_OPEN_DEG)
@@ -82,61 +84,84 @@ func _build() -> void:
 	part(torus(CASE_R * 0.55, CASE_R * 0.6, 32, 4), brass, Vector3(CASE_R, 0.0038, 0), Vector3.ZERO, hinge)
 	part(cyl(0.0016, 0.0016, 0.012, 10), brass, Vector3(-CASE_R, CASE_H, 0), Vector3(90, 0, 0), _body)
 	part(box(Vector3(0.002, 0.0012, 0.003)), brass, Vector3(CASE_R * 2.0 + 0.0008, 0.0008, 0), Vector3.ZERO, hinge)
-	# Railway minute track and quarter batons are one steel surface.
+	# A fine railway track leaves room for the Roman chapter ring and recessed seconds register.
 	var face_y := 0.00894
-	var ticks: Array[Transform3D] = []
-	for i in 60:
-		var a := TAU * i / 60.0
-		var major := i % 5 == 0
-		var tick_size := Vector3(0.00086, 0.00016, 0.0030) if major else Vector3(0.00028, 0.00012, 0.00095)
-		var r := DIAL_R - 0.0011 - tick_size.z * 0.5
-		var xf := Basis(Vector3.UP, -a) * Basis.from_scale(tick_size)
-		ticks.append(Transform3D(xf, Vector3(sin(a) * r, face_y, -cos(a) * r)))
-	part(copies(box(Vector3.ONE), ticks), steel, Vector3.ZERO, Vector3.ZERO, _body, false)
-	var numerals := ["XII", "III", "VI", "IX"]
-	for q in 4:
-		var a := TAU * float(q) / 4.0
-		var r := DIAL_R - 0.0098
-		writing(numerals[q], Vector3(sin(a) * r, face_y + 0.0002, -cos(a) * r), 3.0, 0.012, HORIZONTAL_ALIGNMENT_CENTER, _body, Color("182438"))
-	# Hands (pivot at the centre, pointing −Z at zero).
-	_hour = _hand(0.0125, 0.0017, face_y + 0.0004, steel)
-	_minute = _hand(0.0185, 0.0012, face_y + 0.0007, steel)
-	_second = _hand(0.0205, 0.0005, face_y + 0.00094, toon("stamp"))
-	part(cyl(0.0012, 0.0012, 0.0014, 12), steel, Vector3(0, face_y + 0.0008, 0), Vector3.ZERO, _body)
-	# Oval interleaved links share a mesh and material; their origins follow the chain arc.
-	chain = gen(Node3D.new()) as Node3D
-	chain.name = "WatchChain"
-	var link_mat := toon("brass_chain")
-	var link_mesh := copies(torus(0.0042, 0.0068, 16, 8),
-		[Transform3D(Basis.from_scale(Vector3(0.60, 1, 1.16)), Vector3.ZERO)])
-	var r0 := (CASE_R + 0.014) * HERO + 0.012
-	var a := 0.0
-	var pitch := 0.0106
-	var n := roundi(CHAIN_LEN / pitch)
-	var p := Vector3.ZERO
-	var frame := Basis.IDENTITY
-	for i in n:
-		var r := r0 + 0.030 * float(i) / (n - 1)
-		var tangent := Vector3(cos(a), 0, sin(a))
-		p = Vector3(sin(a) * r, 0.0, -cos(a) * r)
-		var roll := deg_to_rad(56.0) if i % 2 == 0 else 0.0
-		frame = Basis(Vector3.UP.cross(tangent), Vector3.UP, tangent) * Basis(Vector3.BACK, roll)
-		p.y = 0.0040 if i % 2 == 0 else 0.0017
-		var link := part(link_mesh, link_mat, p, Vector3.ZERO, chain, false)
-		link.basis = frame
-		a += pitch / (r + 0.015 / (n - 1))
-	var bar := part(cyl(0.0019, 0.0019, 0.024, 12), link_mat,
-		Vector3(p.x, 0.002, p.z) + frame.z * 0.010, Vector3.ZERO, chain, false)
-	bar.basis = Basis(Vector3.UP.cross(frame.z), Vector3.UP, frame.z) * Basis(Vector3.BACK, PI * 0.5)
+	var ink := toon("ink")
+	ink.set_shader_parameter("albedo", Color("26374a"))
+	var track_r := DIAL_R - 0.001
+	for r in [track_r - 0.00165, track_r]:
+		part(torus(r - 0.00010, r, 80, 4), ink, Vector3(0, face_y, 0), Vector3.ZERO, _body, false)
+	_dial_ticks(60, track_r - 0.00008, Vector3(0, face_y, 0), 0.00012, 0.00145, ink)
+	var numerals := ["XII", "I", "II", "III", "IV", "V", "", "VII", "VIII", "IX", "X", "XI"]
+	for i in numerals.size():
+		if numerals[i].is_empty(): # The seconds register occupies VI.
+			continue
+		var a := TAU * i / 12.0
+		var r := track_r - 0.004
+		var glyph := writing(numerals[i], Vector3(sin(a) * r, face_y + 0.0002, -cos(a) * r),
+			4.1, 0.009, HORIZONTAL_ALIGNMENT_CENTER, _body, Color("192537"))
+		glyph.font = ThemeDB.fallback_font
+		glyph.basis = Basis(Vector3.UP, -a) * glyph.basis
+	var seconds_center := Vector3(0, face_y, 0.0125)
+	var seconds_r := 0.0052
+	part(cyl(seconds_r, seconds_r, 0.00015, 40), toon("porcelain"), seconds_center, Vector3.ZERO, _body, false)
+	part(torus(seconds_r - 0.00017, seconds_r, 40, 5), ink, seconds_center + Vector3.UP * 0.00018, Vector3.ZERO, _body, false)
+	_dial_ticks(24, seconds_r - 0.00028, seconds_center + Vector3.UP * 0.00018, 0.000115, 0.0006, ink)
+	# The blue hands are two main arbors and a separate short seconds arbor at six.
+	_hour = _hand(0.0108, 0.0022, Vector3(0, face_y + 0.0004, 0), steel)
+	_minute = _hand(0.0165, 0.00165, Vector3(0, face_y + 0.0007, 0), steel)
+	_second = _hand(0.00412, 0.00059, seconds_center + Vector3.UP * 0.00049, steel)
+	part(cyl(0.0014, 0.0014, 0.0012, 14), steel, Vector3(0, face_y + 0.00065, 0), Vector3.ZERO, _body, false)
+	part(cyl(0.0006, 0.0006, 0.0006, 12), steel, seconds_center + Vector3.UP * 0.00043, Vector3.ZERO, _body, false)
+	_build_chain(toon("brass_chain"))
 	# Nothing here casts a shadow (a 21 mm case this close to the lamp shows point-shadow acne
 	# on the desk); a soft contact decal seats the case instead.
 	_no_shadows(self)
 	contact_shadow(Vector2(CASE_R * 3.2 * HERO, CASE_R * 2.0 * HERO + 0.03), 0.55)
 	_update_hands()
 
-func _hand(length: float, width: float, y: float, mat: Material) -> Node3D:
+func _dial_ticks(count: int, radius: float, center: Vector3, width: float, length: float, mat: Material) -> void:
+	var marks: Array[Transform3D] = []
+	for i in count:
+		var angle := TAU * float(i) / count
+		var major := i % maxi(1, count / 12) == 0
+		var size := Vector3(width * (1.95 if major else 1.0), 0.000085, length * (1.0 if major else 0.62))
+		var r := radius - size.z * 0.5
+		marks.append(Transform3D(Basis(Vector3.UP, -angle) * Basis.from_scale(size),
+			center + Vector3(sin(angle) * r, 0, -cos(angle) * r)))
+	part(copies(box(Vector3.ONE), marks), mat, Vector3.ZERO, Vector3.ZERO, _body, false)
+
+func _build_chain(mat: Material) -> void:
+	chain = gen(Node3D.new()) as Node3D
+	chain.name = "WatchChain"
+	# Start inside the watch bow, then turn through a spiral with 13 mm between runs.
+	var start := Vector3(0, 0, -(CASE_R + 0.014) * HERO)
+	var coil_center := start + Vector3(0, 0, -0.048)
+	var angle := 0.0
+	var travelled := 0.0
+	var pitch := 0.0066
+	var link_mesh := copies(torus(0.0028, 0.0049, 16, 8),
+		[Transform3D(Basis.from_scale(Vector3(0.67, 1, 1.19)), Vector3.ZERO)])
+	var links: Array[Transform3D] = []
+	while travelled < CHAIN_LEN:
+		var r := maxf(0.010, 0.048 - 0.013 * angle / TAU)
+		var radial := Vector3(sin(angle), 0, cos(angle))
+		var tangent := (Vector3(cos(angle), 0, -sin(angle)) * r - radial * (0.013 / TAU)).normalized()
+		var p := coil_center + radial * r
+		var rolled := links.size() % 2 == 0
+		p.y = 0.0037 if rolled else 0.00145
+		var frame := Basis(Vector3.UP.cross(tangent), Vector3.UP, tangent) * Basis(Vector3.BACK, deg_to_rad(64.0 if rolled else 5.0))
+		links.append(Transform3D(frame, p))
+		angle += pitch / r
+		travelled += pitch
+	part(copies(link_mesh, links), mat, Vector3.ZERO, Vector3.ZERO, chain, false)
+	var end := links[-1]
+	var swivel := part(torus(0.0019, 0.0034, 16, 6), mat, end.origin + end.basis.z * pitch * 0.8, Vector3.ZERO, chain, false)
+	swivel.basis = end.basis
+
+func _hand(length: float, width: float, origin: Vector3, mat: Material) -> Node3D:
 	var pivot := gen(Node3D.new(), _body) as Node3D
-	pivot.position = Vector3(0, y, 0)
+	pivot.position = origin
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var edge := PackedVector3Array([Vector3(0, 0, -length), Vector3(width * 0.5, 0, -length * 0.62),

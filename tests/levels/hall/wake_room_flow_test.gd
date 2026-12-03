@@ -22,6 +22,45 @@ func _walk(action: StringName, frames: int) -> void:
 	Input.action_release(action)
 	await _frames(7)
 
+func _send_key(code: Key) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = true
+	current_scene.get_node("WakeRoom/Level")._input(event)
+
+## Check that each sculpted grip covers both sides of the edge, then sample every
+## triangle edge across the paper's ±1 mm seated contact envelope through the raise.
+func _grip_clearance(note: DeskNote3D) -> bool:
+	var half := DeskNote3D.SIZE * 0.5
+	for hand: String in ["LeftGrip", "RightGrip"]:
+		var grip := note.get_node("ExamineHands/" + hand) as Node3D
+		var skin := grip.get_child(0, true) as MeshInstance3D
+		var data := skin.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+		var ids: PackedInt32Array = data[Mesh.ARRAY_INDEX]
+		for reach: float in [0.28, 0.45, 0.60, 0.75, 1.0]:
+			note.set_grip_reach(reach)
+			var front := false
+			var back := false
+			for vertex in verts:
+				var p: Vector3 = grip.transform * vertex
+				if absf(p.x) <= half.x - 0.004 and absf(p.z) < half.y:
+					front = front or p.y > 0.003
+					back = back or p.y < -0.003
+			if reach == 1.0 and (not front or not back):
+				return false
+			for t in range(0, ids.size(), 3):
+				for edge in 3:
+					var a := grip.transform * verts[ids[t + edge]]
+					var b := grip.transform * verts[ids[t + (edge + 1) % 3]]
+					for y: float in [-0.001, 0.0, 0.0005, 0.001, 0.0015, 0.002, 0.0025]:
+						if (a.y < y) == (b.y < y):
+							continue
+						var p := a.lerp(b, (y - a.y) / (b.y - a.y))
+						if absf(p.x) < half.x and absf(p.z) < half.y:
+							return false
+	return true
+
 func _run() -> void:
 	var game = Run.instantiate()
 	root.add_child(game)
@@ -33,6 +72,10 @@ func _run() -> void:
 		quit(1)
 		return
 	_check(level.audit_report.ok and is_instance_valid(level.runtime), "Manifest passes unified runtime audit")
+	if not level.audit_report.ok or not is_instance_valid(level.runtime):
+		game.free()
+		quit(1)
+		return
 	_check(level.get_parent().walls().size() >= 10 and level.get_parent().floors().size() >= 3, "Authored ArchBuilder shell covers all three spaces")
 	_check(level._kit.letter is DeskNote3D, "Welcome message is an unfolded, printed sheet")
 	_check(level.story.state.fired.has("opening_hint_move"), "W hint appears after waking")
@@ -40,8 +83,24 @@ func _run() -> void:
 	_check(level.story.state.fired.has("opening_hint_look") and level.story.state.fired.has("opening_hint_interact"), "Look and interaction hints follow movement to the desk")
 	level._on_level_action("try_door", {})
 	_check(not level._door.is_open and level.story.state.fired.has("opening_exit_missing_kit"), "Closed door responds with a missing-kit thought")
-	for id in ["letter", "lamp"]:
-		level._on_level_action("take_" + id, {})
+	level._on_level_action("take_letter", {})
+	await _frames(33)
+	_check(level.player.is_first_person() and level.player.state == level.player.EXAMINE and level._reading.get_node("ExamineHands").visible,
+		"E lifts the note into the player's first-person two-handed view")
+	_check(_grip_clearance(level._reading), "Both thumbs cover the upper margins and the supporting fingers sit under the paper with no grip intersections")
+	_check(not level.story.get_var("opening.letter_held") and not level.runtime.is_interaction_active(), "Only reading controls are active until the note is kept or returned")
+	var paper_before: Transform3D = level._reading.global_transform
+	level.player.look(Vector2(35, -7))
+	await _frames(3)
+	_check(not paper_before.basis.is_equal_approx(level._reading.global_basis), "Mouse turns the actual sheet and its hand grips together")
+	_send_key(KEY_ESCAPE)
+	await _frames(26)
+	_check(level._reading == null and level._kit.letter.is_home() and not level.story.get_var("opening.letter_held"), "Esc returns the same sheet to its place without registering pickup")
+	level._on_level_action("take_letter", {})
+	await _frames(33)
+	_send_key(KEY_E)
+	_check(level._kit.letter.taken and level.player.state == level.player.EXPLORE, "A second E keeps the sheet and restores exploration")
+	level._on_level_action("take_lamp", {})
 	level._on_level_action("try_door", {})
 	_check(not level._door.is_open and level.story.state.fired.has("opening_exit_missing_watch"), "The thought names the sole missing item")
 	level._on_level_action("take_watch", {})

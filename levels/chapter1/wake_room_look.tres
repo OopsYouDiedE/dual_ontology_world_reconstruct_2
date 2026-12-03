@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AcademyLook" format=3]
+
+[ext_resource type="Script" path="res://framework/rendering/AcademyLook.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+ramp_smoothness = 0.066
+shadow_tint = Color(0.1059, 0.173, 0.2902, 1)
+shadow_floor = 0.061
+specular_hard_cut = 0.41
+outline_strength = 0.61
+outline_color = Color(0.075, 0.11, 0.16, 1)
+outline_grazing_gain = 1.62
+outline_polish_suppress = 0.82
+outline_fine_detail_mm = 2.2
+wpa_band_weight = 0.27
+deco_radial_vignette = 0.11
+ambient_color = Color(0.118, 0.190, 0.286, 1)
+ambient_energy = 0.55
+ambient_floor = 0.10
+exposure = 1.12
+glow_threshold = 1.15
+glow_intensity = 0.30
+sdfgi_energy = 0.42

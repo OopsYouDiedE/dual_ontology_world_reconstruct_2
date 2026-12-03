@@ -62,21 +62,25 @@ static func toon(key: String, unique := true) -> ShaderMaterial:
 		_cache[key] = m
 	return m
 
-## Warm blown glass of the lantern chimney (doc: alpha 0.24–0.32, rim 0.55–0.70, emission floor 0.35).
-static func chimney_glass() -> StandardMaterial3D:
-	var g := StandardMaterial3D.new()
-	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	g.albedo_color = Color(1.0, 0.94, 0.83, 0.28)
-	g.roughness = 0.13
-	g.metallic_specular = 0.7
-	g.rim_enabled = true
-	g.rim = 0.62
-	g.rim_tint = 0.6
-	g.emission_enabled = true
-	g.emission = Color("ffb85c")
-	g.emission_energy_multiplier = 0.35
-	g.cull_mode = BaseMaterial3D.CULL_DISABLED
-	return g
+## Warm blown glass of the lantern chimney: Fresnel radial amber rim, clear center for the flame.
+static func chimney_glass() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_back, unshaded;
+uniform vec4 tint : source_color = vec4(1.0, 0.72, 0.34, 1.0);
+uniform float glow_energy = 0.55;
+void fragment() {
+	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
+	float fresnel = pow(1.0 - ndv, 2.4);
+	float smoke = smoothstep(0.65, 1.0, UV.y);
+	vec3 col = mix(tint.rgb, vec3(0.22, 0.16, 0.12), smoke * 0.25);
+	ALBEDO = col * (0.45 + glow_energy * 0.75);
+	ALPHA = clamp(0.10 + fresnel * 0.62, 0.08, 0.75);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	return m
 
 ## Watch crystal: almost invisible, only a thin glint (sits 1.5 mm above the dial).
 static func crystal_glass() -> StandardMaterial3D:
@@ -91,7 +95,9 @@ static func crystal_glass() -> StandardMaterial3D:
 static func flame(color: Color, energy: float) -> StandardMaterial3D:
 	var f := StandardMaterial3D.new()
 	f.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	f.albedo_color = color
+	f.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	f.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	f.albedo_color = Color(0.0, 0.0, 0.0, 0.96)
 	f.emission_enabled = true
 	f.emission = color
 	f.emission_energy_multiplier = energy

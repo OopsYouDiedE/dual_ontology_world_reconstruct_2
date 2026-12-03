@@ -112,49 +112,139 @@ static func gen_high_back_chair(label: String, mats: Dictionary, width: float = 
 	Geo.gen_beam(label + "_CrestR", [0.12, by + 0.04, back_top + 0.06], [0.0, by + 0.04, back_top + 0.12], 0.03, 0.03, mats.wood, root, 0.004)
 	return root
 
-## A short stack of cloth- and leather-bound hardbacks, one lying across the others.
+## Three near-aligned leather volumes: separate boards, a rounded banded spine and inset leaves.
 static func gen_book_stack(label: String, mats: Dictionary, count: int = 3, seed: int = 3, parent = null):
 	var root = _root(label, "book_stack", {"count": count}, parent)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed
 	var z := 0.0
-	for i in maxi(1, count):
-		var w := rng.randf_range(0.17, 0.24)
-		var d := rng.randf_range(0.12, 0.16)
-		var t := rng.randf_range(0.028, 0.045)
-		var yaw := rng.randf_range(-0.25, 0.25) + (0.0 if i < count - 1 else rng.randf_range(0.5, 0.9))
-		var book = Geo.gen_group("%s_Volume%d" % [label, i], [rng.randf_range(-0.01, 0.01), rng.randf_range(-0.01, 0.01), z], yaw, root)
-		Geo.gen_box("%s_BookCover%d" % [label, i], [0, 0, t * 0.5], [w, d, t], mats.book_red if i % 3 == 0 else mats.book_blue if i % 3 == 1 else mats.wood_dark, 0.004, book)
-		Geo.gen_box("%s_PaperBlock%d" % [label, i], [0.006, -0.004, t * 0.5], [w - 0.008, d - 0.006, t - 0.006], mats.cream, 0.001, book)
+	var volume_count := maxi(count, 1)
+	var bindings := ["Oxblood", "Tan", "Dark"]
+	var leathers := [mats.book_red, mats.wood_light, mats.wood_dark]
+	for i in volume_count:
+		var w := maxf(0.116, 0.238 - i * 0.012) + rng.randf_range(-0.003, 0.003)
+		var d := maxf(0.108, 0.176 - i * 0.009) + rng.randf_range(-0.003, 0.003)
+		var t := rng.randf_range(0.033, 0.042)
+		var finish: int = i % bindings.size()
+		var binding: String = "%s_Binding%s" % [label, bindings[finish]]
+		var leather: Material = leathers[finish]
+		var book = Geo.gen_group("%s_Volume%d" % [label, i], [rng.randf_range(-0.007, 0.007), rng.randf_range(-0.006, 0.006), z], rng.randf_range(-0.08, 0.08), root)
+		var board := 0.0035
+		for cover_z in [board * 0.5, t - board * 0.5]:
+			Geo.gen_box(binding + "_Board", [0, 0.001, cover_z], [w, d - 0.002, board], leather, 0.0013, book)
+		Geo.gen_box(label + "_PaperBlock", [0, 0.002, t * 0.5], [w - 0.008, d - 0.008, t - 2.0 * board], mats.cream, 0.001, book)
+		var spine_y := -d * 0.5 + 0.002
+		_book_spine(binding + "_Spine", -w * 0.5, w * 0.5, spine_y, t, 0.006, leather, book)
+		for x_frac in [-0.39, -0.21, 0.28, 0.39]:
+			var x: float = w * x_frac
+			_book_spine(binding + "_Band", x - 0.0018, x + 0.0018, spine_y, t, 0.00725, leather, book)
+		_book_spine(label + "_BindingStamp", -w * 0.135, w * 0.09, spine_y, t * 0.61, 0.0065, mats.gold, book, t * 0.195)
+		_book_leaves(label + "_PaperEdges", w - 0.008, d - 0.008, board, t - board, mats, book)
+		if i == volume_count - 1:
+			Geo.gen_box(label + "_BindingStamp", [0, d * 0.09, t + 0.00014], [w * 0.34, d * 0.24, 0.00035], mats.gold, 0.00005, book)
 		z += t
 	return root
 
-## A stoneware inkwell with a brass collar and a goose quill standing in it.
-static func gen_inkwell_quill(label: String, mats: Dictionary, parent = null):
-	var root = _root(label, "inkwell_quill", {"height": 0.24}, parent)
-	Geo.gen_lathe(label + "_Inkwell", [[0.0, 0.0], [0.034, 0.0], [0.038, 0.012], [0.036, 0.034], [0.024, 0.046], [0.0, 0.046]], 14, mats.wood_dark, root, [0, 0, 0])
-	Geo.gen_lathe(label + "_BrassCollar", [[0.0, 0.044], [0.016, 0.044], [0.016, 0.056], [0.0, 0.056]], 12, mats.gold, root, [0, 0, 0])
-	# The quill leans back out of the well: a thin shaft and a tapered vane on both sides.
-	var a := Vector3(0.0, 0.0, 0.03)
-	var b := Vector3(0.05, 0.07, 0.25)
-	Geo.gen_beam(label + "_QuillShaftLinen", [a.x, a.y, a.z], [b.x, b.y, b.z], 0.004, 0.004, mats.cream, root, 0.001)
-	var axis := (b - a).normalized()
-	var side := axis.cross(Vector3(0, 0, 1)).normalized()
-	var verts: Array = []
-	var steps := 8
-	for i in steps + 1:
-		var t := float(i) / float(steps)
-		var p := a.lerp(b, 0.28 + 0.72 * t)
-		var w := 0.022 * sin(PI * clampf(t * 1.1, 0.0, 1.0)) + 0.002
-		verts.append([p.x - side.x * w, p.y - side.y * w, p.z - side.z * w])
-		verts.append([p.x + side.x * w * 0.6, p.y + side.y * w * 0.6, p.z + side.z * w * 0.6])
+static func _book_spine(label: String, left: float, right: float, y: float, height: float,
+		curve: float, mat: Material, parent: Dictionary, z := 0.0) -> void:
+	var points: Array = []
 	var faces: Array = []
-	for i in steps:
-		var k := i * 2
-		faces.append([k, k + 2, k + 3, k + 1])
-		faces.append([k + 1, k + 3, k + 2, k])
-	Geo.gen_mesh(label + "_QuillVaneLinen", verts, faces, mats.cream, root)
+	const STEPS := 9
+	for i in STEPS:
+		var t := float(i) / (STEPS - 1)
+		var rounded_y := y - curve * sin(PI * t)
+		points.append([left, rounded_y, z + height * t])
+		points.append([right, rounded_y, z + height * t])
+		if i > 0:
+			var k := i * 2
+			faces.append([k - 2, k - 1, k + 1, k])
+	Geo.gen_mesh(label, points, faces, mat, parent)
+
+static func _book_leaves(label: String, w: float, d: float, z_min: float, z_max: float, mats: Dictionary, parent: Dictionary) -> void:
+	var points: Array = []
+	var faces: Array = []
+	var x := w * 0.5 + 0.00015
+	var y := d * 0.5 + 0.00215
+	var paper_edge: Material = Geo.gen_solid_material("StudyPageLines", mats.cream.albedo_color.darkened(0.32), 0.86)
+	for i in range(1, 13):
+		var bottom := lerpf(z_min + 0.001, z_max - 0.001, float(i) / 13.0)
+		var top := bottom + (0.00022 if i % 4 == 0 else 0.000125)
+		var k := points.size()
+		points.append_array([[x, y, bottom], [-x, y, bottom], [-x, y, top], [x, y, top],
+			[x, -y + 0.005, bottom], [x, -y + 0.005, top], [-x, -y + 0.005, bottom], [-x, -y + 0.005, top]])
+		faces.append_array([[k, k + 1, k + 2, k + 3], [k + 4, k, k + 3, k + 5], [k + 1, k + 6, k + 7, k + 2]])
+	Geo.gen_mesh(label, points, faces, paper_edge, parent)
+
+## Beveled blue-gray glass with inset ink, a hollow lip and a visibly asymmetric goose feather.
+static func gen_inkwell_quill(label: String, mats: Dictionary, parent = null):
+	var root = _root(label, "inkwell_quill", {"height": 0.25}, parent)
+	var glass: StandardMaterial3D = Geo.gen_solid_material("StudyBlueGrayGlass", "#88a4bd", 0.18, 0.11, 0, true)
+	glass.albedo_color.a = 0.43
+	glass.clearcoat_enabled = true
+	glass.clearcoat = 0.65
+	glass.clearcoat_roughness = 0.11
+	var lip: StandardMaterial3D = glass.duplicate()
+	lip.albedo_color.a = 0.82
+	var ink: Material = Geo.gen_solid_material("StudyBlueBlackInk", "#1a2635", 0.23)
+	var bottle := _inkwell_facets(label + "_GlassBody", [[0.033, 0.008, 0.0], [0.037, 0.008, 0.004],
+		[0.034, 0.007, 0.039], [0.025, 0.007, 0.052], [0.013, 0.004, 0.056]], glass, root)
+	bottle.casts_shadow = false
+	_inkwell_facets(label + "_GlassInk", [[0.030, 0.007, 0.005], [0.029, 0.006, 0.032], [0.025, 0.006, 0.038]], ink, root, true)
+	# Return the glass profile inside itself, leaving a real open mouth above the liquid.
+	Geo.gen_lathe(label + "_GlassLip", [[0, 0.051], [0.015, 0.051], [0.016, 0.054], [0.016, 0.060],
+		[0.019, 0.061], [0.019, 0.065], [0.017, 0.067], [0.012, 0.067], [0.011, 0.064],
+		[0.011, 0.053], [0, 0.053]], 36, lip, root).casts_shadow = false
+	var a := Vector3(0.000, 0.000, 0.047)
+	var b := Vector3(0.082, 0.026, 0.248)
+	var axis := (b - a).normalized()
+	var side := axis.cross(Vector3(0, 1, 0)).normalized()
+	var rise := side.cross(axis).normalized()
+	var feather_light: Material = Geo.gen_solid_material("StudyFeatherIvory", "#ece4d2", 0.81)
+	var feather_shade: Material = Geo.gen_solid_material("StudyFeatherGray", "#bfbbb0", 0.88)
+	var shaft: Material = Geo.gen_solid_material("StudyQuillKeratin", "#a69a85", 0.58)
+	var rachis := func(t: float) -> Vector3: return a.lerp(b, t) - side * (0.021 * sin(PI * t))
+	for i in 12:
+		var t0 := float(i) / 12.0
+		var t1 := float(i + 1) / 12.0
+		var r := lerpf(0.0030, 0.00050, t0)
+		Geo.gen_beam("%s_QuillDetailShaft%02d" % [label, i], rachis.call(t0), rachis.call(t1), r, r, shaft, root, r * 0.24)
+	for wing in [-1.0, 1.0]:
+		var verts: Array = []
+		var faces: Array = []
+		for k in 21:
+			var t := float(k) / 20.0
+			var center: Vector3 = rachis.call(lerpf(0.17, 1.0, t))
+			var profile := pow(maxf(0.0, sin(PI * t)), 0.72)
+			var cut := 0.58 if (k in [4, 8, 15] if wing < 0.0 else k in [6, 12]) else 1.0
+			var spread: float = 0.022 * profile * (1.0 if wing < 0.0 else 0.64) * cut
+			verts.append_array([center, center + side * (spread * wing) + axis * (spread * 0.58) + rise * (spread * 0.15)])
+			if k > 0 and k < 20 and k % 2 == 1:
+				var barb: Vector3 = center + (verts[-1] - center) * 0.84 + rise * 0.00021
+				Geo.gen_beam("%s_QuillDetailBarb%d_%d" % [label, int(wing), k], center + rise * 0.00021, barb,
+					0.00021, 0.00021, feather_shade, root, 0.00005)
+			if k > 0:
+				var q := k * 2
+				faces.append_array([[q - 2, q, q + 1, q - 1], [q - 1, q + 1, q, q - 2]])
+		Geo.gen_mesh("%s_QuillDetailVane%d" % [label, int(wing)], verts, faces, feather_light if wing < 0.0 else feather_shade, root)
 	return root
+
+static func _inkwell_facets(label: String, profile: Array, mat: Material, parent: Dictionary, seal_top := false) -> Dictionary:
+	var points: Array = []
+	var faces: Array = [[7, 6, 5, 4, 3, 2, 1, 0]]
+	for section in profile:
+		var r: float = section[0]
+		var q: float = r - section[1]
+		var z: float = section[2]
+		var k := points.size()
+		points.append_array([[q, -r, z], [r, -q, z], [r, q, z], [q, r, z],
+			[-q, r, z], [-r, q, z], [-r, -q, z], [-q, -r, z]])
+		if k > 0:
+			for i in 8:
+				var j := (i + 1) % 8
+				faces.append([k - 8 + i, k - 8 + j, k + j, k + i])
+	if seal_top:
+		faces.append(Array(range(points.size() - 8, points.size())))
+	return Geo.gen_mesh(label, points, faces, mat, parent)
 
 ## A few loose written sheets, fanned, the top one curling.
 static func gen_loose_papers(label: String, mats: Dictionary, count: int = 3, seed: int = 5, parent = null):

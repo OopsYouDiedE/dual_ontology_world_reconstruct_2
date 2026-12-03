@@ -9,16 +9,16 @@ extends DeskProp3D
 
 const PAPER := preload("res://world/props/desk_kit/PaperSheet.gdshader")
 ## Ink texture width in pixels (height follows the sheet's aspect).
-const INK_WIDTH := 1024
+const INK_WIDTH := 1536
 ## Spring of the flex (rad/s natural frequency ≈ 2.2 Hz, damping ratio 0.32): paper, not card.
 const FLEX_W := 13.8
 const FLEX_ZETA := 0.32
 ## Metres of flex per (m/s²) of acceleration through the sheet's face, and per rad/s of turn.
 const FLEX_PER_ACCEL := 0.00055
 const FLEX_PER_TURN := 0.0016
-const FLEX_MAX := 0.012
-## Held between finger and thumb at the side edges, the sheet bows this much (m).
-const HELD_BOW := 0.0028
+const FLEX_MAX := 0.014
+## Held between finger and thumb at the side edges, the sheet stays nearly flat (2 mm bow).
+const HELD_BOW := 0.0020
 
 ## Bow when held and share of the flex: a single leaf takes all of it, a folded letter little.
 @export_range(0.0, 0.01, 0.0001) var held_bow := HELD_BOW
@@ -81,7 +81,7 @@ func ink_texture(size: Vector2, text: String, line_mm: float, margin: Vector2, a
 	box.add_theme_constant_override("margin_bottom", my)
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", Mats.pen_font())
+	l.add_theme_font_override("font", ink_font())
 	# A line is ≈ 1.3 em: font size from the line height in pixels.
 	var line_px := line_mm * px_per_mm
 	l.add_theme_font_size_override("font_size", roundi(line_px / 1.3))
@@ -96,6 +96,9 @@ func ink_texture(size: Vector2, text: String, line_mm: float, margin: Vector2, a
 	sv.add_child(box)
 	gen(sv)
 	return sv.get_texture()
+
+func ink_font() -> Font:
+	return Mats.pen_font()
 
 func set_ink(mat: ShaderMaterial, tex: Texture2D, ink := Color("2a1e17")) -> void:
 	mat.set_shader_parameter("ink_tex", tex)

@@ -21,8 +21,8 @@ const HALE_EXIT := Vector3(7.68, 0, -6.74)
 const HALL_DOOR := Vector3(8.52, 1.13, -5.95)
 const KIT := {
 	"letter": {"label": "Handwritten note", "zh": "手写信纸", "pos": Vector3(0, 0.808, 3.02), "aim": Vector3(0, 0.838, 3.02)},
-	"watch": {"label": "Pocket watch", "zh": "怀表", "pos": Vector3(0.35, 0.809, 2.99), "aim": Vector3(0.35, 0.835, 2.99)},
-	"lamp": {"label": "Lantern", "zh": "提灯", "pos": Vector3(-0.36, 0.808, 2.86), "aim": Vector3(-0.36, 0.97, 2.86)},
+	"watch": {"label": "Pocket watch", "zh": "怀表", "pos": Vector3(0.57, 0.809, 3.00), "aim": Vector3(0.57, 0.835, 3.00)},
+	"lamp": {"label": "Lantern", "zh": "提灯", "pos": Vector3(-0.61, 0.808, 2.89), "aim": Vector3(-0.61, 0.97, 2.89)},
 }
 
 var player: ShoulderPlayer3D
@@ -48,13 +48,21 @@ var _latched_at := -10.0
 var _met_at := -10.0
 var _pickup_sfx: AudioStreamPlayer
 var _latch_sfx: AudioStreamPlayer3D
+var _reading: DeskNote3D
+var _reading_fill: OmniLight3D
+var _read_from := Transform3D.IDENTITY
+var _read_t := 0.0
+var _read_tilt := Vector2.ZERO
+const LIFT_SECONDS := 0.46
+const RETURN_SECONDS := 0.28
+var _returning_note := false
 
 func define_level_manifest() -> Dictionary:
 	var groups: Array = []
 	for id: String in KIT:
 		var item: Dictionary = KIT[id]
-		groups.append(_group(id, item.zh, item.label, item.aim, "读信并收下" if id == "letter" else "收下",
-			"Read and take" if id == "letter" else "Take", "take_" + id))
+		groups.append(_group(id, item.zh, item.label, item.aim, "拿起阅读" if id == "letter" else "收下",
+			"Read note" if id == "letter" else "Take", "take_" + id))
 	groups.append(_group("rest_door", "休息室门", "Rest room door", Vector3(0, 1.18, 0.08), "开门", "Open", "try_door"))
 	var exit := _group("hall_door", "公共大厅", "Public Hall", HALL_DOOR, "走进大厅", "Enter the hall", "enter_hall")
 	exit["unlock_when"] = "hall_available"
@@ -67,12 +75,18 @@ func define_level_manifest() -> Dictionary:
 			"speaker": "霍铎" if cue.by == "hale" else "", "voice_profile": "hale" if cue.by == "hale" else "resident"})
 	return {
 		"level_id": "wake_room", "title": "The Porter's Rest Room",
-		"capabilities": LevelPipeline.capabilities_for("hall", {"render_look": "res://framework/rendering/looks/desk_baseline.tres"}),
+		"capabilities": LevelPipeline.capabilities_for("hall", {"render_look": "res://levels/chapter1/wake_room_look.tres"}),
 		"objects": [
 			{"id": "writing_desk", "kind": "recipe", "catalog_id": "pedestal_desk", "pos": DESK,
-			 "material_preset": "walnut_varnish", "params": {"width": 2.32, "depth": 0.82, "height": 0.80}},
+			 "params": {"width": 2.32, "depth": 0.82, "height": 0.80}},
 			{"id": "porter_bed", "kind": "recipe", "catalog_id": "bed_turned_down", "pos": Vector3(-1.52, 0, 5.0), "yaw": PI},
 			{"id": "bedside_cabinet", "kind": "recipe", "catalog_id": "bedside_cabinet", "pos": Vector3(-0.62, 0, 5.94)},
+			{"id": "porter_shelf_west", "kind": "recipe", "catalog_id": "bookshelf", "pos": Vector3(-1.54, 0, 0.42),
+			 "material_preset": "walnut_varnish", "params": {"width": 1.06, "depth": 0.36, "height": 2.32, "bays": 1, "shelves": 5, "fill": 0.91, "seed": 7}},
+			{"id": "porter_shelf_east", "kind": "recipe", "catalog_id": "bookshelf", "pos": Vector3(1.54, 0, 0.42),
+			 "material_preset": "walnut_varnish", "params": {"width": 1.06, "depth": 0.36, "height": 2.32, "bays": 1, "shelves": 5, "fill": 0.91, "seed": 19}},
+			{"id": "porter_study_chair", "kind": "recipe", "catalog_id": "high_back_chair", "pos": Vector3(0.40, 0, 2.10),
+			 "params": {"width": 0.48, "depth": 0.49, "back_height": 1.20}},
 			{"id": "passage_shelf", "kind": "recipe", "catalog_id": "bookshelf", "pos": Vector3(0.90, 0, -2.55), "yaw": -PI / 2,
 			 "params": {"width": 1.8, "depth": 0.24, "height": 2.05, "bays": 2, "shelves": 4}},
 			{"id": "desk_inkwell", "kind": "recipe", "catalog_id": "inkwell_quill", "pos": DESK + Vector3(0.89, 0.807, -0.21)},
@@ -109,8 +123,8 @@ func _on_level_ready() -> void:
 	var sheet := Note.new()
 	var message := story.book.cue("opening_letter_read")
 	sheet.text_zh = message.text_zh
-	sheet.text_en = message.text_en
-	sheet.line_mm = 8.4
+	sheet.text_en = message.text_en.replace(" — ", "\n\n— ")
+	sheet.line_mm = 10.6
 	_add_kit("letter", sheet, -0.13)
 	_add_kit("watch", Watch.new(), 0.38)
 	_add_kit("lamp", Lantern.new(), -0.19)
@@ -123,8 +137,19 @@ func _on_level_ready() -> void:
 	player.controls = false
 	player.position = WAKE
 	add_child(player)
-	player.set_view(Player.VIEW_FIRST)
 	player.spawn_at(WAKE, 0.0)
+	player.examine_turn.connect(_tilt_note)
+	_reading_fill = OmniLight3D.new()
+	_reading_fill.name = "ReadingFill"
+	_reading_fill.position = Vector3(-0.20, 0.12, 0.07)
+	_reading_fill.light_color = Color("ffdfb2")
+	_reading_fill.light_energy = 0.46
+	_reading_fill.light_specular = 0.0
+	_reading_fill.omni_range = 0.84
+	_reading_fill.omni_attenuation = 0.62
+	_reading_fill.light_cull_mask = DeskProp3D.EXAMINE_LAYER
+	_reading_fill.hide()
+	player.camera.add_child(_reading_fill)
 	_stage_hale()
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -244,6 +269,7 @@ func on_teammate_order(id: String, _ctx: Dictionary) -> void:
 func _process(dt: float) -> void:
 	if not _woke or _leaving:
 		return
+	_update_note(dt)
 	_elapsed += dt
 	story.tick(dt)
 	var feet := player.global_position
@@ -298,9 +324,11 @@ func _update_hale(feet: Vector3, dt: float) -> void:
 		_hale_anim.drive_locomotion(1.55 if _hale_walking else 0.0, dt)
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
-	if not _woke or _leaving:
+	if not _woke or _leaving or _reading != null:
 		return
-	if action_id.begins_with("take_"):
+	if action_id == "take_letter":
+		_begin_note()
+	elif action_id.begins_with("take_"):
 		_take(action_id.trim_prefix("take_"))
 	elif action_id == "try_door" and not _latching and not _door.is_open:
 		story.fire("interact", "opening_exit")
@@ -312,6 +340,72 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		player.controls = false
 		enter_hall.emit({"letter_held": true, "watch_held": true, "lamp_held": true, "hale_met": true,
 			"clock_minutes": story.state.clock_minutes})
+
+func _begin_note() -> void:
+	var note := _kit.get("letter") as DeskNote3D
+	if not is_instance_valid(note) or note.taken:
+		return
+	_reading = note
+	_read_from = note.global_transform
+	_read_t = 0.0
+	_read_tilt = Vector2.ZERO
+	_returning_note = false
+	var eye := player.global_position + Vector3.UP * (Player.EYE_HEIGHT - 0.18)
+	var toward := note.global_position - eye
+	# Keep the eye over the player’s actual feet and lean into the reading pose. Aim above the desk
+	# so the lantern and watch remain in the background of the printed page.
+	var h := Vector3(toward.x, 0.0, toward.z).normalized()
+	if h.is_zero_approx():
+		h = -player.camera.global_basis.z.slide(Vector3.UP).normalized()
+	var gaze := (h + Vector3.DOWN * 0.52).normalized()
+	player.enter_first_person_examine(Transform3D(Basis.looking_at(gaze), eye))
+	_reading.set_contact(false)
+	_reading.set_examine_layer(true)
+	_reading.set_grip_reach(0.0)
+	_reading_fill.show()
+	runtime.refresh_interactions()
+	runtime.toast(R18n.pick("鼠标：轻转信纸    E：收下    Esc：放回", "Mouse: tilt    E: keep note    Esc: put back"), 90.0)
+
+func _tilt_note(relative: Vector2) -> void:
+	if _reading != null and not _returning_note:
+		_read_tilt = (_read_tilt + relative * 0.004).clamp(Vector2(-0.24, -0.18), Vector2(0.24, 0.18))
+
+func _update_note(dt: float) -> void:
+	if _reading == null:
+		return
+	var duration := RETURN_SECONDS if _returning_note else LIFT_SECONDS
+	_read_t = minf(_read_t + dt / duration, 1.0)
+	var k := smoothstep(0.0, 1.0, _read_t)
+	if _returning_note:
+		var home := global_transform * _reading.home
+		_reading.global_transform = _read_from.interpolate_with(home, k)
+		_reading.set_grip_reach(1.0 - k)
+		if _read_t >= 1.0:
+			_finish_note(false)
+		return
+	var eye := player.eye_transform()
+	var face := Basis(Vector3.UP, _read_tilt.x) * Basis(Vector3.RIGHT, _read_tilt.y + PI * 0.5)
+	var held := eye * Transform3D(face, Vector3(0, -0.006, -_reading.examine_distance))
+	_reading.global_transform = _read_from.interpolate_with(held, k)
+	_reading.set_grip_reach(k)
+
+func _finish_note(keep: bool) -> void:
+	var note := _reading
+	_reading = null
+	_returning_note = false
+	_reading_fill.hide()
+	player.leave_examine()
+	runtime.toast("", 0.0)
+	if keep:
+		_take("letter")
+	else:
+		note.put_back()
+	runtime.refresh_interactions()
+
+func _runtime_view() -> Dictionary:
+	var view_data := super._runtime_view()
+	view_data["can_show"] = _reading == null
+	return view_data
 
 func _take(id: String) -> void:
 	var prop := _kit.get(id) as DeskProp3D
@@ -345,6 +439,19 @@ func get_level_camera() -> Camera3D:
 	return player.camera if is_instance_valid(player) else null
 
 func _input(event: InputEvent) -> void:
+	if _reading != null:
+		if event.is_action_pressed("interact"):
+			if _read_t >= 1.0 and not _returning_note:
+				_finish_note(true)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE:
+			if not _returning_note:
+				_returning_note = true
+				_read_from = _reading.global_transform
+				_read_t = 0.0
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -354,6 +461,8 @@ func _input(event: InputEvent) -> void:
 			if is_instance_valid(sheet) and not sheet.taken:
 				var ink := sheet.text_en
 				sheet.text_en = ink  # rebake the paper in the selected locale
+				if _reading == sheet:
+					sheet.set_examine_layer(true)
 			get_viewport().set_input_as_handled()
 			return
 	super._input(event)
@@ -364,5 +473,6 @@ func mcp_observe() -> Dictionary:
 		"player_observation": player.snapshot().merged({"yaw": player.yaw, "pitch": player.pitch}), "held": {"letter": story.get_var("opening.letter_held"),
 		"watch": story.get_var("watch.held"), "lantern": story.get_var("lamp.held")},
 		"door_open": _door.is_open, "door_locked": _door_locked,
+		"reading_note": _reading != null, "note_ready": _reading != null and _read_t >= 1.0 and not _returning_note,
 		"hale_visible": _said_hello, "hale_met": story.get_var("hale.met"),
 		"interaction": dual_ui.get_state_snapshot(), "story_cues": story.state.fired.keys()}

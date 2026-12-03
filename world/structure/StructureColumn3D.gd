@@ -24,6 +24,9 @@ enum Style { ROUND, SQUARE, OCTAGONAL, CLUSTERED }
 	set(v): material_key = v; mesh_changed()
 @export var material: Material:
 	set(v): material = v; mesh_changed()
+## Carved rings and a ring of stone leaves on a clustered pier.
+@export var dressed := false:
+	set(v): dressed = v; mesh_changed()
 @export var collision := true:
 	set(v): collision = v; mesh_changed()
 
@@ -84,6 +87,8 @@ func rebuild() -> void:
 			_part(_solid(radius, shaft_h, 0.96), Vector3(0, bh + shaft_h * 0.5, 0), m, "Shaft")
 	if ch > 0.0:
 		_part(_solid(radius * 1.32, ch, 0.78, true), Vector3(0, height - ch * 0.5, 0), m, "Capital")
+	if dressed and style == Style.CLUSTERED:
+		_dress_cluster(m, bh, ch, shaft_h)
 	if collision:
 		var body := StaticBody3D.new()
 		body.name = "Collision"
@@ -122,3 +127,30 @@ func _part(mesh: Mesh, pos: Vector3, m: Material, part_name: String) -> void:
 	mi.material_override = m
 	mi.position = pos
 	add_child(mi)
+
+## The dressed profiles project only a few centimetres beyond the column's existing plan.
+func _dress_cluster(m: Material, bh: float, ch: float, shaft_h: float) -> void:
+	for i in 4:
+		var angle := TAU * float(i) / 4.0 + PI * 0.25
+		var foot := Vector3(cos(angle), 0, sin(angle)) * radius * 0.62
+		for j in 3:
+			_part(_solid(radius * 0.368, 0.017, 1.0), foot + Vector3.UP * (bh + shaft_h * (j + 1) / 4.0), m, "Bed%d%d" % [i, j])
+		if bh > 0.0:
+			_part(_solid(radius * 0.46, minf(bh, 0.09), 0.87), foot + Vector3.UP * (bh + 0.008), m, "Roll%d" % i)
+		if ch > 0.0:
+			_part(_solid(radius * 0.44, 0.046, 0.90), foot + Vector3.UP * (height - ch), m, "Neck%d" % i)
+	if bh > 0.0:
+		_part(_solid(radius * 1.31, minf(bh, 0.055), 0.92), Vector3.UP * (bh * 0.82), m, "TorusalPlinth")
+	if ch > 0.0:
+		_part(_solid(radius * 1.43, minf(ch, 0.06), 0.92), Vector3.UP * (height - 0.023), m, "Abacus")
+		var leaf := SphereMesh.new()
+		leaf.radius = radius * 0.23
+		leaf.height = ch * 0.68
+		leaf.radial_segments = 8
+		leaf.rings = 4
+		for i in 8:
+			var a := TAU * i / 8.0
+			var dir := Vector3(cos(a), 0, sin(a))
+			_part(leaf, dir * radius * 1.095 + Vector3.UP * (height - ch * 0.56), m, "CapitalLeaf%d" % i)
+			var part := get_child(-1) as Node3D
+			part.rotate(Vector3.UP.cross(dir), 0.30)

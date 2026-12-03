@@ -177,6 +177,11 @@ static func material(preset: String) -> StandardMaterial3D:
 			m.metallic = 0.02
 			m.roughness = 0.6
 			m.metallic_specular = 0.42
+		"leather_umber":
+			m.albedo_color = Color("49342a")
+			m.metallic = 0.02
+			m.roughness = 0.66
+			m.metallic_specular = 0.4
 		"slate_honed":
 			m.albedo_color = Color("1f242b")
 			m.metallic = 0.04
@@ -205,7 +210,7 @@ static func refine_furniture_materials(root: Node, default_preset: String = "wal
 			continue
 		var n := mi.name.to_lower()
 		# Keep emissive lamp glass, glowing shades, and schematics untouched
-		if "shade" in n or "bulb" in n or "flame" in n or "glass" in n or "ember" in n or "paper" in n or "schematic" in n:
+		if "shade" in n or "bulb" in n or "flame" in n or "glass" in n or "ember" in n or "paper" in n or "schematic" in n or "_quilldetail" in n:
 			continue
 		# Living and earthen parts keep the recipe's own colours (leaf greens, soil, terracotta)
 		if "leaves" in n or "soil" in n or "terracotta" in n:
@@ -228,7 +233,16 @@ static func refine_furniture_materials(root: Node, default_preset: String = "wal
 				mi.material_override = tuned
 				continue
 
-		if "candle" in n or "wax" in n:
+		# Match the spine, bands and both boards of each study volume to the same finish.
+		if "_bindingoxblood" in n:
+			mi.material_override = material("leather_oxblood")
+		elif "_bindingtan" in n:
+			mi.material_override = material("leather_tan")
+		elif "_bindingdark" in n:
+			mi.material_override = material("leather_umber")
+		elif "_bindingstamp" in n:
+			mi.material_override = material("brass_antique")
+		elif "candle" in n or "wax" in n:
 			mi.material_override = material("beeswax_candle")
 		elif "brass" in n or "handle" in n or "knob" in n or "hinge" in n or "clasp" in n or "lamp" in n:
 			mi.material_override = material("brass_antique")

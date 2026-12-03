@@ -36,6 +36,9 @@ enum Profile { ROUND, POINTED, SEGMENTAL, FLAT }
 	set(v): fill_to = maxf(0.0, v); mesh_changed()
 @export_range(4, 64) var segments := 20:
 	set(v): segments = maxi(4, v); mesh_changed()
+## Optional radial joints in the arch ring. Leave at zero for continuous rib mouldings.
+@export_range(0.0, 0.06, 0.001) var voussoir_gap := 0.0:
+	set(v): voussoir_gap = maxf(0.0, v); mesh_changed()
 @export var material_key := "rib":
 	set(v): material_key = v; mesh_changed()
 @export var material: Material:
@@ -131,14 +134,23 @@ func rebuild() -> void:
 	var to3 := func(p: Vector2, side: float) -> Vector3:
 		return origin + along * p.x + Vector3.UP * (spring + p.y - base_y) + across * (side * depth * 0.5)
 	for i in segments:
-		var a0: Vector3 = to3.call(inner[i], -1.0); var a1: Vector3 = to3.call(inner[i + 1], -1.0)
-		var b0: Vector3 = to3.call(inner[i], 1.0); var b1: Vector3 = to3.call(inner[i + 1], 1.0)
-		var c0: Vector3 = to3.call(outer[i], -1.0); var c1: Vector3 = to3.call(outer[i + 1], -1.0)
-		var d0: Vector3 = to3.call(outer[i], 1.0); var d1: Vector3 = to3.call(outer[i + 1], 1.0)
+		var t0 := 0.0 if i == 0 else minf(0.18, voussoir_gap * 0.5 / inner[i].distance_to(inner[i + 1]))
+		var t1 := 1.0 if i + 1 == segments else 1.0 - minf(0.18, voussoir_gap * 0.5 / inner[i].distance_to(inner[i + 1]))
+		var i0 := inner[i].lerp(inner[i + 1], t0)
+		var i1 := inner[i].lerp(inner[i + 1], t1)
+		var o0 := outer[i].lerp(outer[i + 1], t0)
+		var o1 := outer[i].lerp(outer[i + 1], t1)
+		var a0: Vector3 = to3.call(i0, -1.0); var a1: Vector3 = to3.call(i1, -1.0)
+		var b0: Vector3 = to3.call(i0, 1.0); var b1: Vector3 = to3.call(i1, 1.0)
+		var c0: Vector3 = to3.call(o0, -1.0); var c1: Vector3 = to3.call(o1, -1.0)
+		var d0: Vector3 = to3.call(o0, 1.0); var d1: Vector3 = to3.call(o1, 1.0)
 		_quad(st, a0, b0, b1, a1)  # intrados (soffit), faces down
 		_quad(st, c1, d1, d0, c0)  # extrados, faces up
 		_quad(st, a1, c1, c0, a0)  # front face
 		_quad(st, b0, d0, d1, b1)  # back face
+		if voussoir_gap > 0.0:
+			_quad(st, a0, c0, d0, b0)
+			_quad(st, b1, d1, c1, a1)
 	if jambs and spring_height > 0.01:
 		var w := band if profile != Profile.FLAT else maxf(band, 0.1)
 		for end in [[-w, 0.0], [length, length + w]]:

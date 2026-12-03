@@ -1,0 +1,979 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_dyjy6"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="2_4ptml"]
+[ext_resource type="Script" path="res://world/structure/StructureAssembly3D.gd" id="3_lrc0x"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralPortalBay.gd" id="4_ntptl"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralKingsGallery.gd" id="5_u6utn"]
+[ext_resource type="Script" path="res://world/building/recipes/Windows/RecipeGothicRoseWindow.gd" id="6_tjatp"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralGrandGallery.gd" id="7_dbrx2"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralBellTower.gd" id="8_ncbqv"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralGrandOrgan.gd" id="9_8dute"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralNaveBay.gd" id="10_u1w56"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralCrossingBay.gd" id="11_jybo4"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralTranseptFacade.gd" id="12_6u283"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralCrossingSpire.gd" id="13_si1f6"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralApseChevet.gd" id="14_swtb4"]
+[ext_resource type="Script" path="res://world/building/recipes/Cathedral/RecipeCathedralFlyingButtress.gd" id="15_iejvo"]
+[ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="16_yopf4"]
+
+[node name="NotreDameCathedralStructure" type="Node3D" unique_id=644029986]
+script = ExtResource("1_dyjy6")
+template_id = "notre_dame_cathedral"
+room_label = "Notre-Dame de Paris"
+
+[node name="Floors" type="Node3D" parent="." unique_id=795404736]
+
+[node name="CathedralFloor" type="Node3D" parent="Floors" unique_id=283071620]
+script = ExtResource("2_4ptml")
+polygon = PackedVector2Array(-67, -24, 54, -24, 54, 24, -67, 24)
+show_grid = false
+
+[node name="WestFacadeAssembly" type="Node3D" parent="." unique_id=23901699]
+script = ExtResource("3_lrc0x")
+bindings = {
+"tower_height": PackedStringArray("NorthBellTower:height", "SouthBellTower:height")
+}
+values = {
+"tower_height": 24.0
+}
+
+[node name="Portal_LastJudgment_Center" type="Node3D" parent="WestFacadeAssembly" unique_id=21977931]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -65.4, 0, 0.61)
+script = ExtResource("4_ntptl")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_portal_bay"
+recipe_parameters = {
+"depth": 3.2,
+"door_height": 5.2,
+"door_width": 4.9,
+"has_gable": false,
+"height": 19.8,
+"orders": 6,
+"span": 12.6
+}
+span = 12.6
+height = 19.8
+depth = 3.2
+orders = 6
+has_gable = false
+door_width = 4.9
+door_height = 5.2
+
+[node name="Portal_Virgin_North" type="Node3D" parent="WestFacadeAssembly" unique_id=314352682]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -65.4, 0, -14.3)
+script = ExtResource("4_ntptl")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_portal_bay"
+recipe_parameters = {
+"depth": 3.0,
+"door_height": 4.6,
+"door_width": 4.0,
+"has_gable": true,
+"height": 19.8,
+"orders": 5,
+"span": 11.6
+}
+span = 11.6
+height = 19.8
+depth = 3.0
+orders = 5
+has_gable = true
+door_width = 4.0
+door_height = 4.6
+
+[node name="Portal_StAnne_South" type="Node3D" parent="WestFacadeAssembly" unique_id=1745651810]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -65.4, 0, 14.9)
+script = ExtResource("4_ntptl")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_portal_bay"
+recipe_parameters = {
+"depth": 3.0,
+"door_height": 4.6,
+"door_width": 3.9,
+"has_gable": false,
+"height": 19.8,
+"orders": 5,
+"span": 11.0
+}
+span = 11.0
+height = 19.8
+depth = 3.0
+orders = 5
+has_gable = false
+door_width = 3.9
+door_height = 4.6
+
+[node name="GalleryOfKings" type="Node3D" parent="WestFacadeAssembly" unique_id=149665454]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -65.6, 20, 0)
+script = ExtResource("5_u6utn")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_kings_gallery"
+recipe_parameters = {
+"depth": 2.6,
+"has_balustrade": true,
+"height": 4.6,
+"statue_count": 28,
+"width": 43.5
+}
+width = 43.5
+height = 4.6
+depth = 2.6
+statue_count = 28
+has_balustrade = true
+
+[node name="WestRoseWindow" type="Node3D" parent="WestFacadeAssembly" unique_id=2039874565]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -66, 26.5, 0.61)
+script = ExtResource("6_tjatp")
+recipe_module = "res://world/building/production/rule/GothicRecipes.gd"
+recipe_function = "gothic_rose_window"
+recipe_parameters = {
+"height": 12.5,
+"radius": 4.8,
+"sill_height": 1.2,
+"spokes": 12,
+"width": 12.0
+}
+width = 12.0
+height = 12.5
+sill_height = 1.2
+radius = 4.8
+spokes = 12
+
+[node name="GrandGallery" type="Node3D" parent="WestFacadeAssembly" unique_id=1479318515]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -65.6, 39.5, 0)
+script = ExtResource("7_dbrx2")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_grand_gallery"
+recipe_parameters = {
+"bay_count": 24,
+"depth": 3.0,
+"has_chimeras": true,
+"height": 5.5,
+"width": 43.5
+}
+width = 43.5
+depth = 3.0
+height = 5.5
+bay_count = 24
+has_chimeras = true
+
+[node name="NorthBellTower" type="Node3D" parent="WestFacadeAssembly" unique_id=7043907]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -61, 45, -14.3)
+script = ExtResource("8_ncbqv")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_bell_tower"
+recipe_parameters = {
+"depth": 11.4,
+"height": 24.0,
+"louver_count": 12,
+"pinnacle_height": 3.2,
+"width": 14.91
+}
+width = 14.91
+depth = 11.4
+height = 24.0
+louver_count = 12
+pinnacle_height = 3.2
+
+[node name="SouthBellTower" type="Node3D" parent="WestFacadeAssembly" unique_id=2094547335]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -61, 45, 14.9)
+script = ExtResource("8_ncbqv")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_bell_tower"
+recipe_parameters = {
+"depth": 11.4,
+"height": 24.0,
+"louver_count": 12,
+"pinnacle_height": 3.2,
+"width": 13.69
+}
+width = 13.69
+depth = 11.4
+height = 24.0
+louver_count = 12
+pinnacle_height = 3.2
+
+[node name="WestGrandOrgan" type="Node3D" parent="WestFacadeAssembly" unique_id=1301950727]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -63.2, 11.5, 0)
+script = ExtResource("9_8dute")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_grand_organ"
+recipe_parameters = {
+"depth": 4.2,
+"height": 13.5,
+"tower_count": 5,
+"width": 10.0
+}
+width = 10.0
+height = 13.5
+depth = 4.2
+tower_count = 5
+
+[node name="NaveAssembly" type="Node3D" parent="." unique_id=1751166212]
+script = ExtResource("3_lrc0x")
+bindings = {
+"vault_height": PackedStringArray("NaveSexpartiteBay_1:vault_height", "NaveSexpartiteBay_2:vault_height", "NaveSexpartiteBay_3:vault_height", "NaveSexpartiteBay_4:vault_height")
+}
+values = {
+"vault_height": 33.0
+}
+
+[node name="NaveSexpartiteBay_1" type="Node3D" parent="NaveAssembly" unique_id=613237850]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 0, 0)
+script = ExtResource("10_u1w56")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_nave_bay"
+recipe_parameters = {
+"aisle_width": 5.9,
+"bay_length": 12.0,
+"include_pews": true,
+"nave_width": 13.0,
+"vault_height": 33.0
+}
+bay_length = 12.0
+nave_width = 13.0
+aisle_width = 5.9
+vault_height = 33.0
+include_pews = true
+
+[node name="NaveSexpartiteBay_2" type="Node3D" parent="NaveAssembly" unique_id=1856327562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37, 0, 0)
+script = ExtResource("10_u1w56")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_nave_bay"
+recipe_parameters = {
+"aisle_width": 5.9,
+"bay_length": 12.0,
+"include_pews": true,
+"nave_width": 13.0,
+"vault_height": 33.0
+}
+bay_length = 12.0
+nave_width = 13.0
+aisle_width = 5.9
+vault_height = 33.0
+include_pews = true
+
+[node name="NaveSexpartiteBay_3" type="Node3D" parent="NaveAssembly" unique_id=899326490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, 0)
+script = ExtResource("10_u1w56")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_nave_bay"
+recipe_parameters = {
+"aisle_width": 5.9,
+"bay_length": 12.0,
+"include_pews": true,
+"nave_width": 13.0,
+"vault_height": 33.0
+}
+bay_length = 12.0
+nave_width = 13.0
+aisle_width = 5.9
+vault_height = 33.0
+include_pews = true
+
+[node name="NaveSexpartiteBay_4" type="Node3D" parent="NaveAssembly" unique_id=736628832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 0)
+script = ExtResource("10_u1w56")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_nave_bay"
+recipe_parameters = {
+"aisle_width": 5.9,
+"bay_length": 12.0,
+"include_pews": true,
+"nave_width": 13.0,
+"vault_height": 33.0
+}
+bay_length = 12.0
+nave_width = 13.0
+aisle_width = 5.9
+vault_height = 33.0
+include_pews = true
+
+[node name="TranseptSpireAssembly" type="Node3D" parent="." unique_id=718111871]
+script = ExtResource("3_lrc0x")
+bindings = {
+"rose_radius": PackedStringArray("SouthTranseptRoseFacade:rose_radius", "NorthTranseptRoseFacade:rose_radius"),
+"spire_height": PackedStringArray("ViolletLeDucSpire:spire_height")
+}
+values = {
+"rose_radius": 6.55,
+"spire_height": 54.0
+}
+
+[node name="CrossingAndHighAltar" type="Node3D" parent="TranseptSpireAssembly" unique_id=1219383057]
+script = ExtResource("11_jybo4")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_crossing_bay"
+recipe_parameters = {
+"include_altar": true,
+"length": 13.0,
+"vault_height": 33.0,
+"width": 14.0
+}
+width = 14.0
+length = 13.0
+vault_height = 33.0
+include_altar = true
+
+[node name="SouthTranseptRoseFacade" type="Node3D" parent="TranseptSpireAssembly" unique_id=1578217975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 23.8)
+script = ExtResource("12_6u283")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_transept_facade"
+recipe_parameters = {
+"gable_height": 11.0,
+"height": 34.0,
+"rose_radius": 6.55,
+"width": 14.5
+}
+width = 14.5
+height = 34.0
+rose_radius = 6.55
+gable_height = 11.0
+
+[node name="NorthTranseptRoseFacade" type="Node3D" parent="TranseptSpireAssembly" unique_id=1115301698]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -23.8)
+script = ExtResource("12_6u283")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_transept_facade"
+recipe_parameters = {
+"gable_height": 11.0,
+"height": 34.0,
+"rose_radius": 6.55,
+"width": 14.5
+}
+width = 14.5
+height = 34.0
+rose_radius = 6.55
+gable_height = 11.0
+
+[node name="ViolletLeDucSpire" type="Node3D" parent="TranseptSpireAssembly" unique_id=1171773808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 42, 0)
+script = ExtResource("13_si1f6")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_crossing_spire"
+recipe_parameters = {
+"base_width": 7.6,
+"include_apostles": true,
+"spire_height": 54.0,
+"stage_count": 2
+}
+base_width = 7.6
+spire_height = 54.0
+stage_count = 2
+include_apostles = true
+
+[node name="ChoirApseButtressAssembly" type="Node3D" parent="." unique_id=113941504]
+script = ExtResource("3_lrc0x")
+
+[node name="ChoirSexpartiteBay_1" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=741342473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
+script = ExtResource("10_u1w56")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_nave_bay"
+recipe_parameters = {
+"aisle_width": 5.9,
+"bay_length": 12.0,
+"include_pews": false,
+"nave_width": 13.0,
+"vault_height": 33.0
+}
+bay_length = 12.0
+nave_width = 13.0
+aisle_width = 5.9
+vault_height = 33.0
+include_pews = false
+
+[node name="ChoirSexpartiteBay_2" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1622794076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 0)
+script = ExtResource("10_u1w56")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_nave_bay"
+recipe_parameters = {
+"aisle_width": 5.9,
+"bay_length": 12.0,
+"include_pews": false,
+"nave_width": 13.0,
+"vault_height": 33.0
+}
+bay_length = 12.0
+nave_width = 13.0
+aisle_width = 5.9
+vault_height = 33.0
+include_pews = false
+
+[node name="ApseChevet" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=754333078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 0)
+script = ExtResource("14_swtb4")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_apse_chevet"
+recipe_parameters = {
+"include_golden_cross": true,
+"inner_radius": 6.5,
+"outer_radius": 23.0,
+"segments": 5,
+"vault_height": 33.0
+}
+inner_radius = 6.5
+outer_radius = 23.0
+vault_height = 33.0
+segments = 5
+include_golden_cross = true
+
+[node name="ChevetButtress_18" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=766674735]
+transform = Transform3D(0.30901697, 0, -0.95105654, 0, 1, 0, 0.95105654, 0, 0.30901697, 33.101315, 0, 6.4671845)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": false,
+"pier_height": 28.0,
+"pinnacle_height": 8.5,
+"span": 15.2,
+"spring_height": 22.0,
+"target_height": 32.0
+}
+span = 15.2
+pier_height = 28.0
+spring_height = 22.0
+target_height = 32.0
+double_tier = false
+pinnacle_height = 8.5
+
+[node name="ChevetButtress_54" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=467457883]
+transform = Transform3D(0.809017, 0, -0.58778524, 0, 1, 0, 0.58778524, 0, 0.809017, 36.501316, 0, 3.9969397)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": false,
+"pier_height": 28.0,
+"pinnacle_height": 8.5,
+"span": 15.2,
+"spring_height": 22.0,
+"target_height": 32.0
+}
+span = 15.2
+pier_height = 28.0
+spring_height = 22.0
+target_height = 32.0
+double_tier = false
+pinnacle_height = 8.5
+
+[node name="ChevetButtress_90" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=212612769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37.8, 0, 0)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": false,
+"pier_height": 28.0,
+"pinnacle_height": 8.5,
+"span": 15.2,
+"spring_height": 22.0,
+"target_height": 32.0
+}
+span = 15.2
+pier_height = 28.0
+spring_height = 22.0
+target_height = 32.0
+double_tier = false
+pinnacle_height = 8.5
+
+[node name="ChevetButtress_126" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=292582060]
+transform = Transform3D(0.809017, 0, 0.58778524, 0, 1, 0, -0.58778524, 0, 0.809017, 36.501316, 0, -3.9969397)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": false,
+"pier_height": 28.0,
+"pinnacle_height": 8.5,
+"span": 15.2,
+"spring_height": 22.0,
+"target_height": 32.0
+}
+span = 15.2
+pier_height = 28.0
+spring_height = 22.0
+target_height = 32.0
+double_tier = false
+pinnacle_height = 8.5
+
+[node name="ChevetButtress_162" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1037379588]
+transform = Transform3D(0.30901697, 0, 0.95105654, 0, 1, 0, -0.95105654, 0, 0.30901697, 33.101315, 0, -6.4671845)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": false,
+"pier_height": 28.0,
+"pinnacle_height": 8.5,
+"span": 15.2,
+"spring_height": 22.0,
+"target_height": 32.0
+}
+span = 15.2
+pier_height = 28.0
+spring_height = 22.0
+target_height = 32.0
+double_tier = false
+pinnacle_height = 8.5
+
+[node name="Buttress_S_51" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1811351663]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -49, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_51" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=121301810]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -49, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_57" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=128434176]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -43, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_57" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=276216321]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -43, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_63" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1134956087]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -37, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_63" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=356440027]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -37, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_69" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1395046830]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -31, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_69" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=2147473008]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -31, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_75" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=403505289]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -25, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_75" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1640112662]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -25, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_81" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=422994683]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -19, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_81" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=435355107]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -19, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_87" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1812126250]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -13, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_87" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=564115198]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -13, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_113" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1323015686]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_113" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=180301805]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 13, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_119" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=754399819]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 19, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_119" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=687137374]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_125" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1368849499]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 25, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_125" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=494756860]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 25, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_S_131" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1404950134]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 31, 0, 6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Buttress_N_131" type="Node3D" parent="ChoirApseButtressAssembly" unique_id=1787528464]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31, 0, -6.8)
+script = ExtResource("15_iejvo")
+recipe_module = "res://world/building/production/rule/CathedralRecipes.gd"
+recipe_function = "cathedral_flying_buttress"
+recipe_parameters = {
+"double_tier": true,
+"pier_height": 28.0,
+"pinnacle_height": 8.0,
+"span": 16.0,
+"spring_height": 21.5,
+"target_height": 31.8
+}
+span = 16.0
+pier_height = 28.0
+spring_height = 21.5
+target_height = 31.8
+double_tier = true
+pinnacle_height = 8.0
+
+[node name="Anchors" type="Node3D" parent="." unique_id=1731814437]
+
+[node name="Anchor_WestEntrance" type="Marker3D" parent="Anchors" unique_id=1303719214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0, 0)
+script = ExtResource("16_yopf4")
+anchor_id = "spawn"
+
+[node name="Anchor_HighAltar" type="Marker3D" parent="Anchors" unique_id=1872312197]
+script = ExtResource("16_yopf4")
+anchor_id = "high_altar"
+
+[node name="Anchor_ApseSanctuary" type="Marker3D" parent="Anchors" unique_id=1260932941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 0)
+script = ExtResource("16_yopf4")
+anchor_id = "apse_sanctuary"

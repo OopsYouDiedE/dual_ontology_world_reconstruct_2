@@ -1,0 +1,566 @@
+[gd_scene format=3]
+
+[sub_resource type="Shader" id="Shader_ummmo"]
+code = "
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.58, 0.51, 0.30);
+uniform vec3 stain_color : source_color = vec3(0.24, 0.21, 0.13);
+uniform float wetness = 0.64;
+uniform float sticky_sheen = 0.0;
+uniform float tile_seam_strength = 0.12;
+
+varying vec3 wpos;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(234.34, 789.21));
+	p += dot(p, p + 34.45);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 3; i++) {
+		v += noise(p) * a;
+		p = p * 2.1 + vec2(5.1, 3.7);
+		a *= 0.5;
+	}
+	return v;
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 p = wpos.xz;
+	// Commercial short-pile office carpet loop weave (anisotropic rib + fine tuft)
+	float rib = sin(p.x * 165.0) * 0.5 + 0.5;
+	float tuft = noise(p * 38.0) * 0.55 + noise(p * 86.0) * 0.45;
+	float weave = mix(tuft, rib, 0.22);
+
+	// Commercial carpet tile grid (0.5m x 0.5m subtle seam)
+	float seam_x = step(0.986, fract(p.x * 2.0));
+	float seam_z = step(0.986, fract(p.y * 2.0));
+	float tile_seam = clamp(seam_x + seam_z, 0.0, 1.0);
+
+	// Damp water-logged patches & traffic wear
+	float patch_n = fbm(p * 0.36 + vec2(1.4, 5.2));
+	float puddle_n = noise(p * 1.25 + vec2(4.2, 1.9));
+	float damp_patch = smoothstep(0.46, 0.76, patch_n * 0.72 + puddle_n * 0.28) * wetness;
+	float wear = smoothstep(0.35, 0.75, noise(p * 0.18 + vec2(9.1, 2.4))) * 0.14;
+
+	vec3 col = base_color * (0.84 + weave * 0.26 - wear);
+	col *= (1.0 - tile_seam * tile_seam_strength);
+	col = mix(col, stain_color, damp_patch * 0.76);
+
+	ALBEDO = col;
+	float wet_rough = clamp(0.95 - damp_patch * (0.44 + sticky_sheen * 0.22), 0.26, 0.96);
+	ROUGHNESS = wet_rough;
+	METALLIC = 0.0;
+	SPECULAR = clamp(0.22 + damp_patch * (0.36 + sticky_sheen * 0.28), 0.18, 0.78);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dmxx4"]
+render_priority = 0
+shader = SubResource("Shader_ummmo")
+shader_parameter/base_color = Color(0.5882353, 0.5176471, 0.28627452, 1)
+shader_parameter/stain_color = Color(0.27058825, 0.23921569, 0.12941177, 1)
+shader_parameter/wetness = 0.72
+shader_parameter/sticky_sheen = 0.15
+shader_parameter/tile_seam_strength = 0.12
+
+[sub_resource type="BoxMesh" id="BoxMesh_p8man"]
+size = Vector3(2, 0.18, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ao5f7"]
+albedo_color = Color(0.30980393, 0.24313726, 0.16078432, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="BoxMesh_ciyxu"]
+size = Vector3(1.98, 0.016, 0.028)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bkpll"]
+size = Vector3(2, 0.36, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0nmyi"]
+size = Vector3(1.98, 0.016, 0.028)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2g588"]
+size = Vector3(2, 0.54, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oj1rh"]
+size = Vector3(1.98, 0.016, 0.028)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3qaj4"]
+size = Vector3(2, 0.72, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hsy2u"]
+size = Vector3(1.98, 0.016, 0.028)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dq48f"]
+size = Vector3(2, 0.9, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2sdrl"]
+size = Vector3(1.98, 0.016, 0.028)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bcerf"]
+size = Vector3(2, 1.08, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tf3fu"]
+size = Vector3(1.98, 0.016, 0.028)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xtimc"]
+size = Vector3(2, 0.18, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rbfyx"]
+size = Vector3(2, 0.36, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hklkl"]
+size = Vector3(2, 0.54, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_na7rx"]
+size = Vector3(2, 0.72, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fka7k"]
+size = Vector3(2, 0.9, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2fr3t"]
+size = Vector3(2, 1.08, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x3hk4"]
+size = Vector3(2, 1.08, 1.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p7jw0"]
+size = Vector3(0.18, 3.2, 3.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pyg4l"]
+size = Vector3(0.18, 3.2, 3.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_w5di7"]
+size = Vector3(2.36, 3.2, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s6prp"]
+size = Vector3(2, 1.08, 1.24)
+
+[sub_resource type="Shader" id="Shader_b0nu7"]
+code = "
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.79, 0.72, 0.40);
+uniform vec3 pattern_color : source_color = vec3(0.64, 0.57, 0.29);
+uniform vec3 stain_tint : source_color = vec3(0.46, 0.41, 0.24);
+uniform float pattern_strength = 0.56;
+uniform float pattern_style = 0.0; // 0 = classic herringbone/arrow, 1 = manila kraft fiber, 2 = blackout rough peel
+uniform float stain_strength = 0.38;
+uniform float damp_bottom = 0.46;
+uniform float seam_strength = 0.14;
+uniform float roughness_base = 0.86;
+uniform float roughness_wet_drop = 0.24;
+uniform float top_shadow_height = 3.20;
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float amp = 0.5;
+	for (int i = 0; i < 3; i++) {
+		v += noise(p) * amp;
+		p = p * 2.03 + vec2(11.3, 7.7);
+		amp *= 0.5;
+	}
+	return v;
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec2 uv = abs(wnrm.x) > abs(wnrm.z) ? vec2(wpos.z, wpos.y) : vec2(wpos.x, wpos.y);
+
+	// Classic DSC00161.jpg mono-yellow vertical stripe + herringbone chevron + dotted diamond motif
+	float col_phase = fract(uv.x * 4.4);
+	float stripe_band = smoothstep(0.04, 0.10, col_phase) * (1.0 - smoothstep(0.40, 0.46, col_phase));
+	float thin_pinstripe = 1.0 - smoothstep(0.0, 0.025, abs(col_phase - 0.72));
+
+	vec2 cell = fract(vec2(uv.x * 4.4, uv.y * 3.8)) - 0.5;
+	float chevron_a = 1.0 - smoothstep(0.028, 0.058, abs(abs(cell.x) * 1.25 - (cell.y + 0.16)));
+	float chevron_b = 1.0 - smoothstep(0.025, 0.052, abs(abs(cell.x) * 1.25 - (cell.y - 0.14)));
+	float diamond = 1.0 - smoothstep(0.11, 0.155, abs(cell.x) + abs(cell.y) * 0.9);
+	float classic_motif = clamp(stripe_band * 0.28 + thin_pinstripe * 0.22 + chevron_a * 0.42 + chevron_b * 0.30 + diamond * 0.36, 0.0, 1.0);
+
+	// Manila kraft paper subtle vertical weave & fiber flecks
+	float kraft_grain = noise(vec2(uv.x * 42.0, uv.y * 8.0)) * 0.55 + noise(uv * 28.0) * 0.45;
+	float manila_motif = clamp((kraft_grain - 0.35) * 0.8 + stripe_band * 0.12, 0.0, 1.0);
+
+	// Blackout rough peeling wallpaper patches
+	float peel_mask = smoothstep(0.56, 0.72, fbm(uv * 1.65 + vec2(4.2, 1.9)));
+	float rough_grain = fbm(uv * 9.5);
+	float blackout_motif = clamp(classic_motif * (1.0 - peel_mask * 0.65) + rough_grain * 0.45, 0.0, 1.0);
+
+	float motif = classic_motif;
+	if (pattern_style > 0.5 && pattern_style < 1.5) {
+		motif = manila_motif;
+	} else if (pattern_style >= 1.5) {
+		motif = blackout_motif;
+	}
+
+	// Wallpaper roll vertical seam every ~0.91m (36 in)
+	float seam_dist = abs(fract(uv.x / 0.91) - 0.5) * 2.0;
+	float seam = 1.0 - smoothstep(0.0, 0.014, seam_dist);
+
+	// Organic damp stains, mildew blotches & rising wicking moisture
+	float n_macro = fbm(uv * 0.95 + vec2(3.1, 1.7));
+	float n_detail = noise(uv * 5.2 + vec2(7.3, 2.9));
+	float paper_tooth = noise(uv * 36.0);
+	float grime = clamp((n_macro * 0.72 + n_detail * 0.28 - 0.40) * 2.15, 0.0, 1.0) * stain_strength;
+	float bottom_damp = (1.0 - smoothstep(0.06, 0.88, max(wpos.y, 0.0))) * damp_bottom * (0.55 + 0.45 * n_detail);
+	float top_shadow = smoothstep(top_shadow_height - 0.55, top_shadow_height + 0.04, wpos.y) * 0.22;
+
+	vec3 col = mix(base_color, pattern_color, motif * pattern_strength);
+	col *= (0.95 + paper_tooth * 0.09);
+	col *= (1.0 - seam * seam_strength);
+
+	float total_stain = clamp(grime + bottom_damp, 0.0, 0.78);
+	col = mix(col, stain_tint, total_stain);
+
+	if (pattern_style >= 1.5) {
+		// Exposed dark rough plaster under peeling blackout paper
+		vec3 raw_plaster = stain_tint * vec3(0.62, 0.60, 0.58) * (0.8 + rough_grain * 0.4);
+		col = mix(col, raw_plaster, peel_mask * 0.68);
+	}
+
+	col *= (1.0 - top_shadow);
+
+	ALBEDO = col;
+	ROUGHNESS = clamp(roughness_base - bottom_damp * roughness_wet_drop + (paper_tooth - 0.5) * 0.08 + (pattern_style >= 1.5 ? peel_mask * 0.12 : 0.0), 0.48, 0.98);
+	METALLIC = 0.0;
+	SPECULAR = clamp(0.18 + bottom_damp * 0.22, 0.12, 0.48);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_axmda"]
+render_priority = 0
+shader = SubResource("Shader_b0nu7")
+shader_parameter/base_color = Color(0.8235294, 0.7607843, 0.40784314, 1)
+shader_parameter/pattern_color = Color(0.654902, 0.58431375, 0.25490198, 1)
+shader_parameter/stain_tint = Color(0.42352942, 0.38039216, 0.19607843, 1)
+shader_parameter/pattern_strength = 0.58
+shader_parameter/pattern_style = 0.0
+shader_parameter/stain_strength = 0.38
+shader_parameter/damp_bottom = 0.46
+shader_parameter/seam_strength = 0.14
+shader_parameter/roughness_base = 0.86
+shader_parameter/roughness_wet_drop = 0.24
+shader_parameter/top_shadow_height = null
+
+[sub_resource type="BoxMesh" id="BoxMesh_qb1s3"]
+size = Vector3(0.18, 3.2, 3.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8qoix"]
+size = Vector3(0.18, 3.2, 3.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hnodg"]
+size = Vector3(2.36, 3.2, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uh43d"]
+size = Vector3(2, 0.11, 0.025)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wlec4"]
+size = Vector3(0.025, 0.11, 1.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_il5w4"]
+size = Vector3(0.025, 0.11, 1.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fpj1k"]
+albedo_color = Color(0.41960785, 0.4, 0.34901962, 1)
+metallic = 0.68
+roughness = 0.38
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sqwod"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 2.422907
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_urs3x"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.1
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxMesh_ngp3h"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t42uf"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6mo42"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m3t6s"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_h02wf"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 2.422907
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_0ormr"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 1.1
+radial_segments = 14
+
+[sub_resource type="BoxMesh" id="BoxMesh_bs4ir"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1ie8n"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l70gl"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tqolq"]
+size = Vector3(0.075, 0.032, 0.032)
+
+[node name="BlindStaircase" type="Node3D" unique_id=1202310914]
+
+[node name="Steps" type="Node3D" parent="." unique_id=1130951306]
+
+[node name="Step_1" type="MeshInstance3D" parent="Steps" unique_id=1072094480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.16)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_p8man")
+
+[node name="StepNosing_1" type="MeshInstance3D" parent="Steps" unique_id=1697897760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.174, -0.012)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_ciyxu")
+
+[node name="Step_2" type="MeshInstance3D" parent="Steps" unique_id=826115088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -0.48)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_bkpll")
+
+[node name="StepNosing_2" type="MeshInstance3D" parent="Steps" unique_id=1781382208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.354, -0.332)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_0nmyi")
+
+[node name="Step_3" type="MeshInstance3D" parent="Steps" unique_id=940139371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, -0.8)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_2g588")
+
+[node name="StepNosing_3" type="MeshInstance3D" parent="Steps" unique_id=438853170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.534, -0.652)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_oj1rh")
+
+[node name="Step_4" type="MeshInstance3D" parent="Steps" unique_id=269406918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -1.12)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_3qaj4")
+
+[node name="StepNosing_4" type="MeshInstance3D" parent="Steps" unique_id=1468217176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.714, -0.972)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_hsy2u")
+
+[node name="Step_5" type="MeshInstance3D" parent="Steps" unique_id=1758659476]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -1.44)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_dq48f")
+
+[node name="StepNosing_5" type="MeshInstance3D" parent="Steps" unique_id=1856708525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.894, -1.292)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_2sdrl")
+
+[node name="Step_6" type="MeshInstance3D" parent="Steps" unique_id=1298663362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -1.76)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_bcerf")
+
+[node name="StepNosing_6" type="MeshInstance3D" parent="Steps" unique_id=160966778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.074, -1.612)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_tf3fu")
+
+[node name="StaircaseCollider" type="StaticBody3D" parent="." unique_id=237041396]
+
+[node name="StepCol_1" type="CollisionShape3D" parent="StaircaseCollider" unique_id=1483731723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -0.16)
+shape = SubResource("BoxShape3D_xtimc")
+
+[node name="StepCol_2" type="CollisionShape3D" parent="StaircaseCollider" unique_id=2017558541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, -0.48)
+shape = SubResource("BoxShape3D_rbfyx")
+
+[node name="StepCol_3" type="CollisionShape3D" parent="StaircaseCollider" unique_id=1102231605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.27, -0.8)
+shape = SubResource("BoxShape3D_hklkl")
+
+[node name="StepCol_4" type="CollisionShape3D" parent="StaircaseCollider" unique_id=1533204073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, -1.12)
+shape = SubResource("BoxShape3D_na7rx")
+
+[node name="StepCol_5" type="CollisionShape3D" parent="StaircaseCollider" unique_id=1675673488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -1.44)
+shape = SubResource("BoxShape3D_fka7k")
+
+[node name="StepCol_6" type="CollisionShape3D" parent="StaircaseCollider" unique_id=2145847904]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -1.76)
+shape = SubResource("BoxShape3D_2fr3t")
+
+[node name="LandingCol" type="CollisionShape3D" parent="StaircaseCollider" unique_id=1752149277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -2.54)
+shape = SubResource("BoxShape3D_x3hk4")
+
+[node name="SideWallLeftCol" type="CollisionShape3D" parent="StaircaseCollider" unique_id=51858633]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.09, 1.6, -1.67)
+shape = SubResource("BoxShape3D_p7jw0")
+
+[node name="SideWallRightCol" type="CollisionShape3D" parent="StaircaseCollider" unique_id=130478602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.09, 1.6, -1.67)
+shape = SubResource("BoxShape3D_pyg4l")
+
+[node name="DeadEndWallCol" type="CollisionShape3D" parent="StaircaseCollider" unique_id=1158240491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.25)
+shape = SubResource("BoxShape3D_w5di7")
+
+[node name="TopLanding" type="MeshInstance3D" parent="." unique_id=1782033447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, -2.54)
+material_override = SubResource("ShaderMaterial_dmxx4")
+mesh = SubResource("BoxMesh_s6prp")
+
+[node name="SideWalls" type="Node3D" parent="." unique_id=1803207109]
+
+[node name="SideWallLeft" type="MeshInstance3D" parent="SideWalls" unique_id=1637935233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.09, 1.6, -1.67)
+material_override = SubResource("ShaderMaterial_axmda")
+mesh = SubResource("BoxMesh_qb1s3")
+
+[node name="SideWallRight" type="MeshInstance3D" parent="SideWalls" unique_id=197366987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.09, 1.6, -1.67)
+material_override = SubResource("ShaderMaterial_axmda")
+mesh = SubResource("BoxMesh_8qoix")
+
+[node name="DeadEndWall" type="MeshInstance3D" parent="SideWalls" unique_id=729727007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -3.25)
+material_override = SubResource("ShaderMaterial_axmda")
+mesh = SubResource("BoxMesh_hnodg")
+
+[node name="BaseboardEnd" type="MeshInstance3D" parent="SideWalls" unique_id=1220432255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.135, -3.148)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_uh43d")
+
+[node name="BaseboardLandingLeft" type="MeshInstance3D" parent="SideWalls" unique_id=722224571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.988, 1.135, -2.54)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_wlec4")
+
+[node name="BaseboardLandingRight" type="MeshInstance3D" parent="SideWalls" unique_id=632909095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.988, 1.135, -2.54)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_il5w4")
+
+[node name="Handrails" type="Node3D" parent="." unique_id=9208273]
+
+[node name="HandrailSlopeLeft" type="MeshInstance3D" parent="Handrails" unique_id=1839455723]
+transform = Transform3D(1, 0, 0, 0, 0.49026126, -0.87157553, 0, 0.87157553, 0.49026126, -0.925, 1.44, -0.96)
+material_override = SubResource("StandardMaterial3D_fpj1k")
+mesh = SubResource("CylinderMesh_sqwod")
+
+[node name="HandrailLandingLeft" type="MeshInstance3D" parent="Handrails" unique_id=548075705]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.925, 1.98, -2.54)
+material_override = SubResource("StandardMaterial3D_fpj1k")
+mesh = SubResource("CylinderMesh_urs3x")
+
+[node name="BracketBottomLeft" type="MeshInstance3D" parent="Handrails" unique_id=664492879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.962, 0.96, -0.18)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_ngp3h")
+
+[node name="BracketMidLeft" type="MeshInstance3D" parent="Handrails" unique_id=60496847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.962, 1.44, -0.96)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_t42uf")
+
+[node name="BracketTopLeft" type="MeshInstance3D" parent="Handrails" unique_id=474597348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.962, 1.98, -2.04)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_6mo42")
+
+[node name="BracketEndLeft" type="MeshInstance3D" parent="Handrails" unique_id=667602338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.962, 1.98, -2.98)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_m3t6s")
+
+[node name="HandrailSlopeRight" type="MeshInstance3D" parent="Handrails" unique_id=927226889]
+transform = Transform3D(1, 0, 0, 0, 0.49026126, -0.87157553, 0, 0.87157553, 0.49026126, 0.925, 1.44, -0.96)
+material_override = SubResource("StandardMaterial3D_fpj1k")
+mesh = SubResource("CylinderMesh_h02wf")
+
+[node name="HandrailLandingRight" type="MeshInstance3D" parent="Handrails" unique_id=1524772950]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0.925, 1.98, -2.54)
+material_override = SubResource("StandardMaterial3D_fpj1k")
+mesh = SubResource("CylinderMesh_0ormr")
+
+[node name="BracketBottomRight" type="MeshInstance3D" parent="Handrails" unique_id=1876785754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.962, 0.96, -0.18)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_bs4ir")
+
+[node name="BracketMidRight" type="MeshInstance3D" parent="Handrails" unique_id=1663092613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.962, 1.44, -0.96)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_1ie8n")
+
+[node name="BracketTopRight" type="MeshInstance3D" parent="Handrails" unique_id=343507073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.962, 1.98, -2.04)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_l70gl")
+
+[node name="BracketEndRight" type="MeshInstance3D" parent="Handrails" unique_id=411573278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.962, 1.98, -2.98)
+material_override = SubResource("StandardMaterial3D_ao5f7")
+mesh = SubResource("BoxMesh_tqolq")

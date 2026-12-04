@@ -1,6 +1,171 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/backrooms/level_0/Level0ThresholdLevel.gd" id="1_level0"]
+[ext_resource type="Script" path="res://levels/backrooms/level_0/Level0ThresholdLevel.gd" id="1_cfp01"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="2_p1k02"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/rooms/room_lobby_hub.tscn" id="3_g1o76"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/rooms/room_archway_hall.tscn" id="4_yvgvl"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/rooms/room_pillar_maze.tscn" id="5_d6dnj"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/rooms/room_blackout_zone.tscn" id="6_6qsbr"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/rooms/room_manila.tscn" id="7_u5aqx"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/rooms/room_red_edge.tscn" id="8_pt7t1"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/parts/electrical_panel.tscn" id="9_01ohc"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_0/parts/blind_staircase.tscn" id="10_t554x"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="11_0k3o8"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="12_2s7g8"]
+[ext_resource type="Script" path="res://levels/backrooms/level_0/Level0ProceduralWing3D.gd" id="13_3athw"]
+[ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="14_f5o62"]
 
-[node name="Level0Threshold" type="Node3D"]
-script = ExtResource("1_level0")
+[sub_resource type="Environment" id="Environment_sfeco"]
+background_mode = 1
+background_color = Color(0.16470589, 0.14509805, 0.07450981, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.84705883, 0.76862746, 0.47843137, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+tonemap_exposure = 1.02
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.45
+glow_strength = 0.85
+glow_bloom = 0.1
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.7882353, 0.72156864, 0.42352942, 1)
+fog_density = 0.012
+adjustment_enabled = true
+adjustment_contrast = 1.08
+adjustment_saturation = 1.04
+
+[node name="Level0Threshold" type="Node3D" unique_id=1376361838]
+script = ExtResource("1_cfp01")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=575485804]
+environment = SubResource("Environment_sfeco")
+
+[node name="ThresholdFillLight" type="DirectionalLight3D" parent="." unique_id=447614990]
+transform = Transform3D(0.9135454, 0.37711966, -0.15236625, 0, 0.37460664, 0.92718387, 0.40673664, -0.84702456, 0.3422202, 0, 0, 0)
+light_color = Color(1, 0.8862745, 0.65882355, 1)
+light_energy = 0.24
+
+[node name="ArchRoot" type="Node3D" parent="." unique_id=1087970829]
+script = ExtResource("2_p1k02")
+template_id = "backrooms_level_0"
+room_label = "Level 0 · Threshold Modular Assembly"
+lot_size = 48
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="RoomLobbyHub" type="Node3D" parent="ArchRoot" unique_id=1411556796 instance=ExtResource("3_g1o76")]
+script = ExtResource("2_p1k02")
+template_id = "backrooms_l0_lobby_hub"
+room_label = "Level 0 Lobby Hub (12x12)"
+lot_size = 12
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="RoomArchwayHall" type="Node3D" parent="ArchRoot" unique_id=11549202 instance=ExtResource("4_yvgvl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
+script = ExtResource("2_p1k02")
+template_id = "backrooms_l0_archway_hall"
+room_label = "Level 0 Arch Variation Hall (10x10)"
+lot_size = 10
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="RoomPillarMaze" type="Node3D" parent="ArchRoot" unique_id=514907484 instance=ExtResource("5_d6dnj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -22)
+script = ExtResource("2_p1k02")
+template_id = "l0_room_pillar_maze"
+room_label = "Level 0 · Pillar Maze (12x12)"
+lot_size = 12
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="RoomBlackoutZone" type="Node3D" parent="ArchRoot" unique_id=585470325 instance=ExtResource("6_6qsbr")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11, 0, -22)
+script = ExtResource("2_p1k02")
+template_id = "l0_room_blackout_zone"
+room_label = "Level 0 · Blackout Zone (10x10)"
+lot_size = 10
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="RoomManila" type="Node3D" parent="ArchRoot" unique_id=1717980265 instance=ExtResource("7_u5aqx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, -22)
+script = ExtResource("2_p1k02")
+template_id = "backrooms_level0_manila"
+room_label = "Manila Room"
+lot_size = 8
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="RoomRedEdge" type="Node3D" parent="ArchRoot" unique_id=456623261 instance=ExtResource("8_pt7t1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -33)
+script = ExtResource("2_p1k02")
+template_id = "l0_room_red_edge"
+room_label = "Red Rooms Edge (8x10m)"
+lot_size = 16
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="ElectricalPanel_Lobby" type="Node3D" parent="ArchRoot" unique_id=590473784 instance=ExtResource("9_01ohc")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1.42, -2.8)
+
+[node name="ElectricalPanel_Pillar" type="Node3D" parent="ArchRoot" unique_id=302264053 instance=ExtResource("9_01ohc")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.85, 1.42, -19)
+
+[node name="BlindStaircase_Lobby" type="Node3D" parent="ArchRoot" unique_id=1202310914 instance=ExtResource("10_t554x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0, 4.7)
+
+[node name="SealWall_LobbySouth" type="Node3D" parent="ArchRoot" unique_id=1131472815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 6.12)
+script = ExtResource("11_0k3o8")
+end_point = Vector3(2.75, 0, 0)
+wall_thickness = 0.24
+
+[node name="SealWall_LobbyWest" type="Node3D" parent="ArchRoot" unique_id=836592392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.12, 0, -1.4)
+script = ExtResource("11_0k3o8")
+end_point = Vector3(0, 0, 2.75)
+wall_thickness = 0.24
+
+[node name="SealWall_BlackoutWest" type="Node3D" parent="ArchRoot" unique_id=1521746027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.12, 0, -23.4)
+script = ExtResource("11_0k3o8")
+end_point = Vector3(0, 0, 2.75)
+wall_thickness = 0.24
+
+[node name="SealWall_ManilaSouth" type="Node3D" parent="ArchRoot" unique_id=1329532365]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, -18.38)
+script = ExtResource("11_0k3o8")
+end_point = Vector3(2.25, 0, 0)
+wall_thickness = 0.24
+
+[node name="FloorBridge_EastWing" type="Node3D" parent="ArchRoot" unique_id=25390389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+script = ExtResource("12_2s7g8")
+polygon = PackedVector2Array(-0.4, -1.6, 1.4, -1.6, 1.4, 1.6, -0.4, 1.6)
+
+[node name="ProceduralWing" type="Node3D" parent="." unique_id=2023132211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 0)
+script = ExtResource("13_3athw")
+seed = 20190512
+room_count = 6
+
+[node name="Visitor" type="CharacterBody3D" parent="." unique_id=886554561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.5)
+script = ExtResource("14_f5o62")

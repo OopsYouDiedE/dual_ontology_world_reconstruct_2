@@ -1,0 +1,747 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_q6ylu"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="2_alyhb"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="3_2aipk"]
+[ext_resource type="Script" path="res://world/structure/StructureColumn3D.gd" id="4_u3vls"]
+[ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="5_xi21d"]
+[ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="6_rq8d4"]
+
+[sub_resource type="Shader" id="Shader_t5g07"]
+code = "shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.60, 0.53, 0.32);
+uniform float wetness = 0.58;
+uniform float pile_scale = 36.0;
+uniform float seam_strength = 0.14;
+
+varying vec3 wpos;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(234.34, 789.21));
+	p += dot(p, p + 34.45);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 p = wpos.xz;
+	float fiber = noise(p * pile_scale) * 0.55 + noise(p * pile_scale * 2.2) * 0.45;
+	float tile_seam = step(0.985, fract(p.x * 0.5)) + step(0.985, fract(p.y * 0.5));
+
+	float patch_n = noise(p * 0.38 + vec2(1.4, 5.2)) * 0.65 + noise(p * 1.15 + vec2(4.2, 1.9)) * 0.35;
+	float stain = smoothstep(0.50, 0.78, patch_n) * wetness;
+
+	vec3 col = base_color * (0.85 + fiber * 0.26);
+	col *= (1.0 - clamp(tile_seam, 0.0, 1.0) * seam_strength);
+	col = mix(col, base_color * vec3(0.45, 0.40, 0.28), stain * 0.74);
+
+	ALBEDO = col;
+	ROUGHNESS = clamp(0.96 - stain * 0.40, 0.48, 0.97);
+	METALLIC = 0.0;
+	SPECULAR = 0.22 + stain * 0.32;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2qgp4"]
+render_priority = 0
+shader = SubResource("Shader_t5g07")
+shader_parameter/base_color = Color(0.6117647, 0.54509807, 0.32156864, 1)
+shader_parameter/wetness = 0.64
+shader_parameter/pile_scale = 36.0
+shader_parameter/seam_strength = 0.14
+
+[sub_resource type="Shader" id="Shader_mghft"]
+code = "shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 tile_color : source_color = vec3(0.79, 0.76, 0.61);
+uniform float grid_x_size = 1.2;
+uniform float grid_z_size = 0.6;
+uniform float rail_strength = 1.0;
+
+varying vec3 wpos;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(171.3, 319.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 g = vec2(fract(wpos.x / grid_x_size), fract(wpos.z / grid_z_size));
+	float gx = step(g.x, 0.035) + step(0.965, g.x);
+	float gz = step(g.y, 0.055) + step(0.945, g.y);
+	float rail = clamp(gx + gz, 0.0, 1.0) * rail_strength;
+
+	float speckle = noise(wpos.xz * 22.0);
+	float water_ring = smoothstep(0.62, 0.84, noise(wpos.xz * 0.45 + vec2(2.3, 6.1)));
+
+	vec3 panel = tile_color * (0.90 + speckle * 0.14);
+	panel = mix(panel, tile_color * vec3(0.73, 0.67, 0.48), water_ring * 0.50);
+	vec3 metal_grid = vec3(0.50, 0.48, 0.41);
+
+	ALBEDO = mix(panel, metal_grid, rail);
+	ROUGHNESS = mix(0.93, 0.55, rail);
+	METALLIC = mix(0.0, 0.25, rail);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vwt53"]
+render_priority = 0
+shader = SubResource("Shader_mghft")
+shader_parameter/tile_color = Color(0.8, 0.77254903, 0.6117647, 1)
+shader_parameter/grid_x_size = 1.2
+shader_parameter/grid_z_size = 0.6
+shader_parameter/rail_strength = 1.0
+
+[sub_resource type="Shader" id="Shader_idqkh"]
+code = "shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.82, 0.76, 0.39);
+uniform vec3 pattern_color : source_color = vec3(0.66, 0.60, 0.26);
+uniform float stain_strength = 0.36;
+uniform float damp_bottom = 0.44;
+uniform float motif_strength = 0.58;
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec2 uv = abs(wnrm.x) > abs(wnrm.z) ? vec2(wpos.z, wpos.y) : vec2(wpos.x, wpos.y);
+
+	// Classic Backrooms Level 0 vertical stripe + vintage arrow/diamond motif
+	float stripe_x = fract(uv.x * 4.5);
+	float stripe_band = smoothstep(0.04, 0.12, stripe_x) * (1.0 - smoothstep(0.42, 0.50, stripe_x));
+
+	vec2 cell = fract(vec2(uv.x * 4.5, uv.y * 3.6)) - 0.5;
+	float diamond = 1.0 - smoothstep(0.16, 0.21, abs(cell.x) + abs(cell.y) * 0.85);
+	float chevron = 1.0 - smoothstep(0.03, 0.06, abs(abs(cell.x) * 1.15 - (cell.y + 0.18)));
+	float motif = clamp(stripe_band * 0.35 + diamond * 0.45 + chevron * 0.35, 0.0, 1.0);
+
+	// Wallpaper seam lines every 0.9m
+	float seam = 1.0 - smoothstep(0.0, 0.015, abs(fract(uv.x * 1.11) - 0.5) * 2.0);
+
+	// Damp stains & subtle ceiling contact shadow
+	float n1 = noise(uv * 1.15 + vec2(3.1, 1.7));
+	float n2 = noise(uv * 3.4 + vec2(7.3, 2.9));
+	float grime = clamp((n1 * 0.65 + n2 * 0.35 - 0.42) * 2.1, 0.0, 1.0) * stain_strength;
+	float bottom_damp = (1.0 - smoothstep(0.08, 0.85, wpos.y)) * damp_bottom * (0.55 + 0.45 * n2);
+	float top_shadow = smoothstep(2.55, 3.02, wpos.y) * 0.20;
+
+	vec3 col = mix(base_color, pattern_color, motif * motif_strength);
+	col *= (1.0 - seam * 0.10);
+	col = mix(col, base_color * vec3(0.56, 0.52, 0.36), clamp(grime + bottom_damp, 0.0, 0.72));
+	col *= (1.0 - top_shadow);
+
+	ALBEDO = col;
+	ROUGHNESS = clamp(0.87 - bottom_damp * 0.20 + n2 * 0.07, 0.60, 0.96);
+	METALLIC = 0.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_agmpg"]
+render_priority = 0
+shader = SubResource("Shader_idqkh")
+shader_parameter/base_color = Color(0.81960785, 0.75686276, 0.39215687, 1)
+shader_parameter/pattern_color = Color(0.6627451, 0.59607846, 0.25882354, 1)
+shader_parameter/stain_strength = 0.36
+shader_parameter/damp_bottom = 0.44
+shader_parameter/motif_strength = 0.58
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q6sti"]
+albedo_color = Color(0.3137255, 0.25882354, 0.15686275, 1)
+roughness = 0.74
+
+[sub_resource type="Shader" id="Shader_xchni"]
+code = "shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.82, 0.76, 0.39);
+uniform vec3 pattern_color : source_color = vec3(0.66, 0.60, 0.26);
+uniform float stain_strength = 0.36;
+uniform float damp_bottom = 0.44;
+uniform float motif_strength = 0.58;
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(123.34, 456.21));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec2 uv = abs(wnrm.x) > abs(wnrm.z) ? vec2(wpos.z, wpos.y) : vec2(wpos.x, wpos.y);
+
+	// Classic Backrooms Level 0 vertical stripe + vintage arrow/diamond motif
+	float stripe_x = fract(uv.x * 4.5);
+	float stripe_band = smoothstep(0.04, 0.12, stripe_x) * (1.0 - smoothstep(0.42, 0.50, stripe_x));
+
+	vec2 cell = fract(vec2(uv.x * 4.5, uv.y * 3.6)) - 0.5;
+	float diamond = 1.0 - smoothstep(0.16, 0.21, abs(cell.x) + abs(cell.y) * 0.85);
+	float chevron = 1.0 - smoothstep(0.03, 0.06, abs(abs(cell.x) * 1.15 - (cell.y + 0.18)));
+	float motif = clamp(stripe_band * 0.35 + diamond * 0.45 + chevron * 0.35, 0.0, 1.0);
+
+	// Wallpaper seam lines every 0.9m
+	float seam = 1.0 - smoothstep(0.0, 0.015, abs(fract(uv.x * 1.11) - 0.5) * 2.0);
+
+	// Damp stains & subtle ceiling contact shadow
+	float n1 = noise(uv * 1.15 + vec2(3.1, 1.7));
+	float n2 = noise(uv * 3.4 + vec2(7.3, 2.9));
+	float grime = clamp((n1 * 0.65 + n2 * 0.35 - 0.42) * 2.1, 0.0, 1.0) * stain_strength;
+	float bottom_damp = (1.0 - smoothstep(0.08, 0.85, wpos.y)) * damp_bottom * (0.55 + 0.45 * n2);
+	float top_shadow = smoothstep(2.55, 3.02, wpos.y) * 0.20;
+
+	vec3 col = mix(base_color, pattern_color, motif * motif_strength);
+	col *= (1.0 - seam * 0.10);
+	col = mix(col, base_color * vec3(0.56, 0.52, 0.36), clamp(grime + bottom_damp, 0.0, 0.72));
+	col *= (1.0 - top_shadow);
+
+	ALBEDO = col;
+	ROUGHNESS = clamp(0.87 - bottom_damp * 0.20 + n2 * 0.07, 0.60, 0.96);
+	METALLIC = 0.0;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3pypd"]
+render_priority = 0
+shader = SubResource("Shader_xchni")
+shader_parameter/base_color = Color(0.76862746, 0.7176471, 0.34901962, 1)
+shader_parameter/pattern_color = Color(0.60784316, 0.56078434, 0.23529412, 1)
+shader_parameter/stain_strength = 0.46
+shader_parameter/damp_bottom = 0.54
+shader_parameter/motif_strength = 0.58
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dbubq"]
+albedo_color = Color(0.3647059, 0.3529412, 0.29803923, 1)
+metallic = 0.32
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_mpvpd"]
+size = Vector3(1.22, 0.04, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejvc0"]
+albedo_color = Color(1, 0.972549, 0.8627451, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(1, 0.95686275, 0.7607843, 1)
+emission_energy_multiplier = 2.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_itiev"]
+size = Vector3(1.14, 0.018, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qdouw"]
+size = Vector3(1.22, 0.04, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kmcxv"]
+size = Vector3(1.14, 0.018, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i0t58"]
+size = Vector3(1.22, 0.04, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_egc45"]
+albedo_color = Color(0.9490196, 0.96862745, 0.8, 1)
+roughness = 0.22
+emission_enabled = true
+emission = Color(0.9098039, 0.9411765, 0.65882355, 1)
+emission_energy_multiplier = 2.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_px2dv"]
+size = Vector3(1.14, 0.018, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1rryx"]
+size = Vector3(1.22, 0.04, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tr2w2"]
+size = Vector3(1.14, 0.018, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_41q4o"]
+size = Vector3(1.22, 0.04, 0.62)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ok1cl"]
+albedo_color = Color(0.5411765, 0.52156866, 0.40784314, 1)
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.5882353, 0.5568628, 0.36862746, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_j5g62"]
+size = Vector3(1.14, 0.018, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ymhdw"]
+size = Vector3(1.22, 0.04, 0.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pcdfy"]
+size = Vector3(1.14, 0.018, 0.54)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yuben"]
+size = Vector3(2.56, 0.04, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_630ye"]
+albedo_color = Color(0.29803923, 0.25882354, 0.14509805, 1)
+metallic = 0.06
+roughness = 0.16
+
+[sub_resource type="BoxMesh" id="BoxMesh_5sf8y"]
+size = Vector3(1.65, 0.006, 1.25)
+
+[node name="RoomLobbyHub" type="Node3D" unique_id=1411556796]
+script = ExtResource("1_q6ylu")
+template_id = "backrooms_l0_lobby_hub"
+room_label = "Level 0 Lobby Hub (12x12)"
+lot_size = 12
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="Floors" type="Node3D" parent="." unique_id=42901631]
+
+[node name="LobbyFloorZone" type="Node3D" parent="Floors" unique_id=1679794885]
+script = ExtResource("2_alyhb")
+room_id = "l0_lobby_hub"
+polygon = PackedVector2Array(-6, -6, 6, -6, 6, 6, -6, 6)
+ceiling_enabled = true
+show_grid = false
+floor_material = SubResource("ShaderMaterial_2qgp4")
+ceiling_material = SubResource("ShaderMaterial_vwt53")
+
+[node name="Walls" type="Node3D" parent="." unique_id=1357352]
+
+[node name="WallNorth" type="Node3D" parent="Walls" unique_id=1064688630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+script = ExtResource("3_2aipk")
+end_point = Vector3(12, 0, 0)
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 4.8,
+"to": 7.2,
+"top": 2.65
+}])
+
+[node name="WallSouth" type="Node3D" parent="Walls" unique_id=731894970]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 6)
+script = ExtResource("3_2aipk")
+end_point = Vector3(12, 0, 0)
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 4.8,
+"to": 7.2,
+"top": 2.65
+}])
+
+[node name="WallWest" type="Node3D" parent="Walls" unique_id=1791437743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -6)
+script = ExtResource("3_2aipk")
+end_point = Vector3(0, 0, 12)
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_3pypd")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 4.8,
+"to": 7.2,
+"top": 2.65
+}])
+
+[node name="WallEast" type="Node3D" parent="Walls" unique_id=1169754691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -6)
+script = ExtResource("3_2aipk")
+end_point = Vector3(0, 0, 12)
+wall_thickness = 0.24
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 4.8,
+"to": 7.2,
+"top": 2.65
+}])
+
+[node name="PartitionNW_Long" type="Node3D" parent="Walls" unique_id=247968413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, -5.88)
+script = ExtResource("3_2aipk")
+end_point = Vector3(0, 0, 3.88)
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+
+[node name="PartitionNW_Return" type="Node3D" parent="Walls" unique_id=1527322228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 0, -2.5)
+script = ExtResource("3_2aipk")
+end_point = Vector3(2, 0, 0)
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+
+[node name="PartitionSE_Long" type="Node3D" parent="Walls" unique_id=1706785823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 0, 5.88)
+script = ExtResource("3_2aipk")
+end_point = Vector3(0, 0, -4.38)
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+
+[node name="PartitionNE_Stub" type="Node3D" parent="Walls" unique_id=304705816]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, -3.5)
+script = ExtResource("3_2aipk")
+end_point = Vector3(2.88, 0, 0)
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_3pypd")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+
+[node name="PartitionSW_Stub" type="Node3D" parent="Walls" unique_id=342708091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.88, 0, 3.25)
+script = ExtResource("3_2aipk")
+end_point = Vector3(3.13, 0, 0)
+wall_thickness = 0.22
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_3pypd")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+
+[node name="LowDividerWall" type="Node3D" parent="Walls" unique_id=429999192]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, 1.75)
+script = ExtResource("3_2aipk")
+end_point = Vector3(2.5, 0, 0)
+wall_height = 1.25
+wall_thickness = 0.2
+grid_snap = 0.0
+skirting_height = 0.13
+skirting_thickness = 0.025
+wall_material = SubResource("ShaderMaterial_agmpg")
+skirting_material = SubResource("StandardMaterial3D_q6sti")
+
+[node name="Columns" type="Node3D" parent="." unique_id=824398583]
+
+[node name="Column_CenterLeft" type="Node3D" parent="Columns" unique_id=54347647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0, 0)
+script = ExtResource("4_u3vls")
+style = 1
+radius = 0.3
+base_height = 0.13
+capital_height = 0.0
+material = SubResource("ShaderMaterial_agmpg")
+
+[node name="Column_CenterRight" type="Node3D" parent="Columns" unique_id=1987882308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.25, 0, -1.5)
+script = ExtResource("4_u3vls")
+style = 1
+radius = 0.3
+base_height = 0.13
+capital_height = 0.0
+material = SubResource("ShaderMaterial_agmpg")
+
+[node name="Column_NorthEast" type="Node3D" parent="Columns" unique_id=1545677251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0, -4)
+script = ExtResource("4_u3vls")
+style = 1
+radius = 0.3
+base_height = 0.13
+capital_height = 0.0
+material = SubResource("ShaderMaterial_3pypd")
+
+[node name="Column_SouthWest" type="Node3D" parent="Columns" unique_id=685750928]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 4.25)
+script = ExtResource("4_u3vls")
+style = 1
+radius = 0.3
+base_height = 0.13
+capital_height = 0.0
+material = SubResource("ShaderMaterial_3pypd")
+
+[node name="CeilingFixtures" type="Node3D" parent="." unique_id=1433296670]
+
+[node name="Troffer_Center" type="Node3D" parent="CeilingFixtures" unique_id=638767472]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 2.98, -0.3)
+
+[node name="Housing" type="MeshInstance3D" parent="CeilingFixtures/Troffer_Center" unique_id=171103200]
+material_override = SubResource("StandardMaterial3D_dbubq")
+mesh = SubResource("BoxMesh_mpvpd")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixtures/Troffer_Center" unique_id=839140779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0)
+material_override = SubResource("StandardMaterial3D_ejvc0")
+mesh = SubResource("BoxMesh_itiev")
+
+[node name="Troffer_East" type="Node3D" parent="CeilingFixtures" unique_id=75366997]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.6, 2.98, -0.6)
+
+[node name="Housing" type="MeshInstance3D" parent="CeilingFixtures/Troffer_East" unique_id=445480693]
+material_override = SubResource("StandardMaterial3D_dbubq")
+mesh = SubResource("BoxMesh_qdouw")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixtures/Troffer_East" unique_id=897513939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0)
+material_override = SubResource("StandardMaterial3D_ejvc0")
+mesh = SubResource("BoxMesh_kmcxv")
+
+[node name="Troffer_West" type="Node3D" parent="CeilingFixtures" unique_id=100724501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 2.98, 0.9)
+
+[node name="Housing" type="MeshInstance3D" parent="CeilingFixtures/Troffer_West" unique_id=680093760]
+material_override = SubResource("StandardMaterial3D_dbubq")
+mesh = SubResource("BoxMesh_i0t58")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixtures/Troffer_West" unique_id=850105932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0)
+material_override = SubResource("StandardMaterial3D_egc45")
+mesh = SubResource("BoxMesh_px2dv")
+
+[node name="Troffer_North" type="Node3D" parent="CeilingFixtures" unique_id=284507217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.98, -4.2)
+
+[node name="Housing" type="MeshInstance3D" parent="CeilingFixtures/Troffer_North" unique_id=1110753879]
+material_override = SubResource("StandardMaterial3D_dbubq")
+mesh = SubResource("BoxMesh_1rryx")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixtures/Troffer_North" unique_id=1775748891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0)
+material_override = SubResource("StandardMaterial3D_ejvc0")
+mesh = SubResource("BoxMesh_tr2w2")
+
+[node name="Troffer_NorthWest" type="Node3D" parent="CeilingFixtures" unique_id=1318221406]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4.5, 2.98, -3.9)
+
+[node name="Housing" type="MeshInstance3D" parent="CeilingFixtures/Troffer_NorthWest" unique_id=1998461566]
+material_override = SubResource("StandardMaterial3D_dbubq")
+mesh = SubResource("BoxMesh_41q4o")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixtures/Troffer_NorthWest" unique_id=1978872009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0)
+material_override = SubResource("StandardMaterial3D_ok1cl")
+mesh = SubResource("BoxMesh_j5g62")
+
+[node name="Troffer_SouthEast" type="Node3D" parent="CeilingFixtures" unique_id=1612893249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.98, 3.6)
+
+[node name="Housing" type="MeshInstance3D" parent="CeilingFixtures/Troffer_SouthEast" unique_id=1541876879]
+material_override = SubResource("StandardMaterial3D_dbubq")
+mesh = SubResource("BoxMesh_ymhdw")
+
+[node name="Diffuser" type="MeshInstance3D" parent="CeilingFixtures/Troffer_SouthEast" unique_id=1326278763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.022, 0)
+material_override = SubResource("StandardMaterial3D_egc45")
+mesh = SubResource("BoxMesh_pcdfy")
+
+[node name="Lights" type="Node3D" parent="." unique_id=629325906]
+
+[node name="Light_Center" type="OmniLight3D" parent="Lights" unique_id=573544836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 2.74, -0.3)
+light_color = Color(1, 0.9490196, 0.72156864, 1)
+light_energy = 1.85
+omni_range = 10.5
+omni_attenuation = 1.35
+script = ExtResource("5_xi21d")
+kind = "fill"
+
+[node name="Light_East" type="OmniLight3D" parent="Lights" unique_id=73357359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.74, -0.6)
+light_color = Color(0.96862745, 0.9254902, 0.65882355, 1)
+light_energy = 1.55
+omni_range = 9.5
+omni_attenuation = 1.35
+script = ExtResource("5_xi21d")
+kind = "fill"
+
+[node name="Light_West" type="OmniLight3D" parent="Lights" unique_id=491266619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 2.74, 0.9)
+light_color = Color(0.92941177, 0.9490196, 0.69803923, 1)
+light_energy = 1.5
+omni_range = 9.5
+omni_attenuation = 1.35
+script = ExtResource("5_xi21d")
+kind = "fill"
+
+[node name="Light_North" type="OmniLight3D" parent="Lights" unique_id=441579985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 2.74, -4.2)
+light_color = Color(1, 0.9411765, 0.7058824, 1)
+light_energy = 1.5
+omni_range = 9.5
+omni_attenuation = 1.35
+script = ExtResource("5_xi21d")
+kind = "fill"
+
+[node name="Light_SouthEast" type="OmniLight3D" parent="Lights" unique_id=1124527676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 2.74, 3.6)
+light_color = Color(0.9372549, 0.9098039, 0.6431373, 1)
+light_energy = 1.35
+omni_range = 9.0
+omni_attenuation = 1.35
+script = ExtResource("5_xi21d")
+kind = "fill"
+
+[node name="Details" type="Node3D" parent="." unique_id=831841710]
+
+[node name="LowWallCap" type="MeshInstance3D" parent="Details" unique_id=1511755011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.27, 1.75)
+material_override = SubResource("StandardMaterial3D_q6sti")
+mesh = SubResource("BoxMesh_yuben")
+
+[node name="DampCarpetPatch" type="MeshInstance3D" parent="Details" unique_id=777459752]
+transform = Transform3D(0.96105546, 0, 0.27635565, 0, 1, 0, -0.27635565, 0, 0.96105546, 0.85, 0.003, -0.65)
+material_override = SubResource("StandardMaterial3D_630ye")
+mesh = SubResource("BoxMesh_5sf8y")
+
+[node name="Anchors" type="Node3D" parent="." unique_id=2071173561]
+
+[node name="RoomCenter" type="Marker3D" parent="Anchors" unique_id=1646349243]
+script = ExtResource("6_rq8d4")
+anchor_id = "room_center"
+role = ""
+label = "Lobby Hub Center"
+guid = 0
+extra = {}
+model = ""
+model_preset = ""
+model_params = {}
+
+[node name="DoorNorth" type="Marker3D" parent="Anchors" unique_id=1535033747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+script = ExtResource("6_rq8d4")
+anchor_id = "door_north"
+role = "entry"
+label = "North 2.4m Socket"
+guid = 0
+extra = {}
+model = ""
+model_preset = ""
+model_params = {}
+
+[node name="DoorSouth" type="Marker3D" parent="Anchors" unique_id=596074942]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 6)
+script = ExtResource("6_rq8d4")
+anchor_id = "door_south"
+role = "exit"
+label = "South 2.4m Socket"
+guid = 0
+extra = {}
+model = ""
+model_preset = ""
+model_params = {}
+
+[node name="DoorWest" type="Marker3D" parent="Anchors" unique_id=1006464048]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 0, 0)
+script = ExtResource("6_rq8d4")
+anchor_id = "door_west"
+role = "exit"
+label = "West 2.4m Socket"
+guid = 0
+extra = {}
+model = ""
+model_preset = ""
+model_params = {}
+
+[node name="DoorEast" type="Marker3D" parent="Anchors" unique_id=2027238591]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 6, 0, 0)
+script = ExtResource("6_rq8d4")
+anchor_id = "door_east"
+role = "exit"
+label = "East 2.4m Socket"
+guid = 0
+extra = {}
+model = ""
+model_preset = ""
+model_params = {}

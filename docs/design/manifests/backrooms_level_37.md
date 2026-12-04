@@ -6,16 +6,16 @@
 ## 1. 场景物体（统一家具库 `AcademyFurnitureCatalog`）
 | ID | 资产类型 | 家具库 ID | 坐标 | 分区 |
 |---|---|---|---|---|
-| `l37_main_pool_hall` | architectural | `poolrooms_arched_hall` | `(0.00, 0.00, -7.00)` | 主泳池拱廊大厅 |
-| `l37_skylight_atrium` | architectural | `poolrooms_skylight_atrium` | `(0.00, 0.00, -25.00)` | 天窗中庭与深水井 |
-| `l37_deep_plunge_basin` | architectural | `poolrooms_deep_plunge` | `(0.00, -2.60, -25.00)` | 天窗中庭与深水井 |
-| `l37_maze_canals` | architectural | `poolrooms_nonsensical_canals` | `(16.00, 0.00, -12.00)` | 非欧几里得迷宫水道 |
-| `l37_dead_end_stairs` | architectural | `poolrooms_dead_end_stairs` | `(16.40, 0.00, -8.50)` | 非欧几里得迷宫水道 |
-| `l37_dark_corridor` | architectural | `poolrooms_dark_transition` | `(27.50, 0.00, -16.50)` | 远端暗廊过渡带 |
-| `l37_bench_west` | recipe | `bench` | `(-8.40, 0.52, -3.60)` | 主泳池西侧干廊 |
-| `l37_rules_booklet` | recipe | `rules_booklet` | `(-8.20, 0.98, -3.50)` | 主泳池西侧干廊 |
-| `l37_loose_papers` | recipe | `loose_papers` | `(-8.35, 0.98, -4.00)` | 主泳池西侧干廊 |
-| `l37_lamp_east_mouth` | recipe | `caged_lamp` | `(9.30, 2.85, -14.40)` | 迷宫水道入口 |
+| `l37_main_pool_hall` | architectural | `poolrooms_arched_hall` | `(0.00, 0.00, 0.00)` | 主泳池拱廊大厅 |
+| `l37_skylight_atrium` | architectural | `poolrooms_skylight_atrium` | `(0.00, 0.00, -15.00)` | 天窗中庭与深水井 |
+| `l37_deep_plunge_basin` | architectural | `poolrooms_deep_plunge` | `(0.00, -2.60, -15.00)` | 天窗中庭与深水井 |
+| `l37_maze_canals` | architectural | `poolrooms_nonsensical_canals` | `(15.00, 0.00, 0.00)` | 非欧几里得迷宫水道 |
+| `l37_dead_end_stairs` | architectural | `poolrooms_dead_end_stairs` | `(15.00, 0.00, -14.00)` | 死胡同盲梯与水滑梯室 |
+| `l37_dark_corridor` | architectural | `poolrooms_dark_transition` | `(29.00, 0.00, 0.00)` | 远端暗廊过渡带 |
+| `l37_bench_east` | recipe | `bench` | `(7.10, 0.00, 3.20)` | 主泳池东侧干廊 |
+| `l37_rules_booklet` | recipe | `rules_booklet` | `(7.00, 0.46, 3.00)` | 主泳池东侧干廊 |
+| `l37_loose_papers` | recipe | `loose_papers` | `(7.05, 0.46, 3.50)` | 主泳池东侧干廊 |
+| `l37_lamp_east_mouth` | recipe | `caged_lamp` | `(8.50, 2.85, -1.60)` | 迷宫水道入口 |
 
 ## 2. 可交互点（双模三态 `DualModeInteractionHud`）
 | 组 ID | 标题 | 局部热点 | 动作动词 | 触发动作 ID | 解锁条件 |
@@ -30,8 +30,8 @@
 ## 3. 触发方式总表
 | 触发 ID | 触发方式 | 来源对象 | 条件 | 结果动作 / 台词 |
 |---|---|---|---|---|
-| `trg_enter_sublimity` | 进入主拱廊大厅自动触发 | `l37_main_pool_hall` | 首次踏入齐膝浅水区 | 播放泳池房初见独白并开启静谧水声环境 |
-| `trg_skylight_atrium` | 穿过北侧三联拱门触发 | `l37_skylight_atrium` | 进入天窗中庭视野范围 | 呈现中庭天光与深水井色彩梯度提示 |
+| `trg_enter_sublimity` | 进入主拱廊大厅自动触发 | `l37_main_pool_hall` | 首次踏入主泳池白瓷回廊 | 播放泳池房初见独白并开启静谧水声环境 |
+| `trg_skylight_atrium` | 穿过北侧拱门触发 | `l37_skylight_atrium` | 进入天窗深水井视野范围 | 呈现中庭天光与深水井色彩梯度提示 |
 | `trg_submerged_stairs_depth` | 靠近深水阶梯边缘触发 | `l37_deep_plunge_basin` | 步至深水井落差处 | 提示水深骤增，需确认折返方位 |
 | `trg_dark_corridor_echo` | 同行者接近东端暗廊前摇 | `l37_dark_corridor` | 林澈走向无照明暗廊且未及时劝阻 | 4.5s 可视前摇：玩家按 Q/E 喊停，避免贸然涉入暗水区 |
 
@@ -43,7 +43,7 @@
 | `dlg_tile_pristine` |  | `resident` | 每一块白瓷砖都完好无损，连水线附近的砖缝也找不到一丝水垢、青苔或裂纹，像是刚刚铺设完毕却从未对外开放。 |
 | `dlg_atrium_light` | 林澈 | `resident` | 抬头看中庭的天窗——光是从正上方漫射下来的，把深水池照成了另一层青绿色。这里安静得让人舍不得出声。 |
 | `dlg_stairs_depth` |  | `resident` | 白瓷阶梯一级级沉入水底，越往下水流越显幽青。水下能看清至少八级台阶，再深处便只剩晃动的折射光网。 |
-| `dlg_stairs_marked` |  | `resident` | 记住了北侧三联拱门和西廊长椅的相对位置——在这种对称的白瓷空间里，多看一眼方位总没错。 |
+| `dlg_stairs_marked` |  | `resident` | 记住了北侧拱门和东廊长椅的相对位置——在这种对称的白瓷空间里，多看一眼方位总没错。 |
 | `dlg_dark_echo` |  | `resident` | 东侧那条走廊没有天窗，光线在两道拱门后便骤然收暗。水滴落下的回声拖得很长，仿佛里面藏着更宽阔的暗水池。 |
 | `dlg_wanderer_memo` |  | `resident` | 纸页写着简洁的字句：“留在有天光的浅水大厅里喘口气；遇到通向实墙的盲梯不必惊讶；绝不要在没有照明时走进全黑的暗廊。” |
 | `dlg_lin_dark_mistake` | 林澈 | `resident` | 那条暗廊里的水声听着很规律，像是前面还有一处大池子……我顺着墙边探进去看一眼。 |
@@ -52,7 +52,7 @@
 ### 角色：林澈 (Lin) (`lin_observer`)
 | 序号 | 路径点坐标 | 动作 | 关联规则 | 前摇秒数 | 联动台词 |
 |---|---|---|---|---|---|
-| 1 | `(-2.20, 0.34, -4.50)` | 涉水穿行主拱廊大厅并观察白瓷柱列 | `L37-Shallow` | 0.0s | `dlg_entry_sublimity` |
-| 2 | `(-1.50, 0.34, -17.50)` | 驻足天窗中庭入口仰望顶部漫射天光 | `L37-Atrium` | 0.0s | `dlg_atrium_light` |
-| 3 | `(14.00, 0.34, -14.40)` | 沿迷宫水道查看死胡同白瓷盲梯 | `L37-Maze` | 0.0s | `dlg_tile_pristine` |
-| 4 | `(22.40, 0.34, -16.50)` | 受异常回声吸引准备独自涉入无照明暗廊（需玩家劝阻） | `L37-DarkWater` | 4.5s | `dlg_lin_dark_mistake` |
+| 1 | `(-6.80, 0.00, 2.50)` | 沿主拱廊大厅干爽瓷砖走道前行并观察白瓷柱列 | `L37-Shallow` | 0.0s | `dlg_entry_sublimity` |
+| 2 | `(0.00, 0.00, -9.80)` | 驻足天窗深水井南侧回廊仰望顶部漫射天光 | `L37-Atrium` | 0.0s | `dlg_atrium_light` |
+| 3 | `(15.00, 0.35, -10.50)` | 沿迷宫水道北行查看死胡同白瓷盲梯与水滑梯 | `L37-Maze` | 0.0s | `dlg_tile_pristine` |
+| 4 | `(23.50, 0.25, 0.00)` | 受异常回声吸引准备独自涉入无照明暗廊（需玩家劝阻） | `L37-DarkWater` | 4.5s | `dlg_lin_dark_mistake` |

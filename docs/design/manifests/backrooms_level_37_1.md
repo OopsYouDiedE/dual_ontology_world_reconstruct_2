@@ -6,16 +6,19 @@
 ## 1. 场景物体（统一家具库 `AcademyFurnitureCatalog`）
 | ID | 资产类型 | 家具库 ID | 坐标 | 分区 |
 |---|---|---|---|---|
-| `l371_entry_bench` | recipe | `bench` | `(-2.35, 0.02, -4.60)` | 光源衰减过渡廊 |
-| `l371_threshold_lamp` | recipe | `caged_lamp` | `(2.35, 2.35, -3.20)` | 光源衰减过渡廊 |
-| `l371_entry_notes` | recipe | `loose_papers` | `(-2.30, 0.52, -4.55)` | 光源衰减过渡廊 |
-| `l371_waterway_lamp` | recipe | `caged_lamp` | `(-2.65, 2.25, -24.50)` | 黏稠猩红水道 |
-| `l371_waterway_crates` | recipe | `crates` | `(2.55, 0.02, -26.40)` | 黏稠猩红水道 |
-| `l371_atrium_bench_w` | recipe | `bench` | `(-6.20, 0.24, -46.50)` | 核心蓄水池大厅 |
-| `l371_rumor_booklet` | recipe | `rules_booklet` | `(-1.35, 0.42, -48.60)` | 禁忌池心石阶 |
-| `l371_contradict_pages` | recipe | `loose_papers` | `(1.45, 0.42, -48.80)` | 禁忌池心石阶 |
-| `l371_atrium_lamp_n` | recipe | `caged_lamp` | `(0.00, 4.60, -57.80)` | 核心蓄水池大厅 |
-| `l371_arch_corridor_shell` | architectural | `sanguine_poolrooms_shell` | `(0.00, 0.00, -32.00)` | 整体白瓷蓄水池建筑群 |
+| `l371_transition_hall_shell` | architectural | `sanguine_transition_hall` | `(0.00, 0.00, 0.00)` | 光源衰减过渡廊 |
+| `l371_sanguine_channels_shell` | architectural | `sanguine_channels_junction` | `(0.00, 0.00, -14.00)` | 黏稠猩红水道 |
+| `l371_chanting_atrium_shell` | architectural | `sanguine_chanting_atrium` | `(0.00, 0.00, -29.00)` | 核心蓄水池大厅 |
+| `l371_procedural_sanguine_wing` | architectural | `sanguine_procedural_wing` | `(14.00, 0.00, -14.00)` | 东侧程序化猩红水道侧翼 |
+| `l371_entry_bench` | recipe | `bench` | `(-5.60, 0.00, 4.60)` | 光源衰减过渡廊 |
+| `l371_threshold_lamp` | recipe | `caged_lamp` | `(5.60, 2.45, 3.20)` | 光源衰减过渡廊 |
+| `l371_entry_notes` | recipe | `loose_papers` | `(-5.55, 0.50, 4.55)` | 光源衰减过渡廊 |
+| `l371_waterway_lamp` | recipe | `caged_lamp` | `(-5.80, 2.35, -14.00)` | 黏稠猩红水道 |
+| `l371_waterway_crates` | recipe | `crates` | `(5.85, 0.46, -19.80)` | 黏稠猩红水道 |
+| `l371_atrium_bench_w` | recipe | `bench` | `(-6.80, 0.00, -29.00)` | 核心蓄水池大厅 |
+| `l371_rumor_booklet` | recipe | `rules_booklet` | `(-4.15, 0.88, -22.45)` | 禁忌池心石阶 |
+| `l371_contradict_pages` | recipe | `loose_papers` | `(4.15, 0.88, -22.45)` | 禁忌池心石阶 |
+| `l371_atrium_lamp_n` | recipe | `caged_lamp` | `(0.00, 4.40, -36.20)` | 核心蓄水池大厅 |
 
 ## 2. 可交互点（双模三态 `DualModeInteractionHud`）
 | 组 ID | 标题 | 局部热点 | 动作动词 | 触发动作 ID | 解锁条件 |
@@ -29,7 +32,7 @@
 ## 3. 触发方式总表
 | 触发 ID | 触发方式 | 来源对象 | 条件 | 结果动作 / 台词 |
 |---|---|---|---|---|
-| `trg_threshold_darkness` | 跨过入口衰减廊自动触发 | `l371_attenuation_threshold` | 行进至 z < -6.0 且回头望向入口 | 后方来路被浓黑吞没，提灯与环境照明同步衰减 |
+| `trg_threshold_darkness` | 跨过入口衰减廊自动触发 | `l371_attenuation_threshold` | 行进至 z < -2.0 且回头望向入口 | 后方来路被浓黑吞没，提灯与环境照明同步衰减 |
 | `trg_viscous_drag` | 涉入猩红浅水道触发 | `l371_viscous_basin_edge` | 双足浸入黏稠红水区 | 步速受黏稠拉拽感拖滞，水面泛起暗红迟缓涟漪 |
 | `trg_sprout_glow_reveal` | 接近瓷砖缝发光红芽触发 | `l371_crimson_sprout_seam` | 进入水道深处无白光区 | 瓷砖缝与池底红芽成为唯一照明，照亮浸水拱门 |
 | `trg_atrium_chant_lure` | 步入核心蓄水池大厅触发 | `l371_sanguine_steps_notes` | 同伴林澈靠近池心石阶且未及时喊停 | 4.0s 催眠吟唱前摇：同伴不由自主迈向猩红池心，需按 Q/E 唤回 |
@@ -52,7 +55,7 @@
 ### 角色：林澈 (Lin Che) (`scout_lin`)
 | 序号 | 路径点坐标 | 动作 | 关联规则 | 前摇秒数 | 联动台词 |
 |---|---|---|---|---|---|
-| 1 | `(-0.60, 0.05, -5.50)` | 在光衰门槛驻足回望被黑暗吞噬的来路 | `Rule-37.1-Fade` | 0.0s | `dlg_lin_entry` |
-| 2 | `(0.50, 0.05, -26.00)` | 在猩红水道边蹲身察看黏稠池水与瓷砖缝红芽 | `Rule-37.1-Sprout` | 0.0s | `dlg_lin_sprouts` |
-| 3 | `(-0.40, 0.25, -49.60)` | 受远方吟唱催眠影响，神情恍惚地迈向禁忌池心石阶（需玩家喊停） | `Rule-37.1-Chant` | 4.0s | `dlg_lin_chant_pull` |
-| 4 | `(-5.80, 0.25, -52.50)` | 被唤回清醒，退至西侧浸水白瓷柱廊边缘警戒 | `Rule-37.1-Safe` | 0.0s | `dlg_lin_snap_back` |
+| 1 | `(-0.80, 0.05, 1.50)` | 在光衰门槛驻足回望被黑暗吞噬的来路 | `Rule-37.1-Fade` | 0.0s | `dlg_lin_entry` |
+| 2 | `(0.60, 0.05, -13.50)` | 在猩红水道边蹲身察看黏稠池水与瓷砖缝红芽 | `Rule-37.1-Sprout` | 0.0s | `dlg_lin_sprouts` |
+| 3 | `(-0.40, 0.05, -23.60)` | 受远方吟唱催眠影响，神情恍惚地迈向禁忌池心石阶（需玩家喊停） | `Rule-37.1-Chant` | 4.0s | `dlg_lin_chant_pull` |
+| 4 | `(-6.40, 0.05, -29.00)` | 被唤回清醒，退至西侧浸水白瓷柱廊边缘警戒 | `Rule-37.1-Safe` | 0.0s | `dlg_lin_snap_back` |

@@ -6,26 +6,26 @@
 ## 1. 场景物体（统一家具库 `AcademyFurnitureCatalog`）
 | ID | 资产类型 | 家具库 ID | 坐标 | 分区 |
 |---|---|---|---|---|
-| `s1_outpost1_alcove` | architectural | `outpost_alcove` | `(3.20, 0.00, -38.00)` | Sector 1 · Outpost 1 交易大厅 |
-| `s1_outpost1_desk` | recipe | `reception_desk` | `(3.10, 0.00, -38.00)` | Sector 1 · Outpost 1 交易大厅 |
-| `s1_outpost1_board` | recipe | `chalkboard` | `(4.50, 0.00, -35.20)` | Sector 1 · Outpost 1 交易大厅 |
-| `s1_outpost1_bench` | recipe | `bench` | `(-1.25, 0.00, -39.50)` | Sector 1 · Outpost 1 交易大厅 |
-| `s1_outpost1_crates` | recipe | `crates` | `(3.50, 0.00, -42.50)` | Sector 1 · Outpost 1 交易大厅 |
-| `s1_outpost1_lamp` | recipe | `caged_lamp` | `(3.10, 1.12, -37.20)` | Sector 1 · Outpost 1 交易大厅 |
+| `s1_outpost1_alcove` | architectural | `outpost_alcove` | `(3.20, 0.00, -35.00)` | Sector 1 · Outpost 1 交易大厅 |
+| `s1_outpost1_desk` | recipe | `reception_desk` | `(3.10, 0.00, -35.00)` | Sector 1 · Outpost 1 交易大厅 |
+| `s1_outpost1_board` | recipe | `chalkboard` | `(4.50, 0.00, -33.20)` | Sector 1 · Outpost 1 交易大厅 |
+| `s1_outpost1_bench` | recipe | `bench` | `(-1.25, 0.00, -36.50)` | Sector 1 · Outpost 1 交易大厅 |
+| `s1_outpost1_crates` | recipe | `crates` | `(3.50, 0.00, -38.50)` | Sector 1 · Outpost 1 交易大厅 |
+| `s1_outpost1_lamp` | recipe | `caged_lamp` | `(3.10, 1.12, -34.20)` | Sector 1 · Outpost 1 交易大厅 |
 | `s1_mid_crates` | recipe | `crates` | `(-1.20, 0.00, -74.00)` | Sector 1 · 中段稳定廊 |
-| `s1_outpost2_gate` | architectural | `white_tile_checkpoint` | `(0.00, 0.00, -112.00)` | Sector 1 · Outpost 2 全白瓷砖前哨 |
-| `s1_outpost2_counter` | recipe | `work_counter` | `(1.15, 0.00, -112.00)` | Sector 1 · Outpost 2 全白瓷砖前哨 |
-| `s1_outpost2_medcab` | recipe | `medicine_cabinet` | `(-1.35, 0.00, -113.20)` | Sector 1 · Outpost 2 全白瓷砖前哨 |
+| `s1_outpost2_gate` | architectural | `white_tile_checkpoint` | `(0.00, 0.00, -105.00)` | Sector 1 · Outpost 2 全白瓷砖前哨 |
+| `s1_outpost2_counter` | recipe | `work_counter` | `(1.15, 0.00, -105.00)` | Sector 1 · Outpost 2 全白瓷砖前哨 |
+| `s1_outpost2_medcab` | recipe | `medicine_cabinet` | `(-1.35, 0.00, -106.20)` | Sector 1 · Outpost 2 全白瓷砖前哨 |
 | `s2_glitch_pipes` | architectural | `pipe_obstruction` | `(0.00, 1.40, -158.00)` | Sector 2 · 管道阻挡段 |
-| `s2_graffiti_wall` | architectural | `graffiti_panel` | `(-1.68, 1.35, -176.00)` | Sector 2 · 未知涂鸦墙 |
-| `s2_noclip_rift` | architectural | `noclip_rift` | `(1.72, 1.25, -184.00)` | Sector 2 · 切出失真裂隙 |
-| `s2_refuge_bench` | recipe | `bench` | `(-2.60, 0.00, -201.00)` | Sector 2 · 简易避难凹室 |
-| `s2_refuge_lamp` | recipe | `caged_lamp` | `(-2.40, 0.52, -199.40)` | Sector 2 · 简易避难凹室 |
-| `s3_isolated_crates` | recipe | `crates` | `(-2.10, 0.00, -294.00)` | Sector 3 · 孤立前哨 |
-| `s3_isolated_lamp` | recipe | `caged_lamp` | `(-1.80, 0.92, -293.80)` | Sector 3 · 孤立前哨 |
-| `s3_meg_barricade` | architectural | `meg_blockade` | `(0.00, 0.00, -342.00)` | Sector 3 · M.E.G. 封锁路障 |
-| `s4_void_chasm` | architectural | `undulating_void_gap` | `(0.00, -0.40, -396.00)` | Sector 4 · 黑白波浪虚空断层 |
-| `s5_uncompiled_arch` | architectural | `uncompiled_terminal_arch` | `(0.00, 0.00, -494.00)` | Sector 5 · 零点折缝终止门扉 |
+| `s2_graffiti_wall` | architectural | `graffiti_panel` | `(-1.65, 1.48, -165.00)` | Sector 2 · 未知涂鸦墙 |
+| `s2_noclip_rift` | architectural | `noclip_rift` | `(1.66, 1.35, -166.50)` | Sector 2 · 切出失真裂隙 |
+| `s2_refuge_bench` | recipe | `bench` | `(-2.60, 0.00, -180.00)` | Sector 2 · 简易避难凹室 |
+| `s2_refuge_lamp` | recipe | `caged_lamp` | `(-2.40, 0.52, -178.40)` | Sector 2 · 简易避难凹室 |
+| `s3_isolated_crates` | recipe | `crates` | `(3.35, 0.00, -294.00)` | Sector 3 · 孤立前哨 |
+| `s3_isolated_lamp` | recipe | `caged_lamp` | `(3.10, 0.92, -293.20)` | Sector 3 · 孤立前哨 |
+| `s3_meg_barricade` | architectural | `meg_blockade` | `(-0.75, 0.00, -342.00)` | Sector 3 · M.E.G. 封锁路障 |
+| `s4_void_chasm` | architectural | `undulating_void_gap` | `(-0.57, 0.64, -396.00)` | Sector 4 · 黑白波浪虚空断层 |
+| `s5_uncompiled_arch` | architectural | `uncompiled_terminal_arch` | `(0.00, 0.00, -496.00)` | Sector 5 · 零点折缝终止门扉 |
 
 ## 2. 可交互点（双模三态 `DualModeInteractionHud`）
 | 组 ID | 标题 | 局部热点 | 动作动词 | 触发动作 ID | 解锁条件 |
@@ -66,7 +66,7 @@
 ### 角色：M.E.G. 勘测员 · 莱恩 (Wren) (`meg_scout_wren`)
 | 序号 | 路径点坐标 | 动作 | 关联规则 | 前摇秒数 | 联动台词 |
 |---|---|---|---|---|---|
-| 1 | `(0.40, 0.00, -38.00)` | 在 Outpost 1 核对物资并向探索者交代 500m 分段里程 | `L1_1-S1` | 0.0s | `dlg_outpost1_ledger` |
+| 1 | `(0.40, 0.00, -35.00)` | 在 Outpost 1 核对物资并向探索者交代 500m 分段里程 | `L1_1-S1` | 0.0s | `dlg_outpost1_ledger` |
 | 2 | `(-0.30, 0.10, -142.00)` | 穿过倾斜地砖与横置金属风管，提示减速通行 | `L1_1-S2` | 0.0s | `dlg_s2_enter` |
-| 3 | `(1.10, 0.20, -183.50)` | 被半透明失真墙裂吸引并准备徒手触碰（需玩家在 4.5s 内喊停） | `L1_1-NOCLIP` | 4.5s | `dlg_s2_rift_mistake` |
+| 3 | `(1.10, 0.20, -166.50)` | 被半透明失真墙裂吸引并准备徒手触碰（需玩家在 4.5s 内喊停） | `L1_1-NOCLIP` | 4.5s | `dlg_s2_rift_mistake` |
 | 4 | `(0.00, 0.00, -338.00)` | 在 Sector 3 M.E.G. 封锁路障前止步并警告切勿进入第四区 | `L1_1-S3` | 0.0s | `dlg_s3_blockade` |

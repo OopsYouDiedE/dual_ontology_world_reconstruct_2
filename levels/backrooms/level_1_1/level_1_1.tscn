@@ -1,6 +1,114 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://levels/backrooms/level_1_1/Level1_1CorruptedCorridorLevel.gd" id="1_level1_1"]
+[ext_resource type="Script" path="res://levels/backrooms/level_1_1/Level1_1CorruptedCorridorLevel.gd" id="1_rkldf"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="2_425ej"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_1_stable.tscn" id="3_vw3kn"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_2_glitched.tscn" id="4_exb8r"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_3_dark_halls.tscn" id="5_fr40s"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_4_bw_void.tscn" id="6_1eoxc"]
+[ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_5_uncompiled_seam.tscn" id="7_kkhko"]
+[ext_resource type="Script" path="res://levels/backrooms/level_1_1/Level1_1ProceduralAlcoves3D.gd" id="8_tgqq0"]
+[ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="9_ymq74"]
 
-[node name="Level1_1CorruptedCorridorLevel" type="Node3D"]
-script = ExtResource("1_level1_1")
+[sub_resource type="Environment" id="Environment_ce72a"]
+background_mode = 1
+background_color = Color(0.8117647, 0.84705883, 0.8862745, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.84705883, 0.9019608, 0.9490196, 1)
+ambient_light_energy = 0.56
+tonemap_mode = 2
+tonemap_exposure = 0.96
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.4
+glow_strength = 0.8
+glow_bloom = 0.08
+glow_hdr_threshold = 1.1
+fog_enabled = true
+fog_light_color = Color(0.8117647, 0.85882354, 0.9019608, 1)
+fog_density = 0.0052
+adjustment_enabled = true
+adjustment_contrast = 1.06
+adjustment_saturation = 0.98
+
+[node name="Level1_1CorruptedCorridorLevel" type="Node3D" unique_id=356820871]
+script = ExtResource("1_rkldf")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=700574574]
+environment = SubResource("Environment_ce72a")
+
+[node name="CorridorFillLight" type="DirectionalLight3D" parent="." unique_id=807190989]
+transform = Transform3D(0.9135454, -0.34493223, 0.21553758, 0, 0.52991927, 0.8480481, -0.40673664, -0.77473044, 0.48410532, 0, 0, 0)
+light_color = Color(0.8862745, 0.9254902, 0.972549, 1)
+light_energy = 0.34
+
+[node name="ArchRoot" type="Node3D" parent="." unique_id=70639974]
+script = ExtResource("2_425ej")
+template_id = "backrooms_level_1_1"
+room_label = "Level 1.1 · Corrupted Corridor (500m Modular)"
+lot_size = 64
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="Sector1Stable" type="Node3D" parent="ArchRoot" unique_id=280238727 instance=ExtResource("3_vw3kn")]
+script = ExtResource("2_425ej")
+template_id = "backrooms_l1_1_sector_1"
+room_label = "Level 1.1 Sector 1 · Stable Zone (0m to -120m)"
+lot_size = 128
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="Sector2Glitched" type="Node3D" parent="ArchRoot" unique_id=1167543717 instance=ExtResource("4_exb8r")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -120)
+script = ExtResource("2_425ej")
+template_id = "backrooms_l1_1_sector_2"
+room_label = "Level 1.1 Sector 2 · Mildly Glitched Zone (-120m to -240m)"
+lot_size = 128
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="Sector3DarkHalls" type="Node3D" parent="ArchRoot" unique_id=237221145 instance=ExtResource("5_fr40s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -240)
+script = ExtResource("2_425ej")
+template_id = "backrooms_l1_1_sector_3"
+room_label = "Level 1.1 Sector 3 · Dark High-Ceiling Halls (-240m to -350m)"
+lot_size = 64
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="Sector4BWVoid" type="Node3D" parent="ArchRoot" unique_id=1677268216 instance=ExtResource("6_1eoxc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -350)
+script = ExtResource("2_425ej")
+template_id = "backrooms_l1_1_sector_4"
+room_label = "Level 1.1 Sector 4 · Black-and-White Undulating Void (-350m to -440m)"
+lot_size = 96
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="Sector5UncompiledSeam" type="Node3D" parent="ArchRoot" unique_id=752805407 instance=ExtResource("7_kkhko")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -440)
+script = ExtResource("2_425ej")
+template_id = "backrooms_l1_1_sector_5"
+room_label = "Level 1.1 Sector 5 · The Uncompiled Seam (-440m to -500m)"
+lot_size = 64
+upper_plan = {}
+editor_grid = 0.25
+editor_magnet = 0.2
+summary = ""
+
+[node name="ProceduralAlcoves" type="Node3D" parent="." unique_id=401163390]
+script = ExtResource("8_tgqq0")
+
+[node name="Visitor" type="CharacterBody3D" parent="." unique_id=1368152632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
+script = ExtResource("9_ymq74")

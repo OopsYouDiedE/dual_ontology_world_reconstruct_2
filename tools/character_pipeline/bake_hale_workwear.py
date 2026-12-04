@@ -18,6 +18,7 @@ import zlib
 import numpy as np
 
 from compare_meshes import Glb, world_matrices
+from commercial_cloth_maps import build_commercial_maps_from_albedo
 
 SOURCE_SHA = "9351ca1cf40095874d1e7c38927d823428b06eabd388fb23778d63c9ac0f72ee"
 # Triangle ranges of the flattened production garment. Preserve the tool pouch, tools,
@@ -29,11 +30,12 @@ OLD_GARMENTS = (
     (13902, 14034), (14127, 14505), (14523, 14524),
 )
 ARM_SKIN = {"Right": (15122, 16329), "Left": (16329, 17542)}
+# 1900 Belle Epoque French workwear (Adolphe Lafont Lyon): Prussian-slate moleskine & cotton drill
 COLORS = {
-    "canvas": (63, 75, 84), "facing": (54, 64, 72), "cuff": (111, 88, 72),
-    "denim": (87, 108, 118), "bib trim": (73, 90, 99), "shirt": (48, 54, 60),
-    "belt": (75, 56, 43), "iron": (143, 135, 117), "boot": (67, 53, 45),
-    "welt": (83, 65, 51), "sole": (44, 39, 35),
+    "canvas": (56, 80, 108), "facing": (46, 68, 94), "cuff": (158, 120, 80),
+    "denim": (88, 108, 128), "bib trim": (74, 92, 112), "shirt": (58, 62, 66),
+    "belt": (116, 74, 46), "iron": (176, 142, 76), "boot": (74, 52, 40),
+    "welt": (94, 68, 48), "sole": (44, 39, 35),
 }
 TAU = 2 * np.pi
 
@@ -110,11 +112,13 @@ class Pattern:
         self.part = "jacket"
         # Half width, front/rear depth and opening from the production coat's sections.
         # Side openings are integrated into the torso and bridged by sewn sleeve rings.
-        specs = [(.820,.220,.167,.154,31),(.843,.218,.167,.153,31),(.912,.209,.161,.141,30),
-                 (1.006,.206,.155,.125,31),(1.095,.213,.150,.121,29),(1.179,.218,.147,.124,28),
-                 (1.238,.227,.143,.128,28),(1.308,.229,.139,.135,27),(1.373,.223,.133,.137,26),
-                 (1.442,.210,.116,.126,29),(1.483,.173,.099,.109,34),(1.511,.111,.075,.100,41)]
-        n, lo, hi = 32, 5, 9
+        # 1900 French cropped mechanic jacket (veste courte de mecanicien):
+        # hem terminates cleanly at y=1.045m ABOVE the waist tool belt (y=0.985-1.032m) on BOTH front & back!
+        specs = [(1.045,.192,.148,.124,29),(1.072,.194,.146,.122,28),(1.115,.197,.144,.121,27),
+                 (1.165,.200,.142,.122,26),(1.215,.203,.140,.124,26),(1.265,.205,.138,.128,25),
+                 (1.318,.206,.135,.132,25),(1.375,.202,.131,.133,25),(1.428,.194,.118,.125,27),
+                 (1.462,.178,.106,.115,30),(1.488,.154,.094,.104,34),(1.511,.108,.074,.098,40)]
+        n, lo, hi = 32, 4, 8
         holes = [(4, 10, "Left"), (22, 28, "Right")]
         rows = []
         for y, width, front, rear, opening in specs:
@@ -137,8 +141,8 @@ class Pattern:
                     continue
                 q = c // 8
                 u = (c % 8) / 8
-                v0 = (specs[r][0] - .820) / .691
-                v1 = (specs[r + 1][0] - .820) / .691
+                v0 = (specs[r][0] - 1.045) / .466
+                v1 = (specs[r + 1][0] - 1.045) / .466
                 ids = [rows[r][c], rows[r][c+1], rows[r+1][c+1], rows[r+1][c]]
                 p = np.mean([self.p[i] for i in ids], axis=0)
                 self.face(ids, [(u,v0),(u+.125,v0),(u+.125,v1),(u,v1)], panels[q], (p[0],.07,p[2]-.021))
@@ -152,6 +156,35 @@ class Pattern:
         underside = [self.v((p[0]*.975, p[1]+.008, .021+(p[2]-.021)*.97), self.w[i])
                      for i in hem for p in (self.p[i],)]
         self.strips([hem, underside], self.chart("facing"), lambda *_: (0,-1,0), split=True)
+        self.chore_pockets(specs)
+
+    def chore_pockets(self, specs):
+        # 1900 French Bleu de travail patch pockets projected strictly onto the exact superellipse jacket shell + outward clearance
+        self.part = "chore pockets"
+        ys_sp = np.array([s[0] for s in specs])
+        ws_sp = np.array([s[1] for s in specs])
+        fs_sp = np.array([s[2] for s in specs])
+        # (sign_x, deg_start, deg_end, y_bot, y_top, lift)
+        # Cropped mechanic jacket carries the classic left-chest patch pocket above the belt
+        pocket_specs = [
+            (1, 36.0, 62.0, 1.195, 1.290, 0.007),
+        ]
+        for sign, d0, d1, yb, yt, lift in pocket_specs:
+            chart = self.chart("facing", True)
+            p_rows = []
+            for y in np.linspace(yb, yt, 4):
+                w_j = float(np.interp(y, ys_sp, ws_sp))
+                f_j = float(np.interp(y, ys_sp, fs_sp))
+                row = []
+                for idx_f, deg in enumerate(np.linspace(d0, d1, 5)):
+                    f = (idx_f / 2.0) - 1.0
+                    t = np.deg2rad(deg)
+                    ct, st = np.cos(t), np.sin(t)
+                    x = sign * (w_j * (st ** 0.86) + lift * st)
+                    z = 0.021 + f_j * (ct ** 0.72) + (lift + 0.003 * (1 - f * f)) * ct
+                    row.append(self.v((x, y, z), self.torso(y, x)))
+                p_rows.append(row)
+            self.strips(p_rows, chart, lambda *_: (sign * 0.45, 0.0, 0.88), split=True)
 
     def sleeve(self, seam, side):
         # Leave the armhole sewn into the same cage; articulate at the actual elbow.
@@ -172,9 +205,10 @@ class Pattern:
             p = self.p[i]
             self.w[i] = blend(self.w[i], self.one(side + "Arm"), .51*smooth((abs(p[0])-.115)/.107))
         rows = [seam]
-        stations = [(.50,.074,.089,.06),(.72,.071,.084,.16),(.92,.069,.077,.31),
-                    (1.035,.073,.082,.48),(1.084,.073,.081,.57),(1.112,.067,.073,.62),
-                    (1.085,.054,.057,.59)]
+        # Trim 1900 French work sleeve with double-turned forearm roll (hugging bicep & elbow)
+        stations = [(.48,.063,.073,.06),(.70,.059,.067,.16),(.90,.057,.062,.31),
+                    (1.025,.061,.066,.48),(1.078,.061,.065,.57),(1.108,.056,.059,.62),
+                    (1.080,.048,.050,.59)]
         for i, (t, w, d, bend) in enumerate(stations):
             c = shoulder + (elbow-shoulder)*min(1,t) + fore*(max(0,t-1)*np.linalg.norm(elbow-shoulder))
             c += np.array([sign*.015, 0, .003])
@@ -196,7 +230,7 @@ class Pattern:
             fold = []
             for i in edge:
                 x,y,z = self.p[i]
-                width = np.interp(y,(.82,1.12,1.26,1.37,1.43,1.51),(.016,.018,.027,.058,.046,.019))
+                width = np.interp(y,(1.045,1.16,1.28,1.37,1.44,1.51),(.016,.018,.024,.042,.036,.018))
                 # Folded lapel lies 2–5 mm over jacket canvas, not an inflated duplicate shell.
                 fold.append(self.v((x+sign*width,y+.006*smooth((y-1.20)/.18),z-.30*width+.005),self.w[i]))
             mapping = self.chart("facing", True)
@@ -237,11 +271,12 @@ class Pattern:
         for side, sign in (("Left",1),("Right",-1)):
             ordered = [hips[0][(sign*i)%24] for i in range(13)] + crotch
             rows=[ordered]
-            for y,x,r,zfront,zback in ((.770,.113,.103,.147,-.063),(.714,.120,.097,.143,-.045),
-                                       (.620,.132,.087,.139,-.040),(.535,.138,.086,.127,-.046),
-                                       (.495,.140,.088,.129,-.055),(.454,.141,.085,.119,-.071),
-                                       (.388,.142,.084,.105,-.078),(.297,.149,.084,.092,-.083),
-                                       (.204,.154,.075,.077,-.090),(.155,.158,.064,.062,-.089)):
+            # 1900 Lafont Largeot silhouette: roomy working thigh tapering cleanly toward brodequins boots
+            for y,x,r,zfront,zback in ((.770,.113,.100,.145,-.062),(.714,.120,.096,.141,-.046),
+                                       (.620,.131,.087,.136,-.040),(.535,.137,.084,.124,-.046),
+                                       (.495,.139,.083,.122,-.054),(.454,.141,.079,.113,-.068),
+                                       (.388,.143,.076,.098,-.074),(.297,.149,.073,.086,-.078),
+                                       (.204,.154,.066,.072,-.084),(.155,.157,.058,.058,-.082)):
                 row=[]
                 z=(zfront+zback)*.5
                 for j in range(18):
@@ -282,17 +317,37 @@ class Pattern:
                 row.append([self.v((sign*(x+u),y,z),self.torso(y,sign*x)) for u in (-.012,-.009,.009,.012)])
             self.strips(row,self.chart("bib trim",True),lambda p,*_:(0,.6,p[2]))
             self.stud(sign*.069,1.334,.146,.009,"iron")
+        # 1890s Lafont poche metre (ruler/caliper pocket) on right outer thigh
+        self.part = "poche metre"
+        rm_rows = []
+        for y in np.linspace(0.565, 0.725, 4):
+            row = []
+            for f in np.linspace(-1, 1, 4):
+                z = 0.032 + 0.026 * f
+                x = -0.226 - 0.005 * (1 - f * f)
+                row.append(self.v((x, y, z), self.leg(y, "Right", 0.0)))
+            rm_rows.append(row)
+        self.strips(rm_rows, self.chart("bib trim", True), lambda *_: (-1.0, 0.0, 0.15), split=True)
 
     def stud(self, x, y, z, size, color):
+        # 100% pure quad circularized 3x3 grid stud (9 quads, 0 triangles)
         chart = self.chart(color)
-        a= self.v((x,y,z+.003),self.torso(y,x))
-        n=10
-        angles=np.arange(n)*TAU/n
-        ring=[self.v((x+size*np.cos(t),y+size*np.sin(t),z),self.torso(y,x)) for t in angles]
-        for i,t in enumerate(angles):
-            j=(i+1)%n
-            uv=[(.5,.5),(.5+.44*np.cos(t),.5+.44*np.sin(t)),(.5+.44*np.cos(angles[j]),.5+.44*np.sin(angles[j]))]
-            self.face((a,ring[i],ring[j]),uv,chart,(0,0,1))
+        w = self.torso(y, x)
+        g = {}
+        uvs = {}
+        for gy in range(4):
+            for gx in range(4):
+                sx, sy = (gx - 1.5) / 1.5, (gy - 1.5) / 1.5
+                cx = sx * np.sqrt(max(0.0, 1.0 - 0.5 * sy * sy))
+                cy = sy * np.sqrt(max(0.0, 1.0 - 0.5 * sx * sx))
+                dz = 0.003 * (1.0 - (cx * cx + cy * cy))
+                g[gy, gx] = self.v((x + size * cx, y + size * cy, z + dz), w)
+                uvs[gy, gx] = (0.5 + 0.44 * cx, 0.5 + 0.44 * cy)
+        for gy in range(3):
+            for gx in range(3):
+                ids = (g[gy, gx], g[gy, gx + 1], g[gy + 1, gx + 1], g[gy + 1, gx])
+                uv = (uvs[gy, gx], uvs[gy, gx + 1], uvs[gy + 1, gx + 1], uvs[gy + 1, gx])
+                self.face(ids, uv, chart, (0, 0, 1))
 
     def undershirt(self):
         self.part = "undershirt"
@@ -315,7 +370,7 @@ class Pattern:
     def belt_boots(self):
         self.part = "belt"
         rows=[]
-        for y,a,front,back in ((.985,.171,.128,.094),(.994,.175,.134,.098),(1.022,.168,.135,.094),(1.029,.162,.13,.09)):
+        for y,a,front,back in ((.985,.174,.136,.100),(.994,.178,.140,.104),(1.024,.174,.140,.102),(1.032,.169,.136,.098)):
             ring=[]
             for theta in np.arange(32)*TAU/32:
                 x=a*np.sin(theta)
@@ -332,10 +387,11 @@ class Pattern:
         self.part = "boots"
         for side,sign in (("Left",1),("Right",-1)):
             rows=[]
-            for y,ax,front,rear,cx in ((.015,.083,.232,-.078,.178),(.028,.087,.241,-.081,.178),
-                                       (.047,.086,.237,-.080,.178),(.057,.080,.229,-.077,.178),
-                                       (.083,.078,.204,-.071,.174),(.112,.073,.150,-.074,.166),
-                                       (.148,.070,.097,-.082,.157),(.178,.068,.076,-.084,.153),(.188,.064,.070,-.079,.153)):
+            # 1900 French brodequins: sculpted leather vamp, defined heel/arch, trim laced ankle shaft
+            for y,ax,front,rear,cx in ((.015,.072,.226,-.074,.174),(.028,.075,.234,-.077,.174),
+                                       (.047,.074,.228,-.076,.174),(.057,.069,.218,-.073,.173),
+                                       (.083,.066,.192,-.068,.170),(.112,.062,.138,-.070,.163),
+                                       (.148,.059,.088,-.076,.157),(.178,.057,.070,-.077,.154),(.188,.055,.065,-.073,.154)):
                 ring=[]
                 dz=(front-rear)*.5
                 mid=(front+rear)*.5
@@ -351,12 +407,28 @@ class Pattern:
             self.strips(rows[:3],self.chart("sole"),direction)
             self.strips(rows[2:4],self.chart("welt",True),direction)
             self.strips(rows[3:],self.chart("boot",True),direction)
-            base=rows[0]; center=self.v((sign*.178,.015,.073),self.one(side+"Foot"))
-            chart=self.chart("sole")
-            for i in range(len(base)):
-                j=(i+1)%len(base)
-                circle=lambda k:(.5+.45*np.sin(k*TAU/len(base)),.5+.45*np.cos(k*TAU/len(base)))
-                self.face((base[i],center,base[j]),(circle(i),(.5,.5),circle(j)),chart,(0,-1,0))
+            # 100% pure quad boot sole cap: pair opposite sides of the 24-vert base ring across a centerline spine
+            base = rows[0]
+            chart = self.chart("sole")
+            circle = lambda k: (.5 + .45 * np.sin(k * TAU / len(base)), .5 + .45 * np.cos(k * TAU / len(base)))
+            # Ring has 24 verts: index 0 (+Z toe) -> 12 (-Z heel) on +X side, and 24->12 on -X side.
+            # Pair (k, 24-k) for k=1..11 using 11 quads (at toe k=0..1 and heel k=11..12, form quads with k=0,1,23,mid):
+            # Even cleaner: bridge k=1..10 directly across, and cap toe (0,1,22,23 -> quad via 0,1,2,23? No: 0,1,23 is 3 verts -> use 0,1,2,23? No, k=0,1,23 + 22 is not symmetric).
+            # Standard 24-gon pure-quad cap: 11 strips bridging (k, k+1, 23-k, 24-k) for k=0..10? Wait:
+            # For k=0: (0, 1, 23, 0) degenerate. Instead split 24 into top/bottom of 11 edges + 2 end edges:
+            # Side A: 1, 2, ..., 11 (11 verts); Side B: 23, 22, ..., 13 (11 verts).
+            # Toe edge: (23, 0, 1) -> add 1 inner ring of 24? No, a 24-gon has EVEN vertices:
+            # Pair (0,1,22,23) -> leaves (1,2,21,22)... down to (10,11,12,13)!! Check:
+            # k=0: (0, 1, 22, 23) — 4 distinct verts!
+            # k=1: (1, 2, 21, 22) — shares edge (1, 22)!
+            # ...
+            # k=10: (10, 11, 12, 13) — 4 distinct verts, closes heel!
+            # Total: 11 quads, 0 triangles, 100% welded to `base`, 0 new verts!
+            for k in range(11):
+                i0, i1, i2, i3 = k, k + 1, 22 - k, 23 - k
+                # Order so outward normal points -Y
+                self.face((base[i0], base[i3], base[i2], base[i1]),
+                          (circle(i0), circle(i3), circle(i2), circle(i1)), chart, (0, -1, 0))
             end=rows[-1]
             inner=[self.v((sign*.153+(self.p[i][0]-sign*.153)*.92,self.p[i][1]-.012,-.004+(self.p[i][2]+.004)*.91),self.w[i]) for i in end]
             self.strips([end,inner],self.chart("boot"),lambda *_:(0,1,0))
@@ -453,29 +525,60 @@ class Pattern:
 
 
 def cloth_atlas(charts):
-    size=96
-    if len(charts)>64:
+    """Commercial 3-map PBR-Toon suite for Hale: Albedo+AO+oil wear, Normal, ORM."""
+    size = 128
+    if len(charts) > 64:
         raise ValueError("UV chart count exceeds atlas capacity")
-    field=np.zeros((size*8,size*8,3),dtype=np.uint8)
-    yy,xx=np.mgrid[:size,:size]
-    rng=np.random.default_rng(1103)
-    for i,(color,stitched) in enumerate(charts):
-        yarn=.62*((xx%3==0).astype(float)-.33)+.45*((yy%2==0).astype(float)-.50)
-        cloud=1.1*np.sin(xx*.064+yy*.047)+.73*np.cos(yy*.108-xx*.032)
-        pix=np.array(COLORS[color])+ (yarn+cloud+rng.normal(0,.48,(size,size)))[...,None]
-        if stitched and color not in ("sole","iron"):
-            # Seam allowance and subtle dashed thread at the pattern edges.
-            seam=(abs(xx-13)<2)|(abs(xx-(size-14))<2)|(abs(yy-13)<2)|(abs(yy-(size-14))<2)
-            pix[seam] *= .83
-            thread=(((xx==15)|(xx==size-16)) & (yy%5<3) & (yy>12) & (yy<size-12))
-            thread|=(((yy==15)|(yy==size-16)) & (xx%5<3) & (xx>12) & (xx<size-12))
-            pix[thread]+=np.array([13,11,8])
-        r,c=divmod(i,8)
-        field[r*size:(r+1)*size,c*size:(c+1)*size]=np.clip(pix,0,255)
-    def chunk(kind,value):
-        return struct.pack(">I",len(value))+kind+value+struct.pack(">I",zlib.crc32(kind+value))
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR",struct.pack(">IIBBBBB",size*8,size*8,8,2,0,0,0))
-            + chunk(b"IDAT",zlib.compress(b"".join(b"\x00"+r.tobytes() for r in field),9))+chunk(b"IEND",b""))
+    S = size * 8
+    albedo = np.zeros((S, S, 3), dtype=np.float32)
+    height = np.zeros((S, S), dtype=np.float32)
+    ao = np.ones((S, S), dtype=np.float32)
+    rough = np.full((S, S), 0.92, dtype=np.float32)
+    metal = np.zeros((S, S), dtype=np.float32)
+    yy, xx = np.mgrid[:size, :size]
+    u, v = xx / size, yy / size
+    rng = np.random.default_rng(1103)
+    for i, (color, stitched) in enumerate(charts):
+        yarn = 0.72 * np.cos((xx + 2 * yy) * 0.95) + 0.45 * np.sin((2 * xx - yy) * 0.8)
+        cloud = 1.1 * np.sin(xx * .05 + yy * .04) + .73 * np.cos(yy * .09 - xx * .03)
+        pix = np.array(COLORS[color], dtype=np.float32) + (yarn + cloud + rng.normal(0, .45, (size, size)))[..., None]
+        h_tile = 0.35 * yarn
+        ao_tile = np.ones((size, size), dtype=np.float32)
+        r_tile = np.full((size, size), 0.92, dtype=np.float32)
+        m_tile = np.zeros((size, size), dtype=np.float32)
+        if color in ("belt", "boot", "welt"):
+            # Semi-matte pebbled leather
+            r_tile[:] = 0.56
+            h_tile = 0.50 * rng.normal(0, 0.35, (size, size))
+        elif color == "sole":
+            r_tile[:] = 0.82
+        elif color == "iron":
+            # Brushed brass buckle & forged iron rivets
+            r_tile[:] = 0.30
+            m_tile[:] = 0.88
+            h_tile = 0.20 * np.sin(xx * 0.6)
+        elif color == "denim":
+            # Subtle workshop grease/oil weathering near knees/thighs
+            oil = np.exp(-(((u - 0.5) / 0.25) ** 2 + ((v - 0.42) / 0.16) ** 2))
+            pix *= (1.0 - 0.14 * oil)[:, :, None]
+            r_tile -= 0.16 * oil
+        if stitched and color not in ("sole", "iron"):
+            seam = (abs(xx - 16) < 2) | (abs(xx - (size - 17)) < 2) | (abs(yy - 16) < 2) | (abs(yy - (size - 17)) < 2)
+            pix[seam] *= 0.84
+            h_tile[seam] -= 1.2
+            ao_tile[seam] *= 0.76
+            thread = (((xx == 19) | (xx == size - 20)) & (yy % 6 < 3) & (yy > 15) & (yy < size - 15))
+            thread |= (((yy == 19) | (yy == size - 20)) & (xx % 6 < 3) & (xx > 15) & (xx < size - 15))
+            pix[thread] += np.array([22, 17, 10])
+            h_tile[thread] += 0.9
+        r, c = divmod(i, 8)
+        sl = (slice(r * size, (r + 1) * size), slice(c * size, (c + 1) * size))
+        albedo[sl] = np.clip(pix, 0, 255)
+        height[sl] = h_tile
+        ao[sl] = ao_tile
+        rough[sl] = r_tile
+        metal[sl] = m_tile
+    return build_commercial_maps_from_albedo(albedo, height, ao, rough, metal, normal_strength=2.5)
 
 
 class GlbWriter:
@@ -549,12 +652,20 @@ def bake(source: Path, output: Path):
         squeeze=(1-smooth((axial-.052)/.026))*np.maximum(radius-.049,0.)
         old_pos[ids]-=radial*(squeeze/np.maximum(radius,1e-4))[:,None]
     base_attrs["POSITION"]=writer.accessor(old_pos)
-    image=writer.payload(cloth_atlas(work.charts))
-    g.j.setdefault("images",[]).append({"name":"Hale Workwear Canvas and Leather","mimeType":"image/png","bufferView":image})
-    g.j.setdefault("textures",[]).append({"source":len(g.j["images"])-1})
-    material=len(g.j["materials"])
-    g.j["materials"].append({"name":"Wardrobe_Hale_Sewn_Workwear","doubleSided":True,"pbrMetallicRoughness":{
-        "baseColorTexture":{"index":len(g.j["textures"])-1},"roughnessFactor":.83,"metallicFactor":0}})
+    albedo_png, normal_png, orm_png = cloth_atlas(work.charts)
+    tex_ids = []
+    for nm, blob in (("Hale Workwear Albedo", albedo_png), ("Hale Workwear Normal", normal_png), ("Hale Workwear ORM", orm_png)):
+        bv = writer.payload(blob)
+        g.j.setdefault("images", []).append({"name": nm, "mimeType": "image/png", "bufferView": bv})
+        g.j.setdefault("textures", []).append({"source": len(g.j["images"]) - 1})
+        tex_ids.append(len(g.j["textures"]) - 1)
+    material = len(g.j["materials"])
+    g.j["materials"].append({
+        "name": "Wardrobe_Hale_Sewn_Workwear", "doubleSided": True,
+        "pbrMetallicRoughness": {"baseColorTexture": {"index": tex_ids[0]}, "metallicRoughnessTexture": {"index": tex_ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0},
+        "normalTexture": {"index": tex_ids[1], "scale": 0.78},
+        "occlusionTexture": {"index": tex_ids[2], "strength": 0.85},
+    })
     g.j["meshes"][0]["primitives"].append({"indices":writer.accessor(new_indices,indices=True),"material":material,
         "attributes":{key:writer.accessor(values) for key,values in zip(
             ("POSITION","NORMAL","TEXCOORD_0","JOINTS_0","WEIGHTS_0"),(pos,normal,uv,joints,weights))}})

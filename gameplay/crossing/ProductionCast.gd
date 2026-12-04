@@ -55,7 +55,12 @@ static func _apply_finish(body: Node3D, key: String) -> void:
 				mat.set_shader_parameter("base_color", stock.albedo_color)
 				mat.set_shader_parameter("double_sided", stock.cull_mode == BaseMaterial3D.CULL_DISABLED)
 				if is_cloth:
-					mat.set_shader_parameter("two_tone", true)
+					if stock.normal_enabled and stock.normal_texture:
+						mat.set_shader_parameter("normal_texture", stock.normal_texture)
+						mat.set_shader_parameter("use_normal_map", true)
+					if stock.roughness_texture:
+						mat.set_shader_parameter("orm_texture", stock.roughness_texture)
+						mat.set_shader_parameter("use_orm_map", true)
 				else:
 					mat.set_shader_parameter("eye_wet_on", is_eye)
 					mat.set_shader_parameter("surface_roughness", stock.roughness)

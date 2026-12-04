@@ -18,7 +18,13 @@ const STRAFE_ROLL := 0.007
 ## First person shares the expedition eye: same FOV, eye height, sensitivity and pitch range.
 const FP_BASE_FOV := Stage.BASE_FOV
 
+const FLOOR_SNAP_DEFAULT := 0.25
+
 @export_flags_3d_physics var camera_collision_mask := 1
+@export var jump_velocity: float = 4.8
+@export var gravity: float = 11.5
+@export var coyote_time: float = 0.12
+@export var jump_buffer_time: float = 0.12
 @onready var _visual: Node3D = $Visual
 @onready var _camera: Camera3D = $Camera3D
 
@@ -31,7 +37,9 @@ var _yaw := DEFAULT_YAW
 var _pitch := DEFAULT_PITCH
 var _distance := DEFAULT_DISTANCE
 var _distance_smooth := DEFAULT_DISTANCE
-var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var _coyote_timer := 0.0
+var _jump_buffer_timer := 0.0
+var _jump_key_was_down := false
 var _camera_shape := SphereShape3D.new()
 var _camera_range := DEFAULT_DISTANCE
 var _action: StringName = &""
@@ -49,6 +57,9 @@ var _pace_limit := INF
 var _focus_pull := 0.0
 
 func _ready() -> void:
+	floor_snap_length = FLOOR_SNAP_DEFAULT
+	floor_stop_on_slope = true
+	floor_max_angle = deg_to_rad(50.0)
 	_camera_shape.radius = 0.20
 	_visual.visible = not first_person
 	if not first_person and Visual.attach(_visual, "detective"):
@@ -77,6 +88,10 @@ func spawn_at(world_feet: Vector3, yaw: float = NAN, pitch: float = NAN) -> void
 		return
 	global_position = world_feet
 	velocity = Vector3.ZERO
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	_jump_key_was_down = false
+	floor_snap_length = FLOOR_SNAP_DEFAULT
 	_visual.rotation.y = _yaw + PI
 	_action = &""
 	if _char_anim != null:
@@ -94,8 +109,19 @@ func set_controls_enabled(enabled: bool) -> void:
 	_controls = enabled
 	if not enabled:
 		_look_pending = Vector2.ZERO
+		_jump_buffer_timer = 0.0
 		velocity.x = 0.0
 		velocity.z = 0.0
+
+func request_jump() -> void:
+	if _controls and _action == &"":
+		_jump_buffer_timer = jump_buffer_time
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _controls or _action != &"":
+		return
+	if event.is_action_pressed("ui_accept", false) or (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_SPACE):
+		request_jump()
 
 ## Soft pace cap for story beats (just woken, a conversation, the pendulum timing); INF lifts it.
 func set_pace_limit(speed: float) -> void:
@@ -195,10 +221,31 @@ func _physics_process(delta: float) -> void:
 	velocity.x = planar.x
 	velocity.z = planar.y
 	if grounded:
+		_coyote_timer = coyote_time
+	else:
+		_coyote_timer = maxf(0.0, _coyote_timer - delta)
+	var jump_key_now := Input.is_action_pressed("ui_accept") or Input.is_physical_key_pressed(KEY_SPACE)
+	if _controls and _action == &"":
+		if Input.is_action_just_pressed("ui_accept") or (jump_key_now and not _jump_key_was_down):
+			request_jump()
+		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
+	else:
+		_jump_buffer_timer = 0.0
+	_jump_key_was_down = jump_key_now
+	if grounded and velocity.y <= 0.0:
 		velocity.y = 0.0
 	else:
-		velocity.y -= _gravity * delta
+		velocity.y -= gravity * delta
+	if _controls and _action == &"" and _jump_buffer_timer > 0.0 and (grounded or _coyote_timer > 0.0):
+		velocity.y = jump_velocity
+		_jump_buffer_timer = 0.0
+		_coyote_timer = 0.0
+		floor_snap_length = 0.0
+	if velocity.y > 0.05:
+		floor_snap_length = 0.0
 	move_and_slide()
+	if is_on_floor() and velocity.y <= 0.05:
+		floor_snap_length = FLOOR_SNAP_DEFAULT
 	var actual := get_real_velocity() * Vector3(1.0, 0.0, 1.0)
 	if grounded and actual.length() > 0.2:
 		var step_len := Feel.stride_for_stance(Feel.ST_RUN if sprint else Feel.ST_WALK)

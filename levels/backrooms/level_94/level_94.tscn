@@ -10,6 +10,7 @@
 [ext_resource type="Shader" path="res://levels/backrooms/level_94/level94_vintage_grain.gdshader" id="8_vgrain"]
 [ext_resource type="Script" path="res://levels/backrooms/level_94/parts/TownFacadeRowComposite3D.gd" id="9_townrow"]
 [ext_resource type="Script" path="res://levels/backrooms/level_94/parts/HillLandmarkArrayComposite3D.gd" id="10_hillarc"]
+[ext_resource type="Script" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_10vno"]
 sky_top_color = Color(0.41568628, 0.68235296, 0.8784314, 1)
@@ -587,3 +588,14 @@ script = ExtResource("6_3xu6m")
 [node name="Visitor" type="CharacterBody3D" parent="." unique_id=210991655]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.05, 6.2)
 script = ExtResource("7_6cjp4")
+
+[node name="InfiniteStreamer" type="Node3D" parent="."]
+script = ExtResource("99_infstream")
+stream_mode = 0
+cell_size = Vector2(24, 24)
+active_radius_cells = 1
+seed_value = 9400
+target_player_path = NodePath("../Visitor")
+exclude_core_aabb = AABB(-18, -6, -82, 56, 36, 95)
+chunk_scene_paths = PackedStringArray("res://levels/backrooms/level_94/rooms/room_grass_hills.tscn", "res://levels/backrooms/level_94/rooms/room_grass_hills.tscn", "res://levels/backrooms/level_94/rooms/room_town_square.tscn")
+allow_90_deg_rotation = true

@@ -9,9 +9,12 @@ class_name Level1_5InvertedLevel
 ## applies lightweight monochrome styling to manifest recipe props, and tunes OpenGL
 ## Compatibility atmosphere settings.
 
+const InverseAudioManagerScript := preload("res://levels/backrooms/level_1_5/Level1_5InverseAudioManager.gd")
+
 var _visitor: CharacterBody3D
 var _override_cam: Camera3D
 var _assimilation: Node
+var _inverse_audio: Node3D
 
 
 func define_level_manifest() -> Dictionary:
@@ -242,6 +245,7 @@ func _on_level_ready() -> void:
 	_style_manifest_props_monochrome()
 	_visitor = get_node_or_null("Visitor") as CharacterBody3D
 	_assimilation = get_node_or_null("AssimilationController")
+	_setup_inverse_audio_manager()
 
 
 func get_level_camera() -> Camera3D:
@@ -282,6 +286,8 @@ func set_camera_view(from_pos: Vector3, target_pos: Vector3, roll_deg := 0.0, fo
 	_override_cam.current = true
 	if is_instance_valid(_assimilation) and _assimilation.has_method("set_observer_override"):
 		_assimilation.call("set_observer_override", from_pos)
+	if is_instance_valid(_inverse_audio) and _inverse_audio.has_method("set_observer_override"):
+		_inverse_audio.call("set_observer_override", from_pos)
 
 
 func restore_visitor_camera() -> void:
@@ -292,6 +298,8 @@ func restore_visitor_camera() -> void:
 		cam.current = true
 	if is_instance_valid(_assimilation) and _assimilation.has_method("clear_observer_override"):
 		_assimilation.call("clear_observer_override")
+	if is_instance_valid(_inverse_audio) and _inverse_audio.has_method("clear_observer_override"):
+		_inverse_audio.call("clear_observer_override")
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -391,3 +399,21 @@ func _apply_monochrome_recursive(node: Node, mat: Material) -> void:
 		(node as MeshInstance3D).material_override = mat
 	for child in node.get_children():
 		_apply_monochrome_recursive(child, mat)
+
+func get_inverse_audio_manager() -> Node3D:
+	return _inverse_audio
+
+
+func _setup_inverse_audio_manager() -> void:
+	var existing := get_node_or_null("InverseAudioManager") as Node3D
+	if existing != null:
+		_inverse_audio = existing
+		return
+	var mgr := InverseAudioManagerScript.new() as Node3D
+	mgr.name = "InverseAudioManager"
+	mgr.set("max_concurrent_voices", 3)
+	mgr.set("master_gain_ceiling_db", -12.0)
+	add_child(mgr)
+	if mgr.has_method("register_default_level_sources"):
+		mgr.call("register_default_level_sources")
+	_inverse_audio = mgr

@@ -47,11 +47,12 @@ const CROUCH_SPEED_MULT := 0.62
 const START_STOP_TIME := 0.12
 const TURN_RATE := deg_to_rad(480.0)
 
-# ── stairs ──
-const STAIR_MAX_HEIGHT := 0.36
+# ── stairs & jump ──
+const STAIR_MAX_HEIGHT := 0.38
 const STAIR_MIN_DEPTH := 0.08
 const STAIR_MAX_SNAP_DOWN := 0.45
 const STAIR_MAX_SNAP_SPEED := 5.0
+const FLOOR_SNAP_DEFAULT := 0.25
 
 # ── shoulder camera ──
 const PIVOT_HEIGHT := 1.54
@@ -109,6 +110,10 @@ const HAND_OVER := 0.22
 @export var hero_id := "detective"
 ## Opt-in AcademyStage.look_step smoothing (false keeps 1:1 raw mouse response).
 @export var use_look_smoothing := false
+@export var jump_velocity: float = 4.8
+@export var gravity: float = 11.5
+@export var coyote_time: float = 0.12
+@export var jump_buffer_time: float = 0.12
 
 var state := EXPLORE
 var view := VIEW_SHOULDER
@@ -179,6 +184,9 @@ var _last_velocity := Vector3.ZERO
 var _real_planar_speed := 0.0
 var _was_on_floor := true
 var _pre_land_vy := 0.0
+var _coyote_timer := 0.0
+var _jump_buffer_timer := 0.0
+var _jump_key_was_down := false
 var _sprint_fov_t := 0.0
 var _breath_phase := 0.0
 var _geoms: Array[GeometryInstance3D] = []
@@ -188,13 +196,13 @@ var _fade := 1.0
 func _ready() -> void:
 	add_to_group(&"player")
 	add_to_group(&"env_tracked_body")
-	floor_snap_length = 0.25
+	floor_snap_length = FLOOR_SNAP_DEFAULT
 	floor_stop_on_slope = true
-	floor_max_angle = deg_to_rad(46.0)
+	floor_max_angle = deg_to_rad(50.0)
 
 	_stair_stepper = StairStepper.new()
 	_stair_stepper.configure(STAIR_MAX_HEIGHT, STAIR_MIN_DEPTH, STAIR_MAX_SNAP_DOWN, STAIR_MAX_SNAP_SPEED)
-	_input_buf = InputBuf.new()
+	_input_buf = InputBuf.new(coyote_time)
 	_feedback = Feedback.new()
 
 	_collision_shape = CollisionShape3D.new()
@@ -284,6 +292,10 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	_look_pending = Vector2.ZERO
 	_was_on_floor = true
 	_pre_land_vy = 0.0
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	_jump_key_was_down = false
+	floor_snap_length = FLOOR_SNAP_DEFAULT
 	_sprint_fov_t = 0.0
 	_breath_phase = 0.0
 	if _stair_stepper != null:
@@ -331,6 +343,9 @@ func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float) 
 	_stand_yaw = stand_yaw
 	_stand_t = 0.0
 	velocity = Vector3.ZERO
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	floor_snap_length = FLOOR_SNAP_DEFAULT
 	_begin_blend(FOCUS_IN)
 	_set_state(TABLE_FOCUS)
 
@@ -352,6 +367,9 @@ func enter_first_person_examine(eye: Transform3D) -> void:
 	_focus_xform = eye
 	_look_pending = Vector2.ZERO
 	velocity = Vector3.ZERO
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	floor_snap_length = FLOOR_SNAP_DEFAULT
 	_begin_blend(EXAMINE_BLEND)
 	_set_state(EXAMINE)
 
@@ -451,6 +469,14 @@ func set_crouching(down: bool) -> void:
 		crouching = false
 
 
+func request_jump() -> void:
+	if not controls or state != EXPLORE:
+		return
+	_jump_buffer_timer = jump_buffer_time
+	if _input_buf != null:
+		_input_buf.buffer_action(&"jump", jump_buffer_time)
+
+
 func is_first_person() -> bool:
 	return state != EXPLORE or view == VIEW_FIRST
 
@@ -480,6 +506,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
+	elif state == EXPLORE and (event.is_action_pressed("ui_accept", false) or (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_SPACE)):
+		request_jump()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var k := (event as InputEventKey).physical_keycode
 		if state == EXPLORE:
@@ -575,9 +604,47 @@ func _physics_process(delta: float) -> void:
 		planar = Vector2.ZERO
 	velocity.x = planar.x
 	velocity.z = planar.y
-	if not is_on_floor():
+	var on_floor_pre := is_on_floor()
+	if on_floor_pre:
+		_coyote_timer = coyote_time
+	else:
+		_coyote_timer = maxf(0.0, _coyote_timer - delta)
 		_pre_land_vy = velocity.y
-	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+
+	var jump_key_now := Input.is_action_pressed("ui_accept") or Input.is_physical_key_pressed(KEY_SPACE)
+	if controls and state == EXPLORE:
+		if Input.is_action_just_pressed("ui_accept") or (jump_key_now and not _jump_key_was_down):
+			request_jump()
+		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
+	else:
+		_jump_buffer_timer = 0.0
+		if _input_buf != null:
+			_input_buf.clear(&"jump")
+	_jump_key_was_down = jump_key_now
+
+	if on_floor_pre and velocity.y <= 0.0:
+		velocity.y = 0.0
+	else:
+		velocity.y -= gravity * delta
+
+	var can_jump := controls and state == EXPLORE and _stand_t >= 1.0 and (on_floor_pre or _coyote_timer > 0.0)
+	if can_jump and _jump_buffer_timer > 0.0:
+		var blocked_overhead := crouching and not _can_stand_up()
+		if not blocked_overhead:
+			if crouching:
+				set_crouching(false)
+			velocity.y = jump_velocity
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+			floor_snap_length = 0.0
+			if _stair_stepper != null:
+				_stair_stepper.reset(false)
+			if _input_buf != null:
+				_input_buf.consume_action(&"jump")
+				_input_buf.consume_coyote()
+
+	if velocity.y > 0.05:
+		floor_snap_length = 0.0
 
 	var pre_pos := global_position
 	var real_planar_v := Vector3.ZERO
@@ -594,6 +661,8 @@ func _physics_process(delta: float) -> void:
 		real_planar_v = Vector3(rv.x, 0.0, rv.z)
 
 	var grounded_now := is_on_floor()
+	if grounded_now and velocity.y <= 0.05:
+		floor_snap_length = FLOOR_SNAP_DEFAULT
 	if _input_buf != null:
 		_input_buf.update_grounded(grounded_now, delta)
 	if grounded_now and not _was_on_floor and _pre_land_vy < -1.0:

@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://levels/backrooms/level_1_1/parts/CorridorRibArrayComposite3D.gd" id="8_vw3kn"]
 [ext_resource type="Script" path="res://levels/backrooms/level_1_1/parts/SupplyCrateBayComposite3D.gd" id="9_exb8r"]
 [ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="9_ymq74"]
+[ext_resource type="Script" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
 
 [sub_resource type="Environment" id="Environment_ce72a"]
 background_mode = 1
@@ -133,3 +134,14 @@ script = ExtResource("8_tgqq0")
 [node name="Visitor" type="CharacterBody3D" parent="." unique_id=1368152632]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
 script = ExtResource("9_ymq74")
+
+[node name="InfiniteStreamer" type="Node3D" parent="."]
+script = ExtResource("99_infstream")
+stream_mode = 1
+cell_size = Vector2(24, 100)
+active_radius_cells = 1
+seed_value = 1100
+target_player_path = NodePath("../Visitor")
+exclude_core_aabb = AABB(-24, -6, -505, 48, 24, 515)
+chunk_scene_paths = PackedStringArray("res://levels/backrooms/level_1_1/rooms/sector_1_stable.tscn", "res://levels/backrooms/level_1_1/rooms/sector_2_glitched.tscn", "res://levels/backrooms/level_1_1/rooms/sector_3_dark_halls.tscn", "res://levels/backrooms/level_1_1/rooms/sector_4_bw_void.tscn", "res://levels/backrooms/level_1_1/rooms/sector_5_uncompiled_seam.tscn")
+allow_90_deg_rotation = false

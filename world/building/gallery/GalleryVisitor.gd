@@ -9,6 +9,12 @@ extends CharacterBody3D
 
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
 const SPEED := 3.2
+const FLOOR_SNAP_DEFAULT := 0.25
+
+@export var jump_velocity: float = 4.8
+@export var gravity: float = 11.5
+@export var coyote_time: float = 0.12
+@export var jump_buffer_time: float = 0.12
 
 var camera: Camera3D
 var _pitch := -0.08
@@ -23,9 +29,15 @@ var _plaques: Array = []
 var _current: Node = null
 var _spot_index := -1
 var _hall_index := -1
+var _coyote_timer := 0.0
+var _jump_buffer_timer := 0.0
+var _jump_key_was_down := false
 
 func _ready() -> void:
 	add_to_group(&"player")
+	floor_snap_length = FLOOR_SNAP_DEFAULT
+	floor_stop_on_slope = true
+	floor_max_angle = deg_to_rad(50.0)
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.3
@@ -62,6 +74,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotation.y -= event.relative.x * Stage.LOOK_SENSITIVITY
 		_pitch = clampf(_pitch - event.relative.y * Stage.LOOK_SENSITIVITY, -Stage.PITCH_LIMIT, Stage.PITCH_LIMIT)
+	elif event.is_action_pressed("ui_accept", false) or (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_SPACE):
+		request_jump()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
 			KEY_ESCAPE:
@@ -103,9 +117,16 @@ func go_to_hall(h: int) -> void:
 	look_from(plaque.get_meta(&"view_from"), plaque.get_meta(&"view_to"))
 
 ## Stand at `from` (floor point) looking at `target`.
+func request_jump() -> void:
+	_jump_buffer_timer = jump_buffer_time
+
 func look_from(from: Vector3, target: Vector3) -> void:
 	global_position = from
 	velocity = Vector3.ZERO
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	_jump_key_was_down = false
+	floor_snap_length = FLOOR_SNAP_DEFAULT
 	var eye := from + Vector3(0, Stage.EYE_HEIGHT, 0)
 	var d := target - eye
 	rotation.y = atan2(-d.x, -d.z)
@@ -127,8 +148,30 @@ func _physics_process(delta: float) -> void:
 	var speed := SPEED * (2.0 if sprinting else (0.55 if hold_crouch else (0.65 if gaze_slow else 1.0)))
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
-	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+	var on_floor_pre := is_on_floor()
+	if on_floor_pre:
+		_coyote_timer = coyote_time
+	else:
+		_coyote_timer = maxf(0.0, _coyote_timer - delta)
+	var jump_key_now := Input.is_action_pressed("ui_accept") or Input.is_physical_key_pressed(KEY_SPACE)
+	if Input.is_action_just_pressed("ui_accept") or (jump_key_now and not _jump_key_was_down):
+		request_jump()
+	_jump_key_was_down = jump_key_now
+	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
+	if on_floor_pre and velocity.y <= 0.0:
+		velocity.y = 0.0
+	else:
+		velocity.y -= gravity * delta
+	if _jump_buffer_timer > 0.0 and (on_floor_pre or _coyote_timer > 0.0):
+		velocity.y = jump_velocity
+		_jump_buffer_timer = 0.0
+		_coyote_timer = 0.0
+		floor_snap_length = 0.0
+	if velocity.y > 0.05:
+		floor_snap_length = 0.0
 	move_and_slide()
+	if is_on_floor() and velocity.y <= 0.05:
+		floor_snap_length = FLOOR_SNAP_DEFAULT
 	horizontal_speed = Vector2(velocity.x, velocity.z).length()
 	var plaque := nearest_plaque()
 	if plaque != _current:

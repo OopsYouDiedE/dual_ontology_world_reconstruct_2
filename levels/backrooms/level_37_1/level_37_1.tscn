@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://levels/backrooms/level_37_1/parts/SanguineArchArrayComposite3D.gd" id="13_dpmwh"]
 [ext_resource type="Script" path="res://world/structure/StructureColumn3D.gd" id="14_3ochh"]
 [ext_resource type="Script" path="res://levels/backrooms/level_37_1/Level37_1InteractiveWater3D.gd" id="15_water"]
+[ext_resource type="Script" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
 
 [sub_resource type="Environment" id="Environment_0ec5q"]
 background_mode = 1
@@ -7128,3 +7129,14 @@ script = ExtResource("8_uxmfu")
 
 [node name="InteractiveWaterController" type="Node3D" parent="." unique_id=1937137101]
 script = ExtResource("15_water")
+
+[node name="InfiniteStreamer" type="Node3D" parent="."]
+script = ExtResource("99_infstream")
+stream_mode = 0
+cell_size = Vector2(14, 14)
+active_radius_cells = 1
+seed_value = 3710
+target_player_path = NodePath("../Visitor")
+exclude_core_aabb = AABB(-8.5, -6, -37.5, 30, 20, 45)
+chunk_scene_paths = PackedStringArray("res://levels/backrooms/level_37_1/rooms/room_transition_hall.tscn", "res://levels/backrooms/level_37_1/rooms/room_sanguine_channels.tscn", "res://levels/backrooms/level_37_1/rooms/room_chanting_atrium.tscn")
+allow_90_deg_rotation = true

@@ -12,7 +12,7 @@ const MIN_STEP_GAIN := 0.005
 const STEP_DOWN_OVERPROBE := 0.05
 const MAX_VISUAL_OFFSET := 0.55
 
-var max_step_height: float = 0.36
+var max_step_height: float = 0.38
 var min_step_depth: float = 0.08
 var max_snap_down: float = 0.45
 var max_snap_down_speed: float = 5.0
@@ -25,7 +25,7 @@ var _ray_params: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
 
 
 func configure(
-	p_max_step_height: float = 0.36,
+	p_max_step_height: float = 0.38,
 	p_min_step_depth: float = 0.08,
 	p_max_snap_down: float = 0.45,
 	p_max_snap_down_speed: float = 5.0
@@ -63,7 +63,8 @@ func move_with_stairs(body: CharacterBody3D, delta: float, desired_planar_vel: V
 	var up_dir := body.up_direction.normalized() if body.up_direction.length_squared() > 0.001 else Vector3.UP
 	var min_floor_y := cos(body.floor_max_angle)
 	var pre_pos := body.global_position
-	var pre_grounded := body.is_on_floor() or _was_grounded
+	var pre_rising := body.velocity.y > 0.05
+	var pre_grounded := (not pre_rising) and (body.is_on_floor() or _was_grounded)
 	var planar_vel := Vector3(desired_planar_vel.x, 0.0, desired_planar_vel.z)
 	var planar_speed := planar_vel.length()
 
@@ -73,9 +74,10 @@ func move_with_stairs(body: CharacterBody3D, delta: float, desired_planar_vel: V
 	var stepped_up := false
 	var stepped_down := false
 	var step_delta_y := 0.0
+	var rising_now := pre_rising or body.velocity.y > 0.05
 
 	# ── 1. Step-up attempt (Andicraft 4-step + GodotStairs wall-slide retry) ──
-	if pre_grounded and planar_speed > 0.01 and body.velocity.y <= 0.15:
+	if not rising_now and pre_grounded and planar_speed > 0.01 and body.velocity.y <= 0.15:
 		if _hit_step_candidate(body, pre_pos, slide_pos, planar_vel, delta, min_floor_y):
 			var up_attempt := _try_step_up(body, pre_pos, planar_vel, delta, up_dir, min_floor_y)
 			if bool(up_attempt["success"]):
@@ -91,7 +93,7 @@ func move_with_stairs(body: CharacterBody3D, delta: float, desired_planar_vel: V
 					step_delta_y = body.global_position.y - pre_pos.y
 
 	# ── 2. Step-down snap (OpenKCC thin vertical raycast normal + speed clamp) ──
-	if not stepped_up and pre_grounded and not body.is_on_floor() and body.velocity.y <= 0.05:
+	if not rising_now and not stepped_up and pre_grounded and not body.is_on_floor() and body.velocity.y <= 0.05:
 		var down_attempt := _try_step_down(body, delta, up_dir, min_floor_y)
 		if bool(down_attempt["success"]):
 			var drop: float = down_attempt["drop"]

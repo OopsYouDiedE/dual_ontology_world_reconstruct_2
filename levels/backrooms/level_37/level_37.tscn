@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://levels/backrooms/level_37/parts/PoolArchwayRowComposite3D.gd" id="9_nalj0"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_37/parts/pool_archway_frame.tscn" id="10_j0nom"]
 [ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="10_rmuys"]
+[ext_resource type="Script" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
 
 [sub_resource type="Environment" id="Environment_utc6b"]
 background_mode = 1
@@ -179,3 +180,14 @@ script = ExtResource("9_74b5s")
 [node name="Visitor" type="CharacterBody3D" parent="." unique_id=266089009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 0.05, 5.5)
 script = ExtResource("10_rmuys")
+
+[node name="InfiniteStreamer" type="Node3D" parent="."]
+script = ExtResource("99_infstream")
+stream_mode = 0
+cell_size = Vector2(15, 15)
+active_radius_cells = 1
+seed_value = 3700
+target_player_path = NodePath("../Visitor")
+exclude_core_aabb = AABB(-22.5, -6, -22.5, 60, 20, 31)
+chunk_scene_paths = PackedStringArray("res://levels/backrooms/level_37/rooms/room_atrium_pool.tscn", "res://levels/backrooms/level_37/rooms/room_skylight_plunge.tscn", "res://levels/backrooms/level_37/rooms/room_water_tunnels.tscn", "res://levels/backrooms/level_37/rooms/room_dead_end_stairs.tscn", "res://levels/backrooms/level_37/rooms/room_dark_halls.tscn")
+allow_90_deg_rotation = true

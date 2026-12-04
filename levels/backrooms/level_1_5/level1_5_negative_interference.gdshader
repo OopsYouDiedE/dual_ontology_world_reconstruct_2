@@ -1,13 +1,14 @@
 shader_type canvas_item;
 
-// Backrooms Level 1.5 ("Inverted" / 反转地) — Fullscreen Photographic Negative
+// Backrooms Level 1.5 ("Inverted" / 反转地) — True Fullscreen Negative Luminance Inversion
 // + Analog RF Signal Interference + Progressive Mental Assimilation Post-Process.
 // Single-pass, lightweight, 100% compatible with Godot 4.x OpenGL Compatibility (gl_compatibility).
 
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_linear;
 
-uniform float contrast_strength : hint_range(0.0, 1.0) = 0.42;
-uniform float grain_strength : hint_range(0.0, 0.12) = 0.032;
+uniform float inversion_strength : hint_range(0.0, 1.0) = 1.0;
+uniform float contrast_strength : hint_range(0.0, 1.0) = 0.48;
+uniform float grain_strength : hint_range(0.0, 0.12) = 0.026;
 uniform float vignette_strength : hint_range(0.0, 0.8) = 0.24;
 
 // Driven in real time by Level1_5AssimilationController:
@@ -70,14 +71,20 @@ void fragment() {
 	vec3 col_main = texture(screen_texture, sample_uv).rgb;
 	vec2 ghost_uv = clamp(sample_uv + vec2(0.0028 * (0.3 + eff_interf), 0.0), vec2(0.001), vec2(0.999));
 	vec3 col_ghost = texture(screen_texture, ghost_uv).rgb;
-	vec3 col = mix(col_main, col_ghost, clamp(0.08 * eff_interf + 0.16 * tear_mask + 0.12 * roll_bar, 0.0, 0.34));
+	vec3 screen_col = mix(col_main, col_ghost, clamp(0.08 * eff_interf + 0.16 * tear_mask + 0.12 * roll_bar, 0.0, 0.34));
 
-	// 3. Cold photographic silver-halide monochrome conversion & smooth S-curve
-	float luma = dot(col, vec3(0.299, 0.587, 0.114));
-	float s_curve = luma * luma * (3.0 - 2.0 * luma);
-	float tone = mix(luma, s_curve, contrast_strength);
-	// Filmic toe lift preserves dark-bulb pools and negative wall contours
-	tone = clamp(tone * 0.94 + 0.040, 0.03, 0.95);
+	// 3. True Negative Luminance Inversion (亮处变黑、暗处发白、光源成黑洞、阴影成惨白亮面)
+	float luma = dot(screen_col.rgb, vec3(0.299, 0.587, 0.114));
+	float inv = 1.0 - luma;
+	float base_luma = mix(luma, inv, inversion_strength);
+
+	// Filmic negative S-curve: preserves crisp obsidian blacks (inverted lights/bright floors)
+	// and haunting ghostly silver-white highlights (inverted shadows/ceilings/pillars) without clipping flat.
+	float s_curve = base_luma * base_luma * (3.0 - 2.0 * base_luma);
+	float tone = mix(base_luma, s_curve, contrast_strength);
+	// Slight negative-film gamma shaping keeps midtone architecture sharp and legible
+	tone = pow(clamp(tone, 0.0, 1.0), 0.96);
+	tone = clamp(tone * 0.94 + 0.025, 0.02, 0.96);
 
 	// 4. Fine 35mm film grain + intermittent vintage RF snow noise & brightness jitter
 	float rf_frame = floor(TIME * 18.0);
@@ -85,29 +92,29 @@ void fragment() {
 
 	// Sparse RF snow speckles (boosted slightly inside tear bands & rolling sync bar)
 	float snow_cell = hash12(floor(FRAGCOORD.xy * 0.5) + vec2(rf_frame * 29.3, rf_frame * 47.9));
-	float snow_prob = mix(0.988, 0.915, eff_interf) - 0.05 * tear_mask - 0.04 * roll_bar;
-	float snow_spark = step(snow_prob, snow_cell) * (0.12 + 0.22 * eff_interf);
-	float snow_dark = step(snow_cell, mix(0.010, 0.055, eff_interf)) * (0.10 + 0.16 * eff_interf);
+	float snow_prob = mix(0.990, 0.925, eff_interf) - 0.045 * tear_mask - 0.035 * roll_bar;
+	float snow_spark = step(snow_prob, snow_cell) * (0.10 + 0.18 * eff_interf);
+	float snow_dark = step(snow_cell, mix(0.010, 0.050, eff_interf)) * (0.10 + 0.16 * eff_interf);
 
 	// Gentle CRT/RF scanline modulation & subtle brightness flutter
-	float scanline = sin(FRAGCOORD.y * 1.5707963) * (0.012 + 0.030 * eff_interf);
-	float luma_jitter = (hash11(floor(TIME * 20.0)) - 0.5) * 0.038 * eff_interf;
+	float scanline = sin(FRAGCOORD.y * 1.5707963) * (0.010 + 0.026 * eff_interf);
+	float luma_jitter = (hash11(floor(TIME * 20.0)) - 0.5) * 0.032 * eff_interf;
 
 	// 5. Pulsing edge vignette driven by assimilation_level
 	float dist = length(centered * vec2(1.12, 1.0));
 	float pulse = 0.5 + 0.5 * sin(TIME * (1.6 + assim * 1.1));
 	float dyn_vignette = vignette_strength + assim * (0.24 + 0.10 * pulse);
-	float vig = 1.0 - smoothstep(0.34 - assim * 0.06, 0.88, dist) * clamp(dyn_vignette, 0.0, 0.72);
+	float vig = 1.0 - smoothstep(0.36 - assim * 0.06, 0.90, dist) * clamp(dyn_vignette, 0.0, 0.68);
 
-	// Combine while strictly capping brightness so architecture never washes out to pure white/static
+	// Combine while strictly capping brightness so negative architecture stays razor sharp
 	float final_luma = tone * vig + fine_grain + snow_spark - snow_dark - scanline + luma_jitter;
-	final_luma += roll_bar * 0.045;
-	final_luma = clamp(final_luma, 0.025, 0.945);
+	final_luma -= roll_bar * 0.045;
+	final_luma = clamp(final_luma, 0.02, 0.955);
 
-	// Cold silver-blue negative cast, shifting subtly toward eerie pearlescent calm under Mother's assimilation
-	vec3 base_tint = vec3(0.955, 0.978, 1.015);
-	vec3 assim_tint = vec3(0.975, 0.985, 1.000);
-	vec3 tint = mix(base_tint, assim_tint, assim * 0.65);
+	// Cold silver-halide photographic negative tint, subtly shifting toward eerie pearlescent calm under Mother's assimilation
+	vec3 base_tint = vec3(0.945, 0.975, 1.020);
+	vec3 assim_tint = vec3(0.970, 0.985, 1.005);
+	vec3 tint = mix(base_tint, assim_tint, assim * 0.60);
 
 	COLOR = vec4(clamp(vec3(final_luma) * tint, vec3(0.0), vec3(1.0)), 1.0);
 }

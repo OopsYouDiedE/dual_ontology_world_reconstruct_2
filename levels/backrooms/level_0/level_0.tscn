@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://levels/backrooms/level_0/Level0ProceduralWing3D.gd" id="13_3athw"]
 [ext_resource type="Script" path="res://levels/backrooms/level_0/parts/TrofferGridComposite3D.gd" id="13_p1k02"]
 [ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="14_f5o62"]
+[ext_resource type="Script" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
 
 [sub_resource type="Environment" id="Environment_sfeco"]
 background_mode = 1
@@ -594,3 +595,14 @@ room_count = 6
 [node name="Visitor" type="CharacterBody3D" parent="." unique_id=886554561]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.5)
 script = ExtResource("14_f5o62")
+
+[node name="InfiniteStreamer" type="Node3D" parent="."]
+script = ExtResource("99_infstream")
+stream_mode = 0
+cell_size = Vector2(11, 11)
+active_radius_cells = 1
+seed_value = 1000
+target_player_path = NodePath("../Visitor")
+exclude_core_aabb = AABB(-16.5, -4, -38.5, 33, 16, 44.5)
+chunk_scene_paths = PackedStringArray("res://levels/backrooms/level_0/rooms/room_lobby_hub.tscn", "res://levels/backrooms/level_0/rooms/room_archway_hall.tscn", "res://levels/backrooms/level_0/rooms/room_pillar_maze.tscn", "res://levels/backrooms/level_0/rooms/room_blackout_zone.tscn", "res://levels/backrooms/level_0/rooms/room_manila.tscn", "res://levels/backrooms/level_0/rooms/room_red_edge.tscn")
+allow_90_deg_rotation = true

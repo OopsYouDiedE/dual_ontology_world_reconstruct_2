@@ -14,13 +14,13 @@ class_name Level1_1CorruptedCorridorLevel
 ##   Sector 3 (-240m -> -350m): Dark High-Pressure Zone — 6.0m tall ceiling, irregular width,
 ##                              deep darkness, inexplicably lit patches, cold grey-green preservative
 ##                              mist, isolated outpost & M.E.G. blockade sign.
-##   Sector 4 (-350m -> -440m): Black-and-White Undulating Void — stark monochrome palette,
-##                              warped rolling corridor segments, missing floor over endless void,
-##                              floating anti-gravity debris & distorted silhouettes.
-##   Sector 5 (-440m -> -500m): Unconfirmed Sector 5 ("The Uncompiled Seam / 零点折缝") —
-##                              wireframe/floating fault blocks, translucent mirror slabs,
-##                              Sector 1 backtrack superposition reflections, and a floating
-##                              white-brick arch framing the unrecorded blank doorframe.
+##   Sector 4 (-350m -> -440m): Writhing Monochrome Abyss — corroded fractured B&W concrete,
+##                              real-time undulating walls & ribs, torn abyssal floor with
+##                              jagged narrow bridge, floating debris & pale-rimmed shadow figures.
+##   Sector 5 (-440m -> -500m): Peristaltic Crushing Void (吞咽式畸变肋骨深渊) —
+##                              escalated monochrome writhing horror, counter-rotating giant
+##                              rib-rings, towering gazing silhouettes, and an isolated stark-pale
+##                              impossible doorframe enclosing a pitch-black singularity slit.
 
 const TOTAL_LENGTH := 500.0
 
@@ -62,9 +62,9 @@ func define_level_manifest() -> Dictionary:
 			{"id": "s3_isolated_lamp", "kind": "recipe", "catalog_id": "caged_lamp", "pos": Vector3(3.1, 0.92, -293.2), "yaw": 0.0, "material_preset": "brass_antique", "zone": "Sector 3 · 孤立前哨"},
 			{"id": "s3_meg_barricade", "kind": "architectural", "catalog_id": "meg_blockade", "pos": Vector3(-0.75, 0.0, -342.0), "yaw": 0.0, "zone": "Sector 3 · M.E.G. 封锁路障"},
 			# Sector 4 — Black-and-White Undulating Void (z = -350m..-440m)
-			{"id": "s4_void_chasm", "kind": "architectural", "catalog_id": "undulating_void_gap", "pos": Vector3(-0.57, 0.64, -396.0), "yaw": 0.0, "zone": "Sector 4 · 黑白波浪虚空断层"},
+			{"id": "s4_void_chasm", "kind": "architectural", "catalog_id": "undulating_void_gap", "pos": Vector3(-0.35, 0.30, -396.0), "yaw": 0.0, "zone": "Sector 4 · 蠕动单色深渊断层"},
 			# Sector 5 — The Uncompiled Seam (z = -440m..-500m)
-			{"id": "s5_uncompiled_arch", "kind": "architectural", "catalog_id": "uncompiled_terminal_arch", "pos": Vector3(0.0, 0.0, -496.0), "yaw": 0.0, "zone": "Sector 5 · 零点折缝终止门扉"},
+			{"id": "s5_uncompiled_arch", "kind": "architectural", "catalog_id": "uncompiled_terminal_arch", "pos": Vector3(0.0, 0.0, -496.0), "yaw": 0.0, "zone": "Sector 5 · 吞咽深渊尽头门扉"},
 		],
 		"interactables": [
 			{
@@ -141,17 +141,17 @@ func define_level_manifest() -> Dictionary:
 			},
 			{
 				"id": "int_sector4_void_edge",
-				"title": "Sector 4 · 黑白波浪虚空断层边沿",
-				"title_en": "Sector 4 · Undulating Void Chasm Edge",
-				"anchor_world": Vector3(-0.79, 1.27, -393.5),
+				"title": "Sector 4 · 蠕动深渊锯齿窄桥边沿",
+				"title_en": "Sector 4 · Writhing Abyss Bridge Edge",
+				"anchor_world": Vector3(-0.45, 0.85, -393.5),
 				"hotspots": [
 					{
 						"id": "hs_s4_void_probe",
-						"part_name": "缺失地板边缘",
-						"part_name_en": "Missing Floor Rim",
-						"verb": "探查下方无底虚空与悬浮碎片",
-						"verb_en": "Probe endless void & floating debris",
-						"world_pos": Vector3(-0.79, 1.27, -393.5),
+						"part_name": "撕裂混凝土桥沿",
+						"part_name_en": "Torn Concrete Bridge Rim",
+						"verb": "凝视下方漆黑深渊与蠕动断壁",
+						"verb_en": "Peer into pitch-black chasm & writhing walls",
+						"world_pos": Vector3(-0.45, 0.85, -393.5),
 						"action_id": "probe_s4_void",
 						"dialogue_id": "dlg_s4_void",
 					},
@@ -159,16 +159,16 @@ func define_level_manifest() -> Dictionary:
 			},
 			{
 				"id": "int_sector5_terminal_door",
-				"title": "Sector 5 · 未记录终止门扉",
-				"title_en": "Sector 5 · Unrecorded Terminal Doorframe",
+				"title": "Sector 5 · 深渊尽头孤立惨白巨门",
+				"title_en": "Sector 5 · Isolated Pale Abyssal Doorframe",
 				"anchor_world": Vector3(0.0, 1.6, -496.0),
 				"hotspots": [
 					{
 						"id": "hs_s5_door_touch",
-						"part_name": "悬浮白砖拱门与空白门框",
-						"part_name_en": "Floating Brick Arch & Blank Doorframe",
-						"verb": "观测零点折缝与起点倒影",
-						"verb_en": "Observe the Uncompiled Seam & Sector 1 echo",
+						"part_name": "漆黑奇点裂口与惨白冷边巨门框",
+						"part_name_en": "Pitch-Black Rift & Pale Megalithic Doorframe",
+						"verb": "凝视肋骨深渊尽头的漆黑门洞",
+						"verb_en": "Gaze into the pitch-black singularity threshold",
 						"world_pos": Vector3(0.0, 1.6, -496.0),
 						"action_id": "observe_s5_terminal",
 						"dialogue_id": "dlg_s5_terminal",
@@ -180,8 +180,8 @@ func define_level_manifest() -> Dictionary:
 			{"id": "trg_s1_enter", "how": "进入区域自动触发", "source_id": "s1_entry_zone", "condition": "z <= -2.0m", "dialogue_id": "dlg_s1_entry", "effect": "建立 Sector 1 稳定区荧光照明与基准测距"},
 			{"id": "trg_s2_glitch", "how": "跨过 Outpost 2 自动触发", "source_id": "s2_transition_zone", "condition": "z <= -120.0m", "dialogue_id": "dlg_s2_enter", "effect": "切换至 Sector 2 倾斜地面与管道故障环境"},
 			{"id": "trg_s3_darkness", "how": "进入高压暗廊自动触发", "source_id": "s3_transition_zone", "condition": "z <= -240.0m", "dialogue_id": "dlg_s3_enter", "effect": "熄灭顶灯、展开冷灰绿黑雾，激活 1.8m/6.0m 交替压迫廊道与无光源孤立亮斑"},
-			{"id": "trg_s4_monochrome", "how": "越过 M.E.G. 封锁线触发", "source_id": "s4_transition_zone", "condition": "z <= -350.0m", "dialogue_id": "dlg_s4_enter", "effect": "抽干色彩进入纯黑白光学眩晕波浪区，暴露无底虚空断层与窄石板浮桥"},
-			{"id": "trg_s5_seam", "how": "抵达未确认第五区触发", "source_id": "s5_transition_zone", "condition": "z <= -440.0m", "dialogue_id": "dlg_s5_enter", "effect": "崩解黑白波浪为线框虚空，显现颠倒与侧翻的 Sector 1 残影及芝诺递缩白砖门框"},
+			{"id": "trg_s4_monochrome", "how": "越过 M.E.G. 封锁线触发", "source_id": "s4_transition_zone", "condition": "z <= -350.0m", "dialogue_id": "dlg_s4_enter", "effect": "抽干色彩进入实时蠕动的破碎黑白深渊，暴露撕裂虚空与锯齿窄混凝土桥"},
+			{"id": "trg_s5_seam", "how": "抵达未确认第五区触发", "source_id": "s5_transition_zone", "condition": "z <= -440.0m", "dialogue_id": "dlg_s5_enter", "effect": "步入吞咽式畸变肋骨深渊，反向扭转巨环向内挤压，尽头矗立漆黑奇点孤门"},
 		],
 		"dialogues": [
 			{"id": "dlg_s1_entry", "speaker": "", "voice_profile": "resident", "text_zh": "白漆空心砖墙，蓝色方砖地面，头顶荧光灯发出均匀的嗡鸣。这里就是 Level 1.1 的起点，气压和步幅都还正常。", "text_en": "White painted cinder blocks, blue floor tiles, steady fluorescent hum. The start of Level 1.1—air and footing still feel stable."},
@@ -192,10 +192,10 @@ func define_level_manifest() -> Dictionary:
 			{"id": "dlg_s2_rift_mistake", "speaker": "莱恩", "voice_profile": "hale", "text_zh": "等等，右侧墙面那道发亮的半透明裂缝后面好像有另一条通道……我凑近伸手试一下边缘——", "text_en": "Wait—there looks like another hallway behind that glowing translucent crack on the right... let me reach closer and test the rim—"},
 			{"id": "dlg_s3_enter", "speaker": "", "voice_profile": "resident", "text_zh": "顶灯彻底熄灭，通道在 1.8 米的窒息窄缝与 6 米挑高黑洞井之间反复骤变，墙顶彻底隐没在冷灰绿黑雾里。地面与墙面却凭空浮着几块边界锐利的苍白冷绿亮斑——抬头看去，上方根本没有任何灯具。", "text_en": "Overhead lights die as the hall snaps between 1.8m claustrophobic slots and 6m abyssal shafts lost in cold grey-green fog. Sharp pale-green patches glow on the floor and walls with no fixture anywhere above."},
 			{"id": "dlg_s3_blockade", "speaker": "", "voice_profile": "resident", "text_zh": "倾斜的黄黑路障与频闪微弱红灯封死了暗廊尽头，警示牌赫然写着：『DO NOT PASS — IMMINENT DEATH IN SECTOR 4』。透过歪斜的路障缝隙，已经能窥见前方纯黑白扭曲的深渊轮廓。", "text_en": "Tilted hazard barricades and a weak strobing red beacon seal the dark hall: 'DO NOT PASS — IMMINENT DEATH IN SECTOR 4.' Through the skewed gap, Sector 4's stark monochrome abyss already looms."},
-			{"id": "dlg_s4_enter", "speaker": "", "voice_profile": "resident", "text_zh": "世界在瞬间坍缩为极致的纯黑与纯白。错位条纹肋框随着横滚与纵倾的波浪翻涌，水平线参照被彻底剥夺，脚下只剩几块横跨无底深渊的错位窄石板浮桥。", "text_en": "Reality collapses into searing black and white. Offset optical stripe ribs roll and pitch without a horizon, leaving only narrow staggered stone bridges suspended above an endless void."},
-			{"id": "dlg_s4_void", "speaker": "", "voice_profile": "resident", "text_zh": "反重力悬浮的黑白砖块、倒悬门框与细长的黑影石碑静立在虚空断层两侧，余光里仿佛有无数沉默轮廓正注视着窄桥上的每一步。", "text_en": "Weightless B&W cinder chunks, inverted doorframes, and slender black-shadow monoliths hover along both flanks of the chasm, watching from the edge of peripheral vision."},
-			{"id": "dlg_s5_enter", "speaker": "", "voice_profile": "resident", "text_zh": "越过 440 米，黑白波浪彻底崩解为半透明折缝与暴露线框网格。头顶与两侧赫然悬浮着上下颠倒、90° 侧翻的 Sector 1 蓝白瓷砖走廊残影——这条走廊从未抵达终点，而是折叠回了自己尚未编译完成的起点。", "text_en": "Past 440m, the monochrome waves shatter into translucent seams and exposed wireframe grids. Overhead and on both flanks float upside-down and 90-degree-sideways echoes of Sector 1's blue-tile hall—the corridor folded back into its uncompiled origin."},
-			{"id": "dlg_s5_terminal", "speaker": "", "voice_profile": "resident", "text_zh": "穿过最后三十米逐级递缩的悬浮白砖门框，尺度和间距像芝诺悖论般无限逼近却难以触及。尽头矗立着一座悬浮在无尽线框虚空中的纯白无背景门扉——门后没有任何房间，只有纯白奇点与凝固在半空解体的空心砖块。", "text_en": "Beyond thirty meters of shrinking floating white-brick doorframes that collapse like Zeno's paradox stands a pure-white backgroundless threshold in an endless wireframe grid—no room behind it, only a white singularity and cinder blocks frozen mid-disintegration."},
+			{"id": "dlg_s4_enter", "speaker": "", "voice_profile": "resident", "text_zh": "色彩被彻底抽干，四周焦黑与惨白剥落的混凝土墙体像活物一样沿着走廊缓慢起伏蠕动。左右地面早已撕裂塌入无底黑雾，脚下只剩一条边缘锯齿化的残缺窄桥。", "text_en": "All color drains away as charred, peeling monochrome concrete walls writhe and heave like a living throat. Both sides of the floor are torn into bottomless black fog, leaving only a jagged narrow concrete bridge."},
+			{"id": "dlg_s4_void", "speaker": "", "voice_profile": "resident", "text_zh": "断裂的混凝土残片与倒悬墙板在浓黑雾气中缓缓翻卷。深渊两侧悬立着细长的纯黑剪影，边缘透出一层刺骨的惨白冷边，仿佛一直在沉默注视桥上的每一步。", "text_en": "Shattered concrete chunks and inverted wall slabs curl slowly through dense black mist. Slender pitch-black silhouettes with razor-thin pale cold rims hover along both flanks, silently watching every step."},
+			{"id": "dlg_s5_enter", "speaker": "", "voice_profile": "resident", "text_zh": "越过 440 米，走廊外壳彻底碎裂成一圈圈反向扭转的黑白巨型肋环。它们像巨兽的食道一样向内剧烈挤压又骤然张开，浓重黑雾里更高的漆黑剪影正朝窄桥缓缓倾身。", "text_en": "Past 440m, the corridor shell fractures into counter-rotating monochrome rib rings that constrict inward and snap open like a living gullet, while taller pitch-black silhouettes lean in from the suffocating fog."},
+			{"id": "dlg_s5_terminal", "speaker": "", "voice_profile": "resident", "text_zh": "焦黑窄桥尽头，三圈剧烈抽搐扭转的黑白断骨肋环围住了一座孤立的惨白巨门框。门框之内没有任何光亮，只有一道深不见底、被极细惨白冷边割开的纯黑裂口。", "text_en": "At the end of the charred narrow bridge, three violently twisting monochrome rib-halos surround an isolated stark-pale doorframe. Inside is no light at all—only a bottomless pitch-black slit edged with a razor-thin cold white rim."},
 		],
 		"ai_routes": [
 			{
@@ -357,28 +357,28 @@ func apply_sector_atmosphere(z_pos: float) -> void:
 				_fill_light.light_color = Color("446357")
 				_fill_light.light_energy = 0.07
 		4:
-			# Stark black-and-white monochrome undulating void
-			env.background_color = Color("060608")
-			env.ambient_light_color = Color("bcbcc2")
-			env.ambient_light_energy = 0.30
-			env.fog_light_color = Color("0c0c10")
-			env.fog_density = 0.010
-			env.tonemap_exposure = 1.0
-			env.adjustment_contrast = 1.32
+			# Writhing fractured monochrome abyss: dense pitch-black fog & stark corroded B&W contrast
+			env.background_color = Color("030304")
+			env.ambient_light_color = Color("c8cbd0")
+			env.ambient_light_energy = 0.22
+			env.fog_light_color = Color("060608")
+			env.fog_density = 0.024
+			env.tonemap_exposure = 1.02
+			env.adjustment_contrast = 1.38
 			env.adjustment_saturation = 0.0
 			if is_instance_valid(_fill_light):
-				_fill_light.light_color = Color("ffffff")
-				_fill_light.light_energy = 0.28
+				_fill_light.light_color = Color("eceff4")
+				_fill_light.light_energy = 0.24
 		5:
-			# The Uncompiled Seam: deep uncompiled void slate so wireframe grid, S1 echoes & white threshold pop
-			env.background_color = Color("0d1520")
-			env.ambient_light_color = Color("9ec2e2")
-			env.ambient_light_energy = 0.40
-			env.fog_light_color = Color("162434")
-			env.fog_density = 0.0058
-			env.tonemap_exposure = 1.02
-			env.adjustment_contrast = 1.16
-			env.adjustment_saturation = 0.88
+			# Peristaltic Crushing Void: escalated monochrome dread, suffocating pitch-black fog, zero cyan/blue
+			env.background_color = Color("010102")
+			env.ambient_light_color = Color("b2b5bc")
+			env.ambient_light_energy = 0.16
+			env.fog_light_color = Color("030304")
+			env.fog_density = 0.032
+			env.tonemap_exposure = 1.04
+			env.adjustment_contrast = 1.48
+			env.adjustment_saturation = 0.0
 			if is_instance_valid(_fill_light):
-				_fill_light.light_color = Color("d8ecff")
-				_fill_light.light_energy = 0.30
+				_fill_light.light_color = Color("e2e5ea")
+				_fill_light.light_energy = 0.19

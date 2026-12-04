@@ -241,10 +241,10 @@ func _build_alcove_unit(
 			ceil_mat = _mat_cache["bw_white"]
 			accent_mat = _mat_cache["bw_black"]
 		_:
-			wall_mat = _mat_cache["seam_wireframe"]
-			floor_mat = _mat_cache["white_tile"]
-			ceil_mat = _mat_cache["mirror_slab"]
-			accent_mat = _mat_cache["tile_blue"]
+			wall_mat = _mat_cache["bw_black"]
+			floor_mat = _mat_cache["bw_black"]
+			ceil_mat = _mat_cache["bw_black"]
+			accent_mat = _mat_cache["bw_white"]
 
 	var wall_t := 0.24
 	var floor_tilt_z := 0.0
@@ -401,34 +401,26 @@ func _add_stage_details_and_wing(
 					false
 				)
 		_:
-			# Sector 5 Uncompiled Seam: floating wireframe fault blocks + mirror refraction fin + Sector 1 tile echo
-			for w in 3:
-				var wz := lerpf(-length * 0.32, length * 0.32, float(w) / 2.0)
+			# Sector 5 Peristaltic Crushing Void: jagged monochrome abyssal monoliths & fractured shards
+			for w in 4:
+				var wz := lerpf(-length * 0.36, length * 0.36, float(w) / 3.0)
+				var shard_mat: StandardMaterial3D = _mat_cache["bw_black"] if (w % 2 == 0) else _mat_cache["bw_white"]
 				_add_box_part(
 					unit,
-					"WireframeWingBlock_%d" % w,
-					Vector3(0.95, 0.95, 0.95),
-					Vector3(side * (depth * 0.5 + 0.9 + float(w) * 0.25), 1.4 + float(w) * 0.95, wz),
-					Vector3(0.28 * float(w + 1), 0.42 * float(w + 1), 0.18),
-					_mat_cache["seam_wireframe"],
+					"AbyssalRibShard_%d" % w,
+					Vector3(0.55, rng.randf_range(2.2, 4.2), 0.72),
+					Vector3(side * (depth * 0.5 + 0.95 + float(w) * 0.22), 1.6 + float(w) * 0.55, wz),
+					Vector3(rng.randf_range(-0.25, 0.25), rng.randf_range(-0.3, 0.3), side * rng.randf_range(-0.35, -0.12)),
+					shard_mat,
 					false
 				)
 			_add_box_part(
 				unit,
-				"MirrorRefractionFin",
-				Vector3(0.14, height * 0.88, length * 0.75),
-				Vector3(side * (depth * 0.5 + 0.55), height * 0.5, 0.0),
-				Vector3(0.0, side * 0.14, side * -0.06),
-				_mat_cache["mirror_slab"],
-				false
-			)
-			_add_box_part(
-				unit,
-				"InvertedBlueTileEcho",
-				Vector3(depth * 0.75, 0.12, length * 0.65),
-				Vector3(0.0, height + 0.65, 0.0),
-				Vector3(0.0, 0.0, PI),
-				accent_mat,
+				"GazingAbyssMonolith",
+				Vector3(0.52, height * 1.15, 0.75),
+				Vector3(side * (depth * 0.5 + 0.65), height * 0.52, 0.0),
+				Vector3(0.06, side * 0.12, side * -0.10),
+				_mat_cache["bw_black"],
 				false
 			)
 

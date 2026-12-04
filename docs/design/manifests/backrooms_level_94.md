@@ -7,23 +7,23 @@
 | ID | 资产类型 | 家具库 ID | 坐标 | 分区 |
 |---|---|---|---|---|
 | `l94_almond_fountain_arch` | architectural | `almond_water_fountain` | `(0.00, 0.00, 0.00)` | 定格小镇广场 |
-| `l94_siren_pole_nw` | architectural | `broadcast_siren_pole` | `(-9.50, 0.00, -8.50)` | 定格小镇广场 |
-| `l94_siren_pole_se` | architectural | `broadcast_siren_pole` | `(10.50, 0.00, 7.50)` | 定格小镇广场 |
-| `l94_milk_van_arch` | architectural | `vintage_milk_van_1930s` | `(-7.20, 0.00, 6.40)` | 定格小镇街道 |
-| `l94_town_bench_e` | recipe | `bench` | `(6.80, 0.00, 2.20)` | 定格小镇广场 |
-| `l94_town_bench_w` | recipe | `bench` | `(-6.80, 0.00, -2.00)` | 定格小镇广场 |
-| `l94_milk_crates` | recipe | `crates` | `(-5.00, 0.00, 7.80)` | 定格小镇街道 |
-| `l94_hill_water_tower` | architectural | `almond_water_tower` | `(-22.00, 6.20, -48.00)` | 无尽绿草丘陵 |
-| `l94_hill_single_wall` | architectural | `open_air_single_wall` | `(14.00, 4.20, -44.20)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_hill_dining_table` | recipe | `dining_table` | `(12.70, 4.20, -41.80)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_hill_bench` | recipe | `bench` | `(12.70, 4.20, -40.55)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_hill_bed` | recipe | `bed` | `(15.85, 4.20, -42.55)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_hill_bookshelf` | recipe | `bookshelf` | `(11.60, 4.20, -43.70)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_hill_floor_lamp` | recipe | `floor_lamp` | `(14.45, 4.20, -43.55)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_transparent_mountain_castle` | architectural | `castle_of_transparent_mountain` | `(0.00, 26.00, -78.00)` | 透明山浮空城·远景 |
-| `l94_studio_counter` | recipe | `work_counter` | `(-4.20, 120.00, 1.20)` | 浮空城·动画工作室 |
-| `l94_studio_bookshelf` | recipe | `bookshelf` | `(-4.80, 120.00, -2.80)` | 浮空城·动画工作室 |
-| `l94_studio_chalkboard` | recipe | `chalkboard` | `(-4.70, 120.00, 4.00)` | 浮空城·动画工作室 |
+| `l94_siren_pole_nw` | architectural | `broadcast_siren_pole` | `(-6.20, 0.00, -8.20)` | 定格小镇广场 |
+| `l94_siren_pole_se` | architectural | `broadcast_siren_pole` | `(6.20, 0.00, 8.20)` | 定格小镇广场 |
+| `l94_milk_van_arch` | architectural | `vintage_milk_van_1930s` | `(-5.80, 0.00, 6.20)` | 定格小镇街道 |
+| `l94_town_bench_e` | recipe | `bench` | `(6.00, 0.00, 0.40)` | 定格小镇广场 |
+| `l94_town_bench_w` | recipe | `bench` | `(-6.20, 0.00, -2.40)` | 定格小镇广场 |
+| `l94_milk_crates` | recipe | `crates` | `(-4.60, 0.00, 7.20)` | 定格小镇街道 |
+| `l94_hill_water_tower` | architectural | `almond_water_tower` | `(-7.40, 1.35, -30.20)` | 无尽绿草丘陵 |
+| `l94_hill_single_wall` | architectural | `open_air_single_wall` | `(2.80, 0.55, -24.75)` | 无尽绿草丘陵·露天孤墙 |
+| `l94_hill_dining_table` | recipe | `dining_table` | `(1.70, 0.55, -23.00)` | 无尽绿草丘陵·露天孤墙 |
+| `l94_hill_bench` | recipe | `bench` | `(1.70, 0.55, -21.90)` | 无尽绿草丘陵·露天孤墙 |
+| `l94_hill_bed` | recipe | `bed` | `(4.30, 0.55, -23.55)` | 无尽绿草丘陵·露天孤墙 |
+| `l94_hill_bookshelf` | recipe | `bookshelf` | `(0.90, 0.55, -24.30)` | 无尽绿草丘陵·露天孤墙 |
+| `l94_hill_floor_lamp` | recipe | `floor_lamp` | `(3.25, 0.55, -24.25)` | 无尽绿草丘陵·露天孤墙 |
+| `l94_transparent_mountain_castle` | architectural | `castle_of_transparent_mountain` | `(0.00, 4.80, -56.00)` | 透明山浮空城 |
+| `l94_studio_counter` | recipe | `work_counter` | `(-4.40, 4.80, -53.10)` | 浮空城·动画工作室 |
+| `l94_studio_bookshelf` | recipe | `bookshelf` | `(-5.80, 4.80, -58.40)` | 浮空城·动画工作室 |
+| `l94_studio_chalkboard` | recipe | `chalkboard` | `(-5.70, 4.80, -51.80)` | 浮空城·动画工作室 |
 
 ## 2. 可交互点（双模三态 `DualModeInteractionHud`）
 | 组 ID | 标题 | 局部热点 | 动作动词 | 触发动作 ID | 解锁条件 |
@@ -43,7 +43,7 @@
 |---|---|---|---|---|
 | `trg_enter_town` | 进入小镇广场自动触发 | `l94_almond_fountain_arch` | 首次抵达 Level 94 定格小镇 | 建立白天安全与欢快卡通广播基调 |
 | `trg_nightfall_silence` | 广播音乐骤停触发 | `l94_siren_pole_nw` | 天色转暗且广播塔停止播放 | 4.5s 静默前摇后 Animations 定格实体自街角涌出，须立即躲入民居 |
-| `trg_hill_sightline` | 登上绿草丘陵触发 | `l94_hill_single_wall` | 靠近草丘露天单面墙家具组 | 指引仰望悬浮于半透明玻璃山巅的浮空城 |
+| `trg_hill_sightline` | 登上绿草丘陵触发 | `l94_hill_single_wall` | 靠近草丘露天单面墙家具组 | 指引沿透明山登顶阶梯前往浮空城 |
 | `trg_castle_robomen` | 穿越浮空城走廊触发 | `l94_studio_counter` | 步入发条机器人巡逻区 | 3.5s 发条咔嗒声前摇：提示避开发条机器人正面视线 |
 
 ## 4. 台词清单（已过认知防火墙校验）
@@ -56,7 +56,7 @@
 | `dlg_siren_night_warning` |  | `resident` | 音乐戛然而止了——铁塔顶端的警示灯开始交替闪烁。快找一栋空屋躲进去，千万别在夜里逗留街头！ |
 | `dlg_milk_van_supply` |  | `resident` | 1930 年代涂装的送奶车驾驶室空无一人，后厢木箱里整齐码着数十瓶微凉的杏仁奶。 |
 | `dlg_hill_anomaly` |  | `resident` | 无边无际的绿草丘陵上突兀立着一面室内壁纸墙，餐桌、床铺与立灯按客厅格局摆在草地上，没有任何屋顶。 |
-| `dlg_castle_silhouette` |  | `resident` | 抬头望去，一座半透明玻璃般的孤峰悬停在高空云雾间，山巅矗立着奇异的浮空城堡。 |
+| `dlg_castle_silhouette` |  | `resident` | 抬头望去，一座半透明玻璃般的孤峰矗立在草丘北端，沿着水晶阶梯可以直抵山巅的奇异城堡。 |
 | `dlg_studio_miniature` |  | `resident` | 城堡内部彻底失去了定格颗粒感，明亮得像一座诡异游乐屋。工作台上摆着整座小镇的微缩模型，连喷泉与送奶车都分毫不差。 |
 | `dlg_throne_trial_gate` |  | `resident` | 巨大的王冠大门之后便是动画之王（Animated King）的王座厅。穿过这道门，就必须直面他的噩梦试炼。 |
 | `dlg_night_mistake` |  | `resident` | 广播彻底静默——僵硬扭曲的定格实体（Animations）正沿着广场边缘抽搐逼近，任何未躲入室内的目标都会立刻遭袭！ |
@@ -66,11 +66,11 @@
 ### 角色：定格实体群 (Animations) (`animations_patrol`)
 | 序号 | 路径点坐标 | 动作 | 关联规则 | 前摇秒数 | 联动台词 |
 |---|---|---|---|---|---|
-| 1 | `(-12.00, 0.00, -5.00)` | 入夜音乐骤停后自西侧民居暗巷现身 | `L94-Night-Silence` | 0.0s | `dlg_siren_night_warning` |
-| 2 | `(-4.50, 0.00, -2.50)` | 抽搐步态逼近中央杏仁水喷泉（未躲避将触发袭击） | `L94-Night-Silence` | 4.5s | `dlg_night_mistake` |
-| 3 | `(5.20, 0.00, 3.80)` | 沿广场东侧巡游搜寻非定格目标 | `L94-Night-Silence` | 0.0s | `` |
+| 1 | `(-6.20, 0.00, -5.00)` | 入夜音乐骤停后自西侧民居暗巷现身 | `L94-Night-Silence` | 0.0s | `dlg_siren_night_warning` |
+| 2 | `(-3.50, 0.00, -2.50)` | 抽搐步态逼近中央杏仁水喷泉（未躲避将触发袭击） | `L94-Night-Silence` | 4.5s | `dlg_night_mistake` |
+| 3 | `(4.50, 0.00, 3.80)` | 沿广场东侧巡游搜寻非定格目标 | `L94-Night-Silence` | 0.0s | `` |
 ### 角色：发条机器人卫队 (Robo-Men) (`robomen_guard`)
 | 序号 | 路径点坐标 | 动作 | 关联规则 | 前摇秒数 | 联动台词 |
 |---|---|---|---|---|---|
-| 1 | `(-1.80, 120.00, -3.50)` | 在动画工作室与走廊交界处上弦巡视 | `L94-Castle-Clockwork` | 0.0s | `` |
-| 2 | `(1.80, 120.00, -5.80)` | 在王座厅大门前交叉封锁走廊（强闯触发警报） | `L94-Castle-Clockwork` | 3.5s | `dlg_robomen_warn` |
+| 1 | `(-2.40, 4.80, -59.50)` | 在动画工作室与走廊交界处上弦巡视 | `L94-Castle-Clockwork` | 0.0s | `` |
+| 2 | `(2.40, 4.80, -62.50)` | 在王座厅大门前交叉封锁走廊（强闯触发警报） | `L94-Castle-Clockwork` | 3.5s | `dlg_robomen_warn` |

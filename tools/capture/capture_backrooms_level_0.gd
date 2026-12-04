@@ -46,7 +46,7 @@ func _count_descendants(node: Node) -> int:
 func _set_wing_ceilings_visible(wing: Node, vis: bool) -> void:
 	for n in wing.find_children("*", "Node3D", true, false):
 		var low := n.name.to_lower()
-		if low.contains("ceiling") or low.contains("troffer") or low.contains("fluorescent"):
+		if low.contains("ceiling") or low.contains("troffer") or low.contains("fluorescent") or low.contains("roofshell") or low.contains("roof_shell"):
 			(n as Node3D).visible = vis
 
 func run() -> void:

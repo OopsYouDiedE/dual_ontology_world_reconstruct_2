@@ -348,8 +348,9 @@ func _build_connection_bridges(parent: Node3D, cells: Array[Vector2i], occupied:
 			if not occupied.has(other):
 				continue
 			var mid := (_cell_to_local(cell) + _cell_to_local(other)) * 0.5
-			var sz_floor := Vector3(bridge_len, 0.16, bridge_w) if d.x != 0 else Vector3(bridge_w, 0.16, bridge_len)
-			var sz_ceil := Vector3(bridge_len, 0.12, bridge_w) if d.x != 0 else Vector3(bridge_w, 0.12, bridge_len)
+			var sz_floor := Vector3(bridge_len, 0.26, bridge_w) if d.x != 0 else Vector3(bridge_w, 0.26, bridge_len)
+			var sz_ceil := Vector3(bridge_len, 0.10, bridge_w) if d.x != 0 else Vector3(bridge_w, 0.10, bridge_len)
+			var sz_roof := Vector3(bridge_len + 0.12, 0.28, bridge_w + 0.12) if d.x != 0 else Vector3(bridge_w + 0.12, 0.28, bridge_len + 0.12)
 
 			var b_root := Node3D.new()
 			b_root.name = "Bridge_%d_%d_to_%d_%d" % [cell.x, cell.y, other.x, other.y]
@@ -357,8 +358,9 @@ func _build_connection_bridges(parent: Node3D, cells: Array[Vector2i], occupied:
 			b_root.set_meta(&"_structure_generated", true)
 			parent.add_child(b_root)
 
-			_add_static_box(b_root, "FloorBridge", Vector3(0.0, -0.085, 0.0), sz_floor, _bridge_floor_mat)
-			_add_static_box(b_root, "CeilingBridge", Vector3(0.0, wall_height + 0.065, 0.0), sz_ceil, _bridge_ceil_mat)
+			_add_static_box(b_root, "FloorBridge", Vector3(0.0, -0.135, 0.0), sz_floor, _bridge_floor_mat)
+			_add_static_box(b_root, "CeilingBridge", Vector3(0.0, wall_height + 0.055, 0.0), sz_ceil, _bridge_ceil_mat)
+			_add_static_box(b_root, "RoofShell_Bridge", Vector3(0.0, wall_height + 0.15, 0.0), sz_roof, _bridge_ceil_mat)
 			count += 1
 	return count
 
@@ -381,7 +383,8 @@ func _build_outer_seals(parent: Node3D, cells: Array[Vector2i], occupied: Dictio
 				continue
 			var edge_pos := center + Vector3(float(d.x) * half, 0.0, float(d.y) * half)
 			var is_ns := d.y != 0
-			var wall_sz := Vector3(span, wall_height, SEAL_THICK) if is_ns else Vector3(SEAL_THICK, wall_height, span)
+			var shell_h := wall_height + 0.56
+			var wall_sz := Vector3(span, shell_h, SEAL_THICK) if is_ns else Vector3(SEAL_THICK, shell_h, span)
 			var base_sz := Vector3(span + 0.02, 0.14, SEAL_THICK + 0.04) if is_ns else Vector3(SEAL_THICK + 0.04, 0.14, span + 0.02)
 
 			var seal_node := Node3D.new()
@@ -390,7 +393,7 @@ func _build_outer_seals(parent: Node3D, cells: Array[Vector2i], occupied: Dictio
 			seal_node.set_meta(&"_structure_generated", true)
 			parent.add_child(seal_node)
 
-			_add_static_box(seal_node, "Wall", Vector3(0.0, wall_height * 0.5, 0.0), wall_sz, w_mat)
+			_add_static_box(seal_node, "Wall", Vector3(0.0, (wall_height + 0.02) * 0.5, 0.0), wall_sz, w_mat)
 			_add_visual_box(seal_node, "Baseboard", Vector3(0.0, 0.07, 0.0), base_sz, b_mat)
 			count += 1
 	return count

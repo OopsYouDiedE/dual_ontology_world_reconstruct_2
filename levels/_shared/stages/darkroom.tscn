@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://gameplay/crossing/Fixture.gd" id="1_i7wle"]
 [ext_resource type="Script" path="res://gameplay/crossing/StageModel3D.gd" id="2_fxqd1"]
 [ext_resource type="PackedScene" path="res://assets/architecture/night_crossing/darkroom.glb" id="3_xjqnd"]
+[ext_resource type="Script" path="res://levels/_shared/composites/StageBayA_ShellEnclosure3D.gd" id="4_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/StageBayA_BayArrayComposite3D.gd" id="5_bay"]
 
 [sub_resource type="SystemFont" id="SystemFont_y3e8q"]
 font_names = PackedStringArray("Georgia", "Noto Serif", "DejaVu Serif")
@@ -116,3 +118,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.33, 0, 0.46)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.55)
 volume_db = -14.0
 max_distance = 11.0
+
+[node name="ShellEnclosure" type="Node3D" parent="."]
+script = ExtResource("4_shell")
+shell_palette = 1
+
+[node name="BayComposite" type="Node3D" parent="."]
+script = ExtResource("5_bay")
+module_style = 1
+metal_color = Color(0.22, 0.19, 0.21, 1)
+trim_color = Color(0.58, 0.38, 0.28, 1)
+light_tint = Color(0.95, 0.45, 0.32, 1)

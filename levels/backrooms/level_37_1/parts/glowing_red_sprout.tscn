@@ -68,13 +68,13 @@ image = SubResource("Image_r5gus")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tia2n"]
 resource_name = "L37_1_SproutRedEmissive"
-albedo_color = Color(0.96, 0.16, 0.13, 1)
+albedo_color = Color(0.78, 0.09, 0.12, 1)
 albedo_texture = SubResource("ImageTexture_bk4bf")
 metallic = 0.02
 roughness = 0.24
 emission_enabled = true
-emission = Color(1, 0.14, 0.1, 1)
-emission_energy_multiplier = 3.2
+emission = Color(0.84, 0.085, 0.115, 1)
+emission_energy_multiplier = 2.6
 rim_enabled = true
 rim = 0.55
 rim_tint = 0.75
@@ -380,10 +380,10 @@ mesh = SubResource("SphereMesh_yj4le")
 
 [node name="SproutGlowLight" type="OmniLight3D" parent="." unique_id=785706213]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
-light_color = Color(1, 0.16, 0.14, 1)
-light_energy = 1.65
-omni_range = 6.5
-omni_attenuation = 1.45
+light_color = Color(0.72, 0.078, 0.11, 1)
+light_energy = 1.05
+omni_range = 4.8
+omni_attenuation = 1.65
 
 [node name="SproutCollider" type="CollisionShape3D" parent="." unique_id=1261497192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.29, 0)

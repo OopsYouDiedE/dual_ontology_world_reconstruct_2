@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_4_bw_void.tscn" id="6_1eoxc"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_5_uncompiled_seam.tscn" id="7_kkhko"]
 [ext_resource type="Script" path="res://levels/backrooms/level_1_1/Level1_1ProceduralAlcoves3D.gd" id="8_tgqq0"]
+[ext_resource type="Script" path="res://levels/backrooms/level_1_1/parts/CorridorRibArrayComposite3D.gd" id="8_vw3kn"]
+[ext_resource type="Script" path="res://levels/backrooms/level_1_1/parts/SupplyCrateBayComposite3D.gd" id="9_exb8r"]
 [ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="9_ymq74"]
 
 [sub_resource type="Environment" id="Environment_ce72a"]
@@ -105,6 +107,25 @@ upper_plan = {}
 editor_grid = 0.25
 editor_magnet = 0.2
 summary = ""
+
+[node name="CorridorSpineRibArray" type="Node3D" parent="ArchRoot" unique_id=934031430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -245)
+script = ExtResource("8_vw3kn")
+corridor_width = 6.4
+corridor_height = 6.12
+glitch_jitter = 0.06
+pipe_interval = 4
+include_ceiling_trough = false
+seed = 1301
+
+[node name="CorridorSupplyCrateBay" type="Node3D" parent="ArchRoot" unique_id=598268908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -252)
+script = ExtResource("9_exb8r")
+bay_count = 3
+spacing = 32.0
+side_offset = 1.65
+seed = 1303
+alternate_sides = true
 
 [node name="ProceduralAlcoves" type="Node3D" parent="." unique_id=401163390]
 script = ExtResource("8_tgqq0")

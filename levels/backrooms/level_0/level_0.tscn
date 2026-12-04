@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="11_0k3o8"]
 [ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="12_2s7g8"]
 [ext_resource type="Script" path="res://levels/backrooms/level_0/Level0ProceduralWing3D.gd" id="13_3athw"]
+[ext_resource type="Script" path="res://levels/backrooms/level_0/parts/TrofferGridComposite3D.gd" id="13_p1k02"]
 [ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="14_f5o62"]
 
 [sub_resource type="Environment" id="Environment_sfeco"]
@@ -35,6 +36,364 @@ fog_density = 0.012
 adjustment_enabled = true
 adjustment_contrast = 1.08
 adjustment_saturation = 1.04
+
+[sub_resource type="Shader" id="Shader_g1o76"]
+code = "
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.79, 0.72, 0.40);
+uniform vec3 pattern_color : source_color = vec3(0.64, 0.57, 0.29);
+uniform vec3 stain_tint : source_color = vec3(0.46, 0.41, 0.24);
+uniform float pattern_strength = 0.56;
+uniform float pattern_style = 0.0; // 0 = classic herringbone/arrow, 1 = manila kraft fiber, 2 = blackout rough peel
+uniform float stain_strength = 0.38;
+uniform float damp_bottom = 0.46;
+uniform float seam_strength = 0.14;
+uniform float roughness_base = 0.86;
+uniform float roughness_wet_drop = 0.24;
+uniform float top_shadow_height = 3.20;
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(127.1, 311.7));
+	p += dot(p, p + 45.32);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash21(i);
+	float b = hash21(i + vec2(1.0, 0.0));
+	float c = hash21(i + vec2(0.0, 1.0));
+	float d = hash21(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float amp = 0.5;
+	for (int i = 0; i < 3; i++) {
+		v += noise(p) * amp;
+		p = p * 2.03 + vec2(11.3, 7.7);
+		amp *= 0.5;
+	}
+	return v;
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec2 uv = abs(wnrm.x) > abs(wnrm.z) ? vec2(wpos.z, wpos.y) : vec2(wpos.x, wpos.y);
+
+	// Classic DSC00161.jpg mono-yellow vertical stripe + herringbone chevron + dotted diamond motif
+	float col_phase = fract(uv.x * 4.4);
+	float stripe_band = smoothstep(0.04, 0.10, col_phase) * (1.0 - smoothstep(0.40, 0.46, col_phase));
+	float thin_pinstripe = 1.0 - smoothstep(0.0, 0.025, abs(col_phase - 0.72));
+
+	vec2 cell = fract(vec2(uv.x * 4.4, uv.y * 3.8)) - 0.5;
+	float chevron_a = 1.0 - smoothstep(0.028, 0.058, abs(abs(cell.x) * 1.25 - (cell.y + 0.16)));
+	float chevron_b = 1.0 - smoothstep(0.025, 0.052, abs(abs(cell.x) * 1.25 - (cell.y - 0.14)));
+	float diamond = 1.0 - smoothstep(0.11, 0.155, abs(cell.x) + abs(cell.y) * 0.9);
+	float classic_motif = clamp(stripe_band * 0.28 + thin_pinstripe * 0.22 + chevron_a * 0.42 + chevron_b * 0.30 + diamond * 0.36, 0.0, 1.0);
+
+	// Manila kraft paper subtle vertical weave & fiber flecks
+	float kraft_grain = noise(vec2(uv.x * 42.0, uv.y * 8.0)) * 0.55 + noise(uv * 28.0) * 0.45;
+	float manila_motif = clamp((kraft_grain - 0.35) * 0.8 + stripe_band * 0.12, 0.0, 1.0);
+
+	// Blackout rough peeling wallpaper patches
+	float peel_mask = smoothstep(0.56, 0.72, fbm(uv * 1.65 + vec2(4.2, 1.9)));
+	float rough_grain = fbm(uv * 9.5);
+	float blackout_motif = clamp(classic_motif * (1.0 - peel_mask * 0.65) + rough_grain * 0.45, 0.0, 1.0);
+
+	float motif = classic_motif;
+	if (pattern_style > 0.5 && pattern_style < 1.5) {
+		motif = manila_motif;
+	} else if (pattern_style >= 1.5) {
+		motif = blackout_motif;
+	}
+
+	// Wallpaper roll vertical seam every ~0.91m (36 in)
+	float seam_dist = abs(fract(uv.x / 0.91) - 0.5) * 2.0;
+	float seam = 1.0 - smoothstep(0.0, 0.014, seam_dist);
+
+	// Organic damp stains, mildew blotches & rising wicking moisture
+	float n_macro = fbm(uv * 0.95 + vec2(3.1, 1.7));
+	float n_detail = noise(uv * 5.2 + vec2(7.3, 2.9));
+	float paper_tooth = noise(uv * 36.0);
+	float grime = clamp((n_macro * 0.72 + n_detail * 0.28 - 0.40) * 2.15, 0.0, 1.0) * stain_strength;
+	float bottom_damp = (1.0 - smoothstep(0.06, 0.88, max(wpos.y, 0.0))) * damp_bottom * (0.55 + 0.45 * n_detail);
+	float top_shadow = smoothstep(top_shadow_height - 0.55, top_shadow_height + 0.04, wpos.y) * 0.22;
+
+	vec3 col = mix(base_color, pattern_color, motif * pattern_strength);
+	col *= (0.95 + paper_tooth * 0.09);
+	col *= (1.0 - seam * seam_strength);
+
+	float total_stain = clamp(grime + bottom_damp, 0.0, 0.78);
+	col = mix(col, stain_tint, total_stain);
+
+	if (pattern_style >= 1.5) {
+		// Exposed dark rough plaster under peeling blackout paper
+		vec3 raw_plaster = stain_tint * vec3(0.62, 0.60, 0.58) * (0.8 + rough_grain * 0.4);
+		col = mix(col, raw_plaster, peel_mask * 0.68);
+	}
+
+	col *= (1.0 - top_shadow);
+
+	ALBEDO = col;
+	ROUGHNESS = clamp(roughness_base - bottom_damp * roughness_wet_drop + (paper_tooth - 0.5) * 0.08 + (pattern_style >= 1.5 ? peel_mask * 0.12 : 0.0), 0.48, 0.98);
+	METALLIC = 0.0;
+	SPECULAR = clamp(0.18 + bottom_damp * 0.22, 0.12, 0.48);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yvgvl"]
+render_priority = 0
+shader = SubResource("Shader_g1o76")
+shader_parameter/base_color = Color(0.8235294, 0.7607843, 0.40784314, 1)
+shader_parameter/pattern_color = Color(0.654902, 0.58431375, 0.25490198, 1)
+shader_parameter/stain_tint = Color(0.42352942, 0.38039216, 0.19607843, 1)
+shader_parameter/pattern_strength = 0.58
+shader_parameter/pattern_style = 0.0
+shader_parameter/stain_strength = 0.38
+shader_parameter/damp_bottom = 0.46
+shader_parameter/seam_strength = 0.14
+shader_parameter/roughness_base = 0.86
+shader_parameter/roughness_wet_drop = 0.24
+shader_parameter/top_shadow_height = null
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d6dnj"]
+albedo_color = Color(0.30980393, 0.24313726, 0.16078432, 1)
+roughness = 0.74
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6qsbr"]
+render_priority = 0
+shader = SubResource("Shader_g1o76")
+shader_parameter/base_color = Color(0.49411765, 0.4627451, 0.30588236, 1)
+shader_parameter/pattern_color = Color(0.34901962, 0.32156864, 0.20392157, 1)
+shader_parameter/stain_tint = Color(0.2, 0.1882353, 0.13333334, 1)
+shader_parameter/pattern_strength = 0.52
+shader_parameter/pattern_style = 2.0
+shader_parameter/stain_strength = 0.66
+shader_parameter/damp_bottom = 0.54
+shader_parameter/seam_strength = 0.18
+shader_parameter/roughness_base = 0.94
+shader_parameter/roughness_wet_drop = 0.16
+shader_parameter/top_shadow_height = null
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u5aqx"]
+albedo_color = Color(0.10980392, 0.09803922, 0.07450981, 1)
+roughness = 0.88
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pt7t1"]
+render_priority = 0
+shader = SubResource("Shader_g1o76")
+shader_parameter/base_color = Color(0.79607844, 0.69411767, 0.5294118, 1)
+shader_parameter/pattern_color = Color(0.72156864, 0.6117647, 0.4392157, 1)
+shader_parameter/stain_tint = Color(0.54901963, 0.45490196, 0.3137255, 1)
+shader_parameter/pattern_strength = 0.36
+shader_parameter/pattern_style = 1.0
+shader_parameter/stain_strength = 0.12
+shader_parameter/damp_bottom = 0.1
+shader_parameter/seam_strength = 0.1
+shader_parameter/roughness_base = 0.9
+shader_parameter/roughness_wet_drop = 0.1
+shader_parameter/top_shadow_height = null
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_01ohc"]
+albedo_color = Color(0.4, 0.30980393, 0.21176471, 1)
+roughness = 0.68
+
+[sub_resource type="Shader" id="Shader_t554x"]
+code = "
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 base_color : source_color = vec3(0.58, 0.51, 0.30);
+uniform vec3 stain_color : source_color = vec3(0.24, 0.21, 0.13);
+uniform float wetness = 0.64;
+uniform float sticky_sheen = 0.0;
+uniform float tile_seam_strength = 0.12;
+
+varying vec3 wpos;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(234.34, 789.21));
+	p += dot(p, p + 34.45);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 3; i++) {
+		v += noise(p) * a;
+		p = p * 2.1 + vec2(5.1, 3.7);
+		a *= 0.5;
+	}
+	return v;
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	vec2 p = wpos.xz;
+	// Commercial short-pile office carpet loop weave (anisotropic rib + fine tuft)
+	float rib = sin(p.x * 165.0) * 0.5 + 0.5;
+	float tuft = noise(p * 38.0) * 0.55 + noise(p * 86.0) * 0.45;
+	float weave = mix(tuft, rib, 0.22);
+
+	// Commercial carpet tile grid (0.5m x 0.5m subtle seam)
+	float seam_x = step(0.986, fract(p.x * 2.0));
+	float seam_z = step(0.986, fract(p.y * 2.0));
+	float tile_seam = clamp(seam_x + seam_z, 0.0, 1.0);
+
+	// Damp water-logged patches & traffic wear
+	float patch_n = fbm(p * 0.36 + vec2(1.4, 5.2));
+	float puddle_n = noise(p * 1.25 + vec2(4.2, 1.9));
+	float damp_patch = smoothstep(0.46, 0.76, patch_n * 0.72 + puddle_n * 0.28) * wetness;
+	float wear = smoothstep(0.35, 0.75, noise(p * 0.18 + vec2(9.1, 2.4))) * 0.14;
+
+	vec3 col = base_color * (0.84 + weave * 0.26 - wear);
+	col *= (1.0 - tile_seam * tile_seam_strength);
+	col = mix(col, stain_color, damp_patch * 0.76);
+
+	ALBEDO = col;
+	float wet_rough = clamp(0.95 - damp_patch * (0.44 + sticky_sheen * 0.22), 0.26, 0.96);
+	ROUGHNESS = wet_rough;
+	METALLIC = 0.0;
+	SPECULAR = clamp(0.22 + damp_patch * (0.36 + sticky_sheen * 0.28), 0.18, 0.78);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0k3o8"]
+render_priority = 0
+shader = SubResource("Shader_t554x")
+shader_parameter/base_color = Color(0.5882353, 0.5176471, 0.28627452, 1)
+shader_parameter/stain_color = Color(0.27058825, 0.23921569, 0.12941177, 1)
+shader_parameter/wetness = 0.72
+shader_parameter/sticky_sheen = 0.15
+shader_parameter/tile_seam_strength = 0.12
+
+[sub_resource type="Shader" id="Shader_2s7g8"]
+code = "
+shader_type spatial;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+
+uniform vec3 tile_color : source_color = vec3(0.81, 0.78, 0.65);
+uniform vec3 grid_color : source_color = vec3(0.56, 0.54, 0.47);
+uniform vec2 tile_size = vec2(1.27, 1.14);
+
+varying vec3 wpos;
+
+float hash21(vec2 p) {
+	p = fract(p * vec2(171.3, 319.7));
+	p += dot(p, p + 19.19);
+	return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	// Exact 1.27m x 1.14m acoustic mineral-fiber ceiling grid
+	vec2 g = fract(wpos.xz / tile_size);
+	vec2 tile_id = floor(wpos.xz / tile_size);
+
+	float rail_x = step(g.x, 0.028) + step(0.972, g.x);
+	float rail_z = step(g.y, 0.031) + step(0.969, g.y);
+	float rail = clamp(rail_x + rail_z, 0.0, 1.0);
+
+	// Slight bevel shadow adjacent to T-bar metal grid
+	float bevel_x = smoothstep(0.028, 0.055, g.x) * (1.0 - smoothstep(0.945, 0.972, g.x));
+	float bevel_z = smoothstep(0.031, 0.060, g.y) * (1.0 - smoothstep(0.940, 0.969, g.y));
+	float bevel_ao = mix(0.86, 1.0, bevel_x * bevel_z);
+
+	// Mineral fiber pinhole & fissure acoustic texture
+	float fine_grain = noise(wpos.xz * 26.0);
+	float pinholes = step(0.76, noise(wpos.xz * 68.0));
+	float tile_var = 0.95 + hash21(tile_id) * 0.10;
+	float water_ring = smoothstep(0.58, 0.82, noise(wpos.xz * 0.42 + vec2(2.3, 6.1)));
+
+	vec3 panel = tile_color * tile_var * (0.91 + fine_grain * 0.12 - pinholes * 0.10) * bevel_ao;
+	panel = mix(panel, tile_color * vec3(0.70, 0.62, 0.42), water_ring * 0.56);
+
+	ALBEDO = mix(panel, grid_color, rail);
+	ROUGHNESS = mix(0.93, 0.46, rail);
+	METALLIC = mix(0.0, 0.34, rail);
+	SPECULAR = mix(0.18, 0.48, rail);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3athw"]
+render_priority = 0
+shader = SubResource("Shader_2s7g8")
+shader_parameter/tile_color = Color(0.8117647, 0.78431374, 0.6431373, 1)
+shader_parameter/grid_color = Color(0.5568628, 0.5411765, 0.46666667, 1)
+shader_parameter/tile_size = Vector2(1.27, 1.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f5o62"]
+size = Vector3(2.4, 0.28, 3.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sfeco"]
+albedo_color = Color(0.27450982, 0.25882354, 0.20392157, 1)
+metallic = 0.08
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_sip0h"]
+size = Vector3(2.4, 0.28, 3.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_regn0"]
+albedo_color = Color(0.18039216, 0.16470589, 0.1254902, 1)
+metallic = 0.04
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_j8s8t"]
+size = Vector3(2.4, 0.26, 3.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dtubf"]
+size = Vector3(2.2, 3, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7xc8r"]
+size = Vector3(2.2, 3, 0.24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8yuyk"]
+size = Vector3(2.2, 3, 0.24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7n152"]
+size = Vector3(2.2, 3, 0.24)
 
 [node name="Level0Threshold" type="Node3D" unique_id=1376361838]
 script = ExtResource("1_cfp01")
@@ -136,29 +495,95 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 6.12)
 script = ExtResource("11_0k3o8")
 end_point = Vector3(2.75, 0, 0)
 wall_thickness = 0.24
+wall_material = SubResource("ShaderMaterial_yvgvl")
+skirting_material = SubResource("StandardMaterial3D_d6dnj")
 
 [node name="SealWall_LobbyWest" type="Node3D" parent="ArchRoot" unique_id=836592392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.12, 0, -1.4)
 script = ExtResource("11_0k3o8")
 end_point = Vector3(0, 0, 2.75)
 wall_thickness = 0.24
+wall_material = SubResource("ShaderMaterial_yvgvl")
+skirting_material = SubResource("StandardMaterial3D_d6dnj")
 
 [node name="SealWall_BlackoutWest" type="Node3D" parent="ArchRoot" unique_id=1521746027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.12, 0, -23.4)
 script = ExtResource("11_0k3o8")
 end_point = Vector3(0, 0, 2.75)
 wall_thickness = 0.24
+wall_material = SubResource("ShaderMaterial_6qsbr")
+skirting_material = SubResource("StandardMaterial3D_u5aqx")
 
 [node name="SealWall_ManilaSouth" type="Node3D" parent="ArchRoot" unique_id=1329532365]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0, -18.38)
 script = ExtResource("11_0k3o8")
 end_point = Vector3(2.25, 0, 0)
 wall_thickness = 0.24
+wall_material = SubResource("ShaderMaterial_pt7t1")
+skirting_material = SubResource("StandardMaterial3D_01ohc")
 
 [node name="FloorBridge_EastWing" type="Node3D" parent="ArchRoot" unique_id=25390389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 script = ExtResource("12_2s7g8")
 polygon = PackedVector2Array(-0.4, -1.6, 1.4, -1.6, 1.4, 1.6, -0.4, 1.6)
+floor_thickness = 0.26
+ceiling_enabled = true
+floor_material = SubResource("ShaderMaterial_0k3o8")
+ceiling_material = SubResource("ShaderMaterial_3athw")
+
+[node name="EastWingBridgeShell" type="Node3D" parent="ArchRoot" unique_id=248253031]
+
+[node name="RoofShell_EastBridge" type="StaticBody3D" parent="ArchRoot/EastWingBridgeShell" unique_id=1160555515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 3.15, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArchRoot/EastWingBridgeShell/RoofShell_EastBridge" unique_id=1578324028]
+shape = SubResource("BoxShape3D_f5o62")
+
+[node name="Mesh" type="MeshInstance3D" parent="ArchRoot/EastWingBridgeShell/RoofShell_EastBridge" unique_id=1884556988]
+material_override = SubResource("StandardMaterial3D_sfeco")
+mesh = SubResource("BoxMesh_sip0h")
+
+[node name="Subfloor_EastBridge" type="Node3D" parent="ArchRoot/EastWingBridgeShell" unique_id=175325775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, -0.14, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="ArchRoot/EastWingBridgeShell/Subfloor_EastBridge" unique_id=1051349047]
+material_override = SubResource("StandardMaterial3D_regn0")
+mesh = SubResource("BoxMesh_j8s8t")
+
+[node name="ConnectorWallNorth" type="StaticBody3D" parent="ArchRoot/EastWingBridgeShell" unique_id=1517210468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.5, -1.42)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArchRoot/EastWingBridgeShell/ConnectorWallNorth" unique_id=1424425512]
+shape = SubResource("BoxShape3D_dtubf")
+
+[node name="Mesh" type="MeshInstance3D" parent="ArchRoot/EastWingBridgeShell/ConnectorWallNorth" unique_id=1405171445]
+material_override = SubResource("ShaderMaterial_yvgvl")
+mesh = SubResource("BoxMesh_7xc8r")
+
+[node name="ConnectorWallSouth" type="StaticBody3D" parent="ArchRoot/EastWingBridgeShell" unique_id=396796497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.5, 1.42)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArchRoot/EastWingBridgeShell/ConnectorWallSouth" unique_id=1140417775]
+shape = SubResource("BoxShape3D_8yuyk")
+
+[node name="Mesh" type="MeshInstance3D" parent="ArchRoot/EastWingBridgeShell/ConnectorWallSouth" unique_id=1187784027]
+material_override = SubResource("ShaderMaterial_yvgvl")
+mesh = SubResource("BoxMesh_7n152")
+
+[node name="EastBridgeTrofferGrid" type="Node3D" parent="ArchRoot" unique_id=284376719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.98, 0)
+script = ExtResource("13_p1k02")
+rows = 1
+cols = 1
+spacing = Vector2(2, 2)
+off_ratio = 0.0
+flicker_ratio = 0.2
+rng_seed = 3072
+light_energy = 1.1
+omni_range = 6.5
 
 [node name="ProceduralWing" type="Node3D" parent="." unique_id=2023132211]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 0)

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://gameplay/crossing/Fixture.gd" id="1_s6cnc"]
 [ext_resource type="Script" path="res://gameplay/crossing/StageModel3D.gd" id="2_c0kv1"]
 [ext_resource type="PackedScene" path="res://assets/architecture/night_crossing/meridian.glb" id="3_nikhc"]
+[ext_resource type="Script" path="res://levels/_shared/composites/StageBayB_ArchitecturalShell3D.gd" id="4_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/StageBayB_BayEquipmentArray3D.gd" id="5_equip"]
 
 [sub_resource type="SystemFont" id="SystemFont_4mkob"]
 font_names = PackedStringArray("Georgia", "Noto Serif", "DejaVu Serif")
@@ -117,3 +119,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.33, 0, 0.46)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.55)
 volume_db = -14.0
 max_distance = 11.0
+[node name="ArchitecturalShell" type="Node3D" parent="." unique_id=1924409101]
+script = ExtResource("4_shell")
+shell_style = 0
+bay_width = 3.1
+bay_depth = 1.06
+bay_height = 2.26
+wall_thickness = 0.22
+plinth_height = 0.06
+front_plane_z = 0.3
+primary_color = Color(0.22, 0.26, 0.31, 1)
+trim_color = Color(0.34, 0.3, 0.25, 1)
+accent_color = Color(0.84, 0.69, 0.42, 1)
+
+[node name="BayEquipmentArray" type="Node3D" parent="." unique_id=1924409102]
+script = ExtResource("5_equip")
+equipment_mode = 0
+unit_count = 4
+span_width = 2.86
+bay_height = 2.2
+array_z = -0.52
+lamp_count = 4
+frame_color = Color(0.25, 0.29, 0.34, 1)
+metal_color = Color(0.84, 0.69, 0.42, 1)
+lamp_glow_color = Color(1, 0.89411765, 0.7176471, 1)

@@ -332,6 +332,59 @@ size = Vector3(1.22, 0.04, 0.62)
 [sub_resource type="BoxMesh" id="BoxMesh_s65mj"]
 size = Vector3(1.14, 0.018, 0.54)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_px37f"]
+size = Vector3(10.26, 0.28, 10.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vvep4"]
+albedo_color = Color(0.29803923, 0.28235295, 0.22745098, 1)
+metallic = 0.08
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_hii07"]
+size = Vector3(10.26, 0.28, 10.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wwc2"]
+albedo_color = Color(0.18039216, 0.16470589, 0.1254902, 1)
+metallic = 0.04
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_8vyn3"]
+size = Vector3(10.26, 0.26, 10.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6sv3f"]
+albedo_color = Color(0.43529412, 0.3882353, 0.28235295, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_qcbvx"]
+size = Vector3(0.07, 2.65, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kgio1"]
+size = Vector3(0.07, 2.65, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s7spj"]
+size = Vector3(2.54, 0.07, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cyep1"]
+albedo_color = Color(0.5058824, 0.4509804, 0.34117648, 1)
+metallic = 0.14
+roughness = 0.62
+
+[sub_resource type="BoxMesh" id="BoxMesh_qjfsj"]
+size = Vector3(2.4, 0.016, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0u13x"]
+size = Vector3(0.07, 2.65, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u2g6a"]
+size = Vector3(0.07, 2.65, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yffwy"]
+size = Vector3(2.54, 0.07, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_px3n1"]
+size = Vector3(2.4, 0.016, 0.28)
+
 [node name="RoomArchwayHall" type="Node3D" unique_id=11549202]
 script = ExtResource("1_px37f")
 template_id = "backrooms_l0_archway_hall"
@@ -348,6 +401,7 @@ summary = ""
 script = ExtResource("2_vvep4")
 room_id = "l0_archway_hall"
 polygon = PackedVector2Array(-5, -5, 5, -5, 5, 5, -5, 5)
+floor_thickness = 0.26
 ceiling_enabled = true
 show_grid = false
 floor_material = SubResource("ShaderMaterial_kgio1")
@@ -414,7 +468,7 @@ skirting_material = SubResource("StandardMaterial3D_u2g6a")
 [node name="PierNorth_FarWest" type="Node3D" parent="Walls" unique_id=1910283630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.88, 0, -1.8)
 script = ExtResource("3_hii07")
-end_point = Vector3(0.48000002, 0, 0)
+end_point = Vector3(0.5, 0, 0)
 wall_thickness = 0.36
 grid_snap = 0.0
 join_corners = false
@@ -426,7 +480,7 @@ skirting_material = SubResource("StandardMaterial3D_u2g6a")
 [node name="PierNorth_MidWest" type="Node3D" parent="Walls" unique_id=823053626]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, 0, -1.8)
 script = ExtResource("3_hii07")
-end_point = Vector3(0.7499999, 0, 0)
+end_point = Vector3(0.75, 0, 0)
 wall_thickness = 0.36
 grid_snap = 0.0
 join_corners = false
@@ -438,7 +492,7 @@ skirting_material = SubResource("StandardMaterial3D_u2g6a")
 [node name="PierNorth_MidEast" type="Node3D" parent="Walls" unique_id=424255297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0, -1.8)
 script = ExtResource("3_hii07")
-end_point = Vector3(0.7499999, 0, 0)
+end_point = Vector3(0.75, 0, 0)
 wall_thickness = 0.36
 grid_snap = 0.0
 join_corners = false
@@ -450,7 +504,7 @@ skirting_material = SubResource("StandardMaterial3D_u2g6a")
 [node name="PierNorth_FarEast" type="Node3D" parent="Walls" unique_id=148913053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, -1.8)
 script = ExtResource("3_hii07")
-end_point = Vector3(0.48000002, 0, 0)
+end_point = Vector3(0.5, 0, 0)
 wall_thickness = 0.36
 grid_snap = 0.0
 join_corners = false
@@ -462,7 +516,7 @@ skirting_material = SubResource("StandardMaterial3D_u2g6a")
 [node name="PierSouth_West" type="Node3D" parent="Walls" unique_id=1727576435]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.88, 0, 1.8)
 script = ExtResource("3_hii07")
-end_point = Vector3(3.4, 0, 0)
+end_point = Vector3(3.5, 0, 0)
 wall_thickness = 0.36
 grid_snap = 0.0
 join_corners = false
@@ -474,7 +528,7 @@ skirting_material = SubResource("StandardMaterial3D_u2g6a")
 [node name="PierSouth_East" type="Node3D" parent="Walls" unique_id=333462648]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, 1.8)
 script = ExtResource("3_hii07")
-end_point = Vector3(3.4, 0, 0)
+end_point = Vector3(3.5, 0, 0)
 wall_thickness = 0.36
 grid_snap = 0.0
 join_corners = false
@@ -708,3 +762,89 @@ extra = {}
 model = ""
 model_preset = ""
 model_params = {}
+
+[node name="RoofShell" type="Node3D" parent="." unique_id=1328170662]
+
+[node name="PlenumRoofCap" type="StaticBody3D" parent="RoofShell" unique_id=1423462985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoofShell/PlenumRoofCap" unique_id=1047724087]
+shape = SubResource("BoxShape3D_px37f")
+
+[node name="Mesh" type="MeshInstance3D" parent="RoofShell/PlenumRoofCap" unique_id=2081016097]
+material_override = SubResource("StandardMaterial3D_vvep4")
+mesh = SubResource("BoxMesh_hii07")
+
+[node name="SubfloorShell" type="Node3D" parent="." unique_id=123513676]
+
+[node name="FoundationSlab" type="Node3D" parent="SubfloorShell" unique_id=1543755396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="SubfloorShell/FoundationSlab" unique_id=1376593966]
+material_override = SubResource("StandardMaterial3D_0wwc2")
+mesh = SubResource("BoxMesh_8vyn3")
+
+[node name="DoorwayTrims" type="Node3D" parent="." unique_id=803268485]
+
+[node name="DoorTrim_North" type="Node3D" parent="DoorwayTrims" unique_id=1856202384]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="JambLeft" type="Node3D" parent="DoorwayTrims/DoorTrim_North" unique_id=1081110142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 1.325, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_North/JambLeft" unique_id=1895009188]
+material_override = SubResource("StandardMaterial3D_6sv3f")
+mesh = SubResource("BoxMesh_qcbvx")
+
+[node name="JambRight" type="Node3D" parent="DoorwayTrims/DoorTrim_North" unique_id=513677184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.22, 1.325, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_North/JambRight" unique_id=649033085]
+material_override = SubResource("StandardMaterial3D_6sv3f")
+mesh = SubResource("BoxMesh_kgio1")
+
+[node name="HeaderLintel" type="Node3D" parent="DoorwayTrims/DoorTrim_North" unique_id=155480697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.685, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_North/HeaderLintel" unique_id=1918963812]
+material_override = SubResource("StandardMaterial3D_6sv3f")
+mesh = SubResource("BoxMesh_s7spj")
+
+[node name="ThresholdStrip" type="Node3D" parent="DoorwayTrims/DoorTrim_North" unique_id=1604343549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_North/ThresholdStrip" unique_id=1535983419]
+material_override = SubResource("StandardMaterial3D_cyep1")
+mesh = SubResource("BoxMesh_qjfsj")
+
+[node name="DoorTrim_South" type="Node3D" parent="DoorwayTrims" unique_id=700612350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5)
+
+[node name="JambLeft" type="Node3D" parent="DoorwayTrims/DoorTrim_South" unique_id=1363580602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.22, 1.325, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_South/JambLeft" unique_id=511444124]
+material_override = SubResource("StandardMaterial3D_6sv3f")
+mesh = SubResource("BoxMesh_0u13x")
+
+[node name="JambRight" type="Node3D" parent="DoorwayTrims/DoorTrim_South" unique_id=1265110456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.22, 1.325, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_South/JambRight" unique_id=1368035214]
+material_override = SubResource("StandardMaterial3D_6sv3f")
+mesh = SubResource("BoxMesh_u2g6a")
+
+[node name="HeaderLintel" type="Node3D" parent="DoorwayTrims/DoorTrim_South" unique_id=393681837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.685, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_South/HeaderLintel" unique_id=121543695]
+material_override = SubResource("StandardMaterial3D_6sv3f")
+mesh = SubResource("BoxMesh_yffwy")
+
+[node name="ThresholdStrip" type="Node3D" parent="DoorwayTrims/DoorTrim_South" unique_id=1897675067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorwayTrims/DoorTrim_South/ThresholdStrip" unique_id=1880786410]
+material_override = SubResource("StandardMaterial3D_cyep1")
+mesh = SubResource("BoxMesh_px3n1")

@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="4_f8fnk"]
 [ext_resource type="Script" path="res://world/structure/StageSocket3D.gd" id="5_xhgs4"]
 [ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="6_f8fnk"]
+[ext_resource type="Script" path="res://levels/_shared/composites/Valve_GalleryManifoldComposite3D.gd" id="7_vman"]
+[ext_resource type="Script" path="res://levels/_shared/composites/Valve_GalleryShell3D.gd" id="8_vshell"]
 
 [node name="ValveGalleryStructure" type="Node3D" unique_id=396611051]
 script = ExtResource("1_xqg0s")
@@ -156,6 +158,17 @@ extra = {
 
 [node name="Components" type="Node3D" parent="." unique_id=976593057]
 
+[node name="ValveManifoldArray" type="Node3D" parent="Components" unique_id=976593101]
+script = ExtResource("7_vman")
+count = 5
+spacing = 1.45
+seed = 7
+start_x = 13.0
+wall_z = 14.22
+south_wall_z = 18.78
+include_overhead_pipes = true
+include_sconces = true
+
 [node name="StageSocket" type="Marker3D" parent="." unique_id=64863980]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 15.5)
 script = ExtResource("5_xhgs4")
@@ -181,3 +194,17 @@ omni_range = 18.0
 omni_attenuation = 1.25
 script = ExtResource("6_f8fnk")
 kind = "fill"
+
+[node name="ArchitecturalShell" type="Node3D" parent="." unique_id=976593199]
+script = ExtResource("8_vshell")
+count = 4
+spacing = 2.0
+seed = 11
+bounds_min = Vector3(12, 0, 14)
+bounds_max = Vector3(20, 2.75, 19)
+shell_thickness = 0.35
+plinth_depth = 0.55
+roof_height = 0.55
+door_z_min = 17.0
+door_z_max = 18.0
+door_height = 2.2

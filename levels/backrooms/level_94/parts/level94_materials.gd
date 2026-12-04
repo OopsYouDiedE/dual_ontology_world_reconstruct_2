@@ -106,20 +106,20 @@ static func stucco_1930s_pastel(tint: Color = Color(0.945, 0.895, 0.785, 1.0)) -
 		return _cache[key]
 
 	var shadow_tint := tint.darkened(0.14)
-	var tex := _make_grainy_textures(tint, shadow_tint, 101, 4.0, 16.0, 0.065, 1.4, 64)
+	var tex := _make_grainy_textures(tint, shadow_tint, 101, 5.0, 22.0, 0.115, 2.2, 64)
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "L94_Stucco1930sPastel"
 	mat.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
 	mat.albedo_texture = tex["albedo"]
 	mat.normal_enabled = true
 	mat.normal_texture = tex["normal"]
-	mat.normal_scale = 0.68
+	mat.normal_scale = 0.92
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3(0.75, 0.75, 0.75)
-	mat.roughness = 0.88
+	mat.uv1_scale = Vector3(0.85, 0.85, 0.85)
+	mat.roughness = 0.94
 	mat.metallic = 0.0
-	mat.metallic_specular = 0.18
+	mat.metallic_specular = 0.10
 	_cache[key] = mat
 	return mat
 
@@ -179,13 +179,13 @@ static func cobblestone_grainy() -> StandardMaterial3D:
 	mat.albedo_texture = ImageTexture.create_from_image(img)
 	mat.normal_enabled = true
 	mat.normal_texture = _normal_from_height(heights, SIZE, 2.4)
-	mat.normal_scale = 0.85
+	mat.normal_scale = 1.05
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3(0.65, 0.65, 0.65)
-	mat.roughness = 0.86
+	mat.uv1_scale = Vector3(0.68, 0.68, 0.68)
+	mat.roughness = 0.92
 	mat.metallic = 0.0
-	mat.metallic_specular = 0.22
+	mat.metallic_specular = 0.14
 	_cache[KEY] = mat
 	return mat
 
@@ -200,10 +200,10 @@ static func grass_hill_bright() -> StandardMaterial3D:
 		Color(0.39, 0.69, 0.27, 1.0),
 		Color(0.51, 0.77, 0.33, 1.0),
 		307,
-		5.0,
-		20.0,
-		0.075,
-		1.6,
+		6.0,
+		26.0,
+		0.125,
+		2.3,
 		64
 	)
 	var mat := StandardMaterial3D.new()
@@ -211,13 +211,13 @@ static func grass_hill_bright() -> StandardMaterial3D:
 	mat.albedo_texture = tex["albedo"]
 	mat.normal_enabled = true
 	mat.normal_texture = tex["normal"]
-	mat.normal_scale = 0.62
+	mat.normal_scale = 0.88
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
-	mat.uv1_scale = Vector3(0.35, 0.35, 0.35)
-	mat.roughness = 0.92
+	mat.uv1_scale = Vector3(0.45, 0.45, 0.45)
+	mat.roughness = 0.96
 	mat.metallic = 0.0
-	mat.metallic_specular = 0.14
+	mat.metallic_specular = 0.08
 	_cache[KEY] = mat
 	return mat
 
@@ -232,10 +232,10 @@ static func asphalt_vintage() -> StandardMaterial3D:
 		Color(0.28, 0.28, 0.30, 1.0),
 		Color(0.38, 0.37, 0.36, 1.0),
 		409,
-		6.0,
-		24.0,
-		0.095,
-		1.8,
+		7.0,
+		28.0,
+		0.13,
+		2.4,
 		64
 	)
 	var mat := StandardMaterial3D.new()
@@ -247,9 +247,9 @@ static func asphalt_vintage() -> StandardMaterial3D:
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
 	mat.uv1_scale = Vector3(0.55, 0.55, 0.55)
-	mat.roughness = 0.84
-	mat.metallic = 0.02
-	mat.metallic_specular = 0.28
+	mat.roughness = 0.91
+	mat.metallic = 0.0
+	mat.metallic_specular = 0.16
 	_cache[KEY] = mat
 	return mat
 
@@ -444,8 +444,40 @@ static func wood_miniature_studio() -> StandardMaterial3D:
 	mat.uv1_triplanar = true
 	mat.uv1_world_triplanar = true
 	mat.uv1_scale = Vector3(0.80, 0.80, 0.80)
-	mat.roughness = 0.78
+	mat.roughness = 0.86
 	mat.metallic = 0.0
-	mat.metallic_specular = 0.22
+	mat.metallic_specular = 0.14
 	_cache[KEY] = mat
 	return mat
+
+
+## 9. Shared tactile handcrafted clay/flocked micro-grain detail maps for town & grass hills.
+static func handcrafted_detail_textures() -> Dictionary:
+	const KEY := "_handcrafted_detail_textures"
+	if _cache.has(KEY):
+		return _cache[KEY]
+
+	const SIZE := 64
+	var img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var heights := PackedFloat32Array()
+	heights.resize(SIZE * SIZE)
+	for y in SIZE:
+		var v: float = float(y) / float(SIZE)
+		for x in SIZE:
+			var u: float = float(x) / float(SIZE)
+			var clump: float = _smooth_noise(u * 8.0, v * 8.0, 8, 941)
+			var fine: float = _smooth_noise(u * 24.0, v * 24.0, 24, 953)
+			var speck: float = _hash01(x, y, 977)
+			var h: float = clump * 0.45 + fine * 0.35 + speck * 0.20
+			heights[y * SIZE + x] = h
+			# Multiply-friendly neutral-warm handmade micro-grain around 0.88..1.00
+			var tone: float = clampf(0.86 + h * 0.18 + (speck - 0.5) * 0.08, 0.74, 1.0)
+			img.set_pixel(x, y, Color(tone, tone * 0.995, tone * 0.975, 1.0))
+
+	img.generate_mipmaps()
+	var result := {
+		"albedo": ImageTexture.create_from_image(img),
+		"normal": _normal_from_height(heights, SIZE, 2.2),
+	}
+	_cache[KEY] = result
+	return result

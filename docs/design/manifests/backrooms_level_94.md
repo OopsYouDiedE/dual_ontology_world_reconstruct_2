@@ -20,10 +20,10 @@
 | `l94_hill_bed` | recipe | `bed` | `(4.30, 0.55, -23.55)` | 无尽绿草丘陵·露天孤墙 |
 | `l94_hill_bookshelf` | recipe | `bookshelf` | `(0.90, 0.55, -24.30)` | 无尽绿草丘陵·露天孤墙 |
 | `l94_hill_floor_lamp` | recipe | `floor_lamp` | `(3.25, 0.55, -24.25)` | 无尽绿草丘陵·露天孤墙 |
-| `l94_transparent_mountain_castle` | architectural | `castle_of_transparent_mountain` | `(0.00, 4.80, -56.00)` | 透明山浮空城 |
-| `l94_studio_counter` | recipe | `work_counter` | `(-4.40, 4.80, -53.10)` | 浮空城·动画工作室 |
-| `l94_studio_bookshelf` | recipe | `bookshelf` | `(-5.80, 4.80, -58.40)` | 浮空城·动画工作室 |
-| `l94_studio_chalkboard` | recipe | `chalkboard` | `(-5.70, 4.80, -51.80)` | 浮空城·动画工作室 |
+| `l94_transparent_mountain_castle` | architectural | `castle_of_transparent_mountain` | `(0.00, 13.50, -64.00)` | 透明山浮空城 |
+| `l94_studio_counter` | recipe | `work_counter` | `(-4.40, 13.50, -61.10)` | 浮空城·动画工作室 |
+| `l94_studio_bookshelf` | recipe | `bookshelf` | `(-5.80, 13.50, -66.40)` | 浮空城·动画工作室 |
+| `l94_studio_chalkboard` | recipe | `chalkboard` | `(-5.70, 13.50, -59.80)` | 浮空城·动画工作室 |
 
 ## 2. 可交互点（双模三态 `DualModeInteractionHud`）
 | 组 ID | 标题 | 局部热点 | 动作动词 | 触发动作 ID | 解锁条件 |
@@ -72,5 +72,5 @@
 ### 角色：发条机器人卫队 (Robo-Men) (`robomen_guard`)
 | 序号 | 路径点坐标 | 动作 | 关联规则 | 前摇秒数 | 联动台词 |
 |---|---|---|---|---|---|
-| 1 | `(-2.40, 4.80, -59.50)` | 在动画工作室与走廊交界处上弦巡视 | `L94-Castle-Clockwork` | 0.0s | `` |
-| 2 | `(2.40, 4.80, -62.50)` | 在王座厅大门前交叉封锁走廊（强闯触发警报） | `L94-Castle-Clockwork` | 3.5s | `dlg_robomen_warn` |
+| 1 | `(-2.40, 13.50, -67.50)` | 在动画工作室与走廊交界处上弦巡视 | `L94-Castle-Clockwork` | 0.0s | `` |
+| 2 | `(2.40, 13.50, -70.50)` | 在王座厅大门前交叉封锁走廊（强闯触发警报） | `L94-Castle-Clockwork` | 3.5s | `dlg_robomen_warn` |

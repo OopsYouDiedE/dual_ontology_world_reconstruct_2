@@ -588,6 +588,25 @@ roughness = 0.72
 [sub_resource type="BoxMesh" id="BoxMesh_lla7k"]
 size = Vector3(1.16, 0.02, 0.52)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_6g3cq"]
+size = Vector3(8.26, 0.28, 10.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5kpoe"]
+albedo_color = Color(0.18039216, 0.078431375, 0.07450981, 1)
+metallic = 0.08
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="BoxMesh_0kkny"]
+size = Vector3(8.26, 0.28, 10.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k03iu"]
+albedo_color = Color(0.18039216, 0.16470589, 0.1254902, 1)
+metallic = 0.04
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_ctm84"]
+size = Vector3(8.26, 0.26, 10.26)
+
 [node name="RoomRedEdge" type="Node3D" unique_id=456623261]
 script = ExtResource("1_6g3cq")
 template_id = "l0_room_red_edge"
@@ -1104,3 +1123,25 @@ extra = {}
 model = ""
 model_preset = ""
 model_params = {}
+
+[node name="RoofShell" type="Node3D" parent="." unique_id=1047860431]
+
+[node name="PlenumRoofCap" type="StaticBody3D" parent="RoofShell" unique_id=1962181130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.15, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RoofShell/PlenumRoofCap" unique_id=1037592248]
+shape = SubResource("BoxShape3D_6g3cq")
+
+[node name="Mesh" type="MeshInstance3D" parent="RoofShell/PlenumRoofCap" unique_id=882244787]
+material_override = SubResource("StandardMaterial3D_5kpoe")
+mesh = SubResource("BoxMesh_0kkny")
+
+[node name="SubfloorShell" type="Node3D" parent="." unique_id=2134133808]
+
+[node name="FoundationSlab" type="Node3D" parent="SubfloorShell" unique_id=1801876951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="SubfloorShell/FoundationSlab" unique_id=243193960]
+material_override = SubResource("StandardMaterial3D_k03iu")
+mesh = SubResource("BoxMesh_ctm84")

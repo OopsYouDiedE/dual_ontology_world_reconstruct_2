@@ -9,13 +9,20 @@ class_name Level94MotionLevel
 
 const TOWN_ORIGIN := Vector3(0.0, 0.0, 0.0)
 const HILLS_ORIGIN := Vector3(0.0, 0.0, -24.0)
-const CASTLE_ORIGIN := Vector3(0.0, 4.8, -56.0)
+const CASTLE_ORIGIN := Vector3(0.0, 13.5, -64.0)
+const CASTLE_FILTER_Z_THRESHOLD := -48.0
+const CASTLE_FILTER_Y_MIN := 9.5
+const CASTLE_FILTER_X_HALF := 16.0
+const MATERIALS_SCRIPT := preload("res://levels/backrooms/level_94/parts/level94_materials.gd")
 
 var _visitor: CharacterBody3D
 var _override_cam: Camera3D
 var _world_env: WorldEnvironment
 var _sun_light: DirectionalLight3D
 var _compat_fill: DirectionalLight3D
+var _film_filter_layer: CanvasLayer
+var _film_grain_rect: ColorRect
+var _vintage_filter_enabled := true
 var _current_lighting_mode := "day"
 
 
@@ -47,7 +54,7 @@ func define_level_manifest() -> Dictionary:
 			{"id": "l94_hill_bookshelf", "kind": "recipe", "catalog_id": "bookshelf", "pos": hr + Vector3(-1.9, 0.0, -1.1), "yaw": 0.0, "params": {"width": 1.6, "bays": 2, "shelves": 4}, "material_preset": "walnut_varnish", "zone": "无尽绿草丘陵·露天孤墙"},
 			{"id": "l94_hill_floor_lamp", "kind": "recipe", "catalog_id": "floor_lamp", "pos": hr + Vector3(0.45, 0.0, -1.05), "yaw": 0.0, "material_preset": "brass_antique", "zone": "无尽绿草丘陵·露天孤墙"},
 
-			# Zone 3: Castle of Transparent Mountain & Fun-House Studio (0, 4.8, -56)
+			# Zone 3: Castle of Transparent Mountain & Fun-House Studio (0, 13.5, -64)
 			{"id": "l94_transparent_mountain_castle", "kind": "architectural", "catalog_id": "castle_of_transparent_mountain", "pos": ci, "yaw": 0.0, "zone": "透明山浮空城"},
 			{"id": "l94_studio_counter", "kind": "recipe", "catalog_id": "work_counter", "pos": ci + Vector3(-4.4, 0.0, 2.9), "yaw": PI * 0.5, "material_preset": "oak_aged", "zone": "浮空城·动画工作室"},
 			{"id": "l94_studio_bookshelf", "kind": "recipe", "catalog_id": "bookshelf", "pos": ci + Vector3(-5.8, 0.0, -2.4), "yaw": PI * 0.5, "params": {"width": 2.0, "bays": 2, "shelves": 4}, "material_preset": "walnut_varnish", "zone": "浮空城·动画工作室"},
@@ -235,7 +242,18 @@ func _on_level_ready() -> void:
 	_world_env = find_child("WorldEnvironment", true, false) as WorldEnvironment
 	_sun_light = get_node_or_null("SunLight") as DirectionalLight3D
 	_compat_fill = get_node_or_null("CompatibilityFillLight") as DirectionalLight3D
+	_film_filter_layer = get_node_or_null("VintageFilmFilterLayer") as CanvasLayer
+	if is_instance_valid(_film_filter_layer):
+		_film_grain_rect = _film_filter_layer.get_node_or_null("GrainOverlay") as ColorRect
 	_tune_motion_environment()
+	_apply_handcrafted_material_grain()
+	_update_vintage_filter_for_position(get_player_position())
+
+
+func _process(_delta: float) -> void:
+	var cam := get_level_camera()
+	var sample_pos := cam.global_position if is_instance_valid(cam) else get_player_position()
+	_update_vintage_filter_for_position(sample_pos)
 
 
 func get_level_camera() -> Camera3D:
@@ -272,6 +290,7 @@ func set_camera_view(pos: Vector3, target: Vector3, fov := 60.0) -> void:
 	_override_cam.fov = fov
 	_override_cam.look_at_from_position(pos, target, Vector3.UP)
 	_override_cam.current = true
+	_update_vintage_filter_for_position(pos)
 
 
 func restore_visitor_camera() -> void:
@@ -280,6 +299,33 @@ func restore_visitor_camera() -> void:
 	var cam := get_level_camera()
 	if is_instance_valid(cam):
 		cam.current = true
+	_update_vintage_filter_for_position(get_player_position())
+
+
+func is_position_in_castle(pos: Vector3) -> bool:
+	return pos.z < CASTLE_FILTER_Z_THRESHOLD and pos.y >= CASTLE_FILTER_Y_MIN and absf(pos.x) <= CASTLE_FILTER_X_HALF
+
+
+func set_vintage_filter_enabled(enabled: bool) -> void:
+	_vintage_filter_enabled = enabled
+	if is_instance_valid(_film_filter_layer):
+		_film_filter_layer.visible = enabled
+	if is_instance_valid(_film_grain_rect):
+		_film_grain_rect.visible = enabled
+		var sm := _film_grain_rect.material as ShaderMaterial
+		if sm != null:
+			sm.set_shader_parameter("filter_strength", 1.0 if enabled else 0.0)
+
+
+func is_vintage_filter_enabled() -> bool:
+	return _vintage_filter_enabled
+
+
+func _update_vintage_filter_for_position(pos: Vector3) -> void:
+	# Wikidot canon: inside the Transparent Mountain Castle, Level 94 loses its grainy cartoony effect.
+	var should_enable := not is_position_in_castle(pos)
+	if should_enable != _vintage_filter_enabled or (is_instance_valid(_film_filter_layer) and _film_filter_layer.visible != should_enable):
+		set_vintage_filter_enabled(should_enable)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -365,3 +411,58 @@ func _tune_motion_environment() -> void:
 		var vp := get_viewport()
 		vp.msaa_3d = Viewport.MSAA_DISABLED
 		vp.positional_shadow_atlas_size = 1024
+
+
+func _apply_handcrafted_material_grain() -> void:
+	# Enhance matte handcrafted clay/flocked micro-roughness on town & grass hills only
+	# (never on RoomTransparentCastle, so the castle interior stays crisp and glossy).
+	var detail_maps: Dictionary = MATERIALS_SCRIPT.handcrafted_detail_textures()
+	var detail_albedo: Texture2D = detail_maps.get("albedo")
+	var detail_normal: Texture2D = detail_maps.get("normal")
+	var seen: Dictionary = {}
+	var roots: Array[Node] = [
+		get_node_or_null("ArchRoot/RoomTownSquare"),
+		get_node_or_null("ArchRoot/RoomGrassHills"),
+		get_node_or_null("ArchRoot/TownFacadeRowComposite"),
+		get_node_or_null("ArchRoot/HillLandmarkArrayComposite"),
+		get_node_or_null("ProceduralHills"),
+	]
+	for root_node in roots:
+		if root_node == null:
+			continue
+		_enhance_branch_materials(root_node, detail_albedo, detail_normal, seen)
+
+
+func _enhance_branch_materials(node: Node, detail_albedo: Texture2D, detail_normal: Texture2D, seen: Dictionary) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.material_override is StandardMaterial3D:
+			_enhance_matte_material(mi.material_override as StandardMaterial3D, detail_albedo, detail_normal, seen)
+		if mi.mesh != null:
+			for surf_idx in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(surf_idx)
+				if mat is StandardMaterial3D:
+					_enhance_matte_material(mat as StandardMaterial3D, detail_albedo, detail_normal, seen)
+	for child in node.get_children():
+		_enhance_branch_materials(child, detail_albedo, detail_normal, seen)
+
+
+func _enhance_matte_material(mat: StandardMaterial3D, detail_albedo: Texture2D, detail_normal: Texture2D, seen: Dictionary) -> void:
+	var rid_key := mat.get_instance_id()
+	if seen.has(rid_key):
+		return
+	seen[rid_key] = true
+	# Skip glass, almond water, metallic lamps/trim, and emissive lights
+	if mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		return
+	if mat.emission_enabled or mat.metallic > 0.25 or mat.roughness < 0.45:
+		return
+	mat.roughness = maxf(mat.roughness, 0.90)
+	mat.metallic_specular = minf(mat.metallic_specular, 0.14)
+	if detail_albedo != null and not mat.detail_enabled:
+		mat.detail_enabled = true
+		mat.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+		mat.detail_uv_layer = BaseMaterial3D.DETAIL_UV_1
+		mat.detail_albedo = detail_albedo
+		if detail_normal != null:
+			mat.detail_normal = detail_normal

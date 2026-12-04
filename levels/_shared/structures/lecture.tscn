@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="4_64w0g"]
 [ext_resource type="Script" path="res://world/structure/StageSocket3D.gd" id="5_3wf0h"]
 [ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="6_64w0g"]
+[ext_resource type="Script" path="res://levels/_shared/composites/AcademyRoom_ArchitecturalShell.gd" id="7_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/AcademyRoom_LectureTierComposite.gd" id="8_comp"]
 
 [node name="LectureStructure" type="Node3D" unique_id=819513231]
 script = ExtResource("1_p6dqo")
@@ -395,6 +397,28 @@ extra = {
 [node name="Stations" type="Node3D" parent="." unique_id=1348347163]
 
 [node name="Components" type="Node3D" parent="." unique_id=445069935]
+
+[node name="LectureTierComposite" type="Node3D" parent="Components"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 16.5)
+script = ExtResource("8_comp")
+rows = 3
+cols = 2
+spacing = Vector2(5, 2)
+ceiling_height = 2.75
+hall_span_x = 9.8
+include_chalkboard = true
+chalkboard_offset = Vector3(1, 1.55, -5.36)
+
+[node name="ArchitecturalShell" type="Node3D" parent="Components"]
+script = ExtResource("7_shell")
+room_min = Vector2(11, 11)
+room_max = Vector2(21, 21)
+wall_height = 2.75
+shell_thickness = 0.36
+foundation_depth = 0.6
+roof_thickness = 0.34
+north_doorways = PackedVector2Array(12, 13, 19, 20)
+door_height = 2.25
 
 [node name="StageSocket" type="Marker3D" parent="." unique_id=1038505049]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 15.5, 0, 13.5)

@@ -102,9 +102,9 @@ static func _make_viscous_water_maps() -> Dictionary:
 	var albedo_img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 	var normal_img := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
 
-	var trough_col := Color(0.16, 0.014, 0.022, 1.0)
-	var mid_col := Color(0.34, 0.028, 0.040, 1.0)
-	var ridge_col := Color(0.56, 0.058, 0.072, 1.0)
+	var trough_col := Color(0.05, 0.005, 0.008, 1.0)
+	var mid_col := Color(0.14, 0.012, 0.016, 1.0)
+	var ridge_col := Color(0.28, 0.025, 0.032, 1.0)
 
 	for y in SIZE:
 		var fy := float(y) / float(SIZE) * TAU
@@ -237,16 +237,16 @@ static func tile_crimson_stained() -> StandardMaterial3D:
 		return _tile_crimson_cache
 
 	var maps := _make_ceramic_tile_maps(
-		Color(0.84, 0.81, 0.80, 1.0),
-		Color(0.70, 0.64, 0.64, 1.0),
-		Color(0.28, 0.13, 0.15, 1.0),
-		Color(0.46, 0.10, 0.12, 1.0),
+		Color(0.36, 0.36, 0.38, 1.0),
+		Color(0.26, 0.25, 0.27, 1.0),
+		Color(0.10, 0.06, 0.07, 1.0),
+		Color(0.24, 0.06, 0.08, 1.0),
 		0.45,
 		2
 	)
 	var m := StandardMaterial3D.new()
 	m.resource_name = "L37_1_TileCrimsonStained"
-	m.albedo_color = Color(0.92, 0.88, 0.88, 1.0)
+	m.albedo_color = Color(0.38, 0.39, 0.42, 1.0)
 	m.albedo_texture = maps["albedo"]
 	m.normal_enabled = true
 	m.normal_texture = maps["normal"]
@@ -260,10 +260,10 @@ static func tile_crimson_stained() -> StandardMaterial3D:
 	m.clearcoat_enabled = true
 	m.clearcoat = 0.70
 	m.clearcoat_roughness = 0.14
-	# Low dark-rose lift prevents dead black in attenuated deep corridors
+	# Cool damp off-white shadow floor prevents dead black without dyeing tiles neon red
 	m.emission_enabled = true
-	m.emission = Color(0.11, 0.036, 0.044, 1.0)
-	m.emission_energy_multiplier = 0.22
+	m.emission = Color(0.025, 0.027, 0.032, 1.0)
+	m.emission_energy_multiplier = 0.04
 	_tile_crimson_cache = m
 	return m
 
@@ -274,16 +274,16 @@ static func tile_dark_wet() -> StandardMaterial3D:
 		return _tile_dark_wet_cache
 
 	var maps := _make_ceramic_tile_maps(
-		Color(0.38, 0.26, 0.28, 1.0),
-		Color(0.26, 0.16, 0.18, 1.0),
-		Color(0.15, 0.05, 0.07, 1.0),
-		Color(0.32, 0.04, 0.06, 1.0),
+		Color(0.18, 0.16, 0.18, 1.0),
+		Color(0.12, 0.10, 0.12, 1.0),
+		Color(0.07, 0.03, 0.04, 1.0),
+		Color(0.18, 0.03, 0.04, 1.0),
 		0.62,
 		2
 	)
 	var m := StandardMaterial3D.new()
 	m.resource_name = "L37_1_TileDarkWet"
-	m.albedo_color = Color(0.76, 0.66, 0.68, 1.0)
+	m.albedo_color = Color(0.28, 0.28, 0.31, 1.0)
 	m.albedo_texture = maps["albedo"]
 	m.normal_enabled = true
 	m.normal_texture = maps["normal"]
@@ -300,10 +300,10 @@ static func tile_dark_wet() -> StandardMaterial3D:
 	m.rim_enabled = true
 	m.rim = 0.36
 	m.rim_tint = 0.45
-	# Deep burgundy shadow floor keeps soaked geometry legible under gl_compatibility
+	# Cold damp grey-slate shadow floor keeps soaked geometry legible under gl_compatibility
 	m.emission_enabled = true
-	m.emission = Color(0.12, 0.024, 0.032, 1.0)
-	m.emission_energy_multiplier = 0.24
+	m.emission = Color(0.020, 0.020, 0.024, 1.0)
+	m.emission_energy_multiplier = 0.03
 	_tile_dark_wet_cache = m
 	return m
 
@@ -318,7 +318,7 @@ static func water_sanguine_viscous() -> StandardMaterial3D:
 	m.resource_name = "L37_1_WaterSanguineViscous"
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(0.52, 0.045, 0.058, 0.78)
+	m.albedo_color = Color(0.0627, 0.0078, 0.0157, 0.94)
 	m.albedo_texture = maps["albedo"]
 	m.normal_enabled = true
 	m.normal_texture = maps["normal"]
@@ -326,15 +326,15 @@ static func water_sanguine_viscous() -> StandardMaterial3D:
 	m.uv1_triplanar = true
 	m.uv1_world_triplanar = true
 	m.uv1_scale = Vector3(0.42, 0.42, 0.42)
-	m.metallic = 0.16
-	m.roughness = 0.06
-	m.metallic_specular = 0.92
+	m.metallic = 0.20
+	m.roughness = 0.05
+	m.metallic_specular = 0.96
 	m.clearcoat_enabled = true
-	m.clearcoat = 0.96
-	m.clearcoat_roughness = 0.05
+	m.clearcoat = 1.0
+	m.clearcoat_roughness = 0.04
 	m.emission_enabled = true
-	m.emission = Color(0.26, 0.020, 0.028, 1.0)
-	m.emission_energy_multiplier = 0.62
+	m.emission = Color(0.045, 0.004, 0.006, 1.0)
+	m.emission_energy_multiplier = 0.18
 	_water_sanguine_cache = m
 	return m
 
@@ -346,7 +346,7 @@ static func sprout_red_emissive() -> StandardMaterial3D:
 
 	var m := StandardMaterial3D.new()
 	m.resource_name = "L37_1_SproutRedEmissive"
-	m.albedo_color = Color(0.96, 0.16, 0.13, 1.0)
+	m.albedo_color = Color(0.78, 0.09, 0.12, 1.0)
 	m.albedo_texture = _make_sprout_vein_texture()
 	m.roughness = 0.24
 	m.metallic = 0.02
@@ -354,8 +354,8 @@ static func sprout_red_emissive() -> StandardMaterial3D:
 	m.clearcoat = 0.45
 	m.clearcoat_roughness = 0.18
 	m.emission_enabled = true
-	m.emission = Color(1.0, 0.14, 0.10, 1.0)
-	m.emission_energy_multiplier = 3.2
+	m.emission = Color(0.84, 0.085, 0.115, 1.0)
+	m.emission_energy_multiplier = 2.6
 	m.rim_enabled = true
 	m.rim = 0.55
 	m.rim_tint = 0.75
@@ -371,7 +371,7 @@ static func arch_rusted_trim() -> StandardMaterial3D:
 	var maps := _make_rusted_trim_maps()
 	var m := StandardMaterial3D.new()
 	m.resource_name = "L37_1_ArchRustedTrim"
-	m.albedo_color = Color(0.72, 0.46, 0.42, 1.0)
+	m.albedo_color = Color(0.34, 0.24, 0.24, 1.0)
 	m.albedo_texture = maps["albedo"]
 	m.normal_enabled = true
 	m.normal_texture = maps["normal"]
@@ -386,8 +386,8 @@ static func arch_rusted_trim() -> StandardMaterial3D:
 	m.rim = 0.32
 	m.rim_tint = 0.35
 	m.emission_enabled = true
-	m.emission = Color(0.09, 0.026, 0.024, 1.0)
-	m.emission_energy_multiplier = 0.18
+	m.emission = Color(0.035, 0.012, 0.012, 1.0)
+	m.emission_energy_multiplier = 0.05
 	_arch_rusted_cache = m
 	return m
 

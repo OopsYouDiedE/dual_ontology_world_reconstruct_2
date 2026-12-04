@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="4_80rmf"]
 [ext_resource type="Script" path="res://world/structure/StageSocket3D.gd" id="5_jyrbo"]
 [ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="6_80rmf"]
+[ext_resource type="Script" path="res://levels/_shared/composites/AcademyRoom_ArchitecturalShell.gd" id="7_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/AcademyRoom_ClinicWardComposite.gd" id="8_comp"]
 
 [node name="ClinicStructure" type="Node3D" unique_id=1772699607]
 script = ExtResource("1_2s7q6")
@@ -253,6 +255,27 @@ extra = {
 [node name="Stations" type="Node3D" parent="." unique_id=1343283764]
 
 [node name="Components" type="Node3D" parent="." unique_id=741722817]
+
+[node name="ClinicWardComposite" type="Node3D" parent="Components"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 16.5)
+script = ExtResource("8_comp")
+rows = 2
+cols = 2
+spacing = Vector2(6, 4)
+ceiling_height = 2.75
+screen_height = 1.85
+screen_width = 1.65
+
+[node name="ArchitecturalShell" type="Node3D" parent="Components"]
+script = ExtResource("7_shell")
+room_min = Vector2(12, 12)
+room_max = Vector2(21, 20)
+wall_height = 2.75
+shell_thickness = 0.36
+foundation_depth = 0.6
+roof_thickness = 0.34
+north_doorways = PackedVector2Array(16, 17)
+door_height = 2.25
 
 [node name="StageSocket" type="Marker3D" parent="." unique_id=500303592]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 16.5, 0, 16.5)

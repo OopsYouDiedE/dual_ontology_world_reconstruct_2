@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="4_ob0rc"]
 [ext_resource type="Script" path="res://world/structure/StageSocket3D.gd" id="5_cegoh"]
 [ext_resource type="Script" path="res://world/structure/RoomLight3D.gd" id="6_ob0rc"]
+[ext_resource type="Script" path="res://levels/_shared/composites/AcademyRoom_ArchitecturalShell.gd" id="7_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/StairFlight_ServiceWellComposite.gd" id="8_comp"]
 
 [node name="ServiceStairStructure" type="Node3D" unique_id=1547512235]
 script = ExtResource("1_rapjd")
@@ -143,6 +145,33 @@ extra = {
 [node name="Stations" type="Node3D" parent="." unique_id=1626170254]
 
 [node name="Components" type="Node3D" parent="." unique_id=1218548250]
+
+[node name="ServiceStairComposite" type="Node3D" parent="Components"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6, 0, 16.8)
+script = ExtResource("8_comp")
+flight_count = 2
+steps_per_flight = 8
+flight_rise = 1.4
+flight_run = 1.8
+stair_width = 1.05
+landing_depth = 0.85
+rows = 2
+cols = 2
+spacing = Vector2(1.18, 1.4)
+railing_height = 0.95
+
+[node name="ArchitecturalShell" type="Node3D" parent="Components"]
+script = ExtResource("7_shell")
+room_min = Vector2(13, 13)
+room_max = Vector2(19, 19)
+wall_height = 2.75
+shell_thickness = 0.38
+foundation_depth = 0.65
+roof_thickness = 0.36
+north_doorways = PackedVector2Array(14, 15, 17, 18)
+door_height = 2.25
+stairwell_shaft_mode = true
+shaft_extra_height = 2.85
 
 [node name="StageSocket" type="Marker3D" parent="." unique_id=284982070]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 14.5, 0, 18.5)

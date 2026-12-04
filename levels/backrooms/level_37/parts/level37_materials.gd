@@ -15,6 +15,7 @@ static var _ceramic_submerged_cache: ShaderMaterial
 static var _pool_water_cache: ShaderMaterial
 static var _skylight_diffuser_cache: StandardMaterial3D
 static var _stainless_steel_cache: StandardMaterial3D
+static var _concrete_shell_cache: StandardMaterial3D
 
 
 static func _get_tile_textures() -> Dictionary:
@@ -280,4 +281,17 @@ static func stainless_steel() -> StandardMaterial3D:
 	mat.clearcoat = 0.35
 	mat.clearcoat_roughness = 0.12
 	_stainless_steel_cache = mat
+	return mat
+## Architectural poured concrete shell for exterior walls, pool basin plinths, and roof caps.
+static func concrete_shell_plinth() -> StandardMaterial3D:
+	if _concrete_shell_cache != null:
+		return _concrete_shell_cache
+
+	var mat := StandardMaterial3D.new()
+	mat.resource_name = "L37_ConcreteShellPlinth"
+	mat.albedo_color = Color(0.78, 0.84, 0.86, 1.0)
+	mat.metallic = 0.0
+	mat.roughness = 0.78
+	mat.metallic_specular = 0.25
+	_concrete_shell_cache = mat
 	return mat

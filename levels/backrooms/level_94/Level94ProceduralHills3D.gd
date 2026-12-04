@@ -342,6 +342,29 @@ func _populate_fallback_hill_patch(
 	turf_body.add_child(turf_col)
 	fallback_root.add_child(turf_body)
 
+	# 4-sided terrain skirt base & bottom cap so fallback hill patches have no open edges
+	var skirt_root := Node3D.new()
+	skirt_root.name = "TerrainSkirtBase"
+	var skirt_mat := _get_material_safe("grass_hill_bright", Color(0.32, 0.48, 0.23, 1.0), 0.96)
+	var skirt_h := 1.84
+	var skirt_y := -0.94
+	for s_def in [
+		["SkirtNorth", Vector3(grid_size + 0.08, skirt_h, 0.36), Vector3(0.0, skirt_y, -grid_size * 0.5 - 0.02)],
+		["SkirtSouth", Vector3(grid_size + 0.08, skirt_h, 0.36), Vector3(0.0, skirt_y, grid_size * 0.5 + 0.02)],
+		["SkirtWest", Vector3(0.36, skirt_h, grid_size + 0.08), Vector3(-grid_size * 0.5 - 0.02, skirt_y, 0.0)],
+		["SkirtEast", Vector3(0.36, skirt_h, grid_size + 0.08), Vector3(grid_size * 0.5 + 0.02, skirt_y, 0.0)],
+		["SkirtBottomCap", Vector3(grid_size + 0.08, 0.30, grid_size + 0.08), Vector3(0.0, -1.86, 0.0)],
+	]:
+		var smi := MeshInstance3D.new()
+		smi.name = s_def[0]
+		var sbm := BoxMesh.new()
+		sbm.size = s_def[1]
+		smi.mesh = sbm
+		smi.material_override = skirt_mat
+		smi.position = s_def[2]
+		skirt_root.add_child(smi)
+	fallback_root.add_child(skirt_root)
+
 	# Rolling stop-motion clay-like grass mounds constrained inside the patch footprint.
 	var half := grid_size * 0.5
 	var mound_count := rng.randi_range(2, 4)

@@ -22,6 +22,8 @@
 [ext_resource type="Script" path="res://world/environment/CustodianPresence3D.gd" id="18_cust"]
 [ext_resource type="Script" path="res://world/structure/LevelMover3D.gd" id="19_mover"]
 [ext_resource type="Script" path="res://world/instruments/EnvLatch3D.gd" id="20_latch"]
+[ext_resource type="Script" path="res://levels/_shared/composites/Chapter1_ArchitecturalShell3D.gd" id="21_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/Chapter1_GalleryBayArray3D.gd" id="22_bays"]
 
 [sub_resource type="ShaderMaterial" id="room"]
 shader = ExtResource("10_finish")
@@ -954,3 +956,94 @@ active = false
 
 [node name="Level" type="Node3D" parent="."]
 script = ExtResource("6")
+
+[node name="WakeRoomArchitecturalShell" type="Node3D" parent="."]
+script = ExtResource("21_shell")
+shell_thickness = 0.42
+roof_thickness = 0.36
+parapet_height = 0.46
+plinth_depth = 1.6
+plinth_outset = 0.35
+include_corner_buttresses = true
+shell_zones = Array[Dictionary]([
+{
+"cutouts": [{
+"face": "west",
+"u0": 1.4,
+"u1": 3.6,
+"y0": 0.55,
+"y1": 3.22
+}, {
+"face": "north",
+"u0": -1.16,
+"u1": 1.16,
+"y0": 0.0,
+"y1": 2.65
+}],
+"faces": ["west", "east", "south", "north"],
+"max": Vector3(2.35, 4.57, 6.35),
+"min": Vector3(-2.35, 0, 0),
+"name": "RestRoomShell"
+},
+{
+"faces": ["west", "east"],
+"max": Vector3(1.16, 2.65, 0),
+"min": Vector3(-1.16, 0, -4.6),
+"name": "StationeryPassageShell"
+},
+{
+"cutouts": [{
+"face": "south",
+"u0": -1.16,
+"u1": 1.16,
+"y0": 0.0,
+"y1": 2.65
+}, {
+"face": "north",
+"u0": 6.4,
+"u1": 8.8,
+"y0": 0.0,
+"y1": 3.75
+}],
+"faces": ["west", "south", "north"],
+"max": Vector3(8.8, 3.75, -4.6),
+"min": Vector3(-1.16, 0, -7.55),
+"name": "NightGalleryShell"
+},
+{
+"faces": ["west", "north"],
+"max": Vector3(16.8, 4.8, -7.55),
+"min": Vector3(6.4, 0, -10.8),
+"name": "G01SAlleyShell"
+},
+{
+"faces": ["south"],
+"max": Vector3(16.8, 3.2, -2.5),
+"min": Vector3(8.8, 0, -8.5),
+"name": "G02StoreroomShell"
+},
+{
+"cutouts": [{
+"face": "east",
+"u0": -6.45,
+"u1": -4.55,
+"y0": 2.4,
+"y1": 5.05
+}],
+"faces": ["north", "south", "east"],
+"max": Vector3(26.8, 5.4, -1.5),
+"min": Vector3(16.8, 0, -10.8),
+"name": "G03LockChamberShell"
+}
+])
+
+[node name="NightGalleryBayArray" type="Node3D" parent="."]
+position = Vector3(1.4, 0, -6.075)
+script = ExtResource("22_bays")
+bay_count = 3
+bay_spacing = 2.38
+gallery_width = 2.74
+pier_height = 3.55
+include_sconce_brackets = true
+sconce_height = 2.35
+include_blind_frames = false

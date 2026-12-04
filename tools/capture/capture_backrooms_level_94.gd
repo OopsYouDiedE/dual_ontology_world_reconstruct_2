@@ -156,22 +156,26 @@ func run() -> void:
 	if lvl.get("ui_layer") != null:
 		lvl.ui_layer.visible = false
 
-	# 5. Shot 1: 1930s Stop-Motion Town Square (Fountain, Milk Van, Siren Poles, Pastel Facades & Castle Backdrop)
+	# 5. Shot 1: 1930s Stop-Motion Town Square (Grainy Filter ON + High Floating Castle Silhouette Backdrop)
 	lvl.set_time_of_day("day")
-	lvl.set_camera_view(Vector3(4.2, 3.6, 11.4), Vector3(-1.2, 2.6, -8.5), 64.0)
+	lvl.set_camera_view(Vector3(3.4, 3.2, 10.6), Vector3(-0.6, 5.4, -18.0), 66.0)
+	print("VINTAGE_FILTER_SHOT_1: ", lvl.is_vintage_filter_enabled())
 	await _save_shot("01_town_square.png")
 
-	# 6. Shot 2: Infinite Grass Hills — Open-Air Single Wall Anomaly, Water Tower & Crystal Ascent Stairs to Castle
-	lvl.set_camera_view(Vector3(-4.5, 4.2, -13.5), Vector3(1.5, 3.8, -38.0), 66.0)
+	# 6. Shot 2: Infinite Grass Hills — Open-Air Single Wall, Water Tower & Towering Transparent Mountain + Floating Castle
+	lvl.set_camera_view(Vector3(-2.6, 3.6, -12.8), Vector3(0.4, 9.2, -52.0), 68.0)
+	print("VINTAGE_FILTER_SHOT_2: ", lvl.is_vintage_filter_enabled())
 	await _save_shot("02_grass_hills_wall.png")
 
-	# 7. Shot 3: Transparent Castle Fun-House Studio Interior (Miniature Town, Ball Pit, Robo-Men & Throne Doors)
+	# 7. Shot 3: Transparent Castle Fun-House Studio Interior (Grainy Filter Auto-OFF — Bright Crisp Contrast)
 	var ci: Vector3 = lvl.CASTLE_ORIGIN
 	lvl.set_camera_view(ci + Vector3(0.2, 2.8, 9.2), ci + Vector3(0.0, 1.8, -8.5), 68.0)
+	print("VINTAGE_FILTER_SHOT_3: ", lvl.is_vintage_filter_enabled())
 	await _save_shot("03_transparent_castle.png")
 
-	# 8. Shot 4: Procedural Hills & Full Level 94 Modular Overview (Town + Grass Hills + Castle + 5 Procedural Patches)
-	lvl.set_camera_view(Vector3(38.0, 38.0, 26.0), Vector3(16.0, 2.0, -34.0), 58.0)
+	# 8. Shot 4: Procedural Hills & Full Level 94 Modular Overview (Town + Grass Hills + Elevated Transparent Mountain Castle)
+	lvl.set_camera_view(Vector3(42.0, 40.0, 28.0), Vector3(12.0, 5.5, -36.0), 58.0)
+	print("VINTAGE_FILTER_SHOT_4: ", lvl.is_vintage_filter_enabled())
 	await _save_shot("04_procedural_hills_overview.png")
 
 	print("CAPTURE_COMPLETE")

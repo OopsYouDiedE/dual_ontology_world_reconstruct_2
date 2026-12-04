@@ -29,6 +29,8 @@ var _override_cam: Camera3D
 var _world_env: WorldEnvironment
 var _fill_light: DirectionalLight3D
 var _current_sector := 0
+var _strobe_light: OmniLight3D
+var _strobe_time := 0.0
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -177,9 +179,9 @@ func define_level_manifest() -> Dictionary:
 		"triggers": [
 			{"id": "trg_s1_enter", "how": "进入区域自动触发", "source_id": "s1_entry_zone", "condition": "z <= -2.0m", "dialogue_id": "dlg_s1_entry", "effect": "建立 Sector 1 稳定区荧光照明与基准测距"},
 			{"id": "trg_s2_glitch", "how": "跨过 Outpost 2 自动触发", "source_id": "s2_transition_zone", "condition": "z <= -120.0m", "dialogue_id": "dlg_s2_enter", "effect": "切换至 Sector 2 倾斜地面与管道故障环境"},
-			{"id": "trg_s3_darkness", "how": "进入高压暗廊自动触发", "source_id": "s3_transition_zone", "condition": "z <= -240.0m", "dialogue_id": "dlg_s3_enter", "effect": "熄灭常规照明、展开冷灰绿防腐剂微雾并点亮无源亮斑"},
-			{"id": "trg_s4_monochrome", "how": "越过 M.E.G. 封锁线触发", "source_id": "s4_transition_zone", "condition": "z <= -350.0m", "dialogue_id": "dlg_s4_enter", "effect": "切换黑白高对比视效并激活波浪断层眩晕感"},
-			{"id": "trg_s5_seam", "how": "抵达未确认第五区触发", "source_id": "s5_transition_zone", "condition": "z <= -440.0m", "dialogue_id": "dlg_s5_enter", "effect": "解构墙体为线框与镜面折射，显现 Sector 1 回溯倒影"},
+			{"id": "trg_s3_darkness", "how": "进入高压暗廊自动触发", "source_id": "s3_transition_zone", "condition": "z <= -240.0m", "dialogue_id": "dlg_s3_enter", "effect": "熄灭顶灯、展开冷灰绿黑雾，激活 1.8m/6.0m 交替压迫廊道与无光源孤立亮斑"},
+			{"id": "trg_s4_monochrome", "how": "越过 M.E.G. 封锁线触发", "source_id": "s4_transition_zone", "condition": "z <= -350.0m", "dialogue_id": "dlg_s4_enter", "effect": "抽干色彩进入纯黑白光学眩晕波浪区，暴露无底虚空断层与窄石板浮桥"},
+			{"id": "trg_s5_seam", "how": "抵达未确认第五区触发", "source_id": "s5_transition_zone", "condition": "z <= -440.0m", "dialogue_id": "dlg_s5_enter", "effect": "崩解黑白波浪为线框虚空，显现颠倒与侧翻的 Sector 1 残影及芝诺递缩白砖门框"},
 		],
 		"dialogues": [
 			{"id": "dlg_s1_entry", "speaker": "", "voice_profile": "resident", "text_zh": "白漆空心砖墙，蓝色方砖地面，头顶荧光灯发出均匀的嗡鸣。这里就是 Level 1.1 的起点，气压和步幅都还正常。", "text_en": "White painted cinder blocks, blue floor tiles, steady fluorescent hum. The start of Level 1.1—air and footing still feel stable."},
@@ -188,12 +190,12 @@ func define_level_manifest() -> Dictionary:
 			{"id": "dlg_s2_enter", "speaker": "莱恩", "voice_profile": "hale", "text_zh": "地砖开始歪了，头顶的风管也横着穿过了走廊。注意脚下台阶落差，别被金属管卡住退路。", "text_en": "The tiles are tilting and ceiling ducts are jutting straight across the hall. Watch the step drops and don't get boxed in."},
 			{"id": "dlg_s2_graffiti", "speaker": "", "voice_profile": "resident", "text_zh": "墙面用深色颜料涂满锯齿状的陌生字迹，既不像任何已知文字，边缘却像被某种扫描线反复错位打印过。", "text_en": "Jagged, unreadable glyphs cover the cinder wall—no known script, their edges sheared as if misprinted by a failing scanline."},
 			{"id": "dlg_s2_rift_mistake", "speaker": "莱恩", "voice_profile": "hale", "text_zh": "等等，右侧墙面那道发亮的半透明裂缝后面好像有另一条通道……我凑近伸手试一下边缘——", "text_en": "Wait—there looks like another hallway behind that glowing translucent crack on the right... let me reach closer and test the rim—"},
-			{"id": "dlg_s3_enter", "speaker": "", "voice_profile": "resident", "text_zh": "天花板骤然拔高到六米，灯光几乎全部熄灭。空气里弥漫着刺鼻的冷灰绿防腐剂气味，远处地面却莫名亮着几块找不到光源的惨白光斑。", "text_en": "The ceiling shoots up to six meters and the lights die. Cold grey-green preservative vapor fills the air while inexplicable bright patches glow with no source."},
-			{"id": "dlg_s3_blockade", "speaker": "", "voice_profile": "resident", "text_zh": "沉重的黄黑路障横亘在走廊尽头，金属警示牌用红白粗体写着：『Do not pass this point — imminent death in Sector 4（前方禁止通行，第四区即刻致死）』。", "text_en": "Heavy yellow-and-black barricades seal the corridor. The metal placard reads: 'Do not pass this point — imminent death in Sector 4.'"},
-			{"id": "dlg_s4_enter", "speaker": "", "voice_profile": "resident", "text_zh": "所有色彩瞬间被抽干，只剩刺眼的黑与白。走廊像失控的波浪一样左右翻卷，前方几段地板干脆消失了，下面是一望无际的漆黑虚空。", "text_en": "All color drains into harsh black and white. The corridor rolls like a warped wave, and whole sections of floor vanish into an endless void below."},
-			{"id": "dlg_s4_void", "speaker": "", "voice_profile": "resident", "text_zh": "几块失去重力的砖块和扭曲的灰黑剪影静静悬在深渊上方。低头看久了，连上下方向都在耳内打转。", "text_en": "Weightless cinder chunks and distorted silhouettes hover over the abyss. Staring down for too long makes gravity itself spin."},
-			{"id": "dlg_s5_enter", "speaker": "", "voice_profile": "resident", "text_zh": "440 米之后，M.E.G. 档案里不再有任何生还记录。黑白波浪在这里碎成悬浮的线框断层与半透明镜面，镜影深处竟同时映出 Sector 1 的蓝色地砖与彻底白化的虚空。", "text_en": "Past 440m, M.E.G. has zero confirmed survivors. The monochrome waves dissolve into floating wireframe seams and mirror slabs reflecting both Sector 1's blue tiles and pure white void."},
-			{"id": "dlg_s5_terminal", "speaker": "", "voice_profile": "resident", "text_zh": "五百米尽头，悬浮的白砖拼出一座没有门板的空白拱门。穿过门框望去，既像回廊最初的零点坐标，又像一段尚未编译完成的空白空间。", "text_en": "At 500 meters, levitating white bricks form a blank doorframe with no door. Through it lies both the zero-point echo of the entrance and an uncompiled white expanse."},
+			{"id": "dlg_s3_enter", "speaker": "", "voice_profile": "resident", "text_zh": "顶灯彻底熄灭，通道在 1.8 米的窒息窄缝与 6 米挑高黑洞井之间反复骤变，墙顶彻底隐没在冷灰绿黑雾里。地面与墙面却凭空浮着几块边界锐利的苍白冷绿亮斑——抬头看去，上方根本没有任何灯具。", "text_en": "Overhead lights die as the hall snaps between 1.8m claustrophobic slots and 6m abyssal shafts lost in cold grey-green fog. Sharp pale-green patches glow on the floor and walls with no fixture anywhere above."},
+			{"id": "dlg_s3_blockade", "speaker": "", "voice_profile": "resident", "text_zh": "倾斜的黄黑路障与频闪微弱红灯封死了暗廊尽头，警示牌赫然写着：『DO NOT PASS — IMMINENT DEATH IN SECTOR 4』。透过歪斜的路障缝隙，已经能窥见前方纯黑白扭曲的深渊轮廓。", "text_en": "Tilted hazard barricades and a weak strobing red beacon seal the dark hall: 'DO NOT PASS — IMMINENT DEATH IN SECTOR 4.' Through the skewed gap, Sector 4's stark monochrome abyss already looms."},
+			{"id": "dlg_s4_enter", "speaker": "", "voice_profile": "resident", "text_zh": "世界在瞬间坍缩为极致的纯黑与纯白。错位条纹肋框随着横滚与纵倾的波浪翻涌，水平线参照被彻底剥夺，脚下只剩几块横跨无底深渊的错位窄石板浮桥。", "text_en": "Reality collapses into searing black and white. Offset optical stripe ribs roll and pitch without a horizon, leaving only narrow staggered stone bridges suspended above an endless void."},
+			{"id": "dlg_s4_void", "speaker": "", "voice_profile": "resident", "text_zh": "反重力悬浮的黑白砖块、倒悬门框与细长的黑影石碑静立在虚空断层两侧，余光里仿佛有无数沉默轮廓正注视着窄桥上的每一步。", "text_en": "Weightless B&W cinder chunks, inverted doorframes, and slender black-shadow monoliths hover along both flanks of the chasm, watching from the edge of peripheral vision."},
+			{"id": "dlg_s5_enter", "speaker": "", "voice_profile": "resident", "text_zh": "越过 440 米，黑白波浪彻底崩解为半透明折缝与暴露线框网格。头顶与两侧赫然悬浮着上下颠倒、90° 侧翻的 Sector 1 蓝白瓷砖走廊残影——这条走廊从未抵达终点，而是折叠回了自己尚未编译完成的起点。", "text_en": "Past 440m, the monochrome waves shatter into translucent seams and exposed wireframe grids. Overhead and on both flanks float upside-down and 90-degree-sideways echoes of Sector 1's blue-tile hall—the corridor folded back into its uncompiled origin."},
+			{"id": "dlg_s5_terminal", "speaker": "", "voice_profile": "resident", "text_zh": "穿过最后三十米逐级递缩的悬浮白砖门框，尺度和间距像芝诺悖论般无限逼近却难以触及。尽头矗立着一座悬浮在无尽线框虚空中的纯白无背景门扉——门后没有任何房间，只有纯白奇点与凝固在半空解体的空心砖块。", "text_en": "Beyond thirty meters of shrinking floating white-brick doorframes that collapse like Zeno's paradox stands a pure-white backgroundless threshold in an endless wireframe grid—no room behind it, only a white singularity and cinder blocks frozen mid-disintegration."},
 		],
 		"ai_routes": [
 			{
@@ -221,6 +223,7 @@ func _on_level_ready() -> void:
 	if _fill_light == null:
 		_fill_light = find_child("DirectionalLight3D", true, false) as DirectionalLight3D
 	_visitor = get_node_or_null("Visitor") as CharacterBody3D
+	_strobe_light = find_child("BlockadeStrobeLight", true, false) as OmniLight3D
 
 	apply_sector_atmosphere(get_player_position().z)
 
@@ -255,7 +258,11 @@ func _resolve_visitor() -> CharacterBody3D:
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 	unlocked_flags[action_id] = true
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_strobe_time += delta
+	if is_instance_valid(_strobe_light):
+		var pulse := 0.55 + 0.45 * sin(_strobe_time * 7.5)
+		_strobe_light.light_energy = 1.85 + 1.85 * pulse
 	var active_cam := get_level_camera()
 	if is_instance_valid(active_cam):
 		var z := active_cam.global_position.z
@@ -337,18 +344,18 @@ func apply_sector_atmosphere(z_pos: float) -> void:
 				_fill_light.light_color = Color("cfd8c9")
 				_fill_light.light_energy = 0.24
 		3:
-			# Deep oppressive darkness + cold grey-green preservative mist (readable in gl_compatibility)
-			env.background_color = Color("0d1613")
-			env.ambient_light_color = Color("355248")
-			env.ambient_light_energy = 0.24
-			env.fog_light_color = Color("1b2d27")
-			env.fog_density = 0.017
-			env.tonemap_exposure = 0.96
-			env.adjustment_contrast = 1.18
-			env.adjustment_saturation = 0.78
+			# Oppressive near-black cold grey-green mist so 6m ceiling vanishes while sourceless patches pop
+			env.background_color = Color("070d0b")
+			env.ambient_light_color = Color("243c34")
+			env.ambient_light_energy = 0.14
+			env.fog_light_color = Color("12211c")
+			env.fog_density = 0.022
+			env.tonemap_exposure = 0.98
+			env.adjustment_contrast = 1.24
+			env.adjustment_saturation = 0.80
 			if is_instance_valid(_fill_light):
-				_fill_light.light_color = Color("5a7d70")
-				_fill_light.light_energy = 0.14
+				_fill_light.light_color = Color("446357")
+				_fill_light.light_energy = 0.07
 		4:
 			# Stark black-and-white monochrome undulating void
 			env.background_color = Color("060608")
@@ -363,15 +370,15 @@ func apply_sector_atmosphere(z_pos: float) -> void:
 				_fill_light.light_color = Color("ffffff")
 				_fill_light.light_energy = 0.28
 		5:
-			# The Uncompiled Seam: luminous liminal silver-white with cyan-blue echoes
-			env.background_color = Color("9fb6c8")
-			env.ambient_light_color = Color("c4dcf0")
-			env.ambient_light_energy = 0.50
-			env.fog_light_color = Color("b6cadb")
-			env.fog_density = 0.0075
-			env.tonemap_exposure = 1.0
-			env.adjustment_contrast = 1.10
-			env.adjustment_saturation = 0.68
+			# The Uncompiled Seam: deep uncompiled void slate so wireframe grid, S1 echoes & white threshold pop
+			env.background_color = Color("0d1520")
+			env.ambient_light_color = Color("9ec2e2")
+			env.ambient_light_energy = 0.40
+			env.fog_light_color = Color("162434")
+			env.fog_density = 0.0058
+			env.tonemap_exposure = 1.02
+			env.adjustment_contrast = 1.16
+			env.adjustment_saturation = 0.88
 			if is_instance_valid(_fill_light):
-				_fill_light.light_color = Color("eaf4ff")
-				_fill_light.light_energy = 0.38
+				_fill_light.light_color = Color("d8ecff")
+				_fill_light.light_energy = 0.30

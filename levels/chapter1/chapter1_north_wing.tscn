@@ -26,6 +26,8 @@
 [ext_resource type="Script" path="res://world/actors/ActorRoute3D.gd" id="24_c0ig8"]
 [ext_resource type="Script" path="res://world/actors/ActorBeat3D.gd" id="25_nrwwf"]
 [ext_resource type="Script" path="res://levels/chapter1/Chapter1NorthWingLevel.gd" id="26_fiw2b"]
+[ext_resource type="Script" path="res://levels/_shared/composites/Chapter1_ArchitecturalShell3D.gd" id="27_shell"]
+[ext_resource type="Script" path="res://levels/_shared/composites/Chapter1_NorthWingColonnade3D.gd" id="28_colonnade"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plpg3"]
 albedo_color = Color(0.28, 0.3, 0.34, 1)
@@ -1212,3 +1214,143 @@ dialogue_id = "n03_clock_watch_mistake_cue"
 
 [node name="Level" type="Node3D" parent="." unique_id=539394094]
 script = ExtResource("26_fiw2b")
+
+[node name="NorthWingArchitecturalShell" type="Node3D" parent="."]
+script = ExtResource("27_shell")
+shell_thickness = 0.44
+roof_thickness = 0.38
+parapet_height = 0.5
+plinth_depth = 1.8
+plinth_outset = 0.38
+include_corner_buttresses = true
+shell_zones = Array[Dictionary]([
+{
+"faces": ["west", "south", "north"],
+"max": Vector3(8, 3.6, 40),
+"min": Vector3(0, 0, 28),
+"name": "N01PorchShell",
+"plinth_bottom": -1.8
+},
+{
+"faces": ["south"],
+"max": Vector3(22, 3.6, 35),
+"min": Vector3(8, 0, 28),
+"name": "N01SeaGalleryShell",
+"plinth_bottom": -1.8
+},
+{
+"faces": ["east", "south"],
+"max": Vector3(26, 5.2, 35),
+"min": Vector3(22, 0, 20),
+"name": "N01ObsGlassShell",
+"plinth_bottom": -1.8
+},
+{
+"faces": ["west"],
+"max": Vector3(22, 5.6, 28),
+"min": Vector3(8, 0, 16),
+"name": "N02ArchivePitShell",
+"plinth_bottom": -1.8
+},
+{
+"faces": ["west", "east"],
+"max": Vector3(26, 5.6, 16),
+"min": Vector3(8, 2.4, 10),
+"name": "N02UpperRingShell",
+"plinth_bottom": -1.8
+},
+{
+"faces": ["east"],
+"max": Vector3(26, 5.6, 20),
+"min": Vector3(22, 2.4, 16),
+"name": "N02UpperBridgeShell",
+"plinth_bottom": -1.8
+},
+{
+"faces": ["west", "north"],
+"max": Vector3(24, 5.6, 10),
+"min": Vector3(12, 2.4, 2),
+"name": "N02LoopShell",
+"plinth_bottom": -1.8
+},
+{
+"cutouts": [{
+"face": "north",
+"u0": 28.0,
+"u1": 38.0,
+"y0": 2.4,
+"y1": 5.6
+}],
+"faces": ["south", "east", "north"],
+"max": Vector3(42, 5.6, 10),
+"min": Vector3(24, 2.4, 2),
+"name": "N03ClockWingShell",
+"plinth_bottom": -1.8
+},
+{
+"cutouts": [{
+"face": "east",
+"u0": -4.0,
+"u1": -2.0,
+"y0": 2.4,
+"y1": 5.0
+}],
+"faces": ["west", "north", "east"],
+"max": Vector3(38, 5.8, 2),
+"min": Vector3(28, 2.4, -8),
+"name": "N03DutyShell",
+"plinth_bottom": -1.8
+}
+])
+
+[node name="NorthWingComposites" type="Node3D" parent="."]
+
+[node name="Colonnade_N01_SeaGallery" type="Node3D" parent="NorthWingComposites"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 31.5)
+script = ExtResource("28_colonnade")
+bay_count = 4
+bay_spacing = 3.0
+corridor_width = 6.5
+layout_axis = 0
+bilateral = true
+column_height = 3.5
+column_radius = 0.14
+include_overhead_ribs = true
+include_sconces = true
+sconce_height = 2.45
+include_window_bays = false
+
+[node name="Colonnade_N02_UpperRing" type="Node3D" parent="NorthWingComposites"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 2.4, 13)
+script = ExtResource("28_colonnade")
+bay_count = 5
+bay_spacing = 3.1
+corridor_width = 5.5
+layout_axis = 0
+bilateral = false
+single_side_sign = -1
+column_height = 3.1
+column_radius = 0.14
+include_overhead_ribs = false
+include_sconces = true
+sconce_height = 2.3
+include_window_bays = false
+
+[node name="Colonnade_N03_ClockWing" type="Node3D" parent="NorthWingComposites"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 2.4, 6)
+script = ExtResource("28_colonnade")
+bay_count = 9
+bay_spacing = 3.0
+corridor_width = 7.5
+layout_axis = 0
+bilateral = true
+column_height = 3.1
+column_radius = 0.15
+include_overhead_ribs = true
+include_sconces = true
+sconce_height = 2.3
+include_window_bays = true
+window_sill_height = 1.05
+window_height = 1.45
+window_width = 1.25
+mullion_count = 2

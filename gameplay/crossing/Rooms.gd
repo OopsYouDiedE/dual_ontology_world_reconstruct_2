@@ -47,7 +47,7 @@ const VERSIONS_ZH := {
 	"Ochre": ["勿在主线通话；先在中继台登记答复再移动。", "潮湿的文书袋留在敞口托盘晾干后再随身带走。"]
 }
 
-## The eight printed rules of the Ivory copy (the one text: gameplay/rulebook/AcademyRuleBook).
+## The nine Chapter-1 rules of the 1900 world-OS (the one text: gameplay/rulebook/AcademyRuleBook).
 static func ivory_lines() -> Array:
 	return AcademyRuleBook.printed().map(func(d): return "%s / %s" % [d.id, d.en if R18n.is_en() else d.zh])
 

@@ -36,10 +36,11 @@ enum State { HOLD, FOLLOW, GOTO, OBLIGED, NOTICE, WINDUP, PATROL, DOWN, RETURN }
 
 ## Self-talk and acted wind-up of each blind spot (rules document §7).
 const MISTAKES := {
-	"04": {"zh": "灯怎么暗了，我调大一点……", "en": "The lamp's going dim — I'll turn it up a little…", "act": "turn_up_wick", "clip": &"interact"},
-	"05": {"zh": "那边是谁？", "en": "Who's that over there?", "act": "look_toward_shadow", "clip": &"ward"},
-	"07": {"zh": "刚才没关紧？走这边近。", "en": "Didn't latch it? This way's shorter.", "act": "pass_reopened_door", "clip": &"gate_effort"},
-	"08": {"zh": "我看看表，离整点还有几分钟……", "en": "Let me check my watch — how long to the hour…", "act": "check_watch", "clip": &"signal"},
+	"P-04": {"zh": "灯焰泛青了，怕是管道混了沼气——我把阀门拧大排空……", "en": "The flame's gone cyan — marsh gas in the line. I'll open the valve wide to clear it…", "act": "turn_up_gas_valve", "clip": &"interact"},
+	"I-04": {"zh": "那边角落坐着谁？我照过去看看……", "en": "Who's sitting in that corner? Let me shine the lamp over…", "act": "look_directly", "clip": &"ward"},
+	"C-01": {"zh": "来不及去前台了，直接从这扇窗翻出去更快。", "en": "No time for the front desk — climbing out this window's faster.", "act": "climb_out_without_checkout", "clip": &"gate_effort"},
+	"T-01": {"zh": "秒针好像跳了两下？管他的，先推门过去。", "en": "Did the second hand just double-tick? Never mind, push through.", "act": "cross_threshold_on_double_tick", "clip": &"signal"},
+	"D-03": {"zh": "后面谁在叫我？", "en": "Who's calling from behind?", "act": "turn_around", "clip": &"ward"},
 }
 
 signal mistake_started(rule_id: String)
@@ -55,7 +56,7 @@ signal recovered
 @export var display_en := "Hale"
 @export var hero_id := "hale"
 @export var voice_profile := "hale"
-@export var known_rules: PackedStringArray = PackedStringArray(["01", "02", "03", "06", "H1", "H2", "H3", "H4", "H5", "H6", "H6.brace"])
+@export var known_rules: PackedStringArray = PackedStringArray(["P-02", "P-03", "P-07", "S-01", "S-02", "S-07", "T-01", "T-02", "C-01", "I-04", "U-02"])
 @export var panic := false
 @export var route_path: NodePath
 @export_range(2.0, 8.0, 0.1) var foreshadow := 4.0
@@ -181,7 +182,7 @@ func share_rules(rule_ids: PackedStringArray) -> void:
 			_shared_rules.append(rid)
 	_rebuild_known_rules()
 
-func enter_panic(masked := PackedStringArray(["04", "05", "07", "08"])) -> void:
+func enter_panic(masked := PackedStringArray(["P-04", "I-04", "C-01", "T-01", "D-03"])) -> void:
 	if _base_known_rules.is_empty():
 		_base_known_rules = known_rules.duplicate()
 	panic = true
@@ -573,7 +574,7 @@ func _mistake_happens() -> void:
 	state = State.HOLD
 	_beat = -1
 	goal = global_position
-	if rid == "04" and _lantern != null:
+	if rid == "P-04" and _lantern != null:
 		_lantern.turn_up_wick()
 	mistake_happened.emit(rid)
 	if level != null and level.has_method("on_actor_mistake"):

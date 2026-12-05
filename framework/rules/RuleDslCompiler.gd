@@ -1,18 +1,18 @@
 extends RefCounted
 class_name RuleDslCompiler
-## Typed Rule DSL → RuleAstRule, 1:1 and unambiguous (axiom IX). One clause per line:
+## Typed Rule DSL → RuleAstRule, 1:1 and unambiguous (1900-rule-horror-design-bible.md §05). One clause per line:
 ##
-##   RULE 04 FOR player, contracted
-##   WHEN fact.room_no_draught AND any(fact.lantern_pale | fact.lantern_leaning)
-##   FORBID turn_up_wick, crouch
-##   DO douse_lantern, stand_adapt
-##   PROLOGUE faint_reset MAIN layer_stirred
+##   RULE P-04 FOR player, contracted
+##   WHEN fact.gas_flame_cyan
+##   FORBID turn_up_gas_valve, strike_match
+##   DO damp_cloth_cover_lamp, grip_copper_pipe
+##   PROLOGUE faint_reset MAIN critical_blast
 ##   HIDDEN                                   (optional: never printed)
 ##
 ## Terms: fact.<FACT> · not <term> · env.<channel> <op> <number> · any(<term> | <term> …) · always.
 ## Every word must come from RuleVocabulary; unknown words are compile errors, never guesses.
 ## A player-written rule can only bind and oblige (forbid / do); it cannot switch off the
-## physical consequences of axioms I–VIII, which the environment field applies regardless.
+## physical consequences of the 38 world-OS rules, which the environment field applies regardless.
 
 const Vocab := preload("res://framework/rules/RuleVocabulary.gd")
 const Rule := preload("res://framework/rules/RuleAstRule.gd")

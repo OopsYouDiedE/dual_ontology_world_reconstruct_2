@@ -1,7 +1,7 @@
 # 编辑器场结构设计计划：环境场、规则 AST、角色演出与统一队友交互
 
 > **状态**：2026-11-29 已按本计划实现（见文末「实现状态与偏差」）。  
-> **输入**：[认知防火墙与底层公理（终稿）](initial-rules-and-epistemic-firewall.md) 第四节 `EnvSample`、第五节裁决表、第六节 F1–F8、第九节重构清单。  
+> **输入**：[1900 阈限世界规则怪谈设计总纲](1900-rule-horror-design-bible.md) 全栈 38 条世界底层规则与环境场、`RuleAstEngine` 裁决、F1–F8 审计约束。
 > **底座**：ArchBuilder 插件（`addons/archbuilder/`）、`StructurePiece3D` 共用基类（同一份节点数据，3D 手柄与 2D 平面图两种视图）、`AcademyLevelBase` 声明式管线、`AcademyInteractionSchema` 交互契约。
 
 ## 0. 设计铁律

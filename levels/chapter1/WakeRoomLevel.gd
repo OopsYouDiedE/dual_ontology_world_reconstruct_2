@@ -515,7 +515,7 @@ func _stage_hale() -> void:
 			story.fire("event", "g03_hale_panic_mistake")
 			runtime.refresh_interactions())
 	_hale.mistake_stopped.connect(func(rid: String):
-		if rid == "07" and not _g03_hale_stopped:
+		if rid == "C-01" and not _g03_hale_stopped:
 			_g03_hale_stopped = true
 			_hale.calm_down()
 			unlocked_flags["bypass_ready"] = true
@@ -525,11 +525,11 @@ func _stage_hale() -> void:
 
 func actor_facts(_actor: Node) -> Dictionary:
 	if _g03_crisis and not _g03_hale_stopped and _g03_hale_climb_stage >= 3 and is_instance_valid(_hale) and _hale.global_position.distance_to(G03_HALE_PANIC_PT) <= 1.2 and is_instance_valid(_latch_g01s) and _latch_g01s.reopened_after_hand():
-		return {"door_reopened": true}
+		return {"checkout_pending": true}
 	return {}
 
 func actor_focus(_actor: Node, rule_id: String) -> Variant:
-	if rule_id == "07":
+	if rule_id == "C-01":
 		return Vector3(16.8, 3.6, -9.5)
 	return null
 
@@ -759,7 +759,7 @@ func _tick_g03(feet: Vector3, _dt: float) -> void:
 			story.fire("event", "g03_rule_warning")
 			runtime.refresh_interactions()
 		if _g03_rule_warned and not _g03_panic_started and _elapsed >= _g03_rule_mistake_at:
-			_hale.start_mistake("07")
+			_hale.start_mistake("C-01")
 	if unlocked_flags.get("hall_available", false) and feet.x >= 26.2 and feet.y >= 1.8:
 		_enter_hall_now()
 
@@ -1287,7 +1287,7 @@ func _toggle_guide() -> void:
 	var vb := VBoxContainer.new()
 	_guide_panel.add_child(vb)
 	var title := Label.new()
-	title.text = R18n.pick("夜班守则（1–8 条 · Tab / Esc 合上）", "Night Watch Rules (01–08 · Tab / Esc to close)")
+	title.text = R18n.pick("夜班守则（第一章 · Tab / Esc 合上）", "Night Watch Rules (Ch.1 · Tab / Esc to close)")
 	vb.add_child(title)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(660, 360)

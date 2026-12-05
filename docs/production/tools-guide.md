@@ -335,7 +335,7 @@ Godot --editor --path . -- "--archbuilder-editor-capture=res://levels/sandbox/ru
 
 ## 7. 环境场、规则与怪谈测试屋
 
-依据：[认知防火墙与底层公理](../design/initial-rules-and-epistemic-firewall.md) 第四至六节、[编辑器场结构计划](../design/editor-field-structure-plan.md)。器物不写怪谈开关，只读所在位置的环境采样 `EnvSample`；采样器 `AcademyEnvironmentSystem` 在编辑器和游戏里是同一个，所以编辑器里看到的场就是运行时的场。
+依据：[1900 阈限世界规则怪谈设计总纲](../design/1900-rule-horror-design-bible.md)、[编辑器场结构计划](../design/editor-field-structure-plan.md)。器物不写怪谈开关，只读所在位置的环境采样 `EnvSample`；采样器 `AcademyEnvironmentSystem` 在编辑器和游戏里是同一个，所以编辑器里看到的场就是运行时的场。
 
 ### 构件
 

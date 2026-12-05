@@ -420,7 +420,7 @@ func actor_facts(actor: Node) -> Dictionary:
 	var p := (actor as Node3D).global_position
 	var s: EnvSample = env_sys.sample(p + Vector3(0, 0.3, 0))
 	var f := Facts.from_sample(s, env_sys, true, env_sys.sample(p + Vector3(0, 0.85, 0)))
-	f["clocks_stopped_pair"] = clocks_pair_seen
+	f["chime_imminent"] = f.get("chime_imminent", false) or clocks_pair_seen
 	f["_sample"] = s
 	if s.exterior_sound != "" and is_instance_valid(_root):
 		var w := _root.get_node_or_null("Instruments/N01_SeaWindow") as Node3D

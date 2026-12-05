@@ -1,41 +1,36 @@
 extends RefCounted
 class_name EnvFacts
 ## Field-derived facts (RuleVocabulary.FACTS) at one point: what an actor standing there could
-## observe from the environment alone. Levels add what depends on the actor's own history
-## (doors he closed, the corridor he just walked, the two clocks he passed, what he holds).
-## The editor's probe uses this too, so a designer sees which rules a spot would trigger.
+## observe from the 1900 environment field alone. Levels add actor-history facts (e.g. steps walked,
+## checkout bell status, items held or out of place).
 
-const PALE_PHI := 0.45
-const LEAN := 0.22
-const SHOES := 0.1
+const CYAN_PHI := 0.45
+const COLD_THRESHOLD_C := 6.0
 
-## `lamp_height`: height of a hand-held flame above the floor (rules document: ~0.8 m).
+## Derive observable 1900 world-OS facts from an EnvSample.
 static func from_sample(s: EnvSample, sys = null, lantern_lit := true, lamp_sample: EnvSample = null) -> Dictionary:
-	var dew := 0.75
 	var chime_active := false
-	var chime_near := false
+	var chime_imminent := false
 	if sys != null:
-		var c = sys.climate()
-		if c != null:
-			dew = float(c.get("mist_dew_humidity"))
 		chime_active = bool(sys.chime_active)
-		chime_near = sys.seconds_to_chime() <= 60.0
+		chime_imminent = sys.seconds_to_chime() <= 10.0 and not chime_active
 	var lamp := lamp_sample if lamp_sample != null else s
-	var lean := lamp.wind + 0.9 * (-lamp.grad_phi)
-	lean.y = 0.0
+	var g_mag: float = s.g_magnitude() if s.has_method("g_magnitude") else s.g_eff.length()
+	var pendulum_drift := absf(g_mag - EnvSample.G_STANDARD) > 0.45
 	return {
-		"mist_above_shoes": s.tide_height >= SHOES and s.humidity >= dew,
-		"lantern_lit": lantern_lit,
-		"lantern_pale": lantern_lit and lamp.phi >= PALE_PHI,
-		"lantern_leaning": lantern_lit and lean.length() >= LEAN,
+		"outside_warm_tile": s.temperature <= COLD_THRESHOLD_C,
+		"gas_flame_cyan": lantern_lit and lamp.phi >= CYAN_PHI,
 		"room_no_draught": s.draught_free,
-		"walking_with_lantern": lantern_lit,
-		"extra_shadow": lantern_lit and s.presence >= 0.3,
-		"reflection_lag": s.glass_lag >= 0.2,
-		"reflection_stranger": s.presence >= 0.3,
-		"exterior_sound": s.exterior_sound != "",
-		"in_anomaly_zone": not s.anchored,
-		"chime_near": chime_near,
+		"room_unanchored": not s.anchored,
+		"in_hourly_shift": chime_active and not s.anchored,
+		"chime_imminent": chime_imminent,
 		"chime_active": chime_active,
+		"pendulum_double_tick": pendulum_drift,
+		"anomaly_in_sight": s.presence >= 0.3,
+		"glass_reflection_missing": s.glass_lag >= 0.2 or s.presence >= 0.3,
+		"voice_calling_behind": s.exterior_sound != "",
+		"supercooled_still": s.temperature <= -8.0 and s.draught_free,
+		"wallpaper_jittering": s.metric_doppler >= 0.35,
+		"causal_deficit_high": s.boundary_pressure >= 0.75,
 		"clock_stopped_here": s.time_rate < 0.02,
 	}

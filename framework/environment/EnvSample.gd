@@ -1,7 +1,7 @@
 extends RefCounted
 class_name EnvSample
-## One environment sample at a world point: every measurable channel of axiom I
-## (docs/design/initial-rules-and-epistemic-firewall.md §4). Instruments never decide
+## One environment sample at a world point: every measurable channel driving the 1900 world-OS
+## rules (docs/design/1900-rule-horror-design-bible.md). Instruments never decide
 ## anything themselves: they read this and react physically.
 
 const G_STANDARD := 9.80665

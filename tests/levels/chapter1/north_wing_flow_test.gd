@@ -95,13 +95,13 @@ func run() -> void:
 	check(lvl.clocks_pair_seen and lvl.story.state.fired.has("n03_clock_stop_pair_cue"),
 		"Walking past stopped Clocks A & B sets clocks_pair_seen")
 	var facts_b: Dictionary = lvl.actor_facts(lvl.player)
-	check(bool(facts_b.get("clocks_stopped_pair", false)), "EnvFacts reports clocks_stopped_pair=true")
+	check(bool(facts_b.get("chime_imminent", false)), "EnvFacts reports chime_imminent=true")
 	var hp_before: int = lvl._hp
 	check(lvl.player.peek_watch(), "Player can check pocket watch")
 	await frames(2)
 	check(lvl._hp == hp_before - 1, "Checking watch inside dual stopped clocks inflicts Rule-08 disorientation")
 
-	lvl.hale.start_mistake("08")
+	lvl.hale.start_mistake("T-01")
 	await frames(4)
 	check(lvl.story.state.fired.has("n03_clock_watch_mistake_cue"), "Hale Rule-08 clock-watch mistake cue fires")
 	lvl.hale.stop_mistake()

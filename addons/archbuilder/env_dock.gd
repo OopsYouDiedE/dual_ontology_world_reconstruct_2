@@ -1424,7 +1424,7 @@ func _reprobe() -> void:
 	lines.append("边界 %.2f %s  在场 %.2f  尾迹 %.2f" % [smp.boundary_pressure, smp.exterior_sound, smp.presence, smp.wake])
 	var on := PackedStringArray()
 	for k in facts:
-		if facts[k] == true and k not in ["lantern_lit", "walking_with_lantern", "room_no_draught"]:
+		if facts[k] == true and k not in ["room_no_draught"]:
 			on.append(k)
 	lines.append("[color=#aaa]现象：%s[/color]" % (", ".join(on) if not on.is_empty() else "—"))
 	var eng = rule_engine()

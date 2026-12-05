@@ -4,6 +4,7 @@ addons/archbuilder/env_overlay.gd  # first seen docs/design/editor-field-structu
 assets/characters/mpfb/r05_formal.glb  # first seen tests/levels/expedition/production_cast_test.gd
 docs/design/kitchen-paintover/kitchen-blockout.png  # first seen docs/design/kitchen-paintover/README.md
 docs/production/structure-editor-tutorial  # first seen addons/archbuilder/piece_help.gd
+levels/liminal_64/generated  # first seen levels/liminal_64/build_64_liminal_world.gd (output dir, created on build)
 mcp/evaluation/README.md  # first seen goal.md
 scenes/blue_prince_lab  # first seen framework/level/AcademyArchitectureAudit.gd
 scenes/rubber_whitebox/RubberYard.tscn  # first seen mcp/game/README.md

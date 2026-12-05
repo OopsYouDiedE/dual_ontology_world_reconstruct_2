@@ -139,3 +139,60 @@ python tools/playtest/hall_batch.py play --name 小王
 ```powershell
 & .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe --path . --rendering-method forward_plus --windowed --resolution 1280x720 -s res://tools/capture/capture_hall_views.gd -- --run-seed=1
 ```
+
+## 阈限世界耐久试玩（liminal_64 结构 · 无头 · 长时间）
+
+对 `levels/liminal_64/batch_*/f*/*.tscn` 的结构场景跑长时间 AI 漫游，统计卡死、掉出世界、穿墙、NaN、嵌入碰撞体、慢帧、对象泄漏，以及上层锚点的可达性。驾驶员是**真实的 `RoguePlayer`**（第一人称、不加载人形），用真实 `Input` 动作移动、`request_jump()` 起跳，所以测的是游戏本身的碰撞手感。结构是纯建筑模块，不依赖大厅、剧情或 HUD。
+
+```powershell
+python tools/playtest/liminal_soak.py list
+python tools/playtest/liminal_soak.py run --seeds 1-3 --jobs 6 --duration 600 --name nightly
+python tools/playtest/liminal_soak.py run --scenes f02,f05 --personas wanderer --seeds 1-20 --duration 3600
+python tools/playtest/liminal_soak.py run --wall-minutes 480 --endless --jobs 6 --duration 1800 --name overnight
+python tools/playtest/liminal_soak.py report .runtime/liminal_soak/nightly
+python tools/playtest/liminal_soak.py rerun .runtime/liminal_soak/nightly f02_var_a_canonical-tourist-0001 --windowed
+```
+
+- 每局一个独立 Godot 进程（`--headless --fixed-fps 60`），槽位隔离 `APPDATA`，墙钟超时会杀进程；续跑、`--redo`、`--retry-failed` 同大厅批量。无头约 30–80 倍速：3600 游戏秒约 45 秒墙钟，27 场景 × 3 人格 × 300 秒约 2 分钟。
+- `--wall-minutes N` 给总墙钟预算，到点不再派发新局；`--endless` 配合它在种子用完后继续换新种子循环整张矩阵（跑一夜）。
+- 输出 `.runtime/liminal_soak/<名字>/`：`summary.md`（总览 / 按场景 / 按人格 / 严重事件 / 不可达锚点 / 失败局与复现命令）、`report.html`（verdict 热力表、每场景俯视轨迹热图）、`runs.csv` `events.csv` `scenes.csv`、`cases/<场景>-<人格>-<种子>/{soak.json,case.json,run.log}`。
+- 单局直接跑：`Godot --headless --fixed-fps 60 -s res://tools/playtest/liminal_soak.gd -- --scene=res://… --persona=wanderer --seed=3 --out=<目录> --max-seconds=300`；每 60 游戏秒中途存一次（`partial: true`），被杀的长局也留有数据。
+
+| 人格 | 玩法 |
+|---|---|
+| 漫游型 `wanderer` | 在导航网格上随机取点，走过去；随机停顿、起跳、冲刺 |
+| 游客型 `tourist` | 按随机顺序逐个走向 `anchors`（`spawn_entry` / `entry_*`），测可达性；走完后转漫游 |
+| 乱按型 `chaos` | 不用导航：随机朝向与按键组合、贴最近的墙走、跳跃连发、冲刺；压碰撞与边缘 |
+
+导航网格由 `NavigationMeshGenerator` 从结构的静态碰撞体烘焙（agent 半径 0.3、高 1.4、爬升 0.4、坡度 45°，与玩家胶囊一致或略严）。从 `spawn_entry` 到每个锚点的路径可达性写入 `reach`；`tourist` 对不可达锚点记 `nav_fail`。导航网格走不通而真人也走不通是真问题；两者不一致时按卡点坐标人工复核。
+
+### 事件与判定
+
+| 事件 `kind` | 严重度 | 含义 |
+|---|---|---|
+| `fell` | bad | 从结构内部掉到最低层地板 6 m 以下（楼板有洞 / 缺碰撞） |
+| `edge_fall` | warn | 从结构轮廓边缘（开放的拼接截面）走出去掉落；拼进大世界前属预期，仍计数 |
+| `stuck` | warn / bad | 3 秒几乎没位移；先侧移加跳，再重规划；同一 3 m 内累计 4 次（或乱按型 30 秒推不动）记 bad = 被困，随后放回安全点 |
+| `tunnel` | bad | 一个物理帧位移 > 0.9 m（未放回） |
+| `nan` | bad | 位置或速度不是有限数 |
+| `spawn_no_floor` | bad | `spawn_entry` 下方没有地面 |
+| `embedded` | warn | 零位移测试里与碰撞体重叠 > 0.08 m（每 20 帧查一次） |
+| `physics_slow` | warn | 单个物理帧 > 60 ms（最多记 10 条） |
+| `leak` | warn | 一分钟后到结束，对象数或静态内存明显增长 |
+| `nav_fail` | warn | 导航网格烘焙为空 / 锚点不可达 / 目标无路径 |
+| `goal_timeout` | warn | 目标在按路程估算的时限内没走到 |
+| `respawn` | info | 被放回（掉落、被困、NaN 之后） |
+
+`verdict` = 整局最差的 bad 事件：`nan` > `fell` > `stuck` > `error`；没有 bad 则 `ok`；场景加载失败为 `load_fail`。
+
+### `soak.json`
+
+`scene scene_id structure variant seed persona` · `game_seconds frames partial verdict` · `events[{t kind severity pos detail}]`（≤200）· `counters{goals_reached goals_failed stuck fell edge_falls respawns jumps distance_m level_changes}` · `coverage{cells_visited cells_total levels_visited levels_total anchors_visited anchors_total}`（格 = 2 m × 楼层，只统计站在地面上）· `reach{锚点: bool}` · `nav_ok nav_polys` · `perf{step_ms_avg step_ms_p99 step_ms_max load_s wall_s mem[{t objects mem_mb nodes}]}` · `track[[t,x,y,z]]`（约 1 Hz，≤2000 点，超出时抽稀）。
+
+### 文件
+
+| 文件 | 作用 |
+|---|---|
+| `liminal_soak.gd` | 入口（SceneTree）：加载一个结构场景、挂驾驶员、写 `soak.json` |
+| `LiminalWalker.gd` | 驾驶员：烘焙导航网格、真实玩家、三种人格、事件与覆盖率统计 |
+| `liminal_soak.py` | 并行调度、续跑、预算 / 无限循环、报告（`summary.md` / `report.html` / CSV）、复现 |

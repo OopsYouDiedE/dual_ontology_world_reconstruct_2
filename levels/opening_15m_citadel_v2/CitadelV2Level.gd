@@ -11,9 +11,8 @@ class_name CitadelV2Level
 const Builder := preload("res://levels/opening_15m_citadel_v2/CitadelV2Builder.gd")
 const PlayerScene := preload("res://gameplay/player/RoguePlayer.tscn")
 const StairAssist := preload("res://levels/opening_15m_citadel_v2/CitadelV2StairAssist.gd")
+const WorldLayout := preload("res://levels/opening_15m_citadel_v2/CitadelV2WorldLayout.gd")
 
-const PORTAL_TRIGGER_RADIUS := 1.25
-const PORTAL_REARM_DISTANCE := 2.6
 
 const PENDULUM_PERIOD_SEC := 7.51  # T = 2*pi*sqrt(14.0 / 9.81) ~= 7.51s for a 14m Foucault pendulum
 const PENDULUM_MAX_ANGLE_RAD := 0.22
@@ -23,6 +22,7 @@ const NIGHT_INDIGO_HEX := "111927"
 var run_seed := 1900
 var player: CharacterBody3D
 var build_result: Dictionary = {}
+var streaming: StreamingWorld = null
 
 var _pendulum_pivot: Node3D
 var _t := 0.0
@@ -254,6 +254,7 @@ func _apply_twilight_sky() -> void:
 func _on_level_ready() -> void:
 	_apply_twilight_sky()
 	build_result = Builder.build_citadel_v2(self, run_seed)
+	streaming = WorldLayout.apply(build_result, self)
 	_bind_pendulum_pivot()
 
 	var spawn_info := _resolve_player_spawn()
@@ -265,26 +266,20 @@ func _on_level_ready() -> void:
 	assist.name = "StairAssist"
 	assist.player = player
 	player.add_child(assist)
-	_add_portal_markers()
+	streaming.zone_entered.connect(_on_zone_entered)
+	streaming.begin(player, str(spawn_info.get("zone", WorldLayout.ZONE_CLIFF)))
 
 
-## Activates a single spatial zone via build_result["portal_mgr"] so audit cameras
-## render only the target zone with zero cross-zone occlusion.
+## Shows only one zone (audit cameras, tools): freezes streaming and switches every other zone off.
 func activate_audit_zone(zone_id: String) -> void:
-	if zone_id.is_empty():
+	if streaming == null or zone_id.is_empty():
 		return
-	var portal_mgr: Variant = build_result.get("portal_mgr", null)
-	if portal_mgr != null and portal_mgr is Object and (portal_mgr as Object).has_method("activate_zone"):
-		(portal_mgr as Object).call("activate_zone", zone_id)
-		return
-	# Fallback: toggle visibility directly if build_result exposes a "zones" map.
-	var zones_var: Variant = build_result.get("zones", null)
-	if zones_var is Dictionary:
-		var zones_dict: Dictionary = zones_var
-		for zid in zones_dict:
-			var zn: Variant = zones_dict[zid]
-			if zn is Node3D and is_instance_valid(zn):
-				(zn as Node3D).visible = (str(zid) == zone_id)
+	streaming.focus_only(zone_id)
+
+
+func _on_zone_entered(_zone_id: String, title: String) -> void:
+	if runtime != null and not title.is_empty():
+		runtime.toast(title, 2.6)
 
 
 func _bind_pendulum_pivot() -> void:
@@ -304,101 +299,9 @@ func _bind_pendulum_pivot() -> void:
 
 
 func _resolve_player_spawn() -> Dictionary:
-	var default_pos := Vector3(-21.0, 4.6, -13.8)
-	var default_yaw := deg_to_rad(-18.0)
-
-	if build_result.has("player_spawn"):
-		var ps: Variant = build_result["player_spawn"]
-		if ps is Vector3:
-			return {"pos": ps, "yaw": float(build_result.get("player_spawn_yaw", default_yaw))}
-		if ps is Dictionary and ps.get("pos") is Vector3:
-			return {"pos": ps["pos"], "yaw": float(ps.get("yaw", default_yaw))}
-
-	if build_result.get("spawn_pos") is Vector3:
-		return {"pos": build_result["spawn_pos"], "yaw": float(build_result.get("spawn_yaw", default_yaw))}
-
-	var b302 := _resolve_anchor(["bldg_b_302_spawn", "room_302_spawn", "bldg_b_302", "room_302"], Vector3.INF)
-	if b302 != Vector3.INF:
-		var yaw := _resolve_building_yaw("B", default_yaw)
-		return {"pos": b302 + Vector3(0.0, 0.1, 0.0), "yaw": yaw}
-
-	return {"pos": default_pos, "yaw": default_yaw}
-
-
-## Walk-through doorways. Every portal spec is a two-way doorway: stepping into the trigger
-## radius of an endpoint that belongs to the active zone switches zones (visibility + colliders)
-## and puts the player on the matching endpoint of the destination zone.
-var _portal_armed := true
-var _portal_cooldown := 0.0
-var portal_log: Array[String] = []
-
-func _portal_endpoints(zone_id: String) -> Array[Dictionary]:
-	var out: Array[Dictionary] = []
-	for spec: Dictionary in build_result.get("portals", []):
-		if str(spec.get("from_zone", "")) == zone_id:
-			out.append({"id": spec["id"], "entry": spec["from_pos"], "exit": spec["to_pos"], "dest": spec["to_zone"]})
-		if bool(spec.get("bidirectional", true)) and str(spec.get("to_zone", "")) == zone_id:
-			out.append({"id": spec["id"], "entry": spec["to_pos"], "exit": spec["from_pos"], "dest": spec["from_zone"]})
-	return out
-
-
-func _physics_process(delta: float) -> void:
-	var mgr: Variant = build_result.get("portal_mgr")
-	if mgr == null or not is_instance_valid(player):
-		return
-	_portal_cooldown = maxf(0.0, _portal_cooldown - delta)
-	var pp: Vector3 = player.global_position
-	var eps := _portal_endpoints(str(mgr.active_zone_id))
-	var nearest := INF
-	var hit: Dictionary = {}
-	for ep: Dictionary in eps:
-		var e: Vector3 = ep["entry"]
-		var d := Vector2(pp.x - e.x, pp.z - e.z).length()
-		nearest = minf(nearest, d)
-		if d <= PORTAL_TRIGGER_RADIUS and absf(pp.y - e.y) <= 2.4 and hit.is_empty():
-			hit = ep
-	if not _portal_armed:
-		if nearest >= PORTAL_REARM_DISTANCE:
-			_portal_armed = true
-		return
-	if hit.is_empty() or _portal_cooldown > 0.0:
-		return
-	traverse_portal(str(hit["id"]), str(hit["dest"]), hit["exit"])
-
-
-func traverse_portal(portal_id: String, dest_zone: String, exit_pos: Vector3) -> void:
-	var mgr: Variant = build_result["portal_mgr"]
-	mgr.activate_zone(dest_zone)
-	player.global_position = exit_pos + Vector3(0.0, 0.05, 0.0)
-	player.velocity = Vector3.ZERO
-	_portal_armed = false
-	_portal_cooldown = 0.6
-	portal_log.append("%s -> %s" % [portal_id, dest_zone])
-
-
-func _add_portal_markers() -> void:
-	var zones: Dictionary = build_result.get("zones", {})
-	for spec: Dictionary in build_result.get("portals", []):
-		var fold := bool(spec.get("is_temporal_fold", false))
-		var col := Color("42ecff") if fold else Color("ffca6b")
-		for side in ["from", "to"]:
-			var zone_node: Node3D = zones.get(str(spec.get(side + "_zone", ""))) as Node3D
-			if zone_node == null:
-				continue
-			var mi := MeshInstance3D.new()
-			mi.name = "PortalMarker_%s_%s" % [spec["id"], side]
-			var ring := TorusMesh.new()
-			ring.inner_radius = 0.55
-			ring.outer_radius = 0.7
-			mi.mesh = ring
-			var m := StandardMaterial3D.new()
-			m.albedo_color = col
-			m.emission_enabled = true
-			m.emission = col
-			m.emission_energy_multiplier = 2.2
-			mi.material_override = m
-			mi.position = (spec[side + "_pos"] as Vector3) + Vector3(0.0, 0.08, 0.0)
-			zone_node.add_child(mi)
+	if build_result.get("player_spawn") is Dictionary:
+		return build_result["player_spawn"]
+	return WorldLayout.spawn()
 
 
 func _process(delta: float) -> void:

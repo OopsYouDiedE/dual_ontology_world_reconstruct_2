@@ -25,22 +25,26 @@ var col_nodes: Dictionary = {}  # Vector2i -> Array[int]
 var adj: Array = []  # per node: Array of [to, cost, kind] ; kind 0 walk,1 jump,2 drop
 var stats := {}
 var rim := PackedByteArray()  # 1 = node hugs a wall/edge (open neighbours < 8); planner keeps to lane centres
+var ox := 0.0   # lattice origin offset (x, z) -- the fold is scanned around its own origin
+var oz := 0.0
 var blocked := {}  # node id -> true; learned from the real controller getting stuck
 
 func _init() -> void:
 	shape.radius = CAPSULE_R
 	shape.height = CAPSULE_H
 
-func scan(p_space: PhysicsDirectSpaceState3D) -> void:
+func scan(p_space: PhysicsDirectSpaceState3D, p_ox: float = 0.0, p_oz: float = 0.0) -> void:
 	space = p_space
+	ox = p_ox
+	oz = p_oz
 	nodes_pos = PackedVector3Array()
 	col_nodes.clear()
 	adj.clear()
 	cols = int((MAX_XZ - MIN_XZ) / STEP) + 1
 	for ix in range(cols):
 		for iz in range(cols):
-			var x := MIN_XZ + ix * STEP
-			var z := MIN_XZ + iz * STEP
+			var x := ox + MIN_XZ + ix * STEP
+			var z := oz + MIN_XZ + iz * STEP
 			var y := TOP_Y
 			var list: Array = []
 			var guard := 0
@@ -187,8 +191,8 @@ func ban_jumps_near(p: Vector3, radius: float) -> void:
 func nearest_node(p: Vector3, max_h := 3.0, max_dy := 2.5) -> int:
 	var best := -1
 	var bd := 1e9
-	var ix := int(round((p.x - MIN_XZ) / STEP))
-	var iz := int(round((p.z - MIN_XZ) / STEP))
+	var ix := int(round((p.x - ox - MIN_XZ) / STEP))
+	var iz := int(round((p.z - oz - MIN_XZ) / STEP))
 	var r := int(ceil(max_h / STEP))
 	for dx in range(-r, r + 1):
 		for dz in range(-r, r + 1):

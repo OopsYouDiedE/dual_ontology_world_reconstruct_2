@@ -56,8 +56,8 @@ func _run() -> void:
 		await process_frame
 
 	var br: Dictionary = lvl.get("build_result")
-	var portal_mgr: Variant = br.get("portal_mgr", null)
-	_check(portal_mgr != null, "CitadelV2Level mounted CitadelV2ZonePortal manager")
+	var world: StreamingWorld = lvl.get("streaming")
+	_check(world != null, "CitadelV2Level mounted a StreamingWorld (UE5-style level streaming)")
 
 	var expected_zones: Array[String] = [
 		"zone_exterior",
@@ -66,20 +66,19 @@ func _run() -> void:
 		"zone_underworks",
 		"zone_temporal_fold",
 	]
-	if portal_mgr != null and "zones" in portal_mgr:
-		var zdict: Dictionary = portal_mgr.get("zones")
+	if world != null:
 		for zid in expected_zones:
-			var has_z: bool = zdict.has(zid) and is_instance_valid(zdict[zid])
+			var has_z: bool = world.zones.has(zid)
 			var col_count := 0
 			if has_z:
-				col_count = (zdict[zid] as Node).find_children("*", "StaticBody3D", true, false).size()
+				col_count = ((world.zones[zid] as StreamingZone).root).find_children("*", "StaticBody3D", true, false).size()
 			_check(has_z and col_count >= 15, "Zone %s mounted with %d Layer-1 StaticBody3D colliders" % [zid, col_count])
 
-		var active_z: String = str(portal_mgr.get("active_zone_id"))
-		_check(active_z == "zone_cliff_interior", "Initial active zone matches player spawn (%s)" % active_z)
-
-		var portals_arr: Array = portal_mgr.get("portals")
-		_check(portals_arr.size() >= 8, "Registered %d cross-zone / spatiotemporal portals (>= 8)" % portals_arr.size())
+		_check(world.current_zone == "zone_cliff_interior", "Initial zone matches player spawn (%s)" % world.current_zone)
+		_check(world.links.size() >= 5, "Registered %d rigid openings between zones (>= 5)" % world.links.size())
+		_check(world.swaps.size() >= 3, "Registered %d non-Euclidean swap booths (>= 3)" % world.swaps.size())
+		var rep := StreamingLayoutAudit.audit_world(world, 0.3, ["zone_temporal_fold|zone_exterior", "zone_temporal_fold|zone_cliff_interior", "zone_temporal_fold|zone_rotunda_interior", "zone_temporal_fold|zone_underworks"])
+		_check(rep.is_empty(), "Layout audit: no solids of two zones occupy the same space (%d issues)" % rep.size())
 
 	# Check player spawned cleanly above a real floor collider in zone_cliff_interior
 	var player: Node3D = lvl.get("player")

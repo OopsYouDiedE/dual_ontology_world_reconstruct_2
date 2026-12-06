@@ -17,7 +17,6 @@ class_name CitadelV2Builder
 
 const MODULE_DIR := "res://levels/opening_15m_citadel_v2/"
 const PATH_GRAPH := MODULE_DIR + "CitadelV2Graph.gd"
-const PATH_ZONE_PORTAL := MODULE_DIR + "CitadelV2ZonePortal.gd"
 const PATH_EXTERIOR := MODULE_DIR + "CitadelV2ExteriorDistrict.gd"
 const PATH_INTERIOR_CLIFF := MODULE_DIR + "CitadelV2InteriorCliff.gd"
 const PATH_INTERIOR_ROTUNDA := MODULE_DIR + "CitadelV2InteriorRotunda.gd"
@@ -72,7 +71,6 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 	var missing_modules: Array[String] = []
 
 	var graph_mod: Script = _load_module(PATH_GRAPH, "CitadelV2Graph", loaded_modules, missing_modules)
-	var portal_mod: Script = _load_module(PATH_ZONE_PORTAL, "CitadelV2ZonePortal", loaded_modules, missing_modules)
 	var exterior_mod: Script = _load_module(PATH_EXTERIOR, "CitadelV2ExteriorDistrict", loaded_modules, missing_modules)
 	var cliff_mod: Script = _load_module(PATH_INTERIOR_CLIFF, "CitadelV2InteriorCliff", loaded_modules, missing_modules)
 	var rotunda_mod: Script = _load_module(PATH_INTERIOR_ROTUNDA, "CitadelV2InteriorRotunda", loaded_modules, missing_modules)
@@ -81,42 +79,6 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 	var curve_mod: Script = _load_module(PATH_CURVE_KIT, "CitadelV2CurveKit", loaded_modules, missing_modules)
 	var shortcut_mod: Script = _load_module(PATH_SHORTCUT_KIT, "CitadelV2ShortcutKit", loaded_modules, missing_modules)
 
-	# Instantiate CitadelV2ZonePortal streaming manager
-	var portal_mgr: Variant = null
-	if portal_mod != null:
-		portal_mgr = portal_mod.new()
-		if portal_mgr is Node:
-			var pm_node: Node = portal_mgr as Node
-			pm_node.name = "CitadelV2ZonePortalMgr"
-			root.add_child(pm_node)
-
-	# Register all 5 independent zones in portal_mgr
-	_register_zone_in_portal_mgr(portal_mgr, ZONE_EXTERIOR, zone_exterior, {
-		"title": "1900 外景大都会高架与悬崖广场",
-		"is_exterior": true,
-		"default_spawn": Vector3(0.0, 0.2, 46.0),
-	})
-	_register_zone_in_portal_mgr(portal_mgr, ZONE_CLIFF_INTERIOR, zone_cliff_interior, {
-		"title": "悬崖暗楼内部（302 暖砖套房 / 304 青焰室）",
-		"is_exterior": false,
-		"default_spawn": Vector3(0.0, 0.2, 10.0),
-	})
-	_register_zone_in_portal_mgr(portal_mgr, ZONE_ROTUNDA_INTERIOR, zone_rotunda_interior, {
-		"title": "奥赛穹顶中庭内部（11m 傅科摆与金钟）",
-		"is_exterior": false,
-		"default_spawn": Vector3(0.0, 0.2, 16.0),
-	})
-	_register_zone_in_portal_mgr(portal_mgr, ZONE_UNDERWORKS, zone_underworks, {
-		"title": "地下双层空心管网迷宫（-6m / -11.5m）",
-		"is_exterior": false,
-		"default_spawn": Vector3(-15.5, -6.0, 0.0),
-	})
-	_register_zone_in_portal_mgr(portal_mgr, ZONE_TEMPORAL_FOLD, zone_temporal_fold, {
-		"title": "1900 时空重叠回廊（非欧几何折跃）",
-		"is_exterior": false,
-		"default_spawn": Vector3(0.0, 0.2, 14.0),
-	})
-
 	var shortcuts: Array[Dictionary] = []
 	var cutaway_nodes: Array[Node3D] = []
 	var pendulum: Dictionary = {}
@@ -124,11 +86,9 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 
 	var metrics: Dictionary = {
 		"seed": seed_val,
-		"architecture": "5_zone_portal_streaming",
+		"architecture": "5_zone_level_streaming",
 		"zones_count": zones.size(),
 		"active_zone": ZONE_EXTERIOR,
-		"portal_connections_count": 0,
-		"portal_connections_registered": 0,
 		"nodes_count": 0,
 		"edges_count": 0,
 		"diagonal_ramps": 0,
@@ -200,12 +160,22 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 	exterior_shortcuts.name = "ExteriorShortcuts"
 	zone_exterior.add_child(exterior_shortcuts)
 
+	# Graph nodes carry the zone they belong to; only edges whose both ends are exterior nodes are exterior
+	# geometry. (Edges of interior nodes used to be built here too, scattering curved bridges, ramps and
+	# shortcut gates through the exterior at interior coordinates.)
+	var node_zone: Dictionary = {}
+	for nd_raw: Variant in nodes_arr:
+		if nd_raw is Dictionary:
+			node_zone[str((nd_raw as Dictionary).get("id", ""))] = str((nd_raw as Dictionary).get("zone", ZONE_EXTERIOR))
+
 	var jump_gap_idx := 0
 	for i in edges.size():
 		var edge_raw: Variant = edges[i]
 		if not (edge_raw is Dictionary):
 			continue
 		var edge: Dictionary = edge_raw
+		if str(node_zone.get(str(edge.get("from", "")), ZONE_EXTERIOR)) != ZONE_EXTERIOR 				or str(node_zone.get(str(edge.get("to", "")), ZONE_EXTERIOR)) != ZONE_EXTERIOR:
+			continue
 		var kind: String = str(edge.get("kind", "")).to_lower().strip_edges()
 		var ep: Dictionary = _resolve_edge_endpoints(edge, graph)
 		var p_from: Vector3 = ep["from"]
@@ -337,23 +307,6 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 			zone_results[ZONE_TEMPORAL_FOLD] = fold_dict
 			_collect_shortcuts_from_dict(shortcuts, fold_dict, ZONE_TEMPORAL_FOLD)
 
-	# ------------------------------------------------------------------
-	# Stage 7: Register Cross-Zone & Temporal-Fold Portals (10 connections >= 8)
-	#          and Activate Default Starting Zone ("zone_exterior")
-	# ------------------------------------------------------------------
-	var portal_specs: Array[Dictionary] = _build_portal_definitions()
-	var registered_portals := 0
-	for pspec: Dictionary in portal_specs:
-		if _register_portal_in_portal_mgr(portal_mgr, pspec):
-			registered_portals += 1
-
-	metrics["portal_connections_count"] = portal_specs.size()
-	metrics["portal_connections_registered"] = registered_portals
-
-	var activated: bool = _activate_zone_in_portal_mgr(portal_mgr, ZONE_CLIFF_INTERIOR)
-	if not activated:
-		_apply_fallback_zone_visibility(zones, ZONE_EXTERIOR)
-
 	# Final metrics aggregation
 	metrics["shortcuts_count"] = shortcuts.size()
 	metrics["lights_count"] = _count_lights(root)
@@ -362,9 +315,7 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 	return {
 		"root": root,
 		"graph": graph,
-		"portal_mgr": portal_mgr,
 		"zones": zones,
-		"portals": portal_specs,
 		"pendulum": pendulum,
 		"shortcuts": shortcuts,
 		"cutaway_nodes": cutaway_nodes,
@@ -473,7 +424,7 @@ static func _find_shortcut_entry(shortcuts_var: Variant, shortcut_id: String) ->
 
 
 # ==============================================================================
-# Zone Containers & Portal Definitions (10 Cross-Zone / Temporal-Fold Portals)
+# Zone Containers
 # ==============================================================================
 
 static func _create_zone_container(parent: Node3D, node_name: String, zone_id: String) -> Node3D:
@@ -493,302 +444,6 @@ static func _get_zone_lights(zone_node: Node3D) -> Node3D:
 	if existing is Node3D:
 		return existing as Node3D
 	return zone_node
-
-
-## Endpoint coordinates are snapped onto real walkable floor of each destination zone (verified
-## with the physics lattice in tools/playtest/citadel_v2_query.gd); do not move them without re-running it.
-static func _build_portal_definitions() -> Array[Dictionary]:
-	return [
-		# 1. Exterior Cliff Gate -> Cliff Interior Lobby
-		{
-			"id": "portal_ext_to_cliff_main",
-			"from_zone": ZONE_EXTERIOR,
-			"to_zone": ZONE_CLIFF_INTERIOR,
-			"from_pos": Vector3(-34.0, 5.5, 14.4),
-			"to_pos": Vector3(0.0, 0.0, 5.2),
-			"from_yaw": 18.0,
-			"to_yaw": 0.0,
-			"bidirectional": true,
-			"kind": "doorway",
-			"is_temporal_fold": false,
-			"label": "室外悬崖门 → 悬崖暗楼大堂",
-		},
-		# 2. Exterior Grand Viaduct Portal -> Orsay Rotunda Main Hall
-		{
-			"id": "portal_ext_to_rotunda_grand",
-			"from_zone": ZONE_EXTERIOR,
-			"to_zone": ZONE_ROTUNDA_INTERIOR,
-			"from_pos": Vector3(0.0, 0.08, 14.0),
-			"to_pos": Vector3(0.0, 0.0, 12.8),
-			"from_yaw": 0.0,
-			"to_yaw": 0.0,
-			"bidirectional": true,
-			"kind": "doorway",
-			"is_temporal_fold": false,
-			"label": "高架石桥正门 → 奥赛穹顶中庭一层",
-		},
-		# 3. Exterior West Rail Trench Culvert -> Underworks West Trunk
-		{
-			"id": "portal_ext_trench_to_underworks",
-			"from_zone": ZONE_EXTERIOR,
-			"to_zone": ZONE_UNDERWORKS,
-			"from_pos": Vector3(-16.0, 0.0, 22.0),
-			"to_pos": Vector3(-15.6, -7.04, 0.0),
-			"from_yaw": 0.0,
-			"to_yaw": 90.0,
-			"bidirectional": true,
-			"kind": "hatch",
-			"is_temporal_fold": false,
-			"label": "西侧铁轨深沟泄洪铁栅 → 地下空心管网西干管",
-		},
-		# 4. Cliff Interior F2 Gallery -> Orsay Rotunda F2 Mezzanine
-		{
-			"id": "portal_cliff_f2_to_rotunda_mezz",
-			"from_zone": ZONE_CLIFF_INTERIOR,
-			"to_zone": ZONE_ROTUNDA_INTERIOR,
-			"from_pos": Vector3(8.8, 5.82, 0.0),
-			"to_pos": Vector3(-11.2, 2.0, 0.0),
-			"from_yaw": -90.0,
-			"to_yaw": -90.0,
-			"bidirectional": true,
-			"kind": "doorway",
-			"is_temporal_fold": false,
-			"label": "悬崖暗楼二层挑廊门 → 奥赛穹顶中庭二层回廊",
-		},
-		# 5. Cliff Room 302 Secret Door -> Temporal Fold Corridor
-		{
-			"id": "portal_cliff_302_to_temporal_fold",
-			"from_zone": ZONE_CLIFF_INTERIOR,
-			"to_zone": ZONE_TEMPORAL_FOLD,
-			"from_pos": Vector3(-6.8, 3.07, -3.6),
-			"to_pos": Vector3(0.0, 0.0, 14.0),
-			"from_yaw": 180.0,
-			"to_yaw": 0.0,
-			"bidirectional": true,
-			"kind": "temporal_fold",
-			"is_temporal_fold": true,
-			"label": "302 暖砖套房暗门 → 1900 时空重叠回廊",
-		},
-		# 6. Cliff Interior Roof Access -> Exterior Cliff Tower Terrace
-		{
-			"id": "portal_cliff_roof_to_ext_promenade",
-			"from_zone": ZONE_CLIFF_INTERIOR,
-			"to_zone": ZONE_EXTERIOR,
-			"from_pos": Vector3(0.0, 10.78, -8.4),
-			"to_pos": Vector3(-34.0, 15.06, 4.0),
-			"from_yaw": 0.0,
-			"to_yaw": 18.0,
-			"bidirectional": true,
-			"kind": "doorway",
-			"is_temporal_fold": false,
-			"label": "悬崖暗楼天台铁门 → 室外悬崖塔楼屋顶平台",
-		},
-		# 7. Orsay Rotunda East Lift Shaft -> Underworks East Trunk
-		{
-			"id": "portal_rotunda_lift_to_underworks",
-			"from_zone": ZONE_ROTUNDA_INTERIOR,
-			"to_zone": ZONE_UNDERWORKS,
-			"from_pos": Vector3(10.8, 0.0, -4.0),
-			"to_pos": Vector3(10.8, -7.04, 0.0),
-			"from_yaw": 90.0,
-			"to_yaw": -90.0,
-			"bidirectional": true,
-			"kind": "lift_shaft",
-			"is_temporal_fold": false,
-			"label": "奥赛中庭电梯井 → 地下空心管网东干管",
-		},
-		# 8. Orsay Rotunda Foucault Pendulum Pit -> Underworks Central T-Junction
-		{
-			"id": "portal_rotunda_pendulum_pit_to_underworks",
-			"from_zone": ZONE_ROTUNDA_INTERIOR,
-			"to_zone": ZONE_UNDERWORKS,
-			"from_pos": Vector3(0.0, 0.06, -2.4),
-			"to_pos": Vector3(0.0, -7.04, 1.6),
-			"from_yaw": 180.0,
-			"to_yaw": 0.0,
-			"bidirectional": true,
-			"kind": "hatch",
-			"is_temporal_fold": false,
-			"label": "傅科摆地坑检修盖板 → 地下管网中央三通井",
-		},
-		# 9. Underworks Deep Sump Rift -> Temporal Fold Inverted Belfry
-		{
-			"id": "portal_underworks_to_temporal_fold",
-			"from_zone": ZONE_UNDERWORKS,
-			"to_zone": ZONE_TEMPORAL_FOLD,
-			"from_pos": Vector3(0.0, -12.54, -11.2),
-			"to_pos": Vector3(3.6, 0.0, -12.0),  # beside the corridor line: the dome door (0, -16.4) must not walk through this trigger
-			"from_yaw": 180.0,
-			"to_yaw": 0.0,
-			"bidirectional": true,
-			"kind": "temporal_fold",
-			"is_temporal_fold": true,
-			"label": "地下二层蓄水暗渠裂隙 → 时空重叠倒悬钟室",
-		},
-		# 10. Temporal Fold End Clock Door -> Orsay Rotunda High Clerestory Catwalk
-		{
-			"id": "portal_temporal_fold_to_rotunda_dome",
-			"from_zone": ZONE_TEMPORAL_FOLD,
-			"to_zone": ZONE_ROTUNDA_INTERIOR,
-			"from_pos": Vector3(0.0, 0.12, -16.4),
-			"to_pos": Vector3(0.0, 13.5, -10.0),
-			"from_yaw": 0.0,
-			"to_yaw": 180.0,
-			"bidirectional": true,
-			"kind": "temporal_fold",
-			"is_temporal_fold": true,
-			"label": "时空重叠回廊尽头金钟门 → 奥赛穹顶高层天桥",
-		},
-	]
-
-
-# ==============================================================================
-# CitadelV2ZonePortal Reflection-Safe Integration Helpers
-# ==============================================================================
-
-static func _register_zone_in_portal_mgr(
-	portal_mgr: Variant,
-	zone_id: String,
-	zone_node: Node3D,
-	meta: Dictionary
-) -> bool:
-	if portal_mgr == null or not (portal_mgr is Object):
-		return false
-	var obj: Object = portal_mgr as Object
-	return _call_instance_first_matching(
-		obj,
-		["register_zone", "add_zone", "set_zone"],
-		[
-			[zone_id, zone_node, meta],
-			[zone_id, zone_node],
-		]
-	) != null
-
-
-static func _register_portal_in_portal_mgr(portal_mgr: Variant, spec: Dictionary) -> bool:
-	if portal_mgr == null or not (portal_mgr is Object):
-		return false
-	var obj: Object = portal_mgr as Object
-	var pid: String = str(spec.get("id", "portal"))
-	var from_zone: String = str(spec.get("from_zone", ""))
-	var to_zone: String = str(spec.get("to_zone", ""))
-	var from_pos: Vector3 = spec.get("from_pos", Vector3.ZERO) as Vector3
-	var to_pos: Vector3 = spec.get("to_pos", Vector3.ZERO) as Vector3
-	var to_yaw: float = float(spec.get("to_yaw", 0.0))
-	var bidir: bool = bool(spec.get("bidirectional", true))
-	var label: String = str(spec.get("label", pid))
-
-	var method_names: Array[String] = ["register_portal", "add_portal", "connect_zones", "add_connection"]
-	var m_info: Dictionary = _find_instance_method(obj, method_names)
-	if m_info.is_empty():
-		return false
-
-	var mname: String = str(m_info.get("name", ""))
-	var params: Array = m_info.get("args", [])
-	var defaults: Array = m_info.get("default_args", [])
-	var max_arity: int = params.size()
-	var min_arity: int = maxi(0, max_arity - defaults.size())
-
-	# Case A: single Dictionary spec signature — e.g. register_portal(spec: Dictionary)
-	if max_arity == 1:
-		var p0_type: int = int((params[0] as Dictionary).get("type", TYPE_NIL))
-		if p0_type == TYPE_DICTIONARY or p0_type == TYPE_NIL:
-			obj.call(mname, spec)
-			return true
-
-	# Case B: parameter-name-guided positional argument assembly
-	var built_args: Array = []
-	for idx in max_arity:
-		var pinfo: Dictionary = params[idx] as Dictionary
-		var pname: String = str(pinfo.get("name", "")).to_lower()
-		var ptype: int = int(pinfo.get("type", TYPE_NIL))
-		if ptype == TYPE_DICTIONARY:
-			built_args.append(spec)
-		elif ptype == TYPE_VECTOR3:
-			if pname.contains("to") or pname.contains("dst") or pname.contains("dest") or pname.contains("target") or pname.contains("spawn") or pname.contains("exit"):
-				built_args.append(to_pos)
-			else:
-				built_args.append(from_pos)
-		elif ptype == TYPE_BOOL:
-			if pname.contains("temporal") or pname.contains("fold") or pname.contains("euclid"):
-				built_args.append(bool(spec.get("is_temporal_fold", false)))
-			else:
-				built_args.append(bidir)
-		elif ptype == TYPE_FLOAT or ptype == TYPE_INT:
-			if pname.contains("from") or pname.contains("src"):
-				built_args.append(float(spec.get("from_yaw", 0.0)))
-			else:
-				built_args.append(to_yaw)
-		else:
-			# String or Variant
-			if pname == "id" or pname.contains("portal_id") or pname.contains("name"):
-				built_args.append(pid)
-			elif pname.contains("from") or pname.contains("src") or pname.contains("source"):
-				built_args.append(from_zone)
-			elif pname.contains("to") or pname.contains("dst") or pname.contains("dest") or pname.contains("target"):
-				built_args.append(to_zone)
-			elif pname.contains("label") or pname.contains("title") or pname.contains("desc"):
-				built_args.append(label)
-			elif pname.contains("kind") or pname.contains("type"):
-				built_args.append(str(spec.get("kind", "doorway")))
-			else:
-				built_args.append(pid)
-
-	if built_args.size() >= min_arity and built_args.size() <= max_arity and _args_match_param_types(built_args, params):
-		obj.callv(mname, built_args)
-		return true
-
-	# Case C: ordered fallback candidates
-	var fallback_cands: Array = [
-		[spec],
-		[pid, from_zone, from_pos, to_zone, to_pos, to_yaw, bidir, label],
-		[pid, from_zone, from_pos, to_zone, to_pos, to_yaw, bidir],
-		[pid, from_zone, from_pos, to_zone, to_pos, label],
-		[pid, from_zone, from_pos, to_zone, to_pos],
-		[from_zone, to_zone, from_pos, to_pos, pid],
-		[from_zone, to_zone, from_pos, to_pos],
-	]
-	for cand_raw in fallback_cands:
-		var cand: Array = cand_raw as Array
-		if cand.size() >= min_arity and cand.size() <= max_arity and _args_match_param_types(cand, params):
-			obj.callv(mname, cand)
-			return true
-
-	return false
-
-
-static func _activate_zone_in_portal_mgr(portal_mgr: Variant, zone_id: String) -> bool:
-	if portal_mgr == null or not (portal_mgr is Object):
-		return false
-	var obj: Object = portal_mgr as Object
-	var m_info: Dictionary = _find_instance_method(
-		obj,
-		["activate_zone", "set_active_zone", "switch_zone", "enter_zone", "show_zone"]
-	)
-	if m_info.is_empty():
-		return false
-	var mname: String = str(m_info.get("name", ""))
-	var params: Array = m_info.get("args", [])
-	var defaults: Array = m_info.get("default_args", [])
-	var max_arity: int = params.size()
-	var min_arity: int = maxi(0, max_arity - defaults.size())
-	for cand_raw in [[zone_id], [zone_id, true]]:
-		var cand: Array = cand_raw as Array
-		if cand.size() >= min_arity and cand.size() <= max_arity and _args_match_param_types(cand, params):
-			obj.callv(mname, cand)
-			return true
-	return false
-
-
-static func _apply_fallback_zone_visibility(zones: Dictionary, active_zone_id: String) -> void:
-	for zid_raw in zones:
-		var zid: String = str(zid_raw)
-		var znode: Variant = zones[zid_raw]
-		if znode is Node3D:
-			var n3: Node3D = znode as Node3D
-			var is_active: bool = (zid == active_zone_id)
-			n3.visible = is_active
-			n3.process_mode = Node.PROCESS_MODE_INHERIT if is_active else Node.PROCESS_MODE_DISABLED
 
 
 # ==============================================================================

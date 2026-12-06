@@ -12,8 +12,9 @@
 2. **零假建筑壳子（Zero Fake Building Shells）**
    - 废除旧版“先生成 6 栋实心/半空装饰外壳再硬塞房间”的做法，场景中**不存在**无内部空间对应的实心占位盒或封闭假楼壳。
    - 室外建筑仅构建真实可通行/可仰望的立面拱廊、露台、曼萨德屋顶脊线及可进入的真实门洞（Portal Doorway）；玩家穿过任意可见门洞均进入真实可探索的独立流式室内分区。
-3. **5 大独立流式分区（5 Independent Streaming Zones）**
-   - 关卡划分为 5 个可按需加载/显隐切换的独立流式分区（Streaming Zone），运行时仅保持当前所在分区与相邻门洞目标分区处于激活状态，通过门洞触发器执行无黑屏瞬时坐标重映射（Transform Remap）与环境光切换。
+3. **5 大独立流式分区（UE5 Level Streaming）**
+   - 5 个分区放在**同一个持久世界**里，足迹互不相交（`StreamingLayoutAudit` 审计为 0），由 `framework/level/streaming/` 的 `StreamingWorld` 按玩家位置只开当前区与可见邻区。门、楼梯、栈桥都是真实几何——玩家过门**不会被传送**，开门可以远眺邻区。
+   - 布局声明在 `CitadelV2WorldLayout.gd`；外场被圆厅、悬崖翼、地下管网占用的体积由 `BoxCarver` 挖掉。设计说明：`docs/design/level-streaming.md`。
 4. **时空重叠非欧回廊（`zone_temporal_fold`）**
    - 依托室内外彻底分离与流式分区解耦，在同一组门洞/走廊拓扑上实现非欧几里得空间折叠与时空重叠：
      - **内部大于外观（Bigger-on-the-Inside）**：室内回廊纵深与挑高不受室外建筑包络限制，不发生体块穿模。
@@ -33,26 +34,20 @@
 
 ---
 
-## 跨分区门洞表（Doorway / Portal Table）
+## 跨分区连接表（真实几何 + 非欧换位舱）
 
-所有门洞均位于真实建筑开口处（零假墙贴图），穿过门洞触发流式分区切换与坐标锚点对齐：
+| 连接 | 源 → 目标 | 形式 | 位置（世界坐标） |
+| :--- | :--- | :--- | :--- |
+| `ext_rotunda_south_door` | 外场 → 圆厅 | 圆厅自带南拱门，广场直入 | (0, 0, 14) |
+| `ext_cliff_south_door` | 外场 → 悬崖翼 | 入口厅南门 + 3 级台阶 + 门框 | (-39.5, -1.3, 6) |
+| `ext_pit_stair` | 外场 → 地下管网 | 广场开洞，约 63 级竖井阶梯接西干管口 | (-18.5, 0, 19.5) → (-18.5, -12.04, 1.6) |
+| `cliff_rotunda_gangway` | 悬崖 F2 → 圆厅西宴会厅 | 栏杆栈桥，两侧地面同高 y 4.5 | (-27.5, 4.5, 0) → (-24.2, 4.5, -3.2) |
+| `rotunda_lift_well` | 圆厅 → 地下 | 升降机已不可用，井口为**敞口下坠**（单向，落在东干管栈桥） | (11.15, 0, 0) |
+| `swap_302_wardrobe_fold` | 悬崖 302 室 ↔ 时空折叠 | 衣柜换位舱（非欧） | (-47, 3.1, 4.4) ↔ 折叠 (-2, 0, 413.4) |
+| `swap_valve_fold` | 地下管网 ↔ 时空折叠 | 阀门房换位舱（悬挂在南端管口） | (0, -12.04, 17.9) ↔ 折叠 (1.4, 0, 389) |
+| `swap_dome_clock_fold` | 圆厅穹顶 ↔ 时空折叠 | 钟面换位舱 | (0.1, 13.5, -11.1) ↔ 折叠 (0.2, 0.24, 385.4) |
 
-| 门洞 ID | 源分区 | 目标分区 | 通行属性 | 关联机制 / 规则条件 | 说明 |
-| :--- | :--- | :--- | :---: | :--- | :--- |
-| `door_gatehouse_plaza` | `zone_exterior_citadel` | `zone_rotunda_clocktower` | 双向 | 常规主门洞 | 南侧门楼拱门，室外广场直入中央穹顶中庭大堂 |
-| `door_cliff_hotel_302` | `zone_exterior_citadel` | `zone_hotel_wing` | 双向 | 常规门洞 | 西侧悬崖旋转廊桥入口，衔接二层挑廊与 302 / 304 客房翼 |
-| `door_terrace_dining` | `zone_exterior_citadel` | `zone_hotel_wing` | 双向 | 常规门洞 | 西北阶梯露台餐厅外门，提供室外高地与餐厅室内的双向穿行 |
-| `door_rooftop_hatch` | `zone_exterior_citadel` | `zone_rotunda_clocktower` | 单向解锁 → 双向 | `kick_down_ladder`（屋顶折叠铁梯） | 曼萨德屋顶天窗/折梯口，踹下铁梯后贯通屋顶双线与中庭高廊 |
-| `door_east_iron_gate` | `zone_rotunda_clocktower` | `zone_exterior_citadel` | 单向解锁 → 双向 | `one_way_iron_gate`（东侧单向铸铁门） | 从内侧拔开铁栓后打通东侧升降机安全点至悬崖斜坡的近道 |
-| `door_drawbridge_arch` | `zone_rotunda_clocktower` | `zone_exterior_citadel` | 单向解锁 → 双向 | `counterweight_drawbridge`（配重吊桥） | 释放内侧配重绞盘放下吊桥，横跨中庭外沟直连东侧枢纽 |
-| `door_clocktower_well` | `zone_rotunda_clocktower` | `zone_underworks_pipes` | 双向 / 升降机 | `call_lift_lever`（呼叫升降机拉杆） | 东侧钟楼地下井道与螺旋梯底端，进入 `-6.0m / -12.0m` 空心管网 |
-| `door_ravine_culvert` | `zone_exterior_citadel` | `zone_underworks_pipes` | 双向 | 常规涵洞门洞 | 下沉铁轨沟壑底部检修涵洞，连通室外沟壑与 Ø2.2m 空心管网 |
-| `door_hotel_fold_304` | `zone_hotel_wing` | `zone_temporal_fold` | 条件非欧 | 304 青焰室事件 / 离房留微火状态 | 客房翼深处隐蔽门洞，进入时空重叠回廊（同门折返触发相位切换） |
-| `door_rotunda_fold_mirror` | `zone_rotunda_clocktower` | `zone_temporal_fold` | 双向非欧 | 钟面相位 / 傅科摆节拍同步 | 穹顶中庭侧廊镜面拱门，按进入方向映射至不同重叠走廊段 |
-| `door_fold_exit_underworks` | `zone_temporal_fold` | `zone_underworks_pipes` | 单向非欧折返 | 非欧回环出口 | 时空折叠回廊深处下行暗门，无视室外几何距离直接落入地下管网中枢 |
-| `door_fold_exit_exterior` | `zone_temporal_fold` | `zone_exterior_citadel` | 条件非欧折返 | 规则检定通过 / 摇退房铃 | 非欧回廊高位露台门，推门直接回到室外暮夜悬崖或高架桥端头 |
-
----
+取消的原设计连接：悬崖屋顶 → 外场（屋顶不可达，悬崖已由南门连通外场）、圆厅摆锤坑检修舱口（并入电梯井的下坠入口）。
 
 ## 拓扑原语与校验不变量
 

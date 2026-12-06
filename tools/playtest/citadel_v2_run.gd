@@ -1,8 +1,8 @@
 extends SceneTree
 ## Citadel V2 real-player evaluation runner. A synthetic player drives the real RoguePlayer
 ## controller (Input actions + orbit_by + jump) through the unmodified level: it walks into the
-## doorway triggers like a human, and every zone it enters is re-scanned (physics-true lattice)
-## to plan the next leg. One run -> one `RESULT {json}` line.
+## streamed world like a human (doors, stairs, gangways, sealed swap booths), re-scanning the physics-true
+## lattice before every leg. One run -> one `RESULT {json}` line.
 ##
 ## godot --headless --path . --fixed-fps 60 -s res://tools/playtest/citadel_v2_run.gd -- \
 ##       --persona=tour_walk --seed=3 [--max-sec=900] [--hud] [--trace]
@@ -18,29 +18,32 @@ const ROT := "zone_rotunda_interior"
 const UNDER := "zone_underworks"
 const FOLD := "zone_temporal_fold"
 
-## Route plans: ordered legs. door legs name the portal endpoint to walk into
-## (portal id + "from"/"to" side = which endpoint of the portal record); the zone switch is
-## done by the level's own walk-through trigger, never by the harness.
+## Route plans: ordered legs through ONE continuous world. "walk" legs go to a world point (the player simply
+## walks through whatever door, stair or gangway is on the way; `expect` is the zone he must be in on arrival);
+## "swap" legs walk to a sealed booth and step in (the only place the world ever moves the player);
+## "goal" is the exit gate. The harness never touches the streaming layer.
+const SPAWN_302 := "swap_302_wardrobe_fold"
 const PLANS := {
 	"direct": [
-		{"zone": EXT, "kind": "goal"},
+		{"kind": "walk", "pos": Vector3(-39.5, 0.0, 10.5), "expect": EXT, "name": "cliff_south_door"},
+		{"kind": "goal"},
 	],
-	"tour3": [  # exterior -> rotunda -> underworks -> rotunda -> exterior
-		{"zone": EXT, "kind": "door", "portal": "portal_ext_to_rotunda_grand", "side": "from"},
-		{"zone": ROT, "kind": "door", "portal": "portal_rotunda_pendulum_pit_to_underworks", "side": "from"},
-		{"zone": UNDER, "kind": "door", "portal": "portal_rotunda_lift_to_underworks", "side": "to"},
-		{"zone": ROT, "kind": "door", "portal": "portal_ext_to_rotunda_grand", "side": "to"},
-		{"zone": EXT, "kind": "goal"},
+	"tour3": [  # cliff -> plaza -> rotunda -> pit stair -> underworks -> plaza -> exit
+		{"kind": "walk", "pos": Vector3(-39.5, 0.0, 10.5), "expect": EXT, "name": "cliff_south_door"},
+		{"kind": "walk", "pos": Vector3(0.0, 0.0, 9.0), "expect": ROT, "name": "rotunda_south_door"},
+		{"kind": "walk", "pos": Vector3(-18.5, 0.0, 22.0), "expect": EXT, "name": "back_to_plaza"},
+		{"kind": "walk", "pos": Vector3(-14.5, -12.04, 0.0), "expect": UNDER, "name": "pit_stair_trunk"},
+		{"kind": "walk", "pos": Vector3(-18.5, 0.0, 22.0), "expect": EXT, "name": "pit_stair_up"},
+		{"kind": "goal"},
 	],
-	"tour5": [  # all five zones
-		{"zone": EXT, "kind": "door", "portal": "portal_ext_to_rotunda_grand", "side": "from"},
-		{"zone": ROT, "kind": "door", "portal": "portal_cliff_f2_to_rotunda_mezz", "side": "to"},
-		{"zone": CLIFF, "kind": "door", "portal": "portal_cliff_302_to_temporal_fold", "side": "from"},
-		{"zone": FOLD, "kind": "door", "portal": "portal_temporal_fold_to_rotunda_dome", "side": "from"},
-		{"zone": ROT, "kind": "door", "portal": "portal_rotunda_pendulum_pit_to_underworks", "side": "from"},
-		{"zone": UNDER, "kind": "door", "portal": "portal_rotunda_lift_to_underworks", "side": "to"},
-		{"zone": ROT, "kind": "door", "portal": "portal_ext_to_rotunda_grand", "side": "to"},
-		{"zone": EXT, "kind": "goal"},
+	"tour5": [  # all five zones: 302 wardrobe -> fold -> clock booth -> rotunda dome -> plaza -> underworks -> exit
+		{"kind": "swap", "swap": "swap_302_wardrobe_fold", "side": "a", "expect": FOLD, "name": "wardrobe_booth"},
+		{"kind": "swap", "swap": "swap_dome_clock_fold", "side": "b", "expect": ROT, "name": "clock_booth"},
+		{"kind": "walk", "pos": Vector3(0.0, 0.0, 9.0), "expect": ROT, "name": "rotunda_floor"},
+		{"kind": "walk", "pos": Vector3(-18.5, 0.0, 22.0), "expect": EXT, "name": "plaza"},
+		{"kind": "walk", "pos": Vector3(-14.5, -12.04, 0.0), "expect": UNDER, "name": "pit_stair_trunk"},
+		{"kind": "walk", "pos": Vector3(-18.5, 0.0, 22.0), "expect": EXT, "name": "pit_stair_up"},
+		{"kind": "goal"},
 	],
 }
 ## persona -> route plan + pacing
@@ -62,11 +65,15 @@ var show_hud := false
 var trace := false
 var lv
 var player
-var mgr
+var st: StreamingWorld
+var teleports := 0
+var max_step := 0.0
+var _frame_prev := Vector3.INF
+var _swaps_seen := 0
 var reach
 var rng := RandomNumberGenerator.new()
 var hud: Label
-var stat := {"stuck": 0, "jumps": 0, "falls": 0, "detours": 0, "replans": 0, "dist_m": 0.0, "zones": [], "notes": []}
+var stat := {"stuck": 0, "swaps": 0, "jumps": 0, "falls": 0, "detours": 0, "replans": 0, "dist_m": 0.0, "zones": [], "notes": []}
 var legs_done: Array = []
 var _sprint_pref := false
 var _prev_p := Vector3.ZERO
@@ -104,7 +111,8 @@ func _run() -> void:
 	for i in range(4):
 		await physics_frame
 	player = lv.player
-	mgr = lv.build_result["portal_mgr"]
+	st = lv.streaming
+	physics_frame.connect(_watch_frame)
 	if show_hud:
 		_make_hud()
 	await _dwell(1.5)  # land, exactly as a human would
@@ -112,7 +120,7 @@ func _run() -> void:
 	await _dwell(rng.randf_range(prof["look"][0], prof["look"][1]))  # takes in the room first
 	var result := "CLEAR"
 	var legs: Array = _expand_legs(prof)
-	stat["zones"].append(str(mgr.active_zone_id))
+	stat["zones"].append(st.current_zone)
 	for leg: Dictionary in legs:
 		var r: String = await _do_leg(leg, prof)
 		if r != "ok":
@@ -123,8 +131,11 @@ func _run() -> void:
 	var res := {"persona": persona, "seed": seed_v, "result": result, "time_s": snappedf(t, 0.1), "legs_done": legs_done.size(), "legs_total": legs.size()}
 	for k in stat.keys():
 		res[k] = stat[k] if not (stat[k] is float) else snappedf(stat[k], 0.1)
-	res["end_zone"] = str(mgr.active_zone_id)
-	res["portal_log"] = lv.portal_log
+	res["end_zone"] = st.current_zone
+	res["swaps"] = st.swap_count
+	res["teleports"] = teleports
+	res["max_step_m"] = snappedf(max_step, 0.001)
+	res["stream_log"] = st.stream_log
 	res["end_pos"] = [snappedf(player.global_position.x, 0.1), snappedf(player.global_position.y, 0.1), snappedf(player.global_position.z, 0.1)]
 	print("RESULT " + JSON.stringify(res))
 	if out_path != "":
@@ -139,60 +150,129 @@ func _expand_legs(prof: Dictionary) -> Array:
 	var legs: Array = []
 	for raw: Dictionary in PLANS[prof["plan"]]:
 		var leg := raw.duplicate()
-		if leg["kind"] == "door":
-			for spec: Dictionary in lv.build_result["portals"]:
-				if spec["id"] == leg["portal"]:
-					leg["pos"] = spec["from_pos"] if leg["side"] == "from" else spec["to_pos"]
-					leg["name"] = "%s.%s" % [str(leg["portal"]).replace("portal_", ""), leg["side"]]
-		elif leg["kind"] == "goal":
+		if leg["kind"] == "goal":
 			leg["pos"] = GOAL
 			leg["name"] = "goal"
+			leg["expect"] = EXT
 		if prof["detours"] > 0 and leg["kind"] != "goal" and rng.randf() < 0.5:
-			legs.append({"zone": leg["zone"], "kind": "detour", "name": "wrong_turn_before_" + str(leg["name"])})
+			legs.append({"kind": "detour", "name": "wrong_turn_before_" + str(leg["name"])})
 		legs.append(leg)
 	return legs
+
+## One physics frame of the whole run: the player must never be moved except by a swap booth.
+func _watch_frame() -> void:
+	if player == null or st == null:
+		return
+	var p: Vector3 = player.global_position
+	if _swaps_seen != st.swap_count:
+		_swaps_seen = st.swap_count
+		_frame_prev = p
+		return
+	if _frame_prev != Vector3.INF:
+		var d := p - _frame_prev
+		var flat := Vector2(d.x, d.z).length()
+		max_step = maxf(max_step, flat)
+		if flat > 0.35 or absf(d.y) > 0.6:   # sprint is 0.065 m/frame; a depenetration pop is ~0.2; a teleport is metres
+			teleports += 1
+			if stat["notes"].size() < 8:
+				stat["notes"].append("jump %.2f/%.2f at %s" % [flat, d.y, str(p)])
+	_frame_prev = p
+
+## Opens (or closes) every booth door so the physics scan sees through them.
+func _booths_open(on: bool) -> void:
+	for s in st.swaps:
+		for side in ["a", "b"]:
+			var b: StreamingBooth = s[side]
+			b.hold_closed = 0.0
+			b.open_amount = 1.0 if on else 0.0
+			b.target_open = 1.0 if on else 0.0
+			b.step(0.0)
 
 func _scan_active_zone() -> void:
 	await physics_frame
 	await physics_frame
+	var in_fold := st.current_zone == FOLD
+	st.set_physics_process(false)
+	# the fold is its own island; every other zone shares one continuous lattice
+	for id in st.zones.keys():
+		(st.zones[id] as StreamingZone).set_active((id == FOLD) == in_fold or st.always_on.has(id))
+	_booths_open(true)
 	var keep: int = player.collision_layer
 	player.collision_layer = 0
 	await physics_frame
+	await physics_frame
 	reach = Reach.new()
-	reach.scan(lv.get_world_3d().direct_space_state)
-	player.collision_layer = keep
-	if str(mgr.active_zone_id) == EXT:
+	if in_fold:
+		reach.scan(lv.get_world_3d().direct_space_state, CitadelV2WorldLayout.FOLD_ORIGIN.x, CitadelV2WorldLayout.FOLD_ORIGIN.z)
+	else:
+		reach.scan(lv.get_world_3d().direct_space_state)
 		# players treat the sunken railway trench as a ditch, not a road: keep the planner on the plaza level
 		for i in range(reach.nodes_pos.size()):
-			if reach.nodes_pos[i].y < -1.0:
+			var q: Vector3 = reach.nodes_pos[i]
+			if q.y < -0.3 and q.y > -5.2 and absf(q.z) < 9.0 and (q.x < -52.0 or q.x > -26.0):
 				reach.blocked[i] = true
+	player.collision_layer = keep
+	_booths_open(false)
+	st.set_physics_process(true)
+	st._refresh_active(true)
+	await physics_frame
 
 func _do_leg(leg: Dictionary, prof: Dictionary) -> String:
-	if str(mgr.active_zone_id) != str(leg["zone"]):
-		stat["notes"].append("zone_mismatch want=%s have=%s" % [leg["zone"], mgr.active_zone_id])
-		return "wrong_zone"
 	await _scan_active_zone()
 	if leg["kind"] == "detour":
 		var p := _random_floor(10.0, 30.0)
 		if p == Vector3.INF:
 			return "ok"
-		var r: String = await _walk_to(p, leg, prof, false)
+		var r: String = await _walk_to(p, leg, prof)
 		if r == "ok":
 			stat["detours"] += 1
 			await _dwell(rng.randf_range(1.0, 3.0))
 		return "ok"  # a wasted detour never fails the run
-	var portals_before: int = lv.portal_log.size()
-	var r2: String = await _walk_to(leg["pos"], leg, prof, leg["kind"] == "door")
-	if leg["kind"] == "door":
-		if lv.portal_log.size() > portals_before:
-			stat["zones"].append(str(mgr.active_zone_id))
-			return "ok"
-		return r2 if r2 != "ok" else "no_portal_fired"
-	return r2
+	if leg["kind"] == "swap":
+		return await _do_swap_leg(leg, prof)
+	var r2: String = await _walk_to(leg["pos"], leg, prof)
+	if r2 != "ok":
+		return r2
+	if st.current_zone != str(leg["expect"]):
+		stat["notes"].append("zone_mismatch want=%s have=%s" % [leg["expect"], st.current_zone])
+		return "wrong_zone"
+	if stat["zones"].is_empty() or stat["zones"][stat["zones"].size() - 1] != st.current_zone:
+		stat["zones"].append(st.current_zone)
+	return "ok"
+
+## Walk to the front of a sealed booth, then straight in until the booth swaps the player.
+func _do_swap_leg(leg: Dictionary, prof: Dictionary) -> String:
+	var booth: StreamingBooth = null
+	for s2 in st.swaps:
+		if s2["id"] == leg["swap"]:
+			booth = s2[leg["side"]]
+	if booth == null:
+		return "no_booth"
+	var front: Vector3 = booth.global_transform * Vector3(0.0, 0.0, booth.size.z * 0.5 + 1.8)
+	var r: String = await _walk_to(front, leg, prof)
+	if r != "ok":
+		return r
+	var n0 := st.swap_count
+	var inside: Vector3 = booth.global_transform * Vector3(0.0, 0.0, -1.2)
+	for i in range(60 * 8):
+		_steer(Vector2(inside.x - player.global_position.x, inside.z - player.global_position.z))
+		await physics_frame
+		if st.swap_count > n0:
+			break
+	_release()
+	if st.swap_count == n0:
+		stat["notes"].append("booth_refused @%s" % str(player.global_position))
+		return "booth_refused"
+	stat["swaps"] += 1
+	await _dwell(0.4)
+	if st.current_zone != str(leg["expect"]):
+		stat["notes"].append("zone_mismatch want=%s have=%s" % [leg["expect"], st.current_zone])
+		return "wrong_zone"
+	stat["zones"].append(st.current_zone)
+	return "ok"
 
 # --- driving --------------------------------------------------------------------------
-func _walk_to(target: Vector3, leg: Dictionary, prof: Dictionary, door: bool) -> String:
-	var portals_before: int = lv.portal_log.size()
+func _walk_to(target: Vector3, leg: Dictionary, prof: Dictionary) -> String:
 	var attempts := 0
 	while attempts < 16:
 		attempts += 1
@@ -218,7 +298,7 @@ func _walk_to(target: Vector3, leg: Dictionary, prof: Dictionary, door: bool) ->
 				var q: Vector3 = path[k]["pos"]
 				pts.append("(%.1f,%.1f,%.1f)k%d" % [q.x, q.y, q.z, path[k]["kind"]])
 			print("PATH from=(%.1f,%.1f,%.1f) %s" % [player.global_position.x, player.global_position.y, player.global_position.z, " ".join(pts)])
-		var r: String = await _follow(path, leg, prof, door, portals_before)
+		var r: String = await _follow(path, leg, prof)
 		if r == "replan":
 			stat["replans"] += 1
 			if stat["replans"] > 30:
@@ -227,7 +307,7 @@ func _walk_to(target: Vector3, leg: Dictionary, prof: Dictionary, door: bool) ->
 		return r
 	return "stuck"
 
-func _follow(path: Array, leg: Dictionary, prof: Dictionary, door: bool, portals_before: int) -> String:
+func _follow(path: Array, leg: Dictionary, prof: Dictionary) -> String:
 	var idx := 1
 	var last_pos: Vector3 = player.global_position
 	var last_check := Engine.get_physics_frames()
@@ -241,9 +321,6 @@ func _follow(path: Array, leg: Dictionary, prof: Dictionary, door: bool, portals
 		if float(Engine.get_physics_frames() - _t0) / 60.0 > max_sec:
 			_release()
 			return "timeout"
-		if door and lv.portal_log.size() > portals_before:
-			_release()
-			return "ok"
 		var p: Vector3 = player.global_position
 		var low_y: float = minf(path[min(idx, path.size() - 1)]["pos"].y, path[maxi(idx - 1, 0)]["pos"].y)
 		if p.y < low_y - 2.5 and player.is_on_floor() and not (node_drop_ok(path, idx)):
@@ -293,8 +370,8 @@ func _follow(path: Array, leg: Dictionary, prof: Dictionary, door: bool, portals
 		_stair_walk = node["kind"] != 1 and absf(tp.y - p.y) > 0.45  # nobody sprints up or down a steep stair
 		_steer(flat)
 		if trace and Engine.get_physics_frames() % 30 == 0:
-			print("TRACE t=%.1f zone=%s spd=%.2f pos=(%.1f,%.1f,%.1f) idx=%d/%d" % [float(Engine.get_physics_frames() - _t0) / 60.0, str(mgr.active_zone_id), Vector2(player.velocity.x, player.velocity.z).length(), p.x, p.y, p.z, idx, path.size()])
-		if trace and not player.is_on_floor() and str(mgr.active_zone_id) == FOLD and Engine.get_physics_frames() % 3 == 0:
+			print("TRACE t=%.1f zone=%s spd=%.2f pos=(%.1f,%.1f,%.1f) idx=%d/%d" % [float(Engine.get_physics_frames() - _t0) / 60.0, st.current_zone, Vector2(player.velocity.x, player.velocity.z).length(), p.x, p.y, p.z, idx, path.size()])
+		if trace and not player.is_on_floor() and st.current_zone == FOLD and Engine.get_physics_frames() % 3 == 0:
 			print("AIR pos=(%.2f,%.2f,%.2f) v=(%.2f,%.2f,%.2f)" % [p.x, p.y, p.z, player.velocity.x, player.velocity.y, player.velocity.z])
 		stat["dist_m"] += p.distance_to(_prev_p)
 		_prev_p = p
@@ -327,14 +404,6 @@ func _follow(path: Array, leg: Dictionary, prof: Dictionary, door: bool, portals
 		if show_hud:
 			_update_hud()
 	_release()
-	if door and lv.portal_log.size() <= portals_before:
-		# arrived at the doorway but the trigger has not fired yet: step onto it
-		for i in range(90):
-			_steer(Vector2(target.x - player.global_position.x, target.z - player.global_position.z))
-			await physics_frame
-			if lv.portal_log.size() > portals_before:
-				break
-		_release()
 	return "ok"
 
 ## true when the floor ends within a stride in the walking direction (the natural place to leap)
@@ -350,8 +419,8 @@ func _edge_ahead(flat: Vector2) -> bool:
 func _platform_centre(land: Vector3) -> Vector3:
 	var sum := Vector3.ZERO
 	var n := 0
-	var ix := int(round((land.x - reach.MIN_XZ) / reach.STEP))
-	var iz := int(round((land.z - reach.MIN_XZ) / reach.STEP))
+	var ix := int(round((land.x - reach.ox - reach.MIN_XZ) / reach.STEP))
+	var iz := int(round((land.z - reach.oz - reach.MIN_XZ) / reach.STEP))
 	for dx in range(-4, 5):
 		for dz in range(-4, 5):
 			var k := Vector2i(ix + dx, iz + dz)
@@ -429,4 +498,4 @@ func _make_hud() -> void:
 	layer.add_child(hud)
 
 func _update_hud() -> void:
-	hud.text = "%s  seed %d   t=%5.1fs\n%s   zones passed: %d" % [persona, seed_v, float(Engine.get_physics_frames() - _t0) / 60.0, str(mgr.active_zone_id).replace("zone_", ""), stat["zones"].size()]
+	hud.text = "%s  seed %d   t=%5.1fs\n%s   zones passed: %d" % [persona, seed_v, float(Engine.get_physics_frames() - _t0) / 60.0, st.current_zone.replace("zone_", ""), stat["zones"].size()]

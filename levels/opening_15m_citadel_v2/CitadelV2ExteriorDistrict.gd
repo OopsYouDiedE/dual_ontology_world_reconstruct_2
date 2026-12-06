@@ -345,7 +345,7 @@ static func _build_stair_flight(
 	)
 
 	if with_railings:
-		var sides: Array[float] = [1.0] if cantilevered else [-1.0, 1.0]
+		var sides: Array = [1.0] if cantilevered else [-1.0, 1.0]
 		for side_sign: float in sides:
 			var sx: float = side_sign * (width * 0.5 + 0.14)
 			if not cantilevered:

@@ -10,6 +10,10 @@ class_name CitadelV2Level
 
 const Builder := preload("res://levels/opening_15m_citadel_v2/CitadelV2Builder.gd")
 const PlayerScene := preload("res://gameplay/player/RoguePlayer.tscn")
+const StairAssist := preload("res://levels/opening_15m_citadel_v2/CitadelV2StairAssist.gd")
+
+const PORTAL_TRIGGER_RADIUS := 1.25
+const PORTAL_REARM_DISTANCE := 2.6
 
 const PENDULUM_PERIOD_SEC := 7.51  # T = 2*pi*sqrt(14.0 / 9.81) ~= 7.51s for a 14m Foucault pendulum
 const PENDULUM_MAX_ANGLE_RAD := 0.22
@@ -257,6 +261,11 @@ func _on_level_ready() -> void:
 	player.first_person = true
 	add_child(player)
 	player.spawn_at(spawn_info["pos"], float(spawn_info["yaw"]), 0.0)
+	var assist := StairAssist.new()
+	assist.name = "StairAssist"
+	assist.player = player
+	player.add_child(assist)
+	_add_portal_markers()
 
 
 ## Activates a single spatial zone via build_result["portal_mgr"] so audit cameras
@@ -314,6 +323,82 @@ func _resolve_player_spawn() -> Dictionary:
 		return {"pos": b302 + Vector3(0.0, 0.1, 0.0), "yaw": yaw}
 
 	return {"pos": default_pos, "yaw": default_yaw}
+
+
+## Walk-through doorways. Every portal spec is a two-way doorway: stepping into the trigger
+## radius of an endpoint that belongs to the active zone switches zones (visibility + colliders)
+## and puts the player on the matching endpoint of the destination zone.
+var _portal_armed := true
+var _portal_cooldown := 0.0
+var portal_log: Array[String] = []
+
+func _portal_endpoints(zone_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for spec: Dictionary in build_result.get("portals", []):
+		if str(spec.get("from_zone", "")) == zone_id:
+			out.append({"id": spec["id"], "entry": spec["from_pos"], "exit": spec["to_pos"], "dest": spec["to_zone"]})
+		if bool(spec.get("bidirectional", true)) and str(spec.get("to_zone", "")) == zone_id:
+			out.append({"id": spec["id"], "entry": spec["to_pos"], "exit": spec["from_pos"], "dest": spec["from_zone"]})
+	return out
+
+
+func _physics_process(delta: float) -> void:
+	var mgr: Variant = build_result.get("portal_mgr")
+	if mgr == null or not is_instance_valid(player):
+		return
+	_portal_cooldown = maxf(0.0, _portal_cooldown - delta)
+	var pp: Vector3 = player.global_position
+	var eps := _portal_endpoints(str(mgr.active_zone_id))
+	var nearest := INF
+	var hit: Dictionary = {}
+	for ep: Dictionary in eps:
+		var e: Vector3 = ep["entry"]
+		var d := Vector2(pp.x - e.x, pp.z - e.z).length()
+		nearest = minf(nearest, d)
+		if d <= PORTAL_TRIGGER_RADIUS and absf(pp.y - e.y) <= 2.4 and hit.is_empty():
+			hit = ep
+	if not _portal_armed:
+		if nearest >= PORTAL_REARM_DISTANCE:
+			_portal_armed = true
+		return
+	if hit.is_empty() or _portal_cooldown > 0.0:
+		return
+	traverse_portal(str(hit["id"]), str(hit["dest"]), hit["exit"])
+
+
+func traverse_portal(portal_id: String, dest_zone: String, exit_pos: Vector3) -> void:
+	var mgr: Variant = build_result["portal_mgr"]
+	mgr.activate_zone(dest_zone)
+	player.global_position = exit_pos + Vector3(0.0, 0.05, 0.0)
+	player.velocity = Vector3.ZERO
+	_portal_armed = false
+	_portal_cooldown = 0.6
+	portal_log.append("%s -> %s" % [portal_id, dest_zone])
+
+
+func _add_portal_markers() -> void:
+	var zones: Dictionary = build_result.get("zones", {})
+	for spec: Dictionary in build_result.get("portals", []):
+		var fold := bool(spec.get("is_temporal_fold", false))
+		var col := Color("42ecff") if fold else Color("ffca6b")
+		for side in ["from", "to"]:
+			var zone_node: Node3D = zones.get(str(spec.get(side + "_zone", ""))) as Node3D
+			if zone_node == null:
+				continue
+			var mi := MeshInstance3D.new()
+			mi.name = "PortalMarker_%s_%s" % [spec["id"], side]
+			var ring := TorusMesh.new()
+			ring.inner_radius = 0.55
+			ring.outer_radius = 0.7
+			mi.mesh = ring
+			var m := StandardMaterial3D.new()
+			m.albedo_color = col
+			m.emission_enabled = true
+			m.emission = col
+			m.emission_energy_multiplier = 2.2
+			mi.material_override = m
+			mi.position = (spec[side + "_pos"] as Vector3) + Vector3(0.0, 0.08, 0.0)
+			zone_node.add_child(mi)
 
 
 func _process(delta: float) -> void:
@@ -446,6 +531,8 @@ func _set_node_active_state(node: Node3D, active: bool) -> void:
 	node.visible = active
 	if node is CollisionObject3D:
 		(node as CollisionObject3D).collision_layer = 1 if active else 0
+		if node.has_meta("zone_layer"):
+			node.set_meta("zone_layer", 1 if active else 0)
 	for cs in node.find_children("*", "CollisionShape3D", true, false):
 		(cs as CollisionShape3D).disabled = not active
 

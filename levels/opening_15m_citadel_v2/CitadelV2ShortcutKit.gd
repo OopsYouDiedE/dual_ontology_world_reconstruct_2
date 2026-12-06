@@ -189,6 +189,8 @@ static func _add_box_collider(
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = 1 if enabled else 0
+	if body.has_meta("zone_layer"):
+		body.set_meta("zone_layer", body.collision_layer)
 	body.collision_mask = 1 if enabled else 0
 	body.position = pos
 	body.rotation = rot
@@ -214,6 +216,8 @@ static func _add_cyl_collider(
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = 1 if enabled else 0
+	if body.has_meta("zone_layer"):
+		body.set_meta("zone_layer", body.collision_layer)
 	body.collision_mask = 1 if enabled else 0
 	body.position = pos
 	var col := CollisionShape3D.new()
@@ -232,6 +236,8 @@ static func _set_body_enabled(body: StaticBody3D, enabled: bool) -> void:
 	if body == null:
 		return
 	body.collision_layer = 1 if enabled else 0
+	if body.has_meta("zone_layer"):
+		body.set_meta("zone_layer", body.collision_layer)
 	body.collision_mask = 1 if enabled else 0
 	for child in body.get_children():
 		if child is CollisionShape3D:

@@ -80,8 +80,10 @@ func register_zone(zone_id: String, node: Node3D) -> void:
 	if not active_zone_id.is_empty():
 		if active_zone_id == ZONE_ALL:
 			node.visible = true
+			set_zone_collision(node, true)
 		else:
 			node.visible = (zone_id == active_zone_id)
+			set_zone_collision(node, zone_id == active_zone_id)
 
 
 func register_portal(
@@ -119,6 +121,7 @@ func activate_zone(zone_id: String) -> void:
 			var node: Node3D = zones[key_variant] as Node3D
 			if node != null and is_instance_valid(node):
 				node.visible = true
+				set_zone_collision(node, true)
 		active_zone_id = ZONE_ALL
 		return
 
@@ -131,7 +134,27 @@ func activate_zone(zone_id: String) -> void:
 		var node: Node3D = zones[key_variant] as Node3D
 		if node != null and is_instance_valid(node):
 			node.visible = (key == zone_id)
+			set_zone_collision(node, key == zone_id)
 	active_zone_id = zone_id
+
+
+## Hidden zones share world coordinates with the visible one (temporal fold overlaps the
+## rotunda / 302 corridor), so their colliders must stop existing while they are hidden:
+## otherwise invisible walls block the player. The original layer/mask is kept in meta.
+static func set_zone_collision(node: Node, enabled: bool) -> void:
+	if node is CollisionObject3D:
+		var co := node as CollisionObject3D
+		if not co.has_meta("zone_layer"):
+			co.set_meta("zone_layer", co.collision_layer)
+			co.set_meta("zone_mask", co.collision_mask)
+		if enabled:
+			co.collision_layer = int(co.get_meta("zone_layer"))
+			co.collision_mask = int(co.get_meta("zone_mask"))
+		else:
+			co.collision_layer = 0
+			co.collision_mask = 0
+	for child: Node in node.get_children():
+		set_zone_collision(child, enabled)
 
 
 func has_zone(zone_id: String) -> bool:

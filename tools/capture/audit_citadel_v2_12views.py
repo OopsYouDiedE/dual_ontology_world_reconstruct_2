@@ -5,9 +5,11 @@ Runs `res://tools/capture/capture_citadel_v2_12views.gd` via `xvfb-run -a`, tryi
 software Vulkan (Lavapipe) first and falling back to `--rendering-driver opengl3`
 (`gl_compatibility` + software Mesa) if Vulkan fails.
 
-Computes per-view luminance, contrast, detail, edge-density, and color-diversity
-metrics using Pillow + NumPy, stitches a high-resolution labeled 3x4 contact sheet
-to `.runtime/citadel_v2_audit/contact_sheet_v2_12.png`, and prints a concise JSON
+Dynamically discovers `.runtime/citadel_v2_audit/v01_*.png .. v12_*.png` (without
+hardcoding legacy view filenames), computes per-view luminance, contrast, detail,
+edge-density, and color-diversity metrics using Pillow + NumPy, stitches a
+high-resolution labeled 3x4 contact sheet to
+`.runtime/citadel_v2_audit/contact_sheet_v2_12.png`, and prints a concise JSON
 summary to stdout.
 """
 
@@ -33,12 +35,15 @@ DEFAULT_SCRIPT = "res://tools/capture/capture_citadel_v2_12views.gd"
 PREFERRED_GODOT_BIN = "/home/spark/.local/godot-4.7.2-mono/Godot_v4.7.2-stable_mono_linux.x86_64"
 LAVAPIPE_ICD = "/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
 CONTACT_SHEET_NAME = "contact_sheet_v2_12.png"
+VIEW_FILE_RE = re.compile(r"^v(\d+)_.*\.png$", re.IGNORECASE)
 
 TEMP_AND_VIDEO_EXTS = {
     ".mp4", ".mkv", ".avi", ".ogv", ".webm", ".mov",
     ".tmp", ".temp", ".part", ".yuv", ".raw", ".ppm", ".bmp",
 }
 
+# Optional explicit label overrides (kept empty by default so any new view filename
+# is dynamically formatted from its stem without hardcoding legacy names).
 VIEW_LABELS: dict[str, str] = {}
 
 # Audit thresholds
@@ -64,7 +69,6 @@ def find_godot_binary(explicit: str | None = None) -> str | None:
     candidates.extend([
         PREFERRED_GODOT_BIN,
         str(home / ".local/godot-4.7.2-mono/Godot_v4.7.2-stable_mono_linux.x86_64"),
-        str(home / ".local/godot-4.7.2-mono/Godot_v4.7.2-stable_mono_linux_x86_64"),
         str(REPO_ROOT.parent / "software" / "Godot_v4.7.2-stable_mono_linux_x86_64" / "Godot_v4.7.2-stable_mono_linux_x86_64"),
         str(home / ".local/opt/godot/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux_x86_64"),
         "/home/spark/godot_472/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux_x86_64",
@@ -113,17 +117,33 @@ def cleanup_temp_and_videos(out_dir: Path, remove_pngs: bool = False) -> None:
 
 
 def list_captured_pngs(out_dir: Path) -> list[Path]:
-    """Return sorted captured PNG paths, excluding the generated contact sheet."""
+    """Dynamically discover captured view PNGs (`v01_*.png .. v12_*.png`) in numeric order.
+
+    Prioritizes `vNN_*.png` files sorted by their numeric view index so arbitrary new
+    viewpoint names work without hardcoding filenames. Falls back to any other non-contact-sheet
+    PNGs in `out_dir` if no `vNN_*.png` files are present.
+    """
     if not out_dir.exists():
         return []
-    return sorted(
+    candidates = [
         p for p in out_dir.glob("*.png")
-        if p.is_file() and p.name != CONTACT_SHEET_NAME
-    )
+        if p.is_file()
+        and p.name != CONTACT_SHEET_NAME
+        and not p.name.lower().startswith("contact_sheet")
+    ]
+    indexed: list[tuple[int, str, Path]] = []
+    for p in candidates:
+        m = VIEW_FILE_RE.match(p.name)
+        if m:
+            indexed.append((int(m.group(1)), p.name.lower(), p))
+    if indexed:
+        indexed.sort(key=lambda item: (item[0], item[1]))
+        return [item[2] for item in indexed]
+    return sorted(candidates, key=lambda p: p.name.lower())
 
 
 def format_view_label(stem: str) -> str:
-    """Format a view filename stem into a concise human-readable tile title."""
+    """Format any view filename stem into a concise human-readable tile title."""
     if stem in VIEW_LABELS:
         return VIEW_LABELS[stem]
     cleaned = re.sub(r"^v\d+_", "", stem, flags=re.IGNORECASE)
@@ -246,7 +266,18 @@ def inspect_png(path: Path) -> dict[str, Any]:
     stem = path.stem
     stem_lower = stem.lower()
     is_exterior_overview = any(
-        tok in stem_lower for tok in ("birdseye", "cutaway", "aerial", "overview", "exterior")
+        tok in stem_lower
+        for tok in (
+            "birdseye",
+            "cutaway",
+            "aerial",
+            "overview",
+            "exterior",
+            "panorama",
+            "rooftop",
+            "courtyard",
+            "viaduct",
+        )
     )
 
     issues: list[str] = []
@@ -335,7 +366,7 @@ def build_contact_sheet(
     status_str = "PASS" if overall_ok else "FAIL"
     ok_count = sum(1 for m in metrics if m["ok"])
     banner_text = (
-        f"Citadel V2 12-View Visual Audit ({rows}x{cols})  |  "
+        f"Citadel V2 {n}-View Visual Audit ({rows}x{cols})  |  "
         f"{ok_count}/{n} OK  |  renderer: {renderer}  |  {status_str}"
     )
     draw.text((pad, 15), banner_text, fill=(244, 246, 250), font=font_title)

@@ -21,6 +21,8 @@ const CISTERN_WATER_Y: float = -13.55
 
 const CYAN_COLD_COLOR: Color = Color("38e2ff")
 const BOILER_ORANGE_COLOR: Color = Color("ff9d42")
+const INNER_LAMP_WARM_COLOR: Color = Color("ffd68a")
+const INNER_LAMP_COOL_COLOR: Color = Color("c8f6ff")
 
 static var _mat_cache: Dictionary = {}
 
@@ -58,11 +60,11 @@ static func _mat_tinted(
 
 
 static func _mat_cast_iron() -> StandardMaterial3D:
-	return _mat_tinted("v2_cast_iron", "iron_wrought", Color("26303b"), 0.38, 0.78, 0.42)
+	return _mat_tinted("v2_cast_iron", "iron_wrought", Color("2f3c4c"), 0.28, 0.74, 0.72)
 
 
 static func _mat_cast_iron_inner() -> StandardMaterial3D:
-	return _mat_tinted("v2_cast_iron_inner", "iron_wrought", Color("1c242d"), 0.50, 0.70, 0.25)
+	return _mat_tinted("v2_cast_iron_inner", "iron_wrought", Color("2a3645"), 0.32, 0.62, 0.62)
 
 
 static func _mat_brass() -> StandardMaterial3D:
@@ -78,11 +80,11 @@ static func _mat_valve_red() -> StandardMaterial3D:
 
 
 static func _mat_deep_brick() -> StandardMaterial3D:
-	return _mat_tinted("v2_deep_brick", "slate_honed", Color("42312b"), 0.86, 0.04, 0.14)
+	return _mat_tinted("v2_deep_brick", "slate_honed", Color("503f38"), 0.80, 0.04, 0.24)
 
 
 static func _mat_wet_stone() -> StandardMaterial3D:
-	return _mat_tinted("v2_wet_stone", "slate_honed", Color("1e262f"), 0.52, 0.10, 0.28)
+	return _mat_tinted("v2_wet_stone", "slate_honed", Color("2d3844"), 0.44, 0.10, 0.36)
 
 
 static func _mat_gauge_face() -> StandardMaterial3D:
@@ -241,7 +243,7 @@ static func _add_omni_light(
 	light.light_color = col
 	light.light_energy = energy
 	light.omni_range = omni_range
-	light.omni_attenuation = 1.35
+	light.omni_attenuation = 1.22
 	light.shadow_enabled = cast_shadow
 	lights_parent.add_child(light)
 	return light
@@ -414,12 +416,57 @@ static func build_hollow_pipe_segment(
 		var cyan_glow: StandardMaterial3D = _mat_emissive("v2_cyan_strip", CYAN_COLD_COLOR, 1.8)
 		_add_box(root, Vector3(hatch_w * 0.85, 0.03, 0.04), Vector3(0.0, hatch_y - 0.05, hatch_half + 0.01), cyan_glow, "HatchGuideStrip")
 
+	# 2 interior top-arch explosion-proof industrial lamps (emissive globe + low-radius fill)
+	_build_interior_arch_lamps(root, length, eff_radius, wall_t, has_hatch, hatch_half, brass_mat)
+
 	# Top iron-and-oak catwalk & handrails (skip if nearly vertical shaft)
 	var pitch_abs: float = absf(delta.normalized().y)
 	if with_catwalk and pitch_abs < 0.72:
 		_build_pipe_catwalk(root, length, eff_radius, has_hatch, hatch_half, iron_mat, oak_mat, brass_mat, pitch_abs > 0.25)
 
 	return root
+
+
+static func _build_interior_arch_lamps(
+	root: Node3D,
+	length: float,
+	eff_radius: float,
+	wall_t: float,
+	has_hatch: bool,
+	hatch_half: float,
+	brass_mat: StandardMaterial3D
+) -> void:
+	var half_len: float = length * 0.5
+	var inner_top_y: float = eff_radius - wall_t
+	var z_off: float = minf(half_len * 0.52, maxf(0.18, half_len - 0.30))
+	if has_hatch:
+		z_off = clampf(maxf(z_off, hatch_half + 0.34), 0.24, maxf(0.24, half_len - 0.22))
+
+	var warm_globe_mat: StandardMaterial3D = _mat_emissive("v2_inner_lamp_warm", INNER_LAMP_WARM_COLOR, 2.6)
+	var cool_globe_mat: StandardMaterial3D = _mat_emissive("v2_inner_lamp_cool", INNER_LAMP_COOL_COLOR, 2.6)
+	var lamp_z_list: Array[float] = [-z_off, z_off]
+
+	for l_idx: int in range(lamp_z_list.size()):
+		var lz: float = lamp_z_list[l_idx]
+		var is_warm: bool = (l_idx == 0)
+		var lamp_col: Color = INNER_LAMP_WARM_COLOR if is_warm else INNER_LAMP_COOL_COLOR
+		var globe_mat: StandardMaterial3D = warm_globe_mat if is_warm else cool_globe_mat
+		# Brass bulkhead base flush to interior top arch
+		_add_cyl(root, 0.11, 0.045, Vector3(0.0, inner_top_y - 0.025, lz), brass_mat, "InnerLampBase_%d" % l_idx, Vector3.ZERO, 10)
+		# Subtle emissive explosion-proof glass dome
+		_add_cyl(root, 0.075, 0.095, Vector3(0.0, inner_top_y - 0.085, lz), globe_mat, "InnerLampGlobe_%d" % l_idx, Vector3.ZERO, 10)
+		# Protective brass guard ring
+		_add_torus(root, 0.078, 0.098, Vector3(0.0, inner_top_y - 0.075, lz), brass_mat, "InnerLampGuard_%d" % l_idx)
+		# Low-radius interior fill light illuminating octagonal walls & bottom ribs
+		_add_omni_light(
+			root,
+			Vector3(0.0, inner_top_y - 0.24, lz),
+			lamp_col,
+			1.95,
+			6.0,
+			"InnerPipeLampOmni_%d" % l_idx,
+			false
+		)
 
 
 static func _build_pipe_catwalk(
@@ -585,7 +632,7 @@ static func build_hollow_pipe_junction(
 	var lamp_pos := Vector3(0.0, eff_r - 0.22, 0.0)
 	_add_cyl(root, 0.13, 0.22, lamp_pos, cyan_glow, "JunctionCyanLamp", Vector3.ZERO, 10)
 	_add_torus(root, 0.11, 0.15, lamp_pos + Vector3(0.0, 0.08, 0.0), brass_mat, "LampCageRim")
-	_add_omni_light(root, lamp_pos - Vector3(0.0, 0.12, 0.0), CYAN_COLD_COLOR, 1.75, 9.5, "JunctionCyanOmni", false)
+	_add_omni_light(root, lamp_pos - Vector3(0.0, 0.12, 0.0), CYAN_COLD_COLOR, 2.6, 11.5, "JunctionCyanOmni", false)
 
 	return root
 
@@ -837,8 +884,8 @@ static func build_underworks_labyrinth(
 			light_target,
 			lpos,
 			CYAN_COLD_COLOR,
-			rng.randf_range(2.1, 2.8),
-			14.5,
+			4.2,
+			16.0,
 			"UnderworksCyanRim_%d" % c_idx,
 			false
 		)
@@ -856,12 +903,15 @@ static func build_underworks_labyrinth(
 			light_target,
 			boiler_light_positions[b_idx],
 			BOILER_ORANGE_COLOR,
-			rng.randf_range(4.2, 5.4),
-			22.0,
+			4.8,
+			18.0,
 			"BoilerWarmOrange_%d" % b_idx,
 			false
 		)
 		light_count += 1
+
+	# Account for the 2 interior arch lamps built inside each hollow pipe segment
+	light_count += pipe_count * 2
 
 	return {
 		"root": root,

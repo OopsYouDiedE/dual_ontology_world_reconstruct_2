@@ -1,16 +1,19 @@
 extends "res://framework/level/AcademyLevelBase.gd"
 class_name CitadelV2Level
-## Citadel V2 formal level class (120m non-orthogonal 1900 Grand Hotel & Metropolitan Transit Citadel).
-## Features 6 rotated/staggered buildings, a 12m central rotunda with an 11m Foucault pendulum,
-## sunken rail ravine, curved cast-iron arc viaduct, 2.0m broken jump bridge, counterweight drawbridge
-## & one-way iron gate shortcuts, Mansard rooftop weaving lines with kick-down ladders, spiral stone
-## stair tower + east liftside safe hub, and an underground Ø2.2m dual-mode hollow pipe labyrinth.
+## Citadel V2 zone-aware formal level class (1900 Grand Hotel & Metropolitan Transit Citadel).
+## Organizes 5 independent spatial zones via PortalMgr:
+##   - zone_exterior         : 120m terraced cliff district, sunken rail trench, curved viaduct, jump bridge & drawbridge
+##   - zone_cliff_interior   : Room 302/304 warm/cyan twin suites with 6.5-head Hale, double-height rafters & L-Gap well
+##   - zone_rotunda_interior : 18m octagonal Orsay dome, 14m Foucault pendulum, grand clock, 3-tier galleries & dining hall
+##   - zone_underworks       : Underground Ø2.2m dual-tier hollow octagonal pipes (exterior catwalk + interior crawl)
+##   - zone_temporal_fold    : 22° oblique corridor intersection, cyan mega-pipe splice, inverted ceiling corridor & hearth altar
 
 const Builder := preload("res://levels/opening_15m_citadel_v2/CitadelV2Builder.gd")
 const PlayerScene := preload("res://gameplay/player/RoguePlayer.tscn")
 
-const PENDULUM_PERIOD_SEC := 6.65  # T = 2*pi*sqrt(11.0 / 9.81) ~= 6.65s for an 11m Foucault pendulum
+const PENDULUM_PERIOD_SEC := 7.51  # T = 2*pi*sqrt(14.0 / 9.81) ~= 7.51s for a 14m Foucault pendulum
 const PENDULUM_MAX_ANGLE_RAD := 0.22
+const TWILIGHT_INDIGO_HEX := "18263d"
 const NIGHT_INDIGO_HEX := "111927"
 
 var run_seed := 1900
@@ -29,7 +32,7 @@ var _cutaway_temp_lights: Array[Light3D] = []
 func define_level_manifest() -> Dictionary:
 	return {
 		"level_id": "opening_15m_citadel_v2_1900",
-		"title": "1900 百年大饭店与大都会中转站 V2 · 旋转错位立体箱庭",
+		"title": "1900 百年大饭店与大都会中转站 V2 · 分区立体箱庭",
 		"allow_deep_lore": false,
 		"capabilities": LevelPipeline.capabilities_expedition(),
 		"objects": [
@@ -135,15 +138,15 @@ func define_level_manifest() -> Dictionary:
 		"triggers": [
 			{
 				"id": "trg_cit2_rotunda_overlook",
-				"how": "旋转 B 栋二层挑廊俯瞰中央穹顶中庭",
+				"how": "悬崖客翼二层挑廊俯瞰奥赛大穹顶中庭",
 				"source_id": "bldg_b_mezzanine",
 				"condition": "走出 302 暖砖套房",
 				"dialogue_id": "dlg_cit2_overlook",
-				"effect": "开局即见 12m 穹顶中庭、11m 傅科摆、奥赛金钟与下沉铁轨高架桥",
+				"effect": "开局即见 18m 八角奥赛穹顶、14m 傅科摆、大钟与三层环廊",
 			},
 			{
 				"id": "trg_cit2_304_hale",
-				"how": "旋转 B 栋 304 青焰室前摇",
+				"how": "悬崖客翼 304 青焰室前摇",
 				"source_id": "bldg_b_304",
 				"condition": "霍铎走近青焰煤气阀并抬手准备拧大",
 				"dialogue_id": "dlg_cit2_hale_warn",
@@ -153,7 +156,7 @@ func define_level_manifest() -> Dictionary:
 				"id": "trg_cit2_drawbridge_shortcut",
 				"how": "释放配重吊桥与单向铁门捷径",
 				"source_id": "cit2_drawbridge_winch",
-				"condition": "绕行屋顶或地下管网抵达吊桥内侧绞盘",
+				"condition": "绕行高架桥或地下管网抵达吊桥内侧绞盘",
 				"dialogue_id": "dlg_cit2_drawbridge",
 				"effect": "贯通全城大回环，直连东侧升降机安全枢纽",
 			},
@@ -170,8 +173,8 @@ func define_level_manifest() -> Dictionary:
 				"id": "dlg_cit2_overlook",
 				"speaker": "霍铎",
 				"voice_profile": "hale",
-				"text_zh": "从这栋偏转楼的廊桥往外看——中央穹顶下的 11 米傅科摆和金色大钟正对着铁轨沟壑与弧形高架桥。我们先去隔壁 304 看看。",
-				"text_en": "Look out from this angled gallery—the 11-meter Foucault pendulum and gilded clock under the rotunda face the rail ravine and curved viaduct. Let's check Room 304 next door.",
+				"text_zh": "从这栋悬崖翼楼的廊桥往外看——18 米八角穹顶下的 14 米傅科摆和金色大钟正对着铁轨沟壑与弧形高架桥。我们先去隔壁 304 看看。",
+				"text_en": "Look out from this cliffside gallery—the 14-meter Foucault pendulum and gilded clock under the 18-meter octagonal dome face the rail trench and curved viaduct. Let's check Room 304 next door.",
 			},
 			{
 				"id": "dlg_cit2_hale_warn",
@@ -191,15 +194,15 @@ func define_level_manifest() -> Dictionary:
 				"id": "dlg_cit2_iron_gate",
 				"speaker": "",
 				"voice_profile": "resident",
-				"text_zh": "沉重的铸铁门栓已从内侧拔开，通往悬崖斜坡与穹顶中庭的近道现已贯通。",
-				"text_en": "The heavy cast-iron bolt is drawn from the inside, opening the shortcut between the cliff ramp and rotunda.",
+				"text_zh": "沉重的铸铁门栓已从内侧拔开，通往悬崖石阶与穹顶中庭的近道现已贯通。",
+				"text_en": "The heavy cast-iron bolt is drawn from the inside, opening the shortcut between the cliff terraces and rotunda.",
 			},
 			{
 				"id": "dlg_cit2_rooftop_ladder",
 				"speaker": "",
 				"voice_profile": "resident",
-				"text_zh": "折叠铁梯重重落向石阶，屋顶双线与下方廊道之间已建立起稳定的捷径。",
-				"text_en": "The folding iron ladder clangs down onto the stone landing, linking the Mansard rooftops to the lower walkway.",
+				"text_zh": "折叠铁梯重重落向石阶，高空走道与下方廊道之间已建立起稳定的捷径。",
+				"text_en": "The folding iron ladder clangs down onto the stone landing, linking the high walkway to the lower terrace.",
 			},
 		],
 		"ai_routes": [
@@ -210,14 +213,14 @@ func define_level_manifest() -> Dictionary:
 				"waypoints": [
 					{
 						"pos": Vector3(-20.8, 4.5, -14.2),
-						"action": "在旋转 B 栋 302 暖砖套房壁炉旁醒来",
+						"action": "在悬崖客翼 302 暖砖套房壁炉旁醒来",
 						"rule_tag": "P-02",
 						"foreshadow_sec": 0.0,
 						"dialogue_id": "dlg_cit2_overlook",
 					},
 					{
 						"pos": Vector3(-14.6, 4.5, -16.8),
-						"action": "在旋转 B 栋 304 青焰室伸手准备拧大煤气阀（4.0s 可视前摇，需玩家制止）",
+						"action": "在悬崖客翼 304 青焰室伸手准备拧大煤气阀（4.0s 可视前摇，需玩家制止）",
 						"rule_tag": "P-04",
 						"is_rule_mistake": true,
 						"foreshadow_sec": 4.0,
@@ -234,7 +237,7 @@ func _apply_twilight_sky() -> void:
 	if we != null and we.environment != null:
 		var env := we.environment.duplicate() as Environment
 		env.background_mode = Environment.BG_COLOR
-		env.background_color = Color("18263d")
+		env.background_color = Color(TWILIGHT_INDIGO_HEX)
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		env.ambient_light_color = Color("465e82")
 		env.ambient_light_energy = 0.55
@@ -242,6 +245,7 @@ func _apply_twilight_sky() -> void:
 		env.fog_light_color = Color("1e2e4a")
 		env.fog_density = 0.0022
 		we.environment = env
+
 
 func _on_level_ready() -> void:
 	_apply_twilight_sky()
@@ -253,6 +257,25 @@ func _on_level_ready() -> void:
 	player.first_person = true
 	add_child(player)
 	player.spawn_at(spawn_info["pos"], float(spawn_info["yaw"]), 0.0)
+
+
+## Activates a single spatial zone via build_result["portal_mgr"] so audit cameras
+## render only the target zone with zero cross-zone occlusion.
+func activate_audit_zone(zone_id: String) -> void:
+	if zone_id.is_empty():
+		return
+	var portal_mgr: Variant = build_result.get("portal_mgr", null)
+	if portal_mgr != null and portal_mgr is Object and (portal_mgr as Object).has_method("activate_zone"):
+		(portal_mgr as Object).call("activate_zone", zone_id)
+		return
+	# Fallback: toggle visibility directly if build_result exposes a "zones" map.
+	var zones_var: Variant = build_result.get("zones", null)
+	if zones_var is Dictionary:
+		var zones_dict: Dictionary = zones_var
+		for zid in zones_dict:
+			var zn: Variant = zones_dict[zid]
+			if zn is Node3D and is_instance_valid(zn):
+				(zn as Node3D).visible = (str(zid) == zone_id)
 
 
 func _bind_pendulum_pivot() -> void:
@@ -322,10 +345,10 @@ func unlock_shortcut_by_id(shortcut_id: String) -> bool:
 
 	var matched := false
 
-	# 1. Delegate to Builder static helper if provided via Script reference.
-	var builder_script: Variant = Builder
-	if builder_script != null and builder_script.has_method("unlock_shortcut_by_id"):
-		matched = bool(builder_script.call("unlock_shortcut_by_id", build_result, shortcut_id))
+	# 1. Delegate to Builder static helper via Variant (avoiding direct Script.has_method compile error).
+	var b: Variant = Builder
+	if b != null and b.has_method("unlock_shortcut_by_id"):
+		matched = bool(b.call("unlock_shortcut_by_id", build_result, shortcut_id))
 
 	# 2. Inspect build_result["shortcuts"] registry (Dictionary or Array).
 	if not matched:
@@ -427,126 +450,157 @@ func _set_node_active_state(node: Node3D, active: bool) -> void:
 		(cs as CollisionShape3D).disabled = not active
 
 
-## Returns 12 precision-calibrated camera viewpoints covering the entire 120m Citadel V2 estate.
-## Every entry uses the `"target"` key.
+## Returns 12 zone-aware, occlusion-free audit camera viewpoints across all 5 Citadel V2 zones.
+## Every entry explicitly specifies `"zone"` and `"target"` so capture scripts activate only that zone.
 func get_audit_viewpoints() -> Array[Dictionary]:
-	var b302 := _resolve_anchor(["bldg_b_302", "room_302", "bldg_b_302_hearth"], Vector3(-21.0, 4.5, -14.0))
-	var b304 := _resolve_anchor(["bldg_b_304", "room_304", "bldg_b_304_cyan"], Vector3(-14.5, 4.5, -16.5))
-	var rotunda := _resolve_anchor(["rotunda_center", "rotunda_atrium", "atrium_center"], Vector3(0.0, 0.0, 0.0))
-	var cliff_ramp := _resolve_anchor(["diagonal_cliff_ramp", "cliff_ramp"], Vector3(-26.0, 2.0, 14.0))
-	var viaduct := _resolve_anchor(["curved_arc_viaduct", "arc_viaduct", "viaduct"], Vector3(0.0, 4.2, -26.0))
-	var broken_bridge := _resolve_anchor(["broken_jump_bridge", "broken_bridge", "jump_bridge"], Vector3(22.0, 6.0, -16.0))
-	var drawbridge := _resolve_anchor(["counterweight_drawbridge", "drawbridge", "iron_gate_shortcut"], Vector3(16.0, 4.5, 16.0))
-	var rooftop := _resolve_anchor(["rooftop_weaving_drop", "rooftop_line", "mansard_rooftop"], Vector3(-10.0, 11.0, 14.0))
-	var spiral_liftside := _resolve_anchor(["spiral_tower_liftside", "spiral_tower", "liftside_hub"], Vector3(28.0, 2.0, 4.0))
-	var pipe_maze := _resolve_anchor(["hollow_pipe_labyrinth", "pipe_labyrinth", "b1_pipes"], Vector3(4.0, -5.0, 8.0))
-	var city_center := _resolve_city_center(rotunda)
+	# Resolve optional zone/landmark anchors from build_result with clean calibrated fallbacks.
+	var ext_cliff := _resolve_anchor(["ext_cliff_trench", "cliff_trench", "sunken_rail_trench"], Vector3(-24.0, 2.0, 0.0))
+	var ext_viaduct := _resolve_anchor(["ext_curved_viaduct", "curved_arc_viaduct", "curved_viaduct"], Vector3(10.0, 6.0, 10.0))
+	var ext_jump := _resolve_anchor(["ext_jump_drawbridge", "broken_jump_bridge", "counterweight_drawbridge"], Vector3(4.0, 5.5, 14.0))
+	var ext_center := _resolve_city_center(Vector3.ZERO)
 
-	var b_yaw := _resolve_building_yaw("B", deg_to_rad(-18.0))
+	var cliff_rooms := _resolve_anchor(["cliff_302_304_hale", "cliff_302_304", "room_302_304", "zone_cliff_interior"], Vector3(0.0, 0.0, 0.0))
+	var cliff_rafters := _resolve_anchor(["cliff_rafters_lgap", "cliff_hall_rafters", "lgap_drop_well"], Vector3(0.0, 6.0, 8.0))
+
+	var rotunda_center := _resolve_anchor(["rotunda_pendulum_clock", "rotunda_center", "rotunda_atrium", "zone_rotunda_interior"], Vector3(0.0, 0.0, 0.0))
+	var rotunda_catwalk := _resolve_anchor(["rotunda_dining_catwalk", "rotunda_catwalk", "dining_terrace"], Vector3(-4.0, 8.5, 0.0))
+
+	var underworks_ext := _resolve_anchor(["underworks_dual_pipes", "underworks_center", "hollow_pipe_labyrinth", "zone_underworks"], Vector3(0.0, -6.0, 0.0))
+	var underworks_pipe := _resolve_anchor(["underworks_inside_pipe", "pipe_interior_tunnel", "hollow_pipe_interior"], Vector3(-14.0, -6.0, 0.0))
+
+	var tf_corridor := _resolve_anchor(["temporal_fold_corridor", "temporal_fold_origin", "zone_temporal_fold"], Vector3(0.0, 0.0, 0.0))
+	var tf_inverted := _resolve_anchor(["temporal_fold_inverted", "temporal_fold_hearth", "temporal_fold_altar"], Vector3(0.0, 0.0, -14.0))
 
 	var base_views: Array[Dictionary] = [
+		# --- Zone 1: zone_exterior (4 views) ---
 		{
-			"name": "v01_bldg_b_302_hearth",
-			"pos": b302 + _rot_y(Vector3(-2.1, 1.65, 2.3), b_yaw),
-			"target": b302 + _rot_y(Vector3(0.45, 1.05, -2.0), b_yaw),
-			"fov": 74.0,
+			"name": "v01_ext_cliff_trench",
+			"zone": "zone_exterior",
+			"pos": ext_cliff + Vector3(-18.0, 9.5, 22.0),
+			"target": ext_cliff + Vector3(12.0, -2.5, -2.0),
+			"fov": 68.0,
 			"cutaway": false,
-			"desc": "旋转 B 栋 302 暖砖壁炉套房",
+			"exterior": false,
+			"desc": "三层悬崖石阶、下沉双轨铁轨沟壑与真实石砌柱廊",
 		},
 		{
-			"name": "v02_bldg_b_304_cyan_hale",
-			"pos": b304 + _rot_y(Vector3(-1.75, 1.6, 2.4), b_yaw),
-			"target": b304 + _rot_y(Vector3(0.55, 1.25, -1.65), b_yaw),
-			"fov": 74.0,
+			"name": "v02_ext_curved_viaduct",
+			"zone": "zone_exterior",
+			"pos": ext_viaduct + Vector3(-22.0, 6.5, 18.0),
+			"target": ext_viaduct + Vector3(6.0, 0.5, -4.0),
+			"fov": 68.0,
 			"cutaway": false,
-			"desc": "旋转 B 栋 304 青焰室与霍铎",
+			"exterior": false,
+			"desc": "弯曲铸铁弧形高架桥与高空飞扶壁走道",
 		},
 		{
-			"name": "v03_rotunda_atrium_clock",
-			"pos": rotunda + Vector3(-9.5, 7.8, 9.8),
-			"target": rotunda + Vector3(0.0, 4.6, -1.5),
+			"name": "v03_ext_jump_drawbridge",
+			"zone": "zone_exterior",
+			"pos": ext_jump + Vector3(-12.0, 4.8, 12.0),
+			"target": ext_jump + Vector3(4.0, -0.5, -6.0),
+			"fov": 68.0,
+			"cutaway": false,
+			"exterior": false,
+			"desc": "规定断裂 2.0m 断桥跳台与配重吊桥捷径",
+		},
+		{
+			"name": "v04_ext_birdseye_120m",
+			"zone": "zone_exterior",
+			"pos": ext_center + Vector3(-62.0, 54.0, 68.0),
+			"target": ext_center + Vector3(0.0, 2.0, 0.0),
+			"fov": 48.0,
+			"cutaway": false,
+			"exterior": false,
+			"desc": "120m 纯室外立体阶梯街区全景鸟瞰",
+		},
+		# --- Zone 2: zone_cliff_interior (2 views) ---
+		{
+			"name": "v05_cliff_302_304_hale",
+			"zone": "zone_cliff_interior",
+			"pos": cliff_rooms + Vector3(-3.2, 2.1, 4.8),
+			"target": cliff_rooms + Vector3(1.4, 1.35, -1.8),
+			"fov": 72.0,
+			"cutaway": false,
+			"exterior": false,
+			"desc": "独立构景 302/304 暖冷双室与霍铎 6.5 头身",
+		},
+		{
+			"name": "v06_cliff_rafters_lgap",
+			"zone": "zone_cliff_interior",
+			"pos": cliff_rafters + Vector3(-6.5, 4.2, 7.5),
+			"target": cliff_rafters + Vector3(2.5, -1.2, -3.5),
+			"fov": 74.0,
+			"cutaway": false,
+			"exterior": false,
+			"desc": "双层大厅高空可行走木横梁、暗黑折跑梯与 L-Gap 跌落井",
+		},
+		# --- Zone 3: zone_rotunda_interior (2 views) ---
+		{
+			"name": "v07_rotunda_pendulum_clock",
+			"zone": "zone_rotunda_interior",
+			"pos": rotunda_center + Vector3(-7.8, 5.2, 9.2),
+			"target": rotunda_center + Vector3(0.0, 7.4, -2.0),
 			"fov": 76.0,
 			"cutaway": false,
-			"desc": "中央 12m 穹顶中庭、11m 傅科摆、奥赛金钟与高空横梁",
+			"exterior": false,
+			"desc": "18m 八角奥赛大穹顶、14m 傅科摆、大钟与三层环廊",
 		},
 		{
-			"name": "v04_diagonal_cliff_ramp",
-			"pos": cliff_ramp + Vector3(-11.5, 6.2, 13.5),
-			"target": cliff_ramp + Vector3(4.5, 2.4, -5.0),
-			"fov": 72.0,
-			"cutaway": false,
-			"desc": "非正交 25° 悬崖斜坡与旋转建筑群外立面",
-		},
-		{
-			"name": "v05_curved_arc_viaduct",
-			"pos": viaduct + Vector3(-15.0, 5.8, -11.5),
-			"target": viaduct + Vector3(3.5, 0.2, 2.5),
-			"fov": 72.0,
-			"cutaway": false,
-			"desc": "弯曲铸铁弧形高架桥跨越下沉铁轨沟壑",
-		},
-		{
-			"name": "v06_broken_jump_bridge",
-			"pos": broken_bridge + Vector3(-6.2, 2.6, 5.4),
-			"target": broken_bridge + Vector3(2.8, 0.4, -2.2),
-			"fov": 72.0,
-			"cutaway": false,
-			"desc": "规定断裂 2.0m 断桥跳台与警示灯",
-		},
-		{
-			"name": "v07_counterweight_drawbridge",
-			"pos": drawbridge + Vector3(-7.8, 4.4, 8.2),
-			"target": drawbridge + Vector3(1.5, 1.2, -2.5),
-			"fov": 72.0,
-			"cutaway": false,
-			"desc": "可开启配重吊桥与单向铁门捷径",
-		},
-		{
-			"name": "v08_rooftop_weaving_drop",
-			"pos": rooftop + Vector3(-9.2, 5.6, 10.4),
-			"target": rooftop + Vector3(3.2, -1.6, -4.8),
+			"name": "v08_rotunda_dining_catwalk",
+			"zone": "zone_rotunda_interior",
+			"pos": rotunda_catwalk + Vector3(8.5, 2.6, 7.5),
+			"target": rotunda_catwalk + Vector3(-8.0, -1.8, -2.5),
 			"fov": 74.0,
 			"cutaway": false,
-			"desc": "多栋曼萨德屋顶双线与单向下跳/踹下折梯",
+			"exterior": false,
+			"desc": "高空跨中庭检修铁栈道断口与西侧阶梯露台宴会厅",
 		},
+		# --- Zone 4: zone_underworks (2 views) ---
 		{
-			"name": "v09_spiral_tower_liftside",
-			"pos": spiral_liftside + Vector3(-7.2, 4.8, 7.6),
-			"target": spiral_liftside + Vector3(1.2, 2.6, -2.8),
+			"name": "v09_underworks_dual_pipes",
+			"zone": "zone_underworks",
+			"pos": underworks_ext + Vector3(-9.5, 2.2, 8.5),
+			"target": underworks_ext + Vector3(4.0, -2.6, -5.5),
 			"fov": 74.0,
 			"cutaway": false,
-			"desc": "螺旋石梯塔楼与东侧升降机安全枢纽",
+			"exterior": false,
+			"desc": "地下 Ø2.2m 双层并行空心粗管外景、青蓝边缘光与锅炉暖光",
 		},
 		{
-			"name": "v10_hollow_pipe_labyrinth",
-			"pos": pipe_maze + Vector3(-5.8, 1.85, 4.6),
-			"target": pipe_maze + Vector3(4.5, 0.9, -2.2),
+			"name": "v10_underworks_inside_pipe",
+			"zone": "zone_underworks",
+			"pos": underworks_pipe,
+			"target": underworks_pipe + Vector3(14.0, 0.0, 0.0),
+			"fov": 78.0,
+			"cutaway": false,
+			"exterior": false,
+			"desc": "钻入 Ø2.2m 空心八角管道内部穿行第一人称隧道视角",
+		},
+		# --- Zone 5: zone_temporal_fold (2 views) ---
+		{
+			"name": "v11_temporal_fold_corridor",
+			"zone": "zone_temporal_fold",
+			"pos": tf_corridor + Vector3(-1.2, 1.85, 11.5),
+			"target": tf_corridor + Vector3(1.5, 2.4, -4.0),
 			"fov": 76.0,
 			"cutaway": false,
-			"desc": "地下 Ø2.2m 内外双模态空心管网与青蓝冷光",
+			"exterior": false,
+			"desc": "时空重叠回廊：1900 旅馆主廊被 22° 偏转走廊与青蓝巨管斜切穿插",
 		},
 		{
-			"name": "v11_birdseye_exterior_120m",
-			"pos": city_center + Vector3(-68.0, 56.0, 74.0),
-			"target": city_center + Vector3(0.0, 2.5, 0.0),
-			"fov": 50.0,
+			"name": "v12_temporal_fold_inverted",
+			"zone": "zone_temporal_fold",
+			"pos": tf_inverted + Vector3(-3.8, 3.2, 10.5),
+			"target": tf_inverted + Vector3(0.5, 2.6, -8.0),
+			"fov": 76.0,
 			"cutaway": false,
-			"exterior_night": true,
-			"desc": "120m 全城室外全景（深靛蓝夜空）",
-		},
-		{
-			"name": "v12_birdseye_cutaway_120m",
-			"pos": city_center + Vector3(-64.0, 58.0, 70.0),
-			"target": city_center + Vector3(0.0, 1.0, 0.0),
-			"fov": 50.0,
-			"cutaway": true,
-			"exterior_night": false,
-			"desc": "120m 全城剖面图（掀开屋顶露室内与地下空心管网）",
+			"exterior": false,
+			"desc": "倒置镜像 1900 天花走廊、悬浮断裂石阶跳台与 3200K 锚点壁炉圣坛",
 		},
 	]
 
-	# Allow CitadelV2Builder to provide exact geometry-calibrated overrides by viewpoint name.
-	var builder_vps: Variant = build_result.get("viewpoints", {})
+	# Allow CitadelV2Builder or zone builders to supply exact geometry-calibrated overrides by viewpoint name.
+	var builder_vps: Variant = build_result.get("viewpoints", build_result.get("audit_viewpoints", {}))
 	if builder_vps is Dictionary and not (builder_vps as Dictionary).is_empty():
 		var bv_dict: Dictionary = builder_vps
 		for vp in base_views:
@@ -577,12 +631,18 @@ func _merge_viewpoint_override(dst: Dictionary, src: Dictionary) -> void:
 		dst["target"] = src["look_at"]
 	if src.has("fov"):
 		dst["fov"] = float(src["fov"])
+	if src.has("zone") and not str(src["zone"]).is_empty():
+		dst["zone"] = str(src["zone"])
+	if src.has("desc") and not str(src["desc"]).is_empty():
+		dst["desc"] = str(src["desc"])
 
 
 func _resolve_anchor(keys: Array[String], fallback: Vector3) -> Vector3:
 	var sources: Array = []
 	if build_result.get("anchors") is Dictionary:
 		sources.append(build_result["anchors"])
+	if build_result.get("zone_anchors") is Dictionary:
+		sources.append(build_result["zone_anchors"])
 	var graph: Variant = build_result.get("graph", {})
 	if graph is Dictionary:
 		var g: Dictionary = graph

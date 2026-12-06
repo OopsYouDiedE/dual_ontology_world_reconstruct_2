@@ -60,6 +60,7 @@ func _wait_frames(n: int) -> void:
 
 func _normalize_viewpoint(raw: Variant, idx: int, fallback: Dictionary) -> Dictionary:
 	var vp: Dictionary = fallback.duplicate()
+	vp["zone"] = String(fallback.get("zone", "")) if fallback.get("zone", "") != null else ""
 	if not (raw is Dictionary):
 		return vp
 	var d: Dictionary = raw
@@ -92,6 +93,9 @@ func _normalize_viewpoint(raw: Variant, idx: int, fallback: Dictionary) -> Dicti
 		vp["desc"] = String(d["description"])
 	elif d.has("label"):
 		vp["desc"] = String(d["label"])
+
+	if d.has("zone"):
+		vp["zone"] = String(d["zone"]) if d["zone"] != null else ""
 
 	var view_name_lower := String(vp["name"]).to_lower()
 	if d.has("cutaway"):
@@ -136,6 +140,10 @@ func _capture_view(cam: Camera3D, vp: Dictionary, lvl: Node) -> void:
 	var desc: String = String(vp.get("desc", ""))
 	var is_cutaway: bool = bool(vp.get("cutaway", false))
 	var is_exterior: bool = bool(vp.get("exterior", false)) or view_name_lower.contains("exterior")
+
+	if String(vp.get("zone", "")) != "" and lvl.has_method("activate_audit_zone"):
+		lvl.call("activate_audit_zone", String(vp["zone"]))
+		await _wait_frames(4)
 
 	var mode_changed := false
 	if lvl.has_method("set_birdseye_cutaway_mode"):

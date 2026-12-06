@@ -1,7 +1,16 @@
 extends RefCounted
 class_name Opening15mRuleSim
-## Deterministic 1900 World-OS rule simulation for the 15-minute modular opening level.
+## Deterministic 1900 World-OS rule simulation for the compact 14-room 15-minute opening level.
 ## Compiles and queries AcademyRuleBook.engine() (38 rules, strictly <= 3 concurrent rules per room).
+##
+## Features a genuine 2-Round Cross-Wing 1900 Relay Loop:
+##   Round 1: 302 Notice -> 304 Stop Hale/Page/Cyan Lamp -> 302 Anchor -> North Corridor (S-01 + P-04)
+##            -> Pendulum Atrium (T-01 Watch Calibration) -> West Dining (U-02 + C-03 + Copper Valve Key & Seal #1)
+##            -> East Archive (S-02 + I-05 + I-02 + Seal #2 & Dispatch Slip).
+##   Round 2: Re-sync Pendulum Master Relay (T-01) -> Return North through North Corridor (S-01 + P-04)
+##            to shut off 304 Main Copper Valve & verify Room 302 Anchor / Signed Guest Key (S-02 + C-01)
+##            -> Return to Atrium -> South Crossing (Lossless Waiting Concourse or Lossy Revolving Lift)
+##            -> Clocktower Desk (S-06 + B-01 + C-01) -> Platform Exit (I-01 + T-01 final gate).
 
 const RuleBook := preload("res://gameplay/rulebook/AcademyRuleBook.gd")
 const Rooms := preload("res://levels/opening_15m/Opening15mRooms.gd")
@@ -25,7 +34,7 @@ var sanity := 100.0
 var causal_deficit := 0
 var copper_coins := 3
 var bandages := 2
-var damp_cloth_uses := 4
+var damp_cloth_uses := 6
 var has_watch := false
 var has_notebook := true
 var has_304_page := false
@@ -34,8 +43,11 @@ var carrying_boot := false
 var riding_cart := false
 var reading_paper := false
 var holding_pipe := false
+var has_copper_valve_key := false
+var has_dispatch_slip := false
+var has_signed_guest_key := false
 
-# Progress milestones
+# Round 1 progress milestones
 var anchored_302 := false
 var hale_persuaded := false
 var hale_injured := false
@@ -49,9 +61,16 @@ var code_transcribed := false
 var antimeme_opened := false
 var telegraph_sent := false
 var seal_2_archive := false
+var watch_calibrated := false
+
+# Round 2 progress milestones
+var relay_synced := false
+var valve_304_shut := false
+var room302_verified := false
+var gas_main_sealed := false
+var telegraph_confirmed := false
 var tally_waiting := false
 var used_lift_shortcut := false
-var watch_calibrated := false
 var symmetry_broken := false
 var ledger_signed := false
 var checkout_done := false
@@ -59,9 +78,11 @@ var checkout_done := false
 # Spatial & clock trackers
 var current_room := "room_302"
 var corridor_steps := 0.0
-var _last_pos := Vector3(0.0, 0.0, -166.0)
+var _last_pos := Vector3(0.0, 0.05, -48.0)
 var _in_lift_time := 0.0
 var _cyan_exposure := 0.0
+var _cyan_suppressed_until := 0.0
+var _s03_exposure := 0.0
 var _r304_time := 0.0
 
 # Seeded clock phases & anomaly schedules
@@ -72,15 +93,15 @@ var gate_exit_offset := 0.0
 var chime_phase := 0.0
 var shift_phase := 0.0
 var cold_severity := 1.0
-var nc_flare_1_period := 58.0
-var nc_flare_2_period := 64.0
-var wait_flare_period := 62.0
+var nc_flare_1_period := 44.0
+var nc_flare_2_period := 48.0
+var wait_flare_period := 46.0
 var active_strangers: Array[String] = []
 var active_d03_voice := false
 var _d03_timer := 0.0
 var _i04_exposure := 0.0
 
-# Ongoing physical action lock (realistic 1900 interaction duration)
+# Ongoing physical action lock (crisp 1900 interaction duration)
 var busy_action := ""
 var busy_timer := 0.0
 var busy_target_id := ""
@@ -91,6 +112,7 @@ var events_count := {
 	"p04_handled": 0, "s01_resets": 0, "t01_waits": 0, "t02_waits": 0,
 	"i04_sidesteps": 0, "u02_fixed": 0, "c03_cart": 0, "i02_telegraph": 0,
 	"s05_lift": 0, "route_replans": 0, "wrong_warps": 0,
+	"round2_sync": 0, "round2_key_check": 0,
 }
 
 func setup(p_seed: int) -> void:
@@ -98,23 +120,23 @@ func setup(p_seed: int) -> void:
 	rng.seed = (p_seed * 104729 + 1900) & 0x7fffffff
 	rule_engine = RuleBook.engine()
 
-	pendulum_phase = rng.randf_range(0.0, 21.0)
-	gate_west_offset = rng.randf_range(0.0, 21.0)
-	gate_east_offset = fmod(gate_west_offset + rng.randf_range(7.0, 14.0), 21.0)
-	gate_exit_offset = rng.randf_range(0.0, 21.0)
-	chime_phase = rng.randf_range(20.0, 140.0)
-	shift_phase = rng.randf_range(70.0, 210.0)
-	cold_severity = rng.randf_range(0.75, 1.28)
-	nc_flare_1_period = rng.randf_range(46.0, 72.0)
-	nc_flare_2_period = rng.randf_range(50.0, 78.0)
-	wait_flare_period = rng.randf_range(48.0, 74.0)
+	pendulum_phase = rng.randf_range(0.0, 24.0)
+	gate_west_offset = rng.randf_range(0.0, 24.0)
+	gate_east_offset = fmod(gate_west_offset + rng.randf_range(8.0, 16.0), 24.0)
+	gate_exit_offset = rng.randf_range(0.0, 24.0)
+	chime_phase = rng.randf_range(20.0, 130.0)
+	shift_phase = rng.randf_range(40.0, 120.0)
+	cold_severity = rng.randf_range(0.80, 1.32)
+	nc_flare_1_period = rng.randf_range(36.0, 54.0)
+	nc_flare_2_period = rng.randf_range(40.0, 58.0)
+	wait_flare_period = rng.randf_range(38.0, 56.0)
 
 	active_strangers.clear()
 	active_strangers.append("stranger_w1")
 	active_strangers.append("stranger_e1")
-	if rng.randf() < 0.65:
+	if rng.randf() < 0.70:
 		active_strangers.append("stranger_w2")
-	if rng.randf() < 0.55:
+	if rng.randf() < 0.60:
 		active_strangers.append("stranger_e2")
 
 func add_loss(reason: String) -> void:
@@ -124,11 +146,17 @@ func add_loss(reason: String) -> void:
 func has_loss() -> bool:
 	return not loss_reasons.is_empty()
 
+func is_round_1_complete() -> bool:
+	return watch_calibrated and seal_1_dining and seal_2_archive and telegraph_sent
+
+func has_exit_clearance() -> bool:
+	return is_round_1_complete() and relay_synced and room302_verified and gas_main_sealed and telegraph_confirmed and (tally_waiting or used_lift_shortcut) and symmetry_broken and checkout_done and ledger_signed
+
 func t01_cycle_pos(offset: float = 0.0) -> float:
-	return fmod(sim_time + pendulum_phase + offset, 21.0)
+	return fmod(sim_time + pendulum_phase + offset, 24.0)
 
 func is_double_tick(offset: float = 0.0) -> bool:
-	return t01_cycle_pos(offset) >= 17.5
+	return t01_cycle_pos(offset) >= 20.0
 
 func is_gate_phase_open(gate_id: String) -> bool:
 	var off := gate_west_offset
@@ -139,27 +167,29 @@ func is_gate_phase_open(gate_id: String) -> bool:
 	return t01_cycle_pos(off) < 10.5
 
 func is_chime_imminent() -> bool:
-	return fmod(sim_time + chime_phase, 180.0) >= 165.0
+	return fmod(sim_time + chime_phase, 150.0) >= 136.0
 
 func is_hourly_shift_warning() -> bool:
-	var s := fmod(sim_time + shift_phase, 240.0)
-	return s >= 224.0 and s < 234.0
+	var s := fmod(sim_time + shift_phase, 160.0)
+	return s >= 144.0 and s < 152.0
 
 func is_hourly_shift_active() -> bool:
-	return fmod(sim_time + shift_phase, 240.0) >= 234.0
+	return fmod(sim_time + shift_phase, 160.0) >= 152.0
 
 func is_telegraph_blank_dots() -> bool:
-	return fmod(sim_time + chime_phase * 0.7, 50.0) >= 40.0
+	return fmod(sim_time + chime_phase * 0.7, 44.0) >= 34.0
 
 func is_lamp_cyan(lamp_id: String) -> bool:
+	if sim_time < _cyan_suppressed_until:
+		return false
 	if lamp_id == "lamp_304":
 		return not room304_cleared
 	if lamp_id == "lamp_nc_1":
-		return fmod(sim_time + pendulum_phase * 1.7, nc_flare_1_period) < 12.0
+		return fmod(sim_time + pendulum_phase * 1.7, nc_flare_1_period) < 10.0
 	if lamp_id == "lamp_nc_2":
-		return fmod(sim_time + pendulum_phase * 2.3, nc_flare_2_period) < 12.0
+		return fmod(sim_time + pendulum_phase * 2.3, nc_flare_2_period) < 10.0
 	if lamp_id == "lamp_wait_w":
-		return fmod(sim_time + pendulum_phase * 1.3, wait_flare_period) < 12.0
+		return fmod(sim_time + pendulum_phase * 1.3, wait_flare_period) < 10.0
 	return false
 
 func _fail(reason: String) -> void:
@@ -211,7 +241,7 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 	if current_room != prev_room:
 		_on_room_changed(prev_room, current_room, player_pos)
 
-	# 3. Room 304 Hale P-04 telegraph (>= 4.0s window!)
+	# 3. Room 304 Hale P-04 telegraph (>= 4.0s window)
 	if current_room == "room_304":
 		_r304_time += delta
 	if current_room == "room_304" and not room304_cleared and not hale_persuaded:
@@ -220,12 +250,12 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 			hale_telegraph_t = 0.0
 		if busy_action != "stop_hale":
 			hale_telegraph_t += delta
-		if hale_telegraph_t >= 11.5:
+		if hale_telegraph_t >= 9.0:
 			hale_telegraph_active = false
 			room304_cleared = true
 			hale_injured = true
 			add_loss("hale_injured")
-			hp -= 42.0
+			hp -= 44.0
 			add_loss("hp_damage")
 			if hp <= 0.0:
 				_fail("p04_critical_blast")
@@ -234,47 +264,47 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 	# 4. P-02 Discrete Warm Tiles vs. Cold Drafts
 	var on_warm := _is_on_warm_tile(player_pos)
 	if on_warm:
-		warmth = minf(100.0, warmth + 20.0 * delta)
+		warmth = minf(100.0, warmth + 16.0 * delta)
 	else:
-		var drain := 0.17 * cold_severity
+		var drain := 0.22 * cold_severity
 		if current_room == "north_corridor":
+			drain = 0.50 * cold_severity
+		elif current_room == "dining_salon" or current_room == "service_pantry":
 			drain = 0.34 * cold_severity
-		elif current_room == "dining_salon":
-			drain = 0.24 * cold_severity
 		elif current_room == "waiting_concourse":
-			drain = 0.20 * cold_severity
+			drain = 0.30 * cold_severity
 		warmth -= drain * delta
 		if warmth <= 0.0:
 			_fail("p02_hypothermia")
 			return
 
-	# 5. S-01 Corridor Coordinate Drift
+	# 5. S-01 Corridor Coordinate Drift (calibrated for compact 32m north_corridor)
 	if current_room == "north_corridor":
-		if absf(player_pos.x) > 4.0:
+		if absf(player_pos.x) > 3.2:
 			corridor_steps = 0.0
 		else:
-			corridor_steps += moved * 1.25
-		if corridor_steps >= 245.0:
+			corridor_steps += moved * 2.0
+		if corridor_steps >= 115.0:
 			_fail("s01_coord_tear")
 			return
-	elif current_room in ["alcove_a", "alcove_b", "alcove_c"]:
-		if corridor_steps > 10.0:
+	elif current_room in ["alcove_a", "alcove_b"]:
+		if corridor_steps > 8.0:
 			events_count["s01_resets"] += 1
 		corridor_steps = 0.0
 
-	# 6. P-04 Cyan Gas Flame proximity hazard (with 2.5s visual warning grace)
+	# 6. P-04 Cyan Gas Flame proximity hazard (with 2.2s visual warning grace)
 	var exposed_cyan := false
 	for lid in ["lamp_304", "lamp_nc_1", "lamp_nc_2", "lamp_wait_w"]:
 		if is_lamp_cyan(lid) and vision_nodes.has(lid):
-			if lid == "lamp_304" and (_r304_time < 42.0 or busy_action in ["stop_hale", "read_304_page", "damp_and_pipe"]):
+			if lid == "lamp_304" and (_r304_time < 22.0 or busy_action in ["stop_hale", "read_304_page", "damp_and_pipe"]):
 				continue
 			var lpos: Vector3 = vision_nodes[lid].global_position
 			var d := Vector2(player_pos.x - lpos.x, player_pos.z - lpos.z).length()
-			if d < 6.2 and not holding_pipe and busy_action != "damp_and_pipe":
+			if d < 4.8 and not holding_pipe and busy_action != "damp_and_pipe":
 				exposed_cyan = true
 				_cyan_exposure += delta
-				if _cyan_exposure > 2.6:
-					var pen := (14.0 if player_speed > 2.6 else 6.0) * delta
+				if _cyan_exposure > 5.5:
+					var pen := (16.0 if player_speed > 2.5 else 7.5) * delta
 					hp -= pen
 					add_loss("hp_damage")
 					if hp <= 0.0:
@@ -283,10 +313,10 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 	if not exposed_cyan:
 		_cyan_exposure = maxf(0.0, _cyan_exposure - delta * 2.0)
 
-	# 7. C-03 Literal Marble Sign in Dining Salon (x in -74..-56)
-	if current_room == "dining_salon" and player_pos.x < -56.0 and player_pos.x > -86.0:
+	# 7. C-03 Literal Marble Strip in Dining Salon (x in -42..-34)
+	if current_room == "dining_salon" and player_pos.x <= -34.0 and player_pos.x >= -42.0:
 		if not riding_cart:
-			hp -= 7.8 * delta
+			hp -= 4.2 * delta
 			add_loss("c03_literal_penalty")
 			if hp <= 0.0:
 				_fail("c03_literal_penalty")
@@ -294,7 +324,7 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 
 	# 8. U-02 Displaced Boot corruption in Dining Salon
 	if current_room == "dining_salon" and not boot_returned:
-		sanity -= 0.45 * delta
+		sanity -= 0.55 * delta
 		if sanity <= 0.0:
 			_fail("u02_corruption")
 			return
@@ -302,38 +332,45 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 	# 9. I-04 Strangers & D-03 Voice in Waiting Concourse
 	if current_room == "waiting_concourse":
 		_d03_timer += delta
-		active_d03_voice = fmod(_d03_timer, 34.0) > 26.0
+		active_d03_voice = fmod(_d03_timer, 30.0) > 23.0
 		for sid in active_strangers:
 			if vision_nodes.has(sid):
 				var spos: Vector3 = vision_nodes[sid].global_position
 				var d := Vector2(player_pos.x - spos.x, player_pos.z - spos.z).length()
-				if d < 12.0:
+				if d < 8.5:
 					if not reading_paper or player_speed > 1.85:
 						_i04_exposure += delta
-						if _i04_exposure > 2.2:
-							sanity -= (15.0 if player_speed > 2.4 else 8.5) * delta
+						if _i04_exposure > 3.0:
+							sanity -= (16.0 if player_speed > 2.3 else 9.5) * delta
 							add_loss("sanity_damage")
 							if sanity <= 0.0:
 								_fail("i04_resonance_erosion")
 								return
 	else:
 		active_d03_voice = false
+		_i04_exposure = maxf(0.0, _i04_exposure - delta * 2.0)
 
-	# 10. S-03 Hourly Shift in Pendulum Atrium
+	# 10. S-03 Hourly Shift in Pendulum Atrium (fixed_point_s03 at 0, 0.05, 2)
 	if current_room == "pendulum_atrium" and is_hourly_shift_active():
-		var pin_dist := Vector2(player_pos.x, player_pos.z - 16.0).length()
-		if pin_dist > 3.6:
-			hp -= 12.0 * delta
-			add_loss("hp_damage")
-			if hp <= 0.0:
-				_fail("s03_wall_crush")
-				return
+		var pin_dist := Vector2(player_pos.x, player_pos.z - 2.0).length()
+		if pin_dist > 3.2:
+			_s03_exposure += delta
+			if _s03_exposure > 4.5:
+				hp -= 8.0 * delta
+				add_loss("hp_damage")
+				if hp <= 0.0:
+					_fail("s03_wall_crush")
+					return
+		else:
+			_s03_exposure = 0.0
+	else:
+		_s03_exposure = 0.0
 
 	# 11. S-05 Revolving Lift transitional linger check
 	if current_room == "revolving_lift":
 		_in_lift_time += delta
-		if _in_lift_time > 30.0:
-			hp -= 7.0 * delta
+		if _in_lift_time > 18.0:
+			hp -= 7.5 * delta
 			add_loss("s05_lift_displacement")
 			if hp <= 0.0:
 				_fail("s05_displacement_fatal")
@@ -346,10 +383,9 @@ func step(delta: float, player_pos: Vector3, player_speed: float, vision_nodes: 
 		_fail("b01_hubris_liquidation")
 		return
 
-	# 13. Platform Exit Victory Check (z >= 145.0 in platform_exit)
-	if current_room == "platform_exit" and player_pos.z >= 145.0:
-		var has_clearance := watch_calibrated and seal_1_dining and seal_2_archive and telegraph_sent and (tally_waiting or used_lift_shortcut) and symmetry_broken and checkout_done and ledger_signed
-		if has_clearance:
+	# 13. Platform Exit Victory Check (exit_threshold at 0, 0.2, 73 in platform_exit)
+	if current_room == "platform_exit" and player_pos.z >= 71.5:
+		if has_exit_clearance():
 			if is_double_tick(gate_exit_offset):
 				causal_deficit += 2
 				add_loss("b01_causal_deficit")
@@ -367,17 +403,17 @@ func _on_room_changed(prev_r: String, next_r: String, _pos: Vector3) -> void:
 	if prev_r == "room_302" and next_r == "north_corridor" and not anchored_302:
 		add_loss("s02_gc_purge")
 		bandages = maxi(0, bandages - 1)
-	if prev_r == "archive_vault" and next_r == "pendulum_atrium" and not anchored_archive:
+	if prev_r == "archive_antechamber" and next_r == "pendulum_atrium" and not anchored_archive:
 		add_loss("s02_gc_purge")
 		causal_deficit += 1
 		add_loss("b01_causal_deficit")
 
-	if prev_r == "pendulum_atrium" and next_r == "dining_salon":
+	if prev_r == "pendulum_atrium" and next_r == "dining_vestibule":
 		if is_double_tick(gate_west_offset):
 			causal_deficit += 1
 			add_loss("b01_causal_deficit")
 			events_count["wrong_warps"] += 1
-	elif prev_r == "pendulum_atrium" and next_r == "archive_vault":
+	elif prev_r == "pendulum_atrium" and next_r == "archive_antechamber":
 		if is_double_tick(gate_east_offset):
 			causal_deficit += 1
 			add_loss("b01_causal_deficit")
@@ -387,12 +423,13 @@ func _on_room_changed(prev_r: String, next_r: String, _pos: Vector3) -> void:
 		used_lift_shortcut = true
 		events_count["s05_lift"] += 1
 		causal_deficit += 1
-		hp -= 12.0
+		hp -= 14.0
 		copper_coins = maxi(0, copper_coins - 1)
 		add_loss("s05_lift_displacement")
 		add_loss("b01_causal_deficit")
 
-	if prev_r == "dining_salon" and next_r != "dining_salon":
+	# Keep cart active across dining_salon <-> service_pantry so return trip across marble strip is safe
+	if not (next_r in ["dining_salon", "service_pantry"]):
 		riding_cart = false
 
 func _complete_action(action_id: String, _target_id: String) -> void:
@@ -408,6 +445,8 @@ func _complete_action(action_id: String, _target_id: String) -> void:
 		"damp_and_pipe":
 			damp_cloth_uses = maxi(0, damp_cloth_uses - 1)
 			events_count["p04_handled"] += 1
+			_cyan_suppressed_until = sim_time + 22.0
+			_cyan_exposure = 0.0
 			if current_room == "room_304":
 				room304_cleared = true
 				hale_persuaded = true
@@ -427,6 +466,7 @@ func _complete_action(action_id: String, _target_id: String) -> void:
 		"collect_seal_1":
 			if boot_returned:
 				seal_1_dining = true
+				has_copper_valve_key = true
 		"anchor_archive":
 			anchored_archive = true
 			copper_coins = maxi(0, copper_coins - 1)
@@ -437,8 +477,8 @@ func _complete_action(action_id: String, _target_id: String) -> void:
 				antimeme_opened = true
 		"copy_telegraph":
 			if is_telegraph_blank_dots():
-				# I-02 compromised exchange overload!
-				hp -= 25.0
+				# I-02 compromised exchange overload
+				hp -= 26.0
 				add_loss("i02_grid_overload")
 				if hp <= 0.0:
 					_fail("i02_grid_overload")
@@ -448,20 +488,55 @@ func _complete_action(action_id: String, _target_id: String) -> void:
 		"collect_seal_2":
 			if antimeme_opened:
 				seal_2_archive = true
-		"collect_tally":
-			tally_waiting = true
+				has_dispatch_slip = true
 		"calibrate_watch":
 			if is_double_tick(0.0):
 				causal_deficit += 1
 				add_loss("b01_causal_deficit")
 			else:
 				watch_calibrated = true
+		"sync_pendulum_relay":
+			if is_double_tick(0.0):
+				causal_deficit += 1
+				add_loss("b01_causal_deficit")
+			elif is_round_1_complete():
+				relay_synced = true
+				events_count["round2_sync"] += 1
+		"shutoff_304_valve":
+			if has_copper_valve_key:
+				valve_304_shut = true
+				events_count["p04_handled"] += 1
+			_cyan_suppressed_until = sim_time + 22.0
+			_cyan_exposure = 0.0
+		"verify_302_key":
+			if relay_synced:
+				room302_verified = true
+				has_signed_guest_key = true
+				events_count["round2_key_check"] += 1
+				if not anchored_302:
+					# Luggage was purged by S-02 GC; player incurs causal deficit retrieving backup key
+					causal_deficit += 1
+					add_loss("s02_gc_purge")
+		"collect_tally":
+			tally_waiting = true
 		"break_symmetry":
 			symmetry_broken = true
 		"sign_ledger":
 			ledger_signed = true
+		"seal_gas_main":
+			gas_main_sealed = true
+		"confirm_telegraph":
+			if is_telegraph_blank_dots():
+				hp -= 18.0
+				add_loss("i02_grid_overload")
+				if hp <= 0.0:
+					_fail("i02_grid_overload")
+			else:
+				telegraph_confirmed = true
+				events_count["i02_telegraph"] += 1
 		"ring_checkout":
-			checkout_done = true
+			if room302_verified:
+				checkout_done = true
 		"balance_scale":
 			if causal_deficit > 0:
 				causal_deficit = maxi(0, causal_deficit - 2)
@@ -478,27 +553,42 @@ func _complete_action(action_id: String, _target_id: String) -> void:
 
 func _is_on_warm_tile(pos: Vector3) -> bool:
 	var p := Vector2(pos.x, pos.z)
-	if p.distance_to(Vector2(0.0, -166.0)) < 3.6: return true
-	if p.distance_to(Vector2(-9.5, -119.0)) < 2.9: return true
-	if p.distance_to(Vector2(9.5, -75.0)) < 2.9: return true
-	if p.distance_to(Vector2(-9.5, -31.0)) < 2.9: return true
-	if p.distance_to(Vector2(0.0, 8.0)) < 3.2: return true
-	if p.distance_to(Vector2(-92.0, 22.0)) < 3.4: return true
-	if p.distance_to(Vector2(36.0, 22.0)) < 3.2: return true
-	if p.distance_to(Vector2(-52.0, 58.0)) < 3.2: return true
-	if p.distance_to(Vector2(-12.0, 102.0)) < 3.2: return true
+	if p.distance_to(Vector2(0.0, -48.0)) < 2.8: return true     # hearth_302
+	if p.distance_to(Vector2(-7.5, -31.0)) < 2.5: return true    # hearth_alca
+	if p.distance_to(Vector2(7.5, -19.0)) < 2.5: return true     # hearth_alcb
+	if p.distance_to(Vector2(0.0, -5.0)) < 2.8: return true      # hearth_atrium
+	if p.distance_to(Vector2(-41.0, 7.0)) < 2.8: return true     # hearth_dining
+	if p.distance_to(Vector2(19.0, 6.0)) < 2.8: return true      # hearth_archive
+	if p.distance_to(Vector2(-26.0, 28.0)) < 2.8: return true    # hearth_wait_w
+	if p.distance_to(Vector2(-9.0, 50.0)) < 2.8: return true     # hearth_desk
 	return false
 
 func _sync_vision_markers(vision_nodes: Dictionary) -> void:
 	_set_vm(vision_nodes, "notice_302", "read" if read_notice else "unread")
-	_set_vm(vision_nodes, "anchor_desk_302", "anchored" if anchored_302 else "unanchored")
+	var desk302_state := "unanchored"
+	if anchored_302:
+		if room302_verified:
+			desk302_state = "verified_key"
+		elif relay_synced:
+			desk302_state = "needs_key_verify"
+		else:
+			desk302_state = "anchored"
+	_set_vm(vision_nodes, "anchor_desk_302", desk302_state)
 	_set_vm(vision_nodes, "page_304", "read" if has_304_page else "unread")
 	_set_vm(vision_nodes, "lamp_304", "cyan" if is_lamp_cyan("lamp_304") else "normal")
+	_set_vm(vision_nodes, "pipe_304", "shutoff" if valve_304_shut else ("valve_key_ready" if (has_copper_valve_key and relay_synced) else "active"))
 	_set_vm(vision_nodes, "hale_actor", "persuaded" if hale_persuaded else ("telegraph_valve" if hale_telegraph_active else "waiting"))
 	_set_vm(vision_nodes, "lamp_nc_1", "cyan" if is_lamp_cyan("lamp_nc_1") else "normal")
 	_set_vm(vision_nodes, "lamp_nc_2", "cyan" if is_lamp_cyan("lamp_nc_2") else "normal")
-	_set_vm(vision_nodes, "wallpaper_nc", "jittering" if corridor_steps >= 100.0 else "steady")
-	_set_vm(vision_nodes, "pendulum_bob", "double_tick" if is_double_tick(0.0) else "safe")
+	_set_vm(vision_nodes, "wallpaper_nc", "jittering" if corridor_steps >= 28.0 else "steady")
+
+	var pend_state := "safe"
+	if is_double_tick(0.0):
+		pend_state = "double_tick"
+	elif is_round_1_complete() and not relay_synced:
+		pend_state = "needs_resync"
+	_set_vm(vision_nodes, "pendulum_bob", pend_state)
+
 	_set_vm(vision_nodes, "fixed_point_s03", "shift_active" if (is_hourly_shift_warning() or is_hourly_shift_active()) else "idle")
 	_set_vm(vision_nodes, "gate_west_sign", "double_tick" if is_double_tick(gate_west_offset) else ("open" if is_gate_phase_open("west") else "phase_locked"))
 	_set_vm(vision_nodes, "gate_east_sign", "double_tick" if is_double_tick(gate_east_offset) else ("open" if is_gate_phase_open("east") else "phase_locked"))
@@ -517,11 +607,11 @@ func _sync_vision_markers(vision_nodes: Dictionary) -> void:
 	_set_vm(vision_nodes, "tally_station", "collected" if tally_waiting else "available")
 	_set_vm(vision_nodes, "east_candlestick", "broken" if symmetry_broken else "symmetric")
 	_set_vm(vision_nodes, "passenger_ledger", "signed" if ledger_signed else "unsigned")
-	_set_vm(vision_nodes, "checkout_bell", "done" if checkout_done else "pending")
+	_set_vm(vision_nodes, "checkout_bell", "done" if checkout_done else ("ready" if room302_verified else "pending"))
 	_set_vm(vision_nodes, "causal_scale", "high_deficit" if causal_deficit >= 2 else "balanced")
-	var exit_ready := watch_calibrated and seal_1_dining and seal_2_archive and telegraph_sent and (tally_waiting or used_lift_shortcut) and symmetry_broken and checkout_done and ledger_signed
+
 	var exit_state := "locked"
-	if exit_ready:
+	if has_exit_clearance():
 		exit_state = "double_tick" if is_double_tick(gate_exit_offset) else ("open" if is_gate_phase_open("exit") else "phase_locked")
 	_set_vm(vision_nodes, "gate_exit_sign", exit_state)
 

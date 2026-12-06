@@ -3,7 +3,7 @@ extends SceneTree
 ## Usage:
 ##   godot --headless --path . -s res://tools/playtest/opening_15m_run.gd -- --seed=101 --speed=20
 
-const LevelScript := preload("res://levels/opening_15m/Opening15mLevel.gd")
+const ScenePath := "res://levels/opening_15m/opening_15m_structure.tscn"
 const PilotScript := preload("res://tools/playtest/Opening15mPilot.gd")
 
 var run_seed := 101
@@ -22,9 +22,10 @@ func _run() -> void:
 	Engine.max_physics_steps_per_frame = 12
 	Engine.time_scale = time_scale
 
-	var lvl := LevelScript.new()
+	var structure := (load(ScenePath) as PackedScene).instantiate()
+	var lvl = structure.get_node("Level")
 	lvl.run_seed = run_seed
-	root.add_child(lvl)
+	root.add_child(structure)
 	await physics_frame
 	await physics_frame
 
@@ -58,8 +59,10 @@ func _run() -> void:
 		"phase": pilot._plan_phase,
 		"room": sim.current_room,
 		"south_route": pilot._chosen_south_route,
+		"spiral": pilot._use_spiral,
+		"russell": pilot._use_russell,
 	}
 	print("RUN_JSON " + JSON.stringify(result))
-	lvl.queue_free()
+	structure.queue_free()
 	await process_frame
 	quit(0)

@@ -9,6 +9,8 @@ class_name Opening15mPilot
 ##
 ## Actuation: Real Input actions (move_up/down/left/right, rogue_sprint) + player.orbit_by() + level.try_player_interact().
 
+const Layout := preload("res://levels/opening_15m/Opening15mLayout.gd")
+
 var level  # Opening15mLevel
 var player: CharacterBody3D
 var rng := RandomNumberGenerator.new()
@@ -37,6 +39,11 @@ var _alcove_a_done := false
 var _alcove_b_done := false
 var _alcove_c_done := false
 var _last_cyan_handled_t := -99.0
+var _use_spiral := false
+var _use_russell := false
+var _south_pick := "waiting_west"
+var _path_key := ""
+var _path_i := 0
 
 func setup(p_level, p_seed: int) -> void:
 	level = p_level
@@ -47,6 +54,14 @@ func setup(p_level, p_seed: int) -> void:
 	reaction_delay = rng.randf_range(0.20, 1.35)
 	_last_prog_pos = player.global_position
 	_first_wing = "dining" if rng.randf() < 0.5 else "archive"
+	# Route persona: the bold take the high-level rule shortcuts (each costs causal deficit).
+	_use_spiral = rng.randf() < clampf(0.2 + boldness * 0.6, 0.0, 0.9)
+	_use_russell = rng.randf() < clampf(0.1 + boldness * 0.6, 0.0, 0.85)
+	var roll := rng.randf()
+	if boldness > 0.6:
+		_south_pick = "revolving_lift" if roll < 0.4 else ("catwalk" if roll < 0.75 else "waiting_west")
+	else:
+		_south_pick = "revolving_lift" if roll < 0.1 else ("catwalk" if roll < 0.45 else "waiting_west")
 
 func _exit_tree() -> void:
 	_release_all_inputs()
@@ -211,6 +226,14 @@ func _handle_ray_threats(delta: float) -> bool:
 		_stranger_react_t = 0.0
 		sim.reading_paper = false
 
+	# C2. The catwalk sways at the hourly shift: the rail lantern turns red -> stop and hold the rail
+	if sim.current_room == "catwalk":
+		var rail := _recently_seen("catwalk_rail", 2.0)
+		if not rail.is_empty() and rail.state == "shift_active":
+			_waiting_for_gate = 1.5
+			_release_all_inputs()
+			return true
+
 	# E. Warming pause when on a warm tile
 	if _warming_until > sim.sim_time:
 		_release_all_inputs()
@@ -260,6 +283,8 @@ func _update_mission_plan(delta: float) -> void:
 				_go_and_interact(Vector3(-3.0, 0.0, -184.0), "read_304_page", "page_304", false, delta)
 			elif not sim.room304_cleared and sim.damp_cloth_uses > 0:
 				_go_and_interact(Vector3(5.8, 0.0, -183.0), "damp_and_pipe", "pipe_304", false, delta)
+			elif _use_russell and not sim.has_lecture:
+				_go_and_interact(Vector3(4.5, 0.0, -187.4), "read_lecture", "lecture_304", false, delta)
 			else:
 				_plan_phase = "room_302_return"
 
@@ -273,7 +298,7 @@ func _update_mission_plan(delta: float) -> void:
 				_plan_phase = "room_302_anchor"
 
 		"room_302_anchor":
-			if not sim.anchored_302 and sim.copper_coins > 0 and caution >= 0.26:
+			if not sim.anchored_302 and sim.copper_coins > 0 and caution >= 0.26 and not _use_spiral:
 				_go_and_interact(Vector3(-5.2, 0.0, -164.0), "anchor_302", "anchor_desk_302", false, delta)
 			elif sim.warmth < 92.0:
 				if Vector2(pos.x, pos.z - (-166.0)).length() > 2.2:
@@ -284,6 +309,9 @@ func _update_mission_plan(delta: float) -> void:
 				_plan_phase = "room_302_exit"
 
 		"room_302_exit":
+			if _use_spiral:
+				_plan_phase = "spiral_climb"
+				return
 			if pos.z < -153.0:
 				if absf(pos.x) > 1.1 and pos.z < -157.0:
 					_steer_and_move(Vector3(0.0, 0.0, -158.5), false, delta)
@@ -291,6 +319,23 @@ func _update_mission_plan(delta: float) -> void:
 					_steer_and_move(Vector3(0.0, 0.0, -151.0), false, delta)
 			else:
 				_plan_phase = "north_corridor_south"
+
+		"spiral_climb":
+			if pos.y > 4.2 and pos.x < -10.0:
+				_path_key = ""
+				_plan_phase = "gallery_descend"
+			elif pos.y > 4.2:
+				_release_all_inputs()
+			else:
+				if _path_key == "spiral" and pos.y < Layout.SPIRAL_RISE * float(_path_i) - 1.1:
+					_path_i = 0  # slipped off the flight: climb again from the first landing
+				_follow_path("spiral", _spiral_points(), false, delta)
+
+		"gallery_descend":
+			if pos.y > 0.8 or _path_key == "gallery_down" and _path_i < 5:
+				_follow_path("gallery_down", [Vector3(-18.5, 0.0, 13.0), Vector3(-18.5, 0.0, 8.0), Vector3(-18.5, 0.0, 1.0), Vector3(-13.0, 0.0, 1.0), Vector3(-9.0, 0.0, 6.0)], false, delta)
+			else:
+				_plan_phase = "atrium_hub"
 
 		"north_corridor_south":
 			var wp_r := _recently_seen("wallpaper_nc", 3.0)
@@ -386,7 +431,8 @@ func _update_mission_plan(delta: float) -> void:
 					_waiting_for_gate = 0.0
 					_go_and_interact(Vector3(0.0, 0.0, 16.0), "calibrate_watch", "pendulum_bob", false, delta)
 				return
-			if not sim.seal_1_dining and not sim.seal_2_archive:
+			var skip_wings: bool = _use_russell and sim.has_lecture
+			if not skip_wings and not sim.seal_1_dining and not sim.seal_2_archive:
 				var want_dining := (_first_wing == "dining")
 				var gw := _recently_seen("gate_west_sign", 3.0)
 				var ge := _recently_seen("gate_east_sign", 3.0)
@@ -397,18 +443,20 @@ func _update_mission_plan(delta: float) -> void:
 					want_dining = true
 					sim.events_count["route_replans"] += 1
 				_plan_phase = "go_dining_gate" if want_dining else "go_archive_gate"
-			elif not sim.seal_1_dining:
+			elif not skip_wings and not sim.seal_1_dining:
 				_plan_phase = "go_dining_gate"
-			elif not sim.seal_2_archive or not sim.telegraph_sent:
+			elif not skip_wings and (not sim.seal_2_archive or not sim.telegraph_sent):
 				_plan_phase = "go_archive_gate"
 			else:
 				if _chosen_south_route.is_empty():
-					var under_pressure: bool = sim.sim_time > 820.0 or sim.warmth < 50.0 or boldness > 0.58
-					if under_pressure:
-						_chosen_south_route = "revolving_lift"
+					_chosen_south_route = _south_pick
+					if _chosen_south_route == "waiting_west" and (sim.sim_time > 700.0 or sim.warmth < 50.0):
+						_chosen_south_route = "catwalk"
 						sim.events_count["route_replans"] += 1
-					else:
-						_chosen_south_route = "waiting_west"
+					# The lift costs +1 deficit and 12 HP: never ride it into a failure.
+					if _chosen_south_route == "revolving_lift" and (sim.causal_deficit >= 3 or sim.hp < 30.0):
+						_chosen_south_route = "catwalk"
+						sim.events_count["route_replans"] += 1
 				_plan_phase = "south_transit"
 
 		"go_dining_gate":
@@ -435,15 +483,21 @@ func _update_mission_plan(delta: float) -> void:
 				else:
 					_go_and_interact(Vector3(-27.0, 0.0, 11.5), "return_boot", "shoerack_u02", false, delta)
 			elif not sim.seal_1_dining:
-				if not sim.riding_cart and pos.x > -62.0 and caution >= 0.24:
+				# C-03 is common sense, not persona: always ride the cart over the marble band
+				# (x -56..-86) unless already past its middle, where turning back costs more.
+				if not sim.riding_cart and pos.y > -4.0 and pos.x > -71.0:
 					_go_and_interact(Vector3(-51.0, 0.0, 12.5), "board_cart", "cart_c03", false, delta)
 				elif sim.warmth < 50.0:
 					if Vector2(pos.x - (-92.0), pos.z - 22.0).length() > 2.4:
 						_steer_and_move(Vector3(-92.0, 0.0, 22.0), false, delta)
 					else:
 						_warming_until = sim.sim_time + 4.5
+				elif pos.y > -4.0:
+					_follow_path("cellar_down", [Vector3(-97.0, 0.0, 22.0), Vector3(-104.5, 0.0, 22.0), Vector3(-112.5, 0.0, 22.0), Vector3(-118.0, 0.0, 17.0)], false, delta)
 				else:
 					_go_and_interact(Vector3(-119.0, 0.0, 16.0), "collect_seal_1", "seal_1_dining", false, delta)
+			elif pos.y < -0.8:
+				_follow_path("cellar_up", [Vector3(-112.5, 0.0, 22.0), Vector3(-104.5, 0.0, 22.0), Vector3(-97.0, 0.0, 22.0)], false, delta)
 			else:
 				if pos.x < -17.0:
 					if absf(pos.z - 16.0) > 1.4 and pos.x < -23.0:
@@ -481,19 +535,24 @@ func _update_mission_plan(delta: float) -> void:
 			if not sim.anchored_archive and sim.copper_coins > 0 and caution >= 0.28:
 				_go_and_interact(Vector3(36.0, 0.0, 12.0), "anchor_archive", "anchor_desk_arc", false, delta)
 			elif not sim.code_transcribed:
-				_go_and_interact(Vector3(58.0, 0.0, 12.0), "transcribe_code", "antimeme_code", false, delta)
+				_go_and_interact(Vector3(60.5, 0.0, 7.2), "transcribe_code", "antimeme_code", false, delta)
 			elif not sim.antimeme_opened:
-				_go_and_interact(Vector3(74.5, 0.0, 16.0), "reanchor_wall", "antimeme_wall", false, delta)
-			elif not sim.telegraph_sent:
-				var tg := _recently_seen("telegraph_i02", 2.5)
-				if not tg.is_empty() and tg.state == "blank_dots" and caution >= 0.32:
-					_waiting_for_gate = 1.5
-					_release_all_inputs()
+				_go_and_interact(Vector3(75.0, 0.0, 7.5), "reanchor_wall", "antimeme_wall", false, delta)
+			elif not sim.telegraph_sent or not sim.seal_2_archive:
+				if pos.y < 4.3:
+					_follow_path("loft_up", [Vector3(80.0, 0.0, 16.0), Vector3(90.0, 0.0, 16.0), Vector3(96.5, 0.0, 16.0)], false, delta)
+				elif not sim.telegraph_sent:
+					var tg := _recently_seen("telegraph_i02", 2.5)
+					if not tg.is_empty() and tg.state == "blank_dots" and caution >= 0.32:
+						_waiting_for_gate = 1.5
+						_release_all_inputs()
+					else:
+						_waiting_for_gate = 0.0
+						_go_and_interact(Vector3(106.0, 0.0, 12.0), "copy_telegraph", "telegraph_i02", false, delta)
 				else:
-					_waiting_for_gate = 0.0
-					_go_and_interact(Vector3(106.0, 0.0, 12.0), "copy_telegraph", "telegraph_i02", false, delta)
-			elif not sim.seal_2_archive:
-				_go_and_interact(Vector3(119.0, 0.0, 16.0), "collect_seal_2", "seal_2_archive", false, delta)
+					_go_and_interact(Vector3(119.0, 0.0, 16.0), "collect_seal_2", "seal_2_archive", false, delta)
+			elif pos.y > 0.8:
+				_follow_path("loft_down", [Vector3(96.0, 0.0, 16.0), Vector3(88.0, 0.0, 16.0), Vector3(80.0, 0.0, 16.0)], false, delta)
 			else:
 				if pos.x > 17.0:
 					if absf(pos.z - 16.0) > 1.4 and pos.x > 23.0:
@@ -503,14 +562,42 @@ func _update_mission_plan(delta: float) -> void:
 				else:
 					_plan_phase = "atrium_hub"
 
+		"lift_board":
+			if sim.used_lift_shortcut:
+				_path_key = ""
+				_plan_phase = "tunnel_walk"
+			elif pos.z < 30.5 and absf(pos.x) > 1.2:
+				_steer_and_move(Vector3(0.0, 0.0, 29.0), false, delta)
+			else:
+				_go_and_interact(Vector3(0.0, 0.0, 33.4), "ride_lift", "lift_panel", false, delta)
+
+		"tunnel_walk":
+			if pos.y > -0.6 and pos.z > 103.0:
+				_plan_phase = "clocktower_checkout"
+			else:
+				_follow_path("tunnel", [Vector3(0.0, 0.0, 38.0), Vector3(0.0, 0.0, 70.0), Vector3(0.0, 0.0, 94.0), Vector3(0.0, 0.0, 104.5)], true, delta)
+
+		"catwalk_transit":
+			if pos.y > 0.8 and pos.z > 100.0:
+				_plan_phase = "clocktower_checkout"
+			elif not sim.tally_waiting:
+				# The gallery is already at catwalk height: only head for the tally once on the mezzanine,
+				# otherwise the straight line to it walks off the gallery's open south edge.
+				if pos.y > 4.2 and pos.z > 88.8:
+					_go_and_interact(Vector3(9.0, 0.0, 92.0), "collect_tally", "tally_upper", false, delta)
+				else:
+					if pos.y < 0.8 and _path_key == "catwalk_up" and _path_i >= 3:
+						_path_key = ""  # fell off the upper level: climb the west flight again
+					# Along the west strip to the south bridge (clear of Rail_Gallery_W), then onto the catwalk.
+					_follow_path("catwalk_up", [Vector3(-14.0, 0.0, 1.2), Vector3(-18.5, 0.0, 1.2), Vector3(-18.5, 0.0, 10.5), Vector3(-18.5, 0.0, 18.0), Vector3(-18.5, 0.0, 28.0), Vector3(0.0, 0.0, 28.0), Vector3(0.0, 0.0, 34.0), Vector3(0.0, 0.0, 60.0), Vector3(0.0, 0.0, 89.6)], false, delta)
+			else:
+				_follow_path("mezz_down", [Vector3(0.0, 0.0, 91.0), Vector3(-18.5, 0.0, 93.0), Vector3(-18.5, 0.0, 98.5), Vector3(-18.5, 0.0, 106.0)], false, delta)
+
 		"south_transit":
 			if _chosen_south_route == "revolving_lift":
-				if pos.z < 30.5 and absf(pos.x) > 1.2:
-					_steer_and_move(Vector3(0.0, 0.0, 29.0), false, delta)
-				elif pos.z < 91.0:
-					_steer_and_move(Vector3(0.0, 0.0, 93.0), true, delta)
-				else:
-					_plan_phase = "clocktower_checkout"
+				_plan_phase = "lift_board"
+			elif _chosen_south_route == "catwalk":
+				_plan_phase = "catwalk_transit"
 			else:
 				if pos.z < 30.5 and absf(pos.x - (-14.0)) > 1.2:
 					_steer_and_move(Vector3(-14.0, 0.0, 29.0), false, delta)
@@ -535,6 +622,34 @@ func _update_mission_plan(delta: float) -> void:
 					_plan_phase = "clocktower_checkout"
 
 		"clocktower_checkout":
+			# the tunnel stair well (x within +-1.3, z 93.5..102.5) splits the hall floor:
+			# climb out if we fell in, and cross south of it (z ~105) instead of walking over it
+			if pos.y < -0.5 and absf(pos.x) < 2.5 and pos.z > 90.0 and pos.z < 104.0:
+				_steer_and_move(Vector3(0.0, 0.0, 105.2), false, delta)
+				return
+			var ck_tgt := Vector3(-12.0, 0.0, 102.0)
+			if sim.warmth >= 55.0:
+				if sim.causal_deficit >= 2:
+					ck_tgt = Vector3(14.0, 0.0, 104.0)
+				elif _use_russell and sim.has_lecture and not sim.russell_done:
+					ck_tgt = Vector3(-9.0, 0.0, 104.0)
+				elif not sim.symmetry_broken:
+					ck_tgt = Vector3(18.0, 0.0, 97.5)
+				elif not sim.checkout_done:
+					ck_tgt = Vector3(9.0, 0.0, 104.0)
+				else:
+					ck_tgt = pos
+			var ck_dx := ck_tgt.x - pos.x
+			if minf(pos.x, ck_tgt.x) < 1.7 and maxf(pos.x, ck_tgt.x) > -1.7 and absf(ck_dx) > 0.01:
+				var ck_za := lerpf(pos.z, ck_tgt.z, clampf((-1.7 - pos.x) / ck_dx, 0.0, 1.0))
+				var ck_zb := lerpf(pos.z, ck_tgt.z, clampf((1.7 - pos.x) / ck_dx, 0.0, 1.0))
+				if minf(ck_za, ck_zb) < 103.4 and maxf(ck_za, ck_zb) > 92.6:
+					if pos.z < 104.4:
+						var ck_side := -1.0 if pos.x < 0.0 else 1.0
+						_steer_and_move(Vector3(ck_side * maxf(absf(pos.x), 2.8), 0.0, 105.2), false, delta)
+					else:
+						_steer_and_move(Vector3((-1.0 if ck_tgt.x < 0.0 else 1.0) * 2.8, 0.0, 105.2), false, delta)
+					return
 			if sim.warmth < 55.0:
 				if Vector2(pos.x - (-12.0), pos.z - 102.0).length() > 2.4:
 					_steer_and_move(Vector3(-12.0, 0.0, 102.0), false, delta)
@@ -542,12 +657,18 @@ func _update_mission_plan(delta: float) -> void:
 				else:
 					_warming_until = sim.sim_time + 4.0
 					return
-			if sim.causal_deficit >= 3 and sim.bandages > 0:
-				_go_and_interact(Vector3(12.0, 0.0, 103.0), "balance_scale", "causal_scale", false, delta)
+			var need_unseal: bool = _use_russell and sim.has_lecture and not sim.russell_done
+			if sim.causal_deficit >= 2:
+				_go_and_interact(Vector3(14.0, 0.0, 104.0), "balance_scale", "causal_scale", false, delta)
+			elif need_unseal:
+				_go_and_interact(Vector3(-9.0, 0.0, 104.0), "russell_unseal", "catalog_ledger", false, delta)
 			elif not sim.symmetry_broken:
-				_go_and_interact(Vector3(18.0, 0.0, 96.0), "break_symmetry", "east_candlestick", false, delta)
+				_go_and_interact(Vector3(18.0, 0.0, 97.5), "break_symmetry", "east_candlestick", false, delta)
 			elif not sim.checkout_done:
-				_go_and_interact(Vector3(0.0, 0.0, 103.0), "ring_checkout", "checkout_bell", false, delta)
+				_go_and_interact(Vector3(9.0, 0.0, 104.0), "ring_checkout", "checkout_bell", false, delta)
+			elif not (sim.seal_1_dining and sim.seal_2_archive and sim.telegraph_sent and sim.tally_ready()):
+				# the relays are still open: back to the atrium for the wings
+				_plan_phase = "atrium_hub"
 			else:
 				_plan_phase = "platform_exit_enter"
 
@@ -567,18 +688,33 @@ func _update_mission_plan(delta: float) -> void:
 			if pos.z < 131.0:
 				_steer_and_move(Vector3(0.0, 0.0, 132.0), false, delta)
 				return
-			var gx := _recently_seen("gate_exit_sign", 2.0)
-			if not gx.is_empty() and gx.state != "open" and caution >= 0.32:
+			# T-01 gate etiquette is common sense, not persona: never step through on the double tick.
+			# From the start line only set off on a seen "open" phase (10.5 s, the walk takes ~3 s);
+			# once under way stop only if the sign flips to the double tick.
+			var gx := _recently_seen("gate_exit_sign", 1.0)
+			var gx_state: String = "" if gx.is_empty() else str(gx.state)
+			var hold := gx_state == "double_tick"
+			if pos.z < 134.0 and gx_state != "open" and gx_state != "locked":
+				hold = true
+			if hold:
+				if _waiting_for_gate <= 0.0:
+					sim.events_count["t01_waits"] += 1
 				_waiting_for_gate = 1.5
-				sim.events_count["t01_waits"] += 1
 				_release_all_inputs()
+				_turn_toward(Vector3(0.0, 0.0, 148.0), delta)
 				return
 			_waiting_for_gate = 0.0
 			_steer_and_move(Vector3(0.0, 0.0, 148.0), false, delta)
 
 func _go_and_interact(target_pos: Vector3, action_id: String, marker_id: String, sprint: bool, delta: float) -> void:
 	var d := Vector2(player.global_position.x - target_pos.x, player.global_position.z - target_pos.z).length()
-	if d > 3.2:
+	# Stop only when the real marker is in interaction range (5 m) too: a loose target can sit 3 m from the
+	# marker while the pilot halts 3.2 m short of it, which strands it just outside the range.
+	var marker_far := false
+	if level.vision_nodes.has(marker_id):
+		var mp: Vector3 = (level.vision_nodes[marker_id] as Node3D).global_position
+		marker_far = Vector2(player.global_position.x - mp.x, player.global_position.z - mp.z).length() > 4.4
+	if d > 3.2 or (marker_far and d > 0.5):
 		_steer_and_move(target_pos, sprint, delta)
 	else:
 		_release_all_inputs()
@@ -595,7 +731,7 @@ func _turn_toward(target_pos: Vector3, delta: float) -> void:
 	if (player._look_pending as Vector2).length() > 0.04:
 		return
 	var step_yaw := clampf(diff, -8.0 * delta, 8.0 * delta)
-	player.orbit_by(Vector2(-step_yaw / 0.0022, 0.0))
+	player.orbit_by(Vector2(-step_yaw / level.look_gain(), 0.0))
 
 func _steer_and_move(target_pos: Vector3, want_sprint: bool, delta: float) -> void:
 	var to := target_pos - player.global_position
@@ -625,3 +761,34 @@ func _set_action(act: String, pressed: bool) -> void:
 	else:
 		if Input.is_action_pressed(act):
 			Input.action_release(act)
+
+func _spiral_points() -> Array:
+	var c: Vector2 = Layout.SPIRAL_CENTER
+	var h: float = Layout.SPIRAL_HALF
+	var inset := 0.2
+	var corners := [
+		Vector2(c.x + h - inset, c.y - h + inset), Vector2(c.x + h - inset, c.y + h - inset),
+		Vector2(c.x - h + inset, c.y + h - inset), Vector2(c.x - h + inset, c.y - h + inset),
+	]
+	var pts := []
+	for i in Layout.SPIRAL_FLIGHTS + 1:
+		var q: Vector2 = corners[i % 4]
+		pts.append(Vector3(q.x, 0.0, q.y))
+	return pts
+
+## Follow a list of ground-plane waypoints (vertical travel is the physics' job: stairs and ramps).
+func _follow_path(key: String, pts: Array, sprint: bool, delta: float) -> bool:
+	if _path_key != key:
+		_path_key = key
+		_path_i = 0
+	while _path_i < pts.size():
+		var p: Vector3 = pts[_path_i]
+		if Vector2(player.global_position.x - p.x, player.global_position.z - p.z).length() < 0.8:
+			_path_i += 1
+		else:
+			break
+	if _path_i >= pts.size():
+		_release_all_inputs()
+		return true
+	_steer_and_move(pts[_path_i], sprint, delta)
+	return false

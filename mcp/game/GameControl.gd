@@ -103,6 +103,9 @@ func _handle(request: Dictionary) -> void:
 		"scene": scene.scene_file_path if is_instance_valid(scene) else "",
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"window_backend": DisplayServer.get_name(), "viewport_size": [size.x, size.y]}
+	# Standard fields so a test can assert without reading the picture.
+	result["base"] = {"frame": Engine.get_process_frames(), "fps": Engine.get_frames_per_second(),
+		"mouse_mode": Input.mouse_mode, "scene_name": scene.name if is_instance_valid(scene) else ""}
 	if error.is_empty() and is_instance_valid(scene) and scene.has_method("mcp_observe"):
 		var state: Variant = scene.call("mcp_observe")
 		if state is Dictionary:
@@ -117,6 +120,8 @@ func _handle(request: Dictionary) -> void:
 			var image := get_viewport().get_texture().get_image()
 			if image == null or image.is_empty() or image.save_png(run_dir.path_join(id + ".png")) != OK:
 				error = "Failed to capture viewport PNG"
+			elif _is_blank(image):
+				result["warning"] = "blank_frame: viewport looks black; the window may be off-screen or not drawn yet"
 	if not error.is_empty():
 		result["error"] = error
 	var temporary := run_dir.path_join(id + ".tmp")
@@ -141,3 +146,12 @@ func _send_click(position: Vector2, pressed: bool) -> void:
 	event.pressed = pressed
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
 	get_viewport().push_input(event, true)
+
+func _is_blank(image: Image) -> bool:
+	var size := image.get_size()
+	for row in range(1, 9):
+		for column in range(1, 9):
+			var pixel := image.get_pixel(size.x * column / 9, size.y * row / 9)
+			if pixel.v > 0.02:
+				return false
+	return true

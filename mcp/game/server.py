@@ -22,6 +22,15 @@ SCENES = {
     "expedition": "res://levels/expedition_01/Expedition.tscn",
 }
 AUTOLOAD = 'GameMcp="*res://mcp/game/GameControl.gd"'
+RENDERERS = ("forward_plus", "gl_compatibility")
+DEFAULT_RENDERER = "forward_plus"  # 项目基准；无 GPU 的环境用 DV_MCP_RENDERER=gl_compatibility 显式降级
+
+
+def pick_renderer(value=None):
+    renderer = value or os.environ.get("DV_MCP_RENDERER", DEFAULT_RENDERER)
+    if renderer not in RENDERERS:
+        raise ValueError(f"renderer must be one of {RENDERERS}, got {renderer!r}")
+    return renderer
 
 
 def readiness(scene_key="rogue"):
@@ -35,14 +44,14 @@ def readiness(scene_key="rogue"):
         reasons.append(f"Missing {scene}")
     if AUTOLOAD not in entries:
         reasons.append(f"Missing [autoload] entry: {AUTOLOAD}")
-    renderer = os.environ.get("DV_MCP_RENDERER", "gl_compatibility")
+    renderer = pick_renderer()
     return {"ready": not reasons, "scene": scene, "renderer": renderer, "reasons": reasons}
 
 
 class Run:
     def __init__(self, seed, *, scene_key="rogue", eval_review=False, eval_rehearse_warning=None, scene_args=(), renderer=None):
         self.scene = SCENES[scene_key]
-        self.renderer = renderer or os.environ.get("DV_MCP_RENDERER", "gl_compatibility")
+        self.renderer = pick_renderer(renderer)
         godot = Path(environment.resolve_godot()).resolve()
         if os.name == "nt" and godot.name.lower().endswith("_console.exe"):
             godot = godot.with_name(godot.name[:-len("_console.exe")] + ".exe")
@@ -78,6 +87,8 @@ class Run:
     def request(self, operation, *, screenshot=False, timeout=15, **args):
         self.sequence += 1
         name = f"{self.sequence:06d}"
+        with (self.directory / "timeline.jsonl").open("a", encoding="utf-8") as line:
+            line.write(json.dumps(dict(args, id=name, operation=operation, at=round(time.time(), 3)), ensure_ascii=False) + "\n")
         request = self.directory / "request.json"
         temp = request.with_suffix(".tmp")
         temp.write_text(json.dumps(dict(args, id=name, operation=operation, screenshot=screenshot)), encoding="utf-8")
@@ -93,7 +104,8 @@ class Run:
                 pass
             code = self.process.poll()
             if code is not None or time.monotonic() >= deadline:
-                raise RuntimeError(f"Godot {'exited (' + str(code) + ')' if code is not None else 'timed out'}; log: {self.log}")
+                tail = "\n".join(self.log.read_text(encoding="utf-8", errors="replace").splitlines()[-8:]) if self.log.is_file() else ""
+                raise RuntimeError(f"Godot {'exited (' + str(code) + ')' if code is not None else 'timed out'}; log: {self.log}\n{tail}")
             time.sleep(.025)
         if (result.get("pid") != self.process.pid or result.get("project_sha256") != self.project_sha
                 or Path(result.get("project_root", "")).resolve() != ROOT.resolve()
@@ -153,8 +165,8 @@ def game_server():
     @server.tool(structured_output=False)
     def on(seed: int = 1, screenshot: bool = True,
            scene: Literal["rogue", "expedition"] = "rogue",
-           eval_review: bool = False):
-        """Open the selected test scene in real Forward+ with an isolated user profile."""
+           eval_review: bool = False, renderer: Literal["forward_plus", "gl_compatibility"] = "forward_plus"):
+        """Open the selected test scene in a real window (Forward+ by default) with an isolated user profile."""
         nonlocal run
         with lock:
             if run is not None:
@@ -162,7 +174,7 @@ def game_server():
             state = readiness(scene)
             if not state["ready"]:
                 raise ValueError("; ".join(state["reasons"]))
-            candidate = Run(seed, scene_key=scene, eval_review=eval_review)
+            candidate = Run(seed, scene_key=scene, eval_review=eval_review, renderer=renderer)
             try:
                 result = candidate.request("observe", screenshot=screenshot, timeout=40)
             except BaseException:
@@ -180,14 +192,35 @@ def game_server():
     @server.tool(structured_output=False)
     def step(session_id: str, operation: Literal["action", "click", "wait", "look", "key"], action: str = "",
              x: float = 0, y: float = 0, frames: int = 1, screenshot: bool = True,
-             dx: float = 0, dy: float = 0, keycode: int = 0):
+             dx: float = 0, dy: float = 0, keycode: int = 0, timeout: float = 15):
         """Press an InputMap action, click at viewport coordinates, move the mouse by dx/dy over the frames
         (look), tap a physical Godot keycode (key), or wait 1–120 process frames."""
         if not 1 <= frames <= 120:
             raise ValueError("frames must be 1–120")
         with lock:
-            return owned(session_id).request(operation, screenshot=screenshot, action=action, x=x, y=y, frames=frames,
-                                             dx=dx, dy=dy, keycode=keycode)
+            return owned(session_id).request(operation, screenshot=screenshot, timeout=timeout, action=action, x=x, y=y,
+                                             frames=frames, dx=dx, dy=dy, keycode=keycode)
+
+    @server.tool(structured_output=False)
+    def steps(session_id: str, operations: list[dict], screenshot: bool = True):
+        """Run several step operations in order and return only the last frame. Each item takes the same
+        fields as step (operation, action, x, y, frames, dx, dy, keycode); at most 60 items."""
+        if not 1 <= len(operations) <= 60:
+            raise ValueError("operations must hold 1–60 items")
+        allowed = {"operation", "action", "x", "y", "frames", "dx", "dy", "keycode"}
+        for item in operations:
+            if item.get("operation") not in ("action", "click", "wait", "look", "key"):
+                raise ValueError(f"Bad operation: {item}")
+            if set(item) - allowed or not 1 <= int(item.get("frames", 1)) <= 120:
+                raise ValueError(f"Bad step item: {item}")
+        with lock:
+            host = owned(session_id)
+            for index, item in enumerate(operations):
+                last = index == len(operations) - 1
+                kwargs = dict(action="", x=0, y=0, frames=1, dx=0, dy=0, keycode=0)
+                kwargs.update({k: v for k, v in item.items() if k != "operation"})
+                result = host.request(item["operation"], screenshot=screenshot and last, **kwargs)
+            return result
 
     @server.tool()
     def close(session_id: str) -> dict:

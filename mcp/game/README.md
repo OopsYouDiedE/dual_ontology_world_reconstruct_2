@@ -1,6 +1,6 @@
 # 独立肉鸽实机 MCP
 
-`server.py --service input` 通过 stdio 提供 `status / on / observe / step / close`。环境服务沿用 `server.py --service environment` 的 `prepare`。老客户端应重新建立 MCP 连接以刷新工具表。
+`server.py --service input` 通过 stdio 提供 `status / on / observe / step / steps / close`。环境服务沿用 `server.py --service environment` 的 `prepare`。老客户端应重新建立 MCP 连接以刷新工具表。
 
 ## 场景接口
 
@@ -17,33 +17,14 @@
 
 项目根目录可运行 `& .runtime/python/Scripts/python.exe tests/e2e/rogue_smoke.py --seed 1`。若需验证一个项目已登记的动作，追加 `--action <InputMap名称> --frames 8`；点击起始画面可用 `--click 450 680`（1280×720，seed 1）。运行前需完成场景资源导入；若场景调用 C#，需先构建当前项目程序集。
 
-## Rubber Yard 白模
+## 可选场景与渲染器
 
-`on` 可另外传入 `{"scene":"whitebox"}`，直接启动 `res://scenes/rubber_whitebox/RubberYard.tscn`；默认 `scene` 仍是 `rogue`。用 `tests/e2e/rubber_yard_smoke.py` 检查第三人称角色、坡道、配重和压力闸，并捕获真实画面。`status` 继续检查正式入口和唯一 autoload。
+- `on` 的 `scene` 目前只有 `rogue`（`res://app/Run.tscn`）与 `expedition`（`res://levels/expedition_01/Expedition.tscn`）。新增场景要同时登记到 `server.py` 的 `SCENES` 和 `GameControl.gd` 的 `TEST_SCENES`。早先 README 里的白模、钟面等试验场景已不在仓库，历史见 Git。
+- 渲染器默认 `forward_plus`（项目基准）。`on` 可传 `renderer:"gl_compatibility"`，或设环境变量 `DV_MCP_RENDERER`，用于没有 GPU 的机器；该模式下画面不代表 SDFGI 与 Toon 的真实效果。
 
-`on {"scene":"room_review"}` 启动夜班 11 间白模的审查场景。`review_next` / `review_previous` 切房，`review_plan` 切换俯视，`review_use_threshold` 在出口地贴使用。`tests/e2e/room_review_capture.py` 驱动该模式并生成逐间实机截图。
+## 批量与诊断
 
-## The Bellflower
-
-`on {"scene":"bellflower"}` opens the isolated two-agent level 03. `bellflower_rays` toggles the 27-ray overlay, `bellflower_remove` removes the mechanism for visual and physical comparison, and `bellflower_reference` starts a fresh reference run. See the [sample commands](../../scenes/rubber_whitebox/bellflower/README.md).
-
-## 06 Gyroscope Well
-
-`on {"scene":"gyro06","seed":6}` opens the section review of the standalone kinetic sculpture. `gyro_a` through `gyro_d` select the four plates, `gyro_hide` removes the spinning assembly and extends the bridges, `gyro_walk` starts first-person traversal, and `gyro_pause` toggles the 60 Hz mechanism. Run `tests/e2e/gyro06_capture.py` for the complete Forward+ capture set. See [the scene guide](../../scenes/rubber_whitebox/gyro06/README.md).
-
-## 03 — The Airborne Shade
-
-`on {"scene":"shadecloth"}` opens the Bellflower hall variant in a fixed review pose. `shade_a` through `shade_d` select the review cameras, `shade_play` plays or pauses the orbit, `shade_uncover` isolates the cloth's shadow, and `shade_live` starts first-person traversal. See the [scene guide](../../scenes/rubber_whitebox/shadecloth/README.md).
-
-## Academy mechanism trials
-
-These research scenes run on the same Forward+ toon pipeline and use isolated profiles. They are separate from the campaign and from acceptance results.
-
-- `on(scene="chronograph")`: `chrono_north/south/east/west`, `chrono_use`, `chrono_wait`, `chrono_reset`, `chrono_view`, `chrono_look`.
-- `on(scene="evidence_register")`: `register_survey/drawer/proof/threshold`, `register_take_prism/take_wax/send`, `register_sun/moon`, `register_show/release/override/brace/file`, `register_reset/plate/optics`.
-- `on(scene="palimpsest")`: `palimpsest_i/ii/iii`, `palimpsest_confirm`, `palimpsest_reset`, `palimpsest_view`. Selecting a socket previews it for 40 ticks before the application honors confirmation. Click a pad to inspect both decks without affecting the room state.
-
-The mechanism-trials ledger has been removed from the repository; see Git history.
-
-- `on(scene="shutter_loom", seed=0)`: `shutter_throw_west/throw_east`, `shutter_approach_west/approach_east`, `shutter_cross`, `shutter_back`, `shutter_exit`, `shutter_wait` (20 ticks), `shutter_watch` (three wait beats), `shutter_view`, `shutter_reset`.
-- `on(scene="afterimage")`: `afterimage_hub/lamp/bell/carriage/exit` move to a pad; `afterimage_pulse`, `afterimage_prism`, `afterimage_rewind`, `afterimage_escape`, `afterimage_wait`, `afterimage_view`, `afterimage_reset`.
+- `steps {"session_id":"…","operations":[{"operation":"key","keycode":69,"frames":2},{"operation":"wait","frames":30}]}` 按序执行最多 60 个操作，只返回最后一帧（含截图）。每项字段同 `step`。
+- `step` 可传 `timeout`（秒，默认 15）；超时或 Godot 退出的报错会附日志末 8 行。
+- 每次回复带 `base`（帧号、FPS、鼠标模式、场景名），无需 `mcp_observe()` 也能断言。截图近乎全黑时回复带 `warning: blank_frame`。
+- 每个会话目录里的 `timeline.jsonl` 按序记录全部请求，便于复盘与复现。

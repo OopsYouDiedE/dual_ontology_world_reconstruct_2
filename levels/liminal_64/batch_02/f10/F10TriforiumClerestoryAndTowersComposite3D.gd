@@ -71,8 +71,11 @@ func rebuild() -> void:
 	# ── 3. E3 (+12.0m) Clerestory walkways (0.55m vis / 1.15m col + 0.2m curb) + oak tie-beams + 1.2m capital corbels ──
 	_build_e3_clerestory_and_tiebeams(root, m_limestone, m_coping, m_oak, m_iron)
 
-	# ── 4. Four permanent corner masonry switchback ramp towers (E-1 -> E3, <= 25 deg Clip) ──
+	# ── 4. Four permanent corner masonry ramp towers (E-1 -> E0 -> E1, <= 25 deg Clip) ──
 	_build_four_corner_towers(root, m_flagstone, m_limestone, m_coping, m_iron)
+
+	# ── 4b. In-gallery masonry flights: E1 -> E2 (beside the triforium floor) and E2 -> E3 (clerestory landing) ──
+	_build_gallery_flights(root, m_flagstone, m_limestone, m_coping, m_iron)
 
 	# ── 5. Variant B & C structural additions ──
 	if variant_mode == 1:
@@ -242,7 +245,7 @@ func _build_e3_clerestory_and_tiebeams(
 
 
 # ==============================================================================
-# 4. FOUR PERMANENT CORNER MASONRY SWITCHBACK RAMP TOWERS (E-1 -> E3, <= 25 DEG)
+# 4. FOUR PERMANENT CORNER MASONRY RAMP TOWERS (E-1 -> E0 -> E1, <= 25 DEG)
 # ==============================================================================
 func _build_four_corner_towers(
 	parent: Node3D,
@@ -257,6 +260,10 @@ func _build_four_corner_towers(
 
 	# Four corner towers (West & East ends, North & South flanks):
 	# Each 4.0m flight has horizontal run = 8.6m -> atan2(4.0, 8.6) = 24.94 deg <= 25 deg <= 28 deg!
+	# A tower strip is only ~0.8m clear of the end wall, so it can carry just the two lower tiers
+	# (E-1 -> E0 -> E1). Flights stacked in the same strip would converge on every shared landing and
+	# leave < 1.4m headroom, so the upper tiers (E1 -> E2 -> E3) run along the galleries instead
+	# (see _build_gallery_flights).
 	var towers: Array[Dictionary] = [
 		{"name": "Tower_NW", "x": 1.3,  "z0": 1.2,  "z1": 9.8},
 		{"name": "Tower_SW", "x": 1.3,  "z0": 18.8, "z1": 10.2},
@@ -272,17 +279,75 @@ func _build_four_corner_towers(
 		var zb: float = float(tw["z1"])
 		var ramp_w: float = 1.4
 
-		# 4 stacked switchback flights: E-1(-4m) -> E0(0m) -> E1(+4m) -> E2(+8m) -> E3(+12m)
-		var y_tiers: Array[float] = [-4.0, 0.0, 4.0, 8.0]
+		# 2 stacked switchback flights: E-1(-4m) -> E0(0m) -> E1(+4m)
+		var y_tiers: Array[float] = [-4.0, 0.0]
 		for ti in range(y_tiers.size()):
 			var y0: float = y_tiers[ti]
 			var y1: float = y0 + 4.0
 			var p0 := Vector3(xt, y0, za if ti % 2 == 0 else zb)
 			var p1 := Vector3(xt, y1, zb if ti % 2 == 0 else za)
+			var z_land: float = p1.z
+			if ti == 1:
+				# Climb to the near edge of the E1 landing (1.8m square centred on za) so the ramp is flush with
+				# the landing top instead of ending 0.9m inside it (27.4 deg <= 28 deg).
+				p1.z = za + signf(zb - za) * 0.9
 			_build_stone_ramp_flight(tnode, "Flight_%d" % ti, p0, p1, ramp_w, m_flagstone, m_limestone, m_coping, m_iron)
 			# Solid masonry landing connecting into each floor tier
-			_add_box_mesh(tnode, "Land_%d" % ti, Vector3(xt, y1 - 0.25, p1.z), Vector3(1.8, 0.50, 1.8), Vector3.ZERO, m_limestone)
-			_add_walkable_box(tnode, "Col_Land_%d" % ti, Vector3(xt, y1 - 0.25, p1.z), Vector3(1.8, 0.50, 1.8), Vector3.ZERO)
+			_add_box_mesh(tnode, "Land_%d" % ti, Vector3(xt, y1 - 0.25, z_land), Vector3(1.8, 0.50, 1.8), Vector3.ZERO, m_limestone)
+			_add_walkable_box(tnode, "Col_Land_%d" % ti, Vector3(xt, y1 - 0.25, z_land), Vector3(1.8, 0.50, 1.8), Vector3.ZERO)
+
+
+# ==============================================================================
+# 4b. IN-GALLERY FLIGHTS: E1 TRIBUNE -> E2 TRIFORIUM -> E3 CLERESTORY LANDING
+# ==============================================================================
+# Per end (W/E) and flank (N/S):
+#   E1 -> E2: 8.6m run along the gallery, lane z 1.0..2.4 (N) / 17.6..19.0 (S) on top of the tribune deck, rising
+#             into the triforium floor; the E2 floor zone has a matching stairwell notch (F10Structure3D) and a
+#             stone parapet guards the notch edge.
+#   E2 -> E3: 8.6m run on the triforium slab, lane z 3.55..4.55 (N) / 15.45..16.45 (S) (clear of the stone sluice at
+#             z = 4.5), rising to a masonry landing that bridges the maintenance walk and the clerestory deck.
+func _build_gallery_flights(
+	parent: Node3D,
+	m_flagstone: Material,
+	m_limestone: Material,
+	m_coping: Material,
+	m_iron: Material
+) -> void:
+	var grp := Node3D.new()
+	grp.name = "GalleryMasonryFlights"
+	parent.add_child(grp)
+
+	for is_west in [true, false]:
+		for is_north in [true, false]:
+			var end_tag := "W" if is_west else "E"
+			var side_tag := "N" if is_north else "S"
+			var sx: float = 1.0 if is_west else -1.0
+			var z_of := func(zn: float) -> float:
+				return zn if is_north else 20.0 - zn
+			var node := Node3D.new()
+			node.name = "Flights_%s%s" % [side_tag, end_tag]
+			grp.add_child(node)
+
+			# E1 (+4.0) -> E2 (+8.0), starting flush with the tribune deck edge
+			var x_e1: float = 2.0 if is_west else 34.0
+			var z_a: float = z_of.call(1.7)
+			_build_stone_ramp_flight(node, "Flight_E1_E2", Vector3(x_e1, 4.0, z_a), Vector3(x_e1 + sx * 8.6, 8.0, z_a), 1.4, m_flagstone, m_limestone, m_coping, m_iron)
+			# Stone parapet along the long edge of the E2 stairwell notch
+			var x_par0: float = 1.0 if is_west else 25.4
+			var x_par1: float = 10.6 if is_west else 35.0
+			var z_par: float = z_of.call(2.55)
+			_add_box_mesh(node, "NotchParapet", Vector3(0.5 * (x_par0 + x_par1), 8.5, z_par), Vector3(x_par1 - x_par0, 1.0, 0.30), Vector3.ZERO, m_limestone)
+			_add_static_box(node, "Col_NotchParapet", Vector3(0.5 * (x_par0 + x_par1), 8.5, z_par), Vector3(x_par1 - x_par0, 1.0, 0.30), Vector3.ZERO)
+
+			# E2 (+8.0) -> E3 (+12.0), climbing toward the end wall to a landing flush with the clerestory deck
+			var x_foot: float = 11.6 if is_west else 24.4
+			var x_top: float = 3.0 if is_west else 33.0
+			var z_b: float = z_of.call(4.05)
+			_build_stone_ramp_flight(node, "Flight_E2_E3", Vector3(x_foot, 8.0, z_b), Vector3(x_top, 12.0, z_b), 1.0, m_flagstone, m_limestone, m_coping, m_iron)
+			var x_land: float = 2.1 if is_west else 33.9
+			var z_land: float = z_of.call(4.0)
+			_add_box_mesh(node, "ClerestoryLanding", Vector3(x_land, 11.75, z_land), Vector3(1.8, 0.50, 1.4), Vector3.ZERO, m_limestone)
+			_add_walkable_box(node, "Col_ClerestoryLanding", Vector3(x_land, 11.75, z_land), Vector3(1.8, 0.50, 1.4), Vector3.ZERO)
 
 
 func _build_stone_ramp_flight(
@@ -301,12 +366,22 @@ func _build_stone_ramp_flight(
 	parent.add_child(fnode)
 
 	var steps: int = 20
-	var dz: float = (p1.z - p0.z) / float(steps)
+	var d_h := Vector2(p1.x - p0.x, p1.z - p0.z)
+	var along_x: bool = absf(d_h.x) > absf(d_h.y)
+	var d_run: float = (d_h.x if along_x else d_h.y) / float(steps)
 	for i in range(steps):
-		var zt: float = p0.z + (float(i) + 0.5) * dz
+		var u: float = float(i) + 0.5
 		var yt: float = lerpf(p0.y, p1.y, float(i + 1) / float(steps))
-		_add_box_mesh(fnode, "Step_%02d" % i, Vector3(p0.x, yt - 0.05, zt), Vector3(width - 0.08, 0.10, absf(dz) + 0.04), Vector3.ZERO, m_flagstone)
-		_add_box_mesh(fnode, "Nose_%02d" % i, Vector3(p0.x, yt - 0.015, zt - signf(dz) * absf(dz) * 0.44), Vector3(width - 0.12, 0.03, 0.06), Vector3.ZERO, m_coping, false)
+		var step_c := Vector3(p0.x + d_h.x * u / float(steps), yt - 0.05, p0.z + d_h.y * u / float(steps))
+		var nose_c := Vector3(p0.x + d_h.x * u / float(steps), yt - 0.015, p0.z + d_h.y * u / float(steps))
+		if along_x:
+			nose_c.x -= signf(d_run) * absf(d_run) * 0.44
+			_add_box_mesh(fnode, "Step_%02d" % i, step_c, Vector3(absf(d_run) + 0.04, 0.10, width - 0.08), Vector3.ZERO, m_flagstone)
+			_add_box_mesh(fnode, "Nose_%02d" % i, nose_c, Vector3(0.06, 0.03, width - 0.12), Vector3.ZERO, m_coping, false)
+		else:
+			nose_c.z -= signf(d_run) * absf(d_run) * 0.44
+			_add_box_mesh(fnode, "Step_%02d" % i, step_c, Vector3(width - 0.08, 0.10, absf(d_run) + 0.04), Vector3.ZERO, m_flagstone)
+			_add_box_mesh(fnode, "Nose_%02d" % i, nose_c, Vector3(width - 0.12, 0.03, 0.06), Vector3.ZERO, m_coping, false)
 
 	_add_strut_between(fnode, "StoneStringer", p0 + Vector3(0.0, -0.20, 0.0), p1 + Vector3(0.0, -0.20, 0.0), 0.34, width, m_limestone)
 	_add_strut_between(fnode, "IronRail", p0 + Vector3(0.0, 1.00, 0.0), p1 + Vector3(0.0, 1.00, 0.0), 0.05, 0.06, m_iron)

@@ -16,6 +16,15 @@ const RING_OUTER_R: float = 12.6
 const E3_INNER_R: float = 11.4
 const E3_OUTER_R: float = 12.6
 const PIER_HALF_W: float = 2.0
+## 螺旋钢梯的三段梯段（起止角，度）与梯井：梯段爬升时头顶会穿过上层环廊板，
+## 环廊板在梯段上方的外侧（r >= WELL_R）开出梯井，只留内侧 r<WELL_R 的窄走道，保证楼层间可步行连通。
+const STAIR_ARC_DEG: float = 56.25
+const FLIGHT_START_DEG: Array[float] = [15.0, 82.0, 152.0]
+const REFUGE_STAIR_START_DEG: float = 174.5
+const REFUGE_STAIR_END_DEG: float = 202.5
+const WELL_R: float = 10.5
+const WELL_SLAB_BOTTOM: float = 0.6
+const WELL_HEAD_CLEARANCE: float = 1.63
 
 @export_enum("A_Canonical", "B_Elevated", "C_Flooded") var variant_mode: int = 0:
 	set(v):
@@ -28,6 +37,16 @@ const PIER_HALF_W: float = 2.0
 		shape_changed()
 
 @export_tool_button("Rebuild", "Reload") var rebuild_action := rebuild
+
+## 梯段 flight_idx（0:E-1->E0, 1:E0->E1, 2:E1->E2）顶端所在楼层的环廊板梯井角度区间（弧度）：
+## 从“梯面高度 + 头部净空 = 板底”处开始，到梯段顶端结束；x=起，y=止。
+static func stair_well_arc(flight_idx: int) -> Vector2:
+	var a_start: float = deg_to_rad(FLIGHT_START_DEG[flight_idx])
+	var a_end: float = a_start + deg_to_rad(STAIR_ARC_DEG)
+	var rise: float = 4.0
+	var y_clear_local: float = rise - WELL_SLAB_BOTTOM - WELL_HEAD_CLEARANCE
+	var t: float = clampf(y_clear_local / rise, 0.0, 1.0)
+	return Vector2(lerpf(a_start, a_end, t), a_end)
 
 func plan_kind() -> String:
 	return "assembly"
@@ -69,21 +88,21 @@ func rebuild() -> void:
 		e0_segs.append(i)
 	_build_ring_gallery(
 		root, "Gallery_E0_ObsRing", 0.0, RING_INNER_R, RING_OUTER_R, 0.50,
-		e0_segs, true, m_wood, m_iron, m_coping, m_brass, [11, 12]
+		e0_segs, true, m_wood, m_iron, m_coping, m_brass, [11, 12], [stair_well_arc(0)]
 	)
 
 	# E1 (+4.0m): counterweight pulley inspection half-ring (East -> South -> West: segs 0..8)
 	var e1_segs: Array[int] = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 	_build_ring_gallery(
 		root, "Gallery_E1_PulleyHalfRing", 4.0, RING_INNER_R, RING_OUTER_R, 0.50,
-		e1_segs, true, m_wood, m_iron, m_coping, m_brass, [3, 4]
+		e1_segs, true, m_wood, m_iron, m_coping, m_brass, [3, 4], [stair_well_arc(1)]
 	)
 
 	# E2 (+8.0m): upper observation half-ring (West -> North -> East: segs 8..15, 0)
 	var e2_segs: Array[int] = [8, 9, 10, 11, 12, 13, 14, 15, 0]
 	_build_ring_gallery(
 		root, "Gallery_E2_UpperHalfRing", 8.0, RING_INNER_R, RING_OUTER_R, 0.50,
-		e2_segs, true, m_wood, m_iron, m_coping, m_brass, [11, 12]
+		e2_segs, true, m_wood, m_iron, m_coping, m_brass, [11, 12], [stair_well_arc(2)]
 	)
 
 	# E3 (+11.6m): narrow dome rotation track inspection ring (1.2m collision width)
@@ -127,7 +146,9 @@ func _build_ring_gallery(
 	m_iron: Material,
 	m_coping: Material,
 	m_brass: Material,
-	railing_gap_segs: Array[int]
+	railing_gap_segs: Array[int],
+	well_arcs: Array[Vector2] = [],
+	flush_deck: bool = false
 ) -> void:
 	var grp := Node3D.new()
 	grp.name = group_name
@@ -148,28 +169,52 @@ func _build_ring_gallery(
 		seg_node.name = "Seg_%02d" % idx
 		grp.add_child(seg_node)
 
-		# Exact trapezoidal prism for top deck (walnut / steel)
-		var deck_mesh := _make_arc_trapezoid_mesh(r_in, r_out, a0, a1, y_top - deck_h, y_top)
-		_add_mesh_node(seg_node, "Deck", deck_mesh, hall_center, Vector3.ZERO, m_deck, true)
+		# 梯井：该扇段内落入 well_arcs 的角度区间只保留内侧窄走道（r_in..WELL_R），外侧让给下方上行的梯段
+		var touches_well: bool = _beside_stair_flight(a0, a1)
+		var cuts: Array[float] = [a0, a1]
+		for w in well_arcs:
+			for wa in [w.x, w.y]:
+				if wa > a0 + 1e-4 and wa < a1 - 1e-4:
+					cuts.append(wa)
+		cuts.sort()
+		for pi in range(cuts.size() - 1):
+			var pa0: float = cuts[pi]
+			var pa1: float = cuts[pi + 1]
+			var pam: float = 0.5 * (pa0 + pa1)
+			var p_out: float = r_out
+			for w in well_arcs:
+				if pam > w.x and pam < w.y:
+					p_out = minf(r_out, WELL_R)
+			var psfx: String = "" if cuts.size() == 2 else "_%d" % pi
 
-		# Thick steel-beam under-shell (0.5m total depth with deck)
-		var shell_mesh := _make_arc_trapezoid_mesh(r_in + 0.08, r_out, a0, a1, y_top - slab_thick, y_top - deck_h)
-		_add_mesh_node(seg_node, "UnderShell", shell_mesh, hall_center, Vector3.ZERO, m_iron, true)
+			# Exact trapezoidal prism for top deck (walnut / steel)
+			var deck_mesh := _make_arc_trapezoid_mesh(r_in, p_out, pa0, pa1, y_top - deck_h, y_top)
+			_add_mesh_node(seg_node, "Deck" + psfx, deck_mesh, hall_center, Vector3.ZERO, m_deck, true)
 
-		# Bright granite coping bevel strip on inner walkable rim (no-yellow-paint wayfinding)
-		var coping_mesh := _make_arc_trapezoid_mesh(r_in - 0.04, r_in + 0.20, a0, a1, y_top - 0.06, y_top + 0.04)
-		_add_mesh_node(seg_node, "InnerCoping", coping_mesh, hall_center, Vector3.ZERO, m_coping, false)
+			# Thick steel-beam under-shell (0.5m total depth with deck)
+			var shell_mesh := _make_arc_trapezoid_mesh(r_in + 0.08, p_out, pa0, pa1, y_top - slab_thick, y_top - deck_h)
+			_add_mesh_node(seg_node, "UnderShell" + psfx, shell_mesh, hall_center, Vector3.ZERO, m_iron, true)
 
-		# Real StaticBody3D collision box aligned to segment tangent
-		var chord_mid: float = 2.0 * r_mid * sin(d_theta * 0.5) * 1.04
-		var pos_mid := hall_center + Vector3(cos(am) * r_mid, y_top - slab_thick * 0.5, sin(am) * r_mid)
-		var rot_y := -am
-		_add_static_box(seg_node, "Col_Deck", pos_mid, Vector3(radial_w, slab_thick, chord_mid), Vector3(0.0, rot_y, 0.0))
+			# Bright granite coping bevel strip on inner walkable rim (no-yellow-paint wayfinding)
+			var coping_mesh := _make_arc_trapezoid_mesh(r_in - 0.04, r_in + 0.20, pa0, pa1, y_top - 0.06, y_top + 0.04)
+			_add_mesh_node(seg_node, "InnerCoping" + psfx, coping_mesh, hall_center, Vector3.ZERO, m_coping, false)
+
+			if flush_deck or touches_well:
+				# 与梯段相接的扇段：精确凸弧楔体碰撞，与梯段共用径向边，接缝处没有凸角 / 台阶
+				_add_static_arc_ramp(seg_node, "Col_Deck" + psfx, pa0, pa1, y_top, y_top, r_in, p_out, slab_thick)
+			else:
+				# Real StaticBody3D collision box aligned to segment tangent
+				var p_r_mid: float = 0.5 * (r_in + p_out)
+				var p_chord: float = 2.0 * p_r_mid * sin((pa1 - pa0) * 0.5) * 1.04
+				var p_pos := hall_center + Vector3(cos(pam) * p_r_mid, y_top - slab_thick * 0.5, sin(pam) * p_r_mid)
+				_add_static_box(seg_node, "Col_Deck" + psfx, p_pos, Vector3(p_out - r_in, slab_thick, p_chord), Vector3(0.0, -pam, 0.0))
 
 		# Cast-iron triangular corbel brackets anchored into brick drum wall (2 per segment = 32 on E0!)
 		if with_corbels:
 			for frac in [0.22, 0.78]:
 				var ac: float = lerpf(a0, a1, frac)
+				if _in_well(ac, well_arcs):
+					continue
 				_add_wall_corbel(seg_node, "Corbel_%d" % int(frac * 100), ac, y_top - slab_thick, r_in + 0.15, r_out, m_iron)
 		else:
 			# E3 narrow eave bracket (1 per segment = 16 total)
@@ -178,6 +223,26 @@ func _build_ring_gallery(
 		# Inner cast-iron balustrade + brass top handrail (skipping intentional access gaps)
 		if not (idx in railing_gap_segs):
 			_add_segment_railing(seg_node, a0, a1, y_top, r_in + 0.08, m_iron, m_brass)
+
+
+## 扇段 [a0, a1] 是否与任一螺旋梯段（含 C 变体避险梯）的角度范围重叠：这些扇段的甲板碰撞用精确楔体。
+func _beside_stair_flight(a0: float, a1: float) -> bool:
+	var ranges: Array[Vector2] = []
+	for fs in FLIGHT_START_DEG:
+		ranges.append(Vector2(deg_to_rad(fs), deg_to_rad(fs + STAIR_ARC_DEG)))
+	if variant_mode == 2:
+		ranges.append(Vector2(deg_to_rad(REFUGE_STAIR_START_DEG), deg_to_rad(REFUGE_STAIR_END_DEG)))
+	for rg in ranges:
+		if rg.x < a1 and rg.y > a0:
+			return true
+	return false
+
+
+func _in_well(ang: float, well_arcs: Array[Vector2]) -> bool:
+	for w in well_arcs:
+		if ang > w.x and ang < w.y:
+			return true
+	return false
 
 
 func _add_wall_corbel(
@@ -437,10 +502,14 @@ func _build_curved_stair_flight(
 			# Baluster post at segment start
 			_add_box_mesh(fnode, "RailPost_%s_%d" % [side_tag, s], p0 + Vector3(0.0, 0.56, 0.0), Vector3(0.07, 1.12, 0.07), Vector3.ZERO, m_iron)
 
-		# Smooth inclined StaticBody3D ramp collider (strictly <= 24 deg, zero snagging)
-		var pm0 := hall_center + Vector3(cos(sa0) * r_mid, sy0 - 0.12, sin(sa0) * r_mid)
-		var pm1 := hall_center + Vector3(cos(sa1) * r_mid, sy1 - 0.12, sin(sa1) * r_mid)
-		_add_static_ramp_between(fnode, "Col_Ramp_%d" % s, pm0, pm1, width, 0.24)
+		# Smooth helical StaticBody3D ramp collider (strictly <= 24 deg): each half sub-run is an exact
+		# convex arc wedge that shares its radial edges with the neighbours -> no ridge/lip at the joints
+		for half in range(2):
+			var ha0: float = lerpf(sa0, sa1, float(half) * 0.5)
+			var ha1: float = lerpf(sa0, sa1, float(half + 1) * 0.5)
+			var hy0: float = lerpf(sy0, sy1, float(half) * 0.5)
+			var hy1: float = lerpf(sy0, sy1, float(half + 1) * 0.5)
+			_add_static_arc_ramp(fnode, "Col_Ramp_%d_%d" % [s, half], ha0, ha1, hy0, hy1, r_in, r_out, 0.24)
 
 		# Grounded steel support columns & wall brackets under intermediate flight stations
 		if s > 0:
@@ -495,7 +564,7 @@ func _build_variant_c_refuge_balcony(
 	# 1) Curved refuge platform at +2.0m with wall corbels & full collision
 	_build_ring_gallery(
 		grp, "RefugeArc_P2m", y_refuge, r_in, r_out, 0.50,
-		refuge_segs, true, m_wood, m_iron, m_coping, m_brass, [9]
+		refuge_segs, true, m_wood, m_iron, m_coping, m_brass, [9], [], true
 	)
 
 	# 2) 4 heavy floor-standing steel support columns reaching all the way down to E-1 (-4.0m)
@@ -526,10 +595,10 @@ func _build_variant_c_refuge_balcony(
 			_add_strut_between(grp, "RefugeXBraceA_%02d" % i, Vector3(cx, y_pit + 0.7, cz), Vector3(nx, y_refuge - 0.6, nz), 0.14, 0.14, m_iron)
 			_add_strut_between(grp, "RefugeXBraceB_%02d" % i, Vector3(nx, y_pit + 0.7, nz), Vector3(cx, y_refuge - 0.6, cz), 0.14, 0.14, m_iron)
 
-	# 3) Dedicated access stair from E0 (0.0m) up to +2.0m refuge (28 deg arc -> 5.57m run -> 19.75 deg <= 24 deg)
+	# 3) Dedicated access stair from E0 (0.0m) up to +2.0m refuge (28 deg arc, top flush with refuge deck start at 202.5 deg)
 	_build_curved_stair_flight(
 		grp, "Stair_E0_to_RefugeP2m", 0.0, y_refuge,
-		deg_to_rad(175.0), deg_to_rad(203.0), 11.4, 1.6, 10, 0.0,
+		deg_to_rad(REFUGE_STAIR_START_DEG), deg_to_rad(REFUGE_STAIR_END_DEG), 11.4, 1.6, 10, 0.0,
 		m_iron, m_wood, m_brass, m_coping
 	)
 
@@ -689,29 +758,32 @@ func _add_static_box(
 	return sb
 
 
-func _add_static_ramp_between(
+func _add_static_arc_ramp(
 	parent: Node3D,
 	cname: String,
-	p0: Vector3,
-	p1: Vector3,
-	width: float,
+	a0: float,
+	a1: float,
+	y0: float,
+	y1: float,
+	r_in: float,
+	r_out: float,
 	thickness: float
 ) -> StaticBody3D:
-	var diff := p1 - p0
-	var length := diff.length()
-	if length < 0.001:
-		return null
+	var pts := PackedVector3Array()
+	for corner in [[a0, y0, r_in], [a0, y0, r_out], [a1, y1, r_out], [a1, y1, r_in]]:
+		var ang: float = corner[0]
+		var rr: float = corner[2]
+		var x: float = hall_center.x + cos(ang) * rr
+		var z: float = hall_center.z + sin(ang) * rr
+		pts.append(Vector3(x, corner[1], z))
+		pts.append(Vector3(x, corner[1] - thickness, z))
 	var sb := StaticBody3D.new()
 	sb.name = cname
-	sb.position = 0.5 * (p0 + p1)
-	var dir := diff / length
-	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
-	sb.basis = Basis.looking_at(dir, up)
 	var cs := CollisionShape3D.new()
 	cs.name = "Shape"
-	var bs := BoxShape3D.new()
-	bs.size = Vector3(width, thickness, length + 0.15)
-	cs.shape = bs
+	var hull := ConvexPolygonShape3D.new()
+	hull.points = pts
+	cs.shape = hull
 	sb.add_child(cs)
 	parent.add_child(sb)
 	return sb

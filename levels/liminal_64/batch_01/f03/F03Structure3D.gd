@@ -145,11 +145,17 @@ func _build_tower_logical_floors() -> void:
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_Em1_PitRing_N", "x": 1.0, "y": -4.0, "z": 1.0, "w": 14.0, "d": 3.0, "room": "pit_ring_n"},
 		{"name": "Floor_E0_BaseWalk_N", "x": 1.0, "y": 0.0, "z": 1.0, "w": 14.0, "d": 3.0, "room": "base_e0_n"},
-		{"name": "Floor_E0_BaseWalk_S", "x": 1.0, "y": 0.0, "z": 12.0, "w": 14.0, "d": 3.0, "room": "base_e0_s"},
-		{"name": "Floor_E0_BaseWalk_W", "x": 1.0, "y": 0.0, "z": 4.0, "w": 3.0, "d": 8.0, "room": "base_e0_w"},
+		# starts at z=12.5 (the Flight_01 top landing): from z=12.0 the slab edge stood 0.2 m proud of the stair surface
+		{"name": "Floor_E0_BaseWalk_S", "x": 1.0, "y": 0.0, "z": 12.5, "w": 14.0, "d": 2.5, "room": "base_e0_s"},
+		# W flank: x 1.0..2.7 is the Flight_01 stair well (Flight_01 rises to y=0 under this edge), so the floor is only the 1.3 m walkway beside it
+		{"name": "Floor_E0_BaseWalk_W", "x": 2.7, "y": 0.0, "z": 4.0, "w": 1.3, "d": 8.5, "room": "base_e0_w"},
 		{"name": "Floor_E0_BaseWalk_E", "x": 12.0, "y": 0.0, "z": 4.0, "w": 3.0, "d": 8.0, "room": "base_e0_e"},
 		{"name": "Floor_E1_GearWalk_W", "x": 1.0, "y": 4.0, "z": 1.0, "w": 3.0, "d": 14.0, "room": "gear_e1_w"},
-		{"name": "Floor_E2_DialWalk_E", "x": 12.0, "y": 8.0, "z": 1.0, "w": 3.0, "d": 14.0, "room": "dial_e2_e"},
+		# E flank: Flight_03 climbs x 12.1..13.6 from y=4 (z=12.5) to y=8 (z=3.5), so the full-width
+		# floor is split into NE / SE corner landings and the 1.4 m east gallery outboard of the stair
+		{"name": "Floor_E2_DialWalk_NE", "x": 12.0, "y": 8.0, "z": 1.0, "w": 3.0, "d": 2.5, "room": "dial_e2_e"},
+		{"name": "Floor_E2_DialWalk_E", "x": 13.6, "y": 8.0, "z": 3.5, "w": 1.4, "d": 9.0, "room": "dial_e2_e"},
+		{"name": "Floor_E2_DialWalk_SE", "x": 12.0, "y": 8.0, "z": 12.5, "w": 3.0, "d": 2.5, "room": "dial_e2_e"},
 	]
 	for sp in specs:
 		var fl := add_floor_rect(

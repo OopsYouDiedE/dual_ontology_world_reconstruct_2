@@ -118,21 +118,21 @@ func _build_side_platform(
 	_add_static_box(grp, "Col_PlatformTop", Vector3(cx, 3.70, z_mid), Vector3(6.0, 0.60, z_len), Vector3.ZERO)
 
 	# 2) Anti-crush recessed safety niche directly under trackside cantilever:
-	#    Width = 0.90m (x_edge inward by 0.90m), Height = 1.30m (y: 0.00..1.30),
+	#    Width = 0.90m (x_edge inward by 0.90m), Height = 1.55m (y: 0.00..1.55),
 	#    backed by a solid 0.80m limestone wall sealing the back!
 	var x_niche_back: float = x_edge + dir_in * (0.90 + 0.40)
-	_add_box_mesh(grp, "RefugeBackingWall", Vector3(x_niche_back, 1.70, z_mid), Vector3(0.80, 3.40, z_len), Vector3.ZERO, m_stone)
-	_add_static_box(grp, "Col_RefugeBackingWall", Vector3(x_niche_back, 1.70, z_mid), Vector3(0.80, 3.40, z_len), Vector3.ZERO)
+	# A 1.8m-wide service doorway (z = 4.5..6.3, clear height 2.3m) is cut through the backing wall and
+	# the upper haunch at the north concourse so the E0 under-gallery is reachable on foot from the concourse.
+	_add_slab_with_doorway(grp, "RefugeBackingWall", x_niche_back, 0.0, 3.40, 0.80, WALL_IN, WALL_OUT_Z, m_stone)
 
-	# Upper masonry haunch & cast-iron cantilever corbels above the 1.30m refuge niche (y: 1.30..3.40)
+	# Upper masonry haunch & cast-iron cantilever corbels above the 1.30m refuge niche (y: 1.55..3.40)
 	var x_haunch: float = x_edge + dir_in * 0.45
-	_add_box_mesh(grp, "RefugeUpperHaunch", Vector3(x_haunch, 2.35, z_mid), Vector3(0.90, 2.10, z_len), Vector3.ZERO, m_stone)
-	_add_static_box(grp, "Col_RefugeUpperHaunch", Vector3(x_haunch, 2.35, z_mid), Vector3(0.90, 2.10, z_len), Vector3.ZERO)
+	_add_slab_with_doorway(grp, "RefugeUpperHaunch", x_haunch, REFUGE_CLEAR_H, 3.40, 0.90, WALL_IN, WALL_OUT_Z, m_stone)
 
 	# Refuge niche floor lip at y = 0.0m + cast-iron cantilever brackets every 4.0m
 	_add_box_mesh(grp, "RefugeFloorStrip", Vector3(x_haunch, -0.15, z_mid), Vector3(0.95, 0.30, z_len), Vector3.ZERO, m_basalt)
 	for zb in range(4, 46, 4):
-		_add_box_mesh(grp, "CantileverRib_%02d" % zb, Vector3(x_edge + dir_in * 0.45, 1.45, float(zb)), Vector3(0.86, 0.28, 0.22), Vector3.ZERO, m_iron)
+		_add_box_mesh(grp, "CantileverRib_%02d" % zb, Vector3(x_edge + dir_in * 0.45, 1.68, float(zb)), Vector3(0.86, 0.28, 0.22), Vector3.ZERO, m_iron)
 
 	# 3) Under-platform brick/limestone arched utility gallery (y: 0.0..3.4 behind backing wall)
 	var x_gal_mid: float = 0.5 * ((WALL_IN if is_west else WALL_OUT_X) + (x_niche_back + dir_in * 0.40))
@@ -176,7 +176,9 @@ func _build_central_island(
 
 	# Recessed masonry core (2.4m wide -> leaves 0.6m anti-crush recess on both sides at y: 0..1.3m)
 	_add_box_mesh(grp, "IslandCore", Vector3(16.0, 1.70, z_mid), Vector3(2.4, 3.40, span_z - 0.8), Vector3.ZERO, m_stone)
-	_add_static_box(grp, "Col_IslandCore", Vector3(16.0, 1.70, z_mid), Vector3(2.4, 3.40, span_z - 0.8), Vector3.ZERO)
+	# Collision core is 3.2m wide (mesh stays 2.4m): the 0.6m trackside recesses are narrower than the player capsule
+	# (0.58m) and than the navmesh agent (0.6m), so they must read as solid wall, not as an enterable slot.
+	_add_static_box(grp, "Col_IslandCore", Vector3(16.0, 1.70, z_mid), Vector3(3.2, 3.40, span_z - 0.8), Vector3.ZERO)
 
 	# Central cast-iron canopy stanchions + porcelain timetable board + brass lever frame
 	for zs in [14.0, 24.0, 34.0]:
@@ -233,6 +235,20 @@ func _build_trough_escape_ramps(
 			_add_box_mesh(grp, "EscapeColMid_%s_%d" % [side_tag, idx], Vector3(rail_x, 0.90, z_c), Vector3(0.18, 1.80, 0.18), Vector3.ZERO, m_iron)
 			_add_box_mesh(grp, "EscapeLandingCurb_%s_%d" % [side_tag, idx], Vector3(xr, 4.02, z_top), Vector3(ramp_w, 0.08, 0.25), Vector3.ZERO, m_curb, false)
 			_add_static_ramp_between(grp, "Col_EscapeRamp_%s_%d" % [side_tag, idx], p0 + Vector3(0.0, -0.17, 0.0), p1 + Vector3(0.0, -0.17, 0.0), ramp_w, 0.34)
+
+			# 1.0m x 0.2m platform-side parapet along the whole ramp (vertical end faces, solid, stops at the landing): the
+			# climber is led up to the landing instead of cutting the corner into the 4.0m deck face with a 0.3m step.
+			var gx: float = (7.0 + 0.175) if is_west else (25.0 - 0.175)
+			_add_ramp_parapet(grp, "EscapeGuard_%s_%d" % [side_tag, idx], gx, 0.2, p0.z, p1.z, p0.y, p1.y, 1.0, m_iron)
+
+			# Level 1.2m landing at the ramp head, flush with the platform deck (y=4.0) and butting its edge, so the
+			# climber can step sideways onto the platform instead of having to turn on the last centimetres of the ramp.
+			var x_edge: float = 7.0 if is_west else 25.0
+			var x_far: float = xr + (ramp_w * 0.5 if is_west else -ramp_w * 0.5)
+			var land_w: float = absf(x_far - x_edge)
+			var land_pos := Vector3(0.5 * (x_edge + x_far), 3.83, z_top + dir_z * 0.6)
+			_add_box_mesh(grp, "EscapeLanding_%s_%d" % [side_tag, idx], land_pos, Vector3(land_w, 0.34, 1.2), Vector3.ZERO, m_basalt)
+			_add_static_box(grp, "Col_EscapeLanding_%s_%d" % [side_tag, idx], land_pos, Vector3(land_w, 0.34, 1.2), Vector3.ZERO)
 
 
 # ==============================================================================
@@ -506,6 +522,83 @@ func _add_guard_rail(
 		_add_box_mesh(parent, "%s_P%d" % [rname, i], pt + Vector3(0.0, rail_h * 0.5, 0.0), Vector3(0.08, rail_h, 0.08), Vector3.ZERO, m_iron)
 	_add_strut_between(parent, rname + "_Top", p0 + Vector3(0.0, rail_h, 0.0), p1 + Vector3(0.0, rail_h, 0.0), 0.06, 0.07, m_brass)
 	_add_strut_between(parent, rname + "_Mid", p0 + Vector3(0.0, rail_h * 0.52, 0.0), p1 + Vector3(0.0, rail_h * 0.52, 0.0), 0.04, 0.04, m_iron)
+
+
+## Box slab along z (y0..y1, thickness sx at x_c) with one doorway span (DOOR_Z0..DOOR_Z1) that keeps only the
+## lintel above DOOR_CLEAR_Y; every piece gets matching mesh + collision.
+## Refuge niche clear height under the upper haunch: 1.55m (> player capsule 1.38m), so the recess strip beside the
+## trackside curb is real, walkable floor instead of a 1.3m crawl-space the navmesh and the capsule disagree about.
+const REFUGE_CLEAR_H: float = 1.55
+const DOOR_Z0: float = 4.5
+const DOOR_Z1: float = 6.3
+const DOOR_CLEAR_Y: float = 2.3
+
+func _add_slab_with_doorway(parent: Node3D, base: String, x_c: float, y0: float, y1: float, sx: float, z0: float, z1: float, mat: Material) -> void:
+	var pieces: Array[Dictionary] = [
+		{"tag": "N", "za": z0, "zb": DOOR_Z0, "ya": y0},
+		{"tag": "Lintel", "za": DOOR_Z0, "zb": DOOR_Z1, "ya": maxf(y0, DOOR_CLEAR_Y)},
+		{"tag": "S", "za": DOOR_Z1, "zb": z1, "ya": y0},
+	]
+	for pc in pieces:
+		var ya: float = pc["ya"]
+		var za: float = pc["za"]
+		var zb: float = pc["zb"]
+		var size := Vector3(sx, y1 - ya, zb - za)
+		var pos := Vector3(x_c, 0.5 * (ya + y1), 0.5 * (za + zb))
+		_add_box_mesh(parent, "%s_%s" % [base, pc["tag"]], pos, size, Vector3.ZERO, mat)
+		_add_static_box(parent, "Col_%s_%s" % [base, pc["tag"]], pos, size, Vector3.ZERO)
+
+
+
+## Vertical-ended prism (profile in z/y, extruded 'thick' along x) that follows a ramp surface from (z0, y0) to (z1, y1),
+## from 0.2m below the surface up to 'height' above it. Mesh and convex collision are built from the same eight points.
+func _add_ramp_parapet(parent: Node3D, pname: String, x_c: float, thick: float, z0: float, z1: float, y0: float, y1: float, height: float, mat: Material) -> void:
+	var prof: Array[Vector2] = [Vector2(z0, y0 - 0.2), Vector2(z1, y1 - 0.2), Vector2(z1, y1 + height), Vector2(z0, y0 + height)]
+	var pts := PackedVector3Array()
+	for sx in [-0.5, 0.5]:
+		for v in prof:
+			pts.append(Vector3(x_c + sx * thick, v.y, v.x))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# quads as index lists + outward normal hint
+	var quads: Array = [
+		[[0, 1, 2, 3], Vector3(-1, 0, 0)],
+		[[4, 5, 6, 7], Vector3(1, 0, 0)],
+		[[0, 1, 5, 4], Vector3(0, -1, 0)],
+		[[3, 2, 6, 7], Vector3(0, 1, 0)],
+		[[0, 3, 7, 4], Vector3(0, 0, -1) if z1 > z0 else Vector3(0, 0, 1)],
+		[[1, 2, 6, 5], Vector3(0, 0, 1) if z1 > z0 else Vector3(0, 0, -1)],
+	]
+	for q in quads:
+		var ix: Array = q[0]
+		var hint: Vector3 = q[1]
+		var a: Vector3 = pts[ix[0]]
+		var b: Vector3 = pts[ix[1]]
+		var c: Vector3 = pts[ix[2]]
+		var d: Vector3 = pts[ix[3]]
+		var tri_a: Array[Vector3] = [a, b, c]
+		var tri_b: Array[Vector3] = [a, c, d]
+		for tri in [tri_a, tri_b]:
+			var nrm: Vector3 = (tri[1] - tri[0]).cross(tri[2] - tri[0])
+			if nrm.dot(hint) < 0.0:
+				tri = [tri[0], tri[2], tri[1]]
+			for vtx in tri:
+				st.add_vertex(vtx)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = pname
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	parent.add_child(mi)
+	var sb := StaticBody3D.new()
+	sb.name = "Col_" + pname
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var shp := ConvexPolygonShape3D.new()
+	shp.points = pts
+	cs.shape = shp
+	sb.add_child(cs)
+	parent.add_child(sb)
 
 
 func _add_box_mesh(

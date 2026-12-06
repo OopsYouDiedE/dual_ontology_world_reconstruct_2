@@ -165,11 +165,14 @@ func _sync_hoist_node(hoist: Node3D) -> void:
 
 func _build_tenement_logical_floors() -> void:
 	var cobble := Mat.rain_granite_cobble()
+	# 中央 19° 密闭石巷坡道（x 10.2..13.8）从 E0 一路穿过 E1/E2 楼板高度：E1、E2 楼板在坡道宽度处开槽，
+	# 否则楼板压住坡道（净空 < 胶囊高）。E4 高街楼板在 B 梯段（x 13.6..15.6）上方开槽，并向南北延伸到 z=17 作为出口。
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_E0_LowerClose", "x": 1.0, "y": 0.0, "z": 1.0, "w": 22.0, "d": 10.0, "room": "lower_close_e0"},
-		{"name": "Floor_E1_MidWynd", "x": 1.0, "y": 4.0, "z": 9.0, "w": 22.0, "d": 8.0, "room": "mid_wynd_e1"},
-		{"name": "Floor_E2_BridgeStreet", "x": 1.0, "y": 8.0, "z": 13.0, "w": 22.0, "d": 8.0, "room": "bridge_street_e2"},
-		{"name": "Floor_E4_HighStreet", "x": 1.0, "y": 16.0, "z": 19.0, "w": 22.0, "d": 8.0, "room": "high_street_e4"},
+		{"name": "Floor_E1_MidWynd", "x": 1.0, "y": 4.0, "z": 9.0, "w": 9.2, "d": 8.0, "room": "mid_wynd_e1"},
+		{"name": "Floor_E1_MidWynd_E", "x": 13.8, "y": 4.0, "z": 9.0, "w": 9.2, "d": 8.0, "room": "mid_wynd_e1"},
+		{"name": "Floor_E2_BridgeStreet", "x": 1.0, "y": 8.0, "z": 13.0, "w": 9.2, "d": 8.0, "room": "bridge_street_e2"},
+		{"name": "Floor_E2_BridgeStreet_E", "x": 13.8, "y": 8.0, "z": 13.0, "w": 9.2, "d": 8.0, "room": "bridge_street_e2"},
 	]
 	for sp in specs:
 		var fl := add_floor_rect(
@@ -179,6 +182,14 @@ func _build_tenement_logical_floors() -> void:
 			0.6, 10, String(sp["room"])
 		)
 		_set_if_present(fl, &"floor_material", cobble)
+
+	var e4_poly := PackedVector2Array([
+		Vector2(1.0, 17.0), Vector2(23.0, 17.0), Vector2(23.0, 27.0),
+		Vector2(15.6, 27.0), Vector2(15.6, 18.3), Vector2(13.6, 18.3), Vector2(13.6, 27.0),
+		Vector2(1.0, 27.0),
+	])
+	var e4 := add_floor_poly("Floor_E4_HighStreet", 16.0, e4_poly, 0.6, 10, "high_street_e4")
+	_set_if_present(e4, &"floor_material", cobble)
 
 func _instantiate_composite(script_path: String, node_name: String) -> Node3D:
 	if not ResourceLoader.exists(script_path):

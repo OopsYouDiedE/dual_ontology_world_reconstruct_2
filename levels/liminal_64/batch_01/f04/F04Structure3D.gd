@@ -152,7 +152,21 @@ func _build_shaft_logical_floors() -> void:
 		)
 		var fl_em1 := add_floor_poly("Floor_Em1_BasinRing_" + String(sec["tag"]), -4.0, poly, 0.6, 10, "basin_ring")
 		_set_if_present(fl_em1, &"floor_material", stone)
-		var fl_e0 := add_floor_poly("Floor_E0_GateRing_" + String(sec["tag"]), 0.0, poly, 0.6, 10, "gate_ring")
+
+	# E0(0.0m) 闸门环廊：南->西 90..180 deg 扇区让给 SpiralGallery 的 E0->E-1 下行坡（BasinDescent），
+	# 否则整圈楼板会盖住下行坡、E-1 入口无法步行到达。
+	var e0_sectors: Array[Dictionary] = [
+		{"tag": "N", "a0": -135.0, "a1": -45.0},
+		{"tag": "E", "a0": -45.0, "a1": 45.0},
+		{"tag": "S", "a0": 45.0, "a1": 90.0},
+		{"tag": "W", "a0": 180.0, "a1": 225.0},
+	]
+	for sec in e0_sectors:
+		var poly_e0 := _annular_sector_xz(
+			center, 4.2, 7.0,
+			deg_to_rad(float(sec["a0"])), deg_to_rad(float(sec["a1"])), 4
+		)
+		var fl_e0 := add_floor_poly("Floor_E0_GateRing_" + String(sec["tag"]), 0.0, poly_e0, 0.6, 10, "gate_ring")
 		_set_if_present(fl_e0, &"floor_material", stone)
 
 func _annular_sector_xz(center: Vector2, r_inner: float, r_outer: float, a0: float, a1: float, steps: int) -> PackedVector2Array:

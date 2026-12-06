@@ -179,20 +179,37 @@ python tools/playtest/liminal_soak.py rerun .runtime/liminal_soak/nightly f02_va
 | `embedded` | warn | 零位移测试里与碰撞体重叠 > 0.08 m（每 20 帧查一次） |
 | `physics_slow` | warn | 单个物理帧 > 60 ms（最多记 10 条） |
 | `leak` | warn | 一分钟后到结束，对象数或静态内存明显增长 |
+| `clear` | info | 本局第一次通关（每个 anchor 都摸到过） |
 | `nav_fail` | warn | 导航网格烘焙为空 / 锚点不可达 / 目标无路径 |
 | `goal_timeout` | warn | 目标在按路程估算的时限内没走到 |
 | `respawn` | info | 被放回（掉落、被困、NaN 之后） |
 
 `verdict` = 整局最差的 bad 事件：`nan` > `fell` > `stuck` > `error`；没有 bad 则 `ok`；场景加载失败为 `load_fail`。
 
+### 通关时长（游戏内时间，未加速）
+
+一圈（“通关”）= 玩家从 `spawn_entry` 出发，走遍该结构**全部 anchor**（各 1.5 m 内、高差 <1.6 m）；一圈结束后放回入口重新开始，一局可累计多圈（≤500）。`summary.md` 第 4 节、`report.html`、`clears.csv`（每圈一行）、`clear_stats.csv`（范围汇总）给出圈数、平均时长、**P5 / P95 时长**及它们**占平均值的比例**，分全部 / 人格 / 场景三级。
+
+- 时长按**游戏时间**计：物理步数 ÷ 60（玩家走 2.4 m/s、冲刺 3.9 m/s）。无头 `--fixed-fps 60` 比真实时间快几十倍，但墙钟不参与任何通关统计。
+- 只统计**干净圈**（圈内没有掉落 / 被困 / NaN 导致的放回，`clean=true`）。有 anchor 不可达的场景无法通关，不出现在表里——所以通关统计也是可达性修复的验收。
+- 圈数 <20 的行标 ⚠，P5 / P95 参考价值有限。游客型按随机顺序、40% 冲刺、随机停顿走，漫游型靠随机撞到所有 anchor（圈数极少，常为空），所以基准看游客型；真人通常更慢，这里是“AI 路线下限”。
+
+### 3D 视图（report.html 内，自动生成）
+
+每个场景卡片上的「3D 视图」按钮展开一个可旋转的 WebGL2 视图：几何是该结构**全部静态碰撞体的真实三角面**（与导航网格同源），**不透明实面 + 深度测试**；轨迹点（贴地小圆片）、anchor（绿 = 已到访、灰 = 可达未到访、红 = 不可达）、stuck / fell 事件标记都画在表面上，被楼板和墙挡住时**不显示**（不是透视叠加）。操作：左键旋转、右键 / Shift+左键平移、滚轮缩放；「剖切高度」把 y 以上的几何连同其上的点切掉，看里层；按钮「俯视 / 斜视 / 侧视」和 anchor 名字按钮（点击飞到该 anchor，不可达的红色按钮便于直接定位被埋住的点）。
+
+数据流：`liminal_mesh.gd` 无头导出碰撞体三角面 → `.runtime/liminal_soak/_mesh_cache/<场景>-<tscn 哈希>.bin`（场景改了自动重导，其余命中缓存）→ `liminal_soak.py` 焊接 / 量化 / zlib 压缩后用 `<script type="text/plain">` **内联进 `report.html`**（单文件，72 场景约 4 MB；点击时才解码）→ `liminal_viewer.js` 渲染。`run` 与 `report` 都会自动生成；导出失败或没有 numpy 时只退回 2D 俯视图。
+
 ### `soak.json`
 
-`scene scene_id structure variant seed persona` · `game_seconds frames partial verdict` · `events[{t kind severity pos detail}]`（≤200）· `counters{goals_reached goals_failed stuck fell edge_falls respawns jumps distance_m level_changes}` · `coverage{cells_visited cells_total levels_visited levels_total anchors_visited anchors_total}`（格 = 2 m × 楼层，只统计站在地面上）· `reach{锚点: bool}` · `nav_ok nav_polys` · `perf{step_ms_avg step_ms_p99 step_ms_max load_s wall_s mem[{t objects mem_mb nodes}]}` · `track[[t,x,y,z]]`（约 1 Hz，≤2000 点，超出时抽稀）。
+`scene scene_id structure variant seed persona` · `game_seconds frames partial verdict` · `events[{t kind severity pos detail}]`（≤200）· `counters{goals_reached goals_failed stuck fell edge_falls respawns jumps distance_m level_changes}` · `coverage{cells_visited cells_total levels_visited levels_total anchors_visited anchors_total}`（格 = 2 m × 楼层，只统计站在地面上）· `clears[{t duration distance_m respawns clean}]`（每圈的游戏秒时长）· `anchor_first{锚点: 首次到达的游戏秒}` · `reach{锚点: bool}` · `anchor_pos{锚点: [x,y,z]}` · `nav_ok nav_polys` · `perf{step_ms_avg step_ms_p99 step_ms_max load_s wall_s mem[{t objects mem_mb nodes}]}` · `track[[t,x,y,z]]`（约 1 Hz，≤2000 点，超出时抽稀）。
 
 ### 文件
 
 | 文件 | 作用 |
 |---|---|
 | `liminal_soak.gd` | 入口（SceneTree）：加载一个结构场景、挂驾驶员、写 `soak.json` |
+| `liminal_mesh.gd` | 无头导出一个结构的碰撞体三角面（供报告 3D 视图） |
+| `liminal_viewer.js` | 报告里的 3D 查看器（内联进 `report.html`） |
 | `LiminalWalker.gd` | 驾驶员：烘焙导航网格、真实玩家、三种人格、事件与覆盖率统计 |
 | `liminal_soak.py` | 并行调度、续跑、预算 / 无限循环、报告（`summary.md` / `report.html` / CSV）、复现 |

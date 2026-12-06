@@ -145,6 +145,13 @@ func _build_concentric_benches(parent: Node3D) -> void:
 	_add_box(g, "RimEdge_E2_ES", Vector3(40.06, 8.02, 34.0), Vector3(0.14, 0.10, 12.0), mat_edge, false, false)
 
 
+func _add_south_wing_wall(parent: Node3D, base_name: String, cx: float, mat: Material) -> void:
+	# 原整块 1.2 x 8 x 4（y 0..8, z 40..44）拆成：北端实心柱、门洞下的路基（顶面 y=4 与 E1 廊面齐平）、门洞上过梁
+	_add_box(parent, base_name + "_Post", Vector3(cx, 4.0, 40.6), Vector3(1.2, 8.0, 1.2), mat, true, false)
+	_add_box(parent, base_name + "_Sill", Vector3(cx, 2.0, 42.6), Vector3(1.2, 4.0, 2.8), mat, true, false)
+	_add_box(parent, base_name + "_Lintel", Vector3(cx, 7.1, 42.6), Vector3(1.2, 1.8, 2.8), mat, true, false)
+
+
 func _add_ring_bench(
 	parent: Node3D,
 	prefix: String,
@@ -227,18 +234,21 @@ func _build_vertical_quarry_faces(parent: Node3D) -> void:
 	_add_wall_x_with_opening(g, "Face_Step3_N", 4.0, 40.0, 3.4, 1.2, 0.0, 4.0, 20.5, 23.5, 0.0, 3.4, mat_slate)
 	# 南面 z=40.6, 留出 F17_S_E0 主口切口 x in [16.0..28.0], y in [0.0..4.0]
 	_add_wall_x_with_opening(g, "Face_Step3_S", 4.0, 40.0, 40.6, 1.2, 0.0, 4.0, 16.0, 28.0, 0.0, 4.0, mat_slate)
-	# 西面 x=3.4, 全实心
-	_add_box(g, "Face_Step3_W", Vector3(3.4, 2.0, 22.0), Vector3(1.2, 4.0, 38.4), mat_slate, true, false)
+	# 西面 x=3.4：z in [19..25] 开 3.0m 高门洞，通到 E0 台西侧岩壁凹腔（岩凿暗道顶板 y=0，entry_bench_w 站位）
+	_add_wall_z_with_opening(g, "Face_Step3_W", 2.8, 41.2, 3.4, 1.2, 0.0, 4.0, 19.0, 25.0, 0.0, 3.0, mat_slate)
 	# 东面 x=40.6, 在 z in [18.0..26.0] 留出东侧中层挡土石龛凹腔（变体 C 楔石抽除后贯通塌方）
 	_add_wall_z_with_opening(g, "Face_Step3_E", 4.0, 40.0, 40.6, 1.2, 0.0, 4.0, 18.0, 26.0, 0.0, 3.3, mat_slate)
 
 	# --- Step 4 (E1 -> E2 坑口内侧高岩壁): y in [4.0..8.0] ---
 	# 北侧内壁 z=3.4, 沿北侧 E2 巡检台内沿升起（留空 x in [10..34] 给 F17_N_E2 视觉大开间？不，北侧 E2 台在 z=0..4, y=8，所以 z=4 处是 y=4..8 的垂直岩壁）
-	_add_box(g, "Face_Step4_N", Vector3(22.0, 6.0, 3.4), Vector3(44.0, 4.0, 1.2), mat_slate, true, false)
+	# 两端各退 2.8m（x in [2.8..41.2]）：E1 巡检廊在西北 / 东北转角处与西、东侧廊连成环，不被整幅北壁封死
+	_add_box(g, "Face_Step4_N", Vector3(22.0, 6.0, 3.4), Vector3(38.4, 4.0, 1.2), mat_slate, true, false)
 	# 南侧内壁 z=40.6，严格断开 x in [16..28] 以净空 F17_S_E0 (AP_Nave 12×8)
-	_add_wall_x_with_opening(g, "Face_Step4_S", 0.0, 44.0, 40.6, 1.2, 4.0, 8.0, 16.0, 28.0, 4.0, 8.0, mat_slate)
+	# 两端同样各退 2.8m，西南 / 东南转角处侧廊与南廊相通
+	_add_wall_x_with_opening(g, "Face_Step4_S", 2.8, 41.2, 40.6, 1.2, 4.0, 8.0, 16.0, 28.0, 4.0, 8.0, mat_slate)
 	# 西侧内壁 x=3.4, z in [4..40]
-	_add_box(g, "Face_Step4_W", Vector3(3.4, 6.0, 22.0), Vector3(1.2, 4.0, 36.0), mat_slate, true, false)
+	# 西侧内壁 x=3.4：z in [12.2..14.0] 留 3.0m 高门洞，接西侧吊机检修梯的 E1 上平台栈桥（F2 / F3 / 14 deg 盘山坡 E1 衔接点 z=14）
+	_add_wall_z_with_opening(g, "Face_Step4_W", 4.0, 40.0, 3.4, 1.2, 4.0, 8.0, 12.2, 14.0, 4.0, 7.0, mat_slate)
 	# 东侧内壁 x=40.6, 严格断开 z in [16..28] 以净空 F17_E_E1 (AP_Nave 12×8)
 	_add_wall_z_with_opening(g, "Face_Step4_E", 4.0, 40.0, 40.6, 1.2, 4.0, 8.0, 16.0, 28.0, 4.0, 8.0, mat_slate)
 
@@ -294,8 +304,9 @@ func _build_perimeter_wing_walls(parent: Node3D) -> void:
 	_add_box(g, "WingCap_N_E", Vector3(39.0, 10.45, 0.6), Vector3(10.2, 0.16, 1.35), mat_edge, false, false)
 
 	# 南端口 F17_S_E0 (x in [16..28], y in [0..8]) 两侧切口挡土翼墙（z in [40..44], y=0..8）
-	_add_box(g, "WingWall_S_W", Vector3(15.4, 4.0, 42.0), Vector3(1.2, 8.0, 4.0), mat_slate, true, false)
-	_add_box(g, "WingWall_S_E", Vector3(28.6, 4.0, 42.0), Vector3(1.2, 8.0, 4.0), mat_slate, true, false)
+	# 翼墙在 E1 巡检廊（z in [41.2..42.7]）处各开 1.5m 宽、2.4m 高门洞，让南廊能走到 E1 南缘栈桥（entry_south_rim）
+	_add_south_wing_wall(g, "WingWall_S_W", 15.4, mat_slate)
+	_add_south_wing_wall(g, "WingWall_S_E", 28.6, mat_slate)
 	_add_box(g, "WingParapet_S_W", Vector3(8.0, 9.0, 43.4), Vector3(16.0, 2.0, 1.2), mat_slate, true, false)
 	_add_box(g, "WingParapet_S_E", Vector3(36.0, 9.0, 43.4), Vector3(16.0, 2.0, 1.2), mat_slate, true, false)
 
@@ -516,6 +527,8 @@ func _build_east_niche_and_variant_c_rockslide(parent: Node3D) -> void:
 	var mat_timber := F17Materials.tarred_derrick_timber()
 
 	# 东侧中层挡土石龛内衬（x in [40.0..43.0], z in [18.0..26.0], y in [0.0..3.4]）
+	# 石龛可走底板（顶面 y=0，与 E0 东环台齐平；entry_bench_e 站在龛内 x=41.5）
+	_add_box(g, "EastNiche_Floor", Vector3(41.5, -0.5, 22.0), Vector3(3.0, 1.0, 8.0), mat_dust, true, true)
 	_add_box(g, "EastNiche_Back", Vector3(42.7, 1.7, 22.0), Vector3(0.6, 3.4, 8.4), mat_slate, true, false)
 	_add_box(g, "EastNiche_SideN", Vector3(41.4, 1.7, 17.7), Vector3(2.8, 3.4, 0.6), mat_slate, true, false)
 	_add_box(g, "EastNiche_SideS", Vector3(41.4, 1.7, 26.3), Vector3(2.8, 3.4, 0.6), mat_slate, true, false)
@@ -526,8 +539,8 @@ func _build_east_niche_and_variant_c_rockslide(parent: Node3D) -> void:
 		# 变体 A/B：中央锁闭楔石完好就位 + 黄铜拉拔销
 		_add_box(g, "RetainingKeystone", Vector3(40.2, 1.7, 22.0), Vector3(1.1, 2.8, 2.2), mat_edge, true, false)
 		_add_cylinder(g, "KeystoneBrassPin", Vector3(39.6, 1.8, 22.0), 0.14, 0.28, mat_brass, Vector3(0.0, 0.0, PI * 0.5))
-		# 两侧挡土垒石
-		_add_box(g, "NicheFill_N", Vector3(40.5, 1.6, 19.6), Vector3(1.4, 3.2, 2.2), mat_slate, true, false)
+		# 两侧挡土垒石（北侧垒石收短到 z in [19.9..20.7]，龛口北端留 1.9m 宽侧道走到龛内 entry_bench_e）
+		_add_box(g, "NicheFill_N", Vector3(40.5, 1.6, 20.3), Vector3(1.4, 3.2, 0.8), mat_slate, true, false)
 		_add_box(g, "NicheFill_S", Vector3(40.5, 1.6, 24.4), Vector3(1.4, 3.2, 2.2), mat_slate, true, false)
 	else:
 		# 变体 C (C_AxiomRockslideChute)：楔石抽除后倾泻出贯通三级（E1 -> E0 -> E-1 -> E-2）的碎石塌方滑道

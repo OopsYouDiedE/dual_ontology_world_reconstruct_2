@@ -168,8 +168,6 @@ func _build_nave_logical_floors() -> void:
 	var flagstone := Mat.dark_flagstone()
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_E0_GothicNave", "x": 1.0, "y": 0.0, "z": 1.0, "w": 34.0, "d": 18.0, "room": "gothic_nave"},
-		{"name": "Floor_E2_Triforium_N", "x": 1.0, "y": 8.0, "z": 1.0, "w": 34.0, "d": 2.4, "room": "triforium_n"},
-		{"name": "Floor_E2_Triforium_S", "x": 1.0, "y": 8.0, "z": 16.6, "w": 34.0, "d": 2.4, "room": "triforium_s"},
 	]
 	for sp in specs:
 		var fl := add_floor_rect(
@@ -179,6 +177,40 @@ func _build_nave_logical_floors() -> void:
 			0.6, 10, String(sp["room"])
 		)
 		_set_if_present(fl, &"floor_material", flagstone)
+
+	# E2 triforium passages (z 1.0..3.4 north, 16.6..19.0 south). Each has a 1.4m-wide stairwell notch at both
+	# ends (x 1.0..10.6 and 25.4..35.0) where the E1 -> E2 masonry flights climb through the floor level.
+	for is_north in [true, false]:
+		var tag := "N" if is_north else "S"
+		var fl2 := add_floor_poly(
+			"Floor_E2_Triforium_%s" % tag, 8.0,
+			_triforium_floor_outline(is_north),
+			0.6, 10, "triforium_%s" % tag.to_lower()
+		)
+		_set_if_present(fl2, &"floor_material", flagstone)
+
+	# E3 clerestory maintenance walks, sitting on top of the triforium blind wall (y 11.4..12.0)
+	for is_north in [true, false]:
+		var tag3 := "N" if is_north else "S"
+		var z0: float = 1.0 if is_north else 16.6
+		var fl3 := add_floor_rect(
+			"Floor_E3_Clerestory_%s" % tag3, 1.0, 12.0, z0, 34.0, 2.4,
+			0.6, 10, "clerestory_%s" % tag3.to_lower()
+		)
+		_set_if_present(fl3, &"floor_material", flagstone)
+
+func _triforium_floor_outline(is_north: bool) -> PackedVector2Array:
+	var north := PackedVector2Array([
+		Vector2(1.0, 2.4), Vector2(10.6, 2.4), Vector2(10.6, 1.0), Vector2(25.4, 1.0),
+		Vector2(25.4, 2.4), Vector2(35.0, 2.4), Vector2(35.0, 3.4), Vector2(1.0, 3.4),
+	])
+	if is_north:
+		return north
+	# south flank mirrors the north one about the nave centre line z = 10 (winding reversed to stay consistent)
+	var south := PackedVector2Array()
+	for i in range(north.size() - 1, -1, -1):
+		south.append(Vector2(north[i].x, 20.0 - north[i].y))
+	return south
 
 func _instantiate_composite(script_path: String, node_name: String) -> Node3D:
 	if not ResourceLoader.exists(script_path):

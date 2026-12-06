@@ -182,7 +182,6 @@ func _build_buttress_logical_floors() -> void:
 	var stone := _resolve_stone_material()
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_E0_CloisterWalk", "x": 1.0, "y": 0.0, "z": 1.0, "w": 34.0, "d": 14.0, "room": "cloister_walk_e0"},
-		{"name": "Floor_E2_ParapetWalk", "x": 1.0, "y": 8.0, "z": 1.0, "w": 34.0, "d": 3.0, "room": "parapet_walk_e2"},
 	]
 	for sp in specs:
 		var fl := add_floor_rect(
@@ -192,6 +191,12 @@ func _build_buttress_logical_floors() -> void:
 			0.6, 10, String(sp["room"])
 		)
 		_set_if_present(fl, &"floor_material", stone)
+	# E2 parapet walk: notched around the E1->E2 safe-corridor stairwell (x 19.5..25, z 1..2.7) so the flight keeps headroom.
+	var e2 := add_floor_poly("Floor_E2_ParapetWalk", 8.0, PackedVector2Array([
+		Vector2(1.0, 1.0), Vector2(19.5, 1.0), Vector2(19.5, 2.7), Vector2(25.0, 2.7),
+		Vector2(25.0, 1.0), Vector2(35.0, 1.0), Vector2(35.0, 4.0), Vector2(1.0, 4.0),
+	]), 0.6, 10, "parapet_walk_e2")
+	_set_if_present(e2, &"floor_material", stone)
 
 func _instantiate_composite(script_path: String, node_name: String) -> Node3D:
 	if not ResourceLoader.exists(script_path):

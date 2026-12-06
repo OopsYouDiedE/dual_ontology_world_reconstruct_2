@@ -222,7 +222,11 @@ func _build_e2_royal_mile_and_overlook_terrace(mats: Dictionary) -> void:
 	var grp := _make_group("E2_RoyalMileAndOverlook")
 
 	# South ridge Royal Mile flat sandstone street (x = 0..24, z = 20.5..28.0, y = +8.0m, walkable)
-	_add_walkable_box(grp, "E2_RoyalMileMainSlab", Vector3(24.0, 0.65, 7.5), Vector3(12.0, 7.675, 24.25), mats["coping"])
+	# The 19-deg Close ramp (x 10.2..13.8) emerges through the street at z=24.6 (flush with the slab top),
+	# so the slab is slotted over the ramp instead of covering it.
+	_add_walkable_box(grp, "E2_RoyalMileMainSlab_W", Vector3(10.2, 0.65, 7.5), Vector3(5.1, 7.675, 24.25), mats["coping"])
+	_add_walkable_box(grp, "E2_RoyalMileMainSlab_E", Vector3(10.2, 0.65, 7.5), Vector3(18.9, 7.675, 24.25), mats["coping"])
+	_add_walkable_box(grp, "E2_RoyalMileMainSlab_S", Vector3(3.6, 0.65, 3.4), Vector3(12.0, 7.675, 26.3), mats["coping"])
 
 	# Twin Overlook Terraces flanking the central Close exit (z = 17.2..20.5, overlooking deep close below)
 	for side_x: float in [5.8, 18.2]:

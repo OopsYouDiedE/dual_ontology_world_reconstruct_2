@@ -16,6 +16,12 @@ const WALL_OUT: float = 15.0
 const CORNER_LANDING: float = 2.5  # 1.0..3.5 and 12.5..15.0 -> 9.0m clear stair run!
 const STAIR_RUN: float = 9.0       # dy=4.0m, run=9.0m -> atan2(4.0, 9.0) = 23.96 deg <= 24 deg
 const STAIR_W: float = 1.5
+# Flight_03 hugs the east wall everywhere else; at E2 the port bridge (x 13.67..14.87, y 7.5..8.0,
+# z 5.15..10.85 - AcousticsAndPorts, Transition_F03_E_E2) crosses the east lane, so the lane is
+# moved inboard by 1.35 m to leave the bridge and the E1/E2 east galleries free of the stair.
+const S_LANE_RAIL_Z: float = WALL_OUT - STAIR_W - 0.05 - 0.07 - 0.02  # 13.36: hard against the S flights
+const FLIGHT3_X: float = 12.85
+const FLIGHT3_OUTER_X: float = FLIGHT3_X + STAIR_W * 0.5  # 13.6
 
 @export_enum("A_Canonical", "B_HourlyShiftOpen", "C_StalledClockLock") var variant_mode: int = 0:
 	set(v):
@@ -64,11 +70,11 @@ func rebuild() -> void:
 	# Each level notes which wall has an arriving stair cutout so headroom is 100% clear.
 	var rings: Array[Dictionary] = [
 		{"tag": "Em1_PendulumPit", "y": -4.0, "w": 2.4, "cut": "", "grounded": true},
-		{"tag": "E0_FrameBase", "y": 0.0, "w": 2.4, "cut": "W", "grounded": false},
-		{"tag": "E1_GearAxis_Low", "y": 4.0, "w": 2.0, "cut": "S", "grounded": false},
-		{"tag": "E2_Escapement_Low", "y": 8.0, "w": 1.8, "cut": "E", "grounded": false},
+		{"tag": "E0_FrameBase", "y": 0.0, "w": 2.4, "cut": "W", "grounded": false, "s_rail_z": S_LANE_RAIL_Z},
+		{"tag": "E1_GearAxis_Low", "y": 4.0, "w": 2.0, "cut": "S", "grounded": false, "e_in": FLIGHT3_OUTER_X - 0.15, "e_rail_pad": 0.3},
+		{"tag": "E2_Escapement_Low", "y": 8.0, "w": 1.8, "cut": "", "grounded": false, "e_in": FLIGHT3_OUTER_X - 0.15},
 		{"tag": "E1_GearAxis_High", "y": 12.0, "w": 2.0, "cut": "N", "grounded": false},
-		{"tag": "E2_DialBack_High", "y": 16.0, "w": 1.8, "cut": "W", "grounded": false},
+		{"tag": "E2_DialBack_High", "y": 16.0, "w": 1.8, "cut": "W", "grounded": false, "s_rail_z": S_LANE_RAIL_Z},
 		{"tag": "E3_Belfry_Low", "y": 20.0, "w": 1.6, "cut": "S", "grounded": false},
 		{"tag": "E3_Belfry_Top", "y": 24.0, "w": 1.6, "cut": "E", "grounded": false},
 	]
@@ -80,7 +86,10 @@ func rebuild() -> void:
 			float(rg["w"]),
 			String(rg["cut"]),
 			bool(rg["grounded"]),
-			m_pine, m_iron, m_steel, m_brass
+			m_pine, m_iron, m_steel, m_brass,
+			float(rg.get("e_in", -1.0)),
+			float(rg.get("s_rail_z", -1.0)),
+			float(rg.get("e_rail_pad", 0.0))
 		)
 
 	# ── 3. E0+1.5m continuous anti-softlock steel catch-mesh deck + 20 deg return ramp ──
@@ -107,10 +116,12 @@ func _build_tower_frame_columns(parent: Node3D, m_iron: Material, m_stone: Mater
 	var col_h: float = 28.0
 	var y_mid: float = 10.0  # -4.0 .. +24.0
 	var inner_corners: Array[Vector2] = [
-		Vector2(3.5, 3.5),
-		Vector2(12.5, 3.5),
-		Vector2(12.5, 12.5),
-		Vector2(3.5, 12.5),
+		# Set well inside the ring corners: the W walkway (x 2.7..3.5) passes the corner rows and
+		# Flight_03 (x 12.1..13.6) climbs past the east pair, neither may be narrowed by a column
+		Vector2(4.4, 4.4),
+		Vector2(11.6, 4.4),
+		Vector2(11.6, 11.6),
+		Vector2(4.4, 11.6),
 	]
 	for i in range(inner_corners.size()):
 		var pt: Vector2 = inner_corners[i]
@@ -132,7 +143,10 @@ func _build_perimeter_catwalk_ring(
 	m_pine: Material,
 	m_iron: Material,
 	m_steel: Material,
-	m_brass: Material
+	m_brass: Material,
+	e_in: float = -1.0,
+	s_rail_z: float = -1.0,
+	e_rail_pad: float = 0.0
 ) -> void:
 	var grp := Node3D.new()
 	grp.name = "CatwalkRing_%s" % tag
@@ -141,7 +155,11 @@ func _build_perimeter_catwalk_ring(
 	var col_w: float = maxf(1.25, ring_w)
 	var slab_t: float = 0.50
 	var x_in_l: float = WALL_IN + col_w
-	var x_in_r: float = WALL_OUT - col_w
+	# e_in overrides the inner edge of the East span. Flight_03 (E1 -> E2) climbs the east side in
+	# x FLIGHT3_X-0.75 .. FLIGHT3_OUTER_X, so on the E1 / E2 rings the East span is only the strip
+	# outboard of that lane (it is walkable beside the stair, and clear of the E2 port bridge).
+	var x_in_r: float = e_in if e_in > 0.0 else WALL_OUT - col_w
+	var e_w: float = WALL_OUT - x_in_r
 	var z_in_n: float = WALL_IN + col_w
 	var z_in_s: float = WALL_OUT - col_w
 
@@ -167,7 +185,10 @@ func _build_perimeter_catwalk_ring(
 	# South span (x: 3.5..12.5)
 	if cut_wall != "S":
 		_add_catwalk_slab(grp, "Span_S", c1, c2, z_in_s, WALL_OUT, y_top, slab_t, m_pine, m_iron, m_steel)
-		_add_guard_rail(grp, "Rail_S", Vector3(c1, y_top, z_in_s + 0.08), Vector3(c2, y_top, z_in_s + 0.08), m_iron, m_brass)
+		# s_rail_z: where Flight_02 / Flight_06 climb over this span the rail runs hard along the stair's
+		# inner edge, so there is no 0.8 m side lane in which a walker could meet the rising stair flank
+		var rz: float = s_rail_z if s_rail_z > 0.0 else z_in_s + 0.08
+		_add_guard_rail(grp, "Rail_S", Vector3(c1, y_top, rz), Vector3(c2, y_top, rz), m_iron, m_brass)
 	else:
 		_add_guard_rail(grp, "StairWellRail_S", Vector3(c1, y_top, WALL_OUT - STAIR_W - 0.12), Vector3(c2, y_top, WALL_OUT - STAIR_W - 0.12), m_iron, m_brass)
 
@@ -181,7 +202,10 @@ func _build_perimeter_catwalk_ring(
 	# East span (z: 3.5..12.5)
 	if cut_wall != "E":
 		_add_catwalk_slab(grp, "Span_E", x_in_r, WALL_OUT, c1, c2, y_top, slab_t, m_pine, m_iron, m_steel)
-		_add_guard_rail(grp, "Rail_E", Vector3(x_in_r + 0.08, y_top, c1), Vector3(x_in_r + 0.08, y_top, c2), m_iron, m_brass)
+		# e_rail_pad (E1): the rail stops 0.3 m short of each corner landing so its end faces do not pinch
+		# walkers turning in from the landings; it must not stop much earlier, because the rail also keeps
+		# walkers off the flank of Flight_03, which a path-follower would otherwise try to climb sideways.
+		_add_guard_rail(grp, "Rail_E", Vector3(x_in_r + 0.08, y_top, c1 + e_rail_pad), Vector3(x_in_r + 0.08, y_top, c2 - e_rail_pad), m_iron, m_brass)
 	else:
 		_add_guard_rail(grp, "StairWellRail_E", Vector3(WALL_OUT - STAIR_W - 0.12, y_top, c1), Vector3(WALL_OUT - STAIR_W - 0.12, y_top, c2), m_iron, m_brass)
 
@@ -196,7 +220,7 @@ func _build_perimeter_catwalk_ring(
 			if cut_wall != "W":
 				_add_wall_corbel(grp, "Corbel_W_%d" % int(coord * 10), Vector3(WALL_IN, y_under, coord), Vector3(1.0, 0.0, 0.0), col_w - 0.15, 1.55, m_iron)
 			if cut_wall != "E":
-				_add_wall_corbel(grp, "Corbel_E_%d" % int(coord * 10), Vector3(WALL_OUT, y_under, coord), Vector3(-1.0, 0.0, 0.0), col_w - 0.15, 1.55, m_iron)
+				_add_wall_corbel(grp, "Corbel_E_%d" % int(coord * 10), Vector3(WALL_OUT, y_under, coord), Vector3(-1.0, 0.0, 0.0), e_w - 0.15, 1.55, m_iron)
 
 		# Corner diagonal corbel struts anchoring all 4 corner landings into outer ashlar walls
 		_add_wall_corbel(grp, "Corbel_CNW", Vector3(WALL_IN + 1.2, y_under, WALL_IN), Vector3(0.0, 0.0, 1.0), 2.2, 1.65, m_iron)
@@ -252,9 +276,11 @@ func _build_e0_catch_mesh_and_ramp(
 	# Framing inner 6.4x6.4m pendulum opening (x: 4.8..11.2, z: 4.8..11.2)
 	var y_net: float = 1.5
 	var t_net: float = 0.34
-	_add_catwalk_slab(grp, "CatchMesh_N", 3.4, 12.6, 3.4, 4.8, y_net, t_net, m_steel, m_iron, m_steel)
-	_add_catwalk_slab(grp, "CatchMesh_S", 3.4, 12.6, 11.2, 12.6, y_net, t_net, m_steel, m_iron, m_steel)
-	_add_catwalk_slab(grp, "CatchMesh_W", 3.4, 4.8, 4.8, 11.2, y_net, t_net, m_steel, m_iron, m_steel)
+	# West edge starts at x=3.7 (not 3.4): the E0 W walkway (x 2.7..4.0) runs beneath it, and the mesh
+	# edge would otherwise leave only 0.7 m of headroom-free width between it and the stair-well rail
+	_add_catwalk_slab(grp, "CatchMesh_N", 3.7, 12.6, 3.4, 4.8, y_net, t_net, m_steel, m_iron, m_steel)
+	_add_catwalk_slab(grp, "CatchMesh_S", 3.7, 12.6, 11.2, 12.6, y_net, t_net, m_steel, m_iron, m_steel)
+	_add_catwalk_slab(grp, "CatchMesh_W", 3.7, 4.8, 4.8, 11.2, y_net, t_net, m_steel, m_iron, m_steel)
 	_add_catwalk_slab(grp, "CatchMesh_E", 11.2, 12.6, 4.8, 11.2, y_net, t_net, m_steel, m_iron, m_steel)
 
 	# Grounded steel columns supporting catch-mesh down to E0 (0.0m) & pit floor (-4.0m)
@@ -264,21 +290,25 @@ func _build_e0_catch_mesh_and_ramp(
 
 	# 20 deg short return ramp from E0+1.5m (z=12.6) down to E0 South ring (z=12.6, x: 5.5 -> 9.65)
 	# dy = 1.5m, run = 4.15m -> atan2(1.5, 4.15) = 19.87 deg <= 20 deg!
-	var p_top := Vector3(5.5, y_net, 13.4)
-	var p_bot := Vector3(9.65, 0.0, 13.4)
+	# Lane centre z=12.85 / 1.2 m wide (z 12.25..13.45): flight 2 (S wall, z 13.45..14.95) climbs the
+	# opposite way over the same x range, so the ramp must stay clear of its lane.
+	var ramp_z: float = 12.85
+	var ramp_w: float = 1.2
+	var p_top := Vector3(5.5, y_net, ramp_z)
+	var p_bot := Vector3(9.65, 0.0, ramp_z)
 	var rdir := (p_bot - p_top).normalized()
 	var rlen: float = p_top.distance_to(p_bot)
 	var mi := MeshInstance3D.new()
 	mi.name = "CatchReturnRamp_20deg"
 	var bm := BoxMesh.new()
-	bm.size = Vector3(1.3, 0.24, rlen)
+	bm.size = Vector3(ramp_w, 0.24, rlen)
 	mi.mesh = bm
 	mi.material_override = m_steel
 	mi.position = 0.5 * (p_top + p_bot) + Vector3(0.0, -0.12, 0.0)
 	mi.basis = Basis.looking_at(rdir, Vector3.UP)
 	grp.add_child(mi)
-	_add_static_ramp_between(grp, "Col_CatchReturnRamp", p_top + Vector3(0.0, -0.12, 0.0), p_bot + Vector3(0.0, -0.12, 0.0), 1.3, 0.24)
-	_add_strut_between(grp, "CatchRampRail_N", p_top + Vector3(0.0, 0.95, -0.60), p_bot + Vector3(0.0, 0.95, -0.60), 0.05, 0.06, m_brass)
+	_add_static_ramp_between(grp, "Col_CatchReturnRamp", p_top + Vector3(0.0, -0.12, 0.0), p_bot + Vector3(0.0, -0.12, 0.0), ramp_w, 0.24)
+	_add_strut_between(grp, "CatchRampRail_N", p_top + Vector3(0.0, 0.95, 0.56), p_bot + Vector3(0.0, 0.95, 0.56), 0.05, 0.06, m_brass)
 
 
 # ==============================================================================
@@ -305,14 +335,14 @@ func _build_wall_zigzag_stairs(
 	var flights: Array[Dictionary] = [
 		{"name": "Flight_01_W_Em1_E0", "p0": Vector3(off_w, -4.0, c1), "p1": Vector3(off_w, 0.0, c2), "wall": "W"},
 		{"name": "Flight_02_S_E0_E1",  "p0": Vector3(c1, 0.0, off_e),  "p1": Vector3(c2, 4.0, off_e), "wall": "S"},
-		{"name": "Flight_03_E_E1_E2",  "p0": Vector3(off_e, 4.0, c2),  "p1": Vector3(off_e, 8.0, c1), "wall": "E"},
+		{"name": "Flight_03_E_E1_E2",  "p0": Vector3(FLIGHT3_X, 4.0, c2),  "p1": Vector3(FLIGHT3_X, 8.0, c1), "wall": "E", "wall_gap": off_e - FLIGHT3_X},
 		{"name": "Flight_04_N_E2_E1h", "p0": Vector3(c2, 8.0, off_w),  "p1": Vector3(c1, 12.0, off_w), "wall": "N"},
 		{"name": "Flight_05_W_E1h_E2h","p0": Vector3(off_w, 12.0, c1), "p1": Vector3(off_w, 16.0, c2), "wall": "W"},
 		{"name": "Flight_06_S_E2h_E3l","p0": Vector3(c1, 16.0, off_e), "p1": Vector3(c2, 20.0, off_e), "wall": "S"},
 		{"name": "Flight_07_E_E3l_E3t","p0": Vector3(off_e, 20.0, c2), "p1": Vector3(off_e, 24.0, c1), "wall": "E"},
 	]
 	for fl in flights:
-		_build_zigzag_flight(grp, String(fl["name"]), fl["p0"] as Vector3, fl["p1"] as Vector3, String(fl["wall"]), m_pine, m_iron, m_steel, m_brass)
+		_build_zigzag_flight(grp, String(fl["name"]), fl["p0"] as Vector3, fl["p1"] as Vector3, String(fl["wall"]), m_pine, m_iron, m_steel, m_brass, float(fl.get("wall_gap", 0.0)))
 
 
 func _build_zigzag_flight(
@@ -324,7 +354,8 @@ func _build_zigzag_flight(
 	m_pine: Material,
 	m_iron: Material,
 	m_steel: Material,
-	m_brass: Material
+	m_brass: Material,
+	wall_gap: float = 0.0
 ) -> void:
 	var fnode := Node3D.new()
 	fnode.name = fname
@@ -370,7 +401,7 @@ func _build_zigzag_flight(
 	var col_h: float = maxf(0.5, pm.y - p0.y - 0.16)
 	var p_col := Vector3(pm.x, p0.y + col_h * 0.5, pm.z) + rail_off
 	_add_box_mesh(fnode, "MidSupportCol", p_col, Vector3(0.18, col_h, 0.18), Vector3.ZERO, m_iron)
-	var p_wall_anchor := pm - inward_normal * (STAIR_W * 0.5 + 0.05) + Vector3(0.0, -1.2, 0.0)
+	var p_wall_anchor := pm - inward_normal * (STAIR_W * 0.5 + 0.05 + wall_gap) + Vector3(0.0, -1.2, 0.0)
 	var p_beam_inner := pm + rail_off + Vector3(0.0, -0.20, 0.0)
 	_add_strut_between(fnode, "MidWallBracket", p_wall_anchor, p_beam_inner, 0.14, 0.16, m_iron)
 

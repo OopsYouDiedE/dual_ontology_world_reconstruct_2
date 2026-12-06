@@ -268,10 +268,41 @@ func _build_four_corner_15deg_ramps(
 			var p_corner := Vector3(cx, y_mid, cz)
 			var p_end := Vector3(cx, y1, cz + dz * 7.5)
 
-			_build_half_ramp(cnode, "T%d_LegA" % ti, p_start, p_corner, 1.35, m_basalt, m_stone, m_coping, m_brass)
+			# Both legs meet the flat 1.8m landing at its edge (0.9m from the corner centre) so the ramp
+			# surface runs flush into the landing top instead of stopping against a 0.24m lip.
+			var p_land_a := Vector3(cx + dx * 0.9, y_mid, cz)
+			var p_land_b := Vector3(cx, y_mid, cz + dz * 0.9)
+			_build_half_ramp(cnode, "T%d_LegA" % ti, p_start, p_land_a, 1.35, m_basalt, m_stone, m_coping, m_brass)
 			_add_box_mesh(cnode, "T%d_CornerLand" % ti, p_corner + Vector3(0.0, -0.20, 0.0), Vector3(1.8, 0.40, 1.8), Vector3.ZERO, m_stone)
 			_add_walkable_box(cnode, "Col_T%d_CornerLand" % ti, p_corner + Vector3(0.0, -0.20, 0.0), Vector3(1.8, 0.40, 1.8), Vector3.ZERO)
-			_build_half_ramp(cnode, "T%d_LegB" % ti, p_corner, p_end, 1.35, m_basalt, m_stone, m_coping, m_brass)
+			_build_half_ramp(cnode, "T%d_LegB" % ti, p_land_b, p_end, 1.35, m_basalt, m_stone, m_coping, m_brass)
+
+			# Flat 1.6m landing pads where a leg meets a ring level (E1 arrival / E1 departure / E2 arrival), so the
+			# ramp ends run onto a full-width stone threshold before the (curved) ring deck begins.
+			if ti == 1:
+				_build_ring_landing_pad(cnode, "T1_E1ArrivalPad", p_end, Vector3(0.0, 0.0, dz), dx, dz, m_stone)
+			if ti == 2:
+				_build_ring_landing_pad(cnode, "T2_E1DeparturePad", p_start, Vector3(dx, 0.0, 0.0), dx, dz, m_stone)
+				_build_ring_landing_pad(cnode, "T2_E2ArrivalPad", p_end, Vector3(0.0, 0.0, dz), dx, dz, m_stone)
+
+
+## Flat 1.8m x 1.6m stone landing pad flush with a ramp end (p_edge = the ramp end point, along = travel direction
+## beyond it); widened 0.45m toward the hall so it overlaps the curved ring deck. Top surface = p_edge.y.
+func _build_ring_landing_pad(parent: Node3D, pname: String, p_edge: Vector3, along: Vector3, dx: float, dz: float, mat: Material) -> void:
+	var pad_len := 1.6
+	var pad_w := 1.8
+	var thick := 0.40
+	var is_z_leg := absf(along.z) > 0.5
+	var size: Vector3
+	var center: Vector3
+	if is_z_leg:
+		size = Vector3(pad_w, thick, pad_len)
+		center = Vector3(p_edge.x + dx * 0.225, p_edge.y - thick * 0.5, p_edge.z + along.z * (pad_len * 0.5 - 0.07))
+	else:
+		size = Vector3(pad_len, thick, pad_w)
+		center = Vector3(p_edge.x + along.x * (pad_len * 0.5 - 0.07), p_edge.y - thick * 0.5, p_edge.z + dz * 0.225)
+	_add_box_mesh(parent, pname, center, size, Vector3.ZERO, mat)
+	_add_walkable_box(parent, "Col_" + pname, center, size, Vector3.ZERO)
 
 
 func _build_half_ramp(

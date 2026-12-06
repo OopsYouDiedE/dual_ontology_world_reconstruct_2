@@ -167,17 +167,29 @@ func _build_funicular_logical_floors() -> void:
 	var walk := Mat.granite_step_walk()
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_E0_LowerStation", "x": 1.0, "y": 0.0, "z": 1.0, "w": 14.0, "d": 7.5, "room": "lower_station_e0"},
-		{"name": "Floor_E2_MidLoop_W", "x": 1.0, "y": 8.0, "z": 20.0, "w": 3.0, "d": 8.0, "room": "mid_loop_w"},
-		{"name": "Floor_E2_MidLoop_E", "x": 12.0, "y": 8.0, "z": 20.0, "w": 3.0, "d": 8.0, "room": "mid_loop_e"},
-		{"name": "Floor_E4_UpperStation", "x": 1.0, "y": 16.0, "z": 39.5, "w": 14.0, "d": 7.5, "room": "upper_station_e4"},
+		# 中段会让环台（y=+8）：两条 26 度检修坡道在 z=24.4 抬升到 y=8 并与台面齐平，坡道经过的 z 20..24.4 段
+		# 台面让出坡道通道（原整块矩形压在坡道上方，净空 < 1.38m，把坡道封死在 y≈6）。
+		{"name": "Floor_E2_MidLoop_W", "y": 8.0, "room": "mid_loop_w", "poly": PackedVector2Array([
+			Vector2(2.2, 20.0), Vector2(4.0, 20.0), Vector2(4.0, 28.0), Vector2(1.0, 28.0), Vector2(1.0, 24.4), Vector2(2.2, 24.4)])},
+		{"name": "Floor_E2_MidLoop_E", "y": 8.0, "room": "mid_loop_e", "poly": PackedVector2Array([
+			Vector2(12.0, 20.0), Vector2(13.8, 20.0), Vector2(13.8, 24.4), Vector2(15.0, 24.4), Vector2(15.0, 28.0), Vector2(12.0, 28.0)])},
+		# 上站台（y=+16）：两条检修坡道在 z=40.8 与上站环廊平台（UpperRingDeck，y=16）齐平接入，
+		# 台面 z 39.5..40.8 段在坡道通道（x 1..2.2 / 13.8..15）让出，否则 0.6m 厚台面边缘压在坡道上把它拦在 y≈15.3。
+		{"name": "Floor_E4_UpperStation", "y": 16.0, "room": "upper_station_e4", "poly": PackedVector2Array([
+			Vector2(2.2, 39.5), Vector2(13.8, 39.5), Vector2(13.8, 40.8), Vector2(15.0, 40.8),
+			Vector2(15.0, 47.0), Vector2(1.0, 47.0), Vector2(1.0, 40.8), Vector2(2.2, 40.8)])},
 	]
 	for sp in specs:
-		var fl := add_floor_rect(
-			String(sp["name"]),
-			float(sp["x"]), float(sp["y"]), float(sp["z"]),
-			float(sp["w"]), float(sp["d"]),
-			0.6, 10, String(sp["room"])
-		)
+		var fl: Node3D
+		if sp.has("poly"):
+			fl = add_floor_poly(String(sp["name"]), float(sp["y"]), sp["poly"], 0.6, 10, String(sp["room"]))
+		else:
+			fl = add_floor_rect(
+				String(sp["name"]),
+				float(sp["x"]), float(sp["y"]), float(sp["z"]),
+				float(sp["w"]), float(sp["d"]),
+				0.6, 10, String(sp["room"])
+			)
 		_set_if_present(fl, &"floor_material", walk)
 
 func _instantiate_composite(script_path: String, node_name: String) -> Node3D:

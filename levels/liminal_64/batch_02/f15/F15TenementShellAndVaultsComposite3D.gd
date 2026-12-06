@@ -82,60 +82,103 @@ func _build_tenement_blocks_and_roofs(
 	tg.name = "StackedSandstoneTenements"
 	root.add_child(tg)
 
-	# Central Close x in [10.5..13.5] (3.0m wide).
-	# Tenement cores split around z in [11.0..17.0] at E1 (y=4..8m) to keep E,W/E1 AP_Gallery(6x4) open!
+	# Central Close x in [10.3..13.7] (3.4m wide) keeps the 19-deg ramp corridor open all the way up.
+	# Both wings are carved around the three 12m-wide Nave ports so that the ports lead into real rooms:
+	#  - North wing (z 0.8..11.0): E0 lower street nave x in [6..18], y 0..8 (N/E0 AP_Nave 12x8)
+	#  - Mid zone  (z 11.0..17.0): E1 gallery slot y 4..8 (AP_Gallery 6x4) and the UP/E3 shaft above y 8
+	#    (x in [6..18]); the E2 Bridge Street at y=8 is open above the slab (outer 0.8m wall stays)
+	#  - South wing (z 17.0..27.2): S/E2 nave hall x in [6..18], y 8..16 (S/E2 AP_Nave 12x8)
 	for scfg in [
-		{"tag": "West", "x0": 0.0, "x1": 10.5, "face_x": 10.5, "in_x": 1.0},
-		{"tag": "East", "x0": 13.5, "x1": 24.0, "face_x": 13.5, "in_x": -1.0},
+		{"tag": "West", "x0": 0.2, "x1": 10.3, "nave": 6.0, "face_x": 10.5, "nave_face_x": 6.2, "in_x": 1.0},
+		{"tag": "East", "x0": 13.7, "x1": 23.8, "nave": 18.0, "face_x": 13.5, "nave_face_x": 17.8, "in_x": -1.0},
 	]:
 		var tag: String = scfg["tag"]
 		var x0: float = scfg["x0"]
 		var x1: float = scfg["x1"]
+		var nv: float = scfg["nave"]
 		var fx: float = scfg["face_x"]
+		var nfx: float = scfg["nave_face_x"]
 		var in_x: float = scfg["in_x"]
-		var cx := (x0 + x1) * 0.5
-		var bw := x1 - x0  # 10.5m
+		var west: bool = in_x > 0.0
+		# Solid part of the wing that stays beside the nave (x 0.2..6.0 / 18.0..23.8) and the part under the nave.
+		var side_x0: float = x0 if west else nv
+		var side_x1: float = nv if west else x1
+		var ned_x0: float = nv if west else x0   # nave-side part (x 6..10.3 / 13.7..18)
+		var ned_x1: float = x1 if west else nv
 
-		# North wing block (z: 0.8..11.0, y: -8..12m) — solid core with flat BoxShape3D & OccluderInstance3D
-		_add_solid_box(tg, "TenementCoreN_%s" % tag, Vector3(cx, 2.0, 5.9), Vector3(bw - 0.4, 20.0, 10.2), m_stone)
-		_add_occluder(tg, "TenementOccN_%s" % tag, Vector3(cx, 2.0, 5.9), Vector3(bw - 1.2, 19.2, 9.6))
+		# North wing block (z: 0.8..11.0): foundation below E0, side piers, and the bridge-house above the nave.
+		_add_solid_part(tg, "TenementCoreN_%s" % tag, side_x0, side_x1, -8.0, 8.0, 0.8, 11.0, m_stone)
+		_add_solid_part(tg, "TenementBaseN_%s" % tag, ned_x0, ned_x1, -8.0, -0.6, 0.8, 11.0, m_stone)
+		_add_solid_part(tg, "TenementUpperN_%s" % tag, x0, x1, 8.0, 12.0, 0.8, 11.0, m_stone)
 
-		# South wing block (z: 17.0..27.2, y: -8..12m) — solid core with flat BoxShape3D & OccluderInstance3D
-		_add_solid_box(tg, "TenementCoreS_%s" % tag, Vector3(cx, 2.0, 22.1), Vector3(bw - 0.4, 20.0, 10.2), m_stone)
-		_add_occluder(tg, "TenementOccS_%s" % tag, Vector3(cx, 2.0, 22.1), Vector3(bw - 1.2, 19.2, 9.6))
+		# South wing block (z: 17.0..27.2): solid up to the Royal Mile deck (y=7.2), then only the outer piers
+		# rise to the eaves; the central hall x 6..18 stays open to the S/E2 nave and the E4 High Street deck.
+		_add_solid_part(tg, "TenementCoreS_%s" % tag, x0, x1, -8.0, 7.2, 17.0, 27.2, m_stone)
+		_add_solid_part(tg, "TenementUpperS_%s" % tag, side_x0, side_x1, 7.2, 12.0, 17.0, 27.2, m_stone)
 
-		# Mid gallery bridge zone (z: 11.0..17.0): solid below E1 (y=-8..4m) and above E1 (y=8..12m),
-		# leaving E,W/E1 AP_Gallery(6x4) completely open at y=4..8m!
-		_add_solid_box(tg, "TenementMidLow_%s" % tag, Vector3(cx, -2.0, 14.0), Vector3(bw - 0.4, 12.0, 6.0), m_stone)
-		_add_solid_box(tg, "TenementMidHi_%s" % tag, Vector3(cx, 10.0, 14.0), Vector3(bw - 0.4, 4.0, 6.0), m_stone)
-		_add_mesh_box(tg, "GalleryLintel_%s" % tag, Vector3(cx, 8.15, 14.0), Vector3(bw, 0.34, 6.4), Vector3.ZERO, m_coping)
+		# Mid gallery zone (z: 11.0..17.0): solid below E1 (y=-8..4m); y=4..8 stays open for AP_Gallery(6x4);
+		# above E1 only the 0.8m outer wall remains so the E2 Bridge Street (y=8) and UP shaft are open.
+		_add_solid_part(tg, "TenementMidLow_%s" % tag, x0, x1, -8.0, 4.0, 11.0, 17.0, m_stone)
+		var outer_x0: float = x0 if west else x1 - 0.8
+		_add_solid_part(tg, "TenementMidHiOuter_%s" % tag, outer_x0, outer_x0 + 0.8, 8.0, 12.0, 11.0, 17.0, m_stone)
 
-		# 4m Gable Bay Architectural Detailing along the Close facade (visual trim outside flat collision box)
+		# 4m Gable Bay Architectural Detailing along the Close / nave facades (visual trim outside flat collision box)
 		for bay in 7:
 			var bz := 2.0 + float(bay) * 4.0
-			# Vertical stone bay pilaster & bronze downpipe
-			_add_mesh_box(tg, "BayQuoin_%s_%d" % [tag, bay], Vector3(fx - in_x * 0.14, 6.0, bz - 1.9), Vector3(0.28, 12.0, 0.42), Vector3.ZERO, m_coping)
+			# Vertical stone bay pilaster & bronze downpipe (split at y=8 where the facade steps back)
+			var qz := bz - 1.9
+			var zone := _facade_zone(qz)
+			var lo_x := _facade_x(zone, false, fx, nfx)
+			var hi_x := _facade_x(zone, true, fx, nfx)
+			_add_mesh_box(tg, "BayQuoin_%s_%d" % [tag, bay], Vector3(lo_x - in_x * 0.14, 4.0, qz), Vector3(0.28, 8.0, 0.42), Vector3.ZERO, m_coping)
+			if zone != 1:
+				_add_mesh_box(tg, "BayQuoinUp_%s_%d" % [tag, bay], Vector3(hi_x - in_x * 0.14, 10.0, qz), Vector3(0.28, 4.0, 0.42), Vector3.ZERO, m_coping)
 			if bay % 2 == 0:
-				_add_mesh_cyl(tg, "BronzePipe_%s_%d" % [tag, bay], Vector3(fx - in_x * 0.10, 6.0, bz + 1.6), 0.08, 12.0, Vector3.ZERO, m_bronze, 8)
+				var pz := bz + 1.6
+				var pzone := _facade_zone(pz)
+				_add_mesh_cyl(tg, "BronzePipe_%s_%d" % [tag, bay], Vector3(_facade_x(pzone, false, fx, nfx) - in_x * 0.10, 4.0, pz), 0.08, 8.0, Vector3.ZERO, m_bronze, 8)
+				if pzone != 1:
+					_add_mesh_cyl(tg, "BronzePipeUp_%s_%d" % [tag, bay], Vector3(_facade_x(pzone, true, fx, nfx) - in_x * 0.10, 10.0, pz), 0.08, 4.0, Vector3.ZERO, m_bronze, 8)
 			# Honed sandstone window sills & lintels on upper stories
+			var wzone := _facade_zone(bz)
 			for wy: float in [2.0, 6.0, 10.0]:
-				if wy == 6.0 and bz > 10.5 and bz < 17.5:
-					continue
-				_add_mesh_box(tg, "WinSill_%s_%d_%d" % [tag, bay, int(wy)], Vector3(fx - in_x * 0.12, wy - 0.85, bz), Vector3(0.28, 0.18, 1.50), Vector3.ZERO, m_coping)
-				_add_mesh_box(tg, "WinFrame_%s_%d_%d" % [tag, bay, int(wy)], Vector3(fx - in_x * 0.16, wy, bz), Vector3(0.18, 1.55, 1.35), Vector3.ZERO, m_iron)
+				if wzone == 1 and wy > 4.0:
+					continue  # gallery slot (y 4..8) and the open Bridge Street above carry no facade
+				var wx := _facade_x(wzone, wy > 8.0, fx, nfx)
+				_add_mesh_box(tg, "WinSill_%s_%d_%d" % [tag, bay, int(wy)], Vector3(wx - in_x * 0.12, wy - 0.85, bz), Vector3(0.28, 0.18, 1.50), Vector3.ZERO, m_coping)
+				_add_mesh_box(tg, "WinFrame_%s_%d_%d" % [tag, bay, int(wy)], Vector3(wx - in_x * 0.16, wy, bz), Vector3(0.18, 1.55, 1.35), Vector3.ZERO, m_iron)
 			if bay == 1 or bay == 5:
-				_add_mesh_box(tg, "CloseSign_%s_%d" % [tag, bay], Vector3(fx - in_x * 0.08, 3.2, bz), Vector3(0.06, 0.34, 0.95), Vector3.ZERO, m_sign)
+				_add_mesh_box(tg, "CloseSign_%s_%d" % [tag, bay], Vector3(_facade_x(wzone, false, fx, nfx) - in_x * 0.08, 3.2, bz), Vector3(0.06, 0.34, 0.95), Vector3.ZERO, m_sign)
 
 		# Steep Slate Pitched Roofs (y=12.0..15.8m) flanking UP/E3 AP_Shaft(12x8) open center (x:6..18, z:10..18)
 		var roof_cx := 3.0 if tag == "West" else 21.0
 		var tilt := -0.68 if tag == "West" else 0.68
 		_add_mesh_box(tg, "SlatePitchedRoof_%s" % tag, Vector3(roof_cx, 13.9, 14.0), Vector3(6.8, 0.32, 26.8), Vector3(0.0, 0.0, tilt), m_slate)
-		# Dormer gables & chimney stacks riding along the pitched roofs (skipping z=10..18 shaft zone)
+		# Dormer gables & chimney stacks riding along the pitched roofs (skipping z=10..18 shaft zone);
+		# they sit on the eaves of the piers that remain (north block above the nave, south block outside the hall).
 		for dz: float in [4.0, 8.0, 20.0, 24.0]:
-			_add_mesh_box(tg, "DormerBox_%s_%d" % [tag, int(dz)], Vector3(fx - in_x * 2.2, 13.4, dz), Vector3(1.8, 2.0, 1.8), Vector3.ZERO, m_stone)
-			_add_mesh_box(tg, "DormerCap_%s_%d" % [tag, int(dz)], Vector3(fx - in_x * 2.2, 14.5, dz), Vector3(2.0, 0.28, 2.0), Vector3.ZERO, m_slate)
+			var dx := fx if dz < 14.0 else nfx
+			_add_mesh_box(tg, "DormerBox_%s_%d" % [tag, int(dz)], Vector3(dx - in_x * 2.2, 13.4, dz), Vector3(1.8, 2.0, 1.8), Vector3.ZERO, m_stone)
+			_add_mesh_box(tg, "DormerCap_%s_%d" % [tag, int(dz)], Vector3(dx - in_x * 2.2, 14.5, dz), Vector3(2.0, 0.28, 2.0), Vector3.ZERO, m_slate)
 		_add_mesh_box(tg, "ChimneyStack_%s_N" % tag, Vector3(roof_cx - in_x * 1.6, 15.8, 5.0), Vector3(1.2, 3.2, 1.6), Vector3.ZERO, m_stone)
 		_add_mesh_box(tg, "ChimneyStack_%s_S" % tag, Vector3(roof_cx - in_x * 1.6, 15.8, 23.0), Vector3(1.2, 3.2, 1.6), Vector3.ZERO, m_stone)
+
+## Facade zone of a z position: 0 = north wing, 1 = mid gallery zone, 2 = south wing.
+func _facade_zone(z: float) -> int:
+	if z < 11.0:
+		return 0
+	if z <= 17.0:
+		return 1
+	return 2
+
+## Nominal x of the facade plane: the narrow Close (face_x) or the 12m nave (nave_face_x), by zone and height.
+## North wing: nave below y=8, Close above. South wing: Close below y=8, nave above. Mid zone: Close only.
+func _facade_x(zone: int, upper: bool, close_x: float, nave_x: float) -> float:
+	if zone == 0:
+		return close_x if upper else nave_x
+	if zone == 2:
+		return nave_x if upper else close_x
+	return close_x
 
 # ── 2. Hillside 4m-Module Bedrock Seal + Masonry Barrel Vaults under Royal Mile
 
@@ -162,7 +205,10 @@ func _build_hillside_retaining_and_vaults(
 		_add_mesh_box(vg, "BarrelVaultKey_%d" % int(vz), Vector3(12.0, 6.85, vz), Vector3(1.4, 0.70, 2.2), Vector3.ZERO, m_coping)
 
 	# E2 (+8.0m) Royal Mile Elevated Cobblestone Street Deck (0.8m solid slab, z = 18.0..28.0)
-	_add_solid_box(vg, "RoyalMileElevatedDeck_E2", Vector3(12.0, 7.60, 23.0), Vector3(12.0, 0.80, 10.0), m_cobble)
+	# The 19-deg Close ramp (x 10.2..13.8) climbs through the deck up to y=8 at z=24.6, so the deck is slotted.
+	_add_solid_part(vg, "RoyalMileElevatedDeck_E2_W", 6.0, 10.2, 7.2, 8.0, 18.0, 28.0, m_cobble)
+	_add_solid_part(vg, "RoyalMileElevatedDeck_E2_E", 13.8, 18.0, 7.2, 8.0, 18.0, 28.0, m_cobble)
+	_add_solid_part(vg, "RoyalMileElevatedDeck_E2_S", 10.2, 13.8, 7.2, 8.0, 24.6, 28.0, m_cobble)
 	_add_mesh_box(vg, "RoyalMileParapetEdge", Vector3(12.0, 8.12, 18.1), Vector3(12.0, 0.24, 0.36), Vector3.ZERO, m_coping)
 
 	# Variant B: Flood-peak dark water filling lower covered Close (cast_shadow = OFF)
@@ -245,6 +291,14 @@ func _add_solid_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3
 	sb.add_child(col)
 	mi.add_child(sb)
 	return mi
+
+## Axis-aligned solid stone part given by its x/y/z extents, with an inset occluder when it is big enough.
+func _add_solid_part(parent: Node3D, node_name: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, mat_res: Material) -> void:
+	var sz := Vector3(x1 - x0, y1 - y0, z1 - z0)
+	var ctr := Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5)
+	_add_solid_box(parent, node_name, ctr, sz, mat_res)
+	if minf(sz.x, minf(sz.y, sz.z)) >= 2.0:
+		_add_occluder(parent, node_name.replace("Tenement", "TenementOcc"), ctr, sz - Vector3(0.8, 0.8, 0.8))
 
 func _add_mesh_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, rot: Vector3, mat_res: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

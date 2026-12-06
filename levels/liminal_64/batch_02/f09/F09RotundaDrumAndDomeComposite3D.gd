@@ -129,12 +129,13 @@ func _build_24gon_blind_drum(
 			var is_ew_gal := (i == 0 or i == 12) and (band == 2)
 			var is_n_e2_door := (i == 18) and (band == 3)
 			var is_w_em1_door := (i == 12) and (band == 0)
+			var is_corner_tower_door := (i == 3 or i == 9 or i == 15 or i == 21)
 
 			if is_s_nave or is_n_gal or is_ew_gal:
 				# Open portal band (place marble arch lintel on top band of opening)
 				if (is_s_nave and band == 2) or is_n_gal or is_ew_gal:
 					_add_mesh_box(seg, "PortalLintel_B%d" % band, Vector3(0.0, y0 + 3.82, 0.0), Vector3(wall_t + 0.18, 0.36, chord_w), Vector3.ZERO, m_marble)
-			elif is_n_e2_door or is_w_em1_door:
+			elif is_n_e2_door or is_w_em1_door or is_corner_tower_door:
 				# 2.4 x 3.2m door opening cleanly cut in 4.58m face
 				var dw := 2.4
 				var dh := 3.2
@@ -157,7 +158,7 @@ func _build_24gon_blind_drum(
 			_add_mesh_box(seg, "Cornice_%d" % int(cy), Vector3(-wall_t * 0.5 - 0.12, cy, 0.0), Vector3(0.28, 0.26, chord_w + 0.06), Vector3.ZERO, m_marble)
 
 		# OccluderInstance3D anchored on non-portal blind outer drum segments
-		var is_portal_face := (i == 0 or i == 5 or i == 6 or i == 7 or i == 12 or i == 18)
+		var is_portal_face := (i == 0 or i == 3 or i == 5 or i == 6 or i == 7 or i == 9 or i == 12 or i == 15 or i == 18 or i == 21)
 		if (not is_portal_face) and (i % 2 == 1):
 			var occ := OccluderInstance3D.new()
 			occ.name = "DrumBlindOccluder_%02d" % i
@@ -199,6 +200,11 @@ func _build_corner_stair_towers(
 		# Outer square corner masonry walls enclosing the hidden spiral-stair shaft
 		_add_solid_box(tn, "TowerWallX_%s" % tag, Vector3(sx * 17.5, mid_y, sz * 14.5), Vector3(1.0, total_h, 7.0), m_stone)
 		_add_solid_box(tn, "TowerWallZ_%s" % tag, Vector3(sx * 14.5, mid_y, sz * 17.5), Vector3(7.0, total_h, 1.0), m_stone)
+		# Closing walls from the end of each outer wall to the drum, so the stair pocket is sealed against the
+		# open spandrel outside the 34m circle; their tower-side faces stand 0.6m clear of the stair's outer edge
+		# (r = 3.0m about the tower axis) so no capsule can wedge between ramp edge and wall
+		_add_solid_box(tn, "TowerCapA_%s" % tag, Vector3(sx * 15.5, mid_y, sz * 10.1), Vector3(5.0, total_h, 1.0), m_stone)
+		_add_solid_box(tn, "TowerCapB_%s" % tag, Vector3(sx * 10.1, mid_y, sz * 15.5), Vector3(1.0, total_h, 5.0), m_stone)
 		_add_mesh_box(tn, "TowerCoping_%s" % tag, Vector3(sx * 15.2, drum_top_y + 0.22, sz * 15.2), Vector3(5.6, 0.44, 5.6), Vector3.ZERO, m_marble)
 		_add_mesh_cyl(tn, "TowerCoreNewel_%s" % tag, Vector3(sx * 15.2, mid_y, sz * 15.2), 0.36, total_h, Vector3.ZERO, m_iron, 10)
 

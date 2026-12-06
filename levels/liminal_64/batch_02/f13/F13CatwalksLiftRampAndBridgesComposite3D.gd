@@ -92,9 +92,14 @@ func _build_lift_hill_and_bypass_ramps(
 	# Slope = atan2(12.0, 27.0) = 23.96 deg <= 24 deg <= 28 deg!
 	_build_long_timber_ramp(grp, "MainLiftRamp_24deg", Vector3(6.0, 0.0, 7.2), Vector3(33.0, 12.0, 7.2), 1.6, m_catwalk, m_dark_pine, m_bleached, m_boot, m_plaque, m_bolt)
 
-	# Outer North perimeter bypass ramp (E3 +12m -> E0 0m): x = 35.0 -> 8.0 (run = 27.0m), z = 2.4
+	# Outer North perimeter bypass ramp (E3 +12m -> E0 0m): x = 31.0 -> 4.0 (run = 27.0m), z = 2.4
 	# Guarantees zero softlock even in Variant C when mid-span bridges collapse!
-	_build_long_timber_ramp(grp, "OuterBypassRamp_24deg", Vector3(35.0, 12.0, 2.4), Vector3(8.0, 0.0, 2.4), 1.5, m_catwalk, m_dark_pine, m_bleached, m_boot, m_plaque, m_bolt)
+	_build_long_timber_ramp(grp, "OuterBypassRamp_24deg", Vector3(31.0, 12.0, 2.4), Vector3(4.0, 0.0, 2.4), 1.5, m_catwalk, m_dark_pine, m_bleached, m_boot, m_plaque, m_bolt)
+	# Crest track deck (E3, y=+12.0, x 31..36.5, z 1.2..5.2): landing at the head of the bypass ramp (holds crest_deck anchor
+	# (32,12,3)); its south edge abuts the summit brake deck (z=5.2) so both ramps meet on the same +12.0 level.
+	_add_box_mesh(grp, "CrestTrackDeck", Vector3(33.75, 11.75, 3.2), Vector3(5.5, 0.50, 4.0), Vector3.ZERO, m_catwalk)
+	_add_walkable_box(grp, "Col_CrestTrackDeck", Vector3(33.75, 11.75, 3.2), Vector3(5.5, 0.50, 4.0), Vector3.ZERO)
+	_add_box_mesh(grp, "CrestTrackDeckEdge", Vector3(33.75, 12.02, 1.32), Vector3(5.5, 0.06, 0.22), Vector3.ZERO, m_bleached, false)
 
 
 func _build_long_timber_ramp(
@@ -222,15 +227,17 @@ func _build_e2_curve_and_mid_bridges(
 		_add_box_mesh(grp, "E2Boot_%d" % int(xb), Vector3(xb, 0.25, 20.2), Vector3(0.65, 0.50, 0.65), Vector3.ZERO, m_boot)
 		_add_strut_between(grp, "E2Knee_%d" % int(xb), Vector3(xb, 6.2, 20.2), Vector3(xb, 7.65, 18.9), 0.18, 0.18, m_dark_pine)
 
-	# 2 Mid-span cross-trestle bridges at x = 16.0 and x = 32.0 (z: 7.2..19.6)
-	for x_br in [16.0, 32.0]:
-		var tag := "W" if x_br < 24.0 else "E"
+	# 2 Mid-span cross-trestle bridges at x = 24.0 and x = 32.0 (z: 8.0..19.6). The west bridge sits at x=24 because the
+	# main lift ramp (z 6.4..8.0) is exactly at +8.0 there, so the bridge deck springs flush from the ramp's south edge.
+	# Bridges are 2.4m wide so they pass the 0.54m trestle bent column at z=18 (x = bridge axis) with >0.9m clear each side.
+	for x_br in [24.0, 32.0]:
+		var tag := "W" if x_br < 28.0 else "E"
 		if not bridges_collapsed:
-			_add_box_mesh(grp, "MidCrossBridge_%s" % tag, Vector3(x_br, y_e2 - 0.20, 13.4), Vector3(1.4, 0.40, 12.4), Vector3.ZERO, m_catwalk)
-			_add_box_mesh(grp, "MidCrossEdge_%s" % tag, Vector3(x_br + 0.62, y_e2 + 0.02, 13.4), Vector3(0.16, 0.05, 12.4), Vector3.ZERO, m_bleached, false)
-			_add_walkable_box(grp, "Col_MidCrossBridge_%s" % tag, Vector3(x_br, y_e2 - 0.20, 13.4), Vector3(1.4, 0.40, 12.4), Vector3.ZERO)
-			_add_strut_between(grp, "MidBridgeRail_%s" % tag, Vector3(x_br - 0.65, y_e2 + 1.0, 7.4), Vector3(x_br - 0.65, y_e2 + 1.0, 19.4), 0.07, 0.07, m_dark_pine)
-			_add_box_mesh(grp, "MidBridgeBolt_%s" % tag, Vector3(x_br, y_e2 - 0.42, 13.4), Vector3(1.5, 0.16, 0.24), Vector3.ZERO, m_bolt)
+			_add_box_mesh(grp, "MidCrossBridge_%s" % tag, Vector3(x_br, y_e2 - 0.20, 13.8), Vector3(2.4, 0.40, 11.6), Vector3.ZERO, m_catwalk)
+			_add_box_mesh(grp, "MidCrossEdge_%s" % tag, Vector3(x_br + 1.12, y_e2 + 0.02, 13.8), Vector3(0.16, 0.05, 11.6), Vector3.ZERO, m_bleached, false)
+			_add_walkable_box(grp, "Col_MidCrossBridge_%s" % tag, Vector3(x_br, y_e2 - 0.20, 13.8), Vector3(2.4, 0.40, 11.6), Vector3.ZERO)
+			_add_strut_between(grp, "MidBridgeRail_%s" % tag, Vector3(x_br - 1.15, y_e2 + 1.0, 8.2), Vector3(x_br - 1.15, y_e2 + 1.0, 19.4), 0.07, 0.07, m_dark_pine)
+			_add_box_mesh(grp, "MidBridgeBolt_%s" % tag, Vector3(x_br, y_e2 - 0.42, 13.8), Vector3(2.5, 0.16, 0.24), Vector3.ZERO, m_bolt)
 		else:
 			# Variant C: fractured cantilevered stubs + collapsed deck debris on E0 floor!
 			_add_box_mesh(grp, "BrokenStubN_%s" % tag, Vector3(x_br, y_e2 - 0.20, 8.6), Vector3(1.4, 0.40, 2.8), Vector3(0.14, 0.0, 0.0), m_dark_pine)

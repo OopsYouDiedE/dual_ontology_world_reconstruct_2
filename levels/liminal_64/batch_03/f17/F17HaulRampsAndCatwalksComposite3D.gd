@@ -87,7 +87,8 @@ func _build_spiral_haul_ramp_14deg(
 
 	# 4 continuous 4.0m-rise legs, each run = 16.0m -> atan2(4.0, 16.0) = 14.04 deg <= 28 deg!
 	var legs: Array[Dictionary] = [
-		{"name": "Haul_Em2_to_Em1", "p0": Vector3(14.0, -8.0, 29.6), "p1": Vector3(30.0, -4.0, 29.6)},
+		# 北缘贴 E-1 南环台（z=32）：高端 y=-4 接下面的平台，平台与 E-1 南 / 东环台齐平
+		{"name": "Haul_Em2_to_Em1", "p0": Vector3(14.0, -8.0, 30.4), "p1": Vector3(28.0, -4.0, 30.4)},
 		{"name": "Haul_Em1_to_E0",  "p0": Vector3(34.0, -4.0, 30.0), "p1": Vector3(34.0,  0.0, 14.0)},
 		{"name": "Haul_E0_to_E1",   "p0": Vector3(30.0,  0.0,  9.6), "p1": Vector3(14.0,  4.0,  9.6)},
 		{"name": "Haul_E1_to_E2",   "p0": Vector3(5.6,   4.0, 14.0), "p1": Vector3(5.6,   8.0, 30.0)},
@@ -110,9 +111,13 @@ func _build_spiral_haul_ramp_14deg(
 			var pt := p0.lerp(p1, float(k) / 4.0)
 			_add_box_mesh(grp, "%s_Bollard_%d" % [nm, k], pt + Vector3(0.0, 0.50, 0.0), Vector3(0.22, 1.00, 0.22), Vector3.ZERO, m_timber)
 
-	# Sump pit climb-out ramp (E-3 -12m -> E-2 -8m, run = 10.0m -> 21.80 deg <= 28 deg)
-	_add_strut_between(grp, "SumpExitRamp_22deg", Vector3(18.0, -12.2, 22.0), Vector3(28.0, -8.2, 22.0), 0.40, 2.2, m_bench)
-	_add_walkable_ramp_between(grp, "Col_SumpExitRamp", Vector3(18.0, -12.2, 22.0), Vector3(28.0, -8.2, 22.0), 2.2, 0.40)
+	# Em2 -> Em1 high-end landing (flush y=-4.0 with the E-1 south band z 32..36 and east band x 32..36)
+	_add_walk_landing(grp, "Haul_Em2_to_Em1_Landing", 27.9, 32.1, 28.8, 32.1, -4.0, m_bench, m_slate)
+
+	# Sump pit climb-out ramp (E-3 -12m -> E-2 -8m, run = 8.0m -> 26.57 deg <= 28 deg), south strip of the sump.
+	# Its top end meets the sump east wall top (y=-8) flush; the pit-floor slabs above carry a matching hatch.
+	_add_strut_between(grp, "SumpExitRamp_27deg", Vector3(20.0, -12.2, 26.2), Vector3(28.0, -8.2, 26.2), 0.40, 2.2, m_bench)
+	_add_walkable_ramp_between(grp, "Col_SumpExitRamp", Vector3(20.0, -12.2, 26.2), Vector3(28.0, -8.2, 26.2), 2.2, 0.40)
 
 
 # ==============================================================================
@@ -198,10 +203,12 @@ func _build_rim_patrol_and_west_crane_stairs(
 	_add_box_mesh(grp, "CraneWinchBrass", Vector3(8.2, y_rim + 0.85, 6.2), Vector3(0.50, 1.1, 0.50), Vector3.ZERO, m_brass)
 	_add_box_mesh(grp, "RimCarbideLamp", Vector3(8.2, y_rim + 2.2, 6.2), Vector3(0.28, 0.36, 0.28), Vector3.ZERO, m_lamp, false)
 
-	# West derrick crane maintenance switchback stairs (E-1 -4m -> E2 +8m, 23.96 deg <= 28 deg)
+	# West derrick crane maintenance switchback stairs (E-1 -4m -> E2 +8m, 23.96 deg <= 28 deg).
+	# Real switchback: the E0->E1 flight runs beside (not above) the E-1->E0 flight, otherwise its deck
+	# squeezes the lower flight's headroom to < 1.4 m. Flights meet on two flat landings.
 	var flights: Array[Dictionary] = [
 		{"name": "CraneStair_Em1_E0", "p0": Vector3(9.4, -4.0, 14.0), "p1": Vector3(9.4, 0.0, 23.0)},
-		{"name": "CraneStair_E0_E1",  "p0": Vector3(9.4,  0.0, 23.0), "p1": Vector3(9.4, 4.0, 14.0)},
+		{"name": "CraneStair_E0_E1",  "p0": Vector3(11.1,  0.0, 23.0), "p1": Vector3(11.1, 4.0, 14.0)},
 		{"name": "CraneStair_E1_E2",  "p0": Vector3(9.4,  4.0, 14.0), "p1": Vector3(9.4, 8.0, 23.0)},
 	]
 	for fl in flights:
@@ -211,6 +218,11 @@ func _build_rim_patrol_and_west_crane_stairs(
 		_add_strut_between(grp, nm + "_Deck", p0 + Vector3(0.0, -0.16, 0.0), p1 + Vector3(0.0, -0.16, 0.0), 0.32, 1.5, m_timber)
 		_add_strut_between(grp, nm + "_Rail", p0 + Vector3(0.70, 1.00, 0.0), p1 + Vector3(0.70, 1.00, 0.0), 0.06, 0.07, m_timber)
 		_add_walkable_ramp_between(grp, "Col_" + nm, p0 + Vector3(0.0, -0.16, 0.0), p1 + Vector3(0.0, -0.16, 0.0), 1.5, 0.32)
+
+	# E0 landing (x 8..11.95, flush with the E0 west band at x=8) and E1 landing + footbridge (y=4.0) running west
+	# through the door in the west quarry face (x 2.8..4.0, z 12.2..14.0) into the E1 gallery.
+	_add_walk_landing(grp, "CraneLanding_E0", 8.0, 11.95, 22.9, 25.6, 0.0, m_timber, m_slate)
+	_add_walk_landing(grp, "CraneLanding_E1_Footbridge", 3.9, 11.95, 12.2, 14.0, 4.0, m_timber, m_slate)
 
 
 # ==============================================================================
@@ -266,6 +278,16 @@ func _add_bench_strip(parent: Node3D, sname: String, x0: float, x1: float, z0: f
 	_add_box_mesh(parent, sname + "_Top", Vector3(cx, y_top - 0.12, cz), Vector3(w, 0.24, d), Vector3.ZERO, m_bench)
 	_add_box_mesh(parent, sname + "_Sub", Vector3(cx, y_top - 0.24 - (thick - 0.24) * 0.5, cz), Vector3(w, maxf(0.26, thick - 0.24), d), Vector3.ZERO, m_slate)
 	_add_walkable_box(parent, "Col_" + sname, Vector3(cx, y_top - thick * 0.5, cz), Vector3(w, thick, d), Vector3.ZERO)
+
+
+func _add_walk_landing(parent: Node3D, lname: String, x0: float, x1: float, z0: float, z1: float, y_top: float, m_top: Material, m_under: Material) -> void:
+	var cx: float = 0.5 * (x0 + x1)
+	var cz: float = 0.5 * (z0 + z1)
+	var w: float = x1 - x0
+	var d: float = z1 - z0
+	_add_box_mesh(parent, lname + "_Deck", Vector3(cx, y_top - 0.16, cz), Vector3(w, 0.32, d), Vector3.ZERO, m_top)
+	_add_box_mesh(parent, lname + "_Beam", Vector3(cx, y_top - 0.46, cz), Vector3(w, 0.28, minf(d, 0.4)), Vector3.ZERO, m_under)
+	_add_walkable_box(parent, "Col_" + lname, Vector3(cx, y_top - 0.2, cz), Vector3(w, 0.4, d), Vector3.ZERO)
 
 
 func _add_box_mesh(parent: Node3D, bname: String, pos: Vector3, sz: Vector3, rot: Vector3, mat: Material, cast_shadow: bool = true) -> MeshInstance3D:

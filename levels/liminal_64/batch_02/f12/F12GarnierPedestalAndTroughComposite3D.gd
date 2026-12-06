@@ -11,6 +11,11 @@ extends "res://world/structure/StructurePiece3D.gd"
 
 const F12Mats := preload("res://levels/liminal_64/batch_02/f12/F12Materials.gd")
 
+## Trough wall segments (24 x 15 deg) opened as corner doorways: each of the four concealed corner ramps lands on the
+## E1 outer walk at one of them (tier E0->E1 arrives) and leaves it again at the other (tier E1->E2 departs).
+## Per corner NW / NE / SE / SW: arrival + departure segment (mirror pairs about the corner diagonal).
+const CORNER_DOOR_SEGS: Array[int] = [13, 17, 19, 23, 1, 5, 7, 11]
+
 @export_enum("A_Canonical", "B_BrineFloatOpticAlign", "C_DrySumpSaltRime") var variant_mode: int = 0:
 	set(v):
 		variant_mode = clampi(v, 0, 2)
@@ -143,9 +148,11 @@ func _build_garnier_square_pedestal(
 		_add_mesh_box(ped, "CorniceE_%d" % int(cy), Vector3(sz + 0.22, cy, sz * 0.5), Vector3(0.48, 0.42, sz + 0.9), Vector3.ZERO, m_coping)
 
 	for cs: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var cx := center_xz.x + cs.x * 10.6
-		var cz := center_xz.y + cs.y * 10.6
-		_add_solid_box_rot(ped, "SquinchCorner_%d_%d" % [int(cs.x > 0), int(cs.y > 0)], Vector3(cx, 7.6, cz), Vector3(5.6, 0.85, 2.2), Vector3(0.0, atan2(cs.y, cs.x) + PI * 0.5, 0.0), m_coping)
+		# Pendentive stubs start 1.4m in from the corner so the concealed E1->E2 corner ramp (2.0m of headroom
+		# under the E2 level at its landing) passes beneath with >1.5m clearance.
+		var cx := center_xz.x + cs.x * 9.61
+		var cz := center_xz.y + cs.y * 9.61
+		_add_solid_box_rot(ped, "SquinchCorner_%d_%d" % [int(cs.x > 0), int(cs.y > 0)], Vector3(cx, 7.6, cz), Vector3(2.8, 0.85, 2.2), Vector3(0.0, atan2(cs.y, cs.x) + PI * 0.5, 0.0), m_coping)
 
 # ── 2. Central Independent 4×4m Seismic Isolation Stone Pier (y=-4..+10m) ─────
 
@@ -208,14 +215,16 @@ func _build_brine_float_trough(
 	for i in segs:
 		var ang := float(i) * TAU / float(segs)
 		var rot := Vector3(0.0, -ang, 0.0)
-		var is_exit_ramp := (i % 6 == 0)  # every 90 deg (N, S, E, W)
+		var is_door := i in CORNER_DOOR_SEGS
 
 		# Inner & outer 0.8m thick granite trough walls (y = 4.0..7.6m, StaticBody3D)
 		_add_solid_box_rot(tr, "TroughWallIn_%02d" % i, Vector3(cos(ang) * r_in_wall, 5.8, sin(ang) * r_in_wall), Vector3(wall_t, 3.6, ch_in), rot, m_stone)
-		_add_solid_box_rot(tr, "TroughWallOut_%02d" % i, Vector3(cos(ang) * r_out_wall, 5.8, sin(ang) * r_out_wall), Vector3(wall_t, 3.6, ch_out), rot, m_stone)
+		if not is_door:
+			_add_solid_box_rot(tr, "TroughWallOut_%02d" % i, Vector3(cos(ang) * r_out_wall, 5.8, sin(ang) * r_out_wall), Vector3(wall_t, 3.6, ch_out), rot, m_stone)
 		# Pale granite coping rims atop trough walls
 		_add_mesh_box(tr, "TroughCopingIn_%02d" % i, Vector3(cos(ang) * r_in_wall, 7.68, sin(ang) * r_in_wall), Vector3(wall_t + 0.14, 0.18, ch_in), rot, m_coping)
-		_add_mesh_box(tr, "TroughCopingOut_%02d" % i, Vector3(cos(ang) * r_out_wall, 7.68, sin(ang) * r_out_wall), Vector3(wall_t + 0.14, 0.18, ch_out), rot, m_coping)
+		if not is_door:
+			_add_mesh_box(tr, "TroughCopingOut_%02d" % i, Vector3(cos(ang) * r_out_wall, 7.68, sin(ang) * r_out_wall), Vector3(wall_t + 0.14, 0.18, ch_out), rot, m_coping)
 
 		# 2.4m Float-Line Red Enamel Band carved on inner trough face at y = 6.4m (4.0 + 2.4m)
 		var r_red := r_c - chan_w * 0.5 + 0.03
@@ -232,10 +241,12 @@ func _build_brine_float_trough(
 		if i % 3 == 0:
 			_add_mesh_box(tr, "AzimuthPlaque_%02d" % i, Vector3(cos(ang) * (r_out_wall + 0.44), 6.2, sin(ang) * (r_out_wall + 0.44)), Vector3(0.06, 0.44, 0.72), rot, m_azim)
 
-		# Every 90°: 22° Exit Ramp rising out of submerged mesh bed back onto E1 outer walk (StaticBody3D)
-		if is_exit_ramp:
-			var ramp_pos := Vector3(cos(ang) * (r_c + 0.35), 4.85, sin(ang) * (r_c + 0.35))
-			_add_solid_box_rot(tr, "TroughExitRamp_%02d" % i, ramp_pos, Vector3(1.50, 0.26, 2.20), Vector3(0.36, -ang, 0.0), m_coping)
+		# Corner doorways: 24° exit ramp rising from the E1 outer walk (y=4.0m, r=12.65m) up onto the submerged mesh bed
+		# (y=4.4m, r=11.75m) through the opened outer wall segment (StaticBody3D).
+		if is_door:
+			var p_lo := Vector3(cos(ang) * 12.65, 4.0, sin(ang) * 12.65)
+			var p_hi := Vector3(cos(ang) * 11.75, 4.4, sin(ang) * 11.75)
+			_add_solid_ramp(tr, "TroughExitRamp_%02d" % i, p_lo, p_hi, 1.50, 0.30, m_coping)
 
 		# Variant C: Heavy white crystalline salt-rime crust along trough walls & red float line
 		if variant_mode == 2:
@@ -281,6 +292,31 @@ func _add_solid_box_rot(parent: Node3D, node_name: String, pos: Vector3, sz: Vec
 	var col := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = sz
+	col.shape = bs
+	sb.add_child(col)
+	mi.add_child(sb)
+	return mi
+
+## Box whose TOP surface runs from p_lo to p_hi (slope along the segment), with a matching collider.
+func _add_solid_ramp(parent: Node3D, node_name: String, p_lo: Vector3, p_hi: Vector3, width: float, thick: float, mat_res: Material) -> Node3D:
+	var diff := p_hi - p_lo
+	var length := diff.length()
+	var b := Basis.looking_at(diff / length, Vector3.UP)
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = Vector3(width, thick, length + 0.10)
+	mi.mesh = bm
+	mi.basis = b
+	mi.position = 0.5 * (p_lo + p_hi) - b.y * thick * 0.5
+	mi.material_override = mat_res
+	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	parent.add_child(mi)
+	var sb := StaticBody3D.new()
+	sb.name = node_name + "_Body"
+	var col := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = bm.size
 	col.shape = bs
 	sb.add_child(col)
 	mi.add_child(sb)

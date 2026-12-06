@@ -265,8 +265,12 @@ func _build_collar_and_engine_house(
 
 	# E0 (0.0m) Surface Collar Deck wrapping around central twin-cage shaft
 	_add_solid_box(surf, "CollarDeck_North", Vector3(w * 0.5, -0.30, 6.2), Vector3(w - wt * 2.0, 0.60, 12.4), m_conc)
-	_add_solid_box(surf, "CollarDeck_South", Vector3(w * 0.5, -0.30, 25.8), Vector3(w - wt * 2.0, 0.60, 12.4), m_conc)
-	_add_solid_box(surf, "CollarDeck_West", Vector3(2.8, -0.30, 16.0), Vector3(4.0, 0.60, 7.2), m_conc)
+	# 西侧应急斜井 Incline_03（x 1.4..3.0，z 19..28，0m -> -4m）从此处下行：楼板在 x 0.8..3.4、z 19.0..27.8
+	# 开出井口（Surface_E0 环同样在 x < 3.4 处留切口），井口尽头 z 27.8..32 保留 E0 垫板。
+	_add_solid_box(surf, "CollarDeck_South", Vector3(0.5 * (3.4 + (w - wt)), -0.30, 25.8), Vector3((w - wt) - 3.4, 0.60, 12.4), m_conc)
+	_add_solid_box(surf, "CollarDeck_SouthWestLanding", Vector3(0.5 * (wt + 3.4), -0.30, 0.5 * (27.8 + d)), Vector3(3.4 - wt, 0.60, d - 27.8), m_conc)
+	_add_solid_box(surf, "CollarDeck_West", Vector3(2.8, -0.30, 15.7), Vector3(4.0, 0.60, 6.6), m_conc)
+	_add_solid_box(surf, "CollarDeck_WestStairLip", Vector3(0.5 * (3.4 + 4.8), -0.30, 19.3), Vector3(4.8 - 3.4, 0.60, 0.6), m_conc)
 	_add_solid_box(surf, "CollarDeck_East", Vector3(17.2, -0.30, 16.0), Vector3(4.0, 0.60, 7.2), m_conc)
 	_add_mesh_box(surf, "CollarLipN", Vector3(10.0, 0.05, 12.4), Vector3(10.6, 0.12, 0.26), Vector3.ZERO, m_edge)
 	_add_mesh_box(surf, "CollarLipS", Vector3(10.0, 0.05, 19.6), Vector3(10.6, 0.12, 0.26), Vector3.ZERO, m_edge)

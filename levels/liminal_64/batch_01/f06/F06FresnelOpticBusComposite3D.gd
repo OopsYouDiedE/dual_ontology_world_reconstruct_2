@@ -25,11 +25,11 @@ const QUADRANT_TARGETS: Array[String] = ["F03", "F08", "F07", "F01"]
 const TOWER_CENTER_X: float = 8.00
 const TOWER_CENTER_Z: float = 8.00
 const LENS_Y: float = 26.00
-const LENS_RADIUS: float = 2.20
+const LENS_RADIUS: float = 1.85 # 透镜与碰撞圆柱须停在内螺旋石梯内缘 r = 1.9m 之内，真人才能沿梯走过灯室下方
 
 const BRIDGE_Y: float = 16.00
-const BRIDGE_RETRACT_X: float = 8.70
-const BRIDGE_EXTEND_X: float = 11.20 # 伸缩 2.5m / 1.5s
+const BRIDGE_RETRACT_X: float = 8.80 # 缩回：桥面止于 r < 1.9m（内螺旋内缘之内），E4 内外梯断开
+const BRIDGE_EXTEND_X: float = 12.40 # 伸出：桥面 r = 3.3..5.5m，内缘贴内螺旋外缘、外端搭上外螺旋；伸缩 3.5m / 1.5s
 
 const SLUICE_X: float = 2.40
 const SLUICE_CLOSED_Y: float = -2.20
@@ -314,11 +314,11 @@ func _build_lantern_pedestal_and_guides() -> void:
 	add_child(grp)
 
 	# 水银浮槽铸铁基座 + 底部驱动齿轮环
-	var pedestal := _make_cyl("MercuryTroughBase", 2.45, 1.40, iron)
+	var pedestal := _make_cyl("MercuryTroughBase", 1.95, 1.40, iron)
 	pedestal.position = Vector3(TOWER_CENTER_X, LENS_Y - 1.95, TOWER_CENTER_Z)
 	grp.add_child(pedestal)
 
-	var ring_gear := _make_cyl("BaseDriveGear", 2.32, 0.24, brass)
+	var ring_gear := _make_cyl("BaseDriveGear", 1.88, 0.24, brass)
 	ring_gear.position = Vector3(TOWER_CENTER_X, LENS_Y - 1.18, TOWER_CENTER_Z)
 	grp.add_child(ring_gear)
 
@@ -355,7 +355,7 @@ func _build_fresnel_lens_body() -> void:
 
 	# 多环阶梯状菲涅尔玻璃透镜（5 层同心折反射环，全部 cast_shadow = OFF）
 	var ring_heights: Array[float] = [-0.90, -0.45, 0.0, 0.45, 0.90]
-	var ring_radii: Array[float] = [1.85, 2.08, LENS_RADIUS, 2.08, 1.85]
+	var ring_radii: Array[float] = [1.55, 1.72, LENS_RADIUS, 1.72, 1.55]
 	for i in range(ring_heights.size()):
 		var ring := MeshInstance3D.new()
 		ring.name = "FresnelGlassRing_%d" % i
@@ -413,7 +413,7 @@ func _build_fresnel_lens_body() -> void:
 	var col := CollisionShape3D.new()
 	col.name = "Col_FresnelLens"
 	var shape := CylinderShape3D.new()
-	shape.radius = LENS_RADIUS + 0.15
+	shape.radius = LENS_RADIUS - 0.15 # 碰撞略小于玻璃环：留出与内螺旋内缘 r = 1.9m 之间 0.3m 的净空
 	shape.height = 2.40
 	col.shape = shape
 	body.add_child(col)
@@ -433,23 +433,23 @@ func _build_inter_helix_bridge() -> void:
 	body.sync_to_physics = true
 	body.position = Vector3(_current_bridge_x, BRIDGE_Y, TOWER_CENTER_Z)
 
-	var girder := _make_box("BridgeSteelGirder", Vector3(2.60, 0.28, 1.64), iron)
+	var girder := _make_box("BridgeSteelGirder", Vector3(2.16, 0.28, 1.64), iron)
 	girder.position = Vector3(0.0, -0.22, 0.0)
 	body.add_child(girder)
 
-	var deck := _make_box("BridgeGraniteDeck", Vector3(2.60, 0.12, 1.80), step)
+	var deck := _make_box("BridgeGraniteDeck", Vector3(2.20, 0.12, 1.80), step)
 	deck.position = Vector3(0.0, -0.06, 0.0)
 	body.add_child(deck)
 
 	for z_sign in [-1.0, 1.0]:
-		var edge := _make_box("BridgeSillEdge_%d" % int(z_sign), Vector3(2.60, 0.05, 0.14), sill)
+		var edge := _make_box("BridgeSillEdge_%d" % int(z_sign), Vector3(2.20, 0.05, 0.14), sill)
 		edge.position = Vector3(0.0, 0.01, z_sign * 0.84)
 		body.add_child(edge)
 
 	var col := CollisionShape3D.new()
 	col.name = "Col_InterHelixBridge"
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(2.64, 0.40, 1.84)
+	shape.size = Vector3(2.24, 0.40, 1.84)
 	col.shape = shape
 	col.position = Vector3(0.0, -0.20, 0.0)
 	body.add_child(col)

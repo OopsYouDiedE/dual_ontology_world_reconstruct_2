@@ -164,8 +164,10 @@ func _build_tower_logical_floors() -> void:
 		var fl0 := add_floor_poly("Floor_E0_ReefRing_" + String(sec["tag"]), 0.0, poly_e0, 0.6, 10, "reef_ring_e0")
 		_set_if_present(fl0, &"floor_material", step_mat)
 
+		# E2 (8.0m) ring runs outside the inner stair band (r = 1.9..3.3m) with a 0.25m open joint: the stair arrives
+		# flush at +8m (east) where the walker steps onto the ring, and no slab edge clips the capsule on the last steps.
 		var poly_e2 := _annular_sector_xz(
-			center, 1.6, 5.2,
+			center, 3.55, 5.2,
 			deg_to_rad(float(sec["a0"])), deg_to_rad(float(sec["a1"])), 4
 		)
 		var fl2 := add_floor_poly("Floor_E2_HelixRing_" + String(sec["tag"]), 8.0, poly_e2, 0.6, 10, "helix_ring_e2")

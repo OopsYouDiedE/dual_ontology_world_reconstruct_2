@@ -392,10 +392,14 @@ func _build_weight_chutes(
 	var chute_h := 23.6
 	var chute_mid_y := base_y + chute_h * 0.5
 
-	# Two vertical masonry guide chutes on East-North and North-East walls
+	# Two vertical masonry guide chutes in the NE / SE tower corners. Each is a pair of 0.45 m square
+	# stone cheek piers flush against the east wall, the outer one in the N / S wall corner, flanking
+	# the 1.2 m drop channel. They stay in the outer 0.45 m east strip of the corner landings: the
+	# stair lanes (x <= 13.6 for Flight_03, x <= 12.5 for Flights 02/04/06) and the east galleries
+	# (walkway x 13.85..15 between z 3.5 and 12.5) keep a free diagonal past them.
 	var chute_specs := [
-		{"tag": "EastChute", "pos": Vector3(13.9, 0.0, 13.4)},
-		{"tag": "NorthChute", "pos": Vector3(13.9, 0.0, 2.6)},
+		{"tag": "EastChute", "pos": Vector3(14.775, 0.0, 13.95)},
+		{"tag": "NorthChute", "pos": Vector3(14.775, 0.0, 2.05)},
 	]
 	for cs in chute_specs:
 		var tag: String = cs["tag"]
@@ -404,15 +408,15 @@ func _build_weight_chutes(
 		cn.name = tag
 		cn.position = p
 		chutes.add_child(cn)
-		# Two 0.45m stone guide cheek walls flanking the 1.2m weight drop channel (with StaticBody3D)
-		_add_solid_box(cn, "CheekN_%s" % tag, Vector3(0.0, chute_mid_y, -0.85), Vector3(1.80, chute_h, 0.45), m_stone)
-		_add_solid_box(cn, "CheekS_%s" % tag, Vector3(0.0, chute_mid_y, 0.85), Vector3(1.80, chute_h, 0.45), m_stone)
+		# Two 0.45m stone guide cheek piers flanking the 1.2m weight drop channel (with StaticBody3D)
+		_add_solid_box(cn, "CheekN_%s" % tag, Vector3(0.0, chute_mid_y, -0.825), Vector3(0.45, chute_h, 0.45), m_stone)
+		_add_solid_box(cn, "CheekS_%s" % tag, Vector3(0.0, chute_mid_y, 0.825), Vector3(0.45, chute_h, 0.45), m_stone)
 		# Machined steel vertical guide rails + wrought-iron tie brackets every 4m
-		_add_mesh_box(cn, "GuideRailN_%s" % tag, Vector3(0.0, chute_mid_y, -0.58), Vector3(0.12, chute_h - 0.4, 0.10), Vector3.ZERO, m_steel)
-		_add_mesh_box(cn, "GuideRailS_%s" % tag, Vector3(0.0, chute_mid_y, 0.58), Vector3(0.12, chute_h - 0.4, 0.10), Vector3.ZERO, m_steel)
+		_add_mesh_box(cn, "GuideRailN_%s" % tag, Vector3(-0.17, chute_mid_y, -0.58), Vector3(0.12, chute_h - 0.4, 0.10), Vector3.ZERO, m_steel)
+		_add_mesh_box(cn, "GuideRailS_%s" % tag, Vector3(-0.17, chute_mid_y, 0.58), Vector3(0.12, chute_h - 0.4, 0.10), Vector3.ZERO, m_steel)
 		for sy: float in [0.0, 4.0, 8.0, 12.0, 16.0]:
-			_add_mesh_box(cn, "ChuteBracket_%s_%d" % [tag, int(sy)], Vector3(-0.92, sy, 0.0), Vector3(0.12, 0.16, 2.15), Vector3.ZERO, m_iron)
-			_add_mesh_box(cn, "ScaleBoard_%s_%d" % [tag, int(sy)], Vector3(-0.95, sy + 1.2, -0.85), Vector3(0.06, 0.65, 0.34), Vector3.ZERO, m_scale)
+			_add_mesh_box(cn, "ChuteBracket_%s_%d" % [tag, int(sy)], Vector3(-0.30, sy + 1.0, 0.0), Vector3(0.12, 0.16, 2.15), Vector3.ZERO, m_iron)
+			_add_mesh_box(cn, "ScaleBoard_%s_%d" % [tag, int(sy)], Vector3(-0.26, sy + 2.0, -0.825), Vector3(0.06, 0.65, 0.34), Vector3.ZERO, m_scale)
 
 # ── 6. Top Ribbed Vault Ceiling (+27.4 .. +28.0m) ─────────────────────────────
 

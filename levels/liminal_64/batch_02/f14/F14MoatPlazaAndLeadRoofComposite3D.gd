@@ -188,7 +188,10 @@ func _build_e1_lead_roof_and_springing_plinths(mats: Dictionary) -> void:
 	var grp := _make_group("E1_OxidizedLeadRoofAndSpringing")
 
 	# Continuous 8.0m-wide oxidized-lead aisle roof walk (anti-softlock catch deck for E2/E3 falls, walkable)
-	_add_walkable_box(grp, "E1_LeadRoofDeckSlab", Vector3(36.0, 0.56, 8.4), Vector3(18.0, 3.72, 4.4), mats["lead"])
+	# The deck is cut around the E0->E1 safe-corridor stairwell (x 7..13, z 0.2..2.7) so the flight keeps >= 1.5 m headroom.
+	_add_walkable_box(grp, "E1_LeadRoofDeckSlab_W", Vector3(7.0, 0.56, 8.4), Vector3(3.5, 3.72, 4.4), mats["lead"])
+	_add_walkable_box(grp, "E1_LeadRoofDeckSlab_StairSide", Vector3(6.0, 0.56, 5.9), Vector3(10.0, 3.72, 5.65), mats["lead"])
+	_add_walkable_box(grp, "E1_LeadRoofDeckSlab_E", Vector3(23.0, 0.56, 8.4), Vector3(24.5, 3.72, 4.4), mats["lead"])
 	# Sun-bleached coping rim along south drop & East/West F14_E/W_E1 AP_Chasm thresholds
 	_add_box(grp, "LeadRoofSouthCoping", Vector3(36.0, 0.18, 0.44), Vector3(18.0, 4.06, 8.42), mats["coping"])
 	_add_box(grp, "PortThreshold_W_E1", Vector3(1.2, 0.08, 8.2), Vector3(0.6, 4.02, 4.4), mats["coping"], Vector3.ZERO, false)

@@ -19,6 +19,7 @@ const HYDRAULIC_SCRIPT_PATH := "res://levels/liminal_64/batch_01/f01/F01Hydrauli
 const GALLERIES_STAIRS_SCRIPT_PATH := "res://levels/liminal_64/batch_01/f01/F01GalleriesAndStairsComposite3D.gd"
 const WAYFINDING_SCRIPT_PATH := "res://levels/liminal_64/batch_01/f01/F01GalleryAndWayfindingComposite3D.gd"
 const LIGHTING_SCRIPT_PATH := "res://levels/liminal_64/batch_01/f01/F01LightingAndAtmosphereComposite3D.gd"
+const GalleriesStairs := preload("res://levels/liminal_64/batch_01/f01/F01GalleriesAndStairsComposite3D.gd")
 const ACOUSTICS_SCRIPT_PATH := "res://levels/liminal_64/batch_01/f01/F01AcousticsAndPortsComposite3D.gd"
 
 @export_enum("A_Canonical", "B_Elevated", "C_Flooded") var variant_mode: int = 0:
@@ -186,6 +187,15 @@ func _build_rotunda_logical_floors() -> void:
 		{"name": "Floor_E0_ObsArc_S", "a0": 45.0, "a1": 135.0, "room": "e0_obs_s"},
 		{"name": "Floor_E0_ObsArc_W", "a0": 135.0, "a1": 225.0, "room": "e0_obs_w"},
 	]
+	# 螺旋钢梯第 1 段（E-1 -> E0）在 E0 环廊下方穿出，E0 逻辑地板在梯井角度区间内让位（与 E0 环廊梯井同一区间）
+	var well := GalleriesStairs.stair_well_arc(0)
+	var well_a0_deg := rad_to_deg(well.x)
+	var well_a1_deg := rad_to_deg(well.y)
+	for sec in sectors:
+		if float(sec["a0"]) < well_a0_deg and float(sec["a1"]) > well_a0_deg:
+			sec["a1"] = well_a0_deg
+		elif float(sec["a0"]) < well_a1_deg and float(sec["a1"]) > well_a1_deg:
+			sec["a0"] = well_a1_deg
 	for sec in sectors:
 		var arc_poly := _annular_sector_xz(
 			Vector2(14.0, 14.0), 10.2, 13.0,

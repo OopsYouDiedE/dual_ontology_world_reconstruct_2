@@ -120,8 +120,14 @@ func _build_pit_floor_turntable_and_pump_shed(mats: Dictionary) -> void:
 	var is_var_b := (variant_mode == 1)
 
 	# E-2(-8m) Split Welsh Slate pit floor slabs flanking the NE sump pool (x=25..31, z=13..19)
-	_add_walkable_box(grp, "PitFloor_West", Vector3(13.0, 0.60, 20.0), Vector3(18.5, -8.30, 22.0), mats["slate"])
-	_add_walkable_box(grp, "PitFloor_SouthEast", Vector3(7.0, 0.60, 13.0), Vector3(28.5, -8.30, 25.5), mats["slate"])
+	# The slabs close the E-3 sump from above, so they carry a stair hatch x 23.7..28.0, z 25.0..27.4 over the
+	# sump exit ramp (>= 1.5 m headroom at the hatch's west lip). Slabs are split around the hatch, same top y=-8.0.
+	_add_walkable_box(grp, "PitFloor_West", Vector3(11.7, 0.60, 20.0), Vector3(17.85, -8.30, 22.0), mats["slate"])
+	_add_walkable_box(grp, "PitFloor_West_HatchN", Vector3(1.3, 0.60, 13.0), Vector3(24.35, -8.30, 18.5), mats["slate"])
+	_add_walkable_box(grp, "PitFloor_West_HatchS", Vector3(1.3, 0.60, 4.6), Vector3(24.35, -8.30, 29.7), mats["slate"])
+	_add_walkable_box(grp, "PitFloor_SouthEast", Vector3(7.0, 0.60, 6.0), Vector3(28.5, -8.30, 22.0), mats["slate"])
+	_add_walkable_box(grp, "PitFloor_SouthEast_HatchS", Vector3(7.0, 0.60, 4.6), Vector3(28.5, -8.30, 29.7), mats["slate"])
+	_add_walkable_box(grp, "PitFloor_SouthEast_HatchE", Vector3(4.0, 0.60, 2.4), Vector3(30.0, -8.30, 26.2), mats["slate"])
 	# Sunken quarry sump pool floor at y = -9.2m (walkable) + 21.8-deg shore exit ramps (anti-softlock <= 28 deg)
 	_add_walkable_box(grp, "SumpPoolBed", Vector3(7.0, 0.60, 7.0), Vector3(28.5, -9.50, 15.5), mats["dust"])
 	var exit_deg := rad_to_deg(atan2(1.2, 3.0)) # 21.8 deg <= 28 deg
@@ -262,13 +268,14 @@ func _build_derrick_cranes_chute_and_quarry_blocks(mats: Dictionary) -> void:
 			var sc: Dictionary = spill_chunks[si]
 			_add_box(grp, "RockslideSpill_%d" % si, sc["s"], sc["p"], mats["slate"], sc["r"])
 
-	# 6 Stacked Square-Cut Quarry Ashlar Block Piles breaking long quarry sightlines (<= 38m)
+	# 6 Stacked Square-Cut Quarry Ashlar Block Piles breaking long quarry sightlines (<= 38m).
+	# Piles 1/2/4 sit clear of the Em2->Em1 haul ramp (z 28.8..32) and the sump stair hatch (x 23.7..32, z 25..27.4).
 	var block_piles: Array[Dictionary] = [
 		{"p": Vector3(18.5, -8.0, 16.2), "s": Vector3(2.4, 1.65, 1.9), "y": 12.0},
-		{"p": Vector3(25.8, -8.0, 27.6), "s": Vector3(2.6, 1.85, 2.1), "y": -18.0},
-		{"p": Vector3(19.2, -8.0, 29.4), "s": Vector3(2.2, 1.55, 1.8), "y": 24.0},
+		{"p": Vector3(21.0, -8.0, 19.0), "s": Vector3(2.6, 1.85, 2.1), "y": -18.0},
+		{"p": Vector3(17.0, -8.0, 26.4), "s": Vector3(2.2, 1.55, 1.8), "y": 24.0},
 		{"p": Vector3(13.8, -8.0, 18.4), "s": Vector3(1.9, 1.45, 2.4), "y": 6.0},
-		{"p": Vector3(29.2, -8.0, 24.8), "s": Vector3(2.1, 1.75, 1.9), "y": -28.0},
+		{"p": Vector3(30.4, -8.0, 21.4), "s": Vector3(2.1, 1.75, 1.9), "y": -28.0},
 		{"p": Vector3(22.4, -8.0, 14.8), "s": Vector3(2.3, 1.50, 1.7), "y": 8.0},
 	]
 	for bi in range(block_piles.size()):

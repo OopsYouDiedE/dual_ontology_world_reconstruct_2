@@ -27,6 +27,9 @@ const SHAFT_Z1: float = 18.2
 const STAIR_W: float = 1.6
 const WEST_STAIR_X: float = 2.2
 const EAST_STAIR_X: float = 17.8
+# E1->E2 低侧窄踏跑（x 16.6..17.8）与 E2 平直廊道（x 17.9..19.2）并排占满东侧外廊 16.6..19.2。
+const EAST_LOW_X: float = 17.2
+const EAST_LOW_W: float = 1.2
 
 @export_enum("A_Canonical", "B_WaterBallastL3", "C_MidShaftTransfer") var variant_mode: int = 0:
 	set(v):
@@ -158,7 +161,8 @@ func _build_station_ring(
 		_add_framed_slab(grp, "WestLand_M", WALL_IN, 3.4, 13.0, 19.0, y_top, slab_t, m_deck, m_steel)
 		_add_framed_slab(grp, "WestLand_S", WALL_IN, 3.4, 27.8, WALL_OUT_Z, y_top, slab_t, m_deck, m_steel)
 	if cut_east_switchback:
-		_add_framed_slab(grp, "EastLand_N", 16.6, WALL_OUT_X, WALL_IN, 4.2, y_top, slab_t, m_deck, m_steel)
+		# 垫板南缘与踏跑末端（z=4.0）平齐：06/07 北端上来时不留台阶，真实胶囊才踏得上去
+		_add_framed_slab(grp, "EastLand_N", 16.6, WALL_OUT_X, WALL_IN, 4.0, y_top, slab_t, m_deck, m_steel)
 		_add_framed_slab(grp, "EastLand_M", 16.6, WALL_OUT_X, 13.0, 19.0, y_top, slab_t, m_deck, m_steel)
 		_add_framed_slab(grp, "EastLand_S", 16.6, WALL_OUT_X, 27.8, WALL_OUT_Z, y_top, slab_t, m_deck, m_steel)
 
@@ -255,12 +259,16 @@ func _build_emergency_incline_and_switchbacks(
 		{"name": "Incline_03_W_M4_0",   "p0": Vector3(WEST_STAIR_X, -4.0,  28.0), "p1": Vector3(WEST_STAIR_X,  0.0, 19.0), "west": true},
 		# Above-ground A-frame strut switchback stairs (0m -> +16m) along East flank (x = 17.8)
 		{"name": "AFrame_04_E_0_P4",    "p0": Vector3(EAST_STAIR_X,  0.0,  4.0),  "p1": Vector3(EAST_STAIR_X,  4.0, 13.0), "west": false},
-		{"name": "AFrame_05_E_P4_P8",   "p0": Vector3(EAST_STAIR_X,  4.0,  19.0), "p1": Vector3(EAST_STAIR_X,  8.0, 28.0), "west": false},
-		{"name": "AFrame_06_E_P8_P12",  "p0": Vector3(EAST_STAIR_X,  8.0,  28.0), "p1": Vector3(EAST_STAIR_X, 12.0, 19.0), "west": false},
+		# E1 -> E2：窄踏跑贴东侧外廊的西半条（x 17.2，宽 1.2），到 S 端垫板后沿东墙的平直廊道（东半条）回到 E2 马道。
+		# 原先 05 与 06 同 x 叠成回折，06 在 z≈26 处离 05 只剩 <1.4m 净空，真实玩家被顶死、到不了 E2 / E3。
+		{"name": "AFrame_05_E_P4_P8",   "p0": Vector3(EAST_LOW_X,     4.0,  19.0), "p1": Vector3(EAST_LOW_X,     8.0, 28.0), "west": false, "width": EAST_LOW_W},
+		# E2 -> E3：从 E2 马道（z 13）向北上到 E3 环的东北垫板（z 4），与 04（0..4m）、07（12..16m）上下错开 >= 4m。
+		{"name": "AFrame_06_E_P8_P12",  "p0": Vector3(EAST_STAIR_X,  8.0,  13.0), "p1": Vector3(EAST_STAIR_X, 12.0,  4.0), "west": false},
 		{"name": "AFrame_07_E_P12_P16", "p0": Vector3(EAST_STAIR_X, 12.0,  13.0), "p1": Vector3(EAST_STAIR_X, 16.0,  4.0), "west": false},
 	]
 	for fl in flights:
-		_build_incline_flight(grp, String(fl["name"]), fl["p0"] as Vector3, fl["p1"] as Vector3, bool(fl["west"]), m_pine, m_steel, m_edge, m_brass)
+		_build_incline_flight(grp, String(fl["name"]), fl["p0"] as Vector3, fl["p1"] as Vector3, bool(fl["west"]), m_pine, m_steel, m_edge, m_brass, float(fl.get("width", STAIR_W)))
+	_build_e2_south_corridor(grp, m_pine, m_steel, m_edge, m_brass)
 
 
 func _build_incline_flight(
@@ -272,7 +280,8 @@ func _build_incline_flight(
 	m_pine: Material,
 	m_steel: Material,
 	m_edge: Material,
-	m_brass: Material
+	m_brass: Material,
+	width: float = STAIR_W
 ) -> void:
 	var fnode := Node3D.new()
 	fnode.name = fname
@@ -281,19 +290,19 @@ func _build_incline_flight(
 	var dz: float = p1.z - p0.z
 	var steps: int = 20
 	var step_z: float = dz / float(steps)
-	var x_in: float = p0.x + (STAIR_W * 0.5 if is_west else -STAIR_W * 0.5)
+	var x_in: float = p0.x + (width * 0.5 if is_west else -width * 0.5)
 	var x_wall: float = WALL_IN if is_west else WALL_OUT_X
 
 	# 20 pine plank treads + bright steel nosing
 	for i in range(steps):
 		var zt: float = p0.z + (float(i) + 0.5) * step_z
 		var yt: float = lerpf(p0.y, p1.y, float(i + 1) / float(steps))
-		_add_box_mesh(fnode, "Tread_%02d" % i, Vector3(p0.x, yt - 0.04, zt), Vector3(STAIR_W - 0.12, 0.08, absf(step_z) + 0.04), Vector3.ZERO, m_pine)
+		_add_box_mesh(fnode, "Tread_%02d" % i, Vector3(p0.x, yt - 0.04, zt), Vector3(width - 0.12, 0.08, absf(step_z) + 0.04), Vector3.ZERO, m_pine)
 		var zn: float = zt - signf(step_z) * (absf(step_z) * 0.44)
-		_add_box_mesh(fnode, "Nose_%02d" % i, Vector3(p0.x, yt - 0.015, zn), Vector3(STAIR_W - 0.16, 0.03, 0.06), Vector3.ZERO, m_edge, false)
+		_add_box_mesh(fnode, "Nose_%02d" % i, Vector3(p0.x, yt - 0.015, zn), Vector3(width - 0.16, 0.03, 0.06), Vector3.ZERO, m_edge, false)
 
 	# Twin soot-steel inclined stringers + brass handrail + balusters
-	for sx: float in [-STAIR_W * 0.48, STAIR_W * 0.48]:
+	for sx: float in [-width * 0.48, width * 0.48]:
 		var tag := "R" if sx > 0.0 else "L"
 		_add_strut_between(fnode, "Stringer_%s" % tag, p0 + Vector3(sx, -0.14, 0.0), p1 + Vector3(sx, -0.14, 0.0), 0.30, 0.10, m_steel)
 
@@ -309,7 +318,17 @@ func _build_incline_flight(
 	_add_strut_between(fnode, "WallBrace", Vector3(x_wall, pm.y - 1.3, pm.z), Vector3(x_in, pm.y - 0.20, pm.z), 0.15, 0.16, m_steel)
 
 	# Smooth 23.96 deg ramp StaticBody3D collider
-	_add_static_ramp_between(fnode, "Col_InclineRamp", p0 + Vector3(0.0, -0.14, 0.0), p1 + Vector3(0.0, -0.14, 0.0), STAIR_W, 0.26)
+	_add_static_ramp_between(fnode, "Col_InclineRamp", p0 + Vector3(0.0, -0.14, 0.0), p1 + Vector3(0.0, -0.14, 0.0), width, 0.26)
+
+
+# E2 (+8m) 东侧平直廊道：05 在 S 端（z 28）上到 +8m 的垫板后，沿东墙 x 17.9..19.2 回走到 E2 马道（z 13..19）。
+func _build_e2_south_corridor(parent: Node3D, m_pine: Material, m_steel: Material, m_edge: Material, m_brass: Material) -> void:
+	var grp := Node3D.new()
+	grp.name = "E2_SouthLanding_And_Corridor"
+	parent.add_child(grp)
+	_add_framed_slab(grp, "E2_SouthPad", 16.6, WALL_OUT_X, 28.0, WALL_OUT_Z, 8.0, 0.5, m_pine, m_steel)
+	_add_framed_slab(grp, "E2_EastCorridor", 17.9, WALL_OUT_X, 19.0, 28.0, 8.0, 0.5, m_pine, m_steel)
+	_add_guard_rail(grp, "E2_CorridorRail", Vector3(17.9, 8.0, 19.0), Vector3(17.9, 8.0, 28.0), m_steel, m_brass)
 
 
 # ==============================================================================

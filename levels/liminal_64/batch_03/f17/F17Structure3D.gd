@@ -169,7 +169,8 @@ func _build_quarry_logical_floors() -> void:
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_E1_RimBench_N", "x": 1.0, "y": 4.0, "z": 1.0, "w": 42.0, "d": 4.5, "room": "quarry_rim_n"},
 		{"name": "Floor_E1_RimBench_S", "x": 1.0, "y": 4.0, "z": 38.5, "w": 42.0, "d": 4.5, "room": "quarry_rim_s"},
-		{"name": "Floor_E0_MidBench_W", "x": 5.5, "y": 0.0, "z": 5.5, "w": 4.5, "d": 33.0, "room": "quarry_bench_w"},
+		# 西侧 E0 区只覆盖 4m 宽的 E0 环台（x 4..8）；原先外挑到 x=10 的板会压在西侧吊机检修梯 F1 上方（净空 <1.4m）
+		{"name": "Floor_E0_MidBench_W", "x": 4.0, "y": 0.0, "z": 5.5, "w": 4.0, "d": 33.0, "room": "quarry_bench_w"},
 		{"name": "Floor_E0_MidBench_E", "x": 34.0, "y": 0.0, "z": 5.5, "w": 4.5, "d": 33.0, "room": "quarry_bench_e"},
 		{"name": "Floor_Em3_PitFloor", "x": 14.0, "y": -12.0, "z": 14.0, "w": 16.0, "d": 16.0, "room": "quarry_pit_floor"},
 	]

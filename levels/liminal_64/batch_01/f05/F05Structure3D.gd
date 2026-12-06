@@ -151,8 +151,13 @@ func _build_shaft_logical_floors() -> void:
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_Em1_PitStation_N", "x": 1.0, "y": -4.0, "z": 1.0, "w": 18.0, "d": 10.5, "room": "pit_station_n"},
 		{"name": "Floor_E0_CollarHall_N", "x": 1.0, "y": 0.0, "z": 1.0, "w": 18.0, "d": 10.5, "room": "collar_hall_n"},
-		{"name": "Floor_E0_EngineHouse_S", "x": 1.0, "y": 0.0, "z": 20.5, "w": 18.0, "d": 10.5, "room": "engine_house_s"},
-		{"name": "Floor_E0_SideWalk_W", "x": 1.0, "y": 0.0, "z": 11.5, "w": 4.5, "d": 9.0, "room": "side_walk_w"},
+		# 西侧应急斜井（Incline_03，x 1.4..3.0，z 19..28 自 0m 下行到 -4m）穿过 E0 楼板：
+		# 楼板在 x < 3.4、z 19..27.8 处开洞（与 Surface_E0 环的 WestLand 垫板切口一致），
+		# 否则斜井上方只剩 <1.38m 净空，真实玩家下不去 E-1 坑底站。
+		{"name": "Floor_E0_EngineHouse_S", "x": 3.4, "y": 0.0, "z": 20.5, "w": 15.6, "d": 10.5, "room": "engine_house_s"},
+		{"name": "Floor_E0_EngineHouse_SW", "x": 1.0, "y": 0.0, "z": 27.8, "w": 2.4, "d": 3.2, "room": "engine_house_sw_landing"},
+		{"name": "Floor_E0_SideWalk_W", "x": 1.0, "y": 0.0, "z": 11.5, "w": 4.5, "d": 7.5, "room": "side_walk_w"},
+		{"name": "Floor_E0_SideWalk_W2", "x": 3.4, "y": 0.0, "z": 19.0, "w": 2.1, "d": 1.5, "room": "side_walk_w2"},
 		{"name": "Floor_E0_SideWalk_E", "x": 14.5, "y": 0.0, "z": 11.5, "w": 4.5, "d": 9.0, "room": "side_walk_e"},
 		{"name": "Floor_E1_TrestleDeck_W", "x": 1.0, "y": 4.0, "z": 10.0, "w": 4.5, "d": 12.0, "room": "trestle_e1_w"},
 		{"name": "Floor_E2_TrestleDeck_E", "x": 14.5, "y": 8.0, "z": 10.0, "w": 4.5, "d": 12.0, "room": "trestle_e2_e"},

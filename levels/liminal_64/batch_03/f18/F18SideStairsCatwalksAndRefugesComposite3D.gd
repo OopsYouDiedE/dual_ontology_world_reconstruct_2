@@ -184,9 +184,10 @@ func _build_east_pipe_catwalk_and_upper_ring(
 	_add_walkable_box(grp, "Col_PortBridge_F18_E_E0", Vector3(14.9, -0.25, 9.0), Vector3(2.2, 0.50, 4.0), Vector3.ZERO)
 
 	# Flush West F18_W_E1 short connector bridge (x: 0.0..2.2, z: 14.8..17.6, y = +4.0m)
-	_add_box_mesh(grp, "PortBridge_F18_W_E1", Vector3(1.1, 3.75, 16.2), Vector3(2.2, 0.50, 2.8), Vector3.ZERO, m_granite)
-	_add_box_mesh(grp, "PortBridgeEdge_W_E1", Vector3(1.1, 4.02, 14.86), Vector3(2.2, 0.05, 0.16), Vector3.ZERO, m_coping, false)
-	_add_walkable_box(grp, "Col_PortBridge_F18_W_E1", Vector3(1.1, 3.75, 16.2), Vector3(2.2, 0.50, 2.8), Vector3.ZERO)
+	# 只做到 x 0..0.7：原 x 0..2.2 的平板整块压在检修坡道（x 0.8..2.2，z=16.2 处 y=4.0）上，把坡道在 y≈3.3..4.7 处封死。
+	_add_box_mesh(grp, "PortBridge_F18_W_E1", Vector3(0.35, 3.75, 16.2), Vector3(0.7, 0.50, 2.8), Vector3.ZERO, m_granite)
+	_add_box_mesh(grp, "PortBridgeEdge_W_E1", Vector3(0.35, 4.02, 14.86), Vector3(0.7, 0.05, 0.16), Vector3.ZERO, m_coping, false)
+	_add_walkable_box(grp, "Col_PortBridge_F18_W_E1", Vector3(0.35, 3.75, 16.2), Vector3(0.7, 0.50, 2.8), Vector3.ZERO)
 
 	# Upper Station Water-Tower Ring Gallery (y = +16.0m, z: 40.8..47.4, x: 0.8..15.2)
 	_add_box_mesh(grp, "UpperRingDeck", Vector3(8.0, 15.72, 44.1), Vector3(14.4, 0.56, 6.6), Vector3.ZERO, m_granite)

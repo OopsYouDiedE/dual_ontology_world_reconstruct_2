@@ -3,7 +3,7 @@ class_name F06DualHelixStairsComposite3D
 extends "res://world/structure/StructurePiece3D.gd"
 ## F06 · 离岸礁石灯塔内外双螺旋（S08-06，16×36×16m）复合建筑构件：
 ## 1) 同心双螺旋石梯（层间净高 3.4m >= 2.2m，坡度严格 <= 24 deg）：
-##    - 内螺旋勤务石坡（r = 2.2..3.8m，宽 1.6m，E0 0m -> E3 +28m，7 圈，板厚 0.60m + 砖石牛腿 + 全碰撞体）
+##    - 内螺旋勤务石坡（r = 1.9..3.3m，宽 1.4m，E0 0m -> E3 +28m，7 圈，板厚 0.60m + 砖石牛腿 + 全碰撞体）
 ##    - 外螺旋悬挑防浪步道（r = 5.2..6.6m，宽 1.4m，+4m -> +28m，6 圈，底面全配花岗岩牛腿托架与拱托，
 ##      每 180 deg 设拱窗互通石坎；变体 B/C 展示 2.3m 风化断口并在内侧保留零跳跃切内螺旋拱口）
 ## 2) E-1 (-4.0m) 1.8m 宽环形防波堤承接台阶 + 洞库返 E0 18 deg 落地石坡（零落海软锁）。
@@ -11,8 +11,8 @@ extends "res://world/structure/StructurePiece3D.gd"
 const F06Materials := preload("res://levels/liminal_64/batch_01/f06/F06Materials.gd")
 
 const TOWER_CENTER: Vector3 = Vector3(8.0, 0.0, 8.0)
-const INNER_R0: float = 2.2
-const INNER_R1: float = 3.8    # width = 1.6m
+const INNER_R0: float = 1.9    # leaves a 0.8m gap to the r = 1.08m hoist column so a walker never wedges against it
+const INNER_R1: float = 3.3    # width = 1.4m; E2 ring starts at r = 3.55m
 const OUTER_R0: float = 5.2
 const OUTER_R1: float = 6.6    # width = 1.4m
 const SEGS_PER_TURN: int = 12
@@ -61,7 +61,7 @@ func rebuild() -> void:
 	# ── 1. E-1 (-4.0m) annular breakwater catch steps & 18 deg cavern return ramp to E0 ──
 	_build_breakwater_and_cavern_ramp(root, m_granite, m_sill, m_iron, m_brass, m_salt)
 
-	# ── 2. Inner service stone spiral (r = 2.2..3.8m, E0 0m -> E3 +28m, 0.60m thick) ──
+	# ── 2. Inner service stone spiral (r = 1.9..3.3m, E0 0m -> E3 +28m, 0.60m thick) ──
 	_build_inner_helix(root, m_granite, m_wall, m_sill, m_brass, m_lantern)
 
 	# ── 3. Outer cantilevered sea-spray helix (r = 5.2..6.6m, +4m -> +28m) + 180 deg crossovers ──
@@ -136,7 +136,7 @@ func _build_breakwater_and_cavern_ramp(
 
 
 # ==============================================================================
-# 2. INNER SERVICE STONE SPIRAL (r = 2.2..3.8m, E0 0m -> E3 +28m, 7 TURNS)
+# 2. INNER SERVICE STONE SPIRAL (r = 1.9..3.3m, E0 0m -> E3 +28m, 7 TURNS)
 # ==============================================================================
 func _build_inner_helix(
 	parent: Node3D,
@@ -151,12 +151,12 @@ func _build_inner_helix(
 	parent.add_child(grp)
 
 	# 7 full turns: 0.0m -> +28.0m (4.0m rise per turn, 3.4m vertical headroom >= 2.2m)
-	# Centerline r = 3.0m -> slope = 11.98 deg; inner edge r = 2.2m -> slope = 16.14 deg <= 20 deg!
+	# Centerline r = 2.6m -> slope = 13.8 deg; inner edge r = 1.9m -> slope = 18.5 deg <= 24 deg!
 	var total_segs: int = SEGS_PER_TURN * 7
 	var dy_seg: float = RISE_PER_TURN / float(SEGS_PER_TURN)
 	var d_theta: float = TAU / float(SEGS_PER_TURN)
 	var r_mid: float = 0.5 * (INNER_R0 + INNER_R1)
-	var rad_w: float = INNER_R1 - INNER_R0  # 1.6m
+	var rad_w: float = INNER_R1 - INNER_R0  # 1.4m
 	var slab_t: float = 0.60
 
 	# Four continuous inner hoist-shaft masonry piers grounding the inner helix (-4m -> +28m)
@@ -185,14 +185,17 @@ func _build_inner_helix(
 		var em := _make_helical_prism_mesh(INNER_R0 - 0.03, INNER_R0 + 0.14, a0, a1, y0 - 0.06, y0 + 0.03, y1 - 0.06, y1 + 0.03)
 		_add_mesh_node(sn, "InnerEdge", em, TOWER_CENTER, Vector3.ZERO, m_sill, false)
 
-		# Smooth inclined StaticBody3D ramp collider
+		# Collision: two half-angle ramp boxes per 30 deg segment (a single chord box sags 0.09m inside the stair rim
+		# mid-chord and leaves a notch at every seam that a walker hugging the rim catches on)
 		var p0 := TOWER_CENTER + Vector3(cos(a0) * r_mid, y0 - 0.30, sin(a0) * r_mid)
+		var pm := TOWER_CENTER + Vector3(cos(am) * r_mid, ym - 0.30, sin(am) * r_mid)
 		var p1 := TOWER_CENTER + Vector3(cos(a1) * r_mid, y1 - 0.30, sin(a1) * r_mid)
-		_add_static_ramp_between(sn, "Col_InHelix", p0, p1, rad_w, slab_t)
+		_add_static_ramp_between(sn, "Col_InHelix", p0, pm, rad_w, slab_t)
+		_add_static_ramp_between(sn, "Col_InHelix_B", pm, p1, rad_w, slab_t)
 
-		# Radial stone corbel anchoring underside into inner cylinder wall (r = 3.8m)
+		# Radial stone corbel anchoring the deck underside into the central hoist column (r = 1.08m)
 		if s % 2 == 0 and ym > 0.5:
-			_add_stone_corbel(sn, "InCorbel", am, ym - slab_t, INNER_R0 + 0.2, INNER_R1, 1.15, m_wall)
+			_add_stone_corbel(sn, "InCorbel", am, ym - slab_t, r_mid, 1.25, 1.15, m_wall)
 
 		# Continuous curved inner brass handrail facing central hoist shaft
 		var r0 := TOWER_CENTER + Vector3(cos(a0) * (INNER_R0 + 0.08), y0 + 1.02, sin(a0) * (INNER_R0 + 0.08))
@@ -203,6 +206,7 @@ func _build_inner_helix(
 		if s % 9 == 4:
 			var pl := TOWER_CENTER + Vector3(cos(am) * (INNER_R1 - 0.22), ym + 2.1, sin(am) * (INNER_R1 - 0.22))
 			_add_box_mesh(sn, "InnerLantern", pl, Vector3(0.22, 0.30, 0.22), Vector3.ZERO, m_lantern, false)
+
 
 
 # ==============================================================================
@@ -243,10 +247,14 @@ func _build_outer_helix_and_crossovers(
 		var ym: float = 0.5 * (y0 + y1)
 
 		# Every 180 deg (s % 6 == 0): arched crossover threshold connecting outer helix to inner helix
-		if s % 6 == 0:
-			var r_cross_mid: float = 0.5 * (INNER_R1 + OUTER_R0)  # 4.5m
-			var cross_len: float = OUTER_R0 - INNER_R1 + 0.20      # 1.6m bridging wall thickness
-			var p_cross := TOWER_CENTER + Vector3(cos(a0) * r_cross_mid, y0 - 0.16, sin(a0) * r_cross_mid)
+		# (the +16m crossing at s = 36 is NOT a fixed sill: F06FresnelOpticBusComposite3D's retractable inter-helix
+		# bridge carries it, so shutter-closed variant B can really cut inner/outer access at E4)
+		if s % 6 == 0 and s != 36:
+			var r_cross_mid: float = 0.5 * (INNER_R1 + OUTER_R0)  # 4.2m
+			var cross_len: float = OUTER_R0 - INNER_R1 + 0.20      # bridges the gap between stair rim and outer helix (through the drum portals)
+			# sill top sits 0.06m below the deck level: the stair rim rises/falls 0.17m across the 1.6m sill, so with the
+			# sill a hair low every step between stair, sill and the landing beyond stays under the 0.1m a walker can climb
+			var p_cross := TOWER_CENTER + Vector3(cos(a0) * r_cross_mid, y0 - 0.22, sin(a0) * r_cross_mid)
 			var rot_c := Vector3(0.0, -a0, 0.0)
 			_add_box_mesh(grp, "CrossoverSill_%03d" % s, p_cross, Vector3(cross_len, 0.32, 1.6), rot_c, m_sill)
 			_add_static_box(grp, "Col_Crossover_%03d" % s, p_cross, Vector3(cross_len, 0.34, 1.6), rot_c)
@@ -266,10 +274,11 @@ func _build_outer_helix_and_crossovers(
 		var em := _make_helical_prism_mesh(OUTER_R1 - 0.18, OUTER_R1 + 0.04, a0, a1, y0 - 0.08, y0 + 0.04, y1 - 0.08, y1 + 0.04)
 		_add_mesh_node(sn, "OuterSill", em, TOWER_CENTER, Vector3.ZERO, m_sill, false)
 
-		# Smooth inclined StaticBody3D ramp collider
 		var p0 := TOWER_CENTER + Vector3(cos(a0) * r_mid, y0 - 0.30, sin(a0) * r_mid)
+		var pm := TOWER_CENTER + Vector3(cos(am) * r_mid, ym - 0.30, sin(am) * r_mid)
 		var p1 := TOWER_CENTER + Vector3(cos(a1) * r_mid, y1 - 0.30, sin(a1) * r_mid)
-		_add_static_ramp_between(sn, "Col_OutHelix", p0, p1, rad_w, slab_t)
+		_add_static_ramp_between(sn, "Col_OutHelix", p0, pm, rad_w, slab_t)
+		_add_static_ramp_between(sn, "Col_OutHelix_B", pm, p1, rad_w, slab_t)
 
 		# Heavy stepped granite corbel bracket anchored into outer drum wall (r = 5.2m) on EVERY segment!
 		_add_outer_granite_corbel(sn, "GraniteCorbel", am, ym - slab_t, OUTER_R0, OUTER_R1 - 0.12, 1.65, m_granite, m_salt)
@@ -281,6 +290,7 @@ func _build_outer_helix_and_crossovers(
 		_add_box_mesh(sn, "IronPost", b0 + Vector3(0.0, 0.58, 0.0), Vector3(0.10, 1.15, 0.10), Vector3.ZERO, m_iron)
 		_add_strut_between(sn, "OuterTopRail", b0 + Vector3(0.0, 1.15, 0.0), b1 + Vector3(0.0, 1.15, 0.0), 0.07, 0.08, m_iron)
 		_add_strut_between(sn, "OuterMidRail", b0 + Vector3(0.0, 0.58, 0.0), b1 + Vector3(0.0, 0.58, 0.0), 0.05, 0.05, m_brass)
+
 
 
 # ==============================================================================

@@ -712,9 +712,9 @@ func _build_flooded_drum_stains_and_planks(parent: Node3D) -> void:
 		s_e0.rotation.y = atan2(dir.x, dir.z)
 		grp.add_child(s_e0)
 
-	# 临时橡木检修木跳板（y=-3.2m 架高至蓄水面以上，配真实碰撞体）
+	# 临时橡木检修木跳板（y=-3.2m 架高至蓄水面以上，配真实碰撞体；西侧跳板东移留出 >=1.1m 与鼓壁之间的通道，通往西侧泵房入口）
 	var planks: Array[Dictionary] = [
-		{"name": "TempPlank_WestWalk", "pos": Vector3(3.6, -3.2, 14.0), "size": Vector3(1.3, 0.14, 9.2), "yaw": 0.0},
+		{"name": "TempPlank_WestWalk", "pos": Vector3(4.3, -3.2, 14.0), "size": Vector3(1.3, 0.14, 9.2), "yaw": 0.0},
 		{"name": "TempPlank_NorthBridge", "pos": Vector3(9.2, -3.2, 6.2), "size": Vector3(9.6, 0.14, 1.3), "yaw": 0.22},
 		{"name": "TempPlank_CenterSpur", "pos": Vector3(14.0, -3.2, 8.8), "size": Vector3(1.3, 0.14, 4.8), "yaw": 0.0},
 	]

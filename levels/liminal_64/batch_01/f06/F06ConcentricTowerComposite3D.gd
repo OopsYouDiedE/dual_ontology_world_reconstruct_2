@@ -4,10 +4,15 @@ extends "res://world/structure/StructurePiece3D.gd"
 ## F06 · 离岸礁石灯塔内外双螺旋（S08-06，16x36x16m，1881 阿尔芒）复合建筑构件：
 ## 1) 阿尔芒榫卯咬合花岗岩 16 边形收分同心双筒（圆心 (8,0,8)，y=-4m..+28m，底径 12m 收分至顶径 8m）：
 ##    - E-1(-4m..0m) 宽 1.8m 环形防波堤礁石基台（含防滑出外沿隐形护墙与西侧潮汐洞库口）+ 中央空心吊物井石柱
-##    - 1.0m 厚外筒壁与 0.8m 厚内筒实心圆柱隔墙（仅在 +12m / +20m / +28m 开设厚石拱门连通，外筒每层设深 0.8m 斜切箭窗）
+##    - 1.0m（顶部渐薄至 0.55m）外筒壁（E0 南北两门、+12m / +16m 东侧拱门通向外螺旋，外筒每层设深 0.8m 斜切箭窗）；
+##      筒内不再设 0.8m 内隔墙——内螺旋（r = 1.9..3.3m）与 +8m 环廊（r = 3.25..筒壁内面）整体敞开，真人才能从 E0 一路走上去
 ## 2) 顶层 +28m..+34m 菲涅尔灯室：75% 窗墙比环形铸铁窗棂玻璃灯笼（玻璃 cast_shadow = OFF）+ 拱形铜顶穹盖与避雷针尖顶
 
 const F06Mats := preload("res://levels/liminal_64/batch_01/f06/F06Materials.gd")
+
+## 内螺旋石梯的半径带（须与 F06DualHelixStairsComposite3D.INNER_R0 / INNER_R1 一致）：灯室楼板在此带上让出最后半圈的梯口。
+const STAIR_R0: float = 1.9
+const STAIR_R1: float = 3.3
 
 @export_group("Armeng Lighthouse Geometry")
 @export var tower_center: Vector3 = Vector3(8.0, 0.0, 8.0):
@@ -148,7 +153,7 @@ func _build_reef_breakwater_base(
 	var water_mi := _add_mesh_cyl(reef, "TidalSeaPlane", Vector3(0.0, base_y + 0.18, 0.0), apron_r + 0.2, 0.06, Vector3.ZERO, m_water, 32)
 	water_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
-# ── 2. Tapered 16-Sided Concentric Outer (1.0m) & Inner (0.8m) Granite Drums ──
+# ── 2. Tapered 16-Sided Concentric Outer (1.0m) Granite Drum (open stair well inside) ──
 
 func _build_tapered_concentric_drums(
 	root: Node3D,
@@ -170,15 +175,11 @@ func _build_tapered_concentric_drums(
 		var y0 := float(st) * story_h
 		var y_mid := y0 + story_h * 0.5
 		var r_out := _outer_r_at(y_mid)
-		var out_t := 1.0
+		# Wall thickness tapers 1.0m -> 0.55m with height like a real lighthouse shaft, so the inner face stays
+		# outside the inner stair band (r <= 3.3m) all the way up (it would be at r = 3.14m with a constant 1.0m wall)
+		var out_t := lerpf(1.0, 0.55, clampf(y_mid / lantern_base_y, 0.0, 1.0))
 		var r_out_mid := r_out - out_t * 0.5
 		var out_chord := 2.0 * r_out * sin(PI / 16.0) + 0.12
-
-		# Inner concentric cylindrical partition wall (0.8m thick, isolated except at +12m, +20m, +28m)
-		var r_in_mid := maxf(2.1, r_out - 2.35)
-		var in_t := 0.8
-		var in_chord := 2.0 * (r_in_mid + in_t * 0.5) * sin(PI / 16.0) + 0.10
-		var is_transfer_level := (st == 3 or st == 5)  # +12m (st=3) and +20m (st=5); +28m is open lantern deck
 
 		for i in 16:
 			var ang := float(i) * TAU / 16.0
@@ -187,38 +188,35 @@ func _build_tapered_concentric_drums(
 
 			# Outer 1.0m wall openings:
 			# E0 (st=0): N(i=12) inner-helix door & S(i=4) outer-helix door
-			# E2 (st=3, +12m): E(i=0) viaduct gallery arch
-			var is_outer_portal := (st == 0 and (i == 4 or i == 12)) or (st == 3 and i == 0)
+			# E2 (st=3, +12m) / E3 (st=4, +16m): E(i=0) viaduct gallery arches, each landing on the crossover sill
+			# that bridges inner and outer helix at that level (zero-jump hand-over, also in variants B/C)
+			# E2 (st=2, +8m): W(i=8) watch-gallery door onto the E2 ring (closed by a waist-high stone parapet)
+			var is_outer_portal := (st == 0 and (i == 4 or i == 12)) or ((st == 3 or st == 4) and i == 0) or (st == 2 and i == 8)
 			var is_arrow_slit := (not is_outer_portal) and (st >= 1) and ((i + st * 2) % 4 == 0)
 
 			if is_outer_portal:
 				# Portal lintel above 3.2m opening + limestone arch trim + heraldic plaque
 				_add_solid_box_rot(drums, "OuterPortalLintel_S%d_%02d" % [st, i], Vector3(cos(ang) * r_out_mid, y0 + 3.60, sin(ang) * r_out_mid), Vector3(out_t, 0.80, out_chord), rot, m_sill)
 				_add_mesh_box(drums, "PortalPlaque_S%d_%02d" % [st, i], Vector3(cos(ang) * (r_out + 0.04), y0 + 3.55, sin(ang) * (r_out + 0.04)), Vector3(0.06, 0.34, 0.72), rot, m_porcelain)
+				if st == 2:
+					# Watch gallery: the E2 ring ends at the portal; a stone parapet closes the 2.1m drop to the outer helix
+					_add_solid_box_rot(drums, "WatchGalleryParapet_%02d" % i, Vector3(cos(ang) * (r_out - 0.30), y0 + 0.55, sin(ang) * (r_out - 0.30)), Vector3(0.20, 1.10, out_chord - 0.1), rot, m_sill)
 			elif is_arrow_slit:
 				# Deep 0.8m beveled arrow-slit window & peephole (slit width 0.55m, height 1.5m)
 				_add_solid_box_rot(drums, "SlitLow_S%d_%02d" % [st, i], Vector3(cos(ang) * r_out_mid, y0 + 0.65, sin(ang) * r_out_mid), Vector3(out_t, 1.30, out_chord), rot, m_wall)
 				_add_solid_box_rot(drums, "SlitHi_S%d_%02d" % [st, i], Vector3(cos(ang) * r_out_mid, y0 + 3.40, sin(ang) * r_out_mid), Vector3(out_t, 1.20, out_chord), rot, m_wall)
+				# cheeks are 1.64m tall: they overlap the sill block below and the lintel block above (no 5cm open crack
+				# between cheek and lintel that would leave sliver surfaces for the walkable-surface bake)
 				var side_w := maxf(0.45, (out_chord - 0.55) * 0.5)
 				var side_off := (0.55 + side_w) * 0.5
 				var tang := Vector3(-sin(ang), 0.0, cos(ang))
-				_add_solid_box_rot(drums, "SlitCheekL_S%d_%02d" % [st, i], opos - tang * side_off, Vector3(out_t, 1.50, side_w), rot, m_wall)
-				_add_solid_box_rot(drums, "SlitCheekR_S%d_%02d" % [st, i], opos + tang * side_off, Vector3(out_t, 1.50, side_w), rot, m_wall)
+				_add_solid_box_rot(drums, "SlitCheekL_S%d_%02d" % [st, i], opos - tang * side_off, Vector3(out_t, 1.64, side_w), rot, m_wall)
+				_add_solid_box_rot(drums, "SlitCheekR_S%d_%02d" % [st, i], opos + tang * side_off, Vector3(out_t, 1.64, side_w), rot, m_wall)
 				# Beveled 0.8m deep salt-limestone sill
 				_add_mesh_box(drums, "SlitSill_S%d_%02d" % [st, i], Vector3(cos(ang) * r_out_mid, y0 + 1.34, sin(ang) * r_out_mid), Vector3(out_t + 0.14, 0.16, 0.76), Vector3(0.0, -ang, 0.12), m_sill)
 			else:
 				var wall_mat := m_granite if st == 0 else m_wall
 				_add_solid_box_rot(drums, "OuterWall_S%d_%02d" % [st, i], opos, Vector3(out_t, story_h, out_chord), rot, wall_mat)
-
-			# Inner 0.8m solid cylindrical partition wall (transfer arches ONLY at +12m & +20m on i=0, i=8)
-			var is_inner_arch := is_transfer_level and (i == 0 or i == 8)
-			var ipos := Vector3(cos(ang) * r_in_mid, y_mid, sin(ang) * r_in_mid)
-			if is_inner_arch:
-				# Thick stone transfer arch lintel above 3.0m passage
-				_add_solid_box_rot(drums, "InnerArchLintel_S%d_%02d" % [st, i], Vector3(cos(ang) * r_in_mid, y0 + 3.50, sin(ang) * r_in_mid), Vector3(in_t, 1.00, in_chord), rot, m_sill)
-				_add_mesh_box(drums, "InnerArchSill_S%d_%02d" % [st, i], Vector3(cos(ang) * r_in_mid, y0 + 0.08, sin(ang) * r_in_mid), Vector3(in_t + 0.12, 0.16, in_chord), rot, m_sill)
-			else:
-				_add_solid_box_rot(drums, "InnerPartition_S%d_%02d" % [st, i], ipos, Vector3(in_t, story_h, in_chord), rot, m_wall)
 
 		# Exterior horizontal stone stringcourse + salt bloom ring every 2 stories
 		if st % 2 == 0 and st > 0:
@@ -262,6 +260,14 @@ func _build_central_hoist_column(
 		cy += 4.0
 		ci += 1
 
+	# E0 hoist-well kerb: knee-high stone ring around the column at the foot of the stair (r = 1.55..1.75m, the stair
+	# rim is r = 1.9m). It leaves a 0.15m open joint to the stair rim, too narrow to walk, so the floor beside the first
+	# steps cannot be mistaken for a way onto the rising stair deck (ledge 0.1..0.4m cannot be climbed).
+	for i in 16:
+		var kang := (float(i) + 0.5) * TAU / 16.0
+		var kchord := 2.0 * 1.75 * sin(PI / 16.0) + 0.06
+		_add_solid_box_rot(col_g, "HoistKerb_%02d" % i, Vector3(cos(kang) * 1.65, 0.55, sin(kang) * 1.65), Vector3(0.20, 1.10, kchord), Vector3(0.0, -kang, 0.0), m_sill)
+
 	# Smooth CylinderShape3D collision for central stone column (per Section 10 spec)
 	var sb := StaticBody3D.new()
 	sb.name = "CentralColumnCollision"
@@ -293,18 +299,15 @@ func _build_fresnel_lantern_room(
 	var glass_r := top_outer_radius - 0.55  # 3.45m lantern glazing radius
 	var glass_h := 3.0  # 75% WWR over 4.0m lantern drum height (y=28..32m)
 
-	# Cantilevered granite gallery floor slab (y = 27.4..28.0) with CylinderShape3D collision
-	_add_mesh_cyl(lantern, "LanternGallerySlab", Vector3(0.0, -0.30, 0.0), deck_r, 0.60, Vector3.ZERO, m_sill, 24)
-	var sb := StaticBody3D.new()
-	sb.name = "LanternGalleryCollision"
-	var col := CollisionShape3D.new()
-	var cs := CylinderShape3D.new()
-	cs.radius = deck_r
-	cs.height = 0.60
-	col.shape = cs
-	col.position = Vector3(0.0, -0.30, 0.0)
-	sb.add_child(col)
-	lantern.add_child(sb)
+	# Cantilevered granite gallery floor slab (y = 27.4..28.0). The inner service helix (r = STAIR_R0..STAIR_R1)
+	# climbs through it during its last turn (angles 160..360 deg, head clearance >= 1.4m), so that stretch of the stair
+	# band is left open (no ceiling over the walker). Hub and outer deck keep a 0.4m open joint to the stair rim there:
+	# a flush slab 0.1..0.4m above the rising deck would read as a climbable ledge but is not.
+	var stair_in := STAIR_R0 - 0.4
+	var stair_out := STAIR_R1 + 0.4
+	_add_gallery_slab_piece(lantern, "LanternGallerySlab_Hub", 0.05, stair_in, 0.0, TAU, m_sill)
+	_add_gallery_slab_piece(lantern, "LanternGallerySlab_StairRoof", stair_in, stair_out, 0.0, deg_to_rad(160.0), m_sill)
+	_add_gallery_slab_piece(lantern, "LanternGallerySlab_Deck", stair_out, deck_r, 0.0, TAU, m_sill)
 
 	# Perimeter cast-iron storm railing around exterior lantern walkway (r = deck_r - 0.12)
 	var rail_r := deck_r - 0.14
@@ -369,6 +372,46 @@ func _build_fresnel_lantern_room(
 	_add_mesh_cyl(lantern, "LightningRodSpire", Vector3(0.0, 8.20, 0.0), 0.045, 2.20, Vector3.ZERO, m_brass, 8)
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
+## 0.60m-thick annular-sector slab (top at local y = 0): granite mesh + one convex collision prism per <= 15 deg slice.
+func _add_gallery_slab_piece(parent: Node3D, node_name: String, r_in: float, r_out: float, a0: float, a1: float, mat_res: Material) -> void:
+	var slices := maxi(1, ceili(absf(a1 - a0) / (PI / 12.0)))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var body := StaticBody3D.new()
+	body.name = node_name + "_Body"
+	for k in slices:
+		var t0 := lerpf(a0, a1, float(k) / float(slices))
+		var t1 := lerpf(a0, a1, float(k + 1) / float(slices))
+		var in0 := Vector3(cos(t0) * r_in, 0.0, sin(t0) * r_in)
+		var out0 := Vector3(cos(t0) * r_out, 0.0, sin(t0) * r_out)
+		var out1 := Vector3(cos(t1) * r_out, 0.0, sin(t1) * r_out)
+		var in1 := Vector3(cos(t1) * r_in, 0.0, sin(t1) * r_in)
+		var drop := Vector3(0.0, -0.60, 0.0)
+		_slab_quad(st, in0, out0, out1, in1)
+		_slab_quad(st, in1 + drop, out1 + drop, out0 + drop, in0 + drop)
+		_slab_quad(st, in0 + drop, in0, in1, in1 + drop)
+		_slab_quad(st, out1 + drop, out1, out0, out0 + drop)
+		_slab_quad(st, out0 + drop, out0, in0, in0 + drop)
+		_slab_quad(st, in1 + drop, in1, out1, out1 + drop)
+		var col := CollisionShape3D.new()
+		var cp := ConvexPolygonShape3D.new()
+		cp.points = PackedVector3Array([in0, out0, out1, in1, in0 + drop, out0 + drop, out1 + drop, in1 + drop])
+		col.shape = cp
+		body.add_child(col)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = st.commit()
+	mi.material_override = mat_res
+	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
+	mi.add_child(body)
+	parent.add_child(mi)
+
+func _slab_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	for v in [[a, Vector2(0, 0)], [b, Vector2(1, 0)], [c, Vector2(1, 1)], [a, Vector2(0, 0)], [c, Vector2(1, 1)], [d, Vector2(0, 1)]]:
+		st.set_uv(v[1])
+		st.add_vertex(v[0])
 
 func _make_group(group_name: String) -> Node3D:
 	var g := Node3D.new()

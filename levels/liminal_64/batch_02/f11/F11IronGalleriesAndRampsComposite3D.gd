@@ -277,30 +277,68 @@ func _build_four_corner_18deg_ramps(
 	grp.name = "FourCornerCastIronRamps_18deg"
 	parent.add_child(grp)
 
-	# 4 symmetric corner bays: run = 12.3m, dy = 4.0m -> atan2(4.0, 12.3) = 18.01 deg <= 28 deg!
+	# 4 symmetric corner bays (2.35m wide between the brick wall and the E1/E2 ring edge at x=3.2 / 20.8).
+	# Each bay holds two side-by-side 1.1m lanes: even flights (far -> near) use lane A, odd flights
+	# (near -> far) use lane B, so a flight never sits directly on top of the previous one and the
+	# headroom above every flight stays >= 3.5m. run = 11.3m, dy = 4.0m -> 19.5 deg <= 28 deg.
+	# "zf" = far (corner) end next to the N/S wall, "zn" = near (hall-middle) end.
 	var bays: Array[Dictionary] = [
-		{"name": "RampBay_NW", "x": 2.0,  "za": 1.6,  "zb": 13.9},
-		{"name": "RampBay_SW", "x": 2.0,  "za": 30.4, "zb": 18.1},
-		{"name": "RampBay_NE", "x": 22.0, "za": 1.6,  "zb": 13.9},
-		{"name": "RampBay_SE", "x": 22.0, "za": 30.4, "zb": 18.1},
+		{"name": "RampBay_NW", "x0": WALL_IN + 0.05, "x1": 3.2,  "lane_a": 2.65,  "lane_b": 1.45,  "zf": 2.6,  "zn": 13.9},
+		{"name": "RampBay_SW", "x0": WALL_IN + 0.05, "x1": 3.2,  "lane_a": 2.65,  "lane_b": 1.45,  "zf": 29.4, "zn": 18.1},
+		{"name": "RampBay_NE", "x0": 20.8, "x1": WALL_OUT_X - 0.05, "lane_a": 21.35, "lane_b": 22.55, "zf": 2.6,  "zn": 13.9},
+		{"name": "RampBay_SE", "x0": 20.8, "x1": WALL_OUT_X - 0.05, "lane_a": 21.35, "lane_b": 22.55, "zf": 29.4, "zn": 18.1},
 	]
+	var rw: float = 1.1
 	for bay in bays:
 		var bnode := Node3D.new()
 		bnode.name = String(bay["name"])
 		grp.add_child(bnode)
-		var xb: float = float(bay["x"])
-		var za: float = float(bay["za"])
-		var zb: float = float(bay["zb"])
-		var rw: float = 1.4
-
-		var y_tiers: Array[float] = [-4.0, 0.0, 4.0, 8.0]
-		for ti in range(y_tiers.size()):
-			var y0: float = y_tiers[ti]
+		var zf: float = float(bay["zf"])
+		var zn: float = float(bay["zn"])
+		# North-east bay continues one more flight to the E4 (+16m) East Beam Walk.
+		var tiers: int = 5 if String(bay["name"]) == "RampBay_NE" else 4
+		for ti in range(tiers):
+			var y0: float = -4.0 + 4.0 * float(ti)
 			var y1: float = y0 + 4.0
-			var p0 := Vector3(xb, y0, za if ti % 2 == 0 else zb)
-			var p1 := Vector3(xb, y1, zb if ti % 2 == 0 else za)
-			_build_iron_ramp_flight(bnode, "Flight_%d" % ti, p0, p1, rw, m_floor, m_green, m_steel, m_brass)
-			_add_ibeam_slab(bnode, "Land_%d" % ti, xb - 1.0, xb + 1.0, p1.z - 0.9, p1.z + 0.9, y1, 0.44, m_floor, m_green)
+			var xl: float = float(bay["lane_a"]) if ti % 2 == 0 else float(bay["lane_b"])
+			var z0: float = zf if ti % 2 == 0 else zn
+			var z1: float = zn if ti % 2 == 0 else zf
+			_build_iron_ramp_flight(bnode, "Flight_%d" % ti, Vector3(xl, y0, z0), Vector3(xl, y1, z1), rw, m_floor, m_green, m_steel, m_brass)
+			# Landing starts exactly where the flight ends (flush) and runs on past it, away from the flight.
+			var sgn: float = signf(z1 - z0)
+			var depth: float = 2.1 if ti % 2 == 0 else 1.8
+			var zl0: float = minf(z1, z1 + sgn * depth)
+			var zl1: float = maxf(z1, z1 + sgn * depth)
+			_add_ibeam_slab(bnode, "Land_%d" % ti, float(bay["x0"]), float(bay["x1"]), zl0, zl1, y1, 0.44, m_floor, m_green)
+			if bay["name"] == "RampBay_NE" and ti == 4:
+				_build_e4_east_beam_walk(bnode, zl1, y1, m_floor, m_green, m_steel, m_brass)
+
+
+# E4 (+16m) East Beam Walk: the NE ramp's last landing runs on as a narrow cast-iron catwalk that
+# carries the entry_beam_walk_e anchor (21.5, 16, 16) above the east roof truss and the E3 east bridge.
+func _build_e4_east_beam_walk(
+	parent: Node3D,
+	z_start: float,
+	y_top: float,
+	m_floor: Material,
+	m_green: Material,
+	m_steel: Material,
+	m_brass: Material
+) -> void:
+	var x0: float = 20.9
+	var x1: float = 22.3
+	var z_end: float = z_start + 2.6
+	_add_ibeam_slab(parent, "E4_EastBeamWalk", x0, x1, z_start, z_end, y_top, 0.40, m_floor, m_green)
+	_add_box_mesh(parent, "E4_BeamWalkSteelEdge", Vector3(0.5 * (x0 + x1), y_top + 0.02, z_end - 0.02), Vector3(x1 - x0, 0.05, 0.12), Vector3.ZERO, m_steel, false)
+	# Hand rails on both long sides and the free end.
+	_add_iron_rail(parent, "E4Rail_W", Vector3(x0 + 0.04, y_top, z_start), Vector3(x0 + 0.04, y_top, z_end), m_green, m_brass)
+	_add_iron_rail(parent, "E4Rail_E", Vector3(x1 - 0.04, y_top, z_start), Vector3(x1 - 0.04, y_top, z_end), m_green, m_brass)
+	_add_iron_rail(parent, "E4Rail_End", Vector3(x0 + 0.04, y_top, z_end - 0.04), Vector3(x1 - 0.04, y_top, z_end - 0.04), m_green, m_brass)
+	# Slender posts + diagonal braces carrying the cantilever down onto the E3 east bridge (y=12).
+	for px: float in [x0 - 0.30, x1 + 0.30]:
+		_add_box_mesh(parent, "E4Post_%d" % int(px * 10.0), Vector3(px, 0.5 * (12.0 + y_top - 0.2), z_start + 0.5), Vector3(0.16, y_top - 0.2 - 12.0, 0.16), Vector3.ZERO, m_green)
+		var tip_x: float = x0 + 0.1 if px < 0.5 * (x0 + x1) else x1 - 0.1
+		_add_strut_between(parent, "E4Brace_%d" % int(px * 10.0), Vector3(px, 12.6, z_start + 0.5), Vector3(tip_x, y_top - 0.3, z_end - 0.3), 0.14, 0.14, m_green)
 
 
 func _build_iron_ramp_flight(
@@ -335,6 +373,10 @@ func _build_iron_ramp_flight(
 	_add_box_mesh(fnode, "MidCol", Vector3(pm.x, p0.y + 0.9, pm.z), Vector3(0.18, 1.8, 0.18), Vector3.ZERO, m_green)
 	# Smooth 18.01 deg <= 28 deg walkable ramp Clip collider
 	_add_walkable_ramp_between(fnode, "Col_IronRampClip", p0 + Vector3(0.0, -0.14, 0.0), p1 + Vector3(0.0, -0.14, 0.0), width, 0.26)
+	# Solid hand-rail walls on both flanks: nobody steps (or falls) sideways off a flight, and the
+	# only way onto it is from its landing end.
+	for sx: float in [-width * 0.5 + 0.03, width * 0.5 - 0.03]:
+		_add_ramp_side_wall(fnode, "Col_RampRail_%s" % ("E" if sx > 0.0 else "W"), p0 + Vector3(sx, 0.0, 0.0), p1 + Vector3(sx, 0.0, 0.0), 0.06, 1.1)
 
 
 # ==============================================================================
@@ -560,6 +602,41 @@ func _add_walkable_ramp_between(
 	cs.name = "Shape"
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(width, thickness, length + 0.14)
+	cs.shape = bs
+	sb.add_child(cs)
+	parent.add_child(sb)
+	return sb
+
+
+func _add_ramp_side_wall(
+	parent: Node3D,
+	cname: String,
+	p0: Vector3,
+	p1: Vector3,
+	thickness: float,
+	height: float
+) -> StaticBody3D:
+	# Start the wall 0.5m up the slope from the low end: the box's tilted end face would otherwise
+	# overhang the lower landing by height * sin(slope) and clip a player turning in front of the flight.
+	var lo_end: Vector3 = p0 if p0.y < p1.y else p1
+	var hi_end: Vector3 = p1 if p0.y < p1.y else p0
+	p0 = lo_end + (hi_end - lo_end).normalized() * 0.5
+	p1 = hi_end
+	var diff := p1 - p0
+	var length := diff.length()
+	if length < 0.001:
+		return null
+	var sb := StaticBody3D.new()
+	sb.name = cname
+	var dir := diff / length
+	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
+	sb.basis = Basis.looking_at(dir, up)
+	# Local +Y of the ramp frame is the deck normal; the wall stands on the deck.
+	sb.position = 0.5 * (p0 + p1) + sb.basis.y * (height * 0.5)
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(thickness, height, length)
 	cs.shape = bs
 	sb.add_child(cs)
 	parent.add_child(sb)

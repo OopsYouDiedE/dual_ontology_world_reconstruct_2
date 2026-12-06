@@ -135,6 +135,19 @@ func _build_north_south_outer_walls(
 			else:
 				var gl := _add_mesh_box(wg, "ClerStainedGlass_%s_%d" % [tag, bay], Vector3(bx, 15.2, zc), Vector3(2.75, 5.8, 0.10), Vector3.ZERO, m_glass)
 				gl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				# Glazing is a real barrier: with the E3 maintenance walks reachable, nobody may walk out through the lights
+				var glaze := StaticBody3D.new()
+				glaze.name = "ClerGlazing_%s_%d_Body" % [tag, bay]
+				# the light spans pier to pier: x 2.0..5.4 in the first bay, 30.6..34.0 in the last, 2.8m elsewhere
+				var lo_x: float = 2.0 if bay == 0 else bx - 1.4
+				var hi_x: float = 34.0 if bay == 7 else bx + 1.4
+				glaze.position = Vector3(0.5 * (lo_x + hi_x) - bx, 0.05, 0.0)
+				var glaze_col := CollisionShape3D.new()
+				var glaze_shape := BoxShape3D.new()
+				glaze_shape.size = Vector3(hi_x - lo_x, 6.5, 0.14)
+				glaze_col.shape = glaze_shape
+				glaze.add_child(glaze_col)
+				gl.add_child(glaze)
 				# Twin lancet mullions + pointed trefoil transom (cast_shadow = OFF)
 				for mx: float in [bx - 0.65, bx + 0.65]:
 					var mul := _add_mesh_box(wg, "ClerMullion_%s_%d_%d" % [tag, bay, int(mx * 10.0)], Vector3(mx, 15.1, zc), Vector3(0.14, 5.6, 0.22), Vector3.ZERO, m_iron)

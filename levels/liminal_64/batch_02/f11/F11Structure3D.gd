@@ -171,8 +171,10 @@ func _build_pump_hall_logical_floors() -> void:
 		{"name": "Floor_E0_SouthHall", "x": 1.0, "y": 0.0, "z": 23.0, "w": 22.0, "d": 8.0, "room": "pump_hall_s"},
 		{"name": "Floor_E0_SideWing_W", "x": 1.0, "y": 0.0, "z": 9.0, "w": 5.0, "d": 14.0, "room": "pump_wing_w"},
 		{"name": "Floor_E0_SideWing_E", "x": 18.0, "y": 0.0, "z": 9.0, "w": 5.0, "d": 14.0, "room": "pump_wing_e"},
-		{"name": "Floor_E2_IronGallery_W", "x": 1.0, "y": 8.0, "z": 6.0, "w": 3.5, "d": 20.0, "room": "iron_gallery_w"},
-		{"name": "Floor_E2_IronGallery_E", "x": 19.5, "y": 8.0, "z": 6.0, "w": 3.5, "d": 20.0, "room": "iron_gallery_e"},
+		# Gallery decks stop at the corner ramp bays (x 0.8..3.2 / 20.8..23.2): the bays carry the
+		# switchback ramps and their E2 landings, so a floor slab there would crush the climb.
+		{"name": "Floor_E2_IronGallery_W", "x": 3.2, "y": 8.0, "z": 6.0, "w": 1.3, "d": 20.0, "room": "iron_gallery_w"},
+		{"name": "Floor_E2_IronGallery_E", "x": 19.5, "y": 8.0, "z": 6.0, "w": 1.3, "d": 20.0, "room": "iron_gallery_e"},
 	]
 	for sp in specs:
 		var fl := add_floor_rect(

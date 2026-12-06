@@ -138,19 +138,48 @@ func _populate_architecture() -> void:
 
 func _build_lobby_logical_floors() -> void:
 	var terrazzo := Mat.dark_terrazzo()
+	# 剪刀梯井口（与 F02GalleriesAndFireStairsComposite3D 的 cut_w / cut_e 一致）：
+	# 西梯井 x 0.6..2.15、东梯井 x 9.85..11.4，沿 z 1.9..9.9 贯通。逻辑楼板必须避开，
+	# 否则楼梯在楼板下净空 < 胶囊高度，步行被顶住。
+	var west_well := Rect2(0.0, 1.9, 2.15, 8.0)
+	var east_well := Rect2(9.85, 1.9, 2.0, 8.0)
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_Em1_PitWalk_N", "x": 0.6, "y": -4.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "pit_walk_n"},
-		{"name": "Floor_E0_Lobby_N", "x": 0.6, "y": 0.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "lobby_e0_n"},
-		{"name": "Floor_E0_Lobby_S", "x": 0.6, "y": 0.0, "z": 8.0, "w": 10.8, "d": 3.4, "room": "lobby_e0_s"},
-		{"name": "Floor_E1_Lobby_N", "x": 0.6, "y": 4.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "lobby_e1_n"},
-		{"name": "Floor_E1_Lobby_S", "x": 0.6, "y": 4.0, "z": 8.0, "w": 10.8, "d": 3.4, "room": "lobby_e1_s"},
-		{"name": "Floor_E2_Lobby_N", "x": 0.6, "y": 8.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "lobby_e2_n"},
+		{"name": "Floor_E0_Lobby_N", "x": 0.6, "y": 0.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "lobby_e0_n", "well": west_well},
+		{"name": "Floor_E0_Lobby_S", "x": 0.6, "y": 0.0, "z": 8.0, "w": 10.8, "d": 3.4, "room": "lobby_e0_s", "well": west_well},
+		{"name": "Floor_E1_Lobby_N", "x": 0.6, "y": 4.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "lobby_e1_n", "well": east_well},
+		{"name": "Floor_E1_Lobby_S", "x": 0.6, "y": 4.0, "z": 8.0, "w": 10.8, "d": 3.4, "room": "lobby_e1_s", "well": east_well},
+		{"name": "Floor_E2_Lobby_N", "x": 0.6, "y": 8.0, "z": 0.6, "w": 10.8, "d": 3.4, "room": "lobby_e2_n", "well": west_well},
 	]
 	for sp in specs:
-		var fl := add_floor_rect(
+		var x0 := float(sp["x"])
+		var z0 := float(sp["z"])
+		var rect := PackedVector2Array([
+			Vector2(x0, z0),
+			Vector2(x0 + float(sp["w"]), z0),
+			Vector2(x0 + float(sp["w"]), z0 + float(sp["d"])),
+			Vector2(x0, z0 + float(sp["d"])),
+		])
+		if sp.has("well"):
+			var wr: Rect2 = sp["well"]
+			var hole := PackedVector2Array([
+				wr.position,
+				Vector2(wr.end.x, wr.position.y),
+				wr.end,
+				Vector2(wr.position.x, wr.end.y),
+			])
+			var parts := Geometry2D.clip_polygons(rect, hole)
+			if parts.size() == 1:
+				# SmartFloorZone3D builds its upward top face / collision from the polygon winding; keep the
+				# rectangle's winding after clipping (clip_polygons may flip it, which makes the floor one-sided).
+				var clipped: PackedVector2Array = parts[0]
+				if Geometry2D.is_polygon_clockwise(clipped) != Geometry2D.is_polygon_clockwise(rect):
+					clipped.reverse()
+				rect = clipped
+		var fl := add_floor_poly(
 			String(sp["name"]),
-			float(sp["x"]), float(sp["y"]), float(sp["z"]),
-			float(sp["w"]), float(sp["d"]),
+			float(sp["y"]),
+			rect,
 			0.5, 10, String(sp["room"])
 		)
 		_set_if_present(fl, &"floor_material", terrazzo)

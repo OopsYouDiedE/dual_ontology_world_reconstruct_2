@@ -17,6 +17,12 @@ const SEG_COUNT: int = 20
 const GALLERY_IN_R: float = 12.6
 const GALLERY_OUT_R: float = 16.0
 const E2_CATCH_IN_R: float = 11.0  # E2 1.6m inward anti-softlock catch cornice
+# Corner spiral <-> radial connector threshold (tower-local metres / degrees)
+const CONN_LANDING_HALF_DEG: float = 20.0  # flat story landing spans the connector axis +-this angle (r = 3.0 -> 2.1m chord)
+const CONN_MOUTH_DEG: float = 17.0     # half-angle of the threshold mouth left free of guard rail
+const CONN_ALONG_IN: float = 2.95      # connector starts at the landing's outer edge (r_out = 3.0)
+const CONN_ALONG_OUT: float = 5.0      # reaches r = 15.07 from the hall centre (ring decks span r = 12.6..16)
+const CONN_ALONG_OUT_E3: float = 5.6   # E3 walkway spans r = 13.9..15.2: overlap it by ~0.7m
 
 @export_enum("A_Canonical", "B_OpticBridgeExtended", "C_WhisperingResonanceShatter") var variant_mode: int = 0:
 	set(v):
@@ -310,39 +316,71 @@ func _build_single_corner_spiral(
 	# Central cast-iron core pier (-4m -> +12.5m)
 	_add_cyl_mesh(tnode, "CorePier", center + Vector3(0.0, 4.25, 0.0), 1.55, 16.5, m_iron)
 
-	# 4 continuous turns from E-1 (-4.0m) -> E3 (+12.0m), 8 segments per turn (32 total)
-	var segs_per_turn: int = 8
-	var total_segs: int = segs_per_turn * 4
-	var dy: float = 4.0 / float(segs_per_turn)
-	var d_a: float = TAU / float(segs_per_turn)
+	# Stone base slab closing the whole tower pocket at E-1 (top 5cm under the lowest landing): a capsule that
+	# leaves the ramp or the side of a connector at any story lands on the slab (inside the drum / tower walls)
+	# instead of dropping out of the structure, and can walk back onto the lowest landing
+	var p_base := center + Vector3(signf(inward_dir.x) * 0.9, -4.30, signf(inward_dir.z) * 0.9)
+	_add_box_mesh(tnode, "TowerBaseSlab", p_base, Vector3(7.4, 0.50, 7.4), Vector3.ZERO, m_marble)
+	_add_walkable_box(tnode, "Col_TowerBaseSlab", p_base, Vector3(7.4, 0.50, 7.4), Vector3.ZERO)
+
+	# The ramp is a continuous helix with one flat landing per story level (y = -4, 0, 4, 8, 12), centred on the
+	# tower's own inward diagonal where its radial ConnBridge threshold leaves. The landing is flush with the
+	# threshold slab, so there is never a lip between ramp and connector; the 7 climbing wedges between two
+	# landings cover the remaining arc and give 4.0 m of rise per turn (about 17 deg).
+	var ang_in: float = atan2(inward_dir.z, inward_dir.x)
+	var half_land: float = deg_to_rad(CONN_LANDING_HALF_DEG)
+	var climb_segs: int = 7
+	var climb_arc: float = (TAU - 2.0 * half_land) / float(climb_segs)
 	var r_in: float = 1.6
 	var r_out: float = 3.0
-	var r_mid: float = 2.3
-	var w_ramp: float = 1.4
 
-	for s in range(total_segs):
-		var a0: float = float(s) * d_a
-		var a1: float = float(s + 1) * d_a
-		var y0: float = -4.0 + float(s) * dy
-		var y1: float = -4.0 + float(s + 1) * dy
+	var a_cur: float = ang_in - half_land
+	var y_cur: float = -4.0
+	var s: int = 0
+	for lv in range(5):
+		# flat landing wedge at this story level, then (except above E3) 7 climbing wedges up to the next one
+		var wedges: Array[Vector3] = [Vector3(2.0 * half_land, y_cur, y_cur)]
+		if lv < 4:
+			for k in range(climb_segs):
+				wedges.append(Vector3(climb_arc, y_cur + 4.0 * float(k) / float(climb_segs), y_cur + 4.0 * float(k + 1) / float(climb_segs)))
+		for wdg in wedges:
+			var a0: float = a_cur
+			var a1: float = a_cur + wdg.x
+			var y0: float = wdg.y
+			var y1: float = wdg.z
+			a_cur = a1
 
-		var dm := _make_helical_prism(r_in, r_out, a0, a1, y0 - 0.36, y0, y1 - 0.36, y1)
-		_add_mesh_node(tnode, "SpiralStep_%02d" % s, dm, center, Vector3.ZERO, m_cork, true)
+			var dm := _make_helical_prism(r_in, r_out, a0, a1, y0 - 0.36, y0, y1 - 0.36, y1)
+			_add_mesh_node(tnode, "SpiralStep_%02d" % s, dm, center, Vector3.ZERO, m_cork, true)
 
-		var p0 := center + Vector3(cos(a0) * r_mid, y0 - 0.18, sin(a0) * r_mid)
-		var p1 := center + Vector3(cos(a1) * r_mid, y1 - 0.18, sin(a1) * r_mid)
-		_add_walkable_ramp_between(tnode, "Col_SpiralClip_%02d" % s, p0, p1, w_ramp, 0.36)
+			# Collision = the exact convex hull of the visual wedge, so neighbouring steps share the same radial
+			# seam (no chord-box notches on the inner / outer edge where a capsule used to wedge)
+			_add_walkable_mesh_hull(tnode, "Col_SpiralClip_%02d" % s, dm, center)
 
-		var r0 := center + Vector3(cos(a0) * (r_out - 0.08), y0 + 1.0, sin(a0) * (r_out - 0.08))
-		var r1 := center + Vector3(cos(a1) * (r_out - 0.08), y1 + 1.0, sin(a1) * (r_out - 0.08))
-		_add_strut_between(tnode, "SpiralRail_%02d" % s, r0, r1, 0.05, 0.06, m_brass)
+			# Brass guard rail on the outer edge, left open across the threshold mouth of the radial connector
+			var n_sub: int = 9
+			for k in range(n_sub):
+				var t0: float = float(k) / float(n_sub)
+				var t1: float = float(k + 1) / float(n_sub)
+				var rel: float = wrapf(lerpf(a0, a1, 0.5 * (t0 + t1)) - ang_in, -PI, PI)
+				if absf(rel) < deg_to_rad(CONN_MOUTH_DEG):
+					continue
+				var ra: float = lerpf(a0, a1, t0)
+				var rb: float = lerpf(a0, a1, t1)
+				var r0 := center + Vector3(cos(ra) * (r_out - 0.08), lerpf(y0, y1, t0) + 1.0, sin(ra) * (r_out - 0.08))
+				var r1 := center + Vector3(cos(rb) * (r_out - 0.08), lerpf(y0, y1, t1) + 1.0, sin(rb) * (r_out - 0.08))
+				_add_strut_between(tnode, "SpiralRail_%02d_%d" % [s, k], r0, r1, 0.05, 0.06, m_brass)
+			s += 1
+		y_cur += 4.0
 
-	# Radial connector threshold bridges into E-1, E0, E1, E2, E3 ring galleries
-	var ang_in: float = atan2(inward_dir.z, inward_dir.x)
+	# Radial connector threshold bridges into E-1, E0, E1, E2, E3 ring galleries. They start at the landing's
+	# outer edge and reach the ring deck; the E3 one reaches further in to overlap the 1.3m whispering walkway.
 	for y_lv in [-4.0, 0.0, 4.0, 8.0, 12.0]:
-		var p_conn := center + inward_dir * 3.6 + Vector3(0.0, y_lv - 0.20, 0.0)
-		_add_box_mesh(tnode, "ConnBridge_%d" % int(y_lv), p_conn, Vector3(2.8, 0.40, 1.6), Vector3(0.0, -ang_in, 0.0), m_marble)
-		_add_walkable_box(tnode, "Col_ConnBridge_%d" % int(y_lv), p_conn, Vector3(2.8, 0.40, 1.6), Vector3(0.0, -ang_in, 0.0))
+		var along_out: float = CONN_ALONG_OUT_E3 if y_lv > 11.0 else CONN_ALONG_OUT
+		var conn_len: float = along_out - CONN_ALONG_IN
+		var p_conn := center + inward_dir * (0.5 * (CONN_ALONG_IN + along_out)) + Vector3(0.0, y_lv - 0.20, 0.0)
+		_add_box_mesh(tnode, "ConnBridge_%d" % int(y_lv), p_conn, Vector3(conn_len, 0.40, 1.6), Vector3(0.0, -ang_in, 0.0), m_marble)
+		_add_walkable_box(tnode, "Col_ConnBridge_%d" % int(y_lv), p_conn, Vector3(conn_len, 0.40, 1.6), Vector3(0.0, -ang_in, 0.0))
 
 
 # ==============================================================================
@@ -580,6 +618,19 @@ func _add_walkable_box(
 	var bs := BoxShape3D.new()
 	bs.size = sz
 	cs.shape = bs
+	sb.add_child(cs)
+	parent.add_child(sb)
+	return sb
+
+
+func _add_walkable_mesh_hull(parent: Node3D, cname: String, mesh_res: Mesh, pos: Vector3) -> StaticBody3D:
+	var sb := StaticBody3D.new()
+	sb.name = cname
+	sb.position = pos
+	sb.add_to_group(&"walkable")
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	cs.shape = mesh_res.create_convex_shape(true, false)
 	sb.add_child(cs)
 	parent.add_child(sb)
 	return sb

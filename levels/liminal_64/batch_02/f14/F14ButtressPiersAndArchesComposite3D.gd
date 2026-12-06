@@ -101,7 +101,10 @@ func _build_north_cathedral_wall(
 	_add_occluder(ng, "NorthWallOcc_Upper", Vector3(l * 0.5, 16.0, wt * 0.5), Vector3(l - 0.6, 7.6, 0.85))
 
 	# E1 (+4.0m) side-aisle lead-sheeted flat catch roof along North wall (z: 1.0..5.2, walkable!)
-	_add_solid_box(ng, "AisleLeadRoofCatch_E1", Vector3(l * 0.5, 3.70, 3.1), Vector3(l, 0.60, 4.2), m_lead, true)
+	# Cut around the E0->E1 safe-corridor stairwell (x 7..13, z 1..2.7) so the flight keeps >= 1.5 m headroom.
+	_add_solid_box(ng, "AisleLeadRoofCatch_E1_W", Vector3(3.5, 3.70, 3.1), Vector3(7.0, 0.60, 4.2), m_lead, true)
+	_add_solid_box(ng, "AisleLeadRoofCatch_E1_StairSide", Vector3(10.0, 3.70, 3.95), Vector3(6.0, 0.60, 2.5), m_lead, true)
+	_add_solid_box(ng, "AisleLeadRoofCatch_E1_E", Vector3(24.5, 3.70, 3.1), Vector3(23.0, 0.60, 4.2), m_lead, true)
 	_add_mesh_box(ng, "AisleMossBand", Vector3(l * 0.5, 4.03, 5.05), Vector3(l, 0.08, 0.30), Vector3.ZERO, m_moss)
 
 # ── 2. South Every-4m Solid Ashlar Counterweight Pinnacle Piers (z in [13..16])
@@ -178,11 +181,11 @@ func _build_double_tier_flying_buttresses(
 
 		# Lower Tier (E1 -> E2): Outer span y=6.2->8.55, Inner span y=8.55->10.90
 		_build_single_buttress_span(fb, "FB_LowOut_%02d" % idx, Vector3(px, 6.20, 13.2), Vector3(px, 8.55, 8.0), is_collapsed_bay, m_stone, m_slate, m_coping, m_water, m_brass)
-		_build_single_buttress_span(fb, "FB_LowIn_%02d" % idx, Vector3(px, 8.55, 6.4), Vector3(px, 10.90, 1.0), false, m_stone, m_slate, m_coping, m_water, m_brass)
+		_build_single_buttress_span(fb, "FB_LowIn_%02d" % idx, Vector3(px, 8.55, 6.4), Vector3(px, 10.90, 1.0), false, m_stone, m_slate, m_coping, m_water, m_brass, false)
 
 		# Upper Tier (E2 -> E3): Outer span y=10.6->12.95, Inner span y=12.95->15.30
 		_build_single_buttress_span(fb, "FB_HiOut_%02d" % idx, Vector3(px, 10.60, 13.2), Vector3(px, 12.95, 8.0), is_collapsed_bay, m_stone, m_slate, m_coping, m_water, m_brass)
-		_build_single_buttress_span(fb, "FB_HiIn_%02d" % idx, Vector3(px, 12.95, 6.4), Vector3(px, 15.30, 1.0), false, m_stone, m_slate, m_coping, m_water, m_brass)
+		_build_single_buttress_span(fb, "FB_HiIn_%02d" % idx, Vector3(px, 12.95, 6.4), Vector3(px, 15.30, 1.0), false, m_stone, m_slate, m_coping, m_water, m_brass, false)
 
 func _build_single_buttress_span(
 	parent: Node3D,
@@ -194,7 +197,8 @@ func _build_single_buttress_span(
 	m_slate: StandardMaterial3D,
 	m_coping: StandardMaterial3D,
 	m_water: StandardMaterial3D,
-	m_brass: StandardMaterial3D
+	m_brass: StandardMaterial3D,
+	walkable_ramp: bool = true
 ) -> void:
 	if collapsed:
 		# Variant C: jagged broken buttress stubs leaving central void
@@ -225,6 +229,12 @@ func _build_single_buttress_span(
 	if variant_mode == 1:
 		var wmi := _add_xform_box(parent, sname + "_FloodWater", Transform3D(xf.basis, mid + up * 0.15), Vector3(0.56, 0.12, span_len + 0.06), m_water)
 		wmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	# Inner spans (z 6.4 -> 1.0) hang right above the North safe-corridor stairs / E2-E3 landings and end in the wall:
+	# they are visual arches only (no walkable ramp), otherwise their 0.6m collision slab sits across the corridor
+	# at stair head height (e.g. FB_LowIn at x=18/22 over the E2-E3 flight).
+	if not walkable_ramp:
+		return
 
 	# 3) 1.20m wide smooth walkable collision ramp (strictly in "walkable" group!)
 	#    + twin 0.25m invisible anti-slip raised collision edges preventing side roll-off

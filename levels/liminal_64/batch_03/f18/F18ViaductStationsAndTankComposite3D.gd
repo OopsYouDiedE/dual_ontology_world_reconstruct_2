@@ -21,6 +21,9 @@ const FOOTPRINT_Z: float = 48.0
 const BASE_Y: float = -4.0
 const TOP_Y: float = 20.0
 const SLOPE_ANGLE: float = 0.463647609 # atan(0.5) ≈ 26.565 deg
+# 侧向检修坡道（见 F18SideStairsCatwalksAndRefugesComposite3D）：z=8 起步、26 度，dy = 16.0m / run 32.8m
+const Z_RAMP_BASE: float = 8.0
+const RAMP_SLOPE: float = 16.0 / 32.8
 
 @export_enum("A_Canonical", "B_MidLoopHorizontalBridge", "C_WaterHammerSwitchJam") var variant_mode: int = 0:
 	set(value):
@@ -69,6 +72,19 @@ func rebuild() -> void:
 	_build_station_occluders(root)
 
 
+## 墩身（x0..x1）在 [o0, o1] 处开一道通行拱口：两侧墩肩整高，拱口上方为过梁（y open_top..top_y）。
+func _add_pier_with_ramp_opening(g: Node3D, base_name: String, x0: float, x1: float, o0: float, o1: float, pz: float, open_top: float, top_y: float, mat: Material) -> void:
+	var span: Array = [[x0, o0, "_JambOuter"], [o1, x1, "_JambInner"]]
+	for seg: Array in span:
+		var w: float = float(seg[1]) - float(seg[0])
+		if w < 0.05:
+			continue
+		_add_box(g, base_name + String(seg[2]), Vector3((float(seg[0]) + float(seg[1])) * 0.5, BASE_Y + (top_y - BASE_Y) * 0.5, pz), Vector3(w, top_y - BASE_Y, 1.0), mat, true, false)
+	var lh: float = top_y - open_top
+	_add_box(g, base_name + "_Lintel", Vector3((o0 + o1) * 0.5, open_top + lh * 0.5, pz), Vector3(o1 - o0, lh, 1.0), mat, true, false)
+
+
+
 func _deck_y(z_pos: float) -> float:
 	return clampf((40.0 - z_pos) * 0.5, 0.0, 16.0)
 
@@ -99,8 +115,16 @@ func _build_viaduct_piers_and_arches(parent: Node3D) -> void:
 			continue
 		var cy: float = BASE_Y + pier_h * 0.5
 		# 墩体左右双柱墩（中留 8.0m 纵穿泄水检修通道，保证拱腹东西与南北双向通风采光）
-		_add_box(g, "Pier_%d_W" % idx, Vector3(1.6, cy, pz), Vector3(3.2, pier_h, 1.0), mat_brick, true, false)
-		_add_box(g, "Pier_%d_E" % idx, Vector3(14.4, cy, pz), Vector3(3.2, pier_h, 1.0), mat_brick, true, false)
+		# 两侧 26 度检修坡道（x 0.8..2.2 / 13.8..15.2，0 -> +16m）从墩身穿过：墩身在坡道处凿出通行拱口，
+		# 口顶（过梁底）留 >= 2.3m 净空；坡道高于墩顶的墩（z=28、36）不受影响，保持整墩。
+		var ramp_y: float = (pz + 0.5 - Z_RAMP_BASE) * RAMP_SLOPE
+		var open_top: float = ramp_y + 2.3
+		if open_top < top_y - 0.7:
+			_add_pier_with_ramp_opening(g, "Pier_%d_W" % idx, 0.0, 3.2, 0.7, 2.4, pz, open_top, top_y, mat_brick)
+			_add_pier_with_ramp_opening(g, "Pier_%d_E" % idx, 12.8, 16.0, 13.6, 15.3, pz, open_top, top_y, mat_brick)
+		else:
+			_add_box(g, "Pier_%d_W" % idx, Vector3(1.6, cy, pz), Vector3(3.2, pier_h, 1.0), mat_brick, true, false)
+			_add_box(g, "Pier_%d_E" % idx, Vector3(14.4, cy, pz), Vector3(3.2, pier_h, 1.0), mat_brick, true, false)
 		# 中央横系梁与墩帽石（顶部压顶支撑斜板）
 		_add_box(g, "PierCap_%d" % idx, Vector3(8.0, top_y - 0.35, pz), Vector3(16.0, 0.7, 1.16), mat_brick, true, false)
 		_add_box(g, "PierPlinth_%d_W" % idx, Vector3(1.6, BASE_Y + 0.5, pz), Vector3(3.6, 1.0, 1.36), mat_granite, false, false)
@@ -148,8 +172,9 @@ func _build_viaduct_piers_and_arches(parent: Node3D) -> void:
 			var spandrel_h: float = spandrel_top - (vy + 0.25)
 			if spandrel_h > 0.25:
 				var sp_cy: float = (vy + 0.25) + spandrel_h * 0.5
-				_add_box(g, "Spandrel_B%d_S%d_W" % [b_idx, s], Vector3(0.6, sp_cy, vz), Vector3(1.2, spandrel_h, dz_seg + 0.18), mat_brick, true, false)
-				_add_box(g, "Spandrel_B%d_S%d_E" % [b_idx, s], Vector3(15.4, sp_cy, vz), Vector3(1.2, spandrel_h, dz_seg + 0.18), mat_brick, true, false)
+				# 拱肩只做到两侧坡道通行口外缘（x 0..0.7 / 15.3..16），不侵入检修坡道（x 0.8..2.2 / 13.8..15.2）
+				_add_box(g, "Spandrel_B%d_S%d_W" % [b_idx, s], Vector3(0.35, sp_cy, vz), Vector3(0.7, spandrel_h, dz_seg + 0.18), mat_brick, true, false)
+				_add_box(g, "Spandrel_B%d_S%d_E" % [b_idx, s], Vector3(15.65, sp_cy, vz), Vector3(0.7, spandrel_h, dz_seg + 0.18), mat_brick, true, false)
 
 
 # ==============================================================================
@@ -172,7 +197,20 @@ func _build_inclined_deck_and_tracks(parent: Node3D) -> void:
 	g.add_child(slope_root)
 
 	# 0.8m 厚主斜坡承重板（可走，入 walkable 组）
-	_add_box(slope_root, "MainInclinedSlab_0p8m", Vector3(0.0, -0.4, 0.0), Vector3(16.0, 0.8, slope_len), mat_granite, true, true)
+	# 两条 26 度检修坡道（x 0.8..2.2 / 13.8..15.2，朝 +z 升高）在 z≈24（Abt 错车点，y=+8m）与这块朝 -z 升高的
+	# 路基板交叉：板在坡道通行口（x 0.7..2.4 / 13.6..15.3）、z 20.5..26 段整幅开槽，坡道从槽中穿过。
+	var lane_l0: float = (20.5 - 24.0) / cos(SLOPE_ANGLE)
+	var lane_l1: float = (26.0 - 24.0) / cos(SLOPE_ANGLE)
+	var half_len: float = slope_len * 0.5
+	# 中央板：x 2.4..13.6（本地 x -5.6..5.6）整长；两侧边条 x 0..0.7 / 15.3..16 整长（托住护缘）；
+	# 坡道通行口 x 0.7..2.4 / 13.6..15.3（本地中心 ±6.45，宽 1.7）只在交叉段之外保留前后两段。
+	_add_box(slope_root, "MainInclinedSlab_0p8m", Vector3(0.0, -0.4, 0.0), Vector3(11.2, 0.8, slope_len), mat_granite, true, true)
+	_add_box(slope_root, "MainInclinedSlab_Edge_W", Vector3(-7.65, -0.4, 0.0), Vector3(0.7, 0.8, slope_len), mat_granite, true, true)
+	_add_box(slope_root, "MainInclinedSlab_Edge_E", Vector3(7.65, -0.4, 0.0), Vector3(0.7, 0.8, slope_len), mat_granite, true, true)
+	for lane_x: float in [-6.45, 6.45]:
+		var tag: String = "W" if lane_x < 0.0 else "E"
+		_add_box(slope_root, "MainInclinedSlab_Lane%s_Lo" % tag, Vector3(lane_x, -0.4, (-half_len + lane_l0) * 0.5), Vector3(1.7, 0.8, lane_l0 + half_len), mat_granite, true, true)
+		_add_box(slope_root, "MainInclinedSlab_Lane%s_Hi" % tag, Vector3(lane_x, -0.4, (lane_l1 + half_len) * 0.5), Vector3(1.7, 0.8, half_len - lane_l1), mat_granite, true, true)
 
 	# 东西两侧 0.7m 高低矮砖石护缘与磨白黄铜压顶（保留露天顶面 UP/E3 AP_Shaft 12×24 完全开放）
 	_add_box(slope_root, "SlopeCurb_W", Vector3(-7.65, 0.35, 0.0), Vector3(0.7, 0.7, slope_len), mat_brick, true, false)
@@ -263,8 +301,10 @@ func _build_north_upper_station(parent: Node3D) -> void:
 	_add_box(g, "UpperSubWall_N", Vector3(8.0, 2.0, 0.4), Vector3(16.0, 12.0, 0.8), mat_brick, true, false)
 	_add_box(g, "UpperSubWall_W", Vector3(0.4, 2.0, 4.0), Vector3(0.8, 12.0, 8.0), mat_brick, true, false)
 	_add_box(g, "UpperSubWall_E", Vector3(15.6, 2.0, 4.0), Vector3(0.8, 12.0, 8.0), mat_brick, true, false)
-	_add_box(g, "UpperSubWall_S_W", Vector3(1.6, 2.0, 7.6), Vector3(3.2, 12.0, 0.8), mat_brick, true, false)
-	_add_box(g, "UpperSubWall_S_E", Vector3(14.4, 2.0, 7.6), Vector3(3.2, 12.0, 0.8), mat_brick, true, false)
+	# 南墙两端只做到检修坡道（x 0.8..2.2 / 13.8..15.2）以内，留出坡道从 E0 平地起步的通路；
+	# 原先 x 0..3.2 / 12.8..16 整块墙正好封死两条 26 度坡道的起点。
+	_add_box(g, "UpperSubWall_S_W", Vector3(2.775, 2.0, 7.6), Vector3(0.85, 12.0, 0.8), mat_brick, true, false)
+	_add_box(g, "UpperSubWall_S_E", Vector3(13.225, 2.0, 7.6), Vector3(0.85, 12.0, 0.8), mat_brick, true, false)
 
 	# E2 (+8.0m) 上站下厅底板（衔接 N/E2 AP_Nave 12×8: z=0, x in [2..14], y in [8..16]）
 	_add_box(g, "UpperHallFloor_E2", Vector3(8.0, 7.6, 4.0), Vector3(16.0, 0.8, 8.0), mat_granite, true, true)

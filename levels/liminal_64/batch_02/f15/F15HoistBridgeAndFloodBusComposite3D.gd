@@ -25,7 +25,7 @@ const WATER_LEVELS_Y: Array[float] = [-4.60, -3.40, -2.20, -0.60] # W0..W3
 const LIFT_X: float = 9.50
 const LIFT_Z: float = 14.00
 const BRIDGE_X: float = 12.00
-const BRIDGE_Z: float = 10.00
+const BRIDGE_Z: float = 4.50
 const BRIDGE_LOW_Y: float = -2.00
 const BRIDGE_FLOOD_Y: float = 3.60
 

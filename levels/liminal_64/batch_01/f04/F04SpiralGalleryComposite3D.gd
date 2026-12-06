@@ -16,6 +16,13 @@ const SPIRAL_OUT_R: float = 7.0   # width = 2.2m
 const E0_IN_R: float = 4.6        # width = 2.4m
 const SEGS_PER_TURN: int = 12
 const RISE_PER_TURN: float = 4.0
+## 螺旋道第 0 圈 (s < SPIRAL_FIRST_SEG) 被 E0 楼板整圈盖住（净空 < 胶囊），无法步行；
+## 改由 BasinDescent 下行坡承担 E0 -> E-1，螺旋道从 E0 平面（θ=300 deg）起步。
+const SPIRAL_FIRST_SEG: int = 10
+## E0(0.0m) -> E-1 顶面(-3.4m) 的下行坡覆盖 θ = 90..180 deg（南->西），20.5 deg，宽 2.1m。
+const DESCENT_A_TOP: float = PI
+const DESCENT_A_BOT: float = PI * 0.5
+const DESCENT_R_IN: float = 4.9
 
 @export_enum("A_Canonical", "B_HighWaterW3", "C_DrainedSumpW0") var variant_mode: int = 0:
 	set(v):
@@ -67,6 +74,9 @@ func rebuild() -> void:
 	# ── 3. E0 (0.0m) 2.4m-wide sluice gate ring + 4 grounded radial flow-guide piers ──
 	_build_e0_sluice_ring_and_piers(root, m_stone, m_brick, m_edge, m_iron, m_brass)
 
+	# ── 3b. E0 (0.0m) -> E-1 (-3.4m) walkable descent ramp (south-west quadrant) ──
+	_build_basin_descent_ramp(root, m_stone, m_brick, m_edge, m_iron, m_brass)
+
 	# ── 4. Continuous helical stone inspection gallery (-4.0m -> +24.0m, 7 turns, 0.6m brick vault) ──
 	_build_continuous_spiral_gallery(root, m_stone, m_brick, m_edge, m_iron, m_brass, m_lamp)
 
@@ -92,12 +102,13 @@ func _build_vertical_brick_piers(parent: Node3D, m_brick: Material, m_granite: M
 	var y_mid: float = 10.0  # -4.0 .. +24.0
 	for i in range(6):
 		var ang: float = float(i) * TAU / 6.0
-		var r_pier: float = SPIRAL_IN_R - 0.25
+		# 垛外侧面须退到 r<=4.60（螺旋内沿 4.8），给贴内沿走的胶囊(0.29)留足余量，否则会被垛角卡住
+		var r_pier: float = SPIRAL_IN_R - 0.40
 		var pos := SHAFT_CENTER + Vector3(cos(ang) * r_pier, y_mid, sin(ang) * r_pier)
 		var rot := Vector3(0.0, -ang, 0.0)
-		_add_box_mesh(grp, "BrickPier_%02d" % i, pos, Vector3(0.55, pier_h, 0.65), rot, m_brick)
+		_add_box_mesh(grp, "BrickPier_%02d" % i, pos, Vector3(0.40, pier_h, 0.65), rot, m_brick)
 		_add_box_mesh(grp, "PierFoot_%02d" % i, SHAFT_CENTER + Vector3(cos(ang) * r_pier, -3.65, sin(ang) * r_pier), Vector3(0.85, 0.70, 0.90), rot, m_granite)
-		_add_static_box(grp, "Col_BrickPier_%02d" % i, pos, Vector3(0.56, pier_h, 0.66), rot)
+		_add_static_box(grp, "Col_BrickPier_%02d" % i, pos, Vector3(0.40, pier_h, 0.66), rot)
 
 
 # ==============================================================================
@@ -185,6 +196,9 @@ func _build_e0_sluice_ring_and_piers(
 		# Leave clean opening at segment 0 so the continuous helical ramp transitions smoothly through E0
 		if i == 0:
 			continue
+		# Segments 3..5 (θ 90..180 deg) are replaced by the BasinDescent ramp
+		if i >= 3 and i <= 5:
+			continue
 		var a0: float = float(i) * d_theta
 		var a1: float = float(i + 1) * d_theta
 		var am: float = 0.5 * (a0 + a1)
@@ -223,6 +237,68 @@ func _build_e0_sluice_ring_and_piers(
 
 
 # ==============================================================================
+# 3b. E0 (0.0m) -> E-1 (-3.4m) HELICAL DESCENT RAMP (θ = 180 -> 90 deg, 20.5 deg)
+# ==============================================================================
+func _build_basin_descent_ramp(
+	parent: Node3D,
+	m_stone: Material,
+	m_brick: Material,
+	m_edge: Material,
+	m_iron: Material,
+	m_brass: Material
+) -> void:
+	var grp := Node3D.new()
+	grp.name = "BasinDescentRamp_E0_to_Em1"
+	parent.add_child(grp)
+
+	var sub_segs: int = 6
+	var y_hi: float = 0.0
+	var y_lo: float = -3.4
+	var r_out: float = OUTER_WALL_R
+	var r_in: float = DESCENT_R_IN
+	var deck_h: float = 0.16
+	var vault_h: float = 0.60
+
+	for k in range(sub_segs):
+		# k = 0 is the low (E-1, θ=90 deg) end; angle increases toward E0 (θ=180 deg)
+		var t0: float = float(k) / float(sub_segs)
+		var t1: float = float(k + 1) / float(sub_segs)
+		var a0: float = lerpf(DESCENT_A_BOT, DESCENT_A_TOP, t0)
+		var a1: float = lerpf(DESCENT_A_BOT, DESCENT_A_TOP, t1)
+		var am: float = 0.5 * (a0 + a1)
+		var y0: float = lerpf(y_lo, y_hi, t0)
+		var y1: float = lerpf(y_lo, y_hi, t1)
+		var ym: float = 0.5 * (y0 + y1)
+
+		var seg_node := Node3D.new()
+		seg_node.name = "DescentSeg_%02d" % k
+		grp.add_child(seg_node)
+
+		var deck_m := _make_helical_prism_mesh(r_in, r_out, a0, a1, y0 - deck_h, y0, y1 - deck_h, y1)
+		_add_mesh_node(seg_node, "Deck", deck_m, SHAFT_CENTER, Vector3.ZERO, m_stone, true)
+		var vault_m := _make_helical_prism_mesh(r_in + 0.08, r_out, a0, a1, y0 - deck_h - vault_h, y0 - deck_h, y1 - deck_h - vault_h, y1 - deck_h)
+		_add_mesh_node(seg_node, "BrickVaultSoffit", vault_m, SHAFT_CENTER, Vector3.ZERO, m_brick, true)
+		var edge_m := _make_helical_prism_mesh(r_in - 0.04, r_in + 0.16, a0, a1, y0 - 0.06, y0 + 0.03, y1 - 0.06, y1 + 0.03)
+		_add_mesh_node(seg_node, "JumpEdge", edge_m, SHAFT_CENTER, Vector3.ZERO, m_edge, false)
+
+		# 螺旋坡面须用与网格共棱的 trimesh 碰撞：弦向斜盒在 15 deg 接缝处会错出 ~0.1m 的棱，
+		# 20 deg 坡上会把行走中的胶囊卡住（soak 每个接缝停 3 s）。
+		var col_m := _make_helical_prism_mesh(r_in, r_out, a0, a1, y0 - vault_h, y0, y1 - vault_h, y1)
+		_add_static_trimesh(seg_node, "Col_DescentRamp", col_m)
+
+		if k % 2 == 1 and ym > -2.5:
+			_add_radial_brick_corbel(seg_node, "VaultCorbel", am, ym - deck_h - vault_h, r_in + 0.20, r_out, 1.45, m_brick, m_iron)
+
+		# Inner verdigris-iron pipe guardrail + brass handrail (matches the spiral gallery)
+		var r_rail: float = r_in + 0.04
+		var q0 := SHAFT_CENTER + Vector3(cos(a0) * r_rail, y0, sin(a0) * r_rail)
+		var q1 := SHAFT_CENTER + Vector3(cos(a1) * r_rail, y1, sin(a1) * r_rail)
+		_add_box_mesh(seg_node, "RailPost", q0 + Vector3(0.0, 0.60, 0.0), Vector3(0.08, 1.20, 0.08), Vector3.ZERO, m_iron)
+		_add_strut_between(seg_node, "TopBrassRail", q0 + Vector3(0.0, 1.18, 0.0), q1 + Vector3(0.0, 1.18, 0.0), 0.06, 0.06, m_brass)
+		_add_strut_between(seg_node, "MidPipeRail", q0 + Vector3(0.0, 0.62, 0.0), q1 + Vector3(0.0, 0.62, 0.0), 0.05, 0.05, m_iron)
+
+
+# ==============================================================================
 # 4. CONTINUOUS HELICAL STONE GALLERY (-4.0m -> +24.0m, 0.6m BRICK VAULT SOFFIT)
 # ==============================================================================
 func _build_continuous_spiral_gallery(
@@ -251,7 +327,7 @@ func _build_continuous_spiral_gallery(
 	var deck_h: float = 0.16
 	var vault_h: float = 0.60
 
-	for s in range(total_segs):
+	for s in range(SPIRAL_FIRST_SEG, total_segs):
 		var a0: float = float(s) * d_theta
 		var a1: float = float(s + 1) * d_theta
 		var am: float = 0.5 * (a0 + a1)
@@ -570,6 +646,18 @@ func _add_static_box(
 	var bs := BoxShape3D.new()
 	bs.size = sz
 	cs.shape = bs
+	sb.add_child(cs)
+	parent.add_child(sb)
+	return sb
+
+
+func _add_static_trimesh(parent: Node3D, cname: String, mesh_res: Mesh) -> StaticBody3D:
+	var sb := StaticBody3D.new()
+	sb.name = cname
+	sb.position = SHAFT_CENTER
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	cs.shape = mesh_res.create_trimesh_shape()
 	sb.add_child(cs)
 	parent.add_child(sb)
 	return sb

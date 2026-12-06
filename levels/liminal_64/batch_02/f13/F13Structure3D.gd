@@ -168,7 +168,6 @@ func _build_trestle_logical_floors() -> void:
 	var catwalk_mat := Mat.gray_pine_catwalk()
 	var specs: Array[Dictionary] = [
 		{"name": "Floor_E0_TrestleVoid_Main", "x": 1.0, "y": 0.0, "z": 1.0, "w": 46.0, "d": 22.0, "room": "trestle_void_e0"},
-		{"name": "Floor_E1_StationDeck_W", "x": 1.0, "y": 4.0, "z": 2.0, "w": 12.0, "d": 8.0, "room": "station_deck_e1"},
 		{"name": "Floor_E2_SwitchbackCatwalk", "x": 8.0, "y": 8.0, "z": 18.0, "w": 32.0, "d": 4.5, "room": "switchback_e2"},
 	]
 	for sp in specs:
@@ -179,6 +178,19 @@ func _build_trestle_logical_floors() -> void:
 			0.5, 10, String(sp["room"])
 		)
 		_set_if_present(fl, &"floor_material", catwalk_mat)
+
+	# E1 station dock deck (y=+4.0, x 1..17, z 2..10). The 24deg main lift-hill inspection ramp (z 6.4..8.0) climbs
+	# underneath it, so the deck is notched (z 6.3..8.1, x>=9.5) where ramp headroom would drop below the 1.38m capsule,
+	# and extends to x=17 so the ramp surface reaches +4.0 (x=15) beside deck level and players can step onto the dock.
+	var dock := add_floor_poly(
+		"Floor_E1_StationDeck_W", 4.0,
+		PackedVector2Array([
+			Vector2(1.0, 2.0), Vector2(17.0, 2.0), Vector2(17.0, 6.3), Vector2(9.5, 6.3),
+			Vector2(9.5, 8.1), Vector2(17.0, 8.1), Vector2(17.0, 10.0), Vector2(1.0, 10.0),
+		]),
+		0.5, 10, "station_deck_e1"
+	)
+	_set_if_present(dock, &"floor_material", catwalk_mat)
 
 func _instantiate_composite(script_path: String, node_name: String) -> Node3D:
 	if not ResourceLoader.exists(script_path):

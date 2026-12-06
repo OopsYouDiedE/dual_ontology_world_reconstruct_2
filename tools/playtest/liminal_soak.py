@@ -30,6 +30,10 @@ import math
 import os
 import random
 import subprocess
+import base64
+import hashlib
+import struct
+import zlib
 import sys
 import threading
 import time
@@ -559,6 +563,51 @@ def hms(sec: float) -> str:
     return f"{sec / 3600:.2f} 小时"
 
 
+def percentile(xs: list, q: float):
+    """Linear-interpolated percentile (q in 0..100) of a list of numbers; None when empty."""
+    xs = sorted(xs)
+    if not xs:
+        return None
+    k = (len(xs) - 1) * q / 100.0
+    lo = int(k)
+    hi = min(lo + 1, len(xs) - 1)
+    return xs[lo] + (xs[hi] - xs[lo]) * (k - lo)
+
+
+def clear_laps(cs: list[dict]) -> list[dict]:
+    """Clean clears (a lap that touched every anchor from spawn_entry with no respawn) of these cases."""
+    out = []
+    for c in cs:
+        for lap in g(c, "soak", "clears", default=[]) or []:
+            if lap.get("clean", True):
+                out.append(lap)
+    return out
+
+
+def clear_stats(laps: list[dict]) -> dict:
+    """Game-time clear statistics. Durations are game seconds (physics ticks / 60), not wall clock."""
+    ds = [num(l.get("duration")) for l in laps]
+    if not ds:
+        return {"n": 0}
+    m = sum(ds) / len(ds)
+    p5, p95 = percentile(ds, 5), percentile(ds, 95)
+    dist = [num(l.get("distance_m")) for l in laps]
+    return {"n": len(ds), "mean": m, "p5": p5, "p50": percentile(ds, 50), "p95": p95, "min": min(ds), "max": max(ds),
+            "p5_ratio": p5 / m if m else None, "p95_ratio": p95 / m if m else None, "dist": sum(dist) / len(dist)}
+
+
+def clear_row(label: str, st: dict, cases: int, cleared_cases: int) -> str:
+    if not st["n"]:
+        return f"| {label} | {cases} | 0 | 0 | — | — | — | — | — | — |"
+    flag = "" if st["n"] >= 20 else " ⚠样本少"
+    return (f"| {label} | {cases} | {cleared_cases} | {st['n']}{flag} | {mmss(st['mean'])} | {mmss(st['p5'])} | {mmss(st['p95'])} | "
+            f"{pc(st['p5_ratio'])} | {pc(st['p95_ratio'])} | {st['dist']:.0f} |")
+
+
+def mmss(sec: float) -> str:
+    return f"{int(sec) // 60}:{sec % 60:04.1f}（{sec:.1f}s）"
+
+
 def md_cell(s) -> str:
     return str(s).replace("|", "/").replace("\n", " ")
 
@@ -609,7 +658,7 @@ def cmd_report(a) -> int:
         cnt = s.get("counters") or {}
         runs.append({"case": c["name"], "scene_id": c["scene_id"], "persona": c["persona"], "seed": c["seed"], "status": c["status"],
                      "verdict": s.get("verdict", ""), "effective": c["eff"], "exit": c.get("exit"), "wall_s": c.get("wall_s"),
-                     "game_s": s.get("game_seconds", 0), "frames": s.get("frames", 0), "events": len(s.get("events") or []),
+                     "game_s": s.get("game_seconds", 0), "clears": len([l for l in (s.get("clears") or []) if l.get("clean", True)]), "frames": s.get("frames", 0), "events": len(s.get("events") or []),
                      "goals_reached": cnt.get("goals_reached", 0), "goals_failed": cnt.get("goals_failed", 0), "stuck": cnt.get("stuck", 0),
                      "fell": cnt.get("fell", 0), "respawns": cnt.get("respawns", 0), "jumps": cnt.get("jumps", 0),
                      "distance_m": cnt.get("distance_m", 0), "level_changes": cnt.get("level_changes", 0),
@@ -623,6 +672,22 @@ def cmd_report(a) -> int:
             events.append({"case": c["name"], "scene_id": c["scene_id"], "persona": c["persona"], "seed": c["seed"], "t": e.get("t"),
                            "kind": e.get("kind"), "severity": e.get("severity"), "x": pos[0], "y": pos[1], "z": pos[2],
                            "detail": e.get("detail", "")})
+    lap_rows = []
+    for c in cases:
+        for i, lap in enumerate(g(c, "soak", "clears", default=[]) or []):
+            lap_rows.append({"case": c["name"], "scene_id": c["scene_id"], "persona": c["persona"], "seed": c["seed"], "lap": i + 1,
+                             "end_game_s": lap.get("t"), "duration_game_s": lap.get("duration"), "distance_m": lap.get("distance_m"),
+                             "respawns": lap.get("respawns"), "clean": lap.get("clean", True)})
+    write_csv(out / "clears.csv", lap_rows)
+    stat_rows = []
+    for label, cs in [("ALL", cases)] + [(f"persona:{p}", by_persona[p]) for p in personas] + [(f"scene:{sid}", by_scene[sid]) for sid in scene_ids]:
+        st = clear_stats(clear_laps(cs))
+        stat_rows.append({"scope": label, "cases": len(cs), "laps": st["n"], **({} if not st["n"] else {
+            "mean_s": round(st["mean"], 2), "p5_s": round(st["p5"], 2), "p50_s": round(st["p50"], 2), "p95_s": round(st["p95"], 2),
+            "min_s": round(st["min"], 2), "max_s": round(st["max"], 2), "p5_over_mean": round(st["p5_ratio"], 3),
+            "p95_over_mean": round(st["p95_ratio"], 3), "mean_distance_m": round(st["dist"], 1)})})
+    keys = ["scope", "cases", "laps", "mean_s", "p5_s", "p50_s", "p95_s", "min_s", "max_s", "p5_over_mean", "p95_over_mean", "mean_distance_m"]
+    write_csv(out / "clear_stats.csv", [{k: r.get(k, "") for k in keys} for r in stat_rows])
     write_csv(out / "runs.csv", runs)
     write_csv(out / "events.csv", events)
 
@@ -685,6 +750,34 @@ def write_summary(out, man, cases, scene_ids, scene_agg, personas, by_persona, e
                  f"{med([num(c.get('wall_s')) for c in cs])} |")
     L.append("")
 
+    L += ["## 4. 通关时长（游戏内时间，未加速）", "",
+          "“通关”= 玩家从 `spawn_entry` 出发，**走遍该结构全部 anchor**（每个 anchor 1.5 m 内）为一圈；一圈结束后放回入口重新开始，一局可累计多圈。"
+          "只统计**中途没被放回**（没掉落 / 没被困）的干净圈。时长按游戏内时间计（物理步数 ÷ 60，玩家速度 2.4 m/s 走、3.9 m/s 冲刺），"
+          "**与测试加速无关**——无头 `--fixed-fps 60` 跑得比真实时间快几十倍，墙钟不参与计算。"
+          "“P5 / P95 占均值”= 该分位时长除以平均时长。AI 路线含随机停顿与冲刺，真人通常更慢；有 anchor 不可达的场景无法通关，不出现在表里。", "",
+          "| 范围 | 局数 | 有通关的局 | 通关圈数 | 平均时长 | P5 时长 | P95 时长 | P5 占均值 | P95 占均值 | 平均路程 (m) |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    allc = [c for p in personas for c in by_persona[p]]
+    L.append(clear_row("**全部**", clear_stats(clear_laps(allc)), len(allc), sum(1 for c in allc if clear_laps([c]))))
+    for p in personas:
+        cs = by_persona[p]
+        L.append(clear_row(f"人格 {PERSONA_ZH.get(p, p)} `{p}`", clear_stats(clear_laps(cs)), len(cs), sum(1 for c in cs if clear_laps([c]))))
+    L += ["", "| 场景 | 局数 | 有通关的局 | 通关圈数 | 平均时长 | P5 时长 | P95 时长 | P5 占均值 | P95 占均值 | 平均路程 (m) |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    by_scene_cases: dict = defaultdict(list)
+    for c in allc:
+        by_scene_cases[c["scene_id"]].append(c)
+    md_no_clear: list[str] = []
+    for sid in scene_ids:
+        cs = by_scene_cases[sid]
+        if clear_stats(clear_laps(cs))["n"]:
+            L.append(clear_row(sid, clear_stats(clear_laps(cs)), len(cs), sum(1 for c in cs if clear_laps([c]))))
+        else:
+            md_no_clear.append(sid)
+    if md_no_clear:
+        L += ["", f"无通关数据的场景（{len(md_no_clear)} 个）：" + "、".join(f"`{x}`" for x in md_no_clear)]
+    L.append("")
+
     groups: dict = {}
     for e in events:
         if e["severity"] not in ("warn", "bad"):
@@ -699,7 +792,7 @@ def write_summary(out, man, cases, scene_ids, scene_agg, personas, by_persona, e
                 gr["rep"] = e
         elif gr["rep"] is None:
             gr["rep"] = e
-    L += ["## 4. 严重事件 Top 30", "", "按 严重度（bad 先）、次数 排序；位置为代表局的事件坐标 (x, y, z)。", "",
+    L += ["## 5. 严重事件 Top 30", "", "按 严重度（bad 先）、次数 排序；位置为代表局的事件坐标 (x, y, z)。", "",
           "| 事件 | 场景 | 严重度 | 次数 | 代表局 | 时间 (s) | 位置 |", "|---|---|---|---|---|---|---|"]
     top = sorted(groups.items(), key=lambda kv: (-SEV_RANK[kv[1]["sev"]], -kv[1]["n"], kv[0]))[:30]
     for (kind, sid), gr in top:
@@ -710,7 +803,7 @@ def write_summary(out, man, cases, scene_ids, scene_agg, personas, by_persona, e
         L.append("| — | — | — | 0 | — | — | — |")
     L.append("")
 
-    L += ["## 5. 不可达 anchor（导航可达性，从 spawn_entry 出发）", "",
+    L += ["## 6. 不可达 anchor（导航可达性，从 spawn_entry 出发）", "",
           "| 场景 | anchor | 不可达局数 / 统计局数 | 判定 |", "|---|---|---|---|"]
     n5 = 0
     for sid in scene_ids:
@@ -724,7 +817,7 @@ def write_summary(out, man, cases, scene_ids, scene_agg, personas, by_persona, e
     L.append("")
 
     bad_cases = [c for c in cases if c["status"] != "ok" or c["eff"] != "ok"]
-    L += [f"## 6. 失败局清单（{len(bad_cases)}）", "",
+    L += [f"## 7. 失败局清单（{len(bad_cases)}）", "",
           "| 局 | status | verdict | 退出码 | 墙钟 (s) | 复现 |", "|---|---|---|---|---|---|"]
     for c in bad_cases[:300]:
         L.append(f"| {c['name']} | {c['status']} | {c.get('verdict') or '—'} | {c.get('exit')} | {c.get('wall_s')} | `{repro(out, c['name'])}` |")
@@ -752,7 +845,154 @@ th{background:#eef0f3}td.num{text-align:right}
 .scene h3{margin:0 0 6px}.scene .row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
 svg{background:#fafafa;border:1px solid #ddd}details{margin-top:6px}summary{cursor:pointer;color:#2f6fdb}
 .muted{color:#888}
+.v3btn{margin-left:10px;font-size:12px;padding:1px 10px;cursor:pointer;border:1px solid #2f6fdb;color:#2f6fdb;background:#fff;border-radius:4px}
+.v3slot{flex-basis:100%}.v3box{margin-top:8px;border:1px solid #ccd;border-radius:6px;overflow:hidden;background:#fff}
+.v3bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;background:#eef0f3;font-size:12px}
+.v3bar label{white-space:nowrap}.v3bar input[type=range]{width:96px;vertical-align:middle}
+.v3bar button{font-size:12px;padding:1px 8px;cursor:pointer}.v3bar i{display:inline-block;width:11px;height:11px;border-radius:2px;margin:0 3px 0 6px;vertical-align:-1px}
+.v3jump{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px}.v3jump button.st2{border-color:#c00;color:#c00}.v3jump button.st0{border-color:#1a9850;color:#1a9850}
+.v3cv{display:block;width:100%;height:560px;cursor:grab;background:#eef0f4}.v3msg{padding:2px 10px;font-size:12px;color:#666}.v3help{padding:0 10px 6px;font-size:12px}
 """
+
+
+# ── 3D 视图数据（几何 = 静态碰撞体三角面；轨迹点 / anchor / 事件叠加其上）────────────────────────────
+
+MESH_CACHE = ROOT / ".runtime" / "liminal_soak" / "_mesh_cache"
+PT_GRID = 0.15      # 轨迹点去重网格（m）
+PT_CAP = 9000       # 每场景最多保留的轨迹点
+
+
+def mesh_cache_path(scene_res: str, sid: str) -> Path:
+    src = ROOT / scene_res.replace("res://", "")
+    key = hashlib.sha1(src.read_bytes()).hexdigest()[:10] if src.exists() else "missing"
+    return MESH_CACHE / f"{sid}-{key}.bin"
+
+
+def ensure_meshes(scenes: dict, jobs: int = 4) -> dict:
+    """scenes: scene_id -> res:// 路径。缓存按 .tscn 内容哈希；缺的并行导出。返回 id -> bin 路径（导出失败的不在其中）。"""
+    MESH_CACHE.mkdir(parents=True, exist_ok=True)
+    out: dict = {}
+    todo: list = []
+    for sid, res in scenes.items():
+        bp = mesh_cache_path(res, sid)
+        if bp.exists() and bp.stat().st_size > 8:
+            out[sid] = bp
+        else:
+            todo.append((sid, res, bp))
+    if not todo:
+        return out
+    if not Path(godot()).exists():
+        print(f"  3D 几何: 找不到 Godot，跳过 {len(todo)} 个场景")
+        return out
+
+    def run(item):
+        sid, res, bp = item
+        for old in MESH_CACHE.glob(f"{sid}-*.bin"):
+            old.unlink(missing_ok=True)
+        cmd = [str(godot()), "--headless", "--audio-driver", "Dummy", "--path", str(ROOT), "-s", "res://tools/playtest/liminal_mesh.gd",
+               "--", f"--scene={res}", f"--out={bp}"]
+        try:
+            r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=180)
+        except subprocess.TimeoutExpired:
+            return sid, None
+        return sid, bp if (r.returncode == 0 and bp.exists()) else None
+
+    print(f"  3D 几何: 导出 {len(todo)} 个场景（缓存命中 {len(out)}）…")
+    with cf.ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
+        for sid, bp in ex.map(run, todo):
+            if bp is not None:
+                out[sid] = bp
+            else:
+                print(f"  3D 几何导出失败: {sid}")
+    return out
+
+
+def pack_scene_data(sid: str, bin_path: Path, cs: list, evs: list, personas: list) -> str:
+    """返回 base64(zlib(二进制))。布局: u32 json_len | json | pad4 | verts u16x3nv | pad4 | idx u16/u32 x3nt | pad4 | pts u16x3np | pad4 | persona u8 x np"""
+    import numpy as np
+    raw = bin_path.read_bytes()
+    nvf = struct.unpack_from("<i", raw, 0)[0]
+    v = np.frombuffer(raw, dtype="<f4", count=nvf, offset=4).reshape(-1, 3).astype(np.float64)
+    ni = struct.unpack_from("<i", raw, 4 + nvf * 4)[0]
+    idx = np.frombuffer(raw, dtype="<i4", count=ni, offset=8 + nvf * 4).reshape(-1, 3)
+    # 焊接 1 cm 内的重复顶点、去退化 / 重复三角形
+    q = np.round(v * 100).astype(np.int64)
+    uq, inv = np.unique(q, axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    tris = inv[idx]
+    keep = (tris[:, 0] != tris[:, 1]) & (tris[:, 1] != tris[:, 2]) & (tris[:, 0] != tris[:, 2])
+    tris = np.unique(np.sort(tris[keep], axis=1), axis=0) if keep.any() else tris[:0]
+    used = np.unique(tris)
+    remap = -np.ones(len(uq), dtype=np.int64)
+    remap[used] = np.arange(len(used))
+    verts = uq[used] / 100.0
+    tris = remap[tris]
+    # 轨迹点
+    pts, per = [], []
+    pidx = {p: i for i, p in enumerate(personas)}
+    seen = set()
+    for c in cs:
+        sk = c.get("soak") or {}
+        pi = pidx.get(c.get("persona"), 0)
+        for row in sk.get("track") or []:
+            try:
+                x, y, z = float(row[1]), float(row[2]), float(row[3])
+            except (TypeError, ValueError, IndexError):
+                continue
+            key = (round(x / PT_GRID), round(y / PT_GRID), round(z / PT_GRID), pi)
+            if key in seen:
+                continue
+            seen.add(key)
+            pts.append((x, y, z))
+            per.append(pi)
+    if len(pts) > PT_CAP:
+        step = math.ceil(len(pts) / PT_CAP)
+        pts, per = pts[::step], per[::step]
+    # anchor（取各局里最好的状态）与事件
+    anchors: dict = {}
+    for c in cs:
+        sk = c.get("soak") or {}
+        vis = set(g(sk, "coverage", "anchors_visited", default=[]) or [])
+        for aid, pos in (sk.get("anchor_pos") or {}).items():
+            st = 0 if aid in vis else (1 if (sk.get("reach") or {}).get(aid, True) else 2)
+            old = anchors.get(aid)
+            if old is None or st < old[4]:
+                anchors[aid] = [aid, pos[0], pos[1], pos[2], st]
+    marks = [[e["kind"], num(e["x"]), num(e["y"]), num(e["z"]), e["severity"]] for e in evs
+             if e["kind"] in MARK_KINDS and e["x"] is not None and e["z"] is not None][:400]
+    P = np.array(pts, dtype=np.float64).reshape(-1, 3)
+    allp = [verts]
+    if len(P):
+        allp.append(P)
+    for a in anchors.values():
+        allp.append(np.array([[a[1], a[2], a[3]]]))
+    for m in marks:
+        allp.append(np.array([[m[1], m[2], m[3]]]))
+    cat = np.concatenate(allp)
+    lo = cat.min(axis=0) - 0.05
+    hi = cat.max(axis=0) + 0.05
+    span = np.maximum(hi - lo, 1e-3)
+
+    def qz(a):
+        return np.clip(np.round((a - lo) / span * 65535), 0, 65535).astype("<u2").tobytes()
+
+    idx32 = len(verts) > 65535
+    hdr = {"id": sid, "lo": [round(float(x), 4) for x in lo], "hi": [round(float(x), 4) for x in hi], "nv": int(len(verts)), "nt": int(len(tris)),
+           "idx32": idx32, "np": int(len(P)), "personas": personas, "anchors": list(anchors.values()), "marks": marks}
+    hj = json.dumps(hdr, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+    def pad(b):
+        return b + b"\x00" * (-len(b) % 4)
+
+    blob = pad(struct.pack("<I", len(hj)) + hj) + pad(qz(verts))
+    blob += pad(tris.astype("<u4" if idx32 else "<u2").tobytes())
+    blob += pad(qz(P) if len(P) else b"")
+    blob += np.array(per, dtype="u1").tobytes()
+    return base64.b64encode(zlib.compress(blob, 9)).decode("ascii")
+
+
+def viewer_js() -> str:
+    return (Path(__file__).with_name("liminal_viewer.js")).read_text(encoding="utf-8")
 
 
 def level_of(y: float, levels: list[float]) -> float:
@@ -765,8 +1005,16 @@ def level_of(y: float, levels: list[float]) -> float:
 def scene_svg(cs: list[dict], evs: list[dict]) -> str:
     pts = []
     levels: list[float] = []
+    anchors: dict = {}  # id -> [x, y, z, 状态]  状态: 0 到访 / 1 可达未到访 / 2 不可达
     for c in cs:
         s = c.get("soak") or {}
+        for aid, pos in (s.get("anchor_pos") or {}).items():
+            visited = aid in (g(s, "coverage", "anchors_visited", default=[]) or [])
+            reach_ok = (s.get("reach") or {}).get(aid, True)
+            st = 0 if visited else (1 if reach_ok else 2)
+            old = anchors.get(aid)
+            if old is None or st < old[3]:
+                anchors[aid] = [pos[0], pos[1], pos[2], st]
         levels = levels or [num(v) for v in (g(s, "coverage", "levels_total", default=[]) or [])]
         for row in s.get("track") or []:
             try:
@@ -781,31 +1029,41 @@ def scene_svg(cs: list[dict], evs: list[dict]) -> str:
         step = math.ceil(len(pts) / 3000)
         pts = pts[::step]
     marks = marks[:400]
-    if not pts and not marks:
+    if not pts and not marks and not anchors:
         return '<p class="muted">无轨迹数据</p>'
-    xs = [p[0] for p in pts] + [m[0] for m in marks]
-    zs = [p[2] for p in pts] + [m[1] for m in marks]
+    xs = [p[0] for p in pts] + [m[0] for m in marks] + [a[0] for a in anchors.values()]
+    zs = [p[2] for p in pts] + [m[1] for m in marks] + [a[2] for a in anchors.values()]
     minx, maxx, minz, maxz = min(xs), max(xs), min(zs), max(zs)
     spanx, spanz = max(maxx - minx, 1.0), max(maxz - minz, 1.0)
     pad = 12
     sc = min(520 / spanx, 440 / spanz)
-    w, h = spanx * sc + 2 * pad, spanz * sc + 2 * pad
+    w, h = spanx * sc + 2 * pad + (110 if anchors else 0), spanz * sc + 2 * pad  # 右侧留白放 anchor 名字
     lv_keys = sorted({level_of(p[1], levels) for p in pts})
     col = {k: LV_PALETTE[i % len(LV_PALETTE)] for i, k in enumerate(lv_keys)}
     parts = [f'<svg width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.0f} {h:.0f}" xmlns="http://www.w3.org/2000/svg">',
              f'<rect x="{pad}" y="{pad}" width="{spanx * sc:.1f}" height="{spanz * sc:.1f}" fill="none" stroke="#ccc" stroke-dasharray="3 3"/>']
     for k in lv_keys:
-        circles = "".join(f'<circle cx="{pad + (p[0] - minx) * sc:.1f}" cy="{pad + (p[2] - minz) * sc:.1f}" r="1.6"/>'
-                          for p in pts if level_of(p[1], levels) == k)
-        parts.append(f'<g fill="{col[k]}" fill-opacity="0.25">{circles}</g>')
+        # 每层一条 path（零长线段 + 圆头 = 圆点），像素去重后体积约为逐点 <circle> 的 1/6，浏览器不再卡
+        seen = {(round((pad + (p[0] - minx) * sc) * 1.5), round((pad + (p[2] - minz) * sc) * 1.5))
+                for p in pts if level_of(p[1], levels) == k}
+        d = "".join(f"M{a / 1.5:.1f} {b / 1.5:.1f}h0" for a, b in sorted(seen))
+        parts.append(f'<path d="{d}" stroke="{col[k]}" stroke-opacity="0.35" stroke-width="3.2" stroke-linecap="round" fill="none"/>')
     for x, z, kind in marks:
         cx, cy = pad + (x - minx) * sc, pad + (z - minz) * sc
         stroke = "#d00000" if kind != "stuck" else "#ff7a00"
         parts.append(f'<path d="M{cx - 3:.1f} {cy - 3:.1f}L{cx + 3:.1f} {cy + 3:.1f}M{cx - 3:.1f} {cy + 3:.1f}L{cx + 3:.1f} {cy - 3:.1f}" '
                      f'stroke="{stroke}" stroke-width="1.6" fill="none"><title>{html.escape(kind)}</title></path>')
+    acol = {0: "#1a9850", 1: "#888", 2: "#d00000"}
+    aword = {0: "已到访", 1: "可达未到访", 2: "不可达"}
+    for aid, (ax, ay, az, st) in anchors.items():
+        cx, cy = pad + (ax - minx) * sc, pad + (az - minz) * sc
+        parts.append(f'<path d="M{cx:.1f} {cy - 6:.1f}L{cx + 6:.1f} {cy:.1f}L{cx:.1f} {cy + 6:.1f}L{cx - 6:.1f} {cy:.1f}Z" fill="{acol[st]}" fill-opacity="0.85" '
+                     f'stroke="#fff" stroke-width="1"><title>{html.escape(aid)} y={ay:g} · {aword[st]}</title></path>')
+        if st:
+            parts.append(f'<text x="{cx + 8:.1f}" y="{cy + 3:.1f}" font-size="9" fill="{acol[st]}">{html.escape(aid)} y{ay:g}</text>')
     parts.append(f'<text x="{pad}" y="{h - 2:.0f}" font-size="10" fill="#666">x {minx:.0f}..{maxx:.0f} m · z {minz:.0f}..{maxz:.0f} m</text></svg>')
     leg = "".join(f'<span><i style="background:{col[k]}"></i>y≈{k:g}</span>' for k in lv_keys)
-    return f'<div>{"".join(parts)}<div class="legend">{leg}<span style="color:#ff7a00">× stuck</span><span style="color:#d00000">× fell/nan/tunnel</span></div></div>'
+    return f'<div>{"".join(parts)}<div class="legend">{leg}<span style="color:#1a9850">◆ anchor 已到访</span><span style="color:#888">◆ 可达未到访</span><span style="color:#d00000">◆ 不可达</span><span style="color:#ff7a00">× stuck</span><span style="color:#d00000">× fell/nan/tunnel</span></div></div>'
 
 
 def build_html(out, man, cases, scene_ids, scene_agg, personas, by_scene, events) -> None:
@@ -826,7 +1084,33 @@ def build_html(out, man, cases, scene_ids, scene_agg, personas, by_scene, events
                        (pc(ratio(n_ok, len(cases))), "ok 率"), (len(cases) - n_ok, "非 ok 局"), (n_bad_status, "异常状态局"),
                        (len(events), "事件总数"), (len(scene_ids), "场景数")]:
         H.append(f'<div class="card"><b>{big}</b><span>{small}</span></div>')
+    allst = clear_stats(clear_laps(cases))
+    if allst["n"]:
+        for big, small in [(mmss(allst["mean"]), "平均通关时长（游戏时间）"), (f"{allst['p5']:.1f}s / {allst['p95']:.1f}s", "P5 / P95 通关时长"),
+                           (f"{pc(allst['p5_ratio'])} / {pc(allst['p95_ratio'])}", "P5 / P95 占均值"), (allst["n"], "通关圈数")]:
+            H.append(f'<div class="card"><b>{big}</b><span>{small}</span></div>')
     H.append("</div>")
+
+    H.append("<h2>通关时长（游戏内时间，未加速）</h2><p class='muted'>一圈 = 从 spawn_entry 出发走遍全部 anchor；只算中途没被放回的干净圈；"
+             "时长 = 物理步数 ÷ 60，与无头加速无关。有 anchor 不可达的场景无法通关，不在表里。</p>"
+             "<table><tr><th>范围</th><th>局数</th><th>有通关的局</th><th>圈数</th><th>平均</th><th>P5</th><th>P95</th><th>P5 占均值</th><th>P95 占均值</th><th>平均路程 m</th></tr>")
+    scopes = [("全部", cases)] + [(f"人格 {PERSONA_ZH.get(p, p)}", [c for c in cases if c["persona"] == p]) for p in personas]         + [(sid, by_scene[sid]) for sid in scene_ids]
+    no_clear: list[str] = []
+    for label, cs in scopes:
+        st = clear_stats(clear_laps(cs))
+        hit = sum(1 for c in cs if clear_laps([c]))
+        if st["n"]:
+            H.append(f"<tr><td>{E(label)}</td><td class='num'>{len(cs)}</td><td class='num'>{hit}</td><td class='num'>{st['n']}{'' if st['n'] >= 20 else ' ⚠'}</td>"
+                     f"<td class='num'>{st['mean']:.1f}s</td><td class='num'>{st['p5']:.1f}s</td><td class='num'>{st['p95']:.1f}s</td>"
+                     f"<td class='num'>{pc(st['p5_ratio'])}</td><td class='num'>{pc(st['p95_ratio'])}</td><td class='num'>{st['dist']:.0f}</td></tr>")
+        elif label == "全部" or label.startswith("人格 "):
+            H.append(f"<tr><td>{E(label)}</td><td class='num'>{len(cs)}</td><td class='num'>0</td><td class='num'>0</td><td colspan='6' class='muted'>无通关</td></tr>")
+        else:
+            no_clear.append(label)
+    H.append("</table>")
+    if no_clear:
+        H.append(f"<details><summary class='muted'>无通关数据的场景（{len(no_clear)} 个，多为有 anchor 不可达 / 本批时长不够走完一圈）</summary>"
+                 f"<p class='muted'>{'、'.join(E(x) for x in no_clear)}</p></details>")
 
     H.append("<h2>场景 × 人格 verdict 热力表</h2><div class='legend'>"
              + "".join(f'<span><i style="background:{VCOLOR[k]}"></i>{k}</span>' for k in WORST) + "</div>")
@@ -846,14 +1130,25 @@ def build_html(out, man, cases, scene_ids, scene_agg, personas, by_scene, events
         H.append("<tr>" + "".join(row) + "</tr>")
     H.append("</table>")
 
-    H.append("<h2>场景俯视热图</h2><p class='muted'>点 = 各局 track（约 1 Hz）按 x,z 叠加，按楼层 y 分色；红/橙叉 = stuck / fell 等事件位置。每场景最多 3000 点。</p>")
+    scene_data: dict = {}
+    try:
+        res_of = {sid: (by_scene[sid][0].get("soak") or {}).get("scene") for sid in scene_ids if by_scene[sid]}
+        meshes = ensure_meshes({sid: r for sid, r in res_of.items() if r})
+        for sid, bp in meshes.items():
+            scene_data[sid] = pack_scene_data(sid, bp, by_scene[sid], ev_by_scene.get(sid, []), personas)
+    except Exception as exc:  # 3D 只是附加视图，失败不能拖垮整份报告
+        print(f"  3D 视图生成失败，报告仍按 2D 输出: {exc!r}")
+        scene_data = {}
+    H.append("<h2>场景俯视热图 / 3D 视图</h2><p class='muted'>2D：点 = 各局 track（约 1 Hz）按 x,z 叠加，按楼层 y 分色；红/橙叉 = stuck / fell 等事件位置。"
+             "3D：点「3D 视图」——碰撞体实面渲染，轨迹点 / anchor / 事件贴在表面上，被楼板和墙遮挡时不显示（不是透视叠加）。每场景最多 3000 点（2D）/ 9000 点（3D，0.15 m 去重）。</p>")
     for sid in scene_ids:
         cs = by_scene[sid]
         ag = scene_agg[sid]
         evs = ev_by_scene.get(sid, [])
+        v3 = f'<button class="v3btn" data-v3="{E(sid)}" onclick="openView(\'{E(sid)}\')">3D 视图</button>' if sid in scene_data else ""
         H.append(f'<div class="scene"><h3>{E(sid)} <span class="muted" style="font-size:12px">{ag["runs"]} 局 · ok {pc(ag["ok_rate"])} · '
                  f'格覆盖 {pc(ag["cells"])} · 楼层 {pc(ag["levels"])} · anchor {pc(ag["anchors"])}'
-                 f'{" · 不可达: " + E(" ".join(ag["unreachable"])) if ag["unreachable"] else ""}</span></h3><div class="row">')
+                 f'{" · 不可达: " + E(" ".join(ag["unreachable"])) if ag["unreachable"] else ""}</span>{v3}</h3><div class="row">')
         H.append(scene_svg(cs, evs))
         kinds = Counter((e["kind"], e["severity"]) for e in evs)
         H.append("<div><table><tr><th>事件</th><th>严重度</th><th>数量</th></tr>"
@@ -867,13 +1162,19 @@ def build_html(out, man, cases, scene_ids, scene_agg, personas, by_scene, events
             pos = ", ".join("?" if v is None else f"{num(v):.1f}" for v in (e["x"], e["y"], e["z"]))
             H.append(f"<tr><td>{E(e['case'])}</td><td class='num'>{E(str(e['t']))}</td><td>{E(str(e['kind']))}</td><td>{E(str(e['severity']))}</td>"
                      f"<td>({pos})</td><td>{E(str(e['detail']))}</td></tr>")
-        H.append("</table></details></div>")
+        H.append("</table></details>")
+        H.append(f'<div class="v3slot" id="slot-{E(sid)}"></div></div>')
 
     bad = [c for c in cases if c["status"] != "ok" or c["eff"] != "ok"]
     H.append(f"<h2>失败局（{len(bad)}）</h2><details><summary>展开</summary><table><tr><th>局</th><th>status</th><th>verdict</th><th>复现命令</th></tr>")
     for c in bad[:300]:
         H.append(f"<tr><td>{E(c['name'])}</td><td>{E(c['status'])}</td><td>{E(str(c.get('verdict') or '—'))}</td><td><code>{E(repro(out, c['name']))}</code></td></tr>")
-    H.append("</table></details></body></html>")
+    H.append("</table></details>")
+    if scene_data:
+        for sid, b64 in scene_data.items():
+            H.append(f'<script type="text/plain" id="d3-{E(sid)}">{b64}</script>')
+        H.append(f"<script>{viewer_js()}</script>")
+    H.append("</body></html>")
     (out / "report.html").write_text("\n".join(H), encoding="utf-8")
 
 

@@ -8,6 +8,13 @@ extends "res://world/structure/StructurePiece3D.gd"
 
 const F07Mat := preload("res://levels/liminal_64/batch_01/f07/F07Materials.gd")
 
+## Service stair-ramp from the trackbed down to the sunken rail tunnel floor (local y = -4, ballast top of TrainShedArch).
+const DESCENT_Z0: float = 36.0   # top of the ramp / open end of the slot
+const DESCENT_Z1: float = 40.8   # south end of the slot in the trackbed
+const DESCENT_RUN: float = 7.5   # horizontal run of the ramp (bottom lands at z = 43.5)
+const DESCENT_X: float = 13.0
+const TUNNEL_FLOOR_Y: float = -4.0
+
 @export_group("Station Geometry")
 @export var trench_floor_y: float = 0.0:
 	set(v):
@@ -130,24 +137,37 @@ func _build_three_track_trench_and_buffers(mats: Dictionary) -> void:
 	var z_len := 46.0
 	var z_mid := 24.0
 
-	# Smooth basalt trackbed mat across the 18m trench (x = 7..25) + anti-jitter flat collider
-	_add_box(grp, "BasaltTrackbedSlab", Vector3(17.8, 0.14, z_len),
-		Vector3(16.0, y0 + 0.05, z_mid), mats["basalt"], Vector3.ZERO, false)
+	# Smooth basalt trackbed mat across the 18m trench (x = 7.1..24.9, z = 1..47) + anti-jitter flat collider.
+	# A 2.0m service-descent slot (x = 12..14, z = 36..40.8) is left open in the bed for the stair-ramp down to
+	# the sunken rail tunnel (y = -4), so the bed is laid as four abutting slabs around it.
+	var bed_pieces: Array[Rect2] = [
+		Rect2(7.1, 1.0, 4.9, 46.0),                  # west of the slot, full length
+		Rect2(14.0, 1.0, 10.9, 46.0),                # east of the slot, full length
+		Rect2(12.0, 1.0, 2.0, DESCENT_Z0 - 1.0),     # slot strip north of the descent
+		Rect2(12.0, DESCENT_Z1, 2.0, 47.0 - DESCENT_Z1),  # slot strip south of the descent
+	]
+	var sb := StaticBody3D.new()
+	sb.name = "SmoothTrackbedCollider"
+	grp.add_child(sb)
+	for bi in range(bed_pieces.size()):
+		var r: Rect2 = bed_pieces[bi]
+		var bcx := r.position.x + r.size.x * 0.5
+		var bcz := r.position.y + r.size.y * 0.5
+		_add_box(grp, "BasaltTrackbedSlab_%d" % bi, Vector3(r.size.x, 0.14, r.size.y),
+			Vector3(bcx, y0 + 0.05, bcz), mats["basalt"], Vector3.ZERO, false)
+		var col := CollisionShape3D.new()
+		col.name = "ColTrackbed" if bi == 0 else "ColTrackbed_%d" % bi
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(r.size.x, 0.16, r.size.y)
+		col.shape = bx
+		col.position = Vector3(bcx, y0 + 0.06, bcz)
+		sb.add_child(col)
 	_add_box(grp, "TrenchCurb_W", Vector3(0.36, 0.20, z_len),
 		Vector3(7.25, y0 + 0.12, z_mid), mats["granite"], Vector3.ZERO, false)
 	_add_box(grp, "TrenchCurb_E", Vector3(0.36, 0.20, z_len),
 		Vector3(24.75, y0 + 0.12, z_mid), mats["granite"], Vector3.ZERO, false)
-
-	var sb := StaticBody3D.new()
-	sb.name = "SmoothTrackbedCollider"
-	grp.add_child(sb)
-	var col := CollisionShape3D.new()
-	col.name = "ColTrackbed"
-	var bx := BoxShape3D.new()
-	bx.size = Vector3(17.8, 0.16, z_len)
-	col.shape = bx
-	col.position = Vector3(16.0, y0 + 0.06, z_mid)
-	sb.add_child(col)
+	_build_rail_tunnel_descent(grp, mats, y0 + 0.14)
+	_build_trench_edge_bevels(grp, mats, y0)
 
 	# 3 pairs of 1900 steel rails + end buffer stops at z = 2.6m
 	var sleeper_xforms: Array[Transform3D] = []
@@ -193,6 +213,113 @@ func _build_three_track_trench_and_buffers(mats: Dictionary) -> void:
 	mmi.material_override = mats["wood"]
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	grp.add_child(mmi)
+
+## The trackbed stands 0.14m proud of the E0 floors (y = 0) on both trench edges. The player capsule cannot step up a
+## ledge, so anything that stepped down off the bed into the refuge niche / under-gallery doorway could not return.
+## A 0.4m-wide bevel along each trench edge turns the ledge into a ~19 degree ramp (collision matches the mesh).
+func _build_trench_edge_bevels(grp: Node3D, mats: Dictionary, y0: float) -> void:
+	var bevel_w := 0.4
+	var bevel_h := 0.14
+	var z0 := 1.0
+	var z1 := 47.0
+	for is_west in [true, false]:
+		var pm := PrismMesh.new()
+		pm.size = Vector3(bevel_w, bevel_h, z1 - z0)
+		pm.left_to_right = 1.0 if is_west else 0.0
+		var x_c: float = (7.1 - bevel_w * 0.5) if is_west else (24.9 + bevel_w * 0.5)
+		var bpos := Vector3(x_c, y0 + bevel_h * 0.5, 0.5 * (z0 + z1))
+		var tag := "W" if is_west else "E"
+		var mi := MeshInstance3D.new()
+		mi.name = "TrenchEdgeBevel_%s" % tag
+		mi.mesh = pm
+		mi.material_override = mats["granite"]
+		mi.position = bpos
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		grp.add_child(mi)
+		var sb := StaticBody3D.new()
+		sb.name = "Col_TrenchEdgeBevel_%s" % tag
+		sb.position = bpos
+		var cs := CollisionShape3D.new()
+		cs.name = "Shape"
+		cs.shape = pm.create_convex_shape()
+		sb.add_child(cs)
+		grp.add_child(sb)
+
+## Slot in the trackbed with a 29-degree non-slip service ramp (1.8m wide) down to the rail-tunnel ballast bed,
+## parapet cheeks on both sides and a stone cap at the south end of the slot.
+func _build_rail_tunnel_descent(grp: Node3D, mats: Dictionary, bed_top_y: float) -> void:
+	var desc := _make_group("RailTunnelDescent", grp)
+	var top := Vector3(DESCENT_X, bed_top_y, DESCENT_Z0)
+	var bot := Vector3(DESCENT_X, TUNNEL_FLOOR_Y, DESCENT_Z0 + DESCENT_RUN)
+	var dvec := bot - top
+	var rlen := dvec.length()
+	var pitch := atan2(-dvec.y, dvec.z)
+	var rbasis := Basis(Vector3.RIGHT, pitch)
+	var normal := rbasis * Vector3.UP
+	var thick := 0.2
+	var center := top.lerp(bot, 0.5) - normal * (thick * 0.5)
+	var rw := 1.8
+
+	var mi := MeshInstance3D.new()
+	mi.name = "DescentRamp"
+	var bm := BoxMesh.new()
+	bm.size = Vector3(rw, thick, rlen)
+	mi.mesh = bm
+	mi.material_override = mats["iron"]
+	mi.transform = Transform3D(rbasis, center)
+	desc.add_child(mi)
+
+	var rsb := StaticBody3D.new()
+	rsb.name = "Col_DescentRamp"
+	rsb.transform = Transform3D(rbasis, center)
+	var rcs := CollisionShape3D.new()
+	rcs.name = "Shape"
+	var rbs := BoxShape3D.new()
+	rbs.size = Vector3(rw, thick, rlen + 0.14)
+	rcs.shape = rbs
+	rsb.add_child(rcs)
+	desc.add_child(rsb)
+
+	# Brass non-slip cleats every 0.6m
+	var n_cleats := int(rlen / 0.6)
+	for ci in range(1, n_cleats):
+		var cp := top.lerp(bot, float(ci) / float(n_cleats)) + normal * 0.02
+		var cm := MeshInstance3D.new()
+		cm.name = "DescentCleat_%02d" % ci
+		var cbm := BoxMesh.new()
+		cbm.size = Vector3(rw - 0.2, 0.04, 0.07)
+		cm.mesh = cbm
+		cm.material_override = mats["brass"]
+		cm.transform = Transform3D(rbasis, cp)
+		cm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		desc.add_child(cm)
+
+	# Sub-platform foundation walls closing the rail tunnel (y = -4..0) along both trench edges; without them the
+	# tunnel floor (ballast x = 7..25) has open sides over the void under the platforms.
+	for wx in [6.9, 25.1]:
+		var wtag := "W" if wx < 16.0 else "E"
+		_add_parapet(desc, "TunnelFoundationWall_%s" % wtag, Vector3(wx, TUNNEL_FLOOR_Y + 2.0, 24.0), Vector3(0.2, 4.0, 46.0), mats["limestone"])
+
+	# Parapet cheeks (0.9m high, solid) along both slot edges and a cap at the south end
+	var slot_len := DESCENT_Z1 - DESCENT_Z0
+	var zc := 0.5 * (DESCENT_Z0 + DESCENT_Z1)
+	for sx in [-1.0, 1.0]:
+		var wx: float = DESCENT_X + sx * (1.0 + 0.1)
+		_add_parapet(desc, "DescentParapet_%s" % ("W" if sx < 0.0 else "E"), Vector3(wx, bed_top_y + 0.45, zc), Vector3(0.2, 0.9, slot_len), mats["limestone"])
+	_add_parapet(desc, "DescentParapet_S", Vector3(DESCENT_X, bed_top_y + 0.45, DESCENT_Z1 + 0.1), Vector3(2.4, 0.9, 0.2), mats["limestone"])
+
+func _add_parapet(parent: Node3D, node_name: String, pos: Vector3, size: Vector3, mat: Material) -> void:
+	_add_box(parent, node_name, size, pos, mat)
+	var sb := StaticBody3D.new()
+	sb.name = "Col_" + node_name
+	sb.position = pos
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	sb.add_child(cs)
+	parent.add_child(sb)
 
 # ── 2. Authentic 1900 Wooden Passenger Carriage (Breaks Long Sightline) ──────
 

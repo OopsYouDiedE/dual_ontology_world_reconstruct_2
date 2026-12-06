@@ -16,6 +16,7 @@ const PlayerScene := preload("res://gameplay/player/RoguePlayer.tscn")
 
 const MAX_EVENTS := 200
 const MAX_TRACK := 2000
+const MAX_CLEARS := 500
 const CELL := 2.0
 const WALK := 2.4
 const FALL_MARGIN := 6.0
@@ -50,9 +51,19 @@ var cells_total := {}
 var cells_seen := {}
 var levels_seen := {}
 var anchors_seen := {}
+## A lap = leave spawn_entry and touch every anchor ("clear"). Durations are game time:
+## physics ticks / 60, never wall clock, so they do not depend on how fast the test ran.
+var clears: Array = []
+var anchor_first := {}
+var _nav_fail_logged := {}
+var _lap_seen := {}
+var _lap_start := 0.0
+var _lap_dist0 := 0.0
+var _lap_respawns0 := 0
 var fall_y := -100.0
 var spawn_pos := Vector3.ZERO
 var footprint := Rect2()
+var _port_pts: Array = []          # splice-port positions in structure space: open ends, not interior holes
 var _last_ground := Vector3.ZERO
 
 var nav_map := RID()
@@ -127,6 +138,14 @@ func start() -> void:
 			await get_tree().physics_frame
 			waited += 1
 	_compute_reach()
+	# 导航地图在高负载下偶尔还没同步完（整个场景的 anchor 全判不可达，连出生点自己都算在内）：重算几次再下结论
+	var retries := 0
+	while nav_ok and retries < 6 and not bool(reach.get("spawn_entry", true)):
+		retries += 1
+		for i in 20:
+			NavigationServer3D.map_force_update(nav_map)
+			await get_tree().physics_frame
+		_compute_reach()
 	_pick_tour()
 	_last_pos = player.global_position
 	_prog_pos = _last_pos
@@ -144,7 +163,9 @@ func _analyze() -> void:
 	levels.sort()
 	if levels.is_empty():
 		levels = [0.0]
-	fall_y = float(levels[0]) - FALL_MARGIN
+	# "Fell out of the world" = below every floor zone by FALL_MARGIN AND below the deepest collider, so
+	# dropping down a deep shaft onto its bottom is not reported as a void fall.
+	fall_y = minf(float(levels[0]) - FALL_MARGIN, _lowest_collider_y() - 4.0)
 	for z in zones:
 		var xf: Transform3D = structure.relative(z)
 		var poly := PackedVector2Array()
@@ -161,21 +182,39 @@ func _analyze() -> void:
 			for cx in range(floori(box.position.x / CELL), ceili(box.end.x / CELL)):
 				if Geometry2D.is_point_in_polygon(Vector2((cx + 0.5) * CELL, (cz + 0.5) * CELL), poly):
 					cells_total[Vector3i(cx, cz, li)] = true
+	if structure.has_method("liminal_ports"):
+		for port in structure.liminal_ports():
+			_port_pts.append(structure.relative(port).origin)
 	var first := true
 	for k in cells_total:
 		var r := Rect2(Vector2(k.x * CELL, k.y * CELL), Vector2(CELL, CELL))
 		footprint = r if first else footprint.merge(r)
 		first = false
 
-## True when a point is within 1.5 m of the outline of the structure footprint (open rim), or outside it.
+## True when a point is on an open rim: outside the footprint, within 2.5 m of its outline, or within
+## 4 m (plan view) of a splice port. Those ends join a neighbouring structure once the world is stitched;
+## falling there is an open edge, not a hole in the interior.
 func _near_rim(p: Vector3) -> bool:
+	var q := Vector2(p.x, p.z)
+	for pp in _port_pts:
+		if Vector2(pp.x, pp.z).distance_to(q) < 4.0:
+			return true
 	if footprint.size == Vector2.ZERO:
 		return true
-	var q := Vector2(p.x, p.z)
 	if not footprint.has_point(q):
 		return true
 	var d := minf(minf(q.x - footprint.position.x, footprint.end.x - q.x), minf(q.y - footprint.position.y, footprint.end.y - q.y))
-	return d < 1.5
+	return d < 2.5
+
+func _lowest_collider_y() -> float:
+	var low := 1e9
+	var stack: Array = [structure]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		if n is CollisionShape3D and n.shape != null and (n as CollisionShape3D).is_inside_tree():
+			low = minf(low, (n as CollisionShape3D).global_position.y)
+	return low if low < 1e8 else 0.0
 
 func _level_index(y: float) -> int:
 	var best := -1
@@ -249,7 +288,8 @@ func _compute_reach() -> void:
 			var p := NavigationServer3D.map_get_path(nav_map, from, to, true)
 			ok = p.size() > 0 and p[p.size() - 1].distance_to(to) < 0.8
 		reach[id] = ok
-		if not ok and persona == "tourist":
+		if not ok and persona == "tourist" and not _nav_fail_logged.has(id):
+			_nav_fail_logged[id] = true
 			_event("nav_fail", "warn", "anchor %s unreachable on navmesh from spawn" % id, a)
 
 func _pick_tour() -> void:
@@ -337,6 +377,15 @@ func _watch(delta: float) -> bool:
 			var a: Vector3 = anchors[id]
 			if Vector2(p.x - a.x, p.z - a.z).length() < 1.5 and absf(p.y - a.y) < 1.6:
 				anchors_seen[id] = true
+				anchor_first[id] = snappedf(t, 0.01)
+	for id in anchors:
+		if not _lap_seen.has(id):
+			var a2: Vector3 = anchors[id]
+			if Vector2(p.x - a2.x, p.z - a2.z).length() < 1.5 and absf(p.y - a2.y) < 1.6:
+				_lap_seen[id] = true
+	if not anchors.is_empty() and _lap_seen.size() == anchors.size() and clears.size() < MAX_CLEARS:
+		_complete_lap()
+		return false
 	if t >= _next_track:
 		_next_track = t + 1.0
 		track.append([snappedf(t, 0.01), snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01)])
@@ -405,6 +454,30 @@ func _release() -> void:
 func _jump() -> void:
 	counters.jumps += 1
 	player.request_jump()
+
+# ── laps (clears) ────────────────────────────────────────────────────────────────────────
+
+func _complete_lap() -> void:
+	var lap_respawns: int = counters.respawns - _lap_respawns0
+	clears.append({"t": snappedf(t, 0.01), "duration": snappedf(t - _lap_start, 0.01),
+		"distance_m": snappedf(counters.distance_m - _lap_dist0, 0.1), "respawns": lap_respawns, "clean": lap_respawns == 0})
+	if clears.size() == 1:
+		_event("clear", "info", "first clear: every anchor touched in %.1f game s" % (t - _lap_start))
+	# Start the next lap from the entrance, as a new player would.
+	_release()
+	player.spawn_at(spawn_pos, rng.randf() * TAU)
+	_last_pos = spawn_pos
+	_skip_tunnel = 3
+	_has_goal = false
+	_path = PackedVector3Array()
+	_prog_pos = spawn_pos
+	_prog_t = t
+	_stuck_stage = 0
+	_lap_seen = {}
+	_lap_start = t
+	_lap_dist0 = counters.distance_m
+	_lap_respawns0 = counters.respawns
+	_pick_tour()
 
 # ── respawn ──────────────────────────────────────────────────────────────────────────────
 
@@ -511,6 +584,8 @@ func _new_goal() -> bool:
 	var p := player.global_position
 	_goal_anchor = ""
 	var to := Vector3.ZERO
+	while persona == "tourist" and not _tour.is_empty() and _lap_seen.has(_tour[0]):
+		_tour.pop_front()
 	if persona == "tourist" and not _tour.is_empty():
 		_goal_anchor = _tour.pop_front()
 		to = anchors[_goal_anchor]
@@ -656,6 +731,13 @@ func verdict() -> String:
 					worst = "stuck" if e.kind == "stuck" else "error"
 	return worst
 
+func _anchor_pos_json() -> Dictionary:
+	var out := {}
+	for id in anchors:
+		var a: Vector3 = anchors[id]
+		out[id] = [snappedf(a.x, 0.01), snappedf(a.y, 0.01), snappedf(a.z, 0.01)]
+	return out
+
 func report() -> Dictionary:
 	var p99 := 0.0
 	var acc := 0
@@ -679,7 +761,8 @@ func report() -> Dictionary:
 			"distance_m": snappedf(counters.distance_m, 0.1), "level_changes": counters.level_changes},
 		"coverage": {"cells_visited": cells_seen.size(), "cells_total": cells_total.size(),
 			"levels_visited": seen_levels, "levels_total": levels, "anchors_visited": seen_ids, "anchors_total": anchor_ids},
-		"reach": reach, "nav_ok": nav_ok, "nav_polys": _nav_polys.size(),
+		"clears": clears, "anchor_first": anchor_first,
+		"reach": reach, "anchor_pos": _anchor_pos_json(), "nav_ok": nav_ok, "nav_polys": _nav_polys.size(),
 		"perf": {"step_ms_avg": snappedf(_step_sum_ms / maxf(1.0, float(frames)), 0.001), "step_ms_p99": p99,
 			"step_ms_max": snappedf(_step_max_ms, 0.01), "load_s": snappedf(load_s, 0.01), "mem": _mem},
 		"track": track}

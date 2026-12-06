@@ -186,7 +186,16 @@ func _build_north_embedded_safe_corridor(
 	_build_corridor_flight(grp, "SafeFlight_E1_E2", Vector3(15.0, 4.0, 1.8), Vector3(25.0, 8.0, 1.8), 1.6, m_slate, m_stone, m_coping, m_lead)
 	_add_stone_walk_slab(grp, "SafeLand_E2", 25.0, 27.4, 0.8, 3.4, 8.0, 0.50, m_slate, m_stone)
 
-	_build_corridor_flight(grp, "SafeFlight_E2_E3", Vector3(25.0, 8.0, 3.0), Vector3(15.0, 12.0, 3.0), 1.5, m_slate, m_stone, m_coping, m_lead)
+	# E2 -> E3 -> E4 run on the south side of the E2 walk (z 4.2..5.7) so the E2 parapet walk (z 2.7..4.0 beside the
+	# E1 -> E2 stairwell) stays a free lane to the west gargoyle entry; E2 landing is extended south to meet it.
+	_add_stone_walk_slab(grp, "SafeLand_E2_South", 25.0, 27.4, 3.4, 5.8, 8.0, 0.50, m_slate, m_stone)
+	_build_corridor_flight(grp, "SafeFlight_E2_E3", Vector3(25.0, 8.0, 4.95), Vector3(15.0, 12.0, 4.95), 1.5, m_slate, m_stone, m_coping, m_lead)
+	_add_stone_walk_slab(grp, "SafeLand_E3", 12.4, 15.2, 4.2, 5.9, 12.0, 0.50, m_slate, m_stone)
+	# E3 -> E4: from the gutter-walk side (x 5.9..7.5) east-up to the clerestory parapet-door landing (x 17.5..21, y 16).
+	_add_stone_walk_slab(grp, "SafeLand_E3_West", 5.9, 7.5, 4.2, 5.9, 12.0, 0.50, m_slate, m_stone)
+	_build_corridor_flight(grp, "SafeFlight_E3_E4", Vector3(7.5, 12.0, 4.95), Vector3(17.5, 16.0, 4.95), 1.5, m_slate, m_stone, m_coping, m_lead)
+	_add_stone_walk_slab(grp, "SafeLand_E4_ParapetDoor", 17.5, 21.0, 1.0, 5.9, 16.0, 0.50, m_slate, m_stone)
+	_add_box_mesh(grp, "E4_LandingCorbel", Vector3(19.25, 14.7, 1.5), Vector3(3.3, 1.7, 1.0), Vector3.ZERO, m_stone)
 
 	# West & East E2 transverse buttress bypass walkways connecting North safe corridor (z=3.2) to South E2 cornice (z=9.0)
 	_add_stone_walk_slab(grp, "E2_SafeBypassW", 2.0, 4.0, 3.2, 9.0, 8.0, 0.55, m_slate, m_stone)

@@ -219,6 +219,26 @@ func _build_e0_corridor_station_and_h6_columns(mats: Dictionary) -> void:
 	# Gentle boarding access ramp on West end of station (rise 0.8m / run 2.6m -> 17.1 deg)
 	_add_walkable_box(st, "StationAccessRamp", Vector3(2.72, 0.22, 3.6),
 		Vector3(-7.3, 0.35, 0.0), mats["catwalk"], Vector3(0.0, 0.0, 17.1))
+	# Access ramp handrails on both flanks: 0.62m kick-boards (solid) + sloped pine handrail on posts. The side faces of the
+	# tilted ramp box are a 0..0.8m wall a capsule cannot climb, so the kick-boards seal them and keep walkers on the west
+	# (low end) approach instead of shouldering into the side from the south/north.
+	var ramp_slope := tan(deg_to_rad(17.1))
+	for rs in range(2):
+		var rz := -1.92 if rs == 0 else 1.92
+		var rtag := "N" if rs == 0 else "S"
+		var kick := _add_box(st, "AccessRampKickBoard_%s" % rtag, Vector3(2.9, 0.62, 0.12), Vector3(-7.35, 0.31, rz), mats["hardwood"])
+		var kick_body := StaticBody3D.new()
+		kick_body.name = "Col"
+		kick.add_child(kick_body)
+		var kick_col := CollisionShape3D.new()
+		var kick_box := BoxShape3D.new()
+		kick_box.size = Vector3(2.9, 0.62, 0.12)
+		kick_col.shape = kick_box
+		kick_body.add_child(kick_col)
+		_add_box(st, "AccessRampHandrail_%s" % rtag, Vector3(2.8, 0.05, 0.07), Vector3(-7.3, 1.30, rz), mats["dark_pine"], Vector3(0.0, 0.0, 17.1), false)
+		for px: float in [-8.4, -6.3]:
+			var rail_y: float = 1.30 + (px + 7.3) * ramp_slope
+			_add_box(st, "AccessRampPost_%s_%d" % [rtag, int(absf(px) * 10.0)], Vector3(0.07, rail_y, 0.07), Vector3(px, rail_y * 0.5, rz), mats["dark_pine"], Vector3.ZERO, false)
 	# Brass dispatch brake levers & warm station signal lamps
 	for li in range(3):
 		_add_cyl(st, "BrassBrakeLever_%d" % li, 0.032, 0.036, 1.25,

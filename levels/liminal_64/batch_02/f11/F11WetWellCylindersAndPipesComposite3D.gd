@@ -213,8 +213,11 @@ func _build_e0_terrazzo_cylinders_and_cofferdam(mats: Dictionary) -> void:
 
 	# 0.5m solid masonry flywheel cofferdam curb around central pit (x = 8..16, z = 10..22) with 24mm bright-steel bevels
 	var curbs: Array[Dictionary] = [
-		{"n": "Cofferdam_N", "s": Vector3(8.5, 1.05, 0.50), "p": Vector3(12.0, 0.525, 9.75)},
-		{"n": "Cofferdam_S", "s": Vector3(8.5, 1.05, 0.50), "p": Vector3(12.0, 0.525, 22.25)},
+		# N / S curbs are split around the 1.6m gap (x 10.0..11.6) that admits the pit service bridge.
+		{"n": "Cofferdam_N_W", "s": Vector3(2.25, 1.05, 0.50), "p": Vector3(8.875, 0.525, 9.75)},
+		{"n": "Cofferdam_N_E", "s": Vector3(4.65, 1.05, 0.50), "p": Vector3(13.925, 0.525, 9.75)},
+		{"n": "Cofferdam_S_W", "s": Vector3(2.25, 1.05, 0.50), "p": Vector3(8.875, 0.525, 22.25)},
+		{"n": "Cofferdam_S_E", "s": Vector3(4.65, 1.05, 0.50), "p": Vector3(13.925, 0.525, 22.25)},
 		{"n": "Cofferdam_W", "s": Vector3(0.50, 1.05, 12.0), "p": Vector3(7.75, 0.525, 16.0)},
 		{"n": "Cofferdam_E", "s": Vector3(0.50, 1.05, 12.0), "p": Vector3(16.25, 0.525, 16.0)},
 	]
@@ -236,6 +239,33 @@ func _build_e0_terrazzo_cylinders_and_cofferdam(mats: Dictionary) -> void:
 		ccol.shape = cbx
 		ccol.position = cpos
 		csb.add_child(ccol)
+
+	# Pit service bridge: 1.2m cast-iron grating gangway from the north terrazzo deck to the south one,
+	# crossing the flywheel pit beside the flywheel disc (x 11.57..12.43). It puts the hub anchor
+	# (12, 0, 16) within a step of walkable E0 floor. Side rails carry collision so nobody drops into the sealed pit.
+	var br_x0 := 10.2
+	var br_x1 := 11.4
+	var br_len := 12.5
+	var br := _add_walkable_box(grp, "PitServiceBridge", Vector3(br_x1 - br_x0, 0.30, br_len), Vector3(0.5 * (br_x0 + br_x1), -0.15, 16.0), mats["terrazzo"])
+	_add_box(br, "BridgeIBeam_W", Vector3(0.12, 0.40, br_len), Vector3(-0.54, -0.30, 0.0), mats["green_iron"])
+	_add_box(br, "BridgeIBeam_E", Vector3(0.12, 0.40, br_len), Vector3(0.54, -0.30, 0.0), mats["green_iron"])
+	for rail_sx: float in [-1.0, 1.0]:
+		var rtag := "W" if rail_sx < 0.0 else "E"
+		var rail_x: float = 0.5 * (br_x0 + br_x1) + rail_sx * 0.56
+		_add_box(grp, "BridgeRailTop_%s" % rtag, Vector3(0.06, 0.06, 12.0), Vector3(rail_x, 1.05, 16.0), mats["brass"])
+		_add_box(grp, "BridgeRailMid_%s" % rtag, Vector3(0.04, 0.04, 12.0), Vector3(rail_x, 0.55, 16.0), mats["green_iron"])
+		for pz in range(7):
+			_add_box(grp, "BridgeRailPost_%s_%d" % [rtag, pz], Vector3(0.07, 1.05, 0.07), Vector3(rail_x, 0.525, 10.0 + float(pz) * 2.0), mats["green_iron"])
+		var rsb := StaticBody3D.new()
+		rsb.name = "BridgeRailCol_%s" % rtag
+		grp.add_child(rsb)
+		var rcol := CollisionShape3D.new()
+		rcol.name = "Col"
+		var rbx := BoxShape3D.new()
+		rbx.size = Vector3(0.08, 1.05, 12.0)
+		rcol.shape = rbx
+		rcol.position = Vector3(rail_x, 0.525, 16.0)
+		rsb.add_child(rcol)
 
 	# 4 Large Victorian Cast-Iron Vertical Steam Cylinders (NW / NE / SW / SE quadrants)
 	var cyl_coords: Array[Vector3] = [

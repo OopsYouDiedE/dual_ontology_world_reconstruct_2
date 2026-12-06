@@ -193,7 +193,7 @@ func _build_central_librarian_dais(mats: Dictionary) -> void:
 	grp.position = CENTER
 
 	# Stepped marble dais plinth (R = 3.5m, walkable)
-	_add_walkable_disc(grp, "DaisMarblePlinth", 3.50, 0.18, Vector3(0.0, 0.09, 0.0), mats["marble"])
+	_add_walkable_disc(grp, "DaisMarblePlinth", 3.50, 0.08, Vector3(0.0, 0.04, 0.0), mats["marble"])
 
 	# 12-segment ring walnut counter (R = 2.55..3.20m), leaving N & S 1.2m entry gaps
 	var segs := 12

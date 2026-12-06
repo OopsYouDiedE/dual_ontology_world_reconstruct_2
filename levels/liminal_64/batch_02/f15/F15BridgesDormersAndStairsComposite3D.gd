@@ -97,7 +97,10 @@ func _build_e1_arch_bridge_and_galleries(
 	# 26mm honed sandstone 45-deg beveled coping along both parapets
 	_add_box_mesh(grp, "BridgeCopingN", Vector3(12.0, y_e1 + 0.02, 12.30), Vector3(8.0, 0.06, 0.24), Vector3.ZERO, m_coping, false)
 	_add_box_mesh(grp, "BridgeCopingS", Vector3(12.0, y_e1 + 0.02, 15.70), Vector3(8.0, 0.06, 0.24), Vector3.ZERO, m_coping, false)
-	_add_walkable_box(grp, "Col_ArchBridge", Vector3(12.0, y_e1 - 0.40, 14.0), Vector3(8.0, 0.80, 3.6), Vector3.ZERO)
+	# The 19-deg Close ramp (x 10.2..13.8) climbs through the span and reaches deck level (y=4) at z~13.1,
+	# so only the two haunches beside the ramp carry collision; the ramp itself is the deck in the middle.
+	_add_walkable_box(grp, "Col_ArchBridge_W", Vector3(9.1, y_e1 - 0.40, 14.0), Vector3(2.2, 0.80, 3.6), Vector3.ZERO)
+	_add_walkable_box(grp, "Col_ArchBridge_E", Vector3(14.9, y_e1 - 0.40, 14.0), Vector3(2.2, 0.80, 3.6), Vector3.ZERO)
 
 	# Heavy sandstone arch haunch ribs anchoring bridge into West (x=8.0) & East (x=16.0) tenement walls
 	for sz in [12.5, 15.5]:
@@ -227,6 +230,20 @@ func _build_exterior_and_interior_stairs(
 		_build_26deg_stair_flight(grp, "IntStair_%s_E0_E1" % tag, Vector3(xi, 0.0, 16.0), Vector3(xi, 4.0, 24.2), 1.3, m_cobble, m_sandstone, m_coping, m_iron)
 		_build_26deg_stair_flight(grp, "IntStair_%s_E1_E2" % tag, Vector3(xi, 4.0, 24.2), Vector3(xi, 8.0, 16.0), 1.3, m_cobble, m_sandstone, m_coping, m_iron)
 
+	# Public stairwell E2 -> E4 inside the S/E2 nave hall (x 6..18, z 17..27), kept clear of the E3 cornice walks
+	# (x 7.05..8.15 / 15.85..16.95) and of the ramp slot (x 10.2..13.8): flight A climbs south on the west side
+	# to a y=12 landing that spans the hall, flight B turns back north on the east side through the notch in the
+	# E4 High Street deck (Floor_E4_HighStreet, x 13.6..15.6) and tops out at y=16 on the deck at z=18.3.
+	var hall := Node3D.new()
+	hall.name = "HallStairs_E2_E4"
+	grp.add_child(hall)
+	_build_26deg_stair_flight(hall, "HallStair_A_E2_E3", Vector3(9.2, 8.0, 18.2), Vector3(9.2, 12.0, 24.2), 1.4, m_cobble, m_sandstone, m_coping, m_iron)
+	_add_box_mesh(hall, "HallLanding_E3", Vector3(11.9, 11.76, 25.6), Vector3(6.8, 0.48, 2.8), Vector3.ZERO, m_sandstone)
+	_add_walkable_box(hall, "Col_HallLanding_E3", Vector3(11.9, 11.76, 25.6), Vector3(6.8, 0.48, 2.8), Vector3.ZERO)
+	_build_26deg_stair_flight(hall, "HallStair_B_E3_E4", Vector3(14.6, 12.0, 25.9), Vector3(14.6, 16.0, 19.9), 1.4, m_cobble, m_sandstone, m_coping, m_iron)
+	# Level top step inside the deck notch: the flight ends flush with it (y=16) before the capsule reaches the deck edge (z=18.3).
+	_add_box_mesh(hall, "HallTopStep_E4", Vector3(14.6, 15.76, 19.05), Vector3(2.0, 0.48, 1.7), Vector3.ZERO, m_cobble)
+	_add_walkable_box(hall, "Col_HallTopStep_E4", Vector3(14.6, 15.76, 19.05), Vector3(2.0, 0.48, 1.7), Vector3.ZERO)
 
 func _build_26deg_stair_flight(
 	parent: Node3D,

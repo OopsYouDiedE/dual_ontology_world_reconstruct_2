@@ -280,10 +280,11 @@ func _build_coaster_track_girders(
 		_add_mesh_box(tk, "BrokenSplinter_VarC", Vector3(37.6, 8.5, 16.4), Vector3(2.2, 0.24, 1.1), Vector3(-0.35, 0.20, 0.28), m_edge)
 
 func _track_y_at_x(x: float) -> float:
-	# West E0(0.4m) -> 24° lift hill (x=1..27 -> y=0.4..12.0) -> peak plateau (x=27..31 -> y=12.0) -> descent to East E1(4.0m)
+	# West E0 lift-hill foot is raised to 1.4m (not 0.4m) so the solid girder leaves >=1.5m walking headroom over spawn_entry (3,0,12)
+	# West E0(1.4m) -> ~22° lift hill (x=1..27 -> y=1.4..12.0) -> peak plateau (x=27..31 -> y=12.0) -> descent to East E1(4.0m)
 	if x <= 27.0:
 		var t := clampf((x - 1.0) / 26.0, 0.0, 1.0)
-		return lerpf(0.4, 12.0, t)
+		return lerpf(1.4, 12.0, t)
 	elif x <= 31.0:
 		return 12.0
 	else:

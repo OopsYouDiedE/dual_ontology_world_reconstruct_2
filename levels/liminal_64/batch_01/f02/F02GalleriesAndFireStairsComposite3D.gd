@@ -28,8 +28,11 @@ const SHAFT_Z1: float = 7.4
 const STAIR_W: float = 1.4
 const WEST_STAIR_X_MID: float = 1.35
 const EAST_STAIR_X_MID: float = 10.65
-const STAIR_Z_NORTH: float = 1.5
-const STAIR_Z_SOUTH: float = 9.9  # run = 8.4m, dy = 4.0m -> atan2(4.0, 8.4) = 25.46 deg
+# North end pulled to 1.9 (was 1.5): the north landing (z 0.6..1.9) must leave a >= 1.1m free band beside the
+# port corner pier (which protrudes to z 0.775), otherwise the foot of the west flights / arrival of the east
+# flights is a 0.72m slot the capsule (and navmesh) cannot use once the flight has its inner guard.
+const STAIR_Z_NORTH: float = 1.9
+const STAIR_Z_SOUTH: float = 9.9  # run = 8.0m, dy = 4.0m -> atan2(4.0, 8.0) = 26.57 deg (< 50 deg max floor angle)
 
 @export_enum("A_Canonical", "B_ClockLockedStair", "C_ReversedLiminal") var variant_mode: int = 0:
 	set(v):
@@ -344,10 +347,13 @@ func _build_e2_split_level_ramp(
 	var p_low := Vector3(3.2, 8.0, z_ramp)
 	var p_high := Vector3(6.94, 9.0, z_ramp)
 
-	# Raised split-level office landing at +9.0m (x: 6.94 .. 11.2, z: 8.6 .. 11.2)
-	_add_gallery_slab(grp, "SplitOfficeLanding_P9m", 6.94, 11.2, 8.6, 11.2, 9.0, 0.50, m_terrazzo, m_iron)
+	# Raised split-level office landing at +9.0m (x: 6.94 .. 9.85, z: 8.6 .. 11.2). It stops at the east stair
+	# channel (x >= 9.85): the E2 -> E3 east flight starts at (10.65, 8.0, 9.9) and a landing slab 0.5m above
+	# that foot left only 0.5m of headroom, so the flight could never be entered.
+	_add_gallery_slab(grp, "SplitOfficeLanding_P9m", 6.94, 9.85, 8.6, 11.2, 9.0, 0.50, m_terrazzo, m_iron)
+	_add_guard_rail(grp, "SplitLandingRail_E", Vector3(9.78, 9.0, 8.6), Vector3(9.78, 9.0, 11.2), m_iron, m_brass)
 	# Support columns grounding +9.0m landing onto E2 (+8.0m) slab
-	for cx in [7.15, 10.95]:
+	for cx in [7.15, 9.65]:
 		for cz in [8.8, 10.95]:
 			_add_box_mesh(grp, "SplitCol_%d_%d" % [int(cx * 10), int(cz * 10)], Vector3(cx, 8.25, cz), Vector3(0.20, 0.50, 0.20), Vector3.ZERO, m_iron)
 
@@ -367,6 +373,16 @@ func _build_e2_split_level_ramp(
 	grp.add_child(mi)
 
 	_add_static_ramp_between(grp, "Col_Ramp15", p_low + Vector3(0.0, -0.13, 0.0), p_high + Vector3(0.0, -0.13, 0.0), ramp_w, 0.26)
+
+	# The ramp rails are real guards: the ramp is entered at its foot / head only, never over its low flank.
+	for sz in [-0.88, 0.88]:
+		_add_static_slope_guard(
+			grp,
+			"Col_Ramp15_Guard_%s" % ("S" if sz > 0 else "N"),
+			p_low.lerp(p_high, 0.06) + Vector3(0.0, 0.0, sz),
+			p_high + Vector3(0.0, 0.0, sz),
+			0.16, 1.02
+		)
 
 	for sz in [-0.76, 0.76]:
 		var tag := "S" if sz > 0 else "N"
@@ -459,6 +475,18 @@ func _build_straight_stair_flight(
 	var r1 := Vector3(x_in, y1 + 1.02, z_end)
 	_add_strut_between(fnode, "BrassHandrail", r0, r1, 0.06, 0.07, m_brass)
 	_add_strut_between(fnode, "MidGuardBar", r0 + Vector3(0.0, -0.46, 0.0), r1 + Vector3(0.0, -0.46, 0.0), 0.04, 0.04, m_iron)
+	# The inner handrail line is a real guard: it keeps the lobby-side edge of the flight closed so the
+	# flight is only entered at its foot and left at its head. Without it the navmesh (max climb 0.4m) and any
+	# corner-cutting walker try to climb the low flank of the ramp from the side, where a capsule cannot.
+	# Guard line sits flush with the tread edge (outside the walkable width), not over it.
+	var x_guard: float = x_in + (0.08 if x_in > x_mid else -0.08)
+	_add_static_slope_guard(
+		fnode,
+		"Col_StairInnerGuard",
+		Vector3(x_guard, lerpf(y0, y1, 0.025), lerpf(z_start, z_end, 0.025)),
+		Vector3(x_guard, y1, z_end),
+		0.16, 1.02
+	)
 	for k in range(5):
 		var f: float = float(k) / 4.0
 		var bp := Vector3(x_in, lerpf(y0, y1, f) + 0.50, lerpf(z_start, z_end, f))
@@ -626,6 +654,36 @@ func _add_static_box(
 	var bs := BoxShape3D.new()
 	bs.size = sz
 	cs.shape = bs
+	sb.add_child(cs)
+	parent.add_child(sb)
+	return sb
+
+
+## Thin guard prism that follows a flight / ramp slope but keeps VERTICAL end faces (a tilted box would poke
+## its upper corner past the foot and snag the capsule on the landing). a / b are points on the walking
+## surface along the guard line; the prism spans from just inside the tread up to `height` above it.
+func _add_static_slope_guard(
+	parent: Node3D,
+	cname: String,
+	a: Vector3,
+	b: Vector3,
+	width: float,
+	height: float
+) -> StaticBody3D:
+	var run := Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+	var lat := Vector3(run.z, 0.0, -run.x) * (width * 0.5)
+	var pts := PackedVector3Array()
+	for sgn in [-1.0, 1.0]:
+		for pt in [a, b]:
+			pts.append(pt + lat * sgn + Vector3(0.0, -0.10, 0.0))
+			pts.append(pt + lat * sgn + Vector3(0.0, height, 0.0))
+	var sb := StaticBody3D.new()
+	sb.name = cname
+	var cs := CollisionShape3D.new()
+	cs.name = "Shape"
+	var shape := ConvexPolygonShape3D.new()
+	shape.points = pts
+	cs.shape = shape
 	sb.add_child(cs)
 	parent.add_child(sb)
 	return sb

@@ -350,7 +350,7 @@ static func build_citadel_v2(parent: Node3D, seed_val: int = 1900) -> Dictionary
 	metrics["portal_connections_count"] = portal_specs.size()
 	metrics["portal_connections_registered"] = registered_portals
 
-	var activated: bool = _activate_zone_in_portal_mgr(portal_mgr, ZONE_EXTERIOR)
+	var activated: bool = _activate_zone_in_portal_mgr(portal_mgr, ZONE_CLIFF_INTERIOR)
 	if not activated:
 		_apply_fallback_zone_visibility(zones, ZONE_EXTERIOR)
 

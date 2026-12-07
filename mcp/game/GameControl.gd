@@ -4,6 +4,8 @@ extends Node
 const TEST_SCENES := [
 	"res://levels/expedition_01/Expedition.tscn",
 	"res://app/Run.tscn",
+	"res://levels/sandbox/observation_testbed.tscn",
+	"res://levels/sandbox/room302_opening.tscn",
 ]
 var run_dir := ""
 var busy := false

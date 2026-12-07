@@ -13,12 +13,14 @@ class_name AcademyUnifiedInput
 ##   Q           -> Call the nearest teammate (his orders appear in the interaction HUD)
 ##   R           -> Lantern Toggle (Lone-Lamp Rule)
 ##   F           -> Stomp / Acoustic Probe
+##   B (hold)    -> Close your eyes (observation hold: what is neither held nor seen changes)
 ##   Tab / I     -> Field Manual / Handbook
 ##   F8          -> Locale Toggle (zh / en)
 ##   Esc         -> Release mouse / Close overlay
 
 const ACTION_INTERACT := &"interact"
 const ACTION_TOGGLE_UI := &"toggle_interaction_ui"
+const ACTION_CLOSE_EYES := &"close_eyes"
 const PREFS_PATH := "user://academy_ui_prefs.cfg"
 
 enum UiMode { AGGREGATED_CPLUS = 0, DISTRIBUTED_DETROIT = 1 }
@@ -40,6 +42,14 @@ static func ensure_default_actions() -> void:
 		var vkey := InputEventKey.new()
 		vkey.physical_keycode = KEY_V
 		InputMap.action_add_event(ACTION_TOGGLE_UI, vkey)
+	if not InputMap.has_action(ACTION_CLOSE_EYES):
+		InputMap.add_action(ACTION_CLOSE_EYES)
+		var bkey := InputEventKey.new()
+		bkey.physical_keycode = KEY_B
+		InputMap.action_add_event(ACTION_CLOSE_EYES, bkey)
+		var bpad := InputEventJoypadButton.new()
+		bpad.button_index = JOY_BUTTON_Y
+		InputMap.action_add_event(ACTION_CLOSE_EYES, bpad)
 
 static func get_ui_mode() -> int:
 	if not _loaded:

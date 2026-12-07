@@ -8,7 +8,7 @@ func _whitebox_config() -> Dictionary:
 	return {
 		"level_id": "leyndell_shunning_grounds_whitebox",
 		"title": "罗德尔王城与弃置恶兆的地底 · 10区白盒",
-		"zones_dir": "res://assets/architecture/leyndell",
+		"structures_dir": "res://levels/leyndell/structures",
 		"spec_path": "res://levels/leyndell/leyndell_master_spec.json",
 		"default_grace_index": 0,
 		"shortcuts": [

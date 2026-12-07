@@ -1,0 +1,1932 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_s5hey"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="2_g7wu0"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_floor.tres" id="3_4kivk"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_wall.tres" id="4_uptgc"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_roof_deco.tres" id="5_xwibn"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_wood.tres" id="6_lttg5"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_boss.tres" id="7_qkybr"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="8_5sj27"]
+[ext_resource type="Script" path="res://world/building/recipes/Stairs/SmartStair3D.gd" id="9_8x574"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_stairs.tres" id="10_oabvo"]
+[ext_resource type="Script" path="res://world/structure/StructureParapet3D.gd" id="11_a1rgw"]
+[ext_resource type="Script" path="res://world/structure/StructureRamp3D.gd" id="12_3caio"]
+[ext_resource type="Script" path="res://world/structure/StructureColumn3D.gd" id="13_y1psd"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_interactive.tres" id="14_0dmu2"]
+[ext_resource type="Script" path="res://world/structure/StructureMass3D.gd" id="15_0u37n"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_cliff.tres" id="16_f33hb"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_grace.tres" id="17_cno7m"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_roof_walk.tres" id="18_fgepu"]
+[ext_resource type="Material" path="res://world/structure/materials/wb_fog.tres" id="19_ewi82"]
+[ext_resource type="Script" path="res://world/structure/LevelAnchor3D.gd" id="20_wxr06"]
+
+[node name="StormveilZone08" type="Node3D" unique_id=1078701999]
+script = ExtResource("1_s5hey")
+template_id = "stormveil_zone_08"
+room_label = "史东薇尔城 · zone_08"
+lot_size = 128
+
+[node name="Floors" type="Node3D" parent="." unique_id=2111649598]
+
+[node name="Liftside_Chamber_floor" type="Node3D" parent="Floors" unique_id=2107544374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272, 71.57, -240)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_Chamber_floor"
+polygon = PackedVector2Array(-8, -7, 8, -7, 8, 7, -8, 7)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Liftside_Ceil_W" type="Node3D" parent="Floors" unique_id=1429505574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -276.1, 78.67, -240)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_Ceil_W"
+polygon = PackedVector2Array(-3.9, -7, 3.9, -7, 3.9, 7, -3.9, 7)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Liftside_Ceil_S" type="Node3D" parent="Floors" unique_id=478427755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268.1, 78.67, -237.4)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_Ceil_S"
+polygon = PackedVector2Array(-4.1, -4.4, 4.1, -4.4, 4.1, 4.4, -4.1, 4.4)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Liftside_Ceil_E" type="Node3D" parent="Floors" unique_id=724421700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265.9, 78.67, -244.4)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_Ceil_E"
+polygon = PackedVector2Array(-1.9, -2.6, 1.9, -2.6, 1.9, 2.6, -1.9, 2.6)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Liftside_Ceil_NStrip" type="Node3D" parent="Floors" unique_id=1104432363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 78.67, -246.6)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_Ceil_NStrip"
+polygon = PackedVector2Array(-2.2, -0.4, 2.2, -0.4, 2.2, 0.4, -2.2, 0.4)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Liftside_East_Corridor_floor" type="Node3D" parent="Floors" unique_id=530382003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -259, 71.57, -240)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_East_Corridor_floor"
+polygon = PackedVector2Array(-5, -2.2, 5, -2.2, 5, 2.2, -5, 2.2)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Liftside_East_Corridor_ceil" type="Node3D" parent="Floors" unique_id=42855724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -259, 77.37, -240)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_East_Corridor_ceil"
+polygon = PackedVector2Array(-5, -2.2, 5, -2.2, 5, 2.2, -5, 2.2)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Liftside_West_Balcony" type="Node3D" parent="Floors" unique_id=1915481843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -282, 71.57, -242.5)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_West_Balcony"
+polygon = PackedVector2Array(-2, -8.5, 2, -8.5, 2, 8.5, -2, 8.5)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Liftside_Cliff_Drop_Pad" type="Node3D" parent="Floors" unique_id=1048269157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -279.25, 71.57, -249)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_Cliff_Drop_Pad"
+polygon = PackedVector2Array(-4.75, -2, 4.75, -2, 4.75, 2, -4.75, 2)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="ElevA_Shaft_Roof" type="Node3D" parent="Floors" unique_id=433609471]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 90.1, -244)
+script = ExtResource("2_g7wu0")
+room_id = "ElevA_Shaft_Roof"
+polygon = PackedVector2Array(-2.5, -2.5, 2.5, -2.5, 2.5, 2.5, -2.5, 2.5)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("5_xwibn")
+
+[node name="North_Rampart_2F_Deck" type="Node3D" parent="Floors" unique_id=611635805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268, 84.5, -233.15)
+script = ExtResource("2_g7wu0")
+room_id = "North_Rampart_2F_Deck"
+polygon = PackedVector2Array(-4, -8.65, 4, -8.65, 4, 8.65, -4, 8.65)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="North_Rampart_2F_East_Landing" type="Node3D" parent="Floors" unique_id=790737600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -261.9, 84.5, -244.9)
+script = ExtResource("2_g7wu0")
+room_id = "North_Rampart_2F_East_Landing"
+polygon = PackedVector2Array(-5.9, -3.1, 5.9, -3.1, 5.9, 3.1, -5.9, 3.1)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Rampart2F_Loop_MidLanding" type="Node3D" parent="Floors" unique_id=1128411130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -257.5, 78.5, -268)
+script = ExtResource("2_g7wu0")
+room_id = "Rampart2F_Loop_MidLanding"
+polygon = PackedVector2Array(-3, -3, 3, -3, 3, 3, -3, 3)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Rampart2F_Loop_JarLanding" type="Node3D" parent="Floors" unique_id=1859354239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 74, -269)
+script = ExtResource("2_g7wu0")
+room_id = "Rampart2F_Loop_JarLanding"
+polygon = PackedVector2Array(-4.5, -3.5, 4.5, -3.5, 4.5, 3.5, -4.5, 3.5)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Liftside_North_Courtyard" type="Node3D" parent="Floors" unique_id=947807360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -261, 71.57, -261.5)
+script = ExtResource("2_g7wu0")
+room_id = "Liftside_North_Courtyard"
+polygon = PackedVector2Array(-13, -14.5, 13, -14.5, 13, 14.5, -13, 14.5)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Living_Jar_Terrace_Floor" type="Node3D" parent="Floors" unique_id=954442163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -227.5, 74, -280)
+script = ExtResource("2_g7wu0")
+room_id = "Living_Jar_Terrace_Floor"
+polygon = PackedVector2Array(-12.5, -15, 12.5, -15, 12.5, 15, -12.5, 15)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Jar_Scaffold_Deck_1" type="Node3D" parent="Floors" unique_id=1409120544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -234.25, 76.8, -289.25)
+script = ExtResource("2_g7wu0")
+room_id = "Jar_Scaffold_Deck_1"
+polygon = PackedVector2Array(-4.25, -4.25, 4.25, -4.25, 4.25, 4.25, -4.25, 4.25)
+floor_thickness = 0.25
+show_grid = false
+floor_material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Deck_2" type="Node3D" parent="Floors" unique_id=1698789963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -217.5, 77.5, -284)
+script = ExtResource("2_g7wu0")
+room_id = "Jar_Scaffold_Deck_2"
+polygon = PackedVector2Array(-2, -7, 2, -7, 2, 7, -2, 7)
+floor_thickness = 0.25
+show_grid = false
+floor_material = ExtResource("6_lttg5")
+
+[node name="Avenue_Lower_Landing" type="Node3D" parent="Floors" unique_id=767445698]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 73, -267)
+script = ExtResource("2_g7wu0")
+room_id = "Avenue_Lower_Landing"
+polygon = PackedVector2Array(-6, -4, 6, -4, 6, 4, -6, 4)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Avenue_Mid_Terrace" type="Node3D" parent="Floors" unique_id=1225223878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 77.5, -288)
+script = ExtResource("2_g7wu0")
+room_id = "Avenue_Mid_Terrace"
+polygon = PackedVector2Array(-6, -7, 6, -7, 6, 7, -6, 7)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Avenue_Nepheli_Apron" type="Node3D" parent="Floors" unique_id=636250440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -198, 77.5, -284.5)
+script = ExtResource("2_g7wu0")
+room_id = "Avenue_Nepheli_Apron"
+polygon = PackedVector2Array(-2, -5.5, 2, -5.5, 2, 5.5, -2, 5.5)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Avenue_Upper_Landing" type="Node3D" parent="Floors" unique_id=1312566500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 81.87, -306.75)
+script = ExtResource("2_g7wu0")
+room_id = "Avenue_Upper_Landing"
+polygon = PackedVector2Array(-6, -1.75, 6, -1.75, 6, 1.75, -6, 1.75)
+floor_thickness = 0.8
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Nepheli_Room_floor" type="Node3D" parent="Floors" unique_id=1376240295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -207.5, 77.5, -284)
+script = ExtResource("2_g7wu0")
+room_id = "Nepheli_Room_floor"
+polygon = PackedVector2Array(-7.5, -8, 7.5, -8, 7.5, 8, -7.5, 8)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Nepheli_Room_ceil" type="Node3D" parent="Floors" unique_id=1914895155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -207.5, 84.1, -284)
+script = ExtResource("2_g7wu0")
+room_id = "Nepheli_Room_ceil"
+polygon = PackedVector2Array(-7.5, -8, 7.5, -8, 7.5, 8, -7.5, 8)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Secluded_Cell_floor" type="Node3D" parent="Floors" unique_id=1347797889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 81.87, -313.5)
+script = ExtResource("2_g7wu0")
+room_id = "Secluded_Cell_floor"
+polygon = PackedVector2Array(-5, -5.5, 5, -5.5, 5, 5.5, -5, 5.5)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("3_4kivk")
+
+[node name="Secluded_Cell_ceil" type="Node3D" parent="Floors" unique_id=64263095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 87.97, -313.5)
+script = ExtResource("2_g7wu0")
+room_id = "Secluded_Cell_ceil"
+polygon = PackedVector2Array(-5, -5.5, 5, -5.5, 5, 5.5, -5, 5.5)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Godrick_Fog_Vestibule_floor" type="Node3D" parent="Floors" unique_id=620788377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -198.855, 81.86, -314.08)
+script = ExtResource("2_g7wu0")
+room_id = "Godrick_Fog_Vestibule_floor"
+polygon = PackedVector2Array(-3.855, -3.2, 3.855, -3.2, 3.855, 3.2, -3.855, 3.2)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("7_qkybr")
+
+[node name="Godrick_Fog_Vestibule_ceil" type="Node3D" parent="Floors" unique_id=1541509096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -198.855, 89.66, -314.08)
+script = ExtResource("2_g7wu0")
+room_id = "Godrick_Fog_Vestibule_ceil"
+polygon = PackedVector2Array(-3.855, -3.2, 3.855, -3.2, 3.855, 3.2, -3.855, 3.2)
+floor_thickness = 0.6
+show_grid = false
+floor_material = ExtResource("4_uptgc")
+
+[node name="Godrick_Fog_Threshold" type="Node3D" parent="Floors" unique_id=1368049796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.01, 81.86, -314.08)
+script = ExtResource("2_g7wu0")
+room_id = "Godrick_Fog_Threshold"
+polygon = PackedVector2Array(-1.5, -3.2, 1.5, -3.2, 1.5, 3.2, -1.5, 3.2)
+floor_thickness = 0.9
+show_grid = false
+floor_material = ExtResource("7_qkybr")
+
+[node name="Walls" type="Node3D" parent="." unique_id=695032845]
+
+[node name="Liftside_Chamber_wall_S" type="Node3D" parent="Walls" unique_id=2014291383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 71.57, -233)
+script = ExtResource("8_5sj27")
+end_point = Vector3(16, 0, 0)
+wall_height = 6.5
+wall_thickness = 0.9
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Liftside_Chamber_wall_N" type="Node3D" parent="Walls" unique_id=90501996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 71.57, -247)
+script = ExtResource("8_5sj27")
+end_point = Vector3(16, 0, 0)
+wall_height = 6.5
+wall_thickness = 0.9
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 12.4,
+"to": 15.6,
+"top": 4.4
+}])
+
+[node name="Liftside_Chamber_wall_W" type="Node3D" parent="Walls" unique_id=197316899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -280, 71.57, -233)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -14)
+wall_height = 6.5
+wall_thickness = 0.9
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 5.5,
+"to": 8.5,
+"top": 4.2
+}])
+
+[node name="Liftside_Chamber_wall_E" type="Node3D" parent="Walls" unique_id=314398189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264, 71.57, -233)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -14)
+wall_height = 6.5
+wall_thickness = 0.9
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 5.0,
+"to": 9.0,
+"top": 5.0
+}])
+
+[node name="Liftside_East_Corridor_wall_S" type="Node3D" parent="Walls" unique_id=624984741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264, 71.57, -237.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(10, 0, 0)
+wall_height = 5.2
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Liftside_East_Corridor_wall_N" type="Node3D" parent="Walls" unique_id=89925785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264, 71.57, -242.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(10, 0, 0)
+wall_height = 5.2
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="West_Balcony_Parapet_S" type="Node3D" parent="Walls" unique_id=831034142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283.7, 71.57, -234.3)
+script = ExtResource("8_5sj27")
+end_point = Vector3(3.7, 0, 0)
+wall_height = 1.2
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Cliff_Drop_Curb_E" type="Node3D" parent="Walls" unique_id=1648431735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -274.7, 71.57, -247)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -3.8)
+wall_height = 1.1
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="ElevA_Wall_S_Lower" type="Node3D" parent="Walls" unique_id=931493946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.2, 71.57, -241.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(4.4, 0, 0)
+wall_height = 12.930000000000009
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 0.6999999999999886,
+"to": 3.6999999999999886,
+"top": 4.2
+}])
+
+[node name="ElevA_Wall_N_Lower" type="Node3D" parent="Walls" unique_id=640195281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.2, 71.57, -246.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(4.4, 0, 0)
+wall_height = 12.930000000000009
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="ElevA_Wall_W_Lower" type="Node3D" parent="Walls" unique_id=1362887321]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.2, 71.57, -241.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -4.4)
+wall_height = 12.930000000000009
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="ElevA_Wall_E_Lower" type="Node3D" parent="Walls" unique_id=1541869465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -267.8, 71.57, -241.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -4.4)
+wall_height = 12.930000000000009
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="ElevA_Wall_S_Upper" type="Node3D" parent="Walls" unique_id=2120740797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.2, 84.5, -241.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(4.4, 0, 0)
+wall_height = 5.0
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 0.5999999999999885,
+"to": 3.7999999999999887,
+"top": 4.2
+}])
+
+[node name="ElevA_Wall_E_Upper" type="Node3D" parent="Walls" unique_id=1143485876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -267.8, 84.5, -241.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -4.4)
+wall_height = 5.0
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 0.6999999999999886,
+"to": 3.6999999999999886,
+"top": 4.2
+}])
+
+[node name="ElevA_Wall_N_Upper" type="Node3D" parent="Walls" unique_id=11158926]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.2, 84.5, -246.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(4.4, 0, 0)
+wall_height = 5.0
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="ElevA_Wall_W_Upper" type="Node3D" parent="Walls" unique_id=1612349539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272.2, 84.5, -241.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -4.4)
+wall_height = 5.0
+wall_thickness = 0.5
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Jar_Wall_N" type="Node3D" parent="Walls" unique_id=1405478399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244.2, 74, -272.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(4.4, 0, 0)
+wall_height = 2.0
+wall_thickness = 0.6
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="North_Courtyard_Wall_S" type="Node3D" parent="Walls" unique_id=1617220846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264, 71.57, -247.3)
+script = ExtResource("8_5sj27")
+end_point = Vector3(16, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Approach_Wall_N" type="Node3D" parent="Walls" unique_id=243989235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248, 71.57, -274.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(8, 0, 0)
+wall_height = 4.2
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Approach_Wall_S" type="Node3D" parent="Walls" unique_id=704811290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248, 71.57, -265.8)
+script = ExtResource("8_5sj27")
+end_point = Vector3(8, 0, 0)
+wall_height = 3.6
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_N1" type="Node3D" parent="Walls" unique_id=329811334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 74, -294.7)
+script = ExtResource("8_5sj27")
+end_point = Vector3(9, 0, 0)
+wall_height = 3.8
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_N2" type="Node3D" parent="Walls" unique_id=104178359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228.5, 74, -294.7)
+script = ExtResource("8_5sj27")
+end_point = Vector3(6.5, 0, 0)
+wall_height = 2.2
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_N3" type="Node3D" parent="Walls" unique_id=686764432]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -220, 74, -294.7)
+script = ExtResource("8_5sj27")
+end_point = Vector3(5, 0, 0)
+wall_height = 4.2
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_W1" type="Node3D" parent="Walls" unique_id=1016841600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -239.7, 74, -274.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -8.8)
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_W2" type="Node3D" parent="Walls" unique_id=1941169415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -239.7, 74, -286)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -8.7)
+wall_height = 1.8
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_S1" type="Node3D" parent="Walls" unique_id=182541785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -235.5, 74, -265.3)
+script = ExtResource("8_5sj27")
+end_point = Vector3(6.5, 0, 0)
+wall_height = 2.6
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Broken_Wall_S2" type="Node3D" parent="Walls" unique_id=1398574339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -225.5, 74, -265.3)
+script = ExtResource("8_5sj27")
+end_point = Vector3(10.5, 0, 0)
+wall_height = 1.6
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Interior_Ruin_Wall" type="Node3D" parent="Walls" unique_id=1312098987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -228, 74, -276)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -10)
+wall_height = 2.8
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Avenue_Link_Wall_S" type="Node3D" parent="Walls" unique_id=1110696653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 72.8, -266)
+script = ExtResource("8_5sj27")
+end_point = Vector3(19, 0, 0)
+wall_height = 2.0
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Jar_Avenue_Link_Wall_N" type="Node3D" parent="Walls" unique_id=1665543052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 72.8, -272.2)
+script = ExtResource("8_5sj27")
+end_point = Vector3(19, 0, 0)
+wall_height = 2.4
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Avenue_East_Parapet_Low" type="Node3D" parent="Walls" unique_id=983213909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.8, 73, -263)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -8)
+wall_height = 1.5
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Avenue_East_Parapet_Mid" type="Node3D" parent="Walls" unique_id=1969363205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.8, 77.5, -281)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -14)
+wall_height = 1.5
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Avenue_East_Lintel_Mid" type="Node3D" parent="Walls" unique_id=1016351777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 83.5, -281)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -14)
+wall_height = 0.9
+wall_thickness = 1.1
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Avenue_West_Parapet_High" type="Node3D" parent="Walls" unique_id=563270119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -196.2, 77.5, -290)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -5)
+wall_height = 1.6
+wall_thickness = 0.7
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Room_wall_S" type="Node3D" parent="Walls" unique_id=2101060519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 77.5, -276)
+script = ExtResource("8_5sj27")
+end_point = Vector3(15, 0, 0)
+wall_height = 6.0
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Room_wall_N" type="Node3D" parent="Walls" unique_id=1041373154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 77.5, -292)
+script = ExtResource("8_5sj27")
+end_point = Vector3(15, 0, 0)
+wall_height = 6.0
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Room_wall_W" type="Node3D" parent="Walls" unique_id=676910236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 77.5, -276)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -16)
+wall_height = 6.0
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Room_wall_E" type="Node3D" parent="Walls" unique_id=1753954967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200, 77.5, -276)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -16)
+wall_height = 6.0
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 6.3,
+"to": 9.7,
+"top": 4.4
+}])
+
+[node name="Secluded_Cell_wall_S" type="Node3D" parent="Walls" unique_id=701668627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195, 81.87, -308)
+script = ExtResource("8_5sj27")
+end_point = Vector3(10, 0, 0)
+wall_height = 5.5
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 3.3,
+"to": 6.7,
+"top": 4.2
+}])
+
+[node name="Secluded_Cell_wall_N" type="Node3D" parent="Walls" unique_id=1571390343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195, 81.87, -319)
+script = ExtResource("8_5sj27")
+end_point = Vector3(10, 0, 0)
+wall_height = 5.5
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Secluded_Cell_wall_W" type="Node3D" parent="Walls" unique_id=491264457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195, 81.87, -308)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -11)
+wall_height = 5.5
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 3.979999999999984,
+"to": 8.179999999999984,
+"top": 4.8
+}])
+
+[node name="Secluded_Cell_wall_E" type="Node3D" parent="Walls" unique_id=1899840573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -185, 81.87, -308)
+script = ExtResource("8_5sj27")
+end_point = Vector3(0, 0, -11)
+wall_height = 5.5
+wall_thickness = 0.85
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Godrick_Fog_Vestibule_wall_S" type="Node3D" parent="Walls" unique_id=1396032346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 81.86, -310.88)
+script = ExtResource("8_5sj27")
+end_point = Vector3(7.71, 0, 0)
+wall_height = 7.2
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Godrick_Fog_Vestibule_wall_N" type="Node3D" parent="Walls" unique_id=1895961852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 81.86, -317.28)
+script = ExtResource("8_5sj27")
+end_point = Vector3(7.71, 0, 0)
+wall_height = 7.2
+wall_thickness = 0.8
+grid_snap = 0.0
+join_corners = false
+skirting_enabled = false
+wall_material = ExtResource("4_uptgc")
+
+[node name="Stairs" type="Node3D" parent="." unique_id=1262184332]
+
+[node name="Rampart2F_Loop_Stairs_1" type="Node3D" parent="Stairs" unique_id=268335844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -258, 84.5, -248)
+script = ExtResource("9_8x574")
+end_point = Vector3(0, -6, -17)
+stair_width = 3.6
+standard_step_height = 0.25
+stair_material = ExtResource("10_oabvo")
+
+[node name="Rampart2F_Loop_Stairs_2" type="Node3D" parent="Stairs" unique_id=209318157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -254.5, 78.5, -268)
+script = ExtResource("9_8x574")
+end_point = Vector3(10, -4.5, 0)
+stair_width = 3.6
+standard_step_height = 0.25
+stair_material = ExtResource("10_oabvo")
+
+[node name="Courtyard_to_JarTerrace_Stairs" type="Node3D" parent="Stairs" unique_id=459890511]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248, 71.57, -270)
+script = ExtResource("9_8x574")
+end_point = Vector3(8, 2.4300003, 0)
+stair_width = 7.0
+standard_step_height = 0.25
+stair_material = ExtResource("10_oabvo")
+
+[node name="Avenue_Stairs_Lower" type="Node3D" parent="Stairs" unique_id=1520915054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 73, -271)
+script = ExtResource("9_8x574")
+end_point = Vector3(0, 4.5, -10)
+stair_width = 12.0
+standard_step_height = 0.25
+stair_material = ExtResource("10_oabvo")
+
+[node name="Avenue_Stairs_Upper" type="Node3D" parent="Stairs" unique_id=7579689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 77.5, -295)
+script = ExtResource("9_8x574")
+end_point = Vector3(0, 4.3700027, -10)
+stair_width = 12.0
+standard_step_height = 0.25
+stair_material = ExtResource("10_oabvo")
+
+[node name="Parapets" type="Node3D" parent="." unique_id=494380228]
+
+[node name="West_Balcony_Parapet_W" type="Node3D" parent="Parapets" unique_id=576707198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -283.7, 71.57, -234.3)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(0, 0, -12.199997)
+wall_height = 1.0
+merlon_height = 0.6
+thickness = 0.5
+material = ExtResource("4_uptgc")
+
+[node name="Rampart_2F_Parapet_W" type="Node3D" parent="Parapets" unique_id=834724666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -271.7, 84.5, -225)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(0, 0, -16.5)
+merlon_height = 0.8
+thickness = 0.6
+material = ExtResource("4_uptgc")
+
+[node name="Rampart_2F_Parapet_E" type="Node3D" parent="Parapets" unique_id=1267238762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264.3, 84.5, -225)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(0, 0, -16.5)
+merlon_height = 0.8
+thickness = 0.6
+material = ExtResource("4_uptgc")
+
+[node name="Rampart_2F_East_Parapet_S" type="Node3D" parent="Parapets" unique_id=2311828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -264, 84.5, -242.1)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(7.700012, 0, 0)
+merlon_height = 0.8
+thickness = 0.6
+material = ExtResource("4_uptgc")
+
+[node name="Rampart_2F_East_Parapet_N" type="Node3D" parent="Parapets" unique_id=136201645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -267.8, 84.5, -247.7)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(7.5999756, 0, 0)
+merlon_height = 0.8
+thickness = 0.6
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Mid_Parapet_N" type="Node3D" parent="Parapets" unique_id=1057672352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -260.2, 78.5, -270.7)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(5.400009, 0, 0)
+wall_height = 1.1
+merlon_height = 0.7
+thickness = 0.5
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Mid_Parapet_W" type="Node3D" parent="Parapets" unique_id=320546629]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -260.2, 78.5, -265.2)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(0, 0, -5.5)
+wall_height = 1.1
+merlon_height = 0.7
+thickness = 0.5
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Jar_Parapet_S" type="Node3D" parent="Parapets" unique_id=742702506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -244.2, 74, -265.8)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(8.399994, 0, 0)
+wall_height = 1.1
+merlon_height = 0.7
+thickness = 0.5
+material = ExtResource("4_uptgc")
+
+[node name="North_Courtyard_Parapet_W" type="Node3D" parent="Parapets" unique_id=1144652826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -273.7, 71.57, -247)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(0, 0, -28.700012)
+material = ExtResource("4_uptgc")
+
+[node name="North_Courtyard_Parapet_N" type="Node3D" parent="Parapets" unique_id=1756127994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -273.7, 71.57, -275.7)
+script = ExtResource("11_a1rgw")
+end_point = Vector3(25.40001, 0, 0)
+material = ExtResource("4_uptgc")
+
+[node name="Ramps" type="Node3D" parent="." unique_id=298460060]
+
+[node name="Rampart2F_Loop_Stairs_1_rail_L" type="Node3D" parent="Ramps" unique_id=1700348804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -256, 85.5, -248)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, -6, -17)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Loop_Stairs_1_rail_R" type="Node3D" parent="Ramps" unique_id=713354353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -260, 85.5, -248)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, -6, -17)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Loop_Stairs_2_rail_L" type="Node3D" parent="Ramps" unique_id=633136410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -254.5, 79.5, -266)
+script = ExtResource("12_3caio")
+end_point = Vector3(10, -4.5, 0)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Loop_Stairs_2_rail_R" type="Node3D" parent="Ramps" unique_id=1962109571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -254.5, 79.5, -270)
+script = ExtResource("12_3caio")
+end_point = Vector3(10, -4.5, 0)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Courtyard_to_JarTerrace_Stairs_rail_L" type="Node3D" parent="Ramps" unique_id=903203025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248, 72.57, -266.3)
+script = ExtResource("12_3caio")
+end_point = Vector3(8, 2.4300003, 0)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Courtyard_to_JarTerrace_Stairs_rail_R" type="Node3D" parent="Ramps" unique_id=3300931]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248, 72.57, -273.7)
+script = ExtResource("12_3caio")
+end_point = Vector3(8, 2.4300003, 0)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Jar_Scaffold_Ramp_1" type="Node3D" parent="Ramps" unique_id=2087480230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -234, 74, -279)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, 2.800003, -6)
+width = 2.2
+thickness = 0.22
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Ramp_2" type="Node3D" parent="Ramps" unique_id=1820075933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -224.5, 74, -284)
+script = ExtResource("12_3caio")
+end_point = Vector3(5, 3.5, 0)
+width = 2.4
+thickness = 0.22
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="JarTerrace_to_Avenue_Walkway" type="Node3D" parent="Ramps" unique_id=2058172182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215, 74, -269)
+script = ExtResource("12_3caio")
+end_point = Vector3(19, -1, 0)
+width = 5.6
+material = ExtResource("10_oabvo")
+
+[node name="Avenue_Stairs_Lower_rail_L" type="Node3D" parent="Ramps" unique_id=817936676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.8, 74, -271)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, 4.5, -10)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Stairs_Lower_rail_R" type="Node3D" parent="Ramps" unique_id=730364284]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -196.2, 74, -271)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, 4.5, -10)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Stairs_Upper_rail_L" type="Node3D" parent="Ramps" unique_id=660173822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -183.8, 78.5, -295)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, 4.3700027, -10)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Stairs_Upper_rail_R" type="Node3D" parent="Ramps" unique_id=1236439083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -196.2, 78.5, -295)
+script = ExtResource("12_3caio")
+end_point = Vector3(0, 4.3700027, -10)
+width = 0.4
+thickness = 1.2
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Columns" type="Node3D" parent="." unique_id=956232658]
+
+[node name="Living_Jar_Large" type="Node3D" parent="Columns" unique_id=1810180360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -224, 74, -289.5)
+script = ExtResource("13_y1psd")
+radius = 1.25
+height = 2.7
+base_height = 0.0
+capital_height = 0.0
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Living_Jar_Small_0" type="Node3D" parent="Columns" unique_id=1165184487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -226.2, 74, -288.2)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 1.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Living_Jar_Small_1" type="Node3D" parent="Columns" unique_id=1961449775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -221.8, 74, -288.5)
+script = ExtResource("13_y1psd")
+radius = 0.6
+height = 1.3
+base_height = 0.0
+capital_height = 0.0
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Living_Jar_Small_2" type="Node3D" parent="Columns" unique_id=2057990454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -223.5, 74, -273)
+script = ExtResource("13_y1psd")
+radius = 0.65
+height = 1.4
+base_height = 0.0
+capital_height = 0.0
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Living_Jar_Small_3" type="Node3D" parent="Columns" unique_id=1527458710]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -233, 74, -272.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 1.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Avenue_Col_W_0" type="Node3D" parent="Columns" unique_id=435933915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.4, 73, -266)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_E_0" type="Node3D" parent="Columns" unique_id=2128702364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 73, -266)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_W_1" type="Node3D" parent="Columns" unique_id=1376445541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.4, 73, -271)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_E_1" type="Node3D" parent="Columns" unique_id=1024919416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 73, -271)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_E_2" type="Node3D" parent="Columns" unique_id=135077482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 77.5, -281.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_E_3" type="Node3D" parent="Columns" unique_id=1539888685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 77.5, -287.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_W_4" type="Node3D" parent="Columns" unique_id=770326212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.4, 77.5, -294.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_E_4" type="Node3D" parent="Columns" unique_id=1818688325]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 77.5, -294.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_W_5" type="Node3D" parent="Columns" unique_id=1077084795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.4, 81.87, -305.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Col_E_5" type="Node3D" parent="Columns" unique_id=481246809]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.6, 81.87, -305.5)
+script = ExtResource("13_y1psd")
+radius = 0.55
+height = 6.2
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Golden_Seed_Planter" type="Node3D" parent="Columns" unique_id=1962318237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192, 77.5, -286)
+script = ExtResource("13_y1psd")
+style = 2
+radius = 1.45
+height = 0.7
+base_height = 0.0
+capital_height = 0.0
+material_key = "boss"
+material = ExtResource("7_qkybr")
+
+[node name="Nepheli_Pillar_0" type="Node3D" parent="Columns" unique_id=151237036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211, 77.5, -280)
+script = ExtResource("13_y1psd")
+radius = 0.45
+height = 6.0
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Pillar_1" type="Node3D" parent="Columns" unique_id=1991462719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204, 77.5, -280)
+script = ExtResource("13_y1psd")
+radius = 0.45
+height = 6.0
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Pillar_2" type="Node3D" parent="Columns" unique_id=670613501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211, 77.5, -288)
+script = ExtResource("13_y1psd")
+radius = 0.45
+height = 6.0
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Nepheli_Pillar_3" type="Node3D" parent="Columns" unique_id=778981826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204, 77.5, -288)
+script = ExtResource("13_y1psd")
+radius = 0.45
+height = 6.0
+base_height = 0.0
+capital_height = 0.0
+material_key = "wall"
+material = ExtResource("4_uptgc")
+
+[node name="Masses" type="Node3D" parent="." unique_id=2093719405]
+
+[node name="Liftside_Chamber_West_Roof" type="Node3D" parent="Masses" unique_id=602920782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -276, 78.67, -240)
+script = ExtResource("15_0u37n")
+profile = 1
+size = Vector3(8.2, 3.4, 14.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "roof_deco"
+material = ExtResource("5_xwibn")
+
+[node name="Liftside_Pilaster_0" type="Node3D" parent="Masses" unique_id=1180989001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -279, 74.82, -234)
+script = ExtResource("15_0u37n")
+size = Vector3(0.9, 6.5, 0.9)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Liftside_Pilaster_1" type="Node3D" parent="Masses" unique_id=1912078166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265, 74.82, -234)
+script = ExtResource("15_0u37n")
+size = Vector3(0.9, 6.5, 0.9)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Liftside_Pilaster_2" type="Node3D" parent="Masses" unique_id=728313304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -279, 74.82, -246)
+script = ExtResource("15_0u37n")
+size = Vector3(0.9, 6.5, 0.9)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Liftside_Pilaster_3" type="Node3D" parent="Masses" unique_id=4211716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265, 74.82, -246)
+script = ExtResource("15_0u37n")
+size = Vector3(0.9, 6.5, 0.9)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Liftside_Foundation" type="Node3D" parent="Masses" unique_id=1873591049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -272, 65.97, -240)
+script = ExtResource("15_0u37n")
+size = Vector3(16.4, 10, 14.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Grace_liftside_chamber" type="Node3D" parent="Masses" unique_id=1522444592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -273.82, 71.57, -240.04)
+script = ExtResource("15_0u37n")
+profile = 10
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "grace"
+material = ExtResource("17_cno7m")
+collision = false
+
+[node name="Portal_Courtyard_Jamb_N" type="Node3D" parent="Masses" unique_id=869071813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -255, 74.07, -242.2)
+script = ExtResource("15_0u37n")
+size = Vector3(0.9, 5, 0.9)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Portal_Courtyard_Jamb_S" type="Node3D" parent="Masses" unique_id=357825525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -255, 74.07, -237.8)
+script = ExtResource("15_0u37n")
+size = Vector3(0.9, 5, 0.9)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Portal_Courtyard_Lintel" type="Node3D" parent="Masses" unique_id=1692403746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -255, 76.77, -240)
+script = ExtResource("15_0u37n")
+size = Vector3(1, 0.8, 5.2)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Cliff_Drop_Ledge_Marker" type="Node3D" parent="Masses" unique_id=580997900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -278, 71.72, -250.6)
+script = ExtResource("15_0u37n")
+size = Vector3(3.8, 0.3, 0.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Cliff_West_Massing" type="Node3D" parent="Masses" unique_id=1166477447]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -282, 62.57, -242.5)
+script = ExtResource("15_0u37n")
+size = Vector3(8, 17, 20)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Cliff_Drop_Step_1" type="Node3D" parent="Masses" unique_id=1504761907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -278, 62.5, -252.5)
+script = ExtResource("15_0u37n")
+size = Vector3(4.5, 4, 3)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="ElevA_Shaft_Cap" type="Node3D" parent="Masses" unique_id=1096296150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 90.1, -244)
+script = ExtResource("15_0u37n")
+profile = 1
+size = Vector3(5, 2.2, 5)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "roof_deco"
+material = ExtResource("5_xwibn")
+
+[node name="Elevator_A_Platform" type="Node3D" parent="Masses" unique_id=1082772402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 71.77, -244)
+script = ExtResource("15_0u37n")
+size = Vector3(3.4, 0.4, 3.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Elevator_A_Button" type="Node3D" parent="Masses" unique_id=1732476529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270, 72.05, -244)
+script = ExtResource("15_0u37n")
+profile = 2
+radius = 0.55
+height = 0.16
+segments = 12
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "grace"
+material = ExtResource("17_cno7m")
+collision = false
+
+[node name="Elevator_A_Rail_0" type="Node3D" parent="Masses" unique_id=143855874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -271.7, 79.535, -242.3)
+script = ExtResource("15_0u37n")
+size = Vector3(0.18, 15.93, 0.18)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Elevator_A_Rail_1" type="Node3D" parent="Masses" unique_id=933167374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268.3, 79.535, -242.3)
+script = ExtResource("15_0u37n")
+size = Vector3(0.18, 15.93, 0.18)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Elevator_A_Rail_2" type="Node3D" parent="Masses" unique_id=997663659]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -271.7, 79.535, -245.7)
+script = ExtResource("15_0u37n")
+size = Vector3(0.18, 15.93, 0.18)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Elevator_A_Rail_3" type="Node3D" parent="Masses" unique_id=739299576]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268.3, 79.535, -245.7)
+script = ExtResource("15_0u37n")
+size = Vector3(0.18, 15.93, 0.18)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="North_Rampart_2F_Support_OverChamber" type="Node3D" parent="Masses" unique_id=110405706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268, 81.18, -237.4)
+script = ExtResource("15_0u37n")
+size = Vector3(7.6, 5.04, 8.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="North_Rampart_2F_Support_South" type="Node3D" parent="Masses" unique_id=223785612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268, 75.5, -228.75)
+script = ExtResource("15_0u37n")
+size = Vector3(8.2, 16.4, 8.5)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="North_Rampart_2F_Support_EastPier" type="Node3D" parent="Masses" unique_id=374909564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -258, 77.6, -246.2)
+script = ExtResource("15_0u37n")
+size = Vector3(3.8, 12.2, 2.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Portal_Rampart2F_Jamb_W" type="Node3D" parent="Masses" unique_id=1303212560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -270.5, 86.75, -226)
+script = ExtResource("15_0u37n")
+size = Vector3(1, 4.5, 1)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Portal_Rampart2F_Jamb_E" type="Node3D" parent="Masses" unique_id=1137054290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -265.5, 86.75, -226)
+script = ExtResource("15_0u37n")
+size = Vector3(1, 4.5, 1)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Portal_Rampart2F_Lintel" type="Node3D" parent="Masses" unique_id=1178624873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268, 89.4, -226)
+script = ExtResource("15_0u37n")
+size = Vector3(6, 0.8, 1.1)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Rampart2F_Loop_MidPier" type="Node3D" parent="Masses" unique_id=283650521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -257.5, 74.6, -268)
+script = ExtResource("15_0u37n")
+size = Vector3(5.4, 6.2, 5.2)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Rampart2F_Loop_JarPier" type="Node3D" parent="Masses" unique_id=1789389796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240, 70, -269)
+script = ExtResource("15_0u37n")
+size = Vector3(8.6, 6.4, 6.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Living_Jar_Terrace_Base" type="Node3D" parent="Masses" unique_id=1104479481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -227.5, 68.2, -280)
+script = ExtResource("15_0u37n")
+size = Vector3(25.4, 10, 30.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Jar_Scaffold_Post1_0" type="Node3D" parent="Masses" unique_id=184692887]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238.2, 76, -285.3)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post1_1" type="Node3D" parent="Masses" unique_id=1848150393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -230.3, 76, -285.3)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post1_2" type="Node3D" parent="Masses" unique_id=1684808896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -238.2, 76, -293.2)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post1_3" type="Node3D" parent="Masses" unique_id=1771507724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -230.3, 76, -293.2)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post2_0" type="Node3D" parent="Masses" unique_id=232036797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -219.2, 76.2, -277.3)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4.4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post2_1" type="Node3D" parent="Masses" unique_id=105122559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215.8, 76.2, -277.3)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4.4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post2_2" type="Node3D" parent="Masses" unique_id=204843316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -219.2, 76.2, -284)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4.4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post2_3" type="Node3D" parent="Masses" unique_id=107792449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215.8, 76.2, -284)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4.4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post2_4" type="Node3D" parent="Masses" unique_id=1733661561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -219.2, 76.2, -290.7)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4.4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Jar_Scaffold_Post2_5" type="Node3D" parent="Masses" unique_id=352525537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -215.8, 76.2, -290.7)
+script = ExtResource("15_0u37n")
+size = Vector3(0.28, 4.4, 0.28)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Avenue_Foundation_Mid" type="Node3D" parent="Masses" unique_id=1946917498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 71.5, -288)
+script = ExtResource("15_0u37n")
+size = Vector3(12.4, 10.4, 14.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Avenue_Foundation_High" type="Node3D" parent="Masses" unique_id=1494044122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 74.87, -306.5)
+script = ExtResource("15_0u37n")
+size = Vector3(12.4, 12.4, 4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Avenue_Entry_Arch_Pier_W" type="Node3D" parent="Masses" unique_id=1688971518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.2, 77.2, -265)
+script = ExtResource("15_0u37n")
+size = Vector3(1.6, 8.4, 1.8)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Entry_Arch_Pier_E" type="Node3D" parent="Masses" unique_id=1279589722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.8, 77.2, -265)
+script = ExtResource("15_0u37n")
+size = Vector3(1.6, 8.4, 1.8)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Entry_Arch_Lintel" type="Node3D" parent="Masses" unique_id=2065836997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 81.6, -265)
+script = ExtResource("15_0u37n")
+size = Vector3(12.4, 1.4, 1.8)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Mid_Arch_Pier_W" type="Node3D" parent="Masses" unique_id=1055274770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -195.2, 81.5, -294.5)
+script = ExtResource("15_0u37n")
+size = Vector3(1.6, 8, 1.8)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Mid_Arch_Pier_E" type="Node3D" parent="Masses" unique_id=687238264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184.8, 80.9, -294.5)
+script = ExtResource("15_0u37n")
+size = Vector3(1.6, 6.8, 1.8)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Avenue_Mid_Arch_Lintel_W" type="Node3D" parent="Masses" unique_id=1625297131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192.5, 85.7, -294.5)
+script = ExtResource("15_0u37n")
+size = Vector3(6.6, 1.2, 1.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Grace_golden_seed_sapling" type="Node3D" parent="Masses" unique_id=1805943405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192, 78.2, -286)
+script = ExtResource("15_0u37n")
+profile = 10
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "grace"
+material = ExtResource("17_cno7m")
+collision = false
+
+[node name="Golden_Seed_Canopy" type="Node3D" parent="Masses" unique_id=821068322]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -192, 81.7, -286)
+script = ExtResource("15_0u37n")
+size = Vector3(1.8, 1.1, 1.8)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "grace"
+material = ExtResource("17_cno7m")
+
+[node name="Nepheli_Room_Roof" type="Node3D" parent="Masses" unique_id=1420254040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -207.5, 84.1, -284)
+script = ExtResource("15_0u37n")
+profile = 1
+size = Vector3(15.6, 3.8, 16.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "roof_walk"
+material = ExtResource("18_fgepu")
+
+[node name="Nepheli_Room_Table" type="Node3D" parent="Masses" unique_id=916205350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.5, 78, -284)
+script = ExtResource("15_0u37n")
+size = Vector3(2, 1, 3.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "wood"
+material = ExtResource("6_lttg5")
+
+[node name="Secluded_Cell_Roof" type="Node3D" parent="Masses" unique_id=434629861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 87.97, -313.5)
+script = ExtResource("15_0u37n")
+profile = 1
+size = Vector3(10.6, 3.2, 11.6)
+ridge_axis = "X"
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "roof_deco"
+material = ExtResource("5_xwibn")
+
+[node name="Secluded_Cell_Foundation" type="Node3D" parent="Masses" unique_id=194546330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 76.37, -313.5)
+script = ExtResource("15_0u37n")
+size = Vector3(10.4, 9.8, 11.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Grace_secluded_cell" type="Node3D" parent="Masses" unique_id=1626897993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.93, 81.87, -313.47)
+script = ExtResource("15_0u37n")
+profile = 10
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "grace"
+material = ExtResource("17_cno7m")
+collision = false
+
+[node name="Godrick_Fog_Vestibule_Roof" type="Node3D" parent="Masses" unique_id=1616365134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -198.855, 89.66, -314.08)
+script = ExtResource("15_0u37n")
+profile = 1
+size = Vector3(8.31, 2.4, 7.2)
+ridge_axis = "X"
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "roof_deco"
+material = ExtResource("5_xwibn")
+
+[node name="Vestibule_Rib_S_0" type="Node3D" parent="Masses" unique_id=372167143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -196.8, 85.46, -311.33)
+script = ExtResource("15_0u37n")
+size = Vector3(0.65, 7.2, 0.55)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Vestibule_Rib_N_0" type="Node3D" parent="Masses" unique_id=1065854463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -196.8, 85.46, -316.83)
+script = ExtResource("15_0u37n")
+size = Vector3(0.65, 7.2, 0.55)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Vestibule_Rib_Top_0" type="Node3D" parent="Masses" unique_id=1939514808]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -196.8, 88.71, -314.08)
+script = ExtResource("15_0u37n")
+size = Vector3(0.65, 0.7, 6.2)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Vestibule_Rib_S_1" type="Node3D" parent="Masses" unique_id=1726577684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.6, 85.46, -311.33)
+script = ExtResource("15_0u37n")
+size = Vector3(0.65, 7.2, 0.55)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Vestibule_Rib_N_1" type="Node3D" parent="Masses" unique_id=1229767985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.6, 85.46, -316.83)
+script = ExtResource("15_0u37n")
+size = Vector3(0.65, 7.2, 0.55)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Vestibule_Rib_Top_1" type="Node3D" parent="Masses" unique_id=1508780449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.6, 88.71, -314.08)
+script = ExtResource("15_0u37n")
+size = Vector3(0.65, 0.7, 6.2)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material = ExtResource("4_uptgc")
+
+[node name="Godrick_Fog_Vestibule_Foundation" type="Node3D" parent="Masses" unique_id=1708086992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200.255, 75.86, -314.08)
+script = ExtResource("15_0u37n")
+size = Vector3(11, 10.4, 7.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "cliff"
+material = ExtResource("16_f33hb")
+
+[node name="Godrick_Boss_Fog_Slab" type="Node3D" parent="Masses" unique_id=1667731298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 85.36, -314.08)
+script = ExtResource("15_0u37n")
+size = Vector3(0.45, 7, 5)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "fog"
+material = ExtResource("19_ewi82")
+collision = false
+
+[node name="Godrick_Fog_Arch_Pier_S" type="Node3D" parent="Masses" unique_id=733681487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 86.26, -310.78)
+script = ExtResource("15_0u37n")
+size = Vector3(2, 8.8, 1.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Godrick_Fog_Arch_Pier_N" type="Node3D" parent="Masses" unique_id=977785759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 86.26, -317.38)
+script = ExtResource("15_0u37n")
+size = Vector3(2, 8.8, 1.6)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Godrick_Fog_Arch_Lintel" type="Node3D" parent="Masses" unique_id=2144620971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 89.76, -314.08)
+script = ExtResource("15_0u37n")
+size = Vector3(2.2, 1.8, 8.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "interactive"
+material = ExtResource("14_0dmu2")
+
+[node name="Godrick_Fog_Arch_Crown" type="Node3D" parent="Masses" unique_id=1499344844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 91.26, -314.08)
+script = ExtResource("15_0u37n")
+size = Vector3(1.6, 1.2, 6.4)
+polygon = PackedVector2Array()
+custom_faces = PackedVector3Array()
+material_key = "boss"
+material = ExtResource("7_qkybr")
+
+[node name="Anchors" type="Node3D" parent="." unique_id=2090491267]
+
+[node name="GraceAnchor_liftside_chamber" type="Marker3D" parent="Anchors" unique_id=1026277854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -273.82, 71.57, -240.04)
+script = ExtResource("20_wxr06")
+anchor_id = "liftside_chamber"
+role = "grace"
+label = "Liftside Chamber (升降机旁房间)"
+
+[node name="GraceAnchor_golden_seed_sapling" type="Marker3D" parent="Anchors" unique_id=1342960557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -192, 78.2, -286)
+script = ExtResource("20_wxr06")
+anchor_id = "golden_seed_sapling"
+role = "grace"
+label = "golden_seed_sapling"
+
+[node name="GraceAnchor_secluded_cell" type="Marker3D" parent="Anchors" unique_id=580437503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -189.93, 81.87, -313.47)
+script = ExtResource("20_wxr06")
+anchor_id = "secluded_cell"
+role = "grace"
+label = "Secluded Cell (深处小房间)"
+
+[node name="Portal_P_04_08_north_rampart_2f" type="Marker3D" parent="Anchors" unique_id=809388724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -268, 84.5, -226)
+script = ExtResource("20_wxr06")
+anchor_id = "P_04_08_north_rampart_2f"
+role = "portal"
+label = "P_04_08_north_rampart_2f"
+
+[node name="Portal_P_07_08_courtyard_to_liftside" type="Marker3D" parent="Anchors" unique_id=930203346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -255, 71.6, -240)
+script = ExtResource("20_wxr06")
+anchor_id = "P_07_08_courtyard_to_liftside"
+role = "portal"
+label = "P_07_08_courtyard_to_liftside"
+
+[node name="Portal_P_07_08_courtyard_north_road" type="Marker3D" parent="Anchors" unique_id=1777140868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 73, -265)
+script = ExtResource("20_wxr06")
+anchor_id = "P_07_08_courtyard_north_road"
+role = "portal"
+label = "P_07_08_courtyard_north_road"
+
+[node name="Portal_P_08_09_godrick_fog_gate" type="Marker3D" parent="Anchors" unique_id=1718850396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -202.71, 81.86, -314.08)
+script = ExtResource("20_wxr06")
+anchor_id = "P_08_09_godrick_fog_gate"
+role = "portal"
+label = "P_08_09_godrick_fog_gate"
+
+[node name="Portal_P_08_10_liftside_cliff_drop" type="Marker3D" parent="Anchors" unique_id=109633985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -278, 71.6, -248)
+script = ExtResource("20_wxr06")
+anchor_id = "P_08_10_liftside_cliff_drop"
+role = "portal"
+label = "P_08_10_liftside_cliff_drop"

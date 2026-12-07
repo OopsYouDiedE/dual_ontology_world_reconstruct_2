@@ -35,12 +35,34 @@ func _verify_level(scene_path: String, exp_graces: int, exp_portals: int, exp_sh
 		"%s auto-mounts AcademyLevelRuntime + DualModeInteractionHud + UnifiedDialoguePresenter" % scene_path.get_file())
 
 	var loader: Node3D = lvl.loader
-	check(loader != null and loader.loaded_mesh_count > 1000,
-		"%s loaded %d meshes (%d solid colliders, %d passable fog/grace)" % [
+	check(loader != null and loader.loaded_piece_count > 1000 and loader.loaded_mesh_count > 1000,
+		"%s loaded %d ArchBuilder StructurePiece3D pieces / %d meshes (%d solid colliders, %d passable fog/grace)" % [
 			scene_path.get_file(),
+			loader.loaded_piece_count if loader else 0,
 			loader.loaded_mesh_count if loader else 0,
 			loader.loaded_collider_count if loader else 0,
 			loader.fog_passable_count if loader else 0,
+		])
+	var struct_roots := 0
+	var piece_plan_ok := 0
+	var piece_checked := 0
+	if loader != null and is_instance_valid(loader.zones_root):
+		for ch in loader.zones_root.get_children():
+			if ch is LevelStructure3D:
+				struct_roots += 1
+				if ch.floors().size() > 0 or ch.walls().size() > 0:
+					for p in ch.find_children("*", "", true, false):
+						if p is StructurePiece3D:
+							piece_checked += 1
+							var outline: PackedVector2Array = p.plan_outline()
+							var handles: Array = p.plan_handles()
+							var kind: String = p.plan_kind()
+							if outline.size() >= 3 and not kind.is_empty() and (handles is Array):
+								piece_plan_ok += 1
+	check(struct_roots == 10, "%s mounts 10 editable LevelStructure3D zone roots (got %d)" % [scene_path.get_file(), struct_roots])
+	check(piece_checked > 1000 and piece_plan_ok == piece_checked,
+		"%s all %d StructurePiece3D nodes expose valid ArchBuilder 2D plan geometry (%d/%d)" % [
+			scene_path.get_file(), piece_checked, piece_plan_ok, piece_checked
 		])
 	check(loader.fog_passable_count > 0, "%s keeps fog/grace meshes non-solid (%d)" % [scene_path.get_file(), loader.fog_passable_count])
 	check(loader.graces.size() == exp_graces, "%s grace count == %d (got %d)" % [scene_path.get_file(), exp_graces, loader.graces.size()])

@@ -123,7 +123,7 @@ func _on_level_ready() -> void:
 		loader = LoaderScript.new()
 		loader.name = "WhiteboxZoneLoader3D"
 		add_child(loader)
-	loader.zones_dir = str(cfg.get("zones_dir", ""))
+	loader.structures_dir = str(cfg.get("structures_dir", ""))
 	loader.spec_path = str(cfg.get("spec_path", ""))
 	if loader.zones_root == null:
 		loader.load_world()

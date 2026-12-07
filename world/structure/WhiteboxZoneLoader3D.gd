@@ -1,12 +1,17 @@
 @tool
 extends Node3D
 class_name WhiteboxZoneLoader3D
-## Reusable multi-zone GLB whitebox loader & spec registry for 10-zone Elden Ring
-## whitebox worlds (Leyndell, Stormveil). Reads master spec JSON, mounts zone GLBs,
-## generates trimesh colliders on solid architectural surfaces while keeping fog gates
-## and Grace light beacons passable, and exposes Grace / Portal / Shortcut anchors.
+## Reusable multi-zone ArchBuilder LevelStructure3D loader & spec registry for 10-zone
+## Elden Ring whitebox worlds (Leyndell & Stormveil). Reads master spec JSON, instances
+## editable LevelStructure3D zone .tscn scenes (each composed of SmartFloorZone3D,
+## SmartWall3D, SmartStair3D, StructureParapet3D, StructureRamp3D, StructureColumn3D,
+## StructureArch3D, StructureMass3D, and LevelAnchor3D), tags zone metadata on physics
+## bodies, and exposes Grace / Portal anchors.
 
-@export_dir var zones_dir: String = ""
+const PieceScript := preload("res://world/structure/StructurePiece3D.gd")
+const LevelStructureScript := preload("res://world/structure/LevelStructure3D.gd")
+
+@export_dir var structures_dir: String = ""
 @export_file("*.json") var spec_path: String = ""
 @export var zone_count: int = 10
 
@@ -14,6 +19,7 @@ var spec: Dictionary = {}
 var graces: Array[Dictionary] = []
 var portals: Array[Dictionary] = []
 var zones_root: Node3D
+var loaded_piece_count: int = 0
 var loaded_mesh_count: int = 0
 var loaded_collider_count: int = 0
 var fog_passable_count: int = 0
@@ -28,7 +34,7 @@ static func er_to_gd(v: Array) -> Vector3:
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	if zones_root == null and not zones_dir.is_empty():
+	if zones_root == null and not structures_dir.is_empty():
 		load_world()
 
 
@@ -39,21 +45,22 @@ func load_world() -> int:
 	zones_root = Node3D.new()
 	zones_root.name = "WhiteboxZones"
 	add_child(zones_root)
+	loaded_piece_count = 0
 	loaded_mesh_count = 0
 	loaded_collider_count = 0
 	fog_passable_count = 0
 
 	for i in range(1, zone_count + 1):
 		var zid := "zone_%02d" % i
-		var path := zones_dir.path_join("%s.glb" % zid)
-		var scene_node := _instantiate_glb(path)
+		var path := structures_dir.path_join("%s.tscn" % zid)
+		var scene_node := _instantiate_scene(path)
 		if scene_node == null:
-			push_warning("WhiteboxZoneLoader3D: missing or unreadable GLB '%s'" % path)
+			push_warning("WhiteboxZoneLoader3D: missing or unreadable structure scene '%s'" % path)
 			continue
 		scene_node.name = zid
 		zones_root.add_child(scene_node)
-		_attach_solid_colliders(scene_node, zid)
-	return loaded_mesh_count
+		_index_zone_tree(scene_node, zid)
+	return loaded_piece_count
 
 
 func _load_spec() -> void:
@@ -94,45 +101,29 @@ func _load_spec() -> void:
 		})
 
 
-func _instantiate_glb(res_path: String) -> Node:
-	if ResourceLoader.exists(res_path):
-		var packed := ResourceLoader.load(res_path) as PackedScene
-		if packed != null:
-			return packed.instantiate()
-	var abs_path := ProjectSettings.globalize_path(res_path)
-	if not FileAccess.file_exists(abs_path):
+func _instantiate_scene(res_path: String) -> Node:
+	if not ResourceLoader.exists(res_path):
 		return null
-	var gltf := GLTFDocument.new()
-	var state := GLTFState.new()
-	if gltf.append_from_file(abs_path, state) == OK:
-		return gltf.generate_scene(state)
-	return null
+	var packed := ResourceLoader.load(res_path) as PackedScene
+	if packed == null:
+		return null
+	return packed.instantiate()
 
 
-func _is_non_solid_whitebox_mesh(mi: MeshInstance3D) -> bool:
-	if mi.name.begins_with("Grace_"):
-		return true
-	if mi.mesh != null and mi.mesh.get_surface_count() > 0:
-		var mat := mi.mesh.surface_get_material(0)
-		if mat != null and mat.resource_name == "WB_fog":
-			return true
-	return false
-
-
-func _attach_solid_colliders(node: Node, zid: String) -> void:
-	if node is MeshInstance3D:
+func _index_zone_tree(node: Node, zid: String) -> void:
+	if node is PieceScript:
+		loaded_piece_count += 1
+		node.set_meta(&"zone_id", zid)
+		var col_prop: Variant = node.get("collision")
+		if col_prop is bool and not bool(col_prop):
+			fog_passable_count += 1
+	elif node is StaticBody3D:
+		loaded_collider_count += 1
+		node.set_meta(&"zone_id", zid)
+	elif node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
 			loaded_mesh_count += 1
 			mi.set_meta(&"zone_id", zid)
-			if _is_non_solid_whitebox_mesh(mi):
-				fog_passable_count += 1
-			else:
-				mi.create_trimesh_collision()
-				loaded_collider_count += 1
-				for ch in mi.get_children():
-					if ch is StaticBody3D:
-						ch.set_meta(&"mesh_name", mi.name)
-						ch.set_meta(&"zone_id", zid)
 	for child in node.get_children():
-		_attach_solid_colliders(child, zid)
+		_index_zone_tree(child, zid)

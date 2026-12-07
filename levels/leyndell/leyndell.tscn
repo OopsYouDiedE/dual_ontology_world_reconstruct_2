@@ -8,7 +8,7 @@ script = ExtResource("1_level")
 
 [node name="WhiteboxZoneLoader3D" type="Node3D" parent="."]
 script = ExtResource("2_loader")
-zones_dir = "res://assets/architecture/leyndell"
+structures_dir = "res://levels/leyndell/structures"
 spec_path = "res://levels/leyndell/leyndell_master_spec.json"
 
 [node name="SunLight" type="DirectionalLight3D" parent="."]

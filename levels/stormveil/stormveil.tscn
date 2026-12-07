@@ -8,7 +8,7 @@ script = ExtResource("1_level")
 
 [node name="WhiteboxZoneLoader3D" type="Node3D" parent="."]
 script = ExtResource("2_loader")
-zones_dir = "res://assets/architecture/stormveil"
+structures_dir = "res://levels/stormveil/structures"
 spec_path = "res://levels/stormveil/stormveil_master_spec.json"
 
 [node name="SunLight" type="DirectionalLight3D" parent="."]

@@ -8,7 +8,7 @@ func _whitebox_config() -> Dictionary:
 	return {
 		"level_id": "stormveil_castle_whitebox_v2",
 		"title": "史东薇尔城 · 10区立体白盒",
-		"zones_dir": "res://assets/architecture/stormveil",
+		"structures_dir": "res://levels/stormveil/structures",
 		"spec_path": "res://levels/stormveil/stormveil_master_spec.json",
 		"default_grace_index": 2,
 		"shortcuts": [

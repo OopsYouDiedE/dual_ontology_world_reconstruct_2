@@ -114,8 +114,12 @@ func _setup() -> void:
 	var env_node := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if env_node != null and env_node.environment != null:
 		DualRenderAdapter.configure_environment(env_node.environment, "night")
-		env_node.environment.ambient_light_color = Color("18202e")
-		env_node.environment.ambient_light_energy = 0.16 if DualRenderAdapter.is_forward_plus() else 0.24
+		env_node.environment.ambient_light_color = Color("2a374c")
+		env_node.environment.ambient_light_energy = 0.40 if DualRenderAdapter.is_forward_plus() else 0.48
+		if not DualRenderAdapter.is_forward_plus():
+			env_node.environment.adjustment_contrast = 1.06
+			env_node.environment.adjustment_brightness = 1.00
+	_apply_room302_furniture_palette(false)
 	DualRenderAdapter.apply_cel_actor(player.visual)
 	_cinema = DualRenderAdapter.attach_cinema_overlay(ui_layer)
 	if _cinema != null:
@@ -198,6 +202,84 @@ func _actor_anim() -> CharacterAnimator:
 	if not is_instance_valid(player) or not is_instance_valid(player.visual):
 		return null
 	return player.visual.get_meta("character_animator", null) as CharacterAnimator
+
+
+static func _room_mat(hex: String, roughness := 0.82, metallic := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(hex)
+	m.roughness = roughness
+	m.metallic = metallic
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
+	return m
+
+## Room 302 instance-only furniture & bedding palette override (leaves AcademyFurnitureCatalog untouched).
+func _apply_room302_furniture_palette(is_morning: bool) -> void:
+	var blanket_mat := _room_mat("8a939e" if is_morning else "7c766e", 0.92, 0.0)
+	var fold_mat := _room_mat("7a838e" if is_morning else "6d6760", 0.92, 0.0)
+	var linen_mat := _room_mat("c6cdd4" if is_morning else "bfb8ad", 0.92, 0.0)
+	var walnut_mat := _room_mat("3a2c24", 0.78, 0.0)
+	var walnut_inset := _room_mat("33261f", 0.80, 0.0)
+	var wash_wood := _room_mat("302a27", 0.78, 0.0)
+	var wash_inset := _room_mat("292421", 0.80, 0.0)
+	var basin_mat := _room_mat("9ba2aa", 0.62, 0.0)
+	var iron_mat := _room_mat("2a2e34", 0.72, 0.18)
+	var brass_mat := _room_mat("846e48", 0.55, 0.25)
+
+	var targets := [
+		["Room302/Shared/Bed", "bed"],
+		["Room302/Shared/BedsideCabinet", "wood"],
+		["Room302/Night/Chest", "chest"],
+		["Room302/Night/Washstand", "washstand"],
+		["Room302/Morning/Chest", "chest"],
+		["Room302/Morning/Washstand", "washstand"],
+	]
+	for entry in targets:
+		var node := root.get_node_or_null(str(entry[0]))
+		if node == null:
+			continue
+		var kind := str(entry[1])
+		for child in node.find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			if mi == null:
+				continue
+			var n := str(mi.name)
+			match kind:
+				"bed":
+					if "Blanket" in n:
+						mi.material_override = blanket_mat
+					elif "Fold" in n:
+						mi.material_override = fold_mat
+					elif "Pillow" in n or "Mattress" in n:
+						mi.material_override = linen_mat
+					elif "Inset" in n:
+						mi.material_override = walnut_inset
+					else:
+						mi.material_override = walnut_mat
+				"wood":
+					if "Handle" in n:
+						mi.material_override = brass_mat
+					elif "Inset" in n:
+						mi.material_override = walnut_inset
+					else:
+						mi.material_override = walnut_mat
+				"chest":
+					if "Band" in n:
+						mi.material_override = iron_mat
+					elif "Lock" in n:
+						mi.material_override = brass_mat
+					else:
+						mi.material_override = walnut_mat
+				"washstand":
+					if "Rim" in n or "Bottom" in n:
+						mi.material_override = basin_mat
+					elif "Tap" in n or "Handle" in n:
+						mi.material_override = brass_mat
+					elif "Drain" in n:
+						mi.material_override = iron_mat
+					elif "Inset" in n:
+						mi.material_override = wash_inset
+					else:
+						mi.material_override = wash_wood
 
 # ── actions ──────────────────────────────────────────────────────────────────
 
@@ -350,9 +432,13 @@ func _change_room() -> void:
 	var env := (get_node_or_null("WorldEnvironment") as WorldEnvironment)
 	if env != null and env.environment != null:
 		DualRenderAdapter.configure_environment(env.environment, "daylight")
-		env.environment.ambient_light_color = Color("6b7d94")
-		env.environment.ambient_light_energy = 0.28 if DualRenderAdapter.is_forward_plus() else 0.36
+		env.environment.ambient_light_color = Color("5a6d85")
+		env.environment.ambient_light_energy = 0.48 if DualRenderAdapter.is_forward_plus() else 0.55
 		env.environment.background_color = Color("1a2230")
+		if not DualRenderAdapter.is_forward_plus():
+			env.environment.adjustment_contrast = 1.06
+			env.environment.adjustment_brightness = 1.00
+	_apply_room302_furniture_palette(true)
 	_beat("room_changed")
 
 ## Act 4: eyes open on a morning room of another shape; where the door was is solid wall.

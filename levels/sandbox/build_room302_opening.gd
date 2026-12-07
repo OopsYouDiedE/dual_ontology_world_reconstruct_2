@@ -57,8 +57,8 @@ func build() -> void:
 	we.background_mode = Environment.BG_COLOR
 	we.background_color = Color("070a10")
 	we.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	we.ambient_light_color = Color("222d3e")
-	we.ambient_light_energy = 0.24
+	we.ambient_light_color = Color("2a374c")
+	we.ambient_light_energy = 0.48
 	we.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.environment = we
 	kit.put(scene.get_node("Level"), env, "WorldEnvironment")
@@ -192,6 +192,14 @@ func _night(g: Node3D) -> void:
 	var street_pos := Vector3(WINDOW_X + 0.35, 2.35, ROOM.y + 1.45)
 	kit.put(g, street_cut, "StreetGlow", street_pos)
 	street_cut.basis = Basis.looking_at(Vector3(1.85, 0.0, 2.85) - street_pos, Vector3.UP)
+	# Soft, shadowless cool-slate ambient bounce so dark corners & ceiling stay readable gouache blue-grey.
+	var night_fill := OmniLight3D.new()
+	night_fill.light_color = Color("465d7c")
+	night_fill.light_energy = 0.62
+	night_fill.omni_range = 10.5
+	night_fill.omni_attenuation = 1.05
+	night_fill.shadow_enabled = false
+	kit.put(g, night_fill, "NightFill", Vector3(1.45, 2.2, 3.85))
 	kit.furniture(g, "Washstand", "washstand", Vector3(1.4, 0, 5.22), PI, {"width": 0.8, "depth": 0.54, "height": 0.84})
 	_contact_shadow(g, "WashShadow", Vector3(1.4, 0, 5.22), Vector2(1.05, 0.78), 0.48)
 	kit.furniture(g, "Chest", "foot_chest", Vector3(1.95, 0, 3.0), -PI * 0.5)
@@ -286,15 +294,15 @@ func _morning(g: Node3D) -> void:
 	var shaft_mat := ShaderMaterial.new()
 	shaft_mat.shader = SHAFT_SHADER
 	shaft_mat.set_shader_parameter("beam_color", Color("cfe3f7"))
-	shaft_mat.set_shader_parameter("opacity", 0.15)
-	shaft_mat.set_shader_parameter("streak_count", 5.0)
-	shaft_mat.set_shader_parameter("dust_strength", 0.38)
+	shaft_mat.set_shader_parameter("opacity", 0.24)
+	shaft_mat.set_shader_parameter("streak_count", 3.0)
+	shaft_mat.set_shader_parameter("dust_strength", 0.45)
 	var shaft_mid := (shaft_start + shaft_end) * 0.5
-	var y_axis := shaft_vec.normalized()
+	var y_axis := (shaft_start - shaft_end).normalized()
 	for idx in 2:
 		var shaft := MeshInstance3D.new()
 		var quad := QuadMesh.new()
-		quad.size = Vector2(1.05, shaft_vec.length())
+		quad.size = Vector2(1.25, shaft_vec.length())
 		shaft.mesh = quad
 		shaft.material_override = shaft_mat
 		shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

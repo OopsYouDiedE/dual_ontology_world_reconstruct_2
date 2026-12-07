@@ -11,6 +11,8 @@ docs/production/
   layout.md                                       单房动线、楼层与白盒
   art.md                                          房间构图、色面、Shader 和后处理
   characters.md                                   写实 6.5 头身与角色变体
+  detective-redesign.md                           侦探 MPFB2 重设计规格（四张设定图为准）
+  media/detective_sheets/                         侦探四张设定图
   media/hall-04.jpg                                 大厅 04 原始画面标尺
   verification.md                                 逻辑、资产、实机三层验证
 world/building/production/README.zh-CN.md  建筑生成、参数与装配

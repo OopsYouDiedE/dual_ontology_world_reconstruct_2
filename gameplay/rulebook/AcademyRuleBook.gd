@@ -16,6 +16,22 @@ const CHAPTER1_4 := ["U-02", "T-02", "S-01", "T-01"]
 ## All 9 printed initial rules for the protagonist's Chapter 1 field guide.
 const PLAYER_RULES := ["P-02", "P-04", "S-02", "C-01", "I-04", "U-02", "T-02", "S-01", "T-01"]
 
+## Implementation rollout (演出难度 × 解谜价值 review): tier 1 = puzzle-first rules that land now;
+## everything else is tier 2 (deferred, still compiled and queryable, just not scheduled for levels).
+## P-03 lands only its second half (equal-volume replacement); its first half (pin-tip stepping) stays deferred.
+const ROLLOUT_TIER1 := [
+	"S-02", "S-05", "S-06", "S-07", "M-01", "M-02", "P-03", "P-07", "T-01", "T-03", "I-01",
+	"I-02", "I-03", "C-01", "C-02", "C-03", "E-02", "B-01", "U-02", "D-02", "D-04",
+]
+## Tier 2 = high-risk staging (P-05 S-03 S-04 M-04 I-05 C-04 C-05 E-01 U-01 D-01),
+## cognition/pacing minefields (S-01 T-02 P-06) and situational overlays (P-02 P-04 I-04 D-03).
+const ROLLOUT_TIER2 := [
+	"P-02", "P-04", "P-05", "P-06", "S-01", "S-03", "S-04", "T-02", "M-04", "I-04", "I-05",
+	"C-04", "C-05", "E-01", "U-01", "D-01", "D-03",
+]
+## Deferred halves of tier-1 rules.
+const ROLLOUT_DEFERRED_PARTS := {"P-03": "step_on_brass_pins"}
+
 ## Companion baseline knowledge (§06):
 ## Hale (Physics, Clock & Boundary Engineer): lacks P-04 initially due to Railroad Guild dogma
 ## until persuaded with the 304 charred page.
@@ -318,6 +334,18 @@ static func engine() -> RuleAstEngine:
 ## Printed rules for the Chapter 1 field guide (the 9 initial rules, never deep/daemon rules).
 static func printed() -> Array:
 	return RULES.filter(func(d): return d.id in PLAYER_RULES)
+
+## Rollout tier (1 = land now, 2 = deferred) of a rule id; 0 when the id is unknown.
+static func rollout_tier(id: String) -> int:
+	if id in ROLLOUT_TIER1:
+		return 1
+	if id in ROLLOUT_TIER2:
+		return 2
+	return 0
+
+## Rule definitions of one rollout tier, in rulebook order.
+static func by_rollout(tier: int) -> Array:
+	return RULES.filter(func(d): return rollout_tier(str(d.id)) == tier)
 
 ## Look up one rule definition by id.
 static func find_rule(id: String) -> Dictionary:

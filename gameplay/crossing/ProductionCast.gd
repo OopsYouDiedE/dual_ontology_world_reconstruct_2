@@ -3,6 +3,12 @@ extends RefCounted
 ## UAL mocap clips, unified CharacterAnimator, and CastDielectric Toon. Residents have no body model yet.
 const FINISH := preload("res://framework/rendering/actors/CastDielectric.gdshader")
 const CLOTH := preload("res://framework/rendering/actors/WardrobeCloth.gdshader")
+## Zoned ink edge: materials whose name contains INK_TAG get CastInkEdge as next pass; a mesh with
+## vertex colours (the GLB's `ink` attribute) scales the edge per vertex (tools/character_pipeline/
+## mpfb_detective/ink.py), otherwise the part is inked evenly.
+const INK := preload("res://framework/rendering/actors/CastInkEdge.gdshader")
+const INK_TAG := "_Ink"
+const INK_SKIN := Color(0.20, 0.11, 0.09)
 const Animator := preload("res://gameplay/crossing/CharacterAnimator.gd")
 static var _materials := {}
 
@@ -65,5 +71,12 @@ static func _apply_finish(body: Node3D, key: String) -> void:
 					mat.set_shader_parameter("eye_wet_on", is_eye)
 					mat.set_shader_parameter("surface_roughness", stock.roughness)
 				if stock.albedo_texture: mat.set_shader_parameter("base_texture", stock.albedo_texture)
+				if stock.resource_name.contains(INK_TAG):
+					var edge := ShaderMaterial.new()
+					edge.shader = INK
+					edge.set_shader_parameter("use_vertex_weight", (mesh.mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_COLOR) != 0)
+					if stock.resource_name.contains("Skin"):
+						edge.set_shader_parameter("edge_color", INK_SKIN)
+					mat.next_pass = edge
 				finishes[stock] = mat
 			mesh.set_surface_override_material(i, finishes[stock])

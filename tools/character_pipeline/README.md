@@ -4,6 +4,40 @@
 - 不放：人物资产（`assets/characters/`）。规范见 `docs/production/characters.md`。
 - `repair_opening_clothes.py`：按基线 GLB 的哈希选择四位主角的局部贴合配方。侦探和霍铎收内层侧片，雀儿收袖口内层及上段长袜，卢西安收腰带侧片并重新分配下摆腿部权重。流程不放大外套，不改脸部、骨架、动作或贴图。用 `python tools/character_pipeline/repair_opening_clothes.py ORIGINAL.glb OUTPUT.glb` 从修改前的版本重建（输出放 `.runtime/`）。统一贴合依赖 NumPy；复现更早的霍铎袖口修复还需 SciPy。
 
+### 侦探 MPFB2 重建（Blender 扩展层）
+
+`build_detective_mpfb.py` 在 Blender 5.3 + MPFB 2.0.18 里生成侦探，顺序是：
+
+1. MPFB 素体（hm08）加目标混合 `DETAILS`；
+2. 动漫脸型拟合，再叠鼻部棱面；
+3. 宏参数求解（颅顶到下巴 7.5 头身、裆高比、肩峰宽）；
+4. 眼部件、头发、眼镜、衣层、表情键、追加骨；
+5. 输出 `assets/characters/heroes/detective_mpfb.glb`，连同 `.recipe.json` 和 `.extra_bones.json`。
+
+需要先装好 MPFB 2 扩展。`install_mpfb_toolkit.py` 把 `mpfb_detective/` 装成本地扩展，MPFB 侧栏会多出一个面板，可以手动逐步执行。扩展层不改 MPFB 本体，许可证同为 GPL-3。
+
+```
+blender -b --factory-startup --python tools/character_pipeline/build_detective_mpfb.py -- --stage body
+blender -b --factory-startup --python tools/character_pipeline/build_detective_mpfb.py -- --stage full
+```
+
+`body` 阶段只出素体和头部验收图，约 40 秒。`full` 阶段出成衣 GLB 和贴图。验收图写到 `.runtime/detective_mpfb/`：
+
+- `body_face_sheet.png`：光头，3 行（灰模 / 线框 / 硬边卡渲）× 3 列（正面 / 3/4 / 正侧面）；
+- `full_face_sheet.png`：戴上头发、眉毛、眼镜，3 行（成品材质 / 线框 / 卡渲）× 3 列，列同上。
+
+| 模块（`mpfb_detective/`） | 作用 |
+|---|---|
+| `anime_face.py` | 动漫脸型拟合，存为形态键 `detective-anime-face`，下颌线带存为顶点组 `detective-jawline`。拟合项：下庭比例（下巴上收、嘴上提）、平脸颊、高下颌角直线 V（侧面下颌底线是紧绷直线，接颈处平滑）、尖鼻、薄唇、窄眼浅眼窝、太阳穴外扩、颅顶压低 |
+| `sculpt.py` | 棱面雕刻（法线驱动 ARAP）。侦探只用 `nose` 区 |
+| `anime_eyes.py` | 眼睑开口、眼球 / 虹膜 / 高光 / 上睑阴影、头部 toon 法线 |
+| `ink.py` | 分区描边权重（`ink` 顶点色），Godot 端由 `CastInkEdge.gdshader` 绘制 |
+| `expressions.py` | 用 MPFB 表情单元生成 `FaceExpression` 形态键 |
+| `rigging.py` | mixamo 52 骨，加眼骨、颌骨和 `hem_` 下摆链；sidecar JSON |
+| `headgear.py` / `tailoring.py` / `wardrobe.py` | 头发、眉毛、睫毛、眼镜 / 大衣剪裁细节 / 由 MPFB 系统服装改裁的衣层 |
+| `paint.py` / `meshops.py` / `mpfb_link.py` / `mpfb_patches.py` | 贴图绘制 / 网格工具 / 定位 MPFB 服务 / MPFB 运行时补丁 |
+| `ui.py` | MPFB 侧栏面板 |
+
 ### Close-up note grips
 
 `bake_note_grips.gd` crops the forearm and fingers from the weighted MPFB wardrobe-base GLB and bakes a thumb-over, fingers-under pose. Run from the project root with Godot .NET:

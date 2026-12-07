@@ -80,6 +80,7 @@ uncounted_ext = ["uid", "import"]
 "docs/production/media/tools" = "工具图解截图，按章节编号平铺，tools-guide.md 直接相对引用"
 "levels/expedition_01/audio" = "出征 01 的音效库，按事件名平铺，FeedbackSound 以名字取用"
 "assets/characters/heroes" = "五名正式角色的 GLB 及其提取贴图；提取物必须与 GLB 同目录（Godot 导入约定）"
+"tests/levels/expedition" = "出征关卡测试集，按测试主题平铺（暂存例外，后续按模块拆分子目录）"
 
 # ---------------------------------------------------------------------------
 # 禁止出现（规则 layout.forbidden、layout.test_location、layout.no_empty_dirs）

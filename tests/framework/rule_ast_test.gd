@@ -27,6 +27,13 @@ func _initialize() -> void:
 		"the 9 Chapter-1 printed rules carry English (baseline) and Chinese text")
 	check(e.rules.filter(func(r): return r.hidden).size() == 29, "the 29 deep/daemon rules are hidden initially")
 
+	# Rollout tiers: puzzle-first rules land now, the rest are deferred; the two tiers partition all 38 rules.
+	var tier1_ids: Array = RuleBook.by_rollout(1).map(func(d): return d.id)
+	var tier2_ids: Array = RuleBook.by_rollout(2).map(func(d): return d.id)
+	check(tier1_ids.size() == 21 and tier2_ids.size() == 17, "rollout tier 1/2 hold 21 + 17 rules: %d + %d" % [tier1_ids.size(), tier2_ids.size()])
+	check(tier1_ids.size() + tier2_ids.size() == RuleBook.RULES.size() and RuleBook.RULES.all(func(d): return RuleBook.rollout_tier(str(d.id)) in [1, 2]),
+		"every rule belongs to exactly one rollout tier")
+
 	# Player-facing text passes the epistemic firewall.
 	var dialogues: Array = RuleBook.printed().map(func(d): return {"id": "rule_" + d.id, "text_zh": d.zh, "text_en": d.en})
 	var audit := LevelAudit.validate_manifest({"level_id": "rule_text", "title": "Rules", "capabilities": {"level_kind": "hall"}, "dialogues": dialogues})

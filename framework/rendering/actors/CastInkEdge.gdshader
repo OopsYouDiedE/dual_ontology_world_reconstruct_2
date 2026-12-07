@@ -1,0 +1,26 @@
+shader_type spatial;
+render_mode unshaded, cull_front, shadows_disabled, depth_draw_opaque;
+// Zoned ink edge for cast heroes: an inverted hull drawn as the next pass of materials whose name
+// contains `_Ink` (ProductionCast). The width is in pixels at 1080p; when the mesh carries the
+// `ink` vertex colour (tools/character_pipeline/mpfb_detective/ink.py) its red channel scales the
+// width per vertex, so the detective's jawline / chin / nose ridge get a full line and the eyes and
+// lips none. Weight 0 collapses the hull onto the surface (no line, no depth bias).
+
+uniform vec4 edge_color : source_color = vec4(0.055, 0.045, 0.05, 1.0);
+uniform float edge_px : hint_range(0.0, 6.0) = 1.7;
+uniform bool use_vertex_weight = false;
+
+void vertex() {
+	float weight = use_vertex_weight ? COLOR.r : 1.0;
+	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	vec3 n = MODELVIEW_NORMAL_MATRIX * NORMAL;
+	vec2 dir = (PROJECTION_MATRIX * vec4(n, 0.0)).xy;
+	float px = edge_px * weight * VIEWPORT_SIZE.y / 1080.0;
+	POSITION = clip;
+	POSITION.xy += dir / max(length(dir), 0.001) * 2.0 * px * clip.w / VIEWPORT_SIZE;
+	POSITION.z -= 0.000025 * clip.w * weight;
+}
+
+void fragment() {
+	ALBEDO = edge_color.rgb;
+}

@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "center_bone": "mixamorig:Hips",
+ "chains": [
+  {
+   "root": "hem_front_l_01",
+   "end": "hem_front_l_04",
+   "extend_end": true,
+   "end_length": 0.06,
+   "stiffness": 1.4,
+   "drag": 0.5,
+   "gravity": 0.6,
+   "radius": 0.03,
+   "collide": true
+  },
+  {
+   "root": "hem_front_r_01",
+   "end": "hem_front_r_04",
+   "extend_end": true,
+   "end_length": 0.06,
+   "stiffness": 1.4,
+   "drag": 0.5,
+   "gravity": 0.6,
+   "radius": 0.03,
+   "collide": true
+  },
+  {
+   "root": "hem_side_l_01",
+   "end": "hem_side_l_04",
+   "extend_end": true,
+   "end_length": 0.06,
+   "stiffness": 1.4,
+   "drag": 0.5,
+   "gravity": 0.6,
+   "radius": 0.03,
+   "collide": true
+  },
+  {
+   "root": "hem_side_r_01",
+   "end": "hem_side_r_04",
+   "extend_end": true,
+   "end_length": 0.06,
+   "stiffness": 1.4,
+   "drag": 0.5,
+   "gravity": 0.6,
+   "radius": 0.03,
+   "collide": true
+  },
+  {
+   "root": "hem_back_l_01",
+   "end": "hem_back_l_04",
+   "extend_end": true,
+   "end_length": 0.06,
+   "stiffness": 1.6,
+   "drag": 0.5,
+   "gravity": 0.6,
+   "radius": 0.03,
+   "collide": true
+  },
+  {
+   "root": "hem_back_r_01",
+   "end": "hem_back_r_04",
+   "extend_end": true,
+   "end_length": 0.06,
+   "stiffness": 1.6,
+   "drag": 0.5,
+   "gravity": 0.6,
+   "radius": 0.03,
+   "collide": true
+  }
+ ],
+ "colliders": [
+  {
+   "bone": "mixamorig:LeftUpLeg",
+   "tail": "mixamorig:LeftLeg",
+   "radius": 0.085
+  },
+  {
+   "bone": "mixamorig:RightUpLeg",
+   "tail": "mixamorig:RightLeg",
+   "radius": 0.085
+  },
+  {
+   "bone": "mixamorig:LeftLeg",
+   "tail": "mixamorig:LeftFoot",
+   "radius": 0.06
+  },
+  {
+   "bone": "mixamorig:RightLeg",
+   "tail": "mixamorig:RightFoot",
+   "radius": 0.06
+  }
+ ]
+}

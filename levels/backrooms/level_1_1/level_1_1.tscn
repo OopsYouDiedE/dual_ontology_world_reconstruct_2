@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bdlrg8urwdukh"]
 
-[ext_resource type="Script" path="res://levels/backrooms/level_1_1/Level1_1CorruptedCorridorLevel.gd" id="1_rkldf"]
-[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="2_425ej"]
+[ext_resource type="Script" uid="uid://ceh7suu1q1bvn" path="res://levels/backrooms/level_1_1/Level1_1CorruptedCorridorLevel.gd" id="1_rkldf"]
+[ext_resource type="Script" uid="uid://oqa4fgpina2c" path="res://world/structure/LevelStructure3D.gd" id="2_425ej"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_1_stable.tscn" id="3_vw3kn"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_2_glitched.tscn" id="4_exb8r"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_3_dark_halls.tscn" id="5_fr40s"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_4_bw_void.tscn" id="6_1eoxc"]
 [ext_resource type="PackedScene" path="res://levels/backrooms/level_1_1/rooms/sector_5_uncompiled_seam.tscn" id="7_kkhko"]
-[ext_resource type="Script" path="res://levels/backrooms/level_1_1/Level1_1ProceduralAlcoves3D.gd" id="8_tgqq0"]
-[ext_resource type="Script" path="res://levels/backrooms/level_1_1/parts/CorridorRibArrayComposite3D.gd" id="8_vw3kn"]
-[ext_resource type="Script" path="res://levels/backrooms/level_1_1/parts/SupplyCrateBayComposite3D.gd" id="9_exb8r"]
-[ext_resource type="Script" path="res://world/building/gallery/GalleryVisitor.gd" id="9_ymq74"]
-[ext_resource type="Script" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
+[ext_resource type="Script" uid="uid://bdvnignnkm8rx" path="res://levels/backrooms/level_1_1/Level1_1ProceduralAlcoves3D.gd" id="8_tgqq0"]
+[ext_resource type="Script" uid="uid://q7f1wfyn82ee" path="res://levels/backrooms/level_1_1/parts/CorridorRibArrayComposite3D.gd" id="8_vw3kn"]
+[ext_resource type="Script" uid="uid://ytpukbr5dx1b" path="res://levels/backrooms/level_1_1/parts/SupplyCrateBayComposite3D.gd" id="9_exb8r"]
+[ext_resource type="Script" uid="uid://iewocmv81vki" path="res://world/building/gallery/GalleryVisitor.gd" id="9_ymq74"]
+[ext_resource type="Script" uid="uid://dtoc1p8465l1t" path="res://levels/backrooms/_shared/BackroomsInfiniteStreamer3D.gd" id="99_infstream"]
 
 [sub_resource type="Environment" id="Environment_ce72a"]
 background_mode = 1
@@ -50,64 +50,34 @@ script = ExtResource("2_425ej")
 template_id = "backrooms_level_1_1"
 room_label = "Level 1.1 · Corrupted Corridor (500m Modular)"
 lot_size = 64
-upper_plan = {}
-editor_grid = 0.25
-editor_magnet = 0.2
-summary = ""
+summary = "43 floors · 107 walls · 23 anchors · 0 stations · 0 triggers · 0 movers
+1516 walkable cells · 766 wall edges · 7 lot objects"
 
-[node name="Sector1Stable" type="Node3D" parent="ArchRoot" unique_id=280238727 instance=ExtResource("3_vw3kn")]
-script = ExtResource("2_425ej")
-template_id = "backrooms_l1_1_sector_1"
-room_label = "Level 1.1 Sector 1 · Stable Zone (0m to -120m)"
-lot_size = 128
-upper_plan = {}
-editor_grid = 0.25
-editor_magnet = 0.2
-summary = ""
+[node name="Sector1Stable" parent="ArchRoot" unique_id=280238727 instance=ExtResource("3_vw3kn")]
+summary = "12 floors · 31 walls · 4 anchors · 0 stations · 0 triggers · 0 movers
+510 walkable cells · 256 wall edges · 0 lot objects"
 
-[node name="Sector2Glitched" type="Node3D" parent="ArchRoot" unique_id=1167543717 instance=ExtResource("4_exb8r")]
+[node name="Sector2Glitched" parent="ArchRoot" unique_id=1167543717 instance=ExtResource("4_exb8r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -120)
-script = ExtResource("2_425ej")
-template_id = "backrooms_l1_1_sector_2"
-room_label = "Level 1.1 Sector 2 · Mildly Glitched Zone (-120m to -240m)"
-lot_size = 128
-upper_plan = {}
-editor_grid = 0.25
-editor_magnet = 0.2
-summary = ""
+summary = "20 floors · 32 walls · 5 anchors · 0 stations · 0 triggers · 0 movers
+504 walkable cells · 246 wall edges · 0 lot objects"
 
-[node name="Sector3DarkHalls" type="Node3D" parent="ArchRoot" unique_id=237221145 instance=ExtResource("5_fr40s")]
+[node name="Sector3DarkHalls" parent="ArchRoot" unique_id=237221145 instance=ExtResource("5_fr40s")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -240)
-script = ExtResource("2_425ej")
-template_id = "backrooms_l1_1_sector_3"
-room_label = "Level 1.1 Sector 3 · Dark High-Ceiling Halls (-240m to -350m)"
-lot_size = 64
-upper_plan = {}
-editor_grid = 0.25
-editor_magnet = 0.2
-summary = ""
+summary = "11 floors · 44 walls · 7 anchors · 0 stations · 0 triggers · 0 movers
+502 walkable cells · 264 wall edges · 0 lot objects"
 
-[node name="Sector4BWVoid" type="Node3D" parent="ArchRoot" unique_id=1677268216 instance=ExtResource("6_1eoxc")]
+[node name="Sector4BWVoid" parent="ArchRoot" unique_id=1677268216 instance=ExtResource("6_1eoxc")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -350)
-script = ExtResource("2_425ej")
-template_id = "backrooms_l1_1_sector_4"
 room_label = "Level 1.1 Sector 4 · Black-and-White Undulating Void (-350m to -440m)"
-lot_size = 96
-upper_plan = {}
-editor_grid = 0.25
-editor_magnet = 0.2
-summary = ""
+summary = "0 floors · 0 walls · 5 anchors · 0 stations · 0 triggers · 0 movers
+0 walkable cells · 0 wall edges · 5 lot objects"
 
-[node name="Sector5UncompiledSeam" type="Node3D" parent="ArchRoot" unique_id=752805407 instance=ExtResource("7_kkhko")]
+[node name="Sector5UncompiledSeam" parent="ArchRoot" unique_id=752805407 instance=ExtResource("7_kkhko")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -440)
-script = ExtResource("2_425ej")
-template_id = "backrooms_l1_1_sector_5"
 room_label = "Level 1.1 Sector 5 · The Uncompiled Seam (-440m to -500m)"
-lot_size = 64
-upper_plan = {}
-editor_grid = 0.25
-editor_magnet = 0.2
-summary = ""
+summary = "0 floors · 0 walls · 2 anchors · 0 stations · 0 triggers · 0 movers
+0 walkable cells · 0 wall edges · 2 lot objects"
 
 [node name="CorridorSpineRibArray" type="Node3D" parent="ArchRoot" unique_id=934031430]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -245)
@@ -135,11 +105,10 @@ script = ExtResource("8_tgqq0")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -2)
 script = ExtResource("9_ymq74")
 
-[node name="InfiniteStreamer" type="Node3D" parent="."]
+[node name="InfiniteStreamer" type="Node3D" parent="." unique_id=1426232096]
 script = ExtResource("99_infstream")
 stream_mode = 1
 cell_size = Vector2(24, 100)
-active_radius_cells = 1
 seed_value = 1100
 target_player_path = NodePath("../Visitor")
 exclude_core_aabb = AABB(-24, -6, -505, 48, 24, 515)

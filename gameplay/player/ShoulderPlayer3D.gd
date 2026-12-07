@@ -315,6 +315,29 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 		camera.global_transform = _explore_target()
 		_blend_t = 1.0
 
+## Carry the player through a seam (PortalPort3D, the spin rule): `xf` maps the world behind one
+## port onto the world in front of its partner. Speed, view and stride carry over; only the place
+## and the heading turn with the seam, so walking through reads as walking on.
+func teleport_by(xf: Transform3D) -> void:
+	var turn := xf.basis.get_euler().y
+	global_position = xf * global_position
+	yaw += turn
+	body_yaw += turn
+	velocity = xf.basis * velocity
+	_last_velocity = xf.basis * _last_velocity
+	_stand_from = xf * _stand_from
+	_stand_to = xf * _stand_to
+	_stand_yaw += turn
+	if is_instance_valid(facing):
+		facing.rotation.y = body_yaw
+	if is_instance_valid(camera):
+		camera.global_transform = xf * camera.global_transform
+		_blend_from = xf * _blend_from
+	if is_inside_tree():
+		reset_physics_interpolation()
+		if is_instance_valid(camera):
+			camera.reset_physics_interpolation()
+
 
 func set_view(v: int) -> void:
 	if v == view or state != EXPLORE:

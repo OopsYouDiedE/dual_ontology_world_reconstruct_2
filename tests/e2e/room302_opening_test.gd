@@ -1,9 +1,11 @@
 extends SceneTree
 ## Room 302 opening end to end (levels/sandbox/room302_opening.tscn), headless, sped up: the flat
 ## film (blizzard, hotel door, register, the slip, half of it torn off to light the cigarette), the
-## walk into 302 (door, bed, lamp off, eyes shut), the night (the room heard rebuilding; the night
-## room goes, the morning room comes), waking (another shape, no door), the lap round the room,
-## the vent noticed, the climb up.
+## walk into 302 (door, bed, lamp off, eyes shut), the night (the room heard rebuilding; sleeping is
+## the ritual that collapses the room's quantum state — rule S-02 — into its morning shape for
+## good), waking (another shape, no door, a column), the walk round the room (round the column, over
+## its branch cut — rule S-06, spin ½: the other leaf, the clock six hours on, the sun colder, the
+## vent in the wall), the vent noticed, round again (720°: wall again), round the other way, the climb.
 ##   Godot --headless --path . -s res://tests/e2e/room302_opening_test.gd
 
 const SCENE := "res://levels/sandbox/room302_opening.tscn"
@@ -13,7 +15,10 @@ var failed := 0
 var s: Node3D
 var lv: Room302OpeningLevel
 var d: ObservationDirector
+var host: WorldRuleHost
 var cams := {}
+## Whether the player had the controls when each beat fired.
+var ctl := {}
 
 func check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
@@ -51,12 +56,26 @@ func run() -> void:
 	lv.pace = 0.05
 	d = lv.director
 	d.sounds = false
-	lv.story_beat.connect(func(b): cams[b] = cam_name())
+	lv.story_beat.connect(func(b):
+		cams[b] = cam_name()
+		ctl[b] = lv.player.controls)
 	check(bool(lv.audit_report.get("ok", false)), "manifest audit passes")
 	for dl in lv.level_manifest.dialogues:
 		if str(dl.text_en).is_empty():
 			check(false, "dialogue %s has English text" % dl.id)
-	check(d.sectors.is_empty(), "nothing in the room is left to the observation rules: the night is told")
+	host = lv.world_rules
+	var layout := lv.layout
+	check(host.awake_ids() == PackedStringArray(["S-02", "S-06"]) and host.dormant.is_empty(),
+		"both resident rules woke on the room's tags (the morning column's cut too, though out of the tree)")
+	check(not lv.quantum.made_director and d == s.get_node("ObservationDirector"), "the quantum rule took the room's own director")
+	var q := layout.quantum()
+	check(d.sectors.size() == 1 and q.is_one_shot() and q.confirm == QuantumSubject.Confirm.RITUAL and not q.superposed
+		and layout.variant_name() == "Night" and not layout.is_collapsed(), "the room's shape is one quantum subject: a one-shot lock held in its night shape until the ritual")
+	check(lv.spin.cuts.size() == 1 and not lv.spin.cuts[0].is_inside_tree(), "the morning column's cut waits out of the tree")
+	check(host.audit().is_empty(), "no stranding either way: night door → corridor stairs, morning → the vent: %s" % ", ".join(host.audit()))
+	var badge := s.get_node("Room302/RuleBadge") as ActiveRulesProbe3D
+	badge.refresh()
+	check(badge.rule_ids() == PackedStringArray(["S-02", "S-06"]), "the room's badge lists both rules")
 	check(not lv.player.controls and not lv.player.visible, "no control during the opening")
 	check(not d.allow_close_eyes, "no closing your eyes by hand in the opening")
 
@@ -72,7 +91,7 @@ func run() -> void:
 	check(not film.visible, "the film is put away")
 	check(cams.get("enter", "") == "EnterCam", "the walk in starts in the corridor")
 	check(await wait_beat("door_open", 5.0), "the door of 302 opens")
-	var hinge := lv.root.get_node("Room302/Night/Door/Hinge") as Node3D
+	var hinge := lv.root.get_node("Room302/Layout/Night/Door/Hinge") as Node3D
 	check(absf(rad_to_deg(hinge.rotation.y) + 80.0) < 1.0, "the leaf swung in")
 	check(await wait_beat("on_bed", 5.0) and cam_name() == "SleepCam", "on the bed: the shot lies down")
 	check(await wait_beat("lamp_off", 5.0) and not d.lamp("bedside_lamp").lit, "the bedside lamp goes off")
@@ -80,10 +99,13 @@ func run() -> void:
 
 	# ── 3 the night ──
 	check(await wait_beat("room_changed", 5.0), "eyes shut: the room changes")
-	await process_frame
-	check(lv.root.get_node_or_null("Room302/Night") == null, "the night room is gone")
-	var morning := lv.root.get_node("Room302/Morning") as Node3D
-	check(morning.visible, "the morning room is there")
+	await physics_frame
+	await physics_frame
+	check(layout.is_collapsed() and layout.variant_name() == "Morning" and (layout.holders & ObservedSector3D.BY_LOCK) != 0,
+		"the ritual: the room's state collapsed into its morning shape, for good")
+	check(lv.root.get_node_or_null("Room302/Layout/Night") == null and not lv._night.is_inside_tree(), "the night shape left the tree")
+	var morning := lv.root.get_node("Room302/Layout/Morning") as Node3D
+	check(morning.is_inside_tree() and morning.visible and lv.spin.cuts[0].is_inside_tree(), "the morning room is there, its column's cut with it")
 	check(d.eyes_closed, "it all happened behind closed eyes")
 	check(await wait_beat("rebuilt", 5.0), "the rebuilding ends")
 
@@ -99,29 +121,61 @@ func run() -> void:
 	check(await wait_beat("awake", 5.0), "awake: the room is the player's")
 	check(lv.player.controls and lv.player.visible and lv.player.camera.current, "player in control, first-person camera")
 	check(not lv.unlocked_flags.get("vent_noticed", false), "the vent is not on offer yet")
+	check(host.fact("phase_room302") == 0 and lv.vent_sheet.current_name() == "Plaster", "leaf 0: the north wall is plain plaster")
+	var clock := morning.get_node("WallClock") as PhaseIndicator3D
+	var sun := morning.get_node("MorningSun") as Light3D
+	check(sun.light_color.is_equal_approx(Color("fff1dc")), "a warm morning through the window")
 
-	# Round the room.
-	var lap := morning.get_node("Lap").get_children()
-	for i in lap.size():
-		lv.player.spawn_at((lap[i] as Node3D).global_position + Vector3(0.2, 0, 0.2), 0.0)
-		await physics_frame
-		await physics_frame
-		if i < lap.size() - 1:
-			check(lv.lap_visited.size() == i + 1 and not lv.beats.has("vent_noticed"), "lap %d/%d: %s" % [i + 1, lap.size(), lap[i].name])
-	check(await wait_beat("vent_noticed", 2.0), "round the room once: the vent is noticed")
-	check(cams.get("vent_noticed", "") == "VentCam" and not lv.player.controls, "the shot looks up at it")
+	# Round the room: round the column, over its cut.
+	await walk_round(true)
+	check(host.fact("phase_room302") == 1 and host.fact("winding_room302") == 1, "round the room once (round the column): the other leaf")
+	check(clock.value == 1 and sun.light_color.is_equal_approx(Color("d8e4ff")), "the clock jumped six hours, the sun turned cold")
+	check(lv.vent_open() and lv.beats.has("vent_shown"), "behind his back the plaster became a vent")
+	check(await wait_beat("vent_noticed", 2.0), "the vent is noticed")
+	check(cams.get("vent_noticed", "") == "VentCam" and not ctl.get("vent_noticed", true), "the shot looks up at it")
 	check(await wait_until(func(): return lv.phase == "vent_noticed", 5.0), "back to the player")
 	check(lv.unlocked_flags.get("vent_noticed", false) and lv.player.controls, "the vent can be climbed now")
+
+	# Round again: 720° and the room is home — the vent is wall again; the other way brings it back.
+	await walk_round(true)
+	check(host.fact("phase_room302") == 0 and lv.vent_sheet.current_name() == "Plaster" and lv.beats.has("vent_hidden"), "round again (720°): the vent is wall again")
+	lv._on_level_action("climb_vent", {})
+	check(lv.phase == "vent_noticed", "no climbing into a wall")
+	await walk_round(false)
+	check(host.fact("phase_room302") == 1 and host.fact("winding_room302") == 1 and lv.vent_open(), "round the other way: the vent is back")
 
 	lv._on_level_action("climb_vent", {})
 	check(await wait_beat("opening_end", 5.0), "up into the vent: the opening ends")
 	check(ui_node("EndCard").visible, "end card")
 	var story := ["cigarette_lit", "enter", "door_open", "on_bed", "lamp_off", "eyes_closed", "rebuild", "room_changed",
-		"rebuilt", "morning", "door_gone", "awake", "vent_noticed", "climb", "opening_end"]
+		"rebuilt", "morning", "door_gone", "awake", "vent_shown", "vent_noticed", "vent_hidden", "climb", "opening_end"]
 	check(in_order(story), "beats in story order: %s" % str(lv.beats))
 
 	print("\n%s (%d failed)" % ["ALL PASS" if failed == 0 else "FAILURES", failed])
 	quit(1 if failed > 0 else 0)
+
+## Walk once round the morning column (in 0.25 m steps, a physics frame each), facing south so the
+## north wall is behind: `ccw` crosses the cut eastward, otherwise westward. Starts and ends north-west of it.
+func walk_round(ccw: bool) -> void:
+	var pts := [Vector3(1.0, 0, 4.2), Vector3(1.1, 0, 5.9), Vector3(3.4, 0, 5.9), Vector3(3.4, 0, 4.2), Vector3(1.0, 0, 4.2)]
+	if not ccw:
+		pts = [Vector3(1.0, 0, 4.2), Vector3(3.4, 0, 4.2), Vector3(3.4, 0, 5.9), Vector3(1.1, 0, 5.9), Vector3(1.0, 0, 4.2)]
+	var p := lv.player
+	p.spawn_at(pts[0], PI)
+	await physics_frame
+	await physics_frame
+	for i in range(1, pts.size()):
+		var from: Vector3 = pts[i - 1]
+		var to: Vector3 = pts[i]
+		var n := int(ceil(from.distance_to(to) / 0.25))
+		for k in range(1, n + 1):
+			var at := from.lerp(to, float(k) / float(n))
+			p.global_position = Vector3(at.x, p.global_position.y, at.z)
+			await physics_frame
+			if not p.controls:
+				return   # the story took over (the vent is noticed)
+	await physics_frame
+	await physics_frame
 
 ## The film alone: skipping still gives every beat, in order, and ends it.
 func film_skip() -> void:

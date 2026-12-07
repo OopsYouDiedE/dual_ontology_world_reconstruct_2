@@ -1,8 +1,10 @@
 extends RefCounted
-## Shared hands of the observation-hold scene generators (build_observation_testbed.gd,
-## build_room302_opening.gd): shell pieces, and the four holders authored as scene nodes —
-## switchable lamps, pin sockets, relay mirrors and door/wall sectors. Generator-only: nothing
-## here runs in the game.
+## Shared hands of the observation-hold and world-rule scene generators (build_observation_testbed.gd,
+## build_room302_opening.gd, build_quantum_rule_testbed.gd, build_spin_rule_testbed.gd): shell
+## pieces, the four holders authored as scene nodes — switchable lamps, pin sockets, relay mirrors
+## and door/wall sectors — and the resident rules' nodes (quantum modifiers and anchors, branch
+## cuts, fact switches, phase gauges, ports and seams, room badges). Generator-only: nothing here
+## runs in the game.
 
 const Wall := preload("res://world/building/recipes/Walls/SmartWall3D.gd")
 const FloorZone := preload("res://world/building/recipes/Floors/SmartFloorZone3D.gd")
@@ -13,6 +15,13 @@ const Lamp := preload("res://world/observation/SwitchLamp3D.gd")
 const Socket := preload("res://world/observation/PinSocket3D.gd")
 const Mirror := preload("res://world/observation/RelayMirror3D.gd")
 const Sector := preload("res://world/observation/ObservedSector3D.gd")
+const Quantum := preload("res://world/observation/QuantumSubject.gd")
+const Anchor := preload("res://world/observation/QuantumAnchor3D.gd")
+const Port := preload("res://world/topology/PortalPort3D.gd")
+const Cut := preload("res://world/topology/BranchCutPlane3D.gd")
+const FactSwitch := preload("res://world/topology/FactSwitch3D.gd")
+const Gauge := preload("res://world/topology/PhaseIndicator3D.gd")
+const Probe := preload("res://framework/rules/ActiveRulesProbe3D.gd")
 
 var scene: Node3D
 var height := 3.0
@@ -322,3 +331,201 @@ func door_sector(parent: Node, id: String, pos: Vector3, yaw: float, width: floa
 	mesh_box(wall_v, "FallenChain", Vector3(0.22, 0.012, 0.03), Vector3(width / 2 - 0.05, 0.006, 0.17), flat("8e8a82"))
 	d["sill"] = sill
 	return d
+
+# ── door pieces (shared by the sector shapes and the fact gates) ─────────────
+
+## An open doorway's frame and a leaf swung open (`leaf_deg`), facing local +Z; no collision in the gap.
+func door_frame(parent: Node3D, width: float, door_h: float, leaf_deg := 70.0, leaf_color := "5a3b26") -> void:
+	var jamb := finish("6b4a31", 0.6, true)
+	mesh_box(parent, "JambL", Vector3(0.08, door_h, 0.26), Vector3(-width / 2 - 0.02, door_h / 2, 0), jamb)
+	mesh_box(parent, "JambR", Vector3(0.08, door_h, 0.26), Vector3(width / 2 + 0.02, door_h / 2, 0), jamb)
+	mesh_box(parent, "Lintel", Vector3(width + 0.12, 0.1, 0.26), Vector3(0, door_h + 0.03, 0), jamb)
+	var hinge := put(parent, Node3D.new(), "Hinge", Vector3(-width / 2 + 0.03, 0, 0.1)) as Node3D
+	hinge.rotation.y = deg_to_rad(leaf_deg)
+	mesh_box(hinge, "Leaf", Vector3(width - 0.06, door_h - 0.04, 0.045), Vector3(width / 2 - 0.03, door_h / 2, 0), finish(leaf_color, 0.6, true))
+	mesh_box(hinge, "Knob", Vector3(0.05, 0.05, 0.07), Vector3(width - 0.14, door_h * 0.47, 0.05), flat("b08d57"))
+
+## Plaster filling the hole (a hair proud of the wall and wider, the skirting run on across it).
+func plaster_fill(parent: Node3D, width: float, door_h: float, wall_mat: Material) -> void:
+	solid_box(parent, "Plaster", Vector3(width + 0.3, door_h + 0.16, 0.214), Vector3(0, (door_h + 0.16) / 2, 0), wall_mat)
+	mesh_box(parent, "Skirting", Vector3(width + 0.3, 0.12, 0.236), Vector3(0, 0.06, 0), finish("3e2c20", 0.6, true))
+
+## Iron bars across the hole: you see through, you cannot pass.
+func iron_grate(parent: Node3D, width: float, door_h: float) -> void:
+	var iron := finish("2f2d2a", 0.45)
+	var body := StaticBody3D.new()
+	put(parent, body, "Grate")
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(width, door_h, 0.08)
+	shape.shape = box
+	put(body, shape, "Shape", Vector3(0, door_h / 2, 0))
+	var n := int(round(width / 0.12))
+	for i in n + 1:
+		var x := -width / 2 + width * float(i) / float(n)
+		mesh_box(body, "Bar%d" % i, Vector3(0.022, door_h, 0.022), Vector3(x, door_h / 2, 0), iron)
+	for y in [0.12, door_h * 0.5, door_h - 0.06]:
+		mesh_box(body, "Rail%d" % int(y * 100), Vector3(width, 0.04, 0.035), Vector3(0, y, 0), iron)
+
+## A closed iron door in the hole (blocks).
+func iron_door(parent: Node3D, width: float, door_h: float) -> void:
+	solid_box(parent, "IronLeaf", Vector3(width + 0.04, door_h, 0.08), Vector3(0, door_h / 2, 0), finish("3a3d40", 0.4))
+	for y in [0.35, door_h - 0.35]:
+		mesh_box(parent, "Strap%d" % int(y * 100), Vector3(width, 0.06, 0.1), Vector3(0, y, 0), finish("26282a", 0.35))
+	mesh_box(parent, "Ring", Vector3(0.09, 0.09, 0.12), Vector3(width * 0.32, door_h * 0.48, 0.02), flat("8e8a82"))
+
+## An enamel sign (plate + lettering) facing local +Z.
+func enamel_sign(parent: Node, node_name: String, text: String, pos: Vector3, yaw: float, size := Vector2(0.9, 0.22), plate := "1d3b4f", ink := "efe6cf") -> Node3D:
+	var root := put(parent, Node3D.new(), node_name, pos, yaw) as Node3D
+	mesh_box(root, "Plate", Vector3(size.x, size.y, 0.018), Vector3.ZERO, flat(plate), false)
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 64
+	l.pixel_size = size.y * 0.42 / 64.0
+	l.modulate = Color(ink)
+	l.outline_size = 0
+	l.shaded = true
+	put(root, l, "Text", Vector3(0, 0, 0.011))
+	return root
+
+# ── the resident rules' nodes ────────────────────────────────────────────────
+
+## Make `sector_node` a quantum subject (rule S-02): opts collapse, confirm, superposed, persist, cycle, zone.
+func quantum(sector_node: Node, lifecycle: int, opts := {}) -> Node:
+	var q = Quantum.new()
+	q.lifecycle = lifecycle
+	q.collapse_variant = str(opts.get("collapse", ""))
+	q.confirm = int(opts.get("confirm", Quantum.Confirm.PASS_THROUGH))
+	q.superposed = bool(opts.get("superposed", true))
+	q.persist = bool(opts.get("persist", true))
+	q.cycle_seconds = float(opts.get("cycle", 1.5))
+	q.zone = str(opts.get("zone", ""))
+	return put(sector_node, q, "Quantum")
+
+## A quantum anchor holding `targets`; opts lamp, mirror, reach, engaged, toggleable, yaw,
+## title [zh, en], switch_at (with toggleable: an interactable "Switch" there).
+func anchor(parent: Node, id: String, pos: Vector3, mode: int, targets: Array, opts := {}) -> Node3D:
+	var a = Anchor.new()
+	a.anchor_id = id
+	a.mode = mode
+	a.reach = float(opts.get("reach", 4.5))
+	a.toggleable = bool(opts.get("toggleable", false))
+	a.engaged = bool(opts.get("engaged", mode == Anchor.Mode.STATIC_SNAPSHOT))
+	put(parent, a, id.to_pascal_case(), pos, float(opts.get("yaw", 0.0)))
+	var paths: Array[NodePath] = []
+	for t in targets:
+		paths.append(a.get_path_to(t))
+	a.targets = paths
+	if opts.has("lamp"):
+		a.lamp = a.get_path_to(opts.lamp)
+	if opts.has("mirror"):
+		a.mirror = a.get_path_to(opts.mirror)
+	if a.toggleable:
+		var title: Array = opts.get("title", ["照片", "Photograph"])
+		interactable(a, "anchor_" + id, title[0], title[1], "取下照片" if a.engaged else "钉上照片",
+			"Unpin the photograph" if a.engaged else "Pin the photograph", "obs_anchor:" + id,
+			opts.get("switch_at", Vector3(0, 0.05, 0.05)), "Switch", Vector3(1.2, 1.8, 3.0))
+	return a
+
+## A doorway in the topology graph (or one side of a seam, linked later with `seam()`); opts
+## safe, one_way, opening, and for a gate: expression, variants (its shapes come back as empty
+## children to fill), latch, swap_unseen, sample_offset, sample_radius.
+func portal(parent: Node, id: String, pos: Vector3, yaw: float, zone: String, to: String, opts := {}) -> Node3D:
+	var p = Port.new()
+	p.port_id = id
+	p.zone = zone
+	p.leads_to = to
+	p.safe_exit = bool(opts.get("safe", false))
+	p.one_way = bool(opts.get("one_way", false))
+	p.opening = opts.get("opening", Vector2(1.0, 2.1))
+	_gate_opts(p, opts)
+	put(parent, p, id.to_pascal_case(), pos, yaw)
+	for v in p.variant_names:
+		put(p, Node3D.new(), v)
+	return p
+
+func seam(a: Node, b: Node) -> void:
+	a.link = a.get_path_to(b)
+	b.link = b.get_path_to(a)
+
+## A shape that follows the facts (FactSwitch3D); its shapes (`variants`) come back as children to fill.
+func fact_switch(parent: Node, node_name: String, pos: Vector3, yaw: float, expression: String, variants: PackedStringArray, opts := {}) -> Node3D:
+	var f = FactSwitch.new()
+	var o := opts.duplicate()
+	o["expression"] = expression
+	o["variants"] = variants
+	_gate_opts(f, o)
+	put(parent, f, node_name, pos, yaw)
+	for v in variants:
+		put(f, Node3D.new(), v)
+	return f
+
+func _gate_opts(f: Node, opts: Dictionary) -> void:
+	if not opts.has("expression"):
+		return
+	f.expression = str(opts.expression)
+	f.variant_names = opts.get("variants", PackedStringArray(["Shut", "Open"]))
+	f.latch = bool(opts.get("latch", false))
+	f.swap_unseen = bool(opts.get("swap_unseen", true))
+	f.sample_offset = opts.get("sample_offset", Vector3(0, 1.2, 0))
+	f.sample_radius = float(opts.get("sample_radius", 0.6))
+
+## A branch cut (rule S-06) at `pos`, its sheet along local X (`size` = width × height), arrow local +Z.
+func branch_cut(parent: Node, axis: String, pos: Vector3, yaw: float, modulus: int, size: Vector2, opts := {}) -> Node3D:
+	var c = Cut.new()
+	c.axis_id = axis
+	c.modulus = modulus
+	c.size = size
+	c.plus_token = str(opts.get("plus", "L"))
+	c.minus_token = str(opts.get("minus", "R"))
+	c.home_size = opts.get("home_size", Vector3.ZERO)
+	c.home_offset = opts.get("home_offset", Vector3.ZERO)
+	return put(parent, c, "Cut_" + axis.to_pascal_case(), pos, yaw)
+
+## A phase gauge reading `expression`; style ROTATE wants a `Needle` child (build it after), LAMPS
+## and SELECT a `Lamps` group of MeshInstance3D (made here from `lamp_points`).
+func gauge(parent: Node, node_name: String, pos: Vector3, yaw: float, expression: String, style: int, opts := {}) -> Node3D:
+	var g = Gauge.new()
+	g.expression = expression
+	g.style = style
+	g.degrees_per_unit = float(opts.get("degrees", 180.0))
+	g.settle = float(opts.get("settle", 0.45))
+	if opts.has("turn_axis"):
+		g.turn_axis = opts.turn_axis
+	if opts.has("palette"):
+		g.palette = PackedColorArray(opts.palette)
+	if opts.has("plus"):
+		g.plus_color = Color(str(opts.plus))
+	if opts.has("minus"):
+		g.minus_color = Color(str(opts.minus))
+	put(parent, g, node_name, pos, yaw)
+	if opts.has("tint_light"):
+		g.tint_light = g.get_path_to(opts.tint_light)
+	if opts.has("lamp_points"):
+		var lamps := put(g, Node3D.new(), "Lamps") as Node3D
+		var i := 0
+		for p in opts.lamp_points:
+			var mi := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = float(opts.get("lamp_radius", 0.05))
+			sm.height = sm.radius * 2.0
+			mi.mesh = sm
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			put(lamps, mi, "Lamp%d" % i, p)
+			if bool(opts.get("lamp_lights", false)):
+				var o := OmniLight3D.new()
+				o.omni_range = float(opts.get("lamp_light_range", 1.2))
+				o.light_energy = float(opts.get("lamp_light_energy", 0.5))
+				o.shadow_enabled = false
+				o.visible = false
+				put(mi, o, "Light")
+			i += 1
+	return g
+
+## The room badge that lists the resident rules its parent wakes (editor; F2 in the game).
+func rule_probe(parent: Node, zone_id: String, pos: Vector3, max_rules := 3, badge := Vector3(0, 2.7, 0)) -> Node3D:
+	var p = Probe.new()
+	p.zone_id = zone_id
+	p.max_rules = max_rules
+	p.badge_offset = badge
+	return put(parent, p, "RuleBadge", pos)

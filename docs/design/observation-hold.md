@@ -72,26 +72,29 @@
 
 ## 8. 302 开局剧情白模 `room302_opening.tscn`
 
-开局全程自动播放，玩家从醒来后才接手。房间的变形由剧情直接演出，不交给观测判定（场景里没有片区），闭眼与床头灯仍走 `ObservationDirector`。
+开局全程自动播放，玩家从醒来后才接手。从这一版起，房间的变形交给两条常驻规则（详见 `docs/design/world-rules-quantum-spin.md` §5）：房型是 S-02 的量子片区，入睡是它的坍缩仪式；早晨房间中央的柱子带一条 S-06 割线，通风口只在另一叶出现。闭眼与床头灯仍走 `ObservationDirector`，导演由 S-02 规则接管并逐帧驱动。
 
 | 段 | 形式 | 内容 | 台词（英文为测试基准） |
 |---|---|---|---|
 | 1 平面动画 | 2D，代码绘制，约 22 s，Esc / Enter / 空格跳过 | 暴风雪里走到酒店门口进门 → 在前台登记 → 前台递来纸条 → 撕下一半，在烛火上点着，再用它点烟 | 无 |
 | 2 进房 | 实时演算 | 走廊里看着 302 的门 → 门向里推开 → 走到床边躺下 → 关床头灯 → 闭眼 | 内心："Can't be bothered with the shoes." |
-| 3 夜里 | 闭眼，黑屏 | 房外传来结构重构声（creak / thud / 门链落地，约 7.6 s，空间化），其间整间屋换成早晨的形状，最后一声 latch | 无 |
-| 4 早晨 | 实时演算 → 玩家接手 | 睁眼，镜头从床上转向原来门的位置：房间变了形，门没了 | "...This isn't the room I fell asleep in." / "Where's the door?" |
-| 5 通风口 | 玩家走动 | 绕房间走一圈（四个点）→ 镜头抬向北墙顶部的通风口 → 按 E 爬上去 → 黑场，「未完待续」 | "A draught. From up there." / "The vent... it's big enough to crawl into." / "Let's have a look up there." |
+| 3 夜里 | 闭眼，黑屏 | 房外传来结构重构声（creak / thud / 门链落地，约 7.6 s，空间化）；进行到一半时房型片区坍缩（S-02 仪式 `collapse("room302_layout")`），最后一声 latch | 无 |
+| 4 早晨 | 实时演算 → 玩家接手 | 睁眼，镜头从床上转向原来门的位置：房间变了形，门没了，中间多了一根柱子 | "...This isn't the room I fell asleep in." / "Where's the door?" |
+| 5 通风口 | 玩家走动 | 绕房间（也就是绕柱）走一圈 → 越过割面换到叶 1：床头钟跳六小时、晨光转冷，北墙顶上的抹灰在背后变成通风口 → 镜头抬向它 | "A draught. From up there." / "The vent... it's big enough to crawl into." / "Let's have a look up there." |
+| 6 又不见了 | 玩家走动 | 同向再绕一圈（720°）回到叶 0，通风口又成了墙，此时爬不上去；反向绕一圈它回来 | "...It was there a moment ago." |
+| 7 爬进去 | 玩家走动 | 通风口在时按 E 爬上去 → 黑场，「未完待续」 | 无 |
 
-**两套房型**（`Room302/Night` 与 `Room302/Morning`，床、床头柜、床头灯放在 `Room302/Shared`，两套共用）：
+**两套房型**（`Room302/Layout` 是 `ObservedSector3D`，形态 `Night` 与 `Morning`，修改器 `QuantumSubject`：`ONE_SHOT_LOCK`、`RITUAL`、`superposed` 关、不写档；床、床头柜、床头灯放在 `Room302/Shared`，两套共用）：
 
 | | 夜里 | 早晨 |
 |---|---|---|
-| 平面 | 4.4 × 5.6 m 矩形，层高 2.7 m | 六边形：北墙内收到 z 1.0，西墙斜置，东南多出一个凹室，层高 3.4 m |
-| 门 | 北墙 x 0.9，门外有一段走廊 | 无 |
-| 窗 | 南墙 x 3.3，夜色与街灯微光 | 南墙 x 3.0，晨光从窗外射入 |
-| 其他 | 洗手台在南墙，木箱在床尾 | 洗手台在凹室，木箱在通风口下；北墙顶部 2.2–2.62 m 处有通风口，后接 2 m 风道 |
+| 平面 | 4.4 × 5.6 m 矩形，层高 2.7 m | 六边形：北墙内收到 z 1.0，西墙斜置，东南多出一个凹室，层高 3.4 m；中央偏南一根 0.5 m 方柱 |
+| 门 | 北墙 x 0.9，门外一段走廊，尽头是楼梯（安全出口 `corridor_stairs`） | 无 |
+| 窗 | 南墙 x 3.3，夜色与街灯微光 | 南墙 x 3.0，晨光从窗外射入；叶 1 时光色转冷（`SunTint`、`BounceTint`） |
+| 规则节点 | 拓扑门 `room302_door`（302 → 走廊）、`corridor_stairs`（走廊 → 楼梯，安全） | 割线 `room302`（柱南到南墙，½ 自旋）；床头钟（叶 0 七点，叶 1 一点）；`VentSheet` 事实开关（`phase_room302 == 1`，只在看不见时换）：叶 0 是抹灰，叶 1 是通风口与安全出口 `vent_exit` |
+| 其他 | 洗手台在南墙，木箱在床尾 | 洗手台在凹室，木箱在通风口下；通风口在北墙顶部 2.2–2.62 m，后接 2 m 风道 |
 
-夜里那套在重构中途释放，早晨那套此时显示；环境光同时调亮。
+两套房型都有出路，S-02 的不困死体检通过；坍缩后夜里那套离开场景树，早晨那套显示，环境光同时调亮。
 
 ## 9. 运行
 
@@ -100,5 +103,7 @@ Godot --headless --path . -s levels/sandbox/build_observation_testbed.gd
 Godot --headless --path . -s levels/sandbox/build_room302_opening.gd
 Godot --headless --path . -s res://tests/e2e/observation_testbed_test.gd
 Godot --headless --path . -s res://tests/e2e/room302_opening_test.gd
+Godot --headless --path . -s res://tests/e2e/quantum_rule_testbed_test.gd
+Godot --headless --path . -s res://tests/e2e/spin_rule_testbed_test.gd
 Godot --path . -s res://tools/capture/capture_observation_hold.gd   # 真实窗口截图 → .runtime/observation_hold/
 ```

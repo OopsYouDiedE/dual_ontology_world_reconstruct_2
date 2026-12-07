@@ -57,6 +57,7 @@ func run() -> void:
 	check(d != null and d.scope == lv.root, "director authored in the scene and bound to the room")
 	# Tests drive the judging step by step from a known eye.
 	d.set_physics_process(false)
+	lv.world_rules.set_physics_process(false)
 	d.eye_provider = func(): return eye
 	d.sounds = false
 	check(d.sectors.size() == 2 and d.lamps.size() == 3 and d.mirrors.size() == 1 and d.sockets.size() == 3,
@@ -73,7 +74,7 @@ func run() -> void:
 	check(door().variant_name() == "Door", "held door stays a door, unwatched, 40 s")
 
 	# ── gaze: lamp off, the work light only lets you see ──
-	lv._on_level_action("obs_lamp:desk_lamp", {})
+	lv._route_level_action("obs_lamp:desk_lamp", {})
 	check(not d.lamp("desk_lamp").lit, "E on the desk lamp switches it off")
 	check(str(d.lamp("desk_lamp").get_node("Switch").verb_en) == "Turn it on", "lamp switch verb follows the state")
 	look(Vector3(5, 1.6, 4), Vector3(5, 1.05, 0.1))
@@ -105,7 +106,7 @@ func run() -> void:
 
 	# ── the dark: gaze needs light (the chair changed long ago and, unseen, waits: start over) ──
 	d.restore()
-	lv._on_level_action("obs_lamp:desk_lamp", {})
+	lv._route_level_action("obs_lamp:desk_lamp", {})
 	look(Vector3(7, 1.6, 4.5), Vector3(9, 0.5, 7))
 	var before: String = chair().variant_name()
 	sim(1.0)
@@ -115,7 +116,7 @@ func run() -> void:
 
 	# ── mirror: gaze over the glass ──
 	d.restore()
-	lv._on_level_action("obs_lamp:desk_lamp", {})
+	lv._route_level_action("obs_lamp:desk_lamp", {})
 	look(Vector3(5, 1.6, 4), Vector3(9.88, 1.35, 2.0))
 	sim(1.0)
 	check(holders(door()) == PackedStringArray(["mirror-gaze"]), "door seen in the mirror behind you: watched by mirror only")
@@ -128,22 +129,22 @@ func run() -> void:
 
 	# ── mirror: light round the corner ──
 	look(Vector3(5, 1.6, 4), Vector3(5, 1.6, 8))
-	lv._on_level_action("obs_lamp:beam_lamp", {})
+	lv._route_level_action("obs_lamp:beam_lamp", {})
 	sim(1.0)
 	check("mirror-light" in holders(door()) and not "light" in holders(door()), "beam lamp folded over the mirror holds the door")
-	lv._on_level_action("obs_mirror:east_mirror:right", {})
+	lv._route_level_action("obs_mirror:east_mirror:right", {})
 	sim(1.0)
 	check(d.mirror("east_mirror").turn_deg == 15.0 and not "mirror-light" in holders(door()), "turn the mirror 15°: the fold misses the door")
-	lv._on_level_action("obs_mirror:east_mirror:left", {})
-	lv._on_level_action("obs_lamp:beam_lamp", {})
+	lv._route_level_action("obs_mirror:east_mirror:left", {})
+	lv._route_level_action("obs_lamp:beam_lamp", {})
 
 	# ── pins: coin through the dark, eyes shut ──
 	d.restore()
-	lv._on_level_action("obs_lamp:desk_lamp", {})
-	lv._on_level_action("obs_socket:tray", {})
+	lv._route_level_action("obs_lamp:desk_lamp", {})
+	lv._route_level_action("obs_socket:tray", {})
 	check(d.carried.size() == 1 and d.carried[0] == "coin" and d.socket("tray").pin_kind == "", "took the coin from the tray")
 	check(str(d.socket("testbed_door_sill").get_node("Interactable").verb_en) == "Set the coin here", "the sill offers the coin")
-	lv._on_level_action("obs_socket:testbed_door_sill", {})
+	lv._route_level_action("obs_socket:testbed_door_sill", {})
 	check(d.socket("testbed_door_sill").pin_kind == "coin" and not d.room_unpinned(), "coin set on the sill: the room is pinned")
 	check(d.facts().room_unanchored == false, "rule fact room_unanchored follows the pin")
 	var settled := [0]
@@ -157,12 +158,12 @@ func run() -> void:
 	d.force_eyes(false)
 	sim(0.5)
 	check(not d.eyes_closed, "eyes open again")
-	lv._on_level_action("obs_socket:testbed_door_sill", {})
+	lv._route_level_action("obs_socket:testbed_door_sill", {})
 	check(d.carried.size() == 1 and d.room_unpinned(), "coin taken back: pins are never used up")
 
 	# ── frozen while the blueprint is open ──
 	d.restore()
-	lv._on_level_action("obs_lamp:desk_lamp", {})
+	lv._route_level_action("obs_lamp:desk_lamp", {})
 	look(Vector3(5, 1.6, 4), Vector3(5, 1.6, 8))
 	lv.set_blueprint_inspector_visible(true)
 	sim(60.0)
@@ -182,7 +183,7 @@ func run() -> void:
 
 	# ── loose things are set down, not swallowed ──
 	d.restore()
-	lv._on_level_action("obs_lamp:desk_lamp", {})
+	lv._route_level_action("obs_lamp:desk_lamp", {})
 	var case_node := lv.root.get_node("Observation/Suitcase") as Node3D
 	case_node.global_position = Vector3(5.1, 0.19, 0.05)
 	door().flip()
@@ -191,7 +192,7 @@ func run() -> void:
 		"the suitcase in the doorway is set down beside it, not walled in")
 
 	# ── local reset ──
-	lv._on_level_action("obs_reset", {})
+	lv._route_level_action("obs_reset", {})
 	check(d.capture() == start, "the bell puts the room back exactly as it began")
 
 	# ── the state graph ──

@@ -1,0 +1,181 @@
+@tool
+extends Node3D
+class_name FactSwitch3D
+## Shows one of its child shapes, picked by an expression over the world rules' facts
+## (WorldRuleHost.facts; FactExpression): a door that is iron on one leaf of the hall and wood on
+## the other (`phase_atrium`), a wall that opens when the laps are right
+## (`winding_a == 3 and winding_b == -2`), a niche that answers a turn sequence
+## (`tail_a.ends_with("LLLRR")`), a hatch that wants the lamp off (`phase_x == 1 and not anchored_x`).
+## A bool picks shape 0 / 1, a number picks that index. Only the current shape is in the tree
+## while the game runs (meshes, colliders and interactables come and go in one frame).
+##
+## `swap_unseen`: the change waits until the player cannot see it happen (out of the view cone, or
+## behind something) — the pillar or the corner does the trick, not a pop in plain sight.
+## `latch`: once it has left shape 0 it stays (a lock that opened stays open).
+
+signal switched(from: int, to: int)
+
+const READER := &"fact_reader"
+const Facts := preload("res://framework/rules/FactExpression.gd")
+const SEEN_HALF_ANGLE := 58.0
+const SEEN_RANGE := 40.0
+
+@export_multiline var expression := ""
+@export var variant_names := PackedStringArray()
+@export var index := 0:
+	set(v):
+		var from := index
+		index = v
+		if is_node_ready():
+			_apply()
+			if from != index:
+				switched.emit(from, index)
+@export var latch := false
+@export var swap_unseen := true
+## Where it is looked at from (local), and how big it is, for the "could they see it" test.
+@export var sample_offset := Vector3(0, 1.2, 0)
+@export_range(0.0, 4.0, 0.05) var sample_radius := 0.6
+## Editor only: show this shape in the viewport (-1 = the current one).
+@export_range(-1, 7) var preview_index := -1:
+	set(v):
+		preview_index = v
+		if is_node_ready():
+			_apply()
+
+var latched := false
+## A change waiting for a blind spot (-1 = none).
+var pending := -1
+var _nodes: Array[Node3D] = []
+var _expr: FactExpression
+
+func _enter_tree() -> void:
+	add_to_group(READER)
+
+func _ready() -> void:
+	_nodes.clear()
+	for vn in variant_names:
+		var n := get_node_or_null(NodePath(vn)) as Node3D
+		if n == null:
+			push_error("FactSwitch3D '%s': no shape child '%s'" % [name, vn])
+			continue
+		_nodes.append(n)
+	_apply()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for n in _nodes:
+			if is_instance_valid(n) and n.get_parent() == null:
+				n.free()
+
+func variant_nodes() -> Array[Node3D]:
+	return _nodes
+
+func current_name() -> String:
+	return variant_names[index] if index >= 0 and index < variant_names.size() else ""
+
+## The shape the facts ask for now (or -1 when the expression cannot be read yet).
+func wanted(facts: Dictionary) -> int:
+	if expression.strip_edges().is_empty():
+		return -1
+	if _expr == null or _expr.source != expression:
+		_expr = Facts.new(expression)
+	var v = _expr.evaluate(facts, null)
+	if v == null:
+		return -1
+	var count := variant_names.size() if not variant_names.is_empty() else 2
+	return Facts.to_index(v, count)
+
+func expression_error() -> String:
+	return _expr.error if _expr != null else ""
+
+## Read the facts; swap when they ask for another shape (unless the player would see it).
+## Returns true when a shape went in or out of the tree.
+func apply_facts(facts: Dictionary, ctx: Dictionary) -> bool:
+	var want := wanted(facts)
+	if want < 0:
+		return false
+	if latched:
+		want = index
+	if want == index:
+		pending = -1
+		return false
+	if swap_unseen and could_be_seen(ctx):
+		pending = want
+		return false
+	pending = -1
+	set_shape(want)
+	return true
+
+func set_shape(i: int) -> void:
+	index = i
+	if latch and index != 0:
+		latched = true
+
+## Is the sample within the eye's cone and not behind anything?
+func could_be_seen(ctx: Dictionary) -> bool:
+	if not ctx.has("eye"):
+		return false
+	var eye: Transform3D = ctx.eye
+	var at := global_transform * sample_offset
+	var to := at - eye.origin
+	var dist := to.length()
+	if dist > SEEN_RANGE:
+		return false
+	if dist > sample_radius + 0.05:
+		var ang := rad_to_deg((-eye.basis.z).angle_to(to))
+		var widen := rad_to_deg(atan2(sample_radius, dist))
+		if ang > SEEN_HALF_ANGLE + widen:
+			return false
+	var space: PhysicsDirectSpaceState3D = ctx.get("space")
+	if space == null:
+		return true
+	for target in [at, at + Vector3(0, sample_radius, 0), at - Vector3(0, sample_radius * 0.8, 0)]:
+		if _clear(space, eye.origin, target, ctx.get("player")):
+			return true
+	return false
+
+func _clear(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3, player) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
+	var exclude: Array[RID] = []
+	if player is CollisionObject3D:
+		exclude.append((player as CollisionObject3D).get_rid())
+	q.exclude = exclude
+	var hit := space.intersect_ray(q)
+	if hit.is_empty():
+		return true
+	# Hitting the switch's own shape, or something right at the sample, is seeing it.
+	var n := hit.collider as Node
+	if n != null and (n == self or is_ancestor_of(n)):
+		return true
+	return (hit.position as Vector3).distance_to(b) < 0.08
+
+func capture_state() -> Dictionary:
+	return {"index": index, "latched": latched}
+
+func restore_state(d: Dictionary) -> void:
+	latched = bool(d.get("latched", false))
+	pending = -1
+	index = int(d.get("index", 0))
+
+func _apply() -> void:
+	for i in _nodes.size():
+		var n := _nodes[i]
+		var here := i == index
+		if Engine.is_editor_hint():
+			n.visible = i == (preview_index if preview_index >= 0 and preview_index < _nodes.size() else index)
+			continue
+		n.visible = true
+		if here and n.get_parent() == null:
+			add_child(n)
+		elif not here and n.get_parent() == self:
+			remove_child(n)
+
+func rule_warnings() -> PackedStringArray:
+	var out := PackedStringArray()
+	for vn in variant_names:
+		if get_node_or_null(NodePath(vn)) == null and not _nodes.any(func(n): return n.name == vn):
+			out.append("%s: no shape child '%s'." % [name, vn])
+	return out
+
+func _get_configuration_warnings() -> PackedStringArray:
+	return rule_warnings()

@@ -6,11 +6,17 @@ class_name ObservationDirector
 ##   light   a lit SwitchLamp3D within hold range: holds everything it reaches
 ##   gaze    the player's eyes on it, in at least a glow: freezes it where it is
 ##   mirror  holds nothing; it only folds a gaze or a lamp's light once (RelayMirror3D)
+## and, under the resident quantum rule (S-02, docs/design/world-rules-quantum-spin.md):
+##   anchor  a QuantumAnchor3D (light circuit, mirror frustum, pinned photograph) holds its
+##           targets from wherever it is — and pins the phase of a branch cut it targets
+##   lock    a one-shot subject (QuantumSubject ONE_SHOT_LOCK) that has collapsed holds itself
 ## Whatever nothing holds and nobody watches drifts and, in time, becomes its next shape. Closing
 ## the eyes (hold B) takes the gaze off the whole room at once and hurries that along.
 ##
 ## The judging is logic only (CPU ranges, cones and physics rays): it never reads pixels, so it
-## runs the same headless. Author one of these nodes in the level scene and call bind().
+## runs the same headless. The quantum rule (gameplay/observation/QuantumRule.gd) binds it and
+## steps it for every level that has a quantum piece; author one in the scene to tune it, or let
+## the rule make one.
 
 signal sector_flipped(sector: Node, from: int, to: int)
 ## Eyes shut and nothing more will change: safe to open them.
@@ -18,6 +24,9 @@ signal settled()
 signal eyes_changed(closed: bool)
 signal pins_changed()
 signal lamp_switched(lamp: Node)
+## A one-shot subject collapsed for good (walked through, or the story's ritual).
+signal sector_collapsed(sector: Node)
+signal anchor_switched(anchor: Node)
 
 const Optics := preload("res://world/observation/ObservationOptics.gd")
 const Sector := preload("res://world/observation/ObservedSector3D.gd")
@@ -28,6 +37,8 @@ const UnifiedInput := preload("res://framework/level/AcademyUnifiedInput.gd")
 const LAMP_ACTION := "obs_lamp:"
 const SOCKET_ACTION := "obs_socket:"
 const MIRROR_ACTION := "obs_mirror:"
+const ANCHOR_ACTION := "obs_anchor:"
+const COLLAPSE_ACTION := "obs_collapse:"
 
 ## Half angle of what counts as "looking at" (narrower than the screen: the edge does not hold).
 @export_range(10.0, 60.0, 1.0) var view_half_angle := 36.0
@@ -47,6 +58,11 @@ var sectors: Array = []
 var lamps: Array = []
 var mirrors: Array = []
 var sockets: Array = []
+var anchors: Array = []
+## Fact id of every anchor target (sector ids, branch cut axes) → held by an anchor right now.
+var anchored := {}
+## The room as authored, before any saved collapse was put back (a testbed's full reset).
+var authored := {}
 ## Pins in the player's pocket ("coin" / "wedge"), last taken last.
 var carried: Array[String] = []
 var eye_amount := 0.0
@@ -62,6 +78,7 @@ var _closure_busy := false
 var _closure_settled := false
 var _start := {}
 var _voices: Array[AudioStreamPlayer3D] = []
+var _quiet := false
 
 # ── setup ────────────────────────────────────────────────────────────────────
 
@@ -74,6 +91,7 @@ func bind(scope_node: Node, player_node: Node3D, eye := Callable()) -> void:
 	lamps.clear()
 	mirrors.clear()
 	sockets.clear()
+	anchors.clear()
 	_walk(scope)
 	for s in sectors:
 		for v in s.variant_nodes():
@@ -82,9 +100,20 @@ func bind(scope_node: Node, player_node: Node3D, eye := Callable()) -> void:
 		if not s.variant_changed.is_connected(_on_variant_changed):
 			s.variant_changed.connect(_on_variant_changed.bind(s))
 			s.stage_changed.connect(_on_stage_changed.bind(s))
+		if s.has_signal(&"collapsed") and not s.collapsed.is_connected(_on_collapsed):
+			s.collapsed.connect(_on_collapsed.bind(s))
+	anchored.clear()
+	for a in anchors:
+		for id in a.target_ids():
+			anchored[id] = false
 	UnifiedInput.ensure_default_actions()
 	_start = capture()
+	authored = _start.duplicate(true)
 	refresh_prompts()
+
+## Make the room as it is now the state a plain restore() goes back to (after saved collapses).
+func rebase_start() -> void:
+	_start = capture()
 
 func _walk(node: Node) -> void:
 	if node.has_method(&"observation_kind"):
@@ -93,6 +122,7 @@ func _walk(node: Node) -> void:
 			"lamp": lamps.append(node)
 			"mirror": mirrors.append(node)
 			"socket": sockets.append(node)
+			"anchor": anchors.append(node)
 	for c in node.get_children():
 		_walk(c)
 
@@ -113,6 +143,9 @@ func mirror(id: String) -> Node:
 
 func socket(id: String) -> Node:
 	return _find(sockets, id)
+
+func anchor(id: String) -> Node:
+	return _find(anchors, id)
 
 func _find(list: Array, id: String) -> Node:
 	for n in list:
@@ -135,6 +168,7 @@ func step(delta: float) -> void:
 	_update_eyes(delta)
 	var eye := eye_transform()
 	var space := _space()
+	_update_anchors(eye)
 	var due := false
 	for s in sectors:
 		if not s.is_inside_tree():
@@ -180,8 +214,26 @@ func _update_eyes(delta: float) -> void:
 		eyes_closed = closed
 		eyes_changed.emit(closed)
 
+## Which anchor targets are held this step. A mirror holds only for open eyes.
+func _update_anchors(eye: Transform3D) -> void:
+	for id in anchored:
+		anchored[id] = false
+	for a in anchors:
+		if not a.is_inside_tree():
+			continue
+		if a.mode == QuantumAnchor3D.Mode.MIRROR_FRUSTUM and eye_amount >= 0.6:
+			continue
+		if a.holds(eye):
+			for id in a.target_ids():
+				anchored[id] = true
+
+func is_anchored(id: String) -> bool:
+	return bool(anchored.get(id, false))
+
 func _holders(s: Node, eye: Transform3D, space: PhysicsDirectSpaceState3D) -> int:
 	var mask := 0
+	if is_anchored(s.resolved_id()):
+		mask |= Sector.BY_ANCHOR
 	for k in sockets:
 		if k.holds_sector() and k.sector() == s:
 			mask |= Sector.BY_PIN
@@ -266,8 +318,13 @@ func is_suspended() -> bool:
 # ── the player's hands ───────────────────────────────────────────────────────
 
 ## Level actions this system answers itself: obs_lamp:<id>, obs_socket:<id>,
-## obs_mirror:<id>:left|right. Returns false for anything else.
+## obs_mirror:<id>:left|right, obs_anchor:<id> (pin / unpin a photograph), obs_collapse:<id> (a
+## one-shot subject's ritual). Returns false for anything else.
 func handle_action(action_id: String) -> bool:
+	if action_id.begins_with(ANCHOR_ACTION):
+		return toggle_anchor(action_id.trim_prefix(ANCHOR_ACTION))
+	if action_id.begins_with(COLLAPSE_ACTION):
+		return collapse(action_id.trim_prefix(COLLAPSE_ACTION))
 	if action_id.begins_with(LAMP_ACTION):
 		return switch_lamp(action_id.trim_prefix(LAMP_ACTION))
 	if action_id.begins_with(SOCKET_ACTION):
@@ -302,6 +359,30 @@ func use_socket(id: String) -> bool:
 	pins_changed.emit()
 	return true
 
+func toggle_anchor(id: String) -> bool:
+	var a := anchor(id)
+	if a == null or is_suspended() or not a.toggle():
+		return false
+	_play(Sound.lamp_click(), (a as Node3D).global_position, -6.0)
+	refresh_prompts()
+	anchor_switched.emit(a)
+	return true
+
+## Collapse a one-shot subject for good (its ritual; walking through does it on its own).
+## `silent`: a saved collapse put back on load — no sound, no story beat.
+func collapse(id: String, silent := false) -> bool:
+	var s := sector(id)
+	if s == null or not s.has_method(&"collapse"):
+		return false
+	var loud := sounds
+	if silent:
+		sounds = false
+		_quiet = true
+	var ok: bool = s.collapse()
+	sounds = loud
+	_quiet = false
+	return ok
+
 func turn_mirror(id: String, steps: int) -> bool:
 	var m := mirror(id)
 	if m == null or is_suspended():
@@ -320,16 +401,20 @@ func room_unpinned() -> bool:
 			return false
 	return true
 
-## Facts for the rule engine (framework/rules), in RuleVocabulary's words.
+## Facts for the rule engine (framework/rules), in RuleVocabulary's words: no pin and no anchor holds the room.
 func facts() -> Dictionary:
-	return {"room_unanchored": room_unpinned()}
+	return {"room_unanchored": room_unpinned() and not sectors.any(func(s): return is_anchored(s.resolved_id()))}
 
 # ── state: capture / restore / readout ───────────────────────────────────────
 
 func capture() -> Dictionary:
-	var snap := {"sectors": {}, "sockets": {}, "lamps": {}, "mirrors": {}, "carried": carried.duplicate()}
+	var snap := {"sectors": {}, "collapsed": [], "sockets": {}, "lamps": {}, "mirrors": {}, "anchors": {}, "carried": carried.duplicate()}
 	for s in sectors:
 		snap.sectors[s.resolved_id()] = s.variant
+		if s.has_method(&"is_collapsed") and s.is_collapsed():
+			snap.collapsed.append(s.resolved_id())
+	for a in anchors:
+		snap.anchors[a.resolved_id()] = a.engaged
 	for k in sockets:
 		snap.sockets[k.resolved_id()] = k.pin_kind
 	for l in lamps:
@@ -341,8 +426,11 @@ func capture() -> Dictionary:
 ## Put the room back exactly as captured (default: as it was at bind()).
 func restore(snap := {}) -> void:
 	var to: Dictionary = snap if not snap.is_empty() else _start
+	var down: Array = to.get("collapsed", [])
 	for s in sectors:
-		s.reset_to(int(to.sectors.get(s.resolved_id(), s.variant)))
+		s.reset_to(int(to.sectors.get(s.resolved_id(), s.variant)), down.has(s.resolved_id()))
+	for a in anchors:
+		a.engaged = bool(to.get("anchors", {}).get(a.resolved_id(), a.engaged))
 	for k in sockets:
 		k.pin_kind = str(to.sockets.get(k.resolved_id(), k.pin_kind))
 	for l in lamps:
@@ -359,6 +447,7 @@ func restore(snap := {}) -> void:
 static func holder_names(mask: int) -> PackedStringArray:
 	var out := PackedStringArray()
 	for pair in [[Sector.BY_PIN, "pin"], [Sector.BY_LIGHT, "light"], [Sector.BY_MIRROR_LIGHT, "mirror-light"],
+			[Sector.BY_ANCHOR, "anchor"], [Sector.BY_LOCK, "lock"],
 			[Sector.BY_GAZE, "gaze"], [Sector.BY_MIRROR_GAZE, "mirror-gaze"]]:
 		if mask & int(pair[0]):
 			out.append(pair[1])
@@ -366,13 +455,18 @@ static func holder_names(mask: int) -> PackedStringArray:
 
 func snapshot() -> Dictionary:
 	var out := {"eyes_closed": eyes_closed, "eye_amount": eye_amount, "carried": carried.duplicate(),
-		"suspended": is_suspended(), "sectors": {}, "lamps": {}, "sockets": {}, "mirrors": {}}
+		"suspended": is_suspended(), "sectors": {}, "lamps": {}, "sockets": {}, "mirrors": {}, "anchors": {},
+		"anchored": anchored.duplicate()}
 	for s in sectors:
+		var q = s.quantum() if s.has_method(&"quantum") else null
 		out.sectors[s.resolved_id()] = {
 			"variant": s.variant_name(), "hold": ["held", "watched", "drift"][s.hold_state],
 			"holders": holder_names(s.holders), "instability": s.instability, "stage": s.stage,
 			"spent": s.spent, "light": s.light_grade, "flips": s.flips,
+			"lifecycle": q.lifecycle_name() if q != null else "drift", "collapsed": q != null and q.collapsed,
 		}
+	for a in anchors:
+		out.anchors[a.resolved_id()] = a.engaged
 	for l in lamps:
 		out.lamps[l.resolved_id()] = l.lit
 	for k in sockets:
@@ -388,6 +482,16 @@ func _on_variant_changed(from: int, to: int, s: Node) -> void:
 		_play(Sound.thud(), (s as Node3D).global_transform * s.sample_offset, 0.0)
 	refresh_prompts()
 	sector_flipped.emit(s, from, to)
+
+func _on_collapsed(_variant: int, s: Node) -> void:
+	if s.is_inside_tree():
+		_play(Sound.latch(), (s as Node3D).global_transform * s.sample_offset, -2.0)
+	refresh_prompts()
+	sector_collapsed.emit(s)
+
+## A collapse being put back from the save (listeners skip their story beats).
+func is_quiet() -> bool:
+	return _quiet
 
 func _on_stage_changed(stage: int, s: Node) -> void:
 	if stage > 0 and s.is_inside_tree():

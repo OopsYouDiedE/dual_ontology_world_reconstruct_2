@@ -6,6 +6,8 @@ const TEST_SCENES := [
 	"res://app/Run.tscn",
 	"res://levels/sandbox/observation_testbed.tscn",
 	"res://levels/sandbox/room302_opening.tscn",
+	"res://levels/sandbox/quantum_rule_testbed.tscn",
+	"res://levels/sandbox/spin_rule_testbed.tscn",
 ]
 var run_dir := ""
 var busy := false

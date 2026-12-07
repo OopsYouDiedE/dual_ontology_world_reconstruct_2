@@ -6,17 +6,22 @@ class_name Room302OpeningLevel
 ##            with it.
 ##   2 enter  real time: the door of 302 opens, he goes in, drops onto the bed, switches the lamp
 ##            off and closes his eyes.
-##   3 night  eyes shut: the building is heard rebuilding itself around the room.
-##   4 awake  morning. The room has another shape and the door is gone. Walk it round once and the
-##            vent is noticed; climb up to have a look — the end of the opening.
-## Layouts: Room302/Night (as he found it) is freed in the night, Room302/Morning takes its place;
-## Room302/Shared (bed, cabinet, lamp) stays. Eyes and lamp: gameplay/observation.
+##   3 night  eyes shut: the building is heard rebuilding itself around the room. Sleeping is the
+##            ritual of the room's quantum state (rule S-02): Room302/Layout, a one-shot lock held in
+##            its night shape, collapses into the morning — for good.
+##   4 awake  morning. The room has another shape and the door is gone; a column stands in it. Walk
+##            the room round once — round the column, over its branch cut (rule S-06, spin ½) — and
+##            the room is on its other leaf: the clock has jumped six hours, the light is colder, and
+##            where the north wall was plain there is a vent. It is noticed; round again (720°) and it
+##            is wall again. Climb up to have a look — the end of the opening.
+## Room302/Shared (bed, cabinet, lamp) stays through both shapes. Eyes and lamp: gameplay/observation;
+## the rules are woken by the scene's tags (framework/rules), not by this script.
+## Spec: docs/design/world-rules-quantum-spin.md §5, docs/design/observation-hold.md §8.
 
 const Film := preload("res://levels/sandbox/Room302OpeningFilm.gd")
 const Sound := preload("res://gameplay/observation/ObservationSound.gd")
 const FADE_SECONDS := 0.8
-## Lap points are reached within this distance (m, on the floor).
-const LAP_RADIUS := 1.0
+const LAYOUT_ID := "room302_layout"
 ## The night: [seconds after the eyes close, sound, where (world)]. The room changes at REBUILD_SWAP.
 const REBUILD := [
 	[0.6, "creak", Vector3(-1.6, 2.2, 2.5)],
@@ -35,6 +40,11 @@ signal story_beat(beat: String)
 var root: Node3D
 var player: ShoulderPlayer3D
 var director: ObservationDirector
+## The two resident rules (S-02 quantum, S-06 spin), once awake.
+var quantum
+var spin
+var layout: ObservedSector3D
+var vent_sheet: FactSwitch3D
 ## film → enter → sleep → night → morning → awake → noticing → vent_noticed → vent
 var phase := "film"
 var beats: Array[String] = []
@@ -44,7 +54,6 @@ var pace := 1.0:
 		pace = v
 		if is_instance_valid(_film):
 			_film.pace = v
-var lap_visited: Array[String] = []
 
 var _film: Film
 var _fade: ColorRect
@@ -53,6 +62,7 @@ var _enter_cam: Camera3D
 var _sleep_cam: Camera3D
 var _night: Node3D
 var _morning: Node3D
+var _grille: Node3D
 var _voice: AudioStreamPlayer
 var _vent_air: AudioStreamPlayer3D
 
@@ -69,10 +79,12 @@ func define_level_manifest() -> Dictionary:
 		"triggers": [
 			{"id": "trg_film", "how": "自动", "source_id": "opening_film", "condition": "开局", "effect": "平面动画：风雪中进酒店、登记、拿到纸条、撕一半点烟", "dialogue_id": ""},
 			{"id": "trg_enter", "how": "自动", "source_id": "room302_door", "condition": "动画结束", "effect": "进 302，躺到床上，关灯，闭眼", "dialogue_id": "dlg_bed"},
-			{"id": "trg_rebuild", "how": "自动", "source_id": "room302", "condition": "闭眼", "effect": "外面传来结构重构的声音；房间换成早晨的形状，门消失", "dialogue_id": ""},
+			{"id": "trg_rebuild", "how": "自动", "source_id": "room302_layout", "condition": "闭眼入睡（房型这一量子态的仪式）", "effect": "外面传来结构重构的声音；房型一次性坍缩为早晨的形状并永久定形，门消失", "dialogue_id": ""},
 			{"id": "trg_wake", "how": "自动", "source_id": "room302", "condition": "重构结束", "effect": "早晨睁眼，看向原来门的位置", "dialogue_id": "dlg_wake"},
-			{"id": "trg_vent", "how": "绕房间一圈", "source_id": "vent", "condition": "四个角落都走到", "effect": "注意到通风口，决定上去看看", "dialogue_id": "dlg_vent"},
-			{"id": "trg_climb", "how": "E 爬上通风口", "source_id": "vent", "condition": "已注意到通风口", "effect": "开局结束", "dialogue_id": ""},
+			{"id": "trg_leaf", "how": "绕房间走一圈", "source_id": "cut_room302", "condition": "绕过房中的柱子，穿过柱南的割面", "effect": "房间换到另一叶：床头钟跳六小时、晨光转冷、北墙顶上出现通风口；再绕一圈又变回墙", "dialogue_id": "dlg_draft"},
+			{"id": "trg_vent", "how": "看见通风口", "source_id": "vent", "condition": "通风口第一次出现", "effect": "注意到通风口，决定上去看看", "dialogue_id": "dlg_vent"},
+			{"id": "trg_vent_gone", "how": "再绕一圈", "source_id": "vent", "condition": "已注意到通风口", "effect": "通风口又成了墙；再绕一圈它会回来", "dialogue_id": "dlg_vent_gone"},
+			{"id": "trg_climb", "how": "E 爬上通风口", "source_id": "vent", "condition": "已注意到通风口，且它此刻在墙上", "effect": "开局结束", "dialogue_id": ""},
 		],
 		"dialogues": [
 			{"id": "dlg_bed", "speaker": "", "text_zh": "鞋都懒得脱。", "text_en": "Can't be bothered with the shoes."},
@@ -81,6 +93,7 @@ func define_level_manifest() -> Dictionary:
 			{"id": "dlg_draft", "speaker": "", "text_zh": "有风。从上面来的。", "text_en": "A draught. From up there."},
 			{"id": "dlg_vent", "speaker": "", "text_zh": "通风口……够大，人钻得进去。", "text_en": "The vent... it's big enough to crawl into."},
 			{"id": "dlg_go_up", "speaker": "", "text_zh": "上去看看。", "text_en": "Let's have a look up there."},
+			{"id": "dlg_vent_gone", "speaker": "", "text_zh": "……刚才还在的。", "text_en": "...It was there a moment ago."},
 		],
 	}
 
@@ -95,14 +108,15 @@ func _setup() -> void:
 	player = root.get_node("Player") as ShoulderPlayer3D
 	_enter_cam = root.get_node("Room302/EnterCam") as Camera3D
 	_sleep_cam = root.get_node("Room302/SleepCam") as Camera3D
-	_night = root.get_node("Room302/Night") as Node3D
-	_morning = root.get_node("Room302/Morning") as Node3D
-	_morning.visible = false
-	director = root.get_node("ObservationDirector") as ObservationDirector
-	director.bind(root, player, _eye)
-	director.attach_veil(ui_layer)
-	director.allow_close_eyes = false
-	director.lamp_switched.connect(func(_l): runtime.refresh_interactions())
+	# The room's two shapes: only the one it is now is in the tree.
+	layout = root.get_node("Room302/Layout") as ObservedSector3D
+	_night = layout.variant_nodes()[layout.variant_index("Night")]
+	_morning = layout.variant_nodes()[layout.variant_index("Morning")]
+	vent_sheet = _morning.get_node("VentSheet") as FactSwitch3D
+	_grille = vent_sheet.variant_nodes()[vent_sheet.variant_names.find("Vent")].get_node("Grille") as Node3D
+	# The first camera in the scene is the morning's VentCam; Godot keeps a camera's "current" through
+	# leaving the tree, so it would take the shot back the moment the morning shape comes in.
+	(_morning.get_node("VentCam") as Camera3D).current = false
 	player.controls = false
 	player.visible = false
 	_enter_cam.make_current()
@@ -113,7 +127,7 @@ func _setup() -> void:
 	_vent_air.name = "VentAir"
 	_vent_air.stream = Sound.wind_loop()
 	_vent_air.volume_db = -14.0
-	(_morning.get_node("Vent") as Node3D).add_child(_vent_air)
+	_grille.add_child(_vent_air)
 	_fade = ColorRect.new()
 	_fade.name = "StoryFade"
 	_fade.color = Color.BLACK
@@ -124,7 +138,7 @@ func _setup() -> void:
 	_film = Film.new()
 	_film.name = "OpeningFilm"
 	_film.pace = pace
-	_film.sound_allowed = func(): return director.sounds
+	_film.sound_allowed = func(): return director == null or director.sounds
 	_film.beat.connect(_beat)
 	ui_layer.add_child(_film)
 	_end_label = Label.new()
@@ -137,6 +151,21 @@ func _setup() -> void:
 	_end_label.text = R18n.pick("未完待续", "To be continued")
 	_end_label.visible = false
 	ui_layer.add_child(_end_label)
+
+## The rules woke on the scene's tags: the quantum rule bound the room's director (eyes, lamp,
+## the layout), the spin rule took the morning column's cut. Now the opening can run.
+func _on_world_rules_attached() -> void:
+	quantum = world_rules.system("S-02")
+	spin = world_rules.system("S-06")
+	if quantum == null or spin == null:
+		push_error("room 302: the resident rules did not wake (S-02 %s, S-06 %s)" % [quantum != null, spin != null])
+		return
+	# The story's cameras are the eyes until the player has them.
+	world_rules.eye_provider = _eye
+	director = quantum.director
+	director.allow_close_eyes = false
+	director.lamp_switched.connect(func(_l): runtime.refresh_interactions())
+	vent_sheet.switched.connect(_on_vent_switched)
 	_sync_flags()
 	_run_opening()
 
@@ -152,6 +181,9 @@ func get_level_camera() -> Camera3D:
 func get_player_position() -> Vector3:
 	return player.global_position if is_instance_valid(player) else Vector3.ZERO
 
+func get_level_player() -> Node3D:
+	return player
+
 func _runtime_view() -> Dictionary:
 	var v := super._runtime_view()
 	v["can_show"] = phase == "awake" or phase == "vent_noticed"
@@ -159,12 +191,12 @@ func _runtime_view() -> Dictionary:
 
 # ── actions ──────────────────────────────────────────────────────────────────
 
-func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
+func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	match action_id:
 		"climb_vent":
 			climb_vent()
 			return
-	if director != null and director.handle_action(action_id):
+	if ctx.get("handled_by_rules", false) or (director != null and director.handle_action(action_id)):
 		_sync_flags()
 
 func _sync_flags() -> void:
@@ -237,10 +269,10 @@ func _rebuild_sound(kind: String) -> AudioStream:
 		"chain": return Sound.chain_drop()
 	return Sound.creak()
 
-## The night room goes, the morning room (another shape, no door) takes its place.
+## The ritual: the room's quantum state collapses into its morning shape (another shape, no door)
+## and stays so. The night shape leaves the tree; the morning's column and cut come in with it.
 func _change_room() -> void:
-	_night.queue_free()
-	_morning.visible = true
+	director.collapse(LAYOUT_ID)
 	var env := (get_node_or_null("WorldEnvironment") as WorldEnvironment)
 	if env != null and env.environment != null:
 		env.environment.ambient_light_color = Color("8f9bb0")
@@ -270,24 +302,26 @@ func wake() -> void:
 	_beat("awake")
 	runtime.toast(R18n.pick("四处看看", "Look around"), 4.0)
 
-func _physics_process(_delta: float) -> void:
-	if phase != "awake" or not is_instance_valid(player):
-		return
-	var feet := Vector2(player.global_position.x, player.global_position.z)
-	for m in _morning.get_node("Lap").get_children():
-		var p := (m as Node3D).global_position
-		if not lap_visited.has(str(m.name)) and feet.distance_to(Vector2(p.x, p.z)) <= LAP_RADIUS:
-			lap_visited.append(str(m.name))
-			_beat("lap:" + str(m.name))
-	if lap_visited.size() == _morning.get_node("Lap").get_child_count():
-		notice_vent()
+## The vent shows (leaf 1) or is wall again (leaf 0) — the spin rule turned the room, the sheet
+## swapped where he could not see it.
+func _on_vent_switched(_from: int, to: int) -> void:
+	_sync_flags()
+	if to == 1:
+		_beat("vent_shown")
+		if phase == "awake":
+			notice_vent()
+		elif phase == "vent_noticed" and director.sounds:
+			_vent_air.play()
+	else:
+		_beat("vent_hidden")
+		if phase == "vent_noticed":
+			play_dialogue("dlg_vent_gone")
 
 ## Round the room once: a draught from the vent; it looks big enough; he'll go up.
 func notice_vent() -> void:
 	phase = "noticing"
 	player.controls = false
-	var vent := _morning.get_node("Vent") as Node3D
-	director.play_at(Sound.creak(), vent.global_position, -6.0)
+	director.play_at(Sound.creak(), _grille.global_position, -6.0)
 	if director.sounds:
 		_vent_air.play()
 	var cam := _morning.get_node("VentCam") as Camera3D
@@ -307,8 +341,11 @@ func notice_vent() -> void:
 	_sync_flags()
 	runtime.toast(R18n.pick("E 爬上通风口", "E: climb into the vent"), 5.0)
 
+func vent_open() -> bool:
+	return is_instance_valid(vent_sheet) and vent_sheet.current_name() == "Vent"
+
 func climb_vent() -> void:
-	if phase != "vent_noticed":
+	if phase != "vent_noticed" or not vent_open():
 		return
 	phase = "vent"
 	_sync_flags()
@@ -324,11 +361,6 @@ func climb_vent() -> void:
 	_beat("opening_end")
 
 # ── helpers ──────────────────────────────────────────────────────────────────
-
-func set_blueprint_inspector_visible(visible_flag: bool) -> void:
-	super.set_blueprint_inspector_visible(visible_flag)
-	if director != null:
-		director.set_suspended("blueprint", visible_flag)
 
 func _beat(b: String) -> void:
 	beats.append(b)

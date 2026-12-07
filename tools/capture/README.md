@@ -1,6 +1,6 @@
 # tools/capture/ · 实机截图
 
-- 放：真实 Forward+ 窗口里的评审截图脚本：`capture_hall_views.gd`（大厅）、`capture_rule_env_testbed.gd`（试验屋与展厅队友）、`capture_desk_calibration.gd`（书桌标定间 16 张）、`record_desk_calibration.gd`（书桌标定间四镜头实机录像，配合 `--write-movie`）、`capture_observation_hold.gd`（观测锚定试验屋与 302 开局剧情 16 张）。
+- 放：真实 Forward+ 窗口里的评审截图脚本：`capture_hall_views.gd`（大厅）、`capture_rule_env_testbed.gd`（试验屋与展厅队友）、`capture_desk_calibration.gd`（书桌标定间 16 张）、`record_desk_calibration.gd`（书桌标定间四镜头实机录像，配合 `--write-movie`）、`capture_observation_hold.gd`（观测锚定试验屋与 302 开局剧情 16 张）、`capture_world_rules.gd`（常驻规则 S-02 / S-06 两个测试场景与 302 早晨的换叶前后）。
 - 不放：断言测试；输出写到 `.runtime/`。
 
 ## opening_15m_shots.gd · 15 分钟开场关卡定点静帧

@@ -1,0 +1,113 @@
+extends RefCounted
+class_name FactExpression
+## A condition or a number over the world rules' shared facts (WorldRuleHost.facts), written as a
+## Godot Expression whose identifiers are fact names:
+##   phase_atrium == 1 and not anchored_atrium
+##   winding_a == 3 and winding_b == -2
+##   tail_a.ends_with("LLLRR")
+## Facts that do not exist yet make the expression fail quietly: the default comes back until
+## the rule that publishes them is awake.
+
+var source := ""
+## Last parse or run error ("" when fine).
+var error := ""
+var _expr: Expression
+var _names := PackedStringArray()
+var _signature := ""
+
+func _init(text := "") -> void:
+	source = text
+
+func evaluate(facts: Dictionary, default_value = null):
+	if source.strip_edges().is_empty():
+		return default_value
+	var names := PackedStringArray()
+	for k in facts.keys():
+		names.append(str(k))
+	names.sort()
+	var sig := ",".join(names)
+	if sig != _signature:
+		_signature = sig
+		_names = names
+		_expr = Expression.new()
+		if _expr.parse(source, _names) != OK:
+			error = _expr.get_error_text()
+			_expr = null
+		else:
+			error = ""
+	if _expr == null:
+		return default_value
+	var values := []
+	for n in _names:
+		values.append(facts.get(n, facts.get(StringName(n))))
+	var out = _expr.execute(values, null, false)
+	if _expr.has_execute_failed():
+		error = _expr.get_error_text()
+		return default_value
+	error = ""
+	return out
+
+const WORDS := ["and", "or", "not", "in", "true", "false", "null", "self", "PI", "TAU", "INF", "NAN"]
+
+## Read `text` against the fact names alone: "" when it parses and every name in it is a fact.
+## (Expression itself takes an unknown name for a property of `self` and only fails when run.)
+static func check(text: String, names: PackedStringArray) -> String:
+	if text.strip_edges().is_empty():
+		return ""
+	var e := Expression.new()
+	if e.parse(text, names) != OK:
+		return e.get_error_text()
+	var unknown := unknown_names(text, names)
+	return "" if unknown.is_empty() else "unknown fact %s" % ", ".join(unknown)
+
+## The bare names in `text` that are not facts (string literals, .methods and calls left out).
+static func unknown_names(text: String, names: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	var i := 0
+	var n := text.length()
+	while i < n:
+		var c := text[i]
+		if c == "\"" or c == "'":
+			i += 1
+			while i < n and text[i] != c:
+				i += 2 if text[i] == "\\" else 1
+			i += 1
+			continue
+		if c == "_" or (c >= "a" and c <= "z") or (c >= "A" and c <= "Z"):
+			var j := i
+			while j < n and (text[j] == "_" or text[j].is_valid_int() or (text[j] >= "a" and text[j] <= "z") or (text[j] >= "A" and text[j] <= "Z")):
+				j += 1
+			var word := text.substr(i, j - i)
+			var before := text.substr(0, i).strip_edges(false, true)
+			var after := text.substr(j).strip_edges(true, false)
+			if not before.ends_with(".") and not after.begins_with("(") and not WORDS.has(word) and not names.has(word) and not out.has(word):
+				out.append(word)
+			i = j
+			continue
+		if c.is_valid_int():
+			while i < n and (text[i] == "_" or text[i] == "." or text[i].is_valid_int() or (text[i] >= "a" and text[i] <= "z") or (text[i] >= "A" and text[i] <= "Z")):
+				i += 1
+			continue
+		i += 1
+	return out
+
+## A result as a shape index: bool → 0 / 1, numbers rounded and clamped to [0, count - 1].
+static func to_index(value, count: int) -> int:
+	var i := 0
+	match typeof(value):
+		TYPE_BOOL:
+			i = 1 if value else 0
+		TYPE_INT, TYPE_FLOAT:
+			i = int(round(float(value)))
+		_:
+			i = 0
+	return clampi(i, 0, maxi(0, count - 1)) if count > 0 else i
+
+## A result as a signed number (bool → 0 / 1).
+static func to_number(value) -> int:
+	match typeof(value):
+		TYPE_BOOL:
+			return 1 if value else 0
+		TYPE_INT, TYPE_FLOAT:
+			return int(round(float(value)))
+	return 0

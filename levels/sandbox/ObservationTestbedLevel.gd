@@ -8,8 +8,11 @@ class_name ObservationTestbedLevel
 ##
 ## Keys: WASD walk · mouse look · E use · hold B close your eyes · F3 readout · F2 blueprint
 ## (judging freezes while it is open) · the bell on the desk resets the room.
+##
+## The level never starts the mechanic itself: the sectors carry the "quantum" tag, so the
+## resident quantum rule (S-02, gameplay/observation/QuantumRule.gd) wakes, binds the director
+## authored here and answers the obs_* actions before they reach `_on_level_action`.
 
-const Director := preload("res://gameplay/observation/ObservationDirector.gd")
 
 var root: Node3D
 var player: ShoulderPlayer3D
@@ -17,6 +20,8 @@ var director: ObservationDirector
 var _readout: Label
 var _readout_on := false
 var _first_flip := true
+var _was_pinned := false
+var _resetting := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -51,10 +56,8 @@ func _setup() -> void:
 	runtime.interactions.add_scan_root(root)
 	player = root.get_node("Player") as ShoulderPlayer3D
 	director = root.get_node("ObservationDirector") as ObservationDirector
-	director.bind(root, player)
-	director.attach_veil(ui_layer)
 	director.sector_flipped.connect(_on_sector_flipped)
-	director.pins_changed.connect(runtime.refresh_interactions)
+	director.pins_changed.connect(_on_pins_changed)
 	director.lamp_switched.connect(func(_l): runtime.refresh_interactions())
 	_readout = Label.new()
 	_readout.name = "ObservationReadout"
@@ -70,33 +73,38 @@ func get_level_camera() -> Camera3D:
 func get_player_position() -> Vector3:
 	return player.global_position if is_instance_valid(player) else Vector3.ZERO
 
+func get_level_player() -> Node3D:
+	return player
+
 # ── actions ──────────────────────────────────────────────────────────────────
 
-func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
+func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	if director == null:
 		return
 	if action_id == "obs_reset":
+		_resetting = true
 		director.restore()
+		_resetting = false
+		_was_pinned = not director.room_unpinned()
 		_first_flip = true
 		runtime.refresh_interactions()
 		return
-	var was_pinned := not director.room_unpinned()
-	if director.handle_action(action_id):
-		if action_id.begins_with(Director.SOCKET_ACTION) and not was_pinned and not director.room_unpinned():
-			play_dialogue("dlg_pinned")
+	# The quantum rule answers obs_* first; called directly (tests), the level hands it on.
+	if not ctx.get("handled_by_rules", false) and director.handle_action(action_id):
 		runtime.refresh_interactions()
+
+func _on_pins_changed() -> void:
+	runtime.refresh_interactions()
+	var pinned := not director.room_unpinned()
+	if pinned and not _was_pinned and not _resetting:
+		play_dialogue("dlg_pinned")
+	_was_pinned = pinned
 
 func _on_sector_flipped(_sector: Node, _from: int, _to: int) -> void:
 	runtime.refresh_interactions()
 	if _first_flip and not director.eyes_closed:
 		_first_flip = false
 		play_dialogue("dlg_first_change")
-
-## The blueprint is a menu: nothing in the room moves while it is open.
-func set_blueprint_inspector_visible(visible_flag: bool) -> void:
-	super.set_blueprint_inspector_visible(visible_flag)
-	if director != null:
-		director.set_suspended("blueprint", visible_flag)
 
 # ── readout ──────────────────────────────────────────────────────────────────
 

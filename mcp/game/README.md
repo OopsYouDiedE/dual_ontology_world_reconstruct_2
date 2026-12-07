@@ -19,7 +19,7 @@
 
 ## 可选场景与渲染器
 
-- `on` 的 `scene` 有 `rogue`（`res://app/Run.tscn`）、`expedition`（`res://levels/expedition_01/Expedition.tscn`）、`observation_testbed` 与 `room302_opening`（`levels/sandbox/` 的观测锚定两白模）。新增场景要同时登记到 `server.py` 的 `SCENES` 和 `GameControl.gd` 的 `TEST_SCENES`。早先 README 里的白模、钟面等试验场景已不在仓库，历史见 Git。
+- `on` 的 `scene` 有 `rogue`（`res://app/Run.tscn`）、`expedition`（`res://levels/expedition_01/Expedition.tscn`）、`observation_testbed` 与 `room302_opening`（`levels/sandbox/` 的观测锚定两白模）、`quantum_rule_testbed` 与 `spin_rule_testbed`（常驻规则 S-02 / S-06 的两个测试场景，见 `docs/design/world-rules-quantum-spin.md`）。新增场景要同时登记到 `server.py` 的 `SCENES` 和 `GameControl.gd` 的 `TEST_SCENES`。早先 README 里的白模、钟面等试验场景已不在仓库，历史见 Git。
 - 渲染器默认 `forward_plus`（项目基准）。`on` 可传 `renderer:"gl_compatibility"`，或设环境变量 `DV_MCP_RENDERER`，用于没有 GPU 的机器；该模式下画面不代表 SDFGI 与 Toon 的真实效果。
 
 ## 批量与诊断

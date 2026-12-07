@@ -22,6 +22,8 @@ SCENES = {
     "expedition": "res://levels/expedition_01/Expedition.tscn",
     "observation_testbed": "res://levels/sandbox/observation_testbed.tscn",
     "room302_opening": "res://levels/sandbox/room302_opening.tscn",
+    "quantum_rule_testbed": "res://levels/sandbox/quantum_rule_testbed.tscn",
+    "spin_rule_testbed": "res://levels/sandbox/spin_rule_testbed.tscn",
 }
 AUTOLOAD = 'GameMcp="*res://mcp/game/GameControl.gd"'
 RENDERERS = ("forward_plus", "gl_compatibility")
@@ -166,7 +168,8 @@ def game_server():
 
     @server.tool(structured_output=False)
     def on(seed: int = 1, screenshot: bool = True,
-           scene: Literal["rogue", "expedition", "observation_testbed", "room302_opening"] = "rogue",
+           scene: Literal["rogue", "expedition", "observation_testbed", "room302_opening",
+                          "quantum_rule_testbed", "spin_rule_testbed"] = "rogue",
            eval_review: bool = False, renderer: Literal["forward_plus", "gl_compatibility"] = "forward_plus"):
         """Open the selected test scene in a real window (Forward+ by default) with an isolated user profile."""
         nonlocal run

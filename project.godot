@@ -8,6 +8,10 @@
 
 config_version=5
 
+[academy]
+
+world_rules/systems=PackedStringArray("res://gameplay/observation/QuantumRule.gd", "res://gameplay/topology/SpinRule.gd")
+
 [application]
 
 config/name="The Sleeping Academy"

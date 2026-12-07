@@ -13,6 +13,12 @@ class_name AcademyLevelBase
 ##        - ai_routes[]      -> autonomous teammate/NPC patrol & telegraph routes + 3D debug gizmos
 ##   3. Override `_on_level_action(action_id: String, ctx: Dictionary)` for level-specific effects.
 ##   4. Press F2 at runtime to toggle the live Visual Design Blueprint Overlay + 3D AI Route Gizmos.
+##
+## Resident world rules (framework/rules/WorldRuleHost.gd): every level gets a WorldRuleHost
+## ("WorldRules", or one authored in the scene). It wakes the rules whose tagged nodes the level
+## contains (quantum pieces, branch cuts…) once `_on_level_ready()` and anything it deferred have
+## run; level actions go to the awake rules first (ctx.handled_by_rules = true when one answered)
+## and then to `_on_level_action`. F2 shows the awake rules and their drawings and freezes them.
 
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const LevelRuntime := preload("res://framework/level/AcademyLevelRuntime.gd")
@@ -23,6 +29,7 @@ const LevelAudit := preload("res://framework/level/AcademyLevelAudit.gd")
 const EnvAudit := preload("res://framework/level/AcademyEnvironmentAudit.gd")
 const UiStyle := preload("res://framework/ui/UiTheme.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
+const RuleHost := preload("res://framework/rules/WorldRuleHost.gd")
 
 var level_manifest: Dictionary = {}
 var audit_report: Dictionary = {}
@@ -37,6 +44,8 @@ var runtime: AcademyLevelRuntime
 var interactable_nodes: Dictionary = {}  # interactable id -> AcademyInteractable
 var dual_ui
 var dialogue_presenter
+## The resident world rules of this level (attached after _on_level_ready()).
+var world_rules: WorldRuleHost
 
 var _objects_root: Node3D
 var _gizmo_root: Node3D
@@ -59,6 +68,11 @@ func get_level_camera() -> Camera3D:
 func get_player_position() -> Vector3:
 	var cam := get_level_camera()
 	return cam.global_position if is_instance_valid(cam) else Vector3.ZERO
+
+## The body the world rules follow (branch cuts, seams, quantum pieces you stand in); null = the
+## first node of the group "player" inside the level.
+func get_level_player() -> Node3D:
+	return null
 
 func _ready() -> void:
 	level_manifest = define_level_manifest()
@@ -91,7 +105,7 @@ func _ready() -> void:
 	dialogue_presenter = runtime.dialogue
 	runtime.set_view_provider(_runtime_view)
 	runtime.interactions.flags = unlocked_flags  # shared by reference: set a flag, hotspots unlock
-	runtime.interactions.action_requested.connect(_on_level_action)
+	runtime.interactions.action_requested.connect(_route_level_action)
 	runtime.interactions.dialogue_requested.connect(func(dialogue_id: String): play_dialogue(dialogue_id))
 
 	# 3. Auto-spawn all declared objects via unified AcademyFurnitureCatalog
@@ -116,8 +130,56 @@ func _ready() -> void:
 	if level_manifest.has("env_profile") and (env_audit_report.checked as PackedStringArray).is_empty():
 		push_error("Manifest declares env_profile but the level has no environment field sources")
 	_build_blueprint_inspector()
+	_install_world_rules()
 
 	_on_level_ready()
+	# After the level's own deferred setup (players spawned, directors tuned): wake the rules.
+	_attach_world_rules.call_deferred()
+
+# ── resident world rules ─────────────────────────────────────────────────────
+
+func _install_world_rules() -> void:
+	for n in content_root().find_children("*", "Node", true, false):
+		if n is WorldRuleHost:
+			world_rules = n
+			break
+	if world_rules == null:
+		world_rules = RuleHost.new()
+		world_rules.name = "WorldRules"
+		add_child(world_rules)
+	world_rules.set_physics_process(false)
+
+func _attach_world_rules() -> void:
+	if not is_instance_valid(world_rules) or not is_inside_tree():
+		return
+	world_rules.save_key = str(level_manifest.get("level_id", name))
+	if not world_rules.player_provider.is_valid():
+		world_rules.player_provider = get_level_player
+	if not world_rules.eye_provider.is_valid():
+		world_rules.eye_provider = _level_eye
+	world_rules.attach(content_root(), self, ui_layer)
+	if not world_rules.shapes_changed.is_connected(runtime.refresh_interactions):
+		world_rules.shapes_changed.connect(runtime.refresh_interactions)
+	world_rules.set_suspended("blueprint", _inspector_visible)
+	world_rules.set_debug_visible(_inspector_visible)
+	_on_world_rules_attached()
+
+## Optional hook: the resident rules are awake (world_rules.system("S-02")…).
+func _on_world_rules_attached() -> void:
+	pass
+
+func _level_eye() -> Transform3D:
+	var cam := get_level_camera()
+	return cam.global_transform if is_instance_valid(cam) else Transform3D.IDENTITY
+
+## Level actions go to the awake world rules first, then to the level.
+func _route_level_action(action_id: String, ctx: Dictionary) -> void:
+	var c := ctx
+	if is_instance_valid(world_rules) and world_rules.is_attached and world_rules.handle_action(action_id):
+		c = ctx.duplicate()
+		c["handled_by_rules"] = true
+		runtime.refresh_interactions()
+	_on_level_action(action_id, c)
 
 ## Triggers placed as LevelTrigger3D nodes in the level's structure scenes join the manifest
 ## (audit, F2 blueprint) unless the manifest already declares the same id.
@@ -258,7 +320,13 @@ func set_blueprint_inspector_visible(visible_flag: bool) -> void:
 	_inspector_visible = visible_flag
 	if is_instance_valid(_gizmo_root):
 		_gizmo_root.visible = _inspector_visible
+	# The blueprint is a menu: the resident rules freeze while it is open, their drawings show.
+	if is_instance_valid(world_rules):
+		world_rules.set_suspended("blueprint", visible_flag)
+		world_rules.set_debug_visible(visible_flag)
 	if is_instance_valid(_inspector_panel):
+		if visible_flag and is_instance_valid(_inspector_text):
+			_inspector_text.text = _format_inspector_bbcode()
 		_inspector_panel.visible = _inspector_visible
 
 func _build_3d_route_gizmos() -> void:
@@ -372,4 +440,29 @@ func _format_inspector_bbcode() -> String:
 			var p: Vector3 = wp.get("pos", Vector3.ZERO)
 			var warn := " [color=#f08a4b][误踩前摇 %.1fs][/color]" % float(wp.get("foreshadow_sec", 0.0)) if bool(wp.get("is_rule_mistake", false)) else ""
 			b.append("    %d) (%.1f,%.1f) %s [%s]%s" % [wi + 1, p.x, p.z, str(wp.action), str(wp.get("rule_tag", "-")), warn])
+	b.append_array(_format_world_rules())
 	return "\n".join(b)
+
+func _format_world_rules() -> PackedStringArray:
+	var b := PackedStringArray()
+	if not is_instance_valid(world_rules) or not world_rules.is_attached:
+		return b
+	var sm := world_rules.summary()
+	b.append("\n[color=#c58cff][b]6. 常驻规则 (%d 条生效)[/b][/color]" % (sm.awake as Array).size())
+	for r in sm.awake:
+		b.append("  • %s %s · %s" % [str(r.rule_id), str(r.title_zh), str(r.line)])
+	if not (sm.dormant as PackedStringArray).is_empty():
+		b.append("  [color=#8a8f98]休眠（本关没有其标签节点）：%s[/color]" % ", ".join(sm.dormant))
+	var issues := world_rules.audit()
+	if issues.is_empty():
+		b.append("  [color=#7ce0a3]✓ 规则自检：不困死、割线有相位表、表达式可读[/color]")
+	for it in issues:
+		b.append("  [color=#ff6b6b]✗ %s[/color]" % it)
+	var keys: Array = (sm.facts as Dictionary).keys()
+	keys.sort()
+	var shown := PackedStringArray()
+	for k in keys:
+		shown.append("%s=%s" % [k, str(sm.facts[k])])
+	if not shown.is_empty():
+		b.append("  事实：" + "  ".join(shown))
+	return b

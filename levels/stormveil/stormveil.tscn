@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/stormveil/StormveilLevel.gd" id="1_level"]
+[ext_resource type="Script" path="res://world/structure/WhiteboxZoneLoader3D.gd" id="2_loader"]
+
+[node name="StormveilLevel" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WhiteboxZoneLoader3D" type="Node3D" parent="."]
+script = ExtResource("2_loader")
+zones_dir = "res://assets/architecture/stormveil"
+spec_path = "res://levels/stormveil/stormveil_master_spec.json"
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.369007, 0.44097, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, 0, 180, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 500.0

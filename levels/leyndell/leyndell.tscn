@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/leyndell/LeyndellLevel.gd" id="1_level"]
+[ext_resource type="Script" path="res://world/structure/WhiteboxZoneLoader3D.gd" id="2_loader"]
+
+[node name="LeyndellLevel" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WhiteboxZoneLoader3D" type="Node3D" parent="."]
+script = ExtResource("2_loader")
+zones_dir = "res://assets/architecture/leyndell"
+spec_path = "res://levels/leyndell/leyndell_master_spec.json"
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 200, 0)
+light_energy = 1.2
+shadow_enabled = true
+directional_shadow_max_distance = 500.0

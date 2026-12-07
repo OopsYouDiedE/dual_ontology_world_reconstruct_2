@@ -58,6 +58,7 @@ var _morning: Node3D
 var _voice: AudioStreamPlayer
 var _step_sfx: AudioStreamPlayer
 var _vent_air: AudioStreamPlayer3D
+var _cinema: Control
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -109,6 +110,17 @@ func _setup() -> void:
 	director.attach_veil(ui_layer)
 	director.allow_close_eyes = false
 	director.lamp_switched.connect(func(_l): runtime.refresh_interactions())
+	# Dual-backend 2-tone cel shader + outline on the stylized protagonist & environment.
+	var env_node := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if env_node != null and env_node.environment != null:
+		DualRenderAdapter.configure_environment(env_node.environment, "night")
+		env_node.environment.ambient_light_color = Color("18202e")
+		env_node.environment.ambient_light_energy = 0.16 if DualRenderAdapter.is_forward_plus() else 0.24
+	DualRenderAdapter.apply_cel_actor(player.visual)
+	_cinema = DualRenderAdapter.attach_cinema_overlay(ui_layer)
+	if _cinema != null:
+		_cinema.set_vignette(0.32, 0.48)
+		_cinema.set_letterbox(0.0)
 	# Cozy interior over-the-shoulder feel tuning for the compact hotel room.
 	player.pivot_height_override = 1.50
 	player.arm_length_override = 1.18
@@ -226,6 +238,8 @@ func enter_room() -> void:
 	# Clean corridor over-the-shoulder angle with zero wall-edge clipping, showing door 302.
 	_enter_cam.fov = 56.0
 	_enter_cam.global_transform = _look_xf(Vector3(1.16, 1.50, -1.85), Vector3(0.90, 1.32, 0.15))
+	if _cinema != null:
+		_cinema.set_letterbox(0.065)
 	_enter_cam.make_current()
 	_beat("enter")
 	await _fade_to(0.0)
@@ -335,9 +349,10 @@ func _change_room() -> void:
 	_morning.visible = true
 	var env := (get_node_or_null("WorldEnvironment") as WorldEnvironment)
 	if env != null and env.environment != null:
-		env.environment.ambient_light_color = Color("8f9bb0")
-		env.environment.ambient_light_energy = 0.65
-		env.environment.background_color = Color("9fb0c4")
+		DualRenderAdapter.configure_environment(env.environment, "daylight")
+		env.environment.ambient_light_color = Color("6b7d94")
+		env.environment.ambient_light_energy = 0.28 if DualRenderAdapter.is_forward_plus() else 0.36
+		env.environment.background_color = Color("1a2230")
 	_beat("room_changed")
 
 ## Act 4: eyes open on a morning room of another shape; where the door was is solid wall.
@@ -377,6 +392,8 @@ func wake() -> void:
 	await _glide_cam(_sleep_cam, target_cam_xf, 0.65, 0.0)
 	player.camera.make_current()
 	director.force_eyes(null)
+	if _cinema != null:
+		_cinema.hide_letterbox(0.45 * pace)
 	player.controls = true
 	phase = "awake"
 	_sync_flags()
@@ -404,6 +421,8 @@ func notice_vent() -> void:
 	var cam := _morning.get_node("VentCam") as Camera3D
 	cam.global_transform = player.camera.global_transform
 	cam.fov = 58.0
+	if _cinema != null:
+		_cinema.show_letterbox(0.065, 0.4 * pace)
 	cam.make_current()
 	director.play_at(Sound.creak(), vent.global_position, -6.0)
 	if director.sounds:
@@ -453,6 +472,8 @@ func notice_vent() -> void:
 	await get_tree().physics_frame
 	await _glide_cam(cam, player.camera.global_transform, 0.6, 0.0)
 	player.camera.make_current()
+	if _cinema != null:
+		_cinema.hide_letterbox(0.4 * pace)
 	player.controls = true
 	phase = "vent_noticed"
 	_sync_flags()
@@ -470,6 +491,8 @@ func climb_vent() -> void:
 	var cam := _morning.get_node("VentCam") as Camera3D
 	cam.global_transform = player.camera.global_transform
 	cam.fov = 58.0
+	if _cinema != null:
+		_cinema.show_letterbox(0.065, 0.35 * pace)
 	cam.make_current()
 	_beat("climb")
 

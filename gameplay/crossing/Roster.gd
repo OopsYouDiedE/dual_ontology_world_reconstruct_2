@@ -49,11 +49,12 @@ static func edition_localized(ed: String, is_en: bool) -> String:
 		_: return "象牙版"
 
 const HERO_IDS := ["detective", "hale", "quer", "lucian", "demon"]
+const VARIANT_HERO_IDS := ["detective_opening"]
 
 static func attach(parent: Node3D, id: String) -> bool:
 	var low := id.to_lower()
 	# Only the hero GLBs have bodies; residents have none pending a new resident pipeline.
-	return low in HERO_IDS and Cast.attach_hero(parent, low)
+	return (low in HERO_IDS or low in VARIANT_HERO_IDS) and Cast.attach_hero(parent, low)
 
 static func encounter(seed_value: int, slot: int) -> String:
 	var candidates := COBALT if slot == 0 else OCHRE

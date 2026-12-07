@@ -4,8 +4,9 @@ extends SceneTree
 ## walk into 302 (door, bed, lamp off, eyes shut), the night (the room heard rebuilding; sleeping is
 ## the ritual that collapses the room's quantum state — rule S-02 — into its morning shape for
 ## good), waking (another shape, no door, a column), the walk round the room (round the column, over
-## its branch cut — rule S-06, spin ½: the other leaf, the clock six hours on, the sun colder, the
-## vent in the wall), the vent noticed, round again (720°: wall again), round the other way, the climb.
+## its branch cut — rule S-06, spin ½: the other leaf, the clock six hours on, the vent in the wall
+## and the daylight through it, the room's bounce turned cold), the vent noticed, round again
+## (720°: wall again), round the other way, the climb.
 ##   Godot --headless --path . -s res://tests/e2e/room302_opening_test.gd
 
 const SCENE := "res://levels/sandbox/room302_opening.tscn"
@@ -123,14 +124,16 @@ func run() -> void:
 	check(not lv.unlocked_flags.get("vent_noticed", false), "the vent is not on offer yet")
 	check(host.fact("phase_room302") == 0 and lv.vent_sheet.current_name() == "Plaster", "leaf 0: the north wall is plain plaster")
 	var clock := morning.get_node("WallClock") as PhaseIndicator3D
-	var sun := morning.get_node("MorningSun") as Light3D
-	check(sun.light_color.is_equal_approx(Color("fff1dc")), "a warm morning through the window")
+	var bounce := morning.get_node("VentBounce") as Light3D
+	var daylight := lv.vent_sheet.variant_nodes()[1].get_node("Daylight/VentMorningLight") as Light3D
+	check(not daylight.is_inside_tree() and bounce.light_color.is_equal_approx(Color("b4ada3")),
+		"sealed: no daylight in the room, its bounce stale and grey")
 
 	# Round the room: round the column, over its cut.
 	await walk_round(true)
 	check(host.fact("phase_room302") == 1 and host.fact("winding_room302") == 1, "round the room once (round the column): the other leaf")
-	check(clock.value == 1 and sun.light_color.is_equal_approx(Color("d8e4ff")), "the clock jumped six hours, the sun turned cold")
-	check(lv.vent_open() and lv.beats.has("vent_shown"), "behind his back the plaster became a vent")
+	check(clock.value == 1 and bounce.light_color.is_equal_approx(Color("9ab2cc")), "the clock jumped six hours, the bounce turned cold")
+	check(lv.vent_open() and lv.beats.has("vent_shown") and daylight.is_inside_tree(), "behind his back the plaster became a vent, the daylight through it")
 	check(await wait_beat("vent_noticed", 2.0), "the vent is noticed")
 	check(cams.get("vent_noticed", "") == "VentCam" and not ctl.get("vent_noticed", true), "the shot looks up at it")
 	check(await wait_until(func(): return lv.phase == "vent_noticed", 5.0), "back to the player")

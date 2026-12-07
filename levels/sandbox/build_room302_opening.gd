@@ -86,35 +86,19 @@ static func _matte(color: String, roughness := 0.92) -> StandardMaterial3D:
 	m.metallic = 0.0
 	return m
 
-static func _gouache_wall(tex_path: String, tint_hex: String, shadow_hex: String, room_h: float) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = GOUACHE_SHADER
-	var tex := load(tex_path) as Texture2D
-	if tex != null:
-		m.set_shader_parameter("gouache_tex", tex)
-		m.set_shader_parameter("use_gouache_tex", true)
-	m.set_shader_parameter("base_color", Color(tint_hex))
-	m.set_shader_parameter("shadow_tint", Color(shadow_hex))
-	m.set_shader_parameter("tex_scale", 0.36)
-	m.set_shader_parameter("room_height", room_h)
-	m.set_shader_parameter("floor_ao_height", 0.50)
-	m.set_shader_parameter("ceiling_ao_height", 0.65)
-	m.set_shader_parameter("vertical_ao_strength", 0.24)
-	m.set_shader_parameter("is_wood_floor", false)
-	m.set_shader_parameter("base_roughness", 0.92)
+static func _gouache_wall(_tex_path: String, tint_hex: String, _shadow_hex: String, _room_h: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(tint_hex)
+	m.roughness = 0.94
+	m.metallic = 0.0
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 	return m
 
-static func _gouache_floor(base_hex: String, shadow_hex: String) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = GOUACHE_SHADER
-	m.set_shader_parameter("use_gouache_tex", false)
-	m.set_shader_parameter("base_color", Color(base_hex))
-	m.set_shader_parameter("shadow_tint", Color(shadow_hex))
-	m.set_shader_parameter("vertical_ao_strength", 0.0)
-	m.set_shader_parameter("is_wood_floor", true)
-	m.set_shader_parameter("plank_width", 0.19)
-	m.set_shader_parameter("floor_sheen", 0.26)
-	m.set_shader_parameter("base_roughness", 0.58)
+static func _gouache_floor(base_hex: String, _shadow_hex: String) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(base_hex)
+	m.roughness = 0.72
+	m.metallic = 0.0
 	return m
 
 func _contact_shadow(g: Node3D, node_name: String, center_xz: Vector3, size_xz: Vector2, alpha := 0.52) -> void:
@@ -176,9 +160,9 @@ func _shared(g: Node3D) -> void:
 
 func _night(g: Node3D) -> void:
 	kit.height = H
-	var wall_mat := _gouache_wall(WALL_TEX_NIGHT, "e8edf4", "24334a", H)
+	var wall_mat := _gouache_wall("", "3f4854", "", H)
 	var floor_mat := _gouache_floor("33251d", "1e293b")
-	var ceil_mat := _gouache_wall(WALL_TEX_NIGHT, "a6b0be", "1a2434", H)
+	var ceil_mat := _gouache_wall("", "323a46", "", H)
 	var trim_mat := _matte("221a16", 0.82)
 	kit.floor_room("room302_night", 0, 0, ROOM.x, ROOM.y, floor_mat, ceil_mat, g)
 	kit.wall("N_302", Vector2(0, 0), Vector2(ROOM.x, 0), wall_mat, [[DOOR_X, DOOR_W + 0.1, 0.0, DOOR_H + 0.05]], -1.0, g)
@@ -217,9 +201,9 @@ func _night(g: Node3D) -> void:
 	rug.material_key = "runner"
 	kit.put(g, rug, "Rug", Vector3(1.6, 0, 3.0))
 	# Corridor stub outside door 302.
-	var cwall_mat := _gouache_wall(WALL_TEX_NIGHT, "b4becb", "1a2333", H)
+	var cwall_mat := _gouache_wall("", "303742", "", H)
 	var cfloor_mat := _gouache_floor("241b15", "141c28")
-	var cceil_mat := _gouache_wall(WALL_TEX_NIGHT, "8d96a4", "151c29", H)
+	var cceil_mat := _gouache_wall("", "272d38", "", H)
 	kit.floor_room("corridor_night", -1.0, -2.2, 6.0, 0.0, cfloor_mat, cceil_mat, g)
 	kit.wall("N_Corridor", Vector2(-1.0, -2.2), Vector2(6.0, -2.2), cwall_mat, [], -1.0, g)
 	kit.wall("W_Corridor", Vector2(-1.0, -2.2), Vector2(-1.0, 0), cwall_mat, [], -1.0, g)
@@ -255,9 +239,9 @@ func _door(g: Node3D) -> void:
 
 func _morning(g: Node3D) -> void:
 	kit.height = MH
-	var wall_mat := _gouache_wall(WALL_TEX_MORNING, "e4eaf2", "2d3c52", MH)
+	var wall_mat := _gouache_wall("", "586474", "", MH)
 	var floor_mat := _gouache_floor("34261e", "202b3c")
-	var ceil_mat := _gouache_wall(WALL_TEX_MORNING, "a0adbe", "1f2a3c", MH)
+	var ceil_mat := _gouache_wall("", "37404e", "", MH)
 	var trim_mat := _matte("231d19", 0.82)
 	var plan := PackedVector2Array(MORNING_PLAN)
 	kit.floor_poly("room302_morning", plan, floor_mat, ceil_mat, g)

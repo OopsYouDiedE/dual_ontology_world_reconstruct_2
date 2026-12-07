@@ -77,57 +77,41 @@ func run() -> void:
 	var lv = await open(OPENING)
 	lv.director.sounds = false
 	p = lv.player
-	await wait(0.6)
-	await shot("10_lobby_counter.jpg")
-	lv.pace = 0.6
-	lv._on_level_action("check_in", {})
-	while not lv.beats.has("slip_torn"):
+	# The flat film: one still per beat worth seeing.
+	for b in [["hotel_door", 0.5, "10_film_blizzard_hotel_door.jpg"], ["register", 0.8, "11_film_register.jpg"],
+			["slip_given", 0.4, "12_film_slip_given.jpg"], ["slip_torn", 0.3, "13_film_slip_torn.jpg"],
+			["slip_burning", 0.5, "14_film_half_burning.jpg"], ["cigarette_lit", 0.6, "15_film_cigarette_lit.jpg"]]:
+		while not lv.beats.has(b[0]):
+			await process_frame
+		await wait(b[1])
+		await shot(b[2])
+	while not lv.beats.has("door_open"):
 		await process_frame
-	await wait(0.2)
-	await shot("11_counter_slip_torn.jpg")
-	while not lv.beats.has("cigarette_lit"):
+	await shot("16_door_of_302_open.jpg")
+	while not lv.beats.has("on_bed"):
 		await process_frame
-	await wait(0.15)
-	await shot("12_cigarette_lit.jpg")
-	while not lv.beats.has("room302"):
-		await process_frame
-	await wait(0.9)
-	await shot("13_on_the_bed_lamp_on.jpg")
+	await shot("17_on_the_bed_lamp_on.jpg")
 	while not lv.beats.has("lamp_off"):
 		await process_frame
-	await wait(1.6)
-	await shot("14_dark_shot_on_the_lamp.jpg")
+	await wait(0.8)
+	await shot("18_lamp_off.jpg")
 	while not lv.beats.has("door_gone"):
 		await process_frame
-	await shot("15_eyes_shut_door_going.jpg")
+	await wait(0.2)
+	await shot("19_morning_where_the_door_was.jpg")
 	while not lv.beats.has("awake"):
 		await process_frame
-	await wait(1.2)
+	await wait(0.6)
 	p.controls = false
-	var door_c := Vector3(0.9, 1.05, 0.11)
 	p.set_process(false)
 	p.set_physics_process(false)
-	frame(p.camera, Vector3(2.6, 1.6, 2.4), door_c + Vector3(0, -0.2, 0), 64.0)
+	frame(p.camera, Vector3(4.8, 1.6, 6.2), Vector3(0.6, 1.2, 1.6), 70.0)
 	await wait(0.6)
-	await shot("16_awake_dark_wall.jpg")
-	lv.director.switch_lamp("bedside_lamp")
-	await wait(0.5)
-	await shot("17_lamp_on_wall_with_hook_mat_chain.jpg")
-	lv.director.switch_lamp("bedside_lamp")
-	lv.director.sector("room302_door").flip()
-	await wait(0.5)
-	var spot: Vector3 = lv.root.get_node("Room302/MirrorSpot").global_position
-	frame(p.camera, spot + Vector3(0, 1.6, 0), Vector3(1.4, 1.45, 5.47), 50.0)
+	await shot("20_morning_room_new_shape.jpg")
+	frame(p.camera, Vector3(1.8, 1.6, 4.6), Vector3(4.6, 1.0, 1.4), 70.0)
+	await wait(0.4)
+	await shot("21_morning_bed_and_alcove.jpg")
+	lv.notice_vent()
 	await wait(0.6)
-	await shot("18_mirror_over_washstand_door_behind.jpg")
-	lv.show_slip(true)
-	await wait(0.3)
-	await shot("19_half_slip.jpg")
-	lv.show_slip(false)
-	frame(p.camera, Vector3(1.5, 1.5, 1.6), Vector3(0.9, 0.2, 0.15), 60.0)
-	lv.director.use_socket("window_wedge")
-	lv.director.use_socket("room302_door_sill")
-	lv.director.switch_lamp("bedside_lamp")
-	await wait(0.5)
-	await shot("20_wedge_under_the_door.jpg")
+	await shot("22_vent_noticed.jpg")
 	quit()

@@ -58,8 +58,9 @@ static func flat(color: String, emission := 0.0) -> StandardMaterial3D:
 static func rect(w: float, d: float) -> PackedVector2Array:
 	return PackedVector2Array([Vector2(-w / 2, -d / 2), Vector2(w / 2, -d / 2), Vector2(w / 2, d / 2), Vector2(-w / 2, d / 2)])
 
-## openings: [[centre along the wall, width, bottom, top], ...]
-func wall(node_name: String, a: Vector2, b: Vector2, mat: Material, openings := [], h := -1.0) -> Node3D:
+## openings: [[centre along the wall, width, bottom, top], ...]; `parent`: under its `Walls` group
+## (default: the scene's).
+func wall(node_name: String, a: Vector2, b: Vector2, mat: Material, openings := [], h := -1.0, parent: Node = null) -> Node3D:
 	var w = Wall.new()
 	w.start_point = Vector3.ZERO
 	w.end_point = Vector3(b.x - a.x, 0, b.y - a.y)
@@ -72,21 +73,40 @@ func wall(node_name: String, a: Vector2, b: Vector2, mat: Material, openings := 
 	for o in openings:
 		ops.append({"from": o[0] - o[1] / 2.0, "to": o[0] + o[1] / 2.0, "bottom": o[2], "top": o[3]})
 	w.openings = ops
-	return put(group("Walls"), w, node_name, Vector3(a.x, 0, a.y))
+	return put(group("Walls", parent), w, node_name, Vector3(a.x, 0, a.y))
 
-func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, mat: Material, ceil_mat: Material) -> void:
+func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, mat: Material, ceil_mat: Material, parent: Node = null) -> void:
 	var f = FloorZone.new()
 	f.room_id = room_id
 	f.polygon = rect(x1 - x0, z1 - z0)
 	f.floor_thickness = 0.15
 	f.show_grid = false
 	f.floor_material = mat
-	put(group("Floors"), f, "Floor_" + room_id, Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2))
+	put(group("Floors", parent), f, "Floor_" + room_id, Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2))
 	var c := CSGBox3D.new()
 	c.size = Vector3(x1 - x0, 0.16, z1 - z0)
 	c.material = ceil_mat
 	c.use_collision = true
-	put(group("Ceilings"), c, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, height + 0.08, (z0 + z1) / 2))
+	put(group("Ceilings", parent), c, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, height + 0.08, (z0 + z1) / 2))
+
+## A floor and a flat ceiling over any plan polygon (world x, z; concave is fine).
+func floor_poly(room_id: String, plan: PackedVector2Array, mat: Material, ceil_mat: Material, parent: Node = null) -> void:
+	var f = FloorZone.new()
+	f.room_id = room_id
+	f.polygon = plan
+	f.floor_thickness = 0.15
+	f.show_grid = false
+	f.floor_material = mat
+	put(group("Floors", parent), f, "Floor_" + room_id)
+	var c := CSGPolygon3D.new()
+	c.polygon = plan
+	c.mode = CSGPolygon3D.MODE_DEPTH
+	c.depth = 0.16
+	c.material = ceil_mat
+	c.use_collision = true
+	# The plan's y is world z: lie the polygon down; the depth then runs up from the ceiling line.
+	put(group("Ceilings", parent), c, "Ceiling_" + room_id, Vector3(0, height, 0))
+	c.rotation.x = PI * 0.5
 
 func mesh_box(parent: Node, node_name: String, size: Vector3, pos: Vector3, mat: Material, shadows := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

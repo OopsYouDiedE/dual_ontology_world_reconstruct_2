@@ -1,20 +1,18 @@
 extends SceneTree
-## Room 302 opening whitebox end to end (levels/sandbox/room302_opening.tscn), headless, sped up:
-## the counter (slip torn, cigarette lit), the cut to 302 (lamp off, the shot on the lamp, eyes
-## shut), the one certain change (door → wall, the chain on the floor, one latch), the half slip
-## read with the room frozen, then the way out: lamp, mirror, wedge, lamp off and eyes shut until
-## the door is back, pin it, go out into north_corridor; plus the state graph of the room.
+## Room 302 opening end to end (levels/sandbox/room302_opening.tscn), headless, sped up: the flat
+## film (blizzard, hotel door, register, the slip, half of it torn off to light the cigarette), the
+## walk into 302 (door, bed, lamp off, eyes shut), the night (the room heard rebuilding; the night
+## room goes, the morning room comes), waking (another shape, no door), the lap round the room,
+## the vent noticed, the climb up.
 ##   Godot --headless --path . -s res://tests/e2e/room302_opening_test.gd
 
 const SCENE := "res://levels/sandbox/room302_opening.tscn"
-const Graph := preload("res://gameplay/observation/ObservationStateGraph.gd")
-const Sector := preload("res://world/observation/ObservedSector3D.gd")
+const Film := preload("res://levels/sandbox/Room302OpeningFilm.gd")
 
 var failed := 0
 var s: Node3D
 var lv: Room302OpeningLevel
 var d: ObservationDirector
-var eye := Transform3D.IDENTITY
 var cams := {}
 
 func check(ok: bool, label: String) -> void:
@@ -28,153 +26,121 @@ func _initialize() -> void:
 func wait(t: float) -> void:
 	await create_timer(t).timeout
 
-func look(from: Vector3, at: Vector3) -> void:
-	eye = Transform3D(Basis.looking_at(at - from, Vector3.UP), from)
-
-func sim(seconds: float) -> void:
-	for i in int(round(seconds / 0.1)):
-		d.step(0.1)
-
-func door() -> Node:
-	return d.sector("room302_door")
-
-func holders(sec: Node) -> PackedStringArray:
-	return ObservationDirector.holder_names(sec.holders)
-
-func wait_beat(b: String, limit := 30.0) -> bool:
+func wait_until(cond: Callable, limit := 10.0) -> bool:
 	var t := 0.0
-	while not lv.beats.has(b) and t < limit:
+	while not cond.call() and t < limit:
 		await process_frame
 		t += 1.0 / 60.0
-	return lv.beats.has(b)
+	return cond.call()
+
+func wait_beat(b: String, limit := 10.0) -> bool:
+	return await wait_until(func(): return lv.beats.has(b), limit)
+
+func cam_name() -> String:
+	var c := root.get_viewport().get_camera_3d()
+	return str(c.name) if c != null else ""
 
 func run() -> void:
 	root.size = Vector2i(1280, 720)
+	await film_skip()
 	s = (load(SCENE) as PackedScene).instantiate()
 	root.add_child(s)
 	current_scene = s
-	await wait(0.8)
-	await physics_frame
 	lv = s.get_node("Level") as Room302OpeningLevel
+	check(await wait_until(func(): return lv.director != null, 5.0), "level set up")
+	lv.pace = 0.05
 	d = lv.director
 	d.sounds = false
+	lv.story_beat.connect(func(b): cams[b] = cam_name())
 	check(bool(lv.audit_report.get("ok", false)), "manifest audit passes")
-	check(lv.phase == "lobby" and lv.beats.has("lobby"), "starts in the lobby")
-	check(d.is_suspended(), "302 is frozen while the guest is downstairs")
-	check(d.sectors.size() == 1, "one sector in the whole opening: the door (one certain change)")
-	check(not d.allow_close_eyes, "no closing your eyes before the room")
 	for dl in lv.level_manifest.dialogues:
 		if str(dl.text_en).is_empty():
 			check(false, "dialogue %s has English text" % dl.id)
-	var mgr: Array = lv.level_manifest.dialogues.filter(func(x): return x.speaker != "")
-	check(mgr.all(func(x): return x.speaker == "前台"), "the only speaker label is a role (no name before it is given)")
-	lv.story_beat.connect(func(b): cams[b] = root.get_viewport().get_camera_3d().name if root.get_viewport().get_camera_3d() else "")
+	check(d.sectors.is_empty(), "nothing in the room is left to the observation rules: the night is told")
+	check(not lv.player.controls and not lv.player.visible, "no control during the opening")
+	check(not d.allow_close_eyes, "no closing your eyes by hand in the opening")
 
-	# ── Acts 1–2, sped up ──
-	lv.pace = 0.1
-	Engine.time_scale = 3.0
-	lv._on_level_action("check_in", {})
-	check(lv.phase == "check_in" and not lv.player.controls, "check in: the counter takes over")
-	check(await wait_beat("cigarette_lit", 10.0), "the slip is torn and a half lights the cigarette")
-	check(cams.get("slip_torn", "") == "CounterCam", "the counter seen first person")
-	check(not lv.root.get_node("Lobby/Counter/Slip/Burnt").visible and lv.root.get_node("Lobby/Counter/Ember").visible, "one half gone in the flame, the ember lit")
-	check(await wait_beat("lamp_off", 10.0), "cut to 302: he lies down and the lamp goes off")
-	check(cams.get("room302", "") == "SleepCam", "the walk upstairs is skipped: on the bed")
-	check(not d.lamp("bedside_lamp").lit, "the bedside lamp is off: the room is dark")
-	check(await wait_beat("eyes_closed", 10.0), "the shot rests on the lamp, then the eyes close")
-	check(cams.get("eyes_closed", "") == "SleepCam", "still on the lamp when the lids come down")
-	check(await wait_beat("door_gone", 10.0), "eyes shut, nothing holding it: the door goes")
-	check(await wait_beat("settled", 6.0), "one latch: it is over")
-	var order := ["check_in", "slip_torn", "cigarette_lit", "room302", "lamp_off", "eyes_closed", "door_gone", "settled"]
-	var idx := order.map(func(b): return lv.beats.find(b))
-	check(idx.all(func(x): return x >= 0) and idx == _sorted(idx), "beats in story order: %s" % str(lv.beats))
-	check(await wait_beat("awake", 6.0), "awake")
-	Engine.time_scale = 1.0
-	await wait(0.2)
+	# ── 1 the flat film ──
+	var film := ui_node("OpeningFilm") as Control
+	check(film != null and await wait_until(func(): return film.visible, 2.0), "the opening starts with the flat film")
+	check(await wait_beat("cigarette_lit", 5.0), "the film runs to the cigarette lit with half the slip")
+	var film_beats := ["storm", "hotel_door", "entered", "desk", "register", "slip_given", "slip", "slip_torn", "slip_burning", "cigarette_lit"]
+	check(in_order(film_beats), "film in story order: blizzard, hotel door, register, the slip given, torn, burning, the cigarette")
 
-	# ── Act 3 ──
-	check(door().variant_name() == "Wall", "the door is a wall")
-	var wall := lv.root.get_node("Room302/Observation/Room302Door/Wall")
-	check(wall.is_inside_tree() and wall.get_node("CoatHook") != null and wall.get_node("Doormat") != null and wall.get_node("FallenChain") != null,
-		"what the door left: coat hook, doormat, the chain on the floor")
-	check(not d.socket("room302_door_sill").is_inside_tree(), "the sill went with the door")
-	check(lv.player.controls and lv.player.visible and lv.player.camera.current, "the room is the player's")
-	check(d.allow_close_eyes and d.forced_eyes == -1 and not d.eyes_closed, "eyes open, the B key has them now")
-	check(lv.unlocked_flags.get("slip_kept", false), "the half slip is on the cabinet to read")
-	lv._on_level_action("read_slip", {})
-	check(lv._slip_panel.visible and d.is_suspended(), "reading the half slip freezes the room")
-	check(lv._slip_label.text.contains("coin or a wedge under the thr") and not lv._slip_label.text.contains("threshold"), "every rule lost its ending")
-	lv.show_slip(false)
-	check(not d.is_suspended(), "slip put down: the room runs again")
+	# ── 2 into 302 ──
+	check(await wait_beat("enter", 5.0), "after the film: into 302")
+	check(not film.visible, "the film is put away")
+	check(cams.get("enter", "") == "EnterCam", "the walk in starts in the corridor")
+	check(await wait_beat("door_open", 5.0), "the door of 302 opens")
+	var hinge := lv.root.get_node("Room302/Night/Door/Hinge") as Node3D
+	check(absf(rad_to_deg(hinge.rotation.y) + 80.0) < 1.0, "the leaf swung in")
+	check(await wait_beat("on_bed", 5.0) and cam_name() == "SleepCam", "on the bed: the shot lies down")
+	check(await wait_beat("lamp_off", 5.0) and not d.lamp("bedside_lamp").lit, "the bedside lamp goes off")
+	check(await wait_beat("eyes_closed", 5.0) and d.eyes_closed, "the eyes close")
 
-	# The test drives the eye from here.
-	d.set_physics_process(false)
-	d.eye_provider = func(): return eye
-	var wake := lv.root.get_node("Room302/WakeSpot") as Node3D
-	var eye_at := wake.global_position + Vector3(0, 1.6, 0)
-	var door_c: Vector3 = door().global_transform * door().sample_offset
-	look(eye_at, door_c)
-	sim(0.5)
+	# ── 3 the night ──
+	check(await wait_beat("room_changed", 5.0), "eyes shut: the room changes")
 	await process_frame
-	check(lv.beats.has("wall_seen") and "gaze" in holders(door()), "looked at in the street glow: the wall is seen")
-	lv._on_level_action("obs_lamp:bedside_lamp", {})
-	sim(0.5)
-	check("light" in holders(door()) and door().hold_state == Sector.Hold.HELD, "the lamp on: the wall is held")
-	look(eye_at, eye_at + Vector3(0, 0, 3))
-	sim(40.0)
-	check(door().variant_name() == "Wall", "held by the lamp, the wall stays, watched or not")
+	check(lv.root.get_node_or_null("Room302/Night") == null, "the night room is gone")
+	var morning := lv.root.get_node("Room302/Morning") as Node3D
+	check(morning.visible, "the morning room is there")
+	check(d.eyes_closed, "it all happened behind closed eyes")
+	check(await wait_beat("rebuilt", 5.0), "the rebuilding ends")
 
-	# Lamp off, eyes shut (hold B): the door comes back.
-	lv._on_level_action("obs_lamp:bedside_lamp", {})
-	d.force_eyes(true)
-	sim(4.0)
-	check(door().variant_name() == "Door" and lv.beats.has("door_back"), "lamp off, eyes shut: the door is back")
-	d.force_eyes(null)
-	sim(0.5)
+	# ── 4 morning ──
+	check(await wait_beat("door_gone", 5.0) and cams.get("door_gone", "") == "SleepCam", "eyes open on the bed, looking where the door was")
+	check(not d.eyes_closed, "eyes open")
+	var plan: PackedVector2Array = (morning.get_node("Floors/Floor_room302_morning")).get("polygon")
+	check(plan.size() == 6, "the room has another shape (six corners, not four)")
+	var doors := lv.root.find_children("Door*", "", true, false)
+	check(doors.is_empty(), "no door anywhere: %s" % str(doors.map(func(n): return n.name)))
+	var openings: Array = morning.get_node("Walls/N_302_Morning").get("openings")
+	check(openings.size() == 1 and float(openings[0].bottom) > 2.0, "the only hole in the north wall is the vent under the ceiling")
+	check(await wait_beat("awake", 5.0), "awake: the room is the player's")
+	check(lv.player.controls and lv.player.visible and lv.player.camera.current, "player in control, first-person camera")
+	check(not lv.unlocked_flags.get("vent_noticed", false), "the vent is not on offer yet")
 
-	# The mirror over the washstand shows it behind you.
-	var spot := lv.root.get_node("Room302/MirrorSpot") as Node3D
-	look(spot.global_position + Vector3(0, 1.6, 0), Vector3(1.4, 1.45, 5.47))
-	sim(0.6)
-	check(holders(door()) == PackedStringArray(["mirror-gaze"]), "from the mirror spot the door is watched over the glass only")
+	# Round the room.
+	var lap := morning.get_node("Lap").get_children()
+	for i in lap.size():
+		lv.player.spawn_at((lap[i] as Node3D).global_position + Vector3(0.2, 0, 0.2), 0.0)
+		await physics_frame
+		await physics_frame
+		if i < lap.size() - 1:
+			check(lv.lap_visited.size() == i + 1 and not lv.beats.has("vent_noticed"), "lap %d/%d: %s" % [i + 1, lap.size(), lap[i].name])
+	check(await wait_beat("vent_noticed", 2.0), "round the room once: the vent is noticed")
+	check(cams.get("vent_noticed", "") == "VentCam" and not lv.player.controls, "the shot looks up at it")
+	check(await wait_until(func(): return lv.phase == "vent_noticed", 5.0), "back to the player")
+	check(lv.unlocked_flags.get("vent_noticed", false) and lv.player.controls, "the vent can be climbed now")
 
-	# Going out unpinned is refused; the wedge from the window pins it.
-	lv._on_level_action("room_exit", {})
-	check(lv.phase == "awake", "not yet: nothing on the threshold")
-	lv._on_level_action("obs_socket:window_wedge", {})
-	check(d.carried.size() == 1 and d.carried[0] == "wedge", "the wedge pulled out of the window sash")
-	lv._on_level_action("obs_socket:room302_door_sill", {})
-	check(d.socket("room302_door_sill").pin_kind == "wedge" and lv.unlocked_flags.get("door_pinned", false), "wedge driven under the door")
-	look(eye_at, eye_at + Vector3(0, 0, 3))
-	d.force_eyes(true)
-	sim(30.0)
-	check(door().variant_name() == "Door" and holders(door()) == PackedStringArray(["pin"]), "pinned: dark, eyes shut, it stays a door")
-	d.force_eyes(null)
-	sim(0.5)
-
-	# ── the state graph of 302 as the player has it now ──
-	var report := Graph.analyse(Graph.model_of(d), func(st): return st.variants.room302_door == "Door" and st.pins.room302_door_sill != "")
-	print("graph: ", report)
-	check(report.ok and report.can_return and report.dead_count == 0, "302 can never lock itself: every state reaches a pinned door and the start (%d states)" % report.states)
-	d.restore()
-	check(door().variant_name() == "Door" and d.lamp("bedside_lamp").lit and d.socket("window_wedge").pin_kind == "wedge", "local reset: the room as it was before sleep")
-	var graph_from_start := Graph.analyse(Graph.model_of(d), func(st): return st.variants.room302_door == "Door" and st.pins.room302_door_sill != "")
-	check(graph_from_start.ok, "from the start too, no dead end")
-	# Back to where the player had it, then out.
-	lv._on_level_action("obs_socket:ashtray", {})
-	lv._on_level_action("obs_socket:room302_door_sill", {})
-	check(d.socket("room302_door_sill").pin_kind == "coin", "or the holed coin from the ashtray")
-
-	lv.pace = 0.1
-	lv._on_level_action("room_exit", {})
-	check(await wait_beat("north_corridor", 6.0), "out into north_corridor")
-	var arrive := lv.root.get_node("NorthCorridor/ArriveSpot") as Node3D
-	check(lv.player.global_position.distance_to(arrive.global_position) < 0.4 and lv.unlocked_flags.get("north_corridor", false), "standing in north_corridor, 302 behind")
+	lv._on_level_action("climb_vent", {})
+	check(await wait_beat("opening_end", 5.0), "up into the vent: the opening ends")
+	check(ui_node("EndCard").visible, "end card")
+	var story := ["cigarette_lit", "enter", "door_open", "on_bed", "lamp_off", "eyes_closed", "rebuild", "room_changed",
+		"rebuilt", "morning", "door_gone", "awake", "vent_noticed", "climb", "opening_end"]
+	check(in_order(story), "beats in story order: %s" % str(lv.beats))
 
 	print("\n%s (%d failed)" % ["ALL PASS" if failed == 0 else "FAILURES", failed])
 	quit(1 if failed > 0 else 0)
 
-func _sorted(a: Array) -> Array:
-	var b := a.duplicate()
-	b.sort()
-	return b
+## The film alone: skipping still gives every beat, in order, and ends it.
+func film_skip() -> void:
+	var f := Film.new()
+	root.add_child(f)
+	var got: Array[String] = []
+	f.beat.connect(func(b): got.append(b))
+	f.sound_allowed = func(): return false
+	f.play()
+	await process_frame
+	f.skip()
+	check(not f.playing and got.size() == Film.BEATS.size() and got[0] == "storm" and got[-1] == "cigarette_lit", "film skip: every beat, then done")
+	f.queue_free()
+
+func ui_node(n: String) -> Node:
+	return lv.ui_layer.find_child(n, true, false)
+
+func in_order(order: Array) -> bool:
+	var idx := order.map(func(b): return lv.beats.find(b))
+	var sorted := idx.duplicate()
+	sorted.sort()
+	return idx.all(func(x): return x >= 0) and idx == sorted

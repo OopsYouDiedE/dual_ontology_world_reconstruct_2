@@ -1,26 +1,23 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_yqacs"]
-[ext_resource type="Script" path="res://levels/sandbox/Room302OpeningLevel.gd" id="2_bxdsr"]
-[ext_resource type="Script" path="res://world/hall/props/HallRug3D.gd" id="3_ubyii"]
-[ext_resource type="Script" path="res://world/hall/props/HallFurniture3D.gd" id="4_yu7qr"]
-[ext_resource type="Shader" path="res://framework/rendering/surfaces/HallFinish.gdshader" id="5_yswkk"]
-[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/wood_albedo.png" id="6_h1jtv"]
-[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/macro_variation.png" id="7_avk65"]
-[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/wood_normal.png" id="8_4q5l6"]
-[ext_resource type="Script" path="res://framework/interaction/AcademyInteractable.gd" id="9_gsiwg"]
-[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="10_8rbcl"]
-[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/plaster_albedo.png" id="11_o7shs"]
-[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/plaster_normal.png" id="12_f7ssq"]
-[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="13_ka55q"]
-[ext_resource type="Script" path="res://world/observation/ObservedSector3D.gd" id="14_6cks0"]
-[ext_resource type="Script" path="res://world/observation/PinSocket3D.gd" id="15_cf4e8"]
-[ext_resource type="Script" path="res://world/observation/SwitchLamp3D.gd" id="16_g3dht"]
-[ext_resource type="Script" path="res://world/observation/RelayMirror3D.gd" id="17_8cmsk"]
-[ext_resource type="Script" path="res://gameplay/observation/ObservationDirector.gd" id="18_oa37w"]
-[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="19_rgl7h"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_2pllg"]
+[ext_resource type="Script" path="res://levels/sandbox/Room302OpeningLevel.gd" id="2_5pveb"]
+[ext_resource type="Script" path="res://world/hall/props/HallFurniture3D.gd" id="3_cu1qc"]
+[ext_resource type="Script" path="res://world/observation/SwitchLamp3D.gd" id="4_yqacs"]
+[ext_resource type="Script" path="res://framework/interaction/AcademyInteractable.gd" id="5_bxdsr"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="6_ubyii"]
+[ext_resource type="Shader" path="res://framework/rendering/surfaces/HallFinish.gdshader" id="7_yu7qr"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/wood_albedo.png" id="8_yswkk"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/macro_variation.png" id="9_h1jtv"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/wood_normal.png" id="10_avk65"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/plaster_albedo.png" id="11_4q5l6"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/plaster_normal.png" id="12_gsiwg"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="13_8rbcl"]
+[ext_resource type="Script" path="res://world/hall/props/HallRug3D.gd" id="14_o7shs"]
+[ext_resource type="Script" path="res://gameplay/observation/ObservationDirector.gd" id="15_f7ssq"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="16_ka55q"]
 
-[sub_resource type="Environment" id="Environment_hup4c"]
+[sub_resource type="Environment" id="Environment_6cks0"]
 background_mode = 1
 background_color = Color(0.019607844, 0.02745098, 0.043137256, 1)
 ambient_light_source = 2
@@ -28,267 +25,59 @@ ambient_light_color = Color(0.078431375, 0.101960786, 0.14901961, 1)
 ambient_light_energy = 0.12
 tonemap_mode = 4
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivnbq"]
-albedo_color = Color(0.105882354, 0.14117648, 0.2, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cf4e8"]
+albedo_color = Color(1, 0.78039217, 0.49019608, 1)
 roughness = 0.8
 emission_enabled = true
-emission = Color(0.105882354, 0.14117648, 0.2, 1)
+emission = Color(1, 0.78039217, 0.49019608, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_g3dht"]
+material = SubResource("StandardMaterial3D_cf4e8")
+radius = 0.04
+height = 0.08
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8cmsk"]
+albedo_color = Color(0.9098039, 0.827451, 0.6509804, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.9098039, 0.827451, 0.6509804, 1)
 emission_energy_multiplier = 0.6
 
+[sub_resource type="BoxMesh" id="BoxMesh_oa37w"]
+size = Vector3(0.26259997, 0.1616, 0.26259997)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rgl7h"]
+albedo_color = Color(0.5411765, 0.49019608, 0.4, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_hup4c"]
+size = Vector3(0.26, 0.16, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivnbq"]
+albedo_color = Color(0.41960785, 0.32156864, 0.2, 1)
+roughness = 0.8
+
 [sub_resource type="BoxMesh" id="BoxMesh_14fa5"]
-size = Vector3(3, 3, 0.02)
+size = Vector3(0.14, 0.03, 0.14)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8uyd8"]
-albedo_color = Color(0.9137255, 0.8745098, 0.78431374, 1)
+albedo_color = Color(0.5529412, 0.45490196, 0.27058825, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_dua1i"]
-size = Vector3(0.05, 0.001, 0.18)
+size = Vector3(0.025, 0.3, 0.025)
 
-[sub_resource type="BoxMesh" id="BoxMesh_2fs1a"]
-size = Vector3(0.05, 0.001, 0.18)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x4qky"]
-albedo_color = Color(1, 0.3529412, 0.101960786, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2fs1a"]
+albedo_color = Color(0.29803923, 0.29803923, 0.29803923, 1)
 roughness = 0.8
-emission_enabled = true
-emission = Color(1, 0.3529412, 0.101960786, 1)
-emission_energy_multiplier = 6.0
 
-[sub_resource type="SphereMesh" id="SphereMesh_71dqc"]
-material = SubResource("StandardMaterial3D_x4qky")
-radius = 0.006
-height = 0.012
+[sub_resource type="BoxMesh" id="BoxMesh_x4qky"]
+size = Vector3(0.1, 0.018, 0.1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jk4kl"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_71dqc"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.2901961, 0.1882353, 0.1254902, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.6
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="BoxMesh" id="BoxMesh_jntrn"]
-size = Vector3(1.8, 1, 0.25)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b4cui"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_a0408"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g31xe"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_6bevd"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7v80w"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_hnsbl"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_38vpo"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_qedah"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ihlag"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_cbujw"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ghfpn"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_l233v"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uv0vj"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_da8nk"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kvo86"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_qxk82"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jigcj"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_ul5nu"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qlc7q"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_6im68"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_808jk"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_j6ekc"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ih8b"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_ppyie"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_al0wk"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_g4vje"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c77jt"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_huq65"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4yqr0"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_iji6t"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sqoqy"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_nx4d0"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_njah3"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_nolij"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lucoq"]
-albedo_color = Color(0.11372549, 0.078431375, 0.05490196, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_rm0ad"]
-size = Vector3(0.24, 0.26, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n7jl1"]
-albedo_color = Color(0.6901961, 0.5529412, 0.34117648, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_wkqjs"]
-size = Vector3(0.03, 0.12, 0.01)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8hokd"]
-albedo_color = Color(0.16470589, 0.1764706, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_dvxif"]
-material = SubResource("StandardMaterial3D_8hokd")
-radius = 0.21
-height = 1.5
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kwcb5"]
-albedo_color = Color(0.72156864, 0.6039216, 0.50980395, 1)
-roughness = 0.8
-
-[sub_resource type="SphereMesh" id="SphereMesh_hq1qr"]
-material = SubResource("StandardMaterial3D_kwcb5")
-radius = 0.115
-height = 0.27
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_buos7"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.24705882, 0.17254902, 0.13333334, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.6
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_4mfjf"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -314,17 +103,17 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.62
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.9
 shader_parameter/normal_strength = 0.36
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_4xpqa"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jk4kl"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -350,53 +139,17 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.62
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.9
 shader_parameter/normal_strength = 0.36
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3pp5g"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jntrn"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.3529412, 0.29411766, 0.23529412, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.95
-shader_parameter/runner = 0.0
-shader_parameter/wood = 0.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("11_o7shs")
-shader_parameter/normal_tex = ExtResource("12_f7ssq")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.42
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.88
-shader_parameter/normal_strength = 0.32
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1542g"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -422,17 +175,17 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("11_o7shs")
-shader_parameter/normal_tex = ExtResource("12_f7ssq")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("11_4q5l6")
+shader_parameter/normal_tex = ExtResource("12_gsiwg")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.42
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_8ttbl"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b4cui"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -458,53 +211,17 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("11_o7shs")
-shader_parameter/normal_tex = ExtResource("12_f7ssq")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("11_4q5l6")
+shader_parameter/normal_tex = ExtResource("12_gsiwg")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.42
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2deo7"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a0408"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.48235294, 0.18431373, 0.16470589, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.85
-shader_parameter/runner = 0.0
-shader_parameter/wood = 0.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("11_o7shs")
-shader_parameter/normal_tex = ExtResource("12_f7ssq")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.42
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.88
-shader_parameter/normal_strength = 0.32
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_f10w7"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -530,17 +247,17 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("11_o7shs")
-shader_parameter/normal_tex = ExtResource("12_f7ssq")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("11_4q5l6")
+shader_parameter/normal_tex = ExtResource("12_gsiwg")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.42
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_okfn3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_g31xe"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -566,17 +283,17 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("11_o7shs")
-shader_parameter/normal_tex = ExtResource("12_f7ssq")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("11_4q5l6")
+shader_parameter/normal_tex = ExtResource("12_gsiwg")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.42
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dvb6x"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6bevd"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -602,26 +319,26 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.62
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.9
 shader_parameter/normal_strength = 0.36
 
-[sub_resource type="BoxMesh" id="BoxMesh_pn7kh"]
+[sub_resource type="BoxMesh" id="BoxMesh_7v80w"]
 size = Vector3(0.08, 2.05, 0.26)
 
-[sub_resource type="BoxMesh" id="BoxMesh_3nota"]
+[sub_resource type="BoxMesh" id="BoxMesh_hnsbl"]
 size = Vector3(0.08, 2.05, 0.26)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ucueb"]
+[sub_resource type="BoxMesh" id="BoxMesh_38vpo"]
 size = Vector3(1.02, 0.1, 0.26)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tva8q"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qedah"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -647,396 +364,34 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.62
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.9
 shader_parameter/normal_strength = 0.36
 
-[sub_resource type="BoxMesh" id="BoxMesh_a8ru4"]
+[sub_resource type="BoxMesh" id="BoxMesh_ihlag"]
 size = Vector3(0.84, 2.01, 0.045)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aywmy"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cbujw"]
 albedo_color = Color(0.6901961, 0.5529412, 0.34117648, 1)
 roughness = 0.8
 
-[sub_resource type="BoxMesh" id="BoxMesh_ksq75"]
-size = Vector3(0.05, 0.05, 0.07)
+[sub_resource type="BoxMesh" id="BoxMesh_ghfpn"]
+size = Vector3(0.05, 0.05, 0.14)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3q3ol"]
-albedo_color = Color(0.43529412, 0.40392157, 0.36078432, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_hyewl"]
-size = Vector3(0.04, 0.12, 0.09)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pg82g"]
-albedo_color = Color(0.5568628, 0.5411765, 0.50980395, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_trdmd"]
-size = Vector3(0.015, 0.18, 0.015)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jgiok"]
-albedo_color = Color(0.41568628, 0.2901961, 0.22745098, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_pow1p"]
-size = Vector3(0.72, 0.015, 0.45)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r20fr"]
-albedo_color = Color(0.72156864, 0.4509804, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_ifgce"]
-material = SubResource("StandardMaterial3D_r20fr")
-top_radius = 0.016
-bottom_radius = 0.016
-height = 0.003
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2wy7i"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.47843137, 0.32941177, 0.20392157, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.7
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="PrismMesh" id="PrismMesh_xfivf"]
-material = SubResource("ShaderMaterial_2wy7i")
-left_to_right = 0.0
-size = Vector3(0.05, 0.035, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_b81xs"]
-size = Vector3(1.2, 2.21, 0.214)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jl52b"]
-size = Vector3(1.2, 2.21, 0.214)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_devw4"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.24313726, 0.17254902, 0.1254902, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.6
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="BoxMesh" id="BoxMesh_i8ws0"]
-size = Vector3(1.2, 0.12, 0.236)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lgmek"]
-albedo_color = Color(0.43529412, 0.40392157, 0.36078432, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_4vetm"]
-size = Vector3(0.04, 0.12, 0.09)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sl64b"]
-albedo_color = Color(0.41568628, 0.2901961, 0.22745098, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_lak0b"]
-size = Vector3(0.72, 0.015, 0.45)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j1h4x"]
-albedo_color = Color(0.5568628, 0.5411765, 0.50980395, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_qc7ah"]
-size = Vector3(0.22, 0.012, 0.03)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c1u87"]
-albedo_color = Color(1, 0.78039217, 0.49019608, 1)
-roughness = 0.8
-emission_enabled = true
-emission = Color(1, 0.78039217, 0.49019608, 1)
-emission_energy_multiplier = 3.0
-
-[sub_resource type="SphereMesh" id="SphereMesh_togio"]
-material = SubResource("StandardMaterial3D_c1u87")
-radius = 0.04
-height = 0.08
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v7xoe"]
-albedo_color = Color(0.9098039, 0.827451, 0.6509804, 1)
-roughness = 0.8
-emission_enabled = true
-emission = Color(0.9098039, 0.827451, 0.6509804, 1)
-emission_energy_multiplier = 0.6
-
-[sub_resource type="BoxMesh" id="BoxMesh_npuw5"]
-size = Vector3(0.26259997, 0.1616, 0.26259997)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e4awu"]
-albedo_color = Color(0.5411765, 0.49019608, 0.4, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_g4huh"]
-size = Vector3(0.26, 0.16, 0.26)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u7q43"]
-albedo_color = Color(0.41960785, 0.32156864, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_q80s2"]
-size = Vector3(0.14, 0.03, 0.14)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uhird"]
-albedo_color = Color(0.5529412, 0.45490196, 0.27058825, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_d5lkn"]
-size = Vector3(0.025, 0.3, 0.025)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qktbl"]
-albedo_color = Color(0.72156864, 0.4509804, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_267bx"]
-material = SubResource("StandardMaterial3D_qktbl")
-top_radius = 0.016
-bottom_radius = 0.016
-height = 0.003
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sb7mr"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.47843137, 0.32941177, 0.20392157, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.7
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="PrismMesh" id="PrismMesh_ilein"]
-material = SubResource("ShaderMaterial_sb7mr")
-left_to_right = 0.0
-size = Vector3(0.05, 0.035, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o1ail"]
-albedo_color = Color(0.56078434, 0.6509804, 0.78431374, 1)
-roughness = 0.8
-emission_enabled = true
-emission = Color(0.56078434, 0.6509804, 0.78431374, 1)
-emission_energy_multiplier = 3.0
-
-[sub_resource type="SphereMesh" id="SphereMesh_nlq6r"]
-material = SubResource("StandardMaterial3D_o1ail")
-radius = 0.001
-height = 0.002
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7my48"]
-albedo_color = Color(0.72156864, 0.4509804, 0.2, 1)
-roughness = 0.8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_hpmnq"]
-material = SubResource("StandardMaterial3D_7my48")
-top_radius = 0.016
-bottom_radius = 0.016
-height = 0.003
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bbe5y"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.47843137, 0.32941177, 0.20392157, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.7
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="PrismMesh" id="PrismMesh_av88q"]
-material = SubResource("ShaderMaterial_bbe5y")
-left_to_right = 0.0
-size = Vector3(0.05, 0.035, 0.12)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8xca4"]
-albedo_color = Color(0.62352943, 0.6901961, 0.7411765, 1)
-roughness = 0.8
-
-[sub_resource type="QuadMesh" id="QuadMesh_nudwc"]
-material = SubResource("StandardMaterial3D_8xca4")
-size = Vector2(0.55, 0.7)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_710i0"]
-render_priority = 0
-shader = ExtResource("5_yswkk")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.23137255, 0.16470589, 0.11764706, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.6
-shader_parameter/runner = 0.0
-shader_parameter/wood = 1.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
-shader_parameter/triplanar_scale = 0.62
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.9
-shader_parameter/normal_strength = 0.36
-
-[sub_resource type="BoxMesh" id="BoxMesh_1st3p"]
-size = Vector3(0.63, 0.78, 0.02)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7wsoe"]
-size = Vector3(0.65000004, 0.05, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kxens"]
-size = Vector3(0.65000004, 0.05, 0.04)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hw8li"]
-albedo_color = Color(0.9137255, 0.8745098, 0.78431374, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_lc6jx"]
-size = Vector3(0.05, 0.001, 0.18)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ge7uv"]
-albedo_color = Color(0.29803923, 0.29803923, 0.29803923, 1)
-roughness = 0.8
-
-[sub_resource type="BoxMesh" id="BoxMesh_yntj0"]
-size = Vector3(0.1, 0.018, 0.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v1xw5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l233v"]
 shading_mode = 0
-albedo_color = Color(0.15294118, 0.20392157, 0.2901961, 1)
+albedo_color = Color(0.12156863, 0.16470589, 0.23529412, 1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wgcax"]
+[sub_resource type="BoxMesh" id="BoxMesh_uv0vj"]
 size = Vector3(1.6, 1.8, 0.02)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_k1m8f"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_da8nk"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -1062,20 +417,20 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.62
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.9
 shader_parameter/normal_strength = 0.36
 
-[sub_resource type="BoxMesh" id="BoxMesh_oh20l"]
+[sub_resource type="BoxMesh" id="BoxMesh_kvo86"]
 size = Vector3(1.1, 0.05, 0.08)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1puyg"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qxk82"]
 render_priority = 0
-shader = ExtResource("5_yswkk")
+shader = ExtResource("7_yu7qr")
 shader_parameter/toon_on = true
 shader_parameter/toon_strength = 0.86
 shader_parameter/clearline = null
@@ -1101,642 +456,309 @@ shader_parameter/flags = null
 shader_parameter/flag_size = null
 shader_parameter/joint_color = null
 shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("6_h1jtv")
-shader_parameter/normal_tex = ExtResource("8_4q5l6")
-shader_parameter/macro_tex = ExtResource("7_avk65")
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
 shader_parameter/triplanar_scale = 0.62
 shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.9
 shader_parameter/normal_strength = 0.36
 
-[sub_resource type="BoxMesh" id="BoxMesh_shhfr"]
+[sub_resource type="BoxMesh" id="BoxMesh_jigcj"]
 size = Vector3(1.2, 0.04, 0.26)
 
-[node name="Room302Opening" type="Node3D" unique_id=1547080406]
-script = ExtResource("1_yqacs")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ul5nu"]
+render_priority = 0
+shader = ExtResource("7_yu7qr")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.2901961, 0.21176471, 0.15686275, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.62
+shader_parameter/runner = 0.0
+shader_parameter/wood = 1.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
+shader_parameter/triplanar_scale = 0.62
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.9
+shader_parameter/normal_strength = 0.36
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qlc7q"]
+render_priority = 0
+shader = ExtResource("7_yu7qr")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.37254903, 0.3529412, 0.3137255, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.95
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("11_4q5l6")
+shader_parameter/normal_tex = ExtResource("12_gsiwg")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6im68"]
+render_priority = 0
+shader = ExtResource("7_yu7qr")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.43529412, 0.41568628, 0.36078432, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.9
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("11_4q5l6")
+shader_parameter/normal_tex = ExtResource("12_gsiwg")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_808jk"]
+albedo_color = Color(0.42745098, 0.41568628, 0.3882353, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_j6ekc"]
+size = Vector3(0.72, 0.05, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ih8b"]
+size = Vector3(0.72, 0.05, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ppyie"]
+size = Vector3(0.05, 0.52, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_al0wk"]
+size = Vector3(0.05, 0.52, 0.03)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g4vje"]
+size = Vector3(0.62, 0.012, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_c77jt"]
+size = Vector3(0.62, 0.012, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_huq65"]
+size = Vector3(0.62, 0.012, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4yqr0"]
+size = Vector3(0.62, 0.012, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iji6t"]
+size = Vector3(0.62, 0.012, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sqoqy"]
+albedo_color = Color(0.16470589, 0.16078432, 0.14901961, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_nx4d0"]
+size = Vector3(0.66, 0.02, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_njah3"]
+size = Vector3(0.66, 0.02, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nolij"]
+size = Vector3(0.02, 0.42, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lucoq"]
+size = Vector3(0.02, 0.42, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rm0ad"]
+shading_mode = 0
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n7jl1"]
+size = Vector3(0.62, 0.42, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wkqjs"]
+shading_mode = 0
+albedo_color = Color(0.83137256, 0.8745098, 0.92156863, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8hokd"]
+size = Vector3(2, 2.2, 0.02)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dvxif"]
+render_priority = 0
+shader = ExtResource("7_yu7qr")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.3529412, 0.27450982, 0.21176471, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.6
+shader_parameter/runner = 0.0
+shader_parameter/wood = 1.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
+shader_parameter/triplanar_scale = 0.62
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.9
+shader_parameter/normal_strength = 0.36
+
+[sub_resource type="BoxMesh" id="BoxMesh_kwcb5"]
+size = Vector3(1.3, 0.05, 0.08)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hq1qr"]
+render_priority = 0
+shader = ExtResource("7_yu7qr")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.3529412, 0.27450982, 0.21176471, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.6
+shader_parameter/runner = 0.0
+shader_parameter/wood = 1.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_yswkk")
+shader_parameter/normal_tex = ExtResource("10_avk65")
+shader_parameter/macro_tex = ExtResource("9_h1jtv")
+shader_parameter/triplanar_scale = 0.62
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.9
+shader_parameter/normal_strength = 0.36
+
+[sub_resource type="BoxMesh" id="BoxMesh_buos7"]
+size = Vector3(1.4, 0.04, 0.26)
+
+[node name="Room302Opening" type="Node3D" unique_id=1296678858]
+script = ExtResource("1_2pllg")
 template_id = "room302_opening"
 room_label = "Room 302"
 lot_size = 30
 
-[node name="Level" type="Node3D" parent="." unique_id=1674349270]
-script = ExtResource("2_bxdsr")
+[node name="Level" type="Node3D" parent="." unique_id=1729888338]
+script = ExtResource("2_5pveb")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=341658141]
-environment = SubResource("Environment_hup4c")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1520356782]
+environment = SubResource("Environment_6cks0")
 
-[node name="Lobby" type="Node3D" parent="." unique_id=267763679]
+[node name="Room302" type="Node3D" parent="." unique_id=1601877515]
 
-[node name="Street" type="MeshInstance3D" parent="Lobby" unique_id=38805777]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.5, 8.6)
-material_override = SubResource("StandardMaterial3D_ivnbq")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_14fa5")
+[node name="Shared" type="Node3D" parent="Room302" unique_id=1606891636]
 
-[node name="Runner" type="Node3D" parent="Lobby" unique_id=932939346]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 5.2)
-script = ExtResource("3_ubyii")
-size = Vector2(2.2, 4)
-
-[node name="Counter" type="Node3D" parent="Lobby" unique_id=28205937]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 2.3)
-
-[node name="Desk" type="Node3D" parent="Lobby/Counter" unique_id=417395158]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
-script = ExtResource("4_yu7qr")
-recipe = "reception_desk"
+[node name="Bed" type="Node3D" parent="Room302/Shared" unique_id=510060350]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.3, 0, 3)
+script = ExtResource("3_cu1qc")
+recipe = "bed"
 params = {
-"depth": 0.95,
-"height": 1.08,
-"width": 2.35
+"height": 0.52,
+"length": 2.15,
+"width": 1.15
 }
-station_size = Vector2(2.35, 0.95)
-
-[node name="Candle" type="Node3D" parent="Lobby/Counter" unique_id=671755502]
-transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 0.75, 1.08, 0.15)
-script = ExtResource("4_yu7qr")
-glb = "brass_candle_triple"
-uniform_scale = 0.3
-
-[node name="Flare" type="OmniLight3D" parent="Lobby/Counter/Candle" unique_id=868388998]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
-light_color = Color(1, 0.6039216, 0.23529412, 1)
-light_energy = 0.0
-omni_range = 2.5
-
-[node name="CandleGlow" type="OmniLight3D" parent="Lobby/Counter/Candle" unique_id=1021867477]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
-light_color = Color(1, 0.7882353, 0.5411765, 1)
-light_energy = 0.6
-omni_range = 3.0
-
-[node name="Slip" type="Node3D" parent="Lobby/Counter" unique_id=1804082482]
-transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 0.05, 1.082, 0.2)
-visible = false
-
-[node name="Kept" type="Node3D" parent="Lobby/Counter/Slip" unique_id=1547527972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.026, 0, 0)
-
-[node name="Half" type="MeshInstance3D" parent="Lobby/Counter/Slip/Kept" unique_id=139640775]
-material_override = SubResource("StandardMaterial3D_8uyd8")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_dua1i")
-
-[node name="Burnt" type="Node3D" parent="Lobby/Counter/Slip" unique_id=400441540]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.026, 0, 0)
-
-[node name="Half" type="MeshInstance3D" parent="Lobby/Counter/Slip/Burnt" unique_id=794360104]
-material_override = SubResource("StandardMaterial3D_8uyd8")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_2fs1a")
-
-[node name="Ember" type="Node3D" parent="Lobby/Counter" unique_id=1074731074]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 1.4, 0.95)
-visible = false
-
-[node name="Tip" type="MeshInstance3D" parent="Lobby/Counter/Ember" unique_id=1314856483]
-mesh = SubResource("SphereMesh_71dqc")
-
-[node name="Glow" type="OmniLight3D" parent="Lobby/Counter/Ember" unique_id=1490888264]
-light_color = Color(1, 0.41568628, 0.16470589, 1)
-light_energy = 0.35
-omni_range = 0.6
-
-[node name="Pigeonholes" type="Node3D" parent="Lobby" unique_id=564406450]
-
-[node name="Back" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=2028768602]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 1.75, 0.23)
-material_override = SubResource("ShaderMaterial_jk4kl")
-mesh = SubResource("BoxMesh_jntrn")
-
-[node name="Hole00" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1176323540]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.25, 1.43, 0.37)
-material_override = SubResource("StandardMaterial3D_b4cui")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_a0408")
-
-[node name="Hole01" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=790286750]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.55, 1.43, 0.37)
-material_override = SubResource("StandardMaterial3D_g31xe")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_6bevd")
-
-[node name="Hole02" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=84993678]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.85, 1.43, 0.37)
-material_override = SubResource("StandardMaterial3D_7v80w")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_hnsbl")
-
-[node name="Hole03" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1547376742]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.15, 1.43, 0.37)
-material_override = SubResource("StandardMaterial3D_38vpo")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qedah")
-
-[node name="Hole04" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=155557945]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.45, 1.43, 0.37)
-material_override = SubResource("StandardMaterial3D_ihlag")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_cbujw")
-
-[node name="Hole05" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1060768275]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.75, 1.43, 0.37)
-material_override = SubResource("StandardMaterial3D_ghfpn")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_l233v")
-
-[node name="Hole10" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1602790990]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.25, 1.75, 0.37)
-material_override = SubResource("StandardMaterial3D_uv0vj")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_da8nk")
-
-[node name="Hole11" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1234983398]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.55, 1.75, 0.37)
-material_override = SubResource("StandardMaterial3D_kvo86")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_qxk82")
-
-[node name="Hole12" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1557609922]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.85, 1.75, 0.37)
-material_override = SubResource("StandardMaterial3D_jigcj")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ul5nu")
-
-[node name="Hole13" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=855373872]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.15, 1.75, 0.37)
-material_override = SubResource("StandardMaterial3D_qlc7q")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_6im68")
-
-[node name="Hole14" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=648509450]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.45, 1.75, 0.37)
-material_override = SubResource("StandardMaterial3D_808jk")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_j6ekc")
-
-[node name="Hole15" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=1576774758]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.75, 1.75, 0.37)
-material_override = SubResource("StandardMaterial3D_2ih8b")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_ppyie")
-
-[node name="Hole20" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=966618164]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.25, 2.07, 0.37)
-material_override = SubResource("StandardMaterial3D_al0wk")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_g4vje")
-
-[node name="Hole21" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=417529924]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.55, 2.07, 0.37)
-material_override = SubResource("StandardMaterial3D_c77jt")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_huq65")
-
-[node name="Hole22" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=2140935737]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.85, 2.07, 0.37)
-material_override = SubResource("StandardMaterial3D_4yqr0")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_iji6t")
-
-[node name="Hole23" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=546182197]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.15, 2.07, 0.37)
-material_override = SubResource("StandardMaterial3D_sqoqy")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_nx4d0")
-
-[node name="Hole24" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=176637024]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.45, 2.07, 0.37)
-material_override = SubResource("StandardMaterial3D_njah3")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_nolij")
-
-[node name="Hole25" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=555243393]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.75, 2.07, 0.37)
-material_override = SubResource("StandardMaterial3D_lucoq")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_rm0ad")
-
-[node name="Key302" type="MeshInstance3D" parent="Lobby/Pigeonholes" unique_id=678270548]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.85, 1.75, 0.39)
-material_override = SubResource("StandardMaterial3D_n7jl1")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wkqjs")
-
-[node name="Manager" type="Node3D" parent="Lobby" unique_id=1395513535]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 24.25, 0, 1.4499999)
-
-[node name="Body" type="MeshInstance3D" parent="Lobby/Manager" unique_id=24907888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-mesh = SubResource("CapsuleMesh_dvxif")
-
-[node name="Head" type="MeshInstance3D" parent="Lobby/Manager" unique_id=528352965]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
-mesh = SubResource("SphereMesh_hq1qr")
-
-[node name="Interactable" type="Node3D" parent="Lobby/Manager" unique_id=1739734094]
-script = ExtResource("9_gsiwg")
-interactable_id = "manager"
-title_zh = "前台"
-title_en = "Front desk"
-verb_zh = "登记入住"
-verb_en = "Check in"
-action_id = "check_in"
-anchor_offset = Vector3(0, 1.3, 0)
-dist_selected = 2.2
-dist_activatable = 3.0
-dist_potential = 6.0
-
-[node name="CounterLamp" type="OmniLight3D" parent="Lobby" unique_id=1846468247]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2.9, 2.8999999)
-light_color = Color(1, 0.827451, 0.6039216, 1)
-light_energy = 1.3
-shadow_enabled = true
-omni_range = 6.5
-
-[node name="DoorLamp" type="OmniLight3D" parent="Lobby" unique_id=77311024]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2.6, 7.2)
-light_color = Color(0.7764706, 0.6901961, 0.5647059, 1)
-light_energy = 0.4
-omni_range = 4.0
-
-[node name="Bench" type="Node3D" parent="Lobby" unique_id=502847516]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.6, 0, 5.5)
-script = ExtResource("4_yu7qr")
-recipe = "bench"
-
-[node name="Plant" type="Node3D" parent="Lobby" unique_id=1060231558]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27.4, 0, 6.8)
-script = ExtResource("4_yu7qr")
-recipe = "potted_plant"
-
-[node name="CounterCam" type="Camera3D" parent="Lobby" unique_id=87914250]
-transform = Transform3D(0.97926056, 0.0491168, -0.19656135, 0, 0.9701698, 0.24242629, 0.2026051, -0.2373985, 0.950049, 23.85, 1.6, 3.55)
-fov = 52.0
-
-[node name="Floors" type="Node3D" parent="." unique_id=1472596770]
-
-[node name="Floor_lobby" type="Node3D" parent="Floors" unique_id=277438666]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 4)
-script = ExtResource("10_8rbcl")
-room_id = "lobby"
-polygon = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-floor_thickness = 0.15
-show_grid = false
-floor_material = SubResource("ShaderMaterial_buos7")
-
-[node name="Floor_room302" type="Node3D" parent="Floors" unique_id=2021289278]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 2.8)
-script = ExtResource("10_8rbcl")
-room_id = "room302"
-polygon = PackedVector2Array(-2.2, -2.8, 2.2, -2.8, 2.2, 2.8, -2.2, 2.8)
-floor_thickness = 0.15
-show_grid = false
-floor_material = SubResource("ShaderMaterial_4mfjf")
-
-[node name="Floor_north_corridor" type="Node3D" parent="Floors" unique_id=57097615]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -1.1)
-script = ExtResource("10_8rbcl")
-room_id = "north_corridor"
-polygon = PackedVector2Array(-3.5, -1.1, 3.5, -1.1, 3.5, 1.1, -3.5, 1.1)
-floor_thickness = 0.15
-show_grid = false
-floor_material = SubResource("ShaderMaterial_4xpqa")
-
-[node name="Ceilings" type="Node3D" parent="." unique_id=1027640489]
-
-[node name="Ceiling_lobby" type="CSGBox3D" parent="Ceilings" unique_id=1214024028]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 3.48, 4)
-use_collision = true
-size = Vector3(8, 0.16, 8)
-material = SubResource("ShaderMaterial_3pp5g")
-
-[node name="Ceiling_room302" type="CSGBox3D" parent="Ceilings" unique_id=966974971]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.78, 2.8)
-use_collision = true
-size = Vector3(4.4, 0.16, 5.6)
-material = SubResource("ShaderMaterial_1542g")
-
-[node name="Ceiling_north_corridor" type="CSGBox3D" parent="Ceilings" unique_id=1259476032]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.78, -1.1)
-use_collision = true
-size = Vector3(7, 0.16, 2.2)
-material = SubResource("ShaderMaterial_8ttbl")
-
-[node name="Walls" type="Node3D" parent="." unique_id=2105434575]
-
-[node name="N_Lobby" type="Node3D" parent="Walls" unique_id=1947032503]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
-script = ExtResource("13_ka55q")
-end_point = Vector3(8, 0, 0)
-wall_height = 3.4
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_2deo7")
-
-[node name="S_Lobby" type="Node3D" parent="Walls" unique_id=1682382227]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 8)
-script = ExtResource("13_ka55q")
-end_point = Vector3(8, 0, 0)
-wall_height = 3.4
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_2deo7")
-openings = Array[Dictionary]([{
-"bottom": 0.0,
-"from": 3.2,
-"to": 4.8,
-"top": 2.6
-}])
-
-[node name="W_Lobby" type="Node3D" parent="Walls" unique_id=187453076]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 0)
-script = ExtResource("13_ka55q")
-end_point = Vector3(0, 0, 8)
-wall_height = 3.4
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_2deo7")
-
-[node name="E_Lobby" type="Node3D" parent="Walls" unique_id=1745598036]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, 0)
-script = ExtResource("13_ka55q")
-end_point = Vector3(0, 0, 8)
-wall_height = 3.4
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_2deo7")
-
-[node name="N_302" type="Node3D" parent="Walls" unique_id=31730942]
-script = ExtResource("13_ka55q")
-end_point = Vector3(4.5, 0, 0)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_f10w7")
-openings = Array[Dictionary]([{
-"bottom": 0.0,
-"from": 0.4,
-"to": 1.4,
-"top": 2.0999999999999996
-}])
-
-[node name="S_302" type="Node3D" parent="Walls" unique_id=40065731]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6)
-script = ExtResource("13_ka55q")
-end_point = Vector3(4.5, 0, 0)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_f10w7")
-openings = Array[Dictionary]([{
-"bottom": 0.9,
-"from": 2.75,
-"to": 3.8499999999999996,
-"top": 2.2
-}])
-
-[node name="W_302" type="Node3D" parent="Walls" unique_id=1339509147]
-script = ExtResource("13_ka55q")
-end_point = Vector3(0, 0, 5.5)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_f10w7")
-
-[node name="E_302" type="Node3D" parent="Walls" unique_id=1787503347]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 0)
-script = ExtResource("13_ka55q")
-end_point = Vector3(0, 0, 5.5)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_f10w7")
-
-[node name="N_Corridor" type="Node3D" parent="Walls" unique_id=718631075]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -2.2)
-script = ExtResource("13_ka55q")
-end_point = Vector3(7, 0, 0)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_okfn3")
-
-[node name="W_Corridor" type="Node3D" parent="Walls" unique_id=1375294756]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -2.2)
-script = ExtResource("13_ka55q")
-end_point = Vector3(0, 0, 2.25)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_okfn3")
-
-[node name="E_Corridor" type="Node3D" parent="Walls" unique_id=1796516806]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2.2)
-script = ExtResource("13_ka55q")
-end_point = Vector3(0, 0, 2.25)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_okfn3")
-
-[node name="S_Corridor_W" type="Node3D" parent="Walls" unique_id=1337497184]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
-script = ExtResource("13_ka55q")
-end_point = Vector3(1, 0, 0)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_okfn3")
-
-[node name="S_Corridor_E" type="Node3D" parent="Walls" unique_id=1029675613]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 0)
-script = ExtResource("13_ka55q")
-end_point = Vector3(1.5, 0, 0)
-wall_height = 2.7
-wall_thickness = 0.2
-grid_snap = 0.0
-wall_material = SubResource("ShaderMaterial_okfn3")
-
-[node name="Room302" type="Node3D" parent="." unique_id=1637832518]
-
-[node name="Observation" type="Node3D" parent="Room302" unique_id=1017616603]
-
-[node name="Room302Door" type="Node3D" parent="Room302/Observation" unique_id=1544635104]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0)
-script = ExtResource("14_6cks0")
-sector_id = "room302_door"
-variant_names = PackedStringArray("Door", "Wall")
-drift_next = PackedInt32Array()
-sample_size = Vector3(0.9, 2.05, 0.2)
-sample_offset = Vector3(0, 1.025, 0.11)
-clearance_size = Vector3(1, 2.05, 0.5)
-clearance_offset = Vector3(0, 1.025, 0)
-nudge = Vector3(0, 0, 0.025)
-twist_deg = 1.5
-evict_marker = NodePath("../DoorEvict")
-
-[node name="Door" type="Node3D" parent="Room302/Observation/Room302Door" unique_id=926987717]
-
-[node name="JambL" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door" unique_id=1253749367]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 1.025, 0)
-material_override = SubResource("ShaderMaterial_dvb6x")
-mesh = SubResource("BoxMesh_pn7kh")
-
-[node name="JambR" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door" unique_id=679024693]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.025, 0)
-material_override = SubResource("ShaderMaterial_dvb6x")
-mesh = SubResource("BoxMesh_3nota")
-
-[node name="Lintel" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door" unique_id=250011913]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
-material_override = SubResource("ShaderMaterial_dvb6x")
-mesh = SubResource("BoxMesh_ucueb")
-
-[node name="Hinge" type="Node3D" parent="Room302/Observation/Room302Door/Door" unique_id=215350074]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0, 0.1)
-
-[node name="Leaf" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door/Hinge" unique_id=749826928]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.025, 0)
-material_override = SubResource("ShaderMaterial_tva8q")
-mesh = SubResource("BoxMesh_a8ru4")
-
-[node name="Knob" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door/Hinge" unique_id=155851349]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.9635, 0.05)
-material_override = SubResource("StandardMaterial3D_aywmy")
-mesh = SubResource("BoxMesh_ksq75")
-
-[node name="LeafHook" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door/Hinge" unique_id=1960803201]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.72, 0.06)
-material_override = SubResource("StandardMaterial3D_3q3ol")
-mesh = SubResource("BoxMesh_hyewl")
-
-[node name="Chain" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door" unique_id=909427735]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.271, 0.15)
-material_override = SubResource("StandardMaterial3D_pg82g")
-mesh = SubResource("BoxMesh_trdmd")
-
-[node name="Doormat" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door" unique_id=1464802378]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.46)
-material_override = SubResource("StandardMaterial3D_jgiok")
-mesh = SubResource("BoxMesh_pow1p")
-
-[node name="Room302DoorSill" type="Node3D" parent="Room302/Observation/Room302Door/Door" unique_id=356332099]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.288, 0.005, 0.17)
-script = ExtResource("15_cf4e8")
-socket_id = "room302_door_sill"
-
-[node name="Coin" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door/Room302DoorSill" unique_id=131325944]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0015, 0)
-visible = false
-mesh = SubResource("CylinderMesh_ifgce")
-
-[node name="Wedge" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Door/Room302DoorSill" unique_id=1782729661]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0175, 0)
-visible = false
-mesh = SubResource("PrismMesh_xfivf")
-
-[node name="Interactable" type="Node3D" parent="Room302/Observation/Room302Door/Door/Room302DoorSill" unique_id=106351847]
-script = ExtResource("9_gsiwg")
-interactable_id = "socket_room302_door_sill"
-title_zh = "门槛"
-title_en = "Threshold"
-verb_zh = "看看"
-verb_en = "Look"
-action_id = "obs_socket:room302_door_sill"
-anchor_offset = Vector3(0, 0.03, 0)
-dist_selected = 1.1
-dist_activatable = 1.6
-dist_potential = 2.6
-
-[node name="ExitDoor" type="Node3D" parent="Room302/Observation/Room302Door/Door" unique_id=220515346]
-script = ExtResource("9_gsiwg")
-interactable_id = "room302_exit"
-title_zh = "302 的门"
-title_en = "The door of 302"
-verb_zh = "开门出去"
-verb_en = "Open it and go out"
-action_id = "room_exit"
-anchor_offset = Vector3(0.2, 1.05, 0.25)
-dist_selected = 1.2
-dist_activatable = 1.7
-dist_potential = 3.0
-
-[node name="Plate" type="Label3D" parent="Room302/Observation/Room302Door/Door" unique_id=302350315]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.62, -0.13)
-pixel_size = 0.002
-modulate = Color(0.7882353, 0.6627451, 0.41568628, 1)
-text = "302"
-font_size = 48
-
-[node name="Wall" type="Node3D" parent="Room302/Observation/Room302Door" unique_id=1465096014]
-
-[node name="Plaster" type="StaticBody3D" parent="Room302/Observation/Room302Door/Wall" unique_id=567370455]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.105, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Wall/Plaster" unique_id=1505527796]
-material_override = SubResource("ShaderMaterial_f10w7")
-mesh = SubResource("BoxMesh_b81xs")
-
-[node name="Shape" type="CollisionShape3D" parent="Room302/Observation/Room302Door/Wall/Plaster" unique_id=453540851]
-shape = SubResource("BoxShape3D_jl52b")
-
-[node name="Skirting" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Wall" unique_id=1814075728]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
-material_override = SubResource("ShaderMaterial_devw4")
-mesh = SubResource("BoxMesh_i8ws0")
-
-[node name="CoatHook" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Wall" unique_id=567994544]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.72, 0.14)
-material_override = SubResource("StandardMaterial3D_lgmek")
-mesh = SubResource("BoxMesh_4vetm")
-
-[node name="Interactable" type="Node3D" parent="Room302/Observation/Room302Door/Wall/CoatHook" unique_id=1860693375]
-script = ExtResource("9_gsiwg")
-interactable_id = "hook"
-title_zh = "衣钩"
-title_en = "Coat hook"
-verb_zh = "看看"
-verb_en = "Look"
-action_id = "inspect_hook"
-anchor_offset = Vector3(0, 0.05, 0)
-dist_selected = 1.2
-dist_activatable = 1.8
-dist_potential = 3.0
-
-[node name="Doormat" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Wall" unique_id=1313445840]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.46)
-material_override = SubResource("StandardMaterial3D_sl64b")
-mesh = SubResource("BoxMesh_lak0b")
-
-[node name="FallenChain" type="MeshInstance3D" parent="Room302/Observation/Room302Door/Wall" unique_id=163212735]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.006, 0.17)
-material_override = SubResource("StandardMaterial3D_j1h4x")
-mesh = SubResource("BoxMesh_qc7ah")
-
-[node name="Interactable" type="Node3D" parent="Room302/Observation/Room302Door/Wall/FallenChain" unique_id=2031319805]
-script = ExtResource("9_gsiwg")
-interactable_id = "chain"
-title_zh = "门链"
-title_en = "Door chain"
-verb_zh = "看看"
-verb_en = "Look"
-action_id = "inspect_chain"
-anchor_offset = Vector3(0, 0.05, 0)
-dist_selected = 1.2
-dist_activatable = 1.8
-dist_potential = 3.0
-
-[node name="DoorEvict" type="Marker3D" parent="Room302/Observation" unique_id=430556751]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0, 0.9)
-
-[node name="BedsideLamp" type="Node3D" parent="Room302/Observation" unique_id=943169628]
+station_size = Vector2(2.15, 1.15)
+
+[node name="BedsideCabinet" type="Node3D" parent="Room302/Shared" unique_id=889504007]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.05, 0, 1.95)
+script = ExtResource("3_cu1qc")
+recipe = "bedside_cabinet"
+params = {
+"depth": 0.48,
+"height": 0.58,
+"width": 0.6
+}
+
+[node name="BedsideLamp" type="Node3D" parent="Room302/Shared" unique_id=264508130]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.05, 0.93, 1.95)
-script = ExtResource("16_g3dht")
+script = ExtResource("4_yqacs")
 lamp_id = "bedside_lamp"
 hold_range = 3.9
 glow_range = 8.0
 
-[node name="Light" type="OmniLight3D" parent="Room302/Observation/BedsideLamp" unique_id=1304482715]
+[node name="Light" type="OmniLight3D" parent="Room302/Shared/BedsideLamp" unique_id=498229767]
 light_color = Color(1, 0.78039217, 0.49019608, 1)
 light_energy = 1.5
 shadow_enabled = true
@@ -1744,24 +766,24 @@ shadow_bias = 0.04
 omni_range = 6.0
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Room302/Observation/BedsideLamp" unique_id=11015980]
+[node name="Glow" type="MeshInstance3D" parent="Room302/Shared/BedsideLamp" unique_id=1369891558]
 cast_shadow = 0
-mesh = SubResource("SphereMesh_togio")
+mesh = SubResource("SphereMesh_g3dht")
 
-[node name="ShadeLit" type="MeshInstance3D" parent="Room302/Observation/BedsideLamp/Glow" unique_id=130977628]
+[node name="ShadeLit" type="MeshInstance3D" parent="Room302/Shared/BedsideLamp/Glow" unique_id=2019819072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
-material_override = SubResource("StandardMaterial3D_v7xoe")
+material_override = SubResource("StandardMaterial3D_8cmsk")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_npuw5")
+mesh = SubResource("BoxMesh_oa37w")
 
-[node name="Shade" type="MeshInstance3D" parent="Room302/Observation/BedsideLamp" unique_id=644786695]
+[node name="Shade" type="MeshInstance3D" parent="Room302/Shared/BedsideLamp" unique_id=1337255244]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
-material_override = SubResource("StandardMaterial3D_e4awu")
+material_override = SubResource("StandardMaterial3D_rgl7h")
 cast_shadow = 0
-mesh = SubResource("BoxMesh_g4huh")
+mesh = SubResource("BoxMesh_hup4c")
 
-[node name="Switch" type="Node3D" parent="Room302/Observation/BedsideLamp" unique_id=229806403]
-script = ExtResource("9_gsiwg")
+[node name="Switch" type="Node3D" parent="Room302/Shared/BedsideLamp" unique_id=1338560585]
+script = ExtResource("5_bxdsr")
 interactable_id = "lamp_bedside_lamp"
 title_zh = "床头灯"
 title_en = "Bedside lamp"
@@ -1773,174 +795,198 @@ dist_selected = 1.3
 dist_activatable = 1.9
 dist_potential = 3.5
 
-[node name="Base" type="MeshInstance3D" parent="Room302/Observation/BedsideLamp" unique_id=828751732]
+[node name="Base" type="MeshInstance3D" parent="Room302/Shared/BedsideLamp" unique_id=764417820]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.335, 0)
-material_override = SubResource("StandardMaterial3D_u7q43")
-mesh = SubResource("BoxMesh_q80s2")
+material_override = SubResource("StandardMaterial3D_ivnbq")
+mesh = SubResource("BoxMesh_14fa5")
 
-[node name="Stem" type="MeshInstance3D" parent="Room302/Observation/BedsideLamp" unique_id=548231606]
+[node name="Stem" type="MeshInstance3D" parent="Room302/Shared/BedsideLamp" unique_id=861404394]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
-material_override = SubResource("StandardMaterial3D_uhird")
-mesh = SubResource("BoxMesh_d5lkn")
+material_override = SubResource("StandardMaterial3D_8uyd8")
+mesh = SubResource("BoxMesh_dua1i")
 
-[node name="Ashtray" type="Node3D" parent="Room302/Observation" unique_id=189935423]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9500003, 0.599, 1.7900001)
-script = ExtResource("15_cf4e8")
-socket_id = "ashtray"
-storage_only = true
-pin_kind = "coin"
-
-[node name="Coin" type="MeshInstance3D" parent="Room302/Observation/Ashtray" unique_id=1802851348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0015, 0)
-mesh = SubResource("CylinderMesh_267bx")
-
-[node name="Wedge" type="MeshInstance3D" parent="Room302/Observation/Ashtray" unique_id=514542447]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0175, 0)
-visible = false
-mesh = SubResource("PrismMesh_ilein")
-
-[node name="Interactable" type="Node3D" parent="Room302/Observation/Ashtray" unique_id=218922356]
-script = ExtResource("9_gsiwg")
-interactable_id = "socket_ashtray"
-title_zh = "烟灰缸"
-title_en = "Ashtray"
-verb_zh = "看看"
-verb_en = "Look"
-action_id = "obs_socket:ashtray"
-anchor_offset = Vector3(0, 0.03, 0)
-dist_selected = 1.1
-dist_activatable = 1.6
-dist_potential = 2.6
-
-[node name="StreetGlow" type="Node3D" parent="Room302/Observation" unique_id=234313830]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.7, 5.25)
-script = ExtResource("16_g3dht")
-lamp_id = "street_glow"
-switchable = false
-hold_range = 0.0
-glow_range = 6.5
-
-[node name="Light" type="OmniLight3D" parent="Room302/Observation/StreetGlow" unique_id=1484114531]
-light_color = Color(0.56078434, 0.6509804, 0.78431374, 1)
-light_energy = 0.32
-shadow_bias = 0.04
-omni_range = 6.5
-omni_attenuation = 1.4
-
-[node name="Glow" type="MeshInstance3D" parent="Room302/Observation/StreetGlow" unique_id=1370728818]
-cast_shadow = 0
-mesh = SubResource("SphereMesh_nlq6r")
-
-[node name="WindowWedge" type="Node3D" parent="Room302/Observation" unique_id=1633269247]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3.72, 0.925, 5.5)
-script = ExtResource("15_cf4e8")
-socket_id = "window_wedge"
-storage_only = true
-pin_kind = "wedge"
-
-[node name="Coin" type="MeshInstance3D" parent="Room302/Observation/WindowWedge" unique_id=674401082]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0015, 0)
-visible = false
-mesh = SubResource("CylinderMesh_hpmnq")
-
-[node name="Wedge" type="MeshInstance3D" parent="Room302/Observation/WindowWedge" unique_id=827273191]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0175, 0)
-mesh = SubResource("PrismMesh_av88q")
-
-[node name="Interactable" type="Node3D" parent="Room302/Observation/WindowWedge" unique_id=1447575000]
-script = ExtResource("9_gsiwg")
-interactable_id = "socket_window_wedge"
-title_zh = "窗框"
-title_en = "Window sash"
-verb_zh = "看看"
-verb_en = "Look"
-action_id = "obs_socket:window_wedge"
-anchor_offset = Vector3(0, 0.03, 0)
-dist_selected = 1.1
-dist_activatable = 1.6
-dist_potential = 2.6
-
-[node name="WashMirror" type="Node3D" parent="Room302/Observation" unique_id=1944231510]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.4, 0, 5.47)
-script = ExtResource("17_8cmsk")
-mirror_id = "wash_mirror"
-size = Vector2(0.55, 0.7)
-turn_limit_deg = 0.0
-behind_paths = Array[NodePath]([NodePath("../../../Walls/S_302")])
-
-[node name="Swivel" type="Node3D" parent="Room302/Observation/WashMirror" unique_id=1375840532]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
-
-[node name="Glass" type="MeshInstance3D" parent="Room302/Observation/WashMirror/Swivel" unique_id=1000244168]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
-cast_shadow = 0
-mesh = SubResource("QuadMesh_nudwc")
-
-[node name="FrameBack" type="MeshInstance3D" parent="Room302/Observation/WashMirror/Swivel" unique_id=1377167663]
-material_override = SubResource("ShaderMaterial_710i0")
-mesh = SubResource("BoxMesh_1st3p")
-
-[node name="FrameTop" type="MeshInstance3D" parent="Room302/Observation/WashMirror/Swivel" unique_id=1121509037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, 0.01)
-material_override = SubResource("ShaderMaterial_710i0")
-mesh = SubResource("BoxMesh_7wsoe")
-
-[node name="FrameBottom" type="MeshInstance3D" parent="Room302/Observation/WashMirror/Swivel" unique_id=774675216]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38, 0.01)
-material_override = SubResource("ShaderMaterial_710i0")
-mesh = SubResource("BoxMesh_kxens")
-
-[node name="Furniture" type="Node3D" parent="Room302" unique_id=1239689379]
-
-[node name="Bed" type="Node3D" parent="Room302/Furniture" unique_id=1863475184]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.3, 0, 3)
-script = ExtResource("4_yu7qr")
-recipe = "bed"
-params = {
-"height": 0.52,
-"length": 2.15,
-"width": 1.15
-}
-station_size = Vector2(2.15, 1.15)
-
-[node name="BedsideCabinet" type="Node3D" parent="Room302/Furniture" unique_id=1535751240]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 4.05, 0, 1.95)
-script = ExtResource("4_yu7qr")
-recipe = "bedside_cabinet"
-params = {
-"depth": 0.48,
-"height": 0.58,
-"width": 0.6
-}
-
-[node name="HalfSlip" type="MeshInstance3D" parent="Room302/Furniture" unique_id=444360542]
-transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 3.9300003, 0.582, 2.0900002)
-material_override = SubResource("StandardMaterial3D_hw8li")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_lc6jx")
-
-[node name="Interactable" type="Node3D" parent="Room302/Furniture/HalfSlip" unique_id=182265461]
-script = ExtResource("9_gsiwg")
-interactable_id = "half_slip"
-title_zh = "半张住店须知"
-title_en = "Half of the house rules"
-verb_zh = "读"
-verb_en = "Read"
-action_id = "read_slip"
-unlock_flag = "slip_kept"
-anchor_offset = Vector3(0, 0.02, 0)
-dist_selected = 1.2
-dist_activatable = 1.8
-dist_potential = 3.0
-
-[node name="Ashtray" type="MeshInstance3D" parent="Room302/Furniture" unique_id=1527165378]
+[node name="Ashtray" type="MeshInstance3D" parent="Room302/Shared" unique_id=1383362247]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9500003, 0.589, 1.7900001)
-material_override = SubResource("StandardMaterial3D_ge7uv")
-mesh = SubResource("BoxMesh_yntj0")
+material_override = SubResource("StandardMaterial3D_2fs1a")
+mesh = SubResource("BoxMesh_x4qky")
 
-[node name="Washstand" type="Node3D" parent="Room302/Furniture" unique_id=64427881]
+[node name="WakeSpot" type="Marker3D" parent="Room302/Shared" unique_id=1584456965]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 2.4, 0, 1.7)
+
+[node name="Night" type="Node3D" parent="Room302" unique_id=1313099589]
+
+[node name="Floors" type="Node3D" parent="Room302/Night" unique_id=328298258]
+
+[node name="Floor_room302_night" type="Node3D" parent="Room302/Night/Floors" unique_id=159147395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 2.8)
+script = ExtResource("6_ubyii")
+room_id = "room302_night"
+polygon = PackedVector2Array(-2.2, -2.8, 2.2, -2.8, 2.2, 2.8, -2.2, 2.8)
+floor_thickness = 0.15
+show_grid = false
+floor_material = SubResource("ShaderMaterial_71dqc")
+
+[node name="Floor_corridor_night" type="Node3D" parent="Room302/Night/Floors" unique_id=1342575347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -1.1)
+script = ExtResource("6_ubyii")
+room_id = "corridor_night"
+polygon = PackedVector2Array(-3.5, -1.1, 3.5, -1.1, 3.5, 1.1, -3.5, 1.1)
+floor_thickness = 0.15
+show_grid = false
+floor_material = SubResource("ShaderMaterial_jk4kl")
+
+[node name="Ceilings" type="Node3D" parent="Room302/Night" unique_id=1339970707]
+
+[node name="Ceiling_room302_night" type="CSGBox3D" parent="Room302/Night/Ceilings" unique_id=1156083651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 2.78, 2.8)
+use_collision = true
+size = Vector3(4.4, 0.16, 5.6)
+material = SubResource("ShaderMaterial_jntrn")
+
+[node name="Ceiling_corridor_night" type="CSGBox3D" parent="Room302/Night/Ceilings" unique_id=1193180777]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.78, -1.1)
+use_collision = true
+size = Vector3(7, 0.16, 2.2)
+material = SubResource("ShaderMaterial_b4cui")
+
+[node name="Walls" type="Node3D" parent="Room302/Night" unique_id=2015891875]
+
+[node name="N_302" type="Node3D" parent="Room302/Night/Walls" unique_id=374634044]
+script = ExtResource("13_8rbcl")
+end_point = Vector3(4.5, 0, 0)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_a0408")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 0.4,
+"to": 1.4,
+"top": 2.0999999999999996
+}])
+
+[node name="S_302" type="Node3D" parent="Room302/Night/Walls" unique_id=1075486510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(4.5, 0, 0)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_a0408")
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 2.75,
+"to": 3.8499999999999996,
+"top": 2.2
+}])
+
+[node name="W_302" type="Node3D" parent="Room302/Night/Walls" unique_id=1175464983]
+script = ExtResource("13_8rbcl")
+end_point = Vector3(0, 0, 5.5)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_a0408")
+
+[node name="E_302" type="Node3D" parent="Room302/Night/Walls" unique_id=1162802489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 0)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(0, 0, 5.5)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_a0408")
+
+[node name="N_Corridor" type="Node3D" parent="Room302/Night/Walls" unique_id=661647499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -2.2)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(7, 0, 0)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_g31xe")
+
+[node name="W_Corridor" type="Node3D" parent="Room302/Night/Walls" unique_id=141422068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -2.2)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(0, 0, 2.25)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_g31xe")
+
+[node name="E_Corridor" type="Node3D" parent="Room302/Night/Walls" unique_id=191034974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, -2.2)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(0, 0, 2.25)
+wall_height = 2.7
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_g31xe")
+
+[node name="Door" type="Node3D" parent="Room302/Night" unique_id=178331437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 0, 0)
+
+[node name="JambL" type="MeshInstance3D" parent="Room302/Night/Door" unique_id=2069788865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.47, 1.025, 0)
+material_override = SubResource("ShaderMaterial_6bevd")
+mesh = SubResource("BoxMesh_7v80w")
+
+[node name="JambR" type="MeshInstance3D" parent="Room302/Night/Door" unique_id=1966456963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.025, 0)
+material_override = SubResource("ShaderMaterial_6bevd")
+mesh = SubResource("BoxMesh_hnsbl")
+
+[node name="Lintel" type="MeshInstance3D" parent="Room302/Night/Door" unique_id=1315741170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, 0)
+material_override = SubResource("ShaderMaterial_6bevd")
+mesh = SubResource("BoxMesh_38vpo")
+
+[node name="Hinge" type="Node3D" parent="Room302/Night/Door" unique_id=810939834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0, 0.05)
+
+[node name="Leaf" type="MeshInstance3D" parent="Room302/Night/Door/Hinge" unique_id=59005572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.025, 0)
+material_override = SubResource("ShaderMaterial_qedah")
+mesh = SubResource("BoxMesh_ihlag")
+
+[node name="Knob" type="MeshInstance3D" parent="Room302/Night/Door/Hinge" unique_id=663704631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.9635, 0)
+material_override = SubResource("StandardMaterial3D_cbujw")
+mesh = SubResource("BoxMesh_ghfpn")
+
+[node name="Plate" type="Label3D" parent="Room302/Night/Door/Hinge" unique_id=43863920]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.42, 1.62, -0.03)
+pixel_size = 0.002
+modulate = Color(0.7882353, 0.6627451, 0.41568628, 1)
+text = "302"
+font_size = 48
+
+[node name="NightOutside" type="MeshInstance3D" parent="Room302/Night" unique_id=700635004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, 6.2)
+material_override = SubResource("StandardMaterial3D_l233v")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_uv0vj")
+
+[node name="Sash" type="MeshInstance3D" parent="Room302/Night" unique_id=463027621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, 5.6)
+material_override = SubResource("ShaderMaterial_da8nk")
+mesh = SubResource("BoxMesh_kvo86")
+
+[node name="Sill" type="MeshInstance3D" parent="Room302/Night" unique_id=1673032852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.9, 5.52)
+material_override = SubResource("ShaderMaterial_qxk82")
+mesh = SubResource("BoxMesh_jigcj")
+
+[node name="StreetGlow" type="OmniLight3D" parent="Room302/Night" unique_id=402928846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.7, 5.25)
+light_color = Color(0.56078434, 0.6509804, 0.78431374, 1)
+light_energy = 0.3
+omni_range = 6.0
+
+[node name="Washstand" type="Node3D" parent="Room302/Night" unique_id=1458912365]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.4, 0, 5.22)
-script = ExtResource("4_yu7qr")
+script = ExtResource("3_cu1qc")
 recipe = "washstand"
 params = {
 "depth": 0.54,
@@ -1948,61 +994,297 @@ params = {
 "width": 0.8
 }
 
-[node name="Chest" type="Node3D" parent="Room302/Furniture" unique_id=1871214340]
+[node name="Chest" type="Node3D" parent="Room302/Night" unique_id=1008036449]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.95, 0, 3)
-script = ExtResource("4_yu7qr")
+script = ExtResource("3_cu1qc")
 recipe = "foot_chest"
 
-[node name="NightOutside" type="MeshInstance3D" parent="Room302" unique_id=1552928196]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, 6.2)
-material_override = SubResource("StandardMaterial3D_v1xw5")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_wgcax")
-
-[node name="Sash" type="MeshInstance3D" parent="Room302" unique_id=510791456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 1.55, 5.6)
-material_override = SubResource("ShaderMaterial_k1m8f")
-mesh = SubResource("BoxMesh_oh20l")
-
-[node name="Sill" type="MeshInstance3D" parent="Room302" unique_id=547910092]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0.9, 5.52)
-material_override = SubResource("ShaderMaterial_1puyg")
-mesh = SubResource("BoxMesh_shhfr")
-
-[node name="MirrorSpot" type="Marker3D" parent="Room302" unique_id=527191468]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.5764705, 0, 3.578236)
-
-[node name="Rug" type="Node3D" parent="Room302" unique_id=748119753]
+[node name="Rug" type="Node3D" parent="Room302/Night" unique_id=543448580]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, 3)
-script = ExtResource("3_ubyii")
+script = ExtResource("14_o7shs")
 size = Vector2(1.4, 2)
 
-[node name="SleepCam" type="Camera3D" parent="Room302" unique_id=458220275]
-transform = Transform3D(0.93495905, -0.26023144, -0.24110423, 0.24049379, 0.9645679, -0.108496785, 0.26079565, 0.04345598, 0.9644155, 3.85, 0.82, 2.75)
-fov = 60.0
-
-[node name="WakeSpot" type="Marker3D" parent="Room302" unique_id=1224619036]
-transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 2.4, 0, 1.7)
-
-[node name="NorthCorridor" type="Node3D" parent="." unique_id=22806699]
-
-[node name="Runner" type="Node3D" parent="NorthCorridor" unique_id=1084845881]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.5, 0, -1.1)
-script = ExtResource("3_ubyii")
-size = Vector2(1, 6.4)
-
-[node name="CorridorLamp" type="OmniLight3D" parent="NorthCorridor" unique_id=1327587264]
+[node name="CorridorLamp" type="OmniLight3D" parent="Room302/Night" unique_id=709313793]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.4, -1.1)
 light_color = Color(0.84705883, 0.7607843, 0.6039216, 1)
 light_energy = 0.7
 omni_range = 4.5
 
-[node name="ArriveSpot" type="Marker3D" parent="NorthCorridor" unique_id=563204627]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.2, 0, -1.4)
+[node name="EnterPath" type="Node3D" parent="Room302/Night" unique_id=1316349624]
 
-[node name="ObservationDirector" type="Node" parent="." unique_id=1544399612]
-script = ExtResource("18_oa37w")
+[node name="Inside" type="Marker3D" parent="Room302/Night/EnterPath" unique_id=498053904]
+transform = Transform3D(-0.6797647, 0.17817736, -0.71145827, 0, 0.9700421, 0.24293698, 0.7334303, 0.16513999, -0.65940034, 0.95, 1.6, 0.9)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1053519992]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0, 7.2)
-script = ExtResource("19_rgl7h")
+[node name="Bedside" type="Marker3D" parent="Room302/Night/EnterPath" unique_id=711796382]
+transform = Transform3D(-0.55470026, 0.44049722, -0.7058823, 0, 0.848365, 0.5294118, 0.83205026, 0.29366484, -0.47058827, 2.4, 1.5, 2.2)
+
+[node name="Morning" type="Node3D" parent="Room302" unique_id=674068881]
+
+[node name="Floors" type="Node3D" parent="Room302/Morning" unique_id=1865473049]
+
+[node name="Floor_room302_morning" type="Node3D" parent="Room302/Morning/Floors" unique_id=265176081]
+script = ExtResource("6_ubyii")
+room_id = "room302_morning"
+polygon = PackedVector2Array(-0.6, 1, 4.4, 1, 4.4, 4.4, 5.6, 4.4, 5.6, 6.8, 0.8, 6.8)
+floor_thickness = 0.15
+show_grid = false
+floor_material = SubResource("ShaderMaterial_ul5nu")
+
+[node name="Ceilings" type="Node3D" parent="Room302/Morning" unique_id=1904219723]
+
+[node name="Ceiling_room302_morning" type="CSGPolygon3D" parent="Room302/Morning/Ceilings" unique_id=1456126190]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 3.4, 0)
+use_collision = true
+polygon = PackedVector2Array(-0.6, 1, 4.4, 1, 4.4, 4.4, 5.6, 4.4, 5.6, 6.8, 0.8, 6.8)
+depth = 0.16
+material = SubResource("ShaderMaterial_qlc7q")
+
+[node name="Walls" type="Node3D" parent="Room302/Morning" unique_id=1604173937]
+
+[node name="N_302_Morning" type="Node3D" parent="Room302/Morning/Walls" unique_id=1452568792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 1)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(5, 0, 0)
+wall_height = 3.4
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_6im68")
+openings = Array[Dictionary]([{
+"bottom": 2.2000000923871994,
+"from": 1.490000069141388,
+"to": 2.1100000739097595,
+"top": 2.6200000792741776
+}])
+
+[node name="E_302_Morning" type="Node3D" parent="Room302/Morning/Walls" unique_id=1443170305]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 1)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(0, 0, 3.5)
+wall_height = 3.4
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_6im68")
+
+[node name="Step_302_Morning" type="Node3D" parent="Room302/Morning/Walls" unique_id=1611208350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, 4.4)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(1.25, 0, 0)
+wall_height = 3.4
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_6im68")
+
+[node name="Alcove_302_Morning" type="Node3D" parent="Room302/Morning/Walls" unique_id=377884140]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 4.4)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(0, 0, 2.5)
+wall_height = 3.4
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_6im68")
+
+[node name="S_302_Morning" type="Node3D" parent="Room302/Morning/Walls" unique_id=176033714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, 6.8)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(-4.75, 0, 0)
+wall_height = 3.4
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_6im68")
+openings = Array[Dictionary]([{
+"bottom": 0.9,
+"from": 1.9499999046325684,
+"to": 3.2499999046325683,
+"top": 2.4
+}])
+
+[node name="W_302_Morning" type="Node3D" parent="Room302/Morning/Walls" unique_id=2096909415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0, 6.8)
+script = ExtResource("13_8rbcl")
+end_point = Vector3(-1.5, 0, -5.75)
+wall_height = 3.4
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_6im68")
+
+[node name="Vent" type="Node3D" parent="Room302/Morning" unique_id=175548516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.41, 1)
+
+[node name="FrameTop" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1611433480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22999999, 0.11)
+material_override = SubResource("StandardMaterial3D_808jk")
+mesh = SubResource("BoxMesh_j6ekc")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=91838757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22999999, 0.11)
+material_override = SubResource("StandardMaterial3D_808jk")
+mesh = SubResource("BoxMesh_2ih8b")
+
+[node name="FrameL" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=807881465]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 0, 0.11)
+material_override = SubResource("StandardMaterial3D_808jk")
+mesh = SubResource("BoxMesh_ppyie")
+
+[node name="FrameR" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1603252742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0, 0.11)
+material_override = SubResource("StandardMaterial3D_808jk")
+mesh = SubResource("BoxMesh_al0wk")
+
+[node name="Slat0" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1307048640]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, -0.14999999, 0.1)
+material_override = SubResource("StandardMaterial3D_808jk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_g4vje")
+
+[node name="Slat1" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1931057879]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, -0.074999996, 0.1)
+material_override = SubResource("StandardMaterial3D_808jk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_c77jt")
+
+[node name="Slat2" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1956717731]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 6.556511e-09, 0.1)
+material_override = SubResource("StandardMaterial3D_808jk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_huq65")
+
+[node name="Slat3" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1995048526]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 0.075, 0.1)
+material_override = SubResource("StandardMaterial3D_808jk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4yqr0")
+
+[node name="Slat4" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1464511952]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 0.15, 0.1)
+material_override = SubResource("StandardMaterial3D_808jk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_iji6t")
+
+[node name="DuctTop" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=691947636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -1)
+material_override = SubResource("StandardMaterial3D_sqoqy")
+mesh = SubResource("BoxMesh_nx4d0")
+
+[node name="DuctBottom" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1504721657]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, -1)
+material_override = SubResource("StandardMaterial3D_sqoqy")
+mesh = SubResource("BoxMesh_njah3")
+
+[node name="DuctL" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=2104949333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0, -1)
+material_override = SubResource("StandardMaterial3D_sqoqy")
+mesh = SubResource("BoxMesh_nolij")
+
+[node name="DuctR" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=1193995331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0, -1)
+material_override = SubResource("StandardMaterial3D_sqoqy")
+mesh = SubResource("BoxMesh_lucoq")
+
+[node name="DuctEnd" type="MeshInstance3D" parent="Room302/Morning/Vent" unique_id=247002420]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+material_override = SubResource("StandardMaterial3D_rm0ad")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n7jl1")
+
+[node name="Interactable" type="Node3D" parent="Room302/Morning/Vent" unique_id=1055040568]
+script = ExtResource("5_bxdsr")
+interactable_id = "vent"
+title_zh = "通风口"
+title_en = "Vent"
+verb_zh = "爬上去看看"
+verb_en = "Climb up and look"
+action_id = "climb_vent"
+unlock_flag = "vent_noticed"
+anchor_offset = Vector3(0, 0, 0.2)
+dist_selected = 2.4
+dist_activatable = 3.2
+dist_potential = 4.5
+
+[node name="DayOutside" type="MeshInstance3D" parent="Room302/Morning" unique_id=1526766624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.65, 7.5)
+material_override = SubResource("StandardMaterial3D_wkqjs")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8hokd")
+
+[node name="Sash" type="MeshInstance3D" parent="Room302/Morning" unique_id=1246755244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.65, 6.8)
+material_override = SubResource("ShaderMaterial_dvxif")
+mesh = SubResource("BoxMesh_kwcb5")
+
+[node name="Sill" type="MeshInstance3D" parent="Room302/Morning" unique_id=469167684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.9, 6.72)
+material_override = SubResource("ShaderMaterial_hq1qr")
+mesh = SubResource("BoxMesh_buos7")
+
+[node name="MorningSun" type="SpotLight3D" parent="Room302/Morning" unique_id=1234805326]
+transform = Transform3D(0.95072985, -0.17824674, 0.253655, 0, 0.8181876, 0.57495135, -0.31002057, -0.5466234, 0.77787536, 3.9, 3.4, 8.8)
+light_color = Color(1, 0.94509804, 0.8627451, 1)
+light_energy = 10.0
+shadow_enabled = true
+spot_range = 12.0
+spot_angle = 28.0
+
+[node name="WindowBounce" type="OmniLight3D" parent="Room302/Morning" unique_id=1994131059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.8, 6.3)
+light_color = Color(0.8745098, 0.9019608, 0.9411765, 1)
+light_energy = 1.2
+omni_range = 9.0
+
+[node name="Washstand" type="Node3D" parent="Room302/Morning" unique_id=420467392]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5, 0, 6.42)
+script = ExtResource("3_cu1qc")
+recipe = "washstand"
+params = {
+"depth": 0.54,
+"height": 0.84,
+"width": 0.8
+}
+
+[node name="Chest" type="Node3D" parent="Room302/Morning" unique_id=1012437796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 1.45)
+script = ExtResource("3_cu1qc")
+recipe = "foot_chest"
+
+[node name="Rug" type="Node3D" parent="Room302/Morning" unique_id=1474835260]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.4, 0, 4.6)
+script = ExtResource("14_o7shs")
+size = Vector2(1.4, 2)
+
+[node name="Lap" type="Node3D" parent="Room302/Morning" unique_id=1881597801]
+
+[node name="VentWall" type="Marker3D" parent="Room302/Morning/Lap" unique_id=1213379026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1.7)
+
+[node name="WestWall" type="Marker3D" parent="Room302/Morning/Lap" unique_id=481490314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0, 4.2)
+
+[node name="Window" type="Marker3D" parent="Room302/Morning/Lap" unique_id=243428074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.1)
+
+[node name="Alcove" type="Marker3D" parent="Room302/Morning/Lap" unique_id=1222511347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5.6)
+
+[node name="WakeLook" type="Marker3D" parent="Room302/Morning" unique_id=1087564066]
+transform = Transform3D(0.5057195, 0.03845731, 0.86184037, 0, 0.9990059, -0.044577956, -0.86269796, 0.02254394, 0.5052168, 3.8, 0.95, 2.7)
+
+[node name="VentCam" type="Camera3D" parent="Room302/Morning" unique_id=1440695351]
+transform = Transform3D(0.91914505, 0.1387705, 0.36866668, 0, 0.935894, -0.35228163, -0.39391923, 0.3237979, 0.8602224, 2.1, 1.55, 3.1)
+fov = 58.0
+
+[node name="VentInside" type="Marker3D" parent="Room302/Morning" unique_id=1555622308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.41, 0.6)
+
+[node name="EnterCam" type="Camera3D" parent="Room302" unique_id=275734134]
+transform = Transform3D(-1, 0, 0, 0, 0.9965458, 0.083045505, 0, 0.083045505, -0.9965458, 0.9, 1.6, -1.6)
+fov = 62.0
+
+[node name="SleepCam" type="Camera3D" parent="Room302" unique_id=1500400901]
+transform = Transform3D(0.93495905, -0.26023144, -0.24110423, 0.24049379, 0.9645679, -0.108496785, 0.26079565, 0.04345598, 0.9644155, 3.85, 0.82, 2.75)
+fov = 60.0
+
+[node name="ObservationDirector" type="Node" parent="." unique_id=600713547]
+script = ExtResource("15_f7ssq")
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1352548226]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 2.4, 0, 1.7)
+script = ExtResource("16_ka55q")

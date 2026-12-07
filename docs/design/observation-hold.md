@@ -1,6 +1,6 @@
 # 观测锚定（Observation Hold）· 机制与两个白模
 
-> 代码：`world/observation/`（场景构件）、`gameplay/observation/`（判定与闭眼）。白模：`levels/sandbox/observation_testbed.tscn`（机制试验屋）、`levels/sandbox/room302_opening.tscn`（302 开局剧情）。
+> 代码：`world/observation/`（场景构件）、`gameplay/observation/`（判定与闭眼）。白模：`levels/sandbox/observation_testbed.tscn`（机制试验屋）、`levels/sandbox/room302_opening.tscn`（302 开局剧情，开头的平面动画在 `Room302OpeningFilm.gd`）。
 
 ## 1. 一句话
 
@@ -44,10 +44,10 @@
 | 不变量 | 做法 | 验证 |
 |---|---|---|
 | 钉不会用完 | 钉只会待在插槽里或玩家手里，取下即可再用 | 两个 e2e 测试 |
-| 没有吸收态死局 | `ObservationStateGraph` 穷举「灯 × 钉 × 片区形态 × 口袋」的全部状态，用反向 BFS 确认每个状态都能到达目标、也能回到起点 | 试验屋 160 个状态，302 房 40 个状态，死局都是 0 |
+| 没有吸收态死局 | `ObservationStateGraph` 穷举「灯 × 钉 × 片区形态 × 口袋」的全部状态，用反向 BFS 确认每个状态都能到达目标、也能回到起点 | 试验屋 160 个状态，死局为 0 |
 | 物体守恒 | evict 机制 | 试验屋：手提箱被放到门边 |
 | 碰撞原子切换 | 同一时刻只有当前形态在场景树里（网格、碰撞体、交互物一起进出），并且门口有人时不切换 | 试验屋 |
-| UI 打开即冻结 | `set_suspended(reason)`：F2 蓝图、读半张须知、剧情段都会冻结判定，冻结期间也不能操作 | 两个测试 |
+| UI 打开即冻结 | `set_suspended(reason)`：F2 蓝图等界面都会冻结判定，冻结期间也不能操作 | 两个测试 |
 | 可局部复位 | `capture()` / `restore()`；试验屋里有复位铃 | 试验屋 |
 
 ## 6. 工程约定
@@ -72,17 +72,26 @@
 
 ## 8. 302 开局剧情白模 `room302_opening.tscn`
 
-| 幕 | 画面 | 台词（英文为测试基准） |
+开局全程自动播放，玩家从醒来后才接手。房间的变形由剧情直接演出，不交给观测判定（场景里没有片区），闭眼与床头灯仍走 `ObservationDirector`。
+
+| 段 | 形式 | 内容 | 台词（英文为测试基准） |
+|---|---|---|---|
+| 1 平面动画 | 2D，代码绘制，约 22 s，Esc / Enter / 空格跳过 | 暴风雪里走到酒店门口进门 → 在前台登记 → 前台递来纸条 → 撕下一半，在烛火上点着，再用它点烟 | 无 |
+| 2 进房 | 实时演算 | 走廊里看着 302 的门 → 门向里推开 → 走到床边躺下 → 关床头灯 → 闭眼 | 内心："Can't be bothered with the shoes." |
+| 3 夜里 | 闭眼，黑屏 | 房外传来结构重构声（creak / thud / 门链落地，约 7.6 s，空间化），其间整间屋换成早晨的形状，最后一声 latch | 无 |
+| 4 早晨 | 实时演算 → 玩家接手 | 睁眼，镜头从床上转向原来门的位置：房间变了形，门没了 | "...This isn't the room I fell asleep in." / "Where's the door?" |
+| 5 通风口 | 玩家走动 | 绕房间走一圈（四个点）→ 镜头抬向北墙顶部的通风口 → 按 E 爬上去 → 黑场，「未完待续」 | "A draught. From up there." / "The vent... it's big enough to crawl into." / "Let's have a look up there." |
+
+**两套房型**（`Room302/Night` 与 `Room302/Morning`，床、床头柜、床头灯放在 `Room302/Shared`，两套共用）：
+
+| | 夜里 | 早晨 |
 |---|---|---|
-| 1 前台 | 第一人称看柜台：经理白模、钥匙格、三联蜡烛。须知被撕成两半，一半送到烛火上点了烟，烟头亮起 | 前台："Three-oh-two. Third floor, end of the hall." / "House rules. Read them before you turn in." / "...That was the last copy." — 内心："Half is plenty." |
-| 2 302 | 跳过上楼。躺着的视角（14° 侧倾）→ 关掉床头灯 → 屋里一片昏暗，镜头 3 s 缓推到床头灯上 → 眼睑合上 | 内心："Can't be bothered with the shoes." |
-| 2 闭眼 | 门没有任何东西稳住：creak → thud + 门链落地 → latch | — |
-| 3 醒来 | 门的位置变成补过的墙，衣钩、门垫、门链留在墙脚 | "Something fell. Over by the door." / 看到墙时："I came in through there." / 门链、衣钩各有一句 |
-| 4 破局 | 可以开灯（灯会把墙稳住）、照洗手台上方的镜子（看到身后）、从窗框拔出木楔或从烟灰缸拿铜元；关灯后闭眼，门回来；把钉压在门槛上，开门出去，进入 north_corridor | "Back. As if it never left." / 没钉就出门："Not yet. The slip said something about the threshold." / "Three-oh-two. Still a door." |
+| 平面 | 4.4 × 5.6 m 矩形，层高 2.7 m | 六边形：北墙内收到 z 1.0，西墙斜置，东南多出一个凹室，层高 3.4 m |
+| 门 | 北墙 x 0.9，门外有一段走廊 | 无 |
+| 窗 | 南墙 x 3.3，夜色与街灯微光 | 南墙 x 3.0，晨光从窗外射入 |
+| 其他 | 洗手台在南墙，木箱在床尾 | 洗手台在凹室，木箱在通风口下；北墙顶部 2.2–2.62 m 处有通风口，后接 2 m 风道 |
 
-**半张须知**：右半张烧掉了，每条规则都缺了结尾。例如 "1. While you are awake, keep a lamp l"、"4. Before you go out, set a coin or a wedge under the thr"。剩下的半句正好是解谜线索。
-
-**说话人标签**：只用了职务名「前台」，没有在人物报出姓名之前写名字。
+夜里那套在重构中途释放，早晨那套此时显示；环境光同时调亮。
 
 ## 9. 运行
 

@@ -3,16 +3,12 @@ extends SceneTree
 ## Room302OpeningLevel.gd; the lobby and the blizzard are the flat film, Room302OpeningFilm.gd).
 ##   Godot --headless --path . -s levels/sandbox/build_room302_opening.gd
 ##
-## Plan (x → east, z → south; walls 0.2 m on the lines). Three groups under Room302:
-##   Shared   what he wakes up with: the bed (head on the east wall x 4.4), the bedside cabinet
-##            and its lamp, where he gets up (WakeSpot).
-##   Night    the room as he found it: x 0–4.4, z 0–5.6, 2.7 m, the door in the north wall at x 0.9
-##            (opens inward; the corridor stub outside is where the walk in starts), window in the
-##            south wall, washstand, chest, rug. Freed in the night.
-##   Morning  the room he wakes in: another shape — north wall pulled in to z 1.0 with no door, the
-##            west wall slanted, an alcove to the south-east, 3.4 m, the south window sealed shut.
-##            Only natural light enters through the high north-wall vent (VentCam looks up at it),
-##            with the chest beneath. Lap: the four points walked round before the vent is noticed.
+## Visual pipeline:
+##   - GouacheRoom.gdshader: 2D-style brush-modulated light cutting, directional gouache pigment
+##     clouding, vertical floor/ceiling AO grounding, hue-shifted cool shadows, and painterly walnut
+##     floorboards with grazing sheen streaks (compatible with both Forward+ and OpenGL3).
+##   - PainterlyLightShaft.gdshader: soft feathered louvered morning beam + drifting dust motes.
+##   - Minimalist dark baseboards & soft radial furniture contact-shadow mats for solid grounding.
 
 const OUT := "res://levels/sandbox/room302_opening.tscn"
 const Kit := preload("res://levels/sandbox/ObservationBuildKit.gd")
@@ -21,6 +17,8 @@ const LevelScript := preload("res://levels/sandbox/Room302OpeningLevel.gd")
 const Player := preload("res://gameplay/player/ShoulderPlayer3D.gd")
 const Director := preload("res://gameplay/observation/ObservationDirector.gd")
 const Rug := preload("res://world/hall/props/HallRug3D.gd")
+const GOUACHE_SHADER := preload("res://framework/rendering/surfaces/GouacheRoom.gdshader")
+const SHAFT_SHADER := preload("res://framework/rendering/surfaces/PainterlyLightShaft.gdshader")
 
 const ROOM := Vector2(4.4, 5.6)
 const H := 2.7
@@ -61,7 +59,7 @@ func build() -> void:
 	we.background_color = Color("070a10")
 	we.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	we.ambient_light_color = Color("18202e")
-	we.ambient_light_energy = 0.14
+	we.ambient_light_energy = 0.16
 	we.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.environment = we
 	kit.put(scene.get_node("Level"), env, "WorldEnvironment")
@@ -82,13 +80,98 @@ func build() -> void:
 	err = ResourceSaver.save(packed, OUT)
 	print("saved %s (%d nodes): %s" % [OUT, scene.find_children("*", "", true, false).size(), error_string(err)])
 
-## Smooth matte gouache material (no brick/plaster relief patterns).
+## Smooth matte material for small props/trim.
 static func _matte(color: String, roughness := 0.92) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(color)
 	m.roughness = roughness
 	m.metallic = 0.0
 	return m
+
+## Painterly 2D-light-cutting gouache plaster wall/ceiling material (no wallpaper pattern).
+static func _gouache_wall(base_hex: String, light_hex: String, dark_hex: String, shadow_hex: String, room_h: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GOUACHE_SHADER
+	m.set_shader_parameter("base_color", Color(base_hex))
+	m.set_shader_parameter("stroke_light_tint", Color(light_hex))
+	m.set_shader_parameter("stroke_dark_tint", Color(dark_hex))
+	m.set_shader_parameter("shadow_tint", Color(shadow_hex))
+	m.set_shader_parameter("brush_scale", 1.65)
+	m.set_shader_parameter("brush_contrast", 0.14)
+	m.set_shader_parameter("grain_strength", 0.042)
+	m.set_shader_parameter("room_height", room_h)
+	m.set_shader_parameter("floor_ao_height", 0.55)
+	m.set_shader_parameter("ceiling_ao_height", 0.65)
+	m.set_shader_parameter("vertical_ao_strength", 0.30)
+	m.set_shader_parameter("light_cut_low", 0.12)
+	m.set_shader_parameter("light_cut_high", 0.54)
+	m.set_shader_parameter("light_cut_feather", 0.055)
+	m.set_shader_parameter("brush_cut_breakup", 0.085)
+	m.set_shader_parameter("shadow_floor", 0.16)
+	m.set_shader_parameter("is_wood_floor", false)
+	m.set_shader_parameter("base_roughness", 0.92)
+	return m
+
+## Painterly dark walnut floorboards with plank seams & grazing sheen streaks.
+static func _gouache_floor(base_hex: String, light_hex: String, dark_hex: String, shadow_hex: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = GOUACHE_SHADER
+	m.set_shader_parameter("base_color", Color(base_hex))
+	m.set_shader_parameter("stroke_light_tint", Color(light_hex))
+	m.set_shader_parameter("stroke_dark_tint", Color(dark_hex))
+	m.set_shader_parameter("shadow_tint", Color(shadow_hex))
+	m.set_shader_parameter("brush_scale", 3.0)
+	m.set_shader_parameter("brush_contrast", 0.20)
+	m.set_shader_parameter("grain_strength", 0.05)
+	m.set_shader_parameter("vertical_ao_strength", 0.0)
+	m.set_shader_parameter("light_cut_low", 0.10)
+	m.set_shader_parameter("light_cut_high", 0.50)
+	m.set_shader_parameter("light_cut_feather", 0.06)
+	m.set_shader_parameter("brush_cut_breakup", 0.10)
+	m.set_shader_parameter("shadow_floor", 0.15)
+	m.set_shader_parameter("is_wood_floor", true)
+	m.set_shader_parameter("plank_width", 0.18)
+	m.set_shader_parameter("floor_sheen", 0.28)
+	m.set_shader_parameter("base_roughness", 0.62)
+	return m
+
+## Soft radial contact shadow mat beneath furniture (no collision, grounds props to floorboards).
+func _contact_shadow(g: Node3D, node_name: String, center_xz: Vector3, size_xz: Vector2, alpha := 0.52) -> void:
+	var mi := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = size_xz
+	quad.orientation = PlaneMesh.FACE_Y
+	mi.mesh = quad
+	var mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode blend_mix, depth_draw_never, cull_disabled, unshaded, fog_disabled;
+uniform float max_alpha = 0.52;
+void fragment() {
+	vec2 d = (UV - 0.5) * 2.0;
+	float r = length(d * vec2(1.0, 1.0));
+	float a = (1.0 - smoothstep(0.25, 1.0, r)) * max_alpha;
+	ALBEDO = vec3(0.03, 0.04, 0.06);
+	ALPHA = a;
+}
+"""
+	mat.shader = sh
+	mat.set_shader_parameter("max_alpha", alpha)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	kit.put(g, mi, node_name, Vector3(center_xz.x, 0.005, center_xz.z))
+
+## Minimalist dark wood baseboard trim along wall segments (grounds wall to floorboards).
+func _baseboard_segment(g: Node3D, node_name: String, a: Vector2, b: Vector2, trim_mat: Material) -> void:
+	var d := b - a
+	var length := d.length()
+	if length < 0.08:
+		return
+	var mid := (a + b) * 0.5
+	var inward := Vector2(-d.y, d.x).normalized() * 0.105
+	var pos := Vector3(mid.x + inward.x, 0.055, mid.y + inward.y)
+	var box := kit.mesh_box(g, node_name, Vector3(length, 0.11, 0.025), pos, trim_mat, false)
+	box.rotation.y = -atan2(d.y, d.x)
 
 ## A marker whose -Z looks from `from` at `at` (a camera pose to move to).
 func _pose(parent: Node, node_name: String, from: Vector3, at: Vector3) -> Node3D:
@@ -100,9 +183,11 @@ func _pose(parent: Node, node_name: String, from: Vector3, at: Vector3) -> Node3
 
 func _shared(g: Node3D) -> void:
 	kit.furniture(g, "Bed", "bed", Vector3(3.3, 0, 3.0), -PI * 0.5, {"width": 1.15, "length": 2.15, "height": 0.52}, "", Vector2(2.15, 1.15))
+	_contact_shadow(g, "BedShadow", Vector3(3.3, 0, 3.0), Vector2(2.45, 1.45), 0.58)
 	kit.furniture(g, "BedsideCabinet", "bedside_cabinet", CABINET, -PI * 0.5, {"width": 0.6, "depth": 0.48, "height": 0.58})
+	_contact_shadow(g, "CabinetShadow", CABINET, Vector2(0.76, 0.84), 0.52)
 	var lamp: Node3D = kit.switch_lamp(g, "bedside_lamp", LAMP, ["床头灯", "Bedside lamp"],
-		{"hold": 3.9, "glow": 8.0, "energy": 2.1, "range": 6.5, "bulb": 0.04, "color": "ffb866", "shade": Vector3(0.26, 0.16, 0.26), "shade_y": 0.04, "shade_lit": "f2c27b"})
+		{"hold": 3.9, "glow": 8.0, "energy": 2.35, "range": 6.8, "bulb": 0.04, "color": "ffb663", "shade": Vector3(0.26, 0.16, 0.26), "shade_y": 0.04, "shade_lit": "f5c67e"})
 	kit.mesh_box(lamp, "Base", Vector3(0.14, 0.03, 0.14), Vector3(0, -0.335, 0), _matte("5c4730", 0.72))
 	kit.mesh_box(lamp, "Stem", Vector3(0.025, 0.3, 0.025), Vector3(0, -0.18, 0), _matte("7d6640", 0.68))
 	kit.mesh_box(g, "Ashtray", Vector3(0.1, 0.018, 0.1), CABINET + Vector3(-0.1, 0.589, -0.16), _matte("464a52", 0.78))
@@ -112,45 +197,54 @@ func _shared(g: Node3D) -> void:
 
 func _night(g: Node3D) -> void:
 	kit.height = H
-	var wall_mat: Material = _matte("3e4652", 0.92)
-	var floor_mat: Material = _matte("281e18", 0.78)
-	var ceil_mat: Material = _matte("343b46", 0.95)
+	var wall_mat := _gouache_wall("444e5c", "525d6d", "363f4c", "243044", H)
+	var floor_mat := _gouache_floor("34261e", "423127", "261b15", "202838")
+	var ceil_mat := _gouache_wall("323945", "3c4452", "252b36", "121722", H)
+	var trim_mat := _matte("1f1916", 0.80)
 	kit.floor_room("room302_night", 0, 0, ROOM.x, ROOM.y, floor_mat, ceil_mat, g)
 	kit.wall("N_302", Vector2(0, 0), Vector2(ROOM.x, 0), wall_mat, [[DOOR_X, DOOR_W + 0.1, 0.0, DOOR_H + 0.05]], -1.0, g)
 	kit.wall("S_302", Vector2(0, ROOM.y), Vector2(ROOM.x, ROOM.y), wall_mat, [[WINDOW_X, 1.1, 0.9, 2.2]], -1.0, g)
 	kit.wall("W_302", Vector2(0, 0), Vector2(0, ROOM.y), wall_mat, [], -1.0, g)
 	kit.wall("E_302", Vector2(ROOM.x, 0), Vector2(ROOM.x, ROOM.y), wall_mat, [], -1.0, g)
+	# Minimalist baseboards around room interior (split on north wall for doorway)
+	_baseboard_segment(g, "BaseN_R", Vector2(DOOR_X + 0.55, 0), Vector2(ROOM.x, 0), trim_mat)
+	_baseboard_segment(g, "BaseE", Vector2(ROOM.x, 0), Vector2(ROOM.x, ROOM.y), trim_mat)
+	_baseboard_segment(g, "BaseS", Vector2(ROOM.x, ROOM.y), Vector2(0, ROOM.y), trim_mat)
+	_baseboard_segment(g, "BaseW", Vector2(0, ROOM.y), Vector2(0, 0), trim_mat)
 	_door(g)
-	# The window: rainy night outside, soft cool-blue streetlamp glow.
+	# The window: night, cool rainy-street blue glow.
 	var sky := StandardMaterial3D.new()
 	sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sky.albedo_color = Color("161e2b")
+	sky.albedo_color = Color("182436")
 	kit.mesh_box(g, "NightOutside", Vector3(1.6, 1.8, 0.02), Vector3(WINDOW_X, 1.55, ROOM.y + 0.6), sky, false)
-	var trim_mat: Material = _matte("34373e", 0.8)
-	kit.mesh_box(g, "Sash", Vector3(1.1, 0.05, 0.08), Vector3(WINDOW_X, 1.55, ROOM.y), trim_mat)
-	kit.mesh_box(g, "Sill", Vector3(1.2, 0.04, 0.26), Vector3(WINDOW_X, 0.9, ROOM.y - 0.08), trim_mat)
+	kit.mesh_box(g, "Sash", Vector3(1.1, 0.05, 0.08), Vector3(WINDOW_X, 1.55, ROOM.y), _matte("2c323c", 0.72))
+	kit.mesh_box(g, "Sill", Vector3(1.2, 0.04, 0.26), Vector3(WINDOW_X, 0.9, ROOM.y - 0.08), _matte("2c323c", 0.72))
 	var glow := OmniLight3D.new()
-	glow.light_color = Color("6888b8")
-	glow.light_energy = 0.35
-	glow.omni_range = 6.0
+	glow.light_color = Color("6b8ec2")
+	glow.light_energy = 0.55
+	glow.omni_range = 6.5
 	glow.shadow_enabled = false
 	kit.put(g, glow, "StreetGlow", Vector3(WINDOW_X, 1.7, ROOM.y - 0.35))
 	kit.furniture(g, "Washstand", "washstand", Vector3(1.4, 0, 5.22), PI, {"width": 0.8, "depth": 0.54, "height": 0.84})
+	_contact_shadow(g, "WashShadow", Vector3(1.4, 0, 5.22), Vector2(1.05, 0.78), 0.48)
 	kit.furniture(g, "Chest", "foot_chest", Vector3(1.95, 0, 3.0), -PI * 0.5)
+	_contact_shadow(g, "ChestShadow", Vector3(1.95, 0, 3.0), Vector2(0.85, 1.15), 0.50)
 	var rug := Rug.new()
 	rug.size = Vector2(1.4, 2.0)
 	rug.material_key = "runner"
 	kit.put(g, rug, "Rug", Vector3(1.6, 0, 3.0))
 	# The corridor stub outside the door, where the walk in starts.
-	kit.floor_room("corridor_night", -1.0, -2.2, 6.0, 0.0, _matte("221914", 0.78), _matte("2c323d", 0.95), g)
-	var cwall: Material = _matte("303742", 0.92)
-	kit.wall("N_Corridor", Vector2(-1.0, -2.2), Vector2(6.0, -2.2), cwall, [], -1.0, g)
-	kit.wall("W_Corridor", Vector2(-1.0, -2.2), Vector2(-1.0, 0), cwall, [], -1.0, g)
-	kit.wall("E_Corridor", Vector2(6.0, -2.2), Vector2(6.0, 0), cwall, [], -1.0, g)
+	var cwall_mat := _gouache_wall("343d4a", "424c5c", "252c38", "101520", H)
+	var cfloor_mat := _gouache_floor("241b15", "30241c", "18120e", "0d111a")
+	var cceil_mat := _gouache_wall("282f3a", "323a46", "1d232d", "0e121b", H)
+	kit.floor_room("corridor_night", -1.0, -2.2, 6.0, 0.0, cfloor_mat, cceil_mat, g)
+	kit.wall("N_Corridor", Vector2(-1.0, -2.2), Vector2(6.0, -2.2), cwall_mat, [], -1.0, g)
+	kit.wall("W_Corridor", Vector2(-1.0, -2.2), Vector2(-1.0, 0), cwall_mat, [], -1.0, g)
+	kit.wall("E_Corridor", Vector2(6.0, -2.2), Vector2(6.0, 0), cwall_mat, [], -1.0, g)
 	var bulb := OmniLight3D.new()
 	bulb.light_color = Color("d8a25e")
-	bulb.light_energy = 0.55
-	bulb.omni_range = 4.5
+	bulb.light_energy = 0.65
+	bulb.omni_range = 4.8
 	bulb.shadow_enabled = false
 	kit.put(g, bulb, "CorridorLamp", Vector3(2.0, 2.4, -1.1))
 	# The walk in: just inside the door, then beside the bed.
@@ -158,11 +252,11 @@ func _night(g: Node3D) -> void:
 	_pose(path, "Inside", Vector3(DOOR_X + 0.05, 1.6, 0.9), Vector3(3.0, 0.9, 2.8))
 	_pose(path, "Bedside", Vector3(2.4, 1.5, 2.2), Vector3(3.6, 0.6, 3.0))
 
-## The door of 302: cool dark-gray wood frame, leaf on its hinge (closed; the story swings it in), number plate.
+## The door of 302: frame, a leaf on its hinge (closed; the story swings it in), the number.
 func _door(g: Node3D) -> void:
 	var door := kit.put(g, Node3D.new(), "Door", Vector3(DOOR_X, 0, 0)) as Node3D
-	var wood: Material = _matte("36312f", 0.76)
-	var jamb: Material = _matte("30343c", 0.8)
+	var wood := _matte("36312f", 0.78)
+	var jamb := _matte("2a2f38", 0.82)
 	kit.mesh_box(door, "JambL", Vector3(0.08, DOOR_H, 0.26), Vector3(-DOOR_W / 2 - 0.02, DOOR_H / 2, 0), jamb)
 	kit.mesh_box(door, "JambR", Vector3(0.08, DOOR_H, 0.26), Vector3(DOOR_W / 2 + 0.02, DOOR_H / 2, 0), jamb)
 	kit.mesh_box(door, "Lintel", Vector3(DOOR_W + 0.12, 0.1, 0.26), Vector3(0, DOOR_H + 0.03, 0), jamb)
@@ -180,9 +274,10 @@ func _door(g: Node3D) -> void:
 
 func _morning(g: Node3D) -> void:
 	kit.height = MH
-	var wall_mat: Material = _matte("5a6472", 0.92)
-	var floor_mat: Material = _matte("281e18", 0.78)
-	var ceil_mat: Material = _matte("343b46", 0.95)
+	var wall_mat := _gouache_wall("586474", "657284", "4a5565", "2c3a50", MH)
+	var floor_mat := _gouache_floor("34261e", "443328", "261b15", "222c3e")
+	var ceil_mat := _gouache_wall("363f4c", "424c5c", "272e3a", "151c28", MH)
+	var trim_mat := _matte("221c18", 0.80)
 	var plan := PackedVector2Array(MORNING_PLAN)
 	kit.floor_poly("room302_morning", plan, floor_mat, ceil_mat, g)
 	var vent_along := VENT.x - plan[0].x
@@ -193,49 +288,57 @@ func _morning(g: Node3D) -> void:
 	var names := ["N", "E", "Step", "Alcove", "S", "W"]
 	for i in plan.size():
 		kit.wall(names[i] + "_302_Morning", plan[i], plan[(i + 1) % plan.size()], wall_mat, openings.get(i, []), -1.0, g)
+		_baseboard_segment(g, "MBase_" + names[i], plan[i], plan[(i + 1) % plan.size()], trim_mat)
 	_vent(g)
-	# Sole natural light source: morning light pouring diagonally downward from the high vent.
+	# Sole natural light source: soft wide morning beam pouring diagonally from the high vent.
 	var vent_light := SpotLight3D.new()
-	vent_light.light_color = Color("d8e8f8")
-	vent_light.light_energy = 8.5
-	vent_light.spot_range = 10.5
-	vent_light.spot_angle = 36.0
+	vent_light.light_color = Color("d6e6f8")
+	vent_light.light_energy = 7.8
+	vent_light.spot_range = 11.5
+	vent_light.spot_angle = 48.0
+	vent_light.spot_angle_attenuation = 2.6
+	vent_light.spot_attenuation = 1.65
 	vent_light.shadow_enabled = true
 	var light_pos := VENT + Vector3(0.0, -0.02, 0.16)
 	kit.put(g, vent_light, "VentMorningLight", light_pos)
-	vent_light.basis = Basis.looking_at(Vector3(VENT.x + 0.35, 0.0, 2.85) - light_pos, Vector3.UP)
+	vent_light.basis = Basis.looking_at(Vector3(VENT.x + 0.45, 0.0, 3.05) - light_pos, Vector3.UP)
 	var bounce := OmniLight3D.new()
-	bounce.light_color = Color("c8d8ea")
-	bounce.light_energy = 0.95
-	bounce.omni_range = 8.5
+	bounce.light_color = Color("b4c8df")
+	bounce.light_energy = 1.05
+	bounce.omni_range = 9.0
 	bounce.shadow_enabled = false
-	kit.put(g, bounce, "VentBounce", Vector3(VENT.x + 0.15, 1.75, 2.15))
-	# Faint translucent diagonal morning light shaft from the vent toward the chest & mid-room floor.
+	kit.put(g, bounce, "VentBounce", Vector3(VENT.x + 0.25, 1.85, 2.45))
+
+	# Feathered 2D-style volumetric morning light shaft (crossed quads, zero hard edges).
 	var shaft_start := VENT + Vector3(0.0, -0.02, 0.14)
-	var shaft_end := Vector3(VENT.x + 0.35, 0.25, 2.65)
+	var shaft_end := Vector3(VENT.x + 0.45, 0.08, 2.85)
 	var shaft_vec := shaft_end - shaft_start
-	var shaft_mat := StandardMaterial3D.new()
-	shaft_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	shaft_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	shaft_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	shaft_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	shaft_mat.albedo_color = Color(0.847, 0.910, 0.973, 0.07)
-	var shaft := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.88, shaft_vec.length())
-	shaft.mesh = quad
-	shaft.material_override = shaft_mat
-	shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shaft_mat := ShaderMaterial.new()
+	shaft_mat.shader = SHAFT_SHADER
+	shaft_mat.set_shader_parameter("beam_color", Color("c8dff5"))
+	shaft_mat.set_shader_parameter("opacity", 0.17)
+	shaft_mat.set_shader_parameter("streak_count", 5.0)
+	shaft_mat.set_shader_parameter("dust_strength", 0.42)
 	var shaft_mid := (shaft_start + shaft_end) * 0.5
-	kit.put(g, shaft, "VentLightShaft", shaft_mid)
 	var y_axis := shaft_vec.normalized()
-	var view_hint := (Vector3(3.0, 1.3, 2.8) - shaft_mid).normalized()
-	var x_axis := y_axis.cross(view_hint).normalized()
-	var z_axis := x_axis.cross(y_axis).normalized()
-	shaft.basis = Basis(x_axis, y_axis, z_axis)
+	for idx in 2:
+		var shaft := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(1.15, shaft_vec.length())
+		shaft.mesh = quad
+		shaft.material_override = shaft_mat
+		shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		kit.put(g, shaft, "VentLightShaft" if idx == 0 else "VentLightShaftB", shaft_mid)
+		var hint := Vector3(1, 0, 0) if idx == 0 else Vector3(0, 0, 1)
+		var x_axis := y_axis.cross(hint).normalized()
+		var z_axis := x_axis.cross(y_axis).normalized()
+		shaft.basis = Basis(x_axis, y_axis, z_axis)
+
 	# Moved too: the washstand into the alcove, the chest under the vent.
 	kit.furniture(g, "Washstand", "washstand", Vector3(5.0, 0, 6.42), PI, {"width": 0.8, "depth": 0.54, "height": 0.84})
+	_contact_shadow(g, "MWashShadow", Vector3(5.0, 0, 6.42), Vector2(1.05, 0.78), 0.48)
 	kit.furniture(g, "Chest", "foot_chest", Vector3(VENT.x, 0, 1.45))
+	_contact_shadow(g, "MChestShadow", Vector3(VENT.x, 0, 1.45), Vector2(1.15, 0.85), 0.54)
 	var rug := Rug.new()
 	rug.size = Vector2(1.4, 2.0)
 	rug.material_key = "runner"
@@ -277,7 +380,7 @@ func _vent(g: Node3D) -> void:
 	kit.mesh_box(vent, "DuctR", Vector3(0.02, h, length), Vector3(w / 2 + 0.01, 0, -length / 2), dark)
 	var morning_sky := StandardMaterial3D.new()
 	morning_sky.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	morning_sky.albedo_color = Color("c8daee")
+	morning_sky.albedo_color = Color("d8eafc")
 	kit.mesh_box(vent, "DuctEnd", Vector3(w, h, 0.02), Vector3(0, 0, -length), morning_sky, false)
 	kit.interactable(vent, "vent", "通风口", "Vent", "爬上去看看", "Climb up and look", "climb_vent",
 		Vector3(0, 0, 0.2), "Interactable", Vector3(2.4, 3.2, 4.5), "vent_noticed")

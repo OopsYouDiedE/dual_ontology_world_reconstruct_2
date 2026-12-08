@@ -34,23 +34,31 @@ const COLOR_PLAIN := Color("9aa3ad")
 	set(v):
 		zone = v
 		_redraw()
+		if Engine.is_editor_hint():
+			update_configuration_warnings()
 ## The room it leads to (empty for a seam: the linked port's zone is where it goes).
 @export var leads_to := "":
 	set(v):
 		leads_to = v
 		_redraw()
+		if Engine.is_editor_hint():
+			update_configuration_warnings()
 @export var one_way := false
 ## The way out the rules may never touch.
 @export var safe_exit := false:
 	set(v):
 		safe_exit = v
 		_redraw()
+		if Engine.is_editor_hint():
+			update_configuration_warnings()
 ## The other side of a seam (a PortalPort3D); empty = a plain doorway.
 @export var link := NodePath(""):
 	set(v):
 		link = v
 		_sync_group()
 		_redraw()
+		if Engine.is_editor_hint():
+			update_configuration_warnings()
 @export var opening := Vector2(1.2, 2.2):
 	set(v):
 		opening = v

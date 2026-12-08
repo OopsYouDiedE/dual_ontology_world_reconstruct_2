@@ -935,21 +935,21 @@ roughness = 0.8
 [sub_resource type="BoxMesh" id="BoxMesh_dn41y"]
 size = Vector3(1.2, 0.24, 0.018)
 
-[node name="QuantumRuleTestbed" type="Node3D" unique_id=81784969]
+[node name="QuantumRuleTestbed" type="Node3D" unique_id=1308740305]
 script = ExtResource("1_fxrg0")
 template_id = "quantum_rule_testbed"
 room_label = "Quantum Rule Testbed"
 lot_size = 16
 
-[node name="Level" type="Node3D" parent="." unique_id=616322470]
+[node name="Level" type="Node3D" parent="." unique_id=1780810944]
 script = ExtResource("2_apprp")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1596374030]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1390971678]
 environment = SubResource("Environment_8u2at")
 
-[node name="Floors" type="Node3D" parent="." unique_id=496225736]
+[node name="Floors" type="Node3D" parent="." unique_id=1975920409]
 
-[node name="Floor_foyer" type="Node3D" parent="Floors" unique_id=896869353]
+[node name="Floor_foyer" type="Node3D" parent="Floors" unique_id=1702821815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 4)
 script = ExtResource("3_aa17e")
 room_id = "foyer"
@@ -958,7 +958,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_pk1cx")
 
-[node name="Floor_gallery" type="Node3D" parent="Floors" unique_id=724536448]
+[node name="Floor_gallery" type="Node3D" parent="Floors" unique_id=1131039220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -1.5)
 script = ExtResource("3_aa17e")
 room_id = "gallery"
@@ -967,7 +967,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_pk1cx")
 
-[node name="Floor_stairwell" type="Node3D" parent="Floors" unique_id=132572846]
+[node name="Floor_stairwell" type="Node3D" parent="Floors" unique_id=1467113061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 1.2)
 script = ExtResource("3_aa17e")
 room_id = "stairwell"
@@ -976,7 +976,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_puhp0")
 
-[node name="Floor_annex" type="Node3D" parent="Floors" unique_id=1118180030]
+[node name="Floor_annex" type="Node3D" parent="Floors" unique_id=1325604366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 3.5)
 script = ExtResource("3_aa17e")
 room_id = "annex"
@@ -985,7 +985,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_puhp0")
 
-[node name="Floor_service_stair" type="Node3D" parent="Floors" unique_id=470007402]
+[node name="Floor_service_stair" type="Node3D" parent="Floors" unique_id=921297651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 6.25)
 script = ExtResource("3_aa17e")
 room_id = "service_stair"
@@ -994,41 +994,41 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_puhp0")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1148756936]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1761027648]
 
-[node name="Ceiling_foyer" type="CSGBox3D" parent="Ceilings" unique_id=432472668]
+[node name="Ceiling_foyer" type="CSGBox3D" parent="Ceilings" unique_id=1364807886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.08, 4)
 use_collision = true
 size = Vector3(9, 0.16, 8)
 material = SubResource("ShaderMaterial_67bq8")
 
-[node name="Ceiling_gallery" type="CSGBox3D" parent="Ceilings" unique_id=1892554392]
+[node name="Ceiling_gallery" type="CSGBox3D" parent="Ceilings" unique_id=150676052]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.08, -1.5)
 use_collision = true
 size = Vector3(2, 0.16, 3)
 material = SubResource("ShaderMaterial_67bq8")
 
-[node name="Ceiling_stairwell" type="CSGBox3D" parent="Ceilings" unique_id=1766158616]
+[node name="Ceiling_stairwell" type="CSGBox3D" parent="Ceilings" unique_id=1249471923]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 3.08, 1.2)
 use_collision = true
 size = Vector3(1.8, 0.16, 1.8)
 material = SubResource("ShaderMaterial_67bq8")
 
-[node name="Ceiling_annex" type="CSGBox3D" parent="Ceilings" unique_id=79609498]
+[node name="Ceiling_annex" type="CSGBox3D" parent="Ceilings" unique_id=719985460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.08, 3.5)
 use_collision = true
 size = Vector3(4, 0.16, 4)
 material = SubResource("ShaderMaterial_67bq8")
 
-[node name="Ceiling_service_stair" type="CSGBox3D" parent="Ceilings" unique_id=613253829]
+[node name="Ceiling_service_stair" type="CSGBox3D" parent="Ceilings" unique_id=2027226414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 3.08, 6.25)
 use_collision = true
 size = Vector3(1.6, 0.16, 1.5)
 material = SubResource("ShaderMaterial_67bq8")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1941123962]
+[node name="Walls" type="Node3D" parent="." unique_id=903807452]
 
-[node name="N_Foyer" type="Node3D" parent="Walls" unique_id=1289570097]
+[node name="N_Foyer" type="Node3D" parent="Walls" unique_id=814195125]
 script = ExtResource("10_nikcy")
 end_point = Vector3(9, 0, 0)
 wall_thickness = 0.2
@@ -1041,7 +1041,7 @@ openings = Array[Dictionary]([{
 "top": 2.15
 }])
 
-[node name="S_Foyer" type="Node3D" parent="Walls" unique_id=2029271001]
+[node name="S_Foyer" type="Node3D" parent="Walls" unique_id=1608063713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_nikcy")
 end_point = Vector3(9, 0, 0)
@@ -1049,7 +1049,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="W_Foyer" type="Node3D" parent="Walls" unique_id=175673382]
+[node name="W_Foyer" type="Node3D" parent="Walls" unique_id=40487315]
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 8)
 wall_thickness = 0.2
@@ -1062,7 +1062,7 @@ openings = Array[Dictionary]([{
 "top": 2.15
 }])
 
-[node name="E_Foyer" type="Node3D" parent="Walls" unique_id=1976508607]
+[node name="E_Foyer" type="Node3D" parent="Walls" unique_id=455752656]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 8)
@@ -1076,7 +1076,7 @@ openings = Array[Dictionary]([{
 "top": 2.15
 }])
 
-[node name="W_Gallery" type="Node3D" parent="Walls" unique_id=114081729]
+[node name="W_Gallery" type="Node3D" parent="Walls" unique_id=1658574154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -3)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 3)
@@ -1084,7 +1084,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="E_Gallery" type="Node3D" parent="Walls" unique_id=1119351645]
+[node name="E_Gallery" type="Node3D" parent="Walls" unique_id=868157780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -3)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 3)
@@ -1092,7 +1092,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="N_Gallery" type="Node3D" parent="Walls" unique_id=1983993229]
+[node name="N_Gallery" type="Node3D" parent="Walls" unique_id=1790775046]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -3)
 script = ExtResource("10_nikcy")
 end_point = Vector3(2, 0, 0)
@@ -1100,7 +1100,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="N_Stairwell" type="Node3D" parent="Walls" unique_id=1416848533]
+[node name="N_Stairwell" type="Node3D" parent="Walls" unique_id=699463395]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 0.3)
 script = ExtResource("10_nikcy")
 end_point = Vector3(1.75, 0, 0)
@@ -1108,7 +1108,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="S_Stairwell" type="Node3D" parent="Walls" unique_id=967267070]
+[node name="S_Stairwell" type="Node3D" parent="Walls" unique_id=1000463528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 2.1)
 script = ExtResource("10_nikcy")
 end_point = Vector3(1.75, 0, 0)
@@ -1116,7 +1116,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="W_Stairwell" type="Node3D" parent="Walls" unique_id=1086039759]
+[node name="W_Stairwell" type="Node3D" parent="Walls" unique_id=671038624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, 0.3)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 1.75)
@@ -1124,14 +1124,14 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="N_Annex" type="Node3D" parent="Walls" unique_id=1577750149]
+[node name="N_Annex" type="Node3D" parent="Walls" unique_id=1456226431]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 1.5)
 script = ExtResource("10_nikcy")
 wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="E_Annex" type="Node3D" parent="Walls" unique_id=1261240950]
+[node name="E_Annex" type="Node3D" parent="Walls" unique_id=2036974757]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 1.5)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 4)
@@ -1139,7 +1139,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="S_Annex" type="Node3D" parent="Walls" unique_id=328441887]
+[node name="S_Annex" type="Node3D" parent="Walls" unique_id=918551599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 5.5)
 script = ExtResource("10_nikcy")
 wall_thickness = 0.2
@@ -1152,7 +1152,7 @@ openings = Array[Dictionary]([{
 "top": 2.15
 }])
 
-[node name="W_Service" type="Node3D" parent="Walls" unique_id=2047769922]
+[node name="W_Service" type="Node3D" parent="Walls" unique_id=1594590334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 5.5)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 1.5)
@@ -1160,7 +1160,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="E_Service" type="Node3D" parent="Walls" unique_id=343420556]
+[node name="E_Service" type="Node3D" parent="Walls" unique_id=1307852010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 0, 5.5)
 script = ExtResource("10_nikcy")
 end_point = Vector3(0, 0, 1.5)
@@ -1168,7 +1168,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="S_Service" type="Node3D" parent="Walls" unique_id=696558098]
+[node name="S_Service" type="Node3D" parent="Walls" unique_id=1436304904]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.2, 0, 7)
 script = ExtResource("10_nikcy")
 end_point = Vector3(1.5, 0, 0)
@@ -1176,121 +1176,121 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vit6j")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1787688920]
+[node name="Shell" type="Node3D" parent="." unique_id=1977244277]
 
-[node name="StairStep0" type="StaticBody3D" parent="Shell" unique_id=54758975]
+[node name="StairStep0" type="StaticBody3D" parent="Shell" unique_id=1251281124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 0.085, 1.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep0" unique_id=1253769121]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep0" unique_id=1306388039]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_jerl7")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep0" unique_id=397573684]
+[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep0" unique_id=65053551]
 shape = SubResource("BoxShape3D_d108h")
 
-[node name="ServiceStep0" type="StaticBody3D" parent="Shell" unique_id=310469458]
+[node name="ServiceStep0" type="StaticBody3D" parent="Shell" unique_id=1336269359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.085, 5.95)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep0" unique_id=182084448]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep0" unique_id=673259017]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_jgu14")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep0" unique_id=1248092038]
+[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep0" unique_id=881189489]
 shape = SubResource("BoxShape3D_3d4fx")
 
-[node name="StairStep1" type="StaticBody3D" parent="Shell" unique_id=1911256217]
+[node name="StairStep1" type="StaticBody3D" parent="Shell" unique_id=1893173598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.17, 1.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep1" unique_id=1328110618]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep1" unique_id=1079957957]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_b5i7s")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep1" unique_id=1161923406]
+[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep1" unique_id=1601070321]
 shape = SubResource("BoxShape3D_8q5mc")
 
-[node name="ServiceStep1" type="StaticBody3D" parent="Shell" unique_id=1221102718]
+[node name="ServiceStep1" type="StaticBody3D" parent="Shell" unique_id=729236929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.17, 6.25)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep1" unique_id=905982932]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep1" unique_id=360254247]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_ofwe3")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep1" unique_id=312215605]
+[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep1" unique_id=483523559]
 shape = SubResource("BoxShape3D_vi0d7")
 
-[node name="StairStep2" type="StaticBody3D" parent="Shell" unique_id=846305546]
+[node name="StairStep2" type="StaticBody3D" parent="Shell" unique_id=1055281171]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 0.255, 1.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep2" unique_id=993778633]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep2" unique_id=1043412955]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_yunng")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep2" unique_id=1330134427]
+[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep2" unique_id=442456176]
 shape = SubResource("BoxShape3D_he2fx")
 
-[node name="ServiceStep2" type="StaticBody3D" parent="Shell" unique_id=706191002]
+[node name="ServiceStep2" type="StaticBody3D" parent="Shell" unique_id=5833977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.255, 6.55)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep2" unique_id=797285680]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep2" unique_id=38655333]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_fn4w3")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep2" unique_id=118106464]
+[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep2" unique_id=2048759467]
 shape = SubResource("BoxShape3D_ievle")
 
-[node name="StairStep3" type="StaticBody3D" parent="Shell" unique_id=591743794]
+[node name="StairStep3" type="StaticBody3D" parent="Shell" unique_id=754413661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0.34, 1.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep3" unique_id=529844146]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/StairStep3" unique_id=183885488]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_ci5qs")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep3" unique_id=1476631096]
+[node name="Shape" type="CollisionShape3D" parent="Shell/StairStep3" unique_id=1509555636]
 shape = SubResource("BoxShape3D_tx0ro")
 
-[node name="ServiceStep3" type="StaticBody3D" parent="Shell" unique_id=934979834]
+[node name="ServiceStep3" type="StaticBody3D" parent="Shell" unique_id=648279045]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.34, 6.85)
 
-[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep3" unique_id=707237095]
+[node name="Mesh" type="MeshInstance3D" parent="Shell/ServiceStep3" unique_id=2041467219]
 material_override = SubResource("ShaderMaterial_ujbx4")
 mesh = SubResource("BoxMesh_u4t83")
 
-[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep3" unique_id=755494513]
+[node name="Shape" type="CollisionShape3D" parent="Shell/ServiceStep3" unique_id=193779821]
 shape = SubResource("BoxShape3D_x3du0")
 
-[node name="StairsBulb" type="OmniLight3D" parent="Shell" unique_id=440916587]
+[node name="StairsBulb" type="OmniLight3D" parent="Shell" unique_id=714727269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 2.6, 1.2)
 light_color = Color(0.62352943, 0.7137255, 0.8392157, 1)
 light_energy = 0.55
 omni_range = 3.0
 omni_attenuation = 1.3
 
-[node name="ServiceBulb" type="OmniLight3D" parent="Shell" unique_id=1738852911]
+[node name="ServiceBulb" type="OmniLight3D" parent="Shell" unique_id=85133382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.6, 6.3)
 light_color = Color(0.62352943, 0.7137255, 0.8392157, 1)
 light_energy = 0.5
 omni_range = 2.6
 omni_attenuation = 1.3
 
-[node name="AnnexLight" type="OmniLight3D" parent="Shell" unique_id=962054188]
+[node name="AnnexLight" type="OmniLight3D" parent="Shell" unique_id=1689905970]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 2.6, 3.5)
 light_color = Color(0.7254902, 0.7764706, 0.8235294, 1)
 light_energy = 0.45
 omni_range = 4.2
 omni_attenuation = 1.3
 
-[node name="GalleryLight" type="OmniLight3D" parent="Shell" unique_id=1480219727]
+[node name="GalleryLight" type="OmniLight3D" parent="Shell" unique_id=440297838]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.5, -1.8)
 light_color = Color(1, 0.8509804, 0.627451, 1)
 light_energy = 0.7
 omni_range = 2.8
 omni_attenuation = 1.3
 
-[node name="Rooms" type="Node3D" parent="." unique_id=806377815]
+[node name="Rooms" type="Node3D" parent="." unique_id=860704349]
 
-[node name="Foyer" type="Node3D" parent="Rooms" unique_id=252418770]
+[node name="Foyer" type="Node3D" parent="Rooms" unique_id=1888029332]
 
-[node name="VaultDoor" type="Node3D" parent="Rooms/Foyer" unique_id=555340005]
+[node name="VaultDoor" type="Node3D" parent="Rooms/Foyer" unique_id=186208996]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 0)
 script = ExtResource("11_mv31j")
 sector_id = "vault_door"
@@ -1306,52 +1306,53 @@ clearance_offset = Vector3(0, 1.05, 0)
 nudge = Vector3(0, 0, 0.025)
 twist_deg = 1.5
 
-[node name="Door" type="Node3D" parent="Rooms/Foyer/VaultDoor" unique_id=577200513]
+[node name="Door" type="Node3D" parent="Rooms/Foyer/VaultDoor" unique_id=651715984]
+visible = false
 
-[node name="JambL" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=253293442]
+[node name="JambL" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=520263903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 1.05, 0)
 material_override = SubResource("ShaderMaterial_2g74w")
 mesh = SubResource("BoxMesh_b0th1")
 
-[node name="JambR" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=245038662]
+[node name="JambR" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=556020173]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.05, 0)
 material_override = SubResource("ShaderMaterial_2g74w")
 mesh = SubResource("BoxMesh_db6p1")
 
-[node name="Lintel" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=113530052]
+[node name="Lintel" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=2031648393]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.13, 0)
 material_override = SubResource("ShaderMaterial_2g74w")
 mesh = SubResource("BoxMesh_ujlyw")
 
-[node name="Hinge" type="Node3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=1670499813]
+[node name="Hinge" type="Node3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=665779089]
 transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -0.47, 0, 0.1)
 
-[node name="Leaf" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door/Hinge" unique_id=921963002]
+[node name="Leaf" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door/Hinge" unique_id=20107652]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.05, 0)
 material_override = SubResource("ShaderMaterial_2gvu7")
 mesh = SubResource("BoxMesh_3rmge")
 
-[node name="Knob" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door/Hinge" unique_id=2057090262]
+[node name="Knob" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door/Hinge" unique_id=513605056]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.987, 0.05)
 material_override = SubResource("StandardMaterial3D_k8qhd")
 mesh = SubResource("BoxMesh_3sgs7")
 
-[node name="LeafHook" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door/Hinge" unique_id=1819978395]
+[node name="LeafHook" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door/Hinge" unique_id=402091375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.72, 0.06)
 material_override = SubResource("StandardMaterial3D_38jqu")
 mesh = SubResource("BoxMesh_2t57p")
 
-[node name="Chain" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=1955824223]
+[node name="Chain" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=2055374255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.57, 1.302, 0.15)
 material_override = SubResource("StandardMaterial3D_yjhel")
 mesh = SubResource("BoxMesh_ypm1d")
 
-[node name="Doormat" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=1689715027]
+[node name="Doormat" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=483211079]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.46)
 material_override = SubResource("StandardMaterial3D_p6rx5")
 mesh = SubResource("BoxMesh_30scu")
 
-[node name="GalleryDoor" type="Node3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=1753643460]
+[node name="GalleryDoor" type="Node3D" parent="Rooms/Foyer/VaultDoor/Door" unique_id=1316252127]
 script = ExtResource("12_0qk14")
 port_id = "gallery_door"
 zone = "foyer"
@@ -1359,45 +1360,45 @@ leads_to = "gallery"
 opening = Vector2(1, 2.1)
 variant_names = PackedStringArray()
 
-[node name="Wall" type="Node3D" parent="Rooms/Foyer/VaultDoor" unique_id=1210518530]
+[node name="Wall" type="Node3D" parent="Rooms/Foyer/VaultDoor" unique_id=1617336421]
 
-[node name="Plaster" type="StaticBody3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=1014621699]
+[node name="Plaster" type="StaticBody3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=1169138471]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall/Plaster" unique_id=684704119]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall/Plaster" unique_id=1239501457]
 material_override = SubResource("ShaderMaterial_vit6j")
 mesh = SubResource("BoxMesh_chgu1")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/Foyer/VaultDoor/Wall/Plaster" unique_id=1688414830]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/Foyer/VaultDoor/Wall/Plaster" unique_id=101725910]
 shape = SubResource("BoxShape3D_ejtwr")
 
-[node name="Skirting" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=221001698]
+[node name="Skirting" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=1179878278]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("ShaderMaterial_snyfq")
 mesh = SubResource("BoxMesh_yag3y")
 
-[node name="CoatHook" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=1025679235]
+[node name="CoatHook" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=2109890419]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.72, 0.14)
 material_override = SubResource("StandardMaterial3D_hrelx")
 mesh = SubResource("BoxMesh_yrxmd")
 
-[node name="Doormat" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=972574772]
+[node name="Doormat" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=1780106401]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.008, 0.46)
 material_override = SubResource("StandardMaterial3D_23ry2")
 mesh = SubResource("BoxMesh_wxw48")
 
-[node name="FallenChain" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=486997796]
+[node name="FallenChain" type="MeshInstance3D" parent="Rooms/Foyer/VaultDoor/Wall" unique_id=79012304]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.006, 0.17)
 material_override = SubResource("StandardMaterial3D_of7db")
 mesh = SubResource("BoxMesh_21boa")
 
-[node name="Quantum" type="Node" parent="Rooms/Foyer/VaultDoor" unique_id=445398577]
+[node name="Quantum" type="Node" parent="Rooms/Foyer/VaultDoor" unique_id=1579198571]
 script = ExtResource("13_hgkom")
 lifecycle = 0
 collapse_variant = "Door"
 zone = "foyer"
 
-[node name="VaultCircuit" type="Node3D" parent="Rooms/Foyer" unique_id=598214349]
+[node name="VaultCircuit" type="Node3D" parent="Rooms/Foyer" unique_id=974879460]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.25, 2, 0.2)
 script = ExtResource("14_x7ygh")
 lamp_id = "vault_circuit"
@@ -1405,7 +1406,7 @@ lit = false
 hold_range = 0.0
 glow_range = 3.2
 
-[node name="Light" type="OmniLight3D" parent="Rooms/Foyer/VaultCircuit" unique_id=834353587]
+[node name="Light" type="OmniLight3D" parent="Rooms/Foyer/VaultCircuit" unique_id=727939463]
 light_color = Color(1, 0.8117647, 0.5411765, 1)
 light_energy = 1.5
 shadow_enabled = true
@@ -1413,23 +1414,23 @@ shadow_bias = 0.04
 omni_range = 3.6
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=872306181]
+[node name="Glow" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=91323959]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_u5s5a")
 
-[node name="ShadeLit" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit/Glow" unique_id=2092858034]
+[node name="ShadeLit" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit/Glow" unique_id=1615913051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("StandardMaterial3D_28ltp")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_n27yw")
 
-[node name="Shade" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=162496598]
+[node name="Shade" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=764639835]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("StandardMaterial3D_n6ivb")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_gotxj")
 
-[node name="Switch" type="Node3D" parent="Rooms/Foyer/VaultCircuit" unique_id=195456454]
+[node name="Switch" type="Node3D" parent="Rooms/Foyer/VaultCircuit" unique_id=1171848274]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0.02)
 script = ExtResource("15_jij7b")
 interactable_id = "lamp_vault_circuit"
@@ -1443,17 +1444,17 @@ dist_selected = 1.3
 dist_activatable = 1.9
 dist_potential = 3.5
 
-[node name="KnifeSwitch" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=1191986418]
+[node name="KnifeSwitch" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=584845643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, -0.02)
 material_override = SubResource("StandardMaterial3D_706b3")
 mesh = SubResource("BoxMesh_ijd8r")
 
-[node name="Bracket" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=1078926300]
+[node name="Bracket" type="MeshInstance3D" parent="Rooms/Foyer/VaultCircuit" unique_id=1388080158]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.09)
 material_override = SubResource("StandardMaterial3D_oulos")
 mesh = SubResource("BoxMesh_nd6p4")
 
-[node name="VaultHold" type="Node3D" parent="Rooms/Foyer" unique_id=1200124783]
+[node name="VaultHold" type="Node3D" parent="Rooms/Foyer" unique_id=704580972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 2.25, 0.15)
 script = ExtResource("16_y2lvy")
 anchor_id = "vault_hold"
@@ -1461,25 +1462,25 @@ targets = Array[NodePath]([NodePath("../VaultDoor")])
 lamp = NodePath("../VaultCircuit")
 engaged = false
 
-[node name="JunctionBox" type="MeshInstance3D" parent="Rooms/Foyer/VaultHold" unique_id=1609171554]
+[node name="JunctionBox" type="MeshInstance3D" parent="Rooms/Foyer/VaultHold" unique_id=529633288]
 material_override = SubResource("StandardMaterial3D_qyvld")
 mesh = SubResource("BoxMesh_ss4il")
 
-[node name="Conduit" type="MeshInstance3D" parent="Rooms/Foyer" unique_id=1072437972]
+[node name="Conduit" type="MeshInstance3D" parent="Rooms/Foyer" unique_id=165083981]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.4, 0.13)
 material_override = SubResource("StandardMaterial3D_7cu70")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_m54bq")
 
-[node name="VaultSign" type="Node3D" parent="Rooms/Foyer" unique_id=2123289639]
+[node name="VaultSign" type="Node3D" parent="Rooms/Foyer" unique_id=1768293220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.62, 0.12)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Foyer/VaultSign" unique_id=758780203]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Foyer/VaultSign" unique_id=2069480172]
 material_override = SubResource("StandardMaterial3D_ar8ba")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_vd1vk")
 
-[node name="Text" type="Label3D" parent="Rooms/Foyer/VaultSign" unique_id=1747223670]
+[node name="Text" type="Label3D" parent="Rooms/Foyer/VaultSign" unique_id=1174867881]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0013125
 shaded = true
@@ -1488,7 +1489,7 @@ text = "VAULT"
 font_size = 64
 outline_size = 0
 
-[node name="SideDoor" type="Node3D" parent="Rooms/Foyer" unique_id=1176227867]
+[node name="SideDoor" type="Node3D" parent="Rooms/Foyer" unique_id=992155763]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 9, 0, 3.5)
 script = ExtResource("11_mv31j")
 sector_id = "side_door"
@@ -1503,54 +1504,55 @@ clearance_offset = Vector3(0, 1.05, 0)
 nudge = Vector3(0, 0, 0.025)
 twist_deg = 1.5
 
-[node name="Wall" type="Node3D" parent="Rooms/Foyer/SideDoor" unique_id=656825659]
+[node name="Wall" type="Node3D" parent="Rooms/Foyer/SideDoor" unique_id=1608622481]
 
-[node name="Plaster" type="StaticBody3D" parent="Rooms/Foyer/SideDoor/Wall" unique_id=1471739778]
+[node name="Plaster" type="StaticBody3D" parent="Rooms/Foyer/SideDoor/Wall" unique_id=593784432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Wall/Plaster" unique_id=383100461]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Wall/Plaster" unique_id=679489036]
 material_override = SubResource("ShaderMaterial_vit6j")
 mesh = SubResource("BoxMesh_qdjfm")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/Foyer/SideDoor/Wall/Plaster" unique_id=978316468]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/Foyer/SideDoor/Wall/Plaster" unique_id=1991977970]
 shape = SubResource("BoxShape3D_5s4a7")
 
-[node name="Skirting" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Wall" unique_id=604007190]
+[node name="Skirting" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Wall" unique_id=786379888]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("ShaderMaterial_kejve")
 mesh = SubResource("BoxMesh_l4t1d")
 
-[node name="Door" type="Node3D" parent="Rooms/Foyer/SideDoor" unique_id=1484852976]
+[node name="Door" type="Node3D" parent="Rooms/Foyer/SideDoor" unique_id=124920205]
+visible = false
 
-[node name="JambL" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=1154687350]
+[node name="JambL" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=179054878]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 1.05, 0)
 material_override = SubResource("ShaderMaterial_heqb7")
 mesh = SubResource("BoxMesh_lhay7")
 
-[node name="JambR" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=1603995898]
+[node name="JambR" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=2132342968]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 1.05, 0)
 material_override = SubResource("ShaderMaterial_heqb7")
 mesh = SubResource("BoxMesh_0sblf")
 
-[node name="Lintel" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=1397747368]
+[node name="Lintel" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=1565578673]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.13, 0)
 material_override = SubResource("ShaderMaterial_heqb7")
 mesh = SubResource("BoxMesh_kypqh")
 
-[node name="Hinge" type="Node3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=376008223]
+[node name="Hinge" type="Node3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=813352378]
 transform = Transform3D(0.25881907, 0, 0.9659258, 0, 1, 0, -0.9659258, 0, 0.25881907, -0.47, 0, 0.1)
 
-[node name="Leaf" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door/Hinge" unique_id=345632082]
+[node name="Leaf" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door/Hinge" unique_id=550954842]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.47, 1.05, 0)
 material_override = SubResource("ShaderMaterial_ix5ax")
 mesh = SubResource("BoxMesh_13hon")
 
-[node name="Knob" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door/Hinge" unique_id=1434478308]
+[node name="Knob" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Door/Hinge" unique_id=1596945963]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.86, 0.987, 0.05)
 material_override = SubResource("StandardMaterial3D_ksf1e")
 mesh = SubResource("BoxMesh_b8mah")
 
-[node name="AnnexDoor" type="Node3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=2128023614]
+[node name="AnnexDoor" type="Node3D" parent="Rooms/Foyer/SideDoor/Door" unique_id=579292248]
 script = ExtResource("12_0qk14")
 port_id = "annex_door"
 zone = "foyer"
@@ -1558,80 +1560,81 @@ leads_to = "annex"
 opening = Vector2(1, 2.1)
 variant_names = PackedStringArray()
 
-[node name="Grate" type="Node3D" parent="Rooms/Foyer/SideDoor" unique_id=461693822]
+[node name="Grate" type="Node3D" parent="Rooms/Foyer/SideDoor" unique_id=567914958]
+visible = false
 
-[node name="Grate" type="StaticBody3D" parent="Rooms/Foyer/SideDoor/Grate" unique_id=575954944]
+[node name="Grate" type="StaticBody3D" parent="Rooms/Foyer/SideDoor/Grate" unique_id=1843174830]
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=581285439]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1602101751]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 shape = SubResource("BoxShape3D_anf7x")
 
-[node name="Bar0" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=578469330]
+[node name="Bar0" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1722701201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_xmaf4")
 
-[node name="Bar1" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=373017222]
+[node name="Bar1" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1390195447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_nq1xk")
 
-[node name="Bar2" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1865571566]
+[node name="Bar2" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1556045110]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_xyspn")
 
-[node name="Bar3" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1671358440]
+[node name="Bar3" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1648843448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.125, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_6lxow")
 
-[node name="Bar4" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=859280054]
+[node name="Bar4" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=617268372]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_k3ebv")
 
-[node name="Bar5" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=775918631]
+[node name="Bar5" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1439710446]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.125, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_8gwue")
 
-[node name="Bar6" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=437885150]
+[node name="Bar6" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=302094559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_cjpqq")
 
-[node name="Bar7" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=275600006]
+[node name="Bar7" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1780443318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_6f456")
 
-[node name="Bar8" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=50864725]
+[node name="Bar8" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=66987588]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_j282y")
 
-[node name="Rail12" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1090066432]
+[node name="Rail12" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=421011133]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_wwvxi")
 
-[node name="Rail105" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=247951008]
+[node name="Rail105" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=1826207439]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_aore1")
 
-[node name="Rail204" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=286703239]
+[node name="Rail204" type="MeshInstance3D" parent="Rooms/Foyer/SideDoor/Grate/Grate" unique_id=676713010]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.04, 0)
 material_override = SubResource("ShaderMaterial_qa61f")
 mesh = SubResource("BoxMesh_in8je")
 
-[node name="Quantum" type="Node" parent="Rooms/Foyer/SideDoor" unique_id=328181209]
+[node name="Quantum" type="Node" parent="Rooms/Foyer/SideDoor" unique_id=558543270]
 script = ExtResource("13_hgkom")
 cycle_seconds = 2.0
 zone = "foyer"
 
-[node name="SideMirror" type="Node3D" parent="Rooms/Foyer" unique_id=2063395946]
+[node name="SideMirror" type="Node3D" parent="Rooms/Foyer" unique_id=660441063]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.12, 0, 3.4)
 script = ExtResource("17_5xus8")
 mirror_id = "side_mirror"
@@ -1639,29 +1642,29 @@ size = Vector2(0.6, 1.4)
 turn_limit_deg = 0.0
 behind_paths = Array[NodePath]([NodePath("../../../Walls/W_Foyer")])
 
-[node name="Swivel" type="Node3D" parent="Rooms/Foyer/SideMirror" unique_id=1944319416]
+[node name="Swivel" type="Node3D" parent="Rooms/Foyer/SideMirror" unique_id=1823822020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 
-[node name="Glass" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=1347822201]
+[node name="Glass" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=1883093896]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
 cast_shadow = 0
 mesh = SubResource("QuadMesh_b11so")
 
-[node name="FrameBack" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=201293604]
+[node name="FrameBack" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=323581791]
 material_override = SubResource("ShaderMaterial_uo163")
 mesh = SubResource("BoxMesh_gacrw")
 
-[node name="FrameTop" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=448764126]
+[node name="FrameTop" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=694066618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72999996, 0.01)
 material_override = SubResource("ShaderMaterial_uo163")
 mesh = SubResource("BoxMesh_kxomi")
 
-[node name="FrameBottom" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=1175444589]
+[node name="FrameBottom" type="MeshInstance3D" parent="Rooms/Foyer/SideMirror/Swivel" unique_id=144459887]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.72999996, 0.01)
 material_override = SubResource("ShaderMaterial_uo163")
 mesh = SubResource("BoxMesh_0geyy")
 
-[node name="MirrorHold" type="Node3D" parent="Rooms/Foyer" unique_id=1144818829]
+[node name="MirrorHold" type="Node3D" parent="Rooms/Foyer" unique_id=954720520]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 2.3, 3.4)
 script = ExtResource("16_y2lvy")
 anchor_id = "mirror_hold"
@@ -1671,13 +1674,13 @@ mirror = NodePath("../SideMirror")
 reach = 3.2
 engaged = false
 
-[node name="MirrorMark" type="MeshInstance3D" parent="Rooms/Foyer" unique_id=2027071883]
+[node name="MirrorMark" type="MeshInstance3D" parent="Rooms/Foyer" unique_id=758560524]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 0.003, 3.4)
 material_override = SubResource("StandardMaterial3D_onrm4")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_3adev")
 
-[node name="Chalkboard" type="Node3D" parent="Rooms/Foyer" unique_id=170625898]
+[node name="Chalkboard" type="Node3D" parent="Rooms/Foyer" unique_id=1465593708]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.16, 0.9, 5.8)
 script = ExtResource("18_2bs3g")
 recipe = "chalkboard"
@@ -1686,7 +1689,7 @@ params = {
 "width": 1.6
 }
 
-[node name="@Node3D@2" type="Node3D" parent="Rooms/Foyer" unique_id=1394937609]
+[node name="@Node3D@2" type="Node3D" parent="Rooms/Foyer" unique_id=1919002992]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.22, 1.4, 5.8)
 script = ExtResource("11_mv31j")
 sector_id = "chalkboard"
@@ -1699,9 +1702,9 @@ sample_offset = Vector3(0, 0, 0)
 nudge = Vector3(0, 0, 0)
 twist_deg = 0.0
 
-[node name="Blank" type="Node3D" parent="Rooms/Foyer/@Node3D@2" unique_id=596645618]
+[node name="Blank" type="Node3D" parent="Rooms/Foyer/@Node3D@2" unique_id=259345191]
 
-[node name="Chalk" type="Label3D" parent="Rooms/Foyer/@Node3D@2/Blank" unique_id=875590399]
+[node name="Chalk" type="Label3D" parent="Rooms/Foyer/@Node3D@2/Blank" unique_id=829730461]
 pixel_size = 0.0032
 shaded = true
 modulate = Color(0.93, 0.92, 0.86, 0.35)
@@ -1709,9 +1712,10 @@ text = "·   ·   ·"
 font_size = 96
 outline_size = 0
 
-[node name="Half" type="Node3D" parent="Rooms/Foyer/@Node3D@2" unique_id=1037664709]
+[node name="Half" type="Node3D" parent="Rooms/Foyer/@Node3D@2" unique_id=282150469]
+visible = false
 
-[node name="Chalk" type="Label3D" parent="Rooms/Foyer/@Node3D@2/Half" unique_id=1204950615]
+[node name="Chalk" type="Label3D" parent="Rooms/Foyer/@Node3D@2/Half" unique_id=1973335379]
 pixel_size = 0.0032
 shaded = true
 modulate = Color(0.93, 0.92, 0.86, 0.95)
@@ -1719,9 +1723,10 @@ text = "7 - 3 - _"
 font_size = 96
 outline_size = 0
 
-[node name="Code" type="Node3D" parent="Rooms/Foyer/@Node3D@2" unique_id=1503420313]
+[node name="Code" type="Node3D" parent="Rooms/Foyer/@Node3D@2" unique_id=1717820476]
+visible = false
 
-[node name="Chalk" type="Label3D" parent="Rooms/Foyer/@Node3D@2/Code" unique_id=906720029]
+[node name="Chalk" type="Label3D" parent="Rooms/Foyer/@Node3D@2/Code" unique_id=21124085]
 pixel_size = 0.0032
 shaded = true
 modulate = Color(0.93, 0.92, 0.86, 0.95)
@@ -1729,12 +1734,12 @@ text = "7 - 3 - 1"
 font_size = 96
 outline_size = 0
 
-[node name="Quantum" type="Node" parent="Rooms/Foyer/@Node3D@2" unique_id=1132501374]
+[node name="Quantum" type="Node" parent="Rooms/Foyer/@Node3D@2" unique_id=1784451399]
 script = ExtResource("13_hgkom")
 cycle_seconds = 2.0
 zone = "foyer"
 
-[node name="BoardLight" type="Node3D" parent="Rooms/Foyer" unique_id=363343914]
+[node name="BoardLight" type="Node3D" parent="Rooms/Foyer" unique_id=158237639]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 2.25, 5.8)
 script = ExtResource("14_x7ygh")
 lamp_id = "board_light"
@@ -1742,18 +1747,18 @@ switchable = false
 hold_range = 0.0
 glow_range = 2.4
 
-[node name="Light" type="OmniLight3D" parent="Rooms/Foyer/BoardLight" unique_id=1509710239]
+[node name="Light" type="OmniLight3D" parent="Rooms/Foyer/BoardLight" unique_id=671154169]
 light_color = Color(0.9490196, 0.9019608, 0.78431374, 1)
 light_energy = 0.9
 shadow_bias = 0.04
 omni_range = 2.6
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Rooms/Foyer/BoardLight" unique_id=679066103]
+[node name="Glow" type="MeshInstance3D" parent="Rooms/Foyer/BoardLight" unique_id=1271820353]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_requm")
 
-[node name="BoardPhoto" type="Node3D" parent="Rooms/Foyer" unique_id=999783491]
+[node name="BoardPhoto" type="Node3D" parent="Rooms/Foyer" unique_id=618962663]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.14, 1.45, 7)
 script = ExtResource("16_y2lvy")
 anchor_id = "board_photo"
@@ -1762,7 +1767,7 @@ targets = Array[NodePath]([NodePath("../@Node3D@2")])
 engaged = false
 toggleable = true
 
-[node name="Switch" type="Node3D" parent="Rooms/Foyer/BoardPhoto" unique_id=1442872824]
+[node name="Switch" type="Node3D" parent="Rooms/Foyer/BoardPhoto" unique_id=811257882]
 script = ExtResource("15_jij7b")
 interactable_id = "anchor_board_photo"
 title_zh = "照片"
@@ -1775,42 +1780,42 @@ dist_selected = 1.2
 dist_activatable = 1.8
 dist_potential = 3.0
 
-[node name="Corkboard" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto" unique_id=59066883]
+[node name="Corkboard" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto" unique_id=542879174]
 material_override = SubResource("ShaderMaterial_mbrru")
 mesh = SubResource("BoxMesh_mh2cg")
 
-[node name="Ledge" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto" unique_id=471637260]
+[node name="Ledge" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto" unique_id=132471099]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0.05)
 material_override = SubResource("ShaderMaterial_uv7yh")
 mesh = SubResource("BoxMesh_gn7vn")
 
-[node name="Engaged" type="Node3D" parent="Rooms/Foyer/BoardPhoto" unique_id=1955588115]
+[node name="Engaged" type="Node3D" parent="Rooms/Foyer/BoardPhoto" unique_id=738143502]
 visible = false
 
-[node name="Print" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto/Engaged" unique_id=593849482]
+[node name="Print" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto/Engaged" unique_id=1942776778]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.018)
 material_override = SubResource("StandardMaterial3D_s4v28")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_oy831")
 
-[node name="Pin" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto/Engaged" unique_id=1113986830]
+[node name="Pin" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto/Engaged" unique_id=862956221]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0.025)
 material_override = SubResource("StandardMaterial3D_87n84")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ngcuk")
 
-[node name="Released" type="Node3D" parent="Rooms/Foyer/BoardPhoto" unique_id=1961369944]
+[node name="Released" type="Node3D" parent="Rooms/Foyer/BoardPhoto" unique_id=361611832]
 
-[node name="Print" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto/Released" unique_id=1388707987]
+[node name="Print" type="MeshInstance3D" parent="Rooms/Foyer/BoardPhoto/Released" unique_id=1448176986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, -0.247, 0.05)
 material_override = SubResource("StandardMaterial3D_xqljk")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_80akr")
 
-[node name="Strongbox" type="Node3D" parent="Rooms/Foyer" unique_id=261895445]
+[node name="Strongbox" type="Node3D" parent="Rooms/Foyer" unique_id=735962080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 7.45)
 
-[node name="Chest" type="Node3D" parent="Rooms/Foyer/Strongbox" unique_id=307008025]
+[node name="Chest" type="Node3D" parent="Rooms/Foyer/Strongbox" unique_id=1254154168]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 script = ExtResource("18_2bs3g")
 recipe = "foot_chest"
@@ -1820,22 +1825,22 @@ params = {
 "width": 0.62
 }
 
-[node name="Dial" type="MeshInstance3D" parent="Rooms/Foyer/Strongbox" unique_id=1422472506]
+[node name="Dial" type="MeshInstance3D" parent="Rooms/Foyer/Strongbox" unique_id=1641097903]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -0.22)
 material_override = SubResource("StandardMaterial3D_s2wts")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_j2bvd")
 
-[node name="Note" type="Node3D" parent="Rooms/Foyer/Strongbox" unique_id=1402636804]
+[node name="Note" type="Node3D" parent="Rooms/Foyer/Strongbox" unique_id=1899526960]
 visible = false
 
-[node name="Paper" type="MeshInstance3D" parent="Rooms/Foyer/Strongbox/Note" unique_id=1266644811]
+[node name="Paper" type="MeshInstance3D" parent="Rooms/Foyer/Strongbox/Note" unique_id=1785419816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.405, 0)
 material_override = SubResource("StandardMaterial3D_75upn")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_wbu47")
 
-[node name="Interactable" type="Node3D" parent="Rooms/Foyer/Strongbox" unique_id=1564273730]
+[node name="Interactable" type="Node3D" parent="Rooms/Foyer/Strongbox" unique_id=579568912]
 script = ExtResource("15_jij7b")
 interactable_id = "strongbox"
 title_zh = "保险箱"
@@ -1848,7 +1853,7 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="WorkLight" type="Node3D" parent="Rooms/Foyer" unique_id=1890473407]
+[node name="WorkLight" type="Node3D" parent="Rooms/Foyer" unique_id=760945151]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 2.85, 5.6)
 script = ExtResource("14_x7ygh")
 lamp_id = "work_light"
@@ -1856,18 +1861,18 @@ switchable = false
 hold_range = 0.0
 glow_range = 5.4
 
-[node name="Light" type="OmniLight3D" parent="Rooms/Foyer/WorkLight" unique_id=764127649]
+[node name="Light" type="OmniLight3D" parent="Rooms/Foyer/WorkLight" unique_id=331171610]
 light_color = Color(0.7882353, 0.83137256, 0.87058824, 1)
 light_energy = 0.6
 shadow_bias = 0.04
 omni_range = 5.6
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Rooms/Foyer/WorkLight" unique_id=1087816079]
+[node name="Glow" type="MeshInstance3D" parent="Rooms/Foyer/WorkLight" unique_id=468105328]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_i3x6s")
 
-[node name="Desk" type="Node3D" parent="Rooms/Foyer" unique_id=1454980762]
+[node name="Desk" type="Node3D" parent="Rooms/Foyer" unique_id=1005753301]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.4, 0, 7.35)
 script = ExtResource("18_2bs3g")
 recipe = "pedestal_desk"
@@ -1879,12 +1884,12 @@ params = {
 }
 station_size = Vector2(1.2, 0.6)
 
-[node name="ResetBell" type="MeshInstance3D" parent="Rooms/Foyer" unique_id=400698026]
+[node name="ResetBell" type="MeshInstance3D" parent="Rooms/Foyer" unique_id=678663083]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 0.8, 7.25)
 material_override = SubResource("StandardMaterial3D_yhpq6")
 mesh = SubResource("BoxMesh_i1vt1")
 
-[node name="Interactable" type="Node3D" parent="Rooms/Foyer/ResetBell" unique_id=1653856943]
+[node name="Interactable" type="Node3D" parent="Rooms/Foyer/ResetBell" unique_id=1515678152]
 script = ExtResource("15_jij7b")
 interactable_id = "reset_bell"
 title_zh = "复位铃"
@@ -1897,7 +1902,7 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="StairsExit" type="Node3D" parent="Rooms/Foyer" unique_id=2141453341]
+[node name="StairsExit" type="Node3D" parent="Rooms/Foyer" unique_id=1901222938]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, 0, 1.2)
 script = ExtResource("12_0qk14")
 port_id = "stairs_exit"
@@ -1907,15 +1912,15 @@ safe_exit = true
 opening = Vector2(1, 2.1)
 variant_names = PackedStringArray()
 
-[node name="StairsSign" type="Node3D" parent="Rooms/Foyer" unique_id=1874626866]
+[node name="StairsSign" type="Node3D" parent="Rooms/Foyer" unique_id=240162214]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.12, 2.42, 1.2)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Foyer/StairsSign" unique_id=1816984571]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Foyer/StairsSign" unique_id=1448205976]
 material_override = SubResource("StandardMaterial3D_7vvem")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_fqif6")
 
-[node name="Text" type="Label3D" parent="Rooms/Foyer/StairsSign" unique_id=951009639]
+[node name="Text" type="Label3D" parent="Rooms/Foyer/StairsSign" unique_id=23831367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0013125
 shaded = true
@@ -1924,15 +1929,15 @@ text = "STAIRS"
 font_size = 64
 outline_size = 0
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/Foyer" unique_id=1905011169]
+[node name="RuleBadge" type="Node3D" parent="Rooms/Foyer" unique_id=1062222863]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 4)
 script = ExtResource("19_6mmsw")
 zone_id = "foyer"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Annex" type="Node3D" parent="Rooms" unique_id=1481191072]
+[node name="Annex" type="Node3D" parent="Rooms" unique_id=1511733290]
 
-[node name="ServiceExit" type="Node3D" parent="Rooms/Annex" unique_id=1332164598]
+[node name="ServiceExit" type="Node3D" parent="Rooms/Annex" unique_id=1854762367]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 5.5)
 script = ExtResource("12_0qk14")
 port_id = "service_exit"
@@ -1942,15 +1947,15 @@ safe_exit = true
 opening = Vector2(1, 2.1)
 variant_names = PackedStringArray()
 
-[node name="ServiceSign" type="Node3D" parent="Rooms/Annex" unique_id=6537043]
+[node name="ServiceSign" type="Node3D" parent="Rooms/Annex" unique_id=171418366]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 11, 2.42, 5.38)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Annex/ServiceSign" unique_id=1736304766]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Annex/ServiceSign" unique_id=266038631]
 material_override = SubResource("StandardMaterial3D_lwbou")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_q7yjb")
 
-[node name="Text" type="Label3D" parent="Rooms/Annex/ServiceSign" unique_id=423207728]
+[node name="Text" type="Label3D" parent="Rooms/Annex/ServiceSign" unique_id=480234392]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0013125
 shaded = true
@@ -1959,23 +1964,23 @@ text = "SERVICE STAIRS"
 font_size = 64
 outline_size = 0
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/Annex" unique_id=1820512950]
+[node name="RuleBadge" type="Node3D" parent="Rooms/Annex" unique_id=91211599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 3.5)
 script = ExtResource("19_6mmsw")
 zone_id = "annex"
 badge_offset = Vector3(0, 2.4, 0)
 
-[node name="Gallery" type="Node3D" parent="Rooms" unique_id=164719576]
+[node name="Gallery" type="Node3D" parent="Rooms" unique_id=100885562]
 
-[node name="Plaque" type="Node3D" parent="Rooms/Gallery" unique_id=2055144293]
+[node name="Plaque" type="Node3D" parent="Rooms/Gallery" unique_id=1917531475]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 1.55, -2.88)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Gallery/Plaque" unique_id=624826374]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Gallery/Plaque" unique_id=475473548]
 material_override = SubResource("StandardMaterial3D_y1emb")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_dn41y")
 
-[node name="Text" type="Label3D" parent="Rooms/Gallery/Plaque" unique_id=1908389159]
+[node name="Text" type="Label3D" parent="Rooms/Gallery/Plaque" unique_id=110177145]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.001575
 shaded = true
@@ -1984,6 +1989,6 @@ text = "YOU CHOSE THIS DOOR"
 font_size = 64
 outline_size = 0
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=704175220]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=273365531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, 6.9)
 script = ExtResource("20_vskyi")

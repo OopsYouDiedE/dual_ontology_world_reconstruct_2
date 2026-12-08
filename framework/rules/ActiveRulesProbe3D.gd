@@ -56,6 +56,11 @@ func refresh() -> Dictionary:
 					for w in n.rule_warnings():
 						if not warnings.has(w):
 							warnings.append(w)
+		for reader in WorldRuleHost.tagged_in(room, PackedStringArray([WorldRuleHost.READER_GROUP])):
+			if is_instance_valid(reader) and reader.has_method(&"rule_warnings"):
+				for w in reader.rule_warnings():
+					if not warnings.has(w):
+						warnings.append(w)
 	if rows.size() > max_rules:
 		warnings.insert(0, "%d resident rules in one room (max %d): %s" % [rows.size(), max_rules,
 			", ".join(PackedStringArray(rows.map(func(r): return str(r.rule_id))))])

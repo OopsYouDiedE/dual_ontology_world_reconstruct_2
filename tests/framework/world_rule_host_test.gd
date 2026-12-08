@@ -531,6 +531,43 @@ func run() -> void:
 	hx.restore(snap_out)
 	check(lsw.current_name() == "Shut", "a snapshot taken out of the tree restores it in the tree")
 
+	# ── mirror frustum anchor verifies reflected sightline & probe collects anchor warnings ──
+	var mroom := scope_named("MirrorAnchorRoom")
+	var mtarget := sector(mroom, "mtarget", ["A", "B"], QuantumSubject.Lifecycle.CYCLIC_ORDER)
+	mtarget.position = Vector3(0, 0, 4)
+	port(mroom, "mexit", "mroom", "out", true)
+	var mir := RelayMirror3D.new()
+	mir.name = "Mir"
+	mir.reflect = false
+	mir.position = Vector3(0, 0, -2)
+	mir.size = Vector2(1.0, 1.4)
+	var swivel := Node3D.new()
+	swivel.name = "Swivel"
+	swivel.position = Vector3(0, 1.3, 0)
+	mir.add_child(swivel)
+	mroom.add_child(mir)
+	var ma := QuantumAnchor3D.new()
+	ma.anchor_id = "m_anchor"
+	ma.mode = QuantumAnchor3D.Mode.MIRROR_FRUSTUM
+	ma.reach = 5.0
+	mroom.add_child(ma)
+	ma.targets = [ma.get_path_to(mtarget)]
+	ma.mirror = ma.get_path_to(mir)
+	var mprobe := ActiveRulesProbe3D.new()
+	mroom.add_child(mprobe)
+	var hm2 := host_for(mroom)
+	hm2.eye_provider = func(): return Transform3D(Basis.IDENTITY, Vector3(0, 1.4, 0)) # facing -Z into mirror
+	hm2.step(0.1)
+	check(hm2.fact("anchored_mtarget") == true, "mirror frustum anchors target when mirror reflects it")
+	mir.turn_deg = 60.0 # turned away so target is no longer reflected in the glass
+	hm2.step(0.1)
+	check(hm2.fact("anchored_mtarget") == false, "mirror frustum lets go when mirror does not reflect target")
+	ma.targets = []
+	mprobe.refresh()
+	check(has_issue(mprobe.report.warnings, "needs at least one target"), "probe surfaces QuantumAnchor3D warnings")
+	check(WorldRuleHost.published_facts_in(later).has("phase_later") and WorldRuleHost.published_facts_in(later).has("variant_lay"),
+		"published_facts_in collects facts from awake/out-of-tree rule nodes")
+
 	if FileAccess.file_exists(probe_file):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(probe_file))
 	print("world rule host: %s (%d failed)" % ["OK" if failed == 0 else "FAILED", failed])

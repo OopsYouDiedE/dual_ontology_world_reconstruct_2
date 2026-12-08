@@ -71,7 +71,7 @@ func _setup() -> void:
 	player = root.get_node("Player") as ShoulderPlayer3D
 	_readout = Label.new()
 	_readout.name = "RuleReadout"
-	_readout.position = Vector2(18, 64)
+	_readout.position = Vector2(18, 72)
 	UiStyle.style_label(_readout, UiStyle.make_font(), 13, Color("cfe3f2"), 3)
 	_readout.visible = false
 	ui_layer.add_child(_readout)
@@ -158,6 +158,7 @@ func _input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	if _readout_on and is_instance_valid(_readout) and world_rules != null:
+		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()
 
 func readout_text() -> String:
@@ -167,8 +168,12 @@ func readout_text() -> String:
 	var f: Dictionary = world_rules.facts
 	var keys := f.keys()
 	keys.sort()
-	var parts := PackedStringArray()
+	var row := PackedStringArray()
 	for k in keys:
-		parts.append("%s=%s" % [k, str(f[k])])
-	lines.append("  ".join(parts))
+		row.append("%s=%s" % [k, str(f[k])])
+		if row.size() >= 4:
+			lines.append("  ".join(row))
+			row.clear()
+	if not row.is_empty():
+		lines.append("  ".join(row))
 	return "\n".join(lines)

@@ -162,7 +162,9 @@ func _apply() -> void:
 		var n := _nodes[i]
 		var here := i == index
 		if Engine.is_editor_hint():
-			n.visible = i == (preview_index if preview_index >= 0 and preview_index < _nodes.size() else index)
+			var want := i == (preview_index if preview_index >= 0 and preview_index < _nodes.size() else index)
+			if n.visible != want:
+				n.visible = want
 			continue
 		n.visible = true
 		if here and n.get_parent() == null:
@@ -175,6 +177,12 @@ func rule_warnings() -> PackedStringArray:
 	for vn in variant_names:
 		if get_node_or_null(NodePath(vn)) == null and not _nodes.any(func(n): return n.name == vn):
 			out.append("%s: no shape child '%s'." % [name, vn])
+	if Engine.is_editor_hint() and not expression.strip_edges().is_empty():
+		var scope := Facts.scope_of(self)
+		if scope != null:
+			var err := Facts.check(expression, WorldRuleHost.published_facts_in(scope))
+			if err != "":
+				out.append("%s: expression '%s' does not read against the facts here (%s)" % [name, expression.strip_edges(), err])
 	return out
 
 func _get_configuration_warnings() -> PackedStringArray:

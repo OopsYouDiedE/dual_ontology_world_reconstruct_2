@@ -62,10 +62,11 @@ func place(kind: String) -> bool:
 	return true
 
 func _apply() -> void:
-	for kind in ["coin", "wedge"]:
-		var n := get_node_or_null((kind as String).capitalize()) as Node3D
-		if n != null:
-			n.visible = pin_kind == kind
+	for kind: String in ["coin", "wedge"]:
+		var n := get_node_or_null(kind.capitalize()) as Node3D
+		var want: bool = pin_kind == kind
+		if n != null and n.visible != want:
+			n.visible = want
 
 ## What the player can do here right now, given the pins in their pocket.
 func prompt(carried: Array) -> void:

@@ -529,3 +529,19 @@ func rule_probe(parent: Node, zone_id: String, pos: Vector3, max_rules := 3, bad
 	p.max_rules = max_rules
 	p.badge_offset = badge
 	return put(parent, p, "RuleBadge", pos)
+
+## Hide non-authored variant children before packing so opening the .tscn in the editor does not dirty it.
+static func finalize_variants(root: Node) -> void:
+	for n in root.find_children("*", "Node", true, false):
+		if n is Sector:
+			var s := n as Sector
+			for i in s.variant_names.size():
+				var child := s.get_node_or_null(NodePath(s.variant_names[i])) as Node3D
+				if child != null:
+					child.visible = i == s.variant
+		elif n is FactSwitch:
+			var fs := n as FactSwitch
+			for i in fs.variant_names.size():
+				var child := fs.get_node_or_null(NodePath(fs.variant_names[i])) as Node3D
+				if child != null:
+					child.visible = i == fs.index

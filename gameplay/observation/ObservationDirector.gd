@@ -168,7 +168,7 @@ func step(delta: float) -> void:
 	_update_eyes(delta)
 	var eye := eye_transform()
 	var space := _space()
-	_update_anchors(eye)
+	_update_anchors(eye, space)
 	var due := false
 	for s in sectors:
 		if not s.is_inside_tree():
@@ -214,8 +214,8 @@ func _update_eyes(delta: float) -> void:
 		eyes_closed = closed
 		eyes_changed.emit(closed)
 
-## Which anchor targets are held this step. A mirror holds only for open eyes.
-func _update_anchors(eye: Transform3D) -> void:
+## Which anchor targets are held this step. A mirror holds only for open eyes and reflected targets.
+func _update_anchors(eye: Transform3D, space: PhysicsDirectSpaceState3D = null) -> void:
 	for id in anchored:
 		anchored[id] = false
 	for a in anchors:
@@ -223,9 +223,9 @@ func _update_anchors(eye: Transform3D) -> void:
 			continue
 		if a.mode == QuantumAnchor3D.Mode.MIRROR_FRUSTUM and eye_amount >= 0.6:
 			continue
-		if a.holds(eye):
-			for id in a.target_ids():
-				anchored[id] = true
+		for t in a.target_nodes():
+			if t.has_method(&"fact_id") and a.holds_target(t, eye, space, player, sight_mask):
+				anchored[str(t.fact_id())] = true
 
 func is_anchored(id: String) -> bool:
 	return bool(anchored.get(id, false))

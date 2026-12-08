@@ -187,6 +187,7 @@ func build() -> void:
 	# ── the player (no director: the quantum rule makes its own) ──
 	var player = Player.new()
 	kit.put(scene, player, "Player", Vector3(5.5, 0, 6.9))
+	Kit.finalize_variants(scene)
 
 	var packed := PackedScene.new()
 	var err := packed.pack(scene)

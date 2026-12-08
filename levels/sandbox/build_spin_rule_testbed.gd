@@ -93,6 +93,7 @@ func build() -> void:
 
 	var player = Player.new()
 	kit.put(scene, player, "Player", LevelScript.START)
+	Kit.finalize_variants(scene)
 
 	var packed := PackedScene.new()
 	var err := packed.pack(scene)

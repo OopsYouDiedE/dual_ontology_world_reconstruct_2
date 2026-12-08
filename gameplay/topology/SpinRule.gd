@@ -164,17 +164,7 @@ func audit() -> PackedStringArray:
 	return out
 
 static func _names_axis(expression: String, axis: String) -> bool:
-	for k in ["phase_", "winding_", "tail_"]:
-		var at: int = expression.find(k + axis)
-		while at >= 0:
-			var end: int = at + (k + axis).length()
-			if end >= expression.length() or not _ident_char(expression.unicode_at(end)):
-				return true
-			at = expression.find(k + axis, end)
-	return false
-
-static func _ident_char(c: int) -> bool:
-	return (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95
+	return FactExpression.names_axis(expression, axis)
 
 func describe() -> String:
 	var parts := PackedStringArray()

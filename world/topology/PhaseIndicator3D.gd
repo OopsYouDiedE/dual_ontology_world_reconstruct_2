@@ -141,3 +141,16 @@ func _light(i: int, on: bool, color: Color) -> void:
 		if c is Light3D:
 			(c as Light3D).visible = on
 			(c as Light3D).light_color = color
+
+func rule_warnings() -> PackedStringArray:
+	var out := PackedStringArray()
+	if Engine.is_editor_hint() and not expression.strip_edges().is_empty():
+		var scope := Facts.scope_of(self)
+		if scope != null:
+			var err := Facts.check(expression, WorldRuleHost.published_facts_in(scope))
+			if err != "":
+				out.append("%s: expression '%s' does not read against the facts here (%s)" % [name, expression.strip_edges(), err])
+	return out
+
+func _get_configuration_warnings() -> PackedStringArray:
+	return rule_warnings()

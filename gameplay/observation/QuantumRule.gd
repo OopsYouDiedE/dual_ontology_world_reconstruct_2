@@ -58,10 +58,7 @@ func step(delta: float) -> void:
 	director.step(delta)
 
 static func key(id: String) -> String:
-	var out := ""
-	for ch in id.to_lower():
-		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_" else "_"
-	return out
+	return FactExpression.sanitize_id(id)
 
 func facts() -> Dictionary:
 	if director == null:

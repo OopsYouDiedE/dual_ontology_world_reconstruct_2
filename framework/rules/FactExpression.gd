@@ -111,3 +111,35 @@ static func to_number(value) -> int:
 		TYPE_INT, TYPE_FLOAT:
 			return int(round(float(value)))
 	return 0
+
+## Normalize an identifier fragment for fact names (lowercase [a-z0-9_], others replaced by _).
+static func sanitize_id(id: String) -> String:
+	var out := ""
+	for ch in id.to_lower():
+		out += ch if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_" else "_"
+	return out
+
+## Resolve the scene/level root for editor or runtime audits of `node`.
+static func scope_of(node: Node) -> Node:
+	if node == null or not node.is_inside_tree():
+		return null
+	if Engine.is_editor_hint() and node.get_tree().edited_scene_root != null:
+		return node.get_tree().edited_scene_root
+	if node.owner != null:
+		return node.owner
+	return node.get_tree().current_scene
+
+## True when `expression` references `<prefix><axis>` as a whole identifier (e.g. phase_atrium).
+static func names_axis(expression: String, axis: String, prefixes := ["phase_", "winding_", "tail_"]) -> bool:
+	for k in prefixes:
+		var needle: String = str(k) + axis
+		var at: int = expression.find(needle)
+		while at >= 0:
+			var end: int = at + needle.length()
+			if end >= expression.length() or not _is_ident_char(expression.unicode_at(end)):
+				return true
+			at = expression.find(needle, end)
+	return false
+
+static func _is_ident_char(c: int) -> bool:
+	return (c >= 48 and c <= 57) or (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95

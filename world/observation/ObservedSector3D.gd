@@ -42,6 +42,7 @@ const T2 := 0.67
 const LOOSE_GROUP := &"observation_loose_item"
 ## The resident quantum rule wakes on this tag.
 const TAG := &"quantum"
+const Facts := preload("res://framework/rules/FactExpression.gd")
 
 @export var sector_id := ""
 ## Child nodes that are this sector's shapes, in drift order.
@@ -102,6 +103,11 @@ func resolved_id() -> String:
 ## Its name on the world rules' blackboard (variant_<id>, collapsed_<id>, anchored_<id>).
 func fact_id() -> String:
 	return resolved_id()
+
+## Fact names published by this quantum piece on the shared blackboard.
+func published_facts() -> PackedStringArray:
+	var id := Facts.sanitize_id(fact_id())
+	return PackedStringArray(["variant_" + id, "collapsed_" + id, "anchored_" + id, "room_unanchored"])
 
 func _enter_tree() -> void:
 	add_to_group(TAG)
@@ -290,7 +296,9 @@ func _apply_variant() -> void:
 		n.transform = _rest[i]
 		var here := i == variant
 		if Engine.is_editor_hint():
-			n.visible = i == (preview_variant if preview_variant >= 0 and preview_variant < _nodes.size() else variant)
+			var want := i == (preview_variant if preview_variant >= 0 and preview_variant < _nodes.size() else variant)
+			if n.visible != want:
+				n.visible = want
 			continue
 		n.visible = true
 		if here and n.get_parent() == null:
@@ -325,11 +333,7 @@ func rule_warnings() -> PackedStringArray:
 	return QuantumConnectivity.audit(scope, self) if scope != null else PackedStringArray()
 
 func _audit_scope() -> Node:
-	if Engine.is_editor_hint() and is_inside_tree() and get_tree().edited_scene_root != null:
-		return get_tree().edited_scene_root
-	if owner != null:
-		return owner
-	return get_tree().current_scene if is_inside_tree() else null
+	return Facts.scope_of(self)
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var out := PackedStringArray()

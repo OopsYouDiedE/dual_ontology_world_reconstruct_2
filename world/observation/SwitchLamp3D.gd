@@ -43,15 +43,19 @@ func _apply() -> void:
 	if not is_inside_tree():
 		return
 	var light := get_node_or_null(light_path) as Node3D
-	if light != null:
+	if light != null and light.visible != lit:
 		light.visible = lit
 	var glow := get_node_or_null(glow_path) as Node3D
-	if glow != null:
+	if glow != null and glow.visible != lit:
 		glow.visible = lit
 	var sw := get_node_or_null(switch_path)
 	if sw != null and switchable:
-		sw.set("verb_zh", "关灯" if lit else "开灯")
-		sw.set("verb_en", "Turn it off" if lit else "Turn it on")
+		var zh := "关灯" if lit else "开灯"
+		var en := "Turn it off" if lit else "Turn it on"
+		if str(sw.get("verb_zh")) != zh:
+			sw.set("verb_zh", zh)
+		if str(sw.get("verb_en")) != en:
+			sw.set("verb_en", en)
 
 func toggle() -> bool:
 	if switchable:

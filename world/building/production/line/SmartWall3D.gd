@@ -51,6 +51,11 @@ signal wall_rebuilt()
 		skirting_thickness = v
 		_queue_rebuild()
 
+@export var opening_frame_enabled: bool = true:
+	set(v):
+		opening_frame_enabled = v
+		_queue_rebuild()
+
 @export var cutaway_enabled: bool = false:
 	set(v):
 		cutaway_enabled = v
@@ -351,7 +356,7 @@ func rebuild() -> void:
 	for op in valid_openings:
 		cuts.append(op.from)
 		cuts.append(op.to)
-		if op.profile.is_empty(): _generate_opening_frame(visual_root, op, dir, normal)
+		if op.profile.is_empty() and opening_frame_enabled: _generate_opening_frame(visual_root, op, dir, normal)
 		else:
 			var poly: PackedVector2Array = op.profile
 			for j in poly.size():

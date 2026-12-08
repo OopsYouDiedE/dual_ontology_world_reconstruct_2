@@ -21,6 +21,7 @@ signal engaged_changed(on: bool)
 const TAG := &"quantum_anchor"
 const Gizmo := preload("res://framework/rules/RuleGizmo.gd")
 const Optics := preload("ObservationOptics.gd")
+const Facts := preload("res://framework/rules/FactExpression.gd")
 const COLORS := [Color("ffc46b"), Color("8fd3ff"), Color("f2f2f2")]
 
 enum Mode { LIGHT_CIRCUIT, MIRROR_FRUSTUM, STATIC_SNAPSHOT }
@@ -96,14 +97,50 @@ func target_ids() -> PackedStringArray:
 			out.append(str(n.fact_id()))
 	return out
 
+## Fact names published on the shared blackboard by this anchor.
+func published_facts() -> PackedStringArray:
+	var out := PackedStringArray(["room_unanchored"])
+	for id in target_ids():
+		out.append("anchored_" + Facts.sanitize_id(str(id)))
+	return out
+
 func lamp_node() -> Node:
 	return get_node_or_null(lamp) if not lamp.is_empty() else null
 
 func mirror_node() -> Node:
 	return get_node_or_null(mirror) if not mirror.is_empty() else null
 
-## Holding now, for an eye at `eye`.
-func holds(eye: Transform3D) -> bool:
+## Holding now, for an eye at `eye` (across any authored target).
+func holds(eye: Transform3D, space: PhysicsDirectSpaceState3D = null, player: Node3D = null, sight_mask := 1) -> bool:
+	var nodes := target_nodes()
+	if nodes.is_empty():
+		return _holds_base(eye)
+	for t in nodes:
+		if holds_target(t, eye, space, player, sight_mask):
+			return true
+	return false
+
+## Holding `target` right now: MIRROR_FRUSTUM verifies the mirror actually reflects `target`.
+func holds_target(target: Node, eye: Transform3D, space: PhysicsDirectSpaceState3D = null, player: Node3D = null, sight_mask := 1) -> bool:
+	if not _holds_base(eye):
+		return false
+	if mode != Mode.MIRROR_FRUSTUM:
+		return true
+	var m := mirror_node()
+	if m == null:
+		return false
+	var glass: Transform3D = m.glass_transform()
+	var forward := -eye.basis.z
+	for pt in _target_points(target):
+		var fold := Optics.fold_point(eye.origin, pt, glass, m.size * 0.5)
+		if fold.is_empty() or not Optics.in_cone(eye.origin, forward, fold.point, view_half_angle):
+			continue
+		if space == null or (Optics.segment_clear(space, eye.origin, fold.point, [player, m], sight_mask)
+				and Optics.segment_clear(space, fold.point, pt, [target, m], sight_mask)):
+			return true
+	return false
+
+func _holds_base(eye: Transform3D) -> bool:
 	match mode:
 		Mode.LIGHT_CIRCUIT:
 			var l := lamp_node()
@@ -131,15 +168,19 @@ func _sync_switch() -> void:
 	if not is_inside_tree():
 		return
 	var on := get_node_or_null("Engaged") as Node3D
-	if on != null:
+	if on != null and on.visible != engaged:
 		on.visible = engaged
 	var off := get_node_or_null("Released") as Node3D
-	if off != null:
+	if off != null and off.visible != (not engaged):
 		off.visible = not engaged
 	var sw := get_node_or_null(switch_path)
 	if sw != null and toggleable:
-		sw.set("verb_zh", "取下照片" if engaged else "钉上照片")
-		sw.set("verb_en", "Unpin the photograph" if engaged else "Pin the photograph")
+		var zh := "取下照片" if engaged else "钉上照片"
+		var en := "Unpin the photograph" if engaged else "Pin the photograph"
+		if str(sw.get("verb_zh")) != zh:
+			sw.set("verb_zh", zh)
+		if str(sw.get("verb_en")) != en:
+			sw.set("verb_en", en)
 
 func _redraw() -> void:
 	if not is_inside_tree():
@@ -161,19 +202,29 @@ func _redraw() -> void:
 	root.add_child(tag)
 	Gizmo.attach(self, root)
 
-static func _target_point(n: Node3D) -> Vector3:
-	if n.has_method(&"sample_points"):
+static func _target_points(n: Node) -> PackedVector3Array:
+	if n != null and n.has_method(&"sample_points"):
 		var pts: PackedVector3Array = n.sample_points()
 		if not pts.is_empty():
-			return pts[0]
-	return n.global_position + Vector3(0, 1.0, 0)
+			return pts
+	if n is Node3D:
+		var h: float = n.size.y * 0.5 if n.get("size") is Vector2 else 1.0
+		return PackedVector3Array([(n as Node3D).global_position + Vector3(0, h, 0)])
+	return PackedVector3Array()
 
-func _get_configuration_warnings() -> PackedStringArray:
+static func _target_point(n: Node3D) -> Vector3:
+	var pts := _target_points(n)
+	return pts[0] if not pts.is_empty() else n.global_position + Vector3(0, 1.0, 0)
+
+func rule_warnings() -> PackedStringArray:
 	var out := PackedStringArray()
 	if target_nodes().is_empty():
-		out.append("An anchor needs at least one target (an ObservedSector3D or a BranchCutPlane3D).")
+		out.append("Anchor '%s' needs at least one target (an ObservedSector3D or a BranchCutPlane3D)." % resolved_id())
 	if mode == Mode.LIGHT_CIRCUIT and lamp_node() == null:
-		out.append("Light circuit: set `lamp` to the SwitchLamp3D on this circuit.")
+		out.append("Anchor '%s' (light circuit): set `lamp` to the SwitchLamp3D on this circuit." % resolved_id())
 	if mode == Mode.MIRROR_FRUSTUM and mirror_node() == null:
-		out.append("Mirror frustum: set `mirror` to a RelayMirror3D.")
+		out.append("Anchor '%s' (mirror frustum): set `mirror` to a RelayMirror3D." % resolved_id())
 	return out
+
+func _get_configuration_warnings() -> PackedStringArray:
+	return rule_warnings()

@@ -108,6 +108,7 @@ func build() -> void:
 	var p_node := Player.new()
 	p_node.hero_id = "detective_opening"
 	kit.put(scene, p_node, "Player", WAKE, deg_to_rad(20.0))
+	Kit.finalize_variants(scene)
 	var packed := PackedScene.new()
 	var err := packed.pack(scene)
 	if err != OK:
@@ -305,12 +306,16 @@ func _morning(g: Node3D) -> void:
 	}
 	var names := ["N", "E", "Step", "Alcove", "S", "W"]
 	for i in plan.size():
-		kit.wall(names[i] + "_302_Morning", plan[i], plan[(i + 1) % plan.size()], wall_mat, openings.get(i, []), -1.0, g)
+		var w: Node3D = kit.wall(names[i] + "_302_Morning", plan[i], plan[(i + 1) % plan.size()], wall_mat, openings.get(i, []), -1.0, g)
+		if i == 0:
+			w.set("opening_frame_enabled", false)
 		_baseboard_segment(g, "MBase_" + names[i], plan[i], plan[(i + 1) % plan.size()], trim_mat)
 	# The vent: plaster on leaf 0, the vent (the way out, and the daylight behind it) on leaf 1.
+	# Plaster sits flush inside the 0.20 m wall opening with shadow casting off so leaf 0 reads as plain wall.
 	var sheet: Node3D = kit.fact_switch(g, "VentSheet", Vector3(VENT.x, 0, VENT.z), 0.0, "phase_room302 == 1",
 		PackedStringArray(["Plaster", "Vent"]), {"sample_offset": Vector3(0, VENT.y, 0.12), "sample_radius": 0.45})
-	kit.solid_box(sheet.get_node("Plaster"), "Patch", Vector3(VENT_SIZE.x + 0.12, VENT_SIZE.y + 0.12, 0.214), Vector3(0, VENT.y, 0), wall_mat)
+	var patch := kit.solid_box(sheet.get_node("Plaster"), "Patch", Vector3(VENT_SIZE.x, VENT_SIZE.y, 0.20), Vector3(0, VENT.y, 0), wall_mat)
+	(patch.get_node("Mesh") as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var vent_shape: Node3D = sheet.get_node("Vent")
 	_vent(vent_shape)
 	# The daylight lives with the vent: in the morning room's own frame, inside the Vent shape.

@@ -22,6 +22,7 @@ signal phase_changed(from: int, to: int)
 
 const TAG := &"branch_cut"
 const Gizmo := preload("res://framework/rules/RuleGizmo.gd")
+const Facts := preload("res://framework/rules/FactExpression.gd")
 const TAIL_MAX := 16
 const COLOR := Color("c58cff")
 
@@ -68,6 +69,11 @@ func _ready() -> void:
 
 func fact_id() -> String:
 	return axis_id if axis_id != "" else str(name).to_snake_case()
+
+## Fact names published by this branch cut on the shared blackboard.
+func published_facts() -> PackedStringArray:
+	var id := fact_id()
+	return PackedStringArray(["phase_" + id, "winding_" + id, "tail_" + id, "anchored_" + id, "spin_tail", "pillar_orbit_complete"])
 
 func spin_label() -> String:
 	match modulus:
@@ -158,6 +164,16 @@ func rule_warnings() -> PackedStringArray:
 			if other != self and other.has_method(&"fact_id") and other.fact_id() == id and _same_scene(other):
 				out.append("Branch cut axis '%s' is used twice." % id)
 				break
+		if Engine.is_editor_hint():
+			var scope := Facts.scope_of(self)
+			if scope != null:
+				var shown := false
+				for r in WorldRuleHost.tagged_in(scope, PackedStringArray([WorldRuleHost.READER_GROUP])):
+					if r is PhaseIndicator3D and Facts.names_axis(str(r.expression), id):
+						shown = true
+						break
+				if not shown:
+					out.append("Branch cut '%s' has no PhaseIndicator3D in the room reading it: the player must see the leaf turn." % id)
 	return out
 
 func _same_scene(other: Node) -> bool:

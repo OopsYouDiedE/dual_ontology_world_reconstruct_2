@@ -125,6 +125,22 @@ static func rules_in(root: Node) -> Array:
 			out.append(row)
 	return out
 
+## Fact names published by all tagged rule nodes under `root` (for design-time expression checks).
+static func published_facts_in(root: Node) -> PackedStringArray:
+	var seen := {}
+	var out := PackedStringArray()
+	if root == null or not root.is_inside_tree():
+		return out
+	for m in registered():
+		for n in tagged_in(root, m.tags):
+			if is_instance_valid(n) and n.has_method(&"published_facts"):
+				for f in n.published_facts():
+					var k := str(f)
+					if not seen.has(k):
+						seen[k] = true
+						out.append(k)
+	return out
+
 # ── attach ───────────────────────────────────────────────────────────────────
 
 ## Find the tagged nodes under `scope_node` and wake their rules. Again = start over.

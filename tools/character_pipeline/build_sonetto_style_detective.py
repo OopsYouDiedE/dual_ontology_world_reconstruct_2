@@ -30,10 +30,10 @@ from mathutils.kdtree import KDTree
 def torso_pt(z: float, ang_rad: float, extra_r: float = 0.0) -> Vector:
     # Slender, graceful youth proportions with crisp shoulder poise, taut cinched waist, and sweeping A-line hem
     profile = [
-        (0.36, 0.284, 0.178, -0.004),  # crisp sweeping A-line coat hem (mid-calf)
-        (0.66, 0.228, 0.152, -0.010),  # flowing mid-thigh flare
-        (0.94, 0.166, 0.118, -0.014),  # tailored hip break (zero thigh poke)
-        (1.08, 0.112, 0.072, -0.017),  # SLENDER CINCHED WASP-WAIST + graceful back lumbar hollow!
+        (0.40, 0.244, 0.154, -0.004),  # exact overlay-matched A-line coat hem (below knee!)
+        (0.68, 0.208, 0.140, -0.010),  # sleek mid-thigh taper
+        (0.94, 0.162, 0.114, -0.013),  # tailored hip break
+        (1.08, 0.124, 0.080, -0.015),  # graceful tailored youth waist cinch + lumbar S-curve!
         (1.21, 0.142, 0.088, -0.011),  # lean tapered ribcage
         (1.34, 0.174, 0.102, -0.005),  # slender graceful upper chest
         (1.425, 0.194, 0.094, -0.002), # crisp structured tailored shoulder line
@@ -65,7 +65,14 @@ def torso_pt(z: float, ang_rad: float, extra_r: float = 0.0) -> Vector:
     return Vector((sx * rx, yc + sy * ry, z))
 
 
-def make_textured_mat(name: str, color: tuple[float, float, float, float], tex_path: str | None = None, rough: float = 0.82) -> bpy.types.Material:
+def make_textured_mat(
+    name: str,
+    color: tuple[float, float, float, float],
+    tex_path: str | None = None,
+    rough: float = 0.82,
+    normal_path: str | None = None,
+    orm_path: str | None = None,
+) -> bpy.types.Material:
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
     nt = mat.node_tree
@@ -82,6 +89,28 @@ def make_textured_mat(name: str, color: tuple[float, float, float, float], tex_p
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = img
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    if normal_path is not None and os.path.exists(normal_path):
+        nimg = bpy.data.images.load(normal_path, check_existing=True)
+        nimg.reload()
+        nimg.colorspace_settings.name = "Non-Color"
+        nimg.pack()
+        ntex = nt.nodes.new("ShaderNodeTexImage")
+        ntex.image = nimg
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nmap.inputs["Strength"].default_value = 0.85
+        nt.links.new(ntex.outputs["Color"], nmap.inputs["Color"])
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    if orm_path is not None and os.path.exists(orm_path):
+        oimg = bpy.data.images.load(orm_path, check_existing=True)
+        oimg.reload()
+        oimg.colorspace_settings.name = "Non-Color"
+        oimg.pack()
+        otex = nt.nodes.new("ShaderNodeTexImage")
+        otex.image = oimg
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        nt.links.new(otex.outputs["Color"], sep.inputs["Color"])
+        nt.links.new(sep.outputs["Green"], bsdf.inputs["Roughness"])
+        nt.links.new(sep.outputs["Blue"], bsdf.inputs["Metallic"])
     return mat
 
 
@@ -128,7 +157,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     # Waist-cinched coat opening: curves smoothly inward to 13.5° at waist (z=1.08), then sweeps open cleanly!
     def coat_open_deg(z: float) -> float:
         if z < 0.94:
-            t = (0.94 - z) / (0.94 - 0.36)
+            t = (0.94 - z) / (0.94 - 0.40)
             return 15.2 + 13.8 * (t ** 0.92)
         elif z <= 1.29:
             waist_pull = math.exp(-0.5 * ((z - 1.08) / 0.095) ** 2)
@@ -240,7 +269,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         add_uv_grid([[wc_in[r], wc_g[r][0]] for r in range(len(wc_z)) if wc_z[r] >= 1.275], mat_idx=2, flip=flip, smooth=False)
 
         # 4. Higher-Resolution Bespoke Charcoal Trench Coat (18 vertical x 25 azimuth quads -> real 3D drape flutes!)
-        coat_z = [0.36, 0.43, 0.51, 0.59, 0.67, 0.75, 0.83, 0.91, 0.98, 1.04, 1.08, 1.13, 1.19, 1.25, 1.30, 1.35, 1.40, 1.438]
+        coat_z = [0.40, 0.46, 0.53, 0.60, 0.68, 0.75, 0.83, 0.91, 0.98, 1.04, 1.08, 1.13, 1.19, 1.25, 1.30, 1.35, 1.40, 1.438]
         n_c = 25
         c_grid = []
         c_plack = []
@@ -255,7 +284,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
                 # (a) Real 3D vertical A-line wool drape flutes below the cinched waist (z < 1.02)!
                 flute = 0.0
                 if z < 1.02:
-                    th = (1.02 - z) / (1.02 - 0.36)
+                    th = (1.02 - z) / (1.02 - 0.40)
                     # 4 crisp sculpted flutes per side (vanishing cleanly at front placket tk=0 and center back tk=1)
                     envelope = math.sin(tk * math.pi) ** 0.75
                     flute = 0.0115 * (th ** 1.35) * envelope * (
@@ -379,7 +408,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
             ang = sgn * math.radians(33.0 + (180.0 - 33.0) * tk)
             sh_neck.append(bm.verts.new(torso_pt(1.464, ang, R_COAT - 0.004)))
             # Crisp high stand collar framing jawline cleanly from front/side, low at back exposing slender neck
-            z_col = 1.536 * ((1.0 - tk) ** 1.35) + 1.494 * (1.0 - (1.0 - tk) ** 1.35)
+            z_col = 1.550 * ((1.0 - tk) ** 1.35) + 1.496 * (1.0 - (1.0 - tk) ** 1.35)
             flare = 0.026 * ((1.0 - tk) ** 1.1) + R_COAT - 0.001
             col_top.append(bm.verts.new(torso_pt(z_col, ang, flare)))
             # Clean folded outer collar leaf hugging upper shoulders/back
@@ -406,7 +435,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         add_uv_grid(lap_grid, mat_idx=3, flip=flip, smooth=False)
 
         # Single-sided `CoatInside` inner lining on lower open skirt + closed bottom hem rim matching 3D flutes!
-        in_z = [0.36, 0.43, 0.51, 0.59, 0.67, 0.75, 0.83, 0.91, 0.98]
+        in_z = [0.40, 0.46, 0.53, 0.60, 0.68, 0.75, 0.83, 0.91, 0.98]
         in_g = []
         for z in in_z:
             a0 = coat_open_deg(z)
@@ -415,7 +444,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
             for k in range(n_c):
                 tk = k / (n_c - 1)
                 ang = sgn * math.radians(a0 + (a1 - a0) * tk)
-                th = max(0.0, (1.02 - z) / (1.02 - 0.36))
+                th = max(0.0, (1.02 - z) / (1.02 - 0.40))
                 envelope = math.sin(tk * math.pi) ** 0.75
                 flute = 0.0115 * (th ** 1.35) * envelope * (
                     0.65 * math.sin(tk * math.pi * 6.0) + 0.35 * math.cos(tk * math.pi * 10.0)
@@ -431,10 +460,10 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         hem_in = []
         for k in range(n_c):
             tk = k / (n_c - 1)
-            ang = sgn * math.radians(coat_open_deg(0.36) + (180.0 - coat_open_deg(0.36)) * tk)
+            ang = sgn * math.radians(coat_open_deg(0.40) + (180.0 - coat_open_deg(0.40)) * tk)
             envelope = math.sin(tk * math.pi) ** 0.75
             flute = 0.0115 * envelope * (0.65 * math.sin(tk * math.pi * 6.0) + 0.35 * math.cos(tk * math.pi * 10.0))
-            hem_in.append(bm.verts.new(torso_pt(0.36, ang, R_PLACK + flute)))
+            hem_in.append(bm.verts.new(torso_pt(0.40, ang, R_PLACK + flute)))
         add_uv_grid([hem_in, c_grid[0]], mat_idx=3, flip=flip, smooth=False)
 
     # Explicitly orient EVERY outer face outward & every inner lining face inward!
@@ -477,9 +506,19 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     bpy.context.scene.collection.objects.link(shell)
     skin_mat = make_textured_mat("Detective_Skin_Ink", (0.76, 0.55, 0.46, 1.0), None, 0.82)
     shell.data.materials.append(skin_mat)
-    shell.data.materials.append(make_textured_mat("Wardrobe_Shirt_Ink", (0.92, 0.89, 0.85, 1.0), tex_paths["shirt"], 0.80))
-    shell.data.materials.append(make_textured_mat("Wardrobe_Waistcoat_Ink", (0.48, 0.40, 0.34, 1.0), tex_paths["waistcoat"], 0.84))
-    shell.data.materials.append(make_textured_mat("Wardrobe_Coat_Ink", (0.18, 0.19, 0.21, 1.0), tex_paths["coat"], 0.86))
+    out_d = os.path.dirname(tex_paths["coat"])
+    shell.data.materials.append(make_textured_mat(
+        "Wardrobe_Shirt_Ink", (0.92, 0.89, 0.85, 1.0), tex_paths["shirt"], 0.68,
+        os.path.join(out_d, "tex_shirt_normal.png"), os.path.join(out_d, "tex_shirt_orm.png"),
+    ))
+    shell.data.materials.append(make_textured_mat(
+        "Wardrobe_Waistcoat_Ink", (0.48, 0.40, 0.34, 1.0), tex_paths["waistcoat"], 0.76,
+        os.path.join(out_d, "tex_waistcoat_normal.png"), os.path.join(out_d, "tex_waistcoat_orm.png"),
+    ))
+    shell.data.materials.append(make_textured_mat(
+        "Wardrobe_Coat_Ink", (0.18, 0.19, 0.21, 1.0), tex_paths["coat"], 0.90,
+        os.path.join(out_d, "tex_coat_normal.png"), os.path.join(out_d, "tex_coat_orm.png"),
+    ))
     transfer_weights(shell, ref_coat, rig)
 
     me_in = bpy.data.meshes.new("Detective_CoatInside_RefMatched")
@@ -531,6 +570,14 @@ def main():
                 v.co = tinv @ w
         trousers.data.update()
 
+    make_textured_mat(
+        "Wardrobe_Trousers_Ink", (0.075, 0.078, 0.088, 1.0), None, 0.78,
+        os.path.join(out_dir, "tex_trousers_normal.png"), os.path.join(out_dir, "tex_trousers_orm.png"),
+    )
+    make_textured_mat(
+        "Wardrobe_Boots_Ink", (0.11, 0.068, 0.048, 1.0), None, 0.42,
+        os.path.join(out_dir, "tex_boots_normal.png"), os.path.join(out_dir, "tex_boots_orm.png"),
+    )
     hair_mat = bpy.data.materials.get("Detective_Hair_Ink")
     if hair_mat and hair_mat.use_nodes:
         for n in hair_mat.node_tree.nodes:

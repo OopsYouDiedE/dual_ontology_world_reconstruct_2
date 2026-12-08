@@ -115,16 +115,17 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     R_PLACK = 0.0135
     R_COAT = 0.0190
 
-    # Narrow tailored center opening (`17.0°` -> slim 4-button waistcoat strip matching reference)
+    # Narrow waist-cinched center opening (curves gently inward to 14.5° at waist z=1.08, then flares cleanly!)
     def coat_open_deg(z: float) -> float:
         if z < 0.90:
             t = (0.90 - z) / (0.90 - 0.37)
-            return 17.0 + 11.5 * t
+            return 16.0 + 12.5 * t
         elif z <= 1.29:
-            return 17.0
+            waist_pull = math.exp(-0.5 * ((z - 1.08) / 0.10) ** 2)
+            return 17.2 - 2.7 * waist_pull
         else:
             t = (z - 1.29) / (1.445 - 1.29)
-            return 17.0 + 18.5 * t
+            return 17.2 + 16.8 * t
 
     def wc_v_deg(z: float) -> float:
         if z <= 1.275:
@@ -347,25 +348,30 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
             f2.material_index = 1
             f2.smooth = True
 
-        # Smooth Structured Shoulder Cap -> Low Stand Collar (z_back=1.494 -> z_front=1.542) -> WIDE SCULPTED TRENCH LAPELS!
-        sh_neck, col_top = [], []
+        # Smooth Structured Shoulder Cap -> Low Folded Stand Collar (z_back=1.492 -> z_front=1.522, folded outward naturally!)
+        sh_neck, col_top, col_fold = [], [], []
         for k in range(n_c):
             tk = k / (n_c - 1)
-            ang = sgn * math.radians(35.5 + (180.0 - 35.5) * tk)
-            sh_neck.append(bm.verts.new(torso_pt(1.464, ang, R_COAT - 0.004)))
-            z_col = 1.542 * ((1.0 - tk) ** 1.4) + 1.494 * (1.0 - (1.0 - tk) ** 1.4)
-            flare = 0.044 * ((1.0 - tk) ** 1.2) + R_COAT - 0.002
+            ang = sgn * math.radians(34.0 + (180.0 - 34.0) * tk)
+            sh_neck.append(bm.verts.new(torso_pt(1.462, ang, R_COAT - 0.004)))
+            z_col = 1.522 * ((1.0 - tk) ** 1.3) + 1.492 * (1.0 - (1.0 - tk) ** 1.3)
+            flare = 0.022 * ((1.0 - tk) ** 1.1) + R_COAT - 0.002
             col_top.append(bm.verts.new(torso_pt(z_col, ang, flare)))
+            # Outer folded-down collar flap hugging shoulder/upper chest cleanly!
+            z_fl = 1.472 * ((1.0 - tk) ** 1.2) + 1.466 * (1.0 - (1.0 - tk) ** 1.2)
+            fl_r = 0.046 * ((1.0 - tk) ** 1.0) + R_COAT + 0.005
+            col_fold.append(bm.verts.new(torso_pt(z_fl, ang, fl_r)))
         add_uv_grid([c_grid[-1], sh_neck], mat_idx=3, flip=flip, smooth=True)
-        add_uv_grid([sh_neck, col_top], mat_idx=3, flip=flip, smooth=False)
+        add_uv_grid([sh_neck, col_top], mat_idx=3, flip=flip, smooth=True)
+        add_uv_grid([col_top, col_fold], mat_idx=3, flip=flip, smooth=False)
 
-        # Wide Multi-Quad Sculpted Trench Lapel folding crisply over the upper chest
+        # Wide Tailored Notched Trench Lapel lying smoothly across the upper chest (no vertical spike!)
         lap_grid = []
         lap_rows = [
-            (1.14, 17.0, 1.21, 30.0, R_COAT + 0.006),
-            (1.25, 17.0, 1.32, 46.0, R_COAT + 0.010),
-            (1.36, 25.5, 1.41, 58.0, R_COAT + 0.018),
-            (1.46, 35.5, 1.54, 48.0, R_COAT + 0.042),
+            (1.13, 15.8, 1.21, 31.0, R_COAT + 0.006),
+            (1.25, 17.2, 1.32, 48.0, R_COAT + 0.009),
+            (1.36, 25.0, 1.41, 60.0, R_COAT + 0.014),
+            (1.45, 34.0, 1.49, 56.0, R_COAT + 0.028),
         ]
         for (zi, ai, zo, ao, ro) in lap_rows:
             p_in = torso_pt(zi, sgn * math.radians(ai), R_COAT + 0.002)
@@ -427,10 +433,11 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
 
     shell = bpy.data.objects.new("Detective_Coat", me)
     bpy.context.scene.collection.objects.link(shell)
-    shell.data.materials.append(make_textured_mat("Detective_Skin_Ink", (0.95, 0.85, 0.81, 1.0), None, 0.76))
-    shell.data.materials.append(make_textured_mat("Wardrobe_Shirt_Ink", (0.94, 0.92, 0.88, 1.0), tex_paths["shirt"], 0.78))
-    shell.data.materials.append(make_textured_mat("Wardrobe_Waistcoat_Ink", (0.52, 0.45, 0.38, 1.0), tex_paths["waistcoat"], 0.82))
-    shell.data.materials.append(make_textured_mat("Wardrobe_Coat_Ink", (0.24, 0.25, 0.28, 1.0), tex_paths["coat"], 0.84))
+    skin_mat = make_textured_mat("Detective_Skin_Ink", (0.76, 0.55, 0.46, 1.0), None, 0.82)
+    shell.data.materials.append(skin_mat)
+    shell.data.materials.append(make_textured_mat("Wardrobe_Shirt_Ink", (0.92, 0.89, 0.85, 1.0), tex_paths["shirt"], 0.80))
+    shell.data.materials.append(make_textured_mat("Wardrobe_Waistcoat_Ink", (0.48, 0.40, 0.34, 1.0), tex_paths["waistcoat"], 0.84))
+    shell.data.materials.append(make_textured_mat("Wardrobe_Coat_Ink", (0.18, 0.19, 0.21, 1.0), tex_paths["coat"], 0.86))
     transfer_weights(shell, ref_coat, rig)
 
     me_in = bpy.data.meshes.new("Detective_CoatInside_RefMatched")
@@ -523,6 +530,11 @@ def main():
                             v.co = binv @ w
             body.data.update()
 
+    hair_mat = bpy.data.materials.get("Detective_Hair_Ink")
+    if hair_mat and hair_mat.use_nodes:
+        for n in hair_mat.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Roughness"].default_value = 0.88
     print(f"REF_MATCHED_WARDROBE_BUILT: shell={len(shell.data.polygons)}q, lining={len(lining.data.polygons)}q")
 
     bpy.ops.file.pack_all()

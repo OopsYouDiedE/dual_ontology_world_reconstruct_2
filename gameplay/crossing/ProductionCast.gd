@@ -72,6 +72,10 @@ static func _apply_finish(body: Node3D, key: String) -> void:
 					mat.set_shader_parameter("surface_roughness", stock.roughness)
 					if stock.resource_name.contains("Hair") or mesh.name.contains("Hair"):
 						mat.set_shader_parameter("rim_strength", 0.14)
+					elif stock.resource_name.contains("Skin"):
+						mat.set_shader_parameter("rim_strength", 0.10)
+					elif stock.resource_name.contains("Glasses") or stock.resource_name.contains("Brows") or stock.resource_name.contains("Lashes") or stock.resource_name.contains("NoseLine") or stock.resource_name.contains("MouthLine"):
+						mat.set_shader_parameter("rim_strength", 0.0)
 				if stock.albedo_texture: mat.set_shader_parameter("base_texture", stock.albedo_texture)
 				if stock.resource_name.contains(INK_TAG):
 					var edge := ShaderMaterial.new()

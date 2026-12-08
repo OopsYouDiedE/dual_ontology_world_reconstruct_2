@@ -376,14 +376,25 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
                 else:
                     pt = pt_cyl
                 cur_ring.append(bm.verts.new(pt))
-            for k in range(len(prev_ring)):
-                kn = (k + 1) % len(prev_ring)
+            n_ar = len(prev_ring)
+            v_prev = 0.0 if st_i == 0 else stations[st_i - 1][0]
+            v_cur = u_f
+            for k in range(n_ar):
+                kn = (k + 1) % n_ar
+                u0_s = k / n_ar
+                u1_s = (k + 1) / n_ar
                 v0, v1, v2, v3 = prev_ring[k], prev_ring[kn], cur_ring[kn], cur_ring[k]
-                f = bm.faces.new((v0, v3, v2, v1) if flip else (v0, v1, v2, v3))
-                f.material_index = 3
+                uvs_s = [(u0_s, v_prev), (u1_s, v_prev), (u1_s, v_cur), (u0_s, v_cur)]
+                if flip:
+                    verts_s = (v0, v3, v2, v1)
+                    uvs_s = [uvs_s[0], uvs_s[3], uvs_s[2], uvs_s[1]]
+                else:
+                    verts_s = (v0, v1, v2, v3)
+                f = bm.faces.new(verts_s)
+                f.material_index = 4
                 f.smooth = True
-                for lp in f.loops:
-                    lp[uv_layer].uv = (0.65, 0.72)
+                for lp, uv_val in zip(f.loops, uvs_s):
+                    lp[uv_layer].uv = uv_val
             prev_ring = cur_ring
 
         # Coat cuff rim + crisp ivory shirt cuff peeking cleanly out!
@@ -516,7 +527,11 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         os.path.join(out_d, "tex_waistcoat_normal.png"), os.path.join(out_d, "tex_waistcoat_orm.png"),
     ))
     shell.data.materials.append(make_textured_mat(
-        "Wardrobe_Coat_Ink", (0.18, 0.19, 0.21, 1.0), tex_paths["coat"], 0.90,
+        "Wardrobe_Coat_Ink", (0.20, 0.21, 0.23, 1.0), tex_paths["coat"], 0.90,
+        os.path.join(out_d, "tex_coat_normal.png"), os.path.join(out_d, "tex_coat_orm.png"),
+    ))
+    shell.data.materials.append(make_textured_mat(
+        "Wardrobe_Sleeve_Ink", (0.20, 0.21, 0.23, 1.0), os.path.join(out_d, "tex_sleeve_anime.png"), 0.88,
         os.path.join(out_d, "tex_coat_normal.png"), os.path.join(out_d, "tex_coat_orm.png"),
     ))
     transfer_weights(shell, ref_coat, rig)
@@ -571,9 +586,62 @@ def main():
         trousers.data.update()
 
     make_textured_mat(
-        "Wardrobe_Trousers_Ink", (0.075, 0.078, 0.088, 1.0), None, 0.78,
+        "Wardrobe_Trousers_Ink", (0.12, 0.125, 0.14, 1.0), os.path.join(out_dir, "tex_trousers_anime.png"), 0.78,
         os.path.join(out_dir, "tex_trousers_normal.png"), os.path.join(out_dir, "tex_trousers_orm.png"),
     )
+
+    # Ensure facial features read crisply even at 4m full-body distance:
+    # (1) Slightly deepen NoseLine contrast so nose reads cleanly from far away
+    nose_mat = bpy.data.materials.get("Detective_NoseLine_Mat")
+    if nose_mat and nose_mat.use_nodes:
+        for n in nose_mat.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Base Color"].default_value = (0.18, 0.09, 0.08, 1.0)
+    # (2) Build crisp subtle anime mouth line (Detective_MouthLine) weighted to Head so mouth never disappears!
+    old_m = bpy.data.objects.get("Detective_MouthLine")
+    if old_m:
+        bpy.data.objects.remove(old_m, do_unlink=True)
+    nose_obj = bpy.data.objects.get("Detective_NoseLine")
+    if nose_obj is not None:
+        nmw = nose_obj.matrix_world
+        nzs = [(nmw @ v.co).z for v in nose_obj.data.vertices]
+        nys = [(nmw @ v.co).y for v in nose_obj.data.vertices]
+        z_mouth = min(nzs) - 0.022
+        y_mouth = min(nys) + 0.004
+        bm_m = bmesh.new()
+        xs = [-0.017, -0.009, 0.0, 0.009, 0.017]
+        top_v, bot_v = [], []
+        for x in xs:
+            dz_c = 0.0012 * ((x / 0.017) ** 2)
+            dy_c = 0.0055 * ((x / 0.017) ** 2)
+            top_v.append(bm_m.verts.new(Vector((x, y_mouth + dy_c, z_mouth + dz_c + 0.0014))))
+            bot_v.append(bm_m.verts.new(Vector((x, y_mouth + dy_c, z_mouth + dz_c - 0.0014))))
+        for k in range(len(xs) - 1):
+            f = bm_m.faces.new((bot_v[k], bot_v[k + 1], top_v[k + 1], top_v[k]))
+            f.smooth = True
+        me_m = bpy.data.meshes.new("Detective_MouthLine_Mesh")
+        bm_m.to_mesh(me_m)
+        bm_m.free()
+        mouth_obj = bpy.data.objects.new("Detective_MouthLine", me_m)
+        bpy.context.scene.collection.objects.link(mouth_obj)
+        mouth_obj.data.materials.append(make_textured_mat("Detective_MouthLine_Mat", (0.24, 0.11, 0.10, 1.0), None, 0.80))
+        vg = mouth_obj.vertex_groups.new(name="mixamorig:Head")
+        vg.add([v.index for v in mouth_obj.data.vertices], 1.0, "REPLACE")
+        mouth_obj.parent = rig
+        mouth_obj.matrix_parent_inverse = rig.matrix_world.inverted()
+        arm_m = mouth_obj.modifiers.new("Armature", "ARMATURE")
+        arm_m.object = rig
+    # (3) Gently lift any bangs tips blocking the irises so eyes & glasses shine clearly from full-body distance!
+    hair_obj = bpy.data.objects.get("Detective_Hair")
+    if hair_obj is not None:
+        hmw = hair_obj.matrix_world
+        hinv = hmw.inverted()
+        for v in hair_obj.data.vertices:
+            w = hmw @ v.co
+            if abs(w.x) < 0.052 and w.y < -0.065 and 1.545 < w.z < 1.615:
+                w.z += 0.009 * (1.0 - abs(w.x) / 0.052)
+                v.co = hinv @ w
+        hair_obj.data.update()
     make_textured_mat(
         "Wardrobe_Boots_Ink", (0.11, 0.068, 0.048, 1.0), None, 0.42,
         os.path.join(out_dir, "tex_boots_normal.png"), os.path.join(out_dir, "tex_boots_orm.png"),

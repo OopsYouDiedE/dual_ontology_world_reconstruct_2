@@ -2,7 +2,7 @@
 extends RefCounted
 ## One source for "how do I edit this piece": the 2D-tab help card, the dock's selection card,
 ## the demo gallery's plaques (world/building/gallery/) and the HTML tutorial
-## (docs/production/structure-editor-tutorial/) all read these texts.
+## (docs/production/tools-guide.md) all read these texts.
 ##
 ## Each kind: name, what (one line), handles (what each plan / 3D handle does),
 ## keys (plan shortcuts that act on it), params (Inspector values worth knowing).

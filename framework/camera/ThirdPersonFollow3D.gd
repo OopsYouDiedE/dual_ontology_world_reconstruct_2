@@ -108,7 +108,7 @@ func mutate_state(vcam: VirtualCamera3D, state: CameraState3D, delta: float) -> 
 
 
 func on_transition_from(_vcam: VirtualCamera3D, _from_state: CameraState3D, _delta: float) -> void:
-	reset_state()
+	reset_camera_state()
 
 
 func on_target_warped(delta_pos: Vector3) -> void:
@@ -116,7 +116,7 @@ func on_target_warped(delta_pos: Vector3) -> void:
 		_damped_follow_pos += delta_pos
 
 
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	_initialized = false
 	_current_side = clampf(camera_side, 0.0, 1.0)
 	_current_collision_distance = -1.0

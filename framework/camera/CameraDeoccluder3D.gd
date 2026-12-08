@@ -151,7 +151,7 @@ func post_pipeline_stage(vcam: VirtualCamera3D, stage: int, state: CameraState3D
 	_update_body_fade(_current_dist)
 
 
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	_has_current_dist = false
 	_current_dist = 0.0
 	_clear_hold_timer = 0.0

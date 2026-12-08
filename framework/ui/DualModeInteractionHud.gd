@@ -573,7 +573,7 @@ func _draw_cplus() -> void:
 
 	var title_str := str(fg.get("title", ""))
 	var title_col := Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha)
-	var state_tag := R18n.pick("已锁定", "LOCKED") if _cplus_state == State.SELECTED else R18n.pick("靠近锁定", "APPROACH")
+	var state_tag := R18n.pick("可交互", "READY") if _cplus_state == State.SELECTED else R18n.pick("靠近交互", "APPROACH")
 	draw_string(_font, Vector2(left_x + 14.0, top_y + 18.0), state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.85 * alpha))
 	var title_w := _font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	draw_string(_font, Vector2(right_x - title_w - 4.0, top_y + 19.0), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, title_col)

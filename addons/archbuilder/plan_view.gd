@@ -88,7 +88,7 @@ var grid_menu: OptionButton
 var snap_box: CheckBox
 var help_button: Button
 ## The help card in the plan's top-left corner (F1 / the "帮助" button).
-var show_help := true
+var show_help := false
 var hover_handle := {}
 ## Plan point the cursor snapped to on another piece (drawn as a ring), else null.
 var snapped_to = null
@@ -342,6 +342,8 @@ func mark_dirty() -> void:
 	_dirty = true
 
 func _process(delta: float) -> void:
+	if not in_2d and not _dirty:
+		return
 	_refresh_clock += delta
 	var rebuilds := int(Queue.stats.get("rebuilds", 0))
 	if rebuilds != _last_rebuilds or _refresh_clock > 0.6:

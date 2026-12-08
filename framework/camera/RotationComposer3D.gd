@@ -146,7 +146,7 @@ func on_target_warped(delta_pos: Vector3) -> void:
 		_prev_target_pos += delta_pos
 
 
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	_has_prev_target = false
 	_prev_target_pos = Vector3.ZERO
 	_smoothed_velocity = Vector3.ZERO

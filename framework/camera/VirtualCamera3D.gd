@@ -157,14 +157,14 @@ func force_camera_position(pos: Vector3, rot: Quaternion) -> void:
 	_state.orientation_correction = Quaternion.IDENTITY
 
 	if body != null:
-		body.reset_state()
+		body.reset_camera_state()
 	if aim != null:
-		aim.reset_state()
-	if noise != null and noise.has_method(&"reset_state"):
-		noise.call(&"reset_state")
+		aim.reset_camera_state()
+	if noise != null and noise.has_method(&"reset_camera_state"):
+		noise.call(&"reset_camera_state")
 	for ext: CameraExtension3D in extensions:
 		if ext != null:
-			ext.reset_state()
+			ext.reset_camera_state()
 
 
 func _invoke_post_stage(stage: int, delta: float) -> void:

@@ -21,5 +21,5 @@ func on_target_warped(_delta_pos: Vector3) -> void:
 
 
 ## Resets any internal extension state.
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	pass

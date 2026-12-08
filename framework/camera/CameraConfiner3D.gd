@@ -40,7 +40,7 @@ func post_pipeline_stage(_vcam: VirtualCamera3D, stage: int, state: CameraState3
 	cam_state.position_correction += _prev_displacement
 
 
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	_prev_displacement = Vector3.ZERO
 
 

@@ -626,7 +626,7 @@ func _physics_process(dt: float) -> void:
 	player_facts["corridor_repeated"] = _loop_count_at_fact >= 0
 	player_facts["reflection_lag"] = _looking_at_glass("lagging")
 	player_facts["reflection_stranger"] = _looking_at_glass("foreign_figure")
-	player_facts["extra_shadow"] = bool(player_facts.extra_shadow) and _custodian_ahead()
+	player_facts["extra_shadow"] = bool(player_facts.get("extra_shadow", false)) and _custodian_ahead()
 	player_facts["holding_anomaly_item"] = carrying_from_anomaly
 	player_facts["analyzing"] = analysis_left >= 0.0
 	player_result = rules.evaluate({"scope": "player", "known": PackedStringArray(RuleBook.PLAYER_RULES), "facts": player_facts.duplicate(), "sample": s_feet})

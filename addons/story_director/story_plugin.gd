@@ -14,7 +14,7 @@ func _enter_tree() -> void:
 	dock.name = "StoryDock"
 	add_child(dock)
 	dock.setup(self)
-	add_control_to_dock(DOCK_SLOT_RIGHT_BL, dock.root)
+	add_control_to_bottom_panel(dock.root, "剧情")
 	bridge = Bridge.new()
 	bridge.dock = dock
 	dock.bridge = bridge
@@ -58,7 +58,7 @@ func _exit_tree() -> void:
 		bridge = null
 	if is_instance_valid(dock):
 		if is_instance_valid(dock.root):
-			remove_control_from_docks(dock.root)
+			remove_control_from_bottom_panel(dock.root)
 			dock.root.queue_free()
 		dock.queue_free()
 	dock = null

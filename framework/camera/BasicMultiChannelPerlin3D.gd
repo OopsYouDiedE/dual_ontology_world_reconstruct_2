@@ -68,7 +68,7 @@ func mutate_state(_vcam: Node, state: RefCounted, delta: float) -> void:
 	cam_state.orientation_correction = (cam_state.orientation_correction * rot_offset).normalized()
 
 
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	_noise_time = 0.0
 
 

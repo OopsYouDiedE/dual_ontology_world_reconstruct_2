@@ -113,6 +113,8 @@ func set_shape(i: int) -> void:
 
 ## Is the sample within the eye's cone and not behind anything?
 func could_be_seen(ctx: Dictionary) -> bool:
+	if bool(ctx.get("eyes_closed", false)):
+		return false
 	if not ctx.has("eye"):
 		return false
 	var eye: Transform3D = ctx.eye

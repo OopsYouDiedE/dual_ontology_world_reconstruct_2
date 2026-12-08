@@ -116,7 +116,7 @@ func _enter_tree() -> void:
 	env.name = "EnvDock"
 	env.setup(self, ops)
 	add_child(env)
-	add_control_to_dock(DOCK_SLOT_LEFT_BR, env.dock)
+	add_control_to_bottom_panel(env.dock, "环境场")
 	set_force_draw_over_forwarding_enabled()
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
@@ -159,9 +159,13 @@ func _exit_tree() -> void:
 		remove_control_from_docks(dock)
 		dock.queue_free()
 	if env:
-		remove_control_from_docks(env.dock)
+		remove_control_from_bottom_panel(env.dock)
 		env.dock.queue_free()
 		env.queue_free()
+	env = null
+	plan = null
+	gizmo = null
+	ops = null
 
 ## Editor-corner toast for every refused or finished button press (warnings also go to the log).
 func notify(text: String, warn := false) -> void:

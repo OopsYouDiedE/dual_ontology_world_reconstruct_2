@@ -92,11 +92,9 @@ func bind(scope_node: Node, player_node: Node3D, eye := Callable()) -> void:
 	mirrors.clear()
 	sockets.clear()
 	anchors.clear()
-	_walk(scope)
+	var visited_roots := {}
+	_walk(scope, visited_roots)
 	for s in sectors:
-		for v in s.variant_nodes():
-			if v.get_parent() == null:
-				_walk(v)
 		if not s.variant_changed.is_connected(_on_variant_changed):
 			s.variant_changed.connect(_on_variant_changed.bind(s))
 			s.stage_changed.connect(_on_stage_changed.bind(s))
@@ -106,6 +104,7 @@ func bind(scope_node: Node, player_node: Node3D, eye := Callable()) -> void:
 	for a in anchors:
 		for id in a.target_ids():
 			anchored[id] = false
+	_update_anchors(eye_transform(), _space())
 	UnifiedInput.ensure_default_actions()
 	_start = capture()
 	authored = _start.duplicate(true)
@@ -115,7 +114,11 @@ func bind(scope_node: Node, player_node: Node3D, eye := Callable()) -> void:
 func rebase_start() -> void:
 	_start = capture()
 
-func _walk(node: Node) -> void:
+func _walk(node: Node, visited: Dictionary) -> void:
+	var iid := node.get_instance_id()
+	if visited.has(iid):
+		return
+	visited[iid] = true
 	if node.has_method(&"observation_kind"):
 		match str(node.observation_kind()):
 			"sector": sectors.append(node)
@@ -124,7 +127,11 @@ func _walk(node: Node) -> void:
 			"socket": sockets.append(node)
 			"anchor": anchors.append(node)
 	for c in node.get_children():
-		_walk(c)
+		_walk(c, visited)
+	if node.has_method(&"variant_nodes"):
+		for v in node.variant_nodes():
+			if v is Node and (v as Node).get_parent() == null:
+				_walk(v as Node, visited)
 
 ## The eyelids are drawn under the level's own UI (captions stay readable with eyes shut).
 func attach_veil(ui_layer: Node) -> void:
@@ -232,10 +239,10 @@ func is_anchored(id: String) -> bool:
 
 func _holders(s: Node, eye: Transform3D, space: PhysicsDirectSpaceState3D) -> int:
 	var mask := 0
-	if is_anchored(s.resolved_id()):
+	if is_anchored(s.fact_id()) or is_anchored(s.resolved_id()):
 		mask |= Sector.BY_ANCHOR
 	for k in sockets:
-		if k.holds_sector() and k.sector() == s:
+		if k.is_inside_tree() and k.holds_sector() and k.sector() == s:
 			mask |= Sector.BY_PIN
 			break
 	var points: PackedVector3Array = s.sample_points()
@@ -252,7 +259,7 @@ func _holders(s: Node, eye: Transform3D, space: PhysicsDirectSpaceState3D) -> in
 					direct = g
 			if folded < Optics.GRADE_HOLD:
 				for m in mirrors:
-					if not m.relays():
+					if not m.is_inside_tree() or not m.relays():
 						continue
 					var fold := Optics.fold_point(from, p, m.glass_transform(), m.size * 0.5)
 					if fold.is_empty():

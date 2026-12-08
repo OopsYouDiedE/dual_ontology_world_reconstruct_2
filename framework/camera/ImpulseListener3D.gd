@@ -90,7 +90,7 @@ func get_trauma() -> float:
 	return _trauma
 
 
-func reset_state() -> void:
+func reset_camera_state() -> void:
 	_trauma = 0.0
 	_time = 0.0
 

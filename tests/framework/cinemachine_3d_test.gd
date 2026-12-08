@@ -221,7 +221,7 @@ func _test_third_person_follow() -> void:
 	check(st_left.raw_position.x < -0.4, "ThirdPersonFollow3D converges to left shoulder -X (%.3f)" % st_left.raw_position.x)
 
 	# 3-axis independent damping: X (0.05s) converges much faster than Y (0.6s)
-	body.reset_state()
+	body.reset_camera_state()
 	target.position = Vector3.ZERO
 	var st0 := vcam.update_camera_state(Vector3.UP, 0.016)
 	var start_pos: Vector3 = st0.raw_position
@@ -300,21 +300,21 @@ func _test_follow_transposer() -> void:
 
 	# Mode 1: WORLD_SPACE ignores target rotation
 	transposer.binding_mode = Transposer.BindingMode.WORLD_SPACE
-	transposer.reset_state()
+	transposer.reset_camera_state()
 	var st_world := vcam.update_camera_state(Vector3.UP, 0.016)
 	check(st_world.raw_position.distance_to(Vector3(0.0, 0.0, 5.0)) < 1e-3,
 		"FollowTransposer3D WORLD_SPACE keeps world offset (got %s)" % str(st_world.raw_position))
 
 	# Mode 2: LOCK_TO_TARGET_WITH_WORLD_UP follows yaw (90 deg -> +X) but ignores pitch (y == 0)
 	transposer.binding_mode = Transposer.BindingMode.LOCK_TO_TARGET_WITH_WORLD_UP
-	transposer.reset_state()
+	transposer.reset_camera_state()
 	var st_up := vcam.update_camera_state(Vector3.UP, 0.016)
 	check(absf(st_up.raw_position.y) < 1e-3 and absf(st_up.raw_position.x - 5.0) < 0.05,
 		"FollowTransposer3D LOCK_TO_TARGET_WITH_WORLD_UP follows yaw only (got %s)" % str(st_up.raw_position))
 
 	# Mode 3: LOCK_TO_TARGET follows full 3D rotation including pitch (y != 0)
 	transposer.binding_mode = Transposer.BindingMode.LOCK_TO_TARGET
-	transposer.reset_state()
+	transposer.reset_camera_state()
 	var st_full := vcam.update_camera_state(Vector3.UP, 0.016)
 	check(absf(st_full.raw_position.y) > 1.5,
 		"FollowTransposer3D LOCK_TO_TARGET follows full target pitch+yaw (y=%.2f)" % st_full.raw_position.y)
@@ -360,7 +360,7 @@ func _test_rotation_composer() -> void:
 	check(turned_rad > 0.2, "RotationComposer3D hard-clamps target at SoftZone edge (turned=%.3f rad)" % turned_rad)
 
 	# 3. Lookahead: moving target aims ahead of current target position
-	comp.reset_state()
+	comp.reset_camera_state()
 	comp.dead_zone_enabled = false
 	comp.damping = Vector2.ZERO
 	comp.lookahead_time = 0.5

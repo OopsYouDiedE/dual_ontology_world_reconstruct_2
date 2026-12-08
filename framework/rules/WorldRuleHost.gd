@@ -261,7 +261,12 @@ func _refresh(delta: float) -> void:
 func _apply_readers(delta: float) -> void:
 	if readers.is_empty():
 		return
-	var ctx := {"eye": eye_transform(), "space": space(), "player": player(), "delta": delta}
+	var eyes_shut := false
+	var qsys := system("S-02")
+	if qsys != null and qsys.get("director") != null:
+		var qd = qsys.get("director")
+		eyes_shut = bool(qd.get("eyes_closed")) or float(qd.get("eye_amount")) >= 0.6
+	var ctx := {"eye": eye_transform(), "space": space(), "player": player(), "delta": delta, "eyes_closed": eyes_shut}
 	var swapped := false
 	for r in readers:
 		if is_instance_valid(r) and r.is_inside_tree() and r.apply_facts(facts, ctx):

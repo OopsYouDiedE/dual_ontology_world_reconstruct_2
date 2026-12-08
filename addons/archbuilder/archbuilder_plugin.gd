@@ -26,6 +26,7 @@ const Gizmo := preload("res://addons/archbuilder/structure_gizmo.gd")
 const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
 const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
+const RulePanel := preload("res://addons/archbuilder/rule_modifier_panel.gd")
 const UiCapture := preload("res://addons/archbuilder/ui_capture.gd")
 const AddPreview := preload("res://addons/archbuilder/add_preview.gd")
 const SEGMENTS := ["结构", "机关与标记", "目录"]
@@ -87,6 +88,7 @@ var entries: Array = []
 var ops
 ## The "环境场" dock (field heat map, probe, time line, field sources): env_dock.gd.
 var env
+var rule_panel
 var plan
 var gizmo
 var assembly_box: VBoxContainer
@@ -117,6 +119,11 @@ func _enter_tree() -> void:
 	env.setup(self, ops)
 	add_child(env)
 	add_control_to_bottom_panel(env.dock, "环境场")
+	rule_panel = RulePanel.new()
+	rule_panel.name = "RuleModifierPanel"
+	add_child(rule_panel)
+	rule_panel.setup(self)
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, rule_panel.dock)
 	set_force_draw_over_forwarding_enabled()
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
@@ -124,6 +131,7 @@ func _enter_tree() -> void:
 	scene_changed.connect(func(root):
 		_set_pending({})
 		env.reset_scene()
+		if rule_panel != null: rule_panel._schedule_refresh()
 		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
 	_sweep.call_deferred()
 	_refresh()
@@ -139,6 +147,8 @@ func _enter_tree() -> void:
 			env.slice_3d = true
 		if arg.begins_with("--archbuilder-editor-capture="):
 			_capture.call_deferred(arg.get_slice("=", 1))
+		if arg.begins_with("--archbuilder-rule-capture="):
+			_capture_rule.call_deferred(arg.get_slice("=", 1))
 
 func _exit_tree() -> void:
 	var sel := EditorInterface.get_selection()
@@ -162,6 +172,11 @@ func _exit_tree() -> void:
 		remove_control_from_bottom_panel(env.dock)
 		env.dock.queue_free()
 		env.queue_free()
+	if rule_panel:
+		remove_control_from_docks(rule_panel.dock)
+		rule_panel.dock.queue_free()
+		rule_panel.queue_free()
+	rule_panel = null
 	env = null
 	plan = null
 	gizmo = null
@@ -2032,3 +2047,37 @@ func _tour_history(s: Node3D) -> void:
 	print("TOUR_HISTORY_RESTORE nodes_back=%s (before %d, now %d) undone=%d" % [str(_authored_count(root) == n0), n0, _authored_count(root), guard])
 	plan.set_tool("select")
 	EditorInterface.set_main_screen_editor("3D")
+
+
+func _capture_rule(spec: String) -> void:
+	var parts := spec.split(",")
+	var scene := parts[0]
+	var out := parts[1]
+	var select_name := parts[2] if parts.size() > 2 else ""
+	var ei := EditorInterface
+	while ei.get_resource_filesystem().is_scanning():
+		await get_tree().process_frame
+	for i in 45:
+		await get_tree().process_frame
+	ei.open_scene_from_path(scene)
+	for i in 45:
+		await get_tree().process_frame
+	ei.set_main_screen_editor("3D")
+	var root := ei.get_edited_scene_root()
+	if root != null and select_name != "":
+		var matches := root.find_children(select_name, "", true, false)
+		if not matches.is_empty():
+			var sel := ei.get_selection()
+			sel.clear()
+			sel.add_node(matches[0])
+	if rule_panel != null:
+		rule_panel.refresh()
+		UiCapture.raise_dock(rule_panel.dock)
+	for i in 15:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var shot := ei.get_base_control().get_viewport().get_texture().get_image()
+	shot.convert(Image.FORMAT_RGB8)
+	var e := shot.save_jpg(ProjectSettings.globalize_path(out), 0.88)
+	print("ARCHBUILDER_RULE_CAPTURE %s %s" % [out, error_string(e)])
+	get_tree().quit()

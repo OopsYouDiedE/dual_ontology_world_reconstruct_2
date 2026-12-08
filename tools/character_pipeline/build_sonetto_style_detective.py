@@ -30,13 +30,13 @@ from mathutils.kdtree import KDTree
 
 def torso_pt(z: float, ang_rad: float, extra_r: float = 0.0) -> Vector:
     profile = [
-        (0.36, 0.255, 0.162,  0.004),  # crisp A-line coat hem
-        (0.64, 0.212, 0.138,  0.002),  # mid-thigh flare
-        (0.92, 0.170, 0.114, -0.002),  # hip
-        (1.06, 0.150, 0.102, -0.004),  # cinched tailored waist
-        (1.20, 0.165, 0.112, -0.005),  # ribcage
-        (1.34, 0.184, 0.116, -0.004),  # upper chest
-        (1.425, 0.188, 0.102, -0.002), # smooth tailored shoulder level
+        (0.36, 0.268, 0.166,  0.006),  # crisp wide A-line coat hem
+        (0.64, 0.216, 0.138,  0.003),  # mid-thigh flare
+        (0.92, 0.164, 0.108, -0.003),  # slim tailored hip
+        (1.08, 0.126, 0.084, -0.013),  # TAUT CINCHED WAIST + curved-in back lumbar hollow!
+        (1.21, 0.156, 0.104, -0.009),  # tapered ribcage
+        (1.34, 0.184, 0.114, -0.004),  # broad upper chest
+        (1.425, 0.192, 0.100, -0.002), # structured tailored shoulder line
         (1.470, 0.068, 0.064,  0.002), # neck base
     ]
     if z <= profile[0][0]:
@@ -225,9 +225,9 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     uv_in = bm_in.loops.layers.uv.new("UVMap")
 
     R_SKIN = 0.000
-    R_SHIRT = 0.0040
-    R_WC = 0.0110
-    R_COAT = 0.0215
+    R_SHIRT = 0.0035
+    R_WC = 0.0095
+    R_COAT = 0.0175
 
     # EXACT REFERENCE COAT OPENING: narrow vertical center strip (`17°` -> ~12cm total waistcoat width!)
     def coat_open_deg(z: float) -> float:
@@ -429,7 +429,7 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
             cen = arm_center(u_f)
             cur_ring = []
             for ang in ah_angles:
-                fold = (0.003 * math.sin(ang * 2.0)) if st_i in (3, 4) else 0.0
+                fold = 0.0
                 pt = cen + u_ax * (math.cos(ang) * (rad + fold) * 1.06) + v_ax * (math.sin(ang) * (rad + fold) * 0.98)
                 cur_ring.append(bm.verts.new(pt))
             for k in range(len(prev_ring)):
@@ -507,12 +507,19 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     b_rarm, b_rhand = rig.data.bones.get("mixamorig:RightArm"), rig.data.bones.get("mixamorig:RightHand")
     p_l0, p_l1 = (rmw @ b_larm.head_local), (rmw @ b_lhand.head_local)
     p_r0, p_r1 = (rmw @ b_rarm.head_local), (rmw @ b_rhand.head_local)
+    b_lfore, b_rfore = rig.data.bones.get("mixamorig:LeftForeArm"), rig.data.bones.get("mixamorig:RightForeArm")
+    p_le = (rmw @ b_lfore.head_local) if b_lfore else 0.5 * (p_l0 + p_l1)
+    p_re = (rmw @ b_rfore.head_local) if b_rfore else 0.5 * (p_r0 + p_r1)
     for f in bm.faces:
         c = f.calc_center_median()
         if abs(c.x) > 0.165 and 0.96 < c.z < 1.45:
-            p0, p1 = (p_l0, p_l1) if c.x > 0 else (p_r0, p_r1)
-            ad = (p1 - p0).normalized()
-            axis_pt = p0 + ad * max(0.0, min((p1 - p0).length, (c - p0).dot(ad)))
+            p0, pe, p1 = (p_l0, p_le, p_l1) if c.x > 0 else (p_r0, p_re, p_r1)
+            # Pick nearest point on 2-segment Arm->ForeArm->Hand polyline!
+            d1 = (pe - p0); l1 = max(d1.length, 1e-5)
+            q1 = p0 + d1 * max(0.0, min(1.0, (c - p0).dot(d1) / (l1 * l1)))
+            d2 = (p1 - pe); l2 = max(d2.length, 1e-5)
+            q2 = pe + d2 * max(0.0, min(1.0, (c - pe).dot(d2) / (l2 * l2)))
+            axis_pt = q1 if (c - q1).length <= (c - q2).length else q2
             out_dir = c - axis_pt
         else:
             out_dir = Vector((c.x, c.y, 0.0))

@@ -56,8 +56,8 @@ BOOT_SOLE_M = 0.024  # shoes03 sole below the bare MPFB sole (checked after fitt
 
 # Macro sliders are 0..1. age 0.5 = 25 y, 0.1875 = 11 y (MakeHuman convention): 0.44 ≈ 22 y.
 MACRO = {
-    "gender": 1.0, "age": 0.43, "muscle": 0.74, "weight": 0.17,
-    "proportions": 0.88, "height": 0.56, "cupsize": 0.5, "firmness": 0.5,
+    "gender": 1.0, "age": 0.43, "muscle": 0.72, "weight": 0.20,
+    "proportions": 0.85, "height": 0.56, "cupsize": 0.5, "firmness": 0.5,
     "race": {"asian": 0.40, "caucasian": 0.57, "african": 0.03},
 }
 
@@ -69,8 +69,8 @@ DETAILS = {
     # head & jaw
     # User review 2026-12-08: sharper, more pointed chin; a less rounded, more angular face.
     "head-oval": 0.10, "head-invertedtriangular": 0.50, "head-fat-decr": 0.50,
-    "chin-triangle": 0.85, "chin-width-decr": 0.70,
-    "chin-prominent-incr": 0.08, "chin-height-incr": 0.08, "chin-bones-incr": 0.35,
+    "chin-triangle": 0.45, "chin-width-decr": 0.55,
+    "chin-prominent-incr": 0.08, "chin-height-incr": 0.08, "chin-bones-incr": 0.15,
     "head-angle-in": 0.10, "forehead-scale-vert-incr": 0.10,
     # cheeks
     "l-cheek-bones-incr": 0.40, "r-cheek-bones-incr": 0.40,
@@ -98,10 +98,10 @@ DETAILS = {
     "l-ear-flap-decr": 0.25, "r-ear-flap-decr": 0.25,
     "measure-neck-height-incr": 0.30, "neck-scale-horiz-decr": 0.15, "neck-scale-depth-decr": 0.10,
     # torso & limbs
-    "torso-vshape-incr": 0.34, "measure-waist-circ-decr": 0.52,
-    "hip-scale-horiz-decr": 0.34, "measure-upperarm-circ-decr": 0.16,
+    "torso-vshape-incr": 0.22, "measure-waist-circ-decr": 0.22,
+    "hip-scale-horiz-decr": 0.24, "measure-upperarm-circ-decr": 0.16,
     # muscle definition (user review 2026-12-08: raise every muscle parameter): lean but toned
-    "torso-muscle-pectoral-incr": 0.50, "torso-muscle-dorsi-incr": 0.44,
+    "torso-muscle-pectoral-incr": 0.35, "torso-muscle-dorsi-incr": 0.45,
     "stomach-tone-incr": 0.95, "pelvis-tone-incr": 0.48,
     "l-upperarm-shoulder-muscle-incr": 0.28, "r-upperarm-shoulder-muscle-incr": 0.28,
     "l-upperarm-muscle-incr": 0.44, "r-upperarm-muscle-incr": 0.44,
@@ -119,7 +119,7 @@ ANIME_FACE = {"strength": 1.0}
 # Facet sculpt (mpfb_detective/sculpt.py) on the nose only (bridge, side walls, tip and base planes):
 # the jaw and cheeks are the anime face fit's (cheek / jaw facets carved the cheeks into a pyramid).
 # The keys are part of the shape the proportion solver measures.
-FACETS = {"strength": 1.0, "regions": ("nose",)}
+FACETS = {"strength": 0.35, "regions": ("nose",)}
 
 
 def facet_spec():

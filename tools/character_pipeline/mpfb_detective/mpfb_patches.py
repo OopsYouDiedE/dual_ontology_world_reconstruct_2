@@ -96,91 +96,64 @@ def continuous_macros(TargetService, cutoff=MACRO_CUTOFF):
 
 
 def seal_nostrils_mesh(obj) -> tuple[int, int]:
-    """Runtime topological nostril-cavity removal & flush cap on an MPFB hm08 mesh.
+    """Non-destructive runtime harmonic Laplacian seal for MPFB hm08 nostril cavities.
 
-    Deletes the recessed inner nostril-cavity faces and loose interior tube vertices, then caps
-    both nostril openings flush with clean polygons (`bmesh.ops.holes_fill`) while preserving
-    all existing shape keys (e.g. FACS expressions). Call after target/FACS loading and before
-    export so MPFB target vertex-index maps stay intact during target loading.
+    Smooths recessed inner nostril-tube vertices flush with their outer rim (28 harmonic
+    Laplacian passes) without deleting faces or creating N-gons, preserving 100% of quad
+    topology and all FACS shape keys.
     """
-    import bmesh
-    import bpy
+    from mathutils import Vector
 
     if obj is None or obj.type != "MESH":
         return (0, 0)
     mw = obj.matrix_world
-    mw3 = mw.to_3x3()
+    inv = mw.inverted()
     me = obj.data
     basis = me.shape_keys.key_blocks[0].data if (me.shape_keys and me.shape_keys.key_blocks) else me.vertices
-    nose_pts = [
-        mw @ v.co
-        for v in basis
-        if abs((mw @ v.co).x) < 0.016 and 1.35 < (mw @ v.co).z < 1.90 and (mw @ v.co).y < -0.06
-    ]
+    pts = [mw @ v.co for v in basis]
+    nose_pts = [p for p in pts if abs(p.x) < 0.015 and 1.35 < p.z < 1.90 and p.y < -0.06]
     if not nose_pts:
         return (0, 0)
     tip_p = min(nose_pts, key=lambda p: p.y)
     z_tip, y_tip = tip_p.z, tip_p.y
-    z_base = z_tip - 0.0115
+    z_root = z_tip + 0.036
+    z_base = z_tip - 0.011
 
-    prev_active = bpy.context.view_layer.objects.active
-    prev_mode = getattr(prev_active, "mode", "OBJECT") if prev_active else "OBJECT"
-    if prev_active and prev_mode != "OBJECT":
-        bpy.ops.object.mode_set(mode="OBJECT")
+    adj = {v.index: set() for v in me.vertices}
+    for e in me.edges:
+        adj[e.vertices[0]].add(e.vertices[1])
+        adj[e.vertices[1]].add(e.vertices[0])
 
-    bpy.context.view_layer.objects.active = obj
-    obj.select_set(True)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bm = bmesh.from_edit_mesh(me)
-    bm.faces.ensure_lookup_table()
-    bm.verts.ensure_lookup_table()
+    cavity_ids = set()
+    for i, w in enumerate(pts):
+        if 0.0014 < abs(w.x) < 0.0125 and z_base - 0.0025 < w.z < z_tip + 0.004 and y_tip + 0.003 < w.y < y_tip + 0.020:
+            y_bridge = y_tip + 0.018 * max(0.0, (w.z - z_tip) / max(z_root - z_tip, 1e-5))
+            if w.y > y_bridge + 0.0025 or w.z < z_tip - 0.0025:
+                cavity_ids.add(i)
 
-    to_delete = []
-    for f in bm.faces:
-        c = mw @ f.calc_center_median()
-        if 0.0014 < abs(c.x) < 0.0135 and z_base - 0.0025 < c.z < z_tip + 0.006 and y_tip + 0.0025 < c.y < y_tip + 0.022:
-            n = (mw3 @ f.normal).normalized()
-            t_u = max(0.0, min(1.0, (y_tip + 0.016 - c.y) / 0.014))
-            z_plane = z_base + (z_tip - z_base) * t_u
-            if (c.z > z_plane + 0.0003 and (n.z < -0.20 or n.y > 0.12 or (c.x * n.x < -0.18))) or (
-                n.z < -0.58 and c.y > y_tip + 0.0035
-            ):
-                to_delete.append(f)
+    cur = list(pts)
+    for _ in range(28):
+        nxt = list(cur)
+        for i in cavity_ids:
+            nbs = adj[i]
+            if not nbs:
+                continue
+            avg = sum((cur[j] for j in nbs), Vector()) / len(nbs)
+            nxt[i] = cur[i].lerp(avg, 0.60)
+        cur = nxt
 
-    n_del = len(to_delete)
-    n_cap = 0
-    if n_del > 0:
-        bmesh.ops.delete(bm, geom=to_delete, context="FACES")
-        loose_verts = [v for v in bm.verts if not v.link_faces]
-        if loose_verts:
-            bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
-        boundary_edges = [
-            e
-            for e in bm.edges
-            if e.is_boundary
-            and abs((mw @ (0.5 * (e.verts[0].co + e.verts[1].co))).x) < 0.016
-            and z_base - 0.005 < (mw @ (0.5 * (e.verts[0].co + e.verts[1].co))).z < z_tip + 0.008
-            and y_tip < (mw @ (0.5 * (e.verts[0].co + e.verts[1].co))).y < y_tip + 0.025
-        ]
-        res = bmesh.ops.holes_fill(bm, edges=boundary_edges, sides=0)
-        new_faces = res.get("faces", [])
-        n_cap = len(new_faces)
-        uv_layer = bm.loops.layers.uv.active
-        if uv_layer is not None:
-            for f in new_faces:
-                for loop in f.loops:
-                    v = loop.vert
-                    for other_l in v.link_loops:
-                        if other_l.face not in new_faces:
-                            loop[uv_layer].uv = other_l[uv_layer].uv.copy()
-                            break
-                f.smooth = True
-        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-
-    bmesh.update_edit_mesh(me)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    if me.shape_keys and me.shape_keys.key_blocks:
+        deltas = [(inv @ cur[i]) - basis[i].co for i in range(len(basis))]
+        for i in cavity_ids:
+            basis[i].co = inv @ cur[i]
+        for kb in me.shape_keys.key_blocks[1:]:
+            for i in cavity_ids:
+                kb.data[i].co += deltas[i]
+    else:
+        for i in cavity_ids:
+            me.vertices[i].co = inv @ cur[i]
     me.update()
-    return (n_del, n_cap)
+    return (len(cavity_ids), 0)
 
 
 def no_nostril_holes(TargetService):

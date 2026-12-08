@@ -40,8 +40,10 @@ const MIRROR_ACTION := "obs_mirror:"
 const ANCHOR_ACTION := "obs_anchor:"
 const COLLAPSE_ACTION := "obs_collapse:"
 
-## Half angle of what counts as "looking at" (narrower than the screen: the edge does not hold).
-@export_range(10.0, 60.0, 1.0) var view_half_angle := 36.0
+## Half angle of what counts as "looking at" (wide enough to cover screen-edge peripheral vision).
+@export_range(10.0, 80.0, 1.0) var view_half_angle := 52.0
+## Automatically widen the sight cone to cover the active Camera3D's horizontal half-FOV (+2° margin).
+@export var match_camera_fov := true
 ## A watched thing stays watched this long after the gaze slips off it (mouse jitter is not a choice).
 @export_range(0.0, 1.0, 0.05) var gaze_grace := 0.4
 @export_range(0.05, 1.5, 0.05) var closing_seconds := 0.35
@@ -197,9 +199,27 @@ func step(delta: float) -> void:
 func eye_transform() -> Transform3D:
 	if eye_provider.is_valid():
 		return eye_provider.call()
-	if is_instance_valid(player) and player.get("camera") is Camera3D:
-		return (player.get("camera") as Camera3D).global_transform
+	var cam := _active_camera()
+	if cam != null:
+		return cam.global_transform
 	return Transform3D.IDENTITY
+
+func _active_camera() -> Camera3D:
+	if is_instance_valid(player) and player.get("camera") is Camera3D:
+		return player.get("camera") as Camera3D
+	if is_inside_tree():
+		return get_viewport().get_camera_3d()
+	return null
+
+## Effective sight cone half-angle: covers the active camera's horizontal half-FOV (+2° margin)
+## when `match_camera_fov` is enabled so objects at the screen edge never pop in peripheral vision.
+func effective_view_half_angle() -> float:
+	if not match_camera_fov:
+		return view_half_angle
+	var cam := _active_camera()
+	if cam == null:
+		return view_half_angle
+	return maxf(view_half_angle, Optics.camera_horizontal_half_fov(cam, view_half_angle) + 2.0)
 
 func _space() -> PhysicsDirectSpaceState3D:
 	var n := scope as Node3D
@@ -235,7 +255,13 @@ func _update_anchors(eye: Transform3D, space: PhysicsDirectSpaceState3D = null) 
 				anchored[str(t.fact_id())] = true
 
 func is_anchored(id: String) -> bool:
-	return bool(anchored.get(id, false))
+	if bool(anchored.get(id, false)):
+		return true
+	var norm := FactExpression.sanitize_id(id)
+	for k in anchored:
+		if bool(anchored[k]) and FactExpression.sanitize_id(str(k)) == norm:
+			return true
+	return false
 
 func _holders(s: Node, eye: Transform3D, space: PhysicsDirectSpaceState3D) -> int:
 	var mask := 0
@@ -275,28 +301,16 @@ func _holders(s: Node, eye: Transform3D, space: PhysicsDirectSpaceState3D) -> in
 		mask |= Sector.BY_MIRROR_LIGHT
 	# Eyes hold nothing they cannot see: no light, no gaze.
 	if eye_amount < 0.6 and s.light_grade >= Optics.GRADE_GLOW:
+		var cone_half := effective_view_half_angle()
 		var seen := 0
 		var forward := -eye.basis.z
 		var body := [s, player] if is_instance_valid(player) else [s]
 		for p in points:
-			if Optics.in_cone(eye.origin, forward, p, view_half_angle) and Optics.segment_clear(space, eye.origin, p, body, sight_mask):
+			if Optics.in_cone(eye.origin, forward, p, cone_half) and Optics.segment_clear(space, eye.origin, p, body, sight_mask):
 				seen |= Sector.BY_GAZE
 				break
-		if seen == 0:
-			for m in mirrors:
-				if not m.relays():
-					continue
-				var glass: Transform3D = m.glass_transform()
-				for p in points:
-					var fold := Optics.fold_point(eye.origin, p, glass, m.size * 0.5)
-					if fold.is_empty() or not Optics.in_cone(eye.origin, forward, fold.point, view_half_angle):
-						continue
-					if Optics.segment_clear(space, eye.origin, fold.point, [player, m], sight_mask) \
-							and Optics.segment_clear(space, fold.point, p, [s, m], sight_mask):
-						seen |= Sector.BY_MIRROR_GAZE
-						break
-				if seen != 0:
-					break
+		if seen == 0 and Optics.can_see_through_mirrors(eye, points, mirrors, space, s, player, cone_half, sight_mask):
+			seen |= Sector.BY_MIRROR_GAZE
 		if seen != 0:
 			_last_seen[s] = [_clock, seen]
 		elif _last_seen.has(s) and _clock - float(_last_seen[s][0]) <= gaze_grace:
@@ -401,16 +415,43 @@ func refresh_prompts() -> void:
 	for k in sockets:
 		k.prompt(carried)
 
-## No pin holds any part of the room (rule S-02's `room_unanchored`).
+## No pin holds any part of the room.
 func room_unpinned() -> bool:
 	for k in sockets:
 		if k.holds_sector():
 			return false
 	return true
 
-## Facts for the rule engine (framework/rules), in RuleVocabulary's words: no pin and no anchor holds the room.
+## Any sector currently held by an active QuantumAnchor3D (using normalized fact IDs).
+func room_anchor_held() -> bool:
+	for s in sectors:
+		if is_instance_valid(s) and is_anchored(s.fact_id()):
+			return true
+	return false
+
+## Any sector currently held by strong light (direct or mirror-relayed SwitchLamp3D).
+func room_lit_held() -> bool:
+	for s in sectors:
+		if is_instance_valid(s) and s.is_inside_tree() and (s.holders & (Sector.BY_LIGHT | Sector.BY_MIRROR_LIGHT)) != 0:
+			return true
+	return false
+
+## Any active companion / teammate guarding the room inside `scope`.
+func room_companion_watched() -> bool:
+	if scope == null or not scope.is_inside_tree():
+		return false
+	for grp in [&"teammate", &"companion"]:
+		for n in scope.get_tree().get_nodes_in_group(grp):
+			if n is Node3D and n.is_inside_tree() and (n as Node3D).visible and (scope == n or scope.is_ancestor_of(n)):
+				return true
+	return false
+
+## Facts for the rule engine (framework/rules), in RuleVocabulary's words:
+## no pin, no active anchor, no strong holding light, and no watching companion holds the room.
 func facts() -> Dictionary:
-	return {"room_unanchored": room_unpinned() and not sectors.any(func(s): return is_anchored(s.resolved_id()))}
+	return {
+		"room_unanchored": room_unpinned() and not room_anchor_held() and not room_lit_held() and not room_companion_watched(),
+	}
 
 # ── state: capture / restore / readout ───────────────────────────────────────
 

@@ -10,13 +10,15 @@ class_name FactSwitch3D
 ## while the game runs (meshes, colliders and interactables come and go in one frame).
 ##
 ## `swap_unseen`: the change waits until the player cannot see it happen (out of the view cone, or
-## behind something) — the pillar or the corner does the trick, not a pop in plain sight.
+## behind something, including via active RelayMirror3D reflections) — the pillar or the corner does
+## the trick, not a pop in plain sight.
 ## `latch`: once it has left shape 0 it stays (a lock that opened stays open).
 
 signal switched(from: int, to: int)
 
 const READER := &"fact_reader"
 const Facts := preload("res://framework/rules/FactExpression.gd")
+const Optics := preload("res://world/observation/ObservationOptics.gd")
 const SEEN_HALF_ANGLE := 58.0
 const SEEN_RANGE := 40.0
 
@@ -111,7 +113,16 @@ func set_shape(i: int) -> void:
 	if latch and index != 0:
 		latched = true
 
-## Is the sample within the eye's cone and not behind anything?
+## Sample points used for direct and mirror sightline checks.
+func sample_points() -> PackedVector3Array:
+	var at := global_transform * sample_offset
+	return PackedVector3Array([
+		at,
+		at + Vector3(0, sample_radius, 0),
+		at - Vector3(0, sample_radius * 0.8, 0),
+	])
+
+## Is the sample within the eye's cone (directly or reflected in an active mirror) and unobstructed?
 func could_be_seen(ctx: Dictionary) -> bool:
 	if bool(ctx.get("eyes_closed", false)):
 		return false
@@ -121,35 +132,31 @@ func could_be_seen(ctx: Dictionary) -> bool:
 	var at := global_transform * sample_offset
 	var to := at - eye.origin
 	var dist := to.length()
-	if dist > SEEN_RANGE:
-		return false
-	if dist > sample_radius + 0.05:
-		var ang := rad_to_deg((-eye.basis.z).angle_to(to))
-		var widen := rad_to_deg(atan2(sample_radius, dist))
-		if ang > SEEN_HALF_ANGLE + widen:
-			return false
 	var space: PhysicsDirectSpaceState3D = ctx.get("space")
-	if space == null:
-		return true
-	for target in [at, at + Vector3(0, sample_radius, 0), at - Vector3(0, sample_radius * 0.8, 0)]:
-		if _clear(space, eye.origin, target, ctx.get("player")):
-			return true
-	return false
+	var player: Node = ctx.get("player") as Node
+	var half_angle: float = maxf(SEEN_HALF_ANGLE, float(ctx.get("view_half_angle", SEEN_HALF_ANGLE)))
+	var sight_mask: int = int(ctx.get("sight_mask", 1))
+	var pts := sample_points()
 
-func _clear(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3, player) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(a, b, 1)
-	var exclude: Array[RID] = []
-	if player is CollisionObject3D:
-		exclude.append((player as CollisionObject3D).get_rid())
-	q.exclude = exclude
-	var hit := space.intersect_ray(q)
-	if hit.is_empty():
+	if dist <= SEEN_RANGE:
+		var in_direct_cone := true
+		if dist > sample_radius + 0.05:
+			var ang := rad_to_deg((-eye.basis.z).angle_to(to))
+			var widen := rad_to_deg(atan2(sample_radius, dist))
+			in_direct_cone = ang <= half_angle + widen
+		if in_direct_cone:
+			if space == null:
+				return true
+			var pass_through: Array = [self, player] if is_instance_valid(player) else [self]
+			for target in pts:
+				if Optics.segment_clear(space, eye.origin, target, pass_through, sight_mask):
+					return true
+
+	# Also check active mirrors so a door behind the player never pops while visible in a mirror.
+	var mirrors: Array = ctx.get("mirrors", [])
+	if not mirrors.is_empty() and Optics.can_see_through_mirrors(eye, pts, mirrors, space, self, player, half_angle, sight_mask):
 		return true
-	# Hitting the switch's own shape, or something right at the sample, is seeing it.
-	var n := hit.collider as Node
-	if n != null and (n == self or is_ancestor_of(n)):
-		return true
-	return (hit.position as Vector3).distance_to(b) < 0.08
+	return false
 
 func capture_state() -> Dictionary:
 	return {"index": index, "latched": latched}

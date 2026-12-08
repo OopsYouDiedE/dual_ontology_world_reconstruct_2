@@ -14,6 +14,13 @@ class_name WorldRuleSystem
 ## identifier keys (phase_<axis>, variant_<id>, anchored_<id>…), where every other rule and every
 ## fact reader (gates, phase switches, gauges) can read them.
 
+## Recommended step-order tiers (lower runs earlier; ties keep registry order).
+const PHASE_SENSOR := 10
+const PHASE_WORLD := 50
+const PHASE_META := 80
+const PHASE_DAEMON := 90
+const PHASE_DEFAULT := 100
+
 var host: WorldRuleHost
 ## The tagged nodes that woke it.
 var subjects: Array[Node] = []
@@ -37,16 +44,24 @@ func rule_id() -> String:
 
 # ── virtuals ────────────────────────────────────────────────────────────────
 
+## Step priority (lower runs earlier): Sensor=10, World=50, Meta=80, Daemon=90, default=100.
+func phase_priority() -> int:
+	return PHASE_DEFAULT
+
 ## Called once with the tagged nodes found in the level (never empty).
 func attach(nodes: Array[Node]) -> void:
 	subjects = nodes
 
-## One step of the rule (the host calls it every physics frame, in registry order).
+## One step of the rule (the host calls it every physics frame, sorted by phase_priority()).
 func step(_delta: float) -> void:
 	pass
 
 ## Facts for the shared blackboard (identifier keys).
 func facts() -> Dictionary:
+	return {}
+
+## Extra context fields contributed to `fact_reader` nodes each step (e.g. eyes_closed, mirrors).
+func reader_context() -> Dictionary:
 	return {}
 
 ## Level actions this rule answers itself; true = handled.

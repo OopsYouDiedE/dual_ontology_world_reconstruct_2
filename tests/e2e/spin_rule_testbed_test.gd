@@ -116,7 +116,7 @@ func run() -> void:
 	root.size = Vector2i(1280, 720)
 	await open_scene()
 	check(bool(lv.audit_report.get("ok", false)), "manifest audit passes")
-	check(host.is_attached and host.awake_ids() == PackedStringArray(["S-02", "S-06"]) and host.dormant.is_empty(),
+	check(host.is_attached and host.awake_ids() == PackedStringArray(["S-02", "S-06"]) and not host.dormant.has("S-02") and not host.dormant.has("S-06"),
 		"both rules woke on the room's tags: %s" % ", ".join(host.awake_ids()))
 	check(spin != null and spin.cuts.size() == 4 and spin.seams.size() == 2, "S-06 took 4 cuts and 2 seam sides")
 	check(d != null and host.system("S-02").made_director and d.anchors.size() == 1 and d.lamps.size() == 1,

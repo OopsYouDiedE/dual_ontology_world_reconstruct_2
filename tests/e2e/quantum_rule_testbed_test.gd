@@ -78,7 +78,7 @@ func run() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE))
 	await open_scene()
 	check(bool(lv.audit_report.get("ok", false)), "manifest audit passes")
-	check(host.is_attached and host.awake_ids() == PackedStringArray(["S-02"]) and host.dormant == PackedStringArray(["S-06"]),
+	check(host.is_attached and host.awake_ids() == PackedStringArray(["S-02"]) and host.dormant.has("S-06") and not host.dormant.has("S-02"),
 		"the quantum rule woke on the room's tags; the spin rule stays dormant (no cut here)")
 	var rule = host.system("S-02")
 	check(rule.made_director and d != null and d.scope == s, "no director authored: the rule made one over the whole room")

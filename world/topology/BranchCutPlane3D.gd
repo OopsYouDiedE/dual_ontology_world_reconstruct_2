@@ -44,6 +44,11 @@ const COLOR := Color("c58cff")
 ## Tokens of a crossing along the arrow / against it (for turn sequences).
 @export var plus_token := "L"
 @export var minus_token := "R"
+## Spatial hysteresis deadband half-width (metres): after a crossing, the body must clear ±hysteresis
+## (or leave the sheet's XY span) before another crossing can trigger, preventing jitter/line-scrubbing.
+@export_range(0.0, 1.0, 0.05) var hysteresis := 0.25
+## Optional minimum time (seconds) between counted crossings on this sheet (0 = spatial hysteresis only).
+@export_range(0.0, 2.0, 0.05) var cooldown := 0.0
 ## Leaving this box (local; zero = never) puts phase, winding and tail back to the start, unless
 ## an anchor pins the cut: the hall forgets you once you walk out.
 @export var home_size := Vector3.ZERO:
@@ -59,6 +64,8 @@ var phase := 0
 var winding := 0
 var crossings := 0
 var tail := ""
+var _armed := true
+var _cooldown_left := 0.0
 
 func _enter_tree() -> void:
 	add_to_group(TAG)
@@ -103,6 +110,36 @@ static func plane_crossing(xf: Transform3D, rect: Vector2, p0: Vector3, p1: Vect
 		return 0
 	return 1 if b.z >= 0.0 else -1
 
+## True when hysteresis and cooldown allow the next crossing to count.
+func is_armed() -> bool:
+	return _armed and _cooldown_left <= 0.0
+
+func tick_cooldown(delta: float) -> void:
+	if _cooldown_left > 0.0:
+		_cooldown_left = maxf(0.0, _cooldown_left - maxf(0.0, delta))
+
+## Re-arm the sheet once `world_point` has cleared the ±hysteresis band (or left the sheet's XY span).
+func update_arming(world_point: Vector3) -> void:
+	if _armed:
+		return
+	if hysteresis <= 0.0:
+		_armed = true
+		return
+	var local := global_transform.affine_inverse() * world_point
+	var outside_xy := absf(local.x) > size.x * 0.5 + hysteresis or local.y < -hysteresis or local.y > size.y + hysteresis
+	if outside_xy or absf(local.z) >= hysteresis:
+		_armed = true
+
+## Disarm after a counted crossing unless `world_point` already cleared the hysteresis band.
+func on_crossed_to(world_point: Vector3) -> void:
+	if cooldown > 0.0:
+		_cooldown_left = cooldown
+	if hysteresis <= 0.0:
+		_armed = true
+		return
+	_armed = false
+	update_arming(world_point)
+
 ## Apply one crossing. `locked` (an anchor pins the cut): nothing turns. Returns true when it counted.
 func cross(direction: int, locked := false) -> bool:
 	crossings += 1
@@ -129,6 +166,8 @@ func at_start() -> bool:
 
 ## Back to the start (phase, winding, tail). Returns true when anything changed.
 func reset() -> bool:
+	_armed = true
+	_cooldown_left = 0.0
 	if at_start():
 		return false
 	var from := phase
@@ -148,6 +187,8 @@ func restore_state(d: Dictionary) -> void:
 	winding = int(d.get("winding", 0))
 	tail = str(d.get("tail", ""))
 	crossings = int(d.get("crossings", 0))
+	_armed = true
+	_cooldown_left = 0.0
 	if phase != from:
 		phase_changed.emit(from, phase)
 

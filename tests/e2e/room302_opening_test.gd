@@ -66,7 +66,7 @@ func run() -> void:
 			check(false, "dialogue %s has English text" % dl.id)
 	host = lv.world_rules
 	var layout := lv.layout
-	check(host.awake_ids() == PackedStringArray(["S-02", "S-06"]) and host.dormant.is_empty(),
+	check(host.awake_ids() == PackedStringArray(["S-02", "S-06"]) and not host.dormant.has("S-02") and not host.dormant.has("S-06"),
 		"both resident rules woke on the room's tags (the morning column's cut too, though out of the tree)")
 	check(not lv.quantum.made_director and d == s.get_node("ObservationDirector"), "the quantum rule took the room's own director")
 	var q := layout.quantum()

@@ -43,7 +43,12 @@ const COLOR_PLAIN := Color("9aa3ad")
 		_redraw()
 		if Engine.is_editor_hint():
 			update_configuration_warnings()
-@export var one_way := false
+@export var one_way := false:
+	set(v):
+		one_way = v
+		_redraw()
+		if Engine.is_editor_hint():
+			update_configuration_warnings()
 ## The way out the rules may never touch.
 @export var safe_exit := false:
 	set(v):
@@ -96,6 +101,16 @@ func linked() -> PortalPort3D:
 		return null
 	return get_node_or_null(link) as PortalPort3D
 
+## True when a body entering this port against its arrow may be carried to `linked()`.
+## Blocked in reverse when the partner port is marked `one_way` toward this port.
+func can_carry() -> bool:
+	var other := linked()
+	if other == null or not is_open():
+		return false
+	if other.one_way and other.linked() == self and not one_way:
+		return false
+	return true
+
 ## Where the segment `p0 → p1` (world) passes the opening: +1 along the arrow, -1 against, 0 not at all.
 func crossing(p0: Vector3, p1: Vector3) -> int:
 	return Cut.plane_crossing(global_transform, opening, p0, p1)
@@ -122,7 +137,7 @@ func rule_warnings() -> PackedStringArray:
 		else:
 			if other == self:
 				out.append("Port '%s' is linked to itself." % id)
-			elif other.linked() != self:
+			elif not one_way and other.linked() != self:
 				out.append("Seam '%s' → '%s' is one-sided: link the other port back." % [id, other.resolved_id()])
 			if not opening.is_equal_approx(other.opening):
 				out.append("Seam '%s': its opening differs from the linked port's." % id)
@@ -142,7 +157,8 @@ func _redraw() -> void:
 		text = "SAFE EXIT · %s → %s" % [zone, leads_to]
 	elif not link.is_empty():
 		var other := linked()
-		text = "seam %s ⇄ %s" % [resolved_id(), other.resolved_id() if other != null else "?"]
+		var arrow := "→" if one_way else "⇄"
+		text = "seam %s %s %s" % [resolved_id(), arrow, other.resolved_id() if other != null else "?"]
 	else:
 		text = "port %s → %s" % [zone, leads_to]
 	if not expression.strip_edges().is_empty():

@@ -9,7 +9,8 @@ extends WorldRuleSystem
 ##   collapsed_<id>    a one-shot piece has settled for good
 ##   anchored_<id>     an anchor holds that piece or that branch cut right now (the spin rule reads
 ##                     it: an anchored cut stops turning — the spin × quantum lock)
-##   room_unanchored   nothing pins or anchors any piece of the room (rulebook S-02)
+##   room_unanchored   nothing pins, anchors, strongly lights, or guards any piece of the room (S-02)
+##   eyes_closed       player's eyes are closed enough to break visual observation
 ## One-shot collapses go to the level's save the moment they happen and come back on load.
 
 signal collapsed(sector: Node)
@@ -23,6 +24,9 @@ const Director := preload("res://gameplay/observation/ObservationDirector.gd")
 var director: ObservationDirector
 ## The director was made by the rule (none authored in the level).
 var made_director := false
+
+func phase_priority() -> int:
+	return PHASE_SENSOR
 
 func attach(nodes: Array[Node]) -> void:
 	super.attach(nodes)
@@ -64,6 +68,7 @@ func facts() -> Dictionary:
 	if director == null:
 		return {}
 	var out := director.facts()
+	out["eyes_closed"] = bool(director.eyes_closed) or float(director.eye_amount) >= 0.6
 	for s in director.sectors:
 		var id := key(str(s.fact_id()))
 		out["variant_" + id] = int(s.variant)
@@ -71,6 +76,17 @@ func facts() -> Dictionary:
 	for id in director.anchored:
 		out["anchored_" + key(str(id))] = bool(director.anchored[id])
 	return out
+
+func reader_context() -> Dictionary:
+	if director == null:
+		return {}
+	return {
+		"eyes_closed": bool(director.eyes_closed) or float(director.eye_amount) >= 0.6,
+		"eye_amount": float(director.eye_amount),
+		"mirrors": director.mirrors,
+		"view_half_angle": director.effective_view_half_angle(),
+		"sight_mask": director.sight_mask,
+	}
 
 func handle_action(action_id: String) -> bool:
 	return director != null and director.handle_action(action_id)

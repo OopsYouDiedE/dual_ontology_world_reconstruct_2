@@ -12,35 +12,49 @@ var source := ""
 ## Last parse or run error ("" when fine).
 var error := ""
 var _expr: Expression
-var _names := PackedStringArray()
-var _signature := ""
+var _parsed_source := ""
+var _ref_names := PackedStringArray()
+var _ref_sn: Array[StringName] = []
+var _values := []
 
 func _init(text := "") -> void:
 	source = text
 
+func _compile() -> void:
+	_parsed_source = source
+	_ref_names = unknown_names(source, PackedStringArray())
+	_ref_sn.clear()
+	for n in _ref_names:
+		_ref_sn.append(StringName(n))
+	_values.resize(_ref_names.size())
+	_expr = Expression.new()
+	if _expr.parse(source, _ref_names) != OK:
+		error = _expr.get_error_text()
+		_expr = null
+	else:
+		error = ""
+
 func evaluate(facts: Dictionary, default_value = null):
 	if source.strip_edges().is_empty():
 		return default_value
-	var names := PackedStringArray()
-	for k in facts.keys():
-		names.append(str(k))
-	names.sort()
-	var sig := ",".join(names)
-	if sig != _signature:
-		_signature = sig
-		_names = names
-		_expr = Expression.new()
-		if _expr.parse(source, _names) != OK:
-			error = _expr.get_error_text()
-			_expr = null
-		else:
-			error = ""
+	if _expr == null or source != _parsed_source:
+		if source != _parsed_source:
+			_compile()
 	if _expr == null:
 		return default_value
-	var values := []
-	for n in _names:
-		values.append(facts.get(n, facts.get(StringName(n))))
-	var out = _expr.execute(values, null, false)
+	var count := _ref_names.size()
+	for i in count:
+		var k: String = _ref_names[i]
+		if facts.has(k):
+			_values[i] = facts[k]
+		else:
+			var sn: StringName = _ref_sn[i]
+			if facts.has(sn):
+				_values[i] = facts[sn]
+			else:
+				error = "missing fact " + k
+				return default_value
+	var out = _expr.execute(_values, null, false)
 	if _expr.has_execute_failed():
 		error = _expr.get_error_text()
 		return default_value

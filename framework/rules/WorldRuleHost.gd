@@ -149,7 +149,10 @@ func attach(scope_node: Node, level_node: Node = null, ui: CanvasLayer = null) -
 	scope = scope_node
 	level = level_node
 	ui_layer = ui
-	for m in registered():
+	var pending: Array[Dictionary] = []
+	var reg := registered()
+	for i in reg.size():
+		var m: Dictionary = reg[i]
 		var nodes := tagged_in(scope, m.tags)
 		if nodes.is_empty():
 			dormant.append(m.rule_id)
@@ -157,9 +160,16 @@ func attach(scope_node: Node, level_node: Node = null, ui: CanvasLayer = null) -
 		var sys: WorldRuleSystem = m.script.new()
 		sys.name = "Rule_" + str(m.rule_id).replace("-", "")
 		sys.host = self
+		pending.append({"sys": sys, "nodes": nodes, "priority": sys.phase_priority(), "order": i})
+	# Stable sort by phase_priority() ascending (ties keep registry order).
+	pending.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.order) < int(b.order) if int(a.priority) == int(b.priority) else int(a.priority) < int(b.priority)
+	)
+	for entry in pending:
+		var sys: WorldRuleSystem = entry.sys
 		add_child(sys)
 		systems.append(sys)
-		sys.attach(nodes)
+		sys.attach(entry.nodes)
 	_load_saved()
 	readers.clear()
 	_keys.clear()
@@ -261,12 +271,17 @@ func _refresh(delta: float) -> void:
 func _apply_readers(delta: float) -> void:
 	if readers.is_empty():
 		return
-	var eyes_shut := false
-	var qsys := system("S-02")
-	if qsys != null and qsys.get("director") != null:
-		var qd = qsys.get("director")
-		eyes_shut = bool(qd.get("eyes_closed")) or float(qd.get("eye_amount")) >= 0.6
-	var ctx := {"eye": eye_transform(), "space": space(), "player": player(), "delta": delta, "eyes_closed": eyes_shut}
+	var ctx := {
+		"eye": eye_transform(),
+		"space": space(),
+		"player": player(),
+		"delta": delta,
+		"eyes_closed": bool(facts.get("eyes_closed", false)),
+	}
+	for s in systems:
+		var extra := s.reader_context()
+		for k in extra:
+			ctx[k] = extra[k]
 	var swapped := false
 	for r in readers:
 		if is_instance_valid(r) and r.is_inside_tree() and r.apply_facts(facts, ctx):
@@ -367,7 +382,7 @@ func save_now() -> void:
 		var st := s.save_state()
 		if not st.is_empty():
 			data[s.rule_id()] = st
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(path).get_base_dir())
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_error("WorldRuleHost: cannot write %s" % path)

@@ -118,8 +118,8 @@ func run() -> void:
 	WorldRuleHost.override_registry(PackedStringArray())
 	# ── registry ──
 	var reg := WorldRuleHost.registered()
-	check(reg.size() == 2 and reg[0].rule_id == "S-02" and reg[1].rule_id == "S-06",
-		"registry (project settings academy/world_rules/systems) lists S-02 then S-06")
+	check(reg.size() == 21 and reg[0].rule_id == "S-02" and reg[1].rule_id == "S-06" and reg[18].rule_id == "E-02" and reg[20].rule_id == "D-02",
+		"registry (project settings academy/world_rules/systems) lists all 21 ROLLOUT_TIER1 resident rules")
 	check(Array(reg[0].tags).has("quantum") and Array(reg[0].tags).has("quantum_anchor") and Array(reg[1].tags).has("branch_cut") and Array(reg[1].tags).has("portal_seam"),
 		"each rule declares the tags that wake it")
 
@@ -127,7 +127,7 @@ func run() -> void:
 	var bare := scope_named("BareRoom")
 	bare.add_child(MeshInstance3D.new())
 	var h0 := host_for(bare)
-	check(h0.systems.is_empty() and h0.dormant == PackedStringArray(["S-02", "S-06"]) and h0.get_child_count() == 0,
+	check(h0.systems.is_empty() and h0.dormant.size() == reg.size() and h0.dormant.has("S-02") and h0.dormant.has("S-06") and h0.get_child_count() == 0,
 		"a room with no tagged node: both rules dormant, never instantiated")
 	h0.attach(bare)
 	check(not h0.is_physics_processing(), "a host with nothing awake does not process")
@@ -155,7 +155,7 @@ func run() -> void:
 	if FileAccess.file_exists(probe_file):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(probe_file))
 	var hq := host_for(hall, SAVE_KEY)
-	check(hq.awake_ids() == PackedStringArray(["S-02"]) and hq.dormant == PackedStringArray(["S-06"]),
+	check(hq.awake_ids() == PackedStringArray(["S-02"]) and hq.dormant.has("S-06") and not hq.dormant.has("S-02"),
 		"quantum pieces and an anchor wake S-02 alone (no cut: S-06 dormant)")
 	var qr = hq.system("S-02")
 	check(qr.made_director and qr.director.sectors.size() == 2 and qr.director.anchors.size() == 1,
@@ -323,7 +323,7 @@ func run() -> void:
 	atrium.add_child(vault)
 	var walker := body_in(atrium, Vector3(0, 0, -1))
 	var hs := host_for(atrium)
-	check(hs.awake_ids() == PackedStringArray(["S-06"]) and hs.dormant == PackedStringArray(["S-02"]), "branch cuts wake S-06 alone")
+	check(hs.awake_ids() == PackedStringArray(["S-06"]) and hs.dormant.has("S-02") and not hs.dormant.has("S-06"), "branch cuts wake S-06 alone")
 	check(hs.readers.size() == 6, "six fact readers adsorbed (3 gauges, 3 gates)")
 	check(cut.crossing(Vector3(0, 1, -0.5), Vector3(0, 1, 0.5)) == 1 and cut.crossing(Vector3(0, 1, 0.5), Vector3(0, 1, -0.5)) == -1
 		and cut.crossing(Vector3(3, 1, -0.5), Vector3(3, 1, 0.5)) == 0 and cut.crossing(Vector3(0, 4, -0.5), Vector3(0, 4, 0.5)) == 0,
@@ -570,6 +570,144 @@ func run() -> void:
 
 	if FileAccess.file_exists(probe_file):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(probe_file))
+	# ── Wave 0: phase_priority ordering, FactExpression cache, one_way, hysteresis, mirror FactSwitch, S-02 room_unanchored, Dock registry ──
+	# 1) phase_priority: even with reversed registry [S-06, S-02], S-02 (Sensor=10) runs before S-06 (World=50)
+	WorldRuleHost.override_registry(PackedStringArray([
+		"res://gameplay/topology/SpinRule.gd",
+		"res://gameplay/observation/QuantumRule.gd",
+	]))
+	var hprio := host_for(lock_room)
+	check(hprio.awake_ids() == PackedStringArray(["S-02", "S-06"])
+		and hprio.system("S-02").phase_priority() == WorldRuleSystem.PHASE_SENSOR
+		and hprio.system("S-06").phase_priority() == WorldRuleSystem.PHASE_WORLD,
+		"phase_priority orders S-02 (Sensor=10) before S-06 (World=50) regardless of registry order")
+	WorldRuleHost.override_registry(PackedStringArray())
+
+	# 2) FactExpression cached evaluation & source mutation
+	var fxc := FactExpression.new("phase_a == 1 and not anchored_a")
+	check(fxc.evaluate({"phase_a": 1, "anchored_a": false}, false) == true
+		and fxc.evaluate({"phase_a": 1, "anchored_a": true}, false) == false
+		and fxc.evaluate({"phase_a": 1}, null) == null,
+		"FactExpression cached eval handles changing values and missing facts")
+	fxc.source = "phase_a + 2"
+	check(fxc.evaluate({"phase_a": 3}, 0) == 5, "FactExpression recompiles when source changes")
+
+	# 3) PortalPort3D.one_way enforced in SpinRule.follow()
+	pb.link = pb.get_path_to(pa)
+	pa.one_way = true
+	check(pa.can_carry() and not pb.can_carry(), "one_way seam allows forward carry and blocks reverse")
+	var trips_before: int = hring.system("S-06").seam_trips
+	rw.global_position = Vector3(20, 0, 0.6)
+	hring.system("S-06").lose_track()
+	hring.step(0.1)
+	walk(hring, rw, [Vector3(20, 0, 0.3), Vector3(20, 0, -0.3)])
+	check(hring.system("S-06").seam_trips == trips_before + 1, "one_way seam carries forward A -> B")
+	walk(hring, rw, [Vector3(30.3, 0, 0), Vector3(29.7, 0, 0)])
+	check(hring.system("S-06").seam_trips == trips_before + 1, "one_way seam blocks reverse B -> A")
+	pb.link = NodePath("")
+	check(not has_issue(pa.rule_warnings(), "one-sided"), "one_way seam with one-sided link emits no one-sided warning")
+	pa.one_way = false
+
+	# 4) BranchCutPlane3D hysteresis anti-scrubbing
+	var hroom := scope_named("HysteresisRoom")
+	var hcut := BranchCutPlane3D.new()
+	hcut.name = "HCut"
+	hcut.axis_id = "hyst"
+	hcut.modulus = 2
+	hcut.hysteresis = 0.25
+	hroom.add_child(hcut)
+	var hgauge := PhaseIndicator3D.new()
+	hgauge.expression = "phase_hyst"
+	hroom.add_child(hgauge)
+	var hw := body_in(hroom, Vector3(0, 0, -0.1))
+	var hh := host_for(hroom)
+	hh.step(0.1)
+	walk(hh, hw, [Vector3(0, 0, 0.1), Vector3(0, 0, -0.1), Vector3(0, 0, 0.1), Vector3(0, 0, -0.1)])
+	check(hcut.winding == 1 and hcut.phase == 1, "hysteresis blocks repeated jitter inside ±0.25m deadband (winding=%d)" % hcut.winding)
+	walk(hh, hw, [Vector3(0, 0, 0.35), Vector3(0, 0, -0.35)])
+	check(hcut.winding == 0 and hcut.phase == 0, "clearing hysteresis deadband re-arms cut cleanly")
+
+	# 5) FactSwitch3D mirror sightline consistency via reader_context()
+	var fsroom := scope_named("MirrorSwitchRoom")
+	var fscut := BranchCutPlane3D.new()
+	fscut.axis_id = "msw"
+	fsroom.add_child(fscut)
+	var fsgauge := PhaseIndicator3D.new()
+	fsgauge.expression = "phase_msw"
+	fsroom.add_child(fsgauge)
+	var fsmir := RelayMirror3D.new()
+	fsmir.name = "Mir"
+	fsmir.reflect = false
+	fsmir.position = Vector3(0, 0, -2)
+	fsmir.size = Vector2(1.2, 1.6)
+	var fsswivel := Node3D.new()
+	fsswivel.name = "Swivel"
+	fsswivel.position = Vector3(0, 1.3, 0)
+	fsmir.add_child(fsswivel)
+	fsroom.add_child(fsmir)
+	var fsanchor := QuantumAnchor3D.new()
+	fsanchor.anchor_id = "fs_a"
+	fsanchor.mode = QuantumAnchor3D.Mode.STATIC_SNAPSHOT
+	fsanchor.engaged = false
+	fsroom.add_child(fsanchor)
+	var fssw := FactSwitch3D.new()
+	fssw.name = "MirrorDoor"
+	fssw.expression = "phase_msw == 1"
+	fssw.variant_names = PackedStringArray(["Shut", "Open"])
+	fssw.swap_unseen = true
+	fssw.position = Vector3(0, 0, 4)
+	for v in ["Shut", "Open"]:
+		var n := Node3D.new()
+		n.name = v
+		fssw.add_child(n)
+	fsroom.add_child(fssw)
+	var hfs := host_for(fsroom)
+	hfs.eye_provider = func(): return Transform3D(Basis.IDENTITY, Vector3(0, 1.4, 0)) # facing -Z into mirror, back to door
+	fscut.cross(1)
+	hfs.step(0.1)
+	check(fssw.index == 0 and fssw.pending == 1, "FactSwitch3D waits while visible in RelayMirror3D behind player")
+	fsmir.turn_deg = 60.0
+	hfs.step(0.1)
+	check(fssw.index == 1 and fssw.pending == -1, "FactSwitch3D swaps once mirror turns away")
+
+	# 6) S-02 peripheral FOV & room_unanchored with strong light + normalized IDs
+	var lroom := scope_named("LightAnchorRoom")
+	var lsec := sector(lroom, "Vault-Door", ["Wall", "Door"], QuantumSubject.Lifecycle.CYCLIC_ORDER)
+	port(lroom, "lexit", "lroom", "out", true)
+	var llamp := SwitchLamp3D.new()
+	llamp.lamp_id = "main_lamp"
+	llamp.lit = true
+	llamp.hold_range = 5.0
+	llamp.glow_range = 8.0
+	llamp.position = Vector3(0, 1.5, 1.0)
+	lroom.add_child(llamp)
+	var hlight := host_for(lroom)
+	var ld: ObservationDirector = hlight.system("S-02").director
+	hlight.step(0.1)
+	check(ld.effective_view_half_angle() >= 52.0, "ObservationDirector widens view_half_angle (>= 52°) against peripheral pop-in")
+	check(hlight.fact("room_unanchored") == false, "strong holding light anchors the room (room_unanchored=false)")
+	llamp.lit = false
+	hlight.step(0.1)
+	check(hlight.fact("room_unanchored") == true, "light off: room_unanchored returns to true")
+	ld.anchored["Vault-Door"] = true
+	check(ld.is_anchored("vault_door") and ld.is_anchored("Vault-Door"), "is_anchored normalizes fact IDs consistently")
+	ld.anchored["Vault-Door"] = false
+
+	# 7) ArchBuilder rule_modifier_panel data-driven registry checks
+	var panel_script := load("res://addons/archbuilder/rule_modifier_panel.gd") as Script
+	var panel: Node = panel_script.new()
+	var specs: Array = panel.registered_specs()
+	var keys := specs.map(func(x): return str(x.key))
+	check(keys.has("subject") and keys.has("socket"), "Dock registry includes QuantumSubject and PinSocket3D")
+	var sock_spec: Dictionary = specs.filter(func(x): return str(x.key) == "socket")[0]
+	check(str(sock_spec.label) == "铜元/木楔槽", "PinSocket3D label fixed to 铜元/木楔槽")
+	var ind_spec: Dictionary = specs.filter(func(x): return str(x.key) == "indicator")[0]
+	var style_field: Dictionary = (ind_spec.fields as Array).filter(func(f): return str(f.prop) == "style")[0]
+	check((style_field.items as Array).size() == 4, "PhaseIndicator3D style enum exposes all 4 modes")
+	var sec_spec: Dictionary = specs.filter(func(x): return str(x.key) == "sector")[0]
+	check(str(panel._build_hint_text(lsec, sec_spec)).contains("variant_vault_door"), "Dock Fact hint applies FactExpression.sanitize_id")
+	panel.free()
+
 	print("world rule host: %s (%d failed)" % ["OK" if failed == 0 else "FAILED", failed])
 	quit(1 if failed > 0 else 0)
 

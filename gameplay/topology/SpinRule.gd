@@ -39,6 +39,9 @@ var sounds := true
 var _prev := Vector3.INF
 var _voice: AudioStreamPlayer3D
 
+func phase_priority() -> int:
+	return PHASE_WORLD
+
 func attach(nodes: Array[Node]) -> void:
 	super.attach(nodes)
 	for n in nodes:
@@ -60,9 +63,11 @@ func anchored(c: BranchCutPlane3D) -> bool:
 func lose_track() -> void:
 	_prev = Vector3.INF
 
-func step(_delta: float) -> void:
+func step(delta: float) -> void:
 	if suspended:
 		return
+	for c in cuts:
+		c.tick_cooldown(delta)
 	var p := host.player()
 	if p == null:
 		_prev = Vector3.INF
@@ -70,6 +75,9 @@ func step(_delta: float) -> void:
 	var now := p.global_position + Vector3(0, BODY_HEIGHT, 0)
 	if _prev == Vector3.INF or _prev.distance_to(now) > MAX_STEP:
 		_prev = now
+		for c in cuts:
+			if c.is_inside_tree():
+				c.update_arming(now)
 		_check_home(now)
 		return
 	var from := _prev
@@ -79,7 +87,7 @@ func step(_delta: float) -> void:
 ## Judge one move of the body (world points at body height). Tests call it with made-up moves.
 func follow(from: Vector3, now: Vector3, body: Node3D = null) -> void:
 	for s in seams:
-		if not s.is_inside_tree() or not s.is_open() or s.linked() == null:
+		if not s.is_inside_tree() or not s.can_carry():
 			continue
 		if s.crossing(from, now) < 0:
 			var xf := s.seam_transform()
@@ -92,13 +100,15 @@ func follow(from: Vector3, now: Vector3, body: Node3D = null) -> void:
 	for c in cuts:
 		if not c.is_inside_tree():
 			continue
+		c.update_arming(from)
 		var d := c.crossing(from, now)
-		if d == 0:
-			continue
-		if c.cross(d, anchored(c)):
-			spin_tail = (spin_tail + c.token(d)).right(TAIL_MAX)
-			_play(Sound.lamp_click(), c.global_position + Vector3(0, 1.4, 0), -10.0)
-			crossed.emit(c, d)
+		if d != 0 and c.is_armed():
+			if c.cross(d, anchored(c)):
+				c.on_crossed_to(now)
+				spin_tail = (spin_tail + c.token(d)).right(TAIL_MAX)
+				_play(Sound.lamp_click(), c.global_position + Vector3(0, 1.4, 0), -10.0)
+				crossed.emit(c, d)
+		c.update_arming(now)
 	_check_home(now)
 
 func _carry(body: Node3D, xf: Transform3D) -> void:

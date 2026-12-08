@@ -55,6 +55,7 @@ const COLOR_DOUBLE := Color("f03a3a")
 var in_double_tick := false
 var _lamp_mesh: MeshInstance3D
 var _lamp_light: OmniLight3D
+var _eye_strips: Array[MeshInstance3D] = []
 var _lock_expr: FactExpression
 
 func _enter_tree() -> void:
@@ -157,19 +158,44 @@ func _ensure_lamp() -> void:
 	_lamp_light.position = Vector3(0.0, -0.05, 0.32)
 	holder.add_child(_lamp_light)
 
+	# Eye/chest-height (y ~= 1.4m) glowing frame strips & door ring indicator
+	_eye_strips.clear()
+	var eye_holder := Node3D.new()
+	eye_holder.name = "TemporalEyeIndicators"
+	add_child(eye_holder, false, Node.INTERNAL_MODE_BACK)
+	var half_w := gate_size.x * 0.5 + 0.06
+	for sx in [-1.0, 1.0]:
+		var strip := MeshInstance3D.new()
+		var sbox := BoxMesh.new()
+		sbox.size = Vector3(0.08, 0.52, 0.24)
+		strip.mesh = sbox
+		strip.position = Vector3(sx * half_w, 1.40, 0.02)
+		eye_holder.add_child(strip)
+		_eye_strips.append(strip)
+	var ring := MeshInstance3D.new()
+	var rbox := BoxMesh.new()
+	rbox.size = Vector3(0.38, 0.08, 0.24)
+	ring.mesh = rbox
+	ring.position = Vector3(0.0, 1.42, 0.02)
+	eye_holder.add_child(ring)
+	_eye_strips.append(ring)
+
 func _sync_lamp() -> void:
 	if Engine.is_editor_hint() or not is_inside_tree():
 		return
 	if _lamp_mesh == null or not is_instance_valid(_lamp_mesh):
 		_ensure_lamp()
 	var col := COLOR_DOUBLE if in_double_tick else COLOR_SAFE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = col
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 3.6 if in_double_tick else 1.6
 	if _lamp_mesh != null:
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = col
-		mat.emission_enabled = true
-		mat.emission = col
-		mat.emission_energy_multiplier = 3.6 if in_double_tick else 1.6
 		_lamp_mesh.material_override = mat
+	for strip in _eye_strips:
+		if is_instance_valid(strip):
+			strip.material_override = mat
 	if _lamp_light != null and is_instance_valid(_lamp_light):
 		_lamp_light.light_color = col
 		_lamp_light.light_energy = 2.0 if in_double_tick else 0.9

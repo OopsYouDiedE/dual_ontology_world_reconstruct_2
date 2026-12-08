@@ -14,6 +14,7 @@ var checkout_rule: CheckoutRule
 var vip_ledger_taken := false
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -93,6 +94,7 @@ func reset_testbed() -> void:
 	if checkout_rule != null:
 		checkout_rule.reset_all()
 	vip_ledger_taken = false
+	_exit_reached = false
 	unlocked_flags.erase("vip_ledger_taken")
 	var ledger := root.get_node_or_null("Rooms/VipArchive/VipLedger") as Node3D
 	if ledger != null:
@@ -144,6 +146,11 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player):
+		var p := player.global_position
+		if p.z < -0.5 or (p.x > 10.3 and p.z > 8.5):
+			_exit_reached = true
+			runtime.toast(R18n.pick("已抵达安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout) and checkout_rule != null:
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

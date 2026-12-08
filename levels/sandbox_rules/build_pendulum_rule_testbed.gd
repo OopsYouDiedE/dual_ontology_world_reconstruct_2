@@ -91,7 +91,7 @@ func build() -> void:
 	pend.double_tick_duration_s = 2.0
 	pend.visual_height = 3.6
 	kit.put(hall, pend, "HallPendulum", Vector3(5.0, 0.0, 4.5))
-	kit.enamel_sign(hall, "PendulumSign", "12.24M FOUCAULT PENDULUM (8.1s DRIFT)", Vector3(0.14, 2.6, 4.5), PI * 0.5, Vector2(2.2, 0.24), "3d2b14", "ffe49a")
+	kit.enamel_sign(hall, "PendulumSign", "12.24M FOUCAULT PENDULUM (8.1s DRIFT)", Vector3(0.14, 2.6, 4.5), PI * 0.5, Vector2(2.8, 0.26), "3d2b14", "ffe49a")
 
 	# ── PocketWatchSyncPoint3D (Sync + Manual Offset +1 beat) ──
 	kit.furniture(hall, "SyncPedestal", "pedestal_desk", Vector3(2.2, 0.0, 6.6), PI * 0.5, {"width": 1.2, "depth": 0.6, "height": 0.78})
@@ -101,7 +101,7 @@ func build() -> void:
 	kit.put(hall, sp, "HallWatchSyncPoint", Vector3(2.2, 0.80, 6.6))
 	kit.mesh_box(sp, "WatchStand", Vector3(0.26, 0.14, 0.20), Vector3(-0.20, 0.07, 0.0), Kit.flat("f0b44c", 1.2), false)
 	kit.mesh_box(sp, "OffsetLever", Vector3(0.16, 0.18, 0.16), Vector3(0.22, 0.09, 0.0), Kit.flat("e8544a", 1.2), false)
-	kit.enamel_sign(hall, "SyncSign", "WATCH SYNC / OFFSET (+1 BEAT)", Vector3(0.14, 2.2, 6.6), PI * 0.5, Vector2(1.8, 0.24), "3d2b14", "ffe49a")
+	kit.enamel_sign(hall, "SyncSign", "WATCH SYNC / OFFSET (+1 BEAT)", Vector3(0.14, 2.2, 6.6), PI * 0.5, Vector2(2.3, 0.26), "3d2b14", "ffe49a")
 
 	# Reset Bell
 	var reset_bell := kit.mesh_box(hall, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(8.0, 0.85, 6.6), Kit.flat("6ec4e8", 0.8)) as Node3D
@@ -110,10 +110,10 @@ func build() -> void:
 
 	# Target Markers
 	var normal_m := kit.put(exit_grp, Marker3D.new(), "NormalLanding", Vector3(5.0, 0.0, -2.0)) as Marker3D
-	kit.enamel_sign(exit_grp, "NormalSign", "NORMAL EXIT · SAFE PASSAGE", Vector3(5.0, 2.2, -3.86), 0.0, Vector2(1.8, 0.26), "1d4a2c", "d4ffe0")
+	kit.enamel_sign(exit_grp, "NormalSign", "NORMAL EXIT · SAFE PASSAGE", Vector3(5.0, 2.2, -3.86), 0.0, Vector2(2.2, 0.26), "1d4a2c", "d4ffe0")
 
 	var wing_m := kit.put(wing, Marker3D.new(), "WrongWarpLanding", Vector3(15.0, 0.0, 4.0)) as Marker3D
-	kit.enamel_sign(wing, "WingSign", "MIS-WARPED WING · SAFE SANDBOX", Vector3(16.0, 2.4, 1.14), 0.0, Vector2(2.1, 0.26), "3d2054", "ebd4ff")
+	kit.enamel_sign(wing, "WingSign", "MIS-WARPED WING · SAFE SANDBOX", Vector3(16.0, 2.4, 1.14), 0.0, Vector2(2.5, 0.26), "3d2054", "ebd4ff")
 
 	# Hidden Wing Key + One-Way Return Door inside Mis-Warped Wing
 	kit.solid_box(wing, "KeyPedestal", Vector3(0.6, 0.8, 0.6), Vector3(17.6, 0.4, 4.0), Kit.finish("4f3c5e", 0.65))
@@ -121,7 +121,7 @@ func build() -> void:
 	kit.interactable(wkey, "wing_hidden_key", "废翼隐藏钥匙", "Hidden Wing Key", "拾取钥匙", "Take key", "t01_take_wing_key", Vector3(0.0, 0.12, 0.0))
 
 	var ret_door := kit.solid_box(wing, "ReturnDoorMesh", Vector3(0.18, 2.1, 1.1), Vector3(13.15, 1.05, 4.0), Kit.finish("3a7052", 0.55)) as Node3D
-	kit.interactable(ret_door, "wing_return_door", "单向回程门", "One-Way Return Door", "返回大厅", "Return to hall", "t01_return_hall", Vector3(0.22, 0.2, 0.0))
+	kit.interactable(ret_door, "wing_return_door", "单向回程门", "One-Way Return Door", "返回大厅", "Return to hall", "t01_return_hall", Vector3(0.26, 0.25, 0.0))
 
 	# ── TemporalGate3D (Main Resonant Iron Gate on North Wall) ──
 	var gate := TempGate.new()
@@ -132,7 +132,7 @@ func build() -> void:
 	gate.normal_target = gate.get_path_to(normal_m)
 	gate.wrong_warp_target = gate.get_path_to(wing_m)
 	kit.solid_box(gate, "IronGateLeaf", Vector3(DOOR_W, DOOR_H, 0.18), Vector3(0.0, DOOR_H * 0.5, 0.0), Kit.finish("404752", 0.45))
-	kit.enamel_sign(hall, "GateSign", "RESONANT IRON GATE (GREEN=SAFE / RED=WARP)", Vector3(5.0, 2.85, 0.14), 0.0, Vector2(2.3, 0.24), "3b2814", "ffe49a")
+	kit.enamel_sign(hall, "GateSign", "RESONANT IRON GATE (GREEN=SAFE / RED=WARP)", Vector3(5.0, 2.85, 0.14), 0.0, Vector2(3.15, 0.26), "3b2814", "ffe49a")
 
 	# Rule probe
 	kit.rule_probe(hall, "hall", Vector3(5.0, 0.0, 4.5))

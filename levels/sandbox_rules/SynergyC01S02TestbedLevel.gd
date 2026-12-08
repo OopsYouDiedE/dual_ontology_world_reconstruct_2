@@ -15,6 +15,7 @@ var checkout_rule: CheckoutRule
 var director: ObservationDirector
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -100,6 +101,7 @@ func reset_testbed() -> void:
 		director.rebase_start()
 	if checkout_rule != null:
 		checkout_rule.reset_all()
+	_exit_reached = false
 	if is_instance_valid(player):
 		player.global_position = Vector3(5.0, 0.0, 4.5)
 	world_rules.step(0.0)
@@ -115,6 +117,11 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player):
+		var p := player.global_position
+		if p.z < -0.5 or p.x > 14.0:
+			_exit_reached = true
+			runtime.toast(R18n.pick("已抵达安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout) and checkout_rule != null:
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

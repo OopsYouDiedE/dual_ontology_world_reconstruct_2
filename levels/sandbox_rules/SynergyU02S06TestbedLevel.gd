@@ -16,6 +16,7 @@ var contam_rule: ContaminationRule
 var north_seal_cut := false
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -34,6 +35,7 @@ func define_level_manifest() -> Dictionary:
 		],
 		"dialogues": [
 			{"id": "dlg_wrapped", "speaker": "", "text_zh": "厨刀已用油布裹好。现在绕中庭石柱切去叶 1 书房吧。", "text_en": "Cleaver wrapped. Orbit the central pillar to shift into Leaf 1 (Study)."},
+			{"id": "dlg_wrapped_leaf1", "speaker": "", "text_zh": "厨刀已重新裹回油布——快从北侧生门撤离！", "text_en": "Cleaver re-sealed in oilcloth—head through the north exit!"},
 			{"id": "dlg_north_cut", "speaker": "", "text_zh": "北门麻绳封条已割断！快重新封包或立刻撤离！", "text_en": "North exit rope seal cut! Re-wrap or escape before rejection locks the door!"},
 		],
 	}
@@ -59,7 +61,10 @@ func _on_world_rules_attached() -> void:
 	if contam_rule != null:
 		contam_rule.prop_wrap_toggled.connect(func(_pid: String, w: bool):
 			if w:
-				play_dialogue("dlg_wrapped")
+				if int(world_rules.fact("phase_hall", 0)) == 1:
+					play_dialogue("dlg_wrapped_leaf1")
+				else:
+					play_dialogue("dlg_wrapped")
 			runtime.refresh_interactions()
 		)
 
@@ -91,9 +96,26 @@ func try_cut_north_seal() -> bool:
 		return false
 	north_seal_cut = true
 	unlocked_flags["north_seal_cut"] = true
+	_sync_north_seal_visuals(true)
 	play_dialogue("dlg_north_cut")
 	runtime.refresh_interactions()
 	return true
+
+func _sync_north_seal_visuals(is_cut: bool) -> void:
+	var leaf1 := root.get_node_or_null("Rooms/Hall/HallLeafSwitch/Leaf1_Study") as Node3D
+	if leaf1 == null:
+		return
+	var seal_post := leaf1.get_node_or_null("NorthRopeSeal") as Node3D
+	if seal_post != null:
+		seal_post.visible = not is_cut
+		for c in seal_post.get_children():
+			if c is AcademyInteractable:
+				(c as AcademyInteractable).enabled = not is_cut
+	var barrier := leaf1.get_node_or_null("StudyNorthExit/Open/SealBarrier") as Node3D
+	if barrier != null:
+		barrier.visible = not is_cut
+		for col in barrier.find_children("*", "CollisionShape3D", true, false):
+			(col as CollisionShape3D).disabled = is_cut
 
 func reset_testbed() -> void:
 	if contam_rule != null:
@@ -104,7 +126,9 @@ func reset_testbed() -> void:
 			c.reset()
 		spin_rule.lose_track()
 	north_seal_cut = false
+	_exit_reached = false
 	unlocked_flags.erase("north_seal_cut")
+	_sync_north_seal_visuals(false)
 	if is_instance_valid(player):
 		player.global_position = Vector3(2.8, 0.0, 7.2)
 	world_rules.step(0.0)
@@ -134,6 +158,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.z < -0.5:
+		_exit_reached = true
+		runtime.toast(R18n.pick("已抵达北侧安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

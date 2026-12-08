@@ -79,18 +79,18 @@ func build() -> void:
 	map_b.map_id = "wing_map"
 	map_b.printed_label = "PRINTED INK: EAST DOOR (OUTDATED)"
 	map_b.pencil_truth_label = "CREASE & PENCIL: WEST ARCHIVE (TRUE)"
-	kit.put(gal, map_b, "WingMapBoard", Vector3(3.2, 1.55, 7.82), PI)
-	kit.mesh_box(map_b, "MapBacking", Vector3(1.45, 0.92, 0.05), Vector3.ZERO, Kit.finish("c9bfa6", 0.9))
+	kit.put(gal, map_b, "WingMapBoard", Vector3(3.0, 1.55, 7.74), PI)
+	kit.mesh_box(map_b, "MapBacking", Vector3(2.30, 0.98, 0.06), Vector3.ZERO, Kit.finish("c9bfa6", 0.9))
 
-	# ── 2. WaxCylinderPlayer3D on South-East table ──
-	kit.furniture(gal, "PhonoTable", "pedestal_desk", Vector3(6.8, 0.0, 7.2), PI, {"width": 1.3, "depth": 0.65, "height": 0.78})
+	# ── 2. WaxCylinderPlayer3D on South-East table (>= 0.95m spacing from Damp Cloth) ──
+	kit.furniture(gal, "PhonoTable", "pedestal_desk", Vector3(7.0, 0.0, 7.2), PI, {"width": 2.2, "depth": 0.65, "height": 0.78})
 	var wax := WaxPlayer.new()
 	wax.cylinder_id = "tape_01"
 	wax.safe_replay_limit = 3
-	kit.put(gal, wax, "ArchivistWaxPlayer", Vector3(6.8, 0.80, 7.2), PI)
+	kit.put(gal, wax, "ArchivistWaxPlayer", Vector3(7.35, 0.80, 7.2), PI)
 	kit.mesh_box(wax, "PhonoBox", Vector3(0.42, 0.20, 0.32), Vector3(0.0, 0.10, 0.0), Kit.finish("5c3d24", 0.65, true))
 	kit.mesh_box(wax, "WaxRoller", Vector3(0.24, 0.10, 0.10), Vector3(-0.04, 0.25, 0.0), Kit.flat("d96b52", 0.5), false)
-	kit.mesh_box(wax, "DampCloth", Vector3(0.18, 0.04, 0.16), Vector3(0.32, 0.02, 0.0), Kit.flat("8cc8e8", 0.6), false)
+	kit.mesh_box(wax, "DampCloth", Vector3(0.20, 0.04, 0.18), Vector3(0.95, 0.02, 0.0), Kit.flat("8cc8e8", 0.6), false)
 
 	# ── 3. MisleadingSign3D on North Wall (flips unseen when wax_polluted_tape_01 is true!) ──
 	var sign := MisSign.new()
@@ -102,10 +102,10 @@ func build() -> void:
 	kit.put(gal, sign, "CorridorForkSign", Vector3(5.0, 1.85, 0.14), 0.0)
 
 	# Clear destination plaques
-	kit.enamel_sign(gal, "WestPlaque", "WEST ARCHIVE (TRUE)", Vector3(-3.36, 2.0, 4.0), PI * 0.5, Vector2(1.4, 0.24), "1d4a2c", "d4ffe0")
-	kit.enamel_sign(gal, "EastPlaque", "EAST DEAD END (TRAP)", Vector3(13.36, 2.0, 4.0), -PI * 0.5, Vector2(1.5, 0.24), "5e1d1d", "ffd4cc")
+	kit.enamel_sign(gal, "WestPlaque", "WEST ARCHIVE (TRUE)", Vector3(-3.36, 2.0, 4.0), PI * 0.5, Vector2(2.0, 0.26), "1d4a2c", "d4ffe0")
+	kit.enamel_sign(gal, "EastPlaque", "EAST DEAD END (TRAP)", Vector3(13.36, 2.0, 4.0), -PI * 0.5, Vector2(2.1, 0.26), "5e1d1d", "ffd4cc")
 
-	var reset_bell := kit.mesh_box(gal, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(7.35, 0.84, 7.2), Kit.flat("6ec4e8", 0.8)) as Node3D
+	var reset_bell := kit.mesh_box(gal, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(7.90, 0.84, 7.2), Kit.flat("6ec4e8", 0.8)) as Node3D
 	kit.interactable(reset_bell, "reset_bell", "复位铃", "Reset bell", "复位测试关", "Reset testbed", "i03_reset", Vector3(0.0, 0.08, 0.0))
 
 	# Rule probe

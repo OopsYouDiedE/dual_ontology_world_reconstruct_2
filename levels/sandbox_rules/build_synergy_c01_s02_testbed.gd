@@ -133,7 +133,7 @@ func build() -> void:
 	var n_open := kit.put(north_door, Node3D.new(), "Open") as Node3D
 	kit.door_frame(n_open, DOOR_W, DOOR_H, 75.0)
 	kit.quantum(north_sec.sector, Quantum.Lifecycle.CYCLIC_ORDER, {"cycle": 3.0, "zone": "lobby"})
-	kit.enamel_sign(lobby, "NorthExitSign", "NORTH QUANTUM AFFILIATED EXIT", Vector3(5.0, 2.72, 0.14), 0.0, Vector2(1.8, 0.24), "1d4034", "d6ffe8")
+	kit.enamel_sign(lobby, "NorthExitSign", "NORTH QUANTUM AFFILIATED EXIT", Vector3(5.0, 2.72, 0.14), 0.0, Vector2(2.4, 0.26), "1d4034", "d6ffe8")
 
 	# ── S-02 West SwitchLamp3D + QuantumAnchor3D (LIGHT_CIRCUIT) targeting north_exit ──
 	var anchor_lamp: Node3D = kit.switch_lamp(lobby, "exit_anchor_lamp", Vector3(0.24, 2.0, 3.0), ["锚定电路灯", "Exit anchor circuit"], {
@@ -143,7 +143,7 @@ func build() -> void:
 	(anchor_lamp.get_node("Switch") as Node3D).position = Vector3(0.05, -0.85, 0.0)
 	kit.mesh_box(anchor_lamp, "SwitchPlate", Vector3(0.06, 0.24, 0.16), Vector3(-0.08, -0.85, 0.0), Kit.flat("36424d"))
 	kit.anchor(lobby, "north_exit_hold", Vector3(0.20, 2.35, 2.2), Anchor.Mode.LIGHT_CIRCUIT, [north_sec.sector], {"lamp": anchor_lamp})
-	kit.enamel_sign(lobby, "AnchorLampSign", "QUANTUM ANCHOR SWITCH", Vector3(0.14, 2.55, 3.0), PI * 0.5, Vector2(1.4, 0.22), "19384a", "a8e8ff")
+	kit.enamel_sign(lobby, "AnchorLampSign", "QUANTUM ANCHOR SWITCH", Vector3(0.14, 2.55, 3.0), PI * 0.5, Vector2(1.95, 0.24), "19384a", "a8e8ff")
 
 	# ── C-01 South Front Desk (facing away from North!) ──
 	kit.furniture(lobby, "SouthFrontDesk", "pedestal_desk", Vector3(5.0, 0.0, 8.15), 0.0, {"width": 2.4, "depth": 0.75, "height": 0.80})
@@ -161,7 +161,7 @@ func build() -> void:
 
 	var reset_bell := kit.mesh_box(lobby, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(6.05, 0.85, 8.15), Kit.flat("6ec4e8", 0.8)) as Node3D
 	kit.interactable(reset_bell, "reset_bell", "复位铃", "Reset bell", "复位联动关", "Reset synergy testbed", "syn_reset", Vector3(0.0, 0.08, 0.0))
-	kit.enamel_sign(lobby, "SouthDeskSign", "SOUTH FRONT DESK · DROP KEY & RING BELL", Vector3(5.0, 2.45, 8.86), PI, Vector2(2.0, 0.24), "3b2614", "f7d683")
+	kit.enamel_sign(lobby, "SouthDeskSign", "SOUTH FRONT DESK · DROP KEY & RING BELL", Vector3(5.0, 2.45, 8.86), PI, Vector2(2.9, 0.26), "3b2614", "f7d683")
 
 	# ── East Emergency Fire Window + Alley Telegraph + Safe Exit (satisfies both C-01 & S-02 audits) ──
 	var win := AffiliatedDoor.new()
@@ -173,7 +173,7 @@ func build() -> void:
 	win.opening = Vector2(DOOR_W, DOOR_H)
 	kit.put(lobby, win, "FireEscapeWindow", Vector3(10.0, 0.0, 4.5), -PI * 0.5)
 	kit.door_frame(win, DOOR_W, DOOR_H, 0.0)
-	kit.enamel_sign(lobby, "FireWindowSign", "FIRE ESCAPE (BREACHES C-01)", Vector3(9.86, 2.72, 4.5), -PI * 0.5, Vector2(1.5, 0.22), "6e1d1d", "ffd6cc")
+	kit.enamel_sign(lobby, "FireWindowSign", "FIRE ESCAPE (BREACHES C-01)", Vector3(9.86, 2.72, 4.5), -PI * 0.5, Vector2(2.2, 0.24), "6e1d1d", "ffd6cc")
 
 	var tel := TelegraphReset.new()
 	tel.hotel_id = "inn"

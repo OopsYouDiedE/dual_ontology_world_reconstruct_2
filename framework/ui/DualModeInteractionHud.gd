@@ -561,7 +561,19 @@ func _draw_cplus() -> void:
 	var multi := items.size() > 1
 	var tip_h := 20.0 if (_cplus_state == State.SELECTED and multi) else 0.0
 	var total_h := header_h + items.size() * row_h + tip_h + 10.0
-	var bar_w := 236.0
+	var title_str := str(fg.get("title", ""))
+	var title_col := Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha)
+	var state_tag := R18n.pick("可交互", "READY") if _cplus_state == State.SELECTED else R18n.pick("靠近交互", "APPROACH")
+	var tag_w := _font.get_string_size(state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	var title_w := _font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var req_w := maxf(300.0, tag_w + title_w + 46.0)
+	for h in items:
+		var vw_req := _font.get_string_size(str(h.get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 56.0
+		req_w = maxf(req_w, vw_req)
+	if _cplus_state == State.SELECTED and multi:
+		var tip_str := R18n.pick("滚轮 / 数字键切换 · 按 E 执行", "Wheel / number keys select · E confirm")
+		req_w = maxf(req_w, _font.get_string_size(tip_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 24.0)
+	var bar_w := minf(req_w, maxf(300.0, size.x - 64.0))
 	var right_x := size.x - 32.0
 	var bottom_y := size.y - 38.0
 	var top_y := bottom_y - total_h
@@ -571,11 +583,7 @@ func _draw_cplus() -> void:
 	draw_line(Vector2(left_x, top_y), Vector2(left_x, bottom_y), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.78 * alpha), 1.5, true)
 	_draw_diamond(Vector2(left_x, (top_y + bottom_y) * 0.5), 3.8, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha), Color.TRANSPARENT, 0.0)
 
-	var title_str := str(fg.get("title", ""))
-	var title_col := Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha)
-	var state_tag := R18n.pick("可交互", "READY") if _cplus_state == State.SELECTED else R18n.pick("靠近交互", "APPROACH")
 	draw_string(_font, Vector2(left_x + 14.0, top_y + 18.0), state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.85 * alpha))
-	var title_w := _font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	draw_string(_font, Vector2(right_x - title_w - 4.0, top_y + 19.0), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, title_col)
 	draw_line(Vector2(left_x + 12.0, top_y + header_h), Vector2(right_x, top_y + header_h), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.50 * alpha), 1.0, true)
 

@@ -103,6 +103,8 @@ func build() -> void:
 		"bulb": 0.06, "shade": Vector3(0.16, 0.10, 0.16), "shade_y": 0.06,
 	})
 	(left_lamp.get_node("Switch") as Node3D).position = Vector3(0.05, -0.85, 0.0)
+	kit.mesh_box(left_lamp, "SwitchBox", Vector3(0.14, 0.34, 0.24), Vector3(-0.08, -0.85, 0.0), Kit.finish("323b45", 0.5))
+	kit.mesh_box(left_lamp, "SwitchLever", Vector3(0.12, 0.05, 0.12), Vector3(0.03, -0.85, 0.0), Kit.flat("e8c468", 0.9), false)
 	kit.anchor(hall, "real_north_hold", Vector3(0.20, 2.35, 2.4), Anchor.Mode.LIGHT_CIRCUIT, [north_sec.sector], {"lamp": left_lamp})
 
 	var right_lamp: Node3D = kit.switch_lamp(hall, "decoy_lamp", Vector3(9.76, 2.0, 3.2), ["右侧电闸", "Right switch"], {
@@ -110,26 +112,29 @@ func build() -> void:
 		"bulb": 0.06, "shade": Vector3(0.16, 0.10, 0.16), "shade_y": 0.06,
 	})
 	(right_lamp.get_node("Switch") as Node3D).position = Vector3(-0.05, -0.85, 0.0)
+	kit.mesh_box(right_lamp, "SwitchBox", Vector3(0.14, 0.34, 0.24), Vector3(0.08, -0.85, 0.0), Kit.finish("323b45", 0.5))
+	kit.mesh_box(right_lamp, "SwitchLever", Vector3(0.12, 0.05, 0.12), Vector3(-0.03, -0.85, 0.0), Kit.flat("e8c468", 0.9), false)
 
 	# ── I-03 AnnotatedMapBoard3D + WaxCylinderPlayer3D + Two MisleadingSign3D plaques ──
 	var map_b := MapBoard.new()
 	map_b.map_id = "circuit_map"
 	map_b.printed_label = "PRINTED: RIGHT SWITCH = ANCHOR"
 	map_b.pencil_truth_label = "CREASE: LEFT SWITCH = TRUE ANCHOR"
-	kit.put(hall, map_b, "CircuitMapBoard", Vector3(2.2, 1.55, 8.82), PI)
-	kit.mesh_box(map_b, "MapBacking", Vector3(1.45, 0.92, 0.05), Vector3.ZERO, Kit.finish("c9bfa6", 0.9))
+	kit.put(hall, map_b, "CircuitMapBoard", Vector3(2.4, 1.55, 8.74), PI)
+	kit.mesh_box(map_b, "MapBacking", Vector3(2.25, 0.98, 0.06), Vector3.ZERO, Kit.finish("c9bfa6", 0.9))
 
-	kit.furniture(hall, "WaxDesk", "pedestal_desk", Vector3(7.8, 0.0, 8.2), PI, {"width": 1.2, "depth": 0.6, "height": 0.78})
+	kit.furniture(hall, "WaxDesk", "pedestal_desk", Vector3(7.7, 0.0, 8.2), PI, {"width": 2.0, "depth": 0.65, "height": 0.78})
 	var wax := WaxPlayer.new()
 	wax.cylinder_id = "tech_tape"
 	wax.safe_replay_limit = 3
-	kit.put(hall, wax, "TechWaxPlayer", Vector3(7.8, 0.80, 8.2), PI)
+	kit.put(hall, wax, "TechWaxPlayer", Vector3(8.15, 0.80, 8.2), PI)
 	kit.mesh_box(wax, "PhonoBox", Vector3(0.42, 0.20, 0.32), Vector3(0.0, 0.10, 0.0), Kit.finish("5c3d24", 0.65, true))
+	kit.mesh_box(wax, "DampCloth", Vector3(0.20, 0.04, 0.18), Vector3(0.95, 0.02, 0.0), Kit.flat("8cc8e8", 0.6), false)
 
 	var left_sign := MisSign.new()
 	left_sign.sign_id = "left_switch_sign"
 	left_sign.pollution_expression = "wax_polluted_tech_tape"
-	left_sign.clean_text = "LEFT: TRUE ANCHOR"
+	left_sign.clean_text = "LEFT CIRCUIT SWITCH"
 	left_sign.polluted_text = "LEFT: DECOY (DO NOT USE)"
 	left_sign.swap_unseen = true
 	kit.put(hall, left_sign, "LeftSwitchSign", Vector3(0.14, 2.55, 3.2), PI * 0.5)
@@ -137,7 +142,7 @@ func build() -> void:
 	var right_sign := MisSign.new()
 	right_sign.sign_id = "right_switch_sign"
 	right_sign.pollution_expression = "wax_polluted_tech_tape"
-	right_sign.clean_text = "RIGHT: DECOY"
+	right_sign.clean_text = "RIGHT CIRCUIT SWITCH"
 	right_sign.polluted_text = "RIGHT: TRUE ANCHOR"
 	right_sign.swap_unseen = true
 	kit.put(hall, right_sign, "RightSwitchSign", Vector3(9.86, 2.55, 3.2), -PI * 0.5)

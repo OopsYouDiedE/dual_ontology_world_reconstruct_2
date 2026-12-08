@@ -98,7 +98,7 @@ func build() -> void:
 	_add_zone(entry_grp, "EntryZone", "entryway", FuncZone.ZoneTag.ENTRY, Vector3(5.0, 3.2, 6.0), Vector3(-2.5, 0.0, 3.0), false)
 	_add_indicator(entry_grp, "EntryIndicator", "entryway", Vector3(-2.5, 2.45, 0.14), 0.0, entry_light)
 	kit.solid_box(entry_grp, "BootRack", Vector3(1.2, 0.25, 0.55), Vector3(-2.8, 0.125, 3.0), Kit.finish("5c422c", 0.7, true))
-	kit.enamel_sign(entry_grp, "EntrySign", "ENTRYWAY · DROP MUDDY BOOT HERE", Vector3(-4.86, 2.2, 3.0), PI * 0.5, Vector2(1.7, 0.24), "1d3345", "d4ecff")
+	kit.enamel_sign(entry_grp, "EntrySign", "ENTRYWAY · DROP MUDDY BOOT HERE", Vector3(-4.86, 2.2, 3.0), PI * 0.5, Vector2(2.4, 0.26), "1d3345", "d4ecff")
 
 	# ── 2. Dining Hall (DINING, start_tainted=true with muddy_boot on table) ──
 	_add_zone(dining_grp, "DiningZone", "dining", FuncZone.ZoneTag.DINING, Vector3(7.0, 3.2, 6.0), Vector3(3.5, 0.0, 3.0), true)
@@ -114,7 +114,7 @@ func build() -> void:
 	kit.mesh_box(boot, "ExposedMesh", Vector3(0.28, 0.24, 0.16), Vector3(0.0, 0.12, 0.0), Kit.flat("5c3a21", 0.5), false)
 	var boot_wrap := kit.mesh_box(boot, "WrappedMesh", Vector3(0.32, 0.26, 0.20), Vector3(0.0, 0.13, 0.0), Kit.flat("c9ab78", 0.4), false)
 	boot_wrap.visible = false
-	kit.enamel_sign(dining_grp, "DiningSign", "DINING HALL · NO BOOTS ON TABLE", Vector3(3.5, 2.15, 0.14), 0.0, Vector2(1.8, 0.24), "214a2c", "d4ffe0")
+	kit.enamel_sign(dining_grp, "DiningSign", "DINING HALL · NO BOOTS ON TABLE", Vector3(3.5, 2.15, 0.14), 0.0, Vector2(2.45, 0.26), "214a2c", "d4ffe0")
 
 	var reset_bell := kit.mesh_box(dining_grp, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(4.15, 0.82, 3.0), Kit.flat("6ec4e8", 0.8)) as Node3D
 	kit.interactable(reset_bell, "reset_bell", "复位铃", "Reset bell", "复位测试关", "Reset testbed", "cont_reset", Vector3(0.0, 0.08, 0.0))
@@ -145,7 +145,7 @@ func build() -> void:
 	oilcloth.wrap_mode = WrapNode.WrapMode.PORTABLE_OILCLOTH
 	kit.put(kitchen_grp, oilcloth, "OilclothWrap", Vector3(4.0, 0.82, 9.2))
 	kit.mesh_box(oilcloth, "WrapMesh", Vector3(0.36, 0.10, 0.26), Vector3(0.0, 0.05, 0.0), Kit.flat("c9ab78", 0.7), false)
-	kit.enamel_sign(kitchen_grp, "KitchenSign", "KITCHEN · WRAP CLEAVER IN OILCLOTH (R)", Vector3(3.5, 2.15, 10.86), PI, Vector2(2.0, 0.24), "5c2f18", "ffe2bd")
+	kit.enamel_sign(kitchen_grp, "KitchenSign", "KITCHEN · WRAP CLEAVER IN OILCLOTH (R)", Vector3(3.5, 2.15, 10.86), PI, Vector2(2.85, 0.26), "5c2f18", "ffe2bd")
 
 	# ── 4. Study (STUDY, 15s grace window) — Rope-Sealed Chest ──
 	_add_zone(study_grp, "StudyZone", "study", FuncZone.ZoneTag.STUDY, Vector3(6.0, 3.2, 6.0), Vector3(10.0, 0.0, 3.0), false)
@@ -155,7 +155,7 @@ func build() -> void:
 	kit.solid_box(chest, "ChestBody", Vector3(0.7, 0.55, 0.9), Vector3(0.0, 0.275, 0.0), Kit.finish("543822", 0.7, true))
 	kit.mesh_box(chest, "RopeBand", Vector3(0.74, 0.12, 0.18), Vector3(0.0, 0.35, 0.0), Kit.flat("f0c850", 1.2), false)
 	kit.interactable(chest, "study_rope_seal", "麻绳封条密匣", "Rope-Sealed Chest", "割断封条", "Cut rope seal", "cont_cut_seal", Vector3(0.0, 0.55, 0.0))
-	kit.enamel_sign(study_grp, "StudySign", "STUDY · UNWRAP CLEAVER & CUT SEAL (<15s)", Vector3(12.86, 2.15, 3.0), -PI * 0.5, Vector2(2.1, 0.24), "3b2814", "ffe7a3")
+	kit.enamel_sign(study_grp, "StudySign", "STUDY · UNWRAP CLEAVER & CUT SEAL (<15s)", Vector3(12.86, 2.15, 3.0), -PI * 0.5, Vector2(2.95, 0.26), "3b2814", "ffe7a3")
 
 	# Rule probes
 	kit.rule_probe(dining_grp, "dining", Vector3(3.5, 0.0, 3.0))
@@ -207,10 +207,11 @@ func _build_fact_door(parent: Node3D, node_name: String, pos: Vector3, yaw: floa
 
 	var shut := kit.put(door, Node3D.new(), "Shut") as Node3D
 	kit.solid_box(shut, "Leaf", Vector3(DOOR_W, DOOR_H, 0.16), Vector3(0.0, DOOR_H * 0.5, 0.0), Kit.finish(shut_col, 0.6))
-	kit.mesh_box(shut, "LockGlow", Vector3(DOOR_W * 0.8, 0.10, 0.22), Vector3(0.0, 1.1, 0.0), Kit.flat("38f052", 1.6), false)
+	kit.mesh_box(shut, "LockGlow", Vector3(DOOR_W * 0.8, 0.10, 0.22), Vector3(0.0, 1.1, 0.0), Kit.flat("ef3b3b", 2.0), false)
 
 	var open_v := kit.put(door, Node3D.new(), "Open") as Node3D
 	kit.door_frame(open_v, DOOR_W, DOOR_H, 75.0)
+	kit.mesh_box(open_v, "UnlockGlow", Vector3(DOOR_W * 0.7, 0.08, 0.20), Vector3(0.0, DOOR_H + 0.08, 0.0), Kit.flat("38f052", 1.8), false)
 	return door
 
 static func _omni(color: String, energy: float, reach: float) -> OmniLight3D:

@@ -16,6 +16,7 @@ var media_rule: UnreliableMediaRule
 var director: ObservationDirector
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -35,6 +36,7 @@ func define_level_manifest() -> Dictionary:
 		"dialogues": [
 			{"id": "dlg_map_truth", "speaker": "", "text_zh": "物理折痕清晰指向左侧电闸——那是真正连向北门的电路锚点。", "text_en": "The physical crease points unmistakably to the LEFT switch—the true anchor circuit for the north exit."},
 			{"id": "dlg_anchored", "speaker": "", "text_zh": "左侧真锚点通电，北侧量子逃生门已稳稳锁死！", "text_en": "True left anchor engaged—the north quantum exit is locked open!"},
+			{"id": "dlg_anchored_wall", "speaker": "", "text_zh": "左侧真锚点在北门仍是实墙时合闸了——请先关闭电闸、移开视线等它切换为门后再重新锚定！", "text_en": "True left anchor engaged while exit is a solid wall—switch it off, look away to flip it to a door, then re-anchor!"},
 		],
 	}
 
@@ -79,7 +81,11 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 			director.handle_action(action_id)
 		world_rules.step(0.0)
 		if bool(world_rules.fact("anchored_north_exit", false)):
-			play_dialogue("dlg_anchored")
+			var sec := director.sector("north_exit") as ObservedSector3D
+			if sec != null and sec.variant_name() == "Door":
+				play_dialogue("dlg_anchored")
+			else:
+				play_dialogue("dlg_anchored_wall")
 		runtime.refresh_interactions()
 		return
 	if not ctx.get("handled_by_rules", false):
@@ -100,6 +106,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.z < -0.5:
+		_exit_reached = true
+		runtime.toast(R18n.pick("已抵达北侧安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

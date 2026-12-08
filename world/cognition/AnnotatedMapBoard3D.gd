@@ -90,19 +90,19 @@ func _ensure_board_visuals() -> void:
 
 	var printed := Label3D.new()
 	printed.text = printed_label
-	printed.font_size = 34
-	printed.pixel_size = 0.0026
+	printed.font_size = 32
+	printed.pixel_size = 0.0022
 	printed.modulate = Color("2b2620")
 	printed.outline_size = 4
 	printed.outline_modulate = Color("e8dfc8")
-	printed.position = Vector3(0.0, 0.18, 0.04)
+	printed.position = Vector3(0.0, 0.18, 0.06)
 	holder.add_child(printed)
 
 	_crease_mesh = MeshInstance3D.new()
 	var cm := BoxMesh.new()
-	cm.size = Vector3(1.1, 0.025, 0.015)
+	cm.size = Vector3(1.35, 0.025, 0.015)
 	_crease_mesh.mesh = cm
-	_crease_mesh.position = Vector3(0.0, 0.0, 0.045)
+	_crease_mesh.position = Vector3(0.0, 0.0, 0.065)
 	var cmat := StandardMaterial3D.new()
 	cmat.albedo_color = COLOR_CREASE
 	cmat.emission_enabled = true
@@ -113,12 +113,12 @@ func _ensure_board_visuals() -> void:
 
 	_pencil_node = Label3D.new()
 	_pencil_node.text = pencil_truth_label
-	_pencil_node.font_size = 36
-	_pencil_node.pixel_size = 0.0028
+	_pencil_node.font_size = 34
+	_pencil_node.pixel_size = 0.0023
 	_pencil_node.modulate = COLOR_CREASE
 	_pencil_node.outline_size = 8
 	_pencil_node.outline_modulate = Color("2a1c0a")
-	_pencil_node.position = Vector3(0.0, -0.16, 0.05)
+	_pencil_node.position = Vector3(0.0, -0.16, 0.07)
 	holder.add_child(_pencil_node)
 
 func rule_warnings() -> PackedStringArray:

@@ -133,7 +133,7 @@ func build() -> void:
 	var ind0 := RejectInd.new()
 	ind0.zone_id = "hall_kitchen"
 	kit.put(leaf0, ind0, "KitchenIndicator", Vector3(5.0, 2.55, 0.16), 0.0)
-	kit.enamel_sign(leaf0, "Leaf0Sign", "LEAF 0 · KITCHEN (WRAP CLEAVER BEFORE ORBITING)", Vector3(5.0, 2.15, 0.16), 0.0, Vector2(2.4, 0.24), "5c2f18", "ffe2bd")
+	kit.enamel_sign(leaf0, "Leaf0Sign", "LEAF 0 · KITCHEN (WRAP CLEAVER BEFORE ORBITING)", Vector3(5.0, 2.15, 0.16), 0.0, Vector2(3.3, 0.26), "5c2f18", "ffe2bd")
 	kit.solid_box(leaf0, "NorthBlockWall", Vector3(DOOR_W, DOOR_H, 0.20), Vector3(5.0, DOOR_H * 0.5, 0.0), plaster)
 
 	# Leaf 1: STUDY (15s rejection window + Rope-Sealed North Exit gated by not zone_tainted_hall_study)
@@ -149,7 +149,7 @@ func build() -> void:
 	ind1.zone_id = "hall_study"
 	kit.put(leaf1, ind1, "StudyIndicator", Vector3(5.0, 2.55, 0.16), 0.0)
 	ind1.target_lights = [ind1.get_path_to(hall_light)]
-	kit.enamel_sign(leaf1, "Leaf1Sign", "LEAF 1 · STUDY (UNWRAP & CUT SEAL <15s)", Vector3(5.0, 2.15, 0.16), 0.0, Vector2(2.3, 0.24), "283d2c", "d4ffe0")
+	kit.enamel_sign(leaf1, "Leaf1Sign", "LEAF 1 · STUDY (UNWRAP & CUT SEAL <15s)", Vector3(5.0, 2.15, 0.16), 0.0, Vector2(3.0, 0.26), "283d2c", "d4ffe0")
 
 	var north_door := Port.new()
 	north_door.port_id = "study_north_exit"
@@ -165,6 +165,10 @@ func build() -> void:
 	kit.solid_box(n_shut, "IronLeaf", Vector3(DOOR_W, DOOR_H, 0.16), Vector3(0.0, DOOR_H * 0.5, 0.0), Kit.finish("36593f", 0.6))
 	var n_open := kit.put(north_door, Node3D.new(), "Open") as Node3D
 	kit.door_frame(n_open, DOOR_W, DOOR_H, 75.0)
+	var seal_barrier := kit.put(n_open, Node3D.new(), "SealBarrier") as Node3D
+	kit.solid_box(seal_barrier, "SealedLeaf", Vector3(DOOR_W, DOOR_H, 0.14), Vector3(0.0, DOOR_H * 0.5, 0.0), Kit.finish("4f3c26", 0.72))
+	kit.mesh_box(seal_barrier, "RopeBarUpper", Vector3(DOOR_W * 0.92, 0.11, 0.20), Vector3(0.0, 1.45, 0.0), Kit.flat("f0c850", 1.5), false)
+	kit.mesh_box(seal_barrier, "RopeBarLower", Vector3(DOOR_W * 0.92, 0.11, 0.20), Vector3(0.0, 0.85, 0.0), Kit.flat("f0c850", 1.5), false)
 
 	var seal_post := kit.mesh_box(leaf1, "NorthRopeSeal", Vector3(0.28, 0.18, 0.18), Vector3(5.85, 1.15, 0.18), Kit.flat("f0c850", 1.3)) as Node3D
 	kit.interactable(seal_post, "north_rope_seal", "北门麻绳封条", "North Door Rope Seal", "割断封条", "Cut rope seal", "syn_cut_north_seal", Vector3(0.0, 0.14, 0.0))

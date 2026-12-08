@@ -121,34 +121,34 @@ func build() -> void:
 	key.starts_held = false
 	kit.put(lobby, key, "Room304Key", Vector3(1.5, 0.79, 2.2))
 	kit.mesh_box(key, "KeyMesh", Vector3(0.24, 0.04, 0.10), Vector3(0.0, 0.02, 0.0), Kit.flat("ffd24a", 1.4), false)
-	kit.enamel_sign(lobby, "Room304Sign", "ROOM 304 · PICK UP KEY", Vector3(0.14, 2.2, 2.2), PI * 0.5, Vector2(1.4, 0.24), "3d2b16", "ffe49a")
+	kit.enamel_sign(lobby, "Room304Sign", "ROOM 304 · PICK UP KEY", Vector3(0.14, 2.2, 2.2), PI * 0.5, Vector2(1.9, 0.26), "3d2b16", "ffe49a")
 
-	# ── 3. Front Desk: CheckoutDesk3D (Copper Tray) + CheckoutBell3D + Reset Bell ──
-	kit.furniture(lobby, "FrontDeskCounter", "pedestal_desk", Vector3(5.5, 0.0, 2.0), PI, {"width": 2.4, "depth": 0.75, "height": 0.80})
+	# ── 3. Front Desk: CheckoutDesk3D (Copper Tray) + CheckoutBell3D + Reset Bell (offset east of North Exit) ──
+	kit.furniture(lobby, "FrontDeskCounter", "pedestal_desk", Vector3(7.6, 0.0, 1.8), PI, {"width": 2.4, "depth": 0.75, "height": 0.80})
 	var desk := CheckoutDesk.new()
 	desk.hotel_id = "inn"
-	kit.put(lobby, desk, "InnCheckoutDesk", Vector3(4.9, 0.81, 2.0))
+	kit.put(lobby, desk, "InnCheckoutDesk", Vector3(7.0, 0.81, 1.8))
 	kit.mesh_box(desk, "CopperTray", Vector3(0.42, 0.04, 0.30), Vector3(0.0, 0.02, 0.0), Kit.flat("c87632", 0.3), false)
 	kit.mesh_box(desk, "TrayIndicator", Vector3(0.12, 0.05, 0.12), Vector3(0.0, 0.05, -0.14), Kit.flat("e8a849", 1.2), false)
 
 	var bell := CheckoutBell.new()
 	bell.hotel_id = "inn"
-	kit.put(lobby, bell, "InnCheckoutBell", Vector3(5.9, 0.81, 2.0))
+	kit.put(lobby, bell, "InnCheckoutBell", Vector3(8.0, 0.81, 1.8))
 	kit.mesh_box(bell, "BellBase", Vector3(0.18, 0.04, 0.18), Vector3(0.0, 0.02, 0.0), Kit.flat("5c4224"), false)
 	kit.mesh_box(bell, "BellDome", Vector3(0.14, 0.10, 0.14), Vector3(0.0, 0.09, 0.0), Kit.flat("f5c542", 0.9), false)
 
-	var reset_bell := kit.mesh_box(lobby, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(6.45, 0.85, 2.0), Kit.flat("6ec4e8", 0.8)) as Node3D
+	var reset_bell := kit.mesh_box(lobby, "ResetBell", Vector3(0.10, 0.08, 0.10), Vector3(8.55, 0.85, 1.8), Kit.flat("6ec4e8", 0.8)) as Node3D
 	kit.interactable(reset_bell, "reset_bell", "复位铃", "Reset bell", "复位测试关", "Reset testbed", "chk_reset", Vector3(0.0, 0.08, 0.0))
-	kit.enamel_sign(lobby, "FrontDeskSign", "FRONT DESK · DROP KEY & RING BELL", Vector3(5.5, 2.45, 0.14), 0.0, Vector2(1.9, 0.24), "3b2614", "f7d683")
+	kit.enamel_sign(lobby, "FrontDeskSign", "FRONT DESK · DROP KEY & RING BELL", Vector3(7.6, 2.25, 0.14), 0.0, Vector2(2.55, 0.26), "3b2614", "f7d683")
 
 	# ── 4. Doors: North Affiliated Exit, East VIP Archive, South Fire Escape Window, Alley Affiliated Gate ──
 	_build_affiliated_door(lobby, "NorthAffiliatedExit", Vector3(5.0, 0.0, 0.0), 0.0, "inn",
 		AffiliatedDoor.DoorRole.STANDARD_AFFILIATED, "lobby", "north_street", "8a2c2c")
-	kit.enamel_sign(lobby, "NorthExitSign", "MAIN AFFILIATED EXIT", Vector3(5.0, 2.72, 0.14), 0.0, Vector2(1.4, 0.22), "1e4a2e", "e6f5ea")
+	kit.enamel_sign(lobby, "NorthExitSign", "MAIN AFFILIATED EXIT", Vector3(5.0, 2.75, 0.14), 0.0, Vector2(1.85, 0.24), "1e4a2e", "e6f5ea")
 
 	_build_affiliated_door(lobby, "EastVipDoor", Vector3(10.0, 0.0, 4.0), -PI * 0.5, "inn",
 		AffiliatedDoor.DoorRole.VIP_RESIDENT_ONLY, "lobby", "vip_archive", "5a4318")
-	kit.enamel_sign(lobby, "VipSign", "VIP ARCHIVE · RESIDENTS ONLY", Vector3(9.86, 2.72, 4.0), -PI * 0.5, Vector2(1.6, 0.22), "473411", "ffe394")
+	kit.enamel_sign(lobby, "VipSign", "VIP ARCHIVE · RESIDENTS ONLY", Vector3(9.86, 2.72, 4.0), -PI * 0.5, Vector2(2.25, 0.24), "473411", "ffe394")
 
 	# VIP Ledger inside VIP Archive
 	kit.solid_box(vip, "VipPedestal", Vector3(0.6, 0.8, 0.6), Vector3(12.2, 0.4, 4.0), Kit.finish("5c422c", 0.7, true))
@@ -165,12 +165,12 @@ func build() -> void:
 	win.opening = Vector2(DOOR_W, DOOR_H)
 	kit.put(lobby, win, "FireEscapeWindow", Vector3(2.0, 0.0, 8.0), PI)
 	kit.door_frame(win, DOOR_W, DOOR_H, 0.0)
-	kit.enamel_sign(lobby, "FireWindowSign", "FIRE ESCAPE WINDOW (BREACH)", Vector3(2.0, 2.72, 7.86), PI, Vector2(1.6, 0.22), "6e1d1d", "ffd6cc")
+	kit.enamel_sign(lobby, "FireWindowSign", "FIRE ESCAPE WINDOW (BREACH)", Vector3(2.0, 2.72, 7.86), PI, Vector2(2.2, 0.24), "6e1d1d", "ffd6cc")
 
 	# Alley Affiliated Gate (slams red shut on breach!)
 	_build_affiliated_door(alley, "AlleyAffiliatedGate", Vector3(10.0, 0.0, 10.2), -PI * 0.5, "inn",
 		AffiliatedDoor.DoorRole.STANDARD_AFFILIATED, "alley", "safe_street", "7a2222")
-	kit.enamel_sign(alley, "AlleyGateSign", "AFFILIATED STREET GATE", Vector3(9.86, 2.72, 10.2), -PI * 0.5, Vector2(1.4, 0.22), "23384a", "d4ecff")
+	kit.enamel_sign(alley, "AlleyGateSign", "AFFILIATED STREET GATE", Vector3(9.86, 2.72, 10.2), -PI * 0.5, Vector2(1.95, 0.24), "23384a", "d4ecff")
 
 	# ── 5. Street Corner TelegraphReset3D (outside CheckoutZone3D) ──
 	var tel := TelegraphReset.new()
@@ -180,7 +180,7 @@ func build() -> void:
 	kit.put(alley, tel, "StreetTelegraph", Vector3(7.4, 0.0, 11.4), PI)
 	kit.solid_box(tel, "BoothBody", Vector3(0.85, 1.75, 0.70), Vector3(0.0, 0.875, 0.0), Kit.finish("2b5a68", 0.55))
 	kit.mesh_box(tel, "TelegraphBeacon", Vector3(0.28, 0.16, 0.28), Vector3(0.0, 1.85, 0.0), Kit.flat("62d8f0", 2.2), false)
-	kit.enamel_sign(alley, "TelegraphSign", "TELEGRAPH · BANKRUPTCY RESET", Vector3(7.4, 2.35, 12.46), PI, Vector2(1.7, 0.24), "193c47", "a6f0ff")
+	kit.enamel_sign(alley, "TelegraphSign", "TELEGRAPH · BANKRUPTCY RESET", Vector3(7.4, 2.35, 12.46), PI, Vector2(2.35, 0.26), "193c47", "a6f0ff")
 
 	# Rule probes
 	kit.rule_probe(lobby, "lobby", Vector3(5.0, 0.0, 4.0))

@@ -315,7 +315,7 @@ shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_el025"]
-size = Vector3(1.45, 0.92, 0.05)
+size = Vector3(2.3, 0.98, 0.06)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_mfhnm"]
 render_priority = 0
@@ -374,21 +374,21 @@ emission = Color(0.54901963, 0.78431374, 0.9098039, 1)
 emission_energy_multiplier = 0.6
 
 [sub_resource type="BoxMesh" id="BoxMesh_iveyh"]
-size = Vector3(0.18, 0.04, 0.16)
+size = Vector3(0.2, 0.04, 0.18)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1aool"]
 albedo_color = Color(0.11372549, 0.2901961, 0.17254902, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_y08om"]
-size = Vector3(1.4, 0.24, 0.018)
+size = Vector3(2, 0.26, 0.018)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jcyjg"]
 albedo_color = Color(0.36862746, 0.11372549, 0.11372549, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_bxoce"]
-size = Vector3(1.5, 0.24, 0.018)
+size = Vector3(2.1, 0.26, 0.018)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vi245"]
 albedo_color = Color(0.43137255, 0.76862746, 0.9098039, 1)
@@ -400,21 +400,21 @@ emission_energy_multiplier = 0.8
 [sub_resource type="BoxMesh" id="BoxMesh_u8p5j"]
 size = Vector3(0.1, 0.08, 0.1)
 
-[node name="MediaRuleTestbed" type="Node3D" unique_id=974899542]
+[node name="MediaRuleTestbed" type="Node3D" unique_id=631990957]
 script = ExtResource("1_werxu")
 template_id = "media_rule_testbed"
 room_label = "I-03 Unreliable Media Testbed"
 lot_size = 18
 
-[node name="Level" type="Node3D" parent="." unique_id=391271052]
+[node name="Level" type="Node3D" parent="." unique_id=269442037]
 script = ExtResource("2_7untl")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=387600077]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1664290519]
 environment = SubResource("Environment_5vrmn")
 
-[node name="Floors" type="Node3D" parent="." unique_id=1461349385]
+[node name="Floors" type="Node3D" parent="." unique_id=1081664508]
 
-[node name="Floor_gallery" type="Node3D" parent="Floors" unique_id=524020717]
+[node name="Floor_gallery" type="Node3D" parent="Floors" unique_id=1658952210]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_gohp7")
 room_id = "gallery"
@@ -423,7 +423,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_x1n2w")
 
-[node name="Floor_west_archive" type="Node3D" parent="Floors" unique_id=1415461143]
+[node name="Floor_west_archive" type="Node3D" parent="Floors" unique_id=1425773620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 0, 4)
 script = ExtResource("3_gohp7")
 room_id = "west_archive"
@@ -432,7 +432,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_2pbf5")
 
-[node name="Floor_east_deadend" type="Node3D" parent="Floors" unique_id=859534871]
+[node name="Floor_east_deadend" type="Node3D" parent="Floors" unique_id=1489338032]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 0, 4)
 script = ExtResource("3_gohp7")
 room_id = "east_deadend"
@@ -441,29 +441,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_goxba")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=730330968]
+[node name="Ceilings" type="Node3D" parent="." unique_id=442917040]
 
-[node name="Ceiling_gallery" type="CSGBox3D" parent="Ceilings" unique_id=214843476]
+[node name="Ceiling_gallery" type="CSGBox3D" parent="Ceilings" unique_id=1295420789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.28, 4)
 use_collision = true
 size = Vector3(10, 0.16, 8)
 material = SubResource("ShaderMaterial_ie08q")
 
-[node name="Ceiling_west_archive" type="CSGBox3D" parent="Ceilings" unique_id=1475272758]
+[node name="Ceiling_west_archive" type="CSGBox3D" parent="Ceilings" unique_id=1399498758]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 3.28, 4)
 use_collision = true
 size = Vector3(3.5, 0.16, 4)
 material = SubResource("ShaderMaterial_ie08q")
 
-[node name="Ceiling_east_deadend" type="CSGBox3D" parent="Ceilings" unique_id=68575355]
+[node name="Ceiling_east_deadend" type="CSGBox3D" parent="Ceilings" unique_id=2093935281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 3.28, 4)
 use_collision = true
 size = Vector3(3.5, 0.16, 4)
 material = SubResource("ShaderMaterial_ie08q")
 
-[node name="Walls" type="Node3D" parent="." unique_id=475585313]
+[node name="Walls" type="Node3D" parent="." unique_id=1321673917]
 
-[node name="N_Gal" type="Node3D" parent="Walls" unique_id=1249945902]
+[node name="N_Gal" type="Node3D" parent="Walls" unique_id=1061525066]
 script = ExtResource("10_d266m")
 end_point = Vector3(10, 0, 0)
 wall_height = 3.2
@@ -471,7 +471,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_1ugiq")
 
-[node name="S_Gal" type="Node3D" parent="Walls" unique_id=410345435]
+[node name="S_Gal" type="Node3D" parent="Walls" unique_id=200977581]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_d266m")
 end_point = Vector3(10, 0, 0)
@@ -480,7 +480,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_1ugiq")
 
-[node name="W_Gal" type="Node3D" parent="Walls" unique_id=1887867610]
+[node name="W_Gal" type="Node3D" parent="Walls" unique_id=1064575510]
 script = ExtResource("10_d266m")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -494,7 +494,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="E_Gal" type="Node3D" parent="Walls" unique_id=906013074]
+[node name="E_Gal" type="Node3D" parent="Walls" unique_id=316799234]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_d266m")
 end_point = Vector3(0, 0, 8)
@@ -509,7 +509,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_West" type="Node3D" parent="Walls" unique_id=770242331]
+[node name="N_West" type="Node3D" parent="Walls" unique_id=418673538]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 2)
 script = ExtResource("10_d266m")
 end_point = Vector3(3.5, 0, 0)
@@ -518,7 +518,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ly6hs")
 
-[node name="S_West" type="Node3D" parent="Walls" unique_id=1443881880]
+[node name="S_West" type="Node3D" parent="Walls" unique_id=1693824750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 6)
 script = ExtResource("10_d266m")
 end_point = Vector3(3.5, 0, 0)
@@ -527,7 +527,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ly6hs")
 
-[node name="W_West" type="Node3D" parent="Walls" unique_id=1308181149]
+[node name="W_West" type="Node3D" parent="Walls" unique_id=1085435410]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 2)
 script = ExtResource("10_d266m")
 end_point = Vector3(0, 0, 4)
@@ -536,7 +536,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ly6hs")
 
-[node name="N_East" type="Node3D" parent="Walls" unique_id=664194017]
+[node name="N_East" type="Node3D" parent="Walls" unique_id=238674252]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2)
 script = ExtResource("10_d266m")
 end_point = Vector3(3.5, 0, 0)
@@ -545,7 +545,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_3hex4")
 
-[node name="S_East" type="Node3D" parent="Walls" unique_id=1960213724]
+[node name="S_East" type="Node3D" parent="Walls" unique_id=317884550]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 6)
 script = ExtResource("10_d266m")
 end_point = Vector3(3.5, 0, 0)
@@ -554,7 +554,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_3hex4")
 
-[node name="E_East" type="Node3D" parent="Walls" unique_id=1519105117]
+[node name="E_East" type="Node3D" parent="Walls" unique_id=762858556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 2)
 script = ExtResource("10_d266m")
 end_point = Vector3(0, 0, 4)
@@ -563,78 +563,78 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_3hex4")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1605380269]
+[node name="Shell" type="Node3D" parent="." unique_id=1056077604]
 
-[node name="GalleryLight" type="OmniLight3D" parent="Shell" unique_id=2089918252]
+[node name="GalleryLight" type="OmniLight3D" parent="Shell" unique_id=1459161201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.8, 4)
 light_color = Color(1, 0.9019608, 0.76862746, 1)
 light_energy = 1.8
 omni_range = 12.0
 omni_attenuation = 1.25
 
-[node name="WestArchiveLight" type="OmniLight3D" parent="Shell" unique_id=561551262]
+[node name="WestArchiveLight" type="OmniLight3D" parent="Shell" unique_id=47906590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 2.6, 4)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="EastTrapLight" type="OmniLight3D" parent="Shell" unique_id=1020170879]
+[node name="EastTrapLight" type="OmniLight3D" parent="Shell" unique_id=1714005833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.8, 2.6, 4)
 light_color = Color(1, 0.5411765, 0.47843137, 1)
 light_energy = 1.4
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=928917192]
+[node name="Rooms" type="Node3D" parent="." unique_id=921362120]
 
-[node name="Gallery" type="Node3D" parent="Rooms" unique_id=1851965182]
+[node name="Gallery" type="Node3D" parent="Rooms" unique_id=1050984874]
 
-[node name="WingMapBoard" type="Node3D" parent="Rooms/Gallery" unique_id=719872805]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.2, 1.55, 7.82)
+[node name="WingMapBoard" type="Node3D" parent="Rooms/Gallery" unique_id=1089483098]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3, 1.55, 7.74)
 script = ExtResource("11_5bdwv")
 map_id = "wing_map"
 reveal_target_ids = PackedStringArray()
 
-[node name="MapBacking" type="MeshInstance3D" parent="Rooms/Gallery/WingMapBoard" unique_id=1288297351]
+[node name="MapBacking" type="MeshInstance3D" parent="Rooms/Gallery/WingMapBoard" unique_id=1921695393]
 material_override = SubResource("ShaderMaterial_bsenh")
 mesh = SubResource("BoxMesh_el025")
 
-[node name="PhonoTable" type="Node3D" parent="Rooms/Gallery" unique_id=1038777883]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.8, 0, 7.2)
+[node name="PhonoTable" type="Node3D" parent="Rooms/Gallery" unique_id=353591857]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7, 0, 7.2)
 script = ExtResource("12_cpjsa")
 recipe = "pedestal_desk"
 params = {
 "depth": 0.65,
 "height": 0.78,
-"width": 1.3
+"width": 2.2
 }
 
-[node name="ArchivistWaxPlayer" type="Node3D" parent="Rooms/Gallery" unique_id=1516135851]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.8, 0.8, 7.2)
+[node name="ArchivistWaxPlayer" type="Node3D" parent="Rooms/Gallery" unique_id=386731588]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 7.35, 0.8, 7.2)
 script = ExtResource("13_ljsck")
 cylinder_id = "tape_01"
 clue_lines_clean = PackedStringArray("……往……（爆音）……西侧……才是活路。", "听清了：西侧档案门才是真活路，莫信印刷墨线。", "……唱针发烫了，别再转了！西侧档案门才是活路（最后一次安全重播）。")
 clue_lines_polluted = PackedStringArray("（唱针刻穿旧轨）……东门才是活路……别回头，快推东门……")
 
-[node name="PhonoBox" type="MeshInstance3D" parent="Rooms/Gallery/ArchivistWaxPlayer" unique_id=1190954081]
+[node name="PhonoBox" type="MeshInstance3D" parent="Rooms/Gallery/ArchivistWaxPlayer" unique_id=1693744204]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 material_override = SubResource("ShaderMaterial_mfhnm")
 mesh = SubResource("BoxMesh_n4es3")
 
-[node name="WaxRoller" type="MeshInstance3D" parent="Rooms/Gallery/ArchivistWaxPlayer" unique_id=1567918164]
+[node name="WaxRoller" type="MeshInstance3D" parent="Rooms/Gallery/ArchivistWaxPlayer" unique_id=1890183034]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.25, 0)
 material_override = SubResource("StandardMaterial3D_hctrm")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_f58ks")
 
-[node name="DampCloth" type="MeshInstance3D" parent="Rooms/Gallery/ArchivistWaxPlayer" unique_id=1244105073]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.32, 0.02, 0)
+[node name="DampCloth" type="MeshInstance3D" parent="Rooms/Gallery/ArchivistWaxPlayer" unique_id=547189475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.02, 0)
 material_override = SubResource("StandardMaterial3D_4dh7h")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_iveyh")
 
-[node name="CorridorForkSign" type="Node3D" parent="Rooms/Gallery" unique_id=406521002]
+[node name="CorridorForkSign" type="Node3D" parent="Rooms/Gallery" unique_id=1532753564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.85, 0.14)
 script = ExtResource("14_n8gvt")
 sign_id = "fork_sign"
@@ -642,46 +642,46 @@ pollution_expression = "wax_polluted_tape_01"
 clean_text = "← WEST ARCHIVE (SAFE EXIT)"
 polluted_text = "→ EAST DOOR (SAFE EXIT)"
 
-[node name="WestPlaque" type="Node3D" parent="Rooms/Gallery" unique_id=2050186997]
+[node name="WestPlaque" type="Node3D" parent="Rooms/Gallery" unique_id=2015931833]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -3.36, 2, 4)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Gallery/WestPlaque" unique_id=106405363]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Gallery/WestPlaque" unique_id=1205977241]
 material_override = SubResource("StandardMaterial3D_1aool")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_y08om")
 
-[node name="Text" type="Label3D" parent="Rooms/Gallery/WestPlaque" unique_id=807090426]
+[node name="Text" type="Label3D" parent="Rooms/Gallery/WestPlaque" unique_id=284044714]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
-pixel_size = 0.001575
+pixel_size = 0.0017062499
 shaded = true
 modulate = Color(0.83137256, 1, 0.8784314, 1)
 text = "WEST ARCHIVE (TRUE)"
 font_size = 64
 outline_size = 0
 
-[node name="EastPlaque" type="Node3D" parent="Rooms/Gallery" unique_id=10184932]
+[node name="EastPlaque" type="Node3D" parent="Rooms/Gallery" unique_id=1690564541]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13.36, 2, 4)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Gallery/EastPlaque" unique_id=451639957]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Gallery/EastPlaque" unique_id=236377361]
 material_override = SubResource("StandardMaterial3D_jcyjg")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_bxoce")
 
-[node name="Text" type="Label3D" parent="Rooms/Gallery/EastPlaque" unique_id=1976667906]
+[node name="Text" type="Label3D" parent="Rooms/Gallery/EastPlaque" unique_id=1435127301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
-pixel_size = 0.001575
+pixel_size = 0.0017062499
 shaded = true
 modulate = Color(1, 0.83137256, 0.8, 1)
 text = "EAST DEAD END (TRAP)"
 font_size = 64
 outline_size = 0
 
-[node name="ResetBell" type="MeshInstance3D" parent="Rooms/Gallery" unique_id=1757769790]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.35, 0.84, 7.2)
+[node name="ResetBell" type="MeshInstance3D" parent="Rooms/Gallery" unique_id=950624397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 0.84, 7.2)
 material_override = SubResource("StandardMaterial3D_vi245")
 mesh = SubResource("BoxMesh_u8p5j")
 
-[node name="Interactable" type="Node3D" parent="Rooms/Gallery/ResetBell" unique_id=405148206]
+[node name="Interactable" type="Node3D" parent="Rooms/Gallery/ResetBell" unique_id=1668490516]
 script = ExtResource("15_8vs3x")
 interactable_id = "reset_bell"
 title_zh = "复位铃"
@@ -694,12 +694,12 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/Gallery" unique_id=1187385949]
+[node name="RuleBadge" type="Node3D" parent="Rooms/Gallery" unique_id=1161142698]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("16_3xr7j")
 zone_id = "gallery"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=483365515]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1047157255]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4.5)
 script = ExtResource("17_mju4k")

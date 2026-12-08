@@ -108,7 +108,7 @@ func _ensure_interactables() -> void:
 		it.verb_zh = "倒转重播蜡筒"
 		it.verb_en = "Rewind & play wax cylinder"
 		it.action_id = "play_wax:" + fact_id()
-		it.anchor_offset = Vector3(-0.18, 0.28, 0.0)
+		it.anchor_offset = Vector3(0.0, 0.28, 0.0)
 		add_child(it)
 	if can_cleanse_with_cloth and get_node_or_null("CleanInteractable") == null:
 		var it2 := Interactable.new()
@@ -119,7 +119,7 @@ func _ensure_interactables() -> void:
 		it2.verb_zh = "净化唱针复位"
 		it2.verb_en = "Clean stylus & reset"
 		it2.action_id = "clean_wax:" + fact_id()
-		it2.anchor_offset = Vector3(0.22, 0.22, 0.0)
+		it2.anchor_offset = Vector3(0.95, 0.22, 0.0)
 		add_child(it2)
 
 func _sync_interactables() -> void:

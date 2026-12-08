@@ -102,6 +102,9 @@ func build() -> void:
 	sp.pendulum_id = "hall"
 	sp.allow_manual_offset = true
 	kit.put(hall, sp, "HallWatchSyncPoint", Vector3(2.0, 0.80, 5.8))
+	kit.mesh_box(sp, "WatchStand", Vector3(0.26, 0.14, 0.20), Vector3(-0.20, 0.07, 0.0), Kit.flat("f0b44c", 1.2), false)
+	kit.mesh_box(sp, "OffsetLever", Vector3(0.16, 0.18, 0.16), Vector3(0.22, 0.09, 0.0), Kit.flat("e8544a", 1.2), false)
+	kit.enamel_sign(hall, "SyncSign", "WATCH SYNC / OFFSET (+1 BEAT)", Vector3(0.14, 2.2, 5.8), PI * 0.5, Vector2(2.3, 0.26), "3d2b14", "ffe49a")
 
 	var norm_m := kit.put(norm_grp, Marker3D.new(), "NormalLanding", Vector3(4.5, 0.0, -1.5)) as Marker3D
 	var wing_m := kit.put(wing, Marker3D.new(), "WrongWarpLanding", Vector3(15.5, 0.0, 7.2)) as Marker3D
@@ -114,6 +117,7 @@ func build() -> void:
 	gate.normal_target = gate.get_path_to(norm_m)
 	gate.wrong_warp_target = gate.get_path_to(wing_m)
 	kit.solid_box(gate, "IronGateLeaf", Vector3(DOOR_W, DOOR_H, 0.18), Vector3(0.0, DOOR_H * 0.5, 0.0), Kit.finish("404752", 0.45))
+	kit.enamel_sign(hall, "GateSign", "RESONANT IRON GATE (GREEN=SAFE / RED=WARP)", Vector3(4.5, 2.85, 0.14), 0.0, Vector2(3.15, 0.26), "3b2814", "ffe49a")
 
 	# ── S-06 Spin Wing Setup (pillar cut + gauge + FactSwitch3D reading BOTH rules!) ──
 	var cut := Cut.new()
@@ -151,7 +155,7 @@ func build() -> void:
 	ret_port.opening = Vector2(DOOR_W, DOOR_H)
 	kit.put(open_v, ret_port, "WingReturnPortal")
 
-	kit.enamel_sign(wing, "WingSign", "MIS-WARPED WING · ORBIT PILLAR TO REVEAL EXIT", Vector3(18.0, 2.75, 0.14), 0.0, Vector2(2.4, 0.24), "3d2054", "ebd4ff")
+	kit.enamel_sign(wing, "WingSign", "MIS-WARPED WING · ORBIT PILLAR TO REVEAL EXIT", Vector3(18.0, 2.75, 0.14), 0.0, Vector2(3.2, 0.26), "3d2054", "ebd4ff")
 
 	# Rule probes
 	kit.rule_probe(hall, "hall", Vector3(4.5, 0.0, 4.0))

@@ -95,9 +95,14 @@ func try_cut_seal() -> bool:
 		return false
 	seal_cut = true
 	unlocked_flags["study_seal_cut"] = true
-	var rope := root.get_node_or_null("Rooms/Study/StudySealChest/RopeBand") as Node3D
-	if rope != null:
-		rope.visible = false
+	var chest := root.get_node_or_null("Rooms/Study/StudySealChest") as Node3D
+	if chest != null:
+		var rope := chest.get_node_or_null("RopeBand") as Node3D
+		if rope != null:
+			rope.visible = false
+		for c in chest.get_children():
+			if c is AcademyInteractable:
+				(c as AcademyInteractable).enabled = false
 	play_dialogue("dlg_seal_cut")
 	runtime.refresh_interactions()
 	return true
@@ -107,9 +112,14 @@ func reset_testbed() -> void:
 		contam_rule.reset_all()
 	seal_cut = false
 	unlocked_flags.erase("study_seal_cut")
-	var rope := root.get_node_or_null("Rooms/Study/StudySealChest/RopeBand") as Node3D
-	if rope != null:
-		rope.visible = true
+	var chest := root.get_node_or_null("Rooms/Study/StudySealChest") as Node3D
+	if chest != null:
+		var rope := chest.get_node_or_null("RopeBand") as Node3D
+		if rope != null:
+			rope.visible = true
+		for c in chest.get_children():
+			if c is AcademyInteractable:
+				(c as AcademyInteractable).enabled = true
 	if is_instance_valid(player):
 		player.global_position = Vector3(2.2, 0.0, 3.0)
 	world_rules.step(0.0)

@@ -283,7 +283,7 @@ albedo_color = Color(0.23921569, 0.16862746, 0.078431375, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_q7q7f"]
-size = Vector3(2.2, 0.24, 0.018)
+size = Vector3(2.8, 0.26, 0.018)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8skif"]
 albedo_color = Color(0.9411765, 0.7058824, 0.29803923, 1)
@@ -310,7 +310,7 @@ albedo_color = Color(0.23921569, 0.16862746, 0.078431375, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_ygc7o"]
-size = Vector3(1.8, 0.24, 0.018)
+size = Vector3(2.3, 0.26, 0.018)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_utt2m"]
 albedo_color = Color(0.43137255, 0.76862746, 0.9098039, 1)
@@ -411,21 +411,21 @@ albedo_color = Color(0.23137255, 0.15686275, 0.078431375, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_faci5"]
-size = Vector3(2.3, 0.24, 0.018)
+size = Vector3(3.15, 0.26, 0.018)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0j602"]
 albedo_color = Color(0.11372549, 0.2901961, 0.17254902, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_r6npy"]
-size = Vector3(1.8, 0.26, 0.018)
+size = Vector3(2.2, 0.26, 0.018)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frum5"]
 albedo_color = Color(0.23921569, 0.1254902, 0.32941177, 1)
 roughness = 0.8
 
 [sub_resource type="BoxMesh" id="BoxMesh_jje53"]
-size = Vector3(2.1, 0.26, 0.018)
+size = Vector3(2.5, 0.26, 0.018)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_e2f3e"]
 render_priority = 0
@@ -521,21 +521,21 @@ size = Vector3(0.18, 2.1, 1.1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_0ilom"]
 size = Vector3(0.18, 2.1, 1.1)
 
-[node name="PendulumRuleTestbed" type="Node3D" unique_id=222298977]
+[node name="PendulumRuleTestbed" type="Node3D" unique_id=809887451]
 script = ExtResource("1_t5k8v")
 template_id = "pendulum_rule_testbed"
 room_label = "T-01 Pendulum Rule Testbed"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=922230212]
+[node name="Level" type="Node3D" parent="." unique_id=2118997180]
 script = ExtResource("2_v8h74")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=398350528]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=2006270049]
 environment = SubResource("Environment_n8iyf")
 
-[node name="Floors" type="Node3D" parent="." unique_id=1748127723]
+[node name="Floors" type="Node3D" parent="." unique_id=1718531768]
 
-[node name="Floor_hall" type="Node3D" parent="Floors" unique_id=1550873535]
+[node name="Floor_hall" type="Node3D" parent="Floors" unique_id=456908700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4.5)
 script = ExtResource("3_a2snj")
 room_id = "hall"
@@ -544,7 +544,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_yjxuk")
 
-[node name="Floor_normal_exit" type="Node3D" parent="Floors" unique_id=814141832]
+[node name="Floor_normal_exit" type="Node3D" parent="Floors" unique_id=1478577338]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2)
 script = ExtResource("3_a2snj")
 room_id = "normal_exit"
@@ -553,7 +553,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_xff5k")
 
-[node name="Floor_miswarped_wing" type="Node3D" parent="Floors" unique_id=2142279154]
+[node name="Floor_miswarped_wing" type="Node3D" parent="Floors" unique_id=1009333907]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 4)
 script = ExtResource("3_a2snj")
 room_id = "miswarped_wing"
@@ -562,29 +562,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_cqr0y")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1904071494]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1956987165]
 
-[node name="Ceiling_hall" type="CSGBox3D" parent="Ceilings" unique_id=1300414753]
+[node name="Ceiling_hall" type="CSGBox3D" parent="Ceilings" unique_id=919387572]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.88, 4.5)
 use_collision = true
 size = Vector3(10, 0.16, 9)
 material = SubResource("ShaderMaterial_b130d")
 
-[node name="Ceiling_normal_exit" type="CSGBox3D" parent="Ceilings" unique_id=94084519]
+[node name="Ceiling_normal_exit" type="CSGBox3D" parent="Ceilings" unique_id=27106187]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.88, -2)
 use_collision = true
 size = Vector3(5, 0.16, 4)
 material = SubResource("ShaderMaterial_b130d")
 
-[node name="Ceiling_miswarped_wing" type="CSGBox3D" parent="Ceilings" unique_id=1981484523]
+[node name="Ceiling_miswarped_wing" type="CSGBox3D" parent="Ceilings" unique_id=220658734]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 3.88, 4)
 use_collision = true
 size = Vector3(6, 0.16, 6)
 material = SubResource("ShaderMaterial_b130d")
 
-[node name="Walls" type="Node3D" parent="." unique_id=2085441087]
+[node name="Walls" type="Node3D" parent="." unique_id=952107679]
 
-[node name="N_Hall" type="Node3D" parent="Walls" unique_id=1357424592]
+[node name="N_Hall" type="Node3D" parent="Walls" unique_id=941909021]
 script = ExtResource("10_kywhq")
 end_point = Vector3(10, 0, 0)
 wall_height = 3.8
@@ -598,7 +598,7 @@ openings = Array[Dictionary]([{
 "top": 2.3499999999999996
 }])
 
-[node name="S_Hall" type="Node3D" parent="Walls" unique_id=1166217963]
+[node name="S_Hall" type="Node3D" parent="Walls" unique_id=2024255668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 9)
 script = ExtResource("10_kywhq")
 end_point = Vector3(10, 0, 0)
@@ -607,7 +607,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dgdo0")
 
-[node name="W_Hall" type="Node3D" parent="Walls" unique_id=69420196]
+[node name="W_Hall" type="Node3D" parent="Walls" unique_id=2041336077]
 script = ExtResource("10_kywhq")
 end_point = Vector3(0, 0, 9)
 wall_height = 3.8
@@ -615,7 +615,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dgdo0")
 
-[node name="E_Hall" type="Node3D" parent="Walls" unique_id=1098940228]
+[node name="E_Hall" type="Node3D" parent="Walls" unique_id=488402827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_kywhq")
 end_point = Vector3(0, 0, 9)
@@ -624,7 +624,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dgdo0")
 
-[node name="N_Exit" type="Node3D" parent="Walls" unique_id=977701122]
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=1025821057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -4)
 script = ExtResource("10_kywhq")
 end_point = Vector3(5, 0, 0)
@@ -633,7 +633,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_s5v36")
 
-[node name="W_Exit" type="Node3D" parent="Walls" unique_id=1758197701]
+[node name="W_Exit" type="Node3D" parent="Walls" unique_id=1527984329]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -4)
 script = ExtResource("10_kywhq")
 end_point = Vector3(0, 0, 4)
@@ -642,7 +642,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_s5v36")
 
-[node name="E_Exit" type="Node3D" parent="Walls" unique_id=1423586338]
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=1645663617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, -4)
 script = ExtResource("10_kywhq")
 end_point = Vector3(0, 0, 4)
@@ -651,7 +651,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_s5v36")
 
-[node name="N_Wing" type="Node3D" parent="Walls" unique_id=1252675082]
+[node name="N_Wing" type="Node3D" parent="Walls" unique_id=187595190]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 1)
 script = ExtResource("10_kywhq")
 end_point = Vector3(6, 0, 0)
@@ -660,7 +660,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_heje1")
 
-[node name="S_Wing" type="Node3D" parent="Walls" unique_id=1573275985]
+[node name="S_Wing" type="Node3D" parent="Walls" unique_id=916339731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 7)
 script = ExtResource("10_kywhq")
 end_point = Vector3(6, 0, 0)
@@ -669,7 +669,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_heje1")
 
-[node name="W_Wing" type="Node3D" parent="Walls" unique_id=1348489181]
+[node name="W_Wing" type="Node3D" parent="Walls" unique_id=1395567036]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 1)
 script = ExtResource("10_kywhq")
 end_point = Vector3(0, 0, 6)
@@ -678,7 +678,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_heje1")
 
-[node name="E_Wing" type="Node3D" parent="Walls" unique_id=1523313522]
+[node name="E_Wing" type="Node3D" parent="Walls" unique_id=80905502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 1)
 script = ExtResource("10_kywhq")
 end_point = Vector3(0, 0, 6)
@@ -687,56 +687,56 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_heje1")
 
-[node name="Shell" type="Node3D" parent="." unique_id=357187395]
+[node name="Shell" type="Node3D" parent="." unique_id=2055380768]
 
-[node name="HallLight" type="OmniLight3D" parent="Shell" unique_id=750848349]
+[node name="HallLight" type="OmniLight3D" parent="Shell" unique_id=1456708333]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.2, 4.5)
 light_color = Color(1, 0.9019608, 0.7372549, 1)
 light_energy = 1.8
 omni_range = 12.0
 omni_attenuation = 1.25
 
-[node name="NormalExitLight" type="OmniLight3D" parent="Shell" unique_id=2135901174]
+[node name="NormalExitLight" type="OmniLight3D" parent="Shell" unique_id=262297113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.9, -2)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.6
 omni_range = 8.0
 omni_attenuation = 1.25
 
-[node name="MisWarpedWingLight" type="OmniLight3D" parent="Shell" unique_id=1669630758]
+[node name="MisWarpedWingLight" type="OmniLight3D" parent="Shell" unique_id=2041084416]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 3, 4)
 light_color = Color(0.83137256, 0.6509804, 1, 1)
 light_energy = 1.7
 omni_range = 9.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1296062358]
+[node name="Rooms" type="Node3D" parent="." unique_id=707779646]
 
-[node name="Hall" type="Node3D" parent="Rooms" unique_id=1011718413]
+[node name="Hall" type="Node3D" parent="Rooms" unique_id=863136989]
 
-[node name="HallPendulum" type="Node3D" parent="Rooms/Hall" unique_id=363018688]
+[node name="HallPendulum" type="Node3D" parent="Rooms/Hall" unique_id=1531812787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4.5)
 script = ExtResource("11_0lhs2")
 visual_height = 3.6
 
-[node name="PendulumSign" type="Node3D" parent="Rooms/Hall" unique_id=1072018120]
+[node name="PendulumSign" type="Node3D" parent="Rooms/Hall" unique_id=745345509]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.14, 2.6, 4.5)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Hall/PendulumSign" unique_id=583169113]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Hall/PendulumSign" unique_id=603091942]
 material_override = SubResource("StandardMaterial3D_36kmq")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_q7q7f")
 
-[node name="Text" type="Label3D" parent="Rooms/Hall/PendulumSign" unique_id=2079909844]
+[node name="Text" type="Label3D" parent="Rooms/Hall/PendulumSign" unique_id=1718862623]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
-pixel_size = 0.001575
+pixel_size = 0.0017062499
 shaded = true
 modulate = Color(1, 0.89411765, 0.6039216, 1)
 text = "12.24M FOUCAULT PENDULUM (8.1s DRIFT)"
 font_size = 64
 outline_size = 0
 
-[node name="SyncPedestal" type="Node3D" parent="Rooms/Hall" unique_id=1893244033]
+[node name="SyncPedestal" type="Node3D" parent="Rooms/Hall" unique_id=110724591]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.2, 0, 6.6)
 script = ExtResource("12_y5161")
 recipe = "pedestal_desk"
@@ -746,45 +746,45 @@ params = {
 "width": 1.2
 }
 
-[node name="HallWatchSyncPoint" type="Node3D" parent="Rooms/Hall" unique_id=1103292927]
+[node name="HallWatchSyncPoint" type="Node3D" parent="Rooms/Hall" unique_id=2030223358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.8, 6.6)
 script = ExtResource("13_ru4u4")
 
-[node name="WatchStand" type="MeshInstance3D" parent="Rooms/Hall/HallWatchSyncPoint" unique_id=2109101971]
+[node name="WatchStand" type="MeshInstance3D" parent="Rooms/Hall/HallWatchSyncPoint" unique_id=115550989]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.07, 0)
 material_override = SubResource("StandardMaterial3D_8skif")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_limxv")
 
-[node name="OffsetLever" type="MeshInstance3D" parent="Rooms/Hall/HallWatchSyncPoint" unique_id=1653315382]
+[node name="OffsetLever" type="MeshInstance3D" parent="Rooms/Hall/HallWatchSyncPoint" unique_id=319399967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.09, 0)
 material_override = SubResource("StandardMaterial3D_avoja")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_f4x45")
 
-[node name="SyncSign" type="Node3D" parent="Rooms/Hall" unique_id=2042656430]
+[node name="SyncSign" type="Node3D" parent="Rooms/Hall" unique_id=1215778722]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.14, 2.2, 6.6)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Hall/SyncSign" unique_id=841160403]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Hall/SyncSign" unique_id=1855714580]
 material_override = SubResource("StandardMaterial3D_k2o3m")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ygc7o")
 
-[node name="Text" type="Label3D" parent="Rooms/Hall/SyncSign" unique_id=988000671]
+[node name="Text" type="Label3D" parent="Rooms/Hall/SyncSign" unique_id=1616739733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
-pixel_size = 0.001575
+pixel_size = 0.0017062499
 shaded = true
 modulate = Color(1, 0.89411765, 0.6039216, 1)
 text = "WATCH SYNC / OFFSET (+1 BEAT)"
 font_size = 64
 outline_size = 0
 
-[node name="ResetBell" type="MeshInstance3D" parent="Rooms/Hall" unique_id=2143990452]
+[node name="ResetBell" type="MeshInstance3D" parent="Rooms/Hall" unique_id=1040074362]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.85, 6.6)
 material_override = SubResource("StandardMaterial3D_utt2m")
 mesh = SubResource("BoxMesh_qu8rs")
 
-[node name="Interactable" type="Node3D" parent="Rooms/Hall/ResetBell" unique_id=539120593]
+[node name="Interactable" type="Node3D" parent="Rooms/Hall/ResetBell" unique_id=1982451911]
 script = ExtResource("14_mx8h7")
 interactable_id = "reset_bell"
 title_zh = "复位铃"
@@ -797,69 +797,69 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="ResetStand" type="StaticBody3D" parent="Rooms/Hall" unique_id=1954899318]
+[node name="ResetStand" type="StaticBody3D" parent="Rooms/Hall" unique_id=1114285432]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.4, 6.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/Hall/ResetStand" unique_id=1472480137]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Hall/ResetStand" unique_id=1432196267]
 material_override = SubResource("ShaderMaterial_y6ox3")
 mesh = SubResource("BoxMesh_faapd")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/Hall/ResetStand" unique_id=116300491]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/Hall/ResetStand" unique_id=193324867]
 shape = SubResource("BoxShape3D_ehiar")
 
-[node name="MainIronGate" type="Node3D" parent="Rooms/Hall" unique_id=1390619707]
+[node name="MainIronGate" type="Node3D" parent="Rooms/Hall" unique_id=1527787504]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
 script = ExtResource("15_x2ocv")
 normal_target = NodePath("../../NormalExit/NormalLanding")
 wrong_warp_target = NodePath("../../MisWarpedWing/WrongWarpLanding")
 
-[node name="IronGateLeaf" type="StaticBody3D" parent="Rooms/Hall/MainIronGate" unique_id=1184335341]
+[node name="IronGateLeaf" type="StaticBody3D" parent="Rooms/Hall/MainIronGate" unique_id=2103760164]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/Hall/MainIronGate/IronGateLeaf" unique_id=640031025]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/Hall/MainIronGate/IronGateLeaf" unique_id=1742292336]
 material_override = SubResource("ShaderMaterial_b8021")
 mesh = SubResource("BoxMesh_kj65h")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/Hall/MainIronGate/IronGateLeaf" unique_id=600148934]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/Hall/MainIronGate/IronGateLeaf" unique_id=1696484546]
 shape = SubResource("BoxShape3D_15g7l")
 
-[node name="GateSign" type="Node3D" parent="Rooms/Hall" unique_id=1215305110]
+[node name="GateSign" type="Node3D" parent="Rooms/Hall" unique_id=1328586901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.85, 0.14)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/Hall/GateSign" unique_id=434446197]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/Hall/GateSign" unique_id=294729784]
 material_override = SubResource("StandardMaterial3D_5bku5")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_faci5")
 
-[node name="Text" type="Label3D" parent="Rooms/Hall/GateSign" unique_id=2114190543]
+[node name="Text" type="Label3D" parent="Rooms/Hall/GateSign" unique_id=647373547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
-pixel_size = 0.001575
+pixel_size = 0.0017062499
 shaded = true
 modulate = Color(1, 0.89411765, 0.6039216, 1)
 text = "RESONANT IRON GATE (GREEN=SAFE / RED=WARP)"
 font_size = 64
 outline_size = 0
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/Hall" unique_id=1827365237]
+[node name="RuleBadge" type="Node3D" parent="Rooms/Hall" unique_id=676368019]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4.5)
 script = ExtResource("16_dpdf2")
 zone_id = "hall"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="NormalExit" type="Node3D" parent="Rooms" unique_id=1727492725]
+[node name="NormalExit" type="Node3D" parent="Rooms" unique_id=111916223]
 
-[node name="NormalLanding" type="Marker3D" parent="Rooms/NormalExit" unique_id=1970938335]
+[node name="NormalLanding" type="Marker3D" parent="Rooms/NormalExit" unique_id=389968636]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -2)
 
-[node name="NormalSign" type="Node3D" parent="Rooms/NormalExit" unique_id=380354910]
+[node name="NormalSign" type="Node3D" parent="Rooms/NormalExit" unique_id=1434855843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.2, -3.86)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/NormalExit/NormalSign" unique_id=604896937]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/NormalExit/NormalSign" unique_id=708763368]
 material_override = SubResource("StandardMaterial3D_0j602")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_r6npy")
 
-[node name="Text" type="Label3D" parent="Rooms/NormalExit/NormalSign" unique_id=573856467]
+[node name="Text" type="Label3D" parent="Rooms/NormalExit/NormalSign" unique_id=1788641965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0017062499
 shaded = true
@@ -868,20 +868,20 @@ text = "NORMAL EXIT · SAFE PASSAGE"
 font_size = 64
 outline_size = 0
 
-[node name="MisWarpedWing" type="Node3D" parent="Rooms" unique_id=1169321794]
+[node name="MisWarpedWing" type="Node3D" parent="Rooms" unique_id=333467266]
 
-[node name="WrongWarpLanding" type="Marker3D" parent="Rooms/MisWarpedWing" unique_id=1860572788]
+[node name="WrongWarpLanding" type="Marker3D" parent="Rooms/MisWarpedWing" unique_id=1574027357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 4)
 
-[node name="WingSign" type="Node3D" parent="Rooms/MisWarpedWing" unique_id=146415306]
+[node name="WingSign" type="Node3D" parent="Rooms/MisWarpedWing" unique_id=690772167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.4, 1.14)
 
-[node name="Plate" type="MeshInstance3D" parent="Rooms/MisWarpedWing/WingSign" unique_id=1230843315]
+[node name="Plate" type="MeshInstance3D" parent="Rooms/MisWarpedWing/WingSign" unique_id=1874804449]
 material_override = SubResource("StandardMaterial3D_frum5")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_jje53")
 
-[node name="Text" type="Label3D" parent="Rooms/MisWarpedWing/WingSign" unique_id=466918450]
+[node name="Text" type="Label3D" parent="Rooms/MisWarpedWing/WingSign" unique_id=696947273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
 pixel_size = 0.0017062499
 shaded = true
@@ -890,22 +890,22 @@ text = "MIS-WARPED WING · SAFE SANDBOX"
 font_size = 64
 outline_size = 0
 
-[node name="KeyPedestal" type="StaticBody3D" parent="Rooms/MisWarpedWing" unique_id=422473566]
+[node name="KeyPedestal" type="StaticBody3D" parent="Rooms/MisWarpedWing" unique_id=269825092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.4, 4)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/MisWarpedWing/KeyPedestal" unique_id=949886263]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/MisWarpedWing/KeyPedestal" unique_id=1584498523]
 material_override = SubResource("ShaderMaterial_e2f3e")
 mesh = SubResource("BoxMesh_tlp2w")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/MisWarpedWing/KeyPedestal" unique_id=861379622]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/MisWarpedWing/KeyPedestal" unique_id=575765922]
 shape = SubResource("BoxShape3D_s58ol")
 
-[node name="HiddenWingKey" type="MeshInstance3D" parent="Rooms/MisWarpedWing" unique_id=944401635]
+[node name="HiddenWingKey" type="MeshInstance3D" parent="Rooms/MisWarpedWing" unique_id=1823418607]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6, 0.85, 4)
 material_override = SubResource("StandardMaterial3D_o0mgo")
 mesh = SubResource("BoxMesh_tfmia")
 
-[node name="Interactable" type="Node3D" parent="Rooms/MisWarpedWing/HiddenWingKey" unique_id=998741648]
+[node name="Interactable" type="Node3D" parent="Rooms/MisWarpedWing/HiddenWingKey" unique_id=872522358]
 script = ExtResource("14_mx8h7")
 interactable_id = "wing_hidden_key"
 title_zh = "废翼隐藏钥匙"
@@ -918,17 +918,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="ReturnDoorMesh" type="StaticBody3D" parent="Rooms/MisWarpedWing" unique_id=531634855]
+[node name="ReturnDoorMesh" type="StaticBody3D" parent="Rooms/MisWarpedWing" unique_id=908580088]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.15, 1.05, 4)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/MisWarpedWing/ReturnDoorMesh" unique_id=1547153358]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/MisWarpedWing/ReturnDoorMesh" unique_id=158274358]
 material_override = SubResource("ShaderMaterial_0oow4")
 mesh = SubResource("BoxMesh_07r37")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/MisWarpedWing/ReturnDoorMesh" unique_id=2002624064]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/MisWarpedWing/ReturnDoorMesh" unique_id=6262463]
 shape = SubResource("BoxShape3D_0ilom")
 
-[node name="Interactable" type="Node3D" parent="Rooms/MisWarpedWing/ReturnDoorMesh" unique_id=210680880]
+[node name="Interactable" type="Node3D" parent="Rooms/MisWarpedWing/ReturnDoorMesh" unique_id=1704713183]
 script = ExtResource("14_mx8h7")
 interactable_id = "wing_return_door"
 title_zh = "单向回程门"
@@ -936,11 +936,11 @@ title_en = "One-Way Return Door"
 verb_zh = "返回大厅"
 verb_en = "Return to hall"
 action_id = "t01_return_hall"
-anchor_offset = Vector3(0.22, 0.2, 0)
+anchor_offset = Vector3(0.26, 0.25, 0)
 dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=2145495266]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1139352058]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 7)
 script = ExtResource("17_1jcjw")

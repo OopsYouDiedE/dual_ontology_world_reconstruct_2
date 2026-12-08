@@ -93,6 +93,112 @@ def continuous_macros(TargetService, cutoff=MACRO_CUTOFF):
     return TargetService
 
 
-def apply_all(TargetService):
+
+
+def seal_nostrils_mesh(obj) -> tuple[int, int]:
+    """Runtime topological nostril-cavity removal & flush cap on an MPFB hm08 mesh.
+
+    Deletes the recessed inner nostril-cavity faces and loose interior tube vertices, then caps
+    both nostril openings flush with clean polygons (`bmesh.ops.holes_fill`) while preserving
+    all existing shape keys (e.g. FACS expressions). Call after target/FACS loading and before
+    export so MPFB target vertex-index maps stay intact during target loading.
+    """
+    import bmesh
+    import bpy
+
+    if obj is None or obj.type != "MESH":
+        return (0, 0)
+    mw = obj.matrix_world
+    mw3 = mw.to_3x3()
+    me = obj.data
+    basis = me.shape_keys.key_blocks[0].data if (me.shape_keys and me.shape_keys.key_blocks) else me.vertices
+    nose_pts = [
+        mw @ v.co
+        for v in basis
+        if abs((mw @ v.co).x) < 0.016 and 1.35 < (mw @ v.co).z < 1.90 and (mw @ v.co).y < -0.06
+    ]
+    if not nose_pts:
+        return (0, 0)
+    tip_p = min(nose_pts, key=lambda p: p.y)
+    z_tip, y_tip = tip_p.z, tip_p.y
+    z_base = z_tip - 0.0115
+
+    prev_active = bpy.context.view_layer.objects.active
+    prev_mode = getattr(prev_active, "mode", "OBJECT") if prev_active else "OBJECT"
+    if prev_active and prev_mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bm = bmesh.from_edit_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bm.verts.ensure_lookup_table()
+
+    to_delete = []
+    for f in bm.faces:
+        c = mw @ f.calc_center_median()
+        if 0.0014 < abs(c.x) < 0.0135 and z_base - 0.0025 < c.z < z_tip + 0.006 and y_tip + 0.0025 < c.y < y_tip + 0.022:
+            n = (mw3 @ f.normal).normalized()
+            t_u = max(0.0, min(1.0, (y_tip + 0.016 - c.y) / 0.014))
+            z_plane = z_base + (z_tip - z_base) * t_u
+            if (c.z > z_plane + 0.0003 and (n.z < -0.20 or n.y > 0.12 or (c.x * n.x < -0.18))) or (
+                n.z < -0.58 and c.y > y_tip + 0.0035
+            ):
+                to_delete.append(f)
+
+    n_del = len(to_delete)
+    n_cap = 0
+    if n_del > 0:
+        bmesh.ops.delete(bm, geom=to_delete, context="FACES")
+        loose_verts = [v for v in bm.verts if not v.link_faces]
+        if loose_verts:
+            bmesh.ops.delete(bm, geom=loose_verts, context="VERTS")
+        boundary_edges = [
+            e
+            for e in bm.edges
+            if e.is_boundary
+            and abs((mw @ (0.5 * (e.verts[0].co + e.verts[1].co))).x) < 0.016
+            and z_base - 0.005 < (mw @ (0.5 * (e.verts[0].co + e.verts[1].co))).z < z_tip + 0.008
+            and y_tip < (mw @ (0.5 * (e.verts[0].co + e.verts[1].co))).y < y_tip + 0.025
+        ]
+        res = bmesh.ops.holes_fill(bm, edges=boundary_edges, sides=0)
+        new_faces = res.get("faces", [])
+        n_cap = len(new_faces)
+        uv_layer = bm.loops.layers.uv.active
+        if uv_layer is not None:
+            for f in new_faces:
+                for loop in f.loops:
+                    v = loop.vert
+                    for other_l in v.link_loops:
+                        if other_l.face not in new_faces:
+                            loop[uv_layer].uv = other_l[uv_layer].uv.copy()
+                            break
+                f.smooth = True
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+
+    bmesh.update_edit_mesh(me)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    me.update()
+    return (n_del, n_cap)
+
+
+def no_nostril_holes(TargetService):
+    """Hook `TargetService.bake_targets` so baking an MPFB human automatically seals nostrils."""
+    if getattr(TargetService, "_detective_no_nostril_holes", False):
+        return TargetService
+    orig_bake = getattr(TargetService, "bake_targets", None)
+    if orig_bake is not None:
+        def bake_targets(blender_object, *args, **kwargs):
+            res = orig_bake(blender_object, *args, **kwargs)
+            seal_nostrils_mesh(blender_object)
+            return res
+        TargetService.bake_targets = staticmethod(bake_targets)
+    TargetService._detective_no_nostril_holes = True
+    return TargetService
+
+
+def apply_all(TargetService, seal_nostrils: bool = True):
     """Every targeted fix the detective build relies on."""
-    return continuous_macros(extend_target_range(TargetService))
+    ts = continuous_macros(extend_target_range(TargetService))
+    return no_nostril_holes(ts) if seal_nostrils else ts

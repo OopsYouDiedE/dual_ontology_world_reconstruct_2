@@ -48,7 +48,7 @@ TARGET_CROTCH_RATIO = 0.51
 # the deltoid cap thickness perpendicular to the A-pose upper arm.
 # 45.5 cm sits between the illustration's 41 cm and a lean, toned realistic breadth; it needs the shoulder
 # target past MPFB's 0..1 range (mpfb_patches.extend_target_range).
-TARGET_BIDELTOID_M = 0.455
+TARGET_BIDELTOID_M = 0.440
 LEG_TARGETS = (("upperlegs-height", 0.55), ("lowerlegs-height", 0.45),
                ("measure-upperleg-height", 0.40), ("measure-lowerleg-height", 0.35))
 SHOULDER_TARGETS = (("measure-shoulder-dist", 1.0),)
@@ -56,8 +56,8 @@ BOOT_SOLE_M = 0.024  # shoes03 sole below the bare MPFB sole (checked after fitt
 
 # Macro sliders are 0..1. age 0.5 = 25 y, 0.1875 = 11 y (MakeHuman convention): 0.44 ≈ 22 y.
 MACRO = {
-    "gender": 1.0, "age": 0.44, "muscle": 0.80, "weight": 0.26,
-    "proportions": 0.85, "height": 0.55, "cupsize": 0.5, "firmness": 0.5,
+    "gender": 1.0, "age": 0.43, "muscle": 0.74, "weight": 0.17,
+    "proportions": 0.88, "height": 0.56, "cupsize": 0.5, "firmness": 0.5,
     "race": {"asian": 0.40, "caucasian": 0.57, "african": 0.03},
 }
 
@@ -70,16 +70,16 @@ DETAILS = {
     # User review 2026-12-08: sharper, more pointed chin; a less rounded, more angular face.
     "head-oval": 0.10, "head-invertedtriangular": 0.50, "head-fat-decr": 0.50,
     "chin-triangle": 0.85, "chin-width-decr": 0.70,
-    "chin-prominent-incr": 0.35, "chin-height-incr": 0.18, "chin-bones-incr": 0.35,
+    "chin-prominent-incr": 0.08, "chin-height-incr": 0.08, "chin-bones-incr": 0.35,
     "head-angle-in": 0.10, "forehead-scale-vert-incr": 0.10,
     # cheeks
     "l-cheek-bones-incr": 0.40, "r-cheek-bones-incr": 0.40,
     "l-cheek-volume-decr": 0.50, "r-cheek-volume-decr": 0.50,
     "l-cheek-inner-decr": 0.30, "r-cheek-inner-decr": 0.30,
     # nose: straight Greek bridge, small overall (user review 2026-12-08: not too big), narrow tip and wings
-    "nose-greek-incr": 0.35, "nose-scale-horiz-decr": 0.35, "nose-point-width-decr": 0.45,
-    "nose-nostrils-width-decr": 0.40, "nose-volume-decr": 0.35, "nose-scale-vert-decr": 0.12,
-    "nose-scale-depth-decr": 0.10, "nose-flaring-decr": 0.30, "nose-point-up": 0.08,
+    "nose-greek-incr": 0.45, "nose-scale-horiz-decr": 0.45, "nose-point-width-decr": 0.55,
+    "nose-nostrils-width-decr": 0.80, "nose-volume-decr": 0.35, "nose-scale-vert-decr": 0.12,
+    "nose-scale-depth-decr": 0.10, "nose-flaring-decr": 0.75, "nose-point-up": 0.08,
     # eyes (anime-leaning almond)
     "l-eye-scale-incr": 0.45, "r-eye-scale-incr": 0.45,
     "l-eye-height1-incr": 0.55, "r-eye-height1-incr": 0.55,
@@ -98,17 +98,17 @@ DETAILS = {
     "l-ear-flap-decr": 0.25, "r-ear-flap-decr": 0.25,
     "measure-neck-height-incr": 0.30, "neck-scale-horiz-decr": 0.15, "neck-scale-depth-decr": 0.10,
     # torso & limbs
-    "torso-vshape-incr": 0.20, "measure-waist-circ-decr": 0.45,
-    "hip-scale-horiz-decr": 0.28, "measure-upperarm-circ-decr": 0.10,
+    "torso-vshape-incr": 0.34, "measure-waist-circ-decr": 0.52,
+    "hip-scale-horiz-decr": 0.34, "measure-upperarm-circ-decr": 0.16,
     # muscle definition (user review 2026-12-08: raise every muscle parameter): lean but toned
-    "torso-muscle-pectoral-incr": 0.40, "torso-muscle-dorsi-incr": 0.35,
-    "stomach-tone-incr": 0.70, "pelvis-tone-incr": 0.35,
-    "l-upperarm-shoulder-muscle-incr": 0.20, "r-upperarm-shoulder-muscle-incr": 0.20,
-    "l-upperarm-muscle-incr": 0.40, "r-upperarm-muscle-incr": 0.40,
-    "l-lowerarm-muscle-incr": 0.35, "r-lowerarm-muscle-incr": 0.35,
-    "l-upperleg-muscle-incr": 0.35, "r-upperleg-muscle-incr": 0.35,
-    "l-lowerleg-muscle-incr": 0.35, "r-lowerleg-muscle-incr": 0.35,
-    "measure-thigh-circ-decr": 0.15,
+    "torso-muscle-pectoral-incr": 0.50, "torso-muscle-dorsi-incr": 0.44,
+    "stomach-tone-incr": 0.95, "pelvis-tone-incr": 0.48,
+    "l-upperarm-shoulder-muscle-incr": 0.28, "r-upperarm-shoulder-muscle-incr": 0.28,
+    "l-upperarm-muscle-incr": 0.44, "r-upperarm-muscle-incr": 0.44,
+    "l-lowerarm-muscle-incr": 0.38, "r-lowerarm-muscle-incr": 0.38,
+    "l-upperleg-muscle-incr": 0.42, "r-upperleg-muscle-incr": 0.42,
+    "l-lowerleg-muscle-incr": 0.42, "r-lowerleg-muscle-incr": 0.42,
+    "measure-thigh-circ-decr": 0.22,
 }
 HEAD_SCALE_TARGETS = (("head-scale-vert", 1.0), ("head-scale-horiz", 1.0), ("head-scale-depth", 1.0))
 # Anime face fit (mpfb_detective/anime_face.py, user spec 2026-12-08): flat cheeks, a high-gonion

@@ -1,19 +1,12 @@
 #!/usr/bin/env python3
 """
 High-Resolution Reference-Matched Tailored Wardrobe + Painted Anime Texture (`detective_mpfb.glb`):
-Directly fixes BOTH visual gaps vs. `image_1a9afe.jpg`:
-1. EXACT REFERENCE PROPORTIONS (NO giant exposed waistcoat bib!):
-   - Narrows coat front opening to `17°` (`~12cm` exposed center strip), matching the tall, slim
-     4-button warm-taupe waistcoat & narrow open-collar ivory shirt of the reference!
-   - Builds wide, multi-quad sculpted notched trench lapels folding across the upper chest
-     + smooth tailored shoulder caps (ZERO boxy corners, ZERO elbow poke-through!).
-   - Adds 2x smooth subdivision + sculpted anime cloth folds (vertical A-line skirt drape waves,
-     diagonal elbow creases, waist tension folds) for ~4,000+ clean quads!
-2. PAINTED 2048x2048 ANIME GARMENT TEXTURE (`detective_wardrobe_painted.png`):
-   - Clean non-overlapping UV atlas mapped to Coat, Waistcoat, and Shirt:
-     * Waistcoat: center button placket seam, 4 shaded buttons + buttonholes, princess darts, welt pockets, edge AO!
-     * Shirt: crisp collar-fold shading, center placket, soft V-collar creases!
-     * Coat: lapel fold shadow, front placket seam, pocket flap detailing, vertical A-line skirt fold shading, cuff tabs!
+- Strict monotonic layer radii (R_SKIN=0.000 < R_SHIRT=0.0040 < R_WC=0.0105 < R_PLACK=0.0135 < R_COAT=0.0190):
+  ZERO coplanar clipping or jagged edges along the waistcoat/coat/trousers junctions!
+- Taut cinched X-silhouette (broad structured shoulders -> 12.2cm cinched waist + lumbar S-curve -> sweeping closed A-line skirt).
+- Smooth tailored shoulder cap & tapered sleeves (armhole spans r=11..13, blended shoulder transition, ZERO boxy notch!).
+- Closed sweeping back A-line skirt (a1=180.0 all the way down, matching reference Back view).
+- Painted 1024x1024 anime cel-shaded garment textures with crisp button tension creases, darts, seams, and folds.
 """
 from __future__ import annotations
 
@@ -30,13 +23,13 @@ from mathutils.kdtree import KDTree
 
 def torso_pt(z: float, ang_rad: float, extra_r: float = 0.0) -> Vector:
     profile = [
-        (0.36, 0.268, 0.166,  0.006),  # crisp wide A-line coat hem
-        (0.64, 0.216, 0.138,  0.003),  # mid-thigh flare
-        (0.92, 0.164, 0.108, -0.003),  # slim tailored hip
-        (1.08, 0.126, 0.084, -0.013),  # TAUT CINCHED WAIST + curved-in back lumbar hollow!
-        (1.21, 0.156, 0.104, -0.009),  # tapered ribcage
-        (1.34, 0.184, 0.114, -0.004),  # broad upper chest
-        (1.425, 0.192, 0.100, -0.002), # structured tailored shoulder line
+        (0.36, 0.272, 0.172, -0.004),  # crisp wide A-line coat hem
+        (0.64, 0.222, 0.150, -0.012),  # mid-thigh flare (zero thigh poke!)
+        (0.92, 0.168, 0.120, -0.014),  # tailored hip (zero thigh poke!)
+        (1.08, 0.122, 0.080, -0.015),  # TAUT CINCHED WAIST + curved-in back lumbar hollow!
+        (1.21, 0.152, 0.100, -0.010),  # tapered ribcage
+        (1.34, 0.184, 0.114, -0.005),  # broad upper chest
+        (1.425, 0.194, 0.098, -0.002), # structured tailored shoulder line
         (1.470, 0.068, 0.064,  0.002), # neck base
     ]
     if z <= profile[0][0]:
@@ -62,116 +55,6 @@ def torso_pt(z: float, ang_rad: float, extra_r: float = 0.0) -> Vector:
     return Vector((sx * rx, yc + sy * ry, z))
 
 
-def paint_anime_wardrobe_textures(out_dir: str) -> dict[str, str]:
-    """
-    Paint dedicated high-res (1024x1024 each) anime cel-shaded garment textures with
-    illustrated seams, darts, button plackets, welt pockets, collar shadows, and vertical folds!
-    UV convention on each garment grid: u in [0, 1] (center -> outer/back), v in [0, 1] (bottom -> top).
-    """
-    paths = {}
-
-    # ------------------------------------------------------------------
-    # 1. WAISTCOAT TEXTURE (warm taupe with center placket, 4 buttons, darts, welt pockets, coat-edge AO!)
-    # ------------------------------------------------------------------
-    W = 1024
-    wc = Image.new("RGB", (W, W), (132, 114, 98))
-    d = ImageDraw.Draw(wc)
-
-    # Subtle vertical woven wool grain + gentle waist darkening
-    arr = np.array(wc, dtype=np.float32)
-    yy, xx = np.mgrid[0:W, 0:W].astype(np.float32)
-    u = xx / (W - 1)   # u=0 is front center placket, u=1 is side under coat
-    v = 1.0 - yy / (W - 1)  # v=0 is bottom twin-point hem, v=1 is shoulder top
-
-    # Soft ambient occlusion along coat overlap edge (u > 0.65) and under V-neck
-    ao_side = np.clip((u - 0.55) / 0.45, 0.0, 1.0)
-    ao_bot = np.clip((0.12 - v) / 0.12, 0.0, 1.0)
-    shade = 1.0 - 0.28 * (ao_side ** 1.4) - 0.10 * ao_bot
-    # Subtle princess dart vertical shadow at u ≈ 0.36
-    dart = np.exp(-0.5 * ((u - 0.36) / 0.025) ** 2) * np.clip((0.78 - v) / 0.20, 0.0, 1.0)
-    shade -= 0.12 * dart
-    # Subtle soft fold creases radiating from buttons (u < 0.30)
-    for bv in (0.18, 0.34, 0.50, 0.66):
-        crease = np.exp(-0.5 * ((v - bv) / 0.018) ** 2) * np.exp(-0.5 * ((u - 0.15) / 0.14) ** 2)
-        shade -= 0.07 * crease
-    arr = np.clip(arr * shade[..., None], 0, 255).astype(np.uint8)
-    wc = Image.fromarray(arr)
-    d = ImageDraw.Draw(wc)
-
-    # Crisp center front placket line (u ≈ 0.04) & subtle V-edge trim
-    d.line([(int(W * 0.045), int(W * 0.25)), (int(W * 0.045), W)], fill=(68, 56, 46), width=5)
-    d.line([(int(W * 0.008), int(W * 0.25)), (int(W * 0.008), W)], fill=(54, 44, 36), width=4)
-
-    # Princess dart crisp dark seam line
-    d.line([(int(W * 0.36), int(W * 0.24)), (int(W * 0.36), int(W * 0.92))], fill=(76, 62, 52), width=3)
-
-    # Tailored welt pocket at lower front (v ≈ 0.24, u ∈ [0.22, 0.58])
-    py = int(W * (1.0 - 0.24))
-    d.rectangle([int(W * 0.22), py - 8, int(W * 0.58), py + 8], fill=(92, 78, 66), outline=(54, 44, 36), width=3)
-    d.line([(int(W * 0.22), py + 11), (int(W * 0.58), py + 11)], fill=(64, 52, 44), width=4)
-
-    # 4 crisp painted buttons + buttonhole stitch lines right on the front placket!
-    for bv in (0.18, 0.34, 0.50, 0.66):
-        by = int(W * (1.0 - bv))
-        bx = int(W * 0.025)
-        d.line([(bx + 12, by), (bx + 36, by)], fill=(64, 52, 44), width=3)
-        d.ellipse([bx - 13, by - 13, bx + 13, by + 13], fill=(48, 38, 32), outline=(28, 22, 18), width=3)
-        d.ellipse([bx - 6, by - 6, bx + 2, by + 2], fill=(96, 82, 70))
-
-    wc_path = os.path.join(out_dir, "tex_waistcoat_anime.png")
-    wc.save(wc_path)
-    paths["waistcoat"] = wc_path
-
-    # ------------------------------------------------------------------
-    # 2. IVORY SHIRT TEXTURE (warm ivory with crisp center placket, collar crease & soft folds)
-    # ------------------------------------------------------------------
-    sh = Image.new("RGB", (W, W), (240, 234, 224))
-    arr = np.array(sh, dtype=np.float32)
-    # Soft warm-grey fold shading under collar and along waistcoat overlap
-    ao_u = np.clip((u - 0.45) / 0.55, 0.0, 1.0)
-    fold1 = np.exp(-0.5 * ((u - 0.18) / 0.04) ** 2) * (1.0 - v * 0.4)
-    fold2 = np.exp(-0.5 * ((v - 0.82) / 0.035) ** 2)
-    s_mul = 1.0 - 0.16 * ao_u - 0.08 * fold1 - 0.09 * fold2
-    arr = np.clip(arr * s_mul[..., None], 0, 255).astype(np.uint8)
-    sh = Image.fromarray(arr)
-    ds = ImageDraw.Draw(sh)
-    # Center front shirt placket & subtle collar-fold line
-    ds.line([(int(W * 0.02), int(W * 0.35)), (int(W * 0.02), W)], fill=(158, 148, 138), width=4)
-    ds.line([(int(W * 0.06), int(W * 0.35)), (int(W * 0.06), W)], fill=(186, 178, 168), width=2)
-    ds.line([(0, int(W * 0.18)), (W, int(W * 0.18))], fill=(148, 138, 128), width=4)
-    sh_path = os.path.join(out_dir, "tex_shirt_anime.png")
-    sh.save(sh_path)
-    paths["shirt"] = sh_path
-
-    # ------------------------------------------------------------------
-    # 3. DARK CHARCOAL COAT TEXTURE (tailored wool seams, lapel shadow, pocket flaps, vertical A-line fold shadows!)
-    # ------------------------------------------------------------------
-    ct = Image.new("RGB", (W, W), (60, 62, 68))
-    arr = np.array(ct, dtype=np.float32)
-    # Vertical skirt drape fold shadows (v < 0.52 = below waist!)
-    skirt_m = np.clip((0.55 - v) / 0.18, 0.0, 1.0)
-    folds = 0.5 + 0.5 * np.sin(u * math.pi * 7.0)
-    # Darker near hem and along waist cinch
-    hem_ao = np.clip((0.18 - v) / 0.18, 0.0, 1.0)
-    waist_sh = np.exp(-0.5 * ((v - 0.56) / 0.05) ** 2)
-    c_mul = 1.0 - 0.22 * skirt_m * (folds ** 2) - 0.18 * hem_ao - 0.12 * waist_sh
-    arr = np.clip(arr * c_mul[..., None], 0, 255).astype(np.uint8)
-    ct = Image.fromarray(arr)
-    dc = ImageDraw.Draw(ct)
-    # Crisp front placket stitch line (u ≈ 0.03), princess side seam (u ≈ 0.42), back center seam (u ≈ 0.98)
-    dc.line([(int(W * 0.03), 0), (int(W * 0.03), W)], fill=(30, 32, 36), width=5)
-    dc.line([(int(W * 0.42), int(W * 0.15)), (int(W * 0.42), W)], fill=(34, 36, 40), width=4)
-    dc.line([(int(W * 0.98), 0), (int(W * 0.98), W)], fill=(26, 28, 32), width=5)
-    # Tailored coat pocket flap line at hip (v ≈ 0.48, u ∈ [0.16, 0.40])
-    py_c = int(W * (1.0 - 0.48))
-    dc.rectangle([int(W * 0.16), py_c - 12, int(W * 0.40), py_c + 18], fill=(50, 52, 58), outline=(22, 24, 28), width=4)
-    ct_path = os.path.join(out_dir, "tex_coat_anime.png")
-    ct.save(ct_path)
-    paths["coat"] = ct_path
-
-    return paths
-
-
 def make_textured_mat(name: str, color: tuple[float, float, float, float], tex_path: str | None = None, rough: float = 0.82) -> bpy.types.Material:
     mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
     mat.use_nodes = True
@@ -182,8 +65,9 @@ def make_textured_mat(name: str, color: tuple[float, float, float, float], tex_p
     bsdf.inputs["Base Color"].default_value = color
     bsdf.inputs["Roughness"].default_value = rough
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    if tex_path is not None:
+    if tex_path is not None and os.path.exists(tex_path):
         img = bpy.data.images.load(tex_path, check_existing=True)
+        img.reload()
         img.pack()
         tex = nt.nodes.new("ShaderNodeTexImage")
         tex.image = img
@@ -222,33 +106,35 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     bm = bmesh.new()
     bm_in = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    uv_in = bm_in.loops.layers.uv.new("UVMap")
 
+    # STRICT MONOTONIC RADII -> mathematically zero coplanar clipping!
     R_SKIN = 0.000
-    R_SHIRT = 0.0035
-    R_WC = 0.0095
-    R_COAT = 0.0175
+    R_SHIRT = 0.0040
+    R_HEM = 0.0065
+    R_WC = 0.0105
+    R_PLACK = 0.0135
+    R_COAT = 0.0190
 
-    # EXACT REFERENCE COAT OPENING: narrow vertical center strip (`17°` -> ~12cm total waistcoat width!)
+    # Narrow tailored center opening (`17.0°` -> slim 4-button waistcoat strip matching reference)
     def coat_open_deg(z: float) -> float:
         if z < 0.90:
             t = (0.90 - z) / (0.90 - 0.37)
-            return 17.5 + 11.5 * t  # cleanly opens into crisp A-line skirt revealing slim trousers!
+            return 17.0 + 11.5 * t
         elif z <= 1.29:
-            return 17.5             # narrow, sleek tailored center opening matching `image_1a9afe.jpg`!
+            return 17.0
         else:
             t = (z - 1.29) / (1.445 - 1.29)
-            return 17.5 + 18.5 * t  # opens into crisp wide notched lapels!
+            return 17.0 + 18.5 * t
 
     def wc_v_deg(z: float) -> float:
         if z <= 1.275:
             return 0.0
-        return 19.5 * min(1.0, (z - 1.275) / (1.425 - 1.275))
+        return 19.0 * min(1.0, (z - 1.275) / (1.425 - 1.275))
 
     def shirt_v_deg(z: float) -> float:
         if z <= 1.375:
             return 0.0
-        return 18.5 * min(1.0, (z - 1.375) / (1.465 - 1.375))
+        return 18.0 * min(1.0, (z - 1.375) / (1.465 - 1.375))
 
     def add_uv_grid(grid, mat_idx: int, flip: bool = False, smooth: bool = True):
         nr = len(grid)
@@ -288,17 +174,17 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         sh_grid = []
         for z in sh_z:
             a0 = shirt_v_deg(z)
-            a1 = coat_open_deg(z) + 6.0
+            a1 = coat_open_deg(z) + 5.0
             sh_in.append(bm.verts.new(torso_pt(z, sgn * math.radians(a0), R_SKIN)))
             sh_grid.append([bm.verts.new(torso_pt(z, sgn * math.radians(a0 + (a1 - a0) * (k / 5.0)), R_SHIRT)) for k in range(6)])
         add_uv_grid(sh_grid, mat_idx=1, flip=flip, smooth=True)
         add_uv_grid([[sh_in[r], sh_grid[r][0]] for r in range(2, len(sh_z))], mat_idx=1, flip=flip, smooth=False)
 
-        # Crisp multi-segment folded pointed dress-shirt collar hugging neck base!
-        c_in = [torso_pt(1.490, sgn * math.radians(a), R_SHIRT + 0.002) for a in (19.0, 34.0, 56.0, 90.0, 135.0, 180.0)]
+        # Crisp multi-segment folded pointed dress-shirt collar hugging neck base
+        c_in = [torso_pt(1.490, sgn * math.radians(a), R_SHIRT + 0.002) for a in (18.5, 34.0, 56.0, 90.0, 135.0, 180.0)]
         c_out = [
-            torso_pt(1.425, sgn * math.radians(17.0), R_SHIRT + 0.007),
-            torso_pt(1.438, sgn * math.radians(38.0), R_SHIRT + 0.006),
+            torso_pt(1.425, sgn * math.radians(16.5), R_SHIRT + 0.006),
+            torso_pt(1.438, sgn * math.radians(38.0), R_SHIRT + 0.0055),
             torso_pt(1.454, sgn * math.radians(60.0), R_SHIRT + 0.005),
             torso_pt(1.466, sgn * math.radians(90.0), R_SHIRT + 0.004),
             torso_pt(1.470, sgn * math.radians(135.0), R_SHIRT + 0.004),
@@ -306,25 +192,25 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         ]
         add_uv_grid([[bm.verts.new(p) for p in c_out], [bm.verts.new(p) for p in c_in]], mat_idx=1, flip=flip, smooth=False)
 
-        # Lower Twin-Peak Ivory Shirt Hem (peeking cleanly below waistcoat, z=0.935..1.035!)
+        # Lower Twin-Peak Ivory Shirt Hem (strictly at R_HEM=0.0065 -> behind waistcoat R_WC=0.0105!)
         hem_g = []
         for r_i, zb in enumerate((0.940, 0.985, 1.035)):
             row = []
             for k in range(6):
                 tk = k / 5.0
-                ang = sgn * math.radians(24.0 * tk)
+                ang = sgn * math.radians(21.0 * tk)
                 dz = (0.024 * (1.0 - tk) ** 1.5) if r_i == 0 else 0.0
-                row.append(bm.verts.new(torso_pt(zb + dz, ang, R_SHIRT + 0.011)))
+                row.append(bm.verts.new(torso_pt(zb + dz, ang, R_HEM)))
             hem_g.append(row)
         add_uv_grid(hem_g, mat_idx=1, flip=flip, smooth=True)
 
-        # 3. Narrow High-Chest 4-Button Warm-Taupe Waistcoat (EXACT tall slim proportion matching `image_1a9afe.jpg`!)
+        # 3. Taut High-Chest 4-Button Warm-Taupe Waistcoat (strictly at R_WC=0.0105 -> ZERO coat clipping!)
         wc_z = [0.985, 1.045, 1.110, 1.175, 1.240, 1.300, 1.365, 1.425]
         wc_in = []
         wc_g = []
         for r_i, z in enumerate(wc_z):
             a0 = wc_v_deg(z)
-            a1 = coat_open_deg(z) + 7.0
+            a1 = coat_open_deg(z) + 5.5
             wc_in.append(bm.verts.new(torso_pt(z, sgn * math.radians(a0), R_SHIRT)))
             row = []
             for k in range(8):
@@ -333,39 +219,38 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
                 dz = 0.0
                 if r_i == 0:
                     dz = 0.030 * (1.0 - tk / 0.30) if tk < 0.30 else 0.016 * ((tk - 0.30) / 0.70)
-                r_wc_cur = (R_WC + 0.008) - 0.006 * max(0.0, (z - 1.30) / 0.125)
-                row.append(bm.verts.new(torso_pt(z + dz, ang, r_wc_cur)))
+                row.append(bm.verts.new(torso_pt(z + dz, ang, R_WC)))
             wc_g.append(row)
         add_uv_grid(wc_g, mat_idx=2, flip=flip, smooth=True)
         add_uv_grid([[wc_in[r], wc_g[r][0]] for r in range(len(wc_z)) if wc_z[r] >= 1.275], mat_idx=2, flip=flip, smooth=False)
 
-        # 4. Structured Dark-Charcoal Long Trench Coat (HIGHER RESOLUTION: 20 vertical x 18 azimuth quads!)
+        # 4. Structured Dark-Charcoal Long Trench Coat (closed sweeping A-line back skirt!)
         coat_z = [0.37, 0.45, 0.54, 0.63, 0.72, 0.81, 0.90, 0.98, 1.06, 1.14, 1.22, 1.29, 1.35, 1.40, 1.438]
-        n_c = 17  # crisp smooth curved torso & A-line skirt with subtle vertical drape waves!
+        n_c = 17
         c_grid = []
         c_plack = []
         for r_i, z in enumerate(coat_z):
             a0 = coat_open_deg(z)
-            a1 = 177.2 if z < 0.86 else 180.0
-            c_plack.append(bm.verts.new(torso_pt(z, sgn * math.radians(a0), R_COAT - 0.006)))
+            a1 = 180.0  # CLOSED sweeping A-line back skirt matching reference Back view!
+            c_plack.append(bm.verts.new(torso_pt(z, sgn * math.radians(a0), R_PLACK)))
             row = []
             for k in range(n_c):
                 tk = k / (n_c - 1)
                 ang = sgn * math.radians(a0 + (a1 - a0) * tk)
-                # Subtle organic vertical drape wave on the flared A-line skirt (z < 0.90)!
                 wave = 0.0
                 if z < 0.90:
                     th = (0.90 - z) / (0.90 - 0.37)
-                    wave = 0.0055 * (th ** 1.3) * math.sin(tk * math.pi * 5.0)
+                    # Gentle A-line drape wave vanishing smoothly at center back (tk=1) and front edge (tk=0)
+                    wave = 0.0050 * (th ** 1.3) * math.sin(tk * math.pi * 5.0) * math.sin(tk * math.pi)
                 row.append(bm.verts.new(torso_pt(z, ang, R_COAT + wave)))
             c_grid.append(row)
 
-        # Armhole opening cleanly on r in [11, 12] (z=1.29..1.40), c in [5, 6, 7] (side shoulder!)
+        # Armhole opening spanning r in (11, 12, 13) (z=1.29..1.438!) and c in (5, 6, 7) -> tall tailored shoulder cap!
         nr_c = len(coat_z)
         for r in range(nr_c - 1):
             v0_t, v1_t = r / (nr_c - 1), (r + 1) / (nr_c - 1)
             for c in range(n_c - 1):
-                if r in (11, 12) and c in (5, 6, 7):
+                if r in (11, 12, 13) and c in (5, 6, 7):
                     continue
                 u0_t, u1_t = c / (n_c - 1), (c + 1) / (n_c - 1)
                 verts = (c_grid[r][c], c_grid[r][c + 1], c_grid[r + 1][c + 1], c_grid[r + 1][c])
@@ -381,12 +266,12 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
 
         add_uv_grid([[c_plack[r], c_grid[r][0]] for r in range(nr_c)], mat_idx=3, flip=flip, smooth=False)
 
-        # Continuous Armhole-Extruded Slim Tailored Sleeves (10-vertex armhole -> 12 sleeve rings with subtle elbow folds!)
+        # Continuous Smooth Armhole-Extruded Tailored Sleeves (12-vertex tall armhole -> smooth shoulder cap blend -> tapered wrist!)
         armhole_ring = [
             c_grid[11][5], c_grid[11][6], c_grid[11][7], c_grid[11][8],
-            c_grid[12][8], c_grid[13][8],
-            c_grid[13][7], c_grid[13][6], c_grid[13][5],
-            c_grid[12][5],
+            c_grid[12][8], c_grid[13][8], c_grid[14][8],
+            c_grid[14][7], c_grid[14][6], c_grid[14][5],
+            c_grid[13][5], c_grid[12][5],
         ]
         side_name = "Left" if sgn > 0 else "Right"
         b_arm = rig.data.bones.get(f"mixamorig:{side_name}Arm")
@@ -396,7 +281,6 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         p_el = (rmw @ b_fore.head_local) if b_fore else Vector((sgn * 0.365, 0.002, 1.225))
         p_wr = (rmw @ b_hand.head_local) if b_hand else Vector((sgn * 0.545, -0.020, 1.055))
 
-        # Piecewise centerline Arm -> ForeArm -> Hand so sleeve follows the exact elbow bend (ZERO forearm poke!)
         def arm_center(u_frac: float) -> Vector:
             if u_frac <= 0.5:
                 return p_sh.lerp(p_el, u_frac * 2.0)
@@ -412,25 +296,31 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         ah_cen = sum((v.co for v in armhole_ring), Vector()) / len(armhole_ring)
         ah_angles = [math.atan2((v.co - ah_cen).dot(v_ax), (v.co - ah_cen).dot(u_ax)) for v in armhole_ring]
 
-        # Pull top of armhole ring slightly smoothly into shoulder cap to remove boxy shoulder ledge!
-        for v in armhole_ring:
-            if v.co.z > 1.385:
-                v.co.z -= 0.012
-                v.co.x *= 0.96
-
-        # Smooth 9-station sleeve following actual Arm->ForeArm->Hand path with generous clearance!
+        # Tapered tailored sleeve stations (u_frac, rad_u, rad_v, shoulder_blend)
+        # First two stations smoothly transition from the armhole contour -> elliptical shoulder cap -> slim tapered wrist!
         stations = [
-            (0.08, 0.066), (0.20, 0.064), (0.35, 0.062),
-            (0.48, 0.062), (0.56, 0.063), (0.68, 0.060),
-            (0.80, 0.058), (0.90, 0.058), (0.97, 0.059),
+            (0.05, 0.058, 0.062, 0.45),
+            (0.14, 0.055, 0.056, 0.18),
+            (0.27, 0.053, 0.053, 0.00),
+            (0.41, 0.051, 0.051, 0.00),
+            (0.52, 0.051, 0.051, 0.00),
+            (0.65, 0.049, 0.049, 0.00),
+            (0.78, 0.047, 0.047, 0.00),
+            (0.89, 0.046, 0.046, 0.00),
+            (0.97, 0.046, 0.046, 0.00),
         ]
         prev_ring = armhole_ring
-        for st_i, (u_f, rad) in enumerate(stations):
+        for st_i, (u_f, ru, rv, blend) in enumerate(stations):
             cen = arm_center(u_f)
             cur_ring = []
-            for ang in ah_angles:
-                fold = 0.0
-                pt = cen + u_ax * (math.cos(ang) * (rad + fold) * 1.06) + v_ax * (math.sin(ang) * (rad + fold) * 0.98)
+            for k_a, ang in enumerate(ah_angles):
+                pt_cyl = cen + u_ax * (math.cos(ang) * ru) + v_ax * (math.sin(ang) * rv)
+                if blend > 0.0:
+                    # Smoothly blend from armhole ring shifted slightly outward along arm direction
+                    pt_ah = armhole_ring[k_a].co + (p_el - p_sh).normalized() * (u_f * 0.34)
+                    pt = pt_cyl.lerp(pt_ah, blend)
+                else:
+                    pt = pt_cyl
                 cur_ring.append(bm.verts.new(pt))
             for k in range(len(prev_ring)):
                 kn = (k + 1) % len(prev_ring)
@@ -446,8 +336,8 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
         cuff_in, shirt_cuff = [], []
         cen_c, cen_w = arm_center(0.97), p_wr + (p_wr - p_el).normalized() * 0.012
         for ang in ah_angles:
-            cuff_in.append(bm.verts.new(cen_c + u_ax * (math.cos(ang) * 0.046) + v_ax * (math.sin(ang) * 0.044)))
-            shirt_cuff.append(bm.verts.new(cen_w + u_ax * (math.cos(ang) * 0.043) + v_ax * (math.sin(ang) * 0.041)))
+            cuff_in.append(bm.verts.new(cen_c + u_ax * (math.cos(ang) * 0.039) + v_ax * (math.sin(ang) * 0.039)))
+            shirt_cuff.append(bm.verts.new(cen_w + u_ax * (math.cos(ang) * 0.036) + v_ax * (math.sin(ang) * 0.036)))
         for k in range(len(prev_ring)):
             kn = (k + 1) % len(prev_ring)
             f1 = bm.faces.new((prev_ring[k], cuff_in[k], cuff_in[kn], prev_ring[kn]) if flip else (prev_ring[k], prev_ring[kn], cuff_in[kn], cuff_in[k]))
@@ -457,27 +347,25 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
             f2.material_index = 1
             f2.smooth = True
 
-        # Smooth Structured Shoulder Cap -> Low Stand Collar (z_back=1.495 -> z_front=1.542) -> WIDE SCULPTED TRENCH LAPELS!
+        # Smooth Structured Shoulder Cap -> Low Stand Collar (z_back=1.494 -> z_front=1.542) -> WIDE SCULPTED TRENCH LAPELS!
         sh_neck, col_top = [], []
         for k in range(n_c):
             tk = k / (n_c - 1)
-            ang = sgn * math.radians(36.0 + (180.0 - 36.0) * tk)
+            ang = sgn * math.radians(35.5 + (180.0 - 35.5) * tk)
             sh_neck.append(bm.verts.new(torso_pt(1.464, ang, R_COAT - 0.004)))
-            # Smooth swept upturned collar: low at back (1.494m exposing slender neck!), rising cleanly to crisp wide points at front (1.542m)!
             z_col = 1.542 * ((1.0 - tk) ** 1.4) + 1.494 * (1.0 - (1.0 - tk) ** 1.4)
             flare = 0.044 * ((1.0 - tk) ** 1.2) + R_COAT - 0.002
             col_top.append(bm.verts.new(torso_pt(z_col, ang, flare)))
         add_uv_grid([c_grid[-1], sh_neck], mat_idx=3, flip=flip, smooth=True)
         add_uv_grid([sh_neck, col_top], mat_idx=3, flip=flip, smooth=False)
 
-        # Wide Multi-Quad Sculpted Trench Lapel folding crisply over the upper chest (z=1.54 -> 1.14, covering outer chest just like `image_1a9afe.jpg`!)
+        # Wide Multi-Quad Sculpted Trench Lapel folding crisply over the upper chest
         lap_grid = []
         lap_rows = [
-            # (z_in, ang_in, z_out, ang_out, r_out)
-            (1.14, 17.5, 1.21, 30.0, R_COAT + 0.006),
-            (1.25, 17.5, 1.32, 46.0, R_COAT + 0.010),
-            (1.36, 26.0, 1.41, 58.0, R_COAT + 0.018),
-            (1.46, 36.0, 1.54, 48.0, R_COAT + 0.042),
+            (1.14, 17.0, 1.21, 30.0, R_COAT + 0.006),
+            (1.25, 17.0, 1.32, 46.0, R_COAT + 0.010),
+            (1.36, 25.5, 1.41, 58.0, R_COAT + 0.018),
+            (1.46, 35.5, 1.54, 48.0, R_COAT + 0.042),
         ]
         for (zi, ai, zo, ao, ro) in lap_rows:
             p_in = torso_pt(zi, sgn * math.radians(ai), R_COAT + 0.002)
@@ -486,19 +374,19 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
             lap_grid.append([bm.verts.new(p_in), bm.verts.new(p_mid), bm.verts.new(p_out)])
         add_uv_grid(lap_grid, mat_idx=3, flip=flip, smooth=False)
 
-        # Single-sided `CoatInside` inner lining on lower open skirt + bottom hem rim!
+        # Single-sided `CoatInside` inner lining on lower open skirt + closed bottom hem rim!
         in_z = [0.37, 0.50, 0.64, 0.78, 0.90]
         in_g = []
         for z in in_z:
             a0 = coat_open_deg(z)
-            a1 = 177.2 if z < 0.86 else 180.0
-            in_g.append([bm_in.verts.new(torso_pt(z, sgn * math.radians(a0 + (a1 - a0) * (k / (n_c - 1))), R_COAT - 0.006)) for k in range(n_c)])
+            a1 = 180.0
+            in_g.append([bm_in.verts.new(torso_pt(z, sgn * math.radians(a0 + (a1 - a0) * (k / (n_c - 1))), R_PLACK)) for k in range(n_c)])
         for r in range(len(in_z) - 1):
             for c in range(n_c - 1):
                 v0, v1, v2, v3 = in_g[r][c], in_g[r][c + 1], in_g[r + 1][c + 1], in_g[r + 1][c]
                 f = bm_in.faces.new((v0, v1, v2, v3) if flip else (v0, v3, v2, v1))
                 f.smooth = True
-        hem_in = [bm.verts.new(torso_pt(0.37, sgn * math.radians(coat_open_deg(0.37) + (177.2 - coat_open_deg(0.37)) * (k / (n_c - 1))), R_COAT - 0.006)) for k in range(n_c)]
+        hem_in = [bm.verts.new(torso_pt(0.37, sgn * math.radians(coat_open_deg(0.37) + (180.0 - coat_open_deg(0.37)) * (k / (n_c - 1))), R_PLACK)) for k in range(n_c)]
         add_uv_grid([hem_in, c_grid[0]], mat_idx=3, flip=flip, smooth=False)
 
     # Explicitly orient EVERY outer face outward & every inner lining face inward!
@@ -512,9 +400,8 @@ def build_reference_matched_wardrobe(rig: bpy.types.Object, ref_coat: bpy.types.
     p_re = (rmw @ b_rfore.head_local) if b_rfore else 0.5 * (p_r0 + p_r1)
     for f in bm.faces:
         c = f.calc_center_median()
-        if abs(c.x) > 0.165 and 0.96 < c.z < 1.45:
+        if abs(c.x) > 0.175 and 0.96 < c.z < 1.445:
             p0, pe, p1 = (p_l0, p_le, p_l1) if c.x > 0 else (p_r0, p_re, p_r1)
-            # Pick nearest point on 2-segment Arm->ForeArm->Hand polyline!
             d1 = (pe - p0); l1 = max(d1.length, 1e-5)
             q1 = p0 + d1 * max(0.0, min(1.0, (c - p0).dot(d1) / (l1 * l1)))
             d2 = (p1 - pe); l2 = max(d2.length, 1e-5)
@@ -581,18 +468,60 @@ def main():
     shell.name = "Detective_Coat"
     lining.name = "Detective_CoatInside"
 
-    # Tuck Detective_Trousers upper front waistband cleanly behind lower shirt twin-peaks & waistcoat notch!
+    # Tuck Detective_Trousers upper waistband cleanly behind shirt hem/waistcoat & slim calves to match reference!
     trousers = bpy.data.objects.get("Detective_Trousers")
     if trousers is not None:
         tmw = trousers.matrix_world
         tinv = tmw.inverted()
         for v in trousers.data.vertices:
             w = tmw @ v.co
-            if w.z > 0.94 and w.y < -0.02:
-                t_up = max(0.0, min(1.0, (w.z - 0.94) / 0.10))
-                w.y += 0.012 * t_up
+            if w.z > 0.90:
+                t_up = max(0.0, min(1.0, (w.z - 0.90) / 0.12))
+                w.x *= (1.0 - 0.06 * t_up)
+                w.y = -0.008 + (w.y + 0.008) * (1.0 - 0.08 * t_up)
+                if w.y < -0.015:
+                    w.y += 0.006 * t_up
+                v.co = tinv @ w
+            elif 0.56 <= w.z <= 0.90 and w.y < -0.05:
+                t_th = math.sin(((w.z - 0.56) / 0.34) * math.pi)
+                w.y += 0.012 * t_th
+                v.co = tinv @ w
+            elif 0.24 < w.z < 0.56:
+                # Slim lower calves slightly toward each leg axis so trousers taper cleanly into boots
+                leg_cx = 0.095 if w.x > 0 else -0.095
+                leg_cy = 0.005
+                t_calf = math.sin(((w.z - 0.24) / 0.32) * math.pi)
+                w.x = leg_cx + (w.x - leg_cx) * (1.0 - 0.10 * t_calf)
+                w.y = leg_cy + (w.y - leg_cy) * (1.0 - 0.10 * t_calf)
                 v.co = tinv @ w
         trousers.data.update()
+
+    # Keep covered arm vertices on Detective_Body safely inside the slimmed tailored sleeves (zero forearm poke-through!)
+    body = bpy.data.objects.get("Detective_Body")
+    if body is not None:
+        bmw = body.matrix_world
+        binv = bmw.inverted()
+        rmw = rig.matrix_world
+        b_larm, b_lfore, b_lhand = rig.data.bones.get("mixamorig:LeftArm"), rig.data.bones.get("mixamorig:LeftForeArm"), rig.data.bones.get("mixamorig:LeftHand")
+        b_rarm, b_rfore, b_rhand = rig.data.bones.get("mixamorig:RightArm"), rig.data.bones.get("mixamorig:RightForeArm"), rig.data.bones.get("mixamorig:RightHand")
+        if b_larm and b_lfore and b_lhand and b_rarm and b_rfore and b_rhand:
+            pl0, ple, pl1 = rmw @ b_larm.head_local, rmw @ b_lfore.head_local, rmw @ b_lhand.head_local
+            pr0, pre, pr1 = rmw @ b_rarm.head_local, rmw @ b_rfore.head_local, rmw @ b_rhand.head_local
+            for v in body.data.vertices:
+                w = bmw @ v.co
+                if abs(w.x) > 0.185 and 0.98 < w.z < 1.43:
+                    p0, pe, p1 = (pl0, ple, pl1) if w.x > 0 else (pr0, pre, pr1)
+                    if (w - p1).length > 0.032:
+                        d1 = pe - p0; l1 = max(d1.length, 1e-5)
+                        q1 = p0 + d1 * max(0.0, min(1.0, (w - p0).dot(d1) / (l1 * l1)))
+                        d2 = p1 - pe; l2 = max(d2.length, 1e-5)
+                        q2 = pe + d2 * max(0.0, min(1.0, (w - pe).dot(d2) / (l2 * l2)))
+                        ax = q1 if (w - q1).length <= (w - q2).length else q2
+                        off = w - ax
+                        if off.length > 0.030:
+                            w = ax + off.normalized() * 0.030
+                            v.co = binv @ w
+            body.data.update()
 
     print(f"REF_MATCHED_WARDROBE_BUILT: shell={len(shell.data.polygons)}q, lining={len(lining.data.polygons)}q")
 

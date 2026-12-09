@@ -13,6 +13,7 @@ var transit_rule: TransitRule
 var mezzanine_key_taken := false
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -84,6 +85,7 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		"s05_return_lobby", "s05_reset":
 			if transit_rule != null:
 				transit_rule.reset_all()
+			_exit_reached = false
 			if is_instance_valid(player):
 				player.global_position = Vector3(5.0, 0.0, 6.2)
 			world_rules.step(0.0)
@@ -99,6 +101,12 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.z < -1.0:
+		var l_rev := int(world_rules.fact("transit_layer_revolving_door", 0))
+		var l_lift := int(world_rules.fact("transit_layer_service_lift", 0))
+		if l_rev >= 1 or l_lift >= 1:
+			_exit_reached = true
+			runtime.toast(R18n.pick("已进入过渡夹层北室——本关核心验证完成！", "Transit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

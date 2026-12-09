@@ -81,8 +81,8 @@ func build() -> void:
 	corr.max_shift = 2
 	corr.debt_per_shift = 4
 	corr.secret_room_bounds = Vector3(3.6, 3.2, 4.6)
-	corr.secret_room_offset = Vector3(-2.5, 1.6, 0.0)
-	kit.put(hall, corr, "DormB01Corridor", Vector3(4.5, 0.0, 3.0))
+	corr.secret_room_offset = Vector3(-2.5, 1.6, -1.6)
+	kit.put(hall, corr, "DormB01Corridor", Vector3(4.5, 0.0, 4.6))
 
 	for i in range(3):
 		var sl := Slot.new()
@@ -108,7 +108,7 @@ func build() -> void:
 	r1_door.index = 0
 	kit.put(hall, r1_door, "SecretRoom1Door", Vector3(3.85, 0.0, 3.0))
 	var d_wall := kit.put(r1_door, Node3D.new(), "Wall") as Node3D
-	kit.solid_box(d_wall, "SolidWall", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("5c4a3e", 0.6))
+	kit.solid_box(d_wall, "SolidWall", Vector3(0.32, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("5c4a3e", 0.6))
 	var d_open := kit.put(r1_door, Node3D.new(), "OpenDoor") as Node3D
 	kit.solid_box(d_open, "OpenSill", Vector3(0.25, 0.2, 1.3), Vector3(0.0, 0.1, 0.0), Kit.finish("b07ee8", 0.5))
 

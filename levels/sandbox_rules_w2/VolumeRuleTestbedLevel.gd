@@ -11,6 +11,7 @@ var player: ShoulderPlayer3D
 var vol_rule: VolumeConservationRule
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -73,12 +74,32 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	if action_id == "p03_reset":
 		if vol_rule != null:
 			vol_rule.reset_all()
+		_exit_reached = false
 		world_rules.step(0.0)
+		_sync_slot_visuals()
 		runtime.refresh_interactions()
 		return
 	if not ctx.get("handled_by_rules", false) and vol_rule != null and vol_rule.handle_action(action_id):
 		world_rules.step(0.0)
+		_sync_slot_visuals()
+		if action_id.begins_with("vol_place:"):
+			_announce_slot_status(action_id.substr(10))
 		runtime.refresh_interactions()
+	elif ctx.get("handled_by_rules", false):
+		_sync_slot_visuals()
+		if action_id.begins_with("vol_place:"):
+			_announce_slot_status(action_id.substr(10))
+
+func _sync_slot_visuals() -> void:
+	for n in get_tree().get_nodes_in_group("volume_slot"):
+		if n.has_method("sync_visuals"):
+			n.call("sync_visuals")
+
+func _announce_slot_status(sid: String) -> void:
+	var cur := int(world_rules.fact("volume_cur_" + sid, 0))
+	var req := int(world_rules.fact("volume_req_" + sid, 0))
+	var st := str(world_rules.fact("volume_state_" + sid, "balanced"))
+	runtime.toast(R18n.pick("槽位 %s：%d/%d（%s）" % [sid, cur, req, st], "Slot %s: %d/%d (%s)" % [sid, cur, req, st]), 3.0)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -98,6 +119,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.z < -0.5:
+		_exit_reached = true
+		runtime.toast(R18n.pick("已抵达北侧安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

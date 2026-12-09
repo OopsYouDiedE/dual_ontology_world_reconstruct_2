@@ -71,16 +71,16 @@ func build() -> void:
 	kit.put(hall, sw, "NorthWorldSwitch")
 
 	var l0 := kit.put(sw, Node3D.new(), "Layer0_Normal") as Node3D
-	kit.enamel_sign(l0, "L0Sign", "LAYER 0 · NORMAL LOBBY", Vector3(5.0, 2.2, -3.86), 0.0, Vector2(1.8, 0.26), "1d4a2c", "d4ffe0")
+	kit.enamel_sign(l0, "L0Sign", "LAYER 0 · NORMAL LOBBY", Vector3(3.6, 2.2, -3.86), 0.0, Vector2(2.3, 0.26), "1d4a2c", "d4ffe0")
 
 	var l1 := kit.put(sw, Node3D.new(), "Layer1_Mezzanine") as Node3D
-	kit.enamel_sign(l1, "L1Sign", "LAYER 1 · HIDDEN MEZZANINE (PURSUIT SEVERED)", Vector3(5.0, 2.2, -3.86), 0.0, Vector2(2.4, 0.26), "5c3d14", "ffe49a")
+	kit.enamel_sign(l1, "L1Sign", "LAYER 1 · HIDDEN MEZZANINE (PURSUIT SEVERED)", Vector3(3.6, 2.2, -3.86), 0.0, Vector2(3.45, 0.26), "5c3d14", "ffe49a")
 	kit.solid_box(l1, "KeyStand", Vector3(0.6, 0.8, 0.6), Vector3(5.0, 0.4, -2.0), Kit.finish("5c422c", 0.7))
 	var mkey := kit.mesh_box(l1, "MezzanineKey", Vector3(0.28, 0.06, 0.12), Vector3(5.0, 0.86, -2.0), Kit.flat("ffd24a", 1.8)) as Node3D
 	kit.interactable(mkey, "mezzanine_key", "夹层黄铜钥匙", "Mezzanine Brass Key", "拾取钥匙", "Take key", "s05_take_key", Vector3(0.0, 0.12, 0.0))
 
 	var l2 := kit.put(sw, Node3D.new(), "Layer2_Displaced") as Node3D
-	kit.enamel_sign(l2, "L2Sign", "LAYER 2 · DISPLACED WING (RETURN DOOR AHEAD)", Vector3(5.0, 2.2, -3.86), 0.0, Vector2(2.4, 0.26), "6e1d1d", "ffd4cc")
+	kit.enamel_sign(l2, "L2Sign", "LAYER 2 · DISPLACED WING (RETURN DOOR AHEAD)", Vector3(3.6, 2.2, -3.86), 0.0, Vector2(3.55, 0.26), "6e1d1d", "ffd4cc")
 	var ret_box := kit.solid_box(l2, "ReturnDoorMesh", Vector3(1.2, 2.1, 0.18), Vector3(5.0, 1.05, -3.6), Kit.finish("3a7052", 0.55)) as Node3D
 	kit.interactable(ret_box, "displaced_return", "错层安全回程门", "Displaced Safe Return", "返回原层大厅", "Return to Layer 0", "s05_return_lobby", Vector3(0.0, 0.2, 0.2))
 
@@ -114,6 +114,22 @@ func build() -> void:
 	lift.forward_axis = Vector3(0.0, 0.0, -1.0)
 	kit.put(hall, lift, "ServiceLiftZone", Vector3(7.6, 0.0, 3.0))
 	kit.mesh_box(lift, "LiftFloorPlate", Vector3(2.2, 0.04, 2.2), Vector3(0.0, 0.02, 0.0), Kit.flat("6b788a", 0.3), false)
+
+	# Synced North-East Lift Indicator Switch so glancing back in ServiceLift visibly updates north wall
+	var lift_sw := FactSwitch.new()
+	lift_sw.expression = "transit_layer_service_lift"
+	lift_sw.variant_names = PackedStringArray(["LiftL0", "LiftL1", "LiftL2"])
+	lift_sw.swap_unseen = false
+	lift_sw.index = 0
+	kit.put(hall, lift_sw, "LiftNorthSwitch")
+	var ll0 := kit.put(lift_sw, Node3D.new(), "LiftL0") as Node3D
+	kit.enamel_sign(ll0, "LiftL0Sign", "LIFT · L0 NORMAL", Vector3(7.8, 2.2, -3.86), 0.0, Vector2(1.85, 0.26), "23384a", "d4ecff")
+	var ll1 := kit.put(lift_sw, Node3D.new(), "LiftL1") as Node3D
+	kit.enamel_sign(ll1, "LiftL1Sign", "LIFT · L1 MEZZANINE ACTIVE", Vector3(7.8, 2.2, -3.86), 0.0, Vector2(2.35, 0.26), "5c3d14", "ffe49a")
+	kit.mesh_box(ll1, "LiftL1Lamp", Vector3(0.42, 0.14, 0.14), Vector3(7.8, 2.55, -3.82), Kit.flat("f0a836", 2.4), false)
+	var ll2 := kit.put(lift_sw, Node3D.new(), "LiftL2") as Node3D
+	kit.enamel_sign(ll2, "LiftL2Sign", "LIFT · L2 DISPLACED", Vector3(7.8, 2.2, -3.86), 0.0, Vector2(2.1, 0.26), "6e1d1d", "ffd4cc")
+	kit.mesh_box(ll2, "LiftL2Lamp", Vector3(0.42, 0.14, 0.14), Vector3(7.8, 2.55, -3.82), Kit.flat("ef2b2b", 2.8), false)
 
 	kit.rule_probe(hall, "hall", Vector3(5.0, 0.0, 5.5))
 

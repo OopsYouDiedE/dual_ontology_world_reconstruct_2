@@ -192,9 +192,10 @@ func step(delta: float) -> void:
 			var dist_p := Vector2(ppos.x - d.global_position.x, ppos.z - d.global_position.z).length()
 			if dist_p <= d.detect_radius:
 				_set_state(d, "ENGAGE")
-				if dist_p > 0.9:
+				var standoff := maxf(0.5, d.min_player_distance)
+				if dist_p > standoff:
 					var dir := Vector3(ppos.x - d.global_position.x, 0.0, ppos.z - d.global_position.z).normalized()
-					d.global_position += dir * minf(dist_p - 0.9, d.move_speed * delta)
+					d.global_position += dir * minf(dist_p - standoff, d.move_speed * delta)
 			else:
 				_set_state(d, "PATROL")
 

@@ -92,7 +92,7 @@ func build() -> void:
 	stairs.index = 0
 	kit.put(hall, stairs, "TidalStairsDoor", Vector3(5.85, 0.0, 4.0))
 	var st_sub := kit.put(stairs, Node3D.new(), "Submerged") as Node3D
-	kit.solid_box(st_sub, "SubmergedRock", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("3b445e", 0.65))
+	kit.solid_box(st_sub, "SubmergedRock", Vector3(0.34, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("3b445e", 0.65))
 	var st_open := kit.put(stairs, Node3D.new(), "StairsOpen") as Node3D
 	kit.solid_box(st_open, "OpenStairs", Vector3(0.25, 0.2, 1.3), Vector3(0.0, 0.1, 0.0), Kit.finish("f0d478", 0.5))
 
@@ -103,9 +103,9 @@ func build() -> void:
 	exit_gate.index = 0
 	kit.put(hall, exit_gate, "ObservatoryExitGate", Vector3(0.35, 0.0, 4.0))
 	var eg_lock := kit.put(exit_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(eg_lock, "SealedExit", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("4a445c", 0.6))
+	kit.mesh_box(eg_lock, "SealPlaqueLocked", Vector3(0.08, 0.42, 0.90), Vector3(-0.22, 1.85, 0.0), Kit.finish("4a445c", 0.6), false)
 	var eg_open := kit.put(exit_gate, Node3D.new(), "Unlocked") as Node3D
-	kit.solid_box(eg_open, "OpenExit", Vector3(0.25, 0.2, 1.3), Vector3(0.0, 0.1, 0.0), Kit.finish("48a878", 0.5))
+	kit.mesh_box(eg_open, "SealPlaqueUnlocked", Vector3(0.08, 0.42, 0.90), Vector3(-0.22, 1.85, 0.0), Kit.flat("48a878", 1.2), false)
 
 	kit.rule_probe(hall, "observatory", Vector3(3.0, 0.0, 6.4))
 

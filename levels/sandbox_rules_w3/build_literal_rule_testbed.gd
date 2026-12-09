@@ -96,16 +96,16 @@ func build() -> void:
 	exit_gate.expression = "plaque_loophole_ok_grand_hall and not plaque_violated_grand_hall"
 	exit_gate.variant_names = PackedStringArray(["Locked", "Unlocked"])
 	exit_gate.index = 0
-	kit.put(hall, exit_gate, "HallExitGate", Vector3(11.65, 0.0, 4.0))
+	kit.put(hall, exit_gate, "HallExitGate", Vector3(12.0, 0.0, 4.0))
 	var eg_lock := kit.put(exit_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(eg_lock, "SealedExit", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("5c4838", 0.6))
+	kit.solid_box(eg_lock, "SealedExit", Vector3(0.32, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("5c4838", 0.6))
 	var eg_open := kit.put(exit_gate, Node3D.new(), "Unlocked") as Node3D
 	kit.solid_box(eg_open, "OpenExit", Vector3(0.25, 0.25, 1.3), Vector3(0.0, 0.125, 0.0), Kit.finish("48a878", 0.5))
 
 	kit.rule_probe(hall, "grand_hall", Vector3(2.0, 0.0, 6.2))
 
 	var player := Player.new()
-	kit.put(scene, player, "Player", Vector3(2.0, 0.0, 4.0))
+	kit.put(scene, player, "Player", Vector3(2.0, 0.0, 4.0), -PI * 0.5)
 	Kit.finalize_variants(scene)
 
 	var packed := PackedScene.new()

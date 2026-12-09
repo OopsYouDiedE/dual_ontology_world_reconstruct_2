@@ -75,7 +75,9 @@ func _ensure_interactable() -> void:
 	it.verb_en = "Reissue living seal"
 	it.action_id = resolved_action()
 	it.position = Vector3(0.0, 0.96, 0.0)
-	it.dist_activatable = 2.4
+	it.anchor_offset = Vector3(0.0, 0.20, 0.0)
+	it.dist_selected = 3.2
+	it.dist_activatable = 4.6
 	add_child(it)
 
 func _sync_interactable() -> void:
@@ -114,7 +116,7 @@ func _rebuild_visuals() -> void:
 	smat.albedo_color = COLOR_REISSUE
 	smat.emission_enabled = true
 	smat.emission = COLOR_REISSUE
-	smat.emission_energy_multiplier = 1.4
+	smat.emission_energy_multiplier = 2.0
 	_seal_mesh.material_override = smat
 	_vis_root.add_child(_seal_mesh)
 

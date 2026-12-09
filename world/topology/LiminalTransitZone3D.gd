@@ -125,7 +125,7 @@ func _ensure_dial() -> void:
 		return
 	var holder := Node3D.new()
 	holder.name = "BrassOverheadDial"
-	holder.position = Vector3(0.0, 2.35, 0.0)
+	holder.position = Vector3(0.0, 1.95, -1.25)
 	add_child(holder, false, Node.INTERNAL_MODE_BACK)
 
 	var plate := MeshInstance3D.new()

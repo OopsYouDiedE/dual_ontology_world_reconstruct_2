@@ -20,7 +20,7 @@ func setup(ui_parent: Node, bottom_offset := -92.0) -> void:
 		ui_parent.add_child(captions)
 		captions.setup(UiStyle.make_font())
 		captions.offset_bottom = bottom_offset
-		captions.offset_top = bottom_offset - 195.0
+		captions.offset_top = bottom_offset - 260.0
 		captions.posted.connect(func(sp: String, tx: String): line_posted.emit(sp, tx))
 	if not is_instance_valid(voice):
 		voice = VoiceSynthScript.new()

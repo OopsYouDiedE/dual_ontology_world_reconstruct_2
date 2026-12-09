@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for C-03 (LiteralPlaqueRule) single-mechanic testbed, audit() negative
 ## checks, and I-01 × C-03 synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/literal_rule_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/literal_rule_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w3/literal_rule_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/synergy_i01_c03_testbed.tscn"

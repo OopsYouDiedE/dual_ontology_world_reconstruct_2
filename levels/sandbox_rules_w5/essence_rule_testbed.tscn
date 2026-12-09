@@ -372,21 +372,21 @@ size = Vector3(0.25, 0.2, 1.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_0kp7b"]
 size = Vector3(0.25, 0.2, 1.3)
 
-[node name="EssenceRuleTestbed" type="Node3D" unique_id=1021136928]
+[node name="EssenceRuleTestbed" type="Node3D" unique_id=533656563]
 script = ExtResource("1_l6o11")
 template_id = "essence_rule_testbed"
 room_label = "E-02 Essence Assimilation Sanctum"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=1245367325]
+[node name="Level" type="Node3D" parent="." unique_id=2044652963]
 script = ExtResource("2_38b75")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1753205423]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1291122720]
 environment = SubResource("Environment_l062i")
 
-[node name="Floors" type="Node3D" parent="." unique_id=538984010]
+[node name="Floors" type="Node3D" parent="." unique_id=1937097651]
 
-[node name="Floor_sanctum" type="Node3D" parent="Floors" unique_id=71777579]
+[node name="Floor_sanctum" type="Node3D" parent="Floors" unique_id=2040749020]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_op4xb")
 room_id = "sanctum"
@@ -395,7 +395,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_jl0rn")
 
-[node name="Floor_mortal_exit" type="Node3D" parent="Floors" unique_id=1422999780]
+[node name="Floor_mortal_exit" type="Node3D" parent="Floors" unique_id=1734076882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 0, 2)
 script = ExtResource("3_op4xb")
 room_id = "mortal_exit"
@@ -404,7 +404,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_mhfn6")
 
-[node name="Floor_ascension_exit" type="Node3D" parent="Floors" unique_id=982858784]
+[node name="Floor_ascension_exit" type="Node3D" parent="Floors" unique_id=302871521]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 0, 6)
 script = ExtResource("3_op4xb")
 room_id = "ascension_exit"
@@ -413,29 +413,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_yo4g4")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=577080429]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1858243681]
 
-[node name="Ceiling_sanctum" type="CSGBox3D" parent="Ceilings" unique_id=1495230772]
+[node name="Ceiling_sanctum" type="CSGBox3D" parent="Ceilings" unique_id=1990188414]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.28, 4)
 use_collision = true
 size = Vector3(10, 0.16, 8)
 material = SubResource("ShaderMaterial_ai5ny")
 
-[node name="Ceiling_mortal_exit" type="CSGBox3D" parent="Ceilings" unique_id=687532511]
+[node name="Ceiling_mortal_exit" type="CSGBox3D" parent="Ceilings" unique_id=1882746336]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 3.28, 2)
 use_collision = true
 size = Vector3(3.5, 0.16, 3)
 material = SubResource("ShaderMaterial_ai5ny")
 
-[node name="Ceiling_ascension_exit" type="CSGBox3D" parent="Ceilings" unique_id=1666527528]
+[node name="Ceiling_ascension_exit" type="CSGBox3D" parent="Ceilings" unique_id=1330803756]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 3.28, 6)
 use_collision = true
 size = Vector3(3.5, 0.16, 3)
 material = SubResource("ShaderMaterial_ai5ny")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1542681221]
+[node name="Walls" type="Node3D" parent="." unique_id=943944620]
 
-[node name="N_Sanctum" type="Node3D" parent="Walls" unique_id=1343091418]
+[node name="N_Sanctum" type="Node3D" parent="Walls" unique_id=1880154939]
 script = ExtResource("10_6b7mg")
 end_point = Vector3(10, 0, 0)
 wall_height = 3.2
@@ -443,7 +443,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="S_Sanctum" type="Node3D" parent="Walls" unique_id=1830167275]
+[node name="S_Sanctum" type="Node3D" parent="Walls" unique_id=577023491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(10, 0, 0)
@@ -452,7 +452,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="W_Sanctum" type="Node3D" parent="Walls" unique_id=124052529]
+[node name="W_Sanctum" type="Node3D" parent="Walls" unique_id=204145692]
 script = ExtResource("10_6b7mg")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -460,7 +460,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="E_Sanctum" type="Node3D" parent="Walls" unique_id=2018891872]
+[node name="E_Sanctum" type="Node3D" parent="Walls" unique_id=1261570287]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(0, 0, 8)
@@ -480,7 +480,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_Mortal" type="Node3D" parent="Walls" unique_id=13672502]
+[node name="N_Mortal" type="Node3D" parent="Walls" unique_id=1147570852]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0.5)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(3.5, 0, 0)
@@ -489,7 +489,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="S_Mortal" type="Node3D" parent="Walls" unique_id=921364271]
+[node name="S_Mortal" type="Node3D" parent="Walls" unique_id=585289479]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3.5)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(3.5, 0, 0)
@@ -498,7 +498,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="E_Mortal" type="Node3D" parent="Walls" unique_id=1639632984]
+[node name="E_Mortal" type="Node3D" parent="Walls" unique_id=1277373539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 0.5)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(0, 0, 3)
@@ -507,7 +507,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="N_Ascend" type="Node3D" parent="Walls" unique_id=625153893]
+[node name="N_Ascend" type="Node3D" parent="Walls" unique_id=1867231464]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 4.5)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(3.5, 0, 0)
@@ -516,7 +516,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="S_Ascend" type="Node3D" parent="Walls" unique_id=838906880]
+[node name="S_Ascend" type="Node3D" parent="Walls" unique_id=921273061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 7.5)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(3.5, 0, 0)
@@ -525,7 +525,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="E_Ascend" type="Node3D" parent="Walls" unique_id=140478280]
+[node name="E_Ascend" type="Node3D" parent="Walls" unique_id=577017611]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 4.5)
 script = ExtResource("10_6b7mg")
 end_point = Vector3(0, 0, 3)
@@ -534,42 +534,42 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_po0i7")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1141134800]
+[node name="Shell" type="Node3D" parent="." unique_id=1873449232]
 
-[node name="SanctumLight" type="OmniLight3D" parent="Shell" unique_id=1719130768]
+[node name="SanctumLight" type="OmniLight3D" parent="Shell" unique_id=1753898449]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7, 4)
 light_color = Color(0.79607844, 0.72156864, 0.9490196, 1)
 light_energy = 1.6
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="MortalLight" type="OmniLight3D" parent="Shell" unique_id=1079957039]
+[node name="MortalLight" type="OmniLight3D" parent="Shell" unique_id=1940075624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 2.6, 2)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="AscendLight" type="OmniLight3D" parent="Shell" unique_id=168848520]
+[node name="AscendLight" type="OmniLight3D" parent="Shell" unique_id=532226455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.75, 2.6, 6)
 light_color = Color(0.8784314, 0.83137256, 1, 1)
 light_energy = 1.7
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1693503734]
+[node name="Rooms" type="Node3D" parent="." unique_id=1684459274]
 
-[node name="EssenceSanctum" type="Node3D" parent="Rooms" unique_id=1579269549]
+[node name="EssenceSanctum" type="Node3D" parent="Rooms" unique_id=1067215164]
 
-[node name="WinterArcaneAltar" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=158767807]
+[node name="WinterArcaneAltar" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1808848885]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("11_2euls")
 
-[node name="HearthTeaStation" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1088610414]
+[node name="HearthTeaStation" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1642336535]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 2)
 script = ExtResource("12_fledm")
 
-[node name="MortalExitGate" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1065242449]
+[node name="MortalExitGate" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1046176501]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 0, 2)
 script = ExtResource("13_4wk5j")
 expression = "human_privilege_intact"
@@ -577,69 +577,69 @@ variant_names = PackedStringArray("Locked", "Unlocked")
 index = 1
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/EssenceSanctum/MortalExitGate" unique_id=1806672572]
+[node name="Locked" type="Node3D" parent="Rooms/EssenceSanctum/MortalExitGate" unique_id=817770476]
 visible = false
 
-[node name="MortalSealed" type="StaticBody3D" parent="Rooms/EssenceSanctum/MortalExitGate/Locked" unique_id=89528218]
+[node name="MortalSealed" type="StaticBody3D" parent="Rooms/EssenceSanctum/MortalExitGate/Locked" unique_id=1601974116]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/MortalExitGate/Locked/MortalSealed" unique_id=14404571]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/MortalExitGate/Locked/MortalSealed" unique_id=441649483]
 material_override = SubResource("ShaderMaterial_a1ml7")
 mesh = SubResource("BoxMesh_b8wab")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/MortalExitGate/Locked/MortalSealed" unique_id=844658121]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/MortalExitGate/Locked/MortalSealed" unique_id=1190813863]
 shape = SubResource("BoxShape3D_8124o")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/EssenceSanctum/MortalExitGate" unique_id=120708517]
+[node name="Unlocked" type="Node3D" parent="Rooms/EssenceSanctum/MortalExitGate" unique_id=482968793]
 
-[node name="MortalOpen" type="StaticBody3D" parent="Rooms/EssenceSanctum/MortalExitGate/Unlocked" unique_id=184937814]
+[node name="MortalOpen" type="StaticBody3D" parent="Rooms/EssenceSanctum/MortalExitGate/Unlocked" unique_id=2091198621]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/MortalExitGate/Unlocked/MortalOpen" unique_id=1304424649]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/MortalExitGate/Unlocked/MortalOpen" unique_id=1701729215]
 material_override = SubResource("ShaderMaterial_5lggr")
 mesh = SubResource("BoxMesh_3f7i1")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/MortalExitGate/Unlocked/MortalOpen" unique_id=375021800]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/MortalExitGate/Unlocked/MortalOpen" unique_id=217827118]
 shape = SubResource("BoxShape3D_n3h28")
 
-[node name="AscensionGate" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1688446264]
+[node name="AscensionGate" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1623198880]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 0, 6)
 script = ExtResource("13_4wk5j")
 expression = "essence_ascended"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/EssenceSanctum/AscensionGate" unique_id=1334736399]
+[node name="Locked" type="Node3D" parent="Rooms/EssenceSanctum/AscensionGate" unique_id=2142316144]
 
-[node name="AscendSealed" type="StaticBody3D" parent="Rooms/EssenceSanctum/AscensionGate/Locked" unique_id=1806513254]
+[node name="AscendSealed" type="StaticBody3D" parent="Rooms/EssenceSanctum/AscensionGate/Locked" unique_id=764528564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/AscensionGate/Locked/AscendSealed" unique_id=605150259]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/AscensionGate/Locked/AscendSealed" unique_id=941909907]
 material_override = SubResource("ShaderMaterial_64ekb")
 mesh = SubResource("BoxMesh_8c4bq")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/AscensionGate/Locked/AscendSealed" unique_id=624363343]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/AscensionGate/Locked/AscendSealed" unique_id=190120980]
 shape = SubResource("BoxShape3D_lb0l6")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/EssenceSanctum/AscensionGate" unique_id=813222504]
+[node name="Unlocked" type="Node3D" parent="Rooms/EssenceSanctum/AscensionGate" unique_id=1143004514]
 visible = false
 
-[node name="AscendOpen" type="StaticBody3D" parent="Rooms/EssenceSanctum/AscensionGate/Unlocked" unique_id=959073239]
+[node name="AscendOpen" type="StaticBody3D" parent="Rooms/EssenceSanctum/AscensionGate/Unlocked" unique_id=1183046487]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/AscensionGate/Unlocked/AscendOpen" unique_id=81417657]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/EssenceSanctum/AscensionGate/Unlocked/AscendOpen" unique_id=541298681]
 material_override = SubResource("ShaderMaterial_ks2lt")
 mesh = SubResource("BoxMesh_1ox75")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/AscensionGate/Unlocked/AscendOpen" unique_id=1887638103]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/EssenceSanctum/AscensionGate/Unlocked/AscendOpen" unique_id=1491926173]
 shape = SubResource("BoxShape3D_0kp7b")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=1371734867]
+[node name="RuleBadge" type="Node3D" parent="Rooms/EssenceSanctum" unique_id=896939207]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 6.2)
 script = ExtResource("14_ey8rx")
 zone_id = "essence_sanctum"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1889318187]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0, 4)
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1468334953]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.2, 0, 4)
 script = ExtResource("15_nxw3c")

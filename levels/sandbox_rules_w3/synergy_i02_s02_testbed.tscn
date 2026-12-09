@@ -369,21 +369,21 @@ size = Vector3(0.3, 0.3, 0.15)
 [sub_resource type="BoxShape3D" id="BoxShape3D_rgrxi"]
 size = Vector3(0.3, 0.3, 0.15)
 
-[node name="SynergyI02S02Testbed" type="Node3D" unique_id=922820279]
+[node name="SynergyI02S02Testbed" type="Node3D" unique_id=2041011282]
 script = ExtResource("1_s4yun")
 template_id = "synergy_i02_s02_testbed"
 room_label = "Synergy I-02 x S-02 Blackout Unanchor"
 lot_size = 18
 
-[node name="Level" type="Node3D" parent="." unique_id=176995029]
+[node name="Level" type="Node3D" parent="." unique_id=743249398]
 script = ExtResource("2_ep44m")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=741905829]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=2064051965]
 environment = SubResource("Environment_8dxii")
 
-[node name="Floors" type="Node3D" parent="." unique_id=688757260]
+[node name="Floors" type="Node3D" parent="." unique_id=31863130]
 
-[node name="Floor_relay_hall" type="Node3D" parent="Floors" unique_id=1232855746]
+[node name="Floor_relay_hall" type="Node3D" parent="Floors" unique_id=1247380037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_g346p")
 room_id = "relay_hall"
@@ -392,7 +392,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_5cdpb")
 
-[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=1902333215]
+[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=408696349]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 4)
 script = ExtResource("3_g346p")
 room_id = "east_exit"
@@ -401,23 +401,23 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_k3e7g")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1627413615]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1508576918]
 
-[node name="Ceiling_relay_hall" type="CSGBox3D" parent="Ceilings" unique_id=1786729852]
+[node name="Ceiling_relay_hall" type="CSGBox3D" parent="Ceilings" unique_id=714625744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.28, 4)
 use_collision = true
 size = Vector3(10, 0.16, 8)
 material = SubResource("ShaderMaterial_3s3cm")
 
-[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=615233433]
+[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=1418508831]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.28, 4)
 use_collision = true
 size = Vector3(3, 0.16, 3)
 material = SubResource("ShaderMaterial_3s3cm")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1810781024]
+[node name="Walls" type="Node3D" parent="." unique_id=149686065]
 
-[node name="N_Hall" type="Node3D" parent="Walls" unique_id=1002095926]
+[node name="N_Hall" type="Node3D" parent="Walls" unique_id=414563496]
 script = ExtResource("10_wnmfq")
 end_point = Vector3(10, 0, 0)
 wall_height = 3.2
@@ -425,7 +425,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_f26de")
 
-[node name="S_Hall" type="Node3D" parent="Walls" unique_id=47564062]
+[node name="S_Hall" type="Node3D" parent="Walls" unique_id=199360688]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_wnmfq")
 end_point = Vector3(10, 0, 0)
@@ -434,7 +434,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_f26de")
 
-[node name="W_Hall" type="Node3D" parent="Walls" unique_id=63048990]
+[node name="W_Hall" type="Node3D" parent="Walls" unique_id=299124146]
 script = ExtResource("10_wnmfq")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -442,7 +442,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_f26de")
 
-[node name="E_Hall" type="Node3D" parent="Walls" unique_id=1975424619]
+[node name="E_Hall" type="Node3D" parent="Walls" unique_id=1086865072]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_wnmfq")
 end_point = Vector3(0, 0, 8)
@@ -457,7 +457,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_Exit" type="Node3D" parent="Walls" unique_id=1096048656]
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=1458988795]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2.5)
 script = ExtResource("10_wnmfq")
 end_point = Vector3(3, 0, 0)
@@ -466,7 +466,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_f26de")
 
-[node name="S_Exit" type="Node3D" parent="Walls" unique_id=1084161935]
+[node name="S_Exit" type="Node3D" parent="Walls" unique_id=805910019]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 5.5)
 script = ExtResource("10_wnmfq")
 end_point = Vector3(3, 0, 0)
@@ -475,7 +475,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_f26de")
 
-[node name="E_Exit" type="Node3D" parent="Walls" unique_id=1027670410]
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=1241239658]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 2.5)
 script = ExtResource("10_wnmfq")
 end_point = Vector3(0, 0, 3)
@@ -484,27 +484,27 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_f26de")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1245893152]
+[node name="Shell" type="Node3D" parent="." unique_id=11267779]
 
-[node name="HallAmbient" type="OmniLight3D" parent="Shell" unique_id=757955130]
+[node name="HallAmbient" type="OmniLight3D" parent="Shell" unique_id=1568882279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.8, 4)
 light_color = Color(1, 0.9019608, 0.7411765, 1)
 light_energy = 1.5
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=2010543014]
+[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=1497086813]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 2.6, 4)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=235494951]
+[node name="Rooms" type="Node3D" parent="." unique_id=1510534563]
 
-[node name="RelayHall" type="Node3D" parent="Rooms" unique_id=1803443523]
+[node name="RelayHall" type="Node3D" parent="Rooms" unique_id=2141356354]
 
-[node name="EastSafeExit" type="Node3D" parent="Rooms/RelayHall" unique_id=38301871]
+[node name="EastSafeExit" type="Node3D" parent="Rooms/RelayHall" unique_id=542842363]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10, 0, 4)
 script = ExtResource("11_0ws4t")
 port_id = "east_safe_exit"
@@ -514,7 +514,7 @@ safe_exit = true
 opening = Vector2(1.4, 2.2)
 variant_names = PackedStringArray()
 
-[node name="ExitWall" type="Node3D" parent="Rooms/RelayHall" unique_id=932977148]
+[node name="ExitWall" type="Node3D" parent="Rooms/RelayHall" unique_id=955756264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 0, 4)
 script = ExtResource("12_2q1yt")
 sector_id = "exit_wall"
@@ -526,37 +526,37 @@ sample_size = Vector3(0.4, 2, 1.4)
 nudge = Vector3(0, 0, 0)
 twist_deg = 0.0
 
-[node name="Blocked" type="Node3D" parent="Rooms/RelayHall/ExitWall" unique_id=1460190721]
+[node name="Blocked" type="Node3D" parent="Rooms/RelayHall/ExitWall" unique_id=120244149]
 
-[node name="QuantumWallSlab" type="StaticBody3D" parent="Rooms/RelayHall/ExitWall/Blocked" unique_id=2065949893]
+[node name="QuantumWallSlab" type="StaticBody3D" parent="Rooms/RelayHall/ExitWall/Blocked" unique_id=314166476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/ExitWall/Blocked/QuantumWallSlab" unique_id=1447206667]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/ExitWall/Blocked/QuantumWallSlab" unique_id=1547804772]
 material_override = SubResource("ShaderMaterial_d7eq7")
 mesh = SubResource("BoxMesh_61sja")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/ExitWall/Blocked/QuantumWallSlab" unique_id=1439659663]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/ExitWall/Blocked/QuantumWallSlab" unique_id=1026356085]
 shape = SubResource("BoxShape3D_23qb5")
 
-[node name="OpenDoor" type="Node3D" parent="Rooms/RelayHall/ExitWall" unique_id=632823114]
+[node name="OpenDoor" type="Node3D" parent="Rooms/RelayHall/ExitWall" unique_id=2033321131]
 visible = false
 
-[node name="OpenThreshold" type="StaticBody3D" parent="Rooms/RelayHall/ExitWall/OpenDoor" unique_id=1638881060]
+[node name="OpenThreshold" type="StaticBody3D" parent="Rooms/RelayHall/ExitWall/OpenDoor" unique_id=972641704]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/ExitWall/OpenDoor/OpenThreshold" unique_id=594787315]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/ExitWall/OpenDoor/OpenThreshold" unique_id=211938424]
 material_override = SubResource("ShaderMaterial_quq6a")
 mesh = SubResource("BoxMesh_7avil")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/ExitWall/OpenDoor/OpenThreshold" unique_id=599476491]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/ExitWall/OpenDoor/OpenThreshold" unique_id=437815782]
 shape = SubResource("BoxShape3D_vdn58")
 
-[node name="Quantum" type="Node" parent="Rooms/RelayHall/ExitWall" unique_id=778529221]
+[node name="Quantum" type="Node" parent="Rooms/RelayHall/ExitWall" unique_id=1575922439]
 script = ExtResource("13_oxjxp")
 cycle_seconds = 2.5
 zone = "relay_hall"
 
-[node name="DistantAnchorLamp" type="Node3D" parent="Rooms/RelayHall" unique_id=961096412]
+[node name="DistantAnchorLamp" type="Node3D" parent="Rooms/RelayHall" unique_id=1247109533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.9, 1.2)
 script = ExtResource("14_brd1i")
 lamp_id = "distant_anchor_lamp"
@@ -564,7 +564,7 @@ switchable = false
 hold_range = 0.0
 glow_range = 4.0
 
-[node name="Light" type="OmniLight3D" parent="Rooms/RelayHall/DistantAnchorLamp" unique_id=1280125069]
+[node name="Light" type="OmniLight3D" parent="Rooms/RelayHall/DistantAnchorLamp" unique_id=2072516633]
 light_color = Color(0.4862745, 0.8784314, 1, 1)
 light_energy = 1.6
 shadow_enabled = true
@@ -572,23 +572,23 @@ shadow_bias = 0.04
 omni_range = 6.0
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Rooms/RelayHall/DistantAnchorLamp" unique_id=525543393]
+[node name="Glow" type="MeshInstance3D" parent="Rooms/RelayHall/DistantAnchorLamp" unique_id=2030203901]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_dyyra")
 
-[node name="ShadeLit" type="MeshInstance3D" parent="Rooms/RelayHall/DistantAnchorLamp/Glow" unique_id=1763171785]
+[node name="ShadeLit" type="MeshInstance3D" parent="Rooms/RelayHall/DistantAnchorLamp/Glow" unique_id=763234630]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("StandardMaterial3D_7io0p")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_365b0")
 
-[node name="Shade" type="MeshInstance3D" parent="Rooms/RelayHall/DistantAnchorLamp" unique_id=203189817]
+[node name="Shade" type="MeshInstance3D" parent="Rooms/RelayHall/DistantAnchorLamp" unique_id=666585700]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("StandardMaterial3D_nn8wx")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_ext4b")
 
-[node name="ExitWallHold" type="Node3D" parent="Rooms/RelayHall" unique_id=2088821250]
+[node name="ExitWallHold" type="Node3D" parent="Rooms/RelayHall" unique_id=1804152646]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.6, 1.2)
 script = ExtResource("15_lpt7k")
 anchor_id = "exit_wall_hold"
@@ -596,7 +596,7 @@ targets = Array[NodePath]([NodePath("../ExitWall")])
 lamp = NodePath("../DistantAnchorLamp")
 engaged = false
 
-[node name="RelayTelegraphDesk" type="Node3D" parent="Rooms/RelayHall" unique_id=1477927523]
+[node name="RelayTelegraphDesk" type="Node3D" parent="Rooms/RelayHall" unique_id=1755162941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.2)
 script = ExtResource("16_52blq")
 desk_id = "relay_desk"
@@ -606,44 +606,44 @@ paraphrase_decoys = PackedStringArray("CUT", "POWER", "NOW")
 command_fact_key = "tg_cmd_relay_ping"
 overload_lamp_paths = Array[NodePath]([NodePath("../DistantAnchorLamp")])
 
-[node name="RelayPingLamp" type="Node3D" parent="Rooms/RelayHall" unique_id=1068783598]
+[node name="RelayPingLamp" type="Node3D" parent="Rooms/RelayHall" unique_id=978401025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0.4)
 script = ExtResource("17_l61gs")
 expression = "tg_cmd_relay_ping"
 variant_names = PackedStringArray("Idle", "Pinged")
 swap_unseen = false
 
-[node name="Idle" type="Node3D" parent="Rooms/RelayHall/RelayPingLamp" unique_id=1175984190]
+[node name="Idle" type="Node3D" parent="Rooms/RelayHall/RelayPingLamp" unique_id=1143965764]
 
-[node name="IdleBox" type="StaticBody3D" parent="Rooms/RelayHall/RelayPingLamp/Idle" unique_id=851851213]
+[node name="IdleBox" type="StaticBody3D" parent="Rooms/RelayHall/RelayPingLamp/Idle" unique_id=1848245388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/RelayPingLamp/Idle/IdleBox" unique_id=1739900058]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/RelayPingLamp/Idle/IdleBox" unique_id=1217162467]
 material_override = SubResource("ShaderMaterial_ec2v6")
 mesh = SubResource("BoxMesh_no25q")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/RelayPingLamp/Idle/IdleBox" unique_id=585715518]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/RelayPingLamp/Idle/IdleBox" unique_id=614790925]
 shape = SubResource("BoxShape3D_ken62")
 
-[node name="Pinged" type="Node3D" parent="Rooms/RelayHall/RelayPingLamp" unique_id=1948445380]
+[node name="Pinged" type="Node3D" parent="Rooms/RelayHall/RelayPingLamp" unique_id=1123879065]
 visible = false
 
-[node name="PingBox" type="StaticBody3D" parent="Rooms/RelayHall/RelayPingLamp/Pinged" unique_id=2051029879]
+[node name="PingBox" type="StaticBody3D" parent="Rooms/RelayHall/RelayPingLamp/Pinged" unique_id=1462465200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/RelayPingLamp/Pinged/PingBox" unique_id=1263099970]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/RelayHall/RelayPingLamp/Pinged/PingBox" unique_id=571179102]
 material_override = SubResource("ShaderMaterial_fn1ig")
 mesh = SubResource("BoxMesh_71321")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/RelayPingLamp/Pinged/PingBox" unique_id=1885563749]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/RelayHall/RelayPingLamp/Pinged/PingBox" unique_id=1145753123]
 shape = SubResource("BoxShape3D_rgrxi")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/RelayHall" unique_id=1799812091]
+[node name="RuleBadge" type="Node3D" parent="Rooms/RelayHall" unique_id=786688909]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 6.2)
 script = ExtResource("18_40fis")
 zone_id = "relay_hall"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1725259709]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=172845609]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
 script = ExtResource("19_ogsa4")

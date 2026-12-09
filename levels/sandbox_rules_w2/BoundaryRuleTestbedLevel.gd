@@ -11,6 +11,7 @@ var player: ShoulderPlayer3D
 var bnd_rule: BoundaryRule
 var _readout: Label
 var _readout_on := false
+var _all_cleared := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -76,6 +77,7 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	if action_id == "s07_reset":
 		if bnd_rule != null:
 			bnd_rule.reset_all()
+		_all_cleared = false
 		world_rules.step(0.0)
 		runtime.refresh_interactions()
 		return
@@ -93,6 +95,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _all_cleared and bool(world_rules.fact("boundary_solved_circuit_hall", false)) and bool(world_rules.fact("boundary_solved_flux_hall", false)):
+		_all_cleared = true
+		runtime.toast(R18n.pick("两座大厅边界均已解封——本关通关！", "Both boundary halls unlocked—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

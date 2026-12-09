@@ -102,7 +102,10 @@ func build() -> void:
 		"bulb": 0.06, "shade": Vector3(0.16, 0.10, 0.16), "shade_y": 0.06,
 	})
 	(anchor_lamp.get_node("Switch") as Node3D).position = Vector3(0.05, -0.85, 0.0)
+	kit.mesh_box(anchor_lamp, "SwitchBox", Vector3(0.14, 0.34, 0.24), Vector3(-0.08, -0.85, 0.0), Kit.finish("323b45", 0.5))
+	kit.mesh_box(anchor_lamp, "SwitchLever", Vector3(0.12, 0.05, 0.12), Vector3(0.03, -0.85, 0.0), Kit.flat("e8c468", 0.9), false)
 	kit.anchor(hall, "gap_wall_hold", Vector3(0.20, 2.35, 2.0), Anchor.Mode.LIGHT_CIRCUIT, [gap_sec.sector], {"lamp": anchor_lamp})
+	kit.enamel_sign(hall, "WainscotAnchorSign", "WAINSCOT ANCHOR SWITCH", Vector3(0.14, 2.55, 2.6), PI * 0.5, Vector2(2.2, 0.24), "19384a", "a8e8ff")
 
 	# ── C-02 WainscotChain3D (bridged via FactExpression: variant_gap_wall == 1) & OminousWard3D ──
 	var evict := Marker3D.new()

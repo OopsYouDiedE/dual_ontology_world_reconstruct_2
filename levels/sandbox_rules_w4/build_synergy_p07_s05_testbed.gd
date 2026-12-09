@@ -86,8 +86,7 @@ func build() -> void:
 	kit.put(hall, main_exit, "FrozenHallExit", Vector3(9.65, 0.0, 4.0))
 	var me_ice := kit.put(main_exit, Node3D.new(), "IceSealed") as Node3D
 	kit.solid_box(me_ice, "IceWall", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("a8e6ff", 0.25))
-	var me_open := kit.put(main_exit, Node3D.new(), "Open") as Node3D
-	kit.solid_box(me_open, "OpenSill", Vector3(0.25, 0.2, 1.3), Vector3(0.0, 0.1, 0.0), Kit.finish("48a878", 0.5))
+	var _me_open := kit.put(main_exit, Node3D.new(), "Open") as Node3D
 
 	# S-05 Revolving Door adjacent to hall -> dwell 2.8s shifts to unfrozen layer 1
 	var revolver := Transit.new()
@@ -97,18 +96,22 @@ func build() -> void:
 	revolver.dwell_thresholds = PackedFloat32Array([2.5, 5.5])
 	revolver.layer_count = 3
 	kit.put(hall, revolver, "IceRevolvingDoor", Vector3(2.5, 0.0, 6.2))
+	kit.mesh_box(revolver, "BrassTriggerMat", Vector3(2.9, 0.03, 2.9), Vector3(0.0, 0.015, 0.0), Kit.flat("e0b248", 0.55), false)
+	kit.mesh_box(revolver, "LeftBrassPillar", Vector3(0.16, 2.4, 0.16), Vector3(-1.40, 1.2, 0.0), Kit.finish("8a622a", 0.4), false)
+	kit.mesh_box(revolver, "RightBrassPillar", Vector3(0.16, 2.4, 0.16), Vector3(1.40, 1.2, 0.0), Kit.finish("8a622a", 0.4), false)
+	kit.enamel_sign(hall, "RevolvingSign", "REVOLVING TRANSIT · DWELL 2.5s TO UNLOCK ESCAPE", Vector3(2.5, 2.68, 7.86), PI, Vector2(3.35, 0.24), "3b2814", "ffe49a")
 
-	# Unfrozen Liminal Escape Gate: opens when transit_layer_ice_revolver == 1
+	# Unfrozen Liminal Escape Gate: centered on S_Hall opening (x=2.5, z=8.0)
 	var esc_gate := FactSw.new()
 	esc_gate.swap_unseen = false
 	esc_gate.expression = "transit_layer_ice_revolver == 1"
 	esc_gate.variant_names = PackedStringArray(["Locked", "Unlocked"])
 	esc_gate.index = 0
-	kit.put(hall, esc_gate, "LiminalEscapeGate", Vector3(2.5, 0.0, 7.65))
+	kit.put(hall, esc_gate, "LiminalEscapeGate", Vector3(2.5, 0.0, 7.95))
 	var eg_lock := kit.put(esc_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(eg_lock, "SealedLiminal", Vector3(1.3, 2.1, 0.25), Vector3(0.0, 1.05, 0.0), Kit.finish("4a4854", 0.6))
+	kit.solid_box(eg_lock, "SealedLiminal", Vector3(1.64, 2.34, 0.28), Vector3(0.0, 1.17, 0.0), Kit.finish("4a4854", 0.6))
 	var eg_open := kit.put(esc_gate, Node3D.new(), "Unlocked") as Node3D
-	kit.solid_box(eg_open, "OpenLiminal", Vector3(1.3, 0.2, 0.25), Vector3(0.0, 0.1, 0.0), Kit.finish("48a878", 0.5))
+	kit.solid_box(eg_open, "OpenLiminal", Vector3(1.5, 0.16, 0.26), Vector3(0.0, 0.08, 0.0), Kit.finish("48a878", 0.5))
 
 	kit.rule_probe(hall, "frozen_liminal", Vector3(6.0, 0.0, 6.5))
 

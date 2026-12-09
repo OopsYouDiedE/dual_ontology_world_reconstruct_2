@@ -289,21 +289,21 @@ size = Vector3(0.25, 0.25, 1.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_1reno"]
 size = Vector3(0.25, 0.25, 1.3)
 
-[node name="SynergyI01C03Testbed" type="Node3D" unique_id=388230577]
+[node name="SynergyI01C03Testbed" type="Node3D" unique_id=1186838352]
 script = ExtResource("1_ymvar")
 template_id = "synergy_i01_c03_testbed"
 room_label = "Synergy I-01 x C-03 Ghost Loophole"
 lot_size = 22
 
-[node name="Level" type="Node3D" parent="." unique_id=15338725]
+[node name="Level" type="Node3D" parent="." unique_id=437277650]
 script = ExtResource("2_kropf")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1307527165]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1457497724]
 environment = SubResource("Environment_o6tpi")
 
-[node name="Floors" type="Node3D" parent="." unique_id=852704346]
+[node name="Floors" type="Node3D" parent="." unique_id=648455307]
 
-[node name="Floor_reg_lobby" type="Node3D" parent="Floors" unique_id=1140730531]
+[node name="Floor_reg_lobby" type="Node3D" parent="Floors" unique_id=1525480492]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 4)
 script = ExtResource("3_11dc2")
 room_id = "reg_lobby"
@@ -312,7 +312,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_oi2es")
 
-[node name="Floor_no_living_hall" type="Node3D" parent="Floors" unique_id=1196871235]
+[node name="Floor_no_living_hall" type="Node3D" parent="Floors" unique_id=1587379437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 4)
 script = ExtResource("3_11dc2")
 room_id = "no_living_hall"
@@ -321,7 +321,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_ue7kr")
 
-[node name="Floor_notary_wing" type="Node3D" parent="Floors" unique_id=1847041114]
+[node name="Floor_notary_wing" type="Node3D" parent="Floors" unique_id=196200954]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 4)
 script = ExtResource("3_11dc2")
 room_id = "notary_wing"
@@ -330,29 +330,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_asmqx")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=520670682]
+[node name="Ceilings" type="Node3D" parent="." unique_id=356506209]
 
-[node name="Ceiling_reg_lobby" type="CSGBox3D" parent="Ceilings" unique_id=200135217]
+[node name="Ceiling_reg_lobby" type="CSGBox3D" parent="Ceilings" unique_id=330644949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.28, 4)
 use_collision = true
 size = Vector3(5, 0.16, 8)
 material = SubResource("ShaderMaterial_2iub0")
 
-[node name="Ceiling_no_living_hall" type="CSGBox3D" parent="Ceilings" unique_id=2042813532]
+[node name="Ceiling_no_living_hall" type="CSGBox3D" parent="Ceilings" unique_id=142965578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 3.28, 4)
 use_collision = true
 size = Vector3(7, 0.16, 8)
 material = SubResource("ShaderMaterial_2iub0")
 
-[node name="Ceiling_notary_wing" type="CSGBox3D" parent="Ceilings" unique_id=1918520542]
+[node name="Ceiling_notary_wing" type="CSGBox3D" parent="Ceilings" unique_id=1301084844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.28, 4)
 use_collision = true
 size = Vector3(5, 0.16, 8)
 material = SubResource("ShaderMaterial_2iub0")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1151851230]
+[node name="Walls" type="Node3D" parent="." unique_id=1744765279]
 
-[node name="N_All" type="Node3D" parent="Walls" unique_id=1764100388]
+[node name="N_All" type="Node3D" parent="Walls" unique_id=1202544273]
 script = ExtResource("10_icqwd")
 end_point = Vector3(17, 0, 0)
 wall_height = 3.2
@@ -360,7 +360,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_8qur1")
 
-[node name="S_All" type="Node3D" parent="Walls" unique_id=1796571925]
+[node name="S_All" type="Node3D" parent="Walls" unique_id=1352300915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_icqwd")
 end_point = Vector3(17, 0, 0)
@@ -369,7 +369,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_8qur1")
 
-[node name="W_Lobby" type="Node3D" parent="Walls" unique_id=2028504152]
+[node name="W_Lobby" type="Node3D" parent="Walls" unique_id=1950023558]
 script = ExtResource("10_icqwd")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -377,7 +377,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_8qur1")
 
-[node name="Mid_West" type="Node3D" parent="Walls" unique_id=390455850]
+[node name="Mid_West" type="Node3D" parent="Walls" unique_id=610167313]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0)
 script = ExtResource("10_icqwd")
 end_point = Vector3(0, 0, 8)
@@ -392,7 +392,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="Mid_East" type="Node3D" parent="Walls" unique_id=1927931890]
+[node name="Mid_East" type="Node3D" parent="Walls" unique_id=945821249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0)
 script = ExtResource("10_icqwd")
 end_point = Vector3(0, 0, 8)
@@ -407,7 +407,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="E_Wing" type="Node3D" parent="Walls" unique_id=1419278966]
+[node name="E_Wing" type="Node3D" parent="Walls" unique_id=687355385]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 0)
 script = ExtResource("10_icqwd")
 end_point = Vector3(0, 0, 8)
@@ -416,43 +416,43 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_8qur1")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1943298842]
+[node name="Shell" type="Node3D" parent="." unique_id=2007495076]
 
-[node name="LobbyLight" type="OmniLight3D" parent="Shell" unique_id=102470111]
+[node name="LobbyLight" type="OmniLight3D" parent="Shell" unique_id=461659839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.7, 4)
 light_color = Color(1, 0.9019608, 0.7411765, 1)
 light_energy = 1.7
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="VaultLight" type="OmniLight3D" parent="Shell" unique_id=1412467846]
+[node name="VaultLight" type="OmniLight3D" parent="Shell" unique_id=1697535921]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.7, 4)
 light_color = Color(0.9411765, 0.8117647, 0.53333336, 1)
 light_energy = 1.5
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="WingLight" type="OmniLight3D" parent="Shell" unique_id=1595395824]
+[node name="WingLight" type="OmniLight3D" parent="Shell" unique_id=18011051]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.7, 4)
 light_color = Color(0.61960787, 1, 0.76862746, 1)
 light_energy = 1.6
 omni_range = 8.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1600897225]
+[node name="Rooms" type="Node3D" parent="." unique_id=2047495592]
 
-[node name="VaultComplex" type="Node3D" parent="Rooms" unique_id=1385469345]
+[node name="VaultComplex" type="Node3D" parent="Rooms" unique_id=319662560]
 
-[node name="EjectMarker" type="Marker3D" parent="Rooms/VaultComplex" unique_id=385248147]
+[node name="EjectMarker" type="Marker3D" parent="Rooms/VaultComplex" unique_id=2086695595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4.5)
 
-[node name="VaultGuestLedger" type="Node3D" parent="Rooms/VaultComplex" unique_id=1650384145]
+[node name="VaultGuestLedger" type="Node3D" parent="Rooms/VaultComplex" unique_id=627089404]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2.2)
 script = ExtResource("11_7ns6k")
 ledger_id = "vault_register"
 deceased_names = PackedStringArray("沈清安 / S. Vance", "林伯衡 / B. Lin")
 
-[node name="NoLivingPlaque" type="Node3D" parent="Rooms/VaultComplex" unique_id=1728084650]
+[node name="NoLivingPlaque" type="Node3D" parent="Rooms/VaultComplex" unique_id=1152917092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, 4)
 script = ExtResource("12_vm0ew")
 plaque_id = "vault_hall"
@@ -462,50 +462,50 @@ plaque_text_zh = "严禁在册活人入内"
 plaque_text_en = "NO REGISTERED LIVING ENTRY"
 eject_marker = NodePath("../EjectMarker")
 
-[node name="VaultNotaryDesk" type="Node3D" parent="Rooms/VaultComplex" unique_id=447454832]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 2.2)
+[node name="VaultNotaryDesk" type="Node3D" parent="Rooms/VaultComplex" unique_id=1559233203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 2.65)
 script = ExtResource("13_6aeun")
 desk_id = "vault_notary"
 cooldown_seconds = 0.5
 
-[node name="LivingExitGate" type="Node3D" parent="Rooms/VaultComplex" unique_id=274627133]
+[node name="LivingExitGate" type="Node3D" parent="Rooms/VaultComplex" unique_id=1704021856]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.65, 0, 4)
 script = ExtResource("14_bb704")
 expression = "plaque_loophole_ok_vault_hall and identity_living"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/VaultComplex/LivingExitGate" unique_id=1175055283]
+[node name="Locked" type="Node3D" parent="Rooms/VaultComplex/LivingExitGate" unique_id=857055890]
 
-[node name="SealedExit" type="StaticBody3D" parent="Rooms/VaultComplex/LivingExitGate/Locked" unique_id=20093748]
+[node name="SealedExit" type="StaticBody3D" parent="Rooms/VaultComplex/LivingExitGate/Locked" unique_id=1480920984]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/VaultComplex/LivingExitGate/Locked/SealedExit" unique_id=1638955126]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/VaultComplex/LivingExitGate/Locked/SealedExit" unique_id=473069533]
 material_override = SubResource("ShaderMaterial_tbmap")
 mesh = SubResource("BoxMesh_t0vsj")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/VaultComplex/LivingExitGate/Locked/SealedExit" unique_id=270417167]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/VaultComplex/LivingExitGate/Locked/SealedExit" unique_id=1905807147]
 shape = SubResource("BoxShape3D_0u6eq")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/VaultComplex/LivingExitGate" unique_id=1867319124]
+[node name="Unlocked" type="Node3D" parent="Rooms/VaultComplex/LivingExitGate" unique_id=1886207801]
 visible = false
 
-[node name="OpenExit" type="StaticBody3D" parent="Rooms/VaultComplex/LivingExitGate/Unlocked" unique_id=1349469785]
+[node name="OpenExit" type="StaticBody3D" parent="Rooms/VaultComplex/LivingExitGate/Unlocked" unique_id=918122277]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/VaultComplex/LivingExitGate/Unlocked/OpenExit" unique_id=337571294]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/VaultComplex/LivingExitGate/Unlocked/OpenExit" unique_id=330571038]
 material_override = SubResource("ShaderMaterial_fn55k")
 mesh = SubResource("BoxMesh_g2qm1")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/VaultComplex/LivingExitGate/Unlocked/OpenExit" unique_id=678488929]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/VaultComplex/LivingExitGate/Unlocked/OpenExit" unique_id=391825842]
 shape = SubResource("BoxShape3D_1reno")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/VaultComplex" unique_id=2093347581]
+[node name="RuleBadge" type="Node3D" parent="Rooms/VaultComplex" unique_id=905460259]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 6.2)
 script = ExtResource("15_eefwx")
 zone_id = "vault_complex"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=2098464566]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=949935975]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4.5)
 script = ExtResource("16_2fk75")

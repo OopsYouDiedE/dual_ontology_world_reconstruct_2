@@ -114,7 +114,8 @@ func _ensure_interactables() -> void:
 		fwd.verb_zh = "顺号挪动挤出 1 号密室"
 		fwd.verb_en = "Shift doorplates forward"
 		fwd.action_id = forward_action()
-		fwd.position = Vector3(-0.25, 1.05, 0.0)
+		fwd.position = Vector3(-0.52, 1.05, 0.0)
+		fwd.anchor_offset = Vector3(0.0, 0.25, 0.0)
 		fwd.dist_activatable = 2.4
 		add_child(fwd)
 
@@ -127,7 +128,8 @@ func _ensure_interactables() -> void:
 		rev.verb_zh = "归位合拢密室平账"
 		rev.verb_en = "Revert doorplates home"
 		rev.action_id = revert_action()
-		rev.position = Vector3(0.25, 1.05, 0.0)
+		rev.position = Vector3(0.52, 1.05, 0.0)
+		rev.anchor_offset = Vector3(0.0, 0.25, 0.0)
 		rev.dist_activatable = 2.4
 		add_child(rev)
 
@@ -150,7 +152,7 @@ func _rebuild_visuals() -> void:
 
 	var stand := MeshInstance3D.new()
 	var sm := BoxMesh.new()
-	sm.size = Vector3(0.95, 1.05, 0.28)
+	sm.size = Vector3(1.65, 1.05, 0.30)
 	stand.mesh = sm
 	stand.position = Vector3(0.0, 0.525, 0.0)
 	var smat := StandardMaterial3D.new()
@@ -158,6 +160,30 @@ func _rebuild_visuals() -> void:
 	smat.roughness = 0.65
 	stand.material_override = smat
 	_vis_root.add_child(stand)
+
+	# Distinct left (Shift n->n+1, amber) and right (Revert n+1->n, emerald) levers (>= 1.04m apart)
+	for cfg in [[-0.52, Color("e68c48")], [0.52, Color("48c98a")]]:
+		var ped := MeshInstance3D.new()
+		var pm := BoxMesh.new()
+		pm.size = Vector3(0.24, 0.10, 0.24)
+		ped.mesh = pm
+		ped.position = Vector3(float(cfg[0]), 1.10, 0.0)
+		var pmat := StandardMaterial3D.new()
+		pmat.albedo_color = Color("2b2420")
+		ped.material_override = pmat
+		_vis_root.add_child(ped)
+		var lev := MeshInstance3D.new()
+		var lm_bar := BoxMesh.new()
+		lm_bar.size = Vector3(0.08, 0.30, 0.08)
+		lev.mesh = lm_bar
+		lev.position = Vector3(float(cfg[0]), 1.28, 0.0)
+		var lmat := StandardMaterial3D.new()
+		lmat.albedo_color = cfg[1]
+		lmat.emission_enabled = true
+		lmat.emission = cfg[1]
+		lmat.emission_energy_multiplier = 1.1
+		lev.material_override = lmat
+		_vis_root.add_child(lev)
 
 	_lamp_mesh = MeshInstance3D.new()
 	var lm := SphereMesh.new()

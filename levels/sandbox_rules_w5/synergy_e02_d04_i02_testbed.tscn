@@ -375,21 +375,21 @@ size = Vector3(0.25, 0.2, 1.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_j6hbw"]
 size = Vector3(0.25, 0.2, 1.3)
 
-[node name="SynergyE02D04I02Testbed" type="Node3D" unique_id=594419720]
+[node name="SynergyE02D04I02Testbed" type="Node3D" unique_id=314128283]
 script = ExtResource("1_g35ls")
 template_id = "synergy_e02_d04_i02_testbed"
 room_label = "Grand Finale E-02 x D-04 x I-02"
 lot_size = 24
 
-[node name="Level" type="Node3D" parent="." unique_id=407914800]
+[node name="Level" type="Node3D" parent="." unique_id=523958645]
 script = ExtResource("2_7o7iu")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=215924271]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1657849900]
 environment = SubResource("Environment_yp1pn")
 
-[node name="Floors" type="Node3D" parent="." unique_id=196555438]
+[node name="Floors" type="Node3D" parent="." unique_id=279443039]
 
-[node name="Floor_outer_corridor" type="Node3D" parent="Floors" unique_id=1056747310]
+[node name="Floor_outer_corridor" type="Node3D" parent="Floors" unique_id=790261192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_80xjs")
 room_id = "outer_corridor"
@@ -398,7 +398,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_lp5pt")
 
-[node name="Floor_inner_sanctum" type="Node3D" parent="Floors" unique_id=984679810]
+[node name="Floor_inner_sanctum" type="Node3D" parent="Floors" unique_id=648041797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 4)
 script = ExtResource("3_80xjs")
 room_id = "inner_sanctum"
@@ -407,7 +407,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_bsa1h")
 
-[node name="Floor_finale_exit" type="Node3D" parent="Floors" unique_id=976592100]
+[node name="Floor_finale_exit" type="Node3D" parent="Floors" unique_id=43919544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 4)
 script = ExtResource("3_80xjs")
 room_id = "finale_exit"
@@ -416,29 +416,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_x78cj")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1271375632]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1334256029]
 
-[node name="Ceiling_outer_corridor" type="CSGBox3D" parent="Ceilings" unique_id=701461580]
+[node name="Ceiling_outer_corridor" type="CSGBox3D" parent="Ceilings" unique_id=531702827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.28, 4)
 use_collision = true
 size = Vector3(10, 0.16, 8)
 material = SubResource("ShaderMaterial_gmott")
 
-[node name="Ceiling_inner_sanctum" type="CSGBox3D" parent="Ceilings" unique_id=1313831123]
+[node name="Ceiling_inner_sanctum" type="CSGBox3D" parent="Ceilings" unique_id=1031308663]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 3.28, 4)
 use_collision = true
 size = Vector3(8, 0.16, 8)
 material = SubResource("ShaderMaterial_gmott")
 
-[node name="Ceiling_finale_exit" type="CSGBox3D" parent="Ceilings" unique_id=913455459]
+[node name="Ceiling_finale_exit" type="CSGBox3D" parent="Ceilings" unique_id=1309417763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 3.28, 4)
 use_collision = true
 size = Vector3(3, 0.16, 4)
 material = SubResource("ShaderMaterial_gmott")
 
-[node name="Walls" type="Node3D" parent="." unique_id=546746040]
+[node name="Walls" type="Node3D" parent="." unique_id=1055299206]
 
-[node name="N_All" type="Node3D" parent="Walls" unique_id=406181864]
+[node name="N_All" type="Node3D" parent="Walls" unique_id=1457604632]
 script = ExtResource("10_pw2kf")
 end_point = Vector3(18, 0, 0)
 wall_height = 3.2
@@ -446,7 +446,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_musp3")
 
-[node name="S_All" type="Node3D" parent="Walls" unique_id=1706151099]
+[node name="S_All" type="Node3D" parent="Walls" unique_id=962237791]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_pw2kf")
 end_point = Vector3(18, 0, 0)
@@ -455,7 +455,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_musp3")
 
-[node name="W_Outer" type="Node3D" parent="Walls" unique_id=1423877120]
+[node name="W_Outer" type="Node3D" parent="Walls" unique_id=1593287867]
 script = ExtResource("10_pw2kf")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -463,7 +463,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_musp3")
 
-[node name="Mid_Sanctum" type="Node3D" parent="Walls" unique_id=2023731142]
+[node name="Mid_Sanctum" type="Node3D" parent="Walls" unique_id=1481406830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_pw2kf")
 end_point = Vector3(0, 0, 8)
@@ -478,7 +478,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="E_Sanctum" type="Node3D" parent="Walls" unique_id=2102448613]
+[node name="E_Sanctum" type="Node3D" parent="Walls" unique_id=1681143899]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 0)
 script = ExtResource("10_pw2kf")
 end_point = Vector3(0, 0, 8)
@@ -493,7 +493,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_Exit" type="Node3D" parent="Walls" unique_id=523087780]
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=1359241155]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 2)
 script = ExtResource("10_pw2kf")
 end_point = Vector3(3, 0, 0)
@@ -502,7 +502,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_musp3")
 
-[node name="S_Exit" type="Node3D" parent="Walls" unique_id=603746396]
+[node name="S_Exit" type="Node3D" parent="Walls" unique_id=1693384901]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 6)
 script = ExtResource("10_pw2kf")
 end_point = Vector3(3, 0, 0)
@@ -511,7 +511,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_musp3")
 
-[node name="E_Exit" type="Node3D" parent="Walls" unique_id=375902608]
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=996008134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 2)
 script = ExtResource("10_pw2kf")
 end_point = Vector3(0, 0, 4)
@@ -520,39 +520,39 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_musp3")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1269816902]
+[node name="Shell" type="Node3D" parent="." unique_id=977191267]
 
-[node name="OuterLight" type="OmniLight3D" parent="Shell" unique_id=7479445]
+[node name="OuterLight" type="OmniLight3D" parent="Shell" unique_id=1761194782]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7, 4)
 light_color = Color(1, 0.8627451, 0.7058824, 1)
 light_energy = 1.6
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="SanctumLight" type="OmniLight3D" parent="Shell" unique_id=1822233137]
+[node name="SanctumLight" type="OmniLight3D" parent="Shell" unique_id=1488618131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.7, 4)
 light_color = Color(0.79607844, 0.72156864, 0.9490196, 1)
 light_energy = 1.6
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=1391705788]
+[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=409079269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 2.6, 4)
 light_color = Color(0.8784314, 0.83137256, 1, 1)
 light_energy = 1.6
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=858779761]
+[node name="Rooms" type="Node3D" parent="." unique_id=923234680]
 
-[node name="GrandFinaleHall" type="Node3D" parent="Rooms" unique_id=609852320]
+[node name="GrandFinaleHall" type="Node3D" parent="Rooms" unique_id=166093699]
 
-[node name="FinaleCoinJar" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1074686868]
+[node name="FinaleCoinJar" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=48681744]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 2)
 script = ExtResource("11_fbjjm")
 supply_id = "finale_coins"
 
-[node name="FinaleCountingDaemon" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1693420256]
+[node name="FinaleCountingDaemon" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=185188731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 4)
 script = ExtResource("12_lg4wb")
 daemon_id = "finale_counter"
@@ -560,7 +560,7 @@ move_speed = 2.4
 detect_radius = 9.0
 attract_radius = 10.0
 
-[node name="FinaleTelegraphDesk" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=864385384]
+[node name="FinaleTelegraphDesk" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=2039657335]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 1.5)
 script = ExtResource("13_t6hqu")
 desk_id = "finale_telegraph"
@@ -569,86 +569,86 @@ raw_syllables = PackedStringArray("KHA", "SOL", "VEX")
 paraphrase_decoys = PackedStringArray("OPEN", "SANCTUM", "NOW")
 command_fact_key = "tg_cmd_sanctum_open"
 
-[node name="SanctumInnerDoor" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1799051770]
+[node name="SanctumInnerDoor" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1192168782]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.85, 0, 4)
 script = ExtResource("14_77t3o")
 expression = "tg_cmd_sanctum_open"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor" unique_id=1063657696]
+[node name="Locked" type="Node3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor" unique_id=204834688]
 
-[node name="InnerSealed" type="StaticBody3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Locked" unique_id=1077584193]
+[node name="InnerSealed" type="StaticBody3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Locked" unique_id=2125156064]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Locked/InnerSealed" unique_id=1374237539]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Locked/InnerSealed" unique_id=1727002946]
 material_override = SubResource("ShaderMaterial_qucda")
 mesh = SubResource("BoxMesh_ete33")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Locked/InnerSealed" unique_id=1515104219]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Locked/InnerSealed" unique_id=584376069]
 shape = SubResource("BoxShape3D_dmuw2")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor" unique_id=76801737]
+[node name="Unlocked" type="Node3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor" unique_id=2021148947]
 visible = false
 
-[node name="InnerOpen" type="StaticBody3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Unlocked" unique_id=1659925438]
+[node name="InnerOpen" type="StaticBody3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Unlocked" unique_id=1310404377]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Unlocked/InnerOpen" unique_id=1183609748]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Unlocked/InnerOpen" unique_id=250620656]
 material_override = SubResource("ShaderMaterial_r1q8h")
 mesh = SubResource("BoxMesh_wy8lx")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Unlocked/InnerOpen" unique_id=1204781880]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/SanctumInnerDoor/Unlocked/InnerOpen" unique_id=2048085019]
 shape = SubResource("BoxShape3D_8bnmt")
 
-[node name="FinaleArcaneAltar" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1634463121]
+[node name="FinaleArcaneAltar" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1287038301]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 4)
 script = ExtResource("15_o0b02")
 altar_id = "finale_altar"
 
-[node name="FinaleTeaStation" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1708126107]
+[node name="FinaleTeaStation" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1898741895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 2)
 script = ExtResource("16_qa03v")
 station_id = "finale_tea"
 
-[node name="AscendedFinaleExit" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1146292559]
+[node name="AscendedFinaleExit" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1702658102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.65, 0, 4)
 script = ExtResource("14_77t3o")
 expression = "tg_cmd_sanctum_open and essence_ascended"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit" unique_id=1910365876]
+[node name="Locked" type="Node3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit" unique_id=1994247801]
 
-[node name="FinaleSealed" type="StaticBody3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Locked" unique_id=763506999]
+[node name="FinaleSealed" type="StaticBody3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Locked" unique_id=1864071600]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Locked/FinaleSealed" unique_id=958155289]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Locked/FinaleSealed" unique_id=422550374]
 material_override = SubResource("ShaderMaterial_rn51m")
 mesh = SubResource("BoxMesh_rgx5b")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Locked/FinaleSealed" unique_id=1455024616]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Locked/FinaleSealed" unique_id=1197322365]
 shape = SubResource("BoxShape3D_qn7b6")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit" unique_id=943886771]
+[node name="Unlocked" type="Node3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit" unique_id=751346371]
 visible = false
 
-[node name="FinaleOpen" type="StaticBody3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Unlocked" unique_id=2081418667]
+[node name="FinaleOpen" type="StaticBody3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Unlocked" unique_id=1293192906]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Unlocked/FinaleOpen" unique_id=1384988734]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Unlocked/FinaleOpen" unique_id=466858133]
 material_override = SubResource("ShaderMaterial_821bt")
 mesh = SubResource("BoxMesh_apexo")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Unlocked/FinaleOpen" unique_id=1232539316]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/GrandFinaleHall/AscendedFinaleExit/Unlocked/FinaleOpen" unique_id=1057315560]
 shape = SubResource("BoxShape3D_j6hbw")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1466313538]
+[node name="RuleBadge" type="Node3D" parent="Rooms/GrandFinaleHall" unique_id=1862648892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.2)
 script = ExtResource("17_jp815")
 zone_id = "grand_finale"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1805859969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1384458822]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2, 0, 4)
 script = ExtResource("18_4bcni")

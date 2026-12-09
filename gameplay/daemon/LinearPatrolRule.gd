@@ -181,6 +181,11 @@ func step(delta: float) -> void:
 				daemon_dirs[did] = move_dir
 
 		var next_pos := d.global_position + axis * (move_dir * d.patrol_speed * delta)
+		var standoff := maxf(0.5, d.min_player_distance)
+		var dist_now_p := Vector2(ppos.x - d.global_position.x, ppos.z - d.global_position.z).length()
+		var dist_next_p := Vector2(ppos.x - next_pos.x, ppos.z - next_pos.z).length()
+		if dist_next_p < standoff and dist_next_p < dist_now_p:
+			next_pos = d.global_position
 		var blocker := _find_blocking_screen(d, next_pos)
 		if blocker != null:
 			snagged_screen_id[did] = blocker.fact_id()

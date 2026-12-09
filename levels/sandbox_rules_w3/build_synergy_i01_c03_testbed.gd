@@ -99,7 +99,7 @@ func build() -> void:
 	var notary := Notary.new()
 	notary.desk_id = "vault_notary"
 	notary.cooldown_seconds = 0.5
-	kit.put(hall, notary, "VaultNotaryDesk", Vector3(14.0, 0.0, 2.2))
+	kit.put(hall, notary, "VaultNotaryDesk", Vector3(14.0, 0.0, 2.65))
 
 	var exit_gate := FactSw.new()
 	exit_gate.swap_unseen = false

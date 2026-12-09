@@ -86,7 +86,7 @@ func build() -> void:
 		Vector3(4.5, 0.0, 0.25), Vector3(4.5, 0.0, 4.0))
 	_add_bnd_and_bar(west, "circuit_hall", "drain_s", BndNode.BoundaryKind.FLOOR_DRAIN, PackedInt32Array([1, 0]),
 		Vector3(4.5, 0.0, 7.6), Vector3(4.5, 0.0, 4.0))
-	kit.enamel_sign(west, "WestSign", "HALL 1 · BREAK ALL 3 BOUNDARY CIRCUITS", Vector3(4.5, 2.55, 0.14), 0.0, Vector2(2.3, 0.24), "1d3d36", "d4fff4")
+	kit.enamel_sign(west, "WestSign", "HALL 1 · BREAK ALL 3 BOUNDARY CIRCUITS", Vector3(4.5, 2.55, 0.14), 0.0, Vector2(3.0, 0.26), "1d3d36", "d4fff4")
 
 	# ── 2. East Hall (FLUX_SUM target=0): 2 Valves [1, 0, -1] starting at +1, +1 ──
 	var bulk_e := BulkLock.new()
@@ -105,7 +105,7 @@ func build() -> void:
 		Vector3(13.0, 0.0, 0.3), Vector3(13.0, 0.0, 4.0))
 	_add_bnd_and_bar(east, "flux_hall", "valve_b", BndNode.BoundaryKind.THRESHOLD_SHUNT, PackedInt32Array([1, 0, -1]),
 		Vector3(13.0, 0.0, 7.6), Vector3(13.0, 0.0, 4.0))
-	kit.enamel_sign(east, "EastSign", "HALL 2 · BALANCE BOUNDARY FLUX SUM = 0", Vector3(13.0, 2.55, 0.14), 0.0, Vector2(2.3, 0.24), "1d3d36", "d4fff4")
+	kit.enamel_sign(east, "EastSign", "HALL 2 · FLUX SUM = 0 (SET ONE TO -1 OR BOTH TO 0)", Vector3(13.0, 2.55, 0.14), 0.0, Vector2(3.55, 0.26), "1d3d36", "d4fff4")
 
 	kit.rule_probe(west, "circuit_hall", Vector3(4.5, 0.0, 5.8))
 	kit.rule_probe(east, "flux_hall", Vector3(13.0, 0.0, 5.8))

@@ -210,7 +210,17 @@ size = Vector3(0.25, 2.1, 1.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_rj5lk"]
 size = Vector3(0.25, 2.1, 1.3)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2r53i"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2r53i"]
+albedo_color = Color(0.8784314, 0.69803923, 0.28235295, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.8784314, 0.69803923, 0.28235295, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_q0dgu"]
+size = Vector3(2.9, 0.03, 2.9)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vvl1g"]
 render_priority = 0
 shader = ExtResource("4_4avxl")
 shader_parameter/toon_on = true
@@ -225,9 +235,9 @@ shader_parameter/reach = null
 shader_parameter/shutter_open = null
 shader_parameter/cinder = null
 shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.28235295, 0.65882355, 0.47058824, 1)
+shader_parameter/pigment = Color(0.5411765, 0.38431373, 0.16470589, 1)
 shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.5
+shader_parameter/surface_roughness = 0.4
 shader_parameter/runner = 0.0
 shader_parameter/wood = 0.0
 shader_parameter/emission_gain = 0.0
@@ -246,13 +256,56 @@ shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="BoxMesh" id="BoxMesh_q0dgu"]
-size = Vector3(0.25, 0.2, 1.3)
+[sub_resource type="BoxMesh" id="BoxMesh_726nc"]
+size = Vector3(0.16, 2.4, 0.16)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vvl1g"]
-size = Vector3(0.25, 0.2, 1.3)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lqtrb"]
+render_priority = 0
+shader = ExtResource("4_4avxl")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.5411765, 0.38431373, 0.16470589, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.4
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_ikfwk")
+shader_parameter/normal_tex = ExtResource("9_ykmvx")
+shader_parameter/macro_tex = ExtResource("6_ol6wb")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_726nc"]
+[sub_resource type="BoxMesh" id="BoxMesh_qdbqy"]
+size = Vector3(0.16, 2.4, 0.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jxudk"]
+albedo_color = Color(0.23137255, 0.15686275, 0.078431375, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_1mo5v"]
+size = Vector3(3.35, 0.24, 0.018)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vxt5e"]
 render_priority = 0
 shader = ExtResource("4_4avxl")
 shader_parameter/toon_on = true
@@ -288,13 +341,13 @@ shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="BoxMesh" id="BoxMesh_lqtrb"]
-size = Vector3(1.3, 2.1, 0.25)
+[sub_resource type="BoxMesh" id="BoxMesh_0jdck"]
+size = Vector3(1.64, 2.34, 0.28)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_qdbqy"]
-size = Vector3(1.3, 2.1, 0.25)
+[sub_resource type="BoxShape3D" id="BoxShape3D_lprol"]
+size = Vector3(1.64, 2.34, 0.28)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jxudk"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pyh8h"]
 render_priority = 0
 shader = ExtResource("4_4avxl")
 shader_parameter/toon_on = true
@@ -330,27 +383,27 @@ shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="BoxMesh" id="BoxMesh_1mo5v"]
-size = Vector3(1.3, 0.2, 0.25)
+[sub_resource type="BoxMesh" id="BoxMesh_lms0k"]
+size = Vector3(1.5, 0.16, 0.26)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_vxt5e"]
-size = Vector3(1.3, 0.2, 0.25)
+[sub_resource type="BoxShape3D" id="BoxShape3D_akw74"]
+size = Vector3(1.5, 0.16, 0.26)
 
-[node name="SynergyP07S05Testbed" type="Node3D" unique_id=793475717]
+[node name="SynergyP07S05Testbed" type="Node3D" unique_id=915123334]
 script = ExtResource("1_hf1jl")
 template_id = "synergy_p07_s05_testbed"
 room_label = "Synergy P-07 x S-05 Frozen Liminal Escape"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=1034037266]
+[node name="Level" type="Node3D" parent="." unique_id=1291428238]
 script = ExtResource("2_jl3bi")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1129000396]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1153846612]
 environment = SubResource("Environment_egbtd")
 
-[node name="Floors" type="Node3D" parent="." unique_id=565531275]
+[node name="Floors" type="Node3D" parent="." unique_id=1490623225]
 
-[node name="Floor_frozen_hall" type="Node3D" parent="Floors" unique_id=886661885]
+[node name="Floor_frozen_hall" type="Node3D" parent="Floors" unique_id=494394162]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_v10uj")
 room_id = "frozen_hall"
@@ -359,7 +412,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_22esb")
 
-[node name="Floor_south_liminal" type="Node3D" parent="Floors" unique_id=328412089]
+[node name="Floor_south_liminal" type="Node3D" parent="Floors" unique_id=890601260]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 9.5)
 script = ExtResource("3_v10uj")
 room_id = "south_liminal"
@@ -368,23 +421,23 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_ehvip")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1780228874]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1839856438]
 
-[node name="Ceiling_frozen_hall" type="CSGBox3D" parent="Ceilings" unique_id=266987312]
+[node name="Ceiling_frozen_hall" type="CSGBox3D" parent="Ceilings" unique_id=345583463]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.28, 4)
 use_collision = true
 size = Vector3(10, 0.16, 8)
 material = SubResource("ShaderMaterial_gmiip")
 
-[node name="Ceiling_south_liminal" type="CSGBox3D" parent="Ceilings" unique_id=1760651054]
+[node name="Ceiling_south_liminal" type="CSGBox3D" parent="Ceilings" unique_id=95506125]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 3.28, 9.5)
 use_collision = true
 size = Vector3(4, 0.16, 3)
 material = SubResource("ShaderMaterial_gmiip")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1678318879]
+[node name="Walls" type="Node3D" parent="." unique_id=1689102216]
 
-[node name="N_Hall" type="Node3D" parent="Walls" unique_id=2034784889]
+[node name="N_Hall" type="Node3D" parent="Walls" unique_id=1620076154]
 script = ExtResource("10_s766u")
 end_point = Vector3(10, 0, 0)
 wall_height = 3.2
@@ -392,7 +445,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ih3hb")
 
-[node name="W_Hall" type="Node3D" parent="Walls" unique_id=233758788]
+[node name="W_Hall" type="Node3D" parent="Walls" unique_id=568537281]
 script = ExtResource("10_s766u")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -400,7 +453,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ih3hb")
 
-[node name="E_Hall" type="Node3D" parent="Walls" unique_id=70956843]
+[node name="E_Hall" type="Node3D" parent="Walls" unique_id=1541940319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_s766u")
 end_point = Vector3(0, 0, 8)
@@ -409,7 +462,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ih3hb")
 
-[node name="S_Hall" type="Node3D" parent="Walls" unique_id=12472689]
+[node name="S_Hall" type="Node3D" parent="Walls" unique_id=1119832544]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_s766u")
 end_point = Vector3(10, 0, 0)
@@ -424,7 +477,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="W_Esc" type="Node3D" parent="Walls" unique_id=1374066938]
+[node name="W_Esc" type="Node3D" parent="Walls" unique_id=1716667257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 8)
 script = ExtResource("10_s766u")
 end_point = Vector3(0, 0, 3)
@@ -433,7 +486,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ih3hb")
 
-[node name="E_Esc" type="Node3D" parent="Walls" unique_id=881116896]
+[node name="E_Esc" type="Node3D" parent="Walls" unique_id=1669513364]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, 8)
 script = ExtResource("10_s766u")
 end_point = Vector3(0, 0, 3)
@@ -442,7 +495,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ih3hb")
 
-[node name="S_Esc" type="Node3D" parent="Walls" unique_id=550095315]
+[node name="S_Esc" type="Node3D" parent="Walls" unique_id=1748188898]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 11)
 script = ExtResource("10_s766u")
 wall_height = 3.2
@@ -450,34 +503,34 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_ih3hb")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1515696545]
+[node name="Shell" type="Node3D" parent="." unique_id=2065473940]
 
-[node name="HallLight" type="OmniLight3D" parent="Shell" unique_id=341946251]
+[node name="HallLight" type="OmniLight3D" parent="Shell" unique_id=1532638152]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7, 4)
 light_color = Color(0.56078434, 0.84705883, 1, 1)
 light_energy = 1.6
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="EscapeLight" type="OmniLight3D" parent="Shell" unique_id=650641672]
+[node name="EscapeLight" type="OmniLight3D" parent="Shell" unique_id=1699613121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 2.6, 9.5)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=113519693]
+[node name="Rooms" type="Node3D" parent="." unique_id=2055103204]
 
-[node name="FrozenLiminalHall" type="Node3D" parent="Rooms" unique_id=207410920]
+[node name="FrozenLiminalHall" type="Node3D" parent="Rooms" unique_id=387702057]
 
-[node name="FrozenHallZone" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=1958111610]
+[node name="FrozenHallZone" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=1394428855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 2.8)
 script = ExtResource("11_s3kmn")
 zone_id = "frozen_hall"
 box_size = Vector3(8.5, 3.2, 5.2)
 nucleate_point_offset = Vector3(-4, 0.9, 2.8)
 
-[node name="FrozenHallExit" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=1957697201]
+[node name="FrozenHallExit" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=1458049219]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 0, 4)
 script = ExtResource("12_msc3x")
 expression = "not supercooled_frozen_frozen_hall"
@@ -485,75 +538,100 @@ variant_names = PackedStringArray("IceSealed", "Open")
 index = 1
 swap_unseen = false
 
-[node name="IceSealed" type="Node3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit" unique_id=1182270212]
+[node name="IceSealed" type="Node3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit" unique_id=1954110174]
 visible = false
 
-[node name="IceWall" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/IceSealed" unique_id=1917813293]
+[node name="IceWall" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/IceSealed" unique_id=1162825154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/IceSealed/IceWall" unique_id=1132386716]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/IceSealed/IceWall" unique_id=224548928]
 material_override = SubResource("ShaderMaterial_5le58")
 mesh = SubResource("BoxMesh_0ebue")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/IceSealed/IceWall" unique_id=1002707068]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/IceSealed/IceWall" unique_id=229864143]
 shape = SubResource("BoxShape3D_rj5lk")
 
-[node name="Open" type="Node3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit" unique_id=626874336]
+[node name="Open" type="Node3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit" unique_id=1448360919]
 
-[node name="OpenSill" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/Open" unique_id=877016969]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/Open/OpenSill" unique_id=227656442]
-material_override = SubResource("ShaderMaterial_2r53i")
-mesh = SubResource("BoxMesh_q0dgu")
-
-[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/FrozenHallExit/Open/OpenSill" unique_id=1861985530]
-shape = SubResource("BoxShape3D_vvl1g")
-
-[node name="IceRevolvingDoor" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=1462897214]
+[node name="IceRevolvingDoor" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=2067505355]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 6.2)
 script = ExtResource("13_lmqn8")
 transit_id = "ice_revolver"
 dwell_thresholds = PackedFloat32Array(2.5, 5.5)
 
-[node name="LiminalEscapeGate" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=711335951]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 7.65)
+[node name="BrassTriggerMat" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/IceRevolvingDoor" unique_id=83299568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+material_override = SubResource("StandardMaterial3D_2r53i")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_q0dgu")
+
+[node name="LeftBrassPillar" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/IceRevolvingDoor" unique_id=819787702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.2, 0)
+material_override = SubResource("ShaderMaterial_vvl1g")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_726nc")
+
+[node name="RightBrassPillar" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/IceRevolvingDoor" unique_id=271385869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.2, 0)
+material_override = SubResource("ShaderMaterial_lqtrb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qdbqy")
+
+[node name="RevolvingSign" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=550291774]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.5, 2.68, 7.86)
+
+[node name="Plate" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/RevolvingSign" unique_id=1970708630]
+material_override = SubResource("StandardMaterial3D_jxudk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1mo5v")
+
+[node name="Text" type="Label3D" parent="Rooms/FrozenLiminalHall/RevolvingSign" unique_id=316811857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
+pixel_size = 0.001575
+shaded = true
+modulate = Color(1, 0.89411765, 0.6039216, 1)
+text = "REVOLVING TRANSIT · DWELL 2.5s TO UNLOCK ESCAPE"
+font_size = 64
+outline_size = 0
+
+[node name="LiminalEscapeGate" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=616671274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 7.95)
 script = ExtResource("12_msc3x")
 expression = "transit_layer_ice_revolver == 1"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate" unique_id=1064071438]
+[node name="Locked" type="Node3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate" unique_id=422097892]
 
-[node name="SealedLiminal" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Locked" unique_id=2085921880]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+[node name="SealedLiminal" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Locked" unique_id=998367739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Locked/SealedLiminal" unique_id=492763886]
-material_override = SubResource("ShaderMaterial_726nc")
-mesh = SubResource("BoxMesh_lqtrb")
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Locked/SealedLiminal" unique_id=2106626404]
+material_override = SubResource("ShaderMaterial_vxt5e")
+mesh = SubResource("BoxMesh_0jdck")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Locked/SealedLiminal" unique_id=1012081589]
-shape = SubResource("BoxShape3D_qdbqy")
+[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Locked/SealedLiminal" unique_id=711610745]
+shape = SubResource("BoxShape3D_lprol")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate" unique_id=1188560487]
+[node name="Unlocked" type="Node3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate" unique_id=1118075882]
 visible = false
 
-[node name="OpenLiminal" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Unlocked" unique_id=552116453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+[node name="OpenLiminal" type="StaticBody3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Unlocked" unique_id=174832718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Unlocked/OpenLiminal" unique_id=1067862441]
-material_override = SubResource("ShaderMaterial_jxudk")
-mesh = SubResource("BoxMesh_1mo5v")
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Unlocked/OpenLiminal" unique_id=445939757]
+material_override = SubResource("ShaderMaterial_pyh8h")
+mesh = SubResource("BoxMesh_lms0k")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Unlocked/OpenLiminal" unique_id=1172210110]
-shape = SubResource("BoxShape3D_vxt5e")
+[node name="Shape" type="CollisionShape3D" parent="Rooms/FrozenLiminalHall/LiminalEscapeGate/Unlocked/OpenLiminal" unique_id=1711270073]
+shape = SubResource("BoxShape3D_akw74")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=446417977]
+[node name="RuleBadge" type="Node3D" parent="Rooms/FrozenLiminalHall" unique_id=346828188]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6.5)
 script = ExtResource("14_0tkb4")
 zone_id = "frozen_liminal"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1687333599]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=300639462]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 6.2)
 script = ExtResource("15_dvq1t")

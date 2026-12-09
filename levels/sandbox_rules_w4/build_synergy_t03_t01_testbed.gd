@@ -107,7 +107,7 @@ func build() -> void:
 	stairs.index = 0
 	kit.put(hall, stairs, "TidalStairsDoor", Vector3(5.85, 0.0, 4.0))
 	var st_sub := kit.put(stairs, Node3D.new(), "Submerged") as Node3D
-	kit.solid_box(st_sub, "SubmergedRock", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("3b445e", 0.65))
+	kit.solid_box(st_sub, "SubmergedRock", Vector3(0.34, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("3b445e", 0.65))
 	var st_open := kit.put(stairs, Node3D.new(), "StairsOpen") as Node3D
 	kit.solid_box(st_open, "OpenStairs", Vector3(0.25, 0.2, 1.3), Vector3(0.0, 0.1, 0.0), Kit.finish("f0d478", 0.5))
 

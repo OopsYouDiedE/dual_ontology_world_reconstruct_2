@@ -114,8 +114,10 @@ func _ensure_interactable() -> void:
 	it.verb_zh = "展开 / 收拢（扶起）"
 	it.verb_en = "Deploy / Fold screen"
 	it.action_id = toggle_action()
-	it.position = Vector3(0.0, 0.9, 0.0)
-	it.dist_activatable = 2.6
+	it.position = Vector3(0.0, 0.95, 0.0)
+	it.dist_selected = 2.4
+	it.dist_activatable = 3.2
+	it.dist_potential = 4.5
 	add_child(it)
 
 func _sync_interactable() -> void:
@@ -160,6 +162,9 @@ func _sync_visuals() -> void:
 		_panel_mesh.rotation = Vector3(0.0, PI * 0.45, 0.0)
 		mat.albedo_color = Color("544234")
 	_panel_mesh.material_override = mat
+	var it := get_node_or_null("ToggleInteractable") as Node3D
+	if it != null:
+		it.position = Vector3(_panel_mesh.position.x, 0.95, _panel_mesh.position.z * 0.5)
 
 func _redraw() -> void:
 	if not is_inside_tree():

@@ -148,7 +148,8 @@ func _make_sign_interactable(node_name: String, mode: String, title_zh: String, 
 	it.verb_en = "Sign ledger"
 	it.action_id = action_for(mode)
 	it.position = pos
-	it.dist_activatable = 2.4
+	it.anchor_offset = Vector3(0.0, 0.14, 0.0)
+	it.dist_activatable = 2.6
 	add_child(it)
 
 func _sync_interactables() -> void:

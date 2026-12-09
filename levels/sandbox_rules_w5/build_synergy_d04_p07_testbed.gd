@@ -111,7 +111,7 @@ func build() -> void:
 	kit.rule_probe(hall, "freeze_trap", Vector3(2.0, 0.0, 6.2))
 
 	var player := Player.new()
-	kit.put(scene, player, "Player", Vector3(2.0, 0.0, 4.0))
+	kit.put(scene, player, "Player", Vector3(2.0, 0.0, 4.0), -PI * 0.5)
 	Kit.finalize_variants(scene)
 
 	var packed := PackedScene.new()

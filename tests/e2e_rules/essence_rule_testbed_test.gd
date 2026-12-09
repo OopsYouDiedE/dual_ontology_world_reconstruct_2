@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for E-02 (EssenceAssimilationRule) single-mechanic testbed, audit() negative
 ## checks, save_state/load_state persistence, and E-02 × D-04 × I-02 grand finale synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/essence_rule_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/essence_rule_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w5/essence_rule_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/synergy_e02_d04_i02_testbed.tscn"

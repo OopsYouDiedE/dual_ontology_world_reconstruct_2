@@ -251,6 +251,7 @@ func _ensure_interactables() -> void:
 		it.verb_en = "Trace wainscot"
 		it.action_id = start_action_id()
 		it.position = points[0] + Vector3(0.0, 0.95, 0.0)
+		it.anchor_offset = Vector3(0.0, 0.25, 0.0)
 		it.dist_activatable = maxf(2.0, start_zone_radius + 0.6)
 		add_child(it)
 
@@ -266,6 +267,7 @@ func _ensure_interactables() -> void:
 			bit.action_id = bridge_action_id()
 			var mid := (points[bridge_segment_index] + points[bridge_segment_index + 1]) * 0.5
 			bit.position = mid + Vector3(0.0, 0.95, 0.0)
+			bit.anchor_offset = Vector3(0.0, 0.25, 0.0)
 			bit.dist_activatable = 2.4
 			add_child(bit)
 

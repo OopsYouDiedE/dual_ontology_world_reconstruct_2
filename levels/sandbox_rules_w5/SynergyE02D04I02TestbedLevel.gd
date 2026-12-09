@@ -14,6 +14,7 @@ var d04_rule: CountingDaemonRule
 var i02_rule: TelegraphRule
 var _readout: Label
 var _readout_on := false
+var _exit_toasted := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -42,6 +43,9 @@ func _setup() -> void:
 	root = content_root() as Node3D
 	runtime.interactions.add_scan_root(root)
 	player = root.get_node("Player") as ShoulderPlayer3D
+	if is_instance_valid(player):
+		player.rotation.y = 0.0
+		player.spawn_at(player.global_position, -PI * 0.5)
 	_readout = Label.new()
 	_readout.name = "RuleReadout"
 	_readout.position = Vector2(18, 72)
@@ -86,6 +90,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_toasted and is_instance_valid(player) and player.global_position.x >= 18.0:
+		_exit_toasted = true
+		runtime.toast(R18n.pick("★ 终局通关！E-02 × D-04 × I-02 三规则终局试炼完成！", "★ FINALE CLEARED! E-02 × D-04 × I-02 Tri-Rule Finale Complete!"), 5.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

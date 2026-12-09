@@ -85,19 +85,26 @@ func build() -> void:
 	zone.start_checked_in = true
 	kit.put(inn, zone, "HarborInnZone", Vector3(3.0, 0.0, 4.0))
 
+	kit.furniture(inn, "KeySideTable", "pedestal_desk", Vector3(3.0, 0.0, 5.5), 0.0, {"width": 0.9, "depth": 0.6, "height": 0.78})
 	var key := RKey.new()
 	key.hotel_id = "harbor_inn"
 	key.key_id = "room_101"
-	kit.put(inn, key, "Room101Key", Vector3(3.0, 0.9, 5.5))
+	kit.put(inn, key, "Room101Key", Vector3(3.0, 0.80, 5.5))
+	kit.mesh_box(key, "KeyMesh", Vector3(0.26, 0.05, 0.12), Vector3(0.0, 0.03, 0.0), Kit.flat("ffd24a", 1.5), false)
 
+	kit.furniture(inn, "FrontDeskCounter", "pedestal_desk", Vector3(7.45, 0.0, 2.0), PI, {"width": 2.2, "depth": 0.75, "height": 0.80})
 	var desk := Desk.new()
 	desk.hotel_id = "harbor_inn"
-	kit.put(inn, desk, "HarborFrontDesk", Vector3(7.0, 0.0, 2.0))
+	kit.put(inn, desk, "HarborFrontDesk", Vector3(7.0, 0.81, 2.0))
+	kit.mesh_box(desk, "CopperTray", Vector3(0.42, 0.04, 0.30), Vector3(0.0, 0.02, 0.0), Kit.flat("c87632", 0.35), false)
+	kit.mesh_box(desk, "TrayIndicator", Vector3(0.12, 0.05, 0.12), Vector3(0.0, 0.05, -0.14), Kit.flat("e8a849", 1.2), false)
 
 	var bell := Bell.new()
 	bell.hotel_id = "harbor_inn"
 	bell.ring_cooldown = 0.0
-	kit.put(inn, bell, "HarborCheckoutBell", Vector3(7.9, 0.95, 2.0))
+	kit.put(inn, bell, "HarborCheckoutBell", Vector3(7.9, 0.81, 2.0))
+	kit.mesh_box(bell, "BellBase", Vector3(0.18, 0.04, 0.18), Vector3(0.0, 0.02, 0.0), Kit.flat("5c4224"), false)
+	kit.mesh_box(bell, "BellDome", Vector3(0.14, 0.10, 0.14), Vector3(0.0, 0.09, 0.0), Kit.flat("f5c542", 1.0), false)
 
 	# I-01 GuestLedger & NotaryReissueDesk
 	var ledger := Ledger.new()
@@ -113,17 +120,18 @@ func build() -> void:
 	notary.cooldown_seconds = 0.5
 	kit.put(inn, notary, "InnNotaryDesk", Vector3(-2.0, 0.0, 4.0))
 
-	# Ghost passage to Notary Vault
+	# Ghost passage to Notary Vault (latches open once unlocked so reissuing living status never traps player!)
 	var ghost_gate := FactSw.new()
 	ghost_gate.swap_unseen = false
+	ghost_gate.latch = true
 	ghost_gate.expression = "identity_voided"
 	ghost_gate.variant_names = PackedStringArray(["Locked", "Unlocked"])
 	ghost_gate.index = 0
-	kit.put(inn, ghost_gate, "GhostNotaryGate", Vector3(0.35, 0.0, 4.0))
+	kit.put(inn, ghost_gate, "GhostNotaryGate", Vector3(0.0, 0.0, 4.0))
 	var gg_lock := kit.put(ghost_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(gg_lock, "SealedGhostGate", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("3a3a4a", 0.6))
+	kit.solid_box(gg_lock, "SealedGhostGate", Vector3(0.32, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("3a3a4a", 0.6))
 	var gg_open := kit.put(ghost_gate, Node3D.new(), "Unlocked") as Node3D
-	kit.solid_box(gg_open, "OpenGhostGate", Vector3(0.25, 0.25, 1.3), Vector3(0.0, 0.125, 0.0), Kit.finish("5c7ec4", 0.5))
+	kit.solid_box(gg_open, "OpenGhostGate", Vector3(0.28, 0.16, 1.5), Vector3(0.0, 0.08, 0.0), Kit.finish("5c7ec4", 0.5))
 
 	# East Inn Exit: opens only when C-01 checkout complete AND identity_living == true
 	var exit_gate := FactSw.new()
@@ -131,11 +139,11 @@ func build() -> void:
 	exit_gate.expression = "not checkout_pending and identity_living"
 	exit_gate.variant_names = PackedStringArray(["Locked", "Unlocked"])
 	exit_gate.index = 0
-	kit.put(inn, exit_gate, "InnExitGate", Vector3(9.65, 0.0, 4.0))
+	kit.put(inn, exit_gate, "InnExitGate", Vector3(10.0, 0.0, 4.0))
 	var eg_lock := kit.put(exit_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(eg_lock, "SealedExitGate", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("5c4234", 0.6))
+	kit.solid_box(eg_lock, "SealedExitGate", Vector3(0.32, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("5c4234", 0.6))
 	var eg_open := kit.put(exit_gate, Node3D.new(), "Unlocked") as Node3D
-	kit.solid_box(eg_open, "OpenExitGate", Vector3(0.25, 0.25, 1.3), Vector3(0.0, 0.125, 0.0), Kit.finish("48a878", 0.5))
+	kit.solid_box(eg_open, "OpenExitGate", Vector3(0.28, 0.16, 1.5), Vector3(0.0, 0.08, 0.0), Kit.finish("48a878", 0.5))
 
 	kit.rule_probe(inn, "harbor_inn", Vector3(5.0, 0.0, 6.4))
 

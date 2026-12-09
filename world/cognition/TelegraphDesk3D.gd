@@ -137,9 +137,9 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _ensure_interactables() -> void:
 	var raw_label := "-".join(raw_syllables)
 	var para_label := "-".join(paraphrase_decoys)
-	_make_interactable("SendRawInteractable", "i02_raw_" + fact_id(), "逐音节照抄：" + raw_label, "Send Raw: " + raw_label, "按原始音节发报", "Transmit raw", send_raw_action(), Vector3(-0.32, 0.96, 0.14))
+	_make_interactable("SendRawInteractable", "i02_raw_" + fact_id(), "逐音节照抄：" + raw_label, "Send Raw: " + raw_label, "按原始音节发报", "Transmit raw", send_raw_action(), Vector3(-0.70, 0.96, 0.14))
 	_make_interactable("SendParaphraseInteractable", "i02_para_" + fact_id(), "白话意译：" + para_label, "Paraphrase: " + para_label, "按释义发报", "Transmit paraphrase", send_paraphrase_action(), Vector3(0.0, 0.96, 0.14))
-	_make_interactable("AbortLeverInteractable", "i02_abort_" + fact_id(), "急停断电闸", "Emergency Cut-Off", "拉闸停发", "Pull cut-off", abort_action(), Vector3(0.36, 0.96, 0.14))
+	_make_interactable("AbortLeverInteractable", "i02_abort_" + fact_id(), "急停断电闸", "Emergency Cut-Off", "拉闸停发", "Pull cut-off", abort_action(), Vector3(0.70, 0.96, 0.14))
 
 func _make_interactable(node_name: String, iid: String, t_zh: String, t_en: String, v_zh: String, v_en: String, act: String, pos: Vector3) -> void:
 	if get_node_or_null(node_name) != null:
@@ -153,6 +153,7 @@ func _make_interactable(node_name: String, iid: String, t_zh: String, t_en: Stri
 	it.verb_en = v_en
 	it.action_id = act
 	it.position = pos
+	it.anchor_offset = Vector3(0.0, 0.18, 0.0)
 	it.dist_activatable = 2.4
 	add_child(it)
 
@@ -177,7 +178,7 @@ func _rebuild_visuals() -> void:
 
 	var desk := MeshInstance3D.new()
 	var dm := BoxMesh.new()
-	dm.size = Vector3(1.2, 0.88, 0.7)
+	dm.size = Vector3(1.90, 0.88, 0.72)
 	desk.mesh = dm
 	desk.position = Vector3(0.0, 0.44, 0.0)
 	var dmat := StandardMaterial3D.new()
@@ -186,24 +187,31 @@ func _rebuild_visuals() -> void:
 	desk.material_override = dmat
 	_vis_root.add_child(desk)
 
-	var keyer := MeshInstance3D.new()
-	var km := BoxMesh.new()
-	km.size = Vector3(0.55, 0.14, 0.34)
-	keyer.mesh = km
-	keyer.position = Vector3(-0.1, 0.95, 0.0)
-	var kmat := StandardMaterial3D.new()
-	kmat.albedo_color = COLOR_BRASS
-	kmat.metallic = 0.8
-	kmat.roughness = 0.3
-	keyer.material_override = kmat
-	_vis_root.add_child(keyer)
+	# Three color-coded keycaps / cut-off lever spaced 0.70m apart
+	for cfg in [
+		[-0.70, Vector3(0.24, 0.12, 0.24), Color("48c98a"), 0.94],
+		[0.0,   Vector3(0.24, 0.12, 0.24), Color("f0a836"), 0.94],
+		[0.70,  Vector3(0.14, 0.28, 0.14), Color("ef3b3b"), 1.02],
+	]:
+		var cap := MeshInstance3D.new()
+		var cm := BoxMesh.new()
+		cm.size = cfg[1]
+		cap.mesh = cm
+		cap.position = Vector3(float(cfg[0]), float(cfg[3]), 0.10)
+		var cmat := StandardMaterial3D.new()
+		cmat.albedo_color = cfg[2]
+		cmat.emission_enabled = true
+		cmat.emission = cfg[2]
+		cmat.emission_energy_multiplier = 1.0
+		cap.material_override = cmat
+		_vis_root.add_child(cap)
 
 	_lamp_mesh = MeshInstance3D.new()
 	var lm := SphereMesh.new()
-	lm.radius = 0.08
-	lm.height = 0.16
+	lm.radius = 0.09
+	lm.height = 0.18
 	_lamp_mesh.mesh = lm
-	_lamp_mesh.position = Vector3(0.36, 1.04, -0.1)
+	_lamp_mesh.position = Vector3(0.0, 1.06, -0.18)
 	_vis_root.add_child(_lamp_mesh)
 	_sync_visuals()
 

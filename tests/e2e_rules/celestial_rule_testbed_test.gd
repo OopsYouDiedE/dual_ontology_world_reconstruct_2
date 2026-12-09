@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for T-03 (CelestialTideRule) single-mechanic testbed, audit() negative
 ## checks, and T-03 × T-01 celestial pendulum synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/celestial_rule_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/celestial_rule_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w4/celestial_rule_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/synergy_t03_t01_testbed.tscn"

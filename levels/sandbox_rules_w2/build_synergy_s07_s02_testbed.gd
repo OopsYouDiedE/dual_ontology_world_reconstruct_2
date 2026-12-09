@@ -90,6 +90,7 @@ func build() -> void:
 	bn_sealed.states = PackedInt32Array([1])
 	bn_sealed.state_index = 0
 	bn_sealed.interact_radius = 1.6
+	bn_sealed.auto_interactable = false
 	kit.put(north_sec.Sealed, bn_sealed, "NorthBreakerSealed")
 
 	var bn_cut := BndNode.new()
@@ -99,8 +100,10 @@ func build() -> void:
 	bn_cut.states = PackedInt32Array([0])
 	bn_cut.state_index = 0
 	bn_cut.interact_radius = 1.6
+	bn_cut.auto_interactable = false
 	kit.put(north_sec.Cut, bn_cut, "NorthBreakerCut")
 	kit.quantum(north_sec.sector, Quantum.Lifecycle.CYCLIC_ORDER, {"cycle": 2.5, "zone": "sanctum"})
+	kit.enamel_sign(sanctum, "NorthBreakerSign", "QUANTUM BREAKER · LOOK AWAY TO FLIP (NO [E])", Vector3(5.0, 2.55, 0.14), 0.0, Vector2(3.35, 0.24), "1d3d36", "d4fff4")
 
 	# West SwitchLamp3D + QuantumAnchor3D targeting north_breaker
 	var anchor_lamp: Node3D = kit.switch_lamp(sanctum, "breaker_anchor_lamp", Vector3(0.24, 2.0, 3.0), ["北闸锚定灯", "North breaker anchor"], {
@@ -108,7 +111,10 @@ func build() -> void:
 		"bulb": 0.06, "shade": Vector3(0.16, 0.10, 0.16), "shade_y": 0.06,
 	})
 	(anchor_lamp.get_node("Switch") as Node3D).position = Vector3(0.05, -0.85, 0.0)
+	kit.mesh_box(anchor_lamp, "SwitchBox", Vector3(0.14, 0.34, 0.24), Vector3(-0.08, -0.85, 0.0), Kit.finish("323b45", 0.5))
+	kit.mesh_box(anchor_lamp, "SwitchLever", Vector3(0.12, 0.05, 0.12), Vector3(0.03, -0.85, 0.0), Kit.flat("e8c468", 0.9), false)
 	kit.anchor(sanctum, "north_breaker_hold", Vector3(0.20, 2.35, 2.2), Anchor.Mode.LIGHT_CIRCUIT, [north_sec.sector], {"lamp": anchor_lamp})
+	kit.enamel_sign(sanctum, "AnchorSwitchSign", "NORTH BREAKER ANCHOR", Vector3(0.14, 2.55, 3.0), PI * 0.5, Vector2(2.1, 0.24), "19384a", "a8e8ff")
 
 	# ── South Drain BoundaryNode3D + Central BulkLock3D + Busbars ──
 	var bn_s := BndNode.new()

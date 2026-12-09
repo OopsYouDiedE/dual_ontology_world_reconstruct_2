@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for I-01 (RegistryNameRule) single-mechanic testbed, audit() negative
 ## checks, and I-01 × C-01 synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/registry_rule_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/registry_rule_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w3/registry_rule_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/synergy_i01_c01_testbed.tscn"

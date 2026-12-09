@@ -252,21 +252,21 @@ size = Vector3(0.4, 0.4, 1.4)
 [sub_resource type="BoxShape3D" id="BoxShape3D_q8a43"]
 size = Vector3(0.4, 0.4, 1.4)
 
-[node name="WainscotRuleTestbed" type="Node3D" unique_id=959844227]
+[node name="WainscotRuleTestbed" type="Node3D" unique_id=40757578]
 script = ExtResource("1_8fru1")
 template_id = "wainscot_rule_testbed"
 room_label = "C-02 Auspicious Wainscot Chain"
 lot_size = 18
 
-[node name="Level" type="Node3D" parent="." unique_id=360665775]
+[node name="Level" type="Node3D" parent="." unique_id=522142177]
 script = ExtResource("2_ykeaj")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=220061707]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=754832554]
 environment = SubResource("Environment_37ig8")
 
-[node name="Floors" type="Node3D" parent="." unique_id=1512608896]
+[node name="Floors" type="Node3D" parent="." unique_id=640657840]
 
-[node name="Floor_tea_room" type="Node3D" parent="Floors" unique_id=512774871]
+[node name="Floor_tea_room" type="Node3D" parent="Floors" unique_id=675210375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
 script = ExtResource("3_828qu")
 room_id = "tea_room"
@@ -275,7 +275,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_mue4l")
 
-[node name="Floor_sealed_study" type="Node3D" parent="Floors" unique_id=779286651]
+[node name="Floor_sealed_study" type="Node3D" parent="Floors" unique_id=361024053]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 4)
 script = ExtResource("3_828qu")
 room_id = "sealed_study"
@@ -284,23 +284,23 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_hif6m")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=2135161625]
+[node name="Ceilings" type="Node3D" parent="." unique_id=187957293]
 
-[node name="Ceiling_tea_room" type="CSGBox3D" parent="Ceilings" unique_id=765372478]
+[node name="Ceiling_tea_room" type="CSGBox3D" parent="Ceilings" unique_id=591106190]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.28, 4)
 use_collision = true
 size = Vector3(6, 0.16, 8)
 material = SubResource("ShaderMaterial_bttv4")
 
-[node name="Ceiling_sealed_study" type="CSGBox3D" parent="Ceilings" unique_id=806160621]
+[node name="Ceiling_sealed_study" type="CSGBox3D" parent="Ceilings" unique_id=1495321979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.28, 4)
 use_collision = true
 size = Vector3(7, 0.16, 8)
 material = SubResource("ShaderMaterial_bttv4")
 
-[node name="Walls" type="Node3D" parent="." unique_id=277391641]
+[node name="Walls" type="Node3D" parent="." unique_id=1289341618]
 
-[node name="N_All" type="Node3D" parent="Walls" unique_id=235576502]
+[node name="N_All" type="Node3D" parent="Walls" unique_id=1484213084]
 script = ExtResource("10_oahf5")
 end_point = Vector3(13, 0, 0)
 wall_height = 3.2
@@ -308,7 +308,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_r8alq")
 
-[node name="S_All" type="Node3D" parent="Walls" unique_id=1398796435]
+[node name="S_All" type="Node3D" parent="Walls" unique_id=1969467570]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_oahf5")
 end_point = Vector3(13, 0, 0)
@@ -317,7 +317,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_r8alq")
 
-[node name="W_Tea" type="Node3D" parent="Walls" unique_id=1675230991]
+[node name="W_Tea" type="Node3D" parent="Walls" unique_id=1634507195]
 script = ExtResource("10_oahf5")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -325,7 +325,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_r8alq")
 
-[node name="E_Study" type="Node3D" parent="Walls" unique_id=1548996523]
+[node name="E_Study" type="Node3D" parent="Walls" unique_id=1753936014]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
 script = ExtResource("10_oahf5")
 end_point = Vector3(0, 0, 8)
@@ -334,7 +334,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_r8alq")
 
-[node name="Mid_Partition" type="Node3D" parent="Walls" unique_id=1480709358]
+[node name="Mid_Partition" type="Node3D" parent="Walls" unique_id=1807796647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 script = ExtResource("10_oahf5")
 end_point = Vector3(0, 0, 8)
@@ -354,79 +354,79 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="Shell" type="Node3D" parent="." unique_id=1136710610]
+[node name="Shell" type="Node3D" parent="." unique_id=1285052420]
 
-[node name="TeaRoomLight" type="OmniLight3D" parent="Shell" unique_id=1439227106]
+[node name="TeaRoomLight" type="OmniLight3D" parent="Shell" unique_id=541298946]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7, 4)
 light_color = Color(1, 0.92156863, 0.76862746, 1)
 light_energy = 1.7
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="StudyMistLight" type="OmniLight3D" parent="Shell" unique_id=1896498536]
+[node name="StudyMistLight" type="OmniLight3D" parent="Shell" unique_id=1184611574]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.7, 4)
 light_color = Color(0.72156864, 0.5019608, 0.9098039, 1)
 light_energy = 1.4
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=2054452901]
+[node name="Rooms" type="Node3D" parent="." unique_id=1461647051]
 
-[node name="WainscotHall" type="Node3D" parent="Rooms" unique_id=632305918]
+[node name="WainscotHall" type="Node3D" parent="Rooms" unique_id=1358400027]
 
-[node name="EvictMarker" type="Marker3D" parent="Rooms/WainscotHall" unique_id=1974126040]
+[node name="EvictMarker" type="Marker3D" parent="Rooms/WainscotHall" unique_id=154113387]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 2)
 
-[node name="StudyWainscotChain" type="Node3D" parent="Rooms/WainscotHall" unique_id=1778009189]
+[node name="StudyWainscotChain" type="Node3D" parent="Rooms/WainscotHall" unique_id=493768399]
 script = ExtResource("11_imden")
 chain_id = "study_rail"
 points = PackedVector3Array(1.5, 0, 0.6, 5.2, 0, 0.6, 7.2, 0, 0.6, 11.8, 0, 0.6, 11.8, 0, 4)
 bridge_segment_index = 1
 
-[node name="SealedStudyWard" type="Node3D" parent="Rooms/WainscotHall" unique_id=902189455]
+[node name="SealedStudyWard" type="Node3D" parent="Rooms/WainscotHall" unique_id=1588614961]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 4)
 script = ExtResource("12_o8tj8")
 box_size = Vector3(6.6, 3.2, 7.6)
 required_chain_id = "study_rail"
 evict_marker = NodePath("../EvictMarker")
 
-[node name="WardVaultDoor" type="Node3D" parent="Rooms/WainscotHall" unique_id=1032543743]
+[node name="WardVaultDoor" type="Node3D" parent="Rooms/WainscotHall" unique_id=319752849]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0, 4)
 script = ExtResource("13_0pxpu")
 expression = "ward_exempt_sealed_study"
 variant_names = PackedStringArray("Locked", "Unlocked")
 
-[node name="Locked" type="Node3D" parent="Rooms/WainscotHall/WardVaultDoor" unique_id=2130999204]
+[node name="Locked" type="Node3D" parent="Rooms/WainscotHall/WardVaultDoor" unique_id=1439571099]
 
-[node name="SealedVault" type="StaticBody3D" parent="Rooms/WainscotHall/WardVaultDoor/Locked" unique_id=2098015220]
+[node name="SealedVault" type="StaticBody3D" parent="Rooms/WainscotHall/WardVaultDoor/Locked" unique_id=1790508257]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/WainscotHall/WardVaultDoor/Locked/SealedVault" unique_id=2062715629]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/WainscotHall/WardVaultDoor/Locked/SealedVault" unique_id=172638124]
 material_override = SubResource("ShaderMaterial_yi7oj")
 mesh = SubResource("BoxMesh_a6hbl")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/WainscotHall/WardVaultDoor/Locked/SealedVault" unique_id=1470150854]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/WainscotHall/WardVaultDoor/Locked/SealedVault" unique_id=2014224541]
 shape = SubResource("BoxShape3D_ajmku")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/WainscotHall/WardVaultDoor" unique_id=426103843]
+[node name="Unlocked" type="Node3D" parent="Rooms/WainscotHall/WardVaultDoor" unique_id=1690794297]
 visible = false
 
-[node name="OpenVault" type="StaticBody3D" parent="Rooms/WainscotHall/WardVaultDoor/Unlocked" unique_id=199148981]
+[node name="OpenVault" type="StaticBody3D" parent="Rooms/WainscotHall/WardVaultDoor/Unlocked" unique_id=232579749]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/WainscotHall/WardVaultDoor/Unlocked/OpenVault" unique_id=2025006114]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/WainscotHall/WardVaultDoor/Unlocked/OpenVault" unique_id=1456620854]
 material_override = SubResource("ShaderMaterial_ev8no")
 mesh = SubResource("BoxMesh_pealj")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/WainscotHall/WardVaultDoor/Unlocked/OpenVault" unique_id=2002808710]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/WainscotHall/WardVaultDoor/Unlocked/OpenVault" unique_id=916785559]
 shape = SubResource("BoxShape3D_q8a43")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/WainscotHall" unique_id=429402040]
+[node name="RuleBadge" type="Node3D" parent="Rooms/WainscotHall" unique_id=695891876]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.2)
 script = ExtResource("14_uews0")
 zone_id = "wainscot_hall"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1602329427]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=238957311]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
 script = ExtResource("15_bt7nl")

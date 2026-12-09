@@ -123,8 +123,8 @@ func build() -> void:
 	var open_v := kit.put(exit_door, Node3D.new(), "Open") as Node3D
 	kit.door_frame(open_v, DOOR_W, DOOR_H, 75.0)
 
-	kit.enamel_sign(vault, "SlotASign", "SLOT A · REQ 2 (MEDIUM)", Vector3(0.14, 2.2, 3.2), PI * 0.5, Vector2(1.6, 0.24), "47231a", "ffd8cc")
-	kit.enamel_sign(vault, "SlotBSign", "SLOT B · REQ 3 (2+1 COMBO)", Vector3(9.86, 2.2, 3.2), -PI * 0.5, Vector2(1.8, 0.24), "47231a", "ffd8cc")
+	kit.enamel_sign(vault, "SlotASign", "SLOT A · REQ 2 (MEDIUM)", Vector3(0.14, 2.2, 3.2), PI * 0.5, Vector2(2.15, 0.26), "47231a", "ffd8cc")
+	kit.enamel_sign(vault, "SlotBSign", "SLOT B · REQ 3 (2+1 COMBO)", Vector3(9.86, 2.2, 3.2), -PI * 0.5, Vector2(2.35, 0.26), "47231a", "ffd8cc")
 
 	kit.rule_probe(vault, "vault", Vector3(5.0, 0.0, 4.0))
 

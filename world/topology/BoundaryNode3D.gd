@@ -122,7 +122,7 @@ func _ensure_interactable() -> void:
 	it.verb_zh = "切换边界状态"
 	it.verb_en = "Toggle boundary state"
 	it.action_id = resolved_action()
-	it.anchor_offset = Vector3(0.0, 0.25, 0.0)
+	it.anchor_offset = Vector3(0.0, 0.95, 0.0)
 	it.dist_activatable = maxf(2.0, interact_radius)
 	add_child(it)
 

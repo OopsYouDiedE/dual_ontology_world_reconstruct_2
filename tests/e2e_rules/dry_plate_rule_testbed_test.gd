@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for M-02 (DryPlateExposureRule) single-mechanic testbed, audit() negative
 ## checks, and M-02 × T-03 crypt exposure synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/dry_plate_rule_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/dry_plate_rule_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w4/dry_plate_rule_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/synergy_m02_t03_testbed.tscn"

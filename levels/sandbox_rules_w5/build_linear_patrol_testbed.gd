@@ -97,7 +97,7 @@ func build() -> void:
 	kit.rule_probe(hall, "linear_corridor", Vector3(3.0, 0.0, 4.6))
 
 	var player := Player.new()
-	kit.put(scene, player, "Player", Vector3(2.5, 0.0, 3.0))
+	kit.put(scene, player, "Player", Vector3(2.5, 0.0, 3.0), -PI * 0.5)
 	Kit.finalize_variants(scene)
 
 	var packed := PackedScene.new()

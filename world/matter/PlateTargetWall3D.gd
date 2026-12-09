@@ -131,8 +131,10 @@ func _ensure_interactable() -> void:
 	it.verb_zh = "二次曝光叠拍造门"
 	it.verb_en = "Double-expose doorway"
 	it.action_id = expose_action()
-	it.position = Vector3(0.0, 1.1, 0.0)
-	it.dist_activatable = 2.6
+	it.position = Vector3(0.0, 1.30, 0.0)
+	it.anchor_offset = Vector3.ZERO
+	it.dist_selected = 2.4
+	it.dist_activatable = 3.0
 	add_child(it)
 
 func _sync_interactable() -> void:
@@ -151,9 +153,9 @@ func _rebuild_visuals() -> void:
 
 	_solid_mesh = MeshInstance3D.new()
 	var sm := BoxMesh.new()
-	sm.size = Vector3(0.28, 2.2, 1.4)
+	sm.size = Vector3(0.34, 2.34, 1.68)
 	_solid_mesh.mesh = sm
-	_solid_mesh.position = Vector3(0.0, 1.1, 0.0)
+	_solid_mesh.position = Vector3(0.0, 1.17, 0.0)
 	var smat := StandardMaterial3D.new()
 	smat.albedo_color = Color("6b6254")
 	smat.roughness = 0.85
@@ -162,9 +164,9 @@ func _rebuild_visuals() -> void:
 
 	_frame_mesh = MeshInstance3D.new()
 	var fm := BoxMesh.new()
-	fm.size = Vector3(0.32, 0.16, 1.46)
+	fm.size = Vector3(0.38, 0.16, 1.72)
 	_frame_mesh.mesh = fm
-	_frame_mesh.position = Vector3(0.0, 2.2, 0.0)
+	_frame_mesh.position = Vector3(0.0, 2.34, 0.0)
 	_vis_root.add_child(_frame_mesh)
 	_sync_visuals()
 

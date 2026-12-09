@@ -11,6 +11,7 @@ var spin_rule: WorldRuleSystem
 var transit_rule: TransitRule
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -25,6 +26,7 @@ func define_level_manifest() -> Dictionary:
 		"triggers": [
 			{"id": "trg_spin_leaf1", "how": "绕中庭石柱 1 圈切到叶 1", "source_id": "atrium_cut", "condition": "任何时候", "effect": "phase_atrium == 1", "dialogue_id": ""},
 			{"id": "trg_revolving_layer1", "how": "在北侧旋转门内停脚 2.5s", "source_id": "north_revolving", "condition": "phase_atrium == 1", "effect": "同时满足叶 1 与夹层 1，开启终局密室门", "dialogue_id": "dlg_vault_open"},
+			{"id": "trg_reset", "how": "E 复位铃", "source_id": "reset_bell", "condition": "超时误入 Layer 2 或任意时刻", "effect": "重置 S-05 与 S-06 全部状态（防软锁）", "dialogue_id": ""},
 		],
 		"dialogues": [
 			{"id": "dlg_vault_open", "speaker": "", "text_zh": "叶 1 与旋转门夹层重叠——终局密室门打开了！", "text_en": "Leaf 1 aligned with Mezzanine Layer 1—the secret vault door opened!"},
@@ -59,6 +61,24 @@ func get_player_position() -> Vector3:
 func get_level_player() -> Node3D:
 	return player
 
+func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
+	if action_id == "syn_reset":
+		reset_testbed()
+
+func reset_testbed() -> void:
+	if transit_rule != null:
+		transit_rule.reset_all()
+	if spin_rule != null:
+		var c = spin_rule.cut("atrium")
+		if c != null:
+			c.reset()
+		spin_rule.lose_track()
+	_exit_reached = false
+	if is_instance_valid(player):
+		player.global_position = Vector3(2.8, 0.0, 8.0)
+	world_rules.step(0.0)
+	runtime.refresh_interactions()
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_F3:
 		_readout_on = not _readout_on
@@ -69,6 +89,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.z < -0.5:
+		_exit_reached = true
+		runtime.toast(R18n.pick("已抵达北侧终局密室——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

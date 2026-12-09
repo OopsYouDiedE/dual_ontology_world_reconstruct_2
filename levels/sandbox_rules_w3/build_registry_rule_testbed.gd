@@ -93,11 +93,11 @@ func build() -> void:
 	ghost_gate.expression = "identity_voided"
 	ghost_gate.variant_names = PackedStringArray(["Locked", "Unlocked"])
 	ghost_gate.index = 0
-	kit.put(hall, ghost_gate, "GhostPassageGate", Vector3(0.35, 0.0, 4.0))
+	kit.put(hall, ghost_gate, "GhostPassageGate", Vector3(0.0, 0.0, 4.0))
 	var gl_lock := kit.put(ghost_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(gl_lock, "SealedGhostDoor", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("3a3a4a", 0.6))
+	kit.solid_box(gl_lock, "SealedGhostDoor", Vector3(0.32, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("3a3a4a", 0.6))
 	var gl_open := kit.put(ghost_gate, Node3D.new(), "Unlocked") as Node3D
-	kit.solid_box(gl_open, "OpenGhostDoor", Vector3(0.25, 0.25, 1.3), Vector3(0.0, 0.125, 0.0), Kit.finish("5c7ec4", 0.5))
+	kit.solid_box(gl_open, "OpenGhostDoor", Vector3(0.28, 0.16, 1.5), Vector3(0.0, 0.08, 0.0), Kit.finish("5c7ec4", 0.5))
 
 	# East Living Main Gate: opens ONLY when ledger signed AND identity_living == true
 	var living_gate := FactSw.new()
@@ -105,11 +105,11 @@ func build() -> void:
 	living_gate.expression = "ledger_signed_lobby_register and identity_living"
 	living_gate.variant_names = PackedStringArray(["Locked", "Unlocked"])
 	living_gate.index = 0
-	kit.put(hall, living_gate, "LivingMainGate", Vector3(9.65, 0.0, 4.0))
+	kit.put(hall, living_gate, "LivingMainGate", Vector3(10.0, 0.0, 4.0))
 	var lv_lock := kit.put(living_gate, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(lv_lock, "SealedLivingDoor", Vector3(0.25, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("5a4438", 0.6))
+	kit.solid_box(lv_lock, "SealedLivingDoor", Vector3(0.32, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("5a4438", 0.6))
 	var lv_open := kit.put(living_gate, Node3D.new(), "Unlocked") as Node3D
-	kit.solid_box(lv_open, "OpenLivingDoor", Vector3(0.25, 0.25, 1.3), Vector3(0.0, 0.125, 0.0), Kit.finish("48a878", 0.5))
+	kit.solid_box(lv_open, "OpenLivingDoor", Vector3(0.28, 0.16, 1.5), Vector3(0.0, 0.08, 0.0), Kit.finish("48a878", 0.5))
 
 	kit.rule_probe(hall, "registry_hall", Vector3(5.0, 0.0, 6.2))
 

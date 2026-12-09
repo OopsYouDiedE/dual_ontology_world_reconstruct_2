@@ -23,6 +23,7 @@ const COLOR_FROZEN := Color("94e0ff")
 			update_configuration_warnings()
 
 @export_range(1.0, 6.0, 0.2) var move_speed := 2.6
+@export_range(0.5, 2.5, 0.05) var min_player_distance := 1.15
 @export_range(3.0, 20.0, 0.5) var detect_radius := 8.0:
 	set(v):
 		detect_radius = v

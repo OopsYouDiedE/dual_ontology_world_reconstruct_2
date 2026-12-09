@@ -335,21 +335,21 @@ size = Vector3(0.8, 0.2, 0.15)
 [sub_resource type="BoxShape3D" id="BoxShape3D_i428s"]
 size = Vector3(0.8, 0.2, 0.15)
 
-[node name="TelegraphRuleTestbed" type="Node3D" unique_id=1625520326]
+[node name="TelegraphRuleTestbed" type="Node3D" unique_id=303357794]
 script = ExtResource("1_j0dy7")
 template_id = "telegraph_rule_testbed"
 room_label = "I-02 Untranslatable Telegraph Office"
 lot_size = 18
 
-[node name="Level" type="Node3D" parent="." unique_id=563676670]
+[node name="Level" type="Node3D" parent="." unique_id=1093298614]
 script = ExtResource("2_iatt7")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=481705957]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1728271184]
 environment = SubResource("Environment_5gehi")
 
-[node name="Floors" type="Node3D" parent="." unique_id=470393964]
+[node name="Floors" type="Node3D" parent="." unique_id=1691018920]
 
-[node name="Floor_office" type="Node3D" parent="Floors" unique_id=1515162967]
+[node name="Floor_office" type="Node3D" parent="Floors" unique_id=1651154930]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 4)
 script = ExtResource("3_c1f8o")
 room_id = "office"
@@ -358,7 +358,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_4320f")
 
-[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=569227275]
+[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=8181037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 0, 4)
 script = ExtResource("3_c1f8o")
 room_id = "east_exit"
@@ -367,23 +367,23 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_x3vyt")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=382625798]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1636475159]
 
-[node name="Ceiling_office" type="CSGBox3D" parent="Ceilings" unique_id=2092375721]
+[node name="Ceiling_office" type="CSGBox3D" parent="Ceilings" unique_id=1031719647]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 3.28, 4)
 use_collision = true
 size = Vector3(10, 0.16, 8)
 material = SubResource("ShaderMaterial_kb1hj")
 
-[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=1300130740]
+[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=1937077368]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 3.28, 4)
 use_collision = true
 size = Vector3(3, 0.16, 4)
 material = SubResource("ShaderMaterial_kb1hj")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1356755058]
+[node name="Walls" type="Node3D" parent="." unique_id=1437796725]
 
-[node name="N_Office" type="Node3D" parent="Walls" unique_id=239898165]
+[node name="N_Office" type="Node3D" parent="Walls" unique_id=1354594800]
 script = ExtResource("10_88bfr")
 end_point = Vector3(10, 0, 0)
 wall_height = 3.2
@@ -391,7 +391,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dpfi2")
 
-[node name="S_Office" type="Node3D" parent="Walls" unique_id=1946443468]
+[node name="S_Office" type="Node3D" parent="Walls" unique_id=1400567883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_88bfr")
 end_point = Vector3(10, 0, 0)
@@ -400,7 +400,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dpfi2")
 
-[node name="W_Office" type="Node3D" parent="Walls" unique_id=179709487]
+[node name="W_Office" type="Node3D" parent="Walls" unique_id=1588064316]
 script = ExtResource("10_88bfr")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -408,7 +408,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dpfi2")
 
-[node name="E_Office" type="Node3D" parent="Walls" unique_id=1900086474]
+[node name="E_Office" type="Node3D" parent="Walls" unique_id=1876223179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 script = ExtResource("10_88bfr")
 end_point = Vector3(0, 0, 8)
@@ -423,7 +423,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_Exit" type="Node3D" parent="Walls" unique_id=684388511]
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=388007344]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 2)
 script = ExtResource("10_88bfr")
 end_point = Vector3(3, 0, 0)
@@ -432,7 +432,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dpfi2")
 
-[node name="S_Exit" type="Node3D" parent="Walls" unique_id=303488132]
+[node name="S_Exit" type="Node3D" parent="Walls" unique_id=2013814869]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 6)
 script = ExtResource("10_88bfr")
 end_point = Vector3(3, 0, 0)
@@ -441,7 +441,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dpfi2")
 
-[node name="E_Exit" type="Node3D" parent="Walls" unique_id=1840108224]
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=212126763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 2)
 script = ExtResource("10_88bfr")
 end_point = Vector3(0, 0, 4)
@@ -450,34 +450,34 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_dpfi2")
 
-[node name="Shell" type="Node3D" parent="." unique_id=613245256]
+[node name="Shell" type="Node3D" parent="." unique_id=212635673]
 
-[node name="OfficeLight" type="OmniLight3D" parent="Shell" unique_id=1355675950]
+[node name="OfficeLight" type="OmniLight3D" parent="Shell" unique_id=1799314472]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.7, 4)
 light_color = Color(1, 0.9019608, 0.7411765, 1)
 light_energy = 1.7
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=1187850881]
+[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=1113351668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.5, 2.6, 4)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=27528298]
+[node name="Rooms" type="Node3D" parent="." unique_id=1545103309]
 
-[node name="TelegraphOffice" type="Node3D" parent="Rooms" unique_id=2068702183]
+[node name="TelegraphOffice" type="Node3D" parent="Rooms" unique_id=2125598235]
 
-[node name="SafeTelegraphDesk" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=1182229694]
+[node name="SafeTelegraphDesk" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=1986196717]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2.2)
 script = ExtResource("11_i44wp")
 desk_id = "safe_exchange"
 raw_syllables = PackedStringArray("KHA", "RUL", "ZIN")
 paraphrase_decoys = PackedStringArray("OPEN", "SLUICE", "NOW")
 
-[node name="HijackedTelegraphDesk" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=80856687]
+[node name="HijackedTelegraphDesk" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=2116839025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 2.2)
 script = ExtResource("11_i44wp")
 desk_id = "hijacked_exchange"
@@ -487,76 +487,76 @@ raw_syllables = PackedStringArray("VEX", "MOR", "KUL")
 paraphrase_decoys = PackedStringArray("VENT", "AIR", "NOW")
 command_fact_key = "tg_cmd_backup_vent"
 
-[node name="SluiceGate" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=995827154]
+[node name="SluiceGate" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=1180688884]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.65, 0, 4)
 script = ExtResource("12_wmbdp")
 expression = "tg_cmd_sluice_open"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/TelegraphOffice/SluiceGate" unique_id=339991148]
+[node name="Locked" type="Node3D" parent="Rooms/TelegraphOffice/SluiceGate" unique_id=958931069]
 
-[node name="ClosedSluice" type="StaticBody3D" parent="Rooms/TelegraphOffice/SluiceGate/Locked" unique_id=262048647]
+[node name="ClosedSluice" type="StaticBody3D" parent="Rooms/TelegraphOffice/SluiceGate/Locked" unique_id=1399397617]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/SluiceGate/Locked/ClosedSluice" unique_id=1206639675]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/SluiceGate/Locked/ClosedSluice" unique_id=916523218]
 material_override = SubResource("ShaderMaterial_tlkhe")
 mesh = SubResource("BoxMesh_4jtyl")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/SluiceGate/Locked/ClosedSluice" unique_id=581447822]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/SluiceGate/Locked/ClosedSluice" unique_id=1562139412]
 shape = SubResource("BoxShape3D_hr2eh")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/TelegraphOffice/SluiceGate" unique_id=1623131845]
+[node name="Unlocked" type="Node3D" parent="Rooms/TelegraphOffice/SluiceGate" unique_id=889573867]
 visible = false
 
-[node name="OpenSluice" type="StaticBody3D" parent="Rooms/TelegraphOffice/SluiceGate/Unlocked" unique_id=2131851818]
+[node name="OpenSluice" type="StaticBody3D" parent="Rooms/TelegraphOffice/SluiceGate/Unlocked" unique_id=1779475840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.125, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/SluiceGate/Unlocked/OpenSluice" unique_id=1180006118]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/SluiceGate/Unlocked/OpenSluice" unique_id=1890980916]
 material_override = SubResource("ShaderMaterial_bvqpr")
 mesh = SubResource("BoxMesh_mod6k")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/SluiceGate/Unlocked/OpenSluice" unique_id=418322895]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/SluiceGate/Unlocked/OpenSluice" unique_id=1562844762]
 shape = SubResource("BoxShape3D_eiky5")
 
-[node name="BackupVent" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=803524241]
+[node name="BackupVent" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=1743991037]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 0.4)
 script = ExtResource("12_wmbdp")
 expression = "tg_cmd_backup_vent"
 variant_names = PackedStringArray("Closed", "Open")
 swap_unseen = false
 
-[node name="Closed" type="Node3D" parent="Rooms/TelegraphOffice/BackupVent" unique_id=1403350166]
+[node name="Closed" type="Node3D" parent="Rooms/TelegraphOffice/BackupVent" unique_id=1695971556]
 
-[node name="VentClosed" type="StaticBody3D" parent="Rooms/TelegraphOffice/BackupVent/Closed" unique_id=242738778]
+[node name="VentClosed" type="StaticBody3D" parent="Rooms/TelegraphOffice/BackupVent/Closed" unique_id=263792197]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/BackupVent/Closed/VentClosed" unique_id=967579256]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/BackupVent/Closed/VentClosed" unique_id=2147220233]
 material_override = SubResource("ShaderMaterial_q01hg")
 mesh = SubResource("BoxMesh_4mu2v")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/BackupVent/Closed/VentClosed" unique_id=1329866999]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/BackupVent/Closed/VentClosed" unique_id=1254817031]
 shape = SubResource("BoxShape3D_dw3di")
 
-[node name="Open" type="Node3D" parent="Rooms/TelegraphOffice/BackupVent" unique_id=1582009911]
+[node name="Open" type="Node3D" parent="Rooms/TelegraphOffice/BackupVent" unique_id=1900760534]
 visible = false
 
-[node name="VentOpen" type="StaticBody3D" parent="Rooms/TelegraphOffice/BackupVent/Open" unique_id=594232445]
+[node name="VentOpen" type="StaticBody3D" parent="Rooms/TelegraphOffice/BackupVent/Open" unique_id=1609568191]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/BackupVent/Open/VentOpen" unique_id=768529500]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/TelegraphOffice/BackupVent/Open/VentOpen" unique_id=763910879]
 material_override = SubResource("ShaderMaterial_ublvf")
 mesh = SubResource("BoxMesh_1wfcr")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/BackupVent/Open/VentOpen" unique_id=1384655863]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/TelegraphOffice/BackupVent/Open/VentOpen" unique_id=1319074785]
 shape = SubResource("BoxShape3D_i428s")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=1473597390]
+[node name="RuleBadge" type="Node3D" parent="Rooms/TelegraphOffice" unique_id=1999571959]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 6.2)
 script = ExtResource("13_bw31p")
 zone_id = "telegraph_office"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1941424660]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=273646830]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 5)
 script = ExtResource("14_qllok")

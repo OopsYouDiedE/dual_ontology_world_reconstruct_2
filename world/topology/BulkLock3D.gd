@@ -81,7 +81,15 @@ func _ensure_interactable() -> void:
 	it.verb_en = "Inspect sealed lock"
 	it.action_id = "bnd_knock:" + room_key()
 	it.anchor_offset = Vector3(0.0, 0.85, 0.0)
+	it.enabled = (index == 0)
 	add_child(it)
+	if not switched.is_connected(_on_bulk_switched):
+		switched.connect(_on_bulk_switched)
+
+func _on_bulk_switched(_from: int, to: int) -> void:
+	var it := get_node_or_null("KnockInteractable") as AcademyInteractable
+	if it != null:
+		it.enabled = (to == 0)
 
 func rule_warnings() -> PackedStringArray:
 	var out := super.rule_warnings()

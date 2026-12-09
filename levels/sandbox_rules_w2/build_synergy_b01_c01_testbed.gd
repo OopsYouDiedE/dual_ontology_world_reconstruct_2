@@ -98,13 +98,19 @@ func build() -> void:
 	key.starts_held = true
 	kit.put(lobby, key, "Room304Key", Vector3(5.0, 0.9, 5.0))
 
-	kit.furniture(lobby, "FrontDesk", "pedestal_desk", Vector3(5.0, 0.0, 1.8), PI, {"width": 2.4, "depth": 0.75, "height": 0.80})
+	kit.furniture(lobby, "FrontDesk", "pedestal_desk", Vector3(5.0, 0.0, 1.8), PI, {"width": 2.6, "depth": 0.75, "height": 0.80})
 	var desk := CheckoutDesk.new()
 	desk.hotel_id = "inn"
-	kit.put(lobby, desk, "InnCheckoutDesk", Vector3(4.3, 0.81, 1.8))
+	kit.put(lobby, desk, "InnCheckoutDesk", Vector3(4.2, 0.81, 1.8))
+	kit.mesh_box(desk, "CopperTray", Vector3(0.42, 0.04, 0.30), Vector3(0.0, 0.02, 0.0), Kit.flat("c87632", 0.35), false)
+	kit.mesh_box(desk, "TrayIndicator", Vector3(0.12, 0.05, 0.12), Vector3(0.0, 0.05, -0.14), Kit.flat("e8a849", 1.2), false)
+
 	var bell := CheckoutBell.new()
 	bell.hotel_id = "inn"
-	kit.put(lobby, bell, "InnCheckoutBell", Vector3(5.1, 0.81, 1.8))
+	kit.put(lobby, bell, "InnCheckoutBell", Vector3(5.0, 0.81, 1.8))
+	kit.mesh_box(bell, "BellBase", Vector3(0.18, 0.04, 0.18), Vector3(0.0, 0.02, 0.0), Kit.flat("5c4224"), false)
+	kit.mesh_box(bell, "BellDome", Vector3(0.14, 0.10, 0.14), Vector3(0.0, 0.09, 0.0), Kit.flat("f5c542", 1.0), false)
+	kit.enamel_sign(lobby, "FrontDeskSign", "FRONT DESK · DROP KEY & RING BELL", Vector3(5.0, 2.35, 0.14), 0.0, Vector2(2.6, 0.24), "3b2614", "f7d683")
 
 	# Fire Escape Window (crossing triggers C-01 BREACHED -> debt_c01 = 2!)
 	var win := AffiliatedDoor.new()
@@ -116,6 +122,7 @@ func build() -> void:
 	win.opening = Vector2(DOOR_W, DOOR_H)
 	kit.put(lobby, win, "FireEscapeWindow", Vector3(3.0, 0.0, 8.0), PI)
 	kit.door_frame(win, DOOR_W, DOOR_H, 0.0)
+	kit.enamel_sign(lobby, "BreachWindowSign", "BREACH WINDOW · +2 DEBT", Vector3(3.0, 2.65, 7.86), PI, Vector2(2.2, 0.24), "6e1d1d", "ffd6cc")
 
 	# Telegraph outside CheckoutZone3D so C-01 audit passes cleanly
 	var tel := TelegraphReset.new()
@@ -140,6 +147,8 @@ func build() -> void:
 	tray.tribute_value = 2
 	tray.max_deposits = 4
 	kit.put(alley, tray, "AlleyTributeTray", Vector3(7.2, 0.81, 11.5))
+	kit.mesh_box(tray, "TrayPlate", Vector3(0.42, 0.04, 0.32), Vector3(0.0, 0.02, 0.0), Kit.flat("d4a24c", 0.6), false)
+	kit.enamel_sign(alley, "AlleyTraySign", "TRIBUTE TRAY (-2 DEBT)", Vector3(7.2, 2.1, 12.36), PI, Vector2(2.0, 0.24), "3b2814", "ffe49a")
 
 	var beacon := Beacon.new()
 	beacon.scale_id = "main"

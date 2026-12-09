@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for D-04 (CountingDaemonRule) single-mechanic testbed, audit() negative
 ## checks, and D-04 × P-07 freeze-the-daemon synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/counting_daemon_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/counting_daemon_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w5/counting_daemon_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/synergy_d04_p07_testbed.tscn"

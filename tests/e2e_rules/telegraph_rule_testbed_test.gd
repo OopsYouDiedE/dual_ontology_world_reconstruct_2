@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for I-02 (TelegraphRule) single-mechanic testbed, audit() negative
 ## checks, and I-02 × S-02 blackout unanchor synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/telegraph_rule_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/telegraph_rule_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w3/telegraph_rule_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/synergy_i02_s02_testbed.tscn"

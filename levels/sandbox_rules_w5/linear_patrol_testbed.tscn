@@ -252,21 +252,21 @@ size = Vector3(0.25, 0.2, 1.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_gcdcs"]
 size = Vector3(0.25, 0.2, 1.3)
 
-[node name="LinearPatrolTestbed" type="Node3D" unique_id=411800577]
+[node name="LinearPatrolTestbed" type="Node3D" unique_id=733185585]
 script = ExtResource("1_wj7m5")
 template_id = "linear_patrol_testbed"
 room_label = "D-02 Linear Patrol Corridor"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=1451024370]
+[node name="Level" type="Node3D" parent="." unique_id=3384584]
 script = ExtResource("2_sabop")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1413540299]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1616631056]
 environment = SubResource("Environment_mxp7o")
 
-[node name="Floors" type="Node3D" parent="." unique_id=703517852]
+[node name="Floors" type="Node3D" parent="." unique_id=1359043811]
 
-[node name="Floor_corridor" type="Node3D" parent="Floors" unique_id=648558917]
+[node name="Floor_corridor" type="Node3D" parent="Floors" unique_id=1323554764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3)
 script = ExtResource("3_hdijj")
 room_id = "corridor"
@@ -275,7 +275,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_ff4mr")
 
-[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=1837267192]
+[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=803145752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 3)
 script = ExtResource("3_hdijj")
 room_id = "east_exit"
@@ -284,23 +284,23 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_o7efg")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1452785872]
+[node name="Ceilings" type="Node3D" parent="." unique_id=353333089]
 
-[node name="Ceiling_corridor" type="CSGBox3D" parent="Ceilings" unique_id=878557026]
+[node name="Ceiling_corridor" type="CSGBox3D" parent="Ceilings" unique_id=1975388594]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 3.28, 3)
 use_collision = true
 size = Vector3(14, 0.16, 6)
 material = SubResource("ShaderMaterial_d1fm5")
 
-[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=865096849]
+[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=1148870028]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 3.28, 3)
 use_collision = true
 size = Vector3(3, 0.16, 3)
 material = SubResource("ShaderMaterial_d1fm5")
 
-[node name="Walls" type="Node3D" parent="." unique_id=607591214]
+[node name="Walls" type="Node3D" parent="." unique_id=1881318350]
 
-[node name="N_Corr" type="Node3D" parent="Walls" unique_id=1033618313]
+[node name="N_Corr" type="Node3D" parent="Walls" unique_id=2085276661]
 script = ExtResource("10_726pn")
 end_point = Vector3(14, 0, 0)
 wall_height = 3.2
@@ -308,7 +308,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vpiuj")
 
-[node name="S_Corr" type="Node3D" parent="Walls" unique_id=2052098823]
+[node name="S_Corr" type="Node3D" parent="Walls" unique_id=434824111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 6)
 script = ExtResource("10_726pn")
 end_point = Vector3(14, 0, 0)
@@ -317,7 +317,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vpiuj")
 
-[node name="W_Corr" type="Node3D" parent="Walls" unique_id=837957087]
+[node name="W_Corr" type="Node3D" parent="Walls" unique_id=1470772324]
 script = ExtResource("10_726pn")
 end_point = Vector3(0, 0, 6)
 wall_height = 3.2
@@ -325,7 +325,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vpiuj")
 
-[node name="E_Corr" type="Node3D" parent="Walls" unique_id=1909432533]
+[node name="E_Corr" type="Node3D" parent="Walls" unique_id=128076697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 0)
 script = ExtResource("10_726pn")
 end_point = Vector3(0, 0, 6)
@@ -340,7 +340,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_Exit" type="Node3D" parent="Walls" unique_id=1981886815]
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=837634318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 1.5)
 script = ExtResource("10_726pn")
 end_point = Vector3(3, 0, 0)
@@ -349,7 +349,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vpiuj")
 
-[node name="S_Exit" type="Node3D" parent="Walls" unique_id=263836256]
+[node name="S_Exit" type="Node3D" parent="Walls" unique_id=2073587120]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 4.5)
 script = ExtResource("10_726pn")
 end_point = Vector3(3, 0, 0)
@@ -358,7 +358,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vpiuj")
 
-[node name="E_Exit" type="Node3D" parent="Walls" unique_id=1113281924]
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=864928337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 1.5)
 script = ExtResource("10_726pn")
 end_point = Vector3(0, 0, 3)
@@ -367,73 +367,73 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_vpiuj")
 
-[node name="Shell" type="Node3D" parent="." unique_id=383744883]
+[node name="Shell" type="Node3D" parent="." unique_id=1822126400]
 
-[node name="CorrLight" type="OmniLight3D" parent="Shell" unique_id=119706774]
+[node name="CorrLight" type="OmniLight3D" parent="Shell" unique_id=740593407]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.7, 3)
 light_color = Color(1, 0.8784314, 0.72156864, 1)
 light_energy = 1.7
 omni_range = 13.0
 omni_attenuation = 1.25
 
-[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=1844327530]
+[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=981108763]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 2.6, 3)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1635883547]
+[node name="Rooms" type="Node3D" parent="." unique_id=31452531]
 
-[node name="LinearCorridor" type="Node3D" parent="Rooms" unique_id=1900060148]
+[node name="LinearCorridor" type="Node3D" parent="Rooms" unique_id=1757677987]
 
-[node name="CornerFoldingScreen" type="Node3D" parent="Rooms/LinearCorridor" unique_id=1940169320]
+[node name="CornerFoldingScreen" type="Node3D" parent="Rooms/LinearCorridor" unique_id=1441265667]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0, 3)
 script = ExtResource("11_fr8bi")
 
-[node name="LinearPatrolDaemon" type="Node3D" parent="Rooms/LinearCorridor" unique_id=836777382]
+[node name="LinearPatrolDaemon" type="Node3D" parent="Rooms/LinearCorridor" unique_id=1683942670]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 3)
 script = ExtResource("12_i8nx0")
 patrol_span = 10.0
 
-[node name="SnagWindowExitGate" type="Node3D" parent="Rooms/LinearCorridor" unique_id=1205103332]
+[node name="SnagWindowExitGate" type="Node3D" parent="Rooms/LinearCorridor" unique_id=1829811420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.65, 0, 3)
 script = ExtResource("13_mu82u")
 expression = "linear_daemon_snagged"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/LinearCorridor/SnagWindowExitGate" unique_id=93093412]
+[node name="Locked" type="Node3D" parent="Rooms/LinearCorridor/SnagWindowExitGate" unique_id=817869870]
 
-[node name="SealedExit" type="StaticBody3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Locked" unique_id=1273937247]
+[node name="SealedExit" type="StaticBody3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Locked" unique_id=1311146732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Locked/SealedExit" unique_id=261004035]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Locked/SealedExit" unique_id=845524662]
 material_override = SubResource("ShaderMaterial_y3jmw")
 mesh = SubResource("BoxMesh_wvwxa")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Locked/SealedExit" unique_id=1844507160]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Locked/SealedExit" unique_id=629770782]
 shape = SubResource("BoxShape3D_sj8t6")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/LinearCorridor/SnagWindowExitGate" unique_id=2087687666]
+[node name="Unlocked" type="Node3D" parent="Rooms/LinearCorridor/SnagWindowExitGate" unique_id=925798910]
 visible = false
 
-[node name="OpenExit" type="StaticBody3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Unlocked" unique_id=1856806610]
+[node name="OpenExit" type="StaticBody3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Unlocked" unique_id=1756639142]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Unlocked/OpenExit" unique_id=1073017842]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Unlocked/OpenExit" unique_id=1541014072]
 material_override = SubResource("ShaderMaterial_fpp11")
 mesh = SubResource("BoxMesh_43a6j")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Unlocked/OpenExit" unique_id=245333111]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/LinearCorridor/SnagWindowExitGate/Unlocked/OpenExit" unique_id=1193310473]
 shape = SubResource("BoxShape3D_gcdcs")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/LinearCorridor" unique_id=355608216]
+[node name="RuleBadge" type="Node3D" parent="Rooms/LinearCorridor" unique_id=993916967]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4.6)
 script = ExtResource("14_rlu3u")
 zone_id = "linear_corridor"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1418606653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 3)
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1576491037]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2.5, 0, 3)
 script = ExtResource("15_cr3tx")

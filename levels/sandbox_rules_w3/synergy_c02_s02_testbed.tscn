@@ -350,7 +350,7 @@ shader_parameter/reach = null
 shader_parameter/shutter_open = null
 shader_parameter/cinder = null
 shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.30980393, 0.21176471, 0.36078432, 1)
+shader_parameter/pigment = Color(0.19607843, 0.23137255, 0.27058825, 1)
 shader_parameter/grain = 0.06
 shader_parameter/surface_roughness = 0.5
 shader_parameter/runner = 0.0
@@ -372,12 +372,68 @@ shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_frprl"]
+size = Vector3(0.14, 0.34, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qqw6t"]
+albedo_color = Color(0.9098039, 0.76862746, 0.40784314, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.9098039, 0.76862746, 0.40784314, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_liskq"]
+size = Vector3(0.12, 0.05, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_agkyb"]
+albedo_color = Color(0.09803922, 0.21960784, 0.2901961, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_6w85f"]
+size = Vector3(2.2, 0.24, 0.018)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4r18n"]
+render_priority = 0
+shader = ExtResource("4_b8wir")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.30980393, 0.21176471, 0.36078432, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.5
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_gmrjy")
+shader_parameter/normal_tex = ExtResource("9_h6kxh")
+shader_parameter/macro_tex = ExtResource("6_2ctao")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="BoxMesh" id="BoxMesh_l5r8n"]
 size = Vector3(0.4, 2.1, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_qqw6t"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_6ekmh"]
 size = Vector3(0.4, 2.1, 1.4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_liskq"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dnsbj"]
 render_priority = 0
 shader = ExtResource("4_b8wir")
 shader_parameter/toon_on = true
@@ -413,27 +469,27 @@ shader_parameter/macro_scale = 0.09
 shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
-[sub_resource type="BoxMesh" id="BoxMesh_agkyb"]
+[sub_resource type="BoxMesh" id="BoxMesh_w57ka"]
 size = Vector3(0.4, 0.4, 1.4)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_6w85f"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_vc8yb"]
 size = Vector3(0.4, 0.4, 1.4)
 
-[node name="SynergyC02S02Testbed" type="Node3D" unique_id=1706660528]
+[node name="SynergyC02S02Testbed" type="Node3D" unique_id=894541263]
 script = ExtResource("1_p0rhi")
 template_id = "synergy_c02_s02_testbed"
 room_label = "Synergy C-02 x S-02 Quantum Wainscot"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=959483343]
+[node name="Level" type="Node3D" parent="." unique_id=1886769209]
 script = ExtResource("2_ffyxb")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=78265062]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=2049753290]
 environment = SubResource("Environment_5e6ik")
 
-[node name="Floors" type="Node3D" parent="." unique_id=1286806404]
+[node name="Floors" type="Node3D" parent="." unique_id=749849376]
 
-[node name="Floor_tea_room" type="Node3D" parent="Floors" unique_id=1889174950]
+[node name="Floor_tea_room" type="Node3D" parent="Floors" unique_id=1237776070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
 script = ExtResource("3_kexbq")
 room_id = "tea_room"
@@ -442,7 +498,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_51by1")
 
-[node name="Floor_purple_sanctum" type="Node3D" parent="Floors" unique_id=1921337133]
+[node name="Floor_purple_sanctum" type="Node3D" parent="Floors" unique_id=611697201]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 4)
 script = ExtResource("3_kexbq")
 room_id = "purple_sanctum"
@@ -451,7 +507,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_ttuhq")
 
-[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=1658149929]
+[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=1872241131]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0, 4)
 script = ExtResource("3_kexbq")
 room_id = "east_exit"
@@ -460,29 +516,29 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_i5sqi")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1501793343]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1218134738]
 
-[node name="Ceiling_tea_room" type="CSGBox3D" parent="Ceilings" unique_id=1640453398]
+[node name="Ceiling_tea_room" type="CSGBox3D" parent="Ceilings" unique_id=912708379]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.28, 4)
 use_collision = true
 size = Vector3(6, 0.16, 8)
 material = SubResource("ShaderMaterial_wpmx5")
 
-[node name="Ceiling_purple_sanctum" type="CSGBox3D" parent="Ceilings" unique_id=462556333]
+[node name="Ceiling_purple_sanctum" type="CSGBox3D" parent="Ceilings" unique_id=175599992]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 3.28, 4)
 use_collision = true
 size = Vector3(7, 0.16, 8)
 material = SubResource("ShaderMaterial_wpmx5")
 
-[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=1218095481]
+[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=1024933932]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 3.28, 4)
 use_collision = true
 size = Vector3(3, 0.16, 3)
 material = SubResource("ShaderMaterial_wpmx5")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1479755493]
+[node name="Walls" type="Node3D" parent="." unique_id=1445341056]
 
-[node name="N_All" type="Node3D" parent="Walls" unique_id=1730374515]
+[node name="N_All" type="Node3D" parent="Walls" unique_id=470190608]
 script = ExtResource("10_spd25")
 end_point = Vector3(13, 0, 0)
 wall_height = 3.2
@@ -490,7 +546,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_pidmt")
 
-[node name="S_All" type="Node3D" parent="Walls" unique_id=1009211485]
+[node name="S_All" type="Node3D" parent="Walls" unique_id=521791766]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_spd25")
 end_point = Vector3(13, 0, 0)
@@ -499,7 +555,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_pidmt")
 
-[node name="W_Tea" type="Node3D" parent="Walls" unique_id=644914788]
+[node name="W_Tea" type="Node3D" parent="Walls" unique_id=197913827]
 script = ExtResource("10_spd25")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -507,7 +563,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_pidmt")
 
-[node name="Mid_Partition" type="Node3D" parent="Walls" unique_id=1455084488]
+[node name="Mid_Partition" type="Node3D" parent="Walls" unique_id=1334770322]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 script = ExtResource("10_spd25")
 end_point = Vector3(0, 0, 8)
@@ -522,7 +578,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="E_Ward" type="Node3D" parent="Walls" unique_id=1951317342]
+[node name="E_Ward" type="Node3D" parent="Walls" unique_id=859877710]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 0)
 script = ExtResource("10_spd25")
 end_point = Vector3(0, 0, 8)
@@ -537,7 +593,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="N_Exit" type="Node3D" parent="Walls" unique_id=1705302583]
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=287729384]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 2.5)
 script = ExtResource("10_spd25")
 end_point = Vector3(3, 0, 0)
@@ -546,7 +602,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_pidmt")
 
-[node name="S_Exit" type="Node3D" parent="Walls" unique_id=558651570]
+[node name="S_Exit" type="Node3D" parent="Walls" unique_id=541524165]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 5.5)
 script = ExtResource("10_spd25")
 end_point = Vector3(3, 0, 0)
@@ -555,7 +611,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_pidmt")
 
-[node name="E_Exit" type="Node3D" parent="Walls" unique_id=603719111]
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=850499241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 2.5)
 script = ExtResource("10_spd25")
 end_point = Vector3(0, 0, 3)
@@ -564,34 +620,34 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_pidmt")
 
-[node name="Shell" type="Node3D" parent="." unique_id=357108759]
+[node name="Shell" type="Node3D" parent="." unique_id=2000887614]
 
-[node name="TeaLight" type="OmniLight3D" parent="Shell" unique_id=961154588]
+[node name="TeaLight" type="OmniLight3D" parent="Shell" unique_id=1167312011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7, 4)
 light_color = Color(1, 0.92156863, 0.76862746, 1)
 light_energy = 1.7
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="WardLight" type="OmniLight3D" parent="Shell" unique_id=736586028]
+[node name="WardLight" type="OmniLight3D" parent="Shell" unique_id=833922950]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 2.7, 4)
 light_color = Color(0.72156864, 0.5019608, 0.9098039, 1)
 light_energy = 1.4
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=365208612]
+[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=234397643]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 2.6, 4)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1153281587]
+[node name="Rooms" type="Node3D" parent="." unique_id=892800315]
 
-[node name="QuantumWainscotHall" type="Node3D" parent="Rooms" unique_id=972234759]
+[node name="QuantumWainscotHall" type="Node3D" parent="Rooms" unique_id=272875629]
 
-[node name="EastSafeExit" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=773239924]
+[node name="EastSafeExit" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1508953091]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 13, 0, 4)
 script = ExtResource("11_xynsf")
 port_id = "east_safe_exit"
@@ -601,7 +657,7 @@ safe_exit = true
 opening = Vector2(1.4, 2.2)
 variant_names = PackedStringArray()
 
-[node name="HallGlow" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1466137836]
+[node name="HallGlow" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1594752661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 2.85, 2.2)
 script = ExtResource("12_x8cji")
 lamp_id = "hall_glow"
@@ -609,18 +665,18 @@ switchable = false
 hold_range = 0.0
 glow_range = 7.5
 
-[node name="Light" type="OmniLight3D" parent="Rooms/QuantumWainscotHall/HallGlow" unique_id=388322313]
+[node name="Light" type="OmniLight3D" parent="Rooms/QuantumWainscotHall/HallGlow" unique_id=1560445559]
 light_color = Color(1, 0.9019608, 0.7411765, 1)
 light_energy = 0.6
 shadow_bias = 0.04
 omni_range = 8.0
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/HallGlow" unique_id=1116504811]
+[node name="Glow" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/HallGlow" unique_id=1843462664]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_udvwc")
 
-[node name="GapWall" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=994941998]
+[node name="GapWall" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1672134482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 0.35)
 script = ExtResource("13_e30lm")
 sector_id = "gap_wall"
@@ -633,37 +689,37 @@ sample_offset = Vector3(0, 0.9, 0)
 nudge = Vector3(0, 0, 0)
 twist_deg = 0.0
 
-[node name="Broken" type="Node3D" parent="Rooms/QuantumWainscotHall/GapWall" unique_id=2113858064]
+[node name="Broken" type="Node3D" parent="Rooms/QuantumWainscotHall/GapWall" unique_id=1057863848]
 
-[node name="BrokenStub" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/GapWall/Broken" unique_id=1694491430]
+[node name="BrokenStub" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/GapWall/Broken" unique_id=429340822]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.95, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapWall/Broken/BrokenStub" unique_id=1614020832]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapWall/Broken/BrokenStub" unique_id=1594036412]
 material_override = SubResource("ShaderMaterial_67nl7")
 mesh = SubResource("BoxMesh_0t4rb")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/GapWall/Broken/BrokenStub" unique_id=720834011]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/GapWall/Broken/BrokenStub" unique_id=925558100]
 shape = SubResource("BoxShape3D_m01qt")
 
-[node name="Intact" type="Node3D" parent="Rooms/QuantumWainscotHall/GapWall" unique_id=1784807540]
+[node name="Intact" type="Node3D" parent="Rooms/QuantumWainscotHall/GapWall" unique_id=1012876866]
 visible = false
 
-[node name="IntactRailBridge" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/GapWall/Intact" unique_id=1664228526]
+[node name="IntactRailBridge" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/GapWall/Intact" unique_id=57685796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapWall/Intact/IntactRailBridge" unique_id=1927534104]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapWall/Intact/IntactRailBridge" unique_id=80463005]
 material_override = SubResource("ShaderMaterial_qfskj")
 mesh = SubResource("BoxMesh_6sg3a")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/GapWall/Intact/IntactRailBridge" unique_id=332651992]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/GapWall/Intact/IntactRailBridge" unique_id=1194569919]
 shape = SubResource("BoxShape3D_kms2d")
 
-[node name="Quantum" type="Node" parent="Rooms/QuantumWainscotHall/GapWall" unique_id=1092287441]
+[node name="Quantum" type="Node" parent="Rooms/QuantumWainscotHall/GapWall" unique_id=1163912620]
 script = ExtResource("14_8j5st")
 cycle_seconds = 2.5
 zone = "tea_room"
 
-[node name="GapAnchorLamp" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=710062051]
+[node name="GapAnchorLamp" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=974586547]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 2, 2.6)
 script = ExtResource("12_x8cji")
 lamp_id = "gap_anchor_lamp"
@@ -671,7 +727,7 @@ lit = false
 hold_range = 0.0
 glow_range = 3.5
 
-[node name="Light" type="OmniLight3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=947638158]
+[node name="Light" type="OmniLight3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1731586044]
 light_color = Color(0.4862745, 0.8784314, 1, 1)
 light_energy = 1.5
 shadow_enabled = true
@@ -679,23 +735,23 @@ shadow_bias = 0.04
 omni_range = 4.5
 omni_attenuation = 1.4
 
-[node name="Glow" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1213987042]
+[node name="Glow" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1264633454]
 cast_shadow = 0
 mesh = SubResource("SphereMesh_f0qgm")
 
-[node name="ShadeLit" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp/Glow" unique_id=692211674]
+[node name="ShadeLit" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp/Glow" unique_id=1562460853]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("StandardMaterial3D_rkdkc")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_wrarj")
 
-[node name="Shade" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1629218784]
+[node name="Shade" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1792008823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
 material_override = SubResource("StandardMaterial3D_671ov")
 cast_shadow = 0
 mesh = SubResource("BoxMesh_os3fn")
 
-[node name="Switch" type="Node3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1380901934]
+[node name="Switch" type="Node3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=1246855562]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, -0.85, 0)
 script = ExtResource("15_nonsf")
 interactable_id = "lamp_gap_anchor_lamp"
@@ -709,7 +765,18 @@ dist_selected = 1.3
 dist_activatable = 1.9
 dist_potential = 3.5
 
-[node name="GapWallHold" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1154862331]
+[node name="SwitchBox" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=2099010614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.08, -0.85, 0)
+material_override = SubResource("ShaderMaterial_76xyc")
+mesh = SubResource("BoxMesh_frprl")
+
+[node name="SwitchLever" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/GapAnchorLamp" unique_id=241002552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, -0.85, 0)
+material_override = SubResource("StandardMaterial3D_qqw6t")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_liskq")
+
+[node name="GapWallHold" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1239024825]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.35, 2)
 script = ExtResource("16_ncjj4")
 anchor_id = "gap_wall_hold"
@@ -717,17 +784,34 @@ targets = Array[NodePath]([NodePath("../GapWall")])
 lamp = NodePath("../GapAnchorLamp")
 engaged = false
 
-[node name="EvictMarker" type="Marker3D" parent="Rooms/QuantumWainscotHall" unique_id=471277714]
+[node name="WainscotAnchorSign" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=382363186]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.14, 2.55, 2.6)
+
+[node name="Plate" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/WainscotAnchorSign" unique_id=1802187176]
+material_override = SubResource("StandardMaterial3D_agkyb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6w85f")
+
+[node name="Text" type="Label3D" parent="Rooms/QuantumWainscotHall/WainscotAnchorSign" unique_id=867855601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.011)
+pixel_size = 0.001575
+shaded = true
+modulate = Color(0.65882355, 0.9098039, 1, 1)
+text = "WAINSCOT ANCHOR SWITCH"
+font_size = 64
+outline_size = 0
+
+[node name="EvictMarker" type="Marker3D" parent="Rooms/QuantumWainscotHall" unique_id=218585864]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 2.4)
 
-[node name="SanctumWainscotChain" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1847000767]
+[node name="SanctumWainscotChain" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1236738769]
 script = ExtResource("17_jmhp0")
 chain_id = "sanctum_rail"
 points = PackedVector3Array(1.5, 0, 0.6, 5.2, 0, 0.6, 7.2, 0, 0.6, 11.8, 0, 0.6, 11.8, 0, 4)
 bridge_segment_index = 1
 bridge_expression = "variant_gap_wall == 1"
 
-[node name="PurpleSanctumWard" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=92771328]
+[node name="PurpleSanctumWard" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=997632111]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 4)
 script = ExtResource("18_kw1kx")
 ward_id = "purple_sanctum"
@@ -735,43 +819,43 @@ box_size = Vector3(6.6, 3.2, 7.6)
 required_chain_id = "sanctum_rail"
 evict_marker = NodePath("../EvictMarker")
 
-[node name="SanctumExitGate" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=650173163]
+[node name="SanctumExitGate" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1715941779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0, 4)
 script = ExtResource("19_32lw5")
 expression = "ward_exempt_purple_sanctum"
 variant_names = PackedStringArray("Locked", "Unlocked")
 
-[node name="Locked" type="Node3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate" unique_id=322760133]
+[node name="Locked" type="Node3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate" unique_id=1803461127]
 
-[node name="SealedGate" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Locked" unique_id=978240786]
+[node name="SealedGate" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Locked" unique_id=484159929]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Locked/SealedGate" unique_id=912089475]
-material_override = SubResource("ShaderMaterial_76xyc")
-mesh = SubResource("BoxMesh_frprl")
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Locked/SealedGate" unique_id=184217122]
+material_override = SubResource("ShaderMaterial_4r18n")
+mesh = SubResource("BoxMesh_l5r8n")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Locked/SealedGate" unique_id=543549313]
-shape = SubResource("BoxShape3D_qqw6t")
+[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Locked/SealedGate" unique_id=612104591]
+shape = SubResource("BoxShape3D_6ekmh")
 
-[node name="Unlocked" type="Node3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate" unique_id=869456354]
+[node name="Unlocked" type="Node3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate" unique_id=802450385]
 visible = false
 
-[node name="OpenGate" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Unlocked" unique_id=1636576599]
+[node name="OpenGate" type="StaticBody3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Unlocked" unique_id=30828523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Unlocked/OpenGate" unique_id=1268196836]
-material_override = SubResource("ShaderMaterial_liskq")
-mesh = SubResource("BoxMesh_agkyb")
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Unlocked/OpenGate" unique_id=1528735582]
+material_override = SubResource("ShaderMaterial_dnsbj")
+mesh = SubResource("BoxMesh_w57ka")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Unlocked/OpenGate" unique_id=1675728078]
-shape = SubResource("BoxShape3D_6w85f")
+[node name="Shape" type="CollisionShape3D" parent="Rooms/QuantumWainscotHall/SanctumExitGate/Unlocked/OpenGate" unique_id=447749820]
+shape = SubResource("BoxShape3D_vc8yb")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1567810688]
+[node name="RuleBadge" type="Node3D" parent="Rooms/QuantumWainscotHall" unique_id=1020568977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.2)
 script = ExtResource("20_62q0s")
 zone_id = "quantum_wainscot"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=397178890]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1802458566]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
 script = ExtResource("21_uqcbd")

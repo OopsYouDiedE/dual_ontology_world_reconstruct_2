@@ -280,10 +280,10 @@ shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_s01l7"]
-size = Vector3(0.25, 2.1, 1.3)
+size = Vector3(0.34, 2.34, 1.68)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_he0ci"]
-size = Vector3(0.25, 2.1, 1.3)
+size = Vector3(0.34, 2.34, 1.68)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_gxwfe"]
 render_priority = 0
@@ -327,21 +327,21 @@ size = Vector3(0.25, 0.2, 1.3)
 [sub_resource type="BoxShape3D" id="BoxShape3D_73s37"]
 size = Vector3(0.25, 0.2, 1.3)
 
-[node name="SynergyT03T01Testbed" type="Node3D" unique_id=691174882]
+[node name="SynergyT03T01Testbed" type="Node3D" unique_id=1654349132]
 script = ExtResource("1_3xx4h")
 template_id = "synergy_t03_t01_testbed"
 room_label = "Synergy T-03 x T-01 Celestial Pendulum"
 lot_size = 22
 
-[node name="Level" type="Node3D" parent="." unique_id=1775526488]
+[node name="Level" type="Node3D" parent="." unique_id=724794646]
 script = ExtResource("2_hg1eh")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1543789439]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=145987073]
 environment = SubResource("Environment_hwnfc")
 
-[node name="Floors" type="Node3D" parent="." unique_id=245496399]
+[node name="Floors" type="Node3D" parent="." unique_id=1283672090]
 
-[node name="Floor_observatory" type="Node3D" parent="Floors" unique_id=1951460881]
+[node name="Floor_observatory" type="Node3D" parent="Floors" unique_id=866970651]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
 script = ExtResource("3_kv3gg")
 room_id = "observatory"
@@ -350,7 +350,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_7318t")
 
-[node name="Floor_crypt" type="Node3D" parent="Floors" unique_id=662939835]
+[node name="Floor_crypt" type="Node3D" parent="Floors" unique_id=1431572357]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 4)
 script = ExtResource("3_kv3gg")
 room_id = "crypt"
@@ -359,7 +359,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_hqiv2")
 
-[node name="Floor_safe_escape" type="Node3D" parent="Floors" unique_id=283268569]
+[node name="Floor_safe_escape" type="Node3D" parent="Floors" unique_id=183718827]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 2)
 script = ExtResource("3_kv3gg")
 room_id = "safe_escape"
@@ -368,7 +368,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_l2fi1")
 
-[node name="Floor_scrap_wing" type="Node3D" parent="Floors" unique_id=924637472]
+[node name="Floor_scrap_wing" type="Node3D" parent="Floors" unique_id=445195573]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 6)
 script = ExtResource("3_kv3gg")
 room_id = "scrap_wing"
@@ -377,35 +377,35 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_wr7f0")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1118381210]
+[node name="Ceilings" type="Node3D" parent="." unique_id=1551947308]
 
-[node name="Ceiling_observatory" type="CSGBox3D" parent="Ceilings" unique_id=1352085765]
+[node name="Ceiling_observatory" type="CSGBox3D" parent="Ceilings" unique_id=1080085952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.28, 4)
 use_collision = true
 size = Vector3(6, 0.16, 8)
 material = SubResource("ShaderMaterial_1psh7")
 
-[node name="Ceiling_crypt" type="CSGBox3D" parent="Ceilings" unique_id=1383185220]
+[node name="Ceiling_crypt" type="CSGBox3D" parent="Ceilings" unique_id=1464096159]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.28, 4)
 use_collision = true
 size = Vector3(8, 0.16, 8)
 material = SubResource("ShaderMaterial_1psh7")
 
-[node name="Ceiling_safe_escape" type="CSGBox3D" parent="Ceilings" unique_id=990787046]
+[node name="Ceiling_safe_escape" type="CSGBox3D" parent="Ceilings" unique_id=103985867]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 3.28, 2)
 use_collision = true
 size = Vector3(4, 0.16, 4)
 material = SubResource("ShaderMaterial_1psh7")
 
-[node name="Ceiling_scrap_wing" type="CSGBox3D" parent="Ceilings" unique_id=2107605832]
+[node name="Ceiling_scrap_wing" type="CSGBox3D" parent="Ceilings" unique_id=1788120074]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 3.28, 6)
 use_collision = true
 size = Vector3(4, 0.16, 4)
 material = SubResource("ShaderMaterial_1psh7")
 
-[node name="Walls" type="Node3D" parent="." unique_id=1515732305]
+[node name="Walls" type="Node3D" parent="." unique_id=861194153]
 
-[node name="N_All" type="Node3D" parent="Walls" unique_id=336631439]
+[node name="N_All" type="Node3D" parent="Walls" unique_id=1751035754]
 script = ExtResource("10_ugg2y")
 end_point = Vector3(18, 0, 0)
 wall_height = 3.2
@@ -413,7 +413,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_sv53l")
 
-[node name="S_All" type="Node3D" parent="Walls" unique_id=1587992818]
+[node name="S_All" type="Node3D" parent="Walls" unique_id=573053889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_ugg2y")
 end_point = Vector3(18, 0, 0)
@@ -422,7 +422,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_sv53l")
 
-[node name="W_Obs" type="Node3D" parent="Walls" unique_id=583489137]
+[node name="W_Obs" type="Node3D" parent="Walls" unique_id=464835235]
 script = ExtResource("10_ugg2y")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -430,7 +430,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_sv53l")
 
-[node name="Mid_Crypt" type="Node3D" parent="Walls" unique_id=1314710996]
+[node name="Mid_Crypt" type="Node3D" parent="Walls" unique_id=713474589]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 script = ExtResource("10_ugg2y")
 end_point = Vector3(0, 0, 8)
@@ -445,7 +445,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="E_Crypt" type="Node3D" parent="Walls" unique_id=1537417402]
+[node name="E_Crypt" type="Node3D" parent="Walls" unique_id=289706786]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 0)
 script = ExtResource("10_ugg2y")
 end_point = Vector3(0, 0, 8)
@@ -460,7 +460,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="Mid_Out" type="Node3D" parent="Walls" unique_id=1902298806]
+[node name="Mid_Out" type="Node3D" parent="Walls" unique_id=6720941]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 4)
 script = ExtResource("10_ugg2y")
 wall_height = 3.2
@@ -468,7 +468,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_sv53l")
 
-[node name="E_Out" type="Node3D" parent="Walls" unique_id=752570132]
+[node name="E_Out" type="Node3D" parent="Walls" unique_id=1441774189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, 0)
 script = ExtResource("10_ugg2y")
 end_point = Vector3(0, 0, 8)
@@ -477,103 +477,103 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_sv53l")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1570930594]
+[node name="Shell" type="Node3D" parent="." unique_id=48414392]
 
-[node name="ObsLight" type="OmniLight3D" parent="Shell" unique_id=690357727]
+[node name="ObsLight" type="OmniLight3D" parent="Shell" unique_id=622628742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7, 4)
 light_color = Color(0.72156864, 0.76862746, 1, 1)
 light_energy = 1.6
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="CryptLight" type="OmniLight3D" parent="Shell" unique_id=624453730]
+[node name="CryptLight" type="OmniLight3D" parent="Shell" unique_id=1078335931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.7, 4)
 light_color = Color(0.49019608, 0.54901963, 0.8784314, 1)
 light_energy = 1.5
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="SafeLight" type="OmniLight3D" parent="Shell" unique_id=2022124144]
+[node name="SafeLight" type="OmniLight3D" parent="Shell" unique_id=641917859]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.6, 2)
 light_color = Color(0.61960787, 1, 0.72156864, 1)
 light_energy = 1.5
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="ScrapLight" type="OmniLight3D" parent="Shell" unique_id=1029751356]
+[node name="ScrapLight" type="OmniLight3D" parent="Shell" unique_id=1914656502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.6, 6)
 light_color = Color(1, 0.5411765, 0.5882353, 1)
 light_energy = 1.4
 omni_range = 6.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=2013102399]
+[node name="Rooms" type="Node3D" parent="." unique_id=32133980]
 
-[node name="CelestialPendulumHall" type="Node3D" parent="Rooms" unique_id=123278941]
+[node name="CelestialPendulumHall" type="Node3D" parent="Rooms" unique_id=706317360]
 
-[node name="EscapeShaftMarker" type="Marker3D" parent="Rooms/CelestialPendulumHall" unique_id=820085370]
+[node name="EscapeShaftMarker" type="Marker3D" parent="Rooms/CelestialPendulumHall" unique_id=1799834765]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 4)
 
-[node name="SafeEscapeTarget" type="Marker3D" parent="Rooms/CelestialPendulumHall" unique_id=1359869234]
+[node name="SafeEscapeTarget" type="Marker3D" parent="Rooms/CelestialPendulumHall" unique_id=2055743212]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 2)
 
-[node name="ScrapWingTarget" type="Marker3D" parent="Rooms/CelestialPendulumHall" unique_id=1112408313]
+[node name="ScrapWingTarget" type="Marker3D" parent="Rooms/CelestialPendulumHall" unique_id=51743590]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 6)
 
-[node name="CryptArmillary" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1695875684]
+[node name="CryptArmillary" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=2063687331]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
 script = ExtResource("11_tcq55")
 crypt_bounds = Vector3(7.6, 3.2, 7.6)
 crypt_offset = Vector3(7, 1.6, 0)
 escape_shaft_marker = NodePath("../EscapeShaftMarker")
 
-[node name="StarLockedCoffer" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1273034806]
+[node name="StarLockedCoffer" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1112707273]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 4)
 script = ExtResource("12_0h4g0")
 
-[node name="TidalStairsDoor" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=522483934]
+[node name="TidalStairsDoor" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=483975092]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 0, 4)
 script = ExtResource("13_ojjjl")
 expression = "stars_aligned_crypt_sky"
 variant_names = PackedStringArray("Submerged", "StairsOpen")
 swap_unseen = false
 
-[node name="Submerged" type="Node3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor" unique_id=1883262263]
+[node name="Submerged" type="Node3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor" unique_id=1185622072]
 
-[node name="SubmergedRock" type="StaticBody3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/Submerged" unique_id=1680302239]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+[node name="SubmergedRock" type="StaticBody3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/Submerged" unique_id=1103411600]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/Submerged/SubmergedRock" unique_id=449255233]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/Submerged/SubmergedRock" unique_id=1734089027]
 material_override = SubResource("ShaderMaterial_fmjvd")
 mesh = SubResource("BoxMesh_s01l7")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/Submerged/SubmergedRock" unique_id=1003595704]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/Submerged/SubmergedRock" unique_id=441279664]
 shape = SubResource("BoxShape3D_he0ci")
 
-[node name="StairsOpen" type="Node3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor" unique_id=1301562585]
+[node name="StairsOpen" type="Node3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor" unique_id=1979979734]
 visible = false
 
-[node name="OpenStairs" type="StaticBody3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/StairsOpen" unique_id=1727796030]
+[node name="OpenStairs" type="StaticBody3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/StairsOpen" unique_id=1947347595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=893258615]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=1902667268]
 material_override = SubResource("ShaderMaterial_gxwfe")
 mesh = SubResource("BoxMesh_qbxsl")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=1645679477]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/CelestialPendulumHall/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=1936000839]
 shape = SubResource("BoxShape3D_73s37")
 
-[node name="CryptPendulum" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=7493201]
+[node name="CryptPendulum" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1075482919]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 1.5)
 script = ExtResource("14_gwc3f")
 pendulum_id = "crypt_pendulum"
 
-[node name="WatchSyncBench" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1496363463]
+[node name="WatchSyncBench" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1848448810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 2)
 script = ExtResource("15_sglnl")
 pendulum_id = "crypt_pendulum"
 
-[node name="CryptResonanceGate" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=726789922]
+[node name="CryptResonanceGate" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1406213140]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.65, 0, 2)
 script = ExtResource("16_tk8gw")
 gate_id = "crypt_iron_gate"
@@ -581,12 +581,12 @@ pendulum_id = "crypt_pendulum"
 normal_target = NodePath("../SafeEscapeTarget")
 wrong_warp_target = NodePath("../ScrapWingTarget")
 
-[node name="RuleBadge" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=1028852447]
+[node name="RuleBadge" type="Node3D" parent="Rooms/CelestialPendulumHall" unique_id=96484285]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.4)
 script = ExtResource("17_aanm3")
 zone_id = "celestial_pendulum"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1104421131]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=91475121]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 5.5)
 script = ExtResource("18_quocn")

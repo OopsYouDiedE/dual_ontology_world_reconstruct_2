@@ -16,6 +16,7 @@ var vol_rule: VolumeConservationRule
 var director: ObservationDirector
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -28,11 +29,13 @@ func define_level_manifest() -> Dictionary:
 		"objects": [],
 		"interactables": [],
 		"triggers": [
-			{"id": "trg_anchor_alcove", "how": "E 拉开西侧锚定灯闸", "source_id": "alcove_anchor_lamp", "condition": "北侧量子壁龛处于 Present 态", "effect": "anchored_north_alcove = true，量子地球仪不再随背对消失", "dialogue_id": "dlg_anchored"},
+			{"id": "trg_anchor_alcove", "how": "E 拉开北侧锚定灯闸", "source_id": "alcove_anchor_lamp", "condition": "北侧量子壁龛处于 Present 态", "effect": "anchored_north_alcove = true，量子地球仪不再随背对消失", "dialogue_id": "dlg_anchored"},
 			{"id": "trg_swap_globe", "how": "E 搬取量子地球仪补入南侧槽位并取走核心钥匙匣", "source_id": "p03_slot_core_slot", "condition": "已锚定", "effect": "槽位稳守 2/2 balanced，安全脱身", "dialogue_id": ""},
+			{"id": "trg_reset", "how": "E 复位铃", "source_id": "reset_bell", "condition": "任何时候", "effect": "重置 S-02 与 P-03 全部状态（防软锁）", "dialogue_id": ""},
 		],
 		"dialogues": [
 			{"id": "dlg_anchored", "speaker": "", "text_zh": "北侧量子壁龛已锚定！现在可以把地球仪搬去补位，它不会在背对时消失了。", "text_en": "North quantum alcove anchored! Safe to place the globe in the slot without it vanishing behind your back."},
+			{"id": "dlg_anchored_empty", "speaker": "", "text_zh": "锚定灯在壁龛为空时合闸了——请先关闸、背对片刻等量子地球仪重新出现后再锚定！", "text_en": "Alcove anchor engaged while empty—switch it off, look away so the quantum globe returns, then re-anchor!"},
 		],
 	}
 
@@ -67,12 +70,19 @@ func get_level_player() -> Node3D:
 	return player
 
 func _on_level_action(action_id: String, ctx: Dictionary) -> void:
+	if action_id == "syn_reset":
+		reset_testbed()
+		return
 	if action_id == "obs_lamp:alcove_anchor_lamp" and director != null:
 		if not ctx.get("handled_by_rules", false):
 			director.handle_action(action_id)
 		world_rules.step(0.0)
 		if bool(world_rules.fact("anchored_north_alcove", false)):
-			play_dialogue("dlg_anchored")
+			var sec := director.sector("north_alcove") as ObservedSector3D
+			if sec != null and sec.variant_name() == "Present":
+				play_dialogue("dlg_anchored")
+			else:
+				play_dialogue("dlg_anchored_empty")
 		runtime.refresh_interactions()
 		return
 	if not ctx.get("handled_by_rules", false):
@@ -82,6 +92,19 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 		elif director != null and director.handle_action(action_id):
 			world_rules.step(0.0)
 			runtime.refresh_interactions()
+
+func reset_testbed() -> void:
+	world_rules.forget_saved()
+	if director != null:
+		director.restore(director.authored)
+		director.rebase_start()
+	if vol_rule != null:
+		vol_rule.reset_all()
+	_exit_reached = false
+	if is_instance_valid(player):
+		player.global_position = Vector3(5.0, 0.0, 4.8)
+	world_rules.step(0.0)
+	runtime.refresh_interactions()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_F3:
@@ -93,6 +116,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.x > 10.3:
+		_exit_reached = true
+		runtime.toast(R18n.pick("已抵达东侧安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

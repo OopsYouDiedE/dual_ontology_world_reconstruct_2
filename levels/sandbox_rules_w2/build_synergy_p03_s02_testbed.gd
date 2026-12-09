@@ -94,13 +94,18 @@ func build() -> void:
 	kit.mesh_box(globe, "GlobeMesh", Vector3(0.26, 0.26, 0.26), Vector3(0.0, 0.13, 0.0), Kit.flat("5ec8e5", 1.2), false)
 	kit.quantum(alcove.sector, Quantum.Lifecycle.CYCLIC_ORDER, {"cycle": 2.5, "zone": "hall"})
 
-	# West SwitchLamp3D + QuantumAnchor3D targeting north_alcove
-	var anchor_lamp: Node3D = kit.switch_lamp(hall, "alcove_anchor_lamp", Vector3(0.24, 2.0, 3.0), ["壁龛锚定灯", "Alcove anchor lamp"], {
+	# North-left SwitchLamp3D + QuantumAnchor3D targeting north_alcove (visible right from spawn)
+	var anchor_lamp: Node3D = kit.switch_lamp(hall, "alcove_anchor_lamp", Vector3(3.1, 2.0, 0.24), ["壁龛锚定灯", "Alcove anchor lamp"], {
 		"lit": false, "hold": 0.0, "glow": 3.5, "energy": 1.5, "range": 4.5, "color": "7ce0ff",
 		"bulb": 0.06, "shade": Vector3(0.16, 0.10, 0.16), "shade_y": 0.06,
 	})
-	(anchor_lamp.get_node("Switch") as Node3D).position = Vector3(0.05, -0.85, 0.0)
-	kit.anchor(hall, "alcove_hold", Vector3(0.20, 2.35, 2.2), Anchor.Mode.LIGHT_CIRCUIT, [alcove.sector], {"lamp": anchor_lamp})
+	(anchor_lamp.get_node("Switch") as Node3D).position = Vector3(0.0, -0.85, 0.05)
+	kit.mesh_box(anchor_lamp, "SwitchBox", Vector3(0.24, 0.34, 0.14), Vector3(0.0, -0.85, -0.08), Kit.finish("323b45", 0.5))
+	kit.mesh_box(anchor_lamp, "SwitchLever", Vector3(0.12, 0.05, 0.12), Vector3(0.0, -0.85, 0.03), Kit.flat("e8c468", 0.9), false)
+	kit.anchor(hall, "alcove_hold", Vector3(3.1, 2.35, 0.22), Anchor.Mode.LIGHT_CIRCUIT, [alcove.sector], {"lamp": anchor_lamp})
+	kit.enamel_sign(hall, "AnchorSwitchSign", "ALCOVE ANCHOR SWITCH", Vector3(3.1, 2.58, 0.14), 0.0, Vector2(2.05, 0.24), "19384a", "a8e8ff")
+	kit.enamel_sign(hall, "AlcoveSign", "QUANTUM ALCOVE · ANCHOR BEFORE MOVING", Vector3(6.2, 2.58, 0.14), 0.0, Vector2(3.1, 0.24), "3b2814", "ffe49a")
+	kit.enamel_sign(hall, "EastExitSign", "EAST SAFE EXIT", Vector3(9.86, 2.65, 4.5), -PI * 0.5, Vector2(1.5, 0.24), "1d4a2c", "d4ffe0")
 
 	# ── P-03 South Core Slot (req=2) holding the Core Key Box (medium=2) ──
 	var vz := VolZone.new()
@@ -127,6 +132,11 @@ func build() -> void:
 	key_box.is_key_objective = true
 	kit.put(hall, key_box, "CoreKeyBox", Vector3(5.0, 0.88, 7.6))
 	kit.mesh_box(key_box, "BoxMesh", Vector3(0.26, 0.22, 0.24), Vector3(0.0, 0.11, 0.0), Kit.flat("ffd24a", 1.3), false)
+
+	# Anti-softlock blue Reset Bell well away from CorePedestal
+	kit.solid_box(hall, "ResetStand", Vector3(0.45, 0.78, 0.45), Vector3(8.2, 0.39, 7.6), Kit.finish("5c422c", 0.7))
+	var reset_bell := kit.mesh_box(hall, "ResetBell", Vector3(0.12, 0.10, 0.12), Vector3(8.2, 0.83, 7.6), Kit.flat("6ec4e8", 1.1)) as Node3D
+	kit.interactable(reset_bell, "reset_bell", "复位铃", "Reset bell", "复位联动关", "Reset synergy testbed", "syn_reset", Vector3(0.0, 0.10, 0.0))
 
 	kit.rule_probe(hall, "hall", Vector3(5.0, 0.0, 4.5))
 

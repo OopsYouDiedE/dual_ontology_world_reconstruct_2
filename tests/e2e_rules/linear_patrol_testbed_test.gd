@@ -1,7 +1,7 @@
 extends SceneTree
 ## E2E headless test for D-02 (LinearPatrolRule) single-mechanic testbed, audit() negative
 ## checks, and D-02 × M-02 screen-snag + dry-plate escape synergy testbed.
-##   godot --headless --path . -s res://tests/e2e/linear_patrol_testbed_test.gd
+##   godot --headless --path . -s res://tests/e2e_rules/linear_patrol_testbed_test.gd
 
 const SINGLE_SCENE := "res://levels/sandbox_rules_w5/linear_patrol_testbed.tscn"
 const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/synergy_d02_m02_testbed.tscn"

@@ -35,6 +35,7 @@ const COLOR_SNAG := Color("f0c458")
 		_redraw()
 @export_range(3.0, 20.0, 0.5) var charge_range := 10.0
 @export_range(0.5, 2.5, 0.1) var snag_radius := 1.25
+@export_range(0.5, 2.5, 0.05) var min_player_distance := 1.15
 
 var home_position := Vector3.ZERO
 var _vis_root: Node3D

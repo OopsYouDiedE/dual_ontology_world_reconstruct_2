@@ -10,6 +10,7 @@ var player: ShoulderPlayer3D
 var d04_rule: CountingDaemonRule
 var _readout: Label
 var _readout_on := false
+var _exit_toasted := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -37,6 +38,9 @@ func _setup() -> void:
 	root = content_root() as Node3D
 	runtime.interactions.add_scan_root(root)
 	player = root.get_node("Player") as ShoulderPlayer3D
+	if is_instance_valid(player):
+		player.rotation.y = 0.0
+		player.spawn_at(player.global_position, -PI * 0.5)
 	_readout = Label.new()
 	_readout.name = "RuleReadout"
 	_readout.position = Vector2(18, 72)
@@ -86,6 +90,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_toasted and is_instance_valid(player) and player.global_position.x >= 14.0:
+		_exit_toasted = true
+		runtime.toast(R18n.pick("★ 通关成功！计数守护进程已压住压力板，成功穿过东侧出口！", "★ CLEARED! Counting daemon held the plate—exited cleanly!"), 5.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

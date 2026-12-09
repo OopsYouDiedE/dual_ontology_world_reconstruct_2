@@ -96,7 +96,7 @@ func build() -> void:
 	door_sw.index = 0
 	kit.put(hall, door_sw, "ExposedDoorSwitch", Vector3(9.95, 0.0, 4.0))
 	var sw_s := kit.put(door_sw, Node3D.new(), "SolidWall") as Node3D
-	kit.solid_box(sw_s, "SolidBacking", Vector3(0.18, 2.1, 1.3), Vector3(0.0, 1.05, 0.0), Kit.finish("5c5246", 0.7))
+	kit.solid_box(sw_s, "SolidBacking", Vector3(0.26, 2.34, 1.68), Vector3(0.0, 1.17, 0.0), Kit.finish("5c5246", 0.7))
 	var sw_o := kit.put(door_sw, Node3D.new(), "ExposedDoor") as Node3D
 	kit.solid_box(sw_o, "OpenThreshold", Vector3(0.18, 0.16, 1.3), Vector3(0.0, 0.08, 0.0), Kit.finish("f0d890", 0.5))
 

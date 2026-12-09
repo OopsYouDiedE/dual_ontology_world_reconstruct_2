@@ -205,10 +205,10 @@ shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_u1uwb"]
-size = Vector3(0.25, 2.1, 1.3)
+size = Vector3(0.34, 2.34, 1.68)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_pa08t"]
-size = Vector3(0.25, 2.1, 1.3)
+size = Vector3(0.34, 2.34, 1.68)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8qnr0"]
 render_priority = 0
@@ -289,68 +289,33 @@ shader_parameter/triplanar_detail = 0.88
 shader_parameter/normal_strength = 0.32
 
 [sub_resource type="BoxMesh" id="BoxMesh_y7nqn"]
-size = Vector3(0.25, 2.1, 1.3)
+size = Vector3(0.08, 0.42, 0.9)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_powll"]
-size = Vector3(0.25, 2.1, 1.3)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_powll"]
+albedo_color = Color(0.28235295, 0.65882355, 0.47058824, 1)
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.28235295, 0.65882355, 0.47058824, 1)
+emission_energy_multiplier = 1.2
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_p32ot"]
-render_priority = 0
-shader = ExtResource("4_gr2jr")
-shader_parameter/toon_on = true
-shader_parameter/toon_strength = 0.86
-shader_parameter/clearline = null
-shader_parameter/two_tone = null
-shader_parameter/stone_sheen = null
-shader_parameter/source = null
-shader_parameter/axis = null
-shader_parameter/cone_cos = null
-shader_parameter/reach = null
-shader_parameter/shutter_open = null
-shader_parameter/cinder = null
-shader_parameter/two_editions = null
-shader_parameter/pigment = Color(0.28235295, 0.65882355, 0.47058824, 1)
-shader_parameter/grain = 0.06
-shader_parameter/surface_roughness = 0.5
-shader_parameter/runner = 0.0
-shader_parameter/wood = 0.0
-shader_parameter/emission_gain = 0.0
-shader_parameter/pale_wash = 0.0
-shader_parameter/vault_fill = 0.0
-shader_parameter/shaft_flat = null
-shader_parameter/flags = null
-shader_parameter/flag_size = null
-shader_parameter/joint_color = null
-shader_parameter/use_triplanar = true
-shader_parameter/albedo_tex = ExtResource("8_i2lj3")
-shader_parameter/normal_tex = ExtResource("9_tsyw2")
-shader_parameter/macro_tex = ExtResource("6_2577e")
-shader_parameter/triplanar_scale = 0.42
-shader_parameter/macro_scale = 0.09
-shader_parameter/triplanar_detail = 0.88
-shader_parameter/normal_strength = 0.32
+[sub_resource type="BoxMesh" id="BoxMesh_p32ot"]
+size = Vector3(0.08, 0.42, 0.9)
 
-[sub_resource type="BoxMesh" id="BoxMesh_maghs"]
-size = Vector3(0.25, 0.2, 1.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_sofah"]
-size = Vector3(0.25, 0.2, 1.3)
-
-[node name="CelestialRuleTestbed" type="Node3D" unique_id=1089911499]
+[node name="CelestialRuleTestbed" type="Node3D" unique_id=1705200614]
 script = ExtResource("1_55xi7")
 template_id = "celestial_rule_testbed"
 room_label = "T-03 Celestial Tide Crypt"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=1851894719]
+[node name="Level" type="Node3D" parent="." unique_id=1390521164]
 script = ExtResource("2_hm0ic")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1449902946]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=2129023318]
 environment = SubResource("Environment_n3ki8")
 
-[node name="Floors" type="Node3D" parent="." unique_id=2093969030]
+[node name="Floors" type="Node3D" parent="." unique_id=1271824523]
 
-[node name="Floor_observatory" type="Node3D" parent="Floors" unique_id=106000988]
+[node name="Floor_observatory" type="Node3D" parent="Floors" unique_id=603061194]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
 script = ExtResource("3_aptwe")
 room_id = "observatory"
@@ -359,7 +324,7 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_br7s3")
 
-[node name="Floor_crypt" type="Node3D" parent="Floors" unique_id=414956651]
+[node name="Floor_crypt" type="Node3D" parent="Floors" unique_id=658806297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 4)
 script = ExtResource("3_aptwe")
 room_id = "crypt"
@@ -368,23 +333,23 @@ floor_thickness = 0.15
 show_grid = false
 floor_material = SubResource("ShaderMaterial_vhp6t")
 
-[node name="Ceilings" type="Node3D" parent="." unique_id=1099135422]
+[node name="Ceilings" type="Node3D" parent="." unique_id=703695662]
 
-[node name="Ceiling_observatory" type="CSGBox3D" parent="Ceilings" unique_id=1383353249]
+[node name="Ceiling_observatory" type="CSGBox3D" parent="Ceilings" unique_id=1991467983]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.28, 4)
 use_collision = true
 size = Vector3(6, 0.16, 8)
 material = SubResource("ShaderMaterial_m03uy")
 
-[node name="Ceiling_crypt" type="CSGBox3D" parent="Ceilings" unique_id=1649803967]
+[node name="Ceiling_crypt" type="CSGBox3D" parent="Ceilings" unique_id=1839219513]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 3.28, 4)
 use_collision = true
 size = Vector3(8, 0.16, 8)
 material = SubResource("ShaderMaterial_m03uy")
 
-[node name="Walls" type="Node3D" parent="." unique_id=754463361]
+[node name="Walls" type="Node3D" parent="." unique_id=426483660]
 
-[node name="N_All" type="Node3D" parent="Walls" unique_id=751307191]
+[node name="N_All" type="Node3D" parent="Walls" unique_id=1968564149]
 script = ExtResource("10_6gp4c")
 end_point = Vector3(14, 0, 0)
 wall_height = 3.2
@@ -392,7 +357,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_k4g1t")
 
-[node name="S_All" type="Node3D" parent="Walls" unique_id=185835709]
+[node name="S_All" type="Node3D" parent="Walls" unique_id=1052089296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 script = ExtResource("10_6gp4c")
 end_point = Vector3(14, 0, 0)
@@ -401,7 +366,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_k4g1t")
 
-[node name="W_Obs" type="Node3D" parent="Walls" unique_id=1601081868]
+[node name="W_Obs" type="Node3D" parent="Walls" unique_id=179591818]
 script = ExtResource("10_6gp4c")
 end_point = Vector3(0, 0, 8)
 wall_height = 3.2
@@ -409,7 +374,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_k4g1t")
 
-[node name="Mid_Crypt" type="Node3D" parent="Walls" unique_id=1389887413]
+[node name="Mid_Crypt" type="Node3D" parent="Walls" unique_id=72313027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
 script = ExtResource("10_6gp4c")
 end_point = Vector3(0, 0, 8)
@@ -424,7 +389,7 @@ openings = Array[Dictionary]([{
 "top": 2.25
 }])
 
-[node name="E_Crypt" type="Node3D" parent="Walls" unique_id=371555095]
+[node name="E_Crypt" type="Node3D" parent="Walls" unique_id=598427708]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 0)
 script = ExtResource("10_6gp4c")
 end_point = Vector3(0, 0, 8)
@@ -433,110 +398,102 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_k4g1t")
 
-[node name="Shell" type="Node3D" parent="." unique_id=992453188]
+[node name="Shell" type="Node3D" parent="." unique_id=1699695009]
 
-[node name="ObsLight" type="OmniLight3D" parent="Shell" unique_id=769878016]
+[node name="ObsLight" type="OmniLight3D" parent="Shell" unique_id=1509429090]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.7, 4)
 light_color = Color(0.72156864, 0.76862746, 1, 1)
 light_energy = 1.6
 omni_range = 10.0
 omni_attenuation = 1.25
 
-[node name="CryptLight" type="OmniLight3D" parent="Shell" unique_id=1966002267]
+[node name="CryptLight" type="OmniLight3D" parent="Shell" unique_id=746545530]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 2.7, 4)
 light_color = Color(0.49019608, 0.54901963, 0.8784314, 1)
 light_energy = 1.5
 omni_range = 11.0
 omni_attenuation = 1.25
 
-[node name="Rooms" type="Node3D" parent="." unique_id=1549835503]
+[node name="Rooms" type="Node3D" parent="." unique_id=1594632685]
 
-[node name="ObservatoryCrypt" type="Node3D" parent="Rooms" unique_id=246982875]
+[node name="ObservatoryCrypt" type="Node3D" parent="Rooms" unique_id=1359754311]
 
-[node name="EscapeShaftMarker" type="Marker3D" parent="Rooms/ObservatoryCrypt" unique_id=743327345]
+[node name="EscapeShaftMarker" type="Marker3D" parent="Rooms/ObservatoryCrypt" unique_id=34479940]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 4)
 
-[node name="CryptArmillary" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=1292072186]
+[node name="CryptArmillary" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=1574808839]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 4)
 script = ExtResource("11_t3lmb")
 crypt_bounds = Vector3(7.6, 3.2, 7.6)
 crypt_offset = Vector3(7, 1.6, 0)
 escape_shaft_marker = NodePath("../EscapeShaftMarker")
 
-[node name="StarLockedCoffer" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=904259968]
+[node name="StarLockedCoffer" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=186285805]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 4)
 script = ExtResource("12_r22ne")
 
-[node name="TidalStairsDoor" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=1894002686]
+[node name="TidalStairsDoor" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=117938855]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 0, 4)
 script = ExtResource("13_kcnkm")
 expression = "stars_aligned_crypt_sky"
 variant_names = PackedStringArray("Submerged", "StairsOpen")
 swap_unseen = false
 
-[node name="Submerged" type="Node3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor" unique_id=592916635]
+[node name="Submerged" type="Node3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor" unique_id=242066727]
 
-[node name="SubmergedRock" type="StaticBody3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/Submerged" unique_id=1609689556]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+[node name="SubmergedRock" type="StaticBody3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/Submerged" unique_id=1015660735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.17, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/Submerged/SubmergedRock" unique_id=112730112]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/Submerged/SubmergedRock" unique_id=896949765]
 material_override = SubResource("ShaderMaterial_ubfro")
 mesh = SubResource("BoxMesh_u1uwb")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/Submerged/SubmergedRock" unique_id=2029329314]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/Submerged/SubmergedRock" unique_id=1974701166]
 shape = SubResource("BoxShape3D_pa08t")
 
-[node name="StairsOpen" type="Node3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor" unique_id=1408594326]
+[node name="StairsOpen" type="Node3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor" unique_id=967211897]
 visible = false
 
-[node name="OpenStairs" type="StaticBody3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/StairsOpen" unique_id=540533028]
+[node name="OpenStairs" type="StaticBody3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/StairsOpen" unique_id=2101136764]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=879721257]
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=965051458]
 material_override = SubResource("ShaderMaterial_8qnr0")
 mesh = SubResource("BoxMesh_dxttj")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=1902467787]
+[node name="Shape" type="CollisionShape3D" parent="Rooms/ObservatoryCrypt/TidalStairsDoor/StairsOpen/OpenStairs" unique_id=700742953]
 shape = SubResource("BoxShape3D_6brfu")
 
-[node name="ObservatoryExitGate" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=1986053990]
+[node name="ObservatoryExitGate" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=1031608662]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, 4)
 script = ExtResource("13_kcnkm")
 expression = "star_chest_opened_star_coffer"
 variant_names = PackedStringArray("Locked", "Unlocked")
 swap_unseen = false
 
-[node name="Locked" type="Node3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate" unique_id=735032507]
+[node name="Locked" type="Node3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate" unique_id=155376540]
 
-[node name="SealedExit" type="StaticBody3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Locked" unique_id=227994679]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Locked/SealedExit" unique_id=737952948]
+[node name="SealPlaqueLocked" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Locked" unique_id=2058554934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.85, 0)
 material_override = SubResource("ShaderMaterial_grm08")
+cast_shadow = 0
 mesh = SubResource("BoxMesh_y7nqn")
 
-[node name="Shape" type="CollisionShape3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Locked/SealedExit" unique_id=1699096176]
-shape = SubResource("BoxShape3D_powll")
-
-[node name="Unlocked" type="Node3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate" unique_id=282275501]
+[node name="Unlocked" type="Node3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate" unique_id=742311967]
 visible = false
 
-[node name="OpenExit" type="StaticBody3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Unlocked" unique_id=505655599]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+[node name="SealPlaqueUnlocked" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Unlocked" unique_id=166435666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22, 1.85, 0)
+material_override = SubResource("StandardMaterial3D_powll")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_p32ot")
 
-[node name="Mesh" type="MeshInstance3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Unlocked/OpenExit" unique_id=1144283527]
-material_override = SubResource("ShaderMaterial_p32ot")
-mesh = SubResource("BoxMesh_maghs")
-
-[node name="Shape" type="CollisionShape3D" parent="Rooms/ObservatoryCrypt/ObservatoryExitGate/Unlocked/OpenExit" unique_id=1375744839]
-shape = SubResource("BoxShape3D_sofah")
-
-[node name="RuleBadge" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=1851991326]
+[node name="RuleBadge" type="Node3D" parent="Rooms/ObservatoryCrypt" unique_id=166001055]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 6.4)
 script = ExtResource("14_h8m8n")
 zone_id = "observatory"
 badge_offset = Vector3(0, 2.7, 0)
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=1385295582]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=251043752]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 5.5)
 script = ExtResource("15_feiul")

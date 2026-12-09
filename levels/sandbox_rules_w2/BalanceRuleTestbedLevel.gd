@@ -12,6 +12,7 @@ var player: ShoulderPlayer3D
 var balance_rule: BalanceRule
 var _readout: Label
 var _readout_on := false
+var _exit_reached := false
 
 func define_level_manifest() -> Dictionary:
 	return {
@@ -77,6 +78,7 @@ func _on_level_action(action_id: String, ctx: Dictionary) -> void:
 	if action_id == "b01_reset":
 		if balance_rule != null:
 			balance_rule.reset_all()
+		_exit_reached = false
 		world_rules.step(0.0)
 		runtime.refresh_interactions()
 		return
@@ -94,6 +96,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _process(_delta: float) -> void:
+	if not _exit_reached and is_instance_valid(player) and player.global_position.z < -0.5:
+		_exit_reached = true
+		runtime.toast(R18n.pick("已抵达北侧安全出口——本关通关！", "Exit chamber reached—level cleared!"), 4.5)
 	if _readout_on and is_instance_valid(_readout):
 		_readout.position = Vector2(536.0 if _inspector_visible else 18.0, 72.0)
 		_readout.text = readout_text()

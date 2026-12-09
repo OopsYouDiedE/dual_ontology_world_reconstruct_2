@@ -95,7 +95,7 @@ func build() -> void:
 	kit.put(atrium, vault_sw, "SecretVaultSwitch", Vector3(5.0, 0.0, 0.0))
 
 	var locked := kit.put(vault_sw, Node3D.new(), "Locked") as Node3D
-	kit.solid_box(locked, "SealedWall", Vector3(DOOR_W, DOOR_H, 0.20), Vector3(0.0, DOOR_H * 0.5, 0.0), plaster)
+	kit.solid_box(locked, "SealedWall", Vector3(DOOR_W + 0.26, DOOR_H + 0.14, 0.24), Vector3(0.0, (DOOR_H + 0.14) * 0.5, 0.0), plaster)
 	var open_v := kit.put(vault_sw, Node3D.new(), "SecretOpen") as Node3D
 	kit.door_frame(open_v, DOOR_W, DOOR_H, 75.0)
 	var ret_port := Port.new()
@@ -114,6 +114,15 @@ func build() -> void:
 	kit.put(atrium, rev, "NorthRevolvingDoor", Vector3(5.0, 0.0, 2.2))
 	rev.exit_switch_path = rev.get_path_to(vault_sw)
 	rev.return_port_path = rev.get_path_to(ret_port)
+	kit.mesh_box(rev, "BrassTriggerMat", Vector3(3.0, 0.03, 3.0), Vector3(0.0, 0.015, 0.0), Kit.flat("e0b248", 0.55), false)
+	kit.mesh_box(rev, "LeftBrassPillar", Vector3(0.16, 2.4, 0.16), Vector3(-1.45, 1.2, 0.0), Kit.finish("8a622a", 0.4), false)
+	kit.mesh_box(rev, "RightBrassPillar", Vector3(0.16, 2.4, 0.16), Vector3(1.45, 1.2, 0.0), Kit.finish("8a622a", 0.4), false)
+	kit.enamel_sign(atrium, "RevolvingSign", "REVOLVING TRANSIT · DWELL 2.5s (L1) + LEAF 1", Vector3(5.0, 2.72, 0.14), 0.0, Vector2(3.3, 0.24), "3b2814", "ffe49a")
+
+	# Anti-softlock blue Reset Bell in South-East corner (recovers from Layer 2 overshoot)
+	kit.solid_box(atrium, "ResetStand", Vector3(0.45, 0.78, 0.45), Vector3(8.2, 0.39, 8.2), Kit.finish("5c422c", 0.7))
+	var reset_bell := kit.mesh_box(atrium, "ResetBell", Vector3(0.12, 0.10, 0.12), Vector3(8.2, 0.83, 8.2), Kit.flat("6ec4e8", 1.1)) as Node3D
+	kit.interactable(reset_bell, "reset_bell", "复位铃", "Reset bell", "复位联动关", "Reset synergy testbed", "syn_reset", Vector3(0.0, 0.10, 0.0))
 
 	kit.rule_probe(atrium, "atrium", Vector3(5.0, 0.0, 3.8))
 

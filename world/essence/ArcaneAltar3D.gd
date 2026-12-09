@@ -12,8 +12,8 @@ const Facts := preload("res://framework/rules/FactExpression.gd")
 const Interactable := preload("res://framework/interaction/AcademyInteractable.gd")
 
 const COLOR_FROST := Color("9b82c9")
-const COLOR_WARN := Color("d4e8ff")
-const COLOR_ASCEND := Color("f0e6ff")
+const COLOR_WARN := Color("a9c8f0")
+const COLOR_ASCEND := Color("c4a0f2")
 
 enum AspectKind { WINTER = 0, LANTERN = 1 }
 
@@ -145,21 +145,22 @@ func _sync_visuals() -> void:
 	if _crystal_mesh == null or not is_instance_valid(_crystal_mesh):
 		return
 	var mat := StandardMaterial3D.new()
+	mat.roughness = 0.28
 	if _vis_stage >= 3:
-		mat.albedo_color = COLOR_ASCEND
+		mat.albedo_color = Color("b28ce8")
 		mat.emission_enabled = true
 		mat.emission = COLOR_ASCEND
-		mat.emission_energy_multiplier = 2.6
+		mat.emission_energy_multiplier = 1.25
 	elif _vis_warn:
-		mat.albedo_color = COLOR_WARN
+		mat.albedo_color = Color("96bae6")
 		mat.emission_enabled = true
 		mat.emission = COLOR_WARN
-		mat.emission_energy_multiplier = 2.2
+		mat.emission_energy_multiplier = 1.15
 	else:
 		mat.albedo_color = COLOR_FROST
 		mat.emission_enabled = true
 		mat.emission = COLOR_FROST
-		mat.emission_energy_multiplier = 0.8 + float(_vis_stage) * 0.4
+		mat.emission_energy_multiplier = 0.55 + float(_vis_stage) * 0.22
 	_crystal_mesh.material_override = mat
 
 func _redraw() -> void:

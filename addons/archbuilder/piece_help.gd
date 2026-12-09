@@ -38,10 +38,10 @@ const KINDS := {
 	},
 	"floor": {
 		"name": "地面 SmartFloorZone3D",
-		"what": "任意多边形地面，自带碰撞，决定关卡可走的格子。",
+		"what": "任意多边形地面，自带碰撞与运行时自动天花板（编辑器内默认隐藏），决定关卡可走的格子。",
 		"handles": ["■ 每个顶点：拖动改形状"],
 		"keys": ["F 工具：拖出矩形地面", "Ctrl+单击边：在最近的边上加顶点", "Ctrl+单击顶点：删除顶点"],
-		"params": ["polygon 顶点", "floor_thickness 厚度", "材质"],
+		"params": ["polygon 顶点", "floor_thickness 厚度", "ceiling_enabled / ceiling_height 天花板", "材质"],
 	},
 	"column": {
 		"name": "柱 StructureColumn3D",

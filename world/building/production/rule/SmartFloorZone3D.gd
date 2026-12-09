@@ -2,7 +2,7 @@
 extends "res://world/structure/StructurePiece3D.gd"
 
 ## SmartFloorZone3D: Godot 4.7 @tool parametric floor zone and room boundary.
-## Generates polygon floor parquet/stone slab, ceiling (optional), editor reference grid,
+## Generates polygon floor parquet/stone slab, auto runtime ceiling (hidden in editor), editor reference grid,
 ## and registers room culling AABB bounds with RoomStreamingController.
 
 signal floor_zone_rebuilt()
@@ -35,7 +35,7 @@ signal floor_zone_rebuilt()
 		floor_thickness = v
 		shape_changed()
 
-@export var ceiling_enabled: bool = false:
+@export var ceiling_enabled: bool = true:
 	set(v):
 		ceiling_enabled = v
 		_queue_rebuild()
@@ -43,6 +43,12 @@ signal floor_zone_rebuilt()
 @export_range(2.0, 6.0, 0.1) var ceiling_height: float = 3.0:
 	set(v):
 		ceiling_height = v
+		_queue_rebuild()
+
+## Ceilings are hidden in the Godot editor by default so rooms stay open for top-down editing.
+@export var show_ceiling_in_editor: bool = false:
+	set(v):
+		show_ceiling_in_editor = v
 		_queue_rebuild()
 
 @export var show_grid: bool = true:
@@ -249,8 +255,10 @@ func rebuild() -> void:
 		floor_inst.material_override = floor_material
 	visual_root.add_child(floor_inst)
 
-	# 4. Optional Ceiling
+	# 4. Auto Ceiling (always generated at runtime; hidden in the editor by default)
 	if ceiling_enabled and ceiling_height > 0.0:
+		var show_ceil := (not Engine.is_editor_hint()) or show_ceiling_in_editor
+		var ceil_col_faces := PackedVector3Array()
 		var c_st := SurfaceTool.new()
 		c_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for i in range(0, indices.size(), 3):
@@ -260,15 +268,35 @@ func rebuild() -> void:
 			var v0 := Vector3(p0_2d.x, ceiling_height, p0_2d.y)
 			var v1 := Vector3(p1_2d.x, ceiling_height, p1_2d.y)
 			var v2 := Vector3(p2_2d.x, ceiling_height, p2_2d.y)
-			c_st.set_normal(Vector3.DOWN)
-			c_st.add_vertex(v0); c_st.add_vertex(v2); c_st.add_vertex(v1)
-		var ceiling_mesh := c_st.commit()
-		var ceil_inst := MeshInstance3D.new()
-		ceil_inst.name = "CeilingMesh"
-		ceil_inst.mesh = ceiling_mesh
-		if ceiling_material != null:
-			ceil_inst.material_override = ceiling_material
-		visual_root.add_child(ceil_inst)
+			if show_ceil:
+				c_st.set_normal(Vector3.DOWN)
+				c_st.set_uv(Vector2(v0.x * 0.25, v0.z * 0.25))
+				c_st.add_vertex(v0)
+				c_st.set_uv(Vector2(v2.x * 0.25, v2.z * 0.25))
+				c_st.add_vertex(v2)
+				c_st.set_uv(Vector2(v1.x * 0.25, v1.z * 0.25))
+				c_st.add_vertex(v1)
+			if not Engine.is_editor_hint():
+				ceil_col_faces.append(v0)
+				ceil_col_faces.append(v2)
+				ceil_col_faces.append(v1)
+		if show_ceil:
+			var ceiling_mesh := c_st.commit()
+			var ceil_inst := MeshInstance3D.new()
+			ceil_inst.name = "CeilingMesh"
+			ceil_inst.mesh = ceiling_mesh
+			ceil_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if ceiling_material != null:
+				ceil_inst.material_override = ceiling_material
+			visual_root.add_child(ceil_inst)
+		if ceil_col_faces.size() >= 3:
+			var c_shape := ConcavePolygonShape3D.new()
+			c_shape.backface_collision = true
+			c_shape.set_faces(ceil_col_faces)
+			var c_col := CollisionShape3D.new()
+			c_col.name = "CeilingCollision"
+			c_col.shape = c_shape
+			collision_root.add_child(c_col)
 
 	# 5. Collision Shape
 	if col_faces.size() >= 3:

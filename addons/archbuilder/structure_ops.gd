@@ -295,6 +295,8 @@ static func make_floor(rect: Rect2) -> Dictionary:
 	var h := rect.size * 0.5
 	f.polygon = PackedVector2Array([Vector2(-h.x, -h.y), Vector2(h.x, -h.y), Vector2(h.x, h.y), Vector2(-h.x, h.y)])
 	f.floor_thickness = 0.15
+	f.ceiling_enabled = true
+	f.ceiling_height = 3.0
 	return _made("floor", f, "Floor", rect.get_center())
 
 static func make_column(p: Vector2) -> Dictionary:

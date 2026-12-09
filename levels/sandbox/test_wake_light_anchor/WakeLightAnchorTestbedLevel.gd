@@ -1,22 +1,33 @@
 extends AcademyLevelBase
 class_name WakeLightAnchorTestbedLevel
 ## Whitebox Opening Testbed (`levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn`).
-## Tests the S-02 opening beat with zero tutorial toasts:
-##   1. Enter from hallway by pushing open the room door.
-##   2. Switch off the cliff-attenuated main light (or go straight to sleep, auto-switching it off).
-##   3. Brief 1.4s live dark beat + 2.6s transition with procedural rustling audio.
-##   4. Wake in bedside-lamp cliff-light pool -> switch main light back on -> door, window, and
-##      dark-corner furniture are gone (sealed flush with zero coplanar overlap); lit-zone luggage stays.
-##   5. Climb onto the cabinet -> mantle to the vent ledge -> crouch through the sealed vent duct
-##      into the adjacent exit room using ShoulderPlayer3D.
+## Automated opening cutscene (no player control, no control prompts):
+##   1. Character walks from hallway to room door, opens it, steps inside, and closes it.
+##   2. Character walks to wall switch and turns OFF the cliff-attenuated main light,
+##      exposing the razor-sharp bedside light pool vs. pitch-black door/window/NE furniture.
+##   3. Character walks to the bed -> 1.4s live dark beat + 2.6s black transition with rustling audio.
+##   4. Wakes in bedside light pool -> hands full control & prompts to the player (ShoulderPlayer3D):
+##      flip switch to discover door/window/dark props vanished -> climb cabinet -> mantle vent ledge
+##      -> crouch through sealed vent duct into adjacent exit room.
 
 enum Phase {
-	PRE_SLEEP,
+	INTRO_AUTO,
 	PRE_SLEEP_DARK_BEAT,
 	SLEEP_TRANSITION,
 	POST_WAKE,
 	ESCAPED,
 }
+
+enum IntroStep {
+	WALK_TO_DOOR,
+	OPEN_DOOR,
+	ENTER_ROOM,
+	WALK_TO_SWITCH,
+	SWITCH_OFF,
+	WALK_TO_BED,
+}
+
+const INTRO_WALK_SPEED := 1.55
 
 var root: Node3D
 var player: ShoulderPlayer3D
@@ -28,6 +39,7 @@ var door_sealed_wall: StaticBody3D
 var window_group: Node3D
 var window_sealed_wall: StaticBody3D
 var dark_zone_props: Node3D
+var bed_interactable: Node
 
 var main_light: OmniLight3D
 var main_bulb: MeshInstance3D
@@ -40,14 +52,16 @@ var _door_open := false
 var _door_yaw := 0.0
 var _door_target_yaw := 0.0
 var _main_light_on := true
-var _phase: int = Phase.PRE_SLEEP
+var _phase: int = Phase.INTRO_AUTO
+var _intro_step: int = IntroStep.WALK_TO_DOOR
+var _step_t := 0.0
 var _phase_t := 0.0
 
-# Overlay for the sleep transition ("change" animation) + minimal keybind strip
+# Overlay for the sleep transition ("change" animation) + minimal keybind strip (hidden during intro)
 var _fade_rect: ColorRect
 var _hint_label: Label
 
-# Procedural rustling / click audio (self-contained, no external wav needed)
+# Procedural rustling audio (self-contained)
 var _rustle_player: AudioStreamPlayer
 var _rustle_pb: AudioStreamGeneratorPlayback
 var _rustle_active := false
@@ -106,6 +120,7 @@ func _setup() -> void:
 	window_group = root.get_node_or_null("DynamicState/WindowOpenableGroup") as Node3D
 	window_sealed_wall = root.get_node_or_null("DynamicState/WindowSealedWall") as StaticBody3D
 	dark_zone_props = root.get_node_or_null("DynamicState/DarkZoneProps") as Node3D
+	bed_interactable = root.get_node_or_null("Props/Bed/Bed_Frame/Interactable")
 
 	main_light = root.get_node_or_null("Lighting/MainCeilingLight") as OmniLight3D
 	main_bulb = root.get_node_or_null("Lighting/CeilingLampFixture/CeilingLamp_Bulb") as MeshInstance3D
@@ -124,12 +139,11 @@ func _setup() -> void:
 	_build_overlay()
 	_setup_rustle_audio()
 	WhiteboxRender.apply_to_scene(root)
-	_apply_world_state(false)
-	_set_main_light(true)
 
 	if is_instance_valid(runtime) and is_instance_valid(runtime.interactions):
 		runtime.interactions.add_scan_root(root)
-		runtime.refresh_interactions()
+
+	_start_auto_intro()
 
 
 func _build_overlay() -> void:
@@ -144,8 +158,49 @@ func _build_overlay() -> void:
 	_hint_label.name = "MinimalControlHint"
 	_hint_label.text = "WASD 移动  ·  Space 攀爬  ·  C 蹲伏  ·  E 互动  ·  R 重置"
 	_hint_label.position = Vector2(18, 18)
+	_hint_label.visible = false
 	UiStyle.style_label(_hint_label, UiStyle.make_font(), 13, Color(0.86, 0.88, 0.92, 0.78), 2)
 	ui_layer.add_child(_hint_label)
+
+
+func _set_player_control_and_prompts(enabled: bool) -> void:
+	if is_instance_valid(player):
+		player.controls = enabled
+		player.set_physics_process(enabled)
+		if not enabled:
+			player.velocity = Vector3.ZERO
+	if is_instance_valid(_hint_label):
+		_hint_label.visible = enabled
+	if is_instance_valid(runtime):
+		if is_instance_valid(runtime.dual_ui):
+			runtime.dual_ui.active_enabled = enabled
+			runtime.dual_ui.visible = enabled
+		if enabled:
+			runtime.refresh_interactions()
+
+
+func _start_auto_intro() -> void:
+	_stop_rustle()
+	_fade_rect.color.a = 0.0
+	_phase = Phase.INTRO_AUTO
+	_intro_step = IntroStep.WALK_TO_DOOR
+	_step_t = 0.0
+	_phase_t = 0.0
+	_door_open = false
+	_door_yaw = 0.0
+	_door_target_yaw = 0.0
+	if is_instance_valid(door_hinge):
+		door_hinge.rotation.y = 0.0
+	_apply_world_state(false)
+	_set_main_light(true)
+	if is_instance_valid(bed_interactable):
+		bed_interactable.set("enabled", false)
+	if is_instance_valid(player):
+		player.global_position = Vector3(5.80, 0.02, 0.0)
+		player.velocity = Vector3.ZERO
+		player.body_yaw = deg_to_rad(90.0) # facing -X toward door
+		player.yaw = deg_to_rad(90.0)
+	_set_player_control_and_prompts(false)
 
 
 func _setup_rustle_audio() -> void:
@@ -183,7 +238,6 @@ func _pump_rustle_audio(target_gain: float) -> void:
 		return
 	var t_now := Time.get_ticks_msec() * 0.001
 	for i in range(frames):
-		# Soft intermittent scraping / rustling bursts in the dark
 		var burst := 0.35 + 0.65 * pow(maxf(0.0, sin(t_now * 4.7 + float(i) * 0.0004) * cos(t_now * 1.9)), 2.0)
 		var raw := _rustle_rng.randf_range(-1.0, 1.0)
 		_rustle_lp = lerpf(_rustle_lp, raw, 0.24)
@@ -195,9 +249,85 @@ func _pump_rustle_audio(target_gain: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _phase != Phase.POST_WAKE and _phase != Phase.ESCAPED:
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_R:
 			reset_testbed()
+
+
+func _move_player_toward(target: Vector3, delta: float, speed := INTRO_WALK_SPEED) -> bool:
+	if not is_instance_valid(player):
+		return true
+	var cur := player.global_position
+	var diff := Vector3(target.x - cur.x, 0.0, target.z - cur.z)
+	var dist := diff.length()
+	if dist <= 0.08:
+		player.velocity = Vector3.ZERO
+		player._real_planar_speed = 0.0
+		return true
+	var dir := diff / dist
+	var desired_yaw := atan2(-dir.x, -dir.z)
+	player.body_yaw = lerp_angle(player.body_yaw, desired_yaw, minf(1.0, delta * 8.0))
+	player.yaw = lerp_angle(player.yaw, desired_yaw, minf(1.0, delta * 3.2))
+	var step_speed := minf(speed, dist / maxf(delta, 0.001))
+	player.velocity = Vector3(dir.x * step_speed, -2.0, dir.z * step_speed)
+	player.move_and_slide()
+	player._real_planar_speed = Vector2(player.velocity.x, player.velocity.z).length()
+	return false
+
+
+func _face_player_toward(target_yaw: float, delta: float) -> void:
+	if not is_instance_valid(player):
+		return
+	player.velocity = Vector3.ZERO
+	player._real_planar_speed = 0.0
+	player.body_yaw = lerp_angle(player.body_yaw, target_yaw, minf(1.0, delta * 8.0))
+	player.yaw = lerp_angle(player.yaw, target_yaw, minf(1.0, delta * 3.5))
+
+
+func _physics_process(delta: float) -> void:
+	if _phase != Phase.INTRO_AUTO:
+		return
+	_step_t += delta
+	match _intro_step:
+		IntroStep.WALK_TO_DOOR:
+			if _move_player_toward(Vector3(3.68, 0.02, 0.0), delta):
+				_intro_step = IntroStep.OPEN_DOOR
+				_step_t = 0.0
+				_door_open = true
+				_door_target_yaw = deg_to_rad(94.0)
+				if is_instance_valid(player):
+					player.trigger_controller_action(&"interact")
+		IntroStep.OPEN_DOOR:
+			_face_player_toward(deg_to_rad(90.0), delta)
+			if _step_t >= 0.55:
+				_intro_step = IntroStep.ENTER_ROOM
+				_step_t = 0.0
+		IntroStep.ENTER_ROOM:
+			if _move_player_toward(Vector3(2.15, 0.02, 0.15), delta):
+				_door_open = false
+				_door_target_yaw = 0.0
+				_intro_step = IntroStep.WALK_TO_SWITCH
+				_step_t = 0.0
+		IntroStep.WALK_TO_SWITCH:
+			if _move_player_toward(Vector3(2.30, 0.02, 1.14), delta, 1.35):
+				_intro_step = IntroStep.SWITCH_OFF
+				_step_t = 0.0
+		IntroStep.SWITCH_OFF:
+			_face_player_toward(deg_to_rad(-90.0), delta) # face +X toward wall switch
+			if _step_t >= 0.30 and _main_light_on:
+				_set_main_light(false)
+				if is_instance_valid(player):
+					player.trigger_controller_action(&"interact")
+			if _step_t >= 1.15:
+				_intro_step = IntroStep.WALK_TO_BED
+				_step_t = 0.0
+		IntroStep.WALK_TO_BED:
+			if _move_player_toward(Vector3(-1.30, 0.02, 1.28), delta, 1.45):
+				_phase = Phase.PRE_SLEEP_DARK_BEAT
+				_phase_t = 0.0
+				_start_rustle()
 
 
 func _process(delta: float) -> void:
@@ -207,6 +337,11 @@ func _process(delta: float) -> void:
 	if is_instance_valid(door_hinge) and absf(_door_yaw - _door_target_yaw) > 0.001:
 		_door_yaw = move_toward(_door_yaw, _door_target_yaw, delta * 3.8)
 		door_hinge.rotation.y = _door_yaw
+
+	# Keep control prompts strictly hidden during automated intro & sleep sequence
+	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION]:
+		if is_instance_valid(runtime) and is_instance_valid(runtime.dual_ui):
+			runtime.dual_ui.visible = false
 
 	# Subtle switch indicator breathing when post-wake & main light still off
 	if is_instance_valid(_switch_ind_mat):
@@ -225,6 +360,7 @@ func _process(delta: float) -> void:
 	match _phase:
 		Phase.PRE_SLEEP_DARK_BEAT:
 			_phase_t += delta
+			_face_player_toward(deg_to_rad(180.0), delta) # face +Z toward bed
 			_pump_rustle_audio(0.45)
 			if _phase_t >= 1.4:
 				_phase = Phase.SLEEP_TRANSITION
@@ -245,6 +381,7 @@ func _process(delta: float) -> void:
 						player.global_position = Vector3(-1.35, 0.02, 1.25)
 						player.velocity = Vector3.ZERO
 						player.body_yaw = deg_to_rad(-90.0)
+						player.yaw = deg_to_rad(-90.0)
 			else:
 				var out_t := clampf((_phase_t - 1.9) / (dur - 1.9), 0.0, 1.0)
 				_fade_rect.color.a = 1.0 - out_t
@@ -253,44 +390,20 @@ func _process(delta: float) -> void:
 				_fade_rect.color.a = 0.0
 				_stop_rustle()
 				_phase = Phase.POST_WAKE
-				if is_instance_valid(player):
-					player.set_physics_process(true)
-				if is_instance_valid(runtime):
-					runtime.refresh_interactions()
+				_set_player_control_and_prompts(true)
 		Phase.POST_WAKE:
 			if is_instance_valid(player) and player.global_position.x < -5.8:
 				_phase = Phase.ESCAPED
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
-	if _phase == Phase.PRE_SLEEP_DARK_BEAT or _phase == Phase.SLEEP_TRANSITION:
+	if _phase != Phase.POST_WAKE and _phase != Phase.ESCAPED:
 		return
 	match action_id:
-		"toggle_door":
-			if _phase == Phase.PRE_SLEEP:
-				_door_open = not _door_open
-				_door_target_yaw = deg_to_rad(94.0) if _door_open else 0.0
 		"toggle_main_light":
 			_set_main_light(not _main_light_on)
 			if is_instance_valid(player):
 				player.trigger_controller_action(&"interact")
-		"sleep_bed":
-			if _phase == Phase.PRE_SLEEP:
-				_begin_sleep_sequence()
-
-
-func _begin_sleep_sequence() -> void:
-	# Close door if left open and switch off main light so the player sees the cliff-lit bedside pool
-	_door_open = false
-	_door_target_yaw = 0.0
-	if _main_light_on:
-		_set_main_light(false)
-	if is_instance_valid(player):
-		player.velocity = Vector3.ZERO
-		player.set_physics_process(false)
-	_phase = Phase.PRE_SLEEP_DARK_BEAT
-	_phase_t = 0.0
-	_start_rustle()
 
 
 func _set_main_light(on: bool) -> void:
@@ -327,21 +440,4 @@ func _apply_world_state(post_wake: bool) -> void:
 
 
 func reset_testbed() -> void:
-	_stop_rustle()
-	_fade_rect.color.a = 0.0
-	_phase = Phase.PRE_SLEEP
-	_phase_t = 0.0
-	_door_open = false
-	_door_yaw = 0.0
-	_door_target_yaw = 0.0
-	if is_instance_valid(door_hinge):
-		door_hinge.rotation.y = 0.0
-	_apply_world_state(false)
-	_set_main_light(true)
-	if is_instance_valid(player):
-		player.set_physics_process(true)
-		player.global_position = Vector3(5.8, 0.02, 0.0)
-		player.velocity = Vector3.ZERO
-		player.body_yaw = deg_to_rad(-90.0)
-	if is_instance_valid(runtime):
-		runtime.refresh_interactions()
+	_start_auto_intro()

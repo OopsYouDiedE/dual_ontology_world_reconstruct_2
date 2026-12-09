@@ -405,7 +405,7 @@ func build() -> void:
 	player.allow_lamp_toggle = false
 	player.allow_crouch = true
 	player.allow_controller_actions = true
-	kit.put(scene, player, "Player", Vector3(5.80, 0.02, 0.0), deg_to_rad(-90.0))
+	kit.put(scene, player, "Player", Vector3(5.80, 0.02, 0.0))
 
 	# ── 6. Automated Zero Coplanar Same-Normal Overlap Audit (Both States!) ──
 	var v_pre := _audit_coplanar_same_normal("PRE_SLEEP", [door_sealed, win_sealed])

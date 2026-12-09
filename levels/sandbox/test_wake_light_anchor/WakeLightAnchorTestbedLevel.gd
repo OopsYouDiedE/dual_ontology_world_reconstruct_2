@@ -1,14 +1,9 @@
 extends AcademyLevelBase
 class_name WakeLightAnchorTestbedLevel
 ## Whitebox Opening Testbed (`levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn`).
-## Automated opening cutscene (no player control, no control prompts):
-##   1. Character walks from hallway to room door, opens it, steps inside, and closes it.
-##   2. Character walks to wall switch and turns OFF the cliff-attenuated main light,
-##      exposing the razor-sharp bedside light pool vs. pitch-black door/window/NE furniture.
-##   3. Character walks to the bed -> 1.4s live dark beat + 2.6s black transition with rustling audio.
-##   4. Wakes in bedside light pool -> hands full control & prompts to the player (ShoulderPlayer3D):
-##      flip switch to discover door/window/dark props vanished -> climb cabinet -> mantle vent ledge
-##      -> crouch through sealed vent duct into adjacent exit room.
+## Automated opening cutscene driven strictly via ShoulderPlayer3D's AI input hook (`set_ai_input`):
+## identical physics, locomotion, turning, IK, camera, and animations as human input, with player
+## controls locked and all control/interaction prompts hidden until waking up.
 
 enum Phase {
 	INTRO_AUTO,
@@ -26,8 +21,6 @@ enum IntroStep {
 	SWITCH_OFF,
 	WALK_TO_BED,
 }
-
-const INTRO_WALK_SPEED := 1.55
 
 var root: Node3D
 var player: ShoulderPlayer3D
@@ -166,9 +159,11 @@ func _build_overlay() -> void:
 func _set_player_control_and_prompts(enabled: bool) -> void:
 	if is_instance_valid(player):
 		player.controls = enabled
-		player.set_physics_process(enabled)
-		if not enabled:
-			player.velocity = Vector3.ZERO
+		player.set_physics_process(true) # Always run native ShoulderPlayer3D physics & animation pipeline!
+		if enabled:
+			player.clear_ai_input()
+		else:
+			player.set_ai_input(Vector3.ZERO)
 	if is_instance_valid(_hint_label):
 		_hint_label.visible = enabled
 	if is_instance_valid(runtime):
@@ -196,10 +191,9 @@ func _start_auto_intro() -> void:
 	if is_instance_valid(bed_interactable):
 		bed_interactable.set("enabled", false)
 	if is_instance_valid(player):
-		player.global_position = Vector3(5.80, 0.02, 0.0)
-		player.velocity = Vector3.ZERO
-		player.body_yaw = deg_to_rad(90.0) # facing -X toward door
-		player.yaw = deg_to_rad(90.0)
+		player.rotation = Vector3.ZERO
+		# In ShoulderPlayer3D, yaw = +90 deg faces -X (toward the guest room door from hallway)
+		player.spawn_at(Vector3(5.80, 0.02, 0.0), deg_to_rad(90.0))
 	_set_player_control_and_prompts(false)
 
 
@@ -256,34 +250,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			reset_testbed()
 
 
-func _move_player_toward(target: Vector3, delta: float, speed := INTRO_WALK_SPEED) -> bool:
+## Drives ShoulderPlayer3D strictly via virtual AI stick input (zero manual teleport/move_and_slide).
+func _steer_ai_toward(target: Vector3, formal_walk := false) -> bool:
 	if not is_instance_valid(player):
 		return true
 	var cur := player.global_position
 	var diff := Vector3(target.x - cur.x, 0.0, target.z - cur.z)
 	var dist := diff.length()
-	if dist <= 0.08:
-		player.velocity = Vector3.ZERO
-		player._real_planar_speed = 0.0
+	if dist <= 0.14:
+		player.set_ai_input(Vector3.ZERO)
 		return true
 	var dir := diff / dist
 	var desired_yaw := atan2(-dir.x, -dir.z)
-	player.body_yaw = lerp_angle(player.body_yaw, desired_yaw, minf(1.0, delta * 8.0))
-	player.yaw = lerp_angle(player.yaw, desired_yaw, minf(1.0, delta * 3.2))
-	var step_speed := minf(speed, dist / maxf(delta, 0.001))
-	player.velocity = Vector3(dir.x * step_speed, -2.0, dir.z * step_speed)
-	player.move_and_slide()
-	player._real_planar_speed = Vector2(player.velocity.x, player.velocity.z).length()
+	player.set_ai_input(dir, desired_yaw, false, formal_walk)
 	return false
-
-
-func _face_player_toward(target_yaw: float, delta: float) -> void:
-	if not is_instance_valid(player):
-		return
-	player.velocity = Vector3.ZERO
-	player._real_planar_speed = 0.0
-	player.body_yaw = lerp_angle(player.body_yaw, target_yaw, minf(1.0, delta * 8.0))
-	player.yaw = lerp_angle(player.yaw, target_yaw, minf(1.0, delta * 3.5))
 
 
 func _physics_process(delta: float) -> void:
@@ -292,39 +272,44 @@ func _physics_process(delta: float) -> void:
 	_step_t += delta
 	match _intro_step:
 		IntroStep.WALK_TO_DOOR:
-			if _move_player_toward(Vector3(3.68, 0.02, 0.0), delta):
+			if _steer_ai_toward(Vector3(3.72, 0.02, 0.0)):
 				_intro_step = IntroStep.OPEN_DOOR
 				_step_t = 0.0
 				_door_open = true
-				_door_target_yaw = deg_to_rad(94.0)
+				_door_target_yaw = deg_to_rad(-94.0)
 				if is_instance_valid(player):
+					player.set_ai_input(Vector3.ZERO, deg_to_rad(90.0))
 					player.trigger_controller_action(&"interact")
 		IntroStep.OPEN_DOOR:
-			_face_player_toward(deg_to_rad(90.0), delta)
+			if is_instance_valid(player):
+				player.set_ai_input(Vector3.ZERO, deg_to_rad(90.0))
 			if _step_t >= 0.55:
 				_intro_step = IntroStep.ENTER_ROOM
 				_step_t = 0.0
 		IntroStep.ENTER_ROOM:
-			if _move_player_toward(Vector3(2.15, 0.02, 0.15), delta):
+			if _steer_ai_toward(Vector3(2.15, 0.02, 0.15)):
 				_door_open = false
 				_door_target_yaw = 0.0
 				_intro_step = IntroStep.WALK_TO_SWITCH
 				_step_t = 0.0
 		IntroStep.WALK_TO_SWITCH:
-			if _move_player_toward(Vector3(2.30, 0.02, 1.14), delta, 1.35):
+			if _steer_ai_toward(Vector3(2.30, 0.02, 1.14), true):
 				_intro_step = IntroStep.SWITCH_OFF
 				_step_t = 0.0
 		IntroStep.SWITCH_OFF:
-			_face_player_toward(deg_to_rad(-90.0), delta) # face +X toward wall switch
-			if _step_t >= 0.30 and _main_light_on:
+			if is_instance_valid(player):
+				player.set_ai_input(Vector3.ZERO, deg_to_rad(-90.0)) # face +X toward east-wall switch
+			if _step_t >= 0.35 and _main_light_on:
 				_set_main_light(false)
 				if is_instance_valid(player):
 					player.trigger_controller_action(&"interact")
-			if _step_t >= 1.15:
+			if _step_t >= 1.20:
 				_intro_step = IntroStep.WALK_TO_BED
 				_step_t = 0.0
 		IntroStep.WALK_TO_BED:
-			if _move_player_toward(Vector3(-1.30, 0.02, 1.28), delta, 1.45):
+			if _steer_ai_toward(Vector3(-1.30, 0.02, 1.28)):
+				if is_instance_valid(player):
+					player.set_ai_input(Vector3.ZERO, deg_to_rad(180.0)) # face +Z toward bed
 				_phase = Phase.PRE_SLEEP_DARK_BEAT
 				_phase_t = 0.0
 				_start_rustle()
@@ -360,7 +345,6 @@ func _process(delta: float) -> void:
 	match _phase:
 		Phase.PRE_SLEEP_DARK_BEAT:
 			_phase_t += delta
-			_face_player_toward(deg_to_rad(180.0), delta) # face +Z toward bed
 			_pump_rustle_audio(0.45)
 			if _phase_t >= 1.4:
 				_phase = Phase.SLEEP_TRANSITION
@@ -378,10 +362,8 @@ func _process(delta: float) -> void:
 				if is_instance_valid(door_group) and door_group.visible:
 					_apply_world_state(true)
 					if is_instance_valid(player):
-						player.global_position = Vector3(-1.35, 0.02, 1.25)
-						player.velocity = Vector3.ZERO
-						player.body_yaw = deg_to_rad(-90.0)
-						player.yaw = deg_to_rad(-90.0)
+						# Wake facing +X toward the room center and east-wall light switch
+						player.spawn_at(Vector3(-1.35, 0.02, 1.25), deg_to_rad(-90.0))
 			else:
 				var out_t := clampf((_phase_t - 1.9) / (dur - 1.9), 0.0, 1.0)
 				_fade_rect.color.a = 1.0 - out_t

@@ -126,6 +126,12 @@ var right_hand: Node3D
 var held_lantern: Node3D
 var held_watch: Node3D
 var controls := true
+var ai_input_active := false
+var ai_move_world := Vector3.ZERO
+var ai_sprint := false
+var ai_formal_walk := false
+var ai_has_look_yaw := false
+var ai_look_yaw := 0.0
 
 var yaw := 0.0
 var pitch := deg_to_rad(-8.0)
@@ -315,6 +321,24 @@ func _on_pose_footstep(side: int, speed: float) -> void:
 
 
 # ── public API ───────────────────────────────────────────────────────────────
+
+func set_ai_input(move_world: Vector3, look_yaw := INF, sprint := false, formal_walk := false) -> void:
+	ai_input_active = true
+	ai_move_world = Vector3(move_world.x, 0.0, move_world.z)
+	ai_sprint = sprint
+	ai_formal_walk = formal_walk
+	ai_has_look_yaw = is_finite(look_yaw)
+	if ai_has_look_yaw:
+		ai_look_yaw = look_yaw
+
+
+func clear_ai_input() -> void:
+	ai_input_active = false
+	ai_move_world = Vector3.ZERO
+	ai_sprint = false
+	ai_formal_walk = false
+	ai_has_look_yaw = false
+
 
 func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	global_position = feet
@@ -692,6 +716,16 @@ func _physics_process(delta: float) -> void:
 			set_crouching(false)
 		_formal_walk = (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
 		sprinting = shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk
+	elif ai_input_active and state == EXPLORE:
+		wish = Vector3(ai_move_world.x, 0.0, ai_move_world.z)
+		if wish.length() > 1.0:
+			wish = wish.normalized()
+		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
+			_exit_controller_action_state()
+		_formal_walk = ai_formal_walk and not wish.is_zero_approx() and not crouching
+		sprinting = ai_sprint and not wish.is_zero_approx() and not crouching and not _formal_walk
+		if ai_has_look_yaw:
+			yaw = lerp_angle(yaw, ai_look_yaw, minf(1.0, delta * 3.5))
 	_tick_controller_action_state(delta)
 	var speed := SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else (WALK_SPEED * 0.60 if _formal_walk else WALK_SPEED))
 	if _action_state == &"sliding":

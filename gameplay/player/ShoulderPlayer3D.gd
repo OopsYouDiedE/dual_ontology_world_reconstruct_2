@@ -350,6 +350,8 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	global_position = feet
 	yaw = look_yaw
 	body_yaw = look_yaw
+	ai_look_yaw = look_yaw
+	ai_has_look_yaw = false
 	velocity = Vector3.ZERO
 	_last_velocity = Vector3.ZERO
 	_real_planar_speed = 0.0

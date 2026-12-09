@@ -24,7 +24,8 @@ const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.
 @export var background_color := Color(0.015, 0.018, 0.025)
 @export_range(0.2, 2.5, 0.05) var tonemap_exposure := 1.0
 @export var fog_enabled := false
-@export var fog_light_color := Color(0.01, 0.01, 0.015)
+@export var fog_light_color := Color(0.0, 0.0, 0.0)
+@export_range(0.0, 2.0, 0.05) var fog_light_energy := 0.0
 @export_range(0.0, 0.5, 0.005) var fog_density := 0.02
 ## Scales WhiteboxClay.gdshader grazing fresnel emission (0.0 in pitch-dark rooms prevents grey rim glow).
 @export_range(0.0, 0.12, 0.005) var whitebox_fresnel_strength := 0.06
@@ -69,11 +70,18 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 	)
 
 	var env := world_env.environment
+	# Ensure local color-based environment overrides are never polluted by a bright procedural sky.
+	env.background_mode = Environment.BG_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_sky_contribution = 0.0
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+
 	var amb_col := env.ambient_light_color
 	var amb_e := env.ambient_light_energy
 	var bg_col := env.background_color
 	var exp_val := env.tonemap_exposure
 	var fog_col := env.fog_light_color
+	var fog_e := env.fog_light_energy
 	var fog_d := env.fog_density if env.fog_enabled else 0.0
 	var fresnel := 0.06
 	var spd := 6.0
@@ -89,6 +97,7 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 			bg_col = v.background_color
 			exp_val = v.tonemap_exposure
 			fog_col = v.fog_light_color
+			fog_e = v.fog_light_energy
 			fog_d = v.fog_density if v.fog_enabled else 0.0
 			fresnel = v.whitebox_fresnel_strength
 			spd = v.blend_speed
@@ -99,6 +108,7 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 			bg_col = bg_col.lerp(v.background_color, w)
 			exp_val = lerpf(exp_val, v.tonemap_exposure, w)
 			fog_col = fog_col.lerp(v.fog_light_color, w)
+			fog_e = lerpf(fog_e, v.fog_light_energy, w)
 			fog_d = lerpf(fog_d, v.fog_density if v.fog_enabled else 0.0, w)
 			fresnel = lerpf(fresnel, v.whitebox_fresnel_strength, w)
 			spd = maxf(spd, v.blend_speed)
@@ -114,10 +124,11 @@ static func apply_at(tree: SceneTree, world_env: WorldEnvironment, probe_pos: Ve
 	var cur_fog_d := env.fog_density if env.fog_enabled else 0.0
 	var next_fog_d := lerpf(cur_fog_d, fog_d, alpha)
 	env.fog_light_color = env.fog_light_color.lerp(fog_col, alpha)
+	env.fog_light_energy = lerpf(env.fog_light_energy, fog_e, alpha)
 	env.fog_density = next_fog_d
 	env.fog_enabled = next_fog_d > 0.0005
 
-	for role in ["floor", "wall", "ceiling", "door", "interactable", "prop"]:
+	for role in ["floor", "wall", "ceiling", "door", "interactable", "prop", "character", "character_joint"]:
 		var mat := WhiteboxRender.get_material(role)
 		if mat is ShaderMaterial:
 			var cur_f := float((mat as ShaderMaterial).get_shader_parameter("fresnel_strength"))

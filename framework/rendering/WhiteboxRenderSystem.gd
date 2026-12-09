@@ -227,7 +227,7 @@ static func create_environment() -> Environment:
 ## Ensures a balanced Eevee studio key/fill lighting setup without duplicating existing lights.
 static func ensure_studio_lights(holder: Node) -> Dictionary:
 	var result := {"key": null, "fill": null}
-	if holder == null:
+	if holder == null or holder.get_meta("disable_whitebox_studio_lights", false):
 		return result
 	var has_dir_light := false
 	for n in holder.find_children("*", "DirectionalLight3D", true, false):

@@ -151,6 +151,7 @@ func build() -> void:
 
 	# ── Level Controller & Pitch-Dark Interior Environment (so lights define reality) ──
 	var level := LevelScript.new()
+	level.set_meta("disable_whitebox_studio_lights", true)
 	kit.put(scene, level, "Level")
 
 	var env := WorldEnvironment.new()
@@ -228,6 +229,10 @@ func build() -> void:
 	_box_bounds(vent, "Vent_South", Vector3(-5.36, 1.64, 0.60), Vector3(-3.24, 3.36, 0.76), wall_mat)
 	# Interior mantle ledge in front of vent (top y=1.80, headroom 2.00m > 1.76m)
 	_box_bounds(vent, "Vent_Ledge_Inside", Vector3(-3.00, 1.64, -0.60), Vector3(-2.25, 1.80, 0.60), door_mat)
+	_box_bounds(vent, "Vent_Bracket_N", Vector3(-3.00, 1.24, -0.58), Vector3(-2.32, 1.64, -0.50), door_mat, false)
+	_box_bounds(vent, "Vent_Bracket_S", Vector3(-3.00, 1.24, 0.50), Vector3(-2.32, 1.64, 0.58), door_mat, false)
+	# Broken/open upper vent grille slat (keeps y in [1.80, 3.06] = 1.26m clear for crouch)
+	_box_bounds(vent, "Vent_Grille_TopSlat", Vector3(-3.16, 3.08, -0.58), Vector3(-3.08, 3.15, 0.58), door_mat, false)
 
 	# Adjacent Exit Room Enclosure (x in [-9.60, -5.60], z in [-2.40, 2.40])
 	var exit_arch := kit.group("ExitRoom")
@@ -251,11 +256,16 @@ func build() -> void:
 	_box_bounds(door_grp, "DoorFrame_N", Vector3(3.04, 0.00, -0.65), Vector3(3.20, 2.22, -0.57), door_mat)
 	_box_bounds(door_grp, "DoorFrame_S", Vector3(3.04, 0.00, 0.57), Vector3(3.20, 2.22, 0.65), door_mat)
 
+	# Light-blocking door stops on hallway side of frame (disjoint from frame & leaf)
+	_box_bounds(door_grp, "DoorStop_N", Vector3(3.165, 0.004, -0.57), Vector3(3.195, 2.216, -0.545), door_mat, false)
+	_box_bounds(door_grp, "DoorStop_S", Vector3(3.165, 0.004, 0.545), Vector3(3.195, 2.216, 0.57), door_mat, false)
+	_box_bounds(door_grp, "DoorStop_Top", Vector3(3.165, 2.195, -0.545), Vector3(3.195, 2.22, 0.545), door_mat, false)
+
 	var door_hinge := Node3D.new()
-	kit.put(door_grp, door_hinge, "DoorHinge", Vector3(3.08, 0.00, -0.55))
-	var door_leaf := _box_bounds(door_hinge, "DoorLeaf", Vector3(0.00, 0.01, 0.00), Vector3(0.08, 2.21, 1.10), door_mat)
-	_box_bounds(door_hinge, "DoorHandle_Hall", Vector3(0.08, 0.98, 0.92), Vector3(0.14, 1.04, 1.04), inter_mat, false)
-	_box_bounds(door_hinge, "DoorHandle_Room", Vector3(-0.06, 0.98, 0.92), Vector3(0.00, 1.04, 1.04), inter_mat, false)
+	kit.put(door_grp, door_hinge, "DoorHinge", Vector3(3.08, 0.00, -0.568))
+	var door_leaf := _box_bounds(door_hinge, "DoorLeaf", Vector3(0.00, 0.004, 0.00), Vector3(0.08, 2.216, 1.136), door_mat)
+	_box_bounds(door_hinge, "DoorHandle_Hall", Vector3(0.08, 0.98, 0.94), Vector3(0.14, 1.04, 1.06), inter_mat, false)
+	_box_bounds(door_hinge, "DoorHandle_Room", Vector3(-0.06, 0.98, 0.94), Vector3(0.00, 1.04, 1.06), inter_mat, false)
 	kit.interactable(door_leaf, "room_door", "房门", "Room Door", "推门", "Open / Close", "toggle_door", Vector3(0.0, 0.05, 0.35), "Interactable")
 
 	# 2b. Sealed Door Wall (POST_WAKE only, exact flush fit into opening)
@@ -310,7 +320,8 @@ func build() -> void:
 	_box_bounds(props, "Nightstand", Vector3(-0.58, 0.00, 2.25), Vector3(0.02, 0.62, 2.85), prop_mat)
 	_box_bounds(props, "BedsideLamp_Base", Vector3(-0.38, 0.62, 2.45), Vector3(-0.18, 0.68, 2.65), door_mat, false)
 	_box_bounds(props, "BedsideLamp_Stem", Vector3(-0.31, 0.68, 2.52), Vector3(-0.25, 0.94, 2.58), door_mat, false)
-	var shade := _box_bounds(props, "BedsideLamp_Shade", Vector3(-0.42, 0.94, 2.41), Vector3(-0.14, 1.16, 2.69), _make_emissive_mat(Color(1.0, 0.90, 0.70), Color(1.0, 0.82, 0.48), 2.4), false)
+	var shade := _box_bounds(props, "BedsideLamp_Shade", Vector3(-0.42, 0.94, 2.41), Vector3(-0.14, 1.16, 2.69), _make_emissive_mat(Color(1.0, 0.90, 0.70), Color(1.0, 0.82, 0.48), 2.0), false)
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shade.set_meta("whitebox_preserve", true)
 
 	# Lit-zone Suitcase (stays intact after wake as visual proof of light-anchor contrast)
@@ -325,7 +336,7 @@ func build() -> void:
 	kit.put(props, sw_grp, "MainSwitch")
 	var sw_plate := _box_bounds(sw_grp, "SwitchPlate", Vector3(2.95, 1.14, 1.06), Vector3(3.00, 1.36, 1.24), inter_mat)
 	var sw_tog := _box_bounds(sw_grp, "SwitchToggle", Vector3(2.91, 1.21, 1.12), Vector3(2.95, 1.29, 1.18), door_mat, false)
-	var sw_ind := _box_bounds(sw_grp, "SwitchIndicator", Vector3(2.93, 1.31, 1.13), Vector3(2.95, 1.34, 1.17), _make_emissive_mat(Color(0.28, 0.92, 0.52), Color(0.28, 0.92, 0.52), 1.2), false)
+	var sw_ind := _box_bounds(sw_grp, "SwitchIndicator", Vector3(2.925, 1.30, 1.12), Vector3(2.95, 1.35, 1.18), _make_emissive_mat(Color(0.28, 0.92, 0.52), Color(0.28, 0.92, 0.52), 1.4), false)
 	sw_ind.set_meta("whitebox_preserve", true)
 	kit.interactable(sw_plate, "main_switch", "主灯开关", "Light Switch", "开关灯", "Toggle Light", "toggle_main_light", Vector3(-0.18, 0.05, 0.0), "Interactable")
 
@@ -341,63 +352,84 @@ func build() -> void:
 
 	var main_omni := OmniLight3D.new()
 	main_omni.light_color = Color(0.96, 0.95, 0.90)
-	main_omni.light_energy = 1.85
-	main_omni.omni_range = 8.6
-	main_omni.omni_attenuation = 0.10 # Non-standard flat-top cliff attenuation
+	main_omni.light_energy = 1.20
+	main_omni.omni_range = 8.4
+	main_omni.omni_attenuation = 0.14 # Non-standard flat-top cliff attenuation
 	main_omni.shadow_enabled = true
+	main_omni.shadow_blur = 1.8
+	main_omni.shadow_normal_bias = 1.5
+	main_omni.shadow_bias = 0.03
 	kit.put(lighting, main_omni, "MainCeilingLight", Vector3(0.0, 3.46, 0.0))
 
-	# Bedside Safe-Pool Cliff Lights (sharp boundary around SW bed + nightstand + suitcase; door/window/NE desk stay dark)
+	# Bedside Safe-Pool Cliff Lights (tight razor-sharp boundary around SW bed + nightstand + suitcase)
 	var bed_omni := OmniLight3D.new()
 	bed_omni.light_color = Color(1.0, 0.86, 0.62)
-	bed_omni.light_energy = 1.45
-	bed_omni.omni_range = 3.15
+	bed_omni.light_energy = 0.85
+	bed_omni.omni_range = 2.25
 	bed_omni.omni_attenuation = 0.08 # Non-standard flat-top cliff attenuation
 	bed_omni.shadow_enabled = true
-	kit.put(lighting, bed_omni, "BedsideOmniLight", Vector3(-0.32, 1.38, 2.38))
+	bed_omni.shadow_blur = 1.5
+	bed_omni.shadow_normal_bias = 1.2
+	kit.put(lighting, bed_omni, "BedsideOmniLight", Vector3(-0.28, 1.12, 2.50))
 
 	var bed_spot := SpotLight3D.new()
 	bed_spot.light_color = Color(1.0, 0.88, 0.68)
-	bed_spot.light_energy = 1.35
-	bed_spot.spot_range = 3.8
-	bed_spot.spot_angle = 50.0
+	bed_spot.light_energy = 0.85
+	bed_spot.spot_range = 2.85
+	bed_spot.spot_angle = 44.0
 	bed_spot.spot_attenuation = 0.06       # Non-standard hard-edge cliff distance decay
 	bed_spot.spot_angle_attenuation = 0.06 # Non-standard razor-sharp cone cutoff
 	bed_spot.shadow_enabled = true
+	bed_spot.shadow_blur = 1.5
+	bed_spot.shadow_normal_bias = 1.2
 	bed_spot.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
 	kit.put(lighting, bed_spot, "BedsideCliffSpot", Vector3(-1.15, 2.85, 2.15))
+
+	# Subtle short-range breathing halo on east-wall light switch (only visible in POST_WAKE dark room)
+	var sw_guide := OmniLight3D.new()
+	sw_guide.light_color = Color(1.0, 0.42, 0.18)
+	sw_guide.light_energy = 0.30
+	sw_guide.omni_range = 0.65
+	sw_guide.omni_attenuation = 0.65
+	sw_guide.shadow_enabled = false
+	sw_guide.visible = false
+	kit.put(lighting, sw_guide, "SwitchGuideLight", Vector3(2.84, 1.32, 1.15))
 
 	# Entry Hallway Cliff Light
 	var hall_light := OmniLight3D.new()
 	hall_light.light_color = Color(0.82, 0.88, 0.96)
-	hall_light.light_energy = 1.55
+	hall_light.light_energy = 1.15
 	hall_light.omni_range = 5.4
 	hall_light.omni_attenuation = 0.10
 	hall_light.shadow_enabled = true
+	hall_light.shadow_blur = 1.5
 	kit.put(lighting, hall_light, "HallwayCliffLight", Vector3(5.40, 3.35, 0.0))
 
-	# Faint cold light in Exterior Night Well (visible through window before sleep)
+	# Faint cold light in Exterior Night Well (shadow-enabled so sealed wall blocks it completely)
 	var well_light := OmniLight3D.new()
 	well_light.light_color = Color(0.38, 0.50, 0.72)
-	well_light.light_energy = 0.90
-	well_light.omni_range = 6.0
+	well_light.light_energy = 0.85
+	well_light.omni_range = 5.2
 	well_light.omni_attenuation = 0.15
+	well_light.shadow_enabled = true
 	kit.put(lighting, well_light, "NightWellMoonLight", Vector3(0.0, 3.20, -4.80))
 
-	# Subtle Vent & Exit Room Cliff Lights (guides player through vent after waking)
+	# Subtle Vent & Exit Room Cliff Lights (shadow-enabled & tight range so zero bleed into dark room)
 	var vent_light := OmniLight3D.new()
 	vent_light.light_color = Color(0.86, 0.92, 0.98)
-	vent_light.light_energy = 0.95
-	vent_light.omni_range = 3.2
-	vent_light.omni_attenuation = 0.08
-	kit.put(lighting, vent_light, "VentDuctCliffLight", Vector3(-4.40, 3.00, 0.0))
+	vent_light.light_energy = 0.80
+	vent_light.omni_range = 2.15
+	vent_light.omni_attenuation = 0.12
+	vent_light.shadow_enabled = true
+	kit.put(lighting, vent_light, "VentDuctCliffLight", Vector3(-4.55, 2.95, 0.0))
 
 	var exit_light := OmniLight3D.new()
 	exit_light.light_color = Color(0.76, 0.96, 0.86)
-	exit_light.light_energy = 1.65
-	exit_light.omni_range = 5.8
+	exit_light.light_energy = 1.15
+	exit_light.omni_range = 5.4
 	exit_light.omni_attenuation = 0.08
 	exit_light.shadow_enabled = true
+	exit_light.shadow_blur = 1.5
 	kit.put(lighting, exit_light, "ExitRoomCliffLight", Vector3(-7.60, 3.35, 0.0))
 
 	# ── 4b. Local Environment Volumes (UE/Unity PostProcessVolume style) ──
@@ -420,12 +452,12 @@ func build() -> void:
 	vol_room_lit.box_size = Vector3(6.2, 4.0, 6.2)
 	vol_room_lit.blend_distance = 0.55
 	vol_room_lit.blend_speed = 8.0
-	vol_room_lit.ambient_light_color = Color(0.16, 0.16, 0.15)
-	vol_room_lit.ambient_light_energy = 0.08
-	vol_room_lit.background_color = Color(0.015, 0.016, 0.020)
-	vol_room_lit.tonemap_exposure = 1.05
+	vol_room_lit.ambient_light_color = Color(0.14, 0.14, 0.13)
+	vol_room_lit.ambient_light_energy = 0.04
+	vol_room_lit.background_color = Color(0.012, 0.013, 0.016)
+	vol_room_lit.tonemap_exposure = 0.92
 	vol_room_lit.fog_enabled = false
-	vol_room_lit.whitebox_fresnel_strength = 0.05
+	vol_room_lit.whitebox_fresnel_strength = 0.04
 	kit.put(env_vols, vol_room_lit, "EnvVol_RoomLit", Vector3(0.0, 1.90, 0.0))
 
 	var vol_room_dark := LocalEnvVol.new()
@@ -433,14 +465,15 @@ func build() -> void:
 	vol_room_dark.priority = 20
 	vol_room_dark.box_size = Vector3(6.2, 4.0, 6.2)
 	vol_room_dark.blend_distance = 0.45
-	vol_room_dark.blend_speed = 10.0
-	vol_room_dark.ambient_light_color = Color(0.01, 0.01, 0.015)
+	vol_room_dark.blend_speed = 12.0
+	vol_room_dark.ambient_light_color = Color(0.0, 0.0, 0.0)
 	vol_room_dark.ambient_light_energy = 0.0
-	vol_room_dark.background_color = Color(0.002, 0.002, 0.004)
-	vol_room_dark.tonemap_exposure = 0.78
+	vol_room_dark.background_color = Color(0.0, 0.0, 0.0)
+	vol_room_dark.tonemap_exposure = 0.82
 	vol_room_dark.fog_enabled = true
 	vol_room_dark.fog_light_color = Color(0.0, 0.0, 0.0)
-	vol_room_dark.fog_density = 0.075
+	vol_room_dark.fog_light_energy = 0.0
+	vol_room_dark.fog_density = 0.055
 	vol_room_dark.whitebox_fresnel_strength = 0.0 # Kills whitebox rim glow in pitch dark
 	kit.put(env_vols, vol_room_dark, "EnvVol_RoomDark", Vector3(0.0, 1.90, 0.0))
 

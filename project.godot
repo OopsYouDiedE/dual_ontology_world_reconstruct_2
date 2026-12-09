@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 AcademyMusic="*res://framework/audio/AcademyMusic.gd"
 GameMcp="*res://mcp/game/GameControl.gd"
+WindowFocusMouseGuard="*res://framework/input/WindowFocusMouseGuard.gd"
 
 [display]
 

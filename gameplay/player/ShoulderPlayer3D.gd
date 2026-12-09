@@ -189,6 +189,7 @@ var _crouch_t := 0.0
 var _watch_peek_left := 0.0
 var _parallax := Vector2.ZERO
 var _look_pending := Vector2.ZERO
+var _window_focused := true
 var _stand_from := Vector3.ZERO
 var _stand_to := Vector3.ZERO
 var _stand_yaw := 0.0
@@ -556,15 +557,43 @@ func snapshot() -> Dictionary:
 
 # ── input ────────────────────────────────────────────────────────────────────
 
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
+			_window_focused = false
+			_look_pending = Vector2.ZERO
+			if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN:
+			_window_focused = true
+
+
+func _is_window_focused() -> bool:
+	if not _window_focused:
+		return false
+	if DisplayServer.get_name().to_lower() == "headless":
+		return true
+	return DisplayServer.window_is_focused()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls:
 		return
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			_look_pending = Vector2.ZERO
+			get_viewport().set_input_as_handled()
+			return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		look(event.relative)
+		if _is_window_focused():
+			look(event.relative)
 	elif event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			var vp := get_viewport()
+			if _is_window_focused() and (vp == null or vp.gui_get_hovered_control() == null):
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
 	elif state == EXPLORE and (event.is_action_pressed("ui_accept", false) or (event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_SPACE)):
@@ -1221,41 +1250,78 @@ func _try_start_ledge_climb() -> bool:
 	if world == null or world.direct_space_state == null:
 		return false
 	var space := world.direct_space_state
-	var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
-	# 1. Forward chest ray to find climbable wall face
+	# Build prioritized search directions: movement input -> camera forward -> body forward
+	# plus an oblique fan (±25°, ±50°, ±75°, ±100°) so you don't need to face a wall dead-on.
+	var cam_fwd := Vector3(-sin(yaw), 0.0, -cos(yaw)).normalized()
+	var body_fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
+	var primary := cam_fwd
+	var input_vec := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input_vec.length_squared() > 0.04:
+		var move_dir := Vector3(input_vec.x, 0.0, input_vec.y).rotated(Vector3.UP, yaw).normalized()
+		if move_dir.length_squared() > 0.01:
+			primary = move_dir
+	var dirs: Array[Vector3] = [primary, cam_fwd, body_fwd]
+	for deg in [25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0]:
+		dirs.append(primary.rotated(Vector3.UP, deg_to_rad(deg)).normalized())
+
 	_ray_query.collision_mask = collision_mask
 	_ray_query.exclude = [get_rid()]
-	_ray_query.from = global_position + Vector3.UP * 0.55
-	_ray_query.to = _ray_query.from + fwd * 0.85
-	var wall_hit := space.intersect_ray(_ray_query)
-	if wall_hit.is_empty():
+	var best_dist := INF
+	var best_target := Vector3.ZERO
+	var best_into := Vector3.ZERO
+
+	for dir in dirs:
+		if dir.length_squared() < 0.01:
+			continue
+		var wall_hit: Dictionary = {}
+		for h in [0.55, 0.36]:
+			_ray_query.from = global_position + Vector3.UP * h
+			_ray_query.to = _ray_query.from + dir * 1.10
+			wall_hit = space.intersect_ray(_ray_query)
+			if not wall_hit.is_empty():
+				break
+		if wall_hit.is_empty():
+			continue
+		var wall_pos: Vector3 = wall_hit["position"]
+		var wall_n: Vector3 = wall_hit["normal"]
+		if absf(wall_n.y) > 0.45:
+			continue
+		# Probe perpendicular INTO the wall face (never skimming parallel at oblique angles)
+		var into_wall := Vector3(-wall_n.x, 0.0, -wall_n.z)
+		if into_wall.length_squared() < 0.01:
+			continue
+		into_wall = into_wall.normalized()
+		var dist := Vector2(wall_pos.x - global_position.x, wall_pos.z - global_position.z).length()
+		if dist >= best_dist:
+			continue
+		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * 0.38
+		_ray_query.from = probe_xz + Vector3.UP * 1.50
+		_ray_query.to = probe_xz + Vector3.UP * 0.32
+		var top_hit := space.intersect_ray(_ray_query)
+		if top_hit.is_empty():
+			continue
+		var top_pos: Vector3 = top_hit["position"]
+		var top_n: Vector3 = top_hit["normal"]
+		var ledge_h := top_pos.y - global_position.y
+		if top_n.y < 0.7 or ledge_h < 0.35 or ledge_h > 1.42:
+			continue
+		var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
+		if not _has_headroom_at(target_pos):
+			continue
+		best_dist = dist
+		best_target = target_pos
+		best_into = into_wall
+
+	if best_dist == INF:
 		return false
-	var wall_pos: Vector3 = wall_hit["position"]
-	var wall_n: Vector3 = wall_hit["normal"]
-	if absf(wall_n.y) > 0.4:
-		return false
-	# 2. Downward ray past the wall edge to find the exact top ledge surface
-	var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + fwd * 0.36
-	_ray_query.from = probe_xz + Vector3.UP * 1.48
-	_ray_query.to = probe_xz + Vector3.UP * 0.38
-	var top_hit := space.intersect_ray(_ray_query)
-	if top_hit.is_empty():
-		return false
-	var top_pos: Vector3 = top_hit["position"]
-	var top_n: Vector3 = top_hit["normal"]
-	var ledge_h := top_pos.y - global_position.y
-	if top_n.y < 0.7 or ledge_h < 0.40 or ledge_h > 1.38:
-		return false
-	# 3. Verify headroom at target ledge top
-	var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
-	if not _has_headroom_at(target_pos):
-		return false
-	# Start physical 2-phase mantle + climb_up clip
+
+	# Smoothly align body toward the ledge face and start 2-phase physical mantle
+	body_yaw = atan2(-best_into.x, -best_into.z)
 	crouching = false
 	_crouch_desired = false
 	_action_state = &"climbing"
 	_climb_from = global_position
-	_climb_to = target_pos
+	_climb_to = best_target
 	_climb_t = 0.0
 	_climb_dur = 0.62
 	velocity = Vector3.ZERO

@@ -167,7 +167,16 @@ var allow_lamp_toggle := false
 var allow_watch_peek := false
 var allow_gaze_lower := false
 var allow_crouch := false
+var allow_controller_actions := false
 var lantern_lit := true
+var _formal_walk := false
+var _action_state: StringName = &""  # "", "sliding", "rolling", "sitting", "pushing", "repairing", "talking", "downed"
+var _action_timer := 0.0
+var _slide_dir := Vector3.ZERO
+var _roll_dir := Vector3.ZERO
+var _prev_idle_yaw := 0.0
+var _turn_accum := 0.0
+var _turn_cooldown := 0.0
 var gaze_lowered := false
 var crouching := false
 var _crouch_desired := false
@@ -236,6 +245,9 @@ func _ready() -> void:
 	var effective_hero := hero_id
 	if effective_hero == "detective" and WhiteboxRender.is_test_level(self):
 		effective_hero = "whitebox"
+	if effective_hero == "whitebox":
+		allow_crouch = true
+		allow_controller_actions = true
 	if Roster.attach(visual, effective_hero):
 		_char_anim = visual.get_meta("character_animator", null) as CharacterAnimator
 	_collect_geoms()
@@ -548,9 +560,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif k == KEY_X and allow_gaze_lower:
 				set_gaze_lowered(not gaze_lowered)
 				get_viewport().set_input_as_handled()
-			elif k == KEY_C and allow_crouch:
-				set_crouching(not _crouch_desired)
+			elif (k == KEY_C or k == KEY_CTRL) and allow_crouch:
+				if allow_controller_actions and sprinting and is_on_floor() and _action_state == &"" and _char_anim != null and _char_anim.has_clip(&"slide_start"):
+					trigger_controller_action(&"slide")
+				else:
+					set_crouching(not _crouch_desired)
 				get_viewport().set_input_as_handled()
+			elif allow_controller_actions and _handle_controller_action_key(k):
+				get_viewport().set_input_as_handled()
+			elif allow_controller_actions and k == KEY_E:
+				# Play interact gesture alongside normal interaction HUD without consuming E
+				trigger_controller_action(&"interact")
 		elif _input_buf != null:
 			# Buffer survival tool actions during brief focus/examine transitions.
 			if k == KEY_R and allow_lamp_toggle:
@@ -610,11 +630,25 @@ func _physics_process(delta: float) -> void:
 
 	var wish := Vector3.ZERO
 	sprinting = false
+	_formal_walk = false
 	if controls and state == EXPLORE:
 		var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		wish = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, yaw)
-		sprinting = Input.is_key_pressed(KEY_SHIFT) and not wish.is_zero_approx() and not crouching
-	var speed := SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else WALK_SPEED)
+		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
+			_exit_controller_action_state()
+		_formal_walk = Input.is_key_pressed(KEY_ALT) and not wish.is_zero_approx() and not crouching
+		sprinting = Input.is_key_pressed(KEY_SHIFT) and not wish.is_zero_approx() and not crouching and not _formal_walk
+	_tick_controller_action_state(delta)
+	var speed := SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else (WALK_SPEED * 0.60 if _formal_walk else WALK_SPEED))
+	if _action_state == &"sliding":
+		wish = _slide_dir
+		speed = SPRINT_SPEED * 1.05
+	elif _action_state == &"rolling":
+		wish = _roll_dir
+		speed = SPRINT_SPEED * 0.92
+	elif _action_state in [&"sitting", &"downed"]:
+		wish = Vector3.ZERO
+		speed = 0.0
 	var accel := SPRINT_SPEED / START_STOP_TIME
 	var planar := Feel.step_planar_velocity(
 		Vector2(velocity.x, velocity.z),
@@ -729,21 +763,230 @@ func _physics_process(delta: float) -> void:
 	_last_velocity = velocity
 
 
+## Complete list of all 31 animations bound on the whitebox 3D controller rig.
+const CONTROLLER_ALL_CLIPS: PackedStringArray = [
+	"idle", "walk", "walk_formal", "walk_carry", "run", "sprint",
+	"crouch_idle", "crouch_walk", "jump_start", "jump_loop", "land",
+	"slide_start", "slide_loop", "slide_exit", "turn_left", "turn_right",
+	"roll", "climb_up", "interact", "pickup", "chest_open",
+	"push", "repair", "idle_lantern", "sit_enter", "sit", "sit_exit",
+	"stand_up", "talk", "hit_react", "death",
+]
+
+
+func get_bound_controller_clips() -> PackedStringArray:
+	if _char_anim == null:
+		return PackedStringArray()
+	var bound := PackedStringArray()
+	for clip in CONTROLLER_ALL_CLIPS:
+		if _char_anim.has_clip(StringName(clip)):
+			bound.append(clip)
+	return bound
+
+
+func _handle_controller_action_key(k: int) -> bool:
+	match k:
+		KEY_Z:
+			return trigger_controller_action(&"roll")
+		KEY_G:
+			return trigger_controller_action(&"climb_up")
+		KEY_1:
+			return trigger_controller_action(&"pickup")
+		KEY_2:
+			return trigger_controller_action(&"chest_open")
+		KEY_3:
+			return trigger_controller_action(&"push")
+		KEY_4:
+			return trigger_controller_action(&"repair")
+		KEY_5:
+			return trigger_controller_action(&"sit")
+		KEY_6:
+			return trigger_controller_action(&"talk")
+		KEY_7:
+			return trigger_controller_action(&"hit_react")
+		KEY_8:
+			return trigger_controller_action(&"death")
+		KEY_9:
+			return trigger_controller_action(&"stand_up")
+	return false
+
+
+## Public trigger for all 3D controller actions & multi-stage state machines
+## (slide, roll, climb_up, interact, pickup, chest_open, push, repair, sit, talk, hit_react, death, stand_up).
+func trigger_controller_action(action: StringName) -> bool:
+	if _char_anim == null or state != EXPLORE:
+		return false
+	var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
+	match action:
+		&"slide":
+			if not _char_anim.has_clip(&"slide_start"):
+				return false
+			_action_state = &"sliding"
+			_action_timer = 0.65
+			_slide_dir = fwd
+			crouching = true
+			_crouch_desired = false
+			_char_anim.play_gesture(&"slide_start", 0.22, 1.15)
+			return true
+		&"roll":
+			if not _char_anim.has_clip(&"roll"):
+				return false
+			_action_state = &"rolling"
+			_action_timer = 0.55
+			_roll_dir = fwd
+			_char_anim.play_gesture(&"roll", 0.55, 1.15)
+			return true
+		&"climb_up", &"interact", &"pickup", &"chest_open", &"hit_react":
+			if not _char_anim.has_clip(action):
+				return false
+			_action_state = &""
+			_char_anim.play_gesture(action, -1.0, 1.0)
+			return true
+		&"stand_up":
+			if not _char_anim.has_clip(&"stand_up"):
+				return false
+			_action_state = &""
+			_char_anim.pause_pose(false)
+			_char_anim.play_gesture(&"stand_up", -1.0, 1.0)
+			return true
+		&"push":
+			if not _char_anim.has_clip(&"push"):
+				return false
+			if _action_state == &"pushing":
+				_exit_controller_action_state()
+			else:
+				_action_state = &"pushing"
+				_char_anim.set_pose(&"push")
+			return true
+		&"repair":
+			if not _char_anim.has_clip(&"repair"):
+				return false
+			if _action_state == &"repairing":
+				_exit_controller_action_state()
+			else:
+				_action_state = &"repairing"
+				_char_anim.set_pose(&"repair")
+			return true
+		&"talk":
+			if not _char_anim.has_clip(&"talk"):
+				return false
+			if _action_state == &"talking":
+				_exit_controller_action_state()
+			else:
+				_action_state = &"talking"
+				_char_anim.set_pose(&"talk")
+			return true
+		&"sit":
+			if not _char_anim.has_clip(&"sit"):
+				return false
+			if _action_state == &"sitting":
+				_exit_controller_action_state()
+			else:
+				_action_state = &"sitting"
+				if _char_anim.has_clip(&"sit_enter"):
+					_char_anim.play_gesture(&"sit_enter", 0.38, 1.1)
+				else:
+					_char_anim.set_pose(&"sit")
+			return true
+		&"death":
+			if not _char_anim.has_clip(&"death"):
+				return false
+			if _action_state == &"downed":
+				_exit_controller_action_state()
+			else:
+				_action_state = &"downed"
+				_char_anim.set_pose(&"death", 1.0, true)
+			return true
+	return false
+
+
+func _exit_controller_action_state() -> void:
+	var prev := _action_state
+	_action_state = &""
+	_action_timer = 0.0
+	if _char_anim == null:
+		return
+	_char_anim.pause_pose(false)
+	if prev == &"sitting" and _char_anim.has_clip(&"sit_exit"):
+		_char_anim.play_gesture(&"sit_exit", 0.36, 1.15)
+	elif prev == &"downed" and _char_anim.has_clip(&"stand_up"):
+		_char_anim.play_gesture(&"stand_up", -1.0, 1.0)
+	else:
+		_char_anim.clear_pose()
+
+
+func _tick_controller_action_state(delta: float) -> void:
+	if _turn_cooldown > 0.0:
+		_turn_cooldown = maxf(0.0, _turn_cooldown - delta)
+	if _action_state == &"sliding":
+		_action_timer -= delta
+		if _action_timer <= 0.0:
+			_action_state = &""
+			if _can_stand_up():
+				crouching = false
+			if _char_anim != null and _char_anim.has_clip(&"slide_exit"):
+				_char_anim.play_gesture(&"slide_exit", 0.28, 1.2)
+	elif _action_state == &"rolling":
+		_action_timer -= delta
+		if _action_timer <= 0.0:
+			_action_state = &""
+
+
 func _drive_controller_action_poses(grounded_now: bool) -> void:
 	if _char_anim == null or _char_anim.is_gesture_active():
 		return
 	var cur_pose := _char_anim.current_pose()
+	# Active controller state machine loops (slide_loop, sit, push, repair, talk, death)
+	if _action_state == &"sliding":
+		if _char_anim.has_clip(&"slide_loop"):
+			_char_anim.set_pose(&"slide_loop")
+		return
+	if _action_state == &"sitting":
+		if _char_anim.has_clip(&"sit"):
+			_char_anim.set_pose(&"sit")
+		return
+	if _action_state in [&"pushing", &"repairing", &"talking", &"downed"]:
+		return
+	# Airborne loop
 	if not grounded_now and state == EXPLORE:
 		if _char_anim.has_clip(&"jump_loop"):
 			_char_anim.set_pose(&"jump_loop")
 		return
+	# Crouch idle / crouch walk
 	if crouching and state == EXPLORE:
 		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"crouch_walk"):
 			_char_anim.set_pose(&"crouch_walk", clampf(_real_planar_speed / 1.1, 0.7, 1.35))
 		elif _char_anim.has_clip(&"crouch_idle"):
 			_char_anim.set_pose(&"crouch_idle")
 		return
-	if cur_pose in [&"jump_loop", &"crouch_idle", &"crouch_walk"]:
+	# Lantern / carry locomotion overrides
+	if state == EXPLORE and _lantern_is_carried():
+		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"walk_carry"):
+			_char_anim.set_pose(&"walk_carry", clampf(_real_planar_speed / WALK_SPEED, 0.75, 1.35))
+			return
+		elif _real_planar_speed <= 0.15 and _char_anim.has_clip(&"idle_lantern"):
+			_char_anim.set_pose(&"idle_lantern")
+			return
+	# Formal slow walk (Alt + WASD)
+	if _formal_walk and state == EXPLORE and _real_planar_speed > 0.12 and _char_anim.has_clip(&"walk_formal"):
+		_char_anim.set_pose(&"walk_formal", clampf(_real_planar_speed / (WALK_SPEED * 0.65), 0.7, 1.25))
+		return
+	# Turn-in-place when rotating camera sharply while idle
+	if allow_controller_actions and state == EXPLORE and _real_planar_speed < 0.08:
+		var dyaw := angle_difference(_prev_idle_yaw, yaw)
+		_prev_idle_yaw = yaw
+		_turn_accum += dyaw
+		if _turn_cooldown <= 0.0 and absf(_turn_accum) > deg_to_rad(55.0):
+			var turn_clip: StringName = &"turn_left" if _turn_accum > 0.0 else &"turn_right"
+			_turn_accum = 0.0
+			_turn_cooldown = 0.45
+			if _char_anim.has_clip(turn_clip):
+				_char_anim.play_gesture(turn_clip, 0.32, 1.25)
+				return
+	else:
+		_prev_idle_yaw = yaw
+		_turn_accum = 0.0
+	if cur_pose in [&"jump_loop", &"crouch_idle", &"crouch_walk", &"slide_loop", &"walk_carry", &"idle_lantern", &"walk_formal"]:
 		_char_anim.clear_pose()
 
 

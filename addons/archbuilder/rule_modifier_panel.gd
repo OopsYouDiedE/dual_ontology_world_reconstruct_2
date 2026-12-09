@@ -1076,9 +1076,15 @@ func _px(v: float) -> int:
 
 
 func _build() -> Control:
+	var root_scroll := ScrollContainer.new()
+	root_scroll.name = "规则"
+	root_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root_scroll.custom_minimum_size = Vector2(0, _px(120))
 	var outer := VBoxContainer.new()
-	outer.name = "规则"
+	outer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	outer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	outer.add_theme_constant_override("separation", _px(6))
+	root_scroll.add_child(outer)
 
 	# 1. Header: title + dynamic rule summary badges
 	var hdr := MarginContainer.new()
@@ -1104,6 +1110,7 @@ func _build() -> Control:
 	_status_lbl = Label.new()
 	_status_lbl.text = "当前场景尚未放置规则，可在下方一键添加"
 	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status_lbl.custom_minimum_size.x = _px(180)
 	_status_lbl.add_theme_color_override("font_color", ToolTheme.MUTED)
 	_status_lbl.add_theme_font_size_override("font_size", _px(12))
 	hbox.add_child(_status_lbl)
@@ -1246,7 +1253,7 @@ func _build() -> Control:
 		})
 
 	outer.add_child(add_margin)
-	return outer
+	return root_scroll
 
 
 func _specs_for_group(rule_id: String) -> Array[Dictionary]:
@@ -1461,6 +1468,7 @@ func _rebuild_card(n: Node) -> void:
 		var hint := Label.new()
 		hint.text = "选中任意规则节点，在此直接编辑核心参数、连线与 Fact 关联。"
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.custom_minimum_size.x = _px(180)
 		hint.add_theme_color_override("font_color", ToolTheme.MUTED)
 		_card_box.add_child(hint)
 		return
@@ -1700,6 +1708,7 @@ func _add_fact_hint(text: String, color: Color = ToolTheme.MUTED) -> void:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = _px(180)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_font_size_override("font_size", _px(11))
 	_card_box.add_child(l)

@@ -100,6 +100,8 @@ toggle_interaction_ui={
 
 [rendering]
 
+textures/default_filters/anisotropic_filtering_level=3
+anti_aliasing/quality/msaa_3d=2
 environment/defaults/default_clear_color=Color(0.04, 0.06, 0.07, 1)
 
 [shader_globals]

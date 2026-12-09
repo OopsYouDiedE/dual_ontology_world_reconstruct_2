@@ -92,11 +92,21 @@ func floor_room(room_id: String, x0: float, z0: float, x1: float, z1: float, mat
 	f.show_grid = false
 	f.floor_material = mat
 	put(group("Floors", parent), f, "Floor_" + room_id, Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2))
-	var c := CSGBox3D.new()
-	c.size = Vector3(x1 - x0, 0.16, z1 - z0)
-	c.material = ceil_mat
-	c.use_collision = true
-	put(group("Ceilings", parent), c, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, height + 0.08, (z0 + z1) / 2))
+	var c_body := StaticBody3D.new()
+	put(group("Ceilings", parent), c_body, "Ceiling_" + room_id, Vector3((x0 + x1) / 2, height, (z0 + z1) / 2))
+	var c_col := CollisionShape3D.new()
+	var c_box := BoxShape3D.new()
+	c_box.size = Vector3(x1 - x0, 0.16, z1 - z0)
+	c_col.shape = c_box
+	put(c_body, c_col, "Shape", Vector3(0.0, 0.08, 0.0))
+	var c_mesh := MeshInstance3D.new()
+	var c_plane := PlaneMesh.new()
+	c_plane.size = Vector2(x1 - x0, z1 - z0)
+	c_mesh.mesh = c_plane
+	c_mesh.material_override = _single_sided_mat(ceil_mat)
+	c_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	put(c_body, c_mesh, "Underside", Vector3.ZERO)
+	c_mesh.rotation.x = PI
 
 ## A floor and a flat ceiling over any plan polygon (world x, z; concave is fine).
 func floor_poly(room_id: String, plan: PackedVector2Array, mat: Material, ceil_mat: Material, parent: Node = null) -> void:
@@ -107,15 +117,52 @@ func floor_poly(room_id: String, plan: PackedVector2Array, mat: Material, ceil_m
 	f.show_grid = false
 	f.floor_material = mat
 	put(group("Floors", parent), f, "Floor_" + room_id)
-	var c := CSGPolygon3D.new()
-	c.polygon = plan
-	c.mode = CSGPolygon3D.MODE_DEPTH
-	c.depth = 0.16
-	c.material = ceil_mat
-	c.use_collision = true
-	# The plan's y is world z: lie the polygon down; the depth then runs up from the ceiling line.
-	put(group("Ceilings", parent), c, "Ceiling_" + room_id, Vector3(0, height, 0))
-	c.rotation.x = PI * 0.5
+	var c_body := StaticBody3D.new()
+	put(group("Ceilings", parent), c_body, "Ceiling_" + room_id, Vector3(0.0, height, 0.0))
+	var tris := Geometry2D.triangulate_polygon(plan)
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	for i in range(0, tris.size(), 3):
+		var a := plan[tris[i]]
+		var b := plan[tris[i + 1]]
+		var c2 := plan[tris[i + 2]]
+		# Ensure downward (-Y) front-face winding in Godot 3D (CCW in XZ viewed from +Y)
+		var cross_y := (b.x - a.x) * (c2.y - a.y) - (b.y - a.y) * (c2.x - a.x)
+		if cross_y > 0.0:
+			var tmp := b
+			b = c2
+			c2 = tmp
+		for pt in [a, b, c2]:
+			verts.append(Vector3(pt.x, 0.0, pt.y))
+			normals.append(Vector3.DOWN)
+			uvs.append(pt * 0.25)
+	if verts.size() >= 3:
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = verts
+		arr[Mesh.ARRAY_NORMAL] = normals
+		arr[Mesh.ARRAY_TEX_UV] = uvs
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var c_mesh := MeshInstance3D.new()
+		c_mesh.mesh = am
+		c_mesh.material_override = _single_sided_mat(ceil_mat)
+		c_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		put(c_body, c_mesh, "Underside", Vector3.ZERO)
+		var c_col := CollisionShape3D.new()
+		var c_shape := ConcavePolygonShape3D.new()
+		c_shape.backface_collision = true
+		c_shape.set_faces(verts)
+		c_col.shape = c_shape
+		put(c_body, c_col, "Shape", Vector3.ZERO)
+
+static func _single_sided_mat(mat: Material) -> Material:
+	if mat is BaseMaterial3D:
+		var m := mat.duplicate() as BaseMaterial3D
+		m.cull_mode = BaseMaterial3D.CULL_BACK
+		return m
+	return mat
 
 func mesh_box(parent: Node, node_name: String, size: Vector3, pos: Vector3, mat: Material, shadows := true) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

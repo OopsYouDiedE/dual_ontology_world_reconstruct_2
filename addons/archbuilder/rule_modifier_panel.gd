@@ -987,9 +987,15 @@ var _spec_by_key: Dictionary = {}
 var _spec_by_file: Dictionary = {}
 
 var _badges: Dictionary = {}
+var _status_lbl: Label
+var _badge_row: HFlowContainer
 var _card_panel: PanelContainer
 var _card_box: VBoxContainer
 var _tree: Tree
+var _add_filter: LineEdit
+var _add_toggle_all_btn: Button
+var _add_groups: Array[Dictionary] = []
+var _all_expanded := false
 var _refreshing := false
 var _syncing_ui := false
 
@@ -1095,18 +1101,28 @@ func _build() -> Control:
 	title_row.add_child(ref_btn)
 	hbox.add_child(title_row)
 
-	var badge_row := HFlowContainer.new()
-	badge_row.add_theme_constant_override("h_separation", _px(10))
-	badge_row.add_theme_constant_override("v_separation", _px(2))
+	_status_lbl = Label.new()
+	_status_lbl.text = "当前场景尚未放置规则，可在下方一键添加"
+	_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status_lbl.add_theme_color_override("font_color", ToolTheme.MUTED)
+	_status_lbl.add_theme_font_size_override("font_size", _px(12))
+	hbox.add_child(_status_lbl)
+
+	_badge_row = HFlowContainer.new()
+	_badge_row.add_theme_constant_override("h_separation", _px(10))
+	_badge_row.add_theme_constant_override("v_separation", _px(2))
+	_badge_row.visible = false
 	_badges.clear()
 	for g in _rule_groups:
 		var gid := str(g.id)
 		var lbl := Label.new()
 		lbl.add_theme_color_override("font_color", g.color as Color)
+		lbl.add_theme_font_size_override("font_size", _px(12))
 		lbl.text = "● %s %s 0" % [gid, str(g.short)]
-		badge_row.add_child(lbl)
+		lbl.visible = false
+		_badge_row.add_child(lbl)
 		_badges[gid] = lbl
-	hbox.add_child(badge_row)
+	hbox.add_child(_badge_row)
 	outer.add_child(hdr)
 
 	# 2. Selected node modifier card
@@ -1136,32 +1152,98 @@ func _build() -> Control:
 	_tree.hide_root = true
 	_tree.select_mode = Tree.SELECT_ROW
 	_tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_tree.custom_minimum_size = Vector2(0, _px(140))
+	_tree.size_flags_stretch_ratio = 1.1
+	_tree.custom_minimum_size = Vector2(0, _px(150))
 	_tree.set_column_expand(0, true)
 	_tree.set_column_expand(1, false)
 	_tree.set_column_custom_minimum_width(1, _px(92))
 	_tree.item_selected.connect(_on_tree_selected)
 	outer.add_child(_tree)
 
-	# 4. Data-driven quick-add footer per registered rule group
+	# 4. Compact, collapsible, searchable quick-add footer for all 21 rule groups
 	var add_margin := MarginContainer.new()
+	add_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_margin.size_flags_stretch_ratio = 0.9
 	for s in ["left", "right", "top", "bottom"]:
 		add_margin.add_theme_constant_override("margin_" + s, _px(6))
 	var add_box := VBoxContainer.new()
 	add_box.add_theme_constant_override("separation", _px(4))
+	add_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_margin.add_child(add_box)
 
+	var add_hdr_row := HBoxContainer.new()
+	var add_title := Label.new()
+	add_title.text = "添加规则节点（共 %d 条）" % _rule_groups.size()
+	add_title.add_theme_color_override("font_color", ToolTheme.MUTED)
+	add_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_hdr_row.add_child(add_title)
+	_all_expanded = false
+	_add_toggle_all_btn = Button.new()
+	_add_toggle_all_btn.text = "展开全部"
+	_add_toggle_all_btn.flat = true
+	_add_toggle_all_btn.add_theme_font_size_override("font_size", _px(11))
+	_add_toggle_all_btn.pressed.connect(_toggle_all_add_groups)
+	add_hdr_row.add_child(_add_toggle_all_btn)
+	add_box.add_child(add_hdr_row)
+
+	_add_filter = LineEdit.new()
+	_add_filter.placeholder_text = "筛选规则或节点（如 M-01、量子、门牌…）"
+	_add_filter.clear_button_enabled = true
+	_add_filter.text_changed.connect(_apply_add_filter)
+	add_box.add_child(_add_filter)
+
+	var add_scroll := ScrollContainer.new()
+	add_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_scroll.custom_minimum_size = Vector2(0, _px(150))
+	var add_list := VBoxContainer.new()
+	add_list.add_theme_constant_override("separation", _px(2))
+	add_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_scroll.add_child(add_list)
+	add_box.add_child(add_scroll)
+
+	_add_groups.clear()
 	for g in _rule_groups:
 		var gid := str(g.id)
 		var col: Color = g.color
 		var specs := _specs_for_group(gid)
 		if specs.is_empty():
 			continue
-		var lbl := Label.new()
-		lbl.text = "添加 · " + str(g.title)
-		lbl.add_theme_color_override("font_color", col)
-		add_box.add_child(lbl)
-		add_box.add_child(_make_add_row(specs, col))
+		var grp_box := VBoxContainer.new()
+		grp_box.add_theme_constant_override("separation", _px(3))
+		grp_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+		var hdr_btn := Button.new()
+		hdr_btn.flat = true
+		hdr_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		hdr_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		hdr_btn.text = "▸ %s (%d)" % [str(g.title), specs.size()]
+		hdr_btn.add_theme_color_override("font_color", col)
+		hdr_btn.add_theme_color_override("font_hover_color", col.lightened(0.18))
+		hdr_btn.add_theme_color_override("font_pressed_color", col)
+		hdr_btn.add_theme_font_size_override("font_size", _px(12))
+		var idx := _add_groups.size()
+		hdr_btn.pressed.connect(_toggle_add_group.bind(idx))
+		grp_box.add_child(hdr_btn)
+
+		var row_res := _make_add_row(specs, col)
+		var grid: GridContainer = row_res["grid"]
+		grid.visible = false
+		grp_box.add_child(grid)
+		add_list.add_child(grp_box)
+
+		_add_groups.append({
+			"id": gid,
+			"title": str(g.title),
+			"short": str(g.short),
+			"color": col,
+			"container": grp_box,
+			"header_btn": hdr_btn,
+			"grid": grid,
+			"buttons": row_res["buttons"],
+			"search_text": ("%s %s %s" % [gid, str(g.short), str(g.title)]).to_lower(),
+			"expanded": false,
+		})
 
 	outer.add_child(add_margin)
 	return outer
@@ -1175,19 +1257,80 @@ func _specs_for_group(rule_id: String) -> Array[Dictionary]:
 	return out
 
 
-func _make_add_row(specs: Array[Dictionary], accent: Color) -> GridContainer:
+func _make_add_row(specs: Array[Dictionary], accent: Color) -> Dictionary:
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", _px(4))
 	g.add_theme_constant_override("v_separation", _px(4))
+	var btns: Array[Dictionary] = []
 	for spec in specs:
 		var b := Button.new()
 		b.text = "+ " + str(spec.label)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_stylebox_override("normal", ToolTheme.box(ToolTheme.PANEL, _px(4), Vector4(_px(6), _px(4), _px(6), _px(4)), 1, Color(accent.r, accent.g, accent.b, 0.45)))
+		b.add_theme_stylebox_override("normal", ToolTheme.box(ToolTheme.PANEL, _px(4), Vector4(_px(6), _px(3), _px(6), _px(3)), 1, Color(accent.r, accent.g, accent.b, 0.45)))
 		b.pressed.connect(_add_rule_node.bind(str(spec.key)))
 		g.add_child(b)
-	return g
+		btns.append({
+			"btn": b,
+			"search_text": ("%s %s %s" % [str(spec.label), str(spec.key), str(spec.get("default_name", ""))]).to_lower(),
+		})
+	return {"grid": g, "buttons": btns}
+
+
+func _toggle_add_group(idx: int) -> void:
+	if idx < 0 or idx >= _add_groups.size():
+		return
+	var entry: Dictionary = _add_groups[idx]
+	entry["expanded"] = not bool(entry.get("expanded", false))
+	_sync_toggle_all_label()
+	_apply_add_filter(_add_filter.text if is_instance_valid(_add_filter) else "")
+
+
+func _toggle_all_add_groups() -> void:
+	_all_expanded = not _all_expanded
+	for entry in _add_groups:
+		entry["expanded"] = _all_expanded
+	_sync_toggle_all_label()
+	_apply_add_filter(_add_filter.text if is_instance_valid(_add_filter) else "")
+
+
+func _sync_toggle_all_label() -> void:
+	var any_collapsed := false
+	for entry in _add_groups:
+		if not bool(entry.get("expanded", false)):
+			any_collapsed = true
+			break
+	_all_expanded = not any_collapsed
+	if is_instance_valid(_add_toggle_all_btn):
+		_add_toggle_all_btn.text = "收起全部" if _all_expanded else "展开全部"
+
+
+func _apply_add_filter(raw: String) -> void:
+	var q := raw.strip_edges().to_lower()
+	for entry in _add_groups:
+		var grp_box: VBoxContainer = entry["container"]
+		var hdr_btn: Button = entry["header_btn"]
+		var grid: GridContainer = entry["grid"]
+		var btns: Array = entry["buttons"]
+		var title_text := str(entry["title"])
+		if q == "":
+			grp_box.visible = true
+			for binfo in btns:
+				(binfo["btn"] as Button).visible = true
+			var exp := bool(entry.get("expanded", false))
+			grid.visible = exp
+			hdr_btn.text = "%s %s (%d)" % ["▾" if exp else "▸", title_text, btns.size()]
+		else:
+			var group_match := str(entry["search_text"]).contains(q)
+			var shown := 0
+			for binfo in btns:
+				var matched := group_match or str(binfo["search_text"]).contains(q)
+				(binfo["btn"] as Button).visible = matched
+				if matched:
+					shown += 1
+			grp_box.visible = shown > 0
+			grid.visible = shown > 0
+			hdr_btn.text = "▾ %s (%d)" % [title_text, shown]
 
 
 func _schedule_refresh() -> void:
@@ -1207,11 +1350,26 @@ func refresh() -> void:
 		grouped[str(g.id)] = [] as Array[Node]
 	if root != null:
 		_collect_rules(root, grouped)
+	var active_count := 0
+	var total_nodes := 0
 	for g in _rule_groups:
 		var gid := str(g.id)
+		var cnt := (grouped[gid] as Array).size()
+		if cnt > 0:
+			active_count += 1
+			total_nodes += cnt
 		var lbl: Label = _badges.get(gid)
 		if is_instance_valid(lbl):
-			lbl.text = "● %s %s %d" % [gid, str(g.short), (grouped[gid] as Array).size()]
+			lbl.visible = cnt > 0
+			if cnt > 0:
+				lbl.text = "● %s %s %d" % [gid, str(g.short), cnt]
+	if is_instance_valid(_badge_row):
+		_badge_row.visible = active_count > 0
+	if is_instance_valid(_status_lbl):
+		if active_count > 0:
+			_status_lbl.text = "已激活 %d / %d 条规则（%d 个节点）" % [active_count, _rule_groups.size(), total_nodes]
+		else:
+			_status_lbl.text = "当前场景尚未放置规则，可在下方一键添加"
 	_rebuild_tree(grouped)
 	_rebuild_card(_selected_node())
 

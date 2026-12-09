@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/sandbox/ControllerShowcaseTestbedLevel.gd" id="1_ctrl_gym"]
+
+[node name="ControllerShowcaseTestbed" type="Node3D"]
+script = ExtResource("1_ctrl_gym")

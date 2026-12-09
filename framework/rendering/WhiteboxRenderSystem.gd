@@ -73,14 +73,24 @@ const PALETTE := {
 		"fresnel_strength": 0.06,
 	},
 	"character": {
-		"albedo": Color(0.83, 0.85, 0.89, 1.0),
-		"roughness": 0.78,
-		"specular": 0.28,
+		"albedo": Color(0.86, 0.88, 0.91, 1.0),
+		"roughness": 0.62,
+		"specular": 0.34,
 		"grid_strength": 0.0,
 		"subgrid_strength": 0.0,
 		"grid_scale": 1.0,
 		"baseboard_ao_strength": 0.0,
-		"fresnel_strength": 0.10,
+		"fresnel_strength": 0.11,
+	},
+	"character_joint": {
+		"albedo": Color(0.24, 0.28, 0.34, 1.0),
+		"roughness": 0.46,
+		"specular": 0.42,
+		"grid_strength": 0.0,
+		"subgrid_strength": 0.0,
+		"grid_scale": 1.0,
+		"baseboard_ao_strength": 0.0,
+		"fresnel_strength": 0.08,
 	},
 }
 

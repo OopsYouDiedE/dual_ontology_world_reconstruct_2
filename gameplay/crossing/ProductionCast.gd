@@ -58,11 +58,14 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 
 static func _apply_finish(body: Node3D, key: String) -> void:
 	if key == WHITEBOX_HERO_ID:
-		var clay := WhiteboxRender.get_material("character")
+		var shell_mat := WhiteboxRender.get_material("character")
+		var joint_mat := WhiteboxRender.get_material("character_joint")
 		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 			if mesh.mesh == null: continue
 			for i in mesh.mesh.get_surface_count():
-				mesh.set_surface_override_material(i, clay)
+				var base_m := mesh.mesh.surface_get_material(i)
+				var is_joint := base_m != null and base_m.resource_name.to_lower().contains("joint")
+				mesh.set_surface_override_material(i, joint_mat if is_joint else shell_mat)
 		return
 	if not _materials.has(key): _materials[key] = {}
 	var finishes: Dictionary = _materials[key]

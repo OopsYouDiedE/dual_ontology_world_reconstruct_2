@@ -751,9 +751,9 @@ func _physics_process(delta: float) -> void:
 				_input_buf.consume_action(&"jump")
 				_input_buf.consume_coyote()
 			can_jump = false
-	# Mid-air ledge mantle: allows jumping up to grab & climb higher walls (~1.5m-2.3m)
+	# Mid-air ledge mantle: only when pressing/holding Jump (Space) during a jump, never when walking off an edge
 	if controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre:
-		var wants_air_mantle := _jump_buffer_timer > 0.0 or (velocity.y < jump_velocity * 0.72 and (jump_key_now or not wish.is_zero_approx()))
+		var wants_air_mantle := _jump_buffer_timer > 0.0 or (jump_key_now and velocity.y < jump_velocity * 0.72 and velocity.y > -2.5)
 		if wants_air_mantle and _try_start_ledge_climb(true):
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
@@ -1267,18 +1267,26 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	if world == null or world.direct_space_state == null:
 		return false
 	var space := world.direct_space_state
-	# Build prioritized search directions: movement input -> camera forward -> body forward
-	# plus an oblique fan (±25°, ±50°, ±75°, ±100°) so you don't need to face a wall dead-on.
+	# Build prioritized forward search directions (movement input -> camera -> body)
+	# with a moderate ±50° fan so oblique approaches work without ever grabbing walls behind you.
 	var cam_fwd := Vector3(-sin(yaw), 0.0, -cos(yaw)).normalized()
 	var body_fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
-	var primary := cam_fwd
+	var has_move_input := false
+	var move_dir := Vector3.ZERO
+	var primary := body_fwd
 	var input_vec := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if input_vec.length_squared() > 0.04:
-		var move_dir := Vector3(input_vec.x, 0.0, input_vec.y).rotated(Vector3.UP, yaw).normalized()
+		move_dir = Vector3(input_vec.x, 0.0, input_vec.y).rotated(Vector3.UP, yaw).normalized()
 		if move_dir.length_squared() > 0.01:
+			has_move_input = true
 			primary = move_dir
-	var dirs: Array[Vector3] = [primary, cam_fwd, body_fwd]
-	for deg in [25.0, -25.0, 50.0, -50.0, 75.0, -75.0, 100.0, -100.0]:
+	elif view == VIEW_FIRST or absf(angle_difference(body_yaw, yaw)) < deg_to_rad(65.0):
+		primary = cam_fwd
+	var dirs: Array[Vector3] = [primary]
+	if not has_move_input:
+		dirs.append(cam_fwd)
+		dirs.append(body_fwd)
+	for deg in [25.0, -25.0, 50.0, -50.0]:
 		dirs.append(primary.rotated(Vector3.UP, deg_to_rad(deg)).normalized())
 
 	_ray_query.collision_mask = collision_mask
@@ -1291,10 +1299,10 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 		if dir.length_squared() < 0.01:
 			continue
 		var wall_hit: Dictionary = {}
-		var ray_heights := [0.95, 0.55, 0.25] if airborne else [0.55, 0.36]
+		var ray_heights := [1.05, 0.65, 0.30] if airborne else [0.85, 0.48]
 		for h in ray_heights:
 			_ray_query.from = global_position + Vector3.UP * h
-			_ray_query.to = _ray_query.from + dir * 1.15
+			_ray_query.to = _ray_query.from + dir * 1.05
 			wall_hit = space.intersect_ray(_ray_query)
 			if not wall_hit.is_empty():
 				break
@@ -1309,14 +1317,20 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 		if into_wall.length_squared() < 0.01:
 			continue
 		into_wall = into_wall.normalized()
+		# Must actually face / move toward the wall (prevents climbing back onto a platform you walked off)
+		if into_wall.dot(primary) < 0.35:
+			continue
+		if has_move_input and into_wall.dot(move_dir) < 0.25:
+			continue
 		var dist := Vector2(wall_pos.x - global_position.x, wall_pos.z - global_position.z).length()
 		if dist >= best_dist:
 			continue
-		var probe_top := 1.65 if airborne else 1.50
-		var probe_bot := 0.14 if airborne else 0.32
-		var min_h := 0.18 if airborne else 0.35
-		var max_h := 1.55 if airborne else 1.42
-		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * 0.38
+		# Max climbable height = shoulder height (~1.54m above current feet)
+		var probe_top := 1.66 if airborne else 1.62
+		var probe_bot := 0.20 if airborne else 0.42
+		var min_h := 0.25 if airborne else 0.48
+		var max_h := 1.54
+		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * (CAPSULE_RADIUS + 0.14)
 		_ray_query.from = probe_xz + Vector3.UP * probe_top
 		_ray_query.to = probe_xz + Vector3.UP * probe_bot
 		var top_hit := space.intersect_ray(_ray_query)
@@ -1328,7 +1342,7 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 		if top_n.y < 0.7 or ledge_h < min_h or ledge_h > max_h:
 			continue
 		var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
-		if not _has_headroom_at(target_pos):
+		if not _has_climb_clearance(global_position, target_pos):
 			continue
 		best_dist = dist
 		best_target = target_pos
@@ -1363,6 +1377,36 @@ func _has_headroom_at(feet_pos: Vector3) -> bool:
 	_stand_query.collision_mask = collision_mask
 	_stand_query.exclude = [get_rid()]
 	return world.direct_space_state.intersect_shape(_stand_query, 1).is_empty()
+
+
+func _has_climb_clearance(from_pos: Vector3, target_pos: Vector3) -> bool:
+	if not is_inside_tree():
+		return true
+	var world := get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return true
+	var space := world.direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var full_cap := CapsuleShape3D.new()
+	full_cap.radius = CAPSULE_RADIUS - 0.03
+	full_cap.height = CAPSULE_HEIGHT - 0.08
+	q.shape = full_cap
+	q.collision_mask = collision_mask
+	q.exclude = [get_rid()]
+	# 1. Verify full standing body fits at the target ledge top (not blocked by walls/pillars/low ceilings)
+	q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * (CAPSULE_HEIGHT * 0.5 + 0.04))
+	if not space.intersect_shape(q, 1).is_empty():
+		return false
+	# 2. Verify vertical headroom above current position so an overhang doesn't block lifting up
+	var lift_cap := CapsuleShape3D.new()
+	lift_cap.radius = CAPSULE_RADIUS - 0.04
+	lift_cap.height = maxf(target_pos.y - from_pos.y, 0.5)
+	q.shape = lift_cap
+	var lift_center_y := from_pos.y + CAPSULE_HEIGHT * 0.5 + (target_pos.y - from_pos.y) * 0.5
+	q.transform = Transform3D(Basis.IDENTITY, Vector3(from_pos.x, lift_center_y, from_pos.z))
+	if not space.intersect_shape(q, 1).is_empty():
+		return false
+	return true
 
 
 func _can_stand_up() -> bool:

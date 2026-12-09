@@ -30,6 +30,7 @@ const EnvAudit := preload("res://framework/level/AcademyEnvironmentAudit.gd")
 const UiStyle := preload("res://framework/ui/UiTheme.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 const RuleHost := preload("res://framework/rules/WorldRuleHost.gd")
+const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 
 var level_manifest: Dictionary = {}
 var audit_report: Dictionary = {}
@@ -87,7 +88,9 @@ func _ready() -> void:
 	level_capabilities = level_manifest.get("capabilities", LevelPipeline.capabilities_expedition())
 
 	# 1. Unified rendering viewport contract
-	var world_env := find_child("WorldEnvironment", true, false) as WorldEnvironment
+	var world_env := content_root().find_child("WorldEnvironment", true, false) as WorldEnvironment
+	if world_env == null:
+		world_env = find_child("WorldEnvironment", true, false) as WorldEnvironment
 	if world_env == null:
 		world_env = WorldEnvironment.new()
 		world_env.name = "WorldEnvironment"
@@ -158,6 +161,10 @@ func _attach_world_rules() -> void:
 	if not world_rules.eye_provider.is_valid():
 		world_rules.eye_provider = _level_eye
 	world_rules.attach(content_root(), self, ui_layer)
+	if WhiteboxRender.is_test_level(self):
+		WhiteboxRender.apply_to_scene(content_root())
+		if content_root() != self:
+			WhiteboxRender.apply_to_scene(self)
 	if not world_rules.shapes_changed.is_connected(runtime.refresh_interactions):
 		world_rules.shapes_changed.connect(runtime.refresh_interactions)
 	world_rules.set_suspended("blueprint", _inspector_visible)

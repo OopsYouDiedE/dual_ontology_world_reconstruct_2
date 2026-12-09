@@ -4,6 +4,7 @@ extends RefCounted
 
 ## Vertical FOV (Camera3D keeps height): 62° is ~93° horizontal at 16:9 — wide enough to read a
 ## room, narrow enough that bedside props keep their size and the edges do not fish-eye.
+const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 const BASE_FOV := 62.0
 ## Extra FOV while sprinting (kept small: a big kick reads as lens warp indoors).
 const SPRINT_FOV_KICK := 2.0
@@ -103,8 +104,9 @@ static func create_compatibility_fill_light() -> DirectionalLight3D:
 ## run by an AcademyLookBlender (0.4 s blends between looks). Empty = the shared look only.
 static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, attach_ink := true, attach_essence := false, attach_parent: Node = null, look_path := "") -> Dictionary:
 	var holder: Node = attach_parent if attach_parent != null else vp
-	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null, "look": null}
-	var env := environment()
+	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null, "look": null, "whitebox": false}
+	var use_whitebox := attach_parent != null and WhiteboxRender.is_test_level(attach_parent)
+	var env := WhiteboxRender.create_environment() if use_whitebox else environment()
 	if is_render_lite():
 		env.sdfgi_enabled = false
 		env.ssao_enabled = false
@@ -118,6 +120,11 @@ static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, 
 		vp.positional_shadow_atlas_size = 1024
 	else:
 		tune_viewport(vp)
+	if use_whitebox:
+		var lights := WhiteboxRender.ensure_studio_lights(holder)
+		result.compat_fill = lights.get("fill", null)
+		result.whitebox = true
+		return result
 	if is_compatibility():
 		var existing_fill := holder.get_node_or_null("CompatibilityFillLight") as DirectionalLight3D
 		if existing_fill == null:

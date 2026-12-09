@@ -17,6 +17,7 @@ const Face := preload("res://gameplay/crossing/FaceExpression.gd")
 const ONE_SHOT_CLIPS := [&"interact", &"ward", &"repair"]
 const WALK_REF_HERO := 1.05
 const RUN_REF_SPEED := 2.45
+const SPRINT_REF_SPEED := 3.40
 
 var _body: Node3D
 var _skeleton: Skeleton3D
@@ -27,6 +28,8 @@ var _active := false
 
 var _walk_ref := WALK_REF_HERO
 var _run_ref := RUN_REF_SPEED
+var _sprint_ref := SPRINT_REF_SPEED
+var _has_sprint := false
 var _smooth_speed := 0.0
 var _pose_clip: StringName = &""
 var _pose_blend := 0.0
@@ -169,10 +172,11 @@ func _build_tree() -> void:
 
 	var root := AnimationNodeBlendTree.new()
 
-	# 1. Locomotion BlendSpace1D: 0.0 (idle) -> walk_ref (walk) -> run_ref (run)
+	# 1. Locomotion BlendSpace1D: 0.0 (idle) -> walk_ref (walk) -> run_ref (run) [-> sprint_ref (sprint)]
+	_has_sprint = _anim.has_animation(&"sprint")
 	var bs := AnimationNodeBlendSpace1D.new()
 	bs.min_space = 0.0
-	bs.max_space = _run_ref
+	bs.max_space = _sprint_ref if _has_sprint else _run_ref
 	bs.blend_mode = AnimationNodeBlendSpace1D.BLEND_MODE_INTERPOLATED
 	if _anim.has_animation(&"idle"):
 		var n_idle := AnimationNodeAnimation.new()
@@ -186,6 +190,10 @@ func _build_tree() -> void:
 		var n_run := AnimationNodeAnimation.new()
 		n_run.animation = &"run"
 		bs.add_blend_point(n_run, _run_ref, -1, &"run")
+	if _has_sprint:
+		var n_sprint := AnimationNodeAnimation.new()
+		n_sprint.animation = &"sprint"
+		bs.add_blend_point(n_sprint, _sprint_ref, -1, &"sprint")
 	root.add_node(&"loco", bs, Vector2(-420, -100))
 
 	# 2. TimeScale to match stride speed to actual ground velocity (prevents foot sliding)
@@ -249,7 +257,8 @@ func drive_locomotion(planar_speed: float, delta: float) -> void:
 	_smooth_speed = lerpf(_smooth_speed, maxf(0.0, planar_speed), 1.0 - exp(-spd_rate * maxf(delta, 0.001)))
 	if planar_speed < 0.05 and _smooth_speed < 0.06:
 		_smooth_speed = 0.0
-	var blend_pos := clampf(_smooth_speed, 0.0, _run_ref)
+	var top_ref := _sprint_ref if _has_sprint else _run_ref
+	var blend_pos := clampf(_smooth_speed, 0.0, top_ref)
 	_tree.set("parameters/loco/blend_position", blend_pos)
 
 	# Foot-speed matched TimeScale (zero ice-skating!)
@@ -257,16 +266,18 @@ func drive_locomotion(planar_speed: float, delta: float) -> void:
 	if _smooth_speed > 0.14:
 		if _smooth_speed < _walk_ref:
 			scale = clampf(_smooth_speed / _walk_ref, 0.72, 1.0)
-		elif _smooth_speed <= _run_ref:
-			var t := (_smooth_speed - _walk_ref) / maxf(0.01, _run_ref - _walk_ref)
-			var ref_spd := lerpf(_walk_ref, _run_ref, t)
+		elif _smooth_speed <= top_ref:
+			var t := (_smooth_speed - _walk_ref) / maxf(0.01, top_ref - _walk_ref)
+			var ref_spd := lerpf(_walk_ref, top_ref, t)
 			scale = clampf(_smooth_speed / ref_spd, 0.85, 1.35)
 		else:
-			scale = clampf(_smooth_speed / _run_ref, 1.0, 2.0)
+			scale = clampf(_smooth_speed / top_ref, 1.0, 2.0)
 	_tree.set("parameters/loco_scale/scale", scale)
 
 	if _pose_target < 0.5 and _gesture_left <= 0.0:
-		if _smooth_speed > (_walk_ref + _run_ref) * 0.52:
+		if _has_sprint and _smooth_speed > (_run_ref + _sprint_ref) * 0.50:
+			_semantic_clip = &"sprint"
+		elif _smooth_speed > (_walk_ref + _run_ref) * 0.52:
 			_semantic_clip = &"run"
 		elif _smooth_speed > 0.18:
 			_semantic_clip = &"walk"
@@ -347,6 +358,12 @@ func current_clip() -> StringName:
 
 func is_gesture_active() -> bool:
 	return _gesture_left > 0.0
+
+func has_clip(clip: StringName) -> bool:
+	return _anim != null and _anim.has_animation(clip)
+
+func current_pose() -> StringName:
+	return _pose_clip if _pose_target >= 0.5 else &""
 
 func _process(delta: float) -> void:
 	if _rig != null:

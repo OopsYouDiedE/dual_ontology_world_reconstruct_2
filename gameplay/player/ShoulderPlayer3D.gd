@@ -18,6 +18,7 @@ const Feel := preload("res://framework/level/FeelProfile.gd")
 const InputBuf := preload("res://framework/level/ActionInputBuffer.gd")
 const Feedback := preload("res://framework/level/MotionFeedbackController.gd")
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
+const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 const CarryHands := preload("CarryHandPose3D.gd")
 const StairStepper := preload("StairStepper3D.gd")
 const PoseDriver := preload("LocomotionPoseDriver3D.gd")
@@ -232,7 +233,10 @@ func _ready() -> void:
 	visual.name = "Visual"
 	visual.rotation.y = PI
 	facing.add_child(visual)
-	if Roster.attach(visual, hero_id):
+	var effective_hero := hero_id
+	if effective_hero == "detective" and WhiteboxRender.is_test_level(self):
+		effective_hero = "whitebox"
+	if Roster.attach(visual, effective_hero):
 		_char_anim = visual.get_meta("character_animator", null) as CharacterAnimator
 	_collect_geoms()
 	hand = Node3D.new()
@@ -665,6 +669,8 @@ func _physics_process(delta: float) -> void:
 			if _input_buf != null:
 				_input_buf.consume_action(&"jump")
 				_input_buf.consume_coyote()
+			if _char_anim != null and _char_anim.has_clip(&"jump_start"):
+				_char_anim.play_gesture(&"jump_start", 0.24, 1.15)
 
 	if velocity.y > 0.05:
 		floor_snap_length = 0.0
@@ -693,6 +699,8 @@ func _physics_process(delta: float) -> void:
 			_feedback.trigger_landing(_pre_land_vy)
 		if _pose_driver != null:
 			_pose_driver.trigger_landing(-_pre_land_vy)
+		if _char_anim != null and _pre_land_vy < -1.6 and _char_anim.has_clip(&"land"):
+			_char_anim.play_gesture(&"land", 0.26, 1.3)
 	_was_on_floor = grounded_now
 	if grounded_now:
 		_pre_land_vy = 0.0
@@ -710,6 +718,7 @@ func _physics_process(delta: float) -> void:
 
 	if _char_anim != null:
 		_char_anim.drive_locomotion(_real_planar_speed, delta)
+		_drive_controller_action_poses(grounded_now)
 		if gaze_lowered and state == EXPLORE:
 			var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw))
 			_char_anim.set_look_target(global_position + fwd * 2.2 + Vector3.UP * 0.15)
@@ -718,6 +727,24 @@ func _physics_process(delta: float) -> void:
 
 	_update_hand(delta)
 	_last_velocity = velocity
+
+
+func _drive_controller_action_poses(grounded_now: bool) -> void:
+	if _char_anim == null or _char_anim.is_gesture_active():
+		return
+	var cur_pose := _char_anim.current_pose()
+	if not grounded_now and state == EXPLORE:
+		if _char_anim.has_clip(&"jump_loop"):
+			_char_anim.set_pose(&"jump_loop")
+		return
+	if crouching and state == EXPLORE:
+		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"crouch_walk"):
+			_char_anim.set_pose(&"crouch_walk", clampf(_real_planar_speed / 1.1, 0.7, 1.35))
+		elif _char_anim.has_clip(&"crouch_idle"):
+			_char_anim.set_pose(&"crouch_idle")
+		return
+	if cur_pose in [&"jump_loop", &"crouch_idle", &"crouch_walk"]:
+		_char_anim.clear_pose()
 
 
 func _process(delta: float) -> void:

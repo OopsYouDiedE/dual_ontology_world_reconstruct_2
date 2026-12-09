@@ -10,27 +10,40 @@ const INK := preload("res://framework/rendering/actors/CastInkEdge.gdshader")
 const INK_TAG := "_Ink"
 const INK_SKIN := Color(0.20, 0.11, 0.09)
 const Animator := preload("res://gameplay/crossing/CharacterAnimator.gd")
+const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 static var _materials := {}
 
 ## Story heroes (detective, hale, quer, lucian, demon): own GLB with clean retargeted clips.
+## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
 const HERO_DIR := "res://assets/characters/heroes/%s.glb"
+const WHITEBOX_HERO_ID := "whitebox"
+const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
 const HERO_ONE_SHOT := [&"interact", &"ward", &"repair"]
+const WHITEBOX_ONE_SHOT := [
+	&"turn_left", &"turn_right", &"jump_start", &"land", &"roll",
+	&"slide_start", &"slide_exit", &"climb_up", &"interact", &"pickup",
+	&"chest_open", &"sit_enter", &"sit_exit", &"stand_up", &"hit_react", &"death",
+]
 ## Per-hero precision-rig switches (CharacterRig.DEFAULT_FEATURES keys), e.g.
 ## "demon": {"spring_bones": false}. Callers can still override per instance with the
 ## `features` argument or a "rig_features" meta on the parent.
-const HERO_FEATURES := {}
+const HERO_FEATURES := {
+	"whitebox": {"expression": false, "blink": false, "spring_bones": false},
+}
 
 static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -> bool:
-	var scene := load(HERO_DIR % id) as PackedScene
+	var scene_path := WHITEBOX_SCENE if id == WHITEBOX_HERO_ID else (HERO_DIR % id)
+	var scene := load(scene_path) as PackedScene
 	if scene == null: return false
 	var body := scene.instantiate() as Node3D
 	_apply_finish(body, id)
 	var animation := body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var one_shots := WHITEBOX_ONE_SHOT if id == WHITEBOX_HERO_ID else HERO_ONE_SHOT
 	for clip in animation.get_animation_list():
-		animation.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in HERO_ONE_SHOT else Animation.LOOP_LINEAR
+		animation.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in one_shots else Animation.LOOP_LINEAR
 	parent.add_child(body)
-	parent.set_meta("model_source", HERO_DIR % id)
+	parent.set_meta("model_source", scene_path)
 	parent.set_meta("hero", id)
 	parent.set_meta("skeleton", skeleton)
 	parent.set_meta("animation_player", animation)
@@ -44,6 +57,13 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	return true
 
 static func _apply_finish(body: Node3D, key: String) -> void:
+	if key == WHITEBOX_HERO_ID:
+		var clay := WhiteboxRender.get_material("character")
+		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+			if mesh.mesh == null: continue
+			for i in mesh.mesh.get_surface_count():
+				mesh.set_surface_override_material(i, clay)
+		return
 	if not _materials.has(key): _materials[key] = {}
 	var finishes: Dictionary = _materials[key]
 	for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):

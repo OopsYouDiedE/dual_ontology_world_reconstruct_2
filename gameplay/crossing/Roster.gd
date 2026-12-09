@@ -49,7 +49,7 @@ static func edition_localized(ed: String, is_en: bool) -> String:
 		_: return "象牙版"
 
 const HERO_IDS := ["detective", "hale", "quer", "lucian", "demon"]
-const VARIANT_HERO_IDS := ["detective_opening"]
+const VARIANT_HERO_IDS := ["detective_opening", "whitebox"]
 
 static func attach(parent: Node3D, id: String) -> bool:
 	var low := id.to_lower()

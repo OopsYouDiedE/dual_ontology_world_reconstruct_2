@@ -340,6 +340,12 @@ func clear_ai_input() -> void:
 	ai_has_look_yaw = false
 
 
+func is_gesture_active() -> bool:
+	if _char_anim == null:
+		return false
+	return _char_anim._gesture_left > 0.05 or _char_anim._pose_blend > 0.18
+
+
 func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	global_position = feet
 	yaw = look_yaw
@@ -726,6 +732,10 @@ func _physics_process(delta: float) -> void:
 		sprinting = ai_sprint and not wish.is_zero_approx() and not crouching and not _formal_walk
 		if ai_has_look_yaw:
 			yaw = lerp_angle(yaw, ai_look_yaw, minf(1.0, delta * 3.5))
+	if not wish.is_zero_approx() and _action_state == &"" and _char_anim != null and _char_anim._gesture_clip in [&"interact", &"pickup", &"chest_open"]:
+		_char_anim._gesture_left = 0.0
+		_char_anim._gesture_clip = &""
+		_char_anim.clear_pose()
 	_tick_controller_action_state(delta)
 	var speed := SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else (WALK_SPEED * 0.60 if _formal_walk else WALK_SPEED))
 	if _action_state == &"sliding":

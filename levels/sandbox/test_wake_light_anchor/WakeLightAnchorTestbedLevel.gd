@@ -5,6 +5,8 @@ class_name WakeLightAnchorTestbedLevel
 ## identical physics, locomotion, turning, IK, camera, and animations as human input, with player
 ## controls locked and all control/interaction prompts hidden until waking up.
 
+const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D.gd")
+
 enum Phase {
 	INTRO_AUTO,
 	PRE_SLEEP_DARK_BEAT,
@@ -40,6 +42,8 @@ var switch_toggle: MeshInstance3D
 var switch_indicator: MeshInstance3D
 var bedside_omni: OmniLight3D
 var bedside_spot: SpotLight3D
+var world_env: WorldEnvironment
+var env_vol_room_dark: LocalEnvVol
 
 var _door_open := false
 var _door_yaw := 0.0
@@ -121,6 +125,8 @@ func _setup() -> void:
 	switch_indicator = root.get_node_or_null("Props/MainSwitch/SwitchIndicator") as MeshInstance3D
 	bedside_omni = root.get_node_or_null("Lighting/BedsideOmniLight") as OmniLight3D
 	bedside_spot = root.get_node_or_null("Lighting/BedsideCliffSpot") as SpotLight3D
+	world_env = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	env_vol_room_dark = root.get_node_or_null("EnvironmentVolumes/EnvVol_RoomDark") as LocalEnvVol
 
 	if is_instance_valid(main_bulb) and main_bulb.material_override is StandardMaterial3D:
 		_main_bulb_mat = (main_bulb.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
@@ -283,7 +289,7 @@ func _physics_process(delta: float) -> void:
 		IntroStep.OPEN_DOOR:
 			if is_instance_valid(player):
 				player.set_ai_input(Vector3.ZERO, deg_to_rad(90.0))
-			if _step_t >= 0.55:
+			if _step_t >= 0.65 and (not is_instance_valid(player) or not player.is_gesture_active()):
 				_intro_step = IntroStep.ENTER_ROOM
 				_step_t = 0.0
 		IntroStep.ENTER_ROOM:
@@ -293,17 +299,17 @@ func _physics_process(delta: float) -> void:
 				_intro_step = IntroStep.WALK_TO_SWITCH
 				_step_t = 0.0
 		IntroStep.WALK_TO_SWITCH:
-			if _steer_ai_toward(Vector3(2.30, 0.02, 1.14), true):
+			if _steer_ai_toward(Vector3(2.30, 0.02, 1.14), false):
 				_intro_step = IntroStep.SWITCH_OFF
 				_step_t = 0.0
 		IntroStep.SWITCH_OFF:
 			if is_instance_valid(player):
 				player.set_ai_input(Vector3.ZERO, deg_to_rad(-90.0)) # face +X toward east-wall switch
-			if _step_t >= 0.35 and _main_light_on:
+			if _step_t >= 0.30 and _main_light_on:
 				_set_main_light(false)
 				if is_instance_valid(player):
 					player.trigger_controller_action(&"interact")
-			if _step_t >= 1.20:
+			if _step_t >= 1.25 and (not is_instance_valid(player) or not player.is_gesture_active()):
 				_intro_step = IntroStep.WALK_TO_BED
 				_step_t = 0.0
 		IntroStep.WALK_TO_BED:
@@ -317,6 +323,8 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_pulse_t += delta
+	if is_instance_valid(world_env) and is_instance_valid(player):
+		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, delta)
 
 	# Smooth door swing
 	if is_instance_valid(door_hinge) and absf(_door_yaw - _door_target_yaw) > 0.001:
@@ -392,6 +400,8 @@ func _set_main_light(on: bool) -> void:
 	_main_light_on = on
 	if is_instance_valid(main_light):
 		main_light.visible = on
+	if is_instance_valid(env_vol_room_dark):
+		env_vol_room_dark.active = not on
 	if is_instance_valid(_main_bulb_mat):
 		_main_bulb_mat.emission_enabled = on
 		_main_bulb_mat.albedo_color = Color(0.98, 0.96, 0.88) if on else Color(0.32, 0.34, 0.36)

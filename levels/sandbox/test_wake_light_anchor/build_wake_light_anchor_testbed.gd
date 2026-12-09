@@ -16,6 +16,7 @@ const Structure := preload("res://world/structure/LevelStructure3D.gd")
 const LevelScript := preload("res://levels/sandbox/test_wake_light_anchor/WakeLightAnchorTestbedLevel.gd")
 const Player := preload("res://gameplay/player/ShoulderPlayer3D.gd")
 const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
+const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D.gd")
 
 const WALL_H := 3.80
 const EPS_PLANE := 0.002
@@ -398,6 +399,62 @@ func build() -> void:
 	exit_light.omni_attenuation = 0.08
 	exit_light.shadow_enabled = true
 	kit.put(lighting, exit_light, "ExitRoomCliffLight", Vector3(-7.60, 3.35, 0.0))
+
+	# ── 4b. Local Environment Volumes (UE/Unity PostProcessVolume style) ──
+	var env_vols := kit.group("EnvironmentVolumes")
+
+	var vol_hall := LocalEnvVol.new()
+	vol_hall.priority = 5
+	vol_hall.box_size = Vector3(4.6, 4.0, 4.0)
+	vol_hall.blend_distance = 0.65
+	vol_hall.ambient_light_color = Color(0.14, 0.17, 0.22)
+	vol_hall.ambient_light_energy = 0.07
+	vol_hall.background_color = Color(0.02, 0.025, 0.035)
+	vol_hall.tonemap_exposure = 1.0
+	vol_hall.fog_enabled = false
+	vol_hall.whitebox_fresnel_strength = 0.055
+	kit.put(env_vols, vol_hall, "EnvVol_Hallway", Vector3(5.40, 1.90, 0.0))
+
+	var vol_room_lit := LocalEnvVol.new()
+	vol_room_lit.priority = 10
+	vol_room_lit.box_size = Vector3(6.2, 4.0, 6.2)
+	vol_room_lit.blend_distance = 0.55
+	vol_room_lit.blend_speed = 8.0
+	vol_room_lit.ambient_light_color = Color(0.16, 0.16, 0.15)
+	vol_room_lit.ambient_light_energy = 0.08
+	vol_room_lit.background_color = Color(0.015, 0.016, 0.020)
+	vol_room_lit.tonemap_exposure = 1.05
+	vol_room_lit.fog_enabled = false
+	vol_room_lit.whitebox_fresnel_strength = 0.05
+	kit.put(env_vols, vol_room_lit, "EnvVol_RoomLit", Vector3(0.0, 1.90, 0.0))
+
+	var vol_room_dark := LocalEnvVol.new()
+	vol_room_dark.active = false # Activated strictly when the room main light is OFF
+	vol_room_dark.priority = 20
+	vol_room_dark.box_size = Vector3(6.2, 4.0, 6.2)
+	vol_room_dark.blend_distance = 0.45
+	vol_room_dark.blend_speed = 10.0
+	vol_room_dark.ambient_light_color = Color(0.01, 0.01, 0.015)
+	vol_room_dark.ambient_light_energy = 0.0
+	vol_room_dark.background_color = Color(0.002, 0.002, 0.004)
+	vol_room_dark.tonemap_exposure = 0.78
+	vol_room_dark.fog_enabled = true
+	vol_room_dark.fog_light_color = Color(0.0, 0.0, 0.0)
+	vol_room_dark.fog_density = 0.075
+	vol_room_dark.whitebox_fresnel_strength = 0.0 # Kills whitebox rim glow in pitch dark
+	kit.put(env_vols, vol_room_dark, "EnvVol_RoomDark", Vector3(0.0, 1.90, 0.0))
+
+	var vol_exit := LocalEnvVol.new()
+	vol_exit.priority = 12
+	vol_exit.box_size = Vector3(4.6, 4.0, 5.2)
+	vol_exit.blend_distance = 0.65
+	vol_exit.ambient_light_color = Color(0.12, 0.18, 0.16)
+	vol_exit.ambient_light_energy = 0.09
+	vol_exit.background_color = Color(0.02, 0.03, 0.028)
+	vol_exit.tonemap_exposure = 1.05
+	vol_exit.fog_enabled = false
+	vol_exit.whitebox_fresnel_strength = 0.055
+	kit.put(env_vols, vol_exit, "EnvVol_ExitRoom", Vector3(-7.60, 1.90, 0.0))
 
 	# ── 5. Whitebox 3D Controller Player (spawns in hallway facing the room door) ──
 	var player := Player.new()

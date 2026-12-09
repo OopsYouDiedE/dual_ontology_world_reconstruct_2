@@ -1,0 +1,512 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="1_je2eu"]
+[ext_resource type="Script" path="res://levels/sandbox_rules_w4/test_supercooled_rule/SupercooledRuleTestbedLevel.gd" id="2_1tvrd"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="3_pea3a"]
+[ext_resource type="Shader" path="res://framework/rendering/surfaces/HallFinish.gdshader" id="4_2bi3e"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/wood_albedo.png" id="5_lddpp"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/macro_variation.png" id="6_24tdn"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/wood_normal.png" id="7_0e2qx"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/plaster_albedo.png" id="8_2guu7"]
+[ext_resource type="Texture2D" path="res://assets/textures/hall_triplanar/plaster_normal.png" id="9_451kn"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="10_2o33f"]
+[ext_resource type="Script" path="res://world/thermodynamics/SupercooledZone3D.gd" id="11_3emcg"]
+[ext_resource type="Script" path="res://world/thermodynamics/FragileTriggerProp3D.gd" id="12_jrylh"]
+[ext_resource type="Script" path="res://world/topology/FactSwitch3D.gd" id="13_hr0cj"]
+[ext_resource type="Script" path="res://framework/rules/ActiveRulesProbe3D.gd" id="14_vuq8s"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="15_moyeg"]
+
+[sub_resource type="Environment" id="Environment_dd67x"]
+background_mode = 1
+background_color = Color(0.039215688, 0.0627451, 0.08627451, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.1764706, 0.25882354, 0.32156864, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pm2mi"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.30980393, 0.28627452, 0.2509804, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.72
+shader_parameter/runner = 0.0
+shader_parameter/wood = 1.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("5_lddpp")
+shader_parameter/normal_tex = ExtResource("7_0e2qx")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.62
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.9
+shader_parameter/normal_strength = 0.36
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oqbqx"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.20392157, 0.27450982, 0.32941177, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.55
+shader_parameter/runner = 0.0
+shader_parameter/wood = 1.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("5_lddpp")
+shader_parameter/normal_tex = ExtResource("7_0e2qx")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.62
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.9
+shader_parameter/normal_strength = 0.36
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ll7sy"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.25882354, 0.4, 0.32156864, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.78
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_2guu7")
+shader_parameter/normal_tex = ExtResource("9_451kn")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gu25e"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.43529412, 0.47843137, 0.50980395, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.95
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_2guu7")
+shader_parameter/normal_tex = ExtResource("9_451kn")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ei6du"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.78431374, 0.8156863, 0.8392157, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.85
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_2guu7")
+shader_parameter/normal_tex = ExtResource("9_451kn")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6kl3b"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.16862746, 0.36862746, 0.2901961, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.3
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_2guu7")
+shader_parameter/normal_tex = ExtResource("9_451kn")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="BoxMesh" id="BoxMesh_ylgup"]
+size = Vector3(3.2, 0.08, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n1qnr"]
+size = Vector3(3.2, 0.08, 1.6)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_61smp"]
+render_priority = 0
+shader = ExtResource("4_2bi3e")
+shader_parameter/toon_on = true
+shader_parameter/toon_strength = 0.86
+shader_parameter/clearline = null
+shader_parameter/two_tone = null
+shader_parameter/stone_sheen = null
+shader_parameter/source = null
+shader_parameter/axis = null
+shader_parameter/cone_cos = null
+shader_parameter/reach = null
+shader_parameter/shutter_open = null
+shader_parameter/cinder = null
+shader_parameter/two_editions = null
+shader_parameter/pigment = Color(0.65882355, 0.9019608, 1, 1)
+shader_parameter/grain = 0.06
+shader_parameter/surface_roughness = 0.2
+shader_parameter/runner = 0.0
+shader_parameter/wood = 0.0
+shader_parameter/emission_gain = 0.0
+shader_parameter/pale_wash = 0.0
+shader_parameter/vault_fill = 0.0
+shader_parameter/shaft_flat = null
+shader_parameter/flags = null
+shader_parameter/flag_size = null
+shader_parameter/joint_color = null
+shader_parameter/use_triplanar = true
+shader_parameter/albedo_tex = ExtResource("8_2guu7")
+shader_parameter/normal_tex = ExtResource("9_451kn")
+shader_parameter/macro_tex = ExtResource("6_24tdn")
+shader_parameter/triplanar_scale = 0.42
+shader_parameter/macro_scale = 0.09
+shader_parameter/triplanar_detail = 0.88
+shader_parameter/normal_strength = 0.32
+
+[sub_resource type="BoxMesh" id="BoxMesh_n657n"]
+size = Vector3(3.2, 0.14, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i6yn6"]
+size = Vector3(3.2, 0.14, 1.6)
+
+[node name="SupercooledRuleTestbed" type="Node3D" unique_id=1271079955]
+script = ExtResource("1_je2eu")
+template_id = "supercooled_rule_testbed"
+room_label = "P-07 Supercooled Ice Cellar"
+lot_size = 20
+
+[node name="Level" type="Node3D" parent="." unique_id=1880079246]
+script = ExtResource("2_1tvrd")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=541359238]
+environment = SubResource("Environment_dd67x")
+
+[node name="Floors" type="Node3D" parent="." unique_id=1646103846]
+
+[node name="Floor_vestibule" type="Node3D" parent="Floors" unique_id=1883603588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 4)
+script = ExtResource("3_pea3a")
+room_id = "vestibule"
+polygon = PackedVector2Array(-2, -4, 2, -4, 2, 4, -2, 4)
+floor_thickness = 0.15
+show_grid = false
+floor_material = SubResource("ShaderMaterial_pm2mi")
+
+[node name="Floor_ice_cellar" type="Node3D" parent="Floors" unique_id=1436956615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+script = ExtResource("3_pea3a")
+room_id = "ice_cellar"
+polygon = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+floor_thickness = 0.15
+show_grid = false
+floor_material = SubResource("ShaderMaterial_oqbqx")
+
+[node name="Floor_east_exit" type="Node3D" parent="Floors" unique_id=1691398433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 0, 4)
+script = ExtResource("3_pea3a")
+room_id = "east_exit"
+polygon = PackedVector2Array(-1.5, -2, 1.5, -2, 1.5, 2, -1.5, 2)
+floor_thickness = 0.15
+show_grid = false
+floor_material = SubResource("ShaderMaterial_ll7sy")
+
+[node name="Ceilings" type="Node3D" parent="." unique_id=317240476]
+
+[node name="Ceiling_vestibule" type="CSGBox3D" parent="Ceilings" unique_id=742063312]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.28, 4)
+use_collision = true
+size = Vector3(4, 0.16, 8)
+material = SubResource("ShaderMaterial_gu25e")
+
+[node name="Ceiling_ice_cellar" type="CSGBox3D" parent="Ceilings" unique_id=1451841902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3.28, 4)
+use_collision = true
+size = Vector3(8, 0.16, 8)
+material = SubResource("ShaderMaterial_gu25e")
+
+[node name="Ceiling_east_exit" type="CSGBox3D" parent="Ceilings" unique_id=341196146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 3.28, 4)
+use_collision = true
+size = Vector3(3, 0.16, 4)
+material = SubResource("ShaderMaterial_gu25e")
+
+[node name="Walls" type="Node3D" parent="." unique_id=24230568]
+
+[node name="N_All" type="Node3D" parent="Walls" unique_id=1778174747]
+script = ExtResource("10_2o33f")
+end_point = Vector3(12, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+
+[node name="S_All" type="Node3D" parent="Walls" unique_id=1967791116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+script = ExtResource("10_2o33f")
+end_point = Vector3(12, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+
+[node name="W_Vest" type="Node3D" parent="Walls" unique_id=371627578]
+script = ExtResource("10_2o33f")
+end_point = Vector3(0, 0, 8)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+
+[node name="Mid_Vest" type="Node3D" parent="Walls" unique_id=719669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 0)
+script = ExtResource("10_2o33f")
+end_point = Vector3(0, 0, 8)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 3.25,
+"to": 4.75,
+"top": 2.25
+}])
+
+[node name="E_Cellar" type="Node3D" parent="Walls" unique_id=476995956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0)
+script = ExtResource("10_2o33f")
+end_point = Vector3(0, 0, 8)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+openings = Array[Dictionary]([{
+"bottom": 0.0,
+"from": 3.25,
+"to": 4.75,
+"top": 2.25
+}])
+
+[node name="N_Exit" type="Node3D" parent="Walls" unique_id=889734116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 2)
+script = ExtResource("10_2o33f")
+end_point = Vector3(3, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+
+[node name="S_Exit" type="Node3D" parent="Walls" unique_id=840094672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6)
+script = ExtResource("10_2o33f")
+end_point = Vector3(3, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+
+[node name="E_Exit" type="Node3D" parent="Walls" unique_id=621729589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 2)
+script = ExtResource("10_2o33f")
+end_point = Vector3(0, 0, 4)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.0
+wall_material = SubResource("ShaderMaterial_ei6du")
+
+[node name="Shell" type="Node3D" parent="." unique_id=1001288210]
+
+[node name="VestLight" type="OmniLight3D" parent="Shell" unique_id=438805990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7, 4)
+light_color = Color(1, 0.9019608, 0.7411765, 1)
+light_energy = 1.6
+omni_range = 10.0
+omni_attenuation = 1.25
+
+[node name="CellarLight" type="OmniLight3D" parent="Shell" unique_id=1665286818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.7, 4)
+light_color = Color(0.56078434, 0.84705883, 1, 1)
+light_energy = 1.6
+omni_range = 11.0
+omni_attenuation = 1.25
+
+[node name="ExitLight" type="OmniLight3D" parent="Shell" unique_id=148367436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 2.6, 4)
+light_color = Color(0.61960787, 1, 0.72156864, 1)
+light_energy = 1.5
+omni_range = 6.0
+omni_attenuation = 1.25
+
+[node name="Rooms" type="Node3D" parent="." unique_id=1252797114]
+
+[node name="IceCellar" type="Node3D" parent="Rooms" unique_id=1112247474]
+
+[node name="IceCellarZone" type="Node3D" parent="Rooms/IceCellar" unique_id=155277524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+script = ExtResource("11_3emcg")
+box_size = Vector3(7.6, 3.2, 7.6)
+
+[node name="SilverNeedleProp" type="Node3D" parent="Rooms/IceCellar" unique_id=237958445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.5, 0, 2.5)
+script = ExtResource("12_jrylh")
+
+[node name="ToxicPoolBridge" type="Node3D" parent="Rooms/IceCellar" unique_id=646271416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0, 5.5)
+script = ExtResource("13_hr0cj")
+expression = "supercooled_frozen_ice_cellar"
+variant_names = PackedStringArray("LiquidHazard", "SolidIceBridge")
+swap_unseen = false
+
+[node name="LiquidHazard" type="Node3D" parent="Rooms/IceCellar/ToxicPoolBridge" unique_id=1843713878]
+
+[node name="ToxicPool" type="StaticBody3D" parent="Rooms/IceCellar/ToxicPoolBridge/LiquidHazard" unique_id=1709044861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/IceCellar/ToxicPoolBridge/LiquidHazard/ToxicPool" unique_id=691565097]
+material_override = SubResource("ShaderMaterial_6kl3b")
+mesh = SubResource("BoxMesh_ylgup")
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/IceCellar/ToxicPoolBridge/LiquidHazard/ToxicPool" unique_id=721890679]
+shape = SubResource("BoxShape3D_n1qnr")
+
+[node name="SolidIceBridge" type="Node3D" parent="Rooms/IceCellar/ToxicPoolBridge" unique_id=1775953424]
+visible = false
+
+[node name="IceBridge" type="StaticBody3D" parent="Rooms/IceCellar/ToxicPoolBridge/SolidIceBridge" unique_id=1398118179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Rooms/IceCellar/ToxicPoolBridge/SolidIceBridge/IceBridge" unique_id=1876463231]
+material_override = SubResource("ShaderMaterial_61smp")
+mesh = SubResource("BoxMesh_n657n")
+
+[node name="Shape" type="CollisionShape3D" parent="Rooms/IceCellar/ToxicPoolBridge/SolidIceBridge/IceBridge" unique_id=1243430703]
+shape = SubResource("BoxShape3D_i6yn6")
+
+[node name="RuleBadge" type="Node3D" parent="Rooms/IceCellar" unique_id=1261445508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 6.2)
+script = ExtResource("14_vuq8s")
+zone_id = "ice_cellar"
+badge_offset = Vector3(0, 2.7, 0)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1560281175]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 2, 0, 4)
+script = ExtResource("15_moyeg")

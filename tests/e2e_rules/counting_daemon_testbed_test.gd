@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and D-04 × P-07 freeze-the-daemon synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/counting_daemon_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w5/counting_daemon_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/synergy_d04_p07_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w5/test_counting_daemon/test_counting_daemon.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/test_synergy_d04_p07/test_synergy_d04_p07.tscn"
 
 var failed := 0
 

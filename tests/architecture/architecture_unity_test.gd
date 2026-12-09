@@ -18,7 +18,7 @@ const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
 const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 const Factory := preload("res://world/building/recipes/Shared/ComponentFactory.gd")
 const FurnitureCatalog := preload("res://world/furniture/AcademyFurnitureCatalog.gd")
-const R01Level := preload("res://levels/chapter1/Chapter1R01Level.gd")
+const R01Level := preload("res://levels/chapter1/chapter1_r01/Chapter1R01Level.gd")
 
 var failed := 0
 
@@ -198,7 +198,7 @@ func _check_layout_contract() -> void:
 	var probe_files := {
 		"stray.txt": "x", "stray_dir/x.txt": "x",
 		"world/README.md": "x", "world/structure/README.md": "x",
-		"world/structure/UpLevel.gd": "extends Node\nconst L := preload(\"res://levels/chapter1/Chapter1R01Level.gd\")\n",  # path-guard: ignore (probe paths)
+		"world/structure/UpLevel.gd": "extends Node\nconst L := preload(\"res://levels/chapter1/chapter1_r01/Chapter1R01Level.gd\")\n",  # path-guard: ignore (probe paths)
 		"world/structure/stray_test.gd": "extends SceneTree\n",  # path-guard: ignore (probe paths)
 		"tools/README.md": "x", "tools/__pycache__/m.pyc": "x",  # path-guard: ignore (probe paths)
 		"levels/README.md": "x",

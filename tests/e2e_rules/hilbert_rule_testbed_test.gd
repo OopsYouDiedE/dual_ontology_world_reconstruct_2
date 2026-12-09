@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and M-01 × B-01 causal balance synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/hilbert_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w4/hilbert_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/synergy_m01_b01_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w4/test_hilbert_rule/test_hilbert_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/test_synergy_m01_b01/test_synergy_m01_b01.tscn"
 
 var failed := 0
 

@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for C-01 (CheckoutRule) and C-01 × S-02 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules/checkout_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules/test_checkout_rule/test_checkout_rule.tscn):
 ##      - Auto-wake of C-01 alone (S-02 / S-06 dormant), manifest audit, WorldRuleHost audit clean
 ##      - IDLE -> pick key -> CHECKED_IN -> VIP door opens & ledger taken -> drop key -> ring bell -> CLOSED
 ##      - Ringing bell before dropping key fails gracefully (stays CHECKED_IN)
@@ -11,7 +11,7 @@ extends SceneTree
 ##      - Missing CheckoutDesk3D / CheckoutBell3D detected
 ##      - EMERGENCY_WINDOW without outside TelegraphReset3D detected (anti-softlock)
 ##      - TelegraphReset3D placed inside CheckoutZone3D detected
-##   3. Synergy testbed (levels/sandbox_rules/synergy_c01_s02_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules/test_synergy_c01_s02/test_synergy_c01_s02.tscn):
 ##      - Both S-02 and C-01 wake cleanly, audits pass
 ##      - Unanchored north_exit drifts from Wall -> Door, then turning back to South desk without
 ##        anchoring causes Door -> Wall behind the player's back
@@ -20,8 +20,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/checkout_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules/checkout_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules/synergy_c01_s02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules/test_checkout_rule/test_checkout_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules/test_synergy_c01_s02/test_synergy_c01_s02.tscn"
 const SAVE_SINGLE := "user://world_rules/checkout_rule_testbed.json"
 const SAVE_SYNERGY := "user://world_rules/synergy_c01_s02_testbed.json"
 

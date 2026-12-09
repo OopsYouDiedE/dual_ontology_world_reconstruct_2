@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for S-05 (TransitRule) and S-05 × S-06 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules_w2/transit_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules_w2/test_transit_rule/test_transit_rule.tscn):
 ##      - Auto-wake of S-05 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - Revolving door: dwell 2.6s -> Layer 1 (Mezzanine, pursuit_severed=true, key taken)
 ##      - Suspended immunity: while `set_suspended("menu", true)`, dwell timer & layer DO NOT advance!
@@ -12,15 +12,15 @@ extends SceneTree
 ##      - Non-monotonic dwell_thresholds caught
 ##      - Revolving door radius < 1.5m caught
 ##      - exit_switch_path without return_port_path caught
-##   3. Synergy testbed (levels/sandbox_rules_w2/synergy_s05_s06_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules_w2/test_synergy_s05_s06/test_synergy_s05_s06.tscn):
 ##      - Both S-05 and S-06 wake cleanly, combined audit clean
 ##      - Orbit pillar -> phase_atrium == 1 (SecretVaultSwitch still Locked)
 ##      - Dwell 2.6s in NorthRevolvingDoor -> transit_layer == 1 -> SecretVaultSwitch opens SecretOpen!
 ##
 ##   godot --headless --path . -s res://tests/e2e/transit_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w2/transit_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/synergy_s05_s06_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w2/test_transit_rule/test_transit_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/test_synergy_s05_s06/test_synergy_s05_s06.tscn"
 
 var failed := 0
 var _eye := Transform3D.IDENTITY

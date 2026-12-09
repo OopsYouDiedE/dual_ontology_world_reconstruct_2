@@ -5,7 +5,7 @@ extends SceneTree
 ## Writes .runtime/desk_calibration/NN_*.jpg (pass `-- --docs` to also copy the set into
 ## docs/production/media/desk_calibration/).
 
-const SCENE := "res://levels/sandbox/desk_calibration.tscn"
+const SCENE := "res://levels/sandbox/test_desk_calibration/test_desk_calibration.tscn"
 const OUT := "res://.runtime/desk_calibration/"
 const DOCS := "res://docs/production/media/desk_calibration/"
 

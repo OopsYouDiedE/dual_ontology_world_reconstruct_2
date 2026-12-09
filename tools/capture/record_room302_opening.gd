@@ -7,7 +7,7 @@ extends SceneTree
 ##     --write-movie /tmp/room302_opening.avi -s res://tools/capture/record_room302_opening.gd
 ## Pass `-- --skip-film` to skip the 2D opening film for rapid 3D choreography/feel review.
 
-const SCENE := "res://levels/sandbox/room302_opening.tscn"
+const SCENE := "res://levels/sandbox/test_room302_opening/test_room302_opening.tscn"
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
 
 var s: Node3D

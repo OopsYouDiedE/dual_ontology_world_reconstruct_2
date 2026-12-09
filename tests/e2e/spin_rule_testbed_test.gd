@@ -1,5 +1,5 @@
 extends SceneTree
-## Spin-rule testbed end to end (levels/sandbox/spin_rule_testbed.tscn), headless: both rules wake
+## Spin-rule testbed end to end (levels/sandbox/test_spin_rule/test_spin_rule.tscn), headless: both rules wake
 ## on the room's tags (S-06 on the cuts and seams, S-02 on the one anchor), every room badges what
 ## it wakes, and the player is walked round in short steps with one rule step each:
 ##   spin ½    one lap → the other leaf (clocks 180°, cold light, iron door wood, portrait turned),
@@ -14,7 +14,7 @@ extends SceneTree
 ## Spec: docs/design/world-rules-quantum-spin.md §3.
 ##   Godot --headless --path . -s res://tests/e2e/spin_rule_testbed_test.gd
 
-const SCENE := "res://levels/sandbox/spin_rule_testbed.tscn"
+const SCENE := "res://levels/sandbox/test_spin_rule/test_spin_rule.tscn"
 const NOBODY := Transform3D(Basis.IDENTITY, Vector3(0, -100, 0))
 
 var failed := 0

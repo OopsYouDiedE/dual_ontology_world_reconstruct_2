@@ -4,7 +4,7 @@ extends SceneTree
 ## 2. Verifies AcademyLevelAudit hard-rejects Epistemic Firewall leaks, unknown furniture, and <3.0s AI telegraphs.
 ## 3. Auto-exports docs/design/manifests/chapter1_r01_corridor.md directly from the live code manifest.
 
-const R01Level := preload("res://levels/chapter1/Chapter1R01Level.gd")
+const R01Level := preload("res://levels/chapter1/chapter1_r01/Chapter1R01Level.gd")
 const LevelAudit := preload("res://framework/level/AcademyLevelAudit.gd")
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 

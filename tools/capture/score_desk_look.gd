@@ -5,7 +5,7 @@ extends SceneTree
 ## Writes .runtime/desk_look/shot_1..4.png (1376 × 768, the size of the reference paint-overs in
 ## docs/production/media/desk_calibration/reference/).
 
-const SCENE := "res://levels/sandbox/desk_calibration.tscn"
+const SCENE := "res://levels/sandbox/test_desk_calibration/test_desk_calibration.tscn"
 const OUT := "res://.runtime/desk_look/"
 const SIZE := Vector2i(1376, 768)
 

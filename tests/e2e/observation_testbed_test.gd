@@ -1,12 +1,12 @@
 extends SceneTree
-## Observation-hold testbed end to end (levels/sandbox/observation_testbed.tscn), headless: the
+## Observation-hold testbed end to end (levels/sandbox/test_observation/test_observation.tscn), headless: the
 ## truth table of the four holders (pin / light / gaze / mirror), the drift and its one-change-
 ## per-look rule, closing the eyes and the "settled" latch, the frozen blueprint, the doorway
 ## nobody is walled into, loose things set down instead of swallowed, local reset, and the
 ## exhaustive state graph (no dead end, always a way back). Spec: docs/design/observation-hold.md.
 ##   Godot --headless --path . -s res://tests/e2e/observation_testbed_test.gd
 
-const SCENE := "res://levels/sandbox/observation_testbed.tscn"
+const SCENE := "res://levels/sandbox/test_observation/test_observation.tscn"
 const Graph := preload("res://gameplay/observation/ObservationStateGraph.gd")
 const Sector := preload("res://world/observation/ObservedSector3D.gd")
 

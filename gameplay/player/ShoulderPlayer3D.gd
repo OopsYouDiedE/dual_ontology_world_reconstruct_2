@@ -250,7 +250,7 @@ func _ready() -> void:
 	visual.rotation.y = PI
 	facing.add_child(visual)
 	var effective_hero := hero_id
-	if effective_hero == "detective" and WhiteboxRender.is_test_level(self):
+	if effective_hero != "whitebox" and WhiteboxRender.is_test_level(self):
 		effective_hero = "whitebox"
 	if effective_hero == "whitebox":
 		allow_crouch = true

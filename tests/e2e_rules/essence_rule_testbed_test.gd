@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, save_state/load_state persistence, and E-02 × D-04 × I-02 grand finale synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/essence_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w5/essence_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/synergy_e02_d04_i02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w5/test_essence_rule/test_essence_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/test_synergy_e02_d04_i02/test_synergy_e02_d04_i02.tscn"
 
 var failed := 0
 

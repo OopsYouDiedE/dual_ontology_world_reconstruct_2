@@ -5,7 +5,7 @@ extends SceneTree
 
 const RunScene := preload("res://app/Run.tscn")
 const SortieScene := preload("res://levels/expedition_01/Sortie.tscn")
-const R01Level := preload("res://levels/chapter1/Chapter1R01Level.gd")
+const R01Level := preload("res://levels/chapter1/chapter1_r01/Chapter1R01Level.gd")
 
 func _initialize() -> void:
 	run.call_deferred()

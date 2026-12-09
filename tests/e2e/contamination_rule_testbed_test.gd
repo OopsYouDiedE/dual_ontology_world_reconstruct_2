@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for U-02 (ContaminationRule) and U-02 × S-06 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules/contamination_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules/test_contamination_rule/test_contamination_rule.tscn):
 ##      - Auto-wake of U-02 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - Dining Hall starts tainted with muddy_boot -> doors shut
 ##      - Pick up boot -> move to Entryway -> drop boot -> Dining clears & doors unlock
@@ -11,7 +11,7 @@ extends SceneTree
 ##      - FunctionalZone3D missing RejectionIndicator3D caught
 ##      - > 2 pre-placed out-of-place props triggers chore fatigue (保洁疲劳) warning
 ##      - Cross-zone tool_capability prop without ContainmentWrap3D caught
-##   3. Synergy testbed (levels/sandbox_rules/synergy_u02_s06_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules/test_synergy_u02_s06/test_synergy_u02_s06.tscn):
 ##      - Both S-06 and U-02 wake cleanly, combined audit clean
 ##      - Leaf 0 (Kitchen): acquire oilcloth + pick up cleaver + wrap cleaver
 ##      - Orbit pillar across BranchCutPlane3D -> Leaf 1 (Study): 0% contamination while wrapped!
@@ -20,8 +20,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/contamination_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules/contamination_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules/synergy_u02_s06_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules/test_contamination_rule/test_contamination_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules/test_synergy_u02_s06/test_synergy_u02_s06.tscn"
 
 var failed := 0
 

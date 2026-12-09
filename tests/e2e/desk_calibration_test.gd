@@ -1,5 +1,5 @@
 extends SceneTree
-## Desk calibration room end to end (levels/sandbox/desk_calibration.tscn), headless, against the
+## Desk calibration room end to end (levels/sandbox/test_desk_calibration/test_desk_calibration.tscn), headless, against the
 ## storyboard spec v2 (docs/design/desk-calibration-level.md §6, V-01…V-08 where a number can say it):
 ## manifest audit, true sizes of the desk kit, the shoulder cam constants, tight-hall and wall
 ## behaviour of the spring arm, the one-camera hand-overs into the desk view and the examine
@@ -7,7 +7,7 @@ extends SceneTree
 ## hand (tucks at walls, one shadowed point light), rule-04 pale flame and the look blends.
 ##   Godot --headless --path . -s res://tests/e2e/desk_calibration_test.gd
 
-const SCENE := "res://levels/sandbox/desk_calibration.tscn"
+const SCENE := "res://levels/sandbox/test_desk_calibration/test_desk_calibration.tscn"
 
 var failed := 0
 var s: Node3D

@@ -4,8 +4,8 @@ extends SceneTree
 ##   Godot --path . -s res://tools/capture/capture_observation_hold.gd
 ## Writes .runtime/observation_hold/NN_*.jpg.
 
-const TESTBED := "res://levels/sandbox/observation_testbed.tscn"
-const OPENING := "res://levels/sandbox/room302_opening.tscn"
+const TESTBED := "res://levels/sandbox/test_observation/test_observation.tscn"
+const OPENING := "res://levels/sandbox/test_room302_opening/test_room302_opening.tscn"
 const OUT := "res://.runtime/observation_hold/"
 
 var s: Node3D

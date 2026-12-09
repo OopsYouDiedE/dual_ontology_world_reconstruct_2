@@ -7,7 +7,7 @@ extends SceneTree
 ## of each in mid-play (and Hale's collapse) to .runtime/rule_env_stages/NN_<rule>_<kind>.jpg:
 ##   Godot --path . -s res://tools/capture/capture_rule_env_testbed.gd -- --stages
 
-const TESTBED := "res://levels/sandbox/rule_env_testbed.tscn"
+const TESTBED := "res://levels/sandbox/test_rule_env/test_rule_env.tscn"
 const GALLERY := "res://world/building/gallery/StructureGallery.tscn"
 const OUT := "res://docs/production/media/tools/"
 const STAGE_OUT := "res://.runtime/rule_env_stages/"

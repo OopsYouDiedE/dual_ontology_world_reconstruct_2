@@ -1,5 +1,5 @@
 extends SceneTree
-## Room 302 opening end to end (levels/sandbox/room302_opening.tscn), headless, sped up: the flat
+## Room 302 opening end to end (levels/sandbox/test_room302_opening/test_room302_opening.tscn), headless, sped up: the flat
 ## film (blizzard, hotel door, register, the slip, half of it torn off to light the cigarette), the
 ## walk into 302 (door, bed, lamp off, eyes shut), the night (the room heard rebuilding; sleeping is
 ## the ritual that collapses the room's quantum state — rule S-02 — into its morning shape for
@@ -9,8 +9,8 @@ extends SceneTree
 ## (720°: wall again), round the other way, the climb.
 ##   Godot --headless --path . -s res://tests/e2e/room302_opening_test.gd
 
-const SCENE := "res://levels/sandbox/room302_opening.tscn"
-const Film := preload("res://levels/sandbox/Room302OpeningFilm.gd")
+const SCENE := "res://levels/sandbox/test_room302_opening/test_room302_opening.tscn"
+const Film := preload("res://levels/sandbox/test_room302_opening/Room302OpeningFilm.gd")
 
 var failed := 0
 var s: Node3D

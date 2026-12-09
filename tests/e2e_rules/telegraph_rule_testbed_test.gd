@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and I-02 × S-02 blackout unanchor synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/telegraph_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w3/telegraph_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/synergy_i02_s02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w3/test_telegraph_rule/test_telegraph_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/test_synergy_i02_s02/test_synergy_i02_s02.tscn"
 
 var failed := 0
 

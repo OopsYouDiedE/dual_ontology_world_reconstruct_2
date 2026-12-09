@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for T-01 (PendulumRule) and T-01 × S-06 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules/pendulum_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules/test_pendulum_rule/test_pendulum_rule.tscn):
 ##      - Auto-wake of T-01 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - Sync watch (`sync_watch:hall`) -> watch_synced_hall == true, watch_offset_hall == 0
 ##      - Push gate during safe window -> lands at NormalLanding (not warped)
@@ -12,7 +12,7 @@ extends SceneTree
 ##      - TemporalGate3D referencing missing pendulum_id caught
 ##      - TemporalGate3D with empty wrong_warp_target caught
 ##      - Drifting TemporalPendulum3D without PocketWatchSyncPoint3D caught
-##   3. Synergy testbed (levels/sandbox_rules/synergy_t01_s06_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules/test_synergy_t01_s06/test_synergy_t01_s06.tscn):
 ##      - Both S-06 and T-01 wake cleanly, combined audit clean
 ##      - Offset watch + push gate -> warps to SpinWing (`temporal_gate_warped_main_iron_gate == true`)
 ##      - Return switch still Blocked (`index == 0`) before orbiting pillar
@@ -20,8 +20,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/pendulum_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules/pendulum_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules/synergy_t01_s06_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules/test_pendulum_rule/test_pendulum_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules/test_synergy_t01_s06/test_synergy_t01_s06.tscn"
 
 var failed := 0
 

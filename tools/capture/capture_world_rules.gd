@@ -6,9 +6,9 @@ extends SceneTree
 ## Writes .runtime/world_rules/NN_*.jpg. The rules are stepped by hand here (host physics off, an
 ## eye nobody has), so every still shows exactly the state it names.
 
-const QUANTUM := "res://levels/sandbox/quantum_rule_testbed.tscn"
-const SPIN := "res://levels/sandbox/spin_rule_testbed.tscn"
-const OPENING := "res://levels/sandbox/room302_opening.tscn"
+const QUANTUM := "res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn"
+const SPIN := "res://levels/sandbox/test_spin_rule/test_spin_rule.tscn"
+const OPENING := "res://levels/sandbox/test_room302_opening/test_room302_opening.tscn"
 const OUT := "res://.runtime/world_rules/"
 const NOBODY := Transform3D(Basis.IDENTITY, Vector3(0, -100, 0))
 

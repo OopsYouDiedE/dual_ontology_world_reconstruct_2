@@ -4,10 +4,10 @@ extends Node
 const TEST_SCENES := [
 	"res://levels/expedition_01/Expedition.tscn",
 	"res://app/Run.tscn",
-	"res://levels/sandbox/observation_testbed.tscn",
-	"res://levels/sandbox/room302_opening.tscn",
-	"res://levels/sandbox/quantum_rule_testbed.tscn",
-	"res://levels/sandbox/spin_rule_testbed.tscn",
+	"res://levels/sandbox/test_observation/test_observation.tscn",
+	"res://levels/sandbox/test_room302_opening/test_room302_opening.tscn",
+	"res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn",
+	"res://levels/sandbox/test_spin_rule/test_spin_rule.tscn",
 ]
 var run_dir := ""
 var busy := false

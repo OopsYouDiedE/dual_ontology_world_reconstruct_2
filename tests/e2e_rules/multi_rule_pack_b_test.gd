@@ -7,9 +7,9 @@ extends SceneTree
 ## failure/safety guards, and gauntlet clear states.
 ##   godot --headless --path . -s res://tests/e2e_rules/multi_rule_pack_b_test.gd
 
-const SCENE_1 := "res://levels/sandbox_multi_rules_b/gauntlet_corridor_m01_c02_b01.tscn"
-const SCENE_2 := "res://levels/sandbox_multi_rules_b/gauntlet_observatory_t03_m02_d02.tscn"
-const SCENE_3 := "res://levels/sandbox_multi_rules_b/gauntlet_cryo_i02_p07_d04.tscn"
+const SCENE_1 := "res://levels/sandbox_multi_rules_b/test_gauntlet_corridor_m01_c02_b01/test_gauntlet_corridor_m01_c02_b01.tscn"
+const SCENE_2 := "res://levels/sandbox_multi_rules_b/test_gauntlet_observatory_t03_m02_d02/test_gauntlet_observatory_t03_m02_d02.tscn"
+const SCENE_3 := "res://levels/sandbox_multi_rules_b/test_gauntlet_cryo_i02_p07_d04/test_gauntlet_cryo_i02_p07_d04.tscn"
 
 var failed := 0
 

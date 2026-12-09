@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for P-03 (VolumeConservationRule) and P-03 × S-02 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules_w2/volume_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules_w2/test_volume_rule/test_volume_rule.tscn):
 ##      - Auto-wake of P-03 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - Combinational 2 + 1 = 3 replacement on Slot B (large_chest -> spare_medium_1 + spare_small_1)
 ##      - Overload test on Slot A (placing extra small_2 -> overloaded, NO collapse even after 7s!)
@@ -10,7 +10,7 @@ extends SceneTree
 ##      - Zero-requirement empty slot caught
 ##      - Impossible subset-sum (slot needs 3, external props only [2]) caught
 ##      - Overlapping slots caught
-##   3. Synergy testbed (levels/sandbox_rules_w2/synergy_p03_s02_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules_w2/test_synergy_p03_s02/test_synergy_p03_s02.tscn):
 ##      - Both S-02 and P-03 wake cleanly, combined audit clean
 ##      - Unanchored quantum_globe placed on core_slot vanishes when north_alcove drifts to Empty ->
 ##        triggers P-03 cavitation collapse!
@@ -18,8 +18,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/volume_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w2/volume_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/synergy_p03_s02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w2/test_volume_rule/test_volume_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/test_synergy_p03_s02/test_synergy_p03_s02.tscn"
 
 var failed := 0
 var _eye := Transform3D.IDENTITY

@@ -1,5 +1,5 @@
 extends SceneTree
-## Rule / environment testbed end to end (levels/sandbox/rule_env_testbed.tscn), headless:
+## Rule / environment testbed end to end (levels/sandbox/test_rule_env/test_rule_env.tscn), headless:
 ## manifest + environment audits, routes merged from the scene, and room by room the field,
 ## the player's rules and what their breaking does to the WORLD (each consequence plays a staging
 ## in the scene's own nodes: lamps, lanterns, door and bolt, custodian, tide, clocks, glass …;
@@ -7,7 +7,7 @@ extends SceneTree
 ## stoppable ≥ 3 s wind-up, his collapse / walk back, his patrol, and the physical consequences.
 ##   Godot --headless --path . -s res://tests/e2e/rule_env_testbed_test.gd
 
-const SCENE := "res://levels/sandbox/rule_env_testbed.tscn"
+const SCENE := "res://levels/sandbox/test_rule_env/test_rule_env.tscn"
 const HALE_HOME := Vector3(4.5, 0, 2.0)
 
 var failed := 0

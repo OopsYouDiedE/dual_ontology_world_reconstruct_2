@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and P-07 × S-05 frozen liminal escape synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/supercooled_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w4/supercooled_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/synergy_p07_s05_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w4/test_supercooled_rule/test_supercooled_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/test_synergy_p07_s05/test_synergy_p07_s05.tscn"
 
 var failed := 0
 

@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for B-01 (BalanceRule) and B-01 × C-01 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules_w2/balance_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules_w2/test_balance_rule/test_balance_rule.tscn):
 ##      - Auto-wake of B-01 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - Four-tier progression: balanced (0) -> tilted (2) -> critical (5, warning=true)
 ##        -> liquidation (7 >= 6, liquidation=true, causal_deficit_high=true, North Exit locked!)
@@ -9,7 +9,7 @@ extends SceneTree
 ##      - Scale with no LedgerTributeTray3D and no cancellable upstream rule caught
 ##      - Scale with no balance_liquidation / balance_warning fact_reader caught
 ##      - Unpayable initial_debt >= debt_limit caught
-##   3. Synergy testbed (levels/sandbox_rules_w2/synergy_b01_c01_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules_w2/test_synergy_b01_c01/test_synergy_b01_c01.tscn):
 ##      - Both C-01 and B-01 wake cleanly, combined audit clean
 ##      - Starts at balance_debt=4 (tilted), AlleyLiquidationGate open
 ##      - Jumping out FireEscapeWindow triggers C-01 BREACHED -> debt_c01=2 -> SAME FRAME B-01
@@ -21,8 +21,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/balance_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w2/balance_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/synergy_b01_c01_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w2/test_balance_rule/test_balance_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/test_synergy_b01_c01/test_synergy_b01_c01.tscn"
 
 var failed := 0
 

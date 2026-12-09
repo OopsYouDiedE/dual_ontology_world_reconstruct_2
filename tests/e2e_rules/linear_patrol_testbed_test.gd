@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and D-02 × M-02 screen-snag + dry-plate escape synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/linear_patrol_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w5/linear_patrol_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/synergy_d02_m02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w5/test_linear_patrol/test_linear_patrol.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w5/test_synergy_d02_m02/test_synergy_d02_m02.tscn"
 
 var failed := 0
 

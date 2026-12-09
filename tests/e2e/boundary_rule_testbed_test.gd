@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for S-07 (BoundaryRule) and S-07 × S-02 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules_w2/boundary_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules_w2/test_boundary_rule/test_boundary_rule.tscn):
 ##      - Auto-wake of S-07 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - West Hall (ALL_ZERO): knocking sealed coffer pulses busbars; toggling all 3 boundary nodes
 ##        drops boundary_active_circuit_hall 3 -> 0 and unlocks CentralBulkCoffer!
@@ -10,7 +10,7 @@ extends SceneTree
 ##      - BulkLock3D with no BoundaryNode3D in room caught
 ##      - BoundaryNode3D with interact_radius < 1.2m (pixel-hunting) caught
 ##      - FLUX_SUM with mathematically unreachable target_flux caught
-##   3. Synergy testbed (levels/sandbox_rules_w2/synergy_s07_s02_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules_w2/test_synergy_s07_s02/test_synergy_s07_s02.tscn):
 ##      - Both S-02 and S-07 wake cleanly, combined audit clean
 ##      - Cutting South drain alone while North quantum breaker is Sealed keeps SanctumBulkLock locked
 ##      - Letting north_breaker drift to Cut, engaging SwitchLamp3D anchor (`anchored_north_breaker == true`),
@@ -18,8 +18,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/boundary_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w2/boundary_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/synergy_s07_s02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w2/test_boundary_rule/test_boundary_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w2/test_synergy_s07_s02/test_synergy_s07_s02.tscn"
 
 var failed := 0
 var _eye := Transform3D.IDENTITY

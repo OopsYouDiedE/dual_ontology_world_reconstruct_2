@@ -1,5 +1,5 @@
 extends SceneTree
-## Quantum-rule testbed end to end (levels/sandbox/quantum_rule_testbed.tscn), headless: the rule
+## Quantum-rule testbed end to end (levels/sandbox/test_quantum_rule/test_quantum_rule.tscn), headless: the rule
 ## wakes on its own (no director authored, S-06 dormant), the room badges, the one-shot vault
 ## (dark: it only changes while the light-circuit anchor lets go; walking through settles it for
 ## good and saves it; the save comes back on the next visit; the reset bell forgets it), the
@@ -9,7 +9,7 @@ extends SceneTree
 ## Spec: docs/design/world-rules-quantum-spin.md §2.
 ##   Godot --headless --path . -s res://tests/e2e/quantum_rule_testbed_test.gd
 
-const SCENE := "res://levels/sandbox/quantum_rule_testbed.tscn"
+const SCENE := "res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn"
 const SAVE := "user://world_rules/quantum_rule_testbed.json"
 
 var failed := 0

@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and C-02 × S-02 synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/wainscot_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w3/wainscot_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/synergy_c02_s02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w3/test_wainscot_rule/test_wainscot_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w3/test_synergy_c02_s02/test_synergy_c02_s02.tscn"
 
 var failed := 0
 

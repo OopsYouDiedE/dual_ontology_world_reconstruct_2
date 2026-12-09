@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and T-03 × T-01 celestial pendulum synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/celestial_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w4/celestial_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/synergy_t03_t01_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w4/test_celestial_rule/test_celestial_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/test_synergy_t03_t01/test_synergy_t03_t01.tscn"
 
 var failed := 0
 

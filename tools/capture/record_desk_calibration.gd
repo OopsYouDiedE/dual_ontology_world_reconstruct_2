@@ -7,7 +7,7 @@ extends SceneTree
 ##   Godot --path . --resolution 1280x720 --fixed-fps 30 --write-movie .runtime/desk_calibration.avi -s res://tools/capture/record_desk_calibration.gd
 ## (docs/design/desk-calibration-level.md §6).
 
-const SCENE := "res://levels/sandbox/desk_calibration.tscn"
+const SCENE := "res://levels/sandbox/test_desk_calibration/test_desk_calibration.tscn"
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
 
 var s: Node3D

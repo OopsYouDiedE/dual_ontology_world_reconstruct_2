@@ -3,8 +3,8 @@ extends SceneTree
 ## checks, and M-02 × T-03 crypt exposure synergy testbed.
 ##   godot --headless --path . -s res://tests/e2e_rules/dry_plate_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules_w4/dry_plate_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/synergy_m02_t03_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules_w4/test_dry_plate_rule/test_dry_plate_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules_w4/test_synergy_m02_t03/test_synergy_m02_t03.tscn"
 
 var failed := 0
 

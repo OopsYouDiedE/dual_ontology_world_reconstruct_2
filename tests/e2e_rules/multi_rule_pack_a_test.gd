@@ -6,9 +6,9 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e_rules/multi_rule_pack_a_test.gd
 
-const G1_SCENE := "res://levels/sandbox_multi_rules/gauntlet_hotel_c01_s02_b01.tscn"
-const G2_SCENE := "res://levels/sandbox_multi_rules/gauntlet_archive_u02_s06_p03.tscn"
-const G3_SCENE := "res://levels/sandbox_multi_rules/gauntlet_vault_i01_c03_s07.tscn"
+const G1_SCENE := "res://levels/sandbox_multi_rules/test_gauntlet_hotel_c01_s02_b01/test_gauntlet_hotel_c01_s02_b01.tscn"
+const G2_SCENE := "res://levels/sandbox_multi_rules/test_gauntlet_archive_u02_s06_p03/test_gauntlet_archive_u02_s06_p03.tscn"
+const G3_SCENE := "res://levels/sandbox_multi_rules/test_gauntlet_vault_i01_c03_s07/test_gauntlet_vault_i01_c03_s07.tscn"
 const G1_SAVE := "user://world_rules/gauntlet_hotel_c01_s02_b01.json"
 
 var failed := 0

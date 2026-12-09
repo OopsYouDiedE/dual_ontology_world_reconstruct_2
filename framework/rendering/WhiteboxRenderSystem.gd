@@ -103,20 +103,65 @@ const _SKIP_SUBTREE_NAMES := ["ManifestDebugGizmos", "ExpeditionInk", "EssenceSh
 static var _material_cache: Dictionary = {}
 
 
-## Returns true when `node` belongs to a sandbox / test level (`res://levels/sandbox*`).
+## Formal production level folder names under `levels/` (plus `app` root) that retain
+## full production art & characters. Every other scene (`test_*`, `sandbox*`, prototypes,
+## previews, shared stages) automatically uses the unified whitebox system.
+const FORMAL_LEVEL_FOLDERS := [
+	"chapter1",
+	"expedition_01",
+	"opening_15m",
+	"opening_15m_citadel",
+	"opening_15m_citadel_v2",
+	"backrooms",
+	"leyndell",
+	"stormveil",
+	"liminal_64",
+]
+
+
+static func _is_explicit_test_path(path: String) -> bool:
+	if path.is_empty():
+		return false
+	if path.find("/test_") != -1:
+		return true
+	var parts := path.trim_prefix("res://").split("/")
+	return parts.size() >= 2 and parts[0] == "levels" and parts[1].begins_with("sandbox")
+
+
+static func _is_formal_path(path: String) -> bool:
+	if path.is_empty() or _is_explicit_test_path(path):
+		return false
+	var parts := path.trim_prefix("res://").split("/")
+	if parts.is_empty():
+		return false
+	if parts[0] == "app":
+		return true
+	return parts.size() >= 2 and parts[0] == "levels" and parts[1] in FORMAL_LEVEL_FOLDERS
+
+
+## Returns true for all non-formal scenes (all `test_*` / `sandbox*` levels and any
+## prototype/preview scene outside FORMAL_LEVEL_FOLDERS).
 static func is_test_level(node: Node) -> bool:
 	var cur: Node = node
+	var saw_formal := false
 	while cur != null:
 		if cur.has_meta("whitebox_mode"):
 			return bool(cur.get_meta("whitebox_mode"))
 		var sp := cur.scene_file_path
-		if not sp.is_empty() and sp.begins_with("res://levels/sandbox"):
-			return true
+		if not sp.is_empty():
+			if _is_explicit_test_path(sp):
+				return true
+			if _is_formal_path(sp):
+				saw_formal = true
 		var scr := cur.get_script() as Script
-		if scr != null and scr.resource_path.begins_with("res://levels/sandbox"):
-			return true
+		if scr != null:
+			var rp := scr.resource_path
+			if _is_explicit_test_path(rp):
+				return true
+			if _is_formal_path(rp):
+				saw_formal = true
 		cur = cur.get_parent()
-	return false
+	return not saw_formal
 
 
 ## Cached ShaderMaterial per semantic role (`floor`, `wall`, `ceiling`, `door`, `interactable`, `prop`, `character`).

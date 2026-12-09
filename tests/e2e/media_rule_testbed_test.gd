@@ -1,6 +1,6 @@
 extends SceneTree
 ## End-to-end headless tests for I-03 (UnreliableMediaRule) and I-03 × S-02 synergy:
-##   1. Single-mechanic testbed (levels/sandbox_rules/media_rule_testbed.tscn):
+##   1. Single-mechanic testbed (levels/sandbox_rules/test_media_rule/test_media_rule.tscn):
 ##      - Auto-wake of I-03 alone, manifest audit, WorldRuleHost.audit() clean
 ##      - Backlight AnnotatedMapBoard3D -> map_truth_revealed_wing_map == true, old_map_diverges == true
 ##      - Play WaxCylinderPlayer3D 1..3 times -> clean (wax_polluted == false); 4th replay -> polluted!
@@ -9,7 +9,7 @@ extends SceneTree
 ##   2. UnreliableMediaRule.audit() negative checks:
 ##      - WaxCylinderPlayer3D with no consumer caught
 ##      - MisleadingSign3D with invalid pollution_expression caught
-##   3. Synergy testbed (levels/sandbox_rules/synergy_i03_s02_testbed.tscn):
+##   3. Synergy testbed (levels/sandbox_rules/test_synergy_i03_s02/test_synergy_i03_s02.tscn):
 ##      - Both S-02 and I-03 wake cleanly, combined audit clean
 ##      - Overplaying tech_tape > 3 times silently swaps Left/Right switch plaques when unseen
 ##      - Physical map crease (`inspect_map:circuit_map`) remains uncorrupted and reveals LEFT switch
@@ -17,8 +17,8 @@ extends SceneTree
 ##
 ##   godot --headless --path . -s res://tests/e2e/media_rule_testbed_test.gd
 
-const SINGLE_SCENE := "res://levels/sandbox_rules/media_rule_testbed.tscn"
-const SYNERGY_SCENE := "res://levels/sandbox_rules/synergy_i03_s02_testbed.tscn"
+const SINGLE_SCENE := "res://levels/sandbox_rules/test_media_rule/test_media_rule.tscn"
+const SYNERGY_SCENE := "res://levels/sandbox_rules/test_synergy_i03_s02/test_synergy_i03_s02.tscn"
 
 var failed := 0
 var _eye := Transform3D.IDENTITY

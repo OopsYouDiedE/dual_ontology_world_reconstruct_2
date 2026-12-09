@@ -3,8 +3,8 @@ extends SceneTree
 ## full FirstWatch -> NorthWing -> Hall round-trip (first_returned = true).
 ## Run: Godot --headless --fixed-fps 60 --path . -s res://tests/levels/chapter1/north_wing_flow_test.gd
 
-const NorthWingScene := preload("res://levels/chapter1/chapter1_north_wing.tscn")
-const NorthWingLevel := preload("res://levels/chapter1/Chapter1NorthWingLevel.gd")
+const NorthWingScene := preload("res://levels/chapter1/chapter1_north_wing/chapter1_north_wing.tscn")
+const NorthWingLevel := preload("res://levels/chapter1/chapter1_north_wing/Chapter1NorthWingLevel.gd")
 const RunScene := preload("res://app/Run.tscn")
 
 var failed := 0

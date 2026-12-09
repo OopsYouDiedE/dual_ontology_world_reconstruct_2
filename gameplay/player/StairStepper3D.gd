@@ -194,14 +194,17 @@ func _try_step_up(
 	if horiz_advance < minf(min_step_depth * 0.5, frame_motion.length() * 0.5):
 		return fail
 
-	# Clamp final forward displacement to actual frame travel when we over-probed for min_step_depth.
+	# Clamp final forward displacement to actual frame travel when we over-probed for min_step_depth,
+	# but keep a minimum forward placement so the capsule bottom clears the sharp 90-deg stair nosing.
 	var applied_horiz := fwd_travel
-	if horiz_advance > frame_motion.length() and frame_motion.length() > 0.0005:
-		applied_horiz = fwd_travel * (frame_motion.length() / horiz_advance)
+	var min_apply := minf(horiz_advance, maxf(frame_motion.length(), min_step_depth * 0.65))
+	if horiz_advance > min_apply and min_apply > 0.0005:
+		applied_horiz = fwd_travel * (min_apply / horiz_advance)
 
-	# Step 3: Sweep down onto the stair tread from the elevated + forward position.
+	# Step 3: Sweep down onto the stair tread using the full over-probed forward offset so sharp
+	# first-step nosings do not reject slow walking starts.
 	var down_xform := elevated_xform
-	down_xform.origin += applied_horiz
+	down_xform.origin += fwd_travel
 	var down_motion := -up_dir * (step_up_distance + STEP_DOWN_OVERPROBE)
 	if not _run_body_test(body_rid, down_xform, down_motion, body.safe_margin):
 		return fail
@@ -210,11 +213,13 @@ func _try_step_up(
 	var tread_normal := _best_floor_normal(_test_result)
 	var tread_point := _best_floor_point(_test_result)
 	if tread_normal.dot(up_dir) < min_floor_y:
-		var ray_n := _refine_surface_normal(body, tread_point, up_dir)
+		var ray_n := _refine_surface_normal(body, tread_point + planar_dir * 0.04, up_dir)
 		if ray_n.dot(up_dir) < min_floor_y:
 			return fail
 
-	var landed_pos := down_xform.origin + _test_result.get_travel()
+	var landed_y := (down_xform.origin + _test_result.get_travel()).dot(up_dir)
+	var landed_pos := pre_pos + applied_horiz
+	landed_pos += up_dir * (landed_y - pre_pos.dot(up_dir))
 	var gain_y := (landed_pos - pre_pos).dot(up_dir)
 	if gain_y <= MIN_STEP_GAIN or gain_y > max_step_height + 0.015:
 		return fail

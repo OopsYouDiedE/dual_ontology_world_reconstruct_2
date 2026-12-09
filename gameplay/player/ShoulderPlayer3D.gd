@@ -177,6 +177,11 @@ var _roll_dir := Vector3.ZERO
 var _prev_idle_yaw := 0.0
 var _turn_accum := 0.0
 var _turn_cooldown := 0.0
+var _climb_from := Vector3.ZERO
+var _climb_to := Vector3.ZERO
+var _climb_t := 1.0
+var _climb_dur := 0.62
+var _left_hand_attach: BoneAttachment3D
 var gaze_lowered := false
 var crouching := false
 var _crouch_desired := false
@@ -228,9 +233,10 @@ func _ready() -> void:
 	_sweep_shape.radius = ARM_PROBE_RADIUS
 	_sweep_query = PhysicsShapeQueryParameters3D.new()
 	_sweep_query.shape = _sweep_shape
+	# Check only the upper headroom needed to stand up (1.22m..1.76m) so slopes/stairs never block standing.
 	_stand_shape = CapsuleShape3D.new()
-	_stand_shape.radius = maxf(CAPSULE_RADIUS - 0.02, 0.05)
-	_stand_shape.height = maxf(CAPSULE_HEIGHT - 0.04, 0.2)
+	_stand_shape.radius = maxf(CAPSULE_RADIUS - 0.04, 0.05)
+	_stand_shape.height = maxf(CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT - 0.04, 0.2)
 	_stand_query = PhysicsShapeQueryParameters3D.new()
 	_stand_query.shape = _stand_shape
 	_ray_query = PhysicsRayQueryParameters3D.new()
@@ -261,9 +267,20 @@ func _ready() -> void:
 	right_hand.rotation = WATCH_POSE
 	facing.add_child(right_hand)
 	var skeleton := visual.get_meta("skeleton", null) as Skeleton3D if visual.has_meta("skeleton") else null
+	var uses_native_carry := _char_anim != null and _char_anim.has_clip(&"idle_lantern") and _char_anim.has_clip(&"walk_carry")
 	if skeleton != null:
+		if uses_native_carry:
+			for bn in ["mixamorig_LeftHand", "mixamorig:LeftHand", "LeftHand"]:
+				if skeleton.find_bone(bn) >= 0:
+					_left_hand_attach = BoneAttachment3D.new()
+					_left_hand_attach.name = "LeftHandSocket"
+					_left_hand_attach.bone_name = bn
+					skeleton.add_child(_left_hand_attach)
+					break
 		_carry_hands = CarryHands.new()
 		_carry_hands.name = "CarryHandPose"
+		if uses_native_carry:
+			_carry_hands.active = false
 		_carry_hands.configure(skeleton, facing, hand, right_hand)
 		skeleton.add_child(_carry_hands)
 		_pose_driver = PoseDriver.new()
@@ -442,6 +459,9 @@ func eye_transform() -> Transform3D:
 ## The default matches DeskLantern3D's ring; a revised prop can pass its own grip marker transform.
 func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP) -> Tween:
 	held_lantern = lantern
+	if _left_hand_attach != null:
+		var grip := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.08, 0.04))
+		return _hand_over(lantern, _left_hand_attach, grip)
 	if _carry_hands != null:
 		_carry_hands.set_item(0, lantern)
 	return _hand_over(lantern, hand, prop_grip.affine_inverse())
@@ -506,6 +526,8 @@ func set_crouching(down: bool) -> void:
 		crouching = true
 	elif _can_stand_up():
 		crouching = false
+		if _char_anim != null and _char_anim.current_pose() in [&"crouch_idle", &"crouch_walk"]:
+			_char_anim.clear_pose()
 
 
 func request_jump() -> void:
@@ -636,8 +658,11 @@ func _physics_process(delta: float) -> void:
 		wish = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, yaw)
 		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
 			_exit_controller_action_state()
-		_formal_walk = Input.is_key_pressed(KEY_ALT) and not wish.is_zero_approx() and not crouching
-		sprinting = Input.is_key_pressed(KEY_SHIFT) and not wish.is_zero_approx() and not crouching and not _formal_walk
+		var shift_held := Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("rogue_sprint")
+		if shift_held and not wish.is_zero_approx() and crouching and _action_state != &"sliding" and _can_stand_up():
+			set_crouching(false)
+		_formal_walk = (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
+		sprinting = shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk
 	_tick_controller_action_state(delta)
 	var speed := SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else (WALK_SPEED * 0.60 if _formal_walk else WALK_SPEED))
 	if _action_state == &"sliding":
@@ -688,7 +713,15 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 
-	var can_jump := controls and state == EXPLORE and _stand_t >= 1.0 and (on_floor_pre or _coyote_timer > 0.0)
+	var can_jump := controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and (on_floor_pre or _coyote_timer > 0.0)
+	if can_jump and _jump_buffer_timer > 0.0:
+		if allow_controller_actions and _try_start_ledge_climb():
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+			if _input_buf != null:
+				_input_buf.consume_action(&"jump")
+				_input_buf.consume_coyote()
+			can_jump = false
 	if can_jump and _jump_buffer_timer > 0.0:
 		var blocked_overhead := crouching and not _can_stand_up()
 		if not blocked_overhead:
@@ -711,7 +744,22 @@ func _physics_process(delta: float) -> void:
 
 	var pre_pos := global_position
 	var real_planar_v := Vector3.ZERO
-	if _stand_t < 1.0:
+	if _action_state == &"climbing":
+		_climb_t = minf(_climb_t + delta / maxf(_climb_dur, 0.1), 1.0)
+		# Two-phase mantle arc: lift vertically first, then pull forward onto the ledge
+		var ty := smoothstep(0.0, 0.68, _climb_t)
+		var txz := smoothstep(0.32, 1.0, _climb_t)
+		global_position = Vector3(
+			lerpf(_climb_from.x, _climb_to.x, txz),
+			lerpf(_climb_from.y, _climb_to.y, ty),
+			lerpf(_climb_from.z, _climb_to.z, txz)
+		)
+		velocity = Vector3.ZERO
+		if _climb_t >= 1.0:
+			_action_state = &""
+			floor_snap_length = FLOOR_SNAP_DEFAULT
+			apply_floor_snap()
+	elif _stand_t < 1.0:
 		_stand_t = minf(_stand_t + delta / STAND_IN, 1.0)
 		var k := 1.0 - pow(1.0 - _stand_t, 3.0)
 		global_position = _stand_from.lerp(_stand_to, k)
@@ -836,7 +884,15 @@ func trigger_controller_action(action: StringName) -> bool:
 			_roll_dir = fwd
 			_char_anim.play_gesture(&"roll", 0.55, 1.15)
 			return true
-		&"climb_up", &"interact", &"pickup", &"chest_open", &"hit_react":
+		&"climb_up":
+			if _try_start_ledge_climb():
+				return true
+			if not _char_anim.has_clip(&"climb_up"):
+				return false
+			_action_state = &""
+			_char_anim.play_gesture(&"climb_up", -1.0, 1.0)
+			return true
+		&"interact", &"pickup", &"chest_open", &"hit_react":
 			if not _char_anim.has_clip(action):
 				return false
 			_action_state = &""
@@ -959,8 +1015,8 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 		elif _char_anim.has_clip(&"crouch_idle"):
 			_char_anim.set_pose(&"crouch_idle")
 		return
-	# Lantern / carry locomotion overrides
-	if state == EXPLORE and _lantern_is_carried():
+	# Lantern / carry locomotion overrides (allow sprint to use BlendSpace1D)
+	if state == EXPLORE and _lantern_is_carried() and not sprinting:
 		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"walk_carry"):
 			_char_anim.set_pose(&"walk_carry", clampf(_real_planar_speed / WALK_SPEED, 0.75, 1.35))
 			return
@@ -1158,23 +1214,71 @@ func _update_crouch_capsule(delta: float) -> void:
 		_collision_shape.position.y = next_h * 0.5
 
 
-func _can_stand_up() -> bool:
+func _try_start_ledge_climb() -> bool:
+	if not is_inside_tree() or _char_anim == null or not _char_anim.has_clip(&"climb_up"):
+		return false
+	var world := get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return false
+	var space := world.direct_space_state
+	var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
+	# 1. Forward chest ray to find climbable wall face
+	_ray_query.collision_mask = collision_mask
+	_ray_query.exclude = [get_rid()]
+	_ray_query.from = global_position + Vector3.UP * 0.55
+	_ray_query.to = _ray_query.from + fwd * 0.85
+	var wall_hit := space.intersect_ray(_ray_query)
+	if wall_hit.is_empty():
+		return false
+	var wall_pos: Vector3 = wall_hit["position"]
+	var wall_n: Vector3 = wall_hit["normal"]
+	if absf(wall_n.y) > 0.4:
+		return false
+	# 2. Downward ray past the wall edge to find the exact top ledge surface
+	var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + fwd * 0.36
+	_ray_query.from = probe_xz + Vector3.UP * 1.48
+	_ray_query.to = probe_xz + Vector3.UP * 0.38
+	var top_hit := space.intersect_ray(_ray_query)
+	if top_hit.is_empty():
+		return false
+	var top_pos: Vector3 = top_hit["position"]
+	var top_n: Vector3 = top_hit["normal"]
+	var ledge_h := top_pos.y - global_position.y
+	if top_n.y < 0.7 or ledge_h < 0.40 or ledge_h > 1.38:
+		return false
+	# 3. Verify headroom at target ledge top
+	var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
+	if not _has_headroom_at(target_pos):
+		return false
+	# Start physical 2-phase mantle + climb_up clip
+	crouching = false
+	_crouch_desired = false
+	_action_state = &"climbing"
+	_climb_from = global_position
+	_climb_to = target_pos
+	_climb_t = 0.0
+	_climb_dur = 0.62
+	velocity = Vector3.ZERO
+	floor_snap_length = 0.0
+	_char_anim.play_gesture(&"climb_up", _climb_dur, 1.05)
+	return true
+
+
+func _has_headroom_at(feet_pos: Vector3) -> bool:
 	if not is_inside_tree() or _stand_query == null:
 		return true
 	var world := get_world_3d()
-	if world == null:
+	if world == null or world.direct_space_state == null:
 		return true
-	var space := world.direct_space_state
-	if space == null:
-		return true
-	_stand_query.transform = Transform3D(
-		Basis.IDENTITY,
-		global_position + Vector3.UP * (CAPSULE_HEIGHT * 0.5 + 0.02)
-	)
+	var headroom_center_y := CROUCH_CAPSULE_HEIGHT + (CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT) * 0.5 + 0.02
+	_stand_query.transform = Transform3D(Basis.IDENTITY, feet_pos + Vector3.UP * headroom_center_y)
 	_stand_query.collision_mask = collision_mask
 	_stand_query.exclude = [get_rid()]
-	var hits := space.intersect_shape(_stand_query, 1)
-	return hits.is_empty()
+	return world.direct_space_state.intersect_shape(_stand_query, 1).is_empty()
+
+
+func _can_stand_up() -> bool:
+	return _has_headroom_at(global_position)
 
 
 func _consume_buffered_actions() -> void:
@@ -1194,7 +1298,7 @@ func _get_stride_camera_breath() -> float:
 
 
 func _lantern_is_carried() -> bool:
-	return is_instance_valid(held_lantern) and held_lantern.get_parent() == hand
+	return is_instance_valid(held_lantern) and (held_lantern.get_parent() == hand or (_left_hand_attach != null and held_lantern.get_parent() == _left_hand_attach))
 
 
 ## The lantern hand draws 0.18 m in toward the chest when a wall is within 0.35 m of the hand

@@ -361,29 +361,29 @@ func build() -> void:
 	main_omni.shadow_bias = 0.03
 	kit.put(lighting, main_omni, "MainCeilingLight", Vector3(0.0, 3.46, 0.0))
 
-	# Bedside Safe-Pool Cliff Lights (tight razor-sharp boundary around SW bed + nightstand + suitcase)
+	# Bedside Safe-Pool Cliff Lights (physically emitted from inside the bedside lampshade at (-0.28, 1.05, 2.55))
 	var bed_omni := OmniLight3D.new()
 	bed_omni.light_color = Color(1.0, 0.86, 0.62)
-	bed_omni.light_energy = 0.85
-	bed_omni.omni_range = 2.25
-	bed_omni.omni_attenuation = 0.08 # Non-standard flat-top cliff attenuation
+	bed_omni.light_energy = 0.72
+	bed_omni.omni_range = 2.15
+	bed_omni.omni_attenuation = 0.10 # Non-standard flat-top cliff attenuation
 	bed_omni.shadow_enabled = true
 	bed_omni.shadow_blur = 1.5
 	bed_omni.shadow_normal_bias = 1.2
-	kit.put(lighting, bed_omni, "BedsideOmniLight", Vector3(-0.28, 1.12, 2.50))
+	kit.put(lighting, bed_omni, "BedsideOmniLight", Vector3(-0.28, 1.06, 2.55))
 
 	var bed_spot := SpotLight3D.new()
 	bed_spot.light_color = Color(1.0, 0.88, 0.68)
-	bed_spot.light_energy = 0.85
-	bed_spot.spot_range = 2.85
-	bed_spot.spot_angle = 44.0
-	bed_spot.spot_attenuation = 0.06       # Non-standard hard-edge cliff distance decay
-	bed_spot.spot_angle_attenuation = 0.06 # Non-standard razor-sharp cone cutoff
+	bed_spot.light_energy = 0.90
+	bed_spot.spot_range = 3.15
+	bed_spot.spot_angle = 64.0
+	bed_spot.spot_attenuation = 0.08       # Non-standard hard-edge cliff distance decay
+	bed_spot.spot_angle_attenuation = 0.08 # Non-standard razor-sharp cone cutoff
 	bed_spot.shadow_enabled = true
 	bed_spot.shadow_blur = 1.5
 	bed_spot.shadow_normal_bias = 1.2
-	bed_spot.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-	kit.put(lighting, bed_spot, "BedsideCliffSpot", Vector3(-1.15, 2.85, 2.15))
+	bed_spot.rotation_degrees = Vector3(-74.0, 24.0, 0.0)
+	kit.put(lighting, bed_spot, "BedsideCliffSpot", Vector3(-0.28, 1.00, 2.55))
 
 	# Subtle short-range breathing halo on east-wall light switch (only visible in POST_WAKE dark room)
 	var sw_guide := OmniLight3D.new()
@@ -452,8 +452,8 @@ func build() -> void:
 	vol_room_lit.box_size = Vector3(6.2, 4.0, 6.2)
 	vol_room_lit.blend_distance = 0.55
 	vol_room_lit.blend_speed = 8.0
-	vol_room_lit.ambient_light_color = Color(0.14, 0.14, 0.13)
-	vol_room_lit.ambient_light_energy = 0.04
+	vol_room_lit.ambient_light_color = Color(0.24, 0.24, 0.23)
+	vol_room_lit.ambient_light_energy = 0.11
 	vol_room_lit.background_color = Color(0.012, 0.013, 0.016)
 	vol_room_lit.tonemap_exposure = 0.92
 	vol_room_lit.fog_enabled = false

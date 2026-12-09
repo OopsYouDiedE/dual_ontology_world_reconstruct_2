@@ -205,6 +205,7 @@ func _set_player_control_and_prompts(enabled: bool) -> void:
 	if is_instance_valid(player):
 		player.controls = enabled
 		player.set_physics_process(true) # Always run native ShoulderPlayer3D physics & animation pipeline!
+		player.set_process(true)
 		if enabled:
 			player.clear_ai_input()
 		else:
@@ -368,20 +369,22 @@ func _physics_process(delta: float) -> void:
 		IntroStep.SWITCH_OFF:
 			if is_instance_valid(player):
 				player.set_ai_input(Vector3.ZERO, deg_to_rad(-90.0)) # face +X toward east-wall switch
-			if not _step_action_fired and _step_t >= 0.14:
+			if not _step_action_fired and _step_t >= 0.28:
 				_step_action_fired = true
 				if is_instance_valid(player):
 					player.trigger_controller_action(&"interact")
-			if _step_t >= 0.36 and _main_light_on:
+			if _step_t >= 0.54 and _main_light_on:
 				_set_main_light(false)
-			if _step_t >= 0.92:
+			if _step_t >= 1.10:
 				_intro_step = IntroStep.WALK_TO_BED
 				_step_t = 0.0
 				_step_action_fired = false
 		IntroStep.WALK_TO_BED:
-			if _steer_ai_toward(Vector3(-1.30, 0.02, 1.28)):
+			if _steer_ai_toward(Vector3(-1.35, 0.02, 1.35)):
 				if is_instance_valid(player):
 					player.set_ai_input(Vector3.ZERO, deg_to_rad(180.0)) # face +Z toward bed
+					player.set_physics_process(false) # Hold clean lying-on-bed pose during sleep beat
+					player.set_process(false)
 				_phase = Phase.PRE_SLEEP_DARK_BEAT
 				_phase_t = 0.0
 				_start_rustle()
@@ -428,7 +431,17 @@ func _process(delta: float) -> void:
 		Phase.PRE_SLEEP_DARK_BEAT:
 			_phase_t += delta
 			_pump_rustle_audio(0.45)
-			if _phase_t >= 1.4:
+			# Visually lie down onto the bed + frame the bed & bedside lamp so "going to sleep" reads unmistakably
+			if is_instance_valid(player) and is_instance_valid(player.facing):
+				var lie_t := clampf(_phase_t / 0.85, 0.0, 1.0)
+				var ease_t := lie_t * lie_t * (3.0 - 2.0 * lie_t)
+				player.global_position = Vector3(-1.35, 0.02, 1.35).lerp(Vector3(-1.00, 0.58, 2.28), ease_t)
+				player.facing.rotation = Vector3(lerpf(0.0, deg_to_rad(-88.0), ease_t), deg_to_rad(90.0), 0.0)
+				if is_instance_valid(player.camera):
+					var cam_pos := Vector3(-0.75, 1.65, 0.95).lerp(Vector3(-1.05, 1.25, 1.20), ease_t)
+					player.camera.global_position = cam_pos
+					player.camera.look_at(Vector3(-1.55, 0.72, 2.30), Vector3.UP)
+			if _phase_t >= 1.5:
 				_phase = Phase.SLEEP_TRANSITION
 				_phase_t = 0.0
 		Phase.SLEEP_TRANSITION:
@@ -444,7 +457,11 @@ func _process(delta: float) -> void:
 				if is_instance_valid(door_group) and door_group.visible:
 					_apply_world_state(true)
 					if is_instance_valid(player):
-						# Wake facing +X toward the room center and east-wall light switch
+						player.set_physics_process(true)
+						player.set_process(true)
+						if is_instance_valid(player.facing):
+							player.facing.rotation = Vector3.ZERO
+						# Wake beside the bed facing +X toward the room center and east-wall light switch
 						player.spawn_at(Vector3(-1.35, 0.02, 1.25), deg_to_rad(-90.0))
 						player.set_ai_input(Vector3.ZERO, deg_to_rad(-90.0))
 						if is_instance_valid(world_env):

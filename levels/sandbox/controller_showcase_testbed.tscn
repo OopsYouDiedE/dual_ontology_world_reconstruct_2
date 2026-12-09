@@ -143,16 +143,16 @@ size = Vector3(0.85, 0.24, 0.85)
 size = Vector3(0.85, 0.24, 0.85)
 
 [sub_resource type="BoxMesh" id="BoxMesh_j2mph"]
-size = Vector3(2.4, 1, 1.4)
+size = Vector3(1.8, 1.8, 1.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_gsot2"]
-size = Vector3(2.4, 1, 1.4)
+size = Vector3(1.8, 1.8, 1.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_s2y27"]
-size = Vector3(0.35, 2.4, 1.4)
+size = Vector3(2.2, 1, 1.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ydsho"]
-size = Vector3(0.35, 2.4, 1.4)
+size = Vector3(2.2, 1, 1.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ao83l"]
 size = Vector3(0.35, 2.4, 1.4)
@@ -161,12 +161,18 @@ size = Vector3(0.35, 2.4, 1.4)
 size = Vector3(0.35, 2.4, 1.4)
 
 [sub_resource type="BoxMesh" id="BoxMesh_mnu84"]
-size = Vector3(2.35, 1.05, 1.4)
+size = Vector3(0.35, 2.4, 1.4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4idgl"]
+size = Vector3(0.35, 2.4, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eyf53"]
 size = Vector3(2.35, 1.05, 1.4)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_eyf53"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_fhb5a"]
+size = Vector3(2.35, 1.05, 1.4)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1r28b"]
 resource_name = "WhiteboxClay_interactable"
 render_priority = 0
 shader = ExtResource("4_kjvad")
@@ -184,85 +190,85 @@ shader_parameter/fresnel_strength = 0.1
 shader_parameter/baseboard_ao_height = null
 shader_parameter/baseboard_ao_strength = 0.0
 
-[sub_resource type="BoxMesh" id="BoxMesh_fhb5a"]
-size = Vector3(0.6, 0.9, 0.6)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_1r28b"]
-size = Vector3(0.6, 0.9, 0.6)
-
 [sub_resource type="BoxMesh" id="BoxMesh_2wx8n"]
-size = Vector3(0.9, 1.05, 0.55)
+size = Vector3(0.6, 0.9, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_kl2bs"]
-size = Vector3(0.9, 1.05, 0.55)
+size = Vector3(0.6, 0.9, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_4n8n3"]
-size = Vector3(0.9, 0.78, 0.65)
+size = Vector3(0.9, 1.05, 0.55)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_m6ej7"]
-size = Vector3(0.9, 0.78, 0.65)
+size = Vector3(0.9, 1.05, 0.55)
 
 [sub_resource type="BoxMesh" id="BoxMesh_m1x2i"]
-size = Vector3(0.95, 0.58, 0.6)
+size = Vector3(0.9, 0.78, 0.65)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4eo5l"]
-size = Vector3(0.95, 0.58, 0.6)
+size = Vector3(0.9, 0.78, 0.65)
 
 [sub_resource type="BoxMesh" id="BoxMesh_1hrn4"]
-size = Vector3(0.95, 0.95, 0.95)
+size = Vector3(0.95, 0.58, 0.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_057q5"]
-size = Vector3(0.95, 0.95, 0.95)
+size = Vector3(0.95, 0.58, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ej8y1"]
-size = Vector3(0.85, 0.85, 0.7)
+size = Vector3(0.95, 0.95, 0.95)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ml7ck"]
-size = Vector3(0.85, 0.85, 0.7)
+size = Vector3(0.95, 0.95, 0.95)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wyio5"]
-size = Vector3(1.5, 0.46, 0.55)
+size = Vector3(0.85, 0.85, 0.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wfvga"]
-size = Vector3(1.5, 0.46, 0.55)
+size = Vector3(0.85, 0.85, 0.7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5pkwi"]
-size = Vector3(0.55, 1.55, 0.55)
+size = Vector3(1.5, 0.46, 0.55)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fx3aj"]
+size = Vector3(1.5, 0.46, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rikjk"]
 size = Vector3(0.55, 1.55, 0.55)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rikjk"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_rhe3h"]
+size = Vector3(0.55, 1.55, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ynacy"]
 albedo_color = Color(1, 0.88, 0.55, 1)
 emission_enabled = true
 emission = Color(1, 0.8, 0.38, 1)
 emission_energy_multiplier = 2.0
 
-[sub_resource type="SphereMesh" id="SphereMesh_rhe3h"]
+[sub_resource type="SphereMesh" id="SphereMesh_t015f"]
 radius = 0.09
 height = 0.22
 
-[node name="ControllerShowcaseTestbed" type="Node3D" unique_id=145412307]
+[node name="ControllerShowcaseTestbed" type="Node3D" unique_id=1516424076]
 script = ExtResource("1_4kuh2")
 template_id = "controller_showcase_testbed"
 room_label = "3D Controller & IK Showcase Gym"
 lot_size = 20
 
-[node name="Level" type="Node3D" parent="." unique_id=855684291]
+[node name="Level" type="Node3D" parent="." unique_id=888544625]
 script = ExtResource("2_qwc7h")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=974697494]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=579837805]
 environment = SubResource("Environment_8icvt")
 
-[node name="KeySun" type="DirectionalLight3D" parent="Level" unique_id=5524345]
+[node name="KeySun" type="DirectionalLight3D" parent="Level" unique_id=751585742]
 transform = Transform3D(1, 0, 0, 0, 0.66913056, 0.74314487, 0, -0.74314487, 0.66913056, 0, 6, 0)
 light_color = Color(1, 0.98, 0.94, 1)
 light_energy = 1.05
 shadow_enabled = true
 
-[node name="Floors" type="Node3D" parent="." unique_id=1425082527]
+[node name="Floors" type="Node3D" parent="." unique_id=259503516]
 
-[node name="Floor_arena" type="Node3D" parent="Floors" unique_id=1523168135]
+[node name="Floor_arena" type="Node3D" parent="Floors" unique_id=675656646]
 script = ExtResource("3_evft1")
 room_id = "arena"
 polygon = PackedVector2Array(-9, -9, 9, -9, 9, 9, -9, 9)
@@ -272,9 +278,9 @@ show_grid = false
 floor_material = SubResource("ShaderMaterial_uvair")
 ceiling_material = SubResource("ShaderMaterial_b1wd0")
 
-[node name="Walls" type="Node3D" parent="." unique_id=534553669]
+[node name="Walls" type="Node3D" parent="." unique_id=332498372]
 
-[node name="N_Arena" type="Node3D" parent="Walls" unique_id=913365325]
+[node name="N_Arena" type="Node3D" parent="Walls" unique_id=282617578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -9)
 script = ExtResource("5_c6uye")
 end_point = Vector3(18, 0, 0)
@@ -283,7 +289,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_tuor6")
 
-[node name="S_Arena" type="Node3D" parent="Walls" unique_id=1136483187]
+[node name="S_Arena" type="Node3D" parent="Walls" unique_id=43935350]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 9)
 script = ExtResource("5_c6uye")
 end_point = Vector3(18, 0, 0)
@@ -292,7 +298,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_tuor6")
 
-[node name="W_Arena" type="Node3D" parent="Walls" unique_id=259594945]
+[node name="W_Arena" type="Node3D" parent="Walls" unique_id=1861850884]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, -9)
 script = ExtResource("5_c6uye")
 end_point = Vector3(0, 0, 18)
@@ -301,7 +307,7 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_tuor6")
 
-[node name="E_Arena" type="Node3D" parent="Walls" unique_id=1799778309]
+[node name="E_Arena" type="Node3D" parent="Walls" unique_id=832033192]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -9)
 script = ExtResource("5_c6uye")
 end_point = Vector3(0, 0, 18)
@@ -310,99 +316,99 @@ wall_thickness = 0.2
 grid_snap = 0.0
 wall_material = SubResource("ShaderMaterial_tuor6")
 
-[node name="FootIKZone" type="Node3D" parent="." unique_id=737593146]
+[node name="FootIKZone" type="Node3D" parent="." unique_id=383424950]
 
-[node name="StairStep_0" type="StaticBody3D" parent="FootIKZone" unique_id=2108302063]
+[node name="StairStep_0" type="StaticBody3D" parent="FootIKZone" unique_id=136949220]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.09, 1.6)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_0" unique_id=1775806066]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_0" unique_id=1363425111]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_shbx4")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_0" unique_id=1300224389]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_0" unique_id=2065130950]
 shape = SubResource("BoxShape3D_4udo3")
 
-[node name="StairStep_1" type="StaticBody3D" parent="FootIKZone" unique_id=991034330]
+[node name="StairStep_1" type="StaticBody3D" parent="FootIKZone" unique_id=456825701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.18, 1.18)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_1" unique_id=38982621]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_1" unique_id=321194399]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_hvwjs")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_1" unique_id=628115500]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_1" unique_id=1357159476]
 shape = SubResource("BoxShape3D_e4fxi")
 
-[node name="StairStep_2" type="StaticBody3D" parent="FootIKZone" unique_id=1000306845]
+[node name="StairStep_2" type="StaticBody3D" parent="FootIKZone" unique_id=1255756977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.27, 0.76)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_2" unique_id=1008180299]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_2" unique_id=1808948081]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_mnjei")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_2" unique_id=1673447951]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_2" unique_id=1766048838]
 shape = SubResource("BoxShape3D_7o4up")
 
-[node name="StairStep_3" type="StaticBody3D" parent="FootIKZone" unique_id=1766122561]
+[node name="StairStep_3" type="StaticBody3D" parent="FootIKZone" unique_id=208533882]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.36, 0.34)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_3" unique_id=1370107526]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_3" unique_id=1017404869]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_ldtmq")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_3" unique_id=873733419]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_3" unique_id=2133291369]
 shape = SubResource("BoxShape3D_84l8j")
 
-[node name="StairStep_4" type="StaticBody3D" parent="FootIKZone" unique_id=1582297419]
+[node name="StairStep_4" type="StaticBody3D" parent="FootIKZone" unique_id=1168234985]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.45, -0.08)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_4" unique_id=855295535]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairStep_4" unique_id=211218308]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_5hmq4")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_4" unique_id=1308884399]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairStep_4" unique_id=704667601]
 shape = SubResource("BoxShape3D_vd3eo")
 
-[node name="StairLanding" type="StaticBody3D" parent="FootIKZone" unique_id=1977053717]
+[node name="StairLanding" type="StaticBody3D" parent="FootIKZone" unique_id=1489019748]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.45, -1.29)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairLanding" unique_id=696909766]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/StairLanding" unique_id=1503707264]
 material_override = SubResource("ShaderMaterial_tuor6")
 mesh = SubResource("BoxMesh_pox1p")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairLanding" unique_id=1789670432]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/StairLanding" unique_id=1064443672]
 shape = SubResource("BoxShape3D_pw4qq")
 
-[node name="SlopeRamp" type="StaticBody3D" parent="FootIKZone" unique_id=71042546]
+[node name="SlopeRamp" type="StaticBody3D" parent="FootIKZone" unique_id=1999031487]
 transform = Transform3D(1, 0, 0, 0, 0.9612617, -0.27563736, 0, 0.27563736, 0.9612617, 6.6, 0.354, 1.28)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/SlopeRamp" unique_id=649870995]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/SlopeRamp" unique_id=610744126]
 material_override = SubResource("ShaderMaterial_uvair")
 mesh = SubResource("BoxMesh_jr2y7")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/SlopeRamp" unique_id=1772705929]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/SlopeRamp" unique_id=1744925172]
 shape = SubResource("BoxShape3D_f78tf")
 
-[node name="FootIKPad_Low" type="StaticBody3D" parent="FootIKZone" unique_id=1590150195]
+[node name="FootIKPad_Low" type="StaticBody3D" parent="FootIKZone" unique_id=702190113]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.07, 3.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/FootIKPad_Low" unique_id=1527805532]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/FootIKPad_Low" unique_id=828392705]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_8ehy1")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/FootIKPad_Low" unique_id=145649040]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/FootIKPad_Low" unique_id=606257078]
 shape = SubResource("BoxShape3D_ygxq3")
 
-[node name="FootIKPad_Mid" type="StaticBody3D" parent="FootIKZone" unique_id=153505671]
+[node name="FootIKPad_Mid" type="StaticBody3D" parent="FootIKZone" unique_id=1966181540]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.12, 3.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/FootIKPad_Mid" unique_id=255000186]
+[node name="Mesh" type="MeshInstance3D" parent="FootIKZone/FootIKPad_Mid" unique_id=238453630]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_k0njp")
 
-[node name="Shape" type="CollisionShape3D" parent="FootIKZone/FootIKPad_Mid" unique_id=2022105369]
+[node name="Shape" type="CollisionShape3D" parent="FootIKZone/FootIKPad_Mid" unique_id=1426795466]
 shape = SubResource("BoxShape3D_e55vb")
 
-[node name="FootIKSign" type="Label3D" parent="FootIKZone" unique_id=1509185779]
+[node name="FootIKSign" type="Label3D" parent="FootIKZone" unique_id=511485707]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.2, -2.2)
 pixel_size = 0.0045
 modulate = Color(0.18, 0.22, 0.28, 1)
@@ -412,71 +418,81 @@ font_size = 34
 outline_size = 6
 metadata/whitebox_preserve = true
 
-[node name="ParkourZone" type="Node3D" parent="." unique_id=368816032]
+[node name="ParkourZone" type="Node3D" parent="." unique_id=1236862928]
 
-[node name="ClimbBlock_1m" type="StaticBody3D" parent="ParkourZone" unique_id=1030360179]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.5, -5.2)
+[node name="ClimbWall_1_8m" type="StaticBody3D" parent="ParkourZone" unique_id=2144473463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.9, -5.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/ClimbBlock_1m" unique_id=179854240]
+[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/ClimbWall_1_8m" unique_id=1661756873]
 material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_j2mph")
 
-[node name="Shape" type="CollisionShape3D" parent="ParkourZone/ClimbBlock_1m" unique_id=974890420]
+[node name="Shape" type="CollisionShape3D" parent="ParkourZone/ClimbWall_1_8m" unique_id=368657464]
 shape = SubResource("BoxShape3D_gsot2")
 
-[node name="SlideArchLeft" type="StaticBody3D" parent="ParkourZone" unique_id=1525889680]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.2, -5.2)
+[node name="ClimbBlock_1m" type="StaticBody3D" parent="ParkourZone" unique_id=441613233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.5, -5.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/SlideArchLeft" unique_id=1936807517]
-material_override = SubResource("ShaderMaterial_tuor6")
+[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/ClimbBlock_1m" unique_id=9541892]
+material_override = SubResource("ShaderMaterial_dg806")
 mesh = SubResource("BoxMesh_s2y27")
 
-[node name="Shape" type="CollisionShape3D" parent="ParkourZone/SlideArchLeft" unique_id=217111111]
+[node name="Shape" type="CollisionShape3D" parent="ParkourZone/ClimbBlock_1m" unique_id=117219942]
 shape = SubResource("BoxShape3D_ydsho")
 
-[node name="SlideArchRight" type="StaticBody3D" parent="ParkourZone" unique_id=566385583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1.2, -5.2)
+[node name="SlideArchLeft" type="StaticBody3D" parent="ParkourZone" unique_id=2133549963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.2, -5.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/SlideArchRight" unique_id=2013876548]
+[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/SlideArchLeft" unique_id=1058049566]
 material_override = SubResource("ShaderMaterial_tuor6")
 mesh = SubResource("BoxMesh_ao83l")
 
-[node name="Shape" type="CollisionShape3D" parent="ParkourZone/SlideArchRight" unique_id=427898254]
+[node name="Shape" type="CollisionShape3D" parent="ParkourZone/SlideArchLeft" unique_id=1606743023]
 shape = SubResource("BoxShape3D_nw5l3")
 
-[node name="SlideArchTop" type="StaticBody3D" parent="ParkourZone" unique_id=530355836]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.875, -5.2)
+[node name="SlideArchRight" type="StaticBody3D" parent="ParkourZone" unique_id=861815821]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 1.2, -5.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/SlideArchTop" unique_id=2058897017]
-material_override = SubResource("ShaderMaterial_dg806")
+[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/SlideArchRight" unique_id=2138616190]
+material_override = SubResource("ShaderMaterial_tuor6")
 mesh = SubResource("BoxMesh_mnu84")
 
-[node name="Shape" type="CollisionShape3D" parent="ParkourZone/SlideArchTop" unique_id=975505188]
+[node name="Shape" type="CollisionShape3D" parent="ParkourZone/SlideArchRight" unique_id=2105776074]
 shape = SubResource("BoxShape3D_4idgl")
 
-[node name="ParkourSign" type="Label3D" parent="ParkourZone" unique_id=607611185]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.8, -5.8)
+[node name="SlideArchTop" type="StaticBody3D" parent="ParkourZone" unique_id=1575966171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 1.875, -5.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="ParkourZone/SlideArchTop" unique_id=145232571]
+material_override = SubResource("ShaderMaterial_dg806")
+mesh = SubResource("BoxMesh_eyf53")
+
+[node name="Shape" type="CollisionShape3D" parent="ParkourZone/SlideArchTop" unique_id=2049702936]
+shape = SubResource("BoxShape3D_fhb5a")
+
+[node name="ParkourSign" type="Label3D" parent="ParkourZone" unique_id=907016751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 2.8, -5.8)
 pixel_size = 0.0045
 modulate = Color(0.18, 0.22, 0.28, 1)
 outline_modulate = Color(0.95, 0.96, 0.98, 1)
-text = "CLIMB 1m (G/SPACE) · CROUCH / SLIDE ARCH"
+text = "JUMP-CLIMB 1.8m · CLIMB 1m · CROUCH / SLIDE ARCH"
 font_size = 34
 outline_size = 6
 metadata/whitebox_preserve = true
 
-[node name="InteractiveStations" type="Node3D" parent="." unique_id=734851506]
+[node name="InteractiveStations" type="Node3D" parent="." unique_id=697381081]
 
-[node name="st_lantern" type="StaticBody3D" parent="InteractiveStations" unique_id=301049682]
+[node name="st_lantern" type="StaticBody3D" parent="InteractiveStations" unique_id=2100495899]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.45, -4)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_lantern" unique_id=361082322]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_fhb5a")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_lantern" unique_id=1991992053]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_2wx8n")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_lantern" unique_id=66686091]
-shape = SubResource("BoxShape3D_1r28b")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_lantern" unique_id=656699294]
+shape = SubResource("BoxShape3D_kl2bs")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_lantern" unique_id=1803158280]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_lantern" unique_id=914782634]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_lantern"
 title_zh = "提灯台 (idle_lantern / walk_carry)"
@@ -489,17 +505,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_interact" type="StaticBody3D" parent="InteractiveStations" unique_id=1526271461]
+[node name="st_interact" type="StaticBody3D" parent="InteractiveStations" unique_id=563935523]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.525, -2.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_interact" unique_id=1912708397]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_2wx8n")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_interact" unique_id=1882581544]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_4n8n3")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_interact" unique_id=1683149538]
-shape = SubResource("BoxShape3D_kl2bs")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_interact" unique_id=1979514651]
+shape = SubResource("BoxShape3D_m6ej7")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_interact" unique_id=987596146]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_interact" unique_id=1721694451]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_interact"
 title_zh = "控制台 (interact)"
@@ -512,17 +528,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_pickup" type="StaticBody3D" parent="InteractiveStations" unique_id=51083674]
+[node name="st_pickup" type="StaticBody3D" parent="InteractiveStations" unique_id=1973324310]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.39, -0.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_pickup" unique_id=1664952118]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_4n8n3")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_pickup" unique_id=1489595401]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_m1x2i")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_pickup" unique_id=1634177224]
-shape = SubResource("BoxShape3D_m6ej7")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_pickup" unique_id=962018376]
+shape = SubResource("BoxShape3D_4eo5l")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_pickup" unique_id=867797550]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_pickup" unique_id=1080899319]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_pickup"
 title_zh = "拾取台 (pickup)"
@@ -535,17 +551,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_chest" type="StaticBody3D" parent="InteractiveStations" unique_id=359531225]
+[node name="st_chest" type="StaticBody3D" parent="InteractiveStations" unique_id=970818922]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.29, 1.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_chest" unique_id=919086888]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_m1x2i")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_chest" unique_id=176910496]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_1hrn4")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_chest" unique_id=307293087]
-shape = SubResource("BoxShape3D_4eo5l")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_chest" unique_id=1603450343]
+shape = SubResource("BoxShape3D_057q5")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_chest" unique_id=1604491361]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_chest" unique_id=2080636422]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_chest"
 title_zh = "补给箱 (chest_open)"
@@ -558,17 +574,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_push" type="StaticBody3D" parent="InteractiveStations" unique_id=475886694]
+[node name="st_push" type="StaticBody3D" parent="InteractiveStations" unique_id=836104847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.475, 3.2)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_push" unique_id=1012645052]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_1hrn4")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_push" unique_id=284220961]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_ej8y1")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_push" unique_id=166386805]
-shape = SubResource("BoxShape3D_057q5")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_push" unique_id=2042549885]
+shape = SubResource("BoxShape3D_ml7ck")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_push" unique_id=2100733244]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_push" unique_id=1683773164]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_push"
 title_zh = "推箱 (push)"
@@ -581,17 +597,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_repair" type="StaticBody3D" parent="InteractiveStations" unique_id=1408577713]
+[node name="st_repair" type="StaticBody3D" parent="InteractiveStations" unique_id=1941237737]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.425, 5)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_repair" unique_id=365560543]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_ej8y1")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_repair" unique_id=445694566]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_wyio5")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_repair" unique_id=1260950986]
-shape = SubResource("BoxShape3D_ml7ck")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_repair" unique_id=329259150]
+shape = SubResource("BoxShape3D_wfvga")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_repair" unique_id=1606342113]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_repair" unique_id=1959630941]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_repair"
 title_zh = "修理机 (repair)"
@@ -604,17 +620,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_sit" type="StaticBody3D" parent="InteractiveStations" unique_id=1919312283]
+[node name="st_sit" type="StaticBody3D" parent="InteractiveStations" unique_id=2060482246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.23, 5.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_sit" unique_id=1863441432]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_wyio5")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_sit" unique_id=1355149139]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_5pkwi")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_sit" unique_id=1495953137]
-shape = SubResource("BoxShape3D_wfvga")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_sit" unique_id=1841914211]
+shape = SubResource("BoxShape3D_fx3aj")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_sit" unique_id=591099151]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_sit" unique_id=1118128413]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_sit"
 title_zh = "长椅 (sit_enter / sit / sit_exit)"
@@ -627,17 +643,17 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="st_talk" type="StaticBody3D" parent="InteractiveStations" unique_id=840502989]
+[node name="st_talk" type="StaticBody3D" parent="InteractiveStations" unique_id=1888813437]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.775, 5.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_talk" unique_id=1235937982]
-material_override = SubResource("ShaderMaterial_eyf53")
-mesh = SubResource("BoxMesh_5pkwi")
+[node name="Mesh" type="MeshInstance3D" parent="InteractiveStations/st_talk" unique_id=517312698]
+material_override = SubResource("ShaderMaterial_1r28b")
+mesh = SubResource("BoxMesh_rikjk")
 
-[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_talk" unique_id=876587796]
-shape = SubResource("BoxShape3D_fx3aj")
+[node name="Shape" type="CollisionShape3D" parent="InteractiveStations/st_talk" unique_id=1224091731]
+shape = SubResource("BoxShape3D_rhe3h")
 
-[node name="Interactable" type="Node3D" parent="InteractiveStations/st_talk" unique_id=283203690]
+[node name="Interactable" type="Node3D" parent="InteractiveStations/st_talk" unique_id=1737443013]
 script = ExtResource("6_bmkpu")
 interactable_id = "st_talk"
 title_zh = "通讯桩 (talk)"
@@ -650,20 +666,20 @@ dist_selected = 1.4
 dist_activatable = 2.0
 dist_potential = 3.2
 
-[node name="DemoLantern" type="Node3D" parent="InteractiveStations" unique_id=174110271]
+[node name="DemoLantern" type="Node3D" parent="InteractiveStations" unique_id=1807558823]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 1.05, -4)
 
-[node name="Bulb" type="MeshInstance3D" parent="InteractiveStations/DemoLantern" unique_id=1945653722]
-material_override = SubResource("StandardMaterial3D_rikjk")
-mesh = SubResource("SphereMesh_rhe3h")
+[node name="Bulb" type="MeshInstance3D" parent="InteractiveStations/DemoLantern" unique_id=1259346060]
+material_override = SubResource("StandardMaterial3D_ynacy")
+mesh = SubResource("SphereMesh_t015f")
 metadata/whitebox_preserve = true
 
-[node name="Light" type="OmniLight3D" parent="InteractiveStations/DemoLantern" unique_id=1470384185]
+[node name="Light" type="OmniLight3D" parent="InteractiveStations/DemoLantern" unique_id=470398237]
 light_color = Color(1, 0.86, 0.58, 1)
 light_energy = 1.4
 omni_range = 5.5
 
-[node name="StationsSign" type="Label3D" parent="InteractiveStations" unique_id=169502168]
+[node name="StationsSign" type="Label3D" parent="InteractiveStations" unique_id=1914969657]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.2, 2.4, 0.4)
 pixel_size = 0.0045
 modulate = Color(0.18, 0.22, 0.28, 1)
@@ -673,7 +689,7 @@ font_size = 34
 outline_size = 6
 metadata/whitebox_preserve = true
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=134646518]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1563546491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.2)
 script = ExtResource("7_t2n87")
 hero_id = "whitebox"

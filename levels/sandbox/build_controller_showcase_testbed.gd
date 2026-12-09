@@ -94,13 +94,14 @@ func build() -> void:
 	kit.solid_box(ik_zone, "FootIKPad_Mid", Vector3(0.85, 0.24, 0.85), Vector3(4.4, 0.12, 3.4), door_mat)
 	_add_sign(ik_zone, "FootIKSign", "FOOT IK · STAIRS & RAMP", Vector3(5.4, 2.2, -2.2), 0.0)
 
-	# ── Parkour Zone: 1.0m climb block + 1.35m crouch/slide arch ──
+	# ── Parkour Zone: 1.8m jump-climb wall + 1.0m climb block + 1.35m crouch/slide arch ──
 	var parkour := kit.group("ParkourZone")
-	kit.solid_box(parkour, "ClimbBlock_1m", Vector3(2.4, 1.0, 1.4), Vector3(-1.2, 0.5, -5.2), door_mat)
+	kit.solid_box(parkour, "ClimbWall_1_8m", Vector3(1.8, 1.8, 1.4), Vector3(-3.3, 0.9, -5.2), door_mat)
+	kit.solid_box(parkour, "ClimbBlock_1m", Vector3(2.2, 1.0, 1.4), Vector3(-1.1, 0.5, -5.2), door_mat)
 	kit.solid_box(parkour, "SlideArchLeft", Vector3(0.35, 2.4, 1.4), Vector3(1.1, 1.2, -5.2), wall_mat)
 	kit.solid_box(parkour, "SlideArchRight", Vector3(0.35, 2.4, 1.4), Vector3(3.1, 1.2, -5.2), wall_mat)
 	kit.solid_box(parkour, "SlideArchTop", Vector3(2.35, 1.05, 1.4), Vector3(2.1, 1.875, -5.2), door_mat)
-	_add_sign(parkour, "ParkourSign", "CLIMB 1m (G/SPACE) · CROUCH / SLIDE ARCH", Vector3(0.5, 2.8, -5.8), 0.0)
+	_add_sign(parkour, "ParkourSign", "JUMP-CLIMB 1.8m · CLIMB 1m · CROUCH / SLIDE ARCH", Vector3(-0.2, 2.8, -5.8), 0.0)
 
 	# ── Interactive Stations (authored AcademyInteractable nodes) ──
 	var st_zone := kit.group("InteractiveStations")

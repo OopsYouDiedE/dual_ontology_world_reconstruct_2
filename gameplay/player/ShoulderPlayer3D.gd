@@ -744,7 +744,17 @@ func _physics_process(delta: float) -> void:
 
 	var can_jump := controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and (on_floor_pre or _coyote_timer > 0.0)
 	if can_jump and _jump_buffer_timer > 0.0:
-		if allow_controller_actions and _try_start_ledge_climb():
+		if allow_controller_actions and _try_start_ledge_climb(false):
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+			if _input_buf != null:
+				_input_buf.consume_action(&"jump")
+				_input_buf.consume_coyote()
+			can_jump = false
+	# Mid-air ledge mantle: allows jumping up to grab & climb higher walls (~1.5m-2.3m)
+	if controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre:
+		var wants_air_mantle := _jump_buffer_timer > 0.0 or (velocity.y < jump_velocity * 0.72 and (jump_key_now or not wish.is_zero_approx()))
+		if wants_air_mantle and _try_start_ledge_climb(true):
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 			if _input_buf != null:
@@ -818,13 +828,20 @@ func _physics_process(delta: float) -> void:
 
 	var real_moving := Vector2(real_planar_v.x, real_planar_v.z)
 	_real_planar_speed = real_moving.length()
-	var wish_moving := Vector2(velocity.x, velocity.z)
-	# Face the way you walk, turning at ≤ 480°/s: tight turns, no wide arcs into the walls.
-	if wish_moving.length() > 0.15 and state == EXPLORE:
-		var want := atan2(-wish_moving.x, -wish_moving.y)
-		body_yaw = _turn_toward(body_yaw, want, TURN_RATE * delta)
-	elif state == EXPLORE and (lantern_read > 0.5 or view == VIEW_FIRST):
-		body_yaw = _turn_toward(body_yaw, yaw, TURN_RATE * delta)
+	var wish_input := Vector2(wish.x, wish.z)
+	var vel_planar := Vector2(velocity.x, velocity.z)
+	# Turn toward desired input `wish` (not post-collision velocity), so hugging a wall never locks turning.
+	if _action_state != &"climbing" and state == EXPLORE:
+		if wish_input.length() > 0.05:
+			var want := atan2(-wish_input.x, -wish_input.y)
+			body_yaw = _turn_toward(body_yaw, want, TURN_RATE * delta)
+		elif vel_planar.length() > 0.15:
+			var want := atan2(-vel_planar.x, -vel_planar.y)
+			body_yaw = _turn_toward(body_yaw, want, TURN_RATE * delta)
+		elif lantern_read > 0.5 or view == VIEW_FIRST:
+			body_yaw = _turn_toward(body_yaw, yaw, TURN_RATE * delta)
+		elif allow_controller_actions and absf(angle_difference(body_yaw, yaw)) > deg_to_rad(55.0):
+			body_yaw = _turn_toward(body_yaw, yaw, TURN_RATE * 0.75 * delta)
 	facing.rotation.y = body_yaw
 
 	if _char_anim != null:
@@ -914,7 +931,7 @@ func trigger_controller_action(action: StringName) -> bool:
 			_char_anim.play_gesture(&"roll", 0.55, 1.15)
 			return true
 		&"climb_up":
-			if _try_start_ledge_climb():
+			if _try_start_ledge_climb(not is_on_floor()):
 				return true
 			if not _char_anim.has_clip(&"climb_up"):
 				return false
@@ -1243,7 +1260,7 @@ func _update_crouch_capsule(delta: float) -> void:
 		_collision_shape.position.y = next_h * 0.5
 
 
-func _try_start_ledge_climb() -> bool:
+func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	if not is_inside_tree() or _char_anim == null or not _char_anim.has_clip(&"climb_up"):
 		return false
 	var world := get_world_3d()
@@ -1274,9 +1291,10 @@ func _try_start_ledge_climb() -> bool:
 		if dir.length_squared() < 0.01:
 			continue
 		var wall_hit: Dictionary = {}
-		for h in [0.55, 0.36]:
+		var ray_heights := [0.95, 0.55, 0.25] if airborne else [0.55, 0.36]
+		for h in ray_heights:
 			_ray_query.from = global_position + Vector3.UP * h
-			_ray_query.to = _ray_query.from + dir * 1.10
+			_ray_query.to = _ray_query.from + dir * 1.15
 			wall_hit = space.intersect_ray(_ray_query)
 			if not wall_hit.is_empty():
 				break
@@ -1294,16 +1312,20 @@ func _try_start_ledge_climb() -> bool:
 		var dist := Vector2(wall_pos.x - global_position.x, wall_pos.z - global_position.z).length()
 		if dist >= best_dist:
 			continue
+		var probe_top := 1.65 if airborne else 1.50
+		var probe_bot := 0.14 if airborne else 0.32
+		var min_h := 0.18 if airborne else 0.35
+		var max_h := 1.55 if airborne else 1.42
 		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * 0.38
-		_ray_query.from = probe_xz + Vector3.UP * 1.50
-		_ray_query.to = probe_xz + Vector3.UP * 0.32
+		_ray_query.from = probe_xz + Vector3.UP * probe_top
+		_ray_query.to = probe_xz + Vector3.UP * probe_bot
 		var top_hit := space.intersect_ray(_ray_query)
 		if top_hit.is_empty():
 			continue
 		var top_pos: Vector3 = top_hit["position"]
 		var top_n: Vector3 = top_hit["normal"]
 		var ledge_h := top_pos.y - global_position.y
-		if top_n.y < 0.7 or ledge_h < 0.35 or ledge_h > 1.42:
+		if top_n.y < 0.7 or ledge_h < min_h or ledge_h > max_h:
 			continue
 		var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
 		if not _has_headroom_at(target_pos):

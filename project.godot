@@ -10,12 +10,12 @@ config_version=5
 
 [academy]
 
-world_rules/systems=PackedStringArray("res://gameplay/observation/QuantumRule.gd", "res://gameplay/topology/SpinRule.gd")
+world_rules/systems=PackedStringArray("res://gameplay/observation/QuantumRule.gd", "res://gameplay/topology/SpinRule.gd", "res://gameplay/tar_cycle/GlobalTarCycleRule.gd")
 
 [application]
 
 config/name="The Sleeping Academy"
-run/main_scene="res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
+run/main_scene="res://levels/whitebox/1-1/1-1.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [autoload]

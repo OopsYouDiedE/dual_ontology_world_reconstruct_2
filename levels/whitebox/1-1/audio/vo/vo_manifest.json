@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "level_id": "test_wake_light_anchor",
+  "persona": "Dry Sarcastic Narrator / 复盘嘲讽旁白",
+  "speaker": "旁白",
+  "speaker_zh": "旁白",
+  "voice_bus": "L1Voice",
+  "min_vo_gap_s": 5.5,
+  "audio_dir": "res://levels/whitebox/1-1/audio/vo/",
+  "lines": [
+    {
+      "id": "sleep_intro",
+      "filename": "vo_l1_01_sleep_intro.ogg",
+      "priority": 1,
+      "en": "Last night, our celebrated detective arrived exhausted, turned off the ceiling light, and trusted a single bedside lamp to hold the room together. Truly, a masterclass in optimism.",
+      "zh": "昨晚，我们这位大名鼎鼎的侦探疲惫归来，关了顶灯，指望一盏床头灯撑住整间屋子。真是盲目乐观的典范。",
+      "notes": "P1 主线开场。复盘昨晚关掉顶灯、仅靠床头灯入睡的草率之举。"
+    },
+    {
+      "id": "wake_reveal",
+      "filename": "vo_l1_02_wake_reveal.ogg",
+      "priority": 1,
+      "en": "By morning, the door, the window, and half the furniture had quietly resigned from reality. Still, our detective seemed genuinely surprised. Remarkable.",
+      "zh": "到了今早，门、窗和半屋子家具都悄然辞职了。可咱们的侦探居然还一脸惊讶，真是难得。",
+      "notes": "P1 主线揭示。醒来发现门窗与半屋家具消失后的冷幽默吐槽。"
+    },
+    {
+      "id": "bedroom_dark_probe",
+      "filename": "vo_l1_03_bedroom_dark_probe.ogg",
+      "priority": 2,
+      "en": "Ah, switching the light off again. Because trusting the dark worked out so splendidly last night.",
+      "zh": "哦，又把灯关了。毕竟昨晚信任黑暗的结果可真是太辉煌了。",
+      "notes": "P2 动态吐槽。醒来后在卧室再次关灯试探时触发。"
+    },
+    {
+      "id": "vent_exit",
+      "filename": "vo_l1_04_vent_exit.ogg",
+      "priority": 1,
+      "en": "Crawling through a dusty air duct like a common burglar. Dignity was never part of the detective's toolkit anyway.",
+      "zh": "像个寻常窃贼一样钻过积灰的通风管。反正体面从来也不在侦探的工具箱里。",
+      "notes": "P1 主线转场。钻过通风管落入悬廊时触发。"
+    },
+    {
+      "id": "look_back_seal",
+      "filename": "vo_l1_05_look_back_seal.ogg",
+      "priority": 2,
+      "en": "Looking back won't bring the bedroom back, Detective. That case is already closed.",
+      "zh": "回头看也变不回那间卧室的，侦探。那桩案子已经结案了。",
+      "notes": "P2 动态吐槽。通风口封死后回头查看时触发。"
+    },
+    {
+      "id": "abyss_fall",
+      "filename": "vo_l1_06_abyss_fall.ogg",
+      "priority": 2,
+      "en": "A bold investigative leap into nothingness. Sadly, gravity still refuses to cooperate with genius.",
+      "zh": "纵身跃入虚无，好一番大胆勘察。可惜重力依然拒绝配合天才。",
+      "notes": "P2 动态吐槽。桥面未生成前跌落深渊并复位后触发。"
+    },
+    {
+      "id": "switch_spam",
+      "filename": "vo_l1_07_switch_spam.ogg",
+      "priority": 2,
+      "en": "Yes, keep flicking the switch, Detective. Surely the laws of reality will yield to impatience.",
+      "zh": "对，接着狂按开关吧，侦探。现实法则肯定会向急性子屈服的。",
+      "notes": "P2 动态吐槽。短时间内连续狂按开关触发。"
+    },
+    {
+      "id": "corridor_hint",
+      "filename": "vo_l1_08_corridor_hint.ogg",
+      "priority": 2,
+      "en": "Staring at a brightly lit wall and expecting it to move. Truly, the finest investigative mind of the century.",
+      "zh": "盯着一堵亮堂堂的墙指望它自己挪开。不愧是本世纪最顶尖的侦探头脑。",
+      "notes": "P2 防卡关软护栏。清理杂物后长时间开灯不动触发。"
+    },
+    {
+      "id": "bridge_aha",
+      "filename": "vo_l1_09_bridge_aha.ogg",
+      "priority": 1,
+      "en": "Well, look at that. The detective finally noticed the furniture from last night was moonlighting as a bridge. Better late than never.",
+      "zh": "哟，瞧瞧。侦探总算发现昨晚消失的家具正兼职当桥呢。晚悟总比不悟强。",
+      "notes": "P1 主线顿悟。走廊黑暗重排生成深渊桥并开灯揭示后触发。"
+    },
+    {
+      "id": "exit_cliffhanger",
+      "filename": "vo_l1_10_exit_cliffhanger.ogg",
+      "priority": 1,
+      "en": "And so, with misplaced confidence, our detective opened the exit—only to discover the whole building was still waiting to be pieced together.",
+      "zh": "于是，咱们的侦探带着莫名的自信推开了出口——却发现整栋楼都还等着重新拼装。",
+      "notes": "P1 主线收束悬念。推开悬廊出口门通关时触发。"
+    }
+  ]
+}

@@ -18,10 +18,10 @@ ignore_dirs = [".git", ".godot", ".runtime", ".claude", ".pytest_cache", "artifa
 # ---------------------------------------------------------------------------
 [top_level.dirs]
 app = "入口装配：主场景 Run.tscn 与 C# 拓扑桥（csproj 只编译 app/**/*.cs）"
-gameplay = "玩法系统运行时：玩家、路线与折返、营地、队伍、房间视图、规则书、剧本"
-levels = "关卡内容：章节关卡类、出征 01、共享房间结构与机关舞台、沙盒关卡"
+gameplay = "玩法系统运行时：玩家、观测与拓扑规则、黑焦油循环、路线与折返、营地、队伍、房间视图、规则书、剧本"
+levels = "关卡内容：正式白模关卡（whitebox/1-1~1-3）、共享房间结构与机关舞台（_shared）、沙盒试验关卡（sandbox）"
 world = "可复用场景构件：结构件、环境场、器械、大厅构件、道具、家具库、ArchBuilder 配方"
-framework = "统一管线：关卡基类/运行时/审计、UI、交互、渲染、环境、规则、剧情引擎、音乐"
+framework = "统一管线：关卡基类/运行时/审计、UI、背包、小游戏、交互、渲染、环境、规则、剧情引擎、音乐"
 assets = "导入的原始美术与音频（GLB/PNG/OGG 连同 .import）"
 addons = "Godot 编辑器插件：archbuilder、editor_layout_manager、path_guard、room_puzzle_board、story_director"
 core = "纯 C# 领域逻辑与其单元测试（.gdignore，不进 Godot）"
@@ -74,7 +74,7 @@ uncounted_ext = ["uid", "import"]
 # 超出上限的目录：路径 = 原因
 [files.exceptions]
 "docs/production/media/tools" = "工具图解截图，按章节编号平铺，tools-guide.md 直接相对引用"
-"levels/sandbox/test_wake_light_anchor/audio" = "Level 1 正式白模的自适应音乐与音效库，按事件名平铺"
+"levels/whitebox/1-1/audio" = "Level 1 正式白模的自适应音乐与音效库，按事件名平铺"
 "assets/characters/heroes" = "五名正式角色的 GLB 及其提取贴图；提取物必须与 GLB 同目录（Godot 导入约定）"
 
 # ---------------------------------------------------------------------------

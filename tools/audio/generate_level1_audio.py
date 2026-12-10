@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Generate bespoke adaptive music stems, ambiences, and physical DSP SFX
-for Level 1 (`levels/sandbox/test_wake_light_anchor/audio/*.ogg`).
+for Level 1 (`levels/whitebox/1-1/audio/*.ogg`).
 
 Round 2 upgrades (from Audio Critic SubAgent #1):
 - Strict M/S mono-sub (<130Hz) on all stereo assets -> eliminates negative low-end phase correlation.
@@ -20,7 +20,7 @@ from scipy import signal
 from scipy.io import wavfile
 
 SR = 44100
-OUT_DIR = "levels/sandbox/test_wake_light_anchor/audio"
+OUT_DIR = "levels/whitebox/1-1/audio"
 PIANO_SRC = "Music/宿命时钟-钢琴.mp3"
 
 

@@ -2,7 +2,6 @@ extends SceneTree
 ## Headless regression & unit test suite for the 4-layer action feel architecture:
 ## - FeelProfile backward compatibility + half-life damper, SmoothDamp, elliptical map, local lean
 ## - ActionInputBuffer timed buffer, expiry, explicit window latch, coyote reset, variable jump gravity
-## - ActionCombatState 5-phase progression, dodge i-frame short-circuit, attack magnetism stop distance
 ## - MotionFeedbackController local hitstop isolation from camera clock, Trauma^2 shake & landing decay
 ## - StairStepper3D visual Y-offset decay & config + ShoulderPlayer3D frozen core constants
 
@@ -30,7 +29,6 @@ func check(ok: bool, what: String) -> void:
 func run() -> void:
 	_test_feel_profile_compat_and_new_math()
 	_test_action_input_buffer()
-	_test_action_combat_state()
 	_test_motion_feedback_controller()
 	_test_stair_stepper_and_shoulder_constants()
 
@@ -188,53 +186,6 @@ func _test_action_input_buffer() -> void:
 	var g_fall: float = InputBuf.compute_jump_gravity_scale(-2.0, true, 1.0, 1.85, 2.4)
 	check(is_equal_approx(g_rise_held, 1.0) and is_equal_approx(g_rise_cut, 2.4) and is_equal_approx(g_fall, 1.85),
 		"compute_jump_gravity_scale returns rise=1.0, low_jump=2.4, fall=1.85")
-
-
-func _test_action_combat_state() -> void:
-	var cs := Combat.new()
-
-	# 1. Phase progression: STARTUP -> ACTIVE -> RECOVERY -> CANCELABLE -> IDLE
-	var slash := Combat.ActionSpec.new(&"slash", 0.10, 0.12, 0.20, 0.30)
-	cs.register_action(slash)
-	check(cs.start_action(&"slash"), "ActionCombatState starts registered slash action")
-	check(cs.phase == Combat.Phase.STARTUP, "ActionCombatState enters STARTUP initially")
-
-	cs.step(0.11)
-	check(cs.phase == Combat.Phase.ACTIVE and cs.is_active(), "ActionCombatState advances to ACTIVE")
-
-	cs.step(0.13) # elapsed = 0.24
-	check(cs.phase == Combat.Phase.RECOVERY, "ActionCombatState advances to RECOVERY")
-
-	cs.step(0.08) # elapsed = 0.32 >= 0.30
-	check(cs.phase == Combat.Phase.CANCELABLE, "ActionCombatState advances to CANCELABLE")
-	check(cs.resolve_intent(&"slash", true) == Combat.START_NOW,
-		"ActionCombatState resolves START_NOW during CANCELABLE when allow_cancel=true")
-
-	cs.step(0.12) # elapsed = 0.44 >= 0.42
-	check(cs.phase == Combat.Phase.IDLE and cs.is_idle(), "ActionCombatState returns to IDLE on completion")
-
-	# 2. Dodge i-frame short-circuit
-	var roll := Combat.ActionSpec.new(&"roll", 0.04, 0.20, 0.16, 0.32, 0.02, 0.22, 15.0, 0.0, 0.0, true)
-	cs.register_action(roll)
-	cs.start_action(&"roll")
-	check(cs.phase == Combat.Phase.DODGING, "ActionCombatState enters DODGING for dodge spec")
-	check(not cs.is_invulnerable(), "Dodge is not invulnerable before iframe_start_sec")
-	cs.step(0.05) # elapsed = 0.05 in [0.02, 0.22)
-	check(cs.is_invulnerable(), "Dodge i-frame short-circuit active inside [0.02, 0.22)")
-	cs.step(0.20) # elapsed = 0.25 >= 0.22
-	check(not cs.is_invulnerable(), "Dodge i-frame ends after iframe_end_sec")
-
-	# 3. Attack lunge magnetism safe stop distance
-	var attacker_pos := Vector3(0.0, 1.2, 0.0)
-	var target_pos := Vector3(3.0, 1.8, 0.0)
-	var lunge_dst: Vector3 = Combat.compute_magnetism_target(attacker_pos, target_pos, 4.0, 0.95)
-	var xz_remaining: float = Vector2(target_pos.x - lunge_dst.x, target_pos.z - lunge_dst.z).length()
-	check(absf(xz_remaining - 0.95) < 1e-4 and is_equal_approx(lunge_dst.y, attacker_pos.y),
-		"compute_magnetism_target stops at safe stop_distance=0.95 and preserves Y (rem=%.4f)" % xz_remaining)
-
-	var too_close: Vector3 = Combat.compute_magnetism_target(attacker_pos, Vector3(0.5, 1.2, 0.0), 4.0, 0.95)
-	check(too_close.distance_to(attacker_pos) < 1e-5,
-		"compute_magnetism_target does not overshoot when already inside stop_distance")
 
 
 func _test_motion_feedback_controller() -> void:

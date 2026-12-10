@@ -197,7 +197,7 @@ func _run_layout_verify(out_path: String) -> void:
 	var ei := EditorInterface
 	for _i in 10:
 		await get_tree().process_frame
-	var scene_path := "res://levels/sandbox/test_room_puzzle_hub/test_room_puzzle_hub.tscn"
+	var scene_path := "res://levels/whitebox/1-2/1-2.tscn"
 	if not is_instance_valid(ei.get_edited_scene_root()) or ei.get_edited_scene_root().name != "RoomPuzzleHubTestbed":
 		ei.open_scene_from_path(scene_path)
 	for _i in 20:

@@ -4,7 +4,7 @@ extends SceneTree
 ## 2. Verifies AcademyLevelAudit hard-rejects Epistemic Firewall leaks, unknown furniture, and <3.0s AI telegraphs.
 ## 3. Auto-exports docs/design/manifests/chapter1_r01_corridor.md directly from the live code manifest.
 
-const R01Level := preload("res://levels/sandbox/test_wake_light_anchor/WakeLightAnchorTestbedLevel.gd")
+const R01Level := preload("res://levels/whitebox/1-1/WakeLightAnchorTestbedLevel.gd")
 const LevelAudit := preload("res://framework/level/AcademyLevelAudit.gd")
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 
@@ -74,7 +74,7 @@ func run() -> void:
 	check(lvl.audit_report.ok, "AcademyLevelBase manifest spawned_objects=%d" % lvl.spawned_objects.size())
 
 	# 3. Export human-readable Markdown blueprint directly from live code manifest
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs/design/manifests"))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.runtime/unify"))
 	var md := LevelAudit.export_markdown(lvl.level_manifest)
 	var md_path := ProjectSettings.globalize_path("res://.runtime/unify/test_wake_light_anchor_manifest.md")
 	var f := FileAccess.open(md_path, FileAccess.WRITE)
@@ -84,7 +84,7 @@ func run() -> void:
 
 	# 4. Open F2 Visual Blueprint Inspector + 3D AI Route Gizmos and capture screenshot
 	lvl.set_blueprint_inspector_visible(true)
-		await frames(3)
+	await frames(3)
 	if DisplayServer.get_name() == "headless":
 		print("SKIP F2 inspector screenshot (headless renderer never emits frame_post_draw)")
 	else:

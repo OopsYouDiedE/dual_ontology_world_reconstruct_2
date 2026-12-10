@@ -1,6 +1,6 @@
 extends SceneTree
 
-const LEVEL_SCENE_PATH := "res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
+const LEVEL_SCENE_PATH := "res://levels/whitebox/1-1/1-1.tscn"
 const ACADEMY_MUSIC_PATH := "res://framework/audio/AcademyMusic.gd"
 const OUT_DIR := "res://.runtime/level1_playthrough"
 const FRAMES_DIR := "res://.runtime/level1_playthrough/frames"

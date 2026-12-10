@@ -3,7 +3,7 @@ extends SceneTree
 ## Run via:
 ##   /home/spark/tools/godot4 --headless --script tests/wake_light_anchor_v2_test.gd
 
-const SCENE_PATH := "res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
+const SCENE_PATH := "res://levels/whitebox/1-1/1-1.tscn"
 const PRESENTER_SCRIPT_PATH := "res://framework/ui/UnifiedDialoguePresenter.gd"
 const PLAYER_SCRIPT_PATH := "res://gameplay/player/ShoulderPlayer3D.gd"
 
@@ -31,9 +31,7 @@ const REQUIRED_AUDIO_BUSES: Array[String] = [
 ]
 
 const VO_MANIFEST_CANDIDATES: Array[String] = [
-	"res://levels/sandbox/test_wake_light_anchor/audio/vo/vo_manifest.json",
-	"res://levels/sandbox/test_wake_light_anchor/audio/vo_manifest.json",
-	"res://levels/sandbox/test_wake_light_anchor/vo_manifest.json",
+	"res://levels/whitebox/1-1/audio/vo/vo_manifest.json",
 ]
 
 var _passed := 0
@@ -98,7 +96,7 @@ func _locate_vo_manifest() -> String:
 	for candidate in VO_MANIFEST_CANDIDATES:
 		if FileAccess.file_exists(candidate):
 			return candidate
-	return _scan_for_file("res://levels/sandbox/test_wake_light_anchor", "vo_manifest.json")
+	return _scan_for_file("res://levels/whitebox/1-1", "vo_manifest.json")
 
 
 func _scan_for_file(dir_path: String, target_filename: String) -> String:

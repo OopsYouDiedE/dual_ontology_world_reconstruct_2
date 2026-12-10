@@ -5,7 +5,7 @@ extends SceneTree
 ##   3. 03_chess_endgame_board_camera.png: Board-bound 3D Chess Endgame camera framing Philidor's Legacy with Queen b6 selected
 ##   4. 04_chess_endgame_knight_mate.png: After forced Smothered Mate (1... Qg1+ 2. Rxg1 Nf2#) dramatic push-in & Black Knight awarded
 
-const LEVEL_SCENE := "res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
+const LEVEL_SCENE := "res://levels/whitebox/1-1/1-1.tscn"
 const OUT_DIR := "res://.runtime/chess_hud_showcase/"
 
 var _scene_root: Node3D = null

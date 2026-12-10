@@ -18,7 +18,77 @@ const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
 const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 const Factory := preload("res://world/building/recipes/Shared/ComponentFactory.gd")
 const FurnitureCatalog := preload("res://world/furniture/AcademyFurnitureCatalog.gd")
-const R01Level := preload("res://levels/sandbox/test_wake_light_anchor/WakeLightAnchorTestbedLevel.gd")
+class ManifestProbeLevel extends AcademyLevelBase:
+	func define_level_manifest() -> Dictionary:
+		return {
+			"level_id": "manifest_probe_r01",
+			"title": "R-01 Manifest Contract Probe",
+			"allow_deep_lore": false,
+			"capabilities": LevelPipeline.capabilities_expedition(),
+			"objects": [
+				{
+					"id": "r01_supply_chest",
+					"kind": "glb",
+					"catalog_id": "manor_chest",
+					"pos": Vector3(-2.3, 0.0, -6.2),
+					"yaw": PI * 0.5,
+					"scale": 0.8,
+					"zone": "probe_west",
+					"interaction": {
+						"from_catalog": true,
+						"action_id": "search_supply_chest",
+						"dialogue_id": "dlg_chest_supplies",
+					},
+				},
+			],
+			"interactables": [
+				{
+					"id": "r01_logbook",
+					"title": "北翼编号登记簿",
+					"anchor_world": Vector3(2.3, 1.12, -4.8),
+					"hotspots": [
+						{
+							"id": "r01_log_read",
+							"part_name": "登记簿",
+							"verb": "核对通道编号",
+							"world_pos": Vector3(2.3, 1.12, -4.8),
+							"action_id": "read_corridor_log",
+							"dialogue_id": "dlg_log_read",
+						},
+					],
+				},
+				{
+					"id": "r01_drifted_letter",
+					"title": "窗台湿咸信件",
+					"anchor_world": Vector3(2.4, 0.85, -8.6),
+					"hotspots": [
+						{
+							"id": "r01_letter_inspect",
+							"part_name": "陌生邮戳信件",
+							"verb": "俯身观察",
+							"world_pos": Vector3(2.4, 0.85, -8.6),
+							"action_id": "inspect_drifted_letter",
+							"dialogue_id": "dlg_letter_salt",
+						},
+						{
+							"id": "r01_letter_sweep",
+							"part_name": "工具拨离",
+							"verb": "用铜尺拨离主通道",
+							"world_pos": Vector3(2.1, 0.82, -8.9),
+							"action_id": "sweep_drifted_letter",
+							"unlock_when": "letter_inspected",
+							"dialogue_id": "dlg_hale_h5_nod",
+						},
+					],
+				},
+			],
+			"dialogues": [
+				{"id": "dlg_chest_supplies", "speaker": "", "voice_profile": "resident", "text_zh": "箱里只有几截蜡烛头和一卷麻绳，封条完好。", "text_en": "Only a few candle stubs and a coil of rope inside."},
+				{"id": "dlg_log_read", "speaker": "", "voice_profile": "resident", "text_zh": "登记簿记着通道顺序，墨迹干燥，没有撕页。", "text_en": "The log lists the corridor sequence, ink dry."},
+				{"id": "dlg_letter_salt", "speaker": "", "voice_profile": "resident", "text_zh": "信封表面渗满湿咸盐渍，邮戳竟是昨天。", "text_en": "The envelope is damp with sea salt."},
+				{"id": "dlg_hale_h5_nod", "speaker": "霍铎", "voice_profile": "hale", "text_zh": "用桌面铜尺挑去一边更稳妥。", "text_en": "Nudge it aside with the brass rule."},
+			],
+		}
 
 var failed := 0
 
@@ -161,7 +231,7 @@ func on_teammate_order(id: String, _ctx: Dictionary) -> void:
 	check(FurnitureCatalog.default_interaction("manor_chest").get("action_id", "") == "search_container", "Furniture catalog exposes default item interactions")
 
 	# 5. Level built on AcademyLevelBase: manifest interactables are scene nodes
-	var lvl := R01Level.new()
+	var lvl := ManifestProbeLevel.new()
 	root.add_child(lvl)
 	await frames(3)
 	check(lvl.audit_report.ok, "R-01 manifest (incl. object interaction) passes the audit (%s)" % str(lvl.audit_report.errors))

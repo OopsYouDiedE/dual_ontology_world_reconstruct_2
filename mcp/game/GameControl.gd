@@ -2,9 +2,9 @@ extends Node
 ## Opt-in testing bridge. Normal game launches leave it dormant.
 
 const TEST_SCENES := [
-	"res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn",
-	"res://levels/sandbox/test_room_puzzle_hub/test_room_puzzle_hub.tscn",
-	"res://levels/sandbox/test_commissary_blackout/test_commissary_blackout.tscn",
+	"res://levels/whitebox/1-1/1-1.tscn",
+	"res://levels/whitebox/1-2/1-2.tscn",
+	"res://levels/whitebox/1-3/1-3.tscn",
 	"res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
 	"res://levels/sandbox/test_observation/test_observation.tscn",
 	"res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn",

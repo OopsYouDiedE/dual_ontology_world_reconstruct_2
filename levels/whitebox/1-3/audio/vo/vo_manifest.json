@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "level_id": "test_commissary_blackout",
+  "persona": "Dry Sarcastic Narrator / 复盘嘲讽旁白",
+  "speaker": "旁白",
+  "speaker_zh": "旁白",
+  "voice_bus": "L3Voice",
+  "min_vo_gap_s": 5.5,
+  "audio_dir": "res://levels/whitebox/1-3/audio/vo/",
+  "lines": [
+    {
+      "id": "l3_01_arrival_blackout",
+      "filename": "vo_l3_01_arrival_blackout.ogg",
+      "priority": 1,
+      "en": "Welcome to the commissary: four rations required, one shelter door waiting to the west, and a power grid clearly drafted by an optimist. Do try to shop briskly, Detective.",
+      "zh": "欢迎来到配给库：四份配给缺一不可，西侧一扇庇护所大门静候光临，外加一套显然由乐天派设计的电网。采购的时候手脚麻利点吧，侦探。",
+      "notes": "P1 主线开场。从铁栅门降入 1-3 配给库并看见西侧庇护所与配给目标时触发。"
+    },
+    {
+      "id": "l3_02_tar_rising",
+      "filename": "vo_l3_02_tar_rising.ogg",
+      "priority": 2,
+      "en": "Black tar is welling up through the floor seams now, thick as ink and twice as persistent. Whatever the building is digesting down here, I doubt it has dietary restrictions.",
+      "zh": "黑焦油正从地板缝里咕嘟往上涌，浓得像墨汁，还比墨汁缠人一倍。不管这栋楼在底下消化什么，我猜它都不挑食。",
+      "notes": "P2 环境压迫预警。配给库焦油渗涌上涨时触发。"
+    },
+    {
+      "id": "l3_03_first_ration",
+      "filename": "vo_l3_03_first_ration.ogg",
+      "priority": 1,
+      "en": "One ration secured, three more scattered through the aisles. Nothing says distinguished nineteenth-century sleuthing quite like scavenging tinned supplies before the lights give out.",
+      "zh": "一份配给到手，还有三份散在货架过道里。没有什么比赶在停电前抢收罐头更能彰显体面的世纪末侦探风范了。",
+      "notes": "P1 主线推进。拾取第一份配给时触发。"
+    },
+    {
+      "id": "l3_04_deep_dark_flicker",
+      "filename": "vo_l3_04_deep_dark_flicker.ogg",
+      "priority": 1,
+      "en": "There go the overhead circuits, snapping off zone by zone like impatient ushers. If you linger in the dark now, Detective, the floor itself may decide to withdraw its support.",
+      "zh": "顶灯回路开始逐区啪嗒熄灭，活像不耐烦的剧场引座员。这会儿要是还赖在暗处，侦探，连脚下的地板都可能撤回对你的支持。",
+      "notes": "P1 主线高潮预警。集齐配给触发分区熄灯潮（Z4→Z3→Z2→Z1）频闪时触发。"
+    },
+    {
+      "id": "l3_05_shelter_dash",
+      "filename": "vo_l3_05_shelter_dash.ogg",
+      "priority": 1,
+      "en": "Pockets full, lights dying at your heels, and the shelter beacon glowing green to the west. Run, Detective—graceful dignity can wait until morning.",
+      "zh": "兜里塞满，灯光紧追在脚后跟后面熄灭，西侧庇护所的信标已经亮绿。跑吧，侦探——从容体面可以留到明天早上再说。",
+      "notes": "P1 主线冲刺督促。停电潮推进期间向西侧庇护所冲刺时触发。"
+    },
+    {
+      "id": "l3_06_latch_sealed",
+      "filename": "vo_l3_06_latch_sealed.ogg",
+      "priority": 1,
+      "en": "The north-wall latch slammed home, locking the blackness and the rising tar outside. Four rations, one stubborn lamp, and a whole night left to survive. Well played—for now.",
+      "zh": "北墙门闩哐当落位，把漆黑与上涨的焦油一并挡在门外。四份配给，一盏倔强的灯，还有一整夜要熬过去。干得漂亮——至少眼下如此。",
+      "notes": "P1 主线收束。退入庇护所并拉下北墙门闩通关过夜时触发。"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" uid="uid://dy26db6eqp3dv" path="res://levels/sandbox/test_global_tar_cycle/TestGlobalTarCycleLevel.gd" id="1_tar_level"]
+
+[node name="TestGlobalTarCycle" type="Node3D"]
+script = ExtResource("1_tar_level")

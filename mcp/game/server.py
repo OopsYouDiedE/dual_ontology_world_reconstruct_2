@@ -16,11 +16,14 @@ from mcp.server.fastmcp import FastMCP, Image
 import environment
 
 ROOT = environment.ROOT
-SCENE = "res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
+SCENE = "res://levels/whitebox/1-1/1-1.tscn"
 SCENES = {
+    "1-1": SCENE,
+    "1-2": "res://levels/whitebox/1-2/1-2.tscn",
+    "1-3": "res://levels/whitebox/1-3/1-3.tscn",
     "level1": SCENE,
-    "level2": "res://levels/sandbox/test_room_puzzle_hub/test_room_puzzle_hub.tscn",
-    "level3": "res://levels/sandbox/test_commissary_blackout/test_commissary_blackout.tscn",
+    "level2": "res://levels/whitebox/1-2/1-2.tscn",
+    "level3": "res://levels/whitebox/1-3/1-3.tscn",
     "controller_showcase": "res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
     "observation_testbed": "res://levels/sandbox/test_observation/test_observation.tscn",
     "quantum_rule_testbed": "res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn",
@@ -38,7 +41,7 @@ def pick_renderer(value=None):
     return renderer
 
 
-def readiness(scene_key="rogue"):
+def readiness(scene_key="1-1"):
     scene = SCENES[scene_key]
     project = (ROOT / "project.godot").read_text(encoding="utf-8-sig")
     match = re.search(r"(?ms)^\[autoload\][^\S\n]*\n(.*?)(?=^\[|\Z)", project)
@@ -54,7 +57,7 @@ def readiness(scene_key="rogue"):
 
 
 class Run:
-    def __init__(self, seed, *, scene_key="rogue", eval_review=False, eval_rehearse_warning=None, scene_args=(), renderer=None):
+    def __init__(self, seed, *, scene_key="1-1", eval_review=False, eval_rehearse_warning=None, scene_args=(), renderer=None):
         self.scene = SCENES[scene_key]
         self.renderer = pick_renderer(renderer)
         godot = Path(environment.resolve_godot()).resolve()
@@ -164,13 +167,14 @@ def game_server():
 
     @server.tool()
     def status() -> dict:
-        """Check whether the fixed Rogue Run scene and sole GameMcp autoload exist."""
+        """Check whether the default whitebox scene (1-1) and sole GameMcp autoload exist."""
         return readiness()
 
     @server.tool(structured_output=False)
     def on(seed: int = 1, screenshot: bool = True,
-           scene: Literal["rogue", "expedition", "observation_testbed", "room302_opening",
-                          "quantum_rule_testbed", "spin_rule_testbed"] = "rogue",
+           scene: Literal["1-1", "1-2", "1-3", "level1", "level2", "level3",
+                          "controller_showcase", "observation_testbed",
+                          "quantum_rule_testbed", "spin_rule_testbed"] = "1-1",
            eval_review: bool = False, renderer: Literal["forward_plus", "gl_compatibility"] = "forward_plus"):
         """Open the selected test scene in a real window (Forward+ by default) with an isolated user profile."""
         nonlocal run

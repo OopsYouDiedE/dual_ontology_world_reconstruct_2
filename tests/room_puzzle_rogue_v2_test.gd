@@ -250,7 +250,7 @@ func _test_5_solver_dag_and_speed() -> void:
 
 
 func _test_6_level2_scene_end_to_end() -> void:
-	var packed: PackedScene = load("res://levels/sandbox/test_room_puzzle_hub/test_room_puzzle_hub.tscn")
+	var packed: PackedScene = load("res://levels/whitebox/1-2/1-2.tscn")
 	if packed == null:
 		_check(false, "Test 6: Load baked test_room_puzzle_hub.tscn", "PackedScene failed to load")
 		return

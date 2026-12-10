@@ -1,7 +1,8 @@
 @tool
 extends RefCounted
 ## Safe runtime layout applier for Godot 4.7.2.
-## Uses anchor-based UI tree traversal (never reparents built-in docks, never writes editor_layout.cfg).
+## Uses anchor-based UI tree traversal on DockHSplitMain (multi-split SplitContainer)
+## without reparenting built-in docks or touching editor_layout.cfg.
 ## Supports snapshot/restore and crash-safe dirty-state backup in user://.
 
 const BACKUP_PATH := "user://editor_layout_manager_backup.cfg"
@@ -11,30 +12,48 @@ var _manual_override := false
 var _connected_splits: Array[SplitContainer] = []
 
 
-func find_main_hsplits() -> Dictionary:
-	var out := {"left": null, "right": null, "right_pane": null, "left_pane": null}
+func find_dock_hsplit_main() -> Dictionary:
+	var out := {
+		"hmain": null,
+		"vis_children": [],
+		"center_idx": -1,
+		"left_pane": null,
+		"right_inner_pane": null,
+		"right_outer_pane": null,
+	}
 	var main_screen := EditorInterface.get_editor_main_screen()
 	if not is_instance_valid(main_screen):
 		return out
-	var main_rect := main_screen.get_global_rect()
-	var main_cx := main_rect.position.x + main_rect.size.x * 0.5
 
 	var cur: Node = main_screen.get_parent()
+	var hmain: SplitContainer = null
 	while is_instance_valid(cur):
-		if cur is HSplitContainer and cur.get_child_count() >= 2:
-			var hs := cur as HSplitContainer
-			var c0 := hs.get_child(0) as Control
-			var c1 := hs.get_child(1) as Control
-			if is_instance_valid(c0) and is_instance_valid(c1):
-				var c0_has_main := (c0 == main_screen or c0.is_ancestor_of(main_screen))
-				var c1_has_main := (c1 == main_screen or c1.is_ancestor_of(main_screen))
-				if c0_has_main and not c1_has_main and c1.visible and out["right"] == null:
-					out["right"] = hs
-					out["right_pane"] = c1
-				elif c1_has_main and not c0_has_main and c0.visible and out["left"] == null:
-					out["left"] = hs
-					out["left_pane"] = c0
+		if cur is SplitContainer and not (cur as SplitContainer).vertical:
+			hmain = cur as SplitContainer
+			if cur.name == "DockHSplitMain":
+				break
 		cur = cur.get_parent()
+	if not is_instance_valid(hmain):
+		return out
+
+	var vis: Array[Control] = []
+	var center_idx := -1
+	for ch in hmain.get_children():
+		if ch is Control and (ch as Control).visible:
+			var ctrl := ch as Control
+			if ctrl == main_screen or ctrl.is_ancestor_of(main_screen):
+				center_idx = vis.size()
+			vis.append(ctrl)
+
+	out["hmain"] = hmain
+	out["vis_children"] = vis
+	out["center_idx"] = center_idx
+	if center_idx > 0:
+		out["left_pane"] = vis[center_idx - 1]
+	if center_idx >= 0 and center_idx + 1 < vis.size():
+		out["right_inner_pane"] = vis[center_idx + 1]
+	if center_idx >= 0 and center_idx + 2 < vis.size():
+		out["right_outer_pane"] = vis[center_idx + 2]
 	return out
 
 
@@ -64,17 +83,19 @@ func _find_by_class(node: Node, target_cls: String) -> Node:
 
 
 func capture_snapshot() -> void:
-	var splits := find_main_hsplits()
+	var info := find_dock_hsplit_main()
+	var hmain := info["hmain"] as SplitContainer
 	var dbg := find_debugger_dock()
+	var offsets := PackedInt32Array()
+	if is_instance_valid(hmain):
+		offsets = PackedInt32Array(hmain.get("split_offsets"))
 	_snapshot = {
-		"left_offset": (splits["left"] as SplitContainer).split_offset if is_instance_valid(splits["left"]) else 0,
-		"right_offset": (splits["right"] as SplitContainer).split_offset if is_instance_valid(splits["right"]) else 0,
+		"split_offsets": offsets,
 		"debugger_was_visible": dbg.visible if is_instance_valid(dbg) else false,
 	}
 	var cfg := ConfigFile.new()
 	cfg.set_value("backup", "dirty", true)
-	cfg.set_value("backup", "left_offset", _snapshot["left_offset"])
-	cfg.set_value("backup", "right_offset", _snapshot["right_offset"])
+	cfg.set_value("backup", "split_offsets", offsets)
 	cfg.save(BACKUP_PATH)
 
 
@@ -85,11 +106,12 @@ func has_snapshot() -> bool:
 func restore_snapshot() -> void:
 	if _snapshot.is_empty():
 		return
-	var splits := find_main_hsplits()
-	if is_instance_valid(splits["left"]):
-		(splits["left"] as SplitContainer).split_offset = int(_snapshot.get("left_offset", 0))
-	if is_instance_valid(splits["right"]):
-		(splits["right"] as SplitContainer).split_offset = int(_snapshot.get("right_offset", 0))
+	var info := find_dock_hsplit_main()
+	var hmain := info["hmain"] as SplitContainer
+	if is_instance_valid(hmain) and _snapshot.has("split_offsets"):
+		var saved: PackedInt32Array = _snapshot["split_offsets"]
+		if saved.size() > 0:
+			hmain.set("split_offsets", saved)
 	var dbg := find_debugger_dock()
 	if is_instance_valid(dbg) and not bool(_snapshot.get("debugger_was_visible", false)):
 		if dbg.has_method("close"):
@@ -123,27 +145,37 @@ func apply_mode(spec: Dictionary, force := false) -> void:
 			if dbg.has_method("close"):
 				dbg.call("close")
 
-	# 2. Adjust HSplitContainers incrementally based on actual rendered pane widths
-	var splits := find_main_hsplits()
+	# 2. Adjust DockHSplitMain.split_offsets directly
+	var info := find_dock_hsplit_main()
+	var hmain := info["hmain"] as SplitContainer
+	var center_idx: int = info["center_idx"]
+	if not is_instance_valid(hmain) or center_idx < 0:
+		return
+
+	var offsets := PackedInt32Array(hmain.get("split_offsets"))
+	if offsets.is_empty():
+		return
+
 	var scale := EditorInterface.get_editor_scale()
-	var target_right_w := clampf(base_w * float(spec.get("right_ratio", 0.2)), 280.0 * scale, base_w * 0.56)
 	var target_left_w := clampf(float(spec.get("left_w", 264.0)) * scale, 0.0, base_w * 0.25)
+	var target_right_w := clampf(base_w * float(spec.get("right_ratio", 0.2)), 280.0 * scale, base_w * 0.56)
+	var target_insp_w := float(spec.get("inspector_w", 0.0)) * scale
 
-	if is_instance_valid(splits["right"]) and is_instance_valid(splits["right_pane"]):
-		var rhs := splits["right"] as HSplitContainer
-		var rpane := splits["right_pane"] as Control
-		var cur_rw := rpane.size.x
-		if cur_rw > 10.0:
-			rhs.split_offset -= int(target_right_w - cur_rw)
-		_watch_manual_drag(rhs)
+	# Left column split (immediately left of center)
+	if center_idx > 0 and (center_idx - 1) < offsets.size() and target_left_w > 10.0:
+		offsets[center_idx - 1] = int(round(target_left_w))
 
-	if is_instance_valid(splits["left"]) and is_instance_valid(splits["left_pane"]):
-		var lhs := splits["left"] as HSplitContainer
-		var lpane := splits["left_pane"] as Control
-		var cur_lw := lpane.size.x
-		if cur_lw > 10.0 and target_left_w > 10.0:
-			lhs.split_offset += int(target_left_w - cur_lw)
-		_watch_manual_drag(lhs)
+	# Total right column split (immediately right of center -> negative offset from right)
+	if center_idx < offsets.size():
+		offsets[center_idx] = -int(round(target_right_w))
+
+	# Outer-right Inspector split when dual right columns are visible (2K wide profile)
+	if (center_idx + 1) < offsets.size() and target_insp_w > 100.0:
+		var clamped_insp := clampf(target_insp_w, 260.0 * scale, target_right_w - 280.0 * scale)
+		offsets[center_idx + 1] = -int(round(clamped_insp))
+
+	hmain.set("split_offsets", offsets)
+	_watch_manual_drag(hmain)
 
 
 func reset_manual_override() -> void:

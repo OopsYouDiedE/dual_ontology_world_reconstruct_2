@@ -60,6 +60,18 @@ class PieceThumb extends Control:
 class GridCanvas extends Control:
 	var dock_ref: Node
 	var hover_cell := Vector2i(-1, -1)
+	var drag_preview_cells: Array[Vector2i] = []
+	var drag_preview_edges: Array[String] = []
+	var drag_preview_rot := 0
+	var drag_preview_active := false
+
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_DRAG_END:
+			if drag_preview_active:
+				drag_preview_active = false
+				drag_preview_cells.clear()
+				drag_preview_edges.clear()
+				queue_redraw()
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -125,12 +137,31 @@ class GridCanvas extends Control:
 		var rot := int(data.get("rot", 0))
 		if kind == "poly_piece":
 			var p: PieceScript = dock_ref.board.get_piece(str(data["piece_id"]))
+			if is_instance_valid(p):
+				drag_preview_active = true
+				drag_preview_cells = p.cells
+				drag_preview_edges = p.open_edges
+				drag_preview_rot = rot
+				queue_redraw()
 			return dock_ref.board.can_place_piece(p, c, rot)
 		var cells_arr: Array[Vector2i] = dock_ref.extract_prefab_cells(data)
+		var edges_arr: Array[String] = []
+		for e in data.get("open_edges", []):
+			edges_arr.append(str(e))
+		drag_preview_active = true
+		drag_preview_cells = cells_arr
+		drag_preview_edges = edges_arr
+		drag_preview_rot = rot
+		queue_redraw()
 		return dock_ref.board.can_place_cells(cells_arr, c, rot)
 
 	func _drop_data(at_position: Vector2, data: Variant) -> void:
-		if not _can_drop_data(at_position, data):
+		var ok := _can_drop_data(at_position, data)
+		drag_preview_active = false
+		drag_preview_cells.clear()
+		drag_preview_edges.clear()
+		queue_redraw()
+		if not ok:
 			return
 		var c := _pos_to_cell(at_position)
 		if str(data.get("kind", "")) == "prefab_room":
@@ -227,7 +258,21 @@ class GridCanvas extends Control:
 			var cen := _centroid(wcells, o, cp)
 			draw_string(font, cen + Vector2(-16, 4), p.piece_id, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
 
-		# 3. Hover ghost preview when holding a piece on cursor
+		# 3a. Live drag-and-drop ghost preview (from 资产库 prefab_room or piece list)
+		if drag_preview_active and not drag_preview_cells.is_empty() and hover_cell.x >= 0:
+			var ev := b.evaluate_doorway_links(drag_preview_cells, drag_preview_edges, hover_cell, drag_preview_rot)
+			var ok_fp := bool(ev.get("valid_footprint", false))
+			var conn := int(ev.get("connected_edges", 0)) > 0
+			var dgc := Color("22c55e", 0.52) if (ok_fp and conn) else (Color("f59e0b", 0.52) if ok_fp else Color("ef4444", 0.55))
+			var dgec := Color("86efac") if (ok_fp and conn) else (Color("fde047") if ok_fp else Color("fca5a5"))
+			for lc in drag_preview_cells:
+				var wc := hover_cell + PieceScript.rotate_cell(lc, drag_preview_rot)
+				if b.is_in_bounds(wc):
+					var r := Rect2(o.x + float(wc.x) * cp + 1.5, o.y + float(wc.y) * cp + 1.5, cp - 3.0, cp - 3.0)
+					draw_rect(r, dgc, true)
+					draw_rect(r, dgec, false, 2.0)
+
+		# 3b. Hover ghost preview when holding a piece on cursor
 		var held_id: String = dock_ref.held_piece_id
 		if held_id != "" and hover_cell.x >= 0:
 			var hp: PieceScript = b.get_piece(held_id)
@@ -485,7 +530,7 @@ func _build_ui() -> void:
 	canvas_frame.add_child(_canvas)
 
 	var tip := Label.new()
-	tip.text = "蓝边=HB限定出口(东/南) · 左键落盘/拿起 · 右键旋转 · 3D视口可直接编辑子房间"
+	tip.text = "蓝边=HB限定出口 · 可从「资产库」直接拖房间到棋盘 · 左键落盘 · 右键/R旋转"
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tip.add_theme_color_override("font_color", Color("94a3b8"))
 	tip.add_theme_font_size_override("font_size", _px(10))

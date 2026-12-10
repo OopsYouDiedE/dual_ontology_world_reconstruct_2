@@ -47,6 +47,10 @@ func _enter_tree() -> void:
 	add_control_to_container(CONTAINER_TOOLBAR, _menu_btn)
 	_rebuild_menu.call_deferred()
 	add_tool_menu_item("自动窗口布局：恢复常规编辑", func(): apply_work_mode("normal", true))
+	_apply_initial_profile.call_deferred()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--layout-verify="):
+			_run_layout_verify.call_deferred(arg.get_slice("=", 1))
 
 
 func _exit_tree() -> void:
@@ -178,3 +182,50 @@ func _update_btn_label() -> void:
 	var prof_short := "2K" if prof == "wide_2k" else "1080p"
 	var spec := Presets.get_mode_spec(prof, _active_mode)
 	_menu_btn.text = "布局: %s·%s" % [prof_short, str(spec.get("label", "常规"))]
+
+
+func _apply_initial_profile() -> void:
+	for _i in 20:
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+	if get_effective_profile() == "wide_2k":
+		apply_work_mode("normal", false)
+
+
+func _run_layout_verify(out_path: String) -> void:
+	var ei := EditorInterface
+	for _i in 10:
+		await get_tree().process_frame
+	var scene_path := "res://levels/sandbox/test_room_puzzle_hub/test_room_puzzle_hub.tscn"
+	if not is_instance_valid(ei.get_edited_scene_root()) or ei.get_edited_scene_root().name != "RoomPuzzleHubTestbed":
+		ei.open_scene_from_path(scene_path)
+	for _i in 20:
+		await get_tree().process_frame
+		if is_instance_valid(ei.get_edited_scene_root()) and ei.get_edited_scene_root().name == "RoomPuzzleHubTestbed":
+			break
+	for _i in 8:
+		await get_tree().process_frame
+	var root := ei.get_edited_scene_root()
+	if is_instance_valid(root):
+		var board := root.find_child("RoomPuzzleBoard", true, false)
+		if is_instance_valid(board):
+			ei.get_selection().clear()
+			ei.get_selection().add_node(board)
+			ei.edit_node(board)
+	apply_work_mode("normal", true)
+	for _i in 12:
+		await get_tree().process_frame
+	var info := _applier.find_dock_hsplit_main()
+	var lw: float = (info["left_pane"] as Control).size.x if is_instance_valid(info.get("left_pane")) else 0.0
+	var riw: float = (info["right_inner_pane"] as Control).size.x if is_instance_valid(info.get("right_inner_pane")) else 0.0
+	var row: float = (info["right_outer_pane"] as Control).size.x if is_instance_valid(info.get("right_outer_pane")) else 0.0
+	var main_w: float = ei.get_editor_main_screen().size.x
+	var hmain := info["hmain"] as SplitContainer
+	var offs: PackedInt32Array = PackedInt32Array(hmain.get("split_offsets")) if is_instance_valid(hmain) else PackedInt32Array()
+	print("LAYOUT_VERIFY profile=%s left=%.0f main=%.0f right_inner=%.0f inspector_outer=%.0f offsets=%s" % [
+		get_effective_profile(), lw, main_w, riw, row, str(offs)
+	])
+	var img := ei.get_base_control().get_viewport().get_texture().get_image()
+	img.save_png(out_path)
+	get_tree().quit()

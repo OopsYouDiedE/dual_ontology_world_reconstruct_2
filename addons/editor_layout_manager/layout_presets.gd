@@ -12,14 +12,16 @@ const PROFILES := {
 		"modes": {
 			"normal": {
 				"label": "常规编辑",
-				"left_w": 300.0,
-				"right_ratio": 0.295, # ~755px total (inner 400 + outer 355)
+				"left_w": 280.0,
+				"right_ratio": 0.34, # ~870px total (inner ~435 tools + outer ~435 Inspector)
+				"inspector_w": 435.0,
 				"debugger_open": false,
 			},
 			"prefab": {
 				"label": "预制体摆盘",
 				"left_w": 240.0,
-				"right_ratio": 0.33, # ~845px for 3D asset grid + puzzle board + inspector
+				"right_ratio": 0.36, # ~920px total (inner ~500 asset grid + puzzle, outer ~420 Inspector)
+				"inspector_w": 420.0,
 				"debugger_open": false,
 			},
 			"debug": {
@@ -31,7 +33,8 @@ const PROFILES := {
 			"story": {
 				"label": "剧情/关卡检查",
 				"left_w": 260.0,
-				"right_ratio": 0.26,
+				"right_ratio": 0.34,
+				"inspector_w": 420.0,
 				"debugger_open": false,
 			},
 		},

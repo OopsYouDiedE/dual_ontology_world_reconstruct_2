@@ -13,6 +13,13 @@ const NARRATOR_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeN
 const JUICE_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeJuiceAudioController.gd"
 const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
 const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
+const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
+
+const WORK_LIGHT_OFF := 0
+const WORK_LIGHT_WALL := 1
+const WORK_LIGHT_BRIDGE := 2
+const WORK_LIGHT_TARGET_WALL := Vector3(-8.16, 1.45, 0.0)
+const WORK_LIGHT_TARGET_BRIDGE := Vector3(-9.80, 0.25, 0.0)
 
 enum Phase {
 	INTRO_AUTO,
@@ -68,6 +75,8 @@ var corridor_switch_interactable: Node
 var corridor_switch_toggle: MeshInstance3D
 var corridor_switch_indicator: MeshInstance3D
 var work_light_anchor: Node3D
+var work_light_head: Node3D
+var work_light_interactable: Node
 var work_light_spot: SpotLight3D
 var work_light_beam: Node3D
 var work_light_beam_core: Node3D
@@ -104,6 +113,8 @@ var _work_spot_base_energy := 1.8
 var _work_spot_base_range := 9.5
 var _work_beam_base_scale := Vector3.ONE
 var _work_beam_core_base_scale := Vector3.ONE
+var _work_beam_base_pos := Vector3.ZERO
+var _work_beam_core_base_pos := Vector3.ZERO
 var _vent_spill_base_energy := 0.65
 var _exit_leaf_base_xf := Transform3D.IDENTITY
 var _exit_leaf_hinge_world := Vector3.ZERO
@@ -120,6 +131,9 @@ var _clutter_cleared := false
 var _clutter_push_delay := 0.0
 var _clutter_slide_t := 0.0
 var _clutter_slide_done := false
+var _work_light_mode: int = WORK_LIGHT_WALL
+var _work_light_target_basis: Basis = Basis.IDENTITY
+var _work_light_has_target_basis := false
 var _work_light_unblocked := false
 var _debris_present := true
 var _bridge_present := true
@@ -335,9 +349,29 @@ func _setup() -> void:
 
 	# P2 WorkLightAnchor & P0 ExitDoor nodes (all looked up safely via find_child)
 	work_light_anchor = _find_node("WorkLightAnchor") as Node3D
+	work_light_head = _find_node("WorkLightHead") as Node3D
 	work_light_spot = _find_node("WorkLightSpot") as SpotLight3D
 	work_light_beam = _find_node("WorkLightBeam") as Node3D
 	work_light_beam_core = _find_node("WorkLightBeamCore") as Node3D
+	if is_instance_valid(work_light_anchor):
+		work_light_interactable = work_light_anchor.find_child("Interactable", true, false)
+		if not is_instance_valid(work_light_interactable):
+			var wl_inter := ACADEMY_INTERACTABLE_SCRIPT.new()
+			wl_inter.name = "Interactable"
+			wl_inter.position = Vector3(-6.43, 1.15, -1.42)
+			wl_inter.set("interactable_id", "aim_work_light")
+			wl_inter.set("title_zh", "施工工作灯")
+			wl_inter.set("title_en", "Work Light")
+			wl_inter.set("verb_zh", "调整灯光朝向")
+			wl_inter.set("verb_en", "Aim Work Light")
+			wl_inter.set("action_id", "aim_work_light")
+			wl_inter.set("anchor_offset", Vector3(0.0, 0.15, 0.12))
+			wl_inter.set("dist_selected", 1.5)
+			wl_inter.set("dist_activatable", 2.2)
+			wl_inter.set("dist_potential", 3.5)
+			wl_inter.set("enabled", false)
+			work_light_anchor.add_child(wl_inter)
+			work_light_interactable = wl_inter
 	exit_door_hinge = _find_node("ExitDoor_Hinge") as Node3D
 	exit_door_leaf = _find_node("ExitDoor_Leaf", "SuspendedCorridor/ExitDoor_Leaf") as Node3D
 	if is_instance_valid(exit_door_leaf):
@@ -378,8 +412,10 @@ func _setup() -> void:
 		_work_spot_base_range = work_light_spot.spot_range
 	if is_instance_valid(work_light_beam):
 		_work_beam_base_scale = work_light_beam.scale
+		_work_beam_base_pos = work_light_beam.position
 	if is_instance_valid(work_light_beam_core):
 		_work_beam_core_base_scale = work_light_beam_core.scale
+		_work_beam_core_base_pos = work_light_beam_core.position
 	if is_instance_valid(corridor_vent_spill):
 		_vent_spill_base_energy = corridor_vent_spill.light_energy
 
@@ -536,6 +572,7 @@ func _reset_common_state() -> void:
 	_clutter_push_delay = 0.0
 	_clutter_slide_t = 0.0
 	_clutter_slide_done = false
+	_work_light_mode = WORK_LIGHT_WALL
 	_work_light_unblocked = false
 	_debris_present = true
 	_bridge_present = true
@@ -581,6 +618,8 @@ func _reset_common_state() -> void:
 		movable_clutter_interactable.set("enabled", false)
 	if is_instance_valid(corridor_switch_interactable):
 		corridor_switch_interactable.set("enabled", false)
+	if is_instance_valid(work_light_interactable):
+		work_light_interactable.set("enabled", false)
 	if is_instance_valid(exit_door_interactable):
 		exit_door_interactable.set("enabled", false)
 
@@ -588,6 +627,7 @@ func _reset_common_state() -> void:
 	# P2 initial state: HeavyDebrisWall AND UncertainAbyssBridge are BOTH present!
 	_set_subtree_enabled(heavy_debris_wall, true)
 	_set_subtree_enabled(uncertain_bridge, true)
+	_sync_work_light_aim(true)
 	_update_work_light_visuals()
 
 
@@ -630,6 +670,7 @@ func _reset_to_post_wake() -> void:
 		player.spawn_at(Vector3(-1.35, 0.02, 1.25), deg_to_rad(-90.0))
 	_set_player_control_and_prompts(true)
 	_begin_wake_immersion()
+	_narrate(&"wake_reveal", 0.0)
 	if is_instance_valid(world_env) and is_instance_valid(player):
 		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, 0.0)
 
@@ -744,6 +785,9 @@ func _physics_process(delta: float) -> void:
 	_step_t += delta
 	match _intro_step:
 		IntroStep.WALK_TO_DOOR:
+			if not _sleep_intro_triggered and _step_t >= 0.35:
+				_sleep_intro_triggered = true
+				_narrate(&"sleep_intro", 0.0)
 			if _steer_ai_toward(Vector3(3.72, 0.02, 0.0)):
 				_intro_step = IntroStep.OPEN_DOOR
 				_step_t = 0.0
@@ -776,7 +820,7 @@ func _physics_process(delta: float) -> void:
 				_set_player_control_and_prompts(true)
 				if not _sleep_intro_triggered:
 					_sleep_intro_triggered = true
-					_narrate(&"sleep_intro", 0.7)
+					_narrate(&"sleep_intro", 0.0)
 
 
 func _get_player_look_forward_xz() -> Vector3:
@@ -810,26 +854,85 @@ func _phase_name_for_juice() -> String:
 			return "INTRO_AUTO"
 
 
+func _sync_work_light_aim(immediate: bool = false) -> void:
+	if not is_instance_valid(work_light_head):
+		return
+	if _work_light_mode == WORK_LIGHT_OFF:
+		return
+	var target := WORK_LIGHT_TARGET_WALL if _work_light_mode == WORK_LIGHT_WALL else WORK_LIGHT_TARGET_BRIDGE
+	var aim_dir := target - work_light_head.global_position
+	if aim_dir.length_squared() <= 0.0001:
+		return
+	_work_light_target_basis = Basis.looking_at(aim_dir.normalized(), Vector3.UP)
+	_work_light_has_target_basis = true
+	if immediate:
+		work_light_head.global_basis = _work_light_target_basis
+
+
+func _update_work_light_aim(delta: float) -> void:
+	if not _work_light_has_target_basis or not is_instance_valid(work_light_head):
+		return
+	var cur_q := work_light_head.global_basis.get_rotation_quaternion().normalized()
+	var tgt_q := _work_light_target_basis.get_rotation_quaternion().normalized()
+	if cur_q.angle_to(tgt_q) > 0.002:
+		var next_q := cur_q.slerp(tgt_q, minf(1.0, delta * 9.5))
+		work_light_head.global_basis = Basis(next_q)
+	else:
+		work_light_head.global_basis = _work_light_target_basis
+
+
+func _apply_work_beam_length(beam_node: Node3D, base_scale: Vector3, base_pos: Vector3, len_frac: float, width_frac: float) -> void:
+	if not is_instance_valid(beam_node):
+		return
+	beam_node.scale = Vector3(base_scale.x * width_frac, base_scale.y * len_frac, base_scale.z * width_frac)
+	var anchor_z := -0.11
+	beam_node.position = Vector3(base_pos.x, base_pos.y, anchor_z + (base_pos.z - anchor_z) * len_frac)
+
+
 func _update_work_light_visuals() -> void:
+	if _work_light_mode == WORK_LIGHT_OFF:
+		if is_instance_valid(work_light_spot):
+			work_light_spot.visible = false
+		if is_instance_valid(work_light_beam):
+			work_light_beam.visible = false
+		if is_instance_valid(work_light_beam_core):
+			work_light_beam_core.visible = false
+		return
+
+	var aiming_wall := (_work_light_mode == WORK_LIGHT_WALL)
+	var bridge_clear := (_work_light_mode == WORK_LIGHT_BRIDGE and _work_light_unblocked)
+
 	if is_instance_valid(work_light_spot):
 		work_light_spot.visible = true
-		if _work_light_unblocked:
+		if aiming_wall:
+			work_light_spot.light_energy = _work_spot_base_energy
+			work_light_spot.spot_range = minf(_work_spot_base_range, 3.6)
+		elif bridge_clear:
 			work_light_spot.light_energy = _work_spot_base_energy
 			work_light_spot.spot_range = _work_spot_base_range
 		else:
-			# Dim truncated beam stopped against MovableClutter (does not reach bridge)
+			# Aimed at bridge but truncated by MovableClutter (does not reach bridge)
 			work_light_spot.light_energy = _work_spot_base_energy * 0.22
 			work_light_spot.spot_range = minf(_work_spot_base_range, 1.85)
+
 	if is_instance_valid(work_light_beam):
 		work_light_beam.visible = true
-		work_light_beam.scale = _work_beam_base_scale if _work_light_unblocked else Vector3(
-			_work_beam_base_scale.x * 0.65,
-			_work_beam_base_scale.y * 0.65,
-			_work_beam_base_scale.z * 0.22
-		)
+		if aiming_wall:
+			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, 0.56, 0.80)
+		elif bridge_clear:
+			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, 1.0, 1.0)
+		else:
+			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, 0.26, 0.65)
+
 	if is_instance_valid(work_light_beam_core):
-		work_light_beam_core.visible = _work_light_unblocked
-		work_light_beam_core.scale = _work_beam_core_base_scale
+		if aiming_wall:
+			work_light_beam_core.visible = true
+			_apply_work_beam_length(work_light_beam_core, _work_beam_core_base_scale, _work_beam_core_base_pos, 0.56, 0.90)
+		elif bridge_clear:
+			work_light_beam_core.visible = true
+			_apply_work_beam_length(work_light_beam_core, _work_beam_core_base_scale, _work_beam_core_base_pos, 1.0, 1.0)
+		else:
+			work_light_beam_core.visible = false
 
 
 func _update_wake_fov_and_breath(delta: float) -> void:
@@ -924,6 +1027,7 @@ func _process(delta: float) -> void:
 	_update_corridor_surge_flicker(delta)
 	_update_abyss_respawn(delta)
 	_update_exit_door_swing(delta)
+	_update_work_light_aim(delta)
 
 	# Continuous adaptive audio & vertigo/dark-shift juice
 	if is_instance_valid(_juice) and _juice.has_method("update_continuous"):
@@ -1067,6 +1171,7 @@ func _process(delta: float) -> void:
 				_stop_dark_rumble(0.25)
 				_phase = Phase.POST_WAKE
 				_set_player_control_and_prompts(true)
+				_narrate(&"wake_reveal", 0.0)
 		Phase.POST_WAKE:
 			# P2 narrator beat: lingering in dark bedroom without turning on main light
 			if not _main_light_on and not _bedroom_dark_probe_fired:
@@ -1096,6 +1201,9 @@ func _process(delta: float) -> void:
 				# P2: Corridor switch is available immediately so player can experience Beat 1 (unanchored flip)!
 				if is_instance_valid(corridor_switch_interactable):
 					corridor_switch_interactable.set("enabled", true)
+				if is_instance_valid(work_light_interactable):
+					work_light_interactable.set("enabled", true)
+				_narrate(&"vent_exit", 0.0)
 				_update_exit_interactable()
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
@@ -1113,8 +1221,7 @@ func _process(delta: float) -> void:
 							corridor_vent_spill.visible = false
 						_teal_surge_t = 0.18
 						_trigger_juice_beat(&"vent_backseal")
-						_narrator_call("notify_sfx_silence_window", [1.0])
-						_narrate(&"vent_exit", 1.2)
+						_narrate(&"vent_exit", 0.0)
 
 				# Narrator trigger: turning back and staring at sealed vent wall for 0.8s
 				if _corridor_vent_sealed and not _backseal_stare_fired:
@@ -1174,16 +1281,21 @@ func _process(delta: float) -> void:
 
 
 func _apply_corridor_darkness_inversion() -> void:
-	if _work_light_unblocked:
-		# Bridge is anchored by WorkLightSpot warm beam; only shadowed HeavyDebrisWall flips!
+	if _work_light_mode == WORK_LIGHT_WALL:
+		# Mode 1 (WALL): Warm light anchors HeavyDebrisWall (stays fixed), while unlit UncertainAbyssBridge flips!
+		_bridge_present = not _bridge_present
+		if _debris_present:
+			_show_subtitle("work_light_wall_anchored", "暖光正死死照着废墟墙呢，它当然纹丝不动。", "旁白")
+	elif _work_light_mode == WORK_LIGHT_BRIDGE and _clutter_cleared:
+		# Mode 2 (BRIDGE) + clutter cleared: Warm light passes through peek slit and anchors UncertainAbyssBridge!
 		if not _bridge_present:
-			# Softlock-safe recovery if player cleared crate after Beat 1 unanchored vanish
+			# Softlock-safe recovery if bridge was previously vanished
 			_bridge_present = true
 			_debris_present = false
 		else:
 			_debris_present = not _debris_present
 	else:
-		# Unanchored: HeavyDebrisWall & UncertainAbyssBridge flip in sync!
+		# Mode 0 (OFF) or Mode 2 (BRIDGE) while blocked by clutter: no local light anchor -> both flip in sync!
 		_debris_present = not _debris_present
 		_bridge_present = not _bridge_present
 
@@ -1240,6 +1352,30 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 						player.trigger_controller_action(&"interact")
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
+		"aim_work_light":
+			if _phase == Phase.IN_CORRIDOR:
+				match _work_light_mode:
+					WORK_LIGHT_WALL:
+						_work_light_mode = WORK_LIGHT_BRIDGE
+					WORK_LIGHT_BRIDGE:
+						_work_light_mode = WORK_LIGHT_OFF
+					_:
+						_work_light_mode = WORK_LIGHT_WALL
+				var wl_pos := work_light_head.global_position if is_instance_valid(work_light_head) else Vector3(-6.44, 1.92, -1.32)
+				_play_3d_sfx("sfx_switch_on" if _work_light_mode != WORK_LIGHT_OFF else "sfx_switch_off", wl_pos, -4.0, 1.28 if _work_light_mode != WORK_LIGHT_OFF else 0.92)
+				_sync_work_light_aim(false)
+				_update_work_light_visuals()
+				match _work_light_mode:
+					WORK_LIGHT_BRIDGE:
+						_show_subtitle("work_light_aim", "工作灯：已对准深渊桥方向")
+					WORK_LIGHT_OFF:
+						_show_subtitle("work_light_aim", "工作灯：已关闭")
+					_:
+						_show_subtitle("work_light_aim", "工作灯：已对准废墟墙")
+				if is_instance_valid(player):
+					player.trigger_controller_action(&"interact")
+				if is_instance_valid(runtime):
+					runtime.refresh_interactions()
 		"toggle_corridor_light":
 			if _phase == Phase.IN_CORRIDOR:
 				_narrator_call("notify_switch_flipped")
@@ -1294,8 +1430,7 @@ func _set_main_light(on: bool, play_sfx: bool = true) -> void:
 		_wake_reveal_played = true
 		_wake_sting_timer = 0.16
 		_trigger_juice_beat(&"wake_reveal")
-		_narrator_call("notify_sfx_silence_window", [0.8])
-		_narrate(&"wake_reveal", 0.9)
+		_narrate(&"wake_reveal", 0.0)
 	if is_instance_valid(main_light):
 		if play_sfx and is_instance_valid(_juice) and _juice.has_method("flicker_light"):
 			_juice.call("flicker_light", main_light, _main_light_base_energy, on, false)

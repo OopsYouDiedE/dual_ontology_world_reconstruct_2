@@ -32,7 +32,7 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 		WhiteboxRender.get_material("door")
 	)
 
-	# 1. Hallway Compression (x in [3.24, 7.60], ceiling height compressed to 2.65m)
+	# 1. Hallway Compression (x in [3.24, 7.60], wall ribs + shallow flush ceiling trim)
 	_build_hallway_compression(root, arch_grp, helpers)
 
 	# 2. Night Window Well Deep Props & Diagonal Moonlight Spot
@@ -61,13 +61,13 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: Dictionary) -> Node3D:
 	var comp := _make_node3d(root, arch_grp, "HallwayCompression")
 	var dark_rib_mat := _make_matte_mat(helpers, Color(0.32, 0.34, 0.38), 0.86)
-	var dark_beam_mat := _make_matte_mat(helpers, Color(0.28, 0.30, 0.34), 0.90)
+	var ceiling_trim_mat := _make_matte_mat(helpers, Color(0.68, 0.68, 0.70), 0.82)
 
 	# Two wall-hugging arch rib pairs at x = 4.25 and x = 5.85.
 	# North/South inner wall faces are at z = -1.80 / +1.80; leave 0.005m gap
 	# to prevent same-normal coplanar overlap, protrude 0.24m into corridor.
-	# Lowered dark soffit beams compress visual headroom from 3.80m to 2.65m
-	# without obstructing the z=0 intro path or HallwayCliffLight (x=5.40).
+	# Shallow 0.12m flush light-grey ceiling trim strips (y in [3.66, 3.78], 0.02m below
+	# Ceil_Hallway y=3.80) cap the side ribs cleanly without creating a black overhead band.
 	for idx in range(2):
 		var rx := 4.25 if idx == 0 else 5.85
 		var tag := "A" if idx == 0 else "B"
@@ -78,7 +78,7 @@ static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: 
 			comp,
 			"HallRib_%s_North" % tag,
 			Vector3(rx - 0.11, 0.00, -1.795),
-			Vector3(rx + 0.11, 3.05, -1.555),
+			Vector3(rx + 0.11, 3.66, -1.555),
 			dark_rib_mat,
 			true
 		)
@@ -88,7 +88,7 @@ static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: 
 			comp,
 			"HallRib_%s_South" % tag,
 			Vector3(rx - 0.11, 0.00, 1.555),
-			Vector3(rx + 0.11, 3.05, 1.795),
+			Vector3(rx + 0.11, 3.66, 1.795),
 			dark_rib_mat,
 			true
 		)
@@ -97,11 +97,13 @@ static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: 
 			helpers,
 			comp,
 			"HallSoffitBeam_%s" % tag,
-			Vector3(rx - 0.13, 3.05, -1.795),
-			Vector3(rx + 0.13, 3.795, 1.795),
-			dark_beam_mat,
+			Vector3(rx - 0.13, 3.66, -1.795),
+			Vector3(rx + 0.13, 3.78, 1.795),
+			ceiling_trim_mat,
 			false
 		)
+		if beam is GeometryInstance3D:
+			(beam as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for n in [col_n, col_s, beam]:
 			n.set_meta("whitebox_preserve", true)
 

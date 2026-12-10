@@ -7,11 +7,14 @@ extends RefCounted
 ## Strictly adheres to zero same-normal coplanar overlap and `whitebox_preserve = true`.
 
 const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
+const InteractableScript := preload("res://framework/interaction/AcademyInteractable.gd")
 
 const PEEK_SLIT_CENTER := Vector3(-8.16, 1.50, 0.0)
+const WALL_TARGET := Vector3(-8.16, 1.45, 0.0)
 const BRIDGE_MIDPOINT := Vector3(-9.80, 0.25, 0.0)
 const WORK_LIGHT_BASE_POS := Vector3(-6.43, 0.0, -1.54)
 const WORK_LIGHT_HEAD_POS := Vector3(-6.44, 1.92, -1.32)
+const WORK_LIGHT_AIM_HOTSPOT_POS := Vector3(-6.43, 1.32, -1.35)
 
 
 static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
@@ -38,6 +41,7 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 		"work_light_beam": work_light_refs["work_light_beam"],
 		"work_light_beam_core": work_light_refs["work_light_beam_core"],
 		"work_light_halo": work_light_refs["work_light_halo"],
+		"work_light_interactable": work_light_refs["work_light_interactable"],
 		"corridor_conduit_root": conduit_root,
 		"blind_door_frame": blind_door_root,
 		"hub_blueprint_prop": blueprint_refs["hub_blueprint_prop"],
@@ -139,17 +143,20 @@ static func _build_memory_debris_bridge(parent: Node, owner_root: Node, _helpers
 
 # ── 2. Localized Quantum Work Light Anchor (WorkLightAnchor) ─────────────────
 
-static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: Dictionary, mats: Dictionary) -> Dictionary:
+static func _build_work_light_anchor(parent: Node, owner_root: Node, helpers: Dictionary, mats: Dictionary) -> Dictionary:
 	# Stand footprint sits cleanly at x in [-6.475, -6.385], z in [-1.585, -1.495]:
 	# - Clear of Wall_Corr_Near_N (z = -1.60) by 0.015m
 	# - Clear of MovCrate_Side BEFORE (x in [-6.92,-6.48], z in [-1.48,-0.96]) in both X and Z
 	# - Clear of MovCrate_Bottom/Top AFTER +1.28m X slide (x in [-6.36,-5.68]) by >= 0.025m
-	# - Cantilever head at (-6.44, 1.56, -1.06) aims cleanly through the HeavyDebrisWall peek slit
-	#   toward BRIDGE_MIDPOINT (-9.80, 0.25, 0.0); blocked by MovCrate_Top BEFORE, wide open AFTER!
+	# - Cantilever head at (-6.44, 1.92, -1.32) starts aimed at WALL_TARGET (-8.16, 1.45, 0.0)
+	#   and can be interactively cycled across WALL / BRIDGE / OFF via `aim_work_light`.
 	var anchor := _make_node3d(parent, "WorkLightAnchor", Vector3.ZERO, owner_root)
 	anchor.set_meta("anchor_role", "corridor_work_light")
 	anchor.set_meta("slit_point", PEEK_SLIT_CENTER)
-	anchor.set_meta("target_point", BRIDGE_MIDPOINT)
+	anchor.set_meta("wall_target", WALL_TARGET)
+	anchor.set_meta("bridge_target", BRIDGE_MIDPOINT)
+	anchor.set_meta("target_point", WALL_TARGET)
+	anchor.set_meta("initial_aim_mode", "WALL")
 
 	var steel_mat: Material = mats["heavy_steel"]
 	var brass_mat: Material = mats["brass"]
@@ -163,9 +170,9 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 	_visual_box(anchor, "WorkStand_Collar", Vector3(0.062, 0.054, 0.062), Vector3(-6.430, 1.900, -1.540), brass_mat, owner_root)
 	_visual_box(anchor, "WorkStand_Arm", Vector3(0.034, 0.034, 0.220), Vector3(-6.435, 1.916, -1.410), steel_mat, owner_root)
 
-	# Aimed directional lamp head
+	# Aimed directional lamp head (initially aimed at WALL_TARGET; player switches WALL / BRIDGE / OFF)
 	var head := _make_node3d(anchor, "WorkLightHead", WORK_LIGHT_HEAD_POS, owner_root)
-	var aim_dir := (BRIDGE_MIDPOINT - WORK_LIGHT_HEAD_POS).normalized()
+	var aim_dir := (WALL_TARGET - WORK_LIGHT_HEAD_POS).normalized()
 	head.basis = Basis.looking_at(aim_dir, Vector3.UP)
 
 	# Lamp housing (cylindrical spotlight barrel + rear cooling cap)
@@ -273,6 +280,39 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 	head.add_child(beam_core)
 	beam_core.owner = owner_root
 
+	# Interactive aim hotspot on the stand (chest height, 0.89m clear of CorrSwitch)
+	var aim_hotspot := _make_node3d(anchor, "WorkLightAimHotspot", WORK_LIGHT_AIM_HOTSPOT_POS, owner_root)
+	var aim_interactable: Node = null
+	var inter_fn: Variant = helpers.get("interactable", null)
+	if inter_fn is Callable:
+		aim_interactable = (inter_fn as Callable).call(
+			aim_hotspot,
+			"aim_work_light",
+			"工作灯朝向",
+			"Work Light Aim",
+			"调整工作灯朝向",
+			"Aim Work Light",
+			"aim_work_light",
+			Vector3.ZERO,
+			"Interactable"
+		)
+	else:
+		var it := InteractableScript.new()
+		it.name = "Interactable"
+		it.interactable_id = "aim_work_light"
+		it.title_zh = "工作灯朝向"
+		it.title_en = "Work Light Aim"
+		it.verb_zh = "调整工作灯朝向"
+		it.verb_en = "Aim Work Light"
+		it.action_id = "aim_work_light"
+		it.anchor_offset = Vector3.ZERO
+		it.dist_selected = 1.4
+		it.dist_activatable = 2.0
+		it.dist_potential = 3.2
+		aim_hotspot.add_child(it)
+		it.owner = owner_root
+		aim_interactable = it
+
 	return {
 		"work_light_anchor": anchor,
 		"work_light_head": head,
@@ -280,6 +320,7 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 		"work_light_beam": beam,
 		"work_light_beam_core": beam_core,
 		"work_light_halo": halo,
+		"work_light_interactable": aim_interactable,
 	}
 
 

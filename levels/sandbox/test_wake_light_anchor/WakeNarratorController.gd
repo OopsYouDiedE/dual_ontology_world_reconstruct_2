@@ -1,9 +1,9 @@
 class_name WakeNarratorController
 extends Node
-## Level 1 English TTS Narrator Controller ("The Night Proctor / 夜间值守广播").
-## Manages beat-once playback, P1/P2 priority arbitration, global MIN_VO_GAP pacing,
-## SFX silence windows, dark-shift absolute muting, switch-spam banter, anti-stuck
-## corridor soft guardrail, graceful caption-only fallback, and BGM ducking signals.
+## Level 1 English TTS Narrator Controller ("Dry Sarcastic Narrator / 复盘嘲讽旁白").
+## Manages beat-once playback, P1/P2 priority arbitration with P1 scene-sync preemption,
+## global MIN_VO_GAP pacing, SFX silence windows, dark-shift absolute muting, switch-spam
+## banter, anti-stuck corridor soft guardrail, graceful caption-only fallback, and ducking signals.
 
 const VO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/vo/"
 const MANIFEST_PATH := VO_DIR + "vo_manifest.json"
@@ -19,7 +19,7 @@ const PRIORITY_P2 := 2
 const PRESENTER_PRIORITY_P1 := 2
 const PRESENTER_PRIORITY_P2 := 1
 
-const MIN_VO_GAP := 5.5
+const MIN_VO_GAP := 0.8
 const SWITCH_SPAM_WINDOW_S := 8.0
 const SWITCH_SPAM_THRESHOLD := 3
 const CORRIDOR_HINT_DELAY_S := 25.0
@@ -30,54 +30,64 @@ const BEAT_CORRIDOR_HINT: StringName = &"corridor_hint"
 # Built-in fallback table mirroring vo_manifest.json in case the JSON cannot be read.
 const FALLBACK_BEATS := {
 	&"sleep_intro": {
-		"filename": "vo_01_sleep_intro.ogg",
+		"filename": "vo_l1_01_sleep_intro.ogg",
 		"priority": PRIORITY_P1,
-		"zh": "晚安。整点熄灯后，宅邸将自行夜间维护。",
+		"en": "Last night, our celebrated detective arrived exhausted, turned off the ceiling light, and trusted a single bedside lamp to hold the room together. Truly, a masterclass in optimism.",
+		"zh": "昨晚，我们这位大名鼎鼎的侦探疲惫归来，关了顶灯，指望一盏床头灯撑住整间屋子。真是盲目乐观的典范。",
 	},
 	&"wake_reveal": {
-		"filename": "vo_02_wake_reveal.ogg",
+		"filename": "vo_l1_02_wake_reveal.ogg",
 		"priority": PRIORITY_P1,
-		"zh": "早安——或许仍是深夜。原房门已从今晚图纸注销。",
-	},
-	&"vent_exit": {
-		"filename": "vo_03_vent_exit.ogg",
-		"priority": PRIORITY_P1,
-		"zh": "真是机敏。检修风道本不迎客，不过欢迎来到悬廊。",
-	},
-	&"bridge_aha": {
-		"filename": "vo_04_bridge_aha.ogg",
-		"priority": PRIORITY_P1,
-		"zh": "啊，夜间账目已结清。通过新核准的桥面时请留神。",
-	},
-	&"exit_cliffhanger": {
-		"filename": "vo_05_exit_cliffhanger.ogg",
-		"priority": PRIORITY_P1,
-		"zh": "颇具定力。通过外翼，仅代表您已登记进入内馆核查。",
+		"en": "By morning, the door, the window, and half the furniture had quietly resigned from reality. Still, our detective seemed genuinely surprised. Remarkable.",
+		"zh": "到了今早，门、窗和半屋子家具都悄然辞职了。可咱们的侦探居然还一脸惊讶，真是难得。",
 	},
 	&"bedroom_dark_probe": {
-		"filename": "vo_06_bedroom_dark_probe.ogg",
+		"filename": "vo_l1_03_bedroom_dark_probe.ogg",
 		"priority": PRIORITY_P2,
-		"zh": "不建议久留暗室；墙体清点格局时向来偏好独处。",
+		"en": "Ah, switching the light off again. Because trusting the dark worked out so splendidly last night.",
+		"zh": "哦，又把灯关了。毕竟昨晚信任黑暗的结果可真是太辉煌了。",
+	},
+	&"vent_exit": {
+		"filename": "vo_l1_04_vent_exit.ogg",
+		"priority": PRIORITY_P1,
+		"en": "Crawling through a dusty air duct like a common burglar. Dignity was never part of the detective's toolkit anyway.",
+		"zh": "像个寻常窃贼一样钻过积灰的通风管。反正体面从来也不在侦探的工具箱里。",
 	},
 	&"look_back_seal": {
-		"filename": "vo_07_look_back_seal.ogg",
+		"filename": "vo_l1_05_look_back_seal.ogg",
 		"priority": PRIORITY_P2,
-		"zh": "仅为防风考量。既已步入悬廊，回床就寝便不在册中。",
+		"en": "Looking back won't bring the bedroom back, Detective. That case is already closed.",
+		"zh": "回头看也变不回那间卧室的，侦探。那桩案子已经结案了。",
 	},
 	&"abyss_fall": {
-		"filename": "vo_08_abyss_fall.ogg",
+		"filename": "vo_l1_06_abyss_fall.ogg",
 		"priority": PRIORITY_P2,
-		"zh": "本翼严格执行重力条款，请勿进行未报备的下坠。",
+		"en": "A bold investigative leap into nothingness. Sadly, gravity still refuses to cooperate with genius.",
+		"zh": "纵身跃入虚无，好一番大胆勘察。可惜重力依然拒绝配合天才。",
 	},
 	&"switch_spam": {
-		"filename": "vo_09_switch_spam.ogg",
+		"filename": "vo_l1_07_switch_spam.ogg",
 		"priority": PRIORITY_P2,
-		"zh": "这枚黄铜开关制于一九〇〇年，它是电路，不是电报键。",
+		"en": "Yes, keep flicking the switch, Detective. Surely the laws of reality will yield to impatience.",
+		"zh": "对，接着狂按开关吧，侦探。现实法则肯定会向急性子屈服的。",
 	},
 	&"corridor_hint": {
-		"filename": "vo_10_corridor_hint.ogg",
+		"filename": "vo_l1_08_corridor_hint.ogg",
 		"priority": PRIORITY_P2,
-		"zh": "谨提醒节电条款：唯独熄灭廊灯时，重物才予以挪移。",
+		"en": "Staring at a brightly lit wall and expecting it to move. Truly, the finest investigative mind of the century.",
+		"zh": "盯着一堵亮堂堂的墙指望它自己挪开。不愧是本世纪最顶尖的侦探头脑。",
+	},
+	&"bridge_aha": {
+		"filename": "vo_l1_09_bridge_aha.ogg",
+		"priority": PRIORITY_P1,
+		"en": "Well, look at that. The detective finally noticed the furniture from last night was moonlighting as a bridge. Better late than never.",
+		"zh": "哟，瞧瞧。侦探总算发现昨晚消失的家具正兼职当桥呢。晚悟总比不悟强。",
+	},
+	&"exit_cliffhanger": {
+		"filename": "vo_l1_10_exit_cliffhanger.ogg",
+		"priority": PRIORITY_P1,
+		"en": "And so, with misplaced confidence, our detective opened the exit—only to discover the whole building was still waiting to be pieced together.",
+		"zh": "于是，咱们的侦探带着莫名的自信推开了出口——却发现整栋楼都还等着重新拼装。",
 	},
 }
 
@@ -102,7 +112,7 @@ var _presenter_signals_active: bool = false
 
 # Delayed beat queue: Array of { "beat_id": StringName, "remaining": float }
 var _pending_delayed: Array[Dictionary] = []
-# Deferred P1 queue when blocked by dark shift mute, SFX silence window, active P1, or MIN_VO_GAP.
+# Deferred P1 queue when blocked by dark shift mute or SFX silence window (latest P1 supersedes stale entries).
 var _deferred_p1_queue: Array[StringName] = []
 
 # Switch-spam tracker (3 flips within 8.0s)
@@ -148,6 +158,9 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 		for entry in _pending_delayed:
 			if entry.get("beat_id", &"") == beat_id:
 				return
+		# A new P1 mainline beat supersedes stale queued/delayed beats and cuts outdated active VO.
+		if prio == PRIORITY_P1:
+			_preempt_stale_for_p1(beat_id)
 		_pending_delayed.append({
 			"beat_id": beat_id,
 			"remaining": delay_s,
@@ -216,7 +229,7 @@ func reset() -> void:
 	_corridor_hint_timer = 0.0
 
 	if _is_vo_playing:
-		_stop_active_vo(0.0)
+		_stop_active_vo(0.0, true)
 	else:
 		_is_vo_playing = false
 		_current_beat_id = &""
@@ -265,7 +278,7 @@ func _process(delta: float) -> void:
 		for bid in ready_beats:
 			_try_dispatch_beat(bid)
 
-	# Flush deferred P1 beats as soon as silencing / gap / active P1 conditions clear.
+	# Flush deferred P1 beats as soon as dark-shift muting / SFX silence window clears.
 	if not _deferred_p1_queue.is_empty() and not _dark_shift_muted:
 		var next_p1: StringName = _deferred_p1_queue[0]
 		if _played_beats.has(next_p1):
@@ -282,11 +295,13 @@ func _try_dispatch_beat(beat_id: StringName) -> void:
 	var prio := _get_beat_priority(beat_id)
 
 	if prio == PRIORITY_P1:
+		# Latest P1 mainline beat always supersedes stale queued/delayed lines and preempts outdated VO.
+		_preempt_stale_for_p1(beat_id)
 		if _can_play_p1_now():
 			_dispatch_now(beat_id)
 		else:
-			if not _deferred_p1_queue.has(beat_id):
-				_deferred_p1_queue.append(beat_id)
+			_deferred_p1_queue.clear()
+			_deferred_p1_queue.append(beat_id)
 		return
 
 	# P2 dynamic banter: never interrupts P1 (or active VO), respects dark-shift mute,
@@ -310,10 +325,21 @@ func _can_play_p1_now() -> bool:
 		return false
 	if _elapsed_time < _sfx_silence_until:
 		return false
-	if _is_vo_playing:
-		# P1 may interrupt active P2 immediately; must wait if another P1 is playing.
-		return _current_priority >= PRIORITY_P2
-	return (_elapsed_time - _last_vo_end_time) >= MIN_VO_GAP
+	# New P1 mainline beats may immediately preempt any earlier playing line (P1 or P2)
+	# and bypass MIN_VO_GAP so narration always stays synced to the player's current room/scene.
+	return true
+
+
+func _preempt_stale_for_p1(incoming_beat_id: StringName) -> void:
+	_deferred_p1_queue.clear()
+	if not _pending_delayed.is_empty():
+		var kept: Array[Dictionary] = []
+		for entry in _pending_delayed:
+			if entry.get("beat_id", &"") == incoming_beat_id:
+				kept.append(entry)
+		_pending_delayed = kept
+	if _is_vo_playing and _current_beat_id != incoming_beat_id:
+		_stop_active_vo(0.0, true)
 
 
 func _dispatch_now(beat_id: StringName) -> void:
@@ -326,9 +352,9 @@ func _dispatch_now(beat_id: StringName) -> void:
 	var caption_zh: String = String(data.get("zh", ""))
 	var filename: String = String(data.get("filename", ""))
 
-	# Interrupt active P2 cleanly if P1 takes over.
-	if _is_vo_playing and prio == PRIORITY_P1 and _current_priority >= PRIORITY_P2:
-		_stop_active_vo(0.0)
+	# Preempt any currently playing outdated line cleanly when a P1 mainline beat takes over.
+	if _is_vo_playing and prio == PRIORITY_P1:
+		_stop_active_vo(0.0, true)
 
 	var stream: AudioStream = _load_vo_stream(beat_id, filename)
 	_played_beats[beat_id] = true
@@ -413,15 +439,19 @@ func _estimate_vo_duration(stream: AudioStream, caption_zh: String) -> float:
 	return clampf(2.2 + float(caption_zh.length()) * 0.14, 3.0, 6.5)
 
 
-func _stop_active_vo(fade_s: float = 0.0) -> void:
+func _stop_active_vo(fade_s: float = 0.0, clear_captions: bool = false) -> void:
 	_is_vo_playing = false
 	_current_beat_id = &""
 	_current_priority = 0
 	_vo_fallback_timer = 0.0
 	_last_vo_end_time = _elapsed_time
 	if is_instance_valid(_dialogue_presenter):
-		if _dialogue_presenter.has_method("stop_vo"):
+		if clear_captions and fade_s <= 0.0 and _dialogue_presenter.has_method("clear"):
+			_dialogue_presenter.call("clear")
+		elif _dialogue_presenter.has_method("stop_vo"):
 			_dialogue_presenter.call("stop_vo", fade_s)
+		elif _dialogue_presenter.has_method("stop_voice"):
+			_dialogue_presenter.call("stop_voice")
 		elif _dialogue_presenter.has_method("clear"):
 			_dialogue_presenter.call("clear")
 	_set_audio_ducking(false)

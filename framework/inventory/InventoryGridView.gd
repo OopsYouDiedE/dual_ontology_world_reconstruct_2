@@ -1,52 +1,48 @@
 class_name InventoryGridView
 extends Control
-## Single-Control custom _draw() renderer & interactive drag-and-drop surface for
-## any 2D grid InventoryContainer (Pocket 1x2, Backpack WxH, Crate/Drawer WxH).
+## Single-Control custom _draw() 2D spatial grid renderer (icon-first, zero text clutter).
 ##
-## Eliminates per-cell PanelContainer node churn while providing:
-##   - Native Godot 4 _get_drag_data / _can_drop_data / _drop_data
-##   - Live R / RMB 90-degree rotation while dragging
-##   - Colorblind-safe multi-channel drop preview (solid+check valid, amber swap, crimson+hatch invalid)
-##   - Ctrl+LMB quick-transfer, Alt+LMB quick-equip, P pin, L lock
-##   - Safe refusal horizontal shake tween on invalid drop
+## Design aligned with Resident Evil 4, Dredge, Escape from Tarkov & Zero Sievert:
+##   - Grid cells themselves communicate container capacity (zero "4x4 · 14/16" text)
+##   - Items render purely as proportional rotated vector silhouettes (zero clipped text inside cells)
+##   - Dark recessed empty wells + soft category-tinted occupied tiles + 1px top highlight
+##   - Screen-space corner badges only (gold pin dot top-right, procedural padlock bottom-right)
+##   - Full drag-and-drop, R/RMB live rotation, Ctrl+LMB quick-transfer, Alt+LMB quick-equip,
+##     P pin, L lock, colorblind-safe drop previews & refusal shake tween
 
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
 const _Container := preload("res://framework/inventory/InventoryContainer.gd")
 const _SlotInventory := preload("res://framework/inventory/SlotInventory.gd")
+const _Glyphs := preload("res://framework/inventory/InventoryGlyphDrawer.gd")
 
 signal item_hovered(container: _Container, placement: Dictionary)
+signal item_clicked(container: _Container, placement: Dictionary, button: int)
 signal interaction_feedback(kind: StringName)
 
 var _inventory: _SlotInventory = null
 var _container: _Container = null
 var _font: Font = null
-var _cell_px: float = 38.0
-var _gap_px: float = 3.0
+var _cell_px: float = 44.0
+var _gap_px: float = 2.0
 
-var _hover_cell: Vector2i = Vector2i(-1, -1)
 var _hover_uid: String = ""
-var _drag_preview_cell: Vector2i = Vector2i(-1, -1)
-var _drag_preview_size: Vector2i = Vector2i.ZERO
-var _drag_preview_state: int = 0 # 0=none, 1=valid, 2=swap, 3=invalid
-var _shake_offset_x: float = 0.0
+var _drag_preview_active: bool = false
+var _drag_preview_pos: Vector2i = Vector2i.ZERO
+var _drag_preview_size: Vector2i = Vector2i.ONE
+var _drag_preview_state: int = 0 # 0 = invalid, 1 = valid empty, 2 = valid swap
 var _shake_tween: Tween = null
 
 
-func setup(inv: _SlotInventory, container: _Container, font: Font, cell_px: float = 38.0, gap_px: float = 3.0) -> void:
+func setup(inv: _SlotInventory, container: _Container, font: Font, cell_px: float = 44.0, gap_px: float = 2.0) -> void:
 	_inventory = inv
 	_container = container
 	_font = font
 	_cell_px = cell_px
 	_gap_px = gap_px
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	focus_mode = Control.FOCUS_ALL
-	_update_min_size()
-	queue_redraw()
-
-
-func set_container(container: _Container) -> void:
-	_container = container
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_update_min_size()
 	queue_redraw()
 
@@ -55,67 +51,74 @@ func _update_min_size() -> void:
 	if _container == null:
 		custom_minimum_size = Vector2.ZERO
 		return
-	var cols := maxi(_container.grid_size.x, 1)
-	var rows := maxi(_container.grid_size.y, 1)
-	custom_minimum_size = Vector2(
-		float(cols) * _cell_px + float(cols - 1) * _gap_px,
-		float(rows) * _cell_px + float(rows - 1) * _gap_px
-	)
+	var cols := maxi(1, _container.grid_size.x)
+	var rows := maxi(1, _container.grid_size.y)
+	var w := cols * _cell_px + maxi(0, cols - 1) * _gap_px + 4.0
+	var h := rows * _cell_px + maxi(0, rows - 1) * _gap_px + 4.0
+	custom_minimum_size = Vector2(w, h)
 
 
-func _cell_from_local(local_pos: Vector2) -> Vector2i:
-	if _container == null:
-		return Vector2i(-1, -1)
-	var step := _cell_px + _gap_px
-	var cx := int(floor(local_pos.x / step))
-	var cy := int(floor(local_pos.y / step))
-	if cx < 0 or cy < 0 or cx >= _container.grid_size.x or cy >= _container.grid_size.y:
-		return Vector2i(-1, -1)
+func _cell_from_local(pos: Vector2) -> Vector2i:
+	var stride := _cell_px + _gap_px
+	var cx := int(floor((pos.x - 2.0) / stride))
+	var cy := int(floor((pos.y - 2.0) / stride))
 	return Vector2i(cx, cy)
 
 
-func _rect_for_footprint(pos: Vector2i, sz: Vector2i) -> Rect2:
-	var step := _cell_px + _gap_px
-	return Rect2(
-		Vector2(float(pos.x) * step + _shake_offset_x, float(pos.y) * step),
-		Vector2(float(sz.x) * _cell_px + float(sz.x - 1) * _gap_px, float(sz.y) * _cell_px + float(sz.y - 1) * _gap_px)
-	)
+func _rect_for_grid(grid_pos: Vector2i, grid_sz: Vector2i) -> Rect2:
+	var stride := _cell_px + _gap_px
+	var x := 2.0 + float(grid_pos.x) * stride
+	var y := 2.0 + float(grid_pos.y) * stride
+	var w := float(grid_sz.x) * _cell_px + float(maxi(0, grid_sz.x - 1)) * _gap_px
+	var h := float(grid_sz.y) * _cell_px + float(maxi(0, grid_sz.y - 1)) * _gap_px
+	return Rect2(x, y, w, h)
 
 
 func _gui_input(event: InputEvent) -> void:
-	if _container == null or _inventory == null:
+	if _container == null:
 		return
 
 	if event is InputEventMouseMotion:
-		var cell := _cell_from_local((event as InputEventMouseMotion).position)
-		if cell != _hover_cell:
-			_hover_cell = cell
-			var p := _container.get_placement_at_cell(cell) if cell.x >= 0 else {}
-			_hover_uid = str(p.get("uid", ""))
+		var mm := event as InputEventMouseMotion
+		var cell := _cell_from_local(mm.position)
+		var hit_p := _container.get_placement_at_cell(cell)
+		var uid: String = str(hit_p.get("uid", ""))
+		if uid != _hover_uid:
+			_hover_uid = uid
+			var p := _container.get_placement(uid) if not uid.is_empty() else {}
 			item_hovered.emit(_container, p)
 			queue_redraw()
 		return
 
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			var cell := _cell_from_local(mb.position)
-			var p := _container.get_placement_at_cell(cell) if cell.x >= 0 else {}
-			if p.is_empty():
-				return
-			var uid := str(p["uid"])
+		if not mb.pressed:
+			return
+		var cell := _cell_from_local(mb.position)
+		var hit_p := _container.get_placement_at_cell(cell)
+		var uid: String = str(hit_p.get("uid", ""))
+		if uid.is_empty():
+			return
+		var p := _container.get_placement(uid)
+		item_clicked.emit(_container, p, mb.button_index)
+
+		if mb.button_index == MOUSE_BUTTON_LEFT and _inventory != null:
 			if mb.ctrl_pressed:
 				var moved := _inventory.quick_transfer(_container, uid)
-				interaction_feedback.emit(&"snap" if not moved.is_empty() else &"invalid")
-				if moved.is_empty():
-					_play_refusal_shake()
+				if not moved.is_empty():
+					interaction_feedback.emit(&"snap")
+				else:
+					_trigger_refusal_shake()
+					interaction_feedback.emit(&"invalid")
 				accept_event()
 				return
 			if mb.alt_pressed:
 				var eq := _inventory.quick_equip_hand(_container, uid)
-				interaction_feedback.emit(&"snap" if not eq.is_empty() else &"invalid")
-				if eq.is_empty():
-					_play_refusal_shake()
+				if not eq.is_empty():
+					interaction_feedback.emit(&"snap")
+				else:
+					_trigger_refusal_shake()
+					interaction_feedback.emit(&"invalid")
 				accept_event()
 				return
 
@@ -123,223 +126,238 @@ func _gui_input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo and not _hover_uid.is_empty():
 			if ke.keycode == KEY_P:
-				_inventory.toggle_pin(_container, _hover_uid)
+				_container.set_pinned(_hover_uid, not _container.is_pinned(_hover_uid))
 				interaction_feedback.emit(&"click")
+				queue_redraw()
 				accept_event()
 			elif ke.keycode == KEY_L:
-				_inventory.toggle_lock(_container, _hover_uid)
+				_container.set_locked(_hover_uid, not _container.is_locked(_hover_uid))
 				interaction_feedback.emit(&"click")
+				queue_redraw()
 				accept_event()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
-		_hover_cell = Vector2i(-1, -1)
-		_hover_uid = ""
-		_drag_preview_state = 0
-		queue_redraw()
+		if not _hover_uid.is_empty():
+			_hover_uid = ""
+			item_hovered.emit(_container, {})
+			queue_redraw()
 	elif what == NOTIFICATION_DRAG_END:
-		_drag_preview_state = 0
+		_drag_preview_active = false
 		queue_redraw()
 
 
 func _get_drag_data(at_position: Vector2) -> Variant:
-	if _container == null or _inventory == null:
+	if _container == null:
 		return null
-	var cell := _hover_cell if at_position == Vector2.INF else _cell_from_local(at_position)
-	if cell.x < 0:
+	var cell := _cell_from_local(at_position)
+	var hit_p := _container.get_placement_at_cell(cell)
+	var uid: String = str(hit_p.get("uid", ""))
+	if uid.is_empty():
 		return null
-	var p := _container.get_placement_at_cell(cell)
-	if p.is_empty():
+	var p := _container.get_placement(uid)
+	if p.is_empty() or bool(p.get("locked", false)):
+		_trigger_refusal_shake()
+		interaction_feedback.emit(&"invalid")
 		return null
 
-	var payload := {
-		"source_container": _container,
-		"uid": str(p["uid"]),
-		"item": p["item"],
-		"base_size": p["base_size"],
-		"rotated": bool(p["rotated"]),
-		"origin_pos": p["pos"],
-	}
-	set_drag_preview(_make_drag_preview(payload))
+	var item: Dictionary = p["item"]
+	var rotated: bool = bool(p.get("rotated", false))
+	var preview := _make_drag_preview(item, rotated)
+	set_drag_preview(preview)
 	interaction_feedback.emit(&"pickup")
-	return payload
+	return {
+		"source_container": _container,
+		"uid": uid,
+		"item": item.duplicate(true),
+		"rotated": rotated,
+		"preview_node": preview,
+	}
 
 
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	if _container == null or not (data is Dictionary):
-		_drag_preview_state = 0
+		_drag_preview_active = false
 		return false
-	var payload: Dictionary = data
-	if not payload.has("item") or not payload.has("source_container"):
-		_drag_preview_state = 0
+	var d: Dictionary = data
+	if not d.has("item"):
+		_drag_preview_active = false
 		return false
 
-	var cell := _hover_cell if at_position == Vector2.INF else _cell_from_local(at_position)
-	if cell.x < 0:
+	var item: Dictionary = d["item"]
+	var rotated: bool = bool(d.get("rotated", false))
+	var sz: Vector2i = _ItemData.effective_size(_ItemData.get_grid_size(item), rotated)
+	var cell := _cell_from_local(at_position)
+	var ignore_uid := str(d.get("uid", "")) if d.get("source_container", null) == _container else ""
+
+	# Sync drag preview rotation if changed via R/RMB mid-drag
+	var pnode: Variant = d.get("preview_node", null)
+	if pnode != null and is_instance_valid(pnode) and pnode is _GridDragPreview:
+		(pnode as _GridDragPreview).sync_rotation(rotated, _cell_px, _gap_px)
+
+	_drag_preview_active = true
+	_drag_preview_pos = cell
+	_drag_preview_size = sz
+
+	if not _container.can_accept_item(item):
 		_drag_preview_state = 0
 		queue_redraw()
 		return false
 
-	var item: Dictionary = payload["item"]
-	var rot := bool(payload.get("rotated", false))
-	var src_c: _Container = payload["source_container"] as _Container
-	var ignore_uid := str(payload["uid"]) if src_c == _container else ""
-	var eff := _ItemData.effective_size(_ItemData.get_grid_size(item), rot)
-	_drag_preview_cell = cell
-	_drag_preview_size = eff
-
-	var overlaps := _container.get_overlapping_uids(item, cell, rot, ignore_uid)
-	if overlaps.is_empty():
-		_drag_preview_state = 1 # Valid
+	if _container.can_place_at(item, cell, rotated, ignore_uid):
+		_drag_preview_state = 1
 		queue_redraw()
 		return true
-	if overlaps.size() == 1 and overlaps[0] != "__OOB__" and not _container.is_locked(overlaps[0]):
-		_drag_preview_state = 2 # 1-for-1 Hot-Swap
+
+	var overlaps := _container.get_overlapping_uids(item, cell, rotated, ignore_uid)
+	if overlaps.size() == 1 and not _container.is_locked(overlaps[0]):
+		_drag_preview_state = 2
 		queue_redraw()
 		return true
 
-	_drag_preview_state = 3 # Invalid
+	_drag_preview_state = 0
 	queue_redraw()
 	return false
 
 
 func _drop_data(at_position: Vector2, data: Variant) -> void:
-	_drag_preview_state = 0
-	if _container == null or _inventory == null or not (data is Dictionary):
+	_drag_preview_active = false
+	if _inventory == null or _container == null or not (data is Dictionary):
 		queue_redraw()
 		return
-	var payload: Dictionary = data
-	var cell := _hover_cell if at_position == Vector2.INF else _cell_from_local(at_position)
-	var src_c: _Container = payload.get("source_container", null) as _Container
-	var uid := str(payload.get("uid", ""))
-	var rot := bool(payload.get("rotated", false))
+	var d: Dictionary = data
+	var src: _Container = d.get("source_container", null) as _Container
+	var uid := str(d.get("uid", ""))
+	var rotated: bool = bool(d.get("rotated", false))
+	var cell := _cell_from_local(at_position)
 
-	var res := _inventory.drop_or_swap_item(src_c, uid, _container, cell, rot)
+	var res := _inventory.drop_or_swap_item(src, uid, _container, cell, rotated)
 	if bool(res.get("ok", false)):
 		interaction_feedback.emit(&"snap")
 	else:
+		_trigger_refusal_shake()
 		interaction_feedback.emit(&"invalid")
-		_play_refusal_shake()
 	queue_redraw()
 
 
-func _make_drag_preview(payload: Dictionary) -> Control:
-	var item: Dictionary = payload["item"]
-	var eff := _ItemData.effective_size(_ItemData.get_grid_size(item), bool(payload.get("rotated", false)))
-	var preview := PanelContainer.new()
+func _make_drag_preview(item: Dictionary, rotated: bool) -> Control:
+	var preview := _GridDragPreview.new()
+	preview.item = item.duplicate(true)
+	preview.rotated = rotated
+	preview.sync_rotation(rotated, _cell_px, _gap_px)
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview.custom_minimum_size = Vector2(
-		float(eff.x) * _cell_px + float(eff.x - 1) * _gap_px,
-		float(eff.y) * _cell_px + float(eff.y - 1) * _gap_px
-	)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.20, 0.15, 0.08, 0.88)
-	sb.border_color = UiTheme.ACCENT
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(3)
-	preview.add_theme_stylebox_override("panel", sb)
-
-	var lbl := Label.new()
-	lbl.text = "%s\n%s" % [_ItemData.get_display_name(item), _ItemData.format_grid_size(eff)]
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if _font != null:
-		UiTheme.style_label(lbl, _font, 11, UiTheme.TEXT_MAIN, 2)
-	preview.add_child(lbl)
 	return preview
 
 
-func _play_refusal_shake() -> void:
+func _trigger_refusal_shake() -> void:
 	if not is_inside_tree():
 		return
 	if _shake_tween != null and _shake_tween.is_valid():
 		_shake_tween.kill()
-	_shake_offset_x = 0.0
+	var base_x := position.x
 	_shake_tween = create_tween()
-	_shake_tween.tween_method(_set_shake_x, 0.0, -5.0, 0.035)
-	_shake_tween.tween_method(_set_shake_x, -5.0, 5.0, 0.05)
-	_shake_tween.tween_method(_set_shake_x, 5.0, -3.0, 0.04)
-	_shake_tween.tween_method(_set_shake_x, -3.0, 0.0, 0.035)
-
-
-func _set_shake_x(val: float) -> void:
-	_shake_offset_x = val
-	queue_redraw()
-
-
-func _exit_tree() -> void:
-	_shake_offset_x = 0.0
+	_shake_tween.tween_property(self, "position:x", base_x - 4.0, 0.04)
+	_shake_tween.tween_property(self, "position:x", base_x + 4.0, 0.05)
+	_shake_tween.tween_property(self, "position:x", base_x - 2.0, 0.04)
+	_shake_tween.tween_property(self, "position:x", base_x, 0.04)
 
 
 func _draw() -> void:
 	if _container == null:
 		return
-	var cols := maxi(_container.grid_size.x, 1)
-	var rows := maxi(_container.grid_size.y, 1)
-	var empty_bg := Color(0.035, 0.030, 0.026, 0.72)
-	var empty_border := Color(UiTheme.TEXT_MUTED, 0.28)
 
-	# 1. Background cells
+	var cols := maxi(1, _container.grid_size.x)
+	var rows := maxi(1, _container.grid_size.y)
+
+	# 1. Recessed tray backing + empty cell wells
+	var grid_w_px := float(cols) * _cell_px + float(maxi(0, cols - 1)) * _gap_px + 4.0
+	var grid_h_px := float(rows) * _cell_px + float(maxi(0, rows - 1)) * _gap_px + 4.0
+	draw_rect(Rect2(Vector2.ZERO, Vector2(grid_w_px, grid_h_px)), Color(0.055, 0.062, 0.076, 0.94), true)
 	for y: int in range(rows):
 		for x: int in range(cols):
-			var r := _rect_for_footprint(Vector2i(x, y), Vector2i(1, 1))
-			draw_rect(r, empty_bg, true)
-			draw_rect(r.grow(-0.5), empty_border, false, 1.0)
+			var r := _rect_for_grid(Vector2i(x, y), Vector2i.ONE)
+			draw_rect(r, Color(0.088, 0.098, 0.118, 0.92), true)
+			# Crisp 1px top inner shadow & subtle bottom catchlight
+			draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.0), Color(0.0, 0.0, 0.0, 0.42), true)
+			draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(1.0, 1.0, 1.0, 0.04), true)
+			draw_rect(r, Color(1.0, 1.0, 1.0, 0.065), false, 1.0)
 
-	# 2. Placed items spanning exact W x H footprint
+	# 2. Occupied item footprints: icon-first silhouettes, zero text inside cells
 	for p in _container.get_placements():
 		var uid := str(p["uid"])
 		var pos: Vector2i = p["pos"]
 		var sz: Vector2i = p["size"]
 		var item: Dictionary = p["item"]
-		var pinned := bool(p.get("pinned", false))
-		var locked := bool(p.get("locked", false))
-		var is_hovered := (uid == _hover_uid)
-		var r := _rect_for_footprint(pos, sz)
+		var rotated: bool = bool(p.get("rotated", false))
+		var is_hover := (uid == _hover_uid)
+		var is_pinned := bool(p.get("pinned", false))
+		var is_locked := bool(p.get("locked", false))
+		var r := _rect_for_grid(pos, sz).grow(-1.0)
 
-		var bg := Color(0.11, 0.09, 0.068, 0.90) if is_hovered else Color(0.085, 0.070, 0.054, 0.88)
-		var border := UiTheme.ACCENT if is_hovered else Color(UiTheme.ACCENT, 0.58)
-		draw_rect(r, bg, true)
-		draw_rect(r.grow(-0.5), border, false, 2.0 if is_hovered else 1.0)
+		var cat_col := _Glyphs.get_category_tint(item)
+		var fill := Color(0.105, 0.120, 0.148, 0.95).lerp(cat_col, 0.24 if is_hover else 0.15)
+		var border := Color(cat_col, 0.90 if is_hover else 0.44)
+		draw_rect(r, fill, true)
+		draw_rect(r, border, false, 1.5 if is_hover else 1.0)
 
-		# Pin / Lock corner markers (shape-paired for colorblind safety)
-		if pinned:
-			draw_circle(r.position + Vector2(6.0, 6.0), 2.5, UiTheme.ACCENT)
-		if locked:
-			draw_rect(Rect2(r.end - Vector2(9.0, 9.0), Vector2(5.0, 5.0)), UiTheme.WARN, true)
+		# Crisp 1px top highlight edge
+		var hi := cat_col.lightened(0.45)
+		hi.a = 0.56 if is_hover else 0.30
+		draw_rect(Rect2(r.position.x + 1.0, r.position.y + 1.0, r.size.x - 2.0, 1.0), hi, true)
 
-		if _font != null:
-			var label_text := _ItemData.get_display_name(item)
-			var font_size := 11 if (sz.x == 1 and sz.y == 1) else 12
-			var text_pos := Vector2(r.position.x + 4.0, r.position.y + r.size.y * 0.5 + 3.0)
-			if sz.x > 1 or sz.y > 1:
-				text_pos.y = r.position.y + r.size.y * 0.45 + 2.0
-			draw_string(_font, text_pos, label_text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 8.0, font_size, UiTheme.TEXT_MAIN)
-			if sz.x > 1 or sz.y > 1:
-				var dim_text := _ItemData.format_grid_size(sz)
-				draw_string(_font, Vector2(r.position.x + 4.0, r.end.y - 6.0), dim_text, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 8.0, 10, UiTheme.ACCENT_SOFT)
+		# Proportional rotated item silhouette (zero text!)
+		_Glyphs.draw_item_glyph(self, r.grow(-5.0), item, 2 if is_hover else 1, rotated)
+
+		# Screen-space corner badges only (Top-Right gold pin dot, Bottom-Right padlock)
+		if is_pinned:
+			var pc := Vector2(r.end.x - 6.0, r.position.y + 6.0)
+			draw_circle(pc, 4.0, Color(0.05, 0.06, 0.08, 0.85))
+			draw_circle(pc, 2.4, Color(0.95, 0.78, 0.42, 0.96))
+		if is_locked:
+			var lb := Vector2(r.end.x - 11.0, r.end.y - 11.0)
+			draw_rect(Rect2(lb - Vector2(1.0, 1.0), Vector2(10.0, 11.0)), Color(0.05, 0.06, 0.08, 0.78), true)
+			draw_arc(lb + Vector2(4.0, 3.5), 2.4, PI, TAU, 10, Color(0.86, 0.88, 0.92, 0.94), 1.25, true)
+			draw_rect(Rect2(lb + Vector2(1.0, 3.5), Vector2(6.0, 5.0)), Color(0.86, 0.88, 0.92, 0.94), true)
 
 	# 3. Colorblind-safe multi-channel drag preview overlay
-	if _drag_preview_state > 0 and _drag_preview_cell.x >= 0:
-		var pr := _rect_for_footprint(_drag_preview_cell, _drag_preview_size)
+	if _drag_preview_active:
+		var pr := _rect_for_grid(_drag_preview_pos, _drag_preview_size)
 		if _drag_preview_state == 1:
-			draw_rect(pr, Color(0.24, 0.62, 0.36, 0.28), true)
-			draw_rect(pr.grow(-1.0), Color(0.45, 0.90, 0.56, 0.95), false, 2.0)
+			draw_rect(pr, Color(0.24, 0.78, 0.46, 0.28), true)
+			draw_rect(pr, Color(0.32, 0.90, 0.56, 0.92), false, 2.0)
 		elif _drag_preview_state == 2:
-			draw_rect(pr, Color(0.85, 0.62, 0.18, 0.28), true)
-			draw_rect(pr.grow(-1.0), Color(0.98, 0.78, 0.30, 0.95), false, 2.0)
-			draw_rect(pr.grow(-4.0), Color(0.98, 0.78, 0.30, 0.65), false, 1.0)
+			draw_rect(pr, Color(0.92, 0.68, 0.20, 0.28), true)
+			draw_rect(pr, Color(0.98, 0.78, 0.30, 0.95), false, 2.0)
+			draw_rect(pr.grow(-4.0), Color(0.98, 0.78, 0.30, 0.75), false, 1.0)
 		else:
-			draw_rect(pr, Color(0.76, 0.20, 0.20, 0.32), true)
-			draw_rect(pr.grow(-1.0), UiTheme.DANGER, false, 2.0)
-			# Diagonal hatch lines so invalid placement never relies on red color alone
+			draw_rect(pr, Color(0.86, 0.22, 0.24, 0.30), true)
+			draw_rect(pr, Color(0.95, 0.32, 0.34, 0.92), false, 2.0)
 			var step := 10.0
-			var span := pr.size.x + pr.size.y
 			var d := 0.0
-			while d < span:
-				var p1 := Vector2(pr.position.x + minf(d, pr.size.x), pr.position.y + maxf(0.0, d - pr.size.x))
-				var p2 := Vector2(pr.position.x + maxf(0.0, d - pr.size.y), pr.position.y + minf(d, pr.size.y))
-				draw_line(p1, p2, Color(UiTheme.DANGER, 0.72), 1.2)
+			while d < pr.size.x + pr.size.y:
+				var p1 := Vector2(pr.position.x + maxf(0.0, d - pr.size.y), pr.position.y + minf(d, pr.size.y))
+				var p2 := Vector2(pr.position.x + minf(d, pr.size.x), pr.position.y + maxf(0.0, d - pr.size.x))
+				draw_line(p1, p2, Color(0.95, 0.36, 0.36, 0.55), 1.0)
 				d += step
+
+
+class _GridDragPreview extends Control:
+	var item: Dictionary = {}
+	var rotated: bool = false
+
+	func sync_rotation(p_rot: bool, cell_px: float, gap_px: float) -> void:
+		rotated = p_rot
+		var sz: Vector2i = _ItemData.effective_size(_ItemData.get_grid_size(item), rotated)
+		var w := float(sz.x) * cell_px + float(maxi(0, sz.x - 1)) * gap_px
+		var h := float(sz.y) * cell_px + float(maxi(0, sz.y - 1)) * gap_px
+		custom_minimum_size = Vector2(w, h)
+		size = custom_minimum_size
+		queue_redraw()
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		var cat := _Glyphs.get_category_tint(item)
+		draw_rect(r, Color(0.09, 0.10, 0.13, 0.88).lerp(cat, 0.20), true)
+		draw_rect(r, Color(cat, 0.92), false, 1.8)
+		_Glyphs.draw_item_glyph(self, r.grow(-5.0), item, 2, rotated)

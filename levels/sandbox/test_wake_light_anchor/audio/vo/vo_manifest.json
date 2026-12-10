@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "level_id": "test_wake_light_anchor",
+  "persona": "The Night Proctor / 夜间值守广播",
+  "speaker_zh": "广播",
+  "voice_bus": "L1Voice",
+  "min_vo_gap_s": 5.5,
+  "audio_dir": "res://levels/sandbox/test_wake_light_anchor/audio/vo/",
+  "lines": [
+    {
+      "id": "sleep_intro",
+      "filename": "vo_l1_01_sleep_intro.ogg",
+      "priority": 1,
+      "en": "Good evening. Lamps are extinguished on the hour; the house attends to its own maintenance after dark.",
+      "zh": "晚安。整点熄灯后，宅邸将自行夜间维护。",
+      "notes": "P1 主线开场。自动入睡黑屏前触发，建立 1900 夜间值守广播的温雅礼貌与冷峻条款基调，不剧透熄灯重排机制。"
+    },
+    {
+      "id": "wake_reveal",
+      "filename": "vo_l1_02_wake_reveal.ogg",
+      "priority": 1,
+      "en": "Good morning—or rather, still night. Please note the doorway has been retired from tonight's floorplan.",
+      "zh": "早安——或许仍是深夜。原房门已从今晚图纸注销。",
+      "notes": "P1 主线揭示。醒来重开卧室灯、发现门窗封死后触发（避开 sfx_wake_reveal_sting 留白窗口），绝不提示通风口。"
+    },
+    {
+      "id": "vent_exit",
+      "filename": "vo_l1_04_vent_exit.ogg",
+      "priority": 1,
+      "en": "How resourceful. Service ducts are scarcely meant for guests, yet welcome to the suspended gallery.",
+      "zh": "真是机敏。检修风道本不迎客，不过欢迎来到悬廊。",
+      "notes": "P1 主线转场。玩家从通风口落入蓝绿杂物悬廊时触发，以微讽口吻完成空间命名与章节切换。"
+    },
+    {
+      "id": "bridge_aha",
+      "filename": "vo_l1_09_bridge_aha.ogg",
+      "priority": 1,
+      "en": "Ah—the nocturnal ledger has settled. Do mind your footing across the newly reconciled span.",
+      "zh": "啊，夜间账目已结清。通过新核准的桥面时请留神。",
+      "notes": "P1 主线顿悟。走廊黑暗重排生成深渊桥并重新开灯揭示后触发（避开 sfx_bridge_reveal 音效高潮）。"
+    },
+    {
+      "id": "exit_cliffhanger",
+      "filename": "vo_l1_10_exit_cliffhanger.ogg",
+      "priority": 1,
+      "en": "Commendable composure. Clearing the outer wing merely enters your name for the inner inspection.",
+      "zh": "颇具定力。通过外翼，仅代表您已登记进入内馆核查。",
+      "notes": "P1 主线收束悬念。抵达悬廊远端出口门通关时触发，为后续关卡埋下冷峻的建筑体制悬念。"
+    },
+    {
+      "id": "bedroom_dark_probe",
+      "filename": "vo_l1_03_bedroom_dark_probe.ogg",
+      "priority": 2,
+      "en": "Lingering in an unlit chamber is discouraged; the walls prefer privacy while taking inventory.",
+      "zh": "不建议久留暗室；墙体清点格局时向来偏好独处。",
+      "notes": "P2 动态吐槽。醒来后在黑暗卧室摸索或主动关灯试探时触发，营造规则感而不直接点破解法。"
+    },
+    {
+      "id": "look_back_seal",
+      "filename": "vo_l1_05_look_back_seal.ogg",
+      "priority": 2,
+      "en": "Draft control, I assure you. Once a guest enters the gallery, returning to bed is off the ledger.",
+      "zh": "仅为防风考量。既已步入悬廊，回床就寝便不在册中。",
+      "notes": "P2 动态吐槽。悬廊背后通风口无声封死后玩家回头察觉时触发，微讽断绝退路。"
+    },
+    {
+      "id": "abyss_fall",
+      "filename": "vo_l1_06_abyss_fall.ogg",
+      "priority": 2,
+      "en": "Gravity remains strictly enforced in this wing. Kindly refrain from unscheduled descents.",
+      "zh": "本翼严格执行重力条款，请勿进行未报备的下坠。",
+      "notes": "P2 动态吐槽。玩家在桥面未生成前跌落深渊并复位后触发，一次性冷幽默吐槽。"
+    },
+    {
+      "id": "switch_spam",
+      "filename": "vo_l1_07_switch_spam.ogg",
+      "priority": 2,
+      "en": "That brass toggle dates to nineteen hundred. It is a lighting circuit, not a telegraph key.",
+      "zh": "这枚黄铜开关制于一九〇〇年，它是电路，不是电报键。",
+      "notes": "P2 动态吐槽。8 秒内连续翻动开关 3 次触发，强化 1900 时代质感与值守广播的微讽性格。"
+    },
+    {
+      "id": "corridor_hint",
+      "filename": "vo_l1_08_corridor_hint.ogg",
+      "priority": 2,
+      "en": "A gentle reminder on economy: heavy fixtures are only relocated while the gallery lamps are spared.",
+      "zh": "谨提醒节电条款：唯独熄灭廊灯时，重物才予以挪移。",
+      "notes": "P2 防卡关软护栏。清理杂物 25 秒后若走廊灯一直未关且未重排/未通关则触发，以节电条款隐晦引导。"
+    }
+  ]
+}

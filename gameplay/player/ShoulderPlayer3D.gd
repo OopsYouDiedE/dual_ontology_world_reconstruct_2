@@ -33,6 +33,8 @@ signal watch_inspected()
 signal gaze_lowered_changed(lowered: bool)
 ## Procedural locomotion stride cadence signal (0 = left foot, 1 = right foot).
 signal footstep(side: int, speed: float)
+## Emitted only when a physical ledge climb actually begins.
+signal ledge_climb_started()
 
 enum { EXPLORE, TABLE_FOCUS, EXAMINE }
 enum { VIEW_SHOULDER, VIEW_FIRST }
@@ -187,6 +189,7 @@ var _climb_from := Vector3.ZERO
 var _climb_to := Vector3.ZERO
 var _climb_t := 1.0
 var _climb_dur := 0.62
+var _climb_end_crouch := false
 var _left_hand_attach: BoneAttachment3D
 var gaze_lowered := false
 var crouching := false
@@ -211,6 +214,8 @@ var _jump_buffer_timer := 0.0
 var _jump_key_was_down := false
 var _sprint_fov_t := 0.0
 var _breath_phase := 0.0
+var _breath_intensity: float = 1.0
+var _mouse_look_idle_time := 0.0
 var _geoms: Array[GeometryInstance3D] = []
 var _fade := 1.0
 
@@ -364,6 +369,8 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	floor_snap_length = FLOOR_SNAP_DEFAULT
 	_sprint_fov_t = 0.0
 	_breath_phase = 0.0
+	_mouse_look_idle_time = 0.0
+	_climb_end_crouch = false
 	if _stair_stepper != null:
 		_stair_stepper.reset(true)
 	if _pose_driver != null:
@@ -563,6 +570,25 @@ func set_crouching(down: bool) -> void:
 			_char_anim.clear_pose()
 
 
+func add_camera_trauma(amount: float) -> void:
+	if _feedback != null:
+		_feedback.add_trauma(amount)
+
+
+func kick_fov(delta_deg: float) -> void:
+	if _feedback != null:
+		_feedback.trigger_fov_kick(delta_deg)
+
+
+func trigger_hitstop(duration: float) -> void:
+	if _feedback != null:
+		_feedback.trigger_local_hitstop(duration)
+
+
+func set_breath_intensity(mult: float) -> void:
+	_breath_intensity = maxf(0.0, mult)
+
+
 func request_jump() -> void:
 	if not controls or state != EXPLORE:
 		return
@@ -669,6 +695,8 @@ func look(relative: Vector2) -> void:
 	if state == EXAMINE:
 		examine_turn.emit(relative)
 		return
+	if relative.length_squared() > 0.0001:
+		_mouse_look_idle_time = 0.0
 	var delta_ang := Vector2(-relative.x * Stage.LOOK_SENSITIVITY, -relative.y * Stage.LOOK_SENSITIVITY)
 	if use_look_smoothing:
 		_look_pending += delta_ang
@@ -842,6 +870,10 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		if _climb_t >= 1.0:
 			_action_state = &""
+			if _climb_end_crouch:
+				crouching = true
+				_crouch_desired = true
+				_climb_end_crouch = false
 			floor_snap_length = FLOOR_SNAP_DEFAULT
 			apply_floor_snap()
 	elif _stand_t < 1.0:
@@ -1152,15 +1184,19 @@ func _process(delta: float) -> void:
 	if _stair_stepper != null:
 		facing.position.y = _stair_stepper.decay_visual_offset(delta, 18.0)
 
+	_mouse_look_idle_time += delta
 	if _feedback != null:
 		_feedback.step(delta)
-	if state == EXPLORE and _real_planar_speed > 0.15 and is_on_floor():
-		var stride_freq := lerpf(
-			1.75,
-			2.55,
-			clampf((_real_planar_speed - WALK_SPEED) / maxf(0.01, SPRINT_SPEED - WALK_SPEED), 0.0, 1.0)
-		)
-		_breath_phase = fposmod(_breath_phase + delta * stride_freq * TAU, TAU)
+	if state == EXPLORE and is_on_floor():
+		if _real_planar_speed > 0.15:
+			var stride_freq := lerpf(
+				1.75,
+				2.55,
+				clampf((_real_planar_speed - WALK_SPEED) / maxf(0.01, SPRINT_SPEED - WALK_SPEED), 0.0, 1.0)
+			)
+			_breath_phase = fposmod(_breath_phase + delta * stride_freq * TAU, TAU)
+		else:
+			_breath_phase = fposmod(_breath_phase + delta * 0.25 * TAU, TAU)
 	else:
 		_breath_phase = 0.0
 
@@ -1248,14 +1284,14 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	if side_free < 0.99:
 		side_free = maxf(0.0, side_free - 0.14)
 	shoulder = pivot + (shoulder - pivot) * side_free
-	# In tight corridors when moving, gently align camera yaw with travel heading so it never stares into a side wall.
-	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0:
+	# In tight corridors when moving, gently assist camera yaw toward travel heading only after 0.8s of no mouse input.
+	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0 and _mouse_look_idle_time >= 0.8:
 		var mv := Vector2(_last_velocity.x, _last_velocity.z)
 		if mv.length() > 0.5:
 			var move_yaw := atan2(-mv.x, -mv.y)
-			yaw = lerp_angle(yaw, move_yaw, clampf(delta * 5.5, 0.0, 1.0))
-			look_basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
-			right = Basis(Vector3.UP, yaw).x
+			yaw = lerp_angle(yaw, move_yaw, clampf(delta * 1.2, 0.0, 1.0))
+			look_basis = Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z))
+			right = look_basis.x
 			back = look_basis.z
 			shoulder = pivot + right * side
 			side_free = _sweep(pivot, shoulder)
@@ -1356,12 +1392,13 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	var best_dist := INF
 	var best_target := Vector3.ZERO
 	var best_into := Vector3.ZERO
+	var best_needs_crouch := false
 
 	for dir in dirs:
 		if dir.length_squared() < 0.01:
 			continue
 		var wall_hit: Dictionary = {}
-		var ray_heights := [1.05, 0.65, 0.30] if airborne else [0.85, 0.48]
+		var ray_heights := [1.05, 0.65, 0.30] if airborne else [0.85, 0.48, 0.28]
 		for h in ray_heights:
 			_ray_query.from = global_position + Vector3.UP * h
 			_ray_query.to = _ray_query.from + dir * 1.05
@@ -1387,36 +1424,50 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 		var dist := Vector2(wall_pos.x - global_position.x, wall_pos.z - global_position.z).length()
 		if dist >= best_dist:
 			continue
-		# Max climbable height = shoulder height (~1.54m above current feet)
+		# Max climbable height = shoulder height (~1.54m above current feet); min_h allows 0.38m crate->vent lips.
 		var probe_top := 1.66 if airborne else 1.62
-		var probe_bot := 0.20 if airborne else 0.42
-		var min_h := 0.25 if airborne else 0.48
+		var probe_bot := 0.20 if airborne else 0.24
+		var min_h := 0.25 if airborne else 0.34
 		var max_h := 1.54
 		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * (CAPSULE_RADIUS + 0.14)
-		_ray_query.from = probe_xz + Vector3.UP * probe_top
-		_ray_query.to = probe_xz + Vector3.UP * probe_bot
-		var top_hit := space.intersect_ray(_ray_query)
-		if top_hit.is_empty():
-			continue
-		var top_pos: Vector3 = top_hit["position"]
-		var top_n: Vector3 = top_hit["normal"]
-		var ledge_h := top_pos.y - global_position.y
-		if top_n.y < 0.7 or ledge_h < min_h or ledge_h > max_h:
-			continue
-		var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
-		if not _has_climb_clearance(global_position, target_pos):
+		var probe_tops: Array[float] = [probe_top]
+		var low_vent_top := maxf(wall_pos.y - global_position.y + 0.65, 1.05)
+		if low_vent_top < probe_top - 0.15:
+			probe_tops.append(low_vent_top)
+		var matched_target := Vector3.ZERO
+		var matched_clearance := 0
+		for pt in probe_tops:
+			_ray_query.from = probe_xz + Vector3.UP * pt
+			_ray_query.to = probe_xz + Vector3.UP * probe_bot
+			var top_hit := space.intersect_ray(_ray_query)
+			if top_hit.is_empty():
+				continue
+			var top_pos: Vector3 = top_hit["position"]
+			var top_n: Vector3 = top_hit["normal"]
+			var ledge_h := top_pos.y - global_position.y
+			if top_n.y < 0.7 or ledge_h < min_h or ledge_h > max_h:
+				continue
+			var target_pos := Vector3(top_pos.x, top_pos.y + 0.02, top_pos.z)
+			var clearance := _check_climb_clearance(global_position, target_pos)
+			if clearance > 0:
+				matched_target = target_pos
+				matched_clearance = clearance
+				break
+		if matched_clearance == 0:
 			continue
 		best_dist = dist
-		best_target = target_pos
+		best_target = matched_target
 		best_into = into_wall
+		best_needs_crouch = (matched_clearance == 2)
 
 	if best_dist == INF:
 		return false
 
 	# Smoothly align body toward the ledge face and start 2-phase physical mantle
 	body_yaw = atan2(-best_into.x, -best_into.z)
-	crouching = false
-	_crouch_desired = false
+	_climb_end_crouch = best_needs_crouch
+	crouching = best_needs_crouch
+	_crouch_desired = best_needs_crouch
 	_action_state = &"climbing"
 	_climb_from = global_position
 	_climb_to = best_target
@@ -1425,6 +1476,7 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	velocity = Vector3.ZERO
 	floor_snap_length = 0.0
 	_char_anim.play_gesture(&"climb_up", _climb_dur, 1.05)
+	ledge_climb_started.emit()
 	return true
 
 
@@ -1441,12 +1493,13 @@ func _has_headroom_at(feet_pos: Vector3) -> bool:
 	return world.direct_space_state.intersect_shape(_stand_query, 1).is_empty()
 
 
-func _has_climb_clearance(from_pos: Vector3, target_pos: Vector3) -> bool:
+## Returns 0 if blocked, 1 if full standing clearance fits, 2 if crouch clearance (>= 1.15m) fits.
+func _check_climb_clearance(from_pos: Vector3, target_pos: Vector3) -> int:
 	if not is_inside_tree():
-		return true
+		return 1
 	var world := get_world_3d()
 	if world == null or world.direct_space_state == null:
-		return true
+		return 1
 	var space := world.direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var full_cap := CapsuleShape3D.new()
@@ -1455,20 +1508,33 @@ func _has_climb_clearance(from_pos: Vector3, target_pos: Vector3) -> bool:
 	q.shape = full_cap
 	q.collision_mask = collision_mask
 	q.exclude = [get_rid()]
-	# 1. Verify full standing body fits at the target ledge top (not blocked by walls/pillars/low ceilings)
+	# 1. Check standing body first; if blocked by a low ceiling (e.g. 1.32m vent), fall back to crouch clearance (>= 1.15m).
+	var clearance_mode := 1
 	q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * (CAPSULE_HEIGHT * 0.5 + 0.04))
 	if not space.intersect_shape(q, 1).is_empty():
-		return false
+		var crouch_cap := CapsuleShape3D.new()
+		crouch_cap.radius = CAPSULE_RADIUS - 0.03
+		crouch_cap.height = 1.07
+		q.shape = crouch_cap
+		q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * (1.15 * 0.5 + 0.01))
+		if not space.intersect_shape(q, 1).is_empty():
+			return 0
+		clearance_mode = 2
 	# 2. Verify vertical headroom above current position so an overhang doesn't block lifting up
 	var lift_cap := CapsuleShape3D.new()
 	lift_cap.radius = CAPSULE_RADIUS - 0.04
 	lift_cap.height = maxf(target_pos.y - from_pos.y, 0.5)
 	q.shape = lift_cap
-	var lift_center_y := from_pos.y + CAPSULE_HEIGHT * 0.5 + (target_pos.y - from_pos.y) * 0.5
+	var body_h := 1.15 if clearance_mode == 2 else CAPSULE_HEIGHT
+	var lift_center_y := from_pos.y + body_h * 0.5 + (target_pos.y - from_pos.y) * 0.5
 	q.transform = Transform3D(Basis.IDENTITY, Vector3(from_pos.x, lift_center_y, from_pos.z))
 	if not space.intersect_shape(q, 1).is_empty():
-		return false
-	return true
+		return 0
+	return clearance_mode
+
+
+func _has_climb_clearance(from_pos: Vector3, target_pos: Vector3) -> bool:
+	return _check_climb_clearance(from_pos, target_pos) > 0
 
 
 func _can_stand_up() -> bool:
@@ -1485,10 +1551,12 @@ func _consume_buffered_actions() -> void:
 
 
 func _get_stride_camera_breath() -> float:
-	if state != EXPLORE or _real_planar_speed <= 0.15 or not is_on_floor():
+	if state != EXPLORE or not is_on_floor():
 		return 0.0
+	if _real_planar_speed <= 0.15:
+		return sin(_breath_phase) * 0.004 * _breath_intensity
 	var amp := 0.011 if sprinting else 0.006
-	return sin(_breath_phase) * amp * clampf(_real_planar_speed / WALK_SPEED, 0.0, 1.0)
+	return sin(_breath_phase) * amp * clampf(_real_planar_speed / WALK_SPEED, 0.0, 1.0) * _breath_intensity
 
 
 func _lantern_is_carried() -> bool:

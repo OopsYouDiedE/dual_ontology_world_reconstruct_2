@@ -91,7 +91,7 @@ static func pages_of(text:String,reserve:=0)->PackedStringArray:
 	if not page.strip_edges().is_empty():out.append(page.strip_edges())
 	return out
 
-func post(id:String,speaker:String,text:String,speaker_key:String="")->void:
+func post(id:String,speaker:String,text:String,speaker_key:String="",duration_override:float=-1.0)->void:
 	var key:=speaker if speaker_key.is_empty() else speaker_key
 	posted.emit(speaker,text)
 	remove_speaker(key)
@@ -114,7 +114,7 @@ func post(id:String,speaker:String,text:String,speaker_key:String="")->void:
 		line.add_theme_color_override("font_outline_color",Color("27140d"))
 		line.add_theme_constant_override("outline_size",6)
 	add_child(line)
-	entries[key]={"id":id,"speaker":speaker,"text":text,"label":line,"pages":pages,"page":0,"prefix":prefix,"remaining":0.}
+	entries[key]={"id":id,"speaker":speaker,"text":text,"label":line,"pages":pages,"page":0,"prefix":prefix,"remaining":0.,"duration_override":duration_override}
 	_show_page(entries[key])
 
 func _show_page(entry:Dictionary)->void:
@@ -122,7 +122,19 @@ func _show_page(entry:Dictionary)->void:
 	var line:Label=entry.label
 	var shown:=str(entry.prefix)+page
 	line.text=_cjk_break(shown) if _cjk_text(shown) else shown
-	entry.remaining=reading_time(page)
+	var base_time:=reading_time(page)
+	var dur_override:float=float(entry.get("duration_override",-1.0))
+	if dur_override>0.0:
+		var pages_arr:PackedStringArray=entry.pages
+		if pages_arr.size()<=1:
+			entry.remaining=maxf(dur_override,base_time)
+		else:
+			var total_base:=0.0
+			for p in pages_arr:total_base+=reading_time(p)
+			var share:=dur_override*(base_time/total_base) if total_base>0.0 else dur_override/float(pages_arr.size())
+			entry.remaining=maxf(share,base_time)
+	else:
+		entry.remaining=base_time
 	line.modulate.a=1.
 	_fit(line)
 

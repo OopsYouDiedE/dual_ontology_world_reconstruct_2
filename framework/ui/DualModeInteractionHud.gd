@@ -18,6 +18,8 @@ const UiStyle := preload("res://framework/ui/UiTheme.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 const UnifiedInput := preload("res://framework/level/AcademyUnifiedInput.gd")
 
+signal focus_changed(target_id: StringName)
+
 enum Mode { AGGREGATED_CPLUS = 0, DISTRIBUTED_DETROIT = 1 }
 enum State { NONE, POTENTIAL, ACTIVATABLE, SELECTED }
 
@@ -44,6 +46,11 @@ const COL_INK := Color("f2efe9")
 const COL_INK_2 := Color("c4bfb5")
 const COL_BG_DARK := Color(0.055, 0.068, 0.095, 0.88)
 const COL_BG_SOFT := Color(0.055, 0.068, 0.095, 0.56)
+const COL_BLOCKED := Color("d96b6b")
+
+const FOCUS_PULSE_S := 0.12
+const CONFIRM_PULSE_S := 0.16
+const BLOCKED_PULSE_S := 0.14
 
 var mode: int = Mode.AGGREGATED_CPLUS
 var active_enabled := false
@@ -89,6 +96,10 @@ var _settle_after_trigger := false
 var _focus_forced := false
 var _toast_text := ""
 var _toast_timer := 0.0
+var _last_focus_target_id: StringName = &""
+var _focus_pulse_timer := 0.0
+var _confirm_timer := 0.0
+var _blocked_timer := 0.0
 var _font: Font
 
 func _ready() -> void:
@@ -135,6 +146,16 @@ func set_detroit_focus_override(id: String) -> void:
 func show_toast(msg: String, duration := 2.4) -> void:
 	_toast_text = msg
 	_toast_timer = duration
+	queue_redraw()
+
+func pulse_confirm() -> void:
+	_confirm_timer = CONFIRM_PULSE_S
+	_blocked_timer = 0.0
+	queue_redraw()
+
+func pulse_blocked() -> void:
+	_blocked_timer = BLOCKED_PULSE_S
+	_confirm_timer = 0.0
 	queue_redraw()
 
 ## Single-target convenience API (wraps into 1 group)
@@ -210,6 +231,7 @@ func _mark_triggered() -> void:
 	_last_trigger_at = _time
 	_last_trigger_key = _focus_key
 	_settle_after_trigger = true
+	pulse_confirm()
 
 func trigger_selected() -> bool:
 	if not is_selected_active():
@@ -304,9 +326,20 @@ func _detroit_states_named() -> Dictionary:
 
 func _process(dt: float) -> void:
 	_time += dt
+	var anim_active := false
 	if _toast_timer > 0.0:
 		_toast_timer = maxf(0.0, _toast_timer - dt)
-	if active_enabled or _toast_timer > 0.0:
+		anim_active = true
+	if _focus_pulse_timer > 0.0:
+		_focus_pulse_timer = maxf(0.0, _focus_pulse_timer - dt)
+		anim_active = true
+	if _confirm_timer > 0.0:
+		_confirm_timer = maxf(0.0, _confirm_timer - dt)
+		anim_active = true
+	if _blocked_timer > 0.0:
+		_blocked_timer = maxf(0.0, _blocked_timer - dt)
+		anim_active = true
+	if active_enabled or anim_active:
 		queue_redraw()
 
 func _project_to_control(world_pos: Vector3) -> Dictionary:
@@ -338,6 +371,9 @@ func _evaluate_states() -> void:
 	_detroit_states.clear()
 	_detroit_focus_id = ""
 	if not active_enabled or groups.is_empty() or not is_instance_valid(_camera):
+		_focus_key = ""
+		_focus_forced = false
+		_update_focus_target(&"")
 		return
 
 	# 1. C+ Aggregated state per group (at most 1 primary SELECTED group, or nearest ACTIVATABLE preview)
@@ -476,6 +512,21 @@ func _evaluate_states() -> void:
 	if key != _focus_key:
 		_focus_key = key
 		_focus_since = _time
+	var focus_target: StringName = &""
+	if mode == Mode.AGGREGATED_CPLUS:
+		if _cplus_state == State.SELECTED and not _cplus_focus_group_id.is_empty():
+			focus_target = StringName(_cplus_focus_group_id)
+	elif not _detroit_focus_id.is_empty():
+		focus_target = StringName(_detroit_focus_id)
+	_update_focus_target(focus_target)
+
+func _update_focus_target(new_target: StringName) -> void:
+	if new_target == _last_focus_target_id:
+		return
+	_last_focus_target_id = new_target
+	if new_target != &"":
+		_focus_pulse_timer = FOCUS_PULSE_S
+	focus_changed.emit(new_target)
 
 func _draw() -> void:
 	if _font == null:
@@ -521,6 +572,50 @@ func _draw_diamond(center: Vector2, half_size: float, fill_col: Color, border_co
 	if border_col.a > 0.01 and border_w > 0.0:
 		var loop := PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]])
 		draw_polyline(loop, border_col, border_w, true)
+
+func _capsule_feedback_scale() -> float:
+	var s := 1.0
+	if _focus_pulse_timer > 0.0:
+		var t := clampf(1.0 - _focus_pulse_timer / FOCUS_PULSE_S, 0.0, 1.0)
+		s *= 1.0 + 0.06 * sin(PI * pow(t, 0.72))
+	if _confirm_timer > 0.0:
+		var t := clampf(1.0 - _confirm_timer / CONFIRM_PULSE_S, 0.0, 1.0)
+		if t < 0.35:
+			s *= 1.0 - 0.055 * sin((t / 0.35) * PI * 0.5)
+		else:
+			var u := (t - 0.35) / 0.65
+			s *= 1.0 - 0.055 * cos(u * PI * 1.5) * (1.0 - u)
+	return s
+
+func _capsule_feedback_offset_x() -> float:
+	if _blocked_timer <= 0.0:
+		return 0.0
+	var t := clampf(1.0 - _blocked_timer / BLOCKED_PULSE_S, 0.0, 1.0)
+	return sin(t * TAU * 2.5) * 4.5 * (1.0 - t)
+
+func _begin_capsule_transform(capsule_rect: Rect2) -> void:
+	var s := _capsule_feedback_scale()
+	var ox := _capsule_feedback_offset_x()
+	if is_equal_approx(s, 1.0) and is_zero_approx(ox):
+		return
+	var pivot := capsule_rect.get_center()
+	var pos := pivot * (1.0 - s) + Vector2(ox, 0.0)
+	draw_set_transform(pos, 0.0, Vector2(s, s))
+
+func _end_capsule_transform() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+func _draw_capsule_feedback_overlay(capsule_rect: Rect2, alpha: float) -> void:
+	if _confirm_timer > 0.0:
+		var t := clampf(1.0 - _confirm_timer / CONFIRM_PULSE_S, 0.0, 1.0)
+		var flash := pow(1.0 - t, 1.6) * alpha
+		draw_rect(capsule_rect, Color(1.0, 0.96, 0.84, 0.24 * flash), true)
+		draw_rect(capsule_rect, Color(1.0, 0.95, 0.80, 0.92 * flash), false, 1.8)
+	if _blocked_timer > 0.0:
+		var t := clampf(1.0 - _blocked_timer / BLOCKED_PULSE_S, 0.0, 1.0)
+		var damp := (1.0 - t) * alpha
+		draw_rect(capsule_rect, Color(COL_BLOCKED.r, COL_BLOCKED.g, COL_BLOCKED.b, 0.14 * damp), true)
+		draw_rect(capsule_rect, Color(COL_BLOCKED.r, COL_BLOCKED.g, COL_BLOCKED.b, 0.88 * damp), false, 1.5)
 
 func _draw_cplus() -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 3.2)
@@ -579,7 +674,11 @@ func _draw_cplus() -> void:
 	var top_y := bottom_y - total_h
 	var left_x := right_x - bar_w
 
-	draw_rect(Rect2(left_x - 8.0, top_y - 4.0, bar_w + 14.0, total_h + 8.0), Color(0.04, 0.05, 0.075, 0.58 * alpha), true)
+	var capsule_rect := Rect2(left_x - 8.0, top_y - 4.0, bar_w + 14.0, total_h + 8.0)
+	var is_selected_bar := _cplus_state == State.SELECTED
+	if is_selected_bar:
+		_begin_capsule_transform(capsule_rect)
+	draw_rect(capsule_rect, Color(0.04, 0.05, 0.075, 0.58 * alpha), true)
 	draw_line(Vector2(left_x, top_y), Vector2(left_x, bottom_y), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.78 * alpha), 1.5, true)
 	_draw_diamond(Vector2(left_x, (top_y + bottom_y) * 0.5), 3.8, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha), Color.TRANSPARENT, 0.0)
 
@@ -610,6 +709,9 @@ func _draw_cplus() -> void:
 		var tip := R18n.pick("滚轮 / 数字键切换 · 按 E 执行", "Wheel / number keys select · E confirm")
 		var tw := _font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(_font, Vector2(right_x - tw - 2.0, bottom_y - 3.0), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.72))
+	if is_selected_bar:
+		_draw_capsule_feedback_overlay(capsule_rect, alpha)
+		_end_capsule_transform()
 
 func _draw_detroit() -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 3.0)
@@ -658,6 +760,7 @@ func _draw_detroit() -> void:
 
 				var bx := elbow.x if dir_x > 0.0 else end_pt.x
 				var box_rect := Rect2(bx, elbow.y - 50.0, box_w, 48.0)
+				_begin_capsule_transform(box_rect)
 				draw_rect(box_rect, COL_BG_DARK, true)
 				draw_string(_font, Vector2(bx + 10.0, elbow.y - 31.0), part_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, COL_INK)
 
@@ -666,3 +769,5 @@ func _draw_detroit() -> void:
 				draw_rect(krect, COL_BRASS_HI, false, 1.2)
 				draw_string(_font, Vector2(krect.position.x + 6.0, krect.position.y + 13.5), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COL_BRASS_HI)
 				draw_string(_font, Vector2(krect.position.x + 28.0, krect.position.y + 14.0), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, COL_BRASS_HI)
+				_draw_capsule_feedback_overlay(box_rect, 1.0)
+				_end_capsule_transform()

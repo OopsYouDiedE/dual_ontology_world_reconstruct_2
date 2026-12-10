@@ -1,19 +1,25 @@
 extends AcademyLevelBase
 class_name WakeLightAnchorTestbedLevel
 ## Whitebox Opening Testbed (`levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn`).
-## Part 1 (Bedroom): Automated intro -> light-anchor wake -> realistic vent escape.
-## Part 2 (Suspended Blue-Green Cluttered Corridor): Vent seals behind player -> physically
-## clear front crates to reach corridor switch -> switch OFF corridor light to trigger darkness
-## uncertainty (erasing floor-to-ceiling debris wall & condensing a bridge across the black abyss).
+## Part 1 (Bedroom): Short automated doorway intro -> interactive pre-sleep exploration & bed sleep ->
+## light-anchor wake-up reveal -> realistic vent escape.
+## Part 2 (Suspended Blue-Green Cluttered Corridor): Anti-pop-in vent back-seal -> 3-Beat anti-phase
+## light-anchor inversion puzzle (WorkLightAnchor blocked by MovableClutter; 2.3s darkness shift flips
+## shadowed HeavyDebrisWall while warm-lit UncertainAbyssBridge holds) -> ExitDoor Chapter 2 cliffhanger.
 
 const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D.gd")
+const AUDIO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/"
+const NARRATOR_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeNarratorController.gd"
+const JUICE_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeJuiceAudioController.gd"
 
 enum Phase {
 	INTRO_AUTO,
+	PRE_SLEEP_EXPLORE,
 	PRE_SLEEP_DARK_BEAT,
 	SLEEP_TRANSITION,
 	POST_WAKE,
 	IN_CORRIDOR,
+	EXIT_SEQUENCE,
 	ESCAPED,
 }
 
@@ -21,14 +27,14 @@ enum IntroStep {
 	WALK_TO_DOOR,
 	OPEN_DOOR,
 	ENTER_ROOM,
-	LOOK_AT_ROOM,
-	WALK_TO_SWITCH,
-	SWITCH_OFF,
-	WALK_TO_BED,
 }
 
 var root: Node3D
 var player: ShoulderPlayer3D
+
+# Parallel controllers (instantiated and mounted in _ready)
+var _narrator: Node
+var _juice: Node
 
 # Bedroom dynamic nodes
 var door_group: Node3D
@@ -38,6 +44,7 @@ var window_group: Node3D
 var window_sealed_wall: StaticBody3D
 var dark_zone_props: Node3D
 var vent_pre_sleep_grille: Node3D
+var vent_dropped_grille: Node3D
 var bed_interactable: Node
 
 # Corridor dynamic nodes
@@ -49,6 +56,14 @@ var uncertain_bridge: Node3D
 var corridor_switch_interactable: Node
 var corridor_switch_toggle: MeshInstance3D
 var corridor_switch_indicator: MeshInstance3D
+var work_light_anchor: Node3D
+var work_light_spot: SpotLight3D
+var work_light_beam: Node3D
+var work_light_beam_core: Node3D
+var exit_door_hinge: Node3D
+var exit_door_leaf: Node3D
+var exit_door_interactable: Node
+var exit_reveal_light: Light3D
 
 # Lights & environment
 var main_light: OmniLight3D
@@ -70,6 +85,20 @@ var world_env: WorldEnvironment
 var env_vol_room_dark: LocalEnvVol
 var env_vol_corr_dark: LocalEnvVol
 
+# Cached baseline visuals for non-destructive flicker / blocking
+var _main_light_base_energy := 1.20
+var _teal_base_energy := 0.85
+var _exit_reveal_base_energy := 1.45
+var _work_spot_base_energy := 1.8
+var _work_spot_base_range := 9.5
+var _work_beam_base_scale := Vector3.ONE
+var _work_beam_core_base_scale := Vector3.ONE
+var _vent_spill_base_energy := 0.65
+var _exit_leaf_base_xf := Transform3D.IDENTITY
+var _exit_leaf_hinge_world := Vector3.ZERO
+var _has_exit_leaf_base := false
+
+# World & puzzle state
 var _door_open := false
 var _door_yaw := 0.0
 var _door_target_yaw := 0.0
@@ -77,54 +106,99 @@ var _main_light_on := true
 var _corridor_light_on := true
 var _corridor_vent_sealed := false
 var _clutter_cleared := false
+var _clutter_push_delay := 0.0
 var _clutter_slide_t := 0.0
-var _corridor_shifted := false
+var _clutter_slide_done := false
+var _work_light_unblocked := false
+var _debris_present := true
+var _bridge_present := true
+var _corridor_solved := false
+var _corridor_unanchored_flip_seen := false
 var _corr_dark_t := 0.0
+var _corr_dark_flipped_this_cycle := false
+var _corr_dark_beat2_started := false
+var _corr_dark_beat3_cut := false
 
+# Exit door cliffhanger state
+var _exit_opened := false
+var _exit_door_yaw := 0.0
+var _exit_door_target_yaw := 0.0
+var _exit_seq_t := 0.0
+var _chapter_banner_shown := false
+
+# Phase & timing state
 var _phase: int = Phase.INTRO_AUTO
 var _intro_step: int = IntroStep.WALK_TO_DOOR
 var _step_t := 0.0
 var _phase_t := 0.0
+var _elapsed_t := 0.0
 var _step_action_fired := false
 
-# Overlay for the sleep transition + minimal keybind strip (hidden during intro)
-var _fade_rect: ColorRect
-var _hint_panel: PanelContainer
-var _hint_label: Label
+# Camera / immersion / flicker state
+var _sleep_cam_from_xf := Transform3D.IDENTITY
+var _wake_focus_t := -1.0
+var _teal_surge_t := 0.0
+var _abyss_respawn_t := -1.0
+var _abyss_respawned := false
 
-# Level 1 adaptive music, ambience & diegetic SFX system
-const AUDIO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/"
-var _audio_streams: Dictionary = {}
-var _bgm_bedroom: AudioStreamPlayer
-var _bgm_corridor: AudioStreamPlayer
-var _amb_room: AudioStreamPlayer
-var _amb_void: AudioStreamPlayer
-var _rumble_player: AudioStreamPlayer
-var _sfx_pool: Array[AudioStreamPlayer] = []
-var _sfx_pool_idx := 0
-var _audio_rng := RandomNumberGenerator.new()
-var _last_step_tile := -1
-var _last_step_metal := -1
-var _last_step_bridge := -1
-var _prev_player_pos := Vector3.ZERO
-var _prev_on_floor := true
-var _step_dist := 0.0
+# Narrator behavioral trackers
+var _bedroom_dark_probe_t := 0.0
+var _bedroom_dark_probe_fired := false
+var _backseal_stare_t := 0.0
+var _backseal_stare_fired := false
+var _corridor_land_t := 0.0
+
+# Audio & reveal timers
 var _climb_sfx_cd := 0.0
 var _bridge_reveal_played := false
 var _wake_reveal_played := false
 var _wake_sting_timer := -1.0
-var _wake_duck_t := 0.0
-var _bridge_duck_t := 0.0
-var _corridor_land_t := 0.0
-var _bgm_lpf: AudioEffectLowPassFilter
-var _bgm_lpf_hz := 18000.0
-var _audio_ready := false
 
+# UI overlays
+var _fade_rect: ColorRect
+var _hint_panel: PanelContainer
+var _hint_label: Label
+var _chapter_overlay: Control
+var _chapter_title_label: Label
+var _chapter_sub_label: Label
+
+# Emissive material clones
 var _switch_ind_mat: StandardMaterial3D
 var _corr_sw_ind_mat: StandardMaterial3D
 var _main_bulb_mat: StandardMaterial3D
 var _corr_bulb_mat: StandardMaterial3D
 var _pulse_t := 0.0
+
+
+func _ready() -> void:
+	_init_parallel_controllers()
+	super._ready()
+
+
+func _init_parallel_controllers() -> void:
+	if not is_instance_valid(_juice):
+		_juice = _instantiate_optional_controller(JUICE_SCRIPT_PATH, "WakeJuiceAudioController")
+		if is_instance_valid(_juice):
+			_juice.name = "WakeJuiceAudioController"
+			add_child(_juice)
+	if not is_instance_valid(_narrator):
+		_narrator = _instantiate_optional_controller(NARRATOR_SCRIPT_PATH, "WakeNarratorController")
+		if is_instance_valid(_narrator):
+			_narrator.name = "WakeNarratorController"
+			add_child(_narrator)
+
+
+func _instantiate_optional_controller(script_path: String, fallback_name: String) -> Node:
+	var existing := get_node_or_null(fallback_name)
+	if is_instance_valid(existing):
+		return existing
+	if ResourceLoader.exists(script_path):
+		var res := load(script_path)
+		if res is Script and (res as Script).can_instantiate():
+			var inst: Variant = (res as Script).new()
+			if inst is Node:
+				return inst as Node
+	return null
 
 
 func define_level_manifest() -> Dictionary:
@@ -162,6 +236,16 @@ func _on_level_ready() -> void:
 	_setup.call_deferred()
 
 
+func _find_node(node_name: String, preferred_path: String = "") -> Node:
+	if not is_instance_valid(root):
+		return null
+	if not preferred_path.is_empty():
+		var direct := root.get_node_or_null(preferred_path)
+		if is_instance_valid(direct):
+			return direct
+	return root.find_child(node_name, true, false)
+
+
 func _setup() -> void:
 	root = content_root() as Node3D
 	if not is_instance_valid(root):
@@ -181,43 +265,80 @@ func _setup() -> void:
 		vp.positional_shadow_atlas_quad_0 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
 		vp.positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
 
-	player = root.get_node_or_null("Player") as ShoulderPlayer3D
-	door_group = root.get_node_or_null("DynamicState/DoorOpenableGroup") as Node3D
-	door_hinge = root.get_node_or_null("DynamicState/DoorOpenableGroup/DoorHinge") as Node3D
-	door_sealed_wall = root.get_node_or_null("DynamicState/DoorSealedWall") as StaticBody3D
-	window_group = root.get_node_or_null("DynamicState/WindowOpenableGroup") as Node3D
-	window_sealed_wall = root.get_node_or_null("DynamicState/WindowSealedWall") as StaticBody3D
-	dark_zone_props = root.get_node_or_null("DynamicState/DarkZoneProps") as Node3D
-	vent_pre_sleep_grille = root.get_node_or_null("DynamicState/VentPreSleepGrille") as Node3D
-	bed_interactable = root.get_node_or_null("Props/Bed/Bed_Frame/Interactable")
+	player = _find_node("Player", "Player") as ShoulderPlayer3D
+	door_group = _find_node("DoorOpenableGroup", "DynamicState/DoorOpenableGroup") as Node3D
+	door_hinge = _find_node("DoorHinge", "DynamicState/DoorOpenableGroup/DoorHinge") as Node3D
+	door_sealed_wall = _find_node("DoorSealedWall", "DynamicState/DoorSealedWall") as StaticBody3D
+	window_group = _find_node("WindowOpenableGroup", "DynamicState/WindowOpenableGroup") as Node3D
+	window_sealed_wall = _find_node("WindowSealedWall", "DynamicState/WindowSealedWall") as StaticBody3D
+	dark_zone_props = _find_node("DarkZoneProps", "DynamicState/DarkZoneProps") as Node3D
+	vent_pre_sleep_grille = _find_node("VentPreSleepGrille", "DynamicState/VentPreSleepGrille") as Node3D
+	vent_dropped_grille = _find_node("VentDroppedGrille", "DynamicState/VentDroppedGrille") as Node3D
 
-	corridor_vent_sealed_wall = root.get_node_or_null("DynamicState/CorridorVentSealedWall") as StaticBody3D
-	movable_clutter = root.get_node_or_null("DynamicState/MovableClutter") as Node3D
-	movable_clutter_interactable = root.get_node_or_null("DynamicState/MovableClutter/MovCrate_Bottom/Interactable")
-	heavy_debris_wall = root.get_node_or_null("DynamicState/HeavyDebrisWall") as Node3D
-	uncertain_bridge = root.get_node_or_null("DynamicState/UncertainAbyssBridge") as Node3D
-	corridor_switch_interactable = root.get_node_or_null("SuspendedCorridor/CorridorSwitch/CorrSwitchPlate/Interactable")
-	corridor_switch_toggle = root.get_node_or_null("SuspendedCorridor/CorridorSwitch/CorrSwitchToggle") as MeshInstance3D
-	corridor_switch_indicator = root.get_node_or_null("SuspendedCorridor/CorridorSwitch/CorrSwitchIndicator") as MeshInstance3D
+	var bed_frame := _find_node("Bed_Frame", "Props/Bed/Bed_Frame")
+	bed_interactable = bed_frame.get_node_or_null("Interactable") if is_instance_valid(bed_frame) else null
 
-	main_light = root.get_node_or_null("Lighting/MainCeilingLight") as OmniLight3D
-	main_bulb = root.get_node_or_null("Lighting/CeilingLampFixture/CeilingLamp_Bulb") as MeshInstance3D
-	switch_toggle = root.get_node_or_null("Props/MainSwitch/SwitchToggle") as MeshInstance3D
-	switch_indicator = root.get_node_or_null("Props/MainSwitch/SwitchIndicator") as MeshInstance3D
-	switch_guide_light = root.get_node_or_null("Lighting/SwitchGuideLight") as OmniLight3D
-	bedside_omni = root.get_node_or_null("Lighting/BedsideOmniLight") as OmniLight3D
-	bedside_spot = root.get_node_or_null("Lighting/BedsideCliffSpot") as SpotLight3D
-	hallway_light = root.get_node_or_null("Lighting/HallwayCliffLight") as OmniLight3D
-	night_well_light = root.get_node_or_null("Lighting/NightWellMoonLight") as OmniLight3D
-	corridor_teal_light = root.get_node_or_null("Lighting/CorridorTealLight") as OmniLight3D
-	corridor_teal_bulb = root.get_node_or_null("Lighting/CorridorTealFixture/CorrLamp_Bulb") as MeshInstance3D
-	corridor_switch_guide = root.get_node_or_null("Lighting/CorridorSwitchGuideLight") as OmniLight3D
-	corridor_exit_light = root.get_node_or_null("Lighting/CorridorExitLight") as OmniLight3D
-	corridor_abyss_rim = root.get_node_or_null("Lighting/CorridorAbyssRimLight") as OmniLight3D
-	corridor_vent_spill = root.get_node_or_null("Lighting/CorridorVentSpillSpot") as SpotLight3D
+	corridor_vent_sealed_wall = _find_node("CorridorVentSealedWall", "DynamicState/CorridorVentSealedWall") as StaticBody3D
+	movable_clutter = _find_node("MovableClutter", "DynamicState/MovableClutter") as Node3D
+	var mov_crate_bot := _find_node("MovCrate_Bottom", "DynamicState/MovableClutter/MovCrate_Bottom")
+	movable_clutter_interactable = mov_crate_bot.get_node_or_null("Interactable") if is_instance_valid(mov_crate_bot) else null
+	heavy_debris_wall = _find_node("HeavyDebrisWall", "DynamicState/HeavyDebrisWall") as Node3D
+	uncertain_bridge = _find_node("UncertainAbyssBridge", "DynamicState/UncertainAbyssBridge") as Node3D
+
+	var corr_sw_plate := _find_node("CorrSwitchPlate", "SuspendedCorridor/CorridorSwitch/CorrSwitchPlate")
+	corridor_switch_interactable = corr_sw_plate.get_node_or_null("Interactable") if is_instance_valid(corr_sw_plate) else null
+	corridor_switch_toggle = _find_node("CorrSwitchToggle", "SuspendedCorridor/CorridorSwitch/CorrSwitchToggle") as MeshInstance3D
+	corridor_switch_indicator = _find_node("CorrSwitchIndicator", "SuspendedCorridor/CorridorSwitch/CorrSwitchIndicator") as MeshInstance3D
+
+	# P2 WorkLightAnchor & P0 ExitDoor nodes (all looked up safely via find_child)
+	work_light_anchor = _find_node("WorkLightAnchor") as Node3D
+	work_light_spot = _find_node("WorkLightSpot") as SpotLight3D
+	work_light_beam = _find_node("WorkLightBeam") as Node3D
+	work_light_beam_core = _find_node("WorkLightBeamCore") as Node3D
+	exit_door_hinge = _find_node("ExitDoor_Hinge") as Node3D
+	exit_door_leaf = _find_node("ExitDoor_Leaf", "SuspendedCorridor/ExitDoor_Leaf") as Node3D
+	if is_instance_valid(exit_door_leaf):
+		exit_door_interactable = exit_door_leaf.find_child("Interactable", true, false)
+		_exit_leaf_base_xf = exit_door_leaf.global_transform
+		_exit_leaf_hinge_world = _exit_leaf_base_xf.origin + Vector3(0.0, 0.0, -0.55)
+		_has_exit_leaf_base = true
+	exit_reveal_light = _find_node("ExitRevealLight") as Light3D
+
+	main_light = _find_node("MainCeilingLight", "Lighting/MainCeilingLight") as OmniLight3D
+	main_bulb = _find_node("CeilingLamp_Bulb", "Lighting/CeilingLampFixture/CeilingLamp_Bulb") as MeshInstance3D
+	switch_toggle = _find_node("SwitchToggle", "Props/MainSwitch/SwitchToggle") as MeshInstance3D
+	switch_indicator = _find_node("SwitchIndicator", "Props/MainSwitch/SwitchIndicator") as MeshInstance3D
+	switch_guide_light = _find_node("SwitchGuideLight", "Lighting/SwitchGuideLight") as OmniLight3D
+	bedside_omni = _find_node("BedsideOmniLight", "Lighting/BedsideOmniLight") as OmniLight3D
+	bedside_spot = _find_node("BedsideCliffSpot", "Lighting/BedsideCliffSpot") as SpotLight3D
+	hallway_light = _find_node("HallwayCliffLight", "Lighting/HallwayCliffLight") as OmniLight3D
+	night_well_light = _find_node("NightWellMoonLight", "Lighting/NightWellMoonLight") as OmniLight3D
+	corridor_teal_light = _find_node("CorridorTealLight", "Lighting/CorridorTealLight") as OmniLight3D
+	corridor_teal_bulb = _find_node("CorrLamp_Bulb", "Lighting/CorridorTealFixture/CorrLamp_Bulb") as MeshInstance3D
+	corridor_switch_guide = _find_node("CorridorSwitchGuideLight", "Lighting/CorridorSwitchGuideLight") as OmniLight3D
+	corridor_exit_light = _find_node("CorridorExitLight", "Lighting/CorridorExitLight") as OmniLight3D
+	corridor_abyss_rim = _find_node("CorridorAbyssRimLight", "Lighting/CorridorAbyssRimLight") as OmniLight3D
+	corridor_vent_spill = _find_node("CorridorVentSpillSpot", "Lighting/CorridorVentSpillSpot") as SpotLight3D
 	world_env = get_node_or_null("WorldEnvironment") as WorldEnvironment
-	env_vol_room_dark = root.get_node_or_null("EnvironmentVolumes/EnvVol_RoomDark") as LocalEnvVol
-	env_vol_corr_dark = root.get_node_or_null("EnvironmentVolumes/EnvVol_CorridorDark") as LocalEnvVol
+	env_vol_room_dark = _find_node("EnvVol_RoomDark", "EnvironmentVolumes/EnvVol_RoomDark") as LocalEnvVol
+	env_vol_corr_dark = _find_node("EnvVol_CorridorDark", "EnvironmentVolumes/EnvVol_CorridorDark") as LocalEnvVol
+
+	if is_instance_valid(main_light):
+		_main_light_base_energy = main_light.light_energy
+	if is_instance_valid(corridor_teal_light):
+		_teal_base_energy = corridor_teal_light.light_energy
+	if is_instance_valid(exit_reveal_light):
+		_exit_reveal_base_energy = maxf(exit_reveal_light.light_energy, 0.85)
+		exit_reveal_light.visible = false
+	if is_instance_valid(work_light_spot):
+		_work_spot_base_energy = work_light_spot.light_energy
+		_work_spot_base_range = work_light_spot.spot_range
+	if is_instance_valid(work_light_beam):
+		_work_beam_base_scale = work_light_beam.scale
+	if is_instance_valid(work_light_beam_core):
+		_work_beam_core_base_scale = work_light_beam_core.scale
+	if is_instance_valid(corridor_vent_spill):
+		_vent_spill_base_energy = corridor_vent_spill.light_energy
 
 	if is_instance_valid(main_bulb) and main_bulb.material_override is StandardMaterial3D:
 		_main_bulb_mat = (main_bulb.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
@@ -232,14 +353,32 @@ func _setup() -> void:
 		_corr_bulb_mat = (corridor_teal_bulb.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
 		corridor_teal_bulb.material_override = _corr_bulb_mat
 
+	_connect_player_signals()
 	_build_overlay()
-	_setup_level_audio()
+	_setup_parallel_controllers()
 	WhiteboxRender.apply_to_scene(root)
 
 	if is_instance_valid(runtime) and is_instance_valid(runtime.interactions):
 		runtime.interactions.add_scan_root(root)
 
 	_start_auto_intro()
+
+
+func _setup_parallel_controllers() -> void:
+	if is_instance_valid(_juice) and _juice.has_method("setup"):
+		_juice.call("setup", self, player, AUDIO_DIR)
+	if is_instance_valid(_narrator) and _narrator.has_method("setup"):
+		var presenter: Node = dialogue_presenter if is_instance_valid(dialogue_presenter) else (runtime.dialogue if is_instance_valid(runtime) else null)
+		_narrator.call("setup", self, presenter, _juice)
+
+
+func _connect_player_signals() -> void:
+	if not is_instance_valid(player):
+		return
+	if player.has_signal("footstep") and not player.is_connected("footstep", _on_player_footstep):
+		player.connect("footstep", _on_player_footstep)
+	if player.has_signal("ledge_climb_started") and not player.is_connected("ledge_climb_started", _on_player_ledge_climb):
+		player.connect("ledge_climb_started", _on_player_ledge_climb)
 
 
 func _build_overlay() -> void:
@@ -265,10 +404,39 @@ func _build_overlay() -> void:
 
 	_hint_label = Label.new()
 	_hint_label.name = "MinimalControlHint"
-	_hint_label.text = "WASD 移动  ·  Space 攀爬  ·  C 蹲伏  ·  E 互动  ·  R 重置"
+	_hint_label.text = "WASD 移动  ·  Space 攀爬  ·  C 蹲伏  ·  E 互动  ·  R 重玩醒来  ·  Shift+R 完整重来"
 	UiStyle.style_label(_hint_label, UiStyle.make_font(), 13, Color(0.92, 0.94, 0.98, 0.94), 1)
 	_hint_panel.add_child(_hint_label)
 	ui_layer.add_child(_hint_panel)
+
+	# Chapter 2 cliffhanger banner (hidden until ExitDoor sequence finishes fade-to-black)
+	_chapter_overlay = Control.new()
+	_chapter_overlay.name = "Chapter2BannerOverlay"
+	_chapter_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_chapter_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_chapter_overlay.visible = false
+	_chapter_overlay.modulate.a = 0.0
+
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_preset(Control.PRESET_CENTER)
+	vbox.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	vbox.grow_vertical = Control.GROW_DIRECTION_BOTH
+	vbox.add_theme_constant_override("separation", 18)
+
+	_chapter_title_label = Label.new()
+	_chapter_title_label.text = "第二章 · 中心拼图室（HB）"
+	_chapter_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiStyle.style_label(_chapter_title_label, UiStyle.make_font(), 32, Color(0.84, 0.93, 1.0, 0.98), 2)
+	vbox.add_child(_chapter_title_label)
+
+	_chapter_sub_label = Label.new()
+	_chapter_sub_label.text = "按 Enter / Space 继续探索  ·  按 R 从醒来重玩  ·  按 Shift+R 完整重来"
+	_chapter_sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	UiStyle.style_label(_chapter_sub_label, UiStyle.make_font(), 15, Color(0.68, 0.78, 0.88, 0.86), 1)
+	vbox.add_child(_chapter_sub_label)
+
+	_chapter_overlay.add_child(vbox)
+	ui_layer.add_child(_chapter_overlay)
 
 
 func _set_player_control_and_prompts(enabled: bool) -> void:
@@ -290,21 +458,23 @@ func _set_player_control_and_prompts(enabled: bool) -> void:
 			runtime.refresh_interactions()
 
 
-func _start_auto_intro() -> void:
-	_stop_dark_rumble()
+func _reset_common_state() -> void:
+	if is_instance_valid(_juice) and _juice.has_method("reset"):
+		_juice.call("reset")
+	if is_instance_valid(_narrator) and _narrator.has_method("reset"):
+		_narrator.call("reset")
+
 	_bridge_reveal_played = false
 	_wake_reveal_played = false
 	_wake_sting_timer = -1.0
-	_wake_duck_t = 0.0
-	_bridge_duck_t = 0.0
 	_corridor_land_t = 0.0
-	_bgm_lpf_hz = 18000.0
-	_step_dist = 0.0
 	_climb_sfx_cd = 0.0
-	_prev_on_floor = true
 	_fade_rect.color.a = 0.0
-	_phase = Phase.INTRO_AUTO
-	_intro_step = IntroStep.WALK_TO_DOOR
+	if is_instance_valid(_chapter_overlay):
+		_chapter_overlay.visible = false
+		_chapter_overlay.modulate.a = 0.0
+	_chapter_banner_shown = false
+
 	_step_t = 0.0
 	_phase_t = 0.0
 	_step_action_fired = false
@@ -313,308 +483,179 @@ func _start_auto_intro() -> void:
 	_door_target_yaw = 0.0
 	_corridor_vent_sealed = false
 	_clutter_cleared = false
+	_clutter_push_delay = 0.0
 	_clutter_slide_t = 0.0
-	_corridor_shifted = false
+	_clutter_slide_done = false
+	_work_light_unblocked = false
+	_debris_present = true
+	_bridge_present = true
+	_corridor_solved = false
+	_corridor_unanchored_flip_seen = false
 	_corr_dark_t = 0.0
+	_corr_dark_flipped_this_cycle = false
+	_corr_dark_beat2_started = false
+	_corr_dark_beat3_cut = false
 
+	_exit_opened = false
+	_exit_door_yaw = 0.0
+	_exit_door_target_yaw = 0.0
+	_exit_seq_t = 0.0
+	_wake_focus_t = -1.0
+	_teal_surge_t = 0.0
+	_abyss_respawn_t = -1.0
+	_abyss_respawned = false
+
+	_bedroom_dark_probe_t = 0.0
+	_bedroom_dark_probe_fired = false
+	_backseal_stare_t = 0.0
+	_backseal_stare_fired = false
+
+	if is_instance_valid(player):
+		player.ots_fov_override = -1.0
+		_set_player_breath(1.0)
 	if is_instance_valid(door_hinge):
 		door_hinge.rotation.y = 0.0
-	if is_instance_valid(hallway_light):
-		hallway_light.visible = true
+	if is_instance_valid(exit_door_hinge):
+		exit_door_hinge.rotation.y = 0.0
+	elif _has_exit_leaf_base and is_instance_valid(exit_door_leaf):
+		exit_door_leaf.global_transform = _exit_leaf_base_xf
+		_set_collision_enabled(exit_door_leaf, true)
+	if is_instance_valid(exit_reveal_light):
+		exit_reveal_light.visible = false
+		exit_reveal_light.light_energy = 0.0
 	if is_instance_valid(movable_clutter):
 		movable_clutter.position = Vector3.ZERO
 	if is_instance_valid(movable_clutter_interactable):
 		movable_clutter_interactable.set("enabled", false)
 	if is_instance_valid(corridor_switch_interactable):
-		corridor_switch_interactable.set("enabled", false) # Unblocked once front crates are cleared
+		corridor_switch_interactable.set("enabled", false)
+	if is_instance_valid(exit_door_interactable):
+		exit_door_interactable.set("enabled", false)
+
+	_set_subtree_enabled(corridor_vent_sealed_wall, false)
+	# P2 initial state: HeavyDebrisWall AND UncertainAbyssBridge are BOTH present!
+	_set_subtree_enabled(heavy_debris_wall, true)
+	_set_subtree_enabled(uncertain_bridge, true)
+	_update_work_light_visuals()
+
+
+func _start_auto_intro() -> void:
+	_reset_common_state()
+	_phase = Phase.INTRO_AUTO
+	_intro_step = IntroStep.WALK_TO_DOOR
+
+	if is_instance_valid(hallway_light):
+		hallway_light.visible = true
+	if is_instance_valid(bed_interactable):
+		bed_interactable.set("enabled", false)
 
 	_apply_world_state(false)
-	_set_subtree_enabled(corridor_vent_sealed_wall, false)
-	_set_subtree_enabled(heavy_debris_wall, true)
-	_set_subtree_enabled(uncertain_bridge, false)
 	_set_main_light(true, false)
 	_set_corridor_light(true, false)
 
-	if is_instance_valid(bed_interactable):
-		bed_interactable.set("enabled", false)
 	if is_instance_valid(player):
 		player.rotation = Vector3.ZERO
 		player.spawn_at(Vector3(5.80, 0.02, 0.0), deg_to_rad(90.0))
-		_prev_player_pos = player.global_position
 	_set_player_control_and_prompts(false)
 	if is_instance_valid(world_env) and is_instance_valid(player):
 		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, 0.0)
 
 
-func _load_ogg_stream(key: String, loop_enabled: bool = false) -> AudioStream:
-	var abs_path := ProjectSettings.globalize_path(AUDIO_DIR + key + ".ogg")
-	if not FileAccess.file_exists(abs_path):
-		return null
-	var stream := AudioStreamOggVorbis.load_from_file(abs_path)
-	if stream != null:
-		stream.loop = loop_enabled
-	return stream
+func _reset_to_post_wake() -> void:
+	_reset_common_state()
+	_phase = Phase.POST_WAKE
+	if is_instance_valid(hallway_light):
+		hallway_light.visible = false
+	if is_instance_valid(bed_interactable):
+		bed_interactable.set("enabled", false)
 
+	_apply_world_state(true)
+	_set_main_light(false, false)
+	_set_corridor_light(true, false)
 
-func _make_stem_player(node_name: String, key: String, init_db: float) -> AudioStreamPlayer:
-	var p := AudioStreamPlayer.new()
-	p.name = node_name
-	p.volume_db = init_db
-	var s := _load_ogg_stream(key, true)
-	if s != null:
-		_audio_streams[key] = s
-		p.stream = s
-	add_child(p)
-	if s != null:
-		p.play()
-	return p
-
-
-func _setup_level_audio() -> void:
-	_audio_rng.seed = 190002
-	# Duck global AcademyMusic autoload so Level 1 adaptive stems own the soundtrack cleanly
-	var am := get_node_or_null("/root/AcademyMusic")
-	if am != null and am.has_method("stop"):
-		am.call("stop", 0.5)
-
-	# Ensure Master bus has a clean True-Peak-style Limiter (-1.5 dB ceiling)
-	var master_idx := AudioServer.get_bus_index("Master")
-	if master_idx >= 0:
-		var has_lim := false
-		for ei in range(AudioServer.get_bus_effect_count(master_idx)):
-			if AudioServer.get_bus_effect(master_idx, ei) is AudioEffectLimiter:
-				has_lim = true
-				break
-		if not has_lim:
-			var lim := AudioEffectLimiter.new()
-			lim.ceiling_db = -1.8
-			lim.threshold_db = -3.8
-			AudioServer.add_bus_effect(master_idx, lim)
-
-	# Dedicated bus for Bedroom Piano so lights-off smoothly sweeps low-pass filter (18kHz -> 1.5kHz)
-	var bed_bus_idx := AudioServer.get_bus_index("L1BedroomBgm")
-	if bed_bus_idx < 0:
-		AudioServer.add_bus()
-		bed_bus_idx = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(bed_bus_idx, "L1BedroomBgm")
-		AudioServer.set_bus_send(bed_bus_idx, "Master")
-		_bgm_lpf = AudioEffectLowPassFilter.new()
-		_bgm_lpf.cutoff_hz = 18000.0
-		_bgm_lpf.resonance = 0.55
-		AudioServer.add_bus_effect(bed_bus_idx, _bgm_lpf)
-	else:
-		for ei in range(AudioServer.get_bus_effect_count(bed_bus_idx)):
-			var eff := AudioServer.get_bus_effect(bed_bus_idx, ei)
-			if eff is AudioEffectLowPassFilter:
-				_bgm_lpf = eff as AudioEffectLowPassFilter
-				break
-
-	_bgm_bedroom = _make_stem_player("BgmBedroomWarm", "bgm_bedroom_warm", -6.5)
-	_bgm_bedroom.bus = "L1BedroomBgm"
-	_bgm_corridor = _make_stem_player("BgmCorridorLiminal", "bgm_corridor_liminal", -48.0)
-	_amb_room = _make_stem_player("AmbRoomNight", "amb_room_night", -10.5)
-	_amb_void = _make_stem_player("AmbDarkVoid", "amb_dark_void", -48.0)
-
-	_rumble_player = AudioStreamPlayer.new()
-	_rumble_player.name = "DarkShiftRumble"
-	_rumble_player.volume_db = -2.0
-	var rumble_s := _load_ogg_stream("sfx_dark_shift_rumble", false)
-	if rumble_s != null:
-		_audio_streams["sfx_dark_shift_rumble"] = rumble_s
-		_rumble_player.stream = rumble_s
-	add_child(_rumble_player)
-
-	var sfx_keys := [
-		"sfx_footstep_tile_1", "sfx_footstep_tile_2", "sfx_footstep_tile_3",
-		"sfx_footstep_metal_1", "sfx_footstep_metal_2", "sfx_footstep_metal_3",
-		"sfx_footstep_bridge_1", "sfx_footstep_bridge_2", "sfx_footstep_bridge_3",
-		"sfx_door_open", "sfx_door_close",
-		"sfx_switch_on", "sfx_switch_off",
-		"sfx_bed_settle", "sfx_shift_complete",
-		"sfx_climb", "sfx_vent_land", "sfx_vent_backseal",
-		"sfx_crate_slide", "sfx_bridge_reveal", "sfx_exit_latch",
-		"sfx_wake_reveal_sting",
-	]
-	for k in sfx_keys:
-		var st := _load_ogg_stream(k, false)
-		if st != null:
-			_audio_streams[k] = st
-
-	_sfx_pool.clear()
-	for i in range(6):
-		var sp := AudioStreamPlayer.new()
-		sp.name = "SfxVoice_%d" % i
-		add_child(sp)
-		_sfx_pool.append(sp)
-	_audio_ready = true
-
-
-func _play_sfx(key: String, volume_db: float = -7.0, pitch_scale: float = 1.0) -> void:
-	if not _audio_ready or _sfx_pool.is_empty():
-		return
-	var st: AudioStream = _audio_streams.get(key, null)
-	if st == null:
-		return
-	var sp := _sfx_pool[_sfx_pool_idx]
-	_sfx_pool_idx = (_sfx_pool_idx + 1) % _sfx_pool.size()
-	sp.stop()
-	sp.stream = st
-	sp.volume_db = volume_db
-	sp.pitch_scale = pitch_scale
-	sp.play()
-
-
-func _start_dark_rumble(volume_db: float = -7.0) -> void:
-	if not is_instance_valid(_rumble_player) or _rumble_player.stream == null:
-		return
-	_rumble_player.volume_db = volume_db
-	if not _rumble_player.playing:
-		_rumble_player.play()
-
-
-func _stop_dark_rumble() -> void:
-	if is_instance_valid(_rumble_player) and _rumble_player.playing:
-		_rumble_player.stop()
-
-
-func _update_adaptive_audio(delta: float) -> void:
-	if not _audio_ready:
-		return
-	var t_bed := -48.0
-	var t_corr := -48.0
-	var t_room := -48.0
-	var t_void := -48.0
-
-	var in_vent := false
 	if is_instance_valid(player):
-		var pp := player.global_position
-		in_vent = (pp.x <= -2.95 and pp.x >= -5.60 and pp.y > 1.45)
-
-	if _wake_sting_timer >= 0.0:
-		_wake_sting_timer -= delta
-		if _wake_sting_timer <= 0.0:
-			_wake_sting_timer = -1.0
-			_play_sfx("sfx_wake_reveal_sting", -2.5, 1.0)
-	if _wake_duck_t > 0.0:
-		_wake_duck_t = maxf(0.0, _wake_duck_t - delta)
-	if _bridge_duck_t > 0.0:
-		_bridge_duck_t = maxf(0.0, _bridge_duck_t - delta)
-
-	var target_lpf := 18000.0
-	match _phase:
-		Phase.INTRO_AUTO:
-			t_bed = -6.0 if _main_light_on else -12.5
-			target_lpf = 18000.0 if _main_light_on else 1500.0
-			t_room = -10.5
-			t_void = -48.0 if _main_light_on else -16.5
-		Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION:
-			t_bed = -24.0
-			target_lpf = 950.0
-			t_room = -16.0
-			t_void = -9.5
-		Phase.POST_WAKE:
-			if in_vent:
-				t_bed = -16.5
-				target_lpf = 2400.0
-				t_corr = -12.5
-				t_room = -18.0
-				t_void = -13.0
-			elif _main_light_on:
-				t_bed = -14.5 if _wake_duck_t > 0.0 else -7.0
-				target_lpf = 2600.0 if _wake_duck_t > 0.0 else 15000.0
-				t_room = -11.5
-				t_void = -26.0
-			else:
-				t_bed = -15.5
-				target_lpf = 1350.0
-				t_room = -13.0
-				t_void = -10.0
-		Phase.IN_CORRIDOR:
-			if _corridor_light_on:
-				var base_corr := -7.2 if _corridor_shifted else -8.2
-				t_corr = base_corr - (4.5 if _bridge_duck_t > 0.0 else 0.0)
-				t_room = -34.0
-				t_void = -15.5 - (5.0 if _bridge_duck_t > 0.0 else 0.0)
-			else:
-				t_corr = -24.0
-				t_void = -8.0
-		Phase.ESCAPED:
-			t_bed = -7.0
-			target_lpf = 18000.0
-			t_corr = -12.0
-			t_room = -16.0
-			t_void = -26.0
-
-	var k := clampf(delta * 3.2, 0.0, 1.0)
-	if is_instance_valid(_bgm_bedroom):
-		_bgm_bedroom.volume_db = lerpf(_bgm_bedroom.volume_db, t_bed, k)
-	if _bgm_lpf != null:
-		_bgm_lpf_hz = lerpf(_bgm_lpf_hz, target_lpf, clampf(delta * 4.5, 0.0, 1.0))
-		_bgm_lpf.cutoff_hz = _bgm_lpf_hz
-	if is_instance_valid(_bgm_corridor):
-		_bgm_corridor.volume_db = lerpf(_bgm_corridor.volume_db, t_corr, k)
-	if is_instance_valid(_amb_room):
-		_amb_room.volume_db = lerpf(_amb_room.volume_db, t_room, k)
-	if is_instance_valid(_amb_void):
-		_amb_void.volume_db = lerpf(_amb_void.volume_db, t_void, k)
+		player.rotation = Vector3.ZERO
+		player.spawn_at(Vector3(-1.35, 0.02, 1.25), deg_to_rad(-90.0))
+	_set_player_control_and_prompts(true)
+	_begin_wake_immersion()
+	if is_instance_valid(world_env) and is_instance_valid(player):
+		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, 0.0)
 
 
-func _update_footsteps_and_motion(delta: float) -> void:
-	if not _audio_ready or not is_instance_valid(player):
+func _begin_wake_immersion() -> void:
+	_wake_focus_t = 0.0
+	_set_player_breath(2.2)
+
+
+func _set_player_breath(intensity: float) -> void:
+	if is_instance_valid(player) and player.has_method("set_breath_intensity"):
+		player.call("set_breath_intensity", intensity)
+
+
+func _narrate(beat_id: StringName, delay_s: float = 0.0) -> void:
+	if is_instance_valid(_narrator) and _narrator.has_method("trigger_beat"):
+		_narrator.call("trigger_beat", beat_id, delay_s)
+
+
+func _narrator_call(method_name: String, args: Array = []) -> void:
+	if is_instance_valid(_narrator) and _narrator.has_method(method_name):
+		_narrator.callv(method_name, args)
+
+
+func _play_2d_sfx(sfx_name: String, volume_db: float = -4.0, pitch: float = 1.0) -> void:
+	if is_instance_valid(_juice) and _juice.has_method("play_2d_sfx"):
+		_juice.call("play_2d_sfx", sfx_name, volume_db, pitch)
+
+
+func _play_3d_sfx(sfx_name: String, world_pos: Vector3, volume_db: float = -4.0, pitch: float = 1.0) -> void:
+	if is_instance_valid(_juice) and _juice.has_method("play_3d_sfx"):
+		_juice.call("play_3d_sfx", sfx_name, world_pos, volume_db, pitch)
+
+
+func _trigger_juice_beat(beat: StringName) -> void:
+	if is_instance_valid(_juice) and _juice.has_method("trigger_beat_feedback"):
+		_juice.call("trigger_beat_feedback", beat)
+
+
+func _add_trauma(amount: float) -> void:
+	if is_instance_valid(player) and player.has_method("add_camera_trauma"):
+		player.call("add_camera_trauma", amount)
+
+
+func _start_dark_rumble(volume_db: float = -6.0, fade_s: float = 0.15) -> void:
+	if is_instance_valid(_juice) and _juice.has_method("start_dark_rumble"):
+		_juice.call("start_dark_rumble", volume_db, fade_s)
+
+
+func _stop_dark_rumble(fade_s: float = 0.20) -> void:
+	if is_instance_valid(_juice) and _juice.has_method("stop_dark_rumble"):
+		_juice.call("stop_dark_rumble", fade_s)
+
+
+func _on_player_footstep(_side: int = 0, _speed: float = 1.0) -> void:
+	if not is_instance_valid(player):
 		return
-	if _climb_sfx_cd > 0.0:
-		_climb_sfx_cd = maxf(0.0, _climb_sfx_cd - delta)
+	if _phase in [Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED]:
+		return
 	var cur_pos := player.global_position
-	if _phase in [Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION]:
-		_prev_player_pos = cur_pos
-		_prev_on_floor = true
-		_step_dist = 0.0
+	var in_vent_duct := (cur_pos.x <= -2.95 and cur_pos.x >= -5.50 and cur_pos.y > 1.45)
+	var on_bridge := (_bridge_present and cur_pos.x <= -8.15 and cur_pos.x >= -11.45 and cur_pos.y > -0.5)
+	var surf: StringName = &"tile"
+	if on_bridge:
+		surf = &"bridge"
+	elif in_vent_duct:
+		surf = &"metal"
+	if is_instance_valid(_juice) and _juice.has_method("play_footstep"):
+		_juice.call("play_footstep", surf)
+
+
+func _on_player_ledge_climb(_arg0: Variant = null, _arg1: Variant = null) -> void:
+	if _climb_sfx_cd > 0.0:
 		return
-
-	var dx := cur_pos.x - _prev_player_pos.x
-	var dz := cur_pos.z - _prev_player_pos.z
-	var dy := cur_pos.y - _prev_player_pos.y
-	var horiz := sqrt(dx * dx + dz * dz)
-	var on_floor := player.is_on_floor()
-
-	# Detect climb/jump/mantle onset
-	if _climb_sfx_cd <= 0.0 and _phase in [Phase.POST_WAKE, Phase.IN_CORRIDOR]:
-		if (_prev_on_floor and not on_floor and player.velocity.y > 1.8) or (dy > 0.22 and horiz < 0.45):
-			_play_sfx("sfx_climb", -3.5, _audio_rng.randf_range(0.95, 1.06))
-			_climb_sfx_cd = 0.48
-
-	# Speed-driven footsteps on tile vs. metal (vent duct / condensed abyss bridge)
-	if on_floor and horiz > 0.002 and horiz < 1.5:
-		_step_dist += horiz
-		var stride := 0.92 if _phase == Phase.INTRO_AUTO else 1.05
-		if _step_dist >= stride:
-			_step_dist = fmod(_step_dist, stride)
-			var in_vent_duct := (cur_pos.x <= -2.95 and cur_pos.x >= -5.50 and cur_pos.y > 1.45)
-			var on_bridge := (_corridor_shifted and cur_pos.x <= -8.15 and cur_pos.x >= -11.45 and cur_pos.y > -0.5)
-			var db_jit := _audio_rng.randf_range(-1.4, 1.1)
-			if on_bridge:
-				var idx := _audio_rng.randi_range(0, 2)
-				if idx == _last_step_bridge:
-					idx = (idx + 1) % 3
-				_last_step_bridge = idx
-				_play_sfx("sfx_footstep_bridge_%d" % (idx + 1), -4.8 + _audio_rng.randf_range(-1.6, 1.4), _audio_rng.randf_range(0.94, 1.06))
-			elif in_vent_duct:
-				var idx := _audio_rng.randi_range(0, 2)
-				if idx == _last_step_metal:
-					idx = (idx + 1) % 3
-				_last_step_metal = idx
-				_play_sfx("sfx_footstep_metal_%d" % (idx + 1), -4.5 + db_jit, _audio_rng.randf_range(0.94, 1.06))
-			else:
-				var idx := _audio_rng.randi_range(0, 2)
-				if idx == _last_step_tile:
-					idx = (idx + 1) % 3
-				_last_step_tile = idx
-				_play_sfx("sfx_footstep_tile_%d" % (idx + 1), -6.2 + db_jit, _audio_rng.randf_range(0.94, 1.06))
-	elif not on_floor:
-		_step_dist = 0.0
-
-	_prev_player_pos = cur_pos
-	_prev_on_floor = on_floor
+	if _phase in [Phase.POST_WAKE, Phase.IN_CORRIDOR]:
+		_play_2d_sfx("sfx_climb", -3.5, randf_range(0.95, 1.06))
+		_add_trauma(0.08)
+		_climb_sfx_cd = 0.48
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -622,7 +663,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_R:
-			reset_testbed()
+			if event.shift_pressed:
+				_start_auto_intro()
+			else:
+				_reset_to_post_wake()
+		elif _phase == Phase.ESCAPED and _chapter_banner_shown and event.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]:
+			_reset_to_post_wake()
 
 
 func _steer_ai_toward(target: Vector3, formal_walk := false) -> bool:
@@ -660,7 +706,7 @@ func _physics_process(delta: float) -> void:
 				_step_action_fired = true
 				_door_open = true
 				_door_target_yaw = deg_to_rad(-94.0)
-				_play_sfx("sfx_door_open", -4.5, 1.0)
+				_play_2d_sfx("sfx_door_open", -4.5, 1.0)
 			if _step_t >= 0.60:
 				_intro_step = IntroStep.ENTER_ROOM
 				_step_t = 0.0
@@ -669,56 +715,180 @@ func _physics_process(delta: float) -> void:
 			if _steer_ai_toward(Vector3(1.90, 0.02, 0.0)):
 				_door_open = false
 				_door_target_yaw = 0.0
-				_play_sfx("sfx_door_close", -4.2, 1.0)
-				_intro_step = IntroStep.LOOK_AT_ROOM
-				_step_t = 0.0
-				_step_action_fired = false
-		IntroStep.LOOK_AT_ROOM:
-			if not _step_action_fired:
-				if _steer_ai_toward(Vector3(1.55, 0.02, -0.15)):
-					_step_action_fired = true
-					_step_t = 0.0
-			else:
-				if is_instance_valid(player):
-					player.set_ai_input(Vector3.ZERO, deg_to_rad(18.0))
-				if _step_t >= 0.85:
-					_intro_step = IntroStep.WALK_TO_SWITCH
-					_step_t = 0.0
-					_step_action_fired = false
-		IntroStep.WALK_TO_SWITCH:
-			if _steer_ai_toward(Vector3(2.46, 0.02, 1.14), false):
-				_intro_step = IntroStep.SWITCH_OFF
-				_step_t = 0.0
-				_step_action_fired = false
-		IntroStep.SWITCH_OFF:
-			if is_instance_valid(player):
-				var sw_yaw := deg_to_rad(-90.0) if _step_t < 0.56 else deg_to_rad(-165.0)
-				player.set_ai_input(Vector3.ZERO, sw_yaw)
-			if not _step_action_fired and _step_t >= 0.28:
-				_step_action_fired = true
-				if is_instance_valid(player):
-					player.trigger_controller_action(&"interact")
-			if _step_t >= 0.54 and _main_light_on:
-				_set_main_light(false)
-			if _step_t >= 1.10:
-				_intro_step = IntroStep.WALK_TO_BED
-				_step_t = 0.0
-				_step_action_fired = false
-		IntroStep.WALK_TO_BED:
-			if _steer_ai_toward(Vector3(-1.35, 0.02, 1.35)):
-				if is_instance_valid(player):
-					player.set_ai_input(Vector3.ZERO, deg_to_rad(180.0))
-					player.set_physics_process(false)
-					player.set_process(false)
-				_phase = Phase.PRE_SLEEP_DARK_BEAT
+				_play_2d_sfx("sfx_door_close", -4.2, 1.0)
+				# P1: Immediately hand control to player after entering & closing the door
+				_phase = Phase.PRE_SLEEP_EXPLORE
 				_phase_t = 0.0
-				_play_sfx("sfx_bed_settle", -3.0, 1.0)
+				if is_instance_valid(bed_interactable):
+					bed_interactable.set("enabled", true)
+				_set_player_control_and_prompts(true)
+				_narrate(&"sleep_intro", 0.7)
+
+
+func _get_player_look_forward_xz() -> Vector3:
+	var fwd := Vector3.LEFT
+	if is_instance_valid(player):
+		if is_instance_valid(player.camera):
+			fwd = -player.camera.global_transform.basis.z
+		else:
+			fwd = Vector3(-sin(player.yaw), 0.0, -cos(player.yaw))
+	fwd.y = 0.0
+	if fwd.length_squared() > 0.0001:
+		return fwd.normalized()
+	return Vector3.LEFT
+
+
+func _phase_name_for_juice() -> String:
+	match _phase:
+		Phase.INTRO_AUTO, Phase.PRE_SLEEP_EXPLORE:
+			return "INTRO_AUTO"
+		Phase.PRE_SLEEP_DARK_BEAT:
+			return "PRE_SLEEP_DARK_BEAT"
+		Phase.SLEEP_TRANSITION:
+			return "SLEEP_TRANSITION"
+		Phase.POST_WAKE:
+			return "POST_WAKE"
+		Phase.IN_CORRIDOR:
+			return "IN_CORRIDOR"
+		Phase.EXIT_SEQUENCE, Phase.ESCAPED:
+			return "ESCAPED"
+		_:
+			return "INTRO_AUTO"
+
+
+func _update_work_light_visuals() -> void:
+	if is_instance_valid(work_light_spot):
+		work_light_spot.visible = true
+		if _work_light_unblocked:
+			work_light_spot.light_energy = _work_spot_base_energy
+			work_light_spot.spot_range = _work_spot_base_range
+		else:
+			# Dim truncated beam stopped against MovableClutter (does not reach bridge)
+			work_light_spot.light_energy = _work_spot_base_energy * 0.22
+			work_light_spot.spot_range = minf(_work_spot_base_range, 1.85)
+	if is_instance_valid(work_light_beam):
+		work_light_beam.visible = true
+		work_light_beam.scale = _work_beam_base_scale if _work_light_unblocked else Vector3(
+			_work_beam_base_scale.x * 0.65,
+			_work_beam_base_scale.y * 0.65,
+			_work_beam_base_scale.z * 0.22
+		)
+	if is_instance_valid(work_light_beam_core):
+		work_light_beam_core.visible = _work_light_unblocked
+		work_light_beam_core.scale = _work_beam_core_base_scale
+
+
+func _update_wake_fov_and_breath(delta: float) -> void:
+	if not is_instance_valid(player) or _wake_focus_t < 0.0:
+		return
+	_wake_focus_t += delta
+	var t_fov := clampf(_wake_focus_t / 1.8, 0.0, 1.0)
+	var ease_fov := t_fov * t_fov * (3.0 - 2.0 * t_fov)
+	var fov_offset := lerpf(-6.0, 0.0, ease_fov)
+	player.ots_fov_override = ShoulderPlayer3D.OTS_FOV + fov_offset if absf(fov_offset) > 0.02 else -1.0
+
+	var t_breath := clampf(_wake_focus_t / 2.5, 0.0, 1.0)
+	_set_player_breath(lerpf(2.2, 1.0, t_breath))
+	if _wake_focus_t >= 2.5:
+		_wake_focus_t = -1.0
+		player.ots_fov_override = -1.0
+		_set_player_breath(1.0)
+
+
+func _update_corridor_surge_flicker(delta: float) -> void:
+	if _teal_surge_t <= 0.0 or not is_instance_valid(corridor_teal_light):
+		return
+	_teal_surge_t = maxf(0.0, _teal_surge_t - delta)
+	if _corridor_light_on:
+		var p := 1.0 - (_teal_surge_t / 0.18)
+		var mult := 1.0
+		if p < 0.28:
+			mult = 0.08
+		elif p < 0.56:
+			mult = 1.45
+		elif p < 0.80:
+			mult = 0.14
+		else:
+			mult = 1.0
+		corridor_teal_light.light_energy = _teal_base_energy * mult
+		if is_instance_valid(_corr_bulb_mat):
+			_corr_bulb_mat.emission_energy_multiplier = 2.2 * mult
+	if _teal_surge_t <= 0.0:
+		corridor_teal_light.light_energy = _teal_base_energy
+		if is_instance_valid(_corr_bulb_mat):
+			_corr_bulb_mat.emission_energy_multiplier = 2.2
+
+
+func _update_abyss_respawn(delta: float) -> void:
+	if _abyss_respawn_t < 0.0:
+		return
+	_abyss_respawn_t += delta
+	# 0.35s sharp black flash-cut: 0..0.10 snap black, 0.10..0.22 respawn in black, 0.22..0.35 snap back
+	if _abyss_respawn_t < 0.10:
+		_fade_rect.color.a = clampf(_abyss_respawn_t / 0.10, 0.0, 1.0)
+	elif _abyss_respawn_t < 0.22:
+		_fade_rect.color.a = 1.0
+		if not _abyss_respawned:
+			_abyss_respawned = true
+			if is_instance_valid(player):
+				player.spawn_at(Vector3(-6.35, 0.02, 0.0), deg_to_rad(90.0))
+			_play_2d_sfx("sfx_vent_land", -3.0, 0.88)
+			_trigger_juice_beat(&"abyss_fall")
+			_narrate(&"abyss_fall", 0.25)
+	elif _abyss_respawn_t < 0.35:
+		_fade_rect.color.a = 1.0 - clampf((_abyss_respawn_t - 0.22) / 0.13, 0.0, 1.0)
+	else:
+		_fade_rect.color.a = 0.0
+		_abyss_respawn_t = -1.0
+		_abyss_respawned = false
+
+
+func _update_exit_door_swing(delta: float) -> void:
+	if absf(_exit_door_yaw - _exit_door_target_yaw) <= 0.001:
+		return
+	_exit_door_yaw = move_toward(_exit_door_yaw, _exit_door_target_yaw, delta * 1.45)
+	if is_instance_valid(exit_door_hinge):
+		exit_door_hinge.rotation.y = _exit_door_yaw
+	elif _has_exit_leaf_base and is_instance_valid(exit_door_leaf):
+		var rot_basis := Basis(Vector3.UP, _exit_door_yaw)
+		var offset := _exit_leaf_base_xf.origin - _exit_leaf_hinge_world
+		exit_door_leaf.global_transform = Transform3D(rot_basis * _exit_leaf_base_xf.basis, _exit_leaf_hinge_world + rot_basis * offset)
 
 
 func _process(delta: float) -> void:
 	_pulse_t += delta
-	_update_adaptive_audio(delta)
-	_update_footsteps_and_motion(delta)
+	_elapsed_t += delta
+	if _climb_sfx_cd > 0.0:
+		_climb_sfx_cd = maxf(0.0, _climb_sfx_cd - delta)
+	if _wake_sting_timer >= 0.0:
+		_wake_sting_timer -= delta
+		if _wake_sting_timer <= 0.0:
+			_wake_sting_timer = -1.0
+			_play_2d_sfx("sfx_wake_reveal_sting", -2.5, 1.0)
+
+	_update_wake_fov_and_breath(delta)
+	_update_corridor_surge_flicker(delta)
+	_update_abyss_respawn(delta)
+	_update_exit_door_swing(delta)
+
+	# Continuous adaptive audio & vertigo/dark-shift juice
+	if is_instance_valid(_juice) and _juice.has_method("update_continuous"):
+		var dark_prog := 0.0
+		var dark_elap := 0.0
+		if _phase == Phase.IN_CORRIDOR and not _corridor_light_on and not _corr_dark_flipped_this_cycle:
+			dark_elap = _corr_dark_t
+			if _corr_dark_t >= 0.6 and _corr_dark_t < 1.9:
+				dark_prog = clampf((_corr_dark_t - 0.6) / 1.3, 0.01, 0.99)
+		_juice.call("update_continuous", delta, {
+			"phase": _phase_name_for_juice(),
+			"main_light_on": _main_light_on,
+			"corridor_light_on": _corridor_light_on,
+			"corridor_shifted": _corridor_solved,
+			"player_pos": player.global_position if is_instance_valid(player) else Vector3.ZERO,
+			"dark_shift_progress": dark_prog,
+			"dark_shift_elapsed": dark_elap,
+		})
+
 	if is_instance_valid(world_env) and is_instance_valid(player):
 		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, delta)
 
@@ -730,14 +900,33 @@ func _process(delta: float) -> void:
 		if is_instance_valid(hallway_light) and hallway_light.visible:
 			hallway_light.visible = false
 
-	# Smooth physical slide of MovableClutter when cleared by player
-	if _clutter_cleared and _clutter_slide_t < 1.0 and is_instance_valid(movable_clutter):
-		_clutter_slide_t = minf(1.0, _clutter_slide_t + delta * 1.15)
-		var ease_c := _clutter_slide_t * _clutter_slide_t * (3.0 - 2.0 * _clutter_slide_t)
-		movable_clutter.position = Vector3(1.28 * ease_c, 0.0, 0.0)
+	# P0: Crate push 0.18s startup exertion + jitter -> smooth 1.12m slide -> unlock WorkLightSpot & switch only when done
+	if _clutter_cleared and not _clutter_slide_done and is_instance_valid(movable_clutter):
+		if _clutter_push_delay > 0.0:
+			_clutter_push_delay = maxf(0.0, _clutter_push_delay - delta)
+			var jx := sin(_elapsed_t * 68.0) * 0.014
+			var jz := cos(_elapsed_t * 54.0) * 0.010
+			movable_clutter.position = Vector3(jx, 0.0, jz)
+			if _clutter_push_delay <= 0.0:
+				_trigger_juice_beat(&"clutter_push")
+		elif _clutter_slide_t < 1.0:
+			_clutter_slide_t = minf(1.0, _clutter_slide_t + delta * 1.15)
+			var ease_c := _clutter_slide_t * _clutter_slide_t * (3.0 - 2.0 * _clutter_slide_t)
+			movable_clutter.position = Vector3(1.12 * ease_c, 0.0, 0.0)
+			if _clutter_slide_t >= 1.0:
+				_clutter_slide_done = true
+				_work_light_unblocked = true
+				_update_work_light_visuals()
+				if is_instance_valid(corridor_switch_interactable):
+					corridor_switch_interactable.set("enabled", true)
+				if is_instance_valid(player) and player.get("_action_state") == &"pushing":
+					player.trigger_controller_action(&"push")
+				_narrator_call("notify_clutter_cleared")
+				if is_instance_valid(runtime):
+					runtime.refresh_interactions()
 
-	# Keep control prompts strictly hidden during automated intro & sleep sequence
-	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION]:
+	# Keep control prompts strictly hidden during non-interactive sequences
+	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED]:
 		if is_instance_valid(runtime) and is_instance_valid(runtime.dual_ui):
 			runtime.dual_ui.visible = false
 
@@ -759,40 +948,38 @@ func _process(delta: float) -> void:
 		if show_dark_guide:
 			switch_guide_light.light_energy = 0.03 + 0.03 * (0.5 + 0.5 * sin(_pulse_t * 3.4))
 
-	# Corridor switch indicator & dark-mode guide halo
+	# P2: Corridor switch indicator stays dim red slow breathing in dark (NO green spoiler!) + GuideLight ON in dark
 	var show_corr_guide := (_phase == Phase.IN_CORRIDOR and not _corridor_light_on)
 	if is_instance_valid(_corr_sw_ind_mat):
 		if show_corr_guide:
-			if _corridor_shifted:
-				_corr_sw_ind_mat.emission = Color(0.20, 1.0, 0.68)
-				_corr_sw_ind_mat.emission_energy_multiplier = 2.6
-			else:
-				var cp := 1.1 + 1.1 * (0.5 + 0.5 * sin(_pulse_t * 6.5))
-				_corr_sw_ind_mat.emission = Color(1.0, 0.45, 0.14)
-				_corr_sw_ind_mat.emission_energy_multiplier = cp
+			var cp := 0.85 + 0.75 * (0.5 + 0.5 * sin(_pulse_t * 2.4))
+			_corr_sw_ind_mat.emission = Color(0.95, 0.22, 0.14)
+			_corr_sw_ind_mat.emission_energy_multiplier = cp
 		elif _corridor_light_on:
 			_corr_sw_ind_mat.emission = Color(0.28, 0.92, 0.52)
 			_corr_sw_ind_mat.emission_energy_multiplier = 1.1
 	if is_instance_valid(corridor_switch_guide):
-		corridor_switch_guide.visible = false
+		corridor_switch_guide.visible = show_corr_guide
+		if show_corr_guide:
+			corridor_switch_guide.light_color = Color(0.95, 0.24, 0.14)
+			corridor_switch_guide.light_energy = 0.14 + 0.10 * (0.5 + 0.5 * sin(_pulse_t * 2.4))
 
 	# Phase state machine
 	match _phase:
 		Phase.PRE_SLEEP_DARK_BEAT:
 			_phase_t += delta
-			# Smooth bedside settle-to-sleep camera: gently lowers toward pillow & warm bedside lamp
+			# P1: Smoothly interpolate from exact entry camera transform to bedside view (zero hard-cut)
 			if is_instance_valid(player) and is_instance_valid(player.camera):
 				var t := clampf(_phase_t / 1.25, 0.0, 1.0)
 				var ease_t := t * t * (3.0 - 2.0 * t)
-				var cam_from := Vector3(-0.32, 1.62, 0.70)
-				var cam_to := Vector3(-0.58, 1.12, 1.52)
-				player.camera.global_position = cam_from.lerp(cam_to, ease_t)
-				var look_target := Vector3(-1.85, 0.78, 2.25).lerp(Vector3(-2.25, 0.64, 2.32), ease_t)
-				player.camera.look_at(look_target, Vector3.UP)
+				var cam_to_pos := Vector3(-0.58, 1.12, 1.52)
+				var look_target := Vector3(-2.25, 0.64, 2.32)
+				var cam_to_xf := Transform3D(Basis.looking_at((look_target - cam_to_pos).normalized(), Vector3.UP), cam_to_pos)
+				player.camera.global_transform = _sleep_cam_from_xf.interpolate_with(cam_to_xf, ease_t)
 			if _phase_t >= 1.45:
 				_phase = Phase.SLEEP_TRANSITION
 				_phase_t = 0.0
-				_start_dark_rumble(-6.0)
+				_start_dark_rumble(-6.0, 0.15)
 		Phase.SLEEP_TRANSITION:
 			_phase_t += delta
 			var dur := 2.6
@@ -812,91 +999,236 @@ func _process(delta: float) -> void:
 			else:
 				var out_t := clampf((_phase_t - 1.9) / (dur - 1.9), 0.0, 1.0)
 				_fade_rect.color.a = 1.0 - out_t
+				if _wake_focus_t < 0.0:
+					_begin_wake_immersion()
 			if _phase_t >= dur:
 				_fade_rect.color.a = 0.0
-				_stop_dark_rumble()
+				_stop_dark_rumble(0.25)
 				_phase = Phase.POST_WAKE
 				_set_player_control_and_prompts(true)
 		Phase.POST_WAKE:
+			# P2 narrator beat: lingering in dark bedroom without turning on main light
+			if not _main_light_on and not _bedroom_dark_probe_fired:
+				_bedroom_dark_probe_t += delta
+				if _bedroom_dark_probe_t >= 5.0:
+					_bedroom_dark_probe_fired = true
+					_narrate(&"bedroom_dark_probe", 0.0)
+
+			# P1: Ensure vent spill lighting clearly reveals the open vent if approached in dark before wake_reveal
+			if is_instance_valid(player) and is_instance_valid(corridor_vent_spill):
+				var near_vent := player.global_position.x < -1.5 and absf(player.global_position.z) < 1.3
+				if _wake_reveal_played or near_vent:
+					corridor_vent_spill.visible = true
+					corridor_vent_spill.light_energy = _vent_spill_base_energy * (1.25 if _wake_reveal_played else 0.90)
+				else:
+					corridor_vent_spill.light_energy = _vent_spill_base_energy * 0.55
+
 			# Detect drop from vent into the suspended blue-green corridor
 			if is_instance_valid(player) and player.global_position.x < -5.85 and player.global_position.y < 0.75:
 				_phase = Phase.IN_CORRIDOR
-				_play_sfx("sfx_vent_land", -3.8, 1.0)
+				_play_2d_sfx("sfx_vent_land", -3.8, 1.0)
+				_add_trauma(0.18)
 				_corridor_land_t = 0.0
 				_phase_t = 0.0
 				if is_instance_valid(movable_clutter_interactable) and not _clutter_cleared:
 					movable_clutter_interactable.set("enabled", true)
+				# P2: Corridor switch is available immediately so player can experience Beat 1 (unanchored flip)!
+				if is_instance_valid(corridor_switch_interactable):
+					corridor_switch_interactable.set("enabled", true)
+				_update_exit_interactable()
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 		Phase.IN_CORRIDOR:
 			if is_instance_valid(player):
-				# Silently seal vent behind player once they move forward into corridor (looking away from +X)
 				_corridor_land_t += delta
+				var fwd := _get_player_look_forward_xz()
+
+				# P0: Anti-pop-in vent back-seal — strictly requires facing away from +X (dot < 0.2)
 				if not _corridor_vent_sealed and player.global_position.x < -6.35 and _corridor_land_t >= 0.45:
-					_corridor_vent_sealed = true
-					_play_sfx("sfx_vent_backseal", -3.2, 1.0)
-					_set_subtree_enabled(corridor_vent_sealed_wall, true)
-					if is_instance_valid(corridor_vent_spill):
-						corridor_vent_spill.visible = false
-				# Darkness-uncertainty shift when corridor light is OFF
-				if not _corridor_light_on and not _corridor_shifted:
+					if fwd.dot(Vector3.RIGHT) < 0.2:
+						_corridor_vent_sealed = true
+						_set_subtree_enabled(corridor_vent_sealed_wall, true)
+						if is_instance_valid(corridor_vent_spill):
+							corridor_vent_spill.visible = false
+						_teal_surge_t = 0.18
+						_trigger_juice_beat(&"vent_backseal")
+						_narrator_call("notify_sfx_silence_window", [1.0])
+						_narrate(&"vent_exit", 1.2)
+
+				# Narrator trigger: turning back and staring at sealed vent wall for 0.8s
+				if _corridor_vent_sealed and not _backseal_stare_fired:
+					if fwd.dot(Vector3.RIGHT) > 0.65 and player.global_position.x > -7.9:
+						_backseal_stare_t += delta
+						if _backseal_stare_t >= 0.8:
+							_backseal_stare_fired = true
+							_narrate(&"look_back_seal", 0.0)
+					else:
+						_backseal_stare_t = maxf(0.0, _backseal_stare_t - delta * 2.0)
+
+				# P2: 2.3s 3-Beat darkness shift when corridor light is OFF
+				if not _corridor_light_on and not _corr_dark_flipped_this_cycle:
 					_corr_dark_t += delta
-					if _corr_dark_t >= 1.15:
-						_corridor_shifted = true
-						_set_subtree_enabled(heavy_debris_wall, false)
-						_set_subtree_enabled(uncertain_bridge, true)
-						_stop_dark_rumble()
-						_play_sfx("sfx_shift_complete", -4.5, 1.0)
-				# Abyss safety respawn if player jumps into open chasm before shifting
-				if player.global_position.y < -3.5:
-					player.spawn_at(Vector3(-6.35, 0.02, 0.0), deg_to_rad(90.0))
-				# Reach far side exit door across the abyss
-				if player.global_position.x < -13.20:
+					# Beat 1 (0.0..0.6s): dead silence & doubt
+					# Beat 2 (0.6..1.9s): low-frequency rumble + pitched-down friction SFX + rising micro-tremor (via _juice)
+					if _corr_dark_t >= 0.6 and _corr_dark_t < 1.9:
+						if not _corr_dark_beat2_started:
+							_corr_dark_beat2_started = true
+							_start_dark_rumble(-5.5, 0.20)
+					# Beat 3 (1.9..2.3s): abrupt silence (NO completion ding, NO green spoiler light!)
+					elif _corr_dark_t >= 1.9 and not _corr_dark_beat3_cut:
+						_corr_dark_beat3_cut = true
+						_stop_dark_rumble(0.06)
+
+					if _corr_dark_t >= 2.3:
+						_corr_dark_flipped_this_cycle = true
+						_apply_corridor_darkness_inversion()
+
+				# P0: Abyss fall -> 0.35s sharp black flash-cut + respawn + narrator abyss_fall
+				if player.global_position.y < -3.5 and _abyss_respawn_t < 0.0:
+					_abyss_respawn_t = 0.0
+					_abyss_respawned = false
+		Phase.EXIT_SEQUENCE:
+			_exit_seq_t += delta
+			# Smoothly ramp up cold blue ExitRevealLight behind open door
+			if is_instance_valid(exit_reveal_light):
+				var lt := clampf(_exit_seq_t / 1.4, 0.0, 1.0)
+				exit_reveal_light.light_energy = lerpf(0.0, _exit_reveal_base_energy, lt)
+			# Hold 3.2s to soak in the 9x9 center hub anteroom glow, then smooth fade to black
+			if _exit_seq_t >= 3.2:
+				var fade_t := clampf((_exit_seq_t - 3.2) / 1.15, 0.0, 1.0)
+				_fade_rect.color.a = fade_t
+				if fade_t >= 1.0:
+					_stop_dark_rumble(0.35)
 					_phase = Phase.ESCAPED
-					_play_sfx("sfx_exit_latch", -4.5, 1.0)
+					_phase_t = 0.0
+					if is_instance_valid(_chapter_overlay):
+						_chapter_overlay.visible = true
+						_chapter_overlay.modulate.a = 0.0
+		Phase.ESCAPED:
+			_phase_t += delta
+			if is_instance_valid(_chapter_overlay):
+				_chapter_overlay.modulate.a = clampf(_phase_t / 0.85, 0.0, 1.0)
+				if _phase_t >= 0.45:
+					_chapter_banner_shown = true
+
+
+func _apply_corridor_darkness_inversion() -> void:
+	if _work_light_unblocked:
+		# Bridge is anchored by WorkLightSpot warm beam; only shadowed HeavyDebrisWall flips!
+		if not _bridge_present:
+			# Softlock-safe recovery if player cleared crate after Beat 1 unanchored vanish
+			_bridge_present = true
+			_debris_present = false
+		else:
+			_debris_present = not _debris_present
+	else:
+		# Unanchored: HeavyDebrisWall & UncertainAbyssBridge flip in sync!
+		_debris_present = not _debris_present
+		_bridge_present = not _bridge_present
+
+	_set_subtree_enabled(heavy_debris_wall, _debris_present)
+	_set_subtree_enabled(uncertain_bridge, _bridge_present)
+	_update_exit_interactable()
+
+
+func _update_exit_interactable() -> void:
+	if is_instance_valid(exit_door_interactable):
+		# P1: Only allow opening exit when corridor light is ON (prevents skipping bridge reveal in dark)
+		exit_door_interactable.set("enabled", _phase == Phase.IN_CORRIDOR and _corridor_light_on)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
-	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION]:
+	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED]:
 		return
 	match action_id:
 		"toggle_main_light":
+			_narrator_call("notify_switch_flipped")
+			_trigger_juice_beat(&"switch_flip")
 			_set_main_light(not _main_light_on)
 			if is_instance_valid(player):
 				player.trigger_controller_action(&"interact")
+		"sleep_bed":
+			if _phase == Phase.PRE_SLEEP_EXPLORE:
+				if _main_light_on:
+					_set_main_light(false, true)
+				if is_instance_valid(bed_interactable):
+					bed_interactable.set("enabled", false)
+				if is_instance_valid(player):
+					if is_instance_valid(player.camera):
+						_sleep_cam_from_xf = player.camera.global_transform
+					player.set_ai_input(Vector3.ZERO, deg_to_rad(180.0))
+					player.set_physics_process(false)
+					player.set_process(false)
+				_set_player_control_and_prompts(false)
+				_phase = Phase.PRE_SLEEP_DARK_BEAT
+				_phase_t = 0.0
+				_play_2d_sfx("sfx_bed_settle", -3.0, 1.0)
+				_narrate(&"sleep_intro", 0.2)
 		"clear_clutter":
-			if not _clutter_cleared:
+			if _phase == Phase.IN_CORRIDOR and not _clutter_cleared:
 				_clutter_cleared = true
+				_clutter_slide_done = false
+				_clutter_push_delay = 0.18
 				_clutter_slide_t = 0.0
-				_play_sfx("sfx_crate_slide", -3.5, 1.0)
 				if is_instance_valid(movable_clutter_interactable):
 					movable_clutter_interactable.set("enabled", false)
+				# Temporarily pause corridor switch until crate slide completes (_clutter_slide_t >= 1.0)
 				if is_instance_valid(corridor_switch_interactable):
-					corridor_switch_interactable.set("enabled", true)
+					corridor_switch_interactable.set("enabled", false)
+				if is_instance_valid(player):
+					if not player.trigger_controller_action(&"push"):
+						player.trigger_controller_action(&"interact")
+				if is_instance_valid(runtime):
+					runtime.refresh_interactions()
+		"toggle_corridor_light":
+			if _phase == Phase.IN_CORRIDOR:
+				_narrator_call("notify_switch_flipped")
+				_trigger_juice_beat(&"switch_flip")
+				_set_corridor_light(not _corridor_light_on)
 				if is_instance_valid(player):
 					player.trigger_controller_action(&"interact")
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
-		"toggle_corridor_light":
-			_set_corridor_light(not _corridor_light_on)
-			if _corridor_shifted and _corridor_light_on and is_instance_valid(corridor_switch_interactable):
-				corridor_switch_interactable.set("enabled", false)
-				if is_instance_valid(runtime):
-					runtime.refresh_interactions()
-			if is_instance_valid(player):
-				player.trigger_controller_action(&"interact")
+		"open_exit":
+			# P0 & P1: Require corridor light ON; swing door -92°, light ExitRevealLight, cliffhanger -> Chapter 2
+			if _phase == Phase.IN_CORRIDOR and _corridor_light_on:
+				_exit_opened = true
+				_phase = Phase.EXIT_SEQUENCE
+				_exit_seq_t = 0.0
+				_exit_door_target_yaw = deg_to_rad(-92.0)
+				if is_instance_valid(exit_door_interactable):
+					exit_door_interactable.set("enabled", false)
+				if is_instance_valid(exit_door_leaf):
+					_set_collision_enabled(exit_door_leaf, false)
+				if is_instance_valid(exit_reveal_light):
+					exit_reveal_light.visible = true
+					exit_reveal_light.light_energy = 0.0
+				_set_player_control_and_prompts(false)
+				if is_instance_valid(player):
+					player.trigger_controller_action(&"interact")
+				_play_2d_sfx("sfx_exit_latch", -3.0, 1.0)
+				_start_dark_rumble(-4.2, 0.25)
+				_add_trauma(0.30)
+				_narrate(&"exit_cliffhanger", 0.35)
 
 
 func _set_main_light(on: bool, play_sfx: bool = true) -> void:
 	_main_light_on = on
 	if play_sfx:
-		_play_sfx("sfx_switch_on" if on else "sfx_switch_off", -4.2, 1.0)
+		var sw_pos := switch_toggle.global_position if is_instance_valid(switch_toggle) else Vector3(2.97, 1.25, 1.15)
+		_play_3d_sfx("sfx_switch_on" if on else "sfx_switch_off", sw_pos, -4.2, 1.0)
 	if play_sfx and on and _phase == Phase.POST_WAKE and not _wake_reveal_played:
 		_wake_reveal_played = true
 		_wake_sting_timer = 0.16
-		_wake_duck_t = 2.0
+		_trigger_juice_beat(&"wake_reveal")
+		_narrator_call("notify_sfx_silence_window", [0.8])
+		_narrate(&"wake_reveal", 0.9)
 	if is_instance_valid(main_light):
-		main_light.visible = on
+		if play_sfx and is_instance_valid(_juice) and _juice.has_method("flicker_light"):
+			_juice.call("flicker_light", main_light, _main_light_base_energy, on, false)
+		else:
+			main_light.visible = on
+			main_light.light_energy = _main_light_base_energy if on else 0.0
 	if is_instance_valid(env_vol_room_dark):
 		env_vol_room_dark.active = not on
 	if is_instance_valid(_main_bulb_mat):
@@ -909,9 +1241,14 @@ func _set_main_light(on: bool, play_sfx: bool = true) -> void:
 func _set_corridor_light(on: bool, play_sfx: bool = true) -> void:
 	_corridor_light_on = on
 	if play_sfx:
-		_play_sfx("sfx_switch_on" if on else "sfx_switch_off", -4.2, 0.96)
+		var csw_pos := corridor_switch_toggle.global_position if is_instance_valid(corridor_switch_toggle) else Vector3(-7.32, 1.25, -1.58)
+		_play_3d_sfx("sfx_switch_on" if on else "sfx_switch_off", csw_pos, -4.2, 0.96)
 	if is_instance_valid(corridor_teal_light):
-		corridor_teal_light.visible = on
+		if play_sfx and is_instance_valid(_juice) and _juice.has_method("flicker_light"):
+			_juice.call("flicker_light", corridor_teal_light, _teal_base_energy, on, true)
+		else:
+			corridor_teal_light.visible = on
+			corridor_teal_light.light_energy = _teal_base_energy if on else 0.0
 	if is_instance_valid(corridor_exit_light):
 		corridor_exit_light.visible = on
 	if is_instance_valid(corridor_abyss_rim):
@@ -925,15 +1262,40 @@ func _set_corridor_light(on: bool, play_sfx: bool = true) -> void:
 		_corr_bulb_mat.albedo_color = Color(0.28, 0.84, 0.86) if on else Color(0.18, 0.24, 0.25)
 	if is_instance_valid(corridor_switch_toggle):
 		corridor_switch_toggle.rotation_degrees.x = -18.0 if on else 18.0
-	if not on and not _corridor_shifted:
+
+	_update_exit_interactable()
+
+	if not on:
 		_corr_dark_t = 0.0
-		_start_dark_rumble(-5.5)
+		_corr_dark_flipped_this_cycle = false
+		_corr_dark_beat2_started = false
+		_corr_dark_beat3_cut = false
+		_stop_dark_rumble(0.05)
+		_narrator_call("set_dark_shift_muted", [true])
 	else:
-		_stop_dark_rumble()
-		if on and _corridor_shifted and not _bridge_reveal_played:
-			_bridge_reveal_played = true
-			_bridge_duck_t = 2.6
-			_play_sfx("sfx_bridge_reveal", -4.5, 1.0)
+		_stop_dark_rumble(0.12)
+		_narrator_call("set_dark_shift_muted", [false])
+		# Check for P2 Bridge Aha Climax (wall gone AND anchored bridge survived!)
+		if not _debris_present and _bridge_present:
+			_corridor_solved = true
+			_narrator_call("notify_corridor_shifted")
+			if play_sfx and not _bridge_reveal_played:
+				_bridge_reveal_played = true
+				_trigger_juice_beat(&"bridge_reveal")
+				_narrator_call("notify_sfx_silence_window", [1.5])
+				_narrate(&"bridge_aha", 2.2)
+		elif play_sfx and not _debris_present and not _bridge_present and not _corridor_unanchored_flip_seen:
+			_corridor_unanchored_flip_seen = true
+			_add_trauma(0.14)
+
+
+func _set_collision_enabled(node: Node, enabled: bool) -> void:
+	if not is_instance_valid(node):
+		return
+	if node is CollisionShape3D:
+		(node as CollisionShape3D).disabled = not enabled
+	for c in node.get_children():
+		_set_collision_enabled(c, enabled)
 
 
 func _set_subtree_enabled(node: Node, enabled: bool) -> void:
@@ -957,6 +1319,7 @@ func _apply_world_state(post_wake: bool) -> void:
 	_set_subtree_enabled(window_sealed_wall, post_wake)
 	_set_subtree_enabled(dark_zone_props, not post_wake)
 	_set_subtree_enabled(vent_pre_sleep_grille, not post_wake)
+	_set_subtree_enabled(vent_dropped_grille, post_wake)
 	if is_instance_valid(night_well_light):
 		night_well_light.visible = not post_wake
 	if is_instance_valid(hallway_light) and post_wake:
@@ -964,4 +1327,4 @@ func _apply_world_state(post_wake: bool) -> void:
 
 
 func reset_testbed() -> void:
-	_start_auto_intro()
+	_reset_to_post_wake()

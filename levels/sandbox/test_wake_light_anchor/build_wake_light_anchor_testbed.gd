@@ -266,7 +266,7 @@ func build() -> void:
 
 	# Corridor Ceiling (continuous concrete canopy above the suspended walkway)
 	_box_bounds(corr, "Ceil_Corr_Near", Vector3(-8.30, 3.20, -1.84), Vector3(-5.36, 3.40, 1.84), ceil_mat)
-	_box_bounds(corr, "Ceil_Corr_Abyss", Vector3(-11.30, 3.20, -1.84), Vector3(-8.30, 3.40, 1.84), ceil_mat)
+	# Ceil_Corr_Abyss removed: open abyss vista is built by AbyssVistaBuilder
 	_box_bounds(corr, "Ceil_Corr_Far", Vector3(-15.04, 3.20, -1.84), Vector3(-11.30, 3.40, 1.84), ceil_mat)
 
 	# Corridor East Wall (vent mouth at z in [-0.45, 0.45], y in [1.80, 2.95])
@@ -293,23 +293,8 @@ func build() -> void:
 	_box_bounds(corr, "CorridorUnderside_Near", Vector3(-8.30, -0.58, -1.56), Vector3(-8.12, -0.20, 1.56), wall_mat, false)
 	_box_bounds(corr, "CorridorUnderside_Far", Vector3(-11.48, -0.58, -1.56), Vector3(-11.30, -0.20, 1.56), wall_mat, false)
 	# Deep descending concrete support piers vanishing into the pitch-black abyss below
-	_box_bounds(corr, "AbyssPier_NearN", Vector3(-8.30, -7.80, -1.54), Vector3(-7.96, -0.58, -1.22), wall_mat, false)
-	_box_bounds(corr, "AbyssPier_NearS", Vector3(-8.30, -7.80, 1.22), Vector3(-7.96, -0.58, 1.54), wall_mat, false)
-	_box_bounds(corr, "AbyssPier_FarN", Vector3(-11.64, -7.80, -1.54), Vector3(-11.30, -0.58, -1.22), wall_mat, false)
-	_box_bounds(corr, "AbyssPier_FarS", Vector3(-11.64, -7.80, 1.22), Vector3(-11.30, -0.58, 1.54), wall_mat, false)
 
-	# Unshaded Pitch-Black Abyss Enclosure surrounding & below the suspended corridor (watertight void!)
-	var abyss := kit.group("PitchBlackAbyss")
-	var ab_floor := _box_bounds(abyss, "Abyss_Bottom", Vector3(-16.00, -8.20, -6.00), Vector3(-5.40, -8.00, 6.00), void_mat, false)
-	var ab_n := _box_bounds(abyss, "Abyss_North", Vector3(-16.00, -8.00, -6.20), Vector3(-5.40, 4.20, -6.00), void_mat, false)
-	var ab_s := _box_bounds(abyss, "Abyss_South", Vector3(-16.00, -8.00, 6.00), Vector3(-5.40, 4.20, 6.20), void_mat, false)
-	var ab_e := _box_bounds(abyss, "Abyss_East", Vector3(-5.40, -8.00, -6.00), Vector3(-5.20, -0.22, 6.00), void_mat, false)
-	var ab_w := _box_bounds(abyss, "Abyss_West", Vector3(-16.20, -8.00, -6.00), Vector3(-16.00, 4.20, 6.00), void_mat, false)
-	for ab in [ab_floor, ab_n, ab_s, ab_e, ab_w]:
-		ab.set_meta("whitebox_preserve", true)
-	# Distant abyssal structural steel columns fading into the deep dark-teal chasm (proves void depth, not missing geometry!)
-	_box_bounds(corr, "AbyssDistantCol_N", Vector3(-10.10, -7.80, -3.60), Vector3(-9.50, 3.40, -3.00), wall_mat, false)
-	_box_bounds(corr, "AbyssDistantCol_S", Vector3(-10.10, -7.80, 3.00), Vector3(-9.50, 3.40, 3.60), wall_mat, false)
+	# PitchBlackAbyss & distant abyss columns replaced by AbyssVistaBuilder
 
 	# Corridor Teal Light Switch on North Wall (initially blocked by MovableClutter!)
 	var csw_grp := Node3D.new()
@@ -402,15 +387,15 @@ func build() -> void:
 	# 2f. Corridor Vent Back-Seal Wall (silently seals vent behind player after dropping in!)
 	_box_bounds(dyn, "CorridorVentSealedWall", Vector3(-5.60, 1.80, -0.45), Vector3(-5.36, 3.12, 0.45), wall_mat)
 
-	# 2g. Corridor Movable Front Clutter (blocks North-wall CorridorSwitch; physically cleared via E!)
+	# 2g. Corridor Movable Front Clutter (blocks WorkLightAnchor beam to peek slit, leaves North-wall CorridorSwitch reachable!)
 	var mov_clutter := Node3D.new()
 	kit.put(dyn, mov_clutter, "MovableClutter")
-	var mc_base := _box_bounds(mov_clutter, "MovCrate_Bottom", Vector3(-7.64, 0.00, -1.52), Vector3(-6.96, 0.82, -0.84), crate_mat)
-	var mc_top := _box_bounds(mov_clutter, "MovCrate_Top", Vector3(-7.58, 0.82, -1.50), Vector3(-7.02, 1.62, -0.96), wood_mat)
-	var mc_side := _box_bounds(mov_clutter, "MovCrate_Side", Vector3(-6.92, 0.00, -1.48), Vector3(-6.48, 0.64, -0.96), crate_mat)
+	var mc_base := _box_bounds(mov_clutter, "MovCrate_Bottom", Vector3(-7.58, 0.00, -0.42), Vector3(-6.92, 0.88, 0.42), crate_mat)
+	var mc_top := _box_bounds(mov_clutter, "MovCrate_Top", Vector3(-7.52, 0.88, -0.38), Vector3(-6.98, 1.84, 0.38), wood_mat)
+	var mc_side := _box_bounds(mov_clutter, "MovCrate_Side", Vector3(-7.54, 0.00, 0.44), Vector3(-7.08, 0.68, 0.84), crate_mat)
 	for mc_n in [mc_base, mc_top, mc_side]:
 		mc_n.set_meta("whitebox_preserve", true)
-	kit.interactable(mc_base, "clear_clutter", "挡路木箱", "Blocking Crates", "推开木箱", "Push Crates Aside", "clear_clutter", Vector3(0.0, 0.50, 0.38), "Interactable")
+	kit.interactable(mc_base, "clear_clutter", "挡路木箱", "Blocking Crates", "推开木箱", "Push Crates Aside", "clear_clutter", Vector3(0.45, 0.55, 0.0), "Interactable")
 
 	# 2h. Corridor Immovable Floor-to-Ceiling Debris Bulkhead (un-climbable; erased by Darkness Shift!)
 	# Spans y in [0.00, 3.18] and z in [-1.26, +1.26] with a narrow eye-level peek slit (z in [-0.30, 0.30], y in [1.32, 1.72])
@@ -432,17 +417,7 @@ func build() -> void:
 	for hdn in hd_nodes:
 		hdn.set_meta("whitebox_preserve", true)
 
-	# 2i. Corridor Uncertain Bridge (catwalk with safety handrails & stanchions across x in [-11.30, -8.30])
-	var unc_bridge := Node3D.new()
-	kit.put(dyn, unc_bridge, "UncertainAbyssBridge")
-	_box_bounds(unc_bridge, "Bridge_MainSpan", Vector3(-11.30, -0.18, -0.82), Vector3(-8.30, 0.00, 0.82), door_mat)
-	_box_bounds(unc_bridge, "Bridge_SideCurbN", Vector3(-11.24, 0.00, -0.82), Vector3(-8.36, 0.08, -0.74), prop_mat, false)
-	_box_bounds(unc_bridge, "Bridge_SideCurbS", Vector3(-11.24, 0.00, 0.74), Vector3(-8.36, 0.08, 0.82), prop_mat, false)
-	_box_bounds(unc_bridge, "Bridge_Handrail_N", Vector3(-11.22, 0.84, -0.81), Vector3(-8.38, 0.90, -0.75), inter_mat, false)
-	_box_bounds(unc_bridge, "Bridge_Handrail_S", Vector3(-11.22, 0.84, 0.75), Vector3(-8.38, 0.90, 0.81), inter_mat, false)
-	for px in [-11.12, -10.24, -9.36, -8.48]:
-		_box_bounds(unc_bridge, "Bridge_PostN_%d" % int(abs(px) * 100), Vector3(px - 0.03, 0.08, -0.81), Vector3(px + 0.03, 0.84, -0.75), door_mat, false)
-		_box_bounds(unc_bridge, "Bridge_PostS_%d" % int(abs(px) * 100), Vector3(px - 0.03, 0.08, 0.75), Vector3(px + 0.03, 0.84, 0.81), door_mat, false)
+	# 2i. UncertainAbyssBridge is built by CorridorQuantumBuilder
 
 	# ── 3. Persistent Bedroom Props ──
 	var props := kit.group("Props")
@@ -477,14 +452,14 @@ func build() -> void:
 	var dr_t := _box_bounds(dresser, "Dresser_Trunk", Vector3(-2.96, 0.85, -0.42), Vector3(-2.42, 1.42, 0.42), crate_mat)
 	dr_t.set_meta("whitebox_preserve", true)
 
-	# Wall Main-Light Switch (East inner wall south of door)
+	# Wall Main-Light Switch (South inner wall east of bed foot, panoramic view of door/window/vent)
 	var sw_grp := Node3D.new()
 	kit.put(props, sw_grp, "MainSwitch")
-	var sw_plate := _box_bounds(sw_grp, "SwitchPlate", Vector3(2.95, 1.14, 1.06), Vector3(3.00, 1.36, 1.24), inter_mat)
-	_box_bounds(sw_grp, "SwitchToggle", Vector3(2.91, 1.21, 1.12), Vector3(2.95, 1.29, 1.18), door_mat, false)
-	var sw_ind := _box_bounds(sw_grp, "SwitchIndicator", Vector3(2.925, 1.30, 1.12), Vector3(2.95, 1.35, 1.18), _make_emissive_mat(Color(0.28, 0.92, 0.52), Color(0.28, 0.92, 0.52), 1.4), false)
+	var sw_plate := _box_bounds(sw_grp, "SwitchPlate", Vector3(0.76, 1.14, 2.95), Vector3(0.94, 1.36, 3.00), inter_mat)
+	_box_bounds(sw_grp, "SwitchToggle", Vector3(0.82, 1.21, 2.91), Vector3(0.88, 1.29, 2.95), door_mat, false)
+	var sw_ind := _box_bounds(sw_grp, "SwitchIndicator", Vector3(0.82, 1.30, 2.925), Vector3(0.88, 1.35, 2.95), _make_emissive_mat(Color(0.28, 0.92, 0.52), Color(0.28, 0.92, 0.52), 1.4), false)
 	sw_ind.set_meta("whitebox_preserve", true)
-	kit.interactable(sw_plate, "main_switch", "主灯开关", "Light Switch", "开关灯", "Toggle Light", "toggle_main_light", Vector3(-0.18, 0.05, 0.0), "Interactable")
+	kit.interactable(sw_plate, "main_switch", "主灯开关", "Light Switch", "开关灯", "Toggle Light", "toggle_main_light", Vector3(0.0, 0.05, -0.18), "Interactable")
 
 	# ── 4. Fixture-Bound Non-Standard Cliff-Attenuation Lighting (见光必见灯) ──
 	var lighting := kit.group("Lighting")
@@ -532,7 +507,7 @@ func build() -> void:
 	bed_spot.rotation_degrees = Vector3(-74.0, 24.0, 0.0)
 	kit.put(lighting, bed_spot, "BedsideCliffSpot", Vector3(-0.28, 1.00, 2.55))
 
-	# 4c. Bedroom East-Wall Switch Guide Halo
+	# 4c. Bedroom South-Wall Switch Guide Halo
 	var sw_guide := OmniLight3D.new()
 	sw_guide.light_color = Color(1.0, 0.42, 0.18)
 	sw_guide.light_energy = 0.04
@@ -540,7 +515,7 @@ func build() -> void:
 	sw_guide.omni_attenuation = 2.0
 	sw_guide.shadow_enabled = false
 	sw_guide.visible = false
-	kit.put(lighting, sw_guide, "SwitchGuideLight", Vector3(2.84, 1.32, 1.15))
+	kit.put(lighting, sw_guide, "SwitchGuideLight", Vector3(0.85, 1.32, 2.84))
 
 	# 4d. Entry Hallway Ceiling Fixture + Light
 	var hall_fix := Node3D.new()
@@ -589,12 +564,12 @@ func build() -> void:
 	# Corridor-origin dim teal spill spotlight aimed East (+X) through vent duct onto bedroom west wall (zero light inside duct!)
 	var vent_spill := SpotLight3D.new()
 	vent_spill.light_color = Color(0.18, 0.78, 0.80)
-	vent_spill.light_energy = 0.65
-	vent_spill.spot_range = 5.4
+	vent_spill.light_energy = 1.15
+	vent_spill.spot_range = 9.2
 	vent_spill.spot_angle = 32.0
 	vent_spill.spot_attenuation = 0.65
 	vent_spill.shadow_enabled = true
-	vent_spill.rotation_degrees = Vector3(-8.0, -90.0, 0.0)
+	vent_spill.rotation_degrees = Vector3(-13.5, -90.0, 0.0)
 	kit.put(lighting, vent_spill, "CorridorVentSpillSpot", Vector3(-6.20, 2.65, 0.0))
 
 	# 4g. Corridor Switch Guide Halo (visible when corridor light is OFF)
@@ -721,8 +696,25 @@ func build() -> void:
 	player.allow_controller_actions = true
 	kit.put(scene, player, "Player", Vector3(5.80, 0.02, 0.0))
 
+	# ── 5b. Modular V2 Sub-Builders (Abyss Vista, Quantum Corridor, Bedroom Vent) ──
+	var helpers: Dictionary = {
+		"add_box": Callable(self, "_box_bounds"),
+		"make_mat": Callable(self, "_make_matte_mat"),
+		"make_emissive_mat": Callable(self, "_make_emissive_mat"),
+	}
+	for builder_path in [
+		"res://levels/sandbox/test_wake_light_anchor/builders/AbyssVistaBuilder.gd",
+		"res://levels/sandbox/test_wake_light_anchor/builders/CorridorQuantumBuilder.gd",
+		"res://levels/sandbox/test_wake_light_anchor/builders/BedroomVentBuilder.gd",
+	]:
+		_invoke_builder(builder_path, scene, helpers)
+
+	# Ensure every node added by sub-builders is owned by `scene` for PackedScene serialization
+	for child in scene.get_children():
+		_set_owner_recursive(child, scene)
+
 	# ── 6. Automated Coplanar Overlap Audit Across ALL 4 States ──
-	var v1 := _audit_no_same_normal_coplanar_overlap("PRE_SLEEP", ["DoorSealedWall", "WindowSealedWall", "CorridorVentSealedWall", "UncertainAbyssBridge", "Player"])
+	var v1 := _audit_no_same_normal_coplanar_overlap("PRE_SLEEP", ["DoorSealedWall", "WindowSealedWall", "CorridorVentSealedWall", "UncertainAbyssBridge", "VentDroppedGrille", "Player"])
 	var v2 := _audit_no_same_normal_coplanar_overlap("POST_WAKE", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "CorridorVentSealedWall", "UncertainAbyssBridge", "Player"])
 	var v3 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SEALED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "UncertainAbyssBridge", "Player"])
 	var v4 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SHIFTED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "HeavyDebrisWall", "Player"])
@@ -748,3 +740,26 @@ func _count_nodes(node: Node) -> int:
 	for c in node.get_children():
 		n += _count_nodes(c)
 	return n
+
+func _invoke_builder(script_path: String, root_node: Node3D, helpers: Dictionary) -> void:
+	if not ResourceLoader.exists(script_path):
+		push_warning("Builder script not found: %s" % script_path)
+		return
+	var builder_script := load(script_path) as GDScript
+	if builder_script == null:
+		push_warning("Failed to load builder script: %s" % script_path)
+		return
+	var is_static := false
+	for m in builder_script.get_script_method_list():
+		if str(m.get("name", "")) == "build":
+			is_static = (int(m.get("flags", 0)) & METHOD_FLAG_STATIC) != 0
+			break
+	if is_static:
+		builder_script.call("build", root_node, helpers)
+	else:
+		var inst = builder_script.new()
+		if inst != null and inst.has_method("build"):
+			inst.call("build", root_node, helpers)
+		if inst is Object and not (inst is RefCounted):
+			inst.free()
+

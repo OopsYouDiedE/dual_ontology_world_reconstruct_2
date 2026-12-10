@@ -133,6 +133,9 @@ func _rebuild_menu() -> void:
 	pop.add_separator("自动触发")
 	pop.add_check_item("调试时自动右侧半屏", 30)
 	pop.add_item("还原上次基线快照", 40)
+	pop.add_separator("Dock 结构同步 (写入本地 editor_layout.cfg)")
+	pop.add_item("应用 2K 双右列 Dock 预设并重启", 41)
+	pop.add_item("应用 1080p 单右列 Dock 预设并重启", 42)
 
 	pop.set_item_checked(pop.get_item_index(20), _profile_override == "auto")
 	pop.set_item_checked(pop.get_item_index(21), _profile_override == "wide_2k")
@@ -173,6 +176,33 @@ func _on_menu_id(id: int) -> void:
 				_applier.restore_snapshot()
 			_active_mode = "normal"
 			_update_btn_label()
+		41:
+			apply_preset_cfg("wide_2k", true)
+		42:
+			apply_preset_cfg("compact_1080", true)
+
+
+func apply_preset_cfg(profile_key: String, restart_editor := false) -> bool:
+	var src_rel := "res://addons/editor_layout_manager/presets/layout_2560x1440_100.cfg" if profile_key == "wide_2k" else "res://addons/editor_layout_manager/presets/layout_1920x1080_100.cfg"
+	var cfg := ConfigFile.new()
+	if cfg.load(src_rel) != OK:
+		push_warning("editor_layout_manager: failed to load preset cfg: %s" % src_rel)
+		return false
+	var dst_path := ProjectSettings.globalize_path("res://.godot/editor/editor_layout.cfg")
+	DirAccess.make_dir_recursive_absolute(dst_path.get_base_dir())
+	# Preserve currently open scenes if any, otherwise keep preset's scene
+	var open_scenes := EditorInterface.get_open_scenes()
+	if open_scenes.size() > 0:
+		cfg.set_value("EditorNode", "open_scenes", open_scenes)
+		var cur_root := EditorInterface.get_edited_scene_root()
+		if is_instance_valid(cur_root) and cur_root.scene_file_path != "":
+			cfg.set_value("EditorNode", "current_scene", cur_root.scene_file_path)
+	if cfg.save(dst_path) != OK:
+		push_warning("editor_layout_manager: failed to write local editor_layout.cfg")
+		return false
+	if restart_editor:
+		EditorInterface.restart_editor(true)
+	return true
 
 
 func _update_btn_label() -> void:
@@ -181,7 +211,12 @@ func _update_btn_label() -> void:
 	var prof := get_effective_profile()
 	var prof_short := "2K" if prof == "wide_2k" else "1080p"
 	var spec := Presets.get_mode_spec(prof, _active_mode)
-	_menu_btn.text = "布局: %s·%s" % [prof_short, str(spec.get("label", "常规"))]
+	var suffix := ""
+	if prof == "wide_2k" and _applier != null and _active_mode != "debug":
+		var info := _applier.find_dock_hsplit_main()
+		if not is_instance_valid(info.get("right_outer_pane")):
+			suffix = "(单列)"
+	_menu_btn.text = "布局: %s·%s%s" % [prof_short, str(spec.get("label", "常规")), suffix]
 
 
 func _apply_initial_profile() -> void:

@@ -160,6 +160,11 @@ func apply_mode(spec: Dictionary, force := false) -> void:
 	var target_left_w := clampf(float(spec.get("left_w", 264.0)) * scale, 0.0, base_w * 0.25)
 	var target_right_w := clampf(base_w * float(spec.get("right_ratio", 0.2)), 280.0 * scale, base_w * 0.56)
 	var target_insp_w := float(spec.get("inspector_w", 0.0)) * scale
+	var has_dual_right := (center_idx + 1) < offsets.size()
+
+	# Guard: if local editor_layout.cfg only has a single right column, never stretch it to dual-column width (~870px)
+	if not has_dual_right and target_insp_w > 100.0 and not want_dbg:
+		target_right_w = clampf(target_right_w - target_insp_w, 320.0 * scale, 480.0 * scale)
 
 	# Left column split (immediately left of center)
 	if center_idx > 0 and (center_idx - 1) < offsets.size() and target_left_w > 10.0:
@@ -170,7 +175,7 @@ func apply_mode(spec: Dictionary, force := false) -> void:
 		offsets[center_idx] = -int(round(target_right_w))
 
 	# Outer-right Inspector split when dual right columns are visible (2K wide profile)
-	if (center_idx + 1) < offsets.size() and target_insp_w > 100.0:
+	if has_dual_right and target_insp_w > 100.0:
 		var clamped_insp := clampf(target_insp_w, 260.0 * scale, target_right_w - 280.0 * scale)
 		offsets[center_idx + 1] = -int(round(clamped_insp))
 

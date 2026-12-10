@@ -17,7 +17,7 @@ const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 
 ## Audit floor for a rule-blind mistake's visible wind-up (AGENTS.md: AI 前摇 >= 3.0 s).
 const MIN_TELEGRAPH := 3.0
-const ENV_DIRS := ["res://world/environment/", "res://world/instruments/"]
+const ENV_DIRS := ["res://world/environment/"]
 const SVG_DRAW_ORDER := ["floor", "generic", "env", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo", "anchor"]
 
 ## Let @tool pieces finish building (they rebuild on queued frames) before reading outlines.

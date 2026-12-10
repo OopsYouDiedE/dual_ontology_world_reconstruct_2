@@ -10,12 +10,12 @@ config_version=5
 
 [academy]
 
-world_rules/systems=PackedStringArray("res://gameplay/observation/QuantumRule.gd", "res://gameplay/topology/SpinRule.gd", "res://gameplay/transaction/CheckoutRule.gd", "res://gameplay/subconscious/ContaminationRule.gd", "res://gameplay/temporal/PendulumRule.gd", "res://gameplay/cognition/UnreliableMediaRule.gd", "res://gameplay/thermodynamics/VolumeConservationRule.gd", "res://gameplay/topology/TransitRule.gd", "res://gameplay/topology/BoundaryRule.gd", "res://gameplay/transaction/WainscotChainRule.gd", "res://gameplay/cognition/RegistryNameRule.gd", "res://gameplay/transaction/LiteralPlaqueRule.gd", "res://gameplay/cognition/TelegraphRule.gd", "res://gameplay/matter/HilbertShiftRule.gd", "res://gameplay/thermodynamics/SupercooledRule.gd", "res://gameplay/temporal/CelestialTideRule.gd", "res://gameplay/matter/DryPlateExposureRule.gd", "res://gameplay/balance/BalanceRule.gd", "res://gameplay/essence/EssenceAssimilationRule.gd", "res://gameplay/daemon/CountingDaemonRule.gd", "res://gameplay/daemon/LinearPatrolRule.gd")
+world_rules/systems=PackedStringArray("res://gameplay/observation/QuantumRule.gd", "res://gameplay/topology/SpinRule.gd")
 
 [application]
 
 config/name="The Sleeping Academy"
-run/main_scene="res://app/Run.tscn"
+run/main_scene="res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [autoload]

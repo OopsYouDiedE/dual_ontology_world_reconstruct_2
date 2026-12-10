@@ -25,7 +25,6 @@ const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 const Gizmo := preload("res://addons/archbuilder/structure_gizmo.gd")
 const Assembly := preload("res://world/structure/StructureAssembly3D.gd")
 const Help := preload("res://addons/archbuilder/piece_help.gd")
-const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
 const RulePanel := preload("res://addons/archbuilder/rule_modifier_panel.gd")
 const UiCapture := preload("res://addons/archbuilder/ui_capture.gd")
 const AddPreview := preload("res://addons/archbuilder/add_preview.gd")
@@ -89,8 +88,7 @@ var _dbl_added := {}
 var catalog: Dictionary
 var entries: Array = []
 var ops
-## The "环境场" dock (field heat map, probe, time line, field sources): env_dock.gd.
-var env
+var env = null
 var rule_panel
 var context_host: ContextDockHost
 var prefab_browser: PrefabBrowserDock
@@ -122,11 +120,6 @@ func _enter_tree() -> void:
 	add_child(plan)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
-	env = EnvDock.new()
-	env.name = "EnvDock"
-	env.setup(self, ops)
-	add_child(env)
-	add_control_to_bottom_panel(env.dock, "环境场")
 	rule_panel = RulePanel.new()
 	rule_panel.name = "RuleModifierPanel"
 	add_child(rule_panel)
@@ -163,7 +156,6 @@ func _enter_tree() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	scene_changed.connect(func(root):
 		_set_pending({})
-		env.reset_scene()
 		if rule_panel != null: rule_panel._schedule_refresh()
 		if is_instance_valid(context_host): context_host.on_scene_changed()
 		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
@@ -171,14 +163,6 @@ func _enter_tree() -> void:
 	_refresh()
 	_update_info()
 	for arg in OS.get_cmdline_user_args():
-		# --archbuilder-env=<channel>[,<height>]: start with the field heat map + 3D slice on (captures).
-		if arg.begins_with("--archbuilder-env="):
-			var spec := arg.get_slice("=", 1).split(",")
-			env.channel = spec[0]
-			if spec.size() > 1:
-				env.height = float(spec[1])
-			env.overlay_2d = true
-			env.slice_3d = true
 		if arg.begins_with("--archbuilder-editor-capture="):
 			_capture.call_deferred(arg.get_slice("=", 1))
 		if arg.begins_with("--archbuilder-rule-capture="):
@@ -214,10 +198,6 @@ func _exit_tree() -> void:
 	if is_instance_valid(dock):
 		dock.queue_free()
 	dock = null
-	if env:
-		remove_control_from_bottom_panel(env.dock)
-		env.dock.queue_free()
-		env.queue_free()
 	if rule_panel:
 		if is_instance_valid(rule_panel.dock):
 			rule_panel.dock.queue_free()
@@ -1368,7 +1348,7 @@ func _capture(spec: String) -> void:
 		# Pictures of the plugin's own panels, state by state: <out base>_structure_NN_*.png
 		# and <out base>_env_NN_*.png.
 		var base := out.get_basename()
-		report += " ui_shots=%d" % ((await _tour_structure(base + "_structure")) + (await env.tour(base + "_env")))
+		report += " ui_shots=%d" % (await _tour_structure(base + "_structure"))
 	elif view == "uicheck":
 		if is_instance_valid(context_host): context_host.select_provider("structure", "截图"); UiCapture.raise_dock(context_host)
 		for i in 20:

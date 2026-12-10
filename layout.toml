@@ -23,7 +23,7 @@ levels = "关卡内容：章节关卡类、出征 01、共享房间结构与机�
 world = "可复用场景构件：结构件、环境场、器械、大厅构件、道具、家具库、ArchBuilder 配方"
 framework = "统一管线：关卡基类/运行时/审计、UI、交互、渲染、环境、规则、剧情引擎、音乐"
 assets = "导入的原始美术与音频（GLB/PNG/OGG 连同 .import）"
-addons = "Godot 编辑器插件：archbuilder、path_guard、story_director"
+addons = "Godot 编辑器插件：archbuilder、editor_layout_manager、path_guard、room_puzzle_board、story_director"
 core = "纯 C# 领域逻辑与其单元测试（.gdignore，不进 Godot）"
 mcp = "项目游戏 MCP：GameControl 自动加载 + Python 服务"
 tests = "全部断言型测试、端到端脚本与夹具"
@@ -54,7 +54,7 @@ world = ["framework/", "world/", "assets/"]
 gameplay = ["framework/", "world/", "gameplay/", "levels/", "assets/"]
 levels = ["framework/", "world/", "gameplay/", "levels/", "assets/"]
 app = ["framework/", "world/", "gameplay/", "levels/", "app/", "assets/"]
-addons = ["addons/", "framework/", "world/", "gameplay/", "assets/"]
+addons = ["addons/", "framework/", "world/", "gameplay/", "levels/", "assets/"]
 
 # 登记例外：文件 -> 额外允许的前缀（每条写明原因）
 [dependencies.exceptions]
@@ -63,10 +63,6 @@ addons = ["addons/", "framework/", "world/", "gameplay/", "assets/"]
 # 展厅借用正式角色演示队友交互
 "world/building/gallery/GallerySample3D.gd" = ["gameplay/crossing/"]
 "world/building/gallery/GalleryTeammate.gd" = ["gameplay/crossing/"]
-# C# 拓扑桥只能放在 app/（csproj 只编译 app/**/*.cs），夜巡总控必须加载它
-"gameplay/crossing/FirstWatch.gd" = ["app/HouseMap.cs"]
-# 出征入口场景继承主场景，保证直接运行与主游戏共用同一个公共大厅开场
-"levels/expedition_01/Expedition.tscn" = ["app/Run.tscn"]
 
 # ---------------------------------------------------------------------------
 # 单目录文件数（规则 layout.max_files_per_dir）：只数直接放在该目录的文件
@@ -78,9 +74,8 @@ uncounted_ext = ["uid", "import"]
 # 超出上限的目录：路径 = 原因
 [files.exceptions]
 "docs/production/media/tools" = "工具图解截图，按章节编号平铺，tools-guide.md 直接相对引用"
-"levels/expedition_01/audio" = "出征 01 的音效库，按事件名平铺，FeedbackSound 以名字取用"
+"levels/sandbox/test_wake_light_anchor/audio" = "Level 1 正式白模的自适应音乐与音效库，按事件名平铺"
 "assets/characters/heroes" = "五名正式角色的 GLB 及其提取贴图；提取物必须与 GLB 同目录（Godot 导入约定）"
-"tests/levels/expedition" = "出征关卡测试集，按测试主题平铺（暂存例外，后续按模块拆分子目录）"
 
 # ---------------------------------------------------------------------------
 # 禁止出现（规则 layout.forbidden、layout.test_location、layout.no_empty_dirs）

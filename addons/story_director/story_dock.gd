@@ -12,7 +12,7 @@ extends Node
 ##   - 跟随游戏: while the game runs from the editor, the dock mirrors the game's live story
 ##     state, and edits / plays are sent into the game instead (EngineDebugger link).
 
-const ScriptPath := "res://gameplay/screenplay/AcademyStoryScript.gd"
+const ScriptPath := ""
 const Compiler := preload("res://framework/story/StoryDslCompiler.gd")
 const EngineScript := preload("res://framework/story/StoryEngine.gd")
 const StateScript := preload("res://framework/story/StoryState.gd")

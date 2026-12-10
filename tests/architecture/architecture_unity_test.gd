@@ -18,7 +18,7 @@ const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
 const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 const Factory := preload("res://world/building/recipes/Shared/ComponentFactory.gd")
 const FurnitureCatalog := preload("res://world/furniture/AcademyFurnitureCatalog.gd")
-const R01Level := preload("res://levels/chapter1/chapter1_r01/Chapter1R01Level.gd")
+const R01Level := preload("res://levels/sandbox/test_wake_light_anchor/WakeLightAnchorTestbedLevel.gd")
 
 var failed := 0
 

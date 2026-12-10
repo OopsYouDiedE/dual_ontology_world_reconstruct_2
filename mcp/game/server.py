@@ -16,14 +16,15 @@ from mcp.server.fastmcp import FastMCP, Image
 import environment
 
 ROOT = environment.ROOT
-SCENE = "res://app/Run.tscn"
+SCENE = "res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
 SCENES = {
-    "rogue": SCENE,
-    "expedition": "res://levels/expedition_01/Expedition.tscn",
-    "observation_testbed": "res://levels/sandbox/observation_testbed.tscn",
-    "room302_opening": "res://levels/sandbox/room302_opening.tscn",
-    "quantum_rule_testbed": "res://levels/sandbox/quantum_rule_testbed.tscn",
-    "spin_rule_testbed": "res://levels/sandbox/spin_rule_testbed.tscn",
+    "level1": SCENE,
+    "level2": "res://levels/sandbox/test_room_puzzle_hub/test_room_puzzle_hub.tscn",
+    "level3": "res://levels/sandbox/test_commissary_blackout/test_commissary_blackout.tscn",
+    "controller_showcase": "res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
+    "observation_testbed": "res://levels/sandbox/test_observation/test_observation.tscn",
+    "quantum_rule_testbed": "res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn",
+    "spin_rule_testbed": "res://levels/sandbox/test_spin_rule/test_spin_rule.tscn",
 }
 AUTOLOAD = 'GameMcp="*res://mcp/game/GameControl.gd"'
 RENDERERS = ("forward_plus", "gl_compatibility")

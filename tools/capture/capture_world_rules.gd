@@ -8,7 +8,6 @@ extends SceneTree
 
 const QUANTUM := "res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn"
 const SPIN := "res://levels/sandbox/test_spin_rule/test_spin_rule.tscn"
-const OPENING := "res://levels/sandbox/test_room302_opening/test_room302_opening.tscn"
 const OUT := "res://.runtime/world_rules/"
 const NOBODY := Transform3D(Basis.IDENTITY, Vector3(0, -100, 0))
 

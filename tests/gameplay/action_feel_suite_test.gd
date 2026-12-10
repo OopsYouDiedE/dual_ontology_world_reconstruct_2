@@ -8,7 +8,6 @@ extends SceneTree
 
 const Feel := preload("res://framework/level/FeelProfile.gd")
 const InputBuf := preload("res://framework/level/ActionInputBuffer.gd")
-const Combat := preload("res://framework/level/ActionCombatState.gd")
 const Feedback := preload("res://framework/level/MotionFeedbackController.gd")
 const StairStepper := preload("res://gameplay/player/StairStepper3D.gd")
 const ShoulderPlayer := preload("res://gameplay/player/ShoulderPlayer3D.gd")

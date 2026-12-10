@@ -106,17 +106,7 @@ static var _material_cache: Dictionary = {}
 ## Formal production level folder names under `levels/` (plus `app` root) that retain
 ## full production art & characters. Every other scene (`test_*`, `sandbox*`, prototypes,
 ## previews, shared stages) automatically uses the unified whitebox system.
-const FORMAL_LEVEL_FOLDERS := [
-	"chapter1",
-	"expedition_01",
-	"opening_15m",
-	"opening_15m_citadel",
-	"opening_15m_citadel_v2",
-	"backrooms",
-	"leyndell",
-	"stormveil",
-	"liminal_64",
-]
+const FORMAL_LEVEL_FOLDERS := []
 
 
 static func _is_explicit_test_path(path: String) -> bool:

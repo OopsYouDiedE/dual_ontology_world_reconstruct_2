@@ -8,10 +8,6 @@ const BAKER_VERSION := "v1"
 
 const SCENE_SOURCES := [
 	{"dir": "res://levels/_shared/structures", "category": "公共建筑", "group": "rooms", "grid": 2.4, "color": Color("60a5fa")},
-	{"dir": "res://levels/_shared/stages", "category": "标准舞台", "group": "rooms", "grid": 2.4, "color": Color("38bdf8")},
-	{"dir": "res://levels/liminal_64", "category": "Liminal64 房间", "group": "rooms", "grid": 2.4, "color": Color("a78bfa")},
-	{"dir": "res://levels/backrooms", "category": "后室结构", "group": "rooms", "grid": 2.4, "color": Color("f59e0b")},
-	{"dir": "res://world/assemblies", "category": "自定义组装件", "group": "assemblies", "grid": 1.0, "color": Color("34d399")},
 ]
 
 const CATEGORY_ZH := {

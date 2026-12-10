@@ -5,7 +5,6 @@ extends SceneTree
 ## Writes .runtime/observation_hold/NN_*.jpg.
 
 const TESTBED := "res://levels/sandbox/test_observation/test_observation.tscn"
-const OPENING := "res://levels/sandbox/test_room302_opening/test_room302_opening.tscn"
 const OUT := "res://.runtime/observation_hold/"
 
 var s: Node3D

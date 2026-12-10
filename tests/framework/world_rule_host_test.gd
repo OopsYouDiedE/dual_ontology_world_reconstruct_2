@@ -118,8 +118,8 @@ func run() -> void:
 	WorldRuleHost.override_registry(PackedStringArray())
 	# ── registry ──
 	var reg := WorldRuleHost.registered()
-	check(reg.size() == 21 and reg[0].rule_id == "S-02" and reg[1].rule_id == "S-06" and reg[18].rule_id == "E-02" and reg[20].rule_id == "D-02",
-		"registry (project settings academy/world_rules/systems) lists all 21 ROLLOUT_TIER1 resident rules")
+	check(reg.size() == 2 and reg[0].rule_id == "S-02" and reg[1].rule_id == "S-06",
+		"registry (project settings academy/world_rules/systems) lists kept resident rules (S-02, S-06)")
 	check(Array(reg[0].tags).has("quantum") and Array(reg[0].tags).has("quantum_anchor") and Array(reg[1].tags).has("branch_cut") and Array(reg[1].tags).has("portal_seam"),
 		"each rule declares the tags that wake it")
 

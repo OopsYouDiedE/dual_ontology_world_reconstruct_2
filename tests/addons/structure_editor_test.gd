@@ -21,7 +21,6 @@ const Mover := preload("res://world/structure/LevelMover3D.gd")
 const Ops := preload("res://addons/archbuilder/structure_ops.gd")
 const Adopt := preload("res://addons/archbuilder/structure_adopt.gd")
 const Audit := preload("res://framework/level/AcademyLevelAudit.gd")
-const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
 const RouteScript := preload("res://world/actors/ActorRoute3D.gd")
 const BeatScript := preload("res://world/actors/ActorBeat3D.gd")
 

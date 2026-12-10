@@ -95,24 +95,42 @@ func _box_bounds(parent: Node, node_name: String, bmin: Vector3, bmax: Vector3, 
 
 
 func _build_cell_floor(parent: Node, prefix: String, cx: float, cz: float, fmat: Material) -> void:
-	var half := CELL * 0.5 - 0.015
+	var half := CELL * 0.5 - 0.002
 	_box_bounds(parent, "%s_Floor" % prefix, Vector3(cx - half, -0.18, cz - half), Vector3(cx + half, 0.0, cz + half), fmat)
 
 
 func _build_edge_wall(parent: Node, wname: String, cx: float, cz: float, dir: String, wmat: Material) -> Node3D:
 	var half := CELL * 0.5
-	var inset := 0.025
+	var inset := 0.002
 	var span := half - WALL_T - inset
 	match dir:
 		"N":
-			return _box_bounds(parent, wname, Vector3(cx - span, 0.02, cz - half + inset), Vector3(cx + span, WALL_H - 0.04, cz - half + inset + WALL_T), wmat)
+			return _box_bounds(parent, wname, Vector3(cx - span, 0.001, cz - half + inset), Vector3(cx + span, WALL_H - 0.04, cz - half + inset + WALL_T), wmat)
 		"S":
-			return _box_bounds(parent, wname, Vector3(cx - span, 0.02, cz + half - inset - WALL_T), Vector3(cx + span, WALL_H - 0.04, cz + half - inset), wmat)
+			return _box_bounds(parent, wname, Vector3(cx - span, 0.001, cz + half - inset - WALL_T), Vector3(cx + span, WALL_H - 0.04, cz + half - inset), wmat)
 		"W":
-			return _box_bounds(parent, wname, Vector3(cx - half + inset, 0.02, cz - span), Vector3(cx - half + inset + WALL_T, WALL_H - 0.04, cz + span), wmat)
+			return _box_bounds(parent, wname, Vector3(cx - half + inset, 0.001, cz - span), Vector3(cx - half + inset + WALL_T, WALL_H - 0.04, cz + span), wmat)
 		"E":
-			return _box_bounds(parent, wname, Vector3(cx + half - inset - WALL_T, 0.02, cz - span), Vector3(cx + half - inset, WALL_H - 0.04, cz + span), wmat)
+			return _box_bounds(parent, wname, Vector3(cx + half - inset - WALL_T, 0.001, cz - span), Vector3(cx + half - inset, WALL_H - 0.04, cz + span), wmat)
 	return null
+
+
+func _build_corner_posts(parent: Node, prefix: String, c: Vector2i, cx: float, cz: float, cset: Dictionary, wmat: Material) -> void:
+	var half := CELL * 0.5
+	var inset := 0.002
+	var span := half - WALL_T - inset
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			var dx := Vector2i(sx, 0)
+			var dz := Vector2i(0, sz)
+			if cset.has(c + dx) and cset.has(c + dz) and cset.has(c + dx + dz):
+				continue
+			var x0 := (cx - half + inset) if sx < 0 else (cx + span + 0.001)
+			var x1 := (cx - span - 0.001) if sx < 0 else (cx + half - inset)
+			var z0 := (cz - half + inset) if sz < 0 else (cz + span + 0.001)
+			var z1 := (cz - span - 0.001) if sz < 0 else (cz + half - inset)
+			_box_bounds(parent, "%s_Corner_%d_%d_%s%s" % [prefix, c.x, c.y, "W" if sx < 0 else "E", "N" if sz < 0 else "S"],
+				Vector3(x0, 0.001, z0), Vector3(x1, WALL_H - 0.04, z1), wmat)
 
 
 func _build_blueprint_pickup(
@@ -129,7 +147,7 @@ func _build_blueprint_pickup(
 	_box_bounds(node, "Pedestal", Vector3(-0.36, 0.02, -0.36), Vector3(0.36, 0.92, 0.36), metal_mat)
 	var orb := _box_bounds(node, "BlueprintGlow", Vector3(-0.26, 0.98, -0.26), Vector3(0.26, 1.50, 0.26), _make_emissive_mat(col, col, 1.6), false)
 	orb.set_meta("whitebox_preserve", true)
-	kit.interactable(node, action_id, title_zh, title_en, "拾取地形拼图蓝图", "Collect Terrain Blueprint", action_id, Vector3(0.0, 1.1, 0.0), "Interactable", Vector3(1.5, 1.8, 1.5))
+	kit.interactable(node, action_id, title_zh, title_en, "拾取地形拼图蓝图", "Collect Terrain Blueprint", action_id, Vector3(0.0, 1.1, 0.0), "Interactable", Vector3(1.8, 2.2, 3.2))
 
 
 func _build_poly_piece(
@@ -190,7 +208,8 @@ func _build_poly_piece(
 			var crown := _box_bounds(geo, "CrossVaultCrown", Vector3(cx - 0.55, WALL_H - 0.38, cz - 0.55), Vector3(cx + 0.55, WALL_H - 0.08, cz + 0.55), p_accent, false)
 			crown.set_meta("whitebox_preserve", true)
 
-		# Perimeter EdgeWalls (auto-opened by RoomPuzzleBoard3D whenever passable neighbor exists!)
+		# Perimeter EdgeWalls & structural corner posts (watertight corners, zero Z-fighting)
+		_build_corner_posts(geo, pid, c, cx, cz, cset, p_wall)
 		for d in BoardScript.DIRS:
 			if not cset.has(c + Vector2i(BoardScript.DIR_VEC[d])):
 				_build_edge_wall(ew_grp, "Edge_%d_%d_%s" % [c.x, c.y, d], cx, cz, d, p_wall)
@@ -259,6 +278,7 @@ func build() -> void:
 		for c in fcells:
 			var wp := board.grid_to_world(c)
 			_build_cell_floor(gnode, "%s_%d_%d" % [str(fg["name"]), c.x, c.y], wp.x, wp.z, fg["mat"])
+			_build_corner_posts(gnode, str(fg["name"]), c, wp.x, wp.z, fset, wall_mat)
 			for d in BoardScript.DIRS:
 				if not fset.has(c + Vector2i(BoardScript.DIR_VEC[d])):
 					_build_edge_wall(fixed_ew, "FixedEdge_%d_%d_%s" % [c.x, c.y, d], wp.x, wp.z, d, wall_mat)
@@ -274,8 +294,8 @@ func build() -> void:
 	var hb_center := board.grid_to_world(Vector2i(4, 4))
 	var console := Node3D.new()
 	kit.put(fixed_grp, console, "PuzzleConsole", hb_center)
-	_box_bounds(console, "TableBase", Vector3(-0.78, 0.02, -0.58), Vector3(0.78, 1.05, 0.58), prop_mat)
-	var screen := _box_bounds(console, "TableScreen", Vector3(-0.64, 1.07, -0.44), Vector3(0.64, 1.15, 0.44), _make_emissive_mat(Color(0.18, 0.72, 0.92), Color(0.16, 0.68, 0.90), 1.35), false)
+	_box_bounds(console, "TableBase", Vector3(-0.76, 0.02, -0.60), Vector3(0.76, 1.05, 0.60), prop_mat)
+	var screen := _box_bounds(console, "TableScreen", Vector3(-0.62, 1.07, -0.48), Vector3(0.62, 1.15, 0.48), _make_matte_mat(Color(0.11, 0.14, 0.19), 0.85), false)
 	screen.set_meta("whitebox_preserve", true)
 	kit.interactable(console, "puzzle_console", "中心地形拼图台", "Center Terrain Puzzle Console", "调整地形拼图", "Edit Terrain Board", "toggle_board_mode", Vector3(0.0, 0.9, 0.0), "Interactable", Vector3(1.5, 1.6, 2.8))
 

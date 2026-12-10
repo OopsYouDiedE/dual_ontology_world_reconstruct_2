@@ -24,6 +24,12 @@ const DIR_VEC := {
 }
 const OPP_DIR := {"N": "S", "E": "W", "S": "N", "W": "E"}
 
+const MINI_CELL := 0.092
+const MINI_FLOOR_H := 0.006
+const MINI_WALL_H := 0.115
+const MINI_WALL_T := 0.008
+const MINI_OBS_H := 0.130
+
 @export var grid_width: int = 9
 @export var grid_height: int = 9
 @export var cell_size: float = 2.4
@@ -333,5 +339,162 @@ func apply_board_state() -> Dictionary:
 		"total_pieces": pieces.size(),
 	}
 	last_eval = ev
+	rebuild_center_mini_map(cmap)
 	board_state_changed.emit(ev)
 	return ev
+
+
+func _mini_cell_pos(g: Vector2i) -> Vector3:
+	var ox := (float(grid_width) - 1.0) * 0.5
+	var oz := (float(grid_height) - 1.0) * 0.5
+	return Vector3((float(g.x) - ox) * MINI_CELL, 0.0, (float(g.y) - oz) * MINI_CELL)
+
+
+func _mini_add_box(parent: Node3D, node_name: String, pos: Vector3, box_mesh: BoxMesh, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.position = pos
+	mi.mesh = box_mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.set_meta("whitebox_preserve", true)
+	parent.add_child(mi)
+	return mi
+
+
+func _mini_add_wall(parent: Node3D, wname: String, g: Vector2i, dir: String, mesh_ns: BoxMesh, mesh_ew: BoxMesh, mat: Material) -> void:
+	var cp := _mini_cell_pos(g)
+	var half := MINI_CELL * 0.5
+	var inset := MINI_WALL_T * 0.5
+	var y := MINI_WALL_H * 0.5
+	match dir:
+		"N":
+			_mini_add_box(parent, wname, Vector3(cp.x, y, cp.z - half + inset), mesh_ns, mat)
+		"S":
+			_mini_add_box(parent, wname, Vector3(cp.x, y, cp.z + half - inset), mesh_ns, mat)
+		"W":
+			_mini_add_box(parent, wname, Vector3(cp.x - half + inset, y, cp.z), mesh_ew, mat)
+		"E":
+			_mini_add_box(parent, wname, Vector3(cp.x + half - inset, y, cp.z), mesh_ew, mat)
+
+
+## Rebuilds the macro whitebox architectural map on FixedRooms/PuzzleConsole (without interior detail props).
+func rebuild_center_mini_map(cmap: Dictionary = {}) -> void:
+	var console := get_node_or_null("FixedRooms/PuzzleConsole") as Node3D
+	if not is_instance_valid(console):
+		return
+	if cmap.is_empty():
+		cmap = _build_walkable_cell_map()
+
+	var mini_root := console.get_node_or_null("MiniMapRoot") as Node3D
+	if not is_instance_valid(mini_root):
+		mini_root = Node3D.new()
+		mini_root.name = "MiniMapRoot"
+		console.add_child(mini_root)
+	mini_root.position = Vector3(0.0, 1.152, 0.0)
+	mini_root.set_meta("whitebox_preserve", true)
+
+	for ch in mini_root.get_children():
+		mini_root.remove_child(ch)
+		ch.queue_free()
+
+	var mat_tray := StandardMaterial3D.new()
+	mat_tray.albedo_color = Color(0.11, 0.14, 0.19)
+	mat_tray.roughness = 0.88
+
+	var mat_slot := StandardMaterial3D.new()
+	mat_slot.albedo_color = Color(0.17, 0.21, 0.28)
+	mat_slot.roughness = 0.88
+
+	var mat_floor_room := StandardMaterial3D.new()
+	mat_floor_room.albedo_color = Color(0.83, 0.85, 0.88)
+	mat_floor_room.roughness = 0.86
+
+	var mat_floor_hb := StandardMaterial3D.new()
+	mat_floor_hb.albedo_color = Color(0.68, 0.78, 0.88)
+	mat_floor_hb.roughness = 0.85
+
+	var mat_floor_exit := StandardMaterial3D.new()
+	mat_floor_exit.albedo_color = Color(0.66, 0.85, 0.75)
+	mat_floor_exit.roughness = 0.85
+
+	var mat_wall_white := StandardMaterial3D.new()
+	mat_wall_white.albedo_color = Color(0.96, 0.96, 0.94)
+	mat_wall_white.roughness = 0.82
+
+	var mat_obs := StandardMaterial3D.new()
+	mat_obs.albedo_color = Color(0.36, 0.34, 0.37)
+	mat_obs.roughness = 0.88
+
+	var m_tray := BoxMesh.new()
+	m_tray.size = Vector3(float(grid_width) * MINI_CELL + 0.036, 0.004, float(grid_height) * MINI_CELL + 0.036)
+	var m_slot := BoxMesh.new()
+	m_slot.size = Vector3(MINI_CELL - 0.008, 0.002, MINI_CELL - 0.008)
+	var m_floor := BoxMesh.new()
+	m_floor.size = Vector3(MINI_CELL - 0.001, MINI_FLOOR_H, MINI_CELL - 0.001)
+	var m_wall_ns := BoxMesh.new()
+	m_wall_ns.size = Vector3(MINI_CELL, MINI_WALL_H, MINI_WALL_T)
+	var m_wall_ew := BoxMesh.new()
+	m_wall_ew.size = Vector3(MINI_WALL_T, MINI_WALL_H, MINI_CELL)
+	var m_obs := BoxMesh.new()
+	m_obs.size = Vector3(MINI_CELL * 0.86, MINI_OBS_H, MINI_CELL * 0.86)
+
+	_mini_add_box(mini_root, "MiniTray", Vector3(0.0, -0.002, 0.0), m_tray, mat_tray)
+
+	var obs_set: Dictionary = {}
+	for oc in obstacle_cells:
+		obs_set[oc] = true
+		var op := _mini_cell_pos(oc)
+		_mini_add_box(mini_root, "MiniObs_%d_%d" % [oc.x, oc.y], Vector3(op.x, MINI_OBS_H * 0.5, op.z), m_obs, mat_obs)
+
+	# 1. Empty 9x9 grid slots
+	for gx in grid_width:
+		for gz in grid_height:
+			var g := Vector2i(gx, gz)
+			if cmap.has(g) or obs_set.has(g):
+				continue
+			var sp := _mini_cell_pos(g)
+			_mini_add_box(mini_root, "MiniSlot_%d_%d" % [gx, gz], Vector3(sp.x, 0.001, sp.z), m_slot, mat_slot)
+
+	# 2. Fixed surrounding rooms & center HB (macro floor + outer walls only, NO detail props)
+	var fixed_groups: Array[Dictionary] = [
+		{"tag": "HB", "cells": hub_cells, "mat": mat_floor_hb},
+		{"tag": "EXIT", "cells": exit_cells, "mat": mat_floor_exit},
+	]
+	for lname in landmark_rooms:
+		var larr: Array[Vector2i] = []
+		for lc in landmark_rooms[lname]:
+			larr.append(Vector2i(lc))
+		fixed_groups.append({"tag": str(lname), "cells": larr, "mat": mat_floor_room})
+
+	for fg in fixed_groups:
+		var tag := str(fg["tag"])
+		var fcells: Array = fg["cells"]
+		var fmat: Material = fg["mat"]
+		var fset: Dictionary = {}
+		for c in fcells:
+			fset[c] = true
+		for c in fcells:
+			var cp := _mini_cell_pos(c)
+			_mini_add_box(mini_root, "MiniFloor_%s_%d_%d" % [tag, c.x, c.y], Vector3(cp.x, MINI_FLOOR_H * 0.5, cp.z), m_floor, fmat)
+			for d in DIRS:
+				if fset.has(c + Vector2i(DIR_VEC[d])):
+					continue
+				if not is_edge_passable(c, d, cmap):
+					_mini_add_wall(mini_root, "MiniWall_%s_%d_%d_%s" % [tag, c.x, c.y, d], c, d, m_wall_ns, m_wall_ew, mat_wall_white)
+
+	# 3. Placed polyomino / composite rooms (macro floor + outer walls only, NO interior detail props)
+	for p in get_pieces():
+		if not p.placed:
+			continue
+		var local_set := p.get_local_cell_set()
+		for lc in p.cells:
+			var wc: Vector2i = p.grid_pos + PieceScript.rotate_cell(lc, p.grid_rot)
+			var cp := _mini_cell_pos(wc)
+			_mini_add_box(mini_root, "MiniPieceFloor_%s_%d_%d" % [p.piece_id, wc.x, wc.y], Vector3(cp.x, MINI_FLOOR_H * 0.5, cp.z), m_floor, mat_floor_room)
+			for ld in DIRS:
+				if local_set.has(lc + Vector2i(DIR_VEC[ld])):
+					continue
+				var wd: String = PieceScript.rotate_dir(ld, p.grid_rot)
+				if not is_edge_passable(wc, wd, cmap):
+					_mini_add_wall(mini_root, "MiniPieceWall_%s_%d_%d_%s" % [p.piece_id, wc.x, wc.y, wd], wc, wd, m_wall_ns, m_wall_ew, mat_wall_white)

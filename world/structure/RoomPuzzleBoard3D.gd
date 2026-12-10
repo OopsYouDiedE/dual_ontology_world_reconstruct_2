@@ -65,6 +65,8 @@ var last_eval: Dictionary = {}
 
 
 func _ready() -> void:
+	if not is_in_group(&"room_puzzle_boards"):
+		add_to_group(&"room_puzzle_boards")
 	apply_board_state()
 
 
@@ -72,6 +74,34 @@ func grid_to_world(g: Vector2i) -> Vector3:
 	var ox := (float(grid_width) - 1.0) * 0.5
 	var oz := (float(grid_height) - 1.0) * 0.5
 	return Vector3((float(g.x) - ox) * cell_size, 0.0, (float(g.y) - oz) * cell_size)
+
+
+func world_to_grid(world_pos: Vector3) -> Vector2i:
+	var local_pos := to_local(world_pos)
+	var ox := (float(grid_width) - 1.0) * 0.5
+	var oz := (float(grid_height) - 1.0) * 0.5
+	var gx := int(roundf(local_pos.x / maxf(cell_size, 0.01) + ox))
+	var gz := int(roundf(local_pos.z / maxf(cell_size, 0.01) + oz))
+	var g := Vector2i(gx, gz)
+	return g if is_in_bounds(g) else Vector2i(-1, -1)
+
+
+func raycast_grid_cell(ray_origin: Vector3, ray_dir: Vector3) -> Vector2i:
+	var inv := global_transform.affine_inverse()
+	var lo := inv * ray_origin
+	var ld := (inv.basis * ray_dir).normalized()
+	if absf(ld.y) < 0.0001:
+		return Vector2i(-1, -1)
+	var t := -lo.y / ld.y
+	if t < 0.0:
+		return Vector2i(-1, -1)
+	var hit_local := lo + ld * t
+	var ox := (float(grid_width) - 1.0) * 0.5
+	var oz := (float(grid_height) - 1.0) * 0.5
+	var gx := int(roundf(hit_local.x / maxf(cell_size, 0.01) + ox))
+	var gz := int(roundf(hit_local.z / maxf(cell_size, 0.01) + oz))
+	var g := Vector2i(gx, gz)
+	return g if is_in_bounds(g) else Vector2i(-1, -1)
 
 
 func get_inspect_stage_pos() -> Vector3:
@@ -115,17 +145,18 @@ func is_in_bounds(g: Vector2i) -> bool:
 
 ## Checks if `piece` can be placed at `(at_pos, at_rot)` without going out-of-bounds
 ## or overlapping fixed terrain / other placed pieces.
-func can_place_piece(piece: PieceScript, at_pos: Vector2i, at_rot: int) -> bool:
-	if not is_instance_valid(piece):
+func can_place_cells(cells_arr: Array[Vector2i], at_pos: Vector2i, at_rot: int, ignore_piece: PieceScript = null) -> bool:
+	if cells_arr.is_empty():
 		return false
 	var occupied: Dictionary = {}
 	for other in get_pieces():
-		if other == piece or not other.placed:
+		if other == ignore_piece or not other.placed:
 			continue
 		for oc in other.get_world_cells():
 			occupied[oc] = other.piece_id
 
-	for wc in piece.get_world_cells(at_pos, at_rot):
+	for c in cells_arr:
+		var wc := at_pos + PieceScript.rotate_cell(c, at_rot)
 		if not is_in_bounds(wc):
 			return false
 		if get_fixed_cell_kind(wc) != "":
@@ -133,6 +164,99 @@ func can_place_piece(piece: PieceScript, at_pos: Vector2i, at_rot: int) -> bool:
 		if occupied.has(wc):
 			return false
 	return true
+
+
+func can_place_piece(piece: PieceScript, at_pos: Vector2i, at_rot: int) -> bool:
+	if not is_instance_valid(piece):
+		return false
+	return can_place_cells(piece.cells, at_pos, at_rot, piece)
+
+
+func evaluate_doorway_links(cells_arr: Array[Vector2i], local_open_edges: Array[String], at_pos: Vector2i, at_rot: int) -> Dictionary:
+	var valid_fp := can_place_cells(cells_arr, at_pos, at_rot)
+	var cmap := _build_walkable_cell_map()
+	var own_set: Dictionary = {}
+	var world_cells: Array[Vector2i] = []
+	for c in cells_arr:
+		var wc := at_pos + PieceScript.rotate_cell(c, at_rot)
+		own_set[wc] = true
+		world_cells.append(wc)
+	var allowed_world_edges: Dictionary = {}
+	for key in local_open_edges:
+		var ep := str(key).split(",")
+		if ep.size() == 3:
+			var wc := at_pos + PieceScript.rotate_cell(Vector2i(int(ep[0]), int(ep[1])), at_rot)
+			var wd := PieceScript.rotate_dir(ep[2], at_rot)
+			allowed_world_edges["%d,%d,%s" % [wc.x, wc.y, wd]] = true
+	var connected := 0
+	var blocked_by_hb := false
+	for wc in world_cells:
+		for d in DIRS:
+			var nb := wc + Vector2i(DIR_VEC[d])
+			if own_set.has(nb) or not cmap.has(nb):
+				continue
+			if not allowed_world_edges.is_empty() and not allowed_world_edges.has("%d,%d,%s" % [wc.x, wc.y, d]):
+				continue
+			var nb_tag := str(cmap[nb])
+			if nb_tag == "HB":
+				var opp := str(OPP_DIR[d])
+				if hub_open_edges.is_empty() or hub_open_edges.has("%d,%d,%s" % [nb.x, nb.y, opp]):
+					connected += 1
+				else:
+					blocked_by_hb = true
+			else:
+				connected += 1
+	return {
+		"valid_footprint": valid_fp,
+		"connected_edges": connected,
+		"blocked_by_hb": blocked_by_hb,
+	}
+
+
+func make_unique_piece_id(base_id: String) -> String:
+	var clean := base_id.strip_edges()
+	if clean == "":
+		clean = "Piece"
+	if get_piece(clean) == null:
+		return clean
+	var idx := 2
+	while get_piece("%s_%d" % [clean, idx]) != null:
+		idx += 1
+	return "%s_%d" % [clean, idx]
+
+
+func register_piece(piece: PieceScript, at_pos: Vector2i, at_rot: int, scene_owner: Node = null) -> bool:
+	if not is_instance_valid(piece):
+		return false
+	if not can_place_cells(piece.cells, at_pos, at_rot, piece):
+		return false
+	var grp := get_node_or_null("Pieces")
+	if not is_instance_valid(grp):
+		grp = Node3D.new()
+		grp.name = "Pieces"
+		add_child(grp)
+		if scene_owner != null:
+			grp.owner = scene_owner
+	if piece.get_parent() != grp:
+		if piece.get_parent() != null:
+			piece.get_parent().remove_child(piece)
+		grp.add_child(piece)
+	if scene_owner != null:
+		_set_owner_recursive(piece, scene_owner)
+	piece.placed = true
+	piece.grid_pos = at_pos
+	piece.grid_rot = posmod(at_rot, 360)
+	apply_board_state()
+	return true
+
+
+func _set_owner_recursive(node: Node, root_owner: Node) -> void:
+	node.owner = root_owner
+	for child in node.get_children():
+		if child.scene_file_path == "":
+			_set_owner_recursive(child, root_owner)
+		else:
+			child.owner = root_owner
 
 
 func get_piece_at_cell(g: Vector2i) -> PieceScript:
@@ -227,6 +351,19 @@ func is_edge_passable(from_cell: Vector2i, dir: String, cmap: Dictionary) -> boo
 			return true
 		var opp := str(OPP_DIR[dir])
 		return hub_open_edges.has("%d,%d,%s" % [to_cell.x, to_cell.y, opp])
+	if from_tag.begins_with("PIECE:") and from_tag != to_tag:
+		var fp := get_piece(from_tag.substr(6))
+		if is_instance_valid(fp) and not fp.open_edges.is_empty():
+			var allowed := fp.get_world_open_edges()
+			if not allowed.has("%d,%d,%s" % [from_cell.x, from_cell.y, dir]):
+				return false
+	if to_tag.begins_with("PIECE:") and from_tag != to_tag:
+		var tp := get_piece(to_tag.substr(6))
+		if is_instance_valid(tp) and not tp.open_edges.is_empty():
+			var opp2 := str(OPP_DIR[dir])
+			var allowed2 := tp.get_world_open_edges()
+			if not allowed2.has("%d,%d,%s" % [to_cell.x, to_cell.y, opp2]):
+				return false
 	return true
 
 

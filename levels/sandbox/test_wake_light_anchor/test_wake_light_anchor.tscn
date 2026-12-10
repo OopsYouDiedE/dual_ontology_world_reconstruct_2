@@ -6200,10 +6200,10 @@ metadata/whitebox_preserve = true
 [node name="Interactable" type="Node3D" parent="Props/PickupBeltPouch" unique_id=1275508696]
 script = ExtResource("4_4wxfj")
 interactable_id = "pickup_belt_pouch"
-title_zh = "腰部挂件"
-title_en = "Belt Pouch"
-verb_zh = "装备腰部挂件 (+2格)"
-verb_en = "Equip Belt Pouch"
+title_zh = "侦探挂带"
+title_en = "Detective Strap"
+verb_zh = "装备侦探挂带 (3件·≤1×3)"
+verb_en = "Equip Strap (3x <=1x3)"
 action_id = "pickup_belt_pouch"
 anchor_offset = Vector3(0, 0.22, 0)
 dist_selected = 1.5
@@ -6276,10 +6276,10 @@ metadata/whitebox_preserve = true
 [node name="Interactable" type="Node3D" parent="Props/PickupDetectiveBag" unique_id=1779826809]
 script = ExtResource("4_4wxfj")
 interactable_id = "pickup_satchel"
-title_zh = "侦探手提包"
-title_en = "Detective Satchel"
-verb_zh = "装备侦探手提包 (2x2)"
-verb_en = "Equip Satchel"
+title_zh = "皮革公文包"
+title_en = "Leather Briefcase"
+verb_zh = "装备皮革公文包 (3×3)"
+verb_en = "Equip Briefcase (3x3)"
 action_id = "pickup_satchel"
 anchor_offset = Vector3(0, 0.48, 0)
 dist_selected = 1.5

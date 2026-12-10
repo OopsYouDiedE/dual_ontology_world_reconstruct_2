@@ -13,6 +13,8 @@ const NARRATOR_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeN
 const JUICE_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeJuiceAudioController.gd"
 const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
 const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
+const STRAP_RIG_SCRIPT_PATH := "res://framework/inventory/StrapEquipmentRig.gd"
+const WORLD_CONTAINER_SCRIPT_PATH := "res://framework/inventory/WorldContainer.gd"
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 
 const WORK_LIGHT_OFF := 0
@@ -46,6 +48,9 @@ var _narrator: Node
 var _juice: Node
 var _inventory: Node
 var _inventory_hud: CanvasLayer
+var _strap_rig: Node
+var _dresser_drawer_container: Node
+var _suitcase_container: Node
 
 # Bedroom dynamic nodes
 var door_group: Node3D
@@ -331,6 +336,8 @@ func _setup() -> void:
 	pickup_newspaper = _find_node("PickupNewspaper") as Node3D
 	pickup_belt_pouch = _find_node("PickupBeltPouch") as Node3D
 	pickup_detective_bag = _find_node("PickupDetectiveBag") as Node3D
+	_bind_player_strap_rig()
+	_init_bedroom_world_containers()
 
 	var bed_frame := _find_node("Bed_Frame", "Props/Bed/Bed_Frame")
 	bed_interactable = bed_frame.get_node_or_null("Interactable") if is_instance_valid(bed_frame) else null
@@ -488,7 +495,7 @@ func _build_overlay() -> void:
 
 	_hint_label = Label.new()
 	_hint_label.name = "MinimalControlHint"
-	_hint_label.text = "WASD 慢走 · Shift 跑 · C 蹲伏 · Space 攀爬 · E 交互 · R 重置"
+	_hint_label.text = "WASD 慢走 · Shift 跑 · C 蹲伏 · Space 攀爬 · E 交互 · I 背包 · R 重置"
 	UiStyle.style_label(_hint_label, UiStyle.make_font(), 13, Color(0.92, 0.94, 0.98, 0.94), 1)
 	_hint_panel.add_child(_hint_label)
 	ui_layer.add_child(_hint_panel)
@@ -781,6 +788,10 @@ func _steer_ai_toward(target: Vector3, formal_walk := false) -> bool:
 
 func _physics_process(delta: float) -> void:
 	if _phase != Phase.INTRO_AUTO:
+		if is_instance_valid(_inventory) and is_instance_valid(player):
+			for wc in [_dresser_drawer_container, _suitcase_container]:
+				if is_instance_valid(wc) and wc.has_method("check_proximity"):
+					wc.call("check_proximity", player.global_position, _inventory)
 		return
 	_step_t += delta
 	match _intro_step:
@@ -1419,6 +1430,10 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 			_try_equip_container(&"strap", {"id": "belt_pouch", "name": "侦探挂带", "container_kind": "strap", "container_model": "belt_pouch", "max_items": 3, "max_item_size": Vector2i(1, 3)}, pickup_belt_pouch, 1.20)
 		"pickup_satchel":
 			_try_equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包", "container_kind": "bag", "container_model": "detective_bag", "container_grid_size": Vector2i(3, 3)}, pickup_detective_bag, 1.14)
+		"open_dresser_drawer":
+			_open_level_world_container(_dresser_drawer_container)
+		"open_bedside_suitcase":
+			_open_level_world_container(_suitcase_container)
 
 
 func _set_main_light(on: bool, play_sfx: bool = true) -> void:
@@ -1571,6 +1586,9 @@ func _reset_inventory_and_pickups() -> void:
 			_inventory.call("clear")
 	for pickup_node in [pickup_chess_knight, pickup_newspaper, pickup_belt_pouch, pickup_detective_bag]:
 		_set_pickup_node_active(pickup_node, true)
+	if is_instance_valid(_inventory_hud) and _inventory_hud.has_method("set_menu_open"):
+		_inventory_hud.call("set_menu_open", false)
+	_restock_bedroom_world_containers()
 
 
 func _try_pickup_item(item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.35) -> void:
@@ -1624,3 +1642,88 @@ func reset_testbed() -> void:
 	_reset_to_post_wake()
 	if is_instance_valid(runtime):
 		runtime.refresh_interactions()
+
+
+func _bind_player_strap_rig() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(_inventory):
+		return
+	var skel := player.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return
+	if not is_instance_valid(_strap_rig):
+		_strap_rig = _instantiate_optional_controller(STRAP_RIG_SCRIPT_PATH, "StrapEquipmentRig")
+		if is_instance_valid(_strap_rig):
+			_strap_rig.name = "StrapEquipmentRig"
+			add_child(_strap_rig)
+	if is_instance_valid(_strap_rig):
+		if _strap_rig.has_method("bind_skeleton"):
+			_strap_rig.call("bind_skeleton", skel)
+		if _strap_rig.has_method("bind_inventory"):
+			_strap_rig.call("bind_inventory", _inventory)
+
+
+func _init_bedroom_world_containers() -> void:
+	var drawer_mesh := _find_node("Dresser_Drawer1", "Props/WestDresser/Dresser_Drawer1") as Node3D
+	if is_instance_valid(drawer_mesh) and not is_instance_valid(_dresser_drawer_container):
+		var wc := _instantiate_optional_controller(WORLD_CONTAINER_SCRIPT_PATH, "DresserDrawerWorldContainer")
+		if is_instance_valid(wc):
+			wc.name = "DresserDrawerWorldContainer"
+			drawer_mesh.add_child(wc)
+			wc.call("configure", &"room302_dresser_drawer", &"drawer", "drawer_medium", "衣柜抽屉")
+			wc.set("lid_or_drawer_node", drawer_mesh)
+			_dresser_drawer_container = wc
+			_attach_world_container_interactable(drawer_mesh, "open_dresser_drawer", "衣柜抽屉", "Dresser Drawer", "翻看抽屉", "Search Drawer", Vector3(0.24, 0.12, 0.0))
+
+	var suitcase := _find_node("SafeSuitcase_Body", "Props/SafeSuitcase_Body") as Node3D
+	if is_instance_valid(suitcase) and not is_instance_valid(_suitcase_container):
+		var wc2 := _instantiate_optional_controller(WORLD_CONTAINER_SCRIPT_PATH, "BedsideSuitcaseWorldContainer")
+		if is_instance_valid(wc2):
+			wc2.name = "BedsideSuitcaseWorldContainer"
+			suitcase.add_child(wc2)
+			wc2.call("configure", &"room302_bedside_suitcase", &"crate", "crate_small", "床边手提箱")
+			_suitcase_container = wc2
+			_attach_world_container_interactable(suitcase, "open_bedside_suitcase", "床边手提箱", "Bedside Suitcase", "打开手提箱", "Open Suitcase", Vector3(0.0, 0.34, 0.0))
+
+	_restock_bedroom_world_containers()
+
+
+func _attach_world_container_interactable(parent_node: Node3D, action_id: String, title_zh: String, title_en: String, verb_zh: String, verb_en: String, offset: Vector3) -> void:
+	if parent_node.get_node_or_null("Interactable") != null:
+		return
+	var inter := ACADEMY_INTERACTABLE_SCRIPT.new()
+	inter.name = "Interactable"
+	inter.position = offset
+	inter.set("interactable_id", action_id)
+	inter.set("title_zh", title_zh)
+	inter.set("title_en", title_en)
+	inter.set("verb_zh", verb_zh)
+	inter.set("verb_en", verb_en)
+	inter.set("action_id", action_id)
+	inter.set("dist_selected", 1.8)
+	inter.set("dist_activatable", 2.6)
+	inter.set("dist_potential", 4.0)
+	parent_node.add_child(inter)
+
+
+func _restock_bedroom_world_containers() -> void:
+	if is_instance_valid(_dresser_drawer_container):
+		var c1: Variant = _dresser_drawer_container.call("get_container")
+		if c1 != null:
+			c1.call("clear")
+		_dresser_drawer_container.call("add_item", {"id": "brass_key", "name": "黄铜钥匙", "grid_size": Vector2i(1, 1)})
+		_dresser_drawer_container.call("add_item", {"id": "torch", "name": "手电筒", "grid_size": Vector2i(1, 2)})
+	if is_instance_valid(_suitcase_container):
+		var c2: Variant = _suitcase_container.call("get_container")
+		if c2 != null:
+			c2.call("clear")
+		_suitcase_container.call("add_item", {"id": "oil_lantern", "name": "煤油提灯", "grid_size": Vector2i(2, 3)})
+		_suitcase_container.call("add_item", {"id": "crowbar", "name": "短撬棍", "grid_size": Vector2i(1, 3)})
+
+
+func _open_level_world_container(wc: Node) -> void:
+	if not is_instance_valid(wc) or not is_instance_valid(_inventory):
+		return
+	wc.call("open_for_inventory", _inventory)
+	_play_2d_sfx("sfx_switch_on", -7.0, 0.92)
+	if is_instance_valid(player):
+		player.trigger_controller_action(&"interact")

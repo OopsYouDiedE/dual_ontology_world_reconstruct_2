@@ -1,11 +1,15 @@
 class_name InventoryHud
 extends CanvasLayer
-## Spatial & slot HUD for SlotInventory featuring:
-##   - Single-Control custom _draw() grids (InventoryGridView) for Pocket, Backpack & WorldContainer
-##   - Interactive drag-and-drop, R/RMB live rotation, Ctrl+LMB quick-transfer, Alt+LMB quick-equip
-##   - 1/2/3 real-time Strap quick-draw, F atomic Left<->Right hand swap, P pin, L lock, Auto-Sort
-##   - Fixed off-grid inspection strip for crisp Chinese item names, dimensions & shortcut hints
-##   - High-contrast Belle Epoque dark translucent styling + AudioStreamRandomizer UI foley hook
+## Dual-mode spatial & slot HUD for SlotInventory:
+##   1. Normal gameplay mode (menu_open == false):
+##        Shows ONLY the wordless, 50%-opacity bottom-left InventoryRadialHud
+##        (Right Main Hand 2.0x at -X, Left Off Hand 1.5x at -Y, and 0/1/3/N
+##        1.0x quick-select slots along the back arc of the imaginary ring).
+##        Zero text labels or sentences; no quick-select boxes when no strap is equipped.
+##   2. Inventory menu mode (menu_open == true, toggled via I or auto-opened by WorldContainer):
+##        Reveals full equipment panels (Pocket 1x2, Strap, Backpack, WorldContainer)
+##        at full opacity with drag-and-drop, R/RMB live rotation, Auto-Sort, and
+##        off-grid Chinese inspection strip.
 ## Runs on layer = 9 so UnifiedLevelUiLayer (layer = 10) captions stay unobstructed.
 
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
@@ -13,9 +17,13 @@ const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
 const _Container := preload("res://framework/inventory/InventoryContainer.gd")
 const _SlotInventory := preload("res://framework/inventory/SlotInventory.gd")
 const _GridView := preload("res://framework/inventory/InventoryGridView.gd")
+const _RadialHud := preload("res://framework/inventory/InventoryRadialHud.gd")
+
+signal menu_toggled(is_open: bool)
 
 const FLASH_DURATION := 0.65
 const FULL_NOTICE_DURATION := 1.45
+const NORMAL_HUD_ALPHA := 0.50
 
 const POCKET_CELL_PX := 48.0
 const BAG_CELL_PX := 38.0
@@ -26,8 +34,10 @@ const CELL_GAP_PX := 3.0
 @export var enable_hotkeys: bool = true
 
 var _inventory: _SlotInventory = null
+var _menu_open: bool = false
 var _font: Font = null
 var _root: Control = null
+var _radial_hud: _RadialHud = null
 var _anchor_box: VBoxContainer = null
 var _world_panel: PanelContainer = null
 var _world_header: Label = null
@@ -69,6 +79,29 @@ func _ready() -> void:
 	_refresh_view()
 
 
+func is_menu_open() -> bool:
+	return _menu_open
+
+
+func set_menu_open(open: bool) -> void:
+	if _menu_open == open:
+		_apply_menu_visibility()
+		return
+	_menu_open = open
+	_apply_menu_visibility()
+	_refresh_view()
+	menu_toggled.emit(_menu_open)
+
+
+func toggle_menu() -> void:
+	set_menu_open(not _menu_open)
+
+
+func get_radial_hud() -> _RadialHud:
+	_ensure_ui()
+	return _radial_hud
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not enable_hotkeys or _inventory == null or not is_instance_valid(_inventory):
 		return
@@ -99,6 +132,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not ke.pressed or ke.echo:
 			return
 		match ke.keycode:
+			KEY_I:
+				toggle_menu()
+				get_viewport().set_input_as_handled()
+			KEY_ESCAPE:
+				if _menu_open:
+					set_menu_open(false)
+					get_viewport().set_input_as_handled()
 			KEY_F:
 				if _inventory.swap_hands():
 					_play_ui_sfx(&"snap")
@@ -116,10 +156,14 @@ func _trigger_strap_hotkey(idx: int) -> void:
 	var res := _inventory.quick_draw_strap_slot(idx)
 	if bool(res.get("ok", false)):
 		_play_ui_sfx(&"snap")
-		var action := str(res.get("action", "draw"))
-		var item_name := _ItemData.get_display_name(res.get("item", {}) as Dictionary)
-		var verb := "收起至挂带" if action == "stow" else "快拔"
-		_show_notice("%s：%s (%.2fs)" % [verb, item_name, float(res.get("draw_time", 0.4))], UiTheme.ACCENT)
+		if _radial_hud != null:
+			_radial_hud.flash_slot(StringName("strap_%d" % idx))
+			_radial_hud.flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
+		if _menu_open:
+			var action := str(res.get("action", "draw"))
+			var item_name := _ItemData.get_display_name(res.get("item", {}) as Dictionary)
+			var verb := "收起至挂带" if action == "stow" else "快拔"
+			_show_notice("%s：%s (%.2fs)" % [verb, item_name, float(res.get("draw_time", 0.4))], UiTheme.ACCENT)
 	else:
 		_play_ui_sfx(&"invalid")
 
@@ -134,6 +178,10 @@ func bind_inventory(inv: _SlotInventory) -> void:
 			_inventory.container_equipped.disconnect(_on_container_equipped)
 		if _inventory.inventory_full.is_connected(_on_inventory_full):
 			_inventory.inventory_full.disconnect(_on_inventory_full)
+		if _inventory.world_container_opened.is_connected(_on_world_container_opened):
+			_inventory.world_container_opened.disconnect(_on_world_container_opened)
+		if _inventory.world_container_closed.is_connected(_on_world_container_closed):
+			_inventory.world_container_closed.disconnect(_on_world_container_closed)
 
 	_inventory = inv
 	if _inventory != null and is_instance_valid(_inventory):
@@ -141,8 +189,12 @@ func bind_inventory(inv: _SlotInventory) -> void:
 		_inventory.item_added.connect(_on_item_added)
 		_inventory.container_equipped.connect(_on_container_equipped)
 		_inventory.inventory_full.connect(_on_inventory_full)
+		_inventory.world_container_opened.connect(_on_world_container_opened)
+		_inventory.world_container_closed.connect(_on_world_container_closed)
 
 	_ensure_ui()
+	if _radial_hud != null:
+		_radial_hud.setup(_inventory)
 	_refresh_view()
 
 
@@ -168,6 +220,18 @@ func _ensure_ui() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
+	# 0. Normal Gameplay HUD: Wordless, 50%-opacity bottom-left radial hand & quick-select widget
+	_radial_hud = _RadialHud.new()
+	_radial_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_radial_hud.grow_horizontal = Control.GROW_DIRECTION_END
+	_radial_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_radial_hud.offset_left = 18.0
+	_radial_hud.offset_bottom = -16.0
+	_radial_hud.modulate = Color(1.0, 1.0, 1.0, NORMAL_HUD_ALPHA)
+	_radial_hud.slot_clicked.connect(_on_radial_slot_clicked)
+	_root.add_child(_radial_hud)
+
+	# Equipment & Inventory Menu Container (hidden until menu is opened or world container opened)
 	_anchor_box = VBoxContainer.new()
 	_anchor_box.name = "SlotBarAnchor"
 	_anchor_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -186,7 +250,7 @@ func _ensure_ui() -> void:
 		_anchor_box.offset_bottom = -14.0
 	_root.add_child(_anchor_box)
 
-	# 1. External World Container Panel (Crate / Drawer) — tightly hugs its own grid width
+	# 1. External World Container Panel (Crate / Drawer)
 	_world_panel = PanelContainer.new()
 	_world_panel.name = "WorldContainerPanel"
 	_world_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -222,14 +286,14 @@ func _ensure_ui() -> void:
 	_world_grid_view.interaction_feedback.connect(_play_ui_sfx)
 	world_vbox.add_child(_world_grid_view)
 
-	# Status toast notice
+	# Status toast notice (only shown when menu is open)
 	_notice_label = Label.new()
 	_notice_label.name = "StatusNotice"
 	_notice_label.visible = false
 	UiTheme.style_label(_notice_label, _font, 12, UiTheme.WARN, 3)
 	_anchor_box.add_child(_notice_label)
 
-	# 2. Main Player Inventory Bar
+	# 2. Full Equipment & Inventory Menu Bar
 	_bar_panel = PanelContainer.new()
 	_bar_panel.name = "SlotBarPanel"
 	_bar_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -247,7 +311,7 @@ func _ensure_ui() -> void:
 	_bar_hbox.add_theme_constant_override("separation", 8)
 	_bar_vbox.add_child(_bar_hbox)
 
-	# Hands (Left & Right, 1 item each <= 2x3)
+	# Hands (Right Main Hand & Left Off Hand, 1 item each <= 2x3)
 	_hands_row = HBoxContainer.new()
 	_hands_row.name = "HandsRow"
 	_hands_row.add_theme_constant_override("separation", 6)
@@ -324,18 +388,64 @@ func _ensure_ui() -> void:
 	_bag_grid_view.interaction_feedback.connect(_play_ui_sfx)
 	_bag_section.add_child(_bag_grid_view)
 
-	# 3. Fixed Off-Grid Inspection & Shortcut Legend Strip
+	# 3. Fixed Off-Grid Inspection & Shortcut Legend Strip (visible ONLY when menu is open)
 	_inspect_label = Label.new()
 	_inspect_label.name = "InspectionStrip"
-	_inspect_label.text = "Ctrl+点击快存 · Alt+点击持握 · 拖拽中R/右键旋转 · P钉选 · L锁定 · F换手 · 1-3挂带"
+	_inspect_label.text = "Ctrl+点击快存 · Alt+点击持握 · 拖拽中R/右键旋转 · P钉选 · L锁定 · F换手 · 1-3挂带 · I关闭"
 	UiTheme.style_label(_inspect_label, _font, 11, UiTheme.TEXT_MUTED, 1)
 	_bar_vbox.add_child(_inspect_label)
+
+	_apply_menu_visibility()
+
+
+func _apply_menu_visibility() -> void:
+	if _root == null:
+		return
+	var has_world := _inventory != null and is_instance_valid(_inventory) and _inventory.get_active_world_container() != null
+	var show_full_menu := _menu_open or has_world
+
+	if _radial_hud != null:
+		_radial_hud.visible = not show_full_menu
+		_radial_hud.modulate = Color(1.0, 1.0, 1.0, NORMAL_HUD_ALPHA)
+
+	if _anchor_box != null:
+		_anchor_box.visible = show_full_menu
+	if _bar_panel != null:
+		_bar_panel.visible = show_full_menu
+	if _world_panel != null:
+		_world_panel.visible = has_world
+
+
+func _on_radial_slot_clicked(slot_id: StringName, slot_index: int) -> void:
+	if _inventory == null or not is_instance_valid(_inventory):
+		return
+	if slot_index >= 0:
+		_trigger_strap_hotkey(slot_index)
+	elif slot_id == _SlotInventory.SLOT_RIGHT_HAND or slot_id == _SlotInventory.SLOT_LEFT_HAND:
+		if _inventory.swap_hands():
+			_play_ui_sfx(&"snap")
+
+
+func _on_world_container_opened(_container: _Container) -> void:
+	_menu_open = true
+	_apply_menu_visibility()
+	_refresh_view()
+
+
+func _on_world_container_closed(_container: _Container) -> void:
+	_menu_open = false
+	_apply_menu_visibility()
+	_refresh_view()
 
 
 func _refresh_view() -> void:
 	if _root == null:
 		return
 
+	if _radial_hud != null:
+		_radial_hud.refresh()
+
+	_apply_menu_visibility()
 	_clear_slot_cards()
 
 	var snapshot: Dictionary = {}
@@ -344,10 +454,10 @@ func _refresh_view() -> void:
 
 	var storages: Dictionary = snapshot.get("storages", {})
 
-	# 1. Hands: Left Hand & Right Hand (each 1 item, max 2x3)
+	# 1. Hands in full menu: Right Hand (Main Hand) first, Left Hand (Off Hand) second
 	for hand_info in [
-		{"id": _SlotInventory.SLOT_LEFT_HAND, "label": "左手 ≤2×3"},
-		{"id": _SlotInventory.SLOT_RIGHT_HAND, "label": "右手 ≤2×3"},
+		{"id": _SlotInventory.SLOT_RIGHT_HAND, "label": "右手 主手 ≤2×3"},
+		{"id": _SlotInventory.SLOT_LEFT_HAND, "label": "左手 副手 ≤2×3"},
 	]:
 		var hand_id: StringName = hand_info["id"]
 		var hand_snap: Dictionary = storages.get(hand_id, {})
@@ -415,7 +525,7 @@ func _on_grid_item_hovered(_container: _Container, placement: Dictionary) -> voi
 	if _inspect_label == null:
 		return
 	if placement.is_empty():
-		_inspect_label.text = "Ctrl+点击快存 · Alt+点击持握 · 拖拽中R/右键旋转 · P钉选 · L锁定 · F换手 · 1-3挂带"
+		_inspect_label.text = "Ctrl+点击快存 · Alt+点击持握 · 拖拽中R/右键旋转 · P钉选 · L锁定 · F换手 · 1-3挂带 · I关闭"
 		return
 	var item: Dictionary = placement["item"]
 	var nm := _ItemData.get_display_name(item)
@@ -453,7 +563,7 @@ func _create_slot_card(slot_id: StringName, header_text: String, item: Dictionar
 	var card := PanelContainer.new()
 	card.name = "Slot_%s" % String(slot_id)
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.custom_minimum_size = Vector2(84.0, 42.0) if compact else Vector2(106.0, 48.0)
+	card.custom_minimum_size = Vector2(84.0, 42.0) if compact else Vector2(114.0, 48.0)
 	card.add_theme_stylebox_override("panel", _make_slot_style(occupied, false))
 
 	var vbox := VBoxContainer.new()
@@ -510,6 +620,8 @@ func _play_ui_sfx(kind: StringName) -> void:
 
 
 func _flash_slot(slot_id: StringName) -> void:
+	if _radial_hud != null:
+		_radial_hud.flash_slot(slot_id)
 	if not is_inside_tree() or not _slot_cards.has(slot_id):
 		return
 	var card: PanelContainer = _slot_cards[slot_id]
@@ -533,7 +645,7 @@ func _flash_slot(slot_id: StringName) -> void:
 
 
 func _show_notice(text: String, color: Color) -> void:
-	if _notice_label == null:
+	if _notice_label == null or not _menu_open:
 		return
 	_notice_label.text = text
 	_notice_label.add_theme_color_override("font_color", color)
@@ -564,18 +676,19 @@ func _on_item_added(slot_id: StringName, _item: Dictionary) -> void:
 
 func _on_container_equipped(kind: StringName, container_item: Dictionary, extra_slots: int) -> void:
 	_refresh_view()
-	var container_name: String = _ItemData.get_display_name(container_item)
-	if kind == _SlotInventory.CONTAINER_STRAP:
-		var label: String = container_name if not container_name.is_empty() else "挂带"
-		_show_notice("已装备 %s（%d件 · ≤1×3）" % [label, extra_slots], UiTheme.ACCENT)
-		if _inventory != null and is_instance_valid(_inventory):
-			for sid in _inventory.get_container_slot_ids(kind):
-				_flash_slot(sid)
-	else:
-		var label: String = container_name if not container_name.is_empty() else "背包"
-		var gsz: Vector2i = _ItemData.parse_grid_size(container_item.get("container_grid_size", Vector2i.ZERO))
-		var cap_text := _ItemData.format_grid_size(gsz) if (gsz.x > 0 and gsz.y > 0) else "%d格" % extra_slots
-		_show_notice("已装备 %s（拓展 %s 空间）" % [label, cap_text], UiTheme.ACCENT)
+	if _menu_open:
+		var container_name: String = _ItemData.get_display_name(container_item)
+		if kind == _SlotInventory.CONTAINER_STRAP:
+			var label: String = container_name if not container_name.is_empty() else "挂带"
+			_show_notice("已装备 %s（%d件 · ≤1×3）" % [label, extra_slots], UiTheme.ACCENT)
+		else:
+			var label: String = container_name if not container_name.is_empty() else "背包"
+			var gsz: Vector2i = _ItemData.parse_grid_size(container_item.get("container_grid_size", Vector2i.ZERO))
+			var cap_text := _ItemData.format_grid_size(gsz) if (gsz.x > 0 and gsz.y > 0) else "%d格" % extra_slots
+			_show_notice("已装备 %s（拓展 %s 空间）" % [label, cap_text], UiTheme.ACCENT)
+	if kind == _SlotInventory.CONTAINER_STRAP and _inventory != null and is_instance_valid(_inventory):
+		for sid in _inventory.get_container_slot_ids(kind):
+			_flash_slot(sid)
 
 
 func _on_inventory_full(item: Dictionary) -> void:

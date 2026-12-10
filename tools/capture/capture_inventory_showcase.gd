@@ -1,7 +1,8 @@
 extends SceneTree
-## Captures two real-renderer screenshots of the upgraded spatial inventory system:
-##   1. Level 1 player in Room 302 with hands (<=2x3), 1x2 pocket, strap (3x <=1x3), and 3x3 bag
-##   2. Testbed player next to an interactive 3D crate/drawer with WorldContainer grid panel open
+## Captures three real-renderer screenshots of the redesigned wordless radial + menu inventory HUD:
+##   1. 01_hud_no_strap_50pct.png: Normal gameplay HUD (50% opacity, bottom-left, NO strap -> 0 quick slots)
+##   2. 02_hud_with_strap_50pct.png: Normal gameplay HUD (50% opacity, bottom-left, WITH strap -> 3 quick slots on back arc)
+##   3. 03_menu_open_crate_and_equipment.png: Inventory menu OPEN with crate + pocket + strap + backpack
 
 const LEVEL_SCENE := "res://levels/sandbox/test_wake_light_anchor/test_wake_light_anchor.tscn"
 const WorldCont := preload("res://framework/inventory/WorldContainer.gd")
@@ -61,29 +62,35 @@ func _run() -> void:
 	var hud: CanvasLayer = _level.get("_inventory_hud") if _level != null else null
 	if hud != null:
 		hud.visible = true
+		if hud.has_method("set_menu_open"):
+			hud.call("set_menu_open", false)
 
-	# --- SHOT 1: Level 1 player with upgraded spatial inventory ---
+	# --- SHOT 1: Normal gameplay HUD, 50% opacity, NO strap (only Right 2x at -X & Left 1.5x at -Y) ---
 	if inv != null and inv.has_method("clear_all"):
 		inv.call("clear_all")
-		# 1x2 pocket with 2 separate 1x1 items (unlimited count)
 		inv.call("add_item_to_container", SlotInv.SLOT_POCKET, {"id": "chess_knight", "name": "黑马棋子", "grid_size": Vector2i(1, 1)})
 		inv.call("add_item_to_container", SlotInv.SLOT_POCKET, {"id": "newspaper", "name": "旧报纸", "grid_size": Vector2i(1, 1)})
-		# Left & Right hands (max 1 item each, <= 2x3)
-		inv.call("add_item_to_container", SlotInv.SLOT_LEFT_HAND, {"id": "oil_lantern", "name": "煤油提灯", "grid_size": Vector2i(2, 3)})
-		inv.call("add_item_to_container", SlotInv.SLOT_RIGHT_HAND, {"id": "brass_key", "name": "黄铜钥匙", "grid_size": Vector2i(1, 1)})
-		# Strap (3 items <= 1x3)
+		inv.call("add_item_to_container", SlotInv.SLOT_RIGHT_HAND, {"id": "oil_lantern", "name": "煤油提灯", "grid_size": Vector2i(2, 3)})
+		inv.call("add_item_to_container", SlotInv.SLOT_LEFT_HAND, {"id": "brass_key", "name": "黄铜钥匙", "grid_size": Vector2i(1, 1)})
+
+	await _wait(0.35)
+	await _save_shot("01_hud_no_strap_50pct.png")
+
+	# --- SHOT 2: Normal gameplay HUD, 50% opacity, WITH strap (3 small 1x quick-select boxes on back arc) ---
+	if inv != null:
 		inv.call("equip_container", SlotInv.CONTAINER_STRAP, {"id": "belt_pouch", "name": "侦探挂带", "container_model": "belt_pouch"})
 		inv.call("add_item_to_container", SlotInv.CONTAINER_STRAP, {"id": "crowbar", "name": "短撬棍", "grid_size": Vector2i(1, 3)})
 		inv.call("add_item_to_container", SlotInv.CONTAINER_STRAP, {"id": "torch", "name": "手电筒", "grid_size": Vector2i(1, 2)})
-		# Detective bag (3x3 grid)
 		inv.call("equip_container", SlotInv.CONTAINER_BAG, {"id": "detective_bag", "name": "皮革公文包", "container_model": "detective_bag"})
 		inv.call("add_item_to_container", SlotInv.CONTAINER_BAG, {"id": "toolbox", "name": "工具箱", "grid_size": Vector2i(2, 2)})
 		inv.call("add_item_to_container", SlotInv.CONTAINER_BAG, {"id": "flask", "name": "银酒壶", "grid_size": Vector2i(1, 2)})
+	if hud != null and hud.has_method("set_menu_open"):
+		hud.call("set_menu_open", false)
 
-	await _wait(0.4)
-	await _save_shot("01_level1_player_inventory.png")
+	await _wait(0.35)
+	await _save_shot("02_hud_with_strap_50pct.png")
 
-	# --- SHOT 2: Testbed crate + player with WorldContainer panel open ---
+	# --- SHOT 3: Inventory Menu OPEN with Testbed Crate + Equipment ---
 	var player: Node3D = _level.get("player") as Node3D if _level != null else null
 	var crate_prop := _build_test_crate_prop()
 	_scene_root.add_child(crate_prop)
@@ -107,12 +114,11 @@ func _run() -> void:
 	world_crate.add_item({"id": "fuse", "name": "保险丝", "grid_size": Vector2i(1, 1)})
 
 	if inv != null:
-		# Upgrade player bag to canvas_backpack (4x4) to showcase model capacity difference too
 		inv.call("equip_container", SlotInv.CONTAINER_BAG, {"id": "canvas_backpack", "name": "帆布双肩包", "container_model": "canvas_backpack"})
 		world_crate.open_for_inventory(inv)
 
 	await _wait(0.45)
-	await _save_shot("02_testbed_crate_player_inventory.png")
+	await _save_shot("03_menu_open_crate_and_equipment.png")
 
 	quit(0)
 
@@ -138,7 +144,6 @@ func _build_test_crate_prop() -> Node3D:
 	body.position = Vector3(0.0, 0.28, 0.0)
 	root_prop.add_child(body)
 
-	# Opened lid tilted back to show the crate is open
 	var lid := MeshInstance3D.new()
 	var lid_box := BoxMesh.new()
 	lid_box.size = Vector3(0.78, 0.07, 0.58)
@@ -148,7 +153,6 @@ func _build_test_crate_prop() -> Node3D:
 	lid.rotation_degrees = Vector3(-68.0, 0.0, 0.0)
 	root_prop.add_child(lid)
 
-	# Iron corner straps
 	for sx in [-0.36, 0.36]:
 		var strap := MeshInstance3D.new()
 		var sbox := BoxMesh.new()

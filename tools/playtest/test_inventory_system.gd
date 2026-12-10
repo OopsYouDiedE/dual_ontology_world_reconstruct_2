@@ -301,8 +301,31 @@ func _test_strap_3d_rig_and_hud() -> void:
 	_assert(s0 != null and not s0.override_pose, "BoneAttachment3D strap socket enforces override_pose = false")
 	_assert(StrapRig.get_weight_lag_factor({"grid_size": Vector2i(2, 3)}) > StrapRig.get_weight_lag_factor({"grid_size": Vector2i(1, 1)}), "Weight lag scales with item footprint")
 
+	var radial := hud.get_radial_hud()
+	_assert(radial != null and radial.visible and not hud.is_menu_open(), "Normal gameplay shows radial HUD and hides full menu")
+	_assert(is_equal_approx(radial.modulate.a, 0.50), "Normal gameplay radial HUD renders at 50% opacity")
+	var layout_no_strap := radial.get_slot_rects()
+	var rects_no_strap: Dictionary = layout_no_strap["rects"]
+	var c_no_strap: Vector2 = layout_no_strap["center"]
+	_assert(rects_no_strap.size() == 2 and not rects_no_strap.has(&"strap_0"), "Without strap, radial HUD hides all quick-select slots")
+	var r_rc: Rect2 = rects_no_strap[SlotInv.SLOT_RIGHT_HAND]
+	var l_rc: Rect2 = rects_no_strap[SlotInv.SLOT_LEFT_HAND]
+	_assert(is_equal_approx(r_rc.size.x, 72.0) and is_equal_approx(l_rc.size.x, 54.0), "Right hand is 2.0x (72px) and Left hand is 1.5x (54px)")
+	_assert(r_rc.get_center().x < c_no_strap.x and is_equal_approx(r_rc.get_center().y, c_no_strap.y), "Right hand sits at -X of imaginary ring")
+	_assert(l_rc.get_center().y < c_no_strap.y and is_equal_approx(l_rc.get_center().x, c_no_strap.x), "Left hand sits at -Y of imaginary ring")
+
 	inv.add_item({"id": "chess_knight", "name": "黑马棋子", "size_tag": "small"})
 	inv.equip_container(&"belt_attachment", {"id": "belt_pouch", "name": "侦探挂带"})
+	var layout_strap := radial.get_slot_rects()
+	var rects_strap: Dictionary = layout_strap["rects"]
+	_assert(rects_strap.size() == 5 and rects_strap.has(&"strap_0") and rects_strap.has(&"strap_2"), "Equipping strap reveals 3 1.0x quick-select slots on back arc")
+	_assert(is_equal_approx((rects_strap[&"strap_0"] as Rect2).size.x, 36.0), "Quick-select slot size is 1.0x base (36px)")
+
+	hud.set_menu_open(true)
+	_assert(hud.is_menu_open() and not radial.visible, "Opening inventory menu reveals full equipment panel and hides radial HUD")
+	hud.set_menu_open(false)
+	_assert(not hud.is_menu_open() and radial.visible, "Closing inventory menu restores 50% radial HUD")
+
 	inv.equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包"})
 	var snap := inv.get_snapshot()
 	_assert(snap.has("left_hand") and snap.has("right_hand") and snap.has("pocket") and snap.has("belt_slots") and snap.has("bag_slots"), "Playtest snapshot compatibility preserved")

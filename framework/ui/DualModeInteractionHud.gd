@@ -45,7 +45,7 @@ const COL_BRASS_HI := Color("f0d394")
 const COL_INK := Color("f2efe9")
 const COL_INK_2 := Color("c4bfb5")
 const COL_BG_DARK := Color(0.055, 0.068, 0.095, 0.88)
-const COL_BG_SOFT := Color(0.055, 0.068, 0.095, 0.56)
+const COL_BG_SOFT := Color(0.055, 0.068, 0.095, 0.84)
 const COL_BLOCKED := Color("d96b6b")
 
 const FOCUS_PULSE_S := 0.12

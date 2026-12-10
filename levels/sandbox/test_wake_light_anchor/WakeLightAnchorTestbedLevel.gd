@@ -8,7 +8,6 @@ class_name WakeLightAnchorTestbedLevel
 ## shadowed HeavyDebrisWall while warm-lit UncertainAbyssBridge holds) -> ExitDoor Chapter 2 cliffhanger.
 
 const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D.gd")
-const R18n := preload("res://framework/ui/R18n.gd")
 const AUDIO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/"
 const NARRATOR_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeNarratorController.gd"
 const JUICE_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeJuiceAudioController.gd"

@@ -60,8 +60,8 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 
 static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: Dictionary) -> Node3D:
 	var comp := _make_node3d(root, arch_grp, "HallwayCompression")
-	var dark_rib_mat := _make_matte_mat(helpers, Color(0.16, 0.18, 0.21), 0.86)
-	var dark_beam_mat := _make_matte_mat(helpers, Color(0.11, 0.13, 0.16), 0.90)
+	var dark_rib_mat := _make_matte_mat(helpers, Color(0.32, 0.34, 0.38), 0.86)
+	var dark_beam_mat := _make_matte_mat(helpers, Color(0.28, 0.30, 0.34), 0.90)
 
 	# Two wall-hugging arch rib pairs at x = 4.25 and x = 5.85.
 	# North/South inner wall faces are at z = -1.80 / +1.80; leave 0.005m gap
@@ -78,7 +78,7 @@ static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: 
 			comp,
 			"HallRib_%s_North" % tag,
 			Vector3(rx - 0.11, 0.00, -1.795),
-			Vector3(rx + 0.11, 2.65, -1.555),
+			Vector3(rx + 0.11, 3.05, -1.555),
 			dark_rib_mat,
 			true
 		)
@@ -88,7 +88,7 @@ static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: 
 			comp,
 			"HallRib_%s_South" % tag,
 			Vector3(rx - 0.11, 0.00, 1.555),
-			Vector3(rx + 0.11, 2.65, 1.795),
+			Vector3(rx + 0.11, 3.05, 1.795),
 			dark_rib_mat,
 			true
 		)
@@ -97,7 +97,7 @@ static func _build_hallway_compression(root: Node3D, arch_grp: Node3D, helpers: 
 			helpers,
 			comp,
 			"HallSoffitBeam_%s" % tag,
-			Vector3(rx - 0.13, 2.65, -1.795),
+			Vector3(rx - 0.13, 3.05, -1.795),
 			Vector3(rx + 0.13, 3.795, 1.795),
 			dark_beam_mat,
 			false

@@ -7,7 +7,8 @@ extends Node
 
 const VO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/vo/"
 const MANIFEST_PATH := VO_DIR + "vo_manifest.json"
-const SPEAKER_LABEL := "广播"
+const SPEAKER_LABEL := "旁白"
+var speaker_label: String = SPEAKER_LABEL
 const VOICE_BUS := "L1Voice"
 
 # Internal semantic tiers (P1 mainline > P2 reactive banter).
@@ -111,6 +112,11 @@ var _switch_flip_times: Array[float] = []
 var _corridor_shifted: bool = false
 var _corridor_hint_armed: bool = false
 var _corridor_hint_timer: float = 0.0
+
+
+func set_speaker_label(lbl: String) -> void:
+	if not lbl.is_empty():
+		speaker_label = lbl
 
 
 func setup(level: Node, dialogue_presenter: Node, audio_ctrl: Node) -> void:
@@ -336,7 +342,7 @@ func _dispatch_now(beat_id: StringName) -> void:
 			var accepted = _dialogue_presenter.call(
 				"say_voiced",
 				beat_id,
-				SPEAKER_LABEL,
+				speaker_label,
 				caption_zh,
 				stream,
 				VOICE_BUS,
@@ -347,7 +353,7 @@ func _dispatch_now(beat_id: StringName) -> void:
 				_finish_vo_state()
 				return
 		elif _dialogue_presenter.has_method("say"):
-			_dialogue_presenter.call("say", String(beat_id), SPEAKER_LABEL, caption_zh, "narrator")
+			_dialogue_presenter.call("say", String(beat_id), speaker_label, caption_zh, "narrator")
 		if stream != null and not _presenter_signals_active:
 			_set_audio_ducking(true)
 	else:

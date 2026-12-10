@@ -19,7 +19,7 @@ func setup(font:Font)->void:
 	thought_face=FontVariation.new();thought_face.base_font=font
 	thought_face.variation_transform=Transform2D(Vector2.RIGHT,Vector2(-.16,1.),Vector2.ZERO)
 	set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	offset_left=56.;offset_right=-56.;offset_top=-245.;offset_bottom=-52.
+	offset_left=56.;offset_right=-56.;offset_top=-320.;offset_bottom=-132.
 	alignment=BoxContainer.ALIGNMENT_END
 	add_theme_constant_override("separation",5)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE

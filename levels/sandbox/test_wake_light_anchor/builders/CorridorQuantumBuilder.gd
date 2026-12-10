@@ -11,7 +11,7 @@ const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.
 const PEEK_SLIT_CENTER := Vector3(-8.16, 1.50, 0.0)
 const BRIDGE_MIDPOINT := Vector3(-9.80, 0.25, 0.0)
 const WORK_LIGHT_BASE_POS := Vector3(-6.43, 0.0, -1.54)
-const WORK_LIGHT_HEAD_POS := Vector3(-6.44, 1.56, -1.06)
+const WORK_LIGHT_HEAD_POS := Vector3(-6.44, 1.92, -1.32)
 
 
 static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
@@ -159,9 +159,9 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 
 	# Grounded heavy base plate + vertical mast + top cantilever arm (all zero-coplanar)
 	_visual_box(anchor, "WorkStand_Base", Vector3(0.090, 0.056, 0.090), Vector3(-6.430, 0.028, -1.540), steel_mat, owner_root)
-	_visual_box(anchor, "WorkStand_Pole", Vector3(0.038, 1.500, 0.038), Vector3(-6.430, 0.806, -1.540), steel_mat, owner_root)
-	_visual_box(anchor, "WorkStand_Collar", Vector3(0.062, 0.054, 0.062), Vector3(-6.430, 1.540, -1.540), brass_mat, owner_root)
-	_visual_box(anchor, "WorkStand_Arm", Vector3(0.034, 0.034, 0.440), Vector3(-6.435, 1.556, -1.289), steel_mat, owner_root)
+	_visual_box(anchor, "WorkStand_Pole", Vector3(0.038, 1.860, 0.038), Vector3(-6.430, 0.986, -1.540), steel_mat, owner_root)
+	_visual_box(anchor, "WorkStand_Collar", Vector3(0.062, 0.054, 0.062), Vector3(-6.430, 1.900, -1.540), brass_mat, owner_root)
+	_visual_box(anchor, "WorkStand_Arm", Vector3(0.034, 0.034, 0.220), Vector3(-6.435, 1.916, -1.410), steel_mat, owner_root)
 
 	# Aimed directional lamp head
 	var head := _make_node3d(anchor, "WorkLightHead", WORK_LIGHT_HEAD_POS, owner_root)
@@ -172,9 +172,9 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 	var barrel := MeshInstance3D.new()
 	barrel.name = "WorkLight_Housing"
 	var barrel_mesh := CylinderMesh.new()
-	barrel_mesh.top_radius = 0.068
-	barrel_mesh.bottom_radius = 0.092
-	barrel_mesh.height = 0.22
+	barrel_mesh.top_radius = 0.044
+	barrel_mesh.bottom_radius = 0.060
+	barrel_mesh.height = 0.15
 	barrel_mesh.radial_segments = 16
 	barrel.mesh = barrel_mesh
 	barrel.material_override = steel_mat
@@ -188,14 +188,14 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 	var halo := MeshInstance3D.new()
 	halo.name = "WorkLightHalo"
 	var halo_mesh := TorusMesh.new()
-	halo_mesh.inner_radius = 0.066
-	halo_mesh.outer_radius = 0.096
+	halo_mesh.inner_radius = 0.042
+	halo_mesh.outer_radius = 0.062
 	halo_mesh.rings = 16
 	halo_mesh.ring_segments = 12
 	halo.mesh = halo_mesh
 	halo.material_override = gold_halo_mat
 	halo.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	halo.position = Vector3(0.0, 0.0, -0.092)
+	halo.position = Vector3(0.0, 0.0, -0.060)
 	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	halo.set_meta("whitebox_preserve", true)
 	head.add_child(halo)
@@ -205,14 +205,14 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, _helpers: D
 	var lens := MeshInstance3D.new()
 	lens.name = "WorkLight_Lens"
 	var lens_mesh := CylinderMesh.new()
-	lens_mesh.top_radius = 0.064
-	lens_mesh.bottom_radius = 0.064
+	lens_mesh.top_radius = 0.040
+	lens_mesh.bottom_radius = 0.040
 	lens_mesh.height = 0.012
 	lens_mesh.radial_segments = 16
 	lens.mesh = lens_mesh
 	lens.material_override = gold_halo_mat
 	lens.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	lens.position = Vector3(0.0, 0.0, -0.088)
+	lens.position = Vector3(0.0, 0.0, -0.058)
 	lens.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	lens.set_meta("whitebox_preserve", true)
 	head.add_child(lens)

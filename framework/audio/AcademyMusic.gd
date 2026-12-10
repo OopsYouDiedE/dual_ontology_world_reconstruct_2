@@ -10,6 +10,7 @@ const SILENT_DB := -60.0
 
 var player := AudioStreamPlayer.new()
 var _fade: Tween
+var _suppressed := false
 
 
 func _ready() -> void:
@@ -22,11 +23,14 @@ func _ready() -> void:
 	player.stream = stream
 	player.volume_db = SILENT_DB
 	add_child(player)
-	play_main_theme()
+	if not _suppressed:
+		play_main_theme()
 
 
 ## Fade the main theme in (restarts only when stopped).
 func play_main_theme(fade_seconds := 2.5, volume_db := DEFAULT_DB) -> void:
+	if _suppressed:
+		return
 	if not player.is_inside_tree():
 		return
 	if not player.playing:
@@ -37,6 +41,8 @@ func play_main_theme(fade_seconds := 2.5, volume_db := DEFAULT_DB) -> void:
 
 ## Duck or restore the music level without stopping it (e.g. under a cutscene).
 func set_level(volume_db: float, fade_seconds := 1.0) -> void:
+	if _suppressed:
+		return
 	if not player.is_inside_tree():
 		return
 	_fade_to(volume_db, fade_seconds)
@@ -48,6 +54,21 @@ func stop(fade_seconds := 1.5) -> void:
 	_fade_to(SILENT_DB, fade_seconds)
 	if _fade:
 		_fade.tween_callback(player.stop)
+
+
+## Immediately cut global music and suppress accidental restarts (e.g. when a level owns its own BGM).
+func force_stop_immediately() -> void:
+	_suppressed = true
+	if _fade:
+		_fade.kill()
+		_fade = null
+	player.volume_db = SILENT_DB
+	player.stop()
+
+
+## Release suppression so global music can be started again later.
+func release_suppression() -> void:
+	_suppressed = false
 
 
 func _fade_to(volume_db: float, seconds: float) -> void:

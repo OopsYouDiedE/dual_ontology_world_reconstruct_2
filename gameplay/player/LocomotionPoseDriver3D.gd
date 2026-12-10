@@ -24,8 +24,9 @@ const LN2 := 0.6931471805599453
 @export var landing_stiffness: float = 150.0
 @export var landing_damping: float = 18.0
 @export var max_landing_drop: float = 0.14
-@export var walk_stride_length: float = 0.92
-@export var run_stride_length: float = 1.24
+@export var walk_stride_length: float = 1.62
+@export var run_stride_length: float = 2.25
+@export var min_footstep_interval: float = 0.26
 
 var _skeleton: Skeleton3D
 var _body: Node3D
@@ -46,6 +47,7 @@ var _has_prev_motion: bool = false
 
 var _stride_phase: float = 0.0
 var _next_foot_side: int = 0
+var _footstep_cooldown: float = 0.0
 
 
 func configure(skeleton: Skeleton3D, body: Node3D) -> void:
@@ -77,6 +79,7 @@ func reset() -> void:
 	_has_prev_motion = false
 	_stride_phase = 0.0
 	_next_foot_side = 0
+	_footstep_cooldown = 0.0
 
 
 func trigger_landing(impact_speed: float) -> void:
@@ -158,6 +161,7 @@ func update_motion(
 			_land_vel = 0.0
 
 	# Stride cadence & alternating left/right footstep events.
+	_footstep_cooldown = maxf(0.0, _footstep_cooldown - dt)
 	if grounded and speed > 0.22:
 		var run_t := clampf((speed - 1.85) / maxf(0.01, 3.4 - 1.85), 0.0, 1.0)
 		var stride_len := lerpf(walk_stride_length, run_stride_length, run_t)
@@ -165,8 +169,10 @@ func update_motion(
 		_stride_phase += (speed * dt) / step_dist
 		if _stride_phase >= 1.0:
 			_stride_phase = fposmod(_stride_phase, 1.0)
-			footstep.emit(_next_foot_side, speed)
-			_next_foot_side = 1 - _next_foot_side
+			if _footstep_cooldown <= 0.0:
+				_footstep_cooldown = maxf(min_footstep_interval, 0.26)
+				footstep.emit(_next_foot_side, speed)
+				_next_foot_side = 1 - _next_foot_side
 	else:
 		_stride_phase = move_toward(_stride_phase, 0.0, dt * 3.0)
 

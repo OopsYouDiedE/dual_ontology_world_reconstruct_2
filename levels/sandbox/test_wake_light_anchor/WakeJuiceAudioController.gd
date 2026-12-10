@@ -14,6 +14,12 @@ const BUS_AMBIENCE := &"L1Ambience"
 const BUS_SFX := &"L1Sfx"
 const BUS_VOICE := &"L1Voice"
 
+# Single-active-BGM gating constants (prevent any dual-BGM overlap)
+const BGM_BEDROOM_INIT_DB := -11.0
+const BGM_SILENT_TARGET_DB := -40.0
+const BGM_PAUSE_CUTOFF_DB := -38.0
+const BGM_SILENT_FLOOR_DB := -48.0
+
 # Canonical 3D spatial anchor coordinates (match build_wake_light_anchor_testbed.gd)
 const POS_VENT := Vector3(-5.48, 2.4, 0.0)
 const POS_ABYSS := Vector3(-9.8, 0.2, 0.0)
@@ -116,11 +122,9 @@ func setup(level: Node, player: Node, audio_dir: String) -> void:
 		_audio_dir += "/"
 	_rng.seed = 190002
 
-	# Silence global AcademyMusic autoload so Level 1 stems own the mix cleanly
-	if is_inside_tree():
-		var am := get_node_or_null("/root/AcademyMusic")
-		if am != null and am.has_method("stop"):
-			am.call("stop", 0.5)
+	# Immediately cut global AcademyMusic autoload and defer a second stop to prevent late-frame overlap
+	_silence_academy_music()
+	call_deferred("_silence_academy_music")
 
 	_setup_audio_buses()
 	_setup_stems_and_pools()
@@ -128,6 +132,7 @@ func setup(level: Node, player: Node, audio_dir: String) -> void:
 
 
 func reset() -> void:
+	_silence_academy_music()
 	stop_dark_rumble(0.0)
 	_vo_duck_active = false
 	_vo_duck_env = 0.0
@@ -141,6 +146,14 @@ func reset() -> void:
 	if _voice_reverb != null:
 		_voice_reverb.room_size = VOICE_REVERB_BEDROOM_ROOM
 		_voice_reverb.wet = VOICE_REVERB_BEDROOM_WET
+	if is_instance_valid(_bgm_corridor):
+		_bgm_corridor.volume_db = BGM_SILENT_FLOOR_DB
+		_bgm_corridor.stream_paused = true
+	if is_instance_valid(_bgm_bedroom):
+		_bgm_bedroom.volume_db = BGM_BEDROOM_INIT_DB
+		_bgm_bedroom.stream_paused = false
+		if _bgm_bedroom.stream != null and _bgm_bedroom.is_inside_tree() and not _bgm_bedroom.playing:
+			_bgm_bedroom.play()
 	_abyss_vertigo_cd = 0.0
 	_dark_shift_rumble_cd = 0.0
 	_reset_dark_shift_friction()
@@ -150,6 +163,25 @@ func reset() -> void:
 		if tw is Tween and is_instance_valid(tw):
 			(tw as Tween).kill()
 	_light_tweens.clear()
+
+
+func set_music_muted(muted: bool) -> void:
+	var music_idx := AudioServer.get_bus_index(BUS_MUSIC)
+	if music_idx >= 0:
+		AudioServer.set_bus_mute(music_idx, muted)
+
+
+func toggle_music_mute() -> bool:
+	var next_muted := not is_music_muted()
+	set_music_muted(next_muted)
+	return next_muted
+
+
+func is_music_muted() -> bool:
+	var music_idx := AudioServer.get_bus_index(BUS_MUSIC)
+	if music_idx >= 0:
+		return AudioServer.is_bus_mute(music_idx)
+	return false
 
 
 func start_dark_rumble(volume_db: float = -6.0, fade_s: float = 0.15) -> void:
@@ -332,16 +364,16 @@ func update_continuous(dt: float, state: Dictionary) -> void:
 	_update_ducking_envelopes(dt)
 	_apply_bus_ducking()
 
-	# 2. Compute BGM/Ambience target levels & bedroom LPF cutoff
-	var t_bed := -48.0
-	var t_corr := -48.0
+	# 2. Compute BGM/Ambience target levels & bedroom LPF cutoff (strictly at most 1 main BGM active)
+	var t_bed := BGM_SILENT_FLOOR_DB
+	var t_corr := BGM_SILENT_FLOOR_DB
 	var t_room := -48.0
 	var t_void := -48.0
 	var target_lpf := 18000.0
 
 	match phase:
 		PHASE_INTRO_AUTO:
-			t_bed = -6.0 if main_light_on else -12.5
+			t_bed = BGM_BEDROOM_INIT_DB if main_light_on else -16.0
 			target_lpf = 18000.0 if main_light_on else 1500.0
 			t_room = -10.5
 			t_void = -48.0 if main_light_on else -16.5
@@ -352,24 +384,25 @@ func update_continuous(dt: float, state: Dictionary) -> void:
 			t_void = -9.5
 		PHASE_POST_WAKE:
 			if in_vent:
-				t_bed = -16.5
+				# Clean handoff: bedroom silenced, only corridor theme enters (never both)
+				t_bed = BGM_SILENT_FLOOR_DB
 				target_lpf = 2400.0
-				t_corr = -12.5
+				t_corr = -14.5
 				t_room = -18.0
 				t_void = -13.0
 			elif main_light_on:
-				t_bed = -7.0
+				t_bed = -11.5
 				target_lpf = 2600.0 if _wake_duck_t > 0.0 else 15000.0
 				t_room = -11.5
 				t_void = -26.0
 			else:
-				t_bed = -15.5
+				t_bed = -18.0
 				target_lpf = 1350.0
 				t_room = -13.0
 				t_void = -10.0
 		PHASE_IN_CORRIDOR:
 			if corridor_light_on:
-				t_corr = -7.2 if corridor_shifted else -8.2
+				t_corr = -11.0 if corridor_shifted else -12.0
 				t_room = -34.0
 				t_void = -15.5
 			else:
@@ -377,11 +410,18 @@ func update_continuous(dt: float, state: Dictionary) -> void:
 				t_void = -8.0
 		PHASE_ESCAPED:
 			# Single deep atmospheric/suspense track only — completely fixes dual-BGM clash
-			t_bed = -48.0
+			t_bed = BGM_SILENT_FLOOR_DB
 			target_lpf = 1200.0
-			t_corr = -8.5
+			t_corr = -11.5
 			t_room = -36.0
 			t_void = -18.0
+
+	# Defensive mutual exclusion: never allow both BGM targets above silence threshold
+	if t_bed > BGM_SILENT_TARGET_DB and t_corr > BGM_SILENT_TARGET_DB:
+		if t_corr >= t_bed:
+			t_bed = BGM_SILENT_FLOOR_DB
+		else:
+			t_corr = BGM_SILENT_FLOOR_DB
 
 	# 3. Abyss edge dynamic void boost (+4.5 dB) & downward-gaze vertigo micro-shake
 	var on_abyss_edge := (
@@ -397,12 +437,9 @@ func update_continuous(dt: float, state: Dictionary) -> void:
 	else:
 		_abyss_vertigo_cd = 0.0
 
-	# 4. Smoothly interpolate continuous stem volumes & bedroom LPF
+	# 4. Smoothly interpolate continuous stem volumes & bedroom LPF (with strict single-BGM gating)
 	var mix_k := clampf(dt * 3.2, 0.0, 1.0)
-	if is_instance_valid(_bgm_bedroom):
-		_bgm_bedroom.volume_db = lerpf(_bgm_bedroom.volume_db, t_bed, mix_k)
-	if is_instance_valid(_bgm_corridor):
-		_bgm_corridor.volume_db = lerpf(_bgm_corridor.volume_db, t_corr, mix_k)
+	_update_exclusive_bgm_mix(dt, t_bed, t_corr, mix_k)
 	if is_instance_valid(_amb_room):
 		_amb_room.volume_db = lerpf(_amb_room.volume_db, t_room, mix_k)
 	if is_instance_valid(_amb_void):
@@ -465,8 +502,76 @@ func get_anchor_position(anchor: StringName) -> Vector3:
 
 
 # ---------------------------------------------------------------------------
-# Internal Setup Helpers
+# Internal Setup & Exclusive BGM Helpers
 # ---------------------------------------------------------------------------
+
+func _silence_academy_music() -> void:
+	var am: Node = null
+	if is_inside_tree():
+		am = get_node_or_null("/root/AcademyMusic")
+	elif is_instance_valid(_level) and _level.is_inside_tree():
+		am = _level.get_node_or_null("/root/AcademyMusic")
+	if am == null:
+		var ml := Engine.get_main_loop()
+		if ml is SceneTree:
+			am = (ml as SceneTree).root.get_node_or_null("AcademyMusic")
+	if am != null:
+		if am.has_method("force_stop_immediately"):
+			am.call("force_stop_immediately")
+		elif am.has_method("stop"):
+			am.call("stop", 0.0)
+
+
+func _update_exclusive_bgm_mix(dt: float, t_bed: float, t_corr: float, mix_k: float) -> void:
+	var fade_out_k := clampf(dt * 8.0, 0.0, 1.0)
+
+	# Step 1: Fade out and pause any BGM whose target is silent (<= -40.0 dB)
+	if is_instance_valid(_bgm_bedroom) and t_bed <= BGM_SILENT_TARGET_DB:
+		if not _bgm_bedroom.stream_paused:
+			_bgm_bedroom.volume_db = lerpf(_bgm_bedroom.volume_db, t_bed, fade_out_k)
+			if _bgm_bedroom.volume_db <= BGM_PAUSE_CUTOFF_DB:
+				_bgm_bedroom.volume_db = BGM_SILENT_FLOOR_DB
+				_bgm_bedroom.stream_paused = true
+		else:
+			_bgm_bedroom.volume_db = BGM_SILENT_FLOOR_DB
+
+	if is_instance_valid(_bgm_corridor) and t_corr <= BGM_SILENT_TARGET_DB:
+		if not _bgm_corridor.stream_paused:
+			_bgm_corridor.volume_db = lerpf(_bgm_corridor.volume_db, t_corr, fade_out_k)
+			if _bgm_corridor.volume_db <= BGM_PAUSE_CUTOFF_DB:
+				_bgm_corridor.volume_db = BGM_SILENT_FLOOR_DB
+				_bgm_corridor.stream_paused = true
+		else:
+			_bgm_corridor.volume_db = BGM_SILENT_FLOOR_DB
+
+	# Step 2: Only unpause/fade-in the target BGM once the other BGM is paused (zero overlap)
+	var bed_inactive := (not is_instance_valid(_bgm_bedroom)) or _bgm_bedroom.stream_paused or (not _bgm_bedroom.playing)
+	var corr_inactive := (not is_instance_valid(_bgm_corridor)) or _bgm_corridor.stream_paused or (not _bgm_corridor.playing)
+
+	if is_instance_valid(_bgm_bedroom) and t_bed > BGM_SILENT_TARGET_DB:
+		if corr_inactive:
+			if _bgm_bedroom.stream_paused:
+				_bgm_bedroom.volume_db = BGM_SILENT_FLOOR_DB
+				_bgm_bedroom.stream_paused = false
+			if _bgm_bedroom.stream != null and _bgm_bedroom.is_inside_tree() and not _bgm_bedroom.playing:
+				_bgm_bedroom.play()
+			_bgm_bedroom.volume_db = lerpf(_bgm_bedroom.volume_db, t_bed, mix_k)
+		else:
+			_bgm_bedroom.stream_paused = true
+			_bgm_bedroom.volume_db = BGM_SILENT_FLOOR_DB
+
+	if is_instance_valid(_bgm_corridor) and t_corr > BGM_SILENT_TARGET_DB:
+		if bed_inactive:
+			if _bgm_corridor.stream_paused:
+				_bgm_corridor.volume_db = BGM_SILENT_FLOOR_DB
+				_bgm_corridor.stream_paused = false
+			if _bgm_corridor.stream != null and _bgm_corridor.is_inside_tree() and not _bgm_corridor.playing:
+				_bgm_corridor.play()
+			_bgm_corridor.volume_db = lerpf(_bgm_corridor.volume_db, t_corr, mix_k)
+		else:
+			_bgm_corridor.stream_paused = true
+			_bgm_corridor.volume_db = BGM_SILENT_FLOOR_DB
+
 
 func _setup_audio_buses() -> void:
 	# Master: preserve / ensure Limiter (-1.8 dB ceiling, -3.8 dB threshold)
@@ -486,13 +591,13 @@ func _setup_audio_buses() -> void:
 			lim.threshold_db = -3.8
 			AudioServer.add_bus_effect(master_idx, lim)
 
-	# 4 main trunk buses -> Master (never overwrite existing buses)
+	# 4 main trunk buses -> Master (never overwrite existing buses or mute state)
 	_ensure_bus(BUS_MUSIC, BUS_MASTER)
 	_ensure_bus(BUS_AMBIENCE, BUS_MASTER)
 	_ensure_bus(BUS_SFX, BUS_MASTER)
 	var voice_idx := _ensure_bus(BUS_VOICE, BUS_MASTER)
 
-	# L1BedroomBgm -> L1Music (preserve / ensure independent LowPassFilter)
+	# L1BedroomBgm -> L1Music (preserve / ensure independent LowPassFilter; inherits L1Music mute)
 	var bed_idx := _ensure_bus(BUS_BEDROOM_BGM, BUS_MUSIC)
 	_bgm_lpf = null
 	for ei in range(AudioServer.get_bus_effect_count(bed_idx)):
@@ -563,11 +668,11 @@ func _ensure_bus(bus_name: StringName, send_to: StringName) -> int:
 func _setup_stems_and_pools() -> void:
 	_streams.clear()
 
-	# 4 continuous looping stems
-	_bgm_bedroom = _make_stem_player("BgmBedroomWarm", "bgm_bedroom_warm", BUS_BEDROOM_BGM, -6.5)
-	_bgm_corridor = _make_stem_player("BgmCorridorLiminal", "bgm_corridor_liminal", BUS_MUSIC, -48.0)
-	_amb_room = _make_stem_player("AmbRoomNight", "amb_room_night", BUS_AMBIENCE, -10.5)
-	_amb_void = _make_stem_player("AmbDarkVoid", "amb_dark_void", BUS_AMBIENCE, -48.0)
+	# 4 continuous looping stems (corridor BGM starts paused so strictly 1 BGM is active)
+	_bgm_bedroom = _make_stem_player("BgmBedroomWarm", "bgm_bedroom_warm", BUS_BEDROOM_BGM, BGM_BEDROOM_INIT_DB, false)
+	_bgm_corridor = _make_stem_player("BgmCorridorLiminal", "bgm_corridor_liminal", BUS_MUSIC, BGM_SILENT_FLOOR_DB, true)
+	_amb_room = _make_stem_player("AmbRoomNight", "amb_room_night", BUS_AMBIENCE, -10.5, false)
+	_amb_void = _make_stem_player("AmbDarkVoid", "amb_dark_void", BUS_AMBIENCE, -48.0, false)
 
 	# Looping dark-shift rumble (fixed loop = true + smooth fade-out via stop_dark_rumble)
 	_rumble_player = AudioStreamPlayer.new()
@@ -642,7 +747,7 @@ func _get_stream(sfx_name: String) -> AudioStream:
 	return st
 
 
-func _make_stem_player(node_name: String, key: String, bus_name: StringName, init_db: float) -> AudioStreamPlayer:
+func _make_stem_player(node_name: String, key: String, bus_name: StringName, init_db: float, start_paused: bool = false) -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.name = node_name
 	p.bus = bus_name
@@ -654,6 +759,10 @@ func _make_stem_player(node_name: String, key: String, bus_name: StringName, ini
 	add_child(p)
 	if s != null and p.is_inside_tree():
 		p.play()
+		if start_paused:
+			p.stream_paused = true
+	elif start_paused:
+		p.stream_paused = true
 	return p
 
 

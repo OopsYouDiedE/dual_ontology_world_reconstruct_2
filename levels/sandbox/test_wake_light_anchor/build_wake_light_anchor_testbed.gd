@@ -696,16 +696,20 @@ func build() -> void:
 	player.allow_controller_actions = true
 	kit.put(scene, player, "Player", Vector3(5.80, 0.02, 0.0))
 
-	# ── 5b. Modular V2 Sub-Builders (Abyss Vista, Quantum Corridor, Bedroom Vent) ──
+	# ── 5b. Modular V2 Sub-Builders (Abyss Vista, Quantum Corridor, Bedroom Vent, Bedroom Props) ──
 	var helpers: Dictionary = {
 		"add_box": Callable(self, "_box_bounds"),
 		"make_mat": Callable(self, "_make_matte_mat"),
 		"make_emissive_mat": Callable(self, "_make_emissive_mat"),
+		"kit": kit,
+		"scene": scene,
+		"interactable": Callable(kit, "interactable"),
 	}
 	for builder_path in [
 		"res://levels/sandbox/test_wake_light_anchor/builders/AbyssVistaBuilder.gd",
 		"res://levels/sandbox/test_wake_light_anchor/builders/CorridorQuantumBuilder.gd",
 		"res://levels/sandbox/test_wake_light_anchor/builders/BedroomVentBuilder.gd",
+		"res://levels/sandbox/test_wake_light_anchor/builders/BedroomPropsBuilder.gd",
 	]:
 		_invoke_builder(builder_path, scene, helpers)
 
@@ -715,9 +719,9 @@ func build() -> void:
 
 	# ── 6. Automated Coplanar Overlap Audit Across ALL 4 States ──
 	var v1 := _audit_no_same_normal_coplanar_overlap("PRE_SLEEP", ["DoorSealedWall", "WindowSealedWall", "CorridorVentSealedWall", "UncertainAbyssBridge", "VentDroppedGrille", "Player"])
-	var v2 := _audit_no_same_normal_coplanar_overlap("POST_WAKE", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "CorridorVentSealedWall", "UncertainAbyssBridge", "Player"])
-	var v3 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SEALED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "UncertainAbyssBridge", "Player"])
-	var v4 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SHIFTED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "HeavyDebrisWall", "Player"])
+	var v2 := _audit_no_same_normal_coplanar_overlap("POST_WAKE", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "DarkExtraProps", "CorridorVentSealedWall", "UncertainAbyssBridge", "Player"])
+	var v3 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SEALED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "DarkExtraProps", "UncertainAbyssBridge", "Player"])
+	var v4 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SHIFTED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "DarkExtraProps", "HeavyDebrisWall", "Player"])
 	assert(v1 == 0 and v2 == 0 and v3 == 0 and v4 == 0, "Coplanar overlap audit failed! v1=%d v2=%d v3=%d v4=%d" % [v1, v2, v3, v4])
 
 	var ps := PackedScene.new()

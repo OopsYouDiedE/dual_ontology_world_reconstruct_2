@@ -117,6 +117,9 @@ const HAND_OVER := 0.22
 @export var gravity: float = 11.5
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.12
+@export var two_speed_mode: bool = false
+@export var two_speed_slow_walk: float = 1.18
+@export var two_speed_run: float = 3.20
 
 var state := EXPLORE
 var view := VIEW_SHOULDER
@@ -343,6 +346,12 @@ func clear_ai_input() -> void:
 	ai_sprint = false
 	ai_formal_walk = false
 	ai_has_look_yaw = false
+
+
+func set_two_speed_mode(enabled: bool, slow_walk: float = 1.18, run_speed: float = 3.20) -> void:
+	two_speed_mode = enabled
+	two_speed_slow_walk = maxf(0.2, slow_walk)
+	two_speed_run = maxf(two_speed_slow_walk, run_speed)
 
 
 func is_gesture_active() -> bool:
@@ -748,7 +757,7 @@ func _physics_process(delta: float) -> void:
 			wish = wish.normalized()
 		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
 			_exit_controller_action_state()
-		_formal_walk = ai_formal_walk and not wish.is_zero_approx() and not crouching
+		_formal_walk = (not two_speed_mode) and ai_formal_walk and not wish.is_zero_approx() and not crouching
 		sprinting = ai_sprint and not wish.is_zero_approx() and not crouching and not _formal_walk
 		if ai_has_look_yaw:
 			yaw = lerp_angle(yaw, ai_look_yaw, minf(1.0, delta * 3.5))
@@ -760,14 +769,23 @@ func _physics_process(delta: float) -> void:
 		var shift_held := Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("rogue_sprint")
 		if shift_held and not wish.is_zero_approx() and crouching and _action_state != &"sliding" and _can_stand_up():
 			set_crouching(false)
-		_formal_walk = (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
+		_formal_walk = (not two_speed_mode) and (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
 		sprinting = shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk
 	if not wish.is_zero_approx() and _action_state == &"" and _char_anim != null and _char_anim._gesture_clip in [&"interact", &"pickup", &"chest_open"]:
 		_char_anim._gesture_left = 0.0
 		_char_anim._gesture_clip = &""
 		_char_anim.clear_pose()
 	_tick_controller_action_state(delta)
-	var speed := SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else (WALK_SPEED * 0.60 if _formal_walk else WALK_SPEED))
+	var speed := 0.0
+	if two_speed_mode:
+		if sprinting:
+			speed = two_speed_run
+		elif crouching:
+			speed = two_speed_slow_walk * 0.72
+		else:
+			speed = two_speed_slow_walk
+	else:
+		speed = SPRINT_SPEED if sprinting else (WALK_SPEED * CROUCH_SPEED_MULT if crouching else (WALK_SPEED * 0.60 if _formal_walk else WALK_SPEED))
 	if _action_state == &"sliding":
 		wish = _slide_dir
 		speed = SPRINT_SPEED * 1.05
@@ -777,7 +795,8 @@ func _physics_process(delta: float) -> void:
 	elif _action_state in [&"sitting", &"downed"]:
 		wish = Vector3.ZERO
 		speed = 0.0
-	var accel := SPRINT_SPEED / START_STOP_TIME
+	var top_speed := two_speed_run if two_speed_mode else SPRINT_SPEED
+	var accel := top_speed / START_STOP_TIME
 	var planar := Feel.step_planar_velocity(
 		Vector2(velocity.x, velocity.z),
 		Vector2(wish.x, wish.z) * speed,
@@ -1142,7 +1161,8 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 	# Lantern / carry locomotion overrides (allow sprint to use BlendSpace1D)
 	if state == EXPLORE and _lantern_is_carried() and not sprinting:
 		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"walk_carry"):
-			_char_anim.set_pose(&"walk_carry", clampf(_real_planar_speed / WALK_SPEED, 0.75, 1.35))
+			var walk_ref := two_speed_slow_walk if two_speed_mode else WALK_SPEED
+			_char_anim.set_pose(&"walk_carry", clampf(_real_planar_speed / maxf(walk_ref, 0.2), 0.75, 1.35))
 			return
 		elif _real_planar_speed <= 0.15 and _char_anim.has_clip(&"idle_lantern"):
 			_char_anim.set_pose(&"idle_lantern")
@@ -1189,10 +1209,12 @@ func _process(delta: float) -> void:
 		_feedback.step(delta)
 	if state == EXPLORE and is_on_floor():
 		if _real_planar_speed > 0.15:
+			var base_walk := two_speed_slow_walk if two_speed_mode else WALK_SPEED
+			var base_run := two_speed_run if two_speed_mode else SPRINT_SPEED
 			var stride_freq := lerpf(
-				1.75,
+				1.45 if two_speed_mode else 1.75,
 				2.55,
-				clampf((_real_planar_speed - WALK_SPEED) / maxf(0.01, SPRINT_SPEED - WALK_SPEED), 0.0, 1.0)
+				clampf((_real_planar_speed - base_walk) / maxf(0.01, base_run - base_walk), 0.0, 1.0)
 			)
 			_breath_phase = fposmod(_breath_phase + delta * stride_freq * TAU, TAU)
 		else:
@@ -1556,7 +1578,8 @@ func _get_stride_camera_breath() -> float:
 	if _real_planar_speed <= 0.15:
 		return sin(_breath_phase) * 0.004 * _breath_intensity
 	var amp := 0.011 if sprinting else 0.006
-	return sin(_breath_phase) * amp * clampf(_real_planar_speed / WALK_SPEED, 0.0, 1.0) * _breath_intensity
+	var base_walk := two_speed_slow_walk if two_speed_mode else WALK_SPEED
+	return sin(_breath_phase) * amp * clampf(_real_planar_speed / maxf(base_walk, 0.2), 0.0, 1.0) * _breath_intensity
 
 
 func _lantern_is_carried() -> bool:

@@ -11,6 +11,8 @@ const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D
 const AUDIO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/"
 const NARRATOR_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeNarratorController.gd"
 const JUICE_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeJuiceAudioController.gd"
+const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
+const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
 
 enum Phase {
 	INTRO_AUTO,
@@ -35,6 +37,8 @@ var player: ShoulderPlayer3D
 # Parallel controllers (instantiated and mounted in _ready)
 var _narrator: Node
 var _juice: Node
+var _inventory: Node
+var _inventory_hud: CanvasLayer
 
 # Bedroom dynamic nodes
 var door_group: Node3D
@@ -43,9 +47,16 @@ var door_sealed_wall: StaticBody3D
 var window_group: Node3D
 var window_sealed_wall: StaticBody3D
 var dark_zone_props: Node3D
+var dark_extra_props: Node3D
 var vent_pre_sleep_grille: Node3D
 var vent_dropped_grille: Node3D
 var bed_interactable: Node
+
+# Bedroom pickupable prop nodes
+var pickup_chess_knight: Node3D
+var pickup_newspaper: Node3D
+var pickup_belt_pouch: Node3D
+var pickup_detective_bag: Node3D
 
 # Corridor dynamic nodes
 var corridor_vent_sealed_wall: StaticBody3D
@@ -142,6 +153,7 @@ var _abyss_respawn_t := -1.0
 var _abyss_respawned := false
 
 # Narrator behavioral trackers
+var _sleep_intro_triggered := false
 var _bedroom_dark_probe_t := 0.0
 var _bedroom_dark_probe_fired := false
 var _backseal_stare_t := 0.0
@@ -172,7 +184,9 @@ var _pulse_t := 0.0
 
 func _ready() -> void:
 	_init_parallel_controllers()
+	_init_inventory_system()
 	super._ready()
+	_apply_player_two_speed_mode()
 
 
 func _init_parallel_controllers() -> void:
@@ -186,6 +200,28 @@ func _init_parallel_controllers() -> void:
 		if is_instance_valid(_narrator):
 			_narrator.name = "WakeNarratorController"
 			add_child(_narrator)
+
+
+func _init_inventory_system() -> void:
+	if not is_instance_valid(_inventory):
+		_inventory = _instantiate_optional_controller(SLOT_INVENTORY_SCRIPT_PATH, "SlotInventory")
+		if is_instance_valid(_inventory):
+			_inventory.name = "SlotInventory"
+			add_child(_inventory)
+	if not is_instance_valid(_inventory_hud):
+		var hud_node := _instantiate_optional_controller(INVENTORY_HUD_SCRIPT_PATH, "InventoryHud")
+		if is_instance_valid(hud_node) and hud_node is CanvasLayer:
+			_inventory_hud = hud_node as CanvasLayer
+			_inventory_hud.name = "InventoryHud"
+			_inventory_hud.visible = false
+			add_child(_inventory_hud)
+	if is_instance_valid(_inventory_hud) and is_instance_valid(_inventory) and _inventory_hud.has_method("bind_inventory"):
+		_inventory_hud.call("bind_inventory", _inventory)
+
+
+func _apply_player_two_speed_mode() -> void:
+	if is_instance_valid(player) and player.has_method("set_two_speed_mode"):
+		player.call("set_two_speed_mode", true, 1.18, 3.20)
 
 
 func _instantiate_optional_controller(script_path: String, fallback_name: String) -> Node:
@@ -266,14 +302,20 @@ func _setup() -> void:
 		vp.positional_shadow_atlas_quad_1 = Viewport.SHADOW_ATLAS_QUADRANT_SUBDIV_4
 
 	player = _find_node("Player", "Player") as ShoulderPlayer3D
+	_apply_player_two_speed_mode()
 	door_group = _find_node("DoorOpenableGroup", "DynamicState/DoorOpenableGroup") as Node3D
 	door_hinge = _find_node("DoorHinge", "DynamicState/DoorOpenableGroup/DoorHinge") as Node3D
 	door_sealed_wall = _find_node("DoorSealedWall", "DynamicState/DoorSealedWall") as StaticBody3D
 	window_group = _find_node("WindowOpenableGroup", "DynamicState/WindowOpenableGroup") as Node3D
 	window_sealed_wall = _find_node("WindowSealedWall", "DynamicState/WindowSealedWall") as StaticBody3D
 	dark_zone_props = _find_node("DarkZoneProps", "DynamicState/DarkZoneProps") as Node3D
+	dark_extra_props = _find_node("DarkExtraProps", "DynamicState/DarkExtraProps") as Node3D
 	vent_pre_sleep_grille = _find_node("VentPreSleepGrille", "DynamicState/VentPreSleepGrille") as Node3D
 	vent_dropped_grille = _find_node("VentDroppedGrille", "DynamicState/VentDroppedGrille") as Node3D
+	pickup_chess_knight = _find_node("PickupChessKnight") as Node3D
+	pickup_newspaper = _find_node("PickupNewspaper") as Node3D
+	pickup_belt_pouch = _find_node("PickupBeltPouch") as Node3D
+	pickup_detective_bag = _find_node("PickupDetectiveBag") as Node3D
 
 	var bed_frame := _find_node("Bed_Frame", "Props/Bed/Bed_Frame")
 	bed_interactable = bed_frame.get_node_or_null("Interactable") if is_instance_valid(bed_frame) else null
@@ -370,6 +412,11 @@ func _setup_parallel_controllers() -> void:
 	if is_instance_valid(_narrator) and _narrator.has_method("setup"):
 		var presenter: Node = dialogue_presenter if is_instance_valid(dialogue_presenter) else (runtime.dialogue if is_instance_valid(runtime) else null)
 		_narrator.call("setup", self, presenter, _juice)
+		if _narrator.has_method("set_speaker_label"):
+			var cur_sp: Variant = _narrator.get("speaker_label")
+			var cur_sp_str := String(cur_sp) if cur_sp != null else ""
+			if cur_sp_str.is_empty() or cur_sp_str == "广播":
+				_narrator.call("set_speaker_label", "旁白")
 
 
 func _connect_player_signals() -> void:
@@ -404,7 +451,7 @@ func _build_overlay() -> void:
 
 	_hint_label = Label.new()
 	_hint_label.name = "MinimalControlHint"
-	_hint_label.text = "WASD 移动  ·  Space 攀爬  ·  C 蹲伏  ·  E 互动  ·  R 重玩醒来  ·  Shift+R 完整重来"
+	_hint_label.text = "WASD 慢走 · Shift 跑 · C 蹲伏 · Space 攀爬 · E 交互 · R 重置"
 	UiStyle.style_label(_hint_label, UiStyle.make_font(), 13, Color(0.92, 0.94, 0.98, 0.94), 1)
 	_hint_panel.add_child(_hint_label)
 	ui_layer.add_child(_hint_panel)
@@ -450,6 +497,8 @@ func _set_player_control_and_prompts(enabled: bool) -> void:
 			player.set_ai_input(Vector3.ZERO)
 	if is_instance_valid(_hint_panel):
 		_hint_panel.visible = enabled
+	if is_instance_valid(_inventory_hud):
+		_inventory_hud.visible = enabled
 	if is_instance_valid(runtime):
 		if is_instance_valid(runtime.dual_ui):
 			runtime.dual_ui.active_enabled = enabled
@@ -505,8 +554,10 @@ func _reset_common_state() -> void:
 	_abyss_respawn_t = -1.0
 	_abyss_respawned = false
 
+	_sleep_intro_triggered = false
 	_bedroom_dark_probe_t = 0.0
 	_bedroom_dark_probe_fired = false
+	_reset_inventory_and_pickups()
 	_backseal_stare_t = 0.0
 	_backseal_stare_fired = false
 
@@ -722,7 +773,9 @@ func _physics_process(delta: float) -> void:
 				if is_instance_valid(bed_interactable):
 					bed_interactable.set("enabled", true)
 				_set_player_control_and_prompts(true)
-				_narrate(&"sleep_intro", 0.7)
+				if not _sleep_intro_triggered:
+					_sleep_intro_triggered = true
+					_narrate(&"sleep_intro", 0.7)
 
 
 func _get_player_look_forward_xz() -> Vector3:
@@ -1163,7 +1216,6 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				_phase = Phase.PRE_SLEEP_DARK_BEAT
 				_phase_t = 0.0
 				_play_2d_sfx("sfx_bed_settle", -3.0, 1.0)
-				_narrate(&"sleep_intro", 0.2)
 		"clear_clutter":
 			if _phase == Phase.IN_CORRIDOR and not _clutter_cleared:
 				_clutter_cleared = true
@@ -1210,6 +1262,19 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				_start_dark_rumble(-4.2, 0.25)
 				_add_trauma(0.30)
 				_narrate(&"exit_cliffhanger", 0.35)
+		"inspect_chessboard":
+			_show_subtitle("inspect_chessboard", "棋盘上摆着一盘白方将死的残局——唯独黑马的位置透着古怪。")
+			_play_2d_sfx("sfx_switch_on", -10.0, 1.25)
+			if is_instance_valid(player):
+				player.trigger_controller_action(&"interact")
+		"pickup_chess_knight":
+			_try_pickup_item({"id": "chess_knight", "name": "黑马棋子", "size_tag": "small"}, pickup_chess_knight, 1.38)
+		"pickup_newspaper":
+			_try_pickup_item({"id": "newspaper", "name": "旧报纸", "size_tag": "small"}, pickup_newspaper, 1.32)
+		"pickup_belt_pouch":
+			_try_equip_container(&"belt_attachment", {"id": "belt_pouch", "name": "侦探腰包", "container_kind": "belt_attachment", "extra_slots": 2}, pickup_belt_pouch, 1.20)
+		"pickup_satchel":
+			_try_equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包", "container_kind": "bag", "extra_slots": 4}, pickup_detective_bag, 1.14)
 
 
 func _set_main_light(on: bool, play_sfx: bool = true) -> void:
@@ -1318,6 +1383,7 @@ func _apply_world_state(post_wake: bool) -> void:
 	_set_subtree_enabled(window_group, not post_wake)
 	_set_subtree_enabled(window_sealed_wall, post_wake)
 	_set_subtree_enabled(dark_zone_props, not post_wake)
+	_set_subtree_enabled(dark_extra_props, not post_wake)
 	_set_subtree_enabled(vent_pre_sleep_grille, not post_wake)
 	_set_subtree_enabled(vent_dropped_grille, post_wake)
 	if is_instance_valid(night_well_light):
@@ -1326,5 +1392,90 @@ func _apply_world_state(post_wake: bool) -> void:
 		hallway_light.visible = false
 
 
+func _show_subtitle(caption_id: String, text: String, speaker: String = "") -> void:
+	if text.is_empty():
+		return
+	var presenter: Node = dialogue_presenter if is_instance_valid(dialogue_presenter) else (runtime.dialogue if is_instance_valid(runtime) else null)
+	if not is_instance_valid(presenter):
+		return
+	var caps: Variant = presenter.get("captions")
+	if caps != null and is_instance_valid(caps) and caps.has_method("post"):
+		caps.call("post", caption_id, speaker, text)
+	elif presenter.has_method("say"):
+		presenter.call("say", caption_id, speaker, text, "resident")
+
+
+func _set_pickup_node_active(node: Node3D, active: bool) -> void:
+	if not is_instance_valid(node):
+		return
+	_set_subtree_enabled(node, active)
+	var stack: Array[Node] = [node]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur.name == "Interactable" or cur.has_method("get_prompt_text"):
+			cur.set("enabled", active)
+		for child in cur.get_children():
+			stack.append(child)
+
+
+func _reset_inventory_and_pickups() -> void:
+	if is_instance_valid(_inventory):
+		if _inventory.has_method("clear_all"):
+			_inventory.call("clear_all")
+		elif _inventory.has_method("clear"):
+			_inventory.call("clear")
+	for pickup_node in [pickup_chess_knight, pickup_newspaper, pickup_belt_pouch, pickup_detective_bag]:
+		_set_pickup_node_active(pickup_node, true)
+
+
+func _try_pickup_item(item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.35) -> void:
+	if not is_instance_valid(_inventory):
+		_init_inventory_system()
+	var added_slot: StringName = &""
+	if is_instance_valid(_inventory) and _inventory.has_method("add_item"):
+		var res: Variant = _inventory.call("add_item", item)
+		if res is StringName:
+			added_slot = res
+		elif res is String:
+			added_slot = StringName(res)
+		elif res is bool and res:
+			added_slot = &"ok"
+	if added_slot == &"":
+		_show_subtitle("inventory_full", "双手和裤兜都满了")
+		_play_2d_sfx("sfx_switch_off", -8.0, 0.85)
+		return
+	_set_pickup_node_active(prop_node, false)
+	_play_2d_sfx("sfx_switch_on", -6.5, sfx_pitch)
+	if is_instance_valid(player):
+		player.trigger_controller_action(&"interact")
+	if is_instance_valid(runtime):
+		runtime.refresh_interactions()
+
+
+func _try_equip_container(kind: StringName, item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.18) -> void:
+	if not is_instance_valid(_inventory):
+		_init_inventory_system()
+	var equipped := false
+	if is_instance_valid(_inventory):
+		if _inventory.has_method("equip_container"):
+			var extra: Variant = _inventory.call("equip_container", kind, item)
+			equipped = (extra is int and int(extra) > 0) or (extra is bool and extra)
+		elif _inventory.has_method("add_item"):
+			var res: Variant = _inventory.call("add_item", item)
+			equipped = (res is StringName and res != &"") or (res is String and not (res as String).is_empty()) or (res is bool and res)
+	if not equipped:
+		_show_subtitle("inventory_full", "双手和裤兜都满了")
+		_play_2d_sfx("sfx_switch_off", -8.0, 0.85)
+		return
+	_set_pickup_node_active(prop_node, false)
+	_play_2d_sfx("sfx_switch_on", -6.0, sfx_pitch)
+	if is_instance_valid(player):
+		player.trigger_controller_action(&"interact")
+	if is_instance_valid(runtime):
+		runtime.refresh_interactions()
+
+
 func reset_testbed() -> void:
 	_reset_to_post_wake()
+	if is_instance_valid(runtime):
+		runtime.refresh_interactions()

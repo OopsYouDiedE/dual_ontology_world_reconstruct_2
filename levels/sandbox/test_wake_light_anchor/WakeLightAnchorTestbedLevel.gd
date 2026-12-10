@@ -8,6 +8,7 @@ class_name WakeLightAnchorTestbedLevel
 ## shadowed HeavyDebrisWall while warm-lit UncertainAbyssBridge holds) -> ExitDoor Chapter 2 cliffhanger.
 
 const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D.gd")
+const R18n := preload("res://framework/ui/R18n.gd")
 const AUDIO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/"
 const NARRATOR_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeNarratorController.gd"
 const JUICE_SCRIPT_PATH := "res://levels/sandbox/test_wake_light_anchor/WakeJuiceAudioController.gd"
@@ -183,6 +184,7 @@ var _pulse_t := 0.0
 
 
 func _ready() -> void:
+	R18n.set_locale("zh")
 	_init_parallel_controllers()
 	_init_inventory_system()
 	super._ready()
@@ -965,7 +967,7 @@ func _process(delta: float) -> void:
 		elif _clutter_slide_t < 1.0:
 			_clutter_slide_t = minf(1.0, _clutter_slide_t + delta * 1.15)
 			var ease_c := _clutter_slide_t * _clutter_slide_t * (3.0 - 2.0 * _clutter_slide_t)
-			movable_clutter.position = Vector3(1.12 * ease_c, 0.0, 0.0)
+			movable_clutter.position = Vector3(0.0, 0.0, 0.72 * ease_c)
 			if _clutter_slide_t >= 1.0:
 				_clutter_slide_done = true
 				_work_light_unblocked = true
@@ -1016,6 +1018,13 @@ func _process(delta: float) -> void:
 		if show_corr_guide:
 			corridor_switch_guide.light_color = Color(0.95, 0.24, 0.14)
 			corridor_switch_guide.light_energy = 0.14 + 0.10 * (0.5 + 0.5 * sin(_pulse_t * 2.4))
+
+	# Auto-crouch assist when entering west vent mouth so standing collider never bounces back
+	if _phase == Phase.POST_WAKE and is_instance_valid(player):
+		var pp := player.global_position
+		if pp.x < -2.65 and pp.y > 1.35 and absf(pp.z) < 0.65:
+			if not bool(player.get("crouching")) and player.has_method("set_crouching"):
+				player.call("set_crouching", true)
 
 	# Phase state machine
 	match _phase:
@@ -1268,13 +1277,13 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 			if is_instance_valid(player):
 				player.trigger_controller_action(&"interact")
 		"pickup_chess_knight":
-			_try_pickup_item({"id": "chess_knight", "name": "黑马棋子", "size_tag": "small"}, pickup_chess_knight, 1.38)
+			_try_pickup_item({"id": "chess_knight", "name": "黑马棋子", "size_tag": "small", "grid_size": Vector2i(1, 1)}, pickup_chess_knight, 1.38)
 		"pickup_newspaper":
-			_try_pickup_item({"id": "newspaper", "name": "旧报纸", "size_tag": "small"}, pickup_newspaper, 1.32)
+			_try_pickup_item({"id": "newspaper", "name": "旧报纸", "size_tag": "small", "grid_size": Vector2i(1, 1)}, pickup_newspaper, 1.32)
 		"pickup_belt_pouch":
-			_try_equip_container(&"belt_attachment", {"id": "belt_pouch", "name": "侦探腰包", "container_kind": "belt_attachment", "extra_slots": 2}, pickup_belt_pouch, 1.20)
+			_try_equip_container(&"strap", {"id": "belt_pouch", "name": "侦探挂带", "container_kind": "strap", "container_model": "belt_pouch", "max_items": 3, "max_item_size": Vector2i(1, 3)}, pickup_belt_pouch, 1.20)
 		"pickup_satchel":
-			_try_equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包", "container_kind": "bag", "extra_slots": 4}, pickup_detective_bag, 1.14)
+			_try_equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包", "container_kind": "bag", "container_model": "detective_bag", "container_grid_size": Vector2i(3, 3)}, pickup_detective_bag, 1.14)
 
 
 func _set_main_light(on: bool, play_sfx: bool = true) -> void:
@@ -1400,6 +1409,8 @@ func _show_subtitle(caption_id: String, text: String, speaker: String = "") -> v
 		return
 	var caps: Variant = presenter.get("captions")
 	if caps != null and is_instance_valid(caps) and caps.has_method("post"):
+		if caps.has_method("clear"):
+			caps.call("clear")
 		caps.call("post", caption_id, speaker, text)
 	elif presenter.has_method("say"):
 		presenter.call("say", caption_id, speaker, text, "resident")

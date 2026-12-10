@@ -15,6 +15,14 @@ const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
 const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
 const STRAP_RIG_SCRIPT_PATH := "res://framework/inventory/StrapEquipmentRig.gd"
 const WORLD_CONTAINER_SCRIPT_PATH := "res://framework/inventory/WorldContainer.gd"
+const CHESS_MINIGAME_SCRIPT_PATH := "res://framework/minigames/ChessboardMiniGameController.gd"
+const BLACK_KNIGHT_ITEM := {
+	"id": "chess_knight",
+	"name": "黑马棋子",
+	"size_tag": "small",
+	"grid_size": Vector2i(1, 1),
+	"category": "key",
+}
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 
 const WORK_LIGHT_OFF := 0
@@ -51,6 +59,7 @@ var _inventory_hud: CanvasLayer
 var _strap_rig: Node
 var _dresser_drawer_container: Node
 var _suitcase_container: Node
+var _chess_controller: Node
 
 # Bedroom dynamic nodes
 var door_group: Node3D
@@ -63,6 +72,8 @@ var dark_extra_props: Node3D
 var vent_pre_sleep_grille: Node3D
 var vent_dropped_grille: Node3D
 var bed_interactable: Node
+var chessboard_node: Node3D
+var chessboard_interactable: Node
 
 # Bedroom pickupable prop nodes
 var pickup_chess_knight: Node3D
@@ -148,6 +159,9 @@ var _corr_dark_t := 0.0
 var _corr_dark_flipped_this_cycle := false
 var _corr_dark_beat2_started := false
 var _corr_dark_beat3_cut := false
+var _chess_endgame_won := false
+var _chess_knight_collected := false
+var _chess_focus_active := false
 
 # Exit door cliffhanger state
 var _exit_opened := false
@@ -276,6 +290,10 @@ func define_level_manifest() -> Dictionary:
 
 
 func get_level_camera() -> Camera3D:
+	if _is_chess_minigame_active():
+		var chess_cam: Variant = _chess_controller.call("get_camera") if _chess_controller.has_method("get_camera") else _chess_controller.get("_board_camera")
+		if chess_cam is Camera3D and is_instance_valid(chess_cam):
+			return chess_cam as Camera3D
 	return player.camera if is_instance_valid(player) else super.get_level_camera()
 
 
@@ -332,6 +350,8 @@ func _setup() -> void:
 	dark_extra_props = _find_node("DarkExtraProps", "DynamicState/DarkExtraProps") as Node3D
 	vent_pre_sleep_grille = _find_node("VentPreSleepGrille", "DynamicState/VentPreSleepGrille") as Node3D
 	vent_dropped_grille = _find_node("VentDroppedGrille", "DynamicState/VentDroppedGrille") as Node3D
+	chessboard_node = _find_node("Chessboard", "Props/ChessboardEndgame/Chessboard") as Node3D
+	chessboard_interactable = chessboard_node.get_node_or_null("Interactable") if is_instance_valid(chessboard_node) else null
 	pickup_chess_knight = _find_node("PickupChessKnight") as Node3D
 	pickup_newspaper = _find_node("PickupNewspaper") as Node3D
 	pickup_belt_pouch = _find_node("PickupBeltPouch") as Node3D
@@ -442,6 +462,7 @@ func _setup() -> void:
 	_connect_player_signals()
 	_build_overlay()
 	_setup_parallel_controllers()
+	_ensure_chess_controller()
 	WhiteboxRender.apply_to_scene(root)
 
 	if is_instance_valid(runtime) and is_instance_valid(runtime.interactions):
@@ -589,6 +610,19 @@ func _reset_common_state() -> void:
 	_corr_dark_flipped_this_cycle = false
 	_corr_dark_beat2_started = false
 	_corr_dark_beat3_cut = false
+	if _is_chess_minigame_active():
+		for close_method in ["exit_game", "close", "cancel", "exit"]:
+			if _chess_controller.has_method(close_method):
+				_chess_controller.call(close_method)
+				break
+	if is_instance_valid(_chess_controller):
+		if _chess_controller.has_method("reset_game"):
+			_chess_controller.call("reset_game")
+		elif _chess_controller.has_method("reset"):
+			_chess_controller.call("reset")
+	_chess_focus_active = false
+	_chess_endgame_won = false
+	_chess_knight_collected = false
 
 	_exit_opened = false
 	_exit_door_yaw = 0.0
@@ -759,7 +793,7 @@ func _on_player_ledge_climb(_arg0: Variant = null, _arg1: Variant = null) -> voi
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION]:
+	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION] or _is_chess_minigame_active():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_R:
@@ -1094,8 +1128,13 @@ func _process(delta: float) -> void:
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 
-	# Keep control prompts strictly hidden during non-interactive sequences
-	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED]:
+	# Sync board-bound chess minigame focus (freeze player/camera & hide prompts while active)
+	var chess_active := _is_chess_minigame_active()
+	if chess_active != _chess_focus_active:
+		_set_chess_focus(chess_active)
+
+	# Keep control prompts strictly hidden during non-interactive sequences or chess minigame
+	if chess_active or _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED]:
 		if is_instance_valid(runtime) and is_instance_valid(runtime.dual_ui):
 			runtime.dual_ui.visible = false
 
@@ -1322,7 +1361,7 @@ func _update_exit_interactable() -> void:
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
-	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED]:
+	if _phase in [Phase.INTRO_AUTO, Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION, Phase.EXIT_SEQUENCE, Phase.ESCAPED] or _is_chess_minigame_active():
 		return
 	match action_id:
 		"toggle_main_light":
@@ -1417,18 +1456,31 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				_start_dark_rumble(-4.2, 0.25)
 				_add_trauma(0.30)
 				_narrate(&"exit_cliffhanger", 0.35)
-		"inspect_chessboard":
-			_show_subtitle("inspect_chessboard", "棋盘上摆着一盘白方将死的残局——唯独黑马的位置透着古怪。")
-			_play_2d_sfx("sfx_switch_on", -10.0, 1.25)
-			if is_instance_valid(player):
-				player.trigger_controller_action(&"interact")
+		"inspect_chessboard", "play_chess_endgame":
+			if _phase < Phase.POST_WAKE:
+				return
+			if _chess_endgame_won:
+				if _chess_knight_collected:
+					_show_subtitle("inspect_chessboard_done", "残局已破，黑马已经归你所有。")
+				else:
+					_show_subtitle("inspect_chessboard_claim", "残局已破，腾出空位后再从棋盘上拾取黑马。")
+				return
+			open_chess_endgame()
 		"pickup_chess_knight":
-			_try_pickup_item({"id": "chess_knight", "name": "黑马棋子", "size_tag": "small", "grid_size": Vector2i(1, 1)}, pickup_chess_knight, 1.38)
+			if _phase < Phase.POST_WAKE or not _chess_endgame_won or _chess_knight_collected:
+				return
+			if _try_pickup_item(BLACK_KNIGHT_ITEM.duplicate(true), pickup_chess_knight, 1.38):
+				_chess_knight_collected = true
+				_set_pickup_node_active(pickup_chess_knight, false)
 		"pickup_newspaper":
 			_try_pickup_item({"id": "newspaper", "name": "旧报纸", "size_tag": "small", "grid_size": Vector2i(1, 1)}, pickup_newspaper, 1.32)
 		"pickup_belt_pouch":
+			if not is_instance_valid(pickup_belt_pouch) or not pickup_belt_pouch.visible:
+				return
 			_try_equip_container(&"strap", {"id": "belt_pouch", "name": "侦探挂带", "container_kind": "strap", "container_model": "belt_pouch", "max_items": 3, "max_item_size": Vector2i(1, 3)}, pickup_belt_pouch, 1.20)
 		"pickup_satchel":
+			if not is_instance_valid(pickup_detective_bag) or not pickup_detective_bag.visible:
+				return
 			_try_equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包", "container_kind": "bag", "container_model": "detective_bag", "container_grid_size": Vector2i(3, 3)}, pickup_detective_bag, 1.14)
 		"open_dresser_drawer":
 			_open_level_world_container(_dresser_drawer_container)
@@ -1548,6 +1600,7 @@ func _apply_world_state(post_wake: bool) -> void:
 		night_well_light.visible = not post_wake
 	if is_instance_valid(hallway_light) and post_wake:
 		hallway_light.visible = false
+	_sync_chessboard_state(post_wake)
 
 
 func _show_subtitle(caption_id: String, text: String, speaker: String = "") -> void:
@@ -1584,14 +1637,18 @@ func _reset_inventory_and_pickups() -> void:
 			_inventory.call("clear_all")
 		elif _inventory.has_method("clear"):
 			_inventory.call("clear")
-	for pickup_node in [pickup_chess_knight, pickup_newspaper, pickup_belt_pouch, pickup_detective_bag]:
-		_set_pickup_node_active(pickup_node, true)
+	# Level 1 scarcity: start strictly with Right Hand, Left Hand, and 1x2 Pocket (no bag or strap).
+	# Chess knight stays hidden/disabled until the post-wake chess endgame is won.
+	_set_pickup_node_active(pickup_newspaper, true)
+	_set_pickup_node_active(pickup_chess_knight, false)
+	_set_pickup_node_active(pickup_belt_pouch, false)
+	_set_pickup_node_active(pickup_detective_bag, false)
 	if is_instance_valid(_inventory_hud) and _inventory_hud.has_method("set_menu_open"):
 		_inventory_hud.call("set_menu_open", false)
 	_restock_bedroom_world_containers()
 
 
-func _try_pickup_item(item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.35) -> void:
+func _try_pickup_item(item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.35) -> bool:
 	if not is_instance_valid(_inventory):
 		_init_inventory_system()
 	var added_slot: StringName = &""
@@ -1606,13 +1663,14 @@ func _try_pickup_item(item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.
 	if added_slot == &"":
 		_show_subtitle("inventory_full", "双手和裤兜都满了")
 		_play_2d_sfx("sfx_switch_off", -8.0, 0.85)
-		return
+		return false
 	_set_pickup_node_active(prop_node, false)
 	_play_2d_sfx("sfx_switch_on", -6.5, sfx_pitch)
 	if is_instance_valid(player):
 		player.trigger_controller_action(&"interact")
 	if is_instance_valid(runtime):
 		runtime.refresh_interactions()
+	return true
 
 
 func _try_equip_container(kind: StringName, item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.18) -> void:
@@ -1727,3 +1785,164 @@ func _open_level_world_container(wc: Node) -> void:
 	_play_2d_sfx("sfx_switch_on", -7.0, 0.92)
 	if is_instance_valid(player):
 		player.trigger_controller_action(&"interact")
+
+
+func get_chess_controller() -> Node:
+	return _chess_controller
+
+
+func open_chess_endgame() -> void:
+	if not is_instance_valid(chessboard_node) or not chessboard_node.visible:
+		return
+	var ctrl := _ensure_chess_controller()
+	if not is_instance_valid(ctrl):
+		_show_subtitle("inspect_chessboard", "棋盘上摆着一盘白方将死的残局——唯独黑马的位置透着古怪。")
+		_play_2d_sfx("sfx_switch_on", -10.0, 1.25)
+		if is_instance_valid(player):
+			player.trigger_controller_action(&"interact")
+		return
+	if _is_chess_minigame_active():
+		return
+	_set_chess_focus(true)
+	var opened := false
+	for open_method in ["enter_game", "open", "start", "activate", "begin"]:
+		if ctrl.has_method(open_method):
+			opened = _call_chess_method_flex(ctrl, open_method)
+			break
+	if not opened or (ctrl.has_method("is_active") and not bool(ctrl.call("is_active"))):
+		_set_chess_focus(false)
+
+
+func _is_chess_minigame_active() -> bool:
+	if is_instance_valid(_chess_controller) and _chess_controller.has_method("is_active"):
+		return bool(_chess_controller.call("is_active"))
+	return false
+
+
+func _ensure_chess_controller() -> Node:
+	if is_instance_valid(_chess_controller):
+		return _chess_controller
+	_chess_controller = _instantiate_optional_controller(CHESS_MINIGAME_SCRIPT_PATH, "ChessboardMiniGameController")
+	if not is_instance_valid(_chess_controller):
+		return null
+	if _chess_controller.get_parent() == null:
+		_chess_controller.name = "ChessboardMiniGameController"
+		add_child(_chess_controller)
+	if _chess_controller.has_signal("endgame_won") and not _chess_controller.is_connected("endgame_won", _on_chess_endgame_won):
+		_chess_controller.connect("endgame_won", _on_chess_endgame_won)
+	for close_sig in ["endgame_exited", "closed", "endgame_closed", "minigame_closed", "exited", "cancelled"]:
+		if _chess_controller.has_signal(close_sig) and not _chess_controller.is_connected(close_sig, _on_chess_minigame_closed):
+			_chess_controller.connect(close_sig, _on_chess_minigame_closed)
+	if _chess_controller.has_method("setup"):
+		var pcam := player.camera if is_instance_valid(player) else super.get_level_camera()
+		_chess_controller.call("setup", chessboard_node, pcam, self)
+	return _chess_controller
+
+
+func _resolve_chess_arg(arg_info: Dictionary) -> Variant:
+	var arg_name := String(arg_info.get("name", "")).to_lower()
+	var arg_class := String(arg_info.get("class_name", ""))
+	if arg_class == "Camera3D" or "cam" in arg_name:
+		return player.camera if is_instance_valid(player) else super.get_level_camera()
+	if "board" in arg_name or "chess" in arg_name:
+		return chessboard_node
+	if "knight" in arg_name:
+		return pickup_chess_knight
+	if "player" in arg_name:
+		return player
+	if "inventory" in arg_name or "inv" in arg_name:
+		return _inventory
+	if "ui" in arg_name or "layer" in arg_name or arg_class == "CanvasLayer":
+		return ui_layer
+	if "level" in arg_name or "host" in arg_name or "owner" in arg_name:
+		return self
+	if "root" in arg_name:
+		return root
+	return null
+
+
+func _call_chess_method_flex(ctrl: Node, method_name: String) -> bool:
+	if not is_instance_valid(ctrl) or not ctrl.has_method(method_name):
+		return false
+	for m in ctrl.get_method_list():
+		if String(m.get("name", "")) != method_name:
+			continue
+		var all_args: Array = m.get("args", [])
+		var default_args: Array = m.get("default_args", [])
+		var required_count := all_args.size() - default_args.size()
+		var call_args: Array = []
+		for i in range(all_args.size()):
+			var val: Variant = _resolve_chess_arg(all_args[i] as Dictionary)
+			if val == null and i >= required_count:
+				break
+			call_args.append(val)
+		ctrl.callv(method_name, call_args)
+		return true
+	ctrl.call(method_name)
+	return true
+
+
+func _set_chess_focus(active: bool) -> void:
+	if active == _chess_focus_active:
+		return
+	_chess_focus_active = active
+	if active:
+		if is_instance_valid(_inventory_hud) and _inventory_hud.has_method("set_menu_open"):
+			_inventory_hud.call("set_menu_open", false)
+		_set_player_control_and_prompts(false)
+	else:
+		var interactive_phase := _phase in [Phase.PRE_SLEEP_EXPLORE, Phase.POST_WAKE, Phase.IN_CORRIDOR]
+		if interactive_phase:
+			_set_player_control_and_prompts(true)
+			if is_instance_valid(player) and is_instance_valid(player.camera):
+				player.camera.current = true
+			_sync_chessboard_state(_phase >= Phase.POST_WAKE)
+			if is_instance_valid(runtime):
+				runtime.refresh_interactions()
+
+
+func _sync_chessboard_state(post_wake: bool) -> void:
+	if is_instance_valid(chessboard_node):
+		_set_subtree_enabled(chessboard_node, post_wake)
+	if is_instance_valid(chessboard_interactable):
+		chessboard_interactable.set("enabled", post_wake and not _chess_endgame_won and not _is_chess_minigame_active())
+	var show_knight_pickup := post_wake and _chess_endgame_won and not _chess_knight_collected
+	_set_pickup_node_active(pickup_chess_knight, show_knight_pickup)
+
+
+func _on_chess_endgame_won(_arg0: Variant = null, _arg1: Variant = null) -> void:
+	if _chess_endgame_won:
+		return
+	_chess_endgame_won = true
+	if not is_instance_valid(_inventory):
+		_init_inventory_system()
+	var added_slot: StringName = &""
+	if is_instance_valid(_inventory) and _inventory.has_method("add_item"):
+		var res: Variant = _inventory.call("add_item", BLACK_KNIGHT_ITEM.duplicate(true))
+		if res is StringName:
+			added_slot = res
+		elif res is String:
+			added_slot = StringName(res)
+		elif res is bool and res:
+			added_slot = &"ok"
+	if added_slot != &"":
+		_chess_knight_collected = true
+		_set_pickup_node_active(pickup_chess_knight, false)
+	else:
+		_chess_knight_collected = false
+		_set_pickup_node_active(pickup_chess_knight, true)
+	if is_instance_valid(chessboard_interactable):
+		chessboard_interactable.set("enabled", false)
+	_play_2d_sfx("sfx_switch_on", -5.0, 1.38)
+	_show_subtitle("chess_endgame_won", "将死。黑马从棋盘上松脱了下来。")
+	if not _is_chess_minigame_active():
+		_set_chess_focus(false)
+	if is_instance_valid(runtime):
+		runtime.refresh_interactions()
+
+
+func _on_chess_minigame_closed(_arg0: Variant = null, _arg1: Variant = null) -> void:
+	_set_chess_focus(false)
+	_sync_chessboard_state(_phase >= Phase.POST_WAKE)
+	if is_instance_valid(runtime):
+		runtime.refresh_interactions()

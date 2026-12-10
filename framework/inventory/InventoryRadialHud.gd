@@ -1,6 +1,6 @@
 class_name InventoryRadialHud
 extends Control
-## Wordless, 50%-opacity bottom-left radial hand & quick-select HUD.
+## Wordless, 50%-opacity bottom-left Belle Epoque watchmaker / astrolabe radial HUD.
 ##
 ## Geometry on an imaginary ring of radius R centered at C:
 ##   - Right Hand (Main Hand):  -X position (C + (-R, 0)), size = 2.0x base slot (72x72)
@@ -9,8 +9,9 @@ extends Control
 ##       Distributed evenly along the trailing/back arc (+X -> +Y) of the ring,
 ##       size = 1.0x base slot (36x36). Hidden completely when no strap is equipped.
 ##
-## Zero text labels or explanatory sentences: visual hierarchy (2.0x > 1.5x > 1.0x)
-## and shared InventoryGlyphDrawer silhouettes convey everything immediately.
+## Zero text labels, zero words, zero numbers: circular smoked-obsidian medallions,
+## antique-brass / silver-brass bevels, glass specular arcs, and InventoryGlyphDrawer
+## silhouettes convey loadout hierarchy immediately at 50% opacity.
 
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const _SlotInventory := preload("res://framework/inventory/SlotInventory.gd")
@@ -19,12 +20,27 @@ const _Glyphs := preload("res://framework/inventory/InventoryGlyphDrawer.gd")
 signal slot_clicked(slot_id: StringName, slot_index: int)
 signal slot_hovered(slot_id: StringName, item: Dictionary)
 
+const DEFAULT_HUD_ALPHA: float = 0.50
 const BASE_SLOT_PX: float = 36.0
 const RIGHT_HAND_SCALE: float = 2.0   # 72 x 72 px (Main Hand)
 const LEFT_HAND_SCALE: float = 1.5    # 54 x 54 px (Off Hand)
 const QUICK_SLOT_SCALE: float = 1.0   # 36 x 36 px (Quick-select slots)
 const BASE_RING_RADIUS: float = 68.0
-const PAD_PX: float = 12.0
+const PAD_PX: float = 14.0
+
+# 1900s Watchmaker / Astrolabe palette (high internal contrast for crisp 50% alpha readability)
+const _OBSIDIAN_CORE := Color(0.06, 0.07, 0.09, 0.90)
+const _OBSIDIAN_OCCUPIED := Color(0.075, 0.085, 0.11, 0.94)
+const _OBSIDIAN_RECESS := Color(0.032, 0.038, 0.052, 0.92)
+const _VIGNETTE_INK := Color(0.012, 0.015, 0.022, 1.0)
+const _BRASS_RICH := Color(0.86, 0.69, 0.42, 0.96)
+const _BRASS_SOFT := Color(0.70, 0.57, 0.37, 0.80)
+const _CHAMPAGNE_HILITE := Color(0.96, 0.86, 0.64, 0.95)
+const _SILVER_BRASS := Color(0.80, 0.77, 0.70, 0.92)
+const _SILVER_MUTED := Color(0.60, 0.58, 0.54, 0.74)
+const _PEWTER_RIM := Color(0.75, 0.68, 0.54, 0.88)
+const _PEWTER_EMPTY := Color(0.54, 0.53, 0.50, 0.64)
+const _GLASS_SPECULAR := Color(0.99, 0.97, 0.93, 1.0)
 
 var _inventory: _SlotInventory = null
 var _right_item: Dictionary = {}
@@ -40,6 +56,7 @@ var _hover_slot_id: StringName = &""
 func _init() -> void:
 	name = "InventoryRadialHud"
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	modulate = Color(1.0, 1.0, 1.0, DEFAULT_HUD_ALPHA)
 
 
 func setup(inv: _SlotInventory) -> void:
@@ -193,7 +210,7 @@ func _hit_test(pos: Vector2) -> StringName:
 	var rects: Dictionary = layout["rects"]
 	for sid in rects.keys():
 		var rc: Rect2 = rects[sid]
-		if rc.has_point(pos):
+		if pos.distance_to(rc.get_center()) <= rc.size.x * 0.52:
 			return sid
 	return &""
 
@@ -217,63 +234,236 @@ func _draw() -> void:
 	var r: float = float(layout["radius"])
 	var rects: Dictionary = layout["rects"]
 
-	var ring_col := Color(UiTheme.ACCENT_SOFT, 0.26)
-	if _quick_slot_count > 0:
-		draw_arc(center, r, 0.0, TAU, 48, ring_col, 1.35, true)
-		draw_circle(center, 2.5, Color(UiTheme.ACCENT_SOFT, 0.30))
-	else:
-		draw_arc(center, r, PI, PI * 1.5, 24, ring_col, 1.35, true)
+	# 1. Connecting astrolabe compass arc & fine radial tick marks
+	_draw_astrolabe_ring(center, r)
 
+	# 2. Quick-select sockets (only when a strap is equipped)
 	for i: int in range(_quick_slot_count):
 		var sid := StringName("strap_%d" % i)
 		if not rects.has(sid):
 			continue
 		var rc: Rect2 = rects[sid]
 		var item: Dictionary = _quick_items[i] if i < _quick_items.size() else {}
-		_draw_slot_box(rc, item, 0, sid)
+		_draw_medallion(rc, item, 0, sid)
 
+	# 3. Left Hand (Off Hand — 1.5x)
 	if rects.has(_SlotInventory.SLOT_LEFT_HAND):
-		_draw_slot_box(rects[_SlotInventory.SLOT_LEFT_HAND], _left_item, 1, _SlotInventory.SLOT_LEFT_HAND)
+		_draw_medallion(rects[_SlotInventory.SLOT_LEFT_HAND], _left_item, 1, _SlotInventory.SLOT_LEFT_HAND)
 
+	# 4. Right Hand (Main Hand — 2.0x, drawn topmost for visual primacy)
 	if rects.has(_SlotInventory.SLOT_RIGHT_HAND):
-		_draw_slot_box(rects[_SlotInventory.SLOT_RIGHT_HAND], _right_item, 2, _SlotInventory.SLOT_RIGHT_HAND)
+		_draw_medallion(rects[_SlotInventory.SLOT_RIGHT_HAND], _right_item, 2, _SlotInventory.SLOT_RIGHT_HAND)
 
 
-func _draw_slot_box(rect: Rect2, item: Dictionary, tier: int, slot_id: StringName) -> void:
+func _draw_astrolabe_ring(center: Vector2, r: float) -> void:
+	var shadow_col := Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, 0.44)
+	var brass_main := Color(_BRASS_RICH.r, _BRASS_RICH.g, _BRASS_RICH.b, 0.62)
+	var brass_inner := Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.24)
+	var tick_major := Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.56)
+	var tick_minor := Color(_BRASS_SOFT.r, _BRASS_SOFT.g, _BRASS_SOFT.b, 0.36)
+
+	if _quick_slot_count > 0:
+		# Full astrolabe ring connecting Main Hand (-X) -> Off Hand (-Y) -> back-arc quick slots
+		draw_arc(center, r, 0.0, TAU, 64, shadow_col, 3.4, true)
+		draw_arc(center, r, 0.0, TAU, 64, brass_main, 1.25, true)
+		draw_arc(center, r - 4.0, 0.0, TAU, 56, brass_inner, 0.85, true)
+
+		# 24 fine radial watch-dial ticks around the ring (medallions draw cleanly over occluded ticks)
+		for step: int in range(24):
+			var ang := float(step) * (TAU / 24.0)
+			var is_major := (step % 3) == 0
+			var dir := Vector2(cos(ang), sin(ang))
+			var inner_r := r - (5.4 if is_major else 3.2)
+			var outer_r := r + (1.8 if is_major else 0.8)
+			draw_line(center + dir * inner_r, center + dir * outer_r, tick_major if is_major else tick_minor, 1.1 if is_major else 0.8, true)
+
+		# Delicate astrolabe center pivot ornament
+		draw_circle(center, 6.2, Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, 0.32))
+		draw_arc(center, 4.0, 0.0, TAU, 20, Color(_BRASS_RICH.r, _BRASS_RICH.g, _BRASS_RICH.b, 0.55), 1.0, true)
+		draw_circle(center, 1.5, Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.72))
+		draw_line(center + Vector2(-6.5, 0.0), center + Vector2(-3.2, 0.0), brass_inner, 0.9, true)
+		draw_line(center + Vector2(3.2, 0.0), center + Vector2(6.5, 0.0), brass_inner, 0.9, true)
+		draw_line(center + Vector2(0.0, -6.5), center + Vector2(0.0, -3.2), brass_inner, 0.9, true)
+		draw_line(center + Vector2(0.0, 3.2), center + Vector2(0.0, 6.5), brass_inner, 0.9, true)
+	else:
+		# Restrained quarter-arc bridging Main Hand (-X, PI) to Off Hand (-Y, 1.5*PI)
+		var arc_start := PI
+		var arc_end := PI * 1.5
+		draw_arc(center, r, arc_start, arc_end, 28, shadow_col, 3.2, true)
+		draw_arc(center, r, arc_start, arc_end, 28, brass_main, 1.25, true)
+		draw_arc(center, r - 3.8, arc_start, arc_end, 24, brass_inner, 0.85, true)
+
+		# Fine radial graduation ticks along the quarter-arc
+		for step: int in range(1, 6):
+			var t := float(step) / 6.0
+			var ang := lerpf(arc_start, arc_end, t)
+			var is_mid := step == 3
+			var dir := Vector2(cos(ang), sin(ang))
+			var inner_r := r - (5.6 if is_mid else 3.4)
+			var outer_r := r + (2.0 if is_mid else 0.9)
+			draw_line(center + dir * inner_r, center + dir * outer_r, tick_major if is_mid else tick_minor, 1.15 if is_mid else 0.8, true)
+
+		# Subtle compass anchor pip at ring center
+		draw_circle(center, 4.0, Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, 0.24))
+		draw_circle(center, 1.6, Color(_BRASS_SOFT.r, _BRASS_SOFT.g, _BRASS_SOFT.b, 0.45))
+
+
+func _draw_medallion(rect: Rect2, item: Dictionary, tier: int, slot_id: StringName) -> void:
 	var occupied := not item.is_empty()
 	var hovered := _hover_slot_id == slot_id
 	var flash := _flash_alpha if _flash_slot_id == slot_id else 0.0
 
-	var bg: Color
-	var border: Color
-	var border_w: float = 1.5
+	var center := rect.get_center()
+	var radius := rect.size.x * 0.5
+	var segs := 48 if tier == 2 else (40 if tier == 1 else 32)
+
+	# 1. Soft radial dark vignette halo behind each medallion for crisp contrast on bright or dark floors
+	var halo_spread := 11.0 if tier == 2 else (9.0 if tier == 1 else 6.5)
+	var halo_layers := [
+		[1.00, 0.11],
+		[0.72, 0.19],
+		[0.44, 0.30],
+		[0.18, 0.44],
+	]
+	for layer in halo_layers:
+		var hr := radius + halo_spread * float(layer[0])
+		var ha := float(layer[1])
+		draw_circle(center, hr, Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, ha))
+
+	# Subtle warm hover / flash outer aura
+	if hovered or flash > 0.01:
+		var aura_a := maxf(0.24 if hovered else 0.0, flash * 0.50)
+		draw_circle(center, radius + 3.5, Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, aura_a))
+
+	# 2. Smoked-obsidian medallion body & recessed inner well
+	var body_col := _OBSIDIAN_OCCUPIED if occupied else _OBSIDIAN_CORE
+	var recess_col := _OBSIDIAN_RECESS
+	var outer_rim_col: Color
+	var inner_rim_col: Color
+	var rim_w: float
+	var recess_inset: float
 
 	if tier == 2:
-		bg = Color(0.11, 0.09, 0.068, 0.92) if occupied else Color(0.055, 0.048, 0.042, 0.84)
-		border = Color(UiTheme.ACCENT, 0.95) if occupied else Color(UiTheme.ACCENT_SOFT, 0.72)
-		border_w = 2.4
+		outer_rim_col = _BRASS_RICH if occupied else _BRASS_SOFT
+		inner_rim_col = Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.54 if occupied else 0.28)
+		rim_w = 2.25
+		recess_inset = 4.6
 	elif tier == 1:
-		bg = Color(0.095, 0.080, 0.064, 0.90) if occupied else Color(0.048, 0.042, 0.038, 0.80)
-		border = Color(UiTheme.ACCENT_SOFT, 0.84) if occupied else Color(UiTheme.TEXT_MUTED, 0.55)
-		border_w = 1.8
+		outer_rim_col = _SILVER_BRASS if occupied else _SILVER_MUTED
+		inner_rim_col = Color(_SILVER_BRASS.r, _SILVER_BRASS.g, _SILVER_BRASS.b, 0.34 if occupied else 0.18)
+		rim_w = 1.75
+		recess_inset = 3.4
 	else:
-		bg = Color(0.085, 0.072, 0.058, 0.88) if occupied else Color(0.042, 0.038, 0.034, 0.76)
-		border = Color(UiTheme.ACCENT_SOFT, 0.72) if occupied else Color(UiTheme.TEXT_MUTED, 0.44)
-		border_w = 1.3
+		outer_rim_col = _PEWTER_RIM if occupied else _PEWTER_EMPTY
+		inner_rim_col = Color(_PEWTER_RIM.r, _PEWTER_RIM.g, _PEWTER_RIM.b, 0.26 if occupied else 0.14)
+		rim_w = 1.35
+		recess_inset = 2.5
 
 	if hovered:
-		bg = bg.lightened(0.12)
-		border = UiTheme.ACCENT
+		body_col = body_col.lightened(0.10)
+		recess_col = recess_col.lightened(0.08)
+		outer_rim_col = _CHAMPAGNE_HILITE
+		inner_rim_col = Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.70)
 	if flash > 0.01:
-		bg = bg.lerp(Color(0.32, 0.24, 0.12, 0.96), flash * 0.65)
-		border = border.lerp(Color(1.0, 0.90, 0.62, 1.0), flash)
+		body_col = body_col.lerp(Color(0.28, 0.22, 0.12, 0.96), flash * 0.65)
+		recess_col = recess_col.lerp(Color(0.20, 0.16, 0.09, 0.95), flash * 0.55)
+		outer_rim_col = outer_rim_col.lerp(Color(1.0, 0.94, 0.72, 1.0), flash)
+		inner_rim_col = inner_rim_col.lerp(Color(1.0, 0.94, 0.72, 0.90), flash)
 
-	draw_rect(rect, bg, true)
-	draw_rect(rect, border, false, border_w)
+	draw_circle(center, radius, body_col)
+	draw_circle(center, maxf(4.0, radius - recess_inset), recess_col)
+
+	# 3. Precision bevels & watchmaker detailing by tier
+	# Outer dark hairline framing the metallic bezel so it separates cleanly from bright backgrounds
+	draw_arc(center, radius + 0.8, 0.0, TAU, segs, Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, 0.78), 1.1, true)
+	# Main metallic bevel
+	draw_arc(center, radius - rim_w * 0.45, 0.0, TAU, segs, outer_rim_col, rim_w, true)
+	# Fine recessed inner ring
+	draw_arc(center, radius - recess_inset, 0.0, TAU, segs, inner_rim_col, 1.0, true)
 
 	if tier == 2:
-		var inner := rect.grow(-4.0)
-		draw_rect(inner, Color(UiTheme.ACCENT, 0.30 if occupied else 0.18), false, 1.0)
+		# Double-rim brass groove + cardinal compass ticks & diagonal micro-pips on Main Hand
+		draw_arc(center, radius - 2.6, 0.0, TAU, segs, Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, 0.65), 0.9, true)
+		var tick_col := Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.88 if occupied else 0.56)
+		for k: int in range(8):
+			var ang := float(k) * (TAU / 8.0)
+			var dir := Vector2(cos(ang), sin(ang))
+			if (k % 2) == 0:
+				# Crisp cardinal compass ticks (N, E, S, W)
+				draw_line(center + dir * (radius - 6.2), center + dir * (radius + 0.6), tick_col, 1.45, true)
+			else:
+				# Subtle intercardinal brass bezel pips
+				draw_circle(center + dir * (radius - 2.3), 1.05, Color(outer_rim_col.r, outer_rim_col.g, outer_rim_col.b, 0.72))
+	elif tier == 1:
+		# Restrained cardinal micro-notches on Off Hand silver-brass bezel
+		var notch_col := Color(outer_rim_col.r, outer_rim_col.g, outer_rim_col.b, 0.78 if occupied else 0.46)
+		for k: int in range(4):
+			var ang := float(k) * (TAU / 4.0)
+			var dir := Vector2(cos(ang), sin(ang))
+			draw_line(center + dir * (radius - 4.2), center + dir * (radius - 0.5), notch_col, 1.1, true)
 
+	# 4. Curved domed-glass specular highlight arc (top-left inner rim) + subtle warm counter-glint
+	var glass_r := radius - recess_inset - 1.2
+	if glass_r > 6.0:
+		var spec_alpha := 0.36 if tier >= 1 else 0.28
+		draw_arc(
+			center,
+			glass_r,
+			deg_to_rad(-150.0),
+			deg_to_rad(-96.0),
+			16,
+			Color(_GLASS_SPECULAR.r, _GLASS_SPECULAR.g, _GLASS_SPECULAR.b, spec_alpha),
+			1.35 if tier == 2 else 1.05,
+			true
+		)
+		draw_arc(
+			center,
+			glass_r - 1.6,
+			deg_to_rad(-142.0),
+			deg_to_rad(-106.0),
+			12,
+			Color(_GLASS_SPECULAR.r, _GLASS_SPECULAR.g, _GLASS_SPECULAR.b, spec_alpha * 0.48),
+			0.85,
+			true
+		)
+		draw_arc(
+			center,
+			glass_r,
+			deg_to_rad(28.0),
+			deg_to_rad(68.0),
+			10,
+			Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.18 if occupied else 0.11),
+			0.9,
+			true
+		)
+
+	# 5. High-contrast item silhouette with subtle dark backing glow, or refined empty reticle
 	if occupied:
-		_Glyphs.draw_item_glyph(self, rect.grow(-6.0), item, tier, false)
+		var glow_r := maxf(6.0, radius - recess_inset - 2.0)
+		draw_circle(center, glow_r, Color(_VIGNETTE_INK.r, _VIGNETTE_INK.g, _VIGNETTE_INK.b, 0.48))
+		draw_circle(center, glow_r * 0.68, Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, 0.13 if tier == 2 else 0.08))
+		var glyph_span := radius * (1.28 if tier == 2 else (1.30 if tier == 1 else 1.32))
+		var glyph_rect := Rect2(center - Vector2.ONE * (glyph_span * 0.5), Vector2.ONE * glyph_span)
+		_Glyphs.draw_item_glyph(self, glyph_rect, item, tier, false)
+	else:
+		# Wordless empty-socket watchmaker reticle
+		var ret_a := 0.22 if tier == 2 else (0.16 if tier == 1 else 0.13)
+		var ret_col := Color(_CHAMPAGNE_HILITE.r, _CHAMPAGNE_HILITE.g, _CHAMPAGNE_HILITE.b, ret_a)
+		var arm := 4.0 if tier == 2 else (3.0 if tier == 1 else 2.2)
+		draw_line(center + Vector2(-arm, 0.0), center + Vector2(arm, 0.0), ret_col, 0.9, true)
+		draw_line(center + Vector2(0.0, -arm), center + Vector2(0.0, arm), ret_col, 0.9, true)
+		if tier == 2:
+			draw_arc(center, arm * 1.45, 0.0, TAU, 16, Color(ret_col.r, ret_col.g, ret_col.b, ret_a * 0.75), 0.8, true)
+
+	# 6. Active flash pulse ring
+	if flash > 0.01:
+		draw_arc(
+			center,
+			radius + (1.0 - flash) * 5.0,
+			0.0,
+			TAU,
+			segs,
+			Color(1.0, 0.92, 0.68, flash * 0.85),
+			1.6,
+			true
+		)

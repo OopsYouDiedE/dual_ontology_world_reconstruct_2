@@ -7,12 +7,27 @@ const BoardScript := preload("res://world/structure/RoomPuzzleBoard3D.gd")
 const PieceScript := preload("res://world/structure/RoomPuzzlePiece3D.gd")
 
 var dock: DockScript
+var _mounted_in_context := false
 
 
 func _enter_tree() -> void:
 	dock = DockScript.new()
 	dock.setup(self)
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)
+	var host := _get_context_host()
+	if is_instance_valid(host) and host.has_method("register_provider"):
+		host.register_provider({
+			"id": "room_puzzle",
+			"title": "拼图",
+			"control": dock,
+			"priority": 100,
+			"matcher": func(n: Node) -> bool: return _matches_puzzle_node(n),
+			"scene_matcher": func(_root: Node) -> bool: return _find_board() != null,
+			"on_activate": func(): _sync_board(),
+		})
+		_mounted_in_context = true
+	else:
+		add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)
+		_mounted_in_context = false
 	scene_changed.connect(_on_scene_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	_sync_board.call_deferred()
@@ -28,7 +43,13 @@ func _exit_tree() -> void:
 	var sel := EditorInterface.get_selection()
 	if sel.selection_changed.is_connected(_on_selection_changed):
 		sel.selection_changed.disconnect(_on_selection_changed)
-	if is_instance_valid(dock):
+	if _mounted_in_context:
+		var host := _get_context_host()
+		if is_instance_valid(host) and host.has_method("unregister_provider"):
+			host.unregister_provider("room_puzzle")
+		if is_instance_valid(dock):
+			dock.queue_free()
+	elif is_instance_valid(dock):
 		remove_control_from_docks(dock)
 		dock.queue_free()
 	dock = null
@@ -91,8 +112,13 @@ func _run_capture(spec: String) -> void:
 	ei.set_main_screen_editor("3D")
 	_sync_board()
 
-	# Raise "房间拼图" dock tab
-	var page: Node = dock
+	# Raise "房间拼图" (inside unified ContextDockHost or standalone dock)
+	var host := _get_context_host()
+	var raise_target: Node = dock
+	if _mounted_in_context and is_instance_valid(host):
+		host.select_provider("room_puzzle", "截图")
+		raise_target = host
+	var page: Node = raise_target
 	while page != null and page.get_parent() != null and not (page.get_parent() is TabContainer):
 		page = page.get_parent()
 	if page != null and page.get_parent() is TabContainer:
@@ -188,3 +214,23 @@ func _run_capture(spec: String) -> void:
 	var all_pass: bool = init_ok and reject_obs and mid_ok and full_ok and direct_ok and hid_ok and insp_ok and rehid_ok and undo_ok
 	print("POLY_BOARD_VERIFY %s" % ("PASS" if all_pass else "FAIL"))
 	get_tree().quit()
+
+
+func _get_context_host() -> Control:
+	var base := EditorInterface.get_base_control()
+	if is_instance_valid(base) and base.has_meta(&"academy_context_dock"):
+		var h = base.get_meta(&"academy_context_dock")
+		if is_instance_valid(h):
+			return h as Control
+	return null
+
+
+func _matches_puzzle_node(n: Node) -> bool:
+	var cur: Node = n
+	for _depth in 4:
+		if cur == null:
+			break
+		if cur is BoardScript or cur is PieceScript:
+			return true
+		cur = cur.get_parent()
+	return false

@@ -36,7 +36,7 @@ project/assembly_name="DualOntologyWorldReconstruct2"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/path_guard/plugin.cfg", "res://addons/story_director/plugin.cfg", "res://addons/room_puzzle_board/plugin.cfg")
+enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/path_guard/plugin.cfg", "res://addons/story_director/plugin.cfg", "res://addons/room_puzzle_board/plugin.cfg", "res://addons/editor_layout_manager/plugin.cfg")
 
 [input]
 

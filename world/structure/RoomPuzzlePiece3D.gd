@@ -28,6 +28,9 @@ const DIR_VEC := {
 ## Supports basic Tetris shapes (I, L, T, Z, O) AND arbitrary composite shapes!
 @export var cells: Array[Vector2i] = [Vector2i(0, 0)]
 
+## Optional local doorway whitelist ("lx,lz,DIR"). Empty = all perimeter edges auto-seam open.
+@export var open_edges: Array[String] = []
+
 @export var placed: bool = false
 @export var grid_pos: Vector2i = Vector2i.ZERO
 @export_enum("0:0", "90:90", "180:180", "270:270") var grid_rot: int = 0
@@ -59,6 +62,19 @@ func get_world_cells(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -> Arr
 	var out: Array[Vector2i] = []
 	for c in cells:
 		out.append(at_pos + rotate_cell(c, at_rot))
+	return out
+
+
+func get_world_open_edges(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -> Dictionary:
+	var out: Dictionary = {}
+	for key in open_edges:
+		var parts := str(key).split(",")
+		if parts.size() != 3:
+			continue
+		var lc := Vector2i(int(parts[0]), int(parts[1]))
+		var wc := at_pos + rotate_cell(lc, at_rot)
+		var wd := rotate_dir(parts[2], at_rot)
+		out["%d,%d,%s" % [wc.x, wc.y, wd]] = true
 	return out
 
 

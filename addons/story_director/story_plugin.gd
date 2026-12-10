@@ -8,6 +8,7 @@ const Bridge := preload("res://addons/story_director/story_debugger.gd")
 
 var dock: Node
 var bridge: EditorDebuggerPlugin
+var _ctx_card: VBoxContainer
 
 func _enter_tree() -> void:
 	dock = Dock.new()
@@ -19,6 +20,7 @@ func _enter_tree() -> void:
 	bridge.dock = dock
 	dock.bridge = bridge
 	add_debugger_plugin(bridge)
+	_register_context_card.call_deferred()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--story-dock-capture="):
 			_capture.call_deferred(arg.get_slice("=", 1))
@@ -52,6 +54,14 @@ func _capture(path: String) -> void:
 	get_tree().quit()
 
 func _exit_tree() -> void:
+	var base := EditorInterface.get_base_control()
+	if is_instance_valid(base) and base.has_meta(&"academy_context_dock"):
+		var host = base.get_meta(&"academy_context_dock")
+		if is_instance_valid(host) and host.has_method("unregister_provider"):
+			host.unregister_provider("story")
+	if is_instance_valid(_ctx_card):
+		_ctx_card.queue_free()
+	_ctx_card = null
 	if bridge != null:
 		bridge.dock = null
 		remove_debugger_plugin(bridge)
@@ -62,3 +72,39 @@ func _exit_tree() -> void:
 			dock.root.queue_free()
 		dock.queue_free()
 	dock = null
+
+
+func _register_context_card() -> void:
+	var base := EditorInterface.get_base_control()
+	if not is_instance_valid(base) or not base.has_meta(&"academy_context_dock"):
+		return
+	var host = base.get_meta(&"academy_context_dock")
+	if not is_instance_valid(host) or not host.has_method("register_provider"):
+		return
+	_ctx_card = VBoxContainer.new()
+	_ctx_card.name = "StoryContextCard"
+	_ctx_card.add_theme_constant_override("separation", 6)
+	var lbl := Label.new()
+	lbl.text = "当前选中剧情/事件触发节点。完整 Cue 树与变量调试器位于底栏「剧情」面板。"
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ctx_card.add_child(lbl)
+	var open_btn := Button.new()
+	open_btn.text = "展开底栏「剧情」完整调试器"
+	open_btn.pressed.connect(func():
+		if is_instance_valid(dock) and is_instance_valid(dock.root):
+			make_bottom_panel_item_visible(dock.root))
+	_ctx_card.add_child(open_btn)
+	host.register_provider({
+		"id": "story",
+		"title": "剧情",
+		"control": _ctx_card,
+		"priority": 80,
+		"matcher": func(n: Node) -> bool:
+			if not is_instance_valid(n):
+				return false
+			if n.is_in_group(&"story_node") or n.get("cue_id") != null or n.get("story_cue") != null:
+				return true
+			var scr := n.get_script()
+			var sname := str(scr.get_global_name()) if scr is Script else ""
+			return sname == "LevelEventAction" or sname == "StoryDirector"
+	})

@@ -29,6 +29,9 @@ const EnvDock := preload("res://addons/archbuilder/env_dock.gd")
 const RulePanel := preload("res://addons/archbuilder/rule_modifier_panel.gd")
 const UiCapture := preload("res://addons/archbuilder/ui_capture.gd")
 const AddPreview := preload("res://addons/archbuilder/add_preview.gd")
+const ContextDockHost := preload("res://addons/archbuilder/context_dock_host.gd")
+const PrefabBrowserDock := preload("res://addons/archbuilder/prefab_browser/prefab_browser_dock.gd")
+const PlacementController := preload("res://addons/archbuilder/prefab_browser/placement_controller.gd")
 const SEGMENTS := ["结构", "机关与标记", "目录"]
 const STRUCTURE_TILES := [["墙", "wall"], ["地面", "floor"], ["楼梯", "stair"], ["柱", "column"], ["拱", "arch"], ["柱廊", "colonnade"]]
 const MARKER_TILES := [["触发器", "trigger"], ["移动体", "mover"], ["站位", "station"], ["锚点", "anchor"], ["注释", "note"]]
@@ -89,6 +92,9 @@ var ops
 ## The "环境场" dock (field heat map, probe, time line, field sources): env_dock.gd.
 var env
 var rule_panel
+var context_host: ContextDockHost
+var prefab_browser: PrefabBrowserDock
+var placement_ctrl: PlacementController
 var plan
 var gizmo
 var assembly_box: VBoxContainer
@@ -106,7 +112,9 @@ func _enter_tree() -> void:
 	ops = Ops.new(self)
 	catalog = Components.load_catalog()
 	dock = _build_dock()
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)  # beside the Inspector: the two plugin panels sit on opposite sides
+	context_host = ContextDockHost.new()
+	add_control_to_dock(DOCK_SLOT_RIGHT_UL, context_host)
+	context_host.attach_to_editor()
 	gizmo = Gizmo.new(ops)
 	add_node_3d_gizmo_plugin(gizmo)
 	plan = PlanView.new()
@@ -123,7 +131,32 @@ func _enter_tree() -> void:
 	rule_panel.name = "RuleModifierPanel"
 	add_child(rule_panel)
 	rule_panel.setup(self)
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, rule_panel.dock)
+	context_host.register_provider({
+		"id": "structure",
+		"title": "结构",
+		"control": dock,
+		"priority": 50,
+		"matcher": func(n: Node) -> bool: return _matches_structure_node(n),
+		"scene_matcher": func(root: Node) -> bool: return plan != null and plan.find_structure() != null,
+		"on_activate": func(): _schedule_info(),
+	})
+	context_host.register_provider({
+		"id": "rules",
+		"title": "规则",
+		"control": rule_panel.dock,
+		"priority": 90,
+		"matcher": func(n: Node) -> bool: return _matches_rule_node(n),
+		"on_activate": func():
+			if rule_panel != null:
+				rule_panel._schedule_refresh(),
+	})
+	placement_ctrl = PlacementController.new()
+	placement_ctrl.name = "PrefabPlacementController"
+	add_child(placement_ctrl)
+	placement_ctrl.setup(self)
+	prefab_browser = PrefabBrowserDock.new()
+	prefab_browser.setup(placement_ctrl)
+	add_control_to_dock(DOCK_SLOT_RIGHT_BL, prefab_browser)
 	set_force_draw_over_forwarding_enabled()
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
@@ -132,6 +165,7 @@ func _enter_tree() -> void:
 		_set_pending({})
 		env.reset_scene()
 		if rule_panel != null: rule_panel._schedule_refresh()
+		if is_instance_valid(context_host): context_host.on_scene_changed()
 		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
 	_sweep.call_deferred()
 	_refresh()
@@ -165,16 +199,28 @@ func _exit_tree() -> void:
 		remove_control_from_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
 		plan.slice_panel.queue_free()
 		plan.queue_free()
-	if dock:
-		remove_control_from_docks(dock)
+	if is_instance_valid(prefab_browser):
+		remove_control_from_docks(prefab_browser)
+		prefab_browser.queue_free()
+	prefab_browser = null
+	if is_instance_valid(placement_ctrl):
+		placement_ctrl.queue_free()
+	placement_ctrl = null
+	if is_instance_valid(context_host):
+		context_host.detach_from_editor()
+		remove_control_from_docks(context_host)
+		context_host.queue_free()
+	context_host = null
+	if is_instance_valid(dock):
 		dock.queue_free()
+	dock = null
 	if env:
 		remove_control_from_bottom_panel(env.dock)
 		env.dock.queue_free()
 		env.queue_free()
 	if rule_panel:
-		remove_control_from_docks(rule_panel.dock)
-		rule_panel.dock.queue_free()
+		if is_instance_valid(rule_panel.dock):
+			rule_panel.dock.queue_free()
 		rule_panel.queue_free()
 	rule_panel = null
 	env = null
@@ -1324,7 +1370,7 @@ func _capture(spec: String) -> void:
 		var base := out.get_basename()
 		report += " ui_shots=%d" % ((await _tour_structure(base + "_structure")) + (await env.tour(base + "_env")))
 	elif view == "uicheck":
-		UiCapture.raise_dock(dock)
+		if is_instance_valid(context_host): context_host.select_provider("structure", "截图"); UiCapture.raise_dock(context_host)
 		for i in 20:
 			await get_tree().process_frame
 		await _tour_checks(_structure(), _scroll)
@@ -1354,7 +1400,7 @@ func _tour_structure(base: String) -> int:
 	var sel_before: Array = EditorInterface.get_selection().get_selected_nodes().duplicate()
 	var s := _structure()
 	var scroll := _scroll
-	UiCapture.raise_dock(dock)
+	if is_instance_valid(context_host): context_host.select_provider("structure", "截图"); UiCapture.raise_dock(context_host)
 	for i in 20:
 		await get_tree().process_frame
 	if s != null:
@@ -1782,7 +1828,7 @@ func _tour_checks(s: Node3D, scroll: ScrollContainer) -> void:
 	get_tree().root.notification(1010)  # NOTIFICATION_VP_MOUSE_ENTER
 	EditorInterface.get_selection().clear()
 	EditorInterface.set_main_screen_editor("3D")
-	UiCapture.raise_dock(dock)
+	if is_instance_valid(context_host): context_host.select_provider("structure", "截图"); UiCapture.raise_dock(context_host)
 	_set_segment(0)
 	for i in 20:
 		await get_tree().process_frame
@@ -2072,7 +2118,7 @@ func _capture_rule(spec: String) -> void:
 			sel.add_node(matches[0])
 	if rule_panel != null:
 		rule_panel.refresh()
-		UiCapture.raise_dock(rule_panel.dock)
+		if is_instance_valid(context_host): context_host.select_provider("rules", "截图"); UiCapture.raise_dock(context_host)
 	for i in 15:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
@@ -2081,3 +2127,44 @@ func _capture_rule(spec: String) -> void:
 	var e := shot.save_jpg(ProjectSettings.globalize_path(out), 0.88)
 	print("ARCHBUILDER_RULE_CAPTURE %s %s" % [out, error_string(e)])
 	get_tree().quit()
+
+
+func _matches_rule_node(n: Node) -> bool:
+	if not is_instance_valid(n):
+		return false
+	var cur: Node = n
+	for _depth in 3:
+		if cur == null:
+			break
+		var cname := str(cur.get_class())
+		var scr := cur.get_script()
+		var sname := str(scr.get_global_name()) if scr is Script else ""
+		if sname == "WorldRuleHost" or sname == "ActiveRulesProbe3D" or cname == "WorldRuleHost":
+			return true
+		if cur.is_in_group(&"world_rule") or cur.has_meta(&"rule_id"):
+			return true
+		if rule_panel != null and rule_panel.has_method("classify_node"):
+			var cls = rule_panel.classify_node(cur)
+			if cls is Dictionary and not cls.is_empty():
+				return true
+			if cls is String and cls != "":
+				return true
+		cur = cur.get_parent()
+	return false
+
+
+func _matches_structure_node(n: Node) -> bool:
+	if not is_instance_valid(n):
+		return false
+	var cur: Node = n
+	for _depth in 3:
+		if cur == null:
+			break
+		var scr := cur.get_script()
+		var sname := str(scr.get_global_name()) if scr is Script else ""
+		if sname in ["AcademyLevelBase", "LevelStructure3D", "WhiteboxZoneLoader3D", "StructurePiece3D", "StructureAssembly3D", "Colonnade3D", "StructureArch3D", "StructureColumn3D", "StructureMass3D", "StructureParapet3D", "StructureRamp3D", "LevelMover3D", "LevelStation3D", "LevelAnchor3D", "LevelNote3D", "LevelTrigger3D"]:
+			return true
+		if sname.begins_with("Recipe") or sname.begins_with("Smart"):
+			return true
+		cur = cur.get_parent()
+	return false

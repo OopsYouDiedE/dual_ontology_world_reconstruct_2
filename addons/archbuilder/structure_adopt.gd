@@ -12,16 +12,18 @@ const META := &"_structure_generated"
 ## Set by pieces on see-through effect meshes (light beams, halos, floor caustics) that must
 ## not catch clicks meant for what lies behind them.
 const NO_PICK := &"_editor_no_pick"
+## Set on transient editor ghosts and offscreen thumbnail-baker nodes so Adopt never touches them.
+const TRANSIENT := &"_archbuilder_transient"
 
 ## Visible geometry, plus roots of scenes instanced at build time (catalog GLBs, whose own
 ## meshes are owned by that root). No collision shapes or lights: their gizmos would clutter.
 ## No light effects either (NO_PICK).
 static func wants(node: Node) -> bool:
-	if node.owner != null or node.has_meta(NO_PICK):
+	if node.owner != null or node.has_meta(NO_PICK) or node.has_meta(TRANSIENT):
 		return false
 	var p := node.get_parent()
 	while p != null and p.owner == null:
-		if p.has_meta(NO_PICK):
+		if p.has_meta(NO_PICK) or p.has_meta(TRANSIENT):
 			return false
 		p = p.get_parent()
 	return node is GeometryInstance3D or (node is Node3D and node.scene_file_path != "")

@@ -111,7 +111,10 @@ class GridCanvas extends Control:
 				accept_event()
 
 	func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
-		if not (data is Dictionary and data.get("kind", "") == "poly_piece"):
+		if not (data is Dictionary):
+			return false
+		var kind := str(data.get("kind", ""))
+		if kind != "poly_piece" and kind != "prefab_room":
 			return false
 		var c := _pos_to_cell(at_position)
 		if c != hover_cell:
@@ -119,15 +122,21 @@ class GridCanvas extends Control:
 			queue_redraw()
 		if c.x < 0 or dock_ref == null or not is_instance_valid(dock_ref.board):
 			return false
-		var p: PieceScript = dock_ref.board.get_piece(str(data["piece_id"]))
 		var rot := int(data.get("rot", 0))
-		return dock_ref.board.can_place_piece(p, c, rot)
+		if kind == "poly_piece":
+			var p: PieceScript = dock_ref.board.get_piece(str(data["piece_id"]))
+			return dock_ref.board.can_place_piece(p, c, rot)
+		var cells_arr: Array[Vector2i] = dock_ref.extract_prefab_cells(data)
+		return dock_ref.board.can_place_cells(cells_arr, c, rot)
 
 	func _drop_data(at_position: Vector2, data: Variant) -> void:
 		if not _can_drop_data(at_position, data):
 			return
 		var c := _pos_to_cell(at_position)
-		dock_ref.place_piece_at(str(data["piece_id"]), c, int(data.get("rot", 0)))
+		if str(data.get("kind", "")) == "prefab_room":
+			dock_ref.spawn_prefab_room_at(data, c, int(data.get("rot", 0)))
+		else:
+			dock_ref.place_piece_at(str(data["piece_id"]), c, int(data.get("rot", 0)))
 
 	func _draw() -> void:
 		if dock_ref == null or not is_instance_valid(dock_ref.board):
@@ -257,73 +266,93 @@ class PieceRow extends PanelContainer:
 		var m := Vector4(px_fn.call(6), px_fn.call(4), px_fn.call(6), px_fn.call(4))
 		add_theme_stylebox_override("panel", ToolTheme.box(bg, px_fn.call(5), m, 2 if is_held else 1, border))
 
-		var hb := HBoxContainer.new()
-		hb.add_theme_constant_override("separation", px_fn.call(6))
-		add_child(hb)
+		var src_tag := "初始" if p.unlocked_at_start else ("探索:" + str(ROOM_ZH.get(p.discovery_room, p.discovery_room)))
+		var struct_name := str(STRUCT_ZH.get(p.structure_type, p.structure_type))
+		tooltip_text = "%s (%d格 · %s · %s)" % [p.display_name, p.cells.size(), struct_name, src_tag]
+
+		var card_vb := VBoxContainer.new()
+		card_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card_vb.add_theme_constant_override("separation", px_fn.call(3))
+		add_child(card_vb)
+
+		# Row 1: Thumb + full-width Chinese title (zero truncation)
+		var row1 := HBoxContainer.new()
+		row1.add_theme_constant_override("separation", px_fn.call(6))
+		card_vb.add_child(row1)
 
 		var thumb := PieceThumb.new()
-		thumb.setup(p.cells, p.piece_color, px_fn.call(26))
-		hb.add_child(thumb)
+		thumb.setup(p.cells, p.piece_color, px_fn.call(22))
+		row1.add_child(thumb)
 
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 0)
-		hb.add_child(info)
-
-		var src_tag := "初始" if p.unlocked_at_start else ("探索:" + str(ROOM_ZH.get(p.discovery_room, p.discovery_room)))
 		var title := Label.new()
-		title.text = "%s (%d格·%s·%s)" % [p.display_name, p.cells.size(), STRUCT_ZH.get(p.structure_type, p.structure_type), src_tag]
+		title.text = "%s · %d格" % [p.display_name, p.cells.size()]
+		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.clip_text = true
 		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		title.add_theme_font_size_override("font_size", px_fn.call(11))
 		title.add_theme_color_override("font_color", Color.WHITE if p.placed or is_held else Color("cbd5e1"))
-		info.add_child(title)
+		row1.add_child(title)
+
+		var badge := Label.new()
+		badge.text = src_tag
+		badge.add_theme_font_size_override("font_size", px_fn.call(10))
+		badge.add_theme_color_override("font_color", Color("94a3b8"))
+		row1.add_child(badge)
+
+		# Row 2: Status + compact action buttons
+		var row2 := HBoxContainer.new()
+		row2.add_theme_constant_override("separation", px_fn.call(4))
+		card_vb.add_child(row2)
 
 		var sub := Label.new()
+		sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sub.clip_text = true
+		sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		if is_held:
-			sub.text = "手持中（左键落盘 / 右键旋转）"
+			sub.text = "手持中（左键落盘/右键转）"
 			sub.add_theme_color_override("font_color", Color("86efac"))
 		elif p.placed:
 			sub.text = "已放 (%d,%d) · %d°" % [p.grid_pos.x, p.grid_pos.y, p.grid_rot]
 			sub.add_theme_color_override("font_color", Color("93c5fd"))
 		elif is_inspecting:
-			sub.text = "北侧临时编辑中（未入盘）"
+			sub.text = "北侧临时编辑中"
 			sub.add_theme_color_override("font_color", Color("fde047"))
 		else:
-			sub.text = "未放置（场景中已隐藏）"
+			sub.text = "未放置（已隐藏）"
 			sub.add_theme_color_override("font_color", Color("64748b"))
 		sub.add_theme_font_size_override("font_size", px_fn.call(10))
-		info.add_child(sub)
+		row2.add_child(sub)
 
 		var pick_btn := Button.new()
-		pick_btn.text = "取消" if is_held else ("移动" if p.placed else "放置")
+		pick_btn.text = "取消" if is_held else ("移" if p.placed else "放置")
+		pick_btn.tooltip_text = "拿起或放置拼图块"
 		pick_btn.pressed.connect(func(): dock_ref.toggle_hold_piece(p.piece_id))
-		hb.add_child(pick_btn)
+		row2.add_child(pick_btn)
 
 		if p.placed:
 			var rot_btn := Button.new()
 			rot_btn.text = "↻"
 			rot_btn.tooltip_text = "原地旋转 90°"
 			rot_btn.pressed.connect(func(): dock_ref.rotate_piece_in_place(p.piece_id))
-			hb.add_child(rot_btn)
+			row2.add_child(rot_btn)
 
 			var sel_btn := Button.new()
 			sel_btn.text = "选"
 			sel_btn.tooltip_text = "选中节点直接编辑内部墙体/道具"
 			sel_btn.pressed.connect(func(): dock_ref.select_piece(p.piece_id))
-			hb.add_child(sel_btn)
+			row2.add_child(sel_btn)
 
 			var rem_btn := Button.new()
 			rem_btn.text = "×"
 			rem_btn.tooltip_text = "卸下并在场景中隐藏"
 			rem_btn.pressed.connect(func(): dock_ref.remove_piece(p.piece_id))
-			hb.add_child(rem_btn)
+			row2.add_child(rem_btn)
 		else:
 			var eye_btn := Button.new()
-			eye_btn.text = "收起" if is_inspecting else "临时编辑"
+			eye_btn.text = "收起" if is_inspecting else "编辑"
 			eye_btn.tooltip_text = "临时显示未放置拼图以便直接修改内部结构"
 			eye_btn.pressed.connect(func(): dock_ref.toggle_inspect_unplaced(p.piece_id))
-			hb.add_child(eye_btn)
+			row2.add_child(eye_btn)
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
 		var lbl := Label.new()
@@ -392,11 +421,14 @@ func _build_ui() -> void:
 	_title_lbl = Label.new()
 	_title_lbl.text = "地形拼图盘"
 	_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_title_lbl.add_theme_font_size_override("font_size", _px(13))
+	_title_lbl.clip_text = true
+	_title_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_title_lbl.add_theme_font_size_override("font_size", _px(12))
 	head.add_child(_title_lbl)
 
 	var sel_b := Button.new()
-	sel_b.text = "选中拼图盘"
+	sel_b.text = "选中"
+	sel_b.tooltip_text = "在场景树中选中 RoomPuzzleBoard3D 节点"
 	sel_b.pressed.connect(func():
 		if is_instance_valid(board):
 			_select_node(board))
@@ -406,9 +438,15 @@ func _build_ui() -> void:
 	var preset_row := HBoxContainer.new()
 	preset_row.add_theme_constant_override("separation", _px(3))
 	root.add_child(preset_row)
-	for spec in [["开局", "initial"], ["中盘(4块)", "midgame"], ["全收集(6块)", "full_complex"], ["清空", "empty"]]:
+	for spec in [
+		["开局", "initial", "仅放置初始拼图块"],
+		["中盘", "midgame", "中盘 4 块（连通 3 个探索房）"],
+		["全收", "full_complex", "全收集 6 块（直通 EXIT）"],
+		["清空", "empty", "卸下所有已放拼图块"],
+	]:
 		var b := Button.new()
 		b.text = spec[0]
+		b.tooltip_text = spec[2]
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(apply_preset.bind(spec[1]))
 		preset_row.add_child(b)
@@ -665,3 +703,77 @@ func _select_node(n: Node) -> void:
 	sel.clear()
 	sel.add_node(n)
 	EditorInterface.edit_node(n)
+
+
+func extract_prefab_cells(data: Dictionary) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var raw = data.get("cells", [])
+	if raw is Array and not raw.is_empty():
+		for c in raw:
+			out.append(Vector2i(c))
+		return out
+	out.append(Vector2i(0, 0))
+	return out
+
+
+func spawn_prefab_room_at(data: Dictionary, cell: Vector2i, rot_deg: int) -> bool:
+	if not is_instance_valid(board):
+		return false
+	var cells_arr := extract_prefab_cells(data)
+	if not board.can_place_cells(cells_arr, cell, rot_deg):
+		return false
+	var root := EditorInterface.get_edited_scene_root()
+	var piece: PieceScript = null
+	var scene_path := str(data.get("scene_path", ""))
+	if scene_path != "" and ResourceLoader.exists(scene_path):
+		var packed := ResourceLoader.load(scene_path) as PackedScene
+		if packed != null:
+			var inst := packed.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
+			if inst is PieceScript:
+				piece = inst as PieceScript
+			elif inst is Node3D:
+				piece = PieceScript.new()
+				piece.add_child(inst)
+	if piece == null:
+		piece = PieceScript.new()
+	var base_id := str(data.get("entry_id", data.get("id", "Room")))
+	piece.piece_id = board.make_unique_piece_id(base_id)
+	piece.name = piece.piece_id
+	piece.display_name = str(data.get("display_name", data.get("title", piece.piece_id)))
+	piece.structure_type = str(data.get("structure_type", "compound"))
+	piece.piece_color = Color(data.get("piece_color", Color("38bdf8")))
+	piece.cells = cells_arr
+	var raw_edges = data.get("open_edges", [])
+	if raw_edges is Array:
+		var edges_typed: Array[String] = []
+		for e in raw_edges:
+			edges_typed.append(str(e))
+		piece.open_edges = edges_typed
+	piece.unlocked_at_start = bool(data.get("unlocked_at_start", true))
+	piece.discovery_room = str(data.get("discovery_room", ""))
+
+	if plugin != null:
+		var ur := plugin.get_undo_redo()
+		ur.create_action("拖入预制体到拼图盘：%s" % piece.display_name, UndoRedo.MERGE_DISABLE, board)
+		ur.add_do_method(self, "_do_register_prefab_piece", board, piece, cell, rot_deg, root)
+		ur.add_do_reference(piece)
+		ur.add_undo_method(self, "_undo_register_prefab_piece", board, piece)
+		ur.commit_action()
+	else:
+		_do_register_prefab_piece(board, piece, cell, rot_deg, root)
+	return true
+
+
+func _do_register_prefab_piece(target_board: BoardScript, piece: PieceScript, cell: Vector2i, rot_deg: int, scene_owner: Node) -> void:
+	if not is_instance_valid(target_board) or not is_instance_valid(piece):
+		return
+	target_board.register_piece(piece, cell, rot_deg, scene_owner)
+	refresh()
+
+
+func _undo_register_prefab_piece(target_board: BoardScript, piece: PieceScript) -> void:
+	if is_instance_valid(piece) and piece.get_parent() != null:
+		piece.get_parent().remove_child(piece)
+	if is_instance_valid(target_board):
+		target_board.apply_board_state()
+	refresh()

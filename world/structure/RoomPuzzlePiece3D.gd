@@ -5,6 +5,8 @@ extends Node3D
 ## Lives as a direct scene-owned child of RoomPuzzleBoard3D/Pieces so designers can click and
 ## edit any wall, pillar, ramp, or prop inside it directly in the 3D viewport without subscenes.
 
+const RoomSpecScript := preload("res://world/structure/rogue/RoomSpec.gd")
+
 const DIRS := ["N", "E", "S", "W"]
 const DIR_VEC := {
 	"N": Vector2i(0, -1),
@@ -17,6 +19,11 @@ const DIR_VEC := {
 @export var display_name: String = "拼图块"
 @export var structure_type: String = "corridor" ## corridor | gallery | junction | bridge | compound
 @export var piece_color: Color = Color("38bdf8")
+
+## Procedural roguelike room specification (multi-level 3D voxels, ports, light & props).
+## When assigned, footprint, voxels, ports, and display name defer to `room_spec`.
+@export var room_spec: RoomSpecScript = null
+@export var spec_id: StringName = &""
 
 ## Progressive discovery metadata:
 ##   unlocked_at_start = true  -> available in HB from the start of the level
@@ -34,6 +41,9 @@ const DIR_VEC := {
 @export var placed: bool = false
 @export var grid_pos: Vector2i = Vector2i.ZERO
 @export_enum("0:0", "90:90", "180:180", "270:270") var grid_rot: int = 0
+
+## Runtime interactive mechanism switches (e.g., prism_turn = "left"|"right").
+var switches: Dictionary = {}
 
 
 static func rotate_cell(c: Vector2i, rot_deg: int) -> Vector2i:
@@ -58,11 +68,47 @@ static func rotate_dir(d: String, rot_deg: int) -> String:
 	return DIRS[(DIRS.find(d) + steps) % 4]
 
 
+static func deg_to_rot_steps(rot_deg: int) -> int:
+	return (posmod(rot_deg, 360) / 90) % 4
+
+
+func get_footprint_cells() -> Array[Vector2i]:
+	if room_spec != null:
+		var fp: Array[Vector2i] = room_spec.get_footprint_2d()
+		if not fp.is_empty():
+			return fp
+	return cells
+
+
 func get_world_cells(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for c in cells:
+	var src_cells := get_footprint_cells()
+	for c in src_cells:
 		out.append(at_pos + rotate_cell(c, at_rot))
 	return out
+
+
+func get_world_voxels(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -> Array[Vector3i]:
+	if room_spec != null and not room_spec.cells.is_empty():
+		return room_spec.get_world_cells(at_pos, deg_to_rot_steps(at_rot))
+	var out: Array[Vector3i] = []
+	for wc in get_world_cells(at_pos, at_rot):
+		out.append(Vector3i(wc.x, 0, wc.y))
+	return out
+
+
+func get_world_ports(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -> Array[Dictionary]:
+	if room_spec != null:
+		return room_spec.get_world_ports(at_pos, deg_to_rot_steps(at_rot))
+	return []
+
+
+func get_display_name() -> String:
+	if room_spec != null and not room_spec.display_name.strip_edges().is_empty():
+		return room_spec.display_name
+	if not display_name.strip_edges().is_empty():
+		return display_name
+	return piece_id
 
 
 func get_world_open_edges(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -> Dictionary:
@@ -80,7 +126,7 @@ func get_world_open_edges(at_pos: Vector2i = grid_pos, at_rot: int = grid_rot) -
 
 func get_local_cell_set() -> Dictionary:
 	var s: Dictionary = {}
-	for c in cells:
+	for c in get_footprint_cells():
 		s[c] = true
 	return s
 
@@ -92,11 +138,13 @@ func get_edge_wall(c: Vector2i, d: String) -> Node3D:
 
 func snapshot() -> Dictionary:
 	var c_copy: Array[Vector2i] = []
-	for c in cells:
+	for c in get_footprint_cells():
 		c_copy.append(c)
+	var resolved_spec_id: StringName = room_spec.spec_id if room_spec != null else spec_id
 	return {
 		"placed": placed,
 		"grid_pos": grid_pos,
 		"grid_rot": grid_rot,
 		"cells": c_copy,
+		"spec_id": resolved_spec_id,
 	}

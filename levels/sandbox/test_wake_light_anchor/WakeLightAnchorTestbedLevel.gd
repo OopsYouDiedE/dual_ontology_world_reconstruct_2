@@ -92,14 +92,33 @@ var _fade_rect: ColorRect
 var _hint_panel: PanelContainer
 var _hint_label: Label
 
-# Procedural rustling audio (self-contained)
-var _rustle_player: AudioStreamPlayer
-var _rustle_pb: AudioStreamGeneratorPlayback
-var _rustle_active := false
-var _rustle_env := 0.0
-var _rustle_rng := RandomNumberGenerator.new()
-var _rustle_lp := 0.0
-var _rustle_hp_prev := 0.0
+# Level 1 adaptive music, ambience & diegetic SFX system
+const AUDIO_DIR := "res://levels/sandbox/test_wake_light_anchor/audio/"
+var _audio_streams: Dictionary = {}
+var _bgm_bedroom: AudioStreamPlayer
+var _bgm_corridor: AudioStreamPlayer
+var _amb_room: AudioStreamPlayer
+var _amb_void: AudioStreamPlayer
+var _rumble_player: AudioStreamPlayer
+var _sfx_pool: Array[AudioStreamPlayer] = []
+var _sfx_pool_idx := 0
+var _audio_rng := RandomNumberGenerator.new()
+var _last_step_tile := -1
+var _last_step_metal := -1
+var _last_step_bridge := -1
+var _prev_player_pos := Vector3.ZERO
+var _prev_on_floor := true
+var _step_dist := 0.0
+var _climb_sfx_cd := 0.0
+var _bridge_reveal_played := false
+var _wake_reveal_played := false
+var _wake_sting_timer := -1.0
+var _wake_duck_t := 0.0
+var _bridge_duck_t := 0.0
+var _corridor_land_t := 0.0
+var _bgm_lpf: AudioEffectLowPassFilter
+var _bgm_lpf_hz := 18000.0
+var _audio_ready := false
 
 var _switch_ind_mat: StandardMaterial3D
 var _corr_sw_ind_mat: StandardMaterial3D
@@ -214,7 +233,7 @@ func _setup() -> void:
 		corridor_teal_bulb.material_override = _corr_bulb_mat
 
 	_build_overlay()
-	_setup_rustle_audio()
+	_setup_level_audio()
 	WhiteboxRender.apply_to_scene(root)
 
 	if is_instance_valid(runtime) and is_instance_valid(runtime.interactions):
@@ -272,7 +291,17 @@ func _set_player_control_and_prompts(enabled: bool) -> void:
 
 
 func _start_auto_intro() -> void:
-	_stop_rustle()
+	_stop_dark_rumble()
+	_bridge_reveal_played = false
+	_wake_reveal_played = false
+	_wake_sting_timer = -1.0
+	_wake_duck_t = 0.0
+	_bridge_duck_t = 0.0
+	_corridor_land_t = 0.0
+	_bgm_lpf_hz = 18000.0
+	_step_dist = 0.0
+	_climb_sfx_cd = 0.0
+	_prev_on_floor = true
 	_fade_rect.color.a = 0.0
 	_phase = Phase.INTRO_AUTO
 	_intro_step = IntroStep.WALK_TO_DOOR
@@ -303,62 +332,289 @@ func _start_auto_intro() -> void:
 	_set_subtree_enabled(corridor_vent_sealed_wall, false)
 	_set_subtree_enabled(heavy_debris_wall, true)
 	_set_subtree_enabled(uncertain_bridge, false)
-	_set_main_light(true)
-	_set_corridor_light(true)
+	_set_main_light(true, false)
+	_set_corridor_light(true, false)
 
 	if is_instance_valid(bed_interactable):
 		bed_interactable.set("enabled", false)
 	if is_instance_valid(player):
 		player.rotation = Vector3.ZERO
 		player.spawn_at(Vector3(5.80, 0.02, 0.0), deg_to_rad(90.0))
+		_prev_player_pos = player.global_position
 	_set_player_control_and_prompts(false)
 	if is_instance_valid(world_env) and is_instance_valid(player):
 		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, 0.0)
 
 
-func _setup_rustle_audio() -> void:
-	_rustle_rng.seed = 190002
-	_rustle_player = AudioStreamPlayer.new()
-	_rustle_player.name = "RustleSynth"
-	var gen := AudioStreamGenerator.new()
-	gen.mix_rate = 22050.0
-	gen.buffer_length = 0.35
-	_rustle_player.stream = gen
-	_rustle_player.volume_db = -8.0
-	add_child(_rustle_player)
+func _load_ogg_stream(key: String, loop_enabled: bool = false) -> AudioStream:
+	var abs_path := ProjectSettings.globalize_path(AUDIO_DIR + key + ".ogg")
+	if not FileAccess.file_exists(abs_path):
+		return null
+	var stream := AudioStreamOggVorbis.load_from_file(abs_path)
+	if stream != null:
+		stream.loop = loop_enabled
+	return stream
 
 
-func _start_rustle() -> void:
-	_rustle_active = true
-	if is_instance_valid(_rustle_player) and not _rustle_player.playing:
-		_rustle_player.play()
-		_rustle_pb = _rustle_player.get_stream_playback() as AudioStreamGeneratorPlayback
+func _make_stem_player(node_name: String, key: String, init_db: float) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.name = node_name
+	p.volume_db = init_db
+	var s := _load_ogg_stream(key, true)
+	if s != null:
+		_audio_streams[key] = s
+		p.stream = s
+	add_child(p)
+	if s != null:
+		p.play()
+	return p
 
 
-func _stop_rustle() -> void:
-	_rustle_active = false
-	_rustle_env = 0.0
-	if is_instance_valid(_rustle_player) and _rustle_player.playing:
-		_rustle_player.stop()
-		_rustle_pb = null
+func _setup_level_audio() -> void:
+	_audio_rng.seed = 190002
+	# Duck global AcademyMusic autoload so Level 1 adaptive stems own the soundtrack cleanly
+	var am := get_node_or_null("/root/AcademyMusic")
+	if am != null and am.has_method("stop"):
+		am.call("stop", 0.5)
+
+	# Ensure Master bus has a clean True-Peak-style Limiter (-1.5 dB ceiling)
+	var master_idx := AudioServer.get_bus_index("Master")
+	if master_idx >= 0:
+		var has_lim := false
+		for ei in range(AudioServer.get_bus_effect_count(master_idx)):
+			if AudioServer.get_bus_effect(master_idx, ei) is AudioEffectLimiter:
+				has_lim = true
+				break
+		if not has_lim:
+			var lim := AudioEffectLimiter.new()
+			lim.ceiling_db = -1.8
+			lim.threshold_db = -3.8
+			AudioServer.add_bus_effect(master_idx, lim)
+
+	# Dedicated bus for Bedroom Piano so lights-off smoothly sweeps low-pass filter (18kHz -> 1.5kHz)
+	var bed_bus_idx := AudioServer.get_bus_index("L1BedroomBgm")
+	if bed_bus_idx < 0:
+		AudioServer.add_bus()
+		bed_bus_idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(bed_bus_idx, "L1BedroomBgm")
+		AudioServer.set_bus_send(bed_bus_idx, "Master")
+		_bgm_lpf = AudioEffectLowPassFilter.new()
+		_bgm_lpf.cutoff_hz = 18000.0
+		_bgm_lpf.resonance = 0.55
+		AudioServer.add_bus_effect(bed_bus_idx, _bgm_lpf)
+	else:
+		for ei in range(AudioServer.get_bus_effect_count(bed_bus_idx)):
+			var eff := AudioServer.get_bus_effect(bed_bus_idx, ei)
+			if eff is AudioEffectLowPassFilter:
+				_bgm_lpf = eff as AudioEffectLowPassFilter
+				break
+
+	_bgm_bedroom = _make_stem_player("BgmBedroomWarm", "bgm_bedroom_warm", -6.5)
+	_bgm_bedroom.bus = "L1BedroomBgm"
+	_bgm_corridor = _make_stem_player("BgmCorridorLiminal", "bgm_corridor_liminal", -48.0)
+	_amb_room = _make_stem_player("AmbRoomNight", "amb_room_night", -10.5)
+	_amb_void = _make_stem_player("AmbDarkVoid", "amb_dark_void", -48.0)
+
+	_rumble_player = AudioStreamPlayer.new()
+	_rumble_player.name = "DarkShiftRumble"
+	_rumble_player.volume_db = -2.0
+	var rumble_s := _load_ogg_stream("sfx_dark_shift_rumble", false)
+	if rumble_s != null:
+		_audio_streams["sfx_dark_shift_rumble"] = rumble_s
+		_rumble_player.stream = rumble_s
+	add_child(_rumble_player)
+
+	var sfx_keys := [
+		"sfx_footstep_tile_1", "sfx_footstep_tile_2", "sfx_footstep_tile_3",
+		"sfx_footstep_metal_1", "sfx_footstep_metal_2", "sfx_footstep_metal_3",
+		"sfx_footstep_bridge_1", "sfx_footstep_bridge_2", "sfx_footstep_bridge_3",
+		"sfx_door_open", "sfx_door_close",
+		"sfx_switch_on", "sfx_switch_off",
+		"sfx_bed_settle", "sfx_shift_complete",
+		"sfx_climb", "sfx_vent_land", "sfx_vent_backseal",
+		"sfx_crate_slide", "sfx_bridge_reveal", "sfx_exit_latch",
+		"sfx_wake_reveal_sting",
+	]
+	for k in sfx_keys:
+		var st := _load_ogg_stream(k, false)
+		if st != null:
+			_audio_streams[k] = st
+
+	_sfx_pool.clear()
+	for i in range(6):
+		var sp := AudioStreamPlayer.new()
+		sp.name = "SfxVoice_%d" % i
+		add_child(sp)
+		_sfx_pool.append(sp)
+	_audio_ready = true
 
 
-func _pump_rustle_audio(target_gain: float) -> void:
-	if not is_instance_valid(_rustle_pb):
+func _play_sfx(key: String, volume_db: float = -7.0, pitch_scale: float = 1.0) -> void:
+	if not _audio_ready or _sfx_pool.is_empty():
 		return
-	var frames := _rustle_pb.get_frames_available()
-	if frames <= 0:
+	var st: AudioStream = _audio_streams.get(key, null)
+	if st == null:
 		return
-	var t_now := Time.get_ticks_msec() * 0.001
-	for i in range(frames):
-		var burst := 0.35 + 0.65 * pow(maxf(0.0, sin(t_now * 4.7 + float(i) * 0.0004) * cos(t_now * 1.9)), 2.0)
-		var raw := _rustle_rng.randf_range(-1.0, 1.0)
-		_rustle_lp = lerpf(_rustle_lp, raw, 0.24)
-		var hp := _rustle_lp - _rustle_hp_prev * 0.82
-		_rustle_hp_prev = _rustle_lp
-		_rustle_env = lerpf(_rustle_env, target_gain * burst, 0.0025)
-		var s := clampf(hp * _rustle_env * 0.65, -0.9, 0.9)
-		_rustle_pb.push_frame(Vector2(s, s))
+	var sp := _sfx_pool[_sfx_pool_idx]
+	_sfx_pool_idx = (_sfx_pool_idx + 1) % _sfx_pool.size()
+	sp.stop()
+	sp.stream = st
+	sp.volume_db = volume_db
+	sp.pitch_scale = pitch_scale
+	sp.play()
+
+
+func _start_dark_rumble(volume_db: float = -7.0) -> void:
+	if not is_instance_valid(_rumble_player) or _rumble_player.stream == null:
+		return
+	_rumble_player.volume_db = volume_db
+	if not _rumble_player.playing:
+		_rumble_player.play()
+
+
+func _stop_dark_rumble() -> void:
+	if is_instance_valid(_rumble_player) and _rumble_player.playing:
+		_rumble_player.stop()
+
+
+func _update_adaptive_audio(delta: float) -> void:
+	if not _audio_ready:
+		return
+	var t_bed := -48.0
+	var t_corr := -48.0
+	var t_room := -48.0
+	var t_void := -48.0
+
+	var in_vent := false
+	if is_instance_valid(player):
+		var pp := player.global_position
+		in_vent = (pp.x <= -2.95 and pp.x >= -5.60 and pp.y > 1.45)
+
+	if _wake_sting_timer >= 0.0:
+		_wake_sting_timer -= delta
+		if _wake_sting_timer <= 0.0:
+			_wake_sting_timer = -1.0
+			_play_sfx("sfx_wake_reveal_sting", -2.5, 1.0)
+	if _wake_duck_t > 0.0:
+		_wake_duck_t = maxf(0.0, _wake_duck_t - delta)
+	if _bridge_duck_t > 0.0:
+		_bridge_duck_t = maxf(0.0, _bridge_duck_t - delta)
+
+	var target_lpf := 18000.0
+	match _phase:
+		Phase.INTRO_AUTO:
+			t_bed = -6.0 if _main_light_on else -12.5
+			target_lpf = 18000.0 if _main_light_on else 1500.0
+			t_room = -10.5
+			t_void = -48.0 if _main_light_on else -16.5
+		Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION:
+			t_bed = -24.0
+			target_lpf = 950.0
+			t_room = -16.0
+			t_void = -9.5
+		Phase.POST_WAKE:
+			if in_vent:
+				t_bed = -16.5
+				target_lpf = 2400.0
+				t_corr = -12.5
+				t_room = -18.0
+				t_void = -13.0
+			elif _main_light_on:
+				t_bed = -14.5 if _wake_duck_t > 0.0 else -7.0
+				target_lpf = 2600.0 if _wake_duck_t > 0.0 else 15000.0
+				t_room = -11.5
+				t_void = -26.0
+			else:
+				t_bed = -15.5
+				target_lpf = 1350.0
+				t_room = -13.0
+				t_void = -10.0
+		Phase.IN_CORRIDOR:
+			if _corridor_light_on:
+				var base_corr := -7.2 if _corridor_shifted else -8.2
+				t_corr = base_corr - (4.5 if _bridge_duck_t > 0.0 else 0.0)
+				t_room = -34.0
+				t_void = -15.5 - (5.0 if _bridge_duck_t > 0.0 else 0.0)
+			else:
+				t_corr = -24.0
+				t_void = -8.0
+		Phase.ESCAPED:
+			t_bed = -7.0
+			target_lpf = 18000.0
+			t_corr = -12.0
+			t_room = -16.0
+			t_void = -26.0
+
+	var k := clampf(delta * 3.2, 0.0, 1.0)
+	if is_instance_valid(_bgm_bedroom):
+		_bgm_bedroom.volume_db = lerpf(_bgm_bedroom.volume_db, t_bed, k)
+	if _bgm_lpf != null:
+		_bgm_lpf_hz = lerpf(_bgm_lpf_hz, target_lpf, clampf(delta * 4.5, 0.0, 1.0))
+		_bgm_lpf.cutoff_hz = _bgm_lpf_hz
+	if is_instance_valid(_bgm_corridor):
+		_bgm_corridor.volume_db = lerpf(_bgm_corridor.volume_db, t_corr, k)
+	if is_instance_valid(_amb_room):
+		_amb_room.volume_db = lerpf(_amb_room.volume_db, t_room, k)
+	if is_instance_valid(_amb_void):
+		_amb_void.volume_db = lerpf(_amb_void.volume_db, t_void, k)
+
+
+func _update_footsteps_and_motion(delta: float) -> void:
+	if not _audio_ready or not is_instance_valid(player):
+		return
+	if _climb_sfx_cd > 0.0:
+		_climb_sfx_cd = maxf(0.0, _climb_sfx_cd - delta)
+	var cur_pos := player.global_position
+	if _phase in [Phase.PRE_SLEEP_DARK_BEAT, Phase.SLEEP_TRANSITION]:
+		_prev_player_pos = cur_pos
+		_prev_on_floor = true
+		_step_dist = 0.0
+		return
+
+	var dx := cur_pos.x - _prev_player_pos.x
+	var dz := cur_pos.z - _prev_player_pos.z
+	var dy := cur_pos.y - _prev_player_pos.y
+	var horiz := sqrt(dx * dx + dz * dz)
+	var on_floor := player.is_on_floor()
+
+	# Detect climb/jump/mantle onset
+	if _climb_sfx_cd <= 0.0 and _phase in [Phase.POST_WAKE, Phase.IN_CORRIDOR]:
+		if (_prev_on_floor and not on_floor and player.velocity.y > 1.8) or (dy > 0.22 and horiz < 0.45):
+			_play_sfx("sfx_climb", -3.5, _audio_rng.randf_range(0.95, 1.06))
+			_climb_sfx_cd = 0.48
+
+	# Speed-driven footsteps on tile vs. metal (vent duct / condensed abyss bridge)
+	if on_floor and horiz > 0.002 and horiz < 1.5:
+		_step_dist += horiz
+		var stride := 0.92 if _phase == Phase.INTRO_AUTO else 1.05
+		if _step_dist >= stride:
+			_step_dist = fmod(_step_dist, stride)
+			var in_vent_duct := (cur_pos.x <= -2.95 and cur_pos.x >= -5.50 and cur_pos.y > 1.45)
+			var on_bridge := (_corridor_shifted and cur_pos.x <= -8.15 and cur_pos.x >= -11.45 and cur_pos.y > -0.5)
+			var db_jit := _audio_rng.randf_range(-1.4, 1.1)
+			if on_bridge:
+				var idx := _audio_rng.randi_range(0, 2)
+				if idx == _last_step_bridge:
+					idx = (idx + 1) % 3
+				_last_step_bridge = idx
+				_play_sfx("sfx_footstep_bridge_%d" % (idx + 1), -4.8 + _audio_rng.randf_range(-1.6, 1.4), _audio_rng.randf_range(0.94, 1.06))
+			elif in_vent_duct:
+				var idx := _audio_rng.randi_range(0, 2)
+				if idx == _last_step_metal:
+					idx = (idx + 1) % 3
+				_last_step_metal = idx
+				_play_sfx("sfx_footstep_metal_%d" % (idx + 1), -4.5 + db_jit, _audio_rng.randf_range(0.94, 1.06))
+			else:
+				var idx := _audio_rng.randi_range(0, 2)
+				if idx == _last_step_tile:
+					idx = (idx + 1) % 3
+				_last_step_tile = idx
+				_play_sfx("sfx_footstep_tile_%d" % (idx + 1), -6.2 + db_jit, _audio_rng.randf_range(0.94, 1.06))
+	elif not on_floor:
+		_step_dist = 0.0
+
+	_prev_player_pos = cur_pos
+	_prev_on_floor = on_floor
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -404,6 +660,7 @@ func _physics_process(delta: float) -> void:
 				_step_action_fired = true
 				_door_open = true
 				_door_target_yaw = deg_to_rad(-94.0)
+				_play_sfx("sfx_door_open", -4.5, 1.0)
 			if _step_t >= 0.60:
 				_intro_step = IntroStep.ENTER_ROOM
 				_step_t = 0.0
@@ -412,6 +669,7 @@ func _physics_process(delta: float) -> void:
 			if _steer_ai_toward(Vector3(1.90, 0.02, 0.0)):
 				_door_open = false
 				_door_target_yaw = 0.0
+				_play_sfx("sfx_door_close", -4.2, 1.0)
 				_intro_step = IntroStep.LOOK_AT_ROOM
 				_step_t = 0.0
 				_step_action_fired = false
@@ -454,11 +712,13 @@ func _physics_process(delta: float) -> void:
 					player.set_process(false)
 				_phase = Phase.PRE_SLEEP_DARK_BEAT
 				_phase_t = 0.0
-				_start_rustle()
+				_play_sfx("sfx_bed_settle", -3.0, 1.0)
 
 
 func _process(delta: float) -> void:
 	_pulse_t += delta
+	_update_adaptive_audio(delta)
+	_update_footsteps_and_motion(delta)
 	if is_instance_valid(world_env) and is_instance_valid(player):
 		LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, delta)
 
@@ -520,7 +780,6 @@ func _process(delta: float) -> void:
 	match _phase:
 		Phase.PRE_SLEEP_DARK_BEAT:
 			_phase_t += delta
-			_pump_rustle_audio(0.45)
 			# Smooth bedside settle-to-sleep camera: gently lowers toward pillow & warm bedside lamp
 			if is_instance_valid(player) and is_instance_valid(player.camera):
 				var t := clampf(_phase_t / 1.25, 0.0, 1.0)
@@ -533,15 +792,14 @@ func _process(delta: float) -> void:
 			if _phase_t >= 1.45:
 				_phase = Phase.SLEEP_TRANSITION
 				_phase_t = 0.0
+				_start_dark_rumble(-6.0)
 		Phase.SLEEP_TRANSITION:
 			_phase_t += delta
 			var dur := 2.6
 			if _phase_t < 0.7:
 				_fade_rect.color.a = clampf(_phase_t / 0.7, 0.0, 1.0)
-				_pump_rustle_audio(0.75)
 			elif _phase_t < 1.9:
 				_fade_rect.color.a = 1.0
-				_pump_rustle_audio(1.0)
 				if is_instance_valid(door_group) and door_group.visible:
 					_apply_world_state(true)
 					if is_instance_valid(player):
@@ -554,16 +812,17 @@ func _process(delta: float) -> void:
 			else:
 				var out_t := clampf((_phase_t - 1.9) / (dur - 1.9), 0.0, 1.0)
 				_fade_rect.color.a = 1.0 - out_t
-				_pump_rustle_audio(1.0 - out_t)
 			if _phase_t >= dur:
 				_fade_rect.color.a = 0.0
-				_stop_rustle()
+				_stop_dark_rumble()
 				_phase = Phase.POST_WAKE
 				_set_player_control_and_prompts(true)
 		Phase.POST_WAKE:
 			# Detect drop from vent into the suspended blue-green corridor
 			if is_instance_valid(player) and player.global_position.x < -5.85 and player.global_position.y < 0.75:
 				_phase = Phase.IN_CORRIDOR
+				_play_sfx("sfx_vent_land", -3.8, 1.0)
+				_corridor_land_t = 0.0
 				_phase_t = 0.0
 				if is_instance_valid(movable_clutter_interactable) and not _clutter_cleared:
 					movable_clutter_interactable.set("enabled", true)
@@ -572,26 +831,29 @@ func _process(delta: float) -> void:
 		Phase.IN_CORRIDOR:
 			if is_instance_valid(player):
 				# Silently seal vent behind player once they move forward into corridor (looking away from +X)
-				if not _corridor_vent_sealed and player.global_position.x < -6.30:
+				_corridor_land_t += delta
+				if not _corridor_vent_sealed and player.global_position.x < -6.35 and _corridor_land_t >= 0.45:
 					_corridor_vent_sealed = true
+					_play_sfx("sfx_vent_backseal", -3.2, 1.0)
 					_set_subtree_enabled(corridor_vent_sealed_wall, true)
 					if is_instance_valid(corridor_vent_spill):
 						corridor_vent_spill.visible = false
 				# Darkness-uncertainty shift when corridor light is OFF
 				if not _corridor_light_on and not _corridor_shifted:
 					_corr_dark_t += delta
-					_pump_rustle_audio(0.85)
 					if _corr_dark_t >= 1.15:
 						_corridor_shifted = true
 						_set_subtree_enabled(heavy_debris_wall, false)
 						_set_subtree_enabled(uncertain_bridge, true)
-						_stop_rustle()
+						_stop_dark_rumble()
+						_play_sfx("sfx_shift_complete", -4.5, 1.0)
 				# Abyss safety respawn if player jumps into open chasm before shifting
 				if player.global_position.y < -3.5:
 					player.spawn_at(Vector3(-6.35, 0.02, 0.0), deg_to_rad(90.0))
 				# Reach far side exit door across the abyss
 				if player.global_position.x < -13.20:
 					_phase = Phase.ESCAPED
+					_play_sfx("sfx_exit_latch", -4.5, 1.0)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -606,6 +868,7 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 			if not _clutter_cleared:
 				_clutter_cleared = true
 				_clutter_slide_t = 0.0
+				_play_sfx("sfx_crate_slide", -3.5, 1.0)
 				if is_instance_valid(movable_clutter_interactable):
 					movable_clutter_interactable.set("enabled", false)
 				if is_instance_valid(corridor_switch_interactable):
@@ -624,8 +887,14 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				player.trigger_controller_action(&"interact")
 
 
-func _set_main_light(on: bool) -> void:
+func _set_main_light(on: bool, play_sfx: bool = true) -> void:
 	_main_light_on = on
+	if play_sfx:
+		_play_sfx("sfx_switch_on" if on else "sfx_switch_off", -4.2, 1.0)
+	if play_sfx and on and _phase == Phase.POST_WAKE and not _wake_reveal_played:
+		_wake_reveal_played = true
+		_wake_sting_timer = 0.16
+		_wake_duck_t = 2.0
 	if is_instance_valid(main_light):
 		main_light.visible = on
 	if is_instance_valid(env_vol_room_dark):
@@ -637,8 +906,10 @@ func _set_main_light(on: bool) -> void:
 		switch_toggle.rotation_degrees.z = -18.0 if on else 18.0
 
 
-func _set_corridor_light(on: bool) -> void:
+func _set_corridor_light(on: bool, play_sfx: bool = true) -> void:
 	_corridor_light_on = on
+	if play_sfx:
+		_play_sfx("sfx_switch_on" if on else "sfx_switch_off", -4.2, 0.96)
 	if is_instance_valid(corridor_teal_light):
 		corridor_teal_light.visible = on
 	if is_instance_valid(corridor_exit_light):
@@ -656,9 +927,13 @@ func _set_corridor_light(on: bool) -> void:
 		corridor_switch_toggle.rotation_degrees.x = -18.0 if on else 18.0
 	if not on and not _corridor_shifted:
 		_corr_dark_t = 0.0
-		_start_rustle()
+		_start_dark_rumble(-5.5)
 	else:
-		_stop_rustle()
+		_stop_dark_rumble()
+		if on and _corridor_shifted and not _bridge_reveal_played:
+			_bridge_reveal_played = true
+			_bridge_duck_t = 2.6
+			_play_sfx("sfx_bridge_reveal", -4.5, 1.0)
 
 
 func _set_subtree_enabled(node: Node, enabled: bool) -> void:

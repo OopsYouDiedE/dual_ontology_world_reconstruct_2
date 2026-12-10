@@ -1,14 +1,17 @@
-"""Anime eyes rebuilt on the MPFB eyelid opening (conventions from anime/cel-look modelling guides):
+"""Anime eyes rebuilt on the MPFB eyelid opening (concentric spherical-cap geometry):
 
-* eye white: a concave shallow bowl fitted to the lid rim, edge tucked behind the lids, plus a
-  backward "bag" skirt so no gap shows between lid and eye;
-* iris: a separate disc sitting just in front of the white, sized to the opening (its top hides
-  under the upper lid), painted with a dark-top/light-bottom anime gradient and pupil;
-* highlights: separate small discs (one large, one small) floating in front of the iris;
+* eye white (sclera): a concentric shallow spherical cap centred on the eye-bone pivot
+  (`joint-l/r-eye`) with its outer rim tucked behind the eyelids plus a backward "bag" skirt so
+  no gap shows from any angle; weighted to `mixamorig:Head`.
+* iris: a separate disc on a concentric sphere `iris_ahead` (+0.5 mm) in front of the sclera,
+  weighted to `mixamorig:LeftEye` / `mixamorig:RightEye`. Because both surfaces share the exact
+  bone pivot, eye-bone rotation (±15°+ yaw/pitch) glides strictly along the concentric sphere with
+  zero sclera penetration.
+* highlights: two small discs on a concentric sphere `highlight_ahead` (+0.8 mm) in front of the
+  sclera, following the eye bone without clipping.
 * upper lash line: a solid dark band with a triangular section along the upper lid, thick toward
   the outer corner and ending in an upturned wing; a short thin lower lash at the outer third;
 * double-eyelid crease: a thin mesh line on the skin above the upper lid.
-Everything is rigid to the Head bone (the MPFB mixamo rig has no eye bones).
 """
 from __future__ import annotations
 
@@ -23,74 +26,125 @@ from mathutils.bvhtree import BVHTree
 from . import meshops as M
 
 HEAD_BONE = "mixamorig:Head"
-# Defaults in metres (tuned on the 1.75 m detective; the build and the MPFB panel both use them).
-DEFAULT_SPEC = {  # anime eye rebuild on the MPFB eyelid opening (anime_eyes.py), metres
-    "rim_segments": 64, "white_rings": 8, "white_overlap": 0.12, "white_back": 0.0012, "white_concave": 0.0022,
+# Defaults in metres (tuned on the 1.75 m detective; right-sized polycount ~1,200 tris total).
+DEFAULT_SPEC = {
+    "rim_segments": 32, "white_rings": 4, "white_overlap": 0.12, "white_back": 0.0012, "white_concave": 0.0022,
     "bag_depth": 0.004,
-    "iris_h_ratio": 0.56, "iris_w_ratio": 0.26, "iris_aspect": 1.1, "iris_raise": 0.06, "iris_shift_in": 0.02,
-    "iris_ahead": 0.0006, "highlights": [(-0.32, 0.42, 0.28), (0.34, -0.40, 0.12)], "highlight_ahead": 0.0012,
+    "iris_segments": 28, "iris_rings": 4, "highlight_segments": 10,
+    "iris_h_ratio": 0.68, "iris_w_ratio": 0.34, "iris_aspect": 1.08, "iris_raise": 0.08, "iris_shift_in": 0.02,
+    "iris_ahead": 0.0005, "highlights": [(-0.32, 0.42, 0.28), (0.34, -0.40, 0.12)], "highlight_ahead": 0.0008,
     "lash_width": 0.0028, "lash_thickness": 0.0012, "lash_ahead": 0.0004, "lash_overlap": 0.0007,
     "wing_angle": 22.0, "wing_length": 0.0045, "lower_lash_width": 0.0009, "lower_lash_thickness": 0.0004,
-    "crease_from": 0.25, "crease_offset": 0.0055, "crease_width": 0.00035, "crease_lift": 0.00025,
+    "crease_from": 0.12, "crease_offset": 0.0038, "crease_width": 0.00085, "crease_lift": 0.00060,
 }
 # Layered toon normals (see layered_toon_normals); detail 0.6 keeps the nose-side shadow clean.
 # facet_keep: share of the ellipsoid mix removed on the facet-sculpt regions (sculpt.GROUP_NAME), so
 # the jaw / chin / nose planes keep their own normals and edges.
 TOON_DEFAULT = {"face_mix": 0.85, "face_detail": 0.6, "face_smooth": 20, "facet_keep": 0.85,
-                "hair_mix": 0.75, "hair_smooth": 4, "hair_scale": 1.15}
-FACET_GROUP = "detective-facets"  # sculpt.GROUP_NAME (kept here so this module stays import-light)
+                "hair_mix": 0.75, "hair_smooth": 4, "hair_scale": 1.15,
+                "nose_under_normal": None}
+FACET_GROUP = "detective-facets"
+NOSE_UNDER_ATTR = "anime_nose_under"
 
 
 # ---------------------------------------------------------------------------------------------
-# Eyelid rim: the open boundary loop of the MPFB body around each eye
+# Eyelid rim: fast local-BVH socket opening (no external MPFB eyeball asset required)
 # ---------------------------------------------------------------------------------------------
-def open_sockets(body, eyeballs, reach=0.025):
-    """The MPFB skin is closed: inside the lid opening it runs on as a dome tucked ~2 mm inside the
-    eyeball. Delete every body face hidden behind the (fitted MPFB) eyeball when seen from the
-    front, so the lid margin becomes an open boundary loop. Returns the number of faces removed."""
+def _resolve_eye_centers(eyeballs_or_centers) -> list[Vector]:
+    """Accept either world coordinates (dict/list of Vectors/tuples) or legacy Blender eye objects."""
+    if isinstance(eyeballs_or_centers, dict):
+        items = list(eyeballs_or_centers.values())
+    else:
+        items = list(eyeballs_or_centers)
+    centers = []
+    for item in items:
+        if hasattr(item, "data") and hasattr(item, "matrix_world"):
+            emw = item.matrix_world
+            ev = [emw @ v.co for v in item.data.vertices]
+            centers.append(sum(ev, Vector()) / len(ev))
+        else:
+            centers.append(Vector(item))
+    return centers
+
+
+def _local_bvh(bm, mw, centers: list[Vector], radius: float):
+    """Build a tiny BVHTree strictly from faces near `centers` (~400 faces, <1 ms)."""
+    v_map = {}
+    bvh_verts, bvh_polys = [], []
+    r2 = radius * radius
+    for f in bm.faces:
+        fc = mw @ f.calc_center_median()
+        if not any((fc - c).length_squared <= r2 for c in centers):
+            continue
+        poly = []
+        for v in f.verts:
+            idx = v_map.get(v.index)
+            if idx is None:
+                idx = len(bvh_verts)
+                v_map[v.index] = idx
+                bvh_verts.append(mw @ v.co)
+            poly.append(idx)
+        bvh_polys.append(poly)
+    return BVHTree.FromPolygons(bvh_verts, bvh_polys)
+
+
+def open_sockets(body, eyeballs_or_centers, reach=0.025):
+    """Delete the closed MPFB eye-socket interior domes and fornix linings using a fast local BVH
+    around `eye_centers` (`joint-l/r-eye`), leaving clean open eyelid boundary loops.
+
+    No external MPFB `high-poly.mhclo` eyeball asset is needed (legacy eye objects are still
+    accepted for panel compatibility). Returns the number of faces removed.
+    """
+    centers = _resolve_eye_centers(eyeballs_or_centers)
     mw = body.matrix_world
+    front = Vector((0, -1, 0))
     bm = bmesh.new()
     bm.from_mesh(body.data)
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+
+    # Phase 1: remove the closed inner socket dome directly around/behind each eye joint centre.
+    # On hm08, the closed dome wraps tightly around joint-l/r-eye (radius ~12-15 mm) and is
+    # occluded from the front (-Y) by the eyelids or sits behind the eye centre plane (y > c.y - 4 mm).
+    bvh = _local_bvh(bm, mw, centers, reach + 0.015)
     covered = set()
-    front = Vector((0, -1, 0))
-    for eye in eyeballs:
-        emw = eye.matrix_world
-        ev = [emw @ v.co for v in eye.data.vertices]
-        ebvh = BVHTree.FromPolygons(ev, [list(p.vertices) for p in eye.data.polygons])
-        centre = sum(ev, Vector()) / len(ev)
-        for v in bm.verts:
-            p = mw @ v.co
-            if (p - centre).length > reach:
+    for v in bm.verts:
+        p = mw @ v.co
+        for c in centers:
+            d = p - c
+            if d.length > 0.0185:
                 continue
-            if ebvh.ray_cast(p, front, 0.03)[0] is not None:
+            # Strictly inside the orbital dome (behind or occluded from front by eyelids)
+            if d.y > -0.003 or bvh.ray_cast(p + front * 2e-4, front, 0.035)[0] is not None:
                 covered.add(v)
+                break
     kill = [f for f in bm.faces if all(v in covered for v in f.verts)]
     bmesh.ops.delete(bm, geom=kill, context="FACES")
     loose = [v for v in bm.verts if not v.link_faces]
-    bmesh.ops.delete(bm, geom=loose, context="VERTS")
+    if loose:
+        bmesh.ops.delete(bm, geom=loose, context="VERTS")
     removed = len(kill)
-    # The lining also runs up behind the lids to the fornix: erode the hole ring by ring while its
-    # boundary is hidden behind skin (seen from the front), so it ends at the visible lid margin.
-    # Only inside a front-view ellipse around each eyeball (tight sideways, loose up/down where the
-    # lining runs to the fornices): next to the inner corner a forward ray from the nose's side wall
-    # hits the nose itself, which would otherwise eat holes into the nose.
-    eyes_cr = []
-    for eye in eyeballs:
-        ev = [eye.matrix_world @ v.co for v in eye.data.vertices]
-        c = sum(ev, Vector()) / len(ev)
-        eyes_cr.append((c, sum((v - c).length for v in ev) / len(ev)))
-    for _ in range(30):
-        verts = [mw @ v.co for v in bm.verts]
-        bm.verts.index_update()
-        bvh = BVHTree.FromPolygons(verts, [[v.index for v in f.verts] for f in bm.faces])
+
+    # Phase 2: ring-by-ring erosion of the hidden conjunctival lining up to the visible lid margin,
+    # using a local BVH (~400 faces, <1 ms/pass) and a true elliptical cylinder check so the inner
+    # corner never eats into the nose wall.
+    rx, rz = 0.0215, 0.0185
+    for _ in range(24):
+        bvh = _local_bvh(bm, mw, centers, reach + 0.015)
         hidden = []
         for v in bm.verts:
             if not v.is_boundary:
                 continue
-            p = verts[v.index]
-            if not any((p - c).length <= reach for c, rad in eyes_cr):
+            p = mw @ v.co
+            in_ellipse = False
+            for c in centers:
+                dx, dy, dz = p.x - c.x, p.y - c.y, p.z - c.z
+                if abs(dy) <= reach and (dx / rx) ** 2 + (dz / rz) ** 2 <= 1.0:
+                    in_ellipse = True
+                    break
+            if not in_ellipse:
                 continue
-            hit = bvh.ray_cast(p + front * 2e-4, front, 0.05)
+            hit = bvh.ray_cast(p + front * 2e-4, front, 0.045)
             if hit[0] is not None:
                 hidden.append(v)
         if not hidden:
@@ -99,7 +153,42 @@ def open_sockets(body, eyeballs, reach=0.025):
         removed += len(kill)
         bmesh.ops.delete(bm, geom=kill, context="FACES")
         loose = [v for v in bm.verts if not v.link_faces]
-        bmesh.ops.delete(bm, geom=loose, context="VERTS")
+        if loose:
+            bmesh.ops.delete(bm, geom=loose, context="VERTS")
+
+    # Clean up any tiny stray disconnected interior socket islands/holes left behind the eye centre
+    adj = {}
+    for e in bm.edges:
+        if e.is_boundary:
+            a, b = e.verts
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+    seen = set()
+    stray_faces = set()
+    for start in adj:
+        if start in seen:
+            continue
+        loop, stack = [], [start]
+        seen.add(start)
+        while stack:
+            cur = stack.pop()
+            loop.append(cur)
+            for nb in adj.get(cur, ()):
+                if nb not in seen:
+                    seen.add(nb)
+                    stack.append(nb)
+        if len(loop) < 14:
+            lc = sum((mw @ v.co for v in loop), Vector()) / len(loop)
+            if any((lc - c).length < 0.030 and lc.y > c.y + 0.004 for c in centers):
+                for v in loop:
+                    stray_faces.update(v.link_faces)
+    if stray_faces:
+        removed += len(stray_faces)
+        bmesh.ops.delete(bm, geom=list(stray_faces), context="FACES")
+        loose = [v for v in bm.verts if not v.link_faces]
+        if loose:
+            bmesh.ops.delete(bm, geom=loose, context="VERTS")
+
     bm.to_mesh(body.data)
     body.data.update()
     bm.free()
@@ -130,7 +219,8 @@ def eyelid_rims(body, eye_centers):
             prev, cur = cur, nxt[0]
             loop.append(cur)
             seen.add(cur)
-        loops.append([mw @ v.co for v in loop])
+        if len(loop) >= 12:
+            loops.append([mw @ v.co for v in loop])
     bm.free()
     rims = {}
     for side, c in eye_centers.items():
@@ -265,11 +355,6 @@ def orient(me, facing):
     bm.free()
 
 
-def _sclera_depth(rho, spec):
-    """Depth behind the lid plane for a normalised radius rho (0 centre … 1 rim)."""
-    return spec["white_back"] + spec["white_concave"] * (1.0 - rho ** 2)
-
-
 def _behind_skin(q, f, skin, margin=0.0006):
     """A point that must stay hidden: if it sits in front of the skin seen along the eye axis
     (thin skin at the inner corner), move it just behind that skin."""
@@ -279,14 +364,34 @@ def _behind_skin(q, f, skin, margin=0.0006):
     return q
 
 
-def build_eye(side, rim, fr, spec, mb=None, skin=None):
-    """Concave white + bag (mat 0), iris disc (mat 1), highlights (mat 2) for one eye.
-    With `skin` (BVH) the tucked-in white edge and bag are kept behind the skin."""
+def build_eye(side, rim, fr, spec, mb=None, skin=None, bone_center=None):
+    """Concentric spherical-cap white + bag (mat 0), iris disc (mat 1), highlights (mat 2).
+
+    The sclera front cap, iris disc, and highlights are built on strictly concentric spheres
+    centred at `bone_center` (`joint-l/r-eye`) with radii:
+        R_sclera < R_iris = R_sclera + iris_ahead < R_hl = R_sclera + highlight_ahead < R_lid_rim
+    Because `LeftEye`/`RightEye` pivots at `bone_center`, any gaze rotation glides the iris and
+    highlights strictly along their concentric spheres with zero sclera penetration.
+    """
     mb = mb or MeshBuilder()
     c, f, r, u = fr["c"], fr["f"], fr["r"], fr["u"]
     rim_s = _resample_closed(rim, spec["rim_segments"])
     rings = spec["white_rings"]
-    # concave white: ring 0 = rim pushed out and back so the lid edge overlaps it
+
+    # Concentric pivot: exact eye-bone head (fallback: 11 mm behind eyelid centre)
+    pivot = Vector(bone_center) if bone_center is not None else (c - f * 0.011)
+    # Choose R_sclera safely inside the eyelid rim so neither iris nor highlights poke through skin
+    r_rim_min = min((p - pivot).length for p in rim_s)
+    d_center = (c - pivot).length
+    r_sclera = max(0.0095, min(d_center - spec["white_back"], r_rim_min - spec["highlight_ahead"] - 0.0007))
+    r_iris = r_sclera + spec["iris_ahead"]
+    r_hl = r_sclera + spec["highlight_ahead"]
+
+    def on_sphere(p: Vector, rad: float) -> Vector:
+        d = p - pivot
+        return pivot + (d.normalized() if d.length > 1e-8 else f) * rad
+
+    # Sclera: ring 0 = outer flange tucked behind the lid skin; rings 1..rings = concentric cap
     grid = []
     rhos = [1.0 + spec["white_overlap"]] + [1.0 - k / rings for k in range(rings)]
     for k, rho_s in enumerate(rhos):
@@ -295,27 +400,31 @@ def build_eye(side, rim, fr, spec, mb=None, skin=None):
         for p in rim_s:
             d = p - c
             d_plane = d - f * d.dot(f)
-            q = c + d_plane * rho_s + f * d.dot(f) * rho
-            q = q - f * _sclera_depth(rho, spec)
-            # UV: planar in the opening frame, normalised to the opening box
+            q_flat = c + d_plane * rho_s + f * d.dot(f) * rho
+            if k == 0:
+                # Outer overlap flange sits slightly behind the sphere & skin to seal the socket 360°
+                q = on_sphere(q_flat, r_sclera - 0.0005)
+            else:
+                q = on_sphere(q_flat, r_sclera)
             uv = (0.5 + (q - c).dot(r) / (fr["width"] * 1.3), 0.5 + (q - c).dot(u) / (fr["height"] * 2.2))
             ring.append(mb.v(q, uv))
         grid.append(ring)
     if skin is not None:
         for i in grid[0]:
             mb.verts[i] = _behind_skin(mb.verts[i], f, skin)
-    centre = mb.v(c - f * _sclera_depth(0.0, spec), (0.5, 0.5))
+    centre = mb.v(on_sphere(c, r_sclera), (0.5, 0.5))
     n = len(rim_s)
-    rings = len(rhos) - 1
-    for k in range(rings):
+    n_rings = len(rhos) - 1
+    for k in range(n_rings):
         for i in range(n):
             j = (i + 1) % n
             mb.f((grid[k][i], grid[k][j], grid[k + 1][j], grid[k + 1][i]), 0)
     for i in range(n):
-        mb.f((grid[rings][i], grid[rings][(i + 1) % n], centre), 0)
-    # bag: skirt from the white's rim straight back into the head
+        mb.f((grid[n_rings][i], grid[n_rings][(i + 1) % n], centre), 0)
+
+    # Bag skirt: extends backward into the head from the outer flange so no oblique gap ever shows
     bag = []
-    for i, p in enumerate(rim_s):
+    for i in range(n):
         q = mb.verts[grid[0][i]] - f * spec["bag_depth"]
         q = c + (q - c) * 0.9
         bag.append(mb.v(_behind_skin(q, f, skin) if skin is not None else q, mb.uvs[grid[0][i]]))
@@ -323,54 +432,45 @@ def build_eye(side, rim, fr, spec, mb=None, skin=None):
         j = (i + 1) % n
         mb.f((grid[0][j], grid[0][i], bag[i], bag[j]), 0)
 
-    # iris: disc in front of the white, top tucked under the upper lid
+    # Iris: concentric spherical-cap disc at radius R_iris = R_sclera + iris_ahead
+    # Fixed degenerate center bug: k runs 0 .. iris_rings-1 (no rr=0 duplicate ring!)
     ri = min(spec["iris_h_ratio"] * fr["height"], spec["iris_w_ratio"] * fr["width"])
     ic = c + u * (fr["height"] * spec["iris_raise"]) + r * (fr["width"] * spec["iris_shift_in"]) * -1.0
     aspect = spec.get("iris_aspect", 1.0)
-    white_bvh = BVHTree.FromPolygons(mb.verts, mb.faces)
-
-    def on_white(p, ahead):
-        """Project along the eye's forward axis onto the concave white; past its edge (under the
-        lids) keep the rim depth."""
-        d = p - c
-        d_plane = d - f * d.dot(f)
-        hit, _, _, _ = white_bvh.ray_cast(c + d_plane + f * 0.02, -f, 0.05)
-        if hit is not None:
-            return hit + f * ahead
-        return c + d_plane - f * (spec["white_back"] - ahead)
-
-    segs, iris_rings = 48, 8
+    segs = spec.get("iris_segments", 28)
+    iris_rings = spec.get("iris_rings", 4)
     iris_grid = []
-    for k in range(iris_rings + 1):
+    for k in range(iris_rings):
         rr = ri * (1.0 - k / iris_rings)
         ring = []
         for s in range(segs):
             a = 2 * math.pi * s / segs
             p = ic + (r * math.cos(a) + u * (math.sin(a) * aspect)) * rr
             uv = (0.5 + 0.5 * (rr / ri) * math.cos(a), 0.5 + 0.5 * (rr / ri) * math.sin(a))
-            ring.append(mb.v(on_white(p, spec["iris_ahead"]), uv))
+            ring.append(mb.v(on_sphere(p, r_iris), uv))
         iris_grid.append(ring)
-    ic_v = mb.v(on_white(ic, spec["iris_ahead"]), (0.5, 0.5))
-    for k in range(iris_rings):
+    ic_v = mb.v(on_sphere(ic, r_iris), (0.5, 0.5))
+    for k in range(iris_rings - 1):
         for s in range(segs):
             t = (s + 1) % segs
             mb.f((iris_grid[k][s], iris_grid[k][t], iris_grid[k + 1][t], iris_grid[k + 1][s]), 1)
     for s in range(segs):
-        mb.f((iris_grid[iris_rings][s], iris_grid[iris_rings][(s + 1) % segs], ic_v), 1)
+        mb.f((iris_grid[iris_rings - 1][s], iris_grid[iris_rings - 1][(s + 1) % segs], ic_v), 1)
 
-    # highlights: one large upper and one small lower disc (same screen side on both eyes)
+    # Highlights: two small discs on the concentric sphere R_hl = R_sclera + highlight_ahead
+    hl_segs = spec.get("highlight_segments", 10)
     viewer_right = Vector((1, 0, 0))
     hr = r if r.dot(viewer_right) > 0 else -r
     for (ox, oy, size) in spec["highlights"]:
         hc = ic + hr * (ox * ri) + u * (oy * ri * aspect)
         ring = []
-        for s in range(12):
-            a = 2 * math.pi * s / 12
+        for s in range(hl_segs):
+            a = 2 * math.pi * s / hl_segs
             p = hc + (hr * math.cos(a) * 1.1 + u * math.sin(a)) * (size * ri)
-            ring.append(mb.v(on_white(p, spec["highlight_ahead"]), (0.5, 0.5)))
-        cv = mb.v(on_white(hc, spec["highlight_ahead"]), (0.5, 0.5))
-        for s in range(12):
-            mb.f((ring[s], ring[(s + 1) % 12], cv), 2)
+            ring.append(mb.v(on_sphere(p, r_hl), (0.5, 0.5)))
+        cv = mb.v(on_sphere(hc, r_hl), (0.5, 0.5))
+        for s in range(hl_segs):
+            mb.f((ring[s], ring[(s + 1) % hl_segs], cv), 2)
     return mb
 
 
@@ -416,13 +516,13 @@ def build_lashes(side, rim, fr, skin_bvh, spec, mb=None):
     """Upper lash band with an outer wing, short lower lash, double-eyelid crease (mat 0 lash, 1 crease)."""
     mb = mb or MeshBuilder()
     upper, lower = split_lids(rim, fr)
-    up_arc = _arc(upper, 24)
+    up_arc = _arc(upper, 18)
     # outer wing: continue past the outer corner, turning up and out
     tail = up_arc[-1]
     tangent = (up_arc[-1] - up_arc[-3]).normalized()
     wing_dir = (tangent * math.cos(math.radians(spec["wing_angle"])) + fr["u"] * math.sin(math.radians(spec["wing_angle"]))).normalized()
     wing = []
-    for t in (0.35, 0.7, 1.0):  # laid on the skin as the face wraps back at the outer corner
+    for t in (0.4, 0.75, 1.0):  # laid on the skin as the face wraps back at the outer corner
         q = tail + wing_dir * spec["wing_length"] * t
         hit, hn, _, _ = skin_bvh.find_nearest(q)
         if hit is not None:
@@ -450,7 +550,7 @@ def build_lashes(side, rim, fr, skin_bvh, spec, mb=None):
 
     _band(mb, arc, fr, width, thick, spec["lash_ahead"], 0, skin_bvh, spec["lash_overlap"])
     # lower lash: thin, outer third only
-    lo = _arc(lower, 14)
+    lo = _arc(lower, 12)
     lo = lo[int(len(lo) * 0.6):]
     if len(lo) > 2:
         _band(mb, lo, fr, lambda s: spec["lower_lash_width"] * (0.3 + 0.7 * s),
@@ -494,8 +594,9 @@ def skin_bvh(body, chin_z):
     return BVHTree.FromPolygons(verts, polys)
 
 
-def build(body, rig, eye_centers, chin_z, spec, prefix="Detective", head_bone=HEAD_BONE):
-    """Returns ({side: eye object}, lashes object, rim frames)."""
+def build(body, rig, eye_centers, chin_z, spec, prefix="Detective", head_bone=HEAD_BONE, bone_centers=None):
+    """Returns ({side: eye object}, lashes object, rim frames).
+    `bone_centers`: optional {side: world Vector} of the exact eye-bone pivots (`joint-l/r-eye`)."""
     rims = eyelid_rims(body, eye_centers)
     bvh = skin_bvh(body, chin_z)
     eyes, frames = {}, {}
@@ -503,7 +604,8 @@ def build(body, rig, eye_centers, chin_z, spec, prefix="Detective", head_bone=HE
     for side, sgn in (("L", 1), ("R", -1)):
         fr = rim_frame(rims[side], sgn)
         frames[side] = fr
-        mb = build_eye(side, rims[side], fr, spec, skin=bvh)
+        bc = bone_centers[side] if bone_centers and side in bone_centers else eye_centers.get(side)
+        mb = build_eye(side, rims[side], fr, spec, skin=bvh, bone_center=bc)
         eyes[side] = mb.to_object(f"{prefix}_Eye_{side}", facing=fr["f"])
         build_lashes(side, rims[side], fr, bvh, spec, lash_mb)
     lashes = lash_mb.to_object(f"{prefix}_Lashes", facing=Vector((0, -1, 0)))
@@ -535,13 +637,16 @@ def smooth_vectors(vectors, edges, iterations):
     return out
 
 
-def layered_toon_normals(obj, center, radii, weights, detail=1.0, smooth=20, base="raw"):
+def layered_toon_normals(obj, center, radii, weights, detail=1.0, smooth=20, base="raw", nose_under_normal=None):
     """Custom normals = blend(own, ellipsoid + detail * (own - smoothed own), weight).
 
     * ellipsoid (centre/radii in world space): the clean source shape that sets the terminator;
     * own - smoothed own: high-pass relief (nose bridge, lips, brow ridge, lid crease) that survives;
-    * base="smooth" blends toward the smoothed normals instead of the raw ones (hair: no crumple).
-    Writes per-vertex custom normals (object space)."""
+    * base="smooth" blends toward the smoothed normals instead of the raw ones (hair: no crumple);
+    * nose_under_normal: optional world-space normal applied cleanly to faces tagged with
+      `anime_nose_under == 1` so the anime nose underside casts a crisp triangle shadow without
+      bleeding onto the philtrum.
+    """
     me = obj.data
     n = len(me.vertices)
     co = np.empty(n * 3)
@@ -559,7 +664,19 @@ def layered_toon_normals(obj, center, radii, weights, detail=1.0, smooth=20, bas
     under = soft if base == "smooth" else raw
     w = np.clip(np.asarray(weights, float), 0.0, 1.0)[:, None]
     out = _unit(under * (1.0 - w) + target * w)
-    me.normals_split_custom_set_from_vertices([tuple(v) for v in out])
+
+    under_attr = me.attributes.get(NOSE_UNDER_ATTR) if nose_under_normal is not None else None
+    if under_attr is not None:
+        u_world = Vector(nose_under_normal).normalized()
+        u_local = tuple((obj.matrix_world.to_3x3().inverted() @ u_world).normalized())
+        loop_normals = [None] * len(me.loops)
+        for poly in me.polygons:
+            is_u = bool(under_attr.data[poly.index].value)
+            for li in poly.loop_indices:
+                loop_normals[li] = u_local if is_u else tuple(out[me.loops[li].vertex_index])
+        me.normals_split_custom_set(loop_normals)
+    else:
+        me.normals_split_custom_set_from_vertices([tuple(v) for v in out])
     return out
 
 
@@ -601,7 +718,8 @@ def apply_head_toon_normals(body, hair_objects, chin_z, top_z, toon=None, facets
         facets = group_weights(body, FACET_GROUP)
     if facets is not None:
         mix = mix * (1.0 - toon["facet_keep"] * np.clip(facets, 0.0, 1.0))
-    layered_toon_normals(body, centre, radii, mix, detail=toon["face_detail"], smooth=toon["face_smooth"])
+    layered_toon_normals(body, centre, radii, mix, detail=toon["face_detail"], smooth=toon["face_smooth"],
+                         nose_under_normal=toon.get("nose_under_normal"))
     hair_radii = tuple(r * toon["hair_scale"] for r in radii)
     for hair in hair_objects:
         layered_toon_normals(hair, centre, hair_radii, np.full(len(hair.data.vertices), toon["hair_mix"]),

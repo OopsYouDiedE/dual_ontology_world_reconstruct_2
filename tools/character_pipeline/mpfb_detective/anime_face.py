@@ -51,34 +51,37 @@ DEFAULT_SPEC = {
     "proportion": {
         # The build re-solves 7.5 heads afterwards by scaling the whole head up (vert/horiz/depth), so
         # these are sized for ratios to the head height, not millimetres: the final eye -> mouth
-        # corner span ends below the base's share and the chin ~15 % shorter.
-        "chin_lift": 0.010,     # m: the chin tip (menton) up
-        "mouth_raise": 0.0045,  # m: the lips up (shorter eye -> mouth; a shorter philtrum)
-        "chin_back": 0.0012,    # m: the chin front back (less forward jut)
+        # corner span ends below the base's share and the chin ~10 % shorter without cramping.
+        "nose_lift": 0.0035,    # m: lower nose (subnasale & tip) up slightly
+        "chin_lift": 0.0085,    # m: the chin tip (menton) up cleanly
+        "mouth_raise": 0.0055,  # m: the lips up gently
+        "chin_back": 0.0020,    # m: the chin front back subtly
     },
     "jaw": {
-        "gonion_z": 0.0,        # m above the mouth-corner height: front-view jaw angle
-        "line_z": -0.008,       # m above the mouth-corner height: back end of the side-view jaw line
+        "gonion_z": 0.010,      # m above the mouth-corner height: sleek anime gonion
+        "line_z": 0.002,        # m above the mouth-corner height: back end of the side-view jaw line
         "gonion_y": 0.004,      # m behind the ear's front edge
-        "gonion_narrow": 0.97,  # gonion half-width / the current face half-width at that height
-        "chin_half": 0.021,     # m: half-width where the V meets the chin's rounded bottom
-        "chin_round": 0.008,    # m: corner radius of the chin bottom (flat bottom = chin_half - this)
+        "gonion_narrow": 0.90,  # gonion half-width / the current face half-width at that height
+        "chin_half": 0.0225,    # m: clean anime chin V-width (never narrower than mouth!)
+        "chin_round": 0.0105,   # m: smooth rounded chin bottom (xC - rc = 12 mm, zero witch-needle)
         "neck_reach": 0.07,     # m: the neck top stretches up with the lifted underside over this height
-        "fold": 0.7,            # jaw-side band below the plane folds inward by this share of its depth
-        "corner": 0.003,        # m: smooth-min radius where the V meets the cheek contour (gonion)
+        "fold": 0.14,           # gentle jaw-side fold without carving a pinch
+        "corner": 0.0140,       # m: smooth transition at gonion
         # Round 2: the jaw angle no longer drags the neck top in (a crumpled shadow under it).
-        "relax": 0.7,           # share of the V narrowing dropped at the inner jaw angle below the ear
+        "relax": 0.85,           # share of the V narrowing dropped at the inner jaw angle below the ear
         "neck_hold": 0.6,       # weight holding the neck top's X while the jaw narrows above it
         "angle_blend": 0.022,   # m: the straight line hands over to the natural jaw angle over this
         "neck_near": (1.08, 1.45),  # neck-ellipse radii (top view): full relax inside, none outside
         "band": 0.012,          # m: depth of the lifted jaw-border band behind the neck's front
     },
-    "cheek": {"fill": 0.0045, "pull": 0.0025, "bias": 0.0006},
-    "nose": {"wing_narrow": 0.30, "wing_back": 0.0012, "bridge_forward": 0.0010, "tip_forward": 0.0008},
-    "mouth": {"flatten": 0.8, "upper_ahead": 0.0010, "under_lip": 0.0007},
-    "eyes": {"widen": 1.07, "squash": 0.86, "lid_flat": 0.0009, "socket_fill": 0.7, "socket_max": 0.0025},
+    "cheek": {"fill": 0.0085, "pull": 0.0035, "bias": 0.0020},
+    "nose": {"wing_narrow": 0.18, "wing_back": 0.0008, "bridge_forward": 0.0008, "tip_forward": 0.0006},
+    "mouth": {"flatten": 0.0, "upper_ahead": 0.0010, "under_lip": 0.0002},
+    "eyes": {"widen": 1.20, "squash": 0.86, "lid_flat": 0.0030, "socket_fill": 0.88,
+             "socket_max": 0.0065, "brow_soften": 0.0025,
+             "outer_extend": 0.0026, "outer_lift": 0.0004},
     # crown_down shortens the head too, which the 7.5-head solve answers by enlarging the face: kept small.
-    "skull": {"temple_out": 0.0035, "crown_down": 0.0025},
+    "skull": {"temple_out": 0.0075, "crown_down": 0.0055, "forehead_round": 0.0030},
 }
 
 smoothstep = S.smoothstep
@@ -261,20 +264,24 @@ def proportion_field(P, masks, lm, spec, op):
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
     ax = np.abs(x)
     skin = masks["body"] & ~masks["ears"]
-    M, sub, pg, lo = lm["menton"], lm["subnasale"], lm["pogonion"], lm["lip_lo"]
-    L, m = ps["chin_lift"], ps["mouth_raise"]
-    free = skin & (z < sub[2] + 0.002) & (z > M[2] - 0.09) & (y < lm["ear_front_y"] + 0.02)
+    M, sub, sel, pg, lo = lm["menton"], lm["subnasale"], lm["sellion"], lm["pogonion"], lm["lip_lo"]
+    L, m, nl = ps["chin_lift"], ps["mouth_raise"], ps.get("nose_lift", 0.0)
+    eye_joints = masks.get("joint-l-eye", False) | masks.get("joint-r-eye", False)
+    free = skin & ~eye_joints & (z < sel[2] - 0.003) & (z > M[2] - 0.09) & (y < lm["ear_front_y"] + 0.02)
     lips = free & masks["lips"]
+    nose_low = free & lm["nose_mask"] & (z < sub[2] + 0.024) & ~lips
+    t_n = smoothstep(sel[2] - 0.004, sub[2] + 0.004, z)
     t = np.clip((lo - z) / max(lo - M[2], 1e-6), 0.0, 1.0)
-    chin = free & ~lips & (ax < 0.024) & (z > M[2] - 0.004) & (z < lo) & (y < M[1] + 0.012)
-    tz = np.where(lips, m, np.where(chin, m + (L - m) * t, 0.0))
-    dz, _ = solve_soft(op, free, (lips | chin).astype(float), tz)
+    chin = free & ~lips & (ax < 0.036) & (z > M[2] - 0.004) & (z < lo) & (y < M[1] + 0.018)
+    tz = np.where(lips, m, np.where(chin, m + (L - m) * t, np.where(nose_low, nl * t_n, 0.0)))
+    dz, _ = solve_soft(op, free, np.where(chin & ~lips, smoothstep(0.036, 0.014, ax), (lips | chin | nose_low).astype(float)), tz)
     jut = free & ~lips & (ax < 0.02) & (z > M[2]) & (z < lo - 0.004) & (y < pg[1] + 0.010)
     wy = np.maximum(jut * smoothstep(0.02, 0.008, ax), lips.astype(float))
     dy, _ = solve_soft(op, free, wy, np.where(jut, ps["chin_back"], 0.0))
     off = np.zeros_like(P)
     off[:, 1], off[:, 2] = dy, dz
-    return off, {"menton_up_mm": round(float(dz[chin].max()) * 1000, 2) if chin.any() else 0.0,
+    return off, {"nose_up_mm": round(float(dz[nose_low].max()) * 1000, 2) if nose_low.any() else 0.0,
+                 "menton_up_mm": round(float(dz[chin].max()) * 1000, 2) if chin.any() else 0.0,
                  "lips_up_mm": round(float(dz[lips].mean()) * 1000, 2) if lips.any() else 0.0,
                  "chin_back_mm": round(float(dy[jut].max()) * 1000, 2) if jut.any() else 0.0,
                  "max_mm": round(float(np.linalg.norm(off, axis=1).max()) * 1000, 2)}
@@ -359,7 +366,7 @@ def jaw_field(P, N, masks, lm, spec, op, edges, debug):
     low = levels < zC
     V[low] = xC - rc + np.sqrt(np.clip(rc ** 2 - (zC - levels[low]) ** 2, 0.0, None))
     Xt = _smin(V, Xc, js["corner"])
-    s = np.clip(Xt / np.maximum(Xc, 1e-6), 0.3, 1.0)
+    s = np.clip(Xt / np.maximum(Xc, 1e-6), 0.72, 1.0)
     s_v = np.interp(z1, levels, s, left=s[0], right=1.0)
     wX = zone * smoothstep(ef + 0.012, ef - 0.002, y1) * smoothstep(zG + 0.07, zG + 0.05, z1)
     # Below the ear, inside the jaw angle: where the jaw border runs close above the neck (top view),
@@ -384,7 +391,10 @@ def jaw_field(P, N, masks, lm, spec, op, edges, debug):
     if debug is not None:
         debug["jaw"] = {**info, "U": U, "zone": zone, "free": free, "plane": plane, "neck": neck,
                         "dz": dz, "dx1": dx1, "dx2": dx2}
-    return P2 - P, jaw_w, plane, info
+    dj = P2 - P
+    for c in range(3):
+        dj[:, c] = S.smooth_field(dj[:, c], edges, 2)
+    return dj, jaw_w, plane, info
 
 
 # ---------------------------------------------------------------------------------------------
@@ -400,14 +410,14 @@ def cheek_field(P, masks, lm, spec, plane, edges, debug):
     r = np.hypot(x, y - yax)
     theta = np.arctan2(ax, -(y - yax))
     w = (lm["outer"] * skin * smoothstep(plane(y) + 0.006, plane(y) + 0.014, z)
-         * smoothstep(lm["eye_z"] - 0.014, lm["eye_z"] - 0.026, z)
+         * smoothstep(lm["eye_z"] - 0.008, lm["eye_z"] - 0.019, z)
          * smoothstep(0.004, 0.010, lm["d_lips"]) * smoothstep(0.004, 0.009, lm["d_nose"])
-         * smoothstep(0.021, 0.029, lm["d_eye"]) * smoothstep(ef + 0.006, ef - 0.008, y)
+         * smoothstep(0.017, 0.024, lm["d_eye"]) * smoothstep(ef + 0.006, ef - 0.008, y)
          * smoothstep(0.018, 0.028, ax))
     fit = w > 0.35
     zn = (z - lm["eye_z"]) / 0.05
     tn = theta - 0.9
-    basis = np.stack([tn ** a * zn ** b for a in range(4) for b in range(3)], 1)
+    basis = np.stack([tn ** a * zn ** b for a in range(3) for b in range(2)], 1)
     sw = np.sqrt(w[fit])
     coef, *_ = np.linalg.lstsq(basis[fit] * sw[:, None], r[fit] * sw, rcond=None)
     R = basis @ coef
@@ -457,12 +467,17 @@ def local_field(P, N, masks, lm, spec):
         t = (sel[2] - z) / max(sel[2] - tip[2], 1e-6)
         y_line = sel[1] + t * ((tip[1] - ns["bridge_forward"]) - sel[1])
         dy_mid = y_line - np.interp(z, zp, yp)
-        w_br = (smoothstep(0.010, 0.004, ax) * smoothstep(tip[2] - 0.002, tip[2] + 0.006, z)
+        w_br = (smoothstep(0.012, 0.003, ax) * smoothstep(tip[2] - 0.002, tip[2] + 0.006, z)
                 * smoothstep(sel[2] + 0.004, sel[2] - 0.004, z) * smoothstep(sub[1] + 0.012, sub[1], y) * skin)
         off[:, 1] += np.clip(dy_mid, -0.003, 0.003) * w_br
         info["bridge_mm"] = round(float(np.abs(dy_mid[w_br > 0.5]).max()) * 1000, 2) if (w_br > 0.5).any() else 0.0
     d_tip = np.linalg.norm(P - tip, axis=1)
     off[:, 1] -= ns["tip_forward"] * smoothstep(0.007, 0.002, d_tip) * skin
+    # Fill nose-side / nasolabial trenches so cel shading leaves a crisp, clean 2-tone split beside the bridge
+    w_ntrench = (smoothstep(sub[2] - 0.004, sub[2] + 0.006, z) * smoothstep(sel[2] + 0.002, sel[2] - 0.008, z)
+                 * smoothstep(0.006, 0.012, ax) * smoothstep(0.025, 0.016, ax)
+                 * smoothstep(sub[1] + 0.022, sub[1] + 0.006, y) * skin * (N[:, 1] < -0.2))
+    off[:, 1] -= 0.0024 * w_ntrench
 
     # Mouth: lips pressed onto a membrane fitted to the skin around them.
     ms = spec["mouth"]
@@ -493,24 +508,46 @@ def local_field(P, N, masks, lm, spec):
         off[:, 2] += (es["squash"] - 1.0) * dze * w
         w_up = w * smoothstep(c[2] - 0.002, c[2] + 0.004, z) * np.clip(1.0 - (dxe / 0.016) ** 2, 0.0, 1.0)
         off[:, 2] -= es["lid_flat"] * w_up
+        # Subtle outer-canthus sharpening for sleek almond/phoenix male anime eye
+        sgn_e = 1.0 if side == "l" else -1.0
+        w_out_c = w * smoothstep(0.005, 0.014, sgn_e * dxe) * smoothstep(0.008, 0.002, np.abs(dze))
+        off[:, 0] += es.get("outer_extend", 0.0026) * sgn_e * w_out_c
+        off[:, 2] += es.get("outer_lift", 0.0004) * w_out_c
         rho2 = np.sqrt((dxe / 0.030) ** 2 + (dze / 0.024) ** 2)
         w_ring = (smoothstep(0.45, 0.65, rho2) * smoothstep(1.2, 0.95, rho2) * front
                   * smoothstep(0.008, 0.013, ax) * (N[:, 1] < -0.15))
+        w_infra = (smoothstep(0.28, 0.48, rho2) * smoothstep(1.1, 0.85, rho2) * front
+                   * smoothstep(-0.002, -0.006, dze) * smoothstep(0.008, 0.013, ax) * (N[:, 1] < -0.20))
+        w_sock = np.maximum(w_ring, 0.75 * w_infra)
         fit = w_ring > 0.5
         if fit.sum() > 12:
             q = _quad_fit(dxe[fit], dze[fit], y[fit], w_ring[fit])
-            dy = np.clip(q(dxe, dze) - y, -es["socket_max"], 0.0) * es["socket_fill"] * w_ring
+            dy = np.clip(q(dxe, dze) - y, -es["socket_max"], 0.0) * es["socket_fill"] * w_sock
             off[:, 1] += dy
             info[f"socket_{side}_mm"] = round(float(-dy.min()) * 1000, 2)
+        w_brow = (smoothstep(c[2] + 0.008, c[2] + 0.015, z) * smoothstep(c[2] + 0.028, c[2] + 0.020, z)
+                  * smoothstep(0.028, 0.018, np.abs(dxe)) * front * (N[:, 1] < -0.25))
+        off[:, 1] += es.get("brow_soften", 0.0) * w_brow
 
-    # Head: sides above the temples out, crown down.
+    # Head: sides above the temples out, crown down, forehead rounded forward.
     ks = spec["skull"]
     ez, top, cy = lm["eye_z"], lm["top_z"], lm["centre_y"]
-    w_t = (smoothstep(ez + 0.015, ez + 0.05, z) * smoothstep(ez + 0.115, ez + 0.075, z)
-           * smoothstep(0.03, 0.055, ax) * smoothstep(cy + 0.06, cy, y) * skin)
+    w_t = (smoothstep(ez + 0.010, ez + 0.045, z) * smoothstep(top - 0.005, ez + 0.070, z)
+           * smoothstep(0.03, 0.055, ax) * smoothstep(cy + 0.08, cy - 0.01, y) * skin)
     off[:, 0] += ks["temple_out"] * sx * w_t
     h = smoothstep(ez + 0.05, top + 0.002, z)
     off[:, 2] -= ks["crown_down"] * h * h * skin
+    w_fh = (smoothstep(ez + 0.022, ez + 0.045, z) * smoothstep(top - 0.012, top - 0.035, z)
+            * smoothstep(cy - 0.02, cy - 0.05, y) * (N[:, 1] < -0.2) * skin)
+    off[:, 1] -= ks.get("forehead_round", 0.0) * w_fh
+
+    # Clean slender Japanese bishonen neck taper (~20% narrower X, ~12% slimmer Y depth; zero pinched chin!)
+    mz = lm["menton"][2]
+    w_neck = (smoothstep(mz + 0.008, mz - 0.018, z)
+              * smoothstep(mz - 0.145, mz - 0.095, z)
+              * skin)
+    off[:, 0] -= 0.20 * x * w_neck
+    off[:, 1] -= 0.12 * (y - (cy + 0.015)) * w_neck
     return off, info
 
 

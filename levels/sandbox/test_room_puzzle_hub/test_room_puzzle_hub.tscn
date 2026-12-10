@@ -1,0 +1,3368 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/sandbox/test_room_puzzle_hub/RoomPuzzleHubLevel.gd" id="1_vf73m"]
+[ext_resource type="Script" path="res://world/structure/RoomPuzzleBoard3D.gd" id="2_nsdtg"]
+[ext_resource type="Shader" path="res://framework/rendering/surfaces/WhiteboxClay.gdshader" id="3_0l5rf"]
+[ext_resource type="Script" path="res://framework/interaction/AcademyInteractable.gd" id="4_qpb3x"]
+[ext_resource type="Script" path="res://world/structure/RoomPuzzlePiece3D.gd" id="5_ij4uk"]
+[ext_resource type="Script" path="res://framework/rendering/LocalEnvironmentVolume3D.gd" id="6_aqld2"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="7_hsqyq"]
+
+[sub_resource type="Environment" id="Environment_tg7xl"]
+background_mode = 1
+background_color = Color(0.02, 0.025, 0.035, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.64, 0.72, 1)
+ambient_light_energy = 0.28
+tonemap_mode = 4
+tonemap_exposure = 0.92
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_clfj6"]
+resource_name = "WhiteboxClay_wall"
+render_priority = 0
+shader = ExtResource("3_0l5rf")
+shader_parameter/albedo_color = Color(0.87, 0.86, 0.83, 1)
+shader_parameter/clay_roughness = 0.88
+shader_parameter/clay_specular = 0.2
+shader_parameter/grid_strength = 0.22
+shader_parameter/subgrid_strength = 0.08
+shader_parameter/grid_scale = 1.0
+shader_parameter/grid_color = null
+shader_parameter/hemi_strength = null
+shader_parameter/sky_tint = null
+shader_parameter/ground_tint = null
+shader_parameter/fresnel_strength = 0.06
+shader_parameter/baseboard_ao_height = null
+shader_parameter/baseboard_ao_strength = 0.17
+
+[sub_resource type="BoxMesh" id="BoxMesh_fx5qt"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m2bma"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2i4xi"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ymica"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0goqn"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vw03r"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wswei"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wvwc7"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gp4lx"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jgq72"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nps3i"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p2lxk"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yt480"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4k1ng"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jlnb8"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xg1ni"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_765ua"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kh7nk"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_laxvq"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xcswn"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vr2km"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1g5g2"]
+size = Vector3(0.13999987, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jqaf4"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7y5ov"]
+size = Vector3(2.0700002, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vfqsr"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y8k4h"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r6ooj"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dr2gl"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_235xq"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1yknm"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_81hs6"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d1u2e"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a1dr0"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l8vf5"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ulss"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1cq22"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roa6e"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ru038"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_irane"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_imxhw"]
+size = Vector3(0.14000034, 3.34, 2.0699997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o3ruy"]
+size = Vector3(2.0699997, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_murwj"]
+size = Vector3(2.0699997, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qphcs"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r6opd"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k46vq"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n5vy6"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ie1ao"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_13xml"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vvtlr"]
+size = Vector3(2.0699997, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yaxka"]
+size = Vector3(2.0699997, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_b632f"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mx4br"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m225e"]
+size = Vector3(2.07, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ehedx"]
+size = Vector3(2.07, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gwdd7"]
+size = Vector3(2.07, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nhj8v"]
+size = Vector3(2.07, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_krbvb"]
+size = Vector3(0.13999999, 3.34, 2.0699997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iffq4"]
+size = Vector3(0.13999999, 3.34, 2.0699997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bljc1"]
+size = Vector3(2.0700002, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3731s"]
+size = Vector3(2.0700002, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lc6t4"]
+size = Vector3(0.13999987, 3.34, 2.0699997)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4d085"]
+size = Vector3(0.13999987, 3.34, 2.0699997)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gkwhm"]
+size = Vector3(2.0700002, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b1nak"]
+size = Vector3(2.0700002, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bcirm"]
+size = Vector3(2.0699997, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ckgvr"]
+size = Vector3(2.0699997, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hj0qw"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dy7gx"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_twgin"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fw6gk"]
+size = Vector3(0.14000034, 3.34, 2.0700002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_blbdf"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_04m5p"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xmw5q"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v6oqb"]
+size = Vector3(2.0699997, 3.34, 0.14000034)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4d128"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1s17j"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hru8l"]
+albedo_color = Color(0.22, 0.28, 0.38, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_xwcm5"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p5ni3"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ak2qk"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dx4hy"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5rop2"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eebmn"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xy2d0"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xxbsn"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pwnne"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_t2cgl"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v1foc"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5snd8"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h1nd0"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rpcel"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m7ri2"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exs7g"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8ymd1"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ka5w1"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ob5t1"]
+albedo_color = Color(0.14, 0.36, 0.26, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="BoxMesh_0uq3e"]
+size = Vector3(2.3700008, 0.18, 2.3700008)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r0hqr"]
+size = Vector3(2.3700008, 0.18, 2.3700008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rc27q"]
+size = Vector3(2.3700004, 0.18, 2.3700008)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nv2ks"]
+size = Vector3(2.3700004, 0.18, 2.3700008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0d7rw"]
+size = Vector3(2.3700008, 0.18, 2.3700004)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ep0s6"]
+size = Vector3(2.3700008, 0.18, 2.3700004)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0e7oa"]
+albedo_color = Color(0.36, 0.28, 0.14, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_fu3dl"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3y6o2"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5xn2a"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ckuea"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5b8dd"]
+size = Vector3(2.37, 0.18, 2.3700008)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vrdlm"]
+size = Vector3(2.37, 0.18, 2.3700008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mskel"]
+size = Vector3(2.37, 0.18, 2.3700008)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j5au0"]
+size = Vector3(2.37, 0.18, 2.3700008)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5lrvh"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_by4x1"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wbkxq"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_en5ju"]
+size = Vector3(2.3700008, 0.18, 2.37)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kyvg5"]
+albedo_color = Color(0.26, 0.14, 0.16, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_g268f"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_amho8"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_b30e6"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mmgg5"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vfmm0"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3kqsb"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iv6xh"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d0r7j"]
+size = Vector3(2.1120002, 3.98, 2.1120002)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0pp4q"]
+resource_name = "WhiteboxClay_prop"
+render_priority = 0
+shader = ExtResource("3_0l5rf")
+shader_parameter/albedo_color = Color(0.79, 0.78, 0.76, 1)
+shader_parameter/clay_roughness = 0.86
+shader_parameter/clay_specular = 0.22
+shader_parameter/grid_strength = 0.1
+shader_parameter/subgrid_strength = 0.0
+shader_parameter/grid_scale = 1.0
+shader_parameter/grid_color = null
+shader_parameter/hemi_strength = null
+shader_parameter/sky_tint = null
+shader_parameter/ground_tint = null
+shader_parameter/fresnel_strength = 0.06
+shader_parameter/baseboard_ao_height = null
+shader_parameter/baseboard_ao_strength = 0.08
+
+[sub_resource type="BoxMesh" id="BoxMesh_pl4mf"]
+size = Vector3(1.56, 1.03, 1.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_i6ohd"]
+size = Vector3(1.56, 1.03, 1.16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0d1hm"]
+albedo_color = Color(0.18, 0.72, 0.92, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.16, 0.68, 0.9, 1)
+emission_energy_multiplier = 1.35
+
+[sub_resource type="BoxMesh" id="BoxMesh_8d7sj"]
+size = Vector3(1.28, 0.07999992, 0.88)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jkag4"]
+albedo_color = Color(0.2, 0.92, 0.56, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.16, 0.88, 0.52, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_842ja"]
+size = Vector3(1.0400009, 2.38, 1.0400009)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_td8uw"]
+albedo_color = Color(0.24, 0.3, 0.36, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_vgwut"]
+size = Vector3(0.72, 0.90000004, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tcsne"]
+size = Vector3(0.72, 0.90000004, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p7g4h"]
+albedo_color = Color(0.9607843, 0.61960787, 0.043137256, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.9607843, 0.61960787, 0.043137256, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_jtlv4"]
+size = Vector3(0.52, 0.52, 0.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o02bu"]
+size = Vector3(0.72, 0.90000004, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ud7qx"]
+size = Vector3(0.72, 0.90000004, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d435h"]
+albedo_color = Color(0.654902, 0.54509807, 0.98039216, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.654902, 0.54509807, 0.98039216, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_0kvg2"]
+size = Vector3(0.52, 0.52, 0.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4emdw"]
+size = Vector3(0.72, 0.90000004, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lkfqg"]
+size = Vector3(0.72, 0.90000004, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5l14o"]
+albedo_color = Color(0.95686275, 0.44705883, 0.7137255, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.95686275, 0.44705883, 0.7137255, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_wt8xd"]
+size = Vector3(0.52, 0.52, 0.52)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0a5by"]
+albedo_color = Color(0.08345098, 0.28164706, 0.36956862, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_213t4"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_16vqh"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mfvr8"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_63rwr"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6n0uk"]
+size = Vector3(0.52, 3.3, 0.52)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ursy1"]
+size = Vector3(0.52, 3.3, 0.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ilplx"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l352m"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vu03w"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vhabp"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vcq6s"]
+albedo_color = Color(0.12078432, 0.40764707, 0.534902, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_wecd3"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q7thx"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l6awi"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_q62gx"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ckhcf"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yndve"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_58dsk"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h81eq"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iaweb"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4l0qe"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k0c4r"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5hbfs"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0h14n"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8n2iv"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ha0pa"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bcmrp"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lwd65"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p7ghf"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o2wm7"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ionct"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vt486"]
+albedo_color = Color(0.067058824, 0.31592157, 0.28462747, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_wdta8"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0d80f"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v26s5"]
+albedo_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.1764706, 0.83137256, 0.7490196, 1)
+emission_energy_multiplier = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_gl78x"]
+size = Vector3(1.7, 0.27999997, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vl1uj"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gvfht"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lm402"]
+size = Vector3(1.7, 0.27999997, 0.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v0o8e"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ihpf0"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6doke"]
+size = Vector3(1.7, 0.27999997, 0.28)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glfta"]
+albedo_color = Color(0.097058825, 0.45725492, 0.4119608, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_8fnfl"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2fkpq"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xpwyl"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hlcrf"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qdpp4"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8agd5"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vaih1"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_thxjg"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pls64"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_86cwu"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gkjm3"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sbuf6"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bntfs"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yekc5"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_int6f"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fddpm"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t5mah"]
+albedo_color = Color(0.36509803, 0.23545098, 0.016392156, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_5m53d"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vcbs3"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4g5nh"]
+size = Vector3(0.48, 0.52000004, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spwwr"]
+size = Vector3(0.48, 0.52000004, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_54nbp"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gm0uc"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m3h83"]
+size = Vector3(0.48000002, 0.52000004, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0cdhg"]
+size = Vector3(0.48000002, 0.52000004, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lx2f7"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7n1rj"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cw2v1"]
+size = Vector3(0.48000002, 0.52000004, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ok1yd"]
+size = Vector3(0.48000002, 0.52000004, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lmgsr"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oqtlc"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ia4o"]
+size = Vector3(0.48000002, 0.52000004, 0.48000002)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jgcd5"]
+size = Vector3(0.48000002, 0.52000004, 0.48000002)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u4d2g"]
+albedo_color = Color(0.52843136, 0.34078434, 0.023725491, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_clnpu"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eeeyw"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vns14"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_34rx2"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7362n"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f7fq0"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vufob"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xdocs"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yi0fb"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v5qqg"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sbipt"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ont6h"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ru76x"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l5kib"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aentb"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ct67k"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oevcj"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qfmd4"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_21tc0"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mk2do"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ir736"]
+albedo_color = Color(0.3740392, 0.16839215, 0.19819608, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_2uxy6"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2wgkv"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_grsxy"]
+albedo_color = Color(0.9843137, 0.44313726, 0.52156866, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.9843137, 0.44313726, 0.52156866, 1)
+emission_energy_multiplier = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_2lsbs"]
+size = Vector3(1, 0.060000002, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8adi7"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pntg6"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_84cnx"]
+size = Vector3(1.0000001, 0.060000002, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7hmbq"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oxbgw"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_heqx0"]
+size = Vector3(1.0000001, 0.060000002, 1.0000001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chq8g"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tesjj"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_51g7x"]
+size = Vector3(1, 0.060000002, 1.0000001)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ak5j1"]
+albedo_color = Color(0.54137254, 0.2437255, 0.28686276, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_k5him"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ujipt"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m3rcm"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p22mp"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jh242"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8atfc"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0rwvf"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_27pel"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iqpwv"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4jypr"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_70eli"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_notht"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_luvtp"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0qk5g"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ylxtl"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u0s64"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5itao"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v7f0y"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eu3j4"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x4gf2"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1dyl7"]
+albedo_color = Color(0.24886274, 0.20713726, 0.37254903, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_b7nnk"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3o4kr"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xwj7h"]
+size = Vector3(0.9599999, 0.70000005, 0.9599999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8ohcc"]
+size = Vector3(0.9599999, 0.70000005, 0.9599999)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qj8tr"]
+albedo_color = Color(0.654902, 0.54509807, 0.98039216, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.654902, 0.54509807, 0.98039216, 1)
+emission_energy_multiplier = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_ovhgo"]
+size = Vector3(0.56, 0.29999995, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bkhme"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gkqh7"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xxysd"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oniv2"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l11px"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jbpq6"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_odc4m"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hvetj"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_isqvb"]
+size = Vector3(2.3700004, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wac4m"]
+size = Vector3(2.3700004, 0.18, 2.37)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bm655"]
+albedo_color = Color(0.36019608, 0.29980394, 0.5392157, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_ove62"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sbrww"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_37myy"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_do104"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s5jf5"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gsucs"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1i31r"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6jytn"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_81ouv"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8bh3l"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rb415"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hpea5"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6keih"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_d25cm"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gvxmp"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6pyca"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_05o3b"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bwslh"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1unsk"]
+size = Vector3(2.0699997, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_527vl"]
+size = Vector3(2.0699997, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xxrc2"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tfch4"]
+size = Vector3(0.14000034, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5nthl"]
+size = Vector3(2.0699997, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1cybx"]
+size = Vector3(2.0699997, 3.34, 0.1400001)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oxu3e"]
+albedo_color = Color(0.36360785, 0.16988236, 0.27121568, 1)
+roughness = 0.78
+
+[sub_resource type="BoxMesh" id="BoxMesh_jgqaq"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_58c8e"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l4h2s"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gjtnx"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oqetu"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vs6ts"]
+size = Vector3(2.37, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wndqn"]
+size = Vector3(0.68000007, 0.82, 0.68000007)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o71c1"]
+size = Vector3(0.68000007, 0.82, 0.68000007)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7csr5"]
+albedo_color = Color(0.95686275, 0.44705883, 0.7137255, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(0.95686275, 0.44705883, 0.7137255, 1)
+emission_energy_multiplier = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_xrnar"]
+size = Vector3(1.1, 0.29999995, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vk6ea"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_34pyo"]
+size = Vector3(2.3700001, 0.18, 2.37)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7umio"]
+size = Vector3(2.37, 0.18, 2.3700001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jsxft"]
+size = Vector3(2.37, 0.18, 2.3700001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cgwqj"]
+size = Vector3(2.3700001, 0.18, 2.3700001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5lvx"]
+size = Vector3(2.3700001, 0.18, 2.3700001)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hrr2n"]
+albedo_color = Color(0.5262745, 0.24588236, 0.39254904, 1)
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_x46bu"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_di8mq"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4rfn4"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nrqrk"]
+size = Vector3(0.1400001, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_athuy"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_23by1"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6og16"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qrvd5"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4lmg6"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sdqco"]
+size = Vector3(2.07, 3.34, 0.1400001)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ql6bj"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lgnee"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_leixs"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kkgqk"]
+size = Vector3(2.07, 3.34, 0.13999999)
+
+[sub_resource type="BoxMesh" id="BoxMesh_koqlv"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qebje"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jtsxl"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yq2mr"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x31ab"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kaj3o"]
+size = Vector3(0.13999999, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m41eg"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k2pqp"]
+size = Vector3(0.13999987, 3.34, 2.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2iulb"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_opgmk"]
+size = Vector3(2.07, 3.34, 0.13999987)
+
+[node name="RoomPuzzleHubTestbed" type="Node3D" unique_id=1796147608]
+
+[node name="Level" type="Node3D" parent="." unique_id=1150869709]
+script = ExtResource("1_vf73m")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=1698619206]
+environment = SubResource("Environment_tg7xl")
+
+[node name="RoomPuzzleBoard" type="Node3D" parent="." unique_id=613657254]
+script = ExtResource("2_nsdtg")
+
+[node name="FixedRooms" type="Node3D" parent="RoomPuzzleBoard" unique_id=1952676623]
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=1883343538]
+
+[node name="FixedEdge_3_3_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1647989692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.6899999, -3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_3_N" unique_id=861672368]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_fx5qt")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_3_N" unique_id=1718293002]
+shape = SubResource("BoxShape3D_m2bma")
+
+[node name="FixedEdge_3_3_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1758639277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.505, 1.6899999, -2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_3_W" unique_id=2025553129]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_2i4xi")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_3_W" unique_id=1442867466]
+shape = SubResource("BoxShape3D_ymica")
+
+[node name="FixedEdge_4_3_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1078194279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, -3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_3_N" unique_id=696678479]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_0goqn")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_3_N" unique_id=1574641778]
+shape = SubResource("BoxShape3D_vw03r")
+
+[node name="FixedEdge_5_3_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=947239668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_3_N" unique_id=1680024618]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_wswei")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_3_N" unique_id=1181774901]
+shape = SubResource("BoxShape3D_wvwc7")
+
+[node name="FixedEdge_5_3_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1205093439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, -2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_3_E" unique_id=1271061147]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_gp4lx")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_3_E" unique_id=1354978833]
+shape = SubResource("BoxShape3D_jgq72")
+
+[node name="FixedEdge_3_4_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=539631587]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.505, 1.6899999, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_4_W" unique_id=2130326783]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_nps3i")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_4_W" unique_id=2016167745]
+shape = SubResource("BoxShape3D_p2lxk")
+
+[node name="FixedEdge_5_4_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=797492529]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 0)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_4_E" unique_id=1048076047]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_yt480")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_4_E" unique_id=2140401822]
+shape = SubResource("BoxShape3D_4k1ng")
+disabled = true
+
+[node name="FixedEdge_3_5_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1671121525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.6899999, 3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_5_S" unique_id=1996276123]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_jlnb8")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_5_S" unique_id=1050929617]
+shape = SubResource("BoxShape3D_xg1ni")
+
+[node name="FixedEdge_3_5_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1402979813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.505, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_5_W" unique_id=794850232]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_765ua")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_3_5_W" unique_id=2138201647]
+shape = SubResource("BoxShape3D_kh7nk")
+
+[node name="FixedEdge_4_5_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=2075623196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_5_S" unique_id=1133479449]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_laxvq")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_5_S" unique_id=760773478]
+shape = SubResource("BoxShape3D_xcswn")
+
+[node name="FixedEdge_5_5_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=337021911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_5_E" unique_id=1435595482]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_vr2km")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_5_E" unique_id=1984328875]
+shape = SubResource("BoxShape3D_1g5g2")
+
+[node name="FixedEdge_5_5_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=688279732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_5_S" unique_id=1270862984]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_jqaf4")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_5_S" unique_id=1275753291]
+shape = SubResource("BoxShape3D_7y5ov")
+
+[node name="FixedEdge_0_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=726301126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.6899999, -10.705)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_0_N" unique_id=331482657]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_vfqsr")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_0_N" unique_id=1362611838]
+shape = SubResource("BoxShape3D_y8k4h")
+
+[node name="FixedEdge_0_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=555027501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.705, 1.6899999, -9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_0_W" unique_id=723809045]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_r6ooj")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_0_W" unique_id=204004472]
+shape = SubResource("BoxShape3D_dr2gl")
+
+[node name="FixedEdge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1844803171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 1.6899999, -10.705)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_1_0_N" unique_id=1075325240]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_235xq")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_1_0_N" unique_id=250293780]
+shape = SubResource("BoxShape3D_1yknm")
+
+[node name="FixedEdge_1_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1466215554]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.095, 1.6899999, -9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_1_0_E" unique_id=871428203]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_81hs6")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_1_0_E" unique_id=1094578693]
+shape = SubResource("BoxShape3D_d1u2e")
+
+[node name="FixedEdge_1_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1554473775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 1.6899999, -8.495001)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_1_0_S" unique_id=1008494069]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_a1dr0")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_1_0_S" unique_id=1289578777]
+shape = SubResource("BoxShape3D_l8vf5")
+
+[node name="FixedEdge_0_1_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=111707143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.495001, 1.6899999, -7.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_1_E" unique_id=21365774]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_0ulss")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_1_E" unique_id=471677417]
+shape = SubResource("BoxShape3D_1cq22")
+
+[node name="FixedEdge_0_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1792559292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.6899999, -6.095)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_1_S" unique_id=1181054329]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_roa6e")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_1_S" unique_id=1304365775]
+shape = SubResource("BoxShape3D_ru038")
+
+[node name="FixedEdge_0_1_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1992347103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.705, 1.6899999, -7.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_1_W" unique_id=770236625]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_irane")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_1_W" unique_id=185816513]
+shape = SubResource("BoxShape3D_imxhw")
+
+[node name="FixedEdge_8_4_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1515788682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1.6899999, -1.105)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_4_N" unique_id=300569330]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_o3ruy")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_4_N" unique_id=1959277368]
+shape = SubResource("BoxShape3D_murwj")
+
+[node name="FixedEdge_8_4_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1121448150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.705, 1.6899999, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_4_E" unique_id=1925414512]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_qphcs")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_4_E" unique_id=1792232121]
+shape = SubResource("BoxShape3D_r6opd")
+
+[node name="FixedEdge_8_4_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1824482820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.495001, 1.6899999, 0)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_4_W" unique_id=1584983341]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_k46vq")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_4_W" unique_id=1798830652]
+shape = SubResource("BoxShape3D_n5vy6")
+disabled = true
+
+[node name="FixedEdge_8_5_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=457740695]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.705, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_5_E" unique_id=1036592643]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_ie1ao")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_5_E" unique_id=1789801796]
+shape = SubResource("BoxShape3D_13xml")
+
+[node name="FixedEdge_8_5_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1354990516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 1.6899999, 3.505)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_5_S" unique_id=1693729039]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_vvtlr")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_5_S" unique_id=2143460094]
+shape = SubResource("BoxShape3D_yaxka")
+
+[node name="FixedEdge_8_5_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=91474377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.495001, 1.6899999, 2.4)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_5_W" unique_id=1296740906]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_b632f")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_8_5_W" unique_id=221066177]
+shape = SubResource("BoxShape3D_mx4br")
+disabled = true
+
+[node name="FixedEdge_4_8_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1571263673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 8.495001)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_8_N" unique_id=1519956100]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_m225e")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_8_N" unique_id=509569877]
+shape = SubResource("BoxShape3D_ehedx")
+
+[node name="FixedEdge_4_8_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=660637490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 10.705)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_8_S" unique_id=1095178619]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_gwdd7")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_8_S" unique_id=874378315]
+shape = SubResource("BoxShape3D_nhj8v")
+
+[node name="FixedEdge_4_8_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1281680768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_8_W" unique_id=1481183016]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_krbvb")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_4_8_W" unique_id=875158041]
+shape = SubResource("BoxShape3D_iffq4")
+
+[node name="FixedEdge_5_8_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=268891010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 8.495001)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_8_N" unique_id=2056426938]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_bljc1")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_8_N" unique_id=1422759896]
+shape = SubResource("BoxShape3D_3731s")
+
+[node name="FixedEdge_5_8_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1083395226]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_8_E" unique_id=1415323864]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_lc6t4")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_8_E" unique_id=838097930]
+shape = SubResource("BoxShape3D_4d085")
+
+[node name="FixedEdge_5_8_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=944275195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 10.705)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_8_S" unique_id=1696688167]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_gkwhm")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_5_8_S" unique_id=1667832696]
+shape = SubResource("BoxShape3D_b1nak")
+
+[node name="FixedEdge_0_5_N" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=585120703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.6899999, 1.2950001)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_5_N" unique_id=930363627]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_bcirm")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_5_N" unique_id=92903294]
+shape = SubResource("BoxShape3D_ckgvr")
+
+[node name="FixedEdge_0_5_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=455013733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.495001, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_5_E" unique_id=1051467694]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_hj0qw")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_5_E" unique_id=1761461497]
+shape = SubResource("BoxShape3D_dy7gx")
+
+[node name="FixedEdge_0_5_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=546831172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.705, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_5_W" unique_id=855115263]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_twgin")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_5_W" unique_id=1980335083]
+shape = SubResource("BoxShape3D_fw6gk")
+
+[node name="FixedEdge_0_6_E" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=851679288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.495001, 1.6899999, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_6_E" unique_id=1894845716]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_blbdf")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_6_E" unique_id=485720109]
+shape = SubResource("BoxShape3D_04m5p")
+
+[node name="FixedEdge_0_6_S" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=53595626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.6899999, 5.905)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_6_S" unique_id=1984089422]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_xmw5q")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_6_S" unique_id=1347727012]
+shape = SubResource("BoxShape3D_v6oqb")
+
+[node name="FixedEdge_0_6_W" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls" unique_id=1797000491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.705, 1.6899999, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_6_W" unique_id=860944488]
+material_override = SubResource("ShaderMaterial_clfj6")
+mesh = SubResource("BoxMesh_4d128")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EdgeWalls/FixedEdge_0_6_W" unique_id=874184836]
+shape = SubResource("BoxShape3D_1s17j")
+
+[node name="HB" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=361000931]
+
+[node name="HB_3_3_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=601976179]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -0.09, -2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_3_3_Floor" unique_id=266889856]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_xwcm5")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_3_3_Floor" unique_id=1034636620]
+shape = SubResource("BoxShape3D_p5ni3")
+
+[node name="HB_4_3_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=1132269008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, -2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_4_3_Floor" unique_id=1837479800]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_ak2qk")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_4_3_Floor" unique_id=558249450]
+shape = SubResource("BoxShape3D_dx4hy")
+
+[node name="HB_5_3_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=738732418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, -2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_5_3_Floor" unique_id=2025212671]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_5rop2")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_5_3_Floor" unique_id=1572922838]
+shape = SubResource("BoxShape3D_eebmn")
+
+[node name="HB_3_4_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=1840461785]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_3_4_Floor" unique_id=1348349433]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_xy2d0")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_3_4_Floor" unique_id=121730122]
+shape = SubResource("BoxShape3D_xxbsn")
+
+[node name="HB_4_4_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=17196135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_4_4_Floor" unique_id=509643624]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_pwnne")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_4_4_Floor" unique_id=2069647919]
+shape = SubResource("BoxShape3D_t2cgl")
+
+[node name="HB_5_4_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=326641993]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_5_4_Floor" unique_id=387180050]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_v1foc")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_5_4_Floor" unique_id=157985180]
+shape = SubResource("BoxShape3D_5snd8")
+
+[node name="HB_3_5_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=319975146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -0.09, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_3_5_Floor" unique_id=837343077]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_h1nd0")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_3_5_Floor" unique_id=1368774037]
+shape = SubResource("BoxShape3D_rpcel")
+
+[node name="HB_4_5_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=536736264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_4_5_Floor" unique_id=1326537036]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_m7ri2")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_4_5_Floor" unique_id=600006759]
+shape = SubResource("BoxShape3D_exs7g")
+
+[node name="HB_5_5_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/HB" unique_id=1809519644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_5_5_Floor" unique_id=1445969174]
+material_override = SubResource("StandardMaterial3D_hru8l")
+mesh = SubResource("BoxMesh_8ymd1")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/HB/HB_5_5_Floor" unique_id=1263276056]
+shape = SubResource("BoxShape3D_ka5w1")
+
+[node name="EXIT" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=168283298]
+
+[node name="EXIT_0_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EXIT" unique_id=1859160001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, -0.09, -9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EXIT/EXIT_0_0_Floor" unique_id=1342230714]
+material_override = SubResource("StandardMaterial3D_ob5t1")
+mesh = SubResource("BoxMesh_0uq3e")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EXIT/EXIT_0_0_Floor" unique_id=1685100459]
+shape = SubResource("BoxShape3D_r0hqr")
+
+[node name="EXIT_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EXIT" unique_id=1125321873]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, -0.09, -9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EXIT/EXIT_1_0_Floor" unique_id=1776787493]
+material_override = SubResource("StandardMaterial3D_ob5t1")
+mesh = SubResource("BoxMesh_rc27q")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EXIT/EXIT_1_0_Floor" unique_id=914143946]
+shape = SubResource("BoxShape3D_nv2ks")
+
+[node name="EXIT_0_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EXIT" unique_id=1446844176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, -0.09, -7.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EXIT/EXIT_0_1_Floor" unique_id=909996386]
+material_override = SubResource("StandardMaterial3D_ob5t1")
+mesh = SubResource("BoxMesh_0d7rw")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EXIT/EXIT_0_1_Floor" unique_id=257000767]
+shape = SubResource("BoxShape3D_ep0s6")
+
+[node name="EastArchive" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=31563116]
+
+[node name="EastArchive_8_4_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EastArchive" unique_id=1868799078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EastArchive/EastArchive_8_4_Floor" unique_id=470546111]
+material_override = SubResource("StandardMaterial3D_0e7oa")
+mesh = SubResource("BoxMesh_fu3dl")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EastArchive/EastArchive_8_4_Floor" unique_id=1734985111]
+shape = SubResource("BoxShape3D_3y6o2")
+
+[node name="EastArchive_8_5_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/EastArchive" unique_id=1086410543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, -0.09, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/EastArchive/EastArchive_8_5_Floor" unique_id=1726224706]
+material_override = SubResource("StandardMaterial3D_0e7oa")
+mesh = SubResource("BoxMesh_5xn2a")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/EastArchive/EastArchive_8_5_Floor" unique_id=1759296154]
+shape = SubResource("BoxShape3D_ckuea")
+
+[node name="SouthVault" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=2003759091]
+
+[node name="SouthVault_4_8_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/SouthVault" unique_id=1656337551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/SouthVault/SouthVault_4_8_Floor" unique_id=1623369813]
+material_override = SubResource("StandardMaterial3D_0e7oa")
+mesh = SubResource("BoxMesh_5b8dd")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/SouthVault/SouthVault_4_8_Floor" unique_id=1245718612]
+shape = SubResource("BoxShape3D_vrdlm")
+
+[node name="SouthVault_5_8_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/SouthVault" unique_id=913278620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 9.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/SouthVault/SouthVault_5_8_Floor" unique_id=649260279]
+material_override = SubResource("StandardMaterial3D_0e7oa")
+mesh = SubResource("BoxMesh_mskel")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/SouthVault/SouthVault_5_8_Floor" unique_id=2059244705]
+shape = SubResource("BoxShape3D_j5au0")
+
+[node name="WestWorkshop" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=1819232453]
+
+[node name="WestWorkshop_0_5_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/WestWorkshop" unique_id=12089109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, -0.09, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/WestWorkshop/WestWorkshop_0_5_Floor" unique_id=944356775]
+material_override = SubResource("StandardMaterial3D_0e7oa")
+mesh = SubResource("BoxMesh_5lrvh")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/WestWorkshop/WestWorkshop_0_5_Floor" unique_id=24199177]
+shape = SubResource("BoxShape3D_by4x1")
+
+[node name="WestWorkshop_0_6_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/WestWorkshop" unique_id=1999545620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, -0.09, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/WestWorkshop/WestWorkshop_0_6_Floor" unique_id=1079516162]
+material_override = SubResource("StandardMaterial3D_0e7oa")
+mesh = SubResource("BoxMesh_wbkxq")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/WestWorkshop/WestWorkshop_0_6_Floor" unique_id=934103765]
+shape = SubResource("BoxShape3D_en5ju")
+
+[node name="Obstacles" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=1619807227]
+
+[node name="Obs_2_2" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles" unique_id=1184222818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.81, -4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_2_2" unique_id=1906941107]
+material_override = SubResource("StandardMaterial3D_kyvg5")
+mesh = SubResource("BoxMesh_g268f")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_2_2" unique_id=984593109]
+shape = SubResource("BoxShape3D_amho8")
+
+[node name="Obs_6_2" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles" unique_id=1152398289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.81, -4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_6_2" unique_id=1197502159]
+material_override = SubResource("StandardMaterial3D_kyvg5")
+mesh = SubResource("BoxMesh_b30e6")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_6_2" unique_id=1568029757]
+shape = SubResource("BoxShape3D_mmgg5")
+
+[node name="Obs_2_6" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles" unique_id=439400843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 1.81, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_2_6" unique_id=864771512]
+material_override = SubResource("StandardMaterial3D_kyvg5")
+mesh = SubResource("BoxMesh_vfmm0")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_2_6" unique_id=1474480454]
+shape = SubResource("BoxShape3D_3kqsb")
+
+[node name="Obs_6_6" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles" unique_id=1979695289]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.81, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_6_6" unique_id=659197900]
+material_override = SubResource("StandardMaterial3D_kyvg5")
+mesh = SubResource("BoxMesh_iv6xh")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/Obstacles/Obs_6_6" unique_id=1291560579]
+shape = SubResource("BoxShape3D_d0r7j")
+
+[node name="PuzzleConsole" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=1819868987]
+
+[node name="TableBase" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/PuzzleConsole" unique_id=738723518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.53499997, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/PuzzleConsole/TableBase" unique_id=2061161425]
+material_override = SubResource("ShaderMaterial_0pp4q")
+mesh = SubResource("BoxMesh_pl4mf")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/PuzzleConsole/TableBase" unique_id=2071506543]
+shape = SubResource("BoxShape3D_i6ohd")
+
+[node name="TableScreen" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/PuzzleConsole" unique_id=1298197831]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
+material_override = SubResource("StandardMaterial3D_0d1hm")
+mesh = SubResource("BoxMesh_8d7sj")
+metadata/whitebox_preserve = true
+
+[node name="Interactable" type="Node3D" parent="RoomPuzzleBoard/FixedRooms/PuzzleConsole" unique_id=435405652]
+script = ExtResource("4_qpb3x")
+interactable_id = "puzzle_console"
+title_zh = "中心地形拼图台"
+title_en = "Center Terrain Puzzle Console"
+verb_zh = "调整地形拼图"
+verb_en = "Edit Terrain Board"
+action_id = "toggle_board_mode"
+anchor_offset = Vector3(0, 0.9, 0)
+dist_selected = 1.5
+dist_activatable = 1.6
+dist_potential = 2.8
+
+[node name="ExitBeacon" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=1733621735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 1.21, -9.6)
+material_override = SubResource("StandardMaterial3D_jkag4")
+mesh = SubResource("BoxMesh_842ja")
+metadata/whitebox_preserve = true
+
+[node name="BlueprintPickup_East" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=411452767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, 2.4)
+
+[node name="Pedestal" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_East" unique_id=377583957]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_East/Pedestal" unique_id=1283475882]
+material_override = SubResource("StandardMaterial3D_td8uw")
+mesh = SubResource("BoxMesh_vgwut")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_East/Pedestal" unique_id=1108859149]
+shape = SubResource("BoxShape3D_tcsne")
+
+[node name="BlueprintGlow" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_East" unique_id=1970996745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+material_override = SubResource("StandardMaterial3D_p7g4h")
+mesh = SubResource("BoxMesh_jtlv4")
+metadata/whitebox_preserve = true
+
+[node name="Interactable" type="Node3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_East" unique_id=1217019219]
+script = ExtResource("4_qpb3x")
+interactable_id = "discover_east"
+title_zh = "东档案室拼图蓝图 (L画廊 + Z天桥)"
+title_en = "East Archive Blueprint (L + Z)"
+verb_zh = "拾取地形拼图蓝图"
+verb_en = "Collect Terrain Blueprint"
+action_id = "discover_east"
+anchor_offset = Vector3(0, 1.1, 0)
+dist_selected = 1.5
+dist_activatable = 1.8
+dist_potential = 1.5
+
+[node name="BlueprintPickup_South" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=2067425010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, 9.6)
+
+[node name="Pedestal" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_South" unique_id=61881824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_South/Pedestal" unique_id=1020720024]
+material_override = SubResource("StandardMaterial3D_td8uw")
+mesh = SubResource("BoxMesh_o02bu")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_South/Pedestal" unique_id=1113576096]
+shape = SubResource("BoxShape3D_ud7qx")
+
+[node name="BlueprintGlow" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_South" unique_id=1519705243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+material_override = SubResource("StandardMaterial3D_d435h")
+mesh = SubResource("BoxMesh_0kvg2")
+metadata/whitebox_preserve = true
+
+[node name="Interactable" type="Node3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_South" unique_id=179736386]
+script = ExtResource("4_qpb3x")
+interactable_id = "discover_south"
+title_zh = "南库房复合蓝图 (6格复合庭院)"
+title_en = "South Vault Blueprint (Comp_Court)"
+verb_zh = "拾取地形拼图蓝图"
+verb_en = "Collect Terrain Blueprint"
+action_id = "discover_south"
+anchor_offset = Vector3(0, 1.1, 0)
+dist_selected = 1.5
+dist_activatable = 1.8
+dist_potential = 1.5
+
+[node name="BlueprintPickup_West" type="Node3D" parent="RoomPuzzleBoard/FixedRooms" unique_id=285043517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 0, 4.8)
+
+[node name="Pedestal" type="StaticBody3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_West" unique_id=21667154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_West/Pedestal" unique_id=1281953294]
+material_override = SubResource("StandardMaterial3D_td8uw")
+mesh = SubResource("BoxMesh_4emdw")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_West/Pedestal" unique_id=1605099978]
+shape = SubResource("BoxShape3D_lkfqg")
+
+[node name="BlueprintGlow" type="MeshInstance3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_West" unique_id=754222921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0)
+material_override = SubResource("StandardMaterial3D_5l14o")
+mesh = SubResource("BoxMesh_wt8xd")
+metadata/whitebox_preserve = true
+
+[node name="Interactable" type="Node3D" parent="RoomPuzzleBoard/FixedRooms/BlueprintPickup_West" unique_id=952861637]
+script = ExtResource("4_qpb3x")
+interactable_id = "discover_west"
+title_zh = "西工坊复合蓝图 (6格复合十字)"
+title_en = "West Workshop Blueprint (Comp_Cross)"
+verb_zh = "拾取地形拼图蓝图"
+verb_en = "Collect Terrain Blueprint"
+action_id = "discover_west"
+anchor_offset = Vector3(0, 1.1, 0)
+dist_selected = 1.5
+dist_activatable = 1.8
+dist_potential = 1.5
+
+[node name="Pieces" type="Node3D" parent="RoomPuzzleBoard" unique_id=943140841]
+
+[node name="Piece_T_Hall" type="Node3D" parent="RoomPuzzleBoard/Pieces" unique_id=2094378654]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 7.2, 0, -2.4)
+script = ExtResource("5_ij4uk")
+piece_id = "T_Hall"
+display_name = "三岔大厅 T"
+structure_type = "junction"
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(1, 1)])
+placed = true
+grid_pos = Vector2i(7, 3)
+grid_rot = 90
+
+[node name="Geometry" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall" unique_id=1901293851]
+
+[node name="C_0_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry" unique_id=1593045001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_0_0_Floor" unique_id=1009388569]
+material_override = SubResource("StandardMaterial3D_0a5by")
+mesh = SubResource("BoxMesh_213t4")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_0_0_Floor" unique_id=1493793863]
+shape = SubResource("BoxShape3D_16vqh")
+
+[node name="C_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry" unique_id=1855890034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_1_0_Floor" unique_id=565550405]
+material_override = SubResource("StandardMaterial3D_0a5by")
+mesh = SubResource("BoxMesh_mfvr8")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_1_0_Floor" unique_id=365862969]
+shape = SubResource("BoxShape3D_63rwr")
+
+[node name="CenterPillar" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry" unique_id=1138466193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.67, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/CenterPillar" unique_id=1108741314]
+material_override = SubResource("StandardMaterial3D_td8uw")
+mesh = SubResource("BoxMesh_6n0uk")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/CenterPillar" unique_id=427756307]
+shape = SubResource("BoxShape3D_ursy1")
+
+[node name="C_2_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry" unique_id=1150409925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_2_0_Floor" unique_id=31082001]
+material_override = SubResource("StandardMaterial3D_0a5by")
+mesh = SubResource("BoxMesh_ilplx")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_2_0_Floor" unique_id=784756967]
+shape = SubResource("BoxShape3D_l352m")
+
+[node name="C_1_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry" unique_id=1468438219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_1_1_Floor" unique_id=1494851272]
+material_override = SubResource("StandardMaterial3D_0a5by")
+mesh = SubResource("BoxMesh_vu03w")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/Geometry/C_1_1_Floor" unique_id=1589107875]
+shape = SubResource("BoxShape3D_vhabp")
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall" unique_id=1901821640]
+
+[node name="Edge_0_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=1017366902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, -1.105)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_0_0_N" unique_id=64969916]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_wecd3")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_0_0_N" unique_id=1059869751]
+shape = SubResource("BoxShape3D_q7thx")
+
+[node name="Edge_0_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=636627517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 1.105)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_0_0_S" unique_id=1022090341]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_l6awi")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_0_0_S" unique_id=1350675898]
+shape = SubResource("BoxShape3D_q62gx")
+
+[node name="Edge_0_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=101547281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_0_0_W" unique_id=231922975]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_ckhcf")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_0_0_W" unique_id=1222560088]
+shape = SubResource("BoxShape3D_yndve")
+
+[node name="Edge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=1080745281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -1.105)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_0_N" unique_id=1854092084]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_58dsk")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_0_N" unique_id=1340897731]
+shape = SubResource("BoxShape3D_h81eq")
+disabled = true
+
+[node name="Edge_2_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=1359654743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, -1.105)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_2_0_N" unique_id=1052709417]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_iaweb")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_2_0_N" unique_id=1577272022]
+shape = SubResource("BoxShape3D_4l0qe")
+disabled = true
+
+[node name="Edge_2_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=754894521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_2_0_E" unique_id=974511968]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_k0c4r")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_2_0_E" unique_id=1054665147]
+shape = SubResource("BoxShape3D_5hbfs")
+
+[node name="Edge_2_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=2063873768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 1.105)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_2_0_S" unique_id=2074065341]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_0h14n")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_2_0_S" unique_id=1358387389]
+shape = SubResource("BoxShape3D_8n2iv")
+
+[node name="Edge_1_1_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=507419521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_1_E" unique_id=629569178]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_ha0pa")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_1_E" unique_id=1360585661]
+shape = SubResource("BoxShape3D_bcmrp")
+
+[node name="Edge_1_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=1309941615]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 3.505)
+visible = false
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_1_S" unique_id=2001133294]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_lwd65")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_1_S" unique_id=1834474809]
+shape = SubResource("BoxShape3D_p7ghf")
+disabled = true
+
+[node name="Edge_1_1_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls" unique_id=26487261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2950001, 1.6899999, 2.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_1_W" unique_id=1691592791]
+material_override = SubResource("StandardMaterial3D_vcq6s")
+mesh = SubResource("BoxMesh_o2wm7")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_T_Hall/EdgeWalls/Edge_1_1_W" unique_id=811151594]
+shape = SubResource("BoxShape3D_ionct")
+
+[node name="Piece_I_Corr" type="Node3D" parent="RoomPuzzleBoard/Pieces" unique_id=866543201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -40, 0)
+visible = false
+script = ExtResource("5_ij4uk")
+piece_id = "I_Corr"
+display_name = "拱顶长廊 I"
+piece_color = Color(0.1764706, 0.83137256, 0.7490196, 1)
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)])
+grid_pos = Vector2i(3, 6)
+
+[node name="Geometry" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr" unique_id=596306953]
+
+[node name="C_0_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry" unique_id=1491120668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry/C_0_0_Floor" unique_id=1381793578]
+material_override = SubResource("StandardMaterial3D_vt486")
+mesh = SubResource("BoxMesh_wdta8")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry/C_0_0_Floor" unique_id=574564482]
+shape = SubResource("BoxShape3D_0d80f")
+disabled = true
+
+[node name="ArchRib_0_0" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry" unique_id=365103720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1999998, 0)
+material_override = SubResource("StandardMaterial3D_v26s5")
+mesh = SubResource("BoxMesh_gl78x")
+metadata/whitebox_preserve = true
+
+[node name="C_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry" unique_id=858002505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry/C_1_0_Floor" unique_id=574807380]
+material_override = SubResource("StandardMaterial3D_vt486")
+mesh = SubResource("BoxMesh_vl1uj")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry/C_1_0_Floor" unique_id=137759734]
+shape = SubResource("BoxShape3D_gvfht")
+disabled = true
+
+[node name="ArchRib_1_0" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry" unique_id=2030825065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.1999998, 0)
+material_override = SubResource("StandardMaterial3D_v26s5")
+mesh = SubResource("BoxMesh_lm402")
+metadata/whitebox_preserve = true
+
+[node name="C_2_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry" unique_id=32291479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry/C_2_0_Floor" unique_id=1114917088]
+material_override = SubResource("StandardMaterial3D_vt486")
+mesh = SubResource("BoxMesh_v0o8e")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry/C_2_0_Floor" unique_id=867700539]
+shape = SubResource("BoxShape3D_ihpf0")
+disabled = true
+
+[node name="ArchRib_2_0" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/Geometry" unique_id=1204045999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 3.1999998, 0)
+material_override = SubResource("StandardMaterial3D_v26s5")
+mesh = SubResource("BoxMesh_6doke")
+metadata/whitebox_preserve = true
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr" unique_id=1632938963]
+
+[node name="Edge_0_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=1393078518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_0_0_N" unique_id=992979547]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_8fnfl")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_0_0_N" unique_id=1555699311]
+shape = SubResource("BoxShape3D_2fkpq")
+disabled = true
+
+[node name="Edge_0_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=1590431797]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_0_0_S" unique_id=1327868343]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_xpwyl")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_0_0_S" unique_id=1326622289]
+shape = SubResource("BoxShape3D_hlcrf")
+disabled = true
+
+[node name="Edge_0_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=829220424]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_0_0_W" unique_id=146975575]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_qdpp4")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_0_0_W" unique_id=614430272]
+shape = SubResource("BoxShape3D_8agd5")
+disabled = true
+
+[node name="Edge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=966792275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_1_0_N" unique_id=30754649]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_vaih1")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_1_0_N" unique_id=2029420245]
+shape = SubResource("BoxShape3D_thxjg")
+disabled = true
+
+[node name="Edge_1_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=76317609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_1_0_S" unique_id=338990431]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_pls64")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_1_0_S" unique_id=267910471]
+shape = SubResource("BoxShape3D_86cwu")
+disabled = true
+
+[node name="Edge_2_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=1257347107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_2_0_N" unique_id=131552484]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_gkjm3")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_2_0_N" unique_id=2029732495]
+shape = SubResource("BoxShape3D_sbuf6")
+disabled = true
+
+[node name="Edge_2_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=68204942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_2_0_E" unique_id=1452398575]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_bntfs")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_2_0_E" unique_id=537379155]
+shape = SubResource("BoxShape3D_yekc5")
+disabled = true
+
+[node name="Edge_2_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls" unique_id=930312842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_2_0_S" unique_id=739856699]
+material_override = SubResource("StandardMaterial3D_glfta")
+mesh = SubResource("BoxMesh_int6f")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_I_Corr/EdgeWalls/Edge_2_0_S" unique_id=57374524]
+shape = SubResource("BoxShape3D_fddpm")
+disabled = true
+
+[node name="Piece_L_Gal" type="Node3D" parent="RoomPuzzleBoard/Pieces" unique_id=1895143049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -40, 0)
+visible = false
+script = ExtResource("5_ij4uk")
+piece_id = "L_Gal"
+display_name = "拐角画廊 L"
+structure_type = "gallery"
+piece_color = Color(0.9607843, 0.61960787, 0.043137256, 1)
+unlocked_at_start = false
+discovery_room = "EastArchive"
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(2, 1)])
+grid_pos = Vector2i(1, 7)
+
+[node name="Geometry" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal" unique_id=1940467837]
+
+[node name="C_0_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=1075234539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_0_0_Floor" unique_id=992057378]
+material_override = SubResource("StandardMaterial3D_t5mah")
+mesh = SubResource("BoxMesh_5m53d")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_0_0_Floor" unique_id=1958145780]
+shape = SubResource("BoxShape3D_vcbs3")
+disabled = true
+
+[node name="Plinth_0_0" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=1637390373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_0_0" unique_id=1274741076]
+material_override = SubResource("ShaderMaterial_0pp4q")
+mesh = SubResource("BoxMesh_4g5nh")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_0_0" unique_id=2111673357]
+shape = SubResource("BoxShape3D_spwwr")
+disabled = true
+
+[node name="C_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=988755845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_1_0_Floor" unique_id=537220260]
+material_override = SubResource("StandardMaterial3D_t5mah")
+mesh = SubResource("BoxMesh_54nbp")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_1_0_Floor" unique_id=52626555]
+shape = SubResource("BoxShape3D_gm0uc")
+disabled = true
+
+[node name="Plinth_1_0" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=1578070252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.28, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_1_0" unique_id=1187251919]
+material_override = SubResource("ShaderMaterial_0pp4q")
+mesh = SubResource("BoxMesh_m3h83")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_1_0" unique_id=1131828404]
+shape = SubResource("BoxShape3D_0cdhg")
+disabled = true
+
+[node name="C_2_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=520800847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_2_0_Floor" unique_id=1660966333]
+material_override = SubResource("StandardMaterial3D_t5mah")
+mesh = SubResource("BoxMesh_lx2f7")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_2_0_Floor" unique_id=1666704548]
+shape = SubResource("BoxShape3D_7n1rj")
+disabled = true
+
+[node name="Plinth_2_0" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=1290548654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.28, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_2_0" unique_id=1042052123]
+material_override = SubResource("ShaderMaterial_0pp4q")
+mesh = SubResource("BoxMesh_cw2v1")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_2_0" unique_id=111248769]
+shape = SubResource("BoxShape3D_ok1yd")
+disabled = true
+
+[node name="C_2_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=1248358864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_2_1_Floor" unique_id=1777556967]
+material_override = SubResource("StandardMaterial3D_t5mah")
+mesh = SubResource("BoxMesh_lmgsr")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/C_2_1_Floor" unique_id=748273757]
+shape = SubResource("BoxShape3D_oqtlc")
+disabled = true
+
+[node name="Plinth_2_1" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry" unique_id=1588605213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.28, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_2_1" unique_id=576380156]
+material_override = SubResource("ShaderMaterial_0pp4q")
+mesh = SubResource("BoxMesh_2ia4o")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/Geometry/Plinth_2_1" unique_id=86321117]
+shape = SubResource("BoxShape3D_jgcd5")
+disabled = true
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal" unique_id=1001895119]
+
+[node name="Edge_0_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=369579082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_0_0_N" unique_id=2123079703]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_clnpu")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_0_0_N" unique_id=1652019793]
+shape = SubResource("BoxShape3D_eeeyw")
+disabled = true
+
+[node name="Edge_0_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=2128168774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_0_0_S" unique_id=1782023065]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_vns14")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_0_0_S" unique_id=858897112]
+shape = SubResource("BoxShape3D_34rx2")
+disabled = true
+
+[node name="Edge_0_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=567148308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_0_0_W" unique_id=587477634]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_7362n")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_0_0_W" unique_id=827845531]
+shape = SubResource("BoxShape3D_f7fq0")
+disabled = true
+
+[node name="Edge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=922910544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_1_0_N" unique_id=743988068]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_vufob")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_1_0_N" unique_id=1569695058]
+shape = SubResource("BoxShape3D_xdocs")
+disabled = true
+
+[node name="Edge_1_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=337204364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_1_0_S" unique_id=1715229244]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_yi0fb")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_1_0_S" unique_id=338942522]
+shape = SubResource("BoxShape3D_v5qqg")
+disabled = true
+
+[node name="Edge_2_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=2020901040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_0_N" unique_id=1739808169]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_sbipt")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_0_N" unique_id=589468313]
+shape = SubResource("BoxShape3D_ont6h")
+disabled = true
+
+[node name="Edge_2_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=1253843230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_0_E" unique_id=1660576919]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_ru76x")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_0_E" unique_id=1461484285]
+shape = SubResource("BoxShape3D_l5kib")
+disabled = true
+
+[node name="Edge_2_1_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=797412253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_1_E" unique_id=936793539]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_aentb")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_1_E" unique_id=431189731]
+shape = SubResource("BoxShape3D_ct67k")
+disabled = true
+
+[node name="Edge_2_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=1785939884]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_1_S" unique_id=1232326712]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_oevcj")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_1_S" unique_id=1137527005]
+shape = SubResource("BoxShape3D_qfmd4")
+disabled = true
+
+[node name="Edge_2_1_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls" unique_id=801323059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6950002, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_1_W" unique_id=382297585]
+material_override = SubResource("StandardMaterial3D_u4d2g")
+mesh = SubResource("BoxMesh_21tc0")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_L_Gal/EdgeWalls/Edge_2_1_W" unique_id=1517318608]
+shape = SubResource("BoxShape3D_mk2do")
+disabled = true
+
+[node name="Piece_Z_Bridge" type="Node3D" parent="RoomPuzzleBoard/Pieces" unique_id=1858953368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, -40, 0)
+visible = false
+script = ExtResource("5_ij4uk")
+piece_id = "Z_Bridge"
+display_name = "错位天桥 Z"
+structure_type = "bridge"
+piece_color = Color(0.9843137, 0.44313726, 0.52156866, 1)
+unlocked_at_start = false
+discovery_room = "EastArchive"
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(2, 1)])
+grid_pos = Vector2i(2, 4)
+grid_rot = 90
+
+[node name="Geometry" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge" unique_id=1082518561]
+
+[node name="C_0_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=674329608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_0_0_Floor" unique_id=668973526]
+material_override = SubResource("StandardMaterial3D_ir736")
+mesh = SubResource("BoxMesh_2uxy6")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_0_0_Floor" unique_id=2140626568]
+shape = SubResource("BoxShape3D_2wgkv")
+disabled = true
+
+[node name="BridgeDeck_0_0" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=1529588493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = SubResource("StandardMaterial3D_grsxy")
+mesh = SubResource("BoxMesh_2lsbs")
+metadata/whitebox_preserve = true
+
+[node name="C_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=1873954584]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_1_0_Floor" unique_id=163965506]
+material_override = SubResource("StandardMaterial3D_ir736")
+mesh = SubResource("BoxMesh_8adi7")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_1_0_Floor" unique_id=509015417]
+shape = SubResource("BoxShape3D_pntg6")
+disabled = true
+
+[node name="BridgeDeck_1_0" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=160591807]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.04, 0)
+material_override = SubResource("StandardMaterial3D_grsxy")
+mesh = SubResource("BoxMesh_84cnx")
+metadata/whitebox_preserve = true
+
+[node name="C_1_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=572668616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_1_1_Floor" unique_id=227335661]
+material_override = SubResource("StandardMaterial3D_ir736")
+mesh = SubResource("BoxMesh_7hmbq")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_1_1_Floor" unique_id=1496169867]
+shape = SubResource("BoxShape3D_oxbgw")
+disabled = true
+
+[node name="BridgeDeck_1_1" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=1984150556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.04, 2.4)
+material_override = SubResource("StandardMaterial3D_grsxy")
+mesh = SubResource("BoxMesh_heqx0")
+metadata/whitebox_preserve = true
+
+[node name="C_2_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=1931810515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_2_1_Floor" unique_id=2079801677]
+material_override = SubResource("StandardMaterial3D_ir736")
+mesh = SubResource("BoxMesh_chq8g")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry/C_2_1_Floor" unique_id=247975084]
+shape = SubResource("BoxShape3D_tesjj")
+disabled = true
+
+[node name="BridgeDeck_2_1" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/Geometry" unique_id=1873390440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.04, 2.4)
+material_override = SubResource("StandardMaterial3D_grsxy")
+mesh = SubResource("BoxMesh_51g7x")
+metadata/whitebox_preserve = true
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge" unique_id=1712648135]
+
+[node name="Edge_0_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=398545778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_0_0_N" unique_id=1471965403]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_k5him")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_0_0_N" unique_id=130172355]
+shape = SubResource("BoxShape3D_ujipt")
+disabled = true
+
+[node name="Edge_0_0_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=188259951]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_0_0_S" unique_id=1387075934]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_m3rcm")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_0_0_S" unique_id=86320139]
+shape = SubResource("BoxShape3D_p22mp")
+disabled = true
+
+[node name="Edge_0_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=294861714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_0_0_W" unique_id=379271259]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_jh242")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_0_0_W" unique_id=1886202865]
+shape = SubResource("BoxShape3D_8atfc")
+disabled = true
+
+[node name="Edge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=1623283882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_0_N" unique_id=1280006343]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_0rwvf")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_0_N" unique_id=1878473261]
+shape = SubResource("BoxShape3D_27pel")
+disabled = true
+
+[node name="Edge_1_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=996692623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_0_E" unique_id=468597789]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_iqpwv")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_0_E" unique_id=620499181]
+shape = SubResource("BoxShape3D_4jypr")
+disabled = true
+
+[node name="Edge_1_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=757076802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_1_S" unique_id=1666886575]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_70eli")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_1_S" unique_id=950657226]
+shape = SubResource("BoxShape3D_notht")
+disabled = true
+
+[node name="Edge_1_1_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=531043171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2950001, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_1_W" unique_id=540838737]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_luvtp")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_1_1_W" unique_id=1561864608]
+shape = SubResource("BoxShape3D_0qk5g")
+disabled = true
+
+[node name="Edge_2_1_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=672362053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 1.2950001)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_2_1_N" unique_id=598448163]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_ylxtl")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_2_1_N" unique_id=222724371]
+shape = SubResource("BoxShape3D_u0s64")
+disabled = true
+
+[node name="Edge_2_1_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=2024534534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_2_1_E" unique_id=966055249]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_5itao")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_2_1_E" unique_id=1066990637]
+shape = SubResource("BoxShape3D_v7f0y")
+disabled = true
+
+[node name="Edge_2_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls" unique_id=134338272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_2_1_S" unique_id=175714323]
+material_override = SubResource("StandardMaterial3D_ak5j1")
+mesh = SubResource("BoxMesh_eu3j4")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Z_Bridge/EdgeWalls/Edge_2_1_S" unique_id=1849369241]
+shape = SubResource("BoxShape3D_x4gf2")
+disabled = true
+
+[node name="Piece_Comp_Court" type="Node3D" parent="RoomPuzzleBoard/Pieces" unique_id=95967497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, -40, 0)
+visible = false
+script = ExtResource("5_ij4uk")
+piece_id = "Comp_Court"
+display_name = "复合庭院廊"
+structure_type = "compound"
+piece_color = Color(0.654902, 0.54509807, 0.98039216, 1)
+unlocked_at_start = false
+discovery_room = "SouthVault"
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1)])
+grid_pos = Vector2i(0, 4)
+grid_rot = 270
+
+[node name="Geometry" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court" unique_id=1297648352]
+
+[node name="C_0_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=72699093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_0_0_Floor" unique_id=288357040]
+material_override = SubResource("StandardMaterial3D_1dyl7")
+mesh = SubResource("BoxMesh_b7nnk")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_0_0_Floor" unique_id=1396304364]
+shape = SubResource("BoxShape3D_3o4kr")
+disabled = true
+
+[node name="CourtyardBasin" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=1621779207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.37, 1.2)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/CourtyardBasin" unique_id=1447632305]
+material_override = SubResource("StandardMaterial3D_td8uw")
+mesh = SubResource("BoxMesh_xwj7h")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/CourtyardBasin" unique_id=508523477]
+shape = SubResource("BoxShape3D_8ohcc")
+disabled = true
+
+[node name="CourtyardBeacon" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=1416750559]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.89, 1.2)
+material_override = SubResource("StandardMaterial3D_qj8tr")
+mesh = SubResource("BoxMesh_ovhgo")
+metadata/whitebox_preserve = true
+
+[node name="C_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=2047181972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_1_0_Floor" unique_id=462366774]
+material_override = SubResource("StandardMaterial3D_1dyl7")
+mesh = SubResource("BoxMesh_bkhme")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_1_0_Floor" unique_id=444195354]
+shape = SubResource("BoxShape3D_gkqh7")
+disabled = true
+
+[node name="C_0_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=609583406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_0_1_Floor" unique_id=1569366690]
+material_override = SubResource("StandardMaterial3D_1dyl7")
+mesh = SubResource("BoxMesh_xxysd")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_0_1_Floor" unique_id=1400345890]
+shape = SubResource("BoxShape3D_oniv2")
+disabled = true
+
+[node name="C_1_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=604603502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_1_1_Floor" unique_id=280485785]
+material_override = SubResource("StandardMaterial3D_1dyl7")
+mesh = SubResource("BoxMesh_l11px")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_1_1_Floor" unique_id=1087443764]
+shape = SubResource("BoxShape3D_jbpq6")
+disabled = true
+
+[node name="C_2_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=1458080762]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_2_1_Floor" unique_id=599550502]
+material_override = SubResource("StandardMaterial3D_1dyl7")
+mesh = SubResource("BoxMesh_odc4m")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_2_1_Floor" unique_id=83008458]
+shape = SubResource("BoxShape3D_hvetj")
+disabled = true
+
+[node name="C_3_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry" unique_id=401256055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_3_1_Floor" unique_id=1782642832]
+material_override = SubResource("StandardMaterial3D_1dyl7")
+mesh = SubResource("BoxMesh_isqvb")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/Geometry/C_3_1_Floor" unique_id=2142444151]
+shape = SubResource("BoxShape3D_wac4m")
+disabled = true
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court" unique_id=1201483053]
+
+[node name="Edge_0_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=417861154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_0_N" unique_id=164710950]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_ove62")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_0_N" unique_id=386249980]
+shape = SubResource("BoxShape3D_sbrww")
+disabled = true
+
+[node name="Edge_0_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1285211919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_0_W" unique_id=1345882778]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_37myy")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_0_W" unique_id=776834865]
+shape = SubResource("BoxShape3D_do104")
+disabled = true
+
+[node name="Edge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=706908949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_1_0_N" unique_id=1596695493]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_s5jf5")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_1_0_N" unique_id=898391230]
+shape = SubResource("BoxShape3D_gsucs")
+disabled = true
+
+[node name="Edge_1_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1049147986]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_1_0_E" unique_id=1044825607]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_1i31r")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_1_0_E" unique_id=1278859229]
+shape = SubResource("BoxShape3D_6jytn")
+disabled = true
+
+[node name="Edge_0_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=418712185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_1_S" unique_id=1913076634]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_81ouv")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_1_S" unique_id=1697646180]
+shape = SubResource("BoxShape3D_8bh3l")
+disabled = true
+
+[node name="Edge_0_1_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=86050902]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_1_W" unique_id=747392672]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_rb415")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_0_1_W" unique_id=1849986036]
+shape = SubResource("BoxShape3D_hpea5")
+disabled = true
+
+[node name="Edge_1_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1585359998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_1_1_S" unique_id=746439921]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_6keih")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_1_1_S" unique_id=1623306813]
+shape = SubResource("BoxShape3D_d25cm")
+disabled = true
+
+[node name="Edge_2_1_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1214424201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 1.2950001)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_2_1_N" unique_id=1349224148]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_gvxmp")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_2_1_N" unique_id=1486291136]
+shape = SubResource("BoxShape3D_6pyca")
+disabled = true
+
+[node name="Edge_2_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1636378820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_2_1_S" unique_id=1625210275]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_05o3b")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_2_1_S" unique_id=682790442]
+shape = SubResource("BoxShape3D_bwslh")
+disabled = true
+
+[node name="Edge_3_1_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1210364627]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.6899999, 1.2950001)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_3_1_N" unique_id=1706944979]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_1unsk")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_3_1_N" unique_id=1533801622]
+shape = SubResource("BoxShape3D_527vl")
+disabled = true
+
+[node name="Edge_3_1_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=1172414343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.305, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_3_1_E" unique_id=1370601013]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_xxrc2")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_3_1_E" unique_id=2106994224]
+shape = SubResource("BoxShape3D_tfch4")
+disabled = true
+
+[node name="Edge_3_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls" unique_id=2117032905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_3_1_S" unique_id=829293378]
+material_override = SubResource("StandardMaterial3D_bm655")
+mesh = SubResource("BoxMesh_5nthl")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Court/EdgeWalls/Edge_3_1_S" unique_id=1688109332]
+shape = SubResource("BoxShape3D_1cybx")
+disabled = true
+
+[node name="Piece_Comp_Cross" type="Node3D" parent="RoomPuzzleBoard/Pieces" unique_id=704878326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, -40, 0)
+visible = false
+script = ExtResource("5_ij4uk")
+piece_id = "Comp_Cross"
+display_name = "复合十字廊"
+structure_type = "compound"
+piece_color = Color(0.95686275, 0.44705883, 0.7137255, 1)
+unlocked_at_start = false
+discovery_room = "WestWorkshop"
+cells = Array[Vector2i]([Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)])
+grid_pos = Vector2i(2, 0)
+
+[node name="Geometry" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross" unique_id=22345405]
+
+[node name="C_1_0_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=224941548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_1_0_Floor" unique_id=1357480503]
+material_override = SubResource("StandardMaterial3D_oxu3e")
+mesh = SubResource("BoxMesh_jgqaq")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_1_0_Floor" unique_id=1584414209]
+shape = SubResource("BoxShape3D_58c8e")
+disabled = true
+
+[node name="C_0_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=1344052276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_0_1_Floor" unique_id=671862426]
+material_override = SubResource("StandardMaterial3D_oxu3e")
+mesh = SubResource("BoxMesh_l4h2s")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_0_1_Floor" unique_id=671456203]
+shape = SubResource("BoxShape3D_gjtnx")
+disabled = true
+
+[node name="C_1_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=205108295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_1_1_Floor" unique_id=342203588]
+material_override = SubResource("StandardMaterial3D_oxu3e")
+mesh = SubResource("BoxMesh_oqetu")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_1_1_Floor" unique_id=2030531318]
+shape = SubResource("BoxShape3D_vs6ts")
+disabled = true
+
+[node name="CrossVaultBase" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=1159667707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.42999998, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/CrossVaultBase" unique_id=591703818]
+material_override = SubResource("StandardMaterial3D_td8uw")
+mesh = SubResource("BoxMesh_wndqn")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/CrossVaultBase" unique_id=752484185]
+shape = SubResource("BoxShape3D_o71c1")
+disabled = true
+
+[node name="CrossVaultCrown" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=1933309263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.17, 2.4)
+material_override = SubResource("StandardMaterial3D_7csr5")
+mesh = SubResource("BoxMesh_xrnar")
+metadata/whitebox_preserve = true
+
+[node name="C_2_1_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=915710712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_2_1_Floor" unique_id=1421861979]
+material_override = SubResource("StandardMaterial3D_oxu3e")
+mesh = SubResource("BoxMesh_vk6ea")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_2_1_Floor" unique_id=1537866546]
+shape = SubResource("BoxShape3D_34pyo")
+disabled = true
+
+[node name="C_1_2_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=651574335]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, -0.09, 4.8)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_1_2_Floor" unique_id=1470480826]
+material_override = SubResource("StandardMaterial3D_oxu3e")
+mesh = SubResource("BoxMesh_7umio")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_1_2_Floor" unique_id=911568035]
+shape = SubResource("BoxShape3D_jsxft")
+disabled = true
+
+[node name="C_2_2_Floor" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry" unique_id=906322053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, -0.09, 4.8)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_2_2_Floor" unique_id=1203626117]
+material_override = SubResource("StandardMaterial3D_oxu3e")
+mesh = SubResource("BoxMesh_cgwqj")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/Geometry/C_2_2_Floor" unique_id=311833439]
+shape = SubResource("BoxShape3D_m5lvx")
+disabled = true
+
+[node name="EdgeWalls" type="Node3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross" unique_id=1253321312]
+
+[node name="Edge_1_0_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=591156607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, -1.105)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_0_N" unique_id=1680086987]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_x46bu")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_0_N" unique_id=2035273515]
+shape = SubResource("BoxShape3D_di8mq")
+disabled = true
+
+[node name="Edge_1_0_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=1532071112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.505, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_0_E" unique_id=203020749]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_4rfn4")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_0_E" unique_id=774437442]
+shape = SubResource("BoxShape3D_nrqrk")
+disabled = true
+
+[node name="Edge_1_0_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=398180766]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2950001, 1.6899999, 0)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_0_W" unique_id=2074064081]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_athuy")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_0_W" unique_id=2101888650]
+shape = SubResource("BoxShape3D_23by1")
+disabled = true
+
+[node name="Edge_0_1_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=2054493232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 1.2950001)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_0_1_N" unique_id=1499818212]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_6og16")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_0_1_N" unique_id=1848592647]
+shape = SubResource("BoxShape3D_qrvd5")
+disabled = true
+
+[node name="Edge_0_1_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=169207001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6899999, 3.505)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_0_1_S" unique_id=293377009]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_4lmg6")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_0_1_S" unique_id=1303500190]
+shape = SubResource("BoxShape3D_sdqco")
+disabled = true
+
+[node name="Edge_0_1_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=1705829704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.105, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_0_1_W" unique_id=1629608110]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_ql6bj")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_0_1_W" unique_id=648700589]
+shape = SubResource("BoxShape3D_lgnee")
+disabled = true
+
+[node name="Edge_2_1_N" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=1611648978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 1.2950001)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_1_N" unique_id=355958354]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_leixs")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_1_N" unique_id=1895372463]
+shape = SubResource("BoxShape3D_kkgqk")
+disabled = true
+
+[node name="Edge_2_1_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=1352864449]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 2.4)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_1_E" unique_id=973218753]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_koqlv")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_1_E" unique_id=1132213268]
+shape = SubResource("BoxShape3D_qebje")
+disabled = true
+
+[node name="Edge_1_2_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=1897948605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.6899999, 5.9049997)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_2_S" unique_id=766315487]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_jtsxl")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_2_S" unique_id=2029943025]
+shape = SubResource("BoxShape3D_yq2mr")
+disabled = true
+
+[node name="Edge_1_2_W" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=1415756460]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2950001, 1.6899999, 4.8)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_2_W" unique_id=157695895]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_x31ab")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_1_2_W" unique_id=355046]
+shape = SubResource("BoxShape3D_kaj3o")
+disabled = true
+
+[node name="Edge_2_2_E" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=977549096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9049997, 1.6899999, 4.8)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_2_E" unique_id=464566044]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_m41eg")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_2_E" unique_id=1605367233]
+shape = SubResource("BoxShape3D_k2pqp")
+disabled = true
+
+[node name="Edge_2_2_S" type="StaticBody3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls" unique_id=94679501]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 1.6899999, 5.9049997)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_2_S" unique_id=672052992]
+material_override = SubResource("StandardMaterial3D_hrr2n")
+mesh = SubResource("BoxMesh_2iulb")
+
+[node name="Col" type="CollisionShape3D" parent="RoomPuzzleBoard/Pieces/Piece_Comp_Cross/EdgeWalls/Edge_2_2_S" unique_id=1208434300]
+shape = SubResource("BoxShape3D_opgmk")
+disabled = true
+
+[node name="Lighting" type="Node3D" parent="." unique_id=1237391236]
+
+[node name="HubLight" type="OmniLight3D" parent="Lighting" unique_id=56650994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+light_color = Color(0.84, 0.92, 1, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 14.0
+
+[node name="ExitLight" type="OmniLight3D" parent="Lighting" unique_id=606883149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.6, 3, -9.6)
+light_color = Color(0.32, 0.96, 0.66, 1)
+light_energy = 1.5
+shadow_enabled = true
+omni_range = 14.0
+
+[node name="CenterFill" type="OmniLight3D" parent="Lighting" unique_id=1807782830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 0)
+light_color = Color(0.76, 0.82, 0.92, 1)
+light_energy = 1.25
+shadow_enabled = true
+omni_range = 28.0
+
+[node name="EnvironmentVolumes" type="Node3D" parent="." unique_id=1117171139]
+
+[node name="EnvVol_Lit" type="Node3D" parent="EnvironmentVolumes" unique_id=1609737535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("6_aqld2")
+priority = 10
+box_size = Vector3(32, 10, 32)
+ambient_light_color = Color(0.58, 0.64, 0.72, 1)
+ambient_light_energy = 0.28
+background_color = Color(0.02, 0.025, 0.035, 1)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=346529469]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 1.4)
+script = ExtResource("7_hsqyq")
+hero_id = "whitebox"

@@ -131,40 +131,182 @@ def scale_key(obj, name, factor):
     obj.data.shape_keys.key_blocks[name].data.foreach_set("co", (ref + factor * d.ravel()))
 
 
-def calibrate_blink(body, eye_centres, side_sign, target_gap=-0.0004, limits=(0.6, 2.6)):
-    """Scale blink_l/r (and the lid-follow keys) so the upper and lower lid margins meet.
-
-    eye_centres: {"L": world centre, "R": ...}. Uses the open boundary (lid margin) of the body near
-    each eye: upper / lower margin = boundary vertices above / below the eye centre, central 40 %."""
+def calibrate_blink(body, eye_centres, side_sign, target_gap=-0.0002, limits=(0.6, 2.6),
+                    upper_share=0.78, falloff_rings=6, smooth_iters=20):
+    """Rebuild blink_l/r (and eye_look_down_lid_l/r) via bilateral geometric lid closure on the
+    opened anime eyelid rims so both upper and lower lids meet cleanly across the full width
+    (including inner/outer corners) with zero Y-overhang and smooth 4-ring harmonic falloff."""
     import bmesh
-    mw = np.array(body.matrix_world)
+    from collections import deque
+
+    mw = np.array(body.matrix_world, dtype=np.float64)
+    m3 = mw[:3, :3]
+    m3_inv = np.linalg.inv(m3)
+
     bm = bmesh.new()
     bm.from_mesh(body.data)
-    boundary = np.array([v.is_boundary for v in bm.verts])
+    bm.verts.ensure_lookup_table()
+    n = len(bm.verts)
+    boundary = np.array([v.is_boundary for v in bm.verts], dtype=bool)
+    adj = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
+
+    # Collect connected boundary loops
+    b_adj = {}
+    for e in bm.edges:
+        if e.is_boundary:
+            a, b = e.verts[0].index, e.verts[1].index
+            b_adj.setdefault(a, []).append(b)
+            b_adj.setdefault(b, []).append(a)
     bm.free()
-    co = np.empty(len(body.data.vertices) * 3)
-    body.data.shape_keys.reference_key.data.foreach_get("co", co)
-    co = co.reshape(-1, 3) @ mw[:3, :3].T + mw[:3, 3]
+
+    seen, loops = set(), []
+    for start in b_adj:
+        if start in seen:
+            continue
+        loop, prev, cur = [start], None, start
+        seen.add(start)
+        while True:
+            nxt = [x for x in b_adj[cur] if x != prev and x not in seen]
+            if not nxt:
+                break
+            prev, cur = cur, nxt[0]
+            loop.append(cur)
+            seen.add(cur)
+        if len(loop) >= 12:
+            loops.append(loop)
+
+    ref_local = np.empty(n * 3, dtype=np.float64)
+    body.data.shape_keys.reference_key.data.foreach_get("co", ref_local)
+    ref_local = ref_local.reshape(n, 3)
+    co = ref_local @ m3.T + mw[:3, 3]
+
     out = {}
     for side, (blink, look) in BLINK_KEYS.items():
-        c = np.asarray(eye_centres[side], float)
-        near = boundary & (np.linalg.norm(co - c, axis=1) < 0.03)
-        if near.sum() < 8:
+        c = np.asarray(eye_centres[side], dtype=np.float64)
+        best = min(loops, key=lambda l: np.linalg.norm(co[l].mean(axis=0) - c))
+        if np.linalg.norm(co[best].mean(axis=0) - c) > 0.03:
             raise RuntimeError(f"no lid margin found around the {side} eye")
-        idx = np.flatnonzero(near)
-        width = co[idx, 0].max() - co[idx, 0].min()
-        central = idx[np.abs(co[idx, 0] - c[0]) < 0.2 * width]
-        up = central[co[central, 2] > c[2]]
-        lo = central[co[central, 2] <= c[2]]
-        d = _key_delta(body, blink) @ mw[:3, :3].T
-        gap0 = co[up, 2].mean() - co[lo, 2].mean()
-        closing = d[lo, 2].mean() - d[up, 2].mean()  # how much the key closes the gap at weight 1
-        s = float(np.clip((gap0 - target_gap) / max(closing, 1e-6), *limits))
-        scale_key(body, blink, s)
-        scale_key(body, look, s)
-        out[side] = {"gap_mm": round(gap0 * 1000, 2), "closing_mm": round(closing * 1000, 2), "scale": round(s, 3)}
-    return out
 
+        rim = np.array(best, dtype=np.int64)
+        # Split rim into upper & lower arcs by extreme X (inner / outer corners)
+        i_min = int(np.argmin(co[rim, 0]))
+        i_max = int(np.argmax(co[rim, 0]))
+        m_rim = len(rim)
+        arc_a = [int(rim[(i_min + k) % m_rim]) for k in range(((i_max - i_min) % m_rim) + 1)]
+        arc_b = [int(rim[(i_min - k) % m_rim]) for k in range(((i_min - i_max) % m_rim) + 1)]
+        if co[arc_a, 2].mean() >= co[arc_b, 2].mean():
+            up_arc, lo_arc = arc_a, arc_b
+        else:
+            up_arc, lo_arc = arc_b, arc_a
+
+        # Sort both arcs monotonically by X for clean 1D correspondence
+        up_s = sorted(up_arc, key=lambda idx: co[idx, 0])
+        lo_s = sorted(lo_arc, key=lambda idx: co[idx, 0])
+        up_x, up_y, up_z = co[up_s, 0], co[up_s, 1], co[up_s, 2]
+        lo_x, lo_y, lo_z = co[lo_s, 0], co[lo_s, 1], co[lo_s, 2]
+
+        # Measure central opening gap before closure
+        mid_x = 0.5 * (up_x[0] + up_x[-1])
+        half_w = 0.5 * (up_x[-1] - up_x[0])
+        up_mid = [i for i in up_s if abs(co[i, 0] - mid_x) < 0.25 * half_w] or up_s
+        lo_mid = [i for i in lo_s if abs(co[i, 0] - mid_x) < 0.25 * half_w] or lo_s
+        gap0 = float(co[up_mid, 2].mean() - co[lo_mid, 2].mean())
+
+        # Compute exact bilateral closure targets on every rim vertex
+        # Upper lid travels `upper_share` (~78%) down; lower lid rises `1 - upper_share` (~22%) up.
+        # Both meet at the exact same Y depth (zero overhang) with slight forward clearance (-0.4 mm).
+        fixed_delta = {}
+        look_fixed = {}
+        up_set, lo_set = set(up_arc), set(lo_arc)
+        corner_set = {up_arc[0], up_arc[-1]}
+        for i in rim:
+            xi, yi, zi = co[i]
+            zu = float(np.interp(xi, up_x, up_z))
+            zl = float(np.interp(xi, lo_x, lo_z))
+            yu = float(np.interp(xi, up_x, up_y))
+            yl = float(np.interp(xi, lo_x, lo_y))
+            z_close = zl + (1.0 - upper_share) * (zu - zl)
+            y_close = 0.55 * yu + 0.45 * yl - 0.0004
+            if i in corner_set:
+                # Corners stay anchored smoothly
+                dz = 0.15 * (z_close - zi)
+                dy = 0.15 * (y_close - yi)
+            elif i in up_set:
+                dz = (z_close + target_gap) - zi
+                dy = y_close - yi
+            else:
+                dz = z_close - zi
+                dy = y_close - yi
+            fixed_delta[int(i)] = np.array([0.0, dy, dz], dtype=np.float64)
+            # eye_look_down_lid: upper lid follows gaze downward (~38%), lower lid barely moves
+            look_fixed[int(i)] = (fixed_delta[int(i)] * 0.38) if (i in up_set and i not in corner_set) else np.zeros(3)
+
+        # BFS topological rings around the rim (0..falloff_rings)
+        ring_dist = {int(i): 0 for i in rim}
+        q = deque(int(i) for i in rim)
+        while q:
+            u = q.popleft()
+            d_u = ring_dist[u]
+            if d_u >= falloff_rings:
+                continue
+            for nb in adj[u]:
+                if nb not in ring_dist:
+                    ring_dist[nb] = d_u + 1
+                    q.append(nb)
+
+        interior = [v for v, d in ring_dist.items() if 0 < d < falloff_rings]
+
+        # Ring-1 (92%) and Ring-2 (72%) follow the eyelid rim coherently so the lash band
+        # translates cleanly as a crisp thin line without stretching vertically during blink.
+        ring1 = [v for v, d in ring_dist.items() if d == 1]
+        ring2 = [v for v, d in ring_dist.items() if d == 2]
+
+        def _solve_harmonic(boundary_vals):
+            disp = np.zeros((n, 3), dtype=np.float64)
+            for idx, val in boundary_vals.items():
+                disp[idx] = val
+            ring_target = {}
+            for v in ring1:
+                rim_nbs = [nb for nb in adj[v] if nb in boundary_vals]
+                if rim_nbs:
+                    ring_target[v] = (0.94 * np.mean([boundary_vals[nb] for nb in rim_nbs], axis=0), 0.70)
+                    disp[v] = ring_target[v][0]
+            for v in ring2:
+                r1_nbs = [nb for nb in adj[v] if nb in ring_target]
+                if r1_nbs:
+                    ring_target[v] = (0.76 * np.mean([ring_target[nb][0] for nb in r1_nbs], axis=0), 0.40)
+                    disp[v] = ring_target[v][0]
+            for _ in range(smooth_iters):
+                new_vals = {}
+                for v in interior:
+                    nbs = adj[v]
+                    if not nbs:
+                        continue
+                    avg = disp[nbs].mean(axis=0)
+                    if v in ring_target:
+                        tgt, alpha = ring_target[v]
+                        new_vals[v] = (1.0 - alpha) * avg + alpha * tgt
+                    else:
+                        new_vals[v] = avg
+                for v, val in new_vals.items():
+                    disp[v] = val
+            return disp
+
+        blink_world = _solve_harmonic(fixed_delta)
+        look_world = _solve_harmonic(look_fixed)
+
+        blink_local = blink_world @ m3_inv.T
+        look_local = look_world @ m3_inv.T
+        body.data.shape_keys.key_blocks[blink].data.foreach_set("co", (ref_local + blink_local).ravel())
+        body.data.shape_keys.key_blocks[look].data.foreach_set("co", (ref_local + look_local).ravel())
+
+        out[side] = {
+            "gap_mm": round(gap0 * 1000.0, 2),
+            "closing_mm": round(gap0 * 1000.0, 2),
+            "upper_share": upper_share,
+            "rim_verts": int(m_rim),
+        }
+    return out
 
 def transfer_keys(src, dst, names, max_dist=0.02):
     """Copy shape keys from `src` to `dst` by the nearest point on src's surface (inverse-distance

@@ -65,7 +65,7 @@ const TIGHT_SHOULDER_X := 0.26
 const TIGHT_ARM := 1.05
 const TIGHT_CLEARANCE := 1.8
 const ARM_PROBE_RADIUS := 0.18
-const ARM_MARGIN := 0.08
+const ARM_MARGIN := 0.16
 const LAMBDA_IN := 22.0
 const LAMBDA_OUT := 5.5
 const DITHER_START := 0.65
@@ -714,17 +714,7 @@ func _physics_process(delta: float) -> void:
 	var wish := Vector3.ZERO
 	sprinting = false
 	_formal_walk = false
-	if controls and state == EXPLORE:
-		var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-		wish = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, yaw)
-		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
-			_exit_controller_action_state()
-		var shift_held := Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("rogue_sprint")
-		if shift_held and not wish.is_zero_approx() and crouching and _action_state != &"sliding" and _can_stand_up():
-			set_crouching(false)
-		_formal_walk = (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
-		sprinting = shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk
-	elif ai_input_active and state == EXPLORE:
+	if ai_input_active and state == EXPLORE:
 		wish = Vector3(ai_move_world.x, 0.0, ai_move_world.z)
 		if wish.length() > 1.0:
 			wish = wish.normalized()
@@ -734,6 +724,16 @@ func _physics_process(delta: float) -> void:
 		sprinting = ai_sprint and not wish.is_zero_approx() and not crouching and not _formal_walk
 		if ai_has_look_yaw:
 			yaw = lerp_angle(yaw, ai_look_yaw, minf(1.0, delta * 3.5))
+	elif controls and state == EXPLORE:
+		var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		wish = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, yaw)
+		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
+			_exit_controller_action_state()
+		var shift_held := Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("rogue_sprint")
+		if shift_held and not wish.is_zero_approx() and crouching and _action_state != &"sliding" and _can_stand_up():
+			set_crouching(false)
+		_formal_walk = (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
+		sprinting = shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk
 	if not wish.is_zero_approx() and _action_state == &"" and _char_anim != null and _char_anim._gesture_clip in [&"interact", &"pickup", &"chest_open"]:
 		_char_anim._gesture_left = 0.0
 		_char_anim._gesture_clip = &""
@@ -1245,7 +1245,23 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	# The shoulder offset itself is swept first so it never pushes the eye into a pillar.
 	var shoulder := pivot + right * side
 	var side_free := _sweep(pivot, shoulder)
+	if side_free < 0.99:
+		side_free = maxf(0.0, side_free - 0.14)
 	shoulder = pivot + (shoulder - pivot) * side_free
+	# In tight corridors when moving, gently align camera yaw with travel heading so it never stares into a side wall.
+	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0:
+		var mv := Vector2(_last_velocity.x, _last_velocity.z)
+		if mv.length() > 0.5:
+			var move_yaw := atan2(-mv.x, -mv.y)
+			yaw = lerp_angle(yaw, move_yaw, clampf(delta * 5.5, 0.0, 1.0))
+			look_basis = Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+			right = Basis(Vector3.UP, yaw).x
+			back = look_basis.z
+			shoulder = pivot + right * side
+			side_free = _sweep(pivot, shoulder)
+			if side_free < 0.99:
+				side_free = maxf(0.0, side_free - 0.14)
+			shoulder = pivot + (shoulder - pivot) * side_free
 	var free := _sweep(shoulder, shoulder + back * want_arm) * want_arm
 	var safe := maxf(free - ARM_MARGIN, 0.05)
 	if delta <= 0.0:
@@ -1511,10 +1527,20 @@ func _update_hand(delta: float) -> void:
 
 
 ## Below 0.65 m of arm the body dithers out (15 % at 0.35 m); 1P states keep only its shadow.
+var _near_hidden := false
+
 func _update_fade() -> void:
 	var a := 1.0
+	var hide_near := false
 	if state == EXPLORE and view == VIEW_SHOULDER:
 		a = lerpf(DITHER_MIN_ALPHA, 1.0, clampf((arm - DITHER_END) / (DITHER_START - DITHER_END), 0.0, 1.0))
+		hide_near = (arm < 0.78) or (_near_hidden and arm < 0.84)
+	if hide_near != _near_hidden:
+		_near_hidden = hide_near
+		var cs := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if hide_near else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		for g in _geoms:
+			if is_instance_valid(g):
+				g.cast_shadow = cs
 	if absf(a - _fade) < 0.002:
 		return
 	_fade = a

@@ -68,35 +68,36 @@ MACRO = {
 DETAILS = {
     # head & jaw
     # User review 2026-12-08: sharper, more pointed chin; a less rounded, more angular face.
-    "head-oval": 0.10, "head-invertedtriangular": 0.50, "head-fat-decr": 0.50,
-    "chin-triangle": 0.45, "chin-width-decr": 0.55,
-    "chin-prominent-incr": 0.08, "chin-height-incr": 0.08, "chin-bones-incr": 0.15,
-    "head-angle-in": 0.10, "forehead-scale-vert-incr": 0.10,
+    "head-oval": 0.30, "head-invertedtriangular": 0.10, "head-fat-decr": 0.0,
+    "chin-triangle": 0.15, "chin-width-decr": 0.20,
+    "chin-prominent-incr": 0.0, "chin-height-incr": 0.0, "chin-bones-incr": 0.0,
+    "head-angle-in": 0.10, "forehead-scale-vert-incr": 0.0,
     # cheeks
-    "l-cheek-bones-incr": 0.40, "r-cheek-bones-incr": 0.40,
-    "l-cheek-volume-decr": 0.50, "r-cheek-volume-decr": 0.50,
-    "l-cheek-inner-decr": 0.30, "r-cheek-inner-decr": 0.30,
-    # nose: straight Greek bridge, small overall (user review 2026-12-08: not too big), narrow tip and wings
-    "nose-greek-incr": 0.45, "nose-scale-horiz-decr": 0.45, "nose-point-width-decr": 0.55,
-    "nose-nostrils-width-decr": 0.80, "nose-volume-decr": 0.35, "nose-scale-vert-decr": 0.12,
-    "nose-scale-depth-decr": 0.10, "nose-flaring-decr": 0.75, "nose-point-up": 0.08,
-    # eyes (anime-leaning almond)
-    "l-eye-scale-incr": 0.62, "r-eye-scale-incr": 0.62,
-    "l-eye-height1-incr": 0.88, "r-eye-height1-incr": 0.88,
-    "l-eye-height2-incr": 0.82, "r-eye-height2-incr": 0.82,
-    "l-eye-height3-incr": 0.55, "r-eye-height3-incr": 0.55,
-    "l-eye-eyefold-up": 0.30, "r-eye-eyefold-up": 0.30,
-    "l-eye-epicanthus-out": 0.30, "r-eye-epicanthus-out": 0.30,
-    "l-eye-corner1-up": 0.15, "r-eye-corner1-up": 0.15,
-    "l-eye-bag-decr": 0.40, "r-eye-bag-decr": 0.40,
-    "eyebrows-trans-down": 0.12, "eyebrows-angle-down": 0.10,
+    "l-cheek-bones-incr": 0.0, "r-cheek-bones-incr": 0.0,
+    "l-cheek-volume-decr": 0.0, "r-cheek-volume-decr": 0.0,
+    "l-cheek-inner-decr": 0.0, "r-cheek-inner-decr": 0.0,
+    # nose: clean straight base before anime_nose.rebuild_anime_nose removes cavities & sculpts downward tip
+    "nose-greek-incr": 0.45, "nose-scale-horiz-decr": 0.50, "nose-point-width-decr": 0.60,
+    "nose-nostrils-width-decr": 0.85, "nose-volume-decr": 0.40, "nose-scale-vert-decr": 0.10,
+    "nose-scale-depth-decr": 0.10, "nose-flaring-decr": 0.85,
+    # eyes (Track 8 C2): cool half-lidded weary intellectual gaze + low brow ridge
+    "l-eye-scale-incr": 0.54, "r-eye-scale-incr": 0.54,
+    "l-eye-height1-incr": 0.22, "r-eye-height1-incr": 0.22,
+    "l-eye-height2-incr": 0.15, "r-eye-height2-incr": 0.15,
+    "l-eye-height3-incr": 0.14, "r-eye-height3-incr": 0.14,
+    "l-eye-eyefold-up": 0.22, "r-eye-eyefold-up": 0.22,
+    "l-eye-epicanthus-out": 0.32, "r-eye-epicanthus-out": 0.32,
+    "l-eye-corner1-up": 0.22, "r-eye-corner1-up": 0.22,
+    "l-eye-bag-decr": 0.35, "r-eye-bag-decr": 0.35,
+    "eyebrows-trans-down": 0.35, "eyebrows-angle-down": 0.20,
     # mouth: smaller, thinner lips
-    "mouth-scale-horiz-decr": 0.15, "mouth-upperlip-volume-decr": 0.25,
-    "mouth-lowerlip-volume-decr": 0.15, "mouth-cupidsbow-incr": 0.20,
+    "mouth-scale-horiz-decr": 0.25, "mouth-upperlip-volume-decr": 0.95,
+    "mouth-lowerlip-volume-decr": 0.90, "mouth-upperlip-height-decr": 0.85,
+    "mouth-lowerlip-height-decr": 0.85, "mouth-cupidsbow-incr": 0.0,
     # ears, neck
-    "l-ear-scale-decr": 0.12, "r-ear-scale-decr": 0.12,
-    "l-ear-flap-decr": 0.25, "r-ear-flap-decr": 0.25,
-    "measure-neck-height-incr": 0.30, "neck-scale-horiz-decr": 0.15, "neck-scale-depth-decr": 0.10,
+    "l-ear-scale-decr": 0.36, "r-ear-scale-decr": 0.36,
+    "l-ear-flap-decr": 0.65, "r-ear-flap-decr": 0.65,
+    "measure-neck-height-incr": 0.45, "neck-scale-horiz-decr": 0.65, "neck-scale-depth-decr": 0.45,
     # torso & limbs
     "torso-vshape-incr": 0.22, "measure-waist-circ-decr": 0.22,
     "hip-scale-horiz-decr": 0.24, "measure-upperarm-circ-decr": 0.16,
@@ -119,7 +120,7 @@ ANIME_FACE = {"strength": 1.0}
 # Facet sculpt (mpfb_detective/sculpt.py) on the nose only (bridge, side walls, tip and base planes):
 # the jaw and cheeks are the anime face fit's (cheek / jaw facets carved the cheeks into a pyramid).
 # The keys are part of the shape the proportion solver measures.
-FACETS = {"strength": 0.35, "regions": ("nose",)}
+FACETS = {"strength": 0.55, "regions": ("nose",)}
 
 
 def facet_spec():
@@ -503,6 +504,8 @@ def review_sheet(prefix, out_name, modes=("grey", "wire", "toon"), views=("front
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mpfb_detective import anime_eyes as E  # noqa: E402
 from mpfb_detective import anime_face as AF  # noqa: E402
+from mpfb_detective import anime_mouth as AM  # noqa: E402
+from mpfb_detective import anime_nose as AN  # noqa: E402
 from mpfb_detective import headgear as H  # noqa: E402
 from mpfb_detective import expressions as X  # noqa: E402
 from mpfb_detective import ink as I  # noqa: E402
@@ -521,7 +524,6 @@ ASSETS = {
     "suit": ("clothes/male_elegantsuit01/male_elegantsuit01.mhclo", "Clothes"),
     "casual": ("clothes/male_casualsuit03/male_casualsuit03.mhclo", "Clothes"),
     "shoes": ("clothes/shoes03/shoes03.mhclo", "Clothes"),
-    "eyes": ("eyes/high-poly/high-poly.mhclo", "Eyes"),  # placement reference only; replaced by anime eyes
     "brows": ("eyebrows/eyebrow010/eyebrow010.mhclo", "Eyebrows"),
 }
 SKIN_SOURCE = "skins/young_caucasian_male/young_lightskinned_male_diffuse.png"
@@ -550,19 +552,40 @@ SPEC = {
     "trouser_cut_z": 0.17, "shaft_from_z": 0.07, "shaft_top_z": 0.25,
     "lace_radius": 0.0013, "lace_from_z": 0.095, "lace_step": 0.024, "lace_half_gap": 0.017,
 }
-GLASSES = {"wire": 0.0011, "rim_radius": 0.0215, "vertex_distance": 0.013, "rim_out": 0.0015, "rim_up": 0.001,
-           "clearance": 0.003, "ear_lift": 0.004, "temple_clearance": 0.004}
+GLASSES = {
+    "wire": 0.00105,
+    "rim_radius": 0.0260,   # Track 7 C1: classic Japanese Boston/Wellington narrowed half-width
+    "aspect": 1.22,         # balanced 1.22:1 Boston/Wellington optical ratio
+    "vertex_distance": 0.0125,
+    "rim_out": 0.0006,
+    "rim_up": -0.0020,      # centered cleanly over iris with brows resting above upper rim
+    "clearance": 0.0032,
+    "ear_lift": 0.0035,
+    "temple_clearance": 0.0038,
+}
 INK = dict(I.DEFAULT_SPEC)  # zoned ink edge weights on the skin (mpfb_detective/ink.py)
-EYES = dict(E.DEFAULT_SPEC)  # anime eye rebuild on the MPFB eyelid opening (anime_eyes.py)
+NOSE = dict(AN.DEFAULT_SPEC)  # anime nose surgery + cavity removal (anime_nose.py)
+MOUTH = dict(AM.DEFAULT_SPEC)  # anime mouth & perioral sculpting (anime_mouth.py)
+EYES = {  # Track 8 C2: half-lidded cool weary gaze, sleek elongated outer corner
+    **E.DEFAULT_SPEC,
+    "iris_raise": 0.16,
+    "iris_h_ratio": 0.72,
+    "iris_w_ratio": 0.35,
+    "lash_width": 0.0031,
+    "wing_angle": 10.0,
+    "wing_length": 0.0058,
+    "crease_offset": 0.0030,
+}
 # Layered toon normals for the face. A lower ellipsoid share keeps the jaw and cheek planes
 # (user review 2026-12-08: the face read too round with face_mix 0.85).
-TOON = {**E.TOON_DEFAULT, "face_mix": 0.5, "face_detail": 0.9}
+TOON = {**E.TOON_DEFAULT, "face_mix": 0.98, "face_detail": 0.04, "facet_keep": 0.22}
 COLORS = {  # sRGB 0-255, sampled from the reference sheets
     "coat": (44, 46, 52), "coat_cuff": (36, 38, 43), "coat_button": (24, 24, 26),
     "vest_front": (92, 78, 66), "vest_back": (70, 60, 52), "vest_button": (40, 30, 24),
     "shirt": (228, 223, 210), "trousers": (26, 26, 30),
     "boot_leather": (78, 52, 38), "boot_lace": (30, 24, 20),
     "skin": (246, 226, 218), "brow": (22, 22, 26), "lash": (14, 14, 18), "glasses": (58, 56, 54),
+    "hair": (36, 34, 38),
     "iris_top": (50, 46, 46), "iris_mid": (88, 80, 76), "iris_bot": (128, 118, 110),
     "sclera": (246, 244, 240), "sclera_shadow": (196, 198, 214), "highlight": (255, 255, 255),
     "crease": (140, 96, 90),
@@ -759,13 +782,15 @@ def flat(name, rgb, roughness, double_sided=False, metallic=0.0):
     return mat
 
 
-def head_landmarks(body, m, eyes):
+def head_landmarks(body, m, joints, eye_frames=None):
     co = np.array([tuple(body.matrix_world @ v.co) for v in body.data.vertices])
     head = co[co[:, 2] > m["chin"]]
     lm = {"chin": m["chin"], "top": m["top"],
           "head_center": (0.0, float(0.5 * (head[:, 1].min() + head[:, 1].max())), m["chin"] + 0.55 * (m["top"] - m["chin"]))}
     for side in ("L", "R"):
-        lm[f"eye_{side}"] = H.iris_frame(eyes[side])
+        jc = tuple(float(v) for v in joints[f"eye_{side.lower()}"])
+        pole = tuple(float(v) for v in eye_frames[side]["c"]) if (eye_frames and side in eye_frames) else (jc[0], jc[1] - 0.011, jc[2])
+        lm[f"eye_{side}"] = {"pole": pole, "eyeball_center": jc}
     eye_z = 0.5 * (lm["eye_L"]["pole"][2] + lm["eye_R"]["pole"][2])
     pole_y = 0.5 * (lm["eye_L"]["pole"][1] + lm["eye_R"]["pole"][1])
     for side, sgn in (("L", 1), ("R", -1)):
@@ -912,21 +937,31 @@ def build_full(export=True, renders=True, save_blend=True):
     delete_vertices(body, hidden)
     print("BODY_VERTS_HIDDEN", int(hidden.sum()))
 
-    # Head parts. The MPFB eyeballs only locate the eyes; the anime eyes are rebuilt on the eyelid opening.
-    mpfb_eyes = H.split_eyes(assets["eyes"])
-    lm = head_landmarks(body, m, mpfb_eyes)
+    # Anime nose surgery + redundant cavity pruning (nostril tubes & deep throat bag removed,
+    # downward-protruding anime tip sculpted while preserving all 19 FACS shape keys).
+    eye_z_joint = 0.5 * (float(joints["eye_l"][2]) + float(joints["eye_r"][2]))
+    nose_report = AN.rebuild_anime_nose(body, eye_z=eye_z_joint, chin_z=m["chin"], spec=NOSE)
+    print("ANIME_NOSE", json.dumps(nose_report))
+    mouth_report = AM.sculpt_anime_mouth(body, chin_z=m["chin"], subnasale_z=nose_report["nose"]["subnasale_z"], spec=MOUTH)
+    print("ANIME_MOUTH", json.dumps(mouth_report))
+
+    # Head parts: fast local-BVH socket opening & concentric spherical anime eyes directly from
+    # MPFB's built-in joint-l/r-eye centres (zero dependency on external high-poly.mhclo eyeballs).
+    bone_centers = {"L": tuple(float(v) for v in joints["eye_l"]), "R": tuple(float(v) for v in joints["eye_r"])}
+    print("SOCKET_FACES_REMOVED", E.open_sockets(body, bone_centers))
+    eyes, lashes, eye_frames = E.build(body, rig, bone_centers, m["chin"], EYES, bone_centers=bone_centers)
+    lm = head_landmarks(body, m, joints, eye_frames=eye_frames)
     print("LANDMARKS", json.dumps({k: v if not isinstance(v, dict) else v["pole"] for k, v in lm.items()}))
-    print("SOCKET_FACES_REMOVED", E.open_sockets(body, mpfb_eyes.values()))
-    for obj in mpfb_eyes.values():
-        bpy.data.objects.remove(obj, do_unlink=True)
-    eyes, lashes, eye_frames = E.build(body, rig, {s: lm[f"eye_{s}"]["pole"] for s in ("L", "R")}, lm["chin"], EYES)
     print("EYE_OPENING", json.dumps({s: {"width": round(f["width"], 4), "height": round(f["height"], 4)}
                                      for s, f in eye_frames.items()}))
-    brows = assets["brows"]
-    drop_modifiers(brows)
-    H.solidify_card(brows, PACK / "eyebrows/eyebrow010/eyebrow010.png", blur_px=4, threshold=0.2)
-    M.push_outside(brows, [body], 0.0006, max_push=0.004, smooth=1)
-    brows.name = brows.data.name = "Detective_Brows"
+    if (PACK / "eyebrows/eyebrow010/eyebrow010.png").exists() and "brows" in assets:
+        brows = assets["brows"]
+        drop_modifiers(brows)
+        H.solidify_card(brows, PACK / "eyebrows/eyebrow010/eyebrow010.png", blur_px=4, threshold=0.2)
+        M.push_outside(brows, [body], 0.0006, max_push=0.004, smooth=1)
+        brows.name = brows.data.name = "Detective_Brows"
+    else:
+        brows = H.build_procedural_brows(body, rig, eye_frames, m["chin"])
     # Blink calibrated on the rebuilt (wider) lid opening; every expression key follows on the
     # lashes / crease and the brows.
     blink = X.calibrate_blink(body, {s: lm[f"eye_{s}"]["pole"] for s in ("L", "R")}, None)
@@ -936,6 +971,7 @@ def build_full(export=True, renders=True, save_blend=True):
     for side, eye in eyes.items():
         print("EYE_BONE_VERTS", side, R.weight_eyes(eye, rig, side))
     glasses = H.build_glasses(body, rig, lm, GLASSES)
+    hair = H.build_hair_blockout(body, rig, lm)
 
     # Facet and lip weights are read before the non-bone groups go (toon normals and ink zones use them).
     # Toon-normal keep and ink boost: nose facets plus the anime face fit's jawline band.
@@ -995,6 +1031,7 @@ def build_full(export=True, renders=True, save_blend=True):
     set_materials(brows, [flat("Detective_Brow", C["brow"], 0.8, True)])
     set_materials(lashes, [flat("Detective_Lash", C["lash"], 0.8, True), flat("Detective_Crease", C["crease"], 0.8)])
     set_materials(glasses, [flat("Detective_Glasses", C["glasses"], 0.3, False, metallic=0.8)])
+    set_materials(hair, [flat("Detective_Hair", C["hair"], 0.65, True)])
     coat_mats = [textured(I.inked("Wardrobe_Coat"), tex / "coat.png", 0.8, True),
                  flat(I.inked("Wardrobe_CoatTrim"), C["coat"], 0.8),
                  flat("Detective_CoatButtons", C["coat_button"], 0.35)]
@@ -1019,7 +1056,7 @@ def build_full(export=True, renders=True, save_blend=True):
 
     # Toon normals: a head ellipsoid sets a clean cel terminator; the face's own relief (nose side,
     # lips, brow ridge) is layered back on top.
-    E.apply_head_toon_normals(body, [], lm["chin"], lm["top"], TOON, facets=facet_w)
+    E.apply_head_toon_normals(body, [hair], lm["chin"], lm["top"], TOON, facets=facet_w)
     # Zoned ink weights on the skin: jawline / chin / nose full, head / neck top / hands base, none at
     # the eyes, lips and covered skin.
     hand_w = np.zeros(len(body.data.vertices))
@@ -1035,7 +1072,7 @@ def build_full(export=True, renders=True, save_blend=True):
                            spec=INK)
     I.write(body, ink_w)
     print("INK", json.dumps({"verts": len(ink_w), "full": int((ink_w > 0.9).sum()), "zero": int((ink_w < 0.01).sum())}))
-    for obj in [body, coat, vest, shirt, trousers, boots, *eyes.values(), brows, lashes, glasses]:
+    for obj in [body, coat, vest, shirt, trousers, boots, *eyes.values(), brows, lashes, glasses, hair]:
         fill_missing_weights(obj, rig)
         M.normalize_weights(obj, rig, 4)
         M.ensure_armature(obj, rig)
@@ -1050,7 +1087,7 @@ def build_full(export=True, renders=True, save_blend=True):
 
     # Static idle (production clips are not migrated yet) + review renders + export.
     pose_idle(rig)
-    parts = [body, *eyes.values(), brows, lashes, glasses, coat, vest, shirt, trousers, boots]
+    parts = [body, *eyes.values(), brows, lashes, glasses, hair, coat, vest, shirt, trousers, boots]
     for obj in parts:
         for p in obj.data.polygons:
             p.use_smooth = True
@@ -1068,7 +1105,7 @@ def build_full(export=True, renders=True, save_blend=True):
     if renders:
         review_renders("full", views=("front", "side", "back", "face", "face34", "faceside"),
                        target_z=lm["head_center"][2] - 0.01)
-        head_parts = [o for o in parts if o == body or any(k in o.name for k in ("Eye", "Brows", "Lashes", "Glasses"))]
+        head_parts = [o for o in parts if o == body or any(k in o.name for k in ("Eye", "Brows", "Lashes", "Glasses", "Hair"))]
         face_review("full_face", head_parts, lm["chin"], lm["top"], face_y(body, lm["chin"]), modes=("look", "wire", "toon"))
         review_sheet("full_face", "full_face_sheet", modes=("look", "wire", "toon"))
     if not export:
@@ -1084,7 +1121,7 @@ def build_full(export=True, renders=True, save_blend=True):
               "expressions_mm": {k: round(v * 1000, 2) for k, v in expressions.items()}, "blink": blink,
               "extra_bones": [*R.EYE_BONES.values(), R.JAW_BONE, *(b for c in hem_chains.values() for b in c)],
               "measurements": m, "final": final, "spec": SPEC,
-              "glasses": GLASSES, "eyes": EYES, "toon": TOON, "colors": COLORS,
+              "nose": {"spec": NOSE, "report": nose_report}, "mouth": {"spec": MOUTH, "report": mouth_report}, "glasses": GLASSES, "eyes": EYES, "toon": TOON, "colors": COLORS,
               "assets": {k: v[0] for k, v in ASSETS.items()}, "skin_source": SKIN_SOURCE,
               "clips": ["idle"], "note": "Static idle only; production clips are not retargeted yet."}
     (ASSET_DIR / f"{HERO_ID}.recipe.json").write_text(json.dumps(recipe, indent=1, default=float), encoding="utf-8")

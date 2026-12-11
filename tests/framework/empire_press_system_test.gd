@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_test_schema_integrity()
 	_test_no_silos_and_internal_schisms()
 	_test_multifaction_fulcrum_press()
+	_test_ideological_currents_and_historical_clashes()
 	_test_newspaper_catalog_and_legacy_compat()
 	_test_cross_queries()
 
@@ -72,6 +73,31 @@ func _test_multifaction_fulcrum_press() -> void:
 
 	var incidents: Dictionary = _EmpireSchema.get_contested_incidents()
 	_assert(incidents.size() == 3, "3 cross-cutting contested incidents defined")
+
+
+func _test_ideological_currents_and_historical_clashes() -> void:
+	var currents: Dictionary = _EmpireSchema.get_ideological_currents()
+	_assert(currents.size() == 5, "All 5 historically grounded ideological currents retained")
+	for cid in currents.keys():
+		var c: Dictionary = currents[cid]
+		var parallels: Array = c.get("historical_parallels", [])
+		var debate: Dictionary = c.get("internal_debate", {})
+		_assert(parallels.size() >= 2, "Current '%s' anchors >=2 real historical parallels" % str(cid))
+		_assert(not str(debate.get("axis", "")).is_empty(), "Current '%s' defines internal_debate" % str(cid))
+
+	var clashes: Dictionary = _EmpireSchema.get_ideological_clashes()
+	_assert(clashes.size() == 3, "3 real-history ideological clashes defined")
+	for clid in clashes.keys():
+		var cl: Dictionary = clashes[clid]
+		_assert((cl.get("currents_involved", []) as Array).size() >= 3, "Clash '%s' involves >=3 ideological currents" % str(clid))
+
+	var np04_currents: PackedStringArray = _EmpireSchema.get_currents_for_press("NP-04")
+	_assert(np04_currents.size() >= 3, "NP-04 hosts >=3 competing ideological currents (got %d)" % np04_currents.size())
+
+	var federalist_issues: PackedStringArray = _NewspaperCatalog.list_issues_by_current("provincial_federalists")
+	_assert(federalist_issues.size() == 3, "list_issues_by_current('provincial_federalists') returns 3 issues")
+	var humanist_issues: PackedStringArray = _NewspaperCatalog.list_issues_by_current("mianren_humanists")
+	_assert(humanist_issues.size() == 3, "list_issues_by_current('mianren_humanists') returns 3 issues")
 
 
 func _test_newspaper_catalog_and_legacy_compat() -> void:

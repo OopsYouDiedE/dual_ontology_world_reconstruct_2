@@ -79,6 +79,15 @@ static func list_issues_by_incident(incident_id: String) -> PackedStringArray:
 	return matches
 
 
+static func list_issues_by_current(current_id: String) -> PackedStringArray:
+	var matches := PackedStringArray()
+	for issue_id in _ORDERED_IDS:
+		var issue := get_issue(issue_id)
+		if issue != null and current_id in issue.ideological_currents:
+			matches.append(issue_id)
+	return matches
+
+
 static func get_press_profile(issue_id: String) -> Dictionary:
 	var issue := get_issue(issue_id)
 	if issue == null or issue.press_code.is_empty():
@@ -262,6 +271,11 @@ static func _build_imperial_times_4812() -> Dictionary:
 			"interior_police_censorship",
 			"academic_medical_cliques",
 		],
+		"ideological_currents": [
+			"gongyang_constitutionalists",
+			"mobian_technocrats",
+			"mianren_humanists",
+		],
 		"censorship_stamps": [
 			"内务警保处·甲字第114号复核准印",
 			"财政公债司·利率表项免检通告",
@@ -360,6 +374,11 @@ static func _build_jianghai_chronicle_2891() -> Dictionary:
 			"cabinet_finance_bureau",
 			"dock_underground_networks",
 		],
+		"ideological_currents": [
+			"provincial_federalists",
+			"mobian_technocrats",
+			"mianren_humanists",
+		],
 		"censorship_stamps": [
 			"沪江商埠巡捕房·商情免检章",
 			"海关税务司·航运舱单对核戳",
@@ -456,6 +475,11 @@ static func _build_lingnan_guardian_4219() -> Dictionary:
 			"metrology_rail_technocrats",
 			"maritime_foreign_consortia",
 			"dock_underground_networks",
+		],
+		"ideological_currents": [
+			"provincial_federalists",
+			"guwen_archivalists",
+			"mianren_humanists",
 		],
 		"censorship_stamps": [
 			"岭南省务院·自治新闻免京检证",
@@ -554,6 +578,11 @@ static func _build_delayed_gazette_094() -> Dictionary:
 			"cabinet_finance_bureau",
 			"provincial_autonomists",
 			"three_guilds_technicians",
+		],
+		"ideological_currents": [
+			"guwen_archivalists",
+			"provincial_federalists",
+			"gongyang_constitutionalists",
 		],
 		"censorship_stamps": [
 			"未送检·内务警保处通缉查禁刊号（密字第44号）",

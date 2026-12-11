@@ -15,6 +15,7 @@ extends Resource
 @export var incident_id: String = ""
 @export var node_ids: PackedStringArray = PackedStringArray()
 @export var stakeholder_factions: PackedStringArray = PackedStringArray()
+@export var ideological_currents: PackedStringArray = PackedStringArray()
 @export var censorship_stamps: PackedStringArray = PackedStringArray()
 @export var fuseji_markers: PackedStringArray = PackedStringArray()
 @export var front_page: Dictionary = {}
@@ -77,6 +78,7 @@ func to_dict() -> Dictionary:
 		"incident_id": incident_id,
 		"node_ids": Array(node_ids),
 		"stakeholder_factions": Array(stakeholder_factions),
+		"ideological_currents": Array(ideological_currents),
 		"censorship_stamps": Array(censorship_stamps),
 		"fuseji_markers": Array(fuseji_markers),
 		"front_page": front_page.duplicate(true),
@@ -110,6 +112,7 @@ static func from_dict(d: Dictionary) -> NewspaperIssueData:
 	issue.incident_id = str(d.get("incident_id", ""))
 	issue.node_ids = _to_packed_string_array(d.get("node_ids", []))
 	issue.stakeholder_factions = _to_packed_string_array(d.get("stakeholder_factions", []))
+	issue.ideological_currents = _to_packed_string_array(d.get("ideological_currents", []))
 	issue.censorship_stamps = _to_packed_string_array(d.get("censorship_stamps", []))
 	issue.fuseji_markers = _to_packed_string_array(d.get("fuseji_markers", []))
 	var raw_front: Variant = d.get("front_page", {})

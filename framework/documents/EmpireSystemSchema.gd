@@ -667,6 +667,166 @@ static func get_contested_incidents() -> Dictionary:
 	}
 
 
+static func get_ideological_currents() -> Dictionary:
+	return {
+		"mobian_technocrats": {
+			"id": "mobian_technocrats",
+			"name": "墨辩格致派（技术官僚与产业合理化思潮）",
+			"historical_parallels": [
+				"1923年民国科玄论战“科学派”（丁文江/实证科学救国）",
+				"1920年代日本革新官僚与理化学研究所（RIKEN）产学研体制",
+				"魏玛德国“产业合理化”（Rationalisierung）与泰勒制科学管理",
+			],
+			"core_doctrine": "主张在大疫造成青壮年丁口缺口后，必须以统一权度、统计核算、标准轨距与工业合理化消除制度摩擦，反对将国家预算与司法标准建立在模糊惯例之上。",
+			"institutional_arenas": ["农商部权度局与统计局", "铁道总局与司氮化工系统", "高等文官乙科（技术官僚）考试委员会"],
+			"aligned_factions": ["metrology_rail_technocrats", "zaibatsu_syndicates", "academic_medical_cliques"],
+			"press_arenas": ["NP-01", "NP-04", "NP-09", "NP-11", "NP-12"],
+			"internal_debate": {
+				"axis": "国家统制计划派 vs 财团/理研市场合理化派",
+				"summary": "中央工部与铁道官僚主张由国家强制划一轨距、回潮率与劳工工时标准；格物院与商埠实业技官则主张以专利授权、行业标准委员会和股份激励实现渐进合理化，反对行政一刀切。",
+			},
+		},
+		"gongyang_constitutionalists": {
+			"id": "gongyang_constitutionalists",
+			"name": "公羊释宪派（国家法人与宪政紧急权法学派）",
+			"historical_parallels": [
+				"明治—大正日本美浓部达吉“国家法人说/机关说”与公法学派",
+				"晚清民国今文经学“托古改制”与梁启超立宪国家主义",
+				"1920年代欧陆公法（魏玛宪法第48条紧急敕令权与责任内阁边界）",
+			],
+			"core_doctrine": "将现代国家法人理论与传统经世公法结合，主张以宪法活解释、责任内阁与紧急敕令权维系统一关税、国债信用与跨省铁道调度，反对各省借自治将中央架空为松散邦联。",
+			"institutional_arenas": ["太政咨议院法制局", "内阁法制院与财政公债司", "帝国大学法学部（公法门）与大理院宪政庭"],
+			"aligned_factions": ["cabinet_finance_bureau", "interior_police_censorship", "academic_medical_cliques"],
+			"press_arenas": ["NP-01", "NP-02", "NP-04", "NP-06", "NP-10"],
+			"internal_debate": {
+				"axis": "责任内阁宪政开明派 vs 枢密紧急敕令强权派",
+				"summary": "帝大公法教授与内阁开明派强调紧急敕令须受议会事后追认与新闻舆论监督；枢密院与警保系统中的强硬派则频繁援引“非常时期”扩大行政裁量与新闻删检权。",
+			},
+		},
+		"guwen_archivalists": {
+			"id": "guwen_archivalists",
+			"name": "古文通志派（实证考据与历史法学程序派）",
+			"historical_parallels": [
+				"清末民初古文经学与“六经皆史”实证史学（章太炎/实证考据传统）",
+				"德国萨维尼（Savigny）历史法学派与习惯法实证主义",
+				"近代行政法院（平政院）与审计院的程序法定主义与档案核销制",
+			],
+			"core_doctrine": "坚持“无征不信、程序法定”，反对以抽象数学模型或宏大释宪话术凌驾既有地契、驿程旧档、行业成约与审计程序，在行政诉讼与预算核销中充当制约行政扩权的制度刹车片。",
+			"institutional_arenas": ["平政院（行政诉讼庭）", "审计院档案核销科", "国史馆与修律馆"],
+			"aligned_factions": ["provincial_autonomists", "academic_medical_cliques", "three_guilds_technicians"],
+			"press_arenas": ["NP-04", "NP-05", "NP-07", "NP-11", "NP-12"],
+			"internal_debate": {
+				"axis": "现代行政法程序宪政派 vs 保守旧档乡例派",
+				"summary": "受过欧陆行政法训练的平政院与审计院学者主张用公开判例和档案核查约束官僚越权；部分旧派馆阁编修与地方遗老则偏向以旧例抵制一切现代商法与劳工改革。",
+			},
+		},
+		"mianren_humanists": {
+			"id": "mianren_humanists",
+			"name": "勉仁教养派（人文教养主义与司法情理裁量派）",
+			"historical_parallels": [
+				"1923年民国科玄论战“玄学/人生观派”（张君劢/梁漱溟现代新儒家）",
+				"大正日本“教养主义”（Kyōyōshugi）与高校人文公共舆论圈",
+				"近代大陆法系司法“情理酌减权”与反纯粹功利主义社会立法思潮",
+			],
+			"core_doctrine": "承认科学与工业的必要，但反对将活人、劳工尊严与刑事量刑彻底简化为工时、热值与效率指标；主张通过文官教养面试、司法情理裁量与报刊副刊公共讨论守住社会伦理底线。",
+			"institutional_arenas": ["帝国大学教养部与新式书院", "大理院民刑合议庭", "各大报自由论坛与文艺副刊"],
+			"aligned_factions": ["academic_medical_cliques", "three_guilds_technicians", "provincial_autonomists"],
+			"press_arenas": ["NP-04", "NP-05", "NP-13", "NP-15", "NP-16"],
+			"internal_debate": {
+				"axis": "学院清流教养派 vs 介入工潮与社会立法改良派",
+				"summary": "书院名宿与象牙塔教授偏重士君子修养与司法个案救济，警惕卷入街头工潮；年轻一代副刊主笔与法曹则主张将人文关怀落实为工厂法、工伤赔付与最低工价立法。",
+			},
+		},
+		"provincial_federalists": {
+			"id": "provincial_federalists",
+			"name": "省宪联治派（联省自治与地方分权宪政思潮）",
+			"historical_parallels": [
+				"1920–1923年民国联省自治运动（《湖南省宪法》、粤宪、浙宪实践）",
+				"德意志帝国/魏玛联邦制下的邦国财政权与地方议会博弈",
+				"近代通商口岸商会自治（上海总商会/广州商团）与内陆乡治运动",
+			],
+			"core_doctrine": "主张以成文省宪与省际协定明确中央与地方事权边界，保卫地方关余留成、省营铁路、港口检疫自主与商事仲裁权，反对中央借统一标准名义向地方转嫁军费与公债赤字。",
+			"institutional_arenas": ["湘粤沪川各省议会与省宪法院", "省际关税与路政协定委员会", "通商口岸总商会与地方商团"],
+			"aligned_factions": ["provincial_autonomists", "zaibatsu_syndicates", "maritime_foreign_consortia", "dock_underground_networks"],
+			"press_arenas": ["NP-05", "NP-06", "NP-07", "NP-08", "NP-17", "NP-18"],
+			"internal_debate": {
+				"axis": "商埠契约自由贸易派（沪/粤/津） vs 内陆乡治保丁保护派（湘/川/晋）",
+				"summary": "沿海商埠自治派推崇现代会计审计、跨省商法与外贸流通，只反中央抽血；内陆乡治派则担忧商埠资本抽干疫后农耕青壮劳力，主张以地方乡约、保甲与过境厘金构筑双层防线。",
+			},
+		},
+	}
+
+
+static func get_ideological_clashes() -> Dictionary:
+	return {
+		"clash_1922_science_vs_humanism_civil_service": {
+			"id": "clash_1922_science_vs_humanism_civil_service",
+			"title": "壬戌科玄论战与高等文官铨叙改制之争",
+			"historical_basis": "对标1923年民国科玄论战与大正日本高等文官考试制度改革——争论不在抽象玄学殿堂，而直接落在文官录用标准、工厂工时定额与大理院量刑准则上。",
+			"currents_involved": ["mobian_technocrats", "mianren_humanists", "guwen_archivalists", "gongyang_constitutionalists"],
+			"nodes": ["node_taiyi_datum_and_pneumatic_hub", "node_hankou_nitrogen_and_spinning"],
+			"press_arenas": ["NP-04", "NP-05", "NP-11", "NP-16"],
+			"institutional_outcome": "内阁在公羊释宪派斡旋下达成典型议会式妥协：乙科技术官僚增考工业统计与流行病核算，甲科行政/司法官保留30%教养策问面试，大理院采纳损失算表但保留法官情理酌减权。",
+		},
+		"clash_1922_emergency_decree_vs_provincial_charter": {
+			"id": "clash_1922_emergency_decree_vs_provincial_charter",
+			"title": "中央紧急敕令、国家法人说与省宪财税边界之争",
+			"historical_basis": "对标明治—大正“机关说”公法辩论、魏玛紧急权争议与1920–1923年湘粤联省自治——各方围绕8.5%棉纱回潮罚则、北江口换轨费与春债担保展开行政诉讼与财政博弈。",
+			"currents_involved": ["gongyang_constitutionalists", "provincial_federalists", "guwen_archivalists", "mobian_technocrats"],
+			"nodes": ["node_hujiang_yarn_exchange", "node_beijiangkou_gauge_quarantine", "node_taiyi_datum_and_pneumatic_hub"],
+			"press_arenas": ["NP-01", "NP-04", "NP-05", "NP-07", "NP-18"],
+			"institutional_outcome": "联省自治派联合古文通志派在平政院提起程序诉讼，援引旧路契与口岸商约冻结部分罚则；中央则借春债展期与干线调度迫使沿海商埠在清算接口上让步，形成动态分肥僵局。",
+		},
+		"clash_1922_rationalization_vs_guild_and_labor": {
+			"id": "clash_1922_rationalization_vs_guild_and_labor",
+			"title": "产业合理化、财阀统制与三行会劳工立法之争",
+			"historical_basis": "对标1920年代东亚与欧洲工业化进程中的泰勒制推行、行会转型与早期工厂法/劳资仲裁博弈——技术标准之争直接转化为车间计件工资、定检停工与报刊舆论撕裂。",
+			"currents_involved": ["mobian_technocrats", "mianren_humanists", "provincial_federalists", "guwen_archivalists"],
+			"nodes": ["node_hankou_nitrogen_and_spinning", "node_hujiang_yarn_exchange", "node_wusong_maritime_airship_port"],
+			"press_arenas": ["NP-05", "NP-09", "NP-12", "NP-17", "NP-18"],
+			"institutional_outcome": "财团与部分技术官僚推进机械定额与无行会雇佣，却触发三行会技师锁机与副刊舆论反弹；省议会与商会不得不介入调停，推动《商埠工厂定检与计件公示暂行条例》草案。",
+		},
+	}
+
+
+static func get_ideological_current(current_id: String) -> Dictionary:
+	return get_ideological_currents().get(current_id, {})
+
+
+static func get_ideological_clash(clash_id: String) -> Dictionary:
+	return get_ideological_clashes().get(clash_id, {})
+
+
+static func get_currents_for_faction(faction_id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var currents := get_ideological_currents()
+	for cid in currents.keys():
+		var aligned: Array = currents[cid].get("aligned_factions", [])
+		if faction_id in aligned:
+			out.append(str(cid))
+	return out
+
+
+static func get_currents_for_press(press_code: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var currents := get_ideological_currents()
+	for cid in currents.keys():
+		var arenas: Array = currents[cid].get("press_arenas", [])
+		if press_code in arenas:
+			out.append(str(cid))
+	return out
+
+
+static func get_clashes_for_current(current_id: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var clashes := get_ideological_clashes()
+	for clid in clashes.keys():
+		var involved: Array = clashes[clid].get("currents_involved", [])
+		if current_id in involved:
+			out.append(str(clid))
+	return out
+
+
 static func get_faction(faction_id: String) -> Dictionary:
 	return get_factions().get(faction_id, {})
 
@@ -803,6 +963,44 @@ static func validate_all() -> Dictionary:
 			if not presses.has(str(pcode)):
 				errors.append("Incident %s unknown press: %s" % [iid, str(pcode)])
 
+	# 5. Every ideological current must have historical parallels, internal debate, >= 2 aligned factions & press arenas.
+	var currents := get_ideological_currents()
+	var clashes := get_ideological_clashes()
+	if currents.size() != 5:
+		errors.append("Expected 5 historically grounded ideological currents, got %d" % currents.size())
+	for cid in currents.keys():
+		var c: Dictionary = currents[cid]
+		if (c.get("historical_parallels", []) as Array).size() < 2:
+			errors.append("Current %s must specify >= 2 real historical_parallels" % cid)
+		var debate: Dictionary = c.get("internal_debate", {})
+		if str(debate.get("axis", "")).strip_edges().is_empty() or str(debate.get("summary", "")).strip_edges().is_empty():
+			errors.append("Current %s missing internal_debate" % cid)
+		if (c.get("aligned_factions", []) as Array).size() < 2:
+			errors.append("Current %s must span >= 2 aligned_factions" % cid)
+		for fid in c.get("aligned_factions", []):
+			if not factions.has(str(fid)):
+				errors.append("Current %s references unknown faction: %s" % [cid, str(fid)])
+		for pcode in c.get("press_arenas", []):
+			if not presses.has(str(pcode)):
+				errors.append("Current %s references unknown press: %s" % [cid, str(pcode)])
+
+	# 6. Every ideological clash must involve >= 3 currents, >= 2 nodes, and >= 3 press arenas.
+	for clid in clashes.keys():
+		var cl: Dictionary = clashes[clid]
+		if str(cl.get("historical_basis", "")).strip_edges().is_empty():
+			errors.append("Clash %s missing historical_basis" % clid)
+		if (cl.get("currents_involved", []) as Array).size() < 3:
+			errors.append("Clash %s must involve >= 3 ideological currents" % clid)
+		for cid in cl.get("currents_involved", []):
+			if not currents.has(str(cid)):
+				errors.append("Clash %s references unknown current: %s" % [clid, str(cid)])
+		for nid in cl.get("nodes", []):
+			if not nodes.has(str(nid)):
+				errors.append("Clash %s references unknown node: %s" % [clid, str(nid)])
+		for pcode in cl.get("press_arenas", []):
+			if not presses.has(str(pcode)):
+				errors.append("Clash %s references unknown press: %s" % [clid, str(pcode)])
+
 	return {
 		"ok": errors.is_empty(),
 		"errors": errors,
@@ -810,4 +1008,6 @@ static func validate_all() -> Dictionary:
 		"node_count": nodes.size(),
 		"press_count": presses.size(),
 		"incident_count": incidents.size(),
+		"ideological_current_count": currents.size(),
+		"ideological_clash_count": clashes.size(),
 	}

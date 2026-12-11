@@ -1,0 +1,62 @@
+[gd_resource type="VisualShaderGroup" format=3]
+
+[sub_resource type="VisualShaderNodeGroupOutput" id="VisualShaderNodeGroupOutput_1"]
+
+[sub_resource type="VisualShaderNodeGroupInput" id="VisualShaderNodeGroupInput_1"]
+
+[sub_resource type="VisualShaderNodeExpression" id="VisualShaderNodeExpression_1"]
+size = Vector2(560.0, 340.0)
+expression = "float ndl = clamp(dot(normalize(normal), normalize(light_dir)), 0.0, 1.0);
+float raw = ndl * attenuation;
+float soft = max(band_softness, 0.005);
+float mid_band = smoothstep(band_threshold * 0.45 - soft, band_threshold * 0.45 + soft, raw);
+float lit_band = smoothstep(band_threshold - soft, band_threshold + soft, raw);
+lit_factor = mix(shadow_floor, 1.0, clamp(mid_band * 0.45 + lit_band * 0.55, 0.0, 1.0));
+vec3 shaded = mix(albedo * shadow_tint, albedo, lit_factor);
+diffuse_out = shaded * light_color * (0.35 + 0.65 * lit_factor);"
+
+[resource]
+resource_name = "SoftToonLight"
+group_name = "SoftToonLight"
+input_port_count = 9
+output_port_count = 2
+input_port_0/name = "normal"
+input_port_0/type = 4
+input_port_1/name = "light_dir"
+input_port_1/type = 4
+input_port_2/name = "light_color"
+input_port_2/type = 4
+input_port_3/name = "attenuation"
+input_port_3/type = 0
+input_port_4/name = "albedo"
+input_port_4/type = 4
+input_port_5/name = "shadow_tint"
+input_port_5/type = 4
+input_port_6/name = "band_threshold"
+input_port_6/type = 0
+input_port_7/name = "band_softness"
+input_port_7/type = 0
+input_port_8/name = "shadow_floor"
+input_port_8/type = 0
+output_port_0/name = "diffuse_out"
+output_port_0/type = 4
+output_port_1/name = "lit_factor"
+output_port_1/type = 0
+nodes/0/node = SubResource("VisualShaderNodeGroupOutput_1")
+nodes/0/position = Vector2(680, 0)
+nodes/1/node = SubResource("VisualShaderNodeGroupInput_1")
+nodes/1/position = Vector2(-420, 0)
+nodes/2/node = SubResource("VisualShaderNodeExpression_1")
+nodes/2/position = Vector2(0, 0)
+nodes/2/size = Vector2(560.0, 340.0)
+nodes/2/input_ports = "0,4,normal;1,4,light_dir;2,4,light_color;3,0,attenuation;4,4,albedo;5,4,shadow_tint;6,0,band_threshold;7,0,band_softness;8,0,shadow_floor;"
+nodes/2/output_ports = "0,4,diffuse_out;1,0,lit_factor;"
+nodes/2/expression = "float ndl = clamp(dot(normalize(normal), normalize(light_dir)), 0.0, 1.0);
+float raw = ndl * attenuation;
+float soft = max(band_softness, 0.005);
+float mid_band = smoothstep(band_threshold * 0.45 - soft, band_threshold * 0.45 + soft, raw);
+float lit_band = smoothstep(band_threshold - soft, band_threshold + soft, raw);
+lit_factor = mix(shadow_floor, 1.0, clamp(mid_band * 0.45 + lit_band * 0.55, 0.0, 1.0));
+vec3 shaded = mix(albedo * shadow_tint, albedo, lit_factor);
+diffuse_out = shaded * light_color * (0.35 + 0.65 * lit_factor);"
+nodes/connections = PackedInt32Array(1, 0, 2, 0, 1, 1, 2, 1, 1, 2, 2, 2, 1, 3, 2, 3, 1, 4, 2, 4, 1, 5, 2, 5, 1, 6, 2, 6, 1, 7, 2, 7, 1, 8, 2, 8, 2, 0, 0, 0, 2, 1, 0, 1)

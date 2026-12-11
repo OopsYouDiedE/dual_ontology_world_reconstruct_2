@@ -319,6 +319,25 @@ static func is_compatibility() -> bool:
 	return get_rendering_method() == "gl_compatibility"
 
 
+## Godot 4.8 Screen-Space Contact Shadows helper for key Directional/Spot/Omni lights.
+static func configure_light_contact_shadows(light: Light3D, allow: bool = true, blur: float = 0.22) -> void:
+	if light == null or not is_forward_plus():
+		return
+	light.shadow_contact_shadows_allow = allow
+	light.shadow_contact_shadows_blur = clampf(blur, 0.0, 1.0)
+
+
+## Godot 4.8 Texture Mip-Level Streaming flush (safe no-op on gl_compatibility).
+## Call right after level transitions or camera teleports to pull high-res mips immediately.
+static func flush_texture_streaming_if_supported() -> void:
+	if not is_forward_plus():
+		return
+	if Engine.has_singleton("TextureStreaming"):
+		var ts := Engine.get_singleton("TextureStreaming")
+		if ts != null and ts.has_method("flush_texture_streaming"):
+			ts.call("flush_texture_streaming")
+
+
 static func configure_environment(env: Environment, mood: String = "default") -> Environment:
 	var target: Environment = env if env != null else Environment.new()
 	var key := mood.strip_edges().to_lower()

@@ -341,12 +341,13 @@ static func _prepare_run_spec_map(source_specs: Array[RoomSpecScript]) -> Dictio
 		if not out.has(fallback.spec_id):
 			out[fallback.spec_id] = RoomSpecScript.from_dict(fallback.to_dict())
 
-	# 1. T_SunkenPump: connect sunken pit (0,-1,0) to W/E arms + allow S walk/water exit on (1,0,0)
+	# 1. T_SunkenPump: connect sunken pit (0,-1,0) to W/E arms + allow S/N walk/water links
 	if out.has(&"T_SunkenPump"):
 		var s: RoomSpecScript = out[&"T_SunkenPump"]
 		_ensure_vertical_link(s, Vector3i(-1, 0, 0), Vector3i(0, -1, 0), "stair")
 		_ensure_vertical_link(s, Vector3i(1, 0, 0), Vector3i(0, -1, 0), "stair")
 		_ensure_port(s, -1, 0, 0, "N", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_WATER, "pass")
+		_ensure_port(s, 0, 1, 0, "S", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_WATER, "pass")
 
 	# 2. I_RelayStair: allow perpendicular walk/power exit on upper landing (0,1,1)E for 9x9 corner turn
 	if out.has(&"I_RelayStair"):
@@ -359,10 +360,13 @@ static func _prepare_run_spec_map(source_specs: Array[RoomSpecScript]) -> Dictio
 		_ensure_port(s, 0, 0, 0, "W", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_LIGHT | RoomSpecScript.PORT_POWER, "prism")
 		_ensure_port(s, 1, -1, 1, "N", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_LIGHT | RoomSpecScript.PORT_POWER, "prism")
 
-	# 4. L_GravityAqueduct: add power relay busbar on N (0,1,-1) and E (2,0,0) (water + power = 2 mechanisms)
+	# 4. L_GravityAqueduct: add power relay busbar on N (0,1,-1) and E (2,0,0) (water + power = 2 mechanisms, no redundant water_source)
 	if out.has(&"L_GravityAqueduct"):
 		var s: RoomSpecScript = out[&"L_GravityAqueduct"]
-		_ensure_port(s, 0, -1, 1, "N", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_WATER | RoomSpecScript.PORT_POWER, "source")
+		for p in s.ports:
+			if str(p.get("net_role", "")) == "source":
+				p["net_role"] = "pass"
+		_ensure_port(s, 0, -1, 1, "N", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_WATER | RoomSpecScript.PORT_POWER, "pass")
 		_ensure_port(s, 2, 0, 0, "E", RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_WATER | RoomSpecScript.PORT_POWER, "sink")
 
 	# 5. Z_ArcSubstation: power must be fed from HB (relay, not independent self-source)
@@ -461,28 +465,26 @@ static func _build_fixed_voxels(
 	var fixed: Dictionary = {}
 
 	# 1. Center HB (3x3 at 3..5, 3..5, level 0) with restricted open doors: (5,0,4)E and (4,0,5)S
+	# HB is power source + water pass-through relay (SouthVault is the sole main water source).
 	for gx in range(3, 6):
 		for gz in range(3, 6):
 			var rc := _rotate_board_cell(Vector2i(gx, gz), board_rot)
 			var ports: Array[Dictionary] = []
 			var pwr_src := false
-			var wat_src := false
 			if gx == 5 and gz == 4:
 				ports.append({
 					"dir": SolverScript.rotate_dir("E", board_rot),
 					"mask": RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_POWER | RoomSpecScript.PORT_WATER,
-					"net_role": "source",
+					"net_role": "pass",
 				})
 				pwr_src = true
-				wat_src = true
 			if gx == 4 and gz == 5:
 				ports.append({
 					"dir": SolverScript.rotate_dir("S", board_rot),
 					"mask": RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_POWER | RoomSpecScript.PORT_WATER,
-					"net_role": "source",
+					"net_role": "pass",
 				})
 				pwr_src = true
-				wat_src = true
 			fixed[SolverScript.vkey(rc.x, 0, rc.y)] = {
 				"region": "HB",
 				"ports": ports,
@@ -490,7 +492,7 @@ static func _build_fixed_voxels(
 				"light_emitters": [],
 				"light_anchors": [],
 				"power_source": pwr_src,
-				"water_source": wat_src,
+				"water_source": false,
 			}
 
 	# 2. Four inner-corner obstacles
@@ -564,22 +566,27 @@ static func _build_fixed_voxels(
 			"light_anchors": [],
 		}
 
-	# 5. SouthVault (level 0 water/power gate): (4,8), (5,8)
-	for pos in [Vector2i(4, 8), Vector2i(5, 8)]:
+	# 5. SouthVault (level 0 sole main water source at (4,8) hydraulic cabinet; (5,8) blueprint wing): (4,8), (5,8)
+	var sv_cells: Array[Vector2i] = [Vector2i(4, 8), Vector2i(5, 8)]
+	for pos in sv_cells:
 		var rs := _rotate_board_cell(pos, board_rot)
+		var is_main_water_cell: bool = (pos == Vector2i(4, 8))
+		var sv_mask := RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_POWER
+		if is_main_water_cell:
+			sv_mask |= RoomSpecScript.PORT_WATER
 		fixed[SolverScript.vkey(rs.x, south_vault_level, rs.y)] = {
 			"region": "SouthVault",
 			"ports": [
 				{
 					"dir": SolverScript.rotate_dir("N", board_rot),
-					"mask": RoomSpecScript.PORT_WALK | RoomSpecScript.PORT_VISUAL | RoomSpecScript.PORT_WATER | RoomSpecScript.PORT_POWER,
-					"net_role": "source",
+					"mask": sv_mask,
+					"net_role": "source" if is_main_water_cell else "pass",
 				},
 			],
 			"vertical_links": [],
 			"light_emitters": [],
 			"light_anchors": [],
-			"water_source": true,
+			"water_source": is_main_water_cell,
 		}
 
 	# 6. WestWorkshop (level 1 skylight gap): (0,4), (0,5), (0,6)

@@ -106,6 +106,9 @@ func is_interaction_active() -> bool:
 ## Unified input routing: Q calls a teammate (Esc / Q cancels choosing a place), then the
 ## interaction UI (E / V / 1-4 / mouse wheel). Returns true when consumed.
 func handle_input(event: InputEvent, allow_interact := true) -> bool:
+	var guard := get_tree().root.get_node_or_null("WindowFocusMouseGuard") if is_inside_tree() else null
+	if guard != null and bool(guard.call("has_modal")):
+		return false
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code := (event as InputEventKey).physical_keycode
 		if code in [KEY_ESCAPE, KEY_Q] and Teammate.cancel_pointing():

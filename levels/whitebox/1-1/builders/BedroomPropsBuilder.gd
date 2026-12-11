@@ -3,7 +3,7 @@ extends RefCounted
 ## Rich whitebox detective bedroom narrative & pickup props builder for
 ## `levels/whitebox/1-1/1-1.tscn`.
 ##
-## Strictly respects existing bedroom geometry (Bed, Nightstand, SafeSuitcase,
+## Strictly respects existing bedroom geometry (Bed, Nightstand,
 ## WestDresser, MainSwitch, DarkZoneProps, VentDroppedGrille), traversal paths,
 ## and the zero-same-normal-coplanar-overlap rule (>= 0.005m face offsets).
 ## All decorative props default to with_collision=false to avoid snagging.
@@ -25,25 +25,19 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 	# 2. Warm-lit Folded Newspaper Pickup on Nightstand corner
 	var newspaper := _build_pickup_newspaper(root, props_grp, helpers)
 
-	# 3. Expandable Backpack Container Pickups (Belt Pouch + Detective Satchel)
-	var belt_pouch := _build_pickup_belt_pouch(root, props_grp, helpers)
-	var detective_bag := _build_pickup_detective_bag(root, props_grp, helpers)
-
-	# 4. Persistent Bedroom Environment Details (Rug, Coat Rack, Water Glass, Table Clock, 2 Paintings)
+	# 3. Persistent Bedroom Environment Details (Rug, Coat Rack, Water Glass, Table Clock, 2 Paintings)
 	_build_bedroom_rug(root, props_grp, helpers)
 	_build_coat_rack(root, props_grp, helpers)
 	_build_bedside_water_glass(root, props_grp, helpers)
 	_build_table_clock(root, props_grp, helpers)
 	_build_wall_paintings(root, props_grp, helpers)
 
-	# 5. Dark-Zone Study Clutter (vanishes automatically on wake with DarkZoneProps)
+	# 4. Dark-Zone Study Clutter (vanishes automatically on wake with DarkZoneProps)
 	var dark_extra_props := _build_dark_extra_props(root, dark_zone_grp, helpers)
 
 	return {
 		"chess_knight": chess_knight,
 		"newspaper": newspaper,
-		"belt_pouch": belt_pouch,
-		"detective_bag": detective_bag,
 		"dark_extra_props": dark_extra_props,
 	}
 
@@ -251,74 +245,7 @@ static func _build_pickup_newspaper(root: Node3D, props_grp: Node3D, helpers: Di
 	return paper
 
 
-# ── 3. Expandable Backpack Container Pickups ──
-
-static func _build_pickup_belt_pouch(root: Node3D, props_grp: Node3D, helpers: Dictionary) -> Node3D:
-	# Placed on exposed East-South corner of WestDresser top (y = 0.85, x in [-2.42, -2.10], z in [-0.52, 0.52]).
-	var pouch := _make_node3d(root, props_grp, "PickupBeltPouch", Vector3(-2.25, 0.850, 0.32))
-
-	var leather_mat := _make_matte_mat(helpers, Color(0.28, 0.17, 0.10), 0.72)
-	var flap_mat := _make_matte_mat(helpers, Color(0.22, 0.13, 0.08), 0.70)
-	var brass_mat := _make_metallic_mat(Color(0.78, 0.60, 0.24), 0.32, 0.62)
-
-	_box(root, helpers, pouch, "Pouch_Body", Vector3(-0.080, 0.000, -0.100), Vector3(0.080, 0.095, 0.100), leather_mat, true)
-	_box(root, helpers, pouch, "Pouch_TopFlap", Vector3(-0.088, 0.095, -0.106), Vector3(0.088, 0.118, 0.106), flap_mat, true)
-	_box(root, helpers, pouch, "Pouch_FrontFlap", Vector3(0.080, 0.045, -0.092), Vector3(0.096, 0.095, 0.092), flap_mat, true)
-	_box(root, helpers, pouch, "Pouch_BrassBuckle", Vector3(0.096, 0.036, -0.025), Vector3(0.108, 0.072, 0.025), brass_mat, true)
-	_box(root, helpers, pouch, "Pouch_BeltLoop", Vector3(-0.102, 0.025, -0.035), Vector3(-0.080, 0.085, 0.035), flap_mat, true)
-
-	_attach_interactable(
-		root,
-		pouch,
-		"pickup_belt_pouch",
-		"侦探挂带",
-		"Detective Strap",
-		"装备侦探挂带 (3件·≤1×3)",
-		"Equip Strap (3x <=1x3)",
-		"pickup_belt_pouch",
-		Vector3(0.0, 0.22, 0.0),
-		Vector3(1.5, 2.2, 3.4)
-	)
-	return pouch
-
-
-static func _build_pickup_detective_bag(root: Node3D, props_grp: Node3D, helpers: Dictionary) -> Node3D:
-	# Placed upright beside SafeSuitcase_Body (x in [-0.48, 0.12], z in [1.48, 1.82]) inside warm bedside light.
-	var bag := _make_node3d(root, props_grp, "PickupDetectiveBag", Vector3(0.25, 0.000, 1.65))
-
-	var leather_mat := _make_matte_mat(helpers, Color(0.32, 0.19, 0.11), 0.68)
-	var flap_mat := _make_matte_mat(helpers, Color(0.24, 0.14, 0.08), 0.72)
-	var brass_mat := _make_metallic_mat(Color(0.80, 0.62, 0.26), 0.30, 0.65)
-
-	_box(root, helpers, bag, "Bag_Body", Vector3(-0.080, 0.000, -0.190), Vector3(0.080, 0.310, 0.190), leather_mat, true)
-	_box(root, helpers, bag, "Bag_FlapTop", Vector3(-0.088, 0.310, -0.196), Vector3(0.088, 0.332, 0.196), flap_mat, true)
-	_box(root, helpers, bag, "Bag_FlapFront", Vector3(0.080, 0.185, -0.182), Vector3(0.094, 0.310, 0.182), flap_mat, true)
-	# Vertical straps & brass clasps on +X side
-	_box(root, helpers, bag, "Bag_Strap_N", Vector3(0.080, 0.045, -0.120), Vector3(0.092, 0.185, -0.085), flap_mat, true)
-	_box(root, helpers, bag, "Bag_Strap_S", Vector3(0.080, 0.045, 0.085), Vector3(0.092, 0.185, 0.120), flap_mat, true)
-	_box(root, helpers, bag, "Bag_Clasp_N", Vector3(0.094, 0.165, -0.116), Vector3(0.106, 0.205, -0.089), brass_mat, true)
-	_box(root, helpers, bag, "Bag_Clasp_S", Vector3(0.094, 0.165, 0.089), Vector3(0.106, 0.205, 0.116), brass_mat, true)
-	# Top carrying handle
-	_box(root, helpers, bag, "Bag_Handle_N", Vector3(-0.020, 0.332, -0.095), Vector3(0.020, 0.380, -0.065), flap_mat, true)
-	_box(root, helpers, bag, "Bag_Handle_S", Vector3(-0.020, 0.332, 0.065), Vector3(0.020, 0.380, 0.095), flap_mat, true)
-	_box(root, helpers, bag, "Bag_Handle_Grip", Vector3(-0.026, 0.380, -0.100), Vector3(0.026, 0.408, 0.100), leather_mat, true)
-
-	_attach_interactable(
-		root,
-		bag,
-		"pickup_satchel",
-		"皮革公文包",
-		"Leather Briefcase",
-		"装备皮革公文包 (3×3)",
-		"Equip Briefcase (3x3)",
-		"pickup_satchel",
-		Vector3(0.0, 0.48, 0.0),
-		Vector3(1.5, 2.2, 3.5)
-	)
-	return bag
-
-
-# ── 4. Persistent Bedroom Environment Details ──
+# ── 3. Persistent Bedroom Environment Details ──
 
 static func _build_bedroom_rug(root: Node3D, props_grp: Node3D, helpers: Dictionary) -> Node3D:
 	# Center woven rug strictly within y in [0.004, 0.014], clear of all floor props.

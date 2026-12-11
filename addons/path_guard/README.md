@@ -15,7 +15,7 @@ Godot 编辑器移动文件时只改 `.tscn/.tres` 依赖和 `.import/.uid`。�
 ## 无头移动
 
 ```powershell
-$G = ".runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe"
+$G = ".runtime/godot/4.8/Godot_v4.8-stable_mono_win64_console.exe"
 # 先预览：列出移动清单、每一行改写和风险警告，不改任何东西
 & $G --headless --path . --script res://addons/path_guard/move.gd -- lib/ui/Lang.gd lib/i18n/ --preview
 # 执行（git mv 保留历史，结束后自动跑 --import 刷新 UID 与类缓存）

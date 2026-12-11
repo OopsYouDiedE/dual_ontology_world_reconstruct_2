@@ -84,7 +84,7 @@ static func _build_t_sunken_pump() -> RoomSpec:
 		},
 		{
 			"lx": 0, "lz": 1, "level": 0, "dir": "S",
-			"mask": RoomSpec.PORT_WALK | RoomSpec.PORT_VISUAL,
+			"mask": RoomSpec.PORT_WALK | RoomSpec.PORT_VISUAL | RoomSpec.PORT_WATER,
 			"net_role": "pass",
 		},
 		{
@@ -210,7 +210,7 @@ static func _build_l_gravity_aqueduct() -> RoomSpec:
 		{
 			"lx": 0, "lz": -1, "level": 1, "dir": "N",
 			"mask": RoomSpec.PORT_WALK | RoomSpec.PORT_VISUAL | RoomSpec.PORT_WATER,
-			"net_role": "source",
+			"net_role": "pass",
 		},
 		{
 			"lx": 0, "lz": 0, "level": 1, "dir": "W",

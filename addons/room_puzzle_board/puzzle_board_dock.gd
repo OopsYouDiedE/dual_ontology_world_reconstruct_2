@@ -334,6 +334,7 @@ class PieceRow extends PanelContainer:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.clip_text = true
 		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		title.resize_font_to_fit = true
 		title.add_theme_font_size_override("font_size", px_fn.call(11))
 		title.add_theme_color_override("font_color", Color.WHITE if p.placed or is_held else Color("cbd5e1"))
 		row1.add_child(title)

@@ -10,6 +10,7 @@ const TITLE_EN := "Black Tar Subsidence & Shelter Cycle"
 const TAGS := ["tar_exclusion", "tar_lights", "tar_surface"]
 const INITIAL_ELAPSED_META := &"initial_tar_elapsed_sec"
 const INITIAL_ELAPSED_METHOD := &"get_initial_tar_elapsed_sec"
+const TAR_VFX_DIRECTOR_SCRIPT := preload("res://gameplay/tar_cycle/TarVfxDirector.gd")
 
 signal phase_changed(phase_name: StringName, progress: float)
 signal tar_mode_selected(mode: TarCycleConfig.TarMode)
@@ -35,6 +36,7 @@ var time_scale: float = 1.0
 var active_mode: TarCycleConfig.TarMode = TarCycleConfig.TarMode.MODE_A_CONTINUOUS
 var current_tar_height: float = -0.08
 var active_reflection: SilverHalideReflection3D
+var vfx_director: Node3D = null
 
 var _exclusions: Array[TarExclusionVolume] = []
 var _sorted_lights: Array[Light3D] = []
@@ -67,7 +69,36 @@ func attach(nodes: Array[Node]) -> void:
 	_ensure_config()
 	discover_scene_nodes()
 	_apply_initial_clock_offset()
+	_attach_vfx_director()
 	apply_state_for_current_time()
+
+
+func _attach_vfx_director() -> void:
+	var target_level: Node = null
+	if host != null and is_instance_valid(host):
+		if host.level != null and is_instance_valid(host.level):
+			target_level = host.level
+		elif host.scope != null and is_instance_valid(host.scope):
+			target_level = host.scope
+	if target_level == null and get_parent() != null and is_instance_valid(get_parent()):
+		target_level = get_parent()
+	if target_level == null and is_inside_tree():
+		target_level = get_tree().current_scene
+	if target_level == null:
+		return
+
+	var mount_parent: Node = host.scope if (host != null and is_instance_valid(host) and host.scope != null and is_instance_valid(host.scope)) else target_level
+	if mount_parent == null or not is_instance_valid(mount_parent):
+		return
+
+	var existing := mount_parent.get_node_or_null("TarVfxDirector") as Node3D
+	if existing != null and is_instance_valid(existing):
+		vfx_director = existing
+	else:
+		vfx_director = TAR_VFX_DIRECTOR_SCRIPT.new() as Node3D
+		vfx_director.name = "TarVfxDirector"
+		mount_parent.add_child(vfx_director)
+	vfx_director.call("setup", self, target_level)
 
 func _roll_mode() -> void:
 	_ensure_config()
@@ -288,6 +319,14 @@ func _update_shaders(p: float) -> void:
 		tar_liquid_material.set_shader_parameter(&"tar_progress", p)
 		tar_liquid_material.set_shader_parameter(&"false_calm", is_calm_pause)
 
+	if vfx_director != null and is_instance_valid(vfx_director):
+		vfx_director.call("sync_visuals", 0.0)
+	else:
+		RenderingServer.global_shader_parameter_set(&"tar_progress", p)
+		RenderingServer.global_shader_parameter_set(&"tar_seep_strength", seep_strength)
+		RenderingServer.global_shader_parameter_set(&"tar_height", current_tar_height)
+		RenderingServer.global_shader_parameter_set(&"tar_false_calm", is_calm_pause)
+
 func _update_particles(p: float) -> void:
 	if droplet_particles == null or not is_instance_valid(droplet_particles):
 		return
@@ -312,6 +351,12 @@ func _push_exclusion_uniforms() -> void:
 		if mat != null:
 			mat.set_shader_parameter(&"exclusion_min", aabb.position)
 			mat.set_shader_parameter(&"exclusion_max", aabb.end)
+	if vfx_director != null and is_instance_valid(vfx_director):
+		vfx_director.call("_refresh_exclusion_bounds")
+		vfx_director.call("sync_visuals", 0.0)
+	else:
+		RenderingServer.global_shader_parameter_set(&"tar_exclusion_min", aabb.position)
+		RenderingServer.global_shader_parameter_set(&"tar_exclusion_max", aabb.end)
 
 func is_point_excluded(world_pos: Vector3) -> bool:
 	for ex in _exclusions:

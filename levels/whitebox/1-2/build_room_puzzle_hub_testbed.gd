@@ -4,7 +4,7 @@ extends SceneTree
 ## - Powered by `RogueRoomGenerator.generate_run(202602, &"level2_fixed")` + `RoomPuzzleBoard3D.use_rogue_solver = true`.
 ## - All 6 polyomino & composite rooms built via `ProceduralRoomBuilder3D.build_piece_geometry(piece, spec)`:
 ##     T_SunkenPump (下沉泵房), I_RelayStair (折步电驿厅), L_GravityAqueduct (高台蓄水廊),
-##     Z_ArcSubstation (弧光变电廊), Comp_SkylightAtrium (采光中庭), Comp_VirtualBridgeHall (虚桥光锚厅).
+##     Z_ArcSubstation (弧光变电廊), Comp_SkylightAtrium (采光中庭), Comp_VirtualBridgeHall (虚空光桥厅).
 ## - Upgraded 1900 liminal fixed landmarks (all `whitebox_preserve = true`, strict zero-coplanarity,
 ##   strictly no pocket watches or lanterns):
 ##     HB (+0.0m), SouthVault (+0.0m), EastArchive (+1.6m), WestWorkshop (+1.6m), EXIT (+3.2m).
@@ -20,6 +20,7 @@ const RoomSpecScript := preload("res://world/structure/rogue/RoomSpec.gd")
 const RogueGenScript := preload("res://world/structure/rogue/RogueRoomGenerator.gd")
 const RoomBuilderScript := preload("res://world/structure/rogue/ProceduralRoomBuilder3D.gd")
 const SolverScript := preload("res://world/structure/rogue/BoardNetworkSolver.gd")
+const SurveyLoopsScript := preload("res://levels/whitebox/1-2/SurveyVerticalLoopsBuilder.gd")
 
 const OUT_PATH := "res://levels/whitebox/1-2/1-2.tscn"
 const LEVEL2_SEED := 202602
@@ -29,6 +30,7 @@ const WALL_H := 3.20
 const WALL_T := 0.14
 const FLOOR_T := 0.18
 const INSET := 0.002
+const PIPE_CEIL_Y := 2.58
 
 var scene: Node3D
 var kit: Kit
@@ -78,17 +80,29 @@ func _make_emissive_mat(albedo: Color, emission: Color, energy: float, rough := 
 	return m
 
 
-func _make_translucent_mat(albedo: Color, emission: Color, energy := 0.65) -> StandardMaterial3D:
+func _make_translucent_mat(albedo: Color, emission: Color, energy := 0.25) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	m.albedo_color = albedo
-	m.roughness = 0.22
+	m.roughness = 0.28
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	if energy > 0.0:
 		m.emission_enabled = true
 		m.emission = emission
 		m.emission_energy_multiplier = energy
 	return m
+
+
+func _soften_skylight_beams(node: Node) -> void:
+	if node == null:
+		return
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.name.contains("SkylightBeam"):
+			mi.material_override = skylight_beam_mat
+	for ch in node.get_children():
+		_soften_skylight_beams(ch)
 
 
 func _mark_preserve(node: Node) -> void:
@@ -280,16 +294,24 @@ func _build_blueprint_pickup(
 	_box_bounds(node, "PedestalBase", Vector3(-0.40, 0.004, -0.40), Vector3(0.40, 0.14, 0.40), cast_iron_mat, true)
 	_box_bounds(node, "PedestalColumn", Vector3(-0.28, 0.144, -0.28), Vector3(0.28, 0.88, 0.28), wall_dado_mat, true)
 	_box_bounds(node, "PedestalCap", Vector3(-0.38, 0.884, -0.38), Vector3(0.38, 0.94, 0.38), brass_mat, true)
-	# Glowing etched copper blueprint plate (hidden completely once picked up)
+	# Brass surveying instrument + rolled blueprint scroll on etched copper plate (hidden completely once picked up)
 	var plate_grp := Node3D.new()
 	plate_grp.name = "BlueprintGlow"
 	_mark_preserve(plate_grp)
 	node.add_child(plate_grp)
 	plate_grp.owner = scene
-	_box_bounds(plate_grp, "CopperPlate", Vector3(-0.30, 0.944, -0.24), Vector3(0.30, 0.99, 0.24), copper_plate_mat, false)
-	_box_bounds(plate_grp, "GlowingEngraving", Vector3(-0.24, 0.994, -0.18), Vector3(0.24, 1.04, 0.18), _make_emissive_mat(col, col, 1.55), false)
-	_box_bounds(plate_grp, "BlueprintCrystal", Vector3(-0.14, 1.08, -0.14), Vector3(0.14, 1.38, 0.14), _make_emissive_mat(col.lightened(0.2), col, 1.85), false)
-	kit.interactable(node, action_id, title_zh, title_en, "拾取蓝图铜版", "Collect Blueprint Plate", action_id, Vector3(0.0, 1.05, 0.0), "Interactable", Vector3(1.8, 2.2, 2.8))
+	var paper_mat := _make_matte_mat(Color(0.88, 0.85, 0.76), 0.78, 0.0)
+	_box_bounds(plate_grp, "CopperPlate", Vector3(-0.30, 0.944, -0.24), Vector3(0.30, 0.985, 0.24), copper_plate_mat, false)
+	_box_bounds(plate_grp, "GlowingEngraving", Vector3(-0.24, 0.988, -0.18), Vector3(0.24, 1.005, 0.18), _make_emissive_mat(col, col, 1.25), false)
+	# Rolled parchment blueprint scroll with brass end caps
+	_cylinder(plate_grp, "BlueprintScrollTube", Vector3(-0.04, 1.055, 0.05), 0.045, 0.44, paper_mat, Vector3(0.0, 12.0, 90.0), 14, false)
+	_cylinder(plate_grp, "ScrollCapL", Vector3(-0.25, 1.055, 0.095), 0.052, 0.04, brass_mat, Vector3(0.0, 12.0, 90.0), 12, false)
+	_cylinder(plate_grp, "ScrollCapR", Vector3(0.17, 1.055, 0.005), 0.052, 0.04, brass_mat, Vector3(0.0, 12.0, 90.0), 12, false)
+	# Brass surveying compass / clinometer instrument beside the scroll
+	_cylinder(plate_grp, "BrassInstrumentBase", Vector3(0.14, 1.035, -0.11), 0.085, 0.06, brass_mat, Vector3.ZERO, 14, false)
+	_cylinder(plate_grp, "BrassInstrumentDial", Vector3(0.14, 1.070, -0.11), 0.068, 0.015, porcelain_mat, Vector3.ZERO, 14, false)
+	_cylinder(plate_grp, "BrassSightTube", Vector3(0.14, 1.135, -0.11), 0.024, 0.22, brass_mat, Vector3(0.0, -25.0, 90.0), 12, false)
+	kit.interactable(node, action_id, title_zh, title_zh, "拾取蓝图铜版", "拾取蓝图铜版", action_id, Vector3(0.0, 1.05, 0.0), "Interactable", Vector3(1.8, 2.2, 2.8))
 
 
 func _build_item_pickup(
@@ -326,7 +348,7 @@ func _build_item_pickup(
 		_box_bounds(item_grp, "WheelRimS", Vector3(-0.24, 0.935, 0.19), Vector3(0.24, 0.995, 0.24), copper_plate_mat, false)
 		_box_bounds(item_grp, "WheelRimW", Vector3(-0.24, 0.935, -0.186), Vector3(-0.19, 0.995, 0.186), copper_plate_mat, false)
 		_box_bounds(item_grp, "WheelRimE", Vector3(0.19, 0.935, -0.186), Vector3(0.24, 0.995, 0.186), copper_plate_mat, false)
-	kit.interactable(node, action_id, title_zh, title_en, prompt_zh, "Pick Up Item", action_id, Vector3(0.0, 0.96, 0.0), "Interactable", Vector3(1.6, 2.0, 2.2))
+	kit.interactable(node, action_id, title_zh, title_zh, prompt_zh, "拾取物品", action_id, Vector3(0.0, 0.96, 0.0), "Interactable", Vector3(1.6, 2.0, 2.2))
 
 
 func _build_hb_architecture(parent: Node, board: BoardScript) -> void:
@@ -345,30 +367,121 @@ func _build_hb_architecture(parent: Node, board: BoardScript) -> void:
 			_box_bounds(arch_grp, "HB_Cap_%s%s" % ["W" if sx < 0 else "E", "N" if sz < 0 else "S"],
 				Vector3(px - 0.16, 2.864, pz - 0.16), Vector3(px + 0.16, 2.96, pz + 0.16), brass_mat, false)
 
-	# Overhead cast-iron arch beams (N/S/W/E) + central cross ribs
+	# Overhead cast-iron arch beams (N/S/W/E) + vaulted upper oculus crown ribs (raised to y=5.88m, >= 2.48m above Oculus Ring & zero stair clipping!)
 	_box_bounds(arch_grp, "HB_ArchBeam_N", Vector3(hb_center.x - span + 0.24, 2.74, hb_center.z - span + 0.04), Vector3(hb_center.x + span - 0.24, 2.94, hb_center.z - span + 0.22), cast_iron_mat, false)
 	_box_bounds(arch_grp, "HB_ArchBeam_S", Vector3(hb_center.x - span + 0.24, 2.74, hb_center.z + span - 0.22), Vector3(hb_center.x + span - 0.24, 2.94, hb_center.z + span - 0.04), cast_iron_mat, false)
 	_box_bounds(arch_grp, "HB_ArchBeam_W", Vector3(hb_center.x - span + 0.04, 2.74, hb_center.z - span + 0.24), Vector3(hb_center.x - span + 0.22, 2.94, hb_center.z + span - 0.24), cast_iron_mat, false)
 	_box_bounds(arch_grp, "HB_ArchBeam_E", Vector3(hb_center.x + span - 0.22, 2.74, hb_center.z - span + 0.24), Vector3(hb_center.x + span - 0.04, 2.94, hb_center.z + span - 0.24), cast_iron_mat, false)
-	_box_bounds(arch_grp, "HB_CrownRib_X", Vector3(hb_center.x - span + 0.24, 2.98, hb_center.z - 0.09), Vector3(hb_center.x + span - 0.24, 3.12, hb_center.z + 0.09), cast_iron_mat, false)
-	_box_bounds(arch_grp, "HB_CrownRib_Z", Vector3(hb_center.x - 0.09, 2.98, hb_center.z - span + 0.24), Vector3(hb_center.x + 0.09, 3.12, hb_center.z + span - 0.24), cast_iron_mat, false)
+	_box_bounds(arch_grp, "HB_CrownRib_X", Vector3(hb_center.x - span + 0.24, 5.88, hb_center.z - 0.09), Vector3(hb_center.x + span - 0.24, 6.02, hb_center.z + 0.09), cast_iron_mat, false)
+	_box_bounds(arch_grp, "HB_CrownRib_Z", Vector3(hb_center.x - 0.09, 5.88, hb_center.z - span + 0.24), Vector3(hb_center.x + 0.09, 6.02, hb_center.z + span - 0.24), cast_iron_mat, false)
+	# Overhead surveyor oculus frame (raised to y=5.94m above upper Oculus Ring) & perimeter floor brass datum curbs
+	_box_bounds(arch_grp, "HB_Oculus_N", Vector3(hb_center.x - 1.10, 5.94, hb_center.z - 1.18), Vector3(hb_center.x + 1.10, 6.06, hb_center.z - 1.06), brass_mat, false)
+	_box_bounds(arch_grp, "HB_Oculus_S", Vector3(hb_center.x - 1.10, 5.94, hb_center.z + 1.06), Vector3(hb_center.x + 1.10, 6.06, hb_center.z + 1.18), brass_mat, false)
+	_box_bounds(arch_grp, "HB_Oculus_W", Vector3(hb_center.x - 1.18, 5.94, hb_center.z - 1.04), Vector3(hb_center.x - 1.06, 6.06, hb_center.z + 1.04), brass_mat, false)
+	_box_bounds(arch_grp, "HB_Oculus_E", Vector3(hb_center.x + 1.06, 5.94, hb_center.z - 1.04), Vector3(hb_center.x + 1.18, 6.06, hb_center.z + 1.04), brass_mat, false)
+	_box_bounds(arch_grp, "HB_FloorCurb_NW", Vector3(hb_center.x - 2.95, 0.006, hb_center.z - 2.95), Vector3(hb_center.x - 1.65, 0.075, hb_center.z - 2.75), cast_iron_mat, false)
+	_box_bounds(arch_grp, "HB_FloorCurb_NE", Vector3(hb_center.x + 1.65, 0.006, hb_center.z - 2.95), Vector3(hb_center.x + 2.95, 0.075, hb_center.z - 2.75), cast_iron_mat, false)
+	_box_bounds(arch_grp, "HB_SurveyorBench_NE", Vector3(hb_center.x + 2.15, 0.006, hb_center.z - 2.55), Vector3(hb_center.x + 2.85, 0.86, hb_center.z - 1.95), walnut_mat, true)
+	_box_bounds(arch_grp, "HB_SurveyorBenchRim_NE", Vector3(hb_center.x + 2.18, 0.864, hb_center.z - 2.52), Vector3(hb_center.x + 2.82, 0.91, hb_center.z - 1.98), brass_mat, false)
 
-	# 2. Exposed red-copper water main pipes feeding East (5,4)E and South (4,5)S doorways
+	# 2. Continuous overhead ceiling water main (Y = 2.58m, 100% clear of HB_AscRampCol x in [0.95, 2.15], z in [-2.05, 2.25]):
+	#    Center tee (0, 2.58, 0) -> South main to South doorway (4,5)S flange;
+	#    East branch tees off at z=+2.68 (south of stair!) -> runs East to x=+3.18 (under Oculus_DeckE) ->
+	#    turns 90° North along x=+3.18 -> turns 90° East into East doorway (5,4)E flange!
 	var east_wp := board.grid_to_world(Vector2i(5, 4))
 	var south_wp := board.grid_to_world(Vector2i(4, 5))
-	_cylinder(arch_grp, "HB_WaterMain_E", Vector3((hb_center.x + east_wp.x + CELL * 0.45) * 0.5, 0.34, hb_center.z - 0.92), 0.055, CELL * 1.42, copper_pipe_mat, Vector3(0.0, 0.0, 90.0), 12, false)
-	_cylinder(arch_grp, "HB_WaterFlange_E", Vector3(east_wp.x + CELL * 0.5 - WALL_T - 0.06, 0.34, hb_center.z - 0.92), 0.11, 0.07, brass_mat, Vector3(0.0, 0.0, 90.0), 12, false)
-	_cylinder(arch_grp, "HB_WaterMain_S", Vector3(hb_center.x - 0.92, 0.34, (hb_center.z + south_wp.z + CELL * 0.45) * 0.5), 0.055, CELL * 1.42, copper_pipe_mat, Vector3(90.0, 0.0, 0.0), 12, false)
-	_cylinder(arch_grp, "HB_WaterFlange_S", Vector3(hb_center.x - 0.92, 0.34, south_wp.z + CELL * 0.5 - WALL_T - 0.06), 0.11, 0.07, brass_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+	var py := PIPE_CEIL_Y
+	var s_flange_z := south_wp.z + CELL * 0.5 - WALL_T - 0.03
+	var e_flange_x := east_wp.x + CELL * 0.5 - WALL_T - 0.03
+	var branch_z := hb_center.z + 2.68
+	var wall_run_x := hb_center.x + 3.18
+	var s_len := absf(s_flange_z - hb_center.z)
 
-	# 3. Exposed cyan-blue overhead power busbars with white porcelain insulators toward E and S
-	_box_bounds(arch_grp, "HB_PowerBus_E", Vector3(hb_center.x + 0.20, 2.46, hb_center.z + 0.86), Vector3(east_wp.x + CELL * 0.5 - WALL_T - 0.04, 2.52, hb_center.z + 0.92), cyan_wire_mat, false)
-	_box_bounds(arch_grp, "HB_PowerBus_S", Vector3(hb_center.x + 0.86, 2.46, hb_center.z + 0.20), Vector3(hb_center.x + 0.92, 2.52, south_wp.z + CELL * 0.5 - WALL_T - 0.04), cyan_wire_mat, false)
+	var hb_pipe_s := _cylinder(arch_grp, "HB_WaterMain_S", Vector3(hb_center.x, py, (hb_center.z + s_flange_z) * 0.5), 0.058, s_len, copper_pipe_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+	hb_pipe_s.set_meta("fixed_water_pipe", "HB")
+	_cylinder(arch_grp, "HB_WaterFlange_S", Vector3(hb_center.x, py, s_flange_z), 0.115, 0.06, brass_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+
+	# East perimeter-routed branch (zero stair crossing, 2.58m full clearance everywhere)
+	_cylinder(arch_grp, "HB_WaterBranchTee_S", Vector3(hb_center.x, py, branch_z), 0.095, 0.14, brass_mat, Vector3.ZERO, 12, false)
+	var hb_pipe_e1 := _cylinder(arch_grp, "HB_WaterMain_E_SouthLeg", Vector3((hb_center.x + wall_run_x) * 0.5, py, branch_z), 0.058, absf(wall_run_x - hb_center.x), copper_pipe_mat, Vector3(0.0, 0.0, 90.0), 12, false)
+	hb_pipe_e1.set_meta("fixed_water_pipe", "HB")
+	_cylinder(arch_grp, "HB_WaterElbow_SE", Vector3(wall_run_x, py, branch_z), 0.095, 0.14, brass_mat, Vector3.ZERO, 12, false)
+	var hb_pipe_e2 := _cylinder(arch_grp, "HB_WaterMain_E_WallLeg", Vector3(wall_run_x, py, (branch_z + hb_center.z) * 0.5), 0.058, absf(branch_z - hb_center.z), copper_pipe_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+	hb_pipe_e2.set_meta("fixed_water_pipe", "HB")
+	_cylinder(arch_grp, "HB_WaterElbow_E", Vector3(wall_run_x, py, hb_center.z), 0.095, 0.14, brass_mat, Vector3.ZERO, 12, false)
+	var hb_pipe_e3 := _cylinder(arch_grp, "HB_WaterMain_E_Stub", Vector3((wall_run_x + e_flange_x) * 0.5, py, hb_center.z), 0.058, absf(e_flange_x - wall_run_x), copper_pipe_mat, Vector3(0.0, 0.0, 90.0), 12, false)
+	hb_pipe_e3.set_meta("fixed_water_pipe", "HB")
+	_cylinder(arch_grp, "HB_WaterFlange_E", Vector3(e_flange_x, py, hb_center.z), 0.115, 0.06, brass_mat, Vector3(0.0, 0.0, 90.0), 12, false)
+
+	# Central overhead tee joint + brass collar at (hb_center.x, 2.58, hb_center.z)
+	_cylinder(arch_grp, "HB_WaterTeeHub_V", Vector3(hb_center.x, py, hb_center.z), 0.095, 0.14, brass_mat, Vector3.ZERO, 12, false)
+	_cylinder(arch_grp, "HB_WaterTeeHub_H", Vector3(hb_center.x, py, hb_center.z), 0.088, 0.22, copper_pipe_mat, Vector3(0.0, 0.0, 90.0), 12, false)
+
+	# Ceiling hanger straps supporting HB overhead mains (anchored cleanly to Oculus Deck underside at y=3.24)
+	for hz in [hb_center.z + 2.45, hb_center.z + 3.05]:
+		_cylinder(arch_grp, "HB_PipeHangerS_Ring_%d" % int(round(hz * 10.0)), Vector3(hb_center.x, py, hz), 0.078, 0.05, cast_iron_mat, Vector3(90.0, 0.0, 0.0), 10, false)
+		_cylinder(arch_grp, "HB_PipeHangerS_Rod_%d" % int(round(hz * 10.0)), Vector3(hb_center.x, (py + 3.24) * 0.5, hz), 0.018, 3.24 - py, cast_iron_mat, Vector3.ZERO, 8, false)
+	for hx in [hb_center.x + 1.45, hb_center.x + 2.65]:
+		_cylinder(arch_grp, "HB_PipeHangerE_Ring_%d" % int(round(hx * 10.0)), Vector3(hx, py, branch_z), 0.078, 0.05, cast_iron_mat, Vector3(0.0, 0.0, 90.0), 10, false)
+		_cylinder(arch_grp, "HB_PipeHangerE_Rod_%d" % int(round(hx * 10.0)), Vector3(hx, (py + 3.24) * 0.5, branch_z), 0.018, 3.24 - py, cast_iron_mat, Vector3.ZERO, 8, false)
+
+	# Central pressure gauge (diameter 0.48m >= 0.45m) & large bright-red/brass spoked handwheel valve beside PuzzleConsole
+	var gx := hb_center.x - 1.12
+	var gz := hb_center.z
+	var valve_red_mat := _make_matte_mat(Color(0.84, 0.14, 0.12), 0.32, 0.35)
+	var hb_branch := _cylinder(arch_grp, "HB_GaugeBranch_H", Vector3((hb_center.x + gx) * 0.5, py, gz), 0.048, absf(hb_center.x - gx), copper_pipe_mat, Vector3(0.0, 0.0, 90.0), 10, false)
+	hb_branch.set_meta("fixed_water_pipe", "HB")
+	_cylinder(arch_grp, "HB_GaugeElbow", Vector3(gx, py, gz), 0.082, 0.12, brass_mat, Vector3.ZERO, 10, false)
+	var hb_riser := _cylinder(arch_grp, "HB_GaugeDropRiser", Vector3(gx, py * 0.5, gz), 0.052, py, copper_pipe_mat, Vector3.ZERO, 12, true)
+	hb_riser.set_meta("fixed_water_pipe", "HB")
+	_cylinder(arch_grp, "HB_GaugeFloorFlange", Vector3(gx, 0.032, gz), 0.18, 0.06, cast_iron_mat, Vector3.ZERO, 12, true)
+	# High-contrast 0.48m diameter pressure gauge (radius = 0.24m)
+	_cylinder(arch_grp, "HB_CentralGaugeCasing", Vector3(gx, 1.56, gz + 0.11), 0.24, 0.09, brass_mat, Vector3(90.0, 0.0, 0.0), 18, false)
+	_cylinder(arch_grp, "HB_CentralGaugeDial", Vector3(gx, 1.56, gz + 0.16), 0.205, 0.014, porcelain_mat, Vector3(90.0, 0.0, 0.0), 18, false)
+	_box_bounds(arch_grp, "HB_CentralGaugeNeedle", Vector3(gx - 0.016, 1.56, gz + 0.168), Vector3(gx + 0.016, 1.73, gz + 0.182), valve_red_mat, false)
+	_cylinder(arch_grp, "HB_CentralGaugePivot", Vector3(gx, 1.56, gz + 0.175), 0.028, 0.02, cast_iron_mat, Vector3(90.0, 0.0, 0.0), 10, false)
+	for ti in range(5):
+		var ta := deg_to_rad(-120.0 + float(ti) * 60.0)
+		var tx := gx + sin(ta) * 0.165
+		var ty := 1.56 + cos(ta) * 0.165
+		_box_bounds(arch_grp, "HB_GaugeTick_%d" % ti, Vector3(tx - 0.014, ty - 0.014, gz + 0.167), Vector3(tx + 0.014, ty + 0.014, gz + 0.175), cast_iron_mat, false)
+	# Prominent large red/brass spoked handwheel valve (diameter 0.56m) mounted on the central riser facing console
+	_box_bounds(arch_grp, "HB_ValveBody", Vector3(gx - 0.14, 0.82, gz - 0.12), Vector3(gx + 0.14, 1.08, gz + 0.12), cast_iron_mat, true)
+	_cylinder(arch_grp, "HB_ValveStem", Vector3(gx, 0.95, gz + 0.19), 0.028, 0.18, brass_mat, Vector3(90.0, 0.0, 0.0), 10, false)
+	_cylinder(arch_grp, "HB_ValveHub", Vector3(gx, 0.95, gz + 0.28), 0.055, 0.05, brass_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+	for vi in range(8):
+		var va := float(vi) * TAU / 8.0
+		var vseg := _box_bounds(arch_grp, "HB_ValveRim_%d" % vi, Vector3(-0.11, -0.026, -0.024), Vector3(0.11, 0.026, 0.024), valve_red_mat, false)
+		vseg.position = Vector3(gx + cos(va) * 0.26, 0.95 + sin(va) * 0.26, gz + 0.28)
+		vseg.rotation.z = va + PI * 0.5
+	for si in range(4):
+		var vsp := _box_bounds(arch_grp, "HB_ValveSpoke_%d" % si, Vector3(-0.25, -0.016, -0.014), Vector3(0.25, 0.016, 0.014), brass_mat, false)
+		vsp.position = Vector3(gx, 0.95, gz + 0.28)
+		vsp.rotation.z = float(si) * PI * 0.25
+
+	# 3. Exposed cyan-blue overhead power busbars with 90° corners & wall flanges (100% source-to-wall, zero floating cut ends!)
+	var pbus_y := 2.48
+	var pbus_z := hb_center.z + 2.46
+	var pbus_x := hb_center.x + 0.56
+	var pbus_ex := hb_center.x + 3.28
+	# Central power junction box anchored to Oculus_DeckS underside (y=3.24)
+	_box_bounds(arch_grp, "HB_PowerHubBox", Vector3(pbus_x - 0.14, pbus_y - 0.12, pbus_z - 0.14), Vector3(pbus_x + 0.14, pbus_y + 0.12, pbus_z + 0.14), cast_iron_mat, false)
+	_cylinder(arch_grp, "HB_PowerHubHanger", Vector3(pbus_x, (pbus_y + 0.12 + 3.24) * 0.5, pbus_z), 0.022, 3.24 - (pbus_y + 0.12), cast_iron_mat, Vector3.ZERO, 8, false)
+	# South busbar from PowerHubBox -> South wall porcelain flange
+	_box_bounds(arch_grp, "HB_PowerBus_S", Vector3(pbus_x - 0.03, pbus_y - 0.03, pbus_z), Vector3(pbus_x + 0.03, pbus_y + 0.03, s_flange_z), cyan_wire_mat, false)
+	_box_bounds(arch_grp, "HB_PowerFlange_S", Vector3(pbus_x - 0.10, pbus_y - 0.10, s_flange_z - 0.04), Vector3(pbus_x + 0.10, pbus_y + 0.10, s_flange_z + 0.04), porcelain_mat, false)
+	# East busbar from PowerHubBox -> along z=2.46 (clear of stair!) -> 90° corner -> North along x=3.28 -> East wall flange
+	_box_bounds(arch_grp, "HB_PowerBus_E1", Vector3(pbus_x, pbus_y - 0.03, pbus_z - 0.03), Vector3(pbus_ex, pbus_y + 0.03, pbus_z + 0.03), cyan_wire_mat, false)
+	_box_bounds(arch_grp, "HB_PowerCorner_SE", Vector3(pbus_ex - 0.08, pbus_y - 0.08, pbus_z - 0.08), Vector3(pbus_ex + 0.08, pbus_y + 0.08, pbus_z + 0.08), porcelain_mat, false)
+	_box_bounds(arch_grp, "HB_PowerBus_E2", Vector3(pbus_ex - 0.03, pbus_y - 0.03, hb_center.z + 0.56), Vector3(pbus_ex + 0.03, pbus_y + 0.03, pbus_z), cyan_wire_mat, false)
+	_box_bounds(arch_grp, "HB_PowerCorner_E", Vector3(pbus_ex - 0.08, pbus_y - 0.08, hb_center.z + 0.48), Vector3(pbus_ex + 0.08, pbus_y + 0.08, hb_center.z + 0.64), porcelain_mat, false)
+	_box_bounds(arch_grp, "HB_PowerBus_E3", Vector3(pbus_ex, pbus_y - 0.03, hb_center.z + 0.53), Vector3(e_flange_x, pbus_y + 0.03, hb_center.z + 0.59), cyan_wire_mat, false)
+	_box_bounds(arch_grp, "HB_PowerFlange_E", Vector3(e_flange_x - 0.04, pbus_y - 0.10, hb_center.z + 0.46), Vector3(e_flange_x + 0.04, pbus_y + 0.10, hb_center.z + 0.66), porcelain_mat, false)
 	for i in range(3):
-		var ix := lerpf(hb_center.x + 0.65, east_wp.x + 0.85, float(i) / 2.0)
-		_cylinder(arch_grp, "HB_Insulator_E_%d" % i, Vector3(ix, 2.57, hb_center.z + 0.89), 0.05, 0.09, porcelain_mat, Vector3.ZERO, 10, false)
-		var iz := lerpf(hb_center.z + 0.65, south_wp.z + 0.85, float(i) / 2.0)
-		_cylinder(arch_grp, "HB_Insulator_S_%d" % i, Vector3(hb_center.x + 0.89, 2.57, iz), 0.05, 0.09, porcelain_mat, Vector3.ZERO, 10, false)
+		var ix := lerpf(pbus_x + 0.45, pbus_ex - 0.35, float(i) / 2.0)
+		_cylinder(arch_grp, "HB_Insulator_E_%d" % i, Vector3(ix, pbus_y + 0.08, pbus_z), 0.05, 0.09, porcelain_mat, Vector3.ZERO, 10, false)
+		var iz := lerpf(pbus_z + 0.25, s_flange_z - 0.25, float(i) / 2.0)
+		_cylinder(arch_grp, "HB_Insulator_S_%d" % i, Vector3(pbus_x, pbus_y + 0.08, iz), 0.05, 0.09, porcelain_mat, Vector3.ZERO, 10, false)
 
 	# 4. HubRecoveryTray (in HB NW corner, safely away from console and player spawn)
 	var tray_pos := hb_center + Vector3(-2.25, 0.0, -2.05)
@@ -389,7 +502,7 @@ func _build_hb_architecture(parent: Node, board: BoardScript) -> void:
 	tray.add_child(rec_vis)
 	rec_vis.owner = scene
 	_box_bounds(rec_vis, "RecoveredParcel", Vector3(-0.22, 0.848, -0.16), Vector3(0.22, 1.04, 0.16), warm_gold_glow_mat, false)
-	var tray_it := kit.interactable(tray, "recover_tray_items", "失物回收托盘", "Hub Recovery Tray", "取回回收道具", "Claim Recovered Items", "recover_tray_items", Vector3(0.0, 0.92, 0.0), "Interactable", Vector3(1.8, 2.0, 2.2))
+	var tray_it := kit.interactable(tray, "recover_tray_items", "失物回收托盘", "失物回收托盘", "取回回收道具", "取回回收道具", "recover_tray_items", Vector3(0.0, 0.92, 0.0), "Interactable", Vector3(1.8, 2.0, 2.2))
 	if is_instance_valid(tray_it):
 		tray_it.set("enabled", false)
 
@@ -416,8 +529,12 @@ func _build_east_archive_details(parent: Node, board: BoardScript, level: int) -
 		_box_bounds(grp, "EastGrilleBar_%d" % i, Vector3(gx - 0.04, fy + 1.024, gz - 0.025), Vector3(gx - 0.008, fy + 2.296, gz + 0.025), cast_iron_mat, false)
 
 	# Blueprint copper plate at (8,5) + Pickupable Copper Fuse at (8,4)
-	_build_blueprint_pickup(parent, "BlueprintPickup_East", Vector3(c1.x + 0.15, fy, c1.z), "discover_east", "东档案室蓝图铜版（弧光变电廊）", "East Archive Blueprint Plate", Color("f59e0b"))
-	_build_item_pickup(parent, "ItemPickup_CopperFuse", Vector3(c0.x + 0.22, fy, c0.z), "pickup_copper_fuse", "紫铜保险丝", "Copper Fuse", "拾取紫铜保险丝", "copper_fuse")
+	# Overhead archive gantry beam & stepped catalog cabinet along north wall of (8,4)
+	_box_bounds(grp, "EastGantryBeam", Vector3(c0.x - 0.88, fy + 2.66, c0.z - 0.92), Vector3(c0.x + 0.88, fy + 2.82, c0.z - 0.76), cast_iron_mat, false)
+	_box_bounds(grp, "EastCatalogShelfN", Vector3(c0.x - 0.56, fy + 0.006, c0.z - 1.02), Vector3(c0.x + 0.68, fy + 1.92, c0.z - 0.72), walnut_mat, true)
+	_box_bounds(grp, "EastCatalogTrimN", Vector3(c0.x - 0.52, fy + 1.924, c0.z - 0.98), Vector3(c0.x + 0.64, fy + 1.98, c0.z - 0.76), brass_mat, false)
+	_build_blueprint_pickup(parent, "BlueprintPickup_East", Vector3(c1.x + 0.15, fy, c1.z), "discover_east", "东档案室蓝图铜版（弧光变电廊）", "东档案室蓝图铜版（弧光变电廊）", Color("f59e0b"))
+	_build_item_pickup(parent, "ItemPickup_CopperFuse", Vector3(c0.x + 0.22, fy, c0.z), "pickup_copper_fuse", "铜质保险丝", "铜质保险丝", "拾取铜质保险丝", "copper_fuse")
 
 
 func _build_south_vault_details(parent: Node, board: BoardScript, level: int) -> void:
@@ -427,22 +544,143 @@ func _build_south_vault_details(parent: Node, board: BoardScript, level: int) ->
 	var grp := kit.group("SouthVault_Details", parent)
 	_mark_preserve(grp)
 
-	# North entrance red-copper water pipe flange & cyan power flange
-	var nz := c0.z - CELL * 0.5 + WALL_T + 0.08
-	_cylinder(grp, "SouthWaterFlangePipe", Vector3(c0.x - 0.82, fy + 0.52, nz + 0.18), 0.06, 0.52, copper_pipe_mat, Vector3(90.0, 0.0, 0.0), 12, false)
-	_cylinder(grp, "SouthWaterFlangeRing", Vector3(c0.x - 0.82, fy + 0.52, nz), 0.12, 0.07, brass_mat, Vector3(90.0, 0.0, 0.0), 12, false)
-	_box_bounds(grp, "SouthPowerFlangeBar", Vector3(c1.x + 0.68, fy + 2.38, nz - 0.04), Vector3(c1.x + 0.78, fy + 2.48, nz + 0.42), cyan_wire_mat, false)
+	# Continuous overhead ceiling water main (Y = fy + 2.58m, doorway centered offset = 0.0):
+	# Rises vertically from top of SouthHydraulicCabinet (fy + 1.48m) -> 90-deg elbow at fy + 2.58m ->
+	# runs straight North along ceiling to North doorway flange at (4,8)N!
+	var nz := c0.z - CELL * 0.5 + WALL_T + 0.03
+	var cab_z := c0.z + CELL * 0.5 - WALL_T - 0.34
+	var py := fy + PIPE_CEIL_Y
+	var riser_h := py - (fy + 1.46)
+	var sv_riser := _cylinder(grp, "SouthWaterCabinetRiser", Vector3(c0.x, fy + 1.46 + riser_h * 0.5, cab_z), 0.062, riser_h, copper_pipe_mat, Vector3.ZERO, 12, false)
+	sv_riser.set_meta("fixed_water_pipe", "SouthVault")
+	_cylinder(grp, "SouthWaterCabinetCollar", Vector3(c0.x, fy + 1.50, cab_z), 0.105, 0.07, brass_mat, Vector3.ZERO, 12, false)
+	_cylinder(grp, "SouthWaterCeilElbow", Vector3(c0.x, py, cab_z), 0.095, 0.14, brass_mat, Vector3.ZERO, 12, false)
+	var sv_run_len := absf(cab_z - nz)
+	var sv_main := _cylinder(grp, "SouthWaterCeilMain", Vector3(c0.x, py, (cab_z + nz) * 0.5), 0.060, sv_run_len, copper_pipe_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+	sv_main.set_meta("fixed_water_pipe", "SouthVault")
+	_cylinder(grp, "SouthWaterFlangeRing", Vector3(c0.x, py, nz), 0.118, 0.065, brass_mat, Vector3(90.0, 0.0, 0.0), 12, false)
+	# Ceiling hanger strap supporting SouthVault overhead main
+	var sv_hang_z := (cab_z + nz) * 0.5
+	_cylinder(grp, "SouthWaterHangerRing", Vector3(c0.x, py, sv_hang_z), 0.078, 0.05, cast_iron_mat, Vector3(90.0, 0.0, 0.0), 10, false)
+	_cylinder(grp, "SouthWaterHangerRod", Vector3(c0.x, (py + fy + WALL_H) * 0.5, sv_hang_z), 0.018, (fy + WALL_H) - py, cast_iron_mat, Vector3.ZERO, 8, false)
+	# Cyan power flange on (5,8)N -> 90° porcelain elbow -> vertical drop into wall-mounted iron junction box (zero floating cut ends!)
+	_box_bounds(grp, "SouthPowerWallFlange", Vector3(c1.x + 0.64, fy + 2.34, nz - 0.04), Vector3(c1.x + 0.82, fy + 2.52, nz + 0.04), porcelain_mat, false)
+	_box_bounds(grp, "SouthPowerFlangeBar", Vector3(c1.x + 0.68, fy + 2.38, nz), Vector3(c1.x + 0.78, fy + 2.48, nz + 0.42), cyan_wire_mat, false)
+	_box_bounds(grp, "SouthPowerElbow", Vector3(c1.x + 0.66, fy + 2.36, nz + 0.36), Vector3(c1.x + 0.80, fy + 2.50, nz + 0.50), porcelain_mat, false)
+	_box_bounds(grp, "SouthPowerDropConduit", Vector3(c1.x + 0.69, fy + 1.24, nz + 0.39), Vector3(c1.x + 0.77, fy + 2.38, nz + 0.47), cyan_wire_mat, false)
+	_box_bounds(grp, "SouthPowerJunctionBox", Vector3(c1.x + 0.56, fy + 0.92, nz + 0.32), Vector3(c1.x + 0.90, fy + 1.30, nz + 0.56), cast_iron_mat, true)
 	_cylinder(grp, "SouthPowerInsulator", Vector3(c1.x + 0.73, fy + 2.53, nz + 0.14), 0.055, 0.10, porcelain_mat, Vector3.ZERO, 10, false)
 
-	# Hydraulic valve cabinet along South wall of (4,8)
-	var cab_z := c0.z + CELL * 0.5 - WALL_T - 0.34
+	# Hydraulic valve cabinet along South wall of (4,8) with 0.48m high-contrast pressure dial
 	_box_bounds(grp, "SouthHydraulicCabinet", Vector3(c0.x - 0.66, fy + 0.004, cab_z - 0.24), Vector3(c0.x + 0.66, fy + 1.48, cab_z + 0.24), cast_iron_mat, true)
 	_box_bounds(grp, "SouthCabinetBrassPanel", Vector3(c0.x - 0.48, fy + 0.86, cab_z - 0.265), Vector3(c0.x + 0.48, fy + 1.32, cab_z - 0.244), brass_mat, false)
-	_cylinder(grp, "SouthPressureDial", Vector3(c0.x, fy + 1.10, cab_z - 0.29), 0.14, 0.04, porcelain_mat, Vector3(90.0, 0.0, 0.0), 14, false)
+	_cylinder(grp, "SouthPressureCasing", Vector3(c0.x, fy + 1.12, cab_z - 0.28), 0.24, 0.07, brass_mat, Vector3(90.0, 0.0, 0.0), 16, false)
+	_cylinder(grp, "SouthPressureDial", Vector3(c0.x, fy + 1.12, cab_z - 0.32), 0.205, 0.014, porcelain_mat, Vector3(90.0, 0.0, 0.0), 16, false)
+	_box_bounds(grp, "SouthPressureNeedle", Vector3(c0.x - 0.015, fy + 1.12, cab_z - 0.34), Vector3(c0.x + 0.015, fy + 1.28, cab_z - 0.326), power_off_mat, false)
+	# Twin hydraulic accumulator cylinders & overhead pipe-trench beam in South Vault
+	_cylinder(grp, "SouthAccumTank_W", Vector3(c0.x - 0.92, fy + 0.78, cab_z), 0.16, 1.54, copper_pipe_mat, Vector3.ZERO, 12, true)
+	_cylinder(grp, "SouthAccumTank_E", Vector3(c0.x + 0.92, fy + 0.78, cab_z), 0.16, 1.54, copper_pipe_mat, Vector3.ZERO, 12, true)
+	_box_bounds(grp, "SouthVaultGantry", Vector3(c0.x - 0.96, fy + 2.62, c0.z + 0.42), Vector3(c1.x + 0.96, fy + 2.78, c0.z + 0.58), cast_iron_mat, false)
+
+	# Outer black tar seepage puddles along SouthVault baseboard (never in Center Hub HB)
+	_add_outer_tar_puddle(grp, "SouthVault_TarSeep_W", Vector3(c0.x - 0.72, fy, c0.z + 0.56), 0.78, 0.25)
+	_add_outer_tar_puddle(grp, "SouthVault_TarSeep_E", Vector3(c1.x + 0.68, fy, c1.z - 0.52), 0.72, 1.4)
 
 	# Blueprint copper plate at (5,8) + Pickupable Brass Handwheel at (4,8)
-	_build_blueprint_pickup(parent, "BlueprintPickup_South", Vector3(c1.x, fy, c1.z + 0.10), "discover_south", "南库房蓝图铜版（高台蓄水廊 + 采光中庭）", "South Vault Blueprint Plate", Color("a78bfa"))
-	_build_item_pickup(parent, "ItemPickup_BrassHandwheel", Vector3(c0.x - 0.18, fy, c0.z - 0.12), "pickup_brass_handwheel", "黄铜手轮", "Brass Handwheel", "拾取黄铜手轮", "brass_handwheel")
+	_build_blueprint_pickup(parent, "BlueprintPickup_South", Vector3(c1.x, fy, c1.z + 0.10), "discover_south", "南库房蓝图铜版（高台蓄水廊 + 采光中庭）", "南库房蓝图铜版（高台蓄水廊 + 采光中庭）", Color("a78bfa"))
+	_build_item_pickup(parent, "ItemPickup_BrassHandwheel", Vector3(c0.x - 0.18, fy, c0.z - 0.12), "pickup_brass_handwheel", "黄铜手轮", "黄铜手轮", "拾取黄铜手轮", "brass_handwheel")
+
+
+func _add_outer_tar_puddle(parent: Node, name_prefix: String, center_on_floor: Vector3, scale_xy: float = 1.0, yaw: float = 0.0) -> void:
+	# High-viscosity wet-glossy deep charcoal-black tar seepage hugging floor-wall baseboard (Y = floor_y + 0.015, zero Z-fighting)
+	var holder := Node3D.new()
+	holder.name = name_prefix
+	holder.position = Vector3(center_on_floor.x, center_on_floor.y + 0.015, center_on_floor.z)
+	holder.rotation.y = yaw
+	holder.set_meta("whitebox_preserve", true)
+	parent.add_child(holder)
+
+	var tar_mat: Material = RoomBuilderScript._get_tar_seep_mat()
+	var rim_mat: Material = RoomBuilderScript._get_tar_wet_rim_mat()
+	var lobes: Array = [
+		[Vector2(0.0, 0.0), 0.66 * scale_xy, 0.44 * scale_xy, 0.0],
+		[Vector2(0.38 * scale_xy, 0.16 * scale_xy), 0.44 * scale_xy, 0.32 * scale_xy, 0.4],
+		[Vector2(-0.36 * scale_xy, -0.14 * scale_xy), 0.46 * scale_xy, 0.30 * scale_xy, -0.5],
+		[Vector2(0.14 * scale_xy, -0.30 * scale_xy), 0.34 * scale_xy, 0.24 * scale_xy, 0.8],
+		[Vector2(-0.18 * scale_xy, 0.28 * scale_xy), 0.30 * scale_xy, 0.22 * scale_xy, -0.3],
+	]
+	for li in range(lobes.size()):
+		var l: Array = lobes[li]
+		var off: Vector2 = l[0]
+		var rx: float = float(l[1])
+		var rz: float = float(l[2])
+		var lyaw: float = float(l[3])
+
+		var rim := MeshInstance3D.new()
+		rim.name = "Rim_%d" % li
+		var rm := CylinderMesh.new()
+		rm.top_radius = 1.0
+		rm.bottom_radius = 1.04
+		rm.height = 0.003
+		rm.radial_segments = 16
+		rim.mesh = rm
+		rim.material_override = rim_mat
+		rim.position = Vector3(off.x, -0.002, off.y)
+		rim.rotation.y = lyaw
+		rim.scale = Vector3(rx * 1.18, 1.0, rz * 1.18)
+		rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rim.set_meta("whitebox_preserve", true)
+		holder.add_child(rim)
+
+		var body := MeshInstance3D.new()
+		body.name = "Tar_%d" % li
+		var bm := CylinderMesh.new()
+		bm.top_radius = 0.96
+		bm.bottom_radius = 1.0
+		bm.height = 0.005
+		bm.radial_segments = 16
+		body.mesh = bm
+		body.material_override = tar_mat
+		body.position = Vector3(off.x, 0.0005 + float(li) * 0.0003, off.y)
+		body.rotation.y = lyaw
+		body.scale = Vector3(rx, 1.0, rz)
+		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		body.set_meta("whitebox_preserve", true)
+		holder.add_child(body)
+
+	# Restrained slow-drifting dark motes 0.15..0.90m above the puddle (zero thick black sticks)
+	var motes := CPUParticles3D.new()
+	motes.name = "TarMotes"
+	motes.position = Vector3(0.0, 0.16, 0.0)
+	motes.amount = 10
+	motes.lifetime = 4.5
+	motes.preprocess = 2.0
+	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	motes.emission_box_extents = Vector3(0.54 * scale_xy, 0.08, 0.38 * scale_xy)
+	motes.direction = Vector3(0.0, 1.0, 0.0)
+	motes.spread = 22.0
+	motes.gravity = Vector3(0.0, 0.014, 0.0)
+	motes.initial_velocity_min = 0.08
+	motes.initial_velocity_max = 0.17
+	motes.scale_amount_min = 0.85
+	motes.scale_amount_max = 1.40
+	var mmesh := SphereMesh.new()
+	mmesh.radius = 0.022
+	mmesh.height = 0.044
+	mmesh.radial_segments = 6
+	mmesh.rings = 4
+	var mmat := StandardMaterial3D.new()
+	mmat.albedo_color = Color(0.025, 0.028, 0.042, 0.92)
+	mmat.roughness = 0.14
+	mmat.metallic = 0.25
+	mmat.emission_enabled = true
+	mmat.emission = Color(0.06, 0.07, 0.10)
+	mmat.emission_energy_multiplier = 0.36
+	mmesh.material = mmat
+	motes.mesh = mmesh
+	motes.set_meta("whitebox_preserve", true)
+	holder.add_child(motes)
+	kit.own(holder)
 
 
 func _build_west_workshop_details(parent: Node, board: BoardScript, level: int) -> void:
@@ -468,9 +706,17 @@ func _build_west_workshop_details(parent: Node, board: BoardScript, level: int) 
 	_box_bounds(grp, "WestSurveyDeskTrim", Vector3(desk_x - 0.32, fy + 0.924, c1.z - 0.56), Vector3(desk_x + 0.32, fy + 0.945, c1.z + 0.56), blueprint_glow_mat, false)
 	for sz in [-0.52, 0.52]:
 		_box_bounds(grp, "WestSurveyDeskLeg_%d" % int(sign(sz)), Vector3(desk_x - 0.30, fy + 0.004, c1.z + sz - 0.05), Vector3(desk_x + 0.30, fy + 0.836, c1.z + sz + 0.05), cast_iron_mat, true)
+	# Overhead drafting gantry rail & west archive plinth curb
+	_box_bounds(grp, "WestCraneRail", Vector3(c1.x - 0.88, fy + 2.54, c0.z - 0.80), Vector3(c1.x - 0.72, fy + 2.68, c2.z + 0.80), cast_iron_mat, false)
+	_box_bounds(grp, "WestDraftingCurb", Vector3(desk_x - 0.44, fy + 0.004, c1.z - 0.76), Vector3(desk_x + 0.44, fy + 0.06, c1.z + 0.76), brass_mat, false)
 
-	# Blueprint copper plate at (0,6)
-	_build_blueprint_pickup(parent, "BlueprintPickup_West", Vector3(c2.x - 0.15, fy, c2.z), "discover_west", "西工坊蓝图铜版（虚桥光锚厅）", "West Workshop Blueprint Plate", Color("f472b6"))
+	# Outer black tar seepage puddles along WestWorkshop corridor baseboard & light-bridge doorway edge (clearly extending onto light floor tiles)
+	_add_outer_tar_puddle(grp, "WestWorkshop_TarSeep_N", Vector3(c0.x + 0.56, fy, c0.z - 0.18), 1.18, 0.35)
+	_add_outer_tar_puddle(grp, "WestWorkshop_TarSeep_Mid", Vector3(c1.x + 0.54, fy, c1.z + 0.30), 1.12, 1.20)
+	_add_outer_tar_puddle(grp, "WestWorkshop_TarSeep_S", Vector3(c2.x - 0.48, fy, c2.z + 0.46), 1.15, -0.45)
+
+	# Blueprint copper plate at (0,6) — brass surveying instrument + parchment blueprint scroll (no pink cube!)
+	_build_blueprint_pickup(parent, "BlueprintPickup_West", Vector3(c2.x - 0.15, fy, c2.z), "discover_west", "西工坊蓝图铜版（虚空光桥厅）", "西工坊蓝图铜版（虚空光桥厅）", Color("38bdf8"))
 
 
 func _build_exit_tower_details(parent: Node, board: BoardScript, level: int) -> void:
@@ -489,8 +735,32 @@ func _build_exit_tower_details(parent: Node, board: BoardScript, level: int) -> 
 	_box_bounds(grp, "ExitPowerPillar", Vector3(c10.x + 0.62, fy + 0.004, c10.z - 0.42), Vector3(c10.x + 0.88, fy + 1.72, c10.z - 0.16), cast_iron_mat, true)
 	_box_bounds(grp, "ExitPowerIndicator", Vector3(c10.x + 0.65, fy + 1.74, c10.z - 0.39), Vector3(c10.x + 0.85, fy + 2.26, c10.z - 0.19), power_off_mat, false)
 
-	# Exit Beacon inside NW EXIT (0,0)
-	_box_bounds(parent, "ExitBeacon", Vector3(c00.x - 0.22, fy + 2.28, c00.z - 0.22), Vector3(c00.x + 0.22, fy + 2.98, c00.z + 0.22), power_on_mat, false)
+	# Exit Beacon & Towering Luminous Survey Tower Spire Landmark (fy + 3.0m -> fy + 9.8m, visible across entire level!)
+	_box_bounds(grp, "ExitStepPlinth", Vector3(c00.x - 0.78, fy + 0.004, c00.z - 0.78), Vector3(c00.x + 0.78, fy + 0.14, c00.z + 0.78), walnut_mat, false)
+	_box_bounds(grp, "ExitButtressBeam", Vector3(c00.x - 0.92, fy + 2.74, c00.z - 0.12), Vector3(c10.x + 0.92, fy + 2.92, c00.z + 0.12), cast_iron_mat, false)
+	_box_bounds(parent, "ExitBeacon", Vector3(c00.x - 0.26, fy + 2.28, c00.z - 0.26), Vector3(c00.x + 0.26, fy + 3.10, c00.z + 0.26), power_on_mat, false)
+	# 4 cast-iron spire corner lattice legs rising from rooftop (fy + 3.0m -> fy + 8.6m)
+	for sx in [-1, 1]:
+		for sz in [-1, 1]:
+			var lx := c00.x + float(sx) * 0.78
+			var lz := c00.z + float(sz) * 0.78
+			_box_bounds(grp, "ExitSpireLeg_%s%s" % ["W" if sx < 0 else "E", "N" if sz < 0 else "S"],
+				Vector3(lx - 0.09, fy + 2.96, lz - 0.09), Vector3(lx + 0.09, fy + 8.60, lz + 0.09), cast_iron_mat, false)
+	# 3 luminous brass/gold datum rings encircling the spire
+	for ri in range(3):
+		var ry := fy + 4.40 + float(ri) * 1.75
+		var rr := 0.92 - float(ri) * 0.10
+		_box_bounds(grp, "ExitSpireRingN_%d" % ri, Vector3(c00.x - rr, ry, c00.z - rr), Vector3(c00.x + rr, ry + 0.14, c00.z - rr + 0.12), warm_gold_glow_mat, false)
+		_box_bounds(grp, "ExitSpireRingS_%d" % ri, Vector3(c00.x - rr, ry, c00.z + rr - 0.12), Vector3(c00.x + rr, ry + 0.14, c00.z + rr), warm_gold_glow_mat, false)
+		_box_bounds(grp, "ExitSpireRingW_%d" % ri, Vector3(c00.x - rr, ry, c00.z - rr + 0.12), Vector3(c00.x - rr + 0.12, ry + 0.14, c00.z + rr - 0.12), warm_gold_glow_mat, false)
+		_box_bounds(grp, "ExitSpireRingE_%d" % ri, Vector3(c00.x + rr - 0.12, ry, c00.z - rr + 0.12), Vector3(c00.x + rr, ry + 0.14, c00.z + rr - 0.12), warm_gold_glow_mat, false)
+	# Central glowing emerald-gold lantern column & summit finial (fy + 3.1m -> fy + 9.8m)
+	_cylinder(grp, "ExitSpireCoreBeam", Vector3(c00.x, fy + 6.00, c00.z), 0.27, 5.80, power_on_mat, Vector3.ZERO, 16, false)
+	_cylinder(grp, "ExitSpireCrownLantern", Vector3(c00.x, fy + 8.95, c00.z), 0.50, 0.95, warm_gold_glow_mat, Vector3.ZERO, 16, false)
+	_cylinder(grp, "ExitSpireFinial", Vector3(c00.x, fy + 9.75, c00.z), 0.12, 0.72, brass_mat, Vector3.ZERO, 12, false)
+	_add_light(grp, "ExitSpireSkyLight", Vector3(c00.x, fy + 8.60, c00.z), Color(0.32, 0.96, 0.68), 2.40, 26.0)
+	# Luminous floor guide chevron into EXIT (1,0) -> (0,0)
+	_box_bounds(grp, "ExitFloorGuideStrip", Vector3(c00.x + 0.60, fy + 0.012, c00.z - 0.14), Vector3(c10.x + 0.85, fy + 0.030, c00.z + 0.14), power_on_mat, false)
 
 
 func _build_procedural_piece(
@@ -505,7 +775,7 @@ func _build_procedural_piece(
 	p.piece_id = sid_str
 	p.spec_id = spec.spec_id
 	p.room_spec = spec
-	p.display_name = spec.display_name
+	p.display_name = "虚空光桥厅" if spec.spec_id == &"Comp_VirtualBridgeHall" else spec.display_name
 	p.structure_type = str(spec.archetype)
 	p.piece_color = spec.theme_color
 	p.cells = spec.get_footprint_2d()
@@ -556,7 +826,7 @@ func build() -> void:
 	obstacle_mat = _make_matte_mat(Color(0.26, 0.18, 0.20), 0.86)
 	warm_gold_glow_mat = _make_emissive_mat(Color(0.96, 0.82, 0.42), Color(1.0, 0.82, 0.34), 1.45, 0.30, 0.25)
 	blueprint_glow_mat = _make_emissive_mat(Color(0.24, 0.76, 0.92), Color(0.20, 0.80, 0.98), 1.25, 0.32, 0.10)
-	skylight_beam_mat = _make_translucent_mat(Color(0.98, 0.86, 0.50, 0.15), Color(1.0, 0.86, 0.48), 0.75)
+	skylight_beam_mat = _make_translucent_mat(Color(0.98, 0.86, 0.50, 0.045), Color(1.0, 0.86, 0.48), 0.22)
 	power_off_mat = _make_emissive_mat(Color(0.72, 0.22, 0.18), Color(0.85, 0.22, 0.16), 0.95, 0.35, 0.10)
 	power_on_mat = _make_emissive_mat(Color(0.22, 0.92, 0.58), Color(0.18, 0.92, 0.56), 1.75, 0.30, 0.15)
 
@@ -635,7 +905,7 @@ func build() -> void:
 	_box_bounds(console, "TableBase", Vector3(-0.76, 0.008, -0.60), Vector3(0.76, 1.05, 0.60), walnut_mat, true)
 	_box_bounds(console, "TableBrassTrim", Vector3(-0.79, 1.01, -0.63), Vector3(0.79, 1.06, 0.63), brass_mat, false)
 	_box_bounds(console, "TableScreen", Vector3(-0.62, 1.064, -0.48), Vector3(0.62, 1.15, 0.48), _make_matte_mat(Color(0.11, 0.14, 0.19), 0.85), false)
-	kit.interactable(console, "puzzle_console", "中心地形测绘拼图台", "Center Terrain Puzzle Console", "调整地形拼图", "Edit Terrain Board", "toggle_board_mode", Vector3(0.0, 0.9, 0.0), "Interactable", Vector3(1.5, 1.6, 2.8))
+	kit.interactable(console, "puzzle_console", "中心地形拼图台", "中心地形拼图台", "编辑地形沙盘", "编辑地形沙盘", "toggle_board_mode", Vector3(0.0, 0.9, 0.0), "Interactable", Vector3(1.5, 1.6, 2.8))
 
 	# Upgraded 1900 Liminal Fixed Landmark Architecture & Props
 	_build_hb_architecture(fixed_grp, board)
@@ -667,6 +937,9 @@ func build() -> void:
 		piece_by_spec[spec.spec_id] = p
 
 	assert(piece_by_spec.size() == 6, "Level 2 fixed template must contain exactly 6 procedural pieces, got %d" % piece_by_spec.size())
+
+	# ── 2b. 3D Folded Survey Gallery & Multi-Tier Perimeter Catwalk Network (y=0.0 -> +1.6 -> +3.4 -> +4.8m) ──
+	SurveyLoopsScript.build(scene, scene, Callable(self, "_box_bounds"), Callable(self, "_make_matte_mat"), Callable(self, "_make_emissive_mat"))
 
 	# ── 3. Lighting, Local Environment Volume & Player ──
 	var lighting := kit.group("Lighting")
@@ -746,6 +1019,7 @@ func build() -> void:
 			p.grid_pos = Vector2i(sp_entry["anchor"])
 			p.grid_rot = posmod(int(sp_entry["rotation_steps"]) * 90, 360)
 	board.apply_board_state()
+	_soften_skylight_beams(scene)
 
 	var ps := PackedScene.new()
 	assert(ps.pack(scene) == OK, "pack failed")

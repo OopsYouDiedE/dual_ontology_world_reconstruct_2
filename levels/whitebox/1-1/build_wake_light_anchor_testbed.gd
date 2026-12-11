@@ -170,7 +170,8 @@ func build() -> void:
 	var env := WorldEnvironment.new()
 	var we := Environment.new()
 	we.background_mode = Environment.BG_COLOR
-	we.background_color = Color(0.0, 0.0, 0.0)
+	# Deep slate-blue abyss backdrop (#080D14) so aerial black filaments form clear silhouettes
+	we.background_color = Color(0.031, 0.051, 0.078)
 	we.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	we.ambient_light_color = Color(0.72, 0.75, 0.80)
 	we.ambient_light_energy = 0.18
@@ -259,60 +260,76 @@ func build() -> void:
 	# Corridor span: x in [-14.80, -5.60], inner z in [-1.30, +1.30], inner y in [0.00, 3.20]
 	var corr := kit.group("SuspendedCorridor")
 
-	# Near Landing Platform (x in [-8.30, -5.60]) & Far Exit Platform (x in [-14.80, -11.30])
+	# Near Landing Platform (x in [-8.30, -5.60], widened north to z=-1.88 for clear 3P camera framing) & Far Exit Platform (x in [-14.80, -11.30])
 	# Abyss gap: x in [-11.30, -8.30] (3.0m wide bottomless black chasm!)
-	_box_bounds(corr, "Floor_Corr_Near", Vector3(-8.30, -0.20, -1.60), Vector3(-5.60, 0.00, 1.60), floor_mat)
+	_box_bounds(corr, "Floor_Corr_Near", Vector3(-8.30, -0.20, -1.88), Vector3(-5.60, 0.00, 1.60), floor_mat)
 	_box_bounds(corr, "Floor_Corr_Far", Vector3(-14.80, -0.20, -1.60), Vector3(-11.30, 0.00, 1.60), floor_mat)
 
 	# Corridor Ceiling (continuous concrete canopy above the suspended walkway)
-	_box_bounds(corr, "Ceil_Corr_Near", Vector3(-8.30, 3.20, -1.84), Vector3(-5.36, 3.40, 1.84), ceil_mat)
+	_box_bounds(corr, "Ceil_Corr_Near", Vector3(-8.30, 3.20, -2.12), Vector3(-5.36, 3.40, 1.84), ceil_mat)
 	# Ceil_Corr_Abyss removed: open abyss vista is built by AbyssVistaBuilder
 	_box_bounds(corr, "Ceil_Corr_Far", Vector3(-15.04, 3.20, -1.84), Vector3(-11.30, 3.40, 1.84), ceil_mat)
 
 	# Corridor East Wall (vent mouth at z in [-0.45, 0.45], y in [1.80, 2.95])
-	_box_bounds(corr, "Wall_Corr_East_N", Vector3(-5.60, 0.00, -1.60), Vector3(-5.36, 3.20, -0.45), wall_mat)
+	_box_bounds(corr, "Wall_Corr_East_N", Vector3(-5.60, 0.00, -1.88), Vector3(-5.36, 3.20, -0.45), wall_mat)
 	_box_bounds(corr, "Wall_Corr_East_S", Vector3(-5.60, 0.00, 0.45), Vector3(-5.36, 3.20, 1.60), wall_mat)
 	_box_bounds(corr, "Wall_Corr_East_Bot", Vector3(-5.60, 0.00, -0.45), Vector3(-5.36, 1.80, 0.45), wall_mat)
 	_box_bounds(corr, "Wall_Corr_East_Top", Vector3(-5.60, 3.12, -0.45), Vector3(-5.36, 3.20, 0.45), wall_mat)
 
-	# Corridor Side Walls on Near & Far platforms (Abyss section has open sides into pure black void!)
-	_box_bounds(corr, "Wall_Corr_Near_N", Vector3(-8.30, -7.80, -1.84), Vector3(-5.36, 3.20, -1.60), wall_mat)
-	_box_bounds(corr, "Wall_Corr_Near_S", Vector3(-8.30, -7.80, 1.60), Vector3(-5.36, 3.20, 1.84), wall_mat)
-	_box_bounds(corr, "Wall_Corr_Far_N", Vector3(-15.04, -7.80, -1.84), Vector3(-11.30, 3.20, -1.60), wall_mat)
-	_box_bounds(corr, "Wall_Corr_Far_S", Vector3(-15.04, -7.80, 1.60), Vector3(-11.30, 3.20, 1.84), wall_mat)
-	_box_bounds(corr, "Wall_Corr_West", Vector3(-15.04, 0.00, -1.60), Vector3(-14.80, 3.20, 1.60), wall_mat)
+	# Corridor Side Walls on Near & Far platforms (with clean maintenance archways to South Pit & North Gantry!)
+	_box_bounds(corr, "Wall_Corr_Near_N", Vector3(-8.30, -7.80, -2.12), Vector3(-5.36, 3.20, -1.88), wall_mat)
+	# Wall_Corr_Near_S split around South Return Archway (x in [-7.60, -6.00], y in [0.00, 2.40])
+	_box_bounds(corr, "Wall_Corr_Near_S_W", Vector3(-8.30, -7.80, 1.60), Vector3(-7.60, 3.20, 1.84), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Near_S_E", Vector3(-6.00, -7.80, 1.60), Vector3(-5.36, 3.20, 1.84), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Near_S_Bot", Vector3(-7.60, -7.80, 1.60), Vector3(-6.00, 0.00, 1.84), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Near_S_Top", Vector3(-7.60, 2.40, 1.60), Vector3(-6.00, 3.20, 1.84), wall_mat)
+	# Wall_Corr_Far_N split around North Gantry Archway (x in [-13.80, -12.20], y in [0.00, 2.40])
+	_box_bounds(corr, "Wall_Corr_Far_N_W", Vector3(-15.04, -7.80, -1.84), Vector3(-13.80, 3.20, -1.60), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Far_N_E", Vector3(-12.20, -7.80, -1.84), Vector3(-11.30, 3.20, -1.60), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Far_N_Bot", Vector3(-13.80, -7.80, -1.84), Vector3(-12.20, 0.00, -1.60), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Far_N_Top", Vector3(-13.80, 2.40, -1.84), Vector3(-12.20, 3.20, -1.60), wall_mat)
+	# Wall_Corr_Far_S split around South Pit Archway (x in [-13.80, -12.20], y in [0.00, 2.40])
+	_box_bounds(corr, "Wall_Corr_Far_S_W", Vector3(-15.04, -7.80, 1.60), Vector3(-13.80, 3.20, 1.84), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Far_S_E", Vector3(-12.20, -7.80, 1.60), Vector3(-11.30, 3.20, 1.84), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Far_S_Bot", Vector3(-13.80, -7.80, 1.60), Vector3(-12.20, 0.00, 1.84), wall_mat)
+	_box_bounds(corr, "Wall_Corr_Far_S_Top", Vector3(-13.80, 2.40, 1.60), Vector3(-12.20, 3.20, 1.84), wall_mat)
+	# Wall_Corr_West split around ExitDoor opening (z in [-0.56, 0.56], y in [0.00, 2.22]) so opening reveals ExitRevealAlcove!
+	_box_bounds(corr, "Wall_Corr_West_N", Vector3(-15.04, 0.00, -1.60), Vector3(-14.80, 3.20, -0.56), wall_mat)
+	_box_bounds(corr, "Wall_Corr_West_S", Vector3(-15.04, 0.00, 0.56), Vector3(-14.80, 3.20, 1.60), wall_mat)
+	_box_bounds(corr, "Wall_Corr_West_Top", Vector3(-15.04, 2.22, -0.56), Vector3(-14.80, 3.20, 0.56), wall_mat)
 
 	# Abyss safety edge curbs + exposed broken support girders sticking over the drop-off
-	_box_bounds(corr, "AbyssCurb_Near", Vector3(-8.30, 0.00, -1.56), Vector3(-8.20, 0.08, 1.56), door_mat)
+	_box_bounds(corr, "AbyssCurb_Near", Vector3(-8.30, 0.00, -1.84), Vector3(-8.20, 0.08, 1.56), door_mat)
 	_box_bounds(corr, "AbyssCurb_Far", Vector3(-11.40, 0.00, -1.56), Vector3(-11.30, 0.08, 1.56), door_mat)
 	_box_bounds(corr, "AbyssGirder_NearN", Vector3(-8.62, -0.18, -1.22), Vector3(-8.30, -0.04, -1.04), door_mat, false)
 	_box_bounds(corr, "AbyssGirder_NearS", Vector3(-8.55, -0.18, 1.04), Vector3(-8.30, -0.04, 1.22), door_mat, false)
 	_box_bounds(corr, "AbyssGirder_FarN", Vector3(-11.30, -0.18, -1.22), Vector3(-10.98, -0.04, -1.04), door_mat, false)
 	_box_bounds(corr, "AbyssGirder_FarS", Vector3(-11.30, -0.18, 1.04), Vector3(-11.05, -0.04, 1.22), door_mat, false)
 	# Exposed underside skirt slabs so the corridor clearly hangs suspended in the black void
-	_box_bounds(corr, "CorridorUnderside_Near", Vector3(-8.30, -0.58, -1.56), Vector3(-8.12, -0.20, 1.56), wall_mat, false)
+	_box_bounds(corr, "CorridorUnderside_Near", Vector3(-8.30, -0.58, -1.84), Vector3(-8.12, -0.20, 1.56), wall_mat, false)
 	_box_bounds(corr, "CorridorUnderside_Far", Vector3(-11.48, -0.58, -1.56), Vector3(-11.30, -0.20, 1.56), wall_mat, false)
 	# Deep descending concrete support piers vanishing into the pitch-black abyss below
 
 	# PitchBlackAbyss & distant abyss columns replaced by AbyssVistaBuilder
 
-	# Corridor Teal Light Switch on North Wall (initially blocked by MovableClutter!)
+	# Corridor Teal Light Switch on North Wall (z=-1.88, initially blocked by MovableClutter!)
 	var csw_grp := Node3D.new()
 	kit.put(corr, csw_grp, "CorridorSwitch")
-	var csw_plate := _box_bounds(csw_grp, "CorrSwitchPlate", Vector3(-7.42, 1.14, -1.60), Vector3(-7.22, 1.36, -1.55), inter_mat)
-	var csw_tog := _box_bounds(csw_grp, "CorrSwitchToggle", Vector3(-7.35, 1.21, -1.55), Vector3(-7.29, 1.29, -1.51), door_mat, false)
-	var csw_ind := _box_bounds(csw_grp, "CorrSwitchIndicator", Vector3(-7.36, 1.30, -1.55), Vector3(-7.28, 1.35, -1.525), _make_emissive_mat(Color(0.24, 0.88, 0.86), Color(0.24, 0.88, 0.86), 1.6), false)
+	var csw_plate := _box_bounds(csw_grp, "CorrSwitchPlate", Vector3(-7.42, 1.14, -1.88), Vector3(-7.22, 1.36, -1.83), inter_mat)
+	var csw_tog := _box_bounds(csw_grp, "CorrSwitchToggle", Vector3(-7.35, 1.21, -1.83), Vector3(-7.29, 1.29, -1.79), door_mat, false)
+	var csw_ind := _box_bounds(csw_grp, "CorrSwitchIndicator", Vector3(-7.36, 1.30, -1.83), Vector3(-7.28, 1.35, -1.805), _make_emissive_mat(Color(0.24, 0.88, 0.86), Color(0.24, 0.88, 0.86), 1.6), false)
 	csw_ind.set_meta("whitebox_preserve", true)
 	kit.interactable(csw_plate, "corridor_switch", "走廊灯开关", "Corridor Light Switch", "开关走廊灯", "Toggle Corridor Light", "toggle_corridor_light", Vector3(0.0, 0.05, 0.18), "Interactable")
 
-	# Far-side Exit Door (recessed frame, door leaf, metal handle, threshold & glowing exit sign)
+	# Far-side Exit Door (recessed frame, door leaf positioned at west wall edge so -90 deg swing clears frame cleanly)
 	_box_bounds(corr, "ExitDoor_FrameTop", Vector3(-14.80, 2.22, -0.66), Vector3(-14.66, 2.32, 0.66), door_mat)
 	_box_bounds(corr, "ExitDoor_FrameN", Vector3(-14.80, 0.00, -0.66), Vector3(-14.66, 2.22, -0.56), door_mat)
 	_box_bounds(corr, "ExitDoor_FrameS", Vector3(-14.80, 0.00, 0.56), Vector3(-14.66, 2.22, 0.66), door_mat)
-	var exit_leaf := _box_bounds(corr, "ExitDoor_Leaf", Vector3(-14.80, 0.02, -0.55), Vector3(-14.72, 2.20, 0.55), prop_mat)
-	var exit_hdl := _box_bounds(corr, "ExitDoor_Handle", Vector3(-14.72, 0.98, 0.34), Vector3(-14.62, 1.16, 0.44), _make_emissive_mat(Color(0.92, 0.82, 0.45), Color(0.85, 0.72, 0.30), 0.45), false)
+	var exit_leaf := _box_bounds(corr, "ExitDoor_Leaf", Vector3(-15.02, 0.02, -0.55), Vector3(-14.94, 2.20, 0.55), door_mat)
+	# Sleek brushed-steel lever handle parented onto ExitDoor_Leaf (replaces oversized light-yellow placeholder block)
+	var exit_hdl := _box_bounds(exit_leaf, "ExitDoor_Handle", Vector3(0.04, -0.04, 0.34), Vector3(0.075, -0.01, 0.45), heavy_steel_mat, false)
 	exit_hdl.set_meta("whitebox_preserve", true)
-	kit.interactable(exit_leaf, "exit_door", "出口门", "Exit Door", "离开", "Open Exit", "open_exit", Vector3(0.25, 0.05, 0.0), "Interactable")
+	kit.interactable(exit_leaf, "exit_door", "出口门", "Exit Door", "离开", "Open Exit", "open_exit", Vector3(0.32, 0.05, 0.0), "Interactable")
 	var exit_sign := _box_bounds(corr, "ExitDoor_Beacon", Vector3(-14.74, 2.36, -0.26), Vector3(-14.64, 2.50, 0.26), _make_emissive_mat(Color(0.28, 0.94, 0.82), Color(0.22, 0.90, 0.78), 2.2), false)
 	exit_sign.set_meta("whitebox_preserve", true)
 
@@ -375,7 +392,7 @@ func build() -> void:
 	_box_bounds(dark_props, "DarkChair_Leg3", Vector3(1.68, 0.00, -1.12), Vector3(1.74, 0.42, -1.06), prop_mat)
 	_box_bounds(dark_props, "DarkChair_Leg4", Vector3(2.06, 0.00, -1.12), Vector3(2.12, 0.42, -1.06), prop_mat)
 
-	# 2e2. Pre-Sleep Closed Vent Grille Cover (covers bedroom vent before sleep; vanishes after wake-up shift!)
+	# 2e2. Sealed Vent Grille Cover (bolted with 4 screws; stays sealed after wake-up until unscrewed with Screwdriver!)
 	var pre_grille := Node3D.new()
 	kit.put(dyn, pre_grille, "VentPreSleepGrille")
 	var pg_plate := _box_bounds(pre_grille, "VentCover_Plate", Vector3(-3.04, 1.82, -0.43), Vector3(-3.01, 3.04, 0.43), heavy_steel_mat)
@@ -383,37 +400,63 @@ func build() -> void:
 	for sy in [2.04, 2.34, 2.64, 2.90]:
 		var sl := _box_bounds(pre_grille, "VentCover_Slat_%d" % int(sy * 100), Vector3(-3.01, sy, -0.41), Vector3(-2.98, sy + 0.05, 0.41), door_mat, false)
 		sl.set_meta("whitebox_preserve", true)
+	var screw_mat := _make_emissive_mat(Color(0.76, 0.68, 0.48), Color(0.95, 0.76, 0.36), 0.75)
+	var screw_idx := 0
+	for sc_pos in [
+		Vector3(-2.99, 1.90, -0.36),
+		Vector3(-2.99, 1.90, 0.36),
+		Vector3(-2.99, 2.96, -0.36),
+		Vector3(-2.99, 2.96, 0.36),
+	]:
+		screw_idx += 1
+		var sc := _box_bounds(pre_grille, "VentScrew_%d" % screw_idx, sc_pos - Vector3(0.015, 0.025, 0.025), sc_pos + Vector3(0.015, 0.025, 0.025), screw_mat, false)
+		sc.set_meta("whitebox_preserve", true)
+	kit.interactable(pg_plate, "unscrew_vent_grille", "封闭通风口挡板（4处螺孔）", "Sealed Vent Grille", "用螺丝刀卸下螺孔", "Unscrew Vent Bolts", "unscrew_vent_grille", Vector3(0.35, -0.15, 0.0), "Interactable", Vector3(1.5, 2.0, 2.8))
+
+	# Bedroom Pickupable Screwdriver (一字螺丝刀) tucked on east sideboard so player must explore bedroom post-wake
+	var sd_root := Node3D.new()
+	kit.put(dyn, sd_root, "PickupScrewdriver", Vector3(2.38, 0.76, -1.30))
+	var sd_handle_mat := _make_emissive_mat(Color(0.82, 0.36, 0.16), Color(0.95, 0.52, 0.18), 0.95)
+	var sd_shaft_mat := _make_matte_mat(Color(0.76, 0.80, 0.84), 0.25)
+	var sd_handle := _box_bounds(sd_root, "Screwdriver_Handle", Vector3(-0.08, 0.01, -0.022), Vector3(0.04, 0.052, 0.022), sd_handle_mat, false)
+	var sd_shaft := _box_bounds(sd_root, "Screwdriver_Shaft", Vector3(0.04, 0.022, -0.008), Vector3(0.20, 0.038, 0.008), sd_shaft_mat, false)
+	sd_handle.set_meta("whitebox_preserve", true)
+	sd_shaft.set_meta("whitebox_preserve", true)
+	kit.interactable(sd_root, "pickup_screwdriver", "一字螺丝刀", "Flathead Screwdriver", "拾取螺丝刀", "Pick Up Screwdriver", "pickup_screwdriver", Vector3(0.0, 0.12, 0.0), "Interactable", Vector3(1.4, 1.8, 2.6))
 
 	# 2f. Corridor Vent Back-Seal Wall (silently seals vent behind player after dropping in!)
 	_box_bounds(dyn, "CorridorVentSealedWall", Vector3(-5.60, 1.80, -0.45), Vector3(-5.36, 3.12, 0.45), wall_mat)
 
-	# 2g. Corridor Movable Front Clutter (blocks WorkLightAnchor beam to peek slit, leaves North-wall CorridorSwitch reachable!)
+	# 2g. Corridor Movable Front Clutter (physically blocks both North corridor passage & WorkLightAnchor ray!)
 	var mov_clutter := Node3D.new()
 	kit.put(dyn, mov_clutter, "MovableClutter")
-	var mc_base := _box_bounds(mov_clutter, "MovCrate_Bottom", Vector3(-7.58, 0.00, -0.42), Vector3(-6.92, 0.88, 0.42), crate_mat)
-	var mc_top := _box_bounds(mov_clutter, "MovCrate_Top", Vector3(-7.52, 0.88, -0.38), Vector3(-6.98, 1.84, 0.38), wood_mat)
-	var mc_side := _box_bounds(mov_clutter, "MovCrate_Side", Vector3(-7.54, 0.00, 0.44), Vector3(-7.08, 0.68, 0.84), crate_mat)
+	var mc_base := _box_bounds(mov_clutter, "MovCrate_Bottom", Vector3(-7.58, 0.00, -1.68), Vector3(-6.92, 0.96, -0.54), crate_mat)
+	var mc_top := _box_bounds(mov_clutter, "MovCrate_Top", Vector3(-7.52, 0.96, -1.58), Vector3(-6.98, 1.88, -0.64), wood_mat)
+	var mc_side := _box_bounds(mov_clutter, "MovCrate_Side", Vector3(-6.92, 0.00, -1.42), Vector3(-6.62, 0.64, -0.72), crate_mat)
+	# Upper crate stays on physics layer 5 (bit 16): blocks WorkLight raycast (mask=all) without crushing camera spring arm (mask=15)
+	if mc_top is StaticBody3D:
+		(mc_top as StaticBody3D).collision_layer = 16
 	for mc_n in [mc_base, mc_top, mc_side]:
 		mc_n.set_meta("whitebox_preserve", true)
 	kit.interactable(mc_base, "clear_clutter", "挡路木箱", "Blocking Crates", "推开木箱", "Push Crates Aside", "clear_clutter", Vector3(0.45, 0.55, 0.0), "Interactable")
 
 	# 2h. Corridor Immovable Floor-to-Ceiling Debris Bulkhead (un-climbable; erased by Darkness Shift!)
-	# Spans y in [0.00, 3.18] and z in [-1.26, +1.26] with a narrow eye-level peek slit (z in [-0.30, 0.30], y in [1.32, 1.72])
+	# Spans y in [0.00, 3.18] and z in [-1.84, +1.56] with a narrow peek slit (z in [-1.08, 0.32], y in [0.96, 1.76])
+	# aligned with the real physical ray from WorkLightHead (-6.28, 2.18, -1.52) to BRIDGE_MIDPOINT (-9.80, 0.35, 0.0).
 	var heavy_debris := Node3D.new()
 	kit.put(dyn, heavy_debris, "HeavyDebrisWall")
-	# Unmistakable floor-to-ceiling stacked industrial clutter barricade (staggered crates/beams, un-climbable, eye-level peek gap!)
 	var hd_nodes := [
-		_box_bounds(heavy_debris, "Debris_LeftBot", Vector3(-8.16, 0.00, -1.56), Vector3(-7.68, 1.48, -0.34), heavy_rubble_mat),
-		_box_bounds(heavy_debris, "Debris_LeftTop", Vector3(-8.14, 1.48, -1.54), Vector3(-7.74, 3.18, -0.32), heavy_steel_mat),
+		_box_bounds(heavy_debris, "Debris_LeftBot", Vector3(-8.16, 0.00, -1.84), Vector3(-7.68, 1.48, -1.10), heavy_rubble_mat),
+		_box_bounds(heavy_debris, "Debris_LeftTop", Vector3(-8.14, 1.48, -1.82), Vector3(-7.74, 3.18, -1.08), heavy_steel_mat),
 		_box_bounds(heavy_debris, "Debris_RightBot", Vector3(-8.16, 0.00, 0.34), Vector3(-7.66, 1.56, 1.56), heavy_rubble_mat),
 		_box_bounds(heavy_debris, "Debris_RightTop", Vector3(-8.14, 1.56, 0.32), Vector3(-7.74, 3.18, 1.54), heavy_steel_mat),
-		_box_bounds(heavy_debris, "Debris_MidBot", Vector3(-8.12, 0.00, -0.34), Vector3(-7.72, 1.28, 0.34), heavy_steel_mat),
-		_box_bounds(heavy_debris, "Debris_MidTop", Vector3(-8.14, 1.76, -0.32), Vector3(-7.72, 3.18, 0.32), heavy_rubble_mat),
+		_box_bounds(heavy_debris, "Debris_MidBot", Vector3(-8.12, 0.00, -1.10), Vector3(-7.72, 0.96, 0.34), heavy_steel_mat),
+		_box_bounds(heavy_debris, "Debris_MidTop", Vector3(-8.14, 1.76, -1.08), Vector3(-7.72, 3.18, 0.32), heavy_rubble_mat),
 		_box_bounds(heavy_debris, "Debris_SouthCrate", Vector3(-7.64, 0.00, 0.86), Vector3(-7.04, 0.76, 1.54), heavy_rubble_mat),
 		_box_bounds(heavy_debris, "Debris_SouthBoxTop", Vector3(-7.58, 0.76, 0.94), Vector3(-7.12, 1.28, 1.46), heavy_steel_mat),
 	]
-	hd_nodes.append(_box_bounds(heavy_debris, "Debris_BeamTop", Vector3(-7.72, 1.76, -1.50), Vector3(-7.66, 1.90, 1.50), crate_mat, false))
-	hd_nodes.append(_box_bounds(heavy_debris, "Debris_BeamMid", Vector3(-7.70, 1.18, -1.50), Vector3(-7.64, 1.28, 1.50), crate_mat, false))
+	hd_nodes.append(_box_bounds(heavy_debris, "Debris_BeamTop", Vector3(-7.72, 1.76, -1.78), Vector3(-7.66, 1.90, 1.50), crate_mat, false))
+	hd_nodes.append(_box_bounds(heavy_debris, "Debris_BeamMid", Vector3(-7.70, 0.86, -1.78), Vector3(-7.64, 0.96, 1.50), crate_mat, false))
 	for hdn in hd_nodes:
 		hdn.set_meta("whitebox_preserve", true)
 
@@ -431,7 +474,7 @@ func build() -> void:
 	_box_bounds(bed_grp, "Bed_Pillow", Vector3(-2.72, 0.54, 1.94), Vector3(-2.28, 0.66, 2.66), floor_mat)
 	kit.interactable(bed_frame, "sleep_bed", "床", "Bed", "入睡", "Sleep", "sleep_bed", Vector3(0.0, 0.65, 0.0), "Interactable")
 
-	# Lit-zone Nightstand + Bedside Lamp + Safe Suitcase
+	# Lit-zone Nightstand + Bedside Lamp (zero suitcase/bag props in 1-1)
 	_box_bounds(props, "Nightstand", Vector3(-0.58, 0.00, 2.25), Vector3(0.02, 0.62, 2.85), prop_mat)
 	_box_bounds(props, "BedsideLamp_Base", Vector3(-0.38, 0.62, 2.45), Vector3(-0.18, 0.68, 2.65), door_mat, false)
 	_box_bounds(props, "BedsideLamp_Stem", Vector3(-0.31, 0.68, 2.52), Vector3(-0.25, 0.94, 2.58), door_mat, false)
@@ -439,17 +482,17 @@ func build() -> void:
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	shade.set_meta("whitebox_preserve", true)
 
-	_box_bounds(props, "SafeSuitcase_Body", Vector3(-0.48, 0.00, 1.48), Vector3(0.12, 0.42, 1.82), inter_mat)
-	_box_bounds(props, "SafeSuitcase_Handle", Vector3(-0.28, 0.42, 1.62), Vector3(-0.08, 0.48, 1.68), door_mat, false)
-
-	# Grounded bedroom chest of drawers (y=0.85) + stacked wooden trunk on top (y=0.85..1.42) — zero floating ledges!
+	# Grounded bedroom climbing staircase to west vent (every step delta <= 0.48m):
+	# Floor (0.00) -> pulled-out lower drawer (0.44) -> Dresser top (0.85) -> Trunk (1.33) -> Vent floor (1.80)
 	var dresser := Node3D.new()
 	kit.put(props, dresser, "WestDresser")
-	var dr_b := _box_bounds(dresser, "Dresser_Body", Vector3(-2.98, 0.00, -0.52), Vector3(-2.10, 0.85, 0.52), wood_mat)
+	var dr_b := _box_bounds(dresser, "Dresser_Body", Vector3(-2.98, 0.00, -0.52), Vector3(-2.02, 0.85, 0.52), wood_mat)
 	dr_b.set_meta("whitebox_preserve", true)
-	_box_bounds(dresser, "Dresser_Drawer1", Vector3(-2.10, 0.52, -0.44), Vector3(-2.06, 0.78, 0.44), prop_mat, false)
-	_box_bounds(dresser, "Dresser_Drawer2", Vector3(-2.10, 0.16, -0.44), Vector3(-2.06, 0.44, 0.44), prop_mat, false)
-	var dr_t := _box_bounds(dresser, "Dresser_Trunk", Vector3(-2.96, 0.85, -0.42), Vector3(-2.42, 1.42, 0.42), crate_mat)
+	_box_bounds(dresser, "Dresser_Drawer1", Vector3(-2.02, 0.52, -0.44), Vector3(-1.96, 0.78, 0.44), prop_mat, false)
+	var dr_step := _box_bounds(dresser, "Dresser_Drawer2", Vector3(-2.02, 0.04, -0.44), Vector3(-1.52, 0.44, 0.44), prop_mat, true)
+	dr_step.set_meta("whitebox_preserve", true)
+	_box_bounds(dresser, "Dresser_Drawer2_Handle", Vector3(-1.52, 0.22, -0.14), Vector3(-1.49, 0.28, 0.14), inter_mat, false)
+	var dr_t := _box_bounds(dresser, "Dresser_Trunk", Vector3(-2.96, 0.85, -0.42), Vector3(-2.44, 1.33, 0.42), crate_mat)
 	dr_t.set_meta("whitebox_preserve", true)
 
 	# Wall Main-Light Switch (South inner wall east of bed foot, panoramic view of door/window/vent)
@@ -561,15 +604,15 @@ func build() -> void:
 	corr_light.shadow_normal_bias = 1.2
 	kit.put(lighting, corr_light, "CorridorTealLight", Vector3(-6.75, 2.94, 0.0))
 
-	# Corridor-origin dim teal spill spotlight aimed East (+X) through vent duct onto bedroom west wall (zero light inside duct!)
+	# Corridor-origin cyan-teal spill spotlight aimed East (+X) through vent duct onto bedroom west wall & dresser steps
 	var vent_spill := SpotLight3D.new()
-	vent_spill.light_color = Color(0.18, 0.78, 0.80)
-	vent_spill.light_energy = 1.15
-	vent_spill.spot_range = 9.2
-	vent_spill.spot_angle = 32.0
-	vent_spill.spot_attenuation = 0.65
+	vent_spill.light_color = Color(0.18, 0.82, 0.84)
+	vent_spill.light_energy = 1.65
+	vent_spill.spot_range = 10.5
+	vent_spill.spot_angle = 38.0
+	vent_spill.spot_attenuation = 0.58
 	vent_spill.shadow_enabled = true
-	vent_spill.rotation_degrees = Vector3(-13.5, -90.0, 0.0)
+	vent_spill.rotation_degrees = Vector3(-14.5, -90.0, 0.0)
 	kit.put(lighting, vent_spill, "CorridorVentSpillSpot", Vector3(-6.20, 2.65, 0.0))
 
 	# 4g. Corridor Switch Guide Halo (visible when corridor light is OFF)
@@ -580,7 +623,7 @@ func build() -> void:
 	csw_guide.omni_attenuation = 0.6
 	csw_guide.shadow_enabled = false
 	csw_guide.visible = false
-	kit.put(lighting, csw_guide, "CorridorSwitchGuideLight", Vector3(-7.32, 1.32, -1.42))
+	kit.put(lighting, csw_guide, "CorridorSwitchGuideLight", Vector3(-7.32, 1.32, -1.70))
 
 	# 4h. Far-Side Corridor Exit Fixture + Subtle Teal Beacon Light
 	var exit_fix := Node3D.new()
@@ -644,9 +687,9 @@ func build() -> void:
 	vol_room_dark.box_size = Vector3(6.2, 4.0, 6.2)
 	vol_room_dark.blend_distance = 0.45
 	vol_room_dark.blend_speed = 12.0
-	vol_room_dark.ambient_light_color = Color(0.0, 0.0, 0.0)
-	vol_room_dark.ambient_light_energy = 0.0
-	vol_room_dark.background_color = Color(0.0, 0.0, 0.0)
+	vol_room_dark.ambient_light_color = Color(0.14, 0.16, 0.22)
+	vol_room_dark.ambient_light_energy = 0.22
+	vol_room_dark.background_color = Color(0.01, 0.012, 0.018)
 	vol_room_dark.tonemap_exposure = 0.82
 	vol_room_dark.fog_enabled = true
 	vol_room_dark.fog_light_color = Color(0.0, 0.0, 0.0)
@@ -657,36 +700,54 @@ func build() -> void:
 
 	var vol_corr_teal := LocalEnvVol.new()
 	vol_corr_teal.priority = 14
-	vol_corr_teal.box_size = Vector3(10.0, 4.4, 3.8)
-	vol_corr_teal.blend_distance = 0.55
-	vol_corr_teal.blend_speed = 8.0
-	vol_corr_teal.ambient_light_color = Color(0.20, 0.48, 0.50)
-	vol_corr_teal.ambient_light_energy = 0.14
-	vol_corr_teal.background_color = Color(0.0, 0.0, 0.0)
+	vol_corr_teal.box_size = Vector3(10.4, 4.8, 4.4)
+	vol_corr_teal.blend_distance = 1.10
+	vol_corr_teal.blend_speed = 4.5
+	vol_corr_teal.ambient_light_color = Color(0.20, 0.48, 0.54)
+	vol_corr_teal.ambient_light_energy = 0.16
+	# Deep slate-blue / dark-blue fog (#080D14) so aerial black filaments form clear silhouettes
+	vol_corr_teal.background_color = Color(0.031, 0.051, 0.078)
 	vol_corr_teal.tonemap_exposure = 0.92
 	vol_corr_teal.fog_enabled = true
-	vol_corr_teal.fog_light_color = Color(0.015, 0.055, 0.065)
-	vol_corr_teal.fog_light_energy = 0.35
-	vol_corr_teal.fog_density = 0.048
+	vol_corr_teal.fog_light_color = Color(0.045, 0.082, 0.118)
+	vol_corr_teal.fog_light_energy = 0.55
+	vol_corr_teal.fog_density = 0.032
 	vol_corr_teal.whitebox_fresnel_strength = 0.02
 	kit.put(env_vols, vol_corr_teal, "EnvVol_CorridorTeal", Vector3(-10.20, 1.60, 0.0))
 
 	var vol_corr_dark := LocalEnvVol.new()
 	vol_corr_dark.active = false
 	vol_corr_dark.priority = 24
-	vol_corr_dark.box_size = Vector3(10.0, 4.4, 3.8)
-	vol_corr_dark.blend_distance = 0.45
-	vol_corr_dark.blend_speed = 14.0
-	vol_corr_dark.ambient_light_color = Color(0.0, 0.0, 0.0)
-	vol_corr_dark.ambient_light_energy = 0.0
-	vol_corr_dark.background_color = Color(0.0, 0.0, 0.0)
+	vol_corr_dark.box_size = Vector3(10.4, 4.8, 4.4)
+	vol_corr_dark.blend_distance = 0.75
+	vol_corr_dark.blend_speed = 8.0
+	vol_corr_dark.ambient_light_color = Color(0.06, 0.10, 0.14)
+	vol_corr_dark.ambient_light_energy = 0.12
+	vol_corr_dark.background_color = Color(0.012, 0.020, 0.032)
 	vol_corr_dark.tonemap_exposure = 0.80
 	vol_corr_dark.fog_enabled = true
-	vol_corr_dark.fog_light_color = Color(0.0, 0.0, 0.0)
-	vol_corr_dark.fog_light_energy = 0.0
-	vol_corr_dark.fog_density = 0.075
+	vol_corr_dark.fog_light_color = Color(0.012, 0.020, 0.032)
+	vol_corr_dark.fog_light_energy = 0.15
+	vol_corr_dark.fog_density = 0.060
 	vol_corr_dark.whitebox_fresnel_strength = 0.0
 	kit.put(env_vols, vol_corr_dark, "EnvVol_CorridorDark", Vector3(-10.20, 1.60, 0.0))
+
+	# Dedicated ExitRevealAlcove volume so stepping through ExitDoor never snaps back to default WorldEnvironment
+	var vol_alcove := LocalEnvVol.new()
+	vol_alcove.priority = 15
+	vol_alcove.box_size = Vector3(8.4, 4.4, 6.4)
+	vol_alcove.blend_distance = 1.15
+	vol_alcove.blend_speed = 4.5
+	vol_alcove.ambient_light_color = Color(0.24, 0.44, 0.62)
+	vol_alcove.ambient_light_energy = 0.18
+	vol_alcove.background_color = Color(0.031, 0.051, 0.078)
+	vol_alcove.tonemap_exposure = 0.94
+	vol_alcove.fog_enabled = true
+	vol_alcove.fog_light_color = Color(0.045, 0.086, 0.132)
+	vol_alcove.fog_light_energy = 0.50
+	vol_alcove.fog_density = 0.028
+	vol_alcove.whitebox_fresnel_strength = 0.02
+	kit.put(env_vols, vol_alcove, "EnvVol_ExitAlcove", Vector3(-18.80, 1.70, 0.0))
 
 	# ── 5. Native ShoulderPlayer3D (Zero node rotation; yaw set via spawn_at) ──
 	var player := PlayerScript.new()
@@ -708,6 +769,7 @@ func build() -> void:
 	for builder_path in [
 		"res://levels/whitebox/1-1/builders/AbyssVistaBuilder.gd",
 		"res://levels/whitebox/1-1/builders/CorridorQuantumBuilder.gd",
+		"res://levels/whitebox/1-1/builders/CorridorVerticalLoopsBuilder.gd",
 		"res://levels/whitebox/1-1/builders/BedroomVentBuilder.gd",
 		"res://levels/whitebox/1-1/builders/BedroomPropsBuilder.gd",
 	]:
@@ -724,6 +786,11 @@ func build() -> void:
 	var v4 := _audit_no_same_normal_coplanar_overlap("CORRIDOR_SHIFTED", ["VentPreSleepGrille", "DoorOpenableGroup", "WindowOpenableGroup", "DarkZoneProps", "DarkExtraProps", "HeavyDebrisWall", "Player"])
 	assert(v1 == 0 and v2 == 0 and v3 == 0 and v4 == 0, "Coplanar overlap audit failed! v1=%d v2=%d v3=%d v4=%d" % [v1, v2, v3, v4])
 
+	# ── 7. Automated Bag/Suitcase/Pouch Blacklist Audit (Zero-Bag Invariant for 1-1) ──
+	var bag_violations := _audit_no_bag_nodes(scene)
+	assert(bag_violations.is_empty(), "BAG_BLACKLIST_VIOLATION: forbidden nodes found in 1-1: %s" % ", ".join(bag_violations))
+	print("BAG_BLACKLIST_AUDIT: PASS (0 forbidden nodes matching bag|briefcase|satchel|suitcase|pouch)")
+
 	var ps := PackedScene.new()
 	var err := ps.pack(scene)
 	assert(err == OK, "pack failed: %d" % err)
@@ -731,6 +798,22 @@ func build() -> void:
 	assert(err == OK, "save failed: %d" % err)
 	print("saved %s (%d nodes): OK" % [OUT_PATH, _count_nodes(scene)])
 	scene.free()
+
+
+func _audit_no_bag_nodes(root_node: Node) -> Array[String]:
+	var regex := RegEx.new()
+	regex.compile("(?i)(bag|briefcase|satchel|suitcase|pouch)")
+	var hits: Array[String] = []
+	var stack: Array[Node] = [root_node]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if regex.search(String(cur.name)) != null:
+			var rel := str(root_node.get_path_to(cur))
+			print("BAG_BLACKLIST_HIT: %s" % rel)
+			hits.append(rel)
+		for child in cur.get_children():
+			stack.append(child)
+	return hits
 
 
 func _set_owner_recursive(node: Node, own: Node) -> void:

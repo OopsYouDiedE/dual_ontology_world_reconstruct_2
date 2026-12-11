@@ -6,11 +6,11 @@
 
 ## 开始游戏
 
-主场景：[app/Run.tscn](app/Run.tscn)。开场路线与触发见[值夜休息室设计](docs/design/wake-room-opening.md)。已有首次出征完成存档的玩家延续大厅流程。准备好 Godot 4.7.2 .NET 与 .NET 8 后，在仓库根运行：
+主场景：[app/Run.tscn](app/Run.tscn)。开场路线与触发见[值夜休息室设计](docs/design/wake-room-opening.md)。已有首次出征完成存档的玩家延续大厅流程。准备好 Godot 4.8 .NET 与 .NET 10 后，在仓库根运行：
 
 ```powershell
 dotnet build DualOntologyWorldReconstruct2.csproj
-& .runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64.exe --path . -- --run-seed=1
+& .runtime/godot/4.8/Godot_v4.8-stable_mono_win64.exe --path . -- --run-seed=1
 ```
 
 WASD 移动，鼠标转动视角（释放后可点击画面重新捕获），E 操作或过门，Tab 查手册，Esc 放下文件。可以独行或在大厅先招募居民。看路线图选西边的毛毡或东边的棘轮；到折返闸后可继续，也可回营休整一次，再从原处出发。

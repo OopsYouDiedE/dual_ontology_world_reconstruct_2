@@ -47,6 +47,8 @@ var dialogue_presenter
 ## The resident world rules of this level (attached after _on_level_ready()).
 var world_rules: WorldRuleHost
 
+const BLUEPRINT_MODAL_ID := &"blueprint_inspector"
+
 var _objects_root: Node3D
 var _gizmo_root: Node3D
 var _inspector_panel: PanelContainer
@@ -296,6 +298,18 @@ func play_dialogue(dialogue_id: String) -> bool:
 				return true
 	return false
 
+func _modal_guard() -> Node:
+	return get_tree().root.get_node_or_null("WindowFocusMouseGuard") if is_inside_tree() else null
+
+func _has_active_modal() -> bool:
+	var guard := _modal_guard()
+	return guard != null and bool(guard.call("has_modal"))
+
+func _exit_tree() -> void:
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("pop_modal", BLUEPRINT_MODAL_ID)
+
 func _runtime_view() -> Dictionary:
 	var cam := get_level_camera()
 	var vp_rect := get_viewport().get_visible_rect()
@@ -304,7 +318,7 @@ func _runtime_view() -> Dictionary:
 		"rect": vp_rect,
 		"vp_size": vp_rect.size,
 		"player_pos": get_player_position(),
-		"can_show": true,
+		"can_show": not _has_active_modal(),
 	}
 
 func _input(event: InputEvent) -> void:
@@ -313,11 +327,19 @@ func _input(event: InputEvent) -> void:
 			set_blueprint_inspector_visible(not _inspector_visible)
 			get_viewport().set_input_as_handled()
 			return
+	if _has_active_modal():
+		return
 	if is_instance_valid(runtime) and runtime.handle_input(event):
 		get_viewport().set_input_as_handled()
 
 func set_blueprint_inspector_visible(visible_flag: bool) -> void:
 	_inspector_visible = visible_flag
+	var guard := _modal_guard()
+	if guard != null:
+		if _inspector_visible:
+			guard.call("push_modal", BLUEPRINT_MODAL_ID, Callable(self, "set_blueprint_inspector_visible").bind(false))
+		else:
+			guard.call("pop_modal", BLUEPRINT_MODAL_ID)
 	if is_instance_valid(_gizmo_root):
 		_gizmo_root.visible = _inspector_visible
 	# The blueprint is a menu: the resident rules freeze while it is open, their drawings show.
@@ -376,6 +398,7 @@ func _build_blueprint_inspector() -> void:
 	var font := UiStyle.make_font()
 	_inspector_panel = PanelContainer.new()
 	_inspector_panel.name = "LevelBlueprintInspector"
+	_inspector_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_inspector_panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	_inspector_panel.offset_left = 18.0
 	_inspector_panel.offset_top = 18.0

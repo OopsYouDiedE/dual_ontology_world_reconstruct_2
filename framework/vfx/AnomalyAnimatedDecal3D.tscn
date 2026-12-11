@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://framework/vfx/AnomalyAnimatedDecal3D.gd" id="1_decal"]
+
+[node name="AnomalyAnimatedDecal3D" type="Decal"]
+size = Vector3(1.8, 0.6, 1.8)
+albedo_mix = 0.9
+emission_energy = 1.6
+script = ExtResource("1_decal")

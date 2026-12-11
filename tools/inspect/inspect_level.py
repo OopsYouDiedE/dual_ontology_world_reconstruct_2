@@ -24,13 +24,15 @@ def find_godot() -> str:
         os.environ.get("GODOT_BIN", ""),
         shutil.which("godot") or "",
         shutil.which("godot4") or "",
+        str(ROOT / ".runtime/godot/4.8/Godot_v4.8-stable_mono_win64_console.exe"),
         str(ROOT / ".runtime/godot/4.7.2/Godot_v4.7.2-stable_mono_win64_console.exe"),
+        "/home/spark/godot_48/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64",
         "/home/spark/godot_472/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64",
         "/home/spark/godot/Godot_v4.7.2-stable_mono_linux_x86_64/Godot_v4.7.2-stable_mono_linux.x86_64",
     ]:
         if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
-    raise SystemExit("ERROR: Godot 4.7.2 binary not found. Set GODOT_BIN.")
+    raise SystemExit("ERROR: Godot 4.8 binary not found. Set GODOT_BIN.")
 
 
 def check_dependency_uniqueness() -> dict:

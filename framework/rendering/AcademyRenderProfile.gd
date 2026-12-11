@@ -134,3 +134,24 @@ static func make_hall_finish(
 		m.set_shader_parameter("triplanar_detail", 0.90 if is_wood else 0.88)
 		m.set_shader_parameter("normal_strength", 0.36 if is_wood else (0.18 if is_runner else 0.32))
 	return m
+
+
+## Godot 4.8 Forward+ runtime check (safe on gl_compatibility / headless CI).
+static func is_forward_plus() -> bool:
+	return str(RenderingServer.get_current_rendering_method()) == "forward_plus"
+
+
+## Godot 4.8 interior grounding: enables Screen-Space Contact Shadows on key lights
+## and restrained SSAO (paired with project-level Multi-Bounce AO) to eliminate
+## furniture/shelf/stair floating without muddying cel-shaded surfaces.
+static func apply_interior_grounding(env: Environment, key_light: Light3D = null) -> void:
+	if env != null and is_forward_plus():
+		env.ssao_enabled = true
+		env.ssao_radius = 0.65
+		env.ssao_intensity = 1.45
+		env.ssao_power = 1.35
+		env.ssao_detail = 0.55
+		env.ssao_light_affect = 0.18
+	if key_light != null and is_forward_plus():
+		key_light.shadow_contact_shadows_allow = true
+		key_light.shadow_contact_shadows_blur = 0.22

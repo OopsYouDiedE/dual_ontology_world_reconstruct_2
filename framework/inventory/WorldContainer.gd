@@ -43,6 +43,7 @@ signal noise_emitted(loudness: float, world_pos: Vector3)
 @export var open_anim_duration: float = 0.30
 
 var _storage: _InventoryContainer = null
+var _bound_inventory: _SlotInventory = null
 var _is_open: bool = false
 var _is_dirty: bool = false
 var _search_state: SearchState = SearchState.SEARCHED
@@ -156,8 +157,22 @@ func get_prompt_status_tag() -> String:
 	return "已搜查 (%d件)" % _storage.get_item_count()
 
 
+func _exit_tree() -> void:
+	if _bound_inventory != null and is_instance_valid(_bound_inventory):
+		if _bound_inventory.world_container_closed.is_connected(_on_inventory_world_container_closed):
+			_bound_inventory.world_container_closed.disconnect(_on_inventory_world_container_closed)
+	_bound_inventory = null
+
+
 func open_for_inventory(player_inventory: _SlotInventory) -> void:
 	_ensure_storage()
+	if _bound_inventory != null and is_instance_valid(_bound_inventory) and _bound_inventory != player_inventory:
+		if _bound_inventory.world_container_closed.is_connected(_on_inventory_world_container_closed):
+			_bound_inventory.world_container_closed.disconnect(_on_inventory_world_container_closed)
+	_bound_inventory = player_inventory
+	if _bound_inventory != null and is_instance_valid(_bound_inventory):
+		if not _bound_inventory.world_container_closed.is_connected(_on_inventory_world_container_closed):
+			_bound_inventory.world_container_closed.connect(_on_inventory_world_container_closed)
 	_is_open = true
 	_animate_open_ratio(1.0)
 	noise_emitted.emit(0.35, _get_world_position())
@@ -168,12 +183,23 @@ func open_for_inventory(player_inventory: _SlotInventory) -> void:
 
 func close_for_inventory(player_inventory: _SlotInventory) -> void:
 	_ensure_storage()
+	var was_open := _is_open
 	_is_open = false
 	var rest_ratio := ajar_ratio if (_is_dirty and _search_state == SearchState.SEARCHED) else 0.0
 	_animate_open_ratio(rest_ratio)
 	if player_inventory != null and is_instance_valid(player_inventory):
 		if player_inventory.get_active_world_container() == _storage:
 			player_inventory.close_world_container()
+	if was_open:
+		container_closed.emit(_storage)
+
+
+func _on_inventory_world_container_closed(closed_container: _InventoryContainer) -> void:
+	if closed_container != _storage or not _is_open:
+		return
+	_is_open = false
+	var rest_ratio := ajar_ratio if (_is_dirty and _search_state == SearchState.SEARCHED) else 0.0
+	_animate_open_ratio(rest_ratio)
 	container_closed.emit(_storage)
 
 

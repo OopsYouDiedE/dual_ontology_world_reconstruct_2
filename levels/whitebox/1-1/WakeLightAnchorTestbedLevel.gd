@@ -13,7 +13,6 @@ const NARRATOR_SCRIPT_PATH := "res://levels/whitebox/1-1/WakeNarratorController.
 const JUICE_SCRIPT_PATH := "res://levels/whitebox/1-1/WakeJuiceAudioController.gd"
 const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
 const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
-const STRAP_RIG_SCRIPT_PATH := "res://framework/inventory/StrapEquipmentRig.gd"
 const WORLD_CONTAINER_SCRIPT_PATH := "res://framework/inventory/WorldContainer.gd"
 const CHESS_MINIGAME_SCRIPT_PATH := "res://framework/minigames/ChessboardMiniGameController.gd"
 const BLACK_KNIGHT_ITEM := {
@@ -32,7 +31,8 @@ const WORK_LIGHT_OFF := 0
 const WORK_LIGHT_WALL := 1
 const WORK_LIGHT_BRIDGE := 2
 const WORK_LIGHT_TARGET_WALL := Vector3(-8.16, 1.45, 0.0)
-const WORK_LIGHT_TARGET_BRIDGE := Vector3(-9.80, 0.25, 0.0)
+const WORK_LIGHT_TARGET_BRIDGE := Vector3(-9.80, 0.35, 0.0)
+const EXIT_ALCOVE_TRIGGER_X := -17.5
 
 enum Phase {
 	INTRO_AUTO,
@@ -49,6 +49,7 @@ enum IntroStep {
 	WALK_TO_DOOR,
 	OPEN_DOOR,
 	ENTER_ROOM,
+	WALK_TO_BED,
 }
 
 @export var auto_transition_to_next_level: bool = true
@@ -62,9 +63,7 @@ var _narrator: Node
 var _juice: Node
 var _inventory: Node
 var _inventory_hud: CanvasLayer
-var _strap_rig: Node
 var _dresser_drawer_container: Node
-var _suitcase_container: Node
 var _chess_controller: Node
 
 # Bedroom dynamic nodes
@@ -84,8 +83,15 @@ var chessboard_interactable: Node
 # Bedroom pickupable prop nodes
 var pickup_chess_knight: Node3D
 var pickup_newspaper: Node3D
-var pickup_belt_pouch: Node3D
-var pickup_detective_bag: Node3D
+var pickup_screwdriver: Node3D
+var vent_unscrew_interactable: Node
+
+# Light-Solidification (光照定型) & Exit Counterweight nodes
+var shaper_cone: Node3D
+var shaper_spot: SpotLight3D
+var shaper_interactable: Node
+var pit_relay_interactable: Node
+var exit_counterweight_interactable: Node
 
 # Corridor dynamic nodes
 var corridor_vent_sealed_wall: StaticBody3D
@@ -102,6 +108,7 @@ var work_light_interactable: Node
 var work_light_spot: SpotLight3D
 var work_light_beam: Node3D
 var work_light_beam_core: Node3D
+var work_light_ground_pool: Node3D
 var exit_door_hinge: Node3D
 var exit_door_leaf: Node3D
 var exit_door_interactable: Node
@@ -156,7 +163,12 @@ var _clutter_slide_done := false
 var _work_light_mode: int = WORK_LIGHT_WALL
 var _work_light_target_basis: Basis = Basis.IDENTITY
 var _work_light_has_target_basis := false
-var _work_light_unblocked := false
+var _work_light_ray_clear := false
+var _work_light_ray_dist := 0.0
+var _work_light_ray_frac := 1.0
+var _work_light_hit_pos := Vector3.ZERO
+var _work_light_hit_normal := Vector3.UP
+var _vent_spill_fade := 1.0
 var _debris_present := true
 var _bridge_present := true
 var _corridor_solved := false
@@ -169,8 +181,17 @@ var _chess_endgame_won := false
 var _chess_knight_collected := false
 var _chess_focus_active := false
 
+# Sealed Vent + Screwdriver + Light-Solidification (光照定型) state
+var _has_screwdriver := false
+var _vent_unscrewed := false
+var _vent_unscrew_t := -1.0
+var _shaper_powered := false
+var _bridge_solidified := false
+var _exit_counterweight_released := false
+
 # Exit door cliffhanger state
 var _exit_opened := false
+var _exit_reveal_t := 0.0
 var _exit_door_yaw := 0.0
 var _exit_door_target_yaw := 0.0
 var _exit_seq_t := 0.0
@@ -205,11 +226,16 @@ var _climb_sfx_cd := 0.0
 var _bridge_reveal_played := false
 var _wake_reveal_played := false
 var _wake_sting_timer := -1.0
+var _vent_exit_narrated := false
+var _exit_vo_done_t := 0.0
 
 # UI overlays
 var _fade_rect: ColorRect
 var _hint_panel: PanelContainer
 var _hint_label: Label
+var _status_toast_panel: PanelContainer
+var _status_toast_label: Label
+var _status_toast_t := 0.0
 var _chapter_overlay: Control
 var _chapter_title_label: Label
 var _chapter_sub_label: Label
@@ -377,9 +403,17 @@ func _setup() -> void:
 	chessboard_interactable = chessboard_node.get_node_or_null("Interactable") if is_instance_valid(chessboard_node) else null
 	pickup_chess_knight = _find_node("PickupChessKnight") as Node3D
 	pickup_newspaper = _find_node("PickupNewspaper") as Node3D
-	pickup_belt_pouch = _find_node("PickupBeltPouch") as Node3D
-	pickup_detective_bag = _find_node("PickupDetectiveBag") as Node3D
-	_bind_player_strap_rig()
+	pickup_screwdriver = _find_node("PickupScrewdriver") as Node3D
+	var vent_plate := _find_node("VentCover_Plate")
+	vent_unscrew_interactable = vent_plate.get_node_or_null("Interactable") if is_instance_valid(vent_plate) else null
+	shaper_cone = _find_node("LightShaper_Cone") as Node3D
+	shaper_spot = _find_node("LightShaper_Spot") as SpotLight3D
+	var sh_ped := _find_node("Shaper_Pedestal")
+	shaper_interactable = sh_ped.get_node_or_null("Interactable") if is_instance_valid(sh_ped) else null
+	var pit_rel := _find_node("Relay_SouthPit_Base")
+	pit_relay_interactable = pit_rel.get_node_or_null("Interactable") if is_instance_valid(pit_rel) else null
+	var cw_latch := _find_node("ExitCounterweightLatch")
+	exit_counterweight_interactable = cw_latch.get_node_or_null("Interactable") if is_instance_valid(cw_latch) else null
 	_init_bedroom_world_containers()
 
 	var bed_frame := _find_node("Bed_Frame", "Props/Bed/Bed_Frame")
@@ -403,12 +437,13 @@ func _setup() -> void:
 	work_light_spot = _find_node("WorkLightSpot") as SpotLight3D
 	work_light_beam = _find_node("WorkLightBeam") as Node3D
 	work_light_beam_core = _find_node("WorkLightBeamCore") as Node3D
+	work_light_ground_pool = _find_node("WorkLightGroundPool") as Node3D
 	if is_instance_valid(work_light_anchor):
 		work_light_interactable = work_light_anchor.find_child("Interactable", true, false)
 		if not is_instance_valid(work_light_interactable):
 			var wl_inter := ACADEMY_INTERACTABLE_SCRIPT.new()
 			wl_inter.name = "Interactable"
-			wl_inter.position = Vector3(-6.43, 1.15, -1.42)
+			wl_inter.position = Vector3(-6.28, 1.28, -1.60)
 			wl_inter.set("interactable_id", "aim_work_light")
 			wl_inter.set("title_zh", "施工工作灯")
 			wl_inter.set("title_en", "Work Light")
@@ -427,7 +462,8 @@ func _setup() -> void:
 	if is_instance_valid(exit_door_leaf):
 		exit_door_interactable = exit_door_leaf.find_child("Interactable", true, false)
 		_exit_leaf_base_xf = exit_door_leaf.global_transform
-		_exit_leaf_hinge_world = _exit_leaf_base_xf.origin + Vector3(0.0, 0.0, -0.55)
+		# Pivot at west-north corner (-15.02, 1.11, -0.55) so -90 deg swing enters alcove cleanly with zero wall clipping
+		_exit_leaf_hinge_world = _exit_leaf_base_xf.origin + Vector3(-0.04, 0.0, -0.55)
 		_has_exit_leaf_base = true
 	exit_reveal_light = _find_node("ExitRevealLight") as Light3D
 
@@ -539,10 +575,34 @@ func _build_overlay() -> void:
 
 	_hint_label = Label.new()
 	_hint_label.name = "MinimalControlHint"
-	_hint_label.text = "WASD 慢走 · Shift 跑 · C 蹲伏 · Space 攀爬 · E 交互 · I 背包 · R 重置"
+	_hint_label.text = "WASD 慢走 · Shift 跑 · C 蹲伏 · Space 攀爬 · E 交互 · I 随身 · R 重置"
 	UiStyle.style_label(_hint_label, UiStyle.make_font(), 13, Color(0.92, 0.94, 0.98, 0.94), 1)
 	_hint_panel.add_child(_hint_label)
 	ui_layer.add_child(_hint_panel)
+
+	# Non-intrusive top-left status toast (NEVER clears or overwrites bottom VO narrator subtitles)
+	_status_toast_panel = PanelContainer.new()
+	_status_toast_panel.name = "StatusToastPanel"
+	_status_toast_panel.position = Vector2(16, 54)
+	_status_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_toast_panel.visible = false
+	var toast_sb := StyleBoxFlat.new()
+	toast_sb.bg_color = Color(0.06, 0.08, 0.11, 0.80)
+	toast_sb.border_color = Color(0.96, 0.78, 0.42, 0.65)
+	toast_sb.set_border_width_all(1)
+	toast_sb.set_corner_radius_all(5)
+	toast_sb.content_margin_left = 10
+	toast_sb.content_margin_right = 10
+	toast_sb.content_margin_top = 5
+	toast_sb.content_margin_bottom = 5
+	_status_toast_panel.add_theme_stylebox_override("panel", toast_sb)
+
+	_status_toast_label = Label.new()
+	_status_toast_label.name = "StatusToastLabel"
+	_status_toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	UiStyle.style_label(_status_toast_label, UiStyle.make_font(), 14, Color(0.98, 0.90, 0.72, 0.96), 1)
+	_status_toast_panel.add_child(_status_toast_label)
+	ui_layer.add_child(_status_toast_panel)
 
 	# Chapter 2 cliffhanger banner (hidden until ExitDoor sequence finishes fade-to-black)
 	_chapter_overlay = Control.new()
@@ -604,6 +664,11 @@ func _reset_common_state() -> void:
 	_bridge_reveal_played = false
 	_wake_reveal_played = false
 	_wake_sting_timer = -1.0
+	_vent_exit_narrated = false
+	_exit_vo_done_t = 0.0
+	_status_toast_t = 0.0
+	if is_instance_valid(_status_toast_panel):
+		_status_toast_panel.visible = false
 	_corridor_land_t = 0.0
 	_climb_sfx_cd = 0.0
 	_fade_rect.color.a = 0.0
@@ -624,7 +689,9 @@ func _reset_common_state() -> void:
 	_clutter_slide_t = 0.0
 	_clutter_slide_done = false
 	_work_light_mode = WORK_LIGHT_WALL
-	_work_light_unblocked = false
+	_work_light_ray_clear = false
+	_work_light_ray_dist = 0.0
+	_work_light_ray_frac = 1.0
 	_debris_present = true
 	_bridge_present = true
 	_corridor_solved = false
@@ -646,8 +713,21 @@ func _reset_common_state() -> void:
 	_chess_focus_active = false
 	_chess_endgame_won = false
 	_chess_knight_collected = false
+	_has_screwdriver = false
+	_vent_unscrewed = false
+	_vent_unscrew_t = -1.0
+	_shaper_powered = false
+	_bridge_solidified = false
+	_exit_counterweight_released = false
+	if is_instance_valid(shaper_cone):
+		shaper_cone.visible = false
+	if is_instance_valid(shaper_spot):
+		shaper_spot.visible = false
+	if is_instance_valid(pickup_screwdriver):
+		_set_subtree_enabled(pickup_screwdriver, true)
 
 	_exit_opened = false
+	_exit_reveal_t = 0.0
 	_exit_door_yaw = 0.0
 	_exit_door_target_yaw = 0.0
 	_exit_seq_t = 0.0
@@ -732,7 +812,7 @@ func _reset_to_post_wake() -> void:
 
 	if is_instance_valid(player):
 		player.rotation = Vector3.ZERO
-		player.spawn_at(Vector3(-1.35, 0.02, 1.25), deg_to_rad(-90.0))
+		player.spawn_at(Vector3(-0.35, 0.02, 1.45), deg_to_rad(28.0))
 	_set_player_control_and_prompts(true)
 	_begin_wake_immersion()
 	_narrate(&"wake_reveal", 0.0)
@@ -847,9 +927,10 @@ func _steer_ai_toward(target: Vector3, formal_walk := false) -> bool:
 func _physics_process(delta: float) -> void:
 	if _phase != Phase.INTRO_AUTO:
 		if is_instance_valid(_inventory) and is_instance_valid(player):
-			for wc in [_dresser_drawer_container, _suitcase_container]:
-				if is_instance_valid(wc) and wc.has_method("check_proximity"):
-					wc.call("check_proximity", player.global_position, _inventory)
+			if is_instance_valid(_dresser_drawer_container) and _dresser_drawer_container.has_method("check_proximity"):
+				_dresser_drawer_container.call("check_proximity", player.global_position, _inventory)
+		if _phase == Phase.IN_CORRIDOR:
+			_refresh_work_light_raycast()
 		return
 	_step_t += delta
 	match _intro_step:
@@ -881,15 +962,29 @@ func _physics_process(delta: float) -> void:
 				_door_open = false
 				_door_target_yaw = 0.0
 				_play_2d_sfx("sfx_door_close", -4.2, 1.0)
-				# P1: Immediately hand control to player after entering & closing the door
-				_phase = Phase.PRE_SLEEP_EXPLORE
-				_phase_t = 0.0
-				if is_instance_valid(bed_interactable):
-					bed_interactable.set("enabled", true)
-				_set_player_control_and_prompts(true)
+				# Control handoff strictly AFTER wake-up: auto-walk to bed and sleep first!
+				_intro_step = IntroStep.WALK_TO_BED
+				_step_t = 0.0
+				_step_action_fired = false
 				if not _sleep_intro_triggered:
 					_sleep_intro_triggered = true
 					_narrate(&"sleep_intro", 0.0)
+		IntroStep.WALK_TO_BED:
+			if _steer_ai_toward(Vector3(-0.35, 0.02, 1.45)):
+				if _main_light_on:
+					_set_main_light(false, true)
+				if is_instance_valid(bed_interactable):
+					bed_interactable.set("enabled", false)
+				if is_instance_valid(player):
+					if is_instance_valid(player.camera):
+						_sleep_cam_from_xf = player.camera.global_transform
+					player.set_ai_input(Vector3.ZERO, deg_to_rad(180.0))
+					player.set_physics_process(false)
+					player.set_process(false)
+				_set_player_control_and_prompts(false)
+				_phase = Phase.PRE_SLEEP_DARK_BEAT
+				_phase_t = 0.0
+				_play_2d_sfx("sfx_bed_settle", -3.0, 1.0)
 
 
 func _get_player_look_forward_xz() -> Vector3:
@@ -958,6 +1053,59 @@ func _apply_work_beam_length(beam_node: Node3D, base_scale: Vector3, base_pos: V
 	beam_node.position = Vector3(base_pos.x, base_pos.y, anchor_z + (base_pos.z - anchor_z) * len_frac)
 
 
+func _refresh_work_light_raycast() -> bool:
+	if _work_light_mode == WORK_LIGHT_OFF or not is_instance_valid(work_light_head) or not is_instance_valid(root):
+		_work_light_ray_clear = false
+		_work_light_ray_dist = 0.0
+		_work_light_ray_frac = 0.0
+		_update_work_light_visuals()
+		return false
+	var from_pos := work_light_head.global_position
+	var target_pos := WORK_LIGHT_TARGET_WALL if _work_light_mode == WORK_LIGHT_WALL else WORK_LIGHT_TARGET_BRIDGE
+	var total_dist := from_pos.distance_to(target_pos)
+	if total_dist <= 0.05:
+		_work_light_ray_clear = true
+		_work_light_ray_dist = total_dist
+		_work_light_ray_frac = 1.0
+		_update_work_light_visuals()
+		return true
+	var world3d := root.get_world_3d()
+	if world3d == null or world3d.direct_space_state == null:
+		return _work_light_ray_clear
+	var dss := world3d.direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from_pos, target_pos)
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	var exclude_rids: Array[RID] = []
+	if is_instance_valid(player):
+		exclude_rids.append(player.get_rid())
+	query.exclude = exclude_rids
+	var hit := dss.intersect_ray(query)
+	if hit.is_empty():
+		_work_light_ray_clear = true
+		_work_light_ray_dist = total_dist
+		_work_light_ray_frac = 1.0
+		_work_light_hit_pos = target_pos
+		_work_light_hit_normal = Vector3.UP
+	else:
+		var hit_pos: Vector3 = hit.get("position", target_pos)
+		var hit_normal: Vector3 = hit.get("normal", Vector3.UP)
+		var hit_dist := from_pos.distance_to(hit_pos)
+		var collider: Object = hit.get("collider", null)
+		var reached_target := false
+		if _work_light_mode == WORK_LIGHT_BRIDGE and collider is Node and is_instance_valid(uncertain_bridge):
+			reached_target = (uncertain_bridge == collider or uncertain_bridge.is_ancestor_of(collider as Node))
+		elif _work_light_mode == WORK_LIGHT_WALL and collider is Node and is_instance_valid(heavy_debris_wall):
+			reached_target = (heavy_debris_wall == collider or heavy_debris_wall.is_ancestor_of(collider as Node))
+		_work_light_ray_clear = reached_target
+		_work_light_ray_dist = hit_dist
+		_work_light_ray_frac = clampf(hit_dist / total_dist, 0.14, 1.0)
+		_work_light_hit_pos = hit_pos
+		_work_light_hit_normal = hit_normal.normalized() if hit_normal.length_squared() > 0.01 else Vector3.UP
+	_update_work_light_visuals()
+	return _work_light_ray_clear
+
+
 func _update_work_light_visuals() -> void:
 	if _work_light_mode == WORK_LIGHT_OFF:
 		if is_instance_valid(work_light_spot):
@@ -966,42 +1114,62 @@ func _update_work_light_visuals() -> void:
 			work_light_beam.visible = false
 		if is_instance_valid(work_light_beam_core):
 			work_light_beam_core.visible = false
+		if is_instance_valid(work_light_ground_pool):
+			work_light_ground_pool.visible = false
 		return
 
 	var aiming_wall := (_work_light_mode == WORK_LIGHT_WALL)
-	var bridge_clear := (_work_light_mode == WORK_LIGHT_BRIDGE and _work_light_unblocked)
+	var bridge_clear := (_work_light_mode == WORK_LIGHT_BRIDGE and _work_light_ray_clear)
+	var beam_frac := clampf(_work_light_ray_frac, 0.18, 1.0)
 
 	if is_instance_valid(work_light_spot):
 		work_light_spot.visible = true
 		if aiming_wall:
-			work_light_spot.light_energy = _work_spot_base_energy
-			work_light_spot.spot_range = minf(_work_spot_base_range, 3.6)
+			work_light_spot.light_energy = _work_spot_base_energy if _work_light_ray_clear else _work_spot_base_energy * 0.55
+			work_light_spot.spot_range = clampf(_work_light_ray_dist + 0.85, 1.8, minf(_work_spot_base_range, 4.4))
 		elif bridge_clear:
 			work_light_spot.light_energy = _work_spot_base_energy
 			work_light_spot.spot_range = _work_spot_base_range
 		else:
-			# Aimed at bridge but truncated by MovableClutter (does not reach bridge)
-			work_light_spot.light_energy = _work_spot_base_energy * 0.22
-			work_light_spot.spot_range = minf(_work_spot_base_range, 1.85)
+			# Physically blocked by MovableClutter (detected via direct_space_state.intersect_ray)
+			work_light_spot.light_energy = _work_spot_base_energy * 0.35
+			work_light_spot.spot_range = clampf(_work_light_ray_dist + 0.45, 1.4, 2.5)
 
 	if is_instance_valid(work_light_beam):
 		work_light_beam.visible = true
 		if aiming_wall:
-			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, 0.56, 0.80)
+			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, minf(0.62, beam_frac), 0.85)
 		elif bridge_clear:
 			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, 1.0, 1.0)
 		else:
-			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, 0.26, 0.65)
+			_apply_work_beam_length(work_light_beam, _work_beam_base_scale, _work_beam_base_pos, minf(0.45, beam_frac), 0.68)
 
 	if is_instance_valid(work_light_beam_core):
 		if aiming_wall:
 			work_light_beam_core.visible = true
-			_apply_work_beam_length(work_light_beam_core, _work_beam_core_base_scale, _work_beam_core_base_pos, 0.56, 0.90)
+			_apply_work_beam_length(work_light_beam_core, _work_beam_core_base_scale, _work_beam_core_base_pos, minf(0.62, beam_frac), 0.92)
 		elif bridge_clear:
 			work_light_beam_core.visible = true
 			_apply_work_beam_length(work_light_beam_core, _work_beam_core_base_scale, _work_beam_core_base_pos, 1.0, 1.0)
 		else:
-			work_light_beam_core.visible = false
+			work_light_beam_core.visible = true
+			_apply_work_beam_length(work_light_beam_core, _work_beam_core_base_scale, _work_beam_core_base_pos, minf(0.42, beam_frac), 0.60)
+
+	if is_instance_valid(work_light_ground_pool):
+		work_light_ground_pool.visible = true
+		if bridge_clear:
+			# Paint warm spotlight pool directly on the furniture bridge surface
+			work_light_ground_pool.global_position = Vector3(WORK_LIGHT_TARGET_BRIDGE.x, 0.035, WORK_LIGHT_TARGET_BRIDGE.z)
+			work_light_ground_pool.global_rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+			work_light_ground_pool.scale = Vector3(1.25, 1.25, 1.0)
+		else:
+			var nrm := _work_light_hit_normal
+			work_light_ground_pool.global_position = _work_light_hit_pos + nrm * 0.03
+			if absf(nrm.dot(Vector3.UP)) > 0.92:
+				work_light_ground_pool.global_rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+			else:
+				work_light_ground_pool.global_basis = Basis.looking_at(-nrm, Vector3.UP)
+			work_light_ground_pool.scale = Vector3(0.68, 0.68, 1.0)
 
 
 func _update_wake_fov_and_breath(delta: float) -> void:
@@ -1127,7 +1295,7 @@ func _process(delta: float) -> void:
 		if is_instance_valid(hallway_light) and hallway_light.visible:
 			hallway_light.visible = false
 
-	# P0: Crate push 0.18s startup exertion + jitter -> smooth 1.12m slide -> unlock WorkLightSpot & switch only when done
+	# P0: Crate push 0.18s startup exertion + jitter -> smooth weighty 1.15m +Z slide (~1.4s) -> physically clears north passage & ray
 	if _clutter_cleared and not _clutter_slide_done and is_instance_valid(movable_clutter):
 		if _clutter_push_delay > 0.0:
 			_clutter_push_delay = maxf(0.0, _clutter_push_delay - delta)
@@ -1137,13 +1305,12 @@ func _process(delta: float) -> void:
 			if _clutter_push_delay <= 0.0:
 				_trigger_juice_beat(&"clutter_push")
 		elif _clutter_slide_t < 1.0:
-			_clutter_slide_t = minf(1.0, _clutter_slide_t + delta * 1.15)
+			_clutter_slide_t = minf(1.0, _clutter_slide_t + delta * 0.72)
 			var ease_c := _clutter_slide_t * _clutter_slide_t * (3.0 - 2.0 * _clutter_slide_t)
-			movable_clutter.position = Vector3(0.0, 0.0, 0.72 * ease_c)
+			movable_clutter.position = Vector3(0.0, 0.0, 1.50 * ease_c)
 			if _clutter_slide_t >= 1.0:
 				_clutter_slide_done = true
-				_work_light_unblocked = true
-				_update_work_light_visuals()
+				_refresh_work_light_raycast()
 				if is_instance_valid(corridor_switch_interactable):
 					corridor_switch_interactable.set("enabled", true)
 				if is_instance_valid(player) and player.get("_action_state") == &"pushing":
@@ -1151,6 +1318,17 @@ func _process(delta: float) -> void:
 				_narrator_call("notify_clutter_cleared")
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
+
+	# Tick non-intrusive status toast (independent of bottom VO subtitles)
+	if _status_toast_t > 0.0:
+		_status_toast_t = maxf(0.0, _status_toast_t - delta)
+		if is_instance_valid(_status_toast_panel):
+			if _status_toast_t <= 0.0:
+				_status_toast_panel.visible = false
+			elif _status_toast_t < 0.35:
+				_status_toast_panel.modulate.a = clampf(_status_toast_t / 0.35, 0.0, 1.0)
+			else:
+				_status_toast_panel.modulate.a = 1.0
 
 	# Sync board-bound chess minigame focus (freeze player/camera & hide prompts while active)
 	var chess_active := _is_chess_minigame_active()
@@ -1231,8 +1409,8 @@ func _process(delta: float) -> void:
 					if is_instance_valid(player):
 						player.set_physics_process(true)
 						player.set_process(true)
-						player.spawn_at(Vector3(-1.35, 0.02, 1.25), deg_to_rad(-90.0))
-						player.set_ai_input(Vector3.ZERO, deg_to_rad(-90.0))
+						player.spawn_at(Vector3(-0.35, 0.02, 1.45), deg_to_rad(28.0))
+						player.set_ai_input(Vector3.ZERO, deg_to_rad(28.0))
 						if is_instance_valid(world_env):
 							LocalEnvVol.apply_at(get_tree(), world_env, player.global_position + Vector3.UP * 1.2, 0.0)
 			else:
@@ -1254,18 +1432,24 @@ func _process(delta: float) -> void:
 					_bedroom_dark_probe_fired = true
 					_narrate(&"bedroom_dark_probe", 0.0)
 
-			# P1: Ensure vent spill lighting clearly reveals the open vent if approached in dark before wake_reveal
+			# P1: Strong cyan vent spill lighting guides player immediately upon wake toward west vent & dresser steps
 			if is_instance_valid(player) and is_instance_valid(corridor_vent_spill):
-				var near_vent := player.global_position.x < -1.5 and absf(player.global_position.z) < 1.3
-				if _wake_reveal_played or near_vent:
-					corridor_vent_spill.visible = true
-					corridor_vent_spill.light_energy = _vent_spill_base_energy * (1.25 if _wake_reveal_played else 0.90)
-				else:
-					corridor_vent_spill.light_energy = _vent_spill_base_energy * 0.55
+				corridor_vent_spill.visible = true
+				corridor_vent_spill.light_energy = _vent_spill_base_energy * (1.25 if _wake_reveal_played else 1.05)
+
+			# P1-2: Trigger vent-crawl narration early when climbing dresser / entering vent mouth (eliminates 3-4s lag)
+			if not _vent_exit_narrated and is_instance_valid(player):
+				var vpp := player.global_position
+				if vpp.x < -2.15 and vpp.y > 0.75 and absf(vpp.z) < 0.80:
+					_vent_exit_narrated = true
+					_narrate(&"vent_exit", 0.0)
 
 			# Detect drop from vent into the suspended blue-green corridor
 			if is_instance_valid(player) and player.global_position.x < -5.85 and player.global_position.y < 0.75:
 				_phase = Phase.IN_CORRIDOR
+				# Auto-stand upon landing in corridor so player walks normally across the furniture bridge
+				if bool(player.get("crouching")) and player.has_method("set_crouching"):
+					player.call("set_crouching", false)
 				_play_2d_sfx("sfx_vent_land", -3.8, 1.0)
 				_add_trauma(0.18)
 				_corridor_land_t = 0.0
@@ -1277,7 +1461,9 @@ func _process(delta: float) -> void:
 					corridor_switch_interactable.set("enabled", true)
 				if is_instance_valid(work_light_interactable):
 					work_light_interactable.set("enabled", true)
-				_narrate(&"vent_exit", 0.0)
+				if not _vent_exit_narrated:
+					_vent_exit_narrated = true
+					_narrate(&"vent_exit", 0.0)
 				_update_exit_interactable()
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
@@ -1286,13 +1472,19 @@ func _process(delta: float) -> void:
 				_corridor_land_t += delta
 				var fwd := _get_player_look_forward_xz()
 
+				# Smoothly fade CorridorVentSpillSpot after back-seal instead of abruptly snapping off
+				if _corridor_vent_sealed and is_instance_valid(corridor_vent_spill) and corridor_vent_spill.visible:
+					_vent_spill_fade = maxf(0.0, _vent_spill_fade - delta * 2.5)
+					corridor_vent_spill.light_energy = _vent_spill_base_energy * _vent_spill_fade
+					if _vent_spill_fade <= 0.001:
+						corridor_vent_spill.visible = false
+
 				# P0: Anti-pop-in vent back-seal — strictly requires facing away from +X (dot < 0.2)
 				if not _corridor_vent_sealed and player.global_position.x < -6.35 and _corridor_land_t >= 0.45:
 					if fwd.dot(Vector3.RIGHT) < 0.2:
 						_corridor_vent_sealed = true
+						_vent_spill_fade = 1.0
 						_set_subtree_enabled(corridor_vent_sealed_wall, true)
-						if is_instance_valid(corridor_vent_spill):
-							corridor_vent_spill.visible = false
 						_teal_surge_t = 0.18
 						_trigger_juice_beat(&"vent_backseal")
 						_narrate(&"vent_exit", 0.0)
@@ -1325,15 +1517,32 @@ func _process(delta: float) -> void:
 						_corr_dark_flipped_this_cycle = true
 						_apply_corridor_darkness_inversion()
 
+				# Ramp cold-blue ExitRevealLight once ExitDoor is opened, and trigger real exit when player walks into ExitRevealAlcove (x < -17.5)
+				if _exit_opened:
+					_exit_reveal_t += delta
+					if is_instance_valid(exit_reveal_light):
+						var rlt := clampf(_exit_reveal_t / 1.4, 0.0, 1.0)
+						exit_reveal_light.light_energy = lerpf(0.0, _exit_reveal_base_energy, rlt)
+					if player.global_position.x < EXIT_ALCOVE_TRIGGER_X:
+						_phase = Phase.EXIT_SEQUENCE
+						_exit_seq_t = 0.0
+						_exit_vo_done_t = 0.0
+						_exit_transition_started = false
+						_persist_campaign_inventory()
+						_set_player_control_and_prompts(false)
+						_start_dark_rumble(-4.2, 0.25)
+						_add_trauma(0.20)
+
 				# P0: Abyss fall -> 0.35s sharp black flash-cut + respawn + narrator abyss_fall
 				if player.global_position.y < -3.5 and _abyss_respawn_t < 0.0:
 					_abyss_respawn_t = 0.0
 					_abyss_respawned = false
 		Phase.EXIT_SEQUENCE:
 			_exit_seq_t += delta
-			# Smoothly ramp up cold blue ExitRevealLight behind open door
+			# Ensure ExitRevealLight finishes ramping if player sprinted straight in
 			if is_instance_valid(exit_reveal_light):
-				var lt := clampf(_exit_seq_t / 1.4, 0.0, 1.0)
+				_exit_reveal_t += delta
+				var lt := clampf(_exit_reveal_t / 1.4, 0.0, 1.0)
 				exit_reveal_light.light_energy = lerpf(0.0, _exit_reveal_base_energy, lt)
 			var should_auto_transition := (
 				auto_transition_to_next_level
@@ -1341,10 +1550,15 @@ func _process(delta: float) -> void:
 				and not next_level_scene_path.is_empty()
 				and ResourceLoader.exists(next_level_scene_path)
 			)
+			var narrator_busy := false
+			if is_instance_valid(_narrator) and _narrator.has_method("is_vo_playing"):
+				narrator_busy = bool(_narrator.call("is_vo_playing"))
+			if not narrator_busy:
+				_exit_vo_done_t += delta
 			if should_auto_transition:
-				# Brief beat (2.2s), then smooth fade out and transition to next_level_scene_path (1-2.tscn)
-				if _exit_seq_t >= 2.2:
-					var fade_t := clampf((_exit_seq_t - 2.2) / 1.0, 0.0, 1.0)
+				var exit_ready := _exit_seq_t >= 1.2 and ((not narrator_busy and _exit_vo_done_t >= 1.2) or _exit_seq_t >= 12.0)
+				if exit_ready:
+					var fade_t := clampf((_exit_vo_done_t - 1.2) / 1.0 if not narrator_busy else (_exit_seq_t - 12.0) / 1.0, 0.0, 1.0)
 					_fade_rect.color.a = fade_t
 					if fade_t >= 1.0 and not _exit_transition_started:
 						_exit_transition_started = true
@@ -1353,9 +1567,8 @@ func _process(delta: float) -> void:
 						_phase_t = 0.0
 						get_tree().change_scene_to_file(next_level_scene_path)
 			else:
-				# Hold 3.2s to soak in the 9x9 center hub anteroom glow, then smooth fade to black
-				if _exit_seq_t >= 3.2:
-					var fade_t := clampf((_exit_seq_t - 3.2) / 1.15, 0.0, 1.0)
+				if _exit_seq_t >= 1.5 and ((not narrator_busy and _exit_vo_done_t >= 1.2) or _exit_seq_t >= 12.0):
+					var fade_t := clampf((_exit_vo_done_t - 1.2) / 1.15 if not narrator_busy else (_exit_seq_t - 12.0) / 1.15, 0.0, 1.0)
 					_fade_rect.color.a = fade_t
 					if fade_t >= 1.0:
 						_stop_dark_rumble(0.35)
@@ -1373,23 +1586,21 @@ func _process(delta: float) -> void:
 
 
 func _apply_corridor_darkness_inversion() -> void:
-	if _work_light_mode == WORK_LIGHT_WALL:
-		# Mode 1 (WALL): Warm light anchors HeavyDebrisWall (stays fixed), while unlit UncertainAbyssBridge flips!
-		_bridge_present = not _bridge_present
-		if _debris_present:
-			_show_subtitle("work_light_wall_anchored", "暖光正死死照着废墟墙呢，它当然纹丝不动。", "旁白")
-	elif _work_light_mode == WORK_LIGHT_BRIDGE and _clutter_cleared:
-		# Mode 2 (BRIDGE) + clutter cleared: Warm light passes through peek slit and anchors UncertainAbyssBridge!
-		if not _bridge_present:
-			# Softlock-safe recovery if bridge was previously vanished
-			_bridge_present = true
-			_debris_present = false
-		else:
-			_debris_present = not _debris_present
+	# Light-Solidification (光照定型) law:
+	# If Clerestory_LightShaper has solidified the bridge (or WorkLight ray anchors it), the bridge holds solid
+	# while the shadowed HeavyDebrisWall dissolves in darkness!
+	_refresh_work_light_raycast()
+	if _bridge_solidified:
+		_bridge_present = true
+		_debris_present = false
+		_show_status_toast("光照定型生效：废墟墙在暗中消融，定型光桥保持固态！")
+	elif _work_light_mode == WORK_LIGHT_BRIDGE and _work_light_ray_clear:
+		_bridge_present = true
+		_debris_present = false
 	else:
-		# Mode 0 (OFF) or Mode 2 (BRIDGE) while blocked by clutter: no local light anchor -> both flip in sync!
 		_debris_present = not _debris_present
-		_bridge_present = not _bridge_present
+		_bridge_present = false
+		_show_status_toast("未启动天窗光照定型：深渊桥无法在暗区维持实体！")
 
 	_set_subtree_enabled(heavy_debris_wall, _debris_present)
 	_set_subtree_enabled(uncertain_bridge, _bridge_present)
@@ -1398,8 +1609,7 @@ func _apply_corridor_darkness_inversion() -> void:
 
 func _update_exit_interactable() -> void:
 	if is_instance_valid(exit_door_interactable):
-		# P1: Only allow opening exit when corridor light is ON (prevents skipping bridge reveal in dark)
-		exit_door_interactable.set("enabled", _phase == Phase.IN_CORRIDOR and _corridor_light_on)
+		exit_door_interactable.set("enabled", _phase == Phase.IN_CORRIDOR and _corridor_light_on and _exit_counterweight_released)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -1453,17 +1663,17 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 						_work_light_mode = WORK_LIGHT_OFF
 					_:
 						_work_light_mode = WORK_LIGHT_WALL
-				var wl_pos := work_light_head.global_position if is_instance_valid(work_light_head) else Vector3(-6.44, 1.92, -1.32)
+				var wl_pos := work_light_head.global_position if is_instance_valid(work_light_head) else Vector3(-6.28, 2.18, -1.52)
 				_play_3d_sfx("sfx_switch_on" if _work_light_mode != WORK_LIGHT_OFF else "sfx_switch_off", wl_pos, -4.0, 1.28 if _work_light_mode != WORK_LIGHT_OFF else 0.92)
 				_sync_work_light_aim(false)
-				_update_work_light_visuals()
+				_refresh_work_light_raycast()
 				match _work_light_mode:
 					WORK_LIGHT_BRIDGE:
-						_show_subtitle("work_light_aim", "工作灯：已对准深渊桥方向")
+						_show_status_toast("工作灯：已对准深渊桥方向")
 					WORK_LIGHT_OFF:
-						_show_subtitle("work_light_aim", "工作灯：已关闭")
+						_show_status_toast("工作灯：已关闭")
 					_:
-						_show_subtitle("work_light_aim", "工作灯：已对准废墟墙")
+						_show_status_toast("工作灯：已对准废墟墙")
 				if is_instance_valid(player):
 					player.trigger_controller_action(&"interact")
 				if is_instance_valid(runtime):
@@ -1478,13 +1688,10 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 		"open_exit":
-			# P0 & P1: Require corridor light ON; swing door -92°, light ExitRevealLight, cliffhanger -> Chapter 2
-			if _phase == Phase.IN_CORRIDOR and _corridor_light_on:
+			# Real walk-through exit: swing door -92 deg, light ExitRevealAlcove, keep player controls until walking past x < -17.5!
+			if _phase == Phase.IN_CORRIDOR and _corridor_light_on and not _exit_opened:
 				_exit_opened = true
-				_phase = Phase.EXIT_SEQUENCE
-				_exit_seq_t = 0.0
-				_exit_transition_started = false
-				_persist_campaign_inventory()
+				_exit_reveal_t = 0.0
 				_exit_door_target_yaw = deg_to_rad(-92.0)
 				if is_instance_valid(exit_door_interactable):
 					exit_door_interactable.set("enabled", false)
@@ -1493,13 +1700,13 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				if is_instance_valid(exit_reveal_light):
 					exit_reveal_light.visible = true
 					exit_reveal_light.light_energy = 0.0
-				_set_player_control_and_prompts(false)
 				if is_instance_valid(player):
 					player.trigger_controller_action(&"interact")
 				_play_2d_sfx("sfx_exit_latch", -3.0, 1.0)
-				_start_dark_rumble(-4.2, 0.25)
-				_add_trauma(0.30)
+				_add_trauma(0.15)
 				_narrate(&"exit_cliffhanger", 0.35)
+				if is_instance_valid(runtime):
+					runtime.refresh_interactions()
 		"inspect_chessboard", "play_chess_endgame":
 			if _phase < Phase.POST_WAKE:
 				return
@@ -1518,22 +1725,86 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				_set_pickup_node_active(pickup_chess_knight, false)
 		"pickup_newspaper":
 			_try_pickup_item({"id": "newspaper", "name": "旧报纸", "size_tag": "small", "grid_size": Vector2i(1, 1)}, pickup_newspaper, 1.32)
-		"pickup_belt_pouch":
-			if not is_instance_valid(pickup_belt_pouch) or not pickup_belt_pouch.visible:
+		"pickup_screwdriver":
+			if _phase < Phase.POST_WAKE or _has_screwdriver:
 				return
-			_try_equip_container(&"strap", {"id": "belt_pouch", "name": "侦探挂带", "container_kind": "strap", "container_model": "belt_pouch", "max_items": 3, "max_item_size": Vector2i(1, 3)}, pickup_belt_pouch, 1.20)
-		"pickup_satchel":
-			if not is_instance_valid(pickup_detective_bag) or not pickup_detective_bag.visible:
+			if _try_pickup_item({"id": "screwdriver", "name": "一字螺丝刀", "size_tag": "small", "grid_size": Vector2i(1, 1), "category": "tool"}, pickup_screwdriver, 1.35):
+				_has_screwdriver = true
+				_set_subtree_enabled(pickup_screwdriver, false)
+				_show_status_toast("已拾取一字螺丝刀：可前往通风口卸下螺孔")
+				if is_instance_valid(runtime):
+					runtime.refresh_interactions()
+		"unscrew_vent_grille":
+			if _phase != Phase.POST_WAKE or _vent_unscrewed:
 				return
-			_try_equip_container(&"bag", {"id": "detective_bag", "name": "皮革公文包", "container_kind": "bag", "container_model": "detective_bag", "container_grid_size": Vector2i(3, 3)}, pickup_detective_bag, 1.14)
+			if not _has_screwdriver:
+				_play_2d_sfx("sfx_switch_off", -6.0, 0.72)
+				_show_status_toast("通风口挡板被四颗螺栓锁死，需要先找到螺丝刀！")
+				return
+			_vent_unscrewed = true
+			_play_2d_sfx("sfx_crate_slide", -3.0, 1.25)
+			_add_trauma(0.10)
+			_set_subtree_enabled(vent_pre_sleep_grille, false)
+			_set_subtree_enabled(vent_dropped_grille, true)
+			if is_instance_valid(vent_unscrew_interactable):
+				vent_unscrew_interactable.set("enabled", false)
+			_show_status_toast("四处螺孔已卸下，通风口挡板脱落！")
+			if is_instance_valid(player):
+				player.trigger_controller_action(&"interact")
+			if is_instance_valid(runtime):
+				runtime.refresh_interactions()
+		"charge_light_shaper":
+			if _phase != Phase.IN_CORRIDOR or _shaper_powered:
+				return
+			_shaper_powered = true
+			if is_instance_valid(pit_relay_interactable):
+				pit_relay_interactable.set("enabled", false)
+			_play_2d_sfx("sfx_switch_on", -2.5, 0.92)
+			_add_trauma(0.12)
+			_show_status_toast("储能电容已供电！沿黑色扁平线前往北侧高空天窗启动光照定型。")
+			if is_instance_valid(runtime):
+				runtime.refresh_interactions()
+		"engage_light_shaper":
+			if _phase != Phase.IN_CORRIDOR or _bridge_solidified:
+				return
+			if not _shaper_powered:
+				_play_2d_sfx("sfx_switch_off", -5.0, 0.78)
+				_show_status_toast("光照定型投射台未通电：请先下至南侧维修坑启动光锚储能电容！")
+				return
+			_bridge_solidified = true
+			_bridge_present = true
+			_work_light_mode = WORK_LIGHT_BRIDGE
+			if is_instance_valid(shaper_cone):
+				shaper_cone.visible = true
+			if is_instance_valid(shaper_spot):
+				shaper_spot.visible = true
+			if is_instance_valid(shaper_interactable):
+				shaper_interactable.set("enabled", false)
+			_set_subtree_enabled(uncertain_bridge, true)
+			_play_2d_sfx("sfx_bridge_reveal", -2.5, 1.0)
+			_add_trauma(0.16)
+			_show_status_toast("光照定型已锁定深渊桥！返回主廊熄灯以消融废墟墙。")
+			if is_instance_valid(runtime):
+				runtime.refresh_interactions()
+		"activate_exit_counterweight":
+			if _phase != Phase.IN_CORRIDOR or _exit_counterweight_released:
+				return
+			_exit_counterweight_released = true
+			if is_instance_valid(exit_counterweight_interactable):
+				exit_counterweight_interactable.set("enabled", false)
+			_play_2d_sfx("sfx_exit_latch", -3.0, 0.95)
+			_add_trauma(0.14)
+			_update_exit_interactable()
+			_show_status_toast("出口配重闸门已释放！前往出口门进入第二关。")
+			if is_instance_valid(runtime):
+				runtime.refresh_interactions()
 		"open_dresser_drawer":
 			_open_level_world_container(_dresser_drawer_container)
-		"open_bedside_suitcase":
-			_open_level_world_container(_suitcase_container)
 
 
 func _set_main_light(on: bool, play_sfx: bool = true) -> void:
 	_main_light_on = on
+	_narrator_call("notify_main_light_changed", [on])
 	if play_sfx:
 		var sw_pos := switch_toggle.global_position if is_instance_valid(switch_toggle) else Vector3(2.97, 1.25, 1.15)
 		_play_3d_sfx("sfx_switch_on" if on else "sfx_switch_off", sw_pos, -4.2, 1.0)
@@ -1560,7 +1831,7 @@ func _set_main_light(on: bool, play_sfx: bool = true) -> void:
 func _set_corridor_light(on: bool, play_sfx: bool = true) -> void:
 	_corridor_light_on = on
 	if play_sfx:
-		var csw_pos := corridor_switch_toggle.global_position if is_instance_valid(corridor_switch_toggle) else Vector3(-7.32, 1.25, -1.58)
+		var csw_pos := corridor_switch_toggle.global_position if is_instance_valid(corridor_switch_toggle) else Vector3(-7.32, 1.25, -1.86)
 		_play_3d_sfx("sfx_switch_on" if on else "sfx_switch_off", csw_pos, -4.2, 0.96)
 	if is_instance_valid(corridor_teal_light):
 		if play_sfx and is_instance_valid(_juice) and _juice.has_method("flicker_light"):
@@ -1601,8 +1872,8 @@ func _set_corridor_light(on: bool, play_sfx: bool = true) -> void:
 			if play_sfx and not _bridge_reveal_played:
 				_bridge_reveal_played = true
 				_trigger_juice_beat(&"bridge_reveal")
-				_narrator_call("notify_sfx_silence_window", [1.5])
-				_narrate(&"bridge_aha", 2.2)
+				# Fire bridge_aha right as the player steps out and sees the bridge (zero 2-3s lag)
+				_narrate(&"bridge_aha", 0.20)
 		elif play_sfx and not _debris_present and not _bridge_present and not _corridor_unanchored_flip_seen:
 			_corridor_unanchored_flip_seen = true
 			_add_trauma(0.14)
@@ -1638,8 +1909,14 @@ func _apply_world_state(post_wake: bool) -> void:
 	_set_subtree_enabled(window_sealed_wall, post_wake)
 	_set_subtree_enabled(dark_zone_props, not post_wake)
 	_set_subtree_enabled(dark_extra_props, not post_wake)
-	_set_subtree_enabled(vent_pre_sleep_grille, not post_wake)
-	_set_subtree_enabled(vent_dropped_grille, post_wake)
+	# Sealed vent stays bolted after wake-up until player unscrews the 4 bolts with the Screwdriver!
+	var vent_open := post_wake and _vent_unscrewed
+	_set_subtree_enabled(vent_pre_sleep_grille, not vent_open)
+	_set_subtree_enabled(vent_dropped_grille, vent_open)
+	if is_instance_valid(vent_unscrew_interactable):
+		vent_unscrew_interactable.set("enabled", post_wake and not _vent_unscrewed)
+	if is_instance_valid(pickup_screwdriver):
+		_set_subtree_enabled(pickup_screwdriver, post_wake and not _has_screwdriver)
 	if is_instance_valid(night_well_light):
 		night_well_light.visible = not post_wake
 	if is_instance_valid(hallway_light) and post_wake:
@@ -1647,8 +1924,23 @@ func _apply_world_state(post_wake: bool) -> void:
 	_sync_chessboard_state(post_wake)
 
 
+func _show_status_toast(text: String, duration_s: float = 2.6) -> void:
+	if text.is_empty():
+		return
+	if is_instance_valid(_status_toast_label) and is_instance_valid(_status_toast_panel):
+		_status_toast_label.text = text
+		_status_toast_panel.modulate.a = 1.0
+		_status_toast_panel.visible = true
+		_status_toast_t = maxf(0.8, duration_s)
+
+
 func _show_subtitle(caption_id: String, text: String, speaker: String = "") -> void:
 	if text.is_empty():
+		return
+	# Never overwrite active bottom VO narrator subtitles with transient non-narrator system status lines
+	var vo_busy := is_instance_valid(_narrator) and _narrator.has_method("is_vo_playing") and bool(_narrator.call("is_vo_playing"))
+	if vo_busy and speaker.is_empty():
+		_show_status_toast(text)
 		return
 	var presenter: Node = dialogue_presenter if is_instance_valid(dialogue_presenter) else (runtime.dialogue if is_instance_valid(runtime) else null)
 	if not is_instance_valid(presenter):
@@ -1691,12 +1983,10 @@ func _reset_inventory_and_pickups() -> void:
 			_inventory.call("clear_all")
 		elif _inventory.has_method("clear"):
 			_inventory.call("clear")
-	# Level 1 scarcity: start strictly with Right Hand, Left Hand, and 1x2 Pocket (no bag or strap).
+	# Level 1 scarcity: start strictly with Right Hand, Left Hand, and 1x2 Pocket (zero bags/straps in 1-1).
 	# Chess knight stays hidden/disabled until the post-wake chess endgame is won.
 	_set_pickup_node_active(pickup_newspaper, true)
 	_set_pickup_node_active(pickup_chess_knight, false)
-	_set_pickup_node_active(pickup_belt_pouch, false)
-	_set_pickup_node_active(pickup_detective_bag, false)
 	if is_instance_valid(_inventory_hud) and _inventory_hud.has_method("set_menu_open"):
 		_inventory_hud.call("set_menu_open", false)
 	_restock_bedroom_world_containers()
@@ -1727,51 +2017,10 @@ func _try_pickup_item(item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.
 	return true
 
 
-func _try_equip_container(kind: StringName, item: Dictionary, prop_node: Node3D, sfx_pitch: float = 1.18) -> void:
-	if not is_instance_valid(_inventory):
-		_init_inventory_system()
-	var equipped := false
-	if is_instance_valid(_inventory):
-		if _inventory.has_method("equip_container"):
-			var extra: Variant = _inventory.call("equip_container", kind, item)
-			equipped = (extra is int and int(extra) > 0) or (extra is bool and extra)
-		elif _inventory.has_method("add_item"):
-			var res: Variant = _inventory.call("add_item", item)
-			equipped = (res is StringName and res != &"") or (res is String and not (res as String).is_empty()) or (res is bool and res)
-	if not equipped:
-		_show_subtitle("inventory_full", "双手和裤兜都满了")
-		_play_2d_sfx("sfx_switch_off", -8.0, 0.85)
-		return
-	_set_pickup_node_active(prop_node, false)
-	_play_2d_sfx("sfx_switch_on", -6.0, sfx_pitch)
-	if is_instance_valid(player):
-		player.trigger_controller_action(&"interact")
-	if is_instance_valid(runtime):
-		runtime.refresh_interactions()
-
-
 func reset_testbed() -> void:
 	_reset_to_post_wake()
 	if is_instance_valid(runtime):
 		runtime.refresh_interactions()
-
-
-func _bind_player_strap_rig() -> void:
-	if not is_instance_valid(player) or not is_instance_valid(_inventory):
-		return
-	var skel := player.find_child("Skeleton3D", true, false) as Skeleton3D
-	if skel == null:
-		return
-	if not is_instance_valid(_strap_rig):
-		_strap_rig = _instantiate_optional_controller(STRAP_RIG_SCRIPT_PATH, "StrapEquipmentRig")
-		if is_instance_valid(_strap_rig):
-			_strap_rig.name = "StrapEquipmentRig"
-			add_child(_strap_rig)
-	if is_instance_valid(_strap_rig):
-		if _strap_rig.has_method("bind_skeleton"):
-			_strap_rig.call("bind_skeleton", skel)
-		if _strap_rig.has_method("bind_inventory"):
-			_strap_rig.call("bind_inventory", _inventory)
 
 
 func _init_bedroom_world_containers() -> void:
@@ -1785,16 +2034,6 @@ func _init_bedroom_world_containers() -> void:
 			wc.set("lid_or_drawer_node", drawer_mesh)
 			_dresser_drawer_container = wc
 			_attach_world_container_interactable(drawer_mesh, "open_dresser_drawer", "衣柜抽屉", "Dresser Drawer", "翻看抽屉", "Search Drawer", Vector3(0.24, 0.12, 0.0))
-
-	var suitcase := _find_node("SafeSuitcase_Body", "Props/SafeSuitcase_Body") as Node3D
-	if is_instance_valid(suitcase) and not is_instance_valid(_suitcase_container):
-		var wc2 := _instantiate_optional_controller(WORLD_CONTAINER_SCRIPT_PATH, "BedsideSuitcaseWorldContainer")
-		if is_instance_valid(wc2):
-			wc2.name = "BedsideSuitcaseWorldContainer"
-			suitcase.add_child(wc2)
-			wc2.call("configure", &"room302_bedside_suitcase", &"crate", "crate_small", "床边手提箱")
-			_suitcase_container = wc2
-			_attach_world_container_interactable(suitcase, "open_bedside_suitcase", "床边手提箱", "Bedside Suitcase", "打开手提箱", "Open Suitcase", Vector3(0.0, 0.34, 0.0))
 
 	_restock_bedroom_world_containers()
 
@@ -1824,12 +2063,6 @@ func _restock_bedroom_world_containers() -> void:
 			c1.call("clear")
 		_dresser_drawer_container.call("add_item", {"id": "brass_key", "name": "黄铜钥匙", "grid_size": Vector2i(1, 1)})
 		_dresser_drawer_container.call("add_item", {"id": "torch", "name": "手电筒", "grid_size": Vector2i(1, 2)})
-	if is_instance_valid(_suitcase_container):
-		var c2: Variant = _suitcase_container.call("get_container")
-		if c2 != null:
-			c2.call("clear")
-		_suitcase_container.call("add_item", {"id": "oil_lantern", "name": "煤油提灯", "grid_size": Vector2i(2, 3)})
-		_suitcase_container.call("add_item", {"id": "crowbar", "name": "短撬棍", "grid_size": Vector2i(1, 3)})
 
 
 func _open_level_world_container(wc: Node) -> void:
@@ -2000,3 +2233,55 @@ func _on_chess_minigame_closed(_arg0: Variant = null, _arg1: Variant = null) -> 
 	_sync_chessboard_state(_phase >= Phase.POST_WAKE)
 	if is_instance_valid(runtime):
 		runtime.refresh_interactions()
+
+
+func get_astg_definition() -> Dictionary:
+	var Astg := preload("res://framework/level/LevelAstgNode.gd")
+	return {
+		"level_id": "1-1",
+		"title": "卧房与悬空廊（醒后接管·螺孔通风口·天窗光照定型）",
+		"start_region": "R_BEDROOM_WAKE",
+		"goal_region": "R_EXIT_ALCOVE",
+		"initial_flags": {
+			"has_screwdriver": false,
+			"vent_open": false,
+			"shaper_powered": false,
+			"bridge_solidified": false,
+			"clutter_cleared": false,
+			"debris_dissolved": false,
+			"counterweight_released": false,
+			"exit_open": false,
+		},
+		"goal_flags": {"exit_open": true},
+		"max_sprint_speed_mps": 3.20,
+		"mandatory_scripted_duration_s": 14.5,
+		"pacing_scale_time_s": 435.0,
+		"regions": [
+			Astg.make_region("R_BEDROOM_WAKE", "卧房醒来区", Vector3(-0.35, 0.02, 1.45), 0.0, "hub", 4.5),
+			Astg.make_region("R_VENT_DUCT", "封闭通风管道", Vector3(-4.20, 1.85, 0.0), 1.85, "vertical_shaft", 2.2),
+			Astg.make_region("R_CORR_EAST", "悬空廊东段", Vector3(-6.80, 0.02, 0.0), 0.0, "hub", 3.8),
+			Astg.make_region("R_SOUTH_PIT", "南侧维修坑(-2m)", Vector3(-9.85, -2.0, 7.30), -2.0, "vertical_shaft", 3.4),
+			Astg.make_region("R_CLERESTORY", "北侧天窗定型台(+4m)", Vector3(-9.80, 4.0, 0.0), 4.0, "persistent_medium", 2.8),
+			Astg.make_region("R_CORR_WEST", "定型光桥西岸", Vector3(-13.20, 0.02, 0.0), 0.0, "morphing_arch", 3.5),
+			Astg.make_region("R_EXIT_ALCOVE", "第二关过渡玄关", Vector3(-18.0, 0.02, 0.0), 0.0, "exit", 4.0),
+		],
+		"interactables": [
+			Astg.make_interactable("pickup_screwdriver", "拾取一字螺丝刀", "R_BEDROOM_WAKE", {}, {"has_screwdriver": true}, 3.0, {"causal_target_region": "R_VENT_DUCT", "has_visual_conduit": true}),
+			Astg.make_interactable("unscrew_vent_grille", "用螺丝刀卸下通风口4颗螺孔", "R_BEDROOM_WAKE", {"has_screwdriver": true}, {"vent_open": true}, 6.5, {"causal_target_region": "R_VENT_DUCT", "has_visual_conduit": true}),
+			Astg.make_interactable("pickup_newspaper", "翻阅旧报纸（干扰项）", "R_BEDROOM_WAKE", {}, {"read_news": true}, 2.0, {"is_critical": false, "is_distractor": true}),
+			Astg.make_interactable("charge_light_shaper", "南坑启动光锚储能电容", "R_SOUTH_PIT", {}, {"shaper_powered": true}, 5.0, {"causal_target_region": "R_CLERESTORY", "has_visual_conduit": true}),
+			Astg.make_interactable("engage_light_shaper", "天窗启动光照定型投射", "R_CLERESTORY", {"shaper_powered": true}, {"bridge_solidified": true}, 6.0, {"causal_target_region": "R_CORR_WEST", "has_visual_conduit": true}),
+			Astg.make_interactable("clear_clutter", "推开挡路木箱", "R_CORR_EAST", {}, {"clutter_cleared": true}, 4.0, {"causal_target_region": "R_CORR_EAST", "has_visual_conduit": true}),
+			Astg.make_interactable("darkness_shift", "拉闸熄灯消融废墟墙（光桥定型保持）", "R_CORR_EAST", {"bridge_solidified": true, "clutter_cleared": true}, {"debris_dissolved": true}, 5.5, {"causal_target_region": "R_CORR_WEST", "has_visual_conduit": true}),
+			Astg.make_interactable("activate_exit_counterweight", "释放出口配重闸门", "R_CORR_WEST", {"debris_dissolved": true}, {"counterweight_released": true}, 4.5, {"causal_target_region": "R_EXIT_ALCOVE", "has_visual_conduit": true}),
+			Astg.make_interactable("open_exit", "开启出口门", "R_CORR_WEST", {"counterweight_released": true}, {"exit_open": true}, 3.5, {"causal_target_region": "R_EXIT_ALCOVE", "has_visual_conduit": true}),
+		],
+		"edges": [
+			Astg.make_edge("R_BEDROOM_WAKE", "R_VENT_DUCT", 4.5, {"vent_open": true}, {"vertical_delta_m": 1.85, "forced_traversal_s": 4.0}),
+			Astg.make_edge("R_VENT_DUCT", "R_CORR_EAST", 3.2, {}, {"bidirectional": false, "vertical_delta_m": -1.85, "forced_traversal_s": 2.0}),
+			Astg.make_edge("R_CORR_EAST", "R_SOUTH_PIT", 11.5, {}, {"vertical_delta_m": -2.0, "forced_traversal_s": 3.0}),
+			Astg.make_edge("R_CORR_EAST", "R_CLERESTORY", 18.0, {}, {"vertical_delta_m": 4.0, "forced_traversal_s": 4.5}),
+			Astg.make_edge("R_CORR_EAST", "R_CORR_WEST", 6.4, {"bridge_solidified": true, "debris_dissolved": true}, {"gap_m": 3.0, "forced_traversal_s": 2.0}),
+			Astg.make_edge("R_CORR_WEST", "R_EXIT_ALCOVE", 4.8, {"exit_open": true}, {"forced_traversal_s": 2.5}),
+		],
+	}

@@ -15,6 +15,7 @@ class_name DualModeInteractionHud
 ##   - Hot-toggle UI mode anytime (persisted across levels): V
 
 const UiStyle := preload("res://framework/ui/UiTheme.gd")
+const UiAudio := preload("res://framework/ui/AcademyUiAudioTheme.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 const UnifiedInput := preload("res://framework/level/AcademyUnifiedInput.gd")
 
@@ -26,6 +27,9 @@ enum State { NONE, POTENTIAL, ACTIVATABLE, SELECTED }
 const DIST_POTENTIAL := 9.5
 const DIST_ACTIVATABLE := 4.6
 const DIST_SELECTED := 2.85
+const MAX_VERTICAL_DELTA := 2.35
+const TEAMMATE_MAX_VERTICAL_DELTA := 5.0
+const FORCE_MAX_VERTICAL_DELTA := 12.0
 const AIM_HALF_ANGLE_DEG := 24.0
 ## Focus hysteresis: a focused target keeps the focus inside a wider cone (enter cone + this, or
 ## the group's own `aim_keep`), and is let go only after it has been outside that cone for
@@ -107,6 +111,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_font = UiStyle.make_font()
+	UiAudio.apply_to_control(self)
 	UnifiedInput.ensure_default_actions()
 	mode = UnifiedInput.get_ui_mode()
 
@@ -115,6 +120,7 @@ func set_mode(new_mode: int, announce := false) -> void:
 	UnifiedInput.set_ui_mode(mode)
 	if announce:
 		show_toast(R18n.pick("交互方式：", "Interaction: ") + mode_label())
+		UiAudio.play_ui_sound(self, &"mode_toggle")
 	queue_redraw()
 
 func toggle_mode() -> void:
@@ -151,11 +157,13 @@ func show_toast(msg: String, duration := 2.4) -> void:
 func pulse_confirm() -> void:
 	_confirm_timer = CONFIRM_PULSE_S
 	_blocked_timer = 0.0
+	UiAudio.play_ui_sound(self, &"confirm")
 	queue_redraw()
 
 func pulse_blocked() -> void:
 	_blocked_timer = BLOCKED_PULSE_S
 	_confirm_timer = 0.0
+	UiAudio.play_ui_sound(self, &"blocked")
 	queue_redraw()
 
 ## Single-target convenience API (wraps into 1 group)
@@ -392,6 +400,11 @@ func _evaluate_states() -> void:
 		var d_act := float(g.get("dist_activatable", DIST_ACTIVATABLE))
 		var d_pot := float(g.get("dist_potential", DIST_POTENTIAL))
 		var force_sel := bool(g.get("force_selected", false))
+		var default_dy := FORCE_MAX_VERTICAL_DELTA if force_sel else (TEAMMATE_MAX_VERTICAL_DELTA if bool(g.get("teammate", false)) else MAX_VERTICAL_DELTA)
+		var max_dy := float(g.get("max_vertical_delta", default_dy))
+		if absf(anchor.y - _player_pos.y) > max_dy:
+			_group_states[gid] = State.NONE
+			continue
 		var aim := float(g.get("aim_half_angle", AIM_HALF_ANGLE_DEG))
 		var holder := gid == _cplus_hold
 		var cone := float(g.get("aim_keep", aim + FOCUS_KEEP_EXTRA_DEG)) if holder else aim
@@ -460,6 +473,11 @@ func _evaluate_states() -> void:
 			var d_act := float(h.get("dist_activatable", g.get("dist_activatable", DIST_ACTIVATABLE)))
 			var d_pot := float(h.get("dist_potential", g.get("dist_potential", DIST_POTENTIAL)))
 			var force_sel := bool(h.get("force_selected", g.get("force_selected", false)))
+			var default_dy := FORCE_MAX_VERTICAL_DELTA if force_sel else (TEAMMATE_MAX_VERTICAL_DELTA if bool(g.get("teammate", false)) else MAX_VERTICAL_DELTA)
+			var max_dy := float(h.get("max_vertical_delta", g.get("max_vertical_delta", default_dy)))
+			if absf(wpos.y - _player_pos.y) > max_dy:
+				_detroit_states[hid] = State.NONE
+				continue
 			var aim := float(h.get("aim_half_angle", g.get("aim_half_angle", AIM_HALF_ANGLE_DEG)))
 			var holder := hid == _detroit_hold
 			var cone := float(h.get("aim_keep", g.get("aim_keep", aim + FOCUS_KEEP_EXTRA_DEG))) if holder else aim
@@ -658,7 +676,7 @@ func _draw_cplus() -> void:
 	var total_h := header_h + items.size() * row_h + tip_h + 10.0
 	var title_str := str(fg.get("title", ""))
 	var title_col := Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha)
-	var state_tag := R18n.pick("可交互", "READY") if _cplus_state == State.SELECTED else R18n.pick("靠近交互", "APPROACH")
+	var state_tag := "可交互" if _cplus_state == State.SELECTED else "靠近"
 	var tag_w := _font.get_string_size(state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 	var title_w := _font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	var req_w := maxf(300.0, tag_w + title_w + 46.0)
@@ -666,7 +684,7 @@ func _draw_cplus() -> void:
 		var vw_req := _font.get_string_size(str(h.get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 56.0
 		req_w = maxf(req_w, vw_req)
 	if _cplus_state == State.SELECTED and multi:
-		var tip_str := R18n.pick("滚轮 / 数字键切换 · 按 E 执行", "Wheel / number keys select · E confirm")
+		var tip_str := "滚轮 / 数字键切换 · 按 E 执行"
 		req_w = maxf(req_w, _font.get_string_size(tip_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 24.0)
 	var bar_w := minf(req_w, maxf(300.0, size.x - 64.0))
 	var right_x := size.x - 32.0
@@ -706,7 +724,7 @@ func _draw_cplus() -> void:
 		draw_string(_font, Vector2(key_rect.position.x - vw - 10.0, ry + 18.0), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, vcol)
 
 	if _cplus_state == State.SELECTED and multi:
-		var tip := R18n.pick("滚轮 / 数字键切换 · 按 E 执行", "Wheel / number keys select · E confirm")
+		var tip := "滚轮 / 数字键切换 · 按 E 执行"
 		var tw := _font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(_font, Vector2(right_x - tw - 2.0, bottom_y - 3.0), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.72))
 	if is_selected_bar:

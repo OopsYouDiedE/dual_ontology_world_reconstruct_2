@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dedmde41ghq66"
-path="res://.godot/imported/detective_mpfb_tex_coat_orm.png-c2a2ea0072e400ca9c49e6415b35c0b3.ctex"
+path.s3tc="res://.godot/imported/detective_mpfb_tex_coat_orm.png-c2a2ea0072e400ca9c49e6415b35c0b3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4e78b0e590858865c77f094e67dcbd19"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/heroes/detective_mpfb_tex_coat_orm.png"
-dest_files=["res://.godot/imported/detective_mpfb_tex_coat_orm.png-c2a2ea0072e400ca9c49e6415b35c0b3.ctex"]
+dest_files=["res://.godot/imported/detective_mpfb_tex_coat_orm.png-c2a2ea0072e400ca9c49e6415b35c0b3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

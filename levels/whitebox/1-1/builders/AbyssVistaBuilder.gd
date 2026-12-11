@@ -59,8 +59,8 @@ static func build(root: Node3D, helpers: Dictionary) -> Dictionary:
 		slab.set_meta("whitebox_preserve", true)
 
 	# ── 2. Broken Chasm Canopy (Vertical Weightlessness) ──
-	# Replaces flat ceiling over x in [-11.30, -8.30] with 2 broken cantilevered beams + 1 angled severed cable,
-	# opening the overhead void directly up to y = +34.0m.
+	# Replaces flat ceiling over x in [-11.30, -8.30] with 2 broken cantilevered beams,
+	# opening the overhead void directly up to y = +34.0m (no floating dangling cable across far doorway).
 	var canopy_grp := _make_group(vista_root, "ChasmBrokenCanopy", scene_owner)
 	var beam_near: Node3D = add_box.call(
 		canopy_grp, "ChasmCanopyBeam_Near",
@@ -70,12 +70,7 @@ static func build(root: Node3D, helpers: Dictionary) -> Dictionary:
 		canopy_grp, "ChasmCanopyBeam_Far",
 		Vector3(-11.30, 3.20, -1.76), Vector3(-10.85, 3.42, 1.76), beam_mat, false
 	)
-	var cable: Node3D = add_box.call(
-		canopy_grp, "ChasmSeveredCable",
-		Vector3(-9.825, 1.65, 0.115), Vector3(-9.775, 3.20, 0.165), cable_mat, false
-	)
-	cable.rotation_degrees = Vector3(4.5, 0.0, -8.5)
-	for n in [beam_near, beam_far, cable]:
+	for n in [beam_near, beam_far]:
 		n.set_meta("whitebox_preserve", true)
 
 	# ── 3. Deep Shaft Perspective Scale (Piers + 5-Tier Braces + Cold Shaft Light) ──
@@ -214,5 +209,6 @@ static func _make_group(parent: Node, group_name: String, scene_owner: Node) -> 
 static func _make_void_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(0.0, 0.0, 0.0)
+	# Deep slate-blue abyss backdrop (#080D14) so aerial black filaments form clear silhouettes
+	m.albedo_color = Color(0.031, 0.051, 0.078)
 	return m

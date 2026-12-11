@@ -510,28 +510,35 @@ func _update_prompt() -> void:
 	if is_instance_valid(_crosshair):
 		_crosshair.queue_redraw()
 
+func _modal_guard() -> Node:
+	return get_tree().root.get_node_or_null("WindowFocusMouseGuard") if is_inside_tree() else null
+
+func _has_active_modal() -> bool:
+	var guard := _modal_guard()
+	return guard != null and bool(guard.call("has_modal"))
+
 func _input(event: InputEvent) -> void:
-	if not expedition_view or _modal or _plan_open or not is_instance_valid(_player):
+	if not expedition_view or _modal or _plan_open or _has_active_modal() or not is_instance_valid(_player):
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if event is InputEventMouseMotion:
 		_player.orbit_by(event.relative)
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.physical_keycode == KEY_ESCAPE and event.pressed:
-		_release_mouse()
-		get_viewport().set_input_as_handled()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not unified_hud_active and not _modal and is_instance_valid(_player) and not _plan_open and event.is_action_pressed(INTERACT):
+	if not unified_hud_active and not _modal and not _has_active_modal() and is_instance_valid(_player) and not _plan_open and event.is_action_pressed(INTERACT):
 		_keyboard_interact = true
 		get_viewport().set_input_as_handled()
 
 func _on_pixels_input(event: InputEvent) -> void:
-	if not is_instance_valid(_player) or _plan_open or _modal:
+	if not is_instance_valid(_player) or _plan_open or _modal or _has_active_modal():
 		return
 	if expedition_view and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		var guard := _modal_guard()
+		var can_capture := (guard == null) or bool(guard.call("can_capture_mouse"))
+		if can_capture:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		_pixels.accept_event()
 		return
 	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_RIGHT:

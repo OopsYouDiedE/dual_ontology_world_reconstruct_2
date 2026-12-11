@@ -24,6 +24,7 @@ const _RadialHud := preload("res://framework/inventory/InventoryRadialHud.gd")
 
 signal menu_toggled(is_open: bool)
 
+const MODAL_ID := &"inventory_hud"
 const NORMAL_HUD_ALPHA := 0.50
 const FULL_NOTICE_DURATION := 1.45
 
@@ -45,6 +46,7 @@ var _radial_hud: _RadialHud = null
 var _menu_scrim: ColorRect = null
 var _menu_center: CenterContainer = null
 var _menu_vbox: VBoxContainer = null
+var _close_btn: Button = null
 var _columns_hbox: HBoxContainer = null
 
 # Left column: Player Loadout
@@ -89,17 +91,52 @@ func _ready() -> void:
 	_refresh_view()
 
 
+func _modal_guard() -> Node:
+	return get_tree().root.get_node_or_null("WindowFocusMouseGuard") if is_inside_tree() else null
+
+
+func _exit_tree() -> void:
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("pop_modal", MODAL_ID)
+
+
 func is_menu_open() -> bool:
 	return _menu_open
 
 
 func set_menu_open(open: bool) -> void:
+	var guard := _modal_guard()
+	if not open and _inventory != null and is_instance_valid(_inventory) and _inventory.get_active_world_container() != null:
+		var was_open := _menu_open
+		_menu_open = false
+		_inventory.close_world_container()
+		if _hover_bar != null:
+			_hover_bar.visible = false
+		if guard != null:
+			guard.call("pop_modal", MODAL_ID)
+		_apply_menu_visibility()
+		_refresh_view()
+		if was_open:
+			menu_toggled.emit(false)
+		return
 	if _menu_open == open:
+		if guard != null:
+			if open:
+				guard.call("push_modal", MODAL_ID, Callable(self, "set_menu_open").bind(false), {"fullscreen": false, "keep_captions_visible": true})
+			else:
+				guard.call("pop_modal", MODAL_ID)
 		_apply_menu_visibility()
 		return
 	_menu_open = open
-	if not _menu_open and _hover_bar != null:
-		_hover_bar.visible = false
+	if _menu_open:
+		if guard != null:
+			guard.call("push_modal", MODAL_ID, Callable(self, "set_menu_open").bind(false), {"fullscreen": false, "keep_captions_visible": true})
+	else:
+		if _hover_bar != null:
+			_hover_bar.visible = false
+		if guard != null:
+			guard.call("pop_modal", MODAL_ID)
 	_apply_menu_visibility()
 	_refresh_view()
 	menu_toggled.emit(_menu_open)
@@ -123,7 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var want_rotate := false
 		if event is InputEventKey:
 			var ke := event as InputEventKey
-			if ke.pressed and not ke.echo and ke.keycode == KEY_R:
+			if ke.pressed and not ke.echo and ke.physical_keycode == KEY_R:
 				want_rotate = true
 		elif event is InputEventMouseButton:
 			var mb := event as InputEventMouseButton
@@ -142,18 +179,18 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 			return
 
+	var guard := _modal_guard()
+	if not _menu_open and guard != null and bool(guard.call("has_modal")):
+		return
+
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
-		match ke.keycode:
+		match ke.physical_keycode:
 			KEY_I:
 				toggle_menu()
 				get_viewport().set_input_as_handled()
-			KEY_ESCAPE:
-				if _menu_open:
-					set_menu_open(false)
-					get_viewport().set_input_as_handled()
 			KEY_F:
 				if _inventory.swap_hands():
 					_play_ui_sfx(&"snap")
@@ -245,12 +282,13 @@ func _ensure_ui() -> void:
 	_radial_hud.slot_clicked.connect(_on_radial_slot_clicked)
 	_root.add_child(_radial_hud)
 
-	# 1. Open Menu Translucent Scrim (keeps 3D scene readable behind menu)
+	# 1. Open Menu Translucent Scrim (keeps 3D scene readable behind menu; click outside to close)
 	_menu_scrim = ColorRect.new()
 	_menu_scrim.name = "MenuBackdropScrim"
 	_menu_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu_scrim.color = Color(0.03, 0.035, 0.045, 0.38)
-	_menu_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_menu_scrim.gui_input.connect(_on_scrim_gui_input)
 	_menu_scrim.visible = false
 	_root.add_child(_menu_scrim)
 
@@ -268,6 +306,20 @@ func _ensure_ui() -> void:
 	_menu_vbox.add_theme_constant_override("separation", 8)
 	_menu_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_center.add_child(_menu_vbox)
+
+	var top_action_bar := HBoxContainer.new()
+	top_action_bar.name = "TopActionBar"
+	top_action_bar.alignment = BoxContainer.ALIGNMENT_END
+	top_action_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_vbox.add_child(top_action_bar)
+
+	_close_btn = _make_small_button("按 [ESC] 或 [I] 关闭")
+	_close_btn.name = "CloseInventoryButton"
+	_close_btn.custom_minimum_size = Vector2(138.0, 26.0)
+	_close_btn.add_theme_font_size_override("font_size", 11)
+	_close_btn.add_theme_color_override("font_color", Color("F2F4F8"))
+	_close_btn.pressed.connect(func() -> void: set_menu_open(false))
+	top_action_bar.add_child(_close_btn)
 
 	_notice_label = Label.new()
 	_notice_label.name = "StatusNotice"
@@ -466,18 +518,42 @@ func _on_radial_slot_clicked(slot_id: StringName, slot_index: int) -> void:
 			_play_ui_sfx(&"snap")
 
 
+func _on_scrim_gui_input(event: InputEvent) -> void:
+	if not _menu_open:
+		return
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			if get_viewport() != null and get_viewport().gui_is_dragging():
+				return
+			set_menu_open(false)
+			_menu_scrim.accept_event()
+
+
 func _on_world_container_opened(_container: _Container) -> void:
+	var was_open := _menu_open
 	_menu_open = true
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("push_modal", MODAL_ID, Callable(self, "set_menu_open").bind(false), {"fullscreen": false, "keep_captions_visible": true})
 	_apply_menu_visibility()
 	_refresh_view()
+	if not was_open:
+		menu_toggled.emit(true)
 
 
 func _on_world_container_closed(_container: _Container) -> void:
+	var was_open := _menu_open
 	_menu_open = false
 	if _hover_bar != null:
 		_hover_bar.visible = false
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("pop_modal", MODAL_ID)
 	_apply_menu_visibility()
 	_refresh_view()
+	if was_open:
+		menu_toggled.emit(false)
 
 
 func _refresh_view() -> void:
@@ -556,6 +632,7 @@ func _on_item_hovered(_container: _Container, placement: Dictionary) -> void:
 func _make_small_button(label_text: String) -> Button:
 	var btn := Button.new()
 	btn.text = label_text
+	btn.focus_mode = Control.FOCUS_NONE
 	btn.custom_minimum_size = Vector2(38.0, 20.0)
 	btn.add_theme_font_override("font", _font)
 	btn.add_theme_font_size_override("font_size", 10)

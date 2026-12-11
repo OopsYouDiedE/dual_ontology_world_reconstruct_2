@@ -6,6 +6,7 @@ class_name ExamineOverlay
 ## (docs/design/desk-calibration-level.md §4.4). Pure presenter: the level sets the text.
 
 const UiStyle := preload("res://framework/ui/UiTheme.gd")
+const MODAL_ID := &"examine_reading_page"
 const GOLD := Color("c9a24b")
 const PAGE := Color("efe6d2")
 const PAGE_INK := Color("1c2230")
@@ -63,10 +64,24 @@ func set_page(title: String, text: String) -> void:
 	_page_text.text = text
 	set_reading(reading and not text.is_empty())
 
+func _modal_guard() -> Node:
+	return get_tree().root.get_node_or_null("WindowFocusMouseGuard") if is_inside_tree() else null
+
+func _exit_tree() -> void:
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("pop_modal", MODAL_ID)
+
 func set_reading(on: bool) -> void:
 	reading = on and not _page_text.text.is_empty()
 	_page.visible = reading
 	_page.queue_redraw()
+	var guard := _modal_guard()
+	if guard != null:
+		if reading:
+			guard.call("push_modal", MODAL_ID, Callable(self, "set_reading").bind(false))
+		else:
+			guard.call("pop_modal", MODAL_ID)
 
 func has_page() -> bool:
 	return not _page_text.text.is_empty()

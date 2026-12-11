@@ -2,6 +2,8 @@ extends RefCounted
 ## Unified 1900s Academy UI design tokens shared across HUD, command wheel,
 ## captions, manual, and rule cards.
 
+const UiAudio := preload("res://framework/ui/AcademyUiAudioTheme.gd")
+
 const ACCENT := Color("ffbf75")
 const ACCENT_SOFT := Color("e8d4b0")
 const INK := Color("221c16")
@@ -75,6 +77,7 @@ static func style_button(button: Button, font: Font, size: int = 15) -> void:
 	button.add_theme_stylebox_override("pressed", panel_box(Color(0.10, 0.075, 0.05, 0.9), 3, margin, 3, 0, ACCENT))
 	button.add_theme_stylebox_override("disabled", panel_box(Color(PANEL_BG, 0.45), 3, margin, 3, 0, Color(TEXT_MUTED, 0.3)))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UiAudio.apply_button_sounds(button)
 
 ## Button on a parchment page: ink text, a thin brown rule, accent wash on hover.
 static func style_paper_button(button: Button, font: Font, size: int = 16) -> void:
@@ -96,3 +99,4 @@ static func style_paper_button(button: Button, font: Font, size: int = 16) -> vo
 		s.content_margin_bottom = 6
 		button.add_theme_stylebox_override(state, s)
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UiAudio.apply_button_sounds(button)

@@ -438,8 +438,20 @@ static func solve(board_data: Dictionary) -> Dictionary:
 			anchor_ids, solidified_ids, light_segments, light_seam_ids
 		)
 
-	# 2c. WATER BFS on final solid_ids (strict gravity: delta_level == 0 or -1)
+	# 2c. WATER BFS on final solid_ids (gravity delta_level <= 0, plus +1 lift when pump valve switch is open)
+	var owner_water_lift: Dictionary = {}   # owner_id -> int (0 = gravity only, 1+ = pump head lift)
+	var owner_valve_closed: Dictionary = {} # owner_id -> bool
+	for sw_vid in switches_map.keys():
+		var sw: Dictionary = switches_map[sw_vid]
+		var sw_own: int = int(owners.get(sw_vid, 0))
+		if bool(sw.get("valve_open", false)) or bool(sw.get("handwheel_installed", false)) or int(sw.get("water_lift", 0)) > 0:
+			var lift_val: int = maxi(1, int(sw.get("water_lift", 1)))
+			owner_water_lift[sw_own] = maxi(int(owner_water_lift.get(sw_own, 0)), lift_val)
+		elif bool(sw.get("valve_closed", false)):
+			owner_valve_closed[sw_own] = true
+
 	var watered_ids: Dictionary = {}
+	var water_flow_seams: Dictionary = {} # packed_seam -> true (exact seams traversed by hydraulic flow)
 	var wq: Array[int] = []
 	for svid in water_sources.keys():
 		if solid_ids.has(svid) and not watered_ids.has(svid):
@@ -453,11 +465,14 @@ static func solve(board_data: Dictionary) -> Dictionary:
 		var upos: Vector3i = all_pos[uid]
 		var uown: int = owners[uid]
 		var upm: PackedInt32Array = port_masks[uid]
+		var u_lift: int = int(owner_water_lift.get(uown, 0))
+		if bool(owner_valve_closed.get(uown, false)) and u_lift <= 0:
+			continue
 
 		if v_adj.has(uid):
 			for nid in v_adj[uid]:
 				if solid_ids.has(nid) and not watered_ids.has(nid):
-					if (all_pos[nid] as Vector3i).y <= upos.y:
+					if (all_pos[nid] as Vector3i).y <= upos.y + u_lift:
 						watered_ids[nid] = true
 						wq.append(nid)
 
@@ -466,6 +481,11 @@ static func solve(board_data: Dictionary) -> Dictionary:
 			if solid_ids.has(r_dn) and not watered_ids.has(r_dn) and (int(any_mask[r_dn]) & PORT_WATER) != 0:
 				watered_ids[r_dn] = true
 				wq.append(r_dn)
+			if u_lift >= 1:
+				var r_up: int = _pack(upos.x, upos.y + 1, upos.z)
+				if solid_ids.has(r_up) and not watered_ids.has(r_up) and (int(any_mask[r_up]) & PORT_WATER) != 0:
+					watered_ids[r_up] = true
+					wq.append(r_up)
 
 		for d_idx in range(4):
 			var nx: int = upos.x + _DX[d_idx]
@@ -476,20 +496,34 @@ static func solve(board_data: Dictionary) -> Dictionary:
 			var u_wat: bool = (upm[d_idx] & PORT_WATER) != 0
 
 			var nid: int = _pack(nx, upos.y, nz)
-			if solid_ids.has(nid) and not watered_ids.has(nid):
+			if solid_ids.has(nid):
 				if int(owners[nid]) == uown:
-					watered_ids[nid] = true
-					wq.append(nid)
+					if not watered_ids.has(nid):
+						watered_ids[nid] = true
+						wq.append(nid)
 				elif u_wat and ((port_masks[nid] as PackedInt32Array)[opp_idx] & PORT_WATER) != 0:
-					watered_ids[nid] = true
-					wq.append(nid)
+					water_flow_seams[_pack_seam(uid, d_idx)] = true
+					water_flow_seams[_pack_seam(nid, opp_idx)] = true
+					if not watered_ids.has(nid):
+						watered_ids[nid] = true
+						wq.append(nid)
 
 			if u_wat:
 				var nid_dn: int = _pack(nx, upos.y - 1, nz)
-				if solid_ids.has(nid_dn) and not watered_ids.has(nid_dn):
-					if ((port_masks[nid_dn] as PackedInt32Array)[opp_idx] & PORT_WATER) != 0:
+				if solid_ids.has(nid_dn) and ((port_masks[nid_dn] as PackedInt32Array)[opp_idx] & PORT_WATER) != 0:
+					water_flow_seams[_pack_seam(uid, d_idx)] = true
+					water_flow_seams[_pack_seam(nid_dn, opp_idx)] = true
+					if not watered_ids.has(nid_dn):
 						watered_ids[nid_dn] = true
 						wq.append(nid_dn)
+				if u_lift >= 1:
+					var nid_up: int = _pack(nx, upos.y + 1, nz)
+					if solid_ids.has(nid_up) and ((port_masks[nid_up] as PackedInt32Array)[opp_idx] & PORT_WATER) != 0:
+						water_flow_seams[_pack_seam(uid, d_idx)] = true
+						water_flow_seams[_pack_seam(nid_up, opp_idx)] = true
+						if not watered_ids.has(nid_up):
+							watered_ids[nid_up] = true
+							wq.append(nid_up)
 
 	# =========================================================================
 	# PASS 3: SEAM STATES + WALK / RAIL DUAL BFS + EXIT EVALUATION
@@ -676,22 +710,26 @@ static func solve(board_data: Dictionary) -> Dictionary:
 								power_active = true
 							break
 
+				var has_water_port: bool = (um & PORT_WATER) != 0
 				var water_linked := false
 				var water_active := false
-				if in_b and (um & PORT_WATER) != 0:
+				if in_b and has_water_port:
 					for dlv in [0, -1, 1]:
 						var wid_n: int = _pack(nx, upos.y + dlv, nz)
 						if solid_ids.has(wid_n) and ((port_masks[wid_n] as PackedInt32Array)[opp_idx] & PORT_WATER) != 0:
 							water_linked = true
-							if u_wat_on and watered_ids.has(wid_n):
-								water_active = true
 							break
+					water_active = water_linked and water_flow_seams.has(_pack_seam(uid, d_idx))
+				var water_leaking: bool = has_water_port and u_wat_on and (not water_linked)
 
 				seam_states[u_key + "," + DIRS[d_idx]] = {
 					"walk_open": walk_open,
 					"visual_window": visual_window,
+					"water_port": has_water_port,
+					"water_cell_active": u_wat_on,
 					"water_linked": water_linked,
 					"water_active": water_active,
+					"water_leaking": water_leaking,
 					"power_linked": power_linked,
 					"power_active": power_active,
 					"rail_linked": rail_linked,

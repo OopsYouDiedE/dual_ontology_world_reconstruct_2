@@ -57,22 +57,34 @@ const STAIR_MAX_SNAP_DOWN := 0.45
 const STAIR_MAX_SNAP_SPEED := 5.0
 const FLOOR_SNAP_DEFAULT := 0.25
 
+# ── out-of-bounds (KillZ) respawn safeguard ──
+const OOB_SAFE_MIN_Y := -6.0
+const OOB_KILL_Y := -15.0
+const OOB_SAFE_RECORD_INTERVAL := 0.25
+const OOB_RESPAWN_LIFT := 0.5
+
 # ── shoulder camera ──
 const PIVOT_HEIGHT := 1.54
 const SHOULDER_X := 0.32
 const ARM_LENGTH := 1.35
 const OTS_FOV := 66.0
 const SPRINT_FOV_BOOST := 3.5
-const TIGHT_SHOULDER_X := 0.26
-const TIGHT_ARM := 1.05
+const TIGHT_SHOULDER_X := 0.22
+const TIGHT_ARM := 0.92
 const TIGHT_CLEARANCE := 1.8
-const ARM_PROBE_RADIUS := 0.18
-const ARM_MARGIN := 0.16
+const ARM_PROBE_RADIUS := 0.24
+const ARM_MARGIN := 0.14
+const ARM_MIN_SAFE := 0.38
+const ARM_RECOVER_MAX_SPEED := 1.45
+const SIDE_RECOVER_SPEED := 2.4
+const DIRECT_RECOVER_SPEED := 1.8
 const LAMBDA_IN := 22.0
-const LAMBDA_OUT := 5.5
-const DITHER_START := 0.65
-const DITHER_END := 0.35
-const DITHER_MIN_ALPHA := 0.15
+const LAMBDA_OUT := 3.2
+const DITHER_START := 0.52
+const DITHER_END := 0.28
+const DITHER_MIN_ALPHA := 0.22
+const NEAR_HIDE_ENTER := 0.30
+const NEAR_HIDE_EXIT := 0.36
 const SHOULDER_SWAP_TIME := 0.25
 const OTS_PITCH_MIN := deg_to_rad(-65.0)
 const OTS_PITCH_MAX := deg_to_rad(55.0)
@@ -109,12 +121,12 @@ const WATCH_POSE := Vector3(deg_to_rad(18.0), deg_to_rad(-12.0), 0.0)
 const LANTERN_RING_GRIP := Transform3D(Basis.IDENTITY, Vector3(0, 0.318, 0))
 const HAND_OVER := 0.22
 
-@export_flags_3d_physics var camera_collision_mask := 1
+@export_flags_3d_physics var camera_collision_mask := 15
 @export var hero_id := "detective"
 ## Opt-in AcademyStage.look_step smoothing (false keeps 1:1 raw mouse response).
 @export var use_look_smoothing := false
-@export var jump_velocity: float = 4.8
-@export var gravity: float = 11.5
+@export var jump_velocity: float = 4.4
+@export var gravity: float = 16.5
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.12
 @export var two_speed_mode: bool = false
@@ -148,6 +160,8 @@ var lantern_read := 0.0
 var sprinting := false
 
 var _shoulder := 1.0
+var _side_free_smooth := 1.0
+var _direct_free_smooth := 1.0
 var _char_anim: CharacterAnimator
 var _carry_hands: CarryHands
 var _pose_driver: PoseDriver
@@ -161,6 +175,7 @@ var _sweep_query: PhysicsShapeQueryParameters3D
 var _stand_shape: CapsuleShape3D
 var _stand_query: PhysicsShapeQueryParameters3D
 var _ray_query: PhysicsRayQueryParameters3D
+var _ray_result: PhysicsIntersectRayResult3D
 var _blend_from := Transform3D.IDENTITY
 var _blend_from_fov := OTS_FOV
 var _blend_t := 1.0
@@ -197,7 +212,10 @@ var _left_hand_attach: BoneAttachment3D
 var gaze_lowered := false
 var crouching := false
 var _crouch_desired := false
+var _auto_crouch := false
+var _was_under_low_ceiling := false
 var _crouch_t := 0.0
+var _airborne_time := 0.0
 var _watch_peek_left := 0.0
 var _parallax := Vector2.ZERO
 var _look_pending := Vector2.ZERO
@@ -221,6 +239,9 @@ var _breath_intensity: float = 1.0
 var _mouse_look_idle_time := 0.0
 var _geoms: Array[GeometryInstance3D] = []
 var _fade := 1.0
+var _last_safe_pos := Vector3.ZERO
+var _has_last_safe_pos := false
+var _safe_pos_timer := 0.0
 
 
 func _ready() -> void:
@@ -255,6 +276,7 @@ func _ready() -> void:
 	_stand_query = PhysicsShapeQueryParameters3D.new()
 	_stand_query.shape = _stand_shape
 	_ray_query = PhysicsRayQueryParameters3D.new()
+	_ray_result = PhysicsIntersectRayResult3D.new()
 
 	facing = Node3D.new()
 	facing.name = "Facing"
@@ -316,6 +338,10 @@ func _ready() -> void:
 	body_yaw = yaw
 	facing.rotation.y = body_yaw
 	camera.global_transform = _explore_target()
+	if global_position.y > OOB_SAFE_MIN_Y:
+		_last_safe_pos = global_position
+		_has_last_safe_pos = true
+		_safe_pos_timer = 0.0
 
 
 func _collect_geoms() -> void:
@@ -362,6 +388,10 @@ func is_gesture_active() -> bool:
 
 func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	global_position = feet
+	if feet.y > OOB_SAFE_MIN_Y:
+		_last_safe_pos = feet
+		_has_last_safe_pos = true
+		_safe_pos_timer = 0.0
 	yaw = look_yaw
 	body_yaw = look_yaw
 	ai_look_yaw = look_yaw
@@ -380,6 +410,11 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	_breath_phase = 0.0
 	_mouse_look_idle_time = 0.0
 	_climb_end_crouch = false
+	_auto_crouch = false
+	_was_under_low_ceiling = false
+	_airborne_time = 0.0
+	crouching = false
+	_crouch_desired = false
 	if _stair_stepper != null:
 		_stair_stepper.reset(true)
 	if _pose_driver != null:
@@ -394,6 +429,8 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	if is_inside_tree():
 		reset_physics_interpolation()
 	if is_instance_valid(camera):
+		_side_free_smooth = 1.0
+		_direct_free_smooth = 1.0
 		camera.global_transform = _explore_target()
 		_blend_t = 1.0
 
@@ -410,6 +447,12 @@ func teleport_by(xf: Transform3D) -> void:
 	_stand_from = xf * _stand_from
 	_stand_to = xf * _stand_to
 	_stand_yaw += turn
+	if _has_last_safe_pos:
+		_last_safe_pos = xf * _last_safe_pos
+	if global_position.y > OOB_SAFE_MIN_Y:
+		_last_safe_pos = global_position
+		_has_last_safe_pos = true
+		_safe_pos_timer = 0.0
 	if is_instance_valid(facing):
 		facing.rotation.y = body_yaw
 	if is_instance_valid(camera):
@@ -573,8 +616,11 @@ func set_crouching(down: bool) -> void:
 	_crouch_desired = down
 	if down:
 		crouching = true
+		_auto_crouch = false
 	elif _can_stand_up():
 		crouching = false
+		_auto_crouch = false
+		_was_under_low_ceiling = false
 		if _char_anim != null and _char_anim.current_pose() in [&"crouch_idle", &"crouch_walk"]:
 			_char_anim.clear_pose()
 
@@ -643,15 +689,16 @@ func _is_window_focused() -> bool:
 	return DisplayServer.window_is_focused()
 
 
+func _has_active_modal() -> bool:
+	if not is_inside_tree():
+		return false
+	var guard := get_tree().root.get_node_or_null("WindowFocusMouseGuard")
+	return guard != null and bool(guard.call("has_modal"))
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not controls:
+	if not controls or _has_active_modal():
 		return
-	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			_look_pending = Vector2.ZERO
-			get_viewport().set_input_as_handled()
-			return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if _is_window_focused():
 			look(event.relative)
@@ -659,7 +706,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			var vp := get_viewport()
-			if _is_window_focused() and (vp == null or vp.gui_get_hovered_control() == null):
+			if not _has_active_modal() and _is_window_focused() and (vp == null or vp.gui_get_hovered_control() == null):
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
@@ -738,14 +785,24 @@ func _drain_look_smoothing(delta: float) -> void:
 # ── simulation ───────────────────────────────────────────────────────────────
 
 func _physics_process(delta: float) -> void:
+	var effective_controls := controls and not _has_active_modal()
 	if _input_buf != null:
 		_input_buf.tick(delta)
-		if state == EXPLORE and controls:
+		if state == EXPLORE and effective_controls:
 			_consume_buffered_actions()
 
-	# Deferred stand-up once overhead clearance opens.
-	if crouching and not _crouch_desired and _can_stand_up():
-		crouching = false
+	# Auto stand-up when leaving low ducts/vents once overhead clearance opens.
+	if crouching:
+		var can_stand := _can_stand_up()
+		if not can_stand:
+			_was_under_low_ceiling = true
+		elif (not _crouch_desired) or _auto_crouch or _was_under_low_ceiling:
+			crouching = false
+			_crouch_desired = false
+			_auto_crouch = false
+			_was_under_low_ceiling = false
+			if _char_anim != null and _char_anim.current_pose() in [&"crouch_idle", &"crouch_walk"]:
+				_char_anim.clear_pose()
 	_update_crouch_capsule(delta)
 
 	var wish := Vector3.ZERO
@@ -761,7 +818,7 @@ func _physics_process(delta: float) -> void:
 		sprinting = ai_sprint and not wish.is_zero_approx() and not crouching and not _formal_walk
 		if ai_has_look_yaw:
 			yaw = lerp_angle(yaw, ai_look_yaw, minf(1.0, delta * 3.5))
-	elif controls and state == EXPLORE:
+	elif effective_controls and state == EXPLORE:
 		var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		wish = Vector3(axes.x, 0.0, axes.y).rotated(Vector3.UP, yaw)
 		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
@@ -820,7 +877,7 @@ func _physics_process(delta: float) -> void:
 		_pre_land_vy = velocity.y
 
 	var jump_key_now := Input.is_action_pressed("ui_accept") or Input.is_physical_key_pressed(KEY_SPACE)
-	if controls and state == EXPLORE:
+	if effective_controls and state == EXPLORE:
 		if Input.is_action_just_pressed("ui_accept") or (jump_key_now and not _jump_key_was_down):
 			request_jump()
 		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
@@ -835,7 +892,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 
-	var can_jump := controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and (on_floor_pre or _coyote_timer > 0.0)
+	var can_jump := effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and (on_floor_pre or _coyote_timer > 0.0)
 	if can_jump and _jump_buffer_timer > 0.0:
 		if allow_controller_actions and _try_start_ledge_climb(false):
 			_jump_buffer_timer = 0.0
@@ -845,7 +902,7 @@ func _physics_process(delta: float) -> void:
 				_input_buf.consume_coyote()
 			can_jump = false
 	# Mid-air ledge mantle: only when pressing/holding Jump (Space) during a jump, never when walking off an edge
-	if controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre:
+	if effective_controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre:
 		var wants_air_mantle := _jump_buffer_timer > 0.0 or (jump_key_now and velocity.y < jump_velocity * 0.72 and velocity.y > -2.5)
 		if wants_air_mantle and _try_start_ledge_climb(true):
 			_jump_buffer_timer = 0.0
@@ -891,7 +948,9 @@ func _physics_process(delta: float) -> void:
 			_action_state = &""
 			if _climb_end_crouch:
 				crouching = true
-				_crouch_desired = true
+				_crouch_desired = false
+				_auto_crouch = true
+				_was_under_low_ceiling = true
 				_climb_end_crouch = false
 			floor_snap_length = FLOOR_SNAP_DEFAULT
 			apply_floor_snap()
@@ -908,6 +967,10 @@ func _physics_process(delta: float) -> void:
 		real_planar_v = Vector3(rv.x, 0.0, rv.z)
 
 	var grounded_now := is_on_floor()
+	if grounded_now:
+		_airborne_time = 0.0
+	else:
+		_airborne_time += delta
 	if grounded_now and velocity.y <= 0.05:
 		floor_snap_length = FLOOR_SNAP_DEFAULT
 	if _input_buf != null:
@@ -922,6 +985,27 @@ func _physics_process(delta: float) -> void:
 	_was_on_floor = grounded_now
 	if grounded_now:
 		_pre_land_vy = 0.0
+		if global_position.y > OOB_SAFE_MIN_Y:
+			_safe_pos_timer += delta
+			if not _has_last_safe_pos or _safe_pos_timer >= OOB_SAFE_RECORD_INTERVAL:
+				_last_safe_pos = global_position
+				_has_last_safe_pos = true
+				_safe_pos_timer = 0.0
+
+	if global_position.y < OOB_KILL_Y:
+		var fallback_pos := _last_safe_pos if _has_last_safe_pos else Vector3(0.0, 0.5, 0.0)
+		var respawn_pos := fallback_pos + Vector3(0.0, OOB_RESPAWN_LIFT, 0.0)
+		push_warning("[PLAYER_OOB_RESPAWN] Player fell below KillZ (y=%.2f < %.1f); respawning to %s" % [global_position.y, OOB_KILL_Y, str(respawn_pos)])
+		global_position = respawn_pos
+		velocity = Vector3.ZERO
+		_last_velocity = Vector3.ZERO
+		_pre_land_vy = 0.0
+		_coyote_timer = 0.0
+		_jump_buffer_timer = 0.0
+		if _stair_stepper != null:
+			_stair_stepper.reset(true)
+		if is_inside_tree():
+			reset_physics_interpolation()
 
 	var real_moving := Vector2(real_planar_v.x, real_planar_v.z)
 	_real_planar_speed = real_moving.length()
@@ -1146,10 +1230,10 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 		return
 	if _action_state in [&"pushing", &"repairing", &"talking", &"downed"]:
 		return
-	# Airborne loop
+	# Airborne pose: avoid stiff outstretched-arm T-pose during short hops; only engage jump_loop on sustained falls
 	if not grounded_now and state == EXPLORE:
-		if _char_anim.has_clip(&"jump_loop"):
-			_char_anim.set_pose(&"jump_loop")
+		if _airborne_time > 0.38 and velocity.y < -2.4 and _char_anim.has_clip(&"jump_loop"):
+			_char_anim.set_pose(&"jump_loop", 0.85)
 		return
 	# Crouch idle / crouch walk
 	if crouching and state == EXPLORE:
@@ -1263,11 +1347,12 @@ func _state_fov() -> float:
 		EXAMINE:
 			return EXAMINE_FOV
 	var sprint_kick := SPRINT_FOV_BOOST * _sprint_fov_t
+	var vent_fov_boost := 8.0 * _crouch_t * tight
 	var fb_fov := _feedback.fov_offset if _feedback != null else 0.0
 	if view == VIEW_FIRST:
-		return FP_FOV + sprint_kick + fb_fov
+		return FP_FOV + sprint_kick + vent_fov_boost + fb_fov
 	var base_ots := ots_fov_override if ots_fov_override > 0.0 else OTS_FOV
-	return lerpf(base_ots + sprint_kick + fb_fov, LANTERN_READ_FOV, _ease(lantern_read))
+	return lerpf(base_ots + sprint_kick + vent_fov_boost + fb_fov, LANTERN_READ_FOV, _ease(lantern_read))
 
 
 func _focus_with_parallax() -> Transform3D:
@@ -1291,21 +1376,39 @@ func _explore_target(delta := 0.0) -> Transform3D:
 			look_basis,
 			anchor + Vector3.UP * (EYE_HEIGHT - 0.42 * _crouch_t + stair_y + land_dip + stride_bob) + look_basis * shake_off
 		)
-	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.42 * _crouch_t
+	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	tight = lerpf(tight, _tight_target(pivot), Feel.exp_damp(6.0, delta)) if delta > 0.0 else _tight_target(pivot)
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else SHOULDER_X
-	var side := lerpf(sx, TIGHT_SHOULDER_X, tight) * _shoulder
+	var side := lerpf(sx, TIGHT_SHOULDER_X, tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
 	var al := arm_length_override if arm_length_override > 0.0 else ARM_LENGTH
 	var want_arm := lerpf(al, TIGHT_ARM, tight)
+	if _crouch_t > 0.15:
+		want_arm = lerpf(want_arm, minf(want_arm, 0.76), _crouch_t)
 	var right := look_basis.x
 	var back := look_basis.z
 	# The shoulder offset itself is swept first so it never pushes the eye into a pillar.
-	var shoulder := pivot + right * side
-	var side_free := _sweep(pivot, shoulder)
-	if side_free < 0.99:
-		side_free = maxf(0.0, side_free - 0.14)
-	shoulder = pivot + (shoulder - pivot) * side_free
+	var raw_shoulder := pivot + right * side
+	var side_free_target := _sweep(pivot, raw_shoulder)
+	if side_free_target < 0.99:
+		side_free_target = maxf(0.0, side_free_target - 0.18)
+	# If the offset shoulder is pinned close to a doorway/corner while center-back has clearance,
+	# pull the lateral offset inward so the arm doesn't get crushed below 0.35m unnecessarily.
+	var probe_shoulder := pivot + (raw_shoulder - pivot) * side_free_target
+	var offset_free := _sweep(probe_shoulder, probe_shoulder + back * want_arm) * want_arm
+	if offset_free < ARM_MIN_SAFE and side_free_target > 0.15:
+		var center_free := _sweep(pivot, pivot + back * want_arm) * want_arm
+		if center_free > offset_free + 0.12:
+			var tuck_ratio := clampf((center_free - offset_free) / 0.35, 0.0, 1.0)
+			side_free_target *= (1.0 - 0.85 * tuck_ratio)
+	if delta <= 0.0:
+		_side_free_smooth = side_free_target
+	elif side_free_target < _side_free_smooth:
+		_side_free_smooth = minf(lerpf(_side_free_smooth, side_free_target, Feel.exp_damp(LAMBDA_IN, delta)), side_free_target)
+	else:
+		var side_exp := lerpf(_side_free_smooth, side_free_target, Feel.exp_damp(LAMBDA_OUT, delta))
+		_side_free_smooth = move_toward(_side_free_smooth, side_exp, SIDE_RECOVER_SPEED * delta)
+	var shoulder := pivot + (raw_shoulder - pivot) * _side_free_smooth
 	# In tight corridors when moving, gently assist camera yaw toward travel heading only after 0.8s of no mouse input.
 	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0 and _mouse_look_idle_time >= 0.8:
 		var mv := Vector2(_last_velocity.x, _last_velocity.z)
@@ -1315,21 +1418,41 @@ func _explore_target(delta := 0.0) -> Transform3D:
 			look_basis = Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z))
 			right = look_basis.x
 			back = look_basis.z
-			shoulder = pivot + right * side
-			side_free = _sweep(pivot, shoulder)
-			if side_free < 0.99:
-				side_free = maxf(0.0, side_free - 0.14)
-			shoulder = pivot + (shoulder - pivot) * side_free
+			raw_shoulder = pivot + right * side
+			var yaw_side_free := _sweep(pivot, raw_shoulder)
+			if yaw_side_free < 0.99:
+				yaw_side_free = maxf(0.0, yaw_side_free - 0.18)
+			_side_free_smooth = minf(_side_free_smooth, yaw_side_free)
+			shoulder = pivot + (raw_shoulder - pivot) * _side_free_smooth
 	var free := _sweep(shoulder, shoulder + back * want_arm) * want_arm
-	var safe := maxf(free - ARM_MARGIN, 0.05)
+	# Keep full ARM_MARGIN in open/medium spaces and taper smoothly in tight spaces while strictly <= free
+	# so 1-2/1-3 anti-yellow-wall clipping is never compromised.
+	var tight_margin := lerpf(0.02, ARM_MARGIN, clampf((free - 0.35) / 0.50, 0.0, 1.0))
+	var safe := maxf(free - tight_margin, minf(free, 0.14))
 	if delta <= 0.0:
 		arm = safe
 	elif safe < arm:
-		# Fast in, and never further out than the probe allows: zero wall clipping.
-		arm = minf(lerpf(arm, safe, Feel.exp_damp(LAMBDA_IN, delta)), safe + ARM_MARGIN * 0.5)
+		# Fast in, strictly clamped <= safe: zero wall/ceiling clipping during rapid turns.
+		arm = minf(lerpf(arm, safe, Feel.exp_damp(LAMBDA_IN, delta)), safe)
 	else:
-		arm = lerpf(arm, safe, Feel.exp_damp(LAMBDA_OUT, delta))
-	return Transform3D(look_basis, shoulder + back * arm + look_basis * shake_off)
+		# Smooth ease-out + linear speed cap when exiting tight spaces to eliminate snap/hard-cut feel.
+		var exp_next := lerpf(arm, safe, Feel.exp_damp(LAMBDA_OUT, delta))
+		arm = move_toward(arm, exp_next, ARM_RECOVER_MAX_SPEED * delta)
+	var cam_pos := shoulder + back * arm + look_basis * shake_off
+	# Final direct-line sphere sweep from pivot -> cam_pos: instant compression on obstruction,
+	# smooth interpolated recovery when clearing corners/doorframes.
+	var direct_free := _sweep(pivot, cam_pos)
+	var direct_target := maxf(direct_free - 0.04, 0.06) if direct_free < 0.995 else 1.0
+	if delta <= 0.0:
+		_direct_free_smooth = direct_target
+	elif direct_target < _direct_free_smooth:
+		_direct_free_smooth = direct_target
+	else:
+		var direct_exp := lerpf(_direct_free_smooth, direct_target, Feel.exp_damp(LAMBDA_OUT, delta))
+		_direct_free_smooth = move_toward(_direct_free_smooth, direct_exp, DIRECT_RECOVER_SPEED * delta)
+	if _direct_free_smooth < 0.999:
+		cam_pos = pivot.lerp(cam_pos, _direct_free_smooth)
+	return Transform3D(look_basis, cam_pos)
 
 
 func _lantern_read_target(from: Transform3D) -> Transform3D:
@@ -1365,8 +1488,7 @@ func _tight_target(pivot: Vector3) -> float:
 	for s in [1.0, -1.0]:
 		_ray_query.from = pivot
 		_ray_query.to = pivot + right * s * TIGHT_CLEARANCE
-		var hit := space.intersect_ray(_ray_query)
-		total += pivot.distance_to(hit["position"] as Vector3) if not hit.is_empty() else TIGHT_CLEARANCE
+		total += pivot.distance_to(_ray_result.position) if space.intersect_ray_into(_ray_query, _ray_result) else TIGHT_CLEARANCE
 	return 1.0 if total < TIGHT_CLEARANCE else 0.0
 
 
@@ -1419,18 +1541,18 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	for dir in dirs:
 		if dir.length_squared() < 0.01:
 			continue
-		var wall_hit: Dictionary = {}
+		var found_wall := false
 		var ray_heights := [1.05, 0.65, 0.30] if airborne else [0.85, 0.48, 0.28]
 		for h in ray_heights:
 			_ray_query.from = global_position + Vector3.UP * h
 			_ray_query.to = _ray_query.from + dir * 1.05
-			wall_hit = space.intersect_ray(_ray_query)
-			if not wall_hit.is_empty():
+			if space.intersect_ray_into(_ray_query, _ray_result):
+				found_wall = true
 				break
-		if wall_hit.is_empty():
+		if not found_wall:
 			continue
-		var wall_pos: Vector3 = wall_hit["position"]
-		var wall_n: Vector3 = wall_hit["normal"]
+		var wall_pos: Vector3 = _ray_result.position
+		var wall_n: Vector3 = _ray_result.normal
 		if absf(wall_n.y) > 0.45:
 			continue
 		# Probe perpendicular INTO the wall face (never skimming parallel at oblique angles)
@@ -1461,11 +1583,10 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 		for pt in probe_tops:
 			_ray_query.from = probe_xz + Vector3.UP * pt
 			_ray_query.to = probe_xz + Vector3.UP * probe_bot
-			var top_hit := space.intersect_ray(_ray_query)
-			if top_hit.is_empty():
+			if not space.intersect_ray_into(_ray_query, _ray_result):
 				continue
-			var top_pos: Vector3 = top_hit["position"]
-			var top_n: Vector3 = top_hit["normal"]
+			var top_pos: Vector3 = _ray_result.position
+			var top_n: Vector3 = _ray_result.normal
 			var ledge_h := top_pos.y - global_position.y
 			if top_n.y < 0.7 or ledge_h < min_h or ledge_h > max_h:
 				continue
@@ -1489,7 +1610,9 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	body_yaw = atan2(-best_into.x, -best_into.z)
 	_climb_end_crouch = best_needs_crouch
 	crouching = best_needs_crouch
-	_crouch_desired = best_needs_crouch
+	_crouch_desired = false
+	_auto_crouch = best_needs_crouch
+	_was_under_low_ceiling = best_needs_crouch
 	_action_state = &"climbing"
 	_climb_from = global_position
 	_climb_to = best_target
@@ -1508,11 +1631,19 @@ func _has_headroom_at(feet_pos: Vector3) -> bool:
 	var world := get_world_3d()
 	if world == null or world.direct_space_state == null:
 		return true
+	var space := world.direct_space_state
 	var headroom_center_y := CROUCH_CAPSULE_HEIGHT + (CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT) * 0.5 + 0.02
 	_stand_query.transform = Transform3D(Basis.IDENTITY, feet_pos + Vector3.UP * headroom_center_y)
 	_stand_query.collision_mask = collision_mask
 	_stand_query.exclude = [get_rid()]
-	return world.direct_space_state.intersect_shape(_stand_query, 1).is_empty()
+	if not space.intersect_shape(_stand_query, 1).is_empty():
+		return false
+	# Secondary upward raycast so thin overhead duct ceilings never get missed
+	_ray_query.from = feet_pos + Vector3.UP * 0.90
+	_ray_query.to = feet_pos + Vector3.UP * (CAPSULE_HEIGHT + 0.06)
+	_ray_query.collision_mask = collision_mask
+	_ray_query.exclude = [get_rid()]
+	return not space.intersect_ray_into(_ray_query, _ray_result)
 
 
 ## Returns 0 if blocked, 1 if full standing clearance fits, 2 if crouch clearance (>= 1.15m) fits.
@@ -1624,11 +1755,13 @@ func _update_fade() -> void:
 	var a := 1.0
 	var hide_near := false
 	if state == EXPLORE and view == VIEW_SHOULDER:
-		a = lerpf(DITHER_MIN_ALPHA, 1.0, clampf((arm - DITHER_END) / (DITHER_START - DITHER_END), 0.0, 1.0))
-		hide_near = (arm < 0.78) or (_near_hidden and arm < 0.84)
+		var eff_arm := arm * _direct_free_smooth
+		a = lerpf(DITHER_MIN_ALPHA, 1.0, clampf((eff_arm - DITHER_END) / (DITHER_START - DITHER_END), 0.0, 1.0))
+		hide_near = (eff_arm < NEAR_HIDE_ENTER) or (_near_hidden and eff_arm < NEAR_HIDE_EXIT)
 	if hide_near != _near_hidden:
 		_near_hidden = hide_near
-		var cs := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if hide_near else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		var should_hide := is_first_person() or hide_near
+		var cs := GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if should_hide else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		for g in _geoms:
 			if is_instance_valid(g):
 				g.cast_shadow = cs

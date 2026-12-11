@@ -11,6 +11,7 @@ signal endgame_exited(won: bool)
 
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const ENGINE_SCRIPT_PATH := "res://framework/minigames/ChessEndgameEngine.gd"
+const MODAL_ID := &"chessboard_minigame"
 
 const ENTER_DURATION := 0.55
 const EXIT_DURATION := 0.40
@@ -162,7 +163,11 @@ func enter_game() -> void:
 	_refresh_status_ui()
 
 	_prev_mouse_mode = Input.mouse_mode
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("push_modal", MODAL_ID, Callable(self, "exit_game"), {"restore_mouse_mode": _prev_mouse_mode})
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	if _player_camera != null and is_instance_valid(_player_camera):
 		_trans_from_xform = _player_camera.global_transform
@@ -182,8 +187,21 @@ func enter_game() -> void:
 		_ui_layer.visible = true
 
 
+func _modal_guard() -> Node:
+	return get_tree().root.get_node_or_null("WindowFocusMouseGuard") if is_inside_tree() else null
+
+
+func _exit_tree() -> void:
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("pop_modal", MODAL_ID)
+
+
 func exit_game() -> void:
+	var guard := _modal_guard()
 	if not _active or _rig_state == RigState.EXITING or _rig_state == RigState.IDLE:
+		if guard != null:
+			guard.call("pop_modal", MODAL_ID)
 		return
 	_session_token += 1
 	_busy = false
@@ -193,6 +211,8 @@ func exit_game() -> void:
 	_hover_sq = Vector2i(-1, -1)
 	_keyboard_cursor_visible = false
 	_clear_highlights()
+	if guard != null:
+		guard.call("pop_modal", MODAL_ID)
 
 	if _ui_layer != null:
 		_ui_layer.visible = false
@@ -288,11 +308,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
-		match ke.keycode:
-			KEY_ESCAPE:
-				exit_game()
-				get_viewport().set_input_as_handled()
-				return
+		match ke.physical_keycode:
 			KEY_R:
 				reset_game()
 				get_viewport().set_input_as_handled()
@@ -368,7 +384,9 @@ func _finish_exit() -> void:
 	if _runtime_root != null and is_instance_valid(_runtime_root):
 		_runtime_root.visible = false
 	_restore_static_board_pieces()
-	Input.mouse_mode = _prev_mouse_mode
+	var guard := _modal_guard()
+	if guard != null:
+		guard.call("pop_modal", MODAL_ID)
 	endgame_exited.emit(_won)
 
 
@@ -1141,12 +1159,14 @@ func _ensure_ui() -> void:
 
 	_reset_btn = Button.new()
 	_reset_btn.text = "重置 [R]"
+	_reset_btn.focus_mode = Control.FOCUS_NONE
 	UiTheme.style_button(_reset_btn, _font, 14)
 	_reset_btn.pressed.connect(reset_game)
 	_bottom_panel.add_child(_reset_btn)
 
 	_exit_btn = Button.new()
 	_exit_btn.text = "离开 [ESC]"
+	_exit_btn.focus_mode = Control.FOCUS_NONE
 	UiTheme.style_button(_exit_btn, _font, 14)
 	_exit_btn.pressed.connect(exit_game)
 	_bottom_panel.add_child(_exit_btn)

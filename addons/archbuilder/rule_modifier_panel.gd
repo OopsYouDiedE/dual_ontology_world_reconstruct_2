@@ -541,7 +541,11 @@ func _sync_toggle_all_label() -> void:
 
 
 func _apply_add_filter(raw: String) -> void:
-	var q := raw.strip_edges().to_lower()
+	var q := raw.strip_edges()
+	var fuzzy: FuzzySearch = null
+	if q != "":
+		fuzzy = FuzzySearch.new()
+		fuzzy.case_sensitive = false
 	for entry in _add_groups:
 		var grp_box: VBoxContainer = entry["container"]
 		var hdr_btn: Button = entry["header_btn"]
@@ -556,10 +560,10 @@ func _apply_add_filter(raw: String) -> void:
 			grid.visible = exp
 			hdr_btn.text = "%s %s (%d)" % ["▾" if exp else "▸", title_text, btns.size()]
 		else:
-			var group_match := str(entry["search_text"]).contains(q)
+			var group_match := fuzzy.search(q, str(entry["search_text"])) != null
 			var shown := 0
 			for binfo in btns:
-				var matched := group_match or str(binfo["search_text"]).contains(q)
+				var matched := group_match or (fuzzy.search(q, str(binfo["search_text"])) != null)
 				(binfo["btn"] as Button).visible = matched
 				if matched:
 					shown += 1
@@ -910,6 +914,12 @@ func _add_float_row(label_text: String, node: Node, prop: String, lo: float, hi:
 	sb.max_value = hi
 	sb.step = st
 	sb.value = float(node.get(prop))
+	if label_text.contains("(s)"):
+		sb.format = "%s s"
+	elif label_text.contains("(m)") or label_text.contains("半径"):
+		sb.format = "%s m"
+	elif label_text.contains("deg") or label_text.contains("角"):
+		sb.format = "%s°"
 	sb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sb.value_changed.connect(func(v: float): _set_prop(node, prop, v))
 	r.add_child(sb)

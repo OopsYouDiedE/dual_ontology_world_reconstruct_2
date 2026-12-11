@@ -260,81 +260,13 @@ static func _build_vent_dropped_grille(
 static func _build_vent_compression(
 	root: Node3D,
 	vent_grp: Node3D,
-	helpers: Dictionary,
-	heavy_steel_mat: Material,
-	door_mat: Material
+	_helpers: Dictionary,
+	_heavy_steel_mat: Material,
+	_door_mat: Material
 ) -> Node3D:
+	# Keep the narrow 0.90m vent interior completely free of protruding blue-grey ribs
+	# and angled entrance slats so the OTS camera never clips geometry while crawling through.
 	var vcomp := _make_node3d(root, vent_grp, "VentCompression")
-
-	# Three 0.04m-thick ring-shaped metal ribs spaced 0.65m apart inside VentDuct
-	# (x in [-5.36, -3.24], inner y in [1.80, 3.12], inner z in [-0.45, 0.45]).
-	# with_collision=false preserves crouch traversal clearance; 0.005m wall offset
-	# guarantees zero coplanar overlap with duct surfaces.
-	var rib_xs := [-4.95, -4.30, -3.65]
-	for idx in range(rib_xs.size()):
-		var rx: float = rib_xs[idx]
-		var tag := "VentRib_%d" % (idx + 1)
-		var rib_nodes := [
-			_box_bounds(
-				root,
-				helpers,
-				vcomp,
-				"%s_Top" % tag,
-				Vector3(rx - 0.02, 3.08, -0.445),
-				Vector3(rx + 0.02, 3.115, 0.445),
-				heavy_steel_mat,
-				false
-			),
-			_box_bounds(
-				root,
-				helpers,
-				vcomp,
-				"%s_Bot" % tag,
-				Vector3(rx - 0.02, 1.805, -0.445),
-				Vector3(rx + 0.02, 1.84, 0.445),
-				heavy_steel_mat,
-				false
-			),
-			_box_bounds(
-				root,
-				helpers,
-				vcomp,
-				"%s_North" % tag,
-				Vector3(rx - 0.02, 1.84, -0.445),
-				Vector3(rx + 0.02, 3.08, -0.41),
-				heavy_steel_mat,
-				false
-			),
-			_box_bounds(
-				root,
-				helpers,
-				vcomp,
-				"%s_South" % tag,
-				Vector3(rx - 0.02, 1.84, 0.41),
-				Vector3(rx + 0.02, 3.08, 0.445),
-				heavy_steel_mat,
-				false
-			),
-		]
-		for rn in rib_nodes:
-			rn.set_meta("whitebox_preserve", true)
-
-	# Tilted broken louver slat at bedroom-side vent entrance to cast distorted
-	# teal silhouette shadows from CorridorVentSpillSpot.
-	var bent_slat := _box_bounds(
-		root,
-		helpers,
-		vcomp,
-		"Vent_Grille_BentSlat",
-		Vector3(-0.015, -0.0225, -0.36),
-		Vector3(0.015, 0.0225, 0.36),
-		door_mat,
-		false
-	)
-	bent_slat.position = Vector3(-3.14, 2.84, -0.06)
-	bent_slat.rotation_degrees = Vector3(19.0, 6.0, -8.0)
-	bent_slat.set_meta("whitebox_preserve", true)
-
 	return vcomp
 
 
@@ -345,17 +277,17 @@ static func _build_env_vol_vent(root: Node3D, env_vols_grp: Node3D) -> Node3D:
 	vol.active = true
 	vol.priority = 16
 	vol.box_size = Vector3(2.4, 1.6, 1.4)
-	vol.blend_distance = 0.35
-	vol.blend_speed = 10.0
-	vol.ambient_light_color = Color(0.10, 0.24, 0.28)
-	vol.ambient_light_energy = 0.04
-	vol.background_color = Color(0.0, 0.0, 0.0)
-	vol.tonemap_exposure = 0.84
+	vol.blend_distance = 0.85
+	vol.blend_speed = 5.0
+	vol.ambient_light_color = Color(0.14, 0.28, 0.34)
+	vol.ambient_light_energy = 0.10
+	vol.background_color = Color(0.031, 0.051, 0.078)
+	vol.tonemap_exposure = 0.88
 	vol.fog_enabled = true
-	vol.fog_light_color = Color(0.01, 0.035, 0.045)
-	vol.fog_light_energy = 0.20
-	vol.fog_density = 0.095
-	vol.whitebox_fresnel_strength = 0.015
+	vol.fog_light_color = Color(0.035, 0.068, 0.095)
+	vol.fog_light_energy = 0.38
+	vol.fog_density = 0.045
+	vol.whitebox_fresnel_strength = 0.02
 	env_vols_grp.add_child(vol)
 	vol.owner = root
 	return vol

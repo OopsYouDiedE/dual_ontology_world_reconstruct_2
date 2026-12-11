@@ -7,6 +7,7 @@ const BoardScript := preload("res://world/structure/RoomPuzzleBoard3D.gd")
 const PieceScript := preload("res://world/structure/RoomPuzzlePiece3D.gd")
 
 var dock: DockScript
+var _standalone_dock: EditorDock
 var _mounted_in_context := false
 
 
@@ -26,7 +27,15 @@ func _enter_tree() -> void:
 		})
 		_mounted_in_context = true
 	else:
-		add_control_to_dock(DOCK_SLOT_RIGHT_UL, dock)
+		_standalone_dock = EditorDock.new()
+		_standalone_dock.name = "RoomPuzzleBoardDock"
+		_standalone_dock.title = "房间拼图"
+		_standalone_dock.layout_key = "RoomPuzzleBoard"
+		_standalone_dock.icon_name = &"Grid"
+		_standalone_dock.default_slot = EditorDock.DOCK_SLOT_RIGHT_UL
+		_standalone_dock.available_layouts = EditorDock.DOCK_LAYOUT_ALL
+		_standalone_dock.add_child(dock)
+		add_dock(_standalone_dock)
 		_mounted_in_context = false
 	scene_changed.connect(_on_scene_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
@@ -49,9 +58,10 @@ func _exit_tree() -> void:
 			host.unregister_provider("room_puzzle")
 		if is_instance_valid(dock):
 			dock.queue_free()
-	elif is_instance_valid(dock):
-		remove_control_from_docks(dock)
-		dock.queue_free()
+	elif is_instance_valid(_standalone_dock):
+		remove_dock(_standalone_dock)
+		_standalone_dock.queue_free()
+	_standalone_dock = null
 	dock = null
 
 

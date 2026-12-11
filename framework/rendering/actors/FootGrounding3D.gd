@@ -42,6 +42,8 @@ var pelvis_offset := 0.0
 var _primed := false
 var _exclude: Array[RID] = []
 var _exclude_resolved := false
+var _ray_query := PhysicsRayQueryParameters3D.new()
+var _ray_result := PhysicsIntersectRayResult3D.new()
 
 func add_foot(upper: int, lower: int, foot: int, toe: int, target: Node3D, pole: Node3D) -> void:
 	feet.append({
@@ -104,20 +106,22 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 			var toe_y := (s_xf * skel.get_bone_global_pose(f.toe).origin).y - root_y
 			lift = minf(lift, toe_y - f.toe_rest_h)
 		f.lift = lift
-		var hit := {}
+		var ray_hit := false
 		if space != null:
-			var q := PhysicsRayQueryParameters3D.create(
-				Vector3(a.x, maxf(a.y, root_y + max_step_up), a.z), Vector3(a.x, root_y - max_step_down, a.z), collision_mask, _exclude)
-			q.hit_back_faces = false
-			hit = space.intersect_ray(q)
-		var ok := not hit.is_empty() and (hit.normal as Vector3).y >= min_slope_y
+			_ray_query.from = Vector3(a.x, maxf(a.y, root_y + max_step_up), a.z)
+			_ray_query.to = Vector3(a.x, root_y - max_step_down, a.z)
+			_ray_query.collision_mask = collision_mask
+			_ray_query.exclude = _exclude
+			_ray_query.hit_back_faces = false
+			ray_hit = space.intersect_ray_into(_ray_query, _ray_result)
+		var ok := ray_hit and _ray_result.normal.y >= min_slope_y
 		f.hit = ok
 		var want_off := 0.0
 		var want_n := Vector3.UP
 		var want_w := 0.0
 		if ok:
-			var n: Vector3 = (hit.normal as Vector3).normalized()
-			var p: Vector3 = hit.position
+			var n: Vector3 = _ray_result.normal.normalized()
+			var p: Vector3 = _ray_result.position
 			var gy := p.y - (n.x * (a.x - p.x) + n.z * (a.z - p.z)) / n.y
 			want_off = clampf(gy - root_y, -max_step_down, max_step_up)
 			want_n = n

@@ -90,8 +90,18 @@ var entries: Array = []
 var ops
 var env = null
 var rule_panel
+class PrefabEditorDock extends EditorDock:
+	var browser: Control
+
+	func _update_layout_and_slot(layout: int, _slot: int) -> void:
+		if is_instance_valid(browser) and browser.has_method("set_dock_layout"):
+			browser.set_dock_layout(layout)
+
+
 var context_host: ContextDockHost
+var context_editor_dock: EditorDock
 var prefab_browser: PrefabBrowserDock
+var prefab_editor_dock: PrefabEditorDock
 var placement_ctrl: PlacementController
 var plan
 var gizmo
@@ -106,12 +116,29 @@ var _last_selected: Array = []
 ## Scenes (by scene-root instance id: unsaved scenes have no path) already checked for an unframed camera.
 var _framed := {}
 
+static func _make_alt_shortcut(keycode: Key) -> Shortcut:
+	var sc := Shortcut.new()
+	var ev := InputEventKey.new()
+	ev.keycode = keycode
+	ev.alt_pressed = true
+	sc.events = [ev]
+	return sc
+
 func _enter_tree() -> void:
 	ops = Ops.new(self)
 	catalog = Components.load_catalog()
 	dock = _build_dock()
 	context_host = ContextDockHost.new()
-	add_control_to_dock(DOCK_SLOT_RIGHT_UL, context_host)
+	context_editor_dock = EditorDock.new()
+	context_editor_dock.name = "ContextToolsDock"
+	context_editor_dock.title = "上下文工具"
+	context_editor_dock.layout_key = "上下文工具"
+	context_editor_dock.icon_name = &"Tools"
+	context_editor_dock.default_slot = EditorDock.DOCK_SLOT_RIGHT_UL
+	context_editor_dock.available_layouts = EditorDock.DOCK_LAYOUT_ALL
+	context_editor_dock.dock_shortcut = _make_alt_shortcut(KEY_1)
+	context_editor_dock.add_child(context_host)
+	add_dock(context_editor_dock)
 	context_host.attach_to_editor()
 	gizmo = Gizmo.new(ops)
 	add_node_3d_gizmo_plugin(gizmo)
@@ -149,7 +176,17 @@ func _enter_tree() -> void:
 	placement_ctrl.setup(self)
 	prefab_browser = PrefabBrowserDock.new()
 	prefab_browser.setup(placement_ctrl)
-	add_control_to_dock(DOCK_SLOT_RIGHT_BL, prefab_browser)
+	prefab_editor_dock = PrefabEditorDock.new()
+	prefab_editor_dock.name = "AssetLibraryDock"
+	prefab_editor_dock.browser = prefab_browser
+	prefab_editor_dock.title = "资产库"
+	prefab_editor_dock.layout_key = "资产库"
+	prefab_editor_dock.icon_name = &"Grid"
+	prefab_editor_dock.default_slot = EditorDock.DOCK_SLOT_RIGHT_BL
+	prefab_editor_dock.available_layouts = EditorDock.DOCK_LAYOUT_ALL
+	prefab_editor_dock.dock_shortcut = _make_alt_shortcut(KEY_2)
+	prefab_editor_dock.add_child(prefab_browser)
+	add_dock(prefab_editor_dock)
 	set_force_draw_over_forwarding_enabled()
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
@@ -183,17 +220,20 @@ func _exit_tree() -> void:
 		remove_control_from_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
 		plan.slice_panel.queue_free()
 		plan.queue_free()
-	if is_instance_valid(prefab_browser):
-		remove_control_from_docks(prefab_browser)
-		prefab_browser.queue_free()
+	if is_instance_valid(prefab_editor_dock):
+		remove_dock(prefab_editor_dock)
+		prefab_editor_dock.queue_free()
+	prefab_editor_dock = null
 	prefab_browser = null
 	if is_instance_valid(placement_ctrl):
 		placement_ctrl.queue_free()
 	placement_ctrl = null
 	if is_instance_valid(context_host):
 		context_host.detach_from_editor()
-		remove_control_from_docks(context_host)
-		context_host.queue_free()
+	if is_instance_valid(context_editor_dock):
+		remove_dock(context_editor_dock)
+		context_editor_dock.queue_free()
+	context_editor_dock = null
 	context_host = null
 	if is_instance_valid(dock):
 		dock.queue_free()

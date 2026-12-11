@@ -156,21 +156,44 @@ func _set_group(g: String) -> void:
 	_apply_filter()
 
 
+func set_dock_layout(layout: int) -> void:
+	if not is_instance_valid(_grid):
+		return
+	if layout == EditorDock.DOCK_LAYOUT_HORIZONTAL:
+		_grid.fixed_icon_size = Vector2i(_px(60), _px(60))
+		_grid.fixed_column_width = _px(80)
+	else:
+		_grid.fixed_icon_size = Vector2i(_px(76), _px(76))
+		_grid.fixed_column_width = _px(92)
+
+
 func _apply_filter() -> void:
 	if not is_instance_valid(_grid):
 		return
-	var q := _search.text.strip_edges().to_lower() if is_instance_valid(_search) else ""
+	var q := _search.text.strip_edges() if is_instance_valid(_search) else ""
 	_visible_items.clear()
 	_key_to_idx.clear()
 	_grid.clear()
 
+	var candidates: Array[Dictionary] = []
 	for item in _all_items:
 		if _active_group != "all" and str(item.get("group", "")) != _active_group:
 			continue
-		if q != "":
-			var hay := ("%s %s %s" % [item.get("title", ""), item.get("id", ""), item.get("category", "")]).to_lower()
-			if not hay.contains(q):
-				continue
+		candidates.append(item)
+
+	var ordered: Array[Dictionary] = candidates
+	if q != "" and not candidates.is_empty():
+		var fuzzy := FuzzySearch.new()
+		fuzzy.case_sensitive = false
+		var targets := PackedStringArray()
+		for item in candidates:
+			targets.append("%s %s %s" % [item.get("title", ""), item.get("id", ""), item.get("category", "")])
+		var matches := fuzzy.search_all(q, targets)
+		ordered = []
+		for m in matches:
+			ordered.append(candidates[m.original_index])
+
+	for item in ordered:
 		var idx := _visible_items.size()
 		_visible_items.append(item)
 		var key := str(item.get("cache_key", ""))

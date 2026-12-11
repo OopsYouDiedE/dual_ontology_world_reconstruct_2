@@ -56,6 +56,7 @@ const EPSILON: float = 0.0001
 var _sphere_shape: SphereShape3D = null
 var _shape_query: PhysicsShapeQueryParameters3D = null
 var _ray_query: PhysicsRayQueryParameters3D = null
+var _ray_result: PhysicsIntersectRayResult3D = null
 
 var _has_current_dist: bool = false
 var _current_dist: float = 0.0
@@ -200,9 +201,8 @@ func _cast_whiskers(
 		if ray_len < EPSILON:
 			continue
 		_ray_query.to = corner_pos
-		var hit: Dictionary = space_state.intersect_ray(_ray_query)
-		if not hit.is_empty():
-			var hit_pos: Vector3 = hit.get("position", corner_pos) as Vector3
+		if space_state.intersect_ray_into(_ray_query, _ray_result):
+			var hit_pos: Vector3 = _ray_result.position
 			var frac: float = clampf(anchor_pos.distance_to(hit_pos) / ray_len, 0.0, 1.0)
 			min_fraction = minf(min_fraction, frac)
 
@@ -228,6 +228,8 @@ func _ensure_queries() -> void:
 		_shape_query.shape = _sphere_shape
 	if _ray_query == null:
 		_ray_query = PhysicsRayQueryParameters3D.new()
+	if _ray_result == null:
+		_ray_result = PhysicsIntersectRayResult3D.new()
 
 
 func _get_space_state(vcam: Node) -> PhysicsDirectSpaceState3D:

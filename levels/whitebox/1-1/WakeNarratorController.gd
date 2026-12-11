@@ -20,6 +20,7 @@ const PRESENTER_PRIORITY_P1 := 2
 const PRESENTER_PRIORITY_P2 := 1
 
 const MIN_VO_GAP := 0.8
+const MIN_P1_QUEUE_GAP := 0.15
 const SWITCH_SPAM_WINDOW_S := 8.0
 const SWITCH_SPAM_THRESHOLD := 3
 const CORRIDOR_HINT_DELAY_S := 25.0
@@ -124,6 +125,10 @@ var _corridor_hint_armed: bool = false
 var _corridor_hint_timer: float = 0.0
 
 
+func is_vo_playing() -> bool:
+	return _is_vo_playing
+
+
 func set_speaker_label(lbl: String) -> void:
 	if not lbl.is_empty():
 		speaker_label = lbl
@@ -148,6 +153,8 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 		return
 	if _played_beats.has(beat_id):
 		return
+	if _deferred_p1_queue.has(beat_id):
+		return
 
 	var prio := _get_beat_priority(beat_id)
 	# During dark shift muting, P2 banter is discarded immediately.
@@ -158,9 +165,7 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 		for entry in _pending_delayed:
 			if entry.get("beat_id", &"") == beat_id:
 				return
-		# A new P1 mainline beat supersedes stale queued/delayed beats and cuts outdated active VO.
-		if prio == PRIORITY_P1:
-			_preempt_stale_for_p1(beat_id)
+		# Queue delayed beats without hard-cutting any currently playing VO.
 		_pending_delayed.append({
 			"beat_id": beat_id,
 			"remaining": delay_s,
@@ -180,8 +185,10 @@ func set_dark_shift_muted(muted: bool) -> void:
 	_dark_shift_muted = muted
 	if muted:
 		_cancel_pending_p2_beats()
-		if _is_vo_playing:
-			_stop_active_vo(0.12)
+		# Gently fade out P2 banter during dark shift, but never hard-cut an already-playing P1 mainline line
+		# (e.g. vent_exit "Crawling through a dusty air duct..." when player flips corridor switch quickly).
+		if _is_vo_playing and _current_priority >= PRIORITY_P2:
+			_stop_active_vo(0.25)
 
 
 func notify_switch_flipped() -> void:
@@ -204,6 +211,13 @@ func notify_clutter_cleared() -> void:
 		return
 	_corridor_hint_armed = true
 	_corridor_hint_timer = CORRIDOR_HINT_DELAY_S
+
+
+func notify_main_light_changed(on: bool) -> void:
+	if on:
+		_remove_pending_delayed(&"bedroom_dark_probe")
+		if _is_vo_playing and _current_beat_id == &"bedroom_dark_probe":
+			_stop_active_vo(0.12)
 
 
 func notify_corridor_shifted() -> void:
@@ -295,13 +309,12 @@ func _try_dispatch_beat(beat_id: StringName) -> void:
 	var prio := _get_beat_priority(beat_id)
 
 	if prio == PRIORITY_P1:
-		# Latest P1 mainline beat always supersedes stale queued/delayed lines and preempts outdated VO.
-		_preempt_stale_for_p1(beat_id)
+		# Queue P1 mainline beats gently behind any currently playing VO instead of hard-cutting mid-sentence.
 		if _can_play_p1_now():
 			_dispatch_now(beat_id)
 		else:
-			_deferred_p1_queue.clear()
-			_deferred_p1_queue.append(beat_id)
+			if not _deferred_p1_queue.has(beat_id):
+				_deferred_p1_queue.append(beat_id)
 		return
 
 	# P2 dynamic banter: never interrupts P1 (or active VO), respects dark-shift mute,
@@ -325,25 +338,18 @@ func _can_play_p1_now() -> bool:
 		return false
 	if _elapsed_time < _sfx_silence_until:
 		return false
-	# New P1 mainline beats may immediately preempt any earlier playing line (P1 or P2)
-	# and bypass MIN_VO_GAP so narration always stays synced to the player's current room/scene.
+	if _is_vo_playing:
+		return false
+	if (_elapsed_time - _last_vo_end_time) < MIN_P1_QUEUE_GAP:
+		return false
 	return true
-
-
-func _preempt_stale_for_p1(incoming_beat_id: StringName) -> void:
-	_deferred_p1_queue.clear()
-	if not _pending_delayed.is_empty():
-		var kept: Array[Dictionary] = []
-		for entry in _pending_delayed:
-			if entry.get("beat_id", &"") == incoming_beat_id:
-				kept.append(entry)
-		_pending_delayed = kept
-	if _is_vo_playing and _current_beat_id != incoming_beat_id:
-		_stop_active_vo(0.0, true)
 
 
 func _dispatch_now(beat_id: StringName) -> void:
 	if not _beats.has(beat_id) or _played_beats.has(beat_id):
+		return
+	# Physical state guard: never fire dark-bedroom probe line when main light is ON.
+	if beat_id == &"bedroom_dark_probe" and is_instance_valid(_level) and bool(_level.get("_main_light_on")):
 		return
 
 	var data: Dictionary = _beats[beat_id]
@@ -351,10 +357,6 @@ func _dispatch_now(beat_id: StringName) -> void:
 	var presenter_prio: int = PRESENTER_PRIORITY_P1 if prio == PRIORITY_P1 else PRESENTER_PRIORITY_P2
 	var caption_zh: String = String(data.get("zh", ""))
 	var filename: String = String(data.get("filename", ""))
-
-	# Preempt any currently playing outdated line cleanly when a P1 mainline beat takes over.
-	if _is_vo_playing and prio == PRIORITY_P1:
-		_stop_active_vo(0.0, true)
 
 	var stream: AudioStream = _load_vo_stream(beat_id, filename)
 	_played_beats[beat_id] = true

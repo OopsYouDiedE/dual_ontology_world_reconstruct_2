@@ -1,12 +1,22 @@
 @tool
 extends EditorPlugin
-## Story Director: the 「剧情」 dock (story_dock.gd) plus a debugger bridge so the dock can follow
-## the running game's story state and push variables / cues back into it.
+## Story Director: native Godot 4.8 EditorDock ("剧情") plus a debugger bridge so the dock can
+## dock on bottom, side, or floating windows and adapt its split direction automatically.
 
 const Dock := preload("res://addons/story_director/story_dock.gd")
 const Bridge := preload("res://addons/story_director/story_debugger.gd")
 
+
+class StoryEditorDock extends EditorDock:
+	var owner_dock: Node
+
+	func _update_layout_and_slot(layout: int, _slot: int) -> void:
+		if is_instance_valid(owner_dock) and owner_dock.has_method("set_dock_layout"):
+			owner_dock.set_dock_layout(layout)
+
+
 var dock: Node
+var editor_dock: StoryEditorDock
 var bridge: EditorDebuggerPlugin
 var _ctx_card: VBoxContainer
 
@@ -15,7 +25,24 @@ func _enter_tree() -> void:
 	dock.name = "StoryDock"
 	add_child(dock)
 	dock.setup(self)
-	add_control_to_bottom_panel(dock.root, "剧情")
+
+	editor_dock = StoryEditorDock.new()
+	editor_dock.name = "StoryDirectorDock"
+	editor_dock.owner_dock = dock
+	editor_dock.title = "剧情"
+	editor_dock.layout_key = "StoryDirector"
+	editor_dock.icon_name = &"Script"
+	editor_dock.default_slot = EditorDock.DOCK_SLOT_BOTTOM
+	editor_dock.available_layouts = EditorDock.DOCK_LAYOUT_ALL
+	var sc := Shortcut.new()
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_3
+	ev.alt_pressed = true
+	sc.events = [ev]
+	editor_dock.dock_shortcut = sc
+	editor_dock.add_child(dock.root)
+	add_dock(editor_dock)
+
 	bridge = Bridge.new()
 	bridge.dock = dock
 	dock.bridge = bridge
@@ -25,8 +52,7 @@ func _enter_tree() -> void:
 		if arg.begins_with("--story-dock-capture="):
 			_capture.call_deferred(arg.get_slice("=", 1))
 
-## `--story-dock-capture=res://.runtime/x.png`: picture of the dock in the real editor, then quit
-## (layout check by eye; nothing here runs while editing).
+## `--story-dock-capture=res://.runtime/x.png`: picture of the dock in the real editor, then quit.
 func _capture(path: String) -> void:
 	var cap_path := "res://addons/archbuilder/ui_capture.gd"
 	if not ResourceLoader.exists(cap_path):
@@ -36,7 +62,10 @@ func _capture(path: String) -> void:
 	var UiCapture = load(cap_path)
 	for i in 90:
 		await get_tree().process_frame
-	UiCapture.raise_dock(dock.root)
+	if is_instance_valid(editor_dock):
+		editor_dock.make_visible()
+	else:
+		UiCapture.raise_dock(dock.root)
 	dock.set_var("watch.held", true)
 	dock.set_var("hale.met", true)
 	dock._show_menu.select(1)
@@ -66,10 +95,11 @@ func _exit_tree() -> void:
 		bridge.dock = null
 		remove_debugger_plugin(bridge)
 		bridge = null
+	if is_instance_valid(editor_dock):
+		remove_dock(editor_dock)
+		editor_dock.queue_free()
+	editor_dock = null
 	if is_instance_valid(dock):
-		if is_instance_valid(dock.root):
-			remove_control_from_bottom_panel(dock.root)
-			dock.root.queue_free()
 		dock.queue_free()
 	dock = null
 
@@ -85,14 +115,14 @@ func _register_context_card() -> void:
 	_ctx_card.name = "StoryContextCard"
 	_ctx_card.add_theme_constant_override("separation", 6)
 	var lbl := Label.new()
-	lbl.text = "当前选中剧情/事件触发节点。完整 Cue 树与变量调试器位于底栏「剧情」面板。"
+	lbl.text = "当前选中剧情/事件触发节点。完整 Cue 树与变量调试器可在「剧情」面板查看（支持拖到侧栏或浮动窗口）。"
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ctx_card.add_child(lbl)
 	var open_btn := Button.new()
-	open_btn.text = "展开底栏「剧情」完整调试器"
+	open_btn.text = "打开「剧情」完整调试器"
 	open_btn.pressed.connect(func():
-		if is_instance_valid(dock) and is_instance_valid(dock.root):
-			make_bottom_panel_item_visible(dock.root))
+		if is_instance_valid(editor_dock):
+			editor_dock.make_visible())
 	_ctx_card.add_child(open_btn)
 	host.register_provider({
 		"id": "story",

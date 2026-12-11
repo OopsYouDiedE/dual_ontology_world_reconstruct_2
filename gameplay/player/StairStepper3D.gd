@@ -22,6 +22,7 @@ var _was_grounded: bool = false
 var _test_params: PhysicsTestMotionParameters3D = PhysicsTestMotionParameters3D.new()
 var _test_result: PhysicsTestMotionResult3D = PhysicsTestMotionResult3D.new()
 var _ray_params: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
+var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 
 
 func configure(
@@ -287,10 +288,9 @@ func _refine_surface_normal(body: CharacterBody3D, contact_point: Vector3, up_di
 	_ray_params.collision_mask = body.collision_mask
 	_ray_params.exclude = [body.get_rid()]
 	_ray_params.hit_back_faces = false
-	var hit := space.intersect_ray(_ray_params)
-	if hit.is_empty():
+	if not space.intersect_ray_into(_ray_params, _ray_result):
 		return Vector3.ZERO
-	return (hit["normal"] as Vector3).normalized()
+	return _ray_result.normal.normalized()
 
 
 func _best_floor_normal(res: PhysicsTestMotionResult3D) -> Vector3:

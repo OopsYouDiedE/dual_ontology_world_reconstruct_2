@@ -1,10 +1,17 @@
 extends Node
-## Global window-focus guard for mouse capture across the entire project.
-## Whenever the game window loses OS focus (Alt+Tab, clicking another window/monitor,
-## OS overlay), immediately releases MOUSE_MODE_CAPTURED / CONFINED back to
-## MOUSE_MODE_VISIBLE so Godot never hijacks the cursor while unfocused.
+## Global window-focus guard & unified UI modal stack (UiModalStack) across the entire project.
+## - Single authoritative `_input(event)` Escape arbitrator (`PROCESS_MODE_ALWAYS`).
+## - Unified `Input.mouse_mode` management: any active modal forces `MOUSE_MODE_VISIBLE`;
+##   mouse capture is only restored when the modal stack is empty AND the window is focused.
+## - Whenever the game window loses OS focus (Alt+Tab, clicking another window/monitor,
+##   OS overlay), immediately releases MOUSE_MODE_CAPTURED / CONFINED back to
+##   MOUSE_MODE_VISIBLE so Godot never hijacks the cursor while unfocused.
+
+signal modal_stack_changed(has_active_modal: bool)
 
 var window_focused := true
+var _modal_stack: Array[Dictionary] = []
+var _pre_modal_mouse_mode: int = Input.MOUSE_MODE_VISIBLE
 
 
 func _ready() -> void:
@@ -27,11 +34,168 @@ func _notification(what: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	_prune_invalid_modals()
+	if not _modal_stack.is_empty():
+		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	if _is_headless():
 		return
 	var focused_now := window_focused and DisplayServer.window_is_focused()
 	if not focused_now and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	var ke := event as InputEventKey
+	if not ke.pressed or ke.echo:
+		return
+	if ke.physical_keycode != KEY_ESCAPE and ke.keycode != KEY_ESCAPE:
+		return
+
+	_prune_invalid_modals()
+	var vp := get_viewport()
+	if not _modal_stack.is_empty():
+		var top: Dictionary = _modal_stack[_modal_stack.size() - 1]
+		var opts: Dictionary = top.get("opts", {})
+		if bool(opts.get("esc_closable", true)):
+			var top_id: StringName = top["id"]
+			var cb: Callable = top["close_cb"]
+			if vp != null:
+				vp.gui_release_focus()
+			if cb.is_valid():
+				cb.call()
+			if has_modal_id(top_id):
+				pop_modal(top_id)
+			if vp != null:
+				vp.gui_release_focus()
+				vp.set_input_as_handled()
+			return
+		if vp != null:
+			vp.set_input_as_handled()
+		return
+
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+# ── UiModalStack API ─────────────────────────────────────────────────────────
+
+func push_modal(id: Variant, close_cb: Callable = Callable(), opts: Dictionary = {}) -> void:
+	_prune_invalid_modals()
+	var modal_id := StringName(id)
+	var was_empty := _modal_stack.is_empty()
+	if was_empty:
+		_pre_modal_mouse_mode = Input.mouse_mode
+
+	for i in range(_modal_stack.size() - 1, -1, -1):
+		if _modal_stack[i]["id"] == modal_id:
+			_modal_stack.remove_at(i)
+			break
+
+	_modal_stack.append({
+		"id": modal_id,
+		"close_cb": close_cb,
+		"opts": opts.duplicate(true),
+	})
+	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if was_empty:
+		modal_stack_changed.emit(true)
+
+
+func pop_modal(id: Variant = &"") -> bool:
+	_prune_invalid_modals()
+	if _modal_stack.is_empty():
+		return false
+
+	var target_id := StringName(id)
+	var removed: Dictionary = {}
+	if target_id == &"":
+		removed = _modal_stack.pop_back()
+	else:
+		var found_idx := -1
+		for i in range(_modal_stack.size() - 1, -1, -1):
+			if _modal_stack[i]["id"] == target_id:
+				found_idx = i
+				break
+		if found_idx == -1:
+			return false
+		removed = _modal_stack[found_idx]
+		_modal_stack.remove_at(found_idx)
+
+	if _modal_stack.is_empty():
+		var opts: Dictionary = removed.get("opts", {})
+		var restore_mode: int = int(opts.get("restore_mouse_mode", _pre_modal_mouse_mode))
+		if restore_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):
+			Input.mouse_mode = restore_mode as Input.MouseMode
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		modal_stack_changed.emit(false)
+	else:
+		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	return true
+
+
+func has_modal() -> bool:
+	_prune_invalid_modals()
+	return not _modal_stack.is_empty()
+
+
+func has_modal_id(id: Variant) -> bool:
+	_prune_invalid_modals()
+	var target_id := StringName(id)
+	for entry in _modal_stack:
+		if entry["id"] == target_id:
+			return true
+	return false
+
+
+func close_all() -> void:
+	_prune_invalid_modals()
+	var guard := 0
+	while not _modal_stack.is_empty() and guard < 32:
+		guard += 1
+		var top: Dictionary = _modal_stack[_modal_stack.size() - 1]
+		var top_id: StringName = top["id"]
+		var cb: Callable = top["close_cb"]
+		if cb.is_valid():
+			cb.call()
+		if has_modal_id(top_id):
+			pop_modal(top_id)
+	if not _modal_stack.is_empty():
+		_modal_stack.clear()
+		if _pre_modal_mouse_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):
+			Input.mouse_mode = _pre_modal_mouse_mode as Input.MouseMode
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		modal_stack_changed.emit(false)
+	var vp := get_viewport()
+	if vp != null:
+		vp.gui_release_focus()
+
+
+func can_capture_mouse() -> bool:
+	return not has_modal() and is_game_window_focused(get_tree())
+
+
+func _prune_invalid_modals() -> void:
+	if _modal_stack.is_empty():
+		return
+	var had_any := true
+	for i in range(_modal_stack.size() - 1, -1, -1):
+		var cb: Callable = _modal_stack[i].get("close_cb", Callable())
+		if not cb.is_null() and not cb.is_valid():
+			_modal_stack.remove_at(i)
+	if had_any and _modal_stack.is_empty():
+		if _pre_modal_mouse_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):
+			Input.mouse_mode = _pre_modal_mouse_mode as Input.MouseMode
+		else:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		modal_stack_changed.emit(false)
 
 
 func _on_focus_lost() -> void:

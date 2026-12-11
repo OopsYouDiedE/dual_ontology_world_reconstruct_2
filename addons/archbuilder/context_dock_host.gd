@@ -60,6 +60,7 @@ func _init() -> void:
 	_hint_lbl.text = "自动联动：选中场景节点切换工具"
 	_hint_lbl.clip_text = true
 	_hint_lbl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_hint_lbl.resize_font_to_fit = true
 	_hint_lbl.add_theme_font_size_override("font_size", _px(10))
 	_hint_lbl.add_theme_color_override("font_color", Color("94a3b8"))
 	bar_vb.add_child(_hint_lbl)

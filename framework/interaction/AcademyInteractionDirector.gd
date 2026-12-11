@@ -14,6 +14,17 @@ class_name AcademyInteractionDirector
 const Schema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
 const Interactable := preload("res://framework/interaction/AcademyInteractable.gd")
 
+## Vertical separation limit (meters) between player feet and interactable anchor/hotspot.
+const MAX_VERTICAL_DELTA := 2.35
+const TEAMMATE_MAX_VERTICAL_DELTA := 5.0
+const FORCE_MAX_VERTICAL_DELTA := 12.0
+## Targets closer than this 3D distance from player eye skip raycast occlusion.
+const MIN_OCCLUSION_RAY_DIST := 0.65
+## Hits within this margin of the target point count as hitting its own surface/mount.
+const OCCLUSION_HIT_MARGIN := 0.22
+const PLAYER_EYE_OFFSET := Vector3(0.0, 1.35, 0.0)
+const OCCLUSION_LIFT_OFFSET := Vector3(0.0, 0.18, 0.0)
+
 ## Fired for AcademyInteractable activations: ctx = {group_id, hotspot_id, node, dialogue_id}.
 signal action_requested(action_id: String, ctx: Dictionary)
 ## Fired when an activated interactable/hotspot declares a dialogue id.
@@ -29,12 +40,14 @@ var auto_refresh := true
 var scan_roots: Array[Node] = []
 var flags: Dictionary = {}
 var validate_contract := OS.is_debug_build()
+var occlusion_collision_mask: int = 1
 
 var _providers: Dictionary = {}   # name -> Callable() -> Array
 var _provider_order: PackedStringArray = []
 var _excluded_ids: Dictionary = {}
 var _reported: Dictionary = {}
 var _last_groups: Array[Dictionary] = []
+var _node_by_group_id: Dictionary = {}
 ## Last view handed to the presenter; teammates read it for their pointed orders.
 var _view: Dictionary = {}
 
@@ -90,8 +103,10 @@ func refresh() -> void:
 		return
 	_view = view
 	var groups := collect()
+	var filtered := _filter_groups_for_view(groups, view)
+	_last_groups = filtered
 	presenter.sync_groups(view.camera, view.get("rect", Rect2()), view.get("vp_size", Vector2.ONE),
-		view.get("player_pos", Vector3.ZERO), groups, true)
+		view.get("player_pos", Vector3.ZERO), filtered, true)
 
 func hide_all() -> void:
 	_last_groups = []
@@ -101,6 +116,7 @@ func hide_all() -> void:
 func collect() -> Array[Dictionary]:
 	var groups: Array[Dictionary] = []
 	var seen := {}
+	_node_by_group_id.clear()
 	for provider_name in _provider_order:
 		var provider: Callable = _providers[provider_name]
 		if not provider.is_valid():
@@ -114,7 +130,12 @@ func collect() -> Array[Dictionary]:
 	for node in _scene_interactables():
 		if "view_context" in node:
 			node.view_context = _view
-		_append(groups, seen, node.describe(flags, _on_interactable))
+		var desc = node.describe(flags, _on_interactable)
+		if desc is Dictionary and not (desc as Dictionary).is_empty():
+			var dgid := str((desc as Dictionary).get("id", ""))
+			if not dgid.is_empty():
+				_node_by_group_id[dgid] = node
+		_append(groups, seen, desc)
 		if node.has_method("describe_pointing"):
 			_append(groups, seen, node.describe_pointing(_on_interactable))
 	if validate_contract:
@@ -122,6 +143,112 @@ func collect() -> Array[Dictionary]:
 			_report(err)
 	_last_groups = groups
 	return groups
+
+func _filter_groups_for_view(groups: Array[Dictionary], view: Dictionary) -> Array[Dictionary]:
+	if groups.is_empty():
+		return groups
+	var player_pos: Vector3 = view.get("player_pos", Vector3.ZERO)
+	var cam: Camera3D = view.get("camera", null) as Camera3D
+	var space: PhysicsDirectSpaceState3D = null
+	if is_instance_valid(cam) and cam.is_inside_tree() and cam.get_world_3d() != null:
+		space = cam.get_world_3d().direct_space_state
+	var eye_pos := player_pos + PLAYER_EYE_OFFSET
+	var player_exclude: Array[RID] = []
+	if space != null:
+		player_exclude = _collect_player_rids()
+	var out: Array[Dictionary] = []
+	for g in groups:
+		var gid := str(g.get("id", ""))
+		var is_teammate := bool(g.get("teammate", false))
+		var group_forced := bool(g.get("force_selected", false))
+		var default_dy := FORCE_MAX_VERTICAL_DELTA if group_forced else (TEAMMATE_MAX_VERTICAL_DELTA if is_teammate else MAX_VERTICAL_DELTA)
+		var group_max_dy := float(g.get("max_vertical_delta", default_dy))
+		var anchor: Vector3 = g.get("anchor_world", Vector3.ZERO)
+		var orig_hotspots: Array = g.get("hotspots", [])
+		var kept_hotspots: Array[Dictionary] = []
+		var exclude_ready := false
+		var exclude: Array[RID] = []
+		for h in orig_hotspots:
+			if not h is Dictionary:
+				continue
+			var hd: Dictionary = h
+			var wpos: Vector3 = hd.get("world_pos", anchor)
+			var h_forced := group_forced or bool(hd.get("force_selected", false))
+			var h_max_dy := float(hd.get("max_vertical_delta", FORCE_MAX_VERTICAL_DELTA if h_forced else group_max_dy))
+			if absf(wpos.y - player_pos.y) > h_max_dy:
+				continue
+			if not h_forced and space != null:
+				var d_pot := float(hd.get("dist_potential", g.get("dist_potential", 9.5)))
+				var flat_d := Vector2(player_pos.x - wpos.x, player_pos.z - wpos.z).length()
+				if flat_d <= d_pot + 0.5:
+					if not exclude_ready:
+						exclude = []
+						exclude.append_array(player_exclude)
+						var target_node: Node = _node_by_group_id.get(gid, null) as Node
+						if is_instance_valid(target_node):
+							_collect_target_rids(target_node, exclude)
+						exclude_ready = true
+					if _is_point_occluded(space, eye_pos, wpos, exclude):
+						continue
+			kept_hotspots.append(hd)
+		if kept_hotspots.is_empty():
+			continue
+		if kept_hotspots.size() == orig_hotspots.size() and absf(anchor.y - player_pos.y) <= group_max_dy:
+			out.append(g)
+		else:
+			var copy := g.duplicate(false)
+			copy["hotspots"] = kept_hotspots
+			if absf(anchor.y - player_pos.y) > group_max_dy:
+				copy["anchor_world"] = kept_hotspots[0].get("world_pos", anchor)
+			out.append(copy)
+	return out
+
+func _is_point_occluded(space: PhysicsDirectSpaceState3D, from: Vector3, target_pos: Vector3, exclude: Array[RID]) -> bool:
+	if from.distance_to(target_pos) <= MIN_OCCLUSION_RAY_DIST:
+		return false
+	if not _ray_blocked(space, from, target_pos, exclude):
+		return false
+	# Fallback slightly above anchor so props flush with a desk or floor surface are not falsely occluded.
+	var lifted := target_pos + OCCLUSION_LIFT_OFFSET
+	if from.distance_to(lifted) <= MIN_OCCLUSION_RAY_DIST:
+		return false
+	return _ray_blocked(space, from, lifted, exclude)
+
+func _ray_blocked(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3, exclude: Array[RID]) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(from, to, occlusion_collision_mask, exclude)
+	q.collide_with_areas = false
+	q.collide_with_bodies = true
+	q.hit_from_inside = false
+	var hit: Dictionary = space.intersect_ray(q)
+	if hit.is_empty():
+		return false
+	var hit_pos: Vector3 = hit.get("position", to)
+	return hit_pos.distance_to(to) > OCCLUSION_HIT_MARGIN
+
+func _collect_player_rids() -> Array[RID]:
+	var rids: Array[RID] = []
+	if not is_inside_tree():
+		return rids
+	for n in get_tree().get_nodes_in_group(&"player"):
+		if n is CollisionObject3D:
+			rids.append((n as CollisionObject3D).get_rid())
+	return rids
+
+func _collect_target_rids(node: Node, out: Array[RID]) -> void:
+	if node is CollisionObject3D:
+		out.append((node as CollisionObject3D).get_rid())
+	for c in node.get_children():
+		if c is CollisionObject3D:
+			out.append((c as CollisionObject3D).get_rid())
+	var parent := node.get_parent()
+	if parent == null or parent == get_parent() or scan_roots.has(parent):
+		return
+	if parent is CollisionObject3D:
+		out.append((parent as CollisionObject3D).get_rid())
+	if parent.get_child_count() <= 16:
+		for sibling in parent.get_children():
+			if sibling is CollisionObject3D:
+				out.append((sibling as CollisionObject3D).get_rid())
 
 func _append(groups: Array[Dictionary], seen: Dictionary, g) -> void:
 	if not g is Dictionary or (g as Dictionary).is_empty():

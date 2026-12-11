@@ -28,7 +28,7 @@ def main() -> int:
     git("-C", str(root), "config", "core.hooksPath", HOOKS_PATH)
     hook.chmod(hook.stat().st_mode | 0o111)
     print(f"core.hooksPath = {HOOKS_PATH}  (pre-commit runs path_guard check.gd + architecture audit)")
-    print("Godot: $GODOT, else .runtime/godot/4.7.2/ of this or the main checkout, else PATH; missing Godot only prints a notice.")
+    print("Godot: $GODOT, else .runtime/godot/4.8/ of this or the main checkout, else PATH; missing Godot only prints a notice.")
     return 0
 
 

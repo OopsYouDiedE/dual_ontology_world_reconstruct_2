@@ -97,6 +97,7 @@ const PALETTE := {
 const _PRESERVE_SHADER_TOKENS := [
 	"mirror", "portal", "ink", "essence", "water", "glass",
 	"beam", "hologram", "gizmo", "sky", "whiteboxclay",
+	"tar", "chiral", "strand", "ooze",
 ]
 const _SKIP_SUBTREE_NAMES := ["ManifestDebugGizmos", "ExpeditionInk", "EssenceShift"]
 

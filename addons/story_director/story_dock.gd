@@ -47,6 +47,7 @@ var _search: LineEdit
 var _tree: Tree
 var _count: Label
 var _tabs: TabContainer
+var _split: SplitContainer
 var _vars_box: VBoxContainer
 var _detail: RichTextLabel
 var _output: RichTextLabel
@@ -60,6 +61,10 @@ func setup(p: EditorPlugin = null) -> void:
 	root = _build()
 	recompile()
 
+func set_dock_layout(layout: int) -> void:
+	if is_instance_valid(_split):
+		_split.vertical = (layout == EditorDock.DOCK_LAYOUT_VERTICAL)
+
 func _px(v: float) -> int:
 	return roundi(v * (EditorInterface.get_editor_scale() if Engine.is_editor_hint() and plugin != null else 1.0))
 
@@ -67,7 +72,9 @@ func _px(v: float) -> int:
 
 ## Re-read the story script from disk (picks up edits without restarting the editor).
 func recompile() -> void:
-	var scr: GDScript = load(ScriptPath) if not Engine.is_editor_hint() else ResourceLoader.load(ScriptPath, "", ResourceLoader.CACHE_MODE_REPLACE)
+	var scr: GDScript = null
+	if ScriptPath != "" and ResourceLoader.exists(ScriptPath):
+		scr = load(ScriptPath) if not Engine.is_editor_hint() else ResourceLoader.load(ScriptPath, "", ResourceLoader.CACHE_MODE_REPLACE)
 	var source := str(scr.get_script_constant_map().get("SCRIPT", "")) if scr != null else ""
 	var prev_scene := engine.state.scene if engine != null else ""
 	var prev: Dictionary = engine.state.to_dict() if engine != null else {}
@@ -106,20 +113,29 @@ func load_scene(scene_id: String) -> void:
 	_output.clear()
 	_dirty = true
 
-## Rows shown under the current filters.
+## Rows shown under the current filters (uses Godot 4.8 FuzzySearch when a query is typed).
 func visible_rows() -> Array:
 	var want: String = SHOW_STATUS[_show_menu.selected]
 	var kind: String = "" if _kind_menu.selected <= 0 else KINDS[_kind_menu.selected]
-	var needle := _search.text.strip_edges().to_lower()
-	var out: Array = []
+	var needle := _search.text.strip_edges()
+	var filtered: Array = []
 	for r in engine.rows():
 		if want != "" and r.status != want:
 			continue
 		if kind != "" and not _on_has_kind(str(r.on), kind):
 			continue
-		if needle != "" and not (needle in str(r.id).to_lower() or needle in str(r.text_zh).to_lower() or needle in str(r.text_en).to_lower() or needle in str(r.on).to_lower()):
-			continue
-		out.append(r)
+		filtered.append(r)
+	if needle == "" or filtered.is_empty():
+		return filtered
+	var fuzzy := FuzzySearch.new()
+	fuzzy.case_sensitive = false
+	var targets := PackedStringArray()
+	for r in filtered:
+		targets.append("%s %s %s %s" % [str(r.id), str(r.text_zh), str(r.text_en), str(r.on)])
+	var matches := fuzzy.search_all(needle, targets)
+	var out: Array = []
+	for m in matches:
+		out.append(filtered[m.original_index])
 	return out
 
 static func _on_has_kind(on: String, kind: String) -> bool:
@@ -330,13 +346,15 @@ func _build() -> Control:
 	_search.text_changed.connect(func(_t): _dirty = true)
 	filters.add_child(_search)
 
-	var split := VSplitContainer.new()
-	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(split)
+	_split = SplitContainer.new()
+	_split.vertical = true
+	_split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_split)
 	var list := VBoxContainer.new()
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list.size_flags_stretch_ratio = 1.15
-	split.add_child(list)
+	_split.add_child(list)
 	_count = Label.new()
 	_count.add_theme_color_override("font_color", Color("8d95a3"))
 	list.add_child(_count)
@@ -360,10 +378,12 @@ func _build() -> Control:
 	list.add_child(_tree)
 
 	_tabs = TabContainer.new()
+	_tabs.tab_sizing = TabBar.TAB_SIZING_UNIFORM
 	_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_tabs.size_flags_stretch_ratio = 1.0
 	_tabs.custom_minimum_size.y = _px(180)
-	split.add_child(_tabs)
+	_split.add_child(_tabs)
 	var vs := ScrollContainer.new()
 	vs.name = "变量"
 	vs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

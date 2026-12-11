@@ -1,0 +1,97 @@
+[gd_resource type="VisualShader" format=3]
+
+[ext_resource type="VisualShaderGroup" path="res://framework/rendering/visual_shader_groups/HallInkEdgeGroup.tres" id="1_y17ft"]
+[ext_resource type="VisualShaderGroup" path="res://framework/rendering/visual_shader_groups/TarCycleTintGroup.tres" id="2_mgkni"]
+[ext_resource type="VisualShaderGroup" path="res://framework/rendering/visual_shader_groups/SoftToonLightGroup.tres" id="3_2oib2"]
+
+[sub_resource type="VisualShaderNodeColorParameter" id="VisualShaderNodeColorParameter_k00m0"]
+parameter_name = "albedo_color"
+default_value_enabled = true
+default_value = Color(0.84, 0.8, 0.74, 1)
+
+[sub_resource type="VisualShaderNodeColorParameter" id="VisualShaderNodeColorParameter_7wgkv"]
+parameter_name = "ink_color"
+default_value_enabled = true
+default_value = Color(0.11, 0.1, 0.14, 1)
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_bvu2d"]
+input_name = "normal"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_tnm3m"]
+input_name = "view"
+
+[sub_resource type="VisualShaderNodeGroup" id="VisualShaderNodeGroup_14wbt"]
+default_input_values = [0, Vector3(0, 0, 0), 1, Vector3(0, 0, 0), 2, Vector3(0, 0, 0), 3, Vector3(0, 0, 0), 4, 3.2, 5, 0.55]
+group = ExtResource("1_y17ft")
+
+[sub_resource type="VisualShaderNodeColorParameter" id="VisualShaderNodeColorParameter_0cm0e"]
+parameter_name = "tar_color"
+default_value_enabled = true
+default_value = Color(0.16, 0.14, 0.18, 1)
+
+[sub_resource type="VisualShaderNodeFloatParameter" id="VisualShaderNodeFloatParameter_613ph"]
+parameter_name = "tar_intensity"
+hint = 1
+default_value_enabled = true
+
+[sub_resource type="VisualShaderNodeGroup" id="VisualShaderNodeGroup_xfi82"]
+default_input_values = [0, Vector3(0, 0, 0), 1, Vector3(0, 0, 0), 2, 0.0, 3, 0.5, 4, 1.2]
+group = ExtResource("2_mgkni")
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_i3gmk"]
+input_name = "normal"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_121dq"]
+input_name = "light"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_whbg1"]
+input_name = "light_color"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_1oeah"]
+input_name = "attenuation"
+
+[sub_resource type="VisualShaderNodeInput" id="VisualShaderNodeInput_ohwtc"]
+input_name = "albedo"
+
+[sub_resource type="VisualShaderNodeColorParameter" id="VisualShaderNodeColorParameter_cdfdb"]
+parameter_name = "shadow_tint"
+default_value_enabled = true
+default_value = Color(0.55, 0.56, 0.68, 1)
+
+[sub_resource type="VisualShaderNodeGroup" id="VisualShaderNodeGroup_xemx7"]
+default_input_values = [0, Vector3(0, 0, 0), 1, Vector3(0, 0, 0), 2, Vector3(0, 0, 0), 3, 0.0, 4, Vector3(0, 0, 0), 5, Vector3(0, 0, 0), 6, 0.42, 7, 0.08, 8, 0.24]
+group = ExtResource("3_2oib2")
+
+[resource]
+nodes/fragment/2/node = SubResource("VisualShaderNodeColorParameter_k00m0")
+nodes/fragment/2/position = Vector2(-820, -140)
+nodes/fragment/3/node = SubResource("VisualShaderNodeColorParameter_7wgkv")
+nodes/fragment/3/position = Vector2(-820, 80)
+nodes/fragment/4/node = SubResource("VisualShaderNodeInput_bvu2d")
+nodes/fragment/4/position = Vector2(-820, 260)
+nodes/fragment/5/node = SubResource("VisualShaderNodeInput_tnm3m")
+nodes/fragment/5/position = Vector2(-820, 340)
+nodes/fragment/6/node = SubResource("VisualShaderNodeGroup_14wbt")
+nodes/fragment/6/position = Vector2(-380, -40)
+nodes/fragment/7/node = SubResource("VisualShaderNodeColorParameter_0cm0e")
+nodes/fragment/7/position = Vector2(-380, 240)
+nodes/fragment/8/node = SubResource("VisualShaderNodeFloatParameter_613ph")
+nodes/fragment/8/position = Vector2(-380, 420)
+nodes/fragment/9/node = SubResource("VisualShaderNodeGroup_xfi82")
+nodes/fragment/9/position = Vector2(20, 40)
+nodes/fragment/connections = PackedInt32Array(2, 0, 6, 0, 4, 0, 6, 1, 5, 0, 6, 2, 3, 0, 6, 3, 6, 0, 9, 0, 7, 0, 9, 1, 8, 0, 9, 2, 9, 0, 0, 0)
+nodes/light/2/node = SubResource("VisualShaderNodeInput_i3gmk")
+nodes/light/2/position = Vector2(-620, -180)
+nodes/light/3/node = SubResource("VisualShaderNodeInput_121dq")
+nodes/light/3/position = Vector2(-620, -100)
+nodes/light/4/node = SubResource("VisualShaderNodeInput_whbg1")
+nodes/light/4/position = Vector2(-620, -20)
+nodes/light/5/node = SubResource("VisualShaderNodeInput_1oeah")
+nodes/light/5/position = Vector2(-620, 60)
+nodes/light/6/node = SubResource("VisualShaderNodeInput_ohwtc")
+nodes/light/6/position = Vector2(-620, 140)
+nodes/light/7/node = SubResource("VisualShaderNodeColorParameter_cdfdb")
+nodes/light/7/position = Vector2(-620, 240)
+nodes/light/8/node = SubResource("VisualShaderNodeGroup_xemx7")
+nodes/light/8/position = Vector2(-180, -40)
+nodes/light/connections = PackedInt32Array(2, 0, 8, 0, 3, 0, 8, 1, 4, 0, 8, 2, 5, 0, 8, 3, 6, 0, 8, 4, 7, 0, 8, 5, 8, 0, 0, 0)

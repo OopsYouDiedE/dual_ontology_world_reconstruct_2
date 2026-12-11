@@ -88,17 +88,17 @@ static func segment_clear(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vecto
 	if space == null:
 		return true
 	var query := PhysicsRayQueryParameters3D.create(a, b, mask)
+	var ray_res := PhysicsIntersectRayResult3D.new()
 	var exclude: Array[RID] = []
 	for i in 8:
 		query.exclude = exclude
-		var hit := space.intersect_ray(query)
-		if hit.is_empty():
+		if not space.intersect_ray_into(query, ray_res):
 			return true
-		if (hit.position as Vector3).distance_to(b) <= ARRIVE:
+		if ray_res.position.distance_to(b) <= ARRIVE:
 			return true
-		if not _under_any(hit.collider as Node, pass_through):
+		if not _under_any(ray_res.collider as Node, pass_through):
 			return false
-		exclude.append(hit.rid)
+		exclude.append(ray_res.collider_rid)
 	return false
 
 static func _under_any(node: Node, roots: Array) -> bool:

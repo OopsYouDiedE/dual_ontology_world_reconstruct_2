@@ -54,6 +54,8 @@ class_name AcademyLook
 @export var fog_color := Color("2a3a55")
 @export_range(0.5, 1.5, 0.01) var saturation := 0.92
 @export_range(0.5, 1.5, 0.01) var contrast := 1.04
+@export var contact_shadows_enabled := true
+@export_range(0.0, 1.0, 0.01) var contact_shadow_blur := 0.22
 
 const FLOATS := ["ramp_smoothness", "shadow_floor", "specular_hard_cut", "outline_strength",
 	"outline_grazing_gain", "outline_polish_suppress", "outline_fine_detail_mm", "wpa_band_weight", "deco_radial_vignette",
@@ -110,6 +112,14 @@ func apply_environment(e: Environment) -> void:
 	# Desk-scale contact shading: small radius so paper on walnut keeps a thin dark rim only.
 	e.ssao_radius = 0.42
 	e.ssao_intensity = 1.6
+
+
+## Apply Godot 4.8 Screen-Space Contact Shadows to a key Light3D (Forward+ only).
+func apply_light_grounding(light: Light3D) -> void:
+	if light == null or str(RenderingServer.get_current_rendering_method()) != "forward_plus":
+		return
+	light.shadow_contact_shadows_allow = contact_shadows_enabled
+	light.shadow_contact_shadows_blur = contact_shadow_blur
 
 func push_globals() -> void:
 	for g in GLOBALS:

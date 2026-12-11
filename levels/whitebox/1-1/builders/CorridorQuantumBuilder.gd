@@ -9,12 +9,12 @@ extends RefCounted
 const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 const InteractableScript := preload("res://framework/interaction/AcademyInteractable.gd")
 
-const PEEK_SLIT_CENTER := Vector3(-8.16, 1.50, 0.0)
+const PEEK_SLIT_CENTER := Vector3(-7.92, 1.32, -0.78)
 const WALL_TARGET := Vector3(-8.16, 1.45, 0.0)
-const BRIDGE_MIDPOINT := Vector3(-9.80, 0.25, 0.0)
-const WORK_LIGHT_BASE_POS := Vector3(-6.43, 0.0, -1.54)
-const WORK_LIGHT_HEAD_POS := Vector3(-6.44, 1.92, -1.32)
-const WORK_LIGHT_AIM_HOTSPOT_POS := Vector3(-6.43, 1.32, -1.35)
+const BRIDGE_MIDPOINT := Vector3(-9.80, 0.35, 0.0)
+const WORK_LIGHT_BASE_POS := Vector3(-6.28, 0.0, -1.82)
+const WORK_LIGHT_HEAD_POS := Vector3(-6.28, 2.18, -1.52)
+const WORK_LIGHT_AIM_HOTSPOT_POS := Vector3(-6.28, 1.28, -1.60)
 
 
 static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
@@ -28,9 +28,10 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 	var bridge_refs := _build_memory_debris_bridge(dyn_parent, owner_root, helpers, mats)
 	var work_light_refs := _build_work_light_anchor(light_parent, owner_root, helpers, mats)
 	var conduit_root := _build_corridor_conduit(corr_parent, owner_root, helpers, mats)
-	var blind_door_root := _build_misaligned_blind_door(corr_parent, owner_root, helpers, mats)
+	var wall_fracture_root := _build_wall_fracture_remnant(corr_parent, owner_root, helpers, mats)
 	var blueprint_refs := _build_hub_blueprint_prop(corr_parent, owner_root, helpers, mats)
 	var alcove_refs := _build_exit_reveal_alcove(corr_parent, owner_root, helpers, mats)
+	var exit_tar_motes := _build_exit_corner_tar_motes(corr_parent, owner_root)
 
 	return {
 		"uncertain_bridge": bridge_refs["uncertain_bridge"],
@@ -43,7 +44,7 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 		"work_light_halo": work_light_refs["work_light_halo"],
 		"work_light_interactable": work_light_refs["work_light_interactable"],
 		"corridor_conduit_root": conduit_root,
-		"blind_door_frame": blind_door_root,
+		"wall_fracture_remnant": wall_fracture_root,
 		"hub_blueprint_prop": blueprint_refs["hub_blueprint_prop"],
 		"blueprint_t_hall": blueprint_refs["blueprint_t_hall"],
 		"blueprint_i_corr": blueprint_refs["blueprint_i_corr"],
@@ -52,6 +53,7 @@ static func build(root: Node3D, helpers: Dictionary = {}) -> Dictionary:
 		"exit_reveal_light": alcove_refs["exit_reveal_light"],
 		"alcove_hub_console": alcove_refs["alcove_hub_console"],
 		"alcove_floating_grid": alcove_refs["alcove_floating_grid"],
+		"exit_corner_tar_motes": exit_tar_motes,
 	}
 
 
@@ -164,11 +166,11 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, helpers: Di
 	var beam_outer_mat: Material = mats["warm_beam_outer"]
 	var beam_core_mat: Material = mats["warm_beam_core"]
 
-	# Grounded heavy base plate + vertical mast + top cantilever arm (all zero-coplanar)
-	_visual_box(anchor, "WorkStand_Base", Vector3(0.090, 0.056, 0.090), Vector3(-6.430, 0.028, -1.540), steel_mat, owner_root)
-	_visual_box(anchor, "WorkStand_Pole", Vector3(0.038, 1.860, 0.038), Vector3(-6.430, 0.986, -1.540), steel_mat, owner_root)
-	_visual_box(anchor, "WorkStand_Collar", Vector3(0.062, 0.054, 0.062), Vector3(-6.430, 1.900, -1.540), brass_mat, owner_root)
-	_visual_box(anchor, "WorkStand_Arm", Vector3(0.034, 0.034, 0.220), Vector3(-6.435, 1.916, -1.410), steel_mat, owner_root)
+	# Grounded heavy base plate + vertical mast + top cantilever arm (all zero-coplanar, tucked high at y=2.18 above camera)
+	_visual_box(anchor, "WorkStand_Base", Vector3(0.090, 0.056, 0.090), Vector3(-6.280, 0.028, -1.820), steel_mat, owner_root)
+	_visual_box(anchor, "WorkStand_Pole", Vector3(0.038, 2.160, 0.038), Vector3(-6.280, 1.136, -1.820), steel_mat, owner_root)
+	_visual_box(anchor, "WorkStand_Collar", Vector3(0.062, 0.054, 0.062), Vector3(-6.280, 2.200, -1.820), brass_mat, owner_root)
+	_visual_box(anchor, "WorkStand_Arm", Vector3(0.034, 0.034, 0.240), Vector3(-6.280, 2.216, -1.680), steel_mat, owner_root)
 
 	# Aimed directional lamp head (initially aimed at WALL_TARGET; player switches WALL / BRIDGE / OFF)
 	var head := _make_node3d(anchor, "WorkLightHead", WORK_LIGHT_HEAD_POS, owner_root)
@@ -229,12 +231,12 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, helpers: Di
 	var spot := SpotLight3D.new()
 	spot.name = "WorkLightSpot"
 	spot.position = Vector3(0.0, 0.0, -0.11)
-	spot.spot_angle = 16.0
-	spot.spot_range = 10.5
-	spot.spot_attenuation = 0.45
-	spot.spot_angle_attenuation = 0.55
-	spot.light_color = Color(1.0, 0.86, 0.58)
-	spot.light_energy = 2.4
+	spot.spot_angle = 22.0
+	spot.spot_range = 12.0
+	spot.spot_attenuation = 0.32
+	spot.spot_angle_attenuation = 0.42
+	spot.light_color = Color(1.0, 0.87, 0.56)
+	spot.light_energy = 6.5
 	spot.shadow_enabled = true
 	spot.shadow_blur = 1.4
 	spot.shadow_bias = 0.04
@@ -242,15 +244,15 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, helpers: Di
 	head.add_child(spot)
 	spot.owner = owner_root
 
-	# Translucent tapered light-beam indicator mesh (no collision, no shadows)
+	# Translucent tapered light-beam indicator mesh (clearly visible volumetric cone, no collision, no shadows)
 	var beam_len := WORK_LIGHT_HEAD_POS.distance_to(BRIDGE_MIDPOINT) - 0.12
 	var beam := MeshInstance3D.new()
 	beam.name = "WorkLightBeam"
 	var beam_mesh := CylinderMesh.new()
-	beam_mesh.top_radius = 0.048
-	beam_mesh.bottom_radius = 0.56
+	beam_mesh.top_radius = 0.055
+	beam_mesh.bottom_radius = 0.72
 	beam_mesh.height = beam_len
-	beam_mesh.radial_segments = 20
+	beam_mesh.radial_segments = 24
 	beam_mesh.cap_top = false
 	beam_mesh.cap_bottom = false
 	beam.mesh = beam_mesh
@@ -265,10 +267,10 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, helpers: Di
 	var beam_core := MeshInstance3D.new()
 	beam_core.name = "WorkLightBeamCore"
 	var core_mesh := CylinderMesh.new()
-	core_mesh.top_radius = 0.016
-	core_mesh.bottom_radius = 0.15
+	core_mesh.top_radius = 0.022
+	core_mesh.bottom_radius = 0.24
 	core_mesh.height = beam_len
-	core_mesh.radial_segments = 14
+	core_mesh.radial_segments = 16
 	core_mesh.cap_top = false
 	core_mesh.cap_bottom = false
 	beam_core.mesh = core_mesh
@@ -279,6 +281,20 @@ static func _build_work_light_anchor(parent: Node, owner_root: Node, helpers: Di
 	beam_core.set_meta("whitebox_preserve", true)
 	head.add_child(beam_core)
 	beam_core.owner = owner_root
+
+	# Soft radial warm-gold ground/target spotlight pool (positioned dynamically at raycast hit / bridge)
+	var ground_pool := MeshInstance3D.new()
+	ground_pool.name = "WorkLightGroundPool"
+	var pool_mesh := QuadMesh.new()
+	pool_mesh.size = Vector2(1.75, 1.75)
+	ground_pool.mesh = pool_mesh
+	ground_pool.material_override = mats["warm_ground_pool"]
+	ground_pool.position = BRIDGE_MIDPOINT + Vector3(0.0, -0.32, 0.0)
+	ground_pool.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	ground_pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground_pool.set_meta("whitebox_preserve", true)
+	anchor.add_child(ground_pool)
+	ground_pool.owner = owner_root
 
 	# Interactive aim hotspot on the stand (chest height, 0.89m clear of CorrSwitch)
 	var aim_hotspot := _make_node3d(anchor, "WorkLightAimHotspot", WORK_LIGHT_AIM_HOTSPOT_POS, owner_root)
@@ -338,46 +354,36 @@ static func _build_corridor_conduit(parent: Node, owner_root: Node, _helpers: Di
 	_box_bounds_visual(root_node, "Conduit_CeilRunX", Vector3(-7.298, 3.156, -0.022), Vector3(-6.958, 3.192, 0.022), conduit_mat, owner_root)
 	# Ceiling 90-degree junction elbow above switch X
 	_box_bounds_visual(root_node, "Conduit_CeilElbow", Vector3(-7.344, 3.150, -0.030), Vector3(-7.298, 3.194, 0.030), clamp_mat, owner_root)
-	# Horizontal ceiling leg northward toward north wall (z = -1.556)
-	_box_bounds_visual(root_node, "Conduit_CeilRunZ", Vector3(-7.338, 3.156, -1.556), Vector3(-7.302, 3.192, -0.030), conduit_mat, owner_root)
-	# Wall-ceiling corner elbow box (leaves 0.008m from wall z=-1.60 and 0.006m from ceiling y=3.20)
-	_box_bounds_visual(root_node, "Conduit_WallCorner", Vector3(-7.346, 3.142, -1.592), Vector3(-7.294, 3.194, -1.556), clamp_mat, owner_root)
-	# Vertical drop down north wall (z in [-1.588, -1.560], 0.012m clear of wall z=-1.60)
-	_box_bounds_visual(root_node, "Conduit_WallDropY", Vector3(-7.336, 1.374, -1.588), Vector3(-7.304, 3.142, -1.560), conduit_mat, owner_root)
+	# Horizontal ceiling leg northward toward north wall (z = -1.836)
+	_box_bounds_visual(root_node, "Conduit_CeilRunZ", Vector3(-7.338, 3.156, -1.836), Vector3(-7.302, 3.192, -0.030), conduit_mat, owner_root)
+	# Wall-ceiling corner elbow box (leaves 0.008m from wall z=-1.88 and 0.006m from ceiling y=3.20)
+	_box_bounds_visual(root_node, "Conduit_WallCorner", Vector3(-7.346, 3.142, -1.872), Vector3(-7.294, 3.194, -1.836), clamp_mat, owner_root)
+	# Vertical drop down north wall (z in [-1.868, -1.840], 0.012m clear of wall z=-1.88)
+	_box_bounds_visual(root_node, "Conduit_WallDropY", Vector3(-7.336, 1.374, -1.868), Vector3(-7.304, 3.142, -1.840), conduit_mat, owner_root)
 	# Conduit entry gland seated directly above CorrSwitchPlate (y = 1.360, opposite normal)
-	_box_bounds_visual(root_node, "Conduit_SwitchGland", Vector3(-7.348, 1.360, -1.594), Vector3(-7.292, 1.374, -1.556), clamp_mat, owner_root)
-	# Two wall saddle clamps along the vertical drop (z_min=-1.594 vs drop z_min=-1.588 -> 0.006m clear)
-	_box_bounds_visual(root_node, "Conduit_WallClampTop", Vector3(-7.358, 2.580, -1.594), Vector3(-7.282, 2.616, -1.552), clamp_mat, owner_root)
-	_box_bounds_visual(root_node, "Conduit_WallClampMid", Vector3(-7.358, 1.920, -1.594), Vector3(-7.282, 1.956, -1.552), clamp_mat, owner_root)
+	_box_bounds_visual(root_node, "Conduit_SwitchGland", Vector3(-7.348, 1.360, -1.874), Vector3(-7.292, 1.374, -1.836), clamp_mat, owner_root)
+	# Two wall saddle clamps along the vertical drop (z_min=-1.874 vs drop z_min=-1.868 -> 0.006m clear)
+	_box_bounds_visual(root_node, "Conduit_WallClampTop", Vector3(-7.358, 2.580, -1.874), Vector3(-7.282, 2.616, -1.832), clamp_mat, owner_root)
+	_box_bounds_visual(root_node, "Conduit_WallClampMid", Vector3(-7.358, 1.920, -1.874), Vector3(-7.282, 1.956, -1.832), clamp_mat, owner_root)
 
 	return root_node
 
 
-# ── 3b. Architectural Anomaly: Half-Swallowed Misaligned Blind Door Frame ────
+# ── 3b. Architectural Anomaly: Non-Door Wall Fracture Remnant ────────────────
 
-static func _build_misaligned_blind_door(parent: Node, owner_root: Node, _helpers: Dictionary, mats: Dictionary) -> Node3D:
-	# Embedded into the far north wall (Wall_Corr_Far_N, inner face z = -1.60) at x in [-13.45, -12.35].
-	# Protrudes 0.06m (z in [-1.592, -1.532], 0.008m anti-coplanar gap from z=-1.60) and sits sunk
-	# half-way into the concrete floor at a subtle eerie angle so the doorknob sits unnaturally low.
-	var door_root := _make_node3d(parent, "MisalignedBlindDoorFrame", Vector3.ZERO, owner_root)
-	var frame_mat: Material = mats["frame_dark"]
-	var blind_wood: Material = mats["deep_wood"]
-	var brass_mat: Material = mats["brass"]
+static func _build_wall_fracture_remnant(parent: Node, owner_root: Node, _helpers: Dictionary, mats: Dictionary) -> Node3D:
+	# Pure structural masonry shear scar on Wall_Corr_Far_N_W (no door leaf, no handle, no misleading doorway).
+	var scar_root := _make_node3d(parent, "WallFractureRemnant", Vector3.ZERO, owner_root)
+	var steel_mat: Material = mats["heavy_steel"]
+	var fissure_mat: Material = mats["blueprint_slate"]
 
-	# Left jamb (sunk into floor, sheared taller on east side)
-	_box_bounds_visual(door_root, "BlindDoor_JambW", Vector3(-13.42, 0.008, -1.592), Vector3(-13.32, 1.38, -1.532), frame_mat, owner_root)
-	# Right jamb (swallowed deeper by concrete on west/east asymmetry)
-	_box_bounds_visual(door_root, "BlindDoor_JambE", Vector3(-12.46, 0.008, -1.592), Vector3(-12.36, 1.24, -1.532), frame_mat, owner_root)
-	# Tilted upper lintel header bridging the sunk jambs
-	var lintel := _visual_box(door_root, "BlindDoor_Lintel", Vector3(1.12, 0.096, 0.060), Vector3(-12.89, 1.36, -1.560), frame_mat, owner_root)
-	lintel.rotation_degrees = Vector3(0.0, 0.0, -5.8)
-	# Blind recessed wooden door leaf sealed flat against concrete
-	_box_bounds_visual(door_root, "BlindDoor_Leaf", Vector3(-13.314, 0.012, -1.590), Vector3(-12.466, 1.234, -1.564), blind_wood, owner_root)
-	# Unnaturally low brass doorknob (proving the lower half of the door was swallowed by concrete)
-	_box_bounds_visual(door_root, "BlindDoor_KnobPlate", Vector3(-12.60, 0.38, -1.564), Vector3(-12.53, 0.56, -1.548), brass_mat, owner_root)
-	_box_bounds_visual(door_root, "BlindDoor_Knob", Vector3(-12.58, 0.44, -1.548), Vector3(-12.55, 0.48, -1.522), brass_mat, owner_root)
+	_box_bounds_visual(scar_root, "WallFracture_Fissure", Vector3(-14.62, 0.28, -1.592), Vector3(-13.98, 1.56, -1.576), fissure_mat, owner_root)
+	var upper_ledge := _visual_box(scar_root, "WallFracture_UpperShelf", Vector3(0.76, 0.072, 0.052), Vector3(-14.30, 1.48, -1.552), steel_mat, owner_root)
+	upper_ledge.rotation_degrees = Vector3(0.0, 0.0, -7.5)
+	var lower_ledge := _visual_box(scar_root, "WallFracture_LowerShelf", Vector3(0.62, 0.056, 0.044), Vector3(-14.24, 0.42, -1.556), steel_mat, owner_root)
+	lower_ledge.rotation_degrees = Vector3(0.0, 0.0, 4.2)
 
-	return door_root
+	return scar_root
 
 
 # ── 4a. Level 2 Blueprint Evidence Prop (HubBlueprintProp) ───────────────────
@@ -556,6 +562,58 @@ static func _build_exit_reveal_alcove(parent: Node, owner_root: Node, _helpers: 
 	}
 
 
+# ── 4c. Exit Corridor Right-Corner Black Oil Seepage Suspended Micro-Motes ──
+
+static func _build_exit_corner_tar_motes(parent: Node, owner_root: Node) -> GPUParticles3D:
+	# Sparse suspended micro-particles 0.20–0.60m above SeepPatch_1_1_ExitCornerN (-13.6, 0.012, -1.56).
+	# Strictly zero aerial strands/tendrils — only tiny glossy tar droplets slowly drifting upward.
+	var motes := GPUParticles3D.new()
+	motes.name = "ExitCornerTarMotes"
+	motes.position = Vector3(-13.60, 0.40, -1.42)
+	motes.amount = 14
+	motes.lifetime = 4.2
+	motes.preprocess = 2.0
+	motes.randomness = 0.45
+	motes.emitting = true
+	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	motes.visibility_aabb = AABB(Vector3(-0.7, -0.4, -0.4), Vector3(1.4, 0.9, 0.8))
+
+	var pmat := ParticleProcessMaterial.new()
+	pmat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pmat.emission_box_extents = Vector3(0.45, 0.20, 0.18)
+	pmat.direction = Vector3(0.0, 1.0, 0.0)
+	pmat.spread = 24.0
+	pmat.gravity = Vector3(0.0, 0.008, 0.0)
+	pmat.initial_velocity_min = 0.020
+	pmat.initial_velocity_max = 0.045
+	pmat.scale_min = 0.65
+	pmat.scale_max = 1.15
+	motes.process_material = pmat
+
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.014
+	sphere.height = 0.028
+	sphere.radial_segments = 8
+	sphere.rings = 4
+	var droplet_mat := StandardMaterial3D.new()
+	droplet_mat.albedo_color = Color(0.03, 0.04, 0.055, 0.92)
+	droplet_mat.roughness = 0.14
+	droplet_mat.metallic = 0.35
+	droplet_mat.rim_enabled = true
+	droplet_mat.rim = 0.42
+	droplet_mat.rim_tint = 0.55
+	droplet_mat.emission_enabled = true
+	droplet_mat.emission = Color(0.05, 0.14, 0.16)
+	droplet_mat.emission_energy_multiplier = 0.28
+	sphere.material = droplet_mat
+	motes.draw_pass_1 = sphere
+
+	motes.set_meta("whitebox_preserve", true)
+	parent.add_child(motes)
+	motes.owner = owner_root
+	return motes
+
+
 # ── Internal Helpers & Material Resolution ───────────────────────────────────
 
 static func _resolve_group(root: Node3D, helpers: Dictionary, helper_key: String, child_name: String) -> Node:
@@ -582,8 +640,9 @@ static func _resolve_materials(helpers: Dictionary) -> Dictionary:
 		"blueprint_slate": _make_matte(Color(0.06, 0.12, 0.18), 0.62, 0.12),
 		"cyan_seam": _make_emissive(Color(0.24, 0.90, 0.88), Color(0.20, 0.88, 0.86), 1.85),
 		"warm_gold_halo": _make_emissive(Color(1.0, 0.90, 0.62), Color(1.0, 0.82, 0.44), 2.6),
-		"warm_beam_outer": _make_beam_mat(Color(1.0, 0.86, 0.54, 0.14)),
-		"warm_beam_core": _make_beam_mat(Color(1.0, 0.92, 0.68, 0.22)),
+		"warm_beam_outer": _make_beam_mat(Color(1.0, 0.88, 0.56, 0.36)),
+		"warm_beam_core": _make_beam_mat(Color(1.0, 0.95, 0.72, 0.56)),
+		"warm_ground_pool": _make_ground_pool_mat(Color(1.0, 0.88, 0.56, 0.52)),
 		"blueprint_cyan": _make_emissive(Color(0.34, 0.86, 1.0), Color(0.28, 0.82, 1.0), 1.75),
 		"blueprint_white_cyan": _make_emissive(Color(0.78, 0.96, 1.0), Color(0.68, 0.94, 1.0), 2.35),
 		"alcove_shell": _make_matte(Color(0.09, 0.14, 0.20), 0.86, 0.08),
@@ -628,14 +687,42 @@ static func _make_glass() -> StandardMaterial3D:
 	return m
 
 
-static func _make_beam_mat(albedo: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-	m.albedo_color = albedo
+static func _make_beam_mat(albedo: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode blend_add, depth_draw_never, cull_disabled, unshaded;
+uniform vec4 beam_color : source_color = vec4(1.0, 0.88, 0.56, 0.36);
+void fragment() {
+	float cam_fade = smoothstep(0.25, 0.95, -VERTEX.z);
+	float edge = pow(abs(dot(normalize(NORMAL), normalize(VIEW))), 1.35);
+	float axial = smoothstep(0.0, 0.12, UV.y) * (1.0 - smoothstep(0.72, 1.0, UV.y) * 0.45);
+	ALBEDO = beam_color.rgb;
+	ALPHA = beam_color.a * cam_fade * edge * axial;
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("beam_color", albedo)
+	return m
+
+
+static func _make_ground_pool_mat(albedo: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode blend_add, depth_draw_never, cull_disabled, unshaded;
+uniform vec4 pool_color : source_color = vec4(1.0, 0.88, 0.56, 0.52);
+void fragment() {
+	vec2 d = UV * 2.0 - vec2(1.0);
+	float r = length(d);
+	float core = smoothstep(1.0, 0.15, r);
+	float hot = smoothstep(0.45, 0.0, r) * 0.45;
+	ALBEDO = pool_color.rgb;
+	ALPHA = pool_color.a * (core * core + hot);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("pool_color", albedo)
 	return m
 
 

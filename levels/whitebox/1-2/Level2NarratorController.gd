@@ -19,7 +19,8 @@ const PRIORITY_P2 := 2
 const PRESENTER_PRIORITY_P1 := 2
 const PRESENTER_PRIORITY_P2 := 1
 
-const MIN_VO_GAP := 0.8
+const MIN_VO_GAP := 0.65
+const P2_BUFFER_TTL_S := 12.0
 
 # Built-in fallback table mirroring vo_manifest.json in case the JSON or .ogg files are absent.
 const FALLBACK_BEATS := {
@@ -84,6 +85,8 @@ var _presenter_signals_active: bool = false
 var _pending_delayed: Array[Dictionary] = []
 # Deferred P1 queue when blocked by SFX silence window (latest P1 supersedes stale entries).
 var _deferred_p1_queue: Array[StringName] = []
+# Soft-buffered P2 queue with 3.5s TTL so critical reactive lines (e.g. tar damp warning) are not swallowed by active P1.
+var _deferred_p2_queue: Array[Dictionary] = []
 
 
 func set_speaker_label(lbl: String) -> void:
@@ -105,6 +108,10 @@ func has_played(beat_id: StringName) -> bool:
 	return _played_beats.has(beat_id)
 
 
+func is_vo_playing() -> bool:
+	return _is_vo_playing or not _deferred_p1_queue.is_empty()
+
+
 func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 	if beat_id == &"":
 		return
@@ -121,8 +128,6 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 		for entry in _pending_delayed:
 			if entry.get("beat_id", &"") == beat_id:
 				return
-		if prio == PRIORITY_P1:
-			_preempt_stale_for_p1(beat_id)
 		_pending_delayed.append({
 			"beat_id": beat_id,
 			"remaining": delay_s,
@@ -130,6 +135,38 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 		return
 
 	_try_dispatch_beat(beat_id)
+
+
+## Scene-state cleanup: cancel unstarted queued beats when stale, without ever cutting off
+## an actively playing sentence mid-word unless force_interrupt is explicitly requested.
+func cancel_or_skip_beats(beat_ids: Array[StringName], mark_played: bool = true, fade_s: float = 0.15, force_interrupt: bool = false) -> void:
+	if beat_ids.is_empty():
+		return
+	var target_set: Dictionary = {}
+	for bid in beat_ids:
+		target_set[bid] = true
+		if mark_played:
+			_played_beats[bid] = true
+	if not _pending_delayed.is_empty():
+		var kept_d: Array[Dictionary] = []
+		for entry in _pending_delayed:
+			if not target_set.has(entry.get("beat_id", &"") as StringName):
+				kept_d.append(entry)
+		_pending_delayed = kept_d
+	if not _deferred_p1_queue.is_empty():
+		var kept_p1: Array[StringName] = []
+		for bid in _deferred_p1_queue:
+			if not target_set.has(bid):
+				kept_p1.append(bid)
+		_deferred_p1_queue = kept_p1
+	if not _deferred_p2_queue.is_empty():
+		var kept_p2: Array[Dictionary] = []
+		for entry in _deferred_p2_queue:
+			if not target_set.has(entry.get("beat_id", &"") as StringName):
+				kept_p2.append(entry)
+		_deferred_p2_queue = kept_p2
+	if force_interrupt and _is_vo_playing and target_set.has(_current_beat_id):
+		_stop_active_vo(fade_s, true)
 
 
 func notify_sfx_silence_window(duration_s: float) -> void:
@@ -142,6 +179,7 @@ func reset() -> void:
 	_played_beats.clear()
 	_pending_delayed.clear()
 	_deferred_p1_queue.clear()
+	_deferred_p2_queue.clear()
 
 	_elapsed_time = 0.0
 	_last_vo_end_time = -MIN_VO_GAP
@@ -184,6 +222,17 @@ func _process(delta: float) -> void:
 		for bid in ready_beats:
 			_try_dispatch_beat(bid)
 
+	# Tick P2 soft-buffer TTLs (3.5s window prevents critical reactive lines from being swallowed).
+	if not _deferred_p2_queue.is_empty():
+		var kept_p2: Array[Dictionary] = []
+		for entry in _deferred_p2_queue:
+			var bid: StringName = entry.get("beat_id", &"") as StringName
+			var ttl: float = float(entry.get("ttl", 0.0)) - delta
+			if ttl > 0.0 and not _played_beats.has(bid):
+				entry["ttl"] = ttl
+				kept_p2.append(entry)
+		_deferred_p2_queue = kept_p2
+
 	# Flush deferred P1 beats as soon as SFX silence window clears.
 	if not _deferred_p1_queue.is_empty():
 		var next_p1: StringName = _deferred_p1_queue[0]
@@ -192,6 +241,12 @@ func _process(delta: float) -> void:
 		elif _can_play_p1_now():
 			_deferred_p1_queue.remove_at(0)
 			_dispatch_now(next_p1)
+	elif not _deferred_p2_queue.is_empty() and _can_play_p2_now():
+		var next_p2_entry: Dictionary = _deferred_p2_queue[0]
+		_deferred_p2_queue.remove_at(0)
+		var next_p2: StringName = next_p2_entry.get("beat_id", &"") as StringName
+		if not _played_beats.has(next_p2):
+			_dispatch_now(next_p2)
 
 
 func _try_dispatch_beat(beat_id: StringName) -> void:
@@ -201,43 +256,68 @@ func _try_dispatch_beat(beat_id: StringName) -> void:
 	var prio := _get_beat_priority(beat_id)
 
 	if prio == PRIORITY_P1:
+		# Never hard-cut an already playing P1 narration mid-sentence; queue sequentially instead.
 		_preempt_stale_for_p1(beat_id)
 		if _can_play_p1_now():
 			_dispatch_now(beat_id)
-		else:
-			_deferred_p1_queue.clear()
+		elif not _deferred_p1_queue.has(beat_id):
 			_deferred_p1_queue.append(beat_id)
 		return
 
-	# P2 reactive commentary: never interrupts P1 or active VO, respects SFX silence and MIN_VO_GAP.
-	if _elapsed_time < _sfx_silence_until:
-		return
-	if _is_vo_playing:
-		return
-	if not _deferred_p1_queue.is_empty():
-		return
-	if (_elapsed_time - _last_vo_end_time) < MIN_VO_GAP:
+	# P2 reactive commentary: never interrupts P1 or active VO, respects SFX silence and MIN_VO_GAP;
+	# if momentarily blocked, soft-buffer with 3.5s TTL instead of dropping immediately.
+	if not _can_play_p2_now():
+		_enqueue_deferred_p2(beat_id)
 		return
 
 	_dispatch_now(beat_id)
 
 
+func _can_play_p2_now() -> bool:
+	if _elapsed_time < _sfx_silence_until:
+		return false
+	if _is_vo_playing:
+		return false
+	if not _deferred_p1_queue.is_empty():
+		return false
+	if (_elapsed_time - _last_vo_end_time) < MIN_VO_GAP:
+		return false
+	return true
+
+
+func _enqueue_deferred_p2(beat_id: StringName) -> void:
+	if beat_id == &"" or _played_beats.has(beat_id):
+		return
+	for entry in _deferred_p2_queue:
+		if entry.get("beat_id", &"") == beat_id:
+			entry["ttl"] = maxf(float(entry.get("ttl", 0.0)), P2_BUFFER_TTL_S)
+			return
+	_deferred_p2_queue.append({
+		"beat_id": beat_id,
+		"ttl": P2_BUFFER_TTL_S,
+	})
+
+
 func _can_play_p1_now() -> bool:
 	if _elapsed_time < _sfx_silence_until:
+		return false
+	# Never interrupt any actively playing VO sentence mid-word; wait for completion.
+	if _is_vo_playing:
+		return false
+	if (_elapsed_time - _last_vo_end_time) < MIN_VO_GAP:
 		return false
 	return true
 
 
 func _preempt_stale_for_p1(incoming_beat_id: StringName) -> void:
-	_deferred_p1_queue.clear()
+	# Drop lower-priority unstarted P2 delayed beats, but NEVER cut an actively speaking sentence.
 	if not _pending_delayed.is_empty():
 		var kept: Array[Dictionary] = []
 		for entry in _pending_delayed:
-			if entry.get("beat_id", &"") == incoming_beat_id:
+			var bid: StringName = entry.get("beat_id", &"") as StringName
+			if bid == incoming_beat_id or _get_beat_priority(bid) == PRIORITY_P1:
 				kept.append(entry)
 		_pending_delayed = kept
-	if _is_vo_playing and _current_beat_id != incoming_beat_id:
-		_stop_active_vo(0.0, true)
 
 
 func _resolve_voice_bus() -> String:
@@ -257,9 +337,6 @@ func _dispatch_now(beat_id: StringName) -> void:
 	var presenter_prio: int = PRESENTER_PRIORITY_P1 if prio == PRIORITY_P1 else PRESENTER_PRIORITY_P2
 	var caption_zh: String = String(data.get("zh", data.get("en", "")))
 	var filename: String = String(data.get("filename", ""))
-
-	if _is_vo_playing and prio == PRIORITY_P1:
-		_stop_active_vo(0.0, true)
 
 	var stream: AudioStream = _load_vo_stream(beat_id, filename)
 	_played_beats[beat_id] = true

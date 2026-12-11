@@ -1,11 +1,12 @@
 class_name Level3NarratorController
 extends Node
 ## Level 3 Narrator Controller ("Commissary Blackout / 补给站停电潮旁白").
-## Modeled cleanly on WakeNarratorController.gd:
-## - Reads `res://levels/whitebox/1-3/audio/vo/vo_manifest.json` when available, with built-in
-##   fallback beat definitions and graceful subtitle-only fallback when `.ogg` files are absent.
-## - Manages beat-once playback, P1/P2 priority arbitration with P1 scene-sync preemption,
-##   global MIN_VO_GAP pacing, SFX silence windows, dark-shift muting, and audio ducking hooks.
+## Strict 3-tier priority preemption & flush queue:
+## - P3 (3): Collection & ambient banter (`l3_01`, `l3_02`, `l3_03`, `l3_04`)
+## - P2 (2): Blackout retreat alarm (`l3_05_shelter_dash`) — immediately flushes & preempts all P3
+## - P1 (1): Airlock climax resolution (`l3_06_latch_sealed`) — plays 0.4s after CLIMAX_SETTLED
+## - Climax silence lock: `flush_all_and_mute()` hard-clears all queues and mutes VO across
+##   CLIMAX_SEALING and CLIMAX_HOLD_BREATH so no stale line ever bleeds into the airlock silence.
 
 const VO_DIR := "res://levels/whitebox/1-3/audio/vo/"
 const MANIFEST_PATH := VO_DIR + "vo_manifest.json"
@@ -14,11 +15,15 @@ const VOICE_BUS := "L3Voice"
 
 const PRIORITY_P1 := 1
 const PRIORITY_P2 := 2
+const PRIORITY_P3 := 3
 
-const PRESENTER_PRIORITY_P1 := 2
-const PRESENTER_PRIORITY_P2 := 1
+const PRESENTER_PRIORITY_P1 := 3
+const PRESENTER_PRIORITY_P2 := 2
+const PRESENTER_PRIORITY_P3 := 1
 
-const MIN_VO_GAP := 0.8
+const MIN_VO_GAP := 0.65
+const P2_PREEMPT_GAP := 0.12
+const P3_SOFT_BUFFER_TTL := 2.5
 
 const BEAT_ARRIVAL_BLACKOUT: StringName = &"l3_01_arrival_blackout"
 const BEAT_TAR_RISING: StringName = &"l3_02_tar_rising"
@@ -30,39 +35,39 @@ const BEAT_LATCH_SEALED: StringName = &"l3_06_latch_sealed"
 const FALLBACK_BEATS := {
 	&"l3_01_arrival_blackout": {
 		"filename": "vo_l3_01_arrival_blackout.ogg",
-		"priority": PRIORITY_P1,
+		"priority": PRIORITY_P3,
 		"en": "Welcome to the commissary: four rations required, one shelter door waiting to the west, and a power grid clearly drafted by an optimist. Do try to shop briskly, Detective.",
-		"zh": "欢迎来到配给库：四份配给缺一不可，西侧一扇庇护所大门静候光临，外加一套显然由乐天派设计的电网。采购的时候手脚麻利点吧，侦探。",
+		"zh": "欢迎来到配给库：四份配给缺一不可，西侧一扇庇护所大门静候光临，外加一套显然由乐天派设计的电网，采购时手脚麻利点，侦探。",
 	},
 	&"l3_02_tar_rising": {
 		"filename": "vo_l3_02_tar_rising.ogg",
-		"priority": PRIORITY_P2,
+		"priority": PRIORITY_P3,
 		"en": "Black tar is welling up through the floor seams now, thick as ink and twice as persistent. Whatever the building is digesting down here, I doubt it has dietary restrictions.",
 		"zh": "黑焦油正从地板缝里咕嘟往上涌，浓得像墨汁，还比墨汁缠人一倍。不管这栋楼在底下消化什么，我猜它都不挑食。",
 	},
 	&"l3_03_first_ration": {
 		"filename": "vo_l3_03_first_ration.ogg",
-		"priority": PRIORITY_P1,
+		"priority": PRIORITY_P3,
 		"en": "One ration secured, three more scattered through the aisles. Nothing says distinguished nineteenth-century sleuthing quite like scavenging tinned supplies before the lights give out.",
 		"zh": "一份配给到手，还有三份散在货架过道里。没有什么比赶在停电前抢收罐头更能彰显体面的世纪末侦探风范了。",
 	},
 	&"l3_04_deep_dark_flicker": {
 		"filename": "vo_l3_04_deep_dark_flicker.ogg",
-		"priority": PRIORITY_P1,
+		"priority": PRIORITY_P3,
 		"en": "There go the overhead circuits, snapping off zone by zone like impatient ushers. If you linger in the dark now, Detective, the floor itself may decide to withdraw its support.",
 		"zh": "顶灯回路开始逐区啪嗒熄灭，活像不耐烦的剧场引座员。这会儿要是还赖在暗处，侦探，连脚下的地板都可能撤回对你的支持。",
 	},
 	&"l3_05_shelter_dash": {
 		"filename": "vo_l3_05_shelter_dash.ogg",
-		"priority": PRIORITY_P1,
-		"en": "Pockets full, lights dying at your heels, and the shelter beacon glowing green to the west. Run, Detective—graceful dignity can wait until morning.",
-		"zh": "兜里塞满，灯光紧追在脚后跟后面熄灭，西侧庇护所的信标已经亮绿。跑吧，侦探——从容体面可以留到明天早上再说。",
+		"priority": PRIORITY_P2,
+		"en": "Four rations secured, circuits dying zone by zone, and the shelter beacon glowing green to the west. Steady your breath—get west to the airlock before the black tide crosses the threshold.",
+		"zh": "四份配给齐了，顶灯正逐区熄灭，西侧庇护所的信标已经亮绿。稳住呼吸，趁黑潮还没漫过门槛，往西撤回气闸。",
 	},
 	&"l3_06_latch_sealed": {
 		"filename": "vo_l3_06_latch_sealed.ogg",
 		"priority": PRIORITY_P1,
-		"en": "The north-wall latch slammed home, locking the blackness and the rising tar outside. Four rations, one stubborn lamp, and a whole night left to survive. Well played—for now.",
-		"zh": "北墙门闩哐当落位，把漆黑与上涨的焦油一并挡在门外。四份配给，一盏倔强的灯，还有一整夜要熬过去。干得漂亮——至少眼下如此。",
+		"en": "The west airlock latch slammed home, locking the blackness and the rising tar outside. Four rations, one stubborn lamp, and a whole night left to survive. Well played—for now.",
+		"zh": "西侧气闸门闩哐当落位，把漆黑与上涨的焦油一并挡在门外。四份配给，一盏倔强的应急灯，还有一整夜要熬过去。干得漂亮——至少眼下如此。",
 	},
 }
 
@@ -80,6 +85,7 @@ var _elapsed_time: float = 0.0
 var _last_vo_end_time: float = -MIN_VO_GAP
 var _sfx_silence_until: float = 0.0
 var _dark_shift_muted: bool = false
+var _climax_silence_locked: bool = false
 
 var _is_vo_playing: bool = false
 var _current_beat_id: StringName = &""
@@ -88,7 +94,8 @@ var _vo_fallback_timer: float = 0.0
 var _presenter_signals_active: bool = false
 
 var _pending_delayed: Array[Dictionary] = []
-var _deferred_p1_queue: Array[StringName] = []
+var _deferred_priority_queue: Array[StringName] = []
+var _buffered_p3_queue: Array[Dictionary] = []
 
 
 func set_speaker_label(lbl: String) -> void:
@@ -108,6 +115,14 @@ func setup(level: Node, dialogue_presenter: Node, audio_ctrl: Node = null) -> vo
 
 func is_vo_playing() -> bool:
 	return _is_vo_playing
+
+
+func is_climax_muted() -> bool:
+	return _climax_silence_locked
+
+
+func has_pending_beats() -> bool:
+	return _is_vo_playing or not _deferred_priority_queue.is_empty() or not _pending_delayed.is_empty()
 
 
 func get_known_beats() -> Array[StringName]:
@@ -131,6 +146,42 @@ func get_played_beats() -> Array[StringName]:
 	return out
 
 
+func preempt_for_priority(target_priority: int, fade_s: float = 0.08) -> void:
+	# Flush all queued/delayed/buffered beats with equal or lower priority (higher numeric value).
+	if target_priority <= PRIORITY_P2:
+		_buffered_p3_queue.clear()
+	if not _pending_delayed.is_empty():
+		var kept_delayed: Array[Dictionary] = []
+		for entry in _pending_delayed:
+			var bid: StringName = entry.get("beat_id", &"") as StringName
+			if _get_beat_priority(bid) < target_priority:
+				kept_delayed.append(entry)
+		_pending_delayed = kept_delayed
+	if not _deferred_priority_queue.is_empty():
+		var kept_def: Array[StringName] = []
+		for bid in _deferred_priority_queue:
+			if _get_beat_priority(bid) < target_priority:
+				kept_def.append(bid)
+		_deferred_priority_queue = kept_def
+
+	if _is_vo_playing and _current_priority > target_priority:
+		_stop_active_vo(fade_s, true)
+		_last_vo_end_time = _elapsed_time - MIN_VO_GAP
+
+
+func flush_all_and_mute(fade_s: float = 0.15) -> void:
+	_climax_silence_locked = true
+	_pending_delayed.clear()
+	_deferred_priority_queue.clear()
+	_buffered_p3_queue.clear()
+	_stop_active_vo(fade_s, true)
+
+
+func release_climax_mute() -> void:
+	_climax_silence_locked = false
+	_last_vo_end_time = _elapsed_time - MIN_VO_GAP
+
+
 func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 	if beat_id == &"":
 		return
@@ -142,15 +193,15 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 		return
 
 	var prio := _get_beat_priority(beat_id)
-	if _dark_shift_muted and prio >= PRIORITY_P2:
+	if _climax_silence_locked:
+		return
+	if _dark_shift_muted and prio >= PRIORITY_P3:
 		return
 
 	if delay_s > 0.0:
 		for entry in _pending_delayed:
 			if entry.get("beat_id", &"") == beat_id:
 				return
-		if prio == PRIORITY_P1:
-			_preempt_stale_for_p1(beat_id)
 		_pending_delayed.append({
 			"beat_id": beat_id,
 			"remaining": delay_s,
@@ -169,20 +220,22 @@ func notify_sfx_silence_window(duration_s: float) -> void:
 func set_dark_shift_muted(muted: bool) -> void:
 	_dark_shift_muted = muted
 	if muted:
-		_cancel_pending_p2_beats()
-		if _is_vo_playing:
-			_stop_active_vo(0.12)
+		_cancel_pending_p3_beats()
+		if _is_vo_playing and _current_priority >= PRIORITY_P3:
+			_stop_active_vo(0.12, true)
 
 
 func reset() -> void:
 	_played_beats.clear()
 	_pending_delayed.clear()
-	_deferred_p1_queue.clear()
+	_deferred_priority_queue.clear()
+	_buffered_p3_queue.clear()
 
 	_elapsed_time = 0.0
 	_last_vo_end_time = -MIN_VO_GAP
 	_sfx_silence_until = 0.0
 	_dark_shift_muted = false
+	_climax_silence_locked = false
 
 	if _is_vo_playing:
 		_stop_active_vo(0.0, true)
@@ -205,6 +258,9 @@ func _process(delta: float) -> void:
 			_vo_fallback_timer = 0.0
 			_finish_vo_state()
 
+	if _climax_silence_locked:
+		return
+
 	if not _pending_delayed.is_empty():
 		var ready_beats: Array[StringName] = []
 		var remaining_list: Array[Dictionary] = []
@@ -219,63 +275,96 @@ func _process(delta: float) -> void:
 		for bid in ready_beats:
 			_try_dispatch_beat(bid)
 
-	if not _deferred_p1_queue.is_empty() and not _dark_shift_muted:
-		var next_p1: StringName = _deferred_p1_queue[0]
-		if _played_beats.has(next_p1):
-			_deferred_p1_queue.remove_at(0)
-		elif _can_play_p1_now():
-			_deferred_p1_queue.remove_at(0)
-			_dispatch_now(next_p1)
+	if not _deferred_priority_queue.is_empty():
+		var next_hi: StringName = _deferred_priority_queue[0]
+		if _played_beats.has(next_hi):
+			_deferred_priority_queue.remove_at(0)
+		elif not _is_vo_playing and _elapsed_time >= _sfx_silence_until:
+			_deferred_priority_queue.remove_at(0)
+			_dispatch_now(next_hi)
+
+	if not _buffered_p3_queue.is_empty():
+		var active_p3: Array[Dictionary] = []
+		for entry in _buffered_p3_queue:
+			var bid: StringName = entry.get("beat_id", &"") as StringName
+			var ttl: float = float(entry.get("ttl", 0.0)) - delta
+			if ttl > 0.0 and not _played_beats.has(bid):
+				entry["ttl"] = ttl
+				active_p3.append(entry)
+		_buffered_p3_queue = active_p3
+		if not _buffered_p3_queue.is_empty() and _can_play_p3_now():
+			var next_p3_entry: Dictionary = _buffered_p3_queue.pop_front()
+			var next_p3: StringName = next_p3_entry.get("beat_id", &"") as StringName
+			if next_p3 != &"" and not _played_beats.has(next_p3):
+				_dispatch_now(next_p3)
 
 
 func _try_dispatch_beat(beat_id: StringName) -> void:
 	if beat_id == &"" or not _beats.has(beat_id) or _played_beats.has(beat_id):
 		return
+	if _climax_silence_locked:
+		return
 
 	var prio := _get_beat_priority(beat_id)
 
+	# P1: Climax resolution — unconditionally flushes everything and plays immediately.
 	if prio == PRIORITY_P1:
-		_preempt_stale_for_p1(beat_id)
-		if _can_play_p1_now():
+		_pending_delayed.clear()
+		_deferred_priority_queue.clear()
+		_buffered_p3_queue.clear()
+		if _is_vo_playing:
+			_stop_active_vo(0.06, true)
+		_dispatch_now(beat_id)
+		return
+
+	# P2: Blackout retreat alarm — immediately flushes & preempts all P3 banter.
+	if prio == PRIORITY_P2:
+		preempt_for_priority(PRIORITY_P2, 0.06)
+		if not _is_vo_playing:
 			_dispatch_now(beat_id)
-		else:
-			_deferred_p1_queue.clear()
-			_deferred_p1_queue.append(beat_id)
+		elif not _deferred_priority_queue.has(beat_id):
+			_deferred_priority_queue.append(beat_id)
 		return
 
-	# P2 reactive banter: never interrupts active VO, respects silence window and MIN_VO_GAP.
+	# P3: Collection / ambient banter — never interrupts P1/P2 and never queues behind P1/P2.
 	if _dark_shift_muted:
 		return
-	if _elapsed_time < _sfx_silence_until:
+	if _is_vo_playing and _current_priority <= PRIORITY_P2:
 		return
-	if _is_vo_playing:
+	if not _deferred_priority_queue.is_empty():
 		return
-	if not _deferred_p1_queue.is_empty():
-		return
-	if (_elapsed_time - _last_vo_end_time) < MIN_VO_GAP:
-		return
-
-	_dispatch_now(beat_id)
+	if _can_play_p3_now():
+		_dispatch_now(beat_id)
+	else:
+		_buffer_p3_beat(beat_id)
 
 
-func _can_play_p1_now() -> bool:
-	if _dark_shift_muted:
+func _can_play_p3_now() -> bool:
+	if _climax_silence_locked or _dark_shift_muted:
 		return false
 	if _elapsed_time < _sfx_silence_until:
+		return false
+	if _is_vo_playing:
+		return false
+	if not _deferred_priority_queue.is_empty():
+		return false
+	if (_elapsed_time - _last_vo_end_time) < MIN_VO_GAP:
 		return false
 	return true
 
 
-func _preempt_stale_for_p1(incoming_beat_id: StringName) -> void:
-	_deferred_p1_queue.clear()
-	if not _pending_delayed.is_empty():
-		var kept: Array[Dictionary] = []
-		for entry in _pending_delayed:
-			if entry.get("beat_id", &"") == incoming_beat_id:
-				kept.append(entry)
-		_pending_delayed = kept
-	if _is_vo_playing and _current_beat_id != incoming_beat_id:
-		_stop_active_vo(0.0, true)
+func _buffer_p3_beat(beat_id: StringName) -> void:
+	for entry in _buffered_p3_queue:
+		if entry.get("beat_id", &"") == beat_id:
+			entry["ttl"] = maxf(float(entry.get("ttl", 0.0)), P3_SOFT_BUFFER_TTL)
+			return
+	# Cap P3 buffer at 1 line (keep latest) so fast scavenging never snowballs stale banter.
+	if _buffered_p3_queue.size() >= 1:
+		_buffered_p3_queue.clear()
+	_buffered_p3_queue.append({
+		"beat_id": beat_id,
+		"ttl": P3_SOFT_BUFFER_TTL,
+	})
 
 
 func _dispatch_now(beat_id: StringName) -> void:
@@ -284,12 +373,14 @@ func _dispatch_now(beat_id: StringName) -> void:
 
 	var data: Dictionary = _beats[beat_id]
 	var prio: int = _get_beat_priority(beat_id)
-	var presenter_prio: int = PRESENTER_PRIORITY_P1 if prio == PRIORITY_P1 else PRESENTER_PRIORITY_P2
+	var presenter_prio: int = PRESENTER_PRIORITY_P3
+	if prio == PRIORITY_P1:
+		presenter_prio = PRESENTER_PRIORITY_P1
+	elif prio == PRIORITY_P2:
+		presenter_prio = PRESENTER_PRIORITY_P2
+
 	var caption_zh: String = String(data.get("zh", data.get("en", "")))
 	var filename: String = String(data.get("filename", ""))
-
-	if _is_vo_playing and prio == PRIORITY_P1:
-		_stop_active_vo(0.0, true)
 
 	var stream: AudioStream = _load_vo_stream(beat_id, filename)
 	_played_beats[beat_id] = true
@@ -350,6 +441,13 @@ func _load_vo_stream(beat_id: StringName, filename: String) -> AudioStream:
 
 
 func _try_load_audio_file(res_path: String, is_ogg: bool) -> AudioStream:
+	var abs_path := ProjectSettings.globalize_path(res_path)
+	if is_ogg and FileAccess.file_exists(abs_path):
+		var ogg_direct := AudioStreamOggVorbis.load_from_file(abs_path)
+		if ogg_direct != null:
+			ogg_direct.loop = false
+			return ogg_direct
+
 	if ResourceLoader.exists(res_path):
 		var res := ResourceLoader.load(res_path)
 		if res is AudioStream:
@@ -357,16 +455,10 @@ func _try_load_audio_file(res_path: String, is_ogg: bool) -> AudioStream:
 				(res as AudioStreamOggVorbis).loop = false
 			return res as AudioStream
 
-	var abs_path := ProjectSettings.globalize_path(res_path)
 	if not FileAccess.file_exists(abs_path):
 		return null
 
-	if is_ogg:
-		var ogg := AudioStreamOggVorbis.load_from_file(abs_path)
-		if ogg != null:
-			ogg.loop = false
-			return ogg
-	else:
+	if not is_ogg:
 		var wav := AudioStreamWAV.load_from_file(abs_path)
 		if wav != null:
 			return wav
@@ -377,7 +469,7 @@ func _estimate_vo_duration(stream: AudioStream, caption_zh: String) -> float:
 	if stream != null:
 		var length_s := stream.get_length()
 		if length_s > 0.1:
-			return length_s + (1.2 if _presenter_signals_active else 0.15)
+			return length_s + (0.65 if _presenter_signals_active else 0.15)
 	return clampf(2.2 + float(caption_zh.length()) * 0.12, 2.8, 5.5)
 
 
@@ -388,6 +480,10 @@ func _stop_active_vo(fade_s: float = 0.0, clear_captions: bool = false) -> void:
 	_vo_fallback_timer = 0.0
 	_last_vo_end_time = _elapsed_time
 	if is_instance_valid(_dialogue_presenter):
+		if clear_captions:
+			var cap: Variant = _dialogue_presenter.get("captions")
+			if cap != null and is_instance_valid(cap) and cap.has_method("clear"):
+				cap.call("clear")
 		if clear_captions and fade_s <= 0.0 and _dialogue_presenter.has_method("clear"):
 			_dialogue_presenter.call("clear")
 		elif _dialogue_presenter.has_method("stop_vo"):
@@ -410,30 +506,33 @@ func _finish_vo_state() -> void:
 	_set_audio_ducking(false)
 
 
-func _cancel_pending_p2_beats() -> void:
+func _cancel_pending_p3_beats() -> void:
+	_buffered_p3_queue.clear()
 	if _pending_delayed.is_empty():
 		return
 	var kept: Array[Dictionary] = []
 	for entry in _pending_delayed:
 		var bid: StringName = entry.get("beat_id", &"") as StringName
-		if _get_beat_priority(bid) == PRIORITY_P1:
+		if _get_beat_priority(bid) < PRIORITY_P3:
 			kept.append(entry)
 	_pending_delayed = kept
 
 
 func _get_beat_priority(beat_id: StringName) -> int:
 	if not _beats.has(beat_id):
-		return PRIORITY_P2
-	var raw = (_beats[beat_id] as Dictionary).get("priority", PRIORITY_P2)
+		return PRIORITY_P3
+	var raw = (_beats[beat_id] as Dictionary).get("priority", PRIORITY_P3)
 	if raw is int:
-		return PRIORITY_P1 if raw <= PRIORITY_P1 else PRIORITY_P2
+		return clampi(raw, PRIORITY_P1, PRIORITY_P3)
 	if raw is float:
-		return PRIORITY_P1 if int(raw) <= PRIORITY_P1 else PRIORITY_P2
+		return clampi(int(raw), PRIORITY_P1, PRIORITY_P3)
 	if raw is String:
 		var up := (raw as String).strip_edges().to_upper()
 		if up == "P1" or up == "1":
 			return PRIORITY_P1
-	return PRIORITY_P2
+		if up == "P2" or up == "2":
+			return PRIORITY_P2
+	return PRIORITY_P3
 
 
 func _load_manifest() -> void:

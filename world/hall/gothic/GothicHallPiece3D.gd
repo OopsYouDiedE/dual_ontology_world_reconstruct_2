@@ -341,15 +341,20 @@ static func arch_curve(x: float, cz: float, half: float, spring: float, rise: fl
 ## Wall face pierced by an arch: front and back faces from the arch up to `top`, plus the
 ## soffit joining them along the arch. x0 / x1 = the two faces.
 static func pierced_face(st: SurfaceTool, curve: PackedVector3Array, top: float, x0: float, x1: float) -> void:
+	var x_min := minf(x0, x1)
+	var x_max := maxf(x0, x1)
 	for i in range(1, curve.size()):
 		var a := curve[i - 1]; var b := curve[i]
-		for x in [x0, x1]:
-			var p := Vector3(x, a.y, a.z); var q := Vector3(x, b.y, b.z)
-			var pt := Vector3(x, top, a.z); var qt := Vector3(x, top, b.z)
-			_add_quad(st, p, q, qt, pt); _add_quad(st, pt, qt, q, p)
-		var a0 := Vector3(x0, a.y, a.z); var b0 := Vector3(x0, b.y, b.z)
-		var a1 := Vector3(x1, a.y, a.z); var b1 := Vector3(x1, b.y, b.z)
-		_add_quad(st, a0, b0, b1, a1); _add_quad(st, a1, b1, b0, a0)
+		# -X face (outward normal -X)
+		var p0 := Vector3(x_min, a.y, a.z); var q0 := Vector3(x_min, b.y, b.z)
+		var pt0 := Vector3(x_min, top, a.z); var qt0 := Vector3(x_min, top, b.z)
+		_add_quad(st, p0, pt0, qt0, q0)
+		# +X face (outward normal +X)
+		var p1 := Vector3(x_max, a.y, a.z); var q1 := Vector3(x_max, b.y, b.z)
+		var pt1 := Vector3(x_max, top, a.z); var qt1 := Vector3(x_max, top, b.z)
+		_add_quad(st, p1, q1, qt1, pt1)
+		# Arch soffit (facing down/into the opening)
+		_add_quad(st, p0, q0, q1, p1)
 
 ## Ring in the local YZ plane at depth x (for roundels and foils).
 static func yz_ring(x: float, c: Vector2, r: float, steps := 24) -> PackedVector3Array:
@@ -401,22 +406,30 @@ static func holed_face(st: SurfaceTool, x: float, z0: float, z1: float, y0: floa
 			if ta < y1 or tb < y1:
 				_yz_quad(st, x, za, zb, minf(ta, y1), minf(tb, y1), y1, y1)
 
-## Double-sided quad in the YZ plane between z = za and zb, bottom ya0/yb0, top ya1/yb1.
+## Single-sided quad in the YZ plane between z = za and zb, bottom ya0/yb0, top ya1/yb1.
+## Faces -X when x < 0 and +X when x >= 0 to avoid back-to-back duplicate triangles and Z-fighting.
 static func _yz_quad(st: SurfaceTool, x: float, za: float, zb: float, ya0: float, yb0: float, ya1: float, yb1: float) -> void:
 	var a := Vector3(x, ya0, za); var b := Vector3(x, yb0, zb)
 	var c := Vector3(x, yb1, zb); var d := Vector3(x, ya1, za)
-	_add_quad(st, a, b, c, d); _add_quad(st, d, c, b, a)
+	if x < 0.0:
+		_add_quad(st, a, d, c, b)
+	else:
+		_add_quad(st, a, b, c, d)
 
 ## Reveal joining two outlines (same point count) at depths x0 and x1; `closed` also joins
-## the last point back to the first (the sill of an arch_outline). Double-sided.
+## the last point back to the first (the sill of an arch_outline). Single-sided facing into the opening.
 static func reveal(st: SurfaceTool, inner: PackedVector2Array, x0: float, outer: PackedVector2Array, x1: float, closed := true) -> void:
 	if closed:
 		inner = inner.duplicate(); inner.append(inner[0])
 		outer = outer.duplicate(); outer.append(outer[0])
+	var forward := x0 <= x1
 	for i in range(1, inner.size()):
 		var a := Vector3(x0, inner[i - 1].y, inner[i - 1].x); var b := Vector3(x0, inner[i].y, inner[i].x)
 		var c := Vector3(x1, outer[i].y, outer[i].x); var d := Vector3(x1, outer[i - 1].y, outer[i - 1].x)
-		_add_quad(st, a, b, c, d); _add_quad(st, d, c, b, a)
+		if forward:
+			_add_quad(st, a, b, c, d)
+		else:
+			_add_quad(st, d, c, b, a)
 
 ## Outline (z, y) of a pointed opening: up the left jamb, over the arch, down the right jamb.
 static func arch_outline(cz: float, half: float, sill: float, spring: float, rise: float, steps := 16) -> PackedVector2Array:

@@ -10,7 +10,7 @@ void vertex(){ elevation=VERTEX.y; }
 void fragment(){
  vec3 tex=texture(textile,UV).rgb;
  vec3 col=pigment.rgb;
- if(part==1 || part==2){col=mix(secondary.rgb,pigment.rgb,COLOR.r);col*=.80+.40*sqrt(dot(tex,vec3(.30,.59,.11)));}
+ if(part==1 || part==2){col=mix(secondary.rgb,pigment.rgb,COLOR.r);col*=.80+.40*sqrt(dot(tex,vec3(0.2126,0.7152,0.0722)));}
  if(part==2){col=mix(vec3(.112,.123,.132),col,COLOR.g);}
  if(part==6){float seam=abs(fract(UV.x*2.+.5)-.5);col*=mix(.77,1.,smoothstep(.002,.012,seam));}
  if(part==3){col=tex*pigment.rgb;}

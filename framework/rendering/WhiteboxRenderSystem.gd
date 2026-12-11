@@ -104,10 +104,11 @@ const _SKIP_SUBTREE_NAMES := ["ManifestDebugGizmos", "ExpeditionInk", "EssenceSh
 static var _material_cache: Dictionary = {}
 
 
-## Formal production level folder names under `levels/` (plus `app` root) that retain
-## full production art & characters. Every other scene (`test_*`, `sandbox*`, prototypes,
-## previews, shared stages) automatically uses the unified whitebox system.
-const FORMAL_LEVEL_FOLDERS := []
+## Level folders under `levels/` that always use the unified whitebox system.
+## Any formal chapter directory under `levels/` outside these whitebox/sandbox/shared/test
+## prefixes retains full production art & `AcademyStage` rendering.
+const WHITEBOX_LEVEL_FOLDERS := ["whitebox", "sandbox", "_shared"]
+const FORMAL_LEVEL_FOLDERS := ["chapter_1", "chapter_2", "chapter_3", "act_1", "act_2", "act_3", "expedition", "production"]
 
 
 static func _is_explicit_test_path(path: String) -> bool:
@@ -116,7 +117,11 @@ static func _is_explicit_test_path(path: String) -> bool:
 	if path.find("/test_") != -1:
 		return true
 	var parts := path.trim_prefix("res://").split("/")
-	return parts.size() >= 2 and parts[0] == "levels" and parts[1].begins_with("sandbox")
+	if parts.size() >= 2 and parts[0] == "levels":
+		var folder := parts[1]
+		if folder in WHITEBOX_LEVEL_FOLDERS or folder.begins_with("sandbox") or folder.begins_with("whitebox") or folder.begins_with("test_") or folder.begins_with("_"):
+			return true
+	return false
 
 
 static func _is_formal_path(path: String) -> bool:
@@ -127,7 +132,7 @@ static func _is_formal_path(path: String) -> bool:
 		return false
 	if parts[0] == "app":
 		return true
-	return parts.size() >= 2 and parts[0] == "levels" and parts[1] in FORMAL_LEVEL_FOLDERS
+	return parts.size() >= 2 and parts[0] == "levels"
 
 
 ## Returns true for all non-formal scenes (all `test_*` / `sandbox*` levels and any

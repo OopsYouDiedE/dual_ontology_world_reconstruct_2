@@ -4,6 +4,7 @@ extends RefCounted
 ## All specs share level in {-1, 0, 1, 2}, pure Chinese display names, <= 2 active mechanisms,
 ## and strictly exclude pocket watches and lanterns.
 
+@warning_ignore("shadowed_global_identifier")
 const RoomSpec := preload("res://world/structure/rogue/RoomSpec.gd")
 
 const LEVEL2_SPEC_IDS: Array[StringName] = [

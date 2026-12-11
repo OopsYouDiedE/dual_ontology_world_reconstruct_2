@@ -204,14 +204,30 @@ func _build() -> void:
 	add_child(essence_light)
 	_apply_drift()
 
+var _hall_metric_zones: Array[Node3D] = []
+
+func _get_hall_metric_zones() -> Array[Node3D]:
+	var valid: Array[Node3D] = []
+	for z in _hall_metric_zones:
+		if is_instance_valid(z) and z.is_inside_tree():
+			valid.append(z)
+	if not valid.is_empty():
+		_hall_metric_zones = valid
+		return _hall_metric_zones
+	var root := EnvSystem.scene_root_of(self)
+	if root != null:
+		for z in root.find_children("*", "Node3D", true, false):
+			if "anchor_tag" in z and str(z.get("anchor_tag")) == "hall":
+				valid.append(z as Node3D)
+	_hall_metric_zones = valid
+	return _hall_metric_zones
+
 ## The hall's anchor drift is a field zone (EnvMetricZone3D, anchor_tag "hall"): switch it.
 func set_drift_state(is_drifting: bool) -> void:
 	if not is_inside_tree():
 		return
-	var root := EnvSystem.scene_root_of(self)
-	for z in root.find_children("*", "Node3D", true, false):
-		if "anchor_tag" in z and str(z.get("anchor_tag")) == "hall":
-			z.enabled = is_drifting
+	for z in _get_hall_metric_zones():
+		z.enabled = is_drifting
 	var sys := EnvSystem.of(self)
 	if sys != null:
 		sys.refresh()

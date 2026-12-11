@@ -50,6 +50,15 @@ const MAX_CUTOFF := 3000.0
 const MIN_GAP_S := 0.07
 ## Fade at both ends of every line (s): no clicks when a line starts or is cut.
 const EDGE_FADE_S := 0.01
+## Maximum cached synthesized AudioStreamWAV entries (FIFO/LRU-bounded).
+const MAX_CACHE_ENTRIES := 64
+
+static var _wav_cache: Dictionary = {}
+static var _wav_cache_order: Array[String] = []
+
+static func clear_cache() -> void:
+	_wav_cache.clear()
+	_wav_cache_order.clear()
 
 ## One channel per voice (max polyphony 1): a new line from a speaker replaces their last one;
 ## different speakers may overlap. {voice id: AudioStreamPlayer}
@@ -106,6 +115,16 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 	var gap_samples := int(SAMPLE_RATE * float(profile.get("gap_ms", 42.0)) / 1000.0)
 	var cutoff_hz: float = minf(float(profile.get("cutoff", 1450.0)), MAX_CUTOFF)
 
+	var cache_key := "%.1f|%.1f|%.2f|%.2f|%d|%d|%.0f|%s" % [
+		f0_base, f0_span, tract_scale, breath_amt, syl_samples, gap_samples, cutoff_hz, text.strip_edges()
+	]
+	if _wav_cache.has(cache_key):
+		var cached := _wav_cache[cache_key] as AudioStreamWAV
+		if cached != null:
+			_wav_cache_order.erase(cache_key)
+			_wav_cache_order.append(cache_key)
+			return cached
+
 	var syllables: Array[Dictionary] = []
 	var chars := text.strip_edges()
 	var idx := 0
@@ -144,9 +163,10 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 	var lp_a := dt / (rc + dt)
 	var lp := 0.0
 
-	# Two parallel 2-pole formant resonator states (F1, F2)
+	# Three parallel 2-pole formant resonator states (F1, F2, F3)
 	var y1_1 := 0.0; var y1_2 := 0.0
 	var y2_1 := 0.0; var y2_2 := 0.0
+	var y3_1 := 0.0; var y3_2 := 0.0
 
 	var cursor := 0
 	var rng := RandomNumberGenerator.new()
@@ -156,8 +176,9 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 		var vowel: Array = VOWELS[int(s["v"])]
 		var f1: float = float(vowel[0]) * tract_scale
 		var f2: float = float(vowel[1]) * tract_scale
+		var f3: float = float(vowel[2]) * tract_scale
 
-		# Resonator coefficients for F1 (BW 95Hz) and F2 (BW 140Hz)
+		# Resonator coefficients for F1 (BW 95Hz), F2 (BW 140Hz), and F3 (BW 190Hz)
 		var r1 := exp(-PI * 95.0 * dt)
 		var c1 := 2.0 * r1 * cos(TAU * f1 * dt)
 		var g1 := 1.0 - r1 * r1
@@ -165,6 +186,10 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 		var r2 := exp(-PI * 140.0 * dt)
 		var c2 := 2.0 * r2 * cos(TAU * f2 * dt)
 		var g2 := (1.0 - r2 * r2) * 0.48
+
+		var r3 := exp(-PI * 190.0 * dt)
+		var c3 := 2.0 * r3 * cos(TAU * f3 * dt)
+		var g3 := (1.0 - r3 * r3) * 0.24
 
 		var tail_ch := int(s["tail"])
 		# Natural speech declination across sentence + punctuation contour (non-musical)
@@ -199,13 +224,15 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 			var air := rng.randf_range(-1.0, 1.0) * breath_amt * (1.8 if u < 0.16 else 0.65)
 			var exc := (glottal + air) * env
 
-			# Pass through vocal-tract formant resonators F1 + F2
+			# Pass through vocal-tract formant resonators F1 + F2 + F3
 			var o1 := g1 * exc + c1 * y1_1 - (r1 * r1) * y1_2
 			y1_2 = y1_1; y1_1 = o1
 			var o2 := g2 * exc + c2 * y2_1 - (r2 * r2) * y2_2
 			y2_2 = y2_1; y2_1 = o2
+			var o3 := g3 * exc + c3 * y3_1 - (r3 * r3) * y3_2
+			y3_2 = y3_1; y3_1 = o3
 
-			var vocal := (o1 * 0.72 + o2 * 0.38) * 0.44
+			var vocal := (o1 * 0.68 + o2 * 0.34 + o3 * 0.18) * 0.44
 			lp += lp_a * (vocal - lp)
 
 			var i16 := clampi(int(lp * 32767.0), -32768, 32767)
@@ -216,7 +243,7 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 
 		var rest := gap_samples + (gap_samples if tail_ch != 0 else 0)
 		for _r in rest:
-			y1_1 *= 0.92; y1_2 *= 0.92; y2_1 *= 0.92; y2_2 *= 0.92
+			y1_1 *= 0.92; y1_2 *= 0.92; y2_1 *= 0.92; y2_2 *= 0.92; y3_1 *= 0.92; y3_2 *= 0.92
 			lp *= 0.94
 			var i16 := clampi(int(lp * 32767.0), -32768, 32767)
 			var bi := cursor * 2
@@ -230,11 +257,17 @@ static func synthesize_mumble_wav(text: String, profile: Dictionary) -> AudioStr
 	wav.mix_rate = SAMPLE_RATE
 	wav.stereo = false
 	wav.data = pcm
+
+	_wav_cache[cache_key] = wav
+	_wav_cache_order.append(cache_key)
+	while _wav_cache_order.size() > MAX_CACHE_ENTRIES:
+		var evict_key: String = _wav_cache_order.pop_front()
+		_wav_cache.erase(evict_key)
 	return wav
 
 static func _fade_edges(pcm: PackedByteArray, fade: int) -> void:
-	var count := pcm.size() / 2
-	fade = mini(fade, count / 2)
+	var count := pcm.size() >> 1
+	fade = mini(fade, count >> 1)
 	for i in fade:
 		var k := float(i) / float(maxi(fade, 1))
 		for idx: int in [i, count - 1 - i]:

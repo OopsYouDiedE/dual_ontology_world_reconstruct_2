@@ -44,8 +44,13 @@ public sealed class TopologyLayout
 
 public static class TopologySolver
 {
+    public const int DefaultMaxNodes = 50000;
+
     /// <summary>Returns a layout with a start-to-goal path, or null if no such assignment exists.</summary>
-    public static TopologyLayout? Solve(TopologyProblem problem, ulong seed) => new Search(problem, seed).Solve();
+    public static TopologyLayout? Solve(TopologyProblem problem, ulong seed) => Solve(problem, seed, DefaultMaxNodes);
+
+    /// <summary>Returns a layout with a start-to-goal path within the given search node budget, or null.</summary>
+    public static TopologyLayout? Solve(TopologyProblem problem, ulong seed, int maxNodes) => new Search(problem, seed, maxNodes).Solve();
 
     private sealed record Edge(int A, int B, string PortA, string PortB, bool Required)
     {
@@ -60,17 +65,21 @@ public static class TopologySolver
     private sealed class Search
     {
         private readonly string[] _ids;
-        private readonly int _start, _goal, _minimumStartExits;
+        private readonly int _start, _goal, _minimumStartExits, _maxNodes;
         private readonly bool _requireAllRoomsReachable;
         private readonly List<RoomTemplate>[] _initial;
         private readonly Edge[] _edges;
         private readonly List<int>[] _incident;
+        private readonly Queue<int> _propQueue = new();
+        private readonly bool[] _propQueued;
         private ulong _state;
 
-        public Search(TopologyProblem problem, ulong seed)
+        public Search(TopologyProblem problem, ulong seed, int maxNodes)
         {
             ArgumentNullException.ThrowIfNull(problem);
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(maxNodes, 0);
             _state = seed;
+            _maxNodes = maxNodes;
             Require(problem.MinimumStartExits >= 0, "Minimum start exits cannot be negative.");
             _minimumStartExits = problem.MinimumStartExits;
             _requireAllRoomsReachable = problem.RequireAllRoomsReachable;
@@ -97,6 +106,7 @@ public static class TopologySolver
                 _incident[_edges[i].A].Add(i);
                 _incident[_edges[i].B].Add(i);
             }
+            _propQueued = new bool[_edges.Length];
             _initial = rooms.Select((room, i) =>
             {
                 var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -126,13 +136,16 @@ public static class TopologySolver
 
         public TopologyLayout? Solve()
         {
-            var pending = new Stack<IEnumerator<List<RoomTemplate>[]>>();
+            var pending = new Stack<IEnumerator<(List<RoomTemplate>[] Domains, int NarrowedRoom)>>();
             var state = _initial;
+            int narrowedRoom = -1;
+            int visitedNodes = 0;
             try
             {
                 while (true)
                 {
-                    if (Propagate(state) && CanMeetConnectivity(state))
+                    if (++visitedNodes > _maxNodes) return null;
+                    if (Propagate(state, narrowedRoom) && CanMeetConnectivity(state))
                     {
                         int room = -1;
                         for (int i = 0; i < state.Length; ++i)
@@ -144,7 +157,7 @@ public static class TopologySolver
                     }
                     while (pending.Count > 0 && !pending.Peek().MoveNext()) pending.Pop().Dispose();
                     if (pending.Count == 0) return null;
-                    state = pending.Peek().Current;
+                    (state, narrowedRoom) = pending.Peek().Current;
                 }
             }
             finally
@@ -153,28 +166,85 @@ public static class TopologySolver
             }
         }
 
-        private bool Propagate(List<RoomTemplate>[] domains)
+        private bool Propagate(List<RoomTemplate>[] domains, int narrowedRoom)
         {
-            if (domains.Any(d => d.Count == 0)) return false;
-            var queue = new Queue<int>(Enumerable.Range(0, _edges.Length));
-            var queued = Enumerable.Repeat(true, _edges.Length).ToArray();
-            while (queue.TryDequeue(out int i))
+            for (int d = 0; d < domains.Length; ++d)
+                if (domains[d].Count == 0) return false;
+            _propQueue.Clear();
+            Array.Clear(_propQueued);
+            if (narrowedRoom < 0)
             {
-                queued[i] = false;
-                var e = _edges[i];
-                int removedA = domains[e.A].RemoveAll(a => !domains[e.B].Any(b => e.Supports(a, b)));
-                int removedB = domains[e.B].RemoveAll(b => !domains[e.A].Any(a => e.Supports(a, b)));
-                if (domains[e.A].Count == 0 || domains[e.B].Count == 0) return false;
-                if (removedA > 0) EnqueueNeighbors(e.A);
-                if (removedB > 0) EnqueueNeighbors(e.B);
-
-                void EnqueueNeighbors(int room)
+                for (int e = 0; e < _edges.Length; ++e)
                 {
-                    foreach (int j in _incident[room])
-                        if (!queued[j] && j != i) { queued[j] = true; queue.Enqueue(j); }
+                    _propQueued[e] = true;
+                    _propQueue.Enqueue(e);
                 }
             }
+            else
+            {
+                var incident = _incident[narrowedRoom];
+                for (int k = 0; k < incident.Count; ++k)
+                {
+                    int edgeIndex = incident[k];
+                    if (!_propQueued[edgeIndex])
+                    {
+                        _propQueued[edgeIndex] = true;
+                        _propQueue.Enqueue(edgeIndex);
+                    }
+                }
+            }
+            while (_propQueue.TryDequeue(out int i))
+            {
+                _propQueued[i] = false;
+                var e = _edges[i];
+                var domA = domains[e.A];
+                var domB = domains[e.B];
+                int removedA = PruneUnsupported(domA, domB, e, swap: false);
+                if (domA.Count == 0) return false;
+                int removedB = PruneUnsupported(domB, domA, e, swap: true);
+                if (domB.Count == 0) return false;
+                if (removedA > 0) EnqueueNeighbors(e.A, i);
+                if (removedB > 0) EnqueueNeighbors(e.B, i);
+            }
             return true;
+        }
+
+        private void EnqueueNeighbors(int room, int excludeEdge)
+        {
+            var incident = _incident[room];
+            for (int k = 0; k < incident.Count; ++k)
+            {
+                int j = incident[k];
+                if (!_propQueued[j] && j != excludeEdge)
+                {
+                    _propQueued[j] = true;
+                    _propQueue.Enqueue(j);
+                }
+            }
+        }
+
+        private static int PruneUnsupported(List<RoomTemplate> target, List<RoomTemplate> other, Edge edge, bool swap)
+        {
+            int write = 0;
+            for (int r = 0; r < target.Count; ++r)
+            {
+                var candidate = target[r];
+                bool supported = false;
+                for (int o = 0; o < other.Count; ++o)
+                {
+                    if (swap ? edge.Supports(other[o], candidate) : edge.Supports(candidate, other[o]))
+                    {
+                        supported = true;
+                        break;
+                    }
+                }
+                if (supported)
+                    target[write++] = candidate;
+            }
+            int removed = target.Count - write;
+            if (removed > 0)
+                target.RemoveRange(write, removed);
+            return removed;
         }
 
         private bool CanMeetConnectivity(List<RoomTemplate>[] domains)
@@ -206,7 +276,7 @@ public static class TopologySolver
             return _requireAllRoomsReachable && reached == _ids.Length;
         }
 
-        private IEnumerable<List<RoomTemplate>[]> Branches(List<RoomTemplate>[] domains, int room)
+        private IEnumerable<(List<RoomTemplate>[] Domains, int NarrowedRoom)> Branches(List<RoomTemplate>[] domains, int room)
         {
             var remaining = new List<RoomTemplate>(domains[room]);
             ulong total = (ulong)remaining.Sum(c => (long)c.Weight);
@@ -220,7 +290,7 @@ public static class TopologySolver
                 remaining.RemoveAt(i);
                 var branch = domains.Select(d => new List<RoomTemplate>(d)).ToArray();
                 branch[room] = [selected];
-                yield return branch;
+                yield return (branch, room);
             }
         }
 

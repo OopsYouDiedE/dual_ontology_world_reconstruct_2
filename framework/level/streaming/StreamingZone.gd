@@ -32,7 +32,12 @@ func refresh_bodies() -> void:
 func _collect(n: Node) -> void:
 	if n is CollisionObject3D:
 		var co := n as CollisionObject3D
-		if not co.has_meta("zone_layer"):
+		if co is Area3D:
+			var area := co as Area3D
+			if not area.has_meta("zone_monitoring"):
+				area.set_meta("zone_monitoring", area.monitoring)
+				area.set_meta("zone_monitorable", area.monitorable)
+		elif not co.has_meta("zone_layer"):
 			co.set_meta("zone_layer", co.collision_layer)
 			co.set_meta("zone_mask", co.collision_mask)
 		_bodies.append(co)
@@ -54,7 +59,11 @@ func set_active(on: bool) -> void:
 	for b in _bodies:
 		if not is_instance_valid(b):
 			continue
-		if on:
+		if b is Area3D:
+			var area := b as Area3D
+			area.monitoring = bool(area.get_meta("zone_monitoring", true)) if on else false
+			area.monitorable = bool(area.get_meta("zone_monitorable", true)) if on else false
+		elif on:
 			b.collision_layer = int(b.get_meta("zone_layer", 1))
 			b.collision_mask = int(b.get_meta("zone_mask", 1))
 		else:

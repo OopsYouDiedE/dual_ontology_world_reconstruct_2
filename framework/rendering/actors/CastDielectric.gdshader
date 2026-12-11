@@ -51,6 +51,6 @@ void light() {
 		float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		float rim = pow(1.0 - ndv, rim_power) * smoothstep(-0.25, 0.35, ndl);
 		// Written to SPECULAR_LIGHT so dark coat albedo does not absorb warm lantern rim light.
-		SPECULAR_LIGHT += rim * rim_strength * ATTENUATION * LIGHT_COLOR;
+		SPECULAR_LIGHT += rim * rim_strength * ATTENUATION * LIGHT_COLOR / PI;
 	}
 }

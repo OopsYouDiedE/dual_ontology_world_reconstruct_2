@@ -50,6 +50,8 @@ var _last_groups: Array[Dictionary] = []
 var _node_by_group_id: Dictionary = {}
 ## Last view handed to the presenter; teammates read it for their pointed orders.
 var _view: Dictionary = {}
+var _occlusion_cache: Dictionary = {}
+var _pending_occlusion_checks: Array[Dictionary] = []
 
 func register_provider(provider_name: String, provider: Callable) -> void:
 	if not _providers.has(provider_name):
@@ -92,21 +94,53 @@ func _process(_dt: float) -> void:
 	if auto_refresh:
 		refresh()
 
+func _physics_process(_dt: float) -> void:
+	_refresh_occlusion_cache_physics()
+
+func _refresh_occlusion_cache_physics() -> void:
+	if _pending_occlusion_checks.is_empty():
+		return
+	var cam: Camera3D = _view.get("camera", null) as Camera3D
+	if not is_instance_valid(cam) or not cam.is_inside_tree() or cam.get_world_3d() == null:
+		return
+	var space := cam.get_world_3d().direct_space_state
+	var player_pos: Vector3 = _view.get("player_pos", Vector3.ZERO)
+	var eye_pos := player_pos + PLAYER_EYE_OFFSET
+	var player_exclude := _collect_player_rids()
+	var exclude_by_gid: Dictionary = {}
+	var next_cache: Dictionary = {}
+	for entry in _pending_occlusion_checks:
+		var key: String = str(entry.get("key", ""))
+		var gid: String = str(entry.get("gid", ""))
+		var wpos: Vector3 = entry.get("world_pos", Vector3.ZERO)
+		var exclude: Array[RID]
+		if exclude_by_gid.has(gid):
+			exclude = exclude_by_gid[gid]
+		else:
+			exclude = []
+			exclude.append_array(player_exclude)
+			var target_node: Node = _node_by_group_id.get(gid, null) as Node
+			if is_instance_valid(target_node):
+				_collect_target_rids(target_node, exclude)
+			exclude_by_gid[gid] = exclude
+		next_cache[key] = _is_point_occluded(space, eye_pos, wpos, exclude)
+	_occlusion_cache = next_cache
+
 ## Collect descriptors from every source and hand them to the presenter.
 func refresh() -> void:
 	if presenter == null:
 		return
-	var view: Dictionary = view_provider.call() if view_provider.is_valid() else {}
-	if not bool(view.get("can_show", false)) or not is_instance_valid(view.get("camera", null)):
+	var view_data: Dictionary = view_provider.call() if view_provider.is_valid() else {}
+	if not bool(view_data.get("can_show", false)) or not is_instance_valid(view_data.get("camera", null)):
 		_last_groups = []
 		presenter.sync_groups(null, Rect2(), Vector2.ONE, Vector3.ZERO, _last_groups, false)
 		return
-	_view = view
+	_view = view_data
 	var groups := collect()
-	var filtered := _filter_groups_for_view(groups, view)
+	var filtered := _filter_groups_for_view(groups, view_data)
 	_last_groups = filtered
-	presenter.sync_groups(view.camera, view.get("rect", Rect2()), view.get("vp_size", Vector2.ONE),
-		view.get("player_pos", Vector3.ZERO), filtered, true)
+	presenter.sync_groups(view_data.camera, view_data.get("rect", Rect2()), view_data.get("vp_size", Vector2.ONE),
+		view_data.get("player_pos", Vector3.ZERO), filtered, true)
 
 func hide_all() -> void:
 	_last_groups = []
@@ -144,13 +178,16 @@ func collect() -> Array[Dictionary]:
 	_last_groups = groups
 	return groups
 
-func _filter_groups_for_view(groups: Array[Dictionary], view: Dictionary) -> Array[Dictionary]:
+func _filter_groups_for_view(groups: Array[Dictionary], view_data: Dictionary) -> Array[Dictionary]:
+	_pending_occlusion_checks.clear()
 	if groups.is_empty():
+		_occlusion_cache.clear()
 		return groups
-	var player_pos: Vector3 = view.get("player_pos", Vector3.ZERO)
-	var cam: Camera3D = view.get("camera", null) as Camera3D
+	var player_pos: Vector3 = view_data.get("player_pos", Vector3.ZERO)
+	var cam: Camera3D = view_data.get("camera", null) as Camera3D
+	var in_physics := Engine.is_in_physics_frame()
 	var space: PhysicsDirectSpaceState3D = null
-	if is_instance_valid(cam) and cam.is_inside_tree() and cam.get_world_3d() != null:
+	if in_physics and is_instance_valid(cam) and cam.is_inside_tree() and cam.get_world_3d() != null:
 		space = cam.get_world_3d().direct_space_state
 	var eye_pos := player_pos + PLAYER_EYE_OFFSET
 	var player_exclude: Array[RID] = []
@@ -177,19 +214,32 @@ func _filter_groups_for_view(groups: Array[Dictionary], view: Dictionary) -> Arr
 			var h_max_dy := float(hd.get("max_vertical_delta", FORCE_MAX_VERTICAL_DELTA if h_forced else group_max_dy))
 			if absf(wpos.y - player_pos.y) > h_max_dy:
 				continue
-			if not h_forced and space != null:
+			if not h_forced:
 				var d_pot := float(hd.get("dist_potential", g.get("dist_potential", 9.5)))
 				var flat_d := Vector2(player_pos.x - wpos.x, player_pos.z - wpos.z).length()
 				if flat_d <= d_pot + 0.5:
-					if not exclude_ready:
-						exclude = []
-						exclude.append_array(player_exclude)
-						var target_node: Node = _node_by_group_id.get(gid, null) as Node
-						if is_instance_valid(target_node):
-							_collect_target_rids(target_node, exclude)
-						exclude_ready = true
-					if _is_point_occluded(space, eye_pos, wpos, exclude):
-						continue
+					var hid := str(hd.get("id", ""))
+					var occ_key := "%s::%s" % [gid, hid]
+					if space != null:
+						if not exclude_ready:
+							exclude = []
+							exclude.append_array(player_exclude)
+							var target_node: Node = _node_by_group_id.get(gid, null) as Node
+							if is_instance_valid(target_node):
+								_collect_target_rids(target_node, exclude)
+							exclude_ready = true
+						var occ := _is_point_occluded(space, eye_pos, wpos, exclude)
+						_occlusion_cache[occ_key] = occ
+						if occ:
+							continue
+					else:
+						_pending_occlusion_checks.append({
+							"key": occ_key,
+							"gid": gid,
+							"world_pos": wpos,
+						})
+						if bool(_occlusion_cache.get(occ_key, false)):
+							continue
 			kept_hotspots.append(hd)
 		if kept_hotspots.is_empty():
 			continue

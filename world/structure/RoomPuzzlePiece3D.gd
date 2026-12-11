@@ -49,7 +49,7 @@ var switches: Dictionary = {}
 static func rotate_cell(c: Vector2i, rot_deg: int) -> Vector2i:
 	## Clockwise 90-deg rotation in XZ grid (+X = East, +Z = South).
 	## Matches Godot Node3D rotation.y = -deg_to_rad(rot_deg).
-	var steps := (posmod(rot_deg, 360) / 90) % 4
+	var steps := deg_to_rot_steps(rot_deg)
 	var x := c.x
 	var z := c.y
 	match steps:
@@ -64,12 +64,12 @@ static func rotate_cell(c: Vector2i, rot_deg: int) -> Vector2i:
 
 
 static func rotate_dir(d: String, rot_deg: int) -> String:
-	var steps := (posmod(rot_deg, 360) / 90) % 4
+	var steps := deg_to_rot_steps(rot_deg)
 	return DIRS[(DIRS.find(d) + steps) % 4]
 
 
 static func deg_to_rot_steps(rot_deg: int) -> int:
-	return (posmod(rot_deg, 360) / 90) % 4
+	return int(floor(float(posmod(rot_deg, 360)) / 90.0)) % 4
 
 
 func get_footprint_cells() -> Array[Vector2i]:

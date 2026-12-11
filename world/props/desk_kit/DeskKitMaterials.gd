@@ -40,6 +40,8 @@ const TABLE := {
 }
 
 static var _cache := {}
+static var _chimney_shader: Shader = null
+static var _pen_font: Font = null
 
 static func toon(key: String, unique := true) -> ShaderMaterial:
 	if not unique and _cache.has(key):
@@ -64,8 +66,9 @@ static func toon(key: String, unique := true) -> ShaderMaterial:
 
 ## Warm blown glass of the lantern chimney: Fresnel radial amber rim, clear center for the flame.
 static func chimney_glass() -> ShaderMaterial:
-	var sh := Shader.new()
-	sh.code = """shader_type spatial;
+	if _chimney_shader == null:
+		_chimney_shader = Shader.new()
+		_chimney_shader.code = """shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, unshaded;
 uniform vec4 tint : source_color = vec4(1.0, 0.72, 0.34, 1.0);
 uniform float glow_energy = 0.55;
@@ -79,7 +82,7 @@ void fragment() {
 }
 """
 	var m := ShaderMaterial.new()
-	m.shader = sh
+	m.shader = _chimney_shader
 	return m
 
 ## Watch crystal: almost invisible, only a thin glint (sits 1.5 mm above the dial).
@@ -105,8 +108,10 @@ static func flame(color: Color, energy: float) -> StandardMaterial3D:
 
 ## Serif "pen" face for writing on paper (falls back to the UI face for CJK).
 static func pen_font() -> Font:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "STKaiti", "Kaiti SC", "Georgia", "Times New Roman", "Noto Serif CJK SC", "SimSun", "DejaVu Serif"])
-	font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	font.multichannel_signed_distance_field = false
-	return font
+	if _pen_font == null:
+		var font := SystemFont.new()
+		font.font_names = PackedStringArray(["KaiTi", "STKaiti", "Kaiti SC", "Georgia", "Times New Roman", "Noto Serif CJK SC", "SimSun", "DejaVu Serif"])
+		font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		font.multichannel_signed_distance_field = false
+		_pen_font = font
+	return _pen_font

@@ -19,12 +19,15 @@ func _initialize() -> void:
 
 static func _bake(body: Node3D, output_path: String) -> bool:
 	var sk_list := body.find_children("*", "Skeleton3D", true, false)
-	var mi_list := body.find_children("detective_body", "MeshInstance3D", true, false)
-	if sk_list.is_empty() or mi_list.is_empty():
+	var src_mi: MeshInstance3D = null
+	for cand in body.find_children("*", "MeshInstance3D", true, false):
+		if cand.name.to_lower() == "detective_body":
+			src_mi = cand as MeshInstance3D
+			break
+	if sk_list.is_empty() or src_mi == null:
 		body.free()
 		return false
 	var sk := sk_list[0] as Skeleton3D
-	var src_mi := mi_list[0] as MeshInstance3D
 	var src_mesh := src_mi.mesh
 	if src_mesh == null or src_mesh.get_surface_count() == 0:
 		body.free()
@@ -103,7 +106,10 @@ static func _bake(body: Node3D, output_path: String) -> bool:
 						continue
 					var skin: Transform3D = posed[bones[v * bpv + j]]
 					skinned_v += (skin * verts[v]) * weight
-					skinned_n += skin.basis * norms[v] * weight
+					var n_t := skin.basis.inverse().transposed() * norms[v]
+					if n_t.length_squared() > 1e-12:
+						n_t = n_t.normalized()
+					skinned_n += n_t * weight
 				vs = dst_basis * inv_src * (skinned_v - wrist)
 				var ns := (dst_basis * inv_src * skinned_n).normalized()
 				var pos := paper_frame * vs

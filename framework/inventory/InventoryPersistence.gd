@@ -78,7 +78,9 @@ static func write_save(path: String, payload_dict: Dictionary) -> Error:
 	var abs_path := ProjectSettings.globalize_path(path) if path.begins_with("user://") or path.begins_with("res://") else path
 	var parent_dir := abs_path.get_base_dir()
 	if not parent_dir.is_empty():
-		DirAccess.make_dir_recursive_absolute(parent_dir)
+		var dir_err := DirAccess.make_dir_recursive_absolute(parent_dir)
+		if dir_err != OK and dir_err != ERR_ALREADY_EXISTS:
+			return dir_err
 
 	var payload := JSON.stringify(payload_dict, "\t", true)
 	var header := JSON.stringify({
@@ -92,15 +94,37 @@ static func write_save(path: String, payload_dict: Dictionary) -> Error:
 		return FileAccess.get_open_error()
 	file.store_string(header + "\n" + payload)
 	file.flush()
+	var write_err := file.get_error()
 	file.close()
+	if write_err != OK:
+		if FileAccess.file_exists(tmp_path):
+			DirAccess.remove_absolute(tmp_path)
+		return write_err
 
+	var bak_path := abs_path + ".bak"
+	var rotated_to_bak := false
 	if FileAccess.file_exists(abs_path):
-		var bak_path := abs_path + ".bak"
-		if FileAccess.file_exists(bak_path):
-			DirAccess.remove_absolute(bak_path)
-		DirAccess.rename_absolute(abs_path, bak_path)
+		var primary_valid := str(_try_read(abs_path).get("status", "")) == "ok"
+		if primary_valid or not FileAccess.file_exists(bak_path):
+			if FileAccess.file_exists(bak_path):
+				var rm_bak_err := DirAccess.remove_absolute(bak_path)
+				if rm_bak_err != OK:
+					return rm_bak_err
+			var bak_err := DirAccess.rename_absolute(abs_path, bak_path)
+			if bak_err != OK:
+				return bak_err
+			rotated_to_bak = true
+		else:
+			var rm_cur_err := DirAccess.remove_absolute(abs_path)
+			if rm_cur_err != OK:
+				return rm_cur_err
 
-	return DirAccess.rename_absolute(tmp_path, abs_path)
+	var commit_err := DirAccess.rename_absolute(tmp_path, abs_path)
+	if commit_err != OK:
+		if rotated_to_bak and not FileAccess.file_exists(abs_path) and FileAccess.file_exists(bak_path):
+			DirAccess.rename_absolute(bak_path, abs_path)
+		return commit_err
+	return OK
 
 
 static func load_save(path: String) -> Dictionary:
@@ -109,7 +133,7 @@ static func load_save(path: String) -> Dictionary:
 	var status := str(primary.get("status", ""))
 	if status == "ok" or status == "too_new":
 		return primary
-	for fallback in [abs_path + ".tmp", abs_path + ".bak"]:
+	for fallback in [abs_path + ".bak", abs_path + ".tmp"]:
 		var candidate := _try_read(fallback)
 		if str(candidate.get("status", "")) == "ok":
 			return candidate

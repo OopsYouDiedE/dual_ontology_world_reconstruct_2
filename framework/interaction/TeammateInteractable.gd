@@ -38,6 +38,8 @@ var view_context: Dictionary = {}
 var _summoned_until := 0.0
 var _point_order := ""
 var _point_until := 0.0
+var _cached_aim_point: Variant = null
+var _has_cached_aim_point := false
 
 func _init() -> void:
 	verb_zh = "交谈"
@@ -116,14 +118,15 @@ func describe(flags: Dictionary, on_activate: Callable = Callable()) -> Dictiona
 		hotspots.append(h)
 	if hotspots.is_empty():
 		return {}
+	var is_pointing := pointing()
 	return Schema.group(gid, display_title(), anchor_world(), hotspots, {
 		"dist_selected": dist_selected,
 		"dist_activatable": dist_activatable,
 		"dist_potential": dist_potential,
 		"aim_half_angle": aim_half_angle,
-		"force_selected": urgent or summoned(),
+		"force_selected": (urgent or summoned()) and not is_pointing,
 		# Beats an object's force-selection: a called / urgent teammate wins the tie.
-		"force_priority": 2 if urgent else (1 if summoned() else 0),
+		"force_priority": 0 if is_pointing else (2 if urgent else (1 if summoned() else 0)),
 		"teammate": true,
 	})
 
@@ -139,6 +142,8 @@ func describe_pointing(on_activate: Callable = Callable()) -> Dictionary:
 		var oid := _point_order
 		_point_order = ""
 		_pointing = null
+		_has_cached_aim_point = false
+		_cached_aim_point = null
 		var p := provider()
 		if p != null and p.has_method("on_teammate_order"):
 			p.on_teammate_order(oid, {"point": at})
@@ -146,16 +151,18 @@ func describe_pointing(on_activate: Callable = Callable()) -> Dictionary:
 		if on_activate.is_valid():
 			on_activate.call(self, gid, "teammate:" + oid, "")
 	return Schema.single(gid, R18n.pick("目标位置", "Target"), at, R18n.pick("让%s去这里" % display_title(), "Send %s here" % display_title()), cb,
-		{"force_selected": true, "teammate": true})
+		{"force_selected": true, "force_priority": 3, "teammate": true})
 
 func _order_callable(hid: String, o: Dictionary, on_activate: Callable) -> Callable:
 	var oid := str(o.get("id", ""))
 	var needs_point := bool(o.get("needs_point", false))
 	return func() -> void:
 		if needs_point:
+			_summoned_until = 0.0
 			_point_order = oid
 			_point_until = _now() + POINT_SECONDS
 			_pointing = self
+			_has_cached_aim_point = false
 			return
 		var p := provider()
 		if p != null and p.has_method("on_teammate_order"):
@@ -164,20 +171,80 @@ func _order_callable(hid: String, o: Dictionary, on_activate: Callable) -> Calla
 		if on_activate.is_valid():
 			on_activate.call(self, hid, "teammate:" + oid, "")
 
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	if pointing():
+		_cached_aim_point = _compute_aim_point_physics()
+		_has_cached_aim_point = true
+	else:
+		_has_cached_aim_point = false
+		_cached_aim_point = null
+
 ## Floor point under the view centre (the place a pointed order goes to).
+## Physics raycasts run exclusively in _physics_process(); _process() callers read the cached hit.
 func aim_point():
+	if Engine.is_in_physics_frame():
+		_cached_aim_point = _compute_aim_point_physics()
+		_has_cached_aim_point = true
+		return _cached_aim_point
+	if _has_cached_aim_point:
+		return _cached_aim_point
+	return _fallback_floor_aim_point()
+
+func _compute_aim_point_physics():
+	var cam = view_context.get("camera", null)
+	if cam == null or not is_instance_valid(cam) or not cam.is_inside_tree():
+		return null
+	var world: World3D = cam.get_world_3d()
+	if world == null:
+		return _fallback_floor_aim_point()
+	var from: Vector3 = cam.global_position
+	var dir: Vector3 = -cam.global_basis.z
+	var space: PhysicsDirectSpaceState3D = world.direct_space_state
+	var exclude := _collect_aim_exclude_rids()
+	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 30.0, 0xFFFFFFFF, exclude)
+	q.collide_with_areas = false
+	q.collide_with_bodies = true
+	q.hit_from_inside = false
+	var hit: Dictionary = space.intersect_ray(q)
+	if not hit.is_empty():
+		return hit.position
+	return _fallback_floor_aim_point()
+
+func _fallback_floor_aim_point():
 	var cam = view_context.get("camera", null)
 	if cam == null or not is_instance_valid(cam) or not cam.is_inside_tree():
 		return null
 	var from: Vector3 = cam.global_position
 	var dir: Vector3 = -cam.global_basis.z
-	var space: PhysicsDirectSpaceState3D = cam.get_world_3d().direct_space_state
-	var q := PhysicsRayQueryParameters3D.create(from, from + dir * 30.0)
-	var hit: Dictionary = space.intersect_ray(q)
-	if not hit.is_empty():
-		return hit.position
 	var floor_y := float(view_context.get("player_pos", Vector3.ZERO).y)
 	if absf(dir.y) < 0.01:
 		return null
 	var t := (floor_y - from.y) / dir.y
-	return from + dir * t if t > 0.0 and t < 30.0 else null
+	if t > 0.0 and t < 30.0:
+		return from + dir * t
+	return null
+
+func _collect_aim_exclude_rids() -> Array[RID]:
+	var rids: Array[RID] = []
+	_append_collision_rids(self, rids)
+	var p := provider()
+	if p != null and is_instance_valid(p):
+		_append_collision_rids(p, rids)
+	if is_inside_tree():
+		for n in get_tree().get_nodes_in_group(&"player"):
+			if is_instance_valid(n):
+				_append_collision_rids(n, rids)
+	return rids
+
+func _append_collision_rids(root: Node, out: Array[RID]) -> void:
+	if root is CollisionObject3D:
+		var rid := (root as CollisionObject3D).get_rid()
+		if not out.has(rid):
+			out.append(rid)
+	for c in root.get_children():
+		if c is CollisionObject3D:
+			var crid := (c as CollisionObject3D).get_rid()
+			if not out.has(crid):
+				out.append(crid)

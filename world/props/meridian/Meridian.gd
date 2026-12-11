@@ -6,24 +6,36 @@ const SURFACE_BUDGET := 22
 const ESCAPE_TEETH := 15
 const ASSETS := "res://world/props/meridian/meshes/"
 const REST := Vector3(-.13, 0, 0)
+const HairspringScript := preload("res://world/props/meridian/Hairspring.gd")
 var angles := REST
 var running := true
 var elapsed := 0.0
-var hour := Node3D.new()
-var minute := Node3D.new()
+var hour: Node3D = null
+var minute: Node3D = null
 var beat := 0.0
-var transfer := Node3D.new()
-var planet := Node3D.new()
-var escape := Node3D.new()
-var lever := Node3D.new()
-var spring := preload("res://world/props/meridian/Hairspring.gd").new()
-var oscillator := Node3D.new()
-var yaw := Node3D.new()
-var pitch := Node3D.new()
-var roll := Node3D.new()
+var transfer: Node3D = null
+var planet: Node3D = null
+var escape: Node3D = null
+var lever: Node3D = null
+var spring: Node3D = null
+var oscillator: Node3D = null
+var yaw: Node3D = null
+var pitch: Node3D = null
+var roll: Node3D = null
 var _mesh_stats := {"triangles":0, "surfaces":0, "moving_triangles":0}
 
 func _ready() -> void:
+	hour = Node3D.new()
+	minute = Node3D.new()
+	transfer = Node3D.new()
+	planet = Node3D.new()
+	escape = Node3D.new()
+	lever = Node3D.new()
+	spring = HairspringScript.new()
+	oscillator = Node3D.new()
+	yaw = Node3D.new()
+	pitch = Node3D.new()
+	roll = Node3D.new()
 	rotation_degrees.x = -72.0
 	_piece("Case", self)
 	add_child(hour)
@@ -103,6 +115,8 @@ func _process(delta: float) -> void:
 		_apply_pose()
 
 func _apply_pose() -> void:
+	if hour == null or minute == null or yaw == null or pitch == null or roll == null or spring == null:
+		return
 	# Sample one clock. Drop occurs around each balance centre crossing; both banks
 	# hold the train still for the rest of the swing (including on skipped frames).
 	var beats := elapsed * 6.0

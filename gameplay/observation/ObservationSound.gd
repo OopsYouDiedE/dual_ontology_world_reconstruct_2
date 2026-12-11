@@ -161,7 +161,7 @@ static func _gen_wind() -> PackedFloat32Array:
 		var gust := 0.55 + 0.30 * sin(TAU * 0.25 * t) + 0.15 * sin(TAU * 0.75 * t + 1.3)
 		out[i] = (low * 2.6 + (mid - low) * 0.35) * gust * 0.5
 	# Cross-fade the seam.
-	var fade := RATE / 4
+	var fade := RATE >> 2
 	for i in fade:
 		var k := float(i) / fade
 		out[i] = out[i] * k + out[n - fade + i] * (1.0 - k)

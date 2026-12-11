@@ -357,11 +357,19 @@ func place_or_swap_at(item: Dictionary, pos: Vector2i, rotated: bool = false, fo
 		var target_uid := overlaps[0]
 		if is_locked(target_uid):
 			return {"ok": false, "reason": "target_locked"}
+		var target_p := get_placement(target_uid)
 		var displaced := remove_item_by_uid(target_uid)
 		var new_uid := place_at(item, pos, rotated, forced_uid)
 		if new_uid.is_empty():
+			if not displaced.is_empty() and not target_p.is_empty():
+				var restored := place_at(displaced, target_p["pos"] as Vector2i, bool(target_p.get("rotated", false)), target_uid)
+				if not restored.is_empty():
+					if bool(target_p.get("pinned", false)):
+						set_pinned(restored, true)
+					if bool(target_p.get("locked", false)):
+						set_locked(restored, true)
 			return {"ok": false, "reason": "place_failed"}
-		return {"ok": true, "uid": new_uid, "swapped_item": displaced, "swapped_uid": target_uid}
+		return {"ok": true, "uid": new_uid, "swapped_item": displaced, "swapped_uid": target_uid, "swapped_placement": target_p}
 	return {"ok": false, "reason": "multi_overlap"}
 
 

@@ -144,6 +144,16 @@ func set_enabled(feature: String, on: bool) -> void:
 				if not on:
 					correctives.clear_weights()
 
+## Reset cached spring inertia and simulation state (call on spawn, respawn, or teleport).
+func reset_springs() -> void:
+	_have_pos = false
+	_last_pos = owner.global_position if (owner != null and owner.is_inside_tree()) else Vector3.ZERO
+	_last_vel = Vector3.ZERO
+	_accel = Vector3.ZERO
+	if springs != null:
+		springs.external_force = Vector3.ZERO
+		springs.reset()
+
 ## Per-frame inputs from CharacterAnimator (locomotion speed + body motion for spring inertia).
 func update(delta: float, locomotion_speed: float) -> void:
 	if not _twist_ratios.is_empty():
@@ -154,6 +164,12 @@ func update(delta: float, locomotion_speed: float) -> void:
 		return
 	var pos := owner.global_position
 	if not _have_pos:
+		_have_pos = true
+		_last_pos = pos
+		return
+	# Teleport / respawn jump (> 1.5 m in a single frame): zero inertia & reset springs immediately.
+	if pos.distance_squared_to(_last_pos) > 2.25:
+		reset_springs()
 		_have_pos = true
 		_last_pos = pos
 		return

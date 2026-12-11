@@ -6,6 +6,8 @@ const Geometry = preload("res://world/building/recipes/Shared/RecipeGeometry.gd"
 @export var recipe_module := ""
 @export var recipe_function := ""
 @export var recipe_parameters: Dictionary = {}
+@export var generate_collision := true
+@export var min_collision_extent := 0.25
 var parameter_order: Array = []
 var rebuild_pending := false
 
@@ -25,7 +27,7 @@ func _get(property: StringName):
 func _set(property: StringName, value) -> bool:
 	if not recipe_parameters.has(str(property)): return false
 	recipe_parameters[str(property)] = value
-	if is_inside_tree() and not rebuild_pending:
+	if Engine.is_editor_hint() and is_inside_tree() and not rebuild_pending:
 		rebuild_pending = true
 		rebuild.call_deferred()
 	return true
@@ -60,11 +62,15 @@ func rebuild() -> void:
 	if old != null: remove_child(old); old.queue_free()
 	generated.name = "Generated"
 	add_child(generated)
-	for part in generated.find_children("*","MeshInstance3D",true,false):
-		if part.mesh.get_surface_count() == 0: continue
-		var body = StaticBody3D.new()
-		body.name = "Collision"
-		part.add_child(body)
-		var collision = CollisionShape3D.new()
-		collision.shape = part.mesh.create_trimesh_shape()
-		body.add_child(collision)
+	if generate_collision:
+		for part in generated.find_children("*","MeshInstance3D",true,false):
+			if part.mesh == null or part.mesh.get_surface_count() == 0: continue
+			var aabb: AABB = part.mesh.get_aabb()
+			if maxf(aabb.size.x, maxf(aabb.size.y, aabb.size.z)) < min_collision_extent:
+				continue
+			var body = StaticBody3D.new()
+			body.name = "Collision"
+			part.add_child(body)
+			var collision = CollisionShape3D.new()
+			collision.shape = part.mesh.create_trimesh_shape()
+			body.add_child(collision)

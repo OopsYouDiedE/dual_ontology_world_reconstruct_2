@@ -161,6 +161,8 @@ func _exit_tree() -> void:
 	if _bound_inventory != null and is_instance_valid(_bound_inventory):
 		if _bound_inventory.world_container_closed.is_connected(_on_inventory_world_container_closed):
 			_bound_inventory.world_container_closed.disconnect(_on_inventory_world_container_closed)
+		if _bound_inventory.has_signal(&"world_container_modified") and _bound_inventory.world_container_modified.is_connected(_on_inventory_world_container_modified):
+			_bound_inventory.world_container_modified.disconnect(_on_inventory_world_container_modified)
 	_bound_inventory = null
 
 
@@ -169,10 +171,14 @@ func open_for_inventory(player_inventory: _SlotInventory) -> void:
 	if _bound_inventory != null and is_instance_valid(_bound_inventory) and _bound_inventory != player_inventory:
 		if _bound_inventory.world_container_closed.is_connected(_on_inventory_world_container_closed):
 			_bound_inventory.world_container_closed.disconnect(_on_inventory_world_container_closed)
+		if _bound_inventory.has_signal(&"world_container_modified") and _bound_inventory.world_container_modified.is_connected(_on_inventory_world_container_modified):
+			_bound_inventory.world_container_modified.disconnect(_on_inventory_world_container_modified)
 	_bound_inventory = player_inventory
 	if _bound_inventory != null and is_instance_valid(_bound_inventory):
 		if not _bound_inventory.world_container_closed.is_connected(_on_inventory_world_container_closed):
 			_bound_inventory.world_container_closed.connect(_on_inventory_world_container_closed)
+		if _bound_inventory.has_signal(&"world_container_modified") and not _bound_inventory.world_container_modified.is_connected(_on_inventory_world_container_modified):
+			_bound_inventory.world_container_modified.connect(_on_inventory_world_container_modified)
 	_is_open = true
 	_animate_open_ratio(1.0)
 	noise_emitted.emit(0.35, _get_world_position())
@@ -201,6 +207,18 @@ func _on_inventory_world_container_closed(closed_container: _InventoryContainer)
 	var rest_ratio := ajar_ratio if (_is_dirty and _search_state == SearchState.SEARCHED) else 0.0
 	_animate_open_ratio(rest_ratio)
 	container_closed.emit(_storage)
+
+
+func notify_storage_modified() -> void:
+	_ensure_storage()
+	_mark_dirty()
+	contents_changed.emit()
+
+
+func _on_inventory_world_container_modified(modified_container: _InventoryContainer) -> void:
+	if modified_container != _storage:
+		return
+	notify_storage_modified()
 
 
 func check_proximity(player_pos: Vector3, player_inventory: _SlotInventory) -> bool:
@@ -321,7 +339,8 @@ func _get_world_position() -> Vector3:
 func _ensure_storage() -> void:
 	if _storage != null:
 		return
-	var resolved_id := container_id if container_id != &"" else StringName(name if not name.is_empty() else "world_container")
+	var fallback_name: String = String(name) if not name.is_empty() else "world_container"
+	var resolved_id: StringName = container_id if container_id != &"" else StringName(fallback_name)
 	if container_kind_name == "drawer":
 		_storage = _InventoryContainer.create_drawer(resolved_id, model_id, display_name, custom_grid_size)
 	else:

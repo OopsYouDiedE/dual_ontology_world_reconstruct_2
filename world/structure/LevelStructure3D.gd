@@ -15,6 +15,7 @@ extends Node3D
 ## Gameplay never hand-builds a shell: it instances this scene and reads derive_lot()/anchor().
 
 ## A LevelTrigger3D under this structure fired (also sent to AcademyLevelBase._on_level_action).
+@warning_ignore("unused_signal")
 signal trigger_fired(trigger_id: String, action_id: String, ctx: Dictionary)
 
 @export var template_id: String = ""

@@ -465,11 +465,21 @@ def apply_plan(plan: Plan, confirm: str) -> list[str]:
     removed: list[str] = []
     # Deepest first so nothing is removed from under another entry.
     for item in sorted(plan.items, key=lambda i: i.path.count("/"), reverse=True):
-        target = (base / item.path).resolve()
+        raw_target = base / item.path
+        norm_target = Path(os.path.normpath(str(raw_target)))
+        if norm_target == base or base not in norm_target.parents:
+            raise SystemExit(f"refusing to delete outside {base}: {norm_target}")
+        raw_str = str(norm_target)
+        raw_fs = ("\\\\?\\" + raw_str) if (os.name == "nt" and not raw_str.startswith("\\\\?\\")) else raw_str
+        if not os.path.lexists(raw_fs):
+            continue
+        if os.path.islink(raw_fs):
+            os.unlink(raw_fs)
+            removed.append(item.path)
+            continue
+        target = norm_target.resolve()
         if target == base or base not in target.parents:
             raise SystemExit(f"refusing to delete outside {base}: {target}")
-        if not os.path.lexists(_fs(target)):
-            continue
         if item.is_dir:
             shutil.rmtree(_fs(target))
         else:

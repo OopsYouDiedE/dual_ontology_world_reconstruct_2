@@ -11,8 +11,10 @@ class_name CommissaryBlackoutLevel
 const LocalEnvVol := preload("res://framework/rendering/LocalEnvironmentVolume3D.gd")
 const Level3NarratorScript := preload("res://levels/whitebox/1-3/Level3NarratorController.gd")
 const TarExclusionScript := preload("res://gameplay/tar_cycle/TarExclusionVolume.gd")
+const TarAudioDirectorScript := preload("res://framework/audio/TarAudioDirector.gd")
 
 const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
+const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
 const CARRYOVER_INVENTORY_PATH := "user://whitebox_campaign_carryover_inv.json"
 const INITIAL_TAR_ELAPSED_SEC := 900.0
 
@@ -21,10 +23,10 @@ const Z3_DARK_SHIFT_SECONDS := 1.15
 const FLICKER_TELEGRAPH := 2.0
 const DARK_CRUSH_GRACE := 2.5
 
-const T_Z4_FLICKER := 0.4
-const T_Z3_FLICKER := 4.2
-const T_Z2_FLICKER := 9.5
-const T_Z1_FLICKER := 15.0
+const T_Z4_FLICKER := 3.8
+const T_Z3_FLICKER := 7.6
+const T_Z2_FLICKER := 12.2
+const T_Z1_FLICKER := 17.8
 
 const DELAY_BONUS_SEC := 8.0
 const DELAY_BOOST_DURATION := 5.0
@@ -58,6 +60,8 @@ var narrator: Level3NarratorController
 var shelter_tar_exclusion: TarExclusionVolume
 var arrival_gate: Node3D
 var _inventory: Node = null
+var _inventory_hud: CanvasLayer = null
+var _tar_audio: Node = null
 var carryover_inventory_loaded: bool = false
 var _tar_rule: Node = null
 var _external_audio_ctrl: Node = null
@@ -95,6 +99,7 @@ var _tar_mat: StandardMaterial3D
 
 var _sfx_player: AudioStreamPlayer
 var _alarm_player: AudioStreamPlayer
+var _footstep_player: AudioStreamPlayer
 var _sfx_cache: Dictionary = {}
 var _alarm_cooldown: float = 0.0
 
@@ -425,35 +430,51 @@ func _init_carryover_inventory() -> void:
 
 	if not is_instance_valid(_inventory):
 		return
-	if not FileAccess.file_exists(CARRYOVER_INVENTORY_PATH):
-		return
-
-	var raw := FileAccess.get_file_as_string(CARRYOVER_INVENTORY_PATH)
-	var parsed: Variant = _parse_carryover_json(raw)
-	if parsed == null:
-		return
-
-	if parsed is Dictionary:
-		var d := parsed as Dictionary
-		if d.has("player_state") and d["player_state"] is Dictionary and _inventory.has_method("deserialize_state"):
-			_inventory.call("deserialize_state", d["player_state"] as Dictionary)
-			carryover_inventory_loaded = true
-		elif d.has("inventory_state") and d["inventory_state"] is Dictionary and _inventory.has_method("deserialize_state"):
-			_inventory.call("deserialize_state", d["inventory_state"] as Dictionary)
-			carryover_inventory_loaded = true
-		elif (d.has("left_hand") or d.has("right_hand") or d.has("pocket") or d.has("strap") or d.has("bag")) and _inventory.has_method("deserialize_state"):
-			_inventory.call("deserialize_state", d)
-			carryover_inventory_loaded = true
-		elif d.has("items") and d["items"] is Array and _inventory.has_method("add_item"):
-			for item in (d["items"] as Array):
+	if FileAccess.file_exists(CARRYOVER_INVENTORY_PATH):
+		var raw := FileAccess.get_file_as_string(CARRYOVER_INVENTORY_PATH)
+		var parsed: Variant = _parse_carryover_json(raw)
+		if parsed is Dictionary:
+			var d := parsed as Dictionary
+			if d.has("player_state") and d["player_state"] is Dictionary and _inventory.has_method("deserialize_state"):
+				_inventory.call("deserialize_state", d["player_state"] as Dictionary)
+				carryover_inventory_loaded = true
+			elif d.has("inventory_state") and d["inventory_state"] is Dictionary and _inventory.has_method("deserialize_state"):
+				_inventory.call("deserialize_state", d["inventory_state"] as Dictionary)
+				carryover_inventory_loaded = true
+			elif (d.has("left_hand") or d.has("right_hand") or d.has("pocket") or d.has("strap") or d.has("bag")) and _inventory.has_method("deserialize_state"):
+				_inventory.call("deserialize_state", d)
+				carryover_inventory_loaded = true
+			elif d.has("items") and d["items"] is Array and _inventory.has_method("add_item"):
+				for item in (d["items"] as Array):
+					if item is Dictionary:
+						_inventory.call("add_item", item as Dictionary)
+				carryover_inventory_loaded = true
+		elif parsed is Array and _inventory.has_method("add_item"):
+			for item in (parsed as Array):
 				if item is Dictionary:
 					_inventory.call("add_item", item as Dictionary)
 			carryover_inventory_loaded = true
-	elif parsed is Array and _inventory.has_method("add_item"):
-		for item in (parsed as Array):
-			if item is Dictionary:
-				_inventory.call("add_item", item as Dictionary)
-		carryover_inventory_loaded = true
+	_mount_inventory_hud()
+
+
+func _mount_inventory_hud() -> void:
+	if not is_instance_valid(_inventory):
+		return
+	var existing_hud := get_node_or_null("InventoryHud")
+	if is_instance_valid(existing_hud) and existing_hud is CanvasLayer:
+		_inventory_hud = existing_hud as CanvasLayer
+	elif ResourceLoader.exists(INVENTORY_HUD_SCRIPT_PATH):
+		var hud_res: Variant = load(INVENTORY_HUD_SCRIPT_PATH)
+		if hud_res is Script and (hud_res as Script).can_instantiate():
+			var hud_inst: Variant = (hud_res as Script).new()
+			if hud_inst is CanvasLayer:
+				_inventory_hud = hud_inst as CanvasLayer
+				_inventory_hud.name = "InventoryHud"
+				add_child(_inventory_hud)
+	if is_instance_valid(_inventory_hud):
+		if _inventory_hud.has_method("bind_inventory"):
+			_inventory_hud.call("bind_inventory", _inventory)
+		_inventory_hud.visible = true
 
 
 func _resolve_external_audio_controller() -> Node:
@@ -586,6 +607,10 @@ func _setup() -> void:
 
 	_spawn_blackout_fx_and_tar()
 	_init_procedural_sfx()
+	_mount_tar_audio_director()
+	if is_instance_valid(player) and player.has_signal("footstep"):
+		if not player.is_connected("footstep", _on_player_footstep):
+			player.connect("footstep", _on_player_footstep)
 	_build_hud()
 	WhiteboxRender.apply_to_scene(root)
 
@@ -740,7 +765,13 @@ func _reset_cycle_state(count_death: bool) -> void:
 		_hud_panel.visible = true
 		_hud_panel.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	if is_instance_valid(narrator):
+		if narrator.has_method("reset"):
+			narrator.call("reset")
 		narrator.release_climax_mute()
+	if is_instance_valid(_alarm_player):
+		_alarm_player.stop()
+	if is_instance_valid(_sfx_player):
+		_sfx_player.stop()
 
 	if is_instance_valid(shelter_door_sealed):
 		shelter_door_sealed.position = Vector3(0.0, DOOR_OPEN_Y, 0.0)
@@ -922,7 +953,7 @@ func _process(delta: float) -> void:
 	if z2_clutter_cleared and z2_clutter_t < 1.0 and is_instance_valid(z2_movable_clutter):
 		z2_clutter_t = minf(1.0, z2_clutter_t + delta * 1.6)
 		var e := z2_clutter_t * z2_clutter_t * (3.0 - 2.0 * z2_clutter_t)
-		z2_movable_clutter.position = Vector3(0.0, 0.0, 1.85 * e)
+		z2_movable_clutter.position = Vector3(2.85 * e, 0.0, 0.0)
 
 	# Smoothly deliver mechanism-driven rations from elevated/caged/chasm sightlines into reach
 	for key in ration_delivered:
@@ -1132,22 +1163,33 @@ func _update_retreat_tar_drag() -> void:
 
 
 func _sync_global_tar_cycle(t_blackout: float, climax_surge: bool) -> void:
-	if not is_instance_valid(_tar_rule) and is_instance_valid(world_rules) and world_rules.has_method("system"):
-		var tr: Variant = world_rules.call("system", "T-04")
-		if tr != null and is_instance_valid(tr):
-			_tar_rule = tr as Node
-	if not is_instance_valid(_tar_rule) or not _tar_rule.has_method("set_elapsed_seconds"):
-		return
-	var target_sec := INITIAL_TAR_ELAPSED_SEC
+	# Sync blackout/climax rain & flow state to TarWeatherDirector without mutating
+	# GlobalTarCycleRule's master clock (prevents blackboard state tearing).
+	var target_rain := 0.0
+	var target_flow := 0.0
 	if climax_surge:
 		var u := clampf(climax_t / maxf(CLIMAX_SEALING_DURATION, 0.01), 0.0, 1.0)
-		target_sec = lerpf(1178.0, 1197.0, u)
+		target_rain = 1.0
+		target_flow = lerpf(0.82, 1.0, u)
 	else:
-		# Advance GlobalTarCycleRule aggressively during blackout (0.42 -> 0.94 endgame progress)
-		# without crossing 0.98 submersion teleport threshold while player is still retreating.
 		var frac := clampf(t_blackout / 16.0, 0.0, 1.0)
-		target_sec = lerpf(1026.0, 1182.0, frac)
-	_tar_rule.call("set_elapsed_seconds", target_sec)
+		target_rain = clampf(0.35 + 0.65 * clampf(t_blackout / 5.0, 0.0, 1.0), 0.0, 1.0)
+		target_flow = lerpf(0.20, 0.85, frac)
+
+	var wd := get_node_or_null("/root/TarWeatherDirector")
+	if is_instance_valid(wd):
+		if wd.has_method("set_climax_state"):
+			wd.call("set_climax_state", target_rain, target_flow, climax_surge)
+		elif wd.has_method("set_weather_state"):
+			wd.call("set_weather_state", target_rain, target_flow)
+		else:
+			if "rain_intensity" in wd:
+				wd.set("rain_intensity", target_rain)
+			if "flow_progress" in wd:
+				wd.set("flow_progress", target_flow)
+	elif is_instance_valid(_tar_audio):
+		var in_shelter := is_instance_valid(player) and player.global_position.x <= SHELTER_ENTRY_X
+		_tar_audio.set_weather_override(target_rain, target_flow, in_shelter)
 
 
 func _apply_settled_refuge_atmosphere(delta: float) -> void:
@@ -1362,27 +1404,10 @@ func _process_climax(delta: float) -> void:
 				player.pitch = lerpf(player.pitch, deg_to_rad(1.2), clampf(delta * 0.45, 0.0, 1.0))
 
 
-func _update_climax_exterior_tar(u: float) -> void:
-	if not is_instance_valid(_tar_root):
-		return
-	_tar_root.visible = true
-	var surge_y := lerpf(0.24, 0.58, u) + 0.018 * sin(_pulse_t * 4.2)
-	if is_instance_valid(_tar_plane):
-		_tar_plane.position.y = surge_y - 0.07
-	if is_instance_valid(_tar_wave):
-		var wave_x := lerpf(-1.32, -1.94, u)
-		_tar_wave.position = Vector3(wave_x, surge_y + 0.04, 0.0)
-	for j in range(_tar_seams.size()):
-		var sm := _tar_seams[j]
-		if is_instance_valid(sm):
-			sm.position.y = surge_y + 0.03 * sin(_pulse_t * 4.0 + float(j))
-	for idx in range(_tar_strands.size()):
-		var st := _tar_strands[idx]
-		if is_instance_valid(st):
-			var base_x := _tar_strand_base_x[idx] if idx < _tar_strand_base_x.size() else -1.5
-			st.position.x = lerpf(base_x, maxf(-1.92, base_x - 0.45), u)
-			var thick := lerpf(1.2, 2.2, u)
-			st.scale = Vector3(thick, lerpf(0.75, 1.15, u), thick)
+func _update_climax_exterior_tar(_u: float) -> void:
+	# Legacy BlackoutTarFlood disabled: unified tar shader/weather system owns exterior tar visuals.
+	if is_instance_valid(_tar_root):
+		_tar_root.visible = false
 
 
 func _update_zone_blackout(z_idx: int, t_start: float, light: OmniLight3D, dark_vol: LocalEnvVol, collapse_floor: Node3D) -> void:
@@ -1524,7 +1549,13 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 		"deliver_ration_1":
-			if aux_breaker_on and not bool(ration_delivered.get("ration_1", false)):
+			if not aux_breaker_on:
+				_play_sfx("switch", -5.5)
+				if is_instance_valid(_hud_label):
+					_hud_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.34))
+					_hud_label.text = "天车绞盘未通电：请先前往东区合上备用配电分闸！"
+				return
+			if not bool(ration_delivered.get("ration_1", false)):
 				ration_delivered["ration_1"] = true
 				_delivery_t["ration_1"] = 0.0
 				_play_sfx("door_hydraulic", -6.0)
@@ -1538,7 +1569,13 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 		"deliver_ration_2":
-			if aux_breaker_on and not bool(ration_delivered.get("ration_2", false)):
+			if not aux_breaker_on:
+				_play_sfx("switch", -5.5)
+				if is_instance_valid(_hud_label):
+					_hud_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.34))
+					_hud_label.text = "水压放料阀未通电：请先前往东区合上备用配电分闸！"
+				return
+			if not bool(ration_delivered.get("ration_2", false)):
 				ration_delivered["ration_2"] = true
 				_delivery_t["ration_2"] = 0.0
 				ration_delivered["ration_5"] = true
@@ -1554,7 +1591,19 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 		"engage_z3_light_shaper":
-			if aux_breaker_on and z3_wall_dissolved and not z3_shaper_on:
+			if not aux_breaker_on:
+				_play_sfx("switch", -5.5)
+				if is_instance_valid(_hud_label):
+					_hud_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.34))
+					_hud_label.text = "光照定型台未通电：请先前往东区合上备用配电分闸！"
+				return
+			if not z3_wall_dissolved:
+				_play_sfx("switch", -5.5)
+				if is_instance_valid(_hud_label):
+					_hud_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.34))
+					_hud_label.text = "隔墙阻挡传送轨：请先关闭冷藏隔间灯以消融暗墙！"
+				return
+			if not z3_shaper_on:
 				z3_shaper_on = true
 				ration_delivered["ration_3"] = true
 				_delivery_t["ration_3"] = 0.0
@@ -1571,7 +1620,13 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				if is_instance_valid(runtime):
 					runtime.refresh_interactions()
 		"deliver_ration_4":
-			if aux_breaker_on and not bool(ration_delivered.get("ration_4", false)):
+			if not aux_breaker_on:
+				_play_sfx("switch", -5.5)
+				if is_instance_valid(_hud_label):
+					_hud_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.34))
+					_hud_label.text = "深区绞盘未通电：请先前往东区合上备用配电分闸！"
+				return
+			if not bool(ration_delivered.get("ration_4", false)):
 				ration_delivered["ration_4"] = true
 				_delivery_t["ration_4"] = 0.0
 				ration_delivered["ration_6"] = true
@@ -1915,34 +1970,9 @@ func _update_blackout_atmosphere_and_tar(delta: float) -> void:
 		shelter_beacon_mat.emission = Color(0.18, 1.0, 0.62)
 		shelter_beacon_mat.emission_energy_multiplier = 3.0 + 1.4 * pulse
 
-	# 5. Rise and advance visible glossy dark tar across Z1-Z4 (temporarily suppressed by DelaySwitch floodlights)
+	# 5. Legacy BlackoutTarFlood disabled so unified tar weather/shader visuals never clash
 	if is_instance_valid(_tar_root):
-		_tar_root.visible = true
-		var rapid_rise := clampf(blackout_t / 1.4, 0.0, 1.0)
-		var slow_climb := clampf((blackout_t - 1.4) / 15.0, 0.0, 1.0)
-		var suppress_drop := 0.055 * boost_strength
-		var target_top_y := maxf(-0.01, lerpf(-0.02, 0.085, rapid_rise) + 0.16 * slow_climb - suppress_drop) + 0.012 * sin(_pulse_t * 3.1)
-		if is_instance_valid(_tar_plane):
-			_tar_plane.position.y = target_top_y - 0.07
-		if is_instance_valid(_tar_wave):
-			var surge_frac := clampf(blackout_t / 7.5, 0.0, 1.0)
-			var wave_x := lerpf(7.50, -1.32, surge_frac) + (0.85 * boost_strength)
-			_tar_wave.position = Vector3(wave_x, target_top_y - 0.05 + 0.018 * sin(_pulse_t * 4.5), -3.0)
-		for j in range(_tar_seams.size()):
-			var sm := _tar_seams[j]
-			if is_instance_valid(sm):
-				var swell := 0.025 * sin(_pulse_t * 3.6 + float(j) * 1.1)
-				sm.position.y = target_top_y - 0.03 + swell
-		var strand_surge := clampf(blackout_t / 11.5, 0.0, 1.0) * (1.0 - 0.42 * boost_strength)
-		for k in range(_tar_strands.size()):
-			var st := _tar_strands[k]
-			if is_instance_valid(st):
-				var phase_s := 0.5 + 0.5 * sin(_pulse_t * 2.8 + float(k) * 1.35)
-				var thick := lerpf(0.75, 1.55, strand_surge) * (0.85 + 0.30 * phase_s)
-				var stretch := lerpf(0.18, 0.96, strand_surge)
-				st.scale = Vector3(thick, stretch, thick)
-				if k < _tar_strand_base_x.size():
-					st.position.x = lerpf(_tar_strand_base_x[k], maxf(-1.88, _tar_strand_base_x[k] - 0.28), strand_surge)
+		_tar_root.visible = false
 
 	# 6. Periodic muffled emergency alarm pulse (ducked while narrator speaks)
 	_alarm_cooldown -= delta
@@ -1961,6 +1991,12 @@ func _init_procedural_sfx() -> void:
 		_alarm_player = AudioStreamPlayer.new()
 		_alarm_player.name = "Level3AlarmPlayer"
 		add_child(_alarm_player)
+	if not is_instance_valid(_footstep_player):
+		_footstep_player = AudioStreamPlayer.new()
+		_footstep_player.name = "Level3FootstepPlayer"
+		_footstep_player.volume_db = -9.0
+		add_child(_footstep_player)
+	_sfx_cache["footstep"] = _make_wav_stream("footstep", 0.12)
 	_sfx_cache["pickup"] = _make_wav_stream("pickup", 0.24)
 	_sfx_cache["crate"] = _make_wav_stream("crate", 0.50)
 	_sfx_cache["switch"] = _make_wav_stream("switch", 0.20)
@@ -1972,6 +2008,39 @@ func _init_procedural_sfx() -> void:
 	_sfx_cache["door_seal"] = _make_wav_stream("door_seal", 0.78)
 	_sfx_cache["door_thud"] = _make_wav_stream("door_thud", 0.54)
 	_sfx_cache["bolt_lock"] = _make_wav_stream("bolt_lock", 0.42)
+
+
+func _mount_tar_audio_director() -> void:
+	var existing := get_node_or_null("TarAudioDirector")
+	if is_instance_valid(existing) and existing.get_script() == TarAudioDirectorScript:
+		_tar_audio = existing
+	else:
+		_tar_audio = TarAudioDirectorScript.new()
+		_tar_audio.name = "TarAudioDirector"
+		add_child(_tar_audio)
+	if is_instance_valid(_tar_audio) and is_instance_valid(player):
+		_tar_audio.call("set_player", player)
+
+
+func _on_player_footstep(_side: int = 0, speed: float = 0.0) -> void:
+	if not is_instance_valid(_footstep_player):
+		return
+	var stream: AudioStream = _sfx_cache.get("footstep", null) as AudioStream
+	if stream == null:
+		return
+	var world_pos := Vector3.ZERO
+	var eff_speed := speed
+	if is_instance_valid(player):
+		world_pos = player.global_position
+		if eff_speed <= 0.01:
+			eff_speed = Vector2(player.velocity.x, player.velocity.z).length()
+	var speed_norm := clampf(eff_speed / 3.8, 0.0, 1.0)
+	_footstep_player.stream = stream
+	_footstep_player.pitch_scale = lerpf(0.88, 1.08, speed_norm) * randf_range(0.95, 1.05)
+	_footstep_player.volume_db = (-10.0 if _tar_drag_active else -8.5) + lerpf(-3.5, 1.5, speed_norm)
+	_footstep_player.play()
+	if is_instance_valid(_tar_audio):
+		_tar_audio.play_wet_footstep(eff_speed, world_pos)
 
 
 func _play_sfx(kind: String, volume_db: float = -4.0) -> void:
@@ -2004,15 +2073,25 @@ func _make_wav_stream(kind: String, duration_s: float) -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = kind.hash()
 	var prev_noise := 0.0
+	var fm_phase := 0.0
+	var fm_phase2 := 0.0
 	for i in range(count):
 		var t := float(i) / float(mix_rate)
 		var u := t / maxf(duration_s, 0.001)
 		var s := 0.0
 		match kind:
+			"footstep":
+				var env := exp(-t * 36.0)
+				var n := rng.randf_range(-1.0, 1.0)
+				prev_noise = prev_noise * 0.65 + n * 0.35
+				var step_f := maxf(45.0, 130.0 - 55.0 * t)
+				fm_phase += TAU * step_f / float(mix_rate)
+				s = (sin(fm_phase) * exp(-t * 40.0) * 0.60 + prev_noise * 0.45) * env * 0.85
 			"pickup":
 				var env := exp(-u * 6.5)
 				var f := 540.0 if u < 0.35 else 810.0
-				s = (sin(TAU * f * t) * 0.65 + sin(TAU * f * 2.0 * t) * 0.25) * env
+				fm_phase += TAU * f / float(mix_rate)
+				s = (sin(fm_phase) * 0.65 + sin(fm_phase * 2.0) * 0.25) * env
 			"crate":
 				var env := sin(PI * u) * (1.0 - 0.3 * u)
 				var n := rng.randf_range(-1.0, 1.0)
@@ -2025,7 +2104,8 @@ func _make_wav_stream(kind: String, duration_s: float) -> AudioStreamWAV:
 			"aux_breaker":
 				var clunk := exp(-u * 14.0) * (sin(TAU * 84.0 * t) * 0.85 + rng.randf_range(-0.38, 0.38))
 				var spin_f := lerpf(90.0, 260.0, clampf(u * 1.15, 0.0, 1.0))
-				var motor := sin(PI * clampf(u, 0.0, 1.0)) * (sin(TAU * spin_f * t) * 0.44 + sin(TAU * spin_f * 2.0 * t) * 0.18)
+				fm_phase += TAU * spin_f / float(mix_rate)
+				var motor := sin(PI * clampf(u, 0.0, 1.0)) * (sin(fm_phase) * 0.44 + sin(fm_phase * 2.0) * 0.18)
 				var spark := exp(-u * 22.0) * rng.randf_range(-0.6, 0.6) * sin(TAU * 2200.0 * t)
 				# Crisp two-stage heavy gate bolt-unlock metallic clank + release resonance
 				var lt1 := maxf(0.0, t - 0.22)
@@ -2037,13 +2117,15 @@ func _make_wav_stream(kind: String, duration_s: float) -> AudioStreamWAV:
 				var clunk := exp(-u * 16.0) * (sin(TAU * 92.0 * t) * 0.80 + rng.randf_range(-0.35, 0.35))
 				var snap := exp(-maxf(0.0, t - 0.04) * 32.0) * sin(TAU * 1480.0 * t) * (1.0 if t >= 0.04 else 0.0)
 				var surge_f := lerpf(160.0, 480.0, clampf(u * 1.35, 0.0, 1.0))
-				var surge := exp(-u * 3.2) * sin(TAU * surge_f * t) * 0.46
+				fm_phase += TAU * surge_f / float(mix_rate)
+				var surge := exp(-u * 3.2) * sin(fm_phase) * 0.46
 				s = clampf(clunk * 0.78 + snap * 0.55 + surge, -1.0, 1.0)
 			"breaker":
 				var arc := exp(-u * 9.5) * rng.randf_range(-0.85, 0.85) * (0.5 + 0.5 * sin(TAU * 1650.0 * t))
 				var slam := exp(-u * 12.0) * (sin(TAU * 58.0 * t) + rng.randf_range(-0.42, 0.42))
-				var whine_f := lerpf(340.0, 44.0, clampf(u * 1.15, 0.0, 1.0))
-				var whine := exp(-u * 2.2) * sin(TAU * whine_f * t) * 0.48
+				var whine_f := maxf(44.0, lerpf(340.0, 44.0, clampf(u * 1.15, 0.0, 1.0)))
+				fm_phase += TAU * whine_f / float(mix_rate)
+				var whine := exp(-u * 2.2) * sin(fm_phase) * 0.48
 				s = clampf(arc * 0.55 + slam * 0.72 + whine, -1.0, 1.0)
 			"bolt_lock":
 				var b1 := exp(-u * 26.0) * (sin(TAU * 760.0 * t) * 0.55 + sin(TAU * 1420.0 * t) * 0.35)
@@ -2052,13 +2134,17 @@ func _make_wav_stream(kind: String, duration_s: float) -> AudioStreamWAV:
 				s = clampf(b1 + b2, -1.0, 1.0)
 			"alarm":
 				var env := sin(PI * clampf(u, 0.0, 1.0))
-				var f := lerpf(460.0, 320.0, u)
-				s = (sin(TAU * f * t) * 0.65 + sin(TAU * f * 1.5 * t) * 0.25) * env * 0.60
+				var f := maxf(180.0, lerpf(460.0, 320.0, u))
+				fm_phase += TAU * f / float(mix_rate)
+				fm_phase2 += TAU * (f * 1.5) / float(mix_rate)
+				s = (sin(fm_phase) * 0.65 + sin(fm_phase2) * 0.25) * env * 0.60
 			"door_hydraulic":
 				var env := clampf(u * 12.0, 0.0, 1.0) * (1.0 - 0.15 * u)
 				var n := rng.randf_range(-1.0, 1.0)
 				prev_noise = prev_noise * 0.88 + n * 0.12
-				var grind := sin(TAU * lerpf(64.0, 52.0, u) * t) * 0.48 + sin(TAU * 128.0 * t) * 0.16
+				var grind_f := maxf(30.0, lerpf(64.0, 52.0, u))
+				fm_phase += TAU * grind_f / float(mix_rate)
+				var grind := sin(fm_phase) * 0.48 + sin(TAU * 128.0 * t) * 0.16
 				s = (grind + prev_noise * 0.42) * env * 0.62
 			"door_seal":
 				var impact := exp(-u * 9.5) * (sin(TAU * 58.0 * t) * 0.85 + rng.randf_range(-0.35, 0.35))
@@ -2068,7 +2154,9 @@ func _make_wav_stream(kind: String, duration_s: float) -> AudioStreamWAV:
 				s = impact * 0.75 + bolt
 			"door_thud":
 				var env := exp(-u * 7.2)
-				var sub := sin(TAU * lerpf(64.0, 34.0, u) * t) * 0.88
+				var sub_f := maxf(24.0, lerpf(64.0, 34.0, u))
+				fm_phase += TAU * sub_f / float(mix_rate)
+				var sub := sin(fm_phase) * 0.88
 				var metal := exp(-u * 12.0) * (sin(TAU * 118.0 * t) * 0.34 + sin(TAU * 184.0 * t) * 0.18)
 				var n := rng.randf_range(-1.0, 1.0)
 				prev_noise = prev_noise * 0.88 + n * 0.12

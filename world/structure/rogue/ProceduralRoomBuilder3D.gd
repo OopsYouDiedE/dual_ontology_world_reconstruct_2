@@ -5,6 +5,7 @@ extends RefCounted
 ## architecture, anti-snag half-level stairs, double-height skylight arch ribs,
 ## three-state EdgeSeams, dual-state solidifiable light voxels, and 1900 props.
 
+@warning_ignore("shadowed_global_identifier")
 const MonolithicStairBuilder := preload("res://levels/_shared/MonolithicStairBuilder.gd")
 
 const CELL_SIZE := 2.4
@@ -294,13 +295,13 @@ static func _box_bounds(
 		body.name = node_name
 		body.position = center
 		_mark_preserve(body)
-		var mi := MeshInstance3D.new()
-		mi.name = "Mesh"
-		mi.mesh = bm
+		var body_mi := MeshInstance3D.new()
+		body_mi.name = "Mesh"
+		body_mi.mesh = bm
 		if mat != null:
-			mi.material_override = mat
-		_mark_preserve(mi)
-		body.add_child(mi)
+			body_mi.material_override = mat
+		_mark_preserve(body_mi)
+		body.add_child(body_mi)
 		var cs := CollisionShape3D.new()
 		cs.name = "Col"
 		var bs := BoxShape3D.new()
@@ -343,13 +344,13 @@ static func _cylinder(
 		body.position = pos
 		body.rotation_degrees = rot_deg
 		_mark_preserve(body)
-		var mi := MeshInstance3D.new()
-		mi.name = "Mesh"
-		mi.mesh = cm
+		var body_mi := MeshInstance3D.new()
+		body_mi.name = "Mesh"
+		body_mi.mesh = cm
 		if mat != null:
-			mi.material_override = mat
-		_mark_preserve(mi)
-		body.add_child(mi)
+			body_mi.material_override = mat
+		_mark_preserve(body_mi)
+		body.add_child(body_mi)
 		var cs := CollisionShape3D.new()
 		cs.name = "Col"
 		var cshape := CylinderShape3D.new()
@@ -434,7 +435,7 @@ static func _set_subtree_material(node: Node, mat: Material, meta_tag := "") -> 
 
 static func _normalize_rot_steps(rot_steps: int) -> int:
 	if abs(rot_steps) >= 4 and (rot_steps % 90) == 0:
-		return posmod(rot_steps / 90, 4)
+		return posmod(int(round(float(rot_steps) / 90.0)), 4)
 	return posmod(rot_steps, 4)
 
 
@@ -750,7 +751,7 @@ static func _build_layered_cell(
 			Vector3(cx - half, ceil_y, cz - half),
 			Vector3(cx + half, ceil_y + CEIL_THICK, cz + half),
 			pal["ceiling"],
-			false
+			true
 		)
 
 	# Perimeter trims per exposed edge: 0.015m proud baseboard + level-specific details.
@@ -986,12 +987,13 @@ static func _build_atrium_arch_and_skylight(parent: Node, c: Vector3i, headroom:
 		var rx := cx + float(sx) * (half - 0.06)
 		_box_bounds(grp, "ArchCrownZ_%d" % sx, Vector3(rx - 0.055, top_y - 0.24, cz - half + 0.14), Vector3(rx + 0.055, top_y - 0.06, cz + half - 0.14), pal["cast_iron"], false)
 
-	# Skylight glass coffer frame & iron muntin mullions at 6.4m.
+	# Skylight glass coffer frame & iron muntin mullions at 6.4m (full-cell colliding cover eliminates 0.20m perimeter gap).
 	var sky_y := top_y - 0.05
 	var sky_half := half - 0.12
+	var cover_half := CELL_SIZE * 0.5 - INSET
 	_box_bounds(grp, "SkylightMullionX", Vector3(cx - sky_half, sky_y - 0.03, cz - 0.03), Vector3(cx + sky_half, sky_y + 0.03, cz + 0.03), pal["cast_iron"], false)
 	_box_bounds(grp, "SkylightMullionZ", Vector3(cx - 0.028, sky_y - 0.026, cz - sky_half), Vector3(cx + 0.028, sky_y + 0.026, cz + sky_half), pal["cast_iron"], false)
-	_box_bounds(grp, "SkylightGlass", Vector3(cx - sky_half + 0.04, sky_y + 0.03 + INSET, cz - sky_half + 0.04), Vector3(cx + sky_half - 0.04, sky_y + 0.055, cz + sky_half - 0.04), pal["glass_window"], false)
+	_box_bounds(grp, "SkylightGlass", Vector3(cx - cover_half, top_y, cz - cover_half), Vector3(cx + cover_half, top_y + CEIL_THICK, cz + cover_half), pal["glass_window"], true)
 
 	# Warm golden skylight beam indicator sheets (crossed translucent shafts).
 	var beam_h := top_y - fy - 0.9

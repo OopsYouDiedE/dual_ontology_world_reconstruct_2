@@ -12,7 +12,17 @@ extends Area3D
 
 @export var is_primary_shelter: bool = true
 
+func _init() -> void:
+	collision_layer = 0
+	collision_mask = 0
+	monitoring = false
+	monitorable = false
+
 func _ready() -> void:
+	collision_layer = 0
+	collision_mask = 0
+	monitoring = false
+	monitorable = false
 	add_to_group("tar_exclusion")
 	_sync_shape()
 
@@ -29,9 +39,13 @@ func _sync_shape() -> void:
 	box.size = box_size
 
 func get_world_aabb() -> AABB:
-	var center := global_position if is_inside_tree() else position
-	var half := box_size * 0.5
-	return AABB(center - half, box_size)
+	var local_aabb := AABB(-box_size * 0.5, box_size)
+	var xf := global_transform if is_inside_tree() else transform
+	var p0: Vector3 = xf * local_aabb.get_endpoint(0)
+	var out := AABB(p0, Vector3.ZERO)
+	for i in range(1, 8):
+		out = out.expand(xf * local_aabb.get_endpoint(i))
+	return out
 
 func contains_world_point(world_pos: Vector3) -> bool:
 	return get_world_aabb().has_point(world_pos)

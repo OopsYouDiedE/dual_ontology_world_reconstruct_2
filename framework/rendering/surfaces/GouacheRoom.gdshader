@@ -39,7 +39,7 @@ float hash21(vec2 p) {
 
 void vertex() {
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
@@ -53,7 +53,7 @@ void fragment() {
 	if (use_gouache_tex) {
 		vec3 tex_col = texture(gouache_tex, wuv * tex_scale).rgb;
 		col *= tex_col;
-		v_paint_var = dot(tex_col, vec3(0.299, 0.587, 0.114));
+		v_paint_var = dot(tex_col, vec3(0.2126, 0.7152, 0.0722));
 	}
 
 	float rough = base_roughness;
@@ -100,6 +100,6 @@ void light() {
 		vec3 hvec = normalize(LIGHT + VIEW);
 		float ndoth = max(dot(NORMAL, hvec), 0.0);
 		float spec = smoothstep(0.68, 0.88, pow(ndoth, 9.0));
-		SPECULAR_LIGHT += LIGHT_COLOR * spec * floor_sheen * ATTENUATION * (0.65 + 0.35 * v_paint_var);
+		SPECULAR_LIGHT += LIGHT_COLOR * spec * floor_sheen * ATTENUATION * (0.65 + 0.35 * v_paint_var) / PI;
 	}
 }

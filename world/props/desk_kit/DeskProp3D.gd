@@ -180,10 +180,10 @@ static func torus(inner: float, outer: float, rings := 24, ring_segments := 10) 
 	return t
 
 ## Ink writing lying on a surface (Label3D, MSDF pen face, shaded so lamp and window light it).
-func writing(text: String, pos: Vector3, line_mm: float, width_m: float, align := HORIZONTAL_ALIGNMENT_LEFT, parent: Node = null, color := Color("1c2230")) -> Label3D:
+func writing(text: String, pos: Vector3, line_mm: float, width_m: float, align := HORIZONTAL_ALIGNMENT_LEFT, parent: Node = null, color := Color("1c2230"), font_override: Font = null) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
-	l.font = Mats.pen_font()
+	l.font = font_override if font_override != null else Mats.pen_font()
 	l.font_size = 64
 	# pixel_size: one font pixel in metres so a line (≈1.25 em) is `line_mm` tall.
 	l.pixel_size = line_mm * 0.001 / (64.0 * 1.25)

@@ -13,6 +13,7 @@ const LEVEL_SCENES := {
 
 const MAX_JUMP_HEIGHT_M := 1.15
 const MAX_JUMP_DIST_M := 2.40
+const MAX_GATE_PROBE_DIST_M := 16.0
 const CRATE_BOOST_M := 0.90
 const AUDIT_DIR := "res://.runtime/level_audit"
 
@@ -61,6 +62,7 @@ func _run() -> void:
 			"probe_params": {
 				"max_jump_h_m": MAX_JUMP_HEIGHT_M,
 				"max_jump_dist_m": MAX_JUMP_DIST_M,
+				"max_gate_probe_dist_m": MAX_GATE_PROBE_DIST_M,
 				"crate_boost_m": CRATE_BOOST_M,
 			},
 		}
@@ -126,9 +128,10 @@ func _probe_scene_physics(scene_root: Node, astg: Dictionary) -> Array[Dictionar
 		q.collide_with_areas = false
 		q.collide_with_bodies = true
 		var hit := space.intersect_ray(q)
-		if hit.is_empty() and horiz_dist <= MAX_JUMP_DIST_M and bool(e.get("requires_physical_barrier", true)):
+		if hit.is_empty() and horiz_dist <= MAX_GATE_PROBE_DIST_M and bool(e.get("requires_physical_barrier", true)):
 			breaks.append({
 				"edge": "%s->%s" % [e["from"], e["to"]],
+				"horiz_dist_m": snappedf(horiz_dist, 0.01),
 				"ray_from": [ray_from.x, ray_from.y, ray_from.z],
 				"ray_to": [ray_to.x, ray_to.y, ray_to.z],
 				"reason": "Unobstructed capsule/jump raycast bypassed locked precondition %s" % str(pre),

@@ -379,8 +379,14 @@ func register_piece(piece: PieceScript, at_pos: Vector2i, at_rot: int, scene_own
 
 
 func _set_owner_recursive(node: Node, root_owner: Node) -> void:
+	# Only assign scene owner to structural anchors (piece root, group containers, interactables);
+	# never serialize transient procedural geometry/meshes/colliders into .tscn (prevents 59k-line bloat).
+	if node is MeshInstance3D or node is CollisionShape3D or node is StaticBody3D or node is CPUParticles3D:
+		return
 	node.owner = root_owner
 	for child in node.get_children():
+		if child is MeshInstance3D or child is CollisionShape3D or child is StaticBody3D or child is CPUParticles3D:
+			continue
 		if child.scene_file_path == "":
 			_set_owner_recursive(child, root_owner)
 		else:
@@ -473,7 +479,7 @@ func _force_update_tree(node: Node) -> void:
 
 static func _normalize_rot_steps(rot_val: int) -> int:
 	if abs(rot_val) >= 4 and (rot_val % 90) == 0:
-		return posmod(rot_val / 90, 4)
+		return posmod(int(round(float(rot_val) / 90.0)), 4)
 	return posmod(rot_val, 4)
 
 

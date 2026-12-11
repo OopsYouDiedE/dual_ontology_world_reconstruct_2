@@ -39,17 +39,19 @@ signal railing_rebuilt()
 		_update_materials()
 
 var _rebuild_pending: bool = false
+var _suppress_curve_signal: bool = false
 
 func _ready() -> void:
 	if curve == null:
 		curve = Curve3D.new()
 		curve.add_point(Vector3.ZERO)
 		curve.add_point(Vector3(3.0, 0.0, 0.0))
-	curve.changed.connect(_queue_rebuild)
+	if not curve.changed.is_connected(_queue_rebuild):
+		curve.changed.connect(_queue_rebuild)
 	rebuild()
 
 func _queue_rebuild() -> void:
-	if not is_inside_tree():
+	if _suppress_curve_signal or not is_inside_tree():
 		return
 	if not _rebuild_pending:
 		_rebuild_pending = true
@@ -58,9 +60,13 @@ func _queue_rebuild() -> void:
 func set_points(pts: PackedVector3Array) -> void:
 	if curve == null:
 		curve = Curve3D.new()
+	if not curve.changed.is_connected(_queue_rebuild):
+		curve.changed.connect(_queue_rebuild)
+	_suppress_curve_signal = true
 	curve.clear_points()
 	for pt in pts:
 		curve.add_point(pt)
+	_suppress_curve_signal = false
 	rebuild()
 
 func rebuild() -> void:
@@ -87,8 +93,10 @@ func rebuild() -> void:
 		add_child(collision_root)
 
 	for c in visual_root.get_children():
+		visual_root.remove_child(c)
 		c.queue_free()
 	for c in collision_root.get_children():
+		collision_root.remove_child(c)
 		c.queue_free()
 
 	var col_faces := PackedVector3Array()

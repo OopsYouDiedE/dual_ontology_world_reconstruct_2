@@ -17,12 +17,20 @@ uniform float polish_suppress = 0.0;
 uniform float fine_detail_mm = 0.0;
 
 void vertex() {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	POSITION = vec4(VERTEX.xy, 0.0, 1.0);
+#else
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+#endif
 }
 
 float view_depth(vec2 uv, mat4 inverse_projection) {
 	float z = texture(z_buffer, uv).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec4 view = inverse_projection * vec4(uv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0);
+#else
 	vec4 view = inverse_projection * vec4(uv * 2.0 - 1.0, z, 1.0);
+#endif
 	return -view.z / view.w;
 }
 

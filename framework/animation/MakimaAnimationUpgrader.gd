@@ -20,6 +20,26 @@ static func is_skeletal_track(anim: Animation, track_idx: int) -> bool:
 	return false
 
 
+static func _is_numeric_value(val: Variant) -> bool:
+	var t := typeof(val)
+	return t == TYPE_FLOAT or t == TYPE_VECTOR2 or t == TYPE_VECTOR3 or t == TYPE_VECTOR4 or t == TYPE_COLOR or t == TYPE_QUATERNION
+
+
+static func _is_eligible_track_type(anim: Animation, track_idx: int) -> bool:
+	var ttype := anim.track_get_type(track_idx)
+	match ttype:
+		Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D, Animation.TYPE_BLEND_SHAPE:
+			return true
+		Animation.TYPE_VALUE:
+			if anim.value_track_get_update_mode(track_idx) == Animation.UPDATE_DISCRETE:
+				return false
+			if anim.track_get_key_count(track_idx) <= 0:
+				return false
+			return _is_numeric_value(anim.track_get_key_value(track_idx, 0))
+		_:
+			return false
+
+
 ## Upgrade eligible tracks inside a single Animation to Makima interpolation.
 ## Returns the number of tracks upgraded.
 static func upgrade_animation(anim: Animation, include_sparse_linear: bool = false) -> int:
@@ -27,21 +47,25 @@ static func upgrade_animation(anim: Animation, include_sparse_linear: bool = fal
 		return 0
 	var upgraded := 0
 	for i in anim.get_track_count():
+		if not _is_eligible_track_type(anim, i):
+			continue
 		if is_skeletal_track(anim, i):
 			continue
 		var key_count := anim.track_get_key_count(i)
 		if key_count < 3:
 			continue
+		var ttype := anim.track_get_type(i)
+		var is_rot := (ttype == Animation.TYPE_ROTATION_3D)
 		var interp := anim.track_get_interpolation_type(i)
 		if interp == Animation.INTERPOLATION_CUBIC:
-			anim.track_set_interpolation_type(i, Animation.INTERPOLATION_MAKIMA)
+			anim.track_set_interpolation_type(i, Animation.INTERPOLATION_MAKIMA_ANGLE if is_rot else Animation.INTERPOLATION_MAKIMA)
 			upgraded += 1
 		elif interp == Animation.INTERPOLATION_CUBIC_ANGLE:
 			anim.track_set_interpolation_type(i, Animation.INTERPOLATION_MAKIMA_ANGLE)
 			upgraded += 1
 		elif include_sparse_linear and key_count <= 16:
 			if interp == Animation.INTERPOLATION_LINEAR:
-				anim.track_set_interpolation_type(i, Animation.INTERPOLATION_MAKIMA)
+				anim.track_set_interpolation_type(i, Animation.INTERPOLATION_MAKIMA_ANGLE if is_rot else Animation.INTERPOLATION_MAKIMA)
 				upgraded += 1
 			elif interp == Animation.INTERPOLATION_LINEAR_ANGLE:
 				anim.track_set_interpolation_type(i, Animation.INTERPOLATION_MAKIMA_ANGLE)

@@ -122,8 +122,6 @@ func trigger_beat(beat_id: StringName, delay_s: float = 0.0) -> void:
 	if _played_beats.has(beat_id):
 		return
 
-	var prio := _get_beat_priority(beat_id)
-
 	if delay_s > 0.0:
 		for entry in _pending_delayed:
 			if entry.get("beat_id", &"") == beat_id:

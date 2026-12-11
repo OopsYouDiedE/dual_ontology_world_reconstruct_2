@@ -100,7 +100,14 @@ class Run:
         request = self.directory / "request.json"
         temp = request.with_suffix(".tmp")
         temp.write_text(json.dumps(dict(args, id=name, operation=operation, screenshot=screenshot)), encoding="utf-8")
-        temp.replace(request)
+        for attempt in range(5):
+            try:
+                temp.replace(request)
+                break
+            except PermissionError:
+                if attempt == 4:
+                    raise
+                time.sleep(0.05)
         reply = self.directory / f"{name}.json"
         deadline = time.monotonic() + timeout
         while True:
@@ -108,7 +115,7 @@ class Run:
                 # Windows can observe the atomic rename before its file handle is released.
                 result = json.loads(reply.read_text(encoding="utf-8"))
                 break
-            except (FileNotFoundError, PermissionError):
+            except (FileNotFoundError, PermissionError, json.JSONDecodeError):
                 pass
             code = self.process.poll()
             if code is not None or time.monotonic() >= deadline:
@@ -250,7 +257,7 @@ def environment_server():
 
     @server.tool()
     def prepare(local_copy: bool = False, with_blender: bool = False) -> dict:
-        """Prepare the project-local Godot 4.7.2 .NET and .NET 8 runtime, optionally Blender."""
+        """Prepare the project-local Godot 4.8 .NET and .NET 10 runtime, optionally Blender."""
         return environment.prepare(local_copy=local_copy, with_blender=with_blender)
 
     return server

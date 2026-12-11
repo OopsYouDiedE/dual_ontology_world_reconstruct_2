@@ -10,13 +10,13 @@ uniform float emit_gain = 0.70;
 
 void fragment() {
 	vec3 sample_rgb = has_tex ? texture(glass_tex, UV).rgb : fallback_color.rgb;
-	float luma = dot(sample_rgb, vec3(0.299, 0.587, 0.114));
+	float luma = dot(sample_rgb, vec3(0.2126, 0.7152, 0.0722));
 	// Sharp threshold so lead cames stay pitch-dark silhouettes against blazing backlit glass.
 	float glass_mask = smoothstep(0.09, 0.32, luma);
 
 	// Preserve deep jewel-like chroma (cobalt, crimson, amber, emerald) while pushing HDR luminance.
 	vec3 jewel = pow(max(sample_rgb, vec3(0.002)), vec3(1.08)) * 1.45;
-	float jewel_luma = dot(jewel, vec3(0.299, 0.587, 0.114));
+	float jewel_luma = dot(jewel, vec3(0.2126, 0.7152, 0.0722));
 	float sat_boost = mix(0.85, 1.65, daylight);
 	jewel = max(vec3(0.0), mix(vec3(jewel_luma), jewel, sat_boost));
 

@@ -118,9 +118,14 @@ static func gen_place(record, location = [0,0,0], rotation = 0):
 	record.rotation_euler[2] = rotation
 	return record
 
+static var _material_cache: Dictionary = {}
+
 static func gen_solid_material(label, color, roughness = 0.62, metallic = 0, emission = 0, glass = false):
+	var cache_key := str(label)
+	if not cache_key.is_empty() and _material_cache.has(cache_key):
+		return _material_cache[cache_key]
 	var result = StandardMaterial3D.new()
-	result.resource_name = label
+	result.resource_name = cache_key
 	result.albedo_color = Color(color)
 	result.roughness = roughness
 	result.metallic = metallic
@@ -129,6 +134,8 @@ static func gen_solid_material(label, color, roughness = 0.62, metallic = 0, emi
 		result.emission = Color(color)
 		result.emission_energy_multiplier = emission
 	if glass: result.albedo_color.a = 0.35; result.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if not cache_key.is_empty():
+		_material_cache[cache_key] = result
 	return result
 
 static func gen_palette():
@@ -141,7 +148,8 @@ static func gen_palette():
 	for i in range(tiles.size()): result["tile_"+str(i)] = gen_solid_material("LP_tile_"+str(i),tiles[i],0.83)
 	return result
 
-static func material_cache_get(_label): return null
+static func material_cache_get(label) -> StandardMaterial3D:
+	return _material_cache.get(str(label), null) as StandardMaterial3D
 static func industrial_palette(mats):
 	var result = mats.duplicate()
 	var colors = {"iron":["#51483B",0.65,0.25],"iron_dark":["#302A24",0.7,0.15],"copper":["#AA7643",0.4,0.55],"brick_red":["#8B4936",0.6,0.05],"masonry":["#B39A7D",0.86,0],"masonry_light":["#C7AF8D",0.83,0],"masonry_dark":["#8D765E",0.9,0],"sack":["#CEB98D",0.88,0]}
@@ -236,8 +244,13 @@ static func make_mesh(record) -> ArrayMesh:
 				var c = vertices[face[triangles[i+2]]]
 				if (b-a).cross(c-a).dot(normal)>0:
 					var swap = b; b = c; c = swap
-				for p in [a,b,c]: surface.set_normal(normal); surface.add_vertex(p); count += 1
+				for p in [a,b,c]:
+					surface.set_normal(normal)
+					surface.set_uv(Vector2(p[(axis+1)%3], p[(axis+2)%3]))
+					surface.add_vertex(p)
+					count += 1
 		if count>0:
+			surface.index()
 			surface.set_material(data.materials[mat_index])
 			surface.commit(result)
 	return result

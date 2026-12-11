@@ -76,6 +76,10 @@ func get_player_position() -> Vector3:
 func get_level_player() -> Node3D:
 	return null
 
+## Optional hook invoked BEFORE viewport/whitebox lighting bootstrap (e.g. set_meta("disable_whitebox_studio_lights", true)).
+func _configure_level_options() -> void:
+	pass
+
 func _ready() -> void:
 	level_manifest = define_level_manifest()
 	_merge_structure_triggers()
@@ -87,6 +91,7 @@ func _ready() -> void:
 		])
 		assert(false, "AcademyLevelBase manifest audit FAILED")
 	level_capabilities = level_manifest.get("capabilities", LevelPipeline.capabilities_expedition())
+	_configure_level_options()
 
 	# 1. Unified rendering viewport contract
 	var world_env := content_root().find_child("WorldEnvironment", true, false) as WorldEnvironment

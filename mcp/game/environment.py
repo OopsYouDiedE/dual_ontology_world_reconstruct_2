@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / ".runtime"
 LOCK = threading.Lock()
-VERSION = "4.7.2"
+VERSION = "4.8"
 BLENDER_VERSION = "4.5.3"
 
 
@@ -40,10 +40,10 @@ def resolve_dotnet(required=True, deadline=None):
     executable = "dotnet.exe" if os.name == "nt" else "dotnet"
     for candidate in [LOCAL / "dotnet" / executable, shutil.which("dotnet")]:
         if candidate and Path(candidate).is_file() and any(
-                line.startswith("8.") for line in command_output([candidate, "--list-sdks"], deadline).splitlines()):
+                line.startswith("10.") for line in command_output([candidate, "--list-sdks"], deadline).splitlines()):
             return str(Path(candidate).resolve())
     if required:
-        raise RuntimeError(".NET 8 SDK missing. Call dual-ontology-environment.prepare first.")
+        raise RuntimeError(".NET 10 SDK missing. Call dual-ontology-environment.prepare first.")
     return None
 
 
@@ -91,7 +91,16 @@ def unpack(archive, destination):
     destination.mkdir(parents=True)
     if str(archive).endswith((".tar.gz", ".tgz", ".tar.xz")):
         with tarfile.open(archive) as bundle:
-            bundle.extractall(destination, filter="data")
+            if sys.version_info >= (3, 12):
+                bundle.extractall(destination, filter="data")
+            else:
+                dest_resolved = destination.resolve()
+                for member in bundle.getmembers():
+                    if member.issym() or member.islnk():
+                        raise ValueError("Archive contains an unsafe symbolic or hard link")
+                    target = (dest_resolved / member.name).resolve()
+                    target.relative_to(dest_resolved)
+                bundle.extractall(destination)
         return
     with zipfile.ZipFile(archive) as bundle:
         for item in bundle.infolist():
@@ -156,7 +165,7 @@ def prepare(local_copy=False, with_blender=False):
         actions = []
         if not dotnet:
             LOCAL.mkdir(exist_ok=True)
-            with fetch("https://builds.dotnet.microsoft.com/dotnet/release-metadata/8.0/releases.json") as response:
+            with fetch("https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json") as response:
                 metadata = json.load(response)
             sdk = next(release["sdk"] for release in metadata["releases"] if release.get("sdk"))
             suffix = ".zip" if windows else ".tar.gz"
@@ -173,7 +182,7 @@ def prepare(local_copy=False, with_blender=False):
             if not any(stage.iterdir()):
                 stage.rmdir()
             dotnet = resolve_dotnet()
-            actions.append("installed-official-dotnet-8-sdk")
+            actions.append("installed-official-dotnet-10-sdk")
         base = LOCAL / "godot" / VERSION
         # Keep a Linux distribution alongside a Windows one in shared WSL
         # workspaces without replacing the existing installation.

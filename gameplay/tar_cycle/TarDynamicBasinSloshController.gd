@@ -175,10 +175,10 @@ func step_basin(delta: float) -> void:
 	# Restrict staining strictly to the interior cavity so exterior dry walls stay pure whitebox!
 	var world_cur_water_y: float = global_position.y + local_water_level
 	var world_max_water_y: float = global_position.y + _max_local_water_level
-	var half_inner_x: float = basin_size.x * 0.5 - wall_thickness - 0.015
-	var half_inner_z: float = basin_size.z * 0.5 - wall_thickness - 0.015
+	var half_inner_x: float = basin_size.x * 0.5 - wall_thickness + 0.015
+	var half_inner_z: float = basin_size.z * 0.5 - wall_thickness + 0.015
 	var inner_min := Vector3(global_position.x - half_inner_x, global_position.y + wall_thickness - 0.015, global_position.z - half_inner_z)
-	var inner_max := Vector3(global_position.x + half_inner_x, global_position.y + basin_size.y + 0.08, global_position.z + half_inner_z)
+	var inner_max := Vector3(global_position.x + half_inner_x, global_position.y + basin_size.y + 0.08, global_position.z + half_inner_z - 0.03)
 	_basin_wall_mat.set_shader_parameter(&"use_interior_bounds", true)
 	_basin_wall_mat.set_shader_parameter(&"interior_min", inner_min)
 	_basin_wall_mat.set_shader_parameter(&"interior_max", inner_max)

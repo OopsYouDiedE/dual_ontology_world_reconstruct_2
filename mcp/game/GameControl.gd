@@ -25,6 +25,9 @@ func _ready() -> void:
 			run_dir = path
 	set_process(not run_dir.is_empty())
 
+func _exit_tree() -> void:
+	busy = false
+
 func _process(_delta: float) -> void:
 	if busy:
 		return
@@ -35,8 +38,6 @@ func _process(_delta: float) -> void:
 	# Windows can expose a just-renamed inbox before its handle is readable.
 	if source.is_empty():
 		return
-	if DirAccess.remove_absolute(path) != OK:
-		return
 	var request: Variant = JSON.parse_string(source)
 	if not request is Dictionary:
 		return
@@ -44,10 +45,18 @@ func _process(_delta: float) -> void:
 	identifier.compile("^[0-9]{6,}$")
 	if identifier.search(str(request.get("id", ""))) == null:
 		return
+	if DirAccess.remove_absolute(path) != OK:
+		return
 	busy = true
 	_handle.call_deferred(request)
 
 func _handle(request: Dictionary) -> void:
+	await _execute_request(request)
+	busy = false
+
+func _execute_request(request: Dictionary) -> void:
+	if not is_inside_tree() or get_tree() == null:
+		return
 	var id := str(request["id"])
 	var frames := clampi(int(request.get("frames", 1)), 1, 120)
 	var operation := str(request.get("operation", ""))
@@ -110,7 +119,7 @@ func _handle(request: Dictionary) -> void:
 		"window_backend": DisplayServer.get_name(), "viewport_size": [size.x, size.y]}
 	# Standard fields so a test can assert without reading the picture.
 	result["base"] = {"frame": Engine.get_process_frames(), "fps": Engine.get_frames_per_second(),
-		"mouse_mode": Input.mouse_mode, "scene_name": scene.name if is_instance_valid(scene) else ""}
+		"mouse_mode": Input.mouse_mode, "scene_name": String(scene.name) if is_instance_valid(scene) else ""}
 	if error.is_empty() and is_instance_valid(scene) and scene.has_method("mcp_observe"):
 		var state: Variant = scene.call("mcp_observe")
 		if state is Dictionary:
@@ -135,7 +144,6 @@ func _handle(request: Dictionary) -> void:
 		file.store_string(JSON.stringify(result))
 		file.close()
 		DirAccess.rename_absolute(temporary, run_dir.path_join(id + ".json"))
-	busy = false
 
 func _send_action(action: StringName, pressed: bool) -> void:
 	var event := InputEventAction.new()
@@ -156,7 +164,7 @@ func _is_blank(image: Image) -> bool:
 	var size := image.get_size()
 	for row in range(1, 9):
 		for column in range(1, 9):
-			var pixel := image.get_pixel(size.x * column / 9, size.y * row / 9)
+			var pixel := image.get_pixel(int(float(size.x * column) / 9.0), int(float(size.y * row) / 9.0))
 			if pixel.v > 0.02:
 				return false
 	return true

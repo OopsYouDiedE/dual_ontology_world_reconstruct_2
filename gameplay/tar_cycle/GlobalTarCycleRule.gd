@@ -18,7 +18,7 @@ signal player_submerged(safe_anchor: Transform3D, dropped_items: Array[StringNam
 
 @export var config: TarCycleConfig = TarCycleConfig.new()
 @export var tar_enabled: bool = true
-@export var debug_hotkeys_enabled: bool = true
+@export var debug_hotkeys_enabled: bool = false
 @export var standalone_process: bool = false
 
 @export_group("Whitebox Shared Materials")
@@ -315,10 +315,6 @@ func _update_shaders(p: float) -> void:
 		whitebox_surface_material.set_shader_parameter(&"seep_strength", seep_strength)
 		whitebox_surface_material.set_shader_parameter(&"false_calm", is_calm_pause)
 
-	if tar_liquid_material != null:
-		tar_liquid_material.set_shader_parameter(&"tar_progress", p)
-		tar_liquid_material.set_shader_parameter(&"false_calm", is_calm_pause)
-
 	if vfx_director != null and is_instance_valid(vfx_director):
 		vfx_director.call("sync_visuals", 0.0)
 	else:
@@ -407,11 +403,25 @@ func facts() -> Dictionary:
 		"tar_mode": int(active_mode),
 	}
 
+func _exit_tree() -> void:
+	RenderingServer.global_shader_parameter_set(&"tar_progress", 0.0)
+	RenderingServer.global_shader_parameter_set(&"tar_seep_strength", 0.0)
+	RenderingServer.global_shader_parameter_set(&"tar_height", -0.08)
+	RenderingServer.global_shader_parameter_set(&"tar_false_calm", 0.0)
+	RenderingServer.global_shader_parameter_set(&"tar_exclusion_min", Vector3(-9999.0, -9999.0, -9999.0))
+	RenderingServer.global_shader_parameter_set(&"tar_exclusion_max", Vector3(-9998.0, -9998.0, -9998.0))
+
 func capture() -> Dictionary:
+	var anchors: Array[Transform3D] = []
+	for xf in _safe_anchor_ring:
+		anchors.append(xf)
 	return {
 		"elapsed_sec": elapsed_sec,
 		"active_mode": int(active_mode),
 		"time_scale": time_scale,
+		"last_phase": String(_last_phase),
+		"submerged_triggered": _submerged_triggered,
+		"safe_anchor_ring": anchors,
 	}
 
 func restore(snap: Dictionary) -> void:
@@ -419,6 +429,15 @@ func restore(snap: Dictionary) -> void:
 		active_mode = int(snap["active_mode"]) as TarCycleConfig.TarMode
 	if snap.has("time_scale"):
 		time_scale = float(snap["time_scale"])
+	if snap.has("last_phase"):
+		_last_phase = StringName(str(snap["last_phase"]))
+	if snap.has("submerged_triggered"):
+		_submerged_triggered = bool(snap["submerged_triggered"])
+	if snap.has("safe_anchor_ring") and snap["safe_anchor_ring"] is Array:
+		_safe_anchor_ring.clear()
+		for item in snap["safe_anchor_ring"]:
+			if item is Transform3D:
+				_safe_anchor_ring.append(item)
 	if snap.has("elapsed_sec"):
 		set_elapsed_seconds(float(snap["elapsed_sec"]))
 	else:
@@ -430,7 +449,7 @@ func describe() -> String:
 	return "%s (%s) %.1f%%, %.2fm, %d exclusions" % [String(get_stage()), String(_last_phase), pct, current_tar_height, _exclusions.size()]
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not debug_hotkeys_enabled or not (event is InputEventKey) or not event.pressed:
+	if not debug_hotkeys_enabled or not OS.is_debug_build() or not (event is InputEventKey) or not event.pressed:
 		return
 	match event.keycode:
 		KEY_F5:

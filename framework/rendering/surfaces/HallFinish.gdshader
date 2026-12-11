@@ -80,7 +80,7 @@ vec3 sample_triplanar_normal_world(sampler2D ntex, vec3 wp, vec3 wn, vec3 w, flo
 
 void vertex() {
 	point_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	normal_world = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	normal_world = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
@@ -88,13 +88,14 @@ void fragment() {
 	float wash = 0.5;
 	float broad = 0.5;
 	float rough_out = surface_roughness;
+	vec3 wp_fw = fwidth(point_world);
 
 	if (use_triplanar) {
 		vec3 wn = normalize(normal_world);
 		vec3 w = triplanar_blend(wn);
 		vec3 base_tex = sample_triplanar(albedo_tex, point_world, w, triplanar_scale);
 		vec3 macro = sample_triplanar(macro_tex, point_world, w, macro_scale);
-		wash = dot(macro, vec3(0.299, 0.587, 0.114));
+		wash = dot(macro, vec3(0.2126, 0.7152, 0.0722));
 		broad = wash;
 		// Blend neutral 1.0 toward sampled seamless texture according to triplanar_detail
 		vec3 detail_mod = mix(vec3(1.0), base_tex, triplanar_detail);
@@ -107,7 +108,7 @@ void fragment() {
 			NORMAL = normalize((VIEW_MATRIX * vec4(perturbed_w, 0.0)).xyz);
 		}
 		// Subtle roughness variation derived from luminance of the painterly surface
-		float tex_luma = dot(base_tex, vec3(0.299, 0.587, 0.114));
+		float tex_luma = dot(base_tex, vec3(0.2126, 0.7152, 0.0722));
 		rough_out = clamp(surface_roughness + (0.95 - tex_luma) * 0.22, 0.18, 0.98);
 	} else {
 		broad = field(point_world * vec3(1.7, 1.2, 1.7));
@@ -147,7 +148,8 @@ void fragment() {
 		vec2 q = vec2(qx, row + fy);
 		vec2 cell = floor(q);
 		vec2 f = vec2(fract(qx), fy);
-		vec2 px = max(fwidth(vec2(qx, masonry.y / flag_size.y)), vec2(1e-5));
+		vec2 masonry_fw = ashlar ? vec2(abs(normal_world.x) > 0.5 ? wp_fw.z : wp_fw.x, wp_fw.y) : wp_fw.xz;
+		vec2 px = max(masonry_fw / flag_size, vec2(1e-5));
 		float jw = (ashlar ? 0.006 : 0.010) / min(flag_size.x, flag_size.y);
 		float left_open = step(0.66, hash(vec3(cell.x, row, 5.0)));
 		float right_open = step(0.66, hash(vec3(cell.x + 1.0, row, 5.0)));
@@ -161,7 +163,8 @@ void fragment() {
 		// Hairline cracks: a noise isoline inside about a third of the stones.
 		float crack_on = step(0.64, hash(vec3(cell.yx, 11.0)));
 		float n = field(vec3(masonry * 3.1, stone * 9.0));
-		float crack = crack_on * (1.0 - smoothstep(0.0, 1.0, abs(n - 0.5) / max(fwidth(n) * 1.1, 1e-5)))
+		float crack_fw = max(length(masonry_fw) * 3.1 * 1.1, 1e-5);
+		float crack = crack_on * (1.0 - smoothstep(0.0, 1.0, abs(n - 0.5) / crack_fw))
 			* smoothstep(0.08, 0.2, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)));
 		tone = mix(tone, joint_color.rgb, clamp(max(joint, crack * (ashlar ? 0.34 : 0.85)), 0.0, 1.0));
 	}

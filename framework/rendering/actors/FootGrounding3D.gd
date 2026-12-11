@@ -12,6 +12,8 @@ extends SkeletonModifier3D
 ## ground lock, so swing trajectories stay authored. With no ground under a foot, that foot is
 ## left alone. Pure skeleton-space math, bone-axis agnostic.
 
+signal foot_planted(foot_idx: int, world_pos: Vector3, surface_collider: Object)
+
 enum Role { PLAN, ALIGN }
 
 var role := Role.PLAN
@@ -50,6 +52,8 @@ func add_foot(upper: int, lower: int, foot: int, toe: int, target: Node3D, pole:
 		"upper": upper, "lower": lower, "foot": foot, "toe": toe, "target": target, "pole": pole,
 		"rest_h": NAN, "toe_rest_h": NAN, "lift": 0.0, "off": 0.0, "normal": Vector3.UP, "w": 0.0, "anim_h": 0.0,
 		"anim_basis": Basis(), "anim_pos": Vector3.ZERO, "hit": false,
+		"was_planted": false, "ray_hit": false, "ray_pos": Vector3.ZERO, "ray_normal": Vector3.UP,
+		"ray_collider": null, "ray_valid": false,
 	})
 
 func reset_state() -> void:
@@ -59,6 +63,42 @@ func reset_state() -> void:
 		f.off = 0.0
 		f.normal = Vector3.UP
 		f.w = 0.0
+		f.hit = false
+		f.was_planted = false
+		f.ray_hit = false
+		f.ray_collider = null
+		f.ray_valid = false
+
+func _physics_process(_delta: float) -> void:
+	if role != Role.PLAN or body == null or not is_inside_tree() or feet.is_empty():
+		return
+	var skel := get_skeleton()
+	var world := get_world_3d()
+	if skel == null or world == null:
+		return
+	var space := world.direct_space_state
+	if space == null:
+		return
+	if not _exclude_resolved:
+		_resolve_exclude()
+	var s_xf := skel.global_transform
+	var root_y := body.global_position.y
+	_ray_query.collision_mask = collision_mask
+	_ray_query.exclude = _exclude
+	_ray_query.hit_back_faces = false
+	for f in feet:
+		var a: Vector3 = f.anim_pos if _primed else (s_xf * skel.get_bone_global_pose(f.foot).origin)
+		_ray_query.from = Vector3(a.x, maxf(a.y, root_y + max_step_up), a.z)
+		_ray_query.to = Vector3(a.x, root_y - max_step_down, a.z)
+		var hit := space.intersect_ray_into(_ray_query, _ray_result)
+		f.ray_hit = hit
+		f.ray_valid = true
+		if hit:
+			f.ray_pos = _ray_result.position
+			f.ray_normal = _ray_result.normal.normalized()
+			f.ray_collider = _ray_result.collider
+		else:
+			f.ray_collider = null
 
 func _process_modification_with_delta(delta: float) -> void:
 	var skel := get_skeleton()
@@ -72,7 +112,6 @@ func _process_modification_with_delta(delta: float) -> void:
 func _plan(skel: Skeleton3D, delta: float) -> void:
 	var s_xf := skel.global_transform
 	var root_y := body.global_position.y
-	var space := get_world_3d().direct_space_state if get_world_3d() != null else null
 	if not _exclude_resolved:
 		_resolve_exclude()
 	var dt := maxf(delta, 0.0001)
@@ -89,7 +128,8 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 	var min_slope_y := cos(deg_to_rad(max_slope_deg))
 	var pelvis_want := 0.0
 	var b_inv := body.global_transform.affine_inverse()
-	for f in feet:
+	for foot_idx in feet.size():
+		var f := feet[foot_idx]
 		var foot_s := skel.get_bone_global_pose(f.foot)
 		var a := s_xf * foot_s.origin
 		f.anim_pos = a
@@ -106,26 +146,24 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 			var toe_y := (s_xf * skel.get_bone_global_pose(f.toe).origin).y - root_y
 			lift = minf(lift, toe_y - f.toe_rest_h)
 		f.lift = lift
-		var ray_hit := false
-		if space != null:
-			_ray_query.from = Vector3(a.x, maxf(a.y, root_y + max_step_up), a.z)
-			_ray_query.to = Vector3(a.x, root_y - max_step_down, a.z)
-			_ray_query.collision_mask = collision_mask
-			_ray_query.exclude = _exclude
-			_ray_query.hit_back_faces = false
-			ray_hit = space.intersect_ray_into(_ray_query, _ray_result)
-		var ok := ray_hit and _ray_result.normal.y >= min_slope_y
+		# Consume raycast results cached during _physics_process() for thread safety.
+		var ray_hit: bool = bool(f.ray_valid) and bool(f.ray_hit)
+		var ray_n: Vector3 = f.ray_normal as Vector3
+		var ok := ray_hit and ray_n.y >= min_slope_y
 		f.hit = ok
 		var want_off := 0.0
 		var want_n := Vector3.UP
 		var want_w := 0.0
 		if ok:
-			var n: Vector3 = _ray_result.normal.normalized()
-			var p: Vector3 = _ray_result.position
-			var gy := p.y - (n.x * (a.x - p.x) + n.z * (a.z - p.z)) / n.y
-			want_off = clampf(gy - root_y, -max_step_down, max_step_up)
-			want_n = n
+			var p: Vector3 = f.ray_pos as Vector3
+			# Vertical ray at (a.x, a.z) already hits directly under the foot (p.x == a.x, p.z == a.z).
+			want_off = clampf(p.y - root_y, -max_step_down, max_step_up)
+			want_n = ray_n
 			want_w = 1.0 - smoothstep(lo, hi, lift)
+		var is_planted_now := ok and want_w >= 0.5
+		if is_planted_now and not bool(f.was_planted) and _primed:
+			foot_planted.emit(foot_idx, f.ray_pos as Vector3, f.ray_collider as Object)
+		f.was_planted = is_planted_now
 		f.off = lerpf(f.off, want_off, k_ground)
 		var cur_n := f.normal as Vector3
 		# slerp's cross-product axis underflows to a denormal when the normals are nearly parallel,
@@ -151,8 +189,10 @@ func _plan(skel: Skeleton3D, delta: float) -> void:
 	for f in feet:
 		var a: Vector3 = f.anim_pos
 		var n: Vector3 = f.normal
-		# Keep the animated clearance along the ground normal, without moving the foot sideways.
-		var grounded: Vector3 = Vector3(a.x, root_y + f.off + f.anim_h / maxf(n.y, 0.2), a.z)
+		# Keep animated clearance without dividing by n.y (which floats +41% on 45-deg slopes);
+		# add a small bounded slope compensation instead.
+		var slope_comp := minf(maxf(0.0, f.anim_h) * (1.0 - clampf(n.y, 0.5, 1.0)) * 0.25, 0.04)
+		var grounded: Vector3 = Vector3(a.x, root_y + f.off + f.anim_h + slope_comp, a.z)
 		var target := a.lerp(grounded, f.w)
 		(f.target as Node3D).global_position = target
 		var hip_w := s_xf * skel.get_bone_global_pose(f.upper).origin

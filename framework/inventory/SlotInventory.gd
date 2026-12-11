@@ -20,6 +20,7 @@ signal items_overflowed(items: Array[Dictionary])
 signal items_dropped_to_world(items: Array[Dictionary])
 signal world_container_opened(container: _Container)
 signal world_container_closed(container: _Container)
+signal world_container_modified(container: _Container)
 signal hands_swapped(left_item: Dictionary, right_item: Dictionary)
 signal strap_draw_started(slot_index: int, item: Dictionary, draw_time: float, is_stow: bool)
 
@@ -336,6 +337,7 @@ func quick_transfer(from_container: _Container, uid: String) -> String:
 		var new_uid := transfer_item(from_container, uid, _active_world_container)
 		if not new_uid.is_empty():
 			_refresh_two_handed_state()
+			_notify_world_container_modified(_active_world_container)
 			inventory_changed.emit()
 		return new_uid
 
@@ -378,6 +380,7 @@ func quick_equip_hand(from_container: _Container, uid: String) -> String:
 		var new_uid := transfer_item(from_container, uid, dst)
 		if not new_uid.is_empty():
 			_refresh_two_handed_state()
+			_notify_world_container_modified(from_container, dst)
 			inventory_changed.emit()
 			return new_uid
 	return ""
@@ -394,6 +397,7 @@ func auto_sort_container(container_id: StringName, group_by_category: bool = fal
 		return false
 	var ok := target.auto_sort(true, group_by_category)
 	if ok:
+		_notify_world_container_modified(target)
 		inventory_changed.emit()
 	return ok
 
@@ -402,6 +406,7 @@ func toggle_pin(container: _Container, uid: String) -> bool:
 	if container == null or uid.is_empty():
 		return false
 	var res := container.toggle_pinned(uid)
+	_notify_world_container_modified(container)
 	inventory_changed.emit()
 	return res
 
@@ -410,11 +415,55 @@ func toggle_lock(container: _Container, uid: String) -> bool:
 	if container == null or uid.is_empty():
 		return false
 	var res := container.toggle_locked(uid)
+	_notify_world_container_modified(container)
 	inventory_changed.emit()
 	return res
 
 
+func _notify_world_container_modified(c1: _Container, c2: _Container = null) -> void:
+	if _active_world_container == null:
+		return
+	if c1 == _active_world_container or c2 == _active_world_container:
+		world_container_modified.emit(_active_world_container)
+
+
+func _restore_placement(container: _Container, placement: Dictionary) -> String:
+	if container == null or placement.is_empty():
+		return ""
+	var item: Dictionary = placement.get("item", {})
+	var p_uid := str(placement.get("uid", ""))
+	var restored_uid := ""
+	if container.mode == _Container.StorageMode.MODE_FIXED_SLOTS:
+		var slot_idx := int(placement.get("slot_index", -1))
+		if slot_idx >= 0:
+			restored_uid = container.place_in_slot(slot_idx, item, p_uid)
+		if restored_uid.is_empty():
+			restored_uid = container.add_item(item, p_uid)
+	else:
+		var pos: Vector2i = placement.get("pos", Vector2i(-1, -1))
+		var rot := bool(placement.get("rotated", false))
+		if pos.x >= 0 and pos.y >= 0:
+			restored_uid = container.place_at(item, pos, rot, p_uid)
+		if restored_uid.is_empty():
+			restored_uid = container.add_item(item, p_uid)
+	if not restored_uid.is_empty():
+		if bool(placement.get("pinned", false)):
+			container.set_pinned(restored_uid, true)
+		if bool(placement.get("locked", false)):
+			container.set_locked(restored_uid, true)
+	return restored_uid
+
+
+func _hand_id_for_container(container: _Container) -> StringName:
+	if container == _right_hand:
+		return SLOT_RIGHT_HAND
+	if container == _left_hand:
+		return SLOT_LEFT_HAND
+	return &""
+
+
 ## Moves an item between any two containers, supporting Dredge-style 1-for-1 single-overlap hot-swap!
+## Guarantees atomic rollback if the displaced item cannot be seated (zero item loss).
 ## Returns {"ok": bool, "uid": String, "swapped_item": Dictionary}.
 func drop_or_swap_item(
 	from_container: _Container,
@@ -430,52 +479,171 @@ func drop_or_swap_item(
 		return {"ok": false}
 	if from_container != to_container and from_container.is_locked(uid):
 		return {"ok": false, "reason": "source_locked"}
+	var moving_item: Dictionary = src_p["item"]
 
-	# Same container move/rotate
+	# Same container move/rotate/swap
 	if from_container == to_container:
+		if from_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS:
+			var target_slot := target_pos.x
+			if target_slot < 0 or target_slot >= from_container.max_items:
+				return {"ok": false}
+			var src_slot := int(src_p.get("slot_index", -1))
+			if src_slot == target_slot:
+				return {"ok": false}
+			if from_container.move_item(uid, Vector2i(target_slot, 0), false):
+				_notify_world_container_modified(from_container)
+				inventory_changed.emit()
+				return {"ok": true, "uid": uid, "swapped_item": {}}
+			var ex_p := from_container.get_placement_in_slot(target_slot)
+			if ex_p.is_empty():
+				return {"ok": false}
+			var ex_uid := str(ex_p["uid"])
+			if from_container.is_locked(ex_uid):
+				return {"ok": false, "reason": "target_locked"}
+			from_container.remove_from_slot(src_slot)
+			from_container.remove_from_slot(target_slot)
+			var p1 := from_container.place_in_slot(target_slot, moving_item, uid)
+			var p2 := from_container.place_in_slot(src_slot, ex_p["item"] as Dictionary, ex_uid)
+			if p1.is_empty() or p2.is_empty():
+				if not p1.is_empty():
+					from_container.remove_item_by_uid(p1)
+				if not p2.is_empty():
+					from_container.remove_item_by_uid(p2)
+				_restore_placement(from_container, src_p)
+				_restore_placement(from_container, ex_p)
+				return {"ok": false, "reason": "swap_rollback"}
+			if bool(src_p.get("pinned", false)):
+				from_container.set_pinned(p1, true)
+			if bool(ex_p.get("pinned", false)):
+				from_container.set_pinned(p2, true)
+			_notify_world_container_modified(from_container)
+			inventory_changed.emit()
+			return {"ok": true, "uid": p1, "swapped_item": {}}
+
 		if target_pos.x < 0 or target_pos.y < 0:
 			return {"ok": false}
 		if from_container.move_item(uid, target_pos, rotated):
+			_notify_world_container_modified(from_container)
 			inventory_changed.emit()
 			return {"ok": true, "uid": uid, "swapped_item": {}}
-		# Try 1-for-1 hot-swap within same grid container
+		# Try 1-for-1 hot-swap within same grid container (strictly rollback if displaced item cannot be reseated)
 		if from_container.mode == _Container.StorageMode.MODE_GRID:
-			var overlaps := from_container.get_overlapping_uids(src_p["item"] as Dictionary, target_pos, rotated, uid)
+			var overlaps := from_container.get_overlapping_uids(moving_item, target_pos, rotated, uid)
 			if overlaps.size() == 1 and overlaps[0] != "__OOB__" and not from_container.is_locked(overlaps[0]):
 				var other_uid := overlaps[0]
 				var other_p := from_container.get_placement(other_uid)
 				from_container.remove_item_by_uid(uid)
 				from_container.remove_item_by_uid(other_uid)
-				var placed_uid := from_container.place_at(src_p["item"] as Dictionary, target_pos, rotated, uid)
+				var placed_uid := from_container.place_at(moving_item, target_pos, rotated, uid)
 				if not placed_uid.is_empty():
-					# Attempt to seat displaced item into original position or return to caller cursor
 					var reseat := from_container.place_at(other_p["item"] as Dictionary, src_p["pos"] as Vector2i, bool(other_p["rotated"]), other_uid)
-					inventory_changed.emit()
+					if reseat.is_empty():
+						reseat = from_container.add_item(other_p["item"] as Dictionary, other_uid)
 					if not reseat.is_empty():
+						if bool(src_p.get("pinned", false)):
+							from_container.set_pinned(placed_uid, true)
+						if bool(other_p.get("pinned", false)):
+							from_container.set_pinned(reseat, true)
+						_notify_world_container_modified(from_container)
+						inventory_changed.emit()
 						return {"ok": true, "uid": placed_uid, "swapped_item": {}}
-					return {"ok": true, "uid": placed_uid, "swapped_item": other_p["item"], "swapped_uid": other_uid}
-				# Rollback if unexpected failure
-				from_container.place_at(src_p["item"] as Dictionary, src_p["pos"] as Vector2i, bool(src_p["rotated"]), uid)
-				from_container.place_at(other_p["item"] as Dictionary, other_p["pos"] as Vector2i, bool(other_p["rotated"]), other_uid)
-		return {"ok": false}
+					from_container.remove_item_by_uid(placed_uid)
+				# Full rollback so neither item is lost
+				_restore_placement(from_container, src_p)
+				_restore_placement(from_container, other_p)
+		return {"ok": false, "reason": "swap_rollback"}
 
-	# Cross-container grid hot-swap
+	# Check two-handed hand lock on target hand
+	var target_hand := _hand_id_for_container(to_container)
+	if target_hand != &"":
+		if _is_hand_blocked_by_two_handed(target_hand):
+			return {"ok": false, "reason": "two_handed_blocked"}
+		if _ItemData.is_two_handed(moving_item) and not _can_claim_two_handed(target_hand):
+			return {"ok": false, "reason": "two_handed_requires_free_hand"}
+
+	# Cross-container fixed-slot drop or 1-for-1 swap
+	if to_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS and target_pos.x >= 0:
+		var slot_idx := target_pos.x
+		if slot_idx >= to_container.max_items or not to_container.can_accept_item(moving_item):
+			return {"ok": false, "reason": "slot_rejected"}
+		var ex_p := to_container.get_placement_in_slot(slot_idx)
+		if ex_p.is_empty():
+			var placed_uid := transfer_item(from_container, uid, to_container, Vector2i(slot_idx, 0), false)
+			if placed_uid.is_empty():
+				return {"ok": false}
+			_refresh_two_handed_state()
+			_notify_world_container_modified(from_container, to_container)
+			inventory_changed.emit()
+			return {"ok": true, "uid": placed_uid, "swapped_item": {}}
+		var ex_uid := str(ex_p["uid"])
+		var ex_item: Dictionary = ex_p["item"]
+		if to_container.is_locked(ex_uid) or not from_container.can_accept_item(ex_item):
+			return {"ok": false, "reason": "swap_rejected"}
+		from_container.remove_item_by_uid(uid)
+		to_container.remove_from_slot(slot_idx)
+		var new_to_uid := to_container.place_in_slot(slot_idx, moving_item, uid)
+		var new_from_uid := ""
+		if not new_to_uid.is_empty():
+			if from_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS:
+				var src_slot := int(src_p.get("slot_index", -1))
+				if src_slot >= 0:
+					new_from_uid = from_container.place_in_slot(src_slot, ex_item, ex_uid)
+			if new_from_uid.is_empty():
+				new_from_uid = from_container.add_item(ex_item, ex_uid)
+		if new_to_uid.is_empty() or new_from_uid.is_empty():
+			if not new_to_uid.is_empty():
+				to_container.remove_item_by_uid(new_to_uid)
+			if not new_from_uid.is_empty():
+				from_container.remove_item_by_uid(new_from_uid)
+			_restore_placement(from_container, src_p)
+			_restore_placement(to_container, ex_p)
+			return {"ok": false, "reason": "swap_rollback"}
+		if bool(src_p.get("pinned", false)):
+			to_container.set_pinned(new_to_uid, true)
+		if bool(ex_p.get("pinned", false)):
+			from_container.set_pinned(new_from_uid, true)
+		_refresh_two_handed_state()
+		_notify_world_container_modified(from_container, to_container)
+		inventory_changed.emit()
+		return {"ok": true, "uid": new_to_uid, "swapped_item": {}}
+
+	# Cross-container grid hot-swap with atomic rollback on failure
 	if to_container.mode == _Container.StorageMode.MODE_GRID and target_pos.x >= 0 and target_pos.y >= 0:
-		var swap_res := to_container.place_or_swap_at(src_p["item"] as Dictionary, target_pos, rotated, uid)
+		var swap_res := to_container.place_or_swap_at(moving_item, target_pos, rotated, uid)
 		if bool(swap_res.get("ok", false)):
+			var placed_uid := str(swap_res.get("uid", ""))
 			from_container.remove_item_by_uid(uid)
 			var displaced: Dictionary = swap_res.get("swapped_item", {})
+			var disp_p: Dictionary = swap_res.get("swapped_placement", {})
 			if not displaced.is_empty():
 				var disp_uid := str(swap_res.get("swapped_uid", ""))
-				if not from_container.add_item(displaced, disp_uid).is_empty():
-					swap_res["swapped_item"] = {}
+				var reseated_uid := ""
+				if from_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS:
+					var src_slot := int(src_p.get("slot_index", -1))
+					if src_slot >= 0:
+						reseated_uid = from_container.place_in_slot(src_slot, displaced, disp_uid)
+				if reseated_uid.is_empty():
+					reseated_uid = from_container.add_item(displaced, disp_uid)
+				if reseated_uid.is_empty():
+					# Rollback completely so the displaced item is never silently deleted
+					to_container.remove_item_by_uid(placed_uid)
+					_restore_placement(to_container, disp_p)
+					_restore_placement(from_container, src_p)
+					return {"ok": false, "reason": "swap_rollback"}
+				if bool(disp_p.get("pinned", false)):
+					from_container.set_pinned(reseated_uid, true)
+				swap_res["swapped_item"] = {}
+			if bool(src_p.get("pinned", false)):
+				to_container.set_pinned(placed_uid, true)
 			_refresh_two_handed_state()
+			_notify_world_container_modified(from_container, to_container)
 			inventory_changed.emit()
 		return swap_res
 
 	var new_uid := transfer_item(from_container, uid, to_container, target_pos, rotated)
 	if not new_uid.is_empty():
 		_refresh_two_handed_state()
+		_notify_world_container_modified(from_container, to_container)
 		inventory_changed.emit()
 		return {"ok": true, "uid": new_uid, "swapped_item": {}}
 	return {"ok": false}
@@ -609,6 +777,7 @@ func transfer_to_world_container(
 	var new_uid := transfer_item(src, uid, world_container, target_pos, rotated)
 	if not new_uid.is_empty():
 		_refresh_two_handed_state()
+		_notify_world_container_modified(world_container)
 		inventory_changed.emit()
 	return new_uid
 
@@ -634,6 +803,7 @@ func transfer_from_world_container(
 		var new_uid := transfer_item(world_container, uid, dst, target_pos, rotated)
 		if not new_uid.is_empty():
 			_refresh_two_handed_state()
+			_notify_world_container_modified(world_container)
 			inventory_changed.emit()
 		return new_uid
 
@@ -644,6 +814,7 @@ func transfer_from_world_container(
 		var new_uid := transfer_item(world_container, uid, dst)
 		if not new_uid.is_empty():
 			_refresh_two_handed_state()
+			_notify_world_container_modified(world_container)
 			var slot_id := _resolve_public_slot_id(cid, dst, new_uid)
 			item_added.emit(slot_id, item.duplicate(true))
 			inventory_changed.emit()

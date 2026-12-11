@@ -8,6 +8,8 @@ class_name FactExpression
 ## Facts that do not exist yet make the expression fail quietly: the default comes back until
 ## the rule that publishes them is awake.
 
+const MAX_EXPRESSION_LENGTH := 1024
+
 var source := ""
 ## Last parse or run error ("" when fine).
 var error := ""
@@ -22,6 +24,13 @@ func _init(text := "") -> void:
 
 func _compile() -> void:
 	_parsed_source = source
+	if source.length() > MAX_EXPRESSION_LENGTH:
+		error = "expression exceeds maximum length (%d)" % MAX_EXPRESSION_LENGTH
+		_expr = null
+		_ref_names = PackedStringArray()
+		_ref_sn.clear()
+		_values.clear()
+		return
 	_ref_names = unknown_names(source, PackedStringArray())
 	_ref_sn.clear()
 	for n in _ref_names:
@@ -54,20 +63,22 @@ func evaluate(facts: Dictionary, default_value = null):
 			else:
 				error = "missing fact " + k
 				return default_value
-	var out = _expr.execute(_values, null, false)
+	var out = _expr.execute(_values, null, false, true)
 	if _expr.has_execute_failed():
 		error = _expr.get_error_text()
 		return default_value
 	error = ""
 	return out
 
-const WORDS := ["and", "or", "not", "in", "true", "false", "null", "self", "PI", "TAU", "INF", "NAN"]
+const WORDS := ["and", "or", "not", "in", "true", "false", "null", "PI", "TAU", "INF", "NAN"]
 
 ## Read `text` against the fact names alone: "" when it parses and every name in it is a fact.
 ## (Expression itself takes an unknown name for a property of `self` and only fails when run.)
 static func check(text: String, names: PackedStringArray) -> String:
 	if text.strip_edges().is_empty():
 		return ""
+	if text.length() > MAX_EXPRESSION_LENGTH:
+		return "expression exceeds maximum length (%d)" % MAX_EXPRESSION_LENGTH
 	var e := Expression.new()
 	if e.parse(text, names) != OK:
 		return e.get_error_text()
@@ -149,10 +160,12 @@ static func names_axis(expression: String, axis: String, prefixes := ["phase_", 
 		var needle: String = str(k) + axis
 		var at: int = expression.find(needle)
 		while at >= 0:
+			var left_ok: bool = at == 0 or not _is_ident_char(expression.unicode_at(at - 1))
 			var end: int = at + needle.length()
-			if end >= expression.length() or not _is_ident_char(expression.unicode_at(end)):
+			var right_ok: bool = end >= expression.length() or not _is_ident_char(expression.unicode_at(end))
+			if left_ok and right_ok:
 				return true
-			at = expression.find(needle, end)
+			at = expression.find(needle, at + 1)
 	return false
 
 static func _is_ident_char(c: int) -> bool:

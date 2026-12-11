@@ -53,6 +53,10 @@ extends "res://world/structure/StructurePiece3D.gd"
 	set(v):
 		plinth_color = v
 		mesh_changed()
+@export var with_collision: bool = true:
+	set(v):
+		with_collision = v
+		mesh_changed()
 
 @export_group("")
 @export_tool_button("Rebuild", "Reload") var rebuild_action := rebuild
@@ -108,6 +112,7 @@ func _build_notre_dame_shell(m_wall: Material, m_roof: Material, m_plinth: Mater
 	apse_plinth.position = Vector3(31.0, -pd * 0.5, 0.0)
 	apse_plinth.material_override = m_plinth
 	plinth_group.add_child(apse_plinth)
+	_attach_cylinder_collider(apse_plinth, maxf(cyl.top_radius, cyl.bottom_radius), cyl.height)
 
 	var walls_group := _make_group("OuterCladdingWalls")
 	var wt := maxf(wall_thickness, 0.85)
@@ -161,6 +166,7 @@ func _build_notre_dame_shell(m_wall: Material, m_roof: Material, m_plinth: Mater
 	apse_cap.position = Vector3(31.0, 34.5 + rh * 0.5, 0.0)
 	apse_cap.material_override = m_roof
 	roof_group.add_child(apse_cap)
+	_attach_cylinder_collider(apse_cap, maxf(cone.top_radius, cone.bottom_radius), cone.height)
 	var amb_roof := MeshInstance3D.new()
 	amb_roof.name = "ApseAmbulatoryRoof"
 	var amb := CylinderMesh.new()
@@ -172,6 +178,7 @@ func _build_notre_dame_shell(m_wall: Material, m_roof: Material, m_plinth: Mater
 	amb_roof.position = Vector3(31.0, 22.8, 0.0)
 	amb_roof.material_override = m_roof
 	roof_group.add_child(amb_roof)
+	_attach_cylinder_collider(amb_roof, maxf(amb.top_radius, amb.bottom_radius), amb.height)
 
 	var seals_group := _make_group("PortalEndWallSeals")
 	# West facade flanking corner seals & upper lintel closure above portals (keeping Y=0..5.2 doors open)
@@ -256,6 +263,17 @@ func _add_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, mat_
 	mi.material_override = mat_res
 	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	parent.add_child(mi)
+	if with_collision:
+		var body := StaticBody3D.new()
+		body.name = "ColBody"
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = sz
+		col.shape = shape
+		body.add_child(col)
+		mi.add_child(body)
 	return mi
 
 func _add_prism(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, rot_y: float, mat_res: Material) -> MeshInstance3D:
@@ -269,7 +287,31 @@ func _add_prism(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, ro
 	mi.material_override = mat_res
 	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	parent.add_child(mi)
+	if with_collision:
+		var body := StaticBody3D.new()
+		body.name = "ColBody"
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var col := CollisionShape3D.new()
+		col.shape = p.create_convex_shape()
+		body.add_child(col)
+		mi.add_child(body)
 	return mi
+
+func _attach_cylinder_collider(mi: MeshInstance3D, radius: float, height: float) -> void:
+	if not with_collision:
+		return
+	var body := StaticBody3D.new()
+	body.name = "ColBody"
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var col := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	col.shape = shape
+	body.add_child(col)
+	mi.add_child(body)
 
 func _make_stone_mat(col: Color, rough: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

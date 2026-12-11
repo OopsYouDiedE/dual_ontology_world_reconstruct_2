@@ -88,24 +88,23 @@ static func _build_chessboard_endgame(
 	_box(root, helpers, board_node, "Board_Frame_E", Vector3(0.200, 0.014, -0.200), Vector3(0.234, 0.026, 0.200), frame_mat, true)
 
 	# 8x8 Alternating checkerboard squares inside [-0.192, +0.192], y in [0.014, 0.020]
+	# Leave owner unset on these 64 procedural tiles so they do not bloat 1-1.tscn on save.
 	var tile_step := 0.048
 	var tile_half := 0.023 # 0.002m crisp seam between tiles
+	var tile_mesh := BoxMesh.new()
+	tile_mesh.size = Vector3(tile_half * 2.0, 0.006, tile_half * 2.0)
 	for row in range(8):
 		for col in range(8):
 			var tx := -0.192 + (float(col) + 0.5) * tile_step
 			var tz := -0.192 + (float(row) + 0.5) * tile_step
 			var is_light := ((row + col) % 2) == 0
-			var sq_mat := sq_light_mat if is_light else sq_dark_mat
-			_box(
-				root,
-				helpers,
-				board_node,
-				"Sq_%d_%d" % [col, row],
-				Vector3(tx - tile_half, 0.014, tz - tile_half),
-				Vector3(tx + tile_half, 0.020, tz + tile_half),
-				sq_mat,
-				true
-			)
+			var sq := MeshInstance3D.new()
+			sq.name = "Sq_%d_%d" % [col, row]
+			sq.position = Vector3(tx, 0.017, tz)
+			sq.mesh = tile_mesh
+			sq.material_override = sq_light_mat if is_light else sq_dark_mat
+			sq.set_meta("whitebox_preserve", true)
+			board_node.add_child(sq)
 
 	# Board-level inspection interactable
 	_attach_interactable(

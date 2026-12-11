@@ -76,8 +76,11 @@ float vnoise(vec2 p) {
 void fragment() {
 	vec2 mm = (sheet * 0.5 + 0.5) * size * 1000.0;  // millimetres on the sheet
 	// Long fibres (stretched along the machine direction) and faint laid lines every 1.1 mm.
+	// Anti-alias the 1.1 mm laid lines via fwidth so distant sheets never shimmer.
 	float fib = vnoise(mm * vec2(0.9, 0.12)) * 0.6 + vnoise(mm * vec2(3.1, 0.5)) * 0.4;
-	float lines = 0.5 + 0.5 * sin(mm.y * 6.2832 / 1.1);
+	float laid_period = mm.y / 1.1;
+	float laid_aa = 1.0 - smoothstep(0.25, 0.75, fwidth(laid_period));
+	float lines = 0.5 + 0.5 * sin(laid_period * 6.2832) * laid_aa;
 	vec3 base = FRONT_FACING ? albedo.rgb : back_albedo.rgb;
 	base *= 1.0 - fibre * (fib - 0.5) * 2.0 - laid * lines;
 	// Aged edges: a warm, slightly darker band 4 mm in from each edge.
@@ -91,10 +94,15 @@ void fragment() {
 	}
 	vec2 uv = UV;
 	float ink = 0.0;
-	if (use_ink) {
-		ink = texture(ink_tex, uv).a;
-		if (!FRONT_FACING) {
-			ink = use_reverse_ink ? texture(reverse_ink_tex, vec2(1.0 - uv.x, uv.y)).a : ink * 0.18;
+	if (FRONT_FACING) {
+		if (use_ink) {
+			ink = texture(ink_tex, uv).a;
+		}
+	} else {
+		if (use_reverse_ink) {
+			ink = texture(reverse_ink_tex, vec2(1.0 - uv.x, uv.y)).a;
+		} else if (use_ink) {
+			ink = texture(ink_tex, uv).a * 0.18;
 		}
 	}
 	if (ink_bleed_amount > 0.0) {

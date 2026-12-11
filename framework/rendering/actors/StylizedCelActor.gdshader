@@ -59,6 +59,8 @@ uniform float brush_scale : hint_range(1.0, 64.0) = 18.0;
 varying vec2 v_uv;
 varying vec3 v_sphere_normal_view;
 varying vec3 v_hair_bitangent_view;
+varying float v_brush_offset;
+varying float v_hair_jitter;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -101,6 +103,18 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	METALLIC = 0.0;
 	SPECULAR = 0.0;
+
+	// Precompute procedural noise once per fragment instead of per light
+	v_brush_offset = 0.0;
+	if (brush_strength > 0.0001) {
+		float bn1 = value_noise_2d(v_uv * vec2(brush_scale, brush_scale * 0.28));
+		float bn2 = value_noise_2d(v_uv * vec2(brush_scale * 2.3, brush_scale * 0.85) + vec2(13.7, 5.1));
+		float brush_noise = bn1 * 0.7 + bn2 * 0.3;
+		v_brush_offset = (brush_noise - 0.5) * 2.0 * brush_strength;
+	}
+	v_hair_jitter = (use_hair_aniso && hair_aniso_strength > 0.0001)
+		? (value_noise_2d(vec2(v_uv.x * 42.0, v_uv.y * 4.0)) - 0.5) * 0.14
+		: 0.0;
 }
 
 void light() {
@@ -111,70 +125,63 @@ void light() {
 
 	float ndotl = dot(shade_normal, LIGHT);
 
-	// 2. Lightweight procedural 2D gouache dry-brush threshold modulation (0 loops)
-	float brush_offset = 0.0;
-	if (brush_strength > 0.0001) {
-		float bn1 = value_noise_2d(v_uv * vec2(brush_scale, brush_scale * 0.28));
-		float bn2 = value_noise_2d(v_uv * vec2(brush_scale * 2.3, brush_scale * 0.85) + vec2(13.7, 5.1));
-		float brush_noise = bn1 * 0.7 + bn2 * 0.3;
-		brush_offset = (brush_noise - 0.5) * 2.0 * brush_strength;
-	}
-
-	// 3. Strict 2-step hard-cut cel band (no continuous Lambert falloff)
-	float eff_threshold = shadow_threshold + brush_offset;
+	// 2. Strict 2-step hard-cut cel band (no continuous Lambert falloff)
+	float eff_threshold = shadow_threshold + v_brush_offset;
 	float feather = max(shadow_feather, 0.001);
 	float lit_step = smoothstep(eff_threshold - feather, eff_threshold + feather, ndotl);
 	float atten_step = smoothstep(0.15, 0.25, ATTENUATION);
 	float cel_band = lit_step * atten_step;
 
-	// 4. Hue-shifted shadow tone (keeps cast shadows hue-tinted instead of dead black)
-	float shadow_reach = LIGHT_IS_DIRECTIONAL ? 1.0 : smoothstep(0.0, 0.08, ATTENUATION);
-	vec3 cel_tone = vec3(1.0) * cel_band + shadow_tint.rgb * (1.0 - cel_band) * shadow_reach;
-
-	// 5. Narrow warm SSS terminator band (skin toggle)
+	// 3. Lit band + narrow warm SSS terminator band (skin toggle)
+	vec3 lit_tone = vec3(1.0) * cel_band;
 	if (use_sss && sss_strength > 0.0001) {
 		float term_dist = abs(ndotl - eff_threshold);
 		float sss_band = (1.0 - smoothstep(0.0, max(sss_width, 0.001), term_dist)) * atten_step;
-		cel_tone += sss_color.rgb * sss_band * sss_strength;
+		lit_tone += sss_color.rgb * sss_band * sss_strength;
 	}
 
-	DIFFUSE_LIGHT += cel_tone * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += lit_tone * LIGHT_COLOR / PI;
 
-	// 6. Strict 2-step hard specular (metal / eyes / glasses)
+	// 4. Hue-shifted shadow floor via max() so multiple DirectionalLight3Ds never stack and wash out shadows
+	float shadow_reach = LIGHT_IS_DIRECTIONAL ? 1.0 : smoothstep(0.0, 0.08, ATTENUATION);
+	vec3 shadow_floor = shadow_tint.rgb * (1.0 - cel_band) * shadow_reach * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, shadow_floor);
+
+	// 5. Strict 2-step hard specular (metal / eyes / glasses)
 	if (use_specular && spec_strength > 0.0001) {
 		vec3 half_vec = normalize(LIGHT + VIEW);
 		float ndoth = max(dot(shade_normal, half_vec), 0.0);
 		float spec_hard = step(spec_threshold, ndoth) * cel_band;
-		SPECULAR_LIGHT += spec_color.rgb * spec_hard * spec_strength * LIGHT_COLOR;
+		SPECULAR_LIGHT += spec_color.rgb * spec_hard * spec_strength * LIGHT_COLOR / PI;
 	}
 
-	// 7. Anisotropic dual-band hair specular (Kajiya-Kay hard-stepped)
+	// 6. Anisotropic dual-band hair specular (Kajiya-Kay hard-stepped)
 	if (use_hair_aniso && hair_aniso_strength > 0.0001) {
 		vec3 half_vec = normalize(LIGHT + VIEW);
 		vec3 t_proj = v_hair_bitangent_view - shade_normal * dot(v_hair_bitangent_view, shade_normal);
 		float t_len = length(t_proj);
-		vec3 strand = t_len > 0.001 ? (t_proj / t_len) : normalize(cross(shade_normal, vec3(1.0, 0.0, 0.0)));
-		float jitter = (value_noise_2d(vec2(v_uv.x * 42.0, v_uv.y * 4.0)) - 0.5) * 0.14;
+		vec3 fallback_axis = abs(shade_normal.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+		vec3 strand = t_len > 0.001 ? (t_proj / t_len) : normalize(cross(shade_normal, fallback_axis));
 
-		vec3 t1 = normalize(strand + shade_normal * (hair_aniso_shift_primary + jitter));
+		vec3 t1 = normalize(strand + shade_normal * (hair_aniso_shift_primary + v_hair_jitter));
 		float th1 = dot(t1, half_vec);
 		float sin1 = sqrt(max(1.0 - th1 * th1, 0.0));
 		float band1 = step(1.0 - hair_aniso_width_primary, sin1);
 
-		vec3 t2 = normalize(strand + shade_normal * (hair_aniso_shift_secondary + jitter * 0.7));
+		vec3 t2 = normalize(strand + shade_normal * (hair_aniso_shift_secondary + v_hair_jitter * 0.7));
 		float th2 = dot(t2, half_vec);
 		float sin2 = sqrt(max(1.0 - th2 * th2, 0.0));
 		float band2 = step(1.0 - hair_aniso_width_secondary, sin2) * 0.55;
 
 		float hair_spec = clamp(band1 + band2, 0.0, 1.0) * cel_band;
-		SPECULAR_LIGHT += hair_aniso_color.rgb * hair_spec * hair_aniso_strength * LIGHT_COLOR;
+		SPECULAR_LIGHT += hair_aniso_color.rgb * hair_spec * hair_aniso_strength * LIGHT_COLOR / PI;
 	}
 
-	// 8. Directional hard-edge rim light (separates dark coats in dim rooms)
+	// 7. Directional hard-edge rim light (separates dark coats in dim rooms)
 	if (rim_strength > 0.0001) {
 		float fresnel = 1.0 - max(dot(shade_normal, VIEW), 0.0);
 		float rim_band = smoothstep(rim_threshold - 0.02, rim_threshold + 0.02, fresnel);
 		float rim_mask = smoothstep(-0.15, 0.30, ndotl) * atten_step;
-		SPECULAR_LIGHT += rim_color.rgb * rim_band * rim_mask * rim_strength * LIGHT_COLOR;
+		SPECULAR_LIGHT += rim_color.rgb * rim_band * rim_mask * rim_strength * LIGHT_COLOR / PI;
 	}
 }

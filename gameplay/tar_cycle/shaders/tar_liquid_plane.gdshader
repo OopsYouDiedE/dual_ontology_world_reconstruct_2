@@ -221,7 +221,7 @@ void vertex() {
 		VERTEX.z += g_disp.z;
 
 		vec3 wn = normalize(cross(bino, tang));
-		NORMAL = normalize((inverse(MODEL_MATRIX) * vec4(wn, 0.0)).xyz);
+		NORMAL = normalize(inverse(MODEL_NORMAL_MATRIX) * wn);
 		v_crest = clamp(0.5 + g_disp.y * 3.2 + ripple_h * 4.0, 0.0, 1.0);
 	}
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -258,11 +258,12 @@ void fragment() {
 		front_meniscus = smoothstep(-0.08, 0.25, dist_behind_front) * (1.0 - smoothstep(0.25, 0.72, dist_behind_front));
 	}
 
-	// 无规律黄金角 Domain-Warped 粘滞微法线（完全无棋盘格）
+	// 无规律黄金角 Domain-Warped 粘滞微法线（2 次 viscous_warped_fbm + 轻量 fbm4 补 Z 梯度，降低片元 ALU 开销）
 	float eps = 0.072;
 	float h_c = viscous_warped_fbm(sample_uv, t);
-	float hx = viscous_warped_fbm(sample_uv + vec2(eps, 0.0), t) - viscous_warped_fbm(sample_uv - vec2(eps, 0.0), t);
-	float hz = viscous_warped_fbm(sample_uv + vec2(0.0, eps), t) - viscous_warped_fbm(sample_uv - vec2(0.0, eps), t);
+	float h_x = viscous_warped_fbm(sample_uv + vec2(eps, 0.0), t);
+	float hx = (h_x - h_c) * 2.0;
+	float hz = fbm4(sample_uv * 1.15 + vec2(0.0, eps)) - fbm4(sample_uv * 1.15 - vec2(0.0, eps));
 
 	// 细微拉伸高分子油膜纹路
 	float f_eps = 0.028;
@@ -282,7 +283,7 @@ void fragment() {
 	if (!is_vertical_cutoff && use_ripple_sim) {
 		vec2 ruv = world_to_ripple_uv(v_world_pos.xz);
 		if (ruv.x > 0.01 && ruv.x < 0.99 && ruv.y > 0.01 && ruv.y < 0.99) {
-			vec2 r_texel = vec2(1.0 / 256.0);
+			vec2 r_texel = 1.0 / max(vec2(textureSize(ripple_tex, 0)), vec2(1.0));
 			float edge_fade = smoothstep(0.01, 0.08, min(min(ruv.x, 1.0 - ruv.x), min(ruv.y, 1.0 - ruv.y)));
 			float rh_l = (texture(ripple_tex, ruv - vec2(r_texel.x, 0.0)).r - 0.5) * 2.0;
 			float rh_r = (texture(ripple_tex, ruv + vec2(r_texel.x, 0.0)).r - 0.5) * 2.0;
@@ -301,12 +302,16 @@ void fragment() {
 		ripple_energy = max(ripple_energy, clamp(length(pr_grad) * 1.4, 0.0, 1.0));
 	}
 
-	// Forward+ Reversed-Z 深度淡出边缘油膜与接触弯月面（仅在极浅岸线 2.5cm 处柔和过渡，深池保持完全不透明以防淹没白模透出网格线）
+	// Forward+ Reversed-Z / Compatibility OpenGL NDC 深度淡出边缘油膜与接触弯月面
 	float depth_alpha = 1.0;
 	float contact_meniscus = 0.0;
 	if (!is_vertical_cutoff && use_depth_meniscus) {
 		float raw_depth = textureLod(depth_texture, SCREEN_UV, 0.0).r;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+		vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, raw_depth * 2.0 - 1.0);
+#else
 		vec3 ndc = vec3(SCREEN_UV * 2.0 - 1.0, raw_depth);
+#endif
 		vec4 view_pos = INV_PROJECTION_MATRIX * vec4(ndc, 1.0);
 		view_pos.xyz /= max(abs(view_pos.w), 0.0001);
 		float depth_diff = VERTEX.z - view_pos.z;

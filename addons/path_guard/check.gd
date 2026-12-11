@@ -82,4 +82,5 @@ func _initialize() -> void:
 	if not quiet or not missing.is_empty():
 		print("PATH_GUARD_CHECK %s missing=%d allowed=%d scanned=%d (%d ms)" % ["FAIL" if missing.size() > 0 else "PASS",
 			missing.size(), report.allowed.size(), int(report.scanned), Time.get_ticks_msec() - t0])
+	Rewriter.clear_cache()
 	quit(1 if missing.size() > 0 else 0)

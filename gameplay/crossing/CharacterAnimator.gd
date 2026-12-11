@@ -217,9 +217,9 @@ func _build_tree() -> void:
 		for b in added:
 			if a == b:
 				continue
-			var tr := AnimationNodeStateMachineTransition.new()
-			tr.xfade_time = 0.24
-			sm.add_transition(a, b, tr)
+			var trans := AnimationNodeStateMachineTransition.new()
+			trans.xfade_time = 0.24
+			sm.add_transition(a, b, trans)
 	root.add_node(&"pose_sm", sm, Vector2(-420, 140))
 
 	var pose_ts := AnimationNodeTimeScale.new()
@@ -314,7 +314,9 @@ func clear_pose() -> void:
 	_pose_clip = &""
 	_pose_paused = false
 	_tree.set("parameters/pose_scale/scale", 1.0)
-	if _smooth_speed > (_walk_ref + _run_ref) * 0.52:
+	if _has_sprint and _smooth_speed > (_run_ref + _sprint_ref) * 0.50:
+		_semantic_clip = &"sprint"
+	elif _smooth_speed > (_walk_ref + _run_ref) * 0.52:
 		_semantic_clip = &"run"
 	elif _smooth_speed > 0.18:
 		_semantic_clip = &"walk"
@@ -333,8 +335,12 @@ func play_gesture(clip: StringName, duration: float = -1.0, speed: float = 1.0) 
 	if _anim == null or not _anim.has_animation(clip):
 		return
 	var anim_len := _anim.get_animation(clip).length
+	var clip_dur := anim_len / maxf(0.1, speed)
+	var total_dur := duration if duration > 0.0 else clip_dur
+	# Begin crossfade before the final frame so non-looping clips do not freeze for 0.42s.
+	var fade_lead := minf(0.36, total_dur * 0.40)
 	_gesture_clip = clip
-	_gesture_left = duration if duration > 0.0 else (anim_len / maxf(0.1, speed))
+	_gesture_left = maxf(0.05, total_dur - fade_lead)
 	_pose_clip = clip
 	_pose_target = 1.0
 	_pose_paused = false
@@ -412,8 +418,14 @@ func _process(delta: float) -> void:
 	_look_yaw = lerpf(_look_yaw, want_yaw, damp)
 	_look_pitch = lerpf(_look_pitch, want_pitch, damp)
 
+func _exit_tree() -> void:
+	if _skeleton != null and is_instance_valid(_skeleton) and _skeleton.skeleton_updated.is_connected(_on_skeleton_updated):
+		_skeleton.skeleton_updated.disconnect(_on_skeleton_updated)
+
 func _on_skeleton_updated() -> void:
-	if _look_weight >= 0.01 and _skeleton != null and _body != null and _body.is_inside_tree():
+	# Guard additive look-at behind an active AnimationTree so bone rotations never accumulate
+	# frame-over-frame when the tree is inactive and no longer resets poses each tick.
+	if _active and _tree != null and _tree.active and _look_weight >= 0.01 and _skeleton != null and _body != null and _body.is_inside_tree():
 		_apply_look_at()
 	if _face != null and _head_idx >= 0 and _skeleton != null and _skeleton.is_inside_tree():
 		var head_b := _skeleton.global_transform.basis.orthonormalized() * _skeleton.get_bone_global_pose(_head_idx).basis.orthonormalized()

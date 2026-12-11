@@ -54,6 +54,14 @@ static func _regexes() -> void:
 	_refdef_re = RegEx.create_from_string("^\\s*\\[[^\\]]+\\]:\\s*$")
 
 
+## Releases static RegEx references before SceneTree exit to prevent ObjectDB leak warnings.
+static func clear_cache() -> void:
+	_token_re = null
+	_loader_re = null
+	_py_re = null
+	_refdef_re = null
+
+
 # ---------------------------------------------------------------- paths
 
 ## Scheme prefix, backslashes, "./", "..", leading and trailing slashes are folded away:

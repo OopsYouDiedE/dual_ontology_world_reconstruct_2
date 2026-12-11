@@ -199,9 +199,11 @@ func _exit_tree() -> void:
 
 func exit_game() -> void:
 	var guard := _modal_guard()
-	if not _active or _rig_state == RigState.EXITING or _rig_state == RigState.IDLE:
+	if not _active or _rig_state == RigState.IDLE:
 		if guard != null:
 			guard.call("pop_modal", MODAL_ID)
+		return
+	if _rig_state == RigState.EXITING:
 		return
 	_session_token += 1
 	_busy = false
@@ -211,8 +213,6 @@ func exit_game() -> void:
 	_hover_sq = Vector2i(-1, -1)
 	_keyboard_cursor_visible = false
 	_clear_highlights()
-	if guard != null:
-		guard.call("pop_modal", MODAL_ID)
 
 	if _ui_layer != null:
 		_ui_layer.visible = false

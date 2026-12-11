@@ -15,7 +15,7 @@ var door_h: float = 2.3
 var open_amount: float = 0.0                       # 0 closed .. 1 open
 var target_open: float = 0.0
 var hold_closed: float = 0.0                       # seconds the door is forced shut (after arriving)
-var _leaf: StaticBody3D = null
+var _leaf: AnimatableBody3D = null
 var _leaf_col: CollisionShape3D = null
 var _door_light: OmniLight3D = null
 
@@ -37,8 +37,9 @@ func build(wall_mat: Material, trim_mat: Material, light_color: Color) -> Stream
 		_box("JambR", Vector3(jamb_w, h, WALL_T), Vector3((door_width + jamb_w) * 0.5, h * 0.5, fz), wall_mat)
 	_box("Lintel", Vector3(door_width, h - door_h, WALL_T), Vector3(0, door_h + (h - door_h) * 0.5, fz), wall_mat)
 	# leaf: same material as the walls so a closed booth reads as a blank room
-	_leaf = StaticBody3D.new()
+	_leaf = AnimatableBody3D.new()
 	_leaf.name = "DoorLeaf"
+	_leaf.sync_to_physics = true
 	_leaf.collision_layer = 1
 	_leaf.collision_mask = 1
 	_leaf.position = Vector3(0, door_h * 0.5, fz)

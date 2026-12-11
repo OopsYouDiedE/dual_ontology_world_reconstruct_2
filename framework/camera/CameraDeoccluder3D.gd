@@ -65,6 +65,37 @@ var _has_emitted_fade: bool = false
 var _last_fade_alpha: float = 1.0
 var _last_fade_dist: float = -1.0
 
+var _cached_safe_fraction: float = 1.0
+var _probe_pending: bool = false
+var _probe_vcam: VirtualCamera3D = null
+var _probe_anchor_pos: Vector3 = Vector3.ZERO
+var _probe_desired_cam_pos: Vector3 = Vector3.ZERO
+var _probe_exclude_rids: Array[RID] = []
+var _probe_fov_deg: float = DEFAULT_FOV_DEG
+var _probe_near_dist: float = DEFAULT_NEAR
+var _probe_cam_orient: Quaternion = Quaternion.IDENTITY
+
+
+func _physics_process(_delta: float) -> void:
+	if not enabled or not _probe_pending:
+		return
+	if _probe_vcam == null or not is_instance_valid(_probe_vcam):
+		_probe_pending = false
+		return
+	var space_state: PhysicsDirectSpaceState3D = _get_space_state(_probe_vcam)
+	if space_state == null:
+		return
+	_cached_safe_fraction = _evaluate_safe_fraction(
+		space_state,
+		_probe_vcam,
+		_probe_anchor_pos,
+		_probe_desired_cam_pos,
+		_probe_exclude_rids,
+		_probe_fov_deg,
+		_probe_near_dist,
+		_probe_cam_orient
+	)
+
 
 func pre_pipeline_mutate(_vcam: VirtualCamera3D, _state: CameraState3D, _delta: float) -> void:
 	pass
@@ -75,10 +106,6 @@ func post_pipeline_stage(vcam: VirtualCamera3D, stage: int, state: CameraState3D
 		return
 	var cam_state: CameraState3D = state
 	if cam_state == null:
-		return
-
-	var space_state: PhysicsDirectSpaceState3D = _get_space_state(vcam)
-	if space_state == null:
 		return
 
 	var anchor_info: Dictionary = _resolve_anchor(vcam, cam_state)
@@ -95,36 +122,39 @@ func post_pipeline_stage(vcam: VirtualCamera3D, stage: int, state: CameraState3D
 		return
 
 	var dir: Vector3 = to_cam / full_dist
-	_ensure_queries()
 
 	var exclude_rids: Array[RID] = []
 	if exclude_target and target_node != null and target_node is CollisionObject3D:
 		exclude_rids.append((target_node as CollisionObject3D).get_rid())
 
-	# 1. Primary reused SphereShape3D cast_motion probe.
-	_shape_query.collision_mask = collision_mask
-	_shape_query.collide_with_areas = collide_with_areas
-	_shape_query.collide_with_bodies = true
-	_shape_query.exclude = exclude_rids
-	_shape_query.transform = Transform3D(Basis.IDENTITY, anchor_pos)
-	_shape_query.motion = to_cam
+	var fov_deg: float = _get_lens_float(cam_state, "fov", DEFAULT_FOV_DEG)
+	var near_dist: float = maxf(_get_lens_float(cam_state, "near", DEFAULT_NEAR), 0.01)
+	var cam_orient: Quaternion = (cam_state.raw_orientation * cam_state.orientation_correction).normalized()
 
-	var cast_result: PackedFloat32Array = space_state.cast_motion(_shape_query)
-	var safe_fraction: float = 1.0
-	if cast_result.size() >= 2:
-		safe_fraction = clampf(cast_result[0], 0.0, 1.0)
+	_probe_vcam = vcam
+	_probe_anchor_pos = anchor_pos
+	_probe_desired_cam_pos = desired_cam_pos
+	_probe_exclude_rids = exclude_rids
+	_probe_fov_deg = fov_deg
+	_probe_near_dist = near_dist
+	_probe_cam_orient = cam_orient
+	_probe_pending = true
 
-	# 2. Optional 4 near-plane corner whisker rays.
-	if enable_whiskers:
-		var whisker_fraction: float = _cast_whiskers(
-			space_state,
-			vcam,
-			cam_state,
-			anchor_pos,
-			desired_cam_pos,
-			exclude_rids
-		)
-		safe_fraction = minf(safe_fraction, whisker_fraction)
+	var safe_fraction: float = _cached_safe_fraction
+	if Engine.is_in_physics_frame():
+		var space_state: PhysicsDirectSpaceState3D = _get_space_state(vcam)
+		if space_state != null:
+			safe_fraction = _evaluate_safe_fraction(
+				space_state,
+				vcam,
+				anchor_pos,
+				desired_cam_pos,
+				exclude_rids,
+				fov_deg,
+				near_dist,
+				cam_orient
+			)
+			_cached_safe_fraction = safe_fraction
 
 	var min_dist: float = minf(min_distance_from_target, full_dist)
 	var unobstructed_dist: float = clampf(safe_fraction * full_dist, min_dist, full_dist)
@@ -159,24 +189,67 @@ func reset_camera_state() -> void:
 	_has_emitted_fade = false
 	_last_fade_alpha = 1.0
 	_last_fade_dist = -1.0
+	_cached_safe_fraction = 1.0
+	_probe_pending = false
+	_probe_vcam = null
+
+
+func _evaluate_safe_fraction(
+	space_state: PhysicsDirectSpaceState3D,
+	vcam: Node,
+	anchor_pos: Vector3,
+	desired_cam_pos: Vector3,
+	exclude_rids: Array[RID],
+	fov_deg: float,
+	near_dist: float,
+	cam_orient: Quaternion
+) -> float:
+	var to_cam: Vector3 = desired_cam_pos - anchor_pos
+	if to_cam.length_squared() < EPSILON * EPSILON:
+		return 1.0
+	_ensure_queries()
+	_shape_query.collision_mask = collision_mask
+	_shape_query.collide_with_areas = collide_with_areas
+	_shape_query.collide_with_bodies = true
+	_shape_query.exclude = exclude_rids
+	_shape_query.transform = Transform3D(Basis.IDENTITY, anchor_pos)
+	_shape_query.motion = to_cam
+
+	var cast_result: PackedFloat32Array = space_state.cast_motion(_shape_query)
+	var safe_fraction: float = 1.0
+	if cast_result.size() >= 2:
+		safe_fraction = clampf(cast_result[0], 0.0, 1.0)
+
+	if enable_whiskers:
+		var whisker_fraction: float = _cast_whiskers(
+			space_state,
+			vcam,
+			fov_deg,
+			near_dist,
+			cam_orient,
+			anchor_pos,
+			desired_cam_pos,
+			exclude_rids
+		)
+		safe_fraction = minf(safe_fraction, whisker_fraction)
+	return safe_fraction
 
 
 func _cast_whiskers(
 	space_state: PhysicsDirectSpaceState3D,
 	vcam: Node,
-	cam_state: CameraState3D,
+	fov_deg: float,
+	near_dist: float,
+	cam_orient: Quaternion,
 	anchor_pos: Vector3,
 	desired_cam_pos: Vector3,
 	exclude_rids: Array[RID]
 ) -> float:
-	var fov_deg: float = _get_lens_float(cam_state, "fov", DEFAULT_FOV_DEG)
-	var near_dist: float = maxf(_get_lens_float(cam_state, "near", DEFAULT_NEAR), 0.01)
 	var aspect: float = _get_aspect(vcam)
 
 	var half_h: float = tan(deg_to_rad(clampf(fov_deg, 1.0, 179.0)) * 0.5) * near_dist + whisker_margin
 	var half_w: float = half_h * maxf(aspect, 0.01) + whisker_margin
 
-	var cam_orient: Quaternion = (cam_state.raw_orientation * cam_state.orientation_correction).normalized()
 	var cam_right: Vector3 = cam_orient * Vector3.RIGHT
 	var cam_up: Vector3 = cam_orient * Vector3.UP
 	var cam_fwd: Vector3 = cam_orient * Vector3.FORWARD

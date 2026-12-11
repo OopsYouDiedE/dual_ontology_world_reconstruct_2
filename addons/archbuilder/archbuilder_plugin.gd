@@ -113,6 +113,8 @@ var bind_list: ItemList
 var _adopt_queue: Array = []
 var _info_pending := false
 var _last_selected: Array = []
+var _scene_tree: SceneTree
+var _scene_changed_cb: Callable
 ## Scenes (by scene-root instance id: unsaved scenes have no path) already checked for an unframed camera.
 var _framed := {}
 
@@ -145,6 +147,7 @@ func _enter_tree() -> void:
 	plan = PlanView.new()
 	plan.setup(self, ops)
 	add_child(plan)
+	plan.set_process(false)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_MENU, plan.toolbar)
 	add_control_to_container(CONTAINER_CANVAS_EDITOR_SIDE_LEFT, plan.slice_panel)
 	rule_panel = RulePanel.new()
@@ -190,12 +193,16 @@ func _enter_tree() -> void:
 	set_force_draw_over_forwarding_enabled()
 	main_screen_changed.connect(_on_main_screen_changed)
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
-	get_tree().node_added.connect(_on_node_added)
-	scene_changed.connect(func(root):
+	_scene_tree = get_tree()
+	if _scene_tree != null and not _scene_tree.node_added.is_connected(_on_node_added):
+		_scene_tree.node_added.connect(_on_node_added)
+	_scene_changed_cb = func(root):
 		_set_pending({})
 		if rule_panel != null: rule_panel._schedule_refresh()
 		if is_instance_valid(context_host): context_host.on_scene_changed()
-		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root))
+		_sync_plan_processing()
+		_sweep.call_deferred(); _schedule_info(); _auto_frame.call_deferred(root)
+	scene_changed.connect(_scene_changed_cb)
 	_sweep.call_deferred()
 	_refresh()
 	_update_info()
@@ -207,10 +214,17 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	var sel := EditorInterface.get_selection()
-	if sel.selection_changed.is_connected(_on_selection_changed):
+	if sel != null and sel.selection_changed.is_connected(_on_selection_changed):
 		sel.selection_changed.disconnect(_on_selection_changed)
-	if get_tree().node_added.is_connected(_on_node_added):
-		get_tree().node_added.disconnect(_on_node_added)
+	if main_screen_changed.is_connected(_on_main_screen_changed):
+		main_screen_changed.disconnect(_on_main_screen_changed)
+	if _scene_changed_cb.is_valid() and scene_changed.is_connected(_scene_changed_cb):
+		scene_changed.disconnect(_scene_changed_cb)
+	_scene_changed_cb = Callable()
+	var tree := _scene_tree if is_instance_valid(_scene_tree) else get_tree()
+	if tree != null and tree.node_added.is_connected(_on_node_added):
+		tree.node_added.disconnect(_on_node_added)
+	_scene_tree = null
 	if gizmo:
 		remove_node_3d_gizmo_plugin(gizmo)
 	_clear_ghost()
@@ -275,6 +289,12 @@ func _forward_canvas_force_draw_over_viewport(overlay: Control) -> void:
 func _forward_canvas_gui_input(event: InputEvent) -> bool:
 	return plan.input(event)
 
+func _sync_plan_processing() -> void:
+	if not is_instance_valid(plan):
+		return
+	var active_2d: bool = bool(plan.in_2d) and plan.find_structure() != null
+	plan.set_process(active_2d)
+
 ## Opening the 2D tab on a structure scene with nothing selected selects the structure,
 ## so the plan receives clicks right away.
 func _on_main_screen_changed(screen: String) -> void:
@@ -282,6 +302,7 @@ func _on_main_screen_changed(screen: String) -> void:
 		(func(): EditorInterface.set_main_screen_editor("2D")).call_deferred()
 		return
 	plan.in_2d = screen == "2D"
+	_sync_plan_processing()
 	if screen != "2D":
 		return
 	plan.refresh()

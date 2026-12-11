@@ -106,17 +106,29 @@ static func _palm_frame(fingers: Vector3, inward: Vector3) -> Basis:
 func _process_modification_with_delta(delta: float) -> void:
 	var skel := get_skeleton()
 	if skel == null or _grips.is_empty():
+		influence = 0.0
 		return
-	for i in _grips.size():
-		var g := _grips[i]
+	var max_progress := 0.0
+	for g in _grips:
 		var held := is_instance_valid(g.prop) and g.prop.get_parent() == g.socket
 		g.progress = move_toward(g.progress, 1.0 if held else 0.0, delta / (0.21 if held else 0.16))
+		max_progress = maxf(max_progress, g.progress)
+	if max_progress <= 0.0:
+		influence = 0.0
+		return
+	# Drive SkeletonModifier3D.influence from the active pickup envelope so Skeleton3D handles
+	# the primary blend instead of double-lerping per bone.
+	influence = smoothstep(0.0, 1.0, max_progress)
+	var inv_env := 1.0 / maxf(max_progress, 0.001)
+	for i in _grips.size():
+		var g := _grips[i]
 		if g.progress <= 0.0 or g.hinges.is_empty():
 			continue
-		_pose_arm(skel, g, i == 0)
-		_curl(skel, g, i == 0)
+		var rel_weight := clampf(g.progress * inv_env, 0.0, 1.0)
+		_pose_arm(skel, g, i == 0, rel_weight)
+		_curl(skel, g, i == 0, rel_weight)
 
-func _pose_arm(skel: Skeleton3D, g: Grip, left: bool) -> void:
+func _pose_arm(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
 	if g.upper < 0 or g.fore < 0:
 		return
 	var facing_basis := _facing.global_basis.orthonormalized()
@@ -134,8 +146,7 @@ func _pose_arm(skel: Skeleton3D, g: Grip, left: bool) -> void:
 	var b := fore.origin.distance_to(wrist.origin)
 	if minf(a, b) < 0.001:
 		return
-	var weight := smoothstep(0.0, 0.88, g.progress)
-	var goal := wrist.origin.lerp(target, weight)
+	var goal := target if weight >= 0.999 else wrist.origin.lerp(target, weight)
 	var reach := goal - upper.origin
 	var axis := reach.normalized() if reach.length_squared() > 0.000001 else upper.origin.direction_to(wrist.origin)
 	var distance := clampf(reach.length(), absf(a - b) + 0.001, a + b - 0.001)
@@ -145,7 +156,7 @@ func _pose_arm(skel: Skeleton3D, g: Grip, left: bool) -> void:
 	var animated_pole := fore.origin - upper.origin
 	animated_pole = (animated_pole - animated_pole.dot(axis) * axis).normalized()
 	pole = (pole - pole.dot(axis) * axis).normalized()
-	if not animated_pole.is_zero_approx() and animated_pole.dot(pole) > -0.8:
+	if not animated_pole.is_zero_approx() and animated_pole.dot(pole) > -0.8 and weight < 0.999:
 		pole = animated_pole.lerp(pole, weight).normalized()
 	var along := (a * a - b * b + distance * distance) / (2.0 * distance)
 	var elbow := upper.origin + axis * along + pole * sqrt(maxf(0.0, a * a - along * along))
@@ -153,9 +164,9 @@ func _pose_arm(skel: Skeleton3D, g: Grip, left: bool) -> void:
 	fore = skel.get_bone_global_pose(g.fore)
 	wrist = skel.get_bone_global_pose(g.wrist)
 	_aim_segment(skel, g.fore, wrist.origin - fore.origin, upper.origin + axis * distance - fore.origin)
-	# Blend from the aimed mocap wrist so arm and fingers share the same pickup envelope.
 	var base := skel.get_bone_global_pose(g.wrist)
-	base.basis = wrist.basis.orthonormalized().slerp(bone_basis, weight).scaled_local(base.basis.get_scale())
+	var target_wrist := bone_basis if weight >= 0.999 else wrist.basis.orthonormalized().slerp(bone_basis, weight)
+	base.basis = target_wrist.scaled_local(base.basis.get_scale())
 	skel.set_bone_global_pose(g.wrist, base)
 
 static func _aim_segment(skel: Skeleton3D, bone: int, from: Vector3, to: Vector3) -> void:
@@ -163,7 +174,7 @@ static func _aim_segment(skel: Skeleton3D, bone: int, from: Vector3, to: Vector3
 	pose.basis = Basis(Quaternion(from.normalized(), to.normalized())) * pose.basis
 	skel.set_bone_global_pose(bone, pose)
 
-func _curl(skel: Skeleton3D, g: Grip, left: bool) -> void:
+func _curl(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
 	for d in DIGITS.size():
 		var delay: float = CLOSE_DELAY[d] if left else CLOSE_DELAY[d] + (0.1 if d > 1 else -0.1)
 		var closed := smoothstep(delay, 0.86 + 0.03 * d, g.progress)
@@ -179,5 +190,8 @@ func _curl(skel: Skeleton3D, g: Grip, left: bool) -> void:
 				continue
 			var angle := deg_to_rad(degrees[j] * closed + OPEN_DEGREES[j] * pre_shape)
 			var authored := skel.get_bone_rest(bone).basis.get_rotation_quaternion() * Quaternion(hinge, angle)
-			var animated := skel.get_bone_pose_rotation(bone)
-			skel.set_bone_pose_rotation(bone, animated.slerp(authored, smoothstep(0.0, 0.62, g.progress)))
+			if weight >= 0.999:
+				skel.set_bone_pose_rotation(bone, authored)
+			else:
+				var animated := skel.get_bone_pose_rotation(bone)
+				skel.set_bone_pose_rotation(bone, animated.slerp(authored, weight))

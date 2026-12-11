@@ -157,39 +157,11 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 		queue_redraw()
 		return
 
-	# If target fixed slot is empty, place directly into _slot_index; if occupied, swap cleanly
-	var existing := _get_placement()
-	var moving_p := src.get_placement(uid)
-	if moving_p.is_empty():
-		queue_redraw()
-		return
-	var moving_item: Dictionary = moving_p["item"]
-
-	if existing.is_empty():
-		src.remove_item_by_uid(uid)
-		var placed := _container.place_in_slot(_slot_index, moving_item, uid)
-		if placed.is_empty():
-			src.add_item(moving_item, uid)
-			interaction_feedback.emit(&"invalid")
-		else:
-			_inventory.inventory_changed.emit()
-			interaction_feedback.emit(&"snap")
+	var res := _inventory.drop_or_swap_item(src, uid, _container, Vector2i(_slot_index, 0), false)
+	if bool(res.get("ok", false)):
+		interaction_feedback.emit(&"snap")
 	else:
-		# 1-for-1 swap between slot and source container
-		var ex_uid := str(existing["uid"])
-		var ex_item: Dictionary = existing["item"]
-		if src.can_accept_item(ex_item):
-			src.remove_item_by_uid(uid)
-			_container.remove_from_slot(_slot_index)
-			_container.place_in_slot(_slot_index, moving_item, uid)
-			if src.mode == _Container.StorageMode.MODE_FIXED_SLOTS and d.has("source_slot_index"):
-				src.place_in_slot(int(d["source_slot_index"]), ex_item, ex_uid)
-			else:
-				src.add_item(ex_item, ex_uid)
-			_inventory.inventory_changed.emit()
-			interaction_feedback.emit(&"snap")
-		else:
-			interaction_feedback.emit(&"invalid")
+		interaction_feedback.emit(&"invalid")
 	queue_redraw()
 
 

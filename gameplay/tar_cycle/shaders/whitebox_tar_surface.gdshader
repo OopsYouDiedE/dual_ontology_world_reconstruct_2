@@ -14,6 +14,9 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 uniform vec3 whitebox_albedo : source_color = vec3(0.80, 0.81, 0.83);
 uniform float whitebox_roughness : hint_range(0.05, 1.0) = 0.86;
 
+global uniform float tar_flow_progress;
+global uniform float tar_rain_intensity;
+
 uniform float tar_height = -0.08;
 uniform float tar_max_height = -0.08;
 uniform float seep_strength : hint_range(0.0, 2.0) = 0.0;
@@ -153,7 +156,7 @@ void vertex() {
 	v_local_pos = VERTEX;
 	v_local_normal = normalize(NORMAL);
 	v_world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	v_world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	v_world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 	v_vertex_color = COLOR;
 }
 
@@ -176,7 +179,9 @@ void fragment() {
 	vec3 base_col = mix(whitebox_albedo, whitebox_albedo * 0.86, grid_factor * 0.34);
 
 	float motion_scale = mix(1.0, 0.15, clamp(false_calm, 0.0, 1.0));
-	float eff_progress = clamp(max(cycle_progress, seep_strength * 0.52), 0.0, 1.0);
+	float global_flow = clamp(tar_flow_progress, 0.0, 1.0);
+	float global_rain = clamp(tar_rain_intensity, 0.0, 1.0);
+	float eff_progress = clamp(max(max(cycle_progress, seep_strength * 0.52), global_flow), 0.0, 1.0);
 	float eff_max_h = max(tar_height, tar_max_height);
 
 	// 1. 采样 256×256 动态脏矩形场贴图（仅作用于静态朝上面）
@@ -228,12 +233,16 @@ void fragment() {
 	// =========================================================================
 	float static_mode = use_dynamic_gravity ? 0.0 : 1.0;
 
-	// (A) 静态水平面：小雨阶段呈现自然柔和的潮湿浸润（无块状斑点、无假水波纹），随进度向低洼缝隙汇聚
+	// (A) 静态水平面：小雨阶段呈现自然柔和的潮湿浸润（无块状斑点、无假水波纹），并按烘焙流向从 0->1 平滑扫过
 	float damp_drive = smoothstep(0.03, 0.48, eff_progress);
 	float damp_field = field_thickness * 0.58 + (1.0 - field_elev) * 0.24 + (organic_breakup - 0.5) * 0.42;
 	float horiz_damp = smoothstep(0.88 - damp_drive * 0.85, 1.18 - damp_drive * 0.85, damp_field) * horiz_mask * static_mode;
-	// 仅在雨量/进度较高且处于低洼处时，水平面才形成极薄浅积油膜（更深积水由 3D 流体网格接管）
+	float flow_arrival_sweep = smoothstep(field_thickness - 0.12, field_thickness + 0.06, global_flow) * smoothstep(0.005, 0.05, global_flow);
+	float rain_pre_damp = smoothstep(0.05, 0.85, global_rain) * 0.55 * up_mask * static_mode;
+	horiz_damp = clamp(max(horiz_damp, max(rain_pre_damp, flow_arrival_sweep * 0.92 * horiz_mask * static_mode)), 0.0, 1.0);
+	// 仅在雨量/进度较高且处于低洼处或流向扫过后，水平面才形成极薄浅积油膜（更深积水由 3D 流体网格接管）
 	float horiz_shallow_tar = smoothstep(1.12 - smoothstep(0.45, 0.92, eff_progress) * 0.82, 1.30 - smoothstep(0.45, 0.92, eff_progress) * 0.82, damp_field) * horiz_mask * static_mode;
+	horiz_shallow_tar = clamp(max(horiz_shallow_tar, smoothstep(0.35, 0.95, flow_arrival_sweep) * smoothstep(0.25, 0.85, global_flow) * horiz_mask * static_mode), 0.0, 1.0);
 
 	// (B) 静态斜坡面（如左侧 14° 斜坡）：小雨时即形成潮湿表面 + 顺坡拉长的粘稠细流 (Downhill Rivulets)
 	float slope_damp = smoothstep(0.18, 0.72, damp_drive * 0.92 + (organic_breakup - 0.5) * 0.25) * slope_mask * static_mode;
@@ -334,16 +343,16 @@ void fragment() {
 	vec2 sim_ripple_grad = vec2(0.0);
 	vec2 rip_uv = (wp_xz - ripple_bounds.xy) / max(ripple_bounds.z, 0.001) + 0.5;
 	if (use_ripple_sim && standing_liquid_mask > 0.05 && rip_uv.x > 0.01 && rip_uv.x < 0.99 && rip_uv.y > 0.01 && rip_uv.y < 0.99) {
-		float r_step = 1.0 / 256.0;
-		float h_l = (texture(ripple_tex, rip_uv - vec2(r_step, 0.0)).r - 0.5) * 2.0;
-		float h_r = (texture(ripple_tex, rip_uv + vec2(r_step, 0.0)).r - 0.5) * 2.0;
-		float h_d = (texture(ripple_tex, rip_uv - vec2(0.0, r_step)).r - 0.5) * 2.0;
-		float h_u = (texture(ripple_tex, rip_uv + vec2(0.0, r_step)).r - 0.5) * 2.0;
+		vec2 r_step = 1.0 / max(vec2(textureSize(ripple_tex, 0)), vec2(1.0));
+		float h_l = (texture(ripple_tex, rip_uv - vec2(r_step.x, 0.0)).r - 0.5) * 2.0;
+		float h_r = (texture(ripple_tex, rip_uv + vec2(r_step.x, 0.0)).r - 0.5) * 2.0;
+		float h_d = (texture(ripple_tex, rip_uv - vec2(0.0, r_step.y)).r - 0.5) * 2.0;
+		float h_u = (texture(ripple_tex, rip_uv + vec2(0.0, r_step.y)).r - 0.5) * 2.0;
 		sim_ripple_grad = vec2(h_r - h_l, h_u - h_d) * 4.5 * standing_liquid_mask;
 	}
 
 	vec2 proc_ripple_grad = vec2(0.0);
-	float rain_rip_amp = clamp(early_rain_ripple_strength, 0.0, 1.0) * (1.0 - false_calm * 0.65);
+	float rain_rip_amp = clamp(max(early_rain_ripple_strength, global_rain * 0.65), 0.0, 1.0) * (1.0 - false_calm * 0.65);
 	if (rain_rip_amp > 0.005 && standing_liquid_mask > 0.15) {
 		proc_ripple_grad = procedural_rain_ripples_grad(wp_xz, TIME * motion_scale) * (0.52 * rain_rip_amp * standing_liquid_mask);
 	}

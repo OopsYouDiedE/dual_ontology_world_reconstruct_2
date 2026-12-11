@@ -99,8 +99,7 @@ func _build() -> void:
 		var a := TAU * i / 12.0
 		var r := track_r - 0.004
 		var glyph := writing(numerals[i], Vector3(sin(a) * r, face_y + 0.0002, -cos(a) * r),
-			4.1, 0.009, HORIZONTAL_ALIGNMENT_CENTER, _body, Color("192537"))
-		glyph.font = ThemeDB.fallback_font
+			4.1, 0.009, HORIZONTAL_ALIGNMENT_CENTER, _body, Color("192537"), ThemeDB.fallback_font)
 		glyph.basis = Basis(Vector3.UP, -a) * glyph.basis
 	var seconds_center := Vector3(0, face_y, 0.0125)
 	var seconds_r := 0.0052

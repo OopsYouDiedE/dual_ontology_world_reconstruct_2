@@ -36,6 +36,20 @@ var _last_rig: Dictionary = {
 
 var _sphere_shape: SphereShape3D = null
 var _shape_query: PhysicsShapeQueryParameters3D = null
+var _cached_obstacle_fraction: float = 1.0
+var _probe_pending: bool = false
+var _probe_vcam: VirtualCamera3D = null
+var _probe_hand_pos: Vector3 = Vector3.ZERO
+var _probe_desired_cam_pos: Vector3 = Vector3.ZERO
+
+
+func _physics_process(_delta: float) -> void:
+	if not avoid_obstacles or not _probe_pending:
+		return
+	if _probe_vcam == null or not is_instance_valid(_probe_vcam):
+		_probe_pending = false
+		return
+	_cached_obstacle_fraction = _cast_obstacle_fraction(_probe_vcam, _probe_hand_pos, _probe_desired_cam_pos)
 
 
 ## Toggles between right shoulder (1.0) and left shoulder (0.0).
@@ -120,6 +134,9 @@ func reset_camera_state() -> void:
 	_initialized = false
 	_current_side = clampf(camera_side, 0.0, 1.0)
 	_current_collision_distance = -1.0
+	_cached_obstacle_fraction = 1.0
+	_probe_pending = false
+	_probe_vcam = null
 
 
 func _compute_rig_geometry(
@@ -155,12 +172,27 @@ func _resolve_obstacle_distance(vcam: VirtualCamera3D, hand_pos: Vector3, desire
 	if full_dist <= 1e-4 or not vcam.is_inside_tree():
 		return full_dist
 
+	_probe_vcam = vcam
+	_probe_hand_pos = hand_pos
+	_probe_desired_cam_pos = desired_cam_pos
+	_probe_pending = true
+
+	if Engine.is_in_physics_frame():
+		_cached_obstacle_fraction = _cast_obstacle_fraction(vcam, hand_pos, desired_cam_pos)
+	return maxf(0.0, _cached_obstacle_fraction * full_dist)
+
+
+func _cast_obstacle_fraction(vcam: VirtualCamera3D, hand_pos: Vector3, desired_cam_pos: Vector3) -> float:
+	var motion: Vector3 = desired_cam_pos - hand_pos
+	if motion.length_squared() <= 1e-8 or not vcam.is_inside_tree():
+		return 1.0
+
 	var world: World3D = vcam.get_world_3d()
 	if world == null:
-		return full_dist
+		return 1.0
 	var space_state: PhysicsDirectSpaceState3D = world.direct_space_state
 	if space_state == null:
-		return full_dist
+		return 1.0
 
 	if _sphere_shape == null:
 		_sphere_shape = SphereShape3D.new()
@@ -184,5 +216,5 @@ func _resolve_obstacle_distance(vcam: VirtualCamera3D, hand_pos: Vector3, desire
 
 	var result: PackedFloat32Array = space_state.cast_motion(_shape_query)
 	if result.size() >= 2 and result[0] < 1.0:
-		return maxf(0.0, result[0] * full_dist)
-	return full_dist
+		return clampf(result[0], 0.0, 1.0)
+	return 1.0

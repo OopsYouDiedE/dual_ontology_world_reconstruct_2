@@ -79,6 +79,8 @@ func _input(event: InputEvent) -> void:
 
 	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if vp != null:
+			vp.set_input_as_handled()
 
 
 # ── UiModalStack API ─────────────────────────────────────────────────────────
@@ -187,8 +189,26 @@ func _prune_invalid_modals() -> void:
 		return
 	var had_any := true
 	for i in range(_modal_stack.size() - 1, -1, -1):
-		var cb: Callable = _modal_stack[i].get("close_cb", Callable())
-		if not cb.is_null() and not cb.is_valid():
+		var entry: Dictionary = _modal_stack[i]
+		var cb: Callable = entry.get("close_cb", Callable())
+		var opts: Dictionary = entry.get("opts", {})
+		var entry_owner: Variant = opts.get("owner", null)
+		var is_zombie := false
+		if cb.is_null():
+			# Entries without a close_cb cannot be closed via callback; prune unless backed by a live in-tree owner or explicitly esc_closable.
+			if entry_owner != null:
+				is_zombie = (not is_instance_valid(entry_owner)) or (entry_owner is Node and not (entry_owner as Node).is_inside_tree())
+			elif not bool(opts.get("esc_closable", true)):
+				is_zombie = true
+			else:
+				is_zombie = true
+		elif not cb.is_valid():
+			is_zombie = true
+		else:
+			var target: Object = cb.get_object()
+			if target != null and (not is_instance_valid(target) or (target is Node and not (target as Node).is_inside_tree())):
+				is_zombie = true
+		if is_zombie:
 			_modal_stack.remove_at(i)
 	if had_any and _modal_stack.is_empty():
 		if _pre_modal_mouse_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):

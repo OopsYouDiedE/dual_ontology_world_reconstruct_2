@@ -22,7 +22,7 @@ void fragment() {
 	vec2 sample_uv = mix(uv_rect.xy, uv_rect.zw, clamp(UV, vec2(0.0), vec2(1.0)));
 	vec3 tex_rgb = has_tex ? texture(glass_tex, sample_uv).rgb : fallback_color.rgb;
 	// Boost jewel color saturation for authentic colored cathedral halation / floor caustics.
-	float luma = dot(tex_rgb, vec3(0.299, 0.587, 0.114));
+	float luma = dot(tex_rgb, vec3(0.2126, 0.7152, 0.0722));
 	vec3 jewel = max(vec3(0.0), mix(vec3(luma), pow(max(tex_rgb, vec3(0.02)), vec3(0.85)), 1.55));
 	vec3 col = mix(fallback_color.rgb, jewel, has_tex ? 0.88 : 0.0) * glow_tint.rgb;
 

@@ -217,12 +217,13 @@ static func _attach_interactable(parent: Node, owner_root: Node, iid: String, la
 	inter.name = "Interactable"
 	inter.position = offset
 	inter.set("interactable_id", iid)
-	inter.set("display_name_zh", label_zh)
-	inter.set("display_name_en", label_zh)
-	inter.set("action_label_zh", verb_zh)
-	inter.set("action_label_en", verb_zh)
+	inter.set("title_zh", label_zh)
+	inter.set("title_en", label_zh)
+	inter.set("verb_zh", verb_zh)
+	inter.set("verb_en", verb_zh)
 	inter.set("action_id", action_id)
-	inter.set("interact_distance", 2.8)
+	inter.set("dist_selected", 2.8)
+	inter.set("dist_activatable", 3.6)
 	parent.add_child(inter)
 	inter.owner = owner_root
 

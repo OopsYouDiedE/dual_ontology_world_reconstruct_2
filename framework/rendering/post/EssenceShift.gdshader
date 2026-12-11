@@ -7,7 +7,11 @@ uniform float instability : hint_range(0, 1) = 0.0;
 uniform vec2 focus = vec2(0.5, 0.5);
 
 void vertex() {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	POSITION = vec4(VERTEX.xy, 0.0, 1.0);
+#else
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+#endif
 }
 
 void fragment() {

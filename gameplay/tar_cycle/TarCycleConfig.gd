@@ -37,7 +37,7 @@ func evaluate_tar_height(p: float, mode: TarMode) -> float:
 		return -0.08
 	if p < retreat_start_ratio:
 		var t := p / retreat_start_ratio
-		return lerpf(-0.02, 0.03, t * t)
+		return lerpf(-0.08, 0.03, t * t)
 	if p < ankle_reach_ratio:
 		var t := (p - retreat_start_ratio) / (ankle_reach_ratio - retreat_start_ratio)
 		return lerpf(0.03, ankle_height_m, smoothstep(0.0, 1.0, t))

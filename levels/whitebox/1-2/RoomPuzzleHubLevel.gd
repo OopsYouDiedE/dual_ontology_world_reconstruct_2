@@ -21,9 +21,11 @@ const RoomBuilderScript := preload("res://world/structure/rogue/ProceduralRoomBu
 const SolverScript := preload("res://world/structure/rogue/BoardNetworkSolver.gd")
 const TarExclusionVolumeScript := preload("res://gameplay/tar_cycle/TarExclusionVolume.gd")
 const Level2NarratorScript := preload("res://levels/whitebox/1-2/Level2NarratorController.gd")
+const TarAudioDirectorScript := preload("res://framework/audio/TarAudioDirector.gd")
 
 const LEVEL2_FIXED_SEED := 202602
 const SLOT_INVENTORY_SCRIPT_PATH := "res://framework/inventory/SlotInventory.gd"
+const INVENTORY_HUD_SCRIPT_PATH := "res://framework/inventory/InventoryHud.gd"
 const CARRYOVER_INV_PATH := "user://whitebox_campaign_carryover_inv.json"
 const TAR_DAMP_WARNING_DELAY_S := 60.0
 
@@ -388,6 +390,8 @@ var _fixed_pipe_idle_mat: StandardMaterial3D = null
 var _fixed_pipe_flow_mat: Material = null
 
 var _narrator: Level2NarratorController = null
+var _inventory_hud: CanvasLayer = null
+var _tar_audio: Node = null
 var _ambient_player: AudioStreamPlayer = null
 var _bridge_hum_player: AudioStreamPlayer = null
 var _footstep_player: AudioStreamPlayer = null
@@ -515,6 +519,7 @@ func _setup() -> void:
 
 	_init_readonly_inventory()
 	_restore_carryover_inventory()
+	_mount_inventory_hud()
 
 	if is_instance_valid(board):
 		if not board.board_state_changed.is_connected(_on_board_state_changed):
@@ -541,6 +546,7 @@ func _setup() -> void:
 	_init_narrator()
 	_start_ambient_soundbed()
 	_init_sfx_bank()
+	_mount_tar_audio_director()
 	if is_instance_valid(player) and player.has_signal("footstep"):
 		if not player.is_connected("footstep", _on_player_footstep):
 			player.connect("footstep", _on_player_footstep)
@@ -661,6 +667,38 @@ func _init_readonly_inventory() -> void:
 				add_child(_inventory)
 
 
+func _mount_inventory_hud() -> void:
+	if not is_instance_valid(_inventory):
+		return
+	var existing_hud := get_node_or_null("InventoryHud")
+	if is_instance_valid(existing_hud) and existing_hud is CanvasLayer:
+		_inventory_hud = existing_hud as CanvasLayer
+	elif ResourceLoader.exists(INVENTORY_HUD_SCRIPT_PATH):
+		var hud_res: Variant = load(INVENTORY_HUD_SCRIPT_PATH)
+		if hud_res is Script and (hud_res as Script).can_instantiate():
+			var hud_inst: Variant = (hud_res as Script).new()
+			if hud_inst is CanvasLayer:
+				_inventory_hud = hud_inst as CanvasLayer
+				_inventory_hud.name = "InventoryHud"
+				add_child(_inventory_hud)
+	if is_instance_valid(_inventory_hud):
+		if _inventory_hud.has_method("bind_inventory"):
+			_inventory_hud.call("bind_inventory", _inventory)
+		_inventory_hud.visible = true
+
+
+func _mount_tar_audio_director() -> void:
+	var existing := get_node_or_null("TarAudioDirector")
+	if is_instance_valid(existing) and existing.get_script() == TarAudioDirectorScript:
+		_tar_audio = existing
+	else:
+		_tar_audio = TarAudioDirectorScript.new()
+		_tar_audio.name = "TarAudioDirector"
+		add_child(_tar_audio)
+	if is_instance_valid(_tar_audio) and is_instance_valid(player):
+		_tar_audio.call("set_player", player)
+
+
 func _safe_add_to_inventory(item: Dictionary) -> bool:
 	var item_id := str(item.get("id", ""))
 	if item_id != "":
@@ -678,6 +716,22 @@ func _safe_add_to_inventory(item: Dictionary) -> bool:
 	return true
 
 
+func _parse_carryover_json(raw: String) -> Variant:
+	var trimmed := raw.strip_edges()
+	if trimmed.is_empty():
+		return null
+	var json_parser := JSON.new()
+	if json_parser.parse(trimmed) == OK:
+		return json_parser.data
+	# Support InventoryPersistence 2-part header + payload format (line 1: schema_version/sha256).
+	var nl := trimmed.find("\n")
+	if nl >= 0:
+		var body := trimmed.substr(nl + 1).strip_edges()
+		if not body.is_empty() and json_parser.parse(body) == OK:
+			return json_parser.data
+	return null
+
+
 func _restore_carryover_inventory() -> void:
 	if not FileAccess.file_exists(CARRYOVER_INV_PATH):
 		return
@@ -686,14 +740,17 @@ func _restore_carryover_inventory() -> void:
 	var raw_text := FileAccess.get_file_as_string(CARRYOVER_INV_PATH)
 	if raw_text.strip_edges().is_empty():
 		return
-	var json_parser := JSON.new()
-	if json_parser.parse(raw_text) != OK:
+	var parsed: Variant = _parse_carryover_json(raw_text)
+	if parsed == null:
 		return
-	var parsed: Variant = json_parser.data
 	if parsed is Dictionary:
 		var data := parsed as Dictionary
-		if data.has("slot_inventory") and data["slot_inventory"] is Dictionary and _inventory.has_method("deserialize_state"):
+		if data.has("player_state") and data["player_state"] is Dictionary and _inventory.has_method("deserialize_state"):
+			_inventory.call("deserialize_state", data["player_state"] as Dictionary)
+		elif data.has("slot_inventory") and data["slot_inventory"] is Dictionary and _inventory.has_method("deserialize_state"):
 			_inventory.call("deserialize_state", data["slot_inventory"] as Dictionary)
+		elif data.has("inventory_state") and data["inventory_state"] is Dictionary and _inventory.has_method("deserialize_state"):
+			_inventory.call("deserialize_state", data["inventory_state"] as Dictionary)
 		elif (data.has("left_hand") or data.has("right_hand") or data.has("pocket")) and _inventory.has_method("deserialize_state"):
 			_inventory.call("deserialize_state", data)
 		elif data.has("items") and data["items"] is Array:
@@ -941,13 +998,16 @@ func _init_sfx_bank() -> void:
 	s_stone.resize(n_step)
 	var lcg: int = 190012
 	var lp := 0.0
+	var thud_phase := 0.0
 	for i in range(n_step):
 		var t := float(i) / float(sr)
 		var env := exp(-t * 36.0)
 		lcg = (lcg * 1664525 + 1013904223) & 0x7fffffff
 		var noise := (float(lcg) / 1073741823.5) - 1.0
 		lp = lp * 0.62 + noise * 0.38
-		var thud := sin(TAU * (135.0 - 50.0 * t) * t) * exp(-t * 42.0)
+		var thud_f := maxf(40.0, 135.0 - 50.0 * t)
+		thud_phase += TAU * thud_f / float(sr)
+		var thud := sin(thud_phase) * exp(-t * 42.0)
 		s_stone[i] = (thud * 0.62 + lp * 0.45) * env * 0.85
 	_sfx_step_stone = _make_mono_wav(s_stone, sr, false)
 
@@ -981,6 +1041,7 @@ func _init_sfx_bank() -> void:
 	var s_valve := PackedFloat32Array()
 	s_valve.resize(n_valve)
 	var lp_v := 0.0
+	var valve_phase := 0.0
 	for i in range(n_valve):
 		var t := float(i) / float(sr)
 		var env := sin(clampf(t / 0.55, 0.0, 1.0) * PI)
@@ -988,7 +1049,9 @@ func _init_sfx_bank() -> void:
 		lcg = (lcg * 1664525 + 1013904223) & 0x7fffffff
 		var wn := (float(lcg) / 1073741823.5) - 1.0
 		lp_v = lp_v * 0.75 + wn * 0.25
-		var metal := sin(TAU * (190.0 + 40.0 * sin(TAU * 6.0 * t)) * t) * ratchet
+		var metal_f := 190.0 + 40.0 * sin(TAU * 6.0 * t)
+		valve_phase += TAU * metal_f / float(sr)
+		var metal := sin(valve_phase) * ratchet
 		s_valve[i] = (metal * 0.48 + lp_v * 0.42) * env * 0.82
 	_sfx_valve_turn = _make_mono_wav(s_valve, sr, false)
 
@@ -996,12 +1059,14 @@ func _init_sfx_bank() -> void:
 	var n_act := int(sr * 1.05)
 	var s_act := PackedFloat32Array()
 	s_act.resize(n_act)
+	var sweep_phase := 0.0
 	for i in range(n_act):
 		var t := float(i) / float(sr)
 		var env := clampf(t / 0.08, 0.0, 1.0) * exp(-maxf(t - 0.12, 0.0) * 2.6)
 		var sweep := 220.0 + 220.0 * clampf(t / 0.45, 0.0, 1.0)
+		sweep_phase += TAU * sweep / float(sr)
 		var sig := (
-			0.38 * sin(TAU * sweep * t)
+			0.38 * sin(sweep_phase)
 			+ 0.28 * sin(TAU * 330.0 * t)
 			+ 0.22 * sin(TAU * 495.0 * t)
 			+ 0.16 * sin(TAU * 660.0 * t)
@@ -1061,19 +1126,26 @@ func _init_sfx_bank() -> void:
 	_bridge_hum_player.play()
 
 
-func _on_player_footstep(_side: int = 0, _speed: float = 0.0) -> void:
+func _on_player_footstep(_side: int = 0, speed: float = 0.0) -> void:
 	if not is_instance_valid(_footstep_player):
 		return
 	_footstep_count += 1
 	var on_bridge := false
-	if is_instance_valid(player) and _light_bridge_ready:
-		var pp := player.global_position
-		if pp.x <= -5.2 and pp.y >= 2.1:
+	var world_pos := Vector3.ZERO
+	var eff_speed := speed
+	if is_instance_valid(player):
+		world_pos = player.global_position
+		if eff_speed <= 0.01:
+			eff_speed = Vector2(player.velocity.x, player.velocity.z).length()
+		if _light_bridge_ready and world_pos.x <= -5.2 and world_pos.y >= 2.1:
 			on_bridge = true
+	var speed_norm := clampf(eff_speed / 3.8, 0.0, 1.0)
 	_footstep_player.stream = _sfx_step_bridge if on_bridge else _sfx_step_stone
-	_footstep_player.pitch_scale = randf_range(0.93, 1.07)
-	_footstep_player.volume_db = -6.5 if on_bridge else -8.0
+	_footstep_player.pitch_scale = lerpf(0.88, 1.10, speed_norm) * randf_range(0.96, 1.04)
+	_footstep_player.volume_db = (-6.5 if on_bridge else -8.0) + lerpf(-4.5, 1.5, speed_norm)
 	_footstep_player.play()
+	if is_instance_valid(_tar_audio):
+		_tar_audio.play_wet_footstep(eff_speed, world_pos)
 
 
 func _play_sfx(wav: AudioStreamWAV, vol_db: float = -4.0, pitch: float = 1.0) -> void:

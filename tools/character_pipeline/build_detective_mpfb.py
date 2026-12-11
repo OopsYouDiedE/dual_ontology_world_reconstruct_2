@@ -850,8 +850,8 @@ def export_glb(rig, objects, path):
         obj.select_set(True)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB", use_selection=True, export_apply=False,
-                              export_yup=True, export_skins=True, export_morph=True, export_morph_normal=False,
-                              export_animations=True,
+                              export_yup=True, export_skins=True, export_morph=True, export_morph_normal=True,
+                              export_reset_pose_bones=True, export_animations=True,
                               export_animation_mode="ACTIONS", export_image_format="AUTO",
                               export_vertex_color="NAME", export_vertex_color_name=I.ATTR)
 

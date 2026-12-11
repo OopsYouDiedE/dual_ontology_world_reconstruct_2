@@ -62,8 +62,11 @@ static func build_flight(
 		var tl1 := foot + dir * x1 - right * half_w + Vector3.UP * y1
 		var tr1 := foot + dir * x1 + right * half_w + Vector3.UP * y1
 
-		# Front riser (facing -dir)
-		_add_quad(st, bl0, tl0, tr0, br0)
+		# Front riser (facing -dir); only step 0 extends to underside to avoid internal overlapping faces
+		if i == 0:
+			_add_quad(st, bl0, tl0, tr0, br0)
+		else:
+			_add_quad(st, rl0, tl0, tr0, rr0)
 		# Top tread (facing +UP)
 		_add_quad(st, tl0, tl1, tr1, tr0)
 		# Underside slope (facing down-forward)
@@ -77,6 +80,7 @@ static func build_flight(
 			_add_quad(st, br1, tr1, tl1, bl1)
 
 	st.generate_normals()
+	st.index()
 	var mesh: ArrayMesh = st.commit()
 
 	if nose_mat != null:
@@ -91,6 +95,7 @@ static func build_flight(
 			var y1 := y0 + 0.025
 			_add_box_to_st(st_nose, foot, dir, right, x0, x1, y0, y1, -nw, nw)
 		st_nose.generate_normals()
+		st_nose.index()
 		mesh = st_nose.commit(mesh)
 
 	var mi := MeshInstance3D.new()
@@ -106,7 +111,7 @@ static func build_flight(
 
 	if with_ramp_collider:
 		var col_w := width if collider_width <= 0.0 else collider_width
-		_add_ramp_collider(grp, owner_root, "%s_RampCol" % flight_name, p_start, p_end, col_w)
+		_add_ramp_collider(grp, owner_root, "%s_RampCol" % flight_name, foot, head, col_w, step_rise)
 
 	return grp
 
@@ -135,12 +140,15 @@ static func build_local_split_flight(
 		var z1 := start_z + float(i + 1) * step_run - 0.004
 		var y_top := float(i + 1) * step_rise
 		var y_bot := maxf(0.004, float(i) * step_rise - 0.04)
-		_add_box_to_st(st_r, Vector3.ZERO, Vector3.BACK, Vector3.RIGHT, z0, z1, y_bot, y_top - 0.036, -half_w, half_w)
-		_add_box_to_st(st_t, Vector3.ZERO, Vector3.BACK, Vector3.RIGHT, z0 - 0.012, z1, y_top - 0.034, y_top, -half_w - 0.01, half_w + 0.01)
+		# Use right = Vector3.LEFT so (dir=BACK, UP, right=LEFT) is right-handed and normals face outward.
+		_add_box_to_st(st_r, Vector3.ZERO, Vector3.BACK, Vector3.LEFT, z0, z1, y_bot, y_top - 0.036, -half_w, half_w)
+		_add_box_to_st(st_t, Vector3.ZERO, Vector3.BACK, Vector3.LEFT, z0 - 0.012, z1, y_top - 0.034, y_top, -half_w - 0.01, half_w + 0.01)
 
 	st_r.generate_normals()
+	st_r.index()
 	var mesh: ArrayMesh = st_r.commit()
 	st_t.generate_normals()
+	st_t.index()
 	mesh = st_t.commit(mesh)
 
 	if riser_mat != null:
@@ -177,15 +185,21 @@ static func _add_box_to_st(st: SurfaceTool, origin: Vector3, dir: Vector3, right
 
 
 static func _add_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	st.add_vertex(a)
-	st.add_vertex(b)
-	st.add_vertex(c)
-	st.add_vertex(a)
-	st.add_vertex(c)
-	st.add_vertex(d)
+	var u_len := (d - a).length()
+	var v_len := (b - a).length()
+	var uv_a := Vector2(0.0, 0.0)
+	var uv_b := Vector2(0.0, v_len)
+	var uv_c := Vector2(u_len, v_len)
+	var uv_d := Vector2(u_len, 0.0)
+	st.set_uv(uv_a); st.add_vertex(a)
+	st.set_uv(uv_b); st.add_vertex(b)
+	st.set_uv(uv_c); st.add_vertex(c)
+	st.set_uv(uv_a); st.add_vertex(a)
+	st.set_uv(uv_c); st.add_vertex(c)
+	st.set_uv(uv_d); st.add_vertex(d)
 
 
-static func _add_ramp_collider(parent: Node, owner_root: Node, nm: String, p_start: Vector3, p_end: Vector3, width: float) -> void:
+static func _add_ramp_collider(parent: Node, owner_root: Node, nm: String, p_start: Vector3, p_end: Vector3, width: float, step_rise: float = 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.name = nm
 	var diff := p_end - p_start
@@ -197,7 +211,9 @@ static func _add_ramp_collider(parent: Node, owner_root: Node, nm: String, p_sta
 		right = Vector3.RIGHT
 	var up := right.cross(forward).normalized()
 	var basis := Basis(right, up, -forward)
-	body.transform = Transform3D(basis, mid - up * 0.08)
+	# Align ramp top surface with mid-tread elevation (step nosing sits +step_rise above chord)
+	var tread_lift := Vector3.UP * (step_rise * 0.5)
+	body.transform = Transform3D(basis, mid + tread_lift - up * 0.08)
 	var cs := CollisionShape3D.new()
 	cs.name = "Col"
 	var bs := BoxShape3D.new()

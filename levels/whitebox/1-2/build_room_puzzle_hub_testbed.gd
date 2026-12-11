@@ -243,13 +243,13 @@ func _build_edge_wall(parent: Node, wname: String, cx: float, fy: float, cz: flo
 	var wall: Node3D = null
 	match dir:
 		"N":
-			wall = _box_bounds(parent, wname, Vector3(cx - span, fy + INSET, cz - half + INSET), Vector3(cx + span, fy + WALL_H - 0.04, cz - half + INSET + WALL_T), wmat, true)
+			wall = _box_bounds(parent, wname, Vector3(cx - span, fy + INSET, cz - half + INSET), Vector3(cx + span, fy + WALL_H - INSET, cz - half + INSET + WALL_T), wmat, true)
 		"S":
-			wall = _box_bounds(parent, wname, Vector3(cx - span, fy + INSET, cz + half - INSET - WALL_T), Vector3(cx + span, fy + WALL_H - 0.04, cz + half - INSET), wmat, true)
+			wall = _box_bounds(parent, wname, Vector3(cx - span, fy + INSET, cz + half - INSET - WALL_T), Vector3(cx + span, fy + WALL_H - INSET, cz + half - INSET), wmat, true)
 		"W":
-			wall = _box_bounds(parent, wname, Vector3(cx - half + INSET, fy + INSET, cz - span), Vector3(cx - half + INSET + WALL_T, fy + WALL_H - 0.04, cz + span), wmat, true)
+			wall = _box_bounds(parent, wname, Vector3(cx - half + INSET, fy + INSET, cz - span), Vector3(cx - half + INSET + WALL_T, fy + WALL_H - INSET, cz + span), wmat, true)
 		"E":
-			wall = _box_bounds(parent, wname, Vector3(cx + half - INSET - WALL_T, fy + INSET, cz - span), Vector3(cx + half - INSET, fy + WALL_H - 0.04, cz + span), wmat, true)
+			wall = _box_bounds(parent, wname, Vector3(cx + half - INSET - WALL_T, fy + INSET, cz - span), Vector3(cx + half - INSET, fy + WALL_H - INSET, cz + span), wmat, true)
 	if wall != null:
 		wall.set_meta("voxel_level", level)
 	return wall
@@ -272,7 +272,7 @@ func _build_corner_posts(parent: Node, prefix: String, c: Vector2i, cx: float, f
 				parent,
 				"%s_Corner_%d_%d_%s%s" % [prefix, c.x, c.y, "W" if sx < 0 else "E", "N" if sz < 0 else "S"],
 				Vector3(x0, fy + INSET, z0),
-				Vector3(x1, fy + WALL_H - 0.04, z1),
+				Vector3(x1, fy + WALL_H - INSET, z1),
 				wmat,
 				true
 			)
@@ -379,6 +379,16 @@ func _build_hb_architecture(parent: Node, board: BoardScript) -> void:
 	_box_bounds(arch_grp, "HB_Oculus_S", Vector3(hb_center.x - 1.10, 5.94, hb_center.z + 1.06), Vector3(hb_center.x + 1.10, 6.06, hb_center.z + 1.18), brass_mat, false)
 	_box_bounds(arch_grp, "HB_Oculus_W", Vector3(hb_center.x - 1.18, 5.94, hb_center.z - 1.04), Vector3(hb_center.x - 1.06, 6.06, hb_center.z + 1.04), brass_mat, false)
 	_box_bounds(arch_grp, "HB_Oculus_E", Vector3(hb_center.x + 1.06, 5.94, hb_center.z - 1.04), Vector3(hb_center.x + 1.18, 6.06, hb_center.z + 1.04), brass_mat, false)
+	# Solid colliding roof canopy & glazed central skylight enclosing the 3x3 HB hall at y=6.06..6.24m
+	var hb_half := CELL * 1.5 - INSET
+	var hb_roof_y0 := 6.064
+	var hb_roof_y1 := 6.24
+	var hb_sky_mat := _make_translucent_mat(Color(0.76, 0.88, 0.94, 0.34), Color(0.88, 0.94, 0.98), 0.14)
+	_box_bounds(arch_grp, "HB_Roof_N", Vector3(hb_center.x - hb_half, hb_roof_y0, hb_center.z - hb_half), Vector3(hb_center.x + hb_half, hb_roof_y1, hb_center.z - 1.18), wall_plaster_mat, true)
+	_box_bounds(arch_grp, "HB_Roof_S", Vector3(hb_center.x - hb_half, hb_roof_y0, hb_center.z + 1.18), Vector3(hb_center.x + hb_half, hb_roof_y1, hb_center.z + hb_half), wall_plaster_mat, true)
+	_box_bounds(arch_grp, "HB_Roof_W", Vector3(hb_center.x - hb_half, hb_roof_y0, hb_center.z - 1.176), Vector3(hb_center.x - 1.18, hb_roof_y1, hb_center.z + 1.176), wall_plaster_mat, true)
+	_box_bounds(arch_grp, "HB_Roof_E", Vector3(hb_center.x + 1.18, hb_roof_y0, hb_center.z - 1.176), Vector3(hb_center.x + hb_half, hb_roof_y1, hb_center.z + 1.176), wall_plaster_mat, true)
+	_box_bounds(arch_grp, "HB_OculusSkylightGlass", Vector3(hb_center.x - 1.176, hb_roof_y0, hb_center.z - 1.176), Vector3(hb_center.x + 1.176, hb_roof_y0 + 0.12, hb_center.z + 1.176), hb_sky_mat, true)
 	_box_bounds(arch_grp, "HB_FloorCurb_NW", Vector3(hb_center.x - 2.95, 0.006, hb_center.z - 2.95), Vector3(hb_center.x - 1.65, 0.075, hb_center.z - 2.75), cast_iron_mat, false)
 	_box_bounds(arch_grp, "HB_FloorCurb_NE", Vector3(hb_center.x + 1.65, 0.006, hb_center.z - 2.95), Vector3(hb_center.x + 2.95, 0.075, hb_center.z - 2.75), cast_iron_mat, false)
 	_box_bounds(arch_grp, "HB_SurveyorBench_NE", Vector3(hb_center.x + 2.15, 0.006, hb_center.z - 2.55), Vector3(hb_center.x + 2.85, 0.86, hb_center.z - 1.95), walnut_mat, true)
@@ -582,105 +592,11 @@ func _build_south_vault_details(parent: Node, board: BoardScript, level: int) ->
 	_cylinder(grp, "SouthAccumTank_E", Vector3(c0.x + 0.92, fy + 0.78, cab_z), 0.16, 1.54, copper_pipe_mat, Vector3.ZERO, 12, true)
 	_box_bounds(grp, "SouthVaultGantry", Vector3(c0.x - 0.96, fy + 2.62, c0.z + 0.42), Vector3(c1.x + 0.96, fy + 2.78, c0.z + 0.58), cast_iron_mat, false)
 
-	# Outer black tar seepage puddles along SouthVault baseboard (never in Center Hub HB)
-	_add_outer_tar_puddle(grp, "SouthVault_TarSeep_W", Vector3(c0.x - 0.72, fy, c0.z + 0.56), 0.78, 0.25)
-	_add_outer_tar_puddle(grp, "SouthVault_TarSeep_E", Vector3(c1.x + 0.68, fy, c1.z - 0.52), 0.72, 1.4)
+	# Legacy static CylinderMesh tar seepage puddles removed (handled by unified directional tar system)
 
 	# Blueprint copper plate at (5,8) + Pickupable Brass Handwheel at (4,8)
 	_build_blueprint_pickup(parent, "BlueprintPickup_South", Vector3(c1.x, fy, c1.z + 0.10), "discover_south", "南库房蓝图铜版（高台蓄水廊 + 采光中庭）", "南库房蓝图铜版（高台蓄水廊 + 采光中庭）", Color("a78bfa"))
 	_build_item_pickup(parent, "ItemPickup_BrassHandwheel", Vector3(c0.x - 0.18, fy, c0.z - 0.12), "pickup_brass_handwheel", "黄铜手轮", "黄铜手轮", "拾取黄铜手轮", "brass_handwheel")
-
-
-func _add_outer_tar_puddle(parent: Node, name_prefix: String, center_on_floor: Vector3, scale_xy: float = 1.0, yaw: float = 0.0) -> void:
-	# High-viscosity wet-glossy deep charcoal-black tar seepage hugging floor-wall baseboard (Y = floor_y + 0.015, zero Z-fighting)
-	var holder := Node3D.new()
-	holder.name = name_prefix
-	holder.position = Vector3(center_on_floor.x, center_on_floor.y + 0.015, center_on_floor.z)
-	holder.rotation.y = yaw
-	holder.set_meta("whitebox_preserve", true)
-	parent.add_child(holder)
-
-	var tar_mat: Material = RoomBuilderScript._get_tar_seep_mat()
-	var rim_mat: Material = RoomBuilderScript._get_tar_wet_rim_mat()
-	var lobes: Array = [
-		[Vector2(0.0, 0.0), 0.66 * scale_xy, 0.44 * scale_xy, 0.0],
-		[Vector2(0.38 * scale_xy, 0.16 * scale_xy), 0.44 * scale_xy, 0.32 * scale_xy, 0.4],
-		[Vector2(-0.36 * scale_xy, -0.14 * scale_xy), 0.46 * scale_xy, 0.30 * scale_xy, -0.5],
-		[Vector2(0.14 * scale_xy, -0.30 * scale_xy), 0.34 * scale_xy, 0.24 * scale_xy, 0.8],
-		[Vector2(-0.18 * scale_xy, 0.28 * scale_xy), 0.30 * scale_xy, 0.22 * scale_xy, -0.3],
-	]
-	for li in range(lobes.size()):
-		var l: Array = lobes[li]
-		var off: Vector2 = l[0]
-		var rx: float = float(l[1])
-		var rz: float = float(l[2])
-		var lyaw: float = float(l[3])
-
-		var rim := MeshInstance3D.new()
-		rim.name = "Rim_%d" % li
-		var rm := CylinderMesh.new()
-		rm.top_radius = 1.0
-		rm.bottom_radius = 1.04
-		rm.height = 0.003
-		rm.radial_segments = 16
-		rim.mesh = rm
-		rim.material_override = rim_mat
-		rim.position = Vector3(off.x, -0.002, off.y)
-		rim.rotation.y = lyaw
-		rim.scale = Vector3(rx * 1.18, 1.0, rz * 1.18)
-		rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		rim.set_meta("whitebox_preserve", true)
-		holder.add_child(rim)
-
-		var body := MeshInstance3D.new()
-		body.name = "Tar_%d" % li
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.96
-		bm.bottom_radius = 1.0
-		bm.height = 0.005
-		bm.radial_segments = 16
-		body.mesh = bm
-		body.material_override = tar_mat
-		body.position = Vector3(off.x, 0.0005 + float(li) * 0.0003, off.y)
-		body.rotation.y = lyaw
-		body.scale = Vector3(rx, 1.0, rz)
-		body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		body.set_meta("whitebox_preserve", true)
-		holder.add_child(body)
-
-	# Restrained slow-drifting dark motes 0.15..0.90m above the puddle (zero thick black sticks)
-	var motes := CPUParticles3D.new()
-	motes.name = "TarMotes"
-	motes.position = Vector3(0.0, 0.16, 0.0)
-	motes.amount = 10
-	motes.lifetime = 4.5
-	motes.preprocess = 2.0
-	motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	motes.emission_box_extents = Vector3(0.54 * scale_xy, 0.08, 0.38 * scale_xy)
-	motes.direction = Vector3(0.0, 1.0, 0.0)
-	motes.spread = 22.0
-	motes.gravity = Vector3(0.0, 0.014, 0.0)
-	motes.initial_velocity_min = 0.08
-	motes.initial_velocity_max = 0.17
-	motes.scale_amount_min = 0.85
-	motes.scale_amount_max = 1.40
-	var mmesh := SphereMesh.new()
-	mmesh.radius = 0.022
-	mmesh.height = 0.044
-	mmesh.radial_segments = 6
-	mmesh.rings = 4
-	var mmat := StandardMaterial3D.new()
-	mmat.albedo_color = Color(0.025, 0.028, 0.042, 0.92)
-	mmat.roughness = 0.14
-	mmat.metallic = 0.25
-	mmat.emission_enabled = true
-	mmat.emission = Color(0.06, 0.07, 0.10)
-	mmat.emission_energy_multiplier = 0.36
-	mmesh.material = mmat
-	motes.mesh = mmesh
-	motes.set_meta("whitebox_preserve", true)
-	holder.add_child(motes)
-	kit.own(holder)
 
 
 func _build_west_workshop_details(parent: Node, board: BoardScript, level: int) -> void:
@@ -710,10 +626,7 @@ func _build_west_workshop_details(parent: Node, board: BoardScript, level: int) 
 	_box_bounds(grp, "WestCraneRail", Vector3(c1.x - 0.88, fy + 2.54, c0.z - 0.80), Vector3(c1.x - 0.72, fy + 2.68, c2.z + 0.80), cast_iron_mat, false)
 	_box_bounds(grp, "WestDraftingCurb", Vector3(desk_x - 0.44, fy + 0.004, c1.z - 0.76), Vector3(desk_x + 0.44, fy + 0.06, c1.z + 0.76), brass_mat, false)
 
-	# Outer black tar seepage puddles along WestWorkshop corridor baseboard & light-bridge doorway edge (clearly extending onto light floor tiles)
-	_add_outer_tar_puddle(grp, "WestWorkshop_TarSeep_N", Vector3(c0.x + 0.56, fy, c0.z - 0.18), 1.18, 0.35)
-	_add_outer_tar_puddle(grp, "WestWorkshop_TarSeep_Mid", Vector3(c1.x + 0.54, fy, c1.z + 0.30), 1.12, 1.20)
-	_add_outer_tar_puddle(grp, "WestWorkshop_TarSeep_S", Vector3(c2.x - 0.48, fy, c2.z + 0.46), 1.15, -0.45)
+	# Legacy static CylinderMesh tar seepage puddles removed (handled by unified directional tar system)
 
 	# Blueprint copper plate at (0,6) — brass surveying instrument + parchment blueprint scroll (no pink cube!)
 	_build_blueprint_pickup(parent, "BlueprintPickup_West", Vector3(c2.x - 0.15, fy, c2.z), "discover_west", "西工坊蓝图铜版（虚空光桥厅）", "西工坊蓝图铜版（虚空光桥厅）", Color("38bdf8"))
@@ -885,6 +798,17 @@ func build() -> void:
 			var fy := float(v3.y) * HALF_STEP
 			_build_cell_floor(gnode, "%s_%d_%d" % [str(reg_name), c2.x, c2.y], wp.x, fy, wp.z, fmat)
 			_build_corner_posts(gnode, str(reg_name), c2, wp.x, fy, wp.z, cset, wall_dado_mat)
+			# Solid colliding ceiling for SouthVault, EastArchive, WestWorkshop, and EXIT (HB has its own vaulted roof + skylight at y=6.06m)
+			if str(reg_name) != "HB":
+				var ceil_half := CELL * 0.5 - INSET
+				_box_bounds(
+					gnode,
+					"%s_%d_%d_Ceiling" % [str(reg_name), c2.x, c2.y],
+					Vector3(wp.x - ceil_half, fy + WALL_H, wp.z - ceil_half),
+					Vector3(wp.x + ceil_half, fy + WALL_H + FLOOR_T, wp.z + ceil_half),
+					wall_plaster_mat,
+					true
+				)
 			for d in BoardScript.DIRS:
 				if not cset.has(c2 + Vector2i(BoardScript.DIR_VEC[d])):
 					_build_edge_wall(fixed_ew, "FixedEdge_%d_%d_%s" % [c2.x, c2.y, d], wp.x, fy, wp.z, d, wall_plaster_mat, v3.y)
@@ -1007,9 +931,11 @@ func build() -> void:
 	assert(bool(full_ev.get("exit_reachable", false)), "Full 6-piece rogue solution must unlock EXIT!")
 
 	# Restore clean initial state (only starting hand placed) before saving .tscn
+	# Keep unplaced pieces anchored at an in-bounds default cell (2, 2) so pieces with negative local offsets
+	# (e.g. L_GravityAqueduct's (0,1,-1) and Comp_VirtualBridgeHall's (-1,1,0)) stay strictly inside the 9x9 board.
 	for p in board.get_pieces():
 		p.placed = false
-		p.grid_pos = Vector2i.ZERO
+		p.grid_pos = Vector2i(2, 2)
 		p.grid_rot = 0
 	for sp_entry in run_data.get("starting_placements", []):
 		var sid: StringName = sp_entry["spec_id"]

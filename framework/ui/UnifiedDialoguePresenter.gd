@@ -381,9 +381,7 @@ func _is_fullscreen_modal_active() -> bool:
 
 
 func is_narrator_subtitle_protected() -> bool:
-	if is_vo_playing():
-		return true
-	return is_instance_valid(captions) and not captions.entries.is_empty()
+	return is_vo_playing()
 
 
 func show_toast(text: String, duration := TOAST_DEFAULT_DURATION, toast_id := "") -> void:
@@ -458,13 +456,14 @@ func say_voiced(id: StringName, speaker: String, caption_text: String, stream: A
 			captions.call("post_narrator", String(id), speaker, caption_text, "", dur_override)
 		else:
 			captions.post(String(id), speaker, caption_text, "", dur_override)
+	if not is_inside_tree() or not player.is_inside_tree():
+		return false
 	_vo_active = true
 	_vo_active_id = id
 	_vo_priority = priority
 	_vo_playing_null = false
 	_vo_null_remaining = 0.0
-	if is_inside_tree():
-		player.play()
+	player.play()
 	vo_playback_started.emit(id)
 	return true
 

@@ -126,12 +126,18 @@ func _gui_input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo and not _hover_uid.is_empty():
 			if ke.keycode == KEY_P:
-				_container.set_pinned(_hover_uid, not _container.is_pinned(_hover_uid))
+				if _inventory != null:
+					_inventory.toggle_pin(_container, _hover_uid)
+				else:
+					_container.set_pinned(_hover_uid, not _container.is_pinned(_hover_uid))
 				interaction_feedback.emit(&"click")
 				queue_redraw()
 				accept_event()
 			elif ke.keycode == KEY_L:
-				_container.set_locked(_hover_uid, not _container.is_locked(_hover_uid))
+				if _inventory != null:
+					_inventory.toggle_lock(_container, _hover_uid)
+				else:
+					_container.set_locked(_hover_uid, not _container.is_locked(_hover_uid))
 				interaction_feedback.emit(&"click")
 				queue_redraw()
 				accept_event()

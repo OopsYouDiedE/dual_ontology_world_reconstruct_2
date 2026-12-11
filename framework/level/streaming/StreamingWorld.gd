@@ -14,7 +14,7 @@ signal swapped(swap_id: String, from_zone: String, to_zone: String)
 const SWAP_COOLDOWN: float = 0.8
 const DOOR_CLOSE_DEPTH: float = 0.9
 const FLOOR_RAY_UP: float = 0.6
-const FLOOR_RAY_DOWN: float = 4.0
+const FLOOR_RAY_DOWN: float = 8.0
 
 var zones: Dictionary = {}              # id -> StreamingZone
 var always_on: Array[String] = []       # zones that stay switched on whatever the player does (connectors)
@@ -146,6 +146,9 @@ func _update_swaps(delta: float) -> void:
 	for s in swaps:
 		for side in ["a", "b"]:
 			var booth: StreamingBooth = s[side]
+			if s[side + "_zone"] != current_zone:
+				booth.target_open = 0.0
+				continue
 			var local := booth.to_local_point(pos)
 			var half_l := booth.size.z * 0.5
 			var depth := half_l - local.z                      # metres inside from the door plane

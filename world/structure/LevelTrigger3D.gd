@@ -165,6 +165,7 @@ func fire(ctx: Dictionary = {}) -> void:
 			await get_tree().create_timer(step.delay).timeout
 			if not is_inside_tree():
 				break
+		@warning_ignore("redundant_await")
 		await step.run(self, ctx)
 	_running = false
 

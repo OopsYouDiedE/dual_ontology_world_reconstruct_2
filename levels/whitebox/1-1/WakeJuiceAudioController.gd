@@ -119,6 +119,42 @@ func setup(level: Node, player: Node, audio_dir: String) -> void:
 	_audio_ready = true
 
 
+func _exit_tree() -> void:
+	stop_dark_rumble(0.0)
+	_vo_duck_active = false
+	_vo_duck_env = 0.0
+	_wake_duck_t = 0.0
+	_bridge_duck_t = 0.0
+	_wake_duck_env = 0.0
+	_bridge_duck_env = 0.0
+	for id_key in _light_tweens.keys():
+		var tw: Variant = _light_tweens[id_key]
+		if tw is Tween and is_instance_valid(tw):
+			(tw as Tween).kill()
+	_light_tweens.clear()
+
+	# Reset transient Level 1-1 bus ducking, mute state, and voice reverb so later scenes stay clean
+	var music_idx := AudioServer.get_bus_index(BUS_MUSIC)
+	if music_idx >= 0:
+		AudioServer.set_bus_mute(music_idx, false)
+	var amb_idx := AudioServer.get_bus_index(BUS_AMBIENCE)
+	if amb_idx >= 0:
+		AudioServer.set_bus_volume_db(amb_idx, 0.0)
+	var sfx_idx := AudioServer.get_bus_index(BUS_SFX)
+	if sfx_idx >= 0:
+		AudioServer.set_bus_volume_db(sfx_idx, 0.0)
+	if _voice_reverb != null:
+		_voice_reverb.room_size = VOICE_REVERB_BEDROOM_ROOM
+		_voice_reverb.wet = VOICE_REVERB_BEDROOM_WET
+
+	# Release global AcademyMusic suppression when leaving Level 1-1
+	var ml := Engine.get_main_loop()
+	if ml is SceneTree:
+		var am := (ml as SceneTree).root.get_node_or_null("AcademyMusic")
+		if am != null and am.has_method("release_suppression"):
+			am.call("release_suppression")
+
+
 func reset() -> void:
 	_silence_academy_music()
 	stop_dark_rumble(0.0)
@@ -605,12 +641,18 @@ func _setup_stems_and_pools() -> void:
 
 func _load_ogg_stream(key: String, loop_enabled: bool = false) -> AudioStream:
 	var clean_key := key.trim_suffix(".ogg")
-	var abs_path := ProjectSettings.globalize_path(_audio_dir + clean_key + ".ogg")
-	if not FileAccess.file_exists(abs_path):
-		return null
-	var stream := AudioStreamOggVorbis.load_from_file(abs_path)
-	if stream != null:
-		stream.loop = loop_enabled
+	var res_path := _audio_dir + clean_key + ".ogg"
+	var stream: AudioStream = null
+	if ResourceLoader.exists(res_path):
+		var loaded := ResourceLoader.load(res_path)
+		if loaded is AudioStream:
+			stream = (loaded as AudioStream).duplicate() as AudioStream
+	if stream == null and OS.has_feature("editor"):
+		var abs_path := ProjectSettings.globalize_path(res_path)
+		if FileAccess.file_exists(abs_path):
+			stream = AudioStreamOggVorbis.load_from_file(abs_path)
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = loop_enabled
 	return stream
 
 

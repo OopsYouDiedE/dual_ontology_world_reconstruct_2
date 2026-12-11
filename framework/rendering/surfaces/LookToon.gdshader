@@ -99,9 +99,9 @@ void light() {
 	float soft = mix(0.22, 0.012, clamp(look_specular_hard_cut, 0.0, 1.0));
 	float cut = smoothstep(spec_threshold - soft, spec_threshold + soft, lobe) * step(0.0, ndl);
 	vec3 f0 = mix(vec3(0.08 * SPECULAR_AMOUNT), ALBEDO, METALLIC);
-	SPECULAR_LIGHT += cut * f0 * spec_intensity * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += cut * f0 * spec_intensity * ATTENUATION * LIGHT_COLOR / PI;
 
 	float ndv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float rim = pow(1.0 - ndv, 3.0) * smoothstep(-0.2, 0.4, ndl);
-	SPECULAR_LIGHT += rim * fresnel_strength * fresnel_color.rgb * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += rim * fresnel_strength * fresnel_color.rgb * ATTENUATION * LIGHT_COLOR / PI;
 }

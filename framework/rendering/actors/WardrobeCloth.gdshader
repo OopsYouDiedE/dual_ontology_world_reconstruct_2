@@ -69,6 +69,6 @@ void light() {
 		float spec_pow = mix(12.0, 64.0, 1.0 - v_rough);
 		float spec_step = smoothstep(0.35, 0.65, pow(ndoth, spec_pow));
 		vec3 spec_tint = mix(vec3(1.0), ALBEDO, v_metal);
-		SPECULAR_LIGHT += spec_tint * spec_step * mix(0.12, 0.65, max(v_metal, 1.0 - v_rough)) * ATTENUATION * LIGHT_COLOR;
+		SPECULAR_LIGHT += spec_tint * spec_step * mix(0.12, 0.65, max(v_metal, 1.0 - v_rough)) * ATTENUATION * LIGHT_COLOR / PI;
 	}
 }

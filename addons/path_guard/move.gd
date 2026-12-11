@@ -17,14 +17,16 @@ extends SceneTree
 ## Order: plan + conflict check -> reference check (before) -> git mv -> write rewrites ->
 ## remove emptied folders -> reference check (after; new misses fail) -> godot --import.
 ## Exit: 0 ok, 1 new missing references after the move, 2 bad arguments / conflicts,
-##       3 warnings under --strict, 4 move or write failure.
+##       3 warnings under --strict, 4 move or write failure, 5 godot --import error.
 
 const Rewriter := preload("PathRewriter.gd")
 const Planner := preload("MovePlanner.gd")
 
 
 func _initialize() -> void:
-	quit(_run(OS.get_cmdline_user_args()))
+	var code := _run(OS.get_cmdline_user_args())
+	Rewriter.clear_cache()
+	quit(code)
 
 
 func _run(args: PackedStringArray) -> int:
@@ -112,12 +114,15 @@ func _run(args: PackedStringArray) -> int:
 	if not ex.ok:
 		for e in ex.errors:
 			printerr("error: " + e)
-		return _fail(4, "move stopped after %d file(s); inspect `git status` (rewrites not written)" % int(ex.moved))
+		var rolled := _rollback_moves(root, mp.file_moves, use_git)
+		return _fail(4, "move stopped after %d file(s) (rolled back %d); inspect `git status` (rewrites not written)" % [int(ex.moved), rolled])
 	var werr := Rewriter.apply(root, plan)
 	if not werr.is_empty():
 		for e in werr:
 			printerr("error: " + e)
-		return _fail(4, "%d rewrite(s) failed" % werr.size())
+		_rollback_edits(root, plan)
+		var rolled := _rollback_moves(root, mp.file_moves, use_git)
+		return _fail(4, "%d rewrite(s) failed (restored edits and rolled back %d moved file(s))" % [werr.size(), rolled])
 	print("path_guard: moved %d file(s) (%d via git mv), rewrote %d file(s)" % [int(ex.moved), int(ex.git), plan.edits.size()])
 
 	var after := Rewriter.check(root, PackedStringArray(), PackedStringArray())
@@ -126,11 +131,14 @@ func _run(args: PackedStringArray) -> int:
 		var key := _key(m)
 		if not before.has(key):
 			fresh.append(m)
+	var import_ok := true
 	if do_import:
-		_reimport(root)
+		import_ok = _reimport(root)
 	if not fresh.is_empty():
 		print(Rewriter.format_missing(fresh))
 		return _fail(1, "%d reference(s) became missing after the move" % fresh.size())
+	if not import_ok:
+		return _fail(5, "godot --headless --import failed or emitted script/import errors")
 	print("PATH_GUARD_MOVE OK files=%d edits=%d warnings=%d (%d ms)" % [int(ex.moved), plan.edits.size(), warnings.size(), Time.get_ticks_msec() - t0])
 	return 0
 
@@ -154,7 +162,33 @@ func _key(m: Dictionary) -> String:
 	return "%s|%s" % [m.kind, m.path]
 
 
-func _reimport(root: String) -> void:
+func _rollback_edits(root: String, plan: Dictionary) -> void:
+	for e in plan.edits:
+		var abs_f := Rewriter.abs_path(root, str(e.new_file))
+		if FileAccess.file_exists(abs_f):
+			var err := Rewriter.write_text(abs_f, str(e.old_text))
+			if err != OK:
+				printerr("path_guard rollback: failed to restore %s (%s)" % [e.new_file, error_string(err)])
+
+
+func _rollback_moves(root: String, file_moves: Dictionary, use_git: bool) -> int:
+	var reverse := {}
+	for src in file_moves:
+		var s := str(src)
+		var d := str(file_moves[src])
+		var src_abs := Rewriter.abs_path(root, s)
+		var dst_abs := Rewriter.abs_path(root, d)
+		if FileAccess.file_exists(dst_abs) and not FileAccess.file_exists(src_abs):
+			reverse[d] = s
+	if reverse.is_empty():
+		return 0
+	var rb := Planner.execute(root, reverse, use_git)
+	for err in rb.errors:
+		printerr("path_guard rollback: " + str(err))
+	return int(rb.moved)
+
+
+func _reimport(root: String) -> bool:
 	var out: Array = []
 	print("path_guard: refreshing import / UID caches (godot --headless --import) ...")
 	var exe := OS.get_executable_path()
@@ -164,15 +198,22 @@ func _reimport(root: String) -> void:
 	var code := OS.execute(exe, ["--headless", "--path", root, "--import"], out, true)
 	var text := "".join(out)
 	var errors: PackedStringArray = []
+	var script_errors: PackedStringArray = []
 	var lines := text.split("\n")
 	for li in lines.size():
 		var line := lines[li].strip_edges()
-		if line.begins_with("ERROR") or line.begins_with("SCRIPT ERROR"):
+		if line.begins_with("SCRIPT ERROR"):
+			var at_s := lines[li + 1].strip_edges() if li + 1 < lines.size() else ""
+			var msg_s := line + ("  " + at_s if at_s.begins_with("at:") else "")
+			errors.append(msg_s)
+			script_errors.append(msg_s)
+		elif line.begins_with("ERROR"):
 			var at := lines[li + 1].strip_edges() if li + 1 < lines.size() else ""
 			errors.append(line + ("  " + at if at.begins_with("at:") else ""))
-	print("path_guard: import finished (exit %d, %d error line(s))" % [code, errors.size()])
+	print("path_guard: import finished (exit %d, %d error line(s), %d SCRIPT ERROR)" % [code, errors.size(), script_errors.size()])
 	for e in errors.slice(0, 20):
-		print("  import: " + e)
+		printerr("  import: " + e)
+	return code == 0 and script_errors.is_empty()
 
 
 func _load_map(path: String, root: String) -> Variant:

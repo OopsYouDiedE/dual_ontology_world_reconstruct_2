@@ -427,15 +427,19 @@ func build() -> void:
 	# 2f. Corridor Vent Back-Seal Wall (silently seals vent behind player after dropping in!)
 	_box_bounds(dyn, "CorridorVentSealedWall", Vector3(-5.60, 1.80, -0.45), Vector3(-5.36, 3.12, 0.45), wall_mat)
 
+	# 2f2. South Pit Return Security Gate (blocks Near South Return Archway until debris is dissolved / relay charged)
+	var sp_gate := _box_bounds(dyn, "SouthPitReturnGate", Vector3(-7.58, 0.02, 1.64), Vector3(-6.02, 2.38, 1.80), heavy_steel_mat)
+	sp_gate.set_meta("whitebox_preserve", true)
+
 	# 2g. Corridor Movable Front Clutter (physically blocks both North corridor passage & WorkLightAnchor ray!)
 	var mov_clutter := Node3D.new()
 	kit.put(dyn, mov_clutter, "MovableClutter")
 	var mc_base := _box_bounds(mov_clutter, "MovCrate_Bottom", Vector3(-7.58, 0.00, -1.68), Vector3(-6.92, 0.96, -0.54), crate_mat)
 	var mc_top := _box_bounds(mov_clutter, "MovCrate_Top", Vector3(-7.52, 0.96, -1.58), Vector3(-6.98, 1.88, -0.64), wood_mat)
 	var mc_side := _box_bounds(mov_clutter, "MovCrate_Side", Vector3(-6.92, 0.00, -1.42), Vector3(-6.62, 0.64, -0.72), crate_mat)
-	# Upper crate stays on physics layer 5 (bit 16): blocks WorkLight raycast (mask=all) without crushing camera spring arm (mask=15)
+	# Keep upper crate on Layer 1 so player & interaction collision cannot bypass it (WorkLight raycast mask=all also hits Layer 1)
 	if mc_top is StaticBody3D:
-		(mc_top as StaticBody3D).collision_layer = 16
+		(mc_top as StaticBody3D).collision_layer = 1
 	for mc_n in [mc_base, mc_top, mc_side]:
 		mc_n.set_meta("whitebox_preserve", true)
 	kit.interactable(mc_base, "clear_clutter", "挡路木箱", "Blocking Crates", "推开木箱", "Push Crates Aside", "clear_clutter", Vector3(0.45, 0.55, 0.0), "Interactable")

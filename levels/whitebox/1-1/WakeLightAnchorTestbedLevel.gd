@@ -95,6 +95,7 @@ var exit_counterweight_interactable: Node
 
 # Corridor dynamic nodes
 var corridor_vent_sealed_wall: StaticBody3D
+var south_pit_return_gate: Node3D
 var movable_clutter: Node3D
 var movable_clutter_interactable: Node
 var heavy_debris_wall: Node3D
@@ -420,6 +421,7 @@ func _setup() -> void:
 	bed_interactable = bed_frame.get_node_or_null("Interactable") if is_instance_valid(bed_frame) else null
 
 	corridor_vent_sealed_wall = _find_node("CorridorVentSealedWall", "DynamicState/CorridorVentSealedWall") as StaticBody3D
+	south_pit_return_gate = _find_node("SouthPitReturnGate", "DynamicState/SouthPitReturnGate") as Node3D
 	movable_clutter = _find_node("MovableClutter", "DynamicState/MovableClutter") as Node3D
 	var mov_crate_bot := _find_node("MovCrate_Bottom", "DynamicState/MovableClutter/MovCrate_Bottom")
 	movable_clutter_interactable = mov_crate_bot.get_node_or_null("Interactable") if is_instance_valid(mov_crate_bot) else null
@@ -723,8 +725,28 @@ func _reset_common_state() -> void:
 		shaper_cone.visible = false
 	if is_instance_valid(shaper_spot):
 		shaper_spot.visible = false
+	if is_instance_valid(pit_relay_interactable):
+		pit_relay_interactable.set("enabled", true)
+	if is_instance_valid(shaper_interactable):
+		shaper_interactable.set("enabled", true)
+	if is_instance_valid(exit_counterweight_interactable):
+		exit_counterweight_interactable.set("enabled", true)
 	if is_instance_valid(pickup_screwdriver):
 		_set_subtree_enabled(pickup_screwdriver, true)
+		var sd_inter := pickup_screwdriver.get_node_or_null("Interactable")
+		if is_instance_valid(sd_inter):
+			sd_inter.set("enabled", true)
+	if is_instance_valid(south_pit_return_gate):
+		_set_subtree_enabled(south_pit_return_gate, true)
+	if is_instance_valid(_inventory_hud) and _inventory_hud.has_method("set_menu_open"):
+		_inventory_hud.call("set_menu_open", false)
+	if is_instance_valid(world_rules) and world_rules.has_method("system"):
+		var t04: Variant = world_rules.call("system", "T-04")
+		if t04 != null and is_instance_valid(t04):
+			if t04.has_method("set_elapsed_seconds"):
+				t04.call("set_elapsed_seconds", 0.0)
+			else:
+				t04.set("elapsed_sec", 0.0)
 
 	_exit_opened = false
 	_exit_reveal_t = 0.0
@@ -1604,6 +1626,8 @@ func _apply_corridor_darkness_inversion() -> void:
 
 	_set_subtree_enabled(heavy_debris_wall, _debris_present)
 	_set_subtree_enabled(uncertain_bridge, _bridge_present)
+	if is_instance_valid(south_pit_return_gate):
+		_set_subtree_enabled(south_pit_return_gate, _debris_present and not _shaper_powered)
 	_update_exit_interactable()
 
 
@@ -1759,6 +1783,8 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 			_shaper_powered = true
 			if is_instance_valid(pit_relay_interactable):
 				pit_relay_interactable.set("enabled", false)
+			if is_instance_valid(south_pit_return_gate):
+				_set_subtree_enabled(south_pit_return_gate, false)
 			_play_2d_sfx("sfx_switch_on", -2.5, 0.92)
 			_add_trauma(0.12)
 			_show_status_toast("储能电容已供电！沿黑色扁平线前往北侧高空天窗启动光照定型。")
@@ -1788,6 +1814,10 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 				runtime.refresh_interactions()
 		"activate_exit_counterweight":
 			if _phase != Phase.IN_CORRIDOR or _exit_counterweight_released:
+				return
+			if _debris_present or not (_bridge_solidified or _corridor_solved):
+				_play_2d_sfx("sfx_switch_off", -5.0, 0.78)
+				_show_status_toast("出口配重已锁定：请先在黑暗中消融废墟墙并完成深渊桥定型！")
 				return
 			_exit_counterweight_released = true
 			if is_instance_valid(exit_counterweight_interactable):

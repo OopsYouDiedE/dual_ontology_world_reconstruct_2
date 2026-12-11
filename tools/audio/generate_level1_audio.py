@@ -13,6 +13,7 @@ Round 2 upgrades (from Audio Critic SubAgent #1):
 - New `sfx_wake_reveal_sting` for the post-wake light-on anomaly reveal.
 """
 import os
+import shutil
 import subprocess
 import tempfile
 import numpy as np
@@ -22,6 +23,10 @@ from scipy.io import wavfile
 SR = 44100
 OUT_DIR = "levels/whitebox/1-1/audio"
 PIANO_SRC = "Music/宿命时钟-钢琴.mp3"
+
+
+def _ffmpeg_bin() -> str:
+    return shutil.which("ffmpeg") or "ffmpeg"
 
 
 def ensure_stereo(x: np.ndarray) -> np.ndarray:
@@ -104,7 +109,7 @@ def save_ogg(name: str, audio: np.ndarray, peak_db: float = -2.0, bitrate: str =
         wavfile.write(wav_path, SR, pcm)
         out_path = os.path.join(OUT_DIR, f"{name}.ogg")
         subprocess.run(
-            ["/usr/bin/ffmpeg", "-y", "-i", wav_path, "-c:a", "libvorbis", "-b:a", bitrate, out_path],
+            [_ffmpeg_bin(), "-y", "-i", wav_path, "-c:a", "libvorbis", "-b:a", bitrate, out_path],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
         )
         print(f"  wrote {out_path} ({len(pcm)/SR:.2f}s)")
@@ -130,7 +135,7 @@ def load_piano_excerpt(start_s: float = 0.0, dur_s: float = 34.0) -> np.ndarray:
         wav_path = tf.name
     try:
         subprocess.run(
-            ["/usr/bin/ffmpeg", "-y", "-ss", str(start_s), "-t", str(dur_s), "-i", PIANO_SRC,
+            [_ffmpeg_bin(), "-y", "-ss", str(start_s), "-t", str(dur_s), "-i", PIANO_SRC,
              "-ar", str(SR), "-ac", "2", wav_path],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True,
         )
@@ -246,7 +251,8 @@ def gen_footsteps() -> None:
         rng = np.random.default_rng(500 + i)
         n = int(SR * 0.22)
         t = np.arange(n) / SR
-        thump = np.sin(2.0 * np.pi * (98.0 + i * 12.0) * t * np.exp(-t * 14.0)) * np.exp(-t * 48.0) * 0.38
+        f_thump = (98.0 + i * 12.0) * np.exp(-t * 14.0)
+        thump = np.sin(2.0 * np.pi * np.cumsum(f_thump) / SR) * np.exp(-t * 48.0) * 0.38
         heel_click = butter_filter(rng.standard_normal(n), [1800.0 + i * 200.0, 5600.0], "band", order=2) * np.exp(-t * 95.0) * 0.65
         sole_tap = butter_filter(rng.standard_normal(n), [750.0, 2400.0], "band", order=2) * np.exp(-((t - 0.018) ** 2) / 0.00012) * 0.42
         mono = thump + heel_click + sole_tap
@@ -311,7 +317,8 @@ def gen_door_sfx() -> None:
     rng = np.random.default_rng(703)
     n = int(SR * 0.55)
     t = np.arange(n) / SR
-    thud = np.sin(2.0 * np.pi * 82.0 * t * np.exp(-t * 8.0)) * np.exp(-t * 22.0) * 0.85
+    f_thud = 82.0 * np.exp(-t * 8.0)
+    thud = np.sin(2.0 * np.pi * np.cumsum(f_thud) / SR) * np.exp(-t * 22.0) * 0.85
     wood = butter_filter(rng.standard_normal(n), [160.0, 1350.0], "band", order=2) * np.exp(-t * 36.0) * 0.65
     click = butter_filter(rng.standard_normal(n), [2000.0, 5600.0], "band", order=2) * np.exp(-((t - 0.042) ** 2) / 0.00009) * 0.55
     st = add_reverb(thud + wood + click, wet=0.26, rt60=0.52, predelay_ms=10.0, damp_hz=3800.0, seed=704)[:int(SR * 0.72)]
@@ -419,7 +426,8 @@ def gen_shift_complete() -> None:
     n = int(SR * 1.50)
     t = np.arange(n) / SR
     # Physical mechanical iron bolt/beam locking into position
-    lock_body = np.sin(2.0 * np.pi * 118.0 * t * np.exp(-t * 6.0)) * np.exp(-t * 22.0) * 0.58
+    f_lock = 118.0 * np.exp(-t * 6.0)
+    lock_body = np.sin(2.0 * np.pi * np.cumsum(f_lock) / SR) * np.exp(-t * 22.0) * 0.58
     lock_snap = butter_filter(rng.standard_normal(n), [950.0, 3200.0], "band", order=2) * np.exp(-t * 68.0) * 0.48
     # Soft 14ms felt-piano hammer attack + warm D4/A4/D5 acoustic string bloom (ties back to 宿命时钟 piano!)
     soft_atk = 1.0 - np.exp(-t / 0.014)
@@ -441,7 +449,8 @@ def gen_climb_and_land() -> None:
     n = int(SR * 0.48)
     t = np.arange(n) / SR
     palm = butter_filter(rng.standard_normal(n), [1100.0, 4200.0], "band", order=2) * np.exp(-t * 85.0) * 0.62
-    grab = np.sin(2.0 * np.pi * 135.0 * t * np.exp(-t * 10.0)) * np.exp(-t * 28.0) * 0.48
+    f_grab = 135.0 * np.exp(-t * 10.0)
+    grab = np.sin(2.0 * np.pi * np.cumsum(f_grab) / SR) * np.exp(-t * 28.0) * 0.48
     shoe = butter_filter(rng.standard_normal(n), [1600.0, 5000.0], "band", order=2) * np.exp(-((t - 0.11) ** 2) / 0.0004) * 0.50
     cloth = butter_filter(rng.standard_normal(n), [550.0, 2800.0], "band", order=2) * np.exp(-((t - 0.18) ** 2) / 0.009) * 0.35
     st = add_reverb(palm + grab + shoe + cloth, wet=0.22, rt60=0.35, predelay_ms=8.0, damp_hz=4800.0, seed=1002)[:int(SR * 0.54)]
@@ -451,7 +460,8 @@ def gen_climb_and_land() -> None:
     rng = np.random.default_rng(1003)
     n = int(SR * 0.65)
     t = np.arange(n) / SR
-    impact = np.sin(2.0 * np.pi * 72.0 * t * np.exp(-t * 9.0)) * np.exp(-t * 19.0) * 0.85
+    f_impact = 72.0 * np.exp(-t * 9.0)
+    impact = np.sin(2.0 * np.pi * np.cumsum(f_impact) / SR) * np.exp(-t * 19.0) * 0.85
     grit = butter_filter(rng.standard_normal(n), [650.0, 4800.0], "band", order=2) * np.exp(-t * 42.0) * 0.65
     st = add_reverb(impact + grit, wet=0.36, rt60=1.6, predelay_ms=22.0, damp_hz=4200.0, seed=1004)[:int(SR * 1.25)]
     save_ogg("sfx_vent_land", st, peak_db=-2.0)

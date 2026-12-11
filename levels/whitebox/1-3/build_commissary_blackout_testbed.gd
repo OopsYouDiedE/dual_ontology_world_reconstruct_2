@@ -183,8 +183,9 @@ func build() -> void:
 	_box_bounds(arch, "Shelter_Wall_S", Vector3(-6.24, 0.00, 2.00), Vector3(-2.00, 3.60, 2.24), wall_mat)
 
 	# Zone 1 (Entry Commissary): x in [-2.00, 6.00], z in [-4.50, 4.50]
+	# Continuous full-footprint roof slab covering Z1–Z4 AND both 0.24m divider-wall strips (zero roof gaps, zero coplanar overlap)
 	_box_bounds(arch, "Z1_Floor", Vector3(-2.00, -0.20, -4.50), Vector3(6.00, 0.00, 4.50), floor_mat)
-	_box_bounds(arch, "Z1_Ceil", Vector3(-2.00, 4.20, -4.50), Vector3(6.00, 4.40, 4.50), ceil_mat)
+	_box_bounds(arch, "Commissary_MainCeil", Vector3(-2.00, 4.20, -10.50), Vector3(14.00, 4.40, 4.50), ceil_mat)
 	_box_bounds(arch, "Z1_Wall_W_N", Vector3(-2.24, 0.00, -4.50), Vector3(-2.00, 4.20, -2.24), wall_mat)
 	_box_bounds(arch, "Z1_Wall_W_N2", Vector3(-2.24, 0.00, -2.00), Vector3(-2.00, 3.60, -1.05), wall_mat)
 	_box_bounds(arch, "Z1_Wall_W_S2", Vector3(-2.24, 0.00, 1.05), Vector3(-2.00, 3.60, 2.00), wall_mat)
@@ -211,7 +212,7 @@ func build() -> void:
 	_box_bounds(arch, "Z2_Floor_E", Vector3(10.80, -0.20, -4.50), Vector3(14.00, 0.00, 4.50), floor_mat)
 	_box_bounds(arch, "Z2_Floor_Catwalk", Vector3(7.60, -0.20, 2.40), Vector3(10.80, 0.00, 4.50), metal_mat)
 	_box_bounds(arch, "Z2_Floor_NorthLip", Vector3(7.60, -0.20, -4.50), Vector3(10.80, 0.00, -2.50), floor_mat)
-	_box_bounds(arch, "Z2_Ceil", Vector3(6.24, 4.20, -4.50), Vector3(14.00, 4.40, 4.50), ceil_mat)
+	# Z2 ceiling covered seamlessly by Commissary_MainCeil
 	_box_bounds(arch, "Z2_Wall_E", Vector3(14.00, 0.00, -4.50), Vector3(14.24, 4.20, 4.50), wall_mat)
 	_box_bounds(arch, "Z2_Wall_S", Vector3(6.00, 0.00, 4.50), Vector3(14.24, 4.20, 4.74), wall_mat)
 	_box_bounds(arch, "Z2_RaisedPlat", Vector3(11.60, 0.00, 1.80), Vector3(13.80, 1.02, 4.20), prop_mat)
@@ -227,7 +228,7 @@ func build() -> void:
 
 	# Zone 3 (North-East Cold Alcove)
 	_box_bounds(arch, "Z3_Floor", Vector3(6.24, -0.20, -10.50), Vector3(14.00, 0.00, -4.74), floor_mat)
-	_box_bounds(arch, "Z3_Ceil", Vector3(6.24, 4.20, -10.50), Vector3(14.00, 4.40, -4.74), ceil_mat)
+	# Z3 ceiling covered seamlessly by Commissary_MainCeil
 	_box_bounds(arch, "Z3_Wall_E", Vector3(14.00, 0.00, -10.50), Vector3(14.24, 4.20, -4.74), wall_mat)
 	_box_bounds(arch, "Z3_Wall_N", Vector3(6.00, 0.00, -10.74), Vector3(14.24, 4.20, -10.50), wall_mat)
 	_box_bounds(arch, "Z3Z4_Wall_N", Vector3(6.00, 0.00, -10.50), Vector3(6.24, 4.20, -8.60), wall_mat)
@@ -241,7 +242,7 @@ func build() -> void:
 	_box_bounds(arch, "Z4_Floor_W", Vector3(-2.00, -0.20, -10.50), Vector3(1.50, 0.00, -4.74), floor_mat)
 	_box_bounds(arch, "Z4_Floor_E", Vector3(4.50, -0.20, -10.50), Vector3(6.00, 0.00, -4.74), floor_mat)
 	_box_bounds(arch, "Z4_Floor_RimN", Vector3(1.50, -0.20, -10.50), Vector3(4.50, 0.00, -8.80), floor_mat)
-	_box_bounds(arch, "Z4_Ceil", Vector3(-2.00, 4.20, -10.50), Vector3(6.00, 4.40, -4.74), ceil_mat)
+	# Z4 ceiling covered seamlessly by Commissary_MainCeil
 	_box_bounds(arch, "Z4_Wall_W", Vector3(-2.24, 0.00, -10.50), Vector3(-2.00, 4.20, -4.74), wall_mat)
 	_box_bounds(arch, "Z4_Wall_N", Vector3(-2.24, 0.00, -10.74), Vector3(6.00, 4.20, -10.50), wall_mat)
 
@@ -343,10 +344,10 @@ func build() -> void:
 	var z4f := kit.group("Zone4_CollapseFloor", dyn)
 	_box_bounds(z4f, "Deck", Vector3(1.52, -0.18, -8.78), Vector3(4.48, 0.00, -4.76), metal_mat)
 
-	# Lower-profile movable crate (y=0.92) that slides cleanly away without blocking camera
+	# Movable crate physically blocking the Z2->Z3 doorway (x in [7.80, 10.60], z = -4.50); slides east (+X) when pushed aside
 	var z2c := kit.group("Zone2_MovableClutter", dyn)
-	var crate := _box_bounds(z2c, "Crate", Vector3(10.85, 0.02, -3.50), Vector3(11.45, 0.92, -2.20), crate_mat)
-	kit.interactable(crate, "clear_z2_clutter", "挡路木箱", "挡路木箱", "推开", "推开", "clear_z2_clutter", Vector3(-0.4, 0.2, 0), "Interactable", Vector3(1.5, 2.2, 3.8))
+	var crate := _box_bounds(z2c, "Crate", Vector3(7.88, 0.02, -4.44), Vector3(10.52, 1.24, -3.74), crate_mat)
+	kit.interactable(crate, "clear_z2_clutter", "挡路木箱", "挡路木箱", "推开", "推开", "clear_z2_clutter", Vector3(0.0, 0.35, 0.45), "Interactable", Vector3(1.8, 2.4, 4.0))
 
 	# Deep Pantry Powered Security Gates (locked until Z2 Aux Breaker is engaged)
 	var gate_mat: Material = _make_matte_mat(Color(0.20, 0.24, 0.28), 0.50)

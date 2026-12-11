@@ -82,7 +82,7 @@ static func pages_of(text:String,reserve:=0)->PackedStringArray:
 			var cut:=limit
 			if not cjk:
 				var sp:=clause.rfind(" ",limit)
-				if sp>limit/2:cut=sp+1
+				if sp>int(float(limit)*0.5):cut=sp+1
 			if not page.is_empty():out.append(page.strip_edges());page=""
 			out.append(clause.substr(0,cut).strip_edges());clause=clause.substr(cut)
 		if page.length()+clause.length()>limit and not page.is_empty():
@@ -93,7 +93,6 @@ static func pages_of(text:String,reserve:=0)->PackedStringArray:
 
 func post(id:String,speaker:String,text:String,speaker_key:String="",duration_override:float=-1.0)->void:
 	var key:=speaker if speaker_key.is_empty() else speaker_key
-	posted.emit(speaker,text)
 	remove_speaker(key)
 	var prefix:="" if speaker.is_empty() else "%s："%speaker
 	var pages:=pages_of(text,prefix.length())
@@ -116,6 +115,7 @@ func post(id:String,speaker:String,text:String,speaker_key:String="",duration_ov
 	add_child(line)
 	entries[key]={"id":id,"speaker":speaker,"text":text,"label":line,"pages":pages,"page":0,"prefix":prefix,"remaining":0.,"duration_override":duration_override}
 	_show_page(entries[key])
+	posted.emit(speaker,text)
 
 func _show_page(entry:Dictionary)->void:
 	var page:String=entry.pages[entry.page]

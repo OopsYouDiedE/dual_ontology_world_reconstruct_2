@@ -714,12 +714,17 @@ static func solve(board_data: Dictionary) -> Dictionary:
 				var water_linked := false
 				var water_active := false
 				if in_b and has_water_port:
+					var u_lift_seam: int = int(owner_water_lift.get(owners[uid], 0))
+					var seam_has_flow: bool = water_flow_seams.has(_pack_seam(uid, d_idx))
 					for dlv in [0, -1, 1]:
+						# Upward hydraulic link (dlv == 1) requires pump pressurization lift unless water is already flowing down through this seam
+						if dlv == 1 and u_lift_seam <= 0 and not seam_has_flow:
+							continue
 						var wid_n: int = _pack(nx, upos.y + dlv, nz)
 						if solid_ids.has(wid_n) and ((port_masks[wid_n] as PackedInt32Array)[opp_idx] & PORT_WATER) != 0:
 							water_linked = true
 							break
-					water_active = water_linked and water_flow_seams.has(_pack_seam(uid, d_idx))
+					water_active = water_linked and seam_has_flow
 				var water_leaking: bool = has_water_port and u_wat_on and (not water_linked)
 
 				seam_states[u_key + "," + DIRS[d_idx]] = {

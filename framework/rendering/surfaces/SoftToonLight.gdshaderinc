@@ -12,8 +12,8 @@ float soft_toon_response(float lambert) {
 		return 0.46 * smoothstep(0.27, 0.30, lambert) + 0.54 * smoothstep(0.68, 0.71, lambert);
 	}
 	// Quantize surface response, not distance or shadow. Lantern falloff stays continuous.
-	float bands = 0.27 * smoothstep(0.17, 0.25, lambert)
-		+ 0.31 * smoothstep(0.42, 0.53, lambert)
+	float bands = 0.28 * smoothstep(0.17, 0.25, lambert)
+		+ 0.32 * smoothstep(0.42, 0.53, lambert)
 		+ 0.40 * smoothstep(0.71, 0.81, lambert);
 	if (two_tone) {
 		bands = 0.14 * lambert + 0.72 * smoothstep(0.45, 0.51, lambert);
@@ -32,7 +32,7 @@ void light() {
 	if (stone_sheen > 0.0) {
 		vec3 half_vec = normalize(LIGHT + VIEW);
 		float lobe = pow(max(dot(NORMAL, half_vec), 0.0), 13.0);
-		SPECULAR_LIGHT += stone_sheen * lobe * ATTENUATION * LIGHT_COLOR * lambert;
+		SPECULAR_LIGHT += stone_sheen * lobe * ATTENUATION * LIGHT_COLOR * lambert / PI;
 	}
 }
 

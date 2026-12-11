@@ -59,8 +59,8 @@ func _render_callback(callback_type: int, render_data: RenderData) -> void:
 	push[0] = size.x
 	push[1] = size.y
 	var bytes := push.to_byte_array()
-	var gx := (size.x - 1) / 8 + 1
-	var gy := (size.y - 1) / 8 + 1
+	var gx := int(floor(float(size.x - 1) / 8.0)) + 1
+	var gy := int(floor(float(size.y - 1) / 8.0)) + 1
 	for view in buffers.get_view_count():
 		var image := buffers.get_color_layer(view)
 		var u := RDUniform.new()

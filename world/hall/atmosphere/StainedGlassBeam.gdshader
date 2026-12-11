@@ -12,7 +12,7 @@ uniform float radial_wrap = 1.0;
 
 float scene_view_depth(vec2 uv, mat4 inv_proj) {
 	float raw_z = texture(depth_tex, uv).r;
-#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
 	float ndc_z = raw_z;
 #else
 	float ndc_z = raw_z * 2.0 - 1.0;

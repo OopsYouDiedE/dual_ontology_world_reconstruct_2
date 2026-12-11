@@ -34,22 +34,24 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_notify_local_transform(true)
 	rebuild()
-	_built_inputs = input_hash()
-	Queue.remember(self)
-	# Editor: a newly placed piece lets the pieces around it re-check (unchanged ones skip).
-	if Queue.editor_rules() and not has_meta(GENERATED_META):
-		for n in neighbors():
-			Queue.request(n, false, false)
+	if Engine.is_editor_hint():
+		_built_inputs = input_hash()
+		Queue.remember(self)
+		# Editor: a newly placed piece lets the pieces around it re-check (unchanged ones skip).
+		if Queue.editor_rules() and not has_meta(GENERATED_META):
+			for n in neighbors():
+				Queue.request(n, false, false)
 
 func _notification(what: int) -> void:
+	if not Engine.is_editor_hint():
+		return
 	match what:
 		NOTIFICATION_ENTER_TREE:
 			Queue.invalidate(scope())
 		NOTIFICATION_LOCAL_TRANSFORM_CHANGED:
-			if Engine.is_editor_hint():
-				if not _magnet_busy and not magnet_suspended:
-					_magnet()
-				shape_changed()
+			if not _magnet_busy and not magnet_suspended:
+				_magnet()
+			shape_changed()
 		NOTIFICATION_EXIT_TREE:
 			var scope_node := scope()
 			# Editor: neighbours that leaned on this piece (corner joins…) rebuild without it.

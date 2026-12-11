@@ -18,7 +18,11 @@ void vertex() {
 	float px = edge_px * weight * VIEWPORT_SIZE.y / 1080.0;
 	POSITION = clip;
 	POSITION.xy += dir / max(length(dir), 0.001) * 2.0 * px * clip.w / VIEWPORT_SIZE;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	POSITION.z += 0.000025 * clip.w * weight;
+#else
 	POSITION.z -= 0.000025 * clip.w * weight;
+#endif
 }
 
 void fragment() {

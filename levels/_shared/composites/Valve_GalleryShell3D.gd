@@ -58,6 +58,10 @@ extends "res://world/structure/StructurePiece3D.gd"
 	set(v):
 		door_height = v
 		shape_changed()
+@export var with_collision: bool = true:
+	set(v):
+		with_collision = v
+		mesh_changed()
 
 @export_group("")
 @export_tool_button("Rebuild", "Reload") var rebuild_action := rebuild
@@ -165,6 +169,17 @@ func _add_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, mat_
 	mi.material_override = mat_res
 	mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 	parent.add_child(mi)
+	if with_collision:
+		var body := StaticBody3D.new()
+		body.name = "ColBody"
+		body.collision_layer = 1
+		body.collision_mask = 0
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = sz
+		col.shape = shape
+		body.add_child(col)
+		mi.add_child(body)
 	return mi
 
 func _make_mat(col: Color, rough: float, metal: float) -> StandardMaterial3D:

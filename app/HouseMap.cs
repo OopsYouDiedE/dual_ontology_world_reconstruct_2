@@ -1,6 +1,7 @@
 using DuelView.RogueTopology;
 using Godot;
 
+[GlobalClass]
 public partial class HouseMap : RefCounted
 {
     private const string Start = "foyer", Camp = "camp", Goal = "observatory";
@@ -45,7 +46,15 @@ public partial class HouseMap : RefCounted
         new SeededChoices(seed ^ 0xA0761D6478BD642FUL).Shuffle(order);
         int n = 0;
         foreach (string room in Chart.SelectMany(layer => layer).Where(room => !stages.ContainsKey(room)))
+        {
+            if (n >= deck.Length)
+            {
+                GD.PushError($"HouseMap.generate_expedition: unassigned room count exceeds deck length ({deck.Length}).");
+                _layout = null;
+                return false;
+            }
             (stages[room], lots[room]) = deck[order[n++]];
+        }
         _layout = new Layout(graph,lots,[],stages);
         return true;
     }
@@ -185,13 +194,22 @@ public partial class HouseMap : RefCounted
     {
         public int Next(int count)
         {
+            if (count <= 0)
+                throw new ArgumentOutOfRangeException(nameof(count), "Count must be positive.");
             unchecked
             {
-                // SplitMix64: all 64 bits of the public seed participate; do not depend on framework RNG versions.
-                ulong z = (state += 0x9E3779B97F4A7C15UL);
-                z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
-                z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
-                return (int)((z ^ (z >> 31)) % (ulong)count);
+                // SplitMix64 plus rejection sampling: all 64 bits participate without modulo bias.
+                ulong bound = (ulong)count;
+                ulong threshold = (0UL - bound) % bound;
+                while (true)
+                {
+                    ulong z = (state += 0x9E3779B97F4A7C15UL);
+                    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+                    z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+                    z ^= z >> 31;
+                    if (z >= threshold)
+                        return (int)(z % bound);
+                }
             }
         }
 

@@ -35,12 +35,17 @@ float fbm(vec2 p) {
 }
 
 void fragment() {
+	if (intensity <= 0.001 && dark_adapt <= 0.01) {
+		COLOR = vec4(0.0);
+		return;
+	}
 	vec2 uv = SCREEN_UV;
 	vec2 px = SCREEN_PIXEL_SIZE;
-	// Multi-tap Gaussian-like blur scaling with H3 intensity.
+	// Multi-tap Gaussian-like blur scaling with H3 intensity (avoid redundant double-fetch when idle).
 	float r = intensity * 6.5;
-	vec4 col = texture(screen_tex, uv) * 0.24;
+	vec4 col = texture(screen_tex, uv);
 	if (r > 0.05) {
+		col *= 0.24;
 		col += texture(screen_tex, uv + vec2( r,  0.0) * px) * 0.12;
 		col += texture(screen_tex, uv + vec2(-r,  0.0) * px) * 0.12;
 		col += texture(screen_tex, uv + vec2( 0.0,  r) * px) * 0.12;
@@ -49,18 +54,19 @@ void fragment() {
 		col += texture(screen_tex, uv + vec2(-r,  r) * px * 0.72) * 0.07;
 		col += texture(screen_tex, uv + vec2( r, -r) * px * 0.72) * 0.07;
 		col += texture(screen_tex, uv + vec2(-r, -r) * px * 0.72) * 0.07;
-	} else {
-		col = texture(screen_tex, uv);
 	}
 
-	// Capillary ink-bleed creeping from screen edges with animated tendrils.
-	vec2 centered = (uv - 0.5) * vec2(1.6, 1.0);
-	float dist = length(centered);
-	float tendrils = fbm(uv * 11.0 + vec2(TIME * 0.18, -TIME * 0.12));
-	float ink_edge = smoothstep(1.05 - intensity * 0.85, 0.42 - intensity * 0.35, dist - tendrils * 0.28 * intensity);
-	float ink_mask = clamp((1.0 - ink_edge) * intensity * 1.15, 0.0, 0.96);
-	vec3 ink_color = vec3(0.03, 0.035, 0.055);
-	vec3 out_rgb = mix(col.rgb, ink_color, ink_mask);
+	vec3 out_rgb = col.rgb;
+	if (intensity > 0.001) {
+		// Capillary ink-bleed creeping from screen edges with animated tendrils.
+		vec2 centered = (uv - 0.5) * vec2(1.6, 1.0);
+		float dist = length(centered);
+		float tendrils = fbm(uv * 11.0 + vec2(TIME * 0.18, -TIME * 0.12));
+		float ink_edge = smoothstep(1.05 - intensity * 0.85, 0.42 - intensity * 0.35, dist - tendrils * 0.28 * intensity);
+		float ink_mask = clamp((1.0 - ink_edge) * intensity * 1.15, 0.0, 0.96);
+		vec3 ink_color = vec3(0.03, 0.035, 0.055);
+		out_rgb = mix(out_rgb, ink_color, ink_mask);
+	}
 
 	// Rule 04 dark-adaptation rim contrast (subtle cool outline boost when lantern is doused).
 	if (dark_adapt > 0.01) {

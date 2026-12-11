@@ -8,6 +8,20 @@ class_name EnvAudioSynth
 const RATE := 22050
 static var _cache := {}
 
+static func clear_cache() -> void:
+	_cache.clear()
+
+static func _crossfade_loop_tail(raw: PackedFloat32Array, loop_len: int, fade_len: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(loop_len)
+	for i in loop_len:
+		out[i] = raw[i]
+	var xf := mini(fade_len, mini(loop_len, raw.size() - loop_len))
+	for i in xf:
+		var w := float(i) / float(maxi(xf, 1))
+		out[i] = raw[i] * w + raw[loop_len + i] * (1.0 - w)
+	return out
+
 static func _wav(samples: PackedFloat32Array, loop := false) -> AudioStreamWAV:
 	var buf := PackedByteArray()
 	buf.resize(samples.size() * 2)
@@ -34,6 +48,7 @@ static func foghorn() -> AudioStreamWAV:
 	var n := int(RATE * dur)
 	var out := PackedFloat32Array()
 	out.resize(n)
+	var phase := 0.0
 	for i in n:
 		var t := float(i) / RATE
 		var attack := clampf(t / 0.45, 0.0, 1.0)
@@ -41,7 +56,8 @@ static func foghorn() -> AudioStreamWAV:
 		var env := attack * release
 		var wob := 1.0 + 0.008 * sin(TAU * 1.4 * t)
 		var f := 76.0 * wob
-		var s := 0.55 * sin(TAU * f * t) + 0.28 * sin(TAU * f * 1.5 * t) + 0.14 * sin(TAU * f * 2.0 * t) + 0.06 * sin(TAU * f * 3.0 * t)
+		phase += TAU * f / RATE
+		var s := 0.55 * sin(phase) + 0.28 * sin(phase * 1.5) + 0.14 * sin(phase * 2.0) + 0.06 * sin(phase * 3.0)
 		out[i] = s * env * 0.55
 	var w := _wav(out, false)
 	_cache["foghorn"] = w
@@ -53,17 +69,19 @@ static func surf() -> AudioStreamWAV:
 		return _cache["surf"]
 	var dur := 3.0
 	var n := int(RATE * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
+	var fade := int(RATE * 0.15)
+	var raw := PackedFloat32Array()
+	raw.resize(n + fade)
 	var lp := 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 90125
-	for i in n:
+	for i in raw.size():
 		var t := float(i) / RATE
 		var swell := 0.5 - 0.5 * cos(TAU * t / dur)
 		var noise := rng.randf_range(-1.0, 1.0)
 		lp = lp * 0.94 + noise * 0.06
-		out[i] = lp * (0.25 + 0.75 * swell) * 0.9
+		raw[i] = lp * (0.25 + 0.75 * swell) * 0.9
+	var out := _crossfade_loop_tail(raw, n, fade)
 	var w := _wav(out, true)
 	_cache["surf"] = w
 	return w
@@ -139,17 +157,22 @@ static func cavity_suction() -> AudioStreamWAV:
 		return _cache["cavity_suction"]
 	var dur := 2.0
 	var n := int(RATE * dur)
-	var out := PackedFloat32Array()
-	out.resize(n)
+	var fade := int(RATE * 0.12)
+	var raw := PackedFloat32Array()
+	raw.resize(n + fade)
 	var lp := 0.0
+	var phase := 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77104
-	for i in n:
+	for i in raw.size():
 		var t := float(i) / RATE
 		var noise := rng.randf_range(-1.0, 1.0)
 		lp = lp * 0.90 + noise * 0.10
-		var sub := sin(TAU * (52.0 + 14.0 * sin(TAU * 1.5 * t)) * t)
-		out[i] = (0.45 * sub + 0.55 * lp) * 0.45
+		var f := 52.0 + 14.0 * sin(TAU * 1.5 * t)
+		phase += TAU * f / RATE
+		var sub := sin(phase)
+		raw[i] = (0.45 * sub + 0.55 * lp) * 0.45
+	var out := _crossfade_loop_tail(raw, n, fade)
 	var w := _wav(out, true)
 	_cache["cavity_suction"] = w
 	return w

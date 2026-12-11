@@ -10,6 +10,7 @@ var _failed: bool = false
 
 func _initialize() -> void:
 	_test_schema_integrity()
+	_test_decentralized_industry_and_court_role()
 	_test_no_silos_and_internal_schisms()
 	_test_multifaction_fulcrum_press()
 	_test_ideological_currents_and_historical_clashes()
@@ -42,6 +43,23 @@ func _test_schema_integrity() -> void:
 	_assert(errors.is_empty(), "EmpireSystemSchema.validate_all() has zero errors")
 	_assert(_EmpireSchema.ERA_CANON == "民国十一年（1922）", "Unified era canon is 民国十一年（1922）")
 	_assert(str(_EmpireSchema.ANOMALY_POLICY.get("magic_level", "")) == "low_magic_peripheral", "Anomaly policy enforces low_magic_peripheral")
+
+
+func _test_decentralized_industry_and_court_role() -> void:
+	_assert(not bool(_EmpireSchema.CENTRAL_COURT_ROLE.get("has_monolithic_industrial_ministry", true)), "No monolithic central industrial command ministry in federal autonomy")
+	var levers: Array = _EmpireSchema.CENTRAL_COURT_ROLE.get("actual_central_levers", [])
+	_assert(levers.size() >= 4, "Central court retains 4 concrete Taisho/Republican levers")
+
+	var factions: Dictionary = _EmpireSchema.get_factions()
+	for fid in factions.keys():
+		var adv: String = str((factions[fid] as Dictionary).get("industrial_advantage", "")).strip_edges()
+		_assert(not adv.is_empty(), "Faction '%s' defines differentiated industrial_advantage" % str(fid))
+
+	var coalitions: Dictionary = _EmpireSchema.get_court_coalitions()
+	_assert(coalitions.size() == 3, "3 rival Taisho/Republican-style court coalitions defined")
+	for coid in coalitions.keys():
+		var co: Dictionary = coalitions[coid]
+		_assert((co.get("court_objectives", []) as Array).size() >= 3, "Coalition '%s' specifies concrete central court objectives" % str(coid))
 
 
 func _test_no_silos_and_internal_schisms() -> void:

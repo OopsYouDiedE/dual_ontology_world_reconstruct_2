@@ -25,6 +25,17 @@ const ANOMALY_POLICY := {
 		"A-07: 高危管网与档案翼巡检操作顺序硬约束",
 	],
 }
+const CENTRAL_COURT_ROLE := {
+	"has_monolithic_industrial_ministry": false,
+	"historical_analogue": "民国北洋/国会内阁博弈 + 日本大正政党内阁（三井·政友会 vs 三菱·宪政会式财阀-党派竞合）",
+	"actual_central_levers": [
+		"国际法主体资格、外交条约签署与主权级外债担保权（单一省份无法独立举借主权外债）",
+		"海关关余与盐余的中央池分配、以及中央银行跨省清算牌照",
+		"跨省干线铁路/海空航运特许权、保护关税税率立法与财政补贴（类比大正“我田引铁”）",
+		"大理院/平政院最高仲裁权与国家法定标准背书（各方工业集团争夺将自家标准写入国法）",
+	],
+	"why_court_matters": "联省自治格局下不存在强权单一工业指导部，实体产能与技术优势分散在互为对手的区域财阀与行会集团手中；正因如此，朝堂（国会、责任内阁、太政咨议院、最高法院）成为各方集团争夺外债担保、关余分配、干线特许权、保护关税与合法性背书的最高政治竞拍场与仲裁枢机。",
+}
 
 
 static func get_factions() -> Dictionary:
@@ -33,8 +44,9 @@ static func get_factions() -> Dictionary:
 			"id": "cabinet_finance_bureau",
 			"name": "度支部与中央银行清算系",
 			"tier": "central_state",
+			"industrial_advantage": "不直接经营实体工厂，但垄断主权外债担保、关余分配与全国银纱清算牌照，是各派工业集团争夺融资与补贴的咽喉",
 			"fiscal_base": "关税统税、中央公债、太一金元券发行权与银纱复本位准备金监管",
-			"hard_leverage": ["银纱准备金平价调整", "海关协饷拨付", "17秒双历夹缝电汇冻结令"],
+			"hard_leverage": ["主权外债担保与银纱准备金平价调整", "海关协饷/关余拨付", "17秒双历夹缝电汇冻结令"],
 			"internal_schism": {
 				"axis": "稳健金银准备派 vs 扩军赤字公债派",
 				"summary": "央行清算官僚坚持60%金银+40%甲等标纱硬锚定以防汇兑崩盘；海陆军系与执政内阁则施压增发无担保公债并微调跨省平差税源。",
@@ -47,13 +59,14 @@ static func get_factions() -> Dictionary:
 		},
 		"metrology_rail_technocrats": {
 			"id": "metrology_rail_technocrats",
-			"name": "农商部权度、铁道与司氮技官系",
-			"tier": "central_technocracy",
-			"fiscal_base": "中央权度检定规费、国营干线铁路运费、司氮化工专利许可与军民配额",
-			"hard_leverage": ["万分营造制检定印", "《跨省平差换算册》编纂权", "干线机车调度与硝铵配额"],
+			"name": "中央权度仲裁院与跨省干线特许局",
+			"tier": "central_arbitration_agency",
+			"industrial_advantage": "并非单一强权工业指导部，不直接指挥各省厂矿；仅握有跨省标准认证、干线特许状签发与公债工程招标审核权，常年被两大财阀与省际集团游说争夺",
+			"fiscal_base": "跨省权度检定规费、国债担保干线特许费与跨省联运仲裁费",
+			"hard_leverage": ["跨省标准认证印鉴", "《跨省联运平差协定》仲裁权", "国债担保干线铁路特许状签发"],
 			"internal_schism": {
-				"axis": "中央强统标准派 vs 产学研市场变现派",
-				"summary": "权度检定所与铁道部老官僚力主强行统一轨距与废除地方润尺；司氮与格物院背景的少壮技官则倾向与财阀及合本工厂通过专利授权与弹性公差分利。",
+				"axis": "技术中立统一标准派 vs 依附执政党团分肥特许权派",
+				"summary": "专业检定技官希望维持跨省技术接口中立；靠政党内阁任命的高阶官员则常把干线特许状、轨距补贴和标准背书当作朝堂政治筹码交易给结盟财阀与地方议员。",
 			},
 			"primary_nodes": [
 				"node_taiyi_datum_and_pneumatic_hub",
@@ -66,6 +79,7 @@ static func get_factions() -> Dictionary:
 			"id": "interior_police_censorship",
 			"name": "内务省警保局与广惠检疫行政系",
 			"tier": "central_state",
+			"industrial_advantage": "无生产产能，但掌控口岸检疫放行章、报馆纳本牌照与工潮戒严权，是朝堂执政党团打击竞争对手报刊与压制罢工的行政杠杆",
 			"fiscal_base": "警务预算、报馆纳本保证金、海港与铁路检疫规费、市政洁净附税",
 			"hard_leverage": ["新闻纸发卖禁止/一部削除/差押令", "海港黄旗扣船权", "交番与方面委员户籍核查"],
 			"internal_schism": {
@@ -83,6 +97,7 @@ static func get_factions() -> Dictionary:
 			"id": "provincial_autonomists",
 			"name": "自治省议会与省宪联席系",
 			"tier": "regional_state",
+			"industrial_advantage": "掌控区域差异化实业底盘：内陆省（汉口/湘川/关东）握有煤铁矿冶、合成氨重化与寒带粮栈，沿海省（粤沪）握有省营港口、轻纺与侨汇金融",
 			"fiscal_base": "海关留成协饷、地方润尺贴差、井盐/桐油过闸捐、省宪公债与商埠地租",
 			"hard_leverage": ["异轨距换装锁（1067/1000/600mm）", "省宪冲突法与检疫互认", "省议会副署与商团武装"],
 			"internal_schism": {
@@ -100,6 +115,7 @@ static func get_factions() -> Dictionary:
 			"id": "zaibatsu_syndicates",
 			"name": "四大财阀商社与合本实业资本",
 			"tier": "capital",
+			"industrial_advantage": "内部分工迥异的实体寡头：江海轻纺与商业银行系（鼎丰/瀛海）主导棉纱、海运与期货贸易；内陆重化与矿冶系（赤燧/安泰）主导钢铁、司氮化肥与重型机械",
 			"fiscal_base": "跨行业垂直控股（鼎丰/瀛海/赤燧/安泰）、民间株式会社股本、乡村产业组合信贷",
 			"hard_leverage": ["银行贴现与断贷权", "大宗报业广告投放", "标纱/化肥/航运供应链定价权"],
 			"internal_schism": {
@@ -117,6 +133,7 @@ static func get_factions() -> Dictionary:
 			"id": "three_guilds_technicians",
 			"name": "营造、织造、授时三行世业与技工行会",
 			"tier": "guild_labor",
+			"industrial_advantage": "垄断精密纺机花本纹板、高压司氮阀门维保、大型营造结构与机械母钟检修技术，是所有财阀与官厂都绕不开的高技能制造与运维瓶颈",
 			"fiscal_base": "挂籍工价抽成、花本纹板授权费、建筑厌胜尾款保障、街师傅/公断处技术鉴定权",
 			"hard_leverage": ["360片穿孔纹板停供（锁机令）", "空间寻址尺与厌胜尾款熔断", "总钟授时与差时擒纵校准"],
 			"internal_schism": {
@@ -134,6 +151,7 @@ static func get_factions() -> Dictionary:
 			"id": "academic_medical_cliques",
 			"name": "帝国大学讲座派、格物院与广惠医卫学界",
 			"tier": "academia_science",
+			"industrial_advantage": "掌握合成氨催化专利、精密光学仪表研发与血清/微雾防疫配方，通过专利授权向互为对手的财阀与省营厂双向变现",
 			"fiscal_base": "教育部讲座预算、格物院专利4:3:3反哺基金、私立广惠所血清专卖与高校校友会",
 			"hard_leverage": ["高等文官试出题与面试席位", "血清与疫情预警权威背书", "学士院专利与标准仲裁"],
 			"internal_schism": {
@@ -151,6 +169,7 @@ static func get_factions() -> Dictionary:
 			"id": "maritime_foreign_consortia",
 			"name": "通商口岸洋行、劳合社海险与外侨领事团",
 			"tier": "foreign_maritime",
+			"industrial_advantage": "掌握远洋轮船与飞艇运力、国际海险承保、海底电缆以及德日精密工作母机与光学仪器进口供应链",
 			"fiscal_base": "外资银行电汇拆借、远洋海险与飞艇险费率、海底电缆资费、精密光学与化工进口",
 			"hard_leverage": ["伦敦/大阪期货与汇水报价", "海险费率上调与拒保", "国际权度与检疫公约外交施压"],
 			"internal_schism": {
@@ -168,6 +187,7 @@ static func get_factions() -> Dictionary:
 			"id": "dock_underground_networks",
 			"name": "码头帮会、地方堂口与旧制提塘暗网",
 			"tier": "informal_underground",
+			"industrial_advantage": "掌控商埠码头装卸包工、矿区劳工招募与城市最后一里报刊/货品驳运，决定实体物流能否真正落地",
 			"fiscal_base": "码头装卸包工、茶馆讲茶公断抽头、避疫夜渡与矿道走私、地下黑报秘售",
 			"hard_leverage": ["商埠最后一里物流与报馆发行护馆", "下半城/矿区非正式秩序维持", "气动邮管泄压阀密件截流"],
 			"internal_schism": {
@@ -789,6 +809,57 @@ static func get_ideological_clashes() -> Dictionary:
 	}
 
 
+static func get_court_coalitions() -> Dictionary:
+	return {
+		"coalition_coastal_mercantile": {
+			"id": "coalition_coastal_mercantile",
+			"name": "商埠轻纺与外贸金融朝堂同盟",
+			"historical_analogue": "类比大正日本宪政会/三菱海运金融系与民国江浙财团国会游说派",
+			"industrial_advantage": "江海轻纺（棉纱/丝织）、商业银行押汇、远洋航运与通商口岸期货清算",
+			"member_factions": ["zaibatsu_syndicates", "provincial_autonomists", "maritime_foreign_consortia"],
+			"ideological_currents": ["provincial_federalists", "gongyang_constitutionalists"],
+			"court_objectives": [
+				"压低原棉与精密纺机进口关税，争取航运与海险补贴法案",
+				"在权度仲裁院保住9.0%旧约回潮宽限与沪江清算独立窗口",
+				"通过议会预算审核牵制扩军赤字公债，维持银纱硬通货汇率稳定",
+			],
+			"press_levers": ["NP-05", "NP-07", "NP-09", "NP-10"],
+		},
+		"coalition_inland_heavy_industry": {
+			"id": "coalition_inland_heavy_industry",
+			"name": "内陆重化、矿冶与干线铁路朝堂同盟",
+			"historical_analogue": "类比大正日本政友会/三井矿冶与“我田引铁”扩路派、民国汉冶萍/关东重工系",
+			"industrial_advantage": "汉口司氮合成氨、内陆煤铁矿冶、重型机械制造与寒带粮栈重轨运能",
+			"member_factions": ["zaibatsu_syndicates", "provincial_autonomists", "cabinet_finance_bureau", "metrology_rail_technocrats"],
+			"ideological_currents": ["mobian_technocrats", "gongyang_constitutionalists"],
+			"court_objectives": [
+				"利用中央主权外债担保发行干线铁路与重化扩产公债",
+				"推动高保护关税与8.5%全国统一工业标准，挤压沿海买办与洋货份额",
+				"争夺干线铁路特许状、硝铵军民配额与关余基础设施拨款",
+			],
+			"press_levers": ["NP-01", "NP-04", "NP-06", "NP-11"],
+		},
+		"coalition_guild_civic_reform": {
+			"id": "coalition_guild_civic_reform",
+			"name": "三行会、学界清流与平政宪政制衡同盟",
+			"historical_analogue": "类比大正普选/劳工立法改良派、民国平政院/审计院法政清流与实业行会联盟",
+			"industrial_advantage": "精密纺机纹板、高压司氮阀门维保、机械母钟检修、科研专利授权与中小合本株社",
+			"member_factions": ["three_guilds_technicians", "academic_medical_cliques", "provincial_autonomists"],
+			"ideological_currents": ["mianren_humanists", "guwen_archivalists", "provincial_federalists"],
+			"court_objectives": [
+				"借平政院行政诉讼与审计院档案核销，否决未经议会追认的越权特许状与密税",
+				"推动《商埠工厂定检与计件公示条例》，保护三行会技工维保权与中小合本资本",
+				"守住高等文官教养面试与大理院情理裁量底线，反对两大寡头垄断朝堂立法",
+			],
+			"press_levers": ["NP-04", "NP-05", "NP-12", "NP-13", "NP-16", "NP-18"],
+		},
+	}
+
+
+static func get_court_coalition(coalition_id: String) -> Dictionary:
+	return get_court_coalitions().get(coalition_id, {})
+
+
 static func get_ideological_current(current_id: String) -> Dictionary:
 	return get_ideological_currents().get(current_id, {})
 
@@ -901,9 +972,13 @@ static func validate_all() -> Dictionary:
 	var presses := get_press_ecosystem()
 	var incidents := get_contested_incidents()
 
-	# 1. Every faction must have an internal schism and reference valid nodes.
+	# 1. Every faction must have an internal schism, distinct industrial_advantage, and reference valid nodes.
+	if bool(CENTRAL_COURT_ROLE.get("has_monolithic_industrial_ministry", true)):
+		errors.append("CENTRAL_COURT_ROLE must enforce has_monolithic_industrial_ministry == false")
 	for fid in factions.keys():
 		var f: Dictionary = factions[fid]
+		if str(f.get("industrial_advantage", "")).strip_edges().is_empty():
+			errors.append("Faction missing industrial_advantage: %s" % fid)
 		var schism: Dictionary = f.get("internal_schism", {})
 		if str(schism.get("axis", "")).strip_edges().is_empty():
 			errors.append("Faction missing internal_schism.axis: %s" % fid)
@@ -1001,6 +1076,26 @@ static func validate_all() -> Dictionary:
 			if not presses.has(str(pcode)):
 				errors.append("Clash %s references unknown press: %s" % [clid, str(pcode)])
 
+	# 7. Court coalitions (Taisho/Republican-style clearinghouse politics) must validate all references.
+	var coalitions := get_court_coalitions()
+	if coalitions.size() < 3:
+		errors.append("Expected >= 3 rival court coalitions, got %d" % coalitions.size())
+	for coid in coalitions.keys():
+		var co: Dictionary = coalitions[coid]
+		if str(co.get("industrial_advantage", "")).strip_edges().is_empty():
+			errors.append("Coalition %s missing industrial_advantage" % coid)
+		if (co.get("court_objectives", []) as Array).size() < 2:
+			errors.append("Coalition %s must specify >= 2 concrete court_objectives" % coid)
+		for fid in co.get("member_factions", []):
+			if not factions.has(str(fid)):
+				errors.append("Coalition %s unknown faction: %s" % [coid, str(fid)])
+		for cid in co.get("ideological_currents", []):
+			if not currents.has(str(cid)):
+				errors.append("Coalition %s unknown current: %s" % [coid, str(cid)])
+		for pcode in co.get("press_levers", []):
+			if not presses.has(str(pcode)):
+				errors.append("Coalition %s unknown press: %s" % [coid, str(pcode)])
+
 	return {
 		"ok": errors.is_empty(),
 		"errors": errors,
@@ -1010,4 +1105,5 @@ static func validate_all() -> Dictionary:
 		"incident_count": incidents.size(),
 		"ideological_current_count": currents.size(),
 		"ideological_clash_count": clashes.size(),
+		"court_coalition_count": coalitions.size(),
 	}

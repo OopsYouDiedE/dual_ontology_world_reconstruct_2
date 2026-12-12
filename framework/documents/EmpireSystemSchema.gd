@@ -12,14 +12,13 @@ extends RefCounted
 ##    editorial desk, physical distribution, and censorship/leaks pull in different directions.
 ## 4. Strictly low-magic realism: political/economic conflicts are grounded in budgets, railway
 ##    gauges, moisture tolerances, quarantine jurisdiction, and 17-second clearing gaps; anomalies
-##    remain subtle, mundane-disguised, and peripheral (compatible with T-04/I-03/I-04/A-07).
+##    remain subtle, mundane-disguised, and peripheral (compatible with I-03/I-04/A-07).
 
 const ERA_CANON := "承宪十一年（1922）"
 const ANOMALY_POLICY := {
 	"magic_level": "low_magic_peripheral",
 	"public_explanation_rule": "任何异常读数在正式公文与主流报刊中一律按常规工业/气象/行政事故归档（继电器受潮、回潮超差、气动泄压、鼠疫谵妄），严禁出现玄幻施法或超自然朝堂斗法。",
 	"allowed_subtle_anomalies": [
-		"T-04: 20分钟周期性返潮/气动压降与时钟滞后",
 		"I-03: 脱离主索引目录的离线纸本/蜡筒微弱字迹偏移",
 		"I-04: 雾夜廊道与旧检疫区对非登记制服轮廓的礼貌漠视",
 		"A-07: 高危管网与档案翼巡检操作顺序硬约束",

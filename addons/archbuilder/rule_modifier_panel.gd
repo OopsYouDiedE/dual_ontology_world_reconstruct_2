@@ -33,29 +33,11 @@ const COLOR_OK := Color("7fd18b")
 const COLOR_WARN := Color("f0c665")
 
 ## Registered rule groups displayed as badges, tree sections, and quick-add rows.
-const DEFAULT_RULE_GROUPS := [
-	{
-		"id": "T-04",
-		"short": "焦油",
-		"title": "T-04 全局黑焦油循环",
-		"color": COLOR_CONTAM,
-	},
-]
+const DEFAULT_RULE_GROUPS := []
 
 ## Data-driven node registry: each entry defines classification, quick-add creation,
 ## inline editable fields, and fact/wiring hints.
-const DEFAULT_NODE_REGISTRY := [
-	{
-		"key": "tar_exclusion",
-		"rule_id": "T-04",
-		"label": "黑焦油安全屋裁切体",
-		"script_path": "res://gameplay/tar_cycle/TarExclusionVolume.gd",
-		"default_name": "TarExclusionVolume",
-		"fields": [
-			{"type": "str", "label": "zone_id", "prop": "zone_id"},
-		],
-	},
-]
+const DEFAULT_NODE_REGISTRY := []
 
 var plugin: EditorPlugin
 var dock: Control

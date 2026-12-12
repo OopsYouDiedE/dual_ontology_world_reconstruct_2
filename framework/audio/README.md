@@ -1,3 +1,3 @@
 # framework/audio/
 
-Runtime adaptive audio controller (`TarAudioDirector.gd`).
+Runtime adaptive audio modules.

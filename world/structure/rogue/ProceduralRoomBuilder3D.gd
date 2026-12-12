@@ -178,39 +178,6 @@ void fragment() {
 	return sm
 
 
-static func _get_tar_seep_mat() -> StandardMaterial3D:
-	var cache_key := "tar_seep_gloss"
-	if _mat_cache.has(cache_key):
-		return _mat_cache[cache_key] as StandardMaterial3D
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#030305")
-	m.roughness = 0.04
-	m.metallic = 0.20
-	m.clearcoat_enabled = true
-	m.clearcoat = 1.0
-	m.clearcoat_roughness = 0.03
-	m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-	_mat_cache[cache_key] = m
-	return m
-
-
-static func _get_tar_wet_rim_mat() -> StandardMaterial3D:
-	var cache_key := "tar_wet_rim"
-	if _mat_cache.has(cache_key):
-		return _mat_cache[cache_key] as StandardMaterial3D
-	var m := StandardMaterial3D.new()
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.albedo_color = Color(0.04, 0.045, 0.06, 0.54)
-	m.roughness = 0.03
-	m.metallic = 0.24
-	m.clearcoat_enabled = true
-	m.clearcoat = 1.0
-	m.clearcoat_roughness = 0.02
-	m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-	_mat_cache[cache_key] = m
-	return m
-
-
 static func _palette() -> Dictionary:
 	return {
 		"stone_light": _get_matte_mat("stone_light", Color(0.74, 0.71, 0.64), 0.78, 0.0),
@@ -251,9 +218,6 @@ static func _palette() -> Dictionary:
 		"solid_gold_vein": _get_emissive_mat("solid_gold_vein", Color(1.0, 0.86, 0.44), Color(1.0, 0.84, 0.36), 2.35, 0.24, 0.35),
 		"arc_glow": _get_emissive_mat("arc_glow", Color(0.92, 0.97, 1.0), Color(0.82, 0.94, 1.0), 1.85, 0.18, 0.0),
 		"blueprint_glow": _get_emissive_mat("blueprint_glow", Color(0.22, 0.76, 0.92), Color(0.20, 0.82, 0.98), 1.25, 0.32, 0.10),
-		"tar_seep": _get_tar_seep_mat(),
-		"tar_wet_rim": _get_tar_wet_rim_mat(),
-		"tar_mote": _get_translucent_mat("tar_mote", Color(0.02, 0.022, 0.032, 0.90), Color(0.05, 0.06, 0.09), 0.35, 0.14, false),
 		"light_bridge_deck": _get_light_bridge_deck_shader_mat(),
 		"light_bridge_edge": _get_light_bridge_edge_shader_mat(),
 		"light_bridge_mote": _get_translucent_mat("light_bridge_mote", Color(0.62, 0.96, 1.0, 0.78), Color(0.50, 0.92, 1.0), 2.1, 0.15, false),
@@ -625,9 +589,6 @@ static func build_piece_geometry(piece: Node3D, spec: Resource) -> Dictionary:
 			if stair_open_edges.has(edge_key):
 				continue
 			_build_edge_seam(seams_root, c, d, hr, pal, is_open_bridge_cell)
-
-	# 1b. Build wet-glossy outer black tar seepage puddles & restrained slow floating motes along outer wall roots.
-	_build_outer_tar_seepage(geo_root, cells, anchor_set, cell_set, stair_open_edges, is_light_bridge_room, pal)
 
 	# 2. Build anti-snag half-level stairs for vertical_links.
 	for idx in range(stair_links.size()):
@@ -1114,148 +1075,6 @@ static func _build_half_level_stair(
 				pal["cast_iron"],
 				false
 			)
-
-
-## ── Outer Room Wet-Glossy Black Tar Seepage & Sparse Slow Motes ──────────────
-
-static func _add_tar_puddle_cluster(
-	parent: Node,
-	cluster_name: String,
-	center: Vector3,
-	yaw_deg: float,
-	pal: Dictionary,
-	with_motes := true
-) -> void:
-	var grp := _make_group(parent, cluster_name)
-	grp.position = center
-	grp.rotation_degrees.y = yaw_deg
-
-	# Organic multi-lobe flat puddles hugging Y = floor_y + 0.015 (radius 0.55..0.95m, reaching 0.25..0.45m onto walkway tiles, zero Z-fighting, zero thick black sticks).
-	var lobes: Array = [
-		{"pos": Vector3(0.0, 0.015, 0.12), "rx": 0.72, "rz": 0.46, "rot": 6.0},
-		{"pos": Vector3(-0.48, 0.0153, 0.20), "rx": 0.46, "rz": 0.34, "rot": -14.0},
-		{"pos": Vector3(0.46, 0.0156, 0.08), "rx": 0.44, "rz": 0.32, "rot": 18.0},
-		{"pos": Vector3(0.16, 0.0159, 0.40), "rx": 0.38, "rz": 0.28, "rot": -8.0},
-		{"pos": Vector3(-0.22, 0.0162, 0.36), "rx": 0.30, "rz": 0.24, "rot": 12.0},
-	]
-	for i in range(lobes.size()):
-		var lb: Dictionary = lobes[i]
-		var lpos: Vector3 = lb["pos"]
-		var rx: float = float(lb["rx"])
-		var rz: float = float(lb["rz"])
-		var rot_y: float = float(lb["rot"])
-		# Ultra-thin translucent wet-sheen outer oil film for specular rim contrast
-		var rim_mi := MeshInstance3D.new()
-		rim_mi.name = "TarWetRim_%d" % i
-		var rim_cm := CylinderMesh.new()
-		rim_cm.top_radius = 1.0
-		rim_cm.bottom_radius = 1.0
-		rim_cm.height = 0.003
-		rim_cm.radial_segments = 16
-		rim_mi.mesh = rim_cm
-		rim_mi.material_override = pal["tar_wet_rim"]
-		rim_mi.position = Vector3(lpos.x, 0.0125, lpos.z)
-		rim_mi.scale = Vector3(rx * 1.18, 1.0, rz * 1.18)
-		rim_mi.rotation_degrees.y = rot_y
-		rim_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_mark_preserve(rim_mi)
-		grp.add_child(rim_mi)
-
-		# High-viscosity deep charcoal-black glossy tar puddle body
-		var mi := MeshInstance3D.new()
-		mi.name = "TarLobe_%d" % i
-		var cm := CylinderMesh.new()
-		cm.top_radius = 1.0
-		cm.bottom_radius = 1.0
-		cm.height = 0.005
-		cm.radial_segments = 16
-		mi.mesh = cm
-		mi.material_override = pal["tar_seep"]
-		mi.position = lpos
-		mi.scale = Vector3(rx, 1.0, rz)
-		mi.rotation_degrees.y = rot_y
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_mark_preserve(mi)
-		grp.add_child(mi)
-
-	# Restrained slow-drifting dark motes hovering 0.15m..0.90m above the seepage puddle (zero thick black sticks)
-	if with_motes:
-		var motes := CPUParticles3D.new()
-		motes.name = "TarMotes"
-		motes.position = Vector3(0.0, 0.16, 0.18)
-		motes.emitting = true
-		motes.amount = 10
-		motes.lifetime = 4.6
-		motes.preprocess = 2.4
-		motes.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		motes.emission_box_extents = Vector3(0.62, 0.08, 0.38)
-		motes.direction = Vector3(0.0, 1.0, 0.0)
-		motes.spread = 22.0
-		motes.gravity = Vector3(0.0, 0.012, 0.0)
-		motes.initial_velocity_min = 0.08
-		motes.initial_velocity_max = 0.17
-		motes.scale_amount_min = 0.032
-		motes.scale_amount_max = 0.056
-		var sm := SphereMesh.new()
-		sm.radius = 0.5
-		sm.height = 1.0
-		sm.radial_segments = 6
-		sm.rings = 4
-		sm.material = pal["tar_mote"]
-		motes.mesh = sm
-		_mark_preserve(motes)
-		grp.add_child(motes)
-
-
-static func _build_outer_tar_seepage(
-	parent: Node,
-	cells: Array[Vector3i],
-	anchor_set: Dictionary,
-	cell_set: Dictionary,
-	stair_open_edges: Dictionary,
-	is_light_bridge_room: bool,
-	pal: Dictionary
-) -> void:
-	var tar_grp := _make_group(parent, "OuterTarSeepage")
-	var half := CELL_SIZE * 0.5
-	var wall_in := half - WALL_THICK - BASEBOARD_PROTRUSION - 0.34
-	var puddle_idx := 0
-
-	for c in cells:
-		if anchor_set.has(c):
-			continue
-		if is_light_bridge_room and c.y >= 2:
-			continue
-		var origin := _cell_origin(c)
-		var placed_in_cell := 0
-		for d in DIRS:
-			if placed_in_cell >= 2:
-				break
-			var dv: Vector2i = DIR_VEC[d]
-			var nb := Vector3i(c.x + dv.x, c.y, c.z + dv.y)
-			if cell_set.has(nb):
-				continue
-			if stair_open_edges.has("%d,%d,%d,%s" % [c.x, c.y, c.z, d]):
-				continue
-			# Place organic seepage puddle hugging the wall-floor root and extending onto walkway tiles
-			var pos := origin
-			var yaw_deg := 0.0
-			match d:
-				"N":
-					pos += Vector3(0.0, 0.0, -wall_in)
-					yaw_deg = 0.0
-				"S":
-					pos += Vector3(0.0, 0.0, wall_in)
-					yaw_deg = 180.0
-				"W":
-					pos += Vector3(-wall_in, 0.0, 0.0)
-					yaw_deg = 90.0
-				"E":
-					pos += Vector3(wall_in, 0.0, 0.0)
-					yaw_deg = -90.0
-			_add_tar_puddle_cluster(tar_grp, "TarSeep_%d" % puddle_idx, pos, yaw_deg, pal, true)
-			puddle_idx += 1
-			placed_in_cell += 1
 
 
 ## ── Three-State EdgeSeam (Zero-Rebuild In-Place Toggle) ──────────────────────

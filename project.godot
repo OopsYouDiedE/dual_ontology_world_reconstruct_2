@@ -10,7 +10,7 @@ config_version=5
 
 [academy]
 
-world_rules/systems=PackedStringArray("res://gameplay/tar_cycle/GlobalTarCycleRule.gd")
+world_rules/systems=PackedStringArray()
 
 [application]
 
@@ -22,7 +22,6 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 GameMcp="*res://mcp/game/GameControl.gd"
 WindowFocusMouseGuard="*res://framework/input/WindowFocusMouseGuard.gd"
-TarWeatherDirector="*res://gameplay/tar_cycle/TarWeatherDirector.gd"
 
 [display]
 
@@ -403,48 +402,4 @@ look_ambient_floor={
 look_specular_hard_cut={
 "type": "float",
 "value": 0.35
-}
-tar_progress={
-"type": "float",
-"value": 0.0
-}
-tar_seep_strength={
-"type": "float",
-"value": 0.0
-}
-tar_height={
-"type": "float",
-"value": -0.08
-}
-tar_false_calm={
-"type": "float",
-"value": 0.0
-}
-tar_exclusion_min={
-"type": "vec3",
-"value": Vector3(-9999, -9999, -9999)
-}
-tar_exclusion_max={
-"type": "vec3",
-"value": Vector3(-9998, -9998, -9998)
-}
-tar_rain_intensity={
-"type": "float",
-"value": 0.0
-}
-tar_flow_progress={
-"type": "float",
-"value": 0.0
-}
-tar_edge_softness={
-"type": "float",
-"value": 0.035
-}
-tar_flow_bounds_min={
-"type": "vec3",
-"value": Vector3(-24, -4, -24)
-}
-tar_flow_bounds_max={
-"type": "vec3",
-"value": Vector3(24, 12, 24)
 }

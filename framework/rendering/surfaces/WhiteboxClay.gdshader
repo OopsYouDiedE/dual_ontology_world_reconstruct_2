@@ -3,16 +3,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_sc
 
 // Blender Eevee-aligned matte clay / whitebox surface shader for Godot Forward+ & gl_compatibility.
 // Features standard 1m architectural ruler grid (+ subtle 0.5m sub-grid), neutral studio hemisphere
-// bounce, analytic wall-floor contact AO, gentle grazing fresnel, and unified baked-flow 0->1
-// dry-to-wet black tar transition (100% dry & blotch-free when tar_flow_progress <= 0.001).
-
-global uniform float tar_rain_intensity;
-global uniform float tar_flow_progress;
-global uniform float tar_edge_softness;
-global uniform vec3 tar_flow_bounds_min;
-global uniform vec3 tar_flow_bounds_max;
-global uniform vec3 tar_exclusion_min;
-global uniform vec3 tar_exclusion_max;
+// bounce, analytic wall-floor contact AO, and gentle grazing fresnel.
 
 uniform vec4 albedo_color : source_color = vec4(0.84, 0.83, 0.80, 1.0);
 uniform float clay_roughness : hint_range(0.0, 1.0) = 0.88;
@@ -30,12 +21,6 @@ uniform vec3 ground_tint : source_color = vec3(0.70, 0.67, 0.63);
 uniform float fresnel_strength : hint_range(0.0, 0.3) = 0.06;
 uniform float baseboard_ao_height : hint_range(0.0, 1.5) = 0.38;
 uniform float baseboard_ao_strength : hint_range(0.0, 0.5) = 0.16;
-
-// Unified baked arrival-time / flow map (linear data, NEVER : source_color)
-uniform sampler2D flow_arrival_map : filter_linear, repeat_disable;
-uniform bool use_flow_arrival_map = false;
-uniform float flow_climb_delay : hint_range(0.0, 0.5) = 0.08;
-uniform float flow_floor_y = 0.0;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
@@ -92,47 +77,11 @@ void fragment() {
 	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	float fresnel = pow(1.0 - ndotv, 3.0) * fresnel_strength;
 
-	// Compute arrival-time and screen-space gradient unconditionally outside any non-uniform branch
-	vec2 bounds_span = max(tar_flow_bounds_max.xz - tar_flow_bounds_min.xz, vec2(0.001));
-	vec2 flow_uv = clamp((world_pos.xz - tar_flow_bounds_min.xz) / bounds_span, vec2(0.0), vec2(1.0));
-	vec2 edge_dist = abs(flow_uv * 2.0 - 1.0);
-	float fallback_arrival = clamp(1.0 - max(edge_dist.x, edge_dist.y), 0.0, 1.0);
-	float arrival_t = use_flow_arrival_map ? texture(flow_arrival_map, flow_uv).r : fallback_arrival;
-	float effective_arrival = arrival_t + max(world_pos.y - flow_floor_y, 0.0) * flow_climb_delay;
-	float grad = length(vec2(dFdx(effective_arrival), dFdy(effective_arrival)));
-
-	vec3 final_albedo = base;
-	float final_roughness = clay_roughness;
-	float final_specular = clay_specular;
-	float final_clearcoat = 0.0;
-	float final_clearcoat_rough = 0.12;
-	vec3 final_emission = base * fresnel;
-
-	bool inside_shelter = all(greaterThanEqual(world_pos, tar_exclusion_min)) && all(lessThanEqual(world_pos, tar_exclusion_max));
-	if (tar_flow_progress > 0.001 && !inside_shelter) {
-		float aa = max(max(tar_edge_softness, 0.004), grad * 1.5);
-		float sweep_p = mix(-aa, 1.0 + aa, clamp(tar_flow_progress, 0.0, 1.0));
-		float wet = 1.0 - smoothstep(sweep_p - aa, sweep_p + aa, effective_arrival);
-		if (wet > 0.001) {
-			float rain_boost = 0.85 + 0.15 * clamp(tar_rain_intensity, 0.0, 1.0);
-			float damp = clamp(wet * rain_boost, 0.0, 1.0);
-			float tar_film = smoothstep(0.35, 0.92, wet);
-			vec3 wet_clay = mix(base, base * 0.34, damp);
-			vec3 tar_albedo = vec3(0.012, 0.013, 0.018);
-			final_albedo = mix(wet_clay, tar_albedo, tar_film * 0.92);
-			final_roughness = mix(mix(clay_roughness, 0.22, damp), 0.06, tar_film);
-			final_specular = mix(mix(clay_specular, 0.50, damp), 0.72, tar_film);
-			final_clearcoat = clamp(damp * 0.35 + tar_film * 0.90, 0.0, 0.90);
-			final_clearcoat_rough = mix(0.18, 0.06, tar_film);
-			final_emission *= (1.0 - tar_film * 0.85);
-		}
-	}
-
-	ALBEDO = final_albedo;
-	ROUGHNESS = final_roughness;
-	SPECULAR = final_specular;
+	ALBEDO = base;
+	ROUGHNESS = clay_roughness;
+	SPECULAR = clay_specular;
 	METALLIC = 0.0;
-	CLEARCOAT = final_clearcoat;
-	CLEARCOAT_ROUGHNESS = final_clearcoat_rough;
-	EMISSION = final_emission;
+	CLEARCOAT = 0.0;
+	CLEARCOAT_ROUGHNESS = 0.12;
+	EMISSION = base * fresnel;
 }

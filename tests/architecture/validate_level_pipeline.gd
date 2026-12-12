@@ -3,9 +3,6 @@ extends SceneTree
 
 const RESOURCES := [
 	"res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
-	"res://levels/sandbox/test_global_tar_cycle/test_global_tar_cycle.tscn",
-	"res://levels/sandbox/test_tar_physics_showcase/TarPhysicsShowcaseLevel.gd",
-	"res://levels/sandbox/test_tar_dynamic_topology/TarDynamicTopologyTestLevel.gd",
 	"res://gameplay/room_puzzle/RoomPuzzleBoardController.gd",
 ]
 

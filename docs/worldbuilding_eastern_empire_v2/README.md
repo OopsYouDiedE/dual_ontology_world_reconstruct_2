@@ -8,12 +8,12 @@
 
 - **v3.4 统一架构总纲**：[`00_unified_multifaction_empire_architecture_v3.md`](./00_unified_multifaction_empire_architecture_v3.md)
 - **十大财阀总图谱与报刊勘误总表**：[`20_ten_regional_zaibatsu_atlas_and_press_realignment.md`](./20_ten_regional_zaibatsu_atlas_and_press_realignment.md)
-- **v3.4 真实历史背景文献档案库（10 份）**：[`historical_research_v3_4/`](./historical_research_v3_4/)
+- **v3.4 真实历史背景文献档案库（10 份）**：[`../knowledge_base/12_regional_and_geopolitical_historical_sources/`](../knowledge_base/12_regional_and_geopolitical_historical_sources/)（已并入真实历史知识库）
 - **Godot 核心体系代码**：`framework/documents/EmpireSystemSchema.gd`
 - **报纸数据结构与目录**：`framework/documents/NewspaperIssueData.gd`、`framework/documents/NewspaperCatalog.gd`（完整保留 1900 沉睡学院旧报零回归，新增 4 份 1922 同日四报罗生门）
 - **无头自动化测试**：`tests/framework/empire_press_system_test.gd`
 
-## 二、v3.4 真实历史背景文献档案库（`historical_research_v3_4/HR01`–`HR10`）
+## 二、v3.4 真实历史背景文献档案库（已迁入 `docs/knowledge_base/12_regional_and_geopolitical_historical_sources/`）
 
 > 严格基于真实清末民国方志、社会调查、英国与日本近代政治/工运/女权原著法案、大博弈外交档案及历史政治地理学名著编纂，为全套世界书提供可溯源的历史锚点与 v3.4 推演依据。
 

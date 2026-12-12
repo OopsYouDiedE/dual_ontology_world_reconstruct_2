@@ -81,13 +81,21 @@ func _test_no_silos_and_internal_schisms() -> void:
 
 func _test_multifaction_fulcrum_press() -> void:
 	var presses: Dictionary = _EmpireSchema.get_press_ecosystem()
-	_assert(presses.size() == 18, "All 18 standardized newspapers (NP-01..NP-18) defined")
+	_assert(presses.size() == 20, "All 20 standardized newspapers/periodicals (NP-01..NP-20) defined")
 	for code in presses.keys():
 		var p: Dictionary = presses[code]
 		var stakeholders: PackedStringArray = _EmpireSchema.get_press_stakeholders(str(code))
 		var fault_line: String = str(p.get("internal_fault_line", "")).strip_edges()
 		_assert(stakeholders.size() >= 3, "Press '%s' acts as multi-faction fulcrum (>=3 stakeholders, got %d)" % [str(code), stakeholders.size()])
 		_assert(not fault_line.is_empty(), "Press '%s' declares an internal_fault_line" % str(code))
+
+	_assert(_EmpireSchema.get_press_by_genre("local_general").size() == 4, "4 regional/local general dailies defined")
+	_assert(_EmpireSchema.get_press_by_genre("national_general").size() == 1, "National general daily (NP-04) defined")
+	_assert(_EmpireSchema.get_press_by_genre("academic_journal").size() == 4, "4 academic journals defined")
+	_assert(_EmpireSchema.get_press_by_genre("travel_tourism").size() == 1, "Travel & railway touring gazette (NP-19) defined")
+	_assert(_EmpireSchema.get_press_by_genre("financial_journal").size() == 2, "2 financial journals (NP-09, NP-20) defined")
+	_assert(_EmpireSchema.get_press_by_scope("regional_local").size() >= 5, "Regional/local circulation scope includes >=5 papers")
+	_assert(_EmpireSchema.get_press_by_scope("national").size() >= 10, "National circulation scope includes >=10 papers/journals")
 
 	var incidents: Dictionary = _EmpireSchema.get_contested_incidents()
 	_assert(incidents.size() == 3, "3 cross-cutting contested incidents defined")

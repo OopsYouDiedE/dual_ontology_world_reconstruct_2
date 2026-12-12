@@ -320,6 +320,8 @@ static func get_press_ecosystem() -> Dictionary:
 	return {
 		"NP-01": {
 			"code": "NP-01",
+			"circulation_scope": "national",
+			"genre": "official_gazette",
 			"title": "帝国官报",
 			"foreign_title": "Imperial Gazette / Journal officiel de l'Empire",
 			"layer": 1,
@@ -337,6 +339,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-02": {
 			"code": "NP-02",
+			"circulation_scope": "national",
+			"genre": "official_gazette",
 			"title": "内务警保公报",
 			"foreign_title": "Metropolitan Police Gazette / Bulletin de la Sûreté Impériale",
 			"layer": 1,
@@ -354,6 +358,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-03": {
 			"code": "NP-03",
+			"circulation_scope": "national",
+			"genre": "official_gazette",
 			"title": "帝国邮电航运监理录",
 			"foreign_title": "Imperial Posts & Air-Mail Monitor / Moniteur des Postes et Aéronefs",
 			"layer": 1,
@@ -371,6 +377,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-04": {
 			"code": "NP-04",
+			"circulation_scope": "national",
+			"genre": "national_general",
 			"title": "帝都时报",
 			"foreign_title": "The Imperial Times / Le Temps Impérial",
 			"layer": 2,
@@ -388,6 +396,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-05": {
 			"code": "NP-05",
+			"circulation_scope": "regional_local",
+			"genre": "local_general",
 			"title": "江海公论新报",
 			"foreign_title": "The Jianghai Chronicle / La Chronique de Jianghai",
 			"layer": 2,
@@ -405,6 +415,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-06": {
 			"code": "NP-06",
+			"circulation_scope": "regional_local",
+			"genre": "local_general",
 			"title": "北疆电报",
 			"foreign_title": "The Northern Telegraph / Le Télégraphe du Nord",
 			"layer": 2,
@@ -422,6 +434,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-07": {
 			"code": "NP-07",
+			"circulation_scope": "regional_local",
+			"genre": "local_general",
 			"title": "岭南卫报",
 			"foreign_title": "The Lingnan Guardian / Le Gardien du Sud",
 			"layer": 2,
@@ -439,6 +453,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-08": {
 			"code": "NP-08",
+			"circulation_scope": "regional_local",
+			"genre": "local_general",
 			"title": "西京每日新闻",
 			"foreign_title": "The Xijing Mainichi / Le Quotidien de Xijing",
 			"layer": 2,
@@ -456,6 +472,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-09": {
 			"code": "NP-09",
+			"circulation_scope": "national",
+			"genre": "financial_journal",
 			"title": "东洋经济新报",
 			"foreign_title": "The Oriental Economist / L'Économiste d'Orient",
 			"layer": 3,
@@ -473,6 +491,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-10": {
 			"code": "NP-10",
+			"circulation_scope": "port_international",
+			"genre": "maritime_trade",
 			"title": "帝国海事与检疫录",
 			"foreign_title": "Imperial Lloyd's List / Liste Maritime et Sanitaire",
 			"layer": 3,
@@ -490,6 +510,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-11": {
 			"code": "NP-11",
+			"circulation_scope": "national",
+			"genre": "academic_journal",
 			"title": "帝国理化学士院纪要",
 			"foreign_title": "Proceedings of the Imperial Academy / Comptes rendus de l'Académie",
 			"layer": 3,
@@ -507,6 +529,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-12": {
 			"code": "NP-12",
+			"circulation_scope": "national",
+			"genre": "academic_journal",
 			"title": "帝国工部建筑杂志",
 			"foreign_title": "Journal of Imperial Architecture / Revue d'Architecture Impériale",
 			"layer": 3,
@@ -524,6 +548,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-13": {
 			"code": "NP-13",
+			"circulation_scope": "national",
+			"genre": "academic_journal",
 			"title": "杏林柳叶医报",
 			"foreign_title": "The Imperial Lancet / La Lancette Impériale",
 			"layer": 3,
@@ -541,6 +567,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-14": {
 			"code": "NP-14",
+			"circulation_scope": "national",
+			"genre": "academic_journal",
 			"title": "帝国心灵研究会汇报",
 			"foreign_title": "Proceedings of the Imperial SPR / Annales des Sciences Psychiques",
 			"layer": 3,
@@ -558,6 +586,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-15": {
 			"code": "NP-15",
+			"circulation_scope": "national",
+			"genre": "illustrated_lifestyle",
 			"title": "大东画报",
 			"foreign_title": "The Great Eastern Illustrated News / L'Illustration d'Orient",
 			"layer": 4,
@@ -575,6 +605,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-16": {
 			"code": "NP-16",
+			"circulation_scope": "national",
+			"genre": "literary_criticism",
 			"title": "新潮文艺评论",
 			"foreign_title": "The New Tide Review / Revue de la Nouvelle Vague",
 			"layer": 4,
@@ -592,6 +624,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-17": {
 			"code": "NP-17",
+			"circulation_scope": "regional_local",
+			"genre": "city_evening_tabloid",
 			"title": "帝都读卖晚报",
 			"foreign_title": "The Capital Yomiuri Evening / Le Figaro du Soir",
 			"layer": 4,
@@ -609,6 +643,8 @@ static func get_press_ecosystem() -> Dictionary:
 		},
 		"NP-18": {
 			"code": "NP-18",
+			"circulation_scope": "underground_network",
+			"genre": "underground_gazette",
 			"title": "京畿提塘秘钞",
 			"foreign_title": "The Delayed Peking Gazette / La Gazette Noire",
 			"layer": 5,
@@ -628,6 +664,44 @@ static func get_press_ecosystem() -> Dictionary:
 				"node_yuzhou_vertical_port",
 				"node_guandong_rail_quarantine",
 			],
+		},
+		"NP-19": {
+			"code": "NP-19",
+			"circulation_scope": "national",
+			"genre": "travel_tourism",
+			"title": "铁道与山水游览报",
+			"foreign_title": "Imperial Railway & Touring Gazette / Revue des Voyages et Chemins de Fer",
+			"layer": 4,
+			"cadence": "半月刊（附全路时刻表与旅馆名录）",
+			"paper_hex": "#F4EFE2",
+			"ink_hex": "#1F2A30",
+			"accent_hex": "#2A6F68",
+			"ownership_factions": ["metrology_rail_technocrats", "zaibatsu_syndicates"],
+			"revenue_factions": ["zaibatsu_syndicates", "maritime_foreign_consortia", "provincial_autonomists"],
+			"editorial_factions": ["metrology_rail_technocrats", "academic_medical_cliques"],
+			"distribution_factions": ["metrology_rail_technocrats", "dock_underground_networks"],
+			"pressure_factions": ["interior_police_censorship"],
+			"internal_fault_line": "名义上是铁道特许局、大旅馆与邮船公司合办的观光与时刻表期刊；各省观光局争相隐瞒换轨延误与检疫封锁，行家与记者却专靠它的“临时改道推荐”和“旅馆停业附注”反推疫区与战备调度。",
+			"linked_nodes": ["node_beijiangkou_gauge_quarantine", "node_yuzhou_vertical_port", "node_wusong_maritime_airship_port"],
+		},
+		"NP-20": {
+			"code": "NP-20",
+			"circulation_scope": "national",
+			"genre": "financial_journal",
+			"title": "银汇与公债周刊",
+			"foreign_title": "Eastern Banking & Bond Weekly / Revue Financière et des Emprunts",
+			"layer": 3,
+			"cadence": "周刊（沪京双城同步印行）",
+			"paper_hex": "#F1E9D6",
+			"ink_hex": "#1A1D20",
+			"accent_hex": "#8C5A2B",
+			"ownership_factions": ["zaibatsu_syndicates", "cabinet_finance_bureau"],
+			"revenue_factions": ["zaibatsu_syndicates", "maritime_foreign_consortia", "cabinet_finance_bureau"],
+			"editorial_factions": ["cabinet_finance_bureau", "zaibatsu_syndicates"],
+			"distribution_factions": ["metrology_rail_technocrats", "dock_underground_networks"],
+			"pressure_factions": ["provincial_autonomists", "interior_police_censorship"],
+			"internal_fault_line": "专注春债贴水、银纱准备金、省债违约率与伦敦/大阪汇水的硬核金融期刊；央行派借它稳定主权公债信用，江海银团与外资汇划行却在附表脚注里暗中披露十七秒平仓差与地方税契风险。",
+			"linked_nodes": ["node_hujiang_yarn_exchange", "node_taiyi_datum_and_pneumatic_hub", "node_wusong_maritime_airship_port"],
 		},
 	}
 
@@ -906,6 +980,43 @@ static func get_node(node_id: String) -> Dictionary:
 	return get_contested_nodes().get(node_id, {})
 
 
+static func get_press_taxonomy() -> Dictionary:
+	return {
+		"circulation_scopes": ["national", "regional_local", "port_international", "underground_network"],
+		"genres": [
+			"official_gazette",
+			"national_general",
+			"local_general",
+			"financial_journal",
+			"maritime_trade",
+			"academic_journal",
+			"travel_tourism",
+			"illustrated_lifestyle",
+			"literary_criticism",
+			"city_evening_tabloid",
+			"underground_gazette",
+		],
+	}
+
+
+static func get_press_by_genre(genre: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var presses := get_press_ecosystem()
+	for code in presses.keys():
+		if str(presses[code].get("genre", "")) == genre:
+			out.append(str(code))
+	return out
+
+
+static func get_press_by_scope(scope: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var presses := get_press_ecosystem()
+	for code in presses.keys():
+		if str(presses[code].get("circulation_scope", "")) == scope:
+			out.append(str(code))
+	return out
+
+
 static func get_press(press_code: String) -> Dictionary:
 	return get_press_ecosystem().get(press_code, {})
 
@@ -1003,10 +1114,17 @@ static func validate_all() -> Dictionary:
 
 	# 3. Every newspaper (NP-01..NP-18) must be a multi-faction fulcrum (>= 3 distinct factions
 	#    across ownership/revenue/editorial/distribution/pressure) and have an internal fault line.
-	if presses.size() != 18:
-		errors.append("Expected 18 standardized presses (NP-01..NP-18), got %d" % presses.size())
+	var tax := get_press_taxonomy()
+	var valid_scopes: Array = tax.get("circulation_scopes", [])
+	var valid_genres: Array = tax.get("genres", [])
+	if presses.size() != 20:
+		errors.append("Expected 20 standardized presses (NP-01..NP-20), got %d" % presses.size())
 	for code in presses.keys():
 		var p: Dictionary = presses[code]
+		if not (str(p.get("circulation_scope", "")) in valid_scopes):
+			errors.append("Press %s has invalid circulation_scope" % code)
+		if not (str(p.get("genre", "")) in valid_genres):
+			errors.append("Press %s has invalid genre" % code)
 		if str(p.get("internal_fault_line", "")).strip_edges().is_empty():
 			errors.append("Press %s missing internal_fault_line" % code)
 		var stakeholders := get_press_stakeholders(str(code))

@@ -23,6 +23,8 @@ signal world_container_closed(container: _Container)
 signal world_container_modified(container: _Container)
 signal hands_swapped(left_item: Dictionary, right_item: Dictionary)
 signal strap_draw_started(slot_index: int, item: Dictionary, draw_time: float, is_stow: bool)
+signal hands_busy(item: Dictionary)
+signal quick_place_triggered(container_id: StringName, item: Dictionary)
 
 const SLOT_RIGHT_HAND: StringName = &"right_hand"
 const SLOT_LEFT_HAND: StringName = &"left_hand"
@@ -51,6 +53,7 @@ var _active_world_container: _Container = null
 var _overflow_tray: Array[Dictionary] = []
 var _two_handed_owner: StringName = &"" # &"" | &"left_hand" | &"right_hand"
 var _last_drawn_strap_slot: int = -1
+var _quick_place_handler: Callable = Callable()
 
 
 func _init() -> void:
@@ -70,6 +73,11 @@ func add_item(item: Dictionary) -> StringName:
 		var capacity := equip_container(container_kind, normalized)
 		return container_kind if capacity > 0 else &""
 
+	if _ItemData.is_two_handed(normalized) and bool(normalized.get("requires_both_hands_empty", true)):
+		if not are_both_hands_empty():
+			hands_busy.emit(normalized.duplicate(true))
+			return &""
+
 	for cid in _get_auto_add_order():
 		var container := get_storage_container(cid)
 		if container == null:
@@ -77,7 +85,10 @@ func add_item(item: Dictionary) -> StringName:
 		if _is_hand_blocked_by_two_handed(cid):
 			continue
 		if (cid == SLOT_RIGHT_HAND or cid == SLOT_LEFT_HAND) and _ItemData.is_two_handed(normalized):
-			if not _can_claim_two_handed(cid):
+			if bool(normalized.get("requires_both_hands_empty", true)):
+				if not are_both_hands_empty():
+					continue
+			elif not _can_claim_two_handed(cid):
 				continue
 		var uid := container.add_item(normalized)
 		if not uid.is_empty():
@@ -108,11 +119,17 @@ func add_item_to_container(
 	var normalized: Dictionary = _ItemData.normalize_dict(item)
 	if cid == SLOT_RIGHT_HAND or cid == SLOT_LEFT_HAND:
 		if _is_hand_blocked_by_two_handed(cid):
+			hands_busy.emit(normalized.duplicate(true))
 			inventory_full.emit(normalized.duplicate(true))
 			return ""
-		if _ItemData.is_two_handed(normalized) and not _prepare_two_handed_equip(cid):
-			inventory_full.emit(normalized.duplicate(true))
-			return ""
+		if _ItemData.is_two_handed(normalized):
+			if bool(normalized.get("requires_both_hands_empty", true)):
+				if not are_both_hands_empty():
+					hands_busy.emit(normalized.duplicate(true))
+					return ""
+			elif not _prepare_two_handed_equip(cid):
+				inventory_full.emit(normalized.duplicate(true))
+				return ""
 
 	var uid := ""
 	if container.mode == _Container.StorageMode.MODE_GRID and target_pos.x >= 0 and target_pos.y >= 0:
@@ -234,8 +251,109 @@ func equip_container(kind: StringName, container_item: Dictionary) -> int:
 	return capacity_value
 
 
+func are_both_hands_empty() -> bool:
+	return _right_hand.is_empty() and _left_hand.is_empty()
+
+
+func can_pickup_two_handed(_item: Dictionary = {}) -> bool:
+	return are_both_hands_empty()
+
+
+func set_quick_place_handler(handler: Callable) -> void:
+	_quick_place_handler = handler
+
+
+func clear_quick_place_handler() -> void:
+	_quick_place_handler = Callable()
+
+
+func has_quick_place_handler() -> bool:
+	return _quick_place_handler.is_valid()
+
+
+func try_quick_place_hand(hand_id: StringName = SLOT_RIGHT_HAND) -> bool:
+	if not _quick_place_handler.is_valid():
+		return false
+	var cid := _normalize_container_id(hand_id)
+	if cid != SLOT_RIGHT_HAND and cid != SLOT_LEFT_HAND:
+		cid = SLOT_RIGHT_HAND
+	var other := SLOT_LEFT_HAND if cid == SLOT_RIGHT_HAND else SLOT_RIGHT_HAND
+	for cand_id in [cid, other]:
+		var hand_c := get_storage_container(cand_id)
+		if hand_c == null:
+			continue
+		var p := hand_c.get_placement_in_slot(0)
+		if p.is_empty():
+			continue
+		var uid := str(p["uid"])
+		if hand_c.is_locked(uid):
+			return false
+		var item_copy: Dictionary = (p["item"] as Dictionary).duplicate(true)
+		var ok := bool(_quick_place_handler.call(hand_c, uid))
+		if ok:
+			quick_place_triggered.emit(cand_id, item_copy)
+		return ok
+	return false
+
+
+func stow_hand_item(hand_id: StringName = SLOT_RIGHT_HAND) -> String:
+	var cid := _normalize_container_id(hand_id)
+	if cid != SLOT_RIGHT_HAND and cid != SLOT_LEFT_HAND:
+		return ""
+	var hand_c := get_storage_container(cid)
+	if hand_c == null:
+		return ""
+	var p := hand_c.get_placement_in_slot(0)
+	if p.is_empty():
+		return ""
+	var uid := str(p["uid"])
+	if hand_c.is_locked(uid):
+		return ""
+	var item: Dictionary = p["item"]
+	if _ItemData.is_two_handed(item):
+		return ""
+	for dst_id in [SLOT_POCKET, CONTAINER_BAG, CONTAINER_STRAP]:
+		var dst := get_storage_container(dst_id)
+		if dst == null:
+			continue
+		var new_uid := transfer_item(hand_c, uid, dst)
+		if not new_uid.is_empty():
+			_refresh_two_handed_state()
+			inventory_changed.emit()
+			return new_uid
+	inventory_full.emit(item.duplicate(true))
+	return ""
+
+
+func drop_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: bool = true) -> Dictionary:
+	var cid := _normalize_container_id(hand_id)
+	if cid != SLOT_RIGHT_HAND and cid != SLOT_LEFT_HAND:
+		cid = SLOT_RIGHT_HAND
+	var candidates: Array[StringName] = [cid]
+	if fallback_other_hand:
+		candidates.append(SLOT_LEFT_HAND if cid == SLOT_RIGHT_HAND else SLOT_RIGHT_HAND)
+	for cand_id in candidates:
+		var hand_c := get_storage_container(cand_id)
+		if hand_c == null:
+			continue
+		var p := hand_c.get_placement_in_slot(0)
+		if p.is_empty():
+			continue
+		var uid := str(p["uid"])
+		if hand_c.is_locked(uid):
+			return {}
+		var removed := remove_item_by_uid(cand_id, uid)
+		if not removed.is_empty():
+			var dropped: Array[Dictionary] = [removed.duplicate(true)]
+			items_dropped_to_world.emit(dropped)
+		return removed
+	return {}
+
+
 ## F-key atomic O(1) Left <-> Right hand swap.
 func swap_hands() -> bool:
+	if _two_handed_owner != &"":
+		return false
 	var left_p := _left_hand.get_placement_in_slot(0)
 	var right_p := _right_hand.get_placement_in_slot(0)
 	if left_p.is_empty() and right_p.is_empty():
@@ -255,6 +373,8 @@ func swap_hands() -> bool:
 
 ## 1 / 2 / 3 real-time Strap quick-draw / stow into Right Hand (size-weighted timing).
 func quick_draw_strap_slot(slot_index: int) -> Dictionary:
+	if _two_handed_owner != &"":
+		return {"ok": false, "reason": "two_handed_active"}
 	if _strap == null or slot_index < 0 or slot_index >= _strap.max_items:
 		return {"ok": false, "reason": "no_strap_slot"}
 
@@ -364,7 +484,13 @@ func quick_equip_hand(from_container: _Container, uid: String) -> String:
 		return ""
 	var item: Dictionary = placement["item"]
 	var pref := _ItemData.get_preferred_hand(item)
-	var candidates: Array[StringName] = [SLOT_LEFT_HAND, SLOT_RIGHT_HAND] if pref == "left" else [SLOT_RIGHT_HAND, SLOT_LEFT_HAND]
+	var candidates: Array[StringName] = []
+	if pref == "left":
+		candidates.append(SLOT_LEFT_HAND)
+		candidates.append(SLOT_RIGHT_HAND)
+	else:
+		candidates.append(SLOT_RIGHT_HAND)
+		candidates.append(SLOT_LEFT_HAND)
 	if _strap != null:
 		candidates.append(CONTAINER_STRAP)
 
@@ -375,7 +501,11 @@ func quick_equip_hand(from_container: _Container, uid: String) -> String:
 		if _is_hand_blocked_by_two_handed(cid):
 			continue
 		if (cid == SLOT_LEFT_HAND or cid == SLOT_RIGHT_HAND) and _ItemData.is_two_handed(item):
-			if not _prepare_two_handed_equip(cid):
+			if bool(item.get("requires_both_hands_empty", true)):
+				if not are_both_hands_empty():
+					hands_busy.emit(item.duplicate(true))
+					return ""
+			elif not _prepare_two_handed_equip(cid):
 				continue
 		var new_uid := transfer_item(from_container, uid, dst)
 		if not new_uid.is_empty():
@@ -460,6 +590,85 @@ func _hand_id_for_container(container: _Container) -> StringName:
 	if container == _left_hand:
 		return SLOT_LEFT_HAND
 	return &""
+
+
+## Pure read-only drop validation for UI previews (zero side effects).
+## Returns: 0 = invalid, 1 = valid empty placement, 2 = valid 1-for-1 hot-swap.
+func can_drop_or_swap(
+	from_container: _Container,
+	uid: String,
+	to_container: _Container,
+	target_pos: Vector2i = Vector2i(-1, -1),
+	rotated: bool = false
+) -> int:
+	if from_container == null or to_container == null or uid.is_empty():
+		return 0
+	var src_p := from_container.get_placement(uid)
+	if src_p.is_empty():
+		return 0
+	if from_container != to_container and from_container.is_locked(uid):
+		return 0
+	var moving_item: Dictionary = src_p["item"]
+
+	if from_container == to_container:
+		if from_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS:
+			var target_slot := target_pos.x
+			if target_slot < 0 or target_slot >= from_container.max_items:
+				return 0
+			var src_slot := int(src_p.get("slot_index", -1))
+			if src_slot == target_slot:
+				return 1
+			var ex_p := from_container.get_placement_in_slot(target_slot)
+			if ex_p.is_empty():
+				return 1
+			return 0 if from_container.is_locked(str(ex_p["uid"])) else 2
+		if target_pos.x < 0 or target_pos.y < 0:
+			return 0
+		if from_container.can_place_at(moving_item, target_pos, rotated, uid):
+			return 1
+		var same_overlaps := from_container.get_overlapping_uids(moving_item, target_pos, rotated, uid)
+		if same_overlaps.size() == 1 and same_overlaps[0] != "__OOB__" and not from_container.is_locked(same_overlaps[0]):
+			return 2
+		return 0
+
+	var target_hand := _hand_id_for_container(to_container)
+	if target_hand != &"":
+		if _is_hand_blocked_by_two_handed(target_hand):
+			return 0
+		if _ItemData.is_two_handed(moving_item):
+			if bool(moving_item.get("requires_both_hands_empty", true)):
+				if not are_both_hands_empty():
+					return 0
+			elif not _can_claim_two_handed(target_hand):
+				return 0
+
+	if not to_container.can_accept_item(moving_item):
+		return 0
+
+	if to_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS and target_pos.x >= 0:
+		var slot_idx := target_pos.x
+		if slot_idx >= to_container.max_items:
+			return 0
+		var ex_p := to_container.get_placement_in_slot(slot_idx)
+		if ex_p.is_empty():
+			return 1
+		var ex_uid := str(ex_p["uid"])
+		var ex_item: Dictionary = ex_p["item"]
+		if to_container.is_locked(ex_uid) or not from_container.can_accept_item(ex_item):
+			return 0
+		return 2
+
+	if to_container.mode == _Container.StorageMode.MODE_GRID and target_pos.x >= 0 and target_pos.y >= 0:
+		if to_container.can_place_at(moving_item, target_pos, rotated, ""):
+			return 1
+		var overlaps := to_container.get_overlapping_uids(moving_item, target_pos, rotated, "")
+		if overlaps.size() == 1 and overlaps[0] != "__OOB__" and not to_container.is_locked(overlaps[0]):
+			var disp_p := to_container.get_placement(overlaps[0])
+			if not disp_p.is_empty() and from_container.can_accept_item(disp_p["item"] as Dictionary):
+				return 2
+		return 0
+
+	return 1
 
 
 ## Moves an item between any two containers, supporting Dredge-style 1-for-1 single-overlap hot-swap!
@@ -557,9 +766,15 @@ func drop_or_swap_item(
 	var target_hand := _hand_id_for_container(to_container)
 	if target_hand != &"":
 		if _is_hand_blocked_by_two_handed(target_hand):
+			hands_busy.emit(moving_item.duplicate(true))
 			return {"ok": false, "reason": "two_handed_blocked"}
-		if _ItemData.is_two_handed(moving_item) and not _can_claim_two_handed(target_hand):
-			return {"ok": false, "reason": "two_handed_requires_free_hand"}
+		if _ItemData.is_two_handed(moving_item):
+			if bool(moving_item.get("requires_both_hands_empty", true)):
+				if not are_both_hands_empty():
+					hands_busy.emit(moving_item.duplicate(true))
+					return {"ok": false, "reason": "hands_busy"}
+			elif not _can_claim_two_handed(target_hand):
+				return {"ok": false, "reason": "two_handed_requires_free_hand"}
 
 	# Cross-container fixed-slot drop or 1-for-1 swap
 	if to_container.mode == _Container.StorageMode.MODE_FIXED_SLOTS and target_pos.x >= 0:

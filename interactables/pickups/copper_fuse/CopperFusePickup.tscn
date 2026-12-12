@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://interactables/pickups/copper_fuse/CopperFusePickup.gd" id="1_script"]
+
+[node name="CopperFusePickup" type="Node3D"]
+script = ExtResource("1_script")

@@ -17,6 +17,8 @@ const _Glyphs := preload("res://framework/inventory/InventoryGlyphDrawer.gd")
 
 signal slot_hovered(container: _Container, placement: Dictionary)
 signal slot_clicked(slot_id: StringName, slot_index: int)
+signal slot_right_clicked(container: _Container, placement: Dictionary, slot_id: StringName, slot_index: int)
+signal slot_double_clicked(container: _Container, placement: Dictionary, slot_id: StringName, slot_index: int)
 signal interaction_feedback(kind: StringName)
 
 var _inventory: _SlotInventory = null
@@ -27,9 +29,13 @@ var _tier: int = 0 # 2 = Main Hand, 1 = Off Hand, 0 = Strap quick slot
 var _hotkey_num: int = 0
 var _font: Font = null
 var _hovered: bool = false
-var _drag_valid: int = 0 # 0 = none, 1 = valid, -1 = invalid
+var _drag_valid: int = 0 # 0 = none, 1 = valid empty, 2 = valid swap, -1 = invalid
 var _flash_alpha: float = 0.0
 var _flash_tween: Tween = null
+var _lmb_press_active: bool = false
+var _lmb_press_pos: Vector2 = Vector2.ZERO
+var _rmb_press_active: bool = false
+var _rmb_press_pos: Vector2 = Vector2.ZERO
 
 
 func setup(
@@ -86,29 +92,61 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			if mb.ctrl_pressed and _inventory != null and _container != null:
-				var p := _get_placement()
-				if not p.is_empty():
-					var moved := _inventory.quick_transfer(_container, str(p["uid"]))
-					interaction_feedback.emit(&"snap" if not moved.is_empty() else &"invalid")
-					accept_event()
-					return
-			slot_clicked.emit(_slot_id, _slot_index)
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				if mb.double_click:
+					var dp := _get_placement()
+					if not dp.is_empty():
+						slot_double_clicked.emit(_container, dp, _slot_id, _slot_index)
+						accept_event()
+						return
+				if mb.ctrl_pressed and _inventory != null and _container != null:
+					var p := _get_placement()
+					if not p.is_empty():
+						var moved := _inventory.quick_transfer(_container, str(p["uid"]))
+						interaction_feedback.emit(&"snap" if not moved.is_empty() else &"invalid")
+						accept_event()
+						return
+				_lmb_press_active = true
+				_lmb_press_pos = mb.position
+			else:
+				var was_click := _lmb_press_active
+				_lmb_press_active = false
+				var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
+				if was_click and not dragging and mb.position.distance_to(_lmb_press_pos) <= 6.0:
+					slot_clicked.emit(_slot_id, _slot_index)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mb.pressed:
+				_rmb_press_active = true
+				_rmb_press_pos = mb.position
+			else:
+				var was_rmb := _rmb_press_active
+				_rmb_press_active = false
+				var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
+				if was_rmb and not dragging and mb.position.distance_to(_rmb_press_pos) <= 6.0:
+					var p := _get_placement()
+					if not p.is_empty():
+						slot_right_clicked.emit(_container, p, _slot_id, _slot_index)
+						accept_event()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
 		_hovered = false
 		_drag_valid = 0
+		_lmb_press_active = false
+		_rmb_press_active = false
 		slot_hovered.emit(_container, {})
 		queue_redraw()
 	elif what == NOTIFICATION_DRAG_END:
 		_drag_valid = 0
+		_lmb_press_active = false
+		_rmb_press_active = false
 		queue_redraw()
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
+	_lmb_press_active = false
 	if _container == null:
 		return null
 	var p := _get_placement()
@@ -124,6 +162,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 		"item": item.duplicate(true),
 		"rotated": false,
 		"source_slot_index": _slot_index,
+		"preview_node": preview,
 	}
 
 
@@ -135,11 +174,16 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not d.has("item"):
 		_drag_valid = 0
 		return false
-	var item: Dictionary = d["item"]
-	var ok := _container.can_accept_item(item)
-	_drag_valid = 1 if ok else -1
+	var state := 0
+	var src: _Container = d.get("source_container", null) as _Container
+	var uid := str(d.get("uid", ""))
+	if _inventory != null and src != null and not uid.is_empty():
+		state = _inventory.can_drop_or_swap(src, uid, _container, Vector2i(_slot_index, 0), false)
+	else:
+		state = 1 if _container.can_accept_item(d["item"] as Dictionary) else 0
+	_drag_valid = state if state > 0 else -1
 	queue_redraw()
-	return ok
+	return state > 0
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
@@ -202,8 +246,11 @@ func _draw() -> void:
 	# Outer border hierarchy: Main Hand (tier 2) > Off Hand (tier 1) > Strap (tier 0)
 	var border_col := Color(UiTheme.TEXT_MUTED, 0.32)
 	var border_w := 1.0
-	if _drag_valid > 0:
+	if _drag_valid == 1:
 		border_col = Color(0.32, 0.88, 0.54, 0.95)
+		border_w = 2.0
+	elif _drag_valid == 2:
+		border_col = Color(0.98, 0.78, 0.30, 0.95)
 		border_w = 2.0
 	elif _drag_valid < 0:
 		border_col = Color(0.92, 0.30, 0.32, 0.95)
@@ -235,9 +282,19 @@ func _draw() -> void:
 
 class _DragGlyphPreview extends Control:
 	var item: Dictionary = {}
+	var rotated: bool = false
+
+	func sync_rotation(p_rot: bool, cell_px: float, gap_px: float) -> void:
+		rotated = p_rot
+		var sz: Vector2i = _ItemData.effective_size(_ItemData.get_grid_size(item), rotated)
+		var w := float(sz.x) * cell_px + float(maxi(0, sz.x - 1)) * gap_px
+		var h := float(sz.y) * cell_px + float(maxi(0, sz.y - 1)) * gap_px
+		custom_minimum_size = Vector2(maxf(44.0, w), maxf(44.0, h))
+		size = custom_minimum_size
+		queue_redraw()
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
 		draw_rect(r, Color(0.08, 0.09, 0.11, 0.88), true)
 		draw_rect(r, Color(UiTheme.ACCENT, 0.88), false, 1.5)
-		_Glyphs.draw_item_glyph(self, r.grow(-5.0), item, 2, false)
+		_Glyphs.draw_item_glyph(self, r.grow(-5.0), item, 2, rotated)

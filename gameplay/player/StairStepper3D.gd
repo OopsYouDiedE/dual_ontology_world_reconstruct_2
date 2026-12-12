@@ -129,6 +129,9 @@ func _hit_step_candidate(
 		var col := body.get_slide_collision(i)
 		if col == null:
 			continue
+		var collider := col.get_collider()
+		if collider is RigidBody3D or (collider is Node and (collider as Node).is_in_group(&"pushable")):
+			continue
 		if col.get_normal().y < min_floor_y:
 			has_wall_hit = true
 			break

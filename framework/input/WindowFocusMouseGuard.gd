@@ -57,6 +57,10 @@ func _input(event: InputEvent) -> void:
 
 	_prune_invalid_modals()
 	var vp := get_viewport()
+	if vp != null and vp.gui_is_dragging():
+		vp.gui_cancel_drag()
+		vp.set_input_as_handled()
+		return
 	if not _modal_stack.is_empty():
 		var top: Dictionary = _modal_stack[_modal_stack.size() - 1]
 		var opts: Dictionary = top.get("opts", {})
@@ -154,6 +158,17 @@ func has_modal_id(id: Variant) -> bool:
 		if entry["id"] == target_id:
 			return true
 	return false
+
+
+func get_top_modal_id() -> StringName:
+	_prune_invalid_modals()
+	if _modal_stack.is_empty():
+		return &""
+	return _modal_stack[_modal_stack.size() - 1]["id"]
+
+
+func is_top_modal(id: Variant) -> bool:
+	return get_top_modal_id() == StringName(id)
 
 
 func close_all() -> void:

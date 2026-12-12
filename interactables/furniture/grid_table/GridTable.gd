@@ -1,0 +1,778 @@
+@tool
+class_name GridTable
+extends "res://interactables/InteractablePropBase.gd"
+## 1900s sturdy wooden table with a parameterized subdivided snap-grid placement surface.
+## Supports runtime & @tool resizing, 90° and opt-in 45° item placement, directional preview,
+## and automatic item reconciliation when resized.
+
+signal object_placed(obj: Node3D, cell: Vector2i, footprint: Vector2i)
+signal object_removed(obj: Node3D)
+signal object_evicted(obj: Node3D, reason: String)
+signal table_resized(cols: int, rows: int, step: float, height: float)
+
+@export_range(2, 64, 1) var grid_cols: int = 16:
+	set(v):
+		var nv := maxi(2, v)
+		if grid_cols == nv:
+			return
+		grid_cols = nv
+		_request_rebuild()
+
+@export_range(2, 64, 1) var grid_rows: int = 8:
+	set(v):
+		var nv := maxi(2, v)
+		if grid_rows == nv:
+			return
+		grid_rows = nv
+		_request_rebuild()
+
+@export_range(0.05, 0.50, 0.01) var grid_step: float = 0.10:
+	set(v):
+		var nv := clampf(v, 0.05, 0.50)
+		if is_equal_approx(grid_step, nv):
+			return
+		grid_step = nv
+		_request_rebuild()
+
+@export_range(0.30, 1.40, 0.01) var table_height: float = 0.78:
+	set(v):
+		var nv := clampf(v, 0.30, 1.40)
+		if is_equal_approx(table_height, nv):
+			return
+		table_height = nv
+		_request_rebuild()
+
+@export var show_grid_overlay: bool = true:
+	set(v):
+		show_grid_overlay = v
+		if is_instance_valid(_grid_overlay):
+			_grid_overlay.visible = show_grid_overlay
+
+var _visual_root: Node3D = null
+var _placed_items: Node3D = null
+var _grid_overlay: MeshInstance3D = null
+var _preview_root: Node3D = null
+var _preview_mesh: MeshInstance3D = null
+var _preview_dir_pivot: Node3D = null
+var _preview_dir_stem: MeshInstance3D = null
+var _preview_dir_head: MeshInstance3D = null
+var _preview_mat: StandardMaterial3D = null
+var _preview_dir_mat: StandardMaterial3D = null
+var _preview_angle_deg: float = 0.0
+
+var _suppress_rebuild: bool = false
+var _rebuild_pending: bool = false
+var _rebuild_lock: bool = false
+var _rebuild_count: int = 0
+
+## Maps Vector2i(col, row) -> Node3D occupant
+var _occupied_cells: Dictionary = {}
+## Maps Node3D -> Dictionary { "cell": Vector2i, "footprint": Vector2i, "base_footprint": Vector2i, "rot_steps": int, "rotation_deg": float, "item_data": Dictionary }
+var _object_records: Dictionary = {}
+
+
+func _init() -> void:
+	title_key = "[ID:grid_table_title]"
+	verb_key = "[ID:grid_table_verb]"
+
+
+func _build_visuals() -> void:
+	_ensure_placed_items_node()
+	_rebuild_table_geometry()
+
+
+func configure_table_interactable(
+	p_action_id: String,
+	p_title_key: String = "[ID:grid_table_title]",
+	p_verb_key: String = "[ID:grid_table_verb]",
+	p_interactable_id: String = "",
+	p_enabled: bool = true,
+	p_offset: Vector3 = Vector3.ZERO
+) -> Node:
+	action_id = p_action_id
+	title_key = p_title_key
+	verb_key = p_verb_key
+	interactable_id = p_interactable_id if not p_interactable_id.is_empty() else p_action_id
+	interact_enabled = p_enabled
+	if p_offset != Vector3.ZERO:
+		anchor_offset = p_offset
+	var inter := get_interactable()
+	if is_instance_valid(inter):
+		_sync_interactable_props(inter)
+	return inter
+
+
+func _request_rebuild() -> void:
+	if _suppress_rebuild or not is_node_ready():
+		return
+	if _rebuild_pending:
+		return
+	_rebuild_pending = true
+	call_deferred(&"_flush_deferred_rebuild")
+
+
+func _flush_deferred_rebuild() -> void:
+	if not _rebuild_pending:
+		return
+	_rebuild_pending = false
+	if not is_inside_tree():
+		return
+	_rebuild_table_geometry()
+	_reconcile_placed_items_after_resize()
+	_sync_interactable_height()
+	table_resized.emit(grid_cols, grid_rows, grid_step, table_height)
+
+
+## Atomically resizes the table in a single debounced geometry rebuild.
+## Keeps in-bounds placed items snapped, relocates out-of-bounds items when possible,
+## and safely evicts items that no longer fit.
+func resize_table(
+	new_cols: int,
+	new_rows: int,
+	new_step: float = -1.0,
+	new_height: float = -1.0
+) -> Dictionary:
+	var target_cols := maxi(2, new_cols)
+	var target_rows := maxi(2, new_rows)
+	var target_step := grid_step if new_step <= 0.0 else clampf(new_step, 0.05, 0.50)
+	var target_height := table_height if new_height <= 0.0 else clampf(new_height, 0.30, 1.40)
+
+	var changed := (
+		target_cols != grid_cols
+		or target_rows != grid_rows
+		or not is_equal_approx(target_step, grid_step)
+		or not is_equal_approx(target_height, table_height)
+	)
+	if not changed and is_instance_valid(_visual_root):
+		return {"changed": false, "relocated": 0, "evicted": 0}
+
+	_suppress_rebuild = true
+	_rebuild_pending = false
+	grid_cols = target_cols
+	grid_rows = target_rows
+	grid_step = target_step
+	table_height = target_height
+	_suppress_rebuild = false
+
+	_rebuild_table_geometry()
+	var stats := _reconcile_placed_items_after_resize()
+	_sync_interactable_height()
+	table_resized.emit(grid_cols, grid_rows, grid_step, table_height)
+	stats["changed"] = true
+	return stats
+
+
+func get_rebuild_count() -> int:
+	return _rebuild_count
+
+
+func _sync_interactable_height() -> void:
+	anchor_offset = Vector3(0.0, table_height + 0.07, 0.0)
+	var inter := get_node_or_null("Interactable")
+	if is_instance_valid(inter):
+		inter.set("anchor_offset", anchor_offset)
+
+
+func _ensure_placed_items_node() -> Node3D:
+	if is_instance_valid(_placed_items):
+		return _placed_items
+	var existing := get_node_or_null("PlacedItems") as Node3D
+	if existing != null:
+		_placed_items = existing
+		return _placed_items
+	_placed_items = Node3D.new()
+	_placed_items.name = "PlacedItems"
+	add_child(_placed_items)
+	return _placed_items
+
+
+func _cleanup_existing_visuals() -> void:
+	if is_instance_valid(_visual_root):
+		if _visual_root.get_parent() == self:
+			remove_child(_visual_root)
+		_visual_root.queue_free()
+		_visual_root = null
+	for child in get_children():
+		if child.name == "TableVisuals" or String(child.name).begins_with("TableVisuals"):
+			remove_child(child)
+			child.queue_free()
+	_grid_overlay = null
+	_preview_root = null
+	_preview_mesh = null
+	_preview_dir_pivot = null
+	_preview_dir_stem = null
+	_preview_dir_head = null
+
+
+func _rebuild_table_geometry() -> void:
+	if _rebuild_lock:
+		return
+	_rebuild_lock = true
+	_rebuild_count += 1
+
+	_cleanup_existing_visuals()
+
+	_visual_root = Node3D.new()
+	_visual_root.name = "TableVisuals"
+	add_child(_visual_root)
+
+	var width := float(grid_cols) * grid_step
+	var depth := float(grid_rows) * grid_step
+	var top_thick := 0.055
+	var apron_h := minf(0.085, maxf(0.04, table_height - top_thick - 0.08))
+	var apron_inset := minf(0.045, minf(width, depth) * 0.12)
+	var leg_w := minf(0.068, minf(width, depth) * 0.20)
+	var apron_t := minf(0.036, maxf(0.016, leg_w - 0.014))
+	var leg_h := maxf(0.10, table_height - top_thick)
+	var foot_h := minf(0.045, leg_h * 0.40)
+	var upper_leg_h := maxf(0.04, leg_h - foot_h)
+
+	var walnut_top := _make_mat(Color(0.29, 0.19, 0.12), 0.0, 0.05, 0.52)
+	var walnut_frame := _make_mat(Color(0.22, 0.14, 0.09), 0.0, 0.04, 0.64)
+	var brass_foot := _make_mat(Color(0.68, 0.52, 0.24), 0.0, 0.72, 0.34)
+
+	# 1. Colliding tabletop slab (top face at exact y = table_height)
+	_add_box(
+		_visual_root,
+		"TableTop",
+		Vector3(width, top_thick, depth),
+		Vector3(0.0, table_height - top_thick * 0.5, 0.0),
+		walnut_top,
+		true
+	)
+
+	# 2. Four sturdy legs + brass foot ferrules (stacked cleanly with zero Z-fighting)
+	var leg_x := maxf(leg_w * 0.5 + 0.01, width * 0.5 - apron_inset - leg_w * 0.5)
+	var leg_z := maxf(leg_w * 0.5 + 0.01, depth * 0.5 - apron_inset - leg_w * 0.5)
+	var leg_corners := [
+		["NW", -leg_x, -leg_z],
+		["NE", leg_x, -leg_z],
+		["SW", -leg_x, leg_z],
+		["SE", leg_x, leg_z],
+	]
+	for corner in leg_corners:
+		var tag := str(corner[0])
+		var lx := float(corner[1])
+		var lz := float(corner[2])
+		_add_box(
+			_visual_root,
+			"Leg_%s" % tag,
+			Vector3(leg_w, upper_leg_h, leg_w),
+			Vector3(lx, foot_h + upper_leg_h * 0.5, lz),
+			walnut_frame,
+			true
+		)
+		_add_box(
+			_visual_root,
+			"Foot_%s" % tag,
+			Vector3(leg_w + 0.006, foot_h, leg_w + 0.006),
+			Vector3(lx, foot_h * 0.5, lz),
+			brass_foot,
+			true
+		)
+
+	# 3. Recessed 1900s apron frame spanning strictly between legs (zero coplanar Z-fighting)
+	var apron_y := table_height - top_thick - apron_h * 0.5
+	var span_x := (leg_x - leg_w * 0.5) * 2.0
+	var span_z := (leg_z - leg_w * 0.5) * 2.0
+	if span_x > 0.02:
+		_add_box(_visual_root, "Apron_N", Vector3(span_x, apron_h, apron_t), Vector3(0.0, apron_y, -leg_z), walnut_frame, false)
+		_add_box(_visual_root, "Apron_S", Vector3(span_x, apron_h, apron_t), Vector3(0.0, apron_y, leg_z), walnut_frame, false)
+	if span_z > 0.02:
+		_add_box(_visual_root, "Apron_W", Vector3(apron_t, apron_h, span_z), Vector3(-leg_x, apron_y, 0.0), walnut_frame, false)
+		_add_box(_visual_root, "Apron_E", Vector3(apron_t, apron_h, span_z), Vector3(leg_x, apron_y, 0.0), walnut_frame, false)
+
+	# 4. Subdivided grid line overlay (ArrayMesh PRIMITIVE_LINES)
+	_grid_overlay = _build_grid_overlay_mesh(width, depth)
+	_grid_overlay.visible = show_grid_overlay
+	_visual_root.add_child(_grid_overlay)
+
+	# 5. Dynamic snap preview (footprint pad + directional orientation arrow)
+	_build_preview_nodes()
+
+	_rebuild_lock = false
+
+
+func _build_preview_nodes() -> void:
+	_preview_mat = StandardMaterial3D.new()
+	_preview_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_preview_mat.albedo_color = Color(0.18, 0.92, 0.42, 0.44)
+	_preview_mat.no_depth_test = false
+
+	_preview_dir_mat = StandardMaterial3D.new()
+	_preview_dir_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_preview_dir_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_preview_dir_mat.albedo_color = Color(0.98, 0.96, 0.72, 0.92)
+	_preview_dir_mat.no_depth_test = false
+
+	_preview_root = Node3D.new()
+	_preview_root.name = "PlacementPreview"
+	_preview_root.visible = false
+	_visual_root.add_child(_preview_root)
+
+	_preview_mesh = MeshInstance3D.new()
+	_preview_mesh.name = "FootprintPad"
+	var pbox := BoxMesh.new()
+	pbox.size = Vector3(grid_step, 0.004, grid_step)
+	_preview_mesh.mesh = pbox
+	_preview_mesh.position = Vector3(0.0, 0.006, 0.0)
+	_preview_mesh.material_override = _preview_mat
+	_preview_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_preview_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_preview_mesh.set_meta(&"whitebox_preserve", true)
+	_preview_root.add_child(_preview_mesh)
+
+	_preview_dir_pivot = Node3D.new()
+	_preview_dir_pivot.name = "PreviewDirection"
+	_preview_dir_pivot.position = Vector3(0.0, 0.011, 0.0)
+	_preview_root.add_child(_preview_dir_pivot)
+
+	_preview_dir_stem = MeshInstance3D.new()
+	_preview_dir_stem.name = "DirStem"
+	var stem_box := BoxMesh.new()
+	stem_box.size = Vector3(0.016, 0.004, grid_step * 0.55)
+	_preview_dir_stem.mesh = stem_box
+	_preview_dir_stem.position = Vector3(0.0, 0.0, -grid_step * 0.22)
+	_preview_dir_stem.material_override = _preview_dir_mat
+	_preview_dir_stem.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_preview_dir_stem.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_preview_dir_stem.set_meta(&"whitebox_preserve", true)
+	_preview_dir_pivot.add_child(_preview_dir_stem)
+
+	_preview_dir_head = MeshInstance3D.new()
+	_preview_dir_head.name = "DirHead"
+	var head_box := BoxMesh.new()
+	head_box.size = Vector3(0.044, 0.005, 0.018)
+	_preview_dir_head.mesh = head_box
+	_preview_dir_head.position = Vector3(0.0, 0.001, -grid_step * 0.45)
+	_preview_dir_head.material_override = _preview_dir_mat
+	_preview_dir_head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_preview_dir_head.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_preview_dir_head.set_meta(&"whitebox_preserve", true)
+	_preview_dir_pivot.add_child(_preview_dir_head)
+
+
+func _build_grid_overlay_mesh(width: float, depth: float) -> MeshInstance3D:
+	var half_w := width * 0.5
+	var half_d := depth * 0.5
+	var y := table_height + 0.0025
+
+	var verts := PackedVector3Array()
+	for c in range(grid_cols + 1):
+		var x := -half_w + float(c) * grid_step
+		verts.append(Vector3(x, y, -half_d))
+		verts.append(Vector3(x, y, half_d))
+	for r in range(grid_rows + 1):
+		var z := -half_d + float(r) * grid_step
+		verts.append(Vector3(-half_w, y, z))
+		verts.append(Vector3(half_w, y, z))
+
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+
+	var line_mat := StandardMaterial3D.new()
+	line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	line_mat.albedo_color = Color(0.96, 0.88, 0.68, 0.58)
+
+	var mi := MeshInstance3D.new()
+	mi.name = "GridOverlay"
+	mi.mesh = mesh
+	mi.material_override = line_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.set_meta(&"whitebox_preserve", true)
+	return mi
+
+
+func _reconcile_placed_items_after_resize() -> Dictionary:
+	var relocated := 0
+	var evicted := 0
+	_occupied_cells.clear()
+
+	var in_bounds: Array = []
+	var out_of_bounds: Array = []
+	var stale: Array = []
+
+	for obj in _object_records.keys():
+		if not is_instance_valid(obj):
+			stale.append(obj)
+			continue
+		var rec: Dictionary = _object_records[obj]
+		var cell: Vector2i = rec["cell"]
+		var fp: Vector2i = rec["footprint"]
+		if cell.x >= 0 and cell.y >= 0 and cell.x + fp.x <= grid_cols and cell.y + fp.y <= grid_rows:
+			in_bounds.append(obj)
+		else:
+			out_of_bounds.append(obj)
+
+	for s in stale:
+		_object_records.erase(s)
+
+	# 1. Re-register all in-bounds items and update their local positions for new step/size/height
+	for obj in in_bounds:
+		var node := obj as Node3D
+		var rec: Dictionary = _object_records[obj]
+		var cell: Vector2i = rec["cell"]
+		var fp: Vector2i = rec["footprint"]
+		node.position = cell_to_local_center(cell, fp)
+		_mark_object_occupancy(node, cell, fp)
+
+	# 2. Relocate out-of-bounds items to nearest valid free cell, or safely evict if no fit
+	for obj in out_of_bounds:
+		var node := obj as Node3D
+		var rec: Dictionary = _object_records[obj]
+		var old_cell: Vector2i = rec["cell"]
+		var fp: Vector2i = rec["footprint"]
+		var new_cell := _find_nearest_free_cell(old_cell, fp)
+		if new_cell.x >= 0:
+			rec["cell"] = new_cell
+			_object_records[obj] = rec
+			node.position = cell_to_local_center(new_cell, fp)
+			_mark_object_occupancy(node, new_cell, fp)
+			relocated += 1
+		else:
+			var evicted_item: Dictionary = (rec.get("item_data", {}) as Dictionary).duplicate(true)
+			if not evicted_item.is_empty():
+				node.set_meta(&"grid_table_item_data", evicted_item)
+			_object_records.erase(obj)
+			if is_instance_valid(_placed_items) and node.get_parent() == _placed_items:
+				_placed_items.remove_child(node)
+			object_evicted.emit(node, "out_of_bounds_after_resize")
+			object_removed.emit(node)
+			node.queue_free()
+			evicted += 1
+
+	return {"relocated": relocated, "evicted": evicted}
+
+
+func find_first_free_cell(footprint: Vector2i) -> Vector2i:
+	if footprint.x < 1 or footprint.y < 1 or footprint.x > grid_cols or footprint.y > grid_rows:
+		return Vector2i(-1, -1)
+	for r in range(grid_rows - footprint.y + 1):
+		for c in range(grid_cols - footprint.x + 1):
+			var cand := Vector2i(c, r)
+			if can_place(cand, footprint):
+				return cand
+	return Vector2i(-1, -1)
+
+
+func find_nearest_free_cell(preferred: Vector2i, fp: Vector2i) -> Vector2i:
+	return _find_nearest_free_cell(preferred, fp)
+
+
+func _find_nearest_free_cell(preferred: Vector2i, fp: Vector2i) -> Vector2i:
+	if fp.x > grid_cols or fp.y > grid_rows:
+		return Vector2i(-1, -1)
+	var max_col := grid_cols - fp.x
+	var max_row := grid_rows - fp.y
+	var clamped := Vector2i(clampi(preferred.x, 0, max_col), clampi(preferred.y, 0, max_row))
+	if can_place(clamped, fp):
+		return clamped
+	var best_cell := Vector2i(-1, -1)
+	var best_dist_sq := INF
+	for c in range(max_col + 1):
+		for r in range(max_row + 1):
+			var cand := Vector2i(c, r)
+			if can_place(cand, fp):
+				var d := Vector2(cand - clamped).length_squared()
+				if d < best_dist_sq:
+					best_dist_sq = d
+					best_cell = cand
+	return best_cell
+
+
+# ── Snap-Grid Placement API ──
+
+func get_table_size() -> Vector2:
+	return Vector2(float(grid_cols) * grid_step, float(grid_rows) * grid_step)
+
+
+func get_tabletop_world_corners() -> PackedVector3Array:
+	var half_w := float(grid_cols) * grid_step * 0.5
+	var half_d := float(grid_rows) * grid_step * 0.5
+	var y := table_height
+	return PackedVector3Array([
+		to_global(Vector3(-half_w, y, -half_d)),
+		to_global(Vector3(half_w, y, -half_d)),
+		to_global(Vector3(-half_w, y, half_d)),
+		to_global(Vector3(half_w, y, half_d)),
+	])
+
+
+func get_rotated_footprint(base_fp: Vector2i, rot_steps: int) -> Vector2i:
+	var steps := posmod(rot_steps, 4)
+	if (steps % 2) == 1:
+		return Vector2i(base_fp.y, base_fp.x)
+	return base_fp
+
+
+## Computes grid footprint for arbitrary 45° / 90° angles.
+## Square items (e.g. 2x2 DeskLamp with circular base) keep their exact stable footprint at 45°.
+## Non-square rectangular items at 45° diagonal expand to their bounding square to prevent overlap.
+func get_rotated_footprint_for_angle(base_fp: Vector2i, angle_deg: float) -> Vector2i:
+	var norm_deg := fposmod(angle_deg, 360.0)
+	var step45 := posmod(roundi(norm_deg / 45.0), 8)
+	if (step45 % 2) == 0:
+		return get_rotated_footprint(base_fp, step45 / 2)
+	if base_fp.x == base_fp.y:
+		return base_fp
+	var diag := maxi(maxi(base_fp.x, base_fp.y), ceili((float(base_fp.x) + float(base_fp.y)) * 0.70710678))
+	return Vector2i(diag, diag)
+
+
+func world_to_cell(world_pos: Vector3, footprint: Vector2i) -> Vector2i:
+	var local_pos := to_local(world_pos)
+	var width := float(grid_cols) * grid_step
+	var depth := float(grid_rows) * grid_step
+	var fp_x := maxi(1, footprint.x)
+	var fp_y := maxi(1, footprint.y)
+	var fx := (local_pos.x + width * 0.5) / grid_step - float(fp_x) * 0.5
+	var fz := (local_pos.z + depth * 0.5) / grid_step - float(fp_y) * 0.5
+	var max_col := maxi(0, grid_cols - fp_x)
+	var max_row := maxi(0, grid_rows - fp_y)
+	return Vector2i(clampi(roundi(fx), 0, max_col), clampi(roundi(fz), 0, max_row))
+
+
+func world_to_raw_cell(world_pos: Vector3) -> Vector2i:
+	var local_pos := to_local(world_pos)
+	var width := float(grid_cols) * grid_step
+	var depth := float(grid_rows) * grid_step
+	var col := floori((local_pos.x + width * 0.5) / grid_step)
+	var row := floori((local_pos.z + depth * 0.5) / grid_step)
+	return Vector2i(col, row)
+
+
+func is_world_point_over_table(world_pos: Vector3, margin: float = 0.0) -> bool:
+	var local_pos := to_local(world_pos)
+	var half_w := float(grid_cols) * grid_step * 0.5 + margin
+	var half_d := float(grid_rows) * grid_step * 0.5 + margin
+	return absf(local_pos.x) <= half_w and absf(local_pos.z) <= half_d
+
+
+func cell_to_local_center(cell: Vector2i, footprint: Vector2i) -> Vector3:
+	var width := float(grid_cols) * grid_step
+	var depth := float(grid_rows) * grid_step
+	var lx := -width * 0.5 + (float(cell.x) + float(footprint.x) * 0.5) * grid_step
+	var lz := -depth * 0.5 + (float(cell.y) + float(footprint.y) * 0.5) * grid_step
+	return Vector3(lx, table_height, lz)
+
+
+func cell_to_world_center(cell: Vector2i, footprint: Vector2i) -> Vector3:
+	return to_global(cell_to_local_center(cell, footprint))
+
+
+func can_place(cell: Vector2i, footprint: Vector2i, ignore_obj: Node3D = null) -> bool:
+	if footprint.x < 1 or footprint.y < 1:
+		return false
+	if cell.x < 0 or cell.y < 0:
+		return false
+	if cell.x + footprint.x > grid_cols or cell.y + footprint.y > grid_rows:
+		return false
+	for dx in range(footprint.x):
+		for dy in range(footprint.y):
+			var c := Vector2i(cell.x + dx, cell.y + dy)
+			if _occupied_cells.has(c):
+				var occ: Variant = _occupied_cells[c]
+				if is_instance_valid(occ) and occ != ignore_obj:
+					return false
+	return true
+
+
+func place_object(obj: Node3D, cell: Vector2i, footprint: Vector2i, rot_steps: int = 0) -> bool:
+	var norm_steps := posmod(rot_steps, 4)
+	return place_object_with_angle(obj, cell, footprint, float(norm_steps) * 90.0)
+
+
+func place_object_with_angle(obj: Node3D, cell: Vector2i, footprint: Vector2i, angle_deg: float = 0.0) -> bool:
+	return place_item_with_angle(obj, {}, cell, footprint, angle_deg, footprint)
+
+
+func place_item_with_angle(
+	obj: Node3D,
+	item_data: Dictionary,
+	cell: Vector2i,
+	footprint: Vector2i,
+	angle_deg: float = 0.0,
+	base_footprint: Vector2i = Vector2i.ZERO
+) -> bool:
+	if not is_instance_valid(obj):
+		return false
+	if not can_place(cell, footprint, obj):
+		return false
+
+	if _object_records.has(obj):
+		_clear_object_occupancy(obj)
+
+	var container := _ensure_placed_items_node()
+	if obj.get_parent() != container:
+		if obj.get_parent() != null:
+			obj.get_parent().remove_child(obj)
+		container.add_child(obj)
+
+	var norm_deg := fposmod(angle_deg, 360.0)
+	if is_equal_approx(norm_deg, 360.0):
+		norm_deg = 0.0
+	obj.position = cell_to_local_center(cell, footprint)
+	obj.rotation = Vector3(0.0, -deg_to_rad(norm_deg), 0.0)
+
+	var stored_item := item_data.duplicate(true)
+	if not stored_item.is_empty():
+		obj.set_meta(&"grid_table_item_data", stored_item)
+	var eff_base := base_footprint if (base_footprint.x > 0 and base_footprint.y > 0) else footprint
+
+	_mark_object_occupancy(obj, cell, footprint)
+	_object_records[obj] = {
+		"cell": cell,
+		"footprint": footprint,
+		"base_footprint": eff_base,
+		"rot_steps": posmod(roundi(norm_deg / 90.0), 4),
+		"rotation_deg": norm_deg,
+		"item_data": stored_item,
+	}
+	object_placed.emit(obj, cell, footprint)
+	return true
+
+
+func get_object_item_data(obj: Node3D) -> Dictionary:
+	if obj == null:
+		return {}
+	if _object_records.has(obj):
+		var rec: Dictionary = _object_records[obj]
+		var d: Variant = rec.get("item_data", {})
+		if d is Dictionary and not (d as Dictionary).is_empty():
+			return (d as Dictionary).duplicate(true)
+	if is_instance_valid(obj) and obj.has_meta(&"grid_table_item_data"):
+		var m: Variant = obj.get_meta(&"grid_table_item_data")
+		if m is Dictionary:
+			return (m as Dictionary).duplicate(true)
+	return {}
+
+
+func get_object_record(obj: Node3D) -> Dictionary:
+	if obj == null or not _object_records.has(obj):
+		return {}
+	return (_object_records[obj] as Dictionary).duplicate(true)
+
+
+func get_placed_objects() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for obj in _object_records.keys():
+		if is_instance_valid(obj) and obj is Node3D:
+			out.append(obj as Node3D)
+	return out
+
+
+func get_object_rotation_deg(obj: Node3D) -> float:
+	if obj == null or not _object_records.has(obj):
+		return 0.0
+	return float(_object_records[obj].get("rotation_deg", 0.0))
+
+
+func remove_object(obj: Node3D, free_node: bool = false) -> bool:
+	if obj == null or not _object_records.has(obj):
+		return false
+	_clear_object_occupancy(obj)
+	_object_records.erase(obj)
+	if is_instance_valid(obj):
+		if is_instance_valid(_placed_items) and obj.get_parent() == _placed_items:
+			_placed_items.remove_child(obj)
+		if free_node:
+			obj.queue_free()
+		object_removed.emit(obj)
+	return true
+
+
+func get_object_at_cell(cell: Vector2i) -> Node3D:
+	if not _occupied_cells.has(cell):
+		return null
+	var occ: Variant = _occupied_cells[cell]
+	if is_instance_valid(occ) and occ is Node3D:
+		return occ as Node3D
+	_occupied_cells.erase(cell)
+	return null
+
+
+func get_placed_count() -> int:
+	var count := 0
+	var stale: Array = []
+	for obj in _object_records.keys():
+		if is_instance_valid(obj):
+			count += 1
+		else:
+			stale.append(obj)
+	for s in stale:
+		_object_records.erase(s)
+	return count
+
+
+func update_preview(cell: Vector2i, footprint: Vector2i, valid: bool, angle_deg: float = 0.0) -> void:
+	if not is_instance_valid(_preview_root) or not is_instance_valid(_preview_mesh) or _preview_mat == null:
+		return
+	var pad_w := maxf(0.02, float(footprint.x) * grid_step - 0.008)
+	var pad_d := maxf(0.02, float(footprint.y) * grid_step - 0.008)
+	var pbox := _preview_mesh.mesh as BoxMesh
+	if pbox != null:
+		pbox.size = Vector3(pad_w, 0.004, pad_d)
+
+	var norm_deg := fposmod(angle_deg, 360.0)
+	if is_equal_approx(norm_deg, 360.0):
+		norm_deg = 0.0
+	_preview_angle_deg = norm_deg
+
+	var center := cell_to_local_center(cell, footprint)
+	_preview_root.position = Vector3(center.x, table_height, center.z)
+	_preview_mat.albedo_color = Color(0.18, 0.92, 0.42, 0.48) if valid else Color(0.95, 0.22, 0.22, 0.52)
+
+	if is_instance_valid(_preview_dir_pivot):
+		_preview_dir_pivot.rotation = Vector3(0.0, -deg_to_rad(norm_deg), 0.0)
+		var min_span := minf(pad_w, pad_d)
+		var stem_len := clampf(min_span * 0.46, 0.03, 0.14)
+		var stem_w := clampf(min_span * 0.12, 0.010, 0.024)
+		if is_instance_valid(_preview_dir_stem) and _preview_dir_stem.mesh is BoxMesh:
+			(_preview_dir_stem.mesh as BoxMesh).size = Vector3(stem_w, 0.004, stem_len)
+			_preview_dir_stem.position = Vector3(0.0, 0.0, -stem_len * 0.5)
+		if is_instance_valid(_preview_dir_head) and _preview_dir_head.mesh is BoxMesh:
+			(_preview_dir_head.mesh as BoxMesh).size = Vector3(clampf(min_span * 0.34, 0.026, 0.068), 0.005, clampf(stem_w * 1.15, 0.012, 0.026))
+			_preview_dir_head.position = Vector3(0.0, 0.001, -stem_len)
+	if _preview_dir_mat != null:
+		_preview_dir_mat.albedo_color = Color(0.98, 0.96, 0.72, 0.94) if valid else Color(1.0, 0.72, 0.72, 0.90)
+
+	_preview_root.visible = true
+
+
+func get_preview_rotation_deg() -> float:
+	return _preview_angle_deg
+
+
+func get_preview_direction_node() -> Node3D:
+	return _preview_dir_pivot
+
+
+func hide_preview() -> void:
+	if is_instance_valid(_preview_root):
+		_preview_root.visible = false
+
+
+func _mark_object_occupancy(obj: Node3D, cell: Vector2i, fp: Vector2i) -> void:
+	for dx in range(fp.x):
+		for dy in range(fp.y):
+			_occupied_cells[Vector2i(cell.x + dx, cell.y + dy)] = obj
+
+
+func _clear_object_occupancy(obj: Node3D) -> void:
+	var rec: Dictionary = _object_records.get(obj, {})
+	if rec.is_empty():
+		return
+	var cell: Vector2i = rec["cell"]
+	var fp: Vector2i = rec["footprint"]
+	for dx in range(fp.x):
+		for dy in range(fp.y):
+			var c := Vector2i(cell.x + dx, cell.y + dy)
+			if _occupied_cells.get(c, null) == obj:
+				_occupied_cells.erase(c)

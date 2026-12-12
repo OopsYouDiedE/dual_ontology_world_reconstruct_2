@@ -23,6 +23,7 @@ const _SlotView := preload("res://framework/inventory/InventorySlotView.gd")
 const _RadialHud := preload("res://framework/inventory/InventoryRadialHud.gd")
 
 signal menu_toggled(is_open: bool)
+signal item_read_requested(container_id: StringName, uid: String, item: Dictionary)
 
 const MODAL_ID := &"inventory_hud"
 const NORMAL_HUD_ALPHA := 0.50
@@ -78,6 +79,9 @@ var _notice_label: Label = null
 
 var _notice_tween: Tween = null
 var _sfx_player: AudioStreamPlayer = null
+var _sfx_streams: Dictionary = {}
+var _hovered_container: _Container = null
+var _hovered_uid: String = ""
 
 
 func _init() -> void:
@@ -151,6 +155,10 @@ func get_radial_hud() -> _RadialHud:
 	return _radial_hud
 
 
+func _key_code(ke: InputEventKey) -> int:
+	return ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or not enable_hotkeys or _inventory == null or not is_instance_valid(_inventory):
 		return
@@ -160,7 +168,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var want_rotate := false
 		if event is InputEventKey:
 			var ke := event as InputEventKey
-			if ke.pressed and not ke.echo and ke.physical_keycode == KEY_R:
+			if ke.pressed and not ke.echo and _key_code(ke) == KEY_R:
 				want_rotate = true
 		elif event is InputEventMouseButton:
 			var mb := event as InputEventMouseButton
@@ -175,25 +183,73 @@ func _unhandled_input(event: InputEvent) -> void:
 					var pnode: Variant = d.get("preview_node", null)
 					if pnode != null and is_instance_valid(pnode) and pnode.has_method("sync_rotation"):
 						pnode.call("sync_rotation", bool(d["rotated"]), UNIFIED_CELL_PX, CELL_GAP_PX)
+					for gv in [_pocket_grid_view, _bag_grid_view, _world_grid_view]:
+						if gv != null and is_instance_valid(gv) and gv.has_method("refresh_drag_preview"):
+							gv.call("refresh_drag_preview", d)
 					_play_ui_sfx(&"click")
 					get_viewport().set_input_as_handled()
 			return
 
 	var guard := _modal_guard()
-	if not _menu_open and guard != null and bool(guard.call("has_modal")):
-		return
+	if guard != null and bool(guard.call("has_modal")):
+		if _menu_open:
+			if guard.has_method("is_top_modal") and not bool(guard.call("is_top_modal", MODAL_ID)):
+				return
+		else:
+			if not _inventory.has_quick_place_handler():
+				return
 
 	if event is InputEventKey:
 		var ke := event as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
-		match ke.physical_keycode:
-			KEY_I:
+		match _key_code(ke):
+			KEY_I, KEY_TAB, KEY_B:
 				toggle_menu()
 				get_viewport().set_input_as_handled()
+			KEY_P:
+				if _menu_open and _hovered_container != null and not _hovered_uid.is_empty():
+					_inventory.toggle_pin(_hovered_container, _hovered_uid)
+					_play_ui_sfx(&"click")
+					get_viewport().set_input_as_handled()
+			KEY_L:
+				if _menu_open and _hovered_container != null and not _hovered_uid.is_empty():
+					_inventory.toggle_lock(_hovered_container, _hovered_uid)
+					_play_ui_sfx(&"click")
+					get_viewport().set_input_as_handled()
 			KEY_F:
 				if _inventory.swap_hands():
 					_play_ui_sfx(&"snap")
+					get_viewport().set_input_as_handled()
+			KEY_H:
+				var rh := _inventory.get_storage_container(_SlotInventory.SLOT_RIGHT_HAND)
+				var p := rh.get_placement_in_slot(0) if rh != null else {}
+				if not p.is_empty():
+					var item: Dictionary = p["item"]
+					if _ItemData.is_two_handed(item):
+						_play_ui_sfx(&"invalid")
+						_show_notice("双手物品无法收入背包", UiTheme.WARN)
+					else:
+						var stowed_uid := _inventory.stow_hand_item(_SlotInventory.SLOT_RIGHT_HAND)
+						if not stowed_uid.is_empty():
+							_flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
+							_play_ui_sfx(&"snap")
+						else:
+							_play_ui_sfx(&"invalid")
+					get_viewport().set_input_as_handled()
+			KEY_Q:
+				if _inventory.has_quick_place_handler():
+					if _inventory.try_quick_place_hand():
+						_flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
+						_play_ui_sfx(&"snap")
+					else:
+						_play_ui_sfx(&"invalid")
+					get_viewport().set_input_as_handled()
+				elif not _menu_open:
+					var dropped := _inventory.drop_hand_item(_SlotInventory.SLOT_RIGHT_HAND, true)
+					if not dropped.is_empty():
+						_play_ui_sfx(&"snap")
+						get_viewport().set_input_as_handled()
 			KEY_1:
 				_trigger_strap_hotkey(0)
 			KEY_2:
@@ -229,6 +285,8 @@ func bind_inventory(inv: _SlotInventory) -> void:
 			_inventory.container_equipped.disconnect(_on_container_equipped)
 		if _inventory.inventory_full.is_connected(_on_inventory_full):
 			_inventory.inventory_full.disconnect(_on_inventory_full)
+		if _inventory.hands_busy.is_connected(_on_hands_busy):
+			_inventory.hands_busy.disconnect(_on_hands_busy)
 		if _inventory.world_container_opened.is_connected(_on_world_container_opened):
 			_inventory.world_container_opened.disconnect(_on_world_container_opened)
 		if _inventory.world_container_closed.is_connected(_on_world_container_closed):
@@ -240,6 +298,7 @@ func bind_inventory(inv: _SlotInventory) -> void:
 		_inventory.item_added.connect(_on_item_added)
 		_inventory.container_equipped.connect(_on_container_equipped)
 		_inventory.inventory_full.connect(_on_inventory_full)
+		_inventory.hands_busy.connect(_on_hands_busy)
 		_inventory.world_container_opened.connect(_on_world_container_opened)
 		_inventory.world_container_closed.connect(_on_world_container_closed)
 
@@ -263,7 +322,9 @@ func _ensure_ui() -> void:
 	_sfx_player.name = "InventoryUiSfx"
 	_sfx_player.process_mode = Node.PROCESS_MODE_ALWAYS
 	_sfx_player.max_polyphony = 4
+	_sfx_player.volume_db = -14.0
 	add_child(_sfx_player)
+	_build_ui_sfx_streams()
 
 	_root = Control.new()
 	_root.name = "InventoryHudRoot"
@@ -313,9 +374,9 @@ func _ensure_ui() -> void:
 	top_action_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_vbox.add_child(top_action_bar)
 
-	_close_btn = _make_small_button("按 [ESC] 或 [I] 关闭")
+	_close_btn = _make_small_button("按 [ESC] / [I] / [Tab] 关闭")
 	_close_btn.name = "CloseInventoryButton"
-	_close_btn.custom_minimum_size = Vector2(138.0, 26.0)
+	_close_btn.custom_minimum_size = Vector2(168.0, 26.0)
 	_close_btn.add_theme_font_size_override("font_size", 11)
 	_close_btn.add_theme_color_override("font_color", Color("F2F4F8"))
 	_close_btn.pressed.connect(func() -> void: set_menu_open(false))
@@ -324,9 +385,11 @@ func _ensure_ui() -> void:
 	_notice_label = Label.new()
 	_notice_label.name = "StatusNotice"
 	_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_notice_label.z_index = 50
 	_notice_label.visible = false
 	UiTheme.style_label(_notice_label, _font, 12, UiTheme.WARN, 2)
-	_menu_vbox.add_child(_notice_label)
+	_root.add_child(_notice_label)
 
 	_columns_hbox = HBoxContainer.new()
 	_columns_hbox.name = "TwoColumnWorkspace"
@@ -364,6 +427,8 @@ func _ensure_ui() -> void:
 	_right_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_right_hand_view.slot_hovered.connect(_on_item_hovered)
 	_right_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
+	_right_hand_view.slot_right_clicked.connect(_on_slot_quick_action)
+	_right_hand_view.slot_double_clicked.connect(_on_slot_quick_action)
 	_right_hand_view.interaction_feedback.connect(_play_ui_sfx)
 	_hands_row.add_child(_right_hand_view)
 
@@ -372,6 +437,8 @@ func _ensure_ui() -> void:
 	_left_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_left_hand_view.slot_hovered.connect(_on_item_hovered)
 	_left_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
+	_left_hand_view.slot_right_clicked.connect(_on_slot_quick_action)
+	_left_hand_view.slot_double_clicked.connect(_on_slot_quick_action)
 	_left_hand_view.interaction_feedback.connect(_play_ui_sfx)
 	_hands_row.add_child(_left_hand_view)
 
@@ -385,6 +452,8 @@ func _ensure_ui() -> void:
 	_pocket_grid_view = _GridView.new()
 	_pocket_grid_view.name = "PocketGridView"
 	_pocket_grid_view.item_hovered.connect(_on_item_hovered)
+	_pocket_grid_view.item_clicked.connect(_on_grid_item_clicked)
+	_pocket_grid_view.item_double_clicked.connect(_on_grid_item_double_clicked)
 	_pocket_grid_view.interaction_feedback.connect(_play_ui_sfx)
 	_pocket_section.add_child(_pocket_grid_view)
 
@@ -434,6 +503,8 @@ func _ensure_ui() -> void:
 	_bag_grid_view = _GridView.new()
 	_bag_grid_view.name = "BagGridView"
 	_bag_grid_view.item_hovered.connect(_on_item_hovered)
+	_bag_grid_view.item_clicked.connect(_on_grid_item_clicked)
+	_bag_grid_view.item_double_clicked.connect(_on_grid_item_double_clicked)
 	_bag_grid_view.interaction_feedback.connect(_play_ui_sfx)
 	_bag_section.add_child(_bag_grid_view)
 
@@ -470,20 +541,23 @@ func _ensure_ui() -> void:
 	_world_grid_view = _GridView.new()
 	_world_grid_view.name = "WorldGridView"
 	_world_grid_view.item_hovered.connect(_on_item_hovered)
+	_world_grid_view.item_clicked.connect(_on_grid_item_clicked)
+	_world_grid_view.item_double_clicked.connect(_on_grid_item_double_clicked)
 	_world_grid_view.interaction_feedback.connect(_play_ui_sfx)
 	world_vbox.add_child(_world_grid_view)
 
-	# 3. Hover-Only Item Readout Pill (hidden when idle; zero static shortcut wall)
+	# 3. Floating Hover-Only Item Readout Pill (mounted on _root, NEVER inside _menu_vbox so it never shifts/re-centers the menu)
 	_hover_bar = PanelContainer.new()
 	_hover_bar.name = "HoverReadoutBar"
 	_hover_bar.visible = false
 	_hover_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hover_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_hover_bar.z_index = 50
 	_hover_bar.add_theme_stylebox_override("panel", _make_pill_style())
-	_menu_vbox.add_child(_hover_bar)
+	_root.add_child(_hover_bar)
 
 	_hover_label = Label.new()
 	_hover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hover_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiTheme.style_label(_hover_label, _font, 12, UiTheme.TEXT_MAIN, 1)
 	_hover_bar.add_child(_hover_label)
 
@@ -506,6 +580,82 @@ func _apply_menu_visibility() -> void:
 		_menu_center.visible = show_full_menu
 	if _world_panel != null:
 		_world_panel.visible = has_world
+	if not show_full_menu:
+		if _hover_bar != null:
+			_hover_bar.visible = false
+		_hovered_container = null
+		_hovered_uid = ""
+	else:
+		call_deferred(&"_position_floating_overlays")
+
+
+func _is_item_readable(item: Dictionary) -> bool:
+	return str(item.get("category", "")) == "newspaper" \
+		or not str(item.get("newspaper_id", "")).is_empty() \
+		or bool(item.get("readable", false))
+
+
+func _on_grid_item_clicked(container: _Container, placement: Dictionary, button: int) -> void:
+	if button != MOUSE_BUTTON_RIGHT or placement.is_empty():
+		return
+	_handle_item_quick_action(container, str(placement.get("uid", "")))
+
+
+func _on_grid_item_double_clicked(container: _Container, placement: Dictionary) -> void:
+	if placement.is_empty():
+		return
+	_handle_item_quick_action(container, str(placement.get("uid", "")))
+
+
+func _on_slot_quick_action(slot_id: StringName, slot_index: int) -> void:
+	if _inventory == null or not is_instance_valid(_inventory):
+		return
+	var container_id := _SlotInventory.CONTAINER_STRAP if String(slot_id).begins_with("strap_") else slot_id
+	var c := _inventory.get_storage_container(container_id)
+	if c == null:
+		return
+	var p := c.get_placement_in_slot(maxi(0, slot_index))
+	if p.is_empty():
+		return
+	_handle_item_quick_action(c, str(p.get("uid", "")))
+
+
+func _handle_item_quick_action(container: _Container, uid: String) -> void:
+	if _inventory == null or not is_instance_valid(_inventory) or container == null or uid.is_empty():
+		return
+	var p := container.get_placement(uid)
+	if p.is_empty():
+		return
+	var item: Dictionary = p["item"]
+	if _is_item_readable(item):
+		item_read_requested.emit(container.container_id, uid, item.duplicate(true))
+		_play_ui_sfx(&"click")
+		return
+	# When a focused furniture/table/drawer quick-place handler is active, let it own RMB placement
+	if _inventory.has_quick_place_handler():
+		return
+	var cid := container.container_id
+	if cid == _SlotInventory.SLOT_RIGHT_HAND or cid == _SlotInventory.SLOT_LEFT_HAND:
+		if _ItemData.is_two_handed(item):
+			_play_ui_sfx(&"invalid")
+			_show_notice("双手物品无法收入背包", UiTheme.WARN)
+			return
+		var stowed := _inventory.stow_hand_item(cid)
+		if not stowed.is_empty():
+			_flash_slot(cid)
+			_play_ui_sfx(&"snap")
+		else:
+			_play_ui_sfx(&"invalid")
+		return
+	if _inventory.get_active_world_container() != null:
+		var moved := _inventory.quick_transfer(container, uid)
+		_play_ui_sfx(&"snap" if not moved.is_empty() else &"invalid")
+		return
+	var equipped := _inventory.quick_equip_hand(container, uid)
+	if not equipped.is_empty():
+		_play_ui_sfx(&"snap")
+	else:
+		_play_ui_sfx(&"invalid")
 
 
 func _on_radial_slot_clicked(slot_id: StringName, slot_index: int) -> void:
@@ -582,6 +732,8 @@ func _refresh_view() -> void:
 			var sv := _SlotView.new()
 			sv.slot_hovered.connect(_on_item_hovered)
 			sv.slot_clicked.connect(_on_radial_slot_clicked)
+			sv.slot_right_clicked.connect(_on_slot_quick_action)
+			sv.slot_double_clicked.connect(_on_slot_quick_action)
 			sv.interaction_feedback.connect(_play_ui_sfx)
 			_strap_row.add_child(sv)
 			_strap_views.append(sv)
@@ -607,12 +759,16 @@ func _refresh_view() -> void:
 		_world_grid_view.setup(_inventory, world_c, _font, UNIFIED_CELL_PX, CELL_GAP_PX)
 
 
-func _on_item_hovered(_container: _Container, placement: Dictionary) -> void:
+func _on_item_hovered(container: _Container, placement: Dictionary) -> void:
 	if _hover_bar == null or _hover_label == null:
 		return
 	if placement.is_empty():
+		_hovered_container = null
+		_hovered_uid = ""
 		_hover_bar.visible = false
 		return
+	_hovered_container = container
+	_hovered_uid = str(placement.get("uid", ""))
 	var item: Dictionary = placement["item"]
 	var nm := _ItemData.get_display_name(item)
 	var tags: PackedStringArray = PackedStringArray()
@@ -625,8 +781,62 @@ func _on_item_hovered(_container: _Container, placement: Dictionary) -> void:
 	var tag_str := (" · " + "/".join(tags)) if not tags.is_empty() else ""
 	var desc := str(item.get("description", "")).strip_edges()
 	var desc_str := (" — " + desc) if not desc.is_empty() else ""
-	_hover_label.text = "%s%s%s" % [nm, tag_str, desc_str]
+	var action_hint := ""
+	if _is_item_readable(item):
+		action_hint = " · [右键]阅读"
+	elif _inventory != null and _inventory.has_quick_place_handler():
+		action_hint = " · [右键]快放"
+	elif container != null and (container.container_id == _SlotInventory.SLOT_RIGHT_HAND or container.container_id == _SlotInventory.SLOT_LEFT_HAND):
+		action_hint = "" if _ItemData.is_two_handed(item) else " · [右键]收起"
+	elif _inventory != null and _inventory.get_active_world_container() != null:
+		action_hint = " · [右键]快移"
+	else:
+		action_hint = " · [右键]手持"
+	_hover_label.text = "%s%s%s%s" % [nm, tag_str, desc_str, action_hint]
 	_hover_bar.visible = true
+	_position_floating_overlays()
+	call_deferred(&"_position_floating_overlays")
+
+
+func _position_floating_overlays() -> void:
+	if _root == null or _columns_hbox == null or not is_inside_tree():
+		return
+	var vp_size := get_viewport().get_visible_rect().size
+	if vp_size.x <= 1.0 or vp_size.y <= 1.0:
+		return
+	var cols_rect := _columns_hbox.get_global_rect()
+	var anchor_cx := cols_rect.position.x + cols_rect.size.x * 0.5
+	if cols_rect.size.x <= 1.0 or not _menu_open:
+		anchor_cx = vp_size.x * 0.5
+
+	if _hover_bar != null and _hover_bar.visible:
+		_hover_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+		_hover_label.custom_minimum_size.x = 0.0
+		_hover_bar.reset_size()
+		var bar_sz := _hover_bar.get_combined_minimum_size()
+		var max_w := minf(maxf(160.0, vp_size.x - 24.0), 540.0)
+		if bar_sz.x > max_w:
+			_hover_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			_hover_label.custom_minimum_size.x = max_w - 24.0
+			_hover_bar.reset_size()
+			bar_sz = _hover_bar.get_combined_minimum_size()
+		_hover_bar.size = bar_sz
+		var hx := clampf(anchor_cx - bar_sz.x * 0.5, 12.0, maxf(12.0, vp_size.x - bar_sz.x - 12.0))
+		var hy := clampf(cols_rect.end.y + 10.0, 12.0, maxf(12.0, vp_size.y - bar_sz.y - 12.0))
+		_hover_bar.position = Vector2(hx, hy)
+
+	if _notice_label != null and _notice_label.visible:
+		_notice_label.reset_size()
+		var nsz := _notice_label.get_combined_minimum_size()
+		_notice_label.size = nsz
+		var nx := clampf(anchor_cx - nsz.x * 0.5, 12.0, maxf(12.0, vp_size.x - nsz.x - 12.0))
+		var ny: float
+		if _menu_open:
+			var top_y := _menu_vbox.get_global_rect().position.y if _menu_vbox != null else cols_rect.position.y
+			ny = clampf(top_y - nsz.y - 8.0, 12.0, maxf(12.0, vp_size.y - nsz.y - 12.0))
+		else:
+			ny = clampf(vp_size.y - 138.0 - nsz.y, 12.0, maxf(12.0, vp_size.y - nsz.y - 12.0))
+		_notice_label.position = Vector2(nx, ny)
 
 
 func _make_small_button(label_text: String) -> Button:
@@ -639,16 +849,52 @@ func _make_small_button(label_text: String) -> Button:
 	return btn
 
 
+func _make_tone_wav(freq_hz: float, duration_sec: float, end_freq_hz: float = -1.0) -> AudioStreamWAV:
+	var sr := 22050
+	var n := maxi(64, int(sr * duration_sec))
+	var pcm := PackedByteArray()
+	pcm.resize(n * 2)
+	var f1 := freq_hz if end_freq_hz <= 0.0 else end_freq_hz
+	var phase := 0.0
+	for i in range(n):
+		var t := float(i) / float(n)
+		var f := lerpf(freq_hz, f1, t)
+		phase += TAU * f / float(sr)
+		var env := pow(1.0 - t, 1.8) * minf(1.0, t * 18.0)
+		var sample := clampi(int(sin(phase) * env * 14000.0), -32767, 32767)
+		pcm[i * 2] = sample & 0xFF
+		pcm[i * 2 + 1] = (sample >> 8) & 0xFF
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = false
+	wav.data = pcm
+	return wav
+
+
+func _build_ui_sfx_streams() -> void:
+	_sfx_streams = {
+		&"click": _make_tone_wav(520.0, 0.028, 620.0),
+		&"pickup": _make_tone_wav(380.0, 0.042, 540.0),
+		&"snap": _make_tone_wav(460.0, 0.045, 340.0),
+		&"invalid": _make_tone_wav(210.0, 0.075, 140.0),
+	}
+
+
 func _play_ui_sfx(kind: StringName) -> void:
-	if _sfx_player == null or _sfx_player.stream == null:
+	if _sfx_player == null:
 		return
+	var st: AudioStream = _sfx_streams.get(kind, _sfx_streams.get(&"click", null)) as AudioStream
+	if st == null:
+		return
+	_sfx_player.stream = st
 	match kind:
 		&"pickup":
 			_sfx_player.pitch_scale = randf_range(1.02, 1.08)
 		&"snap":
 			_sfx_player.pitch_scale = randf_range(0.95, 1.04)
 		&"invalid":
-			_sfx_player.pitch_scale = 0.72
+			_sfx_player.pitch_scale = 0.88
 		_:
 			_sfx_player.pitch_scale = randf_range(0.98, 1.05)
 	_sfx_player.play()
@@ -668,12 +914,14 @@ func _flash_slot(slot_id: StringName) -> void:
 
 
 func _show_notice(text: String, color: Color) -> void:
-	if _notice_label == null or not _menu_open:
+	if _notice_label == null:
 		return
 	_notice_label.text = text
 	_notice_label.add_theme_color_override("font_color", color)
 	_notice_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	_notice_label.visible = true
+	_position_floating_overlays()
+	call_deferred(&"_position_floating_overlays")
 
 	if not is_inside_tree():
 		return
@@ -712,6 +960,11 @@ func _on_inventory_full(item: Dictionary) -> void:
 	var item_name: String = _ItemData.get_display_name(item)
 	var msg: String = "随身空间不足" if item_name.is_empty() else "空间不足：%s" % item_name
 	_show_notice(msg, UiTheme.DANGER)
+
+
+func _on_hands_busy(_item: Dictionary) -> void:
+	_play_ui_sfx(&"invalid")
+	_show_notice("双手需空出才能搬运", UiTheme.WARN)
 
 
 func _make_panel_style() -> StyleBoxFlat:

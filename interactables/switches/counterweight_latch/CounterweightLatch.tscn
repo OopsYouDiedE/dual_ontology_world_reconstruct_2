@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://interactables/switches/counterweight_latch/CounterweightLatch.gd" id="1_script"]
+
+[node name="CounterweightLatch" type="Node3D"]
+script = ExtResource("1_script")

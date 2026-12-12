@@ -18,6 +18,7 @@ const _Glyphs := preload("res://framework/inventory/InventoryGlyphDrawer.gd")
 
 signal item_hovered(container: _Container, placement: Dictionary)
 signal item_clicked(container: _Container, placement: Dictionary, button: int)
+signal item_double_clicked(container: _Container, placement: Dictionary)
 signal interaction_feedback(kind: StringName)
 
 var _inventory: _SlotInventory = null
@@ -27,7 +28,11 @@ var _cell_px: float = 44.0
 var _gap_px: float = 2.0
 
 var _hover_uid: String = ""
+var _lmb_press_active: bool = false
+var _lmb_press_pos: Vector2 = Vector2.ZERO
+var _lmb_press_uid: String = ""
 var _drag_preview_active: bool = false
+var _last_drag_local_pos: Vector2 = Vector2.ZERO
 var _drag_preview_pos: Vector2i = Vector2i.ZERO
 var _drag_preview_size: Vector2i = Vector2i.ONE
 var _drag_preview_state: int = 0 # 0 = invalid, 1 = valid empty, 2 = valid swap
@@ -92,66 +97,79 @@ func _gui_input(event: InputEvent) -> void:
 
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if not mb.pressed:
-			return
 		var cell := _cell_from_local(mb.position)
 		var hit_p := _container.get_placement_at_cell(cell)
 		var uid: String = str(hit_p.get("uid", ""))
-		if uid.is_empty():
-			return
-		var p := _container.get_placement(uid)
-		item_clicked.emit(_container, p, mb.button_index)
-
-		if mb.button_index == MOUSE_BUTTON_LEFT and _inventory != null:
-			if mb.ctrl_pressed:
-				var moved := _inventory.quick_transfer(_container, uid)
-				if not moved.is_empty():
-					interaction_feedback.emit(&"snap")
-				else:
-					_trigger_refusal_shake()
-					interaction_feedback.emit(&"invalid")
-				accept_event()
-				return
-			if mb.alt_pressed:
-				var eq := _inventory.quick_equip_hand(_container, uid)
-				if not eq.is_empty():
-					interaction_feedback.emit(&"snap")
-				else:
-					_trigger_refusal_shake()
-					interaction_feedback.emit(&"invalid")
-				accept_event()
-				return
-
-	if event is InputEventKey:
-		var ke := event as InputEventKey
-		if ke.pressed and not ke.echo and not _hover_uid.is_empty():
-			if ke.keycode == KEY_P:
-				if _inventory != null:
-					_inventory.toggle_pin(_container, _hover_uid)
-				else:
-					_container.set_pinned(_hover_uid, not _container.is_pinned(_hover_uid))
-				interaction_feedback.emit(&"click")
-				queue_redraw()
-				accept_event()
-			elif ke.keycode == KEY_L:
-				if _inventory != null:
-					_inventory.toggle_lock(_container, _hover_uid)
-				else:
-					_container.set_locked(_hover_uid, not _container.is_locked(_hover_uid))
-				interaction_feedback.emit(&"click")
-				queue_redraw()
-				accept_event()
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				if uid.is_empty():
+					return
+				var p := _container.get_placement(uid)
+				if mb.double_click:
+					_lmb_press_active = false
+					item_double_clicked.emit(_container, p)
+					accept_event()
+					return
+				if _inventory != null and mb.ctrl_pressed:
+					var moved := _inventory.quick_transfer(_container, uid)
+					if not moved.is_empty():
+						interaction_feedback.emit(&"snap")
+					else:
+						_trigger_refusal_shake()
+						interaction_feedback.emit(&"invalid")
+					accept_event()
+					return
+				if _inventory != null and mb.alt_pressed:
+					var eq := _inventory.quick_equip_hand(_container, uid)
+					if not eq.is_empty():
+						interaction_feedback.emit(&"snap")
+					else:
+						_trigger_refusal_shake()
+						interaction_feedback.emit(&"invalid")
+					accept_event()
+					return
+				_lmb_press_active = true
+				_lmb_press_pos = mb.position
+				_lmb_press_uid = uid
+			else:
+				var was_click := _lmb_press_active
+				var click_uid := _lmb_press_uid
+				_lmb_press_active = false
+				_lmb_press_uid = ""
+				var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
+				if was_click and not dragging and mb.position.distance_to(_lmb_press_pos) <= 6.0 and not click_uid.is_empty():
+					var p := _container.get_placement(click_uid)
+					if not p.is_empty():
+						item_clicked.emit(_container, p, MOUSE_BUTTON_LEFT)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
+			var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
+			if not dragging and not uid.is_empty():
+				var p := _container.get_placement(uid)
+				if not p.is_empty():
+					item_clicked.emit(_container, p, MOUSE_BUTTON_RIGHT)
+					accept_event()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_MOUSE_EXIT:
+		_lmb_press_active = false
+		_lmb_press_uid = ""
 		if not _hover_uid.is_empty():
 			_hover_uid = ""
 			item_hovered.emit(_container, {})
 			queue_redraw()
 	elif what == NOTIFICATION_DRAG_END:
+		_lmb_press_active = false
+		_lmb_press_uid = ""
 		_drag_preview_active = false
 		queue_redraw()
+
+
+func refresh_drag_preview(data: Dictionary) -> void:
+	if not _drag_preview_active or _container == null or not is_visible_in_tree():
+		return
+	_can_drop_data(_last_drag_local_pos, data)
+	queue_redraw()
 
 
 func _get_drag_data(at_position: Vector2) -> Variant:
@@ -199,9 +217,10 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 
 	# Sync drag preview rotation if changed via R/RMB mid-drag
 	var pnode: Variant = d.get("preview_node", null)
-	if pnode != null and is_instance_valid(pnode) and pnode is _GridDragPreview:
-		(pnode as _GridDragPreview).sync_rotation(rotated, _cell_px, _gap_px)
+	if pnode != null and is_instance_valid(pnode) and pnode.has_method("sync_rotation"):
+		pnode.call("sync_rotation", rotated, _cell_px, _gap_px)
 
+	_last_drag_local_pos = at_position
 	_drag_preview_active = true
 	_drag_preview_pos = cell
 	_drag_preview_size = sz

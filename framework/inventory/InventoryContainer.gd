@@ -33,6 +33,7 @@ const MODEL_PRESETS: Dictionary = {
 	# Backpacks / Bags
 	"pouch_small": {"kind": KIND_BAG, "name": "小布袋", "grid_size": Vector2i(2, 2)},
 	"satchel": {"kind": KIND_BAG, "name": "斜挎包", "grid_size": Vector2i(3, 2)},
+	"detective_satchel": {"kind": KIND_BAG, "name": "侦探挎包", "grid_size": Vector2i(4, 2)},
 	"detective_bag": {"kind": KIND_BAG, "name": "皮革公文包", "grid_size": Vector2i(3, 3)},
 	"messenger_bag": {"kind": KIND_BAG, "name": "邮差包", "grid_size": Vector2i(4, 3)},
 	"canvas_backpack": {"kind": KIND_BAG, "name": "帆布双肩包", "grid_size": Vector2i(4, 4)},
@@ -273,7 +274,8 @@ func can_accept_item(item: Dictionary) -> bool:
 		return false
 	var item_size := _ItemData.get_grid_size(item)
 	var allow_rot := _ItemData.can_rotate_item(item)
-	if max_item_size.x > 0 and max_item_size.y > 0:
+	var bypass_hand_cap := container_kind == KIND_HAND and _ItemData.is_two_handed(item)
+	if not bypass_hand_cap and max_item_size.x > 0 and max_item_size.y > 0:
 		if not _ItemData.fits_within_bounds(item_size, max_item_size, allow_rot):
 			return false
 	if mode == StorageMode.MODE_GRID:

@@ -1,0 +1,119 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://interactables/lighting/desk_lamp/test_desk_lamp.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://interactables/lighting/desk_lamp/DeskLamp.tscn" id="2_lamp"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="4_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="5_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="6_wall"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/grid_table/GridTable.tscn" id="7_table"]
+
+[sub_resource type="Environment" id="Environment_Dim"]
+background_mode = 1
+background_color = Color(0.005, 0.007, 0.012, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.10, 0.13, 0.20, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.018
+tonemap_mode = 4
+tonemap_exposure = 0.95
+fog_enabled = false
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.16, 0.15, 0.14, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.18, 0.17, 0.16, 1)
+roughness = 0.92
+
+[node name="TestDeskLamp" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_Dim")
+
+[node name="DimRoom" type="Node3D" parent="."]
+script = ExtResource("4_struct")
+template_id = "test_desk_lamp_room"
+room_label = "Desk Lamp Darkroom"
+editor_grid = 0.25
+editor_magnet = 0.2
+metadata/whitebox_preserve = true
+
+[node name="Floors" type="Node3D" parent="DimRoom"]
+
+[node name="Floor_Main" type="Node3D" parent="DimRoom/Floors"]
+script = ExtResource("5_floor")
+room_id = "desk_lamp_darkroom"
+polygon = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+floor_thickness = 0.2
+ceiling_enabled = true
+ceiling_height = 3.6
+show_ceiling_in_editor = false
+show_grid = true
+grid_step = 0.25
+floor_material = SubResource("Mat_Floor")
+ceiling_material = SubResource("Mat_Wall")
+
+[node name="Walls" type="Node3D" parent="DimRoom"]
+
+[node name="Wall_North" type="Node3D" parent="DimRoom/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+script = ExtResource("6_wall")
+end_point = Vector3(8, 0, 0)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = false
+wall_material = SubResource("Mat_Wall")
+
+[node name="Wall_East" type="Node3D" parent="DimRoom/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -4)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 8)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = false
+wall_material = SubResource("Mat_Wall")
+
+[node name="Wall_South" type="Node3D" parent="DimRoom/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+script = ExtResource("6_wall")
+end_point = Vector3(-8, 0, 0)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = false
+wall_material = SubResource("Mat_Wall")
+
+[node name="Wall_West" type="Node3D" parent="DimRoom/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, -8)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = false
+wall_material = SubResource("Mat_Wall")
+
+[node name="StudyDesk" parent="." instance=ExtResource("7_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+grid_cols = 24
+grid_rows = 14
+grid_step = 0.1
+table_height = 0.78
+show_grid_overlay = false
+
+[node name="DeskLamp" parent="." instance=ExtResource("2_lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.16)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.02, 1.85)
+script = ExtResource("3_player")
+hero_id = "whitebox"

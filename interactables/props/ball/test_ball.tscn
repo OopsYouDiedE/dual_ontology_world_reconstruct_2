@@ -1,0 +1,185 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://interactables/props/ball/test_ball.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="2_ball"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="4_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="5_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="6_wall"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.14, 0.15, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.87, 0.92, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.76, 0.74, 0.70, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.84, 0.83, 0.80, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="Mat_Skirting"]
+albedo_color = Color(0.28, 0.20, 0.14, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ramp"]
+albedo_color = Color(0.58, 0.52, 0.44, 1)
+roughness = 0.78
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp"]
+size = Vector3(3.6, 0.2, 4.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Ramp"]
+size = Vector3(3.6, 0.2, 4.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Pylon"]
+albedo_color = Color(0.76, 0.54, 0.24, 1)
+roughness = 0.45
+metallic = 0.25
+
+[sub_resource type="CylinderShape3D" id="Shape_Pylon"]
+height = 0.9
+radius = 0.28
+
+[sub_resource type="CylinderMesh" id="Mesh_Pylon"]
+top_radius = 0.22
+bottom_radius = 0.28
+height = 0.9
+
+[node name="TestBall" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 2.5, 6.0, 2.5)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 3.6, 1.8)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 0.65
+omni_range = 18.0
+
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("4_struct")
+template_id = "test_ball_room"
+room_label = "BallTestRoom"
+
+[node name="Floors" type="Node3D" parent="RoomStructure"]
+
+[node name="RoomFloor" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("5_floor")
+room_id = "ball_test_room"
+polygon = PackedVector2Array(-10, -10, 10, -10, 10, 10, -10, 10)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="Walls" type="Node3D" parent="RoomStructure"]
+
+[node name="WallNorth" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+script = ExtResource("6_wall")
+end_point = Vector3(20, 0, 0)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallSouth" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10)
+script = ExtResource("6_wall")
+end_point = Vector3(20, 0, 0)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallWest" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 20)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallEast" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 20)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="ArenaObstacles" type="Node3D" parent="."]
+
+[node name="GentleRamp" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, -5.6, 0.2488, -5.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/GentleRamp"]
+shape = SubResource("Shape_Ramp")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/GentleRamp"]
+mesh = SubResource("Mesh_Ramp")
+surface_material_override/0 = SubResource("Mat_Ramp")
+
+[node name="SlalomPylon1" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.45, -3.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/SlalomPylon1"]
+shape = SubResource("Shape_Pylon")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/SlalomPylon1"]
+mesh = SubResource("Mesh_Pylon")
+surface_material_override/0 = SubResource("Mat_Pylon")
+
+[node name="SlalomPylon2" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.45, 0.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/SlalomPylon2"]
+shape = SubResource("Shape_Pylon")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/SlalomPylon2"]
+mesh = SubResource("Mesh_Pylon")
+surface_material_override/0 = SubResource("Mat_Pylon")
+
+[node name="Ball40" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.21, -0.8)
+size_preset = "40x40"
+
+[node name="Ball80" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.41, -1.0)
+size_preset = "80x80"
+
+[node name="Ball120" parent="." instance=ExtResource("2_ball")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.61, -1.2)
+size_preset = "120x120"
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.2)
+script = ExtResource("3_player")
+hero_id = "whitebox"

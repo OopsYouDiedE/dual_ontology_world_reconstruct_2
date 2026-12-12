@@ -1,0 +1,136 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://interactables/furniture/chessboard_endgame/test_chessboard_endgame.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/chessboard_endgame/ChessboardEndgame.tscn" id="2_chess"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="4_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="5_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="6_wall"]
+[ext_resource type="Shader" path="res://framework/rendering/surfaces/WhiteboxClay.gdshader" id="7_clay"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/grid_table/GridTable.tscn" id="8_table"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.14, 0.15, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.88, 0.92, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_Floor"]
+resource_name = "WhiteboxClay_floor"
+render_priority = 0
+shader = ExtResource("7_clay")
+shader_parameter/albedo_color = Color(0.75, 0.73, 0.69, 1)
+shader_parameter/clay_roughness = 0.88
+shader_parameter/clay_specular = 0.18
+shader_parameter/grid_strength = 0.24
+shader_parameter/subgrid_strength = 0.08
+shader_parameter/grid_scale = 1.0
+shader_parameter/fresnel_strength = 0.04
+shader_parameter/baseboard_ao_strength = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_Wall"]
+resource_name = "WhiteboxClay_wall"
+render_priority = 0
+shader = ExtResource("7_clay")
+shader_parameter/albedo_color = Color(0.85, 0.83, 0.80, 1)
+shader_parameter/clay_roughness = 0.88
+shader_parameter/clay_specular = 0.2
+shader_parameter/grid_strength = 0.2
+shader_parameter/subgrid_strength = 0.06
+shader_parameter/grid_scale = 1.0
+shader_parameter/fresnel_strength = 0.06
+shader_parameter/baseboard_ao_strength = 0.16
+
+[node name="TestChessboardEndgame" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 2.5, 4.0, 2.5)
+light_color = Color(1, 0.96, 0.89, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 2.4, 1.8)
+light_color = Color(0.84, 0.90, 1, 1)
+light_energy = 0.65
+omni_range = 8.0
+
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("4_struct")
+template_id = "test_chessboard_endgame"
+room_label = "Chessboard Endgame Test Room"
+lot_size = 12
+editor_grid = 0.25
+editor_magnet = 0.2
+
+[node name="Floors" type="Node3D" parent="RoomStructure"]
+
+[node name="Floor_ChessRoom" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("5_floor")
+room_id = "chess_room"
+polygon = PackedVector2Array(-4.5, -4.5, 4.5, -4.5, 4.5, 4.5, -4.5, 4.5)
+floor_thickness = 0.2
+ceiling_enabled = false
+ceiling_height = 3.6
+show_ceiling_in_editor = false
+show_grid = false
+floor_material = SubResource("ShaderMaterial_Floor")
+
+[node name="Walls" type="Node3D" parent="RoomStructure"]
+
+[node name="NorthWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(9, 0, 0)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+wall_material = SubResource("ShaderMaterial_Wall")
+
+[node name="SouthWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(9, 0, 0)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+wall_material = SubResource("ShaderMaterial_Wall")
+
+[node name="WestWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 9)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+wall_material = SubResource("ShaderMaterial_Wall")
+
+[node name="EastWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 9)
+wall_height = 3.6
+wall_thickness = 0.2
+grid_snap = 0.25
+wall_material = SubResource("ShaderMaterial_Wall")
+
+[node name="ChessTable" parent="." instance=ExtResource("8_table")]
+grid_cols = 11
+grid_rows = 11
+grid_step = 0.1
+table_height = 0.76
+show_grid_overlay = false
+interact_enabled = false
+
+[node name="ChessboardEndgame" parent="." instance=ExtResource("2_chess")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 1.85)
+script = ExtResource("3_player")
+hero_id = "whitebox"

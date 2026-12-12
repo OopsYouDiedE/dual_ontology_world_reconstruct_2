@@ -1,0 +1,95 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://interactables/furniture/dresser_drawer/test_dresser_drawer.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/dresser_drawer/DresserDrawer.tscn" id="2_drawer"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="4_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="5_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="6_wall"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.14, 0.15, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.87, 0.92, 1)
+ambient_light_energy = 0.58
+
+[node name="TestDresserDrawer" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 2.5, 4.0, 2.5)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 2.4, 1.8)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 0.65
+omni_range = 8.0
+
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("4_struct")
+template_id = "dresser_drawer_test_room"
+room_label = "Dresser Drawer Test Room"
+
+[node name="Floors" type="Node3D" parent="RoomStructure"]
+
+[node name="MainFloor" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("5_floor")
+room_id = "dresser_test_room"
+polygon = PackedVector2Array(-4, -3, 4, -3, 4, 4, -4, 4)
+pattern = 11
+floor_thickness = 0.16
+ceiling_enabled = false
+show_ceiling_in_editor = false
+show_grid = false
+
+[node name="Walls" type="Node3D" parent="RoomStructure"]
+
+[node name="NorthWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -3)
+script = ExtResource("6_wall")
+end_point = Vector3(8, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.25
+skirting_enabled = true
+
+[node name="SouthWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
+script = ExtResource("6_wall")
+end_point = Vector3(8, 0, 0)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.25
+skirting_enabled = true
+
+[node name="WestWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -3)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 7)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.25
+skirting_enabled = true
+
+[node name="EastWall" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, -3)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 7)
+wall_height = 3.2
+wall_thickness = 0.2
+grid_snap = 0.25
+skirting_enabled = true
+
+[node name="DresserDrawer" parent="." instance=ExtResource("2_drawer")]
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.02, 1.65)
+script = ExtResource("3_player")
+hero_id = "whitebox"

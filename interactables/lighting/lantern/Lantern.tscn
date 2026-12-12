@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://interactables/lighting/lantern/Lantern.gd" id="1_lantern"]
+
+[node name="Lantern" type="Node3D"]
+script = ExtResource("1_lantern")
+title_key = "[ID:prop_lantern_title]"
+verb_key = "[ID:prop_lantern_verb]"

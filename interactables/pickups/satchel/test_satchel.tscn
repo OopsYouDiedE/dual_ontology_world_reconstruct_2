@@ -1,0 +1,126 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://interactables/pickups/satchel/test_satchel.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/grid_table/GridTable.tscn" id="2_table"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="4_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="5_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="6_wall"]
+[ext_resource type="PackedScene" path="res://interactables/pickups/satchel/Satchel.tscn" id="7_satchel"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.14, 0.15, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.87, 0.92, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.76, 0.74, 0.70, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.84, 0.83, 0.80, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="Mat_Skirting"]
+albedo_color = Color(0.28, 0.20, 0.14, 1)
+roughness = 0.65
+
+[node name="TestSatchel" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 2.5, 4.0, 2.5)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 2.4, 1.8)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 0.65
+omni_range = 8.0
+
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("4_struct")
+template_id = "test_satchel_room"
+room_label = "SatchelTestRoom"
+
+[node name="Floors" type="Node3D" parent="RoomStructure"]
+
+[node name="RoomFloor" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("5_floor")
+room_id = "satchel_test_room"
+polygon = PackedVector2Array(-4.5, -4.5, 4.5, -4.5, 4.5, 4.5, -4.5, 4.5)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="Walls" type="Node3D" parent="RoomStructure"]
+
+[node name="WallNorth" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(9, 0, 0)
+wall_height = 3.4
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallSouth" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, 4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(9, 0, 0)
+wall_height = 3.4
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallWest" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0, -4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 9)
+wall_height = 3.4
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallEast" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0, -4.5)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 9)
+wall_height = 3.4
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="GridTable" parent="." instance=ExtResource("2_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+interact_enabled = false
+show_grid_overlay = false
+
+[node name="Satchel" parent="." instance=ExtResource("7_satchel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.78, -1.2)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.85)
+script = ExtResource("3_player")
+hero_id = "whitebox"

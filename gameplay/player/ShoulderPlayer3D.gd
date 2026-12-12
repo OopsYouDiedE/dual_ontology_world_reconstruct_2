@@ -140,8 +140,10 @@ var facing: Node3D
 var visual: Node3D
 var hand: Node3D
 var right_hand: Node3D
+var two_hand_socket: Node3D = null
 var held_lantern: Node3D
 var held_watch: Node3D
+var held_two_handed: Node3D = null
 var controls := true
 var ai_input_active := false
 var ai_move_world := Vector3.ZERO
@@ -224,6 +226,7 @@ var _crouch_t := 0.0
 var _airborne_time := 0.0
 var _watch_peek_left := 0.0
 var _parallax := Vector2.ZERO
+var _focus_parallax_enabled := true
 var _look_pending := Vector2.ZERO
 var _window_focused := true
 var _stand_from := Vector3.ZERO
@@ -249,10 +252,42 @@ var _last_safe_pos := Vector3.ZERO
 var _has_last_safe_pos := false
 var _safe_pos_timer := 0.0
 
+# Predictive push-coupling state (Task A)
+const PUSH_GRACE_TIME := 0.08
+var _push_target: RigidBody3D = null
+var _push_normal := Vector3.ZERO
+var _push_grace_timer := 0.0
+var _push_speed := 0.0
+var _push_motion_params := PhysicsTestMotionParameters3D.new()
+var _push_motion_result := PhysicsTestMotionResult3D.new()
+var _push_rb_params := PhysicsTestMotionParameters3D.new()
+var _push_rb_result := PhysicsTestMotionResult3D.new()
+
+# Rideable ball state (Task B: 80x80 / 120x120 ball riding & pedaling)
+const RIDE_REGRAB_COOLDOWN := 0.35
+const RIDE_FOOT_CLEARANCE := 0.015
+var riding_ball: RigidBody3D = null
+var _mount_from := Vector3.ZERO
+var _mount_t := 1.0
+var _mount_dur := 0.28
+var _ride_balance_offset := Vector3.ZERO
+var _ride_cam_height_bonus := 0.0
+var _ride_cam_arm_bonus := 0.0
+var _dismounted_ball: RigidBody3D = null
+var _ride_regrab_cooldown := 0.0
+var _ride_motion_params := PhysicsTestMotionParameters3D.new()
+var _ride_motion_result := PhysicsTestMotionResult3D.new()
+
 
 func _ready() -> void:
 	add_to_group(&"player")
 	add_to_group(&"env_tracked_body")
+	if collision_layer == 1:
+		collision_layer = 2
+	if collision_mask == 1:
+		collision_mask = 5
+	else:
+		collision_mask |= 4
 	floor_snap_length = FLOOR_SNAP_DEFAULT
 	floor_stop_on_slope = true
 	floor_max_angle = deg_to_rad(50.0)
@@ -309,6 +344,10 @@ func _ready() -> void:
 	right_hand.position = RIGHT_HAND
 	right_hand.rotation = WATCH_POSE
 	facing.add_child(right_hand)
+	two_hand_socket = Node3D.new()
+	two_hand_socket.name = "TwoHandSocket"
+	two_hand_socket.position = Vector3(0.0, 1.02, -0.52)
+	facing.add_child(two_hand_socket)
 	var skeleton := visual.get_meta("skeleton", null) as Skeleton3D if visual.has_meta("skeleton") else null
 	var uses_native_carry := _char_anim != null and _char_anim.has_clip(&"idle_lantern") and _char_anim.has_clip(&"walk_carry")
 	if skeleton != null:
@@ -504,8 +543,9 @@ func swap_shoulder() -> void:
 
 ## Fly into the desk: the body steps to `stand_feet` facing `stand_yaw` (0.25 s) while the one
 ## camera eases (0.28 s cubic out) into `eye` (its basis looks at the desk).
-func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float) -> void:
+func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float, enable_parallax: bool = true) -> void:
 	_focus_xform = eye
+	_focus_parallax_enabled = enable_parallax
 	_parallax = Vector2.ZERO
 	_look_pending = Vector2.ZERO
 	_stand_from = global_position
@@ -518,6 +558,19 @@ func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float) 
 	floor_snap_length = FLOOR_SNAP_DEFAULT
 	_begin_blend(FOCUS_IN)
 	_set_state(TABLE_FOCUS)
+
+
+## Smoothly retarget the TABLE_FOCUS camera (e.g. when opening inventory or resizing a worktable).
+func set_table_focus_target(eye: Transform3D, blend_duration: float = FOCUS_IN) -> void:
+	if state != TABLE_FOCUS:
+		return
+	_focus_xform = eye
+	if blend_duration <= 0.0:
+		_blend_t = 1.0
+		if is_instance_valid(camera):
+			camera.global_transform = _focus_with_parallax()
+	else:
+		_begin_blend(blend_duration)
 
 
 func enter_examine(eye: Transform3D = Transform3D.IDENTITY, use_eye := false) -> void:
@@ -587,6 +640,64 @@ func hold_watch(watch: Node3D, prop_grip: Transform3D = Transform3D.IDENTITY) ->
 	if _carry_hands != null:
 		_carry_hands.set_item(1, watch)
 	return _hand_over(watch, right_hand, prop_grip.affine_inverse())
+
+
+func hold_two_handed(prop: Node3D) -> void:
+	if not is_instance_valid(prop) or not is_instance_valid(two_hand_socket):
+		return
+	held_two_handed = prop
+	if prop is RigidBody3D:
+		var rb := prop as RigidBody3D
+		rb.freeze = true
+		rb.linear_velocity = Vector3.ZERO
+		rb.angular_velocity = Vector3.ZERO
+	if prop.get_parent() == null:
+		two_hand_socket.add_child(prop)
+	elif prop.get_parent() != two_hand_socket:
+		prop.reparent(two_hand_socket, true)
+	prop.transform = Transform3D.IDENTITY
+
+
+func release_two_handed() -> Node3D:
+	var prop := held_two_handed
+	held_two_handed = null
+	if not is_instance_valid(prop):
+		return null
+	return prop
+
+
+func is_carrying_two_handed() -> bool:
+	return is_instance_valid(held_two_handed)
+
+
+func compute_drop_transform(distance: float = 0.85, half_height: float = 0.2) -> Transform3D:
+	var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
+	var drop_dist := maxf(distance, 0.2)
+	var origin_chest := global_position + Vector3.UP * maxf(half_height + 0.35, 0.55)
+	var target_xz := global_position + fwd * drop_dist
+	var drop_y := global_position.y + half_height
+
+	if is_inside_tree() and get_world_3d() != null and get_world_3d().direct_space_state != null:
+		var space := get_world_3d().direct_space_state
+		var exclude_rids: Array[RID] = [get_rid()]
+		if is_instance_valid(held_two_handed) and held_two_handed is CollisionObject3D:
+			exclude_rids.append((held_two_handed as CollisionObject3D).get_rid())
+		_ray_query.from = origin_chest
+		_ray_query.to = origin_chest + fwd * (drop_dist + half_height)
+		_ray_query.collision_mask = 1
+		_ray_query.exclude = exclude_rids
+		if space.intersect_ray_into(_ray_query, _ray_result):
+			var wall_dist := maxf(origin_chest.distance_to(_ray_result.position) - half_height - 0.08, 0.32)
+			target_xz = global_position + fwd * minf(drop_dist, wall_dist)
+
+		_ray_query.from = Vector3(target_xz.x, global_position.y + 1.2, target_xz.z)
+		_ray_query.to = Vector3(target_xz.x, global_position.y - 3.0, target_xz.z)
+		_ray_query.collision_mask = 1
+		_ray_query.exclude = exclude_rids
+		if space.intersect_ray_into(_ray_query, _ray_result):
+			drop_y = _ray_result.position.y + half_height + 0.01
+
+	return Transform3D(Basis(Vector3.UP, body_yaw), Vector3(target_xz.x, drop_y, target_xz.z))
 
 
 func _hand_over(n: Node3D, socket: Node3D, grip: Transform3D) -> Tween:
@@ -726,7 +837,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			look(event.relative)
 	elif event is InputEventMouseButton and event.pressed:
 		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		var allow_capture := state == EXPLORE or (state == TABLE_FOCUS and _focus_parallax_enabled) or state == EXAMINE
+		if allow_capture and mb.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			var vp := get_viewport()
 			if not _has_active_modal() and _is_window_focused() and (vp == null or vp.gui_get_hovered_control() == null):
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -792,8 +904,11 @@ func _apply_look_delta(step: Vector2) -> void:
 				hi = minf(hi, deg_to_rad(-22.0))
 			pitch = clampf(pitch + step.y, lo, hi)
 		TABLE_FOCUS:
-			_parallax.x = clampf(_parallax.x + step.x, -PARALLAX_YAW, PARALLAX_YAW)
-			_parallax.y = clampf(_parallax.y + step.y, -PARALLAX_PITCH, PARALLAX_PITCH)
+			if _focus_parallax_enabled:
+				_parallax.x = clampf(_parallax.x + step.x, -PARALLAX_YAW, PARALLAX_YAW)
+				_parallax.y = clampf(_parallax.y + step.y, -PARALLAX_PITCH, PARALLAX_PITCH)
+			else:
+				_parallax = Vector2.ZERO
 
 
 func _drain_look_smoothing(delta: float) -> void:
@@ -889,10 +1004,12 @@ func _physics_process(delta: float) -> void:
 		Feel.AIR_CONTROL,
 		crouching
 	)
+	_tick_dismount_exception(delta)
 	if state != EXPLORE:
 		planar = Vector2.ZERO
-	velocity.x = planar.x
-	velocity.z = planar.y
+	if _action_state != &"mounting_ball" and _action_state != &"riding_ball":
+		velocity.x = planar.x
+		velocity.z = planar.y
 	var on_floor_pre := is_on_floor()
 	if on_floor_pre:
 		_coyote_timer = coyote_time
@@ -911,14 +1028,31 @@ func _physics_process(delta: float) -> void:
 			_input_buf.clear(&"jump")
 	_jump_key_was_down = jump_key_now
 
-	if on_floor_pre and velocity.y <= 0.0:
+	if _action_state == &"mounting_ball" or _action_state == &"riding_ball":
+		pass
+	elif on_floor_pre and velocity.y <= 0.0:
 		velocity.y = 0.0
 	else:
 		velocity.y -= gravity * delta
 
-	var can_jump := effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and (on_floor_pre or _coyote_timer > 0.0)
+	var dismounted_this_frame := false
+	if _action_state == &"riding_ball" and effective_controls and state == EXPLORE and _jump_buffer_timer > 0.0:
+		dismount_ball(wish)
+		dismounted_this_frame = true
+		if _input_buf != null:
+			_input_buf.consume_action(&"jump")
+			_input_buf.consume_coyote()
+
+	var can_jump := (not dismounted_this_frame) and effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"riding_ball" and (on_floor_pre or _coyote_timer > 0.0)
 	if can_jump and _jump_buffer_timer > 0.0:
-		if allow_controller_actions and _try_start_ledge_climb(false):
+		if try_mount_ball():
+			_jump_buffer_timer = 0.0
+			_coyote_timer = 0.0
+			if _input_buf != null:
+				_input_buf.consume_action(&"jump")
+				_input_buf.consume_coyote()
+			can_jump = false
+		elif allow_controller_actions and _try_start_ledge_climb(false):
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 			if _input_buf != null:
@@ -957,7 +1091,56 @@ func _physics_process(delta: float) -> void:
 
 	var pre_pos := global_position
 	var real_planar_v := Vector3.ZERO
-	if _action_state == &"climbing":
+	if _action_state == &"mounting_ball":
+		if not is_instance_valid(riding_ball) or riding_ball.freeze:
+			_clear_ball_ride_if_invalid()
+		else:
+			_mount_t = minf(_mount_t + delta / maxf(_mount_dur, 0.05), 1.0)
+			var br := _get_ball_radius(riding_ball)
+			var target_top := riding_ball.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE)
+			var txz := smoothstep(0.0, 1.0, _mount_t)
+			var arc_h := sin(_mount_t * PI) * maxf(0.32, br * 0.55)
+			global_position = _mount_from.lerp(target_top, txz) + Vector3.UP * arc_h
+			velocity = Vector3.ZERO
+			var to_ball := Vector2(target_top.x - _mount_from.x, target_top.z - _mount_from.z)
+			if to_ball.length_squared() > 0.001:
+				body_yaw = _turn_toward(body_yaw, atan2(-to_ball.x, -to_ball.y), TURN_RATE * delta)
+			var disp := (global_position - pre_pos) / maxf(delta, 1e-4)
+			real_planar_v = Vector3(disp.x, 0.0, disp.z)
+			if _mount_t >= 1.0:
+				_action_state = &"riding_ball"
+				global_position = target_top
+				velocity = Vector3(riding_ball.linear_velocity.x, 0.0, riding_ball.linear_velocity.z)
+	elif _action_state == &"riding_ball":
+		if not is_instance_valid(riding_ball) or riding_ball.freeze or state != EXPLORE:
+			dismount_ball(Vector3.ZERO)
+		else:
+			if riding_ball.has_method("apply_pedal_drive"):
+				riding_ball.call("apply_pedal_drive", wish, sprinting, delta)
+			var br := _get_ball_radius(riding_ball)
+			var ball_v := Vector3(riding_ball.linear_velocity.x, 0.0, riding_ball.linear_velocity.z)
+			var want_bal := Vector3(wish.x, 0.0, wish.z) * (0.05 * br)
+			_ride_balance_offset = _ride_balance_offset.lerp(want_bal, Feel.exp_damp(10.0, delta))
+			var max_bal := 0.08 * br
+			if _ride_balance_offset.length() > max_bal:
+				_ride_balance_offset = _ride_balance_offset.normalized() * max_bal
+			var target_pos := riding_ball.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE) + _ride_balance_offset
+			_ride_motion_params.from = global_transform
+			_ride_motion_params.motion = target_pos - global_position
+			_ride_motion_params.margin = 0.005
+			_ride_motion_params.max_collisions = 4
+			_ride_motion_params.exclude_bodies = [riding_ball.get_rid()]
+			_ride_motion_params.recovery_as_collision = false
+			if PhysicsServer3D.body_test_motion(get_rid(), _ride_motion_params, _ride_motion_result):
+				global_position += _ride_motion_result.get_travel()
+				if global_position.distance_to(target_pos) > br + 0.35:
+					dismount_ball(Vector3.ZERO)
+			else:
+				global_position = target_pos
+			if is_instance_valid(riding_ball):
+				velocity = Vector3(ball_v.x, riding_ball.linear_velocity.y, ball_v.z)
+				real_planar_v = ball_v
+	elif _action_state == &"climbing":
 		_climb_t = minf(_climb_t + delta / maxf(_climb_dur, 0.1), 1.0)
 		# Two-phase mantle arc: lift vertically first, then pull forward onto the ledge
 		var ty := smoothstep(0.0, 0.68, _climb_t)
@@ -986,11 +1169,16 @@ func _physics_process(delta: float) -> void:
 		var disp := (global_position - pre_pos) / maxf(delta, 1e-4)
 		real_planar_v = Vector3(disp.x, 0.0, disp.z)
 	else:
-		_stair_stepper.move_with_stairs(self, delta, Vector3(planar.x, 0.0, planar.y))
+		if not dismounted_this_frame:
+			_probe_push_target(wish, speed, delta)
+			_apply_coupled_push(wish, speed, delta)
+		_stair_stepper.move_with_stairs(self, delta, Vector3(velocity.x, 0.0, velocity.z))
 		var rv := get_real_velocity()
 		real_planar_v = Vector3(rv.x, 0.0, rv.z)
+		if state == EXPLORE and _action_state == &"" and not is_on_floor() and velocity.y <= 0.2:
+			_try_airborne_mount_ball()
 
-	var grounded_now := is_on_floor()
+	var grounded_now := is_on_floor() or _action_state == &"riding_ball"
 	if grounded_now:
 		_airborne_time = 0.0
 	else:
@@ -1034,11 +1222,14 @@ func _physics_process(delta: float) -> void:
 			reset_physics_interpolation()
 
 	var real_moving := Vector2(real_planar_v.x, real_planar_v.z)
-	_real_planar_speed = real_moving.length()
+	var raw_planar_speed := real_moving.length()
+	_real_planar_speed = lerpf(_real_planar_speed, raw_planar_speed, Feel.exp_damp(18.0, delta))
+	if raw_planar_speed < 0.01 and _real_planar_speed < 0.01:
+		_real_planar_speed = 0.0
 	var wish_input := Vector2(wish.x, wish.z)
 	var vel_planar := Vector2(velocity.x, velocity.z)
 	# Turn toward desired input `wish` (not post-collision velocity), so hugging a wall never locks turning.
-	if _action_state != &"climbing" and state == EXPLORE:
+	if _action_state != &"climbing" and _action_state != &"mounting_ball" and state == EXPLORE:
 		if wish_input.length() > 0.05:
 			var want := atan2(-wish_input.x, -wish_input.y)
 			body_yaw = _turn_toward(body_yaw, want, TURN_RATE * delta)
@@ -1047,12 +1238,14 @@ func _physics_process(delta: float) -> void:
 			body_yaw = _turn_toward(body_yaw, want, TURN_RATE * delta)
 		elif lantern_read > 0.5 or view == VIEW_FIRST:
 			body_yaw = _turn_toward(body_yaw, yaw, TURN_RATE * delta)
-		elif allow_controller_actions and absf(angle_difference(body_yaw, yaw)) > deg_to_rad(55.0):
-			body_yaw = _turn_toward(body_yaw, yaw, TURN_RATE * 0.75 * delta)
 	facing.rotation.y = body_yaw
 
 	if _char_anim != null:
-		_char_anim.drive_locomotion(_real_planar_speed, delta)
+		var anim_speed := _real_planar_speed
+		if _action_state == &"riding_ball" and is_instance_valid(riding_ball):
+			var ride_prof := _get_ball_ride_profile(riding_ball)
+			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), SPRINT_SPEED * 1.15)
+		_char_anim.drive_locomotion(anim_speed, delta)
 		_drive_controller_action_poses(grounded_now)
 		if gaze_lowered and state == EXPLORE:
 			var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw))
@@ -1270,7 +1463,7 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 			_char_anim.set_pose(&"crouch_idle")
 		return
 	# Lantern / carry locomotion overrides (allow sprint to use BlendSpace1D)
-	if state == EXPLORE and _lantern_is_carried() and not sprinting:
+	if state == EXPLORE and (_lantern_is_carried() or is_instance_valid(held_two_handed)) and not sprinting:
 		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"walk_carry"):
 			var walk_ref := two_speed_slow_walk if two_speed_mode else WALK_SPEED
 			_char_anim.set_pose(&"walk_carry", clampf(_real_planar_speed / maxf(walk_ref, 0.2), 0.75, 1.35))
@@ -1307,6 +1500,15 @@ func _process(delta: float) -> void:
 		and controls and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)) else 0.0
 	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
 	_crouch_t = move_toward(_crouch_t, 1.0 if (crouching and state == EXPLORE) else 0.0, delta / 0.22)
+	var ride_h_target := 0.0
+	var ride_arm_target := 0.0
+	if state == EXPLORE and is_instance_valid(riding_ball) and (_action_state == &"riding_ball" or _action_state == &"mounting_ball"):
+		var rprof := _get_ball_ride_profile(riding_ball)
+		ride_h_target = float(rprof.get("cam_height_bonus", 0.0))
+		ride_arm_target = float(rprof.get("cam_arm_bonus", 0.0))
+	var ride_k := Feel.exp_damp(8.0, delta)
+	_ride_cam_height_bonus = lerpf(_ride_cam_height_bonus, ride_h_target, ride_k)
+	_ride_cam_arm_bonus = lerpf(_ride_cam_arm_bonus, ride_arm_target, ride_k)
 	var sprint_fov_target := 1.0 if (sprinting and state == EXPLORE) else 0.0
 	_sprint_fov_t = lerpf(_sprint_fov_t, sprint_fov_target, Feel.exp_damp(9.0, delta))
 	if sprint_fov_target <= 0.0 and _sprint_fov_t < 0.001:
@@ -1401,12 +1603,12 @@ func _update_camera_physics_probes() -> void:
 	var shake_off := _feedback.shake_offset if _feedback != null else Vector3.ZERO
 	var stride_bob := _get_stride_camera_breath()
 	var look_basis := Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z))
-	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t
+	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t + _ride_cam_height_bonus
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	_cached_tight_target = _tight_target(pivot)
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else SHOULDER_X
 	var side := lerpf(sx, TIGHT_SHOULDER_X, tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
-	var al := arm_length_override if arm_length_override > 0.0 else ARM_LENGTH
+	var al := (arm_length_override if arm_length_override > 0.0 else ARM_LENGTH) + _ride_cam_arm_bonus
 	var want_arm := lerpf(al, TIGHT_ARM, tight)
 	if _crouch_t > 0.15:
 		want_arm = lerpf(want_arm, minf(want_arm, 0.76), _crouch_t)
@@ -1448,14 +1650,14 @@ func _explore_target(delta := 0.0) -> Transform3D:
 			look_basis,
 			anchor + Vector3.UP * (EYE_HEIGHT - 0.42 * _crouch_t + stair_y + land_dip + stride_bob) + look_basis * shake_off
 		)
-	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t
+	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t + _ride_cam_height_bonus
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	var in_physics := Engine.is_in_physics_frame()
 	var tight_want := _tight_target(pivot) if in_physics else _cached_tight_target
 	tight = lerpf(tight, tight_want, Feel.exp_damp(6.0, delta)) if delta > 0.0 else tight_want
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else SHOULDER_X
 	var side := lerpf(sx, TIGHT_SHOULDER_X, tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
-	var al := arm_length_override if arm_length_override > 0.0 else ARM_LENGTH
+	var al := (arm_length_override if arm_length_override > 0.0 else ARM_LENGTH) + _ride_cam_arm_bonus
 	var want_arm := lerpf(al, TIGHT_ARM, tight)
 	if _crouch_t > 0.15:
 		want_arm = lerpf(want_arm, minf(want_arm, 0.76), _crouch_t)
@@ -1548,7 +1750,10 @@ func _sweep(a: Vector3, b: Vector3) -> float:
 	_sweep_query.transform = Transform3D(Basis.IDENTITY, a)
 	_sweep_query.motion = b - a
 	_sweep_query.collision_mask = camera_collision_mask
-	_sweep_query.exclude = [get_rid()]
+	var excl: Array[RID] = [get_rid()]
+	if is_instance_valid(riding_ball):
+		excl.append(riding_ball.get_rid())
+	_sweep_query.exclude = excl
 	var hit := get_world_3d().direct_space_state.cast_motion(_sweep_query)
 	return hit[0] if not hit.is_empty() else 1.0
 
@@ -1561,7 +1766,10 @@ func _tight_target(pivot: Vector3) -> float:
 	var right := Basis(Vector3.UP, yaw).x
 	var total := 0.0
 	_ray_query.collision_mask = camera_collision_mask
-	_ray_query.exclude = [get_rid()]
+	var excl: Array[RID] = [get_rid()]
+	if is_instance_valid(riding_ball):
+		excl.append(riding_ball.get_rid())
+	_ray_query.exclude = excl
 	for s in [1.0, -1.0]:
 		_ray_query.from = pivot
 		_ray_query.to = pivot + right * s * TIGHT_CLEARANCE
@@ -1624,6 +1832,9 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 			_ray_query.from = global_position + Vector3.UP * h
 			_ray_query.to = _ray_query.from + dir * 1.05
 			if space.intersect_ray_into(_ray_query, _ray_result):
+				var wall_col := _ray_result.collider
+				if wall_col is RigidBody3D or (wall_col is Node and (wall_col as Node).is_in_group(&"rideable_ball")):
+					continue
 				found_wall = true
 				break
 		if not found_wall:
@@ -1880,3 +2091,355 @@ static func _ease(t: float) -> float:
 static func _turn_toward(from: float, to: float, max_step: float) -> float:
 	var d := wrapf(to - from, -PI, PI)
 	return from + clampf(d, -max_step, max_step)
+
+
+# ── predictive push-coupling (Task A) ────────────────────────────────────────
+
+func _get_push_profile(rb: RigidBody3D) -> Dictionary:
+	if rb != null and rb.has_method("get_push_profile"):
+		return rb.call("get_push_profile") as Dictionary
+	var m := maxf(rb.mass if rb != null else 10.0, 1.0)
+	return {
+		"max_push_speed": clampf(2.6 - 0.03 * m, 0.9, 2.5),
+		"sprint_speed_mult": 1.10,
+		"push_accel": clampf(16.0 - 0.2 * m, 4.5, 16.0),
+		"push_mass": m,
+		"rollable": false,
+	}
+
+
+func _probe_push_target(wish_dir: Vector3, desired_speed: float, delta: float) -> void:
+	if not is_inside_tree() or state != EXPLORE or wish_dir.length_squared() < 0.0001 or desired_speed <= 0.05:
+		_push_grace_timer = maxf(0.0, _push_grace_timer - delta)
+		if _push_grace_timer <= 0.0:
+			_push_target = null
+		return
+	var w := wish_dir.normalized()
+	var probe_dist := maxf(desired_speed * delta + 0.08, 0.14)
+	_push_motion_params.from = global_transform
+	_push_motion_params.motion = w * probe_dist
+	_push_motion_params.margin = 0.008
+	_push_motion_params.max_collisions = 4
+	_push_motion_params.recovery_as_collision = true
+	if PhysicsServer3D.body_test_motion(get_rid(), _push_motion_params, _push_motion_result):
+		for i in _push_motion_result.get_collision_count():
+			var col_obj := _push_motion_result.get_collider(i)
+			if not (col_obj is RigidBody3D):
+				continue
+			var rb := col_obj as RigidBody3D
+			if rb == held_two_handed or rb == riding_ball or rb.freeze or not rb.is_in_group(&"pushable"):
+				continue
+			var n := _push_motion_result.get_collision_normal(i)
+			if n.y > 0.5:
+				continue
+			var push_dir := Vector3(-n.x, 0.0, -n.z)
+			if push_dir.length_squared() < 0.001:
+				continue
+			push_dir = push_dir.normalized()
+			if w.dot(push_dir) <= 0.20:
+				continue
+			if _push_target != rb:
+				_push_speed = maxf(rb.linear_velocity.dot(push_dir), 0.0)
+			_push_target = rb
+			_push_normal = n
+			_push_grace_timer = PUSH_GRACE_TIME
+			return
+	_push_grace_timer = maxf(0.0, _push_grace_timer - delta)
+	if _push_grace_timer <= 0.0 or not is_instance_valid(_push_target) or _push_target == held_two_handed or _push_target == riding_ball or _push_target.freeze:
+		_push_target = null
+		_push_grace_timer = 0.0
+		_push_speed = 0.0
+	else:
+		var pd := Vector3(-_push_normal.x, 0.0, -_push_normal.z)
+		if pd.length_squared() < 0.001 or w.dot(pd.normalized()) <= 0.20:
+			_push_target = null
+			_push_grace_timer = 0.0
+			_push_speed = 0.0
+
+
+func _apply_coupled_push(wish_dir: Vector3, desired_speed: float, delta: float) -> void:
+	if not is_instance_valid(_push_target) or _push_grace_timer <= 0.0 or wish_dir.length_squared() < 0.0001:
+		return
+	var rb := _push_target
+	if rb == held_two_handed or rb == riding_ball or rb.freeze:
+		_push_target = null
+		_push_grace_timer = 0.0
+		_push_speed = 0.0
+		return
+	var push_dir := Vector3(-_push_normal.x, 0.0, -_push_normal.z)
+	if push_dir.length_squared() < 0.001:
+		return
+	push_dir = push_dir.normalized()
+	var w := wish_dir.normalized()
+	var intent := w.dot(push_dir)
+	if intent <= 0.20:
+		return
+	var prof := _get_push_profile(rb)
+	var max_push_speed := float(prof.get("max_push_speed", 1.8))
+	var sprint_mult := float(prof.get("sprint_speed_mult", 1.1))
+	var push_accel := float(prof.get("push_accel", 10.0))
+	var rollable := bool(prof.get("rollable", false))
+	var cap_speed := max_push_speed * (sprint_mult if sprinting else 1.0)
+	var target_speed := minf(desired_speed * intent, cap_speed)
+
+	# Short wall-pin pre-check on the rigid body (lifted 1cm to avoid floor micro-contact)
+	var pinned := false
+	_push_rb_params.from = rb.global_transform.translated(Vector3.UP * 0.01)
+	_push_rb_params.motion = push_dir * 0.06
+	_push_rb_params.margin = 0.005
+	_push_rb_params.max_collisions = 4
+	_push_rb_params.exclude_bodies = [get_rid()]
+	_push_rb_params.recovery_as_collision = false
+	if PhysicsServer3D.body_test_motion(rb.get_rid(), _push_rb_params, _push_rb_result):
+		for i in _push_rb_result.get_collision_count():
+			var bn := _push_rb_result.get_collision_normal(i)
+			if absf(bn.y) < 0.5 and bn.dot(push_dir) < -0.5:
+				pinned = true
+				break
+
+	if pinned:
+		_push_speed = 0.0
+		var p_along_pin := velocity.dot(push_dir)
+		if p_along_pin > 0.0:
+			velocity -= push_dir * p_along_pin
+		var rb_along_pin := rb.linear_velocity.dot(push_dir)
+		if rb_along_pin > 0.0:
+			rb.linear_velocity -= push_dir * rb_along_pin
+		return
+
+	rb.sleeping = false
+	_push_speed = move_toward(_push_speed, target_speed, push_accel * delta)
+	var next_speed := _push_speed
+	var rb_cmd_speed := next_speed
+	if not rollable:
+		# Compensate single-step floor friction and linear damping so sliding crates integrate at next_speed
+		var mu := rb.physics_material_override.friction if rb.physics_material_override != null else 0.65
+		rb_cmd_speed = next_speed * (1.0 + maxf(rb.linear_damp, 0.0) * delta) + mu * gravity * delta
+	var rb_v := rb.linear_velocity
+	var rb_horiz := Vector3(rb_v.x, 0.0, rb_v.z)
+	var rb_perp := rb_horiz - push_dir * rb_horiz.dot(push_dir)
+	var new_rb_horiz := push_dir * rb_cmd_speed + rb_perp * (1.0 - minf(delta * 4.0, 0.3))
+	rb.linear_velocity = Vector3(new_rb_horiz.x, rb_v.y, new_rb_horiz.z)
+	if rollable and rb.has_method("get_radius"):
+		var r := maxf(float(rb.call("get_radius")), 0.05)
+		var omega_target := Vector3(new_rb_horiz.z / r, 0.0, -new_rb_horiz.x / r)
+		rb.angular_velocity = rb.angular_velocity.lerp(omega_target, 1.0 - exp(-12.0 * delta))
+
+	# Pre-clamp player push-direction velocity to next_speed * 0.98 to eliminate move_and_slide sawtooth
+	var p_along := velocity.dot(push_dir)
+	var max_p_along := next_speed * 0.98
+	if p_along > max_p_along:
+		velocity -= push_dir * (p_along - max_p_along)
+
+
+# ── ball riding / pedaling (Task B) ──────────────────────────────────────────
+
+func is_riding_ball() -> bool:
+	return is_instance_valid(riding_ball) and _action_state == &"riding_ball"
+
+
+func get_riding_ball() -> RigidBody3D:
+	return riding_ball if is_riding_ball() else null
+
+
+func try_mount_ball(target_ball: RigidBody3D = null) -> bool:
+	if not is_inside_tree() or state != EXPLORE:
+		return false
+	if is_instance_valid(held_two_handed):
+		return false
+	if _action_state in [&"climbing", &"mounting_ball", &"riding_ball", &"downed", &"sitting"]:
+		return false
+	var ball := target_ball if target_ball != null else _find_nearby_rideable_ball()
+	if not is_instance_valid(ball) or not (ball is RigidBody3D):
+		return false
+	if ball.freeze or ball == held_two_handed or not ball.is_in_group(&"rideable_ball"):
+		return false
+	if ball.has_method("is_rideable") and not bool(ball.call("is_rideable")):
+		return false
+	if ball == _dismounted_ball and _ride_regrab_cooldown > 0.0:
+		return false
+	var br := _get_ball_radius(ball)
+	var ball_top := ball.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE)
+	if not _has_ride_headroom_at(ball_top, ball):
+		return false
+	if crouching:
+		set_crouching(false)
+	var prof := _get_ball_ride_profile(ball)
+	riding_ball = ball
+	_mount_from = global_position
+	_mount_t = 0.0
+	_mount_dur = float(prof.get("mount_time", 0.28))
+	_action_state = &"mounting_ball"
+	_ride_balance_offset = Vector3.ZERO
+	_push_target = null
+	_push_grace_timer = 0.0
+	velocity = Vector3.ZERO
+	floor_snap_length = 0.0
+	if _stair_stepper != null:
+		_stair_stepper.reset(false)
+	add_collision_exception_with(ball)
+	if _char_anim != null and _char_anim.has_clip(&"jump_start"):
+		_char_anim.play_gesture(&"jump_start", _mount_dur, 1.15)
+	return true
+
+
+func dismount_ball(wish_dir: Vector3 = Vector3.ZERO) -> void:
+	if not is_instance_valid(riding_ball) and _action_state != &"riding_ball" and _action_state != &"mounting_ball":
+		return
+	var ball := riding_ball
+	var ball_v := Vector3(ball.linear_velocity.x, 0.0, ball.linear_velocity.z) if is_instance_valid(ball) else Vector3.ZERO
+	var w := Vector3(wish_dir.x, 0.0, wish_dir.z)
+	if w.length_squared() > 0.0001:
+		w = w.normalized()
+	var v_horiz := ball_v * 0.65 + w * 1.5
+	velocity = Vector3(v_horiz.x, jump_velocity * 1.05, v_horiz.z)
+	_dismounted_ball = ball
+	_ride_regrab_cooldown = RIDE_REGRAB_COOLDOWN
+	riding_ball = null
+	_mount_t = 1.0
+	_ride_balance_offset = Vector3.ZERO
+	_action_state = &""
+	floor_snap_length = 0.0
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
+	if _stair_stepper != null:
+		_stair_stepper.reset(false)
+	if _char_anim != null and _char_anim.has_clip(&"jump_start"):
+		_char_anim.play_gesture(&"jump_start", 0.24, 1.15)
+
+
+func _clear_ball_ride_if_invalid() -> void:
+	if is_instance_valid(riding_ball):
+		remove_collision_exception_with(riding_ball)
+	riding_ball = null
+	_mount_t = 1.0
+	_ride_balance_offset = Vector3.ZERO
+	if _action_state == &"mounting_ball" or _action_state == &"riding_ball":
+		_action_state = &""
+
+
+func _find_nearby_rideable_ball() -> RigidBody3D:
+	if not is_inside_tree():
+		return null
+	var best: RigidBody3D = null
+	var best_score := INF
+	for node in get_tree().get_nodes_in_group(&"rideable_ball"):
+		if not (node is RigidBody3D):
+			continue
+		var rb := node as RigidBody3D
+		if rb.freeze or rb == held_two_handed:
+			continue
+		if rb == _dismounted_ball and _ride_regrab_cooldown > 0.0:
+			continue
+		var br := _get_ball_radius(rb)
+		var d_xz := Vector2(rb.global_position.x - global_position.x, rb.global_position.z - global_position.z).length()
+		var max_reach := br + CAPSULE_RADIUS + 0.65
+		if d_xz > max_reach:
+			continue
+		if absf(rb.global_position.y - (global_position.y + br)) > 0.85:
+			continue
+		if d_xz < best_score:
+			best_score = d_xz
+			best = rb
+	return best
+
+
+func _try_airborne_mount_ball() -> bool:
+	if not is_inside_tree() or is_instance_valid(held_two_handed):
+		return false
+	for node in get_tree().get_nodes_in_group(&"rideable_ball"):
+		if not (node is RigidBody3D):
+			continue
+		var rb := node as RigidBody3D
+		if rb.freeze or rb == held_two_handed:
+			continue
+		if rb == _dismounted_ball and _ride_regrab_cooldown > 0.0:
+			continue
+		var br := _get_ball_radius(rb)
+		var d_xz := Vector2(global_position.x - rb.global_position.x, global_position.z - rb.global_position.z).length()
+		var dy := global_position.y - rb.global_position.y
+		if d_xz <= br * 0.78 and dy >= br * 0.65 and dy <= br + 0.28:
+			var ball_top := rb.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE)
+			if not _has_ride_headroom_at(ball_top, rb):
+				continue
+			if crouching:
+				set_crouching(false)
+			riding_ball = rb
+			_action_state = &"riding_ball"
+			_mount_t = 1.0
+			_ride_balance_offset = Vector3.ZERO
+			_push_target = null
+			_push_grace_timer = 0.0
+			add_collision_exception_with(rb)
+			global_position = ball_top
+			velocity = Vector3(rb.linear_velocity.x, 0.0, rb.linear_velocity.z)
+			return true
+	return false
+
+
+func _tick_dismount_exception(delta: float) -> void:
+	if _ride_regrab_cooldown > 0.0:
+		_ride_regrab_cooldown = maxf(0.0, _ride_regrab_cooldown - delta)
+	if _dismounted_ball == null:
+		return
+	if not is_instance_valid(_dismounted_ball):
+		_dismounted_ball = null
+		return
+	if _ride_regrab_cooldown > 0.0:
+		return
+	# Only restore collision once the player capsule has fully cleared the ball envelope
+	var br := _get_ball_radius(_dismounted_ball)
+	var bpos := _dismounted_ball.global_position
+	var cap_bot := global_position + Vector3.UP * CAPSULE_RADIUS
+	var cap_top := global_position + Vector3.UP * (CAPSULE_HEIGHT - CAPSULE_RADIUS)
+	var closest_y := clampf(bpos.y, cap_bot.y, cap_top.y)
+	var closest_pt := Vector3(global_position.x, closest_y, global_position.z)
+	if closest_pt.distance_to(bpos) > br + CAPSULE_RADIUS + 0.06:
+		remove_collision_exception_with(_dismounted_ball)
+		_dismounted_ball = null
+
+
+func _get_ball_radius(ball: RigidBody3D) -> float:
+	if is_instance_valid(ball) and ball.has_method("get_radius"):
+		return maxf(float(ball.call("get_radius")), 0.1)
+	return 0.40
+
+
+func _get_ball_ride_profile(ball: RigidBody3D) -> Dictionary:
+	if is_instance_valid(ball) and ball.has_method("get_ride_profile"):
+		return ball.call("get_ride_profile") as Dictionary
+	return {
+		"max_speed": 4.6,
+		"sprint_speed": 5.8,
+		"accel": 9.5,
+		"brake": 12.0,
+		"turn_accel": 14.0,
+		"coast_damp": 0.85,
+		"mount_time": 0.28,
+		"cam_height_bonus": 0.15,
+		"cam_arm_bonus": 0.25,
+		"pedal_anim_scale": 1.15,
+	}
+
+
+func _has_ride_headroom_at(feet_pos: Vector3, ball: RigidBody3D) -> bool:
+	if not is_inside_tree() or _stand_query == null:
+		return true
+	var world := get_world_3d()
+	if world == null or world.direct_space_state == null:
+		return true
+	var space := world.direct_space_state
+	var excl: Array[RID] = [get_rid()]
+	if is_instance_valid(ball):
+		excl.append(ball.get_rid())
+	var headroom_center_y := CROUCH_CAPSULE_HEIGHT + (CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT) * 0.5 + 0.02
+	_stand_query.transform = Transform3D(Basis.IDENTITY, feet_pos + Vector3.UP * headroom_center_y)
+	_stand_query.collision_mask = collision_mask
+	_stand_query.exclude = excl
+	if not space.intersect_shape(_stand_query, 1).is_empty():
+		return false
+	_ray_query.from = feet_pos + Vector3.UP * 0.90
+	_ray_query.to = feet_pos + Vector3.UP * (CAPSULE_HEIGHT + 0.06)
+	_ray_query.collision_mask = collision_mask
+	_ray_query.exclude = excl
+	return not space.intersect_ray_into(_ray_query, _ray_result)

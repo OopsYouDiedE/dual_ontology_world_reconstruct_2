@@ -22,3 +22,7 @@ outputs/subtitles/
 Music/**/*.autosave
 Music/**/.~lock.*
 Music/**/~$*
+
+# Local SIL OFL newspaper font binaries (~184MB, kept local)
+docs/newspaper/fonts/**/*.ttf
+docs/newspaper/fonts/**/*.otf

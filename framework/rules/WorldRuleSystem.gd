@@ -1,6 +1,6 @@
 extends Node
 class_name WorldRuleSystem
-## One resident world rule — a system axiom of the world, written once (docs/design/world-rules-quantum-spin.md).
+## One resident world rule — a system axiom of the world, written once (framework/rules/README.md).
 ## A level never switches it on or off: the rule is listed once in project settings
 ## (`academy/world_rules/systems`, like an autoload) and WorldRuleHost wakes it only where nodes
 ## carrying one of its TAGS (groups) stand. No such node in the level: never instantiated.

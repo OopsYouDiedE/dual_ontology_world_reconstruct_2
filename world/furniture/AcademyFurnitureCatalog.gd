@@ -1,25 +1,14 @@
 extends RefCounted
 class_name AcademyFurnitureCatalog
-## Unified Furniture Catalog & Material Refinement Pipeline for The Sleeping Academy.
-## Merges Chapter 1 (Expedition-01 / ArchBuilder recipes) and Mainline (Public Hall /
-## KayKit CC0 / Academy GLBs) into one shared catalog with cohesive 1900s European
+## Recipe-based Furniture Catalog and Material Pipeline.
+## Spawns procedural furniture recipes via ComponentFactory.
+## 
 ## manor & cathedral materials (grained varnished walnut, aged oak, brushed antique
 ## brass, wrought iron, woven linen, wool baize, oxblood leather, beeswax, honed slate).
 
 const Factory := preload("res://world/building/recipes/Shared/ComponentFactory.gd")
-const RenderProfile := preload("res://framework/rendering/AcademyRenderProfile.gd")
 
-const GLB_CATALOG := {
-	"manor_table_long": {"path": "res://assets/furniture/kaykit_cc0/table_long.glb", "preset": "walnut_varnish"},
-	"manor_chair": {"path": "res://assets/furniture/kaykit_cc0/chair.glb", "preset": "walnut_varnish"},
-	"academy_side_chair": {"path": "res://assets/props/academy/academy_side_chair.glb", "preset": "walnut_varnish"},
-	"manor_stool": {"path": "res://assets/furniture/kaykit_cc0/stool.glb", "preset": "oak_aged"},
-	"manor_shelf_large": {"path": "res://assets/furniture/kaykit_cc0/shelf_large.glb", "preset": "walnut_varnish"},
-	"manor_chest": {"path": "res://assets/furniture/kaykit_cc0/chest.glb", "preset": "oak_aged",
-		"interaction": {"title_zh": "木箱", "title_en": "Chest", "verb_zh": "翻找", "verb_en": "Search", "action_id": "search_container", "anchor_offset": [0, 0.6, 0]}},
-	"supply_crates": {"path": "res://assets/furniture/kaykit_cc0/crates_stacked.glb", "preset": "oak_aged"},
-	"brass_candle_triple": {"path": "res://assets/furniture/kaykit_cc0/candle_triple.glb", "preset": "brass_antique"},
-}
+const GLB_CATALOG := {}
 
 const RECIPE_CATALOG := {
 	"bookshelf": {"recipe": "Cabinets/Bookshelf", "preset": "walnut_varnish"},
@@ -68,8 +57,8 @@ static func material(preset: String) -> StandardMaterial3D:
 		return _mat_cache[preset]
 
 	var m := StandardMaterial3D.new()
-	var wood_albedo := _load_tex(RenderProfile.TRI_WOOD_ALBEDO)
-	var wood_normal := _load_tex(RenderProfile.TRI_WOOD_NORMAL)
+	var wood_albedo: Texture2D = null
+	var wood_normal: Texture2D = null
 
 	match preset:
 		"walnut_varnish":

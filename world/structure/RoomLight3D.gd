@@ -8,7 +8,6 @@ extends OmniLight3D
 ##   window  exterior aperture, follows the clock (the only light the time of day touches)
 ##   fill    soft ceiling fill, left as authored
 
-const RenderProfile := preload("res://framework/rendering/AcademyRenderProfile.gd")
 
 @export_enum("lamp", "hearth", "window", "fill") var kind: String = "lamp":
 	set(v):
@@ -21,4 +20,5 @@ func _ready() -> void:
 
 func _tune() -> void:
 	if kind in ["lamp", "hearth", "window"]:
-		RenderProfile.tune_omni_light(self, kind)
+		shadow_enabled = (kind != "fill")
+		light_energy = 1.6 if kind == "hearth" else (1.2 if kind == "lamp" else 1.0)

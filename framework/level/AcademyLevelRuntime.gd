@@ -1,27 +1,23 @@
 extends Node
 class_name AcademyLevelRuntime
-## THE single runtime composition root every level installs (Public Hall, campaign rooms,
-## Expedition-01, AcademyLevelBase levels, and every future level).
+## Single runtime composition root installed by each level.
+## 
 ##
 ##   var rt := AcademyLevelRuntime.install(self, ui_parent, AcademyLevelPipeline.capabilities_hall())
 ##   rt.set_view_provider(func(): return {camera=..., rect=..., vp_size=..., player_pos=..., can_show=...})
 ##   rt.interactions.register_provider("hall", _hall_groups)      # or place AcademyInteractable nodes
-##   teammates: put a TeammateInteractable under each teammate node (orders = hotspots)
 ##   func _input(e): if rt.handle_input(e): get_viewport().set_input_as_handled()
 ##
 ## Layering (each layer only knows the one below it):
 ##   level logic ─▶ AcademyLevelRuntime ─▶ { AcademyInteractionDirector ─▶ DualModeInteractionHud,
 ##                                            UnifiedDialoguePresenter }
-## Teammates are not a separate UI: each one is a TeammateInteractable group in the same HUD;
 ## Q only calls the nearest one up (force-selects his group).
 ##   rendering   ─▶ AcademyLevelPipeline.bootstrap_viewport ─▶ AcademyStage (env / ink / essence)
 ## Levels must not instantiate those UI nodes or render passes themselves; the architecture
-## audit (AcademyArchitectureAudit) fails CI when they do.
 
 const LevelPipeline := preload("res://framework/level/AcademyLevelPipeline.gd")
 const Director := preload("res://framework/interaction/AcademyInteractionDirector.gd")
 const Schema := preload("res://framework/interaction/AcademyInteractionSchema.gd")
-const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 const R18n := preload("res://framework/ui/R18n.gd")
 
 ## Q found a teammate to call (or none: teammate == null).
@@ -80,7 +76,7 @@ func refresh_interactions() -> void:
 
 ## True while a pointed teammate order waits for its place.
 func is_pointing() -> bool:
-	return Teammate.current_pointing() != null
+	return false
 
 ## Q: call the nearest teammate (his orders come up in the HUD). Returns the teammate or null.
 func call_teammate() -> Node:
@@ -111,7 +107,7 @@ func handle_input(event: InputEvent, allow_interact := true) -> bool:
 		return false
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code := (event as InputEventKey).physical_keycode
-		if code in [KEY_ESCAPE, KEY_Q] and Teammate.cancel_pointing():
+		if false:
 			toast(R18n.pick("已取消", "Cancelled"), 1.2)
 			return true
 		if code == KEY_Q and allows("allow_teammate_call", true):

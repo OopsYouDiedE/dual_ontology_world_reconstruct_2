@@ -1,6 +1,6 @@
 class_name RoomSpec
 extends Resource
-## Procedural roguelike room data model (1900 Liminal World-OS).
+## Procedural roguelike room data model.
 ## Coordinate convention matches RoomPuzzlePiece3D:
 ##   +X = East, +Z = South, clockwise 90 deg rotation: (lx, lz) -> (-lz, lx).
 ##   Discrete elevation layers: level in {-1, 0, 1, 2} -> Y = level * HALF_STEP (-1.6 / 0.0 / +1.6 / +3.2m).
@@ -65,7 +65,7 @@ const FORBIDDEN_PROP_KEYWORDS: Array[String] = [
 ## { "lx": int, "lz": int, "level": int, "virtual_by_default": bool }
 @export var light_anchors: Array[Dictionary] = []
 
-## 1900 liminal props (strictly no pocket watch or lantern):
+## Room props:
 ## { "id": String, "kind": String, "lx": int, "lz": int, "level": int, "offset": Vector3, "label": String, "item_id": String }
 @export var props: Array[Dictionary] = []
 

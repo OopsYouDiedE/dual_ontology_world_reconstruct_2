@@ -36,7 +36,6 @@ extends Marker3D
 @export_group("")
 
 const FurnitureCatalog := preload("res://world/furniture/AcademyFurnitureCatalog.gd")
-const Silhouette := preload("res://world/furniture/CatalogSilhouette.gd")
 
 func _ready() -> void:
 	add_to_group(&"level_anchor")
@@ -63,9 +62,7 @@ func _rebuild_model() -> void:
 	var holder := Node3D.new()
 	holder.name = "Model"
 	add_child(holder)
-	if model == "silhouette":
-		Silhouette.populate(holder, guid)
-	elif FurnitureCatalog.RECIPE_CATALOG.has(model) or "/" in model:
+	if FurnitureCatalog.RECIPE_CATALOG.has(model) or "/" in model:
 		FurnitureCatalog.spawn_recipe(holder, model, Vector3.ZERO, 0.0, model_params, model_preset)
 	else:
 		FurnitureCatalog.spawn_glb(holder, model, Vector3.ZERO, 0.0, 1.0, model_preset)

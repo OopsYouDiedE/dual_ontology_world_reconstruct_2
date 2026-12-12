@@ -1,7 +1,7 @@
 extends Node
 class_name UnifiedDialoguePresenter
 ## Unified bottom subtitle + independent system status toast + formant speech presenter
-## shared across Public Hall, Campaign Rooms, Expedition-01, StoryDirector cutscenes, and all levels.
+## shared across all levels.
 ## - Dedicated high-layer CanvasLayer (layer = 60) so subtitles stay bright above black fade curtains
 ## - Strictly decouples bottom-center Narrator Main Subtitle slot from top-center System Status Toast slot
 ##   so transient interaction/status toasts NEVER clear or overwrite active narrator Chinese subtitles

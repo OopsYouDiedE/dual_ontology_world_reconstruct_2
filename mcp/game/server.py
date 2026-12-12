@@ -16,18 +16,10 @@ from mcp.server.fastmcp import FastMCP, Image
 import environment
 
 ROOT = environment.ROOT
-SCENE = "res://levels/whitebox/1-1/1-1.tscn"
 SCENES = {
     "1-1": SCENE,
-    "1-2": "res://levels/whitebox/1-2/1-2.tscn",
-    "1-3": "res://levels/whitebox/1-3/1-3.tscn",
     "level1": SCENE,
-    "level2": "res://levels/whitebox/1-2/1-2.tscn",
-    "level3": "res://levels/whitebox/1-3/1-3.tscn",
     "controller_showcase": "res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
-    "observation_testbed": "res://levels/sandbox/test_observation/test_observation.tscn",
-    "quantum_rule_testbed": "res://levels/sandbox/test_quantum_rule/test_quantum_rule.tscn",
-    "spin_rule_testbed": "res://levels/sandbox/test_spin_rule/test_spin_rule.tscn",
 }
 AUTOLOAD = 'GameMcp="*res://mcp/game/GameControl.gd"'
 RENDERERS = ("forward_plus", "gl_compatibility")

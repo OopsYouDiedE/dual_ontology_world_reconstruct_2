@@ -1,10 +1,8 @@
 extends RefCounted
-## Production cast: Mixamo 52-bone story heroes (assets/characters/heroes/*.glb) with clean retargeted
 ## UAL mocap clips, unified CharacterAnimator, and CastDielectric Toon. Residents have no body model yet.
 const FINISH := preload("res://framework/rendering/actors/CastDielectric.gdshader")
 const CLOTH := preload("res://framework/rendering/actors/WardrobeCloth.gdshader")
 ## Zoned ink edge: materials whose name contains INK_TAG get CastInkEdge as next pass; a mesh with
-## vertex colours (the GLB's `ink` attribute) scales the edge per vertex (tools/character_pipeline/
 ## mpfb_detective/ink.py), otherwise the part is inked evenly.
 const INK := preload("res://framework/rendering/actors/CastInkEdge.gdshader")
 const INK_TAG := "_Ink"
@@ -13,9 +11,7 @@ const Animator := preload("res://gameplay/crossing/CharacterAnimator.gd")
 const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 static var _materials := {}
 
-## Story heroes (detective, hale, quer, lucian, demon): own GLB with clean retargeted clips.
 ## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
-const HERO_DIR := "res://assets/characters/heroes/%s.glb"
 const WHITEBOX_HERO_ID := "whitebox"
 const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
 const HERO_ONE_SHOT := [&"interact", &"ward", &"repair"]
@@ -32,14 +28,14 @@ const HERO_FEATURES := {
 }
 
 static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -> bool:
-	var scene_path := WHITEBOX_SCENE if id == WHITEBOX_HERO_ID else (HERO_DIR % id)
+	var scene_path := WHITEBOX_SCENE
 	var scene := load(scene_path) as PackedScene
 	if scene == null: return false
 	var body := scene.instantiate() as Node3D
 	_apply_finish(body, id)
 	var animation := body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var one_shots := WHITEBOX_ONE_SHOT if id == WHITEBOX_HERO_ID else HERO_ONE_SHOT
+	var one_shots := WHITEBOX_ONE_SHOT
 	for clip in animation.get_animation_list():
 		animation.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in one_shots else Animation.LOOP_LINEAR
 	parent.add_child(body)

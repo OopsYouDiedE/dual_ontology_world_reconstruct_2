@@ -16,7 +16,6 @@ const SlotInv := preload("res://framework/inventory/SlotInventory.gd")
 const WorldCont := preload("res://framework/inventory/WorldContainer.gd")
 const InvHud := preload("res://framework/inventory/InventoryHud.gd")
 const Persistence := preload("res://framework/inventory/InventoryPersistence.gd")
-const StrapRig := preload("res://framework/inventory/StrapEquipmentRig.gd")
 
 var _passed := 0
 var _failed := 0
@@ -287,19 +286,12 @@ func _test_strap_3d_rig_and_hud() -> void:
 	root.add_child(skel)
 
 	var inv := SlotInv.new()
-	var rig := StrapRig.new()
 	var hud := InvHud.new()
 	root.add_child(inv)
-	root.add_child(rig)
 	root.add_child(hud)
 
-	rig.bind_skeleton(skel)
-	rig.bind_inventory(inv)
 	hud.bind_inventory(inv)
 
-	var s0 := rig.get_socket(&"strap_0")
-	_assert(s0 != null and not s0.override_pose, "BoneAttachment3D strap socket enforces override_pose = false")
-	_assert(StrapRig.get_weight_lag_factor({"grid_size": Vector2i(2, 3)}) > StrapRig.get_weight_lag_factor({"grid_size": Vector2i(1, 1)}), "Weight lag scales with item footprint")
 
 	var radial := hud.get_radial_hud()
 	_assert(radial != null and radial.visible and not hud.is_menu_open(), "Normal gameplay shows radial HUD and hides full menu")
@@ -331,6 +323,5 @@ func _test_strap_3d_rig_and_hud() -> void:
 	_assert(snap.has("left_hand") and snap.has("right_hand") and snap.has("pocket") and snap.has("belt_slots") and snap.has("bag_slots"), "Playtest snapshot compatibility preserved")
 
 	hud.free()
-	rig.free()
 	inv.free()
 	skel.free()

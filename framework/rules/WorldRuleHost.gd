@@ -1,6 +1,6 @@
 extends Node
 class_name WorldRuleHost
-## WorldOS: the resident rules of the world, for one level (docs/design/world-rules-quantum-spin.md).
+## WorldOS: the resident rules of the world, for one level (framework/rules/README.md).
 ## AcademyLevelBase gives every level one. Which rules exist is project data — the script list in
 ## project settings `academy/world_rules/systems`, read like autoloads — and a level never
 ## switches a rule: the host looks for the nodes that carry each rule's tags (groups) inside the

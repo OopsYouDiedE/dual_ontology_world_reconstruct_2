@@ -1,99 +1,18 @@
-# 仓库目录结构契约（layout contract）
-#
-# 由 framework/level/AcademyArchitectureAudit.gd 的 layout.* 规则读取，
-# tests/architecture/architecture_unity_test.gd 与 tools/repo/architecture_audit.gd 执行。
-# 说明见 docs/production/project-structure.html；改结构时先改本文件，再移动文件（addons/path_guard）。
-#
-# 检查对象是 git 已跟踪（含已暂存）的文件；没有 git 时退回文件系统，跳过 [scan].ignore_dirs。
-# 只支持 TOML 的小子集：[表] / [表.子表]、key = "字符串" | 整数 | true/false | ["字符串", ...]（可跨行）、# 注释、带引号的键。
+# Repository directory layout contract (pure whitebox + protagonist UI + plugins)
 
-version = 1
-
-[scan]
-# 本机缓存与临时输出，不属于仓库内容
-ignore_dirs = [".git", ".godot", ".runtime", ".claude", ".pytest_cache", "artifacts", "bin", "obj", "node_modules", ".venv", "__pycache__"]
-
-# ---------------------------------------------------------------------------
-# 顶层：只允许以下目录与文件（规则 layout.top_level_allowed）
-# ---------------------------------------------------------------------------
-[top_level.dirs]
-app = "入口装配：主场景 Run.tscn 与 C# 拓扑桥（csproj 只编译 app/**/*.cs）"
-gameplay = "玩法系统运行时：玩家、观测与拓扑规则、黑焦油循环、路线与折返、营地、队伍、房间视图、规则书、剧本"
-levels = "关卡内容：正式白模关卡（whitebox/1-1~1-3）、共享房间结构与机关舞台（_shared）、沙盒试验关卡（sandbox）"
-world = "可复用场景构件：结构件、环境场、器械、大厅构件、道具、家具库、ArchBuilder 配方"
-framework = "统一管线：关卡基类/运行时/审计、UI、背包、小游戏、交互、渲染、环境、规则、剧情引擎、音乐"
-assets = "导入的原始美术与音频（GLB/PNG/OGG 连同 .import）"
-addons = "Godot 编辑器插件：archbuilder、editor_layout_manager、path_guard、room_puzzle_board、story_director"
-core = "纯 C# 领域逻辑与其单元测试（.gdignore，不进 Godot）"
-mcp = "项目游戏 MCP：GameControl 自动加载 + Python 服务"
-tests = "全部断言型测试、端到端脚本与夹具"
-tools = "非测试的开发脚本：检视、录制截图、人物管线、出征验收、试玩、仓库维护"
-docs = "制作文档、设计文档、研究素材（.gdignore）"
-Music = "用户本机的乐谱草稿区（不受本契约其它规则约束）"
-".codex" = "Codex 代理配置"
-".vscode" = "编辑器工作区配置"
-
-[top_level]
-files = [
-	".gitattributes", ".gitignore", "AGENTS.md", "README.md", "goal.md", "layout.toml",
-	"project.godot", "DualOntologyWorldReconstruct2.csproj", "Directory.Build.props",
-	"NuGet.Config", "global.json",
+[roots]
+allowed = [
+  "addons",
+  "assets",
+  "docs",
+  "framework",
+  "gameplay",
+  "levels",
+  "mcp",
+  "tests",
+  "tools",
+  "world",
 ]
-# 只检查“是否允许出现在顶层”，不再检查文件数、README、测试位置
-unmanaged = ["Music", ".codex", ".vscode"]
 
-# ---------------------------------------------------------------------------
-# 分层依赖（规则 layout.dependency）：依赖只能向左
-#   framework ← world ← gameplay ⇄ levels ← app
-# 每层列出它的 .gd/.tscn/.tres 中 res:// 引用允许指向的前缀；未列出的顶层目录一律禁止
-# （tests/ tools/ mcp/ 不在任何运行时层的列表里：运行时代码不得引用它们）。
-# ---------------------------------------------------------------------------
-[dependencies]
-framework = ["framework/", "assets/", "world/furniture/"]
-world = ["framework/", "world/", "assets/"]
-gameplay = ["framework/", "world/", "gameplay/", "levels/", "assets/"]
-levels = ["framework/", "world/", "gameplay/", "levels/", "assets/"]
-app = ["framework/", "world/", "gameplay/", "levels/", "app/", "assets/"]
-addons = ["addons/", "framework/", "world/", "gameplay/", "levels/", "assets/"]
-
-# 登记例外：文件 -> 额外允许的前缀（每条写明原因）
-[dependencies.exceptions]
-# StageSocket3D 按名加载种子机关舞台场景
-"world/structure/StageSocket3D.gd" = ["levels/_shared/stages/"]
-# 展厅借用正式角色演示队友交互
-"world/building/gallery/GallerySample3D.gd" = ["gameplay/crossing/"]
-"world/building/gallery/GalleryTeammate.gd" = ["gameplay/crossing/"]
-
-# ---------------------------------------------------------------------------
-# 单目录文件数（规则 layout.max_files_per_dir）：只数直接放在该目录的文件
-# ---------------------------------------------------------------------------
-[files]
-max_per_dir = 25
-uncounted_ext = ["uid", "import"]
-
-# 超出上限的目录：路径 = 原因
-[files.exceptions]
-"docs/production/media/tools" = "工具图解截图，按章节编号平铺，tools-guide.md 直接相对引用"
-"levels/whitebox/1-1/audio" = "Level 1 正式白模的自适应音乐与音效库，按事件名平铺"
-"assets/characters/heroes" = "五名正式角色的 GLB 及其提取贴图；提取物必须与 GLB 同目录（Godot 导入约定）"
-
-# ---------------------------------------------------------------------------
-# 禁止出现（规则 layout.forbidden、layout.test_location、layout.no_empty_dirs）
-# 通配符用 Godot String.match：* 可跨越 /
-# ---------------------------------------------------------------------------
 [forbidden]
-globs = ["*__pycache__/*", "*.pyc", "*.pyo", "*.DS_Store", "*Thumbs.db"]
-# 目录里只有这些占位文件时视为空目录
-placeholder_files = [".gitkeep", ".keep", ".gdignore"]
-
-[tests]
-root = "tests/"
-# 这些名字的文件只能放在 tests/ 下
-globs = ["*_test.gd", "*_test.py"]
-
-# ---------------------------------------------------------------------------
-# README（规则 layout.readme_present）：顶层与第二层目录各一份 README.md
-# ---------------------------------------------------------------------------
-[readme]
-max_depth = 2
-names = ["README.md"]
+patterns = ["__pycache__", "*.pyc", ".DS_Store", "Thumbs.db"]

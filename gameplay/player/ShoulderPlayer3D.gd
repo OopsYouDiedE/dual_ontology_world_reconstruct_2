@@ -1,7 +1,7 @@
 extends CharacterBody3D
 class_name ShoulderPlayer3D
 ## The detective in third person: tight over-the-shoulder exploring, with ONE Camera3D whose
-## target moves between states (route C of docs/design/desk-calibration-level.md §2):
+## target moves between states (route C of levels/sandbox/test_controller_showcase/test_controller_showcase.tscn §2):
 ##   EXPLORE       Explore_OTS: tight shoulder cam (pivot 1.54 m, +0.32 m, arm 1.35 m, vFOV 66°,
 ##                 near 0.03 m); tighter still in narrow halls (0.26 m / 1.05 m when side clearance
 ##                 < 1.8 m); F4 = 1P compare (eye 1.62 m, vFOV 68°); hold RMB with the lantern =
@@ -13,7 +13,7 @@ class_name ShoulderPlayer3D
 ## camera. The body hides (shadow only) in 1P states. Spring arm: sphere probe r 0.18 m, margin
 ## 0.08 m, fast-in (λ 22) / slow-out (λ 5.5); below 0.65 m the body dithers out to 15 %.
 
-const Roster := preload("res://gameplay/crossing/Roster.gd")
+const ProductionCast := preload("res://gameplay/crossing/ProductionCast.gd")
 const Feel := preload("res://framework/level/FeelProfile.gd")
 const InputBuf := preload("res://framework/level/ActionInputBuffer.gd")
 const Feedback := preload("res://framework/level/MotionFeedbackController.gd")
@@ -122,7 +122,7 @@ const LANTERN_RING_GRIP := Transform3D(Basis.IDENTITY, Vector3(0, 0.318, 0))
 const HAND_OVER := 0.22
 
 @export_flags_3d_physics var camera_collision_mask := 15
-@export var hero_id := "detective"
+@export var hero_id := "whitebox"
 ## Opt-in AcademyStage.look_step smoothing (false keeps 1:1 raw mouse response).
 @export var use_look_smoothing := false
 @export var jump_velocity: float = 4.4
@@ -297,7 +297,7 @@ func _ready() -> void:
 	if effective_hero == "whitebox":
 		allow_crouch = true
 		allow_controller_actions = true
-	if Roster.attach(visual, effective_hero):
+	if ProductionCast.attach_hero(visual, effective_hero):
 		_char_anim = visual.get_meta("character_animator", null) as CharacterAnimator
 	_collect_geoms()
 	hand = Node3D.new()

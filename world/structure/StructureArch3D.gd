@@ -6,7 +6,6 @@ extends "res://world/structure/StructurePiece3D.gd"
 ## `fill_to`. Its ends snap onto columns and wall ends. Drag the end handles in 3D or in
 ## the 2D tab plan; set the rise in the Inspector.
 
-const Hall := preload("res://world/hall/gothic/GothicHallPiece3D.gd")
 
 enum Profile { ROUND, POINTED, SEGMENTAL, FLAT }
 
@@ -179,7 +178,7 @@ func rebuild() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Arch"
 	mi.mesh = mesh
-	mi.material_override = material if material != null else Hall.mat(material_key)
+	mi.material_override = material if material != null else _fallback_material()
 	add_child(mi)
 	if collision and mesh.get_surface_count() > 0:
 		var body := StaticBody3D.new()
@@ -201,3 +200,12 @@ func _box(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector3) -> vo
 	_quad(st, p.call(-1, -1, -1), p.call(-1, 1, -1), p.call(-1, 1, 1), p.call(-1, -1, 1))
 	_quad(st, p.call(1, -1, 1), p.call(1, 1, 1), p.call(1, 1, -1), p.call(1, -1, -1))
 	_quad(st, p.call(-1, 1, 1), p.call(-1, 1, -1), p.call(1, 1, -1), p.call(1, 1, 1))
+
+static var _default_mat: StandardMaterial3D = null
+
+static func _fallback_material() -> Material:
+	if _default_mat == null:
+		_default_mat = StandardMaterial3D.new()
+		_default_mat.albedo_color = Color(0.76, 0.75, 0.72, 1.0)
+		_default_mat.roughness = 0.85
+	return _default_mat

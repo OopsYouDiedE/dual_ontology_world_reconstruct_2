@@ -1,9 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://framework/vfx/LightAnchorTrail3D.gd" id="1_trail"]
-
-[node name="LightAnchorTrail3D" type="Trail3D"]
-width = 0.16
-lifetime = 0.65
-min_section_length = 0.04
-script = ExtResource("1_trail")

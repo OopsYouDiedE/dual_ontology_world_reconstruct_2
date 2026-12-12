@@ -5,7 +5,6 @@ extends "res://world/structure/StructurePiece3D.gd"
 ## point for walls, arches and other columns. Drag the radius handle (3D or the 2D tab plan),
 ## or tune everything in the Inspector.
 
-const Hall := preload("res://world/hall/gothic/GothicHallPiece3D.gd")
 
 enum Style { ROUND, SQUARE, OCTAGONAL, CLUSTERED }
 
@@ -59,7 +58,7 @@ func _footprint_radius() -> float:
 	return r * (1.4142 if style == Style.SQUARE else 1.0)
 
 func _mat() -> Material:
-	return material if material != null else Hall.mat(material_key)
+	return material if material != null else _fallback_material()
 
 func rebuild() -> void:
 	for child in get_children():
@@ -154,3 +153,12 @@ func _dress_cluster(m: Material, bh: float, ch: float, shaft_h: float) -> void:
 			_part(leaf, dir * radius * 1.095 + Vector3.UP * (height - ch * 0.56), m, "CapitalLeaf%d" % i)
 			var part := get_child(-1) as Node3D
 			part.rotate(Vector3.UP.cross(dir), 0.30)
+
+static var _default_mat: StandardMaterial3D = null
+
+static func _fallback_material() -> Material:
+	if _default_mat == null:
+		_default_mat = StandardMaterial3D.new()
+		_default_mat.albedo_color = Color(0.76, 0.75, 0.72, 1.0)
+		_default_mat.roughness = 0.85
+	return _default_mat

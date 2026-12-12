@@ -1,7 +1,7 @@
 extends Control
 class_name DualModeInteractionHud
 ## Universal Dual-Mode (Aggregated C+ / Distributed Detroit) Three-State Spatial Interaction HUD
-## for ALL current and future levels in The Sleeping Academy (Godot 4.7.2).
+## for all levels.
 ##
 ## Three unified interaction states across every level:
 ##   1. POTENTIAL   (4.6m - 9.5m, or outer frustum)        -> subtle breathing pip, zero clutter
@@ -9,7 +9,7 @@ class_name DualModeInteractionHud
 ##   3. SELECTED    (<= 2.85m and aimed within focus cone) -> glowing brass reticle + full action prompt
 ##
 ## Conflict-free unified keybinds (managed via AcademyUnifiedInput):
-##   - Primary interact: E (consistent across Public Hall, Campaign Rooms, Expedition-01 & future levels)
+##   - Primary interact: E (consistent across levels)
 ##   - C+ multi-action selection: Mouse Wheel or 1 / 2 / 3 (avoids Q teammate call, R lamp, F stomp, Tab manual)
 ##   - Detroit multi-hotspot selection: Aim at stationary 3D part + E
 ##   - Hot-toggle UI mode anytime (persisted across levels): V
@@ -190,7 +190,7 @@ func sync_view(camera: Camera3D, pixels_rect: Rect2, vp_size: Vector2, player_po
 	_evaluate_states()
 	queue_redraw()
 
-## Universal multi-group API for any level (Public Hall, Campaign Rooms, Expedition-01, future levels)
+## Universal multi-group API for any level (shared across all levels)
 func sync_groups(camera: Camera3D, pixels_rect: Rect2, vp_size: Vector2, player_pos: Vector3, new_groups: Array[Dictionary], enabled: bool) -> void:
 	mode = UnifiedInput.get_ui_mode()
 	groups = new_groups

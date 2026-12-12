@@ -1,5 +1,5 @@
 extends RefCounted
-## Lightweight runtime bilingual localization (r18n) for The Sleeping Academy.
+## Lightweight runtime bilingual localization (r18n) for runtime UI text.
 ## Works in both full gameplay and headless SceneTree tests without requiring an
 ## autoload. Default locale is "en" unless overridden via --lang=zh or set_locale().
 

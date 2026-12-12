@@ -8,16 +8,14 @@ extends RefCounted
 ## Plan space: metres, X right, Z down, relative to the LevelStructure3D.
 
 const Piece := preload("res://world/structure/StructurePiece3D.gd")
-const Route := preload("res://world/actors/ActorRoute3D.gd")
 const Interactable := preload("res://framework/interaction/AcademyInteractable.gd")
-const Teammate := preload("res://framework/interaction/TeammateInteractable.gd")
 const Hotspot := preload("res://framework/interaction/AcademyHotspot.gd")
 const Queue := preload("res://world/structure/StructureRebuildQueue.gd")
 const PlanView := preload("res://addons/archbuilder/plan_view.gd")
 
 ## Audit floor for a rule-blind mistake's visible wind-up (AGENTS.md: AI 前摇 >= 3.0 s).
 const MIN_TELEGRAPH := 3.0
-const ENV_DIRS := ["res://world/environment/"]
+const ENV_DIRS := []
 const SVG_DRAW_ORDER := ["floor", "generic", "env", "piece", "station", "stair", "assembly", "arch", "wall", "column", "mover", "trigger", "route", "beat", "sample", "note", "demo", "anchor"]
 
 ## Let @tool pieces finish building (they rebuild on queued frames) before reading outlines.
@@ -223,7 +221,7 @@ static func _environment(root: Node, structure: Node3D) -> Array:
 		var item := {
 			"path": str(root.get_path_to(n)),
 			"class": _class_of(n),
-			"group": "instrument" if n.get_script().resource_path.begins_with("res://world/instruments/") or n.is_in_group(&"env_sensor") else "field",
+			"group": "instrument" if n.get_script().resource_path.begins_with("res://world/structure/") or n.is_in_group(&"env_sensor") else "field",
 			"position": _v3(rel.origin),
 			"plan": _v2(Vector2(rel.origin.x, rel.origin.z)),
 			"params": _script_params(n),
@@ -344,10 +342,10 @@ static func _interactables(root: Node, structure: Node3D) -> Array:
 					"action_id": c.action_id, "dialogue_id": c.dialogue_id,
 					"unlock_flag": c.unlock_flag, "enabled": c.enabled,
 				})
-		if commands.is_empty() and not (n is Teammate):
+		if commands.is_empty():
 			commands.append({"id": gid, "part": "", "verb_en": n.verb_en, "verb_zh": n.verb_zh,
 				"action_id": n.action_id, "dialogue_id": n.dialogue_id, "unlock_flag": n.unlock_flag, "enabled": n.enabled})
-		if n is Teammate:
+		if false:
 			for o in n.orders():
 				commands.append({"id": str(o.get("id", "")), "part": str(o.get("part", "")),
 					"verb_en": str(o.get("verb_en", "")), "verb_zh": str(o.get("verb_zh", "")),
@@ -357,7 +355,7 @@ static func _interactables(root: Node, structure: Node3D) -> Array:
 		out.append({
 			"path": str(root.get_path_to(n)),
 			"id": gid,
-			"type": "teammate" if n is Teammate else "object",
+			"type": "object",
 			"title_en": n.title_en,
 			"title_zh": n.title_zh,
 			"enabled": n.enabled,

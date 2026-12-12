@@ -1,7 +1,7 @@
 extends RefCounted
 class_name AcademyUnifiedInput
-## Global input & interaction UI preference authority for ALL levels in The Sleeping Academy
-## (Public Hall, Campaign Crossing Rooms, Expedition-01, and all future chapters).
+## Global input & interaction UI preference authority for all levels.
+## 
 ##
 ## Conflict-free canonical keymap:
 ##   W/A/S/D     -> Move

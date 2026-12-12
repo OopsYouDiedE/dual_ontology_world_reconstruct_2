@@ -85,7 +85,7 @@ signal wall_rebuilt()
 # Persist authored openings in .tscn; detected child openings remain transient.
 @export var openings: Array[Dictionary] = []
 ## Level structures: false keeps collision and gameplay edges but hides the mesh at runtime
-## (e.g. the Public Hall, whose visible shell is a Gothic component). Always drawn in the editor.
+## (when the visible shell is provided separately). Always drawn in the editor.
 @export var draw_mesh: bool = true:
 	set(v):
 		draw_mesh = v

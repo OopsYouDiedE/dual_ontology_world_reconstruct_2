@@ -6,7 +6,7 @@ extends Marker3D
 ## game installs it here. Pick `preview_stage` to see any fixture in place while editing; the
 ## preview is editor-only and never saved. The fixture's front (+Z) faces the player's side.
 
-const STAGE_DIR := "res://levels/_shared/stages/"
+const STAGE_DIR := "res://levels/_shared/"
 
 @export var preview_stage: String = "":
 	set(v):

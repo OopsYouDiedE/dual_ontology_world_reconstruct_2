@@ -3,7 +3,7 @@ extends SceneTree
 ## Dumps loaded level metadata, door/route topology, room objects, and all live
 ## DualModeInteractionHud interactable candidates as clean JSON.
 
-const RunScene := preload("res://app/Run.tscn")
+const RunScene := preload("res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn")
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -75,7 +75,7 @@ func run() -> void:
 			"ui_mode": lvl.dual_ui.get_mode_name() if is_instance_valid(lvl.dual_ui) else "none",
 		}
 		report.door_topology = {
-			"note": "R-01 North Wing Porch -> connects H-00 Public Hall <-> R-02 Sunken Archive",
+			"note": "Level node layout summary",
 			"triggers": m.get("triggers", []),
 		}
 		for oid in lvl.spawned_objects:
@@ -90,7 +90,7 @@ func run() -> void:
 		await frames(5)
 		report.loaded_level = {
 			"level_id": "expedition_01_north_wing",
-			"title": "Expedition-01 (Sortie.tscn)",
+			"title": "Whitebox Scene",
 			"pipeline": "AcademyLevelRuntime (director → DualModeInteractionHud)",
 			"capabilities": exp.level_capabilities,
 			"ui_mode": exp.dual_ui.get_mode_name() if is_instance_valid(exp.dual_ui) else "none",
@@ -110,7 +110,7 @@ func run() -> void:
 		var obs: Dictionary = game.mcp_observe()
 		report.loaded_level = {
 			"level_id": str(obs.get("room", "camp")),
-			"title": "Public Hall (Run.tscn / FirstWatch)",
+			"title": "Main Scene",
 			"phase": str(obs.get("phase", "")),
 			"stage": str(obs.get("stage", "")),
 			"pipeline": "AcademyLevelRuntime (director → DualModeInteractionHud)",

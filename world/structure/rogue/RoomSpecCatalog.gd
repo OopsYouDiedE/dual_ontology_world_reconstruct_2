@@ -1,6 +1,6 @@
 class_name RoomSpecCatalog
 extends RefCounted
-## Prototype catalog of 7 liminal 1900 roguelike RoomSpec definitions.
+## Prototype catalog of 7 procedural RoomSpec definitions.
 ## All specs share level in {-1, 0, 1, 2}, pure Chinese display names, <= 2 active mechanisms,
 ## and strictly exclude pocket watches and lanterns.
 

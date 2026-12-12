@@ -12,7 +12,7 @@ extends EditorPlugin
 ##     member properties as the assembly's own parameters, save it as a reusable scene;
 ##   - the Inspector: every exported parameter, trigger actions, mover poses.
 ##
-## Verification hook (real editor window, see docs/production/tools-guide.md):
+## Verification hook (real editor window, see addons/archbuilder/README.md):
 ##   Godot --editor --path . -- --archbuilder-editor-capture=<scene.tscn>,<out.jpg>[,<node path>[,<view>]]
 ##   view: 3d (default) | 2d (plan in the 2D tab) | pick (clicks the 3D viewport centre, reports the selection)
 
@@ -48,8 +48,8 @@ const LABEL_ZH := {"SmartWall3D": "智能墙", "SmartFloorZone3D": "智能地面
 	"RecipeCagedLamp": "笼罩壁灯", "RecipeSchematic": "示意图板", "RecipeGothicLancetBay": "哥特尖拱窗龛", "RecipeGothicRoseWindow": "哥特玫瑰窗",
 	"RecipeFloorLamp": "落地灯", "RecipePottedPlant": "盆栽"}
 const MOUNT_ZH := {"ground": "落在地面上", "wall": "挂在墙上", "surface": "放在台面上", "opening": "嵌进墙上的洞口", "deck": "铺在地上", "run": "沿两点之间延伸"}
-## The demo gallery: one numbered exhibit per piece type (see world/building/gallery/).
-const GALLERY := "res://world/building/gallery/StructureGallery.tscn"
+## The demo gallery: one numbered exhibit per piece type (see world/building/).
+const GALLERY := ""
 
 var dock: Control
 var _scroll: ScrollContainer
@@ -976,8 +976,9 @@ func _draw_in_2d() -> void:
 	_open_plan()
 
 func _open_gallery() -> void:
+	return
 	if not ResourceLoader.exists(GALLERY):
-		notify("找不到演示长廊场景 %s。先运行 `Godot --headless --path . -s res://world/building/gallery/build_gallery.gd` 重新生成。" % GALLERY, true)
+			pass
 		return
 	EditorInterface.open_scene_from_path(GALLERY)
 	notify("已打开演示长廊：每个编号展台是一种构件，直接拖手柄试；F6 运行可走进去。")
@@ -1201,9 +1202,9 @@ func _save_assembly() -> void:
 	if a == root or a.get_parent() == null:
 		notify("这个结构组本身就是场景根节点，无法原地替换为实例：把它放进别的关卡场景里的结构根下再存。", true)
 		return
-	var path := save_assembly_scene(a, "res://world/assemblies")
+	var path := save_assembly_scene(a, "res://world/structure")
 	if path == "":
-		notify("保存结构组失败：看输出面板的错误信息，检查 res://world/assemblies 是否可写。", true)
+		notify("保存结构组失败：看输出面板的错误信息，检查 res://world/structure 是否可写。", true)
 		return
 	EditorInterface.get_resource_filesystem().scan()
 	# Replace the assembly by an instance of the saved scene (undoable).

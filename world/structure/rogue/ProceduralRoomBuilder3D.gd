@@ -1,9 +1,9 @@
 class_name ProceduralRoomBuilder3D
 extends RefCounted
-## Pure data-driven 1900 liminal 3D whitebox room geometry builder.
+## Data-driven 3D whitebox room geometry builder.
 ## Consumes a RoomSpec-compatible Resource and builds zero-coplanarity whitebox
 ## architecture, anti-snag half-level stairs, double-height skylight arch ribs,
-## three-state EdgeSeams, dual-state solidifiable light voxels, and 1900 props.
+## three-state EdgeSeams, dual-state solidifiable light voxels, and procedural props.
 
 @warning_ignore("shadowed_global_identifier")
 const MonolithicStairBuilder := preload("res://levels/_shared/MonolithicStairBuilder.gd")
@@ -637,7 +637,7 @@ static func build_piece_geometry(piece: Node3D, spec: Resource) -> Dictionary:
 	# 2b. Build continuous overhead water pipe network (SurfaceTool + hangers) for rooms with PORT_WATER.
 	_build_internal_water_pipe_network(water_pipe_root, spec, cells, pal)
 
-	# 3. Build 1900 liminal room props.
+	# 3. Build room props.
 	var prop_nodes: Array[Node3D] = []
 	var raw_props: Variant = _spec_get(spec, "props", [])
 	var default_cell := cells[0] if not cells.is_empty() else Vector3i.ZERO
@@ -1908,7 +1908,7 @@ static func _build_internal_water_pipe_network(
 		water_pipe_root.add_child(mi)
 
 
-## ── 1900 Liminal Room Props (No Pocket Watches, No Lanterns) ─────────────────
+## ── Procedural Room Props ───────────────────────────────────────────────────
 
 static func _build_prop(
 	props_root: Node,
@@ -2011,7 +2011,7 @@ static func _build_prop(
 			_box_bounds(prop, "WellFrameN", Vector3(-0.82, -0.06, -0.82), Vector3(0.82, 0.06, -0.74), pal["cast_iron"], false)
 			_box_bounds(prop, "WellFrameS", Vector3(-0.82, -0.06, 0.74), Vector3(0.82, 0.06, 0.82), pal["cast_iron"], false)
 		_:
-			# Generic 1900 iron plinth fallback for unknown prop kinds.
+			# Generic plinth fallback for unknown prop kinds.
 			_box_bounds(prop, "GenericPlinth", Vector3(-0.24, INSET, -0.24), Vector3(0.24, 0.72, 0.24), pal["cast_iron"], true)
 
 	return prop
@@ -2219,7 +2219,7 @@ static func _prop_minecart(prop: Node3D, pal: Dictionary) -> void:
 
 
 static func _prop_bookshelf(prop: Node3D, pal: Dictionary) -> void:
-	# Tall 1900 archival walnut bookcase with 5 shelves and bound ledger rows.
+	# Tall bookcase with 5 shelves.
 	var w := 1.36
 	var hw := w * 0.5
 	var h := 2.44
@@ -2243,7 +2243,7 @@ static func _prop_bookshelf(prop: Node3D, pal: Dictionary) -> void:
 
 
 static func _prop_arc_column(prop: Node3D, pal: Dictionary) -> void:
-	# Tall 1900 industrial carbon-arc column with brass electrode arms and glowing arc core.
+	# Tall lamp column.
 	_box_bounds(prop, "BasePlinth", Vector3(-0.28, INSET, -0.28), Vector3(0.28, 0.24, 0.28), pal["stone_curb"], true)
 	_cylinder(prop, "ColumnShaft", Vector3(0.0, 1.32, 0.0), 0.09, 0.14, 2.14, pal["cast_iron"], Vector3.ZERO, 12, true)
 	_cylinder(prop, "InsulatorCollar", Vector3(0.0, 2.44, 0.0), 0.13, 0.13, 0.10, pal["porcelain"], Vector3.ZERO, 12, false)

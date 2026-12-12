@@ -5,9 +5,9 @@ extends RefCounted
 ## so Buttons, DualModeInteractionHud, and Room Puzzle Board tiles play audio via native
 ## Control.play_theme_sound() with zero manual AudioStreamPlayer boilerplate.
 
-const SFX_CLICK := "res://levels/whitebox/1-1/audio/sfx_switch_on.ogg"
-const SFX_HOVER := "res://levels/whitebox/1-1/audio/sfx_switch_off.ogg"
-const SFX_LATCH := "res://levels/whitebox/1-1/audio/sfx_exit_latch.ogg"
+const SFX_CLICK := ""
+const SFX_HOVER := ""
+const SFX_LATCH := ""
 
 static var _cached_theme: Theme = null
 static var _stream_cache: Dictionary = {}

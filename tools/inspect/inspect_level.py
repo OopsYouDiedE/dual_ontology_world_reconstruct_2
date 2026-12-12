@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Single-command level diagnostic inspector for The Sleeping Academy.
+"""Single-command level diagnostic inspector.
 
 Usage:
-  python3 tools/inspect/inspect_level.py                  # Inspect default main scene (Public Hall)
+  python3 tools/inspect/inspect_level.py                  # Inspect default main scene
   python3 tools/inspect/inspect_level.py --scene r01      # Inspect Chapter 1 R-01 (AcademyLevelBase)
-  python3 tools/inspect/inspect_level.py --scene expedition # Inspect Expedition-01 North Wing
+  python3 tools/inspect/inspect_level.py --scene expedition # Inspect target scene
   python3 tools/inspect/inspect_level.py --json           # Print raw JSON payload
 """
 import argparse

@@ -1,5 +1,5 @@
 extends RefCounted
-## Unified movement and camera feel math shared by Expedition-01 and RoguePlayer.
+## Unified movement and camera feel math shared by the character controller.
 ## Keeps acceleration curves, stride pacing, aim scaling, and landing damping
 ## consistent across the lobby/rogue wing and the first-person expedition,
 ## extended with frame-rate-independent dampers, critically damped springs,

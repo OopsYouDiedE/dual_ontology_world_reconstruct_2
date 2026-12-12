@@ -4,7 +4,7 @@ extends SceneTree
 ##   2. 02_hud_with_strap_50pct.png: Normal gameplay HUD (50% opacity, bottom-left, WITH strap -> 3 quick slots on back arc)
 ##   3. 03_menu_open_crate_and_equipment.png: Inventory menu OPEN with crate + pocket + strap + backpack
 
-const LEVEL_SCENE := "res://levels/whitebox/1-1/1-1.tscn"
+const LEVEL_SCENE := "res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn"
 const WorldCont := preload("res://framework/inventory/WorldContainer.gd")
 const InvContainer := preload("res://framework/inventory/InventoryContainer.gd")
 const SlotInv := preload("res://framework/inventory/SlotInventory.gd")

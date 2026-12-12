@@ -7,7 +7,6 @@ const Components := preload("res://world/building/recipes/Shared/ComponentFactor
 const BAKER_VERSION := "v1"
 
 const SCENE_SOURCES := [
-	{"dir": "res://levels/_shared/structures", "category": "公共建筑", "group": "rooms", "grid": 2.4, "color": Color("60a5fa")},
 ]
 
 const CATEGORY_ZH := {

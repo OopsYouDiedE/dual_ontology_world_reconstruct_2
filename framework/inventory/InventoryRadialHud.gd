@@ -28,7 +28,7 @@ const QUICK_SLOT_SCALE: float = 1.0   # 36 x 36 px (Quick-select slots)
 const BASE_RING_RADIUS: float = 68.0
 const PAD_PX: float = 14.0
 
-# 1900s Watchmaker / Astrolabe palette (high internal contrast for crisp 50% alpha readability)
+# Smoked-obsidian radial HUD palette (high contrast for 50% alpha readability)
 const _OBSIDIAN_CORE := Color(0.06, 0.07, 0.09, 0.90)
 const _OBSIDIAN_OCCUPIED := Color(0.075, 0.085, 0.11, 0.94)
 const _OBSIDIAN_RECESS := Color(0.032, 0.038, 0.052, 0.92)

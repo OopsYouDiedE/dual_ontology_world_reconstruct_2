@@ -7,7 +7,10 @@ static func material(key: String) -> Material:
 	if materials.has(key): return materials[key]
 	if key not in ["glass", "emission", "gold"]:
 		var color := Color.hex((int(COLORS.get(key, 0xAD8158)) << 8) | 255)
-		materials[key] = preload("res://framework/rendering/surfaces/PaintedSurface.gd").make(color, 0.75 if "dark" in key or "stone" in key else 0.58)
+		var sm := StandardMaterial3D.new()
+		sm.albedo_color = color
+		sm.roughness = 0.75 if "dark" in key or "stone" in key else 0.58
+		materials[key] = sm
 		return materials[key]
 	var mat = StandardMaterial3D.new()
 	mat.albedo_color = Color.hex((int(COLORS.get(key,0xAD8158)) << 8) | 255)

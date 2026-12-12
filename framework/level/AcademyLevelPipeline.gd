@@ -1,12 +1,12 @@
 extends RefCounted
 class_name AcademyLevelPipeline
 ## Single unified level construction & capability pipeline for ALL current and future levels
-## in The Sleeping Academy (Public Hall, Campaign Rooms, Expedition-01, and Chapters 2+).
+## across all whitebox levels.
 ##
 ## Everything (rendering, camera feel, keybinds, dual-mode 3-state interaction UI,
 ## bottom subtitle dialogue, and teammate orders through the same interaction HUD with Q to call
 ## the nearest teammate) is unified by default.
-## Only explicit level-specific exceptions (e.g. `allow_jump = false` in Public Hall)
+## Only explicit per-level capability flags
 ## are declared in the level capability profile.
 
 const Stage := preload("res://framework/rendering/AcademyStage.gd")
@@ -18,7 +18,7 @@ static func capabilities_hall() -> Dictionary:
 	return {
 		"level_kind": "hall",
 		"is_safe_hub": true,
-		"allow_jump": false,         # Explicit exception: cannot jump inside Public Hall
+		"allow_jump": false,         # Per-level jump toggle
 		"allow_lamp": false,         # Explicit exception: lit safe hub
 		"allow_stomp": false,        # Explicit exception: safe hub
 		"allow_teammate_call": true, # Q calls the nearest teammate into the interaction HUD

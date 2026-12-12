@@ -2,7 +2,7 @@
 extends RefCounted
 ## Click selection for generated geometry. Godot only makes a node clickable in the 3D
 ## viewport (gives it a gizmo) when it has an owner in the edited scene; meshes that @tool
-## pieces build at load time have none, so clicking the Public Hall hit nothing.
+## pieces build at load time have none, so clicking generated meshes hits nothing.
 ## The editor plugin adopts such meshes: owner = their nearest authored ancestor (the
 ## piece), tagged with GENERATED_META. Godot then selects the piece when its mesh is
 ## clicked (deepest editable node), the scene tree dock hides the meshes, and they are

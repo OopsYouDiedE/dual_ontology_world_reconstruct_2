@@ -10,17 +10,16 @@ config_version=5
 
 [academy]
 
-world_rules/systems=PackedStringArray("res://gameplay/observation/QuantumRule.gd", "res://gameplay/topology/SpinRule.gd", "res://gameplay/tar_cycle/GlobalTarCycleRule.gd")
+world_rules/systems=PackedStringArray("res://gameplay/tar_cycle/GlobalTarCycleRule.gd")
 
 [application]
 
-config/name="The Sleeping Academy"
-run/main_scene="res://levels/whitebox/1-1/1-1.tscn"
-config/features=PackedStringArray("4.8", "C#", "Forward Plus")
+config/name="Whitebox Sandbox"
+run/main_scene="res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]
 
-AcademyMusic="*res://framework/audio/AcademyMusic.gd"
 GameMcp="*res://mcp/game/GameControl.gd"
 WindowFocusMouseGuard="*res://framework/input/WindowFocusMouseGuard.gd"
 TarWeatherDirector="*res://gameplay/tar_cycle/TarWeatherDirector.gd"
@@ -32,13 +31,9 @@ window/size/viewport_height=720
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 
-[dotnet]
-
-project/assembly_name="DualOntologyWorldReconstruct2"
-
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/path_guard/plugin.cfg", "res://addons/story_director/plugin.cfg", "res://addons/room_puzzle_board/plugin.cfg", "res://addons/editor_layout_manager/plugin.cfg")
+enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/path_guard/plugin.cfg", "res://addons/room_puzzle_board/plugin.cfg", "res://addons/editor_layout_manager/plugin.cfg")
 
 [input]
 

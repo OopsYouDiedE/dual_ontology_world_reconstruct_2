@@ -34,8 +34,6 @@ func run() -> void:
 	# ── 1. Project registration ──
 	var systems := PackedStringArray(ProjectSettings.get_setting("academy/world_rules/systems", PackedStringArray()))
 	check(systems.has(RULE_SCRIPT_PATH), "project.godot registers GlobalTarCycleRule.gd under academy/world_rules/systems")
-	check(systems.has("res://gameplay/observation/QuantumRule.gd") and systems.has("res://gameplay/topology/SpinRule.gd"),
-		"project.godot retains QuantumRule.gd and SpinRule.gd alongside GlobalTarCycleRule.gd")
 
 	var reg := WorldRuleHost.registered()
 	var reg_ids := reg.map(func(m): return str(m.rule_id))

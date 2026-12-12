@@ -1,5 +1,5 @@
 extends RefCounted
-## Unified 1900s Academy UI design tokens shared across HUD, command wheel,
+## Shared UI design tokens for HUD and menus.
 ## captions, manual, and rule cards.
 
 const UiAudio := preload("res://framework/ui/AcademyUiAudioTheme.gd")

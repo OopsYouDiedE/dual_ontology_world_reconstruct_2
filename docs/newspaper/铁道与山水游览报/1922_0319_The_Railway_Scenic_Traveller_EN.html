@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE RAILWAY &amp; SCENIC TRAVELLER — Spring Special, Chengxian XI (1922)</title>
+<title>THE RAILWAY &amp; SCENIC TRAVELLER — Spring Special Enlarged Edition (4 Pages), Chengxian XI (1922)</title>
 <link rel="stylesheet" href="../fonts/1922_fonts.css">
 <style>
 @page { size: 240mm 304mm; margin: 0; }
@@ -11,6 +11,7 @@
 html, body {
   margin: 0; padding: 0;
   background: #cbbda2; color: #1d1712;
+  font-family: "Local-OldStandard", "Old Standard TT", "Libre Baskerville", serif;
   font-weight: 400;
 }
 @media screen {
@@ -28,9 +29,16 @@ html, body {
   border: 1.8pt solid #1d1712; padding: 1.8pt;
   width: 100%; height: 294mm; position: relative;
 }
+.sheet.special-cover .sheet-frame {
+  border: 2.2pt double #8b2c24;
+  padding: 2pt;
+}
 .sheet-inner {
-  border: 0.7pt solid #1d1712; padding: 2.8mm 3.3mm 2.5mm;
+  border: 0.7pt solid #1d1712; padding: 2.6mm 3.2mm 2.3mm;
   width: 100%; height: 100%; position: relative;
+}
+.sheet.special-cover .sheet-inner {
+  border: 0.9pt solid #8b2c24;
 }
 .corner-orn { position: absolute; width: 6mm; height: 6mm; z-index: 5; background: #f1e5c8; }
 .c-tl { top: -0.5pt; left: -0.5pt; }
@@ -42,29 +50,49 @@ html, body {
 .red-stamp {
   display: inline-block;
   border: 1.3pt solid #8b2c24; color: #8b2c24;
-  padding: 0.7pt 4pt; font-weight: 700;
-  letter-spacing: 0.14em; font-size: 7.3pt;
+  padding: 0.6pt 4.5pt; font-family: "Oswald", "Cinzel", sans-serif;
+  font-weight: 700; letter-spacing: 0.12em; font-size: 6.9pt;
+  text-transform: uppercase;
+}
+.special-ribbon {
+  background: #8b2c24; color: #f5ebd2;
+  text-align: center; padding: 1.4pt 4pt;
+  font-family: "Oswald", "Cinzel", sans-serif;
+  font-size: 6.9pt; font-weight: 700; letter-spacing: 0.16em;
+  text-transform: uppercase; margin-bottom: 1.1mm;
 }
 
-.mast-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.6mm; }
-.mast-tbl td { vertical-align: middle; padding-bottom: 1mm; }
+.mast-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.5mm; }
+.mast-tbl td { vertical-align: middle; padding-bottom: 0.8mm; }
 .ear-cell { width: 46mm; }
-.ear-box { border: 1.3pt solid #1d1712; padding: 1.2pt; background: #eadcb9; }
-.ear-inner { border: 0.6pt dashed #1d1712; padding: 1.1mm 1.4mm; text-align: center; }
+.ear-box { border: 1.3pt solid #8b2c24; padding: 1.1pt; background: #eadcb9; }
+.ear-inner { border: 0.6pt dashed #8b2c24; padding: 1mm 1.3mm; text-align: center; }
 
-.tab-strip { width: 100%; height: 4.3pt; display: block; margin: 0.5mm 0 0.9mm; }
+.tab-strip { width: 100%; height: 4.3pt; display: block; margin: 0.4mm 0 0.8mm; }
 .vignette { height: 9pt; vertical-align: middle; margin-right: 3pt; }
-.dotted-rule { border: 0; border-top: 0.6pt dotted #3d3226; margin: 1.15mm 0; }
-.double-rule { border: 0; border-top: 1.6pt double #1d1712; margin: 1.2mm 0; }
+.dotted-rule { border: 0; border-top: 0.6pt dotted #3d3226; margin: 1.05mm 0; }
+.double-rule { border: 0; border-top: 1.6pt double #1d1712; margin: 1.1mm 0; }
 
-.dateline-tbl { width: 100%; border-collapse: collapse; border-bottom: 1.1pt solid #1d1712; margin-bottom: 1.8mm; }
-.dateline-tbl td { padding: 0.3mm 0 0.7mm; font-size: 7pt; }
-.folio-wrap { padding: 0 5mm; border-bottom: 1.8pt double #1d1712; margin-bottom: 2mm; }
+.dateline-tbl { width: 100%; border-collapse: collapse; border-bottom: 1.1pt solid #1d1712; margin-bottom: 1.4mm; }
+.dateline-tbl td { padding: 0.3mm 0 0.65mm; font-size: 6.9pt; }
+.folio-wrap { padding: 0 4mm; border-bottom: 1.8pt double #8b2c24; margin-bottom: 1.8mm; }
 .folio-tbl { width: 100%; border-collapse: collapse; }
-.folio-tbl td { padding: 0.3mm 0 0.7mm; font-size: 7.1pt; white-space: nowrap; }
+.folio-tbl td { padding: 0.3mm 0 0.65mm; font-size: 7pt; white-space: nowrap; }
+
+.ed-note-box {
+  border: 1pt solid #8b2c24;
+  background: #ede0bf;
+  padding: 1.3mm 2.1mm;
+  margin-bottom: 1.7mm;
+}
+.ed-note-label {
+  font-family: "Oswald", "Cinzel", sans-serif;
+  font-size: 7pt; font-weight: 700; color: #8b2c24;
+  letter-spacing: 0.09em; text-transform: uppercase; margin-right: 4pt;
+}
 
 .cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.cols-tbl > tbody > tr > td { vertical-align: top; padding: 0 2.2mm; border-right: 0.65pt solid #3d3226; }
+.cols-tbl > tbody > tr > td { vertical-align: top; padding: 0 2.1mm; border-right: 0.65pt solid #3d3226; }
 .cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
 .cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
 
@@ -72,69 +100,78 @@ html, body {
 .split-tbl > tbody > tr > td { vertical-align: top; padding: 0; }
 .split-left { padding-right: 2mm !important; border-right: 0.5pt dotted #4a3f32; }
 .split-right { padding-left: 2mm !important; }
-.split-plain-left { padding-right: 2mm !important; }
-.split-plain-right { padding-left: 2mm !important; }
 
-.plate-box { border: 1.2pt solid #1d1712; padding: 1.2pt; background: #e6d7b4; margin: 0 0 1.3mm; }
+.plate-box { border: 1.2pt solid #1d1712; padding: 1.2pt; background: #e6d7b4; margin: 0 0 1.4mm; }
 .plate-box img { width: 100%; display: block; }
-.plate-cap { font-size: 6.7pt; line-height: 1.25; padding: 1.3pt 2pt 0.7pt; text-align: center; border-top: 0.5pt solid #1d1712; }
+.plate-cap {
+  font-family: "IM FELL English", serif; font-style: italic;
+  font-size: 6.65pt; line-height: 1.25; padding: 1.3pt 2.5pt 0.7pt;
+  text-align: center; border-top: 0.5pt solid #1d1712;
+}
+
+.side-box {
+  border: 1.1pt solid #1d1712; padding: 1.1pt;
+  background: #ece0c0; margin-bottom: 1.7mm;
+}
+.side-box:last-child { margin-bottom: 0; }
+.side-inner { border: 0.55pt dashed #1d1712; padding: 1.35mm 1.65mm; }
+.side-head {
+  text-align: center; border-bottom: 0.8pt solid #1d1712;
+  padding-bottom: 1pt; margin-bottom: 1mm;
+  font-family: "Oswald", "Cinzel", sans-serif;
+  font-size: 7.7pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.side-head.red { color: #8b2c24; border-bottom-color: #8b2c24; }
 
 .gossip-box {
   border: 1.2pt solid #1d1712; padding: 1.2pt;
-  background: #ece0c0; margin: 1.2mm 0;
+  background: #ece0c0; margin: 0 0 1.5mm;
 }
-.gossip-inner { border: 0.6pt dashed #1d1712; padding: 1.4mm 1.8mm; }
+.gossip-inner { border: 0.6pt dashed #1d1712; padding: 1.35mm 1.7mm; }
 .gossip-head {
   text-align: center; border-bottom: 0.8pt solid #1d1712;
-  padding-bottom: 1pt; margin-bottom: 1.1mm;
+  padding-bottom: 1pt; margin-bottom: 1mm;
 }
 
-.p1-ads .ad-card { margin-bottom: 2.65mm; }
-.p1-ads .ad-card-in { padding: 1.4mm 1.65mm; }
-.p1-ads .ad-banner, .p1-ads .ad-banner-red { margin: -1.4mm -1.65mm 1.1mm; }
-.ad-card { border: 1.4pt solid #1d1712; padding: 1.2pt; margin-bottom: 1.7mm; background: #ebdeb9; }
-.ad-card:last-child { margin-bottom: 0; }
-.ad-card-in { border: 0.6pt solid #1d1712; padding: 1.25mm 1.6mm; }
+.mid-band { margin-top: 1.9mm; border-top: 1.2pt solid #1d1712; padding-top: 1.5mm; }
+.bottom-band { margin-top: 1.9mm; border-top: 1.5pt double #1d1712; padding-top: 1.5mm; }
+
+.ad-quad { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ad-quad td { width: 25%; vertical-align: top; padding: 0 1.1mm; }
+.ad-quad td:first-child { padding-left: 0; }
+.ad-quad td:last-child { padding-right: 0; }
+.ad-card { border: 1.3pt solid #1d1712; padding: 1.1pt; background: #ebdeb9; height: 100%; }
+.ad-card-in { border: 0.6pt solid #1d1712; padding: 1.2mm 1.45mm; }
 .ad-card-in.dashed { border-style: dashed; }
-.ad-card-in.double { border-width: 1.6pt; border-style: double; }
-.ad-banner { background: #1d1712; color: #f1e5c8; text-align: center; padding: 1.4pt 3pt; margin: -1.25mm -1.6mm 1.1mm; }
-.ad-banner-red { background: #8b2c24; color: #f1e5c8; text-align: center; padding: 1.4pt 3pt; margin: -1.25mm -1.6mm 1.1mm; }
-
-.mid-band { margin-top: 2.6mm; border-top: 1.2pt solid #1d1712; padding-top: 1.8mm; }
-.bottom-band { margin-top: 2.4mm; border-top: 1.5pt double #1d1712; padding-top: 1.8mm; }
-.quad-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.quad-tbl td {
-  width: 25%; vertical-align: top;
-  border: 0.8pt solid #1d1712; background: #ecdfb9;
-  padding: 1.75mm 1.85mm;
-}
-.quad-tbl td.dashed-cell { border-style: dashed; background: #efe3c2; }
+.ad-banner { background: #1d1712; color: #f1e5c8; text-align: center; padding: 1.3pt 3pt; margin: -1.2mm -1.45mm 0.95mm; }
+.ad-banner-red { background: #8b2c24; color: #f1e5c8; text-align: center; padding: 1.3pt 3pt; margin: -1.2mm -1.45mm 0.95mm; }
 
 .coupon-box {
-  margin-top: 2.4mm;
-  border: 1.4pt dashed #1d1712;
+  margin-top: 1.9mm;
+  border: 1.4pt dashed #8b2c24;
   background: #eadcb9;
-  padding: 2.1mm 2.8mm;
+  padding: 1.8mm 2.5mm;
 }
 .newsstand-bar {
-  margin-top: 1.8mm;
+  margin-top: 1.5mm;
   border-top: 0.8pt solid #1d1712;
   border-bottom: 0.8pt solid #1d1712;
-  padding: 1.1mm 2mm;
+  padding: 0.95mm 2mm;
   text-align: center;
   background: #e7d8b4;
 }
-table.press-tbl { width: 100%; border-collapse: collapse; font-size: 6.8pt; line-height: 1.26; margin: 0.7mm 0 1.1mm; }
+
+table.press-tbl { width: 100%; border-collapse: collapse; font-size: 6.55pt; line-height: 1.24; margin: 0.65mm 0 0.95mm; }
 table.press-tbl th {
   background: #e2d3ad;
   border-top: 1pt solid #1d1712; border-bottom: 0.8pt solid #1d1712;
   border-left: 0.5pt solid #5c4f3d; border-right: 0.5pt solid #5c4f3d;
-  padding: 1.4pt 2pt; font-weight: 700; text-align: left;
+  padding: 1.3pt 2pt; font-family: "Oswald", "Cinzel", sans-serif;
+  font-weight: 700; text-align: left; text-transform: uppercase; letter-spacing: 0.04em;
 }
-table.press-tbl td { border: 0.5pt solid #6a5c49; padding: 1.3pt 2pt; vertical-align: top; }
+table.press-tbl td { border: 0.5pt solid #6a5c49; padding: 1.25pt 2pt; vertical-align: top; }
 table.press-tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-html, body { font-family: "Local-OldStandard", "Old Standard TT", "Libre Baskerville", serif; }
 .mast-en {
   font-family: "Fraunces", "Cinzel", serif;
   font-size: 20.5pt; font-weight: 700; letter-spacing: 0.04em;
@@ -142,65 +179,87 @@ html, body { font-family: "Local-OldStandard", "Old Standard TT", "Libre Baskerv
 }
 .mast-sub-en {
   font-family: "IM FELL English", serif; font-style: italic;
-  font-size: 7.3pt; letter-spacing: 0.04em; margin-top: 1.8pt; color: #2b231b;
+  font-size: 7.2pt; letter-spacing: 0.04em; margin-top: 1.6pt; color: #2b231b;
 }
-.ear-en-h { font-family: "Oswald", sans-serif; font-size: 7.5pt; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; }
-.ear-en-p { font-family: "IM FELL English", serif; font-size: 6.5pt; line-height: 1.22; margin-top: 1pt; }
+.ear-en-h { font-family: "Oswald", sans-serif; font-size: 7.4pt; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #8b2c24; }
+.ear-en-p { font-family: "IM FELL English", serif; font-size: 6.4pt; line-height: 1.22; margin-top: 1pt; }
 .sec-bar-en {
-  background: #1d1712; color: #f1e5c8; padding: 1.3pt 4.5pt; margin-bottom: 1.3mm;
+  background: #1d1712; color: #f1e5c8; padding: 1.3pt 4.5pt; margin-bottom: 1.2mm;
   font-family: "Oswald", "Cinzel", sans-serif;
-  font-size: 7.25pt; letter-spacing: 0.12em; text-transform: uppercase;
+  font-size: 7.15pt; letter-spacing: 0.11em; text-transform: uppercase;
 }
+.sec-bar-en.red { background: #8b2c24; }
 .art-h-en {
   font-family: "Playfair Display", "Fraunces", serif;
-  font-size: 13.2pt; font-weight: 700; line-height: 1.13; margin: 0 0 0.9mm;
+  font-size: 13pt; font-weight: 700; line-height: 1.14; margin: 0 0 0.85mm;
+}
+.sub-h-en {
+  font-family: "Oswald", "Cinzel", sans-serif;
+  font-size: 7.6pt; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; margin: 0 0 0.5mm;
+}
+.byline-en {
+  font-family: "IM FELL English", serif; font-style: italic;
+  text-align: center; font-size: 7.1pt; color: #4a3d2e; margin: 0 0 1.1mm;
 }
 p.en {
   font-family: "Local-OldStandard", "Old Standard TT", "Libre Baskerville", serif;
-  font-size: 7.4pt; line-height: 1.32;
-  text-indent: 1.2em; text-align: justify; hyphens: auto; margin: 0 0 1.05mm;
+  font-size: 7.3pt; line-height: 1.33;
+  text-indent: 1.2em; text-align: justify; hyphens: auto; margin: 0 0 1mm;
 }
+p.en.compact { font-size: 6.9pt; line-height: 1.28; margin-bottom: 0.85mm; }
 p.noindent { text-indent: 0; }
-p.left { text-align: left; }
 .dc {
-  font-family: "Cinzel", "Fraunces", serif; font-size: 12.6pt; font-weight: 700;
-  display: inline-block; border: 0.7pt solid #1d1712; background: #e2d3ad;
-  padding: 0.5pt 2.3pt 0.2pt; margin-right: 2pt; vertical-align: -1pt;
+  font-family: "Cinzel", "Fraunces", serif; font-size: 12.2pt; font-weight: 700;
+  display: inline-block; border: 0.7pt solid #8b2c24; background: #e2d3ad; color: #8b2c24;
+  padding: 0.4pt 2.2pt 0.2pt; margin-right: 2pt; vertical-align: -1pt;
 }
-.en-loc { font-family: "Cinzel", serif; font-size: 6.35pt; font-weight: 700; letter-spacing: 0.04em; }
-.plate-cap { font-family: "IM FELL English", serif; font-style: italic; }
-.ad-wood { font-family: "Calistoga", "Fraunces", serif; font-size: 9pt; letter-spacing: 0.03em; text-align: center; line-height: 1.12; }
-.ad-scr { font-family: "Pinyon Script", "TeX Gyre Chorus", cursive; font-size: 11.6pt; text-align: center; line-height: 1.04; margin: 0.4pt 0 0.7pt; }
-.ad-p-en { font-family: "Old Standard TT", serif; font-size: 6.75pt; line-height: 1.26; text-align: left; margin: 0.55mm 0; }
-.ad-f-en { font-family: "Oswald", sans-serif; font-size: 6.05pt; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; border-top: 0.5pt dotted #1d1712; padding-top: 0.55mm; }
-.quad-h-en { font-family: "Oswald", "Cinzel", sans-serif; font-size: 7.4pt; font-weight: 700; letter-spacing: 0.07em; text-align: center; text-transform: uppercase; border-bottom: 0.6pt solid #1d1712; padding-bottom: 0.7pt; margin-bottom: 0.85mm; }
+.en-loc { font-family: "Cinzel", serif; font-size: 6.3pt; font-weight: 700; letter-spacing: 0.04em; color: #8b2c24; }
+.ad-wood { font-family: "Calistoga", "Fraunces", serif; font-size: 7.9pt; letter-spacing: 0.03em; text-align: center; line-height: 1.14; }
+.ad-p-en { font-family: "Local-OldStandard", "Old Standard TT", serif; font-size: 6.5pt; line-height: 1.26; text-align: justify; margin: 0.55mm 0; }
+.ad-f-en { font-family: "Oswald", sans-serif; font-size: 5.9pt; letter-spacing: 0.05em; text-align: center; text-transform: uppercase; border-top: 0.5pt dotted #1d1712; padding-top: 0.55mm; }
+.verse-en { font-family: "IM FELL English", serif; font-style: italic; font-size: 7pt; line-height: 1.34; text-align: center; margin: 0.8mm 0; color: #2b2218; }
+.index-list { margin: 0; padding: 0; list-style: none; }
+.index-list li {
+  font-family: "Local-OldStandard", "Old Standard TT", serif;
+  font-size: 6.75pt; line-height: 1.3; padding: 0.65mm 0;
+  border-bottom: 0.5pt dotted #6a5c49;
+}
+.index-list li:last-child { border-bottom: none; padding-bottom: 0; }
+.idx-num { font-family: "Oswald", sans-serif; font-weight: 700; color: #8b2c24; margin-right: 3pt; text-transform: uppercase; }
 </style>
 </head>
 <body>
 
-<section class="sheet">
+<!-- ==================== PAGE 1: SZECHWAN SALT-VALLEY LEAD ==================== -->
+<section class="sheet special-cover">
   <div class="sheet-frame">
-    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg><svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg><svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#1d1712" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#1d1712" stroke="none"/></g></svg><svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#1d1712" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
+    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
+    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
+    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
     <div class="sheet-inner">
+
+      <div class="special-ribbon">★ SPRING SPECIAL ENLARGED EDITION · FOUR FULL PAGES · THREE COPPERPLATES · UNABRIDGED DISPATCHES ★</div>
 
       <table class="mast-tbl">
         <tr>
           <td class="ear-cell">
             <div class="ear-box"><div class="ear-inner">
               <div class="ear-en-h">S.N.R. &amp; S.H.N.R.</div>
-              <div class="ear-en-p">20% Off Spring Excursion Returns<br>Valid 7 Days · All 3 Classes</div>
+              <div class="ear-en-p">20% Off Spring Excursion Returns<br>Valid 7 Days · All Three Classes</div>
             </div></div>
           </td>
           <td style="text-align:center;padding:0 2mm;">
             <h1 class="mast-en">The Railway &amp; Scenic Traveller</h1>
             <div class="mast-sub-en">
-              <span class="red-stamp">SPRING SPECIAL</span> &nbsp; Weekly Illustrated Gazette of Rail, River &amp; Resort Life in China
+              <span class="red-stamp">SPRING SPECIAL · 4 PAGES</span> &nbsp; Weekly Gazette of Rail, River &amp; Resort Life · Shanghai
             </div>
           </td>
           <td class="ear-cell">
             <div class="ear-box"><div class="ear-inner">
               <div class="ear-en-h">NEW NEW HOTEL</div>
-              <div class="ear-en-p">North Shore, West Lake, Hangchow<br>10% Off With Page-2 Coupon</div>
+              <div class="ear-en-p">North Shore, West Lake, Hangchow<br>10% Off With Page-4 Coupon</div>
             </div></div>
           </td>
         </tr>
@@ -210,139 +269,265 @@ p.left { text-align: left; }
 
       <table class="dateline-tbl">
         <tr>
-          <td style="width:32%;font-family:'IM FELL English',serif;font-style:italic;">Imperial Post Registered Newspaper</td>
+          <td style="width:31%;font-family:'IM FELL English',serif;font-style:italic;">Imperial Post Registered Newspaper</td>
           <td style="width:38%;text-align:center;font-family:'Cinzel',serif;font-weight:700;">SHANGHAI, SUNDAY, MARCH 19, CHENGXIAN XI (1922)</td>
-          <td style="width:30%;text-align:right;font-family:'Cinzel',serif;color:#8b2c24;font-weight:700;">SPRING SPECIAL · 8 CENTS</td>
+          <td style="width:31%;text-align:right;font-family:'Cinzel',serif;color:#8b2c24;font-weight:700;">PAGE 1 · SPECIAL ISSUE 8 CENTS</td>
         </tr>
       </table>
 
+      <div class="ed-note-box">
+        <p class="en noindent compact" style="margin:0;"><span class="ed-note-label">Editorial Note —</span> With the Awakening of Insects past and the Vernal Equinox at hand, the first Peach-Blossom Flood is rising in the Upper Yangtze while rapeseed blossoms turn the Kiangnan plains gold. Following widespread reader inquiries after last month's low-water Shu dispatch, this <i>Spring Special Enlarged Edition</i> expands to <b>four full pages</b>: Pages 1 through 3 are devoted wholly to unabridged travel narratives, three copperplate views, Customs river gauges, and spring railway timetables, reserving only four vetted merchant notices for Page 4.</p>
+      </div>
+
       <table class="cols-tbl">
         <tr>
-          <td style="width:65%;">
-            <div class="sec-bar-en">✦ SPRING FEATURE · THROUGH THE UPPER YANGTZE GORGES</div>
-            <h2 class="art-h-en" style="text-align:center;">Riding the First "Peach-Blossom Flood" Through Xiling Gorge &amp; On to Zigong</h2>
-            <p class="en noindent" style="text-align:center;font-family:'IM FELL English',serif;font-style:italic;font-size:7.1pt;color:#4a3d2e;margin-bottom:1.2mm;">By Shen Chi-ching &amp; Ku Wei-han, Our Special Travelling Correspondents</p>
+          <td style="width:68%;">
+            <div class="sec-bar-en red">✦ PAGE ONE FEATURE · LOW-WATER JOURNEY INTO SHU (PART II)</div>
+            <h2 class="art-h-en" style="text-align:center;">Three-Hundred-Foot Fir Derricks of Zigong &amp; the Spring Waters of Kiating</h2>
+            <p class="byline-en">By Shen Chi-ching, Our Special Travelling Correspondent</p>
 
             <div class="plate-box">
-              <img src="./assets/copperplate_xiling_gorge_steamer.jpg" alt="Xiling Gorge Steamer 1922">
-              <div class="plate-cap">Shallow-draught twin-screw steamer "Tienfu No. 2" bucking the rising spring current in Xiling Gorge, March, Chengxian XI (1922).</div>
+              <img src="./assets/copperplate_zigong_derricks.jpg" alt="Zigong Fir Brine Derricks along the Fuxi River 1922">
+              <div class="plate-cap">Plate I — Timber brine-well derricks rising three hundred feet above the Fuxi River at Zigong, with flat-bottomed salt barges below (from field photography).</div>
             </div>
 
             <table class="split-tbl">
               <tr>
                 <td class="split-left" style="width:50%;">
-                  <p class="en noindent"><span class="dc">A</span>fter ten days of gentle Shu-gorge rain, the Yangtze has cast off its winter lethargy. Boarding the shallow-draught steamer <i>Tienfu No. 2</i> at Ichang on March 2, we found the Customs river gauge already climbed from minus one foot in February to 3 ft. 8 in. Veterans call this first turbid rise the "Peach-Blossom Flood": boulder bars vanish beneath brown eddies while the current quickens to eight knots.</p>
-                  <p class="en">Approaching Wind-Box Gorge below White Emperor City, twin boilers roared as the hull trembled for forty-five minutes past the Yen-yu Rock. Where junks once needed a hundred straining trackers along cliff ledges, steam now lands passengers at Chungking in four days. Note for camera enthusiasts: fortress sentries at Nanchin Pass strictly forbid photographing river batteries.</p>
-                  <p class="en">Westward by sedan chair from Chungking lies the astonishing brine valley of Zigong—a forest of bamboo-bound fir derricks towering three hundred feet without a single iron girder, pumping black brine by buffalo whim and boiling salt over natural gas flames.</p>
-                  <p class="en" style="margin-bottom:0;">At a salt-merchants' tavern in Zigong, three of us dined handsomely on spiced boiled beef and fresh bean-curd for eighty cents Mex. Three days further west at Kiating, the snowy crown of Mount Omei gleams above the confluence of three green rivers.</p>
+                  <p class="en noindent"><span class="dc">L</span>eaving Chungking by the Futu Pass, the stone highway winds westward through Yungchwan, Yungchang, Lungchang, and Fushun across terraced hills bright with yellow rape. Travelling by bamboo sedan chair at eighty <i>li</i> a day, I sighted on the seventh afternoon a canopy of white vapour shrouding the Fuxi valley; before reaching the town gate, the creak of giant whims and the tang of coal smoke and sulphur announced the celebrated brine-fields of Tzeliutsing (Zigong) and Kungtsing.</p>
+                  <p class="en">Along the river bank rises a veritable forest of fir-timber derricks, the tallest exceeding three hundred feet, lashed wholly with iron hoops and split-bamboo cables—not a single imported steel girder among them—yet standing firm against decades of gales. Guided by a veteran salt merchant into a deep well-house at Tafenpao, I peered down a bore scarcely wider than a rice bowl drilled three thousand feet through solid rock. In the adjoining whim-shed, four muscular water buffaloes trotted briskly around a twenty-foot wooden drum, hauling up bamboo tubes brimming with black brine, which flowed for miles through elevated bamboo pipelines to the evaporating furnaces. Stranger still, beneath hundreds of cast-iron pans burned not coal alone, but natural gas piped directly from adjacent fire-wells day and night.</p>
                 </td>
                 <td class="split-right" style="width:50%;">
-                  <div class="gossip-box" style="margin-top:0;">
-                    <div class="gossip-head">
-                      <svg class="vignette" viewBox="0 0 64 16" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="14" x2="62" y2="14" stroke="#1d1712" stroke-width="1"/><rect x="10" y="6" width="22" height="7" fill="#1d1712"/><rect x="32" y="4" width="10" height="9" fill="#1d1712"/><rect x="14" y="2" width="4" height="4" fill="#1d1712"/><circle cx="15" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><circle cx="27" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><circle cx="37" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><path d="M44,13 L50,5 L55,10 L59,6 L62,13 Z" fill="none" stroke="#1d1712" stroke-width="0.9"/></svg><span style="font-family:'Fraunces',serif;font-size:8.6pt;font-weight:700;letter-spacing:0.06em;">HEARD ON THE EXPRESS</span>
-                    </div>
-                    <p class="en noindent" style="font-size:6.95pt;"><span class="en-loc">WEST LAKE TEA TRICK —</span> A Shanghai silk broker strolling past Yo Fei's Tomb bought five catties of "first-picking Lungching" at $1.50 from a beaming peasant—only to brew a pot of stale twigs disguised under a top dusting of green buds! Genuine Lungching opens ten days hence.</p>
-                    <hr class="dotted-rule">
-                    <p class="en noindent" style="font-size:6.95pt;"><span class="en-loc">NIGHT MAIL WATCH MYSTERY —</span> A compradore dozing aboard the 11 p.m. Nanking sleeper awoke minus his Swiss gold watch. Police at Hsiakwan recovered it inside a pantry-boy's felt shoe after the momentary blackout near Chinkiang. Bolt your berth door, gentlemen!</p>
-                    <hr class="dotted-rule">
-                    <p class="en noindent" style="font-size:6.95pt;margin-bottom:0;"><span class="en-loc">MOKANSHAN HOUSEBOATS —</span> Early bookings for May hill-station transfers from Hangchow are brisk; bamboo-poled boats now quote $12 Mex. for the overnight run up to Sanjaopu.</p>
-                  </div>
-
-                  <p class="en noindent" style="font-family:'IM FELL English',serif;font-style:italic;font-size:7pt;text-align:center;margin:1mm 0;border-top:0.5pt dotted #1d1712;padding-top:1mm;">"Try plain English first at railway booking-windows; save pidgin for last, lest you ruffle the clerk's dignity." — Old China Hand's Maxim</p>
-
-                  <div style="border-top:0.6pt dotted #1d1712;padding-top:1mm;">
-                    <p class="en noindent" style="font-size:6.9pt;margin:0;"><span class="en-loc">READERS' SNAPSHOTS WANTED —</span> Starting next Sunday we open a "Hidden Kiangnan" column. Send clear prints or honest inn tariffs; every published note earns a six-month free subscription.</p>
-                  </div>
+                  <p class="en">Wealthy guildhalls of Shensi, Shansi, and Hupeh merchants crowd the ridges with upturned eaves rivaling provincial capitals. On the Fuxi River, salt barges queue bow-to-stern, relying on stone sluice-weirs that impound and release the stream to float cargoes down to Luchow and the Yangtze. That evening I supped with salt brokers at an old town tavern on local boiled spiced beef, paper-thin hearth-cured beef, and fresh white bean-curd dipped in well-salt and fragrant chilli oil—clean and brisk beside the fiery tallow cauldrons of Chungking. Our party of three paid eighty cents Mex. in all.</p>
+                  <p class="en">Three days' further march west past Kungtsing and Jungchow brought me to Kiating (Loshan), where the Min, Qingyi, and Tatu rivers unite beneath Mount Lingyun. Melting snows from the western ranges have already widened the green channel by several yards since the New Year. Ferry skiffs ply continuously beneath the moss-streaked stone Giant Buddha carved into the red sandstone cliff; on clear mornings, the snow-capped Golden Summit of Mount Omei glimmers faintly on the western horizon.</p>
+                  <p class="en" style="margin-bottom:0;">A full month of steamer and chair travel from Ichang to Kiating convinces me that the ingenuity and wealth of inner Shu surpass all report heard along the coastal treaty ports.</p>
                 </td>
               </tr>
             </table>
           </td>
 
-          <td style="width:35%;" class="p1-ads">
-            <div class="ad-card">
-              <div class="ad-card-in double">
-                <div class="ad-banner-red">
-                  <div style="font-family:'Oswald',sans-serif;font-size:8.1pt;letter-spacing:0.08em;">☞ BEFORE YOU BOARD THE 8:15 EXPRESS!</div>
-                </div>
-                <div class="ad-wood" style="font-size:9.3pt;">BURR PHOTO CO.</div>
-                <p class="ad-p-en">Don't return from West Lake or Wusih empty-handed! Fresh Kodak roll films, folding cameras for hire, and <b>Same-Day Developing &amp; Printing</b>. Bund &amp; Gorge postcards always in stock.</p>
-                <div class="ad-f-en">2 BROADWAY, SHANGHAI · DEVELOPING 15¢ A ROLL</div>
+          <td style="width:32%;">
+            <div class="side-box">
+              <div class="side-inner">
+                <div class="side-head red">In This 4-Page Special</div>
+                <ul class="index-list">
+                  <li><span class="idx-num">Page 1</span>Unabridged Zigong &amp; Kiating Dispatch · Fir Derricks Copperplate · Salt-Field Wayside Notes</li>
+                  <li><span class="idx-num">Page 2</span>Peach-Blossom Flood Through Wind-Box Gorge · Ichang Customs Gauge · River Steamer &amp; Copper Rates</li>
+                  <li><span class="idx-num">Page 3</span>Kiangnan Spring Field Guide (West Lake, Wuxi &amp; Soochow) · S.N.R. &amp; S.H.N.R. Timetables · 4-Route Budgets</li>
+                  <li><span class="idx-num">Page 4</span>Five Anti-Swindle Warnings · Heard on the Express &amp; Verse · 4 Vetted Merchant Notices · Dual Coupon</li>
+                </ul>
               </div>
             </div>
 
-            <div class="ad-card">
-              <div class="ad-card-in">
-                <div class="ad-scr">Dr. Williams' Pink Pills</div>
-                <div style="text-align:center;font-family:'Cinzel',serif;font-size:6.2pt;font-weight:700;border-top:0.5pt solid #1d1712;border-bottom:0.5pt solid #1d1712;padding:0.6pt 0;margin-bottom:0.6mm;">FOR PALE PEOPLE &amp; WEARY TRAVELLERS</div>
-                <p class="ad-p-en"><i>"After a damp week on the Yangtze steamers I felt wholly run-down; two bottles restored my appetite and spring vigour!"</i> — Mr. H. T. Liang, Hankow. Sold by every chemist in the East.</p>
-                <div class="ad-f-en">96 SZECHUEN ROAD, SHANGHAI · $1.50 PER BOTTLE</div>
+            <div class="side-box">
+              <div class="side-inner">
+                <div class="side-head">Salt-Field Wayside Notes</div>
+                <p class="en noindent compact"><span class="en-loc">SEDAN CHAIR TARIFF —</span> The overland road from Futu Pass to Zigong runs roughly 500 <i>li</i>. A two-bearer bamboo chair costs $1.20 to $1.50 Mex. per day including board; add 20 coppers for straw sandals in rain.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact"><span class="en-loc">FUXI WEIR BARGES —</span> Skew-sterned salt junks descend to Luchow only when the stone weirs open twice or thrice every ten days. Travellers seeking passage should arrange terms through a salt-broker rather than on the quay.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact"><span class="en-loc">FIRE-WELL CAUTION —</span> Deep wells cluster thickest at Tafenpao and Liangkaoshan. Visitors must enter with a local introduction and never strike a match near a gas-well mouth.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact" style="margin-bottom:0;"><span class="en-loc">KIATING FERRY —</span> Crossing from East Gate to the Giant Buddha cliff costs 10 coppers. Ascend Lingyun Temple before 9 a.m. for the clearest view of Mount Omei's snows.</p>
               </div>
             </div>
 
-            <div class="ad-card">
-              <div class="ad-card-in dashed">
-                <div class="ad-banner">
-                  <div style="font-family:'Cinzel',serif;font-size:7.6pt;font-weight:700;letter-spacing:0.08em;">NORTH STATION FAMILY HOTEL</div>
-                </div>
-                <p class="ad-p-en">Three minutes' walk from the Shanghai–Nanking platform! Spotless airy rooms, hot &amp; cold baths, free ticket booking &amp; early breakfast from 6 a.m. From $2.50 Mex. daily—half Bund prices!</p>
-                <div class="ad-f-en">24 BOUNDARY ROAD · RUNNER MEETS ALL EXPRESSES</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in">
-                <div class="ad-wood" style="font-size:8.7pt;">KUHN &amp; KOMOR · CURIOS</div>
-                <p class="ad-p-en">Genuine antique porcelain, carved Soochoo jade, embroidered mandarin coats &amp; lacquer ware packed for homeward steamer shipment. Fixed prices—no haggling.</p>
-                <div class="ad-f-en">PALACE HOTEL ARCADE, NANKING ROAD</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in double">
-                <div class="ad-wood" style="font-size:8.5pt;">MOUTRIE &amp; CO. · VICTROLAS</div>
-                <p class="ad-p-en">Take music to your Mokanshan bungalow or houseboat! Portable Victor Talking Machines &amp; latest London dance records at special spring terms.</p>
-                <div class="ad-f-en">3 NANKING ROAD · SOLE AGENTS IN CHINA</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in dashed">
-                <div style="font-family:'Fraunces',serif;font-size:8.2pt;font-weight:700;text-align:center;">☞ WING TAI · ENGLISH TAILOR</div>
-                <p class="ad-p-en" style="font-size:6.65pt;margin:0.35mm 0;">Scotch tweed Norfolk jackets, riding breeches &amp; steamer ulsters cut to measure in 48 hours. 30% below European shops.</p>
-                <div class="ad-f-en">KIANGSE &amp; NANKING ROADS · PATTERNS SENT FREE</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in">
-                <div class="ad-wood" style="font-size:8.3pt;">HALL &amp; HOLTZ · TRAVELLING GEAR</div>
-                <p class="ad-p-en" style="font-size:6.65pt;margin:0.35mm 0;">Pigskin Gladstone bags, vacuum Thermos flasks, canvas camp-stools &amp; waterproof dust-coats for spring rail and houseboat excursions.</p>
-                <div class="ad-f-en">14 NANKING ROAD · EST. 1843 · FREE DELIVERY</div>
+            <div class="side-box">
+              <div class="side-inner">
+                <div class="side-head">Table Note: Hearth Beef</div>
+                <p class="en noindent compact" style="margin-bottom:0;">Because Zigong's brine whims employ thousands of draught oxen, beef is both cheap and choice. <i>Huobianzi</i> beef—sliced translucent, cured with well-salt and Szechwan pepper, and crisped over slow embers—keeps for weeks on the road at 45 cents Mex. per catty.</p>
               </div>
             </div>
           </td>
         </tr>
       </table>
 
-      <div class="bottom-band" style="margin-top:1.7mm;padding-top:1.4mm;">
-        <div class="sec-bar-en" style="margin-bottom:1mm;">☞ WEEKEND EXCURSION QUICK-BOXES (FROM SHANGHAI · 2ND CLASS RAIL &amp; MEALS)</div>
-        <table class="quad-tbl">
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: UPPER YANGTZE & HYDROGRAPHY ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <div class="sheet-inner">
+
+      <div class="folio-wrap">
+        <table class="folio-tbl">
           <tr>
-            <td>
-              <div class="quad-h-en">1. Soochow Gardens (1 Day)</div>
-              <p class="en noindent left" style="font-size:6.65pt;line-height:1.28;margin:0;">7:55 a.m. Express to Changmen; rickshaw to Tiger Hill &amp; Humble Administrator's Garden; noodles at Songhelou. Est. total: $3.80 Mex.</p>
+            <td style="width:30%;font-family:'Fraunces',serif;font-weight:700;color:#8b2c24;">THE RAILWAY &amp; SCENIC TRAVELLER</td>
+            <td style="width:40%;text-align:center;font-family:'Oswald',sans-serif;letter-spacing:0.08em;">SPRING SPECIAL · PAGE 2 · UPPER YANGTZE &amp; HYDROGRAPHY</td>
+            <td style="width:30%;text-align:right;font-family:'Cinzel',serif;">MARCH 19, CHENGXIAN XI (1922)</td>
+          </tr>
+        </table>
+      </div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:62%;">
+            <div class="sec-bar-en">✦ UPPER YANGTZE DISPATCH · ICHANG TO CHUNGKING</div>
+            <h2 class="art-h-en" style="text-align:center;">Riding the First "Peach-Blossom Flood" Past Wind-Box Gorge</h2>
+            <p class="byline-en">By Ku Wei-han, Our Special Hydrographic Correspondent aboard S.S. "Tienfu No. 2"</p>
+
+            <div class="plate-box">
+              <img src="./assets/copperplate_xiling_gorge_steamer.jpg" alt="Shallow-draught steamer ascending Xiling Gorge 1922">
+              <div class="plate-cap">Plate II — Twin-screw shallow-draught steamer "Tienfu No. 2" bucking the rising spring flood through Xiling Gorge, March, Chengxian XI (1922).</div>
+            </div>
+
+            <table class="split-tbl">
+              <tr>
+                <td class="split-left" style="width:50%;">
+                  <p class="en noindent"><span class="dc">F</span>ine spring rains across eastern Shu and western Hupeh have swiftly broken the winter lethargy of the Three Gorges. On March 2 I embarked again at Ichang aboard the Shu-Dian Tienfu Steamship Co.'s shallow-draught twin-screw vessel <i>Tienfu No. 2</i> to observe navigation at the onset of the spring freshet.</p>
+                  <p class="en">At mid-February's extreme low water, the Ichang Customs river gauge sank to minus one foot, leaving the reefs of Hsin-tan and Hsieh-tan stark above the stream. By early March, light upriver rains had raised the mark from 2 ft. 1 in. to 3 ft. 8 in. The water turned turbid and the current quickened to seven or eight knots, drowning half the shingle bars. Veteran pilots call this first rise the "Peach-Blossom Flood": though the channel looks wider and smoother than in winter, submerged boulders breed treacherous boils and whirlpools.</p>
+                </td>
+                <td class="split-right" style="width:50%;">
+                  <p class="en">Clearing Wushan Gorge and approaching Kuimen (Wind-Box Gorge) beneath White Emperor City, we met red precipices pinching the river into white crests several feet high. With boilers forced to full pressure and twin screws roaring, the hull shuddered for forty-five minutes before winning past Yen-yu Rock—its black crest still standing thirty to forty feet above the foaming race. Where wooden junks once needed a hundred trackers straining along cliff paths at grave peril, steam now runs from Ichang to Chaotienmen in four daylight stages—half a day faster than in winter. Note well: fortress inspection at Nanchin Pass remains strict, and cameras must stay stowed near river batteries.</p>
+                  <p class="en noindent compact" style="border-top:0.6pt dotted #8b2c24;padding-top:1mm;margin-bottom:0;"><span class="en-loc">TELEGRAPHIC POSTSCRIPT (MAR. 17) —</span> Just before press time, an Ichang Customs wire reports continued Peach-Blossom Floods lifting the gauge to <b>7 ft. 5 in.</b></p>
+                </td>
+              </tr>
+            </table>
+          </td>
+
+          <td style="width:38%;">
+            <div class="sec-bar-en red">✦ ICHANG CUSTOMS MARCH GAUGE</div>
+            <p class="en noindent compact" style="font-size:6.45pt;color:#4a3d2e;margin-bottom:0.7mm;">Compiled from Ichang Customs hydrographic wires (Imperial feet &amp; inches)</p>
+            <table class="press-tbl">
+              <thead>
+                <tr>
+                  <th style="width:23%;">Date</th>
+                  <th style="width:20%;">Gauge</th>
+                  <th style="width:28%;">River State</th>
+                  <th style="width:29%;">Navigation Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Mar. 1</td>
+                  <td class="num">2' 1"</td>
+                  <td>Low water easing, clear</td>
+                  <td>Normal; single-ship Hsin-tan</td>
+                </tr>
+                <tr>
+                  <td>Mar. 6</td>
+                  <td class="num">3' 8"</td>
+                  <td>Upriver drizzle, rising</td>
+                  <td>Smooth for 5-ft draught</td>
+                </tr>
+                <tr>
+                  <td>Mar. 12</td>
+                  <td class="num">6' 2"</td>
+                  <td>Peach-Blossom Flood, turbid</td>
+                  <td>Faster eddies; watch reefs</td>
+                </tr>
+                <tr>
+                  <td>Mar. 17 (Wire)</td>
+                  <td class="num">7' 5"</td>
+                  <td>Steady spring freshet</td>
+                  <td>4 days up; 2 days down</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="side-box" style="margin-top:1.4mm;">
+              <div class="side-inner">
+                <div class="side-head">Gorge Passage &amp; Inspection Notes</div>
+                <p class="en noindent compact"><span class="en-loc">NANCHIN PASS —</span> All upriver passengers must hold passports or hong letters ready for a 30-minute garrison check. Sketching or photographing river forts invites confiscation of plates.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact"><span class="en-loc">YEN-YU PROVERB —</span> River lore warns: <i>"When Yen-yu is big as an elephant, enter not Chutang; when big as a horse, descend not."</i> At 7½ feet the rock remains well exposed; high-water closures begin only in May.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact" style="margin-bottom:0;"><span class="en-loc">CABIN CHOICE —</span> Gorge mornings remain raw and foggy. Midship staterooms escape deck spray; downward steamers cover Chungking–Ichang in two days unless fog delays dawn departure at Wanhsien.</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="mid-band">
+        <table class="cols-tbl">
+          <tr>
+            <td style="width:62%;">
+              <div class="sec-bar-en">✦ YANGTZE TRUNK STEAMERS &amp; KIANGNAN LAUNCH SCHEDULES</div>
+              <table class="press-tbl" style="margin-bottom:0;">
+                <thead>
+                  <tr>
+                    <th style="width:22%;">Steamship Line</th>
+                    <th style="width:23%;">Route</th>
+                    <th style="width:25%;">Sailings &amp; Transit</th>
+                    <th style="width:30%;">Fares (Silver Dollars Mex.)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>China Merchants S.N.</td>
+                    <td>Shanghai – Hankow</td>
+                    <td>Every 3 days (4d up / 3d down)</td>
+                    <td>Saloon $16 · 2nd $10 · Steerage $4.50</td>
+                  </tr>
+                  <tr>
+                    <td>Butterfield &amp; Swire</td>
+                    <td>Shanghai – Hankow – Ichang</td>
+                    <td>Twice weekly; shallow transfer</td>
+                    <td>Saloon $18 · 2nd $11 (foreign table)</td>
+                  </tr>
+                  <tr>
+                    <td>Shu-Dian Tienfu Co.</td>
+                    <td>Ichang – Chungking</td>
+                    <td>3rd, 6th, 9th; 4d up / 2d down</td>
+                    <td>Saloon $22 · Cabin $12 · Deck $5.50</td>
+                  </tr>
+                  <tr>
+                    <td>Tai Sun Chong Launches</td>
+                    <td>Shanghai – Soochow / Hangchow</td>
+                    <td>Daily 5:00 p.m., arr. dawn</td>
+                    <td>Soochow Cabin $1.80 · Hangchow $2.40</td>
+                  </tr>
+                  <tr>
+                    <td>Ning-Shao Steamship</td>
+                    <td>Shanghai – Ningpo</td>
+                    <td>Daily 4:00 p.m., arr. 6:00 a.m.</td>
+                    <td>1st Cabin $3.20 · Steerage $1.10</td>
+                  </tr>
+                </tbody>
+              </table>
             </td>
-            <td class="dashed-cell">
-              <div class="quad-h-en">2. Wusih Plum &amp; Lake (1 Day)</div>
-              <p class="en noindent left" style="font-size:6.65pt;line-height:1.28;margin:0;">Rickshaw to Jung's Plum Garden, afternoon sail on Lake Taihu from Li Bridge; pick up Huishan clay dolls. Est. total: $5.20 Mex.</p>
-            </td>
-            <td>
-              <div class="quad-h-en">3. Hangchow West Lake (2 Days)</div>
-              <p class="en noindent left" style="font-size:6.65pt;line-height:1.28;margin:0;">7:30 a.m. Express; stay New New Hotel; next morning scull to Three Pools, Lingyin Temple &amp; lunch at Lou Wai Lou. Est. total: $11.00 Mex.</p>
-            </td>
-            <td class="dashed-cell">
-              <div class="quad-h-en">4. Mokanshan Bamboo Hills</div>
-              <p class="en noindent left" style="font-size:6.65pt;line-height:1.28;margin:0;">Hangchow launch up-canal to Sanjaopu, then mountain sedan chair through spring bamboo shoots. Early bungalow lets 50% off. Est. $9.50.</p>
+
+            <td style="width:38%;">
+              <div class="sec-bar-en">✦ COPPER EXCHANGE &amp; SILVER NOTES</div>
+              <table class="press-tbl" style="margin-bottom:0.7mm;">
+                <thead>
+                  <tr>
+                    <th style="width:28%;">Port / City</th>
+                    <th style="width:30%;">Coppers / $1</th>
+                    <th style="width:42%;">Practical Currency Note</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Shanghai</td>
+                    <td class="num">~160 pcs</td>
+                    <td>Tram &amp; rickshaw take small silver</td>
+                  </tr>
+                  <tr>
+                    <td>Soochow · Wuxi</td>
+                    <td class="num">~158 pcs</td>
+                    <td>Teahouses refuse worn light coppers</td>
+                  </tr>
+                  <tr>
+                    <td>Hangchow</td>
+                    <td class="num">~162 pcs</td>
+                    <td>20-cent silver pieces handy for boats</td>
+                  </tr>
+                  <tr>
+                    <td>Hankow · Ichang</td>
+                    <td class="num">~164 pcs</td>
+                    <td>Stock full-weight dollars before Shu</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="en noindent compact" style="font-size:6.5pt;margin:0;"><span class="en-loc">SZECHWAN SILVER —</span> Chungking, Zigong, and Kiating favour local Szechwan-minted dollars; coastal issues often suffer a 3–5 cent discount unless exchanged at a reputable Ichang money-shop.</p>
             </td>
           </tr>
         </table>
@@ -352,126 +537,98 @@ p.left { text-align: left; }
   </div>
 </section>
 
+<!-- ==================== PAGE 3: KIANGNAN SPRING EXCURSIONS & RAILWAYS ==================== -->
 <section class="sheet">
   <div class="sheet-frame">
-    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#1d1712" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#1d1712" stroke="none"/></g></svg><svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#1d1712" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#1d1712" stroke="none"/></g></svg><svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#1d1712" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#1d1712" stroke="none"/></g></svg><svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#1d1712" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
     <div class="sheet-inner">
 
       <div class="folio-wrap">
         <table class="folio-tbl">
           <tr>
-            <td style="width:25%;font-family:'IM FELL English',serif;font-style:italic;">Sunday, March 19, Chengxian XI (1922)</td>
-            <td style="width:50%;text-align:center;font-family:'Cinzel',serif;font-size:8.2pt;font-weight:700;letter-spacing:0.1em;">THE RAILWAY &amp; SCENIC TRAVELLER — PAGE TWO</td>
-            <td style="width:25%;text-align:right;font-family:'Oswald',sans-serif;font-size:6.6pt;letter-spacing:0.06em;">TIMETABLES · PITFALLS · COUPON</td>
+            <td style="width:30%;font-family:'Fraunces',serif;font-weight:700;color:#8b2c24;">THE RAILWAY &amp; SCENIC TRAVELLER</td>
+            <td style="width:40%;text-align:center;font-family:'Oswald',sans-serif;letter-spacing:0.08em;">SPRING SPECIAL · PAGE 3 · KIANGNAN EXCURSIONS &amp; RAILWAYS</td>
+            <td style="width:30%;text-align:right;font-family:'Cinzel',serif;">MARCH 19, CHENGXIAN XI (1922)</td>
           </tr>
         </table>
       </div>
 
-      <div class="sec-bar-en">SPRING EXCURSION RAILWAY TIMETABLES (20% RETURN DISCOUNT · VALID 7 DAYS)</div>
-      <table class="split-tbl" style="margin-bottom:1.3mm;">
-        <tr>
-          <td class="split-plain-left" style="width:53%;">
-            <table class="press-tbl" style="margin-top:0;">
-              <thead><tr><th>Shanghai–Nanking Ry.</th><th>Dep. S'hai</th><th>Soochow</th><th>Wusih</th><th>Nanking</th></tr></thead>
-              <tbody>
-                <tr><td>Morning Express</td><td>7:55 a.m.</td><td>9:42 a.m.</td><td>10:40 a.m.</td><td>2:50 p.m.</td></tr>
-                <tr><td>Afternoon Fast</td><td>1:10 p.m.</td><td>3:15 p.m.</td><td>4:20 p.m.</td><td>9:05 p.m.</td></tr>
-                <tr><td>Night Sleeping Mail</td><td>11:00 p.m.</td><td>1:10 a.m.</td><td>2:15 a.m.</td><td>7:00 a.m.</td></tr>
-              </tbody>
-            </table>
-            <p class="en noindent left" style="font-size:6.6pt;margin:0;">Single Fares ($ Mex.): Soochow $3.20 / $1.60 / 80¢; Wusih $4.80 / $2.40 / $1.20; Nanking $9.00 / $4.50 / $2.25. Rickshaw to Wusih lake boat: 40¢.</p>
-          </td>
-          <td class="split-plain-right" style="width:47%;">
-            <table class="press-tbl" style="margin-top:0;">
-              <thead><tr><th>Shanghai–Hangchow Ry.</th><th>Dep. North</th><th>Lunghwa</th><th>Kashing</th><th>Hangchow</th></tr></thead>
-              <tbody>
-                <tr><td>Morning Express</td><td>7:30 a.m.</td><td>7:55 a.m.</td><td>9:50 a.m.</td><td>12:15 p.m.</td></tr>
-                <tr><td>Afternoon Fast</td><td>2:15 p.m.</td><td>2:40 p.m.</td><td>4:50 p.m.</td><td>7:25 p.m.</td></tr>
-                <tr><td>Ching Ming Special</td><td>8:15 a.m.</td><td>8:38 a.m.</td><td>10:25 a.m.</td><td>12:48 p.m.</td></tr>
-              </tbody>
-            </table>
-            <p class="en noindent left" style="font-size:6.6pt;margin:0;">Single Fares ($ Mex.): Kashing $3.20 / $1.60 / 80¢; Hangchow $6.00 / $3.00 / $1.50. Rickshaw from City Station to Lake Bund: 15¢.</p>
-          </td>
-        </tr>
-      </table>
-
-      <svg class="tab-strip" viewBox="0 0 420 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="1.2" x2="420" y2="1.2" stroke="#1d1712" stroke-width="0.9"/><line x1="0" y1="10.8" x2="420" y2="10.8" stroke="#1d1712" stroke-width="0.9"/><path d="M2,6 Q6,2 10,6 Q14,10 18,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="10" cy="6" r="1.1" fill="#1d1712"/><path d="M18,6 Q22,2 26,6 Q30,10 34,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="26" cy="6" r="1.1" fill="#1d1712"/><path d="M34,6 Q38,2 42,6 Q46,10 50,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="42" cy="6" r="1.1" fill="#1d1712"/><path d="M50,6 Q54,2 58,6 Q62,10 66,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="58" cy="6" r="1.1" fill="#1d1712"/><path d="M66,6 Q70,2 74,6 Q78,10 82,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="74" cy="6" r="1.1" fill="#1d1712"/><path d="M82,6 Q86,2 90,6 Q94,10 98,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="90" cy="6" r="1.1" fill="#1d1712"/><path d="M98,6 Q102,2 106,6 Q110,10 114,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="106" cy="6" r="1.1" fill="#1d1712"/><path d="M114,6 Q118,2 122,6 Q126,10 130,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="122" cy="6" r="1.1" fill="#1d1712"/><path d="M130,6 Q134,2 138,6 Q142,10 146,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="138" cy="6" r="1.1" fill="#1d1712"/><path d="M146,6 Q150,2 154,6 Q158,10 162,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="154" cy="6" r="1.1" fill="#1d1712"/><path d="M162,6 Q166,2 170,6 Q174,10 178,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="170" cy="6" r="1.1" fill="#1d1712"/><path d="M178,6 Q182,2 186,6 Q190,10 194,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="186" cy="6" r="1.1" fill="#1d1712"/><path d="M194,6 Q198,2 202,6 Q206,10 210,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="202" cy="6" r="1.1" fill="#1d1712"/><path d="M210,6 Q214,2 218,6 Q222,10 226,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="218" cy="6" r="1.1" fill="#1d1712"/><path d="M226,6 Q230,2 234,6 Q238,10 242,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="234" cy="6" r="1.1" fill="#1d1712"/><path d="M242,6 Q246,2 250,6 Q254,10 258,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="250" cy="6" r="1.1" fill="#1d1712"/><path d="M258,6 Q262,2 266,6 Q270,10 274,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="266" cy="6" r="1.1" fill="#1d1712"/><path d="M274,6 Q278,2 282,6 Q286,10 290,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="282" cy="6" r="1.1" fill="#1d1712"/><path d="M290,6 Q294,2 298,6 Q302,10 306,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="298" cy="6" r="1.1" fill="#1d1712"/><path d="M306,6 Q310,2 314,6 Q318,10 322,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="314" cy="6" r="1.1" fill="#1d1712"/><path d="M322,6 Q326,2 330,6 Q334,10 338,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="330" cy="6" r="1.1" fill="#1d1712"/><path d="M338,6 Q342,2 346,6 Q350,10 354,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="346" cy="6" r="1.1" fill="#1d1712"/><path d="M354,6 Q358,2 362,6 Q366,10 370,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="362" cy="6" r="1.1" fill="#1d1712"/><path d="M370,6 Q374,2 378,6 Q382,10 386,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="378" cy="6" r="1.1" fill="#1d1712"/><path d="M386,6 Q390,2 394,6 Q398,10 402,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="394" cy="6" r="1.1" fill="#1d1712"/><path d="M402,6 Q406,2 410,6 Q414,10 418,6" fill="none" stroke="#1d1712" stroke-width="0.85"/><circle cx="410" cy="6" r="1.1" fill="#1d1712"/></svg>
-
       <table class="cols-tbl">
         <tr>
-          <td style="width:34%;">
-            <div class="sec-bar-en">ICHANG CUSTOMS RIVER GAUGE</div>
-            <table class="press-tbl" style="margin-top:0;">
-              <thead><tr><th>Date (Chengxian XI)</th><th class="num">Reading</th><th>Navigation Note</th></tr></thead>
+          <td style="width:60%;">
+            <div class="sec-bar-en red">✦ KIANGNAN SPRING SURVEY · RAIL, LAKE &amp; GARDEN</div>
+            <h2 class="art-h-en" style="text-align:center;">West Lake, Wuxi's Plum Garden &amp; Soochow Canals in Bloom</h2>
+            <p class="byline-en">By Lu Ching-hsing, Our Kiangnan Field Correspondent</p>
+
+            <div class="plate-box">
+              <img src="./assets/copperplate_westlake_spring.jpg" alt="West Lake Hangchow spring boats and causeway 1922">
+              <div class="plate-cap">Plate III — Hand-rowed pleasure skiffs gliding past willow-lined Su Causeway and Solitary Hill on West Lake, Hangchow, March, Chengxian XI (1922).</div>
+            </div>
+
+            <table class="split-tbl">
+              <tr>
+                <td class="split-left" style="width:50%;">
+                  <p class="en compact noindent"><span class="dc">A</span>s the Pure Brightness festival approaches, Shanghai excursionists are already crowding the morning expresses for Soochow, Wuxi, Nanking, and Hangchow. Having just traversed all three lake-and-garden resorts, we offer verified fares and boat tariffs for weekend travellers.</p>
+                  <p class="en compact">Hangchow's West Lake rewards the early riser. From City Station, a rickshaw to the Lakeside Promenade costs 15 cents Mex. Stroll across Broken Bridge along Pai Causeway to Solitary Hill, where willows are misted with fresh green and late plum petals still drift around the Crane Pavilion. A local hand-rowed boat to Three Pools Mirroring the Moon and Yo Fei's Tomb runs 80 cents to $1.00 Mex. per half-day—ignore station touts quoting double.</p>
+                </td>
+                <td class="split-right" style="width:50%;">
+                  <p class="en compact">At Wuxi, spring belongs to Huishan Spring and the Turtle-Head Isle of Lake Tai. From Wuxi Station, a rickshaw to Li Bridge and a skiff transfer cost roughly 40 cents Mex. Thousands of crimson and white plum trees in the Yung Family Plum Garden are now at full tide; climb Nienchu Pagoda for a sweep of white sails across the lake, then pause in Huishan town for spring-water tea and flaky sesame cakes.</p>
+                  <p class="en compact" style="margin-bottom:0;">Soochow remains an effortless day-trip: the 7:55 a.m. express reaches the city at 9:42 a.m. Chartering a canal boat for Tiger Hill and Lingyen Mountain runs $1.20 to $1.50 Mex. per day, leaving ample leisure to visit Liu Garden and return to Shanghai by dusk.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+
+          <td style="width:40%;">
+            <div class="sec-bar-en">✦ FOUR-ROUTE WEEKEND BUDGETS</div>
+            <table class="press-tbl">
+              <thead>
+                <tr>
+                  <th style="width:25%;">Itinerary</th>
+                  <th style="width:16%;">Stay</th>
+                  <th style="width:37%;">Rail, Boat &amp; Board</th>
+                  <th style="width:22%;">Total</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr><td>Mar. 1</td><td class="num">2 ft. 1 in.</td><td>Low water easing; slow at Hsin Tan</td></tr>
-                <tr><td>Mar. 6</td><td class="num">3 ft. 8 in.</td><td>Clear passage for 5-ft. draught</td></tr>
-                <tr><td>Mar. 12</td><td class="num">6 ft. 2 in.</td><td>Peach-Blossom rise; strong eddies</td></tr>
-                <tr><td>Mar. 17</td><td class="num">7 ft. 5 in.</td><td>4 days up to Chungking; 2 down</td></tr>
+                <tr>
+                  <td>Soochow Gardens</td>
+                  <td>1 Day</td>
+                  <td>3rd-cl. 20%-off ret. $1.28; boat/meals $2.50</td>
+                  <td class="num">~$3.80</td>
+                </tr>
+                <tr>
+                  <td>Wuxi Plum &amp; Lake</td>
+                  <td>2 Days</td>
+                  <td>3rd-cl. ret. $1.92; inn $1.20; skiff/food $2.10</td>
+                  <td class="num">~$5.20</td>
+                </tr>
+                <tr>
+                  <td>Hangchow West Lake</td>
+                  <td>2 Days</td>
+                  <td>2nd-cl. ret. $4.80; hotel $3.20; boat/meals $3</td>
+                  <td class="num">~$11.00</td>
+                </tr>
+                <tr>
+                  <td>Mokanshan Hills</td>
+                  <td>2 Days</td>
+                  <td>Rail + launch $4.20; mountain chair &amp; inn $5.30</td>
+                  <td class="num">~$9.50</td>
+                </tr>
               </tbody>
             </table>
 
-            <div class="sec-bar-en" style="margin-top:1.4mm;">WEST CHINA · MOUNT OMEI CABLEWAY</div>
-            <div class="plate-box">
-              <img src="./assets/copperplate_emei_cableway.jpg" alt="Mount Omei Cableway 1922">
-              <div class="plate-cap">Experimental 2.5-km electric cableway ascending from Jieyin Hall to the Golden Summit of Mt. Omei.</div>
-            </div>
-            <p class="en" style="font-size:7.1pt;margin-bottom:0.9mm;">Advices from Kiating report smooth spring trial runs on the new demonstration aerial ropeway to Mt. Omei's summit, sparing pilgrims icy stone steps. Operations suspend during heavy cloud-fog; inquire at Paokuo Monastery Inn before ascending.</p>
-            <div style="border-top:0.6pt dotted #1d1712;padding-top:0.8mm;">
-              <p class="en noindent left" style="font-size:6.6pt;line-height:1.28;margin:0;"><span class="en-loc">COPPER EXCHANGE —</span> Shanghai $1 Mex. = 160 coppers; Soochow 158; Hangchow 162. Carry ample 10¢ silver pieces before boarding river launches.</p>
-            </div>
-          </td>
-
-          <td style="width:34%;">
-            <div class="sec-bar-en">TRAVELLER'S PITFALLS &amp; TOUTS</div>
-            <p class="en noindent" style="font-size:7.1pt;"><span class="en-loc">1. BADGED STATION PORTERS ONLY —</span> Both Soochow and Wusih platforms employ numbered red-cap railway coolies at 8–16 coppers per trunk. Ignore unlicensed touts clamouring outside the gates.</p>
-            <hr class="dotted-rule">
-            <p class="en noindent" style="font-size:7.1pt;"><span class="en-loc">2. WEST LAKE BOATMEN —</span> Fair half-day hire for a covered hand-sculled boat is 80¢ to $1.00 Mex. Fix the price clearly before stepping aboard and decline "inclusive" rickshaw-boat bargains at the station.</p>
-            <hr class="dotted-rule">
-            <p class="en noindent" style="font-size:7.1pt;"><span class="en-loc">3. RIVER STEAMER PRECAUTIONS —</span> Gorge mornings remain damp and chilly in late March; pack a lined coat and oiled-cloth umbrella. Never drink unboiled river water at Wanchow or Chungchow.</p>
-            <hr class="dotted-rule">
-            <p class="en noindent" style="font-size:7.1pt;"><span class="en-loc">4. "EXCAVATED" ANTIQUES —</span> Peddlers near Nanking's Confucius Temple smear yellow clay on freshly baked figurines to sell as Tang tomb relics. Smile politely and walk on.</p>
-
-            <div class="gossip-box" style="margin-bottom:0;">
-              <div class="gossip-inner">
-                <div style="text-align:center;font-family:'Fraunces',serif;font-size:8pt;font-weight:700;margin-bottom:0.6mm;">✦ OVERHEARD ON WEST LAKE ✦</div>
-                <p class="en noindent" style="font-size:6.85pt;margin:0;"><i>A visiting Shanghai gentleman, eyeing the crumbling bricks of Leifeng Pagoda, asked his boatman when it fell. "Your Honour," replied the oarsman gravely, "the White Snake Lady fell behind on her rent, so the Abbot evicted her!"</i></p>
-              </div>
-            </div>
-          </td>
-
-          <td style="width:32%;">
-            <div class="sec-bar-en">TRAVELLER'S DIRECTORY</div>
-
-            <div class="ad-card">
-              <div class="ad-card-in double">
-                <div class="ad-wood" style="font-size:8.5pt;">NEW NEW HOTEL, HANGCHOW</div>
-                <p class="ad-p-en" style="font-size:6.65pt;">Facing Solitary Hill on North Shore Road. Five-storey European building, electric light, running water &amp; free motor-launch to Lake Bund. Rooms $3–$5 Mex. daily; 10% off with coupon below.</p>
-                <div class="ad-f-en">CABLE: NEWNEW · EUROPEAN &amp; CHINESE CUISINE</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in">
-                <div class="ad-wood" style="font-size:8.3pt;">TIENFU STEAMER LINE</div>
-                <p class="ad-p-en" style="font-size:6.65pt;"><i>Tienfu Nos. 1–4</i> sail every 3rd, 6th &amp; 9th between Ichang and Chungking. First-class cabin (with board) $22; Second $12; Steerage $5.50. Through tickets at Dingfeng Agency, Shiliupu.</p>
-                <div class="ad-f-en">ICHANG SOUTH GATE · CHUNGKING CHAOTIENMEN</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in dashed">
-                <div class="ad-wood" style="font-size:8.1pt;">COMMERCIAL PRESS GUIDES</div>
-                <p class="ad-p-en" style="font-size:6.65pt;">Chengxian XI (1922) Revised <i>China Travel Guide</i> with copperplate maps of the Yangtze &amp; Kiangnan railways. Complete fares, gauges &amp; inn tariffs. Price 60¢ Mex. (10¢ off with coupon).</p>
-                <div class="ad-f-en">HONAN ROAD, SHANGHAI &amp; ALL BRANCHES</div>
-              </div>
-            </div>
-
-            <div class="ad-card">
-              <div class="ad-card-in" style="padding:1mm 1.4mm;">
-                <div style="font-family:'Cinzel',serif;font-size:7.4pt;font-weight:700;text-align:center;">LOU WAI LOU · WEST LAKE</div>
-                <p class="ad-p-en" style="font-size:6.55pt;margin:0.35mm 0;">Famous lakeside pavilion serving live vinegar-carp, Lungching prawns &amp; vintage Shaohsing wine. Dinner for three: ~$2 Mex.</p>
-                <div class="ad-f-en">OUTER WEST LAKE · PRIVATE BOAT LANDING</div>
+            <div class="side-box" style="margin-top:1.2mm;">
+              <div class="side-inner">
+                <div class="side-head">Evening Tea-Houses, Opera &amp; Storytellers</div>
+                <p class="en noindent compact"><span class="en-loc">SOOCHOW KWANCHIEN ST. —</span> At dusk, <i>pingtan</i> ballad halls around Hsuanmiao Temple open their doors: a pot of Biluochun tea and spiced melon seeds cost 24 coppers for an evening of lute and Wu dialect romance.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact"><span class="en-loc">HANGCHOW YENLING RD. &amp; CHINGHOFANG —</span> After sunset on the lake, lanterns glow along Chinghofang's old alleys. Sample hot sliced-pork noodles or griddled scallion rolls for 20 cents, or catch Shaohsing opera near Yenling Road.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact" style="margin-bottom:0;"><span class="en-loc">NANKING CHINHUAI RIVER —</span> Take the city steam-tram from Hsiakwan to Confucius Temple; spring evenings are still brisk and uncrowded, ideal for charcoal-brazier tea beside lantern-lit riverboats.</p>
               </div>
             </div>
           </td>
@@ -479,77 +636,198 @@ p.left { text-align: left; }
       </table>
 
       <div class="mid-band">
-        <table class="split-tbl">
+        <div class="sec-bar-en">✦ SPRING EXPRESS TIMETABLES — S.N.R. &amp; S.H.N.R. (20% OFF 7-DAY RETURNS)</div>
+        <table class="cols-tbl">
           <tr>
-            <td class="split-left" style="width:54%;">
-              <div class="sec-bar-en" style="margin-bottom:1mm;">YANGTZE &amp; INLAND STEAMER SAILINGS (SHILIUPU &amp; SOOCHOW CREEK)</div>
-              <table class="press-tbl" style="margin:0;">
+            <td style="width:52%;">
+              <p class="sub-h-en">Shanghai–Nanking Railway (North Station – Hsiakwan)</p>
+              <table class="press-tbl" style="margin-bottom:0.55mm;">
                 <thead>
-                  <tr><th>Line &amp; Route</th><th>Departures</th><th>Ports of Call</th><th class="num">2nd Cabin</th></tr>
+                  <tr>
+                    <th style="width:23%;">Train</th>
+                    <th style="width:14%;">Shanghai</th>
+                    <th style="width:13%;">Soochow</th>
+                    <th style="width:13%;">Wuxi</th>
+                    <th style="width:13%;">Nanking</th>
+                    <th style="width:24%;">Single (1st/2nd/3rd)</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  <tr><td>China Merchants (Hankow)</td><td>Alt. nights, midnight</td><td>Chinkiang, Nanking, Wuhu, Kiukiang</td><td class="num">$16.00 Mex.</td></tr>
-                  <tr><td>Butterfield &amp; Swire (Hankow)</td><td>Tue., Fri., Sun.</td><td>Hsiakwan, Anking, Kiukiang, Hankow</td><td class="num">$18.00 Mex.</td></tr>
-                  <tr><td>Tai Sun Chong Launch</td><td>Daily, 5:00 p.m.</td><td>Quinsan, Soochow, Kashing, Hangchow</td><td class="num">$1.80 Mex.</td></tr>
-                  <tr><td>Ningpo–Shaohsing Night Boat</td><td>Daily, 4:00 p.m.</td><td>Tinghai, Chinhai, Ningpo North Bund</td><td class="num">$3.20 Mex.</td></tr>
+                  <tr>
+                    <td>Morning Express</td>
+                    <td class="num">07:55</td>
+                    <td class="num">09:42</td>
+                    <td class="num">10:40</td>
+                    <td class="num">14:50</td>
+                    <td>Soochow $3.2 / 1.6 / 0.8</td>
+                  </tr>
+                  <tr>
+                    <td>Afternoon Fast</td>
+                    <td class="num">13:10</td>
+                    <td class="num">15:15</td>
+                    <td class="num">16:20</td>
+                    <td class="num">21:05</td>
+                    <td>Wuxi $4.8 / 2.4 / 1.2</td>
+                  </tr>
+                  <tr>
+                    <td>Night Sleeper</td>
+                    <td class="num">23:00</td>
+                    <td class="num">01:10</td>
+                    <td class="num">02:15</td>
+                    <td class="num">07:00</td>
+                    <td>Nanking $9.0 / 4.5 / 2.25</td>
+                  </tr>
                 </tbody>
               </table>
+              <p class="en noindent compact" style="font-size:6.3pt;margin:0;">Note: Wuxi station rickshaw + Li Bridge skiff ~$0.40; Soochow Tiger Hill/Lingyen day-boat $1.20–$1.50 Mex.</p>
             </td>
-            <td class="split-right" style="width:46%;">
-              <div class="sec-bar-en" style="margin-bottom:1mm;">✦ AFTER DARK: TEA-HOUSES, PLAYHOUSES &amp; NIGHT RAMBLES</div>
-              <p class="en noindent" style="font-size:6.75pt;line-height:1.3;margin-bottom:0.75mm;"><span class="en-loc">SOOCHOW KUANCHIEN ST. —</span> Story-tellers strike the pipa at 7 p.m. beside Xuanmiao Temple (tea 12 coppers); stroll afterward to Lu Kao Chien for spiced roast duck.</p>
-              <p class="en noindent" style="font-size:6.75pt;line-height:1.3;margin-bottom:0.75mm;"><span class="en-loc">HANGCHOW NEW MARKET —</span> After sunset on West Lake, take in Shaohsing opera at the New World Hall, or sip fresh green tea along Chinghofang with late-night noodle soup (10 coppers).</p>
-              <p class="en noindent" style="font-size:6.75pt;line-height:1.3;margin:0;"><span class="en-loc">NANKING CHINHUAI CANAL —</span> Lantern-lit pleasure boats ply softly past Chifangko Tea Pavilion, famed for shredded bean-curd and flaky duck-oil pastries till 10 p.m.</p>
+
+            <td style="width:48%;">
+              <p class="sub-h-en">Shanghai–Hangchow–Ningpo Railway (via Lunghwa Jct.)</p>
+              <table class="press-tbl" style="margin-bottom:0.55mm;">
+                <thead>
+                  <tr>
+                    <th style="width:24%;">Train</th>
+                    <th style="width:14%;">North St.</th>
+                    <th style="width:14%;">Lunghwa</th>
+                    <th style="width:13%;">Kashing</th>
+                    <th style="width:14%;">Hangchow</th>
+                    <th style="width:21%;">Single (Mex.)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Morning Express</td>
+                    <td class="num">07:30</td>
+                    <td class="num">07:55</td>
+                    <td class="num">09:50</td>
+                    <td class="num">12:15</td>
+                    <td>Kashing $3.2/1.6/0.8</td>
+                  </tr>
+                  <tr>
+                    <td>Spring Special</td>
+                    <td class="num">08:15</td>
+                    <td class="num">08:40</td>
+                    <td class="num">10:40</td>
+                    <td class="num">13:10</td>
+                    <td>(Sat. &amp; Sun. Extra)</td>
+                  </tr>
+                  <tr>
+                    <td>Afternoon Fast</td>
+                    <td class="num">14:15</td>
+                    <td class="num">14:40</td>
+                    <td class="num">16:50</td>
+                    <td class="num">19:25</td>
+                    <td>Hangchow $6.0/3.0/1.5</td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="en noindent compact" style="font-size:6.3pt;margin:0;">Note: 20% off 7-day excursion returns on both lines in all 3 classes. Hangchow rickshaw to lake 15¢; half-day boat 80¢–$1.</p>
             </td>
           </tr>
         </table>
       </div>
 
-      <div class="bottom-band">
-        <div class="sec-bar-en" style="margin-bottom:1mm;">✦ CLASSIFIED MERCHANTS, GUIDES &amp; RESORT AMUSEMENTS (VERIFIED HOUSES)</div>
-        <table class="quad-tbl">
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: ANTI-SWINDLE, GOSSIP, 4 VETTED ADS & COUPON ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
+    <div class="sheet-inner">
+
+      <div class="folio-wrap">
+        <table class="folio-tbl">
           <tr>
-            <td>
-              <div class="quad-h-en">HU WAN-CHENG · WUSIH</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Hand-moulded Huishan clay figurines &amp; opera dolls packed in padded wood boxes for safe rail transit. Pairs from 20¢.</p>
-              <div class="ad-f-en">HUISHAN MAIN ST. · STATION PARCEL POST</div>
-            </td>
-            <td class="dashed-cell">
-              <div class="quad-h-en">WEST LAKE CHAIR GUILD</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">50 light bamboo mountain chairs with numbered brass-badge bearers for Lingyin Temple &amp; Nine Creeks. Fixed tariff $1.20 return.</p>
-              <div class="ad-f-en">PARK NO. 3 STAND · NO EXTRA TIPS</div>
-            </td>
-            <td>
-              <div class="quad-h-en">SINCERE ROOF GARDEN</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Back in Shanghai after your excursion? Enjoy open-air cinema, brass band, tea-pavilion &amp; fresh ice-cream nightly till 11 p.m.</p>
-              <div class="ad-f-en">NANKING &amp; CHEKIANG RDS. · ADMISSION 20¢</div>
-            </td>
-            <td class="dashed-cell">
-              <div class="quad-h-en">YANGTZE BOOKING DESK</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Telegraphic berth reservations for Ichang, Wanchow &amp; Chungking steamers plus bonded baggage forwarding up-river.</p>
-              <div class="ad-f-en">8 SHILIUPU WHARF · CABLE FEE 10¢</div>
-            </td>
+            <td style="width:30%;font-family:'Fraunces',serif;font-weight:700;color:#8b2c24;">THE RAILWAY &amp; SCENIC TRAVELLER</td>
+            <td style="width:40%;text-align:center;font-family:'Oswald',sans-serif;letter-spacing:0.08em;">SPRING SPECIAL · PAGE 4 · CAUTIONS, MISCELLANY &amp; NOTICES</td>
+            <td style="width:30%;text-align:right;font-family:'Cinzel',serif;">MARCH 19, CHENGXIAN XI (1922)</td>
           </tr>
+        </table>
+      </div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:58%;">
+            <div class="sec-bar-en red">✦ FIVE FIELD CAUTIONS AGAINST SPRING SWINDLES</div>
+            <p class="en noindent compact"><span class="en-loc">1. BOGUS LUNGCHING TEA AT WEST LAKE —</span> Genuine Lion Peak first-picking Lungching will not reach the scales for another ten days, opening at $3.80 to $4.20 Mex. per catty. Hawkers around the Lakeside and Yo Fei's Tomb now peddle coarse eastern Chekiang leaf dusted with green buds at $1.50. Buy only at established Hangchow city tea-houses after a live infusion showing clear jade liquor and upright spears.</p>
+            <hr class="dotted-rule">
+            <p class="en noindent compact"><span class="en-loc">2. LICENSED RED-CAP PORTERS AT WUXI &amp; SOOCHOW —</span> Both platforms employ numbered railway red-cap porters at official rates of 8 to 16 coppers (5 to 10 cents) per trunk. Unlicensed touts outside the barrier snatch bags and demand exorbitant sums; keep close to your numbered porter.</p>
+            <hr class="dotted-rule">
+            <p class="en noindent compact"><span class="en-loc">3. YANGTZE GORGE DAMPNESS &amp; RAW WATER —</span> Despite rising Peach-Blossom Floods, late-March gorge mornings stay chill and mist-laden. Pack a lined gown and oiled-cloth umbrella, never drink unboiled river water during night stops at Wanhsien or Chungchow, and carry Jintan pills or Ten-Drop tonic against chills.</p>
+            <hr class="dotted-rule">
+            <p class="en noindent compact"><span class="en-loc">4. COUNTERFEIT TOMB FIGURINES —</span> Curio stalls at Nanking's Confucius Temple and Soochow's Kwanchien Street abound in "newly unearthed Tang glazed horses" freshly fired in Honan and aged in damp stable earth. Leave antiquities to seasoned connoisseurs.</p>
+            <hr class="dotted-rule">
+            <p class="en noindent compact" style="margin-bottom:0;"><span class="en-loc">5. SZECHWAN SILVER DISCOUNT —</span> Small inns at Zigong and Kiating routinely shave 3–5 cents off coastal silver dollars. Exchange at licensed money-shops upon arriving in major towns to avoid petty friction.</p>
+          </td>
+
+          <td style="width:42%;">
+            <div class="gossip-box">
+              <div class="gossip-inner">
+                <div class="gossip-head">
+                  <svg class="vignette" viewBox="0 0 64 16" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="14" x2="62" y2="14" stroke="#1d1712" stroke-width="1"/><rect x="10" y="6" width="22" height="7" fill="#1d1712"/><rect x="32" y="4" width="10" height="9" fill="#1d1712"/><rect x="14" y="2" width="4" height="4" fill="#1d1712"/><circle cx="15" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><circle cx="27" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><circle cx="37" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><path d="M44,13 L50,5 L55,10 L59,6 L62,13 Z" fill="none" stroke="#1d1712" stroke-width="0.9"/></svg><span style="font-family:'Fraunces',serif;font-size:8.4pt;font-weight:700;letter-spacing:0.06em;">HEARD ON THE EXPRESS</span>
+                </div>
+                <p class="en noindent compact" style="font-size:6.7pt;"><span class="en-loc">THE YO FEI TEA TRICK —</span> A Shanghai silk broker strolling past Yo Fei's Tomb bought five catties of "first-pick Lungching" at $1.50 from a beaming elder—only to brew a pot of stale twigs under a thin dusting of green buds! Wait ten days, gentlemen.</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact" style="font-size:6.7pt;"><span class="en-loc">NIGHT SLEEPER WATCH MYSTERY —</span> A compradore dozing aboard the 11 p.m. Nanking sleeper awoke minus his Swiss gold watch. Hsiakwan police recovered it inside a pantry-boy's felt shoe after the brief blackout near Chinkiang. Bolt your berth door!</p>
+                <hr class="dotted-rule">
+                <p class="en noindent compact" style="font-size:6.7pt;margin-bottom:0;"><span class="en-loc">PLUM GARDEN OPERA STAR —</span> A celebrated Shanghai actress strolled veiled through Wuxi's blossoming Plum Garden last afternoon, drawing dozens of amateur Kodak enthusiasts before gardeners restored quiet.</p>
+              </div>
+            </div>
+
+            <div class="verse-en">
+              <div style="font-family:'Oswald',sans-serif;font-style:normal;font-weight:700;font-size:7pt;letter-spacing:0.09em;color:#8b2c24;margin-bottom:0.35mm;text-transform:uppercase;">Spring Excursion Verses</div>
+              The seven-o'clock whistle parts the morning mist for Wuxi's hill;<br>
+              Shun wild gate-touts—the numbered red-cap guards your luggage still.<br>
+              A West Lake skiff for eighty cents glides soft by willow shore,<br>
+              Where one clear pot of Lungching sets the weary heart to soar.
+            </div>
+
+            <div style="border-top:0.6pt dotted #1d1712;margin-top:0.9mm;padding-top:0.8mm;">
+              <p class="en noindent compact" style="font-size:6.55pt;margin-bottom:0.65mm;"><span class="en-loc">RAILWAY JEST —</span> A scholar on his first express cried, "Stop! My hat flew out!" His neighbour smiled: "At this speed, sir, your hat is already taking tea in Kunshan."</p>
+              <p class="en noindent compact" style="font-size:6.55pt;margin:0;"><span class="en-loc">EDITORIAL NOTICE —</span> Next week opens our "Lake Tai Fishing Village Table" column. Readers sending verified scenic photographs or travel notes earn a six-month subscription.</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- ONLY 4 CURATED MERCHANT NOTICES IN THE ENTIRE 4-PAGE ISSUE -->
+      <div class="bottom-band">
+        <div class="sec-bar-en" style="margin-bottom:1.3mm;">✦ FOUR VETTED MERCHANT NOTICES (CURATED FOR SPRING TRAVELLERS)</div>
+        <table class="ad-quad">
           <tr>
-            <td class="dashed-cell">
-              <div class="quad-h-en">HENGSHUN · CHINKIANG</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Aged aromatic black vinegar &amp; pickled delicacies sealed in travel-safe stoneware jars right at Chinkiang Station.</p>
-              <div class="ad-f-en">WEST GATE ST. · 30¢ PER JAR</div>
+            <td>
+              <div class="ad-card"><div class="ad-card-in">
+                <div class="ad-banner-red"><span class="ad-wood">NEW NEW HOTEL</span></div>
+                <p class="ad-p-en">Facing Solitary Hill on North Shore Road, West Lake, Hangchow. Newly built five-storey foreign-style edifice with electric light, running water, and free motor-launch to the Lakeside Jetty. Rooms $3–$5 Mex. daily; foreign &amp; Chinese cuisine.</p>
+                <div class="ad-f-en">10% Off Rooms With Coupon Below</div>
+              </div></div>
             </td>
             <td>
-              <div class="quad-h-en">HSIEH FU-CHUN · YANGCHOW</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Est. 1830! Blossom-scented duck-egg face powder &amp; osmanthus hair-oil in porcelain boxes—cherished Kiangnan gifts.</p>
-              <div class="ad-f-en">YUANMEN BRIDGE · FROM 50¢</div>
-            </td>
-            <td class="dashed-cell">
-              <div class="quad-h-en">DOU JIN-SHENG SILK ART</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Newly woven Hangchow silk-tapestry views of West Lake's Ten Scenes—feather-light keepsakes that roll flat in any valise.</p>
-              <div class="ad-f-en">CHINGHOFANG, HANGCHOW · FROM 60¢</div>
+              <div class="ad-card"><div class="ad-card-in">
+                <div class="ad-banner"><span class="ad-wood">TIENFU STEAMSHIP CO.</span></div>
+                <p class="ad-p-en">Shallow-draught steamers <i>Tienfu Nos. 1–4</i> sail 3rd, 6th &amp; 9th between Ichang and Chungking. Daylight navigation only: 4 days up, 2 days down. Saloon (with board) $22, Cabin $12, Deck $5.50 Mex.</p>
+                <div class="ad-f-en">Through Tickets: 16-P'u Dingfeng Agency</div>
+              </div></div>
             </td>
             <td>
-              <div class="quad-h-en">TA HSIN LEATHER TRUNKS</div>
-              <p class="ad-p-en" style="font-size:6.5pt;margin:0 0 0.45mm;">Brass-locked cowhide suitcases, folding canvas cots &amp; rainproof valises built for China railways. Guaranteed 3 years.</p>
-              <div class="ad-f-en">WEST FOOCHOW RD. · 10% SPRING OFF</div>
+              <div class="ad-card"><div class="ad-card-in dashed">
+                <div class="ad-banner"><span class="ad-wood">COMMERCIAL PRESS</span></div>
+                <p class="ad-p-en">Now ready: Chengxian XI Revised <i>Traveller's Guide to China</i> with copperplate maps of S.N.R., S.H.N.R., and Yangtze channels—timetables, river gauges, hotels &amp; tariffs complete. Price 60 cents Mex.</p>
+                <div class="ad-f-en">Honan Rd. Shanghai · 10¢ Off w/ Coupon</div>
+              </div></div>
+            </td>
+            <td>
+              <div class="ad-card"><div class="ad-card-in dashed">
+                <div class="ad-banner-red"><span class="ad-wood">LOU WAI LOU &amp; TSAICHI</span></div>
+                <p class="ad-p-en">Lou Wai Lou at Solitary Hill serves fresh West Lake Vinegar Fish and Lungching Prawns at posted prices. Tsaichichai on Soochow's Kwanchien St. offers pine-nut sweets and candied dates—ideal gifts for Shanghai.</p>
+                <div class="ad-f-en">Two Celebrated Kiangnan Houses</div>
+              </div></div>
             </td>
           </tr>
         </table>
@@ -558,20 +836,25 @@ p.left { text-align: left; }
       <div class="coupon-box">
         <table style="width:100%;border-collapse:collapse;">
           <tr>
-            <td style="width:62%;vertical-align:middle;padding-right:3mm;border-right:0.8pt dashed #1d1712;">
-              <div style="font-family:'Oswald',sans-serif;font-size:8.7pt;font-weight:700;letter-spacing:0.09em;margin-bottom:0.55mm;">✂ CLIP THIS COUPON · SPRING SPECIAL PRIVILEGE VOUCHER</div>
-              <p class="en noindent left" style="font-size:6.75pt;margin:0;">Good for EITHER: (1) Ten per cent discount on room tariff at the New New Hotel, West Lake, Hangchow; OR (2) Ten cents credit toward the Chengxian XI (1922) <i>China Travel Guide</i> at Commercial Press, Honan Road, Shanghai. One voucher per traveller; expires May 31, Chengxian XI (1922).</p>
+            <td style="width:74%;vertical-align:middle;padding-right:3mm;">
+              <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:8.2pt;color:#8b2c24;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5mm;">✂ CLIP THIS COUPON · SPRING SPECIAL DUAL-CHOICE PRIVILEGE</div>
+              <p class="en noindent compact" style="font-size:6.8pt;margin:0;">Good for EITHER <b>10% off room tariff</b> at the New New Hotel, North Shore, West Lake, Hangchow, OR <b>10 cents credit</b> toward the Chengxian XI <i>Traveller's Guide to China</i> at Commercial Press, Honan Road, Shanghai. One coupon per traveller; surrendered upon use.</p>
             </td>
-            <td style="width:38%;vertical-align:middle;padding-left:3mm;">
-              <div style="font-family:'Cinzel',serif;font-size:6.85pt;font-weight:700;letter-spacing:0.07em;margin-bottom:0.45mm;">PUBLISHER &amp; TARIFF</div>
-              <p class="en noindent left" style="font-size:6.35pt;line-height:1.25;margin:0;">Editor: Shen Chi-ching · Published Sundays by Shanghai–Chungking Railway Touring Society, Foochow &amp; Wangping Rds. $2.40/yr (52 issues). Display ads $1.20/col. in.</p>
+            <td style="width:26%;vertical-align:middle;text-align:center;border-left:0.8pt dashed #8b2c24;padding-left:2.5mm;">
+              <div class="red-stamp" style="font-size:6.7pt;">VALID TO MAY 31, CX XI</div>
+              <div style="font-family:'IM FELL English',serif;font-style:italic;font-size:6.4pt;margin-top:0.9mm;color:#4a3d2e;">Cut along dashed line</div>
             </td>
           </tr>
         </table>
       </div>
 
       <div class="newsstand-bar">
-        <span style="font-family:'Oswald',sans-serif;font-size:6.2pt;letter-spacing:0.07em;text-transform:uppercase;">ON SALE AT: Shanghai North Station Bookstall · Soochow Changmen · Wusih · Hangchow City Station &amp; Lake Bund · Nanking Hsiakwan Wharf · Ichang Customs Jetty</span>
+        <div style="font-family:'Oswald',sans-serif;font-size:6.3pt;letter-spacing:0.06em;text-transform:uppercase;line-height:1.4;">
+          Editor-in-Chief: Shen Chi-ching · Publisher: Chen Po-yung · Office: Shanghai–Chungking Railway Travel Society, Foochow &amp; Shantung Rds., Shanghai (Bureaux: Hankow, Ichang, Chungking)
+        </div>
+        <div style="font-family:'Local-OldStandard',serif;font-size:6.25pt;color:#3d3226;margin-top:0.45mm;">
+          Ordinary Weekly: 5¢ Mex. · Half-Year (26 issues) $1.25 · Full Year (52 issues) $2.40 (Outports +1¢ postage) · This 4-Page Spring Special: 8¢ Mex. (No extra charge to subscribers) · Printed by Hsieh-Chang Press, Shanghai
+        </div>
       </div>
 
     </div>

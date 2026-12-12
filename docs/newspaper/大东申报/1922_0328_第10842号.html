@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大東申報 — 大东帝国承宪十一年三月廿八日（纯中文铅印大报）</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 360mm 254mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #cfc3ab; color: #1b1611;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 12px 0 24px; }
+  .sheet { margin: 0 auto 18px !important; box-shadow: 0 2px 10px rgba(27,22,17,0.22); }
+}
+.sheet {
+  width: 360mm; height: 254mm;
+  margin: 0 auto; padding: 6.5mm 7.5mm 6mm;
+  background: #efe6d2; position: relative; overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+.sheet-frame {
+  border: 2pt solid #1b1611; padding: 2pt;
+  width: 100%; height: 241.5mm; position: relative;
+}
+.sheet-inner {
+  border: 0.75pt solid #1b1611; padding: 3.4mm 4.2mm 3mm;
+  width: 100%; height: 100%; position: relative;
+}
+.corner-orn { position: absolute; width: 6.8mm; height: 6.8mm; z-index: 5; background: #efe6d2; }
+.c-tl { top: -0.5pt; left: -0.5pt; }
+.c-tr { top: -0.5pt; right: -0.5pt; }
+.c-br { bottom: -0.5pt; right: -0.5pt; }
+.c-bl { bottom: -0.5pt; left: -0.5pt; }
+
+.mast-tbl { width: 100%; border-collapse: collapse; margin-bottom: 1mm; }
+.mast-tbl td { vertical-align: middle; padding-bottom: 1.5mm; }
+.ear-cell { width: 67mm; }
+.ear-box { border: 1.5pt solid #1b1611; padding: 1.5pt; background: #e9dfc7; }
+.ear-inner { border: 0.7pt double #1b1611; padding: 1.5mm 2mm; text-align: center; }
+
+.orn-strip { width: 100%; height: 4.5pt; display: block; margin: 0.6mm 0 1mm; }
+.orn-strip-wide { width: 100%; height: 5.5pt; display: block; }
+.orn-divider { width: 100%; height: 5.5pt; display: block; margin: 1.1mm 0; }
+.dotted-rule { border: 0; border-top: 0.6pt dotted #3b3126; margin: 1.2mm 0; }
+.double-rule { border: 0; border-top: 1.8pt double #1b1611; margin: 1.5mm 0; }
+
+.dateline-tbl { width: 100%; border-collapse: collapse; border-bottom: 1.2pt solid #1b1611; margin-bottom: 2.2mm; }
+.folio-wrap { padding: 0 5mm; border-bottom: 2pt double #1b1611; margin-bottom: 2mm; }
+.folio-tbl { width: 100%; border-collapse: collapse; }
+.dateline-tbl td, .folio-tbl td { padding: 0.5mm 0 1mm; font-size: 7.4pt; letter-spacing: 0.03em; }
+
+.cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cols-tbl > tbody > tr > td { vertical-align: top; padding: 0 2.8mm; border-right: 0.7pt solid #3b3126; }
+.cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+.split-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.split-tbl > tbody > tr > td { vertical-align: top; padding: 0; }
+.split-left { padding-right: 2.4mm !important; border-right: 0.5pt dotted #4a3f32; }
+.split-right { padding-left: 2.4mm !important; }
+.split-plain-left { padding-right: 2.4mm !important; }
+.split-plain-right { padding-left: 2.4mm !important; }
+
+.plate-box { border: 1.2pt solid #1b1611; padding: 1.3pt; background: #e5dac2; margin: 0 0 1.3mm; }
+.plate-box img { width: 100%; display: block; }
+.plate-cap { font-size: 6.8pt; line-height: 1.28; padding: 1.5pt 2pt 0.8pt; text-align: center; border-top: 0.5pt solid #1b1611; }
+
+.ad-frame { border: 1.5pt solid #1b1611; padding: 1.4pt; margin-bottom: 1.6mm; background: #ebe1ca; }
+.ad-frame:last-child { margin-bottom: 0; }
+.ad-inner { border: 0.6pt solid #1b1611; padding: 1.5mm 2mm; }
+.ad-inner.dashed { border-style: dashed; }
+.ad-inner.double { border-width: 1.8pt; border-style: double; }
+.ad-head-banner { background: #1b1611; color: #efe6d2; text-align: center; padding: 1.8pt 3pt; margin: -1.5mm -2mm 1.2mm; }
+
+.filler-box { border: 1pt solid #1b1611; background: #e7dcc4; padding: 1.3mm 1.8mm; margin-top: 1.4mm; }
+.bottom-banner { margin-top: 3.2mm; border: 1.6pt solid #1b1611; padding: 1.4pt; background: #e9dfc7; }
+.bottom-banner-inner { border: 0.6pt solid #1b1611; padding: 1.5mm 3mm 1.3mm; }
+.bb-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1mm; }
+.bb-tbl td { vertical-align: middle; padding: 0 2.5mm; }
+.bb-side { border-right: 0.6pt dotted #1b1611; }
+.bb-side-r { border-left: 0.6pt dotted #1b1611; }
+
+table.press-tbl { width: 100%; border-collapse: collapse; font-size: 7.2pt; line-height: 1.3; margin: 0.8mm 0 1.2mm; }
+table.press-tbl th {
+  background: #e2d6bc;
+  border-top: 1.1pt solid #1b1611; border-bottom: 0.9pt solid #1b1611;
+  border-left: 0.5pt solid #5c4f3d; border-right: 0.5pt solid #5c4f3d;
+  padding: 1.6pt 2.4pt; font-weight: 700; text-align: left;
+}
+table.press-tbl td { border: 0.5pt solid #6a5c49; padding: 1.5pt 2.4pt; vertical-align: top; }
+table.press-tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+html, body { font-family: "Local-NotoSerifSC", "Noto Serif CJK SC", serif; }
+.masthead-title-zh {
+  font-family: "Local-YujiSyuku", "Noto Serif CJK TC", serif;
+  font-size: 36pt; font-weight: 700; letter-spacing: 0.42em;
+  line-height: 1.02; margin: 0; padding-left: 0.42em;
+}
+.masthead-sub-zh {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 8.6pt; letter-spacing: 0.22em; margin-top: 2pt; color: #2b231b;
+}
+.ear-zh {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 11.5pt; font-weight: 700; letter-spacing: 0.16em; line-height: 1.2;
+}
+.ear-sub {
+  font-family: "Noto Sans CJK SC", sans-serif;
+  font-size: 7.2pt; letter-spacing: 0.14em;
+  border-top: 0.5pt solid #1b1611; border-bottom: 0.5pt solid #1b1611;
+  padding: 1pt 0; margin: 1.5pt 0;
+}
+.ear-copy { font-family: "Local-LXGWWenKai", "Noto Serif CJK SC", serif; font-size: 7.4pt; line-height: 1.35; }
+
+.badge-zh-bar {
+  background: #1b1611; color: #efe6d2;
+  padding: 1.4pt 5pt; margin-bottom: 1.5mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-weight: 700;
+  font-size: 8.2pt; letter-spacing: 0.24em;
+}
+.art-title-zh {
+  font-family: "Local-NotoSerifSC", "Noto Serif CJK SC", serif;
+  font-size: 13pt; font-weight: 800; line-height: 1.22;
+  margin: 0 0 1.4mm; letter-spacing: 0.06em;
+}
+.sub-deck-zh {
+  text-align: center;
+  border-top: 0.6pt solid #1b1611; border-bottom: 0.6pt solid #1b1611;
+  padding: 1pt 0; margin: 0.8mm 0 1.5mm;
+  font-family: "Local-LXGWWenKai", "Noto Serif CJK SC", serif;
+  font-size: 7.8pt; letter-spacing: 0.12em;
+}
+p.zh {
+  font-family: "Local-NotoSerifSC", "Noto Serif CJK SC", serif;
+  font-size: 8.4pt; line-height: 1.48; letter-spacing: 0.02em;
+  text-indent: 2em; text-align: justify; margin: 0 0 1.35mm;
+}
+p.noindent { text-indent: 0; }
+p.left { text-align: left; }
+.wire-tag { font-family: "Local-LXGWWenKai", "Noto Serif CJK SC", serif; font-size: 8.2pt; color: #1b1611; }
+.plate-cap { font-family: "Local-LXGWWenKai", "Noto Serif CJK SC", serif; }
+
+/* Distinct Ornamental Chinese Ad Typography (Carved Display / Sans Plaque / Seal) */
+.ad-title-zh-carved {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 11.4pt; font-weight: 700; letter-spacing: 0.14em;
+  text-align: center; line-height: 1.18; margin: 0 0 1pt;
+}
+.ad-title-zh-brush {
+  font-family: "Local-YujiSyuku", "Noto Serif CJK TC", serif;
+  font-size: 12pt; font-weight: 700; letter-spacing: 0.16em;
+  text-align: center; line-height: 1.15; margin: 0 0 1pt;
+}
+.ad-sub-zh {
+  border-top: 0.6pt solid #1b1611; border-bottom: 0.6pt solid #1b1611;
+  text-align: center; padding: 1pt 0;
+  font-family: "Noto Sans CJK SC", sans-serif;
+  font-size: 7.2pt; letter-spacing: 0.14em; margin: 1mm 0 1.2mm;
+}
+.ad-body-zh {
+  font-family: "Local-NotoSerifSC", "Noto Serif CJK SC", serif;
+  font-size: 7.6pt; line-height: 1.4; text-align: justify; margin: 0 0 1mm;
+}
+.ad-foot-zh {
+  font-family: "Noto Sans CJK SC", sans-serif;
+  font-size: 6.8pt; letter-spacing: 0.08em; text-align: center;
+  border-top: 0.5pt dotted #1b1611; padding-top: 0.9mm;
+}
+.filler-title-zh {
+  font-family: "Noto Sans CJK SC", sans-serif;
+  font-size: 7.5pt; letter-spacing: 0.16em; text-align: center;
+  margin: 0 0 0.8mm; padding-bottom: 0.6mm; border-bottom: 0.5pt solid #1b1611;
+}
+.seal-box {
+  display: inline-block; border: 1.1pt solid #1b1611;
+  padding: 0.5pt 3pt; font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-weight: 700;
+  font-size: 7pt; letter-spacing: 0.1em; margin-right: 3pt;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <svg class="corner-orn c-tl" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg><svg class="corner-orn c-tr" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg><svg class="corner-orn c-br" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg><svg class="corner-orn c-bl" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg>
+    <div class="sheet-inner">
+
+      <table class="mast-tbl">
+        <tr>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-inner">
+              <div class="ear-zh">✦ 鼎豐通商銀行 ✦</div>
+              <div class="ear-sub">春茶春茧押汇 · 月息七厘五毫</div>
+              <div class="ear-copy">实收资本五百万圆 · 汇兑迅速<br>总行上海外滩十九号 · 电话中央三八一二</div>
+            </div></div>
+          </td>
+          <td style="text-align:center;padding:0 3mm;">
+            <h1 class="masthead-title-zh">大東申報</h1>
+            <div class="masthead-sub-zh">上海汉口路三十二号总馆逐日发行 &nbsp;❦&nbsp; 帝国邮政特准挂号</div>
+          </td>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-inner">
+              <div class="ear-zh">✦ 德安堂大藥房 ✦</div>
+              <div class="ear-sub">祖传春瘟辟秽散 · 居家必备</div>
+              <div class="ear-copy">川贝广藿精制 · 温水冲服立效<br>南京路抛球场北首总店 · 每瓶二角五分</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <svg class="orn-strip" viewBox="0 0 360 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="1.2" x2="360" y2="1.2" stroke="#1b1611" stroke-width="0.8"/><line x1="0" y1="8.8" x2="360" y2="8.8" stroke="#1b1611" stroke-width="0.8"/><polygon points="2,5 6,2.2 10,5 6,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="6" cy="5" r="1" fill="#1b1611"/><polygon points="14,5 18,2.2 22,5 18,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="18" cy="5" r="1" fill="#1b1611"/><polygon points="26,5 30,2.2 34,5 30,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="30" cy="5" r="1" fill="#1b1611"/><polygon points="38,5 42,2.2 46,5 42,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="42" cy="5" r="1" fill="#1b1611"/><polygon points="50,5 54,2.2 58,5 54,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="54" cy="5" r="1" fill="#1b1611"/><polygon points="62,5 66,2.2 70,5 66,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="66" cy="5" r="1" fill="#1b1611"/><polygon points="74,5 78,2.2 82,5 78,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="78" cy="5" r="1" fill="#1b1611"/><polygon points="86,5 90,2.2 94,5 90,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="90" cy="5" r="1" fill="#1b1611"/><polygon points="98,5 102,2.2 106,5 102,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="102" cy="5" r="1" fill="#1b1611"/><polygon points="110,5 114,2.2 118,5 114,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="114" cy="5" r="1" fill="#1b1611"/><polygon points="122,5 126,2.2 130,5 126,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="126" cy="5" r="1" fill="#1b1611"/><polygon points="134,5 138,2.2 142,5 138,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="138" cy="5" r="1" fill="#1b1611"/><polygon points="146,5 150,2.2 154,5 150,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="150" cy="5" r="1" fill="#1b1611"/><polygon points="158,5 162,2.2 166,5 162,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="162" cy="5" r="1" fill="#1b1611"/><polygon points="170,5 174,2.2 178,5 174,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="174" cy="5" r="1" fill="#1b1611"/><polygon points="182,5 186,2.2 190,5 186,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="186" cy="5" r="1" fill="#1b1611"/><polygon points="194,5 198,2.2 202,5 198,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="198" cy="5" r="1" fill="#1b1611"/><polygon points="206,5 210,2.2 214,5 210,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="210" cy="5" r="1" fill="#1b1611"/><polygon points="218,5 222,2.2 226,5 222,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="222" cy="5" r="1" fill="#1b1611"/><polygon points="230,5 234,2.2 238,5 234,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="234" cy="5" r="1" fill="#1b1611"/><polygon points="242,5 246,2.2 250,5 246,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="246" cy="5" r="1" fill="#1b1611"/><polygon points="254,5 258,2.2 262,5 258,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="258" cy="5" r="1" fill="#1b1611"/><polygon points="266,5 270,2.2 274,5 270,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="270" cy="5" r="1" fill="#1b1611"/><polygon points="278,5 282,2.2 286,5 282,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="282" cy="5" r="1" fill="#1b1611"/><polygon points="290,5 294,2.2 298,5 294,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="294" cy="5" r="1" fill="#1b1611"/><polygon points="302,5 306,2.2 310,5 306,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="306" cy="5" r="1" fill="#1b1611"/><polygon points="314,5 318,2.2 322,5 318,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="318" cy="5" r="1" fill="#1b1611"/><polygon points="326,5 330,2.2 334,5 330,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="330" cy="5" r="1" fill="#1b1611"/><polygon points="338,5 342,2.2 346,5 342,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="342" cy="5" r="1" fill="#1b1611"/><polygon points="350,5 354,2.2 358,5 354,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="354" cy="5" r="1" fill="#1b1611"/></svg>
+
+      <table class="dateline-tbl">
+        <tr>
+          <td style="width:32%;">本埠零售每份官圆三分 · 外埠连邮四分</td>
+          <td style="width:38%;text-align:center;font-weight:700;letter-spacing:0.08em;">大东帝国承宪十一年三月廿八日 星期二（阴历壬戌年三月初一日）</td>
+          <td style="width:30%;text-align:right;letter-spacing:0.06em;">上海日刊 · 第一版</td>
+        </tr>
+      </table>
+
+      <table class="cols-tbl">
+        <tr>
+          <!-- 左栏 23% -->
+          <td style="width:23%;">
+            <div class="badge-zh-bar">紧要启事</div>
+            <h2 class="art-title-zh">本馆扩充春汛电讯暨广告润例启</h2>
+            <p class="zh">本报素以通达江南政情、银根市况及江海航运为职志。兹因春茶春茧市旺，本馆特增设沪汉、沪津特约商情专电，照常逐日发行。</p>
+            <p class="zh">本埠分销设于汉口路总馆及十六铺、闸北、南市三处；外埠订户请将报费汇交鼎丰通商银行总行代收，逐日由沪宁、沪杭甬两路及江海轮船随班递送。凡关涉实业、航运、金融、聘雇之广告，一律按行计价，从廉刊登。</p>
+
+            <svg class="orn-divider" viewBox="0 0 260 12" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="6" x2="96" y2="6" stroke="#1b1611" stroke-width="0.75"/><line x1="164" y1="6" x2="260" y2="6" stroke="#1b1611" stroke-width="0.75"/><path d="M104,6 Q112,1 120,6 Q128,11 136,6 Q144,1 152,6" fill="none" stroke="#1b1611" stroke-width="1"/><polygon points="130,2 135,6 130,10 125,6" fill="#1b1611"/><circle cx="100" cy="6" r="1.5" fill="#1b1611"/><circle cx="160" cy="6" r="1.5" fill="#1b1611"/></svg>
+            <div class="badge-zh-bar">分类小启</div>
+            <p class="zh noindent"><span class="wire-tag">〔沈志成律师代表恒源钱庄声明〕</span> 兹据当事主恒源钱庄面称，前伙计陈阿福业已辞退，凡陈某在外以本庄名义签发之庄票、借据及一切往来账目，自登报之日起概归无效，特此声明，以免误信。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔寻人启事〕</span> 侄子周阿根，年十九岁，苏州口音，身穿蓝布短袄，本月廿四日在闸北新闻桥一带走失，迄今未归。如有仁人君子见其下落，请送至老北门内福寿里三号周宅，定酬官圆十圆，决不食言。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔吉房招租〕</span> 法租界霞飞路宝康里石库门一幢，两楼两底，自来水电灯俱全，月租规元四十二两，意者请洽广利地产行面议。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔遗失声明〕</span> 本人前日乘电车遗失鼎丰银行存折一扣（户名陆景云，户号丙字七一二号），业已向该行挂失止付，特此声明作废。</p>
+
+            <div class="filler-box">
+              <div class="filler-title-zh">徐家汇观象台气象与潮汐</div>
+              <p class="zh noindent left" style="font-size:7.2pt;margin-bottom:0.5mm;">今日阴转微雨，东北风三级，最高温华氏五十八度，最低四十六度。</p>
+              <p class="zh noindent left" style="font-size:7.2pt;margin:0;">吴淞口高潮：晨七时十二分、晚七时卅八分。</p>
+            </div>
+
+            <div class="filler-box">
+              <div class="filler-title-zh">沪宁 · 沪杭甬铁路快车时刻</div>
+              <p class="zh noindent left" style="font-size:7.1pt;margin:0;">北站赴宁特别快车：晨七时五十五分、晚十一时正。南站赴杭快车：晨八时廿分、午后二时四十分。头等卧车须先期购票。</p>
+            </div>
+
+            <div class="filler-box">
+              <div class="filler-title-zh">本埠银元铜元市价</div>
+              <p class="zh noindent left" style="font-size:7.1pt;margin:0;">昨日大洋合规元七钱二分三厘五毫；每圆兑铜元一百五十八枚，小洋十一角八分。</p>
+            </div>
+          </td>
+
+          <!-- 中宽栏 50% -->
+          <td style="width:50%;">
+            <div class="badge-zh-bar">本埠要闻 · 江海航务</div>
+            <h2 class="art-title-zh" style="font-size:16pt;text-align:center;letter-spacing:0.08em;">吴淞口春浚开工：华洋轮埠吃水增深二英尺</h2>
+            <div class="sub-deck-zh">浚浦局调派铁壳挖泥轮二艘赴拦江沙作业 &nbsp;❦&nbsp; 十六铺华商轮埠代表赴总商会陈情核减附捐</div>
+
+            <table class="split-tbl" style="margin-bottom:1.5mm;">
+              <tr>
+                <td class="split-plain-left" style="width:52%;">
+                  <div class="plate-box">
+                    <img src="./assets/copperplate_woosung_dredger.jpg" alt="吴淞口挖泥轮铜版图">
+                    <div class="plate-cap">图：浚浦局铁壳挖泥轮昨晨于吴淞口外拦江沙起锚施浚铜版实景（本馆特约摄影制版）</div>
+                  </div>
+                </td>
+                <td class="split-plain-right" style="width:48%;">
+                  <p class="zh">昨日晨七时，浚浦局调派铁壳挖泥轮二艘赴吴淞口外拦江沙施浚。局方宣称，今夏汛前航道可望加深二英尺，吃水二十二英尺以上之远洋巨轮无需候潮即可直抵外滩及杨树浦码头，进出口货载周转将大为便捷。</p>
+                  <p class="zh">惟十六铺华商轮埠代表昨午联袂赴总商会陈情，指浚浦附捐向按进出口货值普抽，华商江轮吃水浅、吨位小，本无须深槽，却代洋商远洋巨轮分摊巨额浚费，事殊未平。总商会已允于本周末函请浚浦当局会商减免华货附捐办法。</p>
+                  <p class="zh" style="margin-bottom:0;">又悉，海关理船厅昨发通告，春汛期间凡吃水逾十八英尺之外轮进出吴淞口，均须减半航速并听候引水旗号，以免冲撞民船驳壳。</p>
+                </td>
+              </tr>
+            </table>
+
+            <div class="badge-zh-bar">江海鼎丰轮船局 · 春汛最新船期表</div>
+            <table class="press-tbl">
+              <thead>
+                <tr>
+                  <th style="width:16%;">航线</th>
+                  <th style="width:12%;">船名</th>
+                  <th style="width:22%;">开行时刻</th>
+                  <th style="width:50%;">靠泊码头与统舱官圆价</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>长江汉口线</td>
+                  <td>鼎安轮</td>
+                  <td>三月廿九日午后四时</td>
+                  <td>十六铺三号码头；镇江一圆二角、南京一圆八角、芜湖二圆四角、汉口四圆八角</td>
+                </tr>
+                <tr>
+                  <td>渤海津沽线</td>
+                  <td>丰顺轮</td>
+                  <td>三月三十日晨六时半</td>
+                  <td>杨树浦汇山码头；威海三圆、烟台三圆五角、天津五圆二角（附挂邮袋）</td>
+                </tr>
+                <tr>
+                  <td>甬温沿海线</td>
+                  <td>宁海轮</td>
+                  <td>每日午后五时正</td>
+                  <td>法租界金利源码头；宁波九角、定海一圆三角、温州二圆四角（备有官舱）</td>
+                </tr>
+                <tr>
+                  <td>沪港粤洋线</td>
+                  <td>海宴轮</td>
+                  <td>四月一日晨八时正</td>
+                  <td>外滩招商中栈码头；厦门四圆、汕头五圆二角、香港六圆八角、广州七圆五角</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="zh noindent" style="font-size:7.3pt;margin-bottom:1.5mm;"><span class="wire-tag">附启：</span>川江枯水初缓，蜀滇天府轮船局宜渝联运客票由本埠鼎丰局代售，凡持本局联票者免费驳运上船。</p>
+
+            <div class="badge-zh-bar">今夜各戏园戏目 · 游艺</div>
+            <table class="split-tbl">
+              <tr>
+                <td class="split-left" style="width:50%;">
+                  <p class="zh noindent" style="font-size:7.9pt;"><span class="wire-tag">▲ 天蟾舞台（九江路）</span> 夜戏七时半开演，林树森演全本《斩黄袍》，双阔亭、李桂春合演《空城计》，小杨月楼演《挑滑车》。包厢官圆四圆，池座六角。</p>
+                  <p class="zh noindent" style="font-size:7.9pt;"><span class="wire-tag">▲ 新舞台（九亩地）</span> 连台本戏《济公活佛》第十三本，新制机关灯光布景，票价官圆三角至一圆二角。</p>
+                  <p class="zh noindent" style="font-size:7.9pt;margin-bottom:0;"><span class="wire-tag">▲ 共舞台（法租界大马路）</span> 绿牡丹演《天女散花》，筱达子演《武松打虎》，夜戏七时半开演。</p>
+                </td>
+                <td class="split-right" style="width:50%;">
+                  <p class="zh noindent" style="font-size:7.9pt;"><span class="wire-tag">▲ 大世界游乐场（爱多亚路）</span> 日夜两场。乾坤大剧场京戏《打渔杀家》，新剧场文明戏《空谷兰》，书场演滩簧《庵堂相会》，入门券二角。</p>
+                  <p class="zh noindent" style="font-size:7.9pt;"><span class="wire-tag">▲ 荣记大舞台（汉口路）</span> 粉菊花演全本《虹霓关》，麒麟童演《追韩信》，夜戏七时开锣，花楼一元二角。</p>
+                  <p class="zh noindent" style="font-size:7.9pt;margin-bottom:0;"><span class="wire-tag">▲ 奥迪安大戏院（北四川路）</span> 映演欧美新到长片《巴黎双侠》，日夜三场，楼座官圆一元。</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+
+          <!-- 右栏广告区 27%（雕花边框与差异化展示字） -->
+          <td style="width:27%;">
+            <div class="ad-frame">
+              <div class="ad-inner double">
+                <div class="ad-title-zh-brush">✦ 鼎豐通商銀行 ✦</div>
+                <div class="ad-sub-zh">春茶春茧押汇 · 实收资本五百万圆</div>
+                <p class="ad-body-zh">本行专营苏杭丝茶、通崇花纱押汇及各埠电汇。本年明前茶市将启，凡持苏杭茶栈堆栈单来行抵押者，押款月息一律按七厘五毫优待，随到随兑，决不延搁。</p>
+                <div class="ad-foot-zh">总行上海外滩十九号 · 分行汉口、南京、杭州、苏州</div>
+              </div>
+            </div>
+
+            <div class="ad-frame">
+              <div class="ad-inner dashed">
+                <div class="ad-head-banner">
+                  <div style="font-family:'Noto Sans CJK SC',sans-serif;font-size:9.5pt;letter-spacing:0.14em;">振丰华商纺织第一厂 · 急聘技工</div>
+                  <div style="font-family:'Local-LXGWWenKai','Noto Serif CJK SC',serif;font-size:7pt;letter-spacing:0.12em;">双鹤牌棉纱 · 添置新式细纱机四十台</div>
+                </div>
+                <p class="ad-body-zh">兹聘熟悉英、日制纺机检修之熟练技工十二名，须有三年以上厂历及殷实保人具结。月薪官圆五十圆至七十五圆，另给季末花红，厂内包宿，有意滋事者勿试。</p>
+                <div class="ad-foot-zh">四月三日前携履历赴闸北潭子湾厂务处面洽</div>
+              </div>
+            </div>
+
+            <div class="ad-frame">
+              <div class="ad-inner">
+                <div class="ad-title-zh-carved">❦ 沙利文咖啡馆新张 ❦</div>
+                <div class="ad-sub-zh">现烘爪哇摩卡咖啡 · 俄式奶油酥饼</div>
+                <table style="width:100%;border-collapse:collapse;margin-bottom:1mm;">
+                  <tr>
+                    <td style="width:38%;vertical-align:top;padding-right:2mm;">
+                      <div style="border:0.8pt solid #1b1611;padding:1pt;background:#e2d7bf;">
+                        <img src="./assets/copperplate_sullivan_coffee.jpg" alt="沙利文咖啡馆" style="width:100%;display:block;">
+                      </div>
+                    </td>
+                    <td style="width:62%;vertical-align:top;">
+                      <p class="ad-body-zh" style="margin:0;">静安寺路三十六号新装落成，特聘名厨每日现烘爪哇、摩卡上等咖啡，兼售俄式酥饼、英式午茶与各色冰激凌，环境清雅，诚沪上名流商贾雅集之所。</p>
+                    </td>
+                  </tr>
+                </table>
+                <div class="ad-foot-zh">静安寺路三十六号 · 每日晨八时至晚十一时</div>
+              </div>
+            </div>
+
+            <div class="ad-frame">
+              <div class="ad-inner">
+                <div class="ad-head-banner">
+                  <div style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-weight:700;font-size:9.6pt;letter-spacing:0.18em;">德安堂大藥房 · 春瘟辟穢散</div>
+                </div>
+                <p class="ad-body-zh"><span class="seal-box">老字号</span>本散承戊申大疬旧方，佐以川贝、广藿精制而成。春雨连绵江岸潮湿，最易感触时疫吐泻，早晚温水冲服立见奇效。小瓶官圆二角五分，大瓶五角，各埠药铺均有代售。</p>
+                <div class="ad-foot-zh">【注册商标 · 谨防假冒】 南京路抛球场北首总店</div>
+              </div>
+            </div>
+
+            <div class="ad-frame">
+              <div class="ad-inner double" style="padding:1.3mm 2mm;">
+                <div class="ad-title-zh-carved" style="font-size:9.6pt;">大来洋行 · 太平洋头等邮轮</div>
+                <p class="ad-body-zh" style="font-size:7.2pt;margin-bottom:0.6mm;">“罗伯特大来号”定于四月五日由沪启碇，直驶神户、横滨及旧金山，官舱宽敞，华商客货一律优待。</p>
+                <div class="ad-foot-zh">上海广东路三号 · 电话中央一四九零</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <svg class="corner-orn c-tl" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg><svg class="corner-orn c-tr" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg><svg class="corner-orn c-br" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg><svg class="corner-orn c-bl" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 16 16)" fill="none" stroke="#1b1611"><path d="M2,2 L28,2 M2,2 L2,28" stroke-width="2.2"/><path d="M6,6 L22,6 L22,11 L11,11 L11,22 L6,22 Z" stroke-width="1.1"/><path d="M13,13 L20,13 L20,16 L16,16 L16,20 L13,20 Z" fill="#1b1611" stroke="none"/><circle cx="25" cy="6" r="1.4" fill="#1b1611" stroke="none"/><circle cx="6" cy="25" r="1.4" fill="#1b1611" stroke="none"/></g></svg>
+    <div class="sheet-inner">
+
+      <div class="folio-wrap">
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:30%;">承宪十一年三月廿八日 · 壬戌年三月初一日</td>
+            <td style="width:40%;text-align:center;font-family:'Local-NotoSerifSC','Noto Serif CJK SC',serif;font-size:10.5pt;font-weight:800;letter-spacing:0.2em;">大東申報 · 第二版</td>
+            <td style="width:30%;text-align:right;letter-spacing:0.08em;">国内专电 · 时评 · 银根行情 · 副刊</td>
+          </tr>
+        </table>
+      </div>
+
+      <table class="cols-tbl">
+        <tr>
+          <!-- 左栏 23% -->
+          <td style="width:23%;">
+            <div class="badge-zh-bar">国内专电</div>
+            <p class="zh noindent"><span class="wire-tag">〔北京廿七日专电〕</span> 畿辅与关东调防传闻益炽，京汉、津浦两路车皮吃紧，客商裹足。交通部昨密商银团筹借短期内债三百万圆，作修缮机车及军运垫款，惟沪津银行界观望未决云。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔汉口感电〕</span> 上游春雨连旬，江水陡涨。汉冶萍厂焦煤存底仅敷半月，萍乡矿运阻滞，江面拖轮运价骤涨一成半，鄂沪商货转运颇受掣肘闻。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔沈阳感电〕</span> 营口辽河冰泮开航，冬春积压大豆、豆饼逾十万吨，外轮舱位奇缺，栈租较去冬昂二成，南运沪埠豆油行市恐将趋坚悉。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔杭州感电〕</span> 西湖狮峰明前头茶大宗开秤上市，春寒芽迟，产量约减一成。拱宸桥茶栈竞收，上品每斤叫价官圆三圆八角至四圆二角。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔南京快电〕</span> 下关浦口轮渡昨添开夜班驳船二艘，以疏解津浦南下积压米麦及牛皮货箱。</p>
+
+            <svg class="orn-divider" viewBox="0 0 260 12" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="6" x2="96" y2="6" stroke="#1b1611" stroke-width="0.75"/><line x1="164" y1="6" x2="260" y2="6" stroke="#1b1611" stroke-width="0.75"/><path d="M104,6 Q112,1 120,6 Q128,11 136,6 Q144,1 152,6" fill="none" stroke="#1b1611" stroke-width="1"/><polygon points="130,2 135,6 130,10 125,6" fill="#1b1611"/><circle cx="100" cy="6" r="1.5" fill="#1b1611"/><circle cx="160" cy="6" r="1.5" fill="#1b1611"/></svg>
+            <div class="badge-zh-bar">外电撮要</div>
+            <p class="zh noindent" style="font-size:7.6pt;"><span class="wire-tag">〔伦敦廿六日电〕</span> 伦敦大条银价昨收每盎司三十三便士又四分之一，市况平稳；东方汇兑银行因中国春丝将启，购银意兴渐浓。</p>
+            <p class="zh noindent" style="font-size:7.6pt;margin-bottom:1.2mm;"><span class="wire-tag">〔东京廿七日电〕</span> 横滨生丝近半月出口回升八分，大阪纱厂密切关注上海粗纱市价。</p>
+
+            <div class="filler-box">
+              <div class="filler-title-zh">吴淞口进出轮船录</div>
+              <p class="zh noindent left" style="font-size:7.1pt;margin-bottom:0.5mm;"><span class="wire-tag">进口：</span>江永轮（自汉口）、太古顺天轮（自天津）、日华大贞丸（自长崎）。</p>
+              <p class="zh noindent left" style="font-size:7.1pt;margin:0;"><span class="wire-tag">出口：</span>新铭轮（往烟台）、怡和联益轮（往香港）、法国邮船安德烈号（往马赛）。</p>
+            </div>
+          </td>
+
+          <!-- 中宽栏 50% -->
+          <td style="width:50%;">
+            <div class="badge-zh-bar">时评 · 社论</div>
+            <h2 class="art-title-zh" style="font-size:15.5pt;text-align:center;letter-spacing:0.22em;">浚浦附捐平议</h2>
+            <div class="sub-deck-zh">承宪十一年三月廿八日本馆社论 &nbsp;❦&nbsp; 论黄浦深槽经费分摊与华商航权之平允</div>
+
+            <table class="split-tbl">
+              <tr>
+                <td class="split-left" style="width:50%;">
+                  <p class="zh">昨日吴淞口春浚开工，浚浦局宣称今夏可望加深航道二英尺，以利巨轮直抵外滩。疏浚江海，本为沪埠商民所乐闻；然细察其经费所出与利权所归，则不能不为华商一言。</p>
+                  <p class="zh" style="margin-bottom:0;">浚浦经费向取之于江海关码头附捐，进出口土货、棉纱、米粮无一幸免，华商年纳巨款，未尝稍欠。然航道既深，吃水逾二十二英尺之远洋巨轮得以长驱直入，其独占黄浦深水泊位与江海航权者，十之八九皆为洋商轮局；华商江轮吃水浅、吨位小，本无须深槽，却须代洋轮分摊浚费，事之不平，莫此为甚。</p>
+                </td>
+                <td class="split-right" style="width:50%;">
+                  <p class="zh">方今美棉价昂、银根趋紧，华商实业正当内外交困之际。闸北纱厂技工与十六铺脚夫乃于此时群起争薪，殊非善策。米珠薪桂，劳工生计维艰，厂方固宜体恤微情；然实业若因停工失期而致洋纱洋轮乘虚而入，则皮之不存，毛将焉附？</p>
+                  <p class="zh" style="margin-bottom:0;">窃愿劳资双方各退一步，早日息争，共维华商一线生机；更望浚浦当局秉公核减华货附捐，按船只吃水吨位累进征收，勿令通商大埠终成洋商独享之利薮也。此非独沪上数家轮局之私计，实江南实业命脉所系。</p>
+                </td>
+              </tr>
+            </table>
+
+            <hr class="double-rule">
+
+            <div class="badge-zh-bar">沪埠银根、标金与棉纱行情（三月廿七日收盘）</div>
+            <p class="zh noindent" style="font-size:7.6pt;margin-bottom:1.1mm;"><span class="wire-tag">〔市况简评〕</span> 昨日银拆由一钱五分跃升至一钱八分，系因苏杭茶商集中提现办货所致；标金受伦敦大条微坚影响，午后回软一两四钱。棉纱以十六支、二十支粗纱成交最旺，通州皮棉因汉口来货偏少续涨四钱。</p>
+
+            <table class="split-tbl">
+              <tr>
+                <td class="split-plain-left" style="width:50%;">
+                  <table class="press-tbl" style="margin-top:0;">
+                    <thead><tr><th>钱业与汇兑</th><th class="num">昨日收盘</th><th class="num">涨跌</th></tr></thead>
+                    <tbody>
+                      <tr><td>洋厘（规元合银圆）</td><td class="num">0.7235 两</td><td class="num">+0.0012</td></tr>
+                      <tr><td>银拆（钱庄日息）</td><td class="num">0.18 两</td><td class="num">+0.03</td></tr>
+                      <tr><td>上海标金（每十两）</td><td class="num">348.60 两</td><td class="num">-1.40</td></tr>
+                      <tr><td>伦敦电汇（每规元）</td><td class="num">三先令三便士¼</td><td class="num">平</td></tr>
+                      <tr><td>纽约电汇（每百两）</td><td class="num">美金 71.75</td><td class="num">+0.25</td></tr>
+                    </tbody>
+                  </table>
+                </td>
+                <td class="split-plain-right" style="width:50%;">
+                  <table class="press-tbl" style="margin-top:0;">
+                    <thead><tr><th>花纱米油市况</th><th class="num">市价</th><th class="num">市势</th></tr></thead>
+                    <tbody>
+                      <tr><td>十六支人钟棉纱（件）</td><td class="num">142.50 两</td><td class="num">坚挺</td></tr>
+                      <tr><td>二十支双鹤棉纱（件）</td><td class="num">154.00 两</td><td class="num">平稳</td></tr>
+                      <tr><td>通州细绒皮棉（担）</td><td class="num">34.80 两</td><td class="num">涨四钱</td></tr>
+                      <tr><td>无锡上白粳米（石）</td><td class="num">10.40 圆</td><td class="num">趋坚</td></tr>
+                      <tr><td>营口豆饼（每片）</td><td class="num">1.76 两</td><td class="num">看涨</td></tr>
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </table>
+
+            <svg class="orn-strip" viewBox="0 0 360 10" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="1.2" x2="360" y2="1.2" stroke="#1b1611" stroke-width="0.8"/><line x1="0" y1="8.8" x2="360" y2="8.8" stroke="#1b1611" stroke-width="0.8"/><polygon points="2,5 6,2.2 10,5 6,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="6" cy="5" r="1" fill="#1b1611"/><polygon points="14,5 18,2.2 22,5 18,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="18" cy="5" r="1" fill="#1b1611"/><polygon points="26,5 30,2.2 34,5 30,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="30" cy="5" r="1" fill="#1b1611"/><polygon points="38,5 42,2.2 46,5 42,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="42" cy="5" r="1" fill="#1b1611"/><polygon points="50,5 54,2.2 58,5 54,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="54" cy="5" r="1" fill="#1b1611"/><polygon points="62,5 66,2.2 70,5 66,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="66" cy="5" r="1" fill="#1b1611"/><polygon points="74,5 78,2.2 82,5 78,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="78" cy="5" r="1" fill="#1b1611"/><polygon points="86,5 90,2.2 94,5 90,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="90" cy="5" r="1" fill="#1b1611"/><polygon points="98,5 102,2.2 106,5 102,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="102" cy="5" r="1" fill="#1b1611"/><polygon points="110,5 114,2.2 118,5 114,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="114" cy="5" r="1" fill="#1b1611"/><polygon points="122,5 126,2.2 130,5 126,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="126" cy="5" r="1" fill="#1b1611"/><polygon points="134,5 138,2.2 142,5 138,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="138" cy="5" r="1" fill="#1b1611"/><polygon points="146,5 150,2.2 154,5 150,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="150" cy="5" r="1" fill="#1b1611"/><polygon points="158,5 162,2.2 166,5 162,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="162" cy="5" r="1" fill="#1b1611"/><polygon points="170,5 174,2.2 178,5 174,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="174" cy="5" r="1" fill="#1b1611"/><polygon points="182,5 186,2.2 190,5 186,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="186" cy="5" r="1" fill="#1b1611"/><polygon points="194,5 198,2.2 202,5 198,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="198" cy="5" r="1" fill="#1b1611"/><polygon points="206,5 210,2.2 214,5 210,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="210" cy="5" r="1" fill="#1b1611"/><polygon points="218,5 222,2.2 226,5 222,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="222" cy="5" r="1" fill="#1b1611"/><polygon points="230,5 234,2.2 238,5 234,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="234" cy="5" r="1" fill="#1b1611"/><polygon points="242,5 246,2.2 250,5 246,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="246" cy="5" r="1" fill="#1b1611"/><polygon points="254,5 258,2.2 262,5 258,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="258" cy="5" r="1" fill="#1b1611"/><polygon points="266,5 270,2.2 274,5 270,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="270" cy="5" r="1" fill="#1b1611"/><polygon points="278,5 282,2.2 286,5 282,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="282" cy="5" r="1" fill="#1b1611"/><polygon points="290,5 294,2.2 298,5 294,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="294" cy="5" r="1" fill="#1b1611"/><polygon points="302,5 306,2.2 310,5 306,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="306" cy="5" r="1" fill="#1b1611"/><polygon points="314,5 318,2.2 322,5 318,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="318" cy="5" r="1" fill="#1b1611"/><polygon points="326,5 330,2.2 334,5 330,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="330" cy="5" r="1" fill="#1b1611"/><polygon points="338,5 342,2.2 346,5 342,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="342" cy="5" r="1" fill="#1b1611"/><polygon points="350,5 354,2.2 358,5 354,7.8" fill="none" stroke="#1b1611" stroke-width="0.75"/><circle cx="354" cy="5" r="1" fill="#1b1611"/></svg>
+
+            <div class="badge-zh-bar">大东副刊 · 川江春水行旅记</div>
+            <table class="split-tbl">
+              <tr>
+                <td class="split-plain-left" style="width:36%;">
+                  <div class="plate-box" style="margin-bottom:0;">
+                    <img src="../铁道与山水游览报/assets/copperplate_xiling_gorge_steamer.jpg" alt="西陵峡浅水轮铜版图">
+                    <div class="plate-cap">图：西陵峡春汛浅水轮过滩实景</div>
+                  </div>
+                </td>
+                <td class="split-plain-right" style="width:64%;">
+                  <p class="zh" style="font-size:8pt;">每岁清明前后，川江冬枯渐退，宜昌上驶重庆之浅水铁轮遂鸣笛启碇。过西陵峡口，两岸青峰壁立，纤夫号子与轮机轰鸣交织谷中。旅人凭栏煮明前龙井，看江雾低垂、白帆如叶，方知巴蜀山水之雄奇，非沪渎十里洋场所可拟也。</p>
+                  <p class="zh" style="font-size:8pt;margin-bottom:0;">舟次秭归，偶得竹枝一绝云：“春水初生白帝城，铁轮破浪入云屏；两岸猿声听未了，一壶新茗过西陵。”由宜上渝行四日，顺流东下仅两日可达。（蜀游散人寄稿）</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+
+          <!-- 右栏 27% -->
+          <td style="width:27%;">
+            <div class="badge-zh-bar">本埠杂俎 · 市政</div>
+            <p class="zh noindent"><span class="wire-tag">〔闸北纱厂调停近讯〕</span> 昨午总商会调解员邀集振丰、申新两厂厂主及工友代表在天后宫商议，资方允每石米贴补食米津贴二角，明日复议。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔法租界电车加开夜班〕</span> 霞飞路至十六铺电车自四月一日起延长尾班至午夜十一时半，以利戏园散场乘客。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent"><span class="wire-tag">〔邮政总局截邮时刻〕</span> 寄往欧美挂号邮袋定于明日午后二时在四川路邮政总局截封，交由“日本皇后号”邮轮带运，逾时改配下班。</p>
+
+            <svg class="orn-divider" viewBox="0 0 260 12" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="6" x2="96" y2="6" stroke="#1b1611" stroke-width="0.75"/><line x1="164" y1="6" x2="260" y2="6" stroke="#1b1611" stroke-width="0.75"/><path d="M104,6 Q112,1 120,6 Q128,11 136,6 Q144,1 152,6" fill="none" stroke="#1b1611" stroke-width="1"/><polygon points="130,2 135,6 130,10 125,6" fill="#1b1611"/><circle cx="100" cy="6" r="1.5" fill="#1b1611"/><circle cx="160" cy="6" r="1.5" fill="#1b1611"/></svg>
+            <div class="ad-frame">
+              <div class="ad-inner double">
+                <div class="ad-title-zh-carved">太古洋行 · 水火保险</div>
+                <div class="ad-sub-zh">代理伦敦皇家及太阳保险公司</div>
+                <p class="ad-body-zh">专保江海轮船货栈、纱厂机器、绸缎丝茶及中外商号一切水火险，保费公道，遇险勘验赔款迅速，信用昭著中外。</p>
+                <div class="ad-foot-zh">上海法外滩二十一号 · 华经理室面洽</div>
+              </div>
+            </div>
+
+            <div class="ad-frame">
+              <div class="ad-inner">
+                <div class="ad-head-banner">
+                  <div style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-weight:700;font-size:9.2pt;letter-spacing:0.16em;">先施公司 · 春季绸缎大减价</div>
+                </div>
+                <p class="ad-body-zh">新到苏杭春纺、印度花绸、英伦上等呢绒及各色弹簧鞋帽，一律九折酬宾七日，屋顶花园游艺照常开放。</p>
+                <div class="ad-foot-zh">南京路浙江路口 · 每日晨九时至晚八时</div>
+              </div>
+            </div>
+
+            <div class="ad-frame">
+              <div class="ad-inner dashed">
+                <div class="ad-title-zh-carved" style="font-size:9.6pt;">别发洋行 · 印书局</div>
+                <p class="ad-body-zh" style="margin-bottom:0.6mm;">新到《中国通商口岸指南》及各色洋式账簿、股票印制与铜版名片，字迹清晰，交件敏捷。</p>
+                <div class="ad-foot-zh">上海外滩十一号 · 电话中央零二一八</div>
+              </div>
+            </div>
+
+            <div class="filler-box">
+              <div class="filler-title-zh">本报发行所与广告润例</div>
+              <p class="zh noindent left" style="font-size:7pt;line-height:1.36;margin:0;">总馆：上海公共租界汉口路三十二号。电报挂号：三八四二。全年订费本埠官圆九圆，外埠连邮十二圆。头版全框广告每日每方寸一圆二角，大东铅印局承印。</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- 通栏花边底广告 -->
+      <div class="bottom-banner">
+        <div class="bottom-banner-inner">
+          <svg class="orn-strip-wide" viewBox="0 0 720 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="1" x2="720" y2="1" stroke="#1b1611" stroke-width="1.1"/><line x1="0" y1="11" x2="720" y2="11" stroke="#1b1611" stroke-width="1.1"/><rect x="4" y="3.2" width="5.6" height="5.6" transform="rotate(45 6.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="6.8" cy="6" r="1.1" fill="#1b1611"/><rect x="18" y="3.2" width="5.6" height="5.6" transform="rotate(45 20.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="20.8" cy="6" r="1.1" fill="#1b1611"/><rect x="32" y="3.2" width="5.6" height="5.6" transform="rotate(45 34.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="34.8" cy="6" r="1.1" fill="#1b1611"/><rect x="46" y="3.2" width="5.6" height="5.6" transform="rotate(45 48.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="48.8" cy="6" r="1.1" fill="#1b1611"/><rect x="60" y="3.2" width="5.6" height="5.6" transform="rotate(45 62.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="62.8" cy="6" r="1.1" fill="#1b1611"/><rect x="74" y="3.2" width="5.6" height="5.6" transform="rotate(45 76.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="76.8" cy="6" r="1.1" fill="#1b1611"/><rect x="88" y="3.2" width="5.6" height="5.6" transform="rotate(45 90.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="90.8" cy="6" r="1.1" fill="#1b1611"/><rect x="102" y="3.2" width="5.6" height="5.6" transform="rotate(45 104.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="104.8" cy="6" r="1.1" fill="#1b1611"/><rect x="116" y="3.2" width="5.6" height="5.6" transform="rotate(45 118.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="118.8" cy="6" r="1.1" fill="#1b1611"/><rect x="130" y="3.2" width="5.6" height="5.6" transform="rotate(45 132.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="132.8" cy="6" r="1.1" fill="#1b1611"/><rect x="144" y="3.2" width="5.6" height="5.6" transform="rotate(45 146.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="146.8" cy="6" r="1.1" fill="#1b1611"/><rect x="158" y="3.2" width="5.6" height="5.6" transform="rotate(45 160.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="160.8" cy="6" r="1.1" fill="#1b1611"/><rect x="172" y="3.2" width="5.6" height="5.6" transform="rotate(45 174.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="174.8" cy="6" r="1.1" fill="#1b1611"/><rect x="186" y="3.2" width="5.6" height="5.6" transform="rotate(45 188.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="188.8" cy="6" r="1.1" fill="#1b1611"/><rect x="200" y="3.2" width="5.6" height="5.6" transform="rotate(45 202.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="202.8" cy="6" r="1.1" fill="#1b1611"/><rect x="214" y="3.2" width="5.6" height="5.6" transform="rotate(45 216.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="216.8" cy="6" r="1.1" fill="#1b1611"/><rect x="228" y="3.2" width="5.6" height="5.6" transform="rotate(45 230.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="230.8" cy="6" r="1.1" fill="#1b1611"/><rect x="242" y="3.2" width="5.6" height="5.6" transform="rotate(45 244.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="244.8" cy="6" r="1.1" fill="#1b1611"/><rect x="256" y="3.2" width="5.6" height="5.6" transform="rotate(45 258.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="258.8" cy="6" r="1.1" fill="#1b1611"/><rect x="270" y="3.2" width="5.6" height="5.6" transform="rotate(45 272.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="272.8" cy="6" r="1.1" fill="#1b1611"/><rect x="284" y="3.2" width="5.6" height="5.6" transform="rotate(45 286.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="286.8" cy="6" r="1.1" fill="#1b1611"/><rect x="298" y="3.2" width="5.6" height="5.6" transform="rotate(45 300.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="300.8" cy="6" r="1.1" fill="#1b1611"/><rect x="312" y="3.2" width="5.6" height="5.6" transform="rotate(45 314.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="314.8" cy="6" r="1.1" fill="#1b1611"/><rect x="326" y="3.2" width="5.6" height="5.6" transform="rotate(45 328.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="328.8" cy="6" r="1.1" fill="#1b1611"/><rect x="340" y="3.2" width="5.6" height="5.6" transform="rotate(45 342.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="342.8" cy="6" r="1.1" fill="#1b1611"/><rect x="354" y="3.2" width="5.6" height="5.6" transform="rotate(45 356.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="356.8" cy="6" r="1.1" fill="#1b1611"/><rect x="368" y="3.2" width="5.6" height="5.6" transform="rotate(45 370.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="370.8" cy="6" r="1.1" fill="#1b1611"/><rect x="382" y="3.2" width="5.6" height="5.6" transform="rotate(45 384.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="384.8" cy="6" r="1.1" fill="#1b1611"/><rect x="396" y="3.2" width="5.6" height="5.6" transform="rotate(45 398.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="398.8" cy="6" r="1.1" fill="#1b1611"/><rect x="410" y="3.2" width="5.6" height="5.6" transform="rotate(45 412.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="412.8" cy="6" r="1.1" fill="#1b1611"/><rect x="424" y="3.2" width="5.6" height="5.6" transform="rotate(45 426.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="426.8" cy="6" r="1.1" fill="#1b1611"/><rect x="438" y="3.2" width="5.6" height="5.6" transform="rotate(45 440.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="440.8" cy="6" r="1.1" fill="#1b1611"/><rect x="452" y="3.2" width="5.6" height="5.6" transform="rotate(45 454.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="454.8" cy="6" r="1.1" fill="#1b1611"/><rect x="466" y="3.2" width="5.6" height="5.6" transform="rotate(45 468.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="468.8" cy="6" r="1.1" fill="#1b1611"/><rect x="480" y="3.2" width="5.6" height="5.6" transform="rotate(45 482.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="482.8" cy="6" r="1.1" fill="#1b1611"/><rect x="494" y="3.2" width="5.6" height="5.6" transform="rotate(45 496.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="496.8" cy="6" r="1.1" fill="#1b1611"/><rect x="508" y="3.2" width="5.6" height="5.6" transform="rotate(45 510.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="510.8" cy="6" r="1.1" fill="#1b1611"/><rect x="522" y="3.2" width="5.6" height="5.6" transform="rotate(45 524.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="524.8" cy="6" r="1.1" fill="#1b1611"/><rect x="536" y="3.2" width="5.6" height="5.6" transform="rotate(45 538.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="538.8" cy="6" r="1.1" fill="#1b1611"/><rect x="550" y="3.2" width="5.6" height="5.6" transform="rotate(45 552.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="552.8" cy="6" r="1.1" fill="#1b1611"/><rect x="564" y="3.2" width="5.6" height="5.6" transform="rotate(45 566.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="566.8" cy="6" r="1.1" fill="#1b1611"/><rect x="578" y="3.2" width="5.6" height="5.6" transform="rotate(45 580.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="580.8" cy="6" r="1.1" fill="#1b1611"/><rect x="592" y="3.2" width="5.6" height="5.6" transform="rotate(45 594.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="594.8" cy="6" r="1.1" fill="#1b1611"/><rect x="606" y="3.2" width="5.6" height="5.6" transform="rotate(45 608.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="608.8" cy="6" r="1.1" fill="#1b1611"/><rect x="620" y="3.2" width="5.6" height="5.6" transform="rotate(45 622.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="622.8" cy="6" r="1.1" fill="#1b1611"/><rect x="634" y="3.2" width="5.6" height="5.6" transform="rotate(45 636.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="636.8" cy="6" r="1.1" fill="#1b1611"/><rect x="648" y="3.2" width="5.6" height="5.6" transform="rotate(45 650.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="650.8" cy="6" r="1.1" fill="#1b1611"/><rect x="662" y="3.2" width="5.6" height="5.6" transform="rotate(45 664.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="664.8" cy="6" r="1.1" fill="#1b1611"/><rect x="676" y="3.2" width="5.6" height="5.6" transform="rotate(45 678.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="678.8" cy="6" r="1.1" fill="#1b1611"/><rect x="690" y="3.2" width="5.6" height="5.6" transform="rotate(45 692.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="692.8" cy="6" r="1.1" fill="#1b1611"/><rect x="704" y="3.2" width="5.6" height="5.6" transform="rotate(45 706.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="706.8" cy="6" r="1.1" fill="#1b1611"/></svg>
+          <table class="bb-tbl">
+            <tr>
+              <td class="bb-side" style="width:28%;text-align:center;">
+                <div style="font-family:'Local-YujiSyuku','Noto Serif CJK TC',serif;font-size:15pt;font-weight:700;letter-spacing:0.22em;">永安公司環球百貨</div>
+                <div style="font-family:'Noto Sans CJK SC',sans-serif;font-size:7pt;letter-spacing:0.12em;margin-top:1pt;">上海南京路浙江路口 · 电话中央二七二七</div>
+              </td>
+              <td style="width:44%;text-align:center;">
+                <div style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-size:10.5pt;font-weight:700;letter-spacing:0.16em;margin-bottom:1.5pt;">✦ 春季环球新货大展览 · 明码实价童叟无欺 ✦</div>
+                <p class="zh noindent" style="font-size:7.6pt;text-align:center;margin:0;">新到苏杭春绸、法兰西香水、瑞士金表、英伦呢绒及家用瓷器五金，品类繁多不及备载；凡购满十圆者赠送天韵楼游艺券一纸。</p>
+              </td>
+              <td class="bb-side-r" style="width:28%;text-align:center;">
+                <div style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-size:9.8pt;font-weight:700;letter-spacing:0.14em;border-bottom:0.6pt solid #1b1611;padding-bottom:1.5pt;margin-bottom:1.5pt;">附设大东旅社暨天韵楼</div>
+                <div style="font-family:'Local-LXGWWenKai','Noto Serif CJK SC',serif;font-size:7.4pt;line-height:1.35;">升降电梯直达 · 中西大菜名厨主理<br>每晚八时屋顶花园铜乐演奏</div>
+              </td>
+            </tr>
+          </table>
+          <svg class="orn-strip-wide" viewBox="0 0 720 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="1" x2="720" y2="1" stroke="#1b1611" stroke-width="1.1"/><line x1="0" y1="11" x2="720" y2="11" stroke="#1b1611" stroke-width="1.1"/><rect x="4" y="3.2" width="5.6" height="5.6" transform="rotate(45 6.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="6.8" cy="6" r="1.1" fill="#1b1611"/><rect x="18" y="3.2" width="5.6" height="5.6" transform="rotate(45 20.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="20.8" cy="6" r="1.1" fill="#1b1611"/><rect x="32" y="3.2" width="5.6" height="5.6" transform="rotate(45 34.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="34.8" cy="6" r="1.1" fill="#1b1611"/><rect x="46" y="3.2" width="5.6" height="5.6" transform="rotate(45 48.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="48.8" cy="6" r="1.1" fill="#1b1611"/><rect x="60" y="3.2" width="5.6" height="5.6" transform="rotate(45 62.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="62.8" cy="6" r="1.1" fill="#1b1611"/><rect x="74" y="3.2" width="5.6" height="5.6" transform="rotate(45 76.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="76.8" cy="6" r="1.1" fill="#1b1611"/><rect x="88" y="3.2" width="5.6" height="5.6" transform="rotate(45 90.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="90.8" cy="6" r="1.1" fill="#1b1611"/><rect x="102" y="3.2" width="5.6" height="5.6" transform="rotate(45 104.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="104.8" cy="6" r="1.1" fill="#1b1611"/><rect x="116" y="3.2" width="5.6" height="5.6" transform="rotate(45 118.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="118.8" cy="6" r="1.1" fill="#1b1611"/><rect x="130" y="3.2" width="5.6" height="5.6" transform="rotate(45 132.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="132.8" cy="6" r="1.1" fill="#1b1611"/><rect x="144" y="3.2" width="5.6" height="5.6" transform="rotate(45 146.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="146.8" cy="6" r="1.1" fill="#1b1611"/><rect x="158" y="3.2" width="5.6" height="5.6" transform="rotate(45 160.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="160.8" cy="6" r="1.1" fill="#1b1611"/><rect x="172" y="3.2" width="5.6" height="5.6" transform="rotate(45 174.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="174.8" cy="6" r="1.1" fill="#1b1611"/><rect x="186" y="3.2" width="5.6" height="5.6" transform="rotate(45 188.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="188.8" cy="6" r="1.1" fill="#1b1611"/><rect x="200" y="3.2" width="5.6" height="5.6" transform="rotate(45 202.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="202.8" cy="6" r="1.1" fill="#1b1611"/><rect x="214" y="3.2" width="5.6" height="5.6" transform="rotate(45 216.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="216.8" cy="6" r="1.1" fill="#1b1611"/><rect x="228" y="3.2" width="5.6" height="5.6" transform="rotate(45 230.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="230.8" cy="6" r="1.1" fill="#1b1611"/><rect x="242" y="3.2" width="5.6" height="5.6" transform="rotate(45 244.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="244.8" cy="6" r="1.1" fill="#1b1611"/><rect x="256" y="3.2" width="5.6" height="5.6" transform="rotate(45 258.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="258.8" cy="6" r="1.1" fill="#1b1611"/><rect x="270" y="3.2" width="5.6" height="5.6" transform="rotate(45 272.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="272.8" cy="6" r="1.1" fill="#1b1611"/><rect x="284" y="3.2" width="5.6" height="5.6" transform="rotate(45 286.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="286.8" cy="6" r="1.1" fill="#1b1611"/><rect x="298" y="3.2" width="5.6" height="5.6" transform="rotate(45 300.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="300.8" cy="6" r="1.1" fill="#1b1611"/><rect x="312" y="3.2" width="5.6" height="5.6" transform="rotate(45 314.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="314.8" cy="6" r="1.1" fill="#1b1611"/><rect x="326" y="3.2" width="5.6" height="5.6" transform="rotate(45 328.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="328.8" cy="6" r="1.1" fill="#1b1611"/><rect x="340" y="3.2" width="5.6" height="5.6" transform="rotate(45 342.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="342.8" cy="6" r="1.1" fill="#1b1611"/><rect x="354" y="3.2" width="5.6" height="5.6" transform="rotate(45 356.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="356.8" cy="6" r="1.1" fill="#1b1611"/><rect x="368" y="3.2" width="5.6" height="5.6" transform="rotate(45 370.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="370.8" cy="6" r="1.1" fill="#1b1611"/><rect x="382" y="3.2" width="5.6" height="5.6" transform="rotate(45 384.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="384.8" cy="6" r="1.1" fill="#1b1611"/><rect x="396" y="3.2" width="5.6" height="5.6" transform="rotate(45 398.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="398.8" cy="6" r="1.1" fill="#1b1611"/><rect x="410" y="3.2" width="5.6" height="5.6" transform="rotate(45 412.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="412.8" cy="6" r="1.1" fill="#1b1611"/><rect x="424" y="3.2" width="5.6" height="5.6" transform="rotate(45 426.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="426.8" cy="6" r="1.1" fill="#1b1611"/><rect x="438" y="3.2" width="5.6" height="5.6" transform="rotate(45 440.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="440.8" cy="6" r="1.1" fill="#1b1611"/><rect x="452" y="3.2" width="5.6" height="5.6" transform="rotate(45 454.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="454.8" cy="6" r="1.1" fill="#1b1611"/><rect x="466" y="3.2" width="5.6" height="5.6" transform="rotate(45 468.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="468.8" cy="6" r="1.1" fill="#1b1611"/><rect x="480" y="3.2" width="5.6" height="5.6" transform="rotate(45 482.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="482.8" cy="6" r="1.1" fill="#1b1611"/><rect x="494" y="3.2" width="5.6" height="5.6" transform="rotate(45 496.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="496.8" cy="6" r="1.1" fill="#1b1611"/><rect x="508" y="3.2" width="5.6" height="5.6" transform="rotate(45 510.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="510.8" cy="6" r="1.1" fill="#1b1611"/><rect x="522" y="3.2" width="5.6" height="5.6" transform="rotate(45 524.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="524.8" cy="6" r="1.1" fill="#1b1611"/><rect x="536" y="3.2" width="5.6" height="5.6" transform="rotate(45 538.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="538.8" cy="6" r="1.1" fill="#1b1611"/><rect x="550" y="3.2" width="5.6" height="5.6" transform="rotate(45 552.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="552.8" cy="6" r="1.1" fill="#1b1611"/><rect x="564" y="3.2" width="5.6" height="5.6" transform="rotate(45 566.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="566.8" cy="6" r="1.1" fill="#1b1611"/><rect x="578" y="3.2" width="5.6" height="5.6" transform="rotate(45 580.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="580.8" cy="6" r="1.1" fill="#1b1611"/><rect x="592" y="3.2" width="5.6" height="5.6" transform="rotate(45 594.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="594.8" cy="6" r="1.1" fill="#1b1611"/><rect x="606" y="3.2" width="5.6" height="5.6" transform="rotate(45 608.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="608.8" cy="6" r="1.1" fill="#1b1611"/><rect x="620" y="3.2" width="5.6" height="5.6" transform="rotate(45 622.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="622.8" cy="6" r="1.1" fill="#1b1611"/><rect x="634" y="3.2" width="5.6" height="5.6" transform="rotate(45 636.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="636.8" cy="6" r="1.1" fill="#1b1611"/><rect x="648" y="3.2" width="5.6" height="5.6" transform="rotate(45 650.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="650.8" cy="6" r="1.1" fill="#1b1611"/><rect x="662" y="3.2" width="5.6" height="5.6" transform="rotate(45 664.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="664.8" cy="6" r="1.1" fill="#1b1611"/><rect x="676" y="3.2" width="5.6" height="5.6" transform="rotate(45 678.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="678.8" cy="6" r="1.1" fill="#1b1611"/><rect x="690" y="3.2" width="5.6" height="5.6" transform="rotate(45 692.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="692.8" cy="6" r="1.1" fill="#1b1611"/><rect x="704" y="3.2" width="5.6" height="5.6" transform="rotate(45 706.8 6)" fill="none" stroke="#1b1611" stroke-width="0.8"/><circle cx="706.8" cy="6" r="1.1" fill="#1b1611"/></svg>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>1922（承宪十一年 / 大正十一年）中英日三语开源铅印字体多方案对比实验室</title>
+<link rel="stylesheet" href="./fonts/1922_fonts.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;1,6..96,400&family=Cactus+Classical+Serif&family=Chiron+Sung+HK:wght@400&family=Cinzel+Decorative:wght@400&family=Grenze+Gotisch:wght@400&family=Hina+Mincho&family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Kaisei+Decol:wght@400&family=Kaisei+HarunoUmi:wght@400&family=Kaisei+Opti:wght@400&family=Kaisei+Tokumin:wght@400&family=Klee+One:wght@400&family=LXGW+WenKai+TC:wght@400&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Liu+Jian+Mao+Cao&family=Long+Cang&family=Ma+Shan+Zheng&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Noto+Serif+SC:wght@400;800&family=Old+Standard+TT:ital,wght@0,400;1,400&family=Pirata+One&family=Playfair+Display:ital,wght@0,400;1,400&family=Rye&family=Shippori+Mincho:wght@400&family=Special+Elite&family=UnifrakturCook:wght@700&family=UnifrakturMaguntia&family=Yuji+Boku&family=Yuji+Mai&family=Yuji+Syuku&family=Zen+Antique&family=Zen+Old+Mincho:wght@400&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #d5cbb6;
+  color: #1c1915;
+  font-family: "Cactus Classical Serif", "Noto Serif SC", serif;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+body { padding: 18px 0 36px; }
+
+/* 通用 1922 铅印纸张容器：零圆角、零阴影、零渐变、零正文加粗 */
+.folio {
+  max-width: 1180px;
+  width: 96%;
+  margin: 0 auto 28px;
+  padding: 18px 22px 20px;
+  background: #ede4d0;
+  border: 1px solid #b5a78c;
+}
+.folio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  border-bottom: 3px double #1c1915;
+}
+.yinwen {
+  display: inline-block;
+  background: #1c1915;
+  color: #ede4d0;
+  padding: 1px 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  line-height: 1.4;
+  margin: 0 0 6px;
+}
+.rule-item { border: 0; border-top: 1px dotted #2b251e; margin: 8px 0; }
+.rule-short { width: 44px; border: 0; border-top: 1px solid #1c1915; margin: 5px auto; }
+
+/* 纯铅印风格方案切换条（方角铅框、反白阴文选中态，打印时隐藏） */
+.press-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 12px;
+  border: 1px solid #2b251e;
+  background: transparent;
+  font-size: 12px;
+}
+.press-switcher-label {
+  letter-spacing: 0.08em;
+  margin-right: 4px;
+}
+.press-btn {
+  appearance: none;
+  background: transparent;
+  color: #1c1915;
+  border: 1px solid #2b251e;
+  padding: 2px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.press-btn.is-active {
+  background: #1c1915;
+  color: #ede4d0;
+}
+
+/* 网格与栏线 */
+.cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+.cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.col {
+  padding: 0 12px;
+  border-right: 1px solid #2b251e;
+}
+.col:first-child { padding-left: 0; }
+.col:last-child { padding-right: 0; border-right: none; }
+
+/* 报头通用结构 */
+.masthead {
+  display: grid;
+  grid-template-columns: 196px 1fr 196px;
+  align-items: stretch;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 3px double #1c1915;
+  margin-bottom: 6px;
+}
+.ear-box {
+  border: 1px solid #2b251e;
+  padding: 5px 7px;
+  font-size: 11px;
+  line-height: 1.42;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.ear-title {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid #2b251e;
+  padding-bottom: 2px;
+  margin-bottom: 3px;
+}
+.masthead-center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.meta-strip {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  padding: 4px 0;
+  border-bottom: 1px solid #2b251e;
+  margin-bottom: 11px;
+}
+
+/* 表格（纯铅线） */
+.press-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: transparent;
+  margin: 6px 0 8px;
+  font-size: 12px;
+  line-height: 1.42;
+  border-top: 2px solid #1c1915;
+  border-bottom: 2px solid #1c1915;
+}
+.press-table th, .press-table td {
+  border: 1px solid #2b251e;
+  padding: 4px 6px;
+  background: transparent;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
+}
+.press-table thead tr:last-child th {
+  border-bottom: 3px double #1c1915;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+
+/* 广告框：子母双线（::after 物理内框）与黑底阴文横额 */
+.ad-box {
+  border: 1px solid #2b251e;
+  padding: 7px 9px;
+  margin-bottom: 9px;
+}
+.ad-box--zimu {
+  position: relative;
+  border: 2.5px solid #1c1915;
+  padding: 10px 12px;
+}
+.ad-box--zimu::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid #1c1915;
+  pointer-events: none;
+}
+.ad-title {
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border-bottom: 1px solid #2b251e;
+  padding-bottom: 3px;
+  margin: 0 0 4px;
+  font-weight: 400;
+}
+.ad-title--invert {
+  background: #1c1915;
+  color: #ede4d0;
+  border-bottom: none;
+  padding: 3px 6px;
+  margin-bottom: 4px;
+}
+.ad-slogan {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  border-bottom: 1px dotted #2b251e;
+  padding-bottom: 3px;
+  margin-bottom: 4px;
+}
+.ad-foot {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-align: center;
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px dotted #2b251e;
+}
+
+/* 样张多方案矩阵 */
+.specimen-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 2px solid #1c1915;
+  border-bottom: 2px solid #1c1915;
+  margin: 6px 0 12px;
+}
+.specimen-cell {
+  padding: 9px 11px;
+  border-right: 1px solid #2b251e;
+  border-bottom: 1px solid #2b251e;
+  text-align: center;
+}
+.specimen-cell:nth-child(3n) { border-right: none; }
+.specimen-label {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  border-bottom: 1px dotted #2b251e;
+  padding-bottom: 3px;
+  margin-bottom: 7px;
+}
+.specimen-sample {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+.specimen-note {
+  font-size: 11.5px;
+  line-height: 1.45;
+  text-align: justify;
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dotted #2b251e;
+}
+
+/* ================= 中文 1922 铅印（支持 CSS 变量热切换） ================= */
+.lang-zh {
+  --zh-mast: "Ma Shan Zheng", serif;
+  --zh-head: "Local-NotoSerifSC", "Noto Serif SC", "Cactus Classical Serif", serif;
+  --zh-body: "Cactus Classical Serif", "Noto Serif SC", serif;
+  --zh-wire: "LXGW WenKai TC", serif;
+  font-family: var(--zh-body);
+}
+.lang-zh .zh-masthead {
+  margin: 0;
+  font-family: var(--zh-mast);
+  font-size: clamp(36px, 5vw, 60px);
+  line-height: 1.06;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.lang-zh .masthead-sub {
+  margin: 4px 0 0;
+  font-family: "IM Fell English SC", serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.lang-zh h2.art-head {
+  margin: 0 0 5px;
+  font-family: var(--zh-head);
+  font-size: 21px;
+  line-height: 1.28;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid #2b251e;
+  padding-bottom: 4px;
+}
+.lang-zh h3.sub-head {
+  margin: 8px 0 4px;
+  font-family: var(--zh-head);
+  font-size: 15px;
+  line-height: 1.32;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+.lang-zh p {
+  margin: 0;
+  font-family: var(--zh-body);
+  font-size: 14px;
+  line-height: 1.52;
+  text-indent: 2em;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  letter-spacing: 0.03em;
+  font-weight: 400;
+}
+.lang-zh p.no-indent { text-indent: 0; }
+.lang-zh .wire-tag {
+  font-family: var(--zh-wire);
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.lang-zh .author {
+  font-family: var(--zh-wire);
+  font-size: 12px;
+  text-align: right;
+  margin: 0 0 5px;
+}
+.lang-zh .em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under right;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+.lang-zh .gloss { font-size: 0.85em; line-height: 1; }
+.lang-zh .wire-item {
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted #2b251e;
+}
+.lang-zh .wire-item:last-child { border-bottom: none; margin-bottom: 0; }
+
+/* ================= 英文 1922 通商口岸报刊（支持 CSS 变量热切换） ================= */
+.lang-en {
+  --en-mast: "UnifrakturMaguntia", serif;
+  --en-head: "IM Fell English SC", serif;
+  --en-sub: "Playfair Display", serif;
+  --en-body: "Old Standard TT", serif;
+  --en-wire: "IM Fell English SC", serif;
+  --en-ad: "IM Fell English SC", serif;
+  font-family: var(--en-body);
+}
+.lang-en .en-masthead {
+  margin: 0;
+  font-family: var(--en-mast);
+  font-size: clamp(30px, 4.5vw, 54px);
+  line-height: 1.06;
+  letter-spacing: 0.03em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.lang-en .masthead-sub {
+  margin: 4px 0 0;
+  font-family: "IM Fell English SC", serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.lang-en .ear-title {
+  font-family: var(--en-ad);
+  font-size: 12px;
+  letter-spacing: 0.05em;
+}
+.lang-en .deck-main {
+  margin: 0;
+  font-family: var(--en-head);
+  font-size: 20px;
+  line-height: 1.18;
+  text-align: center;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+}
+.lang-en .deck-sub {
+  margin: 0;
+  font-family: var(--en-sub);
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.32;
+  text-align: center;
+  font-weight: 400;
+}
+.lang-en .en-byline {
+  font-family: "IM Fell English", serif;
+  font-style: italic;
+  font-size: 11px;
+  text-align: center;
+  margin: 4px 0 7px;
+  letter-spacing: 0.04em;
+}
+.lang-en p {
+  margin: 0 0 5px;
+  font-family: var(--en-body);
+  font-size: 13px;
+  line-height: 1.5;
+  text-indent: 1.5em;
+  text-align: justify;
+  hyphens: auto;
+  font-weight: 400;
+}
+.lang-en p.no-indent { text-indent: 0; }
+.lang-en .dropcap::first-letter {
+  float: left;
+  font-family: var(--en-mast);
+  font-size: 38px;
+  line-height: 0.82;
+  padding: 3px 6px 0 0;
+}
+.lang-en .dateline {
+  font-family: var(--en-wire);
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+}
+.lang-en .ad-title {
+  font-family: var(--en-ad);
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+.lang-en .ad-slogan {
+  font-family: "IM Fell English", serif;
+  font-style: italic;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+.lang-en .ad-box p { font-size: 12px; line-height: 1.44; }
+.lang-en .wire-item {
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted #2b251e;
+}
+.lang-en .wire-item:last-child { border-bottom: none; margin-bottom: 0; }
+
+/* ================= 日文 大正十一年（1922）鉛活字新聞（支持 CSS 变量热切换） ================= */
+.lang-ja {
+  --ja-mast: "Yuji Syuku", serif;
+  --ja-head: "Kaisei Tokumin", serif;
+  --ja-body: "Shippori Mincho", serif;
+  --ja-wire: "Klee One", serif;
+  font-family: var(--ja-body);
+}
+.ja-masthead-cartouche {
+  display: inline-block;
+  padding: 4px 18px 6px;
+  border: 2px solid #1c1915;
+  position: relative;
+  margin: 0 auto;
+}
+.ja-masthead-cartouche::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid #1c1915;
+  pointer-events: none;
+}
+.lang-ja .ja-masthead {
+  margin: 0;
+  font-family: var(--ja-mast);
+  font-size: clamp(32px, 4.6vw, 54px);
+  line-height: 1.08;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.lang-ja .masthead-sub {
+  margin: 5px 0 0;
+  font-family: var(--ja-body);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+}
+.lang-ja h2.art-head {
+  margin: 0 0 5px;
+  font-family: var(--ja-head);
+  font-size: 20px;
+  line-height: 1.32;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #2b251e;
+  padding-bottom: 4px;
+}
+.lang-ja h3.sub-head {
+  margin: 8px 0 4px;
+  font-family: var(--ja-head);
+  font-size: 14.5px;
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.lang-ja p {
+  margin: 0;
+  font-family: var(--ja-body);
+  font-size: 13.5px;
+  line-height: 1.62;
+  text-indent: 1em;
+  text-align: justify;
+  letter-spacing: 0.03em;
+  font-weight: 400;
+}
+.lang-ja p.no-indent { text-indent: 0; }
+.lang-ja .wire-tag {
+  font-family: var(--ja-wire);
+  font-size: 13.5px;
+  line-height: 1;
+}
+.lang-ja ruby rt { font-size: 8px; letter-spacing: 0; }
+.lang-ja .em-dot {
+  text-emphasis: filled sesame;
+  text-emphasis-position: over right;
+  -webkit-text-emphasis: filled sesame;
+  -webkit-text-emphasis-position: over;
+}
+.lang-ja .wire-item {
+  margin-bottom: 7px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted #2b251e;
+}
+.lang-ja .wire-item:last-child { border-bottom: none; margin-bottom: 0; }
+
+.colophon {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 2px solid #1c1915;
+  font-size: 11px;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  text-indent: 0;
+}
+
+@media (max-width: 860px) {
+  .masthead, .cols-3, .cols-2, .specimen-grid-3 { grid-template-columns: 1fr; }
+  .col, .specimen-cell { border-right: none; padding: 8px 0; border-bottom: 1px solid #2b251e; }
+  .col:last-child, .specimen-cell:last-child { border-bottom: none; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body { background: #ede4d0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .press-switcher { display: none; }
+  .folio { max-width: none; width: 100%; margin: 0; border: none; break-after: page; page-break-after: always; }
+  .folio:last-child { break-after: auto; page-break-after: auto; }
+  .press-table, .ad-box, .specimen-grid-3 { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第零页：18+ 款三语报头题字与正文多方案全览矩阵 ==================== -->
+<section class="folio lang-zh">
+  <div class="folio-header">
+    <span>1922 铅印多方案字体实验室 · 全站 30+ 开源可商用字体（SIL OFL 1.1）</span>
+    <span>彻底告别默认宋体：中 / 英 / 日 报头题字全览矩阵</span>
+    <span>试印总览版</span>
+  </div>
+
+  <div class="yinwen">一、中文报头题字 6 方案实测（彻底告别宋体硬撑）</div>
+  <div class="specimen-grid-3">
+    <div class="specimen-cell">
+      <div class="specimen-label">方案 A · Ma Shan Zheng（马善政毛笔楷书）</div>
+      <div class="specimen-sample" style="font-family:'Ma Shan Zheng',serif;font-size:44px;letter-spacing:0.18em;">大東申報</div>
+      <div class="specimen-note">厚重毛笔楷书，最似 1922《申报》《大公报》手书刻锌版，适合沪上/全国政经大报。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">方案 B · Yuji Boku（佑字 墨 · 枯笔飞白）</div>
+      <div class="specimen-sample" style="font-family:'Yuji Boku',serif;font-size:42px;letter-spacing:0.18em;">大東申報</div>
+      <div class="specimen-note">枯笔飞白与浓墨木刻质感极强，繁体汉字支持度高，颇具旧朝木活字/石印号外气势。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">方案 C · Zhi Mang Xing（志莽行书）</div>
+      <div class="specimen-sample" style="font-family:'Zhi Mang Xing',serif;font-size:36px;letter-spacing:0.12em;">铁道与山水游览报</div>
+      <div class="specimen-note">行笔流走舒朗，极具承宪年间游览周刊、画报与名士题签风度。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">方案 D · Long Cang（龙藏体 · 劲健行草）</div>
+      <div class="specimen-sample" style="font-family:'Long Cang',serif;font-size:40px;letter-spacing:0.14em;">铁道与山水游览报</div>
+      <div class="specimen-note">瘦硬劲健的行草书，适合承宪年间文艺副刊、地方小报或掌故专栏刊头。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">方案 E · Zen Antique（禅·古董石印明体）</div>
+      <div class="specimen-sample" style="font-family:'Zen Antique',serif;font-size:38px;letter-spacing:0.2em;">大東申報</div>
+      <div class="specimen-note">手工石印/木刻厚重衬线味，笔画微钝带旧墨压痕感，适合地学专刊、商报或特大号。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">方案 F · Local-NotoSerifSC（思源特粗宋）</div>
+      <div class="specimen-sample" style="font-family:'Local-NotoSerifSC','Noto Serif SC',serif;font-weight:800;font-size:38px;letter-spacing:0.2em;">大東申報</div>
+      <div class="specimen-note">高反差雕版明体，字怀秀挺，既可作专题刊报头，亦是新闻二号大标题的绝配。</div>
+    </div>
+  </div>
+
+  <div class="yinwen">二、英文 1922 报头 6 方案实测（哥特体 / 石刻罗马 / 粗肥迪多 / 木刻广告）</div>
+  <div class="specimen-grid-3">
+    <div class="specimen-cell">
+      <div class="specimen-label">EN-A · UnifrakturMaguntia（经典租界哥特）</div>
+      <div class="specimen-sample" style="font-family:'UnifrakturMaguntia',serif;font-size:32px;">The Ta-Tung Daily</div>
+      <div class="specimen-note">原汁原味 1922《字林西报》（North-China Daily News）与伦敦《泰晤士报》传统黑体花字。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">EN-B · UnifrakturCook（窄挺早报哥特）</div>
+      <div class="specimen-sample" style="font-family:'UnifrakturCook',serif;font-size:30px;">The Ta-Tung Daily</div>
+      <div class="specimen-note">字身更修长紧凑，横排长报头不易溢出，带有浓厚 1910–1920s 欧陆租界报韵味。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">EN-C · Grenze Gotisch（1920s 现代哥特）</div>
+      <div class="specimen-sample" style="font-family:'Grenze Gotisch',serif;font-size:30px;">Railway &amp; Scenic</div>
+      <div class="specimen-note">融合 1920 年代装饰艺术与哥特骨力，清晰易读，极适合《铁道与山水游览报》英文版。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">EN-D · Cinzel Decorative（古典雕刻花体）</div>
+      <div class="specimen-sample" style="font-family:'Cinzel Decorative',serif;font-size:24px;letter-spacing:0.06em;">TA-TUNG GAZETTE</div>
+      <div class="specimen-note">罗马铭文石刻风，庄严宏阔，适合洋行通商金融周报与画报封面题名。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">EN-E · Abril Fatface（维多利亚粗肥迪多）</div>
+      <div class="specimen-sample" style="font-family:'Abril Fatface',serif;font-size:28px;">THE SHANGHAI TIMES</div>
+      <div class="specimen-note">19 世纪末至 1920s 欧美号外与头版大头条常用 Fat Face，视觉冲击力极强。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">EN-F · Rye（木刻轮船/药房广告花字）</div>
+      <div class="specimen-sample" style="font-family:'Rye',serif;font-size:24px;">TING-FENG LINE</div>
+      <div class="specimen-note">19 世纪末木刻海报字，专供英文轮船船期、西药房与旅馆广告大字招牌。</div>
+    </div>
+  </div>
+
+  <div class="yinwen">三、日文大正十一年（1922）題字 6 方案实测</div>
+  <div class="specimen-grid-3">
+    <div class="specimen-cell">
+      <div class="specimen-label">JA-A · Yuji Syuku（佑字 粛 · 端严楷书）</div>
+      <div class="specimen-sample"><div class="ja-masthead-cartouche"><span style="font-family:'Yuji Syuku',serif;font-size:34px;letter-spacing:0.2em;">大東申報</span></div></div>
+      <div class="specimen-note">肃穆端庄的日本毛笔题字，配双线围框即成大正《东京朝日》《大阪每日》原貌。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">JA-B · Yuji Mai（佑字 舞 · 潇洒行楷）</div>
+      <div class="specimen-sample"><span style="font-family:'Yuji Mai',serif;font-size:30px;letter-spacing:0.12em;">鉄道と山水遊覧報</span></div>
+      <div class="specimen-note">笔致轻快飞扬，适合大正时期铁道游览志、温泉指南与副刊题签。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">JA-C · Kaisei Tokumin（解星特民 · 特太明朝）</div>
+      <div class="specimen-sample" style="font-family:'Kaisei Tokumin',serif;font-size:34px;letter-spacing:0.16em;">大東申報</div>
+      <div class="specimen-note">大正特太铅活字明朝，自带厚重墨量，用作新闻大标题完全不需假加粗。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">JA-D · Kaisei Decol（解星デコル · 大正浪漫）</div>
+      <div class="specimen-sample" style="font-family:'Kaisei Decol',serif;font-size:30px;letter-spacing:0.14em;">上海商況週報</div>
+      <div class="specimen-note">起笔带小圆点的经典「大正浪漫」装饰明朝，百货、咖啡馆与画报封面一绝。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">JA-E · Hina Mincho（雏明朝 · 手刻古风）</div>
+      <div class="specimen-sample" style="font-family:'Hina Mincho',serif;font-size:34px;letter-spacing:0.18em;">談叢・随筆</div>
+      <div class="specimen-note">字形古拙清雅，极似大正末年文芸志与报纸副刊谈薮的木刻小标题。</div>
+    </div>
+    <div class="specimen-cell">
+      <div class="specimen-label">JA-F · Shippori Mincho（东京筑地五号明朝）</div>
+      <div class="specimen-sample" style="font-family:'Shippori Mincho',serif;font-size:30px;letter-spacing:0.14em;">東京築地活版</div>
+      <div class="specimen-note">直接以东京筑地活版制造所五号明朝为蓝本复刻，1922 日文铅印正文不二之选。</div>
+    </div>
+  </div>
+
+  <div class="colophon">
+    离线本地打包（Godot 4.7 / 本地印刷）进阶三神作（均为开源可商用）：① 朱雀仿宋（TrionesType/zhuque，SIL OFL 1.1，复刻旧制印书馆仿宋活字）；② 汇文明朝体（Huiwen-mincho，扫描复刻旧制老铅字铜模斑驳油墨感）；③ ORADANO 明朝体（复刻明治—大正东京筑地活版凹凸油墨铅字）。下列三版均内置实时切换条，可点击按钮直接在完整三栏报纸上对比不同字体组合。
+  </div>
+</section>
+
+<!-- ==================== 第一版：中文实测（支持 5 套开源方案一键热切） ==================== -->
+<section class="folio lang-zh" id="folio-zh">
+  <div class="folio-header">
+    <span>中文版实测 · 实时切换 5 套开源可商用字体组合</span>
+    <span>大東申報　承宪十一年三月廿八日</span>
+    <span id="zh-active-tag">当前：马善政楷书 + 思源特粗宋 + 仙人掌古典明体（旧字形）</span>
+  </div>
+  <div class="press-switcher" data-target="folio-zh">
+    <span class="press-switcher-label">【切换中文铅印方案】</span>
+    <button class="press-btn is-active" data-preset="zh1">1. 申报经典（马善政 + 思源特粗宋 + 仙人掌旧字形）</button>
+    <button class="press-btn" data-preset="zh2">2. 枯墨号外（佑字墨 + 禅古董 + 昭源宋体）</button>
+    <button class="press-btn" data-preset="zh3">3. 游览名士（志莽行书 + 雏明朝 + 思源宋体）</button>
+    <button class="press-btn" data-preset="zh4">4. 文艺小报（龙藏行草 + 解星特民 + 霞鹜文楷）</button>
+    <button class="press-btn" data-preset="zh5">5. 筑地铅版（禅古董 + 思源特粗宋 + 筑地明朝）</button>
+  </div>
+
+  <div class="masthead">
+    <div class="ear-box">
+      <div class="ear-title">鼎丰通商银行</div>
+      <div>春茶押汇月息七厘五毫</div>
+      <div>上海外滩十九号</div>
+    </div>
+    <div class="masthead-center">
+      <h1 class="zh-masthead">大東申報</h1>
+      <div class="masthead-sub">THE TA-TUNG DAILY NEWS · SHANGHAI</div>
+    </div>
+    <div class="ear-box">
+      <div class="ear-title">德安堂大药房</div>
+      <div>春瘟辟秽散</div>
+      <div>南京路抛球场北首</div>
+    </div>
+  </div>
+  <div class="meta-strip">
+    <span>帝国邮政特准挂号认为新闻纸类</span>
+    <span>大东帝国承宪十一年三月廿八日 星期二（阴历壬戌年三月初一日）</span>
+    <span>本埠零售官圆三分<span class="gloss">（或铜元五枚）</span>　外埠连邮四分</span>
+  </div>
+
+  <div class="cols-3">
+    <div class="col">
+      <div class="yinwen">国内专电</div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="wire-tag">〔北京廿七日专电〕</span>　畿辅与关东调防传闻益炽，京汉、津浦两路车皮吃紧，客商裹足。交通部昨密商银团筹借短期内债三百万圆，作修缮机车及军运垫款，惟沪津银行界观望未决云。</p>
+      </div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="wire-tag">〔汉口感电〕</span>　上游春雨连旬，江水陡涨。汉冶萍厂焦煤存底仅敷半月，萍乡矿运阻滞，江面拖轮运价骤涨一成半，鄂沪商货转运颇受掣肘闻。</p>
+      </div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="wire-tag">〔杭州感电〕</span>　西湖狮峰明前头茶大宗开秤上市，春寒芽迟，产量约减一成。拱宸桥茶栈竞收，上品每斤叫价官圆三圆八角至四圆二角，与旬前沪上预估盘口吻合。</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="yinwen">本埠要闻</div>
+      <h2 class="art-head">吴淞口春浚开工　暗沙微移须候潮进港</h2>
+      <div class="author">（本报驻吴淞通信员）</div>
+      <p>浚浦局昨晨六时启动本年吴淞口春浚，调派「浚江二号」链斗挖泥船及铁壳泥驳六艘，清理外沙至炮台湾段淤泥，预计四十日竣事。江海关验槽员称，去冬枯水期长，今春主航道东侧暗沙外移约半里，试挖时曾起出旧沉木及锈锚数件。</p>
+      <p>浚浦局已通告各轮局，春浚期间吃水逾二十二英尺之海轮，<span class="em-dot">须一律按潮汐表候潮</span>，听候引水旗号进港。又闻十六铺脚行亦因春汛驳运吃紧议加脚价，尚与各轮局商洽中。</p>
+      <hr class="rule-item">
+      <h3 class="sub-head">沪上商情实价（三月廿七日收盘）</h3>
+      <table class="press-table">
+        <thead>
+          <tr><th>品目</th><th>昨价</th><th>今价</th><th>市况</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>银拆（千圆日息）</td><td>一角一分</td><td>一角二分</td><td>春茶筹款略紧</td></tr>
+          <tr><td>二十支人钟棉纱</td><td>二一七圆五</td><td>二一六圆</td><td>客帮观望</td></tr>
+          <tr><td>明前龙井（每斤）</td><td>初开盘</td><td>四圆一角</td><td>芽迟价坚</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <div class="yinwen">商号广告</div>
+      <div class="ad-box ad-box--zimu">
+        <div class="ad-title">鼎丰通商银行</div>
+        <div class="ad-slogan">实收资本官圆五百万圆　专营丝茶押汇</div>
+        <p>本年明前茶市将启，凡持苏杭茶栈堆栈单来行抵押者，押款月息一律按七厘五毫优待，随到随办，决不延误。</p>
+        <div class="ad-foot">总行上海外滩十九号　〔电话中央三八一二〕</div>
+      </div>
+      <div class="ad-box">
+        <div class="ad-title ad-title--invert">德安堂大药房 · 春瘟辟秽散</div>
+        <div class="ad-slogan">春令时疫　居家必备</div>
+        <p>本散承戊申大疠旧方，佐以川贝、广藿精制而成。春雨连绵，江岸潮湿，早晚温水冲服，立见奇效。小瓶官圆二角五分，大瓶五角。</p>
+        <div class="ad-foot">【注册商标】【谨防假冒】　南京路抛球场北首</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：英文实测（支持 5 套开源方案一键热切） ==================== -->
+<section class="folio lang-en" id="folio-en">
+  <div class="folio-header">
+    <span>ENGLISH SPECIMEN · 5 OPEN-SOURCE 1922 PRESS PRESETS (SIL OFL 1.1)</span>
+    <span>SHANGHAI TREATY-PORT EDITION</span>
+    <span id="en-active-tag">Preset: UnifrakturMaguntia + IM Fell SC + Old Standard TT</span>
+  </div>
+  <div class="press-switcher" data-target="folio-en">
+    <span class="press-switcher-label">[SWITCH ENGLISH PRESET]</span>
+    <button class="press-btn is-active" data-preset="en1">1. North-China Daily (Unifraktur + IM Fell + Old Standard)</button>
+    <button class="press-btn" data-preset="en2">2. Treaty-Port Broadsheet (UnifrakturCook + Bodoni + Newsreader)</button>
+    <button class="press-btn" data-preset="en3">3. 1922 Travel Weekly (Grenze Gotisch + Playfair + Baskerville)</button>
+    <button class="press-btn" data-preset="en4">4. Financial Gazette (Cinzel Decorative + Bodoni + Old Standard)</button>
+    <button class="press-btn" data-preset="en5">5. Wire &amp; Poster Extra (Abril Fatface + Rye Ads + Special Elite Wires)</button>
+  </div>
+
+  <div class="masthead">
+    <div class="ear-box">
+      <div class="ear-title">TING-FENG BANK</div>
+      <div>Spring Tea Advances</div>
+      <div>7.5‰ Monthly · 19 The Bund</div>
+    </div>
+    <div class="masthead-center">
+      <h1 class="en-masthead">The Ta-Tung Daily News</h1>
+      <div class="masthead-sub">INCORPORATING THE SHANGHAI COMMERCIAL &amp; SHIPPING GAZETTE</div>
+    </div>
+    <div class="ear-box">
+      <div class="ear-title">TE-AN-TANG DISPENSARY</div>
+      <div>Spring Miasma Powder</div>
+      <div>Nanking Rd., North of Loongfei</div>
+    </div>
+  </div>
+  <div class="meta-strip">
+    <span>REGISTERED AT THE IMPERIAL POST OFFICE AS A NEWSPAPER</span>
+    <span>SHANGHAI, TUESDAY, MARCH 28, 1922 (11TH YEAR OF CHENGXIAN)</span>
+    <span>PRICE 3 CENTS (OR 5 COPPERS)</span>
+  </div>
+
+  <div class="cols-3">
+    <div class="col">
+      <div class="yinwen">DOMESTIC TELEGRAMS</div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="dateline">PEKING, Mar. 27.</span>—Rumours of Jifu and Kwantung troop movements grow daily more insistent. Rolling stock on the Peking–Hankow and Tientsin–Pukow lines is acutely congested, deterring up-country merchants. The Ministry of Communications conferred yesterday with bankers on a short-term domestic loan of O.$3,000,000.</p>
+      </div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="dateline">HANKOW, Mar. 27.</span>—Ten days of continuous rain upriver have caused a sudden rise in the Yangtze. Coke reserves at Hanyehping suffice for barely a fortnight; tug freights have advanced fifteen per cent.</p>
+      </div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="dateline">HANGCHOW, Mar. 27.</span>—Pre-Chingming Lion Peak Lungching tea opened in bulk today. Fine leaf is bid at O.$3.80 to O.$4.20 per catty, closely matching Shanghai estimates of ten days ago.</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="yinwen">LOCAL &amp; SHIPPING</div>
+      <h2 class="deck-main">SPRING DREDGING OPENS AT WOOSUNG BAR</h2>
+      <hr class="rule-short">
+      <div class="deck-sub">Eastern Sandspit Shifts Half a Li; Deep-Draught Steamers Ordered to Await High Water</div>
+      <div class="en-byline">From Our Woosung Correspondent</div>
+      <p class="no-indent dropcap">Work commenced at six o'clock yesterday morning on the Whangpoo Conservancy Board's annual spring dredging programme. The bucket dredger <em>Chun-Kiang II</em>, attended by six iron mud-barges, has been detailed to clear silt from the Outer Bar to Fort Taiwan, a task estimated to occupy forty days.</p>
+      <p>Customs surveyors report that following the protracted winter low-water season, the eastern shoal bordering the main channel has crept outward by approximately half a li, trial scoops bringing up submerged timbers and rusted anchors. Steamers drawing more than twenty-two feet must strictly observe the tide table and await pilot flags before entering port.</p>
+      <hr class="rule-item">
+      <table class="press-table">
+        <thead>
+          <tr><th>COMMODITY (MAR. 27)</th><th>PREV.</th><th>CLOSE</th><th>TONE</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Native Interest (per O.$1,000)</td><td>0.11</td><td>0.12</td><td>Firmer</td></tr>
+          <tr><td>20s Cotton Yarn (per bale)</td><td>217.50</td><td>216.00</td><td>Quiet</td></tr>
+          <tr><td>Pre-Chingming Tea (catty)</td><td>—</td><td>4.10</td><td>Strong</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <div class="yinwen">PUBLIC NOTICES</div>
+      <div class="ad-box ad-box--zimu">
+        <div class="ad-title">TING-FENG COMMERCIAL BANK</div>
+        <div class="ad-slogan">Paid-Up Capital: O.$5,000,000 · Silk &amp; Tea Advances</div>
+        <p>With the opening of the Soochow and Hangchow spring tea market, merchants presenting godown receipts may obtain advances at 7.5 per mille per mensem. Prompt settlement guaranteed.</p>
+        <div class="ad-foot">HEAD OFFICE: 19 THE BUND · TEL. CENTRAL 3812</div>
+      </div>
+      <div class="ad-box">
+        <div class="ad-title ad-title--invert">TE-AN-TANG DISPENSARY</div>
+        <div class="ad-slogan">Spring Miasma &amp; Dampness Preventive Powder</div>
+        <p>Compounded from the celebrated 1888 epidemic formula with Szechwan fritillary and patchouli. Indispensable during spring rains along the riverfront. Small phial O.$0.25; large phial O.$0.50.</p>
+        <div class="ad-foot">REGISTERED TRADE MARK · BEWARE OF IMITATIONS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：日文实测（支持 4 套大正开源方案一键热切） ==================== -->
+<section class="folio lang-ja" id="folio-ja">
+  <div class="folio-header">
+    <span>日本語版試刷 · 大正十一年 4 套开源可商用方案实时切换</span>
+    <span>大正十一年三月二十八日（火曜日）</span>
+    <span id="ja-active-tag">当前：Yuji Syuku + Kaisei Tokumin + Shippori Mincho</span>
+  </div>
+  <div class="press-switcher" data-target="folio-ja">
+    <span class="press-switcher-label">【日本語書體切替】</span>
+    <button class="press-btn is-active" data-preset="ja1">1. 東京朝日調（佑字粛 + 解星特民 + 築地しっぽり明朝）</button>
+    <button class="press-btn" data-preset="ja2">2. 號外墨刷調（佑字墨 + 禅古董 + Zen Old Mincho）</button>
+    <button class="press-btn" data-preset="ja3">3. 大正浪漫調（佑字舞 + 解星デコル + 解星春海）</button>
+    <button class="press-btn" data-preset="ja4">4. 文藝副刊調（禅古董 + 雛明朝 + しっぽり明朝）</button>
+  </div>
+
+  <div class="masthead">
+    <div class="ear-box">
+      <div class="ear-title">鼎豊通商銀行</div>
+      <div>春茶荷爲替月利七厘五毛</div>
+      <div>上海外灘十九號</div>
+    </div>
+    <div class="masthead-center">
+      <div class="ja-masthead-cartouche">
+        <h1 class="ja-masthead">大東申報</h1>
+      </div>
+      <div class="masthead-sub">上海日刊・邦文版　漢口路總館逐日發行</div>
+    </div>
+    <div class="ear-box">
+      <div class="ear-title">徳安堂大薬房</div>
+      <div>春瘟辟穢散</div>
+      <div>南京路抛球場北首</div>
+    </div>
+  </div>
+  <div class="meta-strip">
+    <span>帝國郵政特准掛號新聞紙類</span>
+    <span>大正十一年三月二十八日 火曜日（陰暦壬戌年三月一日）</span>
+    <span>一部定價 官圓三分（銅元五枚）</span>
+  </div>
+
+  <div class="cols-3">
+    <div class="col">
+      <div class="yinwen">中國各地特電</div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="wire-tag">〔北京二十七日特電〕</span>　畿輔・關東兩軍の移駐風説益々高まり、京漢・津浦兩鐵道の貨車逼迫し客商は足踏み狀態にあり。交通部は昨日銀行團と密議し、機關車修繕及び軍運立替のため短期内債三百萬<ruby>官圓<rt>かんえん</rt></ruby>の起債を計りしも、上海・天津財界は尚觀望中なりと云ふ。</p>
+      </div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="wire-tag">〔漢口二十七日電〕</span>　上流の春雨連日に亘り江水俄に増嵩す。漢冶萍製鐵所の骸炭在庫は僅か半月分を残すのみにて、長江曳船運賃は一割五分の急騰を見たり。</p>
+      </div>
+      <div class="wire-item">
+        <p class="no-indent"><span class="wire-tag">〔杭州二十七日電〕</span>　西湖獅峰の明前<ruby>龍井<rt>ろんじん</rt></ruby>新茶いよいよ大口取引を開始せり。春寒のため芽吹き遅れ收穫約一割減の見込にて、上品一斤官圓三圓八角乃至四圓二角の高値呼聲なり。</p>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="yinwen">上海港灣記事</div>
+      <h2 class="art-head"><ruby>呉淞口<rt>ごしょうこう</rt></ruby>春季浚渫開始　暗沙移動につき満潮待要す</h2>
+      <p>上海<ruby>浚浦局<rt>しゅんぽきょく</rt></ruby>は昨朝六時より本年度呉淞口春季浚渫工事に着手し、バケット式浚渫船「浚江二號」竝に鐵製泥受船六隻を派して外沙より砲臺灣に至る堆積泥の除去を開始せり。工期は凡そ四十日間の見込なり。</p>
+      <p>江海關水路測量官の談によれば、昨冬の渇水期長きに亘りし結果、今春主航路東側の暗沙は約半華里沖合へ移動し、試掘の際古沈木及び錆錨數個を引揚げたり。<span class="em-dot">吃水二十二呎を超ゆる汽船</span>は工事期間中必ず潮汐表に據り水先旗號を待ちて入港すべしと通告あり。</p>
+      <hr class="rule-item">
+      <h3 class="sub-head">上海商況實價（三月二十七日引値）</h3>
+      <table class="press-table">
+        <thead>
+          <tr><th>品目</th><th>前日</th><th>本日</th><th>市況</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>銀拆（千圓日歩）</td><td>一角一分</td><td>一角二分</td><td>春茶資金締る</td></tr>
+          <tr><td>二十手綿絲（一俵）</td><td>二一七圓半</td><td>二一六圓</td><td>客筋見送り</td></tr>
+          <tr><td>明前龍井茶（一斤）</td><td>初相場</td><td>四圓一角</td><td>品薄高調</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col">
+      <div class="yinwen">商業廣告</div>
+      <div class="ad-box ad-box--zimu">
+        <div class="ad-title">鼎豊通商銀行</div>
+        <div class="ad-slogan">拂込資本金官圓五百萬圓　生絲・茶荷爲替専門</div>
+        <p>本年蘇杭新茶開市に際し、茶棧倉荷證券を擔保とする御融通は月利七厘五毛の特別低率を以て迅速に御取扱仕候。</p>
+        <div class="ad-foot">本店 上海外灘十九號　〔電話 中央三八一二〕</div>
+      </div>
+      <div class="ad-box">
+        <div class="ad-title ad-title--invert">徳安堂大薬房・春瘟辟穢散</div>
+        <div class="ad-slogan">春季流行病豫防　家庭常備良藥</div>
+        <p>戊申大癘の秘方に基づき川貝・廣藿を精製配合す。長雨濕氣の候、朝夕白湯にて服用せば即効あり。小瓶二角五分・大瓶五角。</p>
+        <div class="ad-foot">【登録商標】【類似品注意】　南京路抛球場北首</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const PRESETS = {
+  zh1: { el: "folio-zh", tag: "zh-active-tag", label: "当前：马善政楷书 + 思源特粗宋 + 仙人掌古典明体（旧字形）", vars: { "--zh-mast": "'Ma Shan Zheng', serif", "--zh-head": "'Local-NotoSerifSC', 'Noto Serif SC', serif", "--zh-body": "'Cactus Classical Serif', 'Noto Serif SC', serif", "--zh-wire": "'LXGW WenKai TC', serif" } },
+  zh2: { el: "folio-zh", tag: "zh-active-tag", label: "当前：佑字墨（飞白）+ 禅古董 + 昭源宋体（港台旧字形）", vars: { "--zh-mast": "'Yuji Boku', serif", "--zh-head": "'Zen Antique', serif", "--zh-body": "'Chiron Sung HK', 'Noto Serif SC', serif", "--zh-wire": "'LXGW WenKai TC', serif" } },
+  zh3: { el: "folio-zh", tag: "zh-active-tag", label: "当前：志莽行书 + 雏明朝 + 思源宋体", vars: { "--zh-mast": "'Zhi Mang Xing', serif", "--zh-head": "'Hina Mincho', serif", "--zh-body": "'Noto Serif SC', serif", "--zh-wire": "'LXGW WenKai TC', serif" } },
+  zh4: { el: "folio-zh", tag: "zh-active-tag", label: "当前：龙藏行草 + 解星特民 + 霞鹜文楷（旧字形全篇）", vars: { "--zh-mast": "'Long Cang', serif", "--zh-head": "'Kaisei Tokumin', serif", "--zh-body": "'LXGW WenKai TC', serif", "--zh-wire": "'Hina Mincho', serif" } },
+  zh5: { el: "folio-zh", tag: "zh-active-tag", label: "当前：禅古董石印 + 思源特粗宋 + 东京筑地五号明朝", vars: { "--zh-mast": "'Zen Antique', serif", "--zh-head": "'Local-NotoSerifSC', 'Noto Serif SC', serif", "--zh-body": "'Shippori Mincho', 'Cactus Classical Serif', serif", "--zh-wire": "'LXGW WenKai TC', serif" } },
+
+  en1: { el: "folio-en", tag: "en-active-tag", label: "Preset: UnifrakturMaguntia + IM Fell SC + Old Standard TT", vars: { "--en-mast": "'UnifrakturMaguntia', serif", "--en-head": "'IM Fell English SC', serif", "--en-sub": "'Playfair Display', serif", "--en-body": "'Old Standard TT', serif", "--en-wire": "'IM Fell English SC', serif", "--en-ad": "'IM Fell English SC', serif" } },
+  en2: { el: "folio-en", tag: "en-active-tag", label: "Preset: UnifrakturCook + Bodoni Moda + Newsreader", vars: { "--en-mast": "'UnifrakturCook', serif", "--en-head": "'Bodoni Moda', serif", "--en-sub": "'Bodoni Moda', serif", "--en-body": "'Newsreader', serif", "--en-wire": "'Bodoni Moda', serif", "--en-ad": "'Bodoni Moda', serif" } },
+  en3: { el: "folio-en", tag: "en-active-tag", label: "Preset: Grenze Gotisch + Playfair Display + Libre Baskerville", vars: { "--en-mast": "'Grenze Gotisch', serif", "--en-head": "'Playfair Display', serif", "--en-sub": "'IM Fell English', serif", "--en-body": "'Libre Baskerville', serif", "--en-wire": "'IM Fell English SC', serif", "--en-ad": "'Grenze Gotisch', serif" } },
+  en4: { el: "folio-en", tag: "en-active-tag", label: "Preset: Cinzel Decorative + Bodoni Moda + Old Standard TT", vars: { "--en-mast": "'Cinzel Decorative', serif", "--en-head": "'Cinzel Decorative', serif", "--en-sub": "'Playfair Display', serif", "--en-body": "'Old Standard TT', serif", "--en-wire": "'Cinzel Decorative', serif", "--en-ad": "'Cinzel Decorative', serif" } },
+  en5: { el: "folio-en", tag: "en-active-tag", label: "Preset: Abril Fatface + Rye Woodblock Ads + Special Elite Telegraph", vars: { "--en-mast": "'Abril Fatface', serif", "--en-head": "'Abril Fatface', serif", "--en-sub": "'IM Fell English', serif", "--en-body": "'Libre Baskerville', serif", "--en-wire": "'Special Elite', monospace", "--en-ad": "'Rye', serif" } },
+
+  ja1: { el: "folio-ja", tag: "ja-active-tag", label: "当前：Yuji Syuku + Kaisei Tokumin + Shippori Mincho（筑地五号）", vars: { "--ja-mast": "'Yuji Syuku', serif", "--ja-head": "'Kaisei Tokumin', serif", "--ja-body": "'Shippori Mincho', serif", "--ja-wire": "'Klee One', serif" } },
+  ja2: { el: "folio-ja", tag: "ja-active-tag", label: "当前：Yuji Boku（墨）+ Zen Antique + Zen Old Mincho", vars: { "--ja-mast": "'Yuji Boku', serif", "--ja-head": "'Zen Antique', serif", "--ja-body": "'Zen Old Mincho', serif", "--ja-wire": "'Klee One', serif" } },
+  ja3: { el: "folio-ja", tag: "ja-active-tag", label: "当前：Yuji Mai（舞）+ Kaisei Decol（大正浪漫）+ Kaisei HarunoUmi", vars: { "--ja-mast": "'Yuji Mai', serif", "--ja-head": "'Kaisei Decol', serif", "--ja-body": "'Kaisei HarunoUmi', serif", "--ja-wire": "'Hina Mincho', serif" } },
+  ja4: { el: "folio-ja", tag: "ja-active-tag", label: "当前：Zen Antique + Hina Mincho（手刻）+ Shippori Mincho", vars: { "--ja-mast": "'Zen Antique', serif", "--ja-head": "'Hina Mincho', serif", "--ja-body": "'Shippori Mincho', serif", "--ja-wire": "'Klee One', serif" } }
+};
+
+document.querySelectorAll(".press-switcher").forEach(bar => {
+  bar.addEventListener("click", e => {
+    const btn = e.target.closest(".press-btn");
+    if (!btn) return;
+    const p = PRESETS[btn.dataset.preset];
+    if (!p) return;
+    bar.querySelectorAll(".press-btn").forEach(b => b.classList.remove("is-active"));
+    btn.classList.add("is-active");
+    const folio = document.getElementById(p.el);
+    Object.entries(p.vars).forEach(([k, v]) => folio.style.setProperty(k, v));
+    document.getElementById(p.tag).textContent = p.label;
+  });
+});
+</script>
+</body>
+</html>

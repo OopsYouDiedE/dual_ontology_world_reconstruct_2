@@ -1,0 +1,43 @@
+/* 1922 报刊三语开源铅印字体本地声明表（全部 SIL OFL 1.1，零外网依赖） */
+
+/* === 中文（简体 & 全量简繁 & 繁体传承旧字形） === */
+@font-face { font-family: "Local-MaShanZheng"; src: url("./zh/MaShanZheng-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-ZhiMangXing"; src: url("./zh/ZhiMangXing-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-ZhuqueFangsong"; src: url("./zh/ZhuqueFangsong-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-NotoSerifSC"; src: url("./zh/NotoSerifSC-Variable.ttf") format("truetype"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Local-NotoSansSC"; src: url("./zh/NotoSansSC-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Noto Sans CJK SC"; src: url("./zh/NotoSansSC-Variable.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Local-CactusClassicalSerif"; src: url("./zh/CactusClassicalSerif-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-LXGWWenKai"; src: url("./zh/LXGWWenKai-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+/* === 日文（大正十一年铅印 & 繁体中文大报题字通用） === */
+@font-face { font-family: "Local-YujiSyuku"; src: url("./ja/YujiSyuku-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-YujiMai"; src: url("./ja/YujiMai-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-YujiBoku"; src: url("./ja/YujiBoku-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-ShipporiMincho"; src: url("./ja/ShipporiMincho-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-KaiseiTokumin"; src: url("./ja/KaiseiTokumin-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-KleeOne"; src: url("./ja/KleeOne-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+/* === 英文（通商口岸报刊：正文 + 花边展示 + 广告体全套） === */
+@font-face { font-family: "Local-UnifrakturMaguntia"; src: url("./en/UnifrakturMaguntia-Book.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-GrenzeGotisch"; src: url("./en/GrenzeGotisch.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-IMFellEnglishSC"; src: url("./en/IMFeENsc28P.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-OldStandard"; src: url("./en/OldStandard-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Local-OldStandard"; src: url("./en/OldStandard-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Local-OldStandard"; src: url("./en/OldStandard-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Old Standard TT"; src: url("./en/OldStandard-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Old Standard TT"; src: url("./en/OldStandard-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Old Standard TT"; src: url("./en/OldStandard-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Local-LibreBaskerville"; src: url("./en/LibreBaskerville.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Local-LibreBaskerville"; src: url("./en/LibreBaskerville-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Local-PlayfairItalic"; src: url("./en/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Local-Rye"; src: url("./en/Rye-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("./en/Fraunces-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("./en/Cinzel-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("./en/PlayfairDisplay-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("./en/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Calistoga"; src: url("./en/Calistoga-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Pinyon Script"; src: url("./en/PinyonScript-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("./en/Oswald-Variable.ttf") format("truetype"); font-weight: 200 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IM FELL English"; src: url("./en/IMFeENrm28P.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IM FELL English"; src: url("./en/IMFeENit28P.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }

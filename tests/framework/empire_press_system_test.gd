@@ -81,14 +81,15 @@ func _test_no_silos_and_internal_schisms() -> void:
 
 func _test_multifaction_fulcrum_press() -> void:
 	var presses: Dictionary = _EmpireSchema.get_press_ecosystem()
-	_assert(presses.size() == 38, "All 38 standardized newspapers/periodicals (NP-01..NP-37 + SP-01) defined (got %d)" % presses.size())
-	for i in range(1, 38):
+	_assert(presses.size() == 39, "All 39 standardized newspapers/periodicals (NP-01..NP-38 + SP-01) defined (got %d)" % presses.size())
+	for i in range(1, 39):
 		var expected_code := "NP-%02d" % i
 		_assert(presses.has(expected_code), "Canonical press '%s' exists" % expected_code)
 	_assert(presses.has("SP-01"), "Canonical special journal 'SP-01' exists")
 
 	_assert(str(presses.get("NP-21", {}).get("title", "")) == "大东申报", "NP-21 is 《大东申报》")
 	_assert(str(presses.get("NP-35", {}).get("title", "")) == "北洋大公报", "NP-35 is 《北洋大公报》")
+	_assert(str(presses.get("NP-38", {}).get("title", "")) == "鲁班经纬与堪舆秘录", "NP-38 is 《鲁班经纬与堪舆秘录》")
 	_assert(str(presses.get("SP-01", {}).get("title", "")) == "地学与水文专刊", "SP-01 is 《地学与水文专刊》")
 
 	for code in presses.keys():
@@ -100,7 +101,7 @@ func _test_multifaction_fulcrum_press() -> void:
 
 	_assert(_EmpireSchema.get_press_by_genre("local_general").size() == 8, "8 regional/local general dailies/weeklies defined")
 	_assert(_EmpireSchema.get_press_by_genre("national_general").size() == 4, "4 national general papers (NP-04, NP-21, NP-33, NP-35) defined")
-	_assert(_EmpireSchema.get_press_by_genre("academic_journal").size() == 7, "7 academic journals (incl. NP-30, NP-37, SP-01) defined")
+	_assert(_EmpireSchema.get_press_by_genre("academic_journal").size() == 8, "8 academic journals (incl. NP-30, NP-37, NP-38, SP-01) defined")
 	_assert(_EmpireSchema.get_press_by_genre("travel_tourism").size() == 2, "2 travel & touring journals (NP-19, NP-31) defined")
 	_assert(_EmpireSchema.get_press_by_genre("financial_journal").size() == 4, "4 financial journals (NP-09, NP-20, NP-26, NP-27) defined")
 	_assert(_EmpireSchema.get_press_by_scope("regional_local").size() >= 10, "Regional/local circulation scope includes >=10 papers")

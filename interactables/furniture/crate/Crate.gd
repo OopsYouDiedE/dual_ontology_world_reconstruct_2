@@ -9,6 +9,8 @@ const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/Academ
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
 const CRATE_SCENE_PATH := "res://interactables/furniture/crate/Crate.tscn"
 
+signal thrown_impacted(speed: float, collider: Node)
+
 @export_enum("40x40", "80x80") var size_preset: String = "40x40":
 	set(v):
 		var normalized := "80x80" if v == "80x80" else "40x40"
@@ -35,6 +37,26 @@ var _collision_shape: CollisionShape3D = null
 var _interactable: Node = null
 var _carried: bool = false
 var _table_placed: bool = false
+var _throw_exception_gen: int = 0
+var _active_throw_exception_rid: RID = RID()
+var _thrower_node: Node = null
+var _thrown_in_flight: bool = false
+var _tracked_flight_velocity: Vector3 = Vector3.ZERO
+var _tracked_flight_speed: float = 0.0
+var _last_impact_speed: float = 0.0
+var _saved_contact_monitor: bool = false
+var _saved_max_contacts: int = 0
+var _telemetry: Dictionary = {
+	"prop_kind": &"crate",
+	"size_preset": "40x40",
+	"impact_speed": 0.0,
+	"rolling_speed": 0.0,
+	"angular_speed": 0.0,
+	"in_flight": false,
+	"carried": false,
+	"table_placed": false,
+	"audio_surface_hint": &"wood_crate",
+}
 
 
 func _enter_tree() -> void:
@@ -43,7 +65,12 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	set_physics_process(false)
 	_rebuild_crate()
+
+
+func get_prop_kind() -> StringName:
+	return &"crate"
 
 
 func get_crate_dimension() -> float:
@@ -56,6 +83,21 @@ func get_half_height() -> float:
 
 func is_carryable() -> bool:
 	return size_preset == "40x40"
+
+
+func is_throwable() -> bool:
+	return size_preset == "40x40"
+
+
+func get_throw_profile() -> Dictionary:
+	if not is_throwable():
+		return {}
+	return {
+		"min_speed": 3.8,
+		"max_speed": 7.0,
+		"pitch_boost_deg": 9.0,
+		"spin_rate": 2.5,
+	}
 
 
 func is_table_placeable() -> bool:
@@ -142,6 +184,8 @@ func make_inventory_item() -> Dictionary:
 func set_carried_state(carried: bool) -> void:
 	_carried = carried
 	if carried:
+		_clear_throw_collision_exception()
+		_disarm_throw_impact_monitor()
 		_table_placed = false
 		freeze = true
 		linear_velocity = Vector3.ZERO
@@ -161,6 +205,8 @@ func set_carried_state(carried: bool) -> void:
 func set_table_placed_state(placed: bool) -> void:
 	_table_placed = placed
 	if placed:
+		_clear_throw_collision_exception()
+		_disarm_throw_impact_monitor()
 		_carried = false
 		freeze = true
 		linear_velocity = Vector3.ZERO
@@ -175,6 +221,135 @@ func set_table_placed_state(placed: bool) -> void:
 		freeze = false
 		sleeping = false
 		_sync_interactable()
+
+
+func get_last_impact_speed() -> float:
+	return _last_impact_speed
+
+
+func get_interaction_telemetry() -> Dictionary:
+	_telemetry["prop_kind"] = &"crate"
+	_telemetry["size_preset"] = size_preset
+	_telemetry["impact_speed"] = _last_impact_speed
+	_telemetry["rolling_speed"] = Vector2(linear_velocity.x, linear_velocity.z).length()
+	_telemetry["angular_speed"] = angular_velocity.length()
+	_telemetry["in_flight"] = _thrown_in_flight
+	_telemetry["carried"] = _carried
+	_telemetry["table_placed"] = _table_placed
+	_telemetry["audio_surface_hint"] = &"wood_crate" if size_preset == "40x40" else &"heavy_wood_crate"
+	return _telemetry
+
+
+func _physics_process(_delta: float) -> void:
+	if not _thrown_in_flight:
+		set_physics_process(false)
+		return
+	_tracked_flight_velocity = linear_velocity
+	_tracked_flight_speed = linear_velocity.length()
+
+
+func _clear_throw_collision_exception() -> void:
+	_throw_exception_gen += 1
+	if _active_throw_exception_rid.is_valid():
+		var my_rid := get_rid()
+		if my_rid.is_valid():
+			PhysicsServer3D.body_remove_collision_exception(my_rid, _active_throw_exception_rid)
+		_active_throw_exception_rid = RID()
+
+
+func _disarm_throw_impact_monitor() -> void:
+	if _thrown_in_flight:
+		contact_monitor = _saved_contact_monitor
+		max_contacts_reported = _saved_max_contacts
+	_thrown_in_flight = false
+	_thrower_node = null
+	set_physics_process(false)
+
+
+func _exit_tree() -> void:
+	_clear_throw_collision_exception()
+	_disarm_throw_impact_monitor()
+
+
+func _dispatch_cross_prop_impact(thrower_ref: Node, body: Node, impact_velocity: Vector3, impact_point: Vector3) -> void:
+	if not is_instance_valid(body):
+		return
+	var safe_thrower: Node = thrower_ref if is_instance_valid(thrower_ref) else null
+	var cursor: Node = body
+	for _depth in range(3):
+		if not is_instance_valid(cursor) or not is_instance_valid(self):
+			return
+		if cursor.has_method("on_thrown_prop_impact"):
+			cursor.call("on_thrown_prop_impact", safe_thrower, self, impact_velocity, impact_point, mass)
+			return
+		cursor = cursor.get_parent()
+
+
+func _on_thrown_body_entered(body: Node) -> void:
+	if not _thrown_in_flight or not is_instance_valid(body):
+		return
+	if _active_throw_exception_rid.is_valid() and body is CollisionObject3D:
+		if (body as CollisionObject3D).get_rid() == _active_throw_exception_rid:
+			return
+	var safe_lin: Vector3 = linear_velocity if linear_velocity.is_finite() else Vector3.ZERO
+	var safe_tracked: Vector3 = _tracked_flight_velocity if _tracked_flight_velocity.is_finite() else Vector3.ZERO
+	var impact_vel := safe_tracked if safe_tracked.length_squared() >= safe_lin.length_squared() else safe_lin
+	var impact_speed := maxf(_tracked_flight_speed if is_finite(_tracked_flight_speed) else 0.0, impact_vel.length())
+	var impact_point := global_position + Vector3.UP * get_half_height()
+	var thrower_ref: Node = _thrower_node if is_instance_valid(_thrower_node) else null
+	_last_impact_speed = impact_speed
+	_disarm_throw_impact_monitor()
+	_dispatch_cross_prop_impact(thrower_ref, body, impact_vel, impact_point)
+	if not is_instance_valid(self):
+		return
+	thrown_impacted.emit(impact_speed, body if is_instance_valid(body) else null)
+
+
+func apply_throw_impulse(
+	launch_velocity: Vector3,
+	angular_vel: Vector3 = Vector3.ZERO,
+	thrower_rid: RID = RID(),
+	thrower: Node = null
+) -> void:
+	if not is_throwable() or not launch_velocity.is_finite():
+		return
+	var safe_ang: Vector3 = angular_vel if angular_vel.is_finite() else Vector3.ZERO
+	_clear_throw_collision_exception()
+	_disarm_throw_impact_monitor()
+	_carried = false
+	_table_placed = false
+	_thrower_node = thrower if is_instance_valid(thrower) else null
+	collision_layer = 4
+	collision_mask = 5
+	freeze = false
+	sleeping = false
+	if thrower_rid.is_valid() and is_inside_tree():
+		var my_rid := get_rid()
+		if my_rid.is_valid():
+			PhysicsServer3D.body_add_collision_exception(my_rid, thrower_rid)
+			_active_throw_exception_rid = thrower_rid
+			var gen := _throw_exception_gen
+			var clear_timer := get_tree().create_timer(0.15)
+			clear_timer.timeout.connect(func() -> void:
+				if is_instance_valid(self) and _throw_exception_gen == gen and my_rid.is_valid() and thrower_rid.is_valid():
+					PhysicsServer3D.body_remove_collision_exception(my_rid, thrower_rid)
+					if _active_throw_exception_rid == thrower_rid:
+						_active_throw_exception_rid = RID()
+			)
+	_saved_contact_monitor = contact_monitor
+	_saved_max_contacts = max_contacts_reported
+	contact_monitor = true
+	max_contacts_reported = maxi(max_contacts_reported, 4)
+	if not body_entered.is_connected(_on_thrown_body_entered):
+		body_entered.connect(_on_thrown_body_entered)
+	_last_impact_speed = 0.0
+	_tracked_flight_velocity = launch_velocity
+	_tracked_flight_speed = launch_velocity.length()
+	_thrown_in_flight = true
+	set_physics_process(true)
+	linear_velocity = launch_velocity
+	angular_velocity = safe_ang
+	_sync_interactable()
 
 
 func _rebuild_crate() -> void:

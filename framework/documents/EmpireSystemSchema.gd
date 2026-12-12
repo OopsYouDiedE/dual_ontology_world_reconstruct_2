@@ -8,7 +8,7 @@ extends RefCounted
 ##    guilds, academics, foreign consortia, and dock/underground networks).
 ## 2. Every faction has an explicit internal fault line (internal_schism) — no monolithic blocs
 ##    and no fantasy-novel binary court sects.
-## 3. Newspapers (NP-01..NP-37 + SP-01, 38 canonical presses) are contested multi-faction fulcrums
+## 3. Newspapers (NP-01..NP-38 + SP-01, 39 canonical presses) are contested multi-faction fulcrums
 ##    where ownership, ad revenue, editorial desk, physical distribution, and censorship/leaks pull
 ##    in different directions.
 ## 4. Strictly low-magic realism: political/economic conflicts are grounded in budgets, railway
@@ -1030,6 +1030,25 @@ static func get_press_ecosystem() -> Dictionary:
 			"internal_fault_line": "聚焦中药标准化提取、公卫防疫行政与香药微雾临床统计；帝国防疫总署官僚、私立广惠防疫研究所与帝大药学部在此就药典准入标准长期论战。",
 			"linked_nodes": ["node_guandong_rail_quarantine", "node_beijiangkou_gauge_quarantine", "node_taiyi_datum_and_pneumatic_hub"],
 		},
+		"NP-38": {
+			"code": "NP-38",
+			"circulation_scope": "national",
+			"genre": "academic_journal",
+			"title": "鲁班经纬与堪舆秘录",
+			"foreign_title": "The Lu Ban Compendium & Geomantic Miscellany / Recueil Lu Ban d'Arpentage et de Géomancie",
+			"layer": 3,
+			"cadence": "月刊（附营造尺寸折页与古建堪舆图版）",
+			"paper_hex": "#EFE7D6",
+			"ink_hex": "#231F1A",
+			"accent_hex": "#9E3B2E",
+			"ownership_factions": ["three_guilds_technicians", "academic_medical_cliques"],
+			"revenue_factions": ["zaibatsu_syndicates", "provincial_autonomists", "three_guilds_technicians"],
+			"editorial_factions": ["three_guilds_technicians", "academic_medical_cliques"],
+			"distribution_factions": ["three_guilds_technicians", "dock_underground_networks"],
+			"pressure_factions": ["metrology_rail_technocrats", "interior_police_censorship"],
+			"internal_fault_line": "营造世业宗师、古建藏书家与传统堪舆门派依托本刊保存鲁班行规、门光尺法、大宅暗门夹墙构筑、江湖帮会切口掌故与阳宅风水禁忌；但地产财阀借其勘察桩基选址，权度技官斥其杂糅旧俗，而警保局图书课严防刊中实测地脉水文与旧城暗道图说触犯测绘红线。",
+			"linked_nodes": ["node_taiyi_datum_and_pneumatic_hub", "node_hujiang_yarn_exchange", "node_hankou_nitrogen_and_spinning", "node_beijiangkou_gauge_quarantine"],
+		},
 		"SP-01": {
 			"code": "SP-01",
 			"circulation_scope": "national",
@@ -1458,13 +1477,13 @@ static func validate_all() -> Dictionary:
 			if not presses.has(str(pcode)):
 				errors.append("Node %s references unknown press: %s" % [nid, str(pcode)])
 
-	# 3. Every newspaper (NP-01..NP-37 + SP-01) must be a multi-faction fulcrum (>= 3 distinct factions
+	# 3. Every newspaper (NP-01..NP-38 + SP-01) must be a multi-faction fulcrum (>= 3 distinct factions
 	#    across ownership/revenue/editorial/distribution/pressure) and have an internal fault line.
 	var tax := get_press_taxonomy()
 	var valid_scopes: Array = tax.get("circulation_scopes", [])
 	var valid_genres: Array = tax.get("genres", [])
-	if presses.size() != 38:
-		errors.append("Expected 38 standardized presses (NP-01..NP-37 + SP-01), got %d" % presses.size())
+	if presses.size() != 39:
+		errors.append("Expected 39 standardized presses (NP-01..NP-38 + SP-01), got %d" % presses.size())
 	for code in presses.keys():
 		var p: Dictionary = presses[code]
 		if not (str(p.get("circulation_scope", "")) in valid_scopes):

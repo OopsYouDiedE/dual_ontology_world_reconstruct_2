@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lu Ban Compendium &amp; Geomantic Archives (Vol. XV, No. 4 · Whole No. 172) — April 15, 1922</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 220mm 296mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #c7bba4;
+  color: #1E1A16;
+  font-family: "Local-OldStandard", "Old Standard TT", "Local-LibreBaskerville", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #8a7c66; }
+}
+
+/* === 220mm × 296mm Antiquarian Red-and-Black Folio === */
+.sheet {
+  width: 220mm; height: 296mm;
+  margin: 0 auto;
+  padding: 5.2mm 5.6mm 5.2mm;
+  background: #EFE7D6;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Double-line vermilion woodblock border */
+.folio-frame {
+  width: 100%; height: 285.6mm;
+  border: 2.1pt solid #9E3B2E;
+  padding: 1.9pt;
+  position: relative;
+}
+.folio-inner {
+  width: 100%; height: 100%;
+  border: 0.8pt solid #9E3B2E;
+  padding: 2.8mm 3.5mm 2.6mm;
+  position: relative;
+  overflow: hidden;
+}
+
+.red { color: #9E3B2E; }
+.ink { color: #1E1A16; }
+
+/* CSS Vermilion Seal Stamps (zero SVG, zero border-radius) */
+.seal-sq {
+  display: inline-block;
+  width: 17mm;
+  border: 1.5pt solid #9E3B2E;
+  padding: 1.2pt;
+  text-align: center;
+  vertical-align: middle;
+}
+.seal-sq-in {
+  border: 0.6pt solid #9E3B2E;
+  padding: 1.3mm 0.8mm;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 6.8pt;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: 0.08em;
+  color: #9E3B2E;
+  text-transform: uppercase;
+}
+.seal-sq-in.solid {
+  background: #9E3B2E;
+  color: #EFE7D6;
+}
+
+/* Fishtail (Yuwei) CSS Rule */
+.yuwei-rule {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.3mm 0 1.6mm;
+}
+.yuwei-rule td { vertical-align: middle; padding: 0; }
+.yuwei-line { border-top: 1.6pt double #9E3B2E; width: 34%; }
+.yuwei-center {
+  width: 32%;
+  text-align: center;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 7pt;
+  font-weight: 700;
+  color: #9E3B2E;
+  letter-spacing: 0.1em;
+  border-left: 1.2pt solid #9E3B2E;
+  border-right: 1.2pt solid #9E3B2E;
+  background: #E8DEC8;
+  padding: 0.8pt 2pt;
+  text-transform: uppercase;
+}
+
+/* Masthead */
+.masthead-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.8mm; }
+.masthead-tbl td { vertical-align: middle; }
+.mast-title {
+  font-family: "Cinzel", "Local-IMFellEnglishSC", "Playfair Display", serif;
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.07em;
+  color: #1E1A16;
+  text-align: center;
+  margin: 0;
+  text-transform: uppercase;
+}
+.mast-sub {
+  font-family: "IM FELL English", "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7.8pt;
+  letter-spacing: 0.05em;
+  color: #9E3B2E;
+  text-align: center;
+  margin-top: 0.7mm;
+}
+.meta-strip {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.2pt solid #1E1A16;
+  border-bottom: 1.6pt double #9E3B2E;
+  margin-bottom: 1.7mm;
+  background: #EAE0CA;
+}
+.meta-strip td {
+  padding: 1mm 1.6mm;
+  font-size: 7pt;
+  font-family: "Local-OldStandard", serif;
+  color: #1E1A16;
+}
+
+/* Running Folio Header */
+.folio-head {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #9E3B2E;
+  margin-bottom: 1.8mm;
+}
+.folio-head td {
+  padding: 0 0 1mm;
+  font-size: 7.2pt;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  letter-spacing: 0.06em;
+}
+
+/* Vermilion Marginalia Eyebrow */
+.meipi {
+  display: inline-block;
+  border-left: 2.2pt solid #9E3B2E;
+  padding-left: 4pt;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 6.9pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #9E3B2E;
+  text-transform: uppercase;
+  margin-bottom: 0.9mm;
+}
+
+/* Typography */
+h1.article-h1 {
+  font-family: "Playfair Display", "Local-OldStandard", serif;
+  font-size: 13.2pt;
+  font-weight: 700;
+  line-height: 1.18;
+  color: #1E1A16;
+  margin: 0 0 1.1mm;
+}
+h2.article-h2 {
+  font-family: "Playfair Display", "Local-OldStandard", serif;
+  font-size: 10.2pt;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #9E3B2E;
+  border-bottom: 0.8pt solid #9E3B2E;
+  padding-bottom: 0.7mm;
+  margin: 0 0 1.2mm;
+}
+h3.article-h3 {
+  font-family: "Playfair Display", "Local-OldStandard", serif;
+  font-size: 8.8pt;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #1E1A16;
+  margin: 1.2mm 0 0.7mm;
+}
+.deck {
+  font-family: "IM FELL English", "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 8.1pt;
+  line-height: 1.34;
+  color: #463a2e;
+  margin: 0 0 1.4mm;
+  padding: 1.1mm 1.8mm;
+  background: #E8DEC8;
+  border-left: 2pt solid #9E3B2E;
+}
+p {
+  font-family: "Local-OldStandard", "Old Standard TT", serif;
+  font-size: 8pt;
+  line-height: 1.4;
+  text-align: justify;
+  text-indent: 1.4em;
+  margin: 0 0 1.05mm;
+  color: #1E1A16;
+}
+p.no-indent { text-indent: 0; }
+p.tight { font-size: 7.55pt; line-height: 1.35; margin-bottom: 0.85mm; }
+.sheet-p1 p { font-size: 7.25pt; line-height: 1.3; margin-bottom: 0.75mm; }
+.sheet-p1 p.tight { font-size: 6.95pt; line-height: 1.26; margin-bottom: 0.65mm; }
+.sheet-p1 .deck { font-size: 7.45pt; line-height: 1.28; padding: 0.9mm 1.6mm; margin-bottom: 1mm; }
+.sheet-p1 h1.article-h1 { font-size: 11.8pt; margin-bottom: 0.8mm; }
+.sheet-p1 table.data-tbl { font-size: 6.65pt; line-height: 1.24; margin: 0.5mm 0 0; }
+.sheet-p1 table.data-tbl td { padding: 0.7mm 1.1mm; }
+.sheet-p1 table.data-tbl th { padding: 0.85mm 1.1mm; }
+.sheet-p2 p { font-size: 7.65pt; line-height: 1.34; margin-bottom: 0.85mm; }
+.sheet-p2 table.data-tbl { font-size: 6.9pt; line-height: 1.26; }
+.sheet-p2 table.data-tbl td { padding: 0.78mm 1.15mm; }
+
+/* Column Grids */
+.grid-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid-tbl > tbody > tr > td { vertical-align: top; padding: 0 2.2mm; border-right: 0.65pt solid #8a7862; }
+.grid-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.grid-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+.grid-noborder { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid-noborder > tbody > tr > td { vertical-align: top; padding: 0 2mm; }
+.grid-noborder > tbody > tr > td:first-child { padding-left: 0; }
+.grid-noborder > tbody > tr > td:last-child { padding-right: 0; }
+
+/* Plates */
+.plate-box-red {
+  border: 1.3pt solid #9E3B2E;
+  padding: 1.4pt;
+  background: #E6DBC2;
+  margin: 0 0 1.5mm;
+}
+.plate-box-red img {
+  width: 100%;
+  display: block;
+  border: 0.5pt solid #4a3f32;
+}
+.plate-cap {
+  font-family: "IM FELL English", "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7pt;
+  line-height: 1.3;
+  color: #2c241c;
+  padding: 1.2mm 1.8mm 0.7mm;
+  text-align: justify;
+  border-top: 0.6pt solid #8a7862;
+}
+
+/* Callouts & Tables */
+.callout-box {
+  border: 1.2pt solid #9E3B2E;
+  padding: 1.3pt;
+  background: #EAE0CA;
+  margin: 1.2mm 0 1.4mm;
+}
+.callout-in {
+  border: 0.55pt dashed #9E3B2E;
+  padding: 1.6mm 2mm;
+}
+.callout-title {
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 8pt;
+  font-weight: 700;
+  color: #9E3B2E;
+  letter-spacing: 0.08em;
+  border-bottom: 0.75pt solid #9E3B2E;
+  padding-bottom: 0.7mm;
+  margin-bottom: 1.1mm;
+  text-align: center;
+  text-transform: uppercase;
+}
+.ink-box {
+  border: 1.1pt solid #1E1A16;
+  padding: 1.2pt;
+  background: #EAE0CA;
+  margin: 0 0 1.4mm;
+}
+.ink-box-in {
+  border: 0.5pt solid #5c4e3e;
+  padding: 1.5mm 1.8mm;
+}
+
+table.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8mm 0 1.4mm;
+  font-size: 7.15pt;
+  line-height: 1.3;
+}
+table.data-tbl th {
+  background: #9E3B2E;
+  color: #EFE7D6;
+  font-family: "Cinzel", "Local-OldStandard", serif;
+  font-weight: 700;
+  font-size: 6.7pt;
+  letter-spacing: 0.05em;
+  padding: 1.1mm 1.3mm;
+  border: 0.65pt solid #6e261d;
+  text-align: left;
+  text-transform: uppercase;
+}
+table.data-tbl.ink-head th {
+  background: #1E1A16;
+  color: #EFE7D6;
+  border-color: #1E1A16;
+}
+table.data-tbl td {
+  padding: 0.95mm 1.3mm;
+  border: 0.55pt solid #7d6d59;
+  vertical-align: top;
+  background: #F3ECDC;
+}
+table.data-tbl tr:nth-child(even) td {
+  background: #EBE2CE;
+}
+.auspicious {
+  color: #9E3B2E;
+  font-weight: 700;
+}
+.inauspicious {
+  color: #1E1A16;
+  font-weight: 700;
+}
+
+/* Antiquarian Classifieds */
+.ad-grid { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1.3mm; }
+.ad-grid td { width: 25%; vertical-align: top; padding: 0 1mm; }
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-card { border: 1.3pt solid #1E1A16; padding: 1.1pt; background: #EAE0CA; }
+.ad-card.red-ad { border-color: #9E3B2E; }
+.ad-in { border: 0.6pt solid #1E1A16; padding: 1.3mm 1.4mm; }
+.ad-card.red-ad .ad-in { border-color: #9E3B2E; }
+.ad-head {
+  background: #1E1A16; color: #EFE7D6;
+  text-align: center; font-family: "Cinzel", serif;
+  font-size: 6.9pt; font-weight: 700; letter-spacing: 0.06em;
+  padding: 0.9mm 1mm; margin: -1.3mm -1.4mm 1mm;
+  text-transform: uppercase;
+}
+.ad-card.red-ad .ad-head { background: #9E3B2E; }
+.ad-body {
+  font-family: "Local-OldStandard", serif;
+  font-size: 6.8pt; line-height: 1.3; color: #1E1A16; text-align: justify;
+}
+.ad-price {
+  margin-top: 0.9mm; padding-top: 0.7mm;
+  border-top: 0.5pt dotted #5c4e3e;
+  font-family: "Local-OldStandard", serif;
+  font-size: 6.7pt; color: #9E3B2E; font-weight: 700;
+}
+
+.colophon {
+  margin-top: 1.4mm;
+  padding-top: 1mm;
+  border-top: 1.4pt double #9E3B2E;
+  font-family: "Cinzel", "Local-OldStandard", serif;
+  font-size: 6.5pt;
+  color: #463a2e;
+  text-align: center;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== FOLIO I: COVER & LU BAN RULER MONOGRAPH ==================== -->
+<section class="sheet sheet-p1">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="masthead-tbl">
+        <tr>
+          <td style="width:19mm; text-align:left;">
+            <div class="seal-sq"><div class="seal-sq-in solid">Red &amp; Ink<br>Folio</div></div>
+          </td>
+          <td>
+            <div class="mast-title">The Lu Ban Compendium &amp; Geomantic Archives</div>
+            <div class="mast-sub">Carpentry Canons · Concealed Architecture · Secret-Society Argot · Luopan &amp; Almanac Studies</div>
+          </td>
+          <td style="width:19mm; text-align:right;">
+            <div class="seal-sq"><div class="seal-sq-in">Est. 1908<br>Wushen</div></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-strip">
+        <tr>
+          <td style="text-align:left;">Founded Wushen Year (1908) · April 15, Year 11 of Chengxian (April 15, 1922 · Renxu Year, 19th Day of 3rd Lunar Month)</td>
+          <td style="text-align:right;" class="red">Vol. XV, No. 4 (Whole No. 172)</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.5pt dotted #8a7862;">Private-Press Antiquarian Edition · Compiled from Guild Stelae, Architectural Surveys &amp; Imperial Almanacs</td>
+          <td style="text-align:right; border-top:0.5pt dotted #8a7862;">Price: 6 Jiao (0.60 Guanyuan) · Annual 6 Guanyuan · Collector's Folio 7 Jiao</td>
+        </tr>
+      </table>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:57%;">
+            <div class="meipi">Lead Monograph · Carpentry Metrology</div>
+            <h1 class="article-h1">The Lu Ban Door-Light Ruler (1 Chi 4 Cun 4 Fen) and the Nine-Star Yabai Proportional System</h1>
+            <div class="deck">Collated from the Wanli woodblock edition of the Lu Ban Jing Jiangjia Jing (Mirror of the Craft) and field measurements across Jiangnan Xiangshan-guild timber yards and North China Lu Ban lodges.</div>
+
+            <p>From the late Ming dynasty through the present year, master timberwrights and joiners never determined the width or height of a doorway by structural mechanics alone. Two parallel systems governed every frame: the practical builder's foot (yingzao chi) and the auspicious metrology codified in the <em>Lu Ban Jing</em>, compiled by Wu Rong and collated by Zhang Yan and Zhou Yan. Chapter One specifies that the true Door-Light Ruler (Menguang Chi) equals exactly 1 chi 4 cun 4 fen of the standard carpenter's square, subdivided into eight equal inches of 1.8 standard cun each—approximately 42.9 to 43.0 centimetres in metric equivalence, though surviving workshop rulers range up to 45.6 cm.</p>
+            <p>The ruler is divided into eight primary divisions—Cai (Wealth), Bing (Illness), Li (Separation), Yi (Righteousness), Guan (Office), Jie (Robbery), Hai (Harm), and Ben (Foundation)—each subdivided into four minor characters, yielding thirty-two marks in total. Auspicious divisions are inked in vermilion cinnabar, while inauspicious divisions are inked in pine-soot black. Craftsmen strictly observe the rule of measuring the interior clear opening rather than the exterior jamb thickness; larger apertures are measured cyclically. Since the late Qing, workshops have routinely paired the Door-Light Ruler on the upper face with the 39-centimetre Dinglan Ruler (ten divisions) on the reverse: the former reserved exclusively for living quarters and household furniture, the latter for ancestral shrines, spirit tablets, and funerary structures.</p>
+            <p>Major timberwork further superimposes the Nine-Star Yabai (Pressing-White) Rule, mapping each foot and inch of the standard square onto the nine Luoshu colours: 1-White, 2-Black, 3-Jade, 4-Green, 5-Yellow, 6-White, 7-Red, 8-White, and 9-Purple, cycling at ten. The "Three Whites" (1, 6, and 8) are supreme; 9-Purple is secondary. When a foot-count falls on an ill-omened star, the master counteracts it by choosing a White inch—celebrated dimensions include 2 chi 8 cun (approx. 89 cm for a single door), 5 chi 6 cun, and 7 chi 1 cun (approx. 227 cm for a double gate). Beyond ergonomic refinement, this dual canon preserved the chief ink-master's authority over architectural drafting and design fees.</p>
+          </td>
+          <td style="width:43%;">
+            <div class="plate-box-red">
+              <img src="assets/plate_np38_carpenter.jpg" alt="Chinese carpenters sawing timber circa 1900" style="max-height:38mm; object-fit:cover;">
+              <div class="plate-cap">Plate I. North China timberwrights ripping structural beams by hand-saw, circa 1900 (archival glass negative). Workshop custom forbids sawing from the crown end downward ("inverted timber"), and requires ink-lines and squares to be laid flat at dusk.</div>
+            </div>
+
+            <div class="callout-box">
+              <div class="callout-in">
+                <div class="callout-title">Guild Rules, Ridge-Beam Rites &amp; Ink-Line Taboos</div>
+                <p class="tight">North China masonry and timber guilds convene at the Lu Ban Hall of the Eastern Peak Temple in Peking to fix seasonal wages, while Shanghai's carpenters established the New Lu Ban Hall in 1843 and the Red-Gang shipyard guild in 1853. Apprentices bind themselves for three years, barred from private side-jobs; no master may poach an unfinished contract ("never take a half-cut job") until the prior craftsman is paid in full, on pain of funding a guild opera.</p>
+                <p class="tight">Raising the central ridge-beam (shangliang) marks the ritual climax. Bound in red silk with a plaque invoking Jiang Taigong and weighted with five-emperor copper coins, five grains, and evergreen leaves, the beam is hoisted while the master chants the Ridge-Beam Eulogy and showers steamed buns, peanuts, and coins below. Mourners, expectant mothers, and persons whose zodiac clashes with the day are barred from looking upward; words like "break," "fall," or "empty" are strictly taboo.</p>
+                <p class="tight" style="margin-bottom:0;">The carpenter's ink-pot (modou, whose line-hook is termed the "Mother of Ban") embodies guild authority. Stepping over the chalked line or sitting upon the ink-pot is a grave breach; axes and saws may be lent, never the ink-pot or personal Door-Light Ruler.</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ Eight Divisions of the Door-Light Ruler ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:64%;">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th style="width:8%;">No.</th>
+                  <th style="width:14%;">Division</th>
+                  <th style="width:15%;">Ink / Omen</th>
+                  <th style="width:27%;">Four Sub-Marks</th>
+                  <th style="width:36%;">Traditional Architectural Application</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>I</td><td class="auspicious">Cai (Wealth)</td><td class="auspicious">Red · Auspicious</td><td>Caide, Baoku, Liuhe, Yingfu</td><td>Primary choice for main gates, shopfronts, counting-houses, and strongboxes.</td></tr>
+                <tr><td>II</td><td class="inauspicious">Bing (Illness)</td><td class="inauspicious">Black · Ill</td><td>Tuicai, Gongshi, Laozhi, Gugua</td><td>Portends sickness and litigation; strictly avoided on outer and inner portals.</td></tr>
+                <tr><td>III</td><td class="inauspicious">Li (Parting)</td><td class="inauspicious">Black · Ill</td><td>Changku, Jiecai, Guangui, Shituo</td><td>Signifies kin dispersal and loss of goods; shunned for storerooms and chests.</td></tr>
+                <tr><td>IV</td><td class="auspicious">Yi (Virtue)</td><td class="auspicious">Red · Auspicious</td><td>Tianding, Yili, Guizi, Daji</td><td>Favours posterity and domestic concord; ideal for family gates and ancestral halls.</td></tr>
+                <tr><td>V</td><td class="auspicious">Guan (Office)</td><td class="auspicious">Red · Auspicious</td><td>Shunke, Hengcai, Jinyi, Fugui</td><td>Suits yamens and studies; common households often prefer Cai or Yi to avoid courts.</td></tr>
+                <tr><td>VI</td><td class="inauspicious">Jie (Robbery)</td><td class="inauspicious">Black · Ill</td><td>Sibie, Tuikou, Lixiang, Caishi</td><td>Warns of theft and bereavement; strictly barred in pawnshops and bullion vaults.</td></tr>
+                <tr><td>VII</td><td class="inauspicious">Hai (Harm)</td><td class="inauspicious">Black · Ill</td><td>Zaizhi, Sijue, Binglin, Koushe</td><td>Brings disputes and calamity; never permitted on doors, windows, or joinery.</td></tr>
+                <tr><td>VIII</td><td class="auspicious">Ben (Root)</td><td class="auspicious">Red · Auspicious</td><td>Caizhi, Dengke, Jinbao, Xingwang</td><td>Secures enduring lineage; favoured for inner chambers ("Wealth head, Root tail").</td></tr>
+              </tbody>
+            </table>
+          </td>
+          <td style="width:36%;">
+            <div class="meipi">Appendage · Talismans &amp; Counter-Rites</div>
+            <h3 class="article-h3" style="margin-top:0;">Roof Guardians &amp; Craft Disputes</h3>
+            <p class="tight">Chapter Four of the <em>Lu Ban Jing</em> and Xu Ke's <em>Qingbai Leichao</em> document both public guardians—ceramic Tile Generals (Wa Jiangjun) on roof ridges and Mount Tai Shigandang stones at lane corners—and concealed craft tokens. Historically, concealed tokens acted as an informal deterrent against wealthy patrons who withheld wages or mistreated builders.</p>
+            <p class="tight" style="margin-bottom:0;">Notorious concealments included miniature wooden boats tucked in beam mortises (prow inward for wealth, outward for ruin), chipped bowls or knife tips sealed inside lintels, inverted tree-posts ("upside-down pillars"), and nails driven beneath thresholds. Modern architectural surveys confirm that many "nocturnal beam-knocks" traced to intentional micro-gaps or unseasoned loose wedges left inside mortises that crack sharply with night-time temperature shifts—prompting patrons to settle arrears through the Lu Ban Guild.</p>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOLIO II: CONCEALED ARCHITECTURE MONOGRAPH ==================== -->
+<section class="sheet sheet-p2">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">Folio II · Monograph on Concealed Architecture</td>
+          <td style="text-align:center;">The Lu Ban Compendium · Vol. XV, No. 4</td>
+          <td style="text-align:right;">April 15, 1922</td>
+        </tr>
+      </table>
+
+      <div class="meipi">Field Survey · Banking Houses &amp; Fortified Compounds</div>
+      <h1 class="article-h1">Hidden Doors, Cavity Walls, False-Well Bullion Vaults &amp; Multi-Spring Locks in Shanxi and Jiangnan Estates</h1>
+      <div class="deck">From the Taiping upheavals through the banditry of recent decades, Shanxi remittance banks, pawnshops, Huizhou merchants, and Sichuan salt magnates relied on thick grey-brick masonry, pivot-hinged joinery, and brass spring-locks—pure physical engineering devoid of fantasy.</div>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:60%;">
+            <h2 class="article-h2">I. Shanxi Remittance Banks &amp; Fortified Courtyards</h2>
+            <p>Founded in 1856 and operating until 1913, the Xie Tong Qing Remittance Bank in Pingyao spans five successive courtyards. Beneath its innermost fifth court lies Pingyao's largest subterranean silver vault: ten interconnected barrel-vaulted brick chambers fitted with steep narrow stairs and recessed alcoves. Surrounding soil layers were packed with lime-sand mortar, charcoal slag, and iron filings to deter moisture and tunnelling. Directly overhead rises a vertical masonry shaft disguised at courtyard level as a dry ornamental well, planter, or stone table pedestal—known internally as the "Gold Well" (Jin Jing)—serving simultaneously for ventilation and vertical hoisting of silver crates by windlass basket.</p>
+            <p>In Qixian, the Qiao Family Compound (completed around 1920 in a symmetrical double-happiness plan) is enclosed by sheer grey-brick walls exceeding ten metres in height, crowned with crenellations, six watchtowers, and continuous rooftop brick walkways enabling night watchmen to patrol every courtyard without descending. Comparable defensive works survive at the Wang Family Compound in Lingshi and the five-tiered masonry garrison tunnels of the House of the Huangcheng Chancellor in Yangcheng.</p>
+
+            <h2 class="article-h2" style="margin-top:1.6mm;">II. Jiangnan, Huizhou, Pawnshops &amp; Sichuan Salt Estates</h2>
+            <p>In Hangzhou, the 1872–1875 residence of financier Hu Xueyan pairs soaring horse-head fire-walls with winding concealed passages inside the rockery grottos of Zhi Garden leading to rear lanes, alongside timber-panelled treasure cavities near the main hall. In southern Anhui (Xidi and Hongcun), Huizhou residences feature high windowless outer walls, monolithic granite doorframes, double thick doors, and interlocking wooden deadbolts whose mortise sockets sink deep inside brick masonry beyond external reach.</p>
+            <p>Traditional metropolitan pawnshops in Peking, Taiyuan, and Hankou enforced a fourfold defensive standard: windowless outer brick walls; hardwood counters over 1.8 metres high topped with iron grilles; double-walled cavity storehouses ("Number Rooms") protecting pledges from fire and chiselling; and corner watchtowers manned nightly by armed watchmen sounding gongs. In western Sichuan, the Liu Estate at Dayi combined layered corridor walls, heavy iron-bound doors, and inner-room escape portals with rifle-looped watchtowers, while Zigong salt merchants cut constant-temperature subterranean silver cellars into hillside bedrock beneath their counting-houses.</p>
+          </td>
+          <td style="width:40%;">
+            <div class="plate-box-red">
+              <img src="assets/plate_np38_courtyard_screen.jpg" alt="Peking traditional high-walled compound gate circa 1900" style="max-height:84mm; object-fit:cover; object-position:center top;">
+              <div class="plate-cap">Plate II. High-walled Peking residential compound and portal, circa 1900 (archival glass negative). Windowless masonry perimeters, spirit-screen walls, and deep recessed portals formed concentric lines of acoustic and physical security.</div>
+            </div>
+
+            <div class="ink-box" style="margin-bottom:0;">
+              <div class="ink-box-in">
+                <div class="meipi" style="margin-bottom:0.7mm;">Hardware Note · Trick &amp; Cipher Locks</div>
+                <p class="tight" style="margin-bottom:0;">Late-Qing and Republican bullion chests employed multi-leaf brass Guang locks, Huaqi locks, and revolving character-wheel combination locks. Keyholes—cut in complex character profiles such as Yi, Gong, Ji, Shang, Shou, or Xi—were concealed beneath sliding floral escutcheons or hidden bottom studs that had to be pressed in strict sequence before the key could even enter.</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ Typology of Concealed Architectural Devices ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:18%;">Device Class</th>
+            <th style="width:30%;">Structural &amp; Mechanical Basis</th>
+            <th style="width:29%;">Camouflage &amp; Release Method</th>
+            <th style="width:23%;">Historical Use &amp; Sites</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">Pivot Bookcase / Curio Door</td>
+            <td>Traditional heaven-and-earth wood pivots (tiandizhou) seated in stone or hardwood sockets; outer face carries fixed shelves, seams masked by bead moulding or scrolls.</td>
+            <td>Pressing a specific shelf cleat, rotating a carved corner boss, or pulling a hidden wooden pin frees the rear catch, swinging the unit ninety degrees.</td>
+            <td>Study deed-vaults, master-bedroom escape passages, bank manager inner offices.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Hollow Cavity Wall (Fubi)</td>
+            <td>Twin parallel brick walls enclosing a 0.5–1.2 m interstitial corridor capped by brick vaulting or hardwood decking; smaller stashes built inside hollow-bond masonry.</td>
+            <td>Plastered flush, wainscoted, or screened by wardrobes and altar tables; waist-high entries opened by shifting loose bricks or lifting floorboard traps.</td>
+            <td>Storing silver ingots, land deeds, and jewels; brief family refuge during raids.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Shrine &amp; Cold-Stove Passage</td>
+            <td>Rear planking of ancestral altars, domestic Buddhist shrines, or unused twin-firebox kitchen "cold stoves" masks narrow brick steps descending to a cellar.</td>
+            <td>Drawing out a keyed altar base-board, sliding a rear screen, or lifting the iron wok and removable hearthstone slab exposes the stair.</td>
+            <td>Rural manor compounds, clan ancestral halls, and escort-agency backyards.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Subterranean Vault &amp; False Well</td>
+            <td>Brick barrel-vaulted chambers 3–6 m underground insulated with lime-mortar, charcoal, and iron filings; vertical brick shaft rises to the courtyard.</td>
+            <td>Surface opening disguised as a dry well, planter, stone table plinth, or drain; ventilates the vault and hoists silver boxes via rope basket ("Gold Well").</td>
+            <td>Shanxi remittance banks (Pingyao), Sichuan salt vaults, major pawnshops.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Deadbolts, Traps &amp; Trick Locks</td>
+            <td>Concealed wall-pocket wooden bars, interlocking mortise latches, and upper-floor drop-planks; paired with multi-spring brass Guang and character-wheel locks.</td>
+            <td>Hidden keyholes require sequential stud presses and sliding cover-plates, or aligning poetic characters on rotating rings; bars sit deep inside masonry.</td>
+            <td>Bullion chests, iron-sheathed vault doors, Huizhou residences, pawnshop racks.</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOLIO III: SECRET SOCIETIES & ARGOT COMPENDIUM ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">Folio III · Secret Societies &amp; Argot Compendium</td>
+          <td style="text-align:center;">The Lu Ban Compendium · Vol. XV, No. 4</td>
+          <td style="text-align:right;">April 15, 1922</td>
+        </tr>
+      </table>
+
+      <div class="meipi">Ethnographic Archive · Brotherhood Codes &amp; Vernacular Argot</div>
+      <h1 class="article-h1">Hung-League Teacup Arrays, Green-Gang Lineage Codes &amp; Jianghu "Chundian" Argot</h1>
+      <div class="deck">Drawn from Tao Chengzhang's Origins of Secret Societies (1908), Hirayama Shu's History of Chinese Secret Societies (1912), Xu Ke's Qingbai Leichao (1916), and field records of Peking Tianqiao and Sichuan teahouse lodges.</div>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:34%;">
+            <h2 class="article-h2">Hung League &amp; The "Seabed"</h2>
+            <p class="tight">Active across Fujian, Guangdong, Guangxi, Hunan, and overseas ports, the Heaven-and-Earth Society (Triads / Hung League) preserved its lore in secret manuals titled <em>Haidi</em> ("Seabed"). Besides encrypted recognition verse, members relied on three-finger chest salutes: folding thumb and forefinger to extend three fingers signified Heaven; extending thumb, index, and middle signified Earth; extending thumb and little finger ("Dragon Head, Phoenix Tail") signified Man.</p>
+            <p class="tight" style="margin-bottom:0;">When offering tea, the right thumb gripped the rim while the forefinger supported the base, the left hand resting at the right elbow in three-finger form. In teahouses, intricate "Teacup Arrays" served simultaneously to probe strangers, seek refuge, greet allies, or test a rival's command of lodge ritual.</p>
+          </td>
+          <td style="width:33%;">
+            <h2 class="article-h2">Green Gang &amp; Canal Lineage</h2>
+            <p class="tight">Originating among Grand Canal grain-transport boatmen and Luo-sect lodges, the Green Gang (Qingbang / Anqing Friends) shifted into salt smuggling and Yangtze-Shanghai dockyards after mid-19th-century sea-shipping displaced canal barges. An old maxim contrasts the two brotherhoods: "The Green Gang is a single vertical line; the Hung League is a broad horizontal sheet."</p>
+            <p class="tight" style="margin-bottom:0;">Entry required three masters (Principal, Introducer, Transmitter) and adherence to <em>Tongcao</em> "House Rules." Its first twenty-four generational characters culminate in the active 1920s ranks of <em>Da, Tong, Wu, Xue</em>. Members never asked directly if one belonged; they inquired "Are you at home?" (<em>zai bu zai jia</em>), referred to outsiders as <em>kongzi</em>, and forbade crossing from Hung to Green.</p>
+          </td>
+          <td style="width:33%;">
+            <h2 class="article-h2">Paoge Lodges &amp; Street Argot</h2>
+            <p class="tight">Growing from disbanded Hunan-army veterans along the Yangtze, the Elder Brothers Society became known in Sichuan as the <em>Paoge</em> ("Gowned Brothers"), organised into local "Public Ports" (<em>gongkou</em>) across five halls—Benevolence, Righteousness, Propriety, Wisdom, and Trust—and split between civic "Clear-Water" and bandit "Muddy-Water" branches. Key officers included the Dragon-Head Elder (<em>Duobazi</em>), Sage Second, Steward Third, Red-Flag Fifth, and Scout Sixth.</p>
+            <p class="tight" style="margin-bottom:0;">In Peking's Tianqiao and Shanghai's City God Temple, itinerant trades divided into Four Major Gates (Wind, Horse, Swallow, Sparrow) and Eight Minor Gates (fortune-telling, medicine, conjuring, acrobatics, storytelling, comedy, quackery, balladry), calling peers <em>lao-he</em> and their guarded argot <em>chundian</em>.</p>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ Teacup Arrays &amp; Brotherhood Argot Glossary ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:16%;">Tradition</th>
+            <th style="width:17%;">Array / Term</th>
+            <th style="width:30%;">Arrangement or Usage Context</th>
+            <th style="width:37%;">Authentic Meaning &amp; Resolution Protocol</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">Hung Teacup Array</td>
+            <td class="inauspicious">Single-Whip Array</td>
+            <td>One teapot and one teacup set side by side on the table (<em>Qingbai Leichao</em>).</td>
+            <td>Distress call: a brother able to aid lifts and drinks it dry; one unable pours out the old tea and drinks fresh tea.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Hung Teacup Array</td>
+            <td class="inauspicious">Loyal-Righteous Array</td>
+            <td>Three teacups aligned in a straight horizontal row.</td>
+            <td>Loyalty test: the guest must drink the central cup ("Of three offerings, taking the middle proves a loyal subject").</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Hung Teacup Array</td>
+            <td class="inauspicious">Plum-Blossom Array</td>
+            <td>Five cups arranged in a five-petal ring (one centre, four around).</td>
+            <td>Emblem of the Five Ancestors: to break the array, shift the central or key cup by rule, drink, and recite the Five-Ancestor verse.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Hung Teacup Array</td>
+            <td class="inauspicious">Mu-Yang Array</td>
+            <td>Teapot and one cup inside the tray; a second cup placed outside the tray.</td>
+            <td>Affiliation probe: move the outer cup into the tray, offer it with both hands, and whisper the Mu-Yang City couplet.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Hung Teacup Array</td>
+            <td class="inauspicious">Four Loyalists Array</td>
+            <td>One teapot with four cups arrayed during acute peril.</td>
+            <td>Select cup by pledged aid: 1st to shelter family, 2nd to lend silver, 3rd to save life, 4th to resolve the crisis.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Brotherhood Code</td>
+            <td class="inauspicious">Pandao / Pan Haidi</td>
+            <td>Verbal exchange upon meeting a stranger or visiting a new port.</td>
+            <td>Cross-examining lineage, mountain hall, generational character, and verse to verify genuine membership.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Brotherhood Code</td>
+            <td class="inauspicious">Fengjin / Chehu</td>
+            <td>Whispered warning when constables, detectives, or rivals close in.</td>
+            <td><em>Fengjin</em> ("wind tight") signals danger or surveillance; <em>chehu</em> orders immediate, quiet dispersal.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Brotherhood Code</td>
+            <td class="inauspicious">Xianzi / Yanxian</td>
+            <td>Referring to covert lookouts, couriers, or informants.</td>
+            <td>An inside agent or spy; plainclothes municipal detectives were likewise termed "eagle-claws" (<em>yingzhua</em>).</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Jianghu Chundian</td>
+            <td class="inauspicious">Guapai / Liangchun</td>
+            <td>Opening a street pitch or declaring lodge affiliation.</td>
+            <td><em>Guapai</em> means hanging one's stage placard or showing lodge tokens; <em>liangchun</em> means speaking argot to reveal insider status.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Jianghu Chundian</td>
+            <td class="inauspicious">Lao-he / Kongzi</td>
+            <td>Standard street-guild distinction recorded in Peking and Tianjin.</td>
+            <td><em>Lao-he</em> denotes a initiated tradesman of the Jianghu gates; <em>kongzi</em> denotes an uninitiated ordinary customer.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Jianghu Chundian</td>
+            <td class="inauspicious">Zhichu'er / Caipanzi</td>
+            <td>Street performers earning coin or scouting a market district.</td>
+            <td><em>Zhichu'er</em> means earning money by craft; <em>caipanzi</em> means reconnoitring terrain, crowds, or a target beforehand.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Escorts &amp; Crafts</td>
+            <td class="inauspicious">Hewu / Yasheng</td>
+            <td>Night convoy hail on highway; builders' concealed-token term.</td>
+            <td><em>Hewu</em> ("in accord with us") requests safe passage from highwaymen; <em>yasheng</em> denotes builders' hidden tokens.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout-box" style="margin-bottom:0;">
+        <div class="callout-in">
+          <div class="callout-title">Port Etiquette Lore &amp; Urban Divination in Shanghai, Peking and Canton</div>
+          <table class="grid-noborder">
+            <tr>
+              <td style="width:50%; border-right:0.6pt dotted #8a7862;">
+                <p class="tight" style="margin-bottom:0;">An old saying ran: "Rather part with ten strings of cash than teach a craft; rather forfeit a gold ingot than give away one word of <em>chundian</em>." In Sichuan teahouses, Paoge arbitrated disputes over "Reasoning Tea" (<em>chi jiangcha</em>), where the party judged at fault paid the entire table's tea bill. When Green-Gang grain boats met Hung-League checkpoints, canal etiquette required them to "drop stern" in courteous deference.</p>
+              </td>
+              <td style="width:50%;">
+                <p class="tight" style="margin-bottom:0;">Modern urban print never displaced divination. Shanghai's <em>Shen Bao</em> ran daily classifieds for Jiangxi geomancers and character-dissecting stalls clustered along City God Temple; between 1917 and 1921 the Shanghai Spiritualist Society's <em>Lingxue Congzhi</em> and Peking's Wushan Society sparked lively public debates by pairing planchette writing with Western spiritualism. In Canton, even as city walls gave way to modern arcade streets (1918–1922), shopkeepers kept <em>Tongsheng</em> almanacs beside their ledgers and embedded Mount Tai stones at T-junctions.</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOLIO IV: LUOPAN, FORM-SCHOOL GEOMANCY & 1922 ALMANAC ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">Folio IV · Luopan, Form-School Logic &amp; 1922 Almanac</td>
+          <td style="text-align:center;">The Lu Ban Compendium · Vol. XV, No. 4</td>
+          <td style="text-align:right;">April 15, 1922</td>
+        </tr>
+      </table>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:62%;">
+            <div class="meipi">Geomantic Metrology · The Three-Ring Luopan</div>
+            <h1 class="article-h1" style="font-size:12.6pt;">The Three Compass Plates (Earth, Man, Heaven) &amp; Twenty-Four Mountains</h1>
+            <p class="tight">Classical Chinese geomancy divides into the Form School—anchored by the Ming eight-volume <em>Dili Renzi Xuzhi</em> (Xu Shanji and Xu Shanshu)—and the Compass School, popularised through Qing lithographs of Zhao Jiufeng's <em>Yangzhai Sanyao</em> (Gate, Master Hall, Hearth) and <em>Bazhai Mingjing</em>. The indispensable field instrument remained the magnetic Luopan, prized chiefly from Wan'an Town in Xiuning (Huizhou), Xingguo in Ganzhou, and Fuzhou.</p>
+            <p class="tight">Concentric rings radiate outward from the central magnetic needle-well (Heavenly Pool). The foundational ring divides the 360-degree horizon into Twenty-Four Mountains (15 degrees each) composed of eight Heavenly Stems, twelve Earthly Branches, and four Corner Trigrams, further subdivided into 120 Fenjin (3 degrees each) to avoid trigram and mountain boundary lines ("Great and Small Emptiness"). Because early geomancers noted magnetic declination between magnetic and astronomical meridians, the Qing Sanhe compass aligns three distinct 24-Mountain rings:</p>
+            <p class="tight">First, the <em>Earth Plate (Orthodox Needle)</em> aligns directly with the magnetic needle to trace mountain ridges and establish a building's sitting-and-facing axis. Second, the <em>Man Plate (Central Needle)</em>, attributed to Song master Lai Buyi, shifts 7.5 degrees counter-clockwise to evaluate surrounding peaks, towers, and tall structures. Third, the <em>Heaven Plate (Seam Needle)</em>, attributed to Tang master Yang Yunsong, shifts 7.5 degrees clockwise to measure incoming streams, roadways, and drainage exits.</p>
+          </td>
+          <td style="width:38%;">
+            <div class="plate-box-red" style="margin-bottom:0;">
+              <img src="assets/plate_np38_luopan.jpg" alt="1926 authentic historical plate of Chinese Geomantic Compass Luopan">
+              <div class="plate-cap">Plate III. Authentic historical plate of a Sanhe Geomantic Compass (Luopan). Around the central magnetic pool radiate the Early-Heaven Trigrams, Earth-Plate 24 Mountains, 120 Fenjin, Man-Plate Central Needle, and Heaven-Plate Seam Needle rings.</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule" style="margin:1.2mm 0 1.2mm;">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ Five Residential Sha &amp; Microclimate Logic ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl ink-head" style="margin-top:0.5mm;">
+        <thead>
+          <tr>
+            <th style="width:16%;">Form Hazard</th>
+            <th style="width:23%;">Spatial Configuration</th>
+            <th style="width:20%;">Traditional Remedy</th>
+            <th style="width:41%;">Empirical Architectural &amp; Microclimate Logic</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">Through-Hall Sha</td>
+            <td>Front gate, central portal, and rear door/window aligned in one straight line.</td>
+            <td>Spirit screen wall (yingbi), timber screen, winding veranda.</td>
+            <td>Breaks cold cross-draft wind tunnels (microclimate buffering) while screening interior courtyards from street sightlines.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Road-Thrust Sha</td>
+            <td>Straight lane or T-junction terminating directly at the front gate.</td>
+            <td>Mount Tai Shigandang stone, screen wall, raised threshold.</td>
+            <td>At dim T-junctions, carts and carriages risk skidding straight into the masonry; heavy stones serve as visual warnings and bollards.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Reverse-Bow Sha</td>
+            <td>Road or canal curving outward so the house sits on the outer convex bank.</td>
+            <td>Dense bamboo hedge, low masonry parapet, convex Bagua mirror.</td>
+            <td>Outer riverbanks suffer hydraulic erosion while outer road curves face centrifugal cart skids; hedges and parapets provide physical barriers.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Sky-Cleaver Sha</td>
+            <td>Main door or window facing a narrow vertical gap between two tall buildings.</td>
+            <td>Seal or offset window, plant tall evergreens, hang Shan-Hai plaque.</td>
+            <td>Narrow canyons create a Venturi wind-tunnel effect that accelerates winter gales directly against exposed casements.</td>
+          </tr>
+          <tr>
+            <td class="auspicious">Peeping-Head Sha</td>
+            <td>A secondary roof ridge, chimney, or peak protruding behind a facing structure.</td>
+            <td>Raise perimeter courtyard wall; plant dense evergreen canopy.</td>
+            <td>Corrects skyline asymmetry and eliminates the psychological discomfort of elevated overlooking windows.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout-box" style="margin:1.1mm 0 1.2mm;">
+        <div class="callout-in">
+          <div class="callout-title">Late-Spring Renxu Year (1922) Auspicious Almanac · Per Qinding Xieji Bianfangshu</div>
+          <table class="grid-noborder">
+            <tr>
+              <td style="width:52%; border-right:0.6pt dotted #8a7862;">
+                <p class="tight" style="margin-bottom:0.7mm;">In the Renxu year (1922, Yin-Wu-Xu Fire Triad), Grand Duke Jupiter (Tai Sui) occupies the Northwest Xu sector, Year-Breaker (Sui Po) stands opposite in Southeast Chen, and the Three Killings (San Sha) gather in the North (Hai, Zi, Chou). Breaking ground or rebuilding walls in these directional sectors is strictly avoided ("Three Killings may be faced, never sat upon").</p>
+                <p class="tight" style="margin-bottom:0;">Imperial almanac rules sharply separate <em>Dongtu</em> (breaking ground for living quarters) from <em>Potu</em> (excavating graves); the two must never be conflated. In the 3rd Lunar Month (Chen), all Xu days are Month-Breaker days—unfit for major works save dismantling ruinous walls.</p>
+              </td>
+              <td style="width:48%;">
+                <p class="tight" style="margin-bottom:0.7mm;">Ridge-beam raising, moving into old quarters (<em>yixi</em>), entering new houses (<em>ruzhai</em>), and shop openings favour the Twelve-Day Officers Cheng (Success), Kai (Open), Man (Full), and Ding (Stable), avoiding Month-Breaker and Four-Waste days.</p>
+                <p class="tight" style="margin-bottom:0;">Strict observance is kept of the Six Zodiac Clashes (Zi–Wu, Chou–Wei, Yin–Shen, Mao–You, Chen–Xu, Si–Hai): dates chosen for groundbreaking or ridge-raising must never clash with the householder's or chief carpenter's birth branch.</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <table class="ad-grid">
+        <tr>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">Wu Bros. Luopan · Wan'an</div>
+                <div class="ad-body">Hereditary Huizhou boxwood makers. Hand-inlaid brass wire Sanhe 3-plate 24-Mountain &amp; 120-Fenjin compasses with calibrated needle certificate.</div>
+                <div class="ad-price">8.6-Cun Folio Disc: 4 Guanyuan 2 Jiao<br>6.2-Cun Pocket Disc: 2 Guanyuan 4 Jiao</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">Xiangshan Ink-Master Studio</div>
+                <div class="ad-body">Senior Suzhou timberwrights in Shanghai. Hall drafting, Door-Light &amp; Yabai calibration, ridge-beam rites, and structural acoustic inspections.</div>
+                <div class="ad-price">Drafting &amp; Ruler Audit: 3 Guanyuan<br>Ridge-Beam Ceremony: 1 Guanyuan 5 Jiao</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">Guangsheng Lockworks · Shanxi</div>
+                <div class="ad-body">Multi-spring brass Guang locks for banks &amp; pawnshops, hidden-keyhole Huaqi locks, 5-wheel verse cipher locks, and Huizhou masonry deadbolts.</div>
+                <div class="ad-price">7-Spring Cipher Lock: 3 Guanyuan 8 Jiao<br>Masonry Deadbolt Set: 8 Jiao 5 Fen</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">Chen Yannong · Geomancer</div>
+                <div class="ad-body">Following Renzi Xuzhi, Yangzhai Sanyao &amp; Xieji Bianfangshu. Site surveys, spirit-screen placement, and 1922 Renxu building almanac dates.</div>
+                <div class="ad-price">Site Consultation: 2 Guanyuan<br>Date Selection: 6 Jiao · By Post: 4 Jiao</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon">
+        Published by The Lu Ban Compendium Press · April 15, Year 11 of Chengxian (1922) · Single Copy 6 Jiao · Collector's Folio 7 Jiao · Red-and-Black Woodblock Edition
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

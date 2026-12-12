@@ -7,6 +7,8 @@ const LANTERN_CURL := [Vector3(24, 13, 11), Vector3(36, 32, 20), Vector3(42, 39,
 	Vector3(41, 38, 24), Vector3(36, 36, 24)]
 const WATCH_CURL := [Vector3(16, 10, 7), Vector3(10, 9, 5), Vector3(4, 5, 4),
 	Vector3(8, 11, 7), Vector3(13, 15, 9)]
+const TWO_HAND_CURL := [Vector3(14, 10, 6), Vector3(18, 16, 10), Vector3(20, 18, 11),
+	Vector3(19, 17, 11), Vector3(16, 15, 10)]
 const CLOSE_DELAY := [0.22, 0.10, 0.14, 0.19, 0.24]
 const OPEN_DEGREES := Vector3(-10, -7, -5)
 
@@ -25,13 +27,59 @@ class Grip:
 var _grips: Array[Grip] = []
 var _facing: Node3D
 var read_amount := 0.0
+var auto_sleep_when_idle := false
+var _two_hand_prop: Node3D = null
+var _two_hand_half_width := 0.20
+var _two_hand_center_y := 0.0
+var _two_hand_progress := 0.0
+var _last_two_hand_local_pos := Vector3(0.0, 1.02, -0.52)
+var _carry_sway_phase := 0.0
+var _carry_move_speed := 0.0
+var _throw_charge_ratio := 0.0
+var _throw_follow_through := 0.0
 
 func configure(skel: Skeleton3D, body_facing: Node3D, lantern_socket: Node3D, watch_socket: Node3D) -> void:
 	_facing = body_facing
 	_grips = [_bind(skel, true, lantern_socket), _bind(skel, false, watch_socket)]
 
 func set_item(hand_index: int, prop: Node3D) -> void:
-	_grips[hand_index].prop = prop
+	if hand_index >= 0 and hand_index < _grips.size():
+		_grips[hand_index].prop = prop
+		if is_instance_valid(prop):
+			active = true
+
+func set_two_handed_item(prop: Node3D, half_width: float = 0.20) -> void:
+	_two_hand_prop = prop if is_instance_valid(prop) else null
+	var safe_hw := half_width if is_finite(half_width) else 0.20
+	_two_hand_half_width = clampf(safe_hw, 0.08, 0.45)
+	if is_instance_valid(_two_hand_prop):
+		active = true
+		var cy := 0.0
+		if _two_hand_prop.has_method("get_half_height"):
+			cy = float(_two_hand_prop.call("get_half_height"))
+		elif _two_hand_prop.has_method("get_crate_dimension"):
+			cy = float(_two_hand_prop.call("get_crate_dimension")) * 0.5
+		_two_hand_center_y = clampf(cy, 0.0, 1.5) if is_finite(cy) else 0.0
+		if is_instance_valid(_facing) and _two_hand_prop.is_inside_tree():
+			var prop_center_world := _two_hand_prop.global_transform * Vector3(0.0, _two_hand_center_y, 0.0)
+			var local_p := _facing.to_local(prop_center_world)
+			if local_p.is_finite():
+				_last_two_hand_local_pos = local_p
+	else:
+		_two_hand_center_y = 0.0
+		_throw_charge_ratio = 0.0
+
+
+func set_two_handed_throw_feedback(charge_ratio: float, move_speed: float = 0.0) -> void:
+	_throw_charge_ratio = clampf(charge_ratio, 0.0, 1.0) if is_finite(charge_ratio) else 0.0
+	_carry_move_speed = maxf(move_speed, 0.0) if is_finite(move_speed) else 0.0
+
+
+func trigger_two_handed_throw_release(strength: float = 1.0) -> void:
+	_throw_charge_ratio = 0.0
+	var safe_s := strength if is_finite(strength) else 1.0
+	_throw_follow_through = clampf(safe_s, 0.25, 1.0)
+	active = true
 
 func _bind(skel: Skeleton3D, left: bool, socket: Node3D) -> Grip:
 	var g := Grip.new()
@@ -103,23 +151,80 @@ static func _find(skel: Skeleton3D, mixamo: String, mpfb: String) -> int:
 static func _palm_frame(fingers: Vector3, inward: Vector3) -> Basis:
 	return Basis(fingers.cross(inward).normalized(), fingers, inward)
 
+func _has_active_single_hand_grip() -> bool:
+	for g in _grips:
+		if is_instance_valid(g.prop) and g.prop.get_parent() == g.socket:
+			return true
+	return false
+
 func _process_modification_with_delta(delta: float) -> void:
 	var skel := get_skeleton()
 	if skel == null or _grips.is_empty():
 		influence = 0.0
 		return
+	var safe_dt := delta if (is_finite(delta) and delta > 0.0) else 0.0
 	var max_progress := 0.0
 	for g in _grips:
-		var held := is_instance_valid(g.prop) and g.prop.get_parent() == g.socket
-		g.progress = move_toward(g.progress, 1.0 if held else 0.0, delta / (0.21 if held else 0.16))
+		if g.prop != null and not is_instance_valid(g.prop):
+			g.prop = null
+		var held := is_instance_valid(g.prop) and is_instance_valid(g.socket) and g.prop.get_parent() == g.socket
+		if safe_dt > 0.0:
+			g.progress = move_toward(g.progress, 1.0 if held else 0.0, safe_dt / (0.21 if held else 0.16))
 		max_progress = maxf(max_progress, g.progress)
+
+	if _two_hand_prop != null and not is_instance_valid(_two_hand_prop):
+		_two_hand_prop = null
+		_two_hand_center_y = 0.0
+		_throw_charge_ratio = 0.0
+	var two_held := is_instance_valid(_two_hand_prop) and _two_hand_prop.is_inside_tree()
+	if safe_dt > 0.0:
+		_two_hand_progress = move_toward(_two_hand_progress, 1.0 if two_held else 0.0, safe_dt / (0.22 if two_held else 0.18))
+		if _throw_follow_through > 0.0:
+			_throw_follow_through = move_toward(_throw_follow_through, 0.0, safe_dt / 0.24)
+	if two_held and is_instance_valid(_facing):
+		var prop_center_world := _two_hand_prop.global_transform * Vector3(0.0, _two_hand_center_y, 0.0)
+		var local_p := _facing.to_local(prop_center_world)
+		if local_p.is_finite():
+			_last_two_hand_local_pos = local_p
+	elif not two_held:
+		_throw_charge_ratio = 0.0
+	if not _last_two_hand_local_pos.is_finite():
+		_last_two_hand_local_pos = Vector3(0.0, 1.02, -0.52)
+	var two_eff := maxf(_two_hand_progress, _throw_follow_through * 0.75)
+	max_progress = maxf(max_progress, two_eff)
+
 	if max_progress <= 0.0:
 		influence = 0.0
+		_carry_sway_phase = 0.0
+		if auto_sleep_when_idle and not _has_active_single_hand_grip():
+			active = false
 		return
 	# Drive SkeletonModifier3D.influence from the active pickup envelope so Skeleton3D handles
 	# the primary blend instead of double-lerping per bone.
 	influence = smoothstep(0.0, 1.0, max_progress)
 	var inv_env := 1.0 / maxf(max_progress, 0.001)
+	if two_eff > 0.0 and _grips.size() >= 2 and is_instance_valid(_facing):
+		var two_w := clampf(two_eff * inv_env, 0.0, 1.0)
+		if safe_dt > 0.0:
+			var sway_freq := 1.8 + clampf(_carry_move_speed, 0.0, 4.0) * 0.9
+			_carry_sway_phase = fposmod(_carry_sway_phase + safe_dt * sway_freq, TAU)
+		var sway_scale := (1.0 - _throw_charge_ratio * 0.6) * _two_hand_progress
+		var local_offset := Vector3(
+			sin(_carry_sway_phase * 0.5) * 0.009 * sway_scale,
+			sin(_carry_sway_phase) * 0.011 * sway_scale + 0.045 * _throw_charge_ratio + 0.06 * _throw_follow_through,
+			0.11 * _throw_charge_ratio - 0.18 * _throw_follow_through
+		)
+		var center_world := _facing.to_global(_last_two_hand_local_pos + local_offset)
+		var facing_basis := _facing.global_basis.orthonormalized()
+		var to_skeleton := skel.global_transform.affine_inverse()
+		var to_skel_basis := to_skeleton.basis.orthonormalized()
+		for i in 2:
+			var g := _grips[i]
+			if g.hinges.is_empty():
+				continue
+			_pose_two_handed_arm(skel, g, i == 0, center_world, facing_basis, to_skeleton, to_skel_basis, two_w)
+			_curl_two_handed(skel, g, two_w)
+		return
 	for i in _grips.size():
 		var g := _grips[i]
 		if g.progress <= 0.0 or g.hinges.is_empty():
@@ -127,6 +232,79 @@ func _process_modification_with_delta(delta: float) -> void:
 		var rel_weight := clampf(g.progress * inv_env, 0.0, 1.0)
 		_pose_arm(skel, g, i == 0, rel_weight)
 		_curl(skel, g, i == 0, rel_weight)
+
+func _pose_two_handed_arm(
+	skel: Skeleton3D,
+	g: Grip,
+	left: bool,
+	center_world: Vector3,
+	facing_basis: Basis,
+	to_skeleton: Transform3D,
+	to_skel_basis: Basis,
+	weight: float
+) -> void:
+	if g.upper < 0 or g.fore < 0 or g.wrist < 0:
+		return
+	var side_sign := -1.0 if left else 1.0
+	# Left palm faces right (+X) and right palm faces left (-X), with slight upward cradle tilt.
+	var fingers := (facing_basis * Vector3(-side_sign * 0.08, 0.12, -1.0)).normalized()
+	var inward := (facing_basis * Vector3(-side_sign, 0.18, 0.0)).normalized()
+	inward = (inward - fingers * inward.dot(fingers)).normalized()
+	if inward.is_zero_approx():
+		return
+	var bone_basis := to_skel_basis * _palm_frame(fingers, inward) * g.bone_frame.inverse()
+	var world_contact := center_world \
+		+ facing_basis.x * (side_sign * (_two_hand_half_width + 0.015)) \
+		+ facing_basis.z * 0.03 \
+		- facing_basis.y * 0.02
+	var target := to_skeleton * world_contact - bone_basis * g.contact
+	var upper := skel.get_bone_global_pose(g.upper)
+	var fore := skel.get_bone_global_pose(g.fore)
+	var wrist := skel.get_bone_global_pose(g.wrist)
+	var a := upper.origin.distance_to(fore.origin)
+	var b := fore.origin.distance_to(wrist.origin)
+	if minf(a, b) < 0.001:
+		return
+	var goal := target if weight >= 0.999 else wrist.origin.lerp(target, weight)
+	var reach := goal - upper.origin
+	var axis := reach.normalized() if reach.length_squared() > 0.000001 else upper.origin.direction_to(wrist.origin)
+	var distance := clampf(reach.length(), absf(a - b) + 0.001, a + b - 0.001)
+	var pole_world := facing_basis * Vector3(side_sign * 0.85, -0.85, 0.45)
+	var pole := to_skeleton.basis * pole_world
+	var animated_pole := fore.origin - upper.origin
+	animated_pole = (animated_pole - animated_pole.dot(axis) * axis).normalized()
+	pole = (pole - pole.dot(axis) * axis).normalized()
+	if not animated_pole.is_zero_approx() and animated_pole.dot(pole) > -0.8 and weight < 0.999:
+		pole = animated_pole.lerp(pole, weight).normalized()
+	var along := (a * a - b * b + distance * distance) / (2.0 * distance)
+	var elbow := upper.origin + axis * along + pole * sqrt(maxf(0.0, a * a - along * along))
+	_aim_segment(skel, g.upper, fore.origin - upper.origin, elbow - upper.origin)
+	fore = skel.get_bone_global_pose(g.fore)
+	wrist = skel.get_bone_global_pose(g.wrist)
+	_aim_segment(skel, g.fore, wrist.origin - fore.origin, upper.origin + axis * distance - fore.origin)
+	var base := skel.get_bone_global_pose(g.wrist)
+	var target_wrist := bone_basis if weight >= 0.999 else wrist.basis.orthonormalized().slerp(bone_basis, weight)
+	base.basis = target_wrist.scaled_local(base.basis.get_scale())
+	skel.set_bone_global_pose(g.wrist, base)
+
+func _curl_two_handed(skel: Skeleton3D, g: Grip, weight: float) -> void:
+	for d in DIGITS.size():
+		var delay: float = CLOSE_DELAY[d] * 0.7
+		var closed := smoothstep(delay, 0.85 + 0.03 * d, _two_hand_progress)
+		var pre_shape := smoothstep(0.0, 0.22, _two_hand_progress) * (1.0 - closed)
+		var degrees: Vector3 = TWO_HAND_CURL[d]
+		for j in 3:
+			var bone := g.digits[d][j]
+			var hinge := g.hinges[d][j]
+			if bone < 0 or hinge.is_zero_approx():
+				continue
+			var angle := deg_to_rad(degrees[j] * closed + OPEN_DEGREES[j] * pre_shape)
+			var authored := skel.get_bone_rest(bone).basis.get_rotation_quaternion() * Quaternion(hinge, angle)
+			if weight >= 0.999:
+				skel.set_bone_pose_rotation(bone, authored)
+			else:
+				var animated := skel.get_bone_pose_rotation(bone)
+				skel.set_bone_pose_rotation(bone, animated.slerp(authored, weight))
 
 func _pose_arm(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
 	if g.upper < 0 or g.fore < 0:

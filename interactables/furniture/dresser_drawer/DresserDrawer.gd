@@ -44,6 +44,7 @@ const DRAWER_VERB_KEY := "[ID:dresser_drawer_verb]"
 @export_range(55.0, 75.0, 1.0) var inspect_pitch_deg: float = 64.0
 @export var open_ratio: float = 0.92
 @export var slide_duration: float = 0.36
+@export_range(0.55, 0.98, 0.01) var quick_interact_open_threshold: float = 0.72
 @export var is_open: bool = false:
 	set(value):
 		is_open = value
@@ -56,12 +57,22 @@ var _interior_grid_root: Node3D
 var _drag_preview_mesh: MeshInstance3D
 var _drag_preview_mat: StandardMaterial3D
 var _slide_tween: Tween
+var _slide_gen: int = 0
 var _occupancy: Array = []
 var _placed_items: Array[Dictionary] = []
 var _drawer_base_y: float = 0.54
 var _open_distance: float = 0.40
 var _suppress_rebuild: bool = false
 var _next_item_id: int = 1
+var _telemetry: Dictionary = {
+	"open_progress": 0.0,
+	"is_open": false,
+	"is_sliding": false,
+	"detent_zone": &"closed",
+	"creak_intensity": 0.0,
+	"item_count": 0,
+	"fill_ratio": 0.0,
+}
 
 
 func _ready() -> void:
@@ -367,20 +378,257 @@ func toggle_drawer() -> void:
 
 
 func set_open(open: bool, instant: bool = false) -> void:
+	var prev_open: bool = is_open
 	is_open = open
 	if not is_instance_valid(_drawer_slide):
+		if prev_open != is_open or instant:
+			drawer_state_changed.emit(is_open)
 		return
 	var target_z: float = _open_distance if is_open else 0.0
+	_slide_gen += 1
+	var gen: int = _slide_gen
 	if _slide_tween != null and _slide_tween.is_valid():
 		_slide_tween.kill()
-	if instant or Engine.is_editor_hint() or not is_inside_tree():
+		_slide_tween = null
+	var remain_ratio: float = clampf(absf(target_z - _drawer_slide.position.z) / maxf(_open_distance, 1e-4), 0.0, 1.0)
+	if instant or remain_ratio < 0.005 or Engine.is_editor_hint() or not is_inside_tree():
 		_drawer_slide.position.z = target_z
 	else:
-		_slide_tween = create_tween()
-		_slide_tween.set_trans(Tween.TRANS_CUBIC)
-		_slide_tween.set_ease(Tween.EASE_OUT)
-		_slide_tween.tween_property(_drawer_slide, "position:z", target_z, slide_duration)
-	drawer_state_changed.emit(is_open)
+		var damped_dur: float = clampf(slide_duration * sqrt(remain_ratio), 0.08, maxf(0.10, slide_duration))
+		var tw := create_tween()
+		tw.bind_node(_drawer_slide)
+		_slide_tween = tw
+		if is_open:
+			tw.set_trans(Tween.TRANS_QUART)
+			tw.set_ease(Tween.EASE_OUT)
+		else:
+			tw.set_trans(Tween.TRANS_CUBIC)
+			tw.set_ease(Tween.EASE_IN_OUT)
+		tw.tween_property(_drawer_slide, "position:z", target_z, damped_dur)
+		tw.finished.connect(func() -> void:
+			if is_instance_valid(self) and _slide_gen == gen and _slide_tween == tw:
+				_slide_tween = null
+		)
+	if not is_open and is_instance_valid(_drag_preview_mesh):
+		_drag_preview_mesh.visible = false
+	if prev_open != is_open or instant:
+		drawer_state_changed.emit(is_open)
+
+
+func _prune_stale_items() -> void:
+	var changed := false
+	for i in range(_placed_items.size() - 1, -1, -1):
+		var entry: Dictionary = _placed_items[i]
+		var node: Variant = entry.get("node", null)
+		if is_instance_valid(node) and not (node as Node).is_queued_for_deletion():
+			continue
+		var item_id: int = int(entry.get("id", -1))
+		var col: int = int(entry.get("col", 0))
+		var row: int = int(entry.get("row", 0))
+		var fp: Vector2i = entry.get("footprint", Vector2i.ONE)
+		for r in range(maxi(0, row), mini(grid_rows, row + fp.y)):
+			for c in range(maxi(0, col), mini(grid_cols, col + fp.x)):
+				if int(_occupancy[r][c]) == item_id:
+					_occupancy[r][c] = 0
+		_placed_items.remove_at(i)
+		changed = true
+	if changed:
+		_emit_contents_changed()
+
+
+func get_open_progress() -> float:
+	if not is_instance_valid(_drawer_slide):
+		return 1.0 if is_open else 0.0
+	if _open_distance <= 1e-4:
+		return 1.0 if is_open else 0.0
+	return clampf(_drawer_slide.position.z / _open_distance, 0.0, 1.0)
+
+
+func is_fully_open() -> bool:
+	return is_open and get_open_progress() >= quick_interact_open_threshold
+
+
+func is_sliding() -> bool:
+	return _slide_tween != null and _slide_tween.is_valid() and _slide_tween.is_running()
+
+
+func get_interaction_telemetry() -> Dictionary:
+	_prune_stale_items()
+	var prog: float = get_open_progress()
+	var sliding: bool = is_sliding()
+	var total_cells: int = maxi(1, grid_cols * grid_rows)
+	var fill: float = clampf(float(get_occupied_cell_count()) / float(total_cells), 0.0, 1.0)
+	var detent: StringName = &"partial"
+	if prog <= 0.04:
+		detent = &"closed"
+	elif prog >= 0.96:
+		detent = &"end_stop_open"
+	elif sliding:
+		detent = &"sliding"
+	_telemetry["open_progress"] = prog
+	_telemetry["is_open"] = is_open
+	_telemetry["is_sliding"] = sliding
+	_telemetry["detent_zone"] = detent
+	_telemetry["creak_intensity"] = clampf(0.25 + 0.55 * fill, 0.0, 1.0) if sliding else 0.0
+	_telemetry["item_count"] = _placed_items.size()
+	_telemetry["fill_ratio"] = fill
+	return _telemetry
+
+
+func can_quick_store_item(item_data: Dictionary = {}, footprint: Vector2i = Vector2i.ZERO) -> bool:
+	_prune_stale_items()
+	if not is_fully_open() or not is_instance_valid(_interior_grid_root):
+		return false
+	if not item_data.is_empty():
+		if _ItemData.is_two_handed(item_data):
+			return false
+		var fit := find_first_fit_item(item_data)
+		return bool(fit.get("ok", false))
+	if footprint.x > 0 and footprint.y > 0:
+		if find_first_fit(footprint).x >= 0:
+			return true
+		if footprint.x != footprint.y:
+			return find_first_fit(Vector2i(footprint.y, footprint.x)).x >= 0
+		return false
+	return find_first_fit(Vector2i.ONE).x >= 0
+
+
+func can_quick_pickup_item() -> bool:
+	_prune_stale_items()
+	return is_fully_open() and not _placed_items.is_empty()
+
+
+func quick_store_object(
+	obj: Node3D,
+	item_data: Dictionary = {},
+	footprint: Vector2i = Vector2i.ZERO,
+	item_height: float = 0.075
+) -> Dictionary:
+	_prune_stale_items()
+	if not is_instance_valid(obj) or obj.is_queued_for_deletion():
+		return {"ok": false, "reason": "invalid_object"}
+	if not is_fully_open() or not is_instance_valid(_interior_grid_root):
+		return {"ok": false, "reason": "drawer_not_open"}
+	if obj.has_method("is_throwable") and bool(obj.call("is_throwable")):
+		var prop_dim: float = 0.40
+		if obj.has_method("get_crate_dimension"):
+			prop_dim = float(obj.call("get_crate_dimension"))
+		elif obj.has_method("get_diameter"):
+			prop_dim = float(obj.call("get_diameter"))
+		var max_inner_span: float = float(mini(grid_cols, grid_rows)) * cell_size
+		if prop_dim > drawer_height - 0.01 or prop_dim > max_inner_span:
+			return {"ok": false, "reason": "item_too_large_for_drawer"}
+
+	var target_col: int = -1
+	var target_row: int = -1
+	var eff_fp: Vector2i = Vector2i.ONE
+	var rotated: bool = false
+	var label: String = ""
+
+	if not item_data.is_empty():
+		if _ItemData.is_two_handed(item_data):
+			return {"ok": false, "reason": "two_handed_not_allowed"}
+		var fit := find_first_fit_item(item_data)
+		if not bool(fit.get("ok", false)):
+			return {"ok": false, "reason": "drawer_full"}
+		target_col = int(fit["col"])
+		target_row = int(fit["row"])
+		eff_fp = fit["footprint"] as Vector2i
+		rotated = bool(fit["rotated"])
+		label = _ItemData.get_display_name(item_data)
+	else:
+		var base_fp := footprint if (footprint.x > 0 and footprint.y > 0) else Vector2i.ONE
+		var cell := find_first_fit(base_fp)
+		if cell.x >= 0:
+			target_col = cell.x
+			target_row = cell.y
+			eff_fp = base_fp
+		elif base_fp.x != base_fp.y:
+			var rot_fp := Vector2i(base_fp.y, base_fp.x)
+			var rot_cell := find_first_fit(rot_fp)
+			if rot_cell.x < 0:
+				return {"ok": false, "reason": "drawer_full"}
+			target_col = rot_cell.x
+			target_row = rot_cell.y
+			eff_fp = rot_fp
+			rotated = true
+		else:
+			return {"ok": false, "reason": "drawer_full"}
+		label = obj.name
+
+	if obj is RigidBody3D:
+		var rb := obj as RigidBody3D
+		rb.freeze = true
+		rb.linear_velocity = Vector3.ZERO
+		rb.angular_velocity = Vector3.ZERO
+		rb.collision_layer = 0
+		rb.collision_mask = 0
+
+	var item_id: int = place_item_with_id(obj, target_col, target_row, eff_fp, label, item_data, rotated, item_height)
+	if item_id <= 0 or not is_instance_valid(obj):
+		return {"ok": false, "reason": "place_failed"}
+	obj.rotation = Vector3(0.0, -PI * 0.5 if rotated else 0.0, 0.0)
+	if obj.has_method("set_drawer_stored_state"):
+		obj.call("set_drawer_stored_state", true)
+	return {
+		"ok": true,
+		"item_id": item_id,
+		"col": target_col,
+		"row": target_row,
+		"footprint": eff_fp,
+		"rotated": rotated,
+		"transform": get_tray_placement_transform(target_col, target_row, eff_fp),
+	}
+
+
+func get_tray_placement_transform(
+	col: int = -1,
+	row: int = -1,
+	footprint: Vector2i = Vector2i.ONE,
+	y_offset: float = 0.002
+) -> Transform3D:
+	var safe_fp := Vector2i(maxi(1, footprint.x), maxi(1, footprint.y))
+	if not is_instance_valid(_interior_grid_root):
+		var fallback_z: float = _open_distance if is_open else 0.0
+		var fallback_local := Transform3D(Basis.IDENTITY, Vector3(0.0, _drawer_base_y + 0.025 + y_offset, fallback_z))
+		var fallback_xf: Transform3D = global_transform * fallback_local
+		fallback_xf.basis = fallback_xf.basis.orthonormalized()
+		return fallback_xf
+	var target_col: int = col
+	var target_row: int = row
+	if target_col < 0 or target_row < 0:
+		var best_cell := find_first_fit(safe_fp)
+		if best_cell.x >= 0:
+			target_col = best_cell.x
+			target_row = best_cell.y
+		else:
+			target_col = maxi(0, (grid_cols - safe_fp.x) / 2)
+			target_row = maxi(0, (grid_rows - safe_fp.y) / 2)
+	target_col = clampi(target_col, 0, maxi(0, grid_cols - safe_fp.x))
+	target_row = clampi(target_row, 0, maxi(0, grid_rows - safe_fp.y))
+	var local_pos: Vector3 = _footprint_center_local(target_col, target_row, safe_fp)
+	local_pos.y = y_offset
+	var world_xf: Transform3D = _interior_grid_root.global_transform * Transform3D(Basis.IDENTITY, local_pos)
+	world_xf.basis = world_xf.basis.orthonormalized()
+	return world_xf
+
+
+func get_nearest_placed_item(world_pos: Vector3, max_dist: float = 0.65) -> Dictionary:
+	_prune_stale_items()
+	if not is_fully_open() or not is_instance_valid(_interior_grid_root):
+		return {}
+	var best_entry: Dictionary = {}
+	var best_dist_sq: float = INF if max_dist <= 0.0 else (max_dist * max_dist)
+	for entry in _placed_items:
+		var item_id: int = int(entry.get("id", -1))
+		if item_id <= 0:
+			continue
+		var center_world: Vector3 = get_item_world_center(item_id)
+		var d_sq: float = world_pos.distance_squared_to(center_world)
+		if d_sq <= best_dist_sq:
+			best_dist_sq = d_sq
+			best_entry = entry
+	return best_entry
 
 
 func can_place_at(col: int, row: int, footprint: Vector2i, ignore_item_id: int = -1) -> bool:
@@ -443,7 +691,7 @@ func place_item_with_id(
 	rotated: bool = false,
 	item_height: float = 0.085
 ) -> int:
-	if not is_instance_valid(_interior_grid_root) or not can_place_at(col, row, footprint):
+	if not is_instance_valid(item) or not is_instance_valid(_interior_grid_root) or not can_place_at(col, row, footprint):
 		return -1
 	var item_id: int = _next_item_id
 	_next_item_id += 1
@@ -593,7 +841,7 @@ func move_item(item_id: int, new_col: int, new_row: int, new_footprint: Vector2i
 	return true
 
 
-func remove_item_by_id(item_id: int) -> Dictionary:
+func remove_item_by_id(item_id: int, free_node: bool = true) -> Dictionary:
 	var idx: int = _find_entry_index(item_id)
 	if idx < 0:
 		return {}
@@ -610,12 +858,16 @@ func remove_item_by_id(item_id: int) -> Dictionary:
 	if is_instance_valid(node):
 		if node.get_parent() != null:
 			node.get_parent().remove_child(node)
-		node.queue_free()
+		if free_node:
+			node.queue_free()
+		elif node.has_method("set_drawer_stored_state"):
+			node.call("set_drawer_stored_state", false)
 	_emit_contents_changed()
 	return entry
 
 
 func remove_last_item() -> bool:
+	_prune_stale_items()
 	if _placed_items.is_empty():
 		return false
 	var last_id: int = int(_placed_items[_placed_items.size() - 1]["id"])
@@ -657,6 +909,7 @@ func get_item_at_cell(col: int, row: int) -> Dictionary:
 
 
 func get_placed_items() -> Array[Dictionary]:
+	_prune_stale_items()
 	return _placed_items.duplicate()
 
 
@@ -677,7 +930,7 @@ func get_item_world_center(item_id: int) -> Vector3:
 
 
 func raycast_grid_cell(ray_origin: Vector3, ray_dir: Vector3) -> Dictionary:
-	if not is_instance_valid(_interior_grid_root):
+	if not is_open or not is_instance_valid(_interior_grid_root):
 		return {"hit": false, "col": -1, "row": -1}
 	var inv_xf: Transform3D = _interior_grid_root.global_transform.affine_inverse()
 	var local_origin: Vector3 = inv_xf * ray_origin
@@ -698,7 +951,8 @@ func raycast_grid_cell(ray_origin: Vector3, ray_dir: Vector3) -> Dictionary:
 
 
 func raycast_placed_item(ray_origin: Vector3, ray_dir: Vector3) -> Dictionary:
-	if not is_instance_valid(_interior_grid_root):
+	_prune_stale_items()
+	if not is_open or not is_instance_valid(_interior_grid_root):
 		return {}
 	var inv_xf: Transform3D = _interior_grid_root.global_transform.affine_inverse()
 	var local_origin: Vector3 = inv_xf * ray_origin
@@ -735,7 +989,7 @@ func raycast_placed_item(ray_origin: Vector3, ray_dir: Vector3) -> Dictionary:
 func set_drag_preview(active: bool, col: int = 0, row: int = 0, footprint: Vector2i = Vector2i.ONE, valid: bool = true) -> void:
 	if not is_instance_valid(_drag_preview_mesh):
 		return
-	if not active:
+	if not active or not is_open:
 		_drag_preview_mesh.visible = false
 		return
 	var clamped_col: int = clampi(col, 0, maxi(0, grid_cols - 1))

@@ -1,0 +1,212 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://interactables/props/rolling_barrel/test_rolling_barrel_scene.gd" id="1_test"]
+[ext_resource type="PackedScene" path="res://interactables/props/rolling_barrel/RollingBarrel.tscn" id="2_barrel"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="4_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="5_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="6_wall"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.14, 0.15, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.87, 0.92, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.76, 0.74, 0.70, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.84, 0.83, 0.80, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="Mat_Skirting"]
+albedo_color = Color(0.28, 0.20, 0.14, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ramp"]
+albedo_color = Color(0.54, 0.45, 0.34, 1)
+roughness = 0.78
+
+[sub_resource type="BoxShape3D" id="Shape_Ramp"]
+size = Vector3(3.6, 0.2, 4.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Ramp"]
+size = Vector3(3.6, 0.2, 4.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ledge"]
+albedo_color = Color(0.42, 0.38, 0.35, 1)
+roughness = 0.82
+
+[sub_resource type="BoxShape3D" id="Shape_Ledge"]
+size = Vector3(3.2, 1.65, 2.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Ledge"]
+size = Vector3(3.2, 1.65, 2.8)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Plank"]
+albedo_color = Color(0.48, 0.33, 0.19, 1)
+roughness = 0.76
+
+[sub_resource type="BoxShape3D" id="Shape_Plank"]
+size = Vector3(0.95, 0.14, 6.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Plank"]
+size = Vector3(0.95, 0.14, 6.0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Beam"]
+albedo_color = Color(0.32, 0.24, 0.18, 1)
+roughness = 0.74
+
+[sub_resource type="BoxShape3D" id="Shape_LowCeiling"]
+size = Vector3(3.2, 0.4, 3.2)
+
+[sub_resource type="BoxMesh" id="Mesh_LowCeiling"]
+size = Vector3(3.2, 0.4, 3.2)
+
+[node name="TestRollingBarrel" type="Node3D"]
+script = ExtResource("1_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 2.5, 6.0, 2.5)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="FillLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 3.6, 1.8)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 0.65
+omni_range = 18.0
+
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("4_struct")
+template_id = "test_rolling_barrel_room"
+room_label = "RollingBarrelTestRoom"
+
+[node name="Floors" type="Node3D" parent="RoomStructure"]
+
+[node name="RoomFloor" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("5_floor")
+room_id = "rolling_barrel_test_room"
+polygon = PackedVector2Array(-10, -10, 10, -10, 10, 10, -10, 10)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="Walls" type="Node3D" parent="RoomStructure"]
+
+[node name="WallNorth" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+script = ExtResource("6_wall")
+end_point = Vector3(20, 0, 0)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallSouth" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 10)
+script = ExtResource("6_wall")
+end_point = Vector3(20, 0, 0)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallWest" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, -10)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 20)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallEast" type="Node3D" parent="RoomStructure/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -10)
+script = ExtResource("6_wall")
+end_point = Vector3(0, 0, 20)
+wall_height = 4.2
+wall_thickness = 0.25
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="ArenaObstacles" type="Node3D" parent="."]
+
+[node name="DockRamp" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, -5.6, 0.2835, -5.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/DockRamp"]
+shape = SubResource("Shape_Ramp")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/DockRamp"]
+mesh = SubResource("Mesh_Ramp")
+surface_material_override/0 = SubResource("Mat_Ramp")
+
+[node name="HighStepLedge" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8, 0.825, -4.5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/HighStepLedge"]
+shape = SubResource("Shape_Ledge")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/HighStepLedge"]
+mesh = SubResource("Mesh_Ledge")
+surface_material_override/0 = SubResource("Mat_Ledge")
+
+[node name="NarrowPlank" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.07, -6.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/NarrowPlank"]
+shape = SubResource("Shape_Plank")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/NarrowPlank"]
+mesh = SubResource("Mesh_Plank")
+surface_material_override/0 = SubResource("Mat_Plank")
+
+[node name="LowCorridorOverhang" type="StaticBody3D" parent="ArenaObstacles"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.94, 3.0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/LowCorridorOverhang"]
+shape = SubResource("Shape_LowCeiling")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/LowCorridorOverhang"]
+mesh = SubResource("Mesh_LowCeiling")
+surface_material_override/0 = SubResource("Mat_Beam")
+
+[node name="BarrelEmpty" parent="." instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.46, -1.2)
+barrel_variant = "empty"
+
+[node name="BarrelWater" parent="." instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.33, -1.4)
+initial_state = 1
+barrel_variant = "water"
+
+[node name="BarrelPowder" parent="." instance=ExtResource("2_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.46, -1.2)
+barrel_variant = "powder"
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.4)
+script = ExtResource("3_player")
+hero_id = "whitebox"

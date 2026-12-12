@@ -53,12 +53,19 @@ var _placed_items: Node3D = null
 var _grid_overlay: MeshInstance3D = null
 var _preview_root: Node3D = null
 var _preview_mesh: MeshInstance3D = null
+var _preview_border: MeshInstance3D = null
 var _preview_dir_pivot: Node3D = null
 var _preview_dir_stem: MeshInstance3D = null
 var _preview_dir_head: MeshInstance3D = null
 var _preview_mat: StandardMaterial3D = null
+var _preview_border_mat: StandardMaterial3D = null
 var _preview_dir_mat: StandardMaterial3D = null
 var _preview_angle_deg: float = 0.0
+var _preview_display_angle_deg: float = 0.0
+var _preview_rot_tween: Tween = null
+var _preview_border_w: float = -1.0
+var _preview_border_d: float = -1.0
+var _last_recommended_rot_steps: int = 0
 
 var _suppress_rebuild: bool = false
 var _rebuild_pending: bool = false
@@ -69,6 +76,8 @@ var _rebuild_count: int = 0
 var _occupied_cells: Dictionary = {}
 ## Maps Node3D -> Dictionary { "cell": Vector2i, "footprint": Vector2i, "base_footprint": Vector2i, "rot_steps": int, "rotation_deg": float, "item_data": Dictionary }
 var _object_records: Dictionary = {}
+## Maps Node3D -> Tween for guarded placement settle micro-bounce
+var _settle_tweens: Dictionary = {}
 
 
 func _init() -> void:
@@ -187,6 +196,9 @@ func _ensure_placed_items_node() -> Node3D:
 
 
 func _cleanup_existing_visuals() -> void:
+	if _preview_rot_tween != null and _preview_rot_tween.is_valid():
+		_preview_rot_tween.kill()
+		_preview_rot_tween = null
 	if is_instance_valid(_visual_root):
 		if _visual_root.get_parent() == self:
 			remove_child(_visual_root)
@@ -199,6 +211,10 @@ func _cleanup_existing_visuals() -> void:
 	_grid_overlay = null
 	_preview_root = null
 	_preview_mesh = null
+	_preview_border = null
+	_preview_border_mat = null
+	_preview_border_w = -1.0
+	_preview_border_d = -1.0
 	_preview_dir_pivot = null
 	_preview_dir_stem = null
 	_preview_dir_head = null
@@ -297,14 +313,23 @@ func _build_preview_nodes() -> void:
 	_preview_mat = StandardMaterial3D.new()
 	_preview_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_preview_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_preview_mat.albedo_color = Color(0.18, 0.92, 0.42, 0.44)
+	_preview_mat.albedo_color = Color(0.16, 0.94, 0.46, 0.50)
 	_preview_mat.no_depth_test = false
+	_preview_mat.render_priority = 1
+
+	_preview_border_mat = StandardMaterial3D.new()
+	_preview_border_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_preview_border_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_preview_border_mat.albedo_color = Color(0.42, 1.0, 0.64, 0.96)
+	_preview_border_mat.no_depth_test = false
+	_preview_border_mat.render_priority = 2
 
 	_preview_dir_mat = StandardMaterial3D.new()
 	_preview_dir_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_preview_dir_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_preview_dir_mat.albedo_color = Color(0.98, 0.96, 0.72, 0.92)
+	_preview_dir_mat.albedo_color = Color(1.0, 0.97, 0.72, 0.96)
 	_preview_dir_mat.no_depth_test = false
+	_preview_dir_mat.render_priority = 2
 
 	_preview_root = Node3D.new()
 	_preview_root.name = "PlacementPreview"
@@ -314,18 +339,30 @@ func _build_preview_nodes() -> void:
 	_preview_mesh = MeshInstance3D.new()
 	_preview_mesh.name = "FootprintPad"
 	var pbox := BoxMesh.new()
-	pbox.size = Vector3(grid_step, 0.004, grid_step)
+	pbox.size = Vector3(grid_step, 0.005, grid_step)
 	_preview_mesh.mesh = pbox
-	_preview_mesh.position = Vector3(0.0, 0.006, 0.0)
+	_preview_mesh.position = Vector3(0.0, 0.0065, 0.0)
 	_preview_mesh.material_override = _preview_mat
 	_preview_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_preview_mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	_preview_mesh.set_meta(&"whitebox_preserve", true)
 	_preview_root.add_child(_preview_mesh)
 
+	_preview_border = MeshInstance3D.new()
+	_preview_border.name = "FootprintBorder"
+	_preview_border.mesh = _build_preview_border_mesh(grid_step, grid_step)
+	_preview_border_w = grid_step
+	_preview_border_d = grid_step
+	_preview_border.position = Vector3(0.0, 0.0105, 0.0)
+	_preview_border.material_override = _preview_border_mat
+	_preview_border.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_preview_border.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	_preview_border.set_meta(&"whitebox_preserve", true)
+	_preview_root.add_child(_preview_border)
+
 	_preview_dir_pivot = Node3D.new()
 	_preview_dir_pivot.name = "PreviewDirection"
-	_preview_dir_pivot.position = Vector3(0.0, 0.011, 0.0)
+	_preview_dir_pivot.position = Vector3(0.0, 0.012, 0.0)
 	_preview_root.add_child(_preview_dir_pivot)
 
 	_preview_dir_stem = MeshInstance3D.new()
@@ -353,10 +390,27 @@ func _build_preview_nodes() -> void:
 	_preview_dir_pivot.add_child(_preview_dir_head)
 
 
+func _build_preview_border_mesh(pad_w: float, pad_d: float) -> ArrayMesh:
+	var hx := pad_w * 0.5
+	var hz := pad_d * 0.5
+	var verts := PackedVector3Array([
+		Vector3(-hx, 0.0, -hz), Vector3(hx, 0.0, -hz),
+		Vector3(hx, 0.0, -hz), Vector3(hx, 0.0, hz),
+		Vector3(hx, 0.0, hz), Vector3(-hx, 0.0, hz),
+		Vector3(-hx, 0.0, hz), Vector3(-hx, 0.0, -hz),
+	])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+	return mesh
+
+
 func _build_grid_overlay_mesh(width: float, depth: float) -> MeshInstance3D:
 	var half_w := width * 0.5
 	var half_d := depth * 0.5
-	var y := table_height + 0.0025
+	var y := table_height + 0.003
 
 	var verts := PackedVector3Array()
 	for c in range(grid_cols + 1):
@@ -378,7 +432,8 @@ func _build_grid_overlay_mesh(width: float, depth: float) -> MeshInstance3D:
 	var line_mat := StandardMaterial3D.new()
 	line_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	line_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	line_mat.albedo_color = Color(0.96, 0.88, 0.68, 0.58)
+	line_mat.albedo_color = Color(0.98, 0.90, 0.70, 0.66)
+	line_mat.render_priority = 0
 
 	var mi := MeshInstance3D.new()
 	mi.name = "GridOverlay"
@@ -390,19 +445,46 @@ func _build_grid_overlay_mesh(width: float, depth: float) -> MeshInstance3D:
 	return mi
 
 
+func _prune_stale_records() -> void:
+	var stale_objs: Array = []
+	for obj in _object_records.keys():
+		if not is_instance_valid(obj) or not (obj is Node3D) or (obj as Node).is_queued_for_deletion():
+			stale_objs.append(obj)
+	for s in stale_objs:
+		_object_records.erase(s)
+
+	var stale_cells: Array = []
+	for cell_key in _occupied_cells.keys():
+		var occ: Variant = _occupied_cells[cell_key]
+		if not is_instance_valid(occ) or not (occ is Node3D) or not _object_records.has(occ):
+			stale_cells.append(cell_key)
+	for c in stale_cells:
+		_occupied_cells.erase(c)
+
+	var stale_tween_ids: Array[int] = []
+	for obj_id_var in _settle_tweens.keys():
+		var obj_id: int = int(obj_id_var)
+		var inst := instance_from_id(obj_id)
+		var tw: Variant = _settle_tweens[obj_id_var]
+		if not is_instance_valid(inst) or not (tw is Tween) or not (tw as Tween).is_valid():
+			if tw is Tween and (tw as Tween).is_valid():
+				(tw as Tween).kill()
+			stale_tween_ids.append(obj_id)
+	for tid in stale_tween_ids:
+		_settle_tweens.erase(tid)
+
+
 func _reconcile_placed_items_after_resize() -> Dictionary:
 	var relocated := 0
 	var evicted := 0
+	_kill_all_settle_tweens()
+	_prune_stale_records()
 	_occupied_cells.clear()
 
 	var in_bounds: Array = []
 	var out_of_bounds: Array = []
-	var stale: Array = []
 
 	for obj in _object_records.keys():
-		if not is_instance_valid(obj):
-			stale.append(obj)
-			continue
 		var rec: Dictionary = _object_records[obj]
 		var cell: Vector2i = rec["cell"]
 		var fp: Vector2i = rec["footprint"]
@@ -410,9 +492,6 @@ func _reconcile_placed_items_after_resize() -> Dictionary:
 			in_bounds.append(obj)
 		else:
 			out_of_bounds.append(obj)
-
-	for s in stale:
-		_object_records.erase(s)
 
 	# 1. Re-register all in-bounds items and update their local positions for new step/size/height
 	for obj in in_bounds:
@@ -437,6 +516,9 @@ func _reconcile_placed_items_after_resize() -> Dictionary:
 			_mark_object_occupancy(node, new_cell, fp)
 			relocated += 1
 		else:
+			_kill_settle_tween(node)
+			if node.has_method("set_table_placed_state"):
+				node.call("set_table_placed_state", false)
 			var evicted_item: Dictionary = (rec.get("item_data", {}) as Dictionary).duplicate(true)
 			if not evicted_item.is_empty():
 				node.set_meta(&"grid_table_item_data", evicted_item)
@@ -462,29 +544,104 @@ func find_first_free_cell(footprint: Vector2i) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-func find_nearest_free_cell(preferred: Vector2i, fp: Vector2i) -> Vector2i:
-	return _find_nearest_free_cell(preferred, fp)
+func find_best_open_cell(
+	footprint: Vector2i,
+	preferred_cell: Vector2i = Vector2i(-1, -1),
+	ignore_obj: Node3D = null,
+	allow_rotate_90: bool = false
+) -> Vector2i:
+	_last_recommended_rot_steps = 0
+	var cell := _search_best_cell_for_footprint(footprint, preferred_cell, ignore_obj)
+	if cell.x >= 0 or not allow_rotate_90 or footprint.x == footprint.y:
+		return cell
+	var rot_fp := Vector2i(footprint.y, footprint.x)
+	var rot_cell := _search_best_cell_for_footprint(rot_fp, preferred_cell, ignore_obj)
+	if rot_cell.x >= 0:
+		_last_recommended_rot_steps = 1
+	return rot_cell
 
 
-func _find_nearest_free_cell(preferred: Vector2i, fp: Vector2i) -> Vector2i:
-	if fp.x > grid_cols or fp.y > grid_rows:
+func find_best_open_cell_with_rotation(
+	footprint: Vector2i,
+	preferred_cell: Vector2i = Vector2i(-1, -1),
+	allow_rotate_90: bool = true,
+	ignore_obj: Node3D = null
+) -> Dictionary:
+	_last_recommended_rot_steps = 0
+	var direct_cell := _search_best_cell_for_footprint(footprint, preferred_cell, ignore_obj)
+	if direct_cell.x >= 0:
+		return {
+			"ok": true,
+			"cell": direct_cell,
+			"footprint": footprint,
+			"rot_steps": 0,
+			"rotated": false,
+		}
+	if allow_rotate_90 and footprint.x != footprint.y:
+		var rot_fp := Vector2i(footprint.y, footprint.x)
+		var rot_cell := _search_best_cell_for_footprint(rot_fp, preferred_cell, ignore_obj)
+		if rot_cell.x >= 0:
+			_last_recommended_rot_steps = 1
+			return {
+				"ok": true,
+				"cell": rot_cell,
+				"footprint": rot_fp,
+				"rot_steps": 1,
+				"rotated": true,
+			}
+	return {
+		"ok": false,
+		"cell": Vector2i(-1, -1),
+		"footprint": footprint,
+		"rot_steps": 0,
+		"rotated": false,
+	}
+
+
+func get_last_recommended_rot_steps() -> int:
+	return _last_recommended_rot_steps
+
+
+func _search_best_cell_for_footprint(
+	footprint: Vector2i,
+	preferred_cell: Vector2i,
+	ignore_obj: Node3D
+) -> Vector2i:
+	if footprint.x < 1 or footprint.y < 1 or footprint.x > grid_cols or footprint.y > grid_rows:
 		return Vector2i(-1, -1)
-	var max_col := grid_cols - fp.x
-	var max_row := grid_rows - fp.y
-	var clamped := Vector2i(clampi(preferred.x, 0, max_col), clampi(preferred.y, 0, max_row))
-	if can_place(clamped, fp):
+	var max_col := grid_cols - footprint.x
+	var max_row := grid_rows - footprint.y
+	var anchor := preferred_cell
+	if anchor.x < 0 or anchor.y < 0:
+		anchor = Vector2i(max_col / 2, max_row / 2)
+	var clamped := Vector2i(clampi(anchor.x, 0, max_col), clampi(anchor.y, 0, max_row))
+	if can_place(clamped, footprint, ignore_obj):
 		return clamped
 	var best_cell := Vector2i(-1, -1)
 	var best_dist_sq := INF
-	for c in range(max_col + 1):
-		for r in range(max_row + 1):
+	var best_manhattan := 2147483647
+	for r in range(max_row + 1):
+		for c in range(max_col + 1):
 			var cand := Vector2i(c, r)
-			if can_place(cand, fp):
-				var d := Vector2(cand - clamped).length_squared()
-				if d < best_dist_sq:
-					best_dist_sq = d
-					best_cell = cand
+			if not can_place(cand, footprint, ignore_obj):
+				continue
+			var dx := c - clamped.x
+			var dy := r - clamped.y
+			var dist_sq := float(dx * dx + dy * dy)
+			var manhattan := absi(dx) + absi(dy)
+			if dist_sq < best_dist_sq or (is_equal_approx(dist_sq, best_dist_sq) and manhattan < best_manhattan):
+				best_dist_sq = dist_sq
+				best_manhattan = manhattan
+				best_cell = cand
 	return best_cell
+
+
+func find_nearest_free_cell(preferred: Vector2i, fp: Vector2i) -> Vector2i:
+	return find_best_open_cell(fp, preferred)
+
+
+func _find_nearest_free_cell(preferred: Vector2i, fp: Vector2i) -> Vector2i:
+	return find_best_open_cell(fp, preferred)
 
 
 # ── Snap-Grid Placement API ──
@@ -584,6 +741,42 @@ func can_place(cell: Vector2i, footprint: Vector2i, ignore_obj: Node3D = null) -
 	return true
 
 
+func resolve_object_footprint(obj: Node3D, fallback: Vector2i = Vector2i.ONE) -> Vector2i:
+	if is_instance_valid(obj):
+		for method_name in ["get_table_footprint_cells", "get_table_footprint"]:
+			if obj.has_method(method_name):
+				var res: Variant = obj.call(method_name)
+				if res is Vector2i and (res as Vector2i).x >= 1 and (res as Vector2i).y >= 1:
+					return res as Vector2i
+	return Vector2i(maxi(1, fallback.x), maxi(1, fallback.y))
+
+
+func can_object_rotate(obj: Node3D) -> bool:
+	if is_instance_valid(obj) and obj.has_method("can_rotate_on_table"):
+		return bool(obj.call("can_rotate_on_table"))
+	return true
+
+
+func place_prop_auto(
+	obj: Node3D,
+	preferred_cell: Vector2i = Vector2i(-1, -1),
+	item_data: Dictionary = {}
+) -> Dictionary:
+	if not is_instance_valid(obj):
+		return {"ok": false, "cell": Vector2i(-1, -1), "footprint": Vector2i.ZERO, "rot_steps": 0, "rotated": false}
+	var base_fp := resolve_object_footprint(obj)
+	var allow_rot := can_object_rotate(obj)
+	var fit := find_best_open_cell_with_rotation(base_fp, preferred_cell, allow_rot, obj)
+	if not bool(fit.get("ok", false)):
+		return fit
+	var cell: Vector2i = fit["cell"]
+	var eff_fp: Vector2i = fit["footprint"]
+	var rot_steps: int = int(fit.get("rot_steps", 0))
+	var ok := place_item_with_angle(obj, item_data, cell, eff_fp, float(rot_steps) * 90.0, base_fp)
+	fit["ok"] = ok
+	return fit
+
+
 func place_object(obj: Node3D, cell: Vector2i, footprint: Vector2i, rot_steps: int = 0) -> bool:
 	var norm_steps := posmod(rot_steps, 4)
 	return place_object_with_angle(obj, cell, footprint, float(norm_steps) * 90.0)
@@ -618,8 +811,11 @@ func place_item_with_angle(
 	var norm_deg := fposmod(angle_deg, 360.0)
 	if is_equal_approx(norm_deg, 360.0):
 		norm_deg = 0.0
-	obj.position = cell_to_local_center(cell, footprint)
+	var target_pos := cell_to_local_center(cell, footprint)
+	obj.position = target_pos
 	obj.rotation = Vector3(0.0, -deg_to_rad(norm_deg), 0.0)
+	if obj.has_method("set_table_placed_state"):
+		obj.call("set_table_placed_state", true)
 
 	var stored_item := item_data.duplicate(true)
 	if not stored_item.is_empty():
@@ -635,8 +831,46 @@ func place_item_with_angle(
 		"rotation_deg": norm_deg,
 		"item_data": stored_item,
 	}
+	_play_placement_settle_bounce(obj, target_pos)
 	object_placed.emit(obj, cell, footprint)
 	return true
+
+
+func _kill_all_settle_tweens() -> void:
+	for obj_id_var in _settle_tweens.keys():
+		var tw: Variant = _settle_tweens[obj_id_var]
+		if tw is Tween and (tw as Tween).is_valid():
+			(tw as Tween).kill()
+	_settle_tweens.clear()
+
+
+func _kill_settle_tween(obj: Node3D) -> void:
+	if not is_instance_valid(obj):
+		return
+	var obj_id: int = obj.get_instance_id()
+	if _settle_tweens.has(obj_id):
+		var tw: Variant = _settle_tweens[obj_id]
+		if tw is Tween and (tw as Tween).is_valid():
+			(tw as Tween).kill()
+		_settle_tweens.erase(obj_id)
+
+
+func _play_placement_settle_bounce(obj: Node3D, target_pos: Vector3) -> void:
+	_kill_settle_tween(obj)
+	if Engine.is_editor_hint() or not is_inside_tree() or not is_instance_valid(obj) or obj.is_queued_for_deletion():
+		return
+	var obj_id: int = obj.get_instance_id()
+	obj.position = target_pos + Vector3(0.0, 0.018, 0.0)
+	var tw := create_tween()
+	tw.bind_node(obj)
+	tw.set_trans(Tween.TRANS_BACK)
+	tw.set_ease(Tween.EASE_OUT)
+	tw.tween_property(obj, "position", target_pos, 0.11)
+	tw.finished.connect(func() -> void:
+		if is_instance_valid(self) and _settle_tweens.get(obj_id, null) == tw:
+			_settle_tweens.erase(obj_id)
+	)
+	_settle_tweens[obj_id] = tw
 
 
 func get_object_item_data(obj: Node3D) -> Dictionary:
@@ -661,10 +895,10 @@ func get_object_record(obj: Node3D) -> Dictionary:
 
 
 func get_placed_objects() -> Array[Node3D]:
+	_prune_stale_records()
 	var out: Array[Node3D] = []
 	for obj in _object_records.keys():
-		if is_instance_valid(obj) and obj is Node3D:
-			out.append(obj as Node3D)
+		out.append(obj as Node3D)
 	return out
 
 
@@ -677,6 +911,7 @@ func get_object_rotation_deg(obj: Node3D) -> float:
 func remove_object(obj: Node3D, free_node: bool = false) -> bool:
 	if obj == null or not _object_records.has(obj):
 		return false
+	_kill_settle_tween(obj)
 	_clear_object_occupancy(obj)
 	_object_records.erase(obj)
 	if is_instance_valid(obj):
@@ -684,53 +919,108 @@ func remove_object(obj: Node3D, free_node: bool = false) -> bool:
 			_placed_items.remove_child(obj)
 		if free_node:
 			obj.queue_free()
+		elif obj.has_method("set_table_placed_state"):
+			obj.call("set_table_placed_state", false)
 		object_removed.emit(obj)
 	return true
 
 
 func get_object_at_cell(cell: Vector2i) -> Node3D:
+	if cell.x < 0 or cell.y < 0 or cell.x >= grid_cols or cell.y >= grid_rows:
+		return null
 	if not _occupied_cells.has(cell):
 		return null
 	var occ: Variant = _occupied_cells[cell]
-	if is_instance_valid(occ) and occ is Node3D:
+	if is_instance_valid(occ) and occ is Node3D and _object_records.has(occ):
 		return occ as Node3D
 	_occupied_cells.erase(cell)
 	return null
 
 
-func get_placed_count() -> int:
-	var count := 0
-	var stale: Array = []
+func get_nearest_placed_object(world_pos: Vector3, max_dist: float = 1.25) -> Node3D:
+	_prune_stale_records()
+	var best_obj: Node3D = null
+	var best_dist_sq := INF if max_dist <= 0.0 else (max_dist * max_dist)
 	for obj in _object_records.keys():
-		if is_instance_valid(obj):
-			count += 1
-		else:
-			stale.append(obj)
-	for s in stale:
-		_object_records.erase(s)
-	return count
+		var node := obj as Node3D
+		var obj_pos := node.global_position if node.is_inside_tree() else to_global(node.position)
+		var d_sq := world_pos.distance_squared_to(obj_pos)
+		if d_sq <= best_dist_sq:
+			best_dist_sq = d_sq
+			best_obj = node
+	return best_obj
 
 
-func update_preview(cell: Vector2i, footprint: Vector2i, valid: bool, angle_deg: float = 0.0) -> void:
+func get_placed_count() -> int:
+	_prune_stale_records()
+	return _object_records.size()
+
+
+func update_preview(
+	cell: Vector2i,
+	footprint: Vector2i,
+	valid: bool,
+	angle_deg: float = 0.0,
+	snapped: bool = false,
+	auto_rotated: bool = false
+) -> void:
 	if not is_instance_valid(_preview_root) or not is_instance_valid(_preview_mesh) or _preview_mat == null:
 		return
+	var was_hidden := not _preview_root.visible
 	var pad_w := maxf(0.02, float(footprint.x) * grid_step - 0.008)
 	var pad_d := maxf(0.02, float(footprint.y) * grid_step - 0.008)
 	var pbox := _preview_mesh.mesh as BoxMesh
 	if pbox != null:
-		pbox.size = Vector3(pad_w, 0.004, pad_d)
+		pbox.size = Vector3(pad_w, 0.005, pad_d)
+	if is_instance_valid(_preview_border):
+		if _preview_border.mesh == null or not is_equal_approx(_preview_border_w, pad_w) or not is_equal_approx(_preview_border_d, pad_d):
+			_preview_border.mesh = _build_preview_border_mesh(pad_w, pad_d)
+			_preview_border_w = pad_w
+			_preview_border_d = pad_d
 
 	var norm_deg := fposmod(angle_deg, 360.0)
 	if is_equal_approx(norm_deg, 360.0):
 		norm_deg = 0.0
+	var angle_changed := not is_equal_approx(_preview_angle_deg, norm_deg)
 	_preview_angle_deg = norm_deg
 
 	var center := cell_to_local_center(cell, footprint)
 	_preview_root.position = Vector3(center.x, table_height, center.z)
-	_preview_mat.albedo_color = Color(0.18, 0.92, 0.42, 0.48) if valid else Color(0.95, 0.22, 0.22, 0.52)
+	if not valid:
+		_preview_mat.albedo_color = Color(0.96, 0.22, 0.22, 0.56)
+		if _preview_border_mat != null:
+			_preview_border_mat.albedo_color = Color(1.0, 0.48, 0.48, 0.98)
+	elif auto_rotated:
+		_preview_mat.albedo_color = Color(0.96, 0.72, 0.18, 0.54)
+		if _preview_border_mat != null:
+			_preview_border_mat.albedo_color = Color(1.0, 0.88, 0.42, 0.98)
+	elif snapped:
+		_preview_mat.albedo_color = Color(0.18, 0.84, 0.88, 0.52)
+		if _preview_border_mat != null:
+			_preview_border_mat.albedo_color = Color(0.55, 0.98, 1.0, 0.98)
+	else:
+		_preview_mat.albedo_color = Color(0.16, 0.94, 0.46, 0.52)
+		if _preview_border_mat != null:
+			_preview_border_mat.albedo_color = Color(0.45, 1.0, 0.66, 0.98)
 
 	if is_instance_valid(_preview_dir_pivot):
-		_preview_dir_pivot.rotation = Vector3(0.0, -deg_to_rad(norm_deg), 0.0)
+		if was_hidden or Engine.is_editor_hint() or not is_inside_tree():
+			if _preview_rot_tween != null and _preview_rot_tween.is_valid():
+				_preview_rot_tween.kill()
+				_preview_rot_tween = null
+			_preview_display_angle_deg = norm_deg
+			_preview_dir_pivot.rotation = Vector3(0.0, -deg_to_rad(norm_deg), 0.0)
+		elif angle_changed:
+			if _preview_rot_tween != null and _preview_rot_tween.is_valid():
+				_preview_rot_tween.kill()
+			var start_rad := deg_to_rad(_preview_display_angle_deg)
+			var target_rad := deg_to_rad(norm_deg)
+			var delta_rad := wrapf(target_rad - start_rad, -PI, PI)
+			var end_deg := _preview_display_angle_deg + rad_to_deg(delta_rad)
+			_preview_rot_tween = create_tween()
+			_preview_rot_tween.set_trans(Tween.TRANS_CUBIC)
+			_preview_rot_tween.set_ease(Tween.EASE_OUT)
+			_preview_rot_tween.tween_method(_apply_preview_display_angle, _preview_display_angle_deg, end_deg, 0.14)
 		var min_span := minf(pad_w, pad_d)
 		var stem_len := clampf(min_span * 0.46, 0.03, 0.14)
 		var stem_w := clampf(min_span * 0.12, 0.010, 0.024)
@@ -741,9 +1031,15 @@ func update_preview(cell: Vector2i, footprint: Vector2i, valid: bool, angle_deg:
 			(_preview_dir_head.mesh as BoxMesh).size = Vector3(clampf(min_span * 0.34, 0.026, 0.068), 0.005, clampf(stem_w * 1.15, 0.012, 0.026))
 			_preview_dir_head.position = Vector3(0.0, 0.001, -stem_len)
 	if _preview_dir_mat != null:
-		_preview_dir_mat.albedo_color = Color(0.98, 0.96, 0.72, 0.94) if valid else Color(1.0, 0.72, 0.72, 0.90)
+		_preview_dir_mat.albedo_color = Color(1.0, 0.97, 0.72, 0.96) if valid else Color(1.0, 0.72, 0.72, 0.92)
 
 	_preview_root.visible = true
+
+
+func _apply_preview_display_angle(angle_deg: float) -> void:
+	_preview_display_angle_deg = fposmod(angle_deg, 360.0)
+	if is_instance_valid(_preview_dir_pivot):
+		_preview_dir_pivot.rotation = Vector3(0.0, -deg_to_rad(_preview_display_angle_deg), 0.0)
 
 
 func get_preview_rotation_deg() -> float:
@@ -755,6 +1051,9 @@ func get_preview_direction_node() -> Node3D:
 
 
 func hide_preview() -> void:
+	if _preview_rot_tween != null and _preview_rot_tween.is_valid():
+		_preview_rot_tween.kill()
+		_preview_rot_tween = null
 	if is_instance_valid(_preview_root):
 		_preview_root.visible = false
 

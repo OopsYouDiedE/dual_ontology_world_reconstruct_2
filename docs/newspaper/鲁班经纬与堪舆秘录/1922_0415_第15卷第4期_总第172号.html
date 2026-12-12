@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲁班经纬与堪舆秘录（第十五卷 第四期 · 总第一百七十二号）— 承宪十一年四月十五日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 220mm 296mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #c7bba4;
+  color: #1E1A16;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #8a7c66; }
+}
+
+/* === 220mm × 296mm 藏书级朱墨套印大开本 === */
+.sheet {
+  width: 220mm; height: 296mm;
+  margin: 0 auto;
+  padding: 5.2mm 5.6mm 5.2mm;
+  background: #EFE7D6;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* 四周双边朱砂红木刻框 */
+.folio-frame {
+  width: 100%; height: 285.6mm;
+  border: 2.1pt solid #9E3B2E;
+  padding: 1.9pt;
+  position: relative;
+}
+.folio-inner {
+  width: 100%; height: 100%;
+  border: 0.8pt solid #9E3B2E;
+  padding: 3mm 3.6mm 2.8mm;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 朱墨色彩与古籍装饰构件（零 SVG、零渐变、零圆角） */
+.red { color: #9E3B2E; }
+.ink { color: #1E1A16; }
+.muted { color: #54483c; }
+
+.seal-outline {
+  display: inline-block;
+  border: 1.4pt solid #9E3B2E;
+  color: #9E3B2E;
+  padding: 1pt 3.5pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-align: center;
+  background: #EFE7D6;
+}
+.seal-solid {
+  display: inline-block;
+  border: 1.4pt solid #9E3B2E;
+  background: #9E3B2E;
+  color: #EFE7D6;
+  padding: 1.2pt 3.8pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+.seal-sq {
+  display: inline-block;
+  width: 15.5mm;
+  border: 1.5pt solid #9E3B2E;
+  padding: 1.2pt;
+  text-align: center;
+  vertical-align: middle;
+}
+.seal-sq-in {
+  border: 0.6pt solid #9E3B2E;
+  padding: 1.4mm 1mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: #9E3B2E;
+}
+.seal-sq-in.solid {
+  background: #9E3B2E;
+  color: #EFE7D6;
+}
+
+/* 鱼尾形朱墨界栏 */
+.yuwei-rule {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4mm 0 1.8mm;
+}
+.yuwei-rule td { vertical-align: middle; padding: 0; }
+.yuwei-line { border-top: 1.6pt double #9E3B2E; width: 42%; }
+.yuwei-center {
+  width: 16%;
+  text-align: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  color: #9E3B2E;
+  letter-spacing: 0.18em;
+  border-left: 1.2pt solid #9E3B2E;
+  border-right: 1.2pt solid #9E3B2E;
+  background: #E8DEC8;
+  padding: 0.6pt 2pt;
+}
+
+.double-ink { border: 0; border-top: 1.6pt double #1E1A16; margin: 1.6mm 0; }
+.double-red { border: 0; border-top: 1.6pt double #9E3B2E; margin: 1.5mm 0; }
+.thin-rule { border: 0; border-top: 0.6pt solid #6c5e4e; margin: 1.3mm 0; }
+.dotted-rule { border: 0; border-top: 0.65pt dotted #5e5042; margin: 1.3mm 0; }
+
+/* 报头与版口眉批 */
+.masthead-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.6mm; }
+.masthead-tbl td { vertical-align: middle; }
+.mast-title {
+  font-family: "Local-MaShanZheng", "Local-YujiSyuku", "Local-CactusClassicalSerif", serif;
+  font-size: 27.5pt;
+  line-height: 1.04;
+  letter-spacing: 0.12em;
+  color: #1E1A16;
+  text-align: center;
+  margin: 0;
+}
+.mast-sub {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.22em;
+  color: #9E3B2E;
+  text-align: center;
+  margin-top: 0.8mm;
+}
+.meta-strip {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.2pt solid #1E1A16;
+  border-bottom: 1.6pt double #9E3B2E;
+  margin-bottom: 1.8mm;
+  background: #EAE0CA;
+}
+.meta-strip td {
+  padding: 1.1mm 1.8mm;
+  font-size: 7.4pt;
+  font-family: "Local-NotoSerifSC", serif;
+  color: #1E1A16;
+}
+
+/* 内页 running header（眉批栏） */
+.folio-head {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #9E3B2E;
+  margin-bottom: 2mm;
+}
+.folio-head td {
+  padding: 0 0 1.2mm;
+  font-size: 7.8pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+}
+
+/* 眉批标签 */
+.meipi {
+  display: inline-block;
+  border-left: 2.2pt solid #9E3B2E;
+  padding-left: 3.5pt;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #9E3B2E;
+  margin-bottom: 1mm;
+}
+
+/* 标题与正文排版（正文严禁 b/strong） */
+h1.article-h1 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 14.5pt;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.06em;
+  color: #1E1A16;
+  margin: 0 0 1.2mm;
+}
+h2.article-h2 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 11.2pt;
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: 0.06em;
+  color: #9E3B2E;
+  border-bottom: 0.8pt solid #9E3B2E;
+  padding-bottom: 0.8mm;
+  margin: 0 0 1.4mm;
+}
+h3.article-h3 {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.4pt;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0.05em;
+  color: #1E1A16;
+  margin: 1.4mm 0 0.8mm;
+}
+.deck {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  line-height: 1.4;
+  color: #463a2e;
+  margin: 0 0 1.6mm;
+  padding: 1.2mm 2mm;
+  background: #E8DEC8;
+  border-left: 2pt solid #9E3B2E;
+}
+p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 8.3pt;
+  line-height: 1.47;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 1.05mm;
+  color: #1E1A16;
+}
+p.no-indent { text-indent: 0; }
+p.tight { font-size: 7.95pt; line-height: 1.41; margin-bottom: 0.85mm; }
+
+/* 栏格布局 */
+.grid-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid-tbl > tbody > tr > td { vertical-align: top; padding: 0 2.4mm; border-right: 0.65pt solid #8a7862; }
+.grid-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.grid-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+.grid-noborder { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid-noborder > tbody > tr > td { vertical-align: top; padding: 0 2.2mm; }
+.grid-noborder > tbody > tr > td:first-child { padding-left: 0; }
+.grid-noborder > tbody > tr > td:last-child { padding-right: 0; }
+
+/* 图版框 */
+.plate-box {
+  border: 1.3pt solid #1E1A16;
+  padding: 1.4pt;
+  background: #E6DBC2;
+  margin: 0 0 1.6mm;
+}
+.plate-box-red {
+  border: 1.3pt solid #9E3B2E;
+  padding: 1.4pt;
+  background: #E6DBC2;
+  margin: 0 0 1.6mm;
+}
+.plate-box img, .plate-box-red img {
+  width: 100%;
+  display: block;
+  border: 0.5pt solid #4a3f32;
+}
+.plate-cap {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  line-height: 1.35;
+  color: #2c241c;
+  padding: 1.4mm 2mm 0.8mm;
+  text-align: justify;
+  border-top: 0.6pt solid #8a7862;
+}
+
+/* 框注与朱墨表 */
+.callout-box {
+  border: 1.2pt solid #9E3B2E;
+  padding: 1.3pt;
+  background: #EAE0CA;
+  margin: 1.4mm 0 1.6mm;
+}
+.callout-in {
+  border: 0.55pt dashed #9E3B2E;
+  padding: 1.8mm 2.2mm;
+}
+.callout-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  color: #9E3B2E;
+  letter-spacing: 0.12em;
+  border-bottom: 0.75pt solid #9E3B2E;
+  padding-bottom: 0.8mm;
+  margin-bottom: 1.2mm;
+  text-align: center;
+}
+
+.ink-box {
+  border: 1.1pt solid #1E1A16;
+  padding: 1.2pt;
+  background: #EAE0CA;
+  margin: 0 0 1.6mm;
+}
+.ink-box-in {
+  border: 0.5pt solid #5c4e3e;
+  padding: 1.6mm 2mm;
+}
+
+table.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1mm 0 1.6mm;
+  font-size: 7.65pt;
+  line-height: 1.36;
+}
+table.data-tbl th {
+  background: #9E3B2E;
+  color: #EFE7D6;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 1.2mm 1.4mm;
+  border: 0.65pt solid #6e261d;
+  text-align: left;
+}
+table.data-tbl.ink-head th {
+  background: #1E1A16;
+  color: #EFE7D6;
+  border-color: #1E1A16;
+}
+table.data-tbl td {
+  padding: 0.9mm 1.3mm;
+  border: 0.55pt solid #7d6d59;
+  vertical-align: top;
+  background: #F3ECDC;
+}
+table.data-tbl tr:nth-child(even) td {
+  background: #EBE2CE;
+}
+.auspicious {
+  color: #9E3B2E;
+  font-weight: 700;
+  font-family: "Local-NotoSerifSC", serif;
+}
+.inauspicious {
+  color: #1E1A16;
+  font-weight: 700;
+  font-family: "Local-NotoSerifSC", serif;
+}
+
+/* 润金挂牌广告栏 */
+.ad-grid { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1.4mm; }
+.ad-grid td { width: 25%; vertical-align: top; padding: 0 1.1mm; }
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-card { border: 1.3pt solid #1E1A16; padding: 1.1pt; background: #EAE0CA; }
+.ad-card.red-ad { border-color: #9E3B2E; }
+.ad-in { border: 0.6pt solid #1E1A16; padding: 1.4mm 1.6mm; }
+.ad-card.red-ad .ad-in { border-color: #9E3B2E; }
+.ad-head {
+  background: #1E1A16; color: #EFE7D6;
+  text-align: center; font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.1pt; font-weight: 700; letter-spacing: 0.1em;
+  padding: 1mm 1.2mm; margin: -1.4mm -1.6mm 1.1mm;
+}
+.ad-card.red-ad .ad-head { background: #9E3B2E; }
+.ad-body {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.2pt; line-height: 1.38; color: #1E1A16; text-align: justify;
+}
+.ad-price {
+  margin-top: 1mm; padding-top: 0.8mm;
+  border-top: 0.5pt dotted #5c4e3e;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.1pt; color: #9E3B2E; font-weight: 700;
+}
+
+.colophon {
+  margin-top: 1.6mm;
+  padding-top: 1.1mm;
+  border-top: 1.4pt double #9E3B2E;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.1pt;
+  color: #463a2e;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一叶：封面总论与鲁班门光尺实考 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <!-- 报头区 -->
+      <table class="masthead-tbl">
+        <tr>
+          <td style="width:20mm; text-align:left;">
+            <div class="seal-sq"><div class="seal-sq-in solid">朱墨<br>套印</div></div>
+          </td>
+          <td>
+            <div class="mast-title">魯班經緯與堪輿秘錄</div>
+            <div class="mast-sub">营造法式考据 · 暗构机关实测 · 江湖切口辑录 · 罗经择吉典藏</div>
+          </td>
+          <td style="width:20mm; text-align:right;">
+            <div class="seal-sq"><div class="seal-sq-in">戊申<br>创刊</div></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-strip">
+        <tr>
+          <td style="text-align:left;">旧制末叶戊申岁（1908）创刊 · 承宪十一年四月十五日（公元1922年4月15日 · 壬戌年三月十九日）</td>
+          <td style="text-align:right;" class="red">第十五卷 第四期（总第一百七十二号）</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.5pt dotted #8a7862;">辑录范围：明清至近代营造典籍、行会碑刻、暗构测绘、秘社掌故与通书择吉</td>
+          <td style="text-align:right; border-top:0.5pt dotted #8a7862;">定价：每册官圆六角（全年六圆 · 精装藏书版七角）</td>
+        </tr>
+      </table>
+
+      <!-- 主文与图版分栏 -->
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:57%;">
+            <div class="meipi">卷首特考 · 营造度规</div>
+            <h1 class="article-h1">《鲁班经》门光尺八字吉凶与九星压白尺法实考</h1>
+            <div class="deck">明万历本《新刻京板工师雕斫正式鲁班经匠家镜》所载门光尺（曲尺一尺四寸四分）与洛书九星压白尺法，至今仍为江浙香山帮、京津木厂及闽粤匠师定门立柱之准绳。本刊据现存木刻本与各地实测木尺校勘源流。</div>
+
+            <p>明清以降，大木作与小木作营建厅堂门户，从非仅凭力学与出入便利定尺，而是并行“实用营造尺”与“吉凶择尺”两套度规。据明万历年间午荣汇编、章严汇集、周言校正之《鲁班经匠家镜》卷一明载：“按鲁般尺乃有曲尺一尺四寸四分，其尺间有八寸，一寸准曲尺一寸八分。”按明清营造尺每尺约合公制三十一点一至三十二厘米折算，一柄传统门光尺全长约合四十二点九至四十三厘米；晚清以降各地木厂手制木尺略有盈缩，实测多落于四十二点九至四十五点六厘米之间。</p>
+            <p>全尺均分为八大格，依序题为财、病、离、义、官、劫、害、本八字，每大字下再细分四小格，合计三十二小字。遇财、义、官、本四吉字则以朱砂涂红，遇病、离、劫、害四凶字则以松烟涂墨。匠师实测门框时，须恪守“量内不量外”之铁律，专量门洞净宽与净高而不计门框木料厚度；倘门户高阔逾越尺长，则依全尺循环续量。清季以来，江浙闽粤木匠常将丁兰尺（全长约三十九厘米，分丁、害、旺、苦、义、官、死、兴、失、财十格）与门光尺并刻于双面木尺：上排门光尺专用于阳宅门窗、厅堂与日用家具，下排丁兰尺专用于祖龛、神位牌坊与阴宅墓构，泾渭分明。</p>
+            <p>然单合门光尺八字尚不足以定大工，掌墨大匠必叠加“压白尺法”（又称曲尺九星法）。此法将普通营造曲尺之尺数与寸数分别配入洛书九星：一白、二黑、三碧、四绿、五黄、六白、七赤、八白、九紫，逢十复归“一白”。其中一白、六白、八白并称“三白”为大吉，九紫次吉，余皆为凶。大工以“尺寸皆白”为上选；若尺数偶落凶星（如四尺为四绿、五尺为五黄），则须以寸数取白字压制，谓之“以寸压尺”。业界推崇二尺八寸（二黑八白）、三尺六寸（三碧六白）、五尺六寸（五黄六白且落门光吉位）、七尺一寸（七赤一白）与八尺八寸（双八白）。考其实际，单扇门宽二尺八寸约合八十九厘米、双扇大门高七尺一寸约合二百二十七厘米，既暗合人体尺度，更是香山帮大木作掌墨师垄断画样审定权、收取画样喜钱之行内凭据。</p>
+          </td>
+          <td style="width:43%;">
+            <div class="plate-box-red">
+              <img src="assets/plate_np38_carpenter.jpg" alt="清末华北木作匠师拉锯解木实景" style="max-height:46mm; object-fit:cover;">
+              <div class="plate-cap">【图版一】光绪庚子（1900）前后华北木作匠师合作拉锯解木实景玻璃底片复刻。木料开锯严忌从树梢端反向下锯（行内称“倒木”），工地曲尺与墨斗须平置妥藏。</div>
+            </div>
+
+            <div class="callout-box">
+              <div class="callout-in">
+                <div class="callout-title">鲁班行会规矩 · 上梁与墨斗禁忌考</div>
+                <p class="tight">北方京津木瓦石作依托朝阳门外及东岳庙西廊鲁班殿议事立碑，按季公议工价；上海则自道光二十三年（1843）由水木雕石业建鲁班新殿，咸丰三年（1853）船厂木工另立红帮木业公所。凡拜师学艺须立契三年满师，严禁私接零活；同业尤忌“抢工”，前匠未结清工钱，他匠绝不接手半截活，违者由公所罚缴香资或罚演酬神戏一台。</p>
+                <p class="tight">全工最高礼仪为“上梁”。择吉日以红绸缠绕正梁中段，悬“姜太公在此百无禁忌”木牌，梁底压置五帝钱或开国铜元、五谷与万年青叶。掌墨师立架高诵《上梁文》，向下抛撒馒头糍粑、花生铜钱，称为“抛梁”。时辰内严禁重孝者、孕妇及与日辰生肖相冲者仰视正梁，切忌口出“断”“倒”“空”“破”等讳语。</p>
+                <p class="tight" style="margin-bottom:0;">木作行内视墨斗（牵线小钩称“班母”）为掌墨权威象征。工地严禁任何人跨越墨线或坐压墨斗；大工启作须行“开墨礼”，系红布敬香。行规素称“斧锯刨凿可借，墨斗私尺不借”；每日收工工具必归箱放平，忌工具箱倒扣，亦忌刨花未扫净即封门。</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 门光尺八字精表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <!-- 门光尺八字对照精表 + 镇物解厌简录 -->
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:63%;">
+            <table class="data-tbl">
+              <thead>
+                <tr>
+                  <th style="width:9%;">序号</th>
+                  <th style="width:12%;">大字</th>
+                  <th style="width:13%;">朱墨吉凶</th>
+                  <th style="width:27%;">四小字细分</th>
+                  <th style="width:39%;">《鲁班经》诀义与适用部位</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>一</td><td class="auspicious">财</td><td class="auspicious">吉（涂朱）</td><td>财德、宝库、六合、迎福</td><td>主聚财纳福；大门、商铺店门、账房门与财柜首选。</td></tr>
+                <tr><td>二</td><td class="inauspicious">病</td><td class="inauspicious">凶（涂墨）</td><td>退财、公事、牢执、孤寡</td><td>主疾厄、官非与破财；外门中门严避，尤忌相冲。</td></tr>
+                <tr><td>三</td><td class="inauspicious">离</td><td class="inauspicious">凶（涂墨）</td><td>长库、劫财、官鬼、失脱</td><td>主六亲离散、失物耗财；居家门户与库房箱柜忌用。</td></tr>
+                <tr><td>四</td><td class="auspicious">义</td><td class="auspicious">吉（涂朱）</td><td>添丁、益利、贵子、大吉</td><td>主人丁兴旺、家宅和顺；民宅正门、卧门、祠堂宜用。</td></tr>
+                <tr><td>五</td><td class="auspicious">官</td><td class="auspicious">吉（涂朱）</td><td>顺科、横财、进益、富贵</td><td>主科名仕进；官署书房宜用，平民旧俗多避官取财义。</td></tr>
+                <tr><td>六</td><td class="inauspicious">劫</td><td class="inauspicious">凶（涂墨）</td><td>死别、退口、离乡、财失</td><td>主盗劫丧服；典当行、银库及宅院外门大忌。</td></tr>
+                <tr><td>七</td><td class="inauspicious">害</td><td class="inauspicious">凶（涂墨）</td><td>灾至、死绝、病临、口舌</td><td>主口舌灾病；全宅门窗、厅堂与日用家具皆不可犯。</td></tr>
+                <tr><td>八</td><td class="auspicious">本</td><td class="auspicious">吉（涂朱）</td><td>财至、登科、进宝、兴旺</td><td>主基业长青；主卧门、商号内门常取，俗称“财头本尾”。</td></tr>
+              </tbody>
+            </table>
+          </td>
+          <td style="width:37%;">
+            <div class="meipi">附考 · 镇物与解厌博弈</div>
+            <h3 class="article-h3" style="margin-top:0;">瓦镇、暗手与行业解厌实录</h3>
+            <p class="tight">《鲁班经》卷四附《秘诀仙机》与《灵驱解法洞明真言秘书》，《清稗类钞》《中华全国风俗志》亦多录木瓦匠厌胜掌故。考其社会实态，实为手工业者防范豪绅克扣工钱、苛刻酒饭之隐性威慑。屋脊“瓦将军”与巷口“泰山石敢当”属公开镇物；而梁间藏寸许木船（船头朝内聚财、朝外败财）、门枋砌破碗断筷、柱础倒打木楔（“倒栽葱”致木裂夜响）及门槛倒钉铁钉，则属隐蔽暗手。</p>
+            <p class="tight" style="margin-bottom:0;">主家倘觉新宅异响频生，多延他帮掌墨师“查镇”拆验梁榫，或诉诸鲁班公所调解、补足欠薪请原匠亲手取物洒净。近世古建测绘亦证，所谓夜间梁间怪声，往往系匠师在榫卯夹壁预留微小风隙或未干透松楔，遇昼夜温差穿堂风所致，力学与民俗心理交织可见一斑。</p>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二叶：传统暗构、夹壁与防盗机关建筑实测录 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第二叶 · 营造暗构实测专论</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 第十五卷第四期</td>
+          <td style="text-align:right;">承宪十一年四月十五日</td>
+        </tr>
+      </table>
+
+      <div class="meipi">专题实测 · 票号商宅与防御营造</div>
+      <h1 class="article-h1">晋商票号与江南大宅暗门、夹壁道、假井通气窖与多簧片机关锁实测录</h1>
+      <div class="deck">咸同兵燹以还，迄于近岁军兴匪炽，坐拥现银票据之晋商票号、典当行、徽商与川渝盐商，营建宅邸莫不重青砖厚墙、空斗夹壁、大木天地轴与多簧片铜铁锁具。其构法毫无虚妄奇巧，悉依实测力学与隐蔽营造而成。</div>
+
+      <!-- 上半部：左文 + 右侧竖幅图版（plate_np38_courtyard_screen.jpg 1228×1709） -->
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:61%;">
+            <h2 class="article-h2">一、山西平遥票号地下金库与晋商城堡大院</h2>
+            <p>山西平遥协同庆票号创设于咸丰六年（1856），歇业于民国二年（1913），前后五进院落规制森严。第五进院落地下深筑平遥现存规模最巨之青砖拱顶地下金库，由十孔砖窑环环相扣，内设暗格与窄陡砖梯，外围夹填三合土、生石灰、炭渣与铁砂，既防地下湿气侵蚀银鞘，复防穿窬从邻院掘地道窃取。金库顶部特辟垂直砖砌通气采光井直达庭院，地表常以假水井、假花坛或石桌底座伪装，号内俗称“金井”；昔日押运现银入库，皆以辘轳竹篮自井口垂直吊运，遇变则立闭井盖封锁，固若金汤。</p>
+            <p>祁县乔家大院（在中堂）始建于乾隆间，至近年（1920前后）方成全貌，俯视呈“囍”字形，三面临街，外筑高逾十米之全封闭青砖围墙，墙顶设女墙垛口与六座更楼眺阁，各院屋脊更铺设砖砌走道彼此贯通，专供夜间护院更夫巡逻警戒。灵石王家大院依山筑双层砖窑与暗门退路，阳城皇城相府则遗存明末清初城墙内五层藏兵洞及联通内外城暗道，皆为北方防御建筑实证。</p>
+
+            <h2 class="article-h2" style="margin-top:1.8mm;">二、江南徽派商宅、典当四重规制与川渝盐商窖室</h2>
+            <p>江南巨宅以杭州胡雪岩故居（同治十一年至光绪元年建）为典范：外筑高耸马头墙封火防盗，芝园假山溶洞内辟曲折回环、可通后巷之隐蔽通道，主楼与轿厅护墙板后亦暗藏夹墙秘格。皖南西递、宏村徽派民居外墙高厚，仅于高处开极小采光窗以防攀越；门框多以整块花岗岩或青石砌就，内置双层厚木门与连环暗木闩，门闩插孔深藏砖壁，门外绝难拨动，木楼板与神龛夹层常嵌藏银小窖。</p>
+            <p>据《清稗类钞》及平津、汉口商号实录，传统大典当行例行“四重防盗规制”：一曰临街高墙厚砖、全无低窗；二曰营业厅设高逾一点八米硬木高柜并配铁栅，严防劫匪跃入；三曰柜后“号房”采双层砖砌夹壁以防火防凿，贵重金银首饰另藏账房夹墙或铁皮包木暗柜；四曰屋顶或院角必建更楼，夜置更夫持械鸣锣巡守。</p>
+            <p>西南川渝地区则以大邑刘氏庄园与自贡盐商宅邸最称严密。大邑老公馆重墙夹巷、厚门铁锁，主宅内室暗藏通往夹壁与后院之隐蔽木门，外加瞭望碉楼与射击孔；自贡盐号总账房与荣县、富顺盐商大院沿山坡筑高台石基，地下借天然岩层或青砖砌恒温银窖，账房木隔断内暗嵌活板暗格，专司贮藏盐引、井契与大宗现银。</p>
+          </td>
+          <td style="width:39%;">
+            <div class="plate-box-red">
+              <img src="assets/plate_np38_courtyard_screen.jpg" alt="清末京师高墙大宅砖墙与门户实景" style="max-height:92mm; object-fit:cover; object-position:center top;">
+              <div class="plate-cap">【图版二】光绪庚子（1900）京师传统高墙大宅外垣与门户玻璃底片实影。北方巨宅与商号外墙厚实封闭、少开低窗，内以影壁、重门与夹墙构成层层缓冲防线。</div>
+            </div>
+
+            <div class="ink-box" style="margin-bottom:0;">
+              <div class="ink-box-in">
+                <div class="meipi" style="margin-bottom:0.8mm;">金石锁具考 · 广锁与文字锁</div>
+                <p class="tight" style="margin-bottom:0;">清末民初银箱与暗门铁锁，以多簧片广锁、花旗锁与文字组合锁最精。其匙孔常隐匿于锁体雕花或底板暗片之后，须依序拨动暗钮、滑开遮片（匙孔分一字、工字、吉字、尚字、寿字、喜字诸式），或旋动多轮文字转盘对齐暗语诗句，方得启簧，非熟知机关顺序者虽持原匙亦难开启。</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 传统暗构分类实测表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <!-- 暗构分类表 -->
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:17%;">暗构类别</th>
+            <th style="width:31%;">核心结构与力学原理</th>
+            <th style="width:29%;">典型伪装与开启机关</th>
+            <th style="width:23%;">主要用途与常见场所</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">转轴书架 / 博古架暗门</td>
+            <td>采用大木作传统“天地轴”（上下木枢嵌入石臼或硬木枢窝）承重，门扇外侧满装固定格栅书架或博古架，接缝以企口木线或挂轴遮掩。</td>
+            <td>推压特定搁板、旋转架角木雕花饰，或拉动隐蔽木销解除背后暗卡榫，绕轴旋转九十度即可通入密室。</td>
+            <td>书房藏契密室、大宅主卧应急逃生道、票号掌柜账房内室。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">空心砖夹墙与夹壁道</td>
+            <td>于承重厚砖墙或两进院落隔墙间砌筑双层砖壁，中留零点五至一点二米空腔（“复壁”），顶以砖拱或硬木楼板封盖；小型藏银用空斗墙留空。</td>
+            <td>外敷灰泥、木护墙板或以大衣柜、条案遮挡；部分夹墙仅留齐腰暗口，须移活砖或撬起地板下木盖进入。</td>
+            <td>藏匿白银地契细软，或兵匪破门时供家眷短时隐匿、转移邻院。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">神龛、佛堂与冷灶暗道</td>
+            <td>利用宗祠神龛、佛堂供台后背木板或厨房“冷灶”（废灶、双灶膛）深腹作掩体，后接砖砌窄阶直通夹墙或地窖。</td>
+            <td>抽起神龛底板活榫、移开供桌后屏风，或揭开冷灶铁锅与灶膛活动青砖板，即可下入暗室。</td>
+            <td>乡村庄园、宗族祠堂、镖局后院应急避险密道。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">地下银库与假井通气窖</td>
+            <td>地下三至六米深处砌青砖拱顶窑洞或套间库房，外围夹填三合土、生石灰、炭渣与铁砂防潮防掘；顶部设垂直砖井通地面。</td>
+            <td>地面井口伪装为假水井、假花坛、石桌底座或排水暗沟；既供通气采光，复可用辘轳竹篮垂直吊运银箱（“金井”）。</td>
+            <td>晋商票号地下银库、川渝盐商总号银窖、大典当行贵重细软库。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">暗闩、翻板与多簧机关锁</td>
+            <td>木作设隐藏暗插销、连环暗卡榫及二楼活动翻板（抽闩可直落一层或阻断楼梯）；锁具用多簧片广锁、花旗锁与文字组合锁。</td>
+            <td>锁匙孔藏于雕花暗片之后，须按顺序拨钮滑片或旋动多轮文字转盘对齐诗句方可开启；木闩深藏墙孔，门外无法拨动。</td>
+            <td>银箱、库房包铁厚木门、徽派暗闩、典当行当物架与账柜。</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三叶：秘密结社、茶碗阵与江湖切口辑录 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第三叶 · 秘密结社与江湖隐语田野辑录</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 第十五卷第四期</td>
+          <td style="text-align:right;">承宪十一年四月十五日</td>
+        </tr>
+      </table>
+
+      <div class="meipi">民俗史料 · 帮会切口与公口仪节</div>
+      <h1 class="article-h1">洪门《海底》茶碗阵与青帮、袍哥、匠帮江湖“春点”切口田野辑录</h1>
+      <div class="deck">参酌陶成章《教会源流考》、平山周《中国秘密社会史》、徐珂《清稗类钞·会党类》及津京市井江湖田野访录，系统条析晚清至民初三大帮会手势茶阵、家礼字辈、公口排班与江湖百业隐语。</div>
+
+      <!-- 三栏概述三大帮会与江湖春点 -->
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:34%;">
+            <h2 class="article-h2">洪门《海底》与三指手势</h2>
+            <p class="tight">天地会（三合会、洪门）盛行闽粤桂湘及南洋华埠，其内部秘抄统称《海底》（又名《金不换》），备载五祖、木杨城传说、三十六誓、山堂职司与问答切口诗。日常相认尤重“天地人”三指手势：双手屈拇食二指、伸余三指按胸为“天”；伸拇食中三指按胸为“地”；伸拇指与小指而屈余三指（俗称“龙头凤尾”）按胸为“人”，三法连演即明会籍。</p>
+            <p class="tight" style="margin-bottom:0;">递受茶碗时，右手拇指按碗缘、食指托碗底奉茶，左手屈拇食二指置右肘，同会者必以同法承接；遇危难求援则伸右手掌向外、左手屈二指贴掌按胸，或以拇指握于四指外置顶示警。茶楼酒肆更常借壶碗摆设几何“茶碗阵”，集试探、求援、访友、斗法于一体。</p>
+          </td>
+          <td style="width:33%;">
+            <h2 class="article-h2">青帮漕运家礼与字辈</h2>
+            <p class="tight">青帮（安清道友）源于清代大运河漕运水手行帮，咸同后漕运改海运，水手转入私盐与沪宁汉津码头。江湖素云“青帮一条线，洪门一大片”：洪门横向结拜称兄弟，青帮严守纵向师徒制，入帮称“进道”或“开香堂”，须经本命、引进、传道三师，秘笈称《通漕》，规矩统称“家礼”。</p>
+            <p class="tight" style="margin-bottom:0;">其前二十四代字辈依次为“清静道德，文成佛法，能仁智慧，本来自性，圆明行理，大通悟学”。近岁沪上及长江下游道友以“大、通、悟、学”四辈为盛。盘问帮籍不直问是否青帮，但问“在不在家？”答“在家”，复问“贵前人哪位？”“占哪一帮（如江淮泗、兴武六）？”称外人为“空子”，严禁由洪转青与欺师灭祖。</p>
+          </td>
+          <td style="width:33%;">
+            <h2 class="article-h2">袍哥公口与市井“春点”</h2>
+            <p class="tight">哥老会入川通称“袍哥”，以乡场街市分立“公口”或“码头”，按阶层分仁、义、礼、智、信五堂，又有不事劫掠之“清水袍哥”与涉足绿林之“浑水袍哥”。排班设龙头大爷（舵把子）、圣贤二爷（文书军师）、当家三爷（总揽实权）、红旗五爷（交涉执法）、巡风六爷（哨探）与十排么满。</p>
+            <p class="tight" style="margin-bottom:0;">川省茶馆即袍哥“吃讲茶”调解纠纷之所，外地袍哥过境须赴公口“拜码头”。至于京津沪市井百业，统称“风、马、燕、雀”四大门与“金、皮、彩、挂、平、团、调、柳”八小门（金为算命相面、皮为卖药、彩为戏法、挂为武术、平为评书、团为相声、调为假药、柳为曲艺），互称“老合”，所操隐语称“春”或“春点”。</p>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 茶碗阵与江湖切口精表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <!-- 茶碗阵与江湖切口对照表 -->
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:15%;">门类</th>
+            <th style="width:16%;">阵名 / 切口</th>
+            <th style="width:31%;">摆法、手势或使用语境</th>
+            <th style="width:38%;">真实含义与破阵 / 应对规矩</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">洪门茶碗阵</td>
+            <td class="inauspicious">单鞭阵</td>
+            <td>一茶壶与一茶碗并列置桌（《清稗类钞》载）。</td>
+            <td>求救信号：能相救者径直端起饮尽；无力相救者弃去原茶，另倾新茶饮之以示婉拒。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">洪门茶碗阵</td>
+            <td class="inauspicious">忠义阵</td>
+            <td>三只茶碗一字并列摆于桌面。</td>
+            <td>试探身份与忠义：受试者须取居中一碗饮之，洪门规矩“供献三物必取居中，谓之忠臣”。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">洪门茶碗阵</td>
+            <td class="inauspicious">梅花阵</td>
+            <td>五只茶碗呈五瓣梅花形环列（中一外四）。</td>
+            <td>象征洪门五祖同心联络求援：破阵者须按规移动中心或对应方位茶碗再饮，并吟五祖梅花诗。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">洪门茶碗阵</td>
+            <td class="inauspicious">木杨阵</td>
+            <td>茶壶与一茶碗置茶盘内，另一茶碗置盘外。</td>
+            <td>试探是否同会：破阵者将盘外茶碗移入盘中捧请，低吟“木杨城内是乾坤，莫把洪英当外人”。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">洪门茶碗阵</td>
+            <td class="inauspicious">四忠臣阵</td>
+            <td>一壶四碗依次排列，多见于危难求援场合。</td>
+            <td>依求援事由择碗而饮：允托家眷饮第一碗，允借银钱饮第二碗，允救性命饮第三碗，解难饮第四碗。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">帮会通用</td>
+            <td class="inauspicious">盘道 / 盘海底</td>
+            <td>初遇陌生人或过境拜码头时问答核查。</td>
+            <td>以特定切口诗、字辈、山堂或行话盘问对方来历、师承与真伪，辨明是否同道。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">帮会通用</td>
+            <td class="inauspicious">风紧 / 扯呼</td>
+            <td>遇官差、巡捕、暗探或仇家逼近时示警。</td>
+            <td>“风紧”指局势危急、有警探盯梢；“扯呼”指即刻撤离、分散脱身，不可恋栈。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">帮会通用</td>
+            <td class="inauspicious">线子 / 眼线</td>
+            <td>暗中放风、接头、探听或告密之人。</td>
+            <td>指内线与探子；若指巡捕房便衣暗探，旧江湖切口亦多称为“鹰爪”或“点子”。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">市井春点</td>
+            <td class="inauspicious">挂牌 / 亮春</td>
+            <td>江湖艺人立摊开场或帮会亮明归属。</td>
+            <td>“挂牌”指书场茶馆悬艺名营业或帮会亮信物；“亮春”指道出春点隐语表明内行身份。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">市井春点</td>
+            <td class="inauspicious">老合 / 空子</td>
+            <td>天桥、城隍庙江湖各门彼此称谓区分。</td>
+            <td>“老合”指同属江湖各门之内行人；“空子”指不谙行规春点之普通外行主顾。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">市井春点</td>
+            <td class="inauspicious">治杵儿 / 踩盘子</td>
+            <td>江湖艺人谋生收钱或事前勘察场地。</td>
+            <td>“治杵儿”指卖艺挣钱（杵儿即钱）；“踩盘子”指提前侦察地形、客流或目标虚实。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">镖行与匠帮</td>
+            <td class="inauspicious">合吾 / 压胜物</td>
+            <td>走镖夜行遇盘问呼号；木瓦匠暗记术语。</td>
+            <td>“合吾”取合我同道、和平过境之意；匠帮则以门光尺定吉凶，克薪纠纷中偶留瓦木厌胜暗记。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 底部掌故框：公口规矩与近代都市金门星相灵学见闻 -->
+      <div class="callout-box" style="margin-bottom:0;">
+        <div class="callout-in">
+          <div class="callout-title">江湖公口规矩掌故 · 兼记近岁沪京穗都市星相拆字与灵学风俗</div>
+          <table class="grid-noborder">
+            <tr>
+              <td style="width:50%; border-right:0.6pt dotted #8a7862;">
+                <p class="tight" style="margin-bottom:0;">江湖旧谚云：“宁给十吊钱，不把艺传；宁舍一锭金，不给一句春。”四川袍哥过境投贴，若在茶馆见茶碗盖倒扣或壶嘴直指己身，皆须按规矩回礼破局，不得贸然翻脸；青帮粮船过洪门地界遇阻，例须“卸尾而过”以示礼让。凡遇同道“吃讲茶”评理，理亏一方须承担满桌茶资，由管事三爷一言定谳。</p>
+              </td>
+              <td style="width:50%;">
+                <p class="tight" style="margin-bottom:0;">近岁西学东渐，而沪京穗星相堪舆之风未减。上海《申报》分类栏常年刊登江右堪舆、铁板神数挂牌广告，城隍庙九曲桥与四马路拆字摊林立；民国六七年间上海灵学会刊行《灵学丛志》倡扶乩与灵魂照相，北京悟善社继出《灵学要志》，一时引发学界论战。广州拆城筑路兴建骑楼商街，商铺仍家备《通胜》，街角犹嵌“泰山石敢当”，新旧并存可见一斑。</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四叶：罗经三盘、阳宅形峦与壬戌择吉 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第四叶 · 罗经三盘、形峦煞气与壬戌择吉录</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 第十五卷第四期</td>
+          <td style="text-align:right;">承宪十一年四月十五日</td>
+        </tr>
+      </table>
+
+      <!-- 上部：罗盘三盘考 + 正方形罗盘图版 -->
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:62%;">
+            <div class="meipi">堪舆正宗 · 罗经三盘与典籍源流</div>
+            <h1 class="article-h1" style="font-size:13.4pt;">罗盘三盘（地盘、人盘、天盘）与二十四山实考</h1>
+            <p class="tight">传统堪舆分为重山水形格之形势派（以明徐善继、徐善述八卷本《地理人子须知》为宗）与重方位星卦之理气派（以清乾隆磁州赵九峰《阳宅三要》“门主灶”配东四西四宅，及顾吾庐编次《八宅明镜》为通行读本）。清季以来上海广益、锦章等石印书局广刻诸书，使相宅之学遍及市镇。而实测定向之核心器物，厥为罗盘（罗经），海内尤以徽州休宁万安镇、江西赣州兴国及福建福州所制最称精良。</p>
+            <p class="tight">罗盘以中央盛磁针之“天池”为心，外环“二十四山”，将周天三百六十度均分为二十四方位（每山十五度），由甲乙丙丁庚辛壬癸八天干、十二地支与乾坤艮巽四维卦合组成盘；每山再分五格为“百二十分金”（每格三度），用以避开卦界“大空亡”与山界“小空亡”。因古人久察地磁子午与天文真子午存有磁偏角，清代三合盘遂并设三层二十四山，各司其职：</p>
+            <p class="tight">一曰“地盘正针”，以天池磁针南北所指为基准，居三盘核心，专用于格龙（测来龙脉气）与立向（定阳宅阴宅坐山朝向）。二曰“人盘中针”（相传宋赖布衣所创，又称赖公中针），较地盘正针逆时针偏转半山（七度半），专用于消砂（审视宅周山峰、高屋、塔楼等凸起物方位吉凶）。三曰“天盘缝针”（相传唐杨筠松所创，又称杨公缝针），较地盘正针顺时针偏转半山（七度半），专用于纳水（测量门前河道、来水与水口去向吉凶）。</p>
+          </td>
+          <td style="width:38%;">
+            <div class="plate-box-red" style="margin-bottom:0;">
+              <img src="assets/plate_np38_luopan.jpg" alt="民国传统三合堪舆罗盘实拍图版">
+              <div class="plate-cap">【图版三】民国初年传世三合罗经（堪舆罗盘）铜盘圈层实拍。中央为天池磁针，外依次布列先天八卦、地盘正针二十四山、百二十分金、人盘中针与天盘缝针诸层。</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule" style="margin:1.3mm 0 1.3mm;">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 阳宅五类形峦煞气与建筑逻辑 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <!-- 阳宅五类形峦煞气表 -->
+      <table class="data-tbl ink-head" style="margin-top:0.5mm;">
+        <thead>
+          <tr>
+            <th style="width:14%;">形峦名目</th>
+            <th style="width:23%;">空间形态特征</th>
+            <th style="width:19%;">传统化解构筑</th>
+            <th style="width:44%;">微气候与真实建筑学逻辑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">穿堂煞</td>
+            <td>大门、中门与后门后窗成直线贯通。</td>
+            <td>影壁（照壁）、木屏风、曲折游廊。</td>
+            <td>阻断室外强风直灌室内形成过堂寒风（微气候调节），同时遮蔽街巷窥视，构成内外缓冲空间。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">路冲（直箭）</td>
+            <td>笔直街巷或丁字路口尽头正对宅门。</td>
+            <td>泰山石敢当石碑、照壁、高门槛。</td>
+            <td>丁字路口夜间视线欠佳，车马轿舆易失控直撞宅墙，厚重石碑与照壁兼有视觉警示与物理防撞导流之效。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">反弓路 / 水</td>
+            <td>门前道路或河道呈弧形向外弯曲（宅居凸外侧）。</td>
+            <td>密林竹篱、筑矮墙、悬凸面八卦镜。</td>
+            <td>河道凹岸受水流冲刷易崩塌，道路弯道外侧车马易离心侧滑冲出，设矮墙竹篱可作实体安全防护。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">天斩煞</td>
+            <td>宅门或主窗正对两座高大建筑间狭窄幽深缝隙。</td>
+            <td>封移正对之窗、植高木、悬山海镇。</td>
+            <td>两楼狭缝产生“狭管效应”（风洞加速），冬季寒风啸叫直扑迎面窗扇，易致门窗损毁与居住者受寒。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">探头煞</td>
+            <td>宅前主屋或山体背后另探出半截屋脊、烟囱或山峰。</td>
+            <td>增高自家院墙、栽植常绿树冠遮蔽。</td>
+            <td>属天际线失衡与视觉心理压迫，增高围护或补植绿化即可消除邻屋俯视带来之隐私焦虑。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 壬戌岁（1922）季春择吉禁忌录 -->
+      <div class="callout-box" style="margin:1.8mm 0 2mm;">
+        <div class="callout-in" style="padding:2.2mm 2.4mm;">
+          <div class="callout-title">壬戌岁（1922）季春择吉禁忌录 · 谨依《钦定协纪辨方书》体例校定</div>
+          <table class="data-tbl" style="margin:0.8mm 0 1.6mm; font-size:7.6pt;">
+            <thead>
+              <tr>
+                <th style="width:25%;">流年太岁方位</th>
+                <th style="width:25%;">岁破正冲方位</th>
+                <th style="width:25%;">寅午戌局三煞方</th>
+                <th style="width:25%;">季春三月建辰月破</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="auspicious">西北“戌”方（忌动土）</td>
+                <td class="inauspicious">东南“辰”方（忌修造）</td>
+                <td class="auspicious">正北“亥、子、丑”三山</td>
+                <td class="inauspicious">凡“戌”日百事皆忌</td>
+              </tr>
+            </tbody>
+          </table>
+          <table class="grid-noborder">
+            <tr>
+              <td style="width:52%; border-right:0.6pt dotted #8a7862;">
+                <p style="margin-bottom:1mm;">本岁干支壬戌，属寅午戌火局：流年太岁临西北“戌”方，正冲岁破在东南“辰”方，劫、灾、岁三煞并聚北方“亥、子、丑”三山。凡阳宅修造、筑墙、挖基，皆严忌在戌方、辰方及正北三煞方率先动锹（俗称“三煞可向不可坐”）。</p>
+                <p style="margin-bottom:0;">历书用事严辨“动土”与“破土”：阳宅建房修造初动锄锹称动土，阴宅营葬掘墓称破土，万不可混用。季春三月建辰，凡戌日为月破，百事皆忌，仅宜拆卸破屋坏垣。</p>
+              </td>
+              <td style="width:48%;">
+                <p style="margin-bottom:1mm;">凡上梁、移徙（搬旧居）、入宅（迁新宅）及商铺开市，悉依建除十二神取成、开、满、定诸吉日及天德、月德合辰，避开月破、归忌、往亡与四废日。</p>
+                <p style="margin-bottom:0;">择日尤重“六冲”忌冲生肖（子午、丑未、寅申、卯酉、辰戌、巳亥）：动土上梁当日严忌冲克宅主与掌墨匠师生肖，开市迁居忌冲铺主本命，以求家宅安稳。</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- 传统堪舆师 / 古建木作 / 古锁匠润金挂牌广告（全部官圆/角/分） -->
+      <table class="ad-grid">
+        <tr>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">休宁万安吴氏罗经铺</div>
+                <div class="ad-body">世传徽州万安老号，精选徽州黄杨老木，手工嵌铜丝刻三合三盘二十四山百二十分金，磁针灵敏不偏，附原厂校针凭证。</div>
+                <div class="ad-price">八寸六分盘 官圆四圆二角<br>六寸二分袖珍盘 官圆二圆四角</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">香山帮大木作画样处</div>
+                <div class="ad-body">苏州香山帮资深掌墨师驻申，承接厅堂门楼画样、门光尺与九星压白校尺、上梁唱彩及旧宅查镇解厌，工料公道。</div>
+                <div class="ad-price">画样审尺每次 官圆三圆正<br>上梁唱彩仪轨 官圆一圆五角</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">晋省广盛号机关锁庄</div>
+                <div class="ad-body">专造票号典当多簧片黄铜广锁、吉字尚字隐孔花旗锁、五轮文字组合锁及徽式连环暗木闩铁件，防撬耐锈。</div>
+                <div class="ad-price">七簧文字组合锁 官圆三圆八角<br>连环暗闩铜销 官圆八角五分</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">江右堪舆师陈砚农寓</div>
+                <div class="ad-body">谨宗《人子须知》《阳宅三要》与《协纪辨方书》，评断商号阳宅形峦、调理影壁石敢当及推算壬戌岁动土上梁吉辰。</div>
+                <div class="ad-price">阳宅实勘一次 官圆二圆正<br>择吉单次六角 · 函批四角</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon">
+        鲁班经纬与堪舆秘录社印行 · 承宪十一年四月十五日（1922）出版 · 定价每册官圆六角 · 精装藏书版官圆七角 · 朱墨套印精校本 · 翻印必究
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

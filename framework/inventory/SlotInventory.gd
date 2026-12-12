@@ -22,6 +22,9 @@ signal world_container_opened(container: _Container)
 signal world_container_closed(container: _Container)
 signal world_container_modified(container: _Container)
 signal hands_swapped(left_item: Dictionary, right_item: Dictionary)
+signal hands_auto_stowed(records: Array[Dictionary])
+signal hands_auto_restored(records: Array[Dictionary])
+signal hand_transition_feedback(event: Dictionary)
 signal strap_draw_started(slot_index: int, item: Dictionary, draw_time: float, is_stow: bool)
 signal hands_busy(item: Dictionary)
 signal quick_place_triggered(container_id: StringName, item: Dictionary)
@@ -51,6 +54,9 @@ var _strap: _Container = null
 var _bag: _Container = null
 var _active_world_container: _Container = null
 var _overflow_tray: Array[Dictionary] = []
+var _stowed_before_carry: Array[Dictionary] = []
+var _active_hand_activity: StringName = &""
+var _belt_light_node_ref: WeakRef = null
 var _two_handed_owner: StringName = &"" # &"" | &"left_hand" | &"right_hand"
 var _last_drawn_strap_slot: int = -1
 var _quick_place_handler: Callable = Callable()
@@ -259,6 +265,534 @@ func can_pickup_two_handed(_item: Dictionary = {}) -> bool:
 	return are_both_hands_empty()
 
 
+## Pure read-only evaluation of whether both hands can be auto-stowed into personal containers
+## without mutating any storage or emitting signals.
+## Returns {"ok": bool, "stowable": Array[Dictionary], "overflow": Array[Dictionary]}.
+func can_prepare_hands_for_two_handed() -> Dictionary:
+	var stowable: Array[Dictionary] = []
+	var overflow: Array[Dictionary] = []
+	var sim_containers: Dictionary = {
+		SLOT_POCKET: _clone_container_for_simulation(_pocket),
+		CONTAINER_BAG: _clone_container_for_simulation(_bag),
+		CONTAINER_STRAP: _clone_container_for_simulation(_strap),
+	}
+
+	for hand_id in [SLOT_RIGHT_HAND, SLOT_LEFT_HAND]:
+		var hand_c := get_storage_container(hand_id)
+		if hand_c == null:
+			continue
+		var p := hand_c.get_placement_in_slot(0)
+		if p.is_empty():
+			continue
+		var uid := str(p["uid"])
+		var item: Dictionary = p["item"]
+		if hand_c.is_locked(uid):
+			overflow.append({
+				"hand": hand_id,
+				"uid": uid,
+				"item": item.duplicate(true),
+				"reason": "locked",
+			})
+			continue
+		if _ItemData.is_two_handed(item):
+			overflow.append({
+				"hand": hand_id,
+				"uid": uid,
+				"item": item.duplicate(true),
+				"reason": "two_handed",
+			})
+			continue
+
+		var placed := false
+		for dst_id in _get_stow_destination_order(item):
+			var sim_dst: _Container = sim_containers.get(dst_id, null)
+			if sim_dst == null:
+				continue
+			var sim_uid := sim_dst.add_item(item, uid)
+			if not sim_uid.is_empty():
+				var sim_p := sim_dst.get_placement(sim_uid)
+				stowable.append({
+					"hand": hand_id,
+					"target_container": dst_id,
+					"uid": sim_uid,
+					"slot_index": int(sim_p.get("slot_index", -1)),
+					"pos": sim_p.get("pos", Vector2i(-1, -1)) as Vector2i,
+					"item": item.duplicate(true),
+				})
+				placed = true
+				break
+
+		if not placed:
+			overflow.append({
+				"hand": hand_id,
+				"uid": uid,
+				"item": item.duplicate(true),
+				"reason": "no_space",
+			})
+
+	return {
+		"ok": overflow.is_empty(),
+		"stowable": stowable,
+		"overflow": overflow,
+	}
+
+
+## Auto-stows held left/right hand items to free both hands for a two-handed carry.
+## Priority: items tagged "lantern"/"light_source" prefer CONTAINER_STRAP first;
+## all other items use SLOT_POCKET -> CONTAINER_BAG -> CONTAINER_STRAP.
+## Records _stowed_before_carry snapshot and emits hands_auto_stowed.
+## When allow_ground_fallback is true and personal storage is full, removes overflow items
+## from hands and emits items_dropped_to_world so the caller can set them down nearby.
+func prepare_hands_for_two_handed(allow_ground_fallback: bool = false) -> Dictionary:
+	var stowed_records: Array[Dictionary] = []
+	var stowed_to_strap: Array[Dictionary] = []
+	var dropped_items: Array[Dictionary] = []
+	var overflow_records: Array[Dictionary] = []
+
+	if are_both_hands_empty():
+		return {
+			"ok": true,
+			"stowed": stowed_records,
+			"stowed_to_strap": stowed_to_strap,
+			"dropped": dropped_items,
+			"overflow": overflow_records,
+		}
+
+	if not allow_ground_fallback:
+		var preview := can_prepare_hands_for_two_handed()
+		if not bool(preview.get("ok", false)):
+			var prev_overflow: Array = preview.get("overflow", [])
+			for entry_var in prev_overflow:
+				if entry_var is Dictionary:
+					var entry: Dictionary = entry_var
+					overflow_records.append(entry.duplicate(true))
+			for entry in overflow_records:
+				if str(entry.get("reason", "")) == "no_space":
+					inventory_full.emit((entry.get("item", {}) as Dictionary).duplicate(true))
+					break
+			return {
+				"ok": false,
+				"stowed": stowed_records,
+				"stowed_to_strap": stowed_to_strap,
+				"dropped": dropped_items,
+				"overflow": overflow_records,
+			}
+
+	var rollback_entries: Array[Dictionary] = []
+	for hand_id in [SLOT_RIGHT_HAND, SLOT_LEFT_HAND]:
+		var hand_c := get_storage_container(hand_id)
+		if hand_c == null:
+			continue
+		var p := hand_c.get_placement_in_slot(0)
+		if p.is_empty():
+			continue
+		var uid := str(p["uid"])
+		var item: Dictionary = p["item"]
+		if hand_c.is_locked(uid):
+			overflow_records.append({
+				"hand": hand_id,
+				"uid": uid,
+				"item": item.duplicate(true),
+				"reason": "locked",
+			})
+			continue
+		if _ItemData.is_two_handed(item):
+			overflow_records.append({
+				"hand": hand_id,
+				"uid": uid,
+				"item": item.duplicate(true),
+				"reason": "two_handed",
+			})
+			continue
+
+		var stowed_ok := false
+		for dst_id in _get_stow_destination_order(item):
+			var dst := get_storage_container(dst_id)
+			if dst == null:
+				continue
+			var new_uid := transfer_item(hand_c, uid, dst)
+			if not new_uid.is_empty():
+				var dst_p := dst.get_placement(new_uid)
+				var rec := {
+					"hand": hand_id,
+					"target_container": dst_id,
+					"uid": new_uid,
+					"slot_index": int(dst_p.get("slot_index", -1)),
+					"pos": dst_p.get("pos", Vector2i(-1, -1)) as Vector2i,
+					"item": item.duplicate(true),
+				}
+				stowed_records.append(rec)
+				rollback_entries.append({
+					"hand": hand_id,
+					"target_container": dst_id,
+					"uid": new_uid,
+				})
+				if dst_id == CONTAINER_STRAP:
+					stowed_to_strap.append(rec.duplicate(true))
+				stowed_ok = true
+				break
+
+		if not stowed_ok:
+			if allow_ground_fallback:
+				var removed := hand_c.remove_item_by_uid(uid)
+				if not removed.is_empty():
+					dropped_items.append(removed.duplicate(true))
+					item_removed.emit(hand_id, removed.duplicate(true))
+			else:
+				overflow_records.append({
+					"hand": hand_id,
+					"uid": uid,
+					"item": item.duplicate(true),
+					"reason": "no_space",
+				})
+
+	# Transactional rollback if allow_ground_fallback is false and any hand failed unexpectedly
+	if not allow_ground_fallback and not overflow_records.is_empty():
+		for rb in rollback_entries:
+			var rb_hand := get_storage_container(StringName(str(rb.get("hand", ""))))
+			var rb_dst := get_storage_container(StringName(str(rb.get("target_container", ""))))
+			var rb_uid := str(rb.get("uid", ""))
+			if rb_hand != null and rb_dst != null and not rb_uid.is_empty():
+				transfer_item(rb_dst, rb_uid, rb_hand, Vector2i(0, 0), false)
+		stowed_records.clear()
+		stowed_to_strap.clear()
+		_refresh_two_handed_state()
+		for entry in overflow_records:
+			if str(entry.get("reason", "")) == "no_space":
+				inventory_full.emit((entry.get("item", {}) as Dictionary).duplicate(true))
+				break
+		return {
+			"ok": false,
+			"stowed": stowed_records,
+			"stowed_to_strap": stowed_to_strap,
+			"dropped": dropped_items,
+			"overflow": overflow_records,
+		}
+
+	if not stowed_records.is_empty():
+		_stowed_before_carry = _duplicate_dict_array(stowed_records)
+	elif not dropped_items.is_empty():
+		_stowed_before_carry.clear()
+
+	var belt_light_records := _filter_light_records(stowed_to_strap)
+	var feedback_cue := _resolve_stow_feedback_cue(stowed_records, belt_light_records, dropped_items)
+	var changed := (not stowed_records.is_empty()) or (not dropped_items.is_empty())
+	if changed:
+		_refresh_two_handed_state()
+	if not stowed_records.is_empty():
+		hands_auto_stowed.emit(_duplicate_dict_array(stowed_records))
+		hand_transition_feedback.emit({
+			"action": &"belt_mount" if not belt_light_records.is_empty() else &"auto_stow",
+			"cue": feedback_cue,
+			"reason": "ok",
+			"activity_id": _active_hand_activity,
+			"count": stowed_records.size(),
+			"belt_light_count": belt_light_records.size(),
+		})
+	if not dropped_items.is_empty():
+		items_dropped_to_world.emit(_duplicate_dict_array(dropped_items))
+		hand_transition_feedback.emit({
+			"action": &"fallback_drop",
+			"cue": &"drop_thud",
+			"reason": "no_space",
+			"activity_id": _active_hand_activity,
+			"count": dropped_items.size(),
+			"belt_light_count": 0,
+		})
+	if changed:
+		inventory_changed.emit()
+
+	return {
+		"ok": are_both_hands_empty(),
+		"stowed": stowed_records,
+		"stowed_to_strap": stowed_to_strap,
+		"belt_light_records": belt_light_records,
+		"has_belt_light": (not belt_light_records.is_empty()) or (not get_active_belt_light_item().is_empty()),
+		"dropped": dropped_items,
+		"overflow": overflow_records,
+		"feedback_cue": feedback_cue,
+		"reason": "ok" if are_both_hands_empty() else "blocked",
+	}
+
+
+## Prepares hands for mounting or operating a cross-prop activity (e.g., SwingProp,
+## FoldingLadderProp, HandcartProp, SwivelChairProp). Reuses atomic hand-stowing so lit
+## lanterns mount to the belt rather than dropping, and locks hand equips until dismount.
+func prepare_hands_for_activity(activity_id: StringName, allow_ground_fallback: bool = false) -> Dictionary:
+	if _active_hand_activity != &"" and activity_id != &"":
+		if _active_hand_activity == activity_id:
+			return {
+				"ok": true,
+				"stowed": [] as Array[Dictionary],
+				"stowed_to_strap": [] as Array[Dictionary],
+				"belt_light_records": [] as Array[Dictionary],
+				"has_belt_light": not get_active_belt_light_item().is_empty(),
+				"dropped": [] as Array[Dictionary],
+				"overflow": [] as Array[Dictionary],
+				"feedback_cue": &"",
+				"reason": "already_active",
+				"activity_id": _active_hand_activity,
+			}
+		hand_transition_feedback.emit({
+			"action": &"blocked",
+			"cue": &"hand_blocked",
+			"reason": "activity_conflict",
+			"activity_id": activity_id,
+			"count": 0,
+			"belt_light_count": 0,
+		})
+		return {
+			"ok": false,
+			"stowed": [] as Array[Dictionary],
+			"stowed_to_strap": [] as Array[Dictionary],
+			"belt_light_records": [] as Array[Dictionary],
+			"has_belt_light": not get_active_belt_light_item().is_empty(),
+			"dropped": [] as Array[Dictionary],
+			"overflow": [] as Array[Dictionary],
+			"feedback_cue": &"hand_blocked",
+			"reason": "activity_conflict",
+			"activity_id": activity_id,
+			"active_activity": _active_hand_activity,
+		}
+
+	var prev_activity := _active_hand_activity
+	var res := prepare_hands_for_two_handed(allow_ground_fallback)
+	if bool(res.get("ok", false)) and activity_id != &"":
+		_active_hand_activity = activity_id
+	else:
+		_active_hand_activity = prev_activity
+		if not bool(res.get("ok", false)):
+			var ov: Array = res.get("overflow", [])
+			var block_reason := "no_space"
+			if not ov.is_empty() and ov[0] is Dictionary:
+				block_reason = str((ov[0] as Dictionary).get("reason", "no_space"))
+			hand_transition_feedback.emit({
+				"action": &"blocked",
+				"cue": &"hand_blocked",
+				"reason": block_reason,
+				"activity_id": activity_id,
+				"count": ov.size(),
+				"belt_light_count": 0,
+			})
+	res["activity_id"] = _active_hand_activity if bool(res.get("ok", false)) else activity_id
+	return res
+
+
+func is_two_handed_active() -> bool:
+	return _two_handed_owner != &""
+
+
+func is_hand_activity_active() -> bool:
+	return _active_hand_activity != &""
+
+
+func get_active_hand_activity() -> StringName:
+	return _active_hand_activity
+
+
+func is_hands_locked_for_activity() -> bool:
+	return _two_handed_owner != &"" or _active_hand_activity != &""
+
+
+func register_belt_light_source(light_node: Node3D) -> void:
+	if light_node != null and is_instance_valid(light_node) and not light_node.is_queued_for_deletion():
+		_belt_light_node_ref = weakref(light_node)
+	else:
+		_belt_light_node_ref = null
+
+
+func clear_belt_light_source(light_node: Node3D = null) -> void:
+	if light_node == null:
+		_belt_light_node_ref = null
+		return
+	if _belt_light_node_ref != null:
+		var cur: Variant = _belt_light_node_ref.get_ref()
+		if cur == null or not is_instance_valid(cur) or cur == light_node:
+			_belt_light_node_ref = null
+
+
+## Returns the currently active belt-mounted lit Node3D (e.g., Lantern) if registered and emitting,
+## so cross-prop systems like BrassMirror can detect and reflect belt-mounted light sources.
+func get_active_belt_light_source() -> Node3D:
+	if _belt_light_node_ref != null:
+		var ref_obj: Variant = _belt_light_node_ref.get_ref()
+		if ref_obj is Node3D and is_instance_valid(ref_obj) and not (ref_obj as Node).is_queued_for_deletion():
+			var node := ref_obj as Node3D
+			var mounted_ok := true
+			if node.has_method(&"is_belt_mounted"):
+				mounted_ok = bool(node.call(&"is_belt_mounted"))
+			var emitting_ok := true
+			if node.has_method(&"is_light_emitting"):
+				emitting_ok = bool(node.call(&"is_light_emitting"))
+			elif node.get("is_on") is bool:
+				emitting_ok = bool(node.get("is_on"))
+			if mounted_ok and emitting_ok:
+				return node
+		else:
+			_belt_light_node_ref = null
+	if _strap != null:
+		for p in _strap.get_placements():
+			var item: Dictionary = p.get("item", {}) as Dictionary
+			if not _is_light_source_item(item):
+				continue
+			for key in ["world_node", "prop_node", "node"]:
+				var cand: Variant = item.get(key, null)
+				if cand is Node3D and is_instance_valid(cand) and not (cand as Node).is_queued_for_deletion():
+					return cand as Node3D
+	return null
+
+
+func get_active_belt_light_item() -> Dictionary:
+	if _strap == null:
+		return {}
+	for p in _strap.get_placements():
+		var item: Dictionary = p.get("item", {}) as Dictionary
+		if _is_light_source_item(item):
+			return item.duplicate(true)
+	return {}
+
+
+func is_item_stowed_in_strap(item_id: String) -> bool:
+	if item_id.is_empty() or _strap == null:
+		return false
+	return _strap.has_item(item_id)
+
+
+func has_stowed_carry_snapshot() -> bool:
+	return not _stowed_before_carry.is_empty()
+
+
+func clear_stowed_carry_snapshot() -> void:
+	_stowed_before_carry.clear()
+	_active_hand_activity = &""
+
+
+## Restores items recorded in _stowed_before_carry back into their original hands once a
+## two-handed carry or mounted activity ends. Uses two-pass priority: Pass 1 restores each
+## untouched item to its original hand; Pass 2 falls back to the alternate empty hand if the
+## player occupied the original hand during carry. Safely skips manually moved/locked items
+## and never clears the snapshot if a two-handed item is still actively held.
+func restore_stowed_hands() -> Array[Dictionary]:
+	var restored: Array[Dictionary] = []
+	if _two_handed_owner != &"":
+		return restored
+
+	var finished_activity := _active_hand_activity
+	_active_hand_activity = &""
+
+	if _stowed_before_carry.is_empty():
+		return restored
+
+	var pending := _duplicate_dict_array(_stowed_before_carry)
+	_stowed_before_carry.clear()
+
+	var valid_candidates: Array[Dictionary] = []
+	for rec in pending:
+		var hand_id := StringName(str(rec.get("hand", "")))
+		var container_id := _normalize_container_id(StringName(str(rec.get("target_container", ""))))
+		var uid := str(rec.get("uid", ""))
+		if (hand_id != SLOT_LEFT_HAND and hand_id != SLOT_RIGHT_HAND) or uid.is_empty():
+			continue
+
+		var src_c := get_storage_container(container_id)
+		if src_c == null:
+			continue
+
+		var placement := src_c.get_placement(uid)
+		if placement.is_empty() or src_c.is_locked(uid):
+			continue
+
+		var current_item: Dictionary = placement["item"]
+		var expected_item: Dictionary = rec.get("item", {}) as Dictionary
+		var expected_item_id := _ItemData.get_item_id(expected_item)
+		if not expected_item_id.is_empty() and _ItemData.get_item_id(current_item) != expected_item_id:
+			continue
+
+		if src_c.mode == _Container.StorageMode.MODE_FIXED_SLOTS:
+			var expected_slot := int(rec.get("slot_index", -1))
+			if expected_slot >= 0 and int(placement.get("slot_index", -1)) != expected_slot:
+				continue
+		else:
+			var expected_pos_var: Variant = rec.get("pos", Vector2i(-1, -1))
+			if expected_pos_var is Vector2i:
+				var expected_pos: Vector2i = expected_pos_var
+				if expected_pos.x >= 0 and expected_pos.y >= 0 and (placement.get("pos", Vector2i(-1, -1)) as Vector2i) != expected_pos:
+					continue
+
+		valid_candidates.append({
+			"orig_hand": hand_id,
+			"container_id": container_id,
+			"uid": uid,
+			"item": current_item.duplicate(true),
+		})
+
+	# Pass 1: restore to original hand first so items never steal each other's primary hand
+	var deferred: Array[Dictionary] = []
+	for cand in valid_candidates:
+		var orig_hand := cand["orig_hand"] as StringName
+		var hand_c := get_storage_container(orig_hand)
+		if hand_c == null or not hand_c.is_empty() or _is_hand_blocked_by_two_handed(orig_hand):
+			deferred.append(cand)
+			continue
+		var src_c := get_storage_container(cand["container_id"] as StringName)
+		var uid := str(cand["uid"])
+		if src_c == null:
+			continue
+		var restored_uid := transfer_item(src_c, uid, hand_c, Vector2i(0, 0), false)
+		if not restored_uid.is_empty():
+			restored.append({
+				"hand": orig_hand,
+				"original_hand": orig_hand,
+				"used_fallback_hand": false,
+				"from_container": cand["container_id"] as StringName,
+				"uid": restored_uid,
+				"item": (cand["item"] as Dictionary).duplicate(true),
+			})
+
+	# Pass 2: if original hand was occupied during carry, fall back to the alternate free hand
+	for cand in deferred:
+		var orig_hand := cand["orig_hand"] as StringName
+		var alt_hand := SLOT_RIGHT_HAND if orig_hand == SLOT_LEFT_HAND else SLOT_LEFT_HAND
+		var alt_c := get_storage_container(alt_hand)
+		if alt_c == null or not alt_c.is_empty() or _is_hand_blocked_by_two_handed(alt_hand):
+			continue
+		var src_c := get_storage_container(cand["container_id"] as StringName)
+		var uid := str(cand["uid"])
+		if src_c == null or src_c.get_placement(uid).is_empty():
+			continue
+		var restored_uid := transfer_item(src_c, uid, alt_c, Vector2i(0, 0), false)
+		if not restored_uid.is_empty():
+			restored.append({
+				"hand": alt_hand,
+				"original_hand": orig_hand,
+				"used_fallback_hand": true,
+				"from_container": cand["container_id"] as StringName,
+				"uid": restored_uid,
+				"item": (cand["item"] as Dictionary).duplicate(true),
+			})
+
+	if not restored.is_empty():
+		_refresh_two_handed_state()
+		var used_fallback := false
+		var restored_brass_light := false
+		for r in restored:
+			if bool(r.get("used_fallback_hand", false)):
+				used_fallback = true
+			if r.get("from_container", &"") == CONTAINER_STRAP and _is_light_source_item(r.get("item", {}) as Dictionary):
+				restored_brass_light = true
+		hands_auto_restored.emit(_duplicate_dict_array(restored))
+		hand_transition_feedback.emit({
+			"action": &"restore",
+			"cue": &"brass_hook" if restored_brass_light else &"leather_strap",
+			"reason": "fallback_hand" if used_fallback else "ok",
+			"activity_id": finished_activity,
+			"count": restored.size(),
+			"belt_light_count": 1 if restored_brass_light else 0,
+		})
+		inventory_changed.emit()
+	return restored
+
+
 func set_quick_place_handler(handler: Callable) -> void:
 	_quick_place_handler = handler
 
@@ -296,29 +830,53 @@ func try_quick_place_hand(hand_id: StringName = SLOT_RIGHT_HAND) -> bool:
 	return false
 
 
-func stow_hand_item(hand_id: StringName = SLOT_RIGHT_HAND) -> String:
+func stow_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: bool = true) -> String:
+	if is_hands_locked_for_activity():
+		return ""
 	var cid := _normalize_container_id(hand_id)
 	if cid != SLOT_RIGHT_HAND and cid != SLOT_LEFT_HAND:
 		return ""
-	var hand_c := get_storage_container(cid)
-	if hand_c == null:
+	var candidates: Array[StringName] = [cid]
+	if fallback_other_hand:
+		candidates.append(SLOT_LEFT_HAND if cid == SLOT_RIGHT_HAND else SLOT_RIGHT_HAND)
+
+	var hand_c: _Container = null
+	var p: Dictionary = {}
+	for cand_id in candidates:
+		var cand_c := get_storage_container(cand_id)
+		if cand_c == null:
+			continue
+		var cand_p := cand_c.get_placement_in_slot(0)
+		if not cand_p.is_empty():
+			hand_c = cand_c
+			p = cand_p
+			break
+	if hand_c == null or p.is_empty():
 		return ""
-	var p := hand_c.get_placement_in_slot(0)
-	if p.is_empty():
-		return ""
+
 	var uid := str(p["uid"])
 	if hand_c.is_locked(uid):
 		return ""
 	var item: Dictionary = p["item"]
 	if _ItemData.is_two_handed(item):
 		return ""
-	for dst_id in [SLOT_POCKET, CONTAINER_BAG, CONTAINER_STRAP]:
+	for dst_id in _get_stow_destination_order(item):
 		var dst := get_storage_container(dst_id)
 		if dst == null:
 			continue
 		var new_uid := transfer_item(hand_c, uid, dst)
 		if not new_uid.is_empty():
+			_prune_stowed_snapshot_uid(uid)
 			_refresh_two_handed_state()
+			var is_belt_light := (dst_id == CONTAINER_STRAP and _is_light_source_item(item))
+			hand_transition_feedback.emit({
+				"action": &"belt_mount" if is_belt_light else &"auto_stow",
+				"cue": &"brass_hook" if is_belt_light else (&"leather_strap" if dst_id == CONTAINER_STRAP else &"cloth_pocket"),
+				"reason": "ok",
+				"activity_id": &"",
+				"count": 1,
+				"belt_light_count": 1 if is_belt_light else 0,
+			})
 			inventory_changed.emit()
 			return new_uid
 	inventory_full.emit(item.duplicate(true))
@@ -352,7 +910,7 @@ func drop_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: 
 
 ## F-key atomic O(1) Left <-> Right hand swap.
 func swap_hands() -> bool:
-	if _two_handed_owner != &"":
+	if is_hands_locked_for_activity():
 		return false
 	var left_p := _left_hand.get_placement_in_slot(0)
 	var right_p := _right_hand.get_placement_in_slot(0)
@@ -375,6 +933,16 @@ func swap_hands() -> bool:
 func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 	if _two_handed_owner != &"":
 		return {"ok": false, "reason": "two_handed_active"}
+	if _active_hand_activity != &"":
+		hand_transition_feedback.emit({
+			"action": &"blocked",
+			"cue": &"hand_blocked",
+			"reason": "activity_busy",
+			"activity_id": _active_hand_activity,
+			"count": 0,
+			"belt_light_count": 0,
+		})
+		return {"ok": false, "reason": "activity_active"}
 	if _strap == null or slot_index < 0 or slot_index >= _strap.max_items:
 		return {"ok": false, "reason": "no_strap_slot"}
 
@@ -1253,6 +1821,21 @@ func serialize_state() -> Dictionary:
 			"source_item": _ItemData.to_json_safe_dict(_bag.source_item),
 			"storage": _bag.serialize_sparse(),
 		}
+	if not _stowed_before_carry.is_empty():
+		var stowed_ser: Array[Dictionary] = []
+		for rec in _stowed_before_carry:
+			var pos_v: Vector2i = rec.get("pos", Vector2i(-1, -1)) as Vector2i
+			stowed_ser.append({
+				"hand": String(rec.get("hand", &"")),
+				"target_container": String(rec.get("target_container", &"")),
+				"uid": str(rec.get("uid", "")),
+				"slot_index": int(rec.get("slot_index", -1)),
+				"pos": [pos_v.x, pos_v.y],
+				"item": _ItemData.to_json_safe_dict(rec.get("item", {}) as Dictionary),
+			})
+		out["stowed_before_carry"] = stowed_ser
+	if _active_hand_activity != &"":
+		out["active_hand_activity"] = String(_active_hand_activity)
 	return out
 
 
@@ -1274,6 +1857,60 @@ func deserialize_state(data: Dictionary) -> void:
 		equip_container(CONTAINER_BAG, bdata.get("source_item", {}) as Dictionary)
 		if _bag != null and bdata.has("storage"):
 			_bag.deserialize_sparse(bdata["storage"] as Dictionary)
+	if data.has("stowed_before_carry") and data["stowed_before_carry"] is Array:
+		var seen_uids: Dictionary = {}
+		var seen_hands: Dictionary = {}
+		for raw_rec in (data["stowed_before_carry"] as Array):
+			if not (raw_rec is Dictionary):
+				continue
+			var rec_d: Dictionary = raw_rec
+			var hand_raw: Variant = rec_d.get("hand", "")
+			var dst_raw: Variant = rec_d.get("target_container", "")
+			var uid_raw: Variant = rec_d.get("uid", "")
+			if not (hand_raw is String or hand_raw is StringName):
+				continue
+			if not (dst_raw is String or dst_raw is StringName):
+				continue
+			if not (uid_raw is String or uid_raw is StringName):
+				continue
+			var hand_id := StringName(str(hand_raw).strip_edges())
+			var dst_id := _normalize_container_id(StringName(str(dst_raw).strip_edges()))
+			var uid_s := str(uid_raw).strip_edges()
+			if (hand_id != SLOT_LEFT_HAND and hand_id != SLOT_RIGHT_HAND) or uid_s.is_empty():
+				continue
+			if dst_id != SLOT_POCKET and dst_id != CONTAINER_BAG and dst_id != CONTAINER_STRAP:
+				continue
+			if seen_uids.has(uid_s) or seen_hands.has(hand_id):
+				continue
+			var dst_c := get_storage_container(dst_id)
+			if dst_c == null or dst_c.get_placement(uid_s).is_empty():
+				continue
+			var pos_v := Vector2i(-1, -1)
+			var raw_pos: Variant = rec_d.get("pos", null)
+			if raw_pos is Array and (raw_pos as Array).size() >= 2:
+				var pa: Array = raw_pos
+				if (pa[0] is int or pa[0] is float) and (pa[1] is int or pa[1] is float):
+					pos_v = Vector2i(int(pa[0]), int(pa[1]))
+			elif raw_pos is Vector2i:
+				pos_v = raw_pos
+			var raw_item: Variant = rec_d.get("item", {})
+			var item_d: Dictionary = _ItemData.normalize_dict(raw_item as Dictionary) if raw_item is Dictionary else {}
+			seen_uids[uid_s] = true
+			seen_hands[hand_id] = true
+			_stowed_before_carry.append({
+				"hand": hand_id,
+				"target_container": dst_id,
+				"uid": uid_s,
+				"slot_index": int(rec_d.get("slot_index", -1)),
+				"pos": pos_v,
+				"item": item_d,
+			})
+	if data.has("active_hand_activity"):
+		var raw_act: Variant = data.get("active_hand_activity", "")
+		if raw_act is String or raw_act is StringName:
+			var act_s := str(raw_act).strip_edges()
+			if not act_s.is_empty():
+				_active_hand_activity = StringName(act_s)
 	_refresh_two_handed_state()
 	inventory_changed.emit()
 
@@ -1372,14 +2009,102 @@ func _reset_storage() -> void:
 	_bag = null
 	_active_world_container = null
 	_overflow_tray.clear()
+	_stowed_before_carry.clear()
+	_active_hand_activity = &""
+	_belt_light_node_ref = null
 	_two_handed_owner = &""
 	_last_drawn_strap_slot = -1
 
 
+func _is_light_source_item(item: Dictionary) -> bool:
+	return _has_any_tag(item, PackedStringArray(["lantern", "light_source"]))
+
+
+func _filter_light_records(records: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for rec in records:
+		if _is_light_source_item(rec.get("item", {}) as Dictionary):
+			out.append(rec.duplicate(true))
+	return out
+
+
+func _resolve_stow_feedback_cue(
+	stowed_records: Array[Dictionary],
+	belt_light_records: Array[Dictionary],
+	dropped_items: Array[Dictionary]
+) -> StringName:
+	if not belt_light_records.is_empty():
+		return &"brass_hook"
+	for rec in stowed_records:
+		if rec.get("target_container", &"") == CONTAINER_STRAP:
+			return &"leather_strap"
+	if not stowed_records.is_empty():
+		return &"cloth_pocket"
+	if not dropped_items.is_empty():
+		return &"drop_thud"
+	return &""
+
+
+func _prune_stowed_snapshot_uid(uid: String) -> void:
+	if uid.is_empty() or _stowed_before_carry.is_empty():
+		return
+	for i in range(_stowed_before_carry.size() - 1, -1, -1):
+		if str(_stowed_before_carry[i].get("uid", "")) == uid:
+			_stowed_before_carry.remove_at(i)
+
+
+func _has_any_tag(item: Dictionary, wanted_tags: PackedStringArray) -> bool:
+	var raw_tags: Variant = item.get("tags", null)
+	if raw_tags is PackedStringArray:
+		for tag in (raw_tags as PackedStringArray):
+			if wanted_tags.has(tag.strip_edges().to_lower()):
+				return true
+	elif raw_tags is Array:
+		for entry in (raw_tags as Array):
+			if wanted_tags.has(str(entry).strip_edges().to_lower()):
+				return true
+	return false
+
+
+func _get_stow_destination_order(item: Dictionary) -> Array[StringName]:
+	if _is_light_source_item(item):
+		return [CONTAINER_STRAP, SLOT_POCKET, CONTAINER_BAG]
+	return [SLOT_POCKET, CONTAINER_BAG, CONTAINER_STRAP]
+
+
+func _clone_container_for_simulation(src: _Container) -> _Container:
+	if src == null:
+		return null
+	var clone := _Container.new(
+		src.container_id,
+		src.container_kind,
+		src.mode,
+		src.grid_size,
+		src.max_items,
+		src.max_item_size,
+		src.display_name,
+		src.model_id
+	)
+	clone.deserialize_sparse(src.serialize_sparse())
+	return clone
+
+
+func _duplicate_dict_array(src: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry in src:
+		out.append(entry.duplicate(true))
+	return out
+
+
 func _is_hand_blocked_by_two_handed(cid: StringName) -> bool:
+	var is_hand := (cid == SLOT_LEFT_HAND or cid == SLOT_RIGHT_HAND)
+	if not is_hand:
+		return false
+	if _active_hand_activity != &"":
+		return true
 	if _two_handed_owner == &"":
 		return false
-	return (cid == SLOT_LEFT_HAND or cid == SLOT_RIGHT_HAND) and cid != _two_handed_owner
+	return cid != _two_handed_owner
 
 
 func _can_claim_two_handed(target_hand: StringName) -> bool:

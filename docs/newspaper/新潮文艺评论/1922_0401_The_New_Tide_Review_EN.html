@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The New Tide Review (Vol. IV, No. 4 — Science, Aesthetics &amp; Architectural Rationalism) — April 1, 1922</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 285mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #cfc6b4; color: #2B2520;
+  font-family: "Local-LibreBaskerville", "Local-OldStandard", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; box-shadow: 0 3px 14px rgba(43,37,32,0.22); }
+}
+
+.sheet {
+  width: 210mm; height: 285mm;
+  margin: 0 auto;
+  padding: 9mm 11mm 9mm 11mm;
+  background: #F2ECE0;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.cover-outer {
+  width: 100%; height: 267mm;
+  border: 2pt solid #44665E;
+  padding: 2.2pt;
+  position: relative;
+}
+.cover-inner {
+  width: 100%; height: 100%;
+  border: 0.75pt solid #44665E;
+  padding: 4.5mm 5.8mm 4mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-inner {
+  width: 100%; height: 267mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.6mm;
+  margin-bottom: 3.4mm;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 7pt;
+  letter-spacing: 0.14em;
+  color: #44665E;
+  text-transform: uppercase;
+}
+.running-head .folio-num {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  font-size: 8.2pt;
+  color: #2B2520;
+}
+
+.page-footer {
+  margin-top: auto;
+  border-top: 0.75pt solid #44665E;
+  padding-top: 1.5mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Cinzel", serif;
+  font-size: 6.4pt;
+  letter-spacing: 0.1em;
+  color: #5a5147;
+  text-transform: uppercase;
+}
+
+/* Cover Masthead */
+.cover-zh-bar {
+  text-align: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.42em;
+  color: #44665E;
+  border-bottom: 0.75pt solid #44665E;
+  padding-bottom: 1.8mm;
+  margin-bottom: 2.8mm;
+}
+.cover-title-row {
+  text-align: center;
+  margin-bottom: 2.2mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Cinzel", "Playfair Display", serif;
+  font-size: 26pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #2B2520;
+  line-height: 1.12;
+}
+.cover-special-tag {
+  display: inline-block;
+  margin-top: 2.2mm;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Oswald", sans-serif;
+  font-size: 7.8pt;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 1.4mm 5.2mm;
+}
+.cover-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1.4pt solid #2B2520;
+  border-bottom: 0.75pt solid #2B2520;
+  padding: 1.6mm 1mm;
+  margin: 2.4mm 0 3.8mm;
+  font-family: "Oswald", sans-serif;
+  font-size: 7.1pt;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #2B2520;
+}
+
+.cover-plate-wrap {
+  border: 1.1pt solid #44665E;
+  padding: 1.8mm;
+  background: #EAE2D2;
+  margin-bottom: 3.2mm;
+}
+.cover-plate-wrap img {
+  width: 100%;
+  height: 68mm;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border: 0.5pt solid #2B2520;
+}
+.plate-caption {
+  margin-top: 1.6mm;
+  font-family: "Local-LibreBaskerville", "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7pt;
+  line-height: 1.38;
+  color: #463e36;
+  text-align: center;
+}
+
+.cover-lower {
+  display: flex;
+  gap: 5.5mm;
+  flex: 1;
+}
+.toc-col {
+  width: 54%;
+  border-right: 0.75pt solid #44665E;
+  padding-right: 5mm;
+}
+.manifesto-col {
+  width: 46%;
+  display: flex;
+  flex-direction: column;
+}
+.section-kicker {
+  font-family: "Oswald", sans-serif;
+  font-size: 7.8pt;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #44665E;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.2mm;
+  margin: 0 0 2.6mm;
+}
+.toc-list {
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.toc-item {
+  border-bottom: 0.5pt dotted #8c8172;
+  padding: 1.2mm 0 1.25mm;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2.5mm;
+}
+.toc-title {
+  font-family: "Playfair Display", serif;
+  font-size: 8.1pt;
+  font-weight: 700;
+  color: #2B2520;
+  line-height: 1.24;
+}
+.toc-pg {
+  font-family: "Oswald", sans-serif;
+  font-size: 7pt;
+  font-weight: 600;
+  color: #44665E;
+  white-space: nowrap;
+}
+.toc-sub {
+  margin-top: 0.4mm;
+  font-family: "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 6.9pt;
+  color: #5a5147;
+  line-height: 1.26;
+}
+
+.manifesto-body p {
+  margin: 0 0 2mm;
+  font-size: 7.55pt;
+  line-height: 1.48;
+  text-align: justify;
+  color: #2B2520;
+}
+.manifesto-body p:first-child::first-letter {
+  float: left;
+  font-family: "Cinzel", serif;
+  font-size: 22pt;
+  line-height: 0.85;
+  padding-right: 1.6mm;
+  padding-top: 0.8mm;
+  color: #44665E;
+  font-weight: 700;
+}
+.manifesto-sig {
+  margin-top: 2.8mm;
+  text-align: right;
+  font-family: "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7.4pt;
+  color: #44665E;
+  padding-top: 1mm;
+}
+
+.cover-foot {
+  margin-top: 2.8mm;
+  border-top: 1.4pt double #44665E;
+  padding-top: 1.8mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Oswald", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #463e36;
+}
+
+/* Interior Typography */
+.article-header {
+  margin-bottom: 3mm;
+  border-bottom: 0.75pt solid #2B2520;
+  padding-bottom: 2mm;
+}
+.article-rubric {
+  font-family: "Oswald", sans-serif;
+  font-size: 6.9pt;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #44665E;
+  margin-bottom: 1mm;
+}
+.article-title {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 15.2pt;
+  font-weight: 700;
+  line-height: 1.18;
+  color: #2B2520;
+}
+.article-subtitle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1.2mm;
+  font-family: "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7.9pt;
+  color: #544b42;
+}
+
+.two-col {
+  display: flex;
+  gap: 6mm;
+}
+.col-half { width: 50%; }
+.two-col-ruled {
+  display: flex;
+  gap: 0;
+}
+.col-left {
+  border-right: 0.55pt solid #b8ae9c;
+  padding-right: 3.25mm;
+  width: 50%;
+}
+.col-right {
+  padding-left: 3.25mm;
+  width: 50%;
+}
+
+.essay-h3 {
+  margin: 2.3mm 0 1.2mm;
+  font-family: "Playfair Display", serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  color: #44665E;
+}
+.essay-h3:first-child { margin-top: 0; }
+
+.body-p {
+  margin: 0 0 1.7mm;
+  font-size: 7.6pt;
+  line-height: 1.46;
+  text-align: justify;
+  color: #2B2520;
+}
+.body-p:last-child { margin-bottom: 0; }
+
+/* Stenographic Debate Box */
+.debate-box {
+  margin-top: 3.4mm;
+  border: 1.2pt solid #44665E;
+  background: #EAE2D2;
+  padding: 2.6mm 3.5mm;
+}
+.debate-box.top-cont {
+  margin-top: 0;
+  margin-bottom: 2.8mm;
+}
+.debate-head {
+  border-bottom: 1pt solid #44665E;
+  padding-bottom: 1.5mm;
+  margin-bottom: 2.4mm;
+}
+.debate-title {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: 11.2pt;
+  font-weight: 700;
+  color: #2B2520;
+}
+.debate-meta {
+  margin-top: 0.8mm;
+  font-family: "Oswald", sans-serif;
+  font-size: 6.7pt;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #44665E;
+}
+.speaker-block {
+  margin-bottom: 2mm;
+}
+.speaker-block:last-child { margin-bottom: 0; }
+.speaker-label {
+  display: inline-block;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Oswald", sans-serif;
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.4mm 2mm;
+  margin-bottom: 1mm;
+}
+.speaker-role {
+  font-family: "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7.1pt;
+  color: #5a5147;
+  margin-left: 1.8mm;
+}
+.transcript-p {
+  margin: 0 0 1.25mm;
+  font-size: 7.5pt;
+  line-height: 1.42;
+  text-align: justify;
+  color: #2B2520;
+}
+.transcript-p:last-child { margin-bottom: 0; }
+
+.inline-plate {
+  border: 1pt solid #44665E;
+  padding: 1.5mm;
+  background: #EAE2D2;
+  margin-bottom: 2.6mm;
+}
+.inline-plate img {
+  width: 100%;
+  display: block;
+  border: 0.5pt solid #2B2520;
+}
+
+/* Data Table */
+.arch-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2.2mm;
+  font-size: 6.8pt;
+}
+.arch-table th {
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Oswald", sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1.2mm 1.6mm;
+  text-align: left;
+  border: 0.6pt solid #44665E;
+}
+.arch-table td {
+  padding: 1.1mm 1.6mm;
+  border: 0.6pt solid #9c9282;
+  background: #F2ECE0;
+  vertical-align: top;
+  line-height: 1.34;
+}
+.arch-table tr:nth-child(even) td {
+  background: #ECE4D4;
+}
+
+/* Page 4 Components */
+.prose-box {
+  border-left: 2pt solid #44665E;
+  padding-left: 3mm;
+  margin-bottom: 2.3mm;
+}
+.prose-title {
+  margin: 0 0 0.7mm;
+  font-family: "Playfair Display", serif;
+  font-size: 10.8pt;
+  font-weight: 700;
+  color: #2B2520;
+}
+.prose-byline {
+  font-family: "Local-OldStandard", serif;
+  font-style: italic;
+  font-size: 7.1pt;
+  color: #44665E;
+  margin-bottom: 1.3mm;
+}
+.prose-p {
+  margin: 0 0 1.4mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.45pt;
+  line-height: 1.44;
+  text-align: justify;
+  color: #2B2520;
+}
+.prose-p:last-child { margin-bottom: 0; }
+
+.review-box {
+  border-top: 1.2pt solid #44665E;
+  padding-top: 1.8mm;
+}
+.review-item {
+  border-bottom: 0.5pt dotted #8c8172;
+  padding: 1.1mm 0;
+}
+.review-item:last-child { border-bottom: none; }
+.review-title {
+  font-family: "Playfair Display", serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: #2B2520;
+  margin-bottom: 0.4mm;
+}
+.review-p {
+  margin: 0;
+  font-size: 7pt;
+  line-height: 1.38;
+  text-align: justify;
+  color: #3a332c;
+}
+
+.schedule-box {
+  border: 1pt solid #44665E;
+  background: #EAE2D2;
+  padding: 2.2mm 2.8mm;
+}
+.schedule-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7pt;
+}
+.schedule-tbl td {
+  padding: 1mm 0.8mm;
+  border-bottom: 0.5pt dotted #9c9282;
+  vertical-align: top;
+  line-height: 1.35;
+}
+.schedule-tbl tr:last-child td { border-bottom: none; }
+.sched-date {
+  width: 24%;
+  font-family: "Oswald", sans-serif;
+  font-weight: 600;
+  color: #44665E;
+  white-space: nowrap;
+}
+
+.academies-band {
+  margin-top: 2.2mm;
+  border: 1.2pt solid #2B2520;
+  padding: 1.9mm 3mm;
+  background: #ECE4D4;
+}
+.academies-title {
+  margin: 0 0 1.2mm;
+  font-family: "Playfair Display", serif;
+  font-size: 9pt;
+  font-weight: 700;
+  color: #2B2520;
+  border-bottom: 0.8pt solid #44665E;
+  padding-bottom: 0.8mm;
+}
+.academies-grid {
+  display: flex;
+  gap: 5mm;
+}
+.acad-col { width: 50%; }
+.acad-p {
+  margin: 0 0 0.9mm;
+  font-size: 6.85pt;
+  line-height: 1.38;
+  text-align: justify;
+  color: #2B2520;
+}
+.acad-p:last-child { margin-bottom: 0; }
+
+.colophon-band {
+  margin-top: 2mm;
+  border-top: 1.6pt double #44665E;
+  padding-top: 1.7mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-text {
+  font-size: 6.7pt;
+  line-height: 1.46;
+  color: #3d352e;
+}
+.colophon-line { margin: 0; }
+.stamp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2.2mm;
+  flex-shrink: 0;
+}
+.vermilion-stamp {
+  width: 14.5mm;
+  height: 14.5mm;
+  border: 1.6pt solid #9B2C2C;
+  padding: 1.2pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9B2C2C;
+}
+.vermilion-stamp-in {
+  width: 100%;
+  height: 100%;
+  border: 0.6pt solid #9B2C2C;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Oswald", sans-serif;
+  font-weight: 600;
+  font-size: 5.8pt;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.stamp-note {
+  font-family: "Oswald", sans-serif;
+  font-size: 6pt;
+  color: #9B2C2C;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & TABLE OF CONTENTS ==================== -->
+<section class="sheet" id="page-1">
+  <div class="cover-outer">
+    <div class="cover-inner">
+      <div class="cover-zh-bar">新潮文艺评论 &middot; 第四卷第四期</div>
+      <div class="cover-title-row">
+        <h1 class="cover-title">THE NEW TIDE REVIEW</h1>
+        <div class="cover-special-tag">Special Issue: Science, Metaphysics &amp; Architectural Rationalism</div>
+      </div>
+
+      <div class="cover-meta-bar">
+        <span>Vol. IV &middot; No. 4</span>
+        <span>April 1, 1922 (11th Year of Constitutional Era)</span>
+        <span>35 Fen (0.35 Official Yuan) &middot; Annual: 3 Yuan 60 Fen</span>
+      </div>
+
+      <div class="cover-plate-wrap">
+        <img src="assets/plate_np16_bookstore_street.jpg" alt="Foochow Road bookshops and publishing quarter, Hujiang">
+        <div class="plate-caption">Cover Plate: Bookshops, lithographic presses, and literary agencies along Foochow Road in Hujiang, spring 1922—the publishing artery from which vernacular monthlies and architectural monographs circulate nationwide.</div>
+      </div>
+
+      <div class="cover-lower">
+        <div class="toc-col">
+          <div class="section-kicker">Table of Contents</div>
+          <ul class="toc-list">
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">Editorial Manifesto: Human Measure Beyond Mechanical Precision</span>
+                <span class="toc-pg">P. 1</span>
+              </div>
+              <div class="toc-sub">The Joint Editorial Board &middot; Introductory Statement</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">Against Hyper-Precision: Chunshui Studio, Geometric Covers &amp; the Silent-Cinema Narrator</span>
+                <span class="toc-pg">P. 2</span>
+              </div>
+              <div class="toc-sub">Shen Weichen &middot; Painting, book design, Spring Willow stagecraft &amp; live narration</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">The Hujiang YMCA Great Debate: "Machines, Wealth, and the Eight-Hour Day"</span>
+                <span class="toc-pg">PP. 2–3</span>
+              </div>
+              <div class="toc-sub">Li Shouchang, Lu Bohong &amp; Xu Gongheng &middot; Verbatim stenographic transcript</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">Steel-Frame vs. Traditional Roof: Rationalism in Modern Public Architecture</span>
+                <span class="toc-pg">P. 3</span>
+              </div>
+              <div class="toc-sub">Yan Hengzhi &amp; Liang Jingyu &middot; With Douglas-fir pile &amp; compensated raft table</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">Stone Bridge, Loom Hum, and Mulberry Groves &amp; Short Book Reviews</span>
+                <span class="toc-pg">P. 4</span>
+              </div>
+              <div class="toc-sub">Zhou Subai &amp; Lin Qinghe &middot; Jiangnan canal-town sketch and spring book notices</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">1922 Summer Lecture Tour &amp; Seven Independent Academies Joint Admissions</span>
+                <span class="toc-pg">P. 4</span>
+              </div>
+              <div class="toc-sub">Academic calendar, autumn entrance examinations &amp; publisher colophon</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="manifesto-col">
+          <div class="section-kicker">Editorial Manifesto</div>
+          <div class="manifesto-body">
+            <p>In the spring of 1922, public debate across our universities turns upon the boundary between scientific method and the conduct of human life. Meanwhile, along the river ports, cotton-mill whistles, steel-framed halls, and new vernacular bookshops reshape daily habit faster than pamphlets can record. Too many observers divide the age into two hostile camps—assigning cold reason to machinery and humane feeling to antiquity. This journal rejects that false partition.</p>
+            <p>Our April special issue pairs aesthetic critique with civic debate and structural engineering. Whether examining Chunshui Studio's quiet resistance to mechanical perfection, transcribing the Hujiang YMCA debate on the eight-hour workday, or weighing 18-meter Douglas-fir friction piles beneath soft alluvial soil, every contributor asks a single question: how shall modern industry serve human dignity rather than flatten it?</p>
+          </div>
+          <div class="manifesto-sig">— Joint Editorial Board: Federal Capital (Xudu), Hujiang &amp; Nanking</div>
+        </div>
+      </div>
+
+      <div class="cover-foot">
+        <span>Edited by Joint Board: Xudu &middot; Hujiang &middot; Nanking</span>
+        <span>Published by New Tide Bookshop, Foochow Road</span>
+        <span>Registered as Periodical Print Matter</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: ESSAY 1 + YMCA DEBATE PART I ==================== -->
+<section class="sheet" id="page-2">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>The New Tide Review &middot; Vol. IV, No. 4 (April 1, 1922)</span>
+      <span>Aesthetics, Print Craft &amp; Public Debate</span>
+      <span class="folio-num">2</span>
+    </div>
+
+    <div class="article-header">
+      <div class="article-rubric">Arts &amp; Stage Criticism</div>
+      <h2 class="article-title">Against Hyper-Precision: Chunshui Studio, Geometric Covers &amp; the Silent-Cinema Narrator</h2>
+      <div class="article-subtitle-row">
+        <span>On tactile craft, modernist book design, and the living voice beside the silent screen</span>
+        <span>By Shen Weichen</span>
+      </div>
+    </div>
+
+    <div class="two-col-ruled">
+      <div class="col-left">
+        <h3 class="essay-h3">I. Chunshui Studio &amp; the Refusal of Mechanical Exactitude</h3>
+        <p class="body-p">Across the port cities, commercial print shops increasingly equate artistic merit with photographic half-tone sharpness—as though a drawing were superior simply because it mimics a brass lens. At their spring exhibition in southern Hujiang, the painters of Chunshui Studio articulated a quiet counter-principle: an aesthetics against hyper-precision. Over-engineered contour lines, they argue, suffocate the breathing space of paper and erase the slight, human tremor of the brush.</p>
+        <p class="body-p">In Chunshui Studio's recent watercolors and single-block woodcuts, the rough fiber of handmade paper remains intentionally visible. Working with restrained washes of pine-celadon, warm ochre, and walnut ink, these artists abandon glossy modeling in favor of direct rhythm and generous blank margin. Far from nostalgic retreat, their restraint answers factory uniformity: precision gauges measure steel girders, but they cannot register a painter's pause before morning river mist.</p>
+
+        <h3 class="essay-h3">II. Geometric Modernism in Book-Cover Design</h3>
+        <p class="body-p">The same clarity is transforming Foochow Road publishing. A decade ago, literary monthlies crowded their wrappers with tangled floral scrolls and dense border filigree. This spring's new vernacular editions embrace crisp geometric modernism: double hairline rules, flat single-color fields, asymmetric margins, and open typographic leading.</p>
+        <p class="body-p">Members of Chunshui Studio have themselves designed wrappers for several Hujiang presses, discarding ornate copperplate vignettes in favor of bold woodblock dividers where pine-celadon ink and warm rag paper set the visual cadence before a single page is turned.</p>
+      </div>
+      <div class="col-right">
+        <p class="body-p">Such cover design shares the spirit of honest architecture. A book needs no papier-mache ornament on its facade when proportion, crisp woodblock framing, and paper texture speak for themselves. By limiting ink runs to walnut black and muted celadon—with only a tiny vermilion inspection seal in the colophon—presses keep retail prices at thirty-five fen so students can afford well-made books.</p>
+
+        <h3 class="essay-h3">III. Spring Willow Drama &amp; the Live Silent-Cinema Narrator</h3>
+        <p class="body-p">Nowhere is the dialogue between modern form and living presence clearer than on stage and in our silent-cinema halls. The Spring Willow Society has stripped modern spoken drama of rigid operatic stereotype, emphasizing measured diction, believable interiors, and plain natural lighting so the playhouse becomes a civic forum for examining family and social duty.</p>
+        <p class="body-p">Meanwhile, in urban silent-film theaters, mechanical celluloid is transformed into an intimate local art by the live narrator (nianbaishi) standing beside the flickering screen. As the projector clicks steadily in the dark, the narrator paces the silent scenes—interpreting foreign customs, voicing dialogue in crisp vernacular, and answering the audience's laughter and sighs in real time. Rather than surrendering to silent machinery, the narrator restores human warmth and shared rhythm to the cinema hall.</p>
+        <p class="body-p">From painter's studio to printed page to darkened hall, a single conviction holds: modern craft succeeds not when precision erases the human hand, but when machine, ink, and living voice answer one another in measured harmony.</p>
+      </div>
+    </div>
+
+    <div class="debate-box" style="margin-top: 2.6mm; padding: 2.2mm 3.4mm;">
+      <div class="debate-head">
+        <h3 class="debate-title">Verbatim Stenographic Transcript: The Hujiang YMCA Great Debate</h3>
+        <div class="debate-meta">Topic: "Machines, Wealth, and the Eight-Hour Day" &middot; March 25, 1922, 7:30 PM &middot; Szechuen Road Hall &middot; Stenographer: Chen Zhiyuan</div>
+      </div>
+
+      <div class="two-col">
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">Li Shouchang</span><span class="speaker-role">(Editor &amp; Labor Education Advocate)</span>
+            <p class="transcript-p">"Gentlemen! Steam turbines in our spinning mills roar day and night; a single tender now weaves ten times the cloth of a hand-loom. By any rational reckoning, machinery should grant workers earlier hours to rest and study. Yet in Yangshupu and Zhabei mills, hands still labor twelve to fourteen hours, and child tenders slump exhausted beside the frames. If machine-born wealth accumulates only inside counting-house safes without securing daily leisure and dignity for laborers, for whom does progress exist?"</p>
+            <p class="transcript-p">"Eight hours for labor, eight for rest, and eight for self-cultivation is no utopian whim—it is the bedrock of constitutional citizenship. Men are not cast-iron gears; without evening schools and time to read the press, no republic can endure. Recent European statutes prove that shorter shifts paired with sound management raise both literacy and craft quality."</p>
+          </div>
+        </div>
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">Lu Bohong</span><span class="speaker-role">(Industrialist &amp; Municipal Philanthropist)</span>
+            <p class="transcript-p">"Mr. Li's humane concern commands respect, yet factory stewardship cannot ignore balance sheets and tariff realities. Domestic mills operate on thin capital while foreign textiles enter port under unequal duties. Should smaller mills slash workdays by a third overnight without cutting wages or raising technical skill, scores would close their gates—throwing tens of thousands into destitution in the very name of rescuing them."</p>
+            <p class="transcript-p">"Reform must proceed in measured stages: institute two ten-hour shifts in larger mills first, pair them with chamber-sponsored vocational night schools to train mechanics, and establish joint mutual-aid savings. Once output per spindle rises and domestic industry stands firm, the eight-hour standard will hold without collapse."</p>
+            <p class="transcript-p">(Floor query by an engineering student: What if owners stall the trial? Mr. Lu replied that municipal offices should publish quarterly shift and night-school ledgers for public review.)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>The New Tide Review &middot; Special Issue</span>
+      <span>(Transcript Concluded on Page 3)</span>
+      <span>Page 2</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: DEBATE PART II + ARCHITECTURAL DEBATE ==================== -->
+<section class="sheet" id="page-3">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>The New Tide Review &middot; Vol. IV, No. 4 (April 1, 1922)</span>
+      <span>Debate Conclusion &amp; Architectural Rationalism</span>
+      <span class="folio-num">3</span>
+    </div>
+
+    <div class="debate-box top-cont">
+      <div class="debate-head">
+        <h3 class="debate-title">The Hujiang YMCA Great Debate (Concluded)</h3>
+        <div class="debate-meta">Closing Engineering Analysis by Xu Gongheng &middot; Floor Poll Record</div>
+      </div>
+      <div class="two-col">
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">Xu Gongheng</span><span class="speaker-role">(Mechanical Engineer &amp; Industrial Economist)</span>
+            <p class="transcript-p">"Mr. Li speaks from civic ethics and Mr. Lu from commercial solvency; workshop measurements bridge both positions. Last autumn I timed weaving output in two Wuxi and Hujiang mills. After the ninth hour, hourly cloth production fell twenty-two percent, broken-thread defects nearly doubled, and seventy percent of belt-and-gear injuries struck during the final evening stretch. Excessive hours ruin both worker and machine."</p>
+          </div>
+        </div>
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">Floor Record</span><span class="speaker-role">(Show of Hands &amp; Adjournment, 10:00 PM)</span>
+            <p class="transcript-p">Mr. Xu demonstrated that rotating three-shift relays paired with improved skylight ventilation and transparent piece-rate ledgers can lower total unit cost by roughly six percent. In the closing show of hands among over four hundred attendees, 312 favored a phased three-year transition to an eight-hour benchmark with mill night schools, while 68 endorsed a joint chamber-labor measurement committee. The hall adjourned amid warm applause.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-header">
+      <div class="article-rubric">Architectural Rationalism Debate</div>
+      <h2 class="article-title">Steel-Frame vs. Traditional Roof: Structural Honesty in Public Building</h2>
+      <div class="article-subtitle-row">
+        <span>Daylighting, soft alluvial foundations, and climate-responsive civic architecture</span>
+        <span>Exchange: Yan Hengzhi &amp; Liang Jingyu</span>
+      </div>
+    </div>
+
+    <div class="two-col-ruled">
+      <div class="col-left">
+        <h3 class="essay-h3">Yan Hengzhi: Strip the Mask, Show the Frame</h3>
+        <p class="body-p">Across newly built university halls, libraries, and municipal chambers, a fashionable compromise has taken root: pouring a reinforced-concrete skeleton below, then crowning it with a massive glazed-tile hip-and-gable roof above. Though praised for ceremonial dignity, this hybrid violates basic architectural rationalism.</p>
+        <p class="body-p">First, consider dead load and public funds. A heavy masonry-and-tile roof inflates upper structural weight by thirty-five to forty percent, forcing oversized columns and deeper footings at steep cost in official yuan. Second, consider daylighting: overhanging double eaves plunge top-floor reading rooms into twilight by mid-afternoon. When a public building stands on steel and concrete, it should express its clean structural frame, generous steel-sash windows, and legible interior zoning without borrowed disguise.</p>
+
+        <h3 class="essay-h3">Liang Jingyu: Deep Piles &amp; Climate Rationalism</h3>
+        <p class="body-p">I join Mr. Yan in condemning theatrical roofs pasted onto concrete boxes. Yet dismissing pitched roofs and shaded verandas wholesale overlooks the soil and climate of the lower Yangtze. Hujiang and Nanking rest upon deep, waterlogged alluvial silt whose bearing capacity differs starkly from the dry bedrock of northern Europe or Manhattan.</p>
+      </div>
+
+      <div class="col-right">
+        <div class="inline-plate">
+          <img src="assets/plate_np16_university.jpg" alt="Nanking university library reading room interior" style="height: 44mm; object-fit: cover;">
+          <div class="plate-caption">Plate II: Modern university reading room in Nanking. Tall casement windows distribute even daylight across study tables, uniting timber-truss clarity with scholarly quiet.</div>
+        </div>
+        <p class="body-p">In our recent campus foundation surveys, we drove 18-meter Douglas-fir friction piles deep into saturated clay and capped them with a compensated raft foundation—excavating enough earth weight to counterbalance the superstructure and hold differential settlement within millimeters. Once the footing is rational, the roof can remain light: slender steel trusses supporting a moderate pitch with projecting eaves that shield tall reading-room windows from monsoon squalls and July glare.</p>
+        <p class="body-p">True architectural rationalism neither imitates foreign flat-roof boxes blindly nor copies imperial brackets by rote; it aligns soil, rain, light, and every official yuan of structural material.</p>
+      </div>
+    </div>
+
+    <table class="arch-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">Structural System</th>
+          <th style="width: 24%;">Foundation &amp; Framing</th>
+          <th style="width: 18%;">Load &amp; Daylighting</th>
+          <th style="width: 16%;">Est. Cost / Sq. Zhang</th>
+          <th style="width: 20%;">Recommended Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Pure Steel-Frame Flat Roof</td>
+          <td>Strip footings or shallow piles; open concrete frame</td>
+          <td>Light dead load; bright top glazing; frequent monsoon waterproofing</td>
+          <td>~850 Official Yuan</td>
+          <td>Dry firm soils and dense commercial office blocks</td>
+        </tr>
+        <tr>
+          <td>Heavy Glazed-Tile Big Roof</td>
+          <td>Oversized concrete columns carrying heavy timber-tile crown</td>
+          <td>+35–40% roof dead load; deep eaves dim upper reading rooms</td>
+          <td>1,200+ Official Yuan</td>
+          <td>High expenditure; suited only to ceremonial halls</td>
+        </tr>
+        <tr>
+          <td>18m Douglas-Fir Friction Piles + Compensated Raft</td>
+          <td>18m friction piles under compensated raft; light steel pitched truss</td>
+          <td>Even settlement; high clerestory daylight with rain &amp; sun shade</td>
+          <td>~960 Official Yuan</td>
+          <td>Ideal for Yangtze alluvial campuses and public libraries</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>The New Tide Review &middot; Architectural Rationalism</span>
+      <span>(Engineers &amp; Architects Invited to Submit Further Notes)</span>
+      <span>Page 3</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: PROSE, REVIEWS, LECTURE TOUR, ACADEMIES, COLOPHON ==================== -->
+<section class="sheet" id="page-4">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>The New Tide Review &middot; Vol. IV, No. 4 (April 1, 1922)</span>
+      <span>Vernacular Prose, Book Reviews &amp; Academic Notices</span>
+      <span class="folio-num">4</span>
+    </div>
+
+    <div class="two-col-ruled">
+      <div class="col-left" style="width: 53%; padding-right: 4mm;">
+        <div class="prose-box">
+          <h2 class="prose-title">Stone Bridge, Loom Hum, and Mulberry Groves</h2>
+          <div class="prose-byline">A Jiangnan Canal-Town Sketch &middot; By Zhou Subai</div>
+          <p class="prose-p">Two mornings before Qingming, I hired a black-awning skiff south from the western gate of Suzhou. River mist still clung to the water; each granite arch completed a clean circle with its reflection as farm boats laden with spring bamboo shoots glided beneath, oars shattering the whitewashed gables into ripples like an album leaf from fifty years past.</p>
+          <p class="prose-p">Yet just past the third single-arch stone bridge, a steady, rhythmic hum drifted across the breeze. Beyond rows of bright-green mulberry trees rose two square red-brick chimneys—the Hengfeng Steam Filature built two winters ago. Along the flagstone towpath, young women carrying lunch baskets walked briskly toward the morning shift, nodding easily to an old boatman hauling baskets to market without a trace of strangeness between them.</p>
+          <p class="prose-p">At noon in the bridgehead teahouse, the old proprietor tallied the change: where wooden hand-reels once spoiled cocoons in the plum rains, steam-heated basins now keep silk prices steady, and the mill's gift bought glass windows and arithmetic charts for the town primary school. Only the stone landing beneath the oldest mulberry still holds deep grooves worn by tow-ropes over centuries. Jiangnan does not shatter its past; like canal water, it carries both stone arch and loom hum quietly downstream.</p>
+        </div>
+
+        <div class="review-box">
+          <div class="section-kicker">Short Book Reviews &middot; By Lin Qinghe</div>
+          <div class="review-item">
+            <div class="review-title">Elements of Modern Building Structure &middot; Commercial Press &middot; 85 Fen</div>
+            <p class="review-p">Free of abstract jargon, thirty-two measured diagrams explain brick, steel framing, and soft-soil pile mechanics in lucid prose suited to engineering freshmen and municipal surveyors.</p>
+          </div>
+          <div class="review-item">
+            <div class="review-title">Selected Vernacular Essays, Series I &middot; Yadong Library &middot; 60 Fen</div>
+            <p class="review-p">Forty brief sketches from the past three years, shedding ornate parallelism to observe workshops, canal towns, and study desks—proof that new prose has matured into quiet craft.</p>
+          </div>
+          <div class="review-item">
+            <div class="review-title">European Industry &amp; the Workday &middot; Zhonghua Book Co. &middot; 1 Yuan 20 Fen</div>
+            <p class="review-p">Traces nineteenth-century factory acts and eight-hour output statistics in Britain, France, and Germany; an indispensable companion to this issue's YMCA debate transcript.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right" style="width: 47%; padding-left: 4mm; display: flex; flex-direction: column;">
+        <div class="inline-plate" style="margin-bottom: 2.4mm;">
+          <img src="assets/plate_np16_rural_bridge.jpg" alt="Jiangnan stone canal bridge and waterway" style="height: 66mm; object-fit: cover; object-position: center;">
+          <div class="plate-caption">Plate III: Stone arch bridge and canal-front dwellings in Jiangnan, where wooden cargo boats and new steam silk filatures share the same waterways in 1922.</div>
+        </div>
+
+        <div class="schedule-box">
+          <div class="section-kicker" style="margin-bottom: 1.8mm;">1922 Summer Lecture Tour Schedule</div>
+          <table class="schedule-tbl">
+            <tr>
+              <td class="sched-date">July 8–10</td>
+              <td>Hujiang YMCA Hall &middot; Li Shouchang on Labor Night Schools; Shen Weichen on Woodcut &amp; Book Design</td>
+            </tr>
+            <tr>
+              <td class="sched-date">July 15–17</td>
+              <td>Nanking Chengxian Hall &middot; Liang Jingyu on Alluvial Foundations; Yan Hengzhi on Campus Planning</td>
+            </tr>
+            <tr>
+              <td class="sched-date">July 25–27</td>
+              <td>Hangzhou West Lake Institute &middot; Zhou Subai on Vernacular Prose Rhythm; Lin Qinghe on Modern Publishing</td>
+            </tr>
+            <tr>
+              <td class="sched-date">Aug. 6–9</td>
+              <td>Federal Capital (Xudu) Hall &middot; Joint Symposium: Scientific Method and Humane Education</td>
+            </tr>
+          </table>
+          <p class="acad-p" style="margin-top: 1.6mm; color: #44665E;">Admission: Single-lecture auditor pass 10 Fen (0.10 Official Yuan); enrolled students half-price (5 Fen) with school badge at New Tide Bookshop branches.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="academies-band">
+      <h3 class="academies-title">Joint Autumn 1922 Admission Notice: Seven Independent Academies</h3>
+      <div class="academies-grid">
+        <div class="acad-col">
+          <p class="acad-p">1. Participating Academies: Soochow Academy of Arts &amp; Sciences (Suzhou), Jinling Institute of Engineering (Nanking), Hujiang College of Architecture &amp; Fine Arts (Hujiang), West Lake Humanities Academy (Hangzhou), Chujiang School of Law &amp; Civics (Hankou), Yenching Science Academy (Peiping), and Lingnan Agricultural &amp; Technical Institute (Canton)—all independent and non-partisan.</p>
+          <p class="acad-p">2. Eligibility &amp; Subjects: Open to middle-school graduates or equivalent. Written tests cover Chinese (vernacular essay and classical reading), Mathematics, Foreign Language, and one elective (History/Geography or Physics/Chemistry); Architecture &amp; Fine Arts applicants add freehand sketching and geometric drafting.</p>
+        </div>
+        <div class="acad-col">
+          <p class="acad-p">3. Examination &amp; Tuition: Registration opens May 1 and closes June 20; examinations convene July 12–14 simultaneously in Xudu, Hujiang, Nanking, and Canton. Tuition ranges from 24 to 32 Official Yuan per semester (dormitory 6 Yuan); need-based scholarships and library work-study posts waive full tuition for qualified students.</p>
+          <p class="acad-p">4. Prospectus: Send a 2-Fen return stamp to the Joint Admissions Desk, New Tide Bookshop, Foochow Road, Hujiang.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="colophon-band">
+      <div class="colophon-text">
+        <p class="colophon-line">Published: April 1, 1922 (11th Year of Constitutional Era) &middot; Vol. IV, No. 4 (First Printing)</p>
+        <p class="colophon-line">Editors: Joint Editorial Board of The New Tide Review (Federal Capital Xudu &middot; Hujiang &middot; Nanking) &middot; Distributor: New Tide Bookshop, Foochow Rd.</p>
+        <p class="colophon-line">Rates: Single Copy 35 Fen (0.35 Official Yuan) &middot; Six Months (6 Issues) 1 Yuan 90 Fen &middot; Annual (12 Issues) 3 Yuan 60 Fen (Domestic Post Included)</p>
+        <p class="colophon-line">Press Books: Chunshui Woodcut Portfolio (90 Fen) &middot; Lectures on Modern Architecture (1 Yuan 10 Fen) &middot; Spring Willow Plays (75 Fen)</p>
+      </div>
+      <div class="stamp-wrap">
+        <div class="stamp-note">Copyright<br>Reserved<br>New Tide</div>
+        <div class="vermilion-stamp">
+          <div class="vermilion-stamp-in">
+            <span>INSP.</span>
+            <span>SEAL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>The New Tide Review &middot; Vol. IV, No. 4</span>
+      <span>Printed April 1, 1922</span>
+      <span>Page 4</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

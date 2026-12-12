@@ -93,10 +93,16 @@ func _on_level_ready() -> void:
 	_populate_initial_inventory()
 	_build_status_overlay()
 
+	if is_instance_valid(_ball40) and _ball40.has_signal("thrown_impacted"):
+		if not _ball40.is_connected("thrown_impacted", Callable(self, "_on_ball_thrown_impacted")):
+			_ball40.connect("thrown_impacted", Callable(self, "_on_ball_thrown_impacted"))
 	if is_instance_valid(_player):
 		_player.yaw = 0.0
 		_player.body_yaw = 0.0
 		_player.pitch = deg_to_rad(-16.0)
+		if _player.has_signal("two_handed_throw_requested"):
+			if not _player.is_connected("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested")):
+				_player.connect("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested"))
 	_update_hud()
 
 
@@ -175,10 +181,12 @@ func try_carry_ball(ball: BallPropScript) -> Dictionary:
 		return {"ok": false, "reason": "not_carryable"}
 	if _inventory == null or not is_instance_valid(_player):
 		return {"ok": false, "reason": "missing_runtime"}
-	if is_instance_valid(_carried_ball):
-		_last_feedback = "Already carrying a ball."
+	if is_instance_valid(_carried_ball) or _player.is_carrying_two_handed():
+		_last_feedback = "Already carrying a two-handed object."
 		_update_hud()
 		return {"ok": false, "reason": "already_carrying"}
+
+	_prepare_hands_for_two_handed()
 
 	var item: Dictionary = ball.make_inventory_item()
 	var uid := str(_inventory.call("add_item_to_container", SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, item))
@@ -190,7 +198,7 @@ func try_carry_ball(ball: BallPropScript) -> Dictionary:
 	ball.set_carried_state(true)
 	_player.hold_two_handed(ball)
 	_carried_ball = ball
-	_last_feedback = "Carrying %s ball two-handed. Press [Q] to drop & roll forward." % ball.size_preset
+	_last_feedback = "Carrying %s ball two-handed. Press [Q] to drop & roll, or hold [LMB] to throw." % ball.size_preset
 	_update_hud()
 	return {"ok": true, "uid": uid}
 
@@ -230,7 +238,107 @@ func _release_and_roll_carried_ball() -> void:
 		if facing_forward.length_squared() > 0.0001:
 			facing_forward = facing_forward.normalized()
 	ball.apply_drop_roll_impulse(facing_forward)
+	_restore_stowed_hands()
 	_last_feedback = "Dropped %s ball with a gentle forward roll." % ball.size_preset
+	_update_hud()
+
+
+func _is_lantern_item(item: Dictionary) -> bool:
+	if item.is_empty():
+		return false
+	var item_id := ITEM_DATA_SCRIPT.get_item_id(item).to_lower()
+	if item_id.contains("lantern"):
+		return true
+	var cat := str(item.get("category", "")).to_lower()
+	if cat == "lantern" or cat == "light_source":
+		return true
+	var tags: Variant = item.get("tags", [])
+	if tags is Array:
+		for t in tags:
+			var ts := str(t).to_lower()
+			if ts == "lantern" or ts == "light_source":
+				return true
+	return false
+
+
+func _prepare_hands_for_two_handed() -> void:
+	if not is_instance_valid(_inventory) or not _inventory.has_method("prepare_hands_for_two_handed"):
+		return
+	var prep_res: Variant = _inventory.call("prepare_hands_for_two_handed")
+	if not (prep_res is Dictionary):
+		return
+	var stowed: Variant = (prep_res as Dictionary).get("stowed", [])
+	if not (stowed is Array):
+		return
+	for rec_var in stowed:
+		if not (rec_var is Dictionary):
+			continue
+		var rec: Dictionary = rec_var
+		var target_cid := StringName(str(rec.get("target_container", "")))
+		if target_cid == SLOT_INVENTORY_SCRIPT.CONTAINER_STRAP and _is_lantern_item(rec.get("item", {}) as Dictionary):
+			if is_instance_valid(_player) and _player.has_method("mount_lantern_to_belt"):
+				_player.call("mount_lantern_to_belt")
+			break
+
+
+func _restore_stowed_hands() -> void:
+	if not is_instance_valid(_inventory) or not _inventory.has_method("restore_stowed_hands"):
+		return
+	var restored: Variant = _inventory.call("restore_stowed_hands")
+	if not (restored is Array):
+		return
+	for rec_var in restored:
+		if not (rec_var is Dictionary):
+			continue
+		var rec: Dictionary = rec_var
+		if _is_lantern_item(rec.get("item", {}) as Dictionary):
+			if is_instance_valid(_player) and _player.has_method("restore_lantern_from_belt"):
+				_player.call("restore_lantern_from_belt")
+			break
+
+
+func _clear_two_handed_from_inventory() -> void:
+	if not is_instance_valid(_inventory):
+		return
+	for cid in [SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND]:
+		var c = _inventory.call("get_storage_container", cid)
+		if c == null:
+			continue
+		var p: Dictionary = c.get_placement_in_slot(0)
+		if p.is_empty():
+			continue
+		var item_dict: Dictionary = p.get("item", {})
+		if str(item_dict.get("grip_mode", "")) == "two_handed":
+			_inventory.call("remove_item_by_uid", cid, str(p.get("uid", "")))
+
+
+func _on_two_handed_throw_requested(
+	prop: Node3D,
+	impulse_velocity: Vector3,
+	_angular_vel: Vector3
+) -> void:
+	var preset_name: String = "40x40"
+	if prop is BallPropScript:
+		var ball := prop as BallPropScript
+		preset_name = ball.size_preset
+		if ball == _carried_ball:
+			_carried_ball = null
+	elif is_instance_valid(_carried_ball):
+		preset_name = _carried_ball.size_preset
+		_carried_ball = null
+	_clear_two_handed_from_inventory()
+	_restore_stowed_hands()
+	var throw_speed: float = impulse_velocity.length()
+	if throw_speed > 0.1:
+		_last_feedback = "Threw %s ball (%.1f m/s)!" % [preset_name, throw_speed]
+	else:
+		_last_feedback = "Threw %s ball!" % preset_name
+	_update_hud()
+
+
+func _on_ball_thrown_impacted(speed: float, collider: Node) -> void:
+	var hit_name: String = str(collider.name) if is_instance_valid(collider) else "surface"
+	_last_feedback = "Thrown ball impacted %s (%.1f m/s)." % [hit_name, speed]
 	_update_hud()
 
 

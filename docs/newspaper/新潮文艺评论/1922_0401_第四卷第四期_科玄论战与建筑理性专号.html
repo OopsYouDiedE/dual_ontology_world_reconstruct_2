@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新潮文艺评论（第四卷第四期 · 科玄论战与建筑理性专号）— 承宪十一年四月一日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 285mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #cfc6b4; color: #2B2520;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; box-shadow: 0 3px 14px rgba(43,37,32,0.22); }
+}
+
+.sheet {
+  width: 210mm; height: 285mm;
+  margin: 0 auto;
+  padding: 9mm 11mm 9mm 11mm;
+  background: #F2ECE0;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Page 1 Cover Frame */
+.cover-outer {
+  width: 100%; height: 267mm;
+  border: 2pt solid #44665E;
+  padding: 2.2pt;
+  position: relative;
+}
+.cover-inner {
+  width: 100%; height: 100%;
+  border: 0.75pt solid #44665E;
+  padding: 5.5mm 6.5mm 4.8mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Interior Book-Journal Frame (Pages 2-4) */
+.page-inner {
+  width: 100%; height: 267mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.8mm;
+  margin-bottom: 3.6mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.14em;
+  color: #44665E;
+}
+.running-head .folio-num {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  font-size: 8.2pt;
+  color: #2B2520;
+}
+
+.page-footer {
+  margin-top: auto;
+  border-top: 0.75pt solid #44665E;
+  padding-top: 1.6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.1em;
+  color: #5a5147;
+}
+
+/* Cover Masthead */
+.cover-en-bar {
+  text-align: center;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.28em;
+  color: #44665E;
+  border-bottom: 0.75pt solid #44665E;
+  padding-bottom: 2mm;
+  margin-bottom: 3mm;
+}
+.cover-title-row {
+  text-align: center;
+  margin-bottom: 2.4mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 33pt;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: #2B2520;
+  line-height: 1.12;
+}
+.cover-special-tag {
+  display: inline-block;
+  margin-top: 2.4mm;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.6pt;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  padding: 1.6mm 6mm 1.6mm 7mm;
+}
+.cover-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1.4pt solid #2B2520;
+  border-bottom: 0.75pt solid #2B2520;
+  padding: 1.8mm 1mm;
+  margin: 2.6mm 0 4.2mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  color: #2B2520;
+}
+
+/* Cover Featured Plate */
+.cover-plate-wrap {
+  border: 1.1pt solid #44665E;
+  padding: 1.8mm;
+  background: #EAE2D2;
+  margin-bottom: 3.4mm;
+}
+.cover-plate-wrap img {
+  width: 100%;
+  height: 78mm;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border: 0.5pt solid #2B2520;
+}
+.plate-caption {
+  margin-top: 1.8mm;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 7.4pt;
+  line-height: 1.4;
+  color: #463e36;
+  text-align: center;
+}
+
+/* Cover Lower 2-Column Split */
+.cover-lower {
+  display: flex;
+  gap: 6mm;
+  flex: 1;
+}
+.toc-col {
+  width: 55%;
+  border-right: 0.75pt solid #44665E;
+  padding-right: 5.5mm;
+}
+.manifesto-col {
+  width: 45%;
+  display: flex;
+  flex-direction: column;
+}
+.section-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #44665E;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.3mm;
+  margin: 0 0 3mm;
+}
+.toc-list {
+  list-style: none;
+  margin: 0; padding: 0;
+}
+.toc-item {
+  border-bottom: 0.5pt dotted #8c8172;
+  padding: 1.5mm 0 1.6mm;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+}
+.toc-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  color: #2B2520;
+  line-height: 1.35;
+}
+.toc-pg {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  color: #44665E;
+  white-space: nowrap;
+}
+.toc-sub {
+  margin-top: 0.7mm;
+  font-family: "Local-ZhuqueFangsong", serif;
+  font-size: 7.6pt;
+  color: #5a5147;
+  line-height: 1.35;
+}
+
+.manifesto-body p {
+  margin: 0 0 2.6mm;
+  font-size: 8.6pt;
+  line-height: 1.62;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.manifesto-sig {
+  margin-top: 3mm;
+  text-align: right;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 8pt;
+  color: #44665E;
+  padding-top: 1.5mm;
+}
+
+.cover-foot {
+  margin-top: 3.2mm;
+  border-top: 1.4pt double #44665E;
+  padding-top: 2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.1em;
+  color: #463e36;
+}
+
+/* Interior Typography & 2-Column Layout */
+.article-header {
+  margin-bottom: 3.4mm;
+  border-bottom: 0.75pt solid #2B2520;
+  padding-bottom: 2.2mm;
+}
+.article-rubric {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #44665E;
+  margin-bottom: 1.2mm;
+}
+.article-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 16.5pt;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.24;
+  color: #2B2520;
+}
+.article-subtitle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1.5mm;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 8.4pt;
+  color: #544b42;
+}
+
+.two-col {
+  display: flex;
+  gap: 6.5mm;
+}
+.col-half {
+  width: 50%;
+}
+.col-left {
+  border-right: 0.55pt solid #b8ae9c;
+  padding-right: 3.25mm;
+  width: 50%;
+}
+.col-right {
+  padding-left: 3.25mm;
+  width: 50%;
+}
+.two-col-ruled {
+  display: flex;
+  gap: 0;
+}
+
+.essay-h3 {
+  margin: 2.6mm 0 1.4mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #44665E;
+  letter-spacing: 0.08em;
+}
+.essay-h3:first-child { margin-top: 0; }
+
+.body-p {
+  margin: 0 0 2.2mm;
+  font-size: 8.75pt;
+  line-height: 1.62;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.body-p:last-child { margin-bottom: 0; }
+
+/* Stenographic Debate Box */
+.debate-box {
+  margin-top: 4mm;
+  border: 1.2pt solid #44665E;
+  background: #EAE2D2;
+  padding: 3.4mm 4.2mm 3.4mm;
+}
+.debate-box.top-cont {
+  margin-top: 0;
+  margin-bottom: 4.2mm;
+}
+.debate-head {
+  border-bottom: 1pt solid #44665E;
+  padding-bottom: 1.8mm;
+  margin-bottom: 2.8mm;
+}
+.debate-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 12.2pt;
+  font-weight: 900;
+  color: #2B2520;
+  letter-spacing: 0.08em;
+}
+.debate-meta {
+  margin-top: 1mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.1pt;
+  letter-spacing: 0.08em;
+  color: #44665E;
+}
+.speaker-block {
+  margin-bottom: 2.4mm;
+}
+.speaker-block:last-child { margin-bottom: 0; }
+.speaker-label {
+  display: inline-block;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 0.5mm 2.2mm;
+  margin-bottom: 1.2mm;
+}
+.speaker-role {
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.4pt;
+  color: #5a5147;
+  margin-left: 2mm;
+}
+.transcript-p {
+  margin: 0 0 1.8mm;
+  font-size: 8.45pt;
+  line-height: 1.56;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.transcript-p:last-child { margin-bottom: 0; }
+
+/* Interior Plate Box */
+.inline-plate {
+  border: 1pt solid #44665E;
+  padding: 1.6mm;
+  background: #EAE2D2;
+  margin-bottom: 3mm;
+}
+.inline-plate img {
+  width: 100%;
+  display: block;
+  border: 0.5pt solid #2B2520;
+}
+
+/* Data Table */
+.arch-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 3.4mm;
+  font-size: 7.5pt;
+}
+.arch-table th {
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 1.5mm 2mm;
+  text-align: left;
+  border: 0.6pt solid #44665E;
+}
+.arch-table td {
+  padding: 1.4mm 2mm;
+  border: 0.6pt solid #9c9282;
+  background: #F2ECE0;
+  vertical-align: top;
+  line-height: 1.42;
+}
+.arch-table tr:nth-child(even) td {
+  background: #ECE4D4;
+}
+
+/* Page 4 Components */
+.prose-box {
+  border-left: 2pt solid #44665E;
+  padding-left: 3.2mm;
+  margin-bottom: 2.5mm;
+}
+.prose-title {
+  margin: 0 0 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 12pt;
+  font-weight: 900;
+  color: #2B2520;
+}
+.prose-byline {
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.6pt;
+  color: #44665E;
+  margin-bottom: 2mm;
+}
+.prose-p {
+  margin: 0 0 2mm;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 8.55pt;
+  line-height: 1.58;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.prose-p:last-child { margin-bottom: 0; }
+
+.review-box {
+  border-top: 1.2pt solid #44665E;
+  padding-top: 2.2mm;
+}
+.review-item {
+  border-bottom: 0.5pt dotted #8c8172;
+  padding: 1.5mm 0;
+}
+.review-item:last-child { border-bottom: none; }
+.review-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.3pt;
+  font-weight: 700;
+  color: #2B2520;
+  margin-bottom: 0.6mm;
+}
+.review-p {
+  margin: 0;
+  font-size: 7.9pt;
+  line-height: 1.48;
+  text-align: justify;
+  color: #3a332c;
+}
+
+.schedule-box {
+  border: 1pt solid #44665E;
+  background: #EAE2D2;
+  padding: 2.4mm 3mm;
+}
+.schedule-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.4pt;
+}
+.schedule-tbl td {
+  padding: 1.1mm 1mm;
+  border-bottom: 0.5pt dotted #9c9282;
+  vertical-align: top;
+  line-height: 1.38;
+}
+.schedule-tbl tr:last-child td { border-bottom: none; }
+.sched-date {
+  width: 24%;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 700;
+  color: #44665E;
+  white-space: nowrap;
+}
+
+.academies-band {
+  margin-top: 2.4mm;
+  border: 1.2pt solid #2B2520;
+  padding: 2.1mm 3.2mm;
+  background: #ECE4D4;
+}
+.academies-title {
+  margin: 0 0 1.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10pt;
+  font-weight: 900;
+  color: #2B2520;
+  letter-spacing: 0.1em;
+  border-bottom: 0.8pt solid #44665E;
+  padding-bottom: 1.2mm;
+}
+.academies-grid {
+  display: flex;
+  gap: 5mm;
+}
+.acad-col { width: 50%; }
+.acad-p {
+  margin: 0 0 1.3mm;
+  font-size: 7.7pt;
+  line-height: 1.46;
+  text-align: justify;
+  color: #2B2520;
+}
+.acad-p:last-child { margin-bottom: 0; }
+
+/* Colophon & Vermilion Stamp */
+.colophon-band {
+  margin-top: 3mm;
+  border-top: 1.6pt double #44665E;
+  padding-top: 2.4mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-text {
+  font-size: 7.2pt;
+  line-height: 1.5;
+  color: #3d352e;
+}
+.colophon-line {
+  margin: 0;
+}
+.stamp-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2.5mm;
+  flex-shrink: 0;
+}
+.vermilion-stamp {
+  width: 14.5mm;
+  height: 14.5mm;
+  border: 1.6pt solid #9B2C2C;
+  padding: 1.2pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9B2C2C;
+}
+.vermilion-stamp-in {
+  width: 100%;
+  height: 100%;
+  border: 0.6pt solid #9B2C2C;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 900;
+  font-size: 8.5pt;
+  line-height: 1.15;
+  letter-spacing: 0.12em;
+}
+.stamp-note {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  color: #9B2C2C;
+  line-height: 1.35;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & TABLE OF CONTENTS ==================== -->
+<section class="sheet" id="page-1">
+  <div class="cover-outer">
+    <div class="cover-inner">
+      <div class="cover-en-bar">THE NEW TIDE REVIEW &middot; MONTHLY OF LETTERS, ARTS &amp; ARCHITECTURE</div>
+      <div class="cover-title-row">
+        <h1 class="cover-title">新潮文艺评论</h1>
+        <div class="cover-special-tag">科玄论战与建筑理性专号</div>
+      </div>
+
+      <div class="cover-meta-bar">
+        <span>第四卷 第四期</span>
+        <span>承宪十一年四月一日（公元1922年4月1日）</span>
+        <span>每册官圆三角五分 &middot; 全年十二册三圆六角</span>
+      </div>
+
+      <div class="cover-plate-wrap">
+        <img src="assets/plate_np16_bookstore_street.jpg" alt="沪江四马路书业与印书街景">
+        <div class="plate-caption">封面图版：沪江四马路文化街书坊与石印馆林立之春景。承宪十一年春，新文化月刊、白话丛书与建筑图谱皆自此街流布全国。</div>
+      </div>
+
+      <div class="cover-lower">
+        <div class="toc-col">
+          <div class="section-kicker">本期目次 &middot; CONTENTS</div>
+          <ul class="toc-list">
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">卷首宣言：在机械精密之外重寻人之尺度</span>
+                <span class="toc-pg">第一页</span>
+              </div>
+              <div class="toc-sub">联合编辑部 &middot; 专号发刊辞</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">反过度精密美学：春水画社、装帧几何与默片念白师</span>
+                <span class="toc-pg">第二页</span>
+              </div>
+              <div class="toc-sub">沈微尘 &middot; 绘画、书籍设计及春柳社剧场观察</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">沪江青年会大辩论速记：《机器、财富与八小时工作制》</span>
+                <span class="toc-pg">第二—三页</span>
+              </div>
+              <div class="toc-sub">李守常、陆伯鸿、徐公衡 &middot; 现场速记全文</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">钢骨水泥与传统大屋顶：近代公共建筑理性论争</span>
+                <span class="toc-pg">第三页</span>
+              </div>
+              <div class="toc-sub">严衡之、梁景宇 &middot; 附花旗松摩擦桩与补偿筏板结构表</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">江南水乡散记：《石桥、机声与桑园》暨新书短评</span>
+                <span class="toc-pg">第四页</span>
+              </div>
+              <div class="toc-sub">周素白、林清和 &middot; 运河市镇工业转型纪行与书目评介</div>
+            </li>
+            <li class="toc-item">
+              <div class="toc-head-row">
+                <span class="toc-title">暑期巡回讲演日程及七所独立书院秋季招生简章</span>
+                <span class="toc-pg">第四页</span>
+              </div>
+              <div class="toc-sub">承宪十一年暑期学界纪事与本社版权书目</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="manifesto-col">
+          <div class="section-kicker">卷首宣言 &middot; MANIFESTO</div>
+          <div class="manifesto-body">
+            <p>承宪十一年春，学界方以科学与人生观之辩相激荡，而通商大埠之间，纱厂汽笛、钢骨广厦与新式书局亦日新月异。世人每谓理性属于机器，情感属于旧籍，遂将工业技艺与人文审美截然两分。本刊同人深以为不然。</p>
+            <p>本期特辑《科玄论战与建筑理性专号》，旨在打破空谈玄理与盲崇精密之双弊。无论春水画社于生宣纸面保留笔触温度，抑或沪江青年会席间就八小时工制反复诘难，皆系于同一追问：当近代机械进入日常，公共生活应以何种尺度安顿人之尊严？</p>
+            <p>建筑尤为一时代思想之石刻。严衡之与梁景宇二君就钢骨平顶与传统飞檐之争，不尚浮词，直探冲积软土下十八米花旗松摩擦桩与补偿筏板之实理。愿读者自笔墨、工时、梁柱与水乡散记之中，见出一个清醒而有温情的新潮时代。</p>
+          </div>
+          <div class="manifesto-sig">—— 联邦虚都 &middot; 沪江 &middot; 南京 联合编辑部 谨启</div>
+        </div>
+      </div>
+
+      <div class="cover-foot">
+        <span>联邦虚都 &middot; 沪江 &middot; 南京 联合编辑部编辑</span>
+        <span>沪江四马路新潮书社总发行</span>
+        <span>邮局特准挂号认为新闻纸类</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: ESSAY 1 + YMCA DEBATE PART I ==================== -->
+<section class="sheet" id="page-2">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>新潮文艺评论 &middot; 第四卷第四期（承宪十一年四月一日）</span>
+      <span>艺术评论与公共辩论实录</span>
+      <span class="folio-num">2</span>
+    </div>
+
+    <div class="article-header">
+      <div class="article-rubric">文艺与剧场专论 &middot; AESTHETICS &amp; STAGE</div>
+      <h2 class="article-title">反过度精密美学：春水画社、装帧几何与默片念白师</h2>
+      <div class="article-subtitle-row">
+        <span>论工业时代手工温润感、平面构成与银幕口述艺术之共生</span>
+        <span>文／沈微尘</span>
+      </div>
+    </div>
+
+    <div class="two-col-ruled">
+      <div class="col-left">
+        <h3 class="essay-h3">一、春水画社与“反过度精密”之自觉</h3>
+        <p class="body-p">近岁洋画传习之风日盛，市肆间颇以照相铜版之毫发毕现为极则，仿佛画幅愈似光学镜头所摄，便愈合于科学精神。然而沪江城南之春水画社诸子，却于今春联展中提出“反过度精密”之说，以为过度追摹机械轮廓，反使画面失却呼吸与人手之微颤。</p>
+        <p class="body-p">观春水画社近作，不论水彩写生抑或木刻单色版画，皆刻意存留粗纹毛边纸之纤维颗粒，以松青、赭石与暖墨三色相谐，舍弃繁琐光影过渡，转求物象神气与构图留白。此非复古逃避，乃是对工厂流水线千篇一律之清醒回应：精密仪器诚可测量砖石，却不可替代画者凝视市井晨雾时片刻之迟疑与温情。</p>
+
+        <h3 class="essay-h3">二、书籍装帧的几何现代主义转向</h3>
+        <p class="body-p">同此精神，亦已悄然改变四马路书业之面貌。十年前文艺期刊封面，多喜缠枝花卉、仕女线描与繁复西洋卷草，排版密不透风。今春新出各刊与白话丛书，则纷纷改采明快之几何构成：以粗细双栏定界，借单色平涂色块与大方留白托出题字，铅字行距宽舒，读之眉目朗然。</p>
+        <p class="body-p">春水画社同人亦尝为沪上数家书局设计新刊封面，摒弃繁琐铜版花边，仅以木刻几何线条分割版面，让松青与暖纸自成节奏。读者手捧一册，尚未展卷，便已感其明净克制之现代气度。</p>
+      </div>
+      <div class="col-right">
+        <p class="body-p">此种装帧几何现代主义，实与建筑理性相通。书页如屋宇，不必借浮雕泥塑夸饰门面，唯凭比例匀称、栏线刚劲与纸墨触感，即可生出肃穆而轻盈之书卷气。装帧家以木刻双线框定版心，仅于版权处钤一小方朱红检印，既节印刷工本，亦使普通学子以官圆三角五分之价，得赏精雅之出版工艺。</p>
+
+        <h3 class="essay-h3">三、春柳社话剧与默片影院的“念白师”</h3>
+        <p class="body-p">若论当代都市最具生气之叙事艺术，除春柳社诸君严谨排演之新派话剧外，莫过于各埠影戏院中默片与念白师之相得益彰。春柳社力戒旧戏脸谱化之浮夸，注重台词节律、布景写实与人物心理递进，其灯光调度亦崇尚素朴自然，使剧场成为讨论家庭、教育与公共道德之严肃空间。</p>
+        <p class="body-p">至于无声电影，虽赖机械胶片放映，却因银幕之旁常立一位念白师而化冰冷影戏为活色生香之现场艺术。当放映机咔嗒转动，念白师随画面节奏抑扬顿挫，时而为异邦默片补述风土，时而以清朗白话代剧中人传神达意，并与台下观众笑叹呼应。此种以人声温热补足无声光影之创造，正显出机械媒介与本土口述传统并行不悖之妙处。</p>
+        <p class="body-p">由画室、书页而至银幕，凡此种种皆指向同一审美信念：现代工艺之可贵，不在以冰冷精确抹去人迹，而在令机器、纸墨与声腔彼此照应，为凡常生活留出一寸温润余地。</p>
+      </div>
+    </div>
+
+    <div class="debate-box" style="margin-top: 5mm; padding: 4mm 4.5mm;">
+      <div class="debate-head">
+        <h3 class="debate-title">沪江青年会大辩论速记实录：《机器、财富与八小时工作制》</h3>
+        <div class="debate-meta">时间：承宪十一年三月二十五日晚七时半 &middot; 地点：沪江四川路青年会大礼堂 &middot; 速记：陈致远（全文核校）</div>
+      </div>
+
+      <div class="two-col">
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">李守常</span><span class="speaker-role">（报刊主笔、劳工教育倡议者）</span>
+            <p class="transcript-p">“诸君！今日纱厂与机器局之蒸汽轮日夜轰鸣，一人操机所织之布，已十倍于昔日手梭。照理言之，机器既已替人省力，工人每日理当早归读书，与家人共叙天伦。然而试观杨树浦与闸北各厂，工友竟仍日作十二乃至十四小时，童工亦多俯首机旁，精疲力竭。机器所生之巨额财富，若只积于账房铁柜，而不能换取劳动者每日数小时之闲暇与尊严，则此等所谓进步，究为谁设？”</p>
+            <p class="transcript-p">“故我辈倡议八小时工作、八小时休养、八小时求学，绝非书生空想，实为宪政社会之根基。人非铁铸齿轮，须有余力读报、议政、受夜校启蒙，方可成真正公民。若仅以廉价久工相竞，终将耗尽民族元气，令实业失其长远之本。”</p>
+            <p class="transcript-p">“况欧美各国近年亦多明定工时基准，证明缩短工时与改良管理并行，非但未毁实业，反令工友识字率与工艺精度日增。”</p>
+          </div>
+        </div>
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">陆伯鸿</span><span class="speaker-role">（实业家、沪江市政公益委员）</span>
+            <p class="transcript-p">“守常先生仁心可敬，唯办厂实务，不可不计收支与国际商战之实情。今本国纱厂资本单薄，关税未能完全自主，外货挟雄厚机力倾销口岸。倘不问工厂规模、不待技工熟练，一朝骤减工时三分之一，而工资丝毫不减，恐小厂立见停机倒闭，届时数万工友失其生计，岂非欲救之而反害之？”</p>
+            <p class="transcript-p">“鄙意以为，改良工时须循序渐进：先于大厂试行两班十小时制，同时由商会与市政合办技工夜校，教以保全机械之法，并立劳资互助储金与医疗津贴。俟单机效率既升、本国工业根基稍固，再步入八小时常轨，方为稳健可行之道。”</p>
+            <p class="transcript-p">（席间有工科学生起立问：若资方拖延试行奈何？陆君答：可由市政公所按季公开各厂工时与夜校账目，受舆论监督。）</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>新潮文艺评论 &middot; 科玄论战与建筑理性专号</span>
+      <span>（大辩论速记续见第三页）</span>
+      <span>第二页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: DEBATE PART II + ARCHITECTURAL DEBATE ==================== -->
+<section class="sheet" id="page-3">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>新潮文艺评论 &middot; 第四卷第四期（承宪十一年四月一日）</span>
+      <span>辩论终篇与建筑理性专论</span>
+      <span class="folio-num">3</span>
+    </div>
+
+    <div class="debate-box top-cont">
+      <div class="debate-head">
+        <h3 class="debate-title">沪江青年会大辩论速记（续完）</h3>
+        <div class="debate-meta">主讲人：徐公衡 &middot; 附现场旁听席质询与表决纪要</div>
+      </div>
+      <div class="two-col">
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">徐公衡</span><span class="speaker-role">（机械工程师、工业经济讲师）</span>
+            <p class="transcript-p">“李、陆二君一重人道，一重商本，其实工程数据足可为二者搭桥。去年秋冬，鄙人曾于无锡与沪江两家织布厂实测工时效率，发现工人操作至第九小时后，每小时出布量骤降二成二，断纱次品率反增近倍，且手指卷入皮带之工伤七成发生于晚间末班。久工非但伤人，亦耗损机器与原棉。”</p>
+          </div>
+        </div>
+        <div class="col-half">
+          <div class="speaker-block">
+            <span class="speaker-label">速记纪要</span><span class="speaker-role">（现场表决与决议）</span>
+            <p class="transcript-p">徐君继称，若改行三班轮替或合理计件账册，辅以厂房采光通风改良，总成本反可下降约百分之六。晚十时辩论告终，礼堂旁听四百余人举手表决：赞成“三年内于大中型新式工厂分期推行八小时基准并附设工人夜校”者三百一十二人，建议由工会与商会共组实测委员会者六十八人。全场鼓掌散会。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-header">
+      <div class="article-rubric">建筑理性论争 &middot; ARCHITECTURAL RATIONALISM</div>
+      <h2 class="article-title">钢骨水泥与传统大屋顶：近代公共建筑的结构之辨</h2>
+      <div class="article-subtitle-row">
+        <span>论大学阅览室采光、冲积软土地基与地域气候适应之道</span>
+        <span>对谈／严衡之 &middot; 梁景宇</span>
+      </div>
+    </div>
+
+    <div class="two-col-ruled">
+      <div class="col-left">
+        <h3 class="essay-h3">严衡之：祛除装饰伪装，归于结构诚实</h3>
+        <p class="body-p">近来各埠新建大学堂、图书馆及市政会堂，颇流行一种“洋骨中帽”之式样：下身明明是钢筋混凝土柱梁框架，顶上却硬要叠架厚重琉璃瓦歇山大屋顶。此等折衷外观虽博得一时庄严赞誉，于建筑理性却大有可议之处。</p>
+        <p class="body-p">首论工费与自重。笨重之大屋顶使上部恒载徒增三成五至四成，不得不加粗柱径、增厚楼板，徒耗大量官圆；次论采光与实用。深大重檐每将顶层阅览室遮成幽暗之所，读者午后即须燃灯，实违近代学府敞亮明快之本旨。建筑既以钢骨水泥立身，便当坦然显露其平直轮廓、大面积钢窗与明晰空间分区，方为真诚之时代风格。</p>
+
+        <h3 class="essay-h3">梁景宇：软土深桩与气候理性的第三条路</h3>
+        <p class="body-p">衡之兄痛斥徒具虚表之重檐假古董，弟深以为然；但若因此将传统坡顶与深檐一概斥为落后，则又忽略江南冲积平原之水文与地质实情。沪江、南京一带多属深厚淤泥质软土，地下水位高，地基承载力远逊欧美岩基都会，不可照搬干冷地区之平顶高楼。</p>
+      </div>
+
+      <div class="col-right">
+        <div class="inline-plate">
+          <img src="assets/plate_np16_university.jpg" alt="南京大学阅览室室内采光与空间布局" style="height: 55mm; object-fit: cover;">
+          <div class="plate-caption">图二：南京新式大学图书馆阅览室实景。宽敞高窗引入均匀天光，木桁架与砖石墙体交接明晰，兼具读书静气与结构理性。</div>
+        </div>
+        <p class="body-p">去岁弟参与沪宁两地校舍地基勘验，采用十八米花旗松摩擦桩密布打入深层粘土，其上浇筑补偿式筏板基础，借开挖土方自重抵消上部楼体荷载，沉降差得以严控于数毫米之内。既解地基之忧，上部结构便可轻盈处理：以轻钢桁架承托适度坡顶，并保留可遮挡梅雨斜泼与盛夏烈日之挑檐外廊。</p>
+        <p class="body-p">由此观之，所谓建筑理性，绝非照抄西洋平顶之皮相，亦非墨守官式斗拱之成规，而在于顺应土质、风雨与光照，令每一分钢材、木桩与官圆皆落到实处。</p>
+      </div>
+    </div>
+
+    <table class="arch-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">结构方案类型</th>
+          <th style="width: 23%;">地基与承重做法</th>
+          <th style="width: 17%;">屋面自重与采光</th>
+          <th style="width: 18%;">每方丈造价估算</th>
+          <th style="width: 20%;">适用评估</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>纯钢骨水泥平顶式</td>
+          <td>常规条形基础或浅桩，框架承重</td>
+          <td>自重轻，高窗采光极佳，唯梅雨防水维护频</td>
+          <td>官圆八百五十圆左右</td>
+          <td>宜干燥高爽地基及密集商埠办公楼</td>
+        </tr>
+        <tr>
+          <td>传统重檐大屋顶式</td>
+          <td>钢筋混凝土柱加厚，厚重瓦顶叠架</td>
+          <td>顶载增三成五以上，顶层深檐遮光明显</td>
+          <td>官圆一千二百圆以上</td>
+          <td>工费高昂，仅合纪念性仪典大堂</td>
+        </tr>
+        <tr>
+          <td>花旗松摩擦桩＋补偿筏板改良式</td>
+          <td>十八米花旗松摩擦桩配补偿式筏板基础，轻钢坡顶</td>
+          <td>沉降均匀，高侧窗采光充沛且兼顾遮阳防雨</td>
+          <td>官圆九百六十圆左右</td>
+          <td>最宜江南软土大学校舍与公共图书馆</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>新潮文艺评论 &middot; 科玄论战与建筑理性专号</span>
+      <span>（附：本刊欢迎建筑师及工科学子寄稿续议）</span>
+      <span>第三页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: PROSE, REVIEWS, LECTURE TOUR, ACADEMIES, COLOPHON ==================== -->
+<section class="sheet" id="page-4">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>新潮文艺评论 &middot; 第四卷第四期（承宪十一年四月一日）</span>
+      <span>白话散文、新书评介与学界纪事</span>
+      <span class="folio-num">4</span>
+    </div>
+
+    <div class="two-col-ruled">
+      <div class="col-left" style="width: 53%; padding-right: 4mm;">
+        <div class="prose-box">
+          <h2 class="prose-title">石桥、机声与桑园——江南运河市镇纪行</h2>
+          <div class="prose-byline">白话散文小品 &middot; 周素白</div>
+          <p class="prose-p">清明前两日，我雇一条乌篷小划子，从姑苏城西顺运河向南行。清晨水雾未散，石拱桥洞在河面画出一个完整的圆，卖春笋和青团的农船摇橹穿过，木桨拨碎了岸边白墙黑瓦的倒影，一切仍像五十年前的旧画卷。</p>
+          <p class="prose-p">然而船刚拐过第三座花岗岩单孔桥，风里便飘来一阵低沉而有节拍的轰鸣。抬头望去，成片嫩绿桑园的尽头，竖起两根红砖方烟囱，那是前年新建的恒丰机器缫丝厂。堤岸上，几位提着竹篮去上早班的年轻女工，脚步轻快地走过青石板路，与挑担进城的老船夫擦肩而过，彼此点头一笑，竟无半分隔阂。</p>
+          <p class="prose-p">午后我在桥头茶馆小坐，听老掌柜算账：从前全镇丝茧全靠木车摇丝，梅雨天常受潮发霉；如今汽锅恒温抽丝，茧价稳了，镇上小学也靠丝厂捐助添了玻璃窗和算术挂图。唯有老桑树下的石阶，依旧留着数百年来缆绳磨出的深槽。我想，江南的变迁从来不是轰然决裂，而是像这运河水一般，一面映着石桥旧影，一面载着机声缓缓流向远方。</p>
+        </div>
+
+        <div class="review-box">
+          <div class="section-kicker">新书短评 &middot; BOOK REVIEWS（林清和）</div>
+          <div class="review-item">
+            <div class="review-title">《近代建筑结构浅说》 &middot; 商务印书馆 &middot; 定价官圆八角五分</div>
+            <p class="review-p">全书不作玄虚之谈，以三十二幅实测图解说明砖木、钢架及软土桩基力学原理，文字平白流畅，尤宜大学预科及市政工务员案头参考。</p>
+          </div>
+          <div class="review-item">
+            <div class="review-title">《白话散文选集 &middot; 第一辑》 &middot; 亚东图书馆 &middot; 定价官圆六角</div>
+            <p class="review-p">辑录近三年报刊小品四十余篇，洗尽骈俪陈套，多写市井劳作、乡土风物与书斋所思，可见新文学渐由呐喊期步入沉潜精炼之境。</p>
+          </div>
+          <div class="review-item">
+            <div class="review-title">《欧洲工业与劳工时间史》 &middot; 中华书局 &middot; 定价官圆一圆二角</div>
+            <p class="review-p">详考十九世纪以来英法德三国工厂法演进及八小时工制之经济统计，引证翔实，可与本期沪江青年会辩论速记互为参证。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right" style="width: 47%; padding-left: 4mm; display: flex; flex-direction: column;">
+        <div class="inline-plate" style="margin-bottom: 3.4mm;">
+          <img src="assets/plate_np16_rural_bridge.jpg" alt="江南运河石拱桥与水乡沿岸" style="height: 84mm; object-fit: cover; object-position: center;">
+          <div class="plate-caption">图三：江南运河水乡古石桥与沿岸民居。商船舟楫与新式机器缫丝厂在此水网间比邻共存，呈现承宪十一年东南市镇之真实风貌。</div>
+        </div>
+
+        <div class="schedule-box">
+          <div class="section-kicker" style="margin-bottom: 2mm;">承宪十一年暑期巡回讲演日程</div>
+          <table class="schedule-tbl">
+            <tr>
+              <td class="sched-date">七月八日至十日</td>
+              <td>沪江青年会礼堂 &middot; 李守常讲《劳工夜校与公民阅读》；沈微尘讲《书籍装帧与木刻艺术》</td>
+            </tr>
+            <tr>
+              <td class="sched-date">七月十五至十七日</td>
+              <td>南京成贤街学堂 &middot; 梁景宇讲《冲积软土基础与公共建筑》；严衡之讲《新式校园空间规画》</td>
+            </tr>
+            <tr>
+              <td class="sched-date">七月廿五至廿七日</td>
+              <td>杭州西湖讲习所 &middot; 周素白讲《白话散文的节律》；林清和讲《近代出版史略》</td>
+            </tr>
+            <tr>
+              <td class="sched-date">八月六日至九日</td>
+              <td>联邦虚都学术会堂 &middot; 四埠学者联合座谈《科学方法与人文教育》</td>
+            </tr>
+          </table>
+          <p class="acad-p" style="margin-top: 1.8mm; color: #44665E;">旁听办法：各界人士凭券入场，每场旁听券官圆一角；在校学生凭校徽半价（五分），各埠新潮书社代售。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="academies-band">
+      <h3 class="academies-title">七所独立书院承宪十一年秋季联合招生简章</h3>
+      <div class="academies-grid">
+        <div class="acad-col">
+          <p class="acad-p">一、联招院所：东吴文理书院（姑苏）、金陵工科讲习院（南京）、沪江建筑与美术学院（沪江）、西湖人文书院（杭州）、楚江法政学院（汉口）、燕京格致书院（北平）及岭南农工书院（广州），共七所独立书院，均秉学术自由、实学致用之旨，不附庸党派。</p>
+          <p class="acad-p">二、报考资格与科目：凡旧制中学毕业或具同等学力者均可报名。初试考国文（白话论说与文言阅读并重）、算学、外语及史地或理化任选一门；报考建筑与美术科者加试素描及几何制图。</p>
+        </div>
+        <div class="acad-col">
+          <p class="acad-p">三、考期与学费：报名自五月一日起至六月二十日止，七月十二日至十四日在联邦虚都、沪江、南京、广州四处同时开考。每学期学费官圆二十四圆至三十二圆，宿费六圆；各院均设清寒助学金与图书馆工读额，免收贫寒优等生学费。</p>
+          <p class="acad-p">四、简章索阅：函索详细章程请附回邮二分，寄沪江四马路新潮书社“七院联招通信处”即复。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="colophon-band">
+      <div class="colophon-text">
+        <p class="colophon-line">出版日期：承宪十一年四月一日（公元1922年4月1日）第四卷第四期初版发行</p>
+        <p class="colophon-line">编辑者：新潮文艺评论联合编辑部（联邦虚都 &middot; 沪江 &middot; 南京） &middot; 总发行所：沪江四马路新潮书社</p>
+        <p class="colophon-line">定价：零售每册官圆三角五分 &middot; 预定半年六册官圆一圆九角 &middot; 全年十二册官圆三圆六角（国内邮费在内）</p>
+        <p class="colophon-line">本社丛书：《春水画社木刻集》（官圆九角）、《近代建筑讲演录》（官圆一圆一角）、《春柳社剧本选》（官圆七角五分）</p>
+      </div>
+      <div class="stamp-wrap">
+        <div class="stamp-note">版权所有<br>翻印必究<br>新潮书社</div>
+        <div class="vermilion-stamp">
+          <div class="vermilion-stamp-in">
+            <span>检</span>
+            <span>印</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>新潮文艺评论 &middot; 第四卷第四期</span>
+      <span>承宪十一年四月一日印行</span>
+      <span>第四页</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

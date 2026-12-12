@@ -6,7 +6,6 @@ const CRATE_SCENE_PATH := "res://interactables/furniture/crate/Crate.tscn"
 const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
 const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
-const CONTAINER_SCRIPT := preload("res://framework/inventory/InventoryContainer.gd")
 const INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 const PLACING_MODAL_ID := &"crate_table_placing"
 const FOCUS_PITCH_DEG := 52.0
@@ -23,6 +22,7 @@ var _carried_crate: CrateScript = null
 var _crate_scene: PackedScene = null
 var _placing_mode: bool = false
 var _rot_deg: int = 0
+var _hover_place_angle_deg: float = 0.0
 var _hover_valid_surface: bool = false
 var _hover_cell: Vector2i = Vector2i.ZERO
 var _hover_raw_cell: Vector2i = Vector2i(-1, -1)
@@ -106,10 +106,16 @@ func _on_level_ready() -> void:
 	)
 	_table.object_placed.connect(_on_table_changed)
 	_table.object_removed.connect(_on_table_removed)
+	if is_instance_valid(_crate_small) and _crate_small.has_signal("thrown_impacted"):
+		if not _crate_small.is_connected("thrown_impacted", Callable(self, "_on_crate_thrown_impacted")):
+			_crate_small.connect("thrown_impacted", Callable(self, "_on_crate_thrown_impacted"))
 	if is_instance_valid(_player):
 		_player.yaw = 0.0
 		_player.body_yaw = 0.0
 		_player.pitch = deg_to_rad(-16.0)
+		if _player.has_signal("two_handed_throw_requested"):
+			if not _player.is_connected("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested")):
+				_player.connect("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested"))
 	_update_hud()
 
 
@@ -221,6 +227,8 @@ func try_carry_crate(crate: CrateScript) -> Dictionary:
 		_notify_failure("Already carrying a two-handed object.")
 		return {"ok": false, "reason": "already_carrying"}
 
+	_prepare_hands_for_two_handed()
+
 	var item := crate.make_inventory_item()
 	if item.is_empty():
 		return {"ok": false, "reason": "invalid_item"}
@@ -232,7 +240,7 @@ func try_carry_crate(crate: CrateScript) -> Dictionary:
 	crate.set_carried_state(true)
 	_player.hold_two_handed(crate)
 	_carried_crate = crate
-	_last_feedback = "Carrying 40x40 crate two-handed. Press [Q] to drop or [E] on GridTable to place."
+	_last_feedback = "Carrying 40x40 crate two-handed. [Q] drop, hold [LMB] throw, or [E] on GridTable to place."
 	_update_hud()
 	return {"ok": true, "uid": uid, "crate": crate}
 
@@ -267,9 +275,103 @@ func _drop_carried_crate_to_world() -> CrateScript:
 	prop.global_transform = drop_xf
 	if crate != null:
 		crate.set_carried_state(false)
+	_restore_stowed_hands()
 	_last_feedback = "Dropped 40x40 crate in front of player."
 	_update_hud()
 	return crate
+
+
+func _is_lantern_item(item: Dictionary) -> bool:
+	if item.is_empty():
+		return false
+	var item_id := ITEM_DATA_SCRIPT.get_item_id(item).to_lower()
+	if item_id.contains("lantern"):
+		return true
+	var cat := str(item.get("category", "")).to_lower()
+	if cat == "lantern" or cat == "light_source":
+		return true
+	var tags: Variant = item.get("tags", [])
+	if tags is Array:
+		for t in tags:
+			var ts := str(t).to_lower()
+			if ts == "lantern" or ts == "light_source":
+				return true
+	return false
+
+
+func _prepare_hands_for_two_handed() -> void:
+	if not is_instance_valid(_inventory) or not _inventory.has_method("prepare_hands_for_two_handed"):
+		return
+	var prep_res: Variant = _inventory.call("prepare_hands_for_two_handed")
+	if not (prep_res is Dictionary):
+		return
+	var stowed: Variant = (prep_res as Dictionary).get("stowed", [])
+	if not (stowed is Array):
+		return
+	for rec_var in stowed:
+		if not (rec_var is Dictionary):
+			continue
+		var rec: Dictionary = rec_var
+		var target_cid := StringName(str(rec.get("target_container", "")))
+		if target_cid == SLOT_INVENTORY_SCRIPT.CONTAINER_STRAP and _is_lantern_item(rec.get("item", {}) as Dictionary):
+			if is_instance_valid(_player) and _player.has_method("mount_lantern_to_belt"):
+				_player.call("mount_lantern_to_belt")
+			break
+
+
+func _restore_stowed_hands() -> void:
+	if not is_instance_valid(_inventory) or not _inventory.has_method("restore_stowed_hands"):
+		return
+	var restored: Variant = _inventory.call("restore_stowed_hands")
+	if not (restored is Array):
+		return
+	for rec_var in restored:
+		if not (rec_var is Dictionary):
+			continue
+		var rec: Dictionary = rec_var
+		if _is_lantern_item(rec.get("item", {}) as Dictionary):
+			if is_instance_valid(_player) and _player.has_method("restore_lantern_from_belt"):
+				_player.call("restore_lantern_from_belt")
+			break
+
+
+func _clear_two_handed_from_inventory() -> void:
+	if not is_instance_valid(_inventory):
+		return
+	for cid in [SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND]:
+		var c = _inventory.call("get_storage_container", cid)
+		if c == null:
+			continue
+		var p: Dictionary = c.get_placement_in_slot(0)
+		if p.is_empty():
+			continue
+		var item_dict: Dictionary = p.get("item", {})
+		if ITEM_DATA_SCRIPT.is_two_handed(item_dict):
+			_inventory.call("remove_item_by_uid", cid, str(p.get("uid", "")))
+
+
+func _on_two_handed_throw_requested(
+	prop: Node3D,
+	impulse_velocity: Vector3,
+	_angular_vel: Vector3
+) -> void:
+	var preset_name: String = "40x40"
+	if prop is CrateScript:
+		var crate := prop as CrateScript
+		preset_name = crate.size_preset
+		if crate == _carried_crate:
+			_carried_crate = null
+	elif is_instance_valid(_carried_crate):
+		preset_name = _carried_crate.size_preset
+		_carried_crate = null
+	_clear_two_handed_from_inventory()
+	_restore_stowed_hands()
+	var throw_speed: float = impulse_velocity.length()
+	if throw_speed > 0.1:
+		_last_feedback = "Threw %s crate (%.1f m/s)!" % [preset_name, throw_speed]
+	else:
+		_last_feedback = "Threw %s crate!" % preset_name
+	_update_hud()
 
 
 func _on_hands_busy(item: Dictionary) -> void:
@@ -314,8 +416,14 @@ func _on_quick_place_hand_to_table(container: Variant, uid: String) -> bool:
 	return bool(res.get("ok", false))
 
 
+func _on_crate_thrown_impacted(speed: float, collider: Node) -> void:
+	var hit_name: String = str(collider.name) if is_instance_valid(collider) else "surface"
+	_last_feedback = "Thrown crate impacted %s (%.1f m/s)." % [hit_name, speed]
+	_update_hud()
+
+
 func _enter_placing_mode() -> void:
-	if _placing_mode:
+	if _placing_mode or is_inventory_menu_open():
 		return
 	_placing_mode = true
 	if is_instance_valid(_inventory) and _inventory.has_method("set_quick_place_handler"):
@@ -436,11 +544,14 @@ func quick_place_from_inventory(container_or_id: Variant, uid: String) -> Dictio
 		_notify_failure("%s cannot be placed on GridTable." % ITEM_DATA_SCRIPT.get_display_name(item_data))
 		return {"ok": false, "reason": "not_table_placeable"}
 	var base_fp := _item_base_footprint(item_data)
-	var cell := _table.find_first_free_cell(base_fp)
-	if cell.x < 0:
+	var preferred := _hover_cell if _hover_valid_surface else Vector2i(-1, -1)
+	var fit := _table.find_best_open_cell_with_rotation(base_fp, preferred, true)
+	if not bool(fit.get("ok", false)):
 		_notify_failure("Table full: no free %dx%d cells." % [base_fp.x, base_fp.y])
 		return {"ok": false, "reason": "table_full"}
-	return place_inventory_item_at_cell(src, uid, cell, 0.0)
+	var cell: Vector2i = fit["cell"]
+	var angle_deg: float = float(int(fit.get("rot_steps", 0)) * 90)
+	return place_inventory_item_at_cell(src, uid, cell, angle_deg)
 
 
 func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: Vector2i, angle_deg: float = 0.0) -> Dictionary:
@@ -482,6 +593,8 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 
 	if prop is CrateScript:
 		(prop as CrateScript).set_table_placed_state(true)
+	if ITEM_DATA_SCRIPT.is_two_handed(removed):
+		_restore_stowed_hands()
 	_attach_table_item_interactable(prop, removed)
 	_last_feedback = "Placed %s (%dx%d) at (%d, %d)." % [
 		ITEM_DATA_SCRIPT.get_display_name(removed),
@@ -504,6 +617,10 @@ func pickup_object_from_table(obj: Node3D) -> Dictionary:
 		return {"ok": false, "reason": "missing_item_data"}
 
 	if ITEM_DATA_SCRIPT.is_two_handed(item_data):
+		if is_instance_valid(_player) and _player.is_carrying_two_handed():
+			_notify_failure("Already carrying a two-handed object.")
+			return {"ok": false, "reason": "already_carrying"}
+		_prepare_hands_for_two_handed()
 		var uid := str(_inventory.call("add_item_to_container", SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, item_data))
 		if uid.is_empty():
 			return {"ok": false, "reason": "hands_busy"}
@@ -667,9 +784,27 @@ func _update_hover_from_screen(screen_pos: Vector2) -> void:
 	var item_data: Dictionary = active["item"]
 	var base_fp := _item_base_footprint(item_data)
 	var eff_fp := _table.get_rotated_footprint_for_angle(base_fp, float(_rot_deg))
-	_hover_cell = _table.world_to_cell(hit_pos, eff_fp)
-	_hover_can_place = _table.can_place(_hover_cell, eff_fp)
-	_table.update_preview(_hover_cell, eff_fp, _hover_can_place, float(_rot_deg))
+	var desired_cell := _table.world_to_cell(hit_pos, eff_fp)
+	var snapped := false
+	var auto_rotated := false
+	var preview_fp := eff_fp
+	_hover_place_angle_deg = float(_rot_deg)
+	if _table.can_place(desired_cell, eff_fp):
+		_hover_cell = desired_cell
+		_hover_can_place = true
+	else:
+		var fit := _table.find_best_open_cell_with_rotation(eff_fp, desired_cell, true)
+		if bool(fit.get("ok", false)):
+			_hover_cell = fit["cell"]
+			preview_fp = fit["footprint"]
+			_hover_place_angle_deg = fposmod(float(_rot_deg) + float(int(fit.get("rot_steps", 0)) * 90), 360.0)
+			_hover_can_place = true
+			snapped = true
+			auto_rotated = bool(fit.get("rotated", false))
+		else:
+			_hover_cell = desired_cell
+			_hover_can_place = false
+	_table.update_preview(_hover_cell, preview_fp, _hover_can_place, _hover_place_angle_deg, snapped, auto_rotated)
 	_update_hud()
 
 
@@ -679,7 +814,7 @@ func _try_place_held() -> void:
 	if not _hover_can_place:
 		_notify_failure("Cannot place here: space blocked or out of table bounds.")
 		return
-	place_held_item_at_cell(_hover_cell, float(_rot_deg))
+	place_held_item_at_cell(_hover_cell, _hover_place_angle_deg)
 
 
 func _try_pickup_hovered() -> void:
@@ -743,22 +878,23 @@ func _unhandled_input(event: InputEvent) -> void:
 					_table.show_grid_overlay = not _table.show_grid_overlay
 					_update_hud()
 					get_viewport().set_input_as_handled()
+				KEY_E:
+					get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion:
 		_update_hover_from_screen((event as InputEventMouseMotion).position)
 	elif event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
-		if mb.pressed:
-			if mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.button_index == MOUSE_BUTTON_LEFT or mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mb.pressed:
 				_update_hover_from_screen(mb.position)
-				if get_active_hand_placement().is_empty():
-					_try_pickup_hovered()
+				if mb.button_index == MOUSE_BUTTON_LEFT:
+					if get_active_hand_placement().is_empty():
+						_try_pickup_hovered()
+					else:
+						_try_place_held()
 				else:
-					_try_place_held()
-				get_viewport().set_input_as_handled()
-			elif mb.button_index == MOUSE_BUTTON_RIGHT:
-				_update_hover_from_screen(mb.position)
-				_try_pickup_hovered()
-				get_viewport().set_input_as_handled()
+					_try_pickup_hovered()
+			get_viewport().set_input_as_handled()
 
 
 func _notify_failure(msg: String) -> void:

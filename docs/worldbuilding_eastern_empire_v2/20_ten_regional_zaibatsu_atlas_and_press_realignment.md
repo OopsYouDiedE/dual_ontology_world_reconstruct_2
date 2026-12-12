@@ -93,6 +93,7 @@
 | `NP-35` | 《北洋大公报》（原幽燕/津门大公报） | *L'Impartial du Nord* | 华北及全国政学界 | 政经时评大报（日报，3 分） | 津门瀛海赞助，编采相对独立 |
 | `NP-36` | 《江汉实业新报》 | *Hankow Industrial Chronicle* | 华中及长江流域 | 重工冶金商情日报（日报，2 分） | 江汉赤燧控股 |
 | `NP-37` | 《本草医政与公卫旬刊》 | *Imperial Pharmacopoeia & Public Health* | 全国医界、甘宁与川滇 | 后大疫时代公卫与药标刊（旬刊，3 分） | 陇原润泽、蜀滇天府赞助 |
+| `NP-38` | 《鲁班经纬与堪舆秘录》 | *The Lu Ban Compendium & Geomantic Miscellany / Recueil Lu Ban d'Arpentage et de Géomancie* | 沪江、太原、广州、联邦虚都；跨省营造匠帮、传统堪舆师与藏书界 | 营造堪舆月刊（月刊，6 角 / 全年 6 圆；附营造尺寸折页与古建堪舆图版） | 三行会营造世业与古建藏书界合办，地产财阀赞助 |
 
 ### 表 4-B：v3.3 对旧版 `01`–`10` 历史文档勘误速查（详见 `00_` §5）
 

@@ -3,6 +3,7 @@ class_name Lantern
 extends InteractablePropBase
 
 signal lamp_toggled(enabled: bool)
+signal belt_mount_changed(mounted: bool)
 signal lit_targets_changed(lit_nodes: Array)
 
 const LIT_GROUP: StringName = &"lit_objects"
@@ -26,6 +27,18 @@ const META_SOURCE: StringName = &"lit_source"
 		_apply_lamp_visuals()
 		if not Engine.is_editor_hint() and is_inside_tree():
 			force_rescan()
+
+@export var belt_light_radius_mult: float = 0.78:
+	set(value):
+		if is_nan(value) or is_inf(value):
+			return
+		belt_light_radius_mult = clampf(value, 0.1, 2.0)
+		_target_radius_mult = belt_light_radius_mult if _belt_mounted else 1.0
+		if Engine.is_editor_hint() or not is_inside_tree():
+			_current_radius_mult = _target_radius_mult
+		_apply_lamp_visuals()
+		if not Engine.is_editor_hint() and is_inside_tree():
+			request_rescan()
 
 @export_range(0.2, 4.0, 0.05) var omni_attenuation: float = 2.0:
 	set(value):
@@ -62,8 +75,55 @@ var _flame_mat: StandardMaterial3D
 var _own_rids: Array[RID] = []
 var _carrier_rid: RID = RID()
 var _lit_targets: Dictionary = {}
+var _scratch_new_lit: Dictionary = {}
+var _scratch_exclude_rids: Array[RID] = []
+var _ray_query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.new()
+var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 var _scan_accum: float = 0.0
 var _pending_rescans: int = 0
+var _belt_mounted: bool = false
+var _table_placed: bool = false
+var _current_radius_mult: float = 1.0
+var _target_radius_mult: float = 1.0
+var _belt_sway_phase: float = 0.0
+var _flame_breath_phase: float = 0.0
+var _smoothed_planar_speed: float = 0.0
+var _prev_world_pos: Vector3 = Vector3.ZERO
+var _has_prev_world_pos: bool = false
+var _prev_vel_y: float = 0.0
+var _jolt_energy: float = 0.0
+var _jolt_tilt: Vector2 = Vector2.ZERO
+var _clink_impulse: float = 0.0
+var _haptic_impulse: float = 0.0
+var _interaction_telemetry: Dictionary = {
+	"kind": &"lantern",
+	"active": false,
+	"intensity": 0.0,
+	"speed": 0.0,
+	"audio": &"",
+	"haptic_impulse": 0.0,
+}
+
+const _RADIUS_LERP_SPEED: float = 8.0
+const _BELT_SWAY_RETURN_SPEED: float = 10.0
+const _BELT_SPEED_FILTER_RATE: float = 12.0
+const _BELT_TELEPORT_DIST_SQ: float = 2.25
+const _BELT_IDLE_SWAY_RAD: float = 0.012
+const _BELT_WALK_SWAY_RAD: float = 0.048
+const _BELT_SPRINT_SWAY_RAD: float = 0.078
+const _BELT_BREATH_AMP: float = 0.018
+const _JOLT_DECAY_RATE: float = 7.5
+const _CLINK_DECAY_RATE: float = 9.0
+const _JOLT_ACCEL_THRESHOLD: float = 2.2
+
+
+func _enter_tree() -> void:
+	_has_prev_world_pos = false
+	_smoothed_planar_speed = 0.0
+	_prev_vel_y = 0.0
+	if not Engine.is_editor_hint() and _belt_mounted:
+		set_physics_process(true)
+		call_deferred(&"request_rescan")
 
 
 func _ready() -> void:
@@ -75,11 +135,22 @@ func _ready() -> void:
 	super._ready()
 	_apply_lamp_visuals()
 	if not Engine.is_editor_hint():
+		_prev_world_pos = global_position
+		_has_prev_world_pos = true
 		set_physics_process(true)
 		call_deferred(&"force_rescan")
 
 
 func _exit_tree() -> void:
+	_has_prev_world_pos = false
+	_smoothed_planar_speed = 0.0
+	_prev_vel_y = 0.0
+	_jolt_energy = 0.0
+	_jolt_tilt = Vector2.ZERO
+	_clink_impulse = 0.0
+	_haptic_impulse = 0.0
+	_scan_accum = 0.0
+	_pending_rescans = 0
 	if not Engine.is_editor_hint():
 		_clear_all_tags()
 
@@ -188,7 +259,7 @@ func _apply_lamp_visuals() -> void:
 		_omni_light.visible = is_on
 		_omni_light.light_color = light_color
 		_omni_light.light_energy = light_energy if is_on else 0.0
-		_omni_light.omni_range = light_radius
+		_omni_light.omni_range = get_effective_light_radius()
 		_omni_light.omni_attenuation = omni_attenuation
 	if _glass_mat != null:
 		if is_on:
@@ -234,6 +305,131 @@ func set_world_collision_enabled(enabled: bool) -> void:
 		_base_body.collision_mask = 1 if enabled else 0
 
 
+## Enables or disables belt/strap always-lit mounted mode.
+## While belt-mounted, keeps is_on unextinguished, disables world static collision,
+## smoothly interpolates illumination radius by belt_light_radius_mult, and keeps
+## force_rescan() active to illuminate nearby lightable targets.
+func set_belt_mounted(mounted: bool) -> void:
+	var changed := (_belt_mounted != mounted)
+	_belt_mounted = mounted
+	_target_radius_mult = belt_light_radius_mult if _belt_mounted else 1.0
+	if _belt_mounted:
+		_table_placed = false
+		_prev_vel_y = 0.0
+		set_world_collision_enabled(false)
+		if is_inside_tree():
+			_prev_world_pos = global_position
+			_has_prev_world_pos = true
+	elif _table_placed:
+		set_world_collision_enabled(true)
+		if is_instance_valid(_visual_root):
+			_visual_root.rotation = Vector3.ZERO
+	if Engine.is_editor_hint() or not is_inside_tree():
+		_current_radius_mult = _target_radius_mult
+		if not _belt_mounted and is_instance_valid(_visual_root):
+			_visual_root.rotation = Vector3.ZERO
+	_apply_lamp_visuals()
+	if not Engine.is_editor_hint() and is_inside_tree():
+		set_physics_process(true)
+		request_rescan()
+	if changed:
+		belt_mount_changed.emit(_belt_mounted)
+
+
+func is_belt_mounted() -> bool:
+	return _belt_mounted
+
+
+func get_prop_kind() -> StringName:
+	return &"lantern"
+
+
+func get_light_world_origin() -> Vector3:
+	if is_inside_tree():
+		if is_instance_valid(_omni_light) and _omni_light.is_inside_tree():
+			return _omni_light.global_position
+		return global_position + Vector3(0.0, 0.148, 0.0)
+	if is_instance_valid(_omni_light):
+		return position + _omni_light.position
+	return position + Vector3(0.0, 0.148, 0.0)
+
+
+func is_light_emitting() -> bool:
+	return is_on and visible and is_inside_tree()
+
+
+func get_light_intensity() -> float:
+	if not is_light_emitting():
+		return 0.0
+	if is_instance_valid(_omni_light):
+		return maxf(_omni_light.light_energy, 0.0)
+	return maxf(light_energy, 0.0)
+
+
+## Duck-typed GridTable placement hook; updates table state without clobbering belt-mount state.
+func set_table_placed_state(placed: bool) -> void:
+	_table_placed = placed
+	if _belt_mounted:
+		return
+	if _table_placed:
+		set_world_collision_enabled(true)
+		if is_instance_valid(_visual_root):
+			_visual_root.rotation = Vector3.ZERO
+	if not Engine.is_editor_hint() and is_inside_tree():
+		request_rescan()
+
+
+func is_table_placed() -> bool:
+	return _table_placed
+
+
+## Injects a tactile motion impulse (e.g., landing, swing pump, or riding a ball) for warm
+## light flicker, brass-clink telemetry, and subtle tilt response.
+func notify_motion_impulse(strength: float, tilt_dir: Vector2 = Vector2.ZERO) -> void:
+	if is_nan(strength) or is_inf(strength):
+		return
+	var s := clampf(strength, 0.0, 1.0)
+	if s <= 0.01:
+		return
+	_jolt_energy = maxf(_jolt_energy, s)
+	_clink_impulse = maxf(_clink_impulse, s)
+	_haptic_impulse = maxf(_haptic_impulse, s * 0.65)
+	var safe_tilt := tilt_dir
+	if is_nan(safe_tilt.x) or is_inf(safe_tilt.x) or is_nan(safe_tilt.y) or is_inf(safe_tilt.y):
+		safe_tilt = Vector2.ZERO
+	if safe_tilt.length_squared() > 0.0001:
+		var dir_n := safe_tilt.normalized()
+		_jolt_tilt = Vector2(
+			clampf(_jolt_tilt.x + dir_n.x * s * 0.09, -0.11, 0.11),
+			clampf(_jolt_tilt.y + dir_n.y * s * 0.09, -0.11, 0.11)
+		)
+	else:
+		_jolt_tilt.x = clampf(_jolt_tilt.x + s * 0.06, -0.11, 0.11)
+
+
+## Zero-allocation interaction telemetry snapshot reused in place.
+func get_interaction_telemetry() -> Dictionary:
+	var emitting := is_light_emitting()
+	var audio_cue: StringName = &""
+	if _clink_impulse > 0.18:
+		audio_cue = &"brass_clink"
+	elif _belt_mounted and _smoothed_planar_speed > 0.35:
+		audio_cue = &"belt_sway"
+	elif emitting:
+		audio_cue = &"flame_hum"
+	_interaction_telemetry["kind"] = &"lantern"
+	_interaction_telemetry["active"] = emitting or _belt_mounted
+	_interaction_telemetry["intensity"] = get_light_intensity()
+	_interaction_telemetry["speed"] = _smoothed_planar_speed
+	_interaction_telemetry["audio"] = audio_cue
+	_interaction_telemetry["haptic_impulse"] = clampf(_haptic_impulse, 0.0, 1.0)
+	return _interaction_telemetry
+
+
+func get_effective_light_radius() -> float:
+	return maxf(light_radius * _current_radius_mult, 0.25)
+
+
 func get_lit_targets() -> Array[Node3D]:
 	var result: Array[Node3D] = []
 	for node in _lit_targets.keys():
@@ -267,25 +463,127 @@ func make_inventory_item() -> Dictionary:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	var safe_delta := maxf(delta, 0.0)
+	var radius_dirty := false
+	if not is_equal_approx(_current_radius_mult, _target_radius_mult):
+		var step := 1.0 - exp(-_RADIUS_LERP_SPEED * safe_delta)
+		_current_radius_mult = lerpf(_current_radius_mult, _target_radius_mult, step)
+		if absf(_current_radius_mult - _target_radius_mult) < 0.002:
+			_current_radius_mult = _target_radius_mult
+		radius_dirty = true
+	_update_belt_sway(safe_delta)
+	_update_belt_light_breathing(safe_delta, radius_dirty)
 	if _pending_rescans > 0:
 		_pending_rescans -= 1
 		_scan_accum = 0.0
 		force_rescan()
 		return
-	_scan_accum += delta
+	_scan_accum += safe_delta
 	if _scan_accum >= scan_interval:
 		_scan_accum = 0.0
 		force_rescan()
 
 
+func _update_belt_sway(safe_delta: float) -> void:
+	if not is_instance_valid(_visual_root):
+		return
+	var jolt_decay := exp(-_JOLT_DECAY_RATE * safe_delta)
+	_jolt_energy *= jolt_decay
+	_jolt_tilt *= jolt_decay
+	if _jolt_energy < 0.004:
+		_jolt_energy = 0.0
+	if _jolt_tilt.length_squared() < 0.000004:
+		_jolt_tilt = Vector2.ZERO
+	var clink_decay := exp(-_CLINK_DECAY_RATE * safe_delta)
+	_clink_impulse *= clink_decay
+	_haptic_impulse *= clink_decay
+	if _clink_impulse < 0.005:
+		_clink_impulse = 0.0
+	if _haptic_impulse < 0.005:
+		_haptic_impulse = 0.0
+
+	var blend := 1.0 - exp(-_BELT_SWAY_RETURN_SPEED * safe_delta)
+	if _belt_mounted:
+		var world_pos := global_position
+		var inst_speed := 0.0
+		if _has_prev_world_pos and safe_delta > 0.0001:
+			var disp := world_pos - _prev_world_pos
+			var disp_planar := Vector3(disp.x, 0.0, disp.z)
+			if disp.length_squared() <= _BELT_TELEPORT_DIST_SQ:
+				inst_speed = clampf(disp_planar.length() / safe_delta, 0.0, 5.5)
+				var vel_y := clampf(disp.y / safe_delta, -12.0, 12.0)
+				var delta_vy := vel_y - _prev_vel_y
+				if absf(delta_vy) > _JOLT_ACCEL_THRESHOLD:
+					var impulse := clampf((absf(delta_vy) - _JOLT_ACCEL_THRESHOLD) / 6.0, 0.15, 1.0)
+					notify_motion_impulse(impulse, Vector2(clampf(disp.x * 4.0, -1.0, 1.0), clampf(-delta_vy * 0.25, -1.0, 1.0)))
+				_prev_vel_y = vel_y
+			else:
+				_prev_vel_y = 0.0
+		_prev_world_pos = world_pos
+		_has_prev_world_pos = true
+
+		var speed_blend := 1.0 - exp(-_BELT_SPEED_FILTER_RATE * safe_delta)
+		_smoothed_planar_speed = lerpf(_smoothed_planar_speed, inst_speed, speed_blend)
+
+		var freq: float
+		var amp: float
+		if _smoothed_planar_speed < 0.25:
+			var t_idle := _smoothed_planar_speed / 0.25
+			freq = lerpf(1.6, 3.0, t_idle)
+			amp = lerpf(_BELT_IDLE_SWAY_RAD, _BELT_IDLE_SWAY_RAD * 1.6, t_idle)
+		elif _smoothed_planar_speed <= 2.8:
+			var t_walk := (_smoothed_planar_speed - 0.25) / 2.55
+			freq = lerpf(3.0, 5.2, t_walk)
+			amp = lerpf(_BELT_IDLE_SWAY_RAD * 1.6, _BELT_WALK_SWAY_RAD, t_walk)
+		else:
+			var t_sprint := clampf((_smoothed_planar_speed - 2.8) / 2.4, 0.0, 1.0)
+			freq = lerpf(5.2, 7.8, t_sprint)
+			amp = lerpf(_BELT_WALK_SWAY_RAD, _BELT_SPRINT_SWAY_RAD, t_sprint)
+
+		_belt_sway_phase = fmod(_belt_sway_phase + safe_delta * freq, TAU)
+		var target_rot := Vector3(
+			sin(_belt_sway_phase * 2.0) * amp * 0.42 + _jolt_tilt.y,
+			0.0,
+			sin(_belt_sway_phase) * amp + _jolt_tilt.x
+		)
+		_visual_root.rotation = _visual_root.rotation.lerp(target_rot, blend)
+	elif not _visual_root.rotation.is_zero_approx():
+		_smoothed_planar_speed = 0.0
+		_prev_vel_y = 0.0
+		_visual_root.rotation = _visual_root.rotation.lerp(Vector3.ZERO, blend)
+		if _visual_root.rotation.length_squared() < 0.000004:
+			_visual_root.rotation = Vector3.ZERO
+
+
+func _update_belt_light_breathing(safe_delta: float, radius_dirty: bool) -> void:
+	if not is_instance_valid(_omni_light):
+		return
+	var base_radius := get_effective_light_radius()
+	if (_belt_mounted or _jolt_energy > 0.0) and is_on:
+		_flame_breath_phase = fmod(_flame_breath_phase + safe_delta * 2.4, TAU)
+		var breath := 1.0 + sin(_flame_breath_phase) * _BELT_BREATH_AMP + sin(_flame_breath_phase * 2.13) * (_BELT_BREATH_AMP * 0.32)
+		var jolt_flicker := 1.0 + sin(_flame_breath_phase * 7.5) * (_jolt_energy * 0.055)
+		_omni_light.omni_range = base_radius * breath * (1.0 + _jolt_energy * 0.025)
+		_omni_light.light_energy = light_energy * (0.985 + 0.015 * breath) * jolt_flicker
+	elif radius_dirty:
+		_omni_light.omni_range = base_radius
+		_omni_light.light_energy = light_energy if is_on else 0.0
+
+
 func force_rescan() -> void:
 	if Engine.is_editor_hint() or not is_inside_tree() or not is_instance_valid(_omni_light):
 		return
+	var world := get_world_3d()
+	if world == null:
+		return
+	var space_state := world.direct_space_state
+	if space_state == null:
+		return
 
-	var new_lit: Dictionary = {}
+	_scratch_new_lit.clear()
+	var effective_radius := get_effective_light_radius()
 	if is_on and visible:
 		var origin: Vector3 = _omni_light.global_position
-		var space_state := get_world_3d().direct_space_state
 		var candidates := get_tree().get_nodes_in_group(target_group)
 
 		for raw_node in candidates:
@@ -297,22 +595,25 @@ func force_rescan() -> void:
 			var sample_offset: Vector3 = target.get_meta(&"light_sample_offset", Vector3.ZERO)
 			var target_pos: Vector3 = target.global_position + sample_offset
 			var dist: float = origin.distance_to(target_pos)
-			if dist < 0.02 or dist > light_radius:
+			if dist < 0.02 or dist > effective_radius:
 				continue
 
-			# Raycast occlusion check excluding lantern's own RIDs, carrier RID, and target's own RIDs
-			var exclude_rids: Array[RID] = _own_rids.duplicate()
+			# Zero-allocation raycast occlusion check reusing _ray_query, _ray_result, and _scratch_exclude_rids
+			_scratch_exclude_rids.clear()
+			for own_rid in _own_rids:
+				_scratch_exclude_rids.append(own_rid)
 			if _carrier_rid.is_valid():
-				exclude_rids.append(_carrier_rid)
-			_collect_collision_rids(target, exclude_rids)
-			var query := PhysicsRayQueryParameters3D.create(origin, target_pos, occlusion_mask)
-			query.exclude = exclude_rids
-			var hit := space_state.intersect_ray(query)
-			if not hit.is_empty():
+				_scratch_exclude_rids.append(_carrier_rid)
+			_collect_collision_rids(target, _scratch_exclude_rids)
+			_ray_query.from = origin
+			_ray_query.to = target_pos
+			_ray_query.collision_mask = occlusion_mask
+			_ray_query.exclude = _scratch_exclude_rids
+			if space_state.intersect_ray_into(_ray_query, _ray_result):
 				continue
 
-			var intensity: float = clampf(1.0 - (dist / light_radius) * 0.85, 0.05, 1.0)
-			new_lit[target] = intensity
+			var intensity: float = clampf(1.0 - (dist / effective_radius) * 0.85, 0.05, 1.0)
+			_scratch_new_lit[target] = intensity
 
 	var changed := false
 	var my_path := get_path()
@@ -322,14 +623,14 @@ func force_rescan() -> void:
 		if not is_instance_valid(old_node):
 			changed = true
 			continue
-		if not new_lit.has(old_node):
+		if not _scratch_new_lit.has(old_node):
 			_untag_target(old_node as Node3D, my_path)
 			changed = true
 
 	# Apply/update tags on newly or continuously lit objects
-	for node in new_lit.keys():
+	for node in _scratch_new_lit.keys():
 		var target := node as Node3D
-		var intensity := float(new_lit[node])
+		var intensity := float(_scratch_new_lit[node])
 		var was_lit := _lit_targets.has(node)
 		var prev_intensity := float(_lit_targets.get(node, -1.0))
 		var target_changed := (not was_lit) or (absf(prev_intensity - intensity) > 0.03)
@@ -337,7 +638,10 @@ func force_rescan() -> void:
 		if target_changed:
 			changed = true
 
-	_lit_targets = new_lit
+	var recycled_dict := _lit_targets
+	_lit_targets = _scratch_new_lit
+	_scratch_new_lit = recycled_dict
+	_scratch_new_lit.clear()
 	if changed:
 		lit_targets_changed.emit(get_lit_targets())
 

@@ -10,39 +10,7 @@ const Factory := preload("res://world/building/recipes/Shared/ComponentFactory.g
 
 const GLB_CATALOG := {}
 
-const RECIPE_CATALOG := {
-	"bookshelf": {"recipe": "Cabinets/Bookshelf", "preset": "walnut_varnish"},
-	"reception_desk": {"recipe": "Tables/ReceptionDesk", "preset": "walnut_varnish"},
-	"dining_table": {"recipe": "Tables/Table", "preset": "oak_aged"},
-	"work_counter": {"recipe": "Tables/WorkCounter", "preset": "oak_aged"},
-	"bench": {"recipe": "Chairs/Bench", "preset": "oak_aged"},
-	"bed": {"recipe": "Beds/Bed", "preset": "oak_aged"},
-	"bed_turned_down": {"recipe": "Beds/BedTurnedDown", "preset": "oak_aged"},
-	"bedside_cabinet": {"recipe": "Cabinets/BedsideCabinet", "preset": "walnut_varnish"},
-	"foot_chest": {"recipe": "Props/Chest", "preset": "oak_aged"},
-	"pocket_watch": {"recipe": "Props/PocketWatch", "preset": "brass_antique"},
-	"rules_booklet": {"recipe": "Props/RulesBooklet", "preset": "leather_oxblood"},
-	"linen_cabinet": {"recipe": "Cabinets/LinenCabinet", "preset": "walnut_varnish"},
-	"medicine_cabinet": {"recipe": "Cabinets/MedicineCabinet", "preset": "oak_aged"},
-	"washstand": {"recipe": "Props/Washstand", "preset": "oak_aged"},
-	"crockery_shelf": {"recipe": "Props/CrockeryShelf", "preset": "oak_aged"},
-	"privacy_screen": {"recipe": "Props/Screen", "preset": "walnut_varnish"},
-	"chalkboard": {"recipe": "Props/Chalkboard", "preset": "slate_honed"},
-	"stove": {"recipe": "Props/Stove", "preset": "iron_wrought"},
-	"kitchen_hood": {"recipe": "Props/KitchenHood", "preset": "iron_wrought"},
-	"banker_lamp": {"recipe": "Lighting/BankerLamp", "preset": "brass_antique"},
-	"caged_lamp": {"recipe": "Lighting/CagedLamp", "preset": "brass_antique"},
-	"schematic": {"recipe": "Props/Schematic", "preset": "linen_cream"},
-	"crates": {"recipe": "Props/Crates", "preset": "oak_aged"},
-	"floor_lamp": {"recipe": "Lighting/FloorLamp", "preset": "brass_antique"},
-	"potted_plant": {"recipe": "Props/PottedPlant", "preset": "walnut_varnish"},
-	# Gothic study (desk calibration room): oil-finished walnut, library leathers.
-	"pedestal_desk": {"recipe": "Tables/PedestalDesk", "preset": "walnut_matte"},
-	"high_back_chair": {"recipe": "Chairs/HighBackChair", "preset": "walnut_matte"},
-	"book_stack": {"recipe": "Props/BookStack", "preset": "walnut_matte"},
-	"inkwell_quill": {"recipe": "Props/InkwellQuill", "preset": "slate_honed"},
-	"loose_papers": {"recipe": "Props/LoosePapers", "preset": "linen_cream"},
-}
+const RECIPE_CATALOG := {}
 
 static var _mat_cache: Dictionary = {}
 

@@ -300,7 +300,7 @@ func _render_front_page() -> void:
 	hl.add_theme_color_override("font_color", Color(0.09, 0.08, 0.07))
 	_content_box.add_child(hl)
 
-	var sub := str(fp.get("subheadline", ""))
+	var sub := str(fp.get("subhead", fp.get("subheadline", "")))
 	if not sub.is_empty():
 		var sl := Label.new()
 		sl.text = sub
@@ -316,7 +316,8 @@ func _render_front_page() -> void:
 	lead.add_theme_color_override("font_color", Color(0.14, 0.12, 0.10))
 	_content_box.add_child(lead)
 
-	var cap := str(fp.get("illustration_caption", ""))
+	var illus: Dictionary = fp.get("illustration", {}) if fp.get("illustration") is Dictionary else {}
+	var cap := str(illus.get("caption", fp.get("illustration_caption", "")))
 	if not cap.is_empty():
 		var cap_lbl := Label.new()
 		cap_lbl.text = "【铜版图注】" + cap

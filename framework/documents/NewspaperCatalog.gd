@@ -8,6 +8,8 @@ extends RefCounted
 const _IssueData := preload("res://framework/documents/NewspaperIssueData.gd")
 const _EmpireSchema := preload("res://framework/documents/EmpireSystemSchema.gd")
 
+const ERA_CANON := _EmpireSchema.ERA_CANON
+
 const ISSUE_METRO_047 := "metro_gazette_1900_047"
 const ISSUE_ACADEMY_012 := "academy_chronicle_1900_012"
 
@@ -253,16 +255,16 @@ static func _build_imperial_times_4812() -> Dictionary:
 	return {
 		"issue_id": ISSUE_IMPERIAL_TIMES_4812,
 		"title": "帝都时报",
-		"publish_date": "承宪十一年（1922）4月19日 · 星期三",
+		"publish_date": "%s4月19日 · 星期三" % ERA_CANON,
 		"edition_code": "NP-04 · 帝都早版 · 第4812号",
 		"issue_number": 4812,
-		"price_stamp": "每份铜元五枚 · 邮传特准挂号",
+		"price_stamp": "每份五分 · 邮传特准挂号",
 		"press_code": "NP-04",
 		"incident_id": "inc_1922_spring_parity_squeeze",
 		"node_ids": [
-			"node_hujiang_yarn_exchange",
-			"node_beijiangkou_gauge_quarantine",
 			"node_taiyi_datum_and_pneumatic_hub",
+			"node_hujiang_yarn_exchange",
+			"node_hankou_nitrogen_and_spinning",
 		],
 		"stakeholder_factions": [
 			"cabinet_finance_bureau",
@@ -308,7 +310,7 @@ static func _build_imperial_times_4812() -> Dictionary:
 						"byline": "驻北江口特约通讯员　陆景明",
 						"paragraphs": [
 							"本报记者在北江口转运场实测发现，逾四千包来自汉口与岭南的十六支棉纱仍堆置在敞棚月台，外包装已出现返潮结块。铁道部驻站工程师指责省属检疫所擅自加收二次熏蒸费，并援引××号密令拒绝放行；检疫所则反驳称，干线调度为抢春运窗口，将未经静置复核的旧仓棉包混装入车。",
-							"值得留意的是，昨夜子时站内三号货棚石膏墙脚再度出现规律性湿痕，仓库巡夜员按《联营货栈守则》每隔二十分钟复核一次干燥度并登记在册，对外口径一律归因于江雾倒灌，以避免外资保险行调升保费。",
+							"值得留意的是，昨夜子时站内三号货棚石膏墙脚再度出现异常返潮湿痕，仓库巡夜员按《联营货栈守则》逐班复核干燥度并登记在册，对外口径一律归因于江雾倒灌，以避免外资保险行调升保费。",
 						],
 						"pull_quote": "“在北江口，真正卡住列车的从来不是轨距，而是三枚必须同时落下的公章。”",
 						"rule_hint_id": "A-07",
@@ -319,7 +321,7 @@ static func _build_imperial_times_4812() -> Dictionary:
 						"byline": "本报工商调查股",
 						"paragraphs": [
 							"连日来有商界读者函询，为何本报头版支持财政部划一授时，而商情栏却援引沪江钱庄公会数据。经查，太一基准站与沪江清算室之间因经线换算与中继继电器延时，每日午盘确实存在十七秒可复现时间窗，部分熟悉电报帧序的套利账户○○已借此完成跨市平仓。",
-							"本报谨此说明：编辑部技术稿件与财团刊登之商业公告各自独立成文，读者核对交割凭证时，务须于明亮灯下对照两版落款时间戳，切勿凭暗处抄录之单页传真作数。",
+							"本报谨此说明：编辑部技术稿件与财团刊登之商业公告各自独立成文，读者核对交割凭证时，务须于明亮灯下对照两版落款时间戳，切勿凭暗处抄录之手抄电文单页作数。",
 						],
 						"pull_quote": "“同一张报纸的头版在谈帝国统一，二版广告却在提醒你按地方平水结账。”",
 						"rule_hint_id": "I-03",
@@ -357,20 +359,21 @@ static func _build_jianghai_chronicle_2891() -> Dictionary:
 	return {
 		"issue_id": ISSUE_JIANGHAI_CHRONICLE_2891,
 		"title": "江海公论新报",
-		"publish_date": "承宪十一年（1922）4月19日 · 星期三",
+		"publish_date": "%s4月19日 · 星期三" % ERA_CANON,
 		"edition_code": "NP-05 · 沪江本埠版 · 第2891号",
 		"issue_number": 2891,
-		"price_stamp": "每份大洋二分 · 租界工部局与省邮双挂号",
+		"price_stamp": "每份二分 · 租界工部局与省邮双挂号",
 		"press_code": "NP-05",
 		"incident_id": "inc_1922_spring_parity_squeeze",
 		"node_ids": [
 			"node_hujiang_yarn_exchange",
 			"node_wusong_maritime_airship_port",
+			"node_beijiangkou_gauge_quarantine",
 		],
 		"stakeholder_factions": [
+			"provincial_autonomists",
 			"zaibatsu_syndicates",
 			"maritime_foreign_consortia",
-			"three_guilds_technicians",
 			"cabinet_finance_bureau",
 			"dock_underground_networks",
 		],
@@ -459,20 +462,19 @@ static func _build_lingnan_guardian_4219() -> Dictionary:
 	return {
 		"issue_id": ISSUE_LINGNAN_GUARDIAN_4219,
 		"title": "岭南卫报",
-		"publish_date": "承宪十一年（1922）4月19日 · 星期三",
+		"publish_date": "%s4月19日 · 星期三" % ERA_CANON,
 		"edition_code": "NP-07 · 省宪自治版 · 第4219号",
 		"issue_number": 4219,
-		"price_stamp": "每份毫洋二仙 · 岭南省议会立案",
+		"price_stamp": "每份二分 · 岭南省议会立案",
 		"press_code": "NP-07",
 		"incident_id": "inc_1922_spring_parity_squeeze",
 		"node_ids": [
 			"node_beijiangkou_gauge_quarantine",
-			"node_hujiang_yarn_exchange",
 		],
 		"stakeholder_factions": [
 			"provincial_autonomists",
+			"zaibatsu_syndicates",
 			"cabinet_finance_bureau",
-			"metrology_rail_technocrats",
 			"maritime_foreign_consortia",
 			"dock_underground_networks",
 		],
@@ -533,9 +535,9 @@ static func _build_lingnan_guardian_4219() -> Dictionary:
 					{
 						"title": "北江口每车皮隐性成本拆解",
 						"lines": [
-							"1435mm→1067mm 人工倒装费：银元十八元",
-							"省立检疫所二次熏蒸复核费：银元十二元",
-							"滞港九日敞棚栈租与防潮苫布：银元二十四元",
+							"1435mm→1067mm 人工倒装费：十八官圆",
+							"省立检疫所二次熏蒸复核费：十二官圆",
+							"滞港九日敞棚栈租与防潮苫布：二十四官圆",
 							"地方护路捐（原数伏字□□）：视商会担保等级浮动",
 						],
 					},
@@ -561,7 +563,7 @@ static func _build_delayed_gazette_094() -> Dictionary:
 	return {
 		"issue_id": ISSUE_DELAYED_GAZETTE_094,
 		"title": "京畿提塘秘钞",
-		"publish_date": "承宪十一年（1922）4月19日 · 子夜油印",
+		"publish_date": "%s七月十九日 · 迟发三月子夜油印" % ERA_CANON,
 		"edition_code": "NP-18 · 蜡纸密刊 · 第94号",
 		"issue_number": 94,
 		"price_stamp": "凭茶楼暗号取阅 · 不设公价",
@@ -570,7 +572,8 @@ static func _build_delayed_gazette_094() -> Dictionary:
 		"node_ids": [
 			"node_taiyi_datum_and_pneumatic_hub",
 			"node_hujiang_yarn_exchange",
-			"node_beijiangkou_gauge_quarantine",
+			"node_yuzhou_vertical_port",
+			"node_guandong_rail_quarantine",
 		],
 		"stakeholder_factions": [
 			"dock_underground_networks",
@@ -610,7 +613,7 @@ static func _build_delayed_gazette_094() -> Dictionary:
 				"articles": [
 					{
 						"headline": "气动中枢夜班技师匿名口述：十七秒延时并非纯粹机械磨损",
-						"deck": "每逢整点二十分钟节点，三号铜管气压表会出现零点三秒回弹，复写纸墨迹亦偶现微移",
+						"deck": "每逢大宗公债开盘前夕，三号铜管气压表会出现零点三秒回弹，复写纸墨迹亦偶现微移",
 						"byline": "三行会除名技师　口述记录",
 						"paragraphs": [
 							"外间都以为沪江与帝都之间那十七秒落差，不过是经线换算加上旧继电器触点氧化。但我在太一气动中枢修了六年铜管，敢拿饭碗起誓：每次大宗公债开盘前，只要走廊石膏踢脚线开始返潮，三号主阀的铜表就会莫名慢半拍。工务官明令不许把这半拍写进公开检修簿，只让统一记作“潮湿摩擦损耗”。",
@@ -651,7 +654,7 @@ static func _build_delayed_gazette_094() -> Dictionary:
 					{
 						"category": "避险提示",
 						"title": "北江口三号货棚夜行须知",
-						"body": "若见石膏墙脚暗褐湿带抬升，切勿灭灯清点货单，待二十分钟周期回落后再启封核验。",
+						"body": "若见石膏墙脚暗褐湿带抬升，切勿灭灯清点货单，待湿痕回落且灯焰稳定后再启封核验。",
 					},
 				],
 			},

@@ -81,7 +81,16 @@ func _test_no_silos_and_internal_schisms() -> void:
 
 func _test_multifaction_fulcrum_press() -> void:
 	var presses: Dictionary = _EmpireSchema.get_press_ecosystem()
-	_assert(presses.size() == 20, "All 20 standardized newspapers/periodicals (NP-01..NP-20) defined")
+	_assert(presses.size() == 38, "All 38 standardized newspapers/periodicals (NP-01..NP-37 + SP-01) defined (got %d)" % presses.size())
+	for i in range(1, 38):
+		var expected_code := "NP-%02d" % i
+		_assert(presses.has(expected_code), "Canonical press '%s' exists" % expected_code)
+	_assert(presses.has("SP-01"), "Canonical special journal 'SP-01' exists")
+
+	_assert(str(presses.get("NP-21", {}).get("title", "")) == "大东申报", "NP-21 is 《大东申报》")
+	_assert(str(presses.get("NP-35", {}).get("title", "")) == "北洋大公报", "NP-35 is 《北洋大公报》")
+	_assert(str(presses.get("SP-01", {}).get("title", "")) == "地学与水文专刊", "SP-01 is 《地学与水文专刊》")
+
 	for code in presses.keys():
 		var p: Dictionary = presses[code]
 		var stakeholders: PackedStringArray = _EmpireSchema.get_press_stakeholders(str(code))
@@ -89,13 +98,18 @@ func _test_multifaction_fulcrum_press() -> void:
 		_assert(stakeholders.size() >= 3, "Press '%s' acts as multi-faction fulcrum (>=3 stakeholders, got %d)" % [str(code), stakeholders.size()])
 		_assert(not fault_line.is_empty(), "Press '%s' declares an internal_fault_line" % str(code))
 
-	_assert(_EmpireSchema.get_press_by_genre("local_general").size() == 4, "4 regional/local general dailies defined")
-	_assert(_EmpireSchema.get_press_by_genre("national_general").size() == 1, "National general daily (NP-04) defined")
-	_assert(_EmpireSchema.get_press_by_genre("academic_journal").size() == 4, "4 academic journals defined")
-	_assert(_EmpireSchema.get_press_by_genre("travel_tourism").size() == 1, "Travel & railway touring gazette (NP-19) defined")
-	_assert(_EmpireSchema.get_press_by_genre("financial_journal").size() == 2, "2 financial journals (NP-09, NP-20) defined")
-	_assert(_EmpireSchema.get_press_by_scope("regional_local").size() >= 5, "Regional/local circulation scope includes >=5 papers")
-	_assert(_EmpireSchema.get_press_by_scope("national").size() >= 10, "National circulation scope includes >=10 papers/journals")
+	_assert(_EmpireSchema.get_press_by_genre("local_general").size() == 8, "8 regional/local general dailies/weeklies defined")
+	_assert(_EmpireSchema.get_press_by_genre("national_general").size() == 4, "4 national general papers (NP-04, NP-21, NP-33, NP-35) defined")
+	_assert(_EmpireSchema.get_press_by_genre("academic_journal").size() == 7, "7 academic journals (incl. NP-30, NP-37, SP-01) defined")
+	_assert(_EmpireSchema.get_press_by_genre("travel_tourism").size() == 2, "2 travel & touring journals (NP-19, NP-31) defined")
+	_assert(_EmpireSchema.get_press_by_genre("financial_journal").size() == 4, "4 financial journals (NP-09, NP-20, NP-26, NP-27) defined")
+	_assert(_EmpireSchema.get_press_by_scope("regional_local").size() >= 10, "Regional/local circulation scope includes >=10 papers")
+	_assert(_EmpireSchema.get_press_by_scope("national").size() >= 18, "National circulation scope includes >=18 papers/journals")
+
+	var schema_src := FileAccess.get_file_as_string("res://framework/documents/EmpireSystemSchema.gd")
+	var catalog_src := FileAccess.get_file_as_string("res://framework/documents/NewspaperCatalog.gd")
+	_assert(not schema_src.contains("大洋") and not catalog_src.contains("大洋"), "Zero abolished '大洋' currency references in schema/catalog")
+	_assert(not schema_src.contains("太一金元券") and not catalog_src.contains("太一金元券"), "Zero abolished '太一金元券' references in schema/catalog")
 
 	var incidents: Dictionary = _EmpireSchema.get_contested_incidents()
 	_assert(incidents.size() == 3, "3 cross-cutting contested incidents defined")
@@ -150,13 +164,18 @@ func _test_newspaper_catalog_and_legacy_compat() -> void:
 		var issue = _NewspaperCatalog.get_issue(iid)
 		_assert(issue != null and issue.validate(), "v3 issue '%s' loads and validates" % iid)
 		_assert(not issue.press_code.is_empty(), "v3 issue '%s' has press_code" % iid)
-		_assert(not _EmpireSchema.get_press(issue.press_code).is_empty(), "v3 issue '%s' press_code '%s' exists in EmpireSystemSchema" % [iid, issue.press_code])
+		var press_def: Dictionary = _EmpireSchema.get_press(issue.press_code)
+		_assert(not press_def.is_empty(), "v3 issue '%s' press_code '%s' exists in EmpireSystemSchema" % [iid, issue.press_code])
 		_assert(issue.stakeholder_factions.size() >= 3, "v3 issue '%s' involves >=3 stakeholder factions" % iid)
-		_assert(issue.node_ids.size() >= 2, "v3 issue '%s' spans >=2 contested nodes" % iid)
+		_assert(issue.node_ids.size() >= 1, "v3 issue '%s' spans >=1 contested node" % iid)
+		var schema_nodes: Array = press_def.get("linked_nodes", [])
+		var schema_factions: PackedStringArray = _EmpireSchema.get_press_stakeholders(issue.press_code)
 		for nid in issue.node_ids:
 			_assert(not _EmpireSchema.get_node(nid).is_empty(), "v3 issue '%s' node '%s' exists in EmpireSystemSchema" % [iid, nid])
+			_assert(nid in schema_nodes, "v3 issue '%s' node '%s' aligns with EmpireSystemSchema linked_nodes" % [iid, nid])
 		for fid in issue.stakeholder_factions:
 			_assert(not _EmpireSchema.get_faction(fid).is_empty(), "v3 issue '%s' faction '%s' exists in EmpireSystemSchema" % [iid, fid])
+			_assert(fid in schema_factions, "v3 issue '%s' faction '%s' aligns with EmpireSystemSchema stakeholders" % [iid, fid])
 		# Round-trip serialization check
 		var rt = issue.from_dict(issue.to_dict())
 		_assert(rt.validate() and rt.press_code == issue.press_code and rt.stakeholder_factions.size() == issue.stakeholder_factions.size(), "v3 issue '%s' survives to_dict()/from_dict() round-trip" % iid)
@@ -167,10 +186,10 @@ func _test_cross_queries() -> void:
 	_assert(parity_issues.size() == 4, "Incident 'inc_1922_spring_parity_squeeze' links all 4 Rashomon 1922 issues")
 
 	var yarn_issues: PackedStringArray = _NewspaperCatalog.list_issues_by_node("node_hujiang_yarn_exchange")
-	_assert(yarn_issues.size() == 4, "Node 'node_hujiang_yarn_exchange' appears across all 4 1922 issues")
+	_assert(yarn_issues.size() == 3, "Node 'node_hujiang_yarn_exchange' appears across 3 aligned 1922 issues (NP-04, NP-05, NP-18)")
 
 	var beijiangkou_issues: PackedStringArray = _NewspaperCatalog.list_issues_by_node("node_beijiangkou_gauge_quarantine")
-	_assert(beijiangkou_issues.size() == 3, "Node 'node_beijiangkou_gauge_quarantine' appears across 3 1922 issues")
+	_assert(beijiangkou_issues.size() == 2, "Node 'node_beijiangkou_gauge_quarantine' appears across 2 aligned 1922 issues (NP-05, NP-07)")
 
 	var cabinet_issues: PackedStringArray = _NewspaperCatalog.list_issues_by_faction("cabinet_finance_bureau")
 	_assert(cabinet_issues.size() == 4, "Faction 'cabinet_finance_bureau' appears across all 4 1922 issues")

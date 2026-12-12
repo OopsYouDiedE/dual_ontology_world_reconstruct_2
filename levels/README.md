@@ -1,5 +1,7 @@
 # levels/ · 关卡内容
 
-- 放：写进场景的关卡内容：`whitebox/`（正式白模关卡：`1-1` 卧房与悬空廊、`1-2` 中心测绘厅、`1-3` 断电配给室）、`_shared/`（多关卡共用的房间结构与种子机关舞台）、`sandbox/`（单机制/规则/控制器试验关卡）。
-- 不放：测试（`tests/`）、通用构件脚本（`world/`）。
-- 正式关卡必须 `extends AcademyLevelBase` 并用 `define_level_manifest()` 声明，提测前跑 `tests/architecture/validate_level_pipeline.gd`。
+- 放：实际场景与试验舞台内容：
+  - `levels/sandbox/`：单机制、交互与光照/控制器试验场（如 `test_controller_showcase/`、`test_wake_light_anchor/` 及辅助搭建工具 `ObservationBuildKit.gd`）。
+  - `levels/_shared/`：多场景复用的公共建筑与舞台构建脚本（如 `MonolithicStairBuilder.gd`）。
+- 不放：自动化测试脚本（`tests/`）、通用构件库（`world/`）及独立交互道具预制体（`interactables/`）。
+- 新增正式关卡需继承 `AcademyLevelBase` 并通过 `define_level_manifest()` 声明，提测前运行 `tests/architecture/validate_level_pipeline.gd`。

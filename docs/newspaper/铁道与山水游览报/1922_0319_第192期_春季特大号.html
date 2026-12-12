@@ -20,209 +20,221 @@ html, body {
 }
 .sheet {
   width: 240mm; height: 304mm;
-  margin: 0 auto; padding: 4.8mm 5.6mm 4.8mm;
+  margin: 0 auto; padding: 4.6mm 5.4mm 4.6mm;
   background: #f1e5c8; position: relative; overflow: hidden;
   page-break-after: always;
 }
 .sheet:last-child { page-break-after: auto; }
 .sheet-frame {
   border: 1.8pt solid #1d1712; padding: 1.8pt;
-  width: 100%; height: 294.4mm; position: relative;
+  width: 100%; height: 294.8mm; position: relative;
 }
 .sheet.special-cover .sheet-frame {
-  border: 2.2pt double #8b2c24;
+  border: 2.4pt double #8b2c24;
   padding: 2pt;
 }
 .sheet-inner {
-  border: 0.7pt solid #1d1712; padding: 2.5mm 3.1mm 2.2mm;
+  border: 0.75pt solid #1d1712; padding: 2.6mm 3.2mm 2.4mm;
   width: 100%; height: 100%; position: relative;
 }
 .sheet.special-cover .sheet-inner {
   border: 0.9pt solid #8b2c24;
 }
-.corner-orn { position: absolute; width: 6mm; height: 6mm; z-index: 5; background: #f1e5c8; }
-.c-tl { top: -0.5pt; left: -0.5pt; }
-.c-tr { top: -0.5pt; right: -0.5pt; }
-.c-br { bottom: -0.5pt; right: -0.5pt; }
-.c-bl { bottom: -0.5pt; left: -0.5pt; }
+
+.lead-orn-strip {
+  border-top: 1.2pt solid #8b2c24;
+  border-bottom: 1.2pt solid #8b2c24;
+  padding: 0.5pt 0;
+  margin: 0.5mm 0 1mm;
+  text-align: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 5.5pt;
+  line-height: 1;
+  letter-spacing: 0.55em;
+  color: #8b2c24;
+  overflow: hidden;
+  white-space: nowrap;
+}
 
 .vermilion { color: #8b2c24; }
 .red-stamp {
   display: inline-block;
   border: 1.3pt solid #8b2c24; color: #8b2c24;
-  padding: 0.55pt 4.5pt; font-weight: 700;
-  letter-spacing: 0.14em; font-size: 7.1pt;
+  padding: 0.6pt 4.8pt; font-weight: 700;
+  letter-spacing: 0.14em; font-size: 7.4pt;
 }
 .special-ribbon {
   background: #8b2c24; color: #f5ebd2;
-  text-align: center; padding: 1.35pt 4pt;
+  text-align: center; padding: 1.8pt 4pt;
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 7.1pt; font-weight: 700; letter-spacing: 0.2em;
-  margin-bottom: 1mm;
+  font-size: 7.6pt; font-weight: 700; letter-spacing: 0.22em;
+  margin-bottom: 1.3mm;
 }
 
-.mast-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.45mm; }
-.mast-tbl td { vertical-align: middle; padding-bottom: 0.7mm; }
-.ear-cell { width: 46mm; }
-.ear-box { border: 1.3pt solid #8b2c24; padding: 1pt; background: #eadcb9; }
-.ear-inner { border: 0.6pt dashed #8b2c24; padding: 0.95mm 1.25mm; text-align: center; }
+.mast-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.6mm; }
+.mast-tbl td { vertical-align: middle; padding-bottom: 0.8mm; }
+.ear-cell { width: 47mm; }
+.ear-box { border: 1.3pt solid #8b2c24; padding: 1.1pt; background: #eadcb9; }
+.ear-inner { border: 0.6pt dashed #8b2c24; padding: 1.1mm 1.4mm; text-align: center; }
 
-.tab-strip { width: 100%; height: 4.1pt; display: block; margin: 0.35mm 0 0.75mm; }
-.vignette { height: 9pt; vertical-align: middle; margin-right: 3pt; }
-.dotted-rule { border: 0; border-top: 0.6pt dotted #3d3226; margin: 1mm 0; }
-.double-rule { border: 0; border-top: 1.6pt double #1d1712; margin: 1.1mm 0; }
+.dotted-rule { border: 0; border-top: 0.6pt dotted #3d3226; margin: 1.2mm 0; }
+.double-rule { border: 0; border-top: 1.6pt double #1d1712; margin: 1.3mm 0; }
 
-.dateline-tbl { width: 100%; border-collapse: collapse; border-bottom: 1.1pt solid #1d1712; margin-bottom: 1.3mm; }
-.dateline-tbl td { padding: 0.25mm 0 0.6mm; font-size: 6.9pt; }
-.folio-wrap { padding: 0 3.5mm; border-bottom: 1.8pt double #8b2c24; margin-bottom: 1.6mm; }
+.dateline-tbl { width: 100%; border-collapse: collapse; border-bottom: 1.2pt solid #1d1712; margin-bottom: 1.6mm; }
+.dateline-tbl td { padding: 0.35mm 0 0.7mm; font-size: 7.3pt; }
+.folio-wrap { padding: 0 2mm; border-bottom: 1.8pt double #8b2c24; margin-bottom: 1.9mm; }
 .folio-tbl { width: 100%; border-collapse: collapse; }
-.folio-tbl td { padding: 0.25mm 0 0.6mm; font-size: 7pt; white-space: nowrap; }
+.folio-tbl td { padding: 0.3mm 0 0.7mm; font-size: 7.4pt; white-space: nowrap; }
 
 .ed-note-box {
   border: 1pt solid #8b2c24;
   background: #ede0bf;
-  padding: 1.25mm 2mm;
-  margin-bottom: 1.6mm;
+  padding: 1.6mm 2.3mm;
+  margin-bottom: 1.9mm;
 }
 .ed-note-label {
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 7.3pt; font-weight: 700; color: #8b2c24;
+  font-size: 7.8pt; font-weight: 700; color: #8b2c24;
   letter-spacing: 0.12em; margin-right: 4pt;
 }
 
 .cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.cols-tbl > tbody > tr > td { vertical-align: top; padding: 0 2mm; border-right: 0.65pt solid #3d3226; }
+.cols-tbl > tbody > tr > td { vertical-align: top; padding: 0 2.1mm; border-right: 0.65pt solid #3d3226; }
 .cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
 .cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
 
 .split-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .split-tbl > tbody > tr > td { vertical-align: top; padding: 0; }
-.split-left { padding-right: 1.9mm !important; border-right: 0.5pt dotted #4a3f32; }
-.split-right { padding-left: 1.9mm !important; }
+.split-left { padding-right: 2mm !important; border-right: 0.5pt dotted #4a3f32; }
+.split-right { padding-left: 2mm !important; }
+.split-plain-left { padding-right: 2mm !important; }
+.split-plain-right { padding-left: 2mm !important; }
 
-.plate-box { border: 1.2pt solid #1d1712; padding: 1.1pt; background: #e6d7b4; margin: 0 0 1.25mm; }
+.plate-box { border: 1.2pt solid #1d1712; padding: 1.2pt; background: #e6d7b4; margin: 0 0 1.6mm; }
 .plate-box img { width: 100%; display: block; }
-.plate-box svg { width: 100%; display: block; background: #efe4c7; }
 .plate-cap {
   font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
-  font-size: 6.55pt; line-height: 1.26; padding: 1.2pt 2.5pt 0.65pt;
+  font-size: 6.95pt; line-height: 1.3; padding: 1.5pt 2.8pt 0.8pt;
   text-align: center; border-top: 0.5pt solid #1d1712;
 }
 
 .side-box {
-  border: 1.1pt solid #1d1712; padding: 1pt;
-  background: #ece0c0; margin-bottom: 1.5mm;
+  border: 1.1pt solid #1d1712; padding: 1.1pt;
+  background: #ece0c0; margin-bottom: 1.8mm;
 }
 .side-box:last-child { margin-bottom: 0; }
-.side-inner { border: 0.55pt dashed #1d1712; padding: 1.25mm 1.55mm; }
+.side-inner { border: 0.55pt dashed #1d1712; padding: 1.5mm 1.8mm; }
 .side-head {
   text-align: center; border-bottom: 0.8pt solid #1d1712;
-  padding-bottom: 0.9pt; margin-bottom: 0.95mm;
+  padding-bottom: 1.1pt; margin-bottom: 1.2mm;
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 8.1pt; font-weight: 700; letter-spacing: 0.1em;
+  font-size: 8.5pt; font-weight: 700; letter-spacing: 0.11em;
 }
 .side-head.red { color: #8b2c24; border-bottom-color: #8b2c24; }
 
 .gossip-box {
-  border: 1.2pt solid #1d1712; padding: 1.1pt;
-  background: #ece0c0; margin: 0 0 1.4mm;
+  border: 1.2pt solid #1d1712; padding: 1.2pt;
+  background: #ece0c0; margin: 0 0 1.8mm;
 }
-.gossip-inner { border: 0.6pt dashed #1d1712; padding: 1.3mm 1.65mm; }
+.gossip-inner { border: 0.6pt dashed #1d1712; padding: 1.6mm 2mm; }
 .gossip-head {
-  text-align: center; border-bottom: 0.8pt solid #1d1712;
-  padding-bottom: 0.9pt; margin-bottom: 1mm;
+  text-align: center; border-bottom: 0.9pt solid #1d1712;
+  padding-bottom: 1.2pt; margin-bottom: 1.3mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-weight: 700; font-size: 8.8pt; letter-spacing: 0.14em;
 }
 
-.mid-band { margin-top: 1.7mm; border-top: 1.2pt solid #1d1712; padding-top: 1.35mm; }
-.bottom-band { margin-top: 1.7mm; border-top: 1.5pt double #1d1712; padding-top: 1.4mm; }
+.bottom-band { margin-top: 2mm; border-top: 1.5pt double #1d1712; padding-top: 1.6mm; }
 
 .ad-quad { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.ad-quad td { width: 25%; vertical-align: top; padding: 0 1mm; }
+.ad-quad td { width: 25%; vertical-align: top; padding: 0 1.1mm; }
 .ad-quad td:first-child { padding-left: 0; }
 .ad-quad td:last-child { padding-right: 0; }
-.ad-card { border: 1.3pt solid #1d1712; padding: 1pt; background: #ebdeb9; height: 100%; }
-.ad-card-in { border: 0.6pt solid #1d1712; padding: 1.15mm 1.4mm; }
+.ad-card { border: 1.3pt solid #1d1712; padding: 1.1pt; background: #ebdeb9; }
+.ad-card-in { border: 0.6pt solid #1d1712; padding: 1.5mm 1.6mm; }
 .ad-card-in.dashed { border-style: dashed; }
-.ad-banner { background: #1d1712; color: #f1e5c8; text-align: center; padding: 1.2pt 3pt; margin: -1.15mm -1.4mm 0.9mm; }
-.ad-banner-red { background: #8b2c24; color: #f1e5c8; text-align: center; padding: 1.2pt 3pt; margin: -1.15mm -1.4mm 0.9mm; }
+.ad-banner { background: #1d1712; color: #f1e5c8; text-align: center; padding: 1.6pt 3pt; margin: -1.5mm -1.6mm 1.2mm; }
+.ad-banner-red { background: #8b2c24; color: #f1e5c8; text-align: center; padding: 1.6pt 3pt; margin: -1.5mm -1.6mm 1.2mm; }
 
 .coupon-box {
-  margin-top: 1.65mm;
-  border: 1.4pt dashed #8b2c24;
+  margin-top: 2.1mm;
+  border: 1.5pt dashed #8b2c24;
   background: #eadcb9;
-  padding: 1.65mm 2.4mm;
+  padding: 2mm 2.8mm;
 }
 .newsstand-bar {
-  margin-top: 1.4mm;
-  border-top: 0.8pt solid #1d1712;
-  border-bottom: 0.8pt solid #1d1712;
-  padding: 0.9mm 2mm;
+  margin-top: 1.8mm;
+  border-top: 0.9pt solid #1d1712;
+  border-bottom: 0.9pt solid #1d1712;
+  padding: 1.2mm 2.2mm;
   text-align: center;
   background: #e7d8b4;
 }
 
-table.press-tbl { width: 100%; border-collapse: collapse; font-size: 6.45pt; line-height: 1.22; margin: 0.55mm 0 0.85mm; }
+table.press-tbl { width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.28; margin: 0.7mm 0 1.1mm; }
 table.press-tbl th {
   background: #e2d3ad;
-  border-top: 1pt solid #1d1712; border-bottom: 0.8pt solid #1d1712;
+  border-top: 1pt solid #1d1712; border-bottom: 0.85pt solid #1d1712;
   border-left: 0.5pt solid #5c4f3d; border-right: 0.5pt solid #5c4f3d;
-  padding: 1.25pt 2pt; font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  padding: 1.7pt 2.3pt; font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
   font-weight: 700; text-align: left;
 }
-table.press-tbl td { border: 0.5pt solid #6a5c49; padding: 1.15pt 2pt; vertical-align: top; }
+table.press-tbl td { border: 0.5pt solid #6a5c49; padding: 1.5pt 2.3pt; vertical-align: top; }
 table.press-tbl .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .mast-zh {
   font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
-  font-size: 25pt; font-weight: 400; letter-spacing: 0.14em;
+  font-size: 26pt; font-weight: 400; letter-spacing: 0.14em;
   line-height: 1.04; margin: 0; color: #8b2c24;
 }
 .mast-sub-zh {
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 7.1pt; font-weight: 700; letter-spacing: 0.12em; margin-top: 1.5pt; color: #2b231b;
+  font-size: 7.4pt; font-weight: 700; letter-spacing: 0.12em; margin-top: 1.8pt; color: #2b231b;
 }
-.ear-zh { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.1em; color: #8b2c24; }
-.ear-copy { font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif; font-size: 6.4pt; line-height: 1.24; margin-top: 0.9pt; }
+.ear-zh { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-size: 8.8pt; font-weight: 700; letter-spacing: 0.1em; color: #8b2c24; }
+.ear-copy { font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif; font-size: 6.7pt; line-height: 1.28; margin-top: 1pt; }
 .sec-bar-zh {
-  background: #1d1712; color: #f1e5c8; padding: 1.2pt 4.2pt; margin-bottom: 1.05mm;
+  background: #1d1712; color: #f1e5c8; padding: 1.6pt 4.8pt; margin-bottom: 1.3mm;
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 7.4pt; font-weight: 700; letter-spacing: 0.14em;
+  font-size: 7.9pt; font-weight: 700; letter-spacing: 0.14em;
 }
 .sec-bar-zh.red { background: #8b2c24; }
 .art-h-zh {
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 13pt; font-weight: 800; line-height: 1.16; margin: 0 0 0.75mm; letter-spacing: 0.04em;
+  font-size: 13.8pt; font-weight: 800; line-height: 1.18; margin: 0 0 0.9mm; letter-spacing: 0.04em;
 }
 .sub-h-zh {
   font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
-  font-size: 8.2pt; font-weight: 800; line-height: 1.22; margin: 0.9mm 0 0.55mm; letter-spacing: 0.05em;
-  color: #8b2c24; border-bottom: 0.5pt dotted #8b2c24; padding-bottom: 0.35mm;
+  font-size: 8.7pt; font-weight: 800; line-height: 1.24; margin: 1.2mm 0 0.7mm; letter-spacing: 0.05em;
+  color: #8b2c24; border-bottom: 0.6pt dotted #8b2c24; padding-bottom: 0.45mm;
 }
 .byline-zh {
   font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
-  text-align: center; font-size: 7pt; color: #4a3d2e; margin: 0 0 1mm;
+  text-align: center; font-size: 7.4pt; color: #4a3d2e; margin: 0 0 1.2mm;
 }
 p.zh {
   font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
-  font-size: 7.45pt; font-weight: 400; line-height: 1.4; letter-spacing: 0.012em;
-  text-indent: 2em; text-align: justify; margin: 0 0 0.95mm;
+  font-size: 8pt; font-weight: 400; line-height: 1.46; letter-spacing: 0.015em;
+  text-indent: 2em; text-align: justify; margin: 0 0 1.25mm;
 }
-p.zh.compact { font-size: 7.05pt; line-height: 1.35; margin-bottom: 0.78mm; }
+p.zh.compact { font-size: 7.55pt; line-height: 1.41; margin-bottom: 1.05mm; }
 p.noindent { text-indent: 0; }
-.wire-tag { font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif; font-size: 7.25pt; color: #8b2c24; }
+.wire-tag { font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif; font-size: 7.75pt; color: #8b2c24; }
 .em-dot { text-emphasis: filled dot; text-emphasis-position: under; -webkit-text-emphasis: filled dot; -webkit-text-emphasis-position: under; }
-.ad-h-zh { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-size: 8.2pt; font-weight: 700; letter-spacing: 0.08em; text-align: center; line-height: 1.14; }
-.ad-p-zh { font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif; font-size: 6.65pt; font-weight: 400; line-height: 1.32; text-align: justify; margin: 0.55mm 0; }
-.ad-f-zh { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-size: 6pt; font-weight: 700; letter-spacing: 0.04em; text-align: center; border-top: 0.5pt dotted #1d1712; padding-top: 0.55mm; }
-.verse-zh { font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif; font-size: 7pt; line-height: 1.38; text-align: center; margin: 0.7mm 0; color: #2b2218; }
+.ad-h-zh { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-size: 8.3pt; font-weight: 700; letter-spacing: 0.08em; text-align: center; line-height: 1.16; }
+.ad-p-zh { font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif; font-size: 7.2pt; font-weight: 400; line-height: 1.38; text-align: justify; margin: 0.8mm 0; }
+.ad-f-zh { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-size: 6.45pt; font-weight: 700; letter-spacing: 0.04em; text-align: center; border-top: 0.5pt dotted #1d1712; padding-top: 0.7mm; }
+.verse-zh { font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif; font-size: 7.6pt; line-height: 1.45; text-align: center; margin: 1.1mm 0; color: #2b2218; border-top: 0.6pt dotted #8b2c24; border-bottom: 0.6pt dotted #8b2c24; padding: 1.2mm 0; }
 .index-list { margin: 0; padding: 0; list-style: none; }
 .index-list li {
   font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
-  font-size: 6.9pt; line-height: 1.35; padding: 0.6mm 0;
+  font-size: 7.4pt; line-height: 1.4; padding: 0.75mm 0;
   border-bottom: 0.5pt dotted #6a5c49;
 }
 .index-list li:last-child { border-bottom: none; padding-bottom: 0; }
 .idx-num { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-weight: 700; color: #8b2c24; margin-right: 3pt; }
+.strip-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.strip-grid td { vertical-align: top; padding: 1.2mm 1.8mm; border: 0.6pt solid #5c4f3d; background: #ece0c0; }
 </style>
 </head>
 <body>
@@ -230,20 +242,16 @@ p.noindent { text-indent: 0; }
 <!-- ==================== 第一版：蜀南实地长篇特写与盐井工艺考 ==================== -->
 <section class="sheet special-cover">
   <div class="sheet-frame">
-    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
-    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
-    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
-    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#8b2c24"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#8b2c24" stroke="none"/><circle cx="21" cy="6" r="1.3" fill="#8b2c24" stroke="none"/><circle cx="6" cy="21" r="1.3" fill="#8b2c24" stroke="none"/></g></svg>
     <div class="sheet-inner">
 
-      <div class="special-ribbon">★ 春季特大号 · 三峡水系与入蜀风物专刊 · 增刊全四版 · 铜版三幅 · 附图一帧 ★</div>
+      <div class="special-ribbon">◆ 春季特大号 · 三峡水系与入蜀风物专刊 · 增刊全四版 · 实拍铜版五幅 ◆</div>
 
       <table class="mast-tbl">
         <tr>
           <td class="ear-cell">
             <div class="ear-box"><div class="ear-inner">
               <div class="ear-zh">沪宁沪杭甬两路局</div>
-              <div class="ear-copy">春季游览来回票照章八折<br>七日有效 · 头二三等一律适用</div>
+              <div class="ear-copy">春季游览来回票照章八折<br>七日有效 · 头二三等适用</div>
             </div></div>
           </td>
           <td style="text-align:center;padding:0 2mm;">
@@ -261,7 +269,7 @@ p.noindent { text-indent: 0; }
         </tr>
       </table>
 
-      <svg class="tab-strip" viewBox="0 0 420 12" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><line x1="0" y1="1.2" x2="420" y2="1.2" stroke="#8b2c24" stroke-width="1"/><line x1="0" y1="10.8" x2="420" y2="10.8" stroke="#8b2c24" stroke-width="1"/><polygon points="3,6 8,2.2 13,6 8,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="8" cy="6" r="1.1" fill="#8b2c24"/><polygon points="17,6 22,2.2 27,6 22,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="22" cy="6" r="1.1" fill="#8b2c24"/><polygon points="31,6 36,2.2 41,6 36,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="36" cy="6" r="1.1" fill="#8b2c24"/><polygon points="45,6 50,2.2 55,6 50,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="50" cy="6" r="1.1" fill="#8b2c24"/><polygon points="59,6 64,2.2 69,6 64,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="64" cy="6" r="1.1" fill="#8b2c24"/><polygon points="73,6 78,2.2 83,6 78,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="78" cy="6" r="1.1" fill="#8b2c24"/><polygon points="87,6 92,2.2 97,6 92,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="92" cy="6" r="1.1" fill="#8b2c24"/><polygon points="101,6 106,2.2 111,6 106,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="106" cy="6" r="1.1" fill="#8b2c24"/><polygon points="115,6 120,2.2 125,6 120,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="120" cy="6" r="1.1" fill="#8b2c24"/><polygon points="129,6 134,2.2 139,6 134,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="134" cy="6" r="1.1" fill="#8b2c24"/><polygon points="143,6 148,2.2 153,6 148,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="148" cy="6" r="1.1" fill="#8b2c24"/><polygon points="157,6 162,2.2 167,6 162,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="162" cy="6" r="1.1" fill="#8b2c24"/><polygon points="171,6 176,2.2 181,6 176,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="176" cy="6" r="1.1" fill="#8b2c24"/><polygon points="185,6 190,2.2 195,6 190,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="190" cy="6" r="1.1" fill="#8b2c24"/><polygon points="199,6 204,2.2 209,6 204,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="204" cy="6" r="1.1" fill="#8b2c24"/><polygon points="213,6 218,2.2 223,6 218,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="218" cy="6" r="1.1" fill="#8b2c24"/><polygon points="227,6 232,2.2 237,6 232,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="232" cy="6" r="1.1" fill="#8b2c24"/><polygon points="241,6 246,2.2 251,6 246,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="246" cy="6" r="1.1" fill="#8b2c24"/><polygon points="255,6 260,2.2 265,6 260,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="260" cy="6" r="1.1" fill="#8b2c24"/><polygon points="269,6 274,2.2 279,6 274,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="274" cy="6" r="1.1" fill="#8b2c24"/><polygon points="283,6 288,2.2 293,6 288,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="288" cy="6" r="1.1" fill="#8b2c24"/><polygon points="297,6 302,2.2 307,6 302,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="302" cy="6" r="1.1" fill="#8b2c24"/><polygon points="311,6 316,2.2 321,6 316,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="316" cy="6" r="1.1" fill="#8b2c24"/><polygon points="325,6 330,2.2 335,6 330,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="330" cy="6" r="1.1" fill="#8b2c24"/><polygon points="339,6 344,2.2 349,6 344,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="344" cy="6" r="1.1" fill="#8b2c24"/><polygon points="353,6 358,2.2 363,6 358,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="358" cy="6" r="1.1" fill="#8b2c24"/><polygon points="367,6 372,2.2 377,6 372,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="372" cy="6" r="1.1" fill="#8b2c24"/><polygon points="381,6 386,2.2 391,6 386,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="386" cy="6" r="1.1" fill="#8b2c24"/><polygon points="395,6 400,2.2 405,6 400,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="400" cy="6" r="1.1" fill="#8b2c24"/><polygon points="409,6 414,2.2 419,6 414,9.8" fill="none" stroke="#8b2c24" stroke-width="0.85"/><circle cx="414" cy="6" r="1.1" fill="#8b2c24"/></svg>
+      <div class="lead-orn-strip">◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇</div>
 
       <table class="dateline-tbl">
         <tr>
@@ -272,19 +280,19 @@ p.noindent { text-indent: 0; }
       </table>
 
       <div class="ed-note-box">
-        <p class="zh noindent compact" style="margin:0;"><span class="ed-note-label">【春季特大号发刊识语】</span>惊蛰既过，春分将至。川江桃花水初起，江南菜花渐次放黄，正是一岁之中南北行旅最盛之时。本报上月刊布「枯水入蜀记」（上），承海内读友纷纷来函垂询自流井深井天车与三峡水系航情；兹逢春季特大号，<span class="em-dot">特增拓为全刊四版学术与行旅并重专刊</span>：头版全篇续刊沈季青君蜀南盐场与嘉定纪行，第二、三两版特辟专论《三峡水系、险滩地质与峡江风物全考》（附自绘三峡水系剖面图及铜版实景），并辑录江南春游铁道轮船总表；全刊前三版绝不杂以商启，唯于第四版末严选四家信誉商号，俾行客既览山川学理，又得舟车实用。</p>
+        <p class="zh noindent compact" style="margin:0;"><span class="ed-note-label">【春季特大号发刊识语】</span>惊蛰既过，春分将至。川江桃花水初起，江南菜花渐次放黄，正是一岁之中南北行旅最盛之时。本报上月刊布「枯水入蜀记」（上），承海内读友纷纷来函垂询自流井深井天车与三峡水系航情；兹逢春季特大号，<span class="em-dot">特增拓为全刊四版水文与行旅并重专刊</span>：头版全篇续刊沈季青君蜀南盐场与嘉定纪行，第二、三两版特辟专论《三峡水系、险滩地质与峡江风物全考》（全以实地摄影制铜版五幅，绝不以简图充数），并辑录江南春游铁道轮船总表；前三版绝不杂以商启，唯于第四版末严选四家信誉商号，俾行客既览山川学理，又得舟车实用。</p>
       </div>
 
       <table class="cols-tbl">
         <tr>
-          <td style="width:67%;">
-            <div class="sec-bar-zh red">✦ 头版全篇特写 · 枯水入蜀记（下）</div>
+          <td style="width:65%;">
+            <div class="sec-bar-zh red">【头版全篇特写】枯水入蜀记（下）</div>
             <h2 class="art-h-zh" style="text-align:center;">自流井三十丈杉木天车与嘉定岷江春水</h2>
             <p class="byline-zh">本报特派主笔 沈季青 实地采风并录</p>
 
             <div class="plate-box">
-              <img src="./assets/copperplate_zigong_derricks.jpg" alt="蜀南自流井釜溪河畔杉木盐井天车铜版图">
-              <div class="plate-cap">【铜版插图一】蜀南自流井釜溪河畔三十丈杉木盐井天车与运盐木船实景（本报特派员商借旧年实地摄影制版）</div>
+              <img src="./assets/copperplate_zigong_derricks.jpg" alt="蜀南自流井釜溪河畔杉木盐井天车与运盐木船实景" style="height:68mm;object-fit:cover;object-position:center 40%;">
+              <div class="plate-cap">【铜版插图一】蜀南自流井釜溪河畔杉木盐井天车、盐场灶房与停泊运盐堰船实景（本报商借实地原片制版）</div>
             </div>
 
             <table class="split-tbl">
@@ -303,15 +311,15 @@ p.noindent { text-indent: 0; }
             </table>
           </td>
 
-          <td style="width:33%;">
+          <td style="width:35%;">
             <div class="side-box">
               <div class="side-inner">
                 <div class="side-head red">本号四版特刊总目</div>
                 <ul class="index-list">
-                  <li><span class="idx-num">第一版</span>枯水入蜀记（下）全篇 · 自流井天车铜版 · 蜀南顿钻工艺与陆程备忘</li>
-                  <li><span class="idx-num">第二版</span>专论上篇：三峡水系、地质成因与险滩水文全考（附手绘三峡水系剖面图）· 过夔门实录与三月水标</li>
-                  <li><span class="idx-num">第三版</span>专论下篇：三峡沿途胜景、纤夫号子与峡江人文风俗考 · 江南春游踏青要览与车船总表</li>
-                  <li><span class="idx-num">第四版</span>春游防诈札记（五则）· 各埠兑价与预算表 · 车窗纪闻 · 严选四家商启与优待剪角</li>
+                  <li><span class="idx-num">第一版</span>枯水入蜀记（下）全篇 · 自流井天车铜版 · 蜀南顿钻工艺与陆程宿站表</li>
+                  <li><span class="idx-num">第二版</span>专论上篇：三峡水系与险滩地质全考 · 白帝城夔门及浅水汽轮双铜版 · 三月水标</li>
+                  <li><span class="idx-num">第三版</span>专论下篇：川江纤夫铜版实录与峡江人文 · 西湖画舫铜版 · 江南车船时刻总表</li>
+                  <li><span class="idx-num">第四版</span>春游防诈札记（六则）· 兑价与周末预算 · 车窗纪闻 · 严选四商启与优待剪角</li>
                 </ul>
               </div>
             </div>
@@ -328,9 +336,46 @@ p.noindent { text-indent: 0; }
                 <p class="zh noindent compact" style="margin-bottom:0;"><span class="wire-tag">〔嘉定晴候与食单〕</span> 嘉定东门渡口摆渡至大佛崖每人铜元十枚，午前九时前登凌云寺最易远眺峨眉雪顶。自流井「火边子牛肉」以牛腿精肉薄片井盐花椒文火焙干，市价每斤四角五分，最宜作长途干粮。</p>
               </div>
             </div>
+
+            <div class="sec-bar-zh" style="margin-top:1.5mm;">【渝州—自流井—嘉定陆程宿站简表】</div>
+            <table class="press-tbl" style="margin:0;">
+              <thead>
+                <tr>
+                  <th style="width:27%;">驿段起讫</th>
+                  <th style="width:17%;">里数</th>
+                  <th style="width:21%;">宿站</th>
+                  <th style="width:35%;">宿费与路况</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>渝州—永川</td><td class="num">160里</td><td>来凤驿</td><td>客栈二角半，青石平道</td></tr>
+                <tr><td>永川—隆昌</td><td class="num">180里</td><td>荣昌城</td><td>客栈三角，沿途产夏布</td></tr>
+                <tr><td>隆昌—自流井</td><td class="num">170里</td><td>大坟堡</td><td>盐栈四角，丘陵多石阶</td></tr>
+                <tr><td>自流井—嘉定</td><td class="num">240里</td><td>荣州城</td><td>三日抵凌云渡，食宿便</td></tr>
+                <tr><td>嘉定—峨眉</td><td class="num">90里</td><td>报国寺</td><td>一日可抵，山舆一圆半</td></tr>
+              </tbody>
+            </table>
+            <p class="zh noindent compact" style="margin:1.2mm 0 0;font-size:7pt;color:#3d3226;"><span class="wire-tag">〔沿途邮驿通电〕</span> 永川、荣昌、自流井、嘉定均设帝国邮政二等局及电报分局，商旅寄递家书或汇兑川版银圆尚称稳便。</p>
           </td>
         </tr>
       </table>
+
+      <div class="bottom-band">
+        <div class="sec-bar-zh" style="margin-bottom:1mm;">【蜀南盐场物产公价与陆路水程雇值速查】（承宪十一年三月本报特派员实地核验 · 单位：官圆）</div>
+        <table class="strip-grid">
+          <tr>
+            <td style="width:33%;">
+              <p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔井盐与土产市价〕</span> 自流井花盐每百斤厂价四圆二角，巴盐四圆八角；火边子牛肉每斤四角五分；荣昌折扇每柄一角二分至三角。</p>
+            </td>
+            <td style="width:34%;">
+              <p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔滑竿与挑夫公价〕</span> 双人竹滑竿每日一圆二角至一圆五角（含轿夫伙食）；行李挑夫每担百斤日资四角五分，雨雪加草鞋钱廿铜元。</p>
+            </td>
+            <td style="width:33%;">
+              <p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔嘉定岷江船资〕</span> 嘉定雇民船顺流下宜宾每舱二圆五角，两日可抵；若自嘉定陆行赴峨眉山报国寺仅九十里，一日即达。</p>
+            </td>
+          </tr>
+        </table>
+      </div>
 
     </div>
   </div>
@@ -339,59 +384,54 @@ p.noindent { text-indent: 0; }
 <!-- ==================== 第二版：专论上篇 · 三峡水系、地质成因与险滩水文全考 ==================== -->
 <section class="sheet">
   <div class="sheet-frame">
-    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
     <div class="sheet-inner">
 
       <div class="folio-wrap">
         <table class="folio-tbl">
           <tr>
-            <td style="width:30%;font-family:'Local-YujiMai',serif;font-size:9.3pt;color:#8b2c24;">鐵道與山水遊覽報</td>
+            <td style="width:30%;font-family:'Local-YujiMai',serif;font-size:9.8pt;color:#8b2c24;">鐵道與山水遊覽報</td>
             <td style="width:40%;text-align:center;font-family:'Local-NotoSansSC',sans-serif;font-weight:700;">春季特大号 · 第二版 · 三峡水系与水文专论（上）</td>
             <td style="width:30%;text-align:right;">承宪十一年三月十九日（星期日）</td>
           </tr>
         </table>
       </div>
 
-      <div class="sec-bar-zh red">✦ 春季特大号核心专论（上）· 水文地理与航道实测</div>
-      <h2 class="art-h-zh" style="text-align:center;font-size:13.8pt;">三峡水系、险滩地质与春汛航道全考</h2>
+      <div class="sec-bar-zh red">【春季特大号核心专论（上）】水文地理与航道实测</div>
+      <h2 class="art-h-zh" style="text-align:center;font-size:14.2pt;">三峡水系、险滩地质与春汛航道全考</h2>
       <p class="byline-zh">本报特派水文通信员 顾维翰 撰述 · 兼采宜昌江海关水文局历年实测档案</p>
 
-      <!-- 手绘承宪铅印风格三峡水系与险滩分布纵剖面图 -->
-      <div class="plate-box" style="margin-bottom:1.4mm;">
-        <svg viewBox="0 0 760 122" xmlns="http://www.w3.org/2000/svg">
-          <rect x="0" y="0" width="760" height="122" fill="#f3e8cd"/>
-          <rect x="3" y="3" width="754" height="116" fill="none" stroke="#1d1712" stroke-width="1"/>
-          <rect x="6" y="6" width="748" height="110" fill="none" stroke="#8b2c24" stroke-width="0.5" stroke-dasharray="3,2"/>
-          <text x="16" y="19" font-family="Local-NotoSansSC, sans-serif" font-size="9.5" font-weight="700" fill="#8b2c24">川江三峡水系分段、四大险滩与水位落差纵剖面略图（自奉节白帝城至宜昌南津关 · 全程约四百华里）</text>
-          <text x="742" y="19" text-anchor="end" font-family="Local-NotoSansSC, sans-serif" font-size="8" fill="#1d1712">西（上游·渝州方向） ◄ ━━ 东（下游·汉口方向）</text>
-          <path d="M18,74 L48,38 L74,62 L92,34 L125,52 L152,72 L196,68 L224,33 L252,46 L278,28 L306,44 L334,34 L362,64 L402,70 L446,42 L488,58 L518,34 L554,48 L592,36 L632,56 L666,76 L742,84 L742,96 L18,96 Z" fill="#dfd0ac" stroke="#3d3226" stroke-width="0.9"/>
-          <line x1="48" y1="27" x2="148" y2="27" stroke="#8b2c24" stroke-width="0.8"/>
-          <text x="98" y="25.5" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.5" font-weight="700" fill="#8b2c24">瞿塘峡（16里 · 最雄）</text>
-          <line x1="218" y1="27" x2="365" y2="27" stroke="#8b2c24" stroke-width="0.8"/>
-          <text x="291" y="25.5" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.5" font-weight="700" fill="#8b2c24">巫峡（80里 · 十二峰最幽）</text>
-          <line x1="442" y1="27" x2="655" y2="27" stroke="#8b2c24" stroke-width="0.8"/>
-          <text x="548" y="25.5" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.5" font-weight="700" fill="#8b2c24">西陵峡（140里 · 滩礁最险）</text>
-          <path d="M18,62 Q180,68 380,74 T742,85" fill="none" stroke="#8b2c24" stroke-width="1" stroke-dasharray="4,2"/>
-          <path d="M18,74 Q180,80 380,86 T742,95 L742,102 L18,102 Z" fill="#cbb78f" stroke="#1d1712" stroke-width="1.2"/>
-          <circle cx="48" cy="75" r="2.6" fill="#8b2c24"/><text x="48" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.2" fill="#1d1712">白帝城·夔门</text>
-          <polygon points="84,77 88,71 92,77" fill="#8b2c24"/><text x="96" y="92" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7" font-weight="700" fill="#8b2c24">▲滟滪堆</text>
-          <circle cx="182" cy="80" r="2.3" fill="#1d1712"/><text x="182" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.2" fill="#1d1712">大宁河口·巫山</text>
-          <circle cx="290" cy="83" r="2.3" fill="#1d1712"/><text x="290" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.2" fill="#1d1712">神女峰·青石</text>
-          <circle cx="395" cy="86" r="2.3" fill="#1d1712"/><text x="395" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.2" fill="#1d1712">巴东·官渡口</text>
-          <polygon points="452,88 456,82 460,88" fill="#8b2c24"/><text x="456" y="79" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7" font-weight="700" fill="#8b2c24">▲泄滩</text>
-          <circle cx="496" cy="89" r="2.3" fill="#1d1712"/><text x="496" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.2" fill="#1d1712">秭归·香溪</text>
-          <polygon points="536,90 540,84 544,90" fill="#8b2c24"/><text x="540" y="79" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7" font-weight="700" fill="#8b2c24">▲新滩(青滩)</text>
-          <polygon points="592,92 596,86 600,92" fill="#8b2c24"/><text x="596" y="81" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7" font-weight="700" fill="#8b2c24">▲崆岭滩</text>
-          <circle cx="645" cy="93" r="2.3" fill="#1d1712"/><text x="645" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.2" fill="#1d1712">黄陵庙</text>
-          <circle cx="716" cy="95" r="3" fill="#8b2c24"/><text x="716" y="111" text-anchor="middle" font-family="Local-NotoSansSC, sans-serif" font-size="7.4" font-weight="700" fill="#8b2c24">南津关·宜昌</text>
-          <line x1="16" y1="62" x2="34" y2="62" stroke="#8b2c24" stroke-width="1" stroke-dasharray="3,1.5"/>
-          <text x="37" y="64" font-family="Local-NotoSansSC, sans-serif" font-size="6.4" fill="#8b2c24">夏汛洪水位（宜昌40尺以上）</text>
-        </svg>
-        <div class="plate-cap">【本报专绘水文略图】奉节至宜昌三峡水系落差逾百五十英尺，图中▲标示四大险滩，虚线为夏洪洪峰水位线，实线为三月桃花水初涨水位线</div>
-      </div>
+      <table class="split-tbl" style="margin-bottom:1.8mm;">
+        <tr>
+          <td class="split-plain-left" style="width:52%;">
+            <div class="plate-box" style="margin-bottom:0;">
+              <img src="./assets/copperplate_baidicheng_kuimen.jpg" alt="白帝城与瞿塘峡夔门绝壁实景铜版图" style="height:82mm;object-fit:cover;object-position:center 55%;">
+              <div class="plate-cap">【铜版插图二】奉节白帝城山巅殿宇与瞿塘峡夔门绝壁锁江实景（江心露石即冬春水落之暗礁险滩）</div>
+            </div>
+          </td>
+          <td class="split-plain-right" style="width:48%;">
+            <div class="sec-bar-zh" style="margin-bottom:0.8mm;">【三峡三段里程、江宽与水位落差实测总表】</div>
+            <table class="press-tbl" style="margin:0 0 1.3mm;">
+              <thead>
+                <tr>
+                  <th style="width:20%;">峡段</th>
+                  <th style="width:16%;">里程</th>
+                  <th style="width:21%;">最窄江宽</th>
+                  <th style="width:21%;">冬夏差</th>
+                  <th style="width:22%;">代表险滩</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>瞿塘峡</td><td class="num">16华里</td><td>百余步</td><td>逾十丈</td><td>滟滪堆</td></tr>
+                <tr><td>巫峡</td><td class="num">80华里</td><td>约二百步</td><td>八至九丈</td><td>青石暗礁</td></tr>
+                <tr><td>西陵峡</td><td class="num">140华里</td><td>百余步</td><td>六至八丈</td><td>泄滩/新滩/崆岭</td></tr>
+                <tr><td>全段合计</td><td class="num">约400里</td><td colspan="3">自奉节白帝城至宜昌南津关总落差逾百五十英尺</td></tr>
+              </tbody>
+            </table>
+            <p class="zh noindent compact" style="margin:0 0 1.2mm;"><span class="wire-tag">〔水系咽喉总括〕</span> 奉节至宜昌间夹大宁河、香溪诸支流，沿途设海关水文信号台七座。三月桃花水初发，宜昌水标自零尺跃升至七尺五寸，江面流速已达每点钟七至八海里。</p>
+            <p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔宜渝航道标尺注〕</span> 凡吃水五英尺以内之双桨浅水汽轮，须待宜昌水标逾二英尺方能稳过崆岭与新滩；若逢盛夏洪峰逾四十英尺，峡内涡流反较冬枯更猛，例须白昼缓行、入夜择湾抛锚。</p>
+          </td>
+        </tr>
+      </table>
 
       <table class="cols-tbl">
         <tr>
@@ -406,18 +446,18 @@ p.noindent { text-indent: 0; }
 
           <td style="width:33%;">
             <div class="sub-h-zh">三、实测纪行：三峡春水初涨过夔门记</div>
-            <div class="plate-box" style="margin-bottom:1mm;">
-              <img src="./assets/copperplate_xiling_gorge_steamer.jpg" alt="川江浅水汽轮逆流抢渡三峡险滩铜版图">
-              <div class="plate-cap">【铜版插图二】惊蛰后桃花水初起，「天府二号」浅水汽轮鼓轮逆流抢渡西陵峡险滩实景</div>
+            <div class="plate-box" style="margin-bottom:1.2mm;">
+              <img src="./assets/copperplate_xiling_gorge_steamer.jpg" alt="川江浅水汽轮鼓轮逆流抢渡三峡险滩实景">
+              <div class="plate-cap">【铜版插图三】惊蛰后桃花水初起，川江浅水汽轮全压鼓轮逆流抢渡西陵峡急滩实景</div>
             </div>
             <p class="zh compact">入春以来，蜀东荆西细雨连绵，三峡江水陡改冬枯之象。余于新历三月二日复自宜昌搭蜀滇天府轮船股份有限公司「天府二号」浅水汽轮上行，实测春汛初起时之峡江航情。</p>
             <p class="zh compact">二月中旬枯水极盛之际，宜昌江海关水标曾低至零下一英尺许，新滩、泄滩暗礁毕露；及至三月初旬，水标已由二英尺一寸稳升至三英尺八寸，江水转浑，两岸卵石滩半已没入波中。老领江言，桃花水初发之时，暗礁多半隐于浑水之下，看似江面较冬日宽缓，实则漩涡暗涌更须留神。</p>
             <p class="zh compact">轮过巫峡、逼近夔门，只见白帝城下赤壁夹江，江水受束，涌起数尺白浪。船上锅炉全开，双桨击水如雷，船身微颤，历三刻钟方稳渡滟滪堆。此时黑石尚露江面三四丈，急湍绕石如雷，洵称天险。昔年木船抢滩，动辄百余纤夫俯身石壁拽纤，遇险则船毁人亡；今借浅水汽轮昼行夜泊，历四日整即抵朝天门，较冬枯省却半日。惟过宜昌南津关要塞查验仍严，行客切勿携相机擅摄炮台水门。</p>
-            <p class="zh noindent compact" style="border-top:0.6pt dotted #8b2c24;padding-top:0.8mm;margin-bottom:0;"><span class="wire-tag">【十七日宜昌专电附志】</span>本号付印前接十七日宜昌江海关水文专电，上游桃花水续发，宜昌水标已涨至七英尺五寸，宜渝上水可稳守四日。</p>
+            <p class="zh noindent compact" style="border-top:0.6pt dotted #8b2c24;padding-top:1mm;margin-bottom:0;"><span class="wire-tag">【十七日宜昌专电附志】</span>本号付印前接十七日宜昌江海关水文专电，上游桃花水续发，宜昌水标已涨至七英尺五寸，宜渝上水稳守四日。</p>
           </td>
 
           <td style="width:33%;">
-            <div class="sec-bar-zh">✦ 宜昌江海关三月水标实测简表</div>
+            <div class="sec-bar-zh">【宜昌江海关三月水标实测简表】</div>
             <table class="press-tbl">
               <thead>
                 <tr>
@@ -435,25 +475,25 @@ p.noindent { text-indent: 0; }
               </tbody>
             </table>
 
-            <div class="sec-bar-zh red" style="margin-top:1.2mm;">✦ 三峡四大险滩凶候与轮船通航对照表</div>
+            <div class="sec-bar-zh red" style="margin-top:1.4mm;">【三峡四大险滩凶候与通航对照】</div>
             <table class="press-tbl">
               <thead>
                 <tr>
-                  <th style="width:20%;">滩名</th>
-                  <th style="width:23%;">地质成因</th>
-                  <th style="width:25%;">最凶水位</th>
-                  <th style="width:32%;">领江操舟要诀</th>
+                  <th style="width:21%;">滩名</th>
+                  <th style="width:22%;">地质成因</th>
+                  <th style="width:24%;">最凶水位</th>
+                  <th style="width:33%;">领江操舟要诀</th>
                 </tr>
               </thead>
               <tbody>
                 <tr><td>滟滪堆</td><td>江心灰岩巨礁</td><td>夏洪没顶期</td><td>民谚「大如象莫上、大如马莫下」</td></tr>
-                <tr><td>泄滩</td><td>北岸崩塌石梁</td><td>中水 10–25 尺</td><td>急流跌水猛，汽轮须全压抢滩</td></tr>
-                <tr><td>新滩(青滩)</td><td>三段山崩乱石</td><td>冬枯 5 尺以下</td><td>枯水落差逾丈，木船例须盘滩</td></tr>
-                <tr><td>崆岭滩</td><td>江心暗礁群</td><td>冬枯 4 尺以下</td><td>航道窄如门缝，须盯白漆标杆</td></tr>
+                <tr><td>泄滩</td><td>北岸崩塌石梁</td><td>中水 10–25尺</td><td>急流跌水猛，汽轮须全压抢滩</td></tr>
+                <tr><td>新滩</td><td>三段山崩乱石</td><td>冬枯 5尺以下</td><td>落差逾丈，木船例须起货盘滩</td></tr>
+                <tr><td>崆岭滩</td><td>江心暗礁群</td><td>冬枯 4尺以下</td><td>航道窄如门缝，须盯白漆标杆</td></tr>
               </tbody>
             </table>
 
-            <div class="side-box" style="margin-top:1.2mm;">
+            <div class="side-box" style="margin-top:1.4mm;">
               <div class="side-inner">
                 <div class="side-head">峡江要塞查验与水文信号</div>
                 <p class="zh noindent compact"><span class="wire-tag">〔南津关与信号台〕</span> 宜昌三峡为中央直辖江防咽喉，凡溯江客商抵南津关前均须备妥路照或商号保单候验；沿峡要滩均设海关信号杆，悬黑球示上水单行，悬双旗示下水避让，船长见旗即须鸣笛停泊。</p>
@@ -465,6 +505,18 @@ p.noindent { text-indent: 0; }
         </tr>
       </table>
 
+      <div class="bottom-band">
+        <div class="sec-bar-zh" style="margin-bottom:1mm;">【川江四时水情与通航周期总览】（宜昌江海关水文局承宪元年—十年实测均值）</div>
+        <table class="strip-grid">
+          <tr>
+            <td style="width:25%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔冬枯 · 十一至二月〕</span> 水标零尺上下，新滩、崆岭最险，上水四日半至五日，木船须起货盘滩。</p></td>
+            <td style="width:25%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔春汛 · 三至五月〕</span> 桃花水涨至十余尺，暗礁隐没，漩涡渐急，浅水汽轮上水稳守四日。</p></td>
+            <td style="width:25%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔夏洪 · 六至九月〕</span> 洪峰逾四十尺，泄滩、滟滪巨涡翻涌，大洪暂停夜航，下水仅需一日半。</p></td>
+            <td style="width:25%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔秋平 · 十月前后〕</span> 伏汛退尽，江面宽缓平顺，险滩与巨涡两消，为全年商旅入蜀黄金航季。</p></td>
+          </tr>
+        </table>
+      </div>
+
     </div>
   </div>
 </section>
@@ -472,16 +524,12 @@ p.noindent { text-indent: 0; }
 <!-- ==================== 第三版：专论下篇 · 沿途胜景、峡江人文与江南春游总表 ==================== -->
 <section class="sheet">
   <div class="sheet-frame">
-    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
     <div class="sheet-inner">
 
       <div class="folio-wrap">
         <table class="folio-tbl">
           <tr>
-            <td style="width:30%;font-family:'Local-YujiMai',serif;font-size:9.3pt;color:#8b2c24;">鐵道與山水遊覽報</td>
+            <td style="width:30%;font-family:'Local-YujiMai',serif;font-size:9.8pt;color:#8b2c24;">鐵道與山水遊覽報</td>
             <td style="width:40%;text-align:center;font-family:'Local-NotoSansSC',sans-serif;font-weight:700;">春季特大号 · 第三版 · 峡江胜景人文（下）与江南车船总表</td>
             <td style="width:30%;text-align:right;">承宪十一年三月十九日（星期日）</td>
           </tr>
@@ -490,10 +538,15 @@ p.noindent { text-indent: 0; }
 
       <table class="cols-tbl">
         <tr>
-          <td style="width:62%;">
-            <div class="sec-bar-zh red">✦ 春季特大号核心专论（下）· 沿途胜景与峡江人文风俗考</div>
+          <td style="width:60%;">
+            <div class="sec-bar-zh red">【春季特大号核心专论（下）】沿途胜景与峡江人文风俗考</div>
             <h2 class="art-h-zh" style="text-align:center;">峡江胜迹巡礼与川江纤夫、号子及码头人文实录</h2>
             <p class="byline-zh">本报特派记者 顾维翰 · 沈季青 沿江踏访合撰</p>
+
+            <div class="plate-box" style="margin-bottom:1.4mm;">
+              <img src="./assets/copperplate_yangtze_trackers.jpg" alt="川江石滩百余纤夫俯身逆水拉纤实景铜版图" style="height:82mm;object-fit:cover;object-position:center 55%;">
+              <div class="plate-cap">【铜版插图四】川江枯春险滩之际，数十名纤夫肩套麻布纤板、俯身石岸逆水挽舟上滩实景（实地摄影制版）</div>
+            </div>
 
             <table class="split-tbl">
               <tr>
@@ -502,35 +555,37 @@ p.noindent { text-indent: 0; }
                   <p class="zh compact">游三峡者，须兼观山骨与人文。自东而西初入西陵峡，先过<span class="em-dot">黄陵庙</span>，庙内禹王殿巨木廊柱上犹刻历代特大洪水水印，最称奇观；上行见绝壁岩缝中横架古木匣，传为古代巴人悬棺，世称「兵书宝剑峡」；对面山崖赭色巨石垂悬如脏腑，名「牛肝马肺峡」。过秭归屈原故里，北岸有清溪汇入大江，溪水碧透如练，即王昭君故里<span class="em-dot">香溪</span>。每逢端午，秭归乡民划彩绘龙舟逆流竞渡，高唱「我哥回」招魂古调，犹存楚辞遗风。</p>
                   <p class="zh compact">再上入巫峡，江流九曲，南北十二峰拔地千仞，尤以<span class="em-dot">神女峰（望霞峰）</span>石柱亭亭如仙姝俯瞰大江。盖峡中江面蒸腾湿气受南北峻岭所阻，往往午前云海翻涌、午后骤散，古诗所谓「巫山朝云暮雨」，实峡谷气候之奇致也。出巫峡西望奉节，赤甲山如丹、白盐山似雪，二山对峙锁江而成<span class="em-dot">夔门</span>；北岸山巅翠柏掩映红墙，即汉昭烈帝托孤之<span class="em-dot">白帝城</span>。城下悬崖间犹见古代古栈道方孔与铁索残痕，舟行其下，千载兴亡尽在眼底。</p>
                   <div class="sub-h-zh">二、川江纤夫与百代号子声</div>
-                  <p class="zh compact" style="margin-bottom:0;">承宪以来，虽已有双桨浅水汽轮往来宜渝，然大宗桐油、生漆、药材与巴盐出川，仍大半仰赖柏木「麻雀尾」大木船与数以万计之<span class="em-dot">川江纤夫</span>。每逢枯水或春汛急滩，百十名赤膊纤夫肩套麻布宽纤板，手足并用踩踏凿入绝壁之石窝，弓背近地，一寸一寸挽舟逆水而上。船头「大老舵」凭眼力定航向，岸上「号子头」随水势领唱：平水则唱悠扬婉转之<span class="em-dot">平水号子</span>，入滩则转急促沉雄之<span class="em-dot">上滩号子</span>，及至抢过青滩、泄滩生死关头，全帮齐声迸发裂石穿云之<span class="em-dot">拼命号子</span>，声震空谷。拉一趟险滩工钱不过三四角，然稍一失足便坠入激流。近闻通济系航运与川江船工联合会已试办水手司炉讲习班，助老纤夫转岗，亦时代新变之象也。</p>
+                  <p class="zh compact" style="margin-bottom:0;">承宪以来，虽已有双桨浅水汽轮往来宜渝，然大宗桐油、生漆、药材与巴盐出川，仍大半仰赖柏木「麻雀尾」大木船与数以万计之<span class="em-dot">川江纤夫</span>。每逢枯水或春汛急滩，百十名纤夫肩套麻布宽纤板，手足并用踩踏石岸，弓背近地，一寸一寸挽舟逆水而上。</p>
                 </td>
                 <td class="split-right" style="width:50%;">
+                  <p class="zh compact">船头「大老舵」凭眼力定航向，岸上「号子头」随水势领唱：平水则唱悠扬婉转之<span class="em-dot">平水号子</span>，入滩转急促沉雄之<span class="em-dot">上滩号子</span>，及至抢过青滩、泄滩生死关头，全帮齐声迸发裂石穿云之<span class="em-dot">拼命号子</span>，声震空谷。拉一趟险滩工钱不过三四角，近闻航运公会已试办水手司炉讲习班，助老纤夫转岗，亦时代新变之象也。</p>
                   <div class="sub-h-zh">三、码头茶馆、「吃讲茶」与物产风俗</div>
                   <p class="zh compact">川江沿途万州、奉节、巫山、宜昌诸埠，码头石阶之上皆吊脚楼茶馆林立。行船靠岸，船主、脚夫与商客多聚茶馆，捧青花盖碗啜沱茶以驱峡中湿寒。当地江湖规矩极重，<span class="em-dot">「吃讲茶」</span>乃民间公议之法：凡货损、纤资或码头地界起争执，双方不遽兴讼，乃请地方公口德高望重之「舵把子」或商会执事居中坐堂，当众陈词评理，理亏者认付满堂茶资，当场握手言欢。</p>
-                  <p class="zh compact">峡江民风敬水神，木船启航过险滩前，船头必焚香祭拜<span class="em-dot">川主（李冰）与镇江王爷</span>，并以雄鸡血点船头辟邪；船上忌讳极多，食鱼绝不可翻身（避「翻船」之讳），盛饭不可言「沉」，须言「添」。沿江物产亦丰：宜昌、秭归盛产红橘锦橙，每百斤市价官圆三圆五角至四圆五角；万州、涪州出川之桐油、生漆与川贝黄连，皆经此水道下汉口转销海外。夜泊万州、渝州码头，寒雾四合之际，岸边泥炉大锅熬滚牛油海椒红汤，船工脚夫围坐「九宫格」木格铁锅各占一格烫食毛肚鸭肠，既驱湿气又省炭火，洵为巴蜀码头独有之风物。</p>
-
-                  <div class="sub-h-zh">四、江南春游踏青要览（吴越对照）</div>
-                  <div class="plate-box" style="margin-bottom:0.9mm;">
-                    <img src="./assets/copperplate_westlake_spring.jpg" alt="杭州西湖苏堤春晓与游船铜版图">
-                    <div class="plate-cap">【铜版插图三】杭州西湖孤山湖畔春柳初绿、手划游船络绎于苏堤远山之间</div>
-                  </div>
-                  <p class="zh compact" style="margin-bottom:0;">与三峡之雄奇迥异，清明前后江南吴越正值柳绿梅红：杭州城站雇人力车至湖滨仅一角五分，西湖手划船半日公价八角至一圆；无锡出站至蠡桥换小划船赴荣氏梅园、鼋头渚约四角；苏州虎丘、灵岩山雇小舟日资一圆二角至一圆五角。晚间可往苏州观前街听评弹（茶资廿四铜元），或逛杭州清河坊、南京夫子庙秦淮茶馆。</p>
+                  <p class="zh compact">峡江民风敬水神，木船启航过险滩前，船头必焚香祭拜<span class="em-dot">川主（李冰）与镇江王爷</span>，并以雄鸡血点船头辟邪；船上忌讳极多，食鱼绝不可翻身（避「翻船」之讳），盛饭不可言「沉」，须言「添」。沿江物产亦丰：宜昌、秭归盛产红橘锦橙，每百斤市价官圆三圆五角至四圆五角；万州、涪州出川之桐油、生漆与川贝黄连，皆经此水道下汉口转销海外。夜泊万州、渝州码头，岸边泥炉大锅熬滚牛油海椒红汤，船工围坐「九宫格」各占一格烫食毛肚鸭肠，既驱湿气又省炭火。</p>
+                  <p class="zh compact" style="margin-bottom:0;">凡客商经此，若能略通码头行话与礼数，往往既省脚费，又免无端纠葛，诚入蜀不可不察之风土人情也。</p>
                 </td>
               </tr>
             </table>
           </td>
 
-          <td style="width:38%;">
-            <div class="sec-bar-zh">✦ 沪宁铁路春季快车简表（上海北站开）</div>
+          <td style="width:40%;">
+            <div class="sec-bar-zh red">【吴越对照】江南春游踏青要览</div>
+            <div class="plate-box" style="margin-bottom:1.1mm;">
+              <img src="./assets/copperplate_westlake_spring.jpg" alt="杭州西湖手划画舫游船实景铜版图" style="height:44mm;object-fit:cover;object-position:center 52%;">
+              <div class="plate-cap">【铜版插图五】杭州西湖春柳竹影之间，游人乘篷顶画舫泛舟湖上实景</div>
+            </div>
+            <p class="zh noindent compact" style="margin-bottom:1.3mm;">与三峡之雄奇迥异，清明前后江南吴越正值柳绿梅红：杭州城站雇人力车至湖滨仅一角五分，西湖手划船半日公价八角至一圆；无锡出站至蠡桥换小划船赴荣氏梅园、鼋头渚约四角；苏州虎丘、灵岩山雇小舟日资一圆二角至一圆五角。</p>
+
+            <div class="sec-bar-zh">【沪宁铁路春季快车简表】（上海北站开）</div>
             <table class="press-tbl">
               <thead>
                 <tr>
-                  <th style="width:23%;">车次</th>
-                  <th style="width:16%;">沪北开</th>
+                  <th style="width:24%;">车次</th>
+                  <th style="width:15%;">沪北开</th>
                   <th style="width:15%;">抵苏</th>
                   <th style="width:15%;">抵锡</th>
-                  <th style="width:16%;">抵宁</th>
-                  <th style="width:15%;">备注</th>
+                  <th style="width:15%;">抵宁</th>
+                  <th style="width:16%;">备注</th>
                 </tr>
               </thead>
               <tbody>
@@ -539,18 +594,18 @@ p.noindent { text-indent: 0; }
                 <tr><td>夜间卧车快</td><td class="num">23:00</td><td class="num">01:10</td><td class="num">02:15</td><td class="num">07:00</td><td>卧铺加费</td></tr>
               </tbody>
             </table>
-            <p class="zh noindent compact" style="font-size:6.35pt;margin-bottom:0.9mm;">单程官圆（头/二/三等）：苏州 3.2/1.6/0.8；无锡 4.8/2.4/1.2；南京 9.0/4.5/2.25。清明七日游览来回票一律八折。</p>
+            <p class="zh noindent compact" style="font-size:6.85pt;margin-bottom:1.2mm;">单程官圆（头/二/三等）：苏州 3.2 / 1.6 / 0.8；无锡 4.8 / 2.4 / 1.2；南京 9.0 / 4.5 / 2.25。清明七日游览来回票一律八折。</p>
 
-            <div class="sec-bar-zh">✦ 沪杭甬铁路春季快车简表（经新龙华）</div>
+            <div class="sec-bar-zh">【沪杭甬铁路春季快车简表】（经新龙华）</div>
             <table class="press-tbl">
               <thead>
                 <tr>
                   <th style="width:24%;">车次</th>
-                  <th style="width:16%;">沪北开</th>
-                  <th style="width:16%;">新龙华</th>
+                  <th style="width:15%;">沪北开</th>
+                  <th style="width:15%;">新龙华</th>
                   <th style="width:15%;">嘉兴</th>
                   <th style="width:15%;">杭城站</th>
-                  <th style="width:14%;">备注</th>
+                  <th style="width:16%;">备注</th>
                 </tr>
               </thead>
               <tbody>
@@ -559,15 +614,15 @@ p.noindent { text-indent: 0; }
                 <tr><td>午后寻常快</td><td class="num">14:15</td><td class="num">14:40</td><td class="num">16:50</td><td class="num">19:25</td><td>三等全挂</td></tr>
               </tbody>
             </table>
-            <p class="zh noindent compact" style="font-size:6.35pt;margin-bottom:0.9mm;">单程官圆（头/二/三等）：嘉兴 3.2/1.6/0.8；杭州 6.0/3.0/1.5。清明七日来回票同享八折。</p>
+            <p class="zh noindent compact" style="font-size:6.85pt;margin-bottom:1.2mm;">单程官圆（头/二/三等）：嘉兴 3.2 / 1.6 / 0.8；杭州 6.0 / 3.0 / 1.5。清明七日游览来回票同享八折。</p>
 
-            <div class="sec-bar-zh red">✦ 长江干线与川江、内河轮船班期总表</div>
-            <table class="press-tbl" style="margin-bottom:0.8mm;">
+            <div class="sec-bar-zh red">【长江干线与川江、内河轮船班期总表】</div>
+            <table class="press-tbl" style="margin-bottom:1.2mm;">
               <thead>
                 <tr>
                   <th style="width:24%;">轮船公司</th>
-                  <th style="width:24%;">航线</th>
-                  <th style="width:22%;">班期航程</th>
+                  <th style="width:23%;">航线</th>
+                  <th style="width:23%;">班期航程</th>
                   <th style="width:30%;">票价（官圆）</th>
                 </tr>
               </thead>
@@ -582,13 +637,34 @@ p.noindent { text-indent: 0; }
 
             <div class="side-box">
               <div class="side-inner">
-                <div class="side-head">三峡沿江泊船食宿参考</div>
-                <p class="zh noindent compact" style="margin-bottom:0;">宜昌客栈通铺每日一角二分，单间六角；百斤散货过驳费八分至一角二分。万州、奉节江岸老旅店夜宿三角至五角，夜泊切勿轻信无牌野船夫私揽过江。</p>
+                <div class="side-head">三峡沿江泊船食宿与驳运公价</div>
+                <p class="zh noindent compact"><span class="wire-tag">〔宜昌与万州宿处〕</span> 宜昌客栈通铺每日一角二分，单间六角；百斤散货过驳费八分至一角二分。万州、奉节江岸老旅店夜宿三角至五角，夜泊切勿轻信无牌野船夫私揽过江。</p>
+                <hr class="dotted-rule">
+                <p class="zh noindent compact" style="margin-bottom:0;"><span class="wire-tag">〔苏杭晚间茶肆戏园〕</span> 苏州观前街晚间听评弹茶资廿四铜元；杭州清河坊、南京夫子庙秦淮茶馆夜茶连点心约二角至三角。</p>
+              </div>
+            </div>
+
+            <div class="side-box">
+              <div class="side-inner">
+                <div class="side-head red">江南踏青舟车雇值公价一览</div>
+                <p class="zh noindent compact"><span class="wire-tag">〔杭州城站至湖滨〕</span> 人力车单程一角五分；手划画舫半日八角至一圆，全日一圆六角（另给茶钱一角）。</p>
+                <hr class="dotted-rule">
+                <p class="zh noindent compact" style="margin-bottom:0;"><span class="wire-tag">〔无锡与苏州游船〕</span> 无锡站至蠡桥人力车一角二分，换划船赴梅园、鼋头渚三角；苏州阊门雇小舟游虎丘全日一圆二角至一圆五角。</p>
               </div>
             </div>
           </td>
         </tr>
       </table>
+
+      <div class="bottom-band">
+        <table class="strip-grid">
+          <tr>
+            <td style="width:33%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔清明八折联票规程〕</span> 沪宁、沪杭甬两路局自三月廿日起发售春季七日游览来回票，须于去程发售日七日内乘返，中途限停苏州、无锡、嘉兴三站。</p></td>
+            <td style="width:34%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔随身行李免费限额〕</span> 头等客免费托运一百二十磅，二等八十磅，三等六十磅；超重每十磅按程加收铜元六枚，须于开车前二十分钟过磅。</p></td>
+            <td style="width:33%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔江轮联运接驳提示〕</span> 抵南京下关换乘长江西上大轮者，出站左行三百步即抵招商、太古趸船，切忌轻信月台外拉客闲汉代购虚价舱票。</p></td>
+          </tr>
+        </table>
+      </div>
 
     </div>
   </div>
@@ -597,16 +673,12 @@ p.noindent { text-indent: 0; }
 <!-- ==================== 第四版：防诈札记 · 行情预算 · 车窗纪闻 · 严选四商启 · 剪角 ==================== -->
 <section class="sheet">
   <div class="sheet-frame">
-    <svg class="corner-orn c-tl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(0 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-tr" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(90 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-br" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(180 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
-    <svg class="corner-orn c-bl" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(270 14 14)" fill="none" stroke="#1d1712"><path d="M2,2 L25,2 M2,2 L2,25" stroke-width="2"/><path d="M6,6 Q14,6 14,14 Q6,14 6,6 Z" stroke-width="1"/><circle cx="10" cy="10" r="1.5" fill="#1d1712" stroke="none"/></g></svg>
     <div class="sheet-inner">
 
       <div class="folio-wrap">
         <table class="folio-tbl">
           <tr>
-            <td style="width:30%;font-family:'Local-YujiMai',serif;font-size:9.3pt;color:#8b2c24;">鐵道與山水遊覽報</td>
+            <td style="width:30%;font-family:'Local-YujiMai',serif;font-size:9.8pt;color:#8b2c24;">鐵道與山水遊覽報</td>
             <td style="width:40%;text-align:center;font-family:'Local-NotoSansSC',sans-serif;font-weight:700;">春季特大号 · 第四版 · 防诈实务 · 副刊 · 精选商启</td>
             <td style="width:30%;text-align:right;">承宪十一年三月十九日（星期日）</td>
           </tr>
@@ -616,7 +688,7 @@ p.noindent { text-indent: 0; }
       <table class="cols-tbl">
         <tr>
           <td style="width:58%;">
-            <div class="sec-bar-zh red">✦ 春游食宿防诈与行旅实务札记（五则 · 实地核验）</div>
+            <div class="sec-bar-zh red">【春游食宿防诈与行旅实务札记】（六则 · 实地核验）</div>
             <p class="zh noindent compact"><span class="wire-tag">一、西湖明前茶市辨伪：</span>春分将届，坊间已见假托狮峰头茶预售，真品须待旬日后方始成批开秤，茶行预估上品盘口约每斤官圆三圆八角至四圆二角。近闻湖滨及岳庙一带游贩，常以越东粗茶拌入少量新芽充作狮峰头茶，叫价仅官圆一圆五角诱客。行客购茶宜赴杭州城内老字号茶庄，当面试泡观其汤色鲜碧、芽叶直立者方真。</p>
             <hr class="dotted-rule">
             <p class="zh noindent compact"><span class="wire-tag">二、无锡与苏州车站脚行规矩：</span>两站月台皆有路局编号红帽脚夫，搬运箱笼每件公价铜元八枚至十六枚（约合官圆五分至一角）；出站门外野脚夫常聚众强抢行李漫天索价，客商务须紧随编号脚夫，免生口角。</p>
@@ -625,84 +697,114 @@ p.noindent { text-indent: 0; }
             <hr class="dotted-rule">
             <p class="zh noindent compact"><span class="wire-tag">四、南京与苏州古玩摊伪俑辨识：</span>近日夫子庙与观前街地摊多见所谓「新出土唐三彩胡俑」与「汉玉圭」，实系洛阳、苏北作坊以新泥烧成，再埋入马厩湿土熏出伪锈。游人若非精于鉴赏，切莫听信摊主「乡民掘井所得」之词而掷重金。</p>
             <hr class="dotted-rule">
-            <p class="zh noindent compact" style="margin-bottom:1.2mm;"><span class="wire-tag">五、蜀南自流井与嘉定兑钱防损：</span>渝州、自流井及嘉定市面通行川版银圆，外省旧版杂洋常须贴水三分至五分。行客过宜昌或抵大镇时，宜先赴字号钱庄查明当日牌价整兑川版银圆及足串铜元，再往街市零用。</p>
+            <p class="zh noindent compact"><span class="wire-tag">五、蜀南自流井与嘉定兑钱防损：</span>渝州、自流井及嘉定市面通行川版银圆，外省旧版杂洋常须贴水三分至五分。行客过宜昌或抵大镇时，宜先赴字号钱庄查明当日牌价整兑川版银圆及足串铜元，再往街市零用。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent compact" style="margin-bottom:1.5mm;"><span class="wire-tag">六、十六铺与汉口江轮票贩防骗：</span>清明前后江轮官舱、房舱吃紧，码头茶楼常有黄牛兜售所谓「特批退票」，实多伪造日期或借统舱票涂改舱号。行客购票务须亲赴招商、太古、鼎丰等挂牌账房当面核戳，免误船期。</p>
 
-            <div class="sec-bar-zh">✦ 各埠铜元兑价与江南周末四线预算速查</div>
+            <div class="sec-bar-zh">【各埠铜元兑价与江南周末五线预算速查】</div>
             <table class="press-tbl" style="margin-bottom:0;">
               <thead>
                 <tr>
-                  <th style="width:22%;">埠口 / 路线</th>
+                  <th style="width:23%;">埠口 / 路线</th>
                   <th style="width:24%;">兑价 / 日程</th>
-                  <th style="width:54%;">行情明细与实用提示</th>
+                  <th style="width:53%;">行情明细与实用提示</th>
                 </tr>
               </thead>
               <tbody>
                 <tr><td>上海 · 苏锡 · 杭 · 汉</td><td class="num">160 / 158 / 162 / 164枚</td><td>每官圆折兑铜元实市；杭州船资宜备双毫银角</td></tr>
                 <tr><td>苏州园林一日游</td><td>一日往返 · 约 3.8 圆</td><td>沪宁三等八折来回 1.28 圆 + 舟车茶膳 2.5 圆</td></tr>
                 <tr><td>无锡梅园太湖游</td><td>二日一宿 · 约 5.2 圆</td><td>三等来回 1.92 圆 + 旅社 1.2 圆 + 划船餐饮 2.1 圆</td></tr>
-                <tr><td>杭州西湖 / 莫干山</td><td>二日一宿 · 11 / 9.5 圆</td><td>杭州含二等来回 4.8 圆与湖滨旅社；莫干山含小轮山舆</td></tr>
+                <tr><td>杭州西湖 / 莫干山</td><td>二日一宿 · 11 / 9.5 圆</td><td>杭州含二等来回 4.8 圆与湖滨旅社；莫干山含山舆</td></tr>
+                <tr><td>宜昌—渝州春汛上水</td><td>四日三夜 · 约 26 圆</td><td>天府官舱含膳 22 圆 + 码头挑力、查验杂费 4 圆</td></tr>
               </tbody>
             </table>
+
+            <div class="sec-bar-zh" style="margin-top:1.8mm;">【读者来鸿与行旅问答】（本报编辑部核覆）</div>
+            <p class="zh noindent compact"><span class="wire-tag">问（上海法租界周君）：</span>清明拟偕眷自嘉定登峨眉山，未知山道轿资与寺庙斋宿行情如何？<br><span class="wire-tag">答：</span>嘉定至报国寺九十里，滑竿一日可抵；自报国寺登金顶往返约百二十里，双人山舆全程连宿约六至七圆，各古刹香火斋宿随喜二角至四角即可，山巅风寒务备夹衣。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent compact"><span class="wire-tag">问（汉口英租界林君）：</span>搭浅水汽轮入蜀，随身照相机可否携带？过南津关有无查验禁忌？<br><span class="wire-tag">答：</span>寻常风景镜箱准许携带，惟过宜昌南津关及各处炮台水门时须收入箱笼，切勿登甲板向岸上防务拍片，免遭扣留盘查。</p>
+            <hr class="dotted-rule">
+            <p class="zh noindent compact" style="margin-bottom:0;"><span class="wire-tag">问（宁波江北岸陈君）：</span>携眷游西湖雇画舫，除船价外例须另给船家酒资几何？<br><span class="wire-tag">答：</span>湖滨官定船价半日八角至一圆，收船时照例另给茶钱一角或铜元十六枚即足，不必听信船家额外索要「开船利市」。</p>
           </td>
 
           <td style="width:42%;">
             <div class="gossip-box">
               <div class="gossip-inner">
-                <div class="gossip-head">
-                  <svg class="vignette" viewBox="0 0 64 16" xmlns="http://www.w3.org/2000/svg"><line x1="2" y1="14" x2="62" y2="14" stroke="#1d1712" stroke-width="1"/><rect x="10" y="6" width="22" height="7" fill="#1d1712"/><rect x="32" y="4" width="10" height="9" fill="#1d1712"/><rect x="14" y="2" width="4" height="4" fill="#1d1712"/><circle cx="15" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><circle cx="27" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><circle cx="37" cy="13.5" r="2" fill="#f1e5c8" stroke="#1d1712" stroke-width="1"/><path d="M44,13 L50,5 L55,10 L59,6 L62,13 Z" fill="none" stroke="#1d1712" stroke-width="0.9"/></svg><span style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-weight:700;font-size:8.4pt;letter-spacing:0.12em;">车窗纪闻 · 沿途实录</span>
-                </div>
-                <p class="zh noindent compact" style="font-size:6.85pt;"><span class="wire-tag">〔岳庙茶贩现形记〕</span> 前日有沪上丝商携眷游西湖，在岳庙石阶遇一自称狮峰茶农老汉，兜售「头采明前」每斤仅索一元五角。丝商大喜购去五斤，归寓冲泡，满杯皆陈年老叶碎梗，仅面上一层青芽！本报再醒读友：真品须待旬日后开秤。</p>
+                <div class="gossip-head">【车窗纪闻 · 沿途实录】</div>
+                <p class="zh noindent compact"><span class="wire-tag">〔岳庙茶贩现形记〕</span> 前日有沪上丝商携眷游西湖，在岳庙石阶遇一自称狮峰茶农老汉，兜售「头采明前」每斤仅索一元五角。丝商大喜购去五斤，归寓冲泡，满杯皆陈年老叶碎梗，仅面上一层青芽！本报再醒读友：真品须待旬日后开秤。</p>
                 <hr class="dotted-rule">
-                <p class="zh noindent compact" style="font-size:6.85pt;"><span class="wire-tag">〔夜车失表奇谈〕</span> 沪宁夜班卧车上，某洋行买办酣睡之际，枕畔瑞士金表不翼而飞。抵下关报巡捕搜查，竟在邻铺茶房棉鞋底搜出！原来车厢过镇江时熄灯片刻，窃贼趁黑下手，诸君搭夜车务须锁好铺门。</p>
+                <p class="zh noindent compact"><span class="wire-tag">〔夜车失表奇谈〕</span> 沪宁夜班卧车上，某洋行买办酣睡之际，枕畔瑞士金表不翼而飞。抵下关报巡捕搜查，竟在邻铺茶房棉鞋底搜出！原来车厢过镇江时熄灯片刻，窃贼趁黑下手，诸君搭夜车务须锁好铺门。</p>
                 <hr class="dotted-rule">
-                <p class="zh noindent compact" style="font-size:6.85pt;margin-bottom:0;"><span class="wire-tag">〔梅园巧遇名伶〕</span> 无锡荣氏梅园春梅正盛，前日午后竟见沪上某坤伶素服轻纱独步香雪海，引得数十游人围观拍照，园丁急忙劝散，亦春游一桩趣闻也。</p>
+                <p class="zh noindent compact" style="margin-bottom:0;"><span class="wire-tag">〔梅园巧遇名伶〕</span> 无锡荣氏梅园春梅正盛，前日午后竟见沪上某坤伶素服轻纱独步香雪海，引得数十游人围观拍照，园丁急忙劝散，亦春游一桩趣闻也。</p>
               </div>
             </div>
 
             <div class="verse-zh">
-              <div style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-weight:700;font-size:7.4pt;letter-spacing:0.1em;margin-bottom:0.35mm;color:#8b2c24;">【峡江与江南竹枝词二首】</div>
+              <div style="font-family:'Local-NotoSansSC','Noto Sans CJK SC',sans-serif;font-weight:700;font-size:7.8pt;letter-spacing:0.12em;margin-bottom:0.5mm;color:#8b2c24;">【峡江与江南竹枝词二首】</div>
               白帝城头晓雾开，双轮破浪过堆来；<br>
               绝壁犹闻老纤号，桃花春水下荆台。<br>
               西湖手划小扁舟，半日官圆八角收；<br>
               苏堤桃柳刚抽绿，一壶龙井醉孤游。
             </div>
 
-            <div style="border-top:0.6pt dotted #1d1712;margin-top:0.9mm;padding-top:0.8mm;">
-              <p class="zh noindent compact" style="font-size:6.75pt;margin:0;"><span class="wire-tag">〔编辑部特启〕</span> 下期起增辟「太湖渔村食单」与「长江中游名山考」两栏。凡读友寄来实拍山川底片、水文记录或舟车避坑实录者，一经刊登，奉赠本报半年份。</p>
+            <div class="side-box" style="margin-top:1.5mm;">
+              <div class="side-inner">
+                <div class="side-head">春季行囊衣履与药饵备忘</div>
+                <p class="zh noindent compact"><span class="wire-tag">〔衣履〕</span> 入蜀备夹袍、薄绒马甲、防滑布底鞋及油布伞；游江南则轻便长衫配软底鞋足矣。</p>
+                <hr class="dotted-rule">
+                <p class="zh noindent compact" style="margin-bottom:0;"><span class="wire-tag">〔药饵与征稿〕</span> 常备仁丹、十滴水、八卦丹以防舟车晕眩及水土不服。凡寄来实地山水摄影底片或水文记录经刊登者，奉赠本报半年份。</p>
+              </div>
+            </div>
+
+            <div class="side-box" style="margin-top:1.5mm;">
+              <div class="side-inner">
+                <div class="side-head red">下期要目预告（第一九三期 · 三月廿六日）</div>
+                <ul class="index-list">
+                  <li><span class="idx-num">特稿</span>《太湖东山洞庭渔村春汛食单与雇舟实测》</li>
+                  <li><span class="idx-num">水文</span>《洞庭湖岳阳楼水标与湘江春汛轮期表》</li>
+                  <li><span class="idx-num">实务</span>《清明沪宁沪杭甬加班专车时刻增订录》</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="side-box" style="margin-top:1.5mm;">
+              <div class="side-inner">
+                <div class="side-head">各埠特约分销与通信处</div>
+                <p class="zh noindent compact" style="margin:0;">上海北站、南京下关站、杭州城站书报亭每日清晨发售；汉口歆生路、宜昌西门外江岸、渝州小什字均设通信处，凡本埠定户缺报可凭单补领。</p>
+              </div>
             </div>
           </td>
         </tr>
       </table>
 
-      <!-- 本期仅此四则严选商启，全刊前三版零广告 -->
       <div class="bottom-band">
-        <div class="sec-bar-zh" style="margin-bottom:1.25mm;">✦ 特约信誉商号小启（本刊严选四家 · 前三版绝不登载广告）</div>
+        <div class="sec-bar-zh" style="margin-bottom:1.4mm;">【特约信誉商号小启】（本刊严选四家 · 前三版绝不登载广告）</div>
         <table class="ad-quad">
           <tr>
             <td>
               <div class="ad-card"><div class="ad-card-in">
-                <div class="ad-banner-red"><span class="ad-h-zh" style="font-size:7.6pt;">杭州西湖新新旅馆</span></div>
+                <div class="ad-banner-red"><span class="ad-h-zh">杭州西湖新新旅馆</span></div>
                 <p class="ad-p-zh">本馆坐落西湖孤山对面北山路，窗纳全湖烟水。今岁新落成五层西式洋楼，电灯自来水齐全，特备小汽船免费接送住客往返湖滨码头。单人雅房每日官圆三圆至五圆，中西大菜随点随应。</p>
                 <div class="ad-f-zh">持本号下端剪角入住 · 房金一律九折</div>
               </div></div>
             </td>
             <td>
               <div class="ad-card"><div class="ad-card-in">
-                <div class="ad-banner"><span class="ad-h-zh" style="font-size:7.6pt;">蜀滇天府轮船公司</span></div>
+                <div class="ad-banner"><span class="ad-h-zh">蜀滇天府轮船公司</span></div>
                 <p class="ad-p-zh">「天府一号」至「天府四号」浅水汽轮，春汛照常逢三、六、九自宜昌、渝州对开。昼行夜泊，上水四日抵朝天门，下水仅需两日。官舱（含膳）廿二圆，房舱十二圆，统舱五圆五角。</p>
                 <div class="ad-f-zh">上海十六铺江海鼎丰轮船局代售宜渝联票</div>
               </div></div>
             </td>
             <td>
               <div class="ad-card"><div class="ad-card-in dashed">
-                <div class="ad-banner"><span class="ad-h-zh" style="font-size:7.6pt;">上海商务印书馆</span></div>
+                <div class="ad-banner"><span class="ad-h-zh">上海商务印书馆</span></div>
                 <p class="ad-p-zh">精印承宪十一年修订版「中国旅行指南」及沪宁、沪杭甬、长江航道铜版详图，凡铁道时刻、轮船水尺、名胜古迹与旅社市价无不备载，每册定价官圆六角。各埠分馆均有出售。</p>
                 <div class="ad-f-zh">上海棋盘街中市总发行所 · 凭剪角抵一角</div>
               </div></div>
             </td>
             <td>
               <div class="ad-card"><div class="ad-card-in dashed">
-                <div class="ad-banner-red"><span class="ad-h-zh" style="font-size:7.6pt;">楼外楼 · 采芝斋联启</span></div>
+                <div class="ad-banner-red"><span class="ad-h-zh">楼外楼 · 采芝斋联启</span></div>
                 <p class="ad-p-zh">杭州孤山楼外楼时鲜西湖醋鱼、龙井虾仁、宋嫂鱼羹明码公道，临湖雅座不加茶资。苏州观前街采芝斋松子糖、津枣、虾籽酱油精装礼盒，最宜春游归沪馈赠亲友。</p>
                 <div class="ad-f-zh">杭苏两埠老字号 · 认明招牌谨防假冒</div>
               </div></div>
@@ -715,22 +817,22 @@ p.noindent { text-indent: 0; }
         <table style="width:100%;border-collapse:collapse;">
           <tr>
             <td style="width:74%;vertical-align:middle;padding-right:3mm;">
-              <div style="font-family:'Local-NotoSansSC',sans-serif;font-weight:800;font-size:8.4pt;color:#8b2c24;letter-spacing:0.12em;margin-bottom:0.5mm;">✂ 剪下此角 · 本报春季特大号双项任选优待券</div>
-              <p class="zh noindent compact" style="font-size:6.95pt;margin:0;">右列两项任择其一：入住杭州西湖新新旅馆房金照章九折；或赴上海商务印书馆棋盘街门市购「中国旅行指南」抵作书资官圆一角。每客限用一角，凭角作准，交讫注销。</p>
+              <div style="font-family:'Local-NotoSansSC',sans-serif;font-weight:800;font-size:8.8pt;color:#8b2c24;letter-spacing:0.12em;margin-bottom:0.6mm;">【剪下此角】本报春季特大号双项任选优待券</div>
+              <p class="zh noindent compact" style="margin:0;">右列两项任择其一：入住杭州西湖新新旅馆房金照章九折；或赴上海商务印书馆棋盘街门市购「中国旅行指南」抵作书资官圆一角。每客限用一角，凭角作准，交讫注销。</p>
             </td>
-            <td style="width:26%;vertical-align:middle;text-align:center;border-left:0.8pt dashed #8b2c24;padding-left:2.5mm;">
-              <div class="red-stamp" style="font-size:6.8pt;">承宪十一年五月底止</div>
-              <div style="font-family:'Local-LXGWWenKai',serif;font-size:6.35pt;margin-top:0.8mm;color:#4a3d2e;">依虚线剪下 · 逾期作废</div>
+            <td style="width:26%;vertical-align:middle;text-align:center;border-left:0.9pt dashed #8b2c24;padding-left:2.5mm;">
+              <div class="red-stamp" style="font-size:7.1pt;">承宪十一年五月底止</div>
+              <div style="font-family:'Local-LXGWWenKai',serif;font-size:6.7pt;margin-top:0.9mm;color:#4a3d2e;">依虚线剪下 · 逾期作废</div>
             </td>
           </tr>
         </table>
       </div>
 
       <div class="newsstand-bar">
-        <div style="font-family:'Local-NotoSansSC',sans-serif;font-size:6.35pt;font-weight:700;letter-spacing:0.06em;line-height:1.42;">
+        <div style="font-family:'Local-NotoSansSC',sans-serif;font-size:6.8pt;font-weight:700;letter-spacing:0.06em;line-height:1.45;">
           总编辑：沈季青 · 督印人：陈伯庸 · 发行所：上海四马路望平街转角沪渝铁道游览社（汉口、宜昌、渝州分设通信处）· 印刷所：沪上协昌铅印书局
         </div>
-        <div style="font-family:'Local-ZhuqueFangsong',serif;font-size:6.3pt;color:#3d3226;margin-top:0.4mm;">
+        <div style="font-family:'Local-ZhuqueFangsong',serif;font-size:6.7pt;color:#3d3226;margin-top:0.5mm;">
           定阅价目：平常期双版零售官圆五分，半年廿六期一圆二角五分，全年五十二期二圆四角（外埠加邮一分）；本号春季特大号全刊四版零售八分，定户照常寄奉概不加价
         </div>
       </div>

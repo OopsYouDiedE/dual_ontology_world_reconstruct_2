@@ -2,9 +2,9 @@
 
 > **性质声明**：本目录为**纯粹、可核验的真实世界历史、科技史、制度史与社会生活史一手资料档案库**，严格排除任何虚构设定或游戏玩法规则。所有直接引文、技术参数与法规条文均经权威原始文献、数字化古籍、官方公文书馆（含日本国立公文书馆、国立国会图书馆、名古屋大学法令数据库等）、学术期刊或国际机构档案核查，并附可溯源链接。
 
-## 目录架构与版本说明（v4 完整双轨实证版）
+## 目录架构与版本说明（v4 完整三轨实证版）
 
-本知识库现涵盖 **12 个跨学科领域、共 50 份深度实证档案**（正文总计 **8,830 行**，总体积约 **1,824.7 KB / 1.78 MB**），由两条互补体系构成：
+本知识库现涵盖 **12 个跨学科领域、共 50 份深度实证档案**（正文总计 **9,365 行**，总体积约 **1,951.4 KB / 1.91 MB**），由三条互补体系构成：
 
 1. **01–10 十大基础领域（三层递进架构，每领域 3 份，共 30 份档案）**：
    - **`*_archive.md`（v1 基础史料档案）**：聚焦中国元明清至民国时期的核心制度、工艺、思想、地方志与一手原典摘抄。
@@ -12,6 +12,8 @@
    - **`*_round4_deepdive.md`（v3 第四轮专题深挖档案）**：对每个领域的核心历史拐点、关键实验室/工程项目、国际标准条约与一线档案开展专题级微距考证。
 2. **11 明治—大正至战后日本制度史及中日制度比较专题领域（共 10 份独立制度档案）**：
    - **`11_meiji_taisho_japan_institutions/`**：系统拆解明治维新至大正民主期（1868–1926）并延伸至战后现代演进（1930s–2020s）的日本现实国家制度架构，覆盖**宪政官僚与司法法典、地方自治警察与市政铁道基建、近代学制帝大与科研、金融财阀与现代企业治理、公共卫生劳动法与社会保障、警视厅户籍与基层治安网、旧制高校自治寮与大正教养主义、大众报刊审查与视觉印刷文化、国家神道新宗教与灵学论战、1895–1937清末民国与日本制度移植横向实证对照**十大支柱，为东亚近代制度构建提供完整实证参照。
+3. **12 区域方志、大博弈与近代社会转型实证专题领域（共 10 份独立文献汇编）**：
+   - **`12_regional_and_geopolitical_historical_sources/`**：纯粹的真实世界区域方志与地缘政治历史文献总目及一手史料摘编，覆盖**清末民国核心区与西北/西南/漠南地方志及社会调查、外蒙古与外东北历史地理文献、1833–1922 英国与明治—大正日本政治思潮/劳工立法/女权运动文献、中亚（帕米尔/坎巨提）与东南亚南洋大博弈外交档案、“山川形便”历史政治地理与控扼交通要道驻军史料、1917–1922 苏俄外溢与工业社会缓冲机制比较史料**十大专题（535 行 / 118.1 KB）。
 
 ## 十二大领域档案总索引（共 50 份实证档案）
 
@@ -45,24 +47,24 @@
 | 11-09 | [09_state_shinto_new_religions_and_occultism.md](./11_meiji_taisho_japan_institutions/09_state_shinto_new_religions_and_occultism.md) | 1868神佛判然令与神社非宗教论、官国币社与宪法第28条、井上圆了妖怪学与清泽满之精神主义、教派神道十三派、大本教与1921/1935两次事件、1910–1911千里眼事件（福来友吉vs山川健次郎）与催眠术/浅野和三郎、1939宗教团体法/1945神道指令/1951宗教法人法与最新统计 | 209 行 / 36.9 KB |
 | 11-10 | [10_sino_japanese_institutional_comparison_1895_1937.md](./11_meiji_taisho_japan_institutions/10_sino_japanese_institutional_comparison_1895_1937.md) | 1895–1937清末民国与明治—大正日本六大领域制度移植横向实证对照：宪法与沈家本修律/民国民法、壬寅癸卯学制与留日潮/壬戌仿美转向、京师警务学堂/天津巡警与城镇乡自治、金银本位/废两改元与度量衡市制并轨、内务省卫生局与伍连德/民国卫生部、和制汉语与洋装出版 | 255 行 / 46.5 KB |
 
-### 三、区域方志、大博弈与近代社会转型实证专题（12，共 10 份，原 `historical_research_v3_4` 并入）
+### 三、区域方志、大博弈与近代社会转型实证专题（12，共 10 份）
 
-> 严格基于真实清末民国方志、社会调查、英国与日本近代政治/工运/女权原著法案、大博弈外交档案及历史政治地理学名著编纂，统一归入本真实历史档案库保存。
+> 严格基于真实清末民国方志、社会调查、英国与日本近代政治/工运/女权原著法案、大博弈外交档案及历史政治地理学名著编纂，为纯粹的真实世界区域与地缘历史文献总目。
 
-| 序号 | 档案文件 | 专题调研内容 | 核心真实文献锚点 |
-| :--- | :--- | :--- | :--- |
-| 12-01 | [HR01_core_regions_republican_sources.md](./12_regional_and_geopolitical_historical_sources/HR01_core_regions_republican_sources.md) | 江海、岭南、京津、江汉核心区风土文献 | 《清稗类钞》《中华全国风俗志》《上海指南》《北平生活费之分析》《夏口县志》《北戴河海滨志略》《庐山志》 |
-| 12-02 | [HR02_shanxi_gansu_xiyu_republican_sources.md](./12_regional_and_geopolitical_historical_sources/HR02_shanxi_gansu_xiyu_republican_sources.md) | 山西、甘肃宁夏与西域风土文献 | 《太谷县志》《山西票号史》《朔方道志》《中国的西北角》《西域图志》《西域游记》、扎吉德教育与敦煌护窟史料 |
-| 12-03 | [HR03_sichuan_yunnan_monan_republican_sources.md](./12_regional_and_geopolitical_historical_sources/HR03_sichuan_yunnan_monan_republican_sources.md) | 四川云南与内蒙古漠南风土文献 | 《自流井记》《川盐纪要》、个旧砂丁与石龙坝水电、滇越铁路、《禄村农田》、《绥远通志稿》《王同春开发河套记》、大盛魁印票 |
-| 12-04 | [HR04_outer_mongolia_outer_manchuria_sources.md](./12_regional_and_geopolitical_historical_sources/HR04_outer_mongolia_outer_manchuria_sources.md) | 外蒙古与外东北历史地理文献及主权推演参考 | 《朔方备乘》《筹蒙刍议》《止室笔记》《外蒙古近世史》《西伯利东偏纪要》、吴大澂勘界奏疏、海参崴“百万庄” |
-| 12-05 | [HR05_britain_ideology_labor_feminism_sources.md](./12_regional_and_geopolitical_historical_sources/HR05_britain_ideology_labor_feminism_sources.md) | 近代英国政治思潮、劳工立法、社会调查与平权文献 | 费边社、韦伯夫妇、科尔基尔特社会主义、霍布豪斯、布思与朗特里贫困调查、1833–1919 工厂/矿山/国民保险法、NUWSS/WSPU |
-| 12-06 | [HR06_japan_taisho_democracy_labor_feminism_sources.md](./12_regional_and_geopolitical_historical_sources/HR06_japan_taisho_democracy_labor_feminism_sources.md) | 明治—大正日本政治思潮、大正民主、工运与女权文献 | 美浓部达吉、吉野作造、河上肇《贫乏物语》、山川均、友爱会、1911《工厂法》、贺川丰彦、平冢雷鸟《青鞜》、全国水平社 |
-| 12-07 | [HR07_great_game_central_asia_pakistan_sources.md](./12_regional_and_geopolitical_historical_sources/HR07_great_game_central_asia_pakistan_sources.md) | 中亚与现巴基斯坦方向大博弈文献与战略参考 | 霍普柯克、拉铁摩尔、喀什噶尔档案、荣赫鹏、薛福成日记、1891 坎巨提交涉档、1895 帕米尔协定、巴斯马奇与开伯尔铁路 |
-| 12-08 | [HR08_great_game_southeast_asia_nanyang_sources.md](./12_regional_and_geopolitical_historical_sources/HR08_great_game_southeast_asia_nanyang_sources.md) | 东南亚与南洋大博弈文献与南向战略参考 | 温雄飞《南洋华侨通史》、滇缅界务与片马档、达维斯《云南》、1903《滇越铁路章程》、暹罗等距外交、陈嘉庚/陆佑/张弼士侨商档案 |
-| 12-09 | [HR09_natural_provinces_and_chokepoint_garrisons.md](./12_regional_and_geopolitical_historical_sources/HR09_natural_provinces_and_chokepoint_garrisons.md) | “山川形便”经济省界与中央交通要道驻军史料 | 顾祖禹《读史方舆纪要》、康有为/梁启超/张相文/翁文灏/胡焕庸缩省文献、周振鹤理论、护路军与要塞司令部史料 |
-| 12-10 | [HR10_soviet_communism_background_comparative_sources.md](./12_regional_and_geopolitical_historical_sources/HR10_soviet_communism_background_comparative_sources.md) | 苏联革命外溢、工业社会缓冲机制比较研究 | 两次《加拉罕宣言》、共产国际二大提纲、远东共和国、NEP 与罗素论战、英日德美 1920s 工业社会四大缓冲阀 |
+| 序号 | 档案文件 | 专题调研内容 | 核心真实文献锚点 | 规模 |
+| :--- | :--- | :--- | :--- | :--- |
+| 12-01 | [HR01_core_regions_republican_sources.md](./12_regional_and_geopolitical_historical_sources/HR01_core_regions_republican_sources.md) | 江海、岭南、京津、江汉核心区风土文献 | 《清稗类钞》《中华全国风俗志》《上海指南》《北平生活费之分析》《夏口县志》《北戴河海滨志略》《庐山志》 | 52 行 / 13.4 KB |
+| 12-02 | [HR02_shanxi_gansu_xiyu_republican_sources.md](./12_regional_and_geopolitical_historical_sources/HR02_shanxi_gansu_xiyu_republican_sources.md) | 山西、甘肃宁夏与西域风土文献 | 《太谷县志》《山西票号史》《朔方道志》《中国的西北角》《西域图志》《西域游记》、扎吉德教育与敦煌护窟史料 | 65 行 / 12.5 KB |
+| 12-03 | [HR03_sichuan_yunnan_monan_republican_sources.md](./12_regional_and_geopolitical_historical_sources/HR03_sichuan_yunnan_monan_republican_sources.md) | 四川云南与内蒙古漠南风土文献 | 《自流井记》《川盐纪要》、个旧砂丁与石龙坝水电、滇越铁路、《禄村农田》、《绥远通志稿》《王同春开发河套记》、大盛魁印票 | 71 行 / 13.7 KB |
+| 12-04 | [HR04_outer_mongolia_outer_manchuria_sources.md](./12_regional_and_geopolitical_historical_sources/HR04_outer_mongolia_outer_manchuria_sources.md) | 外蒙古与外东北历史地理及风土人情文献 | 《朔方备乘》《筹蒙刍议》《止室笔记》《外蒙古近世史》《西伯利东偏纪要》、吴大澂勘界奏疏、海参崴“百万庄” | 51 行 / 10.7 KB |
+| 12-05 | [HR05_britain_ideology_labor_feminism_sources.md](./12_regional_and_geopolitical_historical_sources/HR05_britain_ideology_labor_feminism_sources.md) | 近代英国政治思潮、劳工立法、社会调查与平权文献 | 费边社、韦伯夫妇、科尔基尔特社会主义、霍布豪斯、布思与朗特里贫困调查、1833–1919 工厂/矿山/国民保险法、NUWSS/WSPU | 54 行 / 12.2 KB |
+| 12-06 | [HR06_japan_taisho_democracy_labor_feminism_sources.md](./12_regional_and_geopolitical_historical_sources/HR06_japan_taisho_democracy_labor_feminism_sources.md) | 明治—大正日本政治思潮、大正民主、工运与女权文献 | 美浓部达吉、吉野作造、河上肇《贫乏物语》、山川均、友爱会、1911《工厂法》、贺川丰彦、平冢雷鸟《青鞜》、全国水平社 | 53 行 / 12.1 KB |
+| 12-07 | [HR07_great_game_central_asia_pakistan_sources.md](./12_regional_and_geopolitical_historical_sources/HR07_great_game_central_asia_pakistan_sources.md) | 中亚与英属印度西北边疆大博弈真实历史文献 | 霍普柯克、拉铁摩尔、喀什噶尔档案、荣赫鹏、薛福成日记、1891 坎巨提交涉档、1895 帕米尔协定、巴斯马奇与开伯尔铁路 | 42 行 / 11.3 KB |
+| 12-08 | [HR08_great_game_southeast_asia_nanyang_sources.md](./12_regional_and_geopolitical_historical_sources/HR08_great_game_southeast_asia_nanyang_sources.md) | 东南亚与南洋地缘政治及华侨社会真实历史文献 | 温雄飞《南洋华侨通史》、滇缅界务与片马档、达维斯《云南》、1903《滇越铁路章程》、暹罗等距外交、陈嘉庚/陆佑/张弼士侨商档案 | 52 行 / 11.4 KB |
+| 12-09 | [HR09_natural_provinces_and_chokepoint_garrisons.md](./12_regional_and_geopolitical_historical_sources/HR09_natural_provinces_and_chokepoint_garrisons.md) | “山川形便”经济省界与中央交通要道驻军史料 | 顾祖禹《读史方舆纪要》、康有为/梁启超/张相文/翁文灏/胡焕庸缩省文献、周振鹤理论、护路军与要塞司令部史料 | 48 行 / 11.0 KB |
+| 12-10 | [HR10_soviet_communism_background_comparative_sources.md](./12_regional_and_geopolitical_historical_sources/HR10_soviet_communism_background_comparative_sources.md) | 1917–1922 苏俄革命外溢与工业社会缓冲机制比较史料 | 两次《加拉罕宣言》、共产国际二大提纲、远东共和国、NEP 与罗素论战、英日德美 1920s 工业社会四大缓冲阀 | 47 行 / 9.8 KB |
 
-**全库合计**：**12 个领域目录、50 份实证档案 + 本索引文件**（正文 **8,830 行**，总体积约 **1,824.7 KB / 1.78 MB**）。
+**全库合计**：**12 个领域目录、50 份实证档案 + 本索引文件**（正文 **9,365 行**，总体积约 **1,951.4 KB / 1.91 MB**）。
 
 ## 各领域内容覆盖摘要
 
@@ -127,3 +129,15 @@
 - **08 大众报刊、出版审查与视觉文化**：大新闻与小新闻融合、大阪朝日/每日百万部宅配网与1918白虹事件、《中央公论》《改造》《白桦》《青鞜》《新青年》与1926圆本热潮、1893出版法/1909新闻纸法纳本内阅伏字切取、筑地五号明朝体/振假名/竹久梦二/杉浦非水、战时一县一纸与战后宪法第21条。
 - **09 国家神道、新宗教与灵学热潮**：1868《神佛判然令》与神社非宗教论、官国币社与宪法第28条张力、井上圆了妖怪学与清泽满之精神主义、教派神道十三派、大本教与1921/1935两次事件、1910–1911千里眼事件（福来友吉vs山川健次郎）与催眠术/浅野和三郎、1939宗教团体法/1945神道指令/1951宗教法人法与最新统计。
 - **10 1895–1937中日制度移植实证对照**：六大领域横向对照总表，实证考订明治宪法与《钦定宪法大纲》、沈家本修律与民国民法、壬寅癸卯学制与留日潮/1922壬戌仿美转向、川岛浪速/天津巡警与城镇乡自治、金本位与废两改元/公制市制并轨、内务省卫生局与伍连德/卫生部、严复译词与和制汉语竞合及洋装出版。
+
+### 12. 区域方志、大博弈与近代社会转型实证专题（`12_regional_and_geopolitical_historical_sources/`）
+- **HR01 江海、岭南、京津与江汉核心区风土文献**：《清稗类钞》《中华全国风俗志》《上海指南》《北平生活费之分析》《夏口县志》《北戴河海滨志略》《庐山志》及石库门、广州骑楼早茶、海河疏浚、江汉关商埠实录。
+- **HR02 山西、甘肃宁夏与西域风土文献**：《太谷县志》《山西票号史》、保晋矿务与阳泉铁厂档案、《朔方道志》《中国的西北角》《西域图志》《西域游记》、兰州水烟、宁夏引黄古渠、敦煌护窟史料、吐鲁番坎儿井、喀什噶尔巴扎与扎吉德教育。
+- **HR03 四川、云南与内蒙古漠南风土文献**：《自流井记》《川盐纪要》、川江航运与成都茶馆袍哥档案、个旧锡矿砂丁调查、石龙坝水电站、滇越铁路与普洱茶马古道、《禄村农田》、《绥远通志稿》《王同春开发河套记》、大盛魁印票与五当召经济。
+- **HR04 外蒙古与外东北历史地理及风土人情文献**：《朔方备乘》《筹蒙刍议》《止室笔记》《外蒙古近世史》、库伦/恰克图/乌里雅苏台/科布多/唐努乌梁海实录、曹廷杰《西伯利东偏纪要》、吴大澂勘界奏疏、《吉林通志》《黑龙江志稿》及海参崴（符拉迪沃斯托克）“百万庄”与六大节点物产风土。
+- **HR05 近代英国政治思潮、劳工立法与平权文献**：费边社、韦伯夫妇、科尔基尔特社会主义、霍布豪斯新自由主义与 1918 年工党纲领、布思与朗特里实证贫困调查、1833–1919 工厂/矿山/老年养老金/国民保险法及 NUWSS/WSPU 妇女参政史料。
+- **HR06 明治—大正日本政治思潮、大正民主、工运与女权文献**：美浓部达吉《宪法讲话》、吉野作造民本主义、幸德秋水/大杉荣/河上肇《贫乏物语》/山川均、武者小路实笃新村运动、友爱会、1911/1916《工厂法》、1918 米骚动与 1921 川崎三菱罢工、贺川丰彦合作社、平冢雷鸟《青鞜》/新妇人协会与 1922 全国水平社。
+- **HR07 中亚与英属印度西北边疆大博弈真实历史文献**：霍普柯克、拉铁摩尔、英俄驻喀什噶尔领事（马继业/埃瑟顿/彼得罗夫斯基）档案、荣赫鹏考察记、薛福成日记、1891 坎巨提交涉档、1895 帕米尔协定与瓦罕走廊、1917–1922 巴斯马奇运动及开伯尔/奎达—扎黑丹铁路史料。
+- **HR08 东南亚与南洋地缘政治及华侨社会真实历史文献**：温雄飞《南洋华侨通史》、梁启超与《东方杂志》南洋专题、清末滇缅界务与片马档、达维斯《云南》、1903《滇越铁路章程》、1896 英法暹罗声明与拉玛六世《东方犹太人》、陈嘉庚/张弼士/陆佑/胡文虎/陈慈黉侨商与星马华资银行档案。
+- **HR09 “山川形便”经济省界与中央交通要道驻军史料**：顾祖禹《读史方舆纪要》、康有为/梁启超/张相文/翁文灏/胡焕庸缩省重划文献、周振鹤历史政治地理理论、清代八旗驻防与绿营汛塘、北洋六镇、民国中东铁路护路军及陆海要塞司令部史料。
+- **HR10 1917–1922 苏俄革命外溢与工业社会缓冲机制比较史料**：两次《加拉罕对华宣言》、共产国际二大提纲、远东共和国与中苏交涉、1921 新经济政策与罗素/《东方杂志》论战、英日德美 1920 年代工业社会四大缓冲机制比较研究。

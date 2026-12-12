@@ -4,7 +4,7 @@ extends "res://interactables/InteractablePropBase.gd"
 ## World-space folded 1922 broadsheet newspaper pickup prop.
 ## Exposes issue_id + inventory item metadata for NewspaperReaderOverlay and SlotInventory.
 
-@export var issue_id: String = "imperial_times_1922_4812"
+@export var issue_id: String = NewspaperCatalog.ISSUE_IMPERIAL_TIMES_4812
 @export var paper_tint: Color = Color(0.92, 0.88, 0.79)
 @export var ink_tint: Color = Color(0.16, 0.14, 0.12)
 

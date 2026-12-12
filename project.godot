@@ -30,6 +30,10 @@ window/size/viewport_height=720
 window/subwindows/embed_subwindows=false
 window/stretch/mode="canvas_items"
 
+[dotnet]
+
+project/assembly_name="Whitebox Sandbox"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/path_guard/plugin.cfg", "res://addons/room_puzzle_board/plugin.cfg", "res://addons/editor_layout_manager/plugin.cfg")

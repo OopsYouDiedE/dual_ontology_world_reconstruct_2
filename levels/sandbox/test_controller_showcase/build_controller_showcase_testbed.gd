@@ -87,7 +87,7 @@ func build() -> void:
 		kit.solid_box(ik_zone, "StairStep_%d" % i, Vector3(2.0, h, 0.42), Vector3(4.2, h * 0.5, 1.60 - i * 0.42), door_mat)
 	kit.solid_box(ik_zone, "StairLanding", Vector3(4.4, 0.90, 2.0), Vector3(5.4, 0.45, -1.29), wall_mat)
 
-	var ramp := kit.solid_box(ik_zone, "SlopeRamp", Vector3(2.0, 0.20, 3.27), Vector3(6.6, 0.354, 1.28), floor_mat)
+	var ramp: Node3D = kit.solid_box(ik_zone, "SlopeRamp", Vector3(2.0, 0.20, 3.27), Vector3(6.6, 0.354, 1.28), floor_mat)
 	ramp.rotation_degrees = Vector3(16.0, 0.0, 0.0)
 
 	kit.solid_box(ik_zone, "FootIKPad_Low", Vector3(0.85, 0.14, 0.85), Vector3(3.4, 0.07, 3.4), door_mat)
@@ -118,7 +118,7 @@ func build() -> void:
 	for st in stations:
 		var pos: Vector3 = st["pos"]
 		var sz: Vector3 = st["size"]
-		var host := kit.solid_box(st_zone, st["id"], sz, pos + Vector3(0.0, sz.y * 0.5, 0.0), inter_mat)
+		var host: Node3D = kit.solid_box(st_zone, st["id"], sz, pos + Vector3(0.0, sz.y * 0.5, 0.0), inter_mat)
 		kit.interactable(host, st["id"], st["label"], st["label"], "互动", "Use", st["action"], Vector3(0.0, sz.y * 0.5 + 0.35, 0.0), "Interactable")
 
 	# Demo lantern resting on the lantern stand

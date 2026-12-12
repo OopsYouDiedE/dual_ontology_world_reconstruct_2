@@ -241,7 +241,7 @@ static func _routes(root: Node, structure: Node3D, pieces: Array) -> Array:
 	var floors: Array = pieces.filter(func(p): return p.kind == "floor" and p.outline.size() >= 3)
 	var out: Array = []
 	for r in root.find_children("*", "Node3D", true, false):
-		if not (r is Route) or not _authored(r, root, structure):
+		if not r.has_method("beats") or not _authored(r, root, structure):
 			continue
 		var route_path := str(root.get_path_to(r))
 		var beats: Array = []

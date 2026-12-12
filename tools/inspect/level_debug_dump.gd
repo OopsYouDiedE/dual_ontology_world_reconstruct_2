@@ -61,48 +61,8 @@ func run() -> void:
 	var audit := preload("res://framework/level/AcademyArchitectureAudit.gd").scan()
 	report.architecture_audit = {"ok": audit.ok, "scanned": audit.scanned, "violations": audit.violations}
 
-	if scene_key == "r01":
-		var lvl := R01Level.new()
-		root.add_child(lvl)
-		await frames(4)
-		var m: Dictionary = lvl.level_manifest
-		report.loaded_level = {
-			"level_id": str(m.get("level_id", "")),
-			"title": str(m.get("title", "")),
-			"pipeline": "AcademyLevelBase → AcademyLevelRuntime",
-			"audit_ok": bool(lvl.audit_report.get("ok", false)),
-			"capabilities": lvl.level_capabilities,
-			"ui_mode": lvl.dual_ui.get_mode_name() if is_instance_valid(lvl.dual_ui) else "none",
-		}
-		report.door_topology = {
-			"note": "Level node layout summary",
-			"triggers": m.get("triggers", []),
-		}
-		for oid in lvl.spawned_objects:
-			var n: Node3D = lvl.spawned_objects[oid]
-			report.room_objects.append({"id": oid, "pos": _vec_arr(n.position)})
-		report.interactable_candidates = _extract_candidates(lvl.dual_ui)
-		report.ai_routes = m.get("ai_routes", [])
-		lvl.queue_free()
-	elif scene_key == "expedition":
-		var exp := SortieScene.instantiate()
-		root.add_child(exp)
-		await frames(5)
-		report.loaded_level = {
-			"level_id": "expedition_01_north_wing",
-			"title": "Whitebox Scene",
-			"pipeline": "AcademyLevelRuntime (director → DualModeInteractionHud)",
-			"capabilities": exp.level_capabilities,
-			"ui_mode": exp.dual_ui.get_mode_name() if is_instance_valid(exp.dual_ui) else "none",
-		}
-		report.door_topology = {
-			"zones": ["A1_ImmersionArcade", "A2_QuietNiche", "B1_B5_Archive", "B6_CounterweightPumpRoom", "C1_C4_SourceCaisson", "C5_SouthReturnGallery"],
-			"gate_released": bool(exp.released),
-			"shortcut_open": bool(exp.shortcut_open),
-			"exit_open": bool(exp.exit_open),
-		}
-		report.interactable_candidates = _extract_candidates(exp.dual_ui)
-		exp.queue_free()
+	if scene_key == "r01" or scene_key == "expedition":
+		report.loaded_level = {"error": "Scene '%s' was removed during clean-room cleanup." % scene_key}
 	else:
 		var game := RunScene.instantiate()
 		root.add_child(game)

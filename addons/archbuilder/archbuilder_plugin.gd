@@ -976,9 +976,8 @@ func _draw_in_2d() -> void:
 	_open_plan()
 
 func _open_gallery() -> void:
-	return
-	if not ResourceLoader.exists(GALLERY):
-			pass
+	if GALLERY == "" or not ResourceLoader.exists(GALLERY):
+		notify("演示长廊场景未配置或不存在。", true)
 		return
 	EditorInterface.open_scene_from_path(GALLERY)
 	notify("已打开演示长廊：每个编号展台是一种构件，直接拖手柄试；F6 运行可走进去。")

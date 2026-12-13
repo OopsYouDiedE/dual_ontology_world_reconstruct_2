@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>帝国工部建筑杂志（第2卷第2期 · 盛京寒带供暖与砖钢构造专号）— 承宪三年二月二十日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 297mm; margin: 0; }
+@page blueprint { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #d5cfc3;
+  color: #231F1D;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 30px; }
+  .sheet, .sheet-blueprint {
+    margin: 0 auto 22px;
+    border: 1px solid #8d887d;
+  }
+}
+
+/* Standard A4 Portrait Engineering Page */
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  padding: 11mm 11mm 11mm 11mm;
+  background: #F2ECE1;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Landscape Prussian Blue Blueprint Foldout Page */
+.sheet-blueprint {
+  page: blueprint;
+  width: 297mm;
+  height: 210mm;
+  margin: 0 auto;
+  padding: 8mm 9mm;
+  background: #1B4965;
+  color: #F2ECE1;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+
+/* ==================== PAGE 1: COVER ==================== */
+.cover-frame-outer {
+  width: 100%;
+  height: 275mm;
+  border: 2.2pt solid #1B4965;
+  padding: 2.2pt;
+  background: #F2ECE1;
+}
+.cover-frame-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.8pt solid #231F1D;
+  padding: 6.5mm 7.5mm 5.5mm;
+  display: flex;
+  flex-direction: column;
+}
+.cover-top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.4pt solid #1B4965;
+  padding-bottom: 2mm;
+  margin-bottom: 3.5mm;
+  font-family: "Local-OldStandard", "Cinzel", serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.14em;
+  color: #1B4965;
+}
+.cover-masthead {
+  text-align: center;
+  padding: 2mm 0 3mm;
+  border-bottom: 2pt double #231F1D;
+  margin-bottom: 3.5mm;
+}
+.cover-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.34em;
+  color: #1B4965;
+  margin-bottom: 1.8mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 32pt;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: #231F1D;
+  line-height: 1.15;
+}
+.cover-en-sub {
+  margin-top: 1.8mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 9pt;
+  letter-spacing: 0.12em;
+  color: #1B4965;
+}
+.cover-special-bar {
+  margin: 3.4mm auto 0;
+  display: inline-block;
+  background: #1B4965;
+  color: #F2ECE1;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.8pt;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  padding: 1.8mm 7mm;
+}
+.cover-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.8pt solid #231F1D;
+  padding: 0 0 2.4mm;
+  margin-bottom: 4.5mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.06em;
+  color: #231F1D;
+}
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1fr 44mm;
+  gap: 5.5mm;
+  flex: 1;
+}
+.toc-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.4pt solid #1B4965;
+  padding-bottom: 1.4mm;
+  margin-bottom: 2.8mm;
+}
+.toc-zh-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.6pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #1B4965;
+}
+.toc-en-title {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.8pt;
+  font-style: italic;
+  color: #1B4965;
+}
+.toc-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+.toc-list td {
+  padding: 2.6mm 0;
+  border-bottom: 0.5pt dotted #8b8579;
+  vertical-align: top;
+}
+.toc-list tr:last-child td { border-bottom: none; }
+.toc-idx {
+  width: 8mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 9pt;
+  color: #1B4965;
+  font-variant-numeric: tabular-nums;
+}
+.toc-item-zh {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #231F1D;
+  line-height: 1.38;
+}
+.toc-item-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  font-style: italic;
+  color: #3d4f5c;
+  margin-top: 0.7mm;
+  line-height: 1.32;
+}
+.toc-item-meta {
+  font-family: "Local-ZhuqueFangsong", serif;
+  font-size: 8pt;
+  color: #1B4965;
+  margin-top: 0.8mm;
+}
+.toc-page-col {
+  width: 18mm;
+  text-align: right;
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.2pt;
+  color: #231F1D;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Cover Right Engineering Margin Column */
+.cover-side-col {
+  border-left: 1pt solid #1B4965;
+  padding-left: 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5mm;
+}
+.side-plate-box {
+  border: 1pt solid #1B4965;
+  background: #1B4965;
+  color: #F2ECE1;
+  padding: 3mm 2.8mm;
+}
+.side-plate-hd {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.16em;
+  border-bottom: 0.6pt solid #F2ECE1;
+  padding-bottom: 1.2mm;
+  margin-bottom: 2mm;
+}
+.side-plate-item {
+  font-size: 7.3pt;
+  line-height: 1.5;
+  margin: 0 0 1.6mm;
+}
+.side-plate-item:last-child { margin-bottom: 0; }
+.side-spec-box {
+  border: 0.8pt solid #231F1D;
+  padding: 2.8mm;
+  background: #EAE2D3;
+}
+.side-spec-hd {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.14em;
+  color: #1B4965;
+  border-bottom: 0.6pt solid #1B4965;
+  padding-bottom: 1mm;
+  margin-bottom: 1.8mm;
+}
+.side-spec-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.2pt;
+  line-height: 1.55;
+  border-bottom: 0.4pt dotted #9a9284;
+  padding: 0.5mm 0;
+  font-variant-numeric: tabular-nums;
+}
+.side-spec-row:last-child { border-bottom: none; }
+
+.cover-editorial {
+  border-top: 1pt solid #1B4965;
+  border-bottom: 1pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 3.2mm 4mm;
+  margin: 4mm 0 3.5mm;
+}
+.ed-label {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.2em;
+  color: #1B4965;
+  margin-bottom: 1.2mm;
+}
+.ed-p {
+  margin: 0;
+  font-size: 8.3pt;
+  line-height: 1.6;
+  text-indent: 2em;
+  text-align: justify;
+  color: #231F1D;
+}
+.cover-footer {
+  border-top: 1.6pt double #231F1D;
+  padding-top: 2.2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.08em;
+  color: #1B4965;
+}
+
+/* ==================== INTERIOR PAGES: 3-COL + 36mm MARGINALIA ==================== */
+.page-wrap {
+  width: 100%;
+  height: 275mm;
+  display: flex;
+  flex-direction: column;
+}
+.running-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.4pt solid #1B4965;
+  padding-bottom: 1.6mm;
+  margin-bottom: 3.5mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.1em;
+  color: #1B4965;
+}
+.folio-box {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.8pt;
+  font-weight: 700;
+  color: #231F1D;
+  font-variant-numeric: tabular-nums;
+}
+.page-foot-bar {
+  margin-top: auto;
+  border-top: 0.8pt solid #1B4965;
+  padding-top: 1.6mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.7pt;
+  letter-spacing: 0.08em;
+  color: #4b5761;
+}
+
+/* Main + 36mm Outer Margin Grid (188mm printable width = 148mm main + 4mm gap + 36mm margin) */
+.eng-layout-right {
+  display: grid;
+  grid-template-columns: 148mm 36mm;
+  gap: 4mm;
+  flex: 1;
+  min-height: 0;
+}
+.eng-layout-left {
+  display: grid;
+  grid-template-columns: 36mm 148mm;
+  gap: 4mm;
+  flex: 1;
+  min-height: 0;
+}
+.eng-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.eng-margin {
+  border-left: 0.8pt solid #1B4965;
+  padding-left: 2.8mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3.2mm;
+}
+.eng-margin-left {
+  border-right: 0.8pt solid #1B4965;
+  padding-right: 2.8mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3.2mm;
+}
+.margin-card {
+  border-top: 1.2pt solid #1B4965;
+  border-bottom: 0.6pt solid #8b8579;
+  padding: 1.8mm 0 2mm;
+}
+.margin-tag {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  letter-spacing: 0.14em;
+  color: #1B4965;
+  margin-bottom: 1mm;
+}
+.margin-text {
+  margin: 0;
+  font-size: 7pt;
+  line-height: 1.48;
+  color: #231F1D;
+  text-align: justify;
+}
+.margin-scale-box {
+  border: 0.8pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 2mm;
+}
+.margin-ruler {
+  height: 4mm;
+  border-bottom: 0.8pt solid #1B4965;
+  display: flex;
+  margin: 1.2mm 0 1mm;
+}
+.margin-ruler span {
+  flex: 1;
+  border-right: 0.6pt solid #1B4965;
+  height: 100%;
+}
+.margin-ruler span:first-child { border-left: 0.6pt solid #1B4965; }
+.margin-ruler span:nth-child(odd) { background: #1B4965; height: 2mm; margin-top: 2mm; }
+.margin-ruler-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-OldStandard", serif;
+  font-size: 6.2pt;
+  color: #1B4965;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Paper Header */
+.art-head {
+  border-bottom: 1pt solid #231F1D;
+  padding-bottom: 2.2mm;
+  margin-bottom: 3mm;
+}
+.art-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.2em;
+  color: #1B4965;
+  margin-bottom: 1mm;
+}
+.art-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.5pt;
+  font-weight: 900;
+  line-height: 1.26;
+  letter-spacing: 0.06em;
+  color: #231F1D;
+}
+.art-en {
+  margin: 1.2mm 0 0;
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  font-style: italic;
+  color: #1B4965;
+}
+.art-byline {
+  margin-top: 1.4mm;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 7.8pt;
+  color: #231F1D;
+}
+.art-abstract {
+  border-left: 2pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 2mm 3mm;
+  margin-bottom: 3mm;
+  font-size: 7.5pt;
+  line-height: 1.5;
+  text-align: justify;
+}
+
+/* 3-Column Dense Horizontal Typesetting */
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.4mm;
+  margin-bottom: 3mm;
+}
+.col-unit {
+  border-right: 0.4pt solid #b8b1a3;
+  padding-right: 3mm;
+}
+.col-unit:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+.col-h4 {
+  margin: 0 0 1.3mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: #1B4965;
+  border-bottom: 0.6pt solid #1B4965;
+  padding-bottom: 0.6mm;
+  letter-spacing: 0.05em;
+}
+.col-p {
+  margin: 0 0 1.8mm;
+  font-size: 7.7pt;
+  line-height: 1.56;
+  text-indent: 2em;
+  text-align: justify;
+  color: #231F1D;
+}
+.col-p:last-child { margin-bottom: 0; }
+
+/* Formula Strip */
+.eq-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 0.6pt solid #1B4965;
+  border-bottom: 0.6pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 1.5mm 3mm;
+  margin: 0 0 3mm;
+}
+.eq-body {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.6pt;
+  color: #231F1D;
+}
+.eq-body i { font-style: italic; }
+.eq-num {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.8pt;
+  color: #1B4965;
+}
+
+/* Pure CSS Engineering Mini-Diagram Box */
+.css-fig-box {
+  border: 0.9pt solid #1B4965;
+  padding: 2.2mm 2.8mm;
+  background: #F6F2E9;
+  margin-bottom: 3mm;
+}
+.css-fig-hd {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  color: #1B4965;
+  border-bottom: 0.5pt solid #1B4965;
+  padding-bottom: 0.9mm;
+  margin-bottom: 2mm;
+}
+.trench-diagram {
+  display: grid;
+  grid-template-columns: 24mm 1fr 24mm;
+  gap: 2mm;
+  align-items: stretch;
+  font-size: 6.5pt;
+  font-variant-numeric: tabular-nums;
+}
+.trench-soil {
+  border-top: 1.4pt solid #231F1D;
+  border-bottom: 0.8pt dashed #1B4965;
+  padding: 1.6mm;
+  background: #EAE2D3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+.trench-conduit {
+  border: 1.6pt solid #1B4965;
+  padding: 1.8mm;
+  background: #F2ECE1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.trench-pipes {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 2mm 0;
+  border-top: 0.6pt dotted #1B4965;
+  border-bottom: 0.6pt dotted #1B4965;
+}
+.pipe-square {
+  border: 1.4pt solid #1B4965;
+  padding: 1.2mm 2.2mm;
+  background: #1B4965;
+  color: #F2ECE1;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  text-align: center;
+}
+.pipe-ret {
+  border: 1pt solid #231F1D;
+  padding: 1mm 2mm;
+  background: #EAE2D3;
+  color: #231F1D;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  text-align: center;
+}
+
+/* Engineering Data Tables */
+.eng-tbl-cap {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #1B4965;
+  margin: 0 0 1.4mm;
+  letter-spacing: 0.05em;
+}
+.eng-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.6pt solid #231F1D;
+  border-bottom: 1.6pt solid #231F1D;
+  margin-bottom: 2mm;
+  font-size: 6.9pt;
+  font-variant-numeric: tabular-nums;
+}
+.eng-table thead th {
+  border-bottom: 0.9pt solid #1B4965;
+  border-right: 0.4pt solid #c4bdb0;
+  padding: 1.4mm 1mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  color: #1B4965;
+  background: #EAE2D3;
+  line-height: 1.28;
+}
+.eng-table thead th:last-child, .eng-table tbody td:last-child { border-right: none; }
+.eng-table tbody td {
+  padding: 1.35mm 1mm;
+  text-align: center;
+  border-bottom: 0.4pt solid #c4bdb0;
+  border-right: 0.4pt solid #d4cec2;
+  color: #231F1D;
+  line-height: 1.34;
+}
+.eng-table tbody tr:last-child td { border-bottom: none; }
+.eng-table td.lcell, .eng-table th.lcell { text-align: left; }
+.eng-table tr.hi-row td { background: #E3EAEF; }
+.eng-tbl-note {
+  font-size: 6.8pt;
+  line-height: 1.44;
+  color: #3d4f5c;
+  margin: 0 0 3mm;
+  text-align: justify;
+}
+
+/* ==================== PAGE 4: PRUSSIAN BLUEPRINT FOLDOUT ==================== */
+.bp-outer {
+  width: 100%;
+  height: 194mm;
+  border: 2pt solid #F2ECE1;
+  padding: 2pt;
+  display: flex;
+  flex-direction: column;
+}
+.bp-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.7pt solid #F2ECE1;
+  padding: 4.5mm 5.5mm;
+  display: flex;
+  flex-direction: column;
+}
+.bp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1pt solid #F2ECE1;
+  padding-bottom: 1.6mm;
+  margin-bottom: 3.5mm;
+}
+.bp-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #F2ECE1;
+}
+.bp-ref {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8pt;
+  letter-spacing: 0.12em;
+  color: #dce6ed;
+}
+.bp-canvas-area {
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr 56mm;
+  gap: 4mm;
+}
+.bp-plate-box {
+  border: 0.9pt solid #F2ECE1;
+  padding: 3.2mm 4mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bp-plate-label {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.12em;
+  border-bottom: 0.6pt dashed #a8c2d1;
+  padding-bottom: 1.2mm;
+  margin-bottom: 2.5mm;
+}
+/* Pure CSS 64m Warren Truss Elevation Grid */
+.truss-dim-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-left: 0.8pt solid #F2ECE1;
+  border-right: 0.8pt solid #F2ECE1;
+  border-top: 0.6pt dashed #a8c2d1;
+  padding: 0.8mm 2mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  margin-bottom: 1.5mm;
+  font-variant-numeric: tabular-nums;
+}
+.truss-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border-top: 2.4pt solid #F2ECE1;
+  border-bottom: 2.4pt solid #F2ECE1;
+  border-left: 1.8pt solid #F2ECE1;
+  border-right: 1.8pt solid #F2ECE1;
+  height: 36mm;
+}
+.truss-bay {
+  border-right: 0.9pt solid #F2ECE1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.4mm 1.2mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 6.8pt;
+  text-align: center;
+  position: relative;
+}
+.truss-bay:last-child { border-right: none; }
+.truss-bay-mid {
+  border-top: 0.6pt dashed #a8c2d1;
+  border-bottom: 0.6pt dashed #a8c2d1;
+  padding: 1.4mm 0;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.3pt;
+  color: #dce6ed;
+}
+.truss-piers {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 1.2mm;
+}
+.pier-block {
+  width: 34mm;
+  border: 1.2pt solid #F2ECE1;
+  padding: 1.2mm 1.6mm;
+  text-align: center;
+  font-size: 6.6pt;
+  line-height: 1.38;
+}
+.water-datum {
+  flex: 1;
+  margin: 2mm 4mm 0;
+  border-top: 0.9pt dashed #F2ECE1;
+  border-bottom: 0.7pt dotted #a8c2d1;
+  padding: 1.2mm 2mm;
+  text-align: center;
+  font-size: 6.8pt;
+  color: #dce6ed;
+}
+.bp-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 84mm;
+  gap: 4mm;
+}
+.bp-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 6.9pt;
+  font-variant-numeric: tabular-nums;
+}
+.bp-spec-table th, .bp-spec-table td {
+  border: 0.6pt solid #a8c2d1;
+  padding: 1.2mm 1.6mm;
+  text-align: left;
+  color: #F2ECE1;
+}
+.bp-spec-table th {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  width: 26%;
+  color: #dce6ed;
+}
+.bp-title-block {
+  border: 1.4pt solid #F2ECE1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.bp-tb-row {
+  border-bottom: 0.7pt solid #F2ECE1;
+  padding: 1.4mm 2.2mm;
+  font-size: 7pt;
+  display: flex;
+  justify-content: space-between;
+}
+.bp-tb-row:last-child { border-bottom: none; }
+.bp-tb-main {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+/* ==================== PAGE 6: BRIEFS, ADS & COLOPHON ==================== */
+.brief-panel {
+  border: 1pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 3mm 3.8mm;
+  margin-bottom: 3.8mm;
+}
+.brief-hd {
+  margin: 0 0 1.8mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.6pt;
+  font-weight: 700;
+  color: #1B4965;
+  letter-spacing: 0.16em;
+  border-bottom: 0.8pt solid #1B4965;
+  padding-bottom: 1mm;
+}
+.brief-item {
+  margin: 0 0 1.8mm;
+  font-size: 8pt;
+  line-height: 1.56;
+  text-indent: 2em;
+  text-align: justify;
+}
+.brief-item:last-child { margin-bottom: 0; }
+.ads-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3.4mm;
+  margin-bottom: 3.8mm;
+}
+.ad-outer {
+  border: 1.6pt solid #231F1D;
+  padding: 1.6pt;
+}
+.ad-in {
+  border: 0.7pt solid #1B4965;
+  padding: 3mm 4mm;
+  background: #F2ECE1;
+}
+.ad-tag {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.22em;
+  color: #1B4965;
+  margin-bottom: 1mm;
+}
+.ad-title {
+  margin: 0 0 1.4mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.2pt;
+  font-weight: 900;
+  color: #231F1D;
+  letter-spacing: 0.08em;
+}
+.ad-p {
+  margin: 0 0 1.6mm;
+  font-size: 8pt;
+  line-height: 1.56;
+  text-align: justify;
+}
+.ad-bar {
+  border-top: 0.6pt dashed #1B4965;
+  padding-top: 1.2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  color: #1B4965;
+}
+.colophon-box {
+  margin-top: auto;
+  border-top: 1.6pt double #231F1D;
+  padding-top: 3mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-txt {
+  font-size: 7.5pt;
+  line-height: 1.62;
+  color: #231F1D;
+}
+.colophon-txt p { margin: 0; }
+.seal-box {
+  width: 17mm;
+  height: 17mm;
+  border: 1.6pt solid #1B4965;
+  padding: 1.4pt;
+  flex-shrink: 0;
+}
+.seal-in {
+  width: 100%;
+  height: 100%;
+  border: 0.7pt solid #1B4965;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 900;
+  font-size: 8.6pt;
+  line-height: 1.18;
+  letter-spacing: 0.12em;
+  color: #1B4965;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & CONTENTS ==================== -->
+<section class="sheet" id="page-1">
+  <div class="cover-frame-outer">
+    <div class="cover-frame-inner">
+      <div class="cover-top-strip">
+        <span>IMPERIAL JOURNAL OF ARCHITECTURE AND CIVIL ENGINEERING</span>
+        <span>VOL. II, NO. 2 &middot; FEBRUARY 20, 1914</span>
+      </div>
+
+      <div class="cover-masthead">
+        <div class="cover-kicker">帝国工部建筑学会编纂 &middot; 营造桥政市政专刊</div>
+        <h1 class="cover-title">帝国工部建筑杂志</h1>
+        <div class="cover-en-sub">PUBLISHED MONTHLY AT SHENJIANG, XIAKOU, ZHIGU &amp; SHENGJING</div>
+        <div class="cover-special-bar">盛京寒带供暖与砖钢构造专号</div>
+      </div>
+
+      <div class="cover-meta-row">
+        <span>第 2 卷 第 2 期（总第十四号）</span>
+        <span>承宪三年二月二十日（甲寅年正月廿六 · 星期五）</span>
+        <span>全六十四页并蓝图折页四张 · 定价官圆五角</span>
+      </div>
+
+      <div class="cover-grid">
+        <div>
+          <div class="toc-section-head">
+            <span class="toc-zh-title">本期工程论文全目</span>
+            <span class="toc-en-title">Contents of Vol. II, No. 2</span>
+          </div>
+          <table class="toc-list">
+            <tbody>
+              <tr>
+                <td class="toc-idx">I.</td>
+                <td>
+                  <div class="toc-item-zh">盛京新市街集中低压蒸汽供暖干管冻土埋深与铸铁散热片热损规范</div>
+                  <div class="toc-item-en">Frost-Depth Burial of Central Low-Pressure Steam Mains and Cast-Iron Radiator Heat Loss in Shengjing New Town</div>
+                  <div class="toc-item-meta">陈敬修、周秉钧（盛京工部市政营造局）&middot; 附表一</div>
+                </td>
+                <td class="toc-page-col">1 — 18</td>
+              </tr>
+              <tr>
+                <td class="toc-idx">II.</td>
+                <td>
+                  <div class="toc-item-zh">黄河新铁桥（洛口—管城段）沉箱基础防冲与 64 米华伦式钢桁架铆接图说</div>
+                  <div class="toc-item-en">Caisson Scour Protection and 64-m Warren Steel Truss Riveting Details, Luokou–Guancheng Bridge</div>
+                  <div class="toc-item-meta">梁廷桢、高维岳（帝国工部桥政工程司）&middot; 附表二及蓝图折页</div>
+                </td>
+                <td class="toc-page-col">19 — 38</td>
+              </tr>
+              <tr>
+                <td class="toc-idx">III.</td>
+                <td>
+                  <div class="toc-item-zh">严寒地区钢筋混凝土冬季蒸汽养护棚规程</div>
+                  <div class="toc-item-en">Regulations for Winter Steam-Curing Enclosures of Reinforced Concrete in Cold Regions</div>
+                  <div class="toc-item-meta">顾延年（直沽—盛京铁路工务营造总段）</div>
+                </td>
+                <td class="toc-page-col">39 — 50</td>
+              </tr>
+              <tr>
+                <td class="toc-idx">IV.</td>
+                <td>
+                  <div class="toc-item-zh">工部简讯：定并准轨桥涵载重分级草案暨关东红砖抗冻标号检定纪要</div>
+                  <div class="toc-item-en">Official Engineering Notes: Standard-Gauge Bridge Loading &amp; Frost-Resistance Masonry Tests</div>
+                  <div class="toc-item-meta">帝国工部建筑学会编译处</div>
+                </td>
+                <td class="toc-page-col">51 — 56</td>
+              </tr>
+              <tr>
+                <td class="toc-idx">V.</td>
+                <td>
+                  <div class="toc-item-zh">特约营造建材与工程机械广告（启新洋灰、盛京铸管、西门子风动铆枪）</div>
+                  <div class="toc-item-en">Engineering Materials &amp; Machinery Directory</div>
+                  <div class="toc-item-meta">本志广告部</div>
+                </td>
+                <td class="toc-page-col">57 — 64</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="cover-side-col">
+          <div class="side-plate-box">
+            <div class="side-plate-hd">本期普鲁士蓝晒折页</div>
+            <p class="side-plate-item">第一号：黄河洛口—管城段 64m 华伦钢桁架立面总图（比例 1:200）</p>
+            <p class="side-plate-item">第二号：气压钢沉箱刃脚与护坦抛石剖面（比例 1:50）</p>
+            <p class="side-plate-item">第三号：盛京冻土区低压蒸汽地沟标准断面（比例 1:20）</p>
+            <p class="side-plate-item">第四号：冬季钢筋混凝土蒸汽暖棚构造详图（比例 1:40）</p>
+          </div>
+          <div class="side-spec-box">
+            <div class="side-spec-hd">本期核心尺度基准</div>
+            <div class="side-spec-row"><span>盛京最大冻深</span><span>1.68 m</span></div>
+            <div class="side-spec-row"><span>地沟管底埋深</span><span>&ge;1.85 m</span></div>
+            <div class="side-spec-row"><span>蒸汽表压区间</span><span>0.2–0.4 atm</span></div>
+            <div class="side-spec-row"><span>黄河主跨跨度</span><span>64.0 m</span></div>
+            <div class="side-spec-row"><span>沉箱刃脚入深</span><span>21.0 m</span></div>
+            <div class="side-spec-row"><span>风动热铆压力</span><span>6.0 atm</span></div>
+            <div class="side-spec-row"><span>启新洋灰桶价</span><span>3圆6角</span></div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="cover-editorial">
+        <div class="ed-label">本期弁言 &middot; EDITORIAL FOREWORD</div>
+        <p class="ed-p">承宪三年春，关东、华北干线铁道与市政营造日繁。盛京新市街严冬冻土深逾一点六公尺，旧式炉灶火墙不敷官署厂房采暖，而黄河洛口—管城段大跨钢桥亦值合龙试车之际。本志特编第二卷第二期专号，具录低压蒸汽管沟埋深、砖墙传热耗煤表、华伦钢桁热铆挠度实测及冬期混凝土蒸汽养护棚细则，并附普鲁士蓝晒折页，以资四埠营造技师案头检算。</p>
+      </div>
+
+      <div class="cover-footer">
+        <span>申江工部建筑学会编译处编辑</span>
+        <span>申江 · 夏口 · 直沽 · 盛京四埠总发行</span>
+        <span>邮局特准挂号新闻纸类</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: PAPER I (3-COL + 36mm OUTER MARGIN) ==================== -->
+<section class="sheet" id="page-2">
+  <div class="page-wrap">
+    <div class="running-bar">
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期（承宪三年二月二十日）</span>
+      <span>盛京寒带供暖干管埋深与热损规范</span>
+      <span class="folio-box">1</span>
+    </div>
+
+    <div class="eng-layout-right">
+      <div class="eng-main">
+        <div class="art-head">
+          <div class="art-kicker">寒带市政专论 &middot; ENGINEERING SPECIFICATION I</div>
+          <h2 class="art-title">盛京新市街集中低压蒸汽供暖干管冻土埋深与铸铁散热片热损规范</h2>
+          <div class="art-en">Specifications for Frost-Depth Burial of Central Low-Pressure Steam Mains and Cast-Iron Radiator Heat Loss</div>
+          <div class="art-byline">陈敬修 &middot; 周秉钧（盛京工部市政营造局暖通工程科）</div>
+        </div>
+
+        <div class="art-abstract">
+          提要：依承宪元年至二年盛京与宽城子两地地温井实测，厘定集中低压蒸汽（表压 0.2–0.4 atm）主干管砖砌地沟最小埋深、石棉硅藻土绝热瓦壳厚度、每四十公尺伸缩节配置及四柱铸铁翼片散热器热损检算式，并附五类寒带砖墙传热系数与采暖季耗煤定额。
+        </div>
+
+        <div class="three-col">
+          <div class="col-unit">
+            <h4 class="col-h4">一、冻土深度与地沟埋设</h4>
+            <p class="col-p">据盛京观象台近五年实测，盛京严冬最低气温低至零下三十一点五摄氏度，自然土层最大冻结深度达一点五五至一点六八公尺；北延至宽城子站区，冻深更达一点八五至两公尺。集中供暖蒸汽干管若误埋于冻胀层内，非但管壁热损陡增，且冬冻春融地基不均隆起，必致法兰垫片崩裂、凝水回流受阻。</p>
+            <p class="col-p">本规范明定：凡盛京新市街口径一百至二百五十公厘之低压蒸汽主干管及凝水回水管，砖砌拱顶地沟管底埋深不得浅于地面以下一点八五公尺；穿越车行碎石马路地段，管底埋深加深至两公尺，顶拱加覆钢筋混凝土过梁。</p>
+          </div>
+
+          <div class="col-unit">
+            <h4 class="col-h4">二、管沟防水与伸缩疏水</h4>
+            <p class="col-p">地沟底板采一比三比六启新波特兰水泥混凝土现浇厚一百五十公厘，沟壁以机制青红砖砌厚三百七十公厘，外壁满抹二十公厘防水水泥砂浆并刷沥青两道。干管每间隔四十公尺设铸铁填料伸缩节一具，中点置固定鞍座，支座下安滚轴滑板，容管道随温差自由伸展。</p>
+            <p class="col-p">全线蒸汽干管顺汽流方向保持千分之三至千分之五坡度，凝水回水管顺坡汇入检查井。凡地势低洼井室均配钟形浮桶疏水器与旁通放水阀，每日早晚由司炉工巡检一次，严防水击震裂铸铁弯头。</p>
+          </div>
+
+          <div class="col-unit">
+            <h4 class="col-h4">三、绝热瓦壳与散热器检算</h4>
+            <p class="col-p">锅炉房出口蒸汽表压控于零点三五大气压（饱和汽温一百零八摄氏度），至最远端官署入口不低于零点一五大气压。钢管外壁涂防锈红丹铅油两遍，包覆厚五十公厘石棉硅藻土绝热瓦壳，外缠粗麻布并刷防潮沥青漆，使地沟热损严控于每延米五十五大卡每小时以内。</p>
+            <p class="col-p">室内采暖采用盛京铸管厂定型四柱铸铁翼片散热器，单片面积零点二四平方公尺。按室内设计温度十八度、蒸汽均温一百零二度核算，每片有效散热量约一百五十八大卡每小时，可足供二砖半外墙厅室一点八平方公尺地面之严寒热负荷。</p>
+          </div>
+        </div>
+
+        <div class="eq-strip">
+          <div class="eq-body"><i>Q</i> = <i>K</i> &middot; <i>A</i> &middot; (<i>t</i><sub>s</sub> &minus; <i>t</i><sub>i</sub>) &middot; &beta;<sub>1</sub> &middot; &beta;<sub>2</sub> &nbsp;&nbsp;(<i>K</i> = 7.8 kcal/m<sup>2</sup>&middot;h&middot;&deg;C, &nbsp;<i>A</i> = 0.24 m<sup>2</sup>/片, &nbsp;&beta;<sub>1</sub> = 1.10 北向)</div>
+          <div class="eq-num">（式 1）</div>
+        </div>
+
+        <div class="css-fig-box">
+          <div class="css-fig-hd">
+            <span>图一：盛京新市街冻土区集中低压蒸汽砖砌地沟标准断面示意（纯线框构造图）</span>
+            <span>比例 1:40 &middot; 单位：mm</span>
+          </div>
+          <div class="trench-diagram">
+            <div class="trench-soil">
+              <div>原状路基土面 &plusmn;0.00m</div>
+              <div>冻土上限深度 -1.68m</div>
+              <div>素土夯实垫层 -2.00m</div>
+            </div>
+            <div class="trench-conduit">
+              <div style="text-align:center;font-size:6.4pt;color:#1B4965;">钢筋混凝土盖板（厚 120mm · 覆沥青防水层）</div>
+              <div class="trench-pipes">
+                <div class="pipe-square">DN200 低压蒸汽干管<br>50mm 石棉硅藻土包覆</div>
+                <div class="pipe-ret">DN80 凝水回水管<br>坡度 i = 0.004</div>
+              </div>
+              <div style="text-align:center;font-size:6.4pt;color:#231F1D;">管底埋深 -1.85m &middot; 1:3:6 混凝土底板厚 150mm &middot; 沟壁机制红砖 370mm</div>
+            </div>
+            <div class="trench-soil">
+              <div>路缘排水暗沟</div>
+              <div>检查井间隔 40m</div>
+              <div>钟形浮桶疏水器</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="three-col" style="margin-bottom:0;">
+          <div class="col-unit">
+            <p class="col-p">据承宪二年冬盛京邮政大楼与工部公署联测，凡采用集中低压蒸汽供暖者，室内昼夜温差可由旧式铁炉之十二度缩减至三度以内，且彻底免除煤气熏人及灰烬飞扬之患。</p>
+          </div>
+          <div class="col-unit">
+            <p class="col-p">凡散热器皆须设于双层玻璃窗台正下方，利用上升热气流阻截冷风下沉；外墙内侧背衬镀锌铁皮反射板，可再降外墙传导热损约百分之六。</p>
+          </div>
+          <div class="col-unit">
+            <p class="col-p">本规范所列五类寒带砖墙实测传热系数及采暖季耗煤定额，详载次页工程表一，供盛京与宽城子两埠新筑官署及车站核算锅炉吨位之据。</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="eng-margin">
+        <div class="margin-card">
+          <div class="margin-tag">图注一 &middot; 冻土埋深</div>
+          <p class="margin-text">盛京实测极寒冻深 1.68m，管底埋深定为 1.85m 以上，留足 170mm 防冻胀安全裕度。若遇含水粘土地段，须换填粗砂砾石垫层厚 300mm。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">图注二 &middot; 压力换算</div>
+          <p class="margin-text">低压蒸汽表压 0.35 atm 约合每平方英吋 5.1 磅力，安全阀起跳定压 0.50 atm，严禁擅调重锤增压，以保铸铁暖气片承压安全。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">图注三 &middot; 散热片试压</div>
+          <p class="margin-text">盛京铸管厂四柱片出厂须经 7 atm 冷水试压，工地安装完竣后再行 2 atm 水压复验三十分钟，接口青铅麻丝无渗滴方准通汽。</p>
+        </div>
+        <div class="margin-scale-box">
+          <div class="margin-tag">营造尺与公制换算尺</div>
+          <div class="margin-ruler"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="margin-ruler-lbl"><span>0</span><span>0.5m</span><span>1.0m</span><span>1.5m</span></div>
+          <p class="margin-text" style="margin-top:1.4mm;">1 公尺 = 3.125 营造尺<br>1 公吨 = 1,000 公斤<br>1 kcal = 3.968 BTU</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="page-foot-bar">
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期</span>
+      <span>盛京寒带供暖规范（续见次页）</span>
+      <span>第 1 页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: TABLE I + PAPER III (36mm LEFT MARGIN + 3-COL) ==================== -->
+<section class="sheet" id="page-3">
+  <div class="page-wrap">
+    <div class="running-bar">
+      <span class="folio-box">2</span>
+      <span>表一：盛京—宽城子砖墙耗煤表 &middot; 严寒混凝土冬季蒸汽养护棚规程</span>
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期</span>
+    </div>
+
+    <div class="eng-layout-left">
+      <aside class="eng-margin-left">
+        <div class="margin-card">
+          <div class="margin-tag">表注一 &middot; 煤质基准</div>
+          <p class="margin-text">表一耗煤数以千金寨主坑块烟煤（低位发热量 6,400 kcal/kg）计，盛京站交货官价每公吨官圆七圆一角，含站台短驳力钱。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">表注二 &middot; 空斗防潮</div>
+          <p class="margin-text">焦渣夹层空斗墙虽省砖二成且传热系数低至 0.82，但檐口与勒脚须严做泛水防潮层，以防焦渣吸水结冰反致保温失效。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">图注四 &middot; 暖棚测温</div>
+          <p class="margin-text">冬季混凝土养护棚内须于四角及迎风面各悬干湿球温度计一具，每二小时记簿一次，严禁棚温跌破 10℃ 或骤升逾 35℃。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">图注五 &middot; 拆模强度</div>
+          <p class="margin-text">凡跨度逾四公尺之钢筋混凝土梁板，冬期停汽缓冷后仍须留置同条件试块抗压验算，实测强度达设计标号 70% 方准卸架。</p>
+        </div>
+      </aside>
+
+      <div class="eng-main">
+        <div class="eng-tbl-cap">表一：盛京—宽城子线冬季砖墙传热系数与耗煤表（采暖期 150 日 &middot; 室内设计温 18℃）</div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th class="lcell">墙体构造类型</th>
+              <th>墙厚<br>(mm)</th>
+              <th>传热系数 K<br>(kcal/m&sup2;&middot;h&middot;&deg;C)</th>
+              <th>盛京 -24&deg;C<br>热损</th>
+              <th>宽城子 -28&deg;C<br>热损</th>
+              <th>每百平米<br>耗煤(公吨)</th>
+              <th>季燃煤费<br>(官圆)</th>
+              <th class="lcell">营造评定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lcell">一砖半实心红砖（双面抹灰）</td>
+              <td>380</td><td>1.36</td><td>57.1</td><td>62.6</td><td>5.42</td><td>38.48</td>
+              <td class="lcell">仅宜货栈，居室结霜</td>
+            </tr>
+            <tr>
+              <td class="lcell">二砖实心红砖（水泥砂浆砌）</td>
+              <td>500</td><td>1.12</td><td>47.0</td><td>51.5</td><td>4.48</td><td>31.81</td>
+              <td class="lcell">盛京平房最低限</td>
+            </tr>
+            <tr class="hi-row">
+              <td class="lcell">二砖半实心红砖（内石灰抹面）</td>
+              <td>620</td><td>0.94</td><td>39.5</td><td>43.2</td><td>3.76</td><td>26.70</td>
+              <td class="lcell">盛京官署推荐母版</td>
+            </tr>
+            <tr>
+              <td class="lcell">空斗夹层砖墙（焦渣 60mm）</td>
+              <td>540</td><td>0.82</td><td>34.4</td><td>37.7</td><td>3.28</td><td>23.29</td>
+              <td class="lcell">省砖二成，严防渗湿</td>
+            </tr>
+            <tr class="hi-row">
+              <td class="lcell">三砖实心砖墙（配双层密闭窗）</td>
+              <td>740</td><td>0.78</td><td>32.8</td><td>35.9</td><td>3.12</td><td>22.15</td>
+              <td class="lcell">宽城子站房首推</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="eng-tbl-note">注：热损栏单位为 kcal/m&sup2;&middot;h；锅炉房综合热效率按 62%、干管网热损按 11% 核计。对比可见，将外墙由一砖半增至二砖半，虽初期砌砖造价略升一成八，然每百平方公尺每季可省烟煤一点六六公吨，三冬即可收回增筑砖资。</p>
+
+        <div class="art-head" style="margin-top:2mm;">
+          <div class="art-kicker">冬施规程 &middot; WINTER CONCRETE REGULATIONS</div>
+          <h2 class="art-title">严寒地区钢筋混凝土冬季蒸汽养护棚规程</h2>
+          <div class="art-en">Regulations for Winter Steam-Curing Enclosures of Reinforced Concrete in Cold Regions</div>
+          <div class="art-byline">顾延年（直沽—盛京铁路工务营造总段）</div>
+        </div>
+
+        <div class="three-col">
+          <div class="col-unit">
+            <h4 class="col-h4">一、受冻机理与预热限值</h4>
+            <p class="col-p">关东及塞外自十一月中旬入冬，日均气温恒在零下。新拌波特兰水泥混凝土若于初凝及早期水化阶段受冻，游离水结冰体积膨胀百分之九，必致骨料与水泥石界面微裂，春融后抗压强度折损五成以上且无法补救。</p>
+            <p class="col-p">凡冬期浇筑涵洞、站台及桥台混凝土，拌合水须经铁锅加热至六十至七十摄氏度，河砂及碎石堆置铁皮烤台预热至二十至三十度，严禁直接明火焙烤水泥。混合料入模温度须保持十五至三十五摄氏度，逾四十度则易生假凝。</p>
+          </div>
+
+          <div class="col-unit">
+            <h4 class="col-h4">二、暖棚搭设与蒸汽布管</h4>
+            <p class="col-p">浇筑构件四周搭设杉木排架，外覆双层苇席夹油毡，四角及檐口压条钉实以阻寒风贯入。棚顶设可启闭木天窗两处，便于浇筑卸料及排散多余水雾，棚内净高须高出构件顶面一点二公尺以上。</p>
+            <p class="col-p">棚底沿构件两侧布设口径五十公厘之穿孔铁管，接驳立式小锅炉通入表压零点二五大气压湿蒸汽，每隔一点五公尺钻直径四公厘斜向喷孔，使棚内空气稳持十五至二十五摄氏度，相对湿度维持百分之八十五以上，防止混凝土表层干裂。</p>
+          </div>
+
+          <div class="col-unit">
+            <h4 class="col-h4">三、养护历时与缓冷拆模</h4>
+            <p class="col-p">蒸汽养护须连续昼夜不息，历时不得少于七十二小时；严寒低于零下二十度时延至九十六小时。每浇筑三十立方公尺须同步留置十五公分立方体试块二组，与本体同置暖棚内养护。</p>
+            <p class="col-p">试块经工部压力机试压达设计标号之百分之五十以上（且不低于每平方公分七十公斤）方准停汽。停汽后严禁遽拆油毡，须封闭棚门自然缓冷，每小时降温不逾五摄氏度，俟构件表温降至五度以下再行卸棚拆模，以杜温度应力裂缝。</p>
+          </div>
+        </div>
+
+        <div class="css-fig-box" style="margin-bottom:0;">
+          <div class="css-fig-hd">
+            <span>附表：严寒混凝土冬施配比与蒸汽养护温控限值速查（启新波特兰水泥 1:2:4 基准）</span>
+            <span>直沽—盛京铁路工务段核定</span>
+          </div>
+          <table class="eng-table" style="margin-bottom:0;">
+            <thead>
+              <tr>
+                <th>室外日均气温</th>
+                <th>拌合水温</th>
+                <th>砂石预热温</th>
+                <th>入模温度</th>
+                <th>棚内恒温区间</th>
+                <th>连续通汽历时</th>
+                <th>允许停汽强度</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>-5&deg;C 至 -12&deg;C</td><td>55–60&deg;C</td><td>15–20&deg;C</td><td>&ge;15&deg;C</td><td>15–20&deg;C</td><td>72 小时</td><td>&ge;70 kg/cm&sup2;</td>
+              </tr>
+              <tr>
+                <td>-12&deg;C 至 -20&deg;C</td><td>60–65&deg;C</td><td>20–25&deg;C</td><td>&ge;18&deg;C</td><td>18–23&deg;C</td><td>84 小时</td><td>&ge;75 kg/cm&sup2;</td>
+              </tr>
+              <tr>
+                <td>-20&deg;C 以下</td><td>65–70&deg;C</td><td>25–30&deg;C</td><td>&ge;20&deg;C</td><td>20–25&deg;C</td><td>96 小时</td><td>&ge;80 kg/cm&sup2;</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-foot-bar">
+      <span>第 2 页</span>
+      <span>（次页附普鲁士蓝晒折页插页：黄河新铁桥 64m 华伦钢桁立面图）</span>
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: LANDSCAPE PRUSSIAN BLUEPRINT FOLDOUT (297x210mm) ==================== -->
+<section class="sheet-blueprint" id="page-4">
+  <div class="bp-outer">
+    <div class="bp-inner">
+      <div class="bp-header">
+        <h2 class="bp-title">普鲁士蓝晒折页第一号：黄河新铁桥（洛口—管城段）64 米华伦式钢桁架立面总图与沉箱标高</h2>
+        <span class="bp-ref">PLATE I &middot; BLUEPRINT FOLDOUT &middot; SCALE 1:200 &middot; CHENGXIAN YEAR 3 (1914)</span>
+      </div>
+
+      <div class="bp-canvas-area">
+        <div class="bp-plate-box">
+          <div class="bp-plate-label">
+            <span>【主跨下承式双线华伦钢桁架立面构造 &middot; 计算跨度 L = 64.000m = 8 节间 &times; 8.000m &middot; 桁高 H = 9.200m】</span>
+            <span>预拱度 +38mm &middot; 铆钉孔径 23/26mm &middot; 汉阳平炉软钢</span>
+          </div>
+
+          <div class="truss-dim-top">
+            <span>支座中心 A（固定铰）</span>
+            <span>&larr;&mdash;&mdash;&mdash; 全跨 64,000 mm（八等分主节间，每节间 8,000 mm）&mdash;&mdash;&mdash;&rarr;</span>
+            <span>支座中心 B（滚轴伸缩）</span>
+          </div>
+
+          <div class="truss-grid">
+            <div class="truss-bay">
+              <div>U0&ndash;U1</div>
+              <div class="truss-bay-mid">端斜杆压<br>2[300+盖板</div>
+              <div>L0&ndash;L1 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U1&ndash;U2</div>
+              <div class="truss-bay-mid">斜腹杆拉<br>双角钢缀条</div>
+              <div>L1&ndash;L2 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U2&ndash;U3</div>
+              <div class="truss-bay-mid">斜腹杆压<br>节点板 18mm</div>
+              <div>L2&ndash;L3 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U3&ndash;U4</div>
+              <div class="truss-bay-mid">跨中拉腹杆<br>预拱 +38mm</div>
+              <div>L3&ndash;L4 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U4&ndash;U5</div>
+              <div class="truss-bay-mid">跨中压腹杆<br>挠度限 1/800</div>
+              <div>L4&ndash;L5 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U5&ndash;U6</div>
+              <div class="truss-bay-mid">斜腹杆拉<br>节点板 18mm</div>
+              <div>L5&ndash;L6 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U6&ndash;U7</div>
+              <div class="truss-bay-mid">斜腹杆压<br>双角钢缀条</div>
+              <div>L6&ndash;L7 (8m)</div>
+            </div>
+            <div class="truss-bay">
+              <div>U7&ndash;U8</div>
+              <div class="truss-bay-mid">端斜杆压<br>风动热铆 6atm</div>
+              <div>L7&ndash;L8 (8m)</div>
+            </div>
+          </div>
+
+          <div class="truss-piers">
+            <div class="pier-block">
+              <div>三号主墩花岗石镶面</div>
+              <div>迎水锐角铸铁破冰棱</div>
+              <div>钢沉箱 16.4m &times; 9.2m</div>
+              <div>刃脚入低水位下 -21.0m</div>
+            </div>
+            <div class="water-datum">
+              <div>洪峰设计水位 +8.40m &nbsp;&nbsp;|&nbsp;&nbsp; 枯水基准水位 &plusmn;0.00m &nbsp;&nbsp;|&nbsp;&nbsp; 伏汛冲刷河床面 -10.80m</div>
+              <div style="margin-top:1.4mm;">主墩四周抛石铅丝笼防冲护坦：半径 10.0m &middot; 护坦厚 2.0m &middot; 8 号镀锌铁丝编笼压脚</div>
+            </div>
+            <div class="pier-block">
+              <div>四号主墩花岗石镶面</div>
+              <div>迎水锐角铸铁破冰棱</div>
+              <div>钢沉箱 16.4m &times; 9.2m</div>
+              <div>刃脚入低水位下 -21.0m</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bp-bottom-row">
+          <div class="bp-plate-box" style="padding:2.6mm 3.4mm;">
+            <div class="bp-plate-label" style="margin-bottom:1.6mm;">
+              <span>主要构件材料与热铆工艺参数表（主跨 64m 双线重载华伦钢桁单孔基准）</span>
+              <span>单位：公吨 / 公厘</span>
+            </div>
+            <table class="bp-spec-table">
+              <tbody>
+                <tr>
+                  <th>平炉软钢总重</th><td>396.5 公吨（含上下弦杆、腹杆、纵横梁及上下平联）</td>
+                  <th>钢材抗拉强度</th><td>38–45 kg/mm&sup2;（延伸率 &ge;22%）</td>
+                </tr>
+                <tr>
+                  <th>工地热铆钉数</th><td>28,400 枚（&Phi;22mm 与 &Phi;25mm 碳钢铆钉）</td>
+                  <th>热铆温度风压</th><td>樱桃红 900–950&deg;C &middot; 西门子风枪 6.0 atm</td>
+                </tr>
+                <tr>
+                  <th>气压沉箱封底</th><td>1:2:4 启新波特兰水泥混凝土 1,240 立方公尺</td>
+                  <th>沉箱工作气压</th><td>1.0–2.4 atm（气闸筒分级减压出入）</td>
+                </tr>
+                <tr>
+                  <th>设计活载标准</th><td>定并准轨 1435mm 双机牵引（轴重 18 公吨）</td>
+                  <th>试车实测挠度</th><td>64.2 mm（挠跨比 1/997，残余 &lt;0.8mm）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="bp-title-block">
+            <div class="bp-tb-row"><span class="bp-tb-main">帝国工部桥政工程司制图</span><span>图号：YRB-1914-01</span></div>
+            <div class="bp-tb-row"><span>图名：黄河新铁桥 64m 华伦桁立面</span><span>比例：1 : 200</span></div>
+            <div class="bp-tb-row"><span>主测：梁廷桢 &middot; 校算：高维岳</span><span>核定：陈敬修</span></div>
+            <div class="bp-tb-row"><span>承宪三年二月申江晒图房印制</span><span>公制（mm / m）</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: PAPER II + TABLE II (3-COL + 36mm RIGHT MARGIN) ==================== -->
+<section class="sheet" id="page-5">
+  <div class="page-wrap">
+    <div class="running-bar">
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期（承宪三年二月二十日）</span>
+      <span>黄河新铁桥沉箱基础与 64 米华伦钢桁架图说</span>
+      <span class="folio-box">3</span>
+    </div>
+
+    <div class="eng-layout-right">
+      <div class="eng-main">
+        <div class="art-head">
+          <div class="art-kicker">桥工图说 &middot; BRIDGE ENGINEERING MONOGRAPH II</div>
+          <h2 class="art-title">黄河新铁桥（洛口—管城段）沉箱基础防冲与 64 米华伦式钢桁架铆接图说</h2>
+          <div class="art-en">Caisson Scour Protection and 64-Meter Warren Steel Truss Riveting Details for the New Yellow River Bridge</div>
+          <div class="art-byline">梁廷桢 &middot; 高维岳（帝国工部桥政工程司）</div>
+        </div>
+
+        <div class="art-abstract">
+          提要：针对黄河下游粉砂河床伏汛剧冲与冬春凌汛推冰之险，详记洛口—管城段双线准轨新铁桥之气压钢沉箱深埋基础（入低水位下二十一公尺）、抛石铅丝笼防冲护坦及主跨六十四公尺华伦式钢桁架风动热铆施工与双机载重挠度实测。
+        </div>
+
+        <div class="three-col">
+          <div class="col-unit">
+            <h4 class="col-h4">一、气压沉箱深基防冲</h4>
+            <p class="col-p">黄河洛口至管城段河槽深厚，粉砂细泥互层，伏汛大水一日刷深辄逾十公尺。本桥主河槽六座桥墩悉弃木桩浅基，改采铆接钢壳气压沉箱：平面长十六点四公尺、宽九点二公尺，刃脚以二十公厘钢板铆固角钢加固。</p>
+            <p class="col-p">下沉期间以空气压缩机维持工作室气压一至二点四大气压，工人经双室气闸筒出入排泥，直至刃脚贯入低水位以下二十一公尺之密实砂砾层，方以一比二比四启新水泥混凝土封底灌实。每墩迎水面筑锐角破冰棱体，并镶铸铁护角抵御春凌撞击。</p>
+          </div>
+
+          <div class="col-unit">
+            <h4 class="col-h4">二、护坦石笼与钢桁选型</h4>
+            <p class="col-p">为遏止墩周涡流掏刷，每座主墩四周铺筑半径十公尺、厚二公尺之块石防冲护坦，表层以八号镀锌铁丝编笼压脚。驻桥工务段于每季汛退后以铅锤校测冲坑，缺损即刻补抛。</p>
+            <p class="col-p">上部桥跨采主孔八跨六十四公尺下承式华伦钢桁架，配南北引桥三十二公尺副跨。华伦桁架腹杆呈等腰三角交互受拉受压，省却冗杂竖杆，受力传径明晰，钢料较同跨普拉特桁节约约百分之七，且利于工地分节拼装与风动热铆作业。</p>
+          </div>
+
+          <div class="col-unit">
+            <h4 class="col-h4">三、风动热铆与敲音验检</h4>
+            <p class="col-p">全桥主桁弦杆采双槽钢加盖板箱形截面，节点板厚十六至二十公厘，钢材悉由汉阳及直沽平炉钢厂供货，抗拉强度稳居每平方公厘三十八至四十五公斤。</p>
+            <p class="col-p">工地拼装严禁手工冷打。直径二十二及二十五公厘碳钢铆钉均于焦炭风炉烧至樱桃红色（九百至九百五十度），以西门子风动铆钉枪在六大气压下连续锤打，使钉杆满填钉孔、钉头紧贴钢面。监工逐枚持半磅检验锤敲音听辨，凡哑声松动者当场凿除重铆。</p>
+          </div>
+        </div>
+
+        <div class="eng-tbl-cap">表二：黄河铁桥 32m/64m 华伦钢桁梁活载挠度检算表（定并准轨 18 公吨轴重双机试车）</div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th class="lcell">桥跨类别与计算跨度</th>
+              <th>桁高<br>(m)</th>
+              <th>单孔重<br>(公吨)</th>
+              <th>恒载上弦压<br>(kg/mm&sup2;)</th>
+              <th>活载下弦拉<br>(kg/mm&sup2;)</th>
+              <th>许用应力<br>(kg/mm&sup2;)</th>
+              <th>计算挠度<br>(mm)</th>
+              <th>实测挠度<br>(mm)</th>
+              <th>挠跨比评定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="lcell">副跨 32m 上承华伦桁</td>
+              <td>4.60</td><td>74.5</td><td>4.18</td><td>6.85</td><td>11.50</td><td>26.4</td><td>24.8</td><td>1/1290 合格</td>
+            </tr>
+            <tr>
+              <td class="lcell">副跨 32m 下承华伦桁</td>
+              <td>5.20</td><td>82.0</td><td>4.02</td><td>6.42</td><td>11.50</td><td>24.1</td><td>22.9</td><td>1/1397 合格</td>
+            </tr>
+            <tr>
+              <td class="lcell">主跨 64m 简支华伦（单线）</td>
+              <td>8.80</td><td>238.0</td><td>5.64</td><td>8.15</td><td>11.50</td><td>61.8</td><td>58.6</td><td>1/1092 合格</td>
+            </tr>
+            <tr class="hi-row">
+              <td class="lcell">主跨 64m 重载华伦（双线）</td>
+              <td>9.20</td><td>396.5</td><td>6.12</td><td>8.74</td><td>11.50</td><td>68.5</td><td>64.2</td><td>1/997 合格</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="eng-tbl-note">注：允许挠跨比限值为 1/800（主跨 64m 限 80.0mm）。承宪三年正月廿二日双机重载静停及每小时四十公里中速通车实测，各跨弹回迅速，卸载后永久残余挠度均小于 0.8mm，上下平联及主节点板零滑移，业经工部验放通车。</p>
+
+        <div class="three-col" style="margin-bottom:0;">
+          <div class="col-unit">
+            <p class="col-p">沉箱水下作业医务细则：凡气压逾一点五大气压时，每班井下作业限四小时，出舱减压按每零点一大气压缓降二分钟计，并备热姜汤与卧榻，全工期未生重症潜函病。</p>
+          </div>
+          <div class="col-unit">
+            <p class="col-p">钢桥防锈漆工：钢构件出厂刷红丹防锈底漆一道，合龙验铆后净刷铁锈，再涂石墨铅油面漆两道，此后每三年复漆一次，岁修经费由直浦与陇豫两路局均摊。</p>
+          </div>
+          <div class="col-unit">
+            <p class="col-p">本桥落成后，南北干线重型煤铁专列无须再赖轮渡换驳，洛口至管城区间过河耗时由四小时缩至十二分钟，为华北与关东重工联运立下枢轴。</p>
+          </div>
+        </div>
+      </div>
+
+      <aside class="eng-margin">
+        <div class="margin-card">
+          <div class="margin-tag">图注六 &middot; 沉箱气闸</div>
+          <p class="margin-text">沉箱井筒分物料井与人员井，气闸设双联压力表与安全泄气阀，压缩空气须经水冷滤油器净除机油雾气后方准输入工作室。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">图注七 &middot; 预拱放样</div>
+          <p class="margin-text">主跨 64m 华伦桁制造时按抛物线预留 38mm 向上预拱度，用以抵消恒载及半活载下沉，确保满载通车时桥面轨道平直无凹陷。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">图注八 &middot; 铆孔公差</div>
+          <p class="margin-text">节点板铆孔悉采钻床精钻，严禁冲床冷冲致孔壁微裂；孔径较冷铆钉大 1mm，拼装对孔偏差逾 0.5mm 者须以绞刀修圆，禁强打铁冲扩孔。</p>
+        </div>
+        <div class="margin-card">
+          <div class="margin-tag">附识 &middot; 蓝图对照</div>
+          <p class="margin-text">主跨立面杆件编号 U0–U8、L0–L8 及沉箱刃脚标高，请对照前页（第 4 页）普鲁士蓝晒折页第一号详阅。</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="page-foot-bar">
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期</span>
+      <span>梁廷桢、高维岳（帝国工部桥政工程司）</span>
+      <span>第 3 页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: BRIEFS, ADS & COLOPHON ==================== -->
+<section class="sheet" id="page-6">
+  <div class="page-wrap">
+    <div class="running-bar">
+      <span class="folio-box">4</span>
+      <span>工部简讯 &middot; 特约工程建材机械广告 &middot; 版权栏</span>
+      <span>帝国工部建筑杂志 &middot; 第2卷 第2期</span>
+    </div>
+
+    <div class="brief-panel">
+      <h3 class="brief-hd">工部营造简讯 &middot; ENGINEERING BULLETINS</h3>
+      <p class="brief-item">一、帝国工部桥政司会同铁道调度局完成《定并准轨（1435mm）桥梁活载分级草案》三审，拟定干线新桥一律采甲级十八公吨轴重与每延米五点二公吨均布活载为母版，本年夏季函颁各省路局遵照施作。</p>
+      <p class="brief-item">二、盛京工部材料试验所本冬抽检关东五窑机制青红砖，经二十五次零下二十五度冻融循环测试，凡吸水率低于百分之十二、抗压标号逾一百号者准予加盖「工部寒带准用」印记，专供市政蒸汽管沟及桥台砌筑。</p>
+    </div>
+
+    <div class="ads-stack">
+      <div class="ad-outer">
+        <div class="ad-in">
+          <div class="ad-tag">特约营造材料广告 &middot; PORTLAND CEMENT</div>
+          <h4 class="ad-title">乔屯启新洋灰联营公司 &mdash; 上等波特兰水泥</h4>
+          <p class="ad-p">本公司采用旋窑湿法精炼上等波特兰水泥，质地细腻、安定性优，初凝不早于四十五分，终凝不逾十小时，二十八日标准砂浆抗拉强度稳达每平方公分二十八公斤。历供黄河新铁桥沉箱封底、盛京新市街供暖地沟及直沽海河码头工程，中外技师交口称誉。每木桶净重一百七十公斤（三百七十五磅），直沽、盛京、申江各栈现货充足，整百桶以上另议铁道运脚。</p>
+          <div class="ad-bar">
+            <span>现货定价：官圆三圆六角 / 桶（170kg 装）</span>
+            <span>总厂：乔屯 &middot; 经销：直沽 / 盛京 / 申江</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-outer">
+        <div class="ad-in">
+          <div class="ad-tag">寒带采暖铸件广告 &middot; CAST-IRON RADIATORS</div>
+          <h4 class="ad-title">盛京铸管厂 &mdash; 四柱翼片式铸铁暖气片与高压管件</h4>
+          <p class="ad-p">本厂专铸关东严寒地区集中低压蒸汽供暖用四柱铸铁散热器，单片散热面积零点二四平方公尺，逐片经七大气压冷水耐压检验，耐冻防裂、散温均匀。并承造 DN100 至 DN250 法兰铸铁伸缩节、钟形浮桶疏水器、锅炉炉排及市政给排水铸管，凡官署、学校、医院及铁道站房整批订造，均派技师上门核定片数与管径。</p>
+          <div class="ad-bar">
+            <span>标准高 800mm 四柱片：官圆二圆四角 / 片</span>
+            <span>厂址：盛京西郊铁道厂区第三号道岔北</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-outer">
+        <div class="ad-in">
+          <div class="ad-tag">桥工机械广告 &middot; PNEUMATIC RIVETING HAMMERS</div>
+          <h4 class="ad-title">西门子工程行 &mdash; 压缩空气风动铆钉枪与移动空压机</h4>
+          <p class="ad-p">本行新到德制重型风动铆钉枪、风动钻孔机及手推移动式蒸汽空气压缩机。单枪工作风压六大气压，每分钟锤击一千二百次，专适大跨华伦式钢桁架、气压钢沉箱及高压锅炉热铆工程，工效较人工锤铆倍增三倍而钉头紧实匀称，敲音检定合格率逾九成九。备有各号铆模、耐压橡胶软管及易损阀件常年供应，函索图录即寄。</p>
+          <div class="ad-bar">
+            <span>风动铆钉枪全套：官圆九十五圆起</span>
+            <span>行址：申江大马路 &middot; 直沽紫竹林分号</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="colophon-box">
+      <div class="colophon-txt">
+        <p>编辑者：申江帝国工部建筑学会编译处 &nbsp;&nbsp;|&nbsp;&nbsp; 总纂：陈敬修 &nbsp;&nbsp;|&nbsp;&nbsp; 制图：工部营造司晒图房</p>
+        <p>总发行所：申江四马路工部建筑书局 &nbsp;&nbsp;|&nbsp;&nbsp; 分销处：夏口江岸、直沽海河、盛京新市街各工部书馆</p>
+        <p>印刷所：申江协和铅印石印局（本刊正文 A4 铅印，折页蓝图采铁氰化钾普鲁士蓝晒工艺印制）</p>
+        <p>出版日期：承宪三年二月二十日（1914-02-20） &nbsp;&nbsp;|&nbsp;&nbsp; 零售每册官圆五角，全年十二册官圆五圆五角</p>
+      </div>
+      <div class="seal-box">
+        <div class="seal-in">
+          <span>工部</span>
+          <span>建志</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

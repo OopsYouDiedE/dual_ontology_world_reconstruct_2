@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲁班经纬与堪舆秘录（初创石印旧卷 · 第一卷 第二册）— 公元1898年3月15日 · 戊戌年二月廿三</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 220mm 296mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #c7bba4;
+  color: #1E1A16;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #8a7c66; }
+}
+
+/* 220mm x 296mm 石印旧卷朱墨套印大开本 */
+.sheet {
+  width: 220mm;
+  height: 296mm;
+  margin: 0 auto;
+  padding: 5.2mm 5.6mm 5.2mm;
+  background: #EFE7D6;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* 四周双边朱砂红木刻框 */
+.folio-frame {
+  width: 100%;
+  height: 285.6mm;
+  border: 2.1pt solid #9E3B2E;
+  padding: 1.9pt;
+  position: relative;
+}
+.folio-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.8pt solid #9E3B2E;
+  padding: 2.8mm 3.5mm 2.6mm;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 朱墨色彩与古籍印章构件 */
+.red { color: #9E3B2E; }
+.ink { color: #1E1A16; }
+.muted { color: #54483c; }
+
+.seal-sq {
+  display: inline-block;
+  width: 15.8mm;
+  border: 1.5pt solid #9E3B2E;
+  padding: 1.2pt;
+  text-align: center;
+  vertical-align: middle;
+}
+.seal-sq-in {
+  border: 0.6pt solid #9E3B2E;
+  padding: 1.3mm 0.9mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: #9E3B2E;
+}
+.seal-sq-in.solid {
+  background: #9E3B2E;
+  color: #EFE7D6;
+}
+
+/* 单黑鱼尾朱墨界栏 */
+.yuwei-rule {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.3mm 0 1.6mm;
+}
+.yuwei-rule td { vertical-align: middle; padding: 0; }
+.yuwei-line { border-top: 1.6pt double #9E3B2E; width: 39%; }
+.yuwei-center {
+  width: 22%;
+  text-align: center;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  color: #9E3B2E;
+  letter-spacing: 0.16em;
+  border-left: 1.4pt solid #1E1A16;
+  border-right: 1.4pt solid #1E1A16;
+  background: #E8DEC8;
+  padding: 0.6pt 2pt;
+}
+
+.double-ink { border: 0; border-top: 1.6pt double #1E1A16; margin: 1.5mm 0; }
+.double-red { border: 0; border-top: 1.6pt double #9E3B2E; margin: 1.4mm 0; }
+.thin-rule { border: 0; border-top: 0.6pt solid #6c5e4e; margin: 1.2mm 0; }
+.dotted-rule { border: 0; border-top: 0.65pt dotted #5e5042; margin: 1.2mm 0; }
+
+/* 报头与版口眉批 */
+.masthead-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.6mm; }
+.masthead-tbl td { vertical-align: middle; }
+.mast-title {
+  font-family: "Local-MaShanZheng", "Local-YujiSyuku", "Local-CactusClassicalSerif", serif;
+  font-size: 27pt;
+  line-height: 1.04;
+  letter-spacing: 0.12em;
+  color: #1E1A16;
+  text-align: center;
+  margin: 0;
+}
+.mast-sub {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.1pt;
+  letter-spacing: 0.2em;
+  color: #9E3B2E;
+  text-align: center;
+  margin-top: 0.7mm;
+}
+.meta-strip {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.2pt solid #1E1A16;
+  border-bottom: 1.6pt double #9E3B2E;
+  margin-bottom: 1.7mm;
+  background: #EAE0CA;
+}
+.meta-strip td {
+  padding: 1.05mm 1.8mm;
+  font-size: 7.35pt;
+  font-family: "Local-NotoSerifSC", serif;
+  color: #1E1A16;
+}
+
+/* 内页版口眉批栏 */
+.folio-head {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #9E3B2E;
+  margin-bottom: 1.8mm;
+}
+.folio-head td {
+  padding: 0 0 1.1mm;
+  font-size: 7.7pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+}
+
+/* 眉批标签（纯衬线体） */
+.meipi {
+  display: inline-block;
+  border-left: 2.2pt solid #9E3B2E;
+  padding-left: 3.5pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #9E3B2E;
+  margin-bottom: 0.9mm;
+}
+
+/* 标题与正文排版 */
+h1.article-h1 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 13.8pt;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.05em;
+  color: #1E1A16;
+  margin: 0 0 1.0mm;
+}
+h2.article-h2 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 10.8pt;
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: 0.06em;
+  color: #9E3B2E;
+  border-bottom: 0.8pt solid #9E3B2E;
+  padding-bottom: 0.7mm;
+  margin: 0 0 1.2mm;
+}
+h3.article-h3 {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.1pt;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0.05em;
+  color: #1E1A16;
+  margin: 1.2mm 0 0.7mm;
+}
+.sub-deck {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.3pt;
+  color: #9E3B2E;
+  margin: 0 0 1.0mm;
+  letter-spacing: 0.06em;
+}
+.deck {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  line-height: 1.38;
+  color: #463a2e;
+  margin: 0 0 1.4mm;
+  padding: 1.1mm 1.8mm;
+  background: #E8DEC8;
+  border-left: 2pt solid #9E3B2E;
+}
+p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 8.15pt;
+  line-height: 1.44;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 0.95mm;
+  color: #1E1A16;
+}
+p.no-indent { text-indent: 0; }
+p.tight { font-size: 7.75pt; line-height: 1.38; margin-bottom: 0.8mm; }
+
+/* 古籍双行小注块 */
+.shuanghang-note {
+  border-left: 1.2pt solid #9E3B2E;
+  border-right: 0.6pt solid #8a7862;
+  background: #ECE3CE;
+  padding: 1.1mm 1.8mm;
+  margin: 0.9mm 0 1.2mm;
+}
+.shuanghang-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.shuanghang-grid td {
+  width: 50%;
+  vertical-align: top;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.05pt;
+  line-height: 1.32;
+  color: #3a3026;
+  padding: 0 1.4mm;
+  border-right: 0.5pt dotted #8a7862;
+  text-align: justify;
+}
+.shuanghang-grid td:first-child { padding-left: 0; }
+.shuanghang-grid td:last-child { padding-right: 0; border-right: none; }
+
+/* 栏格布局 */
+.grid-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid-tbl > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.2mm;
+  border-right: 0.65pt solid #8a7862;
+}
+.grid-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.grid-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+/* 石印图版框 */
+.plate-box {
+  border: 1.3pt solid #1E1A16;
+  padding: 1.3pt;
+  background: #E6DBC2;
+  margin: 0 0 1.4mm;
+}
+.plate-box-red {
+  border: 1.3pt solid #9E3B2E;
+  padding: 1.3pt;
+  background: #E6DBC2;
+  margin: 0 0 1.4mm;
+}
+.plate-box img, .plate-box-red img {
+  width: 100%;
+  display: block;
+  border: 0.5pt solid #4a3f32;
+}
+.plate-cap {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.2pt;
+  line-height: 1.34;
+  color: #2c241c;
+  padding: 1.2mm 1.8mm 0.7mm;
+  text-align: justify;
+  border-top: 0.6pt solid #8a7862;
+}
+
+/* 鲁班真尺纯表格刻度标尺 */
+.ruler-strip {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 1.0mm 0 1.3mm;
+  border: 1.2pt solid #1E1A16;
+}
+.ruler-strip td {
+  text-align: center;
+  padding: 1.1mm 0.5mm;
+  border: 0.6pt solid #4a3f32;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  line-height: 1.22;
+}
+.ruler-ji { background: #9E3B2E; color: #EFE7D6; font-weight: 700; }
+.ruler-xiong { background: #1E1A16; color: #EFE7D6; font-weight: 700; }
+.ruler-sub { background: #F3ECDC; color: #1E1A16; font-size: 6.6pt; }
+
+/* 木刻框注与朱墨表 */
+.callout-box {
+  border: 1.2pt solid #9E3B2E;
+  padding: 1.2pt;
+  background: #EAE0CA;
+  margin: 1.1mm 0 1.4mm;
+}
+.callout-in {
+  border: 0.55pt dashed #9E3B2E;
+  padding: 1.5mm 1.9mm;
+}
+.callout-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.8pt;
+  font-weight: 700;
+  color: #9E3B2E;
+  letter-spacing: 0.12em;
+  border-bottom: 0.75pt solid #9E3B2E;
+  padding-bottom: 0.7mm;
+  margin-bottom: 1.0mm;
+  text-align: center;
+}
+
+.ink-box {
+  border: 1.1pt solid #1E1A16;
+  padding: 1.2pt;
+  background: #EAE0CA;
+  margin: 0 0 1.4mm;
+}
+.ink-box-in {
+  border: 0.5pt solid #5c4e3e;
+  padding: 1.4mm 1.8mm;
+}
+
+/* 纯边框木刻榫卯示意格 */
+.diagram-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0.8mm 0 1.1mm;
+  background: #F4EDDD;
+  border: 1pt solid #1E1A16;
+}
+.diagram-tbl td {
+  border: 0.5pt solid #6c5e4e;
+  padding: 1.2mm 1.4mm;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.05pt;
+  line-height: 1.32;
+  vertical-align: top;
+}
+.diag-bar-wrap {
+  border: 0.8pt solid #1E1A16;
+  background: #EFE7D6;
+  padding: 1mm;
+  margin: 0.8mm 0;
+}
+.diag-bar-row {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.diag-bar-row td {
+  border: 0.7pt solid #1E1A16;
+  padding: 0.7mm;
+  text-align: center;
+  font-size: 6.7pt;
+  font-family: "Local-NotoSerifSC", serif;
+}
+.diag-wood { background: #DFD1B4; color: #1E1A16; }
+.diag-tenon { background: #9E3B2E; color: #EFE7D6; }
+.diag-wedge { background: #1E1A16; color: #EFE7D6; }
+
+table.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8mm 0 1.3mm;
+  font-size: 7.35pt;
+  line-height: 1.33;
+}
+table.data-tbl th {
+  background: #9E3B2E;
+  color: #EFE7D6;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1.05mm 1.2mm;
+  border: 0.65pt solid #6e261d;
+  text-align: left;
+}
+table.data-tbl.ink-head th {
+  background: #1E1A16;
+  color: #EFE7D6;
+  border-color: #1E1A16;
+}
+table.data-tbl td {
+  padding: 0.85mm 1.15mm;
+  border: 0.55pt solid #7d6d59;
+  vertical-align: top;
+  background: #F3ECDC;
+}
+table.data-tbl tr:nth-child(even) td {
+  background: #EBE2CE;
+}
+.auspicious {
+  color: #9E3B2E;
+  font-weight: 700;
+  font-family: "Local-NotoSerifSC", serif;
+}
+.inauspicious {
+  color: #1E1A16;
+  font-weight: 700;
+  font-family: "Local-NotoSerifSC", serif;
+}
+
+/* 时代广告四栏 */
+.ad-grid { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1.2mm; }
+.ad-grid td { width: 25%; vertical-align: top; padding: 0 1.0mm; }
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-card { border: 1.3pt solid #1E1A16; padding: 1.1pt; background: #EAE0CA; }
+.ad-card.red-ad { border-color: #9E3B2E; }
+.ad-in { border: 0.6pt solid #1E1A16; padding: 1.3mm 1.5mm; }
+.ad-card.red-ad .ad-in { border-color: #9E3B2E; }
+.ad-head {
+  background: #1E1A16;
+  color: #EFE7D6;
+  text-align: center;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.9pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.9mm 1.0mm;
+  margin: -1.3mm -1.5mm 1.0mm;
+}
+.ad-card.red-ad .ad-head { background: #9E3B2E; }
+.ad-body {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.05pt;
+  line-height: 1.35;
+  color: #1E1A16;
+  text-align: justify;
+}
+.ad-price {
+  margin-top: 0.9mm;
+  padding-top: 0.7mm;
+  border-top: 0.5pt dotted #5c4e3e;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.0pt;
+  color: #9E3B2E;
+  font-weight: 700;
+}
+
+.colophon {
+  margin-top: 1.5mm;
+  padding-top: 1.0mm;
+  border-top: 1.4pt double #9E3B2E;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.0pt;
+  color: #463a2e;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一叶：卷首校勘与鲁班真尺百廿四吉门口 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="masthead-tbl">
+        <tr>
+          <td style="width:20mm; text-align:left;">
+            <div class="seal-sq"><div class="seal-sq-in solid">石印<br>旧卷</div></div>
+          </td>
+          <td>
+            <div class="mast-title">魯班經緯與堪輿秘錄</div>
+            <div class="mast-sub">营造法式校勘 · 尺规实测图说 · 大木榫卯荷载 · 岁首工料旧规</div>
+          </td>
+          <td style="width:20mm; text-align:right;">
+            <div class="seal-sq"><div class="seal-sq-in">戊戌<br>初创</div></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-strip">
+        <tr>
+          <td style="text-align:left;">公元 1898 年 3 月 15 日（星期二 · 戊戌年二月廿三）｜申江（华亭）石印总馆刊印</td>
+          <td style="text-align:right;" class="red">初创石印旧卷 · 第一卷 第二册（四十四叶）</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.5pt dotted #8a7862;">分售处：并州、番禺、联邦虚都各大书肆｜朱墨套印连史纸本</td>
+          <td style="text-align:right; border-top:0.5pt dotted #8a7862;">定价：每册官圆六角（戊戌旧制纹银四钱三分折合官圆六角）</td>
+        </tr>
+      </table>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:60%;">
+            <div class="meipi">卷首校勘 · 营造尺法源流</div>
+            <h1 class="article-h1">鲁班真尺八寸吉凶考订暨清《工部工程做法则例》百廿四吉门口实测校勘记</h1>
+            <div class="sub-deck">兼录并州晋中大院穿斗抬梁大木作燕尾榫与透榫荷载尺寸实测图说</div>
+            <div class="deck">今世匠师多凭口传误裁门尺，本社遍核清工部则例百廿四吉门口，并赴并州实测旧宅大木榫卯，朱墨校刊尺法详表，以复营造古制。</div>
+
+            <p>自明清以来，南北水木匠师营建厅堂门户，悉以两套尺法相辅而行：一曰官颁营造曲尺，乃核定柱高、梁跨、进深与砖石模数之准绳；二曰鲁班门光真尺，乃衡定门框净空、门扇高阔比例与出入疏朗之度规。清工部所颁《工程做法则例》定营造一尺合公制三十二厘米，而民间木厂手制门光尺，全长照曲尺一尺四寸四分截取，约合四十六点零八厘米；惟华亭香山帮、并州晋帮与番禺广帮传世旧尺略有盈缩，本社于戊戌孟春实测各地老匠所藏黄杨、紫檀旧尺一十七柄，全长多落于四十二点九至四十六点一厘米之间。</p>
+            <p>全尺均分八大格，依序刻题财、病、离、义、官、劫、害、本八字，每大字下再析四小格，凡三十二小字。遇财、义、官、本四吉格则以朱砂套印，遇病、离、劫、害四凶格则以松烟墨印。匠师丈量门框时，恪守量内不量外之铁律，专计门洞净宽与净高，不计抱框与门枕木料厚度；倘大门高阔逾越全尺，则首尾循环续量。</p>
+
+            <div class="shuanghang-note">
+              <table class="shuanghang-grid">
+                <tr>
+                  <td>【双行小注一】压白尺法亦称曲尺九星法，将营造曲尺之尺数与寸数分入一白至九紫，专取一白、六白、八白三白及九紫。若尺数落四绿、五黄，则以寸数取白压制，行内称为以寸压尺。</td>
+                  <td>【双行小注二】考诸力学与人身尺度，凡既合门光吉格又中三白之门口，其净宽净高比悉落于一比一点七五至一比二点三五之间，门扇轴重匀称、过梁跨中挠度可控、室内采光拔风皆宜。</td>
+                </tr>
+              </table>
+            </div>
+          </td>
+          <td style="width:40%;">
+            <div class="plate-box-red">
+              <img src="assets/plate_np38_carpenter.jpg" alt="戊戌年前后木作匠师解木放样实景" style="max-height:44mm; object-fit:cover;">
+              <div class="plate-cap">【石印图版一】南北木厂解木画样实景。大木开锯前须由掌墨师以曲尺与门光真尺覆核梁枋净料，严控木材阴干含水率不过一成半。</div>
+            </div>
+
+            <div class="callout-box">
+              <div class="callout-in">
+                <div class="callout-title">鲁班真尺八寸刻度朱墨对照带</div>
+                <table class="ruler-strip">
+                  <tr>
+                    <td class="ruler-ji">财<br>吉</td>
+                    <td class="ruler-xiong">病<br>凶</td>
+                    <td class="ruler-xiong">离<br>凶</td>
+                    <td class="ruler-ji">义<br>吉</td>
+                    <td class="ruler-ji">官<br>吉</td>
+                    <td class="ruler-xiong">劫<br>凶</td>
+                    <td class="ruler-xiong">害<br>凶</td>
+                    <td class="ruler-ji">本<br>吉</td>
+                  </tr>
+                  <tr>
+                    <td class="ruler-sub">0.0<br>1.8寸</td>
+                    <td class="ruler-sub">1.8<br>3.6寸</td>
+                    <td class="ruler-sub">3.6<br>5.4寸</td>
+                    <td class="ruler-sub">5.4<br>7.2寸</td>
+                    <td class="ruler-sub">7.2<br>9.0寸</td>
+                    <td class="ruler-sub">9.0<br>10.8寸</td>
+                    <td class="ruler-sub">10.8<br>12.6寸</td>
+                    <td class="ruler-sub">12.6<br>14.4寸</td>
+                  </tr>
+                </table>
+                <p class="tight" style="margin-bottom:0;">全尺一尺四寸四分，分八大寸，每寸准曲尺一寸八分。朱格四字（财、义、官、本）与墨格四字（病、离、劫、害）相间排布，首尾皆吉，行内呼为财头本尾。</p>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 鲁班真尺八字与百廿四吉门口校勘表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:7%;">编次</th>
+            <th style="width:14%;">门口类别</th>
+            <th style="width:12%;">营造尺净口</th>
+            <th style="width:14%;">折合公制（厘米）</th>
+            <th style="width:13%;">门光落字</th>
+            <th style="width:14%;">压白星数</th>
+            <th style="width:26%;">清工部则例档位与工程实用评注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>07</td><td>内室单扇卧门</td><td>2尺8寸 × 6尺1寸</td><td>89.6 × 195.2</td><td class="auspicious">本（吉）/ 义（吉）</td><td>二黑八白 / 六白一白</td><td>单扇老杉板门自重轻，开关顺滑不坠轴。</td></tr>
+          <tr><td>19</td><td>书房隔扇边门</td><td>2尺6寸 × 6尺6寸</td><td>83.2 × 211.2</td><td class="auspicious">财（吉）/ 官（吉）</td><td>二黑六白 / 六白六白</td><td>双六白全吉，门楣过梁承重余量宽裕。</td></tr>
+          <tr><td>34</td><td>民宅双扇正门</td><td>3尺6寸 × 6尺8寸</td><td>115.2 × 217.6</td><td class="auspicious">义（吉）/ 本（吉）</td><td>三碧六白 / 六白八白</td><td>申江华亭、姑苏吴郡老宅最常用双扇净口。</td></tr>
+          <tr><td>48</td><td>商号临街排门</td><td>4尺6寸 × 7尺1寸</td><td>147.2 × 227.2</td><td class="auspicious">财（吉）/ 义（吉）</td><td>四绿六白 / 七赤一白</td><td>以寸压尺合三白，便挑夫与货箱平进。</td></tr>
+          <tr><td>62</td><td>晋中大院二门</td><td>4尺8寸 × 7尺6寸</td><td>153.6 × 243.2</td><td class="auspicious">义（吉）/ 本（吉）</td><td>四绿八白 / 七赤六白</td><td>并州老榆木厚板双扇，配青石门枕极稳固。</td></tr>
+          <tr><td>79</td><td>票号银库夹门</td><td>3尺1寸 × 6尺1寸</td><td>99.2 × 195.2</td><td class="auspicious">财（吉）/ 义（吉）</td><td>三碧一白 / 六白一白</td><td>门框内嵌熟铁横闩，净空紧实防撬耐用。</td></tr>
+          <tr><td>91</td><td>宗祠中厅仪门</td><td>5尺6寸 × 8尺1寸</td><td>179.2 × 259.2</td><td class="auspicious">官（吉）/ 财（吉）</td><td>五黄六白 / 八白一白</td><td>上承厚重硬山过梁，须加垫老木雀替减跨。</td></tr>
+          <tr><td>103</td><td>公所广亮大门</td><td>6尺1寸 × 8尺8寸</td><td>195.2 × 281.6</td><td class="auspicious">义（吉）/ 本（吉）</td><td>六白一白 / 双八白</td><td>尺寸皆白，并州与联邦虚都公所多依此制。</td></tr>
+          <tr><td>115</td><td>货栈大车库门</td><td>7尺6寸 × 9尺6寸</td><td>243.2 × 307.2</td><td class="auspicious">财（吉）/ 义（吉）</td><td>七赤六白 / 九紫六白</td><td>过梁必用双层叠梁，防大跨度中部下挠。</td></tr>
+          <tr><td>124</td><td>园亭花窗净洞</td><td>3尺8寸 × 4尺6寸</td><td>121.6 × 147.2</td><td class="auspicious">本（吉）/ 财（吉）</td><td>三碧八白 / 四绿六白</td><td>窗台高二尺八寸，兼顾冬季避风与正午采光。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="colophon">第一叶 · 鲁班经纬与堪舆秘录（1898 戊戌石印旧卷 · 第一卷第二册）· 尺法校勘专页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二叶：并州晋中大院大木榫卯荷载实测图录 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第二叶 · 并州晋中大木榫卯实测图录</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 初创石印旧卷第一卷第二册</td>
+          <td style="text-align:right;">公元 1898 年 3 月 15 日（戊戌二月廿三）</td>
+        </tr>
+      </table>
+
+      <div class="meipi">外埠田野实测 · 大木作力学考</div>
+      <h2 class="article-h2">并州晋中大院穿斗与抬梁木构燕尾榫、透榫荷载实测图录</h2>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:54%;">
+            <p>戊戌年孟春，本社派测绘技师二人携曲尺、线坠、墨线与游标铜卡尺西赴并州晋中，历访榆次、祁县、平遥、太谷四邑嘉道以来商号大院六座，登架逐一丈量其抬梁式正厅与穿斗式厢房之大木榫卯，实录木种干缩、承重变形与榫口抗拔实况。</p>
+            <p>并州晋中地处黄土高原，冬雪厚重而偏北风沙劲烈，民宅屋顶多覆厚层灰背与筒板瓦，每平方丈屋面恒载重逾八百至一千二百斤。故正厅五间多采抬梁式大木架，以老榆木或太行油松作五架梁、三架梁与金柱，承托重瓦而留出宽敞无柱厅堂；东西两厢及倒座则多用穿斗式或抬梁穿斗混合式，借密集穿枋纵横拉结柱列，以抵御北方劲风之侧向推力。</p>
+
+            <h3 class="article-h3">一、大进小出燕尾榫与通透直榫配走马销</h3>
+            <p>实测榆次王氏旧宅三架梁下穿插枋，枋材宽六寸、厚四寸，伸入柱身卯口深三寸五分。榫头根部颈宽二寸二分，端部外阔至二寸八分，收分斜度恰合一比七。卯口下半部留大口以便平插，插入后将枋木落槽卡入上半部窄口，再于上方空隙打入老槐木楔。历经七十余载，实测卯口零脱榫，仅因木材径向干缩生零点八毫米微缝，单口抗拔拉力估算可达四千六百斤。</p>
+            <p>平遥雷氏旧院东厢穿枋通穿金柱，榫身厚一寸八分、高五寸，出柱外皮一寸二分，于柱外榫头凿眼打入梯形坚木销栓（行内称走马销）。销栓斜度一比十二，遇屋架受风晃动时愈震愈紧，有效制约柱身侧倾。</p>
+
+            <h3 class="article-h3">二、馒头榫、管脚榫与十字搭掌榫</h3>
+            <p>祁县渠氏正厅金柱径一尺一寸，柱顶留馒头榫高二寸、底径三寸五分、顶径三寸，嵌入五架梁底卯口；柱脚留管脚榫深一寸五分，落入青石柱顶石海眼。此制使大木构架呈柔性铰接，遇地基微沉时藉摩擦耗能而不脆断。太谷曹氏厢房转角檐檩采十字半搭掌相交，各剔去木厚之半并加暗销，预留干缩余量二分，历六十四年无劈裂。</p>
+          </td>
+          <td style="width:46%;">
+            <div class="ink-box">
+              <div class="ink-box-in">
+                <div class="callout-title" style="color:#1E1A16; border-bottom-color:#1E1A16;">并州老榆木燕尾榫暨透榫断面尺法示意</div>
+                <table class="diagram-tbl">
+                  <tr>
+                    <td style="width:50%;">
+                      <span class="auspicious">【图式甲】大进小出燕尾榫</span><br>
+                      枋截面：宽 6.0 寸 × 厚 4.0 寸<br>
+                      榫颈宽：2.2 寸｜榫尾宽：2.8 寸<br>
+                      入柱深：3.5 寸｜收分斜度：1 : 7
+                      <div class="diag-bar-wrap">
+                        <table class="diag-bar-row">
+                          <tr>
+                            <td class="diag-wood" style="width:44%;">穿插枋身</td>
+                            <td class="diag-tenon" style="width:22%;">颈 2.2</td>
+                            <td class="diag-tenon" style="width:34%;">尾 2.8（入柱）</td>
+                          </tr>
+                          <tr>
+                            <td class="diag-wood">上方空隙</td>
+                            <td class="diag-wedge" colspan="2">老槐木楔紧固</td>
+                          </tr>
+                        </table>
+                      </div>
+                      力学评注：落槽自锁防拔，抗拉约 4,600 斤。
+                    </td>
+                    <td style="width:50%;">
+                      <span class="auspicious">【图式乙】通透直榫配走马销</span><br>
+                      枋截面：宽 5.0 寸 × 厚 3.2 寸<br>
+                      榫头厚：1.8 寸｜出柱长：1.2 寸<br>
+                      销眼位：距柱外皮 0.4 寸｜斜度 1 : 12
+                      <div class="diag-bar-wrap">
+                        <table class="diag-bar-row">
+                          <tr>
+                            <td class="diag-wood" style="width:32%;">内侧枋</td>
+                            <td class="diag-tenon" style="width:40%;">穿柱透榫</td>
+                            <td class="diag-wedge" style="width:28%;">走马销</td>
+                          </tr>
+                          <tr>
+                            <td class="diag-wood" colspan="3">金柱贯通卯口（全宽压紧）</td>
+                          </tr>
+                        </table>
+                      </div>
+                      力学评注：抗剪约 3,200 斤，柱偏仅 3 毫米。
+                    </td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+
+            <div class="shuanghang-note" style="margin-top:0;">
+              <table class="shuanghang-grid">
+                <tr>
+                  <td>【双行小注三】并州晋中大院选材严分部位：承重跨梁多选老榆木，取其木纹交错不易顺裂；高大金柱多选太行油松，取其通直耐压；柱脚贴近地面处则必涂熟桐油两道，隔断砖石潮气。</td>
+                  <td>【双行小注四】实测六座旧宅柱顶石均高出室内地坪三寸至五寸，且石面微向四周起坡，行内称作走水石础。凡谨守此制者，历经甲子寒暑，柱脚木质依旧坚如铁石。</td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="callout-box" style="margin-bottom:0;">
+              <div class="callout-in">
+                <div class="callout-title">门光尺八大字与三十二小字完整核校录</div>
+                <table class="data-tbl" style="margin:0; font-size:6.9pt;">
+                  <thead>
+                    <tr>
+                      <th style="width:12%;">大字</th>
+                      <th style="width:16%;">朱墨</th>
+                      <th style="width:36%;">四小字细分</th>
+                      <th style="width:36%;">适用部位</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="auspicious">财</td><td class="auspicious">朱吉</td><td>财德、宝库、六合、迎福</td><td>店门、账房、库口</td></tr>
+                    <tr><td class="inauspicious">病</td><td class="inauspicious">墨凶</td><td>退财、公事、牢执、孤寡</td><td>正门中门避用</td></tr>
+                    <tr><td class="inauspicious">离</td><td class="inauspicious">墨凶</td><td>长库、劫财、官鬼、失脱</td><td>库房卧门避用</td></tr>
+                    <tr><td class="auspicious">义</td><td class="auspicious">朱吉</td><td>添丁、益利、贵子、大吉</td><td>民宅正门、宗祠</td></tr>
+                    <tr><td class="auspicious">官</td><td class="auspicious">朱吉</td><td>顺科、横财、进益、富贵</td><td>公署、书院仪门</td></tr>
+                    <tr><td class="inauspicious">劫</td><td class="inauspicious">墨凶</td><td>死别、退口、离乡、财失</td><td>银库外门大忌</td></tr>
+                    <tr><td class="inauspicious">害</td><td class="inauspicious">墨凶</td><td>灾至、死绝、病临、口舌</td><td>全宅门窗不用</td></tr>
+                    <tr><td class="auspicious">本</td><td class="auspicious">朱吉</td><td>财至、登科、进宝、兴旺</td><td>卧门、商号二门</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 并州晋中六处旧宅榫卯荷载实测表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl ink-head">
+        <thead>
+          <tr>
+            <th style="width:14%;">实测宅院</th>
+            <th style="width:13%;">构架形式</th>
+            <th style="width:17%;">构件部位与木种</th>
+            <th style="width:14%;">截面（营造寸）</th>
+            <th style="width:20%;">榫卯型制与尺寸参数</th>
+            <th style="width:22%;">估算荷载与实测完好状况</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>榆次王氏正厅</td><td>五架抬梁式</td><td>穿插枋（老榆木）</td><td>宽 6.0 × 厚 4.0</td><td>燕尾榫，颈 2.2、尾 2.8、深 3.5</td><td>抗拔约 4,600 斤；72 年无脱榫，微缝 0.8 毫米。</td></tr>
+          <tr><td>祁县渠氏正厅</td><td>七架抬梁式</td><td>金柱五架梁（太行松）</td><td>柱径 11.0；梁高 11.5</td><td>柱顶馒头榫高 2.0，梁底暗卯扣合</td><td>竖向承压约 18,500 斤；梁跨中挠度 6 毫米。</td></tr>
+          <tr><td>平遥雷氏东厢</td><td>九檩穿斗式</td><td>中层穿枋（老松木）</td><td>宽 5.0 × 厚 3.2</td><td>通透直榫，出柱 1.2，配槐木走马销</td><td>抗剪约 3,200 斤；销栓紧实，柱偏仅 3 毫米。</td></tr>
+          <tr><td>太谷曹氏南厅</td><td>抬梁穿斗混合</td><td>转角檐檩（太行柏）</td><td>径 7.5</td><td>十字半搭掌榫加暗销，预留干缩 2 分</td><td>节点承压约 5,400 斤；64 年无劈裂无虫蛀。</td></tr>
+          <tr><td>平遥城南货栈</td><td>重载抬梁式</td><td>二层楼面大梁（老榆）</td><td>宽 9.0 × 高 12.0</td><td>双肩半透榫加铁包角箍，深 4.2</td><td>均布活载约 14,000 斤；跨中设托木无下垂。</td></tr>
+          <tr><td>榆次老街茶庄</td><td>穿斗式前廊</td><td>檐柱柱脚（油松石础）</td><td>柱径 8.5；础厚 9.0</td><td>管脚榫深 1.5，柱底涂桐油沥青防潮</td><td>柱脚高抬 4.5 寸，58 年无腐朽水渍痕迹。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="colophon">第二叶 · 鲁班经纬与堪舆秘录（1898 戊戌石印旧卷 · 第一卷第二册）· 并州大木榫卯实测专页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三叶：华亭香山帮与晋帮岁首工料旧规 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第三叶 · 南北行会岁首工料旧规录</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 初创石印旧卷第一卷第二册</td>
+          <td style="text-align:right;">公元 1898 年 3 月 15 日（戊戌二月廿三）</td>
+        </tr>
+      </table>
+
+      <div class="meipi">行会实务 · 戊戌岁首工料核定</div>
+      <h2 class="article-h2">华亭香山帮与晋帮岁首工料旧规暨戊戌年营造工价折算录</h2>
+      <div class="deck">南北营造公所每年正月开印公议工价。申江华亭水木公所宗法姑苏香山帮细工，并州晋益木作公所重厚重实料。兹将戊戌岁首两地工制、验料标准及旧制纹银折合官圆对照价目详录备查。</div>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:50%;">
+            <h3 class="article-h3" style="margin-top:0;">一、师承立契与工地作息成法</h3>
+            <p>江南申江（华亭）与姑苏吴郡一带水木雕石作，历来奉香山帮为圭臬；并州晋中大院营建则由晋益木作公所统核。戊戌年正月初十，两地公所重申岁首工规：凡拜师学艺，悉须立契三年满师，满师后仍须留帮帮工一年，经掌墨师验明放样与开榫手艺无误，方准自立领活。凡同业承接工程，前任匠师工钱尚未结清者，他匠绝不接手半截活计，违者由公所公议停工核查，以护同业信义。</p>
+            <p>工地作息严依节气：自春分至秋分，每日卯正（上午六时）鸣锣上工，酉初（下午五时）收工，午间歇息一时辰；自秋分至次年春分，白昼渐短，改辰初上工、申正收工，日工银钱一律不予扣减。每日收工前，帮工须将刨花锯末扫除净尽，匠师将斧锯刨凿拭净归箱平放，掌墨师自带墨斗与私用门光尺妥善收执。</p>
+          </td>
+          <td style="width:50%;">
+            <h3 class="article-h3" style="margin-top:0;">二、木料阴干与砖灰砌筑验收铁律</h3>
+            <p>大木作最忌湿木仓促上梁。两地公所明定：凡厅堂正梁、金柱所用闽浙老杉与太行老榆，必选砍伐满二载、码垛自然阴干至含水不过一成半之老料，开锯前须由主家与掌墨师共同查验端头，确认无死节、无心腐、无虫眼，并在锯口涂刷熟石灰浆防端裂。小木作门窗隔扇必选细密老杉或红松，拼缝严密，对光验视透缝不逾半毫米。</p>
+            <p>泥水砖石作方面，青砖墙体灰缝严控二分至二分半，横平竖直、浆液饱满，绝不许虚填干灰；凡地基与墙脚三尺以下，必用陈放十五日以上之熟石灰膏拌水洗细砂制成三合土砌筑，严禁偷掺生泥。验收之时，以铁锥轻刺灰缝不酥、以线坠吊测墙面垂直偏差不逾三分，方准拨付尾款。</p>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 戊戌岁首华亭暨并州大木泥水工料对照表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:19%;">工料品目</th>
+            <th style="width:11%;">计价单位</th>
+            <th style="width:13%;">华亭旧制纹银</th>
+            <th style="width:12%;">华亭折合官圆</th>
+            <th style="width:13%;">并州旧制纹银</th>
+            <th style="width:12%;">并州折合官圆</th>
+            <th style="width:20%;">验收标准与备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>掌墨大木师画样润金</td><td>每间厅堂</td><td>纹银二两</td><td class="auspicious">2 官圆 8 角</td><td>纹银一两八钱</td><td class="auspicious">2 官圆 5 角 2 分</td><td>含平面尺码、放样与门光尺复核。</td></tr>
+          <tr><td>熟手大木匠日工</td><td>每日（供午饭）</td><td>纹银二钱五分</td><td class="auspicious">3 角 5 分</td><td>纹银二钱一分</td><td class="auspicious">2 角 9 分</td><td>自备斧锯刨凿；私尺墨斗不借。</td></tr>
+          <tr><td>熟手泥水瓦匠日工</td><td>每日（供午饭）</td><td>纹银二钱二分</td><td class="auspicious">3 角 1 分</td><td>纹银一钱九分</td><td class="auspicious">2 角 7 分</td><td>含砌砖、抹灰、盖瓦与散水找坡。</td></tr>
+          <tr><td>熟手石作雕凿日工</td><td>每日（供午饭）</td><td>纹银二钱三分</td><td class="auspicious">3 角 2 分</td><td>纹银二钱</td><td class="auspicious">2 角 8 分</td><td>含柱顶石、石门枕与明沟石板。</td></tr>
+          <tr><td>帮工小工日工</td><td>每日（供午饭）</td><td>纹银一钱三分</td><td class="auspicious">1 角 8 分</td><td>纹银一钱一分</td><td class="auspicious">1 角 5 分</td><td>拌灰、搬砖、抬木与清扫工地。</td></tr>
+          <tr><td>闽浙老杉大梁料（径八寸）</td><td>每丈</td><td>纹银三两四钱</td><td class="auspicious">4 官圆 7 角 6 分</td><td>纹银三两九钱</td><td class="auspicious">5 官圆 4 角 6 分</td><td>须无死节心腐，端头涂灰防裂。</td></tr>
+          <tr><td>太行老榆木枋料（六×四寸）</td><td>每丈</td><td>纹银二两八钱</td><td class="auspicious">3 官圆 9 角 2 分</td><td>纹银二两二钱</td><td class="auspicious">3 官圆 0 角 8 分</td><td>宜作穿插枋与门槛，韧性耐劈。</td></tr>
+          <tr><td>头等水磨机制青砖</td><td>每千块</td><td>纹银四两五钱</td><td class="auspicious">6 官圆 3 角 0 分</td><td>纹银三两八钱</td><td class="auspicious">5 官圆 3 角 2 分</td><td>敲声清脆，四角方正，低吸水。</td></tr>
+          <tr><td>上等生石灰（块灰）</td><td>每百斤</td><td>纹银三钱五分</td><td class="auspicious">4 角 9 分</td><td>纹银二钱八分</td><td class="auspicious">3 角 9 分</td><td>须淋水化膏陈放十五日以上。</td></tr>
+          <tr><td>营造熟桐油（防潮涂刷）</td><td>每十斤</td><td>纹银一两二钱</td><td class="auspicious">1 官圆 6 角 8 分</td><td>纹银一两三钱五分</td><td class="auspicious">1 官圆 8 角 9 分</td><td>用于柱脚、门槛与外露梁头。</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout-box" style="margin-top:1.4mm;">
+        <div class="callout-in">
+          <div class="callout-title">戊戌年工料账目银圆折算通例</div>
+          <p class="tight" style="margin-bottom:0;">戊戌岁申江、并州、番禺各地木厂仍多沿用纹银两钱分记账，然官圆流通日广。本社为便于各埠匠师与主家比对成本，悉照戊戌年春官定比价（每库平纹银一两折合官圆一圆四角，即每钱合官圆一角四分）逐栏并列折算。凡订立承造契约，建议一律载明折合官圆确数，免生平色成色之争。</p>
+        </div>
+      </div>
+
+      <div class="colophon">第三叶 · 鲁班经纬与堪舆秘录（1898 戊戌石印旧卷 · 第一卷第二册）· 行会工料旧规专页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四叶：天井拔风排水实测札记与时代广告 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第四叶 · 天井拔风排水实测与时代广告</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 初创石印旧卷第一卷第二册</td>
+          <td style="text-align:right;">公元 1898 年 3 月 15 日（戊戌二月廿三）</td>
+        </tr>
+      </table>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:62%;">
+            <div class="meipi">营造微气候实考 · 通风与排水</div>
+            <h2 class="article-h2">旧宅天井拔风、明暗沟排水坡度实测札记</h2>
+            <p>传统合院民居历经百年而木构不腐、居室冬暖夏凉者，实系天井尺度与排水坡度精密配合之功。江南申江华亭、姑苏吴郡梅雨连绵，天井进深多窄而两厢封火墙高耸，檐高与天井宽比常落于一点三五比一至一点四五比一之间。盛夏白昼，高墙遮蔽烈日，天井底部蓄留阴凉空气；屋顶受日照升温后形成热空气上升抽吸，室内清风自然循门窗对流而出，谓之天井拔风。</p>
+            <p>并州晋中院落则南北修长、东西窄深，檐高与院宽比约为零点七八比一，既于盛夏午后借西厢遮荫，又于冬日正午引入低角斜阳直照正厅檐廊，兼收避风与采暖之利。番禺一带暑湿尤重，老宅天井与冷巷高宽比常达一点六五比一，冷巷穿风效用最为显著。</p>
+            <p>排水之道，四埠老宅皆于檐下以厚石板铺砌散水，向外放坡百分之三点五至百分之五，使檐水迅速脱离墙脚。天井四周砌青石明沟，暗穿门槛下通街巷暗渠，沟底纵坡严守百分之一点五至百分之二点五，每隔三丈必设方形沉砂小井，春秋两季启盖掏淤，杜绝雨水倒灌浸蚀木柱。</p>
+          </td>
+          <td style="width:38%;">
+            <div class="plate-box">
+              <img src="assets/plate_np38_luopan.jpg" alt="传统三十六层三合罗盘分度实景" style="max-height:46mm; object-fit:cover;">
+              <div class="plate-cap">【石印图版二】徽州休宁制三十六层三合罗盘实样。测绘宅基坐向、定子午线与核对院落采光冬夏至日影角度，悉赖精磁铜针分度准绳。</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 四埠旧宅天井与明暗沟排水实测表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl ink-head">
+        <thead>
+          <tr>
+            <th style="width:14%;">实测地域</th>
+            <th style="width:18%;">典型院落（宽×深）</th>
+            <th style="width:13%;">檐高宽比</th>
+            <th style="width:11%;">散水坡度</th>
+            <th style="width:11%;">明暗沟纵坡</th>
+            <th style="width:33%;">防潮与通风实测构造特征</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>申江（华亭）</td><td>12 尺 × 10 尺</td><td>1.35 : 1</td><td>4.0%</td><td>2.0%</td><td>条石盖板暗沟直通河浜，厅堂地板架空二尺通气。</td></tr>
+          <tr><td>姑苏（吴郡）</td><td>11 尺 × 9 尺</td><td>1.42 : 1</td><td>4.5%</td><td>2.2%</td><td>青石满铺天井带水眼，粉墙下砌三尺花岗岩勒脚。</td></tr>
+          <tr><td>并州（晋中）</td><td>24 尺 × 36 尺</td><td>0.78 : 1</td><td>3.5%</td><td>1.8%</td><td>正厅台基高出院面二尺八寸，院心设砖砌渗水暗井。</td></tr>
+          <tr><td>番禺</td><td>9 尺 × 12 尺</td><td>1.65 : 1</td><td>5.0%</td><td>2.5%</td><td>高墙冷巷拔风显著，门槛高筑防暴雨倒灌，麻石沟深。</td></tr>
+        </tbody>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 戊戌岁营造器械与古籍挂牌广告 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="ad-grid">
+        <tr>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">申江胡开文罗盘庄</div>
+                <div class="ad-body">徽州休宁精选陈年老银杏木精雕三十六层三合罗盘，配特制精磁铜针与细密游丝分度，专供测绘宅基地向、定子午线与核对院落坐向。附赠《三合分度实测简谱》一册。总号设申江四马路，外埠挂号寄递另加邮资二角。</div>
+                <div class="ad-price">纹银八两九钱三分 · 折合 12 官圆 5 角</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">并州晋益木作公所</div>
+                <div class="ad-body">本公所荟萃榆次、祁县、平遥、太谷大木、石作、瓦作熟手匠师百余名，承揽合院正厅、票号库房与宗祠穿斗抬梁新建及修缮。悉按岁首公议工价立约，免费提供鲁班真尺与工部则例复核。设并州城南木厂街。</div>
+                <div class="ad-price">明码核价 · 大木日工折合 2 角 9 分</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">虚都汲古阁营造旧籍</div>
+                <div class="ad-body">精调宋元明清传世营造孤本，石印校刊《营造法式》大木作图样、《清工部工程做法则例》百廿四门口尺法摘编及《园冶》石木铺地谱。手工连史纸线装，朱墨套印清晰耐读。联邦虚都琉璃厂总发行，各埠书坊代售。</div>
+                <div class="ad-price">每部定价：官圆 3 圆 6 角</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">姑苏香山帮画样处</div>
+                <div class="ad-body">精绘厅堂烫样、大木榫卯放样图、门光尺复核及全套工料估价清册，由三十年资历掌墨师亲核签押，兼办外埠大宅修缮监工。设姑苏胥门内水木公所西厢，函电洽办亦可。</div>
+                <div class="ad-price">画样润金：每间官圆 2 圆 8 角起</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon">
+        版权页 · 公元 1898 年 3 月 15 日（戊戌年二月廿三）初创石印旧卷 第一卷 第二册 · 申江（华亭）石印总馆朱墨套印发行 · 每册官圆六角（全年六圆）
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

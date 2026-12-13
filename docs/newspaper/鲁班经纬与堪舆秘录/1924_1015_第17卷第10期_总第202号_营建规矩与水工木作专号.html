@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲁班经纬与堪舆秘录（第十七卷 第十期 · 总第二百零二号）— 承宪十三年十月十五日 · 甲子年九月十七</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 220mm 296mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #c7bba4;
+  color: #1E1A16;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #8a7c66; }
+}
+
+/* 220mm x 296mm 藏书级朱墨套印大开本 */
+.sheet {
+  width: 220mm;
+  height: 296mm;
+  margin: 0 auto;
+  padding: 5.2mm 5.6mm 5.2mm;
+  background: #EFE7D6;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* 四周双边朱砂红木刻框 */
+.folio-frame {
+  width: 100%;
+  height: 285.6mm;
+  border: 2.1pt solid #9E3B2E;
+  padding: 1.9pt;
+  position: relative;
+}
+.folio-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.8pt solid #9E3B2E;
+  padding: 2.8mm 3.5mm 2.6mm;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 朱墨色彩与古籍印章构件 */
+.red { color: #9E3B2E; }
+.ink { color: #1E1A16; }
+.muted { color: #54483c; }
+
+.seal-sq {
+  display: inline-block;
+  width: 15.8mm;
+  border: 1.5pt solid #9E3B2E;
+  padding: 1.2pt;
+  text-align: center;
+  vertical-align: middle;
+}
+.seal-sq-in {
+  border: 0.6pt solid #9E3B2E;
+  padding: 1.3mm 0.9mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  color: #9E3B2E;
+}
+.seal-sq-in.solid {
+  background: #9E3B2E;
+  color: #EFE7D6;
+}
+
+/* 单黑鱼尾朱墨界栏 */
+.yuwei-rule {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.3mm 0 1.6mm;
+}
+.yuwei-rule td { vertical-align: middle; padding: 0; }
+.yuwei-line { border-top: 1.6pt double #9E3B2E; width: 37%; }
+.yuwei-center {
+  width: 26%;
+  text-align: center;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.35pt;
+  color: #9E3B2E;
+  letter-spacing: 0.14em;
+  border-left: 1.4pt solid #1E1A16;
+  border-right: 1.4pt solid #1E1A16;
+  background: #E8DEC8;
+  padding: 0.6pt 2pt;
+}
+
+.double-ink { border: 0; border-top: 1.6pt double #1E1A16; margin: 1.5mm 0; }
+.double-red { border: 0; border-top: 1.6pt double #9E3B2E; margin: 1.4mm 0; }
+.thin-rule { border: 0; border-top: 0.6pt solid #6c5e4e; margin: 1.2mm 0; }
+.dotted-rule { border: 0; border-top: 0.65pt dotted #5e5042; margin: 1.2mm 0; }
+
+/* 报头与版口眉批 */
+.masthead-tbl { width: 100%; border-collapse: collapse; margin-bottom: 0.6mm; }
+.masthead-tbl td { vertical-align: middle; }
+.mast-title {
+  font-family: "Local-MaShanZheng", "Local-YujiSyuku", "Local-CactusClassicalSerif", serif;
+  font-size: 27pt;
+  line-height: 1.04;
+  letter-spacing: 0.12em;
+  color: #1E1A16;
+  text-align: center;
+  margin: 0;
+}
+.mast-sub {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.1pt;
+  letter-spacing: 0.2em;
+  color: #9E3B2E;
+  text-align: center;
+  margin-top: 0.7mm;
+}
+.meta-strip {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.2pt solid #1E1A16;
+  border-bottom: 1.6pt double #9E3B2E;
+  margin-bottom: 1.7mm;
+  background: #EAE0CA;
+}
+.meta-strip td {
+  padding: 1.05mm 1.8mm;
+  font-size: 7.35pt;
+  font-family: "Local-NotoSerifSC", serif;
+  color: #1E1A16;
+}
+
+/* 内页版口眉批栏 */
+.folio-head {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #9E3B2E;
+  margin-bottom: 1.8mm;
+}
+.folio-head td {
+  padding: 0 0 1.1mm;
+  font-size: 7.7pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+}
+
+/* 眉批标签（纯衬线体） */
+.meipi {
+  display: inline-block;
+  border-left: 2.2pt solid #9E3B2E;
+  padding-left: 3.5pt;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #9E3B2E;
+  margin-bottom: 0.9mm;
+}
+
+/* 标题与正文排版 */
+h1.article-h1 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 13.8pt;
+  font-weight: 700;
+  line-height: 1.24;
+  letter-spacing: 0.05em;
+  color: #1E1A16;
+  margin: 0 0 1.0mm;
+}
+h2.article-h2 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 10.8pt;
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: 0.06em;
+  color: #9E3B2E;
+  border-bottom: 0.8pt solid #9E3B2E;
+  padding-bottom: 0.7mm;
+  margin: 0 0 1.2mm;
+}
+h3.article-h3 {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.1pt;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0.05em;
+  color: #1E1A16;
+  margin: 1.2mm 0 0.7mm;
+}
+.sub-deck {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.3pt;
+  color: #9E3B2E;
+  margin: 0 0 1.0mm;
+  letter-spacing: 0.06em;
+}
+.deck {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  line-height: 1.38;
+  color: #463a2e;
+  margin: 0 0 1.4mm;
+  padding: 1.1mm 1.8mm;
+  background: #E8DEC8;
+  border-left: 2pt solid #9E3B2E;
+}
+p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 8.15pt;
+  line-height: 1.44;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 0.95mm;
+  color: #1E1A16;
+}
+p.no-indent { text-indent: 0; }
+p.tight { font-size: 7.75pt; line-height: 1.38; margin-bottom: 0.8mm; }
+
+/* 古籍双行小注块 */
+.shuanghang-note {
+  border-left: 1.2pt solid #9E3B2E;
+  border-right: 0.6pt solid #8a7862;
+  background: #ECE3CE;
+  padding: 1.1mm 1.8mm;
+  margin: 0.9mm 0 1.2mm;
+}
+.shuanghang-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.shuanghang-grid td {
+  width: 50%;
+  vertical-align: top;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.05pt;
+  line-height: 1.32;
+  color: #3a3026;
+  padding: 0 1.4mm;
+  border-right: 0.5pt dotted #8a7862;
+  text-align: justify;
+}
+.shuanghang-grid td:first-child { padding-left: 0; }
+.shuanghang-grid td:last-child { padding-right: 0; border-right: none; }
+
+/* 栏格布局 */
+.grid-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.grid-tbl > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.2mm;
+  border-right: 0.65pt solid #8a7862;
+}
+.grid-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.grid-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+/* 图版框 */
+.plate-box {
+  border: 1.3pt solid #1E1A16;
+  padding: 1.3pt;
+  background: #E6DBC2;
+  margin: 0 0 1.4mm;
+}
+.plate-box-red {
+  border: 1.3pt solid #9E3B2E;
+  padding: 1.3pt;
+  background: #E6DBC2;
+  margin: 0 0 1.4mm;
+}
+.plate-box img, .plate-box-red img {
+  width: 100%;
+  display: block;
+  border: 0.5pt solid #4a3f32;
+}
+.plate-cap {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.2pt;
+  line-height: 1.34;
+  color: #2c241c;
+  padding: 1.2mm 1.8mm 0.7mm;
+  text-align: justify;
+  border-top: 0.6pt solid #8a7862;
+}
+
+/* 木刻框注与工程剖面示意 */
+.callout-box {
+  border: 1.2pt solid #9E3B2E;
+  padding: 1.2pt;
+  background: #EAE0CA;
+  margin: 1.1mm 0 1.4mm;
+}
+.callout-in {
+  border: 0.55pt dashed #9E3B2E;
+  padding: 1.5mm 1.9mm;
+}
+.callout-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.8pt;
+  font-weight: 700;
+  color: #9E3B2E;
+  letter-spacing: 0.12em;
+  border-bottom: 0.75pt solid #9E3B2E;
+  padding-bottom: 0.7mm;
+  margin-bottom: 1.0mm;
+  text-align: center;
+}
+
+.ink-box {
+  border: 1.1pt solid #1E1A16;
+  padding: 1.2pt;
+  background: #EAE0CA;
+  margin: 0 0 1.4mm;
+}
+.ink-box-in {
+  border: 0.5pt solid #5c4e3e;
+  padding: 1.4mm 1.8mm;
+}
+
+/* 纯边框木刻工程断面图 */
+.sec-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 0.7mm 0 1.0mm;
+  border: 1pt solid #1E1A16;
+  background: #F4EDDD;
+}
+.sec-tbl td {
+  border: 0.6pt solid #5c4e3e;
+  padding: 0.85mm 1.0mm;
+  text-align: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.8pt;
+  line-height: 1.26;
+}
+.sec-beam { background: #9E3B2E; color: #EFE7D6; font-weight: 700; }
+.sec-stone { background: #D9CCB0; color: #1E1A16; }
+.sec-mortar { background: #1E1A16; color: #EFE7D6; }
+.sec-water { background: #E7DEC9; color: #463a2e; }
+.sec-soil { background: #CFC0A1; color: #1E1A16; }
+
+table.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8mm 0 1.3mm;
+  font-size: 7.3pt;
+  line-height: 1.32;
+}
+table.data-tbl th {
+  background: #9E3B2E;
+  color: #EFE7D6;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 1.0mm 1.15mm;
+  border: 0.65pt solid #6e261d;
+  text-align: left;
+}
+table.data-tbl.ink-head th {
+  background: #1E1A16;
+  color: #EFE7D6;
+  border-color: #1E1A16;
+}
+table.data-tbl td {
+  padding: 0.85mm 1.1mm;
+  border: 0.55pt solid #7d6d59;
+  vertical-align: top;
+  background: #F3ECDC;
+}
+table.data-tbl tr:nth-child(even) td {
+  background: #EBE2CE;
+}
+.auspicious {
+  color: #9E3B2E;
+  font-weight: 700;
+  font-family: "Local-NotoSerifSC", serif;
+}
+.inauspicious {
+  color: #1E1A16;
+  font-weight: 700;
+  font-family: "Local-NotoSerifSC", serif;
+}
+
+/* 时代广告四栏 */
+.ad-grid { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1.2mm; }
+.ad-grid td { width: 25%; vertical-align: top; padding: 0 1.0mm; }
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-card { border: 1.3pt solid #1E1A16; padding: 1.1pt; background: #EAE0CA; }
+.ad-card.red-ad { border-color: #9E3B2E; }
+.ad-in { border: 0.6pt solid #1E1A16; padding: 1.3mm 1.5mm; }
+.ad-card.red-ad .ad-in { border-color: #9E3B2E; }
+.ad-head {
+  background: #1E1A16;
+  color: #EFE7D6;
+  text-align: center;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.9pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 0.9mm 1.0mm;
+  margin: -1.3mm -1.5mm 1.0mm;
+}
+.ad-card.red-ad .ad-head { background: #9E3B2E; }
+.ad-body {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.05pt;
+  line-height: 1.35;
+  color: #1E1A16;
+  text-align: justify;
+}
+.ad-price {
+  margin-top: 0.9mm;
+  padding-top: 0.7mm;
+  border-top: 0.5pt dotted #5c4e3e;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.0pt;
+  color: #9E3B2E;
+  font-weight: 700;
+}
+
+.colophon {
+  margin-top: 1.5mm;
+  padding-top: 1.0mm;
+  border-top: 1.4pt double #9E3B2E;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.0pt;
+  color: #463a2e;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一叶：甲子秋汛古桥石墩冲刷与木伸臂桥换梁加固 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="masthead-tbl">
+        <tr>
+          <td style="width:20mm; text-align:left;">
+            <div class="seal-sq"><div class="seal-sq-in solid">朱墨<br>套印</div></div>
+          </td>
+          <td>
+            <div class="mast-title">魯班經緯與堪輿秘錄</div>
+            <div class="mast-sub">营建规矩与水工木作专号 · 甲子秋汛古桥实测 · 宗祠纠偏 · 暗渠治湿</div>
+          </td>
+          <td style="width:20mm; text-align:right;">
+            <div class="seal-sq"><div class="seal-sq-in">甲子<br>专号</div></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-strip">
+        <tr>
+          <td style="text-align:left;">1898 戊戌初创石印旧卷，1908 戊申改新编月刊 · 承宪十三年十月十五日（公元 1924 年 10 月 15 日 · 星期三 · 甲子年九月十七）</td>
+          <td style="text-align:right;" class="red">第十七卷 第十期（总第二百零二号）</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.5pt dotted #8a7862;">申江（华亭）总馆印行，并州、番禺、联邦虚都分销｜四十四叶（八十八面）</td>
+          <td style="text-align:right; border-top:0.5pt dotted #8a7862;">定价：每册官圆六角（全年六圆 · 精装藏书版七角）</td>
+        </tr>
+      </table>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:58%;">
+            <div class="meipi">卷首特考 · 甲子秋汛水工实测</div>
+            <h1 class="article-h1">甲子秋汛后湘赣粤古桥石墩冲刷与木伸臂桥换梁加固实测图考</h1>
+            <div class="sub-deck">湘南、赣南暨粤北七座古桥基础掏空、分水尖崩损与大木叠梁承重复核实录</div>
+            <div class="deck">承宪十三年夏秋之交，湘江上游、赣江支流与北江连降暴雨，湘赣粤古桥屡遭洪峰猛冲。本社派水木测绘员分赴三省实测七座受损古桥，详核基础掏空与木梁腐损，拟定实用加固工法与官圆工料账目。</div>
+
+            <p>古桥石墩多采用梅花松木桩基础或条石干砌基础，墩身外包花岗岩、红砂岩条石，内填乱石与三合土，上游迎水面砌作船形分水尖以分流减压。本次甲子秋汛，湘南衡阳、永州及赣南赣州一带河床洪峰流速高达每秒三米五至四米八，挟带卵石与漂木直击桥墩。实测显示，凡未设上游护坦或灰缝风化之桥墩，迎水面基础砂卵石被急流掏空深度普遍达零点四五米至一点一五米；部分木桩桩头露出水面受干湿交替腐蚀，致使桥墩迎水侧发生十五至四十毫米不均匀沉降。</p>
+            <p>加固规程首重枯水期围堰抽水与抛石托换：于受损桥墩外围筑双层草袋黏土围堰，排干基坑积水并清淤至硬层，将凿毛青石大块石嵌入掏空腔体，以石灰、细砂、红黏土按一比二比三配制三合土层层夯实封底，并于迎水面外扩一丈二尺铺设块石护坦。分水尖重砌时，层间以糯米灰浆满浆勾缝，每三层暗嵌熟铁燕尾锔（铁银锭），增强抗漂木撞击能力。</p>
+            <p>湘南与赣南山区木伸臂桥（叠梁桥）依靠两岸石墩逐层向外挑出圆杉或楠木叠梁承托中跨。凡洪峰浸泡逾三日者，挑梁嵌入石墩之压重端极易腐朽。换梁时须于中跨下方搭设杉木排架顶托桥面，逐根抽出朽梁，换入桐油浸煮并端头涂炭焦防潮之阴干老杉木，接长处采阶梯搭接榫配双道熟铁包箍拧紧，下垫青石隔潮板。</p>
+          </td>
+          <td style="width:42%;">
+            <div class="ink-box">
+              <div class="ink-box-in">
+                <div class="callout-title" style="color:#1E1A16; border-bottom-color:#1E1A16;">木伸臂桥换梁与石墩抛石托换断面示意</div>
+                <table class="sec-tbl">
+                  <tr>
+                    <td class="sec-stone" style="width:22%;">桥台压石</td>
+                    <td class="sec-beam" colspan="3">中跨简支杉木桥面梁（换新油浸老杉）</td>
+                    <td class="sec-stone" style="width:22%;">对岸桥台</td>
+                  </tr>
+                  <tr>
+                    <td class="sec-beam" colspan="2">上层阶梯挑梁（铁箍双道）</td>
+                    <td class="sec-water">净空行船</td>
+                    <td class="sec-beam" colspan="2">上层阶梯挑梁（阶梯搭接）</td>
+                  </tr>
+                  <tr>
+                    <td class="sec-stone">花岗岩墩身</td>
+                    <td class="sec-mortar">糯米灰勾缝</td>
+                    <td class="sec-water">甲子洪水位</td>
+                    <td class="sec-mortar">铁银锭拉结</td>
+                    <td class="sec-stone">船形分水尖</td>
+                  </tr>
+                  <tr>
+                    <td class="sec-soil" colspan="2">三合土（1:2:3）夯实封底</td>
+                    <td class="sec-water">枯水河床</td>
+                    <td class="sec-soil" colspan="2">迎水面抛填块石护坦 1.2 丈</td>
+                  </tr>
+                </table>
+                <p class="tight" style="margin-bottom:0;">图注：挑梁支座须垫青石隔断石墩毛细水汽；护坦块石须干砌嵌紧，迎水坡度一比三，防止来年汛期急流再次淘刷墩脚。</p>
+              </div>
+            </div>
+
+            <div class="shuanghang-note" style="margin-bottom:0;">
+              <table class="shuanghang-grid">
+                <tr>
+                  <td>【双行小注一】木伸臂桥换梁严禁同时抽换两根相邻挑梁，必先顶托中跨、逐根抽换、拧紧铁箍并核对桥面平水，方得动下一根，以免桥台压重失衡。</td>
+                  <td>【双行小注二】本次七座古桥加固概算皆按承宪十三年秋湘赣粤三省水木公所核定工价编制，悉以官圆、角、分结算，竣工后由承造公所具结保固五年。</td>
+                </tr>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 甲子秋汛湘赣粤七座古桥实测与加固表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:15%;">桥名与地域</th>
+            <th style="width:15%;">桥型与净跨</th>
+            <th style="width:13%;">冲刷深度</th>
+            <th style="width:21%;">梁体与桥面损毁实况</th>
+            <th style="width:23%;">核定加固工法</th>
+            <th style="width:13%;">核定工料</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>湘南清溪石拱桥</td><td>三孔花岗岩拱，中跨 11.4 米</td><td>0.85 米（中墩北）</td><td>分水尖崩落条石 14 块，拱脚裂 6 毫米</td><td>围堰抛石托换＋铁锔砌尖＋糯米灰灌缝</td><td class="auspicious">1,420 官圆 5 角</td></tr>
+          <tr><td>湘南永安伸臂桥</td><td>五层叠梁伸臂，中跨 14.8 米</td><td>0.60 米（西台脚）</td><td>二层挑梁腐朽 3 根，跨中下挠 48 毫米</td><td>临时排架顶托＋换油浸杉梁 3 根＋铁箍</td><td class="auspicious">985 官圆 2 角</td></tr>
+          <tr><td>赣南章水九孔桥</td><td>石墩木面平桥，单跨 6.2 米</td><td>1.15 米（三四墩）</td><td>松木桩头外露 28 厘米，冲失桥板 18 块</td><td>深水围堰补打松桩＋三合土封底＋换板</td><td class="auspicious">1,860 官圆 0 角</td></tr>
+          <tr><td>赣南庐陵双拱桥</td><td>双孔红砂岩拱，单跨 9.6 米</td><td>0.55 米（中墩）</td><td>砂岩表层溶蚀剥落，栏板倾歪 7 扇</td><td>刷洗除苔＋糯米桐油灰嵌补＋扶正望柱</td><td class="auspicious">740 官圆 8 角</td></tr>
+          <tr><td>粤北浈江木桥</td><td>四墩五跨叠梁，中跨 12.0 米</td><td>0.92 米（二墩）</td><td>挑梁端头撞裂，行车道木枋松动</td><td>下游加抛块石护坦＋抽换挑梁 2 根</td><td class="auspicious">1,150 官圆 4 角</td></tr>
+          <tr><td>番禺沙湾石板桥</td><td>十一孔石梁，单跨 4.2 米</td><td>0.45 米（五号墩）</td><td>桥墩灰缝冲空，两长石板滑移 22 毫米</td><td>千斤顶归位＋灌注糯米灰浆＋石楔锁定</td><td class="auspicious">520 官圆 6 角</td></tr>
+          <tr><td>番禺流溪木廊桥</td><td>三跨伸臂廊桥，中跨 13.5 米</td><td>0.70 米（东墩）</td><td>檐瓦吹掀三成，两斜撑榫头拔出</td><td>墩脚抛石固基＋复位斜撑加走马销</td><td class="auspicious">830 官圆 0 角</td></tr>
+        </tbody>
+      </table>
+
+      <div class="colophon">第一叶 · 鲁班经纬与堪舆秘录（承宪十三年十月十五日 · 第十七卷第十期 · 总第二百零二号）· 古桥水工实测专页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二叶：宗祠柱础糯米灰浆勾缝、换墩纠偏与斗拱修复 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第二叶 · 宗祠柱础换墩纠偏与糯米灰浆核定表</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 第十七卷第十期（总第二百零二号）</td>
+          <td style="text-align:right;">承宪十三年十月十五日（甲子九月十七）</td>
+        </tr>
+      </table>
+
+      <div class="meipi">灾后宗祠修缮 · 大木与石作实录</div>
+      <h2 class="article-h2">番禺暨湘南宗祠水浸后柱础糯米灰浆勾缝、换墩纠偏与斗拱榫卯修复实录</h2>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:52%;">
+            <p>承宪十三年八月，番禺西乡及湘南低洼村镇多座清代宗祠遭洪水漫灌，厅堂积水深三尺至五尺，历五日至九日方退。水退之后，祠堂柱脚石础受泥浆盐碱浸渍，部分地基软化导致金柱沉陷倾斜，屋檐斗拱亦因连日潮闷出现榫口胀裂。</p>
+            <h3 class="article-h3">一、柱础去淤脱盐与糯米灰浆防潮勾缝</h3>
+            <p>洪水夹带腐殖泥沙渗入砖墙与石础缝隙，若径以普通石灰封抹，日后水汽蒸发必泛起白霜盐碱、酥粉砖石。工师须先以清水配硬鬃刷反复刷洗柱础及墙脚三遍，再以湿纸浆贴敷石面吸出深层可溶盐分，晾晒七日待石体含水降至一成以下，方可施作糯米灰浆勾缝。</p>
+            <p>传统水工与宗祠勾缝所重之糯米灰浆，以陈年熟石灰膏为主骨，拌入过筛水洗细河砂，再浇入熬制粘稠之糯米粥浆（按干灰重量计占百分之五至百分之八）及少量熟桐油反复捶打成团。此浆硬化后致密微膨、韧性极佳，能与花岗岩、青砖牢固粘结，兼具透气排湿与阻隔雨水倒渗之效。</p>
+          </td>
+          <td style="width:48%;">
+            <h3 class="article-h3" style="margin-top:0;">二、不落架顶升换墩纠偏与斗拱抽换</h3>
+            <p>番禺何氏宗祠前厅西侧两根格木金柱因地基泡软下沉二十八毫米，檐口随之歪斜。为免拆落全屋瓦面增加耗费，工师采用不落架顶升法：先于病柱两侧各设两根粗杉木临时顶柱，底部垫厚硬木枕，顶部借木千斤顶与成对斜木楔同步顶升，每次抬高不超过三毫米，逐次观测梁枋接缝无异响后，累计顶升三十毫米。</p>
+            <p>随即抽出开裂之红砂岩旧础，挖除底部淤泥二尺，夯填碎砖三合土垫层，换入整块花岗岩新柱础，再将腐朽柱脚截去一尺二寸，以巴掌榫接配老格木墩接料，外加两道隐蔽熟铁箍，缓缓落架归位。受潮胀裂之斗拱构件，卯口裂宽未逾三毫米者阴干后以鳔胶木屑嵌实；昂嘴、翘头糟朽断折者，按原寸以阴干老香樟或老杉剔凿替换，重装校平后刷熟桐油两道。</p>
+            <div class="plate-box" style="margin-bottom:0;">
+              <img src="assets/plate_np38_courtyard_screen.jpg" alt="传统合院宗祠木构与砖石勒脚实景" style="max-height:36mm; object-fit:cover;">
+              <div class="plate-cap">【图版一】传统宗祠与大院砖石勒脚及木构廊檐实景。高筑花岗岩柱础与糯米灰浆勾缝乃南方多雨地段护木之根本。</div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 秋汛古桥石墩与宗祠柱础防潮加固核定表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:17%;">工程部位</th>
+            <th style="width:24%;">糯米灰浆与垫层配比（重量比）</th>
+            <th style="width:27%;">关键施工工序与养护周期</th>
+            <th style="width:13%;">单位核定工料</th>
+            <th style="width:19%;">竣工验收标准</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="auspicious">古桥迎水石墩深缝勾填</td>
+            <td>熟石灰膏 1 : 水洗细砂 1.5 : 糯米浆 0.08 : 熟桐油 0.03</td>
+            <td>凿除旧浮灰深 4 厘米，清刷洗净，分层嵌实压光；湿草帘遮盖养护 14 日。</td>
+            <td class="auspicious">每平方丈<br>4 官圆 6 角</td>
+            <td>针刺不酥、无干缩裂纹，浸水七日不松脱。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">宗祠柱础防潮垫层换墩</td>
+            <td>熟石灰 1 : 粗砂 2 : 碎砖瓦碴 3（分层夯实三合土）</td>
+            <td>不落架千斤顶分级顶升（每次≤3 毫米），换花岗岩新础，柱脚巴掌榫墩接。</td>
+            <td class="auspicious">每座柱础<br>18 官圆 5 角</td>
+            <td>柱身垂直偏差≤3 毫米，墩接缝宽≤0.5 毫米。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">宗祠勒脚青砖勾缝防碱</td>
+            <td>熟石灰膏 1 : 细砂 1.2 : 糯米浆 0.06</td>
+            <td>清水刷淤＋湿纸浆贴敷脱盐两次，晾干后满浆平缝勾实，养护 10 日。</td>
+            <td class="auspicious">每平方丈<br>3 官圆 4 角</td>
+            <td>墙面干燥无白霜泛碱，砖缝平直饱满。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">桥墩掏空水下抛石托换</td>
+            <td>青石块石干砌嵌塞＋熟石灰 1 : 砂 2 : 红黏土 3 封底</td>
+            <td>围堰排干积水，清底至硬土层，分层夯填三合土，外护块石护坦 1.2 丈。</td>
+            <td class="auspicious">每立方丈<br>26 官圆 0 角</td>
+            <td>基础密实无空洞，汛后覆测无新增沉降。</td>
+          </tr>
+          <tr>
+            <td class="auspicious">宗祠斗拱与梁枋榫卯修补</td>
+            <td>阴干老香樟或老杉木（含水率≤14%）＋鳔胶细木屑</td>
+            <td>编号拆卸受损斗拱，依原寸剔凿新件，重装校正平水，刷熟桐油两道。</td>
+            <td class="auspicious">每攒斗拱<br>11 官圆 8 角</td>
+            <td>榫卯严密不晃动，各层挑出平直一致。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout-box" style="margin-top:1.0mm;">
+        <div class="callout-in">
+          <div class="callout-title">糯米灰浆熬制与陈放火候要诀（朱砂校注）</div>
+          <p class="tight" style="margin-bottom:0;">配制防潮糯米灰浆，切忌以生糯米粉直接拌入石灰。须将上等糯米加清水慢火熬成无颗粒稠粥，滤净米渣后乘微温分次倒入已陈放三十日以上之熟石灰膏，加入水洗细河砂与熟桐油，以木杵反复捶打至手捏成团、离手不散、抹刀压之泛油光为度。若当日未用完，须覆湿布暂存，越宿失效则不可复用。</p>
+        </div>
+      </div>
+
+      <div class="colophon">第二叶 · 鲁班经纬与堪舆秘录（承宪十三年十月十五日 · 第十七卷第十期 · 总第二百零二号）· 宗祠柱础斗拱修复专页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三叶：老宅水口暗渠泄洪坡度与湿洼换土记 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第三叶 · 老宅水口暗渠与湿洼换土工程记</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 第十七卷第十期（总第二百零二号）</td>
+          <td style="text-align:right;">承宪十三年十月十五日（甲子九月十七）</td>
+        </tr>
+      </table>
+
+      <div class="meipi">宅院治水排湿 · 实用水工篇</div>
+      <h2 class="article-h2">老宅水口暗渠泄洪坡度与湿洼换土记</h2>
+      <div class="deck">传统营造所称水口，实为全宅雨水汇集排向街沟河浜之总出口。承宪十三年秋汛实证：凡暗渠纵坡不足、疏于设沉砂井或地坪径铺于湿软淤泥之上者，骤雨即致积水倒灌；凡依古法放坡筑渠并分层换土者，大雨倾盆亦能半时辰内排尽。</div>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:51%;">
+            <h3 class="article-h3" style="margin-top:0;">一、水口暗渠泄洪纵坡与沉砂井定例</h3>
+            <p>庭院暗渠须自最远端天井起，向临街总水口单向放坡，绝不可中途反坡或平底。实测表明，最小纵坡不得低于百分之一点五（即每营造丈落差一寸五分）；凡多进大宅或暴雨频发之番禺、湘南城厢，纵坡宜取百分之二至百分之二点五，以保水流具备自净冲刷力，使细砂落叶随水排净而不致淤塞。</p>
+            <p>暗渠底板必用整块青石或花岗岩平铺并勾严糯米灰缝，两侧以三七灰浆砌青砖渠壁，顶覆厚三寸之活动条石盖板，切忌以灰浆死封盖板，以便每逢芒种、霜降两季启板清掏。暗渠直线每隔三至四丈及一切九十度转弯处，须设深于渠底八寸之方形沉砂井，使瓦屑砾石沉落井底；临近街沟之总水口处则装活动熟铁格栅与石质跌水槛，阻外物倒涌并防鼠蛇钻入。</p>
+          </td>
+          <td style="width:49%;">
+            <h3 class="article-h3" style="margin-top:0;">二、湿洼地坪分层换土与架空通风</h3>
+            <p>遭秋汛水浸后泥土软烂含湿之老宅厅堂，切忌仅于旧砖面加垫一层干砂重铺新砖，否则地下毛细潮气旬日内即复返室内，致使木柱墙裙霉烂。正规治湿工法须先彻底起除旧砖，向下开挖软泥深二尺至三尺（约六十至九十厘米）直至老土硬层。</p>
+            <p>基槽晾晒三日后，底层满铺五寸厚碎砖瓦碴或粗砾石作为毛细隔水断层；其上分层夯实八寸厚三七灰土（三成生石灰拌七成干黄土，每层虚铺四寸夯至二寸五分）。若厅堂铺设木地板，则于灰土顶面砌青砖矮墩架空一尺五寸至二尺，并于前后檐墙勒脚处对开铜网通风孔，令地底空气常年对流，木龙骨与松木地板永保干爽。</p>
+
+            <table class="sec-tbl" style="margin-top:1.1mm; margin-bottom:0;">
+              <tr><td class="sec-beam" colspan="3">室内架空木地板 / 水磨青砖面层（对开铜网通风孔）</td></tr>
+              <tr><td class="sec-stone" style="width:28%;">砖墩架空 1.5–2 尺</td><td class="sec-water" style="width:44%;">地底常年穿风对流层</td><td class="sec-stone" style="width:28%;">砖墩架空</td></tr>
+              <tr><td class="sec-mortar" colspan="3">三七灰土分层夯实层（厚 8–10 寸 · 阻湿承重）</td></tr>
+              <tr><td class="sec-soil" colspan="3">碎砖瓦碴 / 粗砾石毛细隔水断层（厚 5–6 寸 · 坐落老土硬层）</td></tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 水口暗渠断面、坡度与湿洼换土标准表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl ink-head">
+        <thead>
+          <tr>
+            <th style="width:19%;">宅院汇水面积档位</th>
+            <th style="width:15%;">暗渠净宽 × 净深</th>
+            <th style="width:9%;">最小纵坡</th>
+            <th style="width:14%;">沉砂井间距</th>
+            <th style="width:29%;">湿洼分层换土与防潮施工标准</th>
+            <th style="width:14%;">每丈核定造价</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>小型单进天井（≤80 平方尺）</td><td>宽 6 寸 × 深 8 寸</td><td class="auspicious">1.5%</td><td>每 3.0 丈一井</td><td>挖深 2.0 尺：碎砖 4 寸＋三七灰土 6 寸＋粗砂铺砖</td><td class="auspicious">5 官圆 8 角</td></tr>
+          <tr><td>中型二进合院（80–220 平方尺）</td><td>宽 8 寸 × 深 10 寸</td><td class="auspicious">2.0%</td><td>每 3.5 丈一井</td><td>挖深 2.5 尺：碎砖 5 寸＋三七灰土 8 寸＋架空地板</td><td class="auspicious">7 官圆 6 角</td></tr>
+          <tr><td>大型多进宗祠（220–500 平方尺）</td><td>宽 10 寸 × 深 12 寸</td><td class="auspicious">2.2%</td><td>每 4.0 丈一井</td><td>挖深 3.0 尺：粗砾石 6 寸＋双层灰土 10 寸＋通风孔</td><td class="auspicious">10 官圆 4 角</td></tr>
+          <tr><td>临河低洼货栈（＞500 平方尺）</td><td>宽 12 寸 × 深 15 寸</td><td class="auspicious">2.5%</td><td>每 4.0 丈（配铁栅）</td><td>挖深 3.2 尺：块石挤淤 8 寸＋三合土 10 寸＋高门槛</td><td class="auspicious">13 官圆 2 角</td></tr>
+        </tbody>
+      </table>
+
+      <div class="shuanghang-note" style="margin-top:1.2mm;">
+        <table class="shuanghang-grid">
+          <tr>
+            <td>【双行小注三】清掏沉砂井与检视水口铁栅须定为岁修成规：每年芒种入梅前必启盖掏尽积砂，霜降汛后复查暗渠灰缝与条石盖板有无沉陷松动，花小工半日而省大修数十官圆。</td>
+            <td>【双行小注四】凡地基临近河涌潮位者，总水口出口底高程须高出常年高潮位三寸以上，或加设木质单向拍门，外水涨时自动闭紧，内水蓄高则推门自排，避免江潮倒灌。</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="colophon">第三叶 · 鲁班经纬与堪舆秘录（承宪十三年十月十五日 · 第十七卷第十期 · 总第二百零二号）· 水口暗渠与换土专页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四叶：二十六年尺制工价对照录与承宪十三年时代广告 ==================== -->
+<section class="sheet">
+  <div class="folio-frame">
+    <div class="folio-inner">
+
+      <table class="folio-head">
+        <tr>
+          <td style="text-align:left;" class="red">第四叶 · 二十六年尺制工价对照录与时代广告</td>
+          <td style="text-align:center;">鲁班经纬与堪舆秘录 · 第十七卷第十期（总第二百零二号）</td>
+          <td style="text-align:right;">承宪十三年十月十五日（甲子九月十七）</td>
+        </tr>
+      </table>
+
+      <div class="meipi">二十六年三部曲总核 · 1898—1922—1924</div>
+      <h2 class="article-h2">自 1898 戊戌至 1924 甲子营造尺制与工价演进对照录</h2>
+
+      <table class="grid-tbl">
+        <tr>
+          <td style="width:52%;">
+            <p>本刊自公元 1898 年戊戌岁创刊石印旧卷以来，历经承宪十一年（1922）壬戌第一百七十二号，以迄今日承宪十三年（1924）甲子第二百零二号，整整二十有六载。二十六年间，南北水木营建之显要演进有三：</p>
+            <p>其一，尺度核验日趋精密。传统营造曲尺（每尺三十二厘米）与鲁班门光尺虽仍为乡间民宅与宗祠大木作所宗，然桥工、水工与城厢新筑已普遍实行营造尺、门光尺与公制米厘米三轨互核，关键榫卯与石墩沉降误差严控于一毫米之内。</p>
+          </td>
+          <td style="width:48%;">
+            <p>其二，币制账目彻底画一。戊戌旧卷尚须逐项注明库平纹银几两几钱折合官圆；今日自申江、并州、联邦虚都以至湘赣粤乡间修桥公所，工料合同与日工清单已一律通行官圆、角、分，免去银钱平色折耗之繁。</p>
+            <p>其三，大木老料日贵而保固益严。二十六年来，熟手大木与石作日工较戊戌旧制递增约八成至一倍，大径老杉采运日远，故各地公所愈重旧材保护、不落架纠偏与竣工五年保固之约。</p>
+          </td>
+        </tr>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 1898—1924 二十六年营造尺制工价对照表 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:18%;">比较项目</th>
+            <th style="width:20%;">1898 戊戌旧卷（第1卷第2册）</th>
+            <th style="width:20%;">1922 壬戌锁定号（总第172号）</th>
+            <th style="width:21%;">1924 甲子专号（总第202号）</th>
+            <th style="width:21%;">二十六年演进评注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>尺度核验标准</td><td>营造曲尺＋门光真尺为主</td><td>门光尺并刻丁兰尺＋公制换算</td><td>营造尺、门光尺与公制厘米三轨互核</td><td>水工桥工全面附注公制尺寸。</td></tr>
+          <tr><td>账目计价币制</td><td>纹银折合官圆（1两＝1圆4角）</td><td>全刊统一官圆 / 角 / 分</td><td>全刊与工料合同统一官圆 / 角 / 分</td><td>免除旧制银钱平色折耗之弊。</td></tr>
+          <tr><td>熟手大木匠日工</td><td>3 角 5 分（华亭） / 2 角 9 分（并州）</td><td>5 角 8 分（申江） / 4 角 8 分（并州）</td><td class="auspicious">6 角 5 分（申江） / 5 角 6 分（湘粤）</td><td>随米粮物价与精工要求上调。</td></tr>
+          <tr><td>熟手石作匠日工</td><td>3 角 2 分（华亭）</td><td>5 角 5 分（申江）</td><td class="auspicious">6 角 2 分（湘赣粤桥工）</td><td>灾后修桥石工紧缺，工价略升。</td></tr>
+          <tr><td>老杉大梁料（径八寸）</td><td>每丈 4 官圆 7 角 6 分</td><td>每丈 7 官圆 2 角 0 分</td><td class="auspicious">每丈 8 官圆 1 角 0 分</td><td>大径老杉稀缺，须提前定购。</td></tr>
+          <tr><td>糯米灰浆勾缝单价</td><td>每平方丈约 2 官圆 5 角</td><td>每平方丈 3 官圆 8 角</td><td class="auspicious">每平方丈 4 官圆 6 角</td><td>含陈年灰膏、细砂与糯米桐油。</td></tr>
+        </tbody>
+      </table>
+
+      <table class="yuwei-rule">
+        <tr>
+          <td class="yuwei-line"></td>
+          <td class="yuwei-center">◆ 承宪十三年甲子秋令营造器械与古籍广告 ◆</td>
+          <td class="yuwei-line"></td>
+        </tr>
+      </table>
+
+      <table class="ad-grid">
+        <tr>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">番禺万安堂黄杨木真尺</div>
+                <div class="ad-body">精选岭南陈年老黄杨木自然阴干五载，经老匠精刨校直，正面朱墨精刻鲁班真尺八字三十二小字，背面并刻丁兰尺十格及公制厘米对照分度线。耐潮不变形，专供大木掌墨与水工丈量。设番禺西关长寿街，挂号寄递加邮资一角五分。</div>
+                <div class="ad-price">每柄定价：官圆 2 圆 4 角</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">申江涵芬古籍社征抄本</div>
+                <div class="ad-body">本社编纂《历代营造工料汇考》，特向海内藏书家及各地鲁班公所高价征购明清手抄《营造法式》图样、木石公所工价碑拓、古桥修造石工账簿及老匠榫卯秘本。经鉴定确系真本或孤本抄录者，按品相优酬。申江四马路征集部收。</div>
+                <div class="ad-price">每册致酬：官圆 10 圆至 50 圆</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-head">湘南衡岳石木修缮公所</div>
+                <div class="ad-body">专承湘南、赣南、粤北甲子秋汛受损古桥石墩围堰抛石托换、木伸臂桥阶梯换梁加固及宗祠不落架千斤顶换墩纠偏工程。工料明细悉照公所核定官圆价目立约，竣工后具结保固五年。办事处设湘南衡阳南门外石厂坪。</div>
+                <div class="ad-price">明码核价 · 竣工具结保固五年</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-in">
+                <div class="ad-head">番禺广济灰窑糯米灰栈</div>
+                <div class="ad-body">专炼陈年熟石灰膏（水化陈放三十日以上）、过筛水洗细河砂及营造熟桐油，代客依古法配制宗祠防潮勾缝与石墩深缝糯米灰浆。大宗修缮另议批价，备有民船直运各乡水口码头。设番禺河南南石头灰窑坊。</div>
+                <div class="ad-price">每百斤起价：官圆 1 圆 8 角</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon">
+        版权页 · 1898 戊戌初创石印旧卷，1908 戊申改新编月刊 · 承宪十三年十月十五日（公元 1924 年 10 月 15 日 · 甲子年九月十七）第十七卷第十期（总第二百零二号）· 申江总馆印行 · 每册官圆六角
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

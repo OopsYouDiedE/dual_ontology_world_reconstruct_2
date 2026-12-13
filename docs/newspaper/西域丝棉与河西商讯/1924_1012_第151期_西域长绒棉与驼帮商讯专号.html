@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西域絲棉與河西商訊 第一百五十一期 — 承宪十三年十月十二日（西域长绒棉与驼帮商讯专号）</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 195mm 280mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #CFC3A8;
+  color: #2B2520;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet {
+    margin: 0 auto 22px;
+    border: 1px solid #7C6E58;
+  }
+}
+.sheet {
+  width: 195mm;
+  height: 280mm;
+  margin: 0 auto;
+  background: #EBE1C9;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* 窄版账簿左留装订白边（纯 CSS 线框，零圆角、零渐变、零阴影） */
+.binding-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11.5mm;
+  height: 280mm;
+  background: #F4ECD9;
+  border-right: 0.8pt dashed #8C3B2B;
+}
+.stitch-mark {
+  position: absolute;
+  left: 4.5mm;
+  width: 2.2mm;
+  height: 2.2mm;
+  border: 0.9pt solid #8C3B2B;
+  background: #EBE1C9;
+}
+.stitch-top { top: 44mm; }
+.stitch-mid { top: 138mm; }
+.stitch-bot { top: 232mm; }
+.gutter-label {
+  position: absolute;
+  left: 2.6mm;
+  top: 78mm;
+  writing-mode: vertical-rl;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.4pt;
+  letter-spacing: 0.22em;
+  color: #8C3B2B;
+}
+.gutter-folio {
+  position: absolute;
+  left: 2.6mm;
+  bottom: 18mm;
+  writing-mode: vertical-rl;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.14em;
+  color: #5C4E41;
+}
+
+/* 版心框架 */
+.page-body {
+  margin-left: 11.5mm;
+  width: 183.5mm;
+  height: 280mm;
+  padding: 5mm 5.5mm 5mm 4.5mm;
+}
+.ledger-outer {
+  border: 1.8pt solid #2B2520;
+  padding: 1.4pt;
+  width: 100%;
+  height: 270mm;
+}
+.ledger-inner {
+  border: 0.8pt solid #8C3B2B;
+  padding: 2.8mm 3.4mm 2.8mm 3.4mm;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* 报头：魏碑方楷横题 + 报耳 */
+.masthead-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #2B2520;
+  margin-bottom: 1.8mm;
+}
+.masthead-tbl td {
+  vertical-align: middle;
+  padding-bottom: 1.8mm;
+}
+.ear-box {
+  border: 1.1pt solid #8C3B2B;
+  padding: 1.2pt;
+  background: #E4D8BC;
+}
+.ear-in {
+  border: 0.5pt solid #2B2520;
+  padding: 1.2mm 1.4mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.3pt;
+  line-height: 1.38;
+  color: #2B2520;
+}
+.ear-red {
+  color: #8C3B2B;
+  font-size: 6.7pt;
+  letter-spacing: 0.08em;
+}
+.mast-title-zh {
+  font-family: "Local-YujiMai", "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 23.5pt;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-align: center;
+  line-height: 1.08;
+  margin: 0 0 1mm;
+  color: #2B2520;
+}
+.mast-title-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: #8C3B2B;
+}
+.meta-strip {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1pt solid #8C3B2B;
+  margin-bottom: 2mm;
+}
+.meta-strip td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  padding: 0.8mm 0 1.2mm;
+  color: #2B2520;
+  letter-spacing: 0.04em;
+}
+
+/* 专号通栏眉条 */
+.edition-banner {
+  background: #8C3B2B;
+  color: #EBE1C9;
+  text-align: center;
+  padding: 1.4mm 3mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.4pt;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.4mm;
+}
+.edition-sub {
+  border-top: 0.6pt solid #2B2520;
+  border-bottom: 1.2pt solid #2B2520;
+  background: #E4D8BC;
+  text-align: center;
+  padding: 1mm 2mm;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.1pt;
+  color: #2B2520;
+  letter-spacing: 0.07em;
+  margin-bottom: 1.8mm;
+}
+.lead-box {
+  border: 0.8pt solid #8C3B2B;
+  background: #F2E9D5;
+  padding: 1.5mm 2.6mm;
+  margin-bottom: 2mm;
+  font-size: 7.5pt;
+  line-height: 1.44;
+  text-align: justify;
+}
+.lead-tag {
+  display: inline-block;
+  background: #8C3B2B;
+  color: #EBE1C9;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  padding: 0.3mm 1.6mm;
+  margin-right: 1.4mm;
+  letter-spacing: 0.1em;
+}
+
+/* 竖排 8 栏新闻版块（右起竖排） */
+.v8-wrap {
+  border-top: 1.2pt solid #2B2520;
+  border-bottom: 1.2pt solid #2B2520;
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  margin-bottom: 2mm;
+}
+.v8-col {
+  width: 12.5%;
+  height: 103mm;
+  border-left: 0.6pt solid #A7987E;
+  padding: 1.6mm 1.2mm;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+  font-size: 7.3pt;
+  line-height: 1.42;
+  letter-spacing: 0.02em;
+  text-align: justify;
+}
+.v8-col:last-child { border-left: none; }
+.v8-col.tall { height: 112mm; }
+.v8-col.mid { height: 72mm; }
+.v8-col.short { height: 64mm; }
+.v-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.2pt;
+  color: #8C3B2B;
+  border-left: 0.8pt solid #8C3B2B;
+  padding-left: 1mm;
+  margin-left: 1.2mm;
+  letter-spacing: 0.08em;
+}
+.v-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  background: #2B2520;
+  color: #EBE1C9;
+  padding: 1.2mm 0.6mm;
+  margin-left: 1mm;
+  letter-spacing: 0.1em;
+}
+.v-p {
+  margin: 0;
+  text-indent: 2em;
+}
+.v-p.noindent { text-indent: 0; }
+.em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+
+/* 零照片木刻行印与公估朱戳条 */
+.seal-strip-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.4mm;
+}
+.seal-strip-tbl td {
+  vertical-align: top;
+  padding: 0 1.2mm;
+}
+.seal-strip-tbl td:first-child { padding-left: 0; }
+.seal-strip-tbl td:last-child { padding-right: 0; }
+.wood-card {
+  border: 1.2pt solid #2B2520;
+  padding: 1.2pt;
+  background: #E6DABF;
+}
+.wood-card-in {
+  border: 0.6pt solid #8C3B2B;
+  padding: 1.8mm 2.2mm;
+}
+.wood-title {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  color: #8C3B2B;
+  border-bottom: 0.7pt solid #8C3B2B;
+  padding-bottom: 0.6mm;
+  margin-bottom: 1.2mm;
+  letter-spacing: 0.1em;
+}
+.wood-seal {
+  float: right;
+  border: 1.6pt solid #8C3B2B;
+  padding: 0.8pt;
+  margin-left: 2mm;
+  margin-bottom: 1mm;
+  background: #F4ECD9;
+}
+.wood-seal-in {
+  border: 0.5pt solid #8C3B2B;
+  padding: 1mm 1.2mm;
+  writing-mode: vertical-rl;
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 7.6pt;
+  line-height: 1.12;
+  letter-spacing: 0.12em;
+  color: #8C3B2B;
+  text-align: center;
+}
+.wood-p {
+  font-size: 7.1pt;
+  line-height: 1.42;
+  margin: 0 0 0.8mm;
+  text-align: justify;
+}
+
+/* 内版眉脚与分栏 */
+.folio-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.5pt double #2B2520;
+  margin-bottom: 2mm;
+}
+.folio-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  padding-bottom: 1mm;
+  color: #2B2520;
+  letter-spacing: 0.06em;
+}
+.sec-bar {
+  background: #2B2520;
+  color: #EBE1C9;
+  border-left: 4pt solid #8C3B2B;
+  padding: 1.2mm 2.4mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.14em;
+  margin: 0 0 1.8mm;
+}
+.sec-bar.red {
+  background: #8C3B2B;
+  border-left-color: #2B2520;
+}
+
+/* 横排账簿数据表格 */
+table.ledger-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 6.85pt;
+  line-height: 1.32;
+  margin: 0 0 2mm;
+}
+table.ledger-tbl th {
+  background: #DFD2B4;
+  border-top: 1.3pt solid #2B2520;
+  border-bottom: 1pt solid #8C3B2B;
+  border-left: 0.5pt solid #8D7E66;
+  border-right: 0.5pt solid #8D7E66;
+  padding: 1.6pt 2.4pt;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 400;
+  text-align: left;
+  color: #2B2520;
+}
+table.ledger-tbl td {
+  border: 0.5pt solid #9B8C74;
+  padding: 1.6pt 2.4pt;
+  vertical-align: top;
+  background: #EFE6D1;
+}
+table.ledger-tbl tr.alt td {
+  background: #E7DCC2;
+}
+table.ledger-tbl tr.sum-row td {
+  background: #DFD2B4;
+  border-top: 1pt solid #8C3B2B;
+  border-bottom: 1.2pt solid #2B2520;
+}
+table.ledger-tbl .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+}
+.tbl-note {
+  font-size: 6.65pt;
+  line-height: 1.36;
+  color: #4D4238;
+  margin: -1mm 0 1.8mm;
+}
+
+/* 横排双栏正文 */
+.h-cols {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2mm;
+}
+.h-cols > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.4mm;
+  border-right: 0.6pt solid #A7987E;
+}
+.h-cols > tbody > tr > td:first-child { padding-left: 0; }
+.h-cols > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+.col-sub {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.7pt;
+  color: #8C3B2B;
+  border-bottom: 0.8pt solid #8C3B2B;
+  padding-bottom: 0.5mm;
+  margin: 0 0 1.1mm;
+  letter-spacing: 0.06em;
+}
+p.zh {
+  font-size: 7.45pt;
+  line-height: 1.44;
+  text-indent: 2em;
+  text-align: justify;
+  margin: 0 0 1.1mm;
+}
+p.zh.compact {
+  font-size: 7.15pt;
+  line-height: 1.38;
+  margin-bottom: 0.9mm;
+}
+
+/* 木刻行印时代商启网格 */
+.ad-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 1.4mm;
+}
+.ad-grid td {
+  width: 50%;
+  vertical-align: top;
+  padding: 1.2mm;
+}
+.ad-wood {
+  border: 1.5pt solid #2B2520;
+  padding: 1.4pt;
+  background: #E5D9BD;
+}
+.ad-wood-in {
+  border: 0.8pt dashed #8C3B2B;
+  padding: 2mm 2.4mm;
+  min-height: 55mm;
+  position: relative;
+}
+.ad-head-bar {
+  background: #8C3B2B;
+  color: #EBE1C9;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.1em;
+  padding: 1mm 2mm;
+  text-align: center;
+  margin-bottom: 1.4mm;
+}
+.ad-head-bar.ink {
+  background: #2B2520;
+}
+.ad-body {
+  font-size: 7.05pt;
+  line-height: 1.4;
+  text-align: justify;
+  margin: 0 0 1.2mm;
+}
+.ad-price-box {
+  border: 0.7pt solid #8C3B2B;
+  background: #F4ECD9;
+  padding: 1mm 1.6mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.85pt;
+  color: #8C3B2B;
+  text-align: center;
+  margin-bottom: 1.2mm;
+  font-variant-numeric: tabular-nums;
+}
+.ad-foot {
+  border-top: 0.6pt solid #2B2520;
+  padding-top: 0.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.35pt;
+  color: #4A3E33;
+  text-align: center;
+}
+.page-foot-note {
+  position: absolute;
+  left: 3.4mm;
+  right: 3.4mm;
+  bottom: 2.4mm;
+  border-top: 0.8pt solid #8C3B2B;
+  padding-top: 1mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.3pt;
+  color: #5C4E41;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：头版要闻（魏碑横题＋竖排八栏＋木刻行印） ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第一百五十一期 · 第一版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="masthead-tbl">
+          <tr>
+            <td style="width:21%;">
+              <div class="ear-box"><div class="ear-in">
+                <div class="ear-red">双周日刊</div>
+                <div>承宪八年元月创刊</div>
+                <div>兰台铅印商报</div>
+              </div></div>
+            </td>
+            <td style="width:58%;">
+              <h1 class="mast-title-zh">西域絲棉與河西商訊</h1>
+              <div class="mast-title-en">WESTERN SILK, COTTON &amp; HEXI TRADE BIWEEKLY</div>
+            </td>
+            <td style="width:21%;">
+              <div class="ear-box"><div class="ear-in">
+                <div class="ear-red">零售官圆三分</div>
+                <div>全年廿四期七角</div>
+                <div>外埠邮费另计</div>
+              </div></div>
+            </td>
+          </tr>
+        </table>
+
+        <table class="meta-strip">
+          <tr>
+            <td style="width:28%;">第一百五十一期（窄四开四版）</td>
+            <td style="width:42%;text-align:center;">承宪十三年十月十二日 星期日（甲子九月十四）</td>
+            <td style="width:30%;text-align:right;">兰台・凉州・庭州・高昌・疏勒</td>
+          </tr>
+        </table>
+
+        <div class="edition-banner">高昌焉耆新季长绒棉开秤衣分达三成四 瀚海坤舆准轨专列启运东来</div>
+        <div class="edition-sub">疏勒至高昌冬驼帮护商编队启程　于阗秋玉公估暨兰庭铁路凉州甘州初测桩位公布</div>
+
+        <div class="lead-box">
+          <span class="lead-tag">本报导语</span>今秋高昌盆地与焉耆垦区光热丰沛，新季长绒棉衣分率高达百分之三十四，特等皮棉开盘四十四圆八角。瀚海坤舆一四三五公厘准轨专列启运东来，疏勒冬驼帮、于阗秋玉公估及兰庭铁路凉州至甘州初测桩位同步刊布。
+        </div>
+
+        <!-- 竖排 8 栏新闻正版（自右向左依序阅读） -->
+        <div class="v8-wrap">
+          <div class="v8-col tall">
+            <span class="v-kicker">棉市头条</span>
+            <span class="v-head">高昌焉耆新棉开秤</span>
+            <p class="v-p">〔本报高昌・庭州专电〕承宪十三年十月八日，高昌南关棉市与焉耆开都河垦区同日鸣锣开秤。据瀚海坤舆高昌蒸汽打包厂与高昌商务公所联合抽验：今岁天山南麓春灌水足、秋晴无早霜，新产长绒棉绒长三十四至三十八公厘，色泽乳白有丝光。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">经过秤实测，本季平均<span class="em-dot">衣分率高达百分之三十四</span>，较去岁提升一点八个百分点。特等长绒皮棉公估开盘定为官圆四十四圆八角每百斤，较去秋同期上扬三圆二角。棉农现售踊跃，高昌南关打包厂四台蒸汽压包机日夜运转不息。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-head">准轨专列启运东来</span>
+            <p class="v-p">十月十日清晨，首列装运蒸汽紧压铁箍棉包之瀚海坤舆一四三五公厘准轨专列共二十二节棚车，满载精打包长绒皮棉三百六十吨，自高昌货站鸣笛启行，经庭州联运总栈换票转接河西商车与东行大车，直供申江、梁溪、直沽及夏口华商细支纱厂。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-kicker">税则传导</span>
+            <span class="v-head">申江修税声振西域</span>
+            <p class="v-p">〔本报申江・兰台电〕上月甲子八月十八钱塘潮日，申江总商会评议海关进口税则终审草案（见《大东申报》第一八八四四号），力主废除旧约值百抽五固定估价、对洋棉洋纱加征附税以护国产纺织。电讯抵西域后，江南各纱厂纷纷电嘱抢收高昌长绒棉。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">申江、梁溪大厂拟扩纺四十二支以上高支细纱以代舶来洋纱，正须高昌、焉耆长绒棉配纺。本地棉商公议：今冬特等皮棉行情稳中看涨，各收棉栈房务须严防回潮烟熏，坚守含水率不超过百分之七点五之打包公约，以保西域长绒棉金字招牌。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-kicker">铁道勘测</span>
+            <span class="v-head">兰庭初测桩位公布</span>
+            <p class="v-p">〔本报凉州・甘州电〕官办兰庭铁路勘测总队自今春进驻河西中段，历时六月，业已完成凉州北门至甘州南关二百四十五公里选线初测，沿途埋设青石界桩二百四十六座，详测丰乐堡、永昌峡口、山丹东坡与黑河桥涵断面，十月六日已于两府署张榜公布。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">勘测总队总工程师特致函本报重申：兰庭铁路目前仍处初测与预算筹款期，尚未动工铺轨；当前兰台至凉州、甘州、肃州快运仍赖河西公路双吨商车，西域亦仅庭州—高昌—伊丽通准轨，<span class="em-dot">高昌以西至疏勒仍未通铁道</span>，切勿轻信明春通车之讹传。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-kicker">南路驼帮</span>
+            <span class="v-head">疏勒冬驼护商启程</span>
+            <p class="v-p">〔本报疏勒电〕十月五日清晨，疏勒承宪十三年第一号冬驼帮护商大队共双峰驼二百八十峰、大车十六辆、护商团丁廿四名自东门启程，单峰核载百五十公斤、全程脚力官圆十六圆五角，拟廿八至三十二日抵高昌。详细脚力表与于阗秋玉公估并载二、三两版。</p>
+          </div>
+        </div>
+
+        <!-- 底部木刻行印认证栏（零网版照片） -->
+        <table class="seal-strip-tbl">
+          <tr>
+            <td style="width:52%;">
+              <div class="wood-card"><div class="wood-card-in">
+                <div class="wood-seal"><div class="wood-seal-in">高昌棉市<br>衣分验讫</div></div>
+                <div class="wood-title">【高昌长绒棉公估验质木戳记】</div>
+                <p class="wood-p">承宪十三年秋高昌、焉耆新季长绒棉经公所抽验三百余包：衣分率平均百分之三十四，绒长三十四至三十八公厘，合乎瀚海坤舆蒸汽压包及申江细支纱厂配纺统标，特盖朱戳放行东运。</p>
+                <p class="wood-p" style="margin:0;color:#8C3B2B;">公估司秤：周伯谦・买买提江　承宪十三年十月九日</p>
+              </div></div>
+            </td>
+            <td style="width:48%;">
+              <div class="wood-card"><div class="wood-card-in">
+                <div class="wood-seal"><div class="wood-seal-in">兰庭铁路<br>初测界桩</div></div>
+                <div class="wood-title">【兰庭铁路凉州至甘州初测公告摘录】</div>
+                <p class="wood-p">自凉字 001 号基桩至甘字 246 号终桩全长二百四十五公里，青石界桩业已埋定。沿线乡民耕作放牧请勿移动损毁石桩，凡涉农渠避让与公产改道意见，可于十月底前赴凉州甘州府署具呈。</p>
+                <p class="wood-p" style="margin:0;color:#8C3B2B;">官办兰庭铁路勘测总队启</p>
+              </div></div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪十三年十月十二日 · 第一百五十一期第一版（左留装订白边，请勿裁切）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：高昌焉耆长绒棉收购价表与疏勒冬驼帮脚力草料表 ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第一百五十一期 · 第二版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:36%;">西域絲棉與河西商訊 · 第一百五十一期</td>
+            <td style="width:34%;text-align:center;">长绒棉行价与冬驼帮护商专版</td>
+            <td style="width:30%;text-align:right;">第二版 · 承宪十三年十月十二日</td>
+          </tr>
+        </table>
+
+        <div class="sec-bar red">【长绒棉收购账册】承宪十三年秋高昌・焉耆长绒棉分级收购价表（单位：官圆）</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:21%;">棉花品目与等第</th>
+              <th style="width:17%;">产地与交货栈</th>
+              <th style="width:12%;">计价单位</th>
+              <th style="width:10%;">衣分率</th>
+              <th style="width:27%;">绒长与含水验质标准</th>
+              <th style="width:13%;">本期公估价</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>高昌特等长绒皮棉</td>
+              <td>高昌南关打包厂</td>
+              <td>每百斤</td>
+              <td class="num">34.0%</td>
+              <td>绒长 36–38 公厘・含水不逾 7.5%</td>
+              <td class="num">44.80圆</td>
+            </tr>
+            <tr class="alt">
+              <td>高昌一等长绒皮棉</td>
+              <td>高昌南关打包厂</td>
+              <td>每百斤</td>
+              <td class="num">33.2%</td>
+              <td>绒长 34–36 公厘・含水不逾 7.8%</td>
+              <td class="num">41.60圆</td>
+            </tr>
+            <tr>
+              <td>高昌二等长绒皮棉</td>
+              <td>高昌・托克逊交</td>
+              <td>每百斤</td>
+              <td class="num">31.8%</td>
+              <td>绒长 32–34 公厘・含水不逾 8.0%</td>
+              <td class="num">38.20圆</td>
+            </tr>
+            <tr class="alt">
+              <td>焉耆特等长绒皮棉</td>
+              <td>焉耆垦区公栈</td>
+              <td>每百斤</td>
+              <td class="num">33.5%</td>
+              <td>绒长 35–37 公厘・含水不逾 7.5%</td>
+              <td class="num">43.40圆</td>
+            </tr>
+            <tr>
+              <td>高昌一等上好籽棉</td>
+              <td>高昌各乡收购点</td>
+              <td>每百斤</td>
+              <td class="num">34.0%</td>
+              <td>净籽无枯叶、无僵瓣青铃</td>
+              <td class="num">14.80圆</td>
+            </tr>
+            <tr class="alt">
+              <td>蒸汽压包铁箍费</td>
+              <td>瀚海坤舆打包厂</td>
+              <td>每大包四百斤</td>
+              <td class="num">—</td>
+              <td>含防潮麻布包皮与六道铁箍</td>
+              <td class="num">2.60圆</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-note">注：高昌长绒皮棉经瀚海坤舆 1435mm 准轨东运至庭州货栈，再接驳河西商车转兰台、长安、申江。交割一律以官圆现钞或陇原润泽见票即付汇票结算。</div>
+
+        <div class="sec-bar">【未通铁道段专讯】疏勒—焉耆—高昌冬驼帮护商编队发运实录</div>
+        <table class="h-cols">
+          <tr>
+            <td style="width:50%;">
+              <p class="zh compact">白露既过，天山南麓渐入干爽秋凉，正是疏勒至高昌一千二百八十公里<span class="em-dot">未通铁道段</span>冬驼帮发运之黄金季候。十月五日清晨，由疏勒商务公所登记编组之承宪十三年第一号冬驼帮护商大队，共计壮健双峰驼二百八十峰、铁轮大车十六辆、护商团丁二十四名，自疏勒东门点卯启程。</p>
+            </td>
+            <td style="width:50%;">
+              <p class="zh compact">据老驼头阿布都拉与公所执事核定：今冬单峰壮驼核定净载重<span class="em-dot">一百五十公斤</span>（左右偏厢各七十五公斤），严禁超驮伤背；全程行期二十八至三十二日，单峰全程脚力公定官圆十六圆五角（含护商费及宿营井水费）。回程则满载申江细布、川产茯砖茶与精盐西返疏勒，赶在葱岭封雪前供市。</p>
+            </td>
+          </tr>
+        </table>
+
+        <div class="sec-bar red">【冬驼帮账册】疏勒—焉耆—高昌冬驼帮分段脚力与草料表（单峰核载 150 公斤）</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:19%;">行旅区段</th>
+              <th style="width:11%;">驿道里程</th>
+              <th style="width:11%;">常态驼程</th>
+              <th style="width:13%;">单峰分段脚力</th>
+              <th style="width:13%;">沿途草料井费</th>
+              <th style="width:33%;">护商宿营要隘与备忘</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>疏勒—巴楚驿</td>
+              <td class="num">240公里</td>
+              <td>6日</td>
+              <td class="num">3.10圆</td>
+              <td class="num">0.65圆</td>
+              <td>巴楚胡杨林宿营，核验商帮路引</td>
+            </tr>
+            <tr class="alt">
+              <td>巴楚驿—姑墨驿</td>
+              <td class="num">235公里</td>
+              <td>6日</td>
+              <td class="num">3.00圆</td>
+              <td class="num">0.60圆</td>
+              <td>渡河备浅滩向导，夜间严防火烛</td>
+            </tr>
+            <tr>
+              <td>姑墨驿—龟兹驿</td>
+              <td class="num">255公里</td>
+              <td>6日</td>
+              <td class="num">3.25圆</td>
+              <td class="num">0.65圆</td>
+              <td>龟兹西关添补熟盐与修补驼鞍</td>
+            </tr>
+            <tr class="alt">
+              <td>龟兹驿—焉耆</td>
+              <td class="num">290公里</td>
+              <td>7日</td>
+              <td class="num">3.80圆</td>
+              <td class="num">0.75圆</td>
+              <td>过开都河木桥，汇合焉耆长绒棉帮</td>
+            </tr>
+            <tr>
+              <td>焉耆—高昌</td>
+              <td class="num">260公里</td>
+              <td>5至7日</td>
+              <td class="num">3.35圆</td>
+              <td class="num">0.70圆</td>
+              <td>干沟风大，抵高昌直入准轨货栈</td>
+            </tr>
+            <tr class="sum-row">
+              <td>疏勒—高昌全程</td>
+              <td class="num">1,280公里</td>
+              <td>28至32日</td>
+              <td class="num">16.50圆</td>
+              <td class="num">3.35圆</td>
+              <td>单峰载重 150 公斤・护商编队统一号令</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="wood-card" style="margin-top:1.4mm;">
+          <div class="wood-card-in">
+            <div class="wood-seal"><div class="wood-seal-in">疏勒护商<br>冬驼验放</div></div>
+            <div class="wood-title">【冬驼帮编队行宿纪律与货损理赔公约】</div>
+            <p class="wood-p" style="margin:0;">一、凡编入护商大队之商驼，每晚宿营必须依驼头号令围成方阵，外围由护商团丁轮值巡夜，不得私自离队赶夜路。二、每峰驼草料井水按表列三圆三角五分由驼头统筹采买，不得克扣驼料。三、东运玉石、细羊毛及干果若因驼户捆扎不牢致雨雪浸损，照高昌市价由驼帮公保基金先行赔付官圆，再行追责。</p>
+          </div>
+        </div>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪十三年十月十二日 · 第一百五十一期第二版</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：于阗秋季捞玉公估与兰庭铁路初测桩位专版 ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第一百五十一期 · 第三版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:36%;">西域絲棉與河西商訊 · 第一百五十一期</td>
+            <td style="width:34%;text-align:center;">于阗秋玉公估与兰庭初测专版</td>
+            <td style="width:30%;text-align:right;">第三版 · 承宪十三年十月十二日</td>
+          </tr>
+        </table>
+
+        <div class="sec-bar">【昆仑玉市】于阗白玉河秋汛退水捞玉开市　公估抽费百分之一点五</div>
+        <table class="h-cols">
+          <tr>
+            <td style="width:50%;">
+              <p class="zh compact">每年九月下旬至十月中旬，昆仑北坡雪融渐止，于阗城外白玉河、墨玉河水位骤落，河滩鹅卵石间新冲下之玉石籽料显露无遗。今秋于阗玉市公估局已于九月二十八日开印验货，本地采玉户与来自疏勒、长安、申江、联邦虚都之玉器行采办齐集河岸公估棚。</p>
+            </td>
+            <td style="width:50%;">
+              <p class="zh compact">依于阗玉市旧章及商部新规：成交白玉、青白玉、墨玉籽料与山料，一律过天平验重，由资深玉师三人合评润度、绺裂与皮色，开具木刻骑缝公估凭单，按成交官圆总值抽收公估费<span class="em-dot">百分之一点五（1.5%）</span>。凭单随冬驼帮东运高昌及关内，沿途验单放行。</p>
+            </td>
+          </tr>
+        </table>
+
+        <div class="sec-bar red">【于阗玉市公估参考价目表】（公估抽费 1.5%｜单位：官圆）</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:22%;">玉料品目与成色</th>
+              <th style="width:15%;">产地河段</th>
+              <th style="width:13%;">计价单位</th>
+              <th style="width:12%;">公估参考价</th>
+              <th style="width:11%;">抽费 1.5%</th>
+              <th style="width:27%;">玉质品评与销路备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>羊脂白玉头等籽料</td>
+              <td>白玉河中段</td>
+              <td>每斤（十六两）</td>
+              <td class="num">92.00圆</td>
+              <td class="num">1.38圆</td>
+              <td>凝脂无绺、红枣皮，供虚都申江大行</td>
+            </tr>
+            <tr class="alt">
+              <td>上等青白玉籽料</td>
+              <td>白玉河下游</td>
+              <td>每斤</td>
+              <td class="num">34.50圆</td>
+              <td class="num">0.52圆</td>
+              <td>质细光润，宜雕佩件器皿</td>
+            </tr>
+            <tr>
+              <td>中等青白玉籽料</td>
+              <td>白玉河・墨玉河</td>
+              <td>每斤</td>
+              <td class="num">18.50圆</td>
+              <td class="num">0.28圆</td>
+              <td>疏勒玉市岁末定盘大宗主力货</td>
+            </tr>
+            <tr class="alt">
+              <td>墨玉净色籽料</td>
+              <td>墨玉河段</td>
+              <td>每斤</td>
+              <td class="num">26.00圆</td>
+              <td class="num">0.39圆</td>
+              <td>漆黑透光，长安姑苏文房器多用</td>
+            </tr>
+            <tr>
+              <td>昆仑上等青玉山料</td>
+              <td>于阗南山玉矿</td>
+              <td>每十斤</td>
+              <td class="num">48.00圆</td>
+              <td class="num">0.72圆</td>
+              <td>大块整料，供作瓶鼎摆件</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-bar">【铁道勘测档案】兰庭铁路凉州至甘州段初测主要桩位、高程与桥涵简表</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:16%;">初测桩段编号</th>
+              <th style="width:18%;">地名与控制点</th>
+              <th style="width:11%;">累计里程</th>
+              <th style="width:11%;">实测海拔</th>
+              <th style="width:10%;">最大坡度</th>
+              <th style="width:34%;">地质水源与拟建工程备忘</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>凉字 001 号基桩</td>
+              <td>凉州北门外三里</td>
+              <td class="num">0.0公里</td>
+              <td class="num">1,531公尺</td>
+              <td class="num">4.5‰</td>
+              <td>冲积平滩，拟设凉州机务段与货场</td>
+            </tr>
+            <tr class="alt">
+              <td>凉字 068 号桩</td>
+              <td>丰乐堡西缘</td>
+              <td class="num">68.4公里</td>
+              <td class="num">1,785公尺</td>
+              <td class="num">9.2‰</td>
+              <td>缓坡砾石地基，需架干河石桥二座</td>
+            </tr>
+            <tr>
+              <td>永字 124 号桩</td>
+              <td>永昌峡口北坡</td>
+              <td class="num">124.0公里</td>
+              <td class="num">2,012公尺</td>
+              <td class="num">11.8‰</td>
+              <td>本段制高点，拟开浅挖方路堑</td>
+            </tr>
+            <tr class="alt">
+              <td>山字 189 号桩</td>
+              <td>山丹城南草滩</td>
+              <td class="num">189.2公里</td>
+              <td class="num">1,768公尺</td>
+              <td class="num">7.6‰</td>
+              <td>水草丰美，邻近煤炭小窑，宜设加水站</td>
+            </tr>
+            <tr>
+              <td>甘字 246 号终桩</td>
+              <td>甘州南关外五里</td>
+              <td class="num">245.0公里</td>
+              <td class="num">1,482公尺</td>
+              <td class="num">3.8‰</td>
+              <td>避让黑河灌渠，拟建百公尺钢桁桥</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-note">〔工程说明〕兰庭铁路凉州至甘州段二百四十五公里初测仅系选线定桩，全线预算与轨距衔接尚待中央铁道部核议。现时河西走廊客货快运仍全赖兰台—凉州—甘州—肃州公路双吨商车。</div>
+
+        <div class="wood-card" style="margin-top:1.4mm;">
+          <div class="wood-card-in">
+            <div class="wood-seal"><div class="wood-seal-in">于阗玉市<br>公估凭单</div></div>
+            <div class="wood-title">【商旅西行换乘预告：出嘉峪关赴高昌准轨冬令须知】</div>
+            <p class="wood-p" style="margin:0;">十一月一日全国铁道干线将改行冬令运行图。凡关内客商与游人拟出嘉峪关乘河西商车西赴高昌、再转乘瀚海坤舆庭州—伊丽 1435mm 准轨客车者，请注意天山北麓入冬降雪限速，高昌以西至疏勒则仍未通铁道。详悉冬令分段宿站与接驳价目，可参阅本月下旬《铁道与山水游览报》冬令改点专号。</p>
+          </div>
+        </div>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪十三年十月十二日 · 第一百五十一期第三版</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：六埠票汇行情与时代木刻行印商启专版 ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第一百五十一期 · 第四版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:36%;">西域絲棉與河西商訊 · 第一百五十一期</td>
+            <td style="width:34%;text-align:center;">六埠票汇与木刻行印商启版</td>
+            <td style="width:30%;text-align:right;">第四版 · 承宪十三年十月十二日</td>
+          </tr>
+        </table>
+
+        <div class="sec-bar">【六埠官圆票汇与茶布简报】承宪十三年十月十日兰台・庭州・高昌・疏勒商情</div>
+        <div class="v8-wrap" style="margin-bottom:2mm;">
+          <div class="v8-col short">
+            <span class="v-head">六埠票汇划一</span>
+            <p class="v-p">今秋长绒棉与于阗秋玉同时开秤，高昌、疏勒现钞需求骤增。据陇原润泽钱庄十月十日挂牌：兰台汇庭州、高昌、疏勒一律每百圆收汇费官圆一圆二角，电汇三日兑付。</p>
+          </div>
+          <div class="v8-col short">
+            <p class="v-p noindent">较旧时商帮雇镖运现，不仅省费逾半，且免戈壁风雪劫掠之虞。兰台汇申江每百圆贴水九角五分，汇长安五角，凉州、肃州两埠银根平稳，未见拆息骤涨。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">标纱微涨二圆四</span>
+            <p class="v-p">申江二十支标纱（依帝国法定百分之八点五回潮率检重）受海关修税风声牵动，近日在兰台、凉州每包小涨官圆二圆四角；各布庄仍严格执行入甘干耗折算公约。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">川茶细布冬市旺</span>
+            <p class="v-p">川产上等茯砖茶高昌交货价每箱官圆十五圆八角，疏勒交货价十九圆二角；申江十二磅斜纹细布高昌每匹七圆二角，冬驼帮赶在葱岭封雪前加紧装驮西运。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">伊丽秋毛东运</span>
+            <p class="v-p">〔伊丽通讯〕伊丽河谷秋剪细羊毛已由瀚海坤舆准轨货车陆续东运庭州、高昌，洗净打包每百斤公估价官圆二十五圆四角，多由直沽与盛京毛呢厂定购。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">岷州秋归新讯</span>
+            <p class="v-p">〔岷州通讯〕今秋岷州新归开挖丰收，现正上炕微火熏干，预计霜降后成批北运兰台药市，头等全归期货议价约在官圆三十九圆每百斤上下。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">天山北麓备冬</span>
+            <p class="v-p">〔庭州通讯〕瀚海坤舆铁道工程处已于博格达北麓风口及果子沟段开始堆备防雪红松木料与粗砾石，为今冬及来岁准轨防雪加固工程预作筹备。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">下期预告</span>
+            <p class="v-p">本报第一百五十二期拟于十月廿六日发行，届时详录高昌首月长绒棉东运总吨数、疏勒二号冬驼帮启程纪实，及海关税则终审对西域棉价最新影响。</p>
+          </div>
+        </div>
+
+        <div class="sec-bar red" style="margin-bottom:0.8mm;">【时代木刻行印商启】（本报广告悉采铅字线框木刻行印，零网版照片）</div>
+        <table class="ad-grid">
+          <tr>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar">瀚海坤舆 · 高昌打包厂与庭州货栈联运</div>
+                <div class="wood-seal"><div class="wood-seal-in">瀚海坤舆<br>打包联运</div></div>
+                <p class="ad-body">本行高昌蒸汽打包厂备有高压打包机四台，将新季高昌、焉耆长绒棉紧压成四百斤标准铁箍方包，防潮防火、体积缩减四成。入厂打包即可凭联运栈单直装 1435mm 准轨专列运抵庭州总栈，并代办河西商车接驳及栈单七成押汇。</p>
+                <div class="ad-price-box">打包费：每四百斤大包 2.60圆 ｜ 准轨联运直达庭州总栈</div>
+                <div class="ad-foot">厂址：高昌南关铁路货站旁 ｜ 庭州西站广场东总栈</div>
+              </div></div>
+            </td>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar ink">陇原润泽钱庄 · 兰台庭州疏勒票汇</div>
+                <div class="wood-seal"><div class="wood-seal-in">陇原润泽<br>官圆通汇</div></div>
+                <p class="ad-body">西域商路迢遥，携现不便。本号资本雄厚，于兰台、凉州、甘州、肃州、庭州、高昌、疏勒七埠均设分号，专办帝国官圆票汇、电汇及长绒棉玉料押汇。随到随兑足额官圆现钞，绝不搭折杂票，免除驼帮运现之险。</p>
+                <div class="ad-price-box">今秋划一汇费：兰台—庭州—疏勒 每百圆 1.20圆</div>
+                <div class="ad-foot">总号：兰台金城东大街四十六号 ｜ 高昌・疏勒分号</div>
+              </div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar">疏勒天山毛毯工场 · 纯羊毛毯与冬毡</div>
+                <div class="wood-seal"><div class="wood-seal-in">天山毛毯<br>疏勒手织</div></div>
+                <p class="ad-body">本工场聘请疏勒、于阗两地世家织匠八十余名，精选葱岭与天山南麓上等细羊毛，以天然茜草、核桃皮、靛蓝浸染，纯手工密结栽绒。所出客厅地毯、石榴纹挂毯、防寒鞍垫及驼帮厚冬毡，色泽沉厚、久踏不倒，可按尺寸定制。</p>
+                <div class="ad-price-box">手工栽绒地毯：每方尺 1.40圆起 ｜ 代办驼帮打包东运</div>
+                <div class="ad-foot">工场：疏勒南关织坊街九号 ｜ 高昌西门德顺栈代售</div>
+              </div></div>
+            </td>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar ink">西域丝棉与河西商讯 · 承宪十四年预订</div>
+                <div class="wood-seal"><div class="wood-seal-in">河西商讯<br>六载老报</div></div>
+                <p class="ad-body">本报自承宪八年创刊以来，已历六载、发行逾一百五十期，专以翔实核对丝棉、药材、玉石、驼帮、河西公路汽车与兰庭铁道勘测商讯为本分。左留账簿白边，便各商号穿线合订，诚为西域商界案头必备。</p>
+                <div class="ad-price-box">零售每份官圆三分 ｜ 全年廿四期预订官圆七角</div>
+                <div class="ad-foot">代派：兰台・凉州・肃州・庭州・高昌・疏勒各商务公所</div>
+              </div></div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪十三年十月十二日 · 第一百五十一期第四版（本号终）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

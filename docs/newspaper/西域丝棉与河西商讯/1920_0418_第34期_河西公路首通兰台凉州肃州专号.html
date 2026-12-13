@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>西域絲棉與河西商訊 第三十四期 — 承宪九年四月十八日（河西公路首通兰台凉州肃州专号）</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 195mm 280mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #CFC3A8;
+  color: #2B2520;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet {
+    margin: 0 auto 22px;
+    border: 1px solid #7C6E58;
+  }
+}
+.sheet {
+  width: 195mm;
+  height: 280mm;
+  margin: 0 auto;
+  background: #EBE1C9;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* 窄版账簿左留装订白边（纯 CSS 线框，零圆角、零渐变、零阴影） */
+.binding-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11.5mm;
+  height: 280mm;
+  background: #F4ECD9;
+  border-right: 0.8pt dashed #8C3B2B;
+}
+.stitch-mark {
+  position: absolute;
+  left: 4.5mm;
+  width: 2.2mm;
+  height: 2.2mm;
+  border: 0.9pt solid #8C3B2B;
+  background: #EBE1C9;
+}
+.stitch-top { top: 44mm; }
+.stitch-mid { top: 138mm; }
+.stitch-bot { top: 232mm; }
+.gutter-label {
+  position: absolute;
+  left: 2.6mm;
+  top: 78mm;
+  writing-mode: vertical-rl;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.4pt;
+  letter-spacing: 0.22em;
+  color: #8C3B2B;
+}
+.gutter-folio {
+  position: absolute;
+  left: 2.6mm;
+  bottom: 18mm;
+  writing-mode: vertical-rl;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.14em;
+  color: #5C4E41;
+}
+
+/* 版心框架 */
+.page-body {
+  margin-left: 11.5mm;
+  width: 183.5mm;
+  height: 280mm;
+  padding: 5mm 5.5mm 5mm 4.5mm;
+}
+.ledger-outer {
+  border: 1.8pt solid #2B2520;
+  padding: 1.4pt;
+  width: 100%;
+  height: 270mm;
+}
+.ledger-inner {
+  border: 0.8pt solid #8C3B2B;
+  padding: 2.8mm 3.4mm 2.8mm 3.4mm;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* 报头：魏碑方楷横题 + 报耳 */
+.masthead-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #2B2520;
+  margin-bottom: 1.8mm;
+}
+.masthead-tbl td {
+  vertical-align: middle;
+  padding-bottom: 1.8mm;
+}
+.ear-box {
+  border: 1.1pt solid #8C3B2B;
+  padding: 1.2pt;
+  background: #E4D8BC;
+}
+.ear-in {
+  border: 0.5pt solid #2B2520;
+  padding: 1.2mm 1.4mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.3pt;
+  line-height: 1.38;
+  color: #2B2520;
+}
+.ear-red {
+  color: #8C3B2B;
+  font-size: 6.7pt;
+  letter-spacing: 0.08em;
+}
+.mast-title-zh {
+  font-family: "Local-YujiMai", "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 23.5pt;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-align: center;
+  line-height: 1.08;
+  margin: 0 0 1mm;
+  color: #2B2520;
+}
+.mast-title-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: #8C3B2B;
+}
+.meta-strip {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1pt solid #8C3B2B;
+  margin-bottom: 2mm;
+}
+.meta-strip td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  padding: 0.8mm 0 1.2mm;
+  color: #2B2520;
+  letter-spacing: 0.04em;
+}
+
+/* 专号通栏眉条 */
+.edition-banner {
+  background: #8C3B2B;
+  color: #EBE1C9;
+  text-align: center;
+  padding: 1.4mm 3mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.4pt;
+  letter-spacing: 0.12em;
+  margin-bottom: 1.4mm;
+}
+.edition-sub {
+  border-top: 0.6pt solid #2B2520;
+  border-bottom: 1.2pt solid #2B2520;
+  background: #E4D8BC;
+  text-align: center;
+  padding: 1mm 2mm;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  color: #2B2520;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.8mm;
+}
+.lead-box {
+  border: 0.8pt solid #8C3B2B;
+  background: #F2E9D5;
+  padding: 1.5mm 2.6mm;
+  margin-bottom: 2mm;
+  font-size: 7.5pt;
+  line-height: 1.44;
+  text-align: justify;
+}
+.lead-tag {
+  display: inline-block;
+  background: #8C3B2B;
+  color: #EBE1C9;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  padding: 0.3mm 1.6mm;
+  margin-right: 1.4mm;
+  letter-spacing: 0.1em;
+}
+
+/* 竖排 8 栏新闻版块（右起竖排，每行 8 栏或双层 4+4 栏） */
+.v8-wrap {
+  border-top: 1.2pt solid #2B2520;
+  border-bottom: 1.2pt solid #2B2520;
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  margin-bottom: 2mm;
+}
+.v8-col {
+  width: 12.5%;
+  height: 103mm;
+  border-left: 0.6pt solid #A7987E;
+  padding: 1.6mm 1.2mm;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+  font-size: 7.3pt;
+  line-height: 1.42;
+  letter-spacing: 0.02em;
+  text-align: justify;
+}
+.v8-col:last-child { border-left: none; }
+.v8-col.tall { height: 112mm; }
+.v8-col.mid { height: 76mm; }
+.v8-col.short { height: 64mm; }
+.v-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.2pt;
+  color: #8C3B2B;
+  border-left: 0.8pt solid #8C3B2B;
+  padding-left: 1mm;
+  margin-left: 1.2mm;
+  letter-spacing: 0.08em;
+}
+.v-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  background: #2B2520;
+  color: #EBE1C9;
+  padding: 1.2mm 0.6mm;
+  margin-left: 1mm;
+  letter-spacing: 0.1em;
+}
+.v-p {
+  margin: 0;
+  text-indent: 2em;
+}
+.v-p.noindent { text-indent: 0; }
+.em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+
+/* 零照片木刻行印与公估朱戳条 */
+.seal-strip-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.4mm;
+}
+.seal-strip-tbl td {
+  vertical-align: top;
+  padding: 0 1.2mm;
+}
+.seal-strip-tbl td:first-child { padding-left: 0; }
+.seal-strip-tbl td:last-child { padding-right: 0; }
+.wood-card {
+  border: 1.2pt solid #2B2520;
+  padding: 1.2pt;
+  background: #E6DABF;
+}
+.wood-card-in {
+  border: 0.6pt solid #8C3B2B;
+  padding: 1.8mm 2.2mm;
+}
+.wood-title {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  color: #8C3B2B;
+  border-bottom: 0.7pt solid #8C3B2B;
+  padding-bottom: 0.6mm;
+  margin-bottom: 1.2mm;
+  letter-spacing: 0.1em;
+}
+.wood-seal {
+  float: right;
+  border: 1.6pt solid #8C3B2B;
+  padding: 0.8pt;
+  margin-left: 2mm;
+  margin-bottom: 1mm;
+  background: #F4ECD9;
+}
+.wood-seal-in {
+  border: 0.5pt solid #8C3B2B;
+  padding: 1mm 1.2mm;
+  writing-mode: vertical-rl;
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 7.6pt;
+  line-height: 1.12;
+  letter-spacing: 0.12em;
+  color: #8C3B2B;
+  text-align: center;
+}
+.wood-p {
+  font-size: 7.1pt;
+  line-height: 1.42;
+  margin: 0 0 0.8mm;
+  text-align: justify;
+}
+
+/* 内版眉脚与分栏 */
+.folio-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.5pt double #2B2520;
+  margin-bottom: 2mm;
+}
+.folio-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  padding-bottom: 1mm;
+  color: #2B2520;
+  letter-spacing: 0.06em;
+}
+.sec-bar {
+  background: #2B2520;
+  color: #EBE1C9;
+  border-left: 4pt solid #8C3B2B;
+  padding: 1.2mm 2.4mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.14em;
+  margin: 0 0 1.8mm;
+}
+.sec-bar.red {
+  background: #8C3B2B;
+  border-left-color: #2B2520;
+}
+.art-h {
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 13pt;
+  font-weight: 400;
+  text-align: center;
+  margin: 0 0 0.8mm;
+  letter-spacing: 0.1em;
+  color: #2B2520;
+}
+.art-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.8pt;
+  text-align: center;
+  color: #8C3B2B;
+  margin: 0 0 1.8mm;
+  letter-spacing: 0.08em;
+}
+
+/* 横排账簿数据表格 */
+table.ledger-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 6.9pt;
+  line-height: 1.34;
+  margin: 0 0 2mm;
+}
+table.ledger-tbl th {
+  background: #DFD2B4;
+  border-top: 1.3pt solid #2B2520;
+  border-bottom: 1pt solid #8C3B2B;
+  border-left: 0.5pt solid #8D7E66;
+  border-right: 0.5pt solid #8D7E66;
+  padding: 1.6pt 2.4pt;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 400;
+  text-align: left;
+  color: #2B2520;
+}
+table.ledger-tbl td {
+  border: 0.5pt solid #9B8C74;
+  padding: 1.6pt 2.4pt;
+  vertical-align: top;
+  background: #EFE6D1;
+}
+table.ledger-tbl tr.alt td {
+  background: #E7DCC2;
+}
+table.ledger-tbl tr.sum-row td {
+  background: #DFD2B4;
+  border-top: 1pt solid #8C3B2B;
+  border-bottom: 1.2pt solid #2B2520;
+}
+table.ledger-tbl .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+}
+.tbl-note {
+  font-size: 6.7pt;
+  line-height: 1.38;
+  color: #4D4238;
+  margin: -1mm 0 2mm;
+}
+
+/* 横排双栏正文 */
+.h-cols {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2mm;
+}
+.h-cols > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.4mm;
+  border-right: 0.6pt solid #A7987E;
+}
+.h-cols > tbody > tr > td:first-child { padding-left: 0; }
+.h-cols > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+.col-sub {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  color: #8C3B2B;
+  border-bottom: 0.8pt solid #8C3B2B;
+  padding-bottom: 0.5mm;
+  margin: 0 0 1.1mm;
+  letter-spacing: 0.06em;
+}
+p.zh {
+  font-size: 7.5pt;
+  line-height: 1.46;
+  text-indent: 2em;
+  text-align: justify;
+  margin: 0 0 1.2mm;
+}
+p.zh.compact {
+  font-size: 7.2pt;
+  line-height: 1.4;
+  margin-bottom: 1mm;
+}
+p.zh.noindent { text-indent: 0; }
+
+/* 木刻行印时代商启网格 */
+.ad-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 1.4mm;
+}
+.ad-grid td {
+  width: 50%;
+  vertical-align: top;
+  padding: 1.2mm;
+}
+.ad-wood {
+  border: 1.5pt solid #2B2520;
+  padding: 1.4pt;
+  background: #E5D9BD;
+}
+.ad-wood-in {
+  border: 0.8pt dashed #8C3B2B;
+  padding: 2mm 2.4mm;
+  min-height: 55mm;
+  position: relative;
+}
+.ad-head-bar {
+  background: #8C3B2B;
+  color: #EBE1C9;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.1em;
+  padding: 1mm 2mm;
+  text-align: center;
+  margin-bottom: 1.4mm;
+}
+.ad-head-bar.ink {
+  background: #2B2520;
+}
+.ad-body {
+  font-size: 7.1pt;
+  line-height: 1.42;
+  text-align: justify;
+  margin: 0 0 1.2mm;
+}
+.ad-price-box {
+  border: 0.7pt solid #8C3B2B;
+  background: #F4ECD9;
+  padding: 1mm 1.6mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.9pt;
+  color: #8C3B2B;
+  text-align: center;
+  margin-bottom: 1.2mm;
+  font-variant-numeric: tabular-nums;
+}
+.ad-foot {
+  border-top: 0.6pt solid #2B2520;
+  padding-top: 0.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  color: #4A3E33;
+  text-align: center;
+}
+.page-foot-note {
+  position: absolute;
+  left: 3.4mm;
+  right: 3.4mm;
+  bottom: 2.4mm;
+  border-top: 0.8pt solid #8C3B2B;
+  padding-top: 1mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.3pt;
+  color: #5C4E41;
+  text-align: center;
+  letter-spacing: 0.06em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：头版要闻（魏碑横题＋竖排八栏＋木刻行印） ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第三十四期 · 第一版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="masthead-tbl">
+          <tr>
+            <td style="width:21%;">
+              <div class="ear-box"><div class="ear-in">
+                <div class="ear-red">双周日刊</div>
+                <div>承宪八年元月创刊</div>
+                <div>兰台铅印商报</div>
+              </div></div>
+            </td>
+            <td style="width:58%;">
+              <h1 class="mast-title-zh">西域絲棉與河西商訊</h1>
+              <div class="mast-title-en">WESTERN SILK, COTTON &amp; HEXI TRADE BIWEEKLY</div>
+            </td>
+            <td style="width:21%;">
+              <div class="ear-box"><div class="ear-in">
+                <div class="ear-red">零售官圆三分</div>
+                <div>全年廿四期七角</div>
+                <div>外埠邮费另计</div>
+              </div></div>
+            </td>
+          </tr>
+        </table>
+
+        <table class="meta-strip">
+          <tr>
+            <td style="width:26%;">第三十四期（窄四开四版）</td>
+            <td style="width:44%;text-align:center;">承宪九年四月十八日 星期日（庚申二月三十）</td>
+            <td style="width:30%;text-align:right;">兰台・凉州・庭州・高昌・疏勒</td>
+          </tr>
+        </table>
+
+        <div class="edition-banner">河西商运汽车公路首通兰台凉州肃州 五日一班茶棉运价定章公布</div>
+        <div class="edition-sub">庭州高昌伊丽准轨春修竣事　高昌以西至疏勒仍凭驼帮大车接驳</div>
+
+        <div class="lead-box">
+          <span class="lead-tag">本报导语</span>陇原润泽与官办路政处修整乌鞘岭路基告竣，今春首开兰台至凉州肃州双吨商车。各帮砖茶当归西运及高昌棉货东来，均照新章核价。本报今特辟四版专号，详录首通运价、准轨春修、岷州药市与棉纱干耗公约。
+        </div>
+
+        <!-- 竖排 8 栏新闻正版（自右向左依序阅读） -->
+        <div class="v8-wrap">
+          <div class="v8-col tall">
+            <span class="v-kicker">头条专电</span>
+            <span class="v-head">金城铁桥发车记盛</span>
+            <p class="v-p">〔本报兰台专电〕承宪九年四月十五日晨，金城黄河铁桥北岸彩棚高悬，官办河西路政处暨陇原润泽汽车行联合举行河西商运汽车公路首通典礼。首班双吨实心胎商运汽车三辆，满载川产茯砖茶、岷州头等当归、申江二十支棉纱及官署邮袋，于上午七时正鸣笛启程。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">商车西出永登，盘旋翻越海拔三千余公尺之<span class="em-dot">乌鞘岭</span>，次日下午安抵凉州南关货栈，再经永昌、山丹、甘州与高台，历四日直达肃州鼓楼西站。全程七百四十公里，较旧式骡马大车二十余日之程缩短逾五倍，沿途官民观者如堵，皆称河西千年驿道一新耳目。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-head">两年踏勘终告落成</span>
+            <p class="v-p">查承宪七年（一九一八）夏，东方地理学会曾遣勘测队赴河西走廊东段踏勘乌鞘岭至凉州、甘州地质水源（详载《欧亚陆桥与边疆纪行》第五期）。两年来官办路政处砌筑干垒石护坡九公里，削缓急弯十七处，增设古浪峡至高台碎石垫层与排水涵洞，终成双吨商车坦途。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">兹经路政处与陇原润泽会衔公布定章：自四月十八日起，兰台与肃州间<span class="em-dot">每五日对开定期商车一班</span>（逢阳历三、八日发车），中途凉州、甘州设固定装卸栈房与油水站。各帮砖茶、药材、棉布、羊毛、驼绒托运，一律照官定分段价目以官圆核收，严禁车夫私索酒钱。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-kicker">西域准轨</span>
+            <span class="v-head">庭州高昌伊丽春修竣</span>
+            <p class="v-p">〔本报庭州・高昌电〕天山北麓至吐谷东缘之庭州—高昌—伊丽一四三五公厘准轨铁道，入春以来经瀚海坤舆铁道工程处全线巡检，更换冻胀腐朽枕木三千二百余根，疏浚博格达北麓融雪泄洪涵洞十四处，并于果子沟峡谷加固木石护墙，已于四月十二日验收竣事。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">即日起庭州至高昌货运直达班列增至每周三班，专接高昌余棉与伊丽春毛。本报特此郑重注记：帝国西域铁道现仅庭州、高昌、伊丽间通准轨，河西兰庭铁路尚在远期筹勘；<span class="em-dot">高昌以西经焉耆至疏勒仍未通铁道</span>，一切商旅货品均凭驼帮与铁轮大车分站接驳。</p>
+          </div>
+          <div class="v8-col tall">
+            <span class="v-kicker">路政规程</span>
+            <span class="v-head">双吨商车装卸要约</span>
+            <p class="v-p">一、每车核定载货两千公斤，附车厢前部客座四席，严禁超载损轴。二、遇乌鞘岭春雪泥泞或山洪冲毁路肩，随车技工须加挂铁链缓行，必要时于永登、古浪停候半日，客货不得催促冒险。三、每件货箱须油布竹篾捆扎，单件不得逾百公斤。</p>
+          </div>
+          <div class="v8-col tall">
+            <p class="v-p noindent">四、煤油、火柴等易燃品另编专车运送，不得与砖茶棉纱混装。五、货主可于兰台、凉州、甘州、肃州四站投保公路水火盗抢货险，保费按声明货值百分之一点二计收。六、本报第二版详载分段运价与宿站时刻，第三版载岷州当归春市与入甘棉纱干耗公约。</p>
+          </div>
+        </div>
+
+        <!-- 底部木刻行印认证栏（零网版照片） -->
+        <table class="seal-strip-tbl">
+          <tr>
+            <td style="width:52%;">
+              <div class="wood-card"><div class="wood-card-in">
+                <div class="wood-seal"><div class="wood-seal-in">河西路政<br>首通验讫</div></div>
+                <div class="wood-title">【官办河西路政处木刻查验记】</div>
+                <p class="wood-p">乌鞘岭至肃州全长七百四十公里路基、石护坡及十二座木石涵桥，业经路政处会同陇原润泽技师实车满载两吨试行往返无虞，准予承宪九年四月十八日起按五日一班照章开行商运。</p>
+                <p class="wood-p" style="margin:0;color:#8C3B2B;">查验员：李承勋・马文藻　承宪九年四月十六日印</p>
+              </div></div>
+            </td>
+            <td style="width:48%;">
+              <div class="wood-card"><div class="wood-card-in">
+                <div class="wood-seal"><div class="wood-seal-in">本报编辑<br>商情实录</div></div>
+                <div class="wood-title">【本报零照纯铅字账簿体例说明】</div>
+                <p class="wood-p">本报专为河西与西域商帮、药栈、棉行、驼户印行，力求轻便耐携、数据详确，全版不附网版铜照，专以魏碑横题、竖排商讯与横排官圆价目表成册，左侧留白以便商号穿线合订备查。</p>
+                <p class="wood-p" style="margin:0;color:#8C3B2B;">馆址：兰台金城南大街三十八号铅印局</p>
+              </div></div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪九年四月十八日 · 第三十四期第一版（左留装订白边，请勿裁切）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：河西公路首通分段运价与西域接驳时刻专版 ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第三十四期 · 第二版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:36%;">西域絲棉與河西商訊 · 第三十四期</td>
+            <td style="width:34%;text-align:center;">河西公路运价与西域接驳专版</td>
+            <td style="width:30%;text-align:right;">第二版 · 承宪九年四月十八日</td>
+          </tr>
+        </table>
+
+        <div class="sec-bar red">【官定运价账册】河西公路首通双吨商车分段运价及时刻表（承宪九年四月十八日施行）</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:23%;">行车区段</th>
+              <th style="width:10%;">里程</th>
+              <th style="width:10%;">耗时</th>
+              <th style="width:13%;">普货/百公斤</th>
+              <th style="width:13%;">细货/百公斤</th>
+              <th style="width:11%;">客座票价</th>
+              <th style="width:20%;">沿途宿站与加水添油点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>兰台（金城）—永登—凉州</td>
+              <td class="num">275公里</td>
+              <td>1.5日</td>
+              <td class="num">4.20圆</td>
+              <td class="num">4.80圆</td>
+              <td class="num">9.00圆</td>
+              <td>永登驿・乌鞘岭・古浪峡</td>
+            </tr>
+            <tr class="alt">
+              <td>凉州—永昌—山丹—甘州</td>
+              <td class="num">245公里</td>
+              <td>1.5日</td>
+              <td class="num">3.80圆</td>
+              <td class="num">4.40圆</td>
+              <td class="num">8.20圆</td>
+              <td>永昌西关・山丹马营</td>
+            </tr>
+            <tr>
+              <td>甘州—高台—肃州</td>
+              <td class="num">220公里</td>
+              <td>1.0日</td>
+              <td class="num">3.40圆</td>
+              <td class="num">4.00圆</td>
+              <td class="num">7.20圆</td>
+              <td>临泽渡・高台・临水驿</td>
+            </tr>
+            <tr class="sum-row">
+              <td>兰台—肃州全程直达</td>
+              <td class="num">740公里</td>
+              <td>4.0日</td>
+              <td class="num">11.40圆</td>
+              <td class="num">13.00圆</td>
+              <td class="num">24.00圆</td>
+              <td>五日一班（逢阳历三、八日）</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-note">注一：普货系指茯砖茶、棉布、粗羊毛、甘草、原棉与食盐；细货系指岷州头等当归、鹿茸、绸缎、轧花机零件及西药。注二：凡单件超长逾二公尺或须占双席者，加收两成装车费；客座每位准随身携带行李二十公斤，逾重照细货核收。</div>
+
+        <div class="sec-bar">【西域联运参照】肃州以西至高昌・庭州・伊丽准轨暨疏勒驼帮接驳时刻表</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:22%;">接驳区段</th>
+              <th style="width:20%;">运输方式与轨距路况</th>
+              <th style="width:10%;">里程</th>
+              <th style="width:12%;">春季耗时</th>
+              <th style="width:18%;">核定运价基准</th>
+              <th style="width:18%;">枢纽备忘</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>肃州—嘉峪关—瓜州—高昌</td>
+              <td>戈壁驿道大车・商驼</td>
+              <td class="num">980公里</td>
+              <td>22至26日</td>
+              <td class="num">14.50圆/百公斤</td>
+              <td>出关验票・猩猩峡备水</td>
+            </tr>
+            <tr class="alt">
+              <td>高昌—庭州—伊丽</td>
+              <td>1435mm 准轨客货车</td>
+              <td class="num">690公里</td>
+              <td>24小时</td>
+              <td class="num">货12.80圆/吨・客13.80圆</td>
+              <td>春修竣事・每周三班</td>
+            </tr>
+            <tr>
+              <td>高昌—焉耆—疏勒</td>
+              <td>未通铁道・驼帮与大车</td>
+              <td class="num">1,280公里</td>
+              <td>26至30日</td>
+              <td class="num">单峰脚力 15.80圆</td>
+              <td>单峰载150公斤・随帮宿营</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 竖排 8 栏商讯评议：汽车与驼帮大车脚力消长 -->
+        <div class="sec-bar red" style="margin-bottom:1.4mm;">【河西商讯评议】双吨商车既通，茶棉药材脚力几何消长</div>
+        <div class="v8-wrap">
+          <div class="v8-col mid">
+            <span class="v-head">论商车之速与准</span>
+            <p class="v-p">河西走廊绵亘千里，东来川茶棉布、西来皮毛棉玉，历来全赖骆驼骡马与铁轮大车缓行。今岁兰台至肃州商运汽车公路虽仅五日一班、每班三车，运量尚不足以取代全部驼帮，然其效验已在「速」与「准」二字。</p>
+          </div>
+          <div class="v8-col mid">
+            <p class="v-p noindent">昔日岷州新归与川产春茶自兰台西运肃州，动辄滞留二十余日，银钱周转压息极重；今改搭双吨商车，四日即可抵肃州交栈，不仅免去沿途雨淋鼠耗，更令兰台、凉州、甘州、肃州四埠商情互通如比邻。</p>
+          </div>
+          <div class="v8-col mid">
+            <span class="v-head">乌鞘岭盘山道规约</span>
+            <p class="v-p">乌鞘岭垭口海拔逾三千公尺，虽已届仲春，每遇北风骤起仍常降飞雪。路政处已于岭顶设避风石屋与炭火热茶驿站，常备碎石砂袋与防滑铁链。凡商车上坡遇雾，必须鸣笛缓进，下坡严禁空档溜车。</p>
+          </div>
+          <div class="v8-col mid">
+            <p class="v-p noindent">又查凉州至甘州段沿途多农灌支渠，去年修路时已改建青石木面桥九座，载重核定五吨。沿线乡民赶大车过桥时，须依路政标牌让行定期商车，不得于桥面停歇喂牲，违者由地方巡警劝罚。</p>
+          </div>
+          <div class="v8-col mid">
+            <span class="v-head">东车北轨南驼并行</span>
+            <p class="v-p">近有外埠客商误闻河西公路通车，竟以为铁道已直抵疏勒，实属大谬。查目前帝国西进干线：河西东段为双吨汽车公路，兰庭铁路尚待勘测；天山北麓庭州、高昌、伊丽间方通一四三五公厘准轨。</p>
+          </div>
+          <div class="v8-col mid">
+            <p class="v-p noindent">至于肃州出嘉峪关经瓜州赴高昌之戈壁，及高昌以西经焉耆至疏勒、于阗之漫漫南路，均未通铁道，汽车亦难独支。故今后十年间，西域商运必成<span class="em-dot">东段汽车、北麓准轨、南路驼帮</span>三者互补共济之格局。</p>
+          </div>
+          <div class="v8-col mid">
+            <span class="v-head">干线客运并进讯</span>
+            <p class="v-p">又悉关内申江、直沽、盛京、会宁干线铁道，今夏拟试行冰泉特快双层冷槽卧车以利暑期行旅。边疆汽车商道与干线近代化客运同春并进，关内采办商西出兰台、凉州采买药材棉毛，往返时日必大为省减。</p>
+          </div>
+          <div class="v8-col mid">
+            <p class="v-p noindent">本报建议各商帮：高价轻货如头等当归、精制绸纱、机件零件及紧急汇票，宜优先交兰肃双吨商车速递；大宗粗毛、砖茶、籽棉仍宜与老牌驼帮订立常年包脚合同，轻重分流，则成本最省而周转最灵。</p>
+          </div>
+        </div>
+
+        <div class="wood-card" style="margin-top:1.4mm;">
+          <div class="wood-card-in">
+            <div class="wood-seal"><div class="wood-seal-in">兰肃商车<br>班期核定</div></div>
+            <div class="wood-title">【承宪九年四月下旬兰台—肃州商车对开班期表】</div>
+            <p class="wood-p" style="margin:0;">兰台西发班期：四月十八日、四月廿三日、四月廿八日、五月三日（均晨七时正由金城黄河铁桥北岸总站准时鸣笛启程）。肃州东发班期：四月廿三日、四月廿八日、五月三日、五月八日（均晨七时正由肃州鼓楼西站发车）。托运货件须于发车前一日下午四时前过秤入栈，逾时顺延下班。</p>
+          </div>
+        </div>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪九年四月十八日 · 第三十四期第二版</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：岷州药材春市与入甘棉纱干耗核算专版 ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第三十四期 · 第三版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:36%;">西域絲棉與河西商訊 · 第三十四期</td>
+            <td style="width:34%;text-align:center;">药材公估与棉纱干耗核算专版</td>
+            <td style="width:30%;text-align:right;">第三版 · 承宪九年四月十八日</td>
+          </tr>
+        </table>
+
+        <div class="sec-bar">【春季药市与纺纱核算】岷州当归甘草开盘暨沿海 8.5% 回潮棉纱入甘干耗公约</div>
+        <table class="h-cols">
+          <tr>
+            <td style="width:48%;">
+              <div class="col-sub">岷州当归、河西甘草春市开盘纪实</div>
+              <p class="zh compact">今春陇中雪融甚匀，岷州洮河两岸药农所藏头等全归与二等归头陆续出窖，经马帮北运兰台及凉州药市开秤。四月上旬，兰台药业公所邀集长安、夏口、番禺驻甘采办客商及本地药栈三十余家，于金城南关公估厅核定春季参考开盘价。</p>
+              <p class="zh compact">岷州头等全归（身长肉厚、油润气浓、百斤折干无霉变者）定盘官圆<span class="em-dot">三十七圆五角</span>每百斤，较去冬微涨一圆一角；河西凉州、甘州所产野生一等条甘草以质实粉足见称，定盘官圆<span class="em-dot">十四圆二角</span>每百斤。各帮交割一律以官圆现钞或兰台钱庄见票即付汇票结算，公估局按值千抽五收取验质盖印费。</p>
+            </td>
+            <td style="width:52%;">
+              <div class="col-sub">沿海 20 支标纱 8.5% 公定回潮入甘干耗折算</div>
+              <p class="zh compact">按帝国权度仲裁院与申江、直沽纱业公所通行统标，二十支标准棉纱出厂检重悉以百分之八点五（8.5%）为公定回潮率。然沿海口岸空气湿润，河西走廊气候燥烈，棉纱西运抵兰台、凉州、肃州复秤往往短少六至九斤，屡生商讼。</p>
+              <p class="zh compact">本年三月，兰台商务公所会同凉州、肃州纱布同业，择取申江、直沽出厂铅封完好之二十支标纱各十包（每包原重三百斤，出厂回潮 8.5%），沿途逐站复秤烘验：抵兰台含水降至 6.1%（干耗 2.2%），抵凉州降至 5.6%（干耗 2.7%），抵肃州降至 5.2%（干耗 3.1%）。即日起凡铅封完好者，均照下表干耗公约免究短秤。</p>
+            </td>
+          </tr>
+        </table>
+
+        <div class="sec-bar red">【公估行价账册】承宪九年春岷州当归、河西甘草暨西域土产公估价目表（官圆）</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:21%;">货品名称与等第</th>
+              <th style="width:16%;">产地与交货埠</th>
+              <th style="width:11%;">计价单位</th>
+              <th style="width:12%;">本期公估价</th>
+              <th style="width:12%;">较上月涨落</th>
+              <th style="width:28%;">验质规格与包装备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>岷州头等全归</td>
+              <td>岷州产・兰台交</td>
+              <td>每百斤</td>
+              <td class="num">37.50圆</td>
+              <td class="num">涨 1.10圆</td>
+              <td>支头匀称，油润无空心，麻袋装</td>
+            </tr>
+            <tr class="alt">
+              <td>岷州二等归头</td>
+              <td>岷州产・兰台交</td>
+              <td>每百斤</td>
+              <td class="num">31.20圆</td>
+              <td class="num">涨 0.60圆</td>
+              <td>供长安、夏口药庄切片配伍</td>
+            </tr>
+            <tr>
+              <td>岷州三等归尾</td>
+              <td>岷州产・兰台交</td>
+              <td>每百斤</td>
+              <td class="num">19.80圆</td>
+              <td class="num">平盘</td>
+              <td>杂须筛净，干度合公估标</td>
+            </tr>
+            <tr class="alt">
+              <td>河西一等条甘草</td>
+              <td>凉州・甘州产</td>
+              <td>每百斤</td>
+              <td class="num">14.20圆</td>
+              <td class="num">涨 0.40圆</td>
+              <td>皮红肉黄，粉性足，麻绳捆扎</td>
+            </tr>
+            <tr>
+              <td>河西特选粉甘草</td>
+              <td>肃州・高台产</td>
+              <td>每百斤</td>
+              <td class="num">17.60圆</td>
+              <td class="num">涨 0.50圆</td>
+              <td>去芦头，专供申江番禺出口行</td>
+            </tr>
+            <tr class="alt">
+              <td>凉州春剪套羊毛</td>
+              <td>凉州・湟中产</td>
+              <td>每百斤</td>
+              <td class="num">22.80圆</td>
+              <td class="num">跌 0.30圆</td>
+              <td>净毛含沙率不得逾百分之八</td>
+            </tr>
+            <tr>
+              <td>肃州头等细驼绒</td>
+              <td>肃州・瓜州产</td>
+              <td>每百斤</td>
+              <td class="num">48.50圆</td>
+              <td class="num">涨 1.40圆</td>
+              <td>软绒无粗刺，东运直沽制呢</td>
+            </tr>
+            <tr class="alt">
+              <td>高昌去秋余皮棉</td>
+              <td>高昌产・庭州转</td>
+              <td>每百斤</td>
+              <td class="num">36.40圆</td>
+              <td class="num">涨 0.80圆</td>
+              <td>准轨东运肃州待装公路商车</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="sec-bar">【棉纱干耗折算表】申江・直沽 20 支标纱（8.5% 回潮统标）西运兰肃干耗与市价</div>
+        <table class="ledger-tbl">
+          <thead>
+            <tr>
+              <th style="width:19%;">交货商埠</th>
+              <th style="width:17%;">实测平均回潮率</th>
+              <th style="width:16%;">每包自然干耗</th>
+              <th style="width:15%;">免赔干耗限度</th>
+              <th style="width:15%;">每包官圆市价</th>
+              <th style="width:18%;">运途构成</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>申江出厂基准</td>
+              <td class="num">8.5%（法定）</td>
+              <td class="num">0.0%（0斤）</td>
+              <td class="num">—</td>
+              <td class="num">168.00圆</td>
+              <td>原厂铅封验重</td>
+            </tr>
+            <tr class="alt">
+              <td>兰台（金城）到埠</td>
+              <td class="num">6.1%</td>
+              <td class="num">2.2%（6.6斤）</td>
+              <td class="num">2.4%以内</td>
+              <td class="num">186.50圆</td>
+              <td>铁道至长安转车</td>
+            </tr>
+            <tr>
+              <td>凉州到埠</td>
+              <td class="num">5.6%</td>
+              <td class="num">2.7%（8.1斤）</td>
+              <td class="num">2.9%以内</td>
+              <td class="num">193.80圆</td>
+              <td>兰凉双吨公路商车</td>
+            </tr>
+            <tr class="alt">
+              <td>肃州到埠</td>
+              <td class="num">5.2%</td>
+              <td class="num">3.1%（9.3斤）</td>
+              <td class="num">3.3%以内</td>
+              <td class="num">204.20圆</td>
+              <td>兰肃直达公路商车</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="wood-card" style="margin-top:1.4mm;">
+          <div class="wood-card-in">
+            <div class="wood-seal"><div class="wood-seal-in">兰台公估<br>药纱验印</div></div>
+            <div class="wood-title">【兰台商务公所入甘棉纱干耗折算公约附记】</div>
+            <p class="wood-p" style="margin:0;">凡申江、直沽、夏口出厂之二十支棉纱运抵河西各埠交割时，若外包麻布铁箍及原厂铅封完整无拆动痕迹，其短秤比例在表列「免赔干耗限度」以内者，悉视为气候干燥自然失水，买方不得以此抑价扣款；若铅封破损或短秤逾限，则由公估局现场抽样复烘，超额短重部分照当埠市价由承运车行或驼帮赔补官圆。</p>
+          </div>
+        </div>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪九年四月十八日 · 第三十四期第三版</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：四埠票汇杂讯与木刻行印商启专版 ==================== -->
+<section class="sheet">
+  <div class="binding-gutter">
+    <div class="stitch-mark stitch-top"></div>
+    <div class="stitch-mark stitch-mid"></div>
+    <div class="stitch-mark stitch-bot"></div>
+    <div class="gutter-label">西域丝棉与河西商讯 · 账簿合订装订白边</div>
+    <div class="gutter-folio">第三十四期 · 第四版</div>
+  </div>
+  <div class="page-body">
+    <div class="ledger-outer">
+      <div class="ledger-inner">
+
+        <table class="folio-tbl">
+          <tr>
+            <td style="width:36%;">西域絲棉與河西商訊 · 第三十四期</td>
+            <td style="width:34%;text-align:center;">票汇杂讯与木刻行印商启版</td>
+            <td style="width:30%;text-align:right;">第四版 · 承宪九年四月十八日</td>
+          </tr>
+        </table>
+
+        <div class="sec-bar">【四埠票汇与农水简报】承宪九年四月中旬兰台・凉州・肃州・庭州银根行市</div>
+        <div class="v8-wrap" style="margin-bottom:2mm;">
+          <div class="v8-col short">
+            <span class="v-head">兰台四埠票汇</span>
+            <p class="v-p">今春岷州当归与河西甘草同日开秤，各帮采购需款殷切，官圆现钞略见吃紧。据兰台钱业公所四月十六日挂牌：兰台汇申江每百圆贴水一圆一角，汇长安六角。</p>
+          </div>
+          <div class="v8-col short">
+            <p class="v-p noindent">兰台西汇河西及西域各埠：汇凉州每百圆收汇费四角五分，汇甘州六角五分，汇肃州八角五分，汇庭州一圆五角，均凭字号密码三日内见票兑付官圆现钞。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">甘州黑河春灌</span>
+            <p class="v-p">〔甘州通讯〕甘州黑河各干渠自惊蛰起由农水局督工挑浚淤沙，四月初旬全部通水。今岁沿渠小麦、胡麻与甜菜春播面积较去岁增逾一成，夏粮丰稔可期。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">湟中春毛南运</span>
+            <p class="v-p">〔湟中通讯〕湟中（鄯州）牧区春剪羊毛业已陆续上市，头批净毛六百余驮经牛皮筏顺湟水、黄河下运金城洗毛栈，再转长安、直沽外销，市价平稳。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">高昌春播棉讯</span>
+            <p class="v-p">〔高昌通讯〕天山南麓高昌各乡坎儿井今春水量充沛，棉农纷纷试种长绒良种。瀚海坤舆商行于南关设立农具修理站，贷放铁犁与轧花机零件，秋后以籽棉折抵。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">疏勒春帮东发</span>
+            <p class="v-p">〔疏勒通讯〕疏勒开春首支驼帮百余峰已于三月廿八日东发焉耆、高昌，驮载于阗余玉、细羊毛与干杏仁，预计五月初抵高昌换装准轨货车。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">邮电电报挂号</span>
+            <p class="v-p">兹附河西西域商界常用电报挂号备查：兰台路政处 6012、陇原润泽汽车行 6088、凉州同福兴茶庄 3048、庭州瀚海坤舆货栈 7120、高昌棉业公所 7205。</p>
+          </div>
+          <div class="v8-col short">
+            <span class="v-head">下期预告</span>
+            <p class="v-p">本报第三十五期将于承宪九年五月二日发行，拟详载河西公路首月满载实绩、肃州瓜州戈壁水井分布图说，及夏季茶砖防潮装车细则，敬请各埠商号垂注。</p>
+          </div>
+        </div>
+
+        <div class="sec-bar red" style="margin-bottom:0.8mm;">【时代木刻行印商启】（本报广告悉采铅字线框木刻行印，零网版照片）</div>
+        <table class="ad-grid">
+          <tr>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar">陇原润泽汽车行 · 河西包车与货险</div>
+                <div class="wood-seal"><div class="wood-seal-in">陇原润泽<br>商车行印</div></div>
+                <p class="ad-body">本行与官办河西路政处协办兰台—凉州—甘州—肃州双吨商车定期班运，每五日对开。兹特辟整车包运专务，准随车押运员一名；兼办公路水火盗抢货险，遇损照实赔付官圆，绝不推诿。</p>
+                <div class="ad-price-box">包车：兰台至凉州 78圆 · 至肃州 210圆 ｜ 货险费率 1.2%</div>
+                <div class="ad-foot">总行：兰台金城铁桥北岸 ｜ 分站：凉州・甘州・肃州</div>
+              </div></div>
+            </td>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar ink">瀚海坤舆商行 · 庭州轧花机零件行</div>
+                <div class="wood-seal"><div class="wood-seal-in">瀚海坤舆<br>机件验真</div></div>
+                <p class="ad-body">西域植棉日盛，旧式木车费工耗棉。本行于庭州火车站东侧专设轧花机零件行，常备三十二齿、四十齿锯齿钢片、传动皮带、滚珠轴承、压棉铁箍及润滑机油，定价公道，悉收官圆；并派熟手技师赴高昌各庄校轴检修。</p>
+                <div class="ad-price-box">钢片每副 6.40圆起 · 皮带按尺核价 · 技师上门修机</div>
+                <div class="ad-foot">行址：庭州火车站东大街十二号 ｜ 高昌南关棉市分栈</div>
+              </div></div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar">凉州同福兴茶庄 · 上等川产茯砖茶</div>
+                <div class="wood-seal"><div class="wood-seal-in">同福兴号<br>川茶正记</div></div>
+                <p class="ad-body">本号专办川西雅州、灌县正宗茯砖茶、黑茶三十余载，茶身紧结、金花茂密、久煮味醇，向为湟中、凉州、肃州、高昌、疏勒各帮所重。今春新到头批春茶八百箱，每箱净重四十斤，油纸竹篾双层封装，适宜商车与驼帮长途颠簸。</p>
+                <div class="ad-price-box">凉州栈批发：每箱 12.60圆（满五十箱照九七折核收）</div>
+                <div class="ad-foot">总号：凉州东大街同福兴茶栈 ｜ 电报挂号：3048</div>
+              </div></div>
+            </td>
+            <td>
+              <div class="ad-wood"><div class="ad-wood-in">
+                <div class="ad-head-bar ink">西域丝棉与河西商讯 · 订阅代派启事</div>
+                <div class="wood-seal"><div class="wood-seal-in">河西商讯<br>发行总章</div></div>
+                <p class="ad-body">本报逢双周星期日于兰台铅印发行，专载河西公路时刻、天山北麓准轨讯息、高昌至疏勒驼帮脚力、岷州药材丝棉公估行价与四埠票汇。全报左侧预留账簿装订白边，便各商号积存合订。</p>
+                <div class="ad-price-box">零售每份官圆三分 ｜ 全年廿四期七角 ｜ 商启每格二圆</div>
+                <div class="ad-foot">代派：凉州・甘州・肃州・庭州・高昌・疏勒各商务公所</div>
+              </div></div>
+            </td>
+          </tr>
+        </table>
+
+        <div class="page-foot-note">西域丝棉与河西商讯 · 承宪九年四月十八日 · 第三十四期第四版（本号终）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

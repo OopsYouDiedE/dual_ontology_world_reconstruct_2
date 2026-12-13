@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>江汉实业新报（总第408号 · 汉阳大冶早期高炉扩产专号）— 公历1907年6月12日 丁未年五月初二</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #A9A69E; color: #141414;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 16px 0 32px; }
+  .sheet { margin: 0 auto 24px !important; border: 1px solid #3A3D40; }
+}
+.sheet {
+  width: 297mm; height: 420mm;
+  margin: 0 auto; padding: 8mm 9mm 8mm 9mm;
+  background: #E7E5DF; position: relative; overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* === 高反差重工双铅线外框 === */
+.steel-frame {
+  border: 2.6pt solid #141414;
+  padding: 2pt;
+  width: 100%; height: 404mm;
+  position: relative;
+}
+.steel-inner {
+  border: 1pt solid #3A3D40;
+  padding: 2.8mm 3.4mm 2.6mm;
+  width: 100%; height: 100%;
+  position: relative; overflow: hidden;
+}
+
+/* === 粗双铅线报头（左耳反白“汉冶萍炉火日报”＋右耳“江汉关水尺与税则快讯”） === */
+.mast-outer {
+  border-top: 3.4pt solid #141414;
+  border-bottom: 3.4pt solid #141414;
+  padding: 1.8pt 0;
+  margin-bottom: 2.2mm;
+}
+.mast-mid {
+  border-top: 1.2pt solid #141414;
+  border-bottom: 1.2pt solid #141414;
+  padding: 2.2mm 0;
+}
+.mast-tbl {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+}
+.mast-tbl td { vertical-align: stretch; }
+.ear-td { width: 65mm; }
+
+/* 左耳反白“汉冶萍炉火日报” */
+.ear-invert {
+  background: #141414; color: #E7E5DF;
+  border: 1.4pt solid #141414;
+  padding: 1.8mm 2.2mm;
+  height: 100%;
+}
+.ear-invert-h {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8pt; font-weight: 700; letter-spacing: 0.16em;
+  text-align: center;
+  border-bottom: 1pt solid #E7E5DF;
+  padding-bottom: 1mm; margin-bottom: 1.1mm;
+}
+.ear-invert-row {
+  font-size: 6.9pt; line-height: 1.44;
+  border-bottom: 0.5pt dotted #8C8E90;
+  padding: 0.45mm 0;
+}
+.ear-invert-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+/* 右耳“江汉关水尺与税则快讯” */
+.ear-gauge {
+  background: #EFECE6; color: #141414;
+  border: 1.6pt solid #141414;
+  padding: 1.6mm 2.1mm;
+  height: 100%;
+}
+.ear-gauge-h {
+  background: #3A3D40; color: #E7E5DF;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt; font-weight: 700; letter-spacing: 0.12em;
+  text-align: center;
+  padding: 0.9mm 1.2mm; margin: -1.6mm -2.1mm 1.2mm;
+}
+.ear-gauge-row {
+  font-size: 6.9pt; line-height: 1.44;
+  border-bottom: 0.5pt dotted #3A3D40;
+  padding: 0.45mm 0;
+}
+.ear-gauge-row:last-child { border-bottom: none; padding-bottom: 0; }
+.g-lbl {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-weight: 700; color: #141414;
+}
+
+.mast-center {
+  text-align: center; padding: 0 4mm;
+  vertical-align: middle !important;
+}
+.mast-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt; font-weight: 700; letter-spacing: 0.3em;
+  color: #3A3D40; margin-bottom: 1.2mm;
+}
+.mast-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 35pt; font-weight: 900; line-height: 1.02;
+  letter-spacing: 0.22em; color: #141414;
+  padding-left: 0.22em;
+}
+.mast-en {
+  font-family: "Old Standard TT", "Local-OldStandard", serif;
+  font-size: 8.4pt; letter-spacing: 0.14em; color: #141414;
+  margin-top: 1.5mm;
+  border-top: 1.1pt solid #141414;
+  border-bottom: 1.1pt solid #141414;
+  padding: 0.8mm 0;
+}
+.mast-meta {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.9pt; color: #3A3D40; letter-spacing: 0.08em;
+  margin-top: 1mm;
+}
+
+/* === 日期黑条与内页眉 === */
+.dateline-bar {
+  width: 100%; border-collapse: collapse;
+  background: #141414; color: #E7E5DF;
+  margin-bottom: 2.2mm;
+}
+.dateline-bar td {
+  padding: 1.3mm 2.6mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt; letter-spacing: 0.06em; white-space: nowrap;
+}
+.folio-bar {
+  width: 100%; border-collapse: collapse;
+  border-top: 2.2pt solid #141414;
+  border-bottom: 1.6pt double #141414;
+  background: #EFECE6;
+  margin-bottom: 2.4mm;
+}
+.folio-bar td {
+  padding: 1.2mm 2mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.8pt; font-weight: 700; color: #141414;
+  letter-spacing: 0.08em;
+}
+
+/* === 硬派重工标题与竖排八栏 === */
+.kicker-tag {
+  display: inline-block; background: #141414; color: #E7E5DF;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt; font-weight: 700; letter-spacing: 0.15em;
+  padding: 1.1pt 6pt; margin-bottom: 1.2mm;
+}
+.kicker-tag.steel { background: #3A3D40; }
+.h1-main {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 18.8pt; font-weight: 900; line-height: 1.16;
+  color: #141414; margin: 0 0 1.2mm; letter-spacing: 0.03em;
+}
+.h1-sub {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 9pt; font-weight: 700; line-height: 1.3;
+  color: #3A3D40; border-bottom: 1.6pt solid #141414;
+  padding-bottom: 1.3mm; margin: 0 0 2.2mm;
+}
+.h2-sec {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 10.6pt; font-weight: 700; line-height: 1.24;
+  color: #141414; border-left: 3.8pt solid #141414;
+  padding-left: 2.4mm; margin: 0 0 1.2mm;
+}
+.byline {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.6pt; color: #3A3D40; margin: 0 0 1.2mm;
+}
+
+/* 右起竖排 8 栏重工头条 */
+.v8-band {
+  border: 1.6pt solid #141414;
+  background: #EFECE6;
+  padding: 1.8mm 1.8mm;
+  margin-bottom: 2.4mm;
+}
+.v8-head {
+  background: #141414; color: #E7E5DF;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.8pt; font-weight: 700; letter-spacing: 0.22em;
+  text-align: center; padding: 1.1mm 2mm;
+  margin: -1.8mm -1.8mm 1.6mm;
+}
+.v8-tbl {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  direction: rtl;
+}
+.v8-tbl td {
+  width: 12.5%; vertical-align: top;
+  border-left: 0.85pt solid #3A3D40;
+  padding: 0 1.6mm;
+  direction: ltr;
+}
+.v8-tbl td:last-child { border-left: none; }
+.vcol-wrap {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  height: 118mm; width: 100%;
+  font-size: 8.4pt; line-height: 1.5;
+  text-align: justify; color: #141414;
+  overflow: hidden;
+}
+.vcol-wrap.mid { height: 100mm; }
+.vcol-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10pt; font-weight: 900; color: #141414;
+  border-left: 1.4pt solid #141414;
+  padding-left: 1.2mm; margin-left: 1.2mm;
+}
+.vcol-p { margin: 0 0 0 1.1mm; text-indent: 2em; }
+
+/* === 横排多栏与重工电讯栏 === */
+.cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cols-tbl > tbody > tr > td {
+  vertical-align: top; padding: 0 2.6mm;
+  border-right: 0.9pt solid #3A3D40;
+}
+.cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+p.body-p {
+  font-size: 8.6pt; line-height: 1.52; text-align: justify;
+  text-indent: 2em; margin: 0 0 1.4mm; color: #141414;
+}
+p.body-p.tight { font-size: 8pt; line-height: 1.44; margin-bottom: 1.1mm; }
+p.body-p:last-child { margin-bottom: 0; }
+.sep-iron { border: 0; border-top: 1.6pt double #141414; margin: 2mm 0; }
+
+.wire-head {
+  background: #141414; color: #E7E5DF;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.2pt; font-weight: 700; letter-spacing: 0.18em;
+  text-align: center; padding: 1.1mm 2mm;
+  border-bottom: 1.8pt solid #3A3D40; margin-bottom: 1.4mm;
+}
+.wire-box {
+  border: 1pt solid #141414; background: #EFECE6;
+  padding: 1.4mm 1.8mm; margin-bottom: 1.4mm;
+}
+.wire-box:last-child { margin-bottom: 0; }
+.wire-tag {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.7pt; font-weight: 700; color: #141414;
+  border-bottom: 0.7pt dashed #3A3D40;
+  padding-bottom: 0.6mm; margin-bottom: 0.8mm;
+}
+
+/* === 粗线框重工产出与行市大表 === */
+.iron-box {
+  border: 1.8pt solid #141414; background: #EFECE6;
+  padding: 1.6mm 1.8mm; margin-top: 2.2mm;
+}
+.iron-box.first { margin-top: 0; }
+.iron-head {
+  background: #141414; color: #E7E5DF;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.5pt; font-weight: 700; letter-spacing: 0.14em;
+  padding: 1.2mm 2.4mm; margin: -1.6mm -1.8mm 1.4mm;
+}
+.iron-head.steel { background: #3A3D40; }
+.iron-tbl {
+  width: 100%; border-collapse: collapse;
+  font-size: 7.6pt; line-height: 1.38;
+  font-variant-numeric: tabular-nums;
+}
+.iron-tbl th {
+  background: #D8D5CD; color: #141414;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-weight: 700; text-align: left;
+  border-top: 1.4pt solid #141414; border-bottom: 1.4pt solid #141414;
+  border-right: 0.9pt solid #3A3D40;
+  padding: 1.2mm 1.4mm;
+}
+.iron-tbl th:last-child, .iron-tbl td:last-child { border-right: none; }
+.iron-tbl td {
+  border-bottom: 0.6pt dotted #3A3D40;
+  border-right: 0.9pt solid #3A3D40;
+  padding: 1.2mm 1.4mm; color: #141414; vertical-align: middle;
+}
+.iron-tbl tr:last-child td { border-bottom: 1.4pt solid #141414; }
+.num { text-align: right; font-family: "Local-NotoSansSC", sans-serif; white-space: nowrap; }
+.ctr { text-align: center; }
+.hi { font-family: "Local-NotoSansSC", sans-serif; font-weight: 700; color: #141414; }
+.note-line {
+  font-size: 7.1pt; line-height: 1.42; color: #3A3D40;
+  margin-top: 1.2mm;
+}
+
+/* === 第四版高反差黑框重工告白 === */
+.ad-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ad-grid td { width: 50%; vertical-align: top; padding: 1.6mm; }
+.ad-card { border: 2pt solid #141414; padding: 1.6pt; background: #EFECE6; }
+.ad-card-in { border: 0.8pt solid #3A3D40; padding: 2.4mm 2.8mm; }
+.ad-banner {
+  background: #141414; color: #E7E5DF; text-align: center;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 10.2pt; font-weight: 700; letter-spacing: 0.16em;
+  padding: 1.5mm 2mm; margin: -2.4mm -2.8mm 1.8mm;
+}
+.ad-banner.steel { background: #3A3D40; }
+.ad-sub {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.2pt; font-weight: 700; color: #141414;
+  text-align: center; border-bottom: 1pt solid #141414;
+  padding-bottom: 1mm; margin-bottom: 1.4mm;
+}
+.ad-foot {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.3pt; color: #3A3D40; border-top: 0.8pt dotted #141414;
+  padding-top: 1.1mm; margin-top: 1.4mm; text-align: center;
+}
+.coupon-box {
+  border: 1.4pt dashed #141414; background: #E7E5DF;
+  padding: 2.2mm 3mm; margin-top: 2.2mm;
+}
+.coupon-title {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.6pt; font-weight: 700; color: #141414;
+  letter-spacing: 0.22em; margin-bottom: 1mm;
+}
+.colophon {
+  margin-top: 2.4mm; border: 1.6pt solid #141414;
+  background: #141414; color: #E7E5DF;
+  padding: 2.2mm 3mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt; line-height: 1.54;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：头版 · 汉阳铁厂三号新化铁炉奠基扩产 ==================== -->
+<section class="sheet" id="page-1">
+  <div class="steel-frame">
+    <div class="steel-inner">
+
+      <!-- 粗双铅线报头：左耳反白“汉冶萍炉火日报”＋右耳“江汉关水尺与税则快讯” -->
+      <div class="mast-outer">
+        <div class="mast-mid">
+          <table class="mast-tbl">
+            <tr>
+              <td class="ear-td">
+                <div class="ear-invert">
+                  <div class="ear-invert-h">汉 冶 萍 炉 火 日 报</div>
+                  <div class="ear-invert-row">汉阳1–2号高炉：日产 168 公吨</div>
+                  <div class="ear-invert-row">大冶铁山采场：日出富矿 1,050 吨</div>
+                  <div class="ear-invert-row">萍乡安源洗焦：日出洗焦 420 吨</div>
+                </div>
+              </td>
+              <td class="mast-center">
+                <div class="mast-kicker">江 汉 煤 铁 冶 炼 暨 长 江 实 业 重 工 日 报</div>
+                <div class="mast-title">江漢實業新報</div>
+                <div class="mast-en">THE XIAKOU INDUSTRIAL &amp; METALLURGICAL DAILY</div>
+                <div class="mast-meta">夏口主印 · 汉阳・鄂州・大冶・萍乡联销 · 零售每份官圆二分</div>
+              </td>
+              <td class="ear-td">
+                <div class="ear-gauge">
+                  <div class="ear-gauge-h">江 汉 关 水 尺 与 税 则 快 讯</div>
+                  <div class="ear-gauge-row"><span class="g-lbl">江汉关水尺：</span>33尺4寸（较昨涨6寸）</div>
+                  <div class="ear-gauge-row"><span class="g-lbl">石灰窑矿岸：</span>29尺8寸·钢驳满载畅行</div>
+                  <div class="ear-gauge-row"><span class="g-lbl">币制与税则：</span>试行官圆挂牌·矿铁免厘</div>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <table class="dateline-bar">
+        <tr>
+          <td>公历一千九百零七年六月十二日 星期三（丁未年五月初二日）</td>
+          <td class="ctr">总第408号（对开八版 · 汉阳大冶早期高炉扩产专号）</td>
+          <td class="num">夏口大智门外实业新街十二号 · 电报挂号三六零八</td>
+        </tr>
+      </table>
+
+      <div class="kicker-tag">江汉重工草创里程碑 · 三号250吨高炉奠基 · 30吨碱性马丁平炉筹建</div>
+      <h1 class="h1-main">汉阳铁厂三号新化铁炉奠基扩产　大冶富矿萍乡洗焦水陆并进</h1>
+      <div class="h1-sub">大冶铁山露天采场月出富矿逾三万吨 · 三十吨碱性马丁炼钢平炉筹建克高磷之弊 · 江夏码埠试行三百五十吨钢质平底驳船</div>
+
+      <!-- 右起竖排 8 栏重工头条 -->
+      <div class="v8-band">
+        <div class="v8-head">右 起 竖 排 八 栏 头 条 重 工 纪 实 · 本 报 夏 口 十 一 日 专 电</div>
+        <table class="v8-tbl">
+          <tbody>
+            <tr>
+              <td>
+                <div class="vcol-wrap">
+                  <div class="vcol-title">三号二百五十吨新炉奠基</div>
+                  <p class="vcol-p">〔本报夏口十一日专电〕公历一千九百零七年六月十一日（丁未年五月初一），汉阳铁厂于龟山北麓大别山脚隆重举行三号二百五十吨新式化铁高炉奠基典礼。厂务总办、鄂州官矿局委员暨中外冶金工程师亲临检视深层石桩地基，宣告江汉重工迈入日产化铁倍增之新纪元。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <p class="vcol-p">该座新炉由德比两国重工名厂参酌大冶富矿与萍乡洗焦特性绘图定造，炉身高逾二十五米，附建考贝式热风炉四座，预计竣工点火后单炉日产生铁二百五十公吨，超过现有旧式一、二号高炉日产总和。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <div class="vcol-title">一二号炉日产一百六十八吨</div>
+                  <p class="vcol-p">据本报驻厂记者昨日查阅冶炼清册，汉阳铁厂现有一号与二号百吨级高炉今春经翻修炉衬并全面换用萍乡安源低硫洗焦后，炉况极稳。昨日一号炉出灰口铸造生铁八十六吨，二号炉出炼钢白口生铁八十二吨，合产一百六十八公吨。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <p class="vcol-p">然虚夏干线扩修与各省商办铁路纷纷订购八十五磅重轨，现有两炉生铁仍远不敷轧钢之需，此即厂方力排众议、急筹巨款兴建三号大炉与新式碱性平炉之深意所在。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <div class="vcol-title">大冶富矿月出逾三万吨</div>
+                  <p class="vcol-p">上游矿焦供应亦同步告捷。大冶铁山露天采场今夏加开东坡第三阶梯矿面，实测磁赤铁富矿含铁率高达百分之六十二点四，上月全月出矿达三万一千五百公吨，经轻便铁道直运石灰窑码头装驳西上。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <div class="vcol-title">萍乡安源洗焦水陆外运</div>
+                  <p class="vcol-p">与此同时，萍乡安源煤矿洗煤炼焦厂新建百眼新式焦炉全数投产，日出硬质冶金洗焦四百二十公吨，经株萍铁路运至湘潭装驳，复由浅水拖轮经湘江、洞庭湖出岳州抵夏口，水陆外运络绎不绝，彻底摆脱仰赖昂贵洋焦之困。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <div class="vcol-title">三十吨碱性平炉克高磷弊</div>
+                  <p class="vcol-p">因大冶铁矿含磷略高于欧西酸性转炉标准，旧式酸法贝氏炉所炼钢轨偶见冷脆。厂方已定购三十吨级新式碱性马丁炼钢平炉两座，采白云石碱性炉衬，可将含磷压至千分之零点五以内，专为铸造上等八十五磅重轨。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap">
+                  <div class="vcol-title">江夏试行钢质平底驳船</div>
+                  <p class="vcol-p">本月起，汉阳铁厂会同江夏扬子江钢驳转运公所试行三百五十吨级钢质平底驳船四艘，吃水仅六尺二寸，由浅水拖轮一拖两驳昼夜往来大冶石灰窑与汉阳矿岸，配蒸汽抓斗卸矿，效率较旧木驳倍增。</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 第一版下半：深度次栏与煤铁四埠专电 -->
+      <table class="cols-tbl">
+        <tbody>
+          <tr>
+            <td style="width:54%;">
+              <h2 class="h2-sec">三十吨碱性马丁平炉筹建始末：告别酸法旧局，筑牢国轨根基</h2>
+              <div class="byline">汉阳十一日专电 · 本报冶金采访科</div>
+              <p class="body-p">汉阳铁厂创设之初，因未及详验大冶铁山矿样含磷成分，径购酸性贝氏转炉，致早年轧出钢轨含磷偏高、冬寒易裂，屡遭各路洋工程师苛责。数年来厂方痛定思痛，先遣员赴欧西各大钢厂化验大冶原矿与萍乡洗焦，证实唯改用碱性马丁平炉，以白云石镁砂筑衬、生石灰造渣，方能彻底去磷保韧。</p>
+              <p class="body-p">今次筹建之两座三十吨碱性马丁平炉已于炼钢车间东侧平土筑基，落成后日可出优等平炉钢水一百四十公吨，全部用于轧制八十五磅干线重轨及江轮船板，令汉阳钢轨得以与欧西名厂分庭抗礼。</p>
+              <hr class="sep-iron">
+              <h2 class="h2-sec">江夏码埠钢质平底驳船首航实录：单次拖矿七百吨</h2>
+              <p class="body-p">昨日申刻，新造钢质平底驳船江冶一号、二号满载大冶铁山富矿七百公吨，由浅水蒸汽拖轮曳抵汉阳龟山矿岸。该驳全船采用厚钢板铆接，不惧夏汛激流暗礁，抵岸后直接由蒸汽吊机抓斗起卸入料仓，省去木驳雇夫百余名肩挑背扛之繁，每吨矿石江运成本立减二角。</p>
+            </td>
+            <td style="width:46%;">
+              <div class="wire-head">江 汉 煤 铁 四 埠 专 电</div>
+              <div class="wire-box">
+                <div class="wire-tag">【大冶铁山十一日电】东坡新炸药库落成　日采富矿一千零五十吨</div>
+                <p class="body-p tight">铁山露天采场东坡第三阶梯新炸药库落成，本月上旬日均采出含铁百分之六十二点四富矿一千零五十吨，石灰窑码头现存待运富矿一万八千吨。</p>
+              </div>
+              <div class="wire-box">
+                <div class="wire-tag">【萍乡安源十一日电】新式震动筛煤机试车　洗焦灰分降至十点八成</div>
+                <p class="body-p tight">安源洗煤厂新增震动筛煤机两台试车顺遂，冶金洗焦灰分由十二成降至十点八成，每日经株萍铁路外运洗焦十六车皮直达湘潭驳岸。</p>
+              </div>
+              <div class="wire-box">
+                <div class="wire-tag">【鄂州官矿局十日电】汉阳售铁处一律试行官圆十进挂牌</div>
+                <p class="body-p tight">鄂州官矿局复核公历一九零六年试行官圆币制以来煤铁账目，核定汉阳售铁处八十五磅重轨与一号生铁一律以官圆、角、分挂牌交割，免除汉平银两折色之繁。</p>
+              </div>
+              <div class="wire-box">
+                <div class="wire-tag">【申江十一日电】申江五金公所电询汉阳生铁夏令长约</div>
+                <p class="body-p tight">申江各大机器厂及造船坞来电询购汉阳一号灰口铸造生铁，现时申江车板价稳报每吨官圆四十二圆五角，较汉阳厂交价三十八圆高出四圆五角。</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：汉阳大冶萍乡煤铁联营工程专版 ==================== -->
+<section class="sheet" id="page-2">
+  <div class="steel-frame">
+    <div class="steel-inner">
+
+      <table class="folio-bar">
+        <tr>
+          <td>第二版 · 汉阳大冶萍乡煤铁联营工程专版与江汉关水文</td>
+          <td class="ctr">THE XIAKOU INDUSTRIAL &amp; METALLURGICAL DAILY</td>
+          <td class="num">公历1907年6月12日（丁未五月初二） · 总第408号</td>
+        </tr>
+      </table>
+
+      <div class="kicker-tag steel">汉阳龟山炉火实地踏勘 · 1907 丁未重工草创纪实</div>
+      <h2 class="h1-main" style="font-size:17.2pt;">汉阳龟山脚下炉火实勘：从一二号旧炉日产一百六十八吨到三号新炉宏图</h2>
+      <div class="h1-sub">克虏伯大马力蒸汽鼓风机与考贝热风炉配置详析 · 炉顶双钟密闭加料每吨省焦三百斤 · 汉冶萍煤铁联营初具规模</div>
+
+      <!-- 第二版右起竖排 8 栏专稿 -->
+      <div class="v8-band">
+        <div class="v8-head">右 起 竖 排 八 栏 重 工 特 稿 · 本 报 主 笔 严 铁 铮 撰</div>
+        <table class="v8-tbl">
+          <tbody>
+            <tr>
+              <td>
+                <div class="vcol-wrap mid">
+                  <div class="vcol-title">龟山北麓红焰映江</div>
+                  <p class="vcol-p">公历一千九百零七年夏初，记者自夏口渡汉水登龟山北麓，远望汉阳铁厂烟囱林立，红焰映江，铁水奔流之声震彻十里。厂区西首两座旧式百吨化铁高炉正昼夜吐焰，工匠挥汗如雨，气势恢宏。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <p class="vcol-p">据高炉科长向记者出示之丁未年五月炉火日志，一号炉昨日装入大冶铁矿一百六十二吨、萍乡安源洗焦九十八吨、大冶石灰石三十八吨，凡出铁四次，得灰口铸造生铁八十六公吨。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <p class="vcol-p">二号炉同日出炼钢白口生铁八十二公吨，两炉合产一百六十八公吨，较去年同期未改用萍乡洗焦前日增逾二十五吨。高炉科长称，安源焦炭块硬硫低，炉内透气极佳，风压稳而不悬料。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <div class="vcol-title">三号新炉深基十米筑桩</div>
+                  <p class="vcol-p">步出旧炉厂房东行二百步，即系昨日甫行奠基之三号二百五十吨新化铁炉工地。数百名石工正沿深挖十米之基坑夯打条石，德商礼和洋行派驻之工程师手持蓝图逐一核对基础锚栓位置。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <p class="vcol-p">据总工师言，三号炉采用克虏伯大马力卧式蒸汽鼓风机送风，配考贝式热风炉四座，热风温度可恒定于七百五十摄氏度以上，炉顶并装设双钟式密闭加料斗，可回收高炉煤气回烧锅炉。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <p class="vcol-p">经此改良，三号炉每炼一吨生铁可较一、二号旧炉节省洗焦近三百斤，且炉身容积倍增，出铁周期更为从容，单炉日产即可抵得上两座旧炉有余。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <div class="vcol-title">汉冶萍三地血脉贯通</div>
+                  <p class="vcol-p">铁厂总办在奠基席间坦言，汉阳一厂若无大冶之富矿、萍乡之良焦，犹无米之炊。昔年大冶矿运苦于木驳畏风，萍乡焦运苦于陆路艰阻；今钢驳行于江夏，株萍铁路直通湘潭，三地血脉始通。</p>
+                </div>
+              </td>
+              <td>
+                <div class="vcol-wrap mid">
+                  <p class="vcol-p">待三号大炉与两座三十吨碱性马丁平炉先后落成，帝国干线铁路八十五磅重轨即可大部自给，不仅年省官圆数百万圆外溢，更为日后江汉重工雄立东亚奠定十六年不拔之基。</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 技术纪要与江汉关水文简表 -->
+      <table class="cols-tbl">
+        <tbody>
+          <tr>
+            <td style="width:52%;">
+              <h2 class="h2-sec">三十吨碱性马丁平炉工艺与八十五磅重轨落锤试折标准</h2>
+              <div class="byline">汉阳铁厂化验暨轧钢科核定 · 公历1907年（丁未年）五月</div>
+              <p class="body-p">第一条（碱性炉衬配料）：新筹建之三十吨马丁平炉炉底以大冶烧结白云石混合焦油捣筑，厚逾四百毫米；冶炼时按炉料配比投入生石灰与大冶块矿，以碱性炉渣彻底脱除钢水中所含磷、硫杂质。</p>
+              <p class="body-p">第二条（化学成分上限）：出炉重轨钢水经化验室快速滴定，规定含碳量须严控于千分之四点五至千分之五点五之间，含磷量压至千分之零点五以内，含硫量不得超过千分之零点四，方准浇铸钢锭。</p>
+              <p class="body-p">第三条（落锤试折验轨）：每炉轧成之八十五磅标准重轨，由路局驻厂验轨官任抽一根，截长一米二寸置诸铁砧，以二千磅重铁锤自十八英尺高空垂直坠击一次，轨身弯曲而绝无裂纹折断者，始准打上汉阳钢印出厂。</p>
+              <hr class="sep-iron">
+              <h2 class="h2-sec">大冶铁山轻便铁道与萍乡株萍铁路矿焦联运纪实</h2>
+              <p class="body-p">大冶铁山采场至长江石灰窑码头绵延五十余里，厂方所筑矿山铁道每日开行重矿专列十二对，将含铁百分之六十二点四之磁赤铁富矿直倾码头高台料仓。萍乡安源焦炉所出洗焦则由株萍铁路装车运至湘潭江岸，转装浅水焦驳沿湘江顺流北上岳州，再由蒸汽拖轮溯江抵夏口，全线水陆衔接紧密。</p>
+            </td>
+            <td style="width:48%;">
+              <div class="iron-box first">
+                <div class="iron-head steel">江汉关丁未年五月初二水尺与长江中游矿焦驳运水文简表</div>
+                <table class="iron-tbl">
+                  <thead>
+                    <tr>
+                      <th style="width:24%;">水文标尺站点</th>
+                      <th style="width:16%;" class="ctr">实测水尺</th>
+                      <th style="width:14%;" class="ctr">较昨涨落</th>
+                      <th style="width:16%;" class="ctr">安全吃水</th>
+                      <th style="width:30%;">矿焦钢驳通航批注</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="hi">夏口江汉关</td>
+                      <td class="ctr hi">33尺4寸</td>
+                      <td class="ctr">涨 6 寸</td>
+                      <td class="ctr">16尺5寸</td>
+                      <td>汉阳矿岸抓斗全开夜泊无阻</td>
+                    </tr>
+                    <tr>
+                      <td class="hi">大冶石灰窑</td>
+                      <td class="ctr hi">29尺8寸</td>
+                      <td class="ctr">涨 5 寸</td>
+                      <td class="ctr">15尺0寸</td>
+                      <td>350吨钢驳满载离岸顺畅</td>
+                    </tr>
+                    <tr>
+                      <td class="hi">岳州城陵矶</td>
+                      <td class="ctr hi">27尺2寸</td>
+                      <td class="ctr">涨 8 寸</td>
+                      <td class="ctr">11尺4寸</td>
+                      <td>湘江来水充沛洗焦驳畅出</td>
+                    </tr>
+                    <tr>
+                      <td class="hi">湘潭株萍驳岸</td>
+                      <td class="ctr hi">14尺6寸</td>
+                      <td class="ctr">涨 4 寸</td>
+                      <td class="ctr">6尺8寸</td>
+                      <td>浅水拖轮直靠焦炭栈装驳</td>
+                    </tr>
+                    <tr>
+                      <td class="hi">浔阳浔阳关</td>
+                      <td class="ctr hi">31尺0寸</td>
+                      <td class="ctr">涨 3 寸</td>
+                      <td class="ctr">17尺2寸</td>
+                      <td>东下申江生铁商轮满载畅行</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="wire-box" style="margin-top:2mm;">
+                <div class="wire-tag">【江汉关监督署税务布告】矿石洗焦免厘试行新章</div>
+                <p class="body-p tight">奉商部暨度支部会行，凡汉阳铁厂自采大冶铁矿、自炼萍乡安源洗焦以及自轧八十五磅干线重轨，凭鄂州官矿局验讫联单经由江汉关、浔阳关转运者，一律准予减税免厘，并以试行官圆十进主币核算关平杂费，以扶植本土重工业。</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：汉阳高炉、马丁平炉、大冶采场与萍乡洗焦日产及行市大表 ==================== -->
+<section class="sheet" id="page-3">
+  <div class="steel-frame">
+    <div class="steel-inner">
+
+      <table class="folio-bar">
+        <tr>
+          <td>第三版 · 汉阳高炉、马丁平炉、大冶铁山与萍乡洗焦日产月产暨夏口煤铁行市大表</td>
+          <td class="ctr">THE XIAKOU INDUSTRIAL &amp; METALLURGICAL DAILY</td>
+          <td class="num">公历1907年6月12日（丁未五月初二） · 总第408号</td>
+        </tr>
+      </table>
+
+      <div class="iron-box first">
+        <div class="iron-head">重工产出大表一 · 公历1907年（丁未年）六月汉阳铁厂高炉、马丁平炉、大冶采场与萍乡洗焦日产月产实录表</div>
+        <table class="iron-tbl">
+          <thead>
+            <tr>
+              <th style="width:19%;">厂矿与炉座单元</th>
+              <th style="width:18%;">炉型与工艺规制</th>
+              <th style="width:19%;">原料品位 / 核心指标</th>
+              <th style="width:11%;" class="num">现行日产量</th>
+              <th style="width:12%;" class="num">估算月产量</th>
+              <th style="width:21%;">运转与扩建状态批注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="hi">汉阳一号化铁高炉</td>
+              <td>百吨级焦炭热风高炉</td>
+              <td>含硅2.4%灰口铸造生铁</td>
+              <td class="num hi">86 公吨</td>
+              <td class="num">2,580 公吨</td>
+              <td>改烧萍乡洗焦后炉况极稳</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳二号化铁高炉</td>
+              <td>百吨级焦炭热风高炉</td>
+              <td>低硅炼钢白口生铁</td>
+              <td class="num hi">82 公吨</td>
+              <td class="num">2,460 公吨</td>
+              <td>1–2号高炉合计日产168吨</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳三号新化铁炉</td>
+              <td>250吨级德式大高炉</td>
+              <td>配考贝热风炉四座</td>
+              <td class="num hi">设计 250 吨</td>
+              <td class="num">设计 7,500 吨</td>
+              <td>丁未五月初一奠基筑桩中</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳马丁平炉（旧）</td>
+              <td>十吨级酸性平炉两座</td>
+              <td>供轧轻轨及民用角铁</td>
+              <td class="num">48 公吨</td>
+              <td class="num">1,440 公吨</td>
+              <td>待新炉成后改炼普通建筑钢</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳碱性马丁平炉（新）</td>
+              <td>30吨级碱性平炉两座</td>
+              <td>含磷严压至0.05%以下</td>
+              <td class="num hi">设计 140 吨</td>
+              <td class="num">设计 4,200 吨</td>
+              <td>筹建筑基，克大冶矿高磷弊</td>
+            </tr>
+            <tr>
+              <td class="hi">大冶铁山露天采场</td>
+              <td>东坡三阶梯露天开采</td>
+              <td>磁赤铁富矿含铁 62.4%</td>
+              <td class="num hi">1,050 公吨</td>
+              <td class="num hi">31,500 公吨</td>
+              <td>月出富矿逾三万吨，钢驳外运</td>
+            </tr>
+            <tr>
+              <td class="hi">萍乡安源洗煤炼焦厂</td>
+              <td>百眼新式洗煤炼焦炉</td>
+              <td>冶金洗焦灰分 10.8%</td>
+              <td class="num hi">420 公吨</td>
+              <td class="num hi">12,600 公吨</td>
+              <td>经株萍路转湘江水陆运夏口</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="note-line">注：汉阳铁厂一、二号高炉现行合计日产生铁 168 公吨（月产约 5,040 公吨）；三号新化铁炉与两座 30 吨碱性马丁平炉竣工后，全厂日产生铁将突破 410 公吨。</div>
+      </div>
+
+      <div class="iron-box">
+        <div class="iron-head steel">商情行市大表二 · 公历1907年（丁未年）六月夏口暨长江中游煤铁钢轨交割行市表（试行官圆十进计价）</div>
+        <table class="iron-tbl">
+          <thead>
+            <tr>
+              <th style="width:22%;">煤铁钢材品目与规格</th>
+              <th style="width:15%;">交货地点</th>
+              <th style="width:9%;" class="ctr">计量单位</th>
+              <th style="width:14%;" class="num">厂方官圆牌价</th>
+              <th style="width:14%;" class="num">市面现货价</th>
+              <th style="width:26%;">产销与订货批注</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="hi">汉阳 85 磅标准干线重轨</td>
+              <td>汉阳铁厂交货</td>
+              <td class="ctr">每公吨</td>
+              <td class="num hi">102 圆 0 角 0 分</td>
+              <td class="num">103 圆 5 角 0 分</td>
+              <td>虚夏暨各省干线铁路优先配供</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳一号灰口铸造生铁</td>
+              <td>汉阳铁厂交货</td>
+              <td class="ctr">每公吨</td>
+              <td class="num hi">38 圆 0 角 0 分</td>
+              <td class="num">38 圆 8 角 0 分</td>
+              <td>申江与夏口机器厂采办最旺</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳炼钢白口生铁</td>
+              <td>汉阳铁厂交货</td>
+              <td class="ctr">每公吨</td>
+              <td class="num">36 圆 5 角 0 分</td>
+              <td class="num">37 圆 2 角 0 分</td>
+              <td>主供本厂平炉，余量外销</td>
+            </tr>
+            <tr>
+              <td class="hi">铁路鱼尾板及淬火道钉</td>
+              <td>夏口大智门总栈</td>
+              <td class="ctr">每公吨</td>
+              <td class="num">128 圆 0 角 0 分</td>
+              <td class="num">130 圆 0 角 0 分</td>
+              <td>随八十五磅标准重轨配套交货</td>
+            </tr>
+            <tr>
+              <td class="hi">大冶铁山富矿（含铁62.4%）</td>
+              <td>大冶石灰窑船板</td>
+              <td class="ctr">每公吨</td>
+              <td class="num">4 圆 2 角 0 分</td>
+              <td class="num">4 圆 5 角 0 分</td>
+              <td>三百五十吨钢驳直运汉阳矿岸</td>
+            </tr>
+            <tr>
+              <td class="hi">萍乡安源硬质冶金洗焦</td>
+              <td>夏口江岸船板</td>
+              <td class="ctr">每公吨</td>
+              <td class="num hi">14 圆 8 角 0 分</td>
+              <td class="num">15 圆 4 角 0 分</td>
+              <td>较舶来洋焦每吨低廉逾五官圆</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳轧制建筑槽钢与角铁</td>
+              <td>夏口大智门总栈</td>
+              <td class="ctr">每公吨</td>
+              <td class="num">112 圆 0 角 0 分</td>
+              <td class="num">114 圆 0 角 0 分</td>
+              <td>供江夏码埠仓库及铁桥工程</td>
+            </tr>
+            <tr>
+              <td class="hi">大冶烧结耐火白云石块</td>
+              <td>汉阳铁厂矿岸</td>
+              <td class="ctr">每公吨</td>
+              <td class="num">3 圆 4 角 0 分</td>
+              <td class="num">3 圆 6 角 0 分</td>
+              <td>专供三十吨碱性马丁平炉筑衬</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <table class="cols-tbl" style="margin-top:2.4mm;">
+        <tbody>
+          <tr>
+            <td style="width:50%;">
+              <h2 class="h2-sec">试行官圆计价下之汉冶萍成本与路轨自给前景</h2>
+              <p class="body-p">自公历一千九百零六年帝国度支部试行官圆十进主币以来，夏口煤铁大宗交易率先弃用繁琐之汉平纹银折色，改以官圆、角、分直报厂交与船板牌价。以现时汉阳八十五磅重轨每公吨官圆一百零二圆、一号铸造生铁每公吨官圆三十八圆计之，虽较欧西倾销来华之低价旧轨略高数圆，然胜在交货迅捷、不受海运涨落与汇兑暴跌牵累。</p>
+              <p class="body-p">尤为可喜者，萍乡安源洗焦抵夏口船板价稳守十四圆八角，较早年仰赖舶来洋焦每吨节省逾五圆，实为三号新炉扩产后压低生铁与重轨成本之最大依仗。</p>
+            </td>
+            <td style="width:50%;">
+              <h2 class="h2-sec">夏口煤铁商帮与虚夏川夏路局订轨动向</h2>
+              <p class="body-p">记者走访夏口大智门外铁厂售铁总栈获悉，本年丁未夏季各省干线铁路订轨需求极殷。除虚夏铁路续订八十五磅重轨六千公吨以供换轨加密外，川夏铁路与湘粤南路筹办处均已派员抵夏口洽商明年长约。售铁处总管表示，待三号二百五十吨大高炉与两座三十吨碱性马丁平炉投产，全厂年产重轨可望跃升至八万公吨以上。</p>
+              <p class="body-p">夏口五金行商亦因生铁货源稳固，近日纷在汉水口扩建铸造作坊，赶造江轮锅炉配件与矿山铁车轮对，江夏重工气象为之一新。</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：高反差黑框重工告白・剪角询价・本报版权 ==================== -->
+<section class="sheet" id="page-4">
+  <div class="steel-frame">
+    <div class="steel-inner">
+
+      <table class="folio-bar">
+        <tr>
+          <td>第四版 · 汉阳铁厂售铁处・德商礼和洋行重工机械告白・剪角与版权</td>
+          <td class="ctr">THE XIAKOU INDUSTRIAL &amp; METALLURGICAL DAILY</td>
+          <td class="num">公历1907年6月12日（丁未五月初二） · 总第408号</td>
+        </tr>
+      </table>
+
+      <table class="ad-grid">
+        <tbody>
+          <tr>
+            <td>
+              <div class="ad-card">
+                <div class="ad-card-in">
+                  <div class="ad-banner">汉 阳 铁 厂 售 铁 处 丁 未 夏 令 牌 价</div>
+                  <div class="ad-sub">85磅标准重轨每吨官圆102圆 · 一号铸造生铁每吨官圆38圆</div>
+                  <p class="body-p tight">本厂自炼大冶含铁百分之六十二点四富矿与萍乡安源低硫洗焦，专造各省干线铁路八十五磅标准重轨、轻便矿山小轨、鱼尾板、淬火道钉、一号灰口铸造生铁、炼钢白口生铁及建筑槽钢角铁。兹经鄂州官矿局核准，一律以官圆十进挂牌交割，童叟无欺。</p>
+                  <p class="body-p tight">凡各省铁路局、船厂及机器制造局订购五百公吨以上者，另议批价，并由本厂派三百五十吨钢质平底驳船代运至长江各通商口岸交验。</p>
+                  <div class="ad-foot">售铁总栈：夏口大智门外铁厂售铁处 · 汉阳交货处：龟山北麓一号码头 · 电报挂号：一零二八</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="ad-card">
+                <div class="ad-card-in">
+                  <div class="ad-banner steel">德 商 礼 和 洋 行 夏 口 分 行 机 械 告 白</div>
+                  <div class="ad-sub">独家经售克虏伯大马力蒸汽鼓风机 · 考贝热风炉辅机 · 碱性耐火硅砖</div>
+                  <p class="body-p tight">本行独家经售德国克虏伯铁厂及莱茵重工大马力卧式蒸汽鼓风机、高炉热风炉铸钢风口、矿山双颚碎石机、三十吨碱性马丁平炉专用耐火硅砖与镁砂、及矿井深层排水蒸汽泵。</p>
+                  <p class="body-p tight">兹逢汉阳铁厂三号二百五十吨新化铁炉奠基扩产，本行特备全套鼓风与炼钢辅机图样于夏口分行陈列。凡各省官商矿务局、铁厂、纱厂定购全套机械者，一律包派德籍熟练总工师亲临厂址指导安装试车，保固运转。</p>
+                  <div class="ad-foot">夏口分行：江汉关旁临江大道八号 · 申江总行：黄浦江畔外马路十八号</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="ad-card">
+                <div class="ad-card-in">
+                  <div class="ad-banner steel">江 夏 扬 子 江 钢 驳 转 运 公 所</div>
+                  <div class="ad-sub">新造三百五十吨钢质平底驳船 · 大冶富矿与萍乡洗焦整驳包运</div>
+                  <p class="body-p tight">本公所斥资新造三百五十吨级钢质平底驳船多艘，船壳厚钢铆接，满载吃水仅六尺二寸，浅水畅行而无惧夏汛风浪。专揽大冶石灰窑至汉阳铁厂富矿、湘潭至夏口萍乡洗焦及汉阳生铁重轨东下浔阳、申江之整驳包运业务。</p>
+                  <p class="body-p tight">配备蒸汽抓斗装卸，绝无旧式木驳受潮渗水及搁浅耽延之虞，水脚一律官圆计结，长约从优。</p>
+                  <div class="ad-foot">公所址：夏口河街扬子江码埠三号 · 昼夜接洽调度</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="ad-card">
+                <div class="ad-card-in">
+                  <div class="ad-banner">萍 乡 安 源 煤 矿 洗 焦 驻 夏 口 经 理 处</div>
+                  <div class="ad-sub">低硫硬质冶金洗焦 · 灰分稳守十点八成 · 夏口船板价十四圆八角</div>
+                  <p class="body-p tight">本矿精选安源上等主焦煤，经新式震动筛煤机水洗除矸、百眼焦炉高温炼成硬质冶金洗焦，含硫极低，火力猛而抗压强，最宜百吨以上大高炉及各大机器厂化铁冲天炉配炼。</p>
+                  <p class="body-p tight">夏口汉水口焦炭栈常年存焦五千公吨，船板价每公吨官圆十四圆八角，较舶来洋焦省费逾五圆，欢迎各大铁厂、轮局与铸造作坊订立夏秋长约。</p>
+                  <div class="ad-foot">经理处：夏口汉水口焦炭栈东首五号 · 株萍湘潭转运站联办</div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="iron-box">
+        <div class="iron-head">公历1907年（丁未年）夏季长江中游矿焦钢驳与汉阳铁厂发运水脚简表（官圆计价）</div>
+        <table class="iron-tbl">
+          <thead>
+            <tr>
+              <th style="width:22%;">承运货类</th>
+              <th style="width:20%;">起运码头 → 目的码头</th>
+              <th style="width:16%;">承运船型</th>
+              <th style="width:16%;" class="num">核定水脚/公吨</th>
+              <th style="width:26%;">装卸与交验条款</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="hi">大冶铁山磁赤铁富矿</td>
+              <td>大冶石灰窑 → 汉阳矿岸</td>
+              <td>350吨钢质平底驳</td>
+              <td class="num hi">1 圆 1 角 5 分</td>
+              <td>蒸汽抓斗起卸，含江险在内</td>
+            </tr>
+            <tr>
+              <td class="hi">萍乡安源硬质洗焦</td>
+              <td>湘潭驳岸 → 夏口焦栈</td>
+              <td>浅水拖轮带焦驳</td>
+              <td class="num hi">2 圆 4 角 0 分</td>
+              <td>覆双层油布防雨，过磅交验</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳一号铸造生铁</td>
+              <td>汉阳龟山 → 申江码头</td>
+              <td>长江定期钢铁货轮</td>
+              <td class="num hi">3 圆 6 角 0 分</td>
+              <td>每百吨以上享九五折优待</td>
+            </tr>
+            <tr>
+              <td class="hi">汉阳 85 磅标准重轨</td>
+              <td>汉阳铁厂 → 浔阳/夏口站</td>
+              <td>钢驳兼虚夏准轨车</td>
+              <td class="num hi">1 圆 8 角 5 分</td>
+              <td>附驻厂验轨官落锤合格印记</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="coupon-box">
+        <div class="coupon-title">【 剪 下 此 角 · 汉 阳 铁 厂 重 轨 生 铁 图 样 索 阅 凭 证 】</div>
+        <p class="body-p tight" style="text-indent:0;">各省铁路局、矿务局及机器制造厂持此剪角径寄夏口大智门外汉阳铁厂售铁处，即可免费索阅《丁未年汉阳重轨生铁图样及落锤试折标准册》一份，并享首批试购铸造生铁江运水脚九五折优待（限公历1907年丁未年九月底前有效）。</p>
+      </div>
+
+      <div class="colophon">
+        督印人：程仲谋　总主笔：严铁铮　发行所：夏口大智门外实业新街十二号江汉实业新报总馆　印刷所：夏口江汉重工铅印局（每日卯刻出报）<br>
+        分销暨特约电讯处：汉阳（龟山北麓铁厂街）・鄂州（鄂州府前实业巷）・大冶（石灰窑矿务街）・萍乡（安源煤矿公所）・浔阳（浔阳江岸）　电报挂号：三六零八（江实）<br>
+        定阅价目：本埠零售每份官圆二分，月订五角，半年二圆八角，全年五圆四角；外埠连邮全年六圆二角（一律试行官圆计价）。广告润例：头版底部通栏每行官圆五角，四版黑框重工告白每方寸官圆一圆二角，矿务招股与机器图样连登十日八折，润资先惠。
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

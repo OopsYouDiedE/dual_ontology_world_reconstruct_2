@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大东画报（第五卷第三十号 · 总第203期 · 壬戌长江夏汛图志特辑）— 承宪十一年壬戌六月初六</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 297mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #d9d3c6;
+  color: #1A1A1D;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 16px 0 32px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #b4ab9c; }
+}
+
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  background: #F2EFE9;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.sheet-cover {
+  padding: 9mm 9.5mm 8.5mm 9.5mm;
+}
+.sheet-interior {
+  padding: 9mm 9.5mm 8mm 9.5mm;
+}
+.page-inner {
+  width: 100%;
+  height: 280mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Running Head & Footer */
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 1.6pt solid #1A1A1D;
+  border-bottom: 0.9pt solid #B83227;
+  padding: 1.4mm 0 1.4mm;
+  margin-bottom: 3.2mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.12em;
+  color: #1A1A1D;
+}
+.running-head .rh-accent {
+  color: #B83227;
+}
+.running-head .folio-num {
+  font-family: "Local-OldStandard", "Local-NotoSerifSC", serif;
+  font-size: 8.5pt;
+  color: #B83227;
+  letter-spacing: 0.06em;
+}
+.page-footer {
+  margin-top: auto;
+  border-top: 1pt solid #1A1A1D;
+  padding-top: 1.5mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.1em;
+  color: #46433e;
+}
+
+/* Cover Masthead: Weibei Title + French Subtitle */
+.cover-outer-border {
+  width: 100%;
+  height: 279.5mm;
+  border: 1.8pt solid #1A1A1D;
+  padding: 1.6mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.cover-inner-border {
+  width: 100%;
+  height: 100%;
+  border: 0.75pt solid #B83227;
+  padding: 3.5mm 4.5mm 3.5mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.masthead-top-rule {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.75pt solid #1A1A1D;
+  padding-bottom: 1.2mm;
+  margin-bottom: 2mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.12em;
+  color: #3a3733;
+}
+.masthead-band {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: center;
+  gap: 2mm;
+  border-bottom: 2pt solid #B83227;
+  padding-bottom: 2.2mm;
+  margin-bottom: 2mm;
+}
+.masthead-left-ear {
+  grid-column: span 3;
+  border: 0.8pt solid #1A1A1D;
+  padding: 1.5mm 2mm;
+  background: #EAE5DB;
+  font-size: 6.8pt;
+  line-height: 1.45;
+  color: #1A1A1D;
+}
+.masthead-center {
+  grid-column: span 6;
+  text-align: center;
+}
+.masthead-title {
+  margin: 0;
+  font-family: "Local-YujiBoku", "Local-MaShanZheng", "Local-NotoSerifSC", serif;
+  font-size: 32pt;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: #B83227;
+  line-height: 1.04;
+}
+.masthead-fr {
+  margin-top: 1.2mm;
+  font-family: "Cinzel", "Local-PlayfairItalic", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.22em;
+  color: #1A1A1D;
+}
+.masthead-right-ear {
+  grid-column: span 3;
+  border: 0.8pt solid #B83227;
+  padding: 1.5mm 2mm;
+  background: #F2EFE9;
+  font-size: 6.8pt;
+  line-height: 1.45;
+  color: #B83227;
+  text-align: right;
+}
+.cover-meta-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1A1A1D;
+  color: #F2EFE9;
+  padding: 1.3mm 3mm;
+  margin-bottom: 3mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.1em;
+}
+.cover-meta-strip .accent-chip {
+  background: #B83227;
+  color: #F2EFE9;
+  padding: 0.4mm 2mm;
+  letter-spacing: 0.14em;
+}
+
+/* 12-Column Asymmetric High-Density Collage Grid */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2.8mm;
+}
+.col-12 { grid-column: span 12; }
+.col-8 { grid-column: span 8; }
+.col-7 { grid-column: span 7; }
+.col-6 { grid-column: span 6; }
+.col-5 { grid-column: span 5; }
+.col-4 { grid-column: span 4; }
+.col-3 { grid-column: span 3; }
+
+/* Copperplate Halftone Photo Frame (Zero SVG, Zero Gradient, Pure Geometric Borders) */
+.plate-box {
+  border: 1.3pt solid #1A1A1D;
+  padding: 1.2mm;
+  background: #E8E3D8;
+  display: flex;
+  flex-direction: column;
+}
+.plate-box-accent {
+  border-color: #B83227;
+}
+.plate-halftone {
+  border: 0.8pt dotted #1A1A1D;
+  padding: 1.3mm;
+  background: #F2EFE9;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.plate-canvas {
+  border: 0.6pt solid #1A1A1D;
+  background: #DFD9CC;
+  padding: 2.6mm 3.2mm;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.plate-canvas-dark {
+  background: #272526;
+  color: #F2EFE9;
+  border-color: #1A1A1D;
+}
+.plate-canvas-sepia {
+  background: #E4DDD0;
+}
+.h-cover-top { height: 92mm; }
+.h-cover-bot { height: 74mm; }
+.h-tall { height: 98mm; }
+.h-mid { height: 84mm; }
+.h-pan { height: 68mm; }
+.h-row2 { height: 78mm; }
+.h-row3 { height: 72mm; }
+
+.plate-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.5pt dashed #6a6258;
+  padding-bottom: 1.1mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.3pt;
+  letter-spacing: 0.12em;
+  color: #B83227;
+}
+.plate-canvas-dark .plate-meta-top {
+  color: #E7B8AE;
+  border-bottom-color: #7c6f68;
+}
+.plate-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2mm 3.5mm;
+  margin: 1.5mm 0;
+  border-left: 0.5pt dotted #8c8376;
+  border-right: 0.5pt dotted #8c8376;
+}
+.plate-kicker-fr {
+  font-family: "Cinzel", "Local-OldStandard", serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.18em;
+  color: #B83227;
+  margin-bottom: 1.4mm;
+}
+.plate-canvas-dark .plate-kicker-fr {
+  color: #E7B8AE;
+}
+.plate-title {
+  margin: 0 0 1.8mm;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 11.2pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1A1A1D;
+  line-height: 1.28;
+}
+.plate-title-lg {
+  font-size: 13.5pt;
+}
+.plate-title-sm {
+  font-size: 9.6pt;
+}
+.plate-canvas-dark .plate-title {
+  color: #F2EFE9;
+}
+.plate-scene-note {
+  margin: 0;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 7.4pt;
+  line-height: 1.52;
+  color: #34312d;
+  text-align: justify;
+}
+.plate-canvas-dark .plate-scene-note {
+  color: #DED7CA;
+}
+.plate-source-bot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 0.5pt dashed #6a6258;
+  padding-top: 1.1mm;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+  font-size: 6pt;
+  color: #554f47;
+}
+.plate-canvas-dark .plate-source-bot {
+  color: #BEB5A8;
+  border-top-color: #7c6f68;
+}
+
+/* Bilingual Caption Bar (22% Text Density) */
+.caption-strip {
+  margin-top: 1.4mm;
+  padding: 1.4mm 1.8mm 1mm;
+  background: #F2EFE9;
+  border-top: 0.7pt solid #B83227;
+}
+.cap-zh {
+  margin: 0 0 0.8mm;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  line-height: 1.48;
+  color: #1A1A1D;
+  text-align: justify;
+}
+.cap-fr {
+  margin: 0;
+  font-family: "Local-OldStandard", "Local-LibreBaskerville", serif;
+  font-style: italic;
+  font-size: 6.4pt;
+  line-height: 1.34;
+  color: #4a453f;
+  text-align: justify;
+}
+
+/* Circular Copperplate Price Stamp (Bottom-Right, Pure clip-path, Pure CSS Circle) */
+.price-stamp-wrap {
+  position: absolute;
+  right: 5mm;
+  bottom: 4.5mm;
+  width: 24mm;
+  height: 24mm;
+  background: #B83227;
+  clip-path: circle(50% at 50% 50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+.price-stamp-ring {
+  width: 22mm;
+  height: 22mm;
+  background: #F2EFE9;
+  clip-path: circle(50% at 50% 50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.price-stamp-core {
+  width: 20.4mm;
+  height: 20.4mm;
+  background: #B83227;
+  clip-path: circle(50% at 50% 50%);
+  color: #F2EFE9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.2mm;
+}
+.stamp-top {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 5.5pt;
+  letter-spacing: 0.14em;
+}
+.stamp-price {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  margin: 0.6mm 0;
+  border-top: 0.5pt solid #F2EFE9;
+  border-bottom: 0.5pt solid #F2EFE9;
+  padding: 0.4mm 1mm;
+}
+.stamp-bot {
+  font-family: "Local-OldStandard", serif;
+  font-size: 5.2pt;
+  letter-spacing: 0.08em;
+}
+
+/* Cover Bottom Index Strip */
+.cover-bottom-box {
+  margin-top: 2.5mm;
+  border-top: 1.4pt double #1A1A1D;
+  padding-top: 2mm;
+  padding-right: 26mm;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.toc-head {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.18em;
+  color: #B83227;
+  margin-bottom: 1.2mm;
+}
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1mm 4mm;
+  font-size: 7.2pt;
+  line-height: 1.46;
+  color: #1A1A1D;
+}
+.toc-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 0.5pt dotted #8c8376;
+  padding-bottom: 0.5mm;
+}
+.toc-pg {
+  color: #B83227;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  white-space: nowrap;
+  margin-left: 2mm;
+}
+.cover-foot-line {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  letter-spacing: 0.1em;
+  color: #4f4a43;
+  border-top: 0.6pt solid #1A1A1D;
+  padding-top: 1.2mm;
+  margin-top: 1.5mm;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Feature Banners */
+.feature-banner {
+  border-left: 3.5pt solid #B83227;
+  border-bottom: 1pt solid #1A1A1D;
+  padding: 1mm 0 1.8mm 3mm;
+  margin-bottom: 2.8mm;
+}
+.feature-kicker {
+  font-family: "Cinzel", "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.16em;
+  color: #B83227;
+  margin-bottom: 0.6mm;
+}
+.feature-h2 {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1A1A1D;
+  line-height: 1.2;
+}
+.feature-sub {
+  margin: 0.8mm 0 0;
+  font-size: 7.6pt;
+  color: #3f3b36;
+  letter-spacing: 0.05em;
+}
+
+/* Water Level Strip Table inside Panorama */
+.hydro-strip {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.8mm;
+  background: #F2EFE9;
+  font-size: 6.6pt;
+}
+.hydro-strip td {
+  border: 0.5pt solid #1A1A1D;
+  padding: 1mm 1.4mm;
+  text-align: center;
+  color: #1A1A1D;
+}
+.hydro-strip .h-lbl {
+  background: #B83227;
+  color: #F2EFE9;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.08em;
+}
+
+/* Editorial Note Box */
+.editor-box {
+  border: 0.8pt solid #1A1A1D;
+  border-top: 2pt solid #B83227;
+  background: #EBE6DC;
+  padding: 2.2mm 3mm;
+  margin-top: 2.4mm;
+}
+.editor-box-title {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.16em;
+  color: #B83227;
+  margin-bottom: 1mm;
+}
+.editor-box p {
+  margin: 0;
+  font-size: 7.4pt;
+  line-height: 1.54;
+  text-indent: 2em;
+  text-align: justify;
+  color: #1A1A1D;
+}
+
+/* Tables on Page 4 */
+.table-block-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.2pt solid #B83227;
+  padding-bottom: 1mm;
+  margin: 0 0 1.8mm;
+}
+.table-block-title h3 {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.2pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #1A1A1D;
+}
+.table-block-title span {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  color: #B83227;
+  letter-spacing: 0.1em;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 3.8mm;
+  font-size: 7.1pt;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th {
+  background: #1A1A1D;
+  color: #F2EFE9;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  padding: 1.6mm 1.8mm;
+  text-align: left;
+  border: 0.6pt solid #1A1A1D;
+}
+.data-table td {
+  padding: 1.5mm 1.8mm;
+  border: 0.5pt solid #7d7569;
+  background: #F2EFE9;
+  vertical-align: top;
+  line-height: 1.42;
+}
+.data-table tr:nth-child(even) td {
+  background: #E8E3D8;
+}
+.price-cell {
+  color: #B83227;
+  white-space: nowrap;
+}
+
+/* Period Ads */
+.ad-card {
+  border: 1.2pt solid #1A1A1D;
+  padding: 1.2mm;
+  background: #E8E3D8;
+  display: flex;
+  flex-direction: column;
+}
+.ad-card-in {
+  border: 0.6pt solid #B83227;
+  background: #F2EFE9;
+  padding: 2.5mm 2.8mm;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ad-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.14em;
+  color: #B83227;
+  margin-bottom: 0.8mm;
+}
+.ad-title {
+  margin: 0 0 1.4mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.4pt;
+  font-weight: 700;
+  color: #1A1A1D;
+  border-bottom: 0.7pt solid #1A1A1D;
+  padding-bottom: 1mm;
+}
+.ad-body {
+  margin: 0 0 2mm;
+  font-size: 7.1pt;
+  line-height: 1.52;
+  text-align: justify;
+  color: #242220;
+}
+.ad-foot {
+  border-top: 0.6pt dashed #B83227;
+  padding-top: 1.2mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  color: #B83227;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Colophon */
+.colophon-band {
+  margin-top: 3.5mm;
+  border-top: 1.5pt double #1A1A1D;
+  padding-top: 2.2mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-text {
+  font-size: 6.8pt;
+  line-height: 1.56;
+  color: #3a3733;
+}
+.colophon-text p { margin: 0; }
+.red-seal {
+  width: 16mm;
+  height: 16mm;
+  border: 1.4pt solid #B83227;
+  padding: 1pt;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.red-seal-in {
+  width: 100%;
+  height: 100%;
+  border: 0.6pt solid #B83227;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-YujiBoku", "Local-NotoSerifSC", serif;
+  font-size: 7.8pt;
+  line-height: 1.18;
+  letter-spacing: 0.14em;
+  color: #B83227;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER (A4 210x297mm) ==================== -->
+<section class="sheet sheet-cover" id="page-1">
+  <div class="cover-outer-border">
+    <div class="cover-inner-border">
+      <div class="masthead-top-rule">
+        <span>第五卷 第三十号 &middot; 总第203期（每周六出版）</span>
+        <span>承宪十一年 &middot; 壬戌年六月初六日（公元1922年7月29日 &middot; 星期六）</span>
+        <span>全册二十四页</span>
+      </div>
+
+      <div class="masthead-band">
+        <div class="masthead-left-ear">
+          <div>申江 &middot; 联邦虚都</div>
+          <div>番禺 &middot; 直沽</div>
+          <div>四埠同步发行</div>
+        </div>
+        <div class="masthead-center">
+          <h1 class="masthead-title">大東畫報</h1>
+          <div class="masthead-fr">LE MONDE ILLUSTRÉ D'ORIENT</div>
+        </div>
+        <div class="masthead-right-ear">
+          <div>壬戌夏汛图志特辑</div>
+          <div>铜版高密拼贴影印</div>
+          <div>中法双语短图说版</div>
+        </div>
+      </div>
+
+      <div class="cover-meta-strip">
+        <span class="accent-chip">封面双景特拍</span>
+        <span>海阳（戴河浦）与胶澳湾消夏泳装双景 &middot; 内附夏口浔阳鸠兹急汛救灾四页</span>
+        <span>全年五十二期官圆十四圆</span>
+      </div>
+
+      <!-- 78% Dominant Asymmetric 12-Col Double-Scene Cover Plates -->
+      <div class="grid-12">
+        <div class="col-12">
+          <div class="plate-box plate-box-accent">
+            <div class="plate-halftone">
+              <div class="plate-canvas plate-canvas-sepia h-cover-top">
+                <div class="plate-meta-top">
+                  <span>封面主图（上幅）&middot; PLATE NP15-203-P01A</span>
+                  <span>海阳（戴河浦）东山栈桥浴场 &middot; 1922年7月实拍</span>
+                </div>
+                <div class="plate-center">
+                  <div class="plate-kicker-fr">PLAGE D'ÉTÉ DE HAIYANG (DAIHEPU) &middot; COSTUMES DE BAIN</div>
+                  <h2 class="plate-title plate-title-lg">海阳（戴河浦）东山栈桥海滨消夏泳装群像</h2>
+                  <p class="plate-scene-note">三伏酷暑，渤海北岸海阳（戴河浦）海风清凉。中外避暑士女着新式黑白条纹针织泳衣，于木构栈桥与细沙滩间踏浪纳凉；远海帆影点点，岸旁搭设白帆布更衣凉棚十余座，周末避暑特快刚抵车站，游人如织。</p>
+                </div>
+                <div class="plate-source-bot">
+                  <span>大东画报北疆特派摄影员摄 &middot; 朱墨套印细网铜版</span>
+                  <span>Archive Ref: Peitaiho beach China 1920</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-7">
+          <div class="plate-box">
+            <div class="plate-halftone">
+              <div class="plate-canvas h-cover-bot">
+                <div class="plate-meta-top">
+                  <span>封面副景（下左）&middot; NP15-203-P01B</span>
+                  <span>胶澳湾第一浴场</span>
+                </div>
+                <div class="plate-center">
+                  <div class="plate-kicker-fr">BAIE DE KIAO-TCHÉOU &middot; RÉGATES D'ÉTÉ</div>
+                  <h3 class="plate-title">胶澳湾海滨浴场凉棚与避暑游艇</h3>
+                  <p class="plate-scene-note">胶澳海湾碧波澄澈，欧式尖顶更衣木屋沿石堤排开，白帆小艇往来巡弋。与万里之外长江夏汛浊浪滔天之险情对照，益见壬戌盛夏南北殊景。</p>
+                </div>
+                <div class="plate-source-bot">
+                  <span>胶澳分馆寄影</span>
+                  <span>Ref: Peitaiho beach China 1920</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-5">
+          <div class="plate-box plate-box-accent">
+            <div class="plate-halftone">
+              <div class="plate-canvas plate-canvas-dark h-cover-bot">
+                <div class="plate-meta-top">
+                  <span>急电特辑预告 &middot; P02</span>
+                  <span>夏口 &middot; 浔阳</span>
+                </div>
+                <div class="plate-center">
+                  <div class="plate-kicker-fr">ALERTE CRUE DU YANGTSÉ</div>
+                  <h3 class="plate-title plate-title-sm">壬戌长江夏汛一线抢险急拍</h3>
+                  <p class="plate-scene-note">渝州朝天门水位陡涨至六十四尺八寸封航，夏口、浔阳、鸠兹堤防连日告急。本报特派员冒雨抢拍筑堰、施粥与平粜粮船靠岸实况，详见第二至五页。</p>
+                </div>
+                <div class="plate-source-bot">
+                  <span>义赈平粜米价：每升八分</span>
+                  <span>详见后页</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="caption-strip" style="margin-top: 2mm;">
+        <p class="cap-zh">封面双景图说：盛夏三伏，海阳戴河浦与胶澳湾海风送爽，中外士女着新式泳装消夏踏浪；然同时长江中游正逢壬戌特大夏汛，夏口、浔阳、鸠兹险情迭报。本期并录沿海消夏与大江抢险，以存一夏悲欢实录。</p>
+        <p class="cap-fr">Plages estivales de Haiyang et baie de Kiao-tchéou : baigneurs en costumes rayés sous la brise marine, en contraste saisissant avec la grande crue du Yangtsé.</p>
+      </div>
+
+      <div class="cover-bottom-box">
+        <div>
+          <div class="toc-head">本期要目 &middot; SOMMAIRE DU NUMÉRO 203</div>
+          <div class="toc-grid">
+            <div class="toc-row"><span>一、壬戌江汛急抢险：夏口浔阳鸠兹救灾拼贴</span><span class="toc-pg">P.2–5</span></div>
+            <div class="toc-row"><span>二、南北干线避暑特快与申江番禺夏夜戏院</span><span class="toc-pg">P.6–12</span></div>
+            <div class="toc-row"><span>三、夏口浔阳义赈捐款及平粜米价简表</span><span class="toc-pg">P.19</span></div>
+            <div class="toc-row"><span>四、四埠戏院影戏周码及盛夏商埠广告</span><span class="toc-pg">P.20–24</span></div>
+          </div>
+        </div>
+        <div class="cover-foot-line">
+          <span>总社：申江大马路仁寿里八号</span>
+          <span>承印：大东铜版影印局</span>
+          <span>帝国邮政特准挂号认为新闻纸类</span>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Circular Red Price Stamp (Pure clip-path, Pure CSS Circle) -->
+      <div class="price-stamp-wrap">
+        <div class="price-stamp-ring">
+          <div class="price-stamp-core">
+            <div class="stamp-top">每期定价</div>
+            <div class="stamp-price">官圆三角</div>
+            <div class="stamp-bot">N° 203 &middot; 1922</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: FEATURE 1 — YANGTZE FLOOD COLLAGE ==================== -->
+<section class="sheet sheet-interior" id="page-2">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>大东画报 &middot; 第五卷第三十号（总第203期）</span>
+      <span class="rh-accent">壬戌长江夏汛图志特辑 &middot; 夏口浔阳鸠兹抢险实拍</span>
+      <span class="folio-num">P. 2</span>
+    </div>
+
+    <div class="feature-banner">
+      <div class="feature-kicker">CRUE DU YANGTSÉ À HANKÉOU, KIUKIANG ET WOUHOU &middot; SECOURS D'URGENCE SOUS LA PLUIE</div>
+      <h2 class="feature-h2">壬戌江汛急抢险，夏口浔阳义赈第一线</h2>
+      <div class="feature-sub">本报特派摄影员冒雨直击堤防沙袋筑堰、施粥济困与平粜粮船靠岸实况（四页高密拼贴选萃）</div>
+    </div>
+
+    <!-- Row 1: 7 + 5 Asymmetric Collage -->
+    <div class="grid-12" style="margin-bottom: 2.8mm;">
+      <div class="col-7">
+        <div class="plate-box plate-box-accent">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-tall">
+              <div class="plate-meta-top">
+                <span>急汛主图 &middot; NP15-203-P02</span>
+                <span>夏口张公堤外段 &middot; 1922-07-25</span>
+              </div>
+              <div class="plate-center">
+                <div class="plate-kicker-fr">DIGUE DE TCHANG-KONG &middot; HANKÉOU</div>
+                <h3 class="plate-title plate-title-lg">夏口张公堤民夫冒雨扛沙袋抢筑子堰</h3>
+                <p class="plate-scene-note">七月下旬江水暴涨，夏口江汉关水尺升至四十六尺九寸。江面浊浪拍岸，三千余名工友与岸防巡警披蓑衣、扛草袋，在瓢泼大雨中沿着堤顶抢筑四尺高子堰，力保夏口商埠与汉阳铁厂厂区无虞。</p>
+              </div>
+              <div class="plate-source-bot">
+                <span>本报特派员于大雨中用防潮暗箱摄</span>
+                <span>Ref: Yangtze River flood Hankow 1910s OR 1920s</span>
+              </div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">七月下旬江水暴涨，夏口浔阳暨鸠兹堤防告急。本报特派摄影员冒雨抢拍民夫筑堰、义赈粮船靠岸实况，水情与救灾并呈读者目前。</p>
+            <p class="cap-fr">Crue du Yangtsé à Hankéou et Kiukiang : renforcement des digues et secours d'urgence sous la pluie.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-5">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-canvas-sepia h-tall">
+              <div class="plate-meta-top">
+                <span>市井实拍 &middot; P03</span>
+                <span>夏口后城马路</span>
+              </div>
+              <div class="plate-center">
+                <div class="plate-kicker-fr">RUES INONDÉES &middot; HANKÉOU</div>
+                <h3 class="plate-title plate-title-sm">低洼街巷积水行舟与二楼吊篮买菜</h3>
+                <p class="plate-scene-note">夏口低洼街巷水深及胸，划子舢板穿梭于茶楼与洋货铺屋檐之下。居民自二楼木窗垂下竹篮换购米盐蔬果，商会巡查队乘舟稽查米行，严禁奸商借灾囤积抬价。</p>
+              </div>
+              <div class="plate-source-bot">
+                <span>夏口分社电寄底片</span>
+                <span>Ref: Yangtze River flood Hankow</span>
+              </div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">夏口后城马路积水成渠，小舟代步，居民悬篮购粮，秩序尚属井然。</p>
+            <p class="cap-fr">Barques de secours dans les rues inondées de Hankéou ; ravitaillement par paniers suspendus.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: 4 + 4 + 4 High-Density Trio -->
+    <div class="grid-12">
+      <div class="col-4">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-mid">
+              <div class="plate-meta-top"><span>图三 &middot; P04</span><span>浔阳西门</span></div>
+              <div class="plate-center" style="padding: 1.5mm 2mm;">
+                <div class="plate-kicker-fr">KIUKIANG</div>
+                <h3 class="plate-title plate-title-sm">浔阳城垣义赈施粥厂排队实况</h3>
+                <p class="plate-scene-note">浔阳绅商与申江义赈代表合设施粥厂六处，每日辰申两时放热粥四千余碗，并配咸菜姜汤以防湿寒。</p>
+              </div>
+              <div class="plate-source-bot"><span>浔阳义赈会供稿</span><span>1922-07-26</span></div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">浔阳西门施粥厂每日放粥四千余碗，老幼凭签依序领取。</p>
+            <p class="cap-fr">Distribution de bouillie chaude près des remparts de Kiukiang.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="plate-box plate-box-accent">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-mid">
+              <div class="plate-meta-top"><span>图四 &middot; P05</span><span>鸠兹米市</span></div>
+              <div class="plate-center" style="padding: 1.5mm 2mm;">
+                <div class="plate-kicker-fr">WOUHOU &middot; RIZ DE SECOURS</div>
+                <h3 class="plate-title plate-title-sm">鸠兹江岸平粜粮船靠岸卸米</h3>
+                <p class="plate-scene-note">申江与梁溪急调平粜熟米驳船三艘抵鸠兹，工人趟水搭跳板卸袋。官定平粜熟米每升官圆八分，较市价低近四成。</p>
+              </div>
+              <div class="plate-source-bot"><span>平粜米价：每升八分</span><span>限户日购三升</span></div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">鸠兹米市平粜粮船抵岸，凭赈票购熟米每升官圆八分。</p>
+            <p class="cap-fr">Barges de riz au quai de Wouhou : vente modérée à 8 fen le sheng.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-mid">
+              <div class="plate-meta-top"><span>图五 &middot; P06</span><span>防疫公卫</span></div>
+              <div class="plate-center" style="padding: 1.5mm 2mm;">
+                <div class="plate-kicker-fr">HYGIÈNE &middot; EAU BOUILLIE</div>
+                <h3 class="plate-title plate-title-sm">夏口防疫队洒生石灰与沸水站</h3>
+                <p class="plate-scene-note">大水之后最防霍乱。夏口公卫处会同杏林医社设大锅沸水站十二处，严令饮水必沸，并沿水退处遍撒生石灰消毒。</p>
+              </div>
+              <div class="plate-source-bot"><span>杏林医社协拍</span><span>严防夏汛时疫</span></div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">灾民棚区设免费沸水站并撒布生石灰，严防夏汛霍乱流行。</p>
+            <p class="cap-fr">Postes d'eau bouillie et désinfection à la chaux vive contre le choléra.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="editor-box">
+      <div class="editor-box-title">编者急电附记 &middot; NOTE DE LA RÉDACTION</div>
+      <p>川江洪峰自渝州朝天门（实测六十四尺八寸停航）东注以来，江汉、浔阳、鸠兹连成泽国。本报申江、联邦虚都、番禺、直沽四埠分馆即日起代收读者义赈捐款，不拘官圆角分，悉数电汇夏口与浔阳义赈公所购米平粜，捐户芳名自下期起逐一登报鸣谢。</p>
+    </div>
+
+    <div class="page-footer">
+      <span>大东画报 &middot; 壬戌长江夏汛图志特辑</span>
+      <span>（长江水位联动全景与南北避暑商埠夏夜见第三页）</span>
+      <span>第二页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: PANORAMA + SUMMER EXPRESS & NIGHTLIFE ==================== -->
+<section class="sheet sheet-interior" id="page-3">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>大东画报 &middot; 第五卷第三十号（总第203期）</span>
+      <span class="rh-accent">水位联动全景 &middot; 暑期避暑特快与商埠夏夜双城记</span>
+      <span class="folio-num">P. 3</span>
+    </div>
+
+    <!-- Top Panorama (12-Col Full Width) -->
+    <div class="grid-12" style="margin-bottom: 3mm;">
+      <div class="col-12">
+        <div class="plate-box plate-box-accent">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-pan">
+              <div class="plate-meta-top">
+                <span>通栏水文联动全景 &middot; NP15-203-P07</span>
+                <span>渝州朝天门 &rarr; 夷陵 &rarr; 夏口 &rarr; 浔阳 &rarr; 鸠兹电讯实录</span>
+              </div>
+              <div class="plate-center" style="padding: 1.5mm 4mm;">
+                <div class="plate-kicker-fr">SUIVI TÉLÉGRAPHIQUE DE LA CRUE DU YANGTSÉ &middot; JUILLET 1922</div>
+                <h3 class="plate-title">长江上下游壬戌盛汛水位联动图志（承宪十一年七月下旬）</h3>
+                <p class="plate-scene-note">七月中旬渝州朝天门水尺飙升至六十四尺八寸，川江浅水汽轮全线停航；洪峰穿巫峡、西陵峡过夷陵江口，至七月廿五日压境夏口（四十六尺九寸）与浔阳（四十三尺四寸）。沿江电报局每三小时通电报汛，与地学水文专刊实测互为印证。</p>
+                <table class="hydro-strip">
+                  <tr>
+                    <td class="h-lbl">渝州朝天门</td><td>64.8 尺（封航）</td>
+                    <td class="h-lbl">夷陵江口</td><td>51.2 尺（警戒）</td>
+                    <td class="h-lbl">夏口江汉关</td><td>46.9 尺（筑子堰）</td>
+                    <td class="h-lbl">浔阳城垣</td><td>43.4 尺（施粥）</td>
+                    <td class="h-lbl">鸠兹米市</td><td>28.6 尺（平粜）</td>
+                  </tr>
+                </table>
+              </div>
+              <div class="plate-source-bot">
+                <span>沿江各关水文电讯汇校 &middot; 本报制图室铜版刻绘</span>
+                <span>Archive Ref: Yangtze River flood Hankow 1910s OR 1920s</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feature-banner" style="margin-bottom: 2.5mm;">
+      <div class="feature-kicker">TRAINS D'ÉTÉ VERS LES PLAGES ET NUITS LUMINEUSES DES GRANDS PORTS</div>
+      <h2 class="feature-h2" style="font-size: 12.6pt;">暑期南北干线避暑特快与申江番禺夏夜戏院</h2>
+    </div>
+
+    <!-- Row 2: 7 + 5 Asymmetric -->
+    <div class="grid-12" style="margin-bottom: 2.8mm;">
+      <div class="col-7">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-canvas-sepia h-row2">
+              <div class="plate-meta-top">
+                <span>图七 &middot; NP15-203-P08</span>
+                <span>直沽总站 &rarr; 海阳（戴河浦）</span>
+              </div>
+              <div class="plate-center">
+                <div class="plate-kicker-fr">EXPRESS D'ÉTÉ &middot; VOITURES À BACS À GLACE</div>
+                <h3 class="plate-title">南北干线“海滨避暑特快”冷槽卧车登车实况</h3>
+                <p class="plate-scene-note">铁道部暑期增开联邦虚都、直沽直达海阳（戴河浦）周末特快，挂装冰槽制冷卧车与冷饮餐车，车厢室温较站台低逾八度。图见中外避暑客携藤箱遮阳伞登车之盛景。</p>
+              </div>
+              <div class="plate-source-bot">
+                <span>直沽分馆特拍</span>
+                <span>Archive Ref: Peitaiho beach China 1920</span>
+              </div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">直沽总站避暑特快挂装冰槽冷车，每周五晚发往海阳戴河浦与胶澳方向。</p>
+            <p class="cap-fr">Express d'été à voitures rafraîchies par bacs à glace en gare de Tche-kou.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-5">
+        <div class="plate-box plate-box-accent">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-canvas-dark h-row2">
+              <div class="plate-meta-top">
+                <span>图八 &middot; P09</span>
+                <span>申江大马路夏夜</span>
+              </div>
+              <div class="plate-center">
+                <div class="plate-kicker-fr">GRANDE AVENUE DE CHEN-KIANG</div>
+                <h3 class="plate-title plate-title-sm">申江大马路双层电车与百货夏夜灯彩</h3>
+                <p class="plate-scene-note">入夜后大马路江海鼎丰百货电灯齐明，双层有轨电车叮当驶过，屋顶纳凉花园凉风习习，与千里外夏口雨夜泥泞抢险形成鲜明映照。</p>
+              </div>
+              <div class="plate-source-bot">
+                <span>申江夜景长曝光</span>
+                <span>Ref: Nanking Road Shanghai 1920 OR 1922 tram</span>
+              </div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">申江大马路夏夜灯火辉煌，双层有轨电车穿梭于百货楼宇之间。</p>
+            <p class="cap-fr">La Grande Avenue de Chen-kiang illuminée la nuit : tramways et grands magasins.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: 6 + 6 Bottom Pair -->
+    <div class="grid-12">
+      <div class="col-6">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-row3">
+              <div class="plate-meta-top"><span>图九 &middot; P10</span><span>番禺珠江堤</span></div>
+              <div class="plate-center">
+                <div class="plate-kicker-fr">DIGUE DE LA RIVIÈRE DES PERLES &middot; P'AN-YU</div>
+                <h3 class="plate-title plate-title-sm">番禺珠江堤夏夜戏院与默片影戏场</h3>
+                <p class="plate-scene-note">珠江堤岸凉棚连绵，水上茶舫灯火映波。沿堤影戏院新装电风扇，每晚放映无声默片，台前均延请资深念白师现场粤语官话双声解说，座无虚席。</p>
+              </div>
+              <div class="plate-source-bot"><span>番禺分馆供稿</span><span>默片均配念白师解说</span></div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">番禺珠江堤夏夜戏院与影戏场高朋满座，水上紫洞艇清歌不绝。</p>
+            <p class="cap-fr">Théâtres d'été et cinémas muets avec bonimenteurs sur la digue de P'an-yu.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas h-row3">
+              <div class="plate-meta-top"><span>图十 &middot; P11</span><span>联邦虚都 &middot; 直沽</span></div>
+              <div class="plate-center">
+                <div class="plate-kicker-fr">CAPITALE FÉDÉRALE ET FLEUVE HAI</div>
+                <h3 class="plate-title plate-title-sm">虚都城南荷塘茶座与直沽海河夜渡</h3>
+                <p class="plate-scene-note">联邦虚都城南荷塘摆设藤椅冰碗，冰镇酸梅汤每碗官圆五分；直沽海河夜渡小火轮满载纳凉市民往返码头，南北商埠暑夜百态尽收镜底。</p>
+              </div>
+              <div class="plate-source-bot"><span>虚都暨直沽特约摄影</span><span>1922年盛夏</span></div>
+            </div>
+          </div>
+          <div class="caption-strip">
+            <p class="cap-zh">联邦虚都城南消夏荷塘茶座与直沽海河纳凉夜渡实拍双幅。</p>
+            <p class="cap-fr">Salons de thé d'été à la Capitale et bacs nocturnes sur le fleuve Hai.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>大东画报 &middot; 避暑特快与商埠夏夜双城记</span>
+      <span>（义赈平粜简表、四埠影戏周码及盛夏商广见第四页）</span>
+      <span>第三页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: RELIEF TABLE, THEATER SCHEDULE, ADS & COLOPHON ==================== -->
+<section class="sheet sheet-interior" id="page-4">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>大东画报 &middot; 第五卷第三十号（总第203期）</span>
+      <span class="rh-accent">义赈平粜简表 &middot; 四埠戏院影戏周码 &middot; 壬戌盛夏商广</span>
+      <span class="folio-num">P. 4</span>
+    </div>
+
+    <!-- Table 1: Relief Donations & Fair-Price Rice -->
+    <div class="table-block-title">
+      <h3>一、夏口浔阳义赈捐款及平粜米价简表</h3>
+      <span>截至承宪十一年七月廿七日 &middot; 官圆十进核算</span>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 20%;">赈济与平粜站点</th>
+          <th style="width: 24%;">主办及协捐机构</th>
+          <th style="width: 13%;">已到赈款</th>
+          <th style="width: 20%;">每日施粥／平粜定额</th>
+          <th style="width: 11%;">平粜米价</th>
+          <th style="width: 12%;">备考</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>夏口张公堤外段赈站</td>
+          <td>夏口总商会 &middot; 申江棉纱公所</td>
+          <td class="price-cell">18,500 官圆</td>
+          <td>施粥 6,000 碗 &middot; 平粜 120 石</td>
+          <td class="price-cell">8 分 / 升</td>
+          <td>凭赈票购领</td>
+        </tr>
+        <tr>
+          <td>夏口后城马路水乡站</td>
+          <td>江汉实业义赈会 &middot; 汉阳互助社</td>
+          <td class="price-cell">12,400 官圆</td>
+          <td>施粥 4,200 碗 &middot; 干粮 2,500 份</td>
+          <td class="price-cell">8 分 / 升</td>
+          <td>驳船沿街分送</td>
+        </tr>
+        <tr>
+          <td>浔阳西门城垣平粜局</td>
+          <td>浔阳绅商善堂 &middot; 番禺红十字会</td>
+          <td class="price-cell">9,800 官圆</td>
+          <td>施粥 4,000 碗 &middot; 平粜 85 石</td>
+          <td class="price-cell">8 分 / 升</td>
+          <td>附生石灰防疫</td>
+        </tr>
+        <tr>
+          <td>鸠兹江岸米市义赈局</td>
+          <td>鸠兹米业公所 &middot; 梁溪面粉商帮</td>
+          <td class="price-cell">11,200 官圆</td>
+          <td>平粜 150 石 &middot; 面粉 400 袋</td>
+          <td class="price-cell">8 分 / 升</td>
+          <td>限户日购三升</td>
+        </tr>
+        <tr>
+          <td>虚都直沽南下转运站</td>
+          <td>帝国华洋义赈总会 &middot; 直沽粮行</td>
+          <td class="price-cell">24,600 官圆</td>
+          <td>调拨平粜粮船 5 艘急赴夏浔</td>
+          <td class="price-cell">8 分 / 升</td>
+          <td>直浦江海联运</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Table 2: Four-Port Theater & Silent Cinema Schedule -->
+    <div class="table-block-title">
+      <h3>二、四埠戏院影戏周码及票价表</h3>
+      <span>承宪十一年七月廿九日至八月四日 &middot; 默片均配念白师解说</span>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 15%;">发行商埠</th>
+          <th style="width: 19%;">戏院／影戏场名</th>
+          <th style="width: 34%;">本周主打剧目与无声默片片目</th>
+          <th style="width: 14%;">开演时刻</th>
+          <th style="width: 9%;">池座</th>
+          <th style="width: 9%;">包厢</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>申江（大马路）</td>
+          <td>大光明影戏院</td>
+          <td>欧陆默片《阿尔卑斯雪岭孤舟》（念白师国语解说）</td>
+          <td>午后三时 &middot; 晚八时</td>
+          <td class="price-cell">6 角</td>
+          <td class="price-cell">4 圆</td>
+        </tr>
+        <tr>
+          <td>申江（黄浦津）</td>
+          <td>华亭新舞台</td>
+          <td>连台时装剧《江潮儿女》&middot; 京昆名角夏汛义演</td>
+          <td>晚七时半</td>
+          <td class="price-cell">6 角</td>
+          <td class="price-cell">4 圆</td>
+        </tr>
+        <tr>
+          <td>联邦虚都</td>
+          <td>幽州中和戏园</td>
+          <td>暑期清唱名伶会串 &middot; 新闻短片《海阳消夏纪实》</td>
+          <td>午后二时 &middot; 晚七时半</td>
+          <td class="price-cell">6 角</td>
+          <td class="price-cell">4 圆</td>
+        </tr>
+        <tr>
+          <td>番禺（珠江堤）</td>
+          <td>珠江广舞台</td>
+          <td>滑稽默片《铁道奇遇记》（粤语念白师现场解说）</td>
+          <td>晚八时 &middot; 晚十时</td>
+          <td class="price-cell">6 角</td>
+          <td class="price-cell">4 圆</td>
+        </tr>
+        <tr>
+          <td>直沽（海河岸）</td>
+          <td>直沽劝业戏院</td>
+          <td>文明新戏《商埠风雨》&middot; 附演夏口义赈募捐场</td>
+          <td>晚七时半</td>
+          <td class="price-cell">6 角</td>
+          <td class="price-cell">4 圆</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 3 Period Advertisements in 12-Col Grid -->
+    <div class="table-block-title" style="margin-top: 1mm;">
+      <h3>三、壬戌盛夏商埠百货、电声与光学仪器广告</h3>
+      <span>PUBLICITÉ D'ÉTÉ &middot; 官圆实价</span>
+    </div>
+    <div class="grid-12" style="margin-bottom: 2mm;">
+      <div class="col-4">
+        <div class="ad-card">
+          <div class="ad-card-in">
+            <div>
+              <div class="ad-kicker">江海鼎丰百货 &middot; 家器部</div>
+              <h4 class="ad-title">德国手摇冰淇淋机</h4>
+              <p class="ad-body">伏暑居家自制冰品最重洁净。本号直办德国手摇冰淇淋机，加厚镀锡紫铜内胆配实木冰盐夹层桶，齿轮轻巧耐用。手摇十五分钟即成绵密冰淇淋，可供全家六口消夏共享，附中法双语冰品食谱。</p>
+            </div>
+            <div class="ad-foot">
+              <span>申江大马路总行</span>
+              <span>每具 8 圆 5 角</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="ad-card">
+          <div class="ad-card-in">
+            <div>
+              <div class="ad-kicker">环球电声总行 &middot; 纳凉良伴</div>
+              <h4 class="ad-title">环球电声留声机</h4>
+              <p class="ad-body">夏夜庭院纳凉听曲，何须奔波戏园。环球新式手摇唱机配双发条静音机芯与铜质扩音喇叭，音色圆润洪亮，附赠蓝钢唱针二百枚，兼售京剧、评弹、粤曲及圆舞曲双面胶木唱片，外埠邮购免包装费。</p>
+            </div>
+            <div class="ad-foot">
+              <span>申江黄浦津总行</span>
+              <span>每架 36 官圆</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="ad-card">
+          <div class="ad-card-in">
+            <div>
+              <div class="ad-kicker">东亚光学仪器社 &middot; 游历利器</div>
+              <h4 class="ad-title">东亚折叠照相机</h4>
+              <p class="ad-body">赴海阳戴河浦消夏踏浪或登匡庐观瀑纪行，皆须良机存影。东亚牌皮腔折叠相机配消色差复式镜头与三级快门，装用一二〇号通用胶卷，收合可纳衣袋，重仅十二两，附皮套及显影指南。</p>
+            </div>
+            <div class="ad-foot">
+              <span>申江大马路发售</span>
+              <span>每架 18 官圆</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colophon -->
+    <div class="colophon-band">
+      <div class="colophon-text">
+        <p>刊名：大东画报（Le Monde Illustré d'Orient）&middot; 第五卷第三十号 &middot; 总第203期（壬戌长江夏汛图志特辑）</p>
+        <p>出版日期：承宪十一年 &middot; 壬戌年六月初六日（公元1922年7月29日 &middot; 星期六）&middot; 全册二十四页 &middot; 定价官圆三角</p>
+        <p>总发行所：申江大马路仁寿里八号大东画报总社 &middot; 四埠分馆：联邦虚都、番禺珠江堤、直沽海河岸</p>
+        <p>承印者：大东铜版影印局 &middot; 帝国邮政特准挂号认为新闻纸类 &middot; 本报图照版权所有，翻印必究</p>
+      </div>
+      <div class="red-seal">
+        <div class="red-seal-in">
+          <span>大東</span>
+          <span>畫報</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>大东画报 &middot; 承宪十一年壬戌六月初六</span>
+      <span>总第203期完 &middot; 下期预告：潮阳鮀浦风汛与江南早稻收成实拍</span>
+      <span>第四页</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -4,4 +4,4 @@
 
 [node name="Umbrella" type="Node3D"]
 script = ExtResource("prop")
-title_key = "滑翔伞"
+title_key = "左腕伞"

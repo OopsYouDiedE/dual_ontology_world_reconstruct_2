@@ -2,7 +2,7 @@ extends RefCounted
 ## Scene-specific copy for the shared player interface.
 const HINTS := {
 	"spring_mattress": ["连跳床垫", "跳上床垫连续弹高     WASD  选落点     Ctrl  停弹"],
-	"umbrella": ["滑翔伞", "E  拿伞     左键  开合     跳上床垫后滑向高台"],
+	"umbrella": ["左腕伞", "E  佩戴     左键  开合     圈内回球 · 空中滑翔 · 收伞修补"],
 	"seesaw": ["跷跷板", "跳上空端弹飞球     E  搬箱     长按左键  抛箱压板"],
 	"water_seesaw": ["抱球跳水", "E  抱球     空格  从 3 米台跳水     入水后 1.5 秒内按 Q 松手"],
 	"grapple_rope": ["左腕钩索", "E  佩戴     左键  抛钩 / 收回     瞄准墙面、管道或箱球"],

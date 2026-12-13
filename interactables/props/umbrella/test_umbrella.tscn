@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="7_wall"]
 
 [ext_resource type="PackedScene" path="res://interactables/props/umbrella/Umbrella.tscn" id="umbrella"]
+[ext_resource type="Script" path="res://interactables/props/umbrella/ReturnLane.gd" id="return_lane"]
 [ext_resource type="PackedScene" path="res://interactables/props/spring_mattress/SpringMattress.tscn" id="spring_mattress"]
 
 [sub_resource type="StandardMaterial3D" id="PlinthPaint"]
@@ -141,6 +142,11 @@ skirting_material = SubResource("Mat_Skirting")
 [node name="Umbrella" parent="." instance=ExtResource("umbrella")]
 position = Vector3(0.65, 0.55, 1.75)
 rotation = Vector3(0, 3.14159, 0)
+
+[node name="ReturnLane" type="Node3D" parent="."]
+position = Vector3(-3.4, 0, 1.7)
+script = ExtResource("return_lane")
+metadata/whitebox_preserve = true
 
 [node name="SpringMattress" parent="." instance=ExtResource("spring_mattress")]
 position = Vector3(0, 0, -1.5)

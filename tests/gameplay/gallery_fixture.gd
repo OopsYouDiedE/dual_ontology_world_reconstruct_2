@@ -66,6 +66,10 @@ func _run() -> void:
 	hall.queue_free()
 	await process_frame
 	await process_frame
+	# A final chime may still be queued on the audio thread when the display
+	# is ticking faster than real time. Let the mixer retire the last playback.
+	if DisplayServer.get_name() != "headless":
+		await create_timer(0.15, true, false, true).timeout
 	quit(1 if failures else 0)
 
 func _act(target: String) -> void:

@@ -31,6 +31,7 @@
 
 [ext_resource type="PackedScene" path="res://interactables/props/spring_mattress/SpringMattress.tscn" id="spring_mattress"]
 [ext_resource type="PackedScene" path="res://interactables/props/umbrella/Umbrella.tscn" id="umbrella"]
+[ext_resource type="Script" path="res://interactables/props/umbrella/ReturnLane.gd" id="return_lane"]
 [ext_resource type="PackedScene" path="res://interactables/props/seesaw/Seesaw.tscn" id="seesaw"]
 [ext_resource type="PackedScene" path="res://interactables/props/water_seesaw/WaterSeesaw.tscn" id="water_seesaw"]
 [ext_resource type="PackedScene" path="res://interactables/props/grapple_rope/GrappleRope.tscn" id="grapple_rope"]
@@ -631,6 +632,12 @@ position = Vector3(-8,0,21)
 
 [node name="Umbrella" parent="." instance=ExtResource("umbrella")]
 position = Vector3(-8.65,0.55,18.5)
+
+[node name="ReturnLane" type="Node3D" parent="."]
+position = Vector3(-12, 0, 20.2)
+rotation = Vector3(0, 3.141593, 0)
+script = ExtResource("return_lane")
+metadata/whitebox_preserve = true
 
 [node name="GrappleRope" parent="." instance=ExtResource("grapple_rope")]
 position = Vector3(-9.7,0.55,18.5)

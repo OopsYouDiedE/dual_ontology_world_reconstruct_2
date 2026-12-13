@@ -269,6 +269,8 @@ func get_occupancy_mask() -> int:
 func can_accept_item(item: Dictionary) -> bool:
 	if item.is_empty():
 		return false
+	if container_kind == KIND_HAND and item.get("left_wrist", false) and container_id != &"left_hand":
+		return false
 	# Anti-nesting (max_container_depth = 1): unfolded containers cannot be placed inside grid containers.
 	if mode == StorageMode.MODE_GRID and _ItemData.is_unfolded_container_item(item):
 		return false

@@ -9,6 +9,7 @@ var _lift_available := true
 var _spread := 0.0
 
 func _build_visuals() -> void:
+	wrist_mounted = true
 	grip_height = 0.38
 	_add_cyl(model, "Shaft", 0.017, 0.017, 0.95, Vector3.UP * 0.555, Finish.hardware())
 	_add_cyl(model, "Grip", 0.028, 0.034, 0.26, Vector3.UP * 0.28, Finish.wood(Finish.hide_color))
@@ -44,7 +45,7 @@ func update_tool(dt: float) -> void:
 	_spread = move_toward(_spread, float(opened), dt * 5.5)
 	_canopy.scale = Vector3(0.09, 1.65, 0.09).lerp(Vector3.ONE, ease(_spread, 0.45))
 	if _spread > 0:
-		model.global_position = model.global_position.lerp(actor.global_position + model.global_basis * Vector3(0.26, 1.31, -0.30), _spread)
+		model.global_position = model.global_position.lerp(actor.global_position + model.global_basis * Vector3(-0.26, 1.31, -0.30), _spread)
 		model.rotation.z = clampf(-actor.velocity.dot(actor.facing.global_basis.x) * 0.022, -0.2, 0.2) * _spread
 
 func is_gliding() -> bool:

@@ -28,7 +28,7 @@ func _build_visuals() -> void:
 	var dark := _make_mat(Finish.iron)
 	_aim.pixel_size = 0.0021
 	_add_box(model, "Bellows", Vector3(0.34, 0.23, 0.17), Vector3.UP*0.119, Finish.wood(Finish.hide_color))
-	_add_box(model, "Grip", Vector3(0.048, 0.18, 0.066), Vector3(0.154, 0.119, 0.06), dark)
+	_add_box(model, "Grip", Vector3(0.048, 0.18, 0.066), Vector3(-0.154, 0.119, 0.06), dark)
 	for y in [0.012, 0.24]:
 		_add_box(model, "Trim", Vector3(0.35, 0.024, 0.18), Vector3.UP*y, brass)
 	for i in 4:
@@ -105,7 +105,7 @@ func finder_title() -> String:
 
 
 func hand_target() -> Vector3:
-	return model.to_global(Vector3(0.16, 0.12, 0.08))
+	return model.to_global(Vector3(-0.16, 0.12, 0.08))
 
 
 func photo_preview() -> Texture2D:

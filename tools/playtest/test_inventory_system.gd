@@ -114,13 +114,13 @@ func _test_strap_and_quick_draw() -> void:
 
 	# 1/2/3 real-time quick-draw & stow with size-weighted timing
 	var draw_res := inv.quick_draw_strap_slot(0)
-	_assert(bool(draw_res.get("ok", false)) and str(draw_res.get("action", "")) == "draw", "Quick-draw slot 0 moves crowbar to right hand")
+	_assert(bool(draw_res.get("ok", false)) and str(draw_res.get("action", "")) == "draw", "Quick-draw slot 0 moves crowbar to left hand")
 	_assert(is_equal_approx(float(draw_res.get("draw_time", 0.0)), 0.75), "1x3 crowbar uses 0.75s draw time")
-	_assert(ItemData.get_item_id(inv.get_item(SlotInv.SLOT_RIGHT_HAND)) == "crowbar", "Crowbar is now in right hand")
+	_assert(ItemData.get_item_id(inv.get_item(SlotInv.SLOT_LEFT_HAND)) == "crowbar", "Crowbar is now in left hand")
 
 	var stow_res := inv.quick_draw_strap_slot(0)
 	_assert(bool(stow_res.get("ok", false)) and str(stow_res.get("action", "")) == "stow", "Pressing slot 0 again stows crowbar back to strap")
-	_assert(inv.get_item(SlotInv.SLOT_RIGHT_HAND).is_empty(), "Right hand empty after stow")
+	_assert(inv.get_item(SlotInv.SLOT_LEFT_HAND).is_empty(), "Left hand empty after stow")
 
 	# Reject > 1x3 on strap
 	inv.remove_item(&"strap_0")
@@ -302,9 +302,9 @@ func _test_strap_3d_rig_and_hud() -> void:
 	_assert(rects_no_strap.size() == 2 and not rects_no_strap.has(&"strap_0"), "Without strap, radial HUD hides all quick-select slots")
 	var r_rc: Rect2 = rects_no_strap[SlotInv.SLOT_RIGHT_HAND]
 	var l_rc: Rect2 = rects_no_strap[SlotInv.SLOT_LEFT_HAND]
-	_assert(is_equal_approx(r_rc.size.x, 72.0) and is_equal_approx(l_rc.size.x, 54.0), "Right hand is 2.0x (72px) and Left hand is 1.5x (54px)")
-	_assert(r_rc.get_center().x < c_no_strap.x and is_equal_approx(r_rc.get_center().y, c_no_strap.y), "Right hand sits at -X of imaginary ring")
-	_assert(l_rc.get_center().y < c_no_strap.y and is_equal_approx(l_rc.get_center().x, c_no_strap.x), "Left hand sits at -Y of imaginary ring")
+	_assert(is_equal_approx(l_rc.size.x, 72.0) and is_equal_approx(r_rc.size.x, 54.0), "Left hand is 2.0x (72px) and Right hand is 1.5x (54px)")
+	_assert(l_rc.get_center().x < c_no_strap.x and is_equal_approx(l_rc.get_center().y, c_no_strap.y), "Left hand sits at -X of imaginary ring")
+	_assert(r_rc.get_center().y < c_no_strap.y and is_equal_approx(r_rc.get_center().x, c_no_strap.x), "Right hand sits at -Y of imaginary ring")
 
 	inv.add_item({"id": "chess_knight", "name": "黑马棋子", "size_tag": "small"})
 	inv.equip_container(&"belt_attachment", {"id": "belt_pouch", "name": "侦探挂带"})

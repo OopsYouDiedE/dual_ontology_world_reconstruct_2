@@ -368,7 +368,7 @@ func _refresh_focus_camera(blend_duration: float = 0.26) -> void:
 func get_active_hand_placement() -> Dictionary:
 	if _inventory == null:
 		return {}
-	for cid in [SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND]:
+	for cid in [SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND]:
 		var c = _inventory.call("get_storage_container", cid)
 		if c != null:
 			var p: Dictionary = c.get_placement_in_slot(0)
@@ -638,7 +638,7 @@ func _store_item_in_player_inventory(item_data: Dictionary) -> StringName:
 	if _inventory == null or item_data.is_empty():
 		return &""
 	# Prefer empty main hand, then off hand, then automatic pocket/strap/bag placement.
-	for hand_cid in [SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND]:
+	for hand_cid in [SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND]:
 		var hand_c = _inventory.call("get_storage_container", hand_cid)
 		if hand_c != null and hand_c.is_empty():
 			var uid: String = str(_inventory.call("add_item_to_container", hand_cid, item_data))

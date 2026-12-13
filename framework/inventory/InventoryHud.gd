@@ -210,10 +210,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				if _inventory.swap_hands():
 					_play_ui_sfx(&"snap")
 					get_viewport().set_input_as_handled()
+				elif _inventory.get_item(_SlotInventory.SLOT_LEFT_HAND).get("left_wrist", false):
+					_show_notice("左腕装备不能换手，按 Q 卸下或 H 收纳", UiTheme.WARN)
+					get_viewport().set_input_as_handled()
 			KEY_H:
-				var hand := _SlotInventory.SLOT_RIGHT_HAND
-				if _inventory.get_storage_container(hand).is_empty():
-					hand = _SlotInventory.SLOT_LEFT_HAND
+				var hand := _inventory.active_hand_id()
 				var p := _inventory.get_storage_container(hand).get_placement_in_slot(0)
 				if not p.is_empty():
 					var item: Dictionary = p["item"]
@@ -233,14 +234,15 @@ func _unhandled_input(event: InputEvent) -> void:
 					get_viewport().set_input_as_handled()
 			KEY_Q:
 				if _inventory.has_quick_place_handler():
+					var from_hand := _inventory.active_hand_id()
 					if _inventory.try_quick_place_hand():
-						_flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
+						_flash_slot(from_hand)
 						_play_ui_sfx(&"snap")
 					else:
 						_play_ui_sfx(&"invalid")
 					get_viewport().set_input_as_handled()
 				elif not _menu_open:
-					var dropped := _inventory.drop_hand_item(_SlotInventory.SLOT_RIGHT_HAND, true)
+					var dropped := _inventory.drop_hand_item()
 					if not dropped.is_empty():
 						_play_ui_sfx(&"snap")
 						get_viewport().set_input_as_handled()
@@ -260,7 +262,7 @@ func _trigger_strap_hotkey(idx: int) -> void:
 		_play_ui_sfx(&"snap")
 		if _radial_hud != null:
 			_radial_hud.flash_slot(StringName("strap_%d" % idx))
-			_radial_hud.flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
+			_radial_hud.flash_slot(_SlotInventory.SLOT_LEFT_HAND)
 		if idx < _strap_views.size() and is_instance_valid(_strap_views[idx]):
 			_strap_views[idx].flash()
 		if _right_hand_view != null:
@@ -427,7 +429,7 @@ func _ensure_ui() -> void:
 	var hand_group := VBoxContainer.new()
 	var hand_titles := HBoxContainer.new()
 	hand_titles.add_theme_constant_override("separation", 6)
-	for caption in ["主手", "副手"]:
+	for caption in ["左 · 主手", "右 · 副手"]:
 		var title := Palette.label(caption, 14, Palette.mint)
 		title.custom_minimum_size.x = MAIN_HAND_PX
 		hand_titles.add_child(title)
@@ -437,22 +439,22 @@ func _ensure_ui() -> void:
 	top_row.add_child(hand_group)
 
 	_right_hand_view = _SlotView.new()
-	_right_hand_view.name = "RightMainHandSlot"
+	_right_hand_view.name = "RightOffHandSlot"
 	_right_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_right_hand_view.slot_hovered.connect(_on_item_hovered)
 	_right_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
 	_right_hand_view.slot_double_clicked.connect(_on_slot_quick_action)
 	_right_hand_view.interaction_feedback.connect(_play_ui_sfx)
-	_hands_row.add_child(_right_hand_view)
 
 	_left_hand_view = _SlotView.new()
-	_left_hand_view.name = "LeftOffHandSlot"
+	_left_hand_view.name = "LeftMainHandSlot"
 	_left_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_left_hand_view.slot_hovered.connect(_on_item_hovered)
 	_left_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
 	_left_hand_view.slot_double_clicked.connect(_on_slot_quick_action)
 	_left_hand_view.interaction_feedback.connect(_play_ui_sfx)
 	_hands_row.add_child(_left_hand_view)
+	_hands_row.add_child(_right_hand_view)
 
 	# Pocket (1x2 spatial grid — zero dimension text, grid speaks for itself)
 	_pocket_section = VBoxContainer.new()
@@ -735,8 +737,8 @@ func _refresh_view() -> void:
 
 	var right_c := _inventory.get_storage_container(_SlotInventory.SLOT_RIGHT_HAND) if _inventory != null else null
 	var left_c := _inventory.get_storage_container(_SlotInventory.SLOT_LEFT_HAND) if _inventory != null else null
-	_right_hand_view.setup(_inventory, right_c, _SlotInventory.SLOT_RIGHT_HAND, 0, MAIN_HAND_PX, 2, 0, _font)
-	_left_hand_view.setup(_inventory, left_c, _SlotInventory.SLOT_LEFT_HAND, 0, OFF_HAND_PX, 1, 0, _font)
+	_left_hand_view.setup(_inventory, left_c, _SlotInventory.SLOT_LEFT_HAND, 0, MAIN_HAND_PX, 2, 0, _font)
+	_right_hand_view.setup(_inventory, right_c, _SlotInventory.SLOT_RIGHT_HAND, 0, OFF_HAND_PX, 1, 0, _font)
 
 	var pocket_c := _inventory.get_storage_container(_SlotInventory.SLOT_POCKET) if _inventory != null else null
 	_pocket_grid_view.setup(_inventory, pocket_c, _font, UNIFIED_CELL_PX, CELL_GAP_PX)

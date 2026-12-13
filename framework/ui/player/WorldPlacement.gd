@@ -58,7 +58,7 @@ func _physics_process(_delta: float) -> void:
 	if player.is_diving() or player.water_release_ready() or player.is_riding_ball() or player.is_hand_item_locked():
 		valid = false
 		return
-	for hand in [&"right_hand", &"left_hand"]:
+	for hand in [&"left_hand", &"right_hand"]:
 		var slot: Dictionary = inventory.get_storage_container(hand).get_placement_in_slot(0)
 		if not slot.is_empty():
 			var prop := player.held_two_handed
@@ -245,7 +245,7 @@ func select_next_slot() -> bool:
 			if not first or lowest == 0:
 				break
 	if _slot_override >= 0:
-		resolve_drop(inventory.get_item(&"right_hand"))
+		resolve_drop(inventory.get_item(inventory.active_hand_id()))
 	return true
 
 

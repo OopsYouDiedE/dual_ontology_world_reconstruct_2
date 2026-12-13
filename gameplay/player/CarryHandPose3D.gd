@@ -253,11 +253,17 @@ func _process_modification_with_delta(delta: float) -> void:
 		_hang_under_canopy(skel, smoothstep(0.0, 1.0, _suspension))
 	if using_tool:
 		var local := skel.global_transform.affine_inverse()
-		var grip := _grips[1]
-		_pose_two_handed_arm(skel, grip, false, tool.hand_target(), tool.model.global_basis, local, local.basis.orthonormalized(), 1.0, false, true)
+		var grip := _grips[0]
+		_pose_two_handed_arm(skel, grip, true, tool.hand_target(), tool.model.global_basis, local, local.basis.orthonormalized(), 1.0, false, true)
+		if tool.wrist_mounted and grip.fore >= 0 and grip.wrist >= 0:
+			var wrist := skel.global_transform * skel.get_bone_global_pose(grip.wrist).origin
+			var elbow := skel.global_transform * skel.get_bone_global_pose(grip.fore).origin
+			tool.fit_wrist(wrist, elbow)
 		if not grip.hinges.is_empty():
-			_curl(skel, grip, true, 1.0)
+			_curl(skel, grip, true, 1.0, 1.0)
 	for i in _grips.size():
+		if using_tool and i == 0:
+			continue
 		var g := _grips[i]
 		if g.progress <= 0.0 or g.hinges.is_empty():
 			continue
@@ -413,11 +419,13 @@ static func _aim_segment(skel: Skeleton3D, bone: int, from: Vector3, to: Vector3
 	pose.basis = Basis(Quaternion(from.normalized(), to.normalized())) * pose.basis
 	skel.set_bone_global_pose(bone, pose)
 
-func _curl(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
+func _curl(skel: Skeleton3D, g: Grip, left: bool, weight: float, progress := -1.0) -> void:
+	if progress < 0.0:
+		progress = g.progress
 	for d in DIGITS.size():
 		var delay: float = CLOSE_DELAY[d] if left else CLOSE_DELAY[d] + (0.1 if d > 1 else -0.1)
-		var closed := smoothstep(delay, 0.86 + 0.03 * d, g.progress)
-		var pre_shape := smoothstep(0.0, 0.22, g.progress) * (1.0 - closed)
+		var closed := smoothstep(delay, 0.86 + 0.03 * d, progress)
+		var pre_shape := smoothstep(0.0, 0.22, progress) * (1.0 - closed)
 		var degrees: Vector3 = LANTERN_CURL[d] if left else WATCH_CURL[d]
 		# A raised lantern tightens the supporting three fingers, leaving the thumb quiet.
 		if left and d > 1:

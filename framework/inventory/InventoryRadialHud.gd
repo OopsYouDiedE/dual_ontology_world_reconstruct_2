@@ -10,8 +10,8 @@ signal slot_hovered(slot_id: StringName, item: Dictionary)
 
 const DEFAULT_HUD_ALPHA: float = 0.50
 const BASE_SLOT_PX: float = 36.0
-const RIGHT_HAND_SCALE: float = 2.0   # 72 x 72 px (Main Hand)
-const LEFT_HAND_SCALE: float = 1.5    # 54 x 54 px (Off Hand)
+const LEFT_HAND_SCALE: float = 2.0   # 72 x 72 px (Main Hand)
+const RIGHT_HAND_SCALE: float = 1.5    # 54 x 54 px (Off Hand)
 const QUICK_SLOT_SCALE: float = 1.0   # 36 x 36 px (Quick-select slots)
 const BASE_RING_RADIUS: float = 68.0
 const PAD_PX: float = 14.0
@@ -87,20 +87,20 @@ func get_ring_radius() -> float:
 
 func get_slot_rects() -> Dictionary:
 	var r := get_ring_radius()
-	var right_sz := BASE_SLOT_PX * RIGHT_HAND_SCALE
 	var left_sz := BASE_SLOT_PX * LEFT_HAND_SCALE
+	var right_sz := BASE_SLOT_PX * RIGHT_HAND_SCALE
 	var quick_sz := BASE_SLOT_PX * QUICK_SLOT_SCALE
 
-	var cx := PAD_PX + r + right_sz * 0.5
-	var cy := PAD_PX + r + left_sz * 0.5
+	var cx := PAD_PX + r + left_sz * 0.5
+	var cy := PAD_PX + r + right_sz * 0.5
 	var center := Vector2(cx, cy)
 
 	var rects: Dictionary = {}
-	var right_center := center + Vector2(-r, 0.0)
-	rects[_SlotInventory.SLOT_RIGHT_HAND] = Rect2(right_center - Vector2.ONE * (right_sz * 0.5), Vector2.ONE * right_sz)
-
-	var left_center := center + Vector2(0.0, -r)
+	var left_center := center + Vector2(-r, 0.0)
 	rects[_SlotInventory.SLOT_LEFT_HAND] = Rect2(left_center - Vector2.ONE * (left_sz * 0.5), Vector2.ONE * left_sz)
+
+	var right_center := center + Vector2(0.0, -r)
+	rects[_SlotInventory.SLOT_RIGHT_HAND] = Rect2(right_center - Vector2.ONE * (right_sz * 0.5), Vector2.ONE * right_sz)
 
 	var angles := _compute_quick_angles(_quick_slot_count)
 	for i: int in range(angles.size()):
@@ -209,7 +209,7 @@ func _draw() -> void:
 	for id in slots:
 		var r: Rect2 = slots[id]
 		var item := _get_item_for_slot(id)
-		var tier := 2 if id == _SlotInventory.SLOT_RIGHT_HAND else (1 if id == _SlotInventory.SLOT_LEFT_HAND else 0)
+		var tier := 2 if id == _SlotInventory.SLOT_LEFT_HAND else (1 if id == _SlotInventory.SLOT_RIGHT_HAND else 0)
 		var rim := Palette.accent if tier == 2 else Palette.muted
 		if id == _hover_slot_id:
 			rim = Palette.mint

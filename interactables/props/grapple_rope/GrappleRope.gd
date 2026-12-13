@@ -14,6 +14,7 @@ var _endpoint: Node3D
 var _auto_length := 0.0
 
 func _build_visuals() -> void:
+	wrist_mounted = true
 	var rope := _make_mat(Finish.cord)
 	var brass := Finish.hardware()
 	for i in 6:

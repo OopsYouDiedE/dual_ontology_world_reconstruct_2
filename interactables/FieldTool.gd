@@ -8,6 +8,8 @@ var inventory: Node
 var model := Node3D.new()
 var grip_height := 0.15
 var pocket_sized := false
+var wrist_mounted := false
+var cuff: Node3D
 var held := false
 var _stored := false
 var _aim := Label3D.new()
@@ -27,6 +29,8 @@ func _ready() -> void:
 	_aim.layers = 1 << 19
 	_aim.hide()
 	super._ready()
+	if wrist_mounted:
+		_build_cuff()
 	if not Engine.is_editor_hint():
 		configure_interactable("field_tool::%d" % get_instance_id(), title_key, "拿起", "", true, Vector3.UP * grip_height)
 
@@ -38,8 +42,14 @@ func pick_up(host: Node, player: ShoulderPlayer3D, bag: Node) -> void:
 	item.prop_instance_id = get_instance_id()
 	item.prop_height = grip_height * 2.0
 	item.allow_table_place = false
-	if bag.add_item_to_container(&"right_hand", item).is_empty():
-		host.runtime.toast("请先腾出右手")
+	item.preferred_hand = "left"
+	if wrist_mounted:
+		item.left_wrist = true
+	var current: Dictionary = bag.get_item(&"left_hand")
+	if not current.is_empty() and not current.get("left_wrist", false) and bag.get_item(&"right_hand").is_empty():
+		bag.swap_hands()
+	if bag.add_item_to_container(&"left_hand", item).is_empty():
+		host.runtime.toast("左腕已有装备，按 Q 卸下或 H 收纳" if current.get("left_wrist", false) else "请先腾出左手")
 		return
 	level = host
 	inventory = bag
@@ -54,7 +64,7 @@ func pick_up(host: Node, player: ShoulderPlayer3D, bag: Node) -> void:
 	host.runtime.refresh_interactions()
 
 func _sync_hand() -> void:
-	held = _stored and inventory.get_item(&"right_hand").get("prop_instance_id", -1) == get_instance_id()
+	held = _stored and inventory.get_item(&"left_hand").get("prop_instance_id", -1) == get_instance_id()
 	if held:
 		if is_instance_valid(actor.field_tool) and actor.field_tool != self:
 			actor.field_tool.cancel()
@@ -69,6 +79,8 @@ func _sync_hand() -> void:
 		if actor._carry_hands:
 			actor._carry_hands.tool = null
 	model.visible = not _stored or held
+	if cuff:
+		cuff.visible = held
 	_aim.hide()
 
 func _drop(items: Array[Dictionary]) -> void:
@@ -95,12 +107,32 @@ func _process(delta: float) -> void:
 		cancel()
 		return
 	var facing := Basis(Vector3.UP, actor.body_yaw)
-	model.global_transform = Transform3D(facing, actor.global_position + facing * Vector3(0.29, 1.14 - grip_height - actor._crouch_t*0.33, -0.39))
+	model.global_transform = Transform3D(facing, actor.global_position + facing * Vector3(-0.29, 1.14 - grip_height - actor._crouch_t*0.33, -0.39))
 	_aim.global_position = actor.camera.global_position - actor.camera.global_basis.z * 2.0
 	update_tool(delta)
 
 func hand_target() -> Vector3:
 	return model.to_global(Vector3.UP * grip_height)
+
+func _build_cuff() -> void:
+	cuff = Node3D.new()
+	cuff.name = "LeftWristCuff"
+	model.add_child(cuff)
+	cuff.hide()
+	_add_cyl(cuff, "Leather", 0.068, 0.063, 0.143, Vector3.ZERO, Finish.wood(Finish.hide_color), 24)
+	var brass := Finish.hardware()
+	for side in [-1, 1]:
+		_add_cyl(cuff, "Rim", 0.071, 0.071, 0.014, Vector3.UP * side * 0.053, brass, 24)
+	_add_box(cuff, "Catch", Vector3(0.038, 0.089, 0.026), Vector3(0, 0, 0.066), brass)
+
+func fit_wrist(wrist: Vector3, elbow: Vector3) -> void:
+	if not cuff or wrist.distance_squared_to(elbow) < 0.001:
+		return
+	var axis := wrist.direction_to(elbow)
+	var side := model.global_basis.x.slide(axis).normalized()
+	if side.is_zero_approx():
+		side = model.global_basis.y.slide(axis).normalized()
+	cuff.global_transform = Transform3D(Basis(side, axis, side.cross(axis)), wrist + axis * 0.047)
 
 func ray(a: Vector3, b: Vector3, mask := 5) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, mask, [actor.get_rid()]))
@@ -119,10 +151,10 @@ func handle_event(event: InputEvent) -> bool:
 					_right_drag_px = 0.0
 				else:
 					_right_drag_px = -1.0
-					cancel()
+					secondary()
 			elif _right_drag_px >= 0.0:
 				if _right_drag_px < 5.0:
-					cancel()
+					secondary()
 				_right_drag_px = -1.0
 			return true
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
@@ -136,6 +168,9 @@ func on_fast_travel() -> void:
 
 func primary() -> void:
 	pass
+
+func secondary() -> void:
+	cancel()
 
 func cancel() -> void:
 	pass

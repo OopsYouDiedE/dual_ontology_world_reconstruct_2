@@ -599,9 +599,13 @@ func is_hands_locked_for_activity() -> bool:
 	return _two_handed_owner != &"" or _active_hand_activity != &""
 
 
-## Same right-hand-first order as the world placement preview and Q.
+## Left is the dominant hand. Q, H, the preview and lock checks agree.
+func active_hand_id() -> StringName:
+	return SLOT_RIGHT_HAND if _left_hand.is_empty() else SLOT_LEFT_HAND
+
+
 func is_active_hand_item_locked() -> bool:
-	return (_left_hand if _right_hand.is_empty() else _right_hand).is_slot_locked(0)
+	return get_storage_container(active_hand_id()).is_slot_locked(0)
 
 
 func register_belt_light_source(light_node: Node3D) -> void:
@@ -819,7 +823,7 @@ func try_quick_place_item(container: Variant, uid: String) -> bool:
 	return has_quick_place_handler() and bool(_quick_place_handler.call(container, uid))
 
 
-func try_quick_place_hand(hand_id: StringName = SLOT_RIGHT_HAND) -> bool:
+func try_quick_place_hand(hand_id: StringName = SLOT_LEFT_HAND) -> bool:
 	if not _quick_place_handler.is_valid():
 		return false
 	var cid := _normalize_container_id(hand_id)
@@ -844,7 +848,7 @@ func try_quick_place_hand(hand_id: StringName = SLOT_RIGHT_HAND) -> bool:
 	return false
 
 
-func stow_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: bool = true) -> String:
+func stow_hand_item(hand_id: StringName = SLOT_LEFT_HAND, fallback_other_hand: bool = true) -> String:
 	if is_hands_locked_for_activity():
 		return ""
 	var cid := _normalize_container_id(hand_id)
@@ -897,7 +901,7 @@ func stow_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: 
 	return ""
 
 
-func drop_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: bool = true) -> Dictionary:
+func drop_hand_item(hand_id: StringName = SLOT_LEFT_HAND, fallback_other_hand: bool = true) -> Dictionary:
 	var cid := _normalize_container_id(hand_id)
 	if cid != SLOT_RIGHT_HAND and cid != SLOT_LEFT_HAND:
 		cid = SLOT_RIGHT_HAND
@@ -937,6 +941,10 @@ func swap_hands() -> bool:
 		return false
 	if left_p.get("locked", false) or right_p.get("locked", false):
 		return false
+	if not left_p.is_empty() and not _right_hand.can_accept_item(left_p.item):
+		return false
+	if not right_p.is_empty() and not _left_hand.can_accept_item(right_p.item):
+		return false
 
 	_left_hand.clear()
 	_right_hand.clear()
@@ -948,7 +956,7 @@ func swap_hands() -> bool:
 	return true
 
 
-## 1 / 2 / 3 real-time Strap quick-draw / stow into Right Hand (size-weighted timing).
+## 1 / 2 / 3 real-time Strap quick-draw / stow into Left Hand (size-weighted timing).
 func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 	if _two_handed_owner != &"":
 		return {"ok": false, "reason": "two_handed_active"}
@@ -966,11 +974,11 @@ func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 		return {"ok": false, "reason": "no_strap_slot"}
 
 	var strap_p := _strap.get_placement_in_slot(slot_index)
-	var hand_p := _right_hand.get_placement_in_slot(0)
+	var hand_p := _left_hand.get_placement_in_slot(0)
 	if strap_p.get("locked", false) or hand_p.get("locked", false):
 		return {"ok": false, "reason": "item_locked"}
 
-	# Case 1: Strap slot is empty, right hand holds a <=1x3 item -> stow back to strap!
+	# Case 1: Strap slot is empty, left hand holds a <=1x3 item -> stow back to strap!
 	if strap_p.is_empty():
 		if hand_p.is_empty():
 			return {"ok": false, "reason": "both_empty"}
@@ -978,7 +986,7 @@ func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 		if not _strap.can_accept_item(h_item):
 			return {"ok": false, "reason": "too_large_for_strap"}
 		var draw_t := _ItemData.draw_time_for_size(_ItemData.get_grid_size(h_item)) * 0.85
-		_right_hand.remove_from_slot(0)
+		_left_hand.remove_from_slot(0)
 		_strap.place_in_slot(slot_index, h_item, str(hand_p["uid"]))
 		_last_drawn_strap_slot = -1
 		_refresh_two_handed_state()
@@ -986,12 +994,14 @@ func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 		inventory_changed.emit()
 		return {"ok": true, "action": "stow", "draw_time": draw_t, "item": h_item}
 
-	# Case 2: Draw from strap into right hand (swapping existing right-hand item if compatible, or stowing to bag/left)
+	# Case 2: Draw from strap into left hand (swapping existing left-hand item if compatible, or stowing to bag/right)
 	var s_item: Dictionary = strap_p["item"]
+	if not _left_hand.can_accept_item(s_item):
+		return {"ok": false, "reason": "wrong_hand"}
 	var draw_time := _ItemData.draw_time_for_size(_ItemData.get_grid_size(s_item))
 	if hand_p.is_empty():
 		_strap.remove_from_slot(slot_index)
-		_right_hand.place_in_slot(0, s_item, str(strap_p["uid"]))
+		_left_hand.place_in_slot(0, s_item, str(strap_p["uid"]))
 		_last_drawn_strap_slot = slot_index
 		_refresh_two_handed_state()
 		strap_draw_started.emit(slot_index, s_item.duplicate(true), draw_time, false)
@@ -1001,8 +1011,8 @@ func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 	var cur_item: Dictionary = hand_p["item"]
 	if _strap.can_accept_item(cur_item):
 		_strap.remove_from_slot(slot_index)
-		_right_hand.remove_from_slot(0)
-		_right_hand.place_in_slot(0, s_item, str(strap_p["uid"]))
+		_left_hand.remove_from_slot(0)
+		_left_hand.place_in_slot(0, s_item, str(strap_p["uid"]))
 		_strap.place_in_slot(slot_index, cur_item, str(hand_p["uid"]))
 		_last_drawn_strap_slot = slot_index
 		_refresh_two_handed_state()
@@ -1010,13 +1020,13 @@ func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 		inventory_changed.emit()
 		return {"ok": true, "action": "swap", "draw_time": draw_time * 1.25, "item": s_item}
 
-	# Current hand item is >1x3: try stowing it in bag or left hand first
-	for alt_id in [CONTAINER_BAG, SLOT_LEFT_HAND]:
+	# Current hand item is >1x3: try stowing it in bag or right hand first
+	for alt_id in [CONTAINER_BAG, SLOT_RIGHT_HAND]:
 		var alt := get_storage_container(alt_id)
 		if alt != null and not alt.add_item(cur_item, str(hand_p["uid"])).is_empty():
-			_right_hand.remove_from_slot(0)
+			_left_hand.remove_from_slot(0)
 			_strap.remove_from_slot(slot_index)
-			_right_hand.place_in_slot(0, s_item, str(strap_p["uid"]))
+			_left_hand.place_in_slot(0, s_item, str(strap_p["uid"]))
 			_last_drawn_strap_slot = slot_index
 			_refresh_two_handed_state()
 			strap_draw_started.emit(slot_index, s_item.duplicate(true), draw_time * 1.25, false)
@@ -1074,7 +1084,7 @@ func quick_equip_hand(from_container: _Container, uid: String) -> String:
 	var item: Dictionary = placement["item"]
 	var pref := _ItemData.get_preferred_hand(item)
 	var candidates: Array[StringName] = []
-	if pref == "left":
+	if pref != "right":
 		candidates.append(SLOT_LEFT_HAND)
 		candidates.append(SLOT_RIGHT_HAND)
 	else:
@@ -2168,8 +2178,8 @@ func _get_auto_add_order() -> Array[StringName]:
 		order.append(CONTAINER_STRAP)
 	if _bag != null:
 		order.append(CONTAINER_BAG)
-	order.append(SLOT_RIGHT_HAND)
 	order.append(SLOT_LEFT_HAND)
+	order.append(SLOT_RIGHT_HAND)
 	return order
 
 

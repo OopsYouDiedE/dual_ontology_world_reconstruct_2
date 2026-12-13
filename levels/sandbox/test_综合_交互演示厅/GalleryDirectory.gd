@@ -25,7 +25,7 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 3)
 	card.add_child(column)
 	column.add_child(Palette.label("交互演示厅    /    展位索引", 22, Palette.heading))
-	column.add_child(Palette.label("点击展位前往，01 至 09 可用数字键      ·      右键 / Esc / M  返回", 13, Palette.mint))
+	column.add_child(Palette.label("点击或 ↑ ↓ 选择，回车前往    ·    0–9 直达    ·    右键 / Esc / M 返回", 13, Palette.mint))
 	for i in Design.BAYS.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
@@ -39,12 +39,19 @@ func _ready() -> void:
 	var entrance := Palette.button("0    返回入口")
 	entrance.pressed.connect(_choose.bind(0))
 	column.add_child(entrance)
+	_buttons.append(entrance)
 
 func open(station: int) -> void:
-	for i in _buttons.size():
-		Palette.style_button(_buttons[i], station == i+1)
 	_guard.push_modal(ID, close)
 	show()
+	_select(station-1)
+
+
+func _select(index: int) -> void:
+	index = posmod(index, _buttons.size())
+	for i in _buttons.size():
+		Palette.style_button(_buttons[i], index == i)
+	_buttons[index].grab_focus()
 
 func close() -> void:
 	hide()
@@ -64,6 +71,13 @@ func _input(event: InputEvent) -> void:
 	var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
 	if key == KEY_M:
 		close()
+	elif key in [KEY_UP, KEY_DOWN]:
+		var current := _buttons.find(get_viewport().gui_get_focus_owner())
+		_select(current + (1 if key == KEY_DOWN else -1))
+	elif key in [KEY_ENTER, KEY_KP_ENTER]:
+		var current := _buttons.find(get_viewport().gui_get_focus_owner())
+		if current >= 0:
+			_choose((current+1) % _buttons.size())
 	elif key >= KEY_0 and key <= KEY_9:
 		_choose(key - KEY_0)
 	else:

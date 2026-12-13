@@ -29,6 +29,9 @@ func define_level_manifest() -> Dictionary:
 func _on_level_ready() -> void:
 	super._on_level_ready()
 	_load_demo_cart()
+	var relay := preload("LightRelay.gd").new()
+	relay.name = "LightRelay"
+	add_child(relay)
 	for tool in [$Umbrella, $GrappleRope]:
 		# The narrow display support folds away at pickup. Only the flush
 		# floor tile remains in the path between the equipment and the bed.
@@ -179,6 +182,12 @@ func _update_hud() -> void:
 			copy += "\n右键保留手中物，低头长按左键投球打水漂。\n游进回流圈按空格回台，接物盘满时先取走物品。"
 		elif _station == 10:
 			copy += "\n开伞瞬间能把球弹回，撑开后格挡会受损，收伞修补。\n钩索命中自动收绳，再点左键松钩。"
+		elif _station == 4:
+			var relay := $LightRelay
+			if is_instance_valid(relay.prize):
+				copy = "光球已释放，可抱走照明，投掷撞击时闪光。"
+			else:
+				copy += "\n左环   %d%%      右环   %d%%" % [relay.charge[1]*100,relay.charge[0]*100]
 		elif _station == 2:
 			copy += "\n桌面已放置 %d 件" % _table.get_placed_count()
 	_status_label.text = copy + "\n\nShift + Backspace    重置展厅\n\n跨展位挑战\n把 02 的小箱运到 05 装车，推到 08 再卸货。\n带着 06 的球到 07，抱球荡到高处再跳离。"

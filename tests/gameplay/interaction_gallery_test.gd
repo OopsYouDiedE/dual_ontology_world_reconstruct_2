@@ -59,6 +59,12 @@ func _exercise() -> void:
 	check(hall._directory.visible, "directory opens")
 	_cancel()
 	check(not guard.has_modal(), "directory closes")
+	for target in [11,10,11,12,0,12]:
+		_key(KEY_M)
+		_key(KEY_UP if target == posmod(hall._station-1,13) else KEY_DOWN)
+		_key(KEY_ENTER)
+		await wait_frames(4)
+		check(hall._station == target and not guard.has_modal(), "keyboard wrap to %d" % target)
 	_key(KEY_M)
 	_key(KEY_1)
 	check(hall._station == 1 and not guard.has_modal(), "travel by keyboard")

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南国女学与家庭画报（第三卷第四号 · 总第26期 · 凤城自梳女互助会专号）— 承宪七年戊午二月二十</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 185mm 260mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #d4d0c5;
+  color: #2B2E2C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #aeb8b3; }
+}
+
+.sheet {
+  width: 185mm;
+  height: 260mm;
+  margin: 0 auto;
+  padding: 9mm 10mm 8.5mm 10mm;
+  background: #F7F4EC;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.page-inner {
+  width: 100%;
+  height: 242.5mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Cover Outer Border */
+.cover-outer {
+  width: 100%;
+  height: 242.5mm;
+  border: 1.8pt solid #4A7469;
+  padding: 2pt;
+  display: flex;
+  flex-direction: column;
+}
+.cover-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.7pt solid #4A7469;
+  padding: 4.5mm 5.5mm 4mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Running Head & Footer */
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.2pt solid #4A7469;
+  padding-bottom: 1.5mm;
+  margin-bottom: 3mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.14em;
+  color: #4A7469;
+}
+.running-head .folio-num {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  font-size: 7.8pt;
+  color: #2B2E2C;
+}
+.page-footer {
+  margin-top: auto;
+  border-top: 0.75pt solid #4A7469;
+  padding-top: 1.4mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  letter-spacing: 0.1em;
+  color: #515c58;
+}
+
+/* Cover Masthead */
+.cover-en-bar {
+  text-align: center;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.24em;
+  color: #4A7469;
+  border-bottom: 0.6pt solid #4A7469;
+  padding-bottom: 1.4mm;
+  margin-bottom: 2.2mm;
+}
+.cover-title-row {
+  text-align: center;
+  margin-bottom: 1.8mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 25pt;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+  color: #2B2E2C;
+  line-height: 1.12;
+}
+.cover-special-tag {
+  display: inline-block;
+  margin-top: 1.8mm;
+  background: #4A7469;
+  color: #F7F4EC;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.22em;
+  padding: 1.1mm 5mm 1.1mm 6mm;
+}
+.cover-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1.2pt solid #2B2E2C;
+  border-bottom: 0.7pt solid #2B2E2C;
+  padding: 1.4mm 1mm;
+  margin: 2mm 0 3mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.06em;
+  color: #2B2E2C;
+}
+
+/* Vintage Copperplate Halftone Frame (Zero SVG, Zero Gradient) */
+.plate-box {
+  border: 1.2pt solid #4A7469;
+  padding: 1.5mm;
+  background: #ECE8DC;
+}
+.plate-halftone {
+  border: 0.9pt dotted #2B2E2C;
+  padding: 1.8mm;
+  background: #F7F4EC;
+}
+.plate-canvas {
+  border: 0.6pt solid #4A7469;
+  background: #E8E4D6;
+  padding: 2.4mm 3mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.plate-cover-h { height: 48mm; }
+.plate-quad-h { height: 42mm; }
+.plate-top-tag {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 0.5pt dashed #4A7469;
+  padding-bottom: 1mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.1em;
+  color: #4A7469;
+}
+.plate-mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 1.4mm 2.5mm;
+}
+.plate-title {
+  margin: 0 0 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 900;
+  color: #2B2E2C;
+  letter-spacing: 0.08em;
+}
+.plate-title-sm {
+  font-size: 8.2pt;
+}
+.plate-desc {
+  margin: 0;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 6.9pt;
+  line-height: 1.44;
+  color: #363c39;
+}
+.plate-ref {
+  border-top: 0.5pt dashed #4A7469;
+  padding-top: 0.8mm;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+  font-size: 5.9pt;
+  color: #515c58;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* 2x2 Tianzige Pictorial Grid */
+.section-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #4A7469;
+  border-bottom: 1pt solid #4A7469;
+  padding-bottom: 1mm;
+  margin: 3mm 0 2.4mm;
+}
+.quad-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.8mm;
+}
+.cover-foot {
+  margin-top: auto;
+  border-top: 1.2pt double #4A7469;
+  padding-top: 1.6mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  letter-spacing: 0.08em;
+  color: #424b47;
+}
+
+/* Page 2: Vertical Two-Tier (Upper/Lower) Traditional Magazine Layout */
+.article-banner {
+  border-bottom: 1pt solid #2B2E2C;
+  padding-bottom: 1.8mm;
+  margin-bottom: 2.8mm;
+}
+.article-rubric {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.18em;
+  color: #4A7469;
+  margin-bottom: 0.8mm;
+}
+.article-h2 {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.5pt;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #2B2E2C;
+}
+.article-byline {
+  margin-top: 1mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.6pt;
+  color: #4A7469;
+}
+
+.vert-tier {
+  height: 98mm;
+  border: 0.8pt solid #4A7469;
+  background: #F7F4EC;
+  padding: 3.2mm 3.6mm;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+}
+.vert-tier-divider {
+  border-top: 1.2pt double #4A7469;
+  margin: 2.6mm 0;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  letter-spacing: 0.25em;
+  color: #4A7469;
+  padding-top: 1mm;
+}
+.vert-h3 {
+  margin: 0 0 0 2.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9pt;
+  font-weight: 700;
+  color: #4A7469;
+  letter-spacing: 0.12em;
+  border-left: 0.6pt solid #4A7469;
+  padding-left: 1.2mm;
+}
+.vert-p {
+  margin: 0 0 0 2mm;
+  font-size: 8.1pt;
+  line-height: 1.62;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2E2C;
+}
+
+/* Page 3: Pure-CSS 5mm Grid Sewing Pattern Frame (Zero SVG, Zero Gradient) */
+.pattern-wrapper {
+  border: 1.4pt solid #4A7469;
+  padding: 2mm;
+  background: #ECE8DC;
+  margin-bottom: 3.2mm;
+}
+.pattern-header-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 0.8pt solid #4A7469;
+  padding-bottom: 1.4mm;
+  margin-bottom: 2mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  color: #4A7469;
+}
+.pattern-board {
+  position: relative;
+  width: 155mm;
+  height: 115mm;
+  margin: 0 auto;
+  border: 1pt solid #2B2E2C;
+  background: #F7F4EC;
+  overflow: hidden;
+}
+.mm5-grid-table {
+  width: 155mm;
+  height: 115mm;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.mm5-grid-table td {
+  width: 5mm;
+  height: 5mm;
+  padding: 0;
+  border: 0.3pt solid #c9d4cf;
+}
+.mm5-grid-table tr.major-row td {
+  border-bottom: 0.65pt solid #88a39a;
+}
+.mm5-grid-table td.major-col {
+  border-right: 0.65pt solid #88a39a;
+}
+
+/* Overlaid Pattern Piece Outlines (Pure CSS Borders, Zero SVG) */
+.pat-piece {
+  position: absolute;
+  border: 1.2pt solid #2B2E2C;
+  background: rgba(247, 244, 236, 0.72);
+  padding: 1.6mm 2mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pat-piece-in {
+  border: 0.75pt dashed #4A7469;
+  width: 100%;
+  height: 100%;
+  padding: 1.5mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pat-label {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8pt;
+  font-weight: 700;
+  color: #2B2E2C;
+}
+.pat-dim {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  color: #4A7469;
+  line-height: 1.38;
+}
+.pat-front { left: 5mm; top: 5mm; width: 45mm; height: 65mm; }
+.pat-back { left: 55mm; top: 5mm; width: 40mm; height: 65mm; }
+.pat-sleeve { left: 100mm; top: 5mm; width: 50mm; height: 35mm; }
+.pat-collar { left: 100mm; top: 45mm; width: 50mm; height: 25mm; }
+.pat-skirt { left: 5mm; top: 75mm; width: 145mm; height: 35mm; }
+
+.pattern-note {
+  margin-top: 2mm;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.4pt;
+  line-height: 1.48;
+  color: #2B2E2C;
+  text-align: justify;
+}
+
+/* Standard Data Tables */
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.8mm;
+  font-size: 7.2pt;
+}
+.ledger-table th {
+  background: #4A7469;
+  color: #F7F4EC;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 1.5mm 1.8mm;
+  text-align: left;
+  border: 0.6pt solid #4A7469;
+}
+.ledger-table td {
+  padding: 1.4mm 1.8mm;
+  border: 0.55pt solid #9db0a9;
+  background: #F7F4EC;
+  vertical-align: top;
+  line-height: 1.4;
+}
+.ledger-table tr:nth-child(even) td {
+  background: #EFECE2;
+}
+.ledger-total td {
+  background: #E4EBE8 !important;
+  border-top: 1pt solid #4A7469;
+  color: #2B2E2C;
+}
+
+/* Page 4 Ads & Colophon */
+.ads-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.6mm;
+  margin-top: 2.5mm;
+}
+.ad-box {
+  border: 1pt solid #4A7469;
+  background: #EFECE2;
+  padding: 1.2mm;
+}
+.ad-box-in {
+  border: 0.55pt solid #2B2E2C;
+  background: #F7F4EC;
+  padding: 2mm 2.2mm;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ad-title {
+  margin: 0 0 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  font-weight: 900;
+  color: #2B2E2C;
+  border-bottom: 0.6pt solid #4A7469;
+  padding-bottom: 0.8mm;
+}
+.ad-copy {
+  margin: 0 0 1.4mm;
+  font-size: 6.7pt;
+  line-height: 1.44;
+  text-align: justify;
+  color: #2B2E2C;
+}
+.ad-price {
+  border-top: 0.5pt dashed #4A7469;
+  padding-top: 0.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt;
+  color: #4A7469;
+}
+
+.colophon-band {
+  margin-top: 2.8mm;
+  border-top: 1.4pt double #4A7469;
+  padding-top: 1.8mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3mm;
+}
+.colophon-text {
+  font-size: 6.5pt;
+  line-height: 1.48;
+  color: #414a46;
+}
+.colophon-text p { margin: 0; }
+.jade-seal {
+  width: 13mm;
+  height: 13mm;
+  border: 1.4pt solid #4A7469;
+  padding: 1pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.jade-seal-in {
+  width: 100%;
+  height: 100%;
+  border: 0.55pt solid #4A7469;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 900;
+  font-size: 7.4pt;
+  line-height: 1.15;
+  color: #4A7469;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & 2x2 PICTORIAL GRID ==================== -->
+<section class="sheet" id="page-1">
+  <div class="cover-outer">
+    <div class="cover-inner">
+      <div class="cover-en-bar">THE SOUTHERN LADIES' JOURNAL &amp; HOME PICTORIAL &middot; MONTHLY</div>
+      <div class="cover-title-row">
+        <h1 class="cover-title">南國女學與家庭畫報</h1>
+        <div class="cover-special-tag">鳳城自梳女互助會專號</div>
+      </div>
+
+      <div class="cover-meta-bar">
+        <span>第三卷 第四號 &middot; 總第二十六期</span>
+        <span>承憲七年戊午二月二十日（1918年4月1日 &middot; 星期一）</span>
+        <span>每期官圓三角 &middot; 全冊六十四頁</span>
+      </div>
+
+      <!-- Cover Plate -->
+      <div class="plate-box">
+        <div class="plate-halftone">
+          <div class="plate-canvas plate-cover-h">
+            <div class="plate-top-tag">
+              <span>封面銅版畫 &middot; NP34-026-P01</span>
+              <span>番禺城西女子師範學堂春景</span>
+            </div>
+            <div class="plate-mid">
+              <h2 class="plate-title">珠江春曉女學堂讀書圖</h2>
+              <p class="plate-desc">戊午春分既過，珠江北岸木棉初綻。番禺城西女子師範學堂晨課初啟，女生身著淺青竹布窄袖短衫與玄色百褶裙，於迴廊花影間手執算學與博物課本朗聲誦讀，展現南國新式女學清朗自強之氣象。</p>
+            </div>
+            <div class="plate-ref">
+              <span>本社駐番禺攝影組攝製</span>
+              <span>Archive Ref: Chinese girls school 1910s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2x2 Tianzige Pictorial Frontispiece -->
+      <div class="section-kicker">卷首二乘二田字格畫頁 &middot; 鳳城（桂洲）自梳女互助會與兩埠女學實景</div>
+      <div class="quad-grid">
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-quad-h">
+              <div class="plate-top-tag"><span>畫格一 &middot; P02</span><span>桂洲絲廠</span></div>
+              <div class="plate-mid">
+                <h3 class="plate-title plate-title-sm">蒸汽繅絲車間實景</h3>
+                <p class="plate-desc">聯興機器絲廠內，自梳女工列坐蒸汽煮繭盆前，十指靈巧抽絲上車，月入官圓十四至二十二圓。</p>
+              </div>
+              <div class="plate-ref"><span>Ref: Silk reeling factory women China 1910s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-quad-h">
+              <div class="plate-top-tag"><span>畫格二 &middot; P03</span><span>靜宜堂</span></div>
+              <div class="plate-mid">
+                <h3 class="plate-title plate-title-sm">互助會養老居所庭院</h3>
+                <p class="plate-desc">三十二名姊妹按月積儲合資購築之青磚兩進院落，凡入會滿十五年且年逾五十者皆可入堂頤養。</p>
+              </div>
+              <div class="plate-ref"><span>Ref: Silk reeling factory women China 1910s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-quad-h">
+              <div class="plate-top-tag"><span>畫格三 &middot; P04</span><span>夜間女學</span></div>
+              <div class="plate-mid">
+                <h3 class="plate-title plate-title-sm">桂洲女工夜間識字班</h3>
+                <p class="plate-desc">每晚七時半放工後齊聚講堂，由番禺女師畢業生講授書信、官圓簿記與家計珠算，燈火通明。</p>
+              </div>
+              <div class="plate-ref"><span>Ref: Chinese girls school 1910s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plate-box">
+          <div class="plate-halftone">
+            <div class="plate-canvas plate-quad-h">
+              <div class="plate-top-tag"><span>畫格四 &middot; P05</span><span>春季運動會</span></div>
+              <div class="plate-mid">
+                <h3 class="plate-title plate-title-sm">番禺與嘉禾嶼女校聯合操演</h3>
+                <p class="plate-desc">番禺與嘉禾嶼（圓沙洲）女子實業學堂三百餘名女生改著布鞋短裙，列隊表演啞鈴操與接力競走。</p>
+              </div>
+              <div class="plate-ref"><span>Ref: Chinese girls school 1910s</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-foot">
+        <span>番禺 &middot; 申江 &middot; 金陵 &middot; 嘉禾嶼（鷺門）發行</span>
+        <span>番禺珠江堤西濠口女學書社總發行</span>
+        <span>帝國郵政特准掛號認為新聞紙類</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: VERTICAL TWO-TIER REPORTAGE ==================== -->
+<section class="sheet" id="page-2">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>南國女學與家庭畫報 &middot; 第三卷第四號（總第26期）</span>
+      <span>實地考察專論與校園紀盛（豎排雙欄）</span>
+      <span class="folio-num">2</span>
+    </div>
+
+    <div class="article-banner">
+      <div class="article-rubric">南國女子實業與互助專論 &middot; FIELD REPORTAGE</div>
+      <h2 class="article-h2">鳳城（桂洲）自梳女繅絲互助會實錄</h2>
+      <div class="article-byline">
+        <span>蒸汽繅絲車間、靜宜堂養老居所與夜間識字簿記班考察記</span>
+        <span>文／陳素琴（駐番禺特派女記者）</span>
+      </div>
+    </div>
+
+    <!-- Upper Vertical Tier -->
+    <div class="vert-tier">
+      <h3 class="vert-h3">一、蒸汽繅絲車間與女子自立之本</h3>
+      <p class="vert-p">嶺南水鄉素稱蠶桑之藪，鳳城（桂洲）一帶自改行蒸汽機器繅絲以來，廠絲品色驟升，而撐起全鄉絲業半壁江山者，實為數以千計之自梳女工。承憲七年春，本社特赴桂洲實地訪察，見聯興、永昌諸廠車間明淨寬敞，鐵管引蒸汽入瓷盆煮繭，女工端坐長凳，察水溫、尋緒頭、搖絲車，動作如行雲流水。熟練女工日繅細絲八兩有餘，月入官圓十四圓至二十二圓不等，既能贍養父母弟妹，復能自持生計，擺脫舊俗依附之苦。</p>
+      <h3 class="vert-h3">二、互助養老居所靜宜堂與病假公金</h3>
+      <p class="vert-p">然絲廠女工終歲勞作，最憂年老眼昏或染疾停工。桂洲自梳女前輩梁玉姑、何潤姐等遂於三年前倡設鳳城自梳女繅絲互助會，立章明定：凡入會姊妹每月自工薪中提存官圓一圓五角入公庫，由公推司庫三人記入官圓明細總賬，按季張榜公布。積資三載，除添設病假每日津貼官圓二角外，更於桂洲河涌之畔購地築成青磚兩進靜宜堂十餘間，以供年長退工姊妹合居互助。堂內炊煙有序，老少相扶，實為南國女子儲蓄合作之先聲。</p>
+    </div>
+
+    <div class="vert-tier-divider">上下雙欄分界 &middot; 續載夜間識字班暨兩埠女學春季運動會紀盛</div>
+
+    <!-- Lower Vertical Tier -->
+    <div class="vert-tier">
+      <h3 class="vert-h3">三、夜間識字班與官圓簿記啟蒙</h3>
+      <p class="vert-p">互助會尤重女子識字算學。每日晚間七時半至九時，工餘姊妹攜石板石筆赴會堂習字，所讀課本不尚浮華詞藻，專擇日用書信、絲繭磅碼換算、官圓角分記賬法及婦幼衛生常識。梁玉姑語余曰：姊妹既憑雙手掙得官圓，若不識賬目，便易受市儈欺蒙；識得字、會打算盤，方能把互助公金守得長久。此言朴實懇切，足令通都大邑之談女權者深思，亦為日後女工儲蓄合作社奠定堅實基線。</p>
+      <h3 class="vert-h3">四、番禺與嘉禾嶼女學春季運動會</h3>
+      <p class="vert-p">三月望日，番禺女子實業學堂與嘉禾嶼（圓沙洲）女子實業學堂於珠江堤東操場聯合舉行春季運動會。兩校師生凡三百餘人，一律摒棄舊式高底繡鞋與寬大長袖，改著輕便白布體操衫、深青短裙與平底帆布鞋。晨九時鳴號開場，先演集體啞鈴操與柔軟體操，次賽百碼短跑、四百碼接力及拔河。圓沙洲女校隊素擅海濱操練，接力一項拔得頭籌；番禺女校則於團體隊列與急救包紮表演中獲評最優。觀禮士紳咸讚女子體魄強健，方堪勝任實業與理家重任。</p>
+    </div>
+
+    <div class="page-footer">
+      <span>南國女學與家庭畫報 &middot; 鳳城自梳女互助會專號</span>
+      <span>（1:10 春季竹布衫裙 5mm 方格裁剪紙樣見第三頁）</span>
+      <span>第二頁</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: PURE-CSS 5mm GRID SEWING PATTERN ==================== -->
+<section class="sheet" id="page-3">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>南國女學與家庭畫報 &middot; 第三卷第四號（總第26期）</span>
+      <span>家政縫紉特輯：1:10 春季竹布衫裙 5mm 方格裁剪紙樣</span>
+      <span class="folio-num">3</span>
+    </div>
+
+    <div class="article-banner" style="margin-bottom: 2.2mm;">
+      <div class="article-rubric">家政縫紉紙樣 &middot; 1:10 SEWING PATTERN (5MM GRID)</div>
+      <h2 class="article-h2" style="font-size: 12.2pt;">戊午春季改良竹布窄袖衫裙 1:10 方格裁剪紙樣（自製成本 2 圓 4 角）</h2>
+    </div>
+
+    <!-- Pure-CSS 5mm Square Grid Pattern Frame -->
+    <div class="pattern-wrapper">
+      <div class="pattern-header-strip">
+        <span>紙樣編號：NP34-026-PAT01 &middot; 純 CSS 5mm 方格底紋（每格 5mm ＝ 實寸 5 厘米）</span>
+        <span>Archive Ref: 1918 sewing pattern diagram</span>
+      </div>
+
+      <div class="pattern-board">
+        <table class="mm5-grid-table" aria-label="5mm 方格纸样底纹">
+          <tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr class="major-row"><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr class="major-row"><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr class="major-row"><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr class="major-row"><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td><td></td><td></td><td></td><td class="major-col"></td><td></td></tr>
+        </table>
+
+        <!-- Overlaid Garment Pieces -->
+        <div class="pat-piece pat-front">
+          <div class="pat-piece-in">
+            <span class="pat-label">甲片：窄袖衫前片（右衽）</span>
+            <span class="pat-dim">衣長 62cm（12.4 格）<br>胸圍半幅 46cm（9.2 格）<br>右衽暗扣五枚，下擺微弧，虛線為 1.5cm 縫份</span>
+          </div>
+        </div>
+
+        <div class="pat-piece pat-back">
+          <div class="pat-piece-in">
+            <span class="pat-label">乙片：窄袖衫後片</span>
+            <span class="pat-dim">背長 61cm（12.2 格）<br>肩寬半幅 19cm（3.8 格）<br>後中線對折裁剪，不開背縫以保布面平挺</span>
+          </div>
+        </div>
+
+        <div class="pat-piece pat-sleeve">
+          <div class="pat-piece-in">
+            <span class="pat-label">丙片：七分微窄直袖（裁二片）</span>
+            <span class="pat-dim">袖長 46cm &middot; 袖口圍 26cm（免沾墨汁或捲入機輪）</span>
+          </div>
+        </div>
+
+        <div class="pat-piece pat-collar">
+          <div class="pat-piece-in">
+            <span class="pat-label">丁片：立領與門襟貼邊</span>
+            <span class="pat-dim">領高 3.5cm &middot; 領圍 36cm（內襯本白細布）</span>
+          </div>
+        </div>
+
+        <div class="pat-piece pat-skirt">
+          <div class="pat-piece-in">
+            <span class="pat-label">戊片：過膝馬面百褶裙幅（裙長 78cm &middot; 前後馬面各寬 22cm &middot; 左右各打細褶六道）</span>
+            <span class="pat-dim">腰頭改採抽帶配銅鉤，便於女學堂課操、絲廠理絲與商號步行；雙幅竹布拼縫，下擺捲邊 3cm。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pattern-note">裁剪說明：本圖方格每小格精確為 5 毫米（每五格加粗為 25 毫米基準線），按 1:10 比例放大即得實寸紙樣。改寬大琵琶袖為七分微窄直袖，既端莊舒朗又便於勞作與習字；若借用互助會腳踏縫紉機合縫，半日即可成衣。</div>
+    </div>
+
+    <!-- Self-made Cost Breakdown Table -->
+    <div class="section-kicker" style="margin-top: 1.5mm;">改良竹布窄袖衫裙用料與自製成本實算表（全套僅需官圓 2 圓 4 角）</div>
+    <table class="ledger-table">
+      <thead>
+        <tr>
+          <th style="width: 24%;">材料項別</th>
+          <th style="width: 26%;">規格與用量</th>
+          <th style="width: 15%;">零售單價</th>
+          <th style="width: 14%;">小計（官圓）</th>
+          <th style="width: 21%;">裁剪縫製注記</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>陰丹士林藍竹布</td>
+          <td>幅寬二尺四寸，用一丈一尺</td>
+          <td>1 角 8 分 / 尺</td>
+          <td>1 圓 9 角 8 分</td>
+          <td>衫六尺五、裙四尺五，留縮水</td>
+        </tr>
+        <tr>
+          <td>本白細布領襯貼邊</td>
+          <td>零剪布頭二尺</td>
+          <td>6 分 / 尺</td>
+          <td>1 角 2 分</td>
+          <td>立領與門襟內襯，洗後平挺</td>
+        </tr>
+        <tr>
+          <td>素色絲綢細滾邊條</td>
+          <td>月白或墨青滾邊一丈二尺</td>
+          <td>2 角 0 分 / 份</td>
+          <td>2 角 0 分</td>
+          <td>領口、袖口暨大襟壓邊</td>
+        </tr>
+        <tr>
+          <td>機制棉線與暗扣腰鉤</td>
+          <td>線軸一、銅暗扣五對、腰鉤一</td>
+          <td>1 角 0 分 / 份</td>
+          <td>1 角 0 分</td>
+          <td>機縫手鎖均宜，牢實耐洗</td>
+        </tr>
+        <tr class="ledger-total">
+          <td>自製總成本合計</td>
+          <td>全套春季竹布衫裙一套</td>
+          <td>—</td>
+          <td>2 圓 4 角 0 分</td>
+          <td>較成衣鋪現購省 2 圓 1 角</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">
+      <span>南國女學與家庭畫報 &middot; 5mm 方格紙樣裁衣專頁</span>
+      <span>（小家庭春季收支示範表、防瘧牛痘時程表暨商廣見第四頁）</span>
+      <span>第三頁</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: FAMILY LEDGER, MALARIA/VACCINE TABLE & ADS ==================== -->
+<section class="sheet" id="page-4">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>南國女學與家庭畫報 &middot; 第三卷第四號（總第26期）</span>
+      <span>小家庭春季收支示範表、梅雨季防瘧牛痘表暨商廣</span>
+      <span class="folio-num">4</span>
+    </div>
+
+    <div class="section-kicker" style="margin-top: 0;">家計實算表一：月入 40–60 官圓小家庭春季收支示範表（番禺申江四口之家基準）</div>
+    <table class="ledger-table" style="font-size: 6.9pt;">
+      <thead>
+        <tr>
+          <th style="width: 24%;">支出項別</th>
+          <th style="width: 14%;">月入 40 官圓</th>
+          <th style="width: 14%;">月入 50 官圓</th>
+          <th style="width: 14%;">月入 60 官圓</th>
+          <th style="width: 34%;">節用與家政實務備註</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>房屋租金（兩房一廚）</td><td>8 圓 0 角</td><td>10 圓 0 角</td><td>12 圓 0 角</td><td>擇通風乾燥院落，忌住陰濕底層</td></tr>
+        <tr><td>米糧油鹽薪炭</td><td>11 圓 5 角</td><td>12 圓 5 角</td><td>13 圓 5 角</td><td>粳米與花生油按月整購可省半角</td></tr>
+        <tr><td>菜蔬魚肉與時蔬</td><td>7 圓 5 角</td><td>9 圓 5 角</td><td>11 圓 5 角</td><td>嶺南春令多食鮮蔬豆品，葷素勻配</td></tr>
+        <tr><td>衣履布匹與縫補</td><td>3 圓 0 角</td><td>4 圓 0 角</td><td>5 圓 0 角</td><td>按本刊紙樣自裁竹布衫裙最為節用</td></tr>
+        <tr><td>子女學費書簿文具</td><td>3 圓 5 角</td><td>4 圓 5 角</td><td>5 圓 5 角</td><td>含小學及女學堂季費按月攤提</td></tr>
+        <tr><td>醫藥衛生與牛痘防瘧</td><td>1 圓 5 角</td><td>2 圓 0 角</td><td>2 圓 5 角</td><td>備紗帳、肥皂、淨水明礬及常備藥</td></tr>
+        <tr><td>雜支交際與書報郵資</td><td>1 圓 5 角</td><td>2 圓 5 角</td><td>3 圓 0 角</td><td>含訂閱本刊每期三角及日常車渡</td></tr>
+        <tr><td>互助會暨銀行月儲蓄</td><td>3 圓 5 角</td><td>5 圓 0 角</td><td>7 圓 0 角</td><td>先存後用，儲蓄率達 8.8% 至 11.7%</td></tr>
+        <tr class="ledger-total"><td>每月收支總計</td><td>40 圓 0 角</td><td>50 圓 0 角</td><td>60 圓 0 角</td><td>收支精準平衡，衣食教育與儲蓄兼顧</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-kicker" style="margin-top: 2.8mm;">婦幼衛生表二：嶺南梅雨季嬰幼兒防瘧牛痘時程表（切忌迷信符水，遵行新法公衛）</div>
+    <table class="ledger-table" style="font-size: 6.8pt;">
+      <thead>
+        <tr>
+          <th style="width: 21%;">月齡／節氣節點</th>
+          <th style="width: 20%;">應行預防事項</th>
+          <th style="width: 41%;">實務操作與衛生要點</th>
+          <th style="width: 18%;">參考費用（官圓）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>出生滿三個月（春令）</td><td>初種新法牛痘</td><td>赴公立牛痘局接種，七日內保持臂部乾潔勿抓撓</td><td>公立免費（私診 3 角）</td></tr>
+        <tr><td>清明至穀雨（四月）</td><td>修補紗窗防蚊帳</td><td>搖籃睡床懸細目白紗帳，黃昏掩嚴並傾倒積水缸盆</td><td>紗帳修補約 6 角</td></tr>
+        <tr><td>立夏至小滿（五月）</td><td>飲水煮沸乳具消毒</td><td>梅雨季井河水濁，飲水須滾沸十分鐘，奶瓶日日燙洗</td><td>薪炭攤增約 2 角</td></tr>
+        <tr><td>芒種前後（六月上旬）</td><td>防瘧觀察與金雞納霜</td><td>見寒戰發熱隔日發作即送新式醫院驗血，遵醫囑服藥</td><td>診藥約 8 角至 1 圓 2 角</td></tr>
+        <tr><td>周歲及三歲複查</td><td>複驗痘痂與秤重</td><td>登錄身長體重，每日溫水拭身勤換棉肚兜防濕疹痱毒</td><td>衛生局免費登冊</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Period Advertisements -->
+    <div class="ads-row">
+      <div class="ad-box">
+        <div class="ad-box-in">
+          <div>
+            <h3 class="ad-title">嶺南安泰百貨 &middot; 陰丹士林藍布</h3>
+            <p class="ad-copy">上等陰丹士林藍竹布，質地緊密柔韌，久洗不褪色、暴曬不發灰，最合女學堂制服與春季改良窄袖衫裙。憑本刊紙樣剪裁整丈者，另贈本白細布領襯半尺。</p>
+          </div>
+          <div class="ad-price">1 角 8 分 / 尺 &middot; 番禺珠江堤十八甫</div>
+        </div>
+      </div>
+
+      <div class="ad-box">
+        <div class="ad-box-in">
+          <div>
+            <h3 class="ad-title">江海鼎豐 &middot; 腳踏縫紉機互助團購</h3>
+            <p class="ad-copy">特為女校教員及鳳城、番禺女工互助會開辦分期團購：鑄鐵踏板配核桃木檯面及全套壓腳，分十二期月付不加利錢，免費上門教習機修保養。</p>
+          </div>
+          <div class="ad-price">總價 68 官圓分 12 期 &middot; 申江番禺保修</div>
+        </div>
+      </div>
+
+      <div class="ad-box">
+        <div class="ad-box-in">
+          <div>
+            <h3 class="ad-title">惠嬰堂 &middot; 精製嬰孩代乳粉</h3>
+            <p class="ad-copy">嚴選北方潔淨牧場鮮乳低溫噴霧精製，罐口錫封防潮，最宜嶺南梅雨氣候保存。營養勻和易化，開水沖調即溶，助乳水不足產婦哺育嬰孩。</p>
+          </div>
+          <div class="ad-price">1 圓 2 角 / 聽（一磅裝）&middot; 各埠代售</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colophon -->
+    <div class="colophon-band">
+      <div class="colophon-text">
+        <p>南國女學與家庭畫報（月刊，1916 年三月創刊）&middot; 第三卷第四號（總第26期）&middot; 承憲七年戊午二月二十日（1918 年 4 月 1 日 &middot; 星期一）</p>
+        <p>發行地：番禺、申江、金陵、嘉禾嶼（鷺門）&middot; 總編輯部：番禺珠江堤西濠口女學書社 &middot; 印刷所：嶺南文明印書局</p>
+        <p>定價：每期官圓三角 &middot; 全年十二期三圓二角 &middot; 帝國郵政特准掛號認為新聞紙類 &middot; 版權所有 翻印必究</p>
+      </div>
+      <div class="jade-seal">
+        <div class="jade-seal-in">
+          <span>南國</span>
+          <span>女學</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>南國女學與家庭畫報 &middot; 總第二十六期終頁</span>
+      <span>THE SOUTHERN LADIES' JOURNAL &middot; VOL. III, NO. 4</span>
+      <span>第四頁</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本草医政与公卫旬刊（第一卷第八期 · 总第八号）— 承宪八年七月十五日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 148mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #bdb39e;
+  color: #26211C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #7a6b57; }
+}
+
+/* === A5 148mm × 210mm 窄直排＋顶置横排医政公文框 === */
+.sheet {
+  width: 148mm;
+  height: 210mm;
+  margin: 0 auto;
+  padding: 5.5mm 6mm 5.5mm;
+  background: #ECE3CE;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.frame-outer {
+  width: 100%;
+  height: 199mm;
+  border: 1.6pt solid #6B5842;
+  padding: 1.4pt;
+  position: relative;
+}
+.frame-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.65pt solid #6B5842;
+  padding: 2.6mm 3mm 2.4mm;
+  position: relative;
+  overflow: hidden;
+}
+
+.accent { color: #6B5842; }
+.muted { color: #544738; }
+
+/* 报头区 */
+.mast-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.4pt double #6B5842;
+  margin-bottom: 2mm;
+}
+.mast-tbl td { vertical-align: middle; padding-bottom: 1.4mm; }
+.mast-title {
+  font-family: "Local-MaShanZheng", "Local-CactusClassicalSerif", serif;
+  font-size: 19.5pt;
+  line-height: 1.05;
+  letter-spacing: 0.14em;
+  color: #26211C;
+  text-align: center;
+}
+.mast-en {
+  font-family: "Old Standard TT", "Local-OldStandard", serif;
+  font-size: 6.1pt;
+  letter-spacing: 0.06em;
+  color: #6B5842;
+  text-align: center;
+  margin-top: 0.6mm;
+}
+.seal-box {
+  display: inline-block;
+  border: 1.1pt solid #6B5842;
+  padding: 0.8mm 1.4mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 6.6pt;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #6B5842;
+  text-align: center;
+}
+.seal-box.solid {
+  background: #6B5842;
+  color: #ECE3CE;
+}
+.meta-line {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.4pt;
+  color: #26211C;
+  border-bottom: 0.6pt solid #6B5842;
+  margin-bottom: 2mm;
+  background: #E4D8BE;
+}
+.meta-line td { padding: 0.8mm 1.2mm; }
+
+/* 内页页眉 */
+.folio-top {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.3pt double #6B5842;
+  margin-bottom: 2mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 6.8pt;
+  color: #6B5842;
+}
+.folio-top td { padding: 0 0 1mm; }
+
+/* 顶置双线横排医政公文框 */
+.edict-outer {
+  border: 1.5pt solid #6B5842;
+  padding: 1.3pt;
+  background: #E4D8BE;
+  margin-bottom: 2.2mm;
+}
+.edict-inner {
+  border: 0.6pt solid #26211C;
+  padding: 1.8mm 2.4mm;
+}
+.edict-head {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: #6B5842;
+  text-align: center;
+  letter-spacing: 0.14em;
+  border-bottom: 0.7pt solid #6B5842;
+  padding-bottom: 0.8mm;
+  margin-bottom: 1.2mm;
+}
+.edict-no {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.6pt;
+  color: #544738;
+  text-align: center;
+  margin-bottom: 1mm;
+}
+.edict-sign {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.8pt;
+  color: #6B5842;
+  text-align: right;
+  margin-top: 1mm;
+}
+
+/* 横排正文（用于公文框、广告与附注，严禁 b/strong） */
+p.h-p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  line-height: 1.44;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 0.85mm;
+  color: #26211C;
+  font-weight: 400;
+}
+p.h-p.no-indent { text-indent: 0; }
+
+/* 右起直排窄栏核心区（NP-37 标志视觉基因） */
+.vert-section {
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  text-orientation: mixed;
+  width: 100%;
+  border-top: 0.8pt solid #6B5842;
+  border-bottom: 0.8pt solid #6B5842;
+  padding: 2mm 1.5mm;
+  background: #EFE7D4;
+  overflow: hidden;
+}
+.v-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #6B5842;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  border-left: 1.1pt double #6B5842;
+  padding-left: 1.8mm;
+  margin-left: 2mm;
+}
+.v-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.2pt;
+  color: #544738;
+  line-height: 1.35;
+  margin-left: 1.8mm;
+}
+.v-h3 {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8pt;
+  font-weight: 700;
+  color: #26211C;
+  letter-spacing: 0.08em;
+  margin-left: 1.2mm;
+  margin-right: 1.4mm;
+  border-right: 1.4pt solid #6B5842;
+  padding-right: 1mm;
+}
+.v-p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.55pt;
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+  text-indent: 2em;
+  margin: 0 0 0 1.4mm;
+  color: #26211C;
+  font-weight: 400;
+  text-align: justify;
+}
+
+/* 横式验真账簿表 */
+.ledger-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  color: #6B5842;
+  text-align: center;
+  letter-spacing: 0.1em;
+  margin: 0 0 1.2mm;
+}
+table.ledger-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.1pt solid #6B5842;
+  margin-bottom: 1.6mm;
+  font-size: 6.75pt;
+  line-height: 1.34;
+}
+table.ledger-tbl th {
+  background: #6B5842;
+  color: #ECE3CE;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  padding: 1mm 1.1mm;
+  border: 0.5pt solid #4e3f2e;
+  text-align: left;
+}
+table.ledger-tbl td {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  padding: 0.85mm 1.1mm;
+  border: 0.5pt solid #8a7860;
+  background: #F2EBD9;
+  vertical-align: top;
+}
+table.ledger-tbl tr:nth-child(even) td {
+  background: #E8DEC8;
+}
+.ledger-note {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.45pt;
+  color: #544738;
+  margin: -0.6mm 0 1.8mm;
+  line-height: 1.35;
+}
+
+/* 速记框与药帮广告框 */
+.summary-strip {
+  border: 1pt solid #6B5842;
+  background: #E4D8BE;
+  padding: 1.5mm 2mm;
+  margin-top: 2mm;
+}
+.strip-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  font-weight: 700;
+  color: #6B5842;
+  border-bottom: 0.6pt solid #6B5842;
+  padding-bottom: 0.5mm;
+  margin-bottom: 0.9mm;
+  letter-spacing: 0.08em;
+}
+.ad-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 1.6mm;
+}
+.ad-grid td {
+  width: 33.33%;
+  vertical-align: top;
+  padding: 0 1mm;
+}
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-card {
+  border: 1.1pt solid #6B5842;
+  padding: 1pt;
+  background: #E4D8BE;
+}
+.ad-card-in {
+  border: 0.5pt solid #26211C;
+  padding: 1.3mm 1.4mm;
+  height: 49mm;
+  position: relative;
+}
+.ad-name {
+  background: #6B5842;
+  color: #ECE3CE;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.3pt;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.8mm 0.8mm;
+  margin: -1.3mm -1.4mm 1mm;
+  letter-spacing: 0.06em;
+}
+.ad-text {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 6.55pt;
+  line-height: 1.36;
+  text-align: justify;
+  color: #26211C;
+}
+.ad-price {
+  position: absolute;
+  bottom: 1.1mm;
+  left: 1.4mm;
+  right: 1.4mm;
+  border-top: 0.5pt dotted #6B5842;
+  padding-top: 0.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.45pt;
+  color: #6B5842;
+  text-align: center;
+}
+
+.colophon {
+  position: absolute;
+  bottom: 2.2mm;
+  left: 3mm;
+  right: 3mm;
+  border-top: 1.1pt double #6B5842;
+  padding-top: 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.2pt;
+  color: #544738;
+  text-align: center;
+  line-height: 1.36;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第 1 页：报头、顶置医政公文框与直排调解纪要 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="mast-tbl">
+        <tr>
+          <td style="width:16mm; text-align:left;">
+            <div class="seal-box solid">甘青川滇<br>四省联刊</div>
+          </td>
+          <td>
+            <div class="mast-title">本草醫政與公衛旬刊</div>
+            <div class="mast-en">MATERIA MEDICA, MEDICAL ADMINISTRATION &amp; PUBLIC HEALTH TRIMONTHLY</div>
+          </td>
+          <td style="width:16mm; text-align:right;">
+            <div class="seal-box">第一卷<br>第八期</div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-line">
+        <tr>
+          <td style="text-align:left;">承宪八年七月十五日 星期二（公元1919年7月15日 · 己未年六月十八）</td>
+          <td style="text-align:right;" class="accent">总第八号 · 每期官圆三分</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.4pt dotted #8a7860;">发行：兰台（金城）、湟中（鄯州）、渝州、滇池（拓东） · 逢五、十五、廿五日出刊</td>
+          <td style="text-align:right; border-top:0.4pt dotted #8a7860;">全年三十六期连邮官圆一圆</td>
+        </tr>
+      </table>
+
+      <!-- 顶置双线横排医政公文框 -->
+      <div class="edict-outer">
+        <div class="edict-inner">
+          <div class="edict-head">甘青川滇四省公署伏天水井投漂白粉消毒训令</div>
+          <div class="edict-no">四省卫生公署会衔 · 卫字第四十三号 · 承宪八年七月十日颁行</div>
+          <p class="h-p">为通令事：照得己未伏天酷热多雨，甘青川滇四省城乡地势洼湿，河井渗污，近旬渝州、滇池两埠已偶见暑湿吐泻及霍乱疑似病例。饮水洁净实为防遏夏疫第一要务。兹经四省卫生局会同警察厅议定，自本年七月十日起，凡兰台、湟中、渝州、滇池四城公用甜水井及茶坊食肆私井，均须按井径水深定时投放漂白粉消毒。各区警署督同保甲、药帮公估员按表核秤投药，并于井栏悬木牌标明投药时辰与启饮时刻，违者按违警律议罚。此令。</p>
+          <div class="edict-sign">兰台、湟中、渝州、滇池四省卫生公署会衔</div>
+        </div>
+      </div>
+
+      <!-- 下半部：A5 窄直排专栏（右起直排） -->
+      <div class="vert-section" style="height:103mm;">
+        <div class="v-title">民间抵触井下洋药谣传调解纪要</div>
+        <div class="v-sub">本刊兰台、渝州特约访员 纪实</div>
+        <div class="v-p">四省伏天水井投灰训令甫下，渝州下半城及兰台西关一带市井忽起讹言，谓洋药漂白粉气味辛烈，投之井中将坏水脉、伤人肠胃，甚有茶馆挑夫与街坊妇孺聚众阻拦警役投灰者。</div>
+        <div class="v-p">两城公署闻讯，未敢遽以武力弹压，即于七月十二日会同当地医学分会、本草药帮公所及绅商父老，择城中大井当众公开验演：一由医官偕同老中医解说漂白粉系石灰吸氯所制，每千斤水仅投数分，专杀腐秽病菌，静置半个时辰余气渐散，绝无毒害水脉之理。</div>
+        <div class="v-p">二由警察厅长、药帮董事与名医三人当众按表投灰搅匀，静置三十分钟后汲水烧沸试饮，并留凉水一碗供众嗅闻，气味微淡而无涩苦。三议定此后投灰改由各街保甲长会同药帮公推之司秤员持官秤当众量水投药，每井张贴红纸投灰时刻单。经此调解，四城街坊疑虑顿释，自七月十四日起各公井悉依章施药，井水洁净而市面安堵。</div>
+      </div>
+
+      <div class="colophon">本草医政与公卫旬刊 · 第一卷第八期（总第八号） · 承宪八年七月十五日 · 第 一 页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第 2 页：水井投灰速查表与四省暑湿方论直排 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="folio-top">
+        <tr>
+          <td style="text-align:left;">第二页 · 医政速查表与暑湿方论</td>
+          <td style="text-align:center;">本草医政与公卫旬刊 · 总第八号</td>
+          <td style="text-align:right;">承宪八年七月十五日</td>
+        </tr>
+      </table>
+
+      <div class="ledger-title">表一：甘青川滇四城水井投灰（漂白粉）速查表</div>
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th style="width:24%;">井径与水深分档</th>
+            <th style="width:19%;">估测存水量</th>
+            <th style="width:15%;">投药量（克）</th>
+            <th style="width:17%;">旧制市秤折算</th>
+            <th style="width:25%;">搅匀静置与巡检频次</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>浅狭小井（径三尺、深一丈）</td>
+            <td>约 40 担（2,000 升）</td>
+            <td>12 至 15 克</td>
+            <td>三钱二分至四钱</td>
+            <td>静置 30 分钟启饮；每两日投一次</td>
+          </tr>
+          <tr>
+            <td>中等巷井（径四尺、深一丈五）</td>
+            <td>约 100 担（5,000 升）</td>
+            <td>30 至 36 克</td>
+            <td>八钱至九钱六分</td>
+            <td>静置 30 分钟启饮；每日晨暮巡检</td>
+          </tr>
+          <tr>
+            <td>宽口公井（径五尺、深二丈）</td>
+            <td>约 200 担（10,000 升）</td>
+            <td>60 至 75 克</td>
+            <td>一两六钱至二两</td>
+            <td>静置 45 分钟启饮；每日傍晚投药</td>
+          </tr>
+          <tr>
+            <td>官街大井（径六尺、深三丈）</td>
+            <td>约 400 担（20,000 升）</td>
+            <td>120 至 150 克</td>
+            <td>三两二钱至四两</td>
+            <td>分两次搅匀静置 45 分钟；逐日签单</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ledger-note">注：投灰前须将漂白粉置木桶中加清水调成稀浆，滤去粗渣缓缓沿井壁倾入，以竹竿吊桶上下提搅十余次，切忌干粉直撒水面致结块沉底。</div>
+
+      <!-- 下半部：直排医论专篇 -->
+      <div class="vert-section" style="height:121mm;">
+        <div class="v-title">甘青川滇四省暑湿时疫方论辨正</div>
+        <div class="v-sub">兰台医林学会 孙敬庵 撰</div>
+        <div class="v-p">己未盛夏，甘青川滇四省虽同属内地西部，然风土燥湿悬殊，暑湿时疫之证治断不可执一而论。近日外埠来稿动辄以江南温病套方概治西北，往往南橘北枳，反增变证。谨据明清温病旧义，参合四省临证体察，辨正于次。</div>
+        <div class="v-h3">一、甘青高寒伏暑湿郁</div>
+        <div class="v-p">兰台（金城）与湟中（鄯州）海拔高旷，白昼烈日灼人，入夜山风骤凉。劳工贪凉露宿、恣饮生冷瓜果，外为寒凉所束，内为湿浊所郁，发为恶寒发热、头重如裹、胸闷呕恶。此属寒包暑湿，治当以香薷饮合藿香正气散加减，切忌早投石膏知母大寒滋腻，免致冰伏邪气。</div>
+        <div class="v-h3">二、川滇盆地溽暑吐泻</div>
+        <div class="v-p">渝州两江环抱，伏天闷热蒸腾；滇池（拓东）雨季阴湿泥泞，井水易受秽浊渗染。夏令时疫多见猝然腹痛、吐泻如米泔水、转筋躁渴，乃湿热秽浊交阻中焦。轻者宜三仁汤、连朴饮佐佩兰苍术芳化辟秽；若见吐泻转筋肢冷，当仿王孟英燃照汤、蚕矢汤之意急清秽热，并配合洁水煮沸与盐汤补液。</div>
+        <div class="v-h3">三、方论与公卫并行</div>
+        <div class="v-p">医家治已病，公卫防未病。本草汤剂扶正祛邪，水井投灰与食物罩纱截断源头，二者如车之两轮，固非水火冰炭也。</div>
+      </div>
+
+      <div class="colophon">本草医政与公卫旬刊 · 第一卷第八期（总第八号） · 承宪八年七月十五日 · 第 二 页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第 3 页：本草鉴真直排专论与三诀速记框 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="folio-top">
+        <tr>
+          <td style="text-align:left;">第三页 · 四省本草官标验真诀</td>
+          <td style="text-align:center;">本草医政与公卫旬刊 · 总第八号</td>
+          <td style="text-align:right;">承宪八年七月十五日</td>
+        </tr>
+      </table>
+
+      <div class="vert-section" style="height:142mm;">
+        <div class="v-title">湟中虫草与川滇麝香官标验真诀</div>
+        <div class="v-sub">四省本草公估联合会 校订</div>
+        <div class="v-p">甘青川滇向为帝国贵细药材渊薮，湟中（鄯州）冬虫夏草与川滇毛壳麝香行销申江、番禺及南洋诸埠。近岁市价日昂，奸商掺伪层出不穷，或插铅丝增重，或以血竭泥沙伪充香仁，既损药效，更坏四省商誉。本会会同四省公估栈，订定官标验真要诀，刊布周知。</div>
+        <div class="v-h3">一、湟中冬虫夏草验真四法</div>
+        <div class="v-p">一观色数环：真品产于湟中雪线草甸，虫体深黄至黄棕，长约三至五厘米，背部具细密环纹二十至三十道，腹部有足八对而中部四对最明；草头自虫顶生出，深棕渐细。二折断验心：干品脆折断面平坦乳白，中心隐见暗棕黑点状消化腺纹。三探伪辨假：奸商常见三伪——暗插铁丝铅丝或灌水银者，以磁铁近之或折断立见；以石膏面粉压模者，入温水即软化散泥；以地蚕或亚香棒草冒充者，体肥环疏且无八对足。</div>
+        <div class="v-h3">二、川滇毛壳麝香针刺火试水沉</div>
+        <div class="v-p">一曰针刺法：以竹签或银槽针自毛壳囊口旋入抽验香仁。真品黑褐油润光亮，手捻成团而轻揉即散、不粘手指，香气浓烈窜透；掺熟牛血或淀粉者捻之黏腻结块。二曰火试法：取香仁少许置红炭铁片上炽之，真品立时迸裂起泡如珠滚沸，油融发香，绝无毛焦臭或黑烟，焚尽留洁白细灰；掺血肉干粉者焦臭留黑硬焦炭。三曰水沉法：投入清水，真品半沉半浮或缓沉，水色淡黄清澈；若骤变深褐浑浊沉底成泥渣者，必系掺杂泥沙赭石无疑。</div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="strip-head">四省公估栈口诀 · 贵细药材验真三字经</div>
+        <p class="h-p no-indent" style="margin-bottom:0.6mm;">虫草看环足：金黄二十环，腹足四对明，折断白如玉，铁铅磁针寻。</p>
+        <p class="h-p no-indent" style="margin-bottom:0;">麝香三步验：槽针油不粘，炭火起泡白，入水半沉浮，汤清真香来。</p>
+      </div>
+
+      <div class="colophon">本草医政与公卫旬刊 · 第一卷第八期（总第八号） · 承宪八年七月十五日 · 第 三 页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第 4 页：横式验真账簿表、药帮广告与版权 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="folio-top">
+        <tr>
+          <td style="text-align:left;">第四页 · 验真账簿表与四省药帮广告</td>
+          <td style="text-align:center;">本草医政与公卫旬刊 · 总第八号</td>
+          <td style="text-align:right;">承宪八年七月十五日</td>
+        </tr>
+      </table>
+
+      <div class="ledger-title">表二：己未夏令湟中虫草与川滇麝香官标等级、伪品特征与参考价表</div>
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th style="width:18%;">品目与官标等级</th>
+            <th style="width:20%;">产地与规格标准</th>
+            <th style="width:23%;">官标性状验真要点</th>
+            <th style="width:21%;">常见伪品与掺假手法</th>
+            <th style="width:18%;">参考价（官圆）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>湟中虫草·头等王草</td>
+            <td>湟中雪线新采，每两约 80 至 90 根</td>
+            <td>虫体饱满金黄，草头短，环纹明晰，断面乳白</td>
+            <td>暗插细铅丝、涂黄土增重、拼粘断草</td>
+            <td>每斤 48 圆 0 角（每两 3 圆）</td>
+          </tr>
+          <tr>
+            <td>湟中虫草·二等统货</td>
+            <td>湟中甘南草甸，每两约 110 至 130 根</td>
+            <td>虫体匀称黄棕，微有菌菇清香，无虫蛀</td>
+            <td>混亚香棒草或去头地蚕，洒盐水压秤</td>
+            <td>每斤 32 圆 5 角（每两 2 圆 3 分）</td>
+          </tr>
+          <tr>
+            <td>川滇毛壳麝香·头等当门子</td>
+            <td>渝州、滇池山林野香，囊满皮薄</td>
+            <td>囊口毛短细白，内含紫黑当门子，火试起泡白灰</td>
+            <td>缝补破囊灌血竭、铁砂、熟牛血干粉</td>
+            <td>每两 36 圆 0 角（拆仁 42 圆）</td>
+          </tr>
+          <tr>
+            <td>川滇毛壳麝香·二等统壳</td>
+            <td>川西滇北老山收购，按净壳过秤</td>
+            <td>香气窜透，水沉半浮水清，手捻即散</td>
+            <td>掺槐米末、儿茶、淀粉或以獐香冒充</td>
+            <td>每两 26 圆 8 角</td>
+          </tr>
+          <tr>
+            <td>附：岷州头等全归</td>
+            <td>兰台以南岷州新晒油当归</td>
+            <td>归头肥圆，外皮黄棕，断面油润气甘</td>
+            <td>以独活、欧当归切片熏硫冒充</td>
+            <td>每斤 6 角 5 分</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ledger-note">注：以上牌价系己未六月中旬兰台、湟中、渝州、滇池四城药帮公估栈实盘均价，一律折合帝国官圆核算。</div>
+
+      <!-- 三则四省药帮广告 -->
+      <table class="ad-grid">
+        <tr>
+          <td>
+            <div class="ad-card">
+              <div class="ad-card-in">
+                <div class="ad-name">陇原润泽药号</div>
+                <div class="ad-text">专办甘青地道药材二十余载，在兰台、岷州均设庄口。今夏新采岷州头等油当归、纹党参、西黄芪已晒制齐备，经公估栈验明无硫无霉、干度足九成五，可由官路大车及黄河皮筏代运渝州长安。号址：兰台南关药王庙街廿一号。</div>
+                <div class="ad-price">岷州头等全归：6 角 5 分/斤</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-card-in">
+                <div class="ad-name">蜀滇天府药行公估栈</div>
+                <div class="ad-text">凡甘青川滇客商购销文山三七、松潘炉贝、川贝及毛壳麝香，均可送交本栈公估验真。本栈延请三十年老药工执掌针刺火试水沉诸法，出具火漆官标凭单，杜绝掺假争执。栈址：渝州打铜街药帮公所东首 · 分栈：滇池三牌坊。</div>
+                <div class="ad-price">公估验费：每担官圆 2 角</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-card-in">
+                <div class="ad-name">滇池保和堂药铺</div>
+                <div class="ad-text">伏天暑湿交蒸，行旅劳工最易感触秽气、腹痛吐泻、头晕胸闷。本堂遵《和剂局方》古法，精选广藿香、紫苏、白芷、厚朴、半夏、陈皮研细配制古方藿香正气散，温水冲服立解暑湿。总堂：滇池（拓东）南正街四十八号。</div>
+                <div class="ad-price">藿香正气散：1 角 2 分/匣</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon">
+        督印：甘青川滇四省本草医政公卫联合社 · 总编辑：孙敬庵、周伯衡 · 印刷：陇原铅印局<br>
+        总发行所：兰台（金城）南关药王庙街七号（湟中、渝州、滇池同日发售） · 电挂：五六二八 · 每期官圆三分 · 第 四 页
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

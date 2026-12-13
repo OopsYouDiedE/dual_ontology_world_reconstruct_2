@@ -26,13 +26,13 @@ func _ready() -> void:
 	_world_env = WorldEnvironment.new()
 	_world_env.name = "PreviewEnvironment"
 	add_child(_world_env)
-	Pipeline.bootstrap_viewport(get_viewport(), _world_env, {"attach_ink": true}, self)
 	_sun = DirectionalLight3D.new()
 	_sun.name = "PreviewSun"
 	_sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
 	_sun.light_energy = 0.6
 	_sun.shadow_enabled = true
 	add_child(_sun)
+	Pipeline.bootstrap_viewport(get_viewport(), _world_env, {"attach_ink": true}, self)
 	camera = Camera3D.new()
 	camera.name = "PreviewCamera"
 	camera.fov = 70.0

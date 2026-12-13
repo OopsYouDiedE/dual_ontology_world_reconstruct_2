@@ -1,6 +1,7 @@
 extends "res://interactables/PhysicalTableTest.gd"
 
 const Design := preload("GalleryDesign.gd")
+const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
 const Ladder := preload("res://interactables/props/folding_ladder/FoldingLadder.gd")
 const CHESS := &"gallery_chess"
 const HAND := SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND
@@ -75,13 +76,13 @@ func _update_lighting() -> void:
 	if is_equal_approx($Sun.light_energy, energy):
 		return
 	$Sun.light_energy = energy
-	$Sun.light_color = Color(1, 0.95, 0.88).lerp(Color(0.44, 0.65, 1), dim)
+	$Sun.light_color = STYLE.sun.lerp(STYLE.night_fill, dim)
 	env.background_mode = Environment.BG_COLOR if dim > 0.0 else Environment.BG_SKY
-	env.background_color = Color(0.82, 0.86, 0.90).lerp(volume.background_color, dim)
+	env.background_color = STYLE.daylight.background_color.lerp(volume.background_color, dim)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if dim > 0.0 else Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.65 * (1.0 - dim)
-	env.ambient_light_color = Color(0.86, 0.88, 0.91).lerp(volume.ambient_light_color, dim)
-	env.ambient_light_energy = lerpf(0.62, volume.ambient_light_energy, dim)
+	env.ambient_light_sky_contribution = STYLE.daylight.ambient_light_sky_contribution * (1.0 - dim)
+	env.ambient_light_color = STYLE.daylight.ambient_light_color.lerp(volume.ambient_light_color, dim)
+	env.ambient_light_energy = lerpf(STYLE.daylight.ambient_light_energy, volume.ambient_light_energy, dim)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if dim >= 0.99 else Environment.REFLECTION_SOURCE_BG
 
 

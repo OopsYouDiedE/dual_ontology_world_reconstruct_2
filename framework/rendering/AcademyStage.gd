@@ -1,5 +1,6 @@
 extends RefCounted
-## Shared Forward+ viewport and camera stage for whitebox scenes.
+## Shared Forward+ viewport for every level, including prototypes.
+const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
 
 const WhiteboxRender := preload("res://framework/rendering/WhiteboxRenderSystem.gd")
 const BASE_FOV := 62.0
@@ -38,14 +39,14 @@ static func create_compatibility_fill_light() -> DirectionalLight3D:
 	var fill := DirectionalLight3D.new()
 	fill.name = "CompatibilityFillLight"
 	fill.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	fill.light_color = Color("dde6f2")
+	fill.light_color = STYLE.fill
 	fill.light_energy = 0.45
 	fill.shadow_enabled = false
 	return fill
 
-static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, _attach_ink := false, _attach_essence := false, attach_parent: Node = null, _look_path := "") -> Dictionary:
+static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, attach_ink := true, _attach_essence := false, attach_parent: Node = null) -> Dictionary:
 	var holder: Node = attach_parent if attach_parent != null else vp
-	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null, "look": null, "whitebox": false}
+	var result := {"environment": null, "ink": null, "essence": null, "compat_fill": null, "look": STYLE, "whitebox": false}
 	var use_whitebox := attach_parent != null and WhiteboxRender.is_test_level(attach_parent)
 	var env := WhiteboxRender.create_environment()
 	if is_render_lite():
@@ -55,6 +56,12 @@ static func apply_to_viewport(vp: Viewport, world_env: WorldEnvironment = null, 
 	if world_env != null:
 		world_env.environment = env
 	result.environment = env
+	vp.set_meta(&"stage_ink", attach_ink)
+	# Keep authored direction, energy and all local lights. Standard day keys share a hue.
+	for child in holder.find_children("*", "DirectionalLight3D", true, false):
+		var light := child as DirectionalLight3D
+		if light.name in ["KeyLight", "KeySun", "Sun", "WhiteboxKeyLight", "PreviewSun"] and not light.has_meta("preserve_color"):
+			light.light_color = STYLE.sun
 	if is_render_lite():
 		vp.msaa_3d = Viewport.MSAA_DISABLED
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED

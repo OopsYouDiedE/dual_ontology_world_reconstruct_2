@@ -26,7 +26,6 @@ static func capabilities_hall() -> Dictionary:
 		"allow_dual_interaction_ui": true,
 		"attach_ink": true,
 		"attach_essence": true,
-		"render_look": "",           # a level's own AcademyLook (.tres); "" = shared stage look
 	}
 
 static func capabilities_campaign_room() -> Dictionary:
@@ -41,7 +40,6 @@ static func capabilities_campaign_room() -> Dictionary:
 		"allow_dual_interaction_ui": true,
 		"attach_ink": true,
 		"attach_essence": true,
-		"render_look": "",           # a level's own AcademyLook (.tres); "" = shared stage look
 	}
 
 static func capabilities_expedition() -> Dictionary:
@@ -56,7 +54,6 @@ static func capabilities_expedition() -> Dictionary:
 		"allow_dual_interaction_ui": true,
 		"attach_ink": true,
 		"attach_essence": true,
-		"render_look": "",           # a level's own AcademyLook (.tres); "" = shared stage look
 	}
 
 ## Known level kinds. Every level declares one of these (plus explicit overrides) — never a hand-made dict.
@@ -87,8 +84,7 @@ static func bootstrap_viewport(vp: Viewport, world_env: WorldEnvironment, capabi
 		world_env,
 		bool(capabilities.get("attach_ink", true)),
 		bool(capabilities.get("attach_essence", false)),
-		attach_parent,
-		str(capabilities.get("render_look", ""))
+		attach_parent
 	)
 
 ## Unified UI and dialogue stack bootstrap (teammates are interaction groups in the same HUD).

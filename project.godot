@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 GameMcp="*res://mcp/game/GameControl.gd"
 WindowFocusMouseGuard="*res://framework/input/WindowFocusMouseGuard.gd"
+ProjectLook="*res://framework/rendering/ProjectLook.gd"
 
 [display]
 
@@ -466,6 +467,10 @@ toggle_interaction_ui={
 3d_physics/layer_3="Props"
 3d_physics/layer_4="Triggers"
 3d_physics/layer_5="CameraIgnore"
+
+[gui]
+
+theme/custom_font="res://assets/typography/Interface.tres"
 
 [rendering]
 

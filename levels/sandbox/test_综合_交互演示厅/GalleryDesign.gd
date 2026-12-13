@@ -15,86 +15,86 @@ const BAYS := [
 	["抱球跳水", "WATER JET", "从 3 米台抱球跳进水池，松手弹射。池后可试陆地跷跷板", "E  抱球     空格  高台跳水     入水后 1.5 秒内按 Q 松手"],
 	["照片空间", "SCENE COPY", "自由取景拍黑白照，或拍下物品在空墙展开", "E  拿相机     左键  拍照 / 张贴     R  自由取景     右键  取消"],
 ]
-const COLORS := [Color("04bcae"), Color("ed8137"), Color("3c99ec"), Color("9564d8"), Color("e56240")]
-const INK := Color("162939")
-const WHITE := Color("f5fbff")
-@export var sign_font: Font
+const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
+var _accents := [STYLE.tile, STYLE.antique, STYLE.indigo, STYLE.frame, STYLE.cinnabar]
+var _ink := STYLE.signboard
+var _ivory := STYLE.ivory
 var _paints := {}
 
 func _ready() -> void:
 	if get_child_count():
 		return
 	# Continuous clerestory with a suspended spine and transverse light strips.
-	_beam(Vector3(0, 6.8, -16), Vector3(28.2, 0.2, 62.2), Color("d6e3ec"))
+	_beam(Vector3(0, 6.8, -16), Vector3(28.2, 0.2, 62.2), STYLE.plaster)
 	for side in [-1, 1]:
-		_beam(Vector3(3.1 * side, 6.28, -16), Vector3(0.26, 0.8, 62), INK)
-		_box(self, Vector3(2.93 * side, 5.91, -16), Vector3(0.08, 0.09, 62), WHITE, true)
-		_box(self, Vector3(2.8 * side, 0.003, -14.5), Vector3(0.054, 0.005, 50), INK)
+		_beam(Vector3(3.1 * side, 6.28, -16), Vector3(0.26, 0.8, 62), _ink)
+		_box(self, Vector3(2.93 * side, 5.91, -16), Vector3(0.08, 0.09, 62), _ivory, true)
+		_box(self, Vector3(2.8 * side, 0.003, -14.5), Vector3(0.054, 0.005, 50), _ink)
 		for stripe in 5:
-			_box(self, Vector3(13.9 * side, 5.45, 6.8 - stripe * 12), Vector3(0.16, 1.08, 11.65), WHITE, true)
+			_box(self, Vector3(13.9 * side, 5.45, 6.8 - stripe * 12), Vector3(0.16, 1.08, 11.65), _ivory, true)
 	for cross in 11:
 		var z := 11.0 - 5.5 * cross
-		_beam(Vector3(0, 6.12, z), Vector3(28, 0.4, 0.4), INK)
-		_box(self, Vector3(0, 5.91, z), Vector3(27, 0.045, 0.18), WHITE, true)
+		_beam(Vector3(0, 6.12, z), Vector3(28, 0.4, 0.4), _ink)
+		_box(self, Vector3(0, 5.91, z), Vector3(27, 0.045, 0.18), _ivory, true)
 	_header()
-	_text(self, "10   –   12     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, INK, -90)
+	_text(self, "10   –   12     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, _ink, -90)
 	for index in 3:
 		var x: float = [-8.0,8.0,0.0][index]
 		var frame := _frame(Vector3(x,0,24.9 if index == 2 else 32.8),180)
 		if index == 2:
 			for side in [-1,1]:
-				_box(self,Vector3(2.85*side,6.42,24.9),Vector3(0.06,4.4,0.06),INK)
-		_wide_sign(frame,9+index,COLORS[index],0.78)
-		_text(_frame(Vector3(x,0.012,15),180),"%02d"%[index+10],Vector3.ZERO,0.68,COLORS[index],-90)
+				_box(self,Vector3(2.85*side,6.42,24.9),Vector3(0.06,4.4,0.06),_ink)
+		_wide_sign(frame,9+index,_accents[index],0.78)
+		_text(_frame(Vector3(x,0.012,15),180),"%02d"%[index+10],Vector3.ZERO,0.68,_accents[index],-90)
 		for side in [-1,1]:
-			_box(self,Vector3(x+3.65*side,0.009,24),Vector3(0.06,0.012,17),COLORS[index])
+			_box(self,Vector3(x+3.65*side,0.009,24),Vector3(0.06,0.012,17),_accents[index])
 	# Leave the water court open above the launch and landing area.
-	_beam(Vector3(-5,8.7,24),Vector3(18.2,0.2,18.0),Color("d6e3ec"))
+	_beam(Vector3(-5,8.7,24),Vector3(18.2,0.2,18.0),STYLE.plaster)
 	for z in [16.5,22.0,27.5,32.6]:
-		_beam(Vector3(-5,8.02,z),Vector3(18,0.4,0.4),INK)
-		_box(self,Vector3(-5,7.81,z),Vector3(17,0.045,0.18),WHITE,true)
+		_beam(Vector3(-5,8.02,z),Vector3(18,0.4,0.4),_ink)
+		_box(self,Vector3(-5,7.81,z),Vector3(17,0.045,0.18),_ivory,true)
 	for side in [-1, 1]:
-		var line := _box(self, Vector3(-9.75, 0.416, -22 + 1.4 * side), Vector3(4.56, 0.012, 0.075), COLORS[2], true)
+		var line := _box(self, Vector3(-9.75, 0.416, -22 + 1.4 * side), Vector3(4.56, 0.012, 0.075), _accents[2], true)
 		line.rotation.z = -atan2(0.8, 4.5)
 	for i in 9:
 		_bay(i)
-	_box(self, Vector3(-0.5, 2.44, -43.97), Vector3(4.98, 0.1, 0.09), COLORS[4], true)
-	_text(self, "2.5 M", Vector3(0.64, 1.84, -43.975), 0.31, INK)
+	_box(self, Vector3(-0.5, 2.44, -43.97), Vector3(4.98, 0.1, 0.09), _accents[4], true)
+	_text(self, "2.5 M", Vector3(0.64, 1.84, -43.975), 0.31, _ink)
 	for x in [2.92, 5.08]:
-		_box(self, Vector3(x, 0.006, -44.25), Vector3(0.11, 0.008, 5.45), COLORS[4])
-	_text(self, "2.0 M   /   BRIDGE", Vector3(4, -1.18, -44), 0.23, WHITE, -90)
+		_box(self, Vector3(x, 0.006, -44.25), Vector3(0.11, 0.008, 5.45), _accents[4])
+	_text(self, "2.0 M   /   BRIDGE", Vector3(4, -1.18, -44), 0.23, _ivory, -90)
 
 func _header() -> void:
 	var sign := _frame(Vector3(0, 3.72, 2.6), 0)
-	_box(sign, Vector3.ZERO, Vector3(8.6, 1.46, 0.22), INK)
+	_box(sign, Vector3.ZERO, Vector3(8.6, 1.46, 0.22), _ink)
 	for x in [-2.7, 2.7]:
-		_box(sign, Vector3(x, 1.49, 0), Vector3(0.045, 1.55, 0.045), INK)
-	_box(sign, Vector3(-4.16, 0, 0.12), Vector3(0.24, 1.46, 0.04), COLORS[0], true)
-	_text(sign, "交 互 演 示 厅", Vector3(-1.89, 0, 0.128), 0.55, WHITE)
-	_text(sign, "INTERACTION   GALLERY", Vector3(1.83, 0.18, 0.128), 0.25, COLORS[0])
-	_text(sign, "12   STATIONS     /     22   OBJECTS", Vector3(1.83, -0.24, 0.128), 0.157, WHITE)
-	_text(self, "01   –   09", Vector3(1.3, 0.012, 7.1), 0.32, INK, -90)
+		_box(sign, Vector3(x, 1.49, 0), Vector3(0.045, 1.55, 0.045), _ink)
+	_box(sign, Vector3(-4.16, 0, 0.12), Vector3(0.24, 1.46, 0.04), _accents[0], true)
+	_text(sign, "交 互 演 示 厅", Vector3(-1.89, 0, 0.128), 0.58, _ivory, 0, &"shop")
+	_text(sign, "INTERACTION   GALLERY", Vector3(1.83, 0.18, 0.128), 0.25, _accents[0])
+	_text(sign, "12   STATIONS     /     22   OBJECTS", Vector3(1.83, -0.24, 0.128), 0.157, _ivory)
+	_text(self, "01   –   09", Vector3(1.3, 0.012, 7.1), 0.32, _ink, -90)
 	for i in 5:
 		for sign_x in [-1, 1]:
-			var stripe := _box(self, Vector3(0.32 * sign_x, 0.006, 4.5 - i * 11), Vector3(0.73, 0.008, 0.1), COLORS[i])
+			var stripe := _box(self, Vector3(0.32 * sign_x, 0.006, 4.5 - i * 11), Vector3(0.73, 0.008, 0.1), _accents[i])
 			stripe.rotation_degrees.y = -sign_x * 27.0
 
 func _bay(i: int) -> void:
 	var row := i >> 1
 	var side := -1 if i % 2 == 0 else 1
-	var accent: Color = COLORS[row]
+	var accent: Color = _accents[row]
 	var z := -11.0 * row
 	var bay := _frame(Vector3(13.77 * side, 0, z), -90.0 * side) if i < 8 else _frame(Vector3(0, 0, -46.77), 0)
 	if i in [6, 7]:
 		# Keep tall moving exhibits clear of the instructions.
 		var plaque := _frame(Vector3(13.77 * side, 0, z + side * -2.65), -90.0 * side)
-		_box(plaque, Vector3(0, 2.78, 0), Vector3(4.2, 3.14, 0.18), INK)
+		_box(plaque, Vector3(0, 2.78, 0), Vector3(4.2, 3.14, 0.18), _ink)
 		_box(plaque, Vector3(0, 4.3, 0.1), Vector3(4.2, 0.11, 0.04), accent, true)
 		_text(plaque, "%02d" % (i + 1), Vector3(-1.25, 3.45, 0.11), 0.78, accent)
-		_text(plaque, BAYS[i][0], Vector3(0.65, 3.57, 0.11), 0.37, WHITE)
+		_text(plaque, BAYS[i][0], Vector3(0.65, 3.57, 0.11), 0.37, _ivory)
 		_text(plaque, BAYS[i][1], Vector3(0.65, 3.1, 0.11), 0.165, accent)
 		var lines := "抱球坐上秋千\n借力摆动后按空格跳离" if i == 6 else "向吊篮投球，观察配重\n再拉动立柱上的拉杆"
-		_text(plaque, lines, Vector3(0, 2.11, 0.11), 0.29, WHITE)
+		_text(plaque, lines, Vector3(0, 2.11, 0.11), 0.29, _ivory, 0, &"notice")
 	else:
 		_wide_sign(bay, i, accent)
 	if i == 8:
@@ -104,12 +104,12 @@ func _bay(i: int) -> void:
 func _wide_sign(bay: Node3D, i: int, accent: Color, ratio := 1.0) -> void:
 	bay.scale.x = ratio
 	var y := 3.3 if i < 8 else 4.15
-	_box(bay, Vector3(0, y, 0), Vector3(9.6, 1.98, 0.18), INK)
+	_box(bay, Vector3(0, y, 0), Vector3(9.6, 1.98, 0.18), _ink)
 	_box(bay, Vector3(-3.72, y, 0.105), Vector3(1.94, 1.8, 0.04), accent)
-	_text(bay, "%02d" % (i + 1), Vector3(-3.72, y, 0.145), 0.95, WHITE)
-	_text(bay, BAYS[i][0], Vector3(-1.02, y + 0.38, 0.11), 0.47, WHITE)
+	_text(bay, "%02d" % (i + 1), Vector3(-3.72, y, 0.145), 0.95, _ivory)
+	_text(bay, BAYS[i][0], Vector3(-1.02, y + 0.38, 0.11), 0.47, _ivory)
 	_text(bay, BAYS[i][1], Vector3(2.57, y + 0.38, 0.11), 0.2, accent)
-	_text(bay, BAYS[i][2], Vector3(0.96, y - 0.4, 0.11), 0.25, WHITE)
+	_text(bay, BAYS[i][2], Vector3(0.96, y - 0.4, 0.11), 0.235, _ivory, 0, &"notice")
 
 func _floor_marks(bay: Node3D, i: int, accent: Color, side: int, z: float) -> void:
 	for x in [-5, 5]:
@@ -121,7 +121,7 @@ func _floor_marks(bay: Node3D, i: int, accent: Color, side: int, z: float) -> vo
 	ticks.transform_format = MultiMesh.TRANSFORM_3D
 	ticks.instance_count = 21
 	ticks.mesh = BoxMesh.new()
-	ticks.mesh.material = _paints[Vector2i(INK.to_rgba32(), 0)]
+	ticks.mesh.material = _paints[Vector2i(_ink.to_rgba32(), 0)]
 	for tick in ticks.instance_count:
 		var length := 0.36 if tick % 4 == 0 else 0.14
 		var at := Vector3(tick * 0.45 - 4.5, 0.007, 9.96 - length * 0.5)
@@ -131,13 +131,13 @@ func _floor_marks(bay: Node3D, i: int, accent: Color, side: int, z: float) -> vo
 	bay.add_child(marks)
 	# The angled blades face incoming visitors. Leave the entire aisle open to carts.
 	var blade := _frame(Vector3(5.16 * side, 2.5, z + 4.99), -32 * side)
-	_box(blade, Vector3.ZERO, Vector3(3.1, 1.17, 0.2), INK)
+	_box(blade, Vector3.ZERO, Vector3(3.1, 1.17, 0.2), _ink)
 	_box(blade, Vector3(-0.97, 0, 0.105), Vector3(1.08, 1.17, 0.035), accent)
-	_text(blade, "%02d" % (i + 1), Vector3(-0.97, 0, 0.14), 0.58, WHITE)
-	_text(blade, BAYS[i][0], Vector3(0.54, 0.13, 0.13), 0.29, WHITE)
+	_text(blade, "%02d" % (i + 1), Vector3(-0.97, 0, 0.14), 0.58, _ivory)
+	_text(blade, BAYS[i][0], Vector3(0.54, 0.13, 0.13), 0.29, _ivory)
 	_text(blade, BAYS[i][1], Vector3(0.54, -0.24, 0.13), 0.106, accent)
-	_box(blade, Vector3(1.4 * side, 1.75, 0), Vector3(0.075, 2.56, 0.075), INK)
-	_text(self, "%02d" % (i + 1), Vector3(3.25 * side, 0.012, z), 0.62, INK, -90)
+	_box(blade, Vector3(1.4 * side, 1.75, 0), Vector3(0.075, 2.56, 0.075), _ink)
+	_text(self, "%02d" % (i + 1), Vector3(3.25 * side, 0.012, z), 0.62, _ink, -90)
 
 func _frame(at: Vector3, yaw: float) -> Node3D:
 	var node := Node3D.new()
@@ -176,16 +176,18 @@ func _box(frame: Node3D, at: Vector3, size: Vector3, color: Color, lit := false)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
-func _text(frame: Node3D, copy: String, at: Vector3, height: float, color: Color, pitch := 0.0) -> void:
+func _text(frame: Node3D, copy: String, at: Vector3, height: float, color: Color, pitch := 0.0, role: StringName = &"sign") -> void:
 	var label := Label3D.new()
 	frame.add_child(label)
 	label.position = at
 	label.rotation_degrees.x = pitch
-	label.font = sign_font
-	label.text = copy
+	if role == &"sign" and STYLE.covers(STYLE.roman, copy):
+		role = &"roman"
+	STYLE.letter(label, copy, role)
+	label.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	label.font_size = 96
 	label.pixel_size = height / 96.0
-	label.modulate = color
+	label.modulate = color.lightened(0.32) if role == &"roman" and color != _ivory and color != _ink else color
 	label.outline_size = 0
 	label.double_sided = false
 	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

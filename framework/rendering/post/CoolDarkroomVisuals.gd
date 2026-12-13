@@ -9,10 +9,8 @@ extends RefCounted
 const EDGE_SHADER: Shader = preload("res://framework/rendering/post/CoolDarkroomEdge.gdshader")
 const EDGE_NODE_NAME: String = "CoolDarkroomEdgePass"
 
-const DEFAULT_BACKGROUND_COLOR := Color(0.065, 0.098, 0.165, 1.0)
-const DEFAULT_AMBIENT_COLOR := Color(0.42, 0.56, 0.78, 1.0)
+const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
 const DEFAULT_AMBIENT_ENERGY := 0.66
-const DEFAULT_FOG_COLOR := Color(0.13, 0.21, 0.34, 1.0)
 const DEFAULT_FOG_ENERGY := 0.45
 const DEFAULT_FOG_DENSITY := 0.022
 
@@ -24,20 +22,20 @@ static func is_forward_plus() -> bool:
 static func apply_cool_darkroom_environment(env: Environment, overrides: Dictionary = {}) -> Environment:
 	var target: Environment = env if env != null else Environment.new()
 	target.background_mode = Environment.BG_COLOR
-	target.background_color = overrides.get("background_color", DEFAULT_BACKGROUND_COLOR)
+	target.background_color = overrides.get("background_color", STYLE.night_sky)
 	target.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	target.ambient_light_sky_contribution = 0.0
-	target.ambient_light_color = overrides.get("ambient_light_color", DEFAULT_AMBIENT_COLOR)
+	target.ambient_light_color = overrides.get("ambient_light_color", STYLE.night_fill)
 	target.ambient_light_energy = float(overrides.get("ambient_light_energy", DEFAULT_AMBIENT_ENERGY))
 
 	target.fog_enabled = bool(overrides.get("fog_enabled", true))
 	target.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	target.fog_light_color = overrides.get("fog_light_color", DEFAULT_FOG_COLOR)
+	target.fog_light_color = overrides.get("fog_light_color", STYLE.night_fog)
 	target.fog_light_energy = float(overrides.get("fog_light_energy", DEFAULT_FOG_ENERGY))
 	target.fog_density = float(overrides.get("fog_density", DEFAULT_FOG_DENSITY))
 	target.fog_sky_affect = 0.0
 
-	target.tonemap_mode = Environment.TONE_MAPPER_AGX
+	target.tonemap_mode = STYLE.daylight.tonemap_mode
 	target.tonemap_exposure = float(overrides.get("tonemap_exposure", 1.0))
 
 	target.adjustment_enabled = true
@@ -79,6 +77,7 @@ static func attach_edge_pass(camera: Camera3D, shader_overrides: Dictionary = {}
 	var quad := QuadMesh.new()
 	quad.size = Vector2(2.0, 2.0)
 	pass_mesh.mesh = quad
+	pass_mesh.layers = 1 << 19 # the planar mirror pass excludes this layer
 	pass_mesh.position = Vector3(0.0, 0.0, -0.5)
 	pass_mesh.extra_cull_margin = 200.0
 	pass_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -88,6 +87,7 @@ static func attach_edge_pass(camera: Camera3D, shader_overrides: Dictionary = {}
 	var mat := ShaderMaterial.new()
 	mat.shader = EDGE_SHADER
 	mat.render_priority = 100
+	_apply_shader_overrides(mat, STYLE.ink_settings())
 	_apply_shader_overrides(mat, shader_overrides)
 	pass_mesh.material_override = mat
 

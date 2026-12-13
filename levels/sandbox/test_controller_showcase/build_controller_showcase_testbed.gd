@@ -27,7 +27,7 @@ func _initialize() -> void:
 
 func _add_sign(parent: Node, node_name: String, text: String, pos: Vector3, yaw_deg: float = 0.0) -> void:
 	var lbl := Label3D.new()
-	lbl.text = text
+	WhiteboxRender.STYLE.letter(lbl, text, &"roman")
 	lbl.font_size = 34
 	lbl.pixel_size = 0.0045
 	lbl.modulate = Color(0.18, 0.22, 0.28, 1.0)
@@ -50,18 +50,11 @@ func build() -> void:
 	var level := LevelScript.new()
 	kit.put(scene, level, "Level")
 	var env := WorldEnvironment.new()
-	var we := Environment.new()
-	we.background_mode = Environment.BG_COLOR
-	we.background_color = Color(0.76, 0.80, 0.85)
-	we.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	we.ambient_light_color = Color(0.84, 0.88, 0.93)
-	we.ambient_light_energy = 0.62
-	we.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.environment = we
+	env.environment = WhiteboxRender.STYLE.daylight
 	kit.put(level, env, "WorldEnvironment")
 
 	var sun := DirectionalLight3D.new()
-	sun.light_color = Color(1.0, 0.98, 0.94)
+	sun.light_color = WhiteboxRender.STYLE.sun
 	sun.light_energy = 1.05
 	sun.shadow_enabled = true
 	sun.rotation_degrees = Vector3(-48.0, 32.0, 0.0)

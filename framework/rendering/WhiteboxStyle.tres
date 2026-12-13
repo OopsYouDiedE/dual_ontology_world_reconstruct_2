@@ -1,6 +1,20 @@
-[gd_resource type="Resource" load_steps=2 format=3]
+[gd_resource type="Resource" format=3]
 
 [ext_resource type="Script" path="res://framework/rendering/WhiteboxStyle.gd" id="1"]
 
+[ext_resource type="Environment" path="res://framework/rendering/Daylight.tres" id="day"]
+[ext_resource type="FontFile" path="res://assets/typography/ShopBrush.ttf" id="brush"]
+[ext_resource type="FontFile" path="res://assets/typography/StreetKai.ttf" id="kai"]
+[ext_resource type="FontFile" path="res://assets/typography/NoticeFang.ttf" id="fang"]
+[ext_resource type="FontFile" path="res://assets/typography/StationRoman.ttf" id="roman"]
+[ext_resource type="FontVariation" path="res://assets/typography/Interface.tres" id="ui"]
+
 [resource]
+resource_name = "帝国街景"
 script = ExtResource("1")
+daylight = ExtResource("day")
+shop = ExtResource("brush")
+sign = ExtResource("kai")
+notice = ExtResource("fang")
+roman = ExtResource("roman")
+interface_face = ExtResource("ui")

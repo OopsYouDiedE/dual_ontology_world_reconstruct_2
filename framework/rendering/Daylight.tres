@@ -1,0 +1,33 @@
+[gd_resource type="Environment" format=3]
+
+[ext_resource type="Shader" path="res://framework/rendering/surfaces/StreetSky.gdshader" id="sky"]
+[sub_resource type="ShaderMaterial" id="Paint"]
+shader = ExtResource("sky")
+
+[sub_resource type="Sky" id="Street"]
+sky_material = SubResource("Paint")
+
+[resource]
+background_mode = 2
+sky = SubResource("Street")
+background_color = Color(0.67, 0.79, 0.86, 1)
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.45
+ambient_light_color = Color(0.77, 0.855, 0.945, 1)
+ambient_light_energy = 0.73
+tonemap_mode = 4
+tonemap_exposure = 1.02
+tonemap_white = 4.0
+ssao_enabled = true
+ssao_radius = 0.65
+ssao_intensity = 1.1
+ssao_detail = 0.45
+glow_enabled = true
+glow_intensity = 0.2
+glow_strength = 0.72
+glow_bloom = 0.02
+glow_hdr_threshold = 1.25
+glow_blend_mode = 2
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 0.96

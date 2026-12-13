@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/sandbox/test_street_print/PrintStreet.gd" id="1"]
+[ext_resource type="Environment" path="res://framework/rendering/Daylight.tres" id="2"]
+
+[node name="PrintStreet" type="Node3D"]
+script = ExtResource("1")
+metadata/whitebox_mode = false
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-43, 29, 0)
+shadow_enabled = true
+light_energy = 1.6
+light_angular_distance = 1.8
+
+[node name="Eye" type="Camera3D" parent="."]
+current = true
+fov = 47.0
+near = 0.04
+far = 160.0

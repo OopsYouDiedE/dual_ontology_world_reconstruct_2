@@ -1,19 +1,13 @@
 extends RefCounted
 class_name WhiteboxRenderSystem
-## Unified Blender Eevee-aligned whitebox / clay rendering system for all test levels
-## (`levels/sandbox*`). Designed for Godot `gl_compatibility` (GLES3):
-## - AgX tonemapping + neutral ProceduralSkyMaterial studio environment
-## - Studio key + cool fill DirectionalLight3D pair when the level lacks directional light
-## - Semantic clay ShaderMaterial palette with standard 1m world-space ruler grid
-## - Automatically preserves transparent, mirror/portal, debug gizmo, and emissive rule-feedback meshes
-
+## Test geometry uses the project's daylight, palette and ink, plus measuring grids.
+const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
 const CLAY_SHADER := preload("res://framework/rendering/surfaces/WhiteboxClay.gdshader")
 
 ## Semantic whitebox clay roles tuned for high architectural & gameplay readability
 ## with 1m ruler grid markings (0.5m sub-grid on floors/walls).
 const PALETTE := {
 	"floor": {
-		"albedo": Color(0.76, 0.77, 0.79, 1.0),
 		"roughness": 0.90,
 		"specular": 0.18,
 		"grid_strength": 0.28,
@@ -23,7 +17,6 @@ const PALETTE := {
 		"fresnel_strength": 0.04,
 	},
 	"wall": {
-		"albedo": Color(0.87, 0.86, 0.83, 1.0),
 		"roughness": 0.88,
 		"specular": 0.20,
 		"grid_strength": 0.22,
@@ -33,7 +26,6 @@ const PALETTE := {
 		"fresnel_strength": 0.06,
 	},
 	"ceiling": {
-		"albedo": Color(0.91, 0.90, 0.88, 1.0),
 		"roughness": 0.92,
 		"specular": 0.15,
 		"grid_strength": 0.14,
@@ -43,7 +35,6 @@ const PALETTE := {
 		"fresnel_strength": 0.03,
 	},
 	"door": {
-		"albedo": Color(0.68, 0.64, 0.58, 1.0),
 		"roughness": 0.84,
 		"specular": 0.24,
 		"grid_strength": 0.12,
@@ -53,7 +44,6 @@ const PALETTE := {
 		"fresnel_strength": 0.07,
 	},
 	"interactable": {
-		"albedo": Color(0.84, 0.74, 0.56, 1.0),
 		"roughness": 0.76,
 		"specular": 0.30,
 		"grid_strength": 0.08,
@@ -63,7 +53,6 @@ const PALETTE := {
 		"fresnel_strength": 0.10,
 	},
 	"prop": {
-		"albedo": Color(0.79, 0.78, 0.76, 1.0),
 		"roughness": 0.86,
 		"specular": 0.22,
 		"grid_strength": 0.10,
@@ -73,7 +62,6 @@ const PALETTE := {
 		"fresnel_strength": 0.06,
 	},
 	"character": {
-		"albedo": Color(0.86, 0.88, 0.91, 1.0),
 		"roughness": 0.62,
 		"specular": 0.34,
 		"grid_strength": 0.0,
@@ -83,7 +71,6 @@ const PALETTE := {
 		"fresnel_strength": 0.11,
 	},
 	"character_joint": {
-		"albedo": Color(0.24, 0.28, 0.34, 1.0),
 		"roughness": 0.46,
 		"specular": 0.42,
 		"grid_strength": 0.0,
@@ -171,7 +158,10 @@ static func get_material(role: String) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.resource_name = "WhiteboxClay_%s" % key
 	mat.shader = CLAY_SHADER
-	mat.set_shader_parameter("albedo_color", cfg["albedo"])
+	mat.set_shader_parameter("albedo_color", STYLE.surface_color(key))
+	mat.set_shader_parameter("sky_tint", STYLE.fill)
+	mat.set_shader_parameter("ground_tint", STYLE.stone)
+	mat.set_shader_parameter("grid_color", STYLE.iron)
 	mat.set_shader_parameter("clay_roughness", float(cfg["roughness"]))
 	mat.set_shader_parameter("clay_specular", float(cfg["specular"]))
 	mat.set_shader_parameter("grid_strength", float(cfg["grid_strength"]))
@@ -183,40 +173,11 @@ static func get_material(role: String) -> ShaderMaterial:
 	return mat
 
 
-## Neutral Blender Eevee-aligned AgX studio Environment for `gl_compatibility`.
+## Own the environment per scene. The sky is immutable and shared.
 static func create_environment() -> Environment:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.72, 0.78, 0.86)
-	sky_mat.sky_horizon_color = Color(0.86, 0.87, 0.88)
-	sky_mat.ground_horizon_color = Color(0.76, 0.75, 0.73)
-	sky_mat.ground_bottom_color = Color(0.56, 0.55, 0.53)
-	sky_mat.sun_angle_max = 18.0
-	sky_mat.sun_curve = 0.25
-
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.65
-	env.ambient_light_color = Color(0.86, 0.88, 0.91)
-	env.ambient_light_energy = 0.62
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
-	env.tonemap_white = 4.0
-	env.ssao_enabled = false
-	env.sdfgi_enabled = false
-	env.ssr_enabled = false
-	env.ssil_enabled = false
-	env.glow_enabled = true
-	env.glow_intensity = 0.20
-	env.glow_strength = 0.72
-	env.glow_bloom = 0.02
-	env.glow_hdr_threshold = 1.25
-	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.fog_enabled = false
+	var env := STYLE.daylight.duplicate() as Environment
+	if RenderingServer.get_current_rendering_method() != &"forward_plus":
+		env.ssao_enabled = false
 	return env
 
 
@@ -236,7 +197,7 @@ static func ensure_studio_lights(holder: Node) -> Dictionary:
 		var key_light := DirectionalLight3D.new()
 		key_light.name = "WhiteboxKeyLight"
 		key_light.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
-		key_light.light_color = Color(1.0, 0.98, 0.95)
+		key_light.light_color = STYLE.sun
 		key_light.light_energy = 0.92
 		key_light.shadow_enabled = true
 		key_light.shadow_bias = 0.03
@@ -249,7 +210,7 @@ static func ensure_studio_lights(holder: Node) -> Dictionary:
 		fill = DirectionalLight3D.new()
 		fill.name = "WhiteboxFillLight"
 		fill.rotation_degrees = Vector3(-34.0, -142.0, 0.0)
-		fill.light_color = Color(0.82, 0.88, 0.96)
+		fill.light_color = STYLE.fill
 		fill.light_energy = 0.34
 		fill.shadow_enabled = false
 		holder.add_child(fill)

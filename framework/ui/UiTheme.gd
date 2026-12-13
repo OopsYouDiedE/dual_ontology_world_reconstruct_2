@@ -31,11 +31,7 @@ void fragment(){
 """
 
 static func make_font() -> Font:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "DejaVu Sans"])
-	if Engine.has_meta("review_font"):
-		font.fallbacks = [Engine.get_meta("review_font")]
-	return font
+	return preload("res://framework/rendering/WhiteboxStyle.tres").interface_face
 
 static func panel_box(color: Color = PANEL_BG, radius: int = 3, margin := Vector2(14, 9), border_left: int = 0, border_right: int = 0, border_color: Color = ACCENT) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

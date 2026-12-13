@@ -8,13 +8,7 @@
 [ext_resource type="Script" path="res://framework/interaction/AcademyInteractable.gd" id="6_bmkpu"]
 [ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="7_t2n87"]
 
-[sub_resource type="Environment" id="Environment_8icvt"]
-background_mode = 1
-background_color = Color(0.76, 0.8, 0.85, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.84, 0.88, 0.93, 1)
-ambient_light_energy = 0.62
-tonemap_mode = 4
+[ext_resource type="Environment" path="res://framework/rendering/Daylight.tres" id="daylight"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_uvair"]
 resource_name = "WhiteboxClay_floor"
@@ -258,7 +252,7 @@ lot_size = 20
 script = ExtResource("2_qwc7h")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="Level" unique_id=579837805]
-environment = SubResource("Environment_8icvt")
+environment = ExtResource("daylight")
 
 [node name="KeySun" type="DirectionalLight3D" parent="Level" unique_id=751585742]
 transform = Transform3D(1, 0, 0, 0, 0.66913056, 0.74314487, 0, -0.74314487, 0.66913056, 0, 6, 0)

@@ -141,7 +141,7 @@ class RuntimeBoardCanvas extends Control:
 		var b: RoomPuzzleBoard = controller_ref.board
 		var cp := _cell_px()
 		var o := _grid_origin()
-		var font := ThemeDB.fallback_font
+		var font: Font = preload("res://framework/rendering/WhiteboxStyle.tres").interface_face
 
 		for gx in b.grid_width:
 			for gz in b.grid_height:

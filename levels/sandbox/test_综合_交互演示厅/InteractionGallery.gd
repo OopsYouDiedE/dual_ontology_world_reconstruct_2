@@ -32,13 +32,17 @@ func _on_level_ready() -> void:
 	var relay := preload("LightRelay.gd").new()
 	relay.name = "LightRelay"
 	add_child(relay)
-	for tool in [$Umbrella, $GrappleRope]:
+	for tool in [$Umbrella, $GrappleRope, $PassageCamera]:
 		# The narrow display support folds away at pickup. Only the flush
 		# floor tile remains in the path between the equipment and the bed.
-		var stand: Node3D = tool._add_cyl(self, "DisplayPost",0.058,0.114,0.52,tool.position-Vector3.UP*0.26,STYLE.hardware())
+		var stand: Node3D = tool._add_cyl(self, str(tool.name) + "Stand",0.058,0.114,0.52,tool.position-Vector3.UP*0.26,STYLE.hardware())
 		tool._add_cyl(stand,"Rest",0.225,0.18,0.035,Vector3.UP*0.245,STYLE.hardware())
 		var origin: Vector3 = tool.position
-		_inventory.inventory_changed.connect(func(): stand.visible = not tool._stored and tool.position.is_equal_approx(origin))
+		# The inventory emits inside add_item_to_container, before the tool
+		# finishes the pickup. Read its final position and storage state.
+		_inventory.inventory_changed.connect(func():
+			stand.visible = not tool._stored and tool.position.is_equal_approx(origin)
+		, CONNECT_DEFERRED)
 	_surface.recover_small_prop = _recover_small_prop
 	_drawer_ui = _interface.bind_drawer($DresserDrawer)
 	_register($DresserDrawer, "toggle_drawer", "dresser_drawer", Vector3(0, 0.62, 0.25))

@@ -87,11 +87,25 @@ func _physics_process(dt: float) -> void:
 		return
 	var speed := 6.0 if Input.is_key_pressed(KEY_SHIFT) else 2.7
 	var motion := wish.limit_length() * (speed * dt)
+	var remainder := motion * (1.0 - _sweep(motion))
+	# A blocked forward axis must not also swallow strafe and lift input.
+	# Sweep each remaining component from the last safe position, including
+	# at a corner where two directions are blocked at the same time.
+	if not remainder.is_zero_approx():
+		for axis in [Vector3.UP,Vector3.RIGHT,Vector3.BACK]:
+			var part: Vector3 = axis * remainder.dot(axis)
+			if not part.is_zero_approx():
+				_sweep(part)
+
+
+func _sweep(motion: Vector3) -> float:
 	var space := get_world_3d().direct_space_state
 	_probe.transform = Transform3D(Basis.IDENTITY, global_position)
 	_probe.motion = motion
 	var hit := space.cast_motion(_probe)
-	global_position += motion * (maxf(0.0, hit[0]-0.01) if hit[0] < 1.0 else 1.0)
+	var fraction := maxf(0.0, hit[0]-0.01) if hit[0] < 1.0 else 1.0
+	global_position += motion * fraction
+	return fraction
 
 
 func _input(event: InputEvent) -> void:

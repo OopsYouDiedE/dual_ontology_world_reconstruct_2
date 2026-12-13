@@ -158,9 +158,17 @@ func _boundaries() -> void:
 	await wait_frames(4)
 	Input.action_press("move_up")
 	await wait_frames(114)
+	var edge: Vector3 = cam._finder.global_position
+	Input.action_press("move_left")
+	Input.action_press("jump")
+	await wait_frames(21)
+	Input.action_release("move_left")
+	Input.action_release("jump")
 	Input.action_release("move_up")
+	var shifted: Vector3 = cam._finder.global_position - edge
+	check(absf(shifted.x) < 0.03 and absf(shifted.z) > 0.35 and shifted.y > 0.35, "blocked direction must not pin the lens to the wall")
 	_hold(KEY_CTRL, true)
-	await wait_frames(48)
+	await wait_frames(64)
 	_hold(KEY_CTRL, false)
 	await wait_frames(6)
 	check(cam._finder.global_position.x > 13.5 and cam._finder.global_position.x < 13.9, "cannot pass through outer wall")

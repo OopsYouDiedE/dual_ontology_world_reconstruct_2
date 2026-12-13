@@ -56,9 +56,20 @@ size = Vector3(0.628, 0.530, 0.628)
 material = SubResource("PlinthTrim")
 size = Vector3(0.634, 0.040, 0.634)
 
+[sub_resource type="BoxShape3D" id="LandingSolid"]
+size = Vector3(4, 1.55, 5.4)
+
+[sub_resource type="ConvexPolygonShape3D" id="ApronSolid"]
+points = PackedVector3Array(-2,-1.55,-5.55, 2,-1.55,-5.55, -2,-1.55,-2.7, 2,-1.55,-2.7, -2,-0.03,-2.7, 2,-0.03,-2.7)
+
+[sub_resource type="PrismMesh" id="ApronBody"]
+material = SubResource("PlinthPaint")
+left_to_right = 1.0
+size = Vector3(2.85, 1.52, 4)
+
 [sub_resource type="BoxMesh" id="GlideTargetBody"]
 material = SubResource("PlinthPaint")
-size = Vector3(4.008, 1.540, 5.408)
+size = Vector3(4, 1.55, 5.4)
 
 [sub_resource type="BoxMesh" id="GlideTargetBand"]
 material = SubResource("PlinthTrim")
@@ -627,14 +638,22 @@ thickness = 0.16
 top_aligned = true
 material = SubResource("Slate")
 
-[node name="GlideTarget" type="Node3D" parent="RoomStructure/Floors"]
+[node name="GlideTarget" type="StaticBody3D" parent="RoomStructure/Floors"]
 position = Vector3(-8,1.55,30.2)
-script = ExtResource("floor")
-room_id = "glide_target"
-polygon = PackedVector2Array(-2,-2.7,2,-2.7,2,2.7,-2,2.7)
-floor_thickness = 1.55
-ceiling_enabled = false
-floor_material = SubResource("Concrete")
+collision_mask = 0
+
+[node name="Landing" type="CollisionShape3D" parent="RoomStructure/Floors/GlideTarget"]
+position = Vector3(0,-0.775,0)
+shape = SubResource("LandingSolid")
+
+[node name="Apron" type="CollisionShape3D" parent="RoomStructure/Floors/GlideTarget"]
+shape = SubResource("ApronSolid")
+
+[node name="ApronBody" type="MeshInstance3D" parent="RoomStructure/Floors/GlideTarget"]
+position = Vector3(0,-0.79,-4.125)
+rotation = Vector3(0,-1.5707963,0)
+mesh = SubResource("ApronBody")
+metadata/whitebox_preserve = true
 
 [node name="SpringMattress" parent="." instance=ExtResource("spring_mattress")]
 position = Vector3(-8,0,21)
@@ -715,11 +734,11 @@ ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
 [node name="PassageCameraDisplay" type="Node3D" parent="RoomStructure/Floors"]
-position = Vector3(-0.65,0.54,18.05)
+position = Vector3(-0.65,0.035,18.05)
 script = ExtResource("floor")
 room_id = "PassageCameraDisplay"
 polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
-floor_thickness = 0.54
+floor_thickness = 0.035
 ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
@@ -745,7 +764,8 @@ mesh = SubResource("DisplayBody")
 metadata/whitebox_preserve = true
 
 [node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/PassageCameraDisplay"]
-position = Vector3(0, -0.270, 0)
+position = Vector3(0,-0.016,0)
+scale = Vector3(1, 0.064, 1)
 mesh = SubResource("DisplayBody")
 metadata/whitebox_preserve = true
 
@@ -762,7 +782,8 @@ mesh = SubResource("DisplayBand")
 metadata/whitebox_preserve = true
 
 [node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/PassageCameraDisplay"]
-position = Vector3(0, -0.050, 0)
+position = Vector3(0,-0.016,0)
+scale = Vector3(1, 0.46, 1)
 mesh = SubResource("DisplayBand")
 metadata/whitebox_preserve = true
 

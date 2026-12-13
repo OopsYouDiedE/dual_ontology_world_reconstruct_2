@@ -87,6 +87,6 @@
 | `21_ecology_pollution_and_environmental_governance.md` | 工业生态、流域污染与环境治理体系 | 枕木伐一补四与杂酚油防腐、淮河水患博弈、江汉冶炼烟害与大冶土地补偿、苯胺潜伏期津贴、喀斯特重金属胶体与稻田还原环境 |
 | `22_food_safety_counterfeits_and_railway_underworld.md` | 食品安全、假药伪钞与铁路灰区黑产 | 百丈路界×省界防区灰区、生石膏掺白玉粉、米浆掺奶与化验室贿赂博弈、假药三层暴利与假 606 针剂、坡道红灯响墩劫车案 |
 | `23_scientific_visionaries_and_xinxue_counterculture.md` | 科学先知群像与“心学/致知派”反文化 | 沈观澜气候外推、陆枢衡铜木继电残局机、谢澄斋提神散药理、周素心；致知派与察心会、安西青露与洋金花定神酊配伍边界 |
-| `24_arts_literature_and_architectural_heritage.md` | 帝国文学艺术、书画润格与八大建筑遗产 | 严衡之/祝南山等五大建筑师、书画润格体系、虚都议事堂/沪江摩擦桩筏板/永明城花岗岩深基/庭州夯土钢混角柱/库伦冻土塔等八大地标 |
+| `24_arts_literature_and_architectural_heritage.md` | 帝国文学艺术、书画润格与八大建筑遗产 | 严衡之/祝南山等五大建筑师、书画润格体系、虚都议事堂/沪江摩擦桩筏板/永明城花岗岩深基/庭州夯土钢混角柱/乌尔嘎冻土塔等八大地标 |
 | `25_systemic_risk_whistleblowers_and_infinite_city.md` | 系统性风险、吹哨人档案与无限之城转场公理 | 许承谟/韦克勤/林素仪三线吹哨、17 秒结算差、湿电池环路自激与 12 孔地址帧、承宪十一年冬至 72 小时窗口、0.17 秒电报早到与封楼事故掩体 |
 | `26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md` | 帝国名城港埠特产与青藏高原商道报系图谱 | 全国名城通商口岸物产索引、川青藏茶马与高原驿站商道、全帝国 39 份报刊（`NP-01`–`NP-38` + `SP-01`）登记总表 |

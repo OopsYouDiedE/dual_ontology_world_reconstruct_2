@@ -2,6 +2,16 @@
    never enter the filter. The clean print path stays selectable/vector. */
 @media screen {
   html:not([data-clean-ink]) .press-ink-run { filter: var(--press-ink-filter, none); }
+  /* Union with an opaque padding box protects type and artwork inside the frame. */
+  html:not([data-clean-ink]) .press-ink-rule {
+    mask-image: linear-gradient(black,black), var(--press-rule-map);
+    mask-origin: padding-box, border-box;
+    mask-clip: padding-box, border-box;
+    mask-position: 0 0, var(--press-rule-offset);
+    mask-size: 100% 100%, 384px 384px;
+    mask-repeat: no-repeat, repeat;
+    mask-composite: add;
+  }
 }
 @media print {
   .press-ink-defs { display: none !important; }

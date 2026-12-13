@@ -48,12 +48,65 @@
     // Keep most of the ink, with a steep tail for occasional open paper.
     const loss = node("feComponentTransfer", {in:"field", result:"loss"}, f);
     node("feFuncA", {type:"table", tableValues:curve.map(x => Math.min(1,x*weight)).join(" ")}, loss);
+    // Local under-pressure can take a few adjacent millimetres out of a
+    // solid. Retain a ragged grain inside the weak spot and spare small type.
+    node("feComposite", {in:"pressure", in2:"fiber", operator:"arithmetic",
+      k2:.83, k3:.17, result:"dry"}, f);
+    const patches = node("feComponentTransfer", {in:"dry", result:"patches"}, f);
+    const patchCurve = [0,0,0,0,0,0,0,0,0,0,.014,.28,.92,1,1,1,1];
+    node("feFuncA", {type:"table", tableValues:patchCurve.map(x => Math.min(1,x*weight*weight)).join(" ")}, patches);
+    node("feComposite", {in:"patches", in2:"loss", operator:"over", result:"voids"}, f);
     node("feDisplacementMap", {in:"SourceGraphic", in2:"fiber",
       xChannelSelector:"R", yChannelSelector:"G", scale:1.95*weight, result:"edge"}, f);
     // Preserve a fraction of the original stroke where fine serifs would break.
     node("feComposite", {in:"edge", in2:"SourceGraphic", operator:"arithmetic",
       k2:.70, k3:.30, result:"impression"}, f);
-    node("feComposite", {in:"impression", in2:"loss", operator:"out"}, f);
+    node("feComposite", {in:"impression", in2:"voids", operator:"out"}, f);
+  };
+  // A periodic opacity map shared by all rules of one stock. Three scales
+  // create dry islands, broken edges and pinholes. No bitmap of the page.
+  const maps = new Map();
+  const ruleMap = gain => {
+    if (maps.has(gain)) return maps.get(gain);
+    const canvas = document.createElement("canvas");
+    const side = canvas.width = canvas.height = 768;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return "linear-gradient(black,black)";
+    const pixels = ctx.createImageData(side, side);
+    let state = 17523;
+    const random = () => ((state = Math.imul(state,1664525)+1013904223 >>> 0) / 4294967296);
+    const field = (dx,dy) => {
+      const w = side/dx, h = side/dy;
+      const values = Float32Array.from({length:w*h}, random);
+      const at = (i,j) => values[(j%h)*w + i%w];
+      return (x,y) => {
+        const i = Math.floor(x/dx), j = Math.floor(y/dy);
+        const u = x/dx-i, v = y/dy-j;
+        return (at(i,j)*(1-u)+at(i+1,j)*u)*(1-v) + (at(i,j+1)*(1-u)+at(i+1,j+1)*u)*v;
+      };
+    };
+    const broad = field(24,16), rough = field(6,4);
+    for (let y=0; y<side; y++) for (let x=0; x<side; x++) {
+      const tooth = random();
+      const dry = .65*broad(x,y) + .21*rough(x,y) + .14*tooth;
+      const loss = Math.max(0,(dry-.685)*7*gain*gain,(tooth-.92)*9*gain);
+      pixels.data[(y*side+x)*4+3] = 255*(1-loss);
+    }
+    ctx.putImageData(pixels,0,0);
+    const url = 'url("' + canvas.toDataURL() + '")';
+    maps.set(gain,url);
+    return url;
+  };
+  const canMask = CSS.supports("mask-composite", "add");
+  const ruled = el => {
+    if (el.closest("[data-ink-exclude],svg,table,.sheet-blueprint") || el.matches("img,canvas,button")) return false;
+    const style = getComputedStyle(el);
+    if (!["block","flex","grid","flow-root","inline-block"].includes(style.display) ||
+        style.maskImage !== "none" || style.boxShadow !== "none" || style.borderImageSource !== "none") return false;
+    if (!["Top","Bottom","Left","Right"].some(side =>
+      ["solid","double","dashed","dotted"].includes(style["border"+side+"Style"]) &&
+      parseFloat(style["border"+side+"Width"]) > 0)) return false;
+    return el.scrollWidth <= el.clientWidth+1 && el.scrollHeight <= el.clientHeight+1;
   };
   for (const [i, page] of [...pages].entries()) {
     if (page.closest(".sheet-blueprint")) continue;
@@ -84,6 +137,16 @@
       if (channels.length === 3 && Math.min(...channels) > 165) continue;
       const size = px >= 56 ? "large" : px >= 28 ? "head" : "sub";
       runs.push({text, size, group:runs.length % 8});
+    }
+    const rules = canMask ? [page, ...page.querySelectorAll("*")].filter(el =>
+      el.closest(pageSelector) === page && ruled(el)) : [];
+    if (rules.length) {
+      page.style.setProperty("--press-rule-map", ruleMap(stockGain[stock] ?? 1));
+      rules.forEach((el, j) => {
+        const offset = hash(seed + "|rule|" + j);
+        el.style.setProperty("--press-rule-offset", (offset % 384) + "px " + ((offset >>> 16) % 384) + "px");
+        el.classList.add("press-ink-rule");
+      });
     }
     for (const {text, size, group} of runs) {
       const id = filterFor(group, size);

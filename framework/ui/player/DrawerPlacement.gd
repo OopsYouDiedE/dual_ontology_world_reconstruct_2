@@ -455,8 +455,8 @@ func _input(event: InputEvent) -> void:
 	if not _gazing_drawer or not is_instance_valid(_drawer) or not _drawer.is_open:
 		return
 
-	# Live rotation via R or RMB while dragging
-	if _press_active and event is InputEventKey and event.pressed and (event.physical_keycode == KEY_ESCAPE or event.keycode == KEY_ESCAPE):
+	# Live rotation via R while dragging
+	if _press_active and event.is_action_pressed(&"ui_cancel"):
 		_cancel_press_and_drag()
 		get_viewport().set_input_as_handled()
 		return
@@ -466,10 +466,6 @@ func _input(event: InputEvent) -> void:
 			var ke := event as InputEventKey
 			var kc: int = ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
 			if ke.pressed and not ke.echo and kc == KEY_R:
-				want_rotate = true
-		elif event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
 				want_rotate = true
 		if want_rotate:
 			if _ItemData.can_rotate_item(_press_item_data):
@@ -542,20 +538,6 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		if _gazing_drawer:
-			if _press_active or _is_inventory_open():
-				return
-			var vp := get_viewport()
-			if vp != null and vp.gui_is_dragging():
-				return
-			var mb := event as InputEventMouseButton
-			if _is_point_over_inventory_panel(mb.position):
-				return
-			_exit_gaze_mode()
-			if vp != null:
-				vp.set_input_as_handled()
-			return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var ke := event as InputEventKey
 		var key_code: int = ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode

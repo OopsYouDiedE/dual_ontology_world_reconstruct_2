@@ -6,6 +6,7 @@ const PAUSE := &"player_pause"
 var inventory := preload("res://framework/inventory/SlotInventory.gd").new()
 var bag := preload("res://framework/inventory/InventoryHud.gd").new()
 var hud := Hud.new()
+var placement := preload("res://framework/ui/player/WorldPlacement.gd").new()
 var _player: ShoulderPlayer3D
 var _host: Node
 var _pause := CanvasLayer.new()
@@ -19,19 +20,29 @@ func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := "E  离�
 	host.add_child(self)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_guard = get_node("/root/WindowFocusMouseGuard")
+	_guard.set_mouse_look(true)
 	_guard.modal_stack_changed.connect(_on_modal)
 	inventory.name = "SlotInventory"
 	add_child(inventory)
 	player.set_slot_inventory(inventory)
+	add_child(placement)
+	placement.bind(player, inventory)
 	add_child(bag)
 	bag.bind_inventory(inventory)
-	hud.setup(host, player, info, mounted)
+	hud.setup(host, player, info, mounted, placement)
 	hud.pause_requested.connect(open_pause)
 	_build_pause()
 
 func attach(layer: CanvasLayer) -> void:
 	layer.add_child(hud)
 	_host.dual_ui.show_mode_pill = true
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_player):
+		return
+	_guard.sync_mouse_look(_player.controls and _player.state == ShoulderPlayer3D.EXPLORE
+		and not hud.panel.visible and not get_viewport().gui_is_dragging()
+		and not get_viewport().gui_get_focus_owner() is LineEdit)
 
 func _on_modal(open: bool) -> void:
 	if open and is_instance_valid(_player):
@@ -40,7 +51,8 @@ func _on_modal(open: bool) -> void:
 func _exit_tree() -> void:
 	if _pause.visible:
 		close_pause()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if is_instance_valid(_guard):
+		_guard.set_mouse_look(false)
 
 func _build_pause() -> void:
 	_pause.name = "PauseMenu"
@@ -63,7 +75,7 @@ func _build_pause() -> void:
 	col.add_theme_constant_override("separation", 12)
 	card.add_child(col)
 	col.add_child(Palette.label("已暂停", 26, Palette.heading))
-	col.add_child(Palette.label("右键拖动视角     F1  锁定     Esc  释放", 14, Palette.mint))
+	col.add_child(Palette.label("鼠标转向     Esc  释放鼠标     F1  切换锁定", 14, Palette.mint))
 	col.add_child(Palette.label("Tab  背包     F2  蓝图     F3  详情     F4  视角", 13, Palette.muted))
 	_resume = Palette.button("继续测试    Esc", true, 16)
 	_resume.pressed.connect(close_pause)
@@ -101,23 +113,25 @@ func restart() -> void:
 	get_tree().call_deferred("reload_current_scene")
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") and hud.panel.visible and not _guard.has_modal():
+		hud.toggle_details()
+		get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 	var vp := get_viewport()
 	if _guard.has_modal() or vp.gui_is_dragging() or vp.gui_get_focus_owner() is LineEdit:
 		return
-	if key == KEY_ESCAPE:
+	if event.is_action_pressed(&"ui_cancel"):
 		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			_guard.set_mouse_look(false)
 			_player.cancel_pending_throw()
 		elif _player.cancel_pending_throw():
 			vp.set_input_as_handled()
 			return
 		elif _player.state != ShoulderPlayer3D.EXPLORE:
 			return
-		elif hud.panel.visible:
-			hud.toggle_details()
 		else:
 			open_pause()
 	elif key == KEY_F3:

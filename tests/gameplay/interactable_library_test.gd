@@ -7,6 +7,13 @@ var failures := 0
 var count := 0
 var overview: Image
 
+# Screenshots run in the background. Only this test subclass accepts simulated movement
+# without OS focus. The real mouse guard stays disabled for the entire run.
+class CapturePlayer extends ShoulderPlayer3D:
+	func _is_window_focused() -> bool:
+		return true
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -15,7 +22,34 @@ func check(ok: bool, message: String) -> void:
 		failures += 1
 		push_error(message)
 
+func _check_pointer_policy() -> void:
+	# Evaluate manual play on a detached guard. Never apply a capture to the desktop.
+	var policy := preload("res://framework/input/WindowFocusMouseGuard.gd")
+	check(not policy.is_automated_launch(PackedStringArray(["res://interactables/props/ball/test_ball.tscn"])), "F6 allows mouse look")
+	for arg in ["-s", "--script", "--headless", "--quit-after", "--capture", "--no-mouse-capture", "--rogue-mcp-dir=tmp"]:
+		check(policy.is_automated_launch(PackedStringArray([arg])), "automation flag " + arg)
+	var probe := policy.new()
+	probe.set_mouse_look(true)
+	check(probe.desired_mouse_mode(true, true) == Input.MOUSE_MODE_CAPTURED, "manual exploration")
+	check(probe.desired_mouse_mode(true, false) == Input.MOUSE_MODE_VISIBLE, "bag opens")
+	check(probe.desired_mouse_mode(false, true) == Input.MOUSE_MODE_VISIBLE, "table focus")
+	check(probe.desired_mouse_mode(true, true) == Input.MOUSE_MODE_CAPTURED, "return to exploration")
+	probe._on_focus_lost()
+	probe._on_focus_gained()
+	check(probe.desired_mouse_mode(true, true) == Input.MOUSE_MODE_VISIBLE, "no recapture after Alt+Tab")
+	probe.set_mouse_look(true)
+	probe.set_mouse_look(false)
+	check(probe.desired_mouse_mode(true, true) == Input.MOUSE_MODE_VISIBLE, "manual release")
+	probe.disable_mouse_capture()
+	probe.set_mouse_look(true)
+	check(probe.desired_mouse_mode(true, true) == Input.MOUSE_MODE_VISIBLE, "automation cannot opt back in")
+	probe.free()
+
 func _run() -> void:
+	# This test also runs on a real desktop. Block capture before creating any player.
+	var guard := root.get_node("WindowFocusMouseGuard")
+	guard.disable_mouse_capture()
+	_check_pointer_policy()
 	var assets: Array = preload("res://addons/archbuilder/prefab_browser/asset_registry.gd").build_index()
 	var registered: Array[String] = []
 	for entry in assets:
@@ -56,6 +90,15 @@ func _run() -> void:
 				continue
 			count += 1
 			print("CHECK ", id)
+			if capture:
+				var actor := level.get_node("Player") as ShoulderPlayer3D
+				var settings := {}
+				for property in actor.get_property_list():
+					if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.usage & PROPERTY_USAGE_STORAGE:
+						settings[property.name] = actor.get(property.name)
+				actor.set_script(CapturePlayer)
+				for key in settings:
+					actor.set(key, settings[key])
 			current_scene = null
 			root.add_child(level)
 			current_scene = level
@@ -72,6 +115,17 @@ func _run() -> void:
 					check(not parts.is_empty(), id + " missing " + kind)
 					if not parts.is_empty():
 						check(not parts[0].find_children("*", "CollisionShape3D", true, false).is_empty(), id + " no collision " + kind)
+			if id in ["handcart", "ball", "swivel_chair", "rolling_barrel", "pulley_basket"]:
+				var ramps := level.find_children("*", "StructureRamp3D", true, true)
+				check(ramps.size() == 1, id + " editable ramp")
+				if ramps.size() == 1:
+					var ramp: Node3D = ramps[0]
+					check(structure[0].is_ancestor_of(ramp) and ramp.end_point.y > ramp.start_point.y and ramp.end_point.z < ramp.start_point.z, id + " uphill towards far wall")
+					for t in [0.05, 0.95]:
+						var top: Vector3 = ramp.to_global(ramp.start_point.lerp(ramp.end_point, t))
+						var ray := PhysicsRayQueryParameters3D.create(top + Vector3.UP * 0.15, top + Vector3.DOWN * 0.12, 1)
+						var hit := ramp.get_world_3d().direct_space_state.intersect_ray(ray)
+						check(not hit.is_empty() and hit.position.distance_to(top) < 0.01 and ramp.is_ancestor_of(hit.collider), id + " ramp surface contact")
 			var found := false
 			for child in level.find_children("*", "Node3D", true, false):
 				if child.scene_file_path == prefabs[0] and child.get_script() != null and child.get_script().resource_path == script:
@@ -108,6 +162,21 @@ func _key(code: Key) -> void:
 	root.push_input(key, true)
 
 
+func _right_click() -> void:
+	_click_at(Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+
+
+func _click_at(pos: Vector2, index := MOUSE_BUTTON_LEFT) -> void:
+	var button := InputEventMouseButton.new()
+	button.position = pos
+	button.global_position = pos
+	button.button_index = index
+	button.pressed = true
+	root.push_input(button, true)
+	button.pressed = false
+	root.push_input(button, true)
+
+
 func _capture_ui(name: String) -> void:
 	if overview == null:
 		return
@@ -117,9 +186,64 @@ func _capture_ui(name: String) -> void:
 	check(root.get_texture().get_image().save_png(OUT.path_join(name + ".png")) == OK, name)
 
 
+func _ladder_flow(level: HARNESS, player: ShoulderPlayer3D) -> void:
+	var ladder: Node3D = level.get_node("FoldingLadderFolded")
+	player.global_position = Vector3(-1.5, 0.02, 0.3)
+	player.yaw = 0
+	level._on_level_action(ladder.get_carry_action_id(), {})
+	_key(KEY_F)
+	check(player.held_two_handed == ladder, "invalid ladder plan leaves hands intact")
+	player.global_position = Vector3(-1.5, 0.02, -1.85)
+	for frame in 3:
+		await physics_frame
+	var plan: Dictionary = level._interface.placement.deployment
+	check(plan.get("ok", false), "wall deployment preview " + str(plan))
+	await _capture_ui("ladder_guide")
+	_key(KEY_F)
+	check(not player.is_carrying_two_handed() and ladder.is_transitioning(), "unfold tween survives reparent")
+	for frame in 26:
+		await physics_frame
+	check(ladder.freeze and not ladder.is_transitioning(), "ladder ready")
+	level.runtime.refresh_interactions()
+	_key(KEY_E)
+	check(player.is_mounted_on_prop(), "deployed ladder mounts")
+	Input.action_press("move_up")
+	for frame in 105:
+		await physics_frame
+	Input.action_release("move_up")
+	check(player.global_position.y >= 2.45 and not player.is_mounted_on_prop(), "walk off ladder onto SmartFloor")
+	for frame in 20:
+		await physics_frame
+	player.global_position = Vector3(-1.5, 0.02, -1.85)
+	_key(KEY_R)
+	check(player.held_two_handed == ladder, "recover ladder into hands")
+	player.global_position = Vector3(2.1, 0.02, 1.6)
+	player.yaw = -PI * 0.5
+	for frame in 4:
+		await physics_frame
+	_key(KEY_F)
+	for frame in 26:
+		await physics_frame
+	var ends: Dictionary = ladder.get_bridge_endpoints()
+	check(ladder.is_passable_bridge() and ends.start.x < 3 and ends.end.x > 5, "bridge bears on both banks")
+	player.global_position = Vector3(4.0, 0.10, 1.6)
+	_key(KEY_R)
+	check(ladder.is_passable_bridge(), "cannot fold under player")
+	player.global_position = Vector3(5.6, 0.02, 1.6)
+	_key(KEY_R)
+	check(player.held_two_handed == ladder, "recover bridge from far bank")
+	level.get_inventory().drop_hand_item()
+	player.yaw = 0
+	player.global_position = Vector3(0, 0.02, -1.9)
+
+
 func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 	var hud := level.get_inventory_hud()
-	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, id + " starts with free pointer")
+	check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, id + " automation starts with free pointer")
+	if id == "grid_table":
+		_key(KEY_F1)
+		level._interface._process(0.0)
+		check(not root.get_node("WindowFocusMouseGuard").can_capture_mouse() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "automation rejects F1")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -143,6 +267,10 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 		check(not paused and not player._has_active_modal(), "Esc resumes")
 		if paused:
 			level._interface.close_pause()
+		_key(KEY_QUOTELEFT)
+		check(paused, "backquote opens pause")
+		_right_click()
+		check(not paused, "right button closes pause")
 		_key(KEY_TAB)
 		check(hud.is_menu_open(), "Tab opens bag")
 		await _capture_ui("inventory")
@@ -197,37 +325,38 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 
 	match id:
 		"grid_table":
+			check(level.get_active_hand_placement().is_empty(), "table starts empty handed")
+			var left := level.get_node("CrateLeft") as RigidBody3D
+			var right := level.get_node("CrateRight") as RigidBody3D
+			level._on_level_action(left.get_interactable().action_id, {})
 			level._on_level_action("enter_grid_table", {})
 			check(player.state == ShoulderPlayer3D.TABLE_FOCUS, "table focus")
-			check(level.rotate_held_item() == 45, "lamp 45 degree rotation")
+			check(level.rotate_held_item() == 90, "crate rotation")
 			var result: Dictionary = level.place_held_item_at_cell(Vector2i(1, 1))
-			check(result.get("ok", false), "place lamp on surface")
+			check(result.get("node") == left and left.is_table_placed(), "place original crate")
+			_right_click()
+			check(player.state == ShoulderPlayer3D.EXPLORE, "right click exits table")
+			level._on_level_action(right.get_interactable().action_id, {})
+			level._on_level_action("enter_grid_table", {})
 			var denied: Dictionary = level.place_held_item_at_cell(Vector2i(1, 1))
-			check(not denied.get("ok", false) and not level.get_active_hand_placement().is_empty(), "blocked cell keeps item")
+			check(not denied.get("ok", false) and player.held_two_handed == right, "occupied cell keeps physical item")
 			_key(KEY_TAB)
 			check(hud.is_menu_open() and hud.anchor_right_side, "surface dock")
-			var held: Dictionary = level.get_active_hand_placement()
-			hud._handle_item_quick_action(held.container, held.uid)
-			check(level.get_table().get_placed_count() == 2, "inventory quick place")
 			for tick in 32:
 				await physics_frame
-			var bag: Variant = inv.get_storage_container(&"bag")
-			var sample: Dictionary = bag.get_placements()[0]
-			var data := {"source_container": bag, "uid": sample.uid, "item": sample.item, "rotated": false}
+			var held: Dictionary = level.get_active_hand_placement()
 			var table: Node3D = level.get_table()
-			var point := player.camera.unproject_position(table.to_global(Vector3(0.15, table.table_height, 0.0)))
-			check(level._surface._handle_drag_hover(point, data), "bag item placement preview")
-			check(level._surface._handle_drag_drop(point, data), "bag item placed with raycast")
-			check(bag.get_placement(sample.uid).is_empty() and table.get_placed_count() == 3, "drag transfers only once")
-			if overview != null:
-				for frame in 50:
-					await process_frame
+			var point := player.camera.unproject_position(table.to_global(Vector3(0.32, table.table_height, 0.0)))
+			if not held.is_empty():
+				var data := {"source_container": held.container, "uid": held.uid, "item": held.item, "rotated": false}
+				check(level._surface._handle_drag_hover(point, data), "hand drop preview")
+				check(level._surface._handle_drag_drop(point, data), "physical hand drop")
+			check(table.get_placed_count() == 2 and table.is_ancestor_of(right), "drag transfers only once")
 			await _capture_ui("placement")
-			_key(KEY_ESCAPE)
-			check(not hud.is_menu_open() and player.state == ShoulderPlayer3D.TABLE_FOCUS, "first Esc closes bag")
-			if result.has("node"):
-				check(level.pickup_object_from_table(result.node).ok, "pick placed lamp back up")
-			_key(KEY_ESCAPE)
+			_right_click()
+			check(not hud.is_menu_open() and player.state == ShoulderPlayer3D.TABLE_FOCUS, "right click closes only bag")
+			check(level.pickup_object_from_table(left).ok and player.held_two_handed == left, "recover original crate")
+			_key(KEY_QUOTELEFT)
 			check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE and not hud.anchor_right_side, "surface exit free pointer")
 			check(player.state == ShoulderPlayer3D.EXPLORE, "table return")
 		"chessboard_endgame":
@@ -252,8 +381,8 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			var record: Dictionary = source.get_placements()[0]
 			check(level.quick_deposit_from_inventory(source, record.uid), "drawer deposit")
 			check(level._drawer.get_item_count() == start_count + 1, "drawer count")
-			_key(KEY_ESCAPE)
-			_key(KEY_ESCAPE)
+			_right_click()
+			_right_click()
 			check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "drawer releases pointer")
 			check(player.state == ShoulderPlayer3D.EXPLORE, "drawer return")
 		"desk_lamp":
@@ -270,6 +399,22 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			check(level._satchel.equip_to_inventory(inv) == 0, "satchel duplicate")
 		"brass_mirror":
 			var mirror: Node = level._standing_mirror_1
+			var plane: Transform3D = mirror._glass_mesh.global_transform
+			var eye := plane * Vector3(0.3, 0.2, -1.7)
+			var reflected := preload("res://framework/rendering/PlanarMirrorPass.gd").reflected_camera(plane, eye)
+			check(reflected.origin.is_equal_approx(plane * Vector3(0.3, 0.2, 1.7)), "eye reflected across mirror")
+			if overview != null:
+				var renderer := root.get_node_or_null("PlanarMirrorPass")
+				check(renderer != null and renderer._slots.size() in [1, 2], "bounded mirror views")
+				if renderer != null:
+					for slot in renderer._slots:
+						check(not slot.camera.get_cull_mask_value(20), "reflection cannot see mirror glass")
+			if overview != null:
+				mirror.set_mirror_yaw_deg(180.0)
+				player.global_position = Vector3(-3.18, 0.01, -2.24)
+				player.pitch = -0.10
+				player.yaw = 0.0
+				await _capture_ui("silver")
 			var angle: float = mirror.mirror_yaw_deg
 			level._on_level_action("rotate_brass_mirror::%d" % mirror.get_instance_id(), {})
 			check(not is_equal_approx(angle, mirror.mirror_yaw_deg), "mirror rotation")
@@ -282,17 +427,54 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			var cargo := level.get_node(targets[id]) as RigidBody3D
 			level._on_level_action(cargo.get_interactable().action_id, {})
 			check(player.is_carrying_two_handed() and cargo.freeze and inv.is_two_handed_active(), id + " carry")
+			if id == "handcart":
+				await physics_frame
+				var grid := level._interface.placement
+				var cart: RigidBody3D = level.get_node("Handcart")
+				check(grid.visible and grid.valid and grid.cart == cart, "cart selects deck from handle")
+				await _capture_ui("cart_guide")
+				var predicted := grid.global_position
+				_key(KEY_Q)
+				check(cargo.global_position.distance_to(predicted) < 0.015, "Q uses predicted deck slot")
+				for frame in 12:
+					await physics_frame
+				check(cart.get_cargo_count() == 3 and cart.to_local(cargo.global_position).distance_to(Vector3(-0.205, 0.25, 0.405)) < 0.035, "cart retains two initial crates and added cargo")
+				var second := level.get_node("LoadingBayCrates/CrateBay2") as RigidBody3D
+				level._on_level_action(second.get_interactable().action_id, {})
+				await physics_frame
+				check(not grid.valid and inv.drop_hand_item().is_empty() and player.held_two_handed == second, "occupied slot retains hands")
+				player.global_position.x = 0.25
+				await physics_frame
+				check(grid.valid and grid.on_cart and not inv.drop_hand_item().is_empty(), "adjacent slot on cart")
 			if id == "crate":
-				level._enter_placing_mode()
-				var placed: Dictionary = level.place_held_item_at_cell(Vector2i(0, 0))
-				check(placed.get("ok", false) and not player.is_carrying_two_handed(), "crate placed")
-				if placed.has("node"):
-					check(level.pickup_object_from_table(placed.node).ok and player.is_carrying_two_handed(), "crate pickup")
-				level._exit_placing_mode()
+				player.global_position = Vector3(0, 0.02, -0.42)
+				for frame in 24:
+					await physics_frame
+				level.runtime.refresh_interactions()
+				_key(KEY_E)
+				check(player.state == ShoulderPlayer3D.TABLE_FOCUS, "E opens table while carrying")
+				for frame in 36:
+					await physics_frame
+				var table: Node3D = level.get_table()
+				var cursor := player.camera.unproject_position(table.to_global(Vector3(0.14, table.table_height, 0)))
+				_click_at(cursor)
+				check(cargo.is_table_placed() and not player.is_carrying_two_handed(), "click places 40 cm crate")
+				_click_at(cursor)
+				check(player.held_two_handed == cargo, "click takes same crate back")
+				_right_click()
+				check(inv.drop_hand_item().is_empty() and cargo == player.held_two_handed, "Q cannot bypass table occupancy")
+				player.yaw = PI
 			if id == "ball":
+				player.pitch = 0.06
+				player._throw_lmb_held = true
+				player._throw_charge_time = 0.4
+				player._update_throw_arc_visual()
+				check(player._throw_arc_visible and player._throw_arc_mesh.get_surface_count() > 0, "aim path drawn")
+				await _capture_ui("throw_guide")
+				check(player._throw_arc_visible, "arc stays visible while aiming")
 				player._execute_two_handed_throw(0.4)
 				check(cargo.linear_velocity.length() > 0.0, "throw")
-			else:
+			elif id != "handcart":
 				inv.drop_hand_item()
 			check(not player.is_carrying_two_handed() and not cargo.freeze and not inv.is_two_handed_active(), id + " release")
 	if id == "handcart":
@@ -305,6 +487,33 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 		for frame in 3:
 			await physics_frame
 		check(not player.is_carrying_two_handed() and not inv.is_two_handed_active(), "removed cargo")
+	if id == "crate":
+		var large: RigidBody3D = level.get_node("CrateLarge")
+		player.global_position = large.global_position + Vector3(0, 0.015, 0.92)
+		player.yaw = 0
+		for tick in 6:
+			await physics_frame
+		check(player._try_start_ledge_climb(), "80 cm box climb initiates")
+		for tick in 48:
+			await physics_frame
+		check(player.global_position.y > 0.75, "player lands on 80 cm box")
+		player.global_position = Vector3(2, 0.02, 2)
+		level._on_level_action(large.get_interactable().action_id, {})
+		check(player.held_two_handed == large and not player._is_prop_throwable(large), "large crate carries without throwing")
+		check(not inv.drop_hand_item().is_empty(), "heavy box drops")
+	if id == "folding_ladder":
+		await _ladder_flow(level, player)
+	if id == "swing":
+		var box: RigidBody3D = level.get_node("Crate40")
+		level._on_level_action(box.get_interactable().action_id, {})
+		level._on_level_action(level.get_swing().get_mount_action_id(), {})
+		check(player.is_mounted_on_prop() and player.held_two_handed == box, "swing accepts cargo")
+		player.dismount_interactive_prop()
+		check(player.held_two_handed == box and inv.is_two_handed_active(), "cargo retained after swing")
+		player.global_position = Vector3(2, 0.02, 3)
+		inv.drop_hand_item()
+		for tick in 25:
+			await physics_frame
 	var names := {"swing": "Swing", "handcart": "Handcart", "folding_ladder": "FoldingLadderClimb", "swivel_chair": "SwivelChair"}
 	if id in names:
 		var device := level.get_node_or_null(names[id]) as Node3D

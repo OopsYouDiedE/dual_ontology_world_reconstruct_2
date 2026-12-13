@@ -70,11 +70,11 @@ func _update_hud() -> void:
 
 func hint() -> String:
 	if is_inventory_menu_open():
-		return "拖动  摆放     右键  快放     R  旋转     Tab  收起"
+		return "拖动  摆放     双击  快放     R  旋转     Tab  收起"
 	if get_active_hand_placement().is_empty():
-		return "左键  拾取     Tab  背包     G  网格     Esc  返回"
+		return "左键  拾取     Tab  背包     G  网格     右键 / Esc  返回"
 	var result := "摆放" if not _hover_valid_surface or _hover_can_place else "位置被占用"
-	return "左键  %s     R  旋转 %d°     Tab  背包     Esc  返回" % [result, roundi(_hover_place_angle_deg if _hover_valid_surface else float(_rot_deg))]
+	return "左键  %s     R  旋转 %d°     Tab  背包     右键 / Esc  返回" % [result, roundi(_hover_place_angle_deg if _hover_valid_surface else float(_rot_deg))]
 
 func _apply_inventory_docking(docked: bool) -> void:
 	_inventory_hud.dock_to_surface(docked)
@@ -191,9 +191,9 @@ func _on_inventory_menu_toggled(is_open: bool) -> void:
 	_sync_drop_catcher_state()
 	if is_open:
 		_table.hide_preview()
-		_last_feedback = "拖动至桌面，或右键快速摆放"
+		_last_feedback = "拖动至桌面，或双击快速摆放"
 	else:
-		_last_feedback = "左键放下，右键拾取，F 换手，R 旋转"
+		_last_feedback = "左键放置或拾取，右键退出，F 换手，R 旋转"
 	_refresh_focus_camera(0.26)
 	call_deferred(&"_sync_focus_camera_after_layout")
 	_update_hud()
@@ -509,13 +509,7 @@ func _handle_catcher_gui_input(event: InputEvent) -> bool:
 			if is_instance_valid(obj):
 				pickup_object_from_table(obj)
 				return true
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
-			_update_hover_from_screen(mb.position)
-			if _hover_valid_surface:
-				var obj := _table.get_object_at_cell(_hover_raw_cell)
-				if is_instance_valid(obj):
-					pickup_object_from_table(obj)
-					return true
+
 	return false
 
 
@@ -591,8 +585,6 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 				prop.queue_free()
 		return {"ok": false, "reason": "place_failed"}
 
-	if prop.has_method("set_table_placed_state"):
-		prop.set_table_placed_state(true)
 	if ITEM_DATA_SCRIPT.is_two_handed(removed):
 		_host._restore_stowed_hands()
 	_host._attach_table_item_interactable(prop, removed)
@@ -681,10 +673,6 @@ func _input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		if ke.pressed and not ke.echo and (ke.physical_keycode == KEY_R or ke.keycode == KEY_R):
 			want_rotate = true
-	elif event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
-			want_rotate = true
 	if want_rotate:
 		var drag_data: Variant = get_viewport().gui_get_drag_data()
 		if drag_data is Dictionary and (drag_data as Dictionary).has("item"):
@@ -756,10 +744,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					_try_place_held()
 				get_viewport().set_input_as_handled()
-			elif mb.button_index == MOUSE_BUTTON_RIGHT:
-				_update_hover_from_screen(mb.position)
-				_try_pickup_hovered()
-				get_viewport().set_input_as_handled()
+
 
 
 func _refresh_hover() -> void:

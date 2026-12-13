@@ -63,6 +63,7 @@ func _run_all_tests() -> void:
 	await _test_presets_and_metadata()
 	await _test_single_and_double_mirror_cascade()
 	await _test_cycle_deadlock_prevention()
+	await _test_shallow_mirror_pair()
 	await _test_max_bounce_depth_limit()
 	await _test_volumetric_beam_cone_truncation()
 	await _test_dual_concurrent_light_sources()
@@ -273,6 +274,36 @@ func _test_cycle_deadlock_prevention() -> void:
 	_assert_true(not ma.is_reflecting(), "MirrorA cleanly extinguishes (no self-sustaining ghost loop)")
 	_assert_true(not mb.is_reflecting(), "MirrorB cleanly extinguishes (no self-sustaining ghost loop)")
 
+	stage.queue_free()
+	await process_frame
+
+
+func _test_shallow_mirror_pair() -> void:
+	var stage := Node3D.new()
+	root.add_child(stage)
+	var light := MockLightSource.new()
+	light.position = Vector3(0, 0.24, 0.8)
+	stage.add_child(light)
+	var pair: Array[BrassMirrorScript] = []
+	for i in 2:
+		var mirror := BrassMirrorScript.new()
+		mirror.freeze = true
+		mirror.size_preset = "table_40"
+		mirror.mirror_yaw_deg = 180.0 if i == 0 else 0.5
+		mirror.position.z = i * 2.0
+		mirror.reflectance = 1.0
+		stage.add_child(mirror)
+		pair.append(mirror)
+	await physics_frame
+	pair[0].on_lamp_light_changed(true, 1.0, light)
+	for i in 30:
+		pair[0].force_rescan()
+		pair[1].force_rescan()
+	_assert_true(pair[1].get_active_bounce_depth() == 2 and not pair[0].has_incoming_source(pair[1]), "Half-degree mirror pair cannot feed itself")
+	_assert_true(pair[1].get_active_intensity() < pair[0].get_active_intensity(), "Even ideal glass loses beam energy over distance")
+	pair[1].position.x = 0.55
+	pair[0].force_rescan()
+	_assert_true(not pair[1].is_reflecting(), "Beam misses the glass outside its aperture")
 	stage.queue_free()
 	await process_frame
 

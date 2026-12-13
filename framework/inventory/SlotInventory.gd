@@ -17,6 +17,9 @@ signal item_removed(container_id: StringName, item: Dictionary)
 signal container_equipped(kind: StringName, container_item: Dictionary, extra_slots: int)
 signal inventory_full(item: Dictionary)
 signal items_overflowed(items: Array[Dictionary])
+var world_drop_query: Callable
+var pending_world_drop: Variant
+
 signal items_dropped_to_world(items: Array[Dictionary])
 signal world_container_opened(container: _Container)
 signal world_container_closed(container: _Container)
@@ -906,10 +909,15 @@ func drop_hand_item(hand_id: StringName = SLOT_RIGHT_HAND, fallback_other_hand: 
 		var uid := str(p["uid"])
 		if hand_c.is_locked(uid):
 			return {}
+		if world_drop_query.is_valid():
+			pending_world_drop = world_drop_query.call(p.item)
+			if pending_world_drop == null:
+				return {}
 		var removed := remove_item_by_uid(cand_id, uid)
 		if not removed.is_empty():
 			var dropped: Array[Dictionary] = [removed.duplicate(true)]
 			items_dropped_to_world.emit(dropped)
+		pending_world_drop = null
 		return removed
 	return {}
 

@@ -195,9 +195,13 @@ func _drop_cargo(items: Array[Dictionary]) -> void:
 		var half: float = prop.get_half_height() if box else prop.get_radius()
 		var drop := _player.compute_drop_transform(0.85, half)
 		if box:
-			drop.origin.y -= half
+			drop = drop.translated_local(Vector3.DOWN * half)
 		prop.global_transform = drop
 		prop.set_carried_state(false)
+		var cart: RigidBody3D = _interface.placement.cart
+		if is_instance_valid(cart) and _inventory.pending_world_drop != null:
+			prop.linear_velocity = cart.linear_velocity + cart.angular_velocity.cross(drop.origin - cart.global_position)
+			cart.register_cargo_body(prop)
 		_restore_stowed_hands()
 		return
 

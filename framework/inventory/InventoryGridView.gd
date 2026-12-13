@@ -7,7 +7,7 @@ extends Control
 ##   - Items render purely as proportional rotated vector silhouettes (zero clipped text inside cells)
 ##   - Dark recessed empty wells + soft category-tinted occupied tiles + 1px top highlight
 ##   - Screen-space corner badges only (gold pin dot top-right, procedural padlock bottom-right)
-##   - Full drag-and-drop, R/RMB live rotation, Ctrl+LMB quick-transfer, Alt+LMB quick-equip,
+##   - Full drag-and-drop, R live rotation, Ctrl+LMB quick-transfer, Alt+LMB quick-equip,
 ##     P pin, L lock, colorblind-safe drop previews & refusal shake tween
 
 const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
@@ -142,13 +142,7 @@ func _gui_input(event: InputEvent) -> void:
 					var p := _container.get_placement(click_uid)
 					if not p.is_empty():
 						item_clicked.emit(_container, p, MOUSE_BUTTON_LEFT)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
-			var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
-			if not dragging and not uid.is_empty():
-				var p := _container.get_placement(uid)
-				if not p.is_empty():
-					item_clicked.emit(_container, p, MOUSE_BUTTON_RIGHT)
-					accept_event()
+
 
 
 func _notification(what: int) -> void:
@@ -216,7 +210,7 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	var cell := _cell_from_local(at_position)
 	var ignore_uid := str(d.get("uid", "")) if d.get("source_container", null) == _container else ""
 
-	# Sync drag preview rotation if changed via R/RMB mid-drag
+	# Sync drag preview rotation if changed via R mid-drag
 	var pnode: Variant = d.get("preview_node", null)
 	if pnode != null and is_instance_valid(pnode) and pnode.has_method("sync_rotation"):
 		pnode.call("sync_rotation", rotated, _cell_px, _gap_px)

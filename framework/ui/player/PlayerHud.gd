@@ -13,12 +13,15 @@ var _title := Palette.label("", 18, Palette.heading)
 var _last_hint := ""
 var _player: ShoulderPlayer3D
 var _level: Node
+var _placement: Node
 var _info: Array
 var _mounted: String
 var _elapsed := 0.0
 var _expanded := false
 var _detail_key := Palette.label("F3  详情", 12, Palette.muted)
 var _options: Control
+var _cart_panel := PanelContainer.new()
+var _cart_slots: Array[ColorRect] = []
 
 func _box(node: PanelContainer, content: Control, padding: Vector2) -> void:
 	node.mouse_filter = MOUSE_FILTER_IGNORE
@@ -27,9 +30,10 @@ func _box(node: PanelContainer, content: Control, padding: Vector2) -> void:
 	node.add_child(content)
 	add_child(node)
 
-func setup(level: Node, player: ShoulderPlayer3D, info: Array, mounted: String) -> void:
+func setup(level: Node, player: ShoulderPlayer3D, info: Array, mounted: String, placement: Node) -> void:
 	name = "PlayerHud"
 	_level = level
+	_placement = placement
 	_player = player
 	_info = info
 	_mounted = mounted
@@ -48,6 +52,21 @@ func setup(level: Node, player: ShoulderPlayer3D, info: Array, mounted: String) 
 	_header.position = Vector2(Palette.margin, Palette.margin)
 	_keys.add_theme_constant_override("separation", 8)
 	_box(_guide, _keys, Vector2(12, 9))
+	var deck := VBoxContainer.new()
+	_box(_cart_panel, deck, Vector2(12, 9))
+	_cart_panel.visible = false
+	deck.add_child(Palette.label("车头", 12, Palette.muted))
+	var cells := GridContainer.new()
+	cells.columns = 2
+	cells.mouse_filter = MOUSE_FILTER_IGNORE
+	deck.add_child(cells)
+	for i in 6:
+		var cell := ColorRect.new()
+		cell.custom_minimum_size = Vector2(22, 22)
+		cell.mouse_filter = MOUSE_FILTER_IGNORE
+		_cart_slots.append(cell)
+		cells.add_child(cell)
+	deck.add_child(Palette.label("扶手", 12, Palette.muted))
 	_actions.mouse_filter = MOUSE_FILTER_IGNORE
 	_actions.add_theme_constant_override("separation", 8)
 	add_child(_actions)
@@ -106,6 +125,18 @@ func _hint(text: String) -> void:
 		_keys.add_child(Palette.label(pair[-1], Palette.font_size, Palette.text))
 	_layout()
 
+func _sync_cart(grid: Node, exploring: bool) -> void:
+	_cart_panel.visible = exploring and grid.visible and grid.on_cart and grid.cart_cell >= 0 and not panel.visible
+	if not _cart_panel.visible:
+		return
+	_cart_panel.position = Vector2(Palette.margin, _guide.position.y + _guide.size.y + 10)
+	for index in _cart_slots.size():
+		var color := Palette.accent if grid.occupied_cells & (1 << index) else Palette.line
+		if index == grid.cart_cell:
+			color = Palette.mint if grid.valid else Palette.danger
+		_cart_slots[index].color = color
+
+
 func _process(dt: float) -> void:
 	_elapsed -= dt
 	if _elapsed > 0.0 or not is_instance_valid(_player):
@@ -113,6 +144,7 @@ func _process(dt: float) -> void:
 	_elapsed = 0.05
 	var modal: bool = _level._has_active_modal()
 	var exploring := _player.state == ShoulderPlayer3D.EXPLORE and not modal
+	_sync_cart(_placement, exploring)
 	_actions.visible = exploring
 	_detail_key.visible = not modal
 	_sync_details(not modal)
@@ -122,9 +154,13 @@ func _process(dt: float) -> void:
 	if not _guide.visible:
 		return
 	var locked := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	var mode_text := "视角已锁定    Esc  释放" if locked else "右键拖动视角     F1  锁定"
+	var mode_text := "鼠标转向    Esc / `  释放" if locked else "单击画面或 F1  锁定"
+	if panel.visible:
+		mode_text = "F3  关闭详情"
+	elif not locked and not _level._modal_guard().can_capture_mouse():
+		mode_text = "右键拖动视角"
 	if size.x < 600:
-		mode_text = "Esc  释放" if locked else "右键拖动"
+		mode_text = "Esc / `  释放" if locked else "自由鼠标"
 	var title := str(_info[0])
 	var hint := str(_info[1])
 	if surface:
@@ -132,9 +168,9 @@ func _process(dt: float) -> void:
 			hint = _level.surface_hint()
 			title = "桌面摆放"
 		elif _level.has_method("is_dragging_item"):
-			hint = "单击  取放     长按  拖动     R  旋转     Esc  返回"
+			hint = "单击  取放     长按  拖动     R  旋转     右键 / Esc  返回"
 		else:
-			hint = "左键  选子 / 落子     Esc  返回"
+			hint = "左键  选子 / 落子     右键 / Esc  返回"
 	elif _player.is_mounted_on_prop():
 		hint = _mounted
 	elif _player.is_riding_ball():
@@ -147,6 +183,18 @@ func _process(dt: float) -> void:
 			hint = "左键  蓄力投掷     右键  取消     Q  放下"
 	elif not hint.contains("Tab"):
 		hint += "     Tab  背包"
+	var grid: Node = _placement
+	if is_instance_valid(grid) and grid.visible and not modal and exploring:
+		if not grid.deployment.is_empty() and _level.has_method("deployment_hint"):
+			hint = _level.deployment_hint(grid.deployment) + ("     Q  放下" if grid.valid else "")
+		elif grid.on_table and _level.has_method("surface_hint") and _player.held_two_handed != null and _player.held_two_handed.is_table_placeable():
+			hint = "E  进入桌面摆放     转向空地后按 Q 放下"
+		elif not grid.valid:
+			hint = "落点受阻，移动或转向选择空位"
+		elif grid.on_cart:
+			hint = "Q  放入车斗     移动或转向选格"
+		elif not _player.is_carrying_two_handed():
+			hint += "     Q  放下"
 	if _title.text != title or _mode.text != mode_text:
 		_title.text = title
 		_mode.text = mode_text

@@ -269,17 +269,22 @@ func step_pendulum(delta: float, pump_input: float = NAN) -> void:
 		var gravity_alpha := -(GRAVITY / eff_len) * sin(_swing_angle)
 		var damp_alpha := -damping * _angular_velocity - QUADRATIC_DRAG * absf(_angular_velocity) * _angular_velocity
 		var pump_alpha := _compute_pump_acceleration(u, omega_natural)
-		var total_alpha := gravity_alpha + damp_alpha + pump_alpha
+		# Fade out outward pumping, then progressively load the ropes near the apex.
+		var side := signf(_swing_angle)
+		var load_ratio := smoothstep(max_rad * 0.78, max_rad, absf(_swing_angle))
+		if pump_alpha * side > 0.0:
+			pump_alpha *= 1.0 - load_ratio
+		var outward := maxf(0.0, _angular_velocity * side)
+		# Remove outward kinetic energy over the remaining travel. Gravity turns the seat
+		# around naturally, without snapping the angle or reversing the velocity.
+		var remaining := maxf(max_rad - absf(_swing_angle), 0.001)
+		var braking := outward * outward / (2.0 * remaining)
+		var resistance := minf(outward / dt, load_ratio * (braking + outward * 3.0)) if dt > 0 else 0.0
+		var total_alpha := gravity_alpha + damp_alpha + pump_alpha - side * resistance
 
 		# Symplectic (semi-implicit) Euler: unconditionally stable for damped oscillators at 60-120 Hz.
 		_angular_velocity += total_alpha * dt
 		_swing_angle += _angular_velocity * dt
-
-		if absf(_swing_angle) > max_rad:
-			var sgn := signf(_swing_angle)
-			_swing_angle = sgn * max_rad
-			if _angular_velocity * sgn > 0.0:
-				_angular_velocity = -_angular_velocity * 0.15
 
 		# Strongly damped Z-axis secondary lateral sway (independent of main pendulum stability).
 		var lat_alpha := -(GRAVITY * LATERAL_RESTORING_SCALE / eff_len) * sin(_lateral_angle) - lat_damp * _lateral_omega
@@ -351,6 +356,10 @@ func _compute_pump_acceleration(u: float, omega_natural: float) -> float:
 
 
 ## Mounts a player node (ShoulderPlayer3D, CharacterBody3D, or Node3D) onto the swing seat.
+func allows_held_cargo() -> bool:
+	return true
+
+
 func mount_player(player: Node3D) -> bool:
 	_sanitize_mounted_player()
 	if _transitioning_mount:

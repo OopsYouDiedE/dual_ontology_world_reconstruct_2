@@ -2,7 +2,7 @@ extends Node
 ## Global window-focus guard & unified UI modal stack (UiModalStack) across the entire project.
 ## - Single authoritative `_input(event)` Escape arbitrator (`PROCESS_MODE_ALWAYS`).
 ## - Unified `Input.mouse_mode` management: any active modal forces `MOUSE_MODE_VISIBLE`;
-##   only explicit user input can capture the pointer again.
+##   interactive play remembers the look preference across menus, automation never captures.
 ## - Whenever the game window loses OS focus (Alt+Tab, clicking another window/monitor,
 ##   OS overlay), immediately releases MOUSE_MODE_CAPTURED / CONFINED back to
 ##   MOUSE_MODE_VISIBLE so Godot never hijacks the cursor while unfocused.
@@ -11,11 +11,43 @@ signal modal_stack_changed(has_active_modal: bool)
 
 var window_focused := true
 var _modal_stack: Array[Dictionary] = []
+var _capture_blocked := false
+var _look_requested := false
 
+
+static func is_automated_launch(args: PackedStringArray) -> bool:
+	for arg in args:
+		if arg.get_slice("=", 0) in ["-s", "--script", "--headless", "--quit", "--quit-after",
+				"--capture", "--no-mouse-capture", "--rogue-mcp-dir", "--exit-check"]:
+			return true
+	return false
+
+
+func disable_mouse_capture() -> void:
+	_capture_blocked = true
+	set_mouse_look(false)
+
+
+func set_mouse_look(enabled: bool) -> void:
+	_look_requested = enabled and not _capture_blocked
+	if not _look_requested:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func desired_mouse_mode(exploring: bool, available: bool) -> Input.MouseMode:
+	return Input.MOUSE_MODE_CAPTURED if _look_requested and exploring and available else Input.MOUSE_MODE_VISIBLE
+
+
+func sync_mouse_look(exploring: bool) -> void:
+	var mode := desired_mouse_mode(exploring, can_capture_mouse())
+	if Input.mouse_mode != mode:
+		Input.mouse_mode = mode
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if _is_headless() or is_automated_launch(OS.get_cmdline_args() + OS.get_cmdline_user_args()):
+		disable_mouse_capture()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var win := get_window()
 	if win != null:
@@ -36,7 +68,7 @@ func _notification(what: int) -> void:
 
 func _process(_delta: float) -> void:
 	_prune_invalid_modals()
-	if not _modal_stack.is_empty():
+	if _capture_blocked or not _modal_stack.is_empty():
 		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
@@ -48,17 +80,14 @@ func _process(_delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventKey):
+	if not event.is_action_pressed(&"ui_cancel"):
 		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo:
+	_prune_invalid_modals()
+	# Outside UI the secondary button belongs to gameplay (aim / free look).
+	if event is InputEventMouseButton and _modal_stack.is_empty() and not get_viewport().gui_is_dragging():
 		return
-	if ke.physical_keycode != KEY_ESCAPE and ke.keycode != KEY_ESCAPE:
-		return
-
 	var was_locked := Input.mouse_mode != Input.MOUSE_MODE_VISIBLE
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_prune_invalid_modals()
 	var vp := get_viewport()
 	if vp != null and vp.gui_is_dragging():
 		vp.gui_cancel_drag()
@@ -85,6 +114,7 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if was_locked:
+		set_mouse_look(false)
 		if vp != null:
 			vp.set_input_as_handled()
 
@@ -183,7 +213,7 @@ func close_all() -> void:
 
 
 func can_capture_mouse() -> bool:
-	return not has_modal() and is_game_window_focused(get_tree())
+	return not _capture_blocked and window_focused and not has_modal() and is_game_window_focused(get_tree())
 
 
 func _prune_invalid_modals() -> void:
@@ -219,8 +249,7 @@ func _prune_invalid_modals() -> void:
 
 func _on_focus_lost() -> void:
 	window_focused = false
-	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	set_mouse_look(false)
 
 
 func _on_focus_gained() -> void:

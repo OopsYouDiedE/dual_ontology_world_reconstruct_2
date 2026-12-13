@@ -148,7 +148,7 @@ func _test_mount_and_rhythmic_pumping(host: Node3D) -> void:
 			peak_late_deg = maxf(peak_late_deg, deg)
 
 	_assert(not any_nan, "Pendulum solver stays finite (zero NaN/Inf)")
-	_assert(not exceeded_limit, "Swing angle stays within max_swing_angle_deg clamp", "max=%.1f" % swing.max_swing_angle_deg)
+	_assert(not exceeded_limit, "Swing slows within max_swing_angle_deg", "max=%.1f" % swing.max_swing_angle_deg)
 	_assert(
 		peak_late_deg > peak_early_deg + 15.0 and peak_late_deg >= 38.0,
 		"Rhythmic W/S pumping builds strong amplitude",

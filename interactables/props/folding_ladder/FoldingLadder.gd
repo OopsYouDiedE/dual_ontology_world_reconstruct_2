@@ -622,8 +622,6 @@ func deploy_bridge(
 	instant: bool = false,
 	exclude_rids: Array[RID] = []
 ) -> Dictionary:
-	if _carried:
-		set_carried_state(false)
 	var horiz_fwd := Vector3(forward_dir.x, 0.0, forward_dir.z)
 	if horiz_fwd.length_squared() < 0.0001:
 		horiz_fwd = Vector3.FORWARD
@@ -663,7 +661,7 @@ func deploy_bridge(
 				var far_y := _ray_result.position.y
 				var delta_y := far_y - near_y
 				var raw_slope := atan2(delta_y, DEPLOYED_LENGTH)
-				if raw_slope > max_slope_rad:
+				if absf(raw_slope) > max_slope_rad:
 					# Uphill far terrain exceeds safe bridge slope -> refuse to clip into terrain
 					return {
 						"ok": false,
@@ -676,6 +674,8 @@ func deploy_bridge(
 				# If far ground drops steeper than -BRIDGE_MAX_SLOPE_DEG (chasm/pit), keep bridge horizontal (pitch = 0).
 
 	# Bridge extends along local -Z from anchor; positive local X rotation raises the -Z far end.
+	if _carried:
+		set_carried_state(false)
 	var yaw := atan2(-horiz_fwd.x, -horiz_fwd.z)
 	var basis_xf := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch_rad)
 	global_transform = Transform3D(basis_xf, anchor)
@@ -806,6 +806,18 @@ func detect_deploy_context(
 
 	# Snap bridge near-end anchor to the floor at player's feet
 	var near_anchor := origin + fwd * 0.20
+	if not gap_hit:
+		# Find the near lip and reserve 30 cm of bearing, independent of player distance.
+		var low := 0.0
+		var high := GAP_CHECK_FORWARD
+		for i in 7:
+			var mid := (low + high) * 0.5
+			var test := origin + fwd * mid
+			if _raycast_cached(space, test + Vector3.UP * 0.35, test + Vector3.DOWN * GAP_DROP_THRESHOLD, LAYER_WORLD):
+				low = mid
+			else:
+				high = mid
+		near_anchor = origin + fwd * (low - 0.30)
 	if _raycast_cached(space, near_anchor + Vector3.UP * 0.50, near_anchor + Vector3.DOWN * 1.00, LAYER_WORLD):
 		near_anchor.y = _ray_result.position.y
 	result["base_pos"] = near_anchor
@@ -894,8 +906,11 @@ func deploy_smart(
 	exclude_rids: Array[RID] = [],
 	check_clearance: bool = true
 ) -> Dictionary:
-	## Auto-selects DEPLOYED_CLIMB when facing a wall, or DEPLOYED_BRIDGE over a gap/open floor.
-	## When check_clearance is enabled, verifies deployment volume via can_deploy_at() with small safe backoff.
+	var plan := plan_deployment(origin, forward_dir, exclude_rids, check_clearance)
+	return apply_deployment(plan, instant, exclude_rids)
+
+
+func plan_deployment(origin: Vector3, forward_dir: Vector3, exclude_rids: Array[RID] = [], check_clearance := true, require_landing := false) -> Dictionary:
 	var ctx := detect_deploy_context(origin, forward_dir, exclude_rids)
 	var rec: LadderState = _normalize_state(ctx["recommended_state"])
 	var base_pos: Vector3 = ctx["base_pos"] as Vector3
@@ -928,13 +943,46 @@ func deploy_smart(
 				"context": ctx,
 			}
 
-	if rec == LadderState.DEPLOYED_CLIMB:
+	var xf := _compute_deploy_transform(rec, chosen_pos, orient_vec)
+	if require_landing:
+		var space := get_world_3d().direct_space_state
+		_prepare_exclude_rids(exclude_rids)
+		if rec == LadderState.DEPLOYED_CLIMB:
+			var exit_point := xf * Vector3(0, get_climb_vertical_reach(), -get_climb_base_standoff() - TOP_DISMOUNT_FORWARD)
+			if not _raycast_cached(space, exit_point + Vector3.UP * 0.18, exit_point + Vector3.DOWN * 0.38, LAYER_WORLD) or _ray_result.normal.y < 0.8:
+				return {"ok": false, "reason": "no_landing"}
+			var landing: Vector3 = _ray_result.position
+			_clearance_box.size = Vector3(0.56, 1.76, 0.56)
+			_clearance_query.transform = Transform3D(Basis.IDENTITY, landing + Vector3.UP * 0.91)
+			if not space.intersect_shape(_clearance_query, 1).is_empty():
+				return {"ok": false, "reason": "obstructed"}
+		elif not ctx.has_gap:
+			return {"ok": false, "reason": "aim_wall_or_gap"}
+		else:
+			# Both rails must bear on each bank. Reject unsupported diagonal spans.
+			for z in [-0.12, -DEPLOYED_LENGTH + 0.12]:
+				for x in [-0.20, 0.20]:
+					var foot := xf * Vector3(x, 0, z)
+					if not _raycast_cached(space, foot + Vector3.UP * 0.10, foot + Vector3.DOWN * 0.10, LAYER_WORLD) or _ray_result.normal.y < 0.90:
+						return {"ok": false, "reason": "unsupported_bridge"}
+	return {"ok": true, "recommended_state": rec, "transform": xf, "orientation": orient_vec,
+		"context": ctx, "backoff_distance": used_backoff}
+
+
+func apply_deployment(plan: Dictionary, instant := false, exclude_rids: Array[RID] = []) -> Dictionary:
+	if not plan.get("ok", false):
+		return plan
+	var ctx: Dictionary = plan.context
+	var chosen_pos: Vector3 = plan.transform.origin
+	var orient_vec: Vector3 = plan.orientation
+	var used_backoff: float = plan.backoff_distance
+	if plan.recommended_state == LadderState.DEPLOYED_CLIMB:
 		var out := deploy_climb(chosen_pos, orient_vec, instant)
 		out["clearance_ok"] = true
 		out["backoff_distance"] = used_backoff
 		out["context"] = ctx
 		return out
-	var out_b := deploy_bridge(chosen_pos, orient_vec, instant)
+	var out_b := deploy_bridge(chosen_pos, orient_vec, instant, exclude_rids)
 	out_b["clearance_ok"] = true
 	out_b["backoff_distance"] = used_backoff
 	out_b["context"] = ctx

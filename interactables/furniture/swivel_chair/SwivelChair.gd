@@ -30,11 +30,11 @@ const MIN_SEAT_HEIGHT: float = 0.44
 const MAX_SEAT_HEIGHT: float = 0.54
 const SEAT_TOP_OFFSET_FROM_PIVOT: float = 0.058
 const SPINDLE_BASE_Y: float = 0.184
-const BACKREST_TOP_HEIGHT: float = 0.86
-const BASE_RADIUS: float = 0.285
-const SEAT_RADIUS: float = 0.225
+const BACKREST_TOP_HEIGHT: float = 1.01
+const BASE_RADIUS: float = 0.35
+const SEAT_RADIUS: float = 0.27
 const CASTER_RADIUS: float = 0.022
-const CASTER_ARM_RADIUS: float = 0.275
+const CASTER_ARM_RADIUS: float = 0.335
 const CASTER_TRAIL_OFFSET: float = 0.008
 const SEAT_PIVOT_Y: float = 0.422
 const CASTER_COUNT: int = 5
@@ -57,9 +57,9 @@ const CASTER_SWIVEL_MIN_SPEED: float = 0.16
 const FISHTAIL_SPIN_COUPLING: float = 2.6
 const DISMOUNT_CLEARANCE: float = 0.62
 const DISMOUNT_WALL_MARGIN: float = 0.28
-const SEAT_SPIN_DAMP: float = 1.55
+const SEAT_SPIN_DAMP: float = 4.6
 const SEAT_SPIN_ACCEL: float = 18.0
-const SEAT_MAX_SPIN_SPEED: float = 14.0
+const SEAT_MAX_SPIN_SPEED: float = 4.2
 const SLOPE_MIN_NORMAL_Y: float = 0.996
 const SLOPE_ASSIST_ACCEL: float = 7.8
 const SLOPE_MAX_SPEED: float = 8.5
@@ -290,8 +290,8 @@ func get_input_bindings() -> Dictionary:
 		"height_lower": "F",
 		"scoot": "WASD",
 		"scoot_sprint": "Shift",
-		"spin_ccw": "Q / LMB",
-		"spin_cw": "C / RMB",
+		"spin_ccw": "Q",
+		"spin_cw": "C",
 		"spin_mouse": "Mouse X",
 		"dismount": "Space / E (after grace, not while spinning or adjusting height)",
 	}
@@ -539,12 +539,12 @@ func get_push_profile() -> Dictionary:
 func get_sit_profile() -> Dictionary:
 	return {
 		"mode": "sit_and_scoot",
-		"max_scoot_speed": 4.2,
-		"sprint_scoot_speed": 5.6,
+		"max_scoot_speed": 2.9,
+		"sprint_scoot_speed": 4.4,
 		"scoot_accel": 11.5,
 		"scoot_brake": 14.0,
-		"turn_accel": 12.0,
-		"coast_damp": 0.45,
+		"turn_accel": 17.0,
+		"coast_damp": 3.9,
 		"spin_accel": SEAT_SPIN_ACCEL,
 		"spin_damp": SEAT_SPIN_DAMP,
 		"max_spin_speed": SEAT_MAX_SPIN_SPEED,
@@ -900,7 +900,7 @@ func _apply_seat_pivot_transform() -> void:
 		_seat_pivot.position = Vector3(0.0, pivot_y + _seat_settle_offset, 0.0)
 		_seat_pivot.rotation = Vector3(0.0, _seat_yaw, 0.0)
 	if is_instance_valid(_backrest_collision):
-		var back_local := Vector3(sin(_seat_yaw) * 0.22, pivot_y + 0.238, cos(_seat_yaw) * 0.22)
+		var back_local := Vector3(sin(_seat_yaw) * 0.265, pivot_y + 0.308, cos(_seat_yaw) * 0.265)
 		_backrest_collision.position = back_local
 		_backrest_collision.rotation = Vector3(0.0, _seat_yaw, 0.0)
 
@@ -1122,7 +1122,7 @@ func _ensure_collision_shapes() -> void:
 	# 3. Backrest collider: dynamically follows _seat_pivot, disabled while seated
 	_backrest_collision = _ensure_collision_child("BackrestCollision")
 	var back_box := BoxShape3D.new()
-	back_box.size = Vector3(0.38, 0.36, 0.06)
+	back_box.size = Vector3(0.46, 0.50, 0.065)
 	_backrest_collision.shape = back_box
 	_backrest_collision.disabled = _occupied
 
@@ -1183,13 +1183,13 @@ func _rebuild_visuals() -> void:
 		# Tapered leg from hub (r=0.046, y=0.128) to ferrule (r=0.270, y=0.076)
 		var leg_pivot := Node3D.new()
 		leg_pivot.name = "BaseLegPivot_%d" % i
-		leg_pivot.position = Vector3(dir_x * 0.158, 0.102, dir_z * 0.158)
-		leg_pivot.rotation = Vector3(0.228, angle, 0.0)
+		leg_pivot.position = Vector3(dir_x * 0.188, 0.102, dir_z * 0.188)
+		leg_pivot.rotation = Vector3(0.18, angle, 0.0)
 		leg_pivot.set_meta(&"whitebox_preserve", true)
 		_visual_root.add_child(leg_pivot)
 
-		_add_box(leg_pivot, "LegBody", Vector3(0.032, 0.024, 0.228), Vector3.ZERO, cast_iron_mat)
-		_add_box(leg_pivot, "LegBrassRidge", Vector3(0.016, 0.004, 0.196), Vector3(0.0, 0.014, 0.0), brass_mat)
+		_add_box(leg_pivot, "LegBody", Vector3(0.042, 0.030, 0.294), Vector3.ZERO, cast_iron_mat)
+		_add_box(leg_pivot, "LegBrassRidge", Vector3(0.018, 0.004, 0.266), Vector3(0.0, 0.014, 0.0), brass_mat)
 
 		# Brass caster socket ferrule (y = 0.062 .. 0.086)
 		var tip_pos := Vector3(dir_x * CASTER_ARM_RADIUS, 0.0, dir_z * CASTER_ARM_RADIUS)
@@ -1271,7 +1271,7 @@ func _rebuild_visuals() -> void:
 	_add_torus(_seat_pivot, "SeatBrassRim", SEAT_RADIUS - 0.004, SEAT_RADIUS + 0.006, Vector3(0.0, 0.040, 0.0), brass_mat, 32, 10)
 
 	# Oxblood leather saddle inlay (local y = 0.054 .. 0.058 -> world top EXACTLY 0.480m!)
-	_add_cylinder(_seat_pivot, "SeatLeatherInlay", 0.172, 0.178, 0.004, Vector3(0.0, 0.056, 0.0), leather_mat, 28)
+	_add_cylinder(_seat_pivot, "SeatLeatherInlay", 0.218, 0.224, 0.004, Vector3(0.0, 0.056, 0.0), leather_mat, 28)
 
 	# Curved bentwood backrest & horseshoe armrests (rear is +Z so seated rider faces -Z)
 	_build_bentwood_backrest(_seat_pivot, bentwood_mat, brass_mat)
@@ -1286,8 +1286,8 @@ func _rebuild_visuals() -> void:
 func _build_bentwood_backrest(parent: Node3D, wood_mat: Material, brass_mat: Material) -> void:
 	# 1. Lower curved horseshoe rail (armrests + mid-back at local y = 0.255)
 	var hoop_angles_deg: Array[float] = [-78.0, -52.0, -26.0, 0.0, 26.0, 52.0, 78.0]
-	var hoop_r := 0.218
-	var hoop_y := 0.255
+	var hoop_r := 0.262
+	var hoop_y := 0.295
 	for idx in range(hoop_angles_deg.size() - 1):
 		var a0 := deg_to_rad(hoop_angles_deg[idx])
 		var a1 := deg_to_rad(hoop_angles_deg[idx + 1])
@@ -1305,8 +1305,8 @@ func _build_bentwood_backrest(parent: Node3D, wood_mat: Material, brass_mat: Mat
 
 	# 2. Upper curved crest rail (local y = 0.415 -> world y = 0.837)
 	var crest_angles_deg: Array[float] = [-48.0, -24.0, 0.0, 24.0, 48.0]
-	var crest_r := 0.232
-	var crest_y := 0.415
+	var crest_r := 0.285
+	var crest_y := 0.56
 	for idx in range(crest_angles_deg.size() - 1):
 		var a0 := deg_to_rad(crest_angles_deg[idx])
 		var a1 := deg_to_rad(crest_angles_deg[idx + 1])
@@ -1326,7 +1326,7 @@ func _build_bentwood_backrest(parent: Node3D, wood_mat: Material, brass_mat: Mat
 	var spindle_angles_deg: Array[float] = [-46.0, -23.0, 0.0, 23.0, 46.0]
 	for i in range(spindle_angles_deg.size()):
 		var a := deg_to_rad(spindle_angles_deg[i])
-		var p_bot := Vector3(sin(a) * 0.200, 0.050, cos(a) * 0.200)
+		var p_bot := Vector3(sin(a) * 0.242, 0.050, cos(a) * 0.242)
 		var p_top := Vector3(sin(a) * crest_r, crest_y - 0.008, cos(a) * crest_r)
 		_add_oriented_cylinder(parent, "BackSpindle_%d" % i, p_bot, p_top, 0.010, wood_mat, 10)
 		_add_cylinder(parent, "SpindleFerrule_%d" % i, 0.014, 0.014, 0.014, Vector3(p_bot.x, 0.062, p_bot.z), brass_mat, 10)
@@ -1334,7 +1334,7 @@ func _build_bentwood_backrest(parent: Node3D, wood_mat: Material, brass_mat: Mat
 	# 4. Two front armrest support posts (±78 deg)
 	for side_deg in [-78.0, 78.0]:
 		var a := deg_to_rad(side_deg)
-		var p_bot := Vector3(sin(a) * 0.205, 0.050, cos(a) * 0.205)
+		var p_bot := Vector3(sin(a) * 0.248, 0.050, cos(a) * 0.248)
 		var p_top := Vector3(sin(a) * hoop_r, hoop_y - 0.012, cos(a) * hoop_r)
 		var tag := "R" if side_deg > 0.0 else "L"
 		_add_oriented_cylinder(parent, "ArmPost_%s" % tag, p_bot, p_top, 0.012, wood_mat, 10)

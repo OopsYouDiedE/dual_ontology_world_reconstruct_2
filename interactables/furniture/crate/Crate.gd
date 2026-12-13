@@ -8,7 +8,7 @@ const PropPhysicsProfile := preload("res://interactables/PropPhysicsProfile.gd")
 const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s wooden crate interactable supporting two physical presets:
 ## - "40x40": 0.40m cube (8kg), carryable two-handed and placeable on GridTable (4x4 cells, zero offset).
-## - "80x80": 0.80m cube (35kg), push-only heavy crate with upright angular locks.
+## - "80x80": heavy two-handed cargo and a stable climbing step.
 
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
@@ -87,7 +87,12 @@ func get_half_height() -> float:
 
 
 func is_carryable() -> bool:
-	return size_preset == "40x40"
+	return true
+
+
+func can_mantle() -> bool:
+	return size_preset == "80x80" and not _carried and not _table_placed \
+		and global_basis.y.y > 0.98 and linear_velocity.length_squared() < 0.09 and angular_velocity.length_squared() < 0.09
 
 
 func is_throwable() -> bool:
@@ -166,23 +171,24 @@ func get_interactable() -> Node:
 func make_inventory_item() -> Dictionary:
 	if not is_carryable():
 		return {}
+	var cells := Vector2i(4, 4) if is_table_placeable() else Vector2i(8, 8)
 	var item := ITEM_DATA_SCRIPT.make_item(
-		"crate_40x40",
+		"crate_" + size_preset,
 		resolve_title(),
 		ITEM_DATA_SCRIPT.SIZE_LARGE,
-		Vector2i(4, 4),
+		cells,
 		"",
 		0,
-		"Carryable 40x40cm wooden crate (4x4 table footprint)",
+		"双手木箱 %s cm" % size_preset,
 		"",
 		Vector2i.ZERO,
 		true
 	)
 	item["grip_mode"] = "two_handed"
 	item["requires_both_hands_empty"] = true
-	item["grid_size"] = Vector2i(4, 4)
-	item["table_footprint"] = Vector2i(4, 4)
-	item["allow_table_place"] = true
+	item["grid_size"] = cells
+	item["table_footprint"] = cells
+	item["allow_table_place"] = is_table_placeable()
 	item["mesh_scene_path"] = CRATE_SCENE_PATH
 	item["size_preset"] = size_preset
 	item["category"] = "prop"
@@ -551,14 +557,9 @@ func _sync_interactable() -> void:
 	_interactable.set("verb_en", resolved_verb)
 	_interactable.set("anchor_offset", Vector3(0.0, get_crate_dimension() + 0.08, 0.0))
 
-	if is_carryable():
-		_interactable.set("interactable_id", "crate_%d" % get_instance_id())
-		_interactable.set("action_id", "carry_crate::%d" % get_instance_id())
-		_interactable.set("enabled", not _carried and not _table_placed)
-	else:
-		_interactable.set("interactable_id", "crate_heavy_%d" % get_instance_id())
-		_interactable.set("action_id", "")
-		_interactable.set("enabled", false)
+	_interactable.set("interactable_id", "crate_%d" % get_instance_id())
+	_interactable.set("action_id", "carry_crate::%d" % get_instance_id())
+	_interactable.set("enabled", not _carried and not _table_placed)
 
 
 static func _make_mat(albedo: Color, metallic: float, roughness: float) -> StandardMaterial3D:

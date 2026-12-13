@@ -338,17 +338,10 @@ func _on_container_equipped(kind: StringName, container_item: Dictionary, extra_
 func _on_items_dropped_to_world(items: Array[Dictionary]) -> void:
 	if items.is_empty():
 		return
-	var base_pos := get_player_position()
-	var fwd := Vector3(0.0, 0.0, -1.0)
-	if is_instance_valid(_player):
-		fwd = Vector3(-sin(_player.yaw), 0.0, -cos(_player.yaw)).normalized()
+	var base := _player.compute_drop_transform(0.85, 0.0)
 	for i in range(items.size()):
 		var item: Dictionary = items[i]
-		var lateral := Vector3(-fwd.z, 0.0, fwd.x) * (float(i) * 0.22)
-		var drop_pos := base_pos + fwd * 0.85 + lateral
-		drop_pos.x = clampf(drop_pos.x, -4.0, 4.0)
-		drop_pos.z = clampf(drop_pos.z, -4.0, 4.0)
-		drop_pos.y = 0.0
+		var drop_pos := base * Vector3(float(i) * 0.22, 0, 0)
 		_spawn_world_pickup(item, drop_pos, true)
 		_dropped_count += 1
 		_last_feedback = "Dropped %s onto floor at (%.2f, %.2f)." % [

@@ -35,6 +35,8 @@ const DEFAULT_COLLISION_MASK: int = 5
 const FRONT_FACE_DOT_THRESHOLD: float = 0.05
 const MIN_INTENSITY_THRESHOLD: float = 0.04
 const MAX_BEAM_SLOTS: int = 2
+const HARD_BOUNCE_LIMIT := 8
+const MirrorPass := preload("res://framework/rendering/PlanarMirrorPass.gd")
 const CASTER_WHEEL_RADIUS: float = 0.028
 const MOVE_RESCAN_DIST_SQ: float = 0.0004 # (0.02m)^2
 const MOVE_RESCAN_ANGLE_RAD: float = 0.00872665 # deg_to_rad(0.5)
@@ -856,7 +858,7 @@ func on_mirror_beam_changed(
 
 	# Strict cycle prevention: reject any chain that already passed through this mirror.
 	var my_id: int = get_instance_id()
-	if visited_chain.has(my_id):
+	if visited_chain.has(my_id) or visited_chain.size() >= HARD_BOUNCE_LIMIT or bounce_depth >= HARD_BOUNCE_LIMIT:
 		if _incoming_sources.has(src_id):
 			_incoming_sources.erase(src_id)
 			_trigger_reflection_update()
@@ -1178,7 +1180,8 @@ func force_rescan() -> void:
 		var target_changed: bool = (not was_lit) or (absf(prev_t_intensity - intensity) > 0.03)
 		var dir_changed: bool = prev_t_dir.distance_squared_to(b_dir) > 1e-5
 		var missing_upstream_sync: bool = (target is BrassMirrorProp) and not (target as BrassMirrorProp).has_incoming_source(self)
-		var should_notify: bool = target_changed or (dir_changed and target is BrassMirrorProp) or missing_upstream_sync
+		var path_changed: bool = prev_rec.get("chain", PackedInt64Array()) != b_chain
+		var should_notify: bool = target_changed or ((dir_changed or path_changed) and target is BrassMirrorProp) or missing_upstream_sync
 
 		_tag_target(target, intensity, my_path, beam_origin, b_dir, b_color, b_depth, b_chain, should_notify)
 		if target_changed:
@@ -1234,7 +1237,7 @@ func _select_active_incoming_beams() -> Array[Dictionary]:
 	for src_id in _incoming_sources.keys():
 		var entry: Dictionary = _incoming_sources[src_id] as Dictionary
 		var depth: int = int(entry.get("bounce_depth", 0))
-		if depth >= max_bounce_depth:
+		if depth >= mini(max_bounce_depth, HARD_BOUNCE_LIMIT):
 			continue
 		var chain: PackedInt64Array = entry.get("chain", PackedInt64Array()) as PackedInt64Array
 		if chain.has(my_id):
@@ -1319,6 +1322,8 @@ func _scan_reflected_targets(
 	var space_state: PhysicsDirectSpaceState3D = world.direct_space_state
 	var cos_limit: float = cos(deg_to_rad(reflection_angle_deg))
 	var candidates: Array[Node] = get_tree().get_nodes_in_group(target_group)
+	var next_glass: Node3D
+	var nearest := INF
 
 	for raw_node in candidates:
 		if not (raw_node is Node3D) or not is_instance_valid(raw_node):
@@ -1336,6 +1341,21 @@ func _scan_reflected_targets(
 
 		var sample_offset: Vector3 = target.get_meta(META_LIGHT_SAMPLE_OFFSET, Vector3.ZERO) as Vector3
 		var target_pos: Vector3 = target.global_position + sample_offset
+		if target is BrassMirrorProp:
+			# Only a ray hitting the finite front aperture can continue to another mirror.
+			var other := target as BrassMirrorProp
+			var normal := other.get_mirror_normal()
+			var incidence := refl_dir.dot(normal)
+			if incidence >= -FRONT_FACE_DOT_THRESHOLD:
+				continue
+			var t := (other.get_mirror_surface_origin() - origin).dot(normal) / incidence
+			if t <= 0.04 or t >= nearest:
+				continue
+			target_pos = origin + refl_dir * t
+			var point := other._mirror_pivot.to_local(target_pos)
+			var cfg := other.get_preset_config()
+			if absf(point.x) > float(cfg.glass_width) * 0.5 or absf(point.y) > float(cfg.glass_height) * 0.5:
+				continue
 		var to_target: Vector3 = target_pos - origin
 		var dist: float = to_target.length()
 		if dist < 0.04 or dist > reflection_range:
@@ -1356,14 +1376,21 @@ func _scan_reflected_targets(
 
 		_ray_query.from = origin
 		_ray_query.to = target_pos
-		_ray_query.collision_mask = occlusion_mask
+		_ray_query.collision_mask = occlusion_mask | DEFAULT_COLLISION_LAYER
 		_ray_query.exclude = _scratch_exclude_rids
 		if space_state.intersect_ray_into(_ray_query, _ray_result):
 			continue
 
 		var dist_factor: float = clampf(1.0 - (dist / reflection_range) * 0.65, 0.20, 1.0)
 		var cone_factor: float = clampf((cos_angle - cos_limit) / maxf(1.0 - cos_limit, 0.05), 0.25, 1.0)
-		var final_intensity: float = clampf(base_intensity * dist_factor * cone_factor, MIN_INTENSITY_THRESHOLD, 1.0)
+		var final_intensity := minf(base_intensity * dist_factor * cone_factor, 1.0)
+		if final_intensity < MIN_INTENSITY_THRESHOLD:
+			continue
+		if target is BrassMirrorProp:
+			if is_instance_valid(next_glass):
+				new_lit.erase(next_glass)
+			next_glass = target
+			nearest = dist
 		new_lit[target] = final_intensity
 
 	return new_lit
@@ -1602,6 +1629,8 @@ func _rebuild_mirror() -> void:
 	# Reflective silvered glass slab (-Z front face)
 	_glass_mesh = _add_box(_mirror_pivot, "MirrorGlass", Vector3(gw, gh, 0.008), Vector3(0.0, 0.0, -(frame_d * 0.20)), _mirror_mat)
 	_glass_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not Engine.is_editor_hint():
+		MirrorPass.register.call_deferred(_glass_mesh)
 
 	# Decorative inner brass highlight bezel strip
 	_add_box(_mirror_pivot, "InnerGlintTop", Vector3(gw * 0.92, 0.008, 0.006), Vector3(0.0, gh * 0.47, -(frame_d * 0.34)), _highlight_mat)
@@ -1724,15 +1753,6 @@ func _apply_reflection_visuals() -> void:
 		total_intensity = minf(total_intensity + float(beam.get("intensity", 0.0)), 1.35)
 
 	var shimmer: float = (0.12 * sin(_shimmer_phase * 5.2)) if _is_reflecting else 0.0
-
-	if _mirror_mat != null:
-		if _is_reflecting and total_intensity > 0.0:
-			_mirror_mat.emission_enabled = true
-			_mirror_mat.emission = _active_reflected_color
-			_mirror_mat.emission_energy_multiplier = maxf(0.65 + total_intensity * 1.45 + shimmer + _beam_lock_pulse * 0.95, 0.0)
-		else:
-			_mirror_mat.emission_enabled = false
-			_mirror_mat.emission_energy_multiplier = 0.0
 
 	if _highlight_mat != null:
 		var pulse_energy: float = _detent_pulse * 2.2 + _beam_lock_pulse * 1.4

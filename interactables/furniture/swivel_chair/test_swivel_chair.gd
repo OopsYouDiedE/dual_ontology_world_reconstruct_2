@@ -1,7 +1,7 @@
 extends "res://interactables/InteractableTest.gd"
 ## Interactive whitebox arena + automated verification suite for SwivelChairProp.
 ## Covers all Round 1 mechanics:
-##   1. Sit & Scoot (`sit_and_scoot`): [E] to sit, WASD foot-scoot, mouse/LMB/RMB/Q/E seat spin,
+##   1. Sit & Scoot (`sit_and_scoot`): [E] to sit, WASD foot-scoot, Q/C seat spin,
 ##      [Space] dismount, automatic downhill slope acceleration.
 ##   2. Push & Corridor Glide: `&"pushable"` profile, long-distance corridor roll into far-end
 ##      pressure plate, proportional caster wheel rotation & procedural rolling audio.
@@ -88,10 +88,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _has_active_modal():
 		return
 	if is_instance_valid(_seated_chair) and _seated_chair.is_occupied():
-		if event is InputEventMouseMotion:
-			var mm := event as InputEventMouseMotion
-			_seated_chair.apply_seat_spin_impulse(clampf(-mm.relative.x * 0.022, -1.2, 1.2))
-		elif event is InputEventKey:
+		if event is InputEventKey:
 			var ke := event as InputEventKey
 			if ke.pressed and not ke.echo:
 				var code := ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
@@ -107,11 +104,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_update_hud()
 					get_viewport().set_input_as_handled()
 					return
-				elif code == KEY_SPACE or code == KEY_ESCAPE or code == KEY_E:
-					var height_held := Input.is_key_pressed(KEY_R) or Input.is_key_pressed(KEY_F)
-					var spin_held := Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_C) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
-					if _seated_chair.can_dismount_now(height_held, spin_held):
-						exit_seated_chair()
+				elif code == KEY_SPACE or event.is_action_pressed(&"ui_cancel"):
+					exit_seated_chair()
 					get_viewport().set_input_as_handled()
 					return
 		return
@@ -178,7 +172,7 @@ func try_sit_chair(chair: SwivelChairScript) -> Dictionary:
 		return {"ok": false, "reason": "enter_failed"}
 	_seated_chair = chair
 	_player.global_position = chair.get_seat_world_transform().origin
-	_last_feedback = "Seated! [WASD] Scoot | [Q/C / Mouse / LMB / RMB] Spin | [R/F] Height | [Space/E] Dismount"
+	_last_feedback = "Seated! [WASD] Scoot | [Q/C] Spin | [R/F] Height | [Space/E] Dismount"
 	_update_hud()
 	return {"ok": true, "chair": chair}
 
@@ -392,7 +386,7 @@ func run_automated_verification() -> Dictionary:
 		and absf(max_seat_top - 0.54) <= 0.002
 		and absf(h_min - 0.44) <= 0.001
 		and absf(min_seat_top - 0.44) <= 0.002
-		and absf(min_back_y - (min_pivot_y + 0.238)) <= 0.002
+		and absf(min_back_y - (back_cs.shape as BoxShape3D).size.y * 0.5 - min_seat_top) <= 0.002
 		and absf(h_reset - 0.48) <= 0.001
 	)
 

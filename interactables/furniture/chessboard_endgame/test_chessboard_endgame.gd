@@ -354,7 +354,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _has_active_modal():
 		return
 	if is_instance_valid(_fen_edit) and _fen_edit.has_focus():
-		if event is InputEventKey and event.pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		if event.is_action_pressed(&"ui_cancel"):
 			_fen_edit.release_focus()
 			get_viewport().set_input_as_handled()
 		return
@@ -362,7 +362,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		var code: Key = ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
 		match code:
-			KEY_ESCAPE:
+			KEY_ESCAPE, KEY_QUOTELEFT:
 				if _chess.is_awaiting_promotion():
 					_chess.cancel_promotion()
 					get_viewport().set_input_as_handled()

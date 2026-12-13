@@ -120,7 +120,12 @@ func _find_nearest_cart() -> HandcartPropScript:
 
 func _reset_test_bay() -> void:
 	if is_instance_valid(_cargo):
-		_inventory.drop_hand_item()
+		# Reset returns cargo to its recorded bay even if the selected drop cell is full.
+		var held := _cargo
+		_player.release_two_handed()
+		held.reparent(_crates_root, true)
+		held.set_carried_state(false)
+		_thrown_cargo(held, Vector3.ZERO, Vector3.ZERO)
 	if is_instance_valid(_active_cart):
 		_player.dismount_interactive_prop()
 		_active_cart = null

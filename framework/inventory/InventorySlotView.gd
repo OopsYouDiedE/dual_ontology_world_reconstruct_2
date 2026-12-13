@@ -18,7 +18,6 @@ const _Glyphs := preload("res://framework/inventory/InventoryGlyphDrawer.gd")
 
 signal slot_hovered(container: _Container, placement: Dictionary)
 signal slot_clicked(slot_id: StringName, slot_index: int)
-signal slot_right_clicked(container: _Container, placement: Dictionary, slot_id: StringName, slot_index: int)
 signal slot_double_clicked(container: _Container, placement: Dictionary, slot_id: StringName, slot_index: int)
 signal interaction_feedback(kind: StringName)
 
@@ -35,8 +34,6 @@ var _flash_alpha: float = 0.0
 var _flash_tween: Tween = null
 var _lmb_press_active: bool = false
 var _lmb_press_pos: Vector2 = Vector2.ZERO
-var _rmb_press_active: bool = false
-var _rmb_press_pos: Vector2 = Vector2.ZERO
 
 
 func setup(
@@ -116,19 +113,7 @@ func _gui_input(event: InputEvent) -> void:
 				var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
 				if was_click and not dragging and mb.position.distance_to(_lmb_press_pos) <= 6.0:
 					slot_clicked.emit(_slot_id, _slot_index)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			if mb.pressed:
-				_rmb_press_active = true
-				_rmb_press_pos = mb.position
-			else:
-				var was_rmb := _rmb_press_active
-				_rmb_press_active = false
-				var dragging := get_viewport() != null and get_viewport().gui_is_dragging()
-				if was_rmb and not dragging and mb.position.distance_to(_rmb_press_pos) <= 6.0:
-					var p := _get_placement()
-					if not p.is_empty():
-						slot_right_clicked.emit(_container, p, _slot_id, _slot_index)
-						accept_event()
+
 
 
 func _notification(what: int) -> void:
@@ -136,13 +121,11 @@ func _notification(what: int) -> void:
 		_hovered = false
 		_drag_valid = 0
 		_lmb_press_active = false
-		_rmb_press_active = false
 		slot_hovered.emit(_container, {})
 		queue_redraw()
 	elif what == NOTIFICATION_DRAG_END:
 		_drag_valid = 0
 		_lmb_press_active = false
-		_rmb_press_active = false
 		queue_redraw()
 
 

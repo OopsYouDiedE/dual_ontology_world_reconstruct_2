@@ -121,7 +121,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT:
 			_looking = mb.pressed
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking else Input.MOUSE_MODE_VISIBLE
+			var guard := get_node_or_null("/root/WindowFocusMouseGuard")
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _looking and guard != null and guard.can_capture_mouse() else Input.MOUSE_MODE_VISIBLE
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_speed = minf(_speed * 1.25, 60.0)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:

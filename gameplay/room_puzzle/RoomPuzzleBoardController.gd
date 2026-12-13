@@ -125,7 +125,7 @@ class RuntimeBoardCanvas extends Control:
 			if event.button_index == MOUSE_BUTTON_LEFT:
 				controller_ref._on_board_grid_left_click(c)
 				accept_event()
-			elif event.button_index == MOUSE_BUTTON_RIGHT:
+			elif event.button_index == MOUSE_BUTTON_MIDDLE:
 				controller_ref._on_board_grid_right_click(c)
 				accept_event()
 
@@ -426,7 +426,7 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kev := event as InputEventKey
 		var k := kev.physical_keycode if kev.physical_keycode != KEY_NONE else kev.keycode
-		if k == KEY_ESCAPE:
+		if event.is_action_pressed(&"ui_cancel"):
 			set_board_mode(false)
 			get_viewport().set_input_as_handled()
 		elif k == KEY_R and _held_piece_id != "":
@@ -536,7 +536,7 @@ func _build_board_modal() -> void:
 	grid_panel.add_child(_board_canvas)
 
 	var tip := Label.new()
-	tip.text = "左键拿起/放置 · 右键或 R 旋转 · 悬停实时预览"
+	tip.text = "左键拿起/放置 · R 或中键旋转 · 右键退出 · 悬停实时预览"
 	tip.add_theme_font_size_override("font_size", 11)
 	tip.add_theme_color_override("font_color", Color("94a3b8"))
 	left_col.add_child(tip)

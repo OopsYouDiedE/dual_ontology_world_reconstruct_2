@@ -299,6 +299,9 @@ var _throw_lmb_held := false
 var _throw_charge_time := 0.0
 var _throw_cancelled := false
 var _throw_aim_fov_t := 0.0
+var _carry_shoulder := 0.0
+var _throw_shape := SphereShape3D.new()
+var _throw_sweep := PhysicsShapeQueryParameters3D.new()
 var _throw_arc_visible := false
 var _throw_arc_inst: MeshInstance3D = null
 var _throw_arc_mesh: ImmediateMesh = null
@@ -728,6 +731,7 @@ func leave_focus() -> void:
 	yaw = body_yaw
 	pitch = deg_to_rad(-14.0)
 	_look_pending = Vector2.ZERO
+	_stand_t = 1.0
 	_begin_blend(FOCUS_OUT)
 	_set_state(EXPLORE)
 
@@ -856,6 +860,8 @@ func _get_two_handed_half_size(prop: Node3D) -> float:
 
 
 func _compute_two_hand_socket_offset(prop: Node3D, half_size: float) -> Vector3:
+	if prop.has_method("get_folded_length"):
+		return Vector3(0.12, 0.36, -0.55)
 	var z_off := -(0.32 + half_size)
 	var center_y := clampf(1.04 - (half_size - 0.20) * 0.35, 0.88, 1.12)
 	var is_bottom_pivot := is_instance_valid(prop) and (prop.has_method("get_crate_dimension") or prop.has_method("get_half_height"))
@@ -1018,6 +1024,8 @@ func _ensure_throw_arc_mesh() -> void:
 	_throw_arc_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_throw_arc_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_throw_arc_mat.vertex_color_use_as_albedo = true
+	_throw_arc_mat.no_depth_test = true
+	_throw_arc_mat.render_priority = 5
 	_throw_arc_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_throw_arc_inst = MeshInstance3D.new()
 	_throw_arc_inst.name = "ThrowArcPreview"
@@ -1039,8 +1047,15 @@ func _hide_throw_arc() -> void:
 		_throw_arc_mesh.clear_surfaces()
 
 
+func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, color: Color) -> void:
+	var side := (b - a).cross(normal).normalized() * half_width
+	_throw_arc_mesh.surface_set_color(color)
+	for vertex in [a-side, b-side, a+side, a+side, b-side, b+side]:
+		_throw_arc_mesh.surface_add_vertex(vertex)
+
+
 func _update_throw_arc_visual() -> void:
-	if not _throw_lmb_held or _throw_cancelled or _throw_charge_time < THROW_QUICK_THRESHOLD or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed):
+	if not _throw_lmb_held or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1067,35 +1082,40 @@ func _update_throw_arc_visual() -> void:
 	if prop is CollisionObject3D:
 		_throw_ray_exclude.append((prop as CollisionObject3D).get_rid())
 
-	var base_col := Color(0.95, 0.93, 0.86, 0.78).lerp(Color(1.0, 0.78, 0.42, 0.92), charge_ratio)
+	var base_col := Color(0.05, 0.94, 0.97, 0.98).lerp(Color(1.0, 0.60, 0.10, 1.0), charge_ratio)
 	_throw_arc_mesh.clear_surfaces()
-	_throw_arc_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+	_throw_arc_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var hit_found := false
 	var hit_pos := Vector3.ZERO
 	var hit_normal := Vector3.UP
 	var prev := p
 	var sim_v := v
 	var damp_factor := exp(-eff_damp * THROW_ARC_DT) if eff_damp > 0.0001 else 1.0
-	_ray_query.collision_mask = collision_mask
-	_ray_query.exclude = _throw_ray_exclude
+	_throw_shape.radius = sol.half_size
+	_throw_sweep.shape = _throw_shape
+	_throw_sweep.collision_mask = collision_mask
+	_throw_sweep.exclude = _throw_ray_exclude
 	for i in THROW_ARC_STEPS:
 		sim_v = (sim_v + g_vec * THROW_ARC_DT) * damp_factor
 		var next := prev + sim_v * THROW_ARC_DT
-		_ray_query.from = prev
-		_ray_query.to = next
+		_throw_sweep.transform = Transform3D(Basis.IDENTITY, prev)
+		_throw_sweep.motion = next - prev
+		var sweep := space.cast_motion(_throw_sweep)
 		var seg_end := next
-		if space.intersect_ray_into(_ray_query, _ray_result):
-			seg_end = _ray_result.position
-			hit_pos = _ray_result.position
-			hit_normal = _ray_result.normal.normalized()
+		if sweep.size() == 2 and sweep[0] < 1.0:
+			seg_end = prev.lerp(next, sweep[0])
+			_throw_sweep.transform.origin = prev.lerp(next, sweep[1])
+			_throw_sweep.motion = Vector3.ZERO
+			var rest := space.get_rest_info(_throw_sweep)
+			hit_normal = rest.get("normal", Vector3.UP)
+			hit_pos = rest.get("point", seg_end - hit_normal * _throw_shape.radius)
 			hit_found = true
 		var fade := clampf(float(i + 1) / 3.0, 0.25, 1.0) * (1.0 - 0.45 * float(i) / float(THROW_ARC_STEPS))
 		var dash_end := prev.lerp(seg_end, 0.62)
 		var col := Color(base_col.r, base_col.g, base_col.b, base_col.a * fade)
-		_throw_arc_mesh.surface_set_color(col)
-		_throw_arc_mesh.surface_add_vertex(prev)
-		_throw_arc_mesh.surface_set_color(col)
-		_throw_arc_mesh.surface_add_vertex(dash_end)
+		var width := clampf(camera.global_position.distance_to(prev) * 0.0038, 0.014, 0.048)
+		_arc_strip(prev, dash_end, camera.global_position - prev, width * 1.6, Color(0.03, 0.12, 0.16, 0.82))
+		_arc_strip(prev, dash_end, camera.global_position - prev, width, col)
 		prev = next
 		if hit_found:
 			break
@@ -1112,10 +1132,8 @@ func _update_throw_arc_visual() -> void:
 			var a1 := TAU * float(s + 1) / float(THROW_RING_SEGMENTS)
 			var r0 := ring_center + (tangent * cos(a0) + bitangent * sin(a0)) * ring_r
 			var r1 := ring_center + (tangent * cos(a1) + bitangent * sin(a1)) * ring_r
-			_throw_arc_mesh.surface_set_color(ring_col)
-			_throw_arc_mesh.surface_add_vertex(r0)
-			_throw_arc_mesh.surface_set_color(ring_col)
-			_throw_arc_mesh.surface_add_vertex(r1)
+			_arc_strip(r0, r1, hit_normal, 0.030, Color(0.03, 0.12, 0.16, 0.86))
+			_arc_strip(r0, r1, hit_normal, 0.018, ring_col)
 
 	_throw_arc_mesh.surface_end()
 	_throw_arc_inst.global_transform = Transform3D.IDENTITY
@@ -1124,6 +1142,10 @@ func _update_throw_arc_visual() -> void:
 
 
 func compute_drop_transform(distance: float = 0.85, half_height: float = 0.2) -> Transform3D:
+	var inv := _get_valid_inventory()
+	if inv != null and inv.get("pending_world_drop") is Transform3D:
+		var surface: Transform3D = inv.get("pending_world_drop")
+		return surface.translated_local(Vector3.UP * half_height)
 	var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw)).normalized()
 	var drop_dist := maxf(distance, 0.2)
 	var origin_chest := global_position + Vector3.UP * maxf(half_height + 0.35, 0.55)
@@ -2254,6 +2276,8 @@ func _process(delta: float) -> void:
 	if _carry_hands != null:
 		_carry_hands.read_amount = lantern_read
 	_shoulder = move_toward(_shoulder, shoulder_sign, delta * 2.0 / SHOULDER_SWAP_TIME)
+	var carrying := is_carrying_two_handed() and not is_mounted_on_prop()
+	_carry_shoulder = lerpf(_carry_shoulder, 0.34 if carrying else 0.0, Feel.exp_damp(8.0, delta))
 	var target := _state_target(delta)
 	var target_fov := _state_fov()
 	if _blend_t < 1.0:
@@ -2319,7 +2343,7 @@ func _update_camera_physics_probes() -> void:
 	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t + _ride_cam_height_bonus
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	_cached_tight_target = _tight_target(pivot)
-	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder
+	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
 	var side := lerpf(sx, minf(sx, camera_feel.tight_shoulder), tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
@@ -2368,7 +2392,7 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	var in_physics := Engine.is_in_physics_frame()
 	var tight_want := _tight_target(pivot) if in_physics else _cached_tight_target
 	tight = lerpf(tight, tight_want, Feel.exp_damp(6.0, delta)) if delta > 0.0 else tight_want
-	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder
+	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
 	var side := lerpf(sx, minf(sx, camera_feel.tight_shoulder), tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
@@ -2501,7 +2525,7 @@ func _update_crouch_capsule(delta: float) -> void:
 
 
 func _try_start_ledge_climb(airborne: bool = false) -> bool:
-	if not is_inside_tree() or _char_anim == null or not _char_anim.has_clip(&"climb_up"):
+	if not is_inside_tree() or is_carrying_two_handed():
 		return false
 	var world := get_world_3d()
 	if world == null or world.direct_space_state == null:
@@ -2546,12 +2570,13 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 			_ray_query.to = _ray_query.from + dir * 1.05
 			if space.intersect_ray_into(_ray_query, _ray_result):
 				var wall_col := _ray_result.collider
-				if wall_col is RigidBody3D or (wall_col is Node and (wall_col as Node).is_in_group(&"rideable_ball")):
+				if wall_col is RigidBody3D and not (wall_col.has_method("can_mantle") and wall_col.can_mantle()):
 					continue
 				found_wall = true
 				break
 		if not found_wall:
 			continue
+		var support := _ray_result.collider as RigidBody3D
 		var wall_pos: Vector3 = _ray_result.position
 		var wall_n: Vector3 = _ray_result.normal
 		if absf(wall_n.y) > 0.45:
@@ -2585,6 +2610,8 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 			_ray_query.from = probe_xz + Vector3.UP * pt
 			_ray_query.to = probe_xz + Vector3.UP * probe_bot
 			if not space.intersect_ray_into(_ray_query, _ray_result):
+				continue
+			if support != null and support != _ray_result.collider:
 				continue
 			var top_pos: Vector3 = _ray_result.position
 			var top_n: Vector3 = _ray_result.normal
@@ -2622,7 +2649,8 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	_climb_dur = 0.62
 	velocity = Vector3.ZERO
 	floor_snap_length = 0.0
-	_char_anim.play_gesture(&"climb_up", _climb_dur, 1.05)
+	if _char_anim != null and _char_anim.has_clip(&"climb_up"):
+		_char_anim.play_gesture(&"climb_up", _climb_dur, 1.05)
 	ledge_climb_started.emit()
 	return true
 
@@ -3218,7 +3246,8 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 		return false
 	if prop == self or is_ancestor_of(prop) or _dismounting_interactive_prop or _mount_prop_cooldown > 0.0:
 		return false
-	if is_carrying_two_handed() or is_riding_ball() or is_mounted_on_prop():
+	var keep_hands := prop.has_method("allows_held_cargo") and bool(prop.allows_held_cargo())
+	if (is_carrying_two_handed() and not keep_hands) or is_riding_ball() or is_mounted_on_prop():
 		return false
 	if _action_state in [&"climbing", &"mounting_ball", &"riding_ball", &"mounted_prop", &"downed", &"sitting"]:
 		return false
@@ -3228,7 +3257,7 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 
 	var inv := _get_valid_inventory()
 	var stowed_inv := false
-	if inv != null:
+	if inv != null and not keep_hands:
 		var activity_id: StringName = prop.call("get_prop_kind") if prop.has_method("get_prop_kind") else &"interactive_prop"
 		if inv.has_method("prepare_hands_for_activity"):
 			var prep: Variant = inv.call("prepare_hands_for_activity", activity_id, false)
@@ -3390,9 +3419,9 @@ func _tick_mounted_interactive_prop(
 		else:
 			var spin := 0.0
 			if controls and _is_window_focused() and not _has_active_modal():
-				spin = float(Input.is_physical_key_pressed(KEY_Q) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) - float(Input.is_physical_key_pressed(KEY_C) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT))
+				spin = float(Input.is_physical_key_pressed(KEY_Q)) - float(Input.is_physical_key_pressed(KEY_C))
 			var seat: Transform3D = prop.get_seat_world_transform()
-			prop.apply_sit_scoot_input(seat.basis * Vector3(raw_axes.x, 0, raw_axes.y), spin, sprint_held, delta)
+			prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), spin, sprint_held, delta)
 			global_position = seat.origin
 			body_yaw = seat.basis.get_euler().y
 	elif prop.has_method("apply_rider_input"):

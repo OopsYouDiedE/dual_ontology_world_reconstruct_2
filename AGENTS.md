@@ -16,5 +16,6 @@ Godot 4.8 (Forward+, GDScript) clean whitebox testing repository.
 - `tests/` & `tools/`: Headless verification tests, capture scripts, and repo maintenance hooks.
 
 ## Verification Commands
+- Keep the desktop pointer free during automation. Prefer headless tests. For any graphical test or capture, pass `--no-mouse-capture` after the Godot `--` separator. Manual F6 play captures the cursor by default.
 - Broken-link check: `godot --headless --path . -s res://addons/path_guard/check.gd`
 - Layout audit: `godot --headless --path . -s res://tools/repo/architecture_audit.gd`

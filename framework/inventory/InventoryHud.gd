@@ -161,10 +161,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			var ke := event as InputEventKey
 			if ke.pressed and not ke.echo and _key_code(ke) == KEY_R:
 				want_rotate = true
-		elif event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
-				want_rotate = true
 		if want_rotate:
 			var drag_data: Variant = get_viewport().gui_get_drag_data()
 			if drag_data is Dictionary and (drag_data as Dictionary).has("item"):
@@ -440,7 +436,6 @@ func _ensure_ui() -> void:
 	_right_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_right_hand_view.slot_hovered.connect(_on_item_hovered)
 	_right_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
-	_right_hand_view.slot_right_clicked.connect(_on_slot_quick_action)
 	_right_hand_view.slot_double_clicked.connect(_on_slot_quick_action)
 	_right_hand_view.interaction_feedback.connect(_play_ui_sfx)
 	_hands_row.add_child(_right_hand_view)
@@ -450,7 +445,6 @@ func _ensure_ui() -> void:
 	_left_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_left_hand_view.slot_hovered.connect(_on_item_hovered)
 	_left_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
-	_left_hand_view.slot_right_clicked.connect(_on_slot_quick_action)
 	_left_hand_view.slot_double_clicked.connect(_on_slot_quick_action)
 	_left_hand_view.interaction_feedback.connect(_play_ui_sfx)
 	_hands_row.add_child(_left_hand_view)
@@ -614,7 +608,7 @@ func _is_item_readable(item: Dictionary) -> bool:
 
 
 func _on_grid_item_clicked(container: _Container, placement: Dictionary, button: int) -> void:
-	if placement.is_empty() or (button != MOUSE_BUTTON_RIGHT and not (button == MOUSE_BUTTON_LEFT and Input.is_key_pressed(KEY_SHIFT) and _inventory.has_quick_place_handler())):
+	if placement.is_empty() or button != MOUSE_BUTTON_LEFT or not Input.is_key_pressed(KEY_SHIFT) or not _inventory.has_quick_place_handler():
 		return
 	_handle_item_quick_action(container, str(placement.get("uid", "")))
 
@@ -649,7 +643,7 @@ func _handle_item_quick_action(container: _Container, uid: String) -> void:
 		item_read_requested.emit(container.container_id, uid, item.duplicate(true))
 		_play_ui_sfx(&"click")
 		return
-	# When a focused furniture/table/drawer quick-place handler is active, let it own RMB placement
+	# When a focused furniture/table/drawer quick-place handler is active, let it own quick placement
 	if _inventory.has_quick_place_handler():
 		_play_ui_sfx(&"snap" if _inventory.try_quick_place_item(container, uid) else &"invalid")
 		return
@@ -751,7 +745,6 @@ func _refresh_view() -> void:
 			var sv := _SlotView.new()
 			sv.slot_hovered.connect(_on_item_hovered)
 			sv.slot_clicked.connect(_on_radial_slot_clicked)
-			sv.slot_right_clicked.connect(_on_slot_quick_action)
 			sv.slot_double_clicked.connect(_on_slot_quick_action)
 			sv.interaction_feedback.connect(_play_ui_sfx)
 			_strap_row.add_child(sv)
@@ -768,9 +761,9 @@ func _refresh_view() -> void:
 		if container != null:
 			total += container.get_item_count()
 	_summary.text = "%d 件" % total
-	_instructions.text = "拖动摆放    R  旋转    右键快放" if anchor_right_side else "拖动整理    R  旋转    右键取用或收起"
+	_instructions.text = "拖动摆放    R  旋转    双击快放" if anchor_right_side else "拖动整理    R  旋转    双击取用或收起"
 	if _inventory != null and _inventory.get_active_world_container() != null:
-		_instructions.text = "拖动整理    R  旋转    右键快速转移"
+		_instructions.text = "拖动整理    R  旋转    双击快速转移"
 	var has_bag := bag_c != null
 	_bag_sep.visible = has_bag
 	_bag_section.visible = has_bag
@@ -811,15 +804,15 @@ func _on_item_hovered(container: _Container, placement: Dictionary) -> void:
 	var desc_str := (" — " + desc) if not desc.is_empty() else ""
 	var action_hint := ""
 	if _is_item_readable(item):
-		action_hint = " · [右键]阅读"
+		action_hint = " · [双击]阅读"
 	elif _inventory != null and _inventory.has_quick_place_handler():
-		action_hint = " · [右键]快放"
+		action_hint = " · [双击]快放"
 	elif container != null and (container.container_id == _SlotInventory.SLOT_RIGHT_HAND or container.container_id == _SlotInventory.SLOT_LEFT_HAND):
-		action_hint = "" if _ItemData.is_two_handed(item) else " · [右键]收起"
+		action_hint = "" if _ItemData.is_two_handed(item) else " · [双击]收起"
 	elif _inventory != null and _inventory.get_active_world_container() != null:
-		action_hint = " · [右键]快移"
+		action_hint = " · [双击]快移"
 	else:
-		action_hint = " · [右键]手持"
+		action_hint = " · [双击]手持"
 	_hover_label.text = "%s%s%s%s" % [nm, tag_str, desc_str, action_hint]
 	_hover_bar.visible = true
 	_position_floating_overlays()

@@ -1,6 +1,6 @@
 extends RefCounted
 ## Keyboard and pointer routing after GUI controls, surface placement and menus.
-## A world click never captures. Only an explicit, non-repeated F1 press may do so.
+## The click used to regain mouse look cannot also start a throw.
 static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 	if not player.controls or not player._is_window_focused() or player._has_active_modal():
 		return
@@ -11,6 +11,12 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 			player.look(event.relative * player.camera_feel.mouse_gain)
 		return
 	if event is InputEventMouseButton:
+		if exploring and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+			var guard := player.get_node_or_null("/root/WindowFocusMouseGuard")
+			if guard != null and guard.can_capture_mouse():
+				guard.set_mouse_look(true)
+				player.get_viewport().set_input_as_handled()
+				return
 		player.handle_pointer_action(event)
 		return
 	if exploring and event.is_action_pressed("jump"):
@@ -21,7 +27,9 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 	if exploring and key == KEY_F1:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+		var guard := player.get_node_or_null("/root/WindowFocusMouseGuard")
+		if guard != null:
+			guard.set_mouse_look(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED)
 		player.get_viewport().set_input_as_handled()
 		return
 	player.handle_player_key(key)

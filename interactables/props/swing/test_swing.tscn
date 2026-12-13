@@ -1,5 +1,6 @@
 [gd_scene load_steps=22 format=3]
 
+[ext_resource type="PackedScene" path="res://interactables/furniture/crate/Crate.tscn" id="real_crate"]
 [ext_resource type="Script" path="res://interactables/props/swing/test_swing_scene.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://interactables/props/swing/Swing.tscn" id="2_swing"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="3_ball"]
@@ -36,10 +37,6 @@ albedo_color = Color(0.78, 0.60, 0.28, 1)
 metallic = 0.72
 roughness = 0.34
 
-[sub_resource type="StandardMaterial3D" id="Mat_Crate"]
-albedo_color = Color(0.46, 0.31, 0.18, 1)
-roughness = 0.78
-
 [sub_resource type="BoxShape3D" id="Shape_Platform"]
 size = Vector3(5.0, 1.35, 4.0)
 
@@ -54,12 +51,6 @@ size = Vector3(1.8, 0.68, 1.4)
 
 [sub_resource type="BoxMesh" id="Mesh_Step"]
 size = Vector3(1.8, 0.68, 1.4)
-
-[sub_resource type="BoxShape3D" id="Shape_Crate"]
-size = Vector3(0.4, 0.4, 0.4)
-
-[sub_resource type="BoxMesh" id="Mesh_Crate"]
-size = Vector3(0.4, 0.4, 0.4)
 
 [node name="TestSwing" type="Node3D"]
 script = ExtResource("1_test")
@@ -180,18 +171,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.21, 0.8)
 size_preset = "40x40"
 
-[node name="Crate40" type="RigidBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.21, 0.8)
-collision_layer = 4
-collision_mask = 5
-mass = 8.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Crate40"]
-shape = SubResource("Shape_Crate")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Crate40"]
-mesh = SubResource("Mesh_Crate")
-surface_material_override/0 = SubResource("Mat_Crate")
+[node name="Crate40" parent="." instance=ExtResource("real_crate")]
+position = Vector3(2.0, 0.01, 0.8)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.02, 1.15)

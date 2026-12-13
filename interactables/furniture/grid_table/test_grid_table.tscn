@@ -1,5 +1,6 @@
 [gd_scene load_steps=10 format=3]
 
+[ext_resource type="PackedScene" path="res://interactables/furniture/crate/Crate.tscn" id="real_crate"]
 [ext_resource type="Script" path="res://interactables/furniture/grid_table/test_grid_table.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://interactables/furniture/grid_table/GridTable.tscn" id="2_table"]
 [ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
@@ -112,6 +113,12 @@ wall_material = SubResource("Mat_Wall")
 skirting_material = SubResource("Mat_Skirting")
 
 [node name="GridTable" parent="." instance=ExtResource("2_table")]
+
+[node name="CrateLeft" parent="." instance=ExtResource("real_crate")]
+position = Vector3(-1.12, 0.01, 0.86)
+
+[node name="CrateRight" parent="." instance=ExtResource("real_crate")]
+position = Vector3(1.12, 0.01, 0.86)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.74, 0.02, 1.95)

@@ -28,6 +28,7 @@ var _grips: Array[Grip] = []
 var _facing: Node3D
 var read_amount := 0.0
 var auto_sleep_when_idle := false
+var push_cart: Node3D
 var _two_hand_prop: Node3D = null
 var _two_hand_half_width := 0.20
 var _two_hand_center_y := 0.0
@@ -163,6 +164,16 @@ func _process_modification_with_delta(delta: float) -> void:
 		influence = 0.0
 		return
 	var safe_dt := delta if (is_finite(delta) and delta > 0.0) else 0.0
+	if is_instance_valid(push_cart) and push_cart.is_inside_tree() and push_cart.is_being_pushed():
+		var bar: Transform3D = push_cart.get_handle_world_transform()
+		var local := skel.global_transform.affine_inverse()
+		influence = minf(1.0, influence + safe_dt * 7.0)
+		for i in 2:
+			var grip := _grips[i]
+			_pose_two_handed_arm(skel, grip, i == 0, bar.origin, bar.basis, local, local.basis.orthonormalized(), 1.0, true)
+			if not grip.hinges.is_empty():
+				_curl_two_handed(skel, grip, 1.0)
+		return
 	var max_progress := 0.0
 	for g in _grips:
 		if g.prop != null and not is_instance_valid(g.prop):
@@ -241,7 +252,8 @@ func _pose_two_handed_arm(
 	facing_basis: Basis,
 	to_skeleton: Transform3D,
 	to_skel_basis: Basis,
-	weight: float
+	weight: float,
+	pushing := false
 ) -> void:
 	if g.upper < 0 or g.fore < 0 or g.wrist < 0:
 		return
@@ -249,6 +261,9 @@ func _pose_two_handed_arm(
 	# Left palm faces right (+X) and right palm faces left (-X), with slight upward cradle tilt.
 	var fingers := (facing_basis * Vector3(-side_sign * 0.08, 0.12, -1.0)).normalized()
 	var inward := (facing_basis * Vector3(-side_sign, 0.18, 0.0)).normalized()
+	if pushing:
+		fingers = -facing_basis.z
+		inward = -facing_basis.y
 	inward = (inward - fingers * inward.dot(fingers)).normalized()
 	if inward.is_zero_approx():
 		return
@@ -257,6 +272,8 @@ func _pose_two_handed_arm(
 		+ facing_basis.x * (side_sign * (_two_hand_half_width + 0.015)) \
 		+ facing_basis.z * 0.03 \
 		- facing_basis.y * 0.02
+	if pushing:
+		world_contact = center_world + facing_basis.x * side_sign * 0.205 + facing_basis.y * 0.021
 	var target := to_skeleton * world_contact - bone_basis * g.contact
 	var upper := skel.get_bone_global_pose(g.upper)
 	var fore := skel.get_bone_global_pose(g.fore)

@@ -424,6 +424,13 @@ func _ensure_collision_shape(dim: float) -> void:
 	_collision_shape.position = Vector3(0.0, dim * 0.5, 0.0)
 
 
+func set_stack_pose(offset: Vector3, lean: Vector3, twist: float) -> void:
+	if not is_instance_valid(_visual_root):
+		return
+	var tilt := Basis.from_euler(Vector3(lean.z, twist, -lean.x))
+	_visual_root.transform = Transform3D(tilt, offset + tilt.y * get_half_height())
+
+
 func _rebuild_visuals(dim: float) -> void:
 	if is_instance_valid(_visual_root):
 		if _visual_root.get_parent() == self:

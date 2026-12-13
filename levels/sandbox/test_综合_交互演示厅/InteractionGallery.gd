@@ -27,6 +27,7 @@ func define_level_manifest() -> Dictionary:
 
 func _on_level_ready() -> void:
 	super._on_level_ready()
+	_load_demo_cart()
 	_surface.recover_small_prop = _recover_small_prop
 	_drawer_ui = _interface.bind_drawer($DresserDrawer)
 	_register($DresserDrawer, "toggle_drawer", "dresser_drawer", Vector3(0, 0.62, 0.25))
@@ -45,6 +46,17 @@ func _on_level_ready() -> void:
 	_directory.travel.connect(_travel)
 	_refresh_guide()
 
+func _load_demo_cart() -> void:
+	var heights := [3, 2, 4, 5, 1, 2]
+	for cell in heights.size():
+		for tier in heights[cell]:
+			var box := preload("res://interactables/furniture/crate/Crate.tscn").instantiate()
+			box.name = "Stack_%d_%d" % [cell, tier]
+			box.size_preset = "40x40"
+			add_child(box)
+			$StackCart.secure_cargo(box, cell)
+
+
 func _register(prop: Node, action: String, id: String, anchor: Vector3) -> void:
 	prop.configure_interactable(action, prop.title_key, prop.verb_key, id, true, anchor)
 
@@ -53,7 +65,28 @@ func _exit_tree() -> void:
 		_modal_guard().pop_modal(CHESS)
 	super._exit_tree()
 
+# Blend the gallery lights down on the approach, independently of the lamps.
+func _update_lighting() -> void:
+	var pos := _player.global_position
+	var volume: LocalEnvironmentVolume3D = $OpticsVolume
+	var dim := volume.sample_weight(pos)
+	var env: Environment = $WorldEnvironment.environment
+	var energy := lerpf(1.05, 0.038, dim)
+	if is_equal_approx($Sun.light_energy, energy):
+		return
+	$Sun.light_energy = energy
+	$Sun.light_color = Color(1, 0.95, 0.88).lerp(Color(0.44, 0.65, 1), dim)
+	env.background_mode = Environment.BG_COLOR if dim > 0.0 else Environment.BG_SKY
+	env.background_color = Color(0.82, 0.86, 0.90).lerp(volume.background_color, dim)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if dim > 0.0 else Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_sky_contribution = 0.65 * (1.0 - dim)
+	env.ambient_light_color = Color(0.86, 0.88, 0.91).lerp(volume.ambient_light_color, dim)
+	env.ambient_light_energy = lerpf(0.62, volume.ambient_light_energy, dim)
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if dim >= 0.99 else Environment.REFLECTION_SOURCE_BG
+
+
 func _process(delta: float) -> void:
+	_update_lighting()
 	_elapsed -= delta
 	if _elapsed <= 0.0:
 		_elapsed = 0.12
@@ -105,6 +138,8 @@ func _travel(station: int) -> void:
 			to.z -= side * 0.75
 		elif station == 3:
 			to.z -= 0.45
+		elif station == 4:
+			to.z -= 0.65
 	# A parked cart or a dropped crate may now occupy the original arrival point.
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := CapsuleShape3D.new()
@@ -123,6 +158,7 @@ func _travel(station: int) -> void:
 		if offset == -2:
 			runtime.toast("展位入口被挡住了，请选择相邻展位")
 			return
+	dual_ui.show_toast("", 0.0)
 	var turn := Basis(Vector3.UP, yaw - _player.yaw)
 	_player.velocity = Vector3.ZERO
 	_player.teleport_by(Transform3D(turn, to - turn * _player.global_position))
@@ -163,8 +199,10 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		_directory.open(_station)
 		return true
 	var pos := _player.global_position
-	if event.is_action_pressed("jump") and $Handcart.can_mount_deck_from(pos):
-		return _player.mount_interactive_prop($Handcart)
+	if event.is_action_pressed("jump"):
+		for cart in [$Handcart, $StackCart]:
+			if cart.can_mount_deck_from(pos):
+				return _player.mount_interactive_prop(cart)
 	var interact := event.is_action_pressed("interact")
 	if not interact and key not in [KEY_F, KEY_R, KEY_J, KEY_K]:
 		return false

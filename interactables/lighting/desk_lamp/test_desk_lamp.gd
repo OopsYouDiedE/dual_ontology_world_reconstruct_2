@@ -54,7 +54,7 @@ func _enforce_dark_room_environment() -> void:
 			dl.queue_free()
 	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if is_instance_valid(world_env) and world_env.environment != null:
-		preload("res://framework/rendering/post/CoolDarkroomVisuals.gd").apply_cool_darkroom_environment(world_env.environment)
+		preload("res://framework/rendering/post/CoolDarkroomVisuals.gd").apply_cool_darkroom_environment(world_env.environment, {"ambient_light_energy": 0.095})
 
 
 func _disable_whitebox_fresnel_in_scene() -> void:

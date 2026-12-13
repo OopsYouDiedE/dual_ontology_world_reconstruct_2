@@ -391,18 +391,12 @@ func _test_volumetric_beam_cone_truncation() -> void:
 	var cone_mesh: MeshInstance3D = m.get_beam_cone_mesh(0)
 	_assert_true(is_instance_valid(cone_mesh) and cone_mesh.name == "BeamConeMesh", "BeamConeMesh exists for slot 0")
 	_assert_true(bool(cone_mesh.get_meta(&"whitebox_preserve", false)), "BeamConeMesh carries whitebox_preserve=true")
-	var cone_mat := cone_mesh.material_override as StandardMaterial3D
-	_assert_true(
-		cone_mat != null
-		and cone_mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA
-		and cone_mat.blend_mode == BaseMaterial3D.BLEND_MODE_ADD
-		and cone_mat.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED,
-		"BeamConeMesh uses additive unshaded alpha material"
-	)
-	_assert_true(cone_mat.albedo_color.a > 0.02, "BeamConeMesh alpha is visible when reflecting")
+	var cone_mat := cone_mesh.material_override as ShaderMaterial
+	_assert_true(cone_mat != null and cone_mat.shader != null, "Depth-clipped scattering shader is bound")
+	_assert_true(cone_mat.get_shader_parameter("density") > 0.02, "Scattering is visible when reflecting")
 	_assert_true(absf(m.get_beam_length(0) - 7.5) < 0.05, "Unobstructed beam length equals reflection_range (7.5m)")
-	var cyl := cone_mesh.mesh as CylinderMesh
-	_assert_true(cyl != null and absf(cyl.height - 7.5) < 0.05, "Unobstructed BeamConeMesh cylinder height matches 7.5m")
+	var volume := cone_mesh.mesh as BoxMesh
+	_assert_true(volume != null and absf(volume.size.z - 7.5) < 0.05, "Unobstructed volume covers the beam")
 
 	var wall := StaticBody3D.new()
 	wall.name = "OccluderWall"
@@ -421,7 +415,7 @@ func _test_volumetric_beam_cone_truncation() -> void:
 
 	var trunc_len: float = m.get_beam_length(0)
 	_assert_true(trunc_len > 1.35 and trunc_len < 1.65, "Beam length dynamically truncates at occluder (~1.53m, got %.2fm)" % trunc_len)
-	_assert_true(absf(cyl.height - trunc_len) < 0.02, "BeamConeMesh cylinder height dynamically matches truncated length")
+	_assert_true(absf(volume.size.z - trunc_len) < 0.02, "Scattering volume stops at wall")
 
 	m.show_beam_cone = false
 	var cone_pivot := cone_mesh.get_parent() as Node3D

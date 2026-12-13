@@ -144,8 +144,16 @@ func _exercise() -> void:
 	var preview: Node = hall._interface.placement
 	check(preview.on_table and preview.valid, "walk-up tabletop preview")
 	var quick_box := player.held_two_handed
-	_key(KEY_Q)
-	check(quick_box.is_table_placed() and not player.is_carrying_two_handed(), "Q reserves previewed tabletop cell")
+	_left(true)
+	await wait_frames(21)
+	check(player._throw_lmb_held, "intentional long press begins aim")
+	_cancel()
+	_left(false)
+	await wait_frames(3)
+	check(player.held_two_handed == quick_box and not player._throw_lmb_held, "right click cancels charge through release")
+	_left(true)
+	_left(false)
+	check(quick_box.is_table_placed() and not player.is_carrying_two_handed(), "short click commits grid placement")
 	check(hall.pickup_object_from_table(quick_box).ok, "lift from quick placement")
 	await wait_frames(8)
 	hall.runtime.refresh_interactions()
@@ -206,13 +214,25 @@ func _exercise() -> void:
 	check(not hall._board.is_playing and not guard.has_modal(), "exit chess")
 	await wait_frames(25)
 	player.global_position = hall._chair.global_position + Vector3.RIGHT
+	player.yaw = PI - 0.12
 	_act("SwivelChair")
 	check(player.mounted_prop == hall._chair, "chair")
+	await wait_frames(4)
+	check(absf(angle_difference(player.body_yaw, player.yaw)) < 0.03, "chair matches view on entry")
+	player._apply_look_delta(Vector2(1.2, 0))
+	await wait_frames(36)
+	var seat := hall._chair.get_seat_world_transform() as Transform3D
+	check(Vector3.FORWARD.rotated(Vector3.UP, player.yaw).dot(-seat.basis.z) > 0.995, "chair tracks across PI")
+	check(absf(angle_difference(player.body_yaw, player.yaw)) < 0.05, "chair and rider agree")
+	if "--capture" in OS.get_cmdline_user_args():
+		await capture("_chair")
 	_key(KEY_E)
 	await wait_frames(20)
 	hall._travel(4)
 	var glass: Node = hall.get_node("Mirror1")
 	check(glass.is_reflecting() and glass.get_active_reflected_dir().y < 0, "lamp lights mirror and floor")
+	await wait_frames(8)
+	check(hall.get_node("Sun").light_energy < 0.06, "optics dark room")
 	_key(KEY_T)
 	await wait_frames(8)
 	check(glass.trace_visible and glass._trace_mesh.mesh.get_surface_count() == 1, "ray trace overlay")
@@ -311,8 +331,65 @@ func _exercise() -> void:
 	await wait_frames(4)
 	hall._travel(2)
 	check(hall._station == 2 and player.global_position.distance_to(arrival) >= 0.95, "occupied arrival sidestep")
+	await _check_stack()
 	await _check_steps()
+	hall._travel(5)
+	_act("Stack_3_0")
+	await wait_frames(22)
+	_left(true)
+	await wait_frames(27)
+	check(player._throw_arc_visible, "long press draws aim arc")
+	_left(false)
+	check(not player.is_carrying_two_handed() and hall.get_node("StackCart").get_cargo_count() == 16, "deliberate long release throws")
+	await wait_frames(20)
 	finished = true
+
+func _left(pressed: bool) -> void:
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = pressed
+	root.push_input(click, true)
+
+func _check_stack() -> void:
+	hall._travel(5)
+	var cart: RigidBody3D = hall.get_node("StackCart")
+	player.global_position = cart.to_global(Vector3(0, 0.02, 1.36))
+	player.yaw = PI / 2
+	await wait_frames(15)
+	check(cart.get_cargo_count() == 17 and cart.loading_tiers(true)[3] == -1, "preloaded cart")
+	check(hall.get_node("Sun").light_energy > 1.0, "leave dark room")
+	hall.runtime.refresh_interactions()
+	_key(KEY_E)
+	check(player.mounted_prop == cart, "grab tall load by handle")
+	var origin := cart.global_position
+	var top: RigidBody3D = hall.get_node("Stack_3_4")
+	var anchor := cart.to_local(top.global_position)
+	Input.action_press("move_up")
+	await wait_frames(36)
+	Input.action_press("move_left")
+	await wait_frames(20)
+	check(cart.angular_velocity.y > 0.6 and origin.distance_to(cart.global_position) > 1.0, "heavy load steering")
+	check(cart._sway.length() > 0.005, "turn flexes the load")
+	check(player._carry_hands.push_cart == cart and player._carry_hands.influence > 0.95, "hands track the loaded handle")
+	if "--capture" in OS.get_cmdline_user_args():
+		await capture("_turn")
+	Input.action_release("move_left")
+	Input.action_release("move_up")
+	await wait_frames(26)
+	check(cart.linear_velocity.length() < 0.25 and absf(cart.angular_velocity.y) < 0.1, "release brakes and centres steering")
+	check(cart.to_local(top.global_position).distance_to(anchor) < 0.001 and cart.get_cargo_count() == 17, "top tier retained through turn and braking")
+	_key(KEY_E)
+	await wait_frames(8)
+	_act("Stack_3_0")
+	check(player.held_two_handed == top and cart.get_cargo_count() == 16, "retrieve highest box first")
+	player.global_position = cart.to_global(Vector3(1.14, 0.02, 0))
+	player.yaw = cart.rotation.y + PI / 2
+	await wait_frames(14)
+	var grid := hall._interface.placement as Node
+	check(grid.valid and grid.cart_tier == 4, "fifth tier preview")
+	_key(KEY_Q)
+	await wait_frames(4)
+	check(cart.get_cargo_count() == 17 and cart.to_local(top.global_position).distance_to(anchor) < 0.002, "restack fifth tier")
 
 func _check_steps() -> void:
 	var steps := SmartStair3D.new()

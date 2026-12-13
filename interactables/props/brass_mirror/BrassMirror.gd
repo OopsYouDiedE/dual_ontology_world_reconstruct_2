@@ -203,7 +203,7 @@ var _cached_node_path: NodePath = NodePath()
 var _reflect_spots: Array[SpotLight3D] = []
 var _beam_cone_pivots: Array[Node3D] = []
 var _beam_cone_meshes: Array[MeshInstance3D] = []
-var _beam_cone_mats: Array[StandardMaterial3D] = []
+var _beam_cone_mats: Array[ShaderMaterial] = []
 var _caster_wheels: Array[MeshInstance3D] = []
 
 ## Smooth mirror frame rotation animation state
@@ -1774,29 +1774,13 @@ func _rebuild_mirror() -> void:
 		_visual_root.add_child(cone_pivot)
 		_beam_cone_pivots.append(cone_pivot)
 
-		var cone_mat := StandardMaterial3D.new()
-		cone_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		cone_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		cone_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		cone_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		cone_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		cone_mat.albedo_color = Color(default_reflection_color.r, default_reflection_color.g, default_reflection_color.b, 0.0)
+		var cone_mat := ShaderMaterial.new()
+		cone_mat.shader = preload("res://interactables/props/brass_mirror/ReflectedLight.gdshader")
 		_beam_cone_mats.append(cone_mat)
-
 		var cone_inst := MeshInstance3D.new()
 		cone_inst.name = "BeamConeMesh" if slot == 0 else "BeamConeMesh_%d" % slot
-		var cone_cyl := CylinderMesh.new()
-		cone_cyl.top_radius = 0.25
-		cone_cyl.bottom_radius = gw * 0.26
-		cone_cyl.height = 1.0
-		cone_cyl.radial_segments = 20
-		cone_cyl.rings = 1
-		cone_cyl.cap_top = false
-		cone_cyl.cap_bottom = false
-		cone_inst.mesh = cone_cyl
-		# Rotate -90° around X so local +Y (top_radius) aims along local -Z (beam direction).
-		cone_inst.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
-		cone_inst.position = Vector3(0.0, 0.0, -0.5)
+		cone_inst.mesh = BoxMesh.new()
+		cone_inst.ignore_occlusion_culling = true
 		cone_inst.material_override = cone_mat
 		cone_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cone_inst.set_meta(&"whitebox_preserve", true)
@@ -1886,7 +1870,7 @@ func _apply_reflection_visuals() -> void:
 		var spot: SpotLight3D = _reflect_spots[slot] if slot < _reflect_spots.size() else null
 		var cone_pivot: Node3D = _beam_cone_pivots[slot] if slot < _beam_cone_pivots.size() else null
 		var cone_mesh_inst: MeshInstance3D = _beam_cone_meshes[slot] if slot < _beam_cone_meshes.size() else null
-		var cone_mat: StandardMaterial3D = _beam_cone_mats[slot] if slot < _beam_cone_mats.size() else null
+		var cone_mat: ShaderMaterial = _beam_cone_mats[slot] if slot < _beam_cone_mats.size() else null
 
 		if not active:
 			if is_instance_valid(spot):
@@ -1895,7 +1879,7 @@ func _apply_reflection_visuals() -> void:
 			if is_instance_valid(cone_pivot):
 				cone_pivot.visible = false
 			if cone_mat != null:
-				cone_mat.albedo_color.a = 0.0
+				cone_mat.set_shader_parameter("density", 0.0)
 			continue
 
 		var beam: Dictionary = _active_beams[slot]
@@ -1926,18 +1910,31 @@ func _apply_reflection_visuals() -> void:
 				cone_pivot.global_position = b_origin
 				cone_pivot.global_basis = Basis.looking_at(b_dir, up_vec)
 
-		if is_instance_valid(cone_mesh_inst) and cone_mesh_inst.mesh is CylinderMesh:
-			var cyl := cone_mesh_inst.mesh as CylinderMesh
-			cyl.height = b_len
-			cyl.bottom_radius = near_r
-			cyl.top_radius = clampf(near_r + b_len * spread_tan, near_r + 0.02, 1.35)
-			cone_mesh_inst.position = Vector3(0.0, 0.0, -b_len * 0.5)
-
-		if cone_mat != null:
-			var len_factor: float = clampf(0.45 + 0.55 * (b_len / maxf(reflection_range, 0.5)), 0.35, 1.0)
-			var slot_alpha_scale: float = 1.0 if slot == 0 else 0.80
-			var final_alpha: float = clampf(beam_cone_alpha * b_intensity * len_factor * slot_alpha_scale * (1.0 + _beam_lock_pulse * 0.25), 0.02, 0.70)
-			cone_mat.albedo_color = Color(b_color.r, b_color.g, b_color.b, final_alpha if cone_visible else 0.0)
+		if not cone_visible or not is_instance_valid(cone_mesh_inst):
+			continue
+		var aperture := Vector2(near_r, near_r)
+		var spread := Vector2.ONE * spread_tan
+		var source: Node = beam.source
+		if is_instance_valid(source) and _samples.has(source.get_instance_id()):
+			# Project the illuminated portion of the glass into the beam's transverse plane.
+			var sample: Dictionary = _samples[source.get_instance_id()]
+			var distance := maxf(0.1, b_origin.distance_to(_resolve_source_origin(source)))
+			var inv := cone_pivot.global_basis.inverse()
+			for p: Vector3 in sample.points:
+				var v: Vector3 = inv * (p - sample.center)
+				aperture = aperture.max(Vector2(v.x, v.y).abs() + Vector2.ONE * 0.05)
+			spread = (aperture / distance).min(Vector2.ONE * spread_tan)
+		var far_edge := aperture + spread * b_len
+		var bounds := Vector3(far_edge.x, far_edge.y, b_len * 0.5)
+		var volume := cone_mesh_inst.mesh as BoxMesh
+		if not volume.size.is_equal_approx(bounds * 2.0):
+			volume.size = bounds * 2.0
+		cone_mesh_inst.position = Vector3(0, 0, -bounds.z)
+		cone_mat.set_shader_parameter("half_box", bounds)
+		cone_mat.set_shader_parameter("opening", aperture)
+		cone_mat.set_shader_parameter("spread", spread)
+		cone_mat.set_shader_parameter("tint", b_color)
+		cone_mat.set_shader_parameter("density", beam_cone_alpha * b_intensity * (1.0 if slot == 0 else 0.8))
 
 
 func _sync_interactable() -> void:

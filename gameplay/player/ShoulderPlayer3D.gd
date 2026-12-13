@@ -36,6 +36,7 @@ signal footstep(side: int, speed: float)
 ## Emitted only when a physical ledge climb actually begins.
 signal ledge_climb_started()
 ## Emitted when the player throws a two-handed carried prop (quick toss or charged throw).
+signal placement_requested
 signal two_handed_throw_requested(prop: Node3D, impulse_velocity: Vector3, angular_vel: Vector3)
 ## Emitted when the player mounts or dismounts a duck-typed interactive prop (swing, chair, ladder, handcart).
 signal interactive_prop_mounted(prop: Node3D)
@@ -284,7 +285,7 @@ var _push_rb_result := PhysicsTestMotionResult3D.new()
 
 # Two-handed carry & throw state
 const TWO_HAND_CARRY_SPEED_MULT := 0.82
-const THROW_QUICK_THRESHOLD := 0.15
+const THROW_QUICK_THRESHOLD := 0.24
 const THROW_CHARGE_MAX := 0.85
 const THROW_QUICK_SPEED := 5.4
 const THROW_MIN_CHARGE_SPEED := 6.0
@@ -1057,7 +1058,7 @@ func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, colo
 
 
 func _update_throw_arc_visual() -> void:
-	if not _throw_lmb_held or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed):
+	if not _throw_lmb_held or _throw_charge_time < THROW_QUICK_THRESHOLD or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1327,7 +1328,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_pointer_action(mb: InputEventMouseButton) -> void:
 	if mb.pressed:
 		if state == EXPLORE and _action_state == &"" and not is_mounted_on_prop() and not is_riding_ball() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
-			if mb.button_index == MOUSE_BUTTON_LEFT and _two_hand_pickup_grace <= 0.0:
+			if mb.button_index == MOUSE_BUTTON_LEFT and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 				_throw_lmb_held = true
 				_throw_charge_time = 0.0
 				_throw_cancelled = false
@@ -1343,14 +1344,17 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
 	else:
 		if mb.button_index == MOUSE_BUTTON_LEFT and (_throw_lmb_held or _throw_cancelled):
-			var should_throw := _throw_lmb_held and not _throw_cancelled and state == EXPLORE and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
+			var can_release := _throw_lmb_held and not _throw_cancelled and state == EXPLORE and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
 			var held_dur := _throw_charge_time
 			_throw_lmb_held = false
 			_throw_charge_time = 0.0
 			_throw_cancelled = false
 			_hide_throw_arc()
-			if should_throw:
-				_execute_two_handed_throw(held_dur)
+			if can_release:
+				if held_dur >= THROW_QUICK_THRESHOLD:
+					_execute_two_handed_throw(held_dur)
+				else:
+					placement_requested.emit()
 				get_viewport().set_input_as_handled()
 
 
@@ -2132,7 +2136,8 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 		elif mounted_prop.has_method("is_being_pushed"):
 			pose = &"push" if mounted_prop.is_being_pushed() else &"idle"
 		if _char_anim.has_clip(pose):
-			_char_anim.set_pose(pose)
+			var pace := clampf(_real_planar_speed / 1.55, 0.0, 1.55) if pose == &"push" else 1.0
+			_char_anim.set_pose(pose, pace)
 		return
 	# Active controller state machine loops (slide_loop, sit, push, repair, talk, death)
 	if _action_state == &"" and _push_grace_timer > 0.0 and is_instance_valid(_push_target) and grounded_now and not is_carrying_two_handed():
@@ -2227,13 +2232,15 @@ func _process(delta: float) -> void:
 			if is_finite(spin_raw):
 				var spin_f := clampf((absf(spin_raw) - 1.5) / 7.0, 0.0, 1.0)
 				prop_fov_target = 2.2 * spin_f
-				prop_arm_target = 0.18 * spin_f
+				prop_arm_target = 0.85 + 0.18 * spin_f
 		elif mounted_prop is RigidBody3D:
 			var cart_v := (mounted_prop as RigidBody3D).linear_velocity
 			if cart_v.is_finite():
 				var cart_f := clampf((cart_v.length() - 1.0) / 5.5, 0.0, 1.0)
 				prop_fov_target = 2.6 * cart_f
 				prop_arm_target = 0.22 * cart_f
+				if mounted_prop.has_method("is_being_pushed") and mounted_prop.is_being_pushed():
+					prop_arm_target += 1.10
 	var prop_cam_k := Feel.exp_damp(7.5, delta)
 	_prop_cam_fov_bonus = lerpf(_prop_cam_fov_bonus, prop_fov_target, prop_cam_k)
 	_prop_cam_arm_bonus = lerpf(_prop_cam_arm_bonus, prop_arm_target, prop_cam_k)
@@ -2345,6 +2352,20 @@ func _focus_with_parallax() -> Transform3D:
 	return Transform3D(b.orthonormalized(), _focus_xform.origin)
 
 
+# Use the same shoulder and pivot offsets for collision probes and rendering.
+func _mounted_camera_offset(side: float) -> Vector2:
+	if is_mounted_on_prop():
+		if mounted_prop.has_method("get_rider_forward"):
+			return Vector2(0.0, -0.55)
+		if mounted_prop.has_method("apply_sit_scoot_input"):
+			return Vector2(side * 0.65, -0.84)
+		if mounted_prop.has_method("begin_climb"):
+			return Vector2(side * 0.3, -0.55)
+		if mounted_prop.has_method("is_being_pushed") and mounted_prop.is_being_pushed():
+			return Vector2(side + 0.32 * _shoulder, 0.46)
+	return Vector2(side, 0.0)
+
+
 ## Run shoulder-camera physics ray/sphere probes safely inside _physics_process() and cache
 ## normalized clearance fractions for _explore_target() during _process().
 func _update_camera_physics_probes() -> void:
@@ -2362,12 +2383,9 @@ func _update_camera_physics_probes() -> void:
 	_cached_tight_target = _tight_target(pivot)
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
 	var side := lerpf(sx, minf(sx, camera_feel.tight_shoulder), tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
-	if is_mounted_on_prop() and mounted_prop.has_method("get_rider_forward"):
-		side = 0.0
-		pivot.y -= 0.55
-	elif is_mounted_on_prop() and mounted_prop.has_method("begin_climb"):
-		side *= 0.3
-		pivot.y -= 0.55
+	var offset := _mounted_camera_offset(side)
+	side = offset.x
+	pivot.y += offset.y
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
 	if _crouch_t > 0.15:
@@ -2417,12 +2435,9 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	tight = lerpf(tight, tight_want, Feel.exp_damp(6.0, delta)) if delta > 0.0 else tight_want
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
 	var side := lerpf(sx, minf(sx, camera_feel.tight_shoulder), tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
-	if is_mounted_on_prop() and mounted_prop.has_method("get_rider_forward"):
-		side = 0.0
-		pivot.y -= 0.55
-	elif is_mounted_on_prop() and mounted_prop.has_method("begin_climb"):
-		side *= 0.3
-		pivot.y -= 0.55
+	var offset := _mounted_camera_offset(side)
+	side = offset.x
+	pivot.y += offset.y
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
 	if _crouch_t > 0.15:
@@ -3343,6 +3358,15 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 		return false
 
 	mounted_prop = prop
+	if prop.has_method("is_being_pushed") and prop.is_being_pushed():
+		body_yaw = atan2(prop.global_basis.z.x, prop.global_basis.z.z)
+		yaw = body_yaw
+		if _carry_hands != null:
+			_carry_hands.push_cart = prop
+			_carry_hands.active = true
+		pitch = deg_to_rad(-19)
+		_look_pending = Vector2.ZERO
+		_begin_blend(0.2)
 	if _char_anim != null and (prop.has_method("begin_climb") or prop.has_method("get_rider_forward") or prop.has_method("apply_sit_scoot_input")):
 		_restore_ground_ik = _char_anim.is_feature_enabled(&"foot_ik")
 		if _restore_ground_ik:
@@ -3394,6 +3418,8 @@ func dismount_interactive_prop(apply_launch_velocity: Vector3 = Vector3.ZERO, al
 	_dismounting_interactive_prop = true
 	var prop := mounted_prop
 	mounted_prop = null
+	if _carry_hands != null:
+		_carry_hands.push_cart = null
 	if is_carrying_two_handed():
 		two_hand_socket.position = _compute_two_hand_socket_offset(held_two_handed, _get_two_handed_half_size(held_two_handed))
 	if is_instance_valid(_ladder_pose):
@@ -3485,10 +3511,13 @@ func _tick_mounted_interactive_prop(
 			var spin := 0.0
 			if controls and _is_window_focused() and not _has_active_modal():
 				spin = float(Input.is_physical_key_pressed(KEY_Q)) - float(Input.is_physical_key_pressed(KEY_C))
+			yaw = wrapf(yaw + spin * 2.5 * delta, -PI, PI)
+			prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), 0.0, sprint_held, delta)
+			if prop.has_method("steer_seat"):
+				prop.steer_seat(yaw, delta)
 			var seat: Transform3D = prop.get_seat_world_transform()
-			prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), spin, sprint_held, delta)
 			global_position = seat.origin
-			body_yaw = seat.basis.get_euler().y
+			body_yaw = atan2(seat.basis.z.x, seat.basis.z.z)
 	elif prop.has_method("apply_rider_input"):
 		var axes := raw_axes
 		if prop.has_method("begin_climb"):
@@ -3505,13 +3534,19 @@ func _tick_mounted_interactive_prop(
 				var impulse: Variant = data.get("jump_impulse", data.get("launch_velocity", Vector3.ZERO))
 				dismount_interactive_prop(impulse if impulse is Vector3 else Vector3.ZERO, true)
 			elif prop.has_method("get_handle_world_transform"):
-				body_yaw = prop.global_basis.get_euler().y
+				var heading := atan2(prop.global_basis.z.x, prop.global_basis.z.z)
 				if prop.is_being_pushed():
+					# Follow turns immediately and leave room for a deliberate mouse glance.
+					yaw = wrapf(yaw + angle_difference(body_yaw, heading), -PI, PI)
+					if _mouse_look_idle_time > 0.65 and raw_axes.length() > 0.1:
+						yaw = lerp_angle(yaw, heading, Feel.exp_damp(3.8, delta))
+					body_yaw = heading
 					var handle: Vector3 = prop.get_handle_world_transform().origin
 					handle.y = prop.global_position.y
 					var target: Vector3 = handle + prop.global_basis.z.slide(Vector3.UP).normalized() * 0.45
-					global_position = global_position.lerp(target, Feel.exp_damp(14.0, delta))
+					global_position = global_position.lerp(target, Feel.exp_damp(23.0, delta))
 				else:
+					body_yaw = heading
 					global_position = prop.get_ride_anchor_world_position()
 	elif jump_pressed:
 		dismount_interactive_prop()

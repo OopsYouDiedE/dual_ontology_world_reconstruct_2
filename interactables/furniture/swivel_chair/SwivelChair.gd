@@ -585,6 +585,9 @@ func enter_sit_and_scoot(rider: Node3D) -> bool:
 	var rider_xf := rider.global_transform if rider.is_inside_tree() else rider.transform
 	var self_xf := global_transform if is_inside_tree() else transform
 	var rider_fwd := -rider_xf.basis.z
+	if "yaw" in rider:
+		rider_fwd = Vector3.FORWARD.rotated(Vector3.UP, rider.yaw)
+	_seat_angular_vel = 0.0
 	rider_fwd.y = 0.0
 	if rider_fwd.length_squared() > 0.0001:
 		var local_fwd := self_xf.basis.inverse() * rider_fwd.normalized()
@@ -850,6 +853,17 @@ func _apply_slope_glide(delta: float) -> void:
 		sleeping = false
 		var accel := SLOPE_ASSIST_ACCEL * sin_theta * (1.25 if _occupied else 1.0)
 		linear_velocity += downhill_dir * accel * delta
+
+
+# Track the world view in the base's local space, even on a rotated instance.
+func steer_seat(world_yaw: float, delta: float) -> void:
+	if not _occupied or delta <= 0.0:
+		return
+	var forward := global_basis.inverse() * Vector3.FORWARD.rotated(Vector3.UP, world_yaw)
+	var target := atan2(-forward.x, -forward.z)
+	var error := angle_difference(_seat_yaw, target)
+	var rate := clampf(error * 14.0, -SEAT_MAX_SPIN_SPEED, SEAT_MAX_SPIN_SPEED)
+	_seat_angular_vel = lerpf(_seat_angular_vel, rate, 1.0 - exp(-30.0 * delta))
 
 
 func _step_seat_spin(delta: float) -> void:

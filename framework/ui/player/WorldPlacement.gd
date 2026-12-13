@@ -14,6 +14,8 @@ var table_cell := Vector2i(-1, -1)
 var _slot_override := -1
 var _last_nearest := -1
 var cart_cell := -1
+var cart_tier := 0
+var _tiers := PackedInt32Array()
 var occupied_cells := 0
 var cart: RigidBody3D
 var deployment: Dictionary = {}
@@ -50,7 +52,7 @@ func _physics_process(_delta: float) -> void:
 		_slot_override = -1
 	visible = false
 	deployment = {}
-	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or player._throw_lmb_held:
+	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or (player._throw_lmb_held and player._throw_charge_time >= player.THROW_QUICK_THRESHOLD):
 		return
 	for hand in [&"right_hand", &"left_hand"]:
 		var slot: Dictionary = inventory.get_storage_container(hand).get_placement_in_slot(0)
@@ -119,14 +121,20 @@ func resolve_drop(item: Dictionary) -> Variant:
 		valid = valid and is_instance_valid(player.held_two_handed) and (player.held_two_handed.has_method("get_crate_dimension") or player.held_two_handed.has_method("get_radius"))
 		var closest := Vector3(0, cart.get_deck_top_y(), 0)
 		cart_cell = -1
+		cart_tier = 0
 		occupied_cells = 0
 		if size.x <= 0.405 and size.z <= 0.405:
 			var best := INF
 			var slots: Array[Vector3] = cart.get_cargo_slot_local_positions()
 			var cargo: Array[RigidBody3D] = cart.get_cargo_bodies()
+			_tiers = cart.loading_tiers(is_instance_valid(player.held_two_handed) and player.held_two_handed.has_method("get_crate_dimension"))
 			for index in slots.size():
 				var cell := slots[index]
+				if _tiers[index] < 0:
+					occupied_cells |= 1 << index
 				for box in cargo:
+					if box.freeze:
+						continue
 					var offset := cart.to_local(box.global_position) - cell
 					var clearance := 0.19 + player._get_two_handed_half_size(box)
 					if absf(offset.x) < clearance and absf(offset.z) < clearance:
@@ -144,6 +152,8 @@ func resolve_drop(item: Dictionary) -> Variant:
 				cart_cell = _slot_override
 				closest = slots[cart_cell]
 			valid = valid and not (occupied_cells & (1 << cart_cell))
+			cart_tier = maxi(0, _tiers[cart_cell])
+			closest.y += cart_tier * cart.STACK_PITCH
 		surface = cart.global_transform * Transform3D(Basis.IDENTITY, closest)
 	elif is_instance_valid(editor) and editor._table.interact_enabled and editor._table.is_world_point_over_table(target, 0.14) and absf(editor._table.global_position.y - target.y) < 0.4:
 		var table: GridTable = editor._table
@@ -174,6 +184,12 @@ func resolve_drop(item: Dictionary) -> Variant:
 			body = body.get_parent()
 	_ray.from = player.global_position + Vector3.UP * 1.10
 	_ray.to = Vector3(surface.origin.x, _ray.from.y, surface.origin.z)
+	if on_cart:
+		# The actor can reach over the handle and lower tiers, never through a wall.
+		var reach_exclude := ignore.duplicate()
+		for box in cart.get_cargo_bodies():
+			reach_exclude.append(box.get_rid())
+		_ray.exclude = reach_exclude
 	if valid and not space.intersect_ray(_ray).is_empty():
 		valid = false
 	_box.size = size - Vector3.ONE * 0.008
@@ -201,11 +217,12 @@ func place_on_table() -> bool:
 func select_next_slot() -> bool:
 	if not on_cart or cart_cell < 0:
 		return false
+	var lowest := 100
 	for step in range(1, 7):
 		var candidate := (cart_cell + step) % 6
-		if not (occupied_cells & (1 << candidate)):
+		if not (occupied_cells & (1 << candidate)) and _tiers[candidate] < lowest:
+			lowest = _tiers[candidate]
 			_slot_override = candidate
-			return true
 	return true
 
 

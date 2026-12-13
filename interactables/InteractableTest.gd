@@ -179,6 +179,10 @@ func _carry_cargo(action: String) -> void:
 	if _player.is_carrying_two_handed() or _player.is_mounted_on_prop() or _player.is_riding_ball():
 		runtime.toast("请先放下物品或离开座位")
 		return
+	# Access the top of a stack from the side, even if it is above eye level.
+	for cart in get_tree().get_nodes_in_group(&"handcart"):
+		if is_ancestor_of(cart):
+			prop = cart.get_top_cargo(prop)
 	_prepare_hands_for_two_handed()
 	var uid: String = _inventory.add_item_to_container(SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, prop.make_inventory_item())
 	if uid.is_empty():

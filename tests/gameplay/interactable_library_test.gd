@@ -442,10 +442,11 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 				var second := level.get_node("LoadingBayCrates/CrateBay2") as RigidBody3D
 				level._on_level_action(second.get_interactable().action_id, {})
 				await physics_frame
-				check(not grid.valid and inv.drop_hand_item().is_empty() and player.held_two_handed == second, "occupied slot retains hands")
-				player.global_position.x = 0.25
+				check(grid.valid and grid.cart_tier == 1 and player.held_two_handed == second, "occupied crate supports stacking")
+				_key(KEY_R)
 				await physics_frame
-				check(grid.valid and grid.on_cart and not inv.drop_hand_item().is_empty(), "adjacent slot on cart")
+				await physics_frame
+				check(grid.valid and grid.cart_tier == 0 and grid.on_cart and not inv.drop_hand_item().is_empty(), "R prefers a free deck cell")
 			if id == "crate":
 				player.global_position = Vector3(0, 0.02, -0.42)
 				for frame in 24:

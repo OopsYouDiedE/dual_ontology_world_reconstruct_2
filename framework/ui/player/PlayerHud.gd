@@ -184,7 +184,7 @@ func _process(dt: float) -> void:
 		if _player.held_two_handed.has_method("deploy_smart"):
 			hint = "F  架设     Q  放下"
 		elif _player.held_two_handed.has_method("is_throwable") and _player.held_two_handed.is_throwable():
-			hint = "左键  蓄力投掷     右键  取消     Q  放下"
+			hint = "单击  放置     长按左键  投掷     右键  取消     Q  放下"
 	elif not hint.contains("Tab"):
 		hint += "     Tab  背包"
 	var grid: Node = _placement
@@ -196,7 +196,7 @@ func _process(dt: float) -> void:
 		elif grid.on_cart and grid.occupied_cells == 0b111111:
 			hint = "车斗已满，先从侧面取下货物"
 		elif grid.on_cart and grid.cart_cell >= 0:
-			hint = ("Q  放入车斗" if grid.valid else "车格被占用") + "     R  下一空格"
+			hint = ("Q  装车 · 第 %d 层" % (grid.cart_tier + 1) if grid.valid else "车格被占用") + "     R  换格"
 		elif not grid.valid:
 			hint = "落点受阻，移动或转向选择空位"
 		elif grid.on_cart:

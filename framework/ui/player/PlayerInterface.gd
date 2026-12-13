@@ -27,6 +27,7 @@ func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := "E  ç¦»å
 	player.set_slot_inventory(inventory)
 	add_child(placement)
 	placement.bind(player, inventory)
+	player.placement_requested.connect(_place_carried)
 	add_child(bag)
 	bag.bind_inventory(inventory)
 	hud.setup(host, player, info, mounted, placement)
@@ -112,7 +113,21 @@ func restart() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().call_deferred("reload_current_scene")
 
+func _place_carried() -> void:
+	if _guard.has_modal() or not _player.is_carrying_two_handed() or _player.is_mounted_on_prop():
+		return
+	if placement.on_table:
+		placement.place_on_table()
+	else:
+		inventory.drop_hand_item()
+
+
 func _input(event: InputEvent) -> void:
+	# Cancel on press before any Control or UI shortcut can consume the right button.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if _player.cancel_pending_throw() and not _guard.has_modal():
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed(&"ui_cancel") and hud.panel.visible and not _guard.has_modal():
 		hud.toggle_details()
 		get_viewport().set_input_as_handled()

@@ -40,6 +40,7 @@ func define_level_manifest() -> Dictionary:
 
 
 func _on_level_ready() -> void:
+	CoolDarkroomVisuals.apply_cool_darkroom_environment($WorldEnvironment.environment, {"ambient_light_energy": 0.085})
 	_inventory_hud.reserved_world_keys.assign([KEY_F])
 	_bind_test_inventory()
 	_setup_optical_target()

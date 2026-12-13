@@ -95,7 +95,7 @@ func _input(event: InputEvent) -> void:
 				_active_cart = cart
 				get_viewport().set_input_as_handled()
 				return
-		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_R and not _player.is_carrying_two_handed():
 			_reset_test_bay()
 			get_viewport().set_input_as_handled()
 			return

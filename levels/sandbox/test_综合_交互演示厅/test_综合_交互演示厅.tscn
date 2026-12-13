@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://levels/sandbox/test_综合_交互演示厅/InteractionGallery.gd" id="gallery"]
 [ext_resource type="Script" path="res://levels/sandbox/test_综合_交互演示厅/GalleryDesign.gd" id="signs"]
+[ext_resource type="Script" path="res://framework/rendering/LocalEnvironmentVolume3D.gd" id="volume"]
 [ext_resource type="Script" path="res://world/structure/StructureRamp3D.gd" id="ramp"]
 [ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="player"]
 [ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="structure"]
@@ -28,6 +29,7 @@
 font_names = PackedStringArray("Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "DejaVu Sans")
 
 [sub_resource type="Environment" id="Studio"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.65, 0.81, 0.91, 1)
 ambient_light_source = 2
@@ -54,6 +56,14 @@ script = ExtResource("gallery")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Studio")
+
+[node name="OpticsVolume" type="Node3D" parent="."]
+position = Vector3(8.6, 2.5, -11)
+script = ExtResource("volume")
+box_size = Vector3(11, 6, 7)
+blend_distance = 1.9
+ambient_light_color = Color(0.34, 0.49, 0.74, 1)
+ambient_light_energy = 0.085
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-62, -32, 0)
@@ -421,6 +431,10 @@ mirror_yaw_deg = 106.0
 
 [node name="Handcart" parent="." instance=ExtResource("Handcart")]
 position = Vector3(-6.2, 0.02, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="StackCart" parent="." instance=ExtResource("Handcart")]
+position = Vector3(-6.6, 0.02, -24.8)
 rotation_degrees = Vector3(0, 90, 0)
 
 [node name="Freight1" parent="." instance=ExtResource("Crate")]

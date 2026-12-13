@@ -75,15 +75,15 @@ const CREST_PITCH_GUIDE_RATE: float = 4.5
 # ── Push/Pull Tuning (calibrated for empty -> 6x 40x40 crates = 48kg full load) ──
 const CARGO_FULL_LOAD_MASS: float = 48.0
 const PUSH_MAX_SPEED_EMPTY: float = 2.75
-const PUSH_MAX_SPEED_MIN: float = 1.35
+const PUSH_MAX_SPEED_MIN: float = 2.15
 const PUSH_SPRINT_MULT: float = 1.28
-const PUSH_ACCEL_EMPTY: float = 6.8
-const PUSH_ACCEL_MIN: float = 3.1
-const PUSH_BRAKE_DECEL_EMPTY: float = 6.8
-const PUSH_BRAKE_DECEL_FULL: float = 4.2
+const PUSH_ACCEL_EMPTY: float = 8.2
+const PUSH_ACCEL_MIN: float = 7.0
+const PUSH_BRAKE_DECEL_EMPTY: float = 10.0
+const PUSH_BRAKE_DECEL_FULL: float = 8.6
 const PUSH_TURN_SPEED_EMPTY: float = 2.25
-const PUSH_TURN_SPEED_FULL: float = 1.30
-const PUSH_YAW_RESPONSE: float = 10.0
+const PUSH_TURN_SPEED_FULL: float = 1.95
+const PUSH_YAW_RESPONSE: float = 15.0
 const COAST_ROLL_DAMP_EMPTY: float = 0.28
 const COAST_ROLL_DAMP_FULL: float = 0.14
 const WEDGE_CHASSIS_BONUS_MASS: float = 18.0
@@ -160,7 +160,11 @@ var _front_steer_pivots: Array[Node3D] = []
 var _push_operator: Node3D = null
 var _rider: Node3D = null
 # Deliberately placed cargo travels in deck space. Loose impacts still use friction.
+const STACK_LIMIT := 5
+const STACK_PITCH := 0.402
 var _secured: Dictionary = {}
+var _sway := Vector3.ZERO
+var _sway_rate := Vector3.ZERO
 var _tracked_cargo: Dictionary = {} # instance_id (int) -> RigidBody3D
 
 var _prev_linear_vel_horiz: Vector3 = Vector3.ZERO
@@ -265,6 +269,8 @@ func _physics_process(delta: float) -> void:
 		_driven_this_tick = false
 		return
 
+	if not _secured.is_empty() and (not sleeping or not _sway.is_zero_approx() or not _sway_rate.is_zero_approx()):
+		_animate_load(dt)
 	# Sleep / idle short-circuit: skip redundant raycasts, wheel spins, and cargo coupling when at rest
 	var v_sq := linear_velocity.length_squared()
 	var w_sq := angular_velocity.length_squared()
@@ -335,6 +341,8 @@ func get_cargo_slot_local_positions() -> Array[Vector3]:
 
 
 func get_handle_world_transform() -> Transform3D:
+	if is_instance_valid(_handle_pivot) and _handle_pivot.is_inside_tree():
+		return _handle_pivot.global_transform.translated_local(Vector3(0, HANDLE_HEIGHT - DECK_TOP_Y, HANDLE_RAKE_Z + 0.015))
 	var local_pos := Vector3(0.0, HANDLE_HEIGHT, DECK_LENGTH * 0.5 + HANDLE_RAKE_Z)
 	return global_transform * Transform3D(Basis.IDENTITY, local_pos)
 
@@ -639,7 +647,9 @@ func drive_cart(wish_dir: Vector3, turn_input: float, sprinting: bool, delta: fl
 
 	var wish_horiz := Vector3(wish_dir.x, 0.0, wish_dir.z)
 	var has_wish := wish_horiz.length_squared() > 0.0004
-	var desired_yaw_rate := -safe_turn * turn_spd
+	# A tight pivot at walking speed and a wider arc at a sprint.
+	var turning := lerpf(1.18, 0.72, smoothstep(0.25, 2.9, absf(v_fwd)))
+	var desired_yaw_rate := -safe_turn * turn_spd * turning
 
 	if has_wish:
 		var w := wish_horiz.normalized()
@@ -656,14 +666,14 @@ func drive_cart(wish_dir: Vector3, turn_input: float, sprinting: bool, delta: fl
 		var rate := (brake_decel if (v_fwd * target_fwd_speed < 0.0) else accel) * air_scale
 		v_fwd = move_toward(v_fwd, target_fwd_speed, rate * delta)
 	else:
-		v_fwd = move_toward(v_fwd, 0.0, brake_decel * 0.65 * air_scale * delta)
+		v_fwd = move_toward(v_fwd, 0.0, brake_decel * 0.87 * air_scale * delta)
 
 	# Dampen sideways scrub so the cart rolls along its wheelbase
-	v_lat *= exp(-LATERAL_GRIP_RATE * air_scale * delta)
+	v_lat *= exp(-LATERAL_GRIP_RATE * 1.7 * air_scale * delta)
 	var next_horiz := forward * v_fwd + right * v_lat
 	linear_velocity = Vector3(next_horiz.x, linear_velocity.y, next_horiz.z)
 
-	var yaw_blend := 1.0 - exp(-PUSH_YAW_RESPONSE * air_scale * delta)
+	var yaw_blend := 1.0 - exp(-PUSH_YAW_RESPONSE * (1.6 if absf(safe_turn) < 0.01 else 1.0) * air_scale * delta)
 	angular_velocity.y = lerpf(angular_velocity.y, desired_yaw_rate, yaw_blend)
 	var steer_norm := clampf(-desired_yaw_rate / maxf(turn_spd, 0.1), -1.0, 1.0)
 	_steer_visual_angle = lerpf(_steer_visual_angle, steer_norm * 0.30, 1.0 - exp(-12.0 * delta))
@@ -1018,6 +1028,34 @@ func get_last_cargo_coupling_ratio() -> float:
 	return _last_cargo_coupling_ratio
 
 
+# -1 marks a blocked column. Otherwise the value is the next free tier.
+func loading_tiers(stackable: bool) -> PackedInt32Array:
+	var tiers := PackedInt32Array([0, 0, 0, 0, 0, 0])
+	for slot in _secured.values():
+		var cell: int = slot.cell
+		if cell == -1:
+			tiers.fill(-1)
+			return tiers
+		if not stackable or not slot.stackable or slot.tier + 1 >= STACK_LIMIT:
+			tiers[cell] = -1
+		elif tiers[cell] >= 0:
+			tiers[cell] = maxi(tiers[cell], slot.tier + 1)
+	return tiers
+
+
+func get_top_cargo(body: RigidBody3D) -> RigidBody3D:
+	var id := body.get_instance_id()
+	if not _secured.has(id):
+		return body
+	var top: Dictionary = _secured[id]
+	for other in _secured:
+		var slot: Dictionary = _secured[other]
+		if slot.cell == top.cell and slot.tier > top.tier and is_instance_valid(_tracked_cargo.get(other)):
+			body = _tracked_cargo[other]
+			top = slot
+	return body
+
+
 func secure_cargo(body: RigidBody3D, cell: int) -> bool:
 	if not _is_eligible_cargo(body):
 		return false
@@ -1025,20 +1063,28 @@ func secure_cargo(body: RigidBody3D, cell: int) -> bool:
 	if cell < -1 or cell >= slots.size():
 		return false
 	var anchor := slots[cell] if cell >= 0 else Vector3(0, DECK_TOP_Y, 0)
-	for slot in _secured.values():
-		if cell < 0 or slot.cell == -1 or slot.cell == cell:
-			return false
+	var stackable := body.has_method("get_crate_dimension") and is_equal_approx(body.get_crate_dimension(), 0.4)
+	var tier := loading_tiers(stackable)[cell] if cell >= 0 else 0
+	if tier < 0 or (cell == -1 and not _secured.is_empty()):
+		return false
+	anchor.y += tier * STACK_PITCH
 	if body.has_method("get_radius"):
 		anchor.y += body.get_radius()
 	anchor.y += 0.012
 	var id := body.get_instance_id()
+	_secured[id] = {"anchor": anchor, "mode": body.freeze_mode, "cell": cell, "tier": tier, "stackable": stackable}
+	# The mass notification prunes loose bodies before the first transform update.
 	if not _tracked_cargo.has(id) and not register_cargo_body(body):
+		_secured.erase(id)
 		return false
-	_secured[id] = {"anchor": anchor, "mode": body.freeze_mode, "cell": cell}
+	if stackable and tier > 0:
+		# One reachable pickup marker per column, even above eye height.
+		body.get_interactable().enabled = false
 	body.add_collision_exception_with(self)
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
-	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	# A frozen kinematic can publish the previous pose after this cart has integrated.
+	body.freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	body.freeze = true
 	body.global_transform = global_transform.translated_local(anchor)
 	body.reset_physics_interpolation()
@@ -1053,14 +1099,52 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			body.global_transform = state.transform.translated_local(_secured[id].anchor)
 
 
+# One damped response for the entire pile. Each joint leans a little more
+# than the one below. Physics anchors never drift, even at full steering lock.
+func _animate_load(dt: float) -> void:
+	var speed := linear_velocity.slide(Vector3.UP)
+	var local := global_basis.inverse() * ((_prev_linear_vel_horiz - speed) / dt)
+	local.y = 0
+	var target := local.limit_length(9.0) * 0.015
+	_sway_rate += ((target - _sway) * 95.0 - _sway_rate * 7.2) * dt
+	_sway = (_sway + _sway_rate * dt).limit_length(0.155)
+	for id in _secured:
+		var slot: Dictionary = _secured[id]
+		if not slot.stackable:
+			continue
+		var box: RigidBody3D = _tracked_cargo[id]
+		var t: float = slot.tier
+		var lean := _sway * (0.32 + t * 0.46)
+		var offset := _sway * (STACK_PITCH * t * (0.09 + t * 0.23))
+		# The whole column leans as one, with a small uneven overhang at rest.
+		var outward := signf(slot.anchor.x)
+		offset.x += outward * t * t * 0.0035
+		lean.x += outward * t * 0.014
+		var bias := sin(float(slot.cell + 3) * 4.6 + t * 1.7)
+		box.set_stack_pose(offset, lean, bias * minf(t * 0.038, 0.095))
+
+
 func _release_slot(id: int) -> void:
 	if not _secured.has(id):
 		return
 	var body := _tracked_cargo.get(id) as RigidBody3D
 	var record: Dictionary = _secured[id]
 	_secured.erase(id)
+	for other in _secured:
+		var above: Dictionary = _secured[other]
+		if above.cell == record.cell and above.tier > record.tier:
+			above.tier -= 1
+			above.anchor.y -= STACK_PITCH
+			var upper := _tracked_cargo.get(other) as RigidBody3D
+			if above.tier == 0 and is_instance_valid(upper):
+				upper.get_interactable().enabled = true
+			sleeping = false
 	if not is_instance_valid(body) or body.is_queued_for_deletion():
 		return
+	if record.stackable:
+		if not body.is_carried():
+			body.get_interactable().enabled = true
+		body.set_stack_pose(Vector3.ZERO, Vector3.ZERO, 0.0)
 	body.remove_collision_exception_with(self)
 	body.freeze_mode = record.mode
 	if not (body.has_method("is_carried") and body.is_carried()):

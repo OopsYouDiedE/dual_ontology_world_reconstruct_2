@@ -11,6 +11,7 @@ var pocket_sized := false
 var held := false
 var _stored := false
 var _aim := Label3D.new()
+var _right_drag_px := -1.0
 
 func _ready() -> void:
 	add_child(model)
@@ -62,6 +63,7 @@ func _sync_hand() -> void:
 			actor._carry_hands.active = true
 			actor._carry_hands.tool = self
 	elif actor.field_tool == self:
+		_right_drag_px = -1.0
 		cancel()
 		actor.field_tool = null
 		if actor._carry_hands:
@@ -87,6 +89,8 @@ func _process(delta: float) -> void:
 	var active := actor.state == ShoulderPlayer3D.EXPLORE and not actor.is_mounted_on_prop() and not actor.is_riding_ball()
 	model.visible = active
 	_aim.visible = active and not level._has_active_modal()
+	if not _aim.visible:
+		_right_drag_px = -1.0
 	if not active:
 		cancel()
 		return
@@ -104,11 +108,25 @@ func ray(a: Vector3, b: Vector3, mask := 5) -> Dictionary:
 func handle_event(event: InputEvent) -> bool:
 	if actor.is_mounted_on_prop() or actor.is_riding_ball():
 		return false
-	if event is InputEventMouseButton and event.pressed:
+	# With a free cursor, holding the secondary button is also camera look.
+	# Count travel, not displacement, so dragging back to the start is safe.
+	if event is InputEventMouseMotion and _right_drag_px >= 0.0:
+		_right_drag_px += event.relative.length()
+	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			cancel()
+			if event.pressed:
+				if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+					_right_drag_px = 0.0
+				else:
+					_right_drag_px = -1.0
+					cancel()
+			elif _right_drag_px >= 0.0:
+				if _right_drag_px < 5.0:
+					cancel()
+				_right_drag_px = -1.0
 			return true
-		if event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_right_drag_px = -1.0
 			primary()
 			return true
 	return false

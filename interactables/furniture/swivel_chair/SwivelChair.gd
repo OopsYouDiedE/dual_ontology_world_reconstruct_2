@@ -1379,7 +1379,7 @@ func _sync_interactable() -> void:
 
 	# Dual hotspots so player can either Sit & Scoot or Carry Two-Handed
 	var sit_hs := _ensure_hotspot(_interactable, "SitHotspot")
-	sit_hs.set("hotspot_id", "sit")
+	sit_hs.set("hotspot_id", "sit_%d" % get_instance_id())
 	sit_hs.set("part_zh", "坐上转椅")
 	sit_hs.set("part_en", "Seat (Sit & Scoot)")
 	sit_hs.set("verb_zh", sit_verb)
@@ -1389,7 +1389,7 @@ func _sync_interactable() -> void:
 	sit_hs.position = Vector3(0.0, seat_height + 0.12, 0.0)
 
 	var carry_hs := _ensure_hotspot(_interactable, "CarryHotspot")
-	carry_hs.set("hotspot_id", "carry")
+	carry_hs.set("hotspot_id", "carry_%d" % get_instance_id())
 	carry_hs.set("part_zh", "搬起转椅")
 	carry_hs.set("part_en", "Chair Frame (Step-Stool)")
 	carry_hs.set("verb_zh", carry_verb)

@@ -2036,7 +2036,7 @@ func _physics_process(delta: float) -> void:
 		elif vel_planar.length() > 0.15:
 			var want := atan2(-vel_planar.x, -vel_planar.y)
 			body_yaw = _turn_toward(body_yaw, want, deg_to_rad(movement.turn_rate) * delta)
-		elif lantern_read > 0.5 or view == VIEW_FIRST:
+		elif lantern_read > 0.5 or view == VIEW_FIRST or is_instance_valid(field_tool):
 			body_yaw = _turn_toward(body_yaw, yaw, deg_to_rad(movement.turn_rate) * delta)
 	if _action_state != &"riding_ball":
 		var reset_k := Feel.exp_damp(12.0, delta)

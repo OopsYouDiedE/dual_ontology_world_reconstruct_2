@@ -171,6 +171,20 @@ func _update_hud() -> void:
 			copy += "\n桌面已放置 %d 件" % _table.get_placed_count()
 	_status_label.text = copy + "\n\nShift + Backspace    重置展厅\n\n跨展位挑战\n把 02 的小箱运到 05 装车，推到 08 再卸货。\n带着 06 的球到 07，抱球荡到高处再跳离。"
 
+func photo_wall_hint() -> String:
+	var panel: SmartWall3D = $RoomStructure/Walls/PhotoWall
+	var center := panel.to_global((panel.start_point + panel.end_point) * 0.5)
+	if not panel.openings.is_empty() or _player.global_position.distance_to(center) > 6.5:
+		return ""
+	for picture in get_tree().get_nodes_in_group(&"photo_prints"):
+		if picture.wall == panel:
+			return ""
+	var to_wall := (center - _player.global_position).slide(Vector3.UP).normalized()
+	if _forward().dot(to_wall) > 0.94:
+		return "瞄准白墙中央"
+	return "向右转找白墙" if _forward().cross(to_wall).y < 0 else "向左转找白墙"
+
+
 func _travel(station: int) -> void:
 	var to := Vector3(-0.46, 0.02, 11.4)
 	var yaw := 0.0
@@ -239,11 +253,13 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		_directory.open(_station)
 		return true
 	if _player.is_mounted_on_prop():
-		if _player.mounted_prop == _chair and key in [KEY_R, KEY_F]:
-			_chair.adjust_seat_height(0.02 if key == KEY_R else -0.02)
+		if _player.mounted_prop is SwivelChairProp and key in [KEY_R, KEY_F]:
+			_player.mounted_prop.adjust_seat_height(0.02 if key == KEY_R else -0.02)
 			return true
 		return false
 	if _player.is_riding_ball():
+		return false
+	if key == KEY_R and _player.field_tool == $PassageCamera and $PassageCamera.negative != null:
 		return false
 	var pos := _player.global_position
 	if event.is_action_pressed("jump"):
@@ -283,9 +299,17 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		if pos.distance_to(mirror.global_position) < 2.6:
 			mirror.handle_input_action(&"tilt_pitch")
 			return true
-	if key in [KEY_J, KEY_K] and pos.distance_to($DeskLamp.global_position) < 2.6:
-		$DeskLamp.rotate_head(15 if key == KEY_J else -15)
-		return true
+	if key in [KEY_J, KEY_K]:
+		var lamp: DeskLamp
+		var distance := 2.6
+		for node in find_children("*", "DeskLamp", true, false):
+			var d := pos.distance_to(node.global_position)
+			if d < distance:
+				lamp = node
+				distance = d
+		if lamp:
+			lamp.rotate_head(15 if key == KEY_J else -15)
+			return true
 	return false
 
 func _on_level_action(action: String, ctx: Dictionary) -> void:
@@ -340,8 +364,8 @@ func _free_hand_action(action: String, prop: Node3D) -> void:
 			if _inventory.add_item_to_container(&"left_hand", item).is_empty() and _inventory.add_item_to_container(HAND, item).is_empty():
 				runtime.toast("请先腾出一只手")
 		"sit_swivel_chair":
-			if _chair.can_sit() and _player.mount_interactive_prop(_chair):
-				_player.global_position = _chair.get_seat_world_transform().origin
+			if prop is SwivelChairProp and prop.can_sit() and _player.mount_interactive_prop(prop):
+				_player.global_position = prop.get_seat_world_transform().origin
 		"push_handcart":
 			var result: Dictionary = prop.resolve_interact_action(_player, _player.global_position)
 			if result.action != "grab_handle":

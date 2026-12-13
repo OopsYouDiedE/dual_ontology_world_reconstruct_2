@@ -5,11 +5,6 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 	if not player.controls or not player._is_window_focused() or player._has_active_modal():
 		return
 	var exploring := player.state == ShoulderPlayer3D.EXPLORE
-	if event is InputEventMouseMotion:
-		var drag_look: bool = (event.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0 and player._rmb_throw_cancel_grace <= 0.0
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or drag_look:
-			player.look(event.relative * player.camera_feel.mouse_gain)
-		return
 	if event is InputEventMouseButton:
 		if exploring and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 			var guard := player.get_node_or_null("/root/WindowFocusMouseGuard")
@@ -19,6 +14,11 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 				return
 	if exploring and is_instance_valid(player.field_tool) and player.field_tool.handle_event(event):
 		player.get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseMotion:
+		var drag_look: bool = (event.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0 and player._rmb_throw_cancel_grace <= 0.0
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or drag_look:
+			player.look(event.relative * player.camera_feel.mouse_gain)
 		return
 	if event is InputEventMouseButton:
 		player.handle_pointer_action(event)

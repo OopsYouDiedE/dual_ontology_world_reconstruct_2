@@ -4,4 +4,4 @@
 
 [node name="PassageCamera" type="Node3D"]
 script = ExtResource("prop")
-title_key = "通道相机"
+title_key = "空间相机"

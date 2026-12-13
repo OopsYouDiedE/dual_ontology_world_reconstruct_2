@@ -6,7 +6,7 @@ const HINTS := {
 	"seesaw": ["跷跷板", "跳上空端弹飞球     E  搬箱     长按左键  抛箱压板"],
 	"water_seesaw": ["抱球跳水", "E  抱球     空格  从 3 米台跳水     入水后 1.5 秒内按 Q 松手"],
 	"grapple_rope": ["长绳与钩锁", "E  拿绳     左键  抓环或拉箱     空格  松绳"],
-	"passage_camera": ["通道相机", "E  拿相机     左键  拍青色门框，再点墙面复制空间"],
+	"passage_camera": ["空间相机", "E  拿相机     左键  拍照 / 贴墙     右键  取消"],
 	"chess_knight": ["黑马棋子", "E  拾取     Q  放下"],
 	"chessboard_endgame": ["国际象棋", "E  对局     F3  棋局设置"],
 	"crate": ["木箱", "E  搬运 / 桌面     空格  攀上大箱"],

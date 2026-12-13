@@ -32,6 +32,7 @@ func bind(actor: ShoulderPlayer3D, bag: Node) -> void:
 	player = actor
 	inventory = bag
 	inventory.world_drop_query = resolve_drop
+	inventory.inventory_changed.connect(_clear_cart_selection)
 	visible = false
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -49,7 +50,7 @@ func bind(actor: ShoulderPlayer3D, bag: Node) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not visible:
-		_slot_override = -1
+		_clear_cart_selection()
 	visible = false
 	deployment = {}
 	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or (player._throw_lmb_held and player._throw_charge_time >= player.THROW_QUICK_THRESHOLD):
@@ -124,12 +125,13 @@ func resolve_drop(item: Dictionary) -> Variant:
 		var local := cart.to_local(target)
 		var deck: Vector2 = cart.get_deck_size()
 		valid = size.x <= deck.x and size.z <= deck.y and cart.global_basis.y.y > 0.90
-		valid = valid and is_instance_valid(player.held_two_handed) and (player.held_two_handed.has_method("get_crate_dimension") or player.held_two_handed.has_method("get_radius"))
+		var can_load := is_instance_valid(player.held_two_handed) and (player.held_two_handed.has_method("get_crate_dimension") or player.held_two_handed.has_method("get_radius"))
+		valid = valid and can_load
 		var closest := Vector3(0, cart.get_deck_top_y(), 0)
 		cart_cell = -1
 		cart_tier = 0
 		occupied_cells = 0
-		if size.x <= 0.405 and size.z <= 0.405:
+		if can_load and size.x <= 0.405 and size.z <= 0.405:
 			var best := INF
 			var slots: Array[Vector3] = cart.get_cargo_slot_local_positions()
 			var cargo: Array[RigidBody3D] = cart.get_cargo_bodies()
@@ -220,15 +222,30 @@ func place_on_table() -> bool:
 	return editor.place_held_item_at_cell(table_cell, 0.0).get("ok", false)
 
 
+func _clear_cart_selection() -> void:
+	_slot_override = -1
+	_last_nearest = -1
+
+
 func select_next_slot() -> bool:
-	if not on_cart or cart_cell < 0:
+	if not on_cart or cart_cell < 0 or not is_instance_valid(cart):
 		return false
-	var lowest := 100
-	for step in range(1, 7):
-		var candidate := (cart_cell + step) % 6
-		if not (occupied_cells & (1 << candidate)) and _tiers[candidate] < lowest:
+	# First tap favours an empty column. Further taps must still reach taller
+	# stacks, even when one column is lower than all of the others.
+	var first := _slot_override < 0
+	var lowest: int = cart.STACK_LIMIT
+	var start := cart_cell if first else _slot_override
+	for step in range(1, _tiers.size()):
+		var candidate := (start + step) % _tiers.size()
+		if occupied_cells & (1 << candidate):
+			continue
+		if not first or _tiers[candidate] < lowest:
 			lowest = _tiers[candidate]
 			_slot_override = candidate
+			if not first or lowest == 0:
+				break
+	if _slot_override >= 0:
+		resolve_drop(inventory.get_item(&"right_hand"))
 	return true
 
 

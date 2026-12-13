@@ -528,14 +528,19 @@ func can_grab_handle_from(actor_world_pos: Vector3) -> bool:
 	var dx := local_p.x
 	var dz := local_p.z - handle_z
 	var dist_sq := dx * dx + dz * dz
-	return local_p.z >= (DECK_LENGTH * 0.5 - 0.18) and dist_sq <= (HANDLE_GRAB_MAX_DIST * HANDLE_GRAB_MAX_DIST)
+	return absf(local_p.y) < 0.65 and local_p.z >= (DECK_LENGTH * 0.5 - 0.18) and dist_sq <= (HANDLE_GRAB_MAX_DIST * HANDLE_GRAB_MAX_DIST)
 
 
-func can_mount_deck_from(actor_world_pos: Vector3) -> bool:
-	## True when the player jumps/lands over the flatbed deck to enter scooter-ride mode.
+func can_mount_deck_from(actor_world_pos: Vector3, approach := Vector3.ZERO) -> bool:
 	if not is_rideable() or is_being_pushed() or not actor_world_pos.is_finite():
 		return false
 	var local_p := to_local(actor_world_pos)
+	# Step aboard with one press from the front or side. Keep the handle and
+	# jumps facing away from the deck available for normal movement.
+	if not approach.is_zero_approx() and absf(local_p.y) <= 0.34 and local_p.z < DECK_LENGTH * 0.5:
+		var toward := (get_ride_anchor_world_position() - actor_world_pos).slide(Vector3.UP)
+		if toward.length() <= 1.16 and approach.dot(toward.normalized()) > 0.55:
+			return true
 	return (
 		absf(local_p.x) <= DECK_WIDTH * 0.65
 		and absf(local_p.z) <= DECK_LENGTH * 0.65

@@ -1,0 +1,248 @@
+extends "res://tests/gameplay/gallery_fixture.gd"
+## Exercise the same movement and action inputs as the player. Reposition only for setup.
+
+func _exercise() -> void:
+	await _interrupt_movement()
+	await _roll_and_jump_off()
+	await _handle_and_ramp()
+	await _deck_and_cargo()
+	await _swing_and_ladders()
+	check(not guard.has_modal() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "no input left captured")
+	finished = true
+
+
+func _walk(action: StringName, count: int) -> void:
+	Input.action_press(action)
+	await wait_frames(count)
+	Input.action_release(action)
+	await wait_frames(4)
+
+
+func _visit_ladders() -> void:
+	_key(KEY_M)
+	check(hall._directory.visible, "directory available during movement")
+	_key(KEY_9)
+	var destination := player.global_position
+	await wait_frames(49)
+	check(hall._station == 9 and destination.z < -35.0, "travel selected")
+	check(player.global_position.distance_to(destination) < 0.1 and player.is_on_floor(), "old activity cannot pull player back")
+	check(not player.is_mounted_on_prop() and not player.is_riding_ball(), "no activity after travel")
+	check(player.get_collision_exceptions().is_empty(), "collision exceptions cleared")
+
+
+func _approach_ball(ball: RigidBody3D) -> void:
+	hall._travel(6)
+	player.global_position = Vector3(ball.global_position.x - 1.28, 0.02, ball.global_position.z)
+	await wait_frames(15)
+
+
+func _interrupt_movement() -> void:
+	hall._travel(2)
+	var crate: Node3D = hall.get_node("CrateLarge")
+	player.global_position = crate.global_position + Vector3.LEFT * 1.05 + Vector3.UP * 0.02
+	await wait_frames(12)
+	_key(KEY_SPACE)
+	await wait_frames(4)
+	check(player._action_state == &"climbing", "start ledge climb")
+	await _visit_ladders()
+	var ball: RigidBody3D = hall.get_node("Ball120")
+	await _approach_ball(ball)
+	_key(KEY_SPACE)
+	await wait_frames(4)
+	check(player._action_state == &"mounting_ball", "interrupt the mounting arc")
+	await _visit_ladders()
+
+
+func _roll_and_jump_off() -> void:
+	var ball: RigidBody3D = hall.get_node("Ball120")
+	await _approach_ball(ball)
+	player.yaw = PI / 2
+	_key(KEY_SPACE)
+	await wait_frames(10)
+	check(not player.is_riding_ball() and player.global_position.y > 0.15, "jump facing away from ball")
+	await _approach_ball(ball)
+	_key(KEY_SPACE)
+	await wait_frames(25)
+	check(player.get_riding_ball() == ball, "jump facing ball")
+	_key(KEY_SPACE)
+	await wait_frames(85)
+	check(not player.is_riding_ball() and player.is_on_floor() and player.global_position.y < 0.04, "neutral jump clears the ball")
+	check(not ball in player.get_collision_exceptions(), "restore ball collision")
+
+	hall._travel(6)
+	var barrel: RigidBody3D = hall.get_node("RollingBarrel")
+	player.global_position = Vector3(6.05, 0.02, -23)
+	player.pitch = -0.32
+	await wait_frames(15)
+	_key(KEY_E)
+	await wait_frames(16)
+	check(barrel.is_horizontal(), "tip barrel with E")
+	_key(KEY_SPACE)
+	await wait_frames(26)
+	check(player.get_riding_ball() == barrel, "board tipped barrel")
+	var start := player.global_position
+	await _walk(&"move_up", 44)
+	check(player.global_position.x > start.x + 1.0, "pedal across the track")
+	_key(KEY_SPACE)
+	await wait_frames(80)
+	check(not player.is_riding_ball() and not barrel in player.get_collision_exceptions(), "release rolling barrel")
+
+
+func _handle_and_ramp() -> void:
+	hall._travel(5)
+	await wait_frames(2)
+	check(absf(player.velocity.y) < 0.05 and player.is_on_floor(), "no inherited velocity from rotating barrel")
+	var cart: RigidBody3D = hall.get_node("Handcart")
+	player.global_position = cart.to_global(Vector3(0, 0.02, 1.42))
+	player.yaw = PI / 2
+	await wait_frames(12)
+	_key(KEY_E)
+	await wait_frames(6)
+	check(cart.is_being_pushed() and player.mounted_prop == cart, "take the handle")
+	var ray := PhysicsRayQueryParameters3D.new()
+	ray.collision_mask = 1
+	var largest_gap := 0.0
+	for action in [&"move_up", &"move_down"]:
+		Input.action_press(action)
+		for i in 16:
+			await wait_frames(12)
+			ray.from = player.global_position + Vector3.UP * 0.8
+			ray.to = player.global_position + Vector3.DOWN * 1.6
+			var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+			largest_gap = maxf(largest_gap, absf(player.global_position.y - hit.position.y) if hit else INF)
+		Input.action_release(action)
+		await wait_frames(18)
+		check(cart.is_being_pushed(), "keep hold on the ramp")
+		check(player.global_position.y > 0.74 if action == &"move_up" else player.global_position.y < 0.05, "finish ramp in both directions")
+	check(largest_gap < 0.035, "operator's feet follow ramp instead of axle")
+
+	var wall := StaticBody3D.new()
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(0.3, 2.5, 2.0)
+	collider.shape = shape
+	wall.add_child(collider)
+	hall.add_child(wall)
+	wall.global_position = player.global_position + Vector3(1.55, 1.0, 0)
+	await _walk(&"move_down", 78)
+	check(not cart.is_being_pushed() and player.is_on_floor(), "let go when backing into wall")
+	check(player.global_position.x < wall.global_position.x - 0.35 and player.global_position.y < 0.05, "handle cannot push operator through wall")
+	wall.queue_free()
+	await wait_frames(12)
+
+
+func _deck_and_cargo() -> void:
+	hall._travel(5)
+	var cart: RigidBody3D = hall.get_node("Handcart")
+	var full: RigidBody3D = hall.get_node("StackCart")
+	player.global_position = full.to_global(Vector3(1.08, 0.01, 0))
+	player.yaw = PI
+	await wait_frames(9)
+	_key(KEY_SPACE)
+	await wait_frames(6)
+	check(not player.is_mounted_on_prop(), "no riding inside cargo")
+	hall._travel(5)
+	player.global_position = cart.to_global(Vector3(1.08, 0.01, 0))
+	player.yaw = cart.rotation.y + PI / 2
+	await wait_frames(12)
+	_key(KEY_SPACE)
+	await wait_frames(10)
+	check(cart.is_being_ridden() and player.mounted_prop == cart, "one jump from the side boards a clear cart")
+	var yaw_before := player.yaw
+	var start := cart.global_position
+	Input.action_press("move_right", 0.35)
+	await _walk(&"move_up", 50)
+	Input.action_release("move_right")
+	check(absf(angle_difference(yaw_before, player.yaw)) > 0.06 and cart.global_position.distance_to(start) > 0.6, "steer and kick")
+	check(absf(angle_difference(player.yaw, player.body_yaw)) < 0.05 and "刹车" in hall._test_hud._last_hint, "ride view and controls follow cart")
+	var speed := cart.linear_velocity.length()
+	await _walk(&"move_down", 30)
+	check(cart.linear_velocity.length() < speed, "brake")
+	await _visit_ladders()
+	check(not cart.is_being_ridden(), "no abandoned rider")
+	hall._travel(5)
+	_act("Freight1")
+	player.global_position = full.to_global(Vector3(1.08, 0.01, 0))
+	player.yaw = PI
+	await wait_frames(16)
+	var grid = hall._interface.placement
+	var seen := {}
+	for i in 5:
+		_key(KEY_R)
+		await wait_frames(2)
+		check(grid.valid, "skip full stack")
+		seen[grid.cart_cell] = true
+	check(seen.size() == 5, "cycle every available column")
+	_key(KEY_Q)
+	await wait_frames(20)
+	check(not player.is_carrying_two_handed(), "put away freight")
+
+
+func _swing_and_ladders() -> void:
+	hall._travel(7)
+	player.global_position = Vector3(-7.7, 0.02, -34.6)
+	player.pitch = -0.35
+	await wait_frames(18)
+	_key(KEY_E)
+	await wait_frames(20)
+	check(player.mounted_prop == hall.get_node("Swing"), "sit on swing")
+	for i in 3:
+		await _walk(&"move_up" if i % 2 == 0 else &"move_down", 50)
+	_key(KEY_SPACE)
+	await wait_frames(3)
+	check(not player.is_mounted_on_prop() and absf(player.velocity.x) > 1.0, "carry momentum off swing")
+	await wait_frames(80)
+	check(player.is_on_floor() and player.collision_layer == 2 and player.collision_mask == 5, "land with collisions restored")
+
+	hall._travel(1)
+	_act("ChessKnightPickup")
+	var inv: SlotInventory = hall.get_inventory()
+	var hand := inv.get_storage_container(&"right_hand")
+	check(hand.has_item("chess_knight"), "take a personal item to the crossing")
+	hall._travel(9)
+	player.global_position = Vector3(-0.5, 0.02, -42.1)
+	await wait_frames(16)
+	_key(KEY_E)
+	await _walk(&"move_up", 113)
+	await wait_frames(12)
+	check(player.is_on_floor() and player.global_position.y > 2.4, "step onto platform")
+	player.global_position = Vector3(-0.46, 2.52, -44.52)
+	player.yaw = PI
+	await wait_frames(15)
+	_key(KEY_E)
+	check(player.mounted_prop == hall.get_node("Climb"), "take ladder from top")
+	await _walk(&"move_down", 96)
+	await wait_frames(12)
+	check(player.is_on_floor() and player.global_position.y < 0.05, "return to ground")
+
+	var ladder: RigidBody3D = hall.get_node("Folded")
+	player.global_position = Vector3(1.38, 0.02, -41.45)
+	player.yaw = 0
+	player.pitch = -0.59
+	await wait_frames(18)
+	_key(KEY_E)
+	await wait_frames(22)
+	check(player.held_two_handed == ladder, "pick folded ladder")
+	player.global_position = Vector3(2.1, 0.02, -43.5)
+	player.yaw = -PI / 2
+	await wait_frames(8)
+	_key(KEY_F)
+	await wait_frames(45)
+	check(ladder.is_passable_bridge(), "deploy over channel")
+	await _walk(&"move_up", 60)
+	_key(KEY_R)
+	check(ladder.is_passable_bridge() and player.is_on_floor(), "cannot remove the bridge underfoot")
+	await _walk(&"move_up", 54)
+	check(player.global_position.x > 5.35 and player.is_on_floor(), "walk to the far bank")
+	check(hand.has_item("chess_knight"), "stowed item restored after deployment")
+	if hand.has_item("chess_knight"):
+		var uid: String = hand.get_placement_in_slot(0).uid
+		inv.toggle_lock(hand, uid)
+		_key(KEY_R)
+		check(ladder.is_passable_bridge() and hand.is_locked(uid), "do not collapse bridge when hands are locked")
+		inv.toggle_lock(hand, uid)
+	_key(KEY_R)
+	check(player.held_two_handed == ladder, "recover from far bank")
+	_key(KEY_Q)
+	await wait_frames(10)
+	check(ladder.get_parent() == hall, "return ladder to world")

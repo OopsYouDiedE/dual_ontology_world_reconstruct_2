@@ -630,6 +630,53 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 		camera.global_transform = _explore_target()
 		_blend_t = 1.0
 
+
+## A chosen destination ends the current activity, but keeps the inventory and view mode.
+func fast_travel_to(feet: Vector3, look_yaw: float, look_pitch: float) -> void:
+	if is_mounted_on_prop():
+		dismount_interactive_prop()
+	_clear_ball_ride()
+	if is_instance_valid(_dismounted_ball):
+		remove_collision_exception_with(_dismounted_ball)
+	_dismounted_ball = null
+	_ride_regrab_cooldown = 0.0
+	_mount_prop_cooldown = 0.0
+	_dismount_jump_lock_timer = 0.0
+	if is_instance_valid(water_volume):
+		water_volume.cancel()
+		water_volume = null
+	if is_instance_valid(field_tool):
+		field_tool.on_fast_travel()
+	jumped_with = 0
+	_stand_t = 1.0
+	_climb_t = 1.0
+	_action_state = &""
+	_action_timer = 0.0
+	_push_target = null
+	_push_grace_timer = 0.0
+	_cancel_gesture()
+	pitch = look_pitch
+	spawn_at(feet, look_yaw)
+	_jump_key_was_down = Input.is_action_pressed("jump")
+	# CharacterBody retains the previous platform until the next slide. Sampling a
+	# turning barrel's angular velocity at the new location can launch the player.
+	var floors := platform_floor_layers
+	var walls := platform_wall_layers
+	platform_floor_layers = 0
+	platform_wall_layers = 0
+	move_and_slide()
+	platform_floor_layers = floors
+	platform_wall_layers = walls
+	apply_floor_snap()
+
+
+func _cancel_gesture() -> void:
+	if _char_anim != null:
+		_char_anim._gesture_left = 0.0
+		_char_anim._gesture_clip = &""
+		_char_anim.clear_pose()
+
+
 ## Carry the player through a seam (PortalPort3D, the spin rule): `xf` maps the world behind one
 ## port onto the world in front of its partner. Speed, view and stride carry over; only the place
 ## and the heading turn with the seam, so walking through reads as walking on.
@@ -1564,7 +1611,7 @@ func _physics_process(delta: float) -> void:
 	if mounted_prop != null and (not is_instance_valid(mounted_prop) or not mounted_prop.is_inside_tree()):
 		dismount_interactive_prop(Vector3.ZERO)
 	if riding_ball != null and (not is_instance_valid(riding_ball) or not riding_ball.is_inside_tree()):
-		_clear_ball_ride_if_invalid()
+		_clear_ball_ride()
 	if _held_prop_id != 0 and not is_carrying_two_handed():
 		var lost_id := _held_prop_id
 		release_two_handed()
@@ -1592,9 +1639,7 @@ func _physics_process(delta: float) -> void:
 			_throw_charge_time = minf(_throw_charge_time + delta, carry_feel.full_charge)
 
 	if not wish.is_zero_approx() and _action_state == &"" and _char_anim != null and _char_anim._gesture_clip in [&"interact", &"pickup", &"chest_open"]:
-		_char_anim._gesture_left = 0.0
-		_char_anim._gesture_clip = &""
-		_char_anim.clear_pose()
+		_cancel_gesture()
 	_tick_controller_action_state(delta)
 	var speed := 0.0
 	if two_speed_mode:
@@ -1673,7 +1718,7 @@ func _physics_process(delta: float) -> void:
 			_input_buf.consume_action(&"jump")
 			_input_buf.consume_coyote()
 	elif _action_state == &"riding_ball" and effective_controls and state == EXPLORE and _jump_buffer_timer > 0.0:
-		dismount_ball(wish)
+		dismount_ball(wish, true)
 		dismounted_this_frame = true
 		if _input_buf != null:
 			_input_buf.consume_action(&"jump")
@@ -1738,7 +1783,7 @@ func _physics_process(delta: float) -> void:
 		real_planar_v = _tick_mounted_interactive_prop(raw_move_axes, mounted_jump_pressed, raw_shift_held, delta, pre_pos)
 	elif _action_state == &"mounting_ball":
 		if not is_instance_valid(riding_ball) or riding_ball.freeze:
-			_clear_ball_ride_if_invalid()
+			_clear_ball_ride()
 		else:
 			_mount_t = minf(_mount_t + delta / maxf(_mount_dur, 0.05), 1.0)
 			var br := _get_ball_radius(riding_ball)
@@ -3108,7 +3153,7 @@ func _apply_coupled_push(wish_dir: Vector3, desired_speed: float, delta: float) 
 # ── ball riding / pedaling (Task B) ──────────────────────────────────────────
 
 func is_riding_ball() -> bool:
-	return is_instance_valid(riding_ball) and riding_ball.is_inside_tree() and _action_state == &"riding_ball"
+	return is_instance_valid(riding_ball) and riding_ball.is_inside_tree() and _action_state in [&"mounting_ball", &"riding_ball"]
 
 
 func get_riding_ball() -> RigidBody3D:
@@ -3161,7 +3206,7 @@ func try_mount_ball(target_ball: RigidBody3D = null) -> bool:
 	return true
 
 
-func dismount_ball(wish_dir: Vector3 = Vector3.ZERO) -> void:
+func dismount_ball(wish_dir: Vector3 = Vector3.ZERO, jump_off := false) -> void:
 	if not is_instance_valid(riding_ball) and _action_state != &"riding_ball" and _action_state != &"mounting_ball":
 		return
 	var ball := riding_ball
@@ -3170,6 +3215,20 @@ func dismount_ball(wish_dir: Vector3 = Vector3.ZERO) -> void:
 	if w.length_squared() > 0.0001:
 		w = w.normalized()
 	var v_horiz := ball_v * 0.65 + w * 1.5
+	if jump_off and w.is_zero_approx() and is_instance_valid(ball):
+		# A vertical hop lands back on the same prop. Step clear in the view direction,
+		# trying the sides and rear as well when the ball is parked against a wall.
+		var start := global_position + Vector3.UP * 0.48
+		var forward := Vector3.FORWARD.rotated(Vector3.UP, yaw)
+		_ray_query.from = start
+		_ray_query.exclude = [get_rid(), ball.get_rid()]
+		_ray_query.collision_mask = collision_mask
+		for angle in [0.0, PI * 0.5, -PI * 0.5, PI]:
+			var direction := forward.rotated(Vector3.UP, angle)
+			_ray_query.to = start + direction * 1.4
+			if not get_world_3d().direct_space_state.intersect_ray_into(_ray_query, _ray_result):
+				v_horiz += direction * 3.8
+				break
 	velocity = Vector3(v_horiz.x, jump_velocity * 1.05, v_horiz.z)
 	_dismounted_ball = ball
 	_ride_regrab_cooldown = RIDE_REGRAB_COOLDOWN
@@ -3190,7 +3249,7 @@ func dismount_ball(wish_dir: Vector3 = Vector3.ZERO) -> void:
 		_char_anim.play_gesture(&"jump_start", 0.24, 1.15)
 
 
-func _clear_ball_ride_if_invalid() -> void:
+func _clear_ball_ride() -> void:
 	if is_instance_valid(riding_ball):
 		remove_collision_exception_with(riding_ball)
 	riding_ball = null
@@ -3210,6 +3269,9 @@ func _find_nearby_rideable_ball() -> RigidBody3D:
 		return null
 	var best: RigidBody3D = null
 	var best_score := INF
+	var axes := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var heading := Vector3(axes.x, 0, axes.y).normalized() if not axes.is_zero_approx() else Vector3.FORWARD
+	heading = heading.rotated(Vector3.UP, yaw)
 	for node in get_tree().get_nodes_in_group(&"rideable_ball"):
 		if node.has_method("begin_ride"):
 			continue
@@ -3227,8 +3289,18 @@ func _find_nearby_rideable_ball() -> RigidBody3D:
 			continue
 		if absf(rb.global_position.y - (global_position.y + br)) > 0.85:
 			continue
-		if d_xz < best_score:
-			best_score = d_xz
+		var alignment := heading.dot((rb.global_position - global_position).slide(Vector3.UP).normalized())
+		if d_xz > br * 0.8 and alignment < 0.1:
+			continue
+		_ray_query.from = global_position + Vector3.UP * 0.85
+		_ray_query.to = rb.global_position
+		_ray_query.exclude = [get_rid(), rb.get_rid()]
+		_ray_query.collision_mask = collision_mask
+		if get_world_3d().direct_space_state.intersect_ray_into(_ray_query, _ray_result):
+			continue
+		var score := d_xz - alignment * 0.45
+		if score < best_score:
+			best_score = score
 			best = rb
 	return best
 
@@ -3375,6 +3447,9 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 		return false
 	if _action_state in [&"climbing", &"mounting_ball", &"riding_ball", &"mounted_prop", &"downed", &"sitting"]:
 		return false
+	var cart := prop.has_method("get_ride_anchor_world_position")
+	if cart and not prop.is_being_pushed() and not _can_board_cart(prop):
+		return false
 	_cancel_throw_charge()
 	if crouching:
 		set_crouching(false)
@@ -3438,13 +3513,13 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 		return false
 
 	mounted_prop = prop
-	if prop.has_method("is_being_pushed") and prop.is_being_pushed():
+	if cart:
 		body_yaw = atan2(prop.global_basis.z.x, prop.global_basis.z.z)
 		yaw = body_yaw
-		if _carry_hands != null:
+		if prop.is_being_pushed() and _carry_hands != null:
 			_carry_hands.push_cart = prop
 			_carry_hands.active = true
-		pitch = deg_to_rad(-19)
+		pitch = deg_to_rad(-19 if prop.is_being_pushed() else -13)
 		_look_pending = Vector2.ZERO
 		_begin_blend(0.2)
 	if _char_anim != null and (prop.has_method("begin_climb") or prop.has_method("get_rider_forward") or prop.has_method("apply_sit_scoot_input")):
@@ -3615,24 +3690,78 @@ func _tick_mounted_interactive_prop(
 				dismount_interactive_prop(impulse if impulse is Vector3 else Vector3.ZERO, true)
 			elif prop.has_method("get_handle_world_transform"):
 				var heading := atan2(prop.global_basis.z.x, prop.global_basis.z.z)
+				# Follow both riding and pushing through turns, preserving free look.
+				yaw = wrapf(yaw + angle_difference(body_yaw, heading), -PI, PI)
+				if _mouse_look_idle_time > 0.65 and raw_axes.length() > 0.1:
+					yaw = lerp_angle(yaw, heading, Feel.exp_damp(3.8, delta))
+				body_yaw = heading
 				if prop.is_being_pushed():
-					# Follow turns immediately and leave room for a deliberate mouse glance.
-					yaw = wrapf(yaw + angle_difference(body_yaw, heading), -PI, PI)
-					if _mouse_look_idle_time > 0.65 and raw_axes.length() > 0.1:
-						yaw = lerp_angle(yaw, heading, Feel.exp_damp(3.8, delta))
-					body_yaw = heading
-					var handle: Vector3 = prop.get_handle_world_transform().origin
-					handle.y = prop.global_position.y
-					var target: Vector3 = handle + prop.global_basis.z.slide(Vector3.UP).normalized() * 0.45
-					global_position = global_position.lerp(target, Feel.exp_damp(23.0, delta))
+					_follow_cart_handle(prop, delta)
 				else:
-					body_yaw = heading
 					global_position = prop.get_ride_anchor_world_position()
 	elif jump_pressed:
 		dismount_interactive_prop()
 
 	var disp := (global_position - pre_pos) / maxf(delta, 1e-4)
 	return Vector3(disp.x, 0.0, disp.z) if disp.is_finite() else Vector3.ZERO
+
+
+func _can_board_cart(cart: RigidBody3D) -> bool:
+	var anchor: Vector3 = cart.get_ride_anchor_world_position()
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	var clearance := CapsuleShape3D.new()
+	clearance.radius = CAPSULE_RADIUS
+	clearance.height = CAPSULE_HEIGHT
+	query.shape = clearance
+	query.transform.origin = anchor + Vector3.UP * (CAPSULE_HEIGHT * 0.5)
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid(), cart.get_rid()]
+	if not space.intersect_shape(query, 1).is_empty():
+		return false
+	_ray_query.from = global_position + Vector3.UP * 0.8
+	_ray_query.to = anchor + Vector3.UP * 0.8
+	_ray_query.collision_mask = collision_mask
+	_ray_query.exclude = query.exclude
+	return not space.intersect_ray_into(_ray_query, _ray_result)
+
+
+func _follow_cart_handle(cart: RigidBody3D, delta: float) -> void:
+	var handle: Vector3 = cart.get_handle_world_transform().origin
+	var behind := cart.global_basis.z.slide(Vector3.UP).normalized()
+	var target := global_position.lerp(handle + behind * 0.45, Feel.exp_damp(23.0, delta))
+	# The operator is behind the wheels. Probe at the feet, including at both
+	# transitions of a ramp, instead of inheriting the height of the axle.
+	_ray_query.from = Vector3(target.x, cart.global_position.y + 0.62, target.z)
+	_ray_query.to = _ray_query.from + Vector3.DOWN * 1.32
+	_ray_query.collision_mask = collision_mask
+	_ray_query.exclude = [get_rid(), cart.get_rid()]
+	if not get_world_3d().direct_space_state.intersect_ray_into(_ray_query, _ray_result) or _ray_result.normal.y < 0.75:
+		dismount_interactive_prop()
+		return
+	target.y = _ray_result.position.y + CAPSULE_RADIUS * (1.0 / _ray_result.normal.y - 1.0) + 0.001
+	if target.y - global_position.y > 0.18:
+		_stop_blocked_cart(cart)
+		return
+	# Do not pull the operator through a wall or a crate while reversing or turning.
+	_ride_motion_params.from = global_transform
+	_ride_motion_params.from.origin.y = maxf(global_position.y, target.y) + 0.025
+	_ride_motion_params.motion = (target - global_position).slide(Vector3.UP)
+	_ride_motion_params.margin = 0.005
+	_ride_motion_params.exclude_bodies = [cart.get_rid()]
+	_ride_motion_params.recovery_as_collision = false
+	if PhysicsServer3D.body_test_motion(get_rid(), _ride_motion_params, _ride_motion_result):
+		if _ride_motion_result.get_remainder().length() > 0.015:
+			_stop_blocked_cart(cart)
+		return
+	global_position = target
+
+
+func _stop_blocked_cart(cart: RigidBody3D) -> void:
+	# Keep the handle from coasting through the operator after letting go.
+	cart.linear_velocity = Vector3.UP * cart.linear_velocity.y
+	cart.angular_velocity.y = 0.0
+	dismount_interactive_prop()
 
 
 ## Zero-allocation locomotion/activity telemetry snapshot for audio & haptic consumers.

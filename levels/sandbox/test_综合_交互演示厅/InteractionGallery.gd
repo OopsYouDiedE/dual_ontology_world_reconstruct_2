@@ -171,15 +171,9 @@ func _travel(station: int) -> void:
 		if offset == -2:
 			runtime.toast("展位入口被挡住了，请选择相邻展位")
 			return
-	if is_instance_valid(_player.field_tool):
-		_player.field_tool.on_fast_travel()
 	dual_ui.show_toast("", 0.0)
-	var turn := Basis(Vector3.UP, yaw - _player.yaw)
-	_player.velocity = Vector3.ZERO
-	_player.teleport_by(Transform3D(turn, to - turn * _player.global_position))
-	_player.floor_snap_length = ShoulderPlayer3D.FLOOR_SNAP_DEFAULT
-	_player.apply_floor_snap()
-	_player.pitch = deg_to_rad(-5 if station in [0, 9, 10, 12] else (-7 if station == 8 else (-21 if station == 11 else -11)))
+	var pitch := -5 if station in [0, 9, 10, 12] else (-7 if station == 8 else (-21 if station == 11 else -11))
+	_player.fast_travel_to(to, yaw, deg_to_rad(pitch))
 	_refresh_guide()
 	runtime.refresh_interactions()
 
@@ -205,6 +199,9 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _handle_world_input(event: InputEvent, key: Key) -> bool:
+	if key == KEY_M:
+		_directory.open(_station)
+		return true
 	if _player.is_mounted_on_prop():
 		if _player.mounted_prop == _chair and key in [KEY_R, KEY_F]:
 			_chair.adjust_seat_height(0.02 if key == KEY_R else -0.02)
@@ -212,13 +209,10 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		return false
 	if _player.is_riding_ball():
 		return false
-	if key == KEY_M:
-		_directory.open(_station)
-		return true
 	var pos := _player.global_position
 	if event.is_action_pressed("jump"):
 		for cart in [$Handcart, $StackCart]:
-			if cart.can_mount_deck_from(pos):
+			if cart.can_mount_deck_from(pos, _forward()):
 				return _player.mount_interactive_prop(cart)
 	var interact := event.is_action_pressed("interact")
 	if not interact and key not in [KEY_F, KEY_R, KEY_J, KEY_K]:
@@ -228,15 +222,26 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 			_deploy(_player.held_two_handed)
 			return true
 		return false
+	var nearest: Ladder
+	var reach := 2.5
 	for ladder: Ladder in [$Climb, $Folded]:
 		if ladder.is_carryable():
 			continue
 		if interact and ladder.get_ladder_state() == Ladder.LadderState.DEPLOYED_CLIMB and pos.distance_to(ladder.get_top_dismount_pos()) < 1.05:
 			_climb(ladder)
 			return true
-		if key == KEY_R and (pos.distance_to(ladder.global_position) < 2.5 or (ladder.is_passable_bridge() and pos.distance_to(ladder.get_bridge_endpoints().end) < 1.2)):
-			_fold(ladder)
-			return true
+		if key == KEY_R:
+			var distance := pos.distance_to(ladder.global_position)
+			if ladder.is_passable_bridge():
+				var far_end := pos.distance_to(ladder.get_bridge_endpoints().end)
+				if far_end < 1.2:
+					distance = minf(distance, far_end)
+			if distance < reach:
+				nearest = ladder
+				reach = distance
+	if nearest:
+		_fold(nearest)
+		return true
 	if key == KEY_F:
 		var mirror := $Mirror1 if pos.distance_to($Mirror1.global_position) < pos.distance_to($Mirror2.global_position) else $Mirror2
 		if pos.distance_to(mirror.global_position) < 2.6:
@@ -439,8 +444,12 @@ func _fold(ladder: Ladder) -> void:
 		if at.z < -0.3 and at.z > -ladder.get_deployed_length() + 0.3 and absf(at.x) < 0.46:
 			runtime.toast("先走到岸上，再收梯")
 			return
-	ladder.stow_and_fold(true)
-	_lift(ladder)
+	# Check both hands while the bridge still supports anything on the crossing.
+	if not _inventory.can_prepare_hands_for_two_handed().ok:
+		runtime.toast("先解锁手中物品或腾出双手，再收梯")
+		return
+	if ladder.stow_and_fold(true).ok:
+		_lift(ladder)
 
 func _deploy(ladder: Ladder) -> void:
 	if _player.is_hand_item_locked():

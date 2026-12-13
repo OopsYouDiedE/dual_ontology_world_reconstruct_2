@@ -177,6 +177,8 @@ func _process(dt: float) -> void:
 			hint = "左键  选子 / 落子     右键 / Esc  返回"
 	elif _player.is_mounted_on_prop():
 		hint = _mounted
+		if _player.mounted_prop.has_method("is_being_ridden") and _player.mounted_prop.is_being_ridden():
+			hint = "W  蹬地     S  刹车     A / D  转向     空格  跳离     E  停止骑行"
 	elif _player.is_riding_ball():
 		hint = "WASD  保持平衡     空格  跳离"
 	elif _player.is_carrying_two_handed():

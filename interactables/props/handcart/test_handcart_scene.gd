@@ -91,7 +91,7 @@ func _input(event: InputEvent) -> void:
 	if not _has_active_modal() and _player.state == ShoulderPlayer3D.EXPLORE:
 		if event.is_action_pressed("jump") and not _player.is_mounted_on_prop():
 			var cart := _find_nearest_cart()
-			if is_instance_valid(cart) and cart.can_mount_deck_from(_player.global_position) and _player.mount_interactive_prop(cart):
+			if is_instance_valid(cart) and cart.can_mount_deck_from(_player.global_position, Vector3.FORWARD.rotated(Vector3.UP, _player.yaw)) and _player.mount_interactive_prop(cart):
 				_active_cart = cart
 				get_viewport().set_input_as_handled()
 				return

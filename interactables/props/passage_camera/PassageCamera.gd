@@ -3,17 +3,16 @@ extends "res://interactables/FieldTool.gd"
 const Passage := preload("res://interactables/PhotoPassage.gd")
 @export_range(3, 35, 1, "suffix:m") var focus_range := 20.0
 @export_range(1.5, 10.0, 0.1, "suffix:m") var paste_range := 6.5
-var negative: Passage
-var route: Passage
-var poster := Node3D.new()
+const Negative := preload("PhotoNegative.gd")
+var negative: Negative
+var room: Node3D
 var preview := Node3D.new()
 var _paper := StandardMaterial3D.new()
 var _image: ImageTexture
 var _snapshot_id := 0
-var _armed := false
-var _traveler: ShoulderPlayer3D
 
 func _build_visuals() -> void:
+	pocket_sized = true
 	var brass := Finish.hardware()
 	var dark := _make_mat(Finish.iron)
 	_add_box(model, "Bellows", Vector3(0.34, 0.23, 0.17), Vector3.UP*0.119, Finish.wood(Finish.hide_color))
@@ -25,22 +24,21 @@ func _build_visuals() -> void:
 	_add_box(model, "Finder", Vector3(0.12, 0.062, 0.072), Vector3(0, 0.277, 0), dark)
 	_paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_paper.albedo_color = Finish.valid
-	for frame in [preview, poster]:
-		add_child(frame)
-		frame.top_level = true
-		frame.hide()
-		var trim := _make_mat(Finish.valid, 0.5) if frame == preview else _make_mat(Finish.porcelain)
-		for side in [-1, 1]:
-			_add_box(frame, "Edge", Vector3(0.055, 2.25, 0.025), Vector3(side*0.74, 1.125, 0), trim)
-			_add_box(frame, "Edge", Vector3(1.53, 0.055, 0.025), Vector3(0, 1.125+side*1.10, 0), trim)
+	add_child(preview)
+	preview.top_level = true
+	preview.hide()
+	var trim := _make_mat(Finish.valid, 0.5)
+	for side in [-1, 1]:
+		_add_box(preview, "Edge", Vector3(0.055, 2.58, 0.025), Vector3(side*1.18, 1.29, 0), trim)
+		_add_box(preview, "Edge", Vector3(2.4, 0.055, 0.025), Vector3(0, 1.29+side*1.27, 0), trim)
 	var print_mesh := MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(1.45, 2.16)
+	quad.size = Vector2(2.36, 2.58)
 	print_mesh.mesh = quad
 	print_mesh.material_override = _paper
-	print_mesh.position = Vector3.UP * 1.125
+	print_mesh.position = Vector3.UP * 1.29
 	print_mesh.set_meta(&"whitebox_preserve", true)
-	poster.add_child(print_mesh)
+	preview.add_child(print_mesh)
 
 func subject() -> Passage:
 	var cam := actor.camera
@@ -56,74 +54,78 @@ func subject() -> Passage:
 			found = gate
 	return found
 
-func _clear(feet: Vector3, player: ShoulderPlayer3D) -> bool:
-	var q := PhysicsShapeQueryParameters3D.new()
-	q.shape = CapsuleShape3D.new()
-	q.shape.radius = 0.38
-	q.shape.height = 1.9
-	q.transform.origin = feet + Vector3.UP
-	q.collision_mask = 5
-	q.exclude = [player.get_rid()]
-	var space := get_world_3d().direct_space_state
-	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(feet+Vector3.UP*0.15, feet-Vector3.UP*0.26, 1))
-	return not ground.is_empty() and ground.normal.y > 0.95 and space.intersect_shape(q, 1).is_empty()
-
-func wall() -> Variant:
+func wall() -> Dictionary:
 	var eye := actor.camera.global_position
 	var hit := ray(eye, eye-actor.camera.global_basis.z*(paste_range+5.0))
 	if hit.is_empty() or not hit.collider is StaticBody3D or absf(hit.normal.y)>0.02:
-		return null
+		return {}
+	var target := hit.collider.get_parent() as SmartWall3D
+	if not target or target.wall_height < 2.65:
+		return {}
 	var n: Vector3 = hit.normal
 	var pos: Vector3 = hit.position
 	if actor.global_position.distance_to(pos)>paste_range or (actor.global_position-pos).dot(n)<0.18:
-		return null
-	var base := ray(pos+n*0.38+Vector3.UP*0.12, pos+n*0.38-Vector3.UP*3.3, 1)
-	if base.is_empty() or base.normal.y < 0.99:
-		return null
-	pos.y = base.position.y + 0.02
-	var pose := Transform3D(Basis.looking_at(-n), pos+n*0.035)
-	for x in [-0.75, 0.0, 0.75]:
-		for y in [0.14, 1.1, 2.22]:
-			var p: Vector3 = pos + pose.basis.x*x + Vector3.UP*y
-			var sample := ray(p+n*0.3, p-n*0.08, 1)
-			if sample.is_empty() or sample.position.distance_to(p)>0.045 or sample.normal.dot(n)<0.99:
-				return null
-	if not _clear(pos+n*0.56, actor):
-		return null
-	return pose
+		return {}
+	var start := target.to_global(target.start_point)
+	var span := target.to_global(target.end_point) - start
+	if span.length() < Negative.WIDTH or absf(span.y) > 0.01:
+		return {}
+	# Centre short panels automatically, allow sliding along longer walls.
+	var along := (pos-start).dot(span.normalized())
+	var margin := Negative.WIDTH * 0.5
+	along = clampf(along, margin, span.length()-margin)
+	pos = start + span.normalized()*along + n*target.wall_thickness*0.5
+	for op in target.openings + target.detect_child_openings():
+		if op.from < along+margin and op.to > along-margin:
+			return {}
+	var ground := ray(pos+n*0.48+Vector3.UP*0.3, pos+n*0.48-Vector3.UP*0.1, 1)
+	if ground.is_empty() or ground.normal.y < 0.99 or absf(ground.position.y-pos.y)>0.08:
+		return {}
+	var pose := Transform3D(Basis.looking_at(-n), pos+n*0.025+Vector3.UP*0.018)
+	var query := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(Negative.WIDTH, Negative.HEIGHT, negative.depth+0.55)
+	query.shape = box
+	query.transform = pose.translated_local(Vector3(0, Negative.HEIGHT*0.5+0.02, (0.55-negative.depth)*0.5))
+	query.exclude = [hit.collider.get_rid(), actor.get_rid()]
+	query.collision_mask = 7
+	if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+		return {}
+	return {"pose": pose, "wall": target, "along": along}
 
 func primary() -> void:
-	if not is_instance_valid(negative):
-		negative = subject()
-		if not is_instance_valid(negative):
+	if negative == null:
+		var gate := subject()
+		if not gate:
 			level.runtime.toast("请从入口正面对准青色通道")
 			return
+		negative = Negative.new(gate, level)
 		_snapshot_id += 1
 		_image = null
-		_capture(negative, _snapshot_id)
-		level.runtime.toast("已拍下通道，找一面平整的墙贴上照片")
+		_paper.albedo_texture = null
+		_paper.albedo_color = Finish.valid
+		_capture(gate, _snapshot_id)
+		level.runtime.toast("已拍下通道和 %d 件物品，瞄准空墙展开副本" % negative.objects.size())
 		return
-	var pose = wall()
-	if pose == null or not _clear(negative.destination(), actor):
-		level.runtime.toast("需要能站人的完整墙面和畅通的出口")
+	var site := wall()
+	if site.is_empty():
+		level.runtime.toast("需要平整的实墙，墙后留出 %.1f 米空地" % negative.depth)
 		return
-	route = negative
-	negative = null
-	_traveler = actor
-	poster.global_transform = pose
-	_paper.albedo_texture = _image
-	_paper.albedo_color = Color.WHITE if _image else Finish.valid
-	poster.show()
-	preview.hide()
-	_armed = true
-	level.runtime.toast("走入照片，直接抵达通道另一端")
+	var pose: Transform3D = site.pose
+	var target: SmartWall3D = site.wall
+	target.register_opening(site.along-1.18, site.along+1.18, 0.0, 2.58)
+	var end := pose * Vector3(0, 0, -negative.depth-0.55)
+	var outside := ray(end+Vector3.UP*0.22, end-Vector3.UP*0.24, 1)
+	room = negative.develop(level, pose, outside.is_empty() or outside.normal.y < 0.9)
+	cancel()
+	level.runtime.toast("副本已展开，走进去按 E 拿取物品或开关灯")
 
 func _capture(gate: Passage, serial: int) -> void:
 	# A single still, independent of mirror/portal recursion and the HUD.
 	if DisplayServer.get_name() == "headless":
 		return
 	var view := SubViewport.new()
-	view.size = Vector2i(512, 768)
+	view.size = Vector2i(640, 700)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(view)
 	var lens := Camera3D.new()
@@ -133,55 +135,30 @@ func _capture(gate: Passage, serial: int) -> void:
 	var toward := eye.direction_to(gate.entrance())
 	lens.global_position = eye + toward * minf(0.62, eye.distance_to(gate.entrance())*0.25)
 	lens.look_at(gate.entrance())
-	lens.fov = clampf(rad_to_deg(2.0*atan2(2.35, lens.global_position.distance_to(gate.entrance()))), 14.0, 95.0)
+	lens.fov = clampf(rad_to_deg(2.0*atan2(1.55, lens.global_position.distance_to(gate.entrance()))), 14.0, 95.0)
 	lens.near = 0.15
 	lens.current = true
 	await RenderingServer.frame_post_draw
 	if serial == _snapshot_id:
 		_image = ImageTexture.create_from_image(view.get_texture().get_image())
-		if negative == null and route == gate:
-			_paper.albedo_texture = _image
-			_paper.albedo_color = Color.WHITE
+		_paper.albedo_texture = _image
+		_paper.albedo_color = Color.WHITE
 	view.queue_free()
 
 func update_tool(_dt: float) -> void:
 	preview.hide()
-	if is_instance_valid(negative):
-		var frame = wall()
-		if frame != null:
-			preview.global_transform = frame
+	if negative != null:
+		var site := wall()
+		if not site.is_empty():
+			preview.global_transform = site.pose
 			preview.visible = _aim.visible
-		_aim.modulate = Finish.valid if frame != null else Finish.blocked
+		_aim.modulate = Finish.valid if not site.is_empty() else Finish.blocked
 	else:
 		var gate := subject()
 		_aim.modulate = Finish.focus
 		if gate:
 			_aim.global_position = gate.entrance()
 			_aim.modulate = Finish.valid
-
-func _physics_process(_dt: float) -> void:
-	if Engine.is_editor_hint() or not poster.visible or not is_instance_valid(_traveler) or not is_instance_valid(route):
-		return
-	var p := _traveler
-	var local := poster.to_local(p.global_position)
-	if local.z > 0.78 or absf(local.x)>0.83:
-		_armed = true
-		return
-	if not _armed or local.z<0 or local.z>0.59 or absf(local.x)>0.68 or absf(local.y)>0.55:
-		return
-	if p.state != ShoulderPlayer3D.EXPLORE or p.is_mounted_on_prop() or p.is_riding_ball() or level._has_active_modal():
-		return
-	if Vector3.FORWARD.rotated(Vector3.UP, p.yaw).dot(-poster.global_basis.z)<0.38:
-		return
-	_armed = false
-	if not _clear(route.destination(), p):
-		level.runtime.toast("出口被挡住了，清理后再走进照片")
-		return
-	if is_instance_valid(p.field_tool):
-		p.field_tool.cancel()
-	var turn := Basis(Vector3.UP, route.global_basis.get_euler().y - p.yaw)
-	p.teleport_by(Transform3D(turn, route.destination()-turn*p.global_position))
-	p.pitch = deg_to_rad(-6.0)
 
 func on_fast_travel() -> void:
 	# A captured passage can be pasted elsewhere in the gallery.
@@ -193,4 +170,4 @@ func cancel() -> void:
 	preview.hide()
 
 func hint() -> String:
-	return "左键  贴在墙上     右键  放弃照片" if negative else "左键  拍摄青色通道     走进已贴的照片穿越"
+	return "左键  贴在墙上     右键  放弃照片" if negative else "左键  拍摄青色通道     墙上展开独立副本"

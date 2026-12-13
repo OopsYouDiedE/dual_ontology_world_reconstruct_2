@@ -19,7 +19,7 @@ func _on_level_ready() -> void:
 
 	if id == "water_seesaw":
 		_player.pitch = deg_to_rad(-21)
-		_status_label.text += "\n\n面对水池，抱球或小箱起跳。入水后按 Q 或松开左键。\n抬头直上，压低视角向前送。右键保留物品。\n在水里抱着物品按空格也能重试，走向岸边自动上岸。"
+		_status_label.text += "\n\n面对水池，抱球或小箱起跳。入水后按 Q 或松开左键。\n抬头直上，压低视角向前送。右键保留物品。\n从至少 3 米高处起跳。走向池边上岸，沿楼梯返回跳台。"
 
 func _on_level_action(action: String, _ctx: Dictionary) -> void:
 	_carry_cargo(action)

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/building/recipes/Stairs/SmartStair3D.gd" id="dive_stair"]
+
 [ext_resource type="Script" path="res://levels/sandbox/test_综合_交互演示厅/InteractionGallery.gd" id="gallery"]
 [ext_resource type="Script" path="res://levels/sandbox/test_综合_交互演示厅/GalleryDesign.gd" id="signs"]
 [ext_resource type="Script" path="res://framework/rendering/LocalEnvironmentVolume3D.gd" id="volume"]
@@ -606,6 +608,17 @@ mesh = SubResource("Ring")
 material_override = SubResource("Copper")
 metadata/whitebox_preserve = true
 
+[node name="PhotoBall" parent="." instance=ExtResource("Ball")]
+position = Vector3(-0.45, 0.21, 24)
+
+[node name="PhotoCrate" parent="." instance=ExtResource("Crate")]
+position = Vector3(0.8, 0.012, 26.6)
+
+[node name="PhotoLamp" parent="." instance=ExtResource("DeskLamp")]
+position = Vector3(-0.8, 0.01, 25.8)
+rotation = Vector3(0, 3.14159265, 0)
+action_id = "photo_lamp"
+
 [node name="ThroughWay" type="Node3D" parent="."]
 script = ExtResource("gate")
 position = Vector3(0,0,22)
@@ -648,7 +661,7 @@ position = Vector3(-8.65,0.55,18.5)
 position = Vector3(-9.7,0.55,18.5)
 
 [node name="PassageCamera" parent="." instance=ExtResource("passage_camera")]
-position = Vector3(-0.65,0.55,18.5)
+position = Vector3(-0.65,0.55,18.05)
 
 [node name="Seesaw" parent="." instance=ExtResource("seesaw")]
 position = Vector3(8, 0, 28.8)
@@ -660,15 +673,32 @@ position = Vector3(6.46, 0.53, 28.8)
 [node name="LiftCrate0" parent="." instance=ExtResource("Crate")]
 position = Vector3(8.92, 0.012, 26.95)
 
+[node name="DivePlatform" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(8, 2.93, 17.75)
+script = ExtResource("floor")
+room_id = "dive_platform"
+polygon = PackedVector2Array(-2.25,-1.25,2.25,-1.25,2.25,1.25,-2.25,1.25)
+floor_thickness = 2.93
+ceiling_enabled = false
+floor_material = SubResource("Concrete")
+
+[node name="DiveStair" type="Node3D" parent="RoomStructure"]
+position = Vector3(8, 0, 11.75)
+script = ExtResource("dive_stair")
+end_point = Vector3(0, 2.93, 4.75)
+stair_width = 2.55
+has_left_railing = true
+has_right_railing = true
+
 [node name="WaterSeesaw" parent="." instance=ExtResource("water_seesaw")]
 position = Vector3(8, -0.07, 21.5)
 rotation = Vector3(0,3.14159265,0)
 
 [node name="LiftBall1" parent="." instance=ExtResource("Ball")]
-position = Vector3(7.32, 0.21, 18.63)
+position = Vector3(7.32, 3.14, 18.63)
 
 [node name="LiftCrate1" parent="." instance=ExtResource("Crate")]
-position = Vector3(9.63, 0.012, 18.5)
+position = Vector3(9.63, 2.942, 18.5)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-0.46, 0.02, 11.4)
@@ -694,7 +724,7 @@ ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
 [node name="PassageCameraDisplay" type="Node3D" parent="RoomStructure/Floors"]
-position = Vector3(-0.65,0.54,18.5)
+position = Vector3(-0.65,0.54,18.05)
 script = ExtResource("floor")
 room_id = "PassageCameraDisplay"
 polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
@@ -703,7 +733,7 @@ ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
 [node name="PhotoWall" type="Node3D" parent="RoomStructure/Walls"]
-position = Vector3(-3.2,0,15.65)
+position = Vector3(-3.2,0,13.1)
 script = ExtResource("wall")
 end_point = Vector3(0,0,3.3)
 wall_height = 2.9

@@ -110,6 +110,8 @@ func _ready() -> void:
 	super._ready()
 	_apply_lamp_visuals()
 	if not Engine.is_editor_hint():
+		if action_id.get_slice("::", 0) == "photo_lamp":
+			configure_interactable("photo_lamp::%d" % get_instance_id(), title_key, verb_key, "", true, Vector3.UP * 0.28)
 		set_physics_process(true)
 		call_deferred(&"force_rescan")
 

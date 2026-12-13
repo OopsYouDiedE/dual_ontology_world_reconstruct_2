@@ -182,6 +182,7 @@ var ai_look_yaw := 0.0
 var field_tool: Node
 var water_volume: Node
 var jumped_with := 0
+var jump_takeoff_y := -INF
 var yaw := 0.0
 var pitch := deg_to_rad(-8.0)
 var body_yaw := 0.0
@@ -1696,6 +1697,7 @@ func _physics_process(delta: float) -> void:
 				set_crouching(false)
 			velocity.y = jump_velocity
 			jumped_with = _held_prop_id
+			jump_takeoff_y = global_position.y
 			if is_instance_valid(water_volume):
 				water_volume.takeoff(self, wish)
 			_jump_buffer_timer = 0.0
@@ -1979,18 +1981,22 @@ func _physics_process(delta: float) -> void:
 			_ride_lean_roll = 0.0
 	facing.rotation = Vector3(_ride_lean_pitch, body_yaw, _ride_lean_roll)
 
+	var gliding: bool = (not grounded_now and not swimming and state == EXPLORE and _action_state == &""
+		and is_instance_valid(field_tool) and field_tool.has_method("is_gliding") and field_tool.is_gliding())
+	if _carry_hands != null:
+		_carry_hands.gliding = gliding
 	if _char_anim != null:
-		var anim_speed := 0.0 if is_mounted_on_prop() else _real_planar_speed
+		var anim_speed := 0.0 if gliding or is_mounted_on_prop() else _real_planar_speed
 		if _action_state == &"riding_ball" and is_instance_valid(riding_ball):
 			var ride_prof := _get_ball_ride_profile(riding_ball)
 			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), SPRINT_SPEED * 1.15)
 		_char_anim.drive_locomotion(anim_speed, delta)
-		_drive_controller_action_poses(grounded_now or swimming)
+		_drive_controller_action_poses(grounded_now or swimming or gliding)
 		if gaze_lowered and state == EXPLORE:
 			var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw))
 			_char_anim.set_look_target(global_position + fwd * 2.2 + Vector3.UP * 0.15)
 	if _pose_driver != null:
-		_pose_driver.update_motion(real_planar_v, body_yaw, grounded_now, _crouch_t, delta)
+		_pose_driver.update_motion(Vector3.ZERO if gliding else real_planar_v, body_yaw, grounded_now, _crouch_t, delta)
 
 	_update_hand(delta)
 	_last_velocity = velocity
@@ -2297,6 +2303,8 @@ func _process(delta: float) -> void:
 				prop_arm_target = 0.22 * cart_f
 				if mounted_prop.has_method("is_being_pushed") and mounted_prop.is_being_pushed():
 					prop_arm_target += 1.10
+	elif _carry_hands != null and _carry_hands.gliding:
+		prop_arm_target = 1.65
 	var prop_cam_k := Feel.exp_damp(7.5, delta)
 	_prop_cam_fov_bonus = lerpf(_prop_cam_fov_bonus, prop_fov_target, prop_cam_k)
 	_prop_cam_arm_bonus = lerpf(_prop_cam_arm_bonus, prop_arm_target, prop_cam_k)

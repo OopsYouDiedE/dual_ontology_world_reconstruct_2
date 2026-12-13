@@ -199,6 +199,8 @@ func _process(dt: float) -> void:
 			hint = "车斗已满，先从侧面取下货物"
 		elif grid.on_cart and grid.cart_cell >= 0:
 			hint = ("Q  装车 · 第 %d 层" % (grid.cart_tier + 1) if grid.valid else "车格被占用") + "     R  换格"
+		elif not grid.valid and is_instance_valid(_player.field_tool):
+			hint = _player.field_tool.hint()
 		elif not grid.valid:
 			hint = "落点受阻，移动或转向选择空位"
 		elif grid.on_cart:

@@ -101,6 +101,11 @@ func _refresh_guide() -> void:
 		_station = 9
 	elif absf(pos.x) > 2.75 and pos.z < 5.5:
 		_station = clampi(roundi(-pos.z / 11.0), 0, 3) * 2 + (1 if pos.x < 0 else 2)
+	for room: Node3D in get_tree().get_nodes_in_group(&"photo_rooms"):
+		var bounds: AABB = room.get_meta(&"photo_bounds")
+		if bounds.has_point(room.to_local(pos)):
+			_station = 12
+			break
 	var title := "交互演示厅"
 	var hint := "M  展位索引     WASD  移动     E  交互     转身前往 10 至 12"
 	if _station:
@@ -134,10 +139,8 @@ func _travel(station: int) -> void:
 	var to := Vector3(-0.46, 0.02, 11.4)
 	var yaw := 0.0
 	if station >= 10:
-		to = Vector3([-8.0,8.0,0.0][station-10],0.02,17.1)
+		to = [Vector3(-8, 0.02, 17.55), Vector3(8, 2.95, 18.25), Vector3(0, 0.02, 16.55)][station-10]
 		yaw = PI
-		if station == 11:
-			to.z = 18.25
 	elif station == 9:
 		to = Vector3(-0.46, 0.02, -38.85)
 	elif station:

@@ -7,6 +7,7 @@ var level: Node
 var inventory: Node
 var model := Node3D.new()
 var grip_height := 0.15
+var pocket_sized := false
 var held := false
 var _stored := false
 var _aim := Label3D.new()
@@ -31,7 +32,8 @@ func _ready() -> void:
 func pick_up(host: Node, player: ShoulderPlayer3D, bag: Node) -> void:
 	if _stored or player.is_mounted_on_prop() or player.is_riding_ball():
 		return
-	var item := Items.make_item("tool_" + scene_file_path.get_base_dir().get_file(), title_key, Items.SIZE_MEDIUM, Vector2i(2, 2))
+	var item := Items.make_item("tool_" + scene_file_path.get_base_dir().get_file(), title_key,
+		Items.SIZE_SMALL if pocket_sized else Items.SIZE_MEDIUM, Vector2i.ONE if pocket_sized else Vector2i(2, 2))
 	item.prop_instance_id = get_instance_id()
 	item.prop_height = grip_height * 2.0
 	item.allow_table_place = false

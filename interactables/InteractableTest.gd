@@ -90,6 +90,11 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _route_level_action(action_id: String, ctx: Dictionary) -> void:
+	if action_id.begins_with("photo_lamp::"):
+		var lamp := instance_from_id(int(action_id.get_slice("::", 1))) as DeskLamp
+		if is_instance_valid(lamp) and is_ancestor_of(lamp):
+			lamp.toggle()
+		return
 	if action_id.begins_with("field_tool::"):
 		var tool := instance_from_id(int(action_id.get_slice("::", 1))) as FieldTool
 		if is_instance_valid(tool) and is_ancestor_of(tool):

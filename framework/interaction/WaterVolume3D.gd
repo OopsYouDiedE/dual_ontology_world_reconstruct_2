@@ -8,6 +8,7 @@ signal jet(point: Vector3, speed: float)
 const WINDOW := 1.5
 const BANK := 1.9
 const BOTTOM := 1.7
+@export_range(0, 10, 0.1, "suffix:m") var minimum_drop_m := 3.0
 @export var size_m := Vector2(6, 5)
 @export_range(10, 35, 0.5, "suffix:m") var apex_m := 24.0
 @export_range(1, 20, 0.5, "suffix:kg") var max_mass := 10.0
@@ -26,9 +27,9 @@ func _ready() -> void:
 	collision_mask = 6
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(size_m.x + 2*BANK, BOTTOM+3.0, size_m.y + 2*BANK)
+	box.size = Vector3(size_m.x + 2*BANK, BOTTOM+minimum_drop_m+2.0, size_m.y + 2*BANK)
 	shape.shape = box
-	shape.position.y = (3.0-BOTTOM)*0.5
+	shape.position.y = (minimum_drop_m+2.0-BOTTOM)*0.5
 	add_child(shape)
 	body_exited.connect(_depart)
 
@@ -108,7 +109,9 @@ func after_motion(player: CharacterBody3D, wish: Vector3, dt: float) -> void:
 		_immersed = true
 		_entry_speed = maxf(0.0, -player.velocity.y)
 		splash.emit(player.global_position, clampf(_entry_speed/5.0, 0.18, 1.0))
-		if player.jumped_with == player._held_prop_id and eligible(player.held_two_handed) and _entry_speed > 1.5:
+		# Feet at takeoff, never the jump apex. Allow for the capsule's contact margin.
+		var drop: float = player.jump_takeoff_y - global_position.y
+		if drop >= minimum_drop_m - 0.001 and player.jumped_with == player._held_prop_id and eligible(player.held_two_handed) and _entry_speed > 1.5:
 			_age = 0.0
 			_cargo_id = player._held_prop_id
 		player.jumped_with = 0
@@ -201,9 +204,9 @@ func guide(player: CharacterBody3D) -> String:
 	if ready_to_release(player):
 		return "Q / 松开左键  水柱弹射  %.1f 秒     抬头  直上     低头  前送     右键  保留" % maxf(0.0, WINDOW-_age)
 	if floating_with_cargo(player):
-		return "空格  再跳一次     Q / 左键  放到水面"
+		return "沿岸上楼  回到跳台     Q / 左键  放到水面"
 	if eligible(player.held_two_handed):
-		return "空格  抱物跳水     入水后 1.5 秒内松手     Q  放下"
+		return "从 %.1f 米以上跳台起跳     入水后 1.5 秒内松手     Q  放下" % minimum_drop_m
 	if _elapsed < 6.5 and is_instance_valid(_flight) and not _flight.freeze:
 		return "水柱弹射    当前 %.1f m    最高 %.1f m     E  重新抱起" % [maxf(0.0,_flight.global_position.y-global_position.y), _peak]
-	return "E  抱球或小箱     空格  跳进水中     Q  松手" if _immersed else ""
+	return "E  抱球或小箱     上跳台再跳水     Q  松手" if _immersed else ""

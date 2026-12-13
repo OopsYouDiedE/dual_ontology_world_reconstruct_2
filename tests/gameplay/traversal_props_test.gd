@@ -124,6 +124,12 @@ func key(code: Key) -> void:
 	e.pressed = false
 	root.push_input(e, true)
 
+func back_to_platform() -> void:
+	player.global_position = Vector3(0, 2.95, 3.25)
+	player.velocity = Vector3.ZERO
+	player.yaw = 0.0
+	await wait_frames(12)
+
 func jump_to_water() -> void:
 	key(KEY_SPACE)
 	for i in 90:
@@ -141,6 +147,7 @@ func water_jump() -> void:
 	check(player.held_two_handed == ball, "spawn E holds the physical ball")
 	check(not player.water_release_ready(), "dry ground")
 	await jump_to_water()
+	check(absf(player.jump_takeoff_y-water.global_position.y-3.0) < 0.003, "3m threshold measured at takeoff")
 	check(water._age == 0.0, "clock starts at surface crossing")
 	var first := water.plan_release(player) as Dictionary
 	key(KEY_Q)
@@ -158,15 +165,33 @@ func water_jump() -> void:
 	check(peak > 20 and absf(peak-first.height) < 0.05 and error<0.025, "predicted and actual free flight")
 	check(player.global_position.y < -0.6 and player.global_position.y > -1.25, "stable waterline")
 	await wait_frames(85)
-	# Re-arm from the water without leaving the pool.
+	# Neither a water hop nor a low bank jump can prime another release.
 	level._carry_cargo(ball.get_carry_action_id())
 	await wait_frames(22)
+	key(KEY_SPACE)
+	await wait_frames(88)
+	check(not player.water_release_ready() and water._immersed, "water hop below minimum")
+	player.global_position = Vector3(3.75,0.02,0)
+	player.velocity = Vector3.ZERO
+	player.yaw = PI/2
+	await wait_frames(14)
+	key(KEY_SPACE)
+	await wait_frames(65)
+	check(water._immersed and not player.water_release_ready(), "bank jump below minimum")
+	await back_to_platform()
+	water.minimum_drop_m = 3.01
+	key(KEY_SPACE)
+	await wait_frames(77)
+	check(water._immersed and not player.water_release_ready(), "a jump apex above the threshold cannot make up a 1cm deficit")
+	water.minimum_drop_m = 3.0
+	await back_to_platform()
 	await jump_to_water()
 	await wait_frames(roundi(0.75*Engine.physics_ticks_per_second))
 	check(player.water_release_ready() and player._throw_arc_visible, "preview at mid-window")
 	await snap("water_aim")
 	click(MOUSE_BUTTON_RIGHT)
 	check(not player.water_release_ready() and player.held_two_handed == ball, "right click preserves held cargo")
+	await back_to_platform()
 	await jump_to_water()
 	await wait_frames(roundi(1.5*Engine.physics_ticks_per_second)+1)
 	check(not player.water_release_ready() and player.held_two_handed == ball, "retain after timeout")
@@ -176,6 +201,7 @@ func water_jump() -> void:
 	key(KEY_E)
 	await wait_frames(24)
 	check(player.held_two_handed == ball, "pick floating ball back up")
+	await back_to_platform()
 	await jump_to_water()
 	player.pitch = 0.55
 	var down := InputEventMouseButton.new()
@@ -190,12 +216,13 @@ func water_jump() -> void:
 	check(not player.is_carrying_two_handed() and ball.linear_velocity.y>20, "left release at 1.5 seconds")
 	await wait_frames(90)
 	check(ball.global_position.distance_to(water.path_at(last,90)) < 0.025, "pitch selects straight ascent")
-	Input.action_press("move_down")
-	await wait_frames(104)
-	Input.action_release("move_down")
-	check(player.is_on_floor() and player.global_position.y > -0.02 and player.global_position.z > 2.6, "walk out without jumping")
+	player.yaw = -PI/2
+	Input.action_press("move_up")
+	await wait_frames(158)
+	Input.action_release("move_up")
+	check(player.is_on_floor() and player.global_position.y > -0.02 and player.global_position.x > 3.1, "walk out without jumping")
 	await wait_frames(125)
-	player.global_position = Vector3(0,0.02,3.25)
+	await back_to_platform()
 	player.pitch = -0.2
 	player.velocity = Vector3.ZERO
 	await wait_frames(12)
@@ -246,9 +273,31 @@ func glide() -> void:
 	player.global_position = Vector3(0, 3, -1.5)
 	player.velocity = Vector3.DOWN*6
 	player.set_ai_input(Vector3.FORWARD)
-	await wait_frames(36)
+	await wait_frames(18)
+	var hands := player._carry_hands
+	var knees: Array[Vector3] = []
+	var feet: Array[Vector3] = []
+	var sample := func():
+		var skel := hands.get_skeleton()
+		var frame := player.facing.global_basis.inverse()*skel.global_basis
+		for chain in hands._legs:
+			if not chain.has(-1):
+				var hip := skel.get_bone_global_pose(chain[0]).origin
+				var knee := skel.get_bone_global_pose(chain[1]).origin
+				var foot := skel.get_bone_global_pose(chain[2]).origin
+				knees.append(frame*(knee-hip))
+				feet.append(frame*(foot-knee))
+	hands.modification_processed.connect(sample)
+	await wait_frames(18)
+	hands.modification_processed.disconnect(sample)
+	var motion := 0.0
+	for i in range(2, feet.size()):
+		motion = maxf(motion, maxf(feet[i].distance_to(feet[i%2]), knees[i].distance_to(knees[i%2])))
+	print("Glide leg samples ", feet.size(), ", peak deviation ", motion)
+	check(feet.size() >= 12 and motion < 0.015 and feet[0].z > 0.04 and feet[1].z > 0.04, "legs trail without cycling")
 	print("glide ", player.velocity, " ", player.global_position)
 	check(player.velocity.y>=-2.0 and player.global_position.z < -3.1, "glide and steer")
+	check(player._carry_hands._suspension > 0.99, "glide pose reaches full weight")
 	await snap("canopy")
 	click(MOUSE_BUTTON_RIGHT)
 	check(not tool.opened, "close")
@@ -258,6 +307,8 @@ func glide() -> void:
 	check(player.velocity.y<0, "no extra altitude by spamming")
 	level.get_inventory().drop_hand_item()
 	check(not tool.held and player.field_tool == null and not tool.opened, "stow cancels canopy")
+	await wait_frames(14)
+	check(hands._suspension == 0 and not hands.gliding, "release glide pose")
 	completed += 1
 
 func hook() -> void:
@@ -295,10 +346,9 @@ func hook() -> void:
 
 func photo() -> void:
 	var cam: Node = level.get_node("PassageCamera")
-	var gate: Node = level.get_node("ThroughWay")
 	await equip(cam)
 	click()
-	check(cam.negative==gate, "photograph passage")
+	check(cam.negative != null and cam.negative.objects.size()==3 and cam.negative.walls.size()==2, "photograph passage and contents")
 	level.get_inventory().swap_hands()
 	check(not cam.held and player.field_tool==null and cam.negative==null, "offhand stows camera")
 	level.get_inventory().swap_hands()
@@ -311,29 +361,70 @@ func photo() -> void:
 	if "--capture" in OS.get_cmdline_user_args():
 		check(cam._image != null, "actual still")
 	click()
-	check(cam.negative==gate and not cam.poster.visible, "reject empty space")
+	check(cam.negative != null and cam.room == null, "reject empty space")
+	var original: RigidBody3D = level.get_node("Ball")
+	var lamp: DeskLamp = level.get_node("PhotoLamp")
+	lamp.toggle()
+	original.freeze = true
+	original.global_position = Vector3(0, 0.24, 12)
 	player.global_position = Vector3(0, 0.02, 6.5)
 	player.yaw = PI
 	player.pitch = -0.10
 	await wait_frames(25)
+	click()
+	check(cam.negative != null and cam.room == null, "blocked copy retains negative")
+	original.global_position = Vector3(3, 0.22, -10)
+	original.freeze = false
+	original.linear_velocity = Vector3.ZERO
+	await wait_frames(6)
 	await snap("photo_guide")
 	check(cam.preview.visible, "preview")
 	click()
-	check(cam.poster.visible and cam.route==gate, "paste on smart wall")
-	await wait_frames(5)
+	check(cam.room != null and cam.negative == null, "develop physical space on smart wall")
+	if not cam.room:
+		return
+	await wait_frames(12)
 	await snap("photo_print")
-	var box: RigidBody3D = level.get_node("Ball")
-	box.global_position = gate.destination()+Vector3.UP*0.21
-	await wait_frames(5)
-	player.global_position = cam.poster.to_global(Vector3(0, 0, 0.48))
-	await wait_frames(3)
-	check(player.global_position.z>8, "blocked exit")
-	box.global_position = Vector3(3, 0.25, -10)
-	player.global_position = cam.poster.to_global(Vector3(0, 0, 1.5))
+	var copy: RigidBody3D = cam.room.get_node("Ball")
+	var light: DeskLamp = cam.room.get_node("PhotoLamp")
+	check(copy != original and cam.room.to_local(copy.global_position).distance_to(Vector3(0.45,0.2,-2))<0.07, "copy retains shutter position")
+	check(light.is_on and not lamp.is_on, "shutter keeps original light state")
+	check(get_nodes_in_group("photo_passage").size() == 1, "no recursive capture")
+	player.global_position = cam.room.to_global(Vector3(0, 0.02, 1.5))
 	await wait_frames(4)
 	player.set_ai_input(Vector3.BACK)
-	await wait_frames(38)
-	player.set_ai_input(Vector3.ZERO)
-	print("after passage ", player.global_position, " yaw ", player.yaw)
-	check(player.global_position.z < -8 and absf(wrapf(player.yaw, -PI, PI))<0.1, "walk through to far end")
+	var walked := true
+	for i in 80:
+		var last := player.global_position
+		await physics_frame
+		walked = walked and player.global_position.distance_to(last) < 0.25
+		if cam.room.to_local(player.global_position).z < -0.95:
+			break
+	player.clear_ai_input()
+	await wait_frames(8)
+	print("inside copy ", cam.room.to_local(player.global_position))
+	check(walked and player.global_position.z>10.8 and player.is_on_floor(), "walk into copy without teleport")
+	await snap("photo_inside")
+	level.runtime.refresh_interactions()
+	key(KEY_E)
+	await wait_frames(10)
+	check(player.held_two_handed==copy and not original.freeze, "E takes copied ball independently")
+	player.yaw = 0.0
+	Input.action_press("move_up")
+	await wait_frames(68)
+	Input.action_release("move_up")
+	await wait_frames(8)
+	check(player.held_two_handed==copy and copy.global_position.z<9.9, "walk back out with the replica")
+	player.yaw = PI
+	key(KEY_Q)
+	await wait_frames(16)
+	player.global_position = cam.room.to_global(Vector3(0.45, 0.02, -2.62))
+	player.pitch = -0.5
+	await wait_frames(24)
+	level.runtime.refresh_interactions()
+	key(KEY_E)
+	await wait_frames(4)
+	check(not light.is_on and not lamp.is_on, "operate lamp in copy")
+	light.toggle()
+	check(light.is_on and not lamp.is_on, "independent lamp")
 	completed += 1

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://world/building/recipes/Stairs/SmartStair3D.gd" id="dive_stair"]
+
 [ext_resource type="PackedScene" path="res://interactables/furniture/crate/Crate.tscn" id="real_crate"]
 [ext_resource type="Script" path="res://interactables/TraversalTest.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="3_ball"]
@@ -155,19 +157,36 @@ skirting_enabled = true
 wall_material = SubResource("Mat_Wall")
 skirting_material = SubResource("Mat_Skirting")
 
+[node name="DivePlatform" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 2.93, 3.75)
+script = ExtResource("6_floor")
+room_id = "dive_platform"
+polygon = PackedVector2Array(-2.25,-1.25,2.25,-1.25,2.25,1.25,-2.25,1.25)
+floor_thickness = 2.93
+ceiling_enabled = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="DiveStair" type="Node3D" parent="RoomStructure"]
+position = Vector3(-7, 0, 3.75)
+script = ExtResource("dive_stair")
+end_point = Vector3(4.75, 2.93, 0)
+stair_width = 2.55
+has_left_railing = true
+has_right_railing = true
+
 [node name="WaterSeesaw" parent="." instance=ExtResource("water_seesaw")]
 position = Vector3(0, -0.07, 0)
 
 [node name="Ball" parent="." instance=ExtResource("3_ball")]
-position = Vector3(0.68, 0.21, 2.84)
+position = Vector3(0.68, 3.14, 2.84)
 
 [node name="Weight" parent="." instance=ExtResource("real_crate")]
-position = Vector3(-1.63, 0.012, 2.94)
+position = Vector3(-1.63, 2.942, 2.94)
 
 [node name="Spare" parent="." instance=ExtResource("real_crate")]
 position = Vector3(-2.43, 0.012, 3.25)
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 0.02, 3.25)
+position = Vector3(0, 2.95, 3.25)
 script = ExtResource("4_player")
 hero_id = "whitebox"

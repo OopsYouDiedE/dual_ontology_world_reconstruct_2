@@ -47,6 +47,9 @@ func update_tool(dt: float) -> void:
 		model.global_position = model.global_position.lerp(actor.global_position + model.global_basis * Vector3(0.26, 1.31, -0.30), _spread)
 		model.rotation.z = clampf(-actor.velocity.dot(actor.facing.global_basis.x) * 0.022, -0.2, 0.2) * _spread
 
+func is_gliding() -> bool:
+	return opened and held and model.visible
+
 func assist_motion(wish: Vector3, dt: float) -> void:
 	if actor.is_on_floor():
 		_lift_available = true

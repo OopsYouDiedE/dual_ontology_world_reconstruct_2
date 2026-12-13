@@ -30,6 +30,9 @@ var read_amount := 0.0
 var auto_sleep_when_idle := false
 var push_cart: Node3D
 var tool: Node3D
+var gliding := false
+var _suspension := 0.0
+var _legs: Array[PackedInt32Array] = []
 var _two_hand_prop: Node3D = null
 var _two_hand_half_width := 0.20
 var _two_hand_center_y := 0.0
@@ -42,6 +45,11 @@ var _throw_follow_through := 0.0
 
 func configure(skel: Skeleton3D, body_facing: Node3D, lantern_socket: Node3D, watch_socket: Node3D) -> void:
 	_facing = body_facing
+	_legs.clear()
+	for side in ["Left", "Right"]:
+		var suffix := ".L" if side == "Left" else ".R"
+		_legs.append(PackedInt32Array([_find(skel, side+"UpLeg", "thigh01"+suffix),
+			_find(skel, side+"Leg", "calf01"+suffix), _find(skel, side+"Foot", "foot"+suffix)]))
 	_grips = [_bind(skel, true, lantern_socket), _bind(skel, false, watch_socket)]
 
 func set_item(hand_index: int, prop: Node3D) -> void:
@@ -176,7 +184,8 @@ func _process_modification_with_delta(delta: float) -> void:
 				_curl_two_handed(skel, grip, 1.0)
 		return
 	var using_tool: bool = is_instance_valid(tool) and tool.model.visible and not is_instance_valid(_two_hand_prop)
-	var max_progress := 1.0 if using_tool else 0.0
+	_suspension = move_toward(_suspension, float(using_tool and gliding), safe_dt*6.0)
+	var max_progress := 1.0 if using_tool else _suspension
 	for g in _grips:
 		if g.prop != null and not is_instance_valid(g.prop):
 			g.prop = null
@@ -238,6 +247,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			if not g.hinges.is_empty():
 				_curl_two_handed(skel, g, two_w)
 		return
+	if _suspension > 0.0:
+		_hang_under_canopy(skel, smoothstep(0.0, 1.0, _suspension))
 	if using_tool:
 		var local := skel.global_transform.affine_inverse()
 		var grip := _grips[1]
@@ -374,6 +385,26 @@ func _pose_arm(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
 	var target_wrist := bone_basis if weight >= 0.999 else wrist.basis.orthonormalized().slerp(bone_basis, weight)
 	base.basis = target_wrist.scaled_local(base.basis.get_scale())
 	skel.set_bone_global_pose(g.wrist, base)
+
+# Aim in body space so bone roll and the direction of travel cannot swing the knees.
+func _hang_under_canopy(skel: Skeleton3D, weight: float) -> void:
+	var frame := (skel.global_basis.inverse() * _facing.global_basis).orthonormalized()
+	for i in 2:
+		var leg := _legs[i]
+		if leg.has(-1):
+			continue
+		var side := -1.0 if i == 0 else 1.0
+		_suspend_segment(skel, leg[0], leg[1], frame * Vector3(side*0.09, -1, -0.18 + side*0.12), weight)
+		_suspend_segment(skel, leg[1], leg[2], frame * Vector3(-side*0.04, -1, 0.49 + side*0.13), weight)
+	var arm := _grips[0]
+	if arm.progress == 0.0 and mini(arm.upper, mini(arm.fore, arm.wrist)) >= 0:
+		_suspend_segment(skel, arm.upper, arm.fore, frame * Vector3(-0.85, -1, 0.32), weight)
+		_suspend_segment(skel, arm.fore, arm.wrist, frame * Vector3(-0.66, -1, -0.26), weight)
+
+static func _suspend_segment(skel: Skeleton3D, bone: int, tip: int, target: Vector3, weight: float) -> void:
+	var axis := skel.get_bone_global_pose(tip).origin - skel.get_bone_global_pose(bone).origin
+	if axis.length_squared() > 0.000001:
+		_aim_segment(skel, bone, axis, axis.normalized().slerp(target.normalized(), weight))
 
 static func _aim_segment(skel: Skeleton3D, bone: int, from: Vector3, to: Vector3) -> void:
 	var pose := skel.get_bone_global_pose(bone)

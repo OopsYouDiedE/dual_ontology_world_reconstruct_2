@@ -3,8 +3,11 @@ extends InteractablePropBase
 ## Place at the near threshold. Local -Z is the direction of passage.
 @export_range(2.0, 40.0, 0.25, "suffix:m") var depth_m := 6.0
 
+var replica := false
+
 func _build_visuals() -> void:
-	add_to_group(&"photo_passage")
+	if not replica:
+		add_to_group(&"photo_passage")
 	var trim := _make_mat(Finish.valid, 0.45)
 	for end in [0.0, -depth_m]:
 		for side in [-1, 1]:
@@ -18,6 +21,3 @@ func _build_visuals() -> void:
 
 func entrance() -> Vector3:
 	return to_global(Vector3.UP * 1.35)
-
-func destination() -> Vector3:
-	return to_global(Vector3(0, 0.04, -depth_m - 0.85))

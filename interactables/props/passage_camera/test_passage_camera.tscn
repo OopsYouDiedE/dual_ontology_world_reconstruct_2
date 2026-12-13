@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://interactables/furniture/crate/Crate.tscn" id="crate"]
+[ext_resource type="PackedScene" path="res://interactables/lighting/desk_lamp/DeskLamp.tscn" id="lamp"]
+
 [ext_resource type="Script" path="res://interactables/TraversalTest.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="3_ball"]
 [ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="4_player"]
@@ -159,7 +162,14 @@ skirting_enabled = false
 wall_material = SubResource("Mat_Wall")
 
 [node name="Ball" parent="." instance=ExtResource("3_ball")]
-position = Vector3(1.25, 0.21, -10)
+position = Vector3(0.45, 0.21, -4)
+
+[node name="PhotoCrate" parent="." instance=ExtResource("crate")]
+position = Vector3(-0.8, 0.012, -6.6)
+
+[node name="PhotoLamp" parent="." instance=ExtResource("lamp")]
+position = Vector3(0.8, 0.01, -5.8)
+action_id = "photo_lamp"
 
 [node name="Player" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 3.2)

@@ -1,5 +1,6 @@
 [gd_scene load_steps=24 format=3]
 
+[ext_resource type="Script" path="res://world/structure/StructureRamp3D.gd" id="smart_ramp"]
 [ext_resource type="Script" path="res://interactables/mechanisms/pulley_basket/test_pulley_basket_scene.gd" id="1_scene"]
 [ext_resource type="PackedScene" path="res://interactables/mechanisms/pulley_basket/PulleyBasket.tscn" id="2_pulley"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="3_ball"]
@@ -47,12 +48,6 @@ size = Vector3(2.2, 0.2, 2.4)
 
 [sub_resource type="BoxMesh" id="Mesh_Platform"]
 size = Vector3(2.2, 0.2, 2.4)
-
-[sub_resource type="BoxShape3D" id="Shape_Ramp"]
-size = Vector3(2.0, 0.2, 5.71)
-
-[sub_resource type="BoxMesh" id="Mesh_Ramp"]
-size = Vector3(2.0, 0.2, 5.71)
 
 [sub_resource type="BoxShape3D" id="Shape_Gate"]
 size = Vector3(2.0, 2.4, 0.18)
@@ -163,15 +158,14 @@ shape = SubResource("Shape_Platform")
 mesh = SubResource("Mesh_Platform")
 surface_material_override/0 = SubResource("Mat_Wood")
 
-[node name="AccessRamp" type="StaticBody3D" parent="CatwalkAccess"]
-transform = Transform3D(1, 0, 0, 0, 0.911257, 0.411838, 0, -0.411838, 0.911257, -3.55, 1.08, 0.6)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="CatwalkAccess/AccessRamp"]
-shape = SubResource("Shape_Ramp")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="CatwalkAccess/AccessRamp"]
-mesh = SubResource("Mesh_Ramp")
-surface_material_override/0 = SubResource("Mat_Wood")
+[node name="AccessRamp" type="Node3D" parent="RoomStructure"]
+script = ExtResource("smart_ramp")
+start_point = Vector3(-3.55, 0, 3.2)
+end_point = Vector3(-3.55, 2.35, -2)
+width = 2.0
+thickness = 0.2
+top_aligned = true
+material = SubResource("Mat_Wood")
 
 [node name="GateFrame" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0, -3.2)

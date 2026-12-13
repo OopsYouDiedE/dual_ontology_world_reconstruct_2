@@ -34,16 +34,16 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_notify_local_transform(true)
 	rebuild()
-	if Engine.is_editor_hint():
+	if Queue.editor_rules():
 		_built_inputs = input_hash()
 		Queue.remember(self)
 		# Editor: a newly placed piece lets the pieces around it re-check (unchanged ones skip).
-		if Queue.editor_rules() and not has_meta(GENERATED_META):
+		if not has_meta(GENERATED_META):
 			for n in neighbors():
 				Queue.request(n, false, false)
 
 func _notification(what: int) -> void:
-	if not Engine.is_editor_hint():
+	if not Queue.editor_rules():
 		return
 	match what:
 		NOTIFICATION_ENTER_TREE:
@@ -57,7 +57,7 @@ func _notification(what: int) -> void:
 			# Editor: neighbours that leaned on this piece (corner joins…) rebuild without it.
 			# Deferred to the flush: when a whole scene leaves the tree (tab switch, close)
 			# its scope is gone by then and nothing is queried or rebuilt.
-			if Queue.editor_rules() and scope_node and not has_meta(GENERATED_META):
+			if scope_node and not has_meta(GENERATED_META):
 				Queue.removed(scope_node, self)
 			else:
 				Queue.forget(self)

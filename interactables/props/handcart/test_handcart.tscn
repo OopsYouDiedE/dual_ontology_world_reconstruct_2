@@ -1,5 +1,6 @@
 [gd_scene load_steps=21 format=3]
 
+[ext_resource type="Script" path="res://world/structure/StructureRamp3D.gd" id="smart_ramp"]
 [ext_resource type="Script" path="res://interactables/props/handcart/test_handcart_scene.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://interactables/props/handcart/Handcart.tscn" id="2_handcart"]
 [ext_resource type="PackedScene" path="res://interactables/furniture/crate/Crate.tscn" id="3_crate"]
@@ -39,12 +40,6 @@ roughness = 0.82
 albedo_color = Color(0.76, 0.54, 0.24, 1)
 roughness = 0.45
 metallic = 0.25
-
-[sub_resource type="BoxShape3D" id="Shape_Ramp"]
-size = Vector3(4.2, 0.2, 7.2)
-
-[sub_resource type="BoxMesh" id="Mesh_Ramp"]
-size = Vector3(4.2, 0.2, 7.2)
 
 [sub_resource type="BoxShape3D" id="Shape_Platform"]
 size = Vector3(4.6, 1.25, 3.6)
@@ -158,15 +153,14 @@ shape = SubResource("Shape_Platform")
 mesh = SubResource("Mesh_Platform")
 surface_material_override/0 = SubResource("Mat_Platform")
 
-[node name="GentleDownhillRamp" type="StaticBody3D" parent="ArenaObstacles"]
-transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, -5.2, 0.526, -3.2)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/GentleDownhillRamp"]
-shape = SubResource("Shape_Ramp")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/GentleDownhillRamp"]
-mesh = SubResource("Mesh_Ramp")
-surface_material_override/0 = SubResource("Mat_Ramp")
+[node name="GentleDownhillRamp" type="Node3D" parent="RoomStructure"]
+script = ExtResource("smart_ramp")
+start_point = Vector3(-5.2, 0, 0.38)
+end_point = Vector3(-5.2, 1.25, -6.72)
+width = 4.2
+thickness = 0.2
+top_aligned = true
+material = SubResource("Mat_Ramp")
 
 [node name="SlalomPylon1" type="StaticBody3D" parent="ArenaObstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.45, 4.2)
@@ -197,27 +191,27 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -5.2, 1.27, -7.8)
 [node name="LoadingBayCrates" type="Node3D" parent="."]
 
 [node name="CrateDeckFL" parent="LoadingBayCrates" instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.205, 0.48, -0.80)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.205, 0.282, -1.005)
 size_preset = "40x40"
 
 [node name="CrateDeckFR" parent="LoadingBayCrates" instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.205, 0.48, -0.80)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.205, 0.282, -1.005)
 size_preset = "40x40"
 
 [node name="CrateBay1" parent="LoadingBayCrates" instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.21, -0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.012, -0.95)
 size_preset = "40x40"
 
 [node name="CrateBay2" parent="LoadingBayCrates" instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.21, -0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 0.012, -0.45)
 size_preset = "40x40"
 
 [node name="CrateBay3" parent="LoadingBayCrates" instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 0.21, -0.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 0.012, -0.95)
 size_preset = "40x40"
 
 [node name="CrateBay4" parent="LoadingBayCrates" instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 0.21, -0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.15, 0.012, -0.45)
 size_preset = "40x40"
 
 [node name="Player" type="CharacterBody3D" parent="."]

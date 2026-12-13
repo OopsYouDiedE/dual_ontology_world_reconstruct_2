@@ -1,5 +1,6 @@
 [gd_scene load_steps=16 format=3]
 
+[ext_resource type="Script" path="res://world/structure/StructureRamp3D.gd" id="smart_ramp"]
 [ext_resource type="Script" path="res://interactables/props/ball/test_ball.gd" id="1_test"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="2_ball"]
 [ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="3_player"]
@@ -29,12 +30,6 @@ roughness = 0.65
 [sub_resource type="StandardMaterial3D" id="Mat_Ramp"]
 albedo_color = Color(0.58, 0.52, 0.44, 1)
 roughness = 0.78
-
-[sub_resource type="BoxShape3D" id="Shape_Ramp"]
-size = Vector3(3.6, 0.2, 4.0)
-
-[sub_resource type="BoxMesh" id="Mesh_Ramp"]
-size = Vector3(3.6, 0.2, 4.0)
 
 [sub_resource type="StandardMaterial3D" id="Mat_Pylon"]
 albedo_color = Color(0.76, 0.54, 0.24, 1)
@@ -137,15 +132,14 @@ skirting_material = SubResource("Mat_Skirting")
 
 [node name="ArenaObstacles" type="Node3D" parent="."]
 
-[node name="GentleRamp" type="StaticBody3D" parent="ArenaObstacles"]
-transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, -5.6, 0.2488, -5.2)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaObstacles/GentleRamp"]
-shape = SubResource("Shape_Ramp")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaObstacles/GentleRamp"]
-mesh = SubResource("Mesh_Ramp")
-surface_material_override/0 = SubResource("Mat_Ramp")
+[node name="GentleRamp" type="Node3D" parent="RoomStructure"]
+script = ExtResource("smart_ramp")
+start_point = Vector3(-5.6, 0, -3.2)
+end_point = Vector3(-5.6, 0.695, -7.14)
+width = 3.6
+thickness = 0.2
+top_aligned = true
+material = SubResource("Mat_Ramp")
 
 [node name="SlalomPylon1" type="StaticBody3D" parent="ArenaObstacles"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.45, -3.5)

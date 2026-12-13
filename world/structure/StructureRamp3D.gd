@@ -89,7 +89,7 @@ func rebuild() -> void:
 
 	var mid := 0.5 * (start_point + end_point)
 	if top_aligned:
-		mid.y -= 0.5 * thickness
+		mid -= y_axis * (0.5 * thickness)
 	var xform := Transform3D(basis, mid)
 	var box_size := Vector3(length, thickness, width)
 

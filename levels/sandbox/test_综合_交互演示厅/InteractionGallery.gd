@@ -29,6 +29,13 @@ func define_level_manifest() -> Dictionary:
 func _on_level_ready() -> void:
 	super._on_level_ready()
 	_load_demo_cart()
+	for tool in [$Umbrella, $GrappleRope]:
+		# The narrow display support folds away at pickup. Only the flush
+		# floor tile remains in the path between the equipment and the bed.
+		var stand: Node3D = tool._add_cyl(self, "DisplayPost",0.058,0.114,0.52,tool.position-Vector3.UP*0.26,STYLE.hardware())
+		tool._add_cyl(stand,"Rest",0.225,0.18,0.035,Vector3.UP*0.245,STYLE.hardware())
+		var origin: Vector3 = tool.position
+		_inventory.inventory_changed.connect(func(): stand.visible = not tool._stored and tool.position.is_equal_approx(origin))
 	_surface.recover_small_prop = _recover_small_prop
 	_drawer_ui = _interface.bind_drawer($DresserDrawer)
 	_register($DresserDrawer, "toggle_drawer", "dresser_drawer", Vector3(0, 0.62, 0.25))
@@ -208,6 +215,9 @@ func _travel(station: int) -> void:
 			to.z -= 0.45
 		elif station == 4:
 			to.z -= 0.65
+		elif station == 8:
+			to = Vector3(4.8,0.03,-31.8)
+			yaw = -1.51
 	# A parked cart or a dropped crate may now occupy the original arrival point.
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := CapsuleShape3D.new()
@@ -227,7 +237,7 @@ func _travel(station: int) -> void:
 			runtime.toast("展位入口被挡住了，请选择相邻展位")
 			return
 	dual_ui.show_toast("", 0.0)
-	var pitch := -5 if station in [0, 9, 10, 12] else (-7 if station == 8 else (-21 if station == 11 else -11))
+	var pitch := -5 if station in [0, 9, 10, 12] else (-18 if station == 8 else (-21 if station == 11 else -11))
 	_player.fast_travel_to(to, yaw, deg_to_rad(pitch))
 	_refresh_guide()
 	runtime.refresh_interactions()
@@ -259,7 +269,7 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		return true
 	if _player.is_mounted_on_prop():
 		if _player.mounted_prop is SwivelChairProp and key in [KEY_R, KEY_F]:
-			_player.mounted_prop.adjust_seat_height(0.02 if key == KEY_R else -0.02)
+			_player.mounted_prop.drive_height(key == KEY_R)
 			return true
 		return false
 	if _player.is_riding_ball():

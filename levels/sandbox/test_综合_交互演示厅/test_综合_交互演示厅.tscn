@@ -58,11 +58,11 @@ size = Vector3(0.634, 0.040, 0.634)
 
 [sub_resource type="BoxMesh" id="GlideTargetBody"]
 material = SubResource("PlinthPaint")
-size = Vector3(4.008, 1.540, 3.008)
+size = Vector3(4.008, 1.540, 5.408)
 
 [sub_resource type="BoxMesh" id="GlideTargetBand"]
 material = SubResource("PlinthTrim")
-size = Vector3(4.014, 0.040, 3.014)
+size = Vector3(4.014, 0.040, 5.414)
 
 [sub_resource type="StandardMaterial3D" id="Concrete"]
 albedo_color = Color(0.61, 0.67, 0.72, 1)
@@ -618,11 +618,20 @@ wall_thickness = 0.2
 skirting_enabled = false
 wall_material = SubResource("Porcelain")
 
+[node name="LandingApron" type="Node3D" parent="RoomStructure"]
+script = ExtResource("ramp")
+start_point = Vector3(-8, 0, 24.65)
+end_point = Vector3(-8, 1.55, 27.5)
+width = 4.0
+thickness = 0.16
+top_aligned = true
+material = SubResource("Slate")
+
 [node name="GlideTarget" type="Node3D" parent="RoomStructure/Floors"]
-position = Vector3(-8,1.55,29)
+position = Vector3(-8,1.55,30.2)
 script = ExtResource("floor")
 room_id = "glide_target"
-polygon = PackedVector2Array(-2,-1.5,2,-1.5,2,1.5,-2,1.5)
+polygon = PackedVector2Array(-2,-2.7,2,-2.7,2,2.7,-2,2.7)
 floor_thickness = 1.55
 ceiling_enabled = false
 floor_material = SubResource("Concrete")
@@ -688,20 +697,20 @@ script = ExtResource("player")
 hero_id = "whitebox"
 
 [node name="GrappleRopeDisplay" type="Node3D" parent="RoomStructure/Floors"]
-position = Vector3(-9.7,0.54,18.5)
+position = Vector3(-9.7,0.035,18.5)
 script = ExtResource("floor")
 room_id = "GrappleRopeDisplay"
 polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
-floor_thickness = 0.54
+floor_thickness = 0.035
 ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
 [node name="UmbrellaDisplay" type="Node3D" parent="RoomStructure/Floors"]
-position = Vector3(-8.65,0.54,18.5)
+position = Vector3(-8.65,0.035,18.5)
 script = ExtResource("floor")
 room_id = "UmbrellaDisplay"
 polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
-floor_thickness = 0.54
+floor_thickness = 0.035
 ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
@@ -724,12 +733,14 @@ skirting_enabled = false
 wall_material = SubResource("Porcelain")
 
 [node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/GrappleRopeDisplay"]
-position = Vector3(0, -0.270, 0)
+position = Vector3(0,-0.016,0)
+scale = Vector3(1, 0.064, 1)
 mesh = SubResource("DisplayBody")
 metadata/whitebox_preserve = true
 
 [node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/UmbrellaDisplay"]
-position = Vector3(0, -0.270, 0)
+position = Vector3(0,-0.016,0)
+scale = Vector3(1, 0.064, 1)
 mesh = SubResource("DisplayBody")
 metadata/whitebox_preserve = true
 
@@ -739,12 +750,14 @@ mesh = SubResource("DisplayBody")
 metadata/whitebox_preserve = true
 
 [node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/GrappleRopeDisplay"]
-position = Vector3(0, -0.050, 0)
+position = Vector3(0,-0.016,0)
+scale = Vector3(1, 0.46, 1)
 mesh = SubResource("DisplayBand")
 metadata/whitebox_preserve = true
 
 [node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/UmbrellaDisplay"]
-position = Vector3(0, -0.050, 0)
+position = Vector3(0,-0.016,0)
+scale = Vector3(1, 0.46, 1)
 mesh = SubResource("DisplayBand")
 metadata/whitebox_preserve = true
 

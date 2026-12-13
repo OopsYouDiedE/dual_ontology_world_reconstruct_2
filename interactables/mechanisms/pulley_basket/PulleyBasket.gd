@@ -896,6 +896,9 @@ func _build_basket_body(
 ) -> void:
 	_basket_body = AnimatableBody3D.new()
 	_basket_body.name = "BasketBody"
+	# Start at the rope end before joining physics. Moving a new kinematic
+	# body several metres on its first tick leaves a spurious impact velocity.
+	_basket_body.position = Vector3(_get_left_rope_x(), _get_basket_y(_current_ratio), 0.0)
 	_basket_body.sync_to_physics = true
 	_basket_body.collision_layer = LAYER_WORLD
 	_basket_body.collision_mask = BODY_COLLISION_MASK
@@ -1023,6 +1026,7 @@ func _build_counterweight_body(
 ) -> void:
 	_counterweight_body = AnimatableBody3D.new()
 	_counterweight_body.name = "CounterweightBody"
+	_counterweight_body.position = Vector3(_get_right_rope_x(), _get_counterweight_y(_current_ratio), 0.0)
 	_counterweight_body.sync_to_physics = true
 	_counterweight_body.collision_layer = LAYER_WORLD
 	_counterweight_body.collision_mask = BODY_COLLISION_MASK

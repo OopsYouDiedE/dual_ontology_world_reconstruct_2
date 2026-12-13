@@ -14,7 +14,7 @@ var opened := false
 var condition := PANELS
 var _rig := Rig.new()
 var _sound := Cues.new()
-var _lift_available := true
+var _flourish := 0.0
 var _spread := 0.0
 var _brace := 0.0
 var _return_ready := false
@@ -44,6 +44,7 @@ func primary() -> void:
 		return
 	opened = true
 	_return_ready = _spread < 0.05
+	_flourish = 1.0 if _return_ready else 0.0
 	_stitch = 0.0
 	_sound.play(Cues.Cue.UNFURL, hand_target())
 	actor.kick_fov(1.15)
@@ -61,6 +62,7 @@ func cancel() -> void:
 	_return_ready = false
 	_spread = 0.0
 	_flash = 0.0
+	_flourish = 0.0
 	_stitch = 0.0
 	_cooldowns.clear()
 	_rig.pose(0.0, 0.0, PANELS - condition, 0.0, false)
@@ -68,7 +70,6 @@ func cancel() -> void:
 
 func on_fast_travel() -> void:
 	cancel()
-	_lift_available = true
 
 
 func update_tool(_dt: float) -> void:
@@ -79,6 +80,10 @@ func update_tool(_dt: float) -> void:
 	_rig.pose(_aperture(), _brace, PANELS - condition, _flash, _returned)
 
 
+func unfurl_pose() -> float:
+	return sin(_flourish*TAU) * smoothstep(0,0.32,_flourish)
+
+
 func _aperture() -> float:
 	return 1.0 - (1.0 - _spread) * (1.0 - _spread)
 
@@ -87,7 +92,10 @@ func _grip() -> Vector3:
 	var wrist := Vector3(-0.29, 1.14 - actor._crouch_t*0.33, -0.39)
 	var stop := Vector3(-0.26, 1.69, -0.30).lerp(Vector3(-0.17, 1.19 - actor._crouch_t*0.33, -0.48), _brace)
 	var facing := Basis(Vector3.UP, actor.body_yaw)
-	return actor.global_position + facing * wrist.lerp(stop, _aperture())
+	var t := 1.0 - _flourish
+	var arc := sin(PI*t)
+	var sweep := Vector3(-0.19*arc, 0.18*arc, -0.12*sin(TAU*t))
+	return actor.global_position + facing * (wrist.lerp(stop, _aperture()) + sweep)
 
 
 func _orientation() -> Basis:
@@ -97,7 +105,7 @@ func _orientation() -> Basis:
 	# Get the hub out in front immediately. The hem then sweeps outwards.
 	var thrust := smoothstep(0.0, 0.3, _spread)
 	var carry := 0.72 * (1.0 - thrust)
-	return facing * Basis(Vector3.RIGHT, tilt*_brace*thrust - 0.36*(1.0-thrust)) * Basis(Vector3.BACK, carry + sway*_spread)
+	return facing * Basis(Vector3.RIGHT, tilt*_brace*thrust - 0.36*(1.0-thrust)) * Basis(Vector3.BACK, carry + sway*_spread) * Basis(Vector3.UP, -TAU*smoothstep(0,1,_flourish))
 
 
 func is_gliding() -> bool:
@@ -111,6 +119,7 @@ func _in_water() -> bool:
 func assist_motion(wish: Vector3, dt: float) -> void:
 	var swimming := _in_water()
 	var grounded := actor.is_on_floor()
+	_flourish = maxf(0.0, _flourish - dt*2.45)
 	_brace = move_toward(_brace, float(grounded), dt * 6.0)
 	_spread = move_toward(_spread, float(opened), dt / (OPEN_TIME if opened else CLOSE_TIME))
 	_flash = move_toward(_flash, 0.0, dt * 3.5)
@@ -126,17 +135,16 @@ func assist_motion(wish: Vector3, dt: float) -> void:
 			condition += 1
 			_stitch = 0.0
 			_sound.play(Cues.Cue.TICK, hand_target(), 1.25)
-	if grounded or swimming:
-		_lift_available = true
+	if grounded or swimming or not opened or actor.velocity.y >= 0.0:
 		return
-	if not opened:
-		return
-	# One soft opening impulse per flight. Folding repeatedly cannot add height.
-	if _lift_available and actor.velocity.y < 0.0:
-		actor.velocity.y = 3.65
-		_lift_available = false
-	actor.velocity.y = maxf(actor.velocity.y, -clampf(descent_speed, 0.75, 5.0))
-	var flat := actor.velocity.slide(Vector3.UP).move_toward(wish * glide_speed, dt * 26.0)
+	# Air resistance removes speed only. A standing hop cannot start a flight.
+	var brake := _aperture()
+	var terminal := -clampf(descent_speed, 0.75, 5.0)
+	if actor.velocity.y < terminal:
+		actor.velocity.y = minf(terminal, actor.velocity.y + dt*brake*58.0)
+	var height := actor.jump_takeoff_y - actor.global_position.y
+	var glide := glide_speed if height > 0.40 or actor.global_position.y > actor.jump_takeoff_y + 1.1 else minf(4.2,glide_speed)
+	var flat := actor.velocity.slide(Vector3.UP).move_toward(wish * glide, dt * 21.0 * brake)
 	actor.velocity.x = flat.x
 	actor.velocity.z = flat.z
 

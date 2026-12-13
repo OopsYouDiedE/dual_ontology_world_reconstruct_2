@@ -343,8 +343,7 @@ func can_prepare_hands_for_two_handed() -> Dictionary:
 
 
 ## Auto-stows held left/right hand items to free both hands for a two-handed carry.
-## Priority: items tagged "lantern"/"light_source" prefer CONTAINER_STRAP first;
-## all other items use SLOT_POCKET -> CONTAINER_BAG -> CONTAINER_STRAP.
+## Prefer the bag for every item that fits, then the usual fallback slots.
 ## Records _stowed_before_carry snapshot and emits hands_auto_stowed.
 ## When allow_ground_fallback is true and personal storage is full, removes overflow items
 ## from hands and emits items_dropped_to_world so the caller can set them down nearby.
@@ -2099,8 +2098,8 @@ func _has_any_tag(item: Dictionary, wanted_tags: PackedStringArray) -> bool:
 
 func _get_stow_destination_order(item: Dictionary) -> Array[StringName]:
 	if _is_light_source_item(item):
-		return [CONTAINER_STRAP, SLOT_POCKET, CONTAINER_BAG]
-	return [SLOT_POCKET, CONTAINER_BAG, CONTAINER_STRAP]
+		return [CONTAINER_BAG, CONTAINER_STRAP, SLOT_POCKET]
+	return [CONTAINER_BAG, SLOT_POCKET, CONTAINER_STRAP]
 
 
 func _clone_container_for_simulation(src: _Container) -> _Container:
@@ -2154,7 +2153,7 @@ func _prepare_two_handed_equip(target_hand: StringName) -> bool:
 		return true
 	if p.get("locked", false):
 		return false
-	for dst_id in [SLOT_POCKET, CONTAINER_STRAP, CONTAINER_BAG]:
+	for dst_id in _get_stow_destination_order(p["item"]):
 		var dst := get_storage_container(dst_id)
 		if dst != null and not transfer_item(other_c, str(p["uid"]), dst).is_empty():
 			return true

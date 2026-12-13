@@ -547,7 +547,12 @@ func apply_rider_input(move_vec: Vector2, jump_pressed: bool, sprint_held: bool,
 	_rider_sprint_mult = 1.18 if sprint_held else 1.0
 	var safe_move := move_vec if move_vec.is_finite() else Vector2.ZERO
 	var pump_val := clampf(-safe_move.y, -1.0, 1.0)
-	set_pump_input(pump_val * _rider_sign)
+	# Holding the pedal pumps the matching half-cycle. Let the pendulum
+	# return freely instead of braking it into a one-sided rocking motion.
+	var drive := pump_val * _rider_sign
+	if drive * _angular_velocity < -0.05:
+		drive = 0.0
+	set_pump_input(drive)
 
 	if jump_pressed and not _prev_space_pressed and _input_debounce_timer <= 0.0:
 		_prev_space_pressed = true

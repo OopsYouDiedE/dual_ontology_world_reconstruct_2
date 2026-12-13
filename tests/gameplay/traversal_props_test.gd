@@ -90,9 +90,11 @@ func lift() -> void:
 			await snap(pad.name+"_lift")
 	print("height ", peak, " launch ", pad.last_launch_speed)
 	check(not box.contact_monitor, "throw monitoring disarmed")
-	check(peak>2.6 and pad.last_launch_speed<=pad.launch_limit, "bounded lift above source")
+	check(peak>1.15 and peak<1.80 and pad.last_launch_speed<=pad.launch_limit, "lossy transfer from damped 8 kg crate")
+	await wait_frames(280)
+	check(maxf(ball.linear_velocity.length(),box.linear_velocity.length())<0.12 and pad.pulse == 0.0, "passive loads come to rest")
 	# Jump onto the opposite end after the previous weight has settled.
-	player.global_position = Vector3(1.5, 1.9, 0)
+	player.global_position = Vector3(2.32, 1.9, 0) # clear the resting ball
 	player.velocity = Vector3.DOWN*2
 	await wait_frames(35)
 	check(box.global_position.y>0.85, "player can reverse ends")
@@ -111,8 +113,11 @@ func lift() -> void:
 	ball.sleeping = false
 	await wait_frames(16)
 	player._execute_two_handed_throw(0.66)
-	await wait_frames(53)
-	check(not player.is_carrying_two_handed() and ball.global_position.y>1.2, "spinning throw launches ball")
+	var tossed_peak := 0.0
+	for i in 60:
+		await physics_frame
+		tossed_peak = maxf(tossed_peak, ball.global_position.y)
+	check(not player.is_carrying_two_handed() and tossed_peak > 0.85 and tossed_peak < 1.7, "spinning throw transfers its downward motion")
 	completed += 1
 
 func key(code: Key) -> void:

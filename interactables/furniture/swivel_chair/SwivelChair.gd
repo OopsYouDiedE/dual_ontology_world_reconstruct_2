@@ -135,6 +135,8 @@ var _seat_settle_vel: float = 0.0
 var _collar_glint_timer: float = 0.0
 var _haptic_impulse: float = 0.0
 var _mount_grace_timer: float = 0.0
+var _lift_target := -1.0
+var _hop_lock := 0.0
 var _caster_wheel_angle: float = 0.0
 var _caster_swivel_yaw: float = 0.0
 var _caster_has_heading: bool = false
@@ -225,6 +227,11 @@ func _physics_process(delta: float) -> void:
 
 	if _mount_grace_timer > 0.0:
 		_mount_grace_timer = maxf(0.0, _mount_grace_timer - dt)
+	_hop_lock = maxf(0.0, _hop_lock-dt)
+	if _lift_target > 0.0:
+		seat_height = move_toward(seat_height, _lift_target, 0.27*dt)
+		if is_equal_approx(seat_height, _lift_target):
+			_lift_target = -1.0
 	_step_tactile_feedback(dt)
 
 	# Round 3/9: auto-recover immediately if seated rider was freed, queued for deletion, or removed from tree.
@@ -293,7 +300,8 @@ func get_input_bindings() -> Dictionary:
 		"spin_ccw": "Q",
 		"spin_cw": "C",
 		"spin_mouse": "Mouse X",
-		"dismount": "Space / E (after grace, not while spinning or adjusting height)",
+		"dismount": "E",
+		"jump": "Space",
 	}
 
 
@@ -338,9 +346,8 @@ func on_thrown_prop_impact(_thrower: Node, thrown_body: Node3D, impact_velocity:
 func apply_rider_input(move_vec: Vector2, jump_pressed: bool, sprint_held: bool, delta: float) -> void:
 	if not _occupied or not is_finite(delta) or delta <= 0.0:
 		return
-	if jump_pressed and can_dismount_now(false, false):
-		request_rider_dismount(_rider)
-		return
+	if jump_pressed:
+		hop()
 	var safe_move := move_vec if move_vec.is_finite() else Vector2.ZERO
 	var seat_xf := get_seat_world_transform()
 	var fwd := Vector3(-seat_xf.basis.z.x, 0.0, -seat_xf.basis.z.z)
@@ -402,7 +409,23 @@ func set_seat_height(height_m: float) -> float:
 	return seat_height
 
 
+func drive_height(up: bool) -> void:
+	var target := 0.54 if up else 0.44
+	_lift_target = -1.0 if is_equal_approx(_lift_target, target) else target
+	if _lift_target > 0:
+		seat_height = move_toward(seat_height, target, 0.004)
+
+
+func hop() -> void:
+	if not _occupied or _hop_lock > 0 or not _is_grounded or absf(linear_velocity.y) > 0.35:
+		return
+	_hop_lock = 0.40
+	sleeping = false
+	linear_velocity.y = 4.5
+
+
 func adjust_seat_height(delta_m: float) -> float:
+	_lift_target = -1.0
 	if not is_finite(delta_m):
 		return seat_height
 	return set_seat_height(seat_height + delta_m)

@@ -26,15 +26,32 @@ func impact(body: PhysicsBody3D, at: Vector3, speed: float) -> bool:
 	if absf(at.x)<0.4 or speed<min_impact:
 		return false
 	_side = signf(at.x)
-	var mass_in: float = 65.0 if body is ShoulderPlayer3D else body.mass
+	# The opposite loads share a single impulse. No energy is added on return.
+	var inertia := 0.0
 	for other in contacts:
-		if contacts[other].x*_side > -0.36:
+		if contacts[other].x*_side < -0.36:
+			inertia += _mass(other) * pow(absf(contacts[other].x), 2)
+	last_launch_speed = 0.0
+	if inertia <= 0.0:
+		return false
+	var leverage := clampf(absf(at.x)/1.54, 0.0, 1.0)
+	var omega := speed * sqrt(0.78 * _mass(body)/inertia) * leverage
+	for other in contacts:
+		if contacts[other].x*_side >= -0.36:
 			continue
-		var mass_out: float = 65.0 if other is ShoulderPlayer3D else other.mass
-		var ratio := clampf(sqrt(mass_in/mass_out), 0.4, 2.0)
-		last_launch_speed = minf(launch_limit, 4.5+speed*ratio*0.8)
-		launch(other, last_launch_speed)
+		var outgoing := minf(launch_limit, omega * absf(contacts[other].x))
+		if outgoing >= 1.2:
+			launch(other, outgoing)
+			last_launch_speed = maxf(last_launch_speed, outgoing)
+	if last_launch_speed <= 0.0:
+		return false
+	if body is RigidBody3D:
+		body.linear_velocity.y = 0.0
 	return true
+
+
+func _mass(body: PhysicsBody3D) -> float:
+	return 65.0 if body is ShoulderPlayer3D else body.mass
 
 func animate(_dt: float) -> void:
 	_board.rotation.z = -_side * sin(pulse*PI) * pulse * 0.12

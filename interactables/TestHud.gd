@@ -27,6 +27,6 @@ const HINTS := {
 const MOUNT := {
 	"folding_ladder": "W / S  攀爬     Shift  加速     空格  跳离     E  离开",
 	"handcart": "W / S  推拉     A / D  转向     Shift  加速     E  离开",
-	"swivel_chair": "WASD  滑行     鼠标或 Q / C  转向     R / F  座高     E  起身",
-	"swing": "W / S  借力     空格  跳离     E  下秋千",
+	"swivel_chair": "WASD  滑行     空格  连椅跳     R / F  升降 · 再按停     E  起身",
+	"swing": "按住 W / S  荡秋千     空格  跳离     E  下秋千",
 }

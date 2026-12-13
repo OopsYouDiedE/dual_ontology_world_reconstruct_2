@@ -1638,7 +1638,7 @@ func _physics_process(delta: float) -> void:
 			_carry_hands.set_item(0, null)
 
 	var carrying_two := is_carrying_two_handed()
-	if carrying_two:
+	if carrying_two and _throw_lmb_held:
 		sprinting = false
 	if _throw_lmb_held:
 		if not effective_controls or state != EXPLORE or _action_state != &"" or not carrying_two or not _is_prop_throwable(held_two_handed):
@@ -2057,6 +2057,10 @@ func _physics_process(delta: float) -> void:
 	var immersed: bool = is_instance_valid(water_volume) and water_volume.swimming(self)
 	if _carry_hands != null:
 		_carry_hands.gliding = gliding
+		if is_instance_valid(field_tool) and field_tool.has_method("unfurl_pose"):
+			var turn: float = field_tool.unfurl_pose()
+			facing.rotation.y += turn*0.38
+			facing.rotation.z -= turn*0.105
 		_carry_hands.swim(immersed, _real_planar_speed, delta)
 	if immersed and not is_instance_valid(field_tool) and not is_carrying_two_handed():
 		facing.rotation.x = -smoothstep(0.0, 3.8, _real_planar_speed) * 0.32
@@ -3684,19 +3688,18 @@ func _tick_mounted_interactive_prop(
 		return Vector3.ZERO
 	var prop := mounted_prop
 	if prop.has_method("apply_sit_scoot_input"):
-		if jump_pressed and prop.can_dismount_now(false, false):
-			dismount_interactive_prop()
-		else:
-			var spin := 0.0
-			if controls and _is_window_focused() and not _has_active_modal():
-				spin = float(Input.is_physical_key_pressed(KEY_Q)) - float(Input.is_physical_key_pressed(KEY_C))
-			yaw = wrapf(yaw + spin * 2.5 * delta, -PI, PI)
-			prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), 0.0, sprint_held, delta)
-			if prop.has_method("steer_seat"):
-				prop.steer_seat(yaw, delta)
-			var seat: Transform3D = prop.get_seat_world_transform()
-			global_position = seat.origin
-			body_yaw = atan2(seat.basis.z.x, seat.basis.z.z)
+		if jump_pressed:
+			prop.hop()
+		var spin := 0.0
+		if controls and _is_window_focused() and not _has_active_modal():
+			spin = float(Input.is_physical_key_pressed(KEY_Q)) - float(Input.is_physical_key_pressed(KEY_C))
+		yaw = wrapf(yaw + spin * 2.5 * delta, -PI, PI)
+		prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), 0.0, sprint_held, delta)
+		if prop.has_method("steer_seat"):
+			prop.steer_seat(yaw, delta)
+		var seat: Transform3D = prop.get_seat_world_transform()
+		global_position = seat.origin
+		body_yaw = atan2(seat.basis.z.x, seat.basis.z.z)
 	elif prop.has_method("apply_rider_input"):
 		var axes := raw_axes
 		if prop.has_method("begin_climb"):

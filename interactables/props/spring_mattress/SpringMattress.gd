@@ -1,6 +1,6 @@
 @tool
 extends "res://interactables/LaunchSurface.gd"
-@export_range(5, 9, 0.25, "suffix:m/s") var first_bounce := 8.25
+@export_range(5, 10, 0.25, "suffix:m/s") var first_bounce := 9.55
 @export_range(9, 14, 0.25, "suffix:m/s") var peak_bounce := 10.8
 var chain := 0
 var _window := 0.0
@@ -33,7 +33,7 @@ func impact(body: PhysicsBody3D, _at: Vector3, speed: float) -> bool:
 	if body is RigidBody3D:
 		if speed < 1.8:
 			return false
-		launch(body, clampf(speed*0.84, 3.8, 9.4))
+		launch(body, minf(speed*0.79, 9.4))
 		return true
 	chain = mini(3, chain+1) if _window > 0.0 and _rider == body else 1
 	_rider = body

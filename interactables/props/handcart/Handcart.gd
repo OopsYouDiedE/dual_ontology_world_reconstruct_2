@@ -74,13 +74,13 @@ const CREST_PITCH_GUIDE_RATE: float = 4.5
 
 # ── Push/Pull Tuning (calibrated for empty -> 6x 40x40 crates = 48kg full load) ──
 const CARGO_FULL_LOAD_MASS: float = 48.0
-const PUSH_MAX_SPEED_EMPTY: float = 2.75
-const PUSH_MAX_SPEED_MIN: float = 2.15
-const PUSH_SPRINT_MULT: float = 1.28
+const PUSH_MAX_SPEED_EMPTY: float = 4.55
+const PUSH_MAX_SPEED_MIN: float = 3.72
+const PUSH_SPRINT_MULT: float = 1.52
 const PUSH_ACCEL_EMPTY: float = 8.2
 const PUSH_ACCEL_MIN: float = 7.0
-const PUSH_BRAKE_DECEL_EMPTY: float = 10.0
-const PUSH_BRAKE_DECEL_FULL: float = 8.6
+const PUSH_BRAKE_DECEL_EMPTY: float = 16.0
+const PUSH_BRAKE_DECEL_FULL: float = 14.0
 const PUSH_TURN_SPEED_EMPTY: float = 2.25
 const PUSH_TURN_SPEED_FULL: float = 1.95
 const PUSH_YAW_RESPONSE: float = 15.0
@@ -1112,7 +1112,7 @@ func _animate_load(dt: float) -> void:
 	local.y = 0
 	var target := local.limit_length(9.0) * 0.015
 	_sway_rate += ((target - _sway) * 95.0 - _sway_rate * 7.2) * dt
-	_sway = (_sway + _sway_rate * dt).limit_length(0.155)
+	_sway = (_sway + _sway_rate * dt).limit_length(0.072)
 	for id in _secured:
 		var slot: Dictionary = _secured[id]
 		if not slot.stackable:
@@ -1120,7 +1120,7 @@ func _animate_load(dt: float) -> void:
 		var box: RigidBody3D = _tracked_cargo[id]
 		var t: float = slot.tier
 		var lean := _sway * (0.32 + t * 0.46)
-		var offset := _sway * (STACK_PITCH * t * (0.09 + t * 0.23))
+		var offset := (_sway * (STACK_PITCH * t * (0.09 + t * 0.23))).limit_length(0.055)
 		# The whole column leans as one, with a small uneven overhang at rest.
 		var outward := signf(slot.anchor.x)
 		offset.x += outward * t * t * 0.0035

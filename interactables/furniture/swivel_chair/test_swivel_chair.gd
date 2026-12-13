@@ -2,7 +2,7 @@ extends "res://interactables/InteractableTest.gd"
 ## Interactive whitebox arena + automated verification suite for SwivelChairProp.
 ## Covers all Round 1 mechanics:
 ##   1. Sit & Scoot (`sit_and_scoot`): [E] to sit, WASD foot-scoot, Q/C seat spin,
-##      [Space] dismount, automatic downhill slope acceleration.
+##      [Space] jump with chair, [E] dismount, automatic downhill slope acceleration.
 ##   2. Push & Corridor Glide: `&"pushable"` profile, long-distance corridor roll into far-end
 ##      pressure plate, proportional caster wheel rotation & procedural rolling audio.
 ##   3. Carry & 0.48m Step-Stool: two-handed carry (`is_carryable()`, `make_inventory_item()`,
@@ -92,19 +92,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			var ke := event as InputEventKey
 			if ke.pressed and not ke.echo:
 				var code := ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
-				if code == KEY_R or code == KEY_EQUAL or code == KEY_KP_ADD:
-					var nh := _seated_chair.adjust_seat_height(0.02)
-					_last_feedback = "Raised seat while seated -> %.2fm (no dismount)" % nh
-					_update_hud()
+				if code in [KEY_R, KEY_EQUAL, KEY_KP_ADD, KEY_F, KEY_MINUS, KEY_KP_SUBTRACT]:
+					_seated_chair.drive_height(code in [KEY_R, KEY_EQUAL, KEY_KP_ADD])
 					get_viewport().set_input_as_handled()
 					return
-				elif code == KEY_F or code == KEY_MINUS or code == KEY_KP_SUBTRACT:
-					var nh := _seated_chair.adjust_seat_height(-0.02)
-					_last_feedback = "Lowered seat while seated -> %.2fm (no dismount)" % nh
-					_update_hud()
-					get_viewport().set_input_as_handled()
-					return
-				elif code == KEY_SPACE or event.is_action_pressed(&"ui_cancel"):
+				elif event.is_action_pressed(&"ui_cancel"):
 					exit_seated_chair()
 					get_viewport().set_input_as_handled()
 					return
@@ -172,7 +164,7 @@ func try_sit_chair(chair: SwivelChairScript) -> Dictionary:
 		return {"ok": false, "reason": "enter_failed"}
 	_seated_chair = chair
 	_player.global_position = chair.get_seat_world_transform().origin
-	_last_feedback = "Seated! [WASD] Scoot | [Q/C] Spin | [R/F] Height | [Space/E] Dismount"
+	_last_feedback = "Seated! [WASD] Scoot | [Q/C] Spin | [R/F] Height | [Space] Hop | [E] Dismount"
 	_update_hud()
 	return {"ok": true, "chair": chair}
 

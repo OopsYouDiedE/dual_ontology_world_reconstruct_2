@@ -269,6 +269,13 @@ func _process_modification_with_delta(delta: float) -> void:
 	if _suspension > 0.0:
 		_hang_under_canopy(skel, smoothstep(0.0, 1.0, _suspension))
 	if using_tool:
+		if tool.has_method("unfurl_pose") and _grips[1].progress <= 0.0:
+			var turn: float = tool.unfurl_pose()
+			var arm := _grips[1]
+			var axes := (skel.global_basis.inverse() * _facing.global_basis).orthonormalized()
+			if mini(arm.upper, mini(arm.fore,arm.wrist)) >= 0:
+				_suspend_segment(skel, arm.upper, arm.fore, axes*Vector3(0.91,-0.41,0.32), absf(turn))
+				_suspend_segment(skel, arm.fore, arm.wrist, axes*Vector3(0.42,0.24,-0.82), absf(turn))
 		var local := skel.global_transform.affine_inverse()
 		var grip := _grips[0]
 		_pose_two_handed_arm(skel, grip, true, tool.hand_target(), tool.model.global_basis, local, local.basis.orthonormalized(), 1.0, false, true)

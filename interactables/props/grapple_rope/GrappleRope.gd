@@ -67,7 +67,7 @@ func _path() -> Dictionary:
 		# End just inside the aimed surface. A moving target can still dodge.
 		point = start + (hit.position + dir * 0.09 - start).limit_length(reach)
 	var distance := start.distance_to(point)
-	var span := clampf(0.105 + distance / cast_speed, 0.17, 1.35)
+	var span := clampf(0.075 + distance / cast_speed, 0.13, 1.35)
 	return {"start":start, "time":span, "velocity":(point-start)/span - DROP*span*0.5}
 
 
@@ -230,7 +230,8 @@ func _pull(wish: Vector3, dt: float) -> void:
 		return
 	var dir := diff.normalized()
 	_direction = _socket().direction_to(anchor)
-	var rate := reel_speed * (1.46 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	var boosted := Input.is_key_pressed(KEY_SHIFT)
+	var rate := reel_speed * (1.26 if boosted else 1.0)
 	if cargo:
 		var center := cargo.to_global(cargo.center_of_mass)
 		var gap := chest.distance_to(center)
@@ -254,7 +255,9 @@ func _pull(wish: Vector3, dt: float) -> void:
 	if easing:
 		length_m = minf(reach, length_m + rate * dt)
 	else:
-		length_m = move_toward(length_m, minf(length_m, 1.55), rate * dt)
+		# Ease both the first tug and the final approach. A blocked winch slips.
+		rate *= lerpf(0.55, 1.0, smoothstep(0,0.16,_time)) * lerpf(0.38,1.0,smoothstep(1.55,4.2,distance))
+		length_m = maxf(distance-0.83, move_toward(length_m, minf(length_m, 1.55), rate * dt))
 	_sound.reel(_socket(), absf(last-length_m)>0.001)
 	# The player already integrated gravity this tick. A slack cable cannot
 	# push. A taut one adds a damped spring force only along its own axis.
@@ -264,11 +267,19 @@ func _pull(wish: Vector3, dt: float) -> void:
 	_tension = clampf(stretch*105.0 + (winding-closing_speed)*11.5, 0.0, 65.0) if stretch > 0.0 else 0.0
 	# A blocked first step must not store enough spring energy to slam the
 	# player into the far side. Limit powered take-up, not the existing swing.
-	_tension = minf(_tension, maxf(0.0, (11.2 - closing_speed) / dt))
+	_tension = minf(_tension, maxf(0.0, ((13.0 if boosted else 11.2) - closing_speed) / dt))
 	# Steering forward under a high anchor should not drive the player into
 	# the floor. Pump sideways and leave the vertical component to the rope.
 	var steering := wish.slide(dir).slide(Vector3.UP)
-	actor.velocity += (dir * _tension + steering * 11.0) * dt
+	# Taper upward work near the pivot. Crossing underneath should carry the
+	# player forward instead of throwing them vertically at the ceiling.
+	if dir.y > 0.10 and distance < 3.8:
+		_tension = minf(_tension, maxf(0, (4.25-actor.velocity.y)/(dir.y*dt)))
+	var prior := actor.velocity
+	var limit := 13.6 if boosted else 11.5
+	var powered := prior + dir * _tension * dt
+	# Cap work added by the winch, never erase existing downward momentum.
+	actor.velocity = powered.limit_length(maxf(limit,prior.length())) + steering * 10.0 * dt
 
 
 func update_tool(dt: float) -> void:
@@ -294,6 +305,8 @@ func update_tool(dt: float) -> void:
 			var aim := target()
 			if not aim.is_empty():
 				_aim.global_position = aim.point
+			else:
+				_aim.global_position = actor.camera.global_position - actor.camera.global_basis.z * 2.0
 			_aim.modulate = Finish.valid if not aim.is_empty() else Finish.focus
 		return
 	_aim.hide()

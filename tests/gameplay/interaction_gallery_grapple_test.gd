@@ -46,6 +46,7 @@ func _swing() -> void:
 	var mid: Vector3
 	var time := 0
 	var fall_ticks := 0
+	var previous_vertical := 0.0
 	var top := 0.0
 	var v_max := 0.0
 	var drum: float = hook._rig.drum.rotation.x
@@ -64,13 +65,14 @@ func _swing() -> void:
 			check(mid.y > start.lerp(hook.anchor, 14.0/time).y+0.32, "visible parabolic arc")
 		top = maxf(top, player.global_position.y)
 		v_max = maxf(v_max, player.velocity.length())
-		if tick < 82 and player.velocity.y < -0.08 and hook._tension < 0.01:
+		if tick < 82 and player.velocity.y < previous_vertical-0.12 and player.global_position.y>0.55:
 			fall_ticks += 1
+		previous_vertical = player.velocity.y
 		if tick == 67:
 			Input.action_press("move_up")
 	check(time > 17 and time < 39, "finite travel time")
 	check(top > 1.9 and hook.attached and hook.length_m < 2.0, "automatic reel and lift")
-	check(fall_ticks >= 2 and v_max < 14.0, "slack allows free fall without a stored speed spike")
+	check(fall_ticks >= 2 and v_max < 13.0, "gravity slows the ascent even with the motor running")
 	var speed := player.velocity
 	_click()
 	check(not hook.attached and hook.phase == hook.Phase.RETURNING, "second press detaches immediately")

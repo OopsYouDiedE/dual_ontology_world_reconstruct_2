@@ -48,6 +48,9 @@ func _process(_delta: float) -> void:
 func _on_modal(open: bool) -> void:
 	if open and is_instance_valid(_player):
 		_player.cancel_pending_throw()
+	var radial := bag.get_radial_hud()
+	if is_instance_valid(radial):
+		radial.visible = not open
 
 func _exit_tree() -> void:
 	if _pause.visible:

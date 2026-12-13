@@ -217,6 +217,14 @@ func _process(dt: float) -> void:
 	_actions.visible = exploring
 	_detail_key.visible = not modal
 	_sync_details(not modal)
+	var tool := _player.field_tool
+	if modal and is_instance_valid(tool) and tool.has_method("finder_title") and not tool.finder_title().is_empty():
+		_header.show()
+		_guide.show()
+		_title.text = tool.finder_title()
+		_hint(tool.hint())
+		_layout()
+		return
 	var surface := _player.state == ShoulderPlayer3D.TABLE_FOCUS
 	_header.visible = exploring or surface
 	_guide.visible = _header.visible

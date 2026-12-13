@@ -1,7 +1,7 @@
 extends Node
 ## Global window-focus guard & unified UI modal stack (UiModalStack) across the entire project.
 ## - Single authoritative `_input(event)` Escape arbitrator (`PROCESS_MODE_ALWAYS`).
-## - Unified `Input.mouse_mode` management: any active modal forces `MOUSE_MODE_VISIBLE`;
+## - UI panels always use a free pointer. A camera-only mode may retain mouse look.
 ##   interactive play remembers the look preference across menus, automation never captures.
 ## - Whenever the game window loses OS focus (Alt+Tab, clicking another window/monitor,
 ##   OS overlay), immediately releases MOUSE_MODE_CAPTURED / CONFINED back to
@@ -68,7 +68,7 @@ func _notification(what: int) -> void:
 
 func _process(_delta: float) -> void:
 	_prune_invalid_modals()
-	if _capture_blocked or not _modal_stack.is_empty():
+	if _capture_blocked or _requires_pointer():
 		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
@@ -136,7 +136,7 @@ func push_modal(id: Variant, close_cb: Callable = Callable(), opts: Dictionary =
 		"close_cb": close_cb,
 		"opts": opts.duplicate(true),
 	})
-	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+	if _requires_pointer() and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if was_empty:
 		modal_stack_changed.emit(true)
@@ -213,7 +213,14 @@ func close_all() -> void:
 
 
 func can_capture_mouse() -> bool:
-	return not _capture_blocked and window_focused and not has_modal() and is_game_window_focused(get_tree())
+	_prune_invalid_modals()
+	return not _capture_blocked and window_focused and is_game_window_focused(get_tree()) and not _requires_pointer()
+
+
+func _requires_pointer() -> bool:
+	if _modal_stack.is_empty():
+		return false
+	return _modal_stack.size() != 1 or not _modal_stack[0].opts.get("mouse_look", false)
 
 
 func _prune_invalid_modals() -> void:

@@ -259,7 +259,7 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		return false
 	if _player.is_riding_ball():
 		return false
-	if key == KEY_R and _player.field_tool == $PassageCamera and $PassageCamera.negative != null:
+	if key == KEY_R and _player.field_tool == $PassageCamera:
 		return false
 	var pos := _player.global_position
 	if event.is_action_pressed("jump"):

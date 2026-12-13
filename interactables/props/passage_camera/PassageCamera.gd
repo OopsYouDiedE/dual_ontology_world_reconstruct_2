@@ -5,6 +5,10 @@ const Passage := preload("res://interactables/PhotoPassage.gd")
 @export_range(1.5, 10.0, 0.1, "suffix:m") var paste_range := 6.5
 const Negative := preload("PhotoNegative.gd")
 const Frame := preload("PhotoFrame.gd")
+const Finder := preload("PhotoViewfinder.gd")
+var _finder: Finder
+var _masked := {}
+var _portal_paper := QuadMesh.new()
 var negative: Negative
 var room: Node3D
 var preview := Node3D.new()
@@ -42,13 +46,63 @@ func _build_visuals() -> void:
 		_add_box(preview, "Edge", Vector3(0.055, 2.58, 0.025), Vector3(side*1.18, 1.29, 0), trim)
 		_add_box(preview, "Edge", Vector3(2.4, 0.055, 0.025), Vector3(0, 1.29+side*1.27, 0), trim)
 	var print_mesh := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(2.36, 2.58)
-	print_mesh.mesh = quad
+	_portal_paper.size = Vector2(2.36, 2.58)
+	print_mesh.mesh = _portal_paper
+	var back := _make_mat(Color("212121"))
+	back.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_add_box(preview, "Matte", Vector3(2.36, 2.58, 0.005), Vector3(0, 1.29, -0.007), back)
 	print_mesh.material_override = _paper
 	print_mesh.position = Vector3.UP * 1.29
 	print_mesh.set_meta(&"whitebox_preserve", true)
 	preview.add_child(print_mesh)
+
+func _sync_hand() -> void:
+	super._sync_hand()
+	# Keep the third-person model and placement helpers visible in the main
+	# viewport, but out of both the viewfinder and the recorded exposure.
+	if held and _masked.is_empty():
+		var parts := actor._geoms.duplicate()
+		parts.append_array(model.find_children("*", "GeometryInstance3D", true, false))
+		parts.append(_aim)
+		var grid := level.find_child("WorldPlacement", true, false)
+		if grid is GeometryInstance3D:
+			parts.append(grid)
+		for part in parts:
+			if is_instance_valid(part):
+				_masked[part] = part.layers
+				part.layers = Finder.EXCLUDE
+	elif not held:
+		_restore_layers()
+
+
+func _restore_layers() -> void:
+	for part in _masked:
+		if is_instance_valid(part):
+			part.layers = _masked[part]
+	_masked.clear()
+
+
+func _exit_tree() -> void:
+	_restore_layers()
+
+
+func _lens() -> Camera3D:
+	return _finder if is_instance_valid(_finder) else actor.camera
+
+
+func _close_finder() -> void:
+	if is_instance_valid(_finder):
+		_finder.close()
+		_finder = null
+	_focus = null
+	_focus_delay = 0.0
+
+
+func finder_title() -> String:
+	if not is_instance_valid(_finder):
+		return ""
+	return "黑白取景    %d°" % roundi(_finder.fov)
+
 
 func hand_target() -> Vector3:
 	return model.to_global(Vector3(0.16, 0.12, 0.08))
@@ -65,21 +119,23 @@ func photo_caption() -> String:
 
 
 func subject() -> Passage:
-	var cam := actor.camera
-	var best := 0.925
+	var cam := _lens()
+	var best := maxf(0.925, cos(deg_to_rad(cam.fov * 0.4)))
 	var found: Passage
 	for gate: Passage in get_tree().get_nodes_in_group(&"photo_passage"):
-		if gate.to_local(actor.global_position).z < 0.25:
+		if gate.to_local(_eye()).z < 0.25:
 			continue
 		var entry := gate.entrance()
 		var score := -cam.global_basis.z.dot(cam.global_position.direction_to(entry))
-		if score > best and actor.global_position.distance_to(entry) <= focus_range and ray(cam.global_position, entry, 1).is_empty() and ray(_eye(), entry, 1).is_empty():
+		if score > best and _eye().distance_to(entry) <= focus_range and ray(cam.global_position, entry, 1).is_empty() and ray(_eye(), entry, 1).is_empty():
 			best = score
 			found = gate
 	return found
 
 
 func _eye() -> Vector3:
+	if is_instance_valid(_finder):
+		return _finder.global_position
 	return actor.global_position + Vector3.UP * (1.56 - actor._crouch_t * 0.38)
 
 
@@ -87,8 +143,8 @@ func _focus_target() -> Node3D:
 	var gate := subject()
 	if gate:
 		return gate
-	var cam := actor.camera
-	var best := 0.964
+	var cam := _lens()
+	var best := cos(deg_to_rad(minf(15.4, cam.fov * 0.35)))
 	var target: Node3D
 	var eye := _eye()
 	for node in level.get_children():
@@ -176,11 +232,18 @@ func wall() -> Dictionary:
 	return {"pose": pose, "wall": target, "along": along}
 
 func handle_event(event: InputEvent) -> bool:
-	if event is InputEventKey and event.pressed and not event.echo and negative and negative.depth > 0.0:
+	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
-		if key == KEY_R:
-			framed = not framed
-			update_tool(0.0)
+		if key == KEY_R and not actor.is_mounted_on_prop() and not actor.is_riding_ball():
+			if not negative:
+				_finder = Finder.new()
+				add_child(_finder)
+				_finder.shutter.connect(primary)
+				_finder.cancelled.connect(_close_finder)
+				_finder.open(actor)
+			elif negative.depth > 0.0:
+				framed = not framed
+				update_tool(0.0)
 			return true
 	return super.handle_event(event)
 
@@ -189,14 +252,17 @@ func primary() -> void:
 	if negative == null:
 		_focus = _focus_target()
 		var gate := _focus as Passage
-		var heading := -actor.camera.global_basis.z.slide(Vector3.UP).normalized()
+		var lens := _lens()
+		var heading := (-lens.global_basis.z).slide(Vector3.UP).normalized()
 		if heading.is_zero_approx():
 			heading = Vector3.FORWARD.rotated(Vector3.UP, actor.yaw)
 		negative = Negative.new(gate, level, _focus, heading, _eye())
 		framed = not gate and negative.objects.is_empty()
 		if framed:
 			negative.depth = 0.0
-		_aspect = 16.0/9.0 if framed else 2.36/2.58
+		var viewport_size := lens.get_viewport().get_visible_rect().size
+		_aspect = viewport_size.aspect()
+		_portal_paper.size = Vector2(minf(2.36, 2.58*_aspect), minf(2.58, 2.36/_aspect))
 		_snapshot_id += 1
 		_image = null
 		_paper.albedo_texture = null
@@ -205,8 +271,10 @@ func primary() -> void:
 		add_child(_frame)
 		_frame.top_level = true
 		_frame.hide()
-		_capture(_focus, _snapshot_id)
+		_capture(lens, _snapshot_id)
 		level.runtime.toast("已拍下风景，对准空墙挂照片" if framed else "已拍下%s，共 %d 件物品。对准空墙展开空间" % [_focus_name(), negative.objects.size()])
+		if _finder:
+			_close_finder()
 		return
 	if _exposing:
 		return
@@ -230,33 +298,22 @@ func primary() -> void:
 	cancel()
 	level.runtime.toast("空间已展开，走进去按 E 操作副本")
 
-func _capture(target: Node3D, serial: int) -> void:
-	# A single still, independent of mirror/portal recursion and the HUD.
+func _capture(source: Camera3D, serial: int) -> void:
+	# Freeze the displayed projection at the shutter. Recognising a physical
+	# subject never turns, crops or zooms the photograph.
 	if DisplayServer.get_name() == "headless":
 		return
 	_exposing = true
 	var view := SubViewport.new()
-	view.size = Vector2i(960, 540) if framed else Vector2i(640, 700)
+	view.size = Vector2i(1280, roundi(1280.0/_aspect)) if _aspect >= 1.0 else Vector2i(roundi(1280.0*_aspect), 1280)
 	view.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(view)
 	var lens := Camera3D.new()
 	view.add_child(lens)
-	lens.cull_mask &= ~(1 << 19)
-	var eye := _eye()
-	var aim := eye - actor.camera.global_basis.z * 5.0
-	if target is Passage:
-		aim = target.entrance()
-	elif target:
-		aim = Negative.focus_point(target)
-	var toward := eye.direction_to(aim)
-	var offset := minf(0.62, eye.distance_to(aim)*0.25)
-	var near_wall := ray(eye, eye + toward * (offset + 0.18), 1)
-	if near_wall:
-		offset = maxf(0.0, eye.distance_to(near_wall.position) - 0.19)
-	lens.global_position = eye + toward * offset
-	lens.look_at(aim)
-	lens.fov = actor.camera.fov if framed else clampf(rad_to_deg(2.0*atan2(1.65, lens.global_position.distance_to(aim))), 14.0, 95.0)
-	lens.near = 0.15
+	lens.cull_mask = source.cull_mask & ~Finder.EXCLUDE
+	lens.keep_aspect = source.keep_aspect
+	lens.set_perspective(source.fov, source.near, source.far)
+	lens.global_transform = source.global_transform
 	lens.current = true
 	await RenderingServer.frame_post_draw
 	if serial == _snapshot_id:
@@ -270,6 +327,8 @@ func _capture(target: Node3D, serial: int) -> void:
 	view.queue_free()
 
 func update_tool(dt: float) -> void:
+	if is_instance_valid(_finder):
+		return
 	preview.hide()
 	if _frame:
 		_frame.hide()
@@ -291,6 +350,7 @@ func update_tool(dt: float) -> void:
 			_aim.modulate = Finish.valid
 
 func on_fast_travel() -> void:
+	_close_finder()
 	# A captured passage can be pasted elsewhere in the gallery.
 	preview.hide()
 	if _frame:
@@ -298,6 +358,7 @@ func on_fast_travel() -> void:
 	_focus_delay = 0.0
 
 func cancel() -> void:
+	_close_finder()
 	negative = null
 	framed = false
 	_exposing = false
@@ -313,6 +374,9 @@ func cancel() -> void:
 	preview.hide()
 
 func hint() -> String:
+	if is_instance_valid(_finder):
+		var aim := "鼠标  转向" if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else "右键拖动  转向"
+		return aim + "     WASD  移动     空格 / Ctrl  升降     Q / E  旋转     滚轮  变焦     左键  拍摄     R  返回"
 	if negative:
 		var use := "左键  挂到墙上" if framed else "左键  在空墙展开空间"
 		if negative.depth > 0:
@@ -323,5 +387,5 @@ func hint() -> String:
 				use += "     " + direction
 		return use + "     右键  放弃照片"
 	if is_instance_valid(_focus):
-		return "左键  拍下%s和周围物品     青色取景点可复制" % _focus_name()
-	return "左键  拍风景照     试着瞄准球、木箱、台灯、转椅或木桶"
+		return "左键  拍下%s和周围物品     R  自由取景" % _focus_name()
+	return "左键  拍照     R  自由取景     对准球、木箱等物品可复制"

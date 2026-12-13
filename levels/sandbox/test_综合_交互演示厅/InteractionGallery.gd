@@ -168,6 +168,10 @@ func _update_hud() -> void:
 		copy = Design.BAYS[_station-1][2]
 		if _station == 8:
 			copy += "\n载重 %.1f kg    配重 %.1f kg" % [$PulleyBasket.get_total_mass(), $PulleyBasket.counterweight_mass]
+		elif _station == 11:
+			copy += "\n右键保留手中物，低头长按左键投球打水漂。\n游进回流圈按空格回台，接物盘满时先取走物品。"
+		elif _station == 10:
+			copy += "\n开伞瞬间能把球弹回，撑开后格挡会受损，收伞修补。\n钩索命中自动收绳，再点左键松钩。"
 		elif _station == 2:
 			copy += "\n桌面已放置 %d 件" % _table.get_placed_count()
 	_status_label.text = copy + "\n\nShift + Backspace    重置展厅\n\n跨展位挑战\n把 02 的小箱运到 05 装车，推到 08 再卸货。\n带着 06 的球到 07，抱球荡到高处再跳离。"

@@ -7,6 +7,8 @@ signal jet(point: Vector3, speed: float)
 signal dive_started(point: Vector3)
 signal surfaced(point: Vector3)
 
+const Current := preload("PoolCurrent.gd")
+const Trajectory := preload("ThrowTrajectory.gd")
 const WINDOW := 1.5
 const BANK := 1.9
 const BOTTOM := 1.7
@@ -15,6 +17,7 @@ const BOTTOM := 1.7
 @export_range(10, 35, 0.5, "suffix:m") var apex_m := 24.0
 @export_range(1, 20, 0.5, "suffix:kg") var max_mass := 10.0
 
+var current: Current
 var _age := INF
 var _cargo_id := 0
 var _entry_speed := 0.0
@@ -35,10 +38,16 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position.y = (minimum_drop_m+2.0-BOTTOM)*0.5
 	add_child(shape)
-	body_exited.connect(_depart)
+	body_exited.connect(depart)
 
-func _depart(body: Node3D) -> void:
+func _exit_tree() -> void:
+	if current:
+		current.restore_contacts()
+
+func depart(body: Node3D) -> void:
 	if body == _diver:
+		if current:
+			current.leave(body)
 		if body.water_volume == self:
 			body.water_volume = null
 		_diver = null
@@ -63,6 +72,9 @@ func ready_to_release(player: CharacterBody3D) -> bool:
 func floating_with_cargo(player: CharacterBody3D) -> bool:
 	return _immersed and _diver == player and eligible(player.held_two_handed)
 
+func swimming(player: CharacterBody3D) -> bool:
+	return player == _diver and _immersed and player.global_position.y < global_position.y - 0.32 and player.velocity.y < 3.4
+
 func can_jump(player: CharacterBody3D) -> bool:
 	return player == _diver and _immersed and player.global_position.y < global_position.y - 0.26 and absf(player.velocity.y) < 2.0
 
@@ -85,6 +97,8 @@ func takeoff(player: CharacterBody3D, wish: Vector3) -> void:
 	cancel()
 	_dive_time = INF
 	if _immersed:
+		if current and current.ride(player):
+			return
 		player.velocity.y = maxf(player.jump_velocity, 6.6)
 	elif margin(player.global_position) < 0 and (_on_platform(player) or eligible(player.held_two_handed)):
 		# A deliberate jump toward water works with or without cargo. Jumping
@@ -108,6 +122,8 @@ func takeoff(player: CharacterBody3D, wish: Vector3) -> void:
 			player.velocity.z = hop.normalized().z * speed
 
 func _physics_process(dt: float) -> void:
+	if current:
+		current.tick(dt)
 	if _age <= WINDOW + 0.000001 and is_instance_valid(_diver) and not _diver._has_active_modal():
 		_age += dt
 	_elapsed += dt
@@ -123,6 +139,8 @@ func _physics_process(dt: float) -> void:
 
 func after_motion(player: CharacterBody3D, wish: Vector3, dt: float) -> void:
 	_dive_time += dt
+	if current:
+		current.move_player(player, wish, dt)
 	if diving(player) and (player.is_on_floor() or player.is_mounted_on_prop() or player.is_riding_ball()):
 		_dive_time = INF
 	var edge := margin(player.global_position)
@@ -145,6 +163,8 @@ func after_motion(player: CharacterBody3D, wish: Vector3, dt: float) -> void:
 		var strength := smoothstep(2.0, 11.0, _entry_speed)
 		splash.emit(player.global_position, lerpf(0.16, 1.0, strength))
 		if strength > 0.1:
+			if current:
+				current.pulse(player.global_position, strength)
 			player.kick_fov(-6.0 * strength)
 			player.add_camera_trauma(0.24 * strength)
 		# Feet at takeoff, never the jump apex. Allow for the capsule's contact margin.
@@ -181,29 +201,23 @@ func _float_prop(prop: RigidBody3D, dt: float) -> void:
 	var immersion := global_position.y + half*0.32 - center.y
 	if immersion < -half*0.68 or prop.linear_velocity.y > 4.0:
 		return
-	if prop.linear_velocity.y < -2.2:
-		splash.emit(center, 0.45)
 	if prop.has_method("finish_throw_on_surface"):
 		prop.finish_throw_on_surface(self)
+	if current and ball and prop.mass <= max_mass and current.skim_ball(prop, center):
+		return
+	if prop.linear_velocity.y < -2.2:
+		splash.emit(center, 0.45)
 	var v := prop.linear_velocity
 	var g := float(ProjectSettings.get_setting("physics/3d/default_gravity")) * prop.gravity_scale
 	v.y = lerpf(maxf(v.y, -2.0), clampf(immersion*9.0, -1.8, 2.0), 1.0-exp(-16.0*dt)) + g*dt
-	v.x *= exp(-4.0*dt)
-	v.z *= exp(-4.0*dt)
-	prop.linear_velocity = v
+	var drag := exp((-1.78 if current else -4.0)*dt)
+	v.x *= drag
+	v.z *= drag
+	prop.linear_velocity = current.advect(prop, center, v, dt) if current else v
 	prop.angular_velocity *= exp(-5.0*dt)
 
-# Fixed-step integration uses the same per-tick linear drag as the rigid bodies.
-# Solve the vertical speed for the requested apex, not for a random impulse.
 static func path_at(plan: Dictionary, ticks: int) -> Vector3:
-	var t: float = plan.dt
-	var q: float = plan.drag
-	var fall: Vector3 = Vector3.DOWN * plan.gravity * t
-	if q >= 0.999999:
-		return plan.origin + (plan.velocity*ticks + fall*(ticks*(ticks+1)*0.5))*t
-	var terminal := fall/(1.0-q)
-	var series := q*(1.0-pow(q,ticks))/(1.0-q)
-	return plan.origin + ((plan.velocity-terminal)*series + terminal*ticks)*t
+	return Trajectory.path_at(plan, ticks)
 
 func plan_release(player: CharacterBody3D) -> Dictionary:
 	if not ready_to_release(player):
@@ -216,15 +230,13 @@ func plan_release(player: CharacterBody3D) -> Dictionary:
 	p.x = clampf(p.x, -bounds.x, bounds.x)
 	p.z = clampf(p.z, -bounds.y, bounds.y)
 	p.y = maxf(half+0.06, player.global_position.y-global_position.y+1.04)
-	var dt := 1.0 / Engine.physics_ticks_per_second
-	var damping := prop.linear_damp
-	if prop.linear_damp_mode == RigidBody3D.DAMP_MODE_COMBINE:
-		damping += player._phys_default_linear_damp
-	var g: float = player._phys_default_gravity * prop.gravity_scale
-	var q := clampf(1.0-damping*dt, 0.001, 1.0)
 	var height := apex_m * clampf(sqrt(4.0/prop.mass), 0.65, 1.08) * clampf(_entry_speed/4.4, 0.9, 1.25)
-	var plan := {"origin":to_global(p), "dt":dt, "gravity":g, "drag":q, "half_size":half,
+	var plan := {"origin":to_global(p), "half_size":half,
 		"angular_velocity":Vector3.ZERO, "charge_ratio":1.0, "water":self, "height":height}
+	Trajectory.configure(plan, prop, player._phys_default_gravity, player._phys_default_linear_damp)
+	var dt: float = plan.dt
+	var q: float = plan.drag
+	var g: float = plan.gravity
 	var low := 0.0
 	var high := 80.0
 	for i in 16:
@@ -253,6 +265,10 @@ func guide(player: CharacterBody3D) -> String:
 		return "入水后按 Q 或松开左键弹射" if eligible(player.held_two_handed) else "WASD  调整方向"
 	if ready_to_release(player):
 		return "Q / 左键  水柱弹射     抬头直上，低头前送     右键  保留"
+	if current:
+		var play_hint := current.guide(player)
+		if not play_hint.is_empty() and not (_elapsed < 5.0 and is_instance_valid(_flight) and not _flight.freeze and _flight.global_position.y > global_position.y+1):
+			return play_hint
 	if floating_with_cargo(player):
 		return "沿岸上楼  回到跳台     Q / 左键  放到水面"
 	if player.is_on_floor() and _on_platform(player):

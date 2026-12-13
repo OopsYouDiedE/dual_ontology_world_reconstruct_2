@@ -4,4 +4,4 @@
 
 [node name="WaterSeesaw" type="Node3D"]
 script = ExtResource("prop")
-title_key = "抱球跳水"
+title_key = "跳水与回流"

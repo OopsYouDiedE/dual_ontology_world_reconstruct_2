@@ -101,10 +101,15 @@ func _orientation() -> Basis:
 
 
 func is_gliding() -> bool:
-	return opened and held and model.visible and not actor.is_on_floor()
+	return opened and held and model.visible and not actor.is_on_floor() and not _in_water()
+
+
+func _in_water() -> bool:
+	return is_instance_valid(actor.water_volume) and actor.water_volume.swimming(actor)
 
 
 func assist_motion(wish: Vector3, dt: float) -> void:
+	var swimming := _in_water()
 	var grounded := actor.is_on_floor()
 	_brace = move_toward(_brace, float(grounded), dt * 6.0)
 	_spread = move_toward(_spread, float(opened), dt / (OPEN_TIME if opened else CLOSE_TIME))
@@ -121,7 +126,7 @@ func assist_motion(wish: Vector3, dt: float) -> void:
 			condition += 1
 			_stitch = 0.0
 			_sound.play(Cues.Cue.TICK, hand_target(), 1.25)
-	if grounded:
+	if grounded or swimming:
 		_lift_available = true
 		return
 	if not opened:

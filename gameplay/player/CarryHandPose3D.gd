@@ -31,6 +31,10 @@ var auto_sleep_when_idle := false
 var push_cart: Node3D
 var tool: Node3D
 var gliding := false
+var swimming := false
+var _stroke := 0.0
+var _swim_weight := 0.0
+var _swim_effort := 0.0
 var _suspension := 0.0
 var _legs: Array[PackedInt32Array] = []
 var _two_hand_prop: Node3D = null
@@ -161,6 +165,17 @@ static func _find(skel: Skeleton3D, mixamo: String, mpfb: String) -> int:
 static func _palm_frame(fingers: Vector3, inward: Vector3) -> Basis:
 	return Basis(fingers.cross(inward).normalized(), fingers, inward)
 
+func swim(in_water: bool, speed: float, dt: float) -> void:
+	swimming = in_water
+	if not in_water and _swim_weight <= 0:
+		return
+	if in_water:
+		active = true
+	_swim_effort = move_toward(_swim_effort, clampf(speed/3.75,0,1), dt*5.5)
+	_swim_weight = move_toward(_swim_weight, float(in_water), dt*6.8)
+	_stroke = fposmod(_stroke + dt * (3.05 + _swim_effort*5.25), TAU)
+
+
 func _has_active_single_hand_grip() -> bool:
 	for g in _grips:
 		if is_instance_valid(g.prop) and g.prop.get_parent() == g.socket:
@@ -213,7 +228,7 @@ func _process_modification_with_delta(delta: float) -> void:
 	if not _last_two_hand_local_pos.is_finite():
 		_last_two_hand_local_pos = Vector3(0.0, 1.02, -0.52)
 	var two_eff := maxf(_two_hand_progress, _throw_follow_through * 0.75)
-	max_progress = maxf(max_progress, two_eff)
+	max_progress = maxf(maxf(max_progress, two_eff), _swim_weight)
 
 	if max_progress <= 0.0:
 		influence = 0.0
@@ -227,6 +242,8 @@ func _process_modification_with_delta(delta: float) -> void:
 	# the primary blend instead of double-lerping per bone.
 	influence = smoothstep(0.0, 1.0, max_progress)
 	var inv_env := 1.0 / maxf(max_progress, 0.001)
+	if _swim_weight > 0 and is_instance_valid(_facing):
+		_swim_pose(skel, _swim_weight * inv_env, using_tool, two_eff)
 	if two_eff > 0.0 and _grips.size() >= 2 and is_instance_valid(_facing):
 		var two_w := clampf(two_eff * inv_env, 0.0, 1.0)
 		if safe_dt > 0.0:
@@ -394,6 +411,31 @@ func _pose_arm(skel: Skeleton3D, g: Grip, left: bool, weight: float) -> void:
 	base.basis = target_wrist.scaled_local(base.basis.get_scale())
 	skel.set_bone_global_pose(g.wrist, base)
 
+func _swim_pose(skel: Skeleton3D, weight: float, using_tool: bool, two: float) -> void:
+	var frame := (skel.global_basis.inverse() * _facing.global_basis).orthonormalized()
+	var reach := cos(_stroke)
+	var sweep := sin(_stroke)
+	for i in 2:
+		var side := -1.0 if i == 0 else 1.0
+		var leg := _legs[i]
+		if not leg.has(-1):
+			var kick := side * sin(2.0*_stroke)
+			var trail := 0.19 + 0.57*_swim_effort
+			_suspend_segment(skel, leg[0], leg[1], frame * Vector3(side*0.16,-1,trail+kick*0.47), weight)
+			_suspend_segment(skel, leg[1], leg[2], frame * Vector3(-side*0.09,-0.86,trail+0.73-kick*0.32), weight)
+		var arm := _grips[i]
+		if (i == 0 and using_tool) or two > 0.0 or arm.progress > 0.0 or mini(arm.upper,mini(arm.fore,arm.wrist)) < 0:
+			continue
+		# Tread with the hands just under the surface, then reach, sweep and
+		# recover in a breaststroke. Leave occupied hands to their grip solver.
+		var extension := 0.26 + _swim_effort*0.74
+		var outward := 0.91 + sweep*0.58*extension
+		var upper := Vector3(side*outward,-0.79+reach*0.35*extension,-0.16-reach*0.90*extension)
+		var fore := Vector3(side*(-0.16+sweep*0.70),-0.58-sweep*0.46,-0.59-reach*0.45)
+		_suspend_segment(skel, arm.upper, arm.fore, frame * upper, weight)
+		_suspend_segment(skel, arm.fore, arm.wrist, frame * fore, weight)
+
+
 # Aim in body space so bone roll and the direction of travel cannot swing the knees.
 func _hang_under_canopy(skel: Skeleton3D, weight: float) -> void:
 	var frame := (skel.global_basis.inverse() * _facing.global_basis).orthonormalized()
@@ -404,10 +446,10 @@ func _hang_under_canopy(skel: Skeleton3D, weight: float) -> void:
 		var side := -1.0 if i == 0 else 1.0
 		_suspend_segment(skel, leg[0], leg[1], frame * Vector3(side*0.09, -1, -0.18 + side*0.12), weight)
 		_suspend_segment(skel, leg[1], leg[2], frame * Vector3(-side*0.04, -1, 0.49 + side*0.13), weight)
-	var arm := _grips[0]
+	var arm := _grips[1]
 	if arm.progress == 0.0 and mini(arm.upper, mini(arm.fore, arm.wrist)) >= 0:
-		_suspend_segment(skel, arm.upper, arm.fore, frame * Vector3(-0.85, -1, 0.32), weight)
-		_suspend_segment(skel, arm.fore, arm.wrist, frame * Vector3(-0.66, -1, -0.26), weight)
+		_suspend_segment(skel, arm.upper, arm.fore, frame * Vector3(0.85, -1, 0.32), weight)
+		_suspend_segment(skel, arm.fore, arm.wrist, frame * Vector3(0.66, -1, -0.26), weight)
 
 static func _suspend_segment(skel: Skeleton3D, bone: int, tip: int, target: Vector3, weight: float) -> void:
 	var axis := skel.get_bone_global_pose(tip).origin - skel.get_bone_global_pose(bone).origin

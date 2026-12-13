@@ -4,7 +4,7 @@ const HINTS := {
 	"spring_mattress": ["连跳床垫", "跳上床垫连续弹高     WASD  选落点     Ctrl  停弹"],
 	"umbrella": ["左腕伞", "E  佩戴     左键  开合     圈内回球 · 空中滑翔 · 收伞修补"],
 	"seesaw": ["跷跷板", "跳上空端弹飞球     E  搬箱     长按左键  抛箱压板"],
-	"water_seesaw": ["抱球跳水", "E  抱球     空格  从 3 米台跳水     入水后 1.5 秒内按 Q 松手"],
+	"water_seesaw": ["跳水与回流", "空格  跳水     Q  入水弹射     Shift  冲游     圈内空格  回跳台"],
 	"grapple_rope": ["左腕钩索", "E  佩戴     左键  抛钩 / 收回     瞄准墙面、管道或箱球"],
 	"passage_camera": ["空间相机", "E  拿相机     左键  拍照 / 贴墙     R  自由取景     右键  取消"],
 	"chess_knight": ["黑马棋子", "E  拾取     Q  放下"],

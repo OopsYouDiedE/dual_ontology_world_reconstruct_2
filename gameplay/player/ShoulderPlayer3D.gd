@@ -306,6 +306,7 @@ const THROW_MIN_CHARGE_SPEED := 6.0
 const THROW_MAX_CHARGE_SPEED := 12.2
 const THROW_UP_BIAS := 0.24
 const THROW_RELEASE_DIST := 0.68
+const Trajectory := preload("res://framework/interaction/ThrowTrajectory.gd")
 const THROW_ARC_STEPS := 28
 const THROW_ARC_DT := 0.055
 const THROW_RING_SEGMENTS := 20
@@ -313,6 +314,7 @@ const THROW_RING_RADIUS := 0.16
 const THROW_AIM_FOV_DELTA := -2.5
 var _two_hand_tween: Tween = null
 var _throw_lmb_held := false
+var _surface_throw := false
 var _throw_charge_time := 0.0
 var _throw_cancelled := false
 var _throw_aim_fov_t := 0.0
@@ -645,7 +647,7 @@ func fast_travel_to(feet: Vector3, look_yaw: float, look_pitch: float) -> void:
 	_mount_prop_cooldown = 0.0
 	_dismount_jump_lock_timer = 0.0
 	if is_instance_valid(water_volume):
-		water_volume.cancel()
+		water_volume.depart(self)
 		water_volume = null
 	if is_instance_valid(field_tool):
 		field_tool.on_fast_travel()
@@ -685,7 +687,7 @@ func _cancel_gesture() -> void:
 func teleport_by(xf: Transform3D) -> void:
 	jumped_with = 0
 	if is_instance_valid(water_volume):
-		water_volume.cancel()
+		water_volume.depart(self)
 		water_volume = null
 	var turn := xf.basis.get_euler().y
 	global_position = xf * global_position
@@ -960,6 +962,7 @@ func _is_prop_throwable(prop: Node3D) -> bool:
 
 
 func _cancel_throw_charge() -> void:
+	_surface_throw = false
 	_throw_lmb_held = false
 	_throw_charge_time = 0.0
 	_throw_cancelled = false
@@ -986,6 +989,10 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 		# Smooth ease-out curve: responsive early control, decisive full-charge power feel.
 		charge_ratio = 1.0 - pow(1.0 - raw_charge, 2.2)
 		throw_speed = lerpf(min_spd, max_spd, charge_ratio)
+	var across_water : bool = _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)
+	if across_water and prop.has_method("get_radius") and pitch < -0.07:
+		# Skim the surface from a low arm slot instead of throwing through it.
+		aim_dir = (cam_fwd.slide(Vector3.UP).normalized() + Vector3.DOWN*0.12).normalized()
 	var impulse_vel := aim_dir * throw_speed + Vector3(velocity.x, 0.0, velocity.z) * 0.25
 	var right_axis := aim_dir.cross(Vector3.UP)
 	if right_axis.length_squared() < 0.0001:
@@ -997,6 +1004,8 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 
 	# Chest-to-release raycast clip + tight-wall/ceiling normal pushback so props never embed in walls or player capsule.
 	var chest_origin := global_position + Vector3.UP * (1.12 - 0.35 * _crouch_t)
+	if across_water:
+		chest_origin.y = maxf(chest_origin.y, water_volume.global_position.y + half_size + 0.34)
 	var desired_dist := THROW_RELEASE_DIST + half_size * 0.5
 	var release_pos := chest_origin + aim_dir * desired_dist
 	if is_inside_tree() and get_world_3d() != null and get_world_3d().direct_space_state != null:
@@ -1029,6 +1038,7 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	_throw_sol["angular_velocity"] = ang_vel
 	_throw_sol["charge_ratio"] = charge_ratio
 	_throw_sol["half_size"] = half_size
+	Trajectory.configure(_throw_sol, prop, _phys_default_gravity, _phys_default_linear_damp)
 	return _throw_sol
 
 
@@ -1159,7 +1169,7 @@ func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, colo
 
 func _update_throw_arc_visual() -> void:
 	var jet_preview := water_release_ready() and not _has_active_modal()
-	if not jet_preview and ((is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_lmb_held or _throw_charge_time < THROW_QUICK_THRESHOLD or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
+	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_lmb_held or _throw_charge_time < THROW_QUICK_THRESHOLD or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1171,15 +1181,7 @@ func _update_throw_arc_visual() -> void:
 	var prop := held_two_handed
 	var sol: Dictionary = water_volume.plan_release(self) if jet_preview else _compute_throw_solution(prop, _throw_charge_time)
 	var p: Vector3 = sol["origin"]
-	var v: Vector3 = sol["velocity"]
 	var charge_ratio: float = float(sol["charge_ratio"])
-	var phys_g: float = _phys_default_gravity
-	var eff_damp := 0.0
-	if prop is RigidBody3D:
-		var rb := prop as RigidBody3D
-		phys_g *= rb.gravity_scale
-		eff_damp = maxf(rb.linear_damp if rb.linear_damp_mode == RigidBody3D.DAMP_MODE_REPLACE else (_phys_default_linear_damp + rb.linear_damp), 0.0)
-	var g_vec := Vector3(0.0, -phys_g, 0.0)
 	var space := get_world_3d().direct_space_state
 	_throw_ray_exclude.clear()
 	_throw_ray_exclude.append(get_rid())
@@ -1193,17 +1195,16 @@ func _update_throw_arc_visual() -> void:
 	var hit_pos := Vector3.ZERO
 	var hit_normal := Vector3.UP
 	var prev := p
-	var sim_v := v
-	var damp_factor := exp(-eff_damp * THROW_ARC_DT) if eff_damp > 0.0001 else 1.0
+
 	_throw_shape.radius = sol.half_size
 	_throw_sweep.shape = _throw_shape
 	_throw_sweep.collision_mask = collision_mask
 	_throw_sweep.exclude = _throw_ray_exclude
 	var steps := 76 if jet_preview else THROW_ARC_STEPS
-	var stride := maxi(1, roundi(Engine.physics_ticks_per_second * 0.1))
+	var interval := 0.1 if jet_preview else THROW_ARC_DT
 	for i in steps:
-		sim_v = (sim_v + g_vec * THROW_ARC_DT) * damp_factor
-		var next: Vector3 = water_volume.path_at(sol, (i+1)*stride) if jet_preview else prev + sim_v * THROW_ARC_DT
+		var ticks := maxi(i+1, roundi((i+1)*interval*Engine.physics_ticks_per_second))
+		var next := Trajectory.path_at(sol, ticks)
 		_throw_sweep.transform = Transform3D(Basis.IDENTITY, prev)
 		_throw_sweep.motion = next - prev
 		var sweep := space.cast_motion(_throw_sweep)
@@ -1216,7 +1217,7 @@ func _update_throw_arc_visual() -> void:
 			hit_normal = rest.get("normal", Vector3.UP)
 			hit_pos = rest.get("point", seg_end - hit_normal * _throw_shape.radius)
 			hit_found = true
-		if jet_preview and not hit_found and next.y <= water_volume.global_position.y + sol.half_size and water_volume.margin(next)>0:
+		if is_instance_valid(water_volume) and not hit_found and next.y < prev.y and next.y <= water_volume.global_position.y + sol.half_size and water_volume.margin(next)>0:
 			hit_found = true
 			hit_pos = Vector3(next.x, water_volume.global_position.y, next.z)
 		var fade := clampf(float(i + 1) / 3.0, 0.25, 1.0) * (1.0 - 0.45 * float(i) / float(steps))
@@ -1441,6 +1442,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 		if state == EXPLORE and _action_state == &"" and not is_mounted_on_prop() and not is_riding_ball() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
 			if mb.button_index == MOUSE_BUTTON_LEFT and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 				_throw_lmb_held = true
+				_surface_throw = is_instance_valid(water_volume) and water_volume.floating_with_cargo(self) and not water_release_ready()
 				_throw_charge_time = 0.0
 				_throw_cancelled = false
 				get_viewport().set_input_as_handled()
@@ -1465,7 +1467,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 				if release_on_jet():
 					get_viewport().set_input_as_handled()
 					return
-				if held_dur >= THROW_QUICK_THRESHOLD and not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)):
+				if held_dur >= THROW_QUICK_THRESHOLD and (_surface_throw or not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self))):
 					_execute_two_handed_throw(held_dur)
 				else:
 					placement_requested.emit()
@@ -2052,10 +2054,14 @@ func _physics_process(delta: float) -> void:
 
 	var gliding: bool = (not grounded_now and not swimming and state == EXPLORE and _action_state == &""
 		and is_instance_valid(field_tool) and field_tool.has_method("is_gliding") and field_tool.is_gliding())
+	var immersed: bool = is_instance_valid(water_volume) and water_volume.swimming(self)
 	if _carry_hands != null:
 		_carry_hands.gliding = gliding
+		_carry_hands.swim(immersed, _real_planar_speed, delta)
+	if immersed and not is_instance_valid(field_tool) and not is_carrying_two_handed():
+		facing.rotation.x = -smoothstep(0.0, 3.8, _real_planar_speed) * 0.32
 	if _char_anim != null:
-		var anim_speed := 0.0 if gliding or is_mounted_on_prop() else _real_planar_speed
+		var anim_speed := 0.0 if gliding or immersed or is_mounted_on_prop() else _real_planar_speed
 		if _action_state == &"riding_ball" and is_instance_valid(riding_ball):
 			var ride_prof := _get_ball_ride_profile(riding_ball)
 			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), SPRINT_SPEED * 1.15)

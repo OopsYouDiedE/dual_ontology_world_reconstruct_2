@@ -237,10 +237,6 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		if key == KEY_R and (pos.distance_to(ladder.global_position) < 2.5 or (ladder.is_passable_bridge() and pos.distance_to(ladder.get_bridge_endpoints().end) < 1.2)):
 			_fold(ladder)
 			return true
-	if key == KEY_R and _lantern_slot == HAND:
-		_lantern.toggle()
-		_player.lantern_lit = _lantern.is_on
-		return true
 	if key == KEY_F:
 		var mirror := $Mirror1 if pos.distance_to($Mirror1.global_position) < pos.distance_to($Mirror2.global_position) else $Mirror2
 		if pos.distance_to(mirror.global_position) < 2.6:
@@ -391,12 +387,7 @@ func _sync_lantern() -> void:
 	_lantern.get_interactable().enabled = false
 	_lantern.set_world_collision_enabled(false)
 	_lantern.set_carrier_exclude_rid(_player.get_rid())
-	if slot == &"left_hand":
-		_player.hold_lantern(_lantern)
-	else:
-		_player.held_lantern = _lantern
-		_lantern.reparent(_player.right_hand, false)
-		_lantern.transform = ShoulderPlayer3D.LANTERN_RING_GRIP.affine_inverse()
+	_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, slot == HAND)
 	_player.lantern_lit = _lantern.is_on
 
 func _drop_exhibit(items: Array[Dictionary]) -> void:
@@ -452,6 +443,9 @@ func _fold(ladder: Ladder) -> void:
 	_lift(ladder)
 
 func _deploy(ladder: Ladder) -> void:
+	if _player.is_hand_item_locked():
+		runtime.toast("梯子已锁定，在背包中指向梯子按 L 解锁")
+		return
 	var exclude: Array[RID] = [_player.get_rid()]
 	var plan := ladder.plan_deployment(_player.global_position, _forward(), exclude, true, true)
 	if not plan.ok:

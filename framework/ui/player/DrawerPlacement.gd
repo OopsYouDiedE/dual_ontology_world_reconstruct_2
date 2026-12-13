@@ -227,6 +227,11 @@ func _on_inventory_menu_toggled(is_open: bool) -> void:
 
 
 func _on_inventory_changed() -> void:
+	# Shortcuts can move or lock the source while the pointer is still down.
+	if _press_active and _press_origin == "inventory" and (
+			_press_source_container.get_placement(_press_source_uid).is_empty()
+			or _press_source_container.is_locked(_press_source_uid)):
+		_cancel_press_and_drag()
 	_update_hud()
 
 
@@ -388,6 +393,8 @@ func _finish_press_release(screen_pos: Vector2) -> void:
 	_cancel_press_and_drag()
 
 	if origin == "inventory":
+		if src_c.is_locked(src_uid):
+			return
 		if not over_inv and target_cell.x >= 0 and target_valid:
 			var removed: Dictionary = _inventory.call("remove_item_by_uid", src_c.container_id, src_uid)
 			if not removed.is_empty():
@@ -507,6 +514,10 @@ func _input(event: InputEvent) -> void:
 			if bool(inv_hit.get("hit", false)):
 				var p: Dictionary = inv_hit["placement"]
 				if not p.is_empty():
+					if p.get("locked", false):
+						_host.runtime.toast("物品已锁定，指向物品按 L 解锁")
+						get_viewport().set_input_as_handled()
+						return
 					_press_active = true
 					_press_origin = "inventory"
 					_press_dragging = false

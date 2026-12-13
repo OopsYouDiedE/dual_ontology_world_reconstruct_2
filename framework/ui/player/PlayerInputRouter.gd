@@ -17,6 +17,10 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 				guard.set_mouse_look(true)
 				player.get_viewport().set_input_as_handled()
 				return
+	if exploring and is_instance_valid(player.field_tool) and player.field_tool.handle_event(event):
+		player.get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
 		player.handle_pointer_action(event)
 		return
 	if exploring and event.is_action_pressed("jump"):

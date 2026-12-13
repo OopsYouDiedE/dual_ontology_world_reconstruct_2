@@ -172,7 +172,7 @@ func _deploy_carried_ladder_smart() -> void:
 		return
 	var hand := SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND
 	var record: Dictionary = _inventory.get_storage_container(hand).get_placement_in_slot(0)
-	if record.is_empty() or _player.held_two_handed != ladder:
+	if record.is_empty() or record.get("locked", false) or _player.held_two_handed != ladder:
 		return
 	# Reparent first. Removing the node during its unfold tween cancels the hinge animation.
 	_player.release_two_handed()

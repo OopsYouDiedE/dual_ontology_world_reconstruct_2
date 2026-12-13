@@ -342,25 +342,11 @@ func _sync_carried_lantern_from_inventory() -> void:
 	_lantern_state = target_state
 
 	match target_state:
-		"left_hand":
+		"left_hand", "right_hand":
 			_lantern.visible = true
 			_lantern.set_world_collision_enabled(false)
 			_lantern.configure_interactable("pickup_lantern", _lantern.title_key, _lantern.verb_key, "brass_lantern", false, Vector3(0.0, 0.24, 0.0))
-			_player.hold_lantern(_lantern)
-			_lantern.set_carrier_exclude_rid(_player.get_rid())
-			if prev_state == "stowed":
-				_lantern.set_lamp_on(_stowed_lit_state)
-			_player.lantern_lit = _lantern.is_on
-			_lantern.force_rescan()
-			_lantern.request_rescan()
-		"right_hand":
-			_lantern.visible = true
-			_lantern.set_world_collision_enabled(false)
-			_lantern.configure_interactable("pickup_lantern", _lantern.title_key, _lantern.verb_key, "brass_lantern", false, Vector3(0.0, 0.24, 0.0))
-			_player.held_lantern = _lantern
-			if _lantern.get_parent() != _player.right_hand:
-				_lantern.reparent(_player.right_hand, false)
-			_lantern.transform = ShoulderPlayer3D.LANTERN_RING_GRIP.affine_inverse()
+			_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, target_state == "right_hand")
 			_lantern.set_carrier_exclude_rid(_player.get_rid())
 			if prev_state == "stowed":
 				_lantern.set_lamp_on(_stowed_lit_state)
@@ -433,28 +419,6 @@ func _on_player_lantern_toggled(_lit: bool) -> void:
 
 func _on_lit_targets_changed(_lit_nodes: Array) -> void:
 	_update_hud()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _has_active_modal():
-		return
-	if not (event is InputEventKey):
-		return
-	var ke := event as InputEventKey
-	if not ke.pressed or ke.echo:
-		return
-	match ke.physical_keycode:
-		KEY_R:
-			# Fallback when lantern is in right hand (ShoulderPlayer3D handles left hand natively)
-			if _lantern_state == "right_hand" and is_instance_valid(_lantern):
-				_lantern.toggle()
-				get_viewport().set_input_as_handled()
-		KEY_H:
-			# Fallback when lantern is in left hand (InventoryHud handles right hand natively)
-			if _lantern_state == "left_hand" and _inventory != null:
-				var stowed_uid: String = _inventory.stow_hand_item(SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND)
-				if not stowed_uid.is_empty():
-					get_viewport().set_input_as_handled()
 
 
 func _update_hud() -> void:

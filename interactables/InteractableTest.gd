@@ -83,10 +83,6 @@ func _input(event: InputEvent) -> void:
 		_player.dismount_interactive_prop()
 		get_viewport().set_input_as_handled()
 		return
-	if not _has_active_modal() and _player.state == ShoulderPlayer3D.EXPLORE and is_instance_valid(_player.field_tool):
-		if _player.field_tool.handle_event(event):
-			get_viewport().set_input_as_handled()
-			return
 	super._input(event)
 
 func _route_level_action(action_id: String, ctx: Dictionary) -> void:

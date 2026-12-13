@@ -1,70 +1,4 @@
-extends SceneTree
-## Run headless, or add -- --capture --no-rule-save --no-mouse-capture on Forward+.
-const SCENE := "res://levels/sandbox/test_综合_交互演示厅/test_综合_交互演示厅.tscn"
-const OUT := "res://.runtime/interactable_review"
-var failures := 0
-var finished := false
-var hall: Node
-var player: ShoulderPlayer3D
-var guard: Node
-
-class TestPlayer extends ShoulderPlayer3D:
-	func _is_window_focused() -> bool:
-		return true
-
-func _initialize() -> void:
-	_run.call_deferred()
-
-func check(ok: bool, message: String) -> void:
-	if not ok:
-		failures += 1
-		push_error(message)
-
-func wait_frames(count: int) -> void:
-	for i in count:
-		await physics_frame
-
-func capture(id: String) -> void:
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(OUT + "/gallery" + id + ".png")
-
-func _run() -> void:
-	guard = root.get_node("WindowFocusMouseGuard")
-	guard.disable_mouse_capture()
-	hall = load(SCENE).instantiate()
-	hall.get_node("Player").set_script(TestPlayer)
-	root.add_child(hall)
-	current_scene = hall
-	player = hall.get_node("Player")
-	await wait_frames(25)
-	var paths := {}
-	for node in hall.get_children():
-		if node.scene_file_path.begins_with("res://interactables/"):
-			paths[node.scene_file_path] = true
-	var assets: Array = preload("res://addons/archbuilder/prefab_browser/asset_registry.gd").build_index()
-	for asset in assets:
-		if asset.path.begins_with("res://interactables/"):
-			check(paths.has(asset.path), "Missing " + asset.path)
-	check(paths.size() >= 22, "all exhibits")
-	check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "cursor")
-	if "--capture" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-		await capture("")
-		hall._directory.open(0)
-		await capture("_menu")
-		hall._directory.close()
-		for station in range(1, 13):
-			hall._travel(station)
-			await wait_frames(10)
-			await capture(str(station))
-		hall._travel(0)
-	await _exercise()
-	check(finished, "tour interrupted")
-	print("Interaction gallery: %d prefabs, %d failures" % [paths.size(), failures])
-	hall.queue_free()
-	await process_frame
-	await process_frame
-	quit(1 if failures else 0)
+extends "res://tests/gameplay/gallery_fixture.gd"
 
 func _exercise() -> void:
 	hall._travel(10)
@@ -393,12 +327,6 @@ func _exercise() -> void:
 	await wait_frames(20)
 	finished = true
 
-func _left(pressed: bool) -> void:
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = pressed
-	root.push_input(click, true)
-
 func _check_stack() -> void:
 	hall._travel(5)
 	var cart: RigidBody3D = hall.get_node("StackCart")
@@ -473,28 +401,3 @@ func _check_steps() -> void:
 	await wait_frames(10)
 	check(player.is_on_floor() and player.global_position.y < 0.05, "walk down SmartStair")
 	steps.queue_free()
-
-
-func _act(target: String) -> void:
-	for node in get_nodes_in_group(hall.Interactable.GROUP):
-		if node is AcademyInteractable and node.get_parent().name == target and node.enabled:
-			hall._route_level_action(node.action_id, {})
-			return
-	check(false, "Missing action " + target)
-
-func _key(code: Key) -> void:
-	var key := InputEventKey.new()
-	key.physical_keycode = code
-	key.keycode = code
-	key.pressed = true
-	root.push_input(key, true)
-	key.pressed = false
-	root.push_input(key, true)
-
-func _cancel() -> void:
-	var button := InputEventMouseButton.new()
-	button.button_index = MOUSE_BUTTON_RIGHT
-	button.pressed = true
-	root.push_input(button, true)
-	button.pressed = false
-	root.push_input(button, true)

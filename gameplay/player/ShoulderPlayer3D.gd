@@ -169,6 +169,7 @@ var held_watch: Node3D
 var held_two_handed: Node3D = null
 var _held_prop_id := 0
 var _lantern_belt_mounted := false
+var _lantern_in_right_hand := false
 var _lantern_hand_grip: Transform3D = LANTERN_RING_GRIP
 var controls := true
 var ai_input_active := false
@@ -765,12 +766,17 @@ func eye_transform() -> Transform3D:
 ## Both methods take a live prop and return the existing 0.22 s reparent tween.
 ## `prop_grip` is the contact frame in prop-local space: it will align with the hand socket.
 ## The default matches DeskLantern3D's ring; a revised prop can pass its own grip marker transform.
-func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP) -> Tween:
+func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP, in_right_hand := false) -> Tween:
 	held_lantern = lantern
 	_lantern_hand_grip = prop_grip
+	_lantern_in_right_hand = in_right_hand
 	_lantern_belt_mounted = false
 	if is_instance_valid(lantern) and lantern.has_method("set_belt_mounted"):
 		lantern.call("set_belt_mounted", false)
+	if in_right_hand:
+		if _carry_hands != null:
+			_carry_hands.set_item(1, lantern)
+		return _hand_over(lantern, right_hand, prop_grip.affine_inverse())
 	if _left_hand_attach != null:
 		var grip := Transform3D(Basis.IDENTITY, Vector3(0.0, 0.08, 0.04))
 		return _hand_over(lantern, _left_hand_attach, grip)
@@ -797,7 +803,7 @@ func restore_lantern_from_belt() -> Tween:
 	_lantern_belt_mounted = false
 	if held_lantern.has_method("set_belt_mounted"):
 		held_lantern.call("set_belt_mounted", false)
-	return hold_lantern(held_lantern, _lantern_hand_grip)
+	return hold_lantern(held_lantern, _lantern_hand_grip, _lantern_in_right_hand)
 
 
 func is_lantern_belt_mounted() -> bool:
@@ -891,8 +897,13 @@ func _compute_two_hand_socket_offset(prop: Node3D, half_size: float) -> Vector3:
 	return Vector3(0.0, y_off, z_off)
 
 
+func is_hand_item_locked() -> bool:
+	var inv := _get_valid_inventory()
+	return inv is SlotInventory and inv.is_active_hand_item_locked()
+
+
 func _is_prop_throwable(prop: Node3D) -> bool:
-	if not is_instance_valid(prop):
+	if not is_instance_valid(prop) or (prop == held_two_handed and is_hand_item_locked()):
 		return false
 	if prop.has_method("is_throwable") and bool(prop.call("is_throwable")):
 		return true
@@ -973,7 +984,7 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 
 
 func water_release_ready() -> bool:
-	return is_instance_valid(water_volume) and state == EXPLORE and not is_mounted_on_prop() and not is_riding_ball() and water_volume.ready_to_release(self)
+	return is_instance_valid(water_volume) and state == EXPLORE and not is_mounted_on_prop() and not is_riding_ball() and not is_hand_item_locked() and water_volume.ready_to_release(self)
 
 
 func release_on_jet() -> bool:
@@ -1226,6 +1237,9 @@ func _hand_over(n: Node3D, socket: Node3D, grip: Transform3D) -> Tween:
 	elif n.get_parent() != socket:
 		n.reparent(socket, true)
 	var tw := create_tween().bind_node(n).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	# A drop, swap or table placement can reparent the prop before the grip settles.
+	# The old socket's local coordinates must never be applied to its new parent.
+	n.tree_exiting.connect(tw.kill, CONNECT_ONE_SHOT)
 	tw.tween_property(n, "transform", grip, HAND_OVER)
 	return tw
 
@@ -1234,7 +1248,9 @@ func set_lantern_lit(lit: bool) -> void:
 	if not is_instance_valid(held_lantern):
 		return
 	lantern_lit = lit
-	if "lit" in held_lantern:
+	if held_lantern.has_method("set_lamp_on"):
+		held_lantern.call("set_lamp_on", lit)
+	elif "lit" in held_lantern:
 		held_lantern.lit = lit
 	elif held_lantern.has_method("set_lit"):
 		held_lantern.call("set_lit", lit)
@@ -2855,7 +2871,7 @@ func _lantern_is_carried() -> bool:
 	if not is_instance_valid(held_lantern):
 		return false
 	var p := held_lantern.get_parent()
-	return p == hand or (_left_hand_attach != null and p == _left_hand_attach) or (is_instance_valid(belt_lantern_socket) and p == belt_lantern_socket)
+	return p == hand or p == right_hand or (_left_hand_attach != null and p == _left_hand_attach) or (is_instance_valid(belt_lantern_socket) and p == belt_lantern_socket)
 
 
 ## The lantern hand draws 0.18 m in toward the chest when a wall is within 0.35 m of the hand

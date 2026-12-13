@@ -330,7 +330,7 @@ func hook() -> void:
 	var jump_event := InputEventAction.new()
 	jump_event.action = "jump"
 	jump_event.pressed = true
-	level._input(jump_event)
+	root.push_input(jump_event, true)
 	check(not rope.attached and player.velocity.y>=4.3, "jump away")
 	player.set_ai_input(Vector3.ZERO)
 	player.global_position = Vector3(3, 0.1, 2)

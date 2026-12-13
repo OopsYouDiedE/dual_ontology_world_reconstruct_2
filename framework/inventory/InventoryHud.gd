@@ -211,17 +211,22 @@ func _unhandled_input(event: InputEvent) -> void:
 					_play_ui_sfx(&"snap")
 					get_viewport().set_input_as_handled()
 			KEY_H:
-				var rh := _inventory.get_storage_container(_SlotInventory.SLOT_RIGHT_HAND)
-				var p := rh.get_placement_in_slot(0) if rh != null else {}
+				var hand := _SlotInventory.SLOT_RIGHT_HAND
+				if _inventory.get_storage_container(hand).is_empty():
+					hand = _SlotInventory.SLOT_LEFT_HAND
+				var p := _inventory.get_storage_container(hand).get_placement_in_slot(0)
 				if not p.is_empty():
 					var item: Dictionary = p["item"]
-					if _ItemData.is_two_handed(item):
+					if p.get("locked", false):
+						_play_ui_sfx(&"invalid")
+						_show_notice("物品已锁定，在背包中指向物品按 L 解锁", UiTheme.WARN)
+					elif _ItemData.is_two_handed(item):
 						_play_ui_sfx(&"invalid")
 						_show_notice("双手物品无法收入背包", UiTheme.WARN)
 					else:
-						var stowed_uid := _inventory.stow_hand_item(_SlotInventory.SLOT_RIGHT_HAND)
+						var stowed_uid := _inventory.stow_hand_item(hand, false)
 						if not stowed_uid.is_empty():
-							_flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
+							_flash_slot(hand)
 							_play_ui_sfx(&"snap")
 						else:
 							_play_ui_sfx(&"invalid")

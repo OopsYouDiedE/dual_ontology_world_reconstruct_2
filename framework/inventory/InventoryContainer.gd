@@ -556,6 +556,10 @@ func is_locked(uid: String) -> bool:
 	return _placements.has(uid) and bool(_placements[uid].get("locked", false))
 
 
+func is_slot_locked(index: int) -> bool:
+	return index >= 0 and index < _slot_uids.size() and is_locked(_slot_uids[index])
+
+
 ## Two-stage zero-failure auto-sort:
 ##   Stage 1: MaxRects-BSSF around pinned items (prefers canonical orientation on ties)
 ##   Stage 2: Bounded 64-bit bitmask DFS fallback if greedy heuristic misses a tight fit

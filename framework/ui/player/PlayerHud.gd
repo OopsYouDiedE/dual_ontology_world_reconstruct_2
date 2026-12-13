@@ -211,6 +211,8 @@ func _process(dt: float) -> void:
 		var water_hint: String = _player.water_volume.guide(_player)
 		if not water_hint.is_empty():
 			hint = water_hint
+	if exploring and not _player.is_mounted_on_prop() and not _player.is_riding_ball() and _player.is_hand_item_locked():
+		hint = "手中物品已锁定     Tab  打开背包     L  指向物品解锁"
 	if _title.text != title or _mode.text != mode_text:
 		_title.text = title
 		_mode.text = mode_text

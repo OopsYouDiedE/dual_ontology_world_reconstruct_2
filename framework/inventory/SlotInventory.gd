@@ -599,6 +599,11 @@ func is_hands_locked_for_activity() -> bool:
 	return _two_handed_owner != &"" or _active_hand_activity != &""
 
 
+## Same right-hand-first order as the world placement preview and Q.
+func is_active_hand_item_locked() -> bool:
+	return (_left_hand if _right_hand.is_empty() else _right_hand).is_slot_locked(0)
+
+
 func register_belt_light_source(light_node: Node3D) -> void:
 	if light_node != null and is_instance_valid(light_node) and not light_node.is_queued_for_deletion():
 		_belt_light_node_ref = weakref(light_node)
@@ -930,13 +935,13 @@ func swap_hands() -> bool:
 	var right_p := _right_hand.get_placement_in_slot(0)
 	if left_p.is_empty() and right_p.is_empty():
 		return false
+	if left_p.get("locked", false) or right_p.get("locked", false):
+		return false
 
 	_left_hand.clear()
 	_right_hand.clear()
-	if not right_p.is_empty():
-		_left_hand.place_in_slot(0, right_p["item"] as Dictionary, str(right_p["uid"]))
-	if not left_p.is_empty():
-		_right_hand.place_in_slot(0, left_p["item"] as Dictionary, str(left_p["uid"]))
+	_restore_placement(_left_hand, right_p)
+	_restore_placement(_right_hand, left_p)
 	_refresh_two_handed_state()
 	hands_swapped.emit(_left_hand.get_item_in_slot(0), _right_hand.get_item_in_slot(0))
 	inventory_changed.emit()
@@ -962,6 +967,8 @@ func quick_draw_strap_slot(slot_index: int) -> Dictionary:
 
 	var strap_p := _strap.get_placement_in_slot(slot_index)
 	var hand_p := _right_hand.get_placement_in_slot(0)
+	if strap_p.get("locked", false) or hand_p.get("locked", false):
+		return {"ok": false, "reason": "item_locked"}
 
 	# Case 1: Strap slot is empty, right hand holds a <=1x3 item -> stow back to strap!
 	if strap_p.is_empty():
@@ -1047,7 +1054,7 @@ func quick_transfer(from_container: _Container, uid: String) -> String:
 	var target_order: Array[StringName] = _get_auto_add_order()
 	for cid in target_order:
 		var dst := get_storage_container(cid)
-		if dst == null or dst == from_container:
+		if dst == null or dst == from_container or _is_hand_blocked_by_two_handed(cid):
 			continue
 		var new_uid := transfer_item(from_container, uid, dst)
 		if not new_uid.is_empty():
@@ -2135,6 +2142,8 @@ func _prepare_two_handed_equip(target_hand: StringName) -> bool:
 	var p := other_c.get_placement_in_slot(0)
 	if p.is_empty():
 		return true
+	if p.get("locked", false):
+		return false
 	for dst_id in [SLOT_POCKET, CONTAINER_STRAP, CONTAINER_BAG]:
 		var dst := get_storage_container(dst_id)
 		if dst != null and not transfer_item(other_c, str(p["uid"]), dst).is_empty():

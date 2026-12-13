@@ -73,6 +73,8 @@ func _update_hud() -> void:
 func hint() -> String:
 	if is_inventory_menu_open():
 		return "拖动  摆放     双击  快放     R  旋转     Tab  收起"
+	if _player.is_hand_item_locked():
+		return "手中物品已锁定     Tab  打开背包     L  指向物品解锁     右键 / Esc  返回"
 	if get_active_hand_placement().is_empty():
 		return "左键  拾取     Tab  背包     G  网格     右键 / Esc  返回"
 	var result := "摆放" if not _hover_valid_surface or _hover_can_place else "位置被占用"
@@ -789,7 +791,7 @@ func _update_hover_from_screen(screen_pos: Vector2) -> void:
 	var auto_rotated := false
 	var preview_fp := eff_fp
 	_hover_place_angle_deg = float(_rot_deg)
-	if not bool(item_data.get("allow_table_place", true)):
+	if active.placement.get("locked", false) or not bool(item_data.get("allow_table_place", true)):
 		_hover_cell = desired_cell
 		_hover_can_place = false
 	elif _table.can_place(desired_cell, eff_fp):
@@ -813,6 +815,9 @@ func _update_hover_from_screen(screen_pos: Vector2) -> void:
 
 func _try_place_held() -> void:
 	if not _hover_valid_surface:
+		return
+	if _player.is_hand_item_locked():
+		_notify_failure("物品已锁定")
 		return
 	if not _hover_can_place:
 		_notify_failure("位置被占用或超出桌面边界")

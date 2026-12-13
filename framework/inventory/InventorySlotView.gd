@@ -9,6 +9,7 @@ extends Control
 ##   - Full Godot 4 drag-and-drop (_get_drag_data / _can_drop_data / _drop_data)
 ##   - Hover inspection signal + left-click quick action
 
+const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
 const _Container := preload("res://framework/inventory/InventoryContainer.gd")
@@ -224,55 +225,21 @@ func _draw() -> void:
 	var item: Dictionary = p.get("item", {}) if not p.is_empty() else {}
 	var occupied := not item.is_empty()
 
-	# Recessed dark cell base
-	draw_rect(r, Color(0.065, 0.072, 0.088, 0.92), true)
-	var inner := r.grow(-1.0)
-	var cat_col := _Glyphs.get_category_tint(item) if occupied else UiTheme.ACCENT_SOFT
-	var fill := Color(0.095, 0.105, 0.125, 0.94).lerp(cat_col, 0.18 if occupied else 0.0)
-	if _hovered:
-		fill = fill.lightened(0.08)
-	if _flash_alpha > 0.01:
-		fill = fill.lerp(Color(0.32, 0.24, 0.12, 0.96), _flash_alpha * 0.65)
-	draw_rect(inner, fill, true)
-
-	# Crisp 1px top inner shadow (empty) or top highlight (occupied)
-	if occupied:
-		var hi := cat_col.lightened(0.42)
-		hi.a = 0.50 if _hovered else 0.30
-		draw_rect(Rect2(inner.position.x + 1.0, inner.position.y + 1.0, inner.size.x - 2.0, 1.0), hi, true)
-	else:
-		draw_rect(Rect2(inner.position.x, inner.position.y, inner.size.x, 1.0), Color(0.0, 0.0, 0.0, 0.45), true)
-
-	# Outer border hierarchy: Main Hand (tier 2) > Off Hand (tier 1) > Strap (tier 0)
-	var border_col := Color(UiTheme.TEXT_MUTED, 0.32)
-	var border_w := 1.0
-	if _drag_valid == 1:
-		border_col = Color(0.32, 0.88, 0.54, 0.95)
-		border_w = 2.0
+	var tint := _Glyphs.get_category_tint(item) if occupied else Palette.line
+	var border := Palette.accent if _tier == 2 else Palette.line
+	if _hovered or _drag_valid == 1:
+		border = Palette.mint
 	elif _drag_valid == 2:
-		border_col = Color(0.98, 0.78, 0.30, 0.95)
-		border_w = 2.0
+		border = Palette.accent
 	elif _drag_valid < 0:
-		border_col = Color(0.92, 0.30, 0.32, 0.95)
-		border_w = 2.0
-	elif _tier == 2:
-		border_col = Color(UiTheme.ACCENT, 0.92 if (occupied or _hovered) else 0.62)
-		border_w = 2.0
-	elif _tier == 1:
-		border_col = Color(UiTheme.ACCENT_SOFT, 0.78 if (occupied or _hovered) else 0.46)
-		border_w = 1.5
-	else:
-		border_col = Color(cat_col, 0.62 if (occupied or _hovered) else 0.32)
-		border_w = 1.0
-	draw_rect(r, border_col, false, border_w)
-
-	if _tier == 2:
-		draw_rect(r.grow(-4.0), Color(UiTheme.ACCENT, 0.26 if occupied else 0.14), false, 1.0)
-
+		border = Palette.danger
+	var fill := Palette.raised.lerp(tint, 0.16 if occupied else 0.0)
+	fill = fill.lerp(Palette.accent, _flash_alpha * 0.55)
+	draw_style_box(Palette.box(fill, Vector2.ZERO, 6, border), r)
 	if occupied:
 		_Glyphs.draw_item_glyph(self, r.grow(-6.0), item, _tier, false)
-
-	# Tiny screen-space corner hotkey pip (1/2/3) for strap slots only
+	else:
+		draw_string(_font, Vector2(0, r.size.y / 2.0 + 5), "空", HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 13, Palette.muted)
 	if _hotkey_num > 0 and _font != null:
 		var pip := Rect2(Vector2(3.0, 3.0), Vector2(13.0, 13.0))
 		draw_rect(pip, Color(0.04, 0.05, 0.07, 0.86), true)

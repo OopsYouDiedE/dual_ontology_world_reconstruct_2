@@ -7,6 +7,7 @@ const Components := preload("res://world/building/recipes/Shared/ComponentFactor
 const BAKER_VERSION := "v1"
 
 const SCENE_SOURCES := [
+	{"dir": "res://interactables", "group": "scene", "category": "交互物体", "grid": 0.25, "color": Color("c5a260")},
 ]
 
 const CATEGORY_ZH := {
@@ -19,9 +20,9 @@ const CATEGORY_ZH := {
 static func build_index() -> Array[Dictionary]:
 	var items: Array[Dictionary] = []
 
-	# 1. Room & Structure .tscn prefabs (prioritized at top for level & puzzle assembly)
+	# 1. Placeable scenes. Tests are excluded from the editor palette.
 	for src in SCENE_SOURCES:
-		var found := _scan_tscn_recursive(str(src["dir"]), 3, 60)
+		var found := _scan_tscn_recursive(str(src["dir"]), 3)
 		for path in found:
 			var fname := path.get_file().get_basename()
 			var pretty := fname.replace("_", " ").capitalize()
@@ -76,7 +77,7 @@ static func build_index() -> Array[Dictionary]:
 	return items
 
 
-static func _scan_tscn_recursive(dir_path: String, max_depth: int, limit: int) -> Array[String]:
+static func _scan_tscn_recursive(dir_path: String, max_depth: int) -> Array[String]:
 	var out: Array[String] = []
 	if max_depth < 0 or not DirAccess.dir_exists_absolute(dir_path):
 		return out
@@ -85,15 +86,15 @@ static func _scan_tscn_recursive(dir_path: String, max_depth: int, limit: int) -
 		return out
 	da.list_dir_begin()
 	var name := da.get_next()
-	while name != "" and out.size() < limit:
+	while name != "":
 		if not name.begins_with("."):
 			var full := dir_path.path_join(name)
 			if da.current_is_dir():
 				if name != "test" and name != "tests":
-					var sub := _scan_tscn_recursive(full, max_depth - 1, limit - out.size())
+					var sub := _scan_tscn_recursive(full, max_depth - 1)
 					for s in sub:
 						out.append(s)
-			elif name.ends_with(".tscn"):
+			elif name.ends_with(".tscn") and not name.begins_with("test_"):
 				out.append(full)
 		name = da.get_next()
 	da.list_dir_end()

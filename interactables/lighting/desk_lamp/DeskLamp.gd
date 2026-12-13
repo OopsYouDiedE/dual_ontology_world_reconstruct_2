@@ -86,7 +86,7 @@ const META_SOURCE: StringName = &"lit_source"
 @export_group("Detection")
 @export var target_group: StringName = &"lightable"
 @export var occlusion_mask: int = 1
-@export var scan_interval: float = 0.08
+@export_range(0.016, 0.5, 0.005, "suffix:s") var scan_interval: float = 0.065
 
 var _visual_root: Node3D
 var _head_pivot: Node3D
@@ -124,8 +124,8 @@ func _build_visuals() -> void:
 	_visual_root.name = "VisualRoot"
 	add_child(_visual_root)
 	_own_rids.clear()
-	var brass_dark := _make_mat(Color(0.38, 0.29, 0.14), 0.0, 0.72, 0.34)
-	var brass_bright := _make_mat(Color(0.68, 0.54, 0.26), 0.0, 0.82, 0.24)
+	var brass_dark := Finish.finish(Finish.antique, 0.70, 0.39)
+	var brass_bright := Finish.hardware()
 	_green_glass_mat = _make_mat(Color(0.08, 0.34, 0.19), 0.0, 0.08, 0.20)
 	_shade_inner_mat = _make_mat(Color(0.95, 0.90, 0.74), 0.6, 0.0, 0.35)
 	_bulb_mat = _make_mat(Color(1.0, 0.94, 0.78), 2.4, 0.0, 0.15)

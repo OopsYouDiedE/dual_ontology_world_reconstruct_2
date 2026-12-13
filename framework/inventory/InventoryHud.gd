@@ -1,19 +1,7 @@
 class_name InventoryHud
 extends CanvasLayer
-## Real-game minimalist dual-mode spatial & slot HUD for SlotInventory:
-##   1. Normal gameplay mode (menu_open == false):
-##        Shows ONLY the wordless, 50%-opacity bottom-left InventoryRadialHud
-##        (Right Main Hand 2.0x at -X, Left Off Hand 1.5x at -Y, and 0/1/3/N
-##        1.0x quick-select slots along the back arc of the imaginary ring).
-##   2. Open inventory menu mode (menu_open == true, via I or opening a WorldContainer):
-##        Centered 2-column dark-glass overlay (Left: Player Loadout, Right: World Container)
-##        aligned with Resident Evil 4 / Dredge / Tarkov / Zero Sievert principles:
-##          - Zero redundant capacity/dimension text ("4x4 · 14/16", "≤2x3", "(2x3)" all removed)
-##          - Unified 44px cell scale across Pocket, Backpack, and Crate/Drawer
-##          - Icon-first Hands & Strap slots (InventorySlotView) with full drag-and-drop
-##          - Hover-only item name readout bar (zero permanent shortcut sentence wall)
-##          - Centered clear of bottom-center captions and bottom-right interaction prompts
-
+## Player equipment, world containers and docked surface inventory.
+const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
 const _Container := preload("res://framework/inventory/InventoryContainer.gd")
@@ -33,13 +21,16 @@ const FULL_NOTICE_DURATION := 1.45
 const UNIFIED_CELL_PX := 44.0
 const CELL_GAP_PX := 2.0
 const MAIN_HAND_PX := 66.0
-const OFF_HAND_PX := 54.0
+const OFF_HAND_PX := 66.0
 const STRAP_SLOT_PX := 44.0
 
 @export var anchor_right_side: bool = false
 @export var enable_hotkeys: bool = true
+var reserved_world_keys: Array[Key] = []
 
 var _inventory: _SlotInventory = null
+var _summary := Palette.label("", 13, Palette.mint)
+var _instructions := Palette.label("", 13, Palette.muted)
 var _menu_open: bool = false
 var _font: Font = null
 var _root: Control = null
@@ -203,6 +194,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		if not ke.pressed or ke.echo:
 			return
+		if not _menu_open and _key_code(ke) in reserved_world_keys:
+			return
 		match _key_code(ke):
 			KEY_I, KEY_TAB, KEY_B:
 				toggle_menu()
@@ -312,7 +305,7 @@ func _ensure_ui() -> void:
 	if _root != null:
 		return
 
-	_font = UiTheme.make_font()
+	_font = Palette.font
 	if _font is FontFile:
 		var ff := _font as FontFile
 		ff.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
@@ -342,12 +335,13 @@ func _ensure_ui() -> void:
 	_radial_hud.modulate = Color(1.0, 1.0, 1.0, NORMAL_HUD_ALPHA)
 	_radial_hud.slot_clicked.connect(_on_radial_slot_clicked)
 	_root.add_child(_radial_hud)
+	_root.resized.connect(_fit_workspace)
 
 	# 1. Open Menu Translucent Scrim (keeps 3D scene readable behind menu; click outside to close)
 	_menu_scrim = ColorRect.new()
 	_menu_scrim.name = "MenuBackdropScrim"
 	_menu_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_menu_scrim.color = Color(0.03, 0.035, 0.045, 0.38)
+	_menu_scrim.color = Color("06131c91")
 	_menu_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 	_menu_scrim.gui_input.connect(_on_scrim_gui_input)
 	_menu_scrim.visible = false
@@ -357,7 +351,7 @@ func _ensure_ui() -> void:
 	_menu_center = CenterContainer.new()
 	_menu_center.name = "InventoryMenuCenter"
 	_menu_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_menu_center.offset_bottom = -110.0
+	_menu_center.offset_bottom = -48.0
 	_menu_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_center.visible = false
 	_root.add_child(_menu_center)
@@ -367,18 +361,25 @@ func _ensure_ui() -> void:
 	_menu_vbox.add_theme_constant_override("separation", 8)
 	_menu_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_menu_center.add_child(_menu_vbox)
+	_menu_vbox.minimum_size_changed.connect(_fit_workspace, CONNECT_DEFERRED)
 
 	var top_action_bar := HBoxContainer.new()
 	top_action_bar.name = "TopActionBar"
 	top_action_bar.alignment = BoxContainer.ALIGNMENT_END
 	top_action_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_menu_vbox.add_child(top_action_bar)
 
-	_close_btn = _make_small_button("按 [ESC] / [I] / [Tab] 关闭")
+	var page := Palette.label("随身物品", 22, Palette.heading)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_action_bar.add_child(page)
+	top_action_bar.add_child(_summary)
+	top_action_bar.add_theme_constant_override("separation", 16)
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", Palette.box(Palette.background, Vector2(18, 12), 10))
+	bar.add_child(top_action_bar)
+	_menu_vbox.add_child(bar)
+	_close_btn = Palette.button("关闭    Esc", false, 13)
 	_close_btn.name = "CloseInventoryButton"
-	_close_btn.custom_minimum_size = Vector2(168.0, 26.0)
-	_close_btn.add_theme_font_size_override("font_size", 11)
-	_close_btn.add_theme_color_override("font_color", Color("F2F4F8"))
+	_close_btn.focus_mode = Control.FOCUS_NONE
 	_close_btn.pressed.connect(func() -> void: set_menu_open(false))
 	top_action_bar.add_child(_close_btn)
 
@@ -388,7 +389,8 @@ func _ensure_ui() -> void:
 	_notice_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_notice_label.z_index = 50
 	_notice_label.visible = false
-	UiTheme.style_label(_notice_label, _font, 12, UiTheme.WARN, 2)
+	UiTheme.style_label(_notice_label, _font, 14, Palette.accent, 0)
+	_notice_label.add_theme_stylebox_override("normal", Palette.box(Palette.well, Vector2(14, 8), 7))
 	_root.add_child(_notice_label)
 
 	_columns_hbox = HBoxContainer.new()
@@ -407,7 +409,8 @@ func _ensure_ui() -> void:
 	_columns_hbox.add_child(_player_panel)
 
 	var player_vbox := VBoxContainer.new()
-	player_vbox.add_theme_constant_override("separation", 10)
+	player_vbox.custom_minimum_size.x = 312
+	player_vbox.add_theme_constant_override("separation", 12)
 	_player_panel.add_child(player_vbox)
 
 	# Top row: Hands (Right Main + Left Off) + Pocket (1x2) + Strap (3x icon slots)
@@ -420,7 +423,17 @@ func _ensure_ui() -> void:
 	_hands_row.name = "HandsRow"
 	_hands_row.add_theme_constant_override("separation", 6)
 	_hands_row.size_flags_vertical = Control.SIZE_SHRINK_END
-	top_row.add_child(_hands_row)
+	var hand_group := VBoxContainer.new()
+	var hand_titles := HBoxContainer.new()
+	hand_titles.add_theme_constant_override("separation", 6)
+	for caption in ["主手", "副手"]:
+		var title := Palette.label(caption, 14, Palette.mint)
+		title.custom_minimum_size.x = MAIN_HAND_PX
+		hand_titles.add_child(title)
+	hand_group.add_child(hand_titles)
+	hand_group.add_child(_hands_row)
+	hand_group.size_flags_vertical = Control.SIZE_SHRINK_END
+	top_row.add_child(hand_group)
 
 	_right_hand_view = _SlotView.new()
 	_right_hand_view.name = "RightMainHandSlot"
@@ -448,6 +461,7 @@ func _ensure_ui() -> void:
 	_pocket_section.add_theme_constant_override("separation", 4)
 	_pocket_section.size_flags_vertical = Control.SIZE_SHRINK_END
 	top_row.add_child(_pocket_section)
+	_pocket_section.add_child(Palette.label("口袋", 14, Palette.mint))
 
 	_pocket_grid_view = _GridView.new()
 	_pocket_grid_view.name = "PocketGridView"
@@ -463,7 +477,8 @@ func _ensure_ui() -> void:
 	_strap_section.add_theme_constant_override("separation", 4)
 	_strap_section.visible = false
 	_strap_section.size_flags_vertical = Control.SIZE_SHRINK_END
-	top_row.add_child(_strap_section)
+	player_vbox.add_child(_strap_section)
+	_strap_section.add_child(Palette.label("挂带   ·   数字键取用", 13, Palette.mint))
 
 	_strap_row = HBoxContainer.new()
 	_strap_row.name = "StrapSlotsRow"
@@ -489,7 +504,7 @@ func _ensure_ui() -> void:
 
 	_bag_header = Label.new()
 	_bag_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UiTheme.style_label(_bag_header, _font, 11, Color(UiTheme.TEXT_MUTED, 0.85), 1)
+	UiTheme.style_label(_bag_header, _font, 14, Palette.mint, 0)
 	bag_hdr.add_child(_bag_header)
 
 	_bag_sort_btn = _make_small_button("整理")
@@ -507,6 +522,9 @@ func _ensure_ui() -> void:
 	_bag_grid_view.item_double_clicked.connect(_on_grid_item_double_clicked)
 	_bag_grid_view.interaction_feedback.connect(_play_ui_sfx)
 	_bag_section.add_child(_bag_grid_view)
+	_instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_instructions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	player_vbox.add_child(_instructions)
 
 	# === RIGHT COLUMN: WORLD CONTAINER (Crate / Drawer) ===
 	_world_panel = PanelContainer.new()
@@ -527,7 +545,7 @@ func _ensure_ui() -> void:
 
 	_world_header = Label.new()
 	_world_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	UiTheme.style_label(_world_header, _font, 11, Color(UiTheme.TEXT_MUTED, 0.85), 1)
+	UiTheme.style_label(_world_header, _font, 14, Palette.mint, 0)
 	world_hdr.add_child(_world_header)
 
 	_world_sort_btn = _make_small_button("整理")
@@ -558,7 +576,7 @@ func _ensure_ui() -> void:
 	_hover_label = Label.new()
 	_hover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hover_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UiTheme.style_label(_hover_label, _font, 12, UiTheme.TEXT_MAIN, 1)
+	UiTheme.style_label(_hover_label, _font, 14, Palette.text, 0)
 	_hover_bar.add_child(_hover_label)
 
 	_apply_menu_visibility()
@@ -596,7 +614,7 @@ func _is_item_readable(item: Dictionary) -> bool:
 
 
 func _on_grid_item_clicked(container: _Container, placement: Dictionary, button: int) -> void:
-	if button != MOUSE_BUTTON_RIGHT or placement.is_empty():
+	if placement.is_empty() or (button != MOUSE_BUTTON_RIGHT and not (button == MOUSE_BUTTON_LEFT and Input.is_key_pressed(KEY_SHIFT) and _inventory.has_quick_place_handler())):
 		return
 	_handle_item_quick_action(container, str(placement.get("uid", "")))
 
@@ -633,6 +651,7 @@ func _handle_item_quick_action(container: _Container, uid: String) -> void:
 		return
 	# When a focused furniture/table/drawer quick-place handler is active, let it own RMB placement
 	if _inventory.has_quick_place_handler():
+		_play_ui_sfx(&"snap" if _inventory.try_quick_place_item(container, uid) else &"invalid")
 		return
 	var cid := container.container_id
 	if cid == _SlotInventory.SLOT_RIGHT_HAND or cid == _SlotInventory.SLOT_LEFT_HAND:
@@ -744,11 +763,19 @@ func _refresh_view() -> void:
 				sv.setup(_inventory, strap_c, StringName("strap_%d" % i), i, STRAP_SLOT_PX, 0, i + 1, _font)
 
 	var bag_c := _inventory.get_storage_container(_SlotInventory.CONTAINER_BAG) if _inventory != null else null
+	var total := 0
+	for container in [right_c, left_c, pocket_c, strap_c, bag_c]:
+		if container != null:
+			total += container.get_item_count()
+	_summary.text = "%d 件" % total
+	_instructions.text = "拖动摆放    R  旋转    右键快放" if anchor_right_side else "拖动整理    R  旋转    右键取用或收起"
+	if _inventory != null and _inventory.get_active_world_container() != null:
+		_instructions.text = "拖动整理    R  旋转    右键快速转移"
 	var has_bag := bag_c != null
 	_bag_sep.visible = has_bag
 	_bag_section.visible = has_bag
 	if has_bag:
-		_bag_header.text = bag_c.display_name
+		_bag_header.text = "%s    %d / %d 格" % [bag_c.display_name, bag_c.get_used_cells(), bag_c.grid_size.x * bag_c.grid_size.y]
 		_bag_grid_view.setup(_inventory, bag_c, _font, UNIFIED_CELL_PX, CELL_GAP_PX)
 
 	var world_c := _inventory.get_active_world_container() if _inventory != null else null
@@ -757,6 +784,7 @@ func _refresh_view() -> void:
 	if has_world:
 		_world_header.text = world_c.display_name
 		_world_grid_view.setup(_inventory, world_c, _font, UNIFIED_CELL_PX, CELL_GAP_PX)
+	_fit_workspace()
 
 
 func _on_item_hovered(container: _Container, placement: Dictionary) -> void:
@@ -840,12 +868,8 @@ func _position_floating_overlays() -> void:
 
 
 func _make_small_button(label_text: String) -> Button:
-	var btn := Button.new()
-	btn.text = label_text
+	var btn := Palette.button(label_text, false, 12)
 	btn.focus_mode = Control.FOCUS_NONE
-	btn.custom_minimum_size = Vector2(38.0, 20.0)
-	btn.add_theme_font_override("font", _font)
-	btn.add_theme_font_size_override("font_size", 10)
 	return btn
 
 
@@ -917,7 +941,7 @@ func _show_notice(text: String, color: Color) -> void:
 	if _notice_label == null:
 		return
 	_notice_label.text = text
-	_notice_label.add_theme_color_override("font_color", color)
+	_notice_label.add_theme_color_override("font_color", Palette.danger if color.r > color.g * 1.5 else Palette.mint)
 	_notice_label.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	_notice_label.visible = true
 	_position_floating_overlays()
@@ -968,28 +992,95 @@ func _on_hands_busy(_item: Dictionary) -> void:
 
 
 func _make_panel_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.055, 0.062, 0.076, 0.88)
-	s.border_color = Color(UiTheme.ACCENT_SOFT, 0.34)
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	s.shadow_color = Color(0.0, 0.0, 0.0, 0.48)
-	s.shadow_size = 14
-	return s
+	return Palette.box(Palette.background, Vector2(18, 16), 10, Palette.line)
 
 
 func _make_pill_style() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.055, 0.062, 0.076, 0.92)
-	s.border_color = Color(UiTheme.ACCENT_SOFT, 0.40)
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(3)
-	s.content_margin_left = 12
-	s.content_margin_right = 12
-	s.content_margin_top = 4
-	s.content_margin_bottom = 4
-	return s
+	return Palette.box(Palette.well, Vector2(12, 8), 7, Palette.line)
+
+
+func dock_to_surface(docked: bool) -> void:
+	anchor_right_side = docked
+	_fit_workspace()
+
+
+func _fit_workspace() -> void:
+	if not is_instance_valid(_menu_center) or not is_instance_valid(_menu_vbox):
+		return
+	var docked := anchor_right_side
+	_menu_center.anchor_left = 1.0 if docked else 0.0
+	_menu_center.anchor_top = 0.0
+	var viewport_size := get_viewport().get_visible_rect().size
+	var content_size := _menu_vbox.get_combined_minimum_size().max(Vector2(300, 100))
+	var available := Vector2(viewport_size.x * (0.44 if docked else 1.0) - 28.0, viewport_size.y - 66)
+	var zoom := minf(1.0, minf(available.x / content_size.x, available.y / content_size.y))
+	_menu_center.scale = Vector2.ONE * maxf(zoom, 0.1)
+	var w := (content_size.x + 4) * _menu_center.scale.x
+	var h := (content_size.y + 4) * _menu_center.scale.y
+	var x := -w - 20 if docked else (viewport_size.x - w) * 0.5
+	var y := (viewport_size.y - h) * 0.5 - 16
+	_menu_center.anchor_right = _menu_center.anchor_left
+	_menu_center.anchor_bottom = 0
+	_menu_center.offset_left = x
+	_menu_center.offset_top = y
+	_menu_center.offset_right = x + content_size.x + 4
+	_menu_center.offset_bottom = y + content_size.y + 4
+	_menu_scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE if docked else Control.MOUSE_FILTER_STOP
+	_menu_scrim.color = Color.TRANSPARENT if docked else Color("06131c91")
+
+
+func _get_inventory_targets() -> Array[Dictionary]:
+	var targets: Array[Dictionary] = []
+	if not _menu_open or not is_instance_valid(_inventory):
+		return targets
+	for pair in [[_bag_grid_view, _SlotInventory.CONTAINER_BAG], [_pocket_grid_view, _SlotInventory.SLOT_POCKET], [_right_hand_view, _SlotInventory.SLOT_RIGHT_HAND], [_left_hand_view, _SlotInventory.SLOT_LEFT_HAND]]:
+		var c := _inventory.get_storage_container(pair[1])
+		if c != null and pair[0].is_visible_in_tree():
+			targets.append({"kind": "grid" if pair[0] is _GridView else "slot", "view": pair[0], "container": c, "slot_index": 0})
+	var strap := _inventory.get_storage_container(_SlotInventory.CONTAINER_STRAP)
+	for i in _strap_views.size():
+		if strap != null and _strap_views[i].is_visible_in_tree():
+			targets.append({"kind": "slot", "view": _strap_views[i], "container": strap, "slot_index": i})
+	return targets
+
+
+func hit_test_inventory_at(screen_pos: Vector2) -> Dictionary:
+	var stride: float = UNIFIED_CELL_PX + CELL_GAP_PX
+	for t in _get_inventory_targets():
+		var view: Control = t["view"]
+		var rect: Rect2 = view.get_global_rect()
+		if not rect.has_point(screen_pos):
+			continue
+		var c: _Container = t["container"]
+		if t["kind"] == "grid":
+			var local_pos: Vector2 = view.get_global_transform_with_canvas().affine_inverse() * screen_pos
+			var cell := Vector2i(int(floor((local_pos.x - 2.0) / stride)), int(floor((local_pos.y - 2.0) / stride)))
+			var placement := c.get_placement_at_cell(cell)
+			return {"hit": true, "container": c, "cell": cell, "placement": placement, "slot_index": -1}
+		else:
+			var s_idx: int = int(t["slot_index"])
+			var placement := c.get_placement_in_slot(s_idx)
+			return {"hit": true, "container": c, "cell": Vector2i(s_idx, 0), "placement": placement, "slot_index": s_idx}
+	return {"hit": false}
+
+
+func get_inventory_item_screen_center(container_id: StringName, uid: String) -> Vector2:
+	var stride: float = UNIFIED_CELL_PX + CELL_GAP_PX
+	for t in _get_inventory_targets():
+		var c: _Container = t["container"]
+		if c.container_id != container_id:
+			continue
+		var p := c.get_placement(uid)
+		if p.is_empty():
+			continue
+		var view: Control = t["view"]
+		var rect: Rect2 = view.get_global_rect()
+		if t["kind"] == "grid":
+			var pos: Vector2i = p["pos"]
+			var sz: Vector2i = p["size"]
+			var cx: float = 2.0 + (float(pos.x) + float(sz.x) * 0.5) * stride - CELL_GAP_PX * 0.5
+			var cy: float = 2.0 + (float(pos.y) + float(sz.y) * 0.5) * stride - CELL_GAP_PX * 0.5
+			return view.get_global_transform_with_canvas() * Vector2(cx, cy)
+		elif int(t["slot_index"]) == int(p.get("slot_index", 0)):
+			return rect.get_center()
+	return Vector2(-1.0, -1.0)

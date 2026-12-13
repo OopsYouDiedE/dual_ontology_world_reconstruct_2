@@ -1,6 +1,8 @@
 @tool
 class_name BrassMirrorProp
 extends RigidBody3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s adjustable brass mirror prop with real optical beam reflection,
 ## dual-source concurrent reflection pool, volumetric truncated beam cones,
 ## smooth interactive mirror rotation, cross-prop emergence, tactile feedback,
@@ -117,7 +119,7 @@ const PRESETS: Dictionary = {
 			_rescan_on_orientation_change()
 
 @export_range(5.0, 90.0, 5.0) var rotate_step_deg: float = 45.0
-@export_range(0.0, 0.5, 0.02) var rotate_anim_duration: float = 0.16
+@export_range(0.0, 0.5, 0.02) var rotate_anim_duration: float = 0.18
 
 @export_group("Reflection Optics")
 @export_range(1, 8, 1) var max_bounce_depth: int = 4
@@ -160,7 +162,7 @@ const PRESETS: Dictionary = {
 @export_group("Detection")
 @export var target_group: StringName = LIGHTABLE_GROUP
 @export var occlusion_mask: int = 1
-@export var scan_interval: float = 0.08
+@export_range(0.016, 0.5, 0.005, "suffix:s") var scan_interval: float = 0.065
 
 @export_group("Interaction")
 @export var title_key: String = "[ID:prop_brass_mirror_title]":
@@ -1551,10 +1553,10 @@ func _rebuild_mirror() -> void:
 	_visual_root.set_meta(&"whitebox_preserve", true)
 	add_child(_visual_root)
 
-	var brass_dark := _make_mat(Color(0.36, 0.27, 0.13), 0.0, 0.78, 0.34)
-	var brass_bright := _make_mat(Color(0.74, 0.58, 0.26), 0.0, 0.86, 0.24)
-	var walnut_back := _make_mat(Color(0.24, 0.16, 0.10), 0.0, 0.06, 0.62)
-	var wheel_rubber := _make_mat(Color(0.14, 0.13, 0.12), 0.0, 0.12, 0.78)
+	var brass_dark := Finish.finish(Finish.antique, 0.70, 0.39)
+	var brass_bright := Finish.hardware()
+	var walnut_back := Finish.wood(Finish.frame)
+	var wheel_rubber := Finish.finish(Finish.rubber, 0.01, 0.88)
 
 	_mirror_mat = StandardMaterial3D.new()
 	_mirror_mat.albedo_color = Color(0.84, 0.88, 0.90, 1.0)
@@ -1888,4 +1890,6 @@ func _resolve_localized_text(key: String) -> String:
 	if key.is_empty():
 		return ""
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key

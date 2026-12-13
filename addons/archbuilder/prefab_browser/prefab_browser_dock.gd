@@ -100,7 +100,7 @@ func _build_ui() -> void:
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", _px(3))
 	add_child(tabs)
-	for spec in [["all", "全部"], ["rooms", "房间结构"], ["catalog", "构件"], ["assemblies", "组装件"]]:
+	for spec in [["all", "全部"], ["rooms", "房间结构"], ["catalog", "构件"], ["assemblies", "组装件"], ["scene", "交互物体"]]:
 		var b := Button.new()
 		b.text = spec[1]
 		b.toggle_mode = true

@@ -86,7 +86,7 @@ const PROMOTION_TYPES: Array[String] = ["Q", "R", "B", "N"]
 			turn_changed.emit(active_turn, player_moves_used, max_player_moves)
 
 ## AI 自动落子延迟（秒）。
-@export_range(0.05, 2.0, 0.05) var ai_move_delay: float = 0.35
+@export_range(0.05, 2.0, 0.05) var ai_move_delay: float = 0.45
 
 @export_group("棋盘外观与机位 (Board Visuals)")
 @export_range(0.04, 0.12, 0.005) var square_size: float = 0.07:
@@ -479,7 +479,7 @@ func _rebuild_board_from_specs(specs: Array) -> void:
 	var board_d: float = float(BOARD_SIZE) * square_size
 	var border: float = 0.045
 	var frame_mat := _make_mat(frame_color, 0.0, 0.10, 0.58)
-	var trim_mat := _make_mat(Color(0.68, 0.54, 0.28), 0.0, 0.72, 0.30)
+	var trim_mat := Finish.hardware()
 	var light_mat := _make_mat(light_square_color, 0.0, 0.04, 0.48)
 	var dark_mat := _make_mat(dark_square_color, 0.0, 0.06, 0.52)
 
@@ -1285,13 +1285,13 @@ func _refresh_highlights() -> void:
 		child.queue_free()
 
 	if _selected_cell.x >= 0:
-		var sel_mat := _make_mat(Color(0.95, 0.78, 0.22), 0.75, 0.1, 0.35)
+		var sel_mat := Finish.finish(Finish.focus, 0.1, 0.35)
 		var pos := cell_to_local(_selected_cell.x, _selected_cell.y)
 		pos.y += 0.0025
 		_add_box(_highlights_root, "SelTile", Vector3(square_size * 0.92, 0.003, square_size * 0.92), pos, sel_mat)
 
-	var move_mat := _make_mat(Color(0.22, 0.86, 0.42), 0.85, 0.05, 0.30)
-	var cap_mat := _make_mat(Color(0.92, 0.24, 0.22), 0.95, 0.05, 0.30)
+	var move_mat := Finish.finish(Finish.valid, 0.1, 0.4)
+	var cap_mat := Finish.finish(Finish.blocked, 0.08, 0.35)
 	for cell in _legal_moves:
 		var pos := cell_to_local(cell.x, cell.y)
 		pos.y += 0.004

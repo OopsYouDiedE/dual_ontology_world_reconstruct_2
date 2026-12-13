@@ -2,6 +2,7 @@
 # Pre-commit gate (install once per clone: python tools/repo/install_hooks.py).
 #   1. addons/path_guard/check.gd      -> no broken res:// / relative references
 #   2. tools/repo/architecture_audit.gd -> unified-pipeline rules + layout.toml directory contract
+#   *  tests/gameplay/interactable_library_test.gd for changes affecting the library
 # Godot is taken from $GODOT, then .runtime/godot/ of this checkout or the main checkout, then PATH.
 # If none is found the hook prints a notice and lets the commit through.
 # Bypass once (not recommended): git commit --no-verify
@@ -29,6 +30,9 @@ run() {
 	label=$1; shift
 	out=$("$GODOT_BIN" --headless --path . "$@" 2>&1)
 	code=$?
+	if [ "$label" = "interactable library" ] && { echo "$out" | grep -Eq '^(SCRIPT |SHADER )?ERROR:' || ! echo "$out" | grep -q 'INTERACTABLES .* scenes, 0 failures'; }; then
+		code=1
+	fi
 	if [ $code -ne 0 ]; then
 		echo "$out" | grep -v "ObjectDB instances were leaked\|object.cpp" >&2
 		echo "pre-commit: $label FAILED (exit $code)." >&2
@@ -37,6 +41,9 @@ run() {
 	echo "pre-commit: $label PASS"
 }
 
+if git diff --cached --name-only | grep -Eq '^(interactables/|gameplay/(player/|crossing/ProductionCast[.]gd)|framework/(interaction|inventory|ui|rendering|input)/|addons/archbuilder/prefab_browser/|project[.]godot|tests/gameplay/interactable_library_test[.]gd)'; then
+	run "interactable library" --fixed-fps 60 --script res://tests/gameplay/interactable_library_test.gd -- --no-rule-save
+fi
 run "path_guard check" --script res://addons/path_guard/check.gd
 run "architecture audit" --script res://tools/repo/architecture_audit.gd
 exit 0

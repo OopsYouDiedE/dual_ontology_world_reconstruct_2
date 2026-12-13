@@ -1,6 +1,8 @@
 @tool
 class_name SwivelChairProp
 extends RigidBody3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s Eastern Empire study/office brass five-star caster wooden swivel chair.
 ## Supports three polymorphic interaction modes:
 ##   1. Sit & Scoot (`sit_and_scoot`): press [E] to sit, WASD to foot-scoot,
@@ -55,7 +57,7 @@ const CASTER_SWIVEL_MIN_SPEED: float = 0.16
 const FISHTAIL_SPIN_COUPLING: float = 2.6
 const DISMOUNT_CLEARANCE: float = 0.62
 const DISMOUNT_WALL_MARGIN: float = 0.28
-const SEAT_SPIN_DAMP: float = 1.45
+const SEAT_SPIN_DAMP: float = 1.55
 const SEAT_SPIN_ACCEL: float = 18.0
 const SEAT_MAX_SPIN_SPEED: float = 14.0
 const SLOPE_MIN_NORMAL_Y: float = 0.996
@@ -1157,17 +1159,17 @@ func _rebuild_visuals() -> void:
 	add_child(_visual_root)
 
 	# 1900s Eastern Empire study palette: aged walnut, oxblood saddle leather, brushed brass, cast iron, vulcanized rubber
-	var walnut_mat := _make_mat(Color(0.27, 0.15, 0.085), 0.04, 0.48)
-	var bentwood_mat := _make_mat(Color(0.33, 0.19, 0.105), 0.04, 0.44)
-	var leather_mat := _make_mat(Color(0.32, 0.11, 0.09), 0.02, 0.62)
-	var brass_mat := _make_mat(Color(0.78, 0.62, 0.28), 0.86, 0.28)
+	var walnut_mat := Finish.wood(Finish.frame)
+	var bentwood_mat := Finish.wood(Finish.timber)
+	var leather_mat := Finish.finish(Finish.hide_color, 0.03, 0.61)
+	var brass_mat := Finish.hardware()
 	_base_collar_mat = _make_mat(Color(0.80, 0.64, 0.30), 0.88, 0.26)
 	_base_collar_mat.emission = Color(0.95, 0.78, 0.38)
 	_base_collar_mat.emission_enabled = false
 	_base_collar_mat.emission_energy_multiplier = 0.0
-	var dark_brass_mat := _make_mat(Color(0.54, 0.42, 0.20), 0.82, 0.38)
-	var cast_iron_mat := _make_mat(Color(0.16, 0.17, 0.19), 0.78, 0.44)
-	var rubber_mat := _make_mat(Color(0.11, 0.11, 0.12), 0.02, 0.82)
+	var dark_brass_mat := Finish.finish(Finish.antique, 0.70, 0.39)
+	var cast_iron_mat := Finish.finish(Finish.iron, 0.69, 0.46)
+	var rubber_mat := Finish.finish(Finish.rubber, 0.01, 0.88)
 
 	# ── A. Five-Star Cast-Iron & Brass Base (y = 0.000 .. 0.184) ─────────────
 	_add_cylinder(_visual_root, "BaseHub", 0.042, 0.058, 0.092, Vector3(0.0, 0.118, 0.0), cast_iron_mat, 20)
@@ -1396,6 +1398,8 @@ func _resolve_localized_text(key: String, fallback: String) -> String:
 	if key.is_empty():
 		return fallback
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	if translated.is_empty() or translated == key:
 		return fallback if key.begins_with("[ID:") else key
 	return translated

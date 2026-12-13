@@ -1,9 +1,7 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 
 const SatchelScript := preload("res://interactables/pickups/satchel/Satchel.gd")
 const GridTableScript := preload("res://interactables/furniture/grid_table/GridTable.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
 const INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 
@@ -12,11 +10,7 @@ const ACTION_PICKUP_PREFIX := "pickup_satchel_test_item::"
 
 @onready var _table: GridTableScript = $GridTable
 @onready var _satchel: SatchelScript = $Satchel
-@onready var _player: ShoulderPlayer3D = $Player
 
-var _inventory: Node = null
-var _inventory_hud: CanvasLayer = null
-var _status_label: Label = null
 var _world_pickups_root: Node3D = null
 var _world_pickups: Dictionary = {} # pickup_key -> {"node": Node3D, "item": Dictionary, "dropped": bool}
 var _pickup_seq: int = 0
@@ -42,30 +36,6 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
-func get_inventory() -> Node:
-	return _inventory
-
-
-func get_inventory_hud() -> CanvasLayer:
-	return _inventory_hud
-
-
 func get_satchel() -> SatchelScript:
 	return _satchel
 
@@ -86,8 +56,7 @@ func _on_level_ready() -> void:
 		if is_instance_valid(table_inter):
 			table_inter.set("enabled", false)
 
-	_mount_inventory_hud()
-	_build_status_overlay()
+	_bind_test_inventory()
 
 	if is_instance_valid(_satchel):
 		_satchel.configure_interactable(
@@ -104,26 +73,10 @@ func _on_level_ready() -> void:
 	add_child(_world_pickups_root)
 	_spawn_table_test_items()
 
-	if is_instance_valid(_player):
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
-		_player.pitch = deg_to_rad(-16.0)
 	_update_hud()
 
 
-func _mount_inventory_hud() -> void:
-	# Start with NO bag and NO strap (only Hands + 1x2 Pocket)
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
-
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
-
+func _bind_test_inventory() -> void:
 	if _inventory.has_signal("inventory_changed"):
 		_inventory.connect("inventory_changed", Callable(self, "_on_inventory_changed"))
 	if _inventory.has_signal("container_equipped"):
@@ -134,26 +87,6 @@ func _mount_inventory_hud() -> void:
 		_inventory.connect("inventory_full", Callable(self, "_on_inventory_full"))
 	if _inventory_hud.has_signal("menu_toggled"):
 		_inventory_hud.connect("menu_toggled", Callable(self, "_on_inventory_menu_toggled"))
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 13)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _make_test_item(
@@ -378,6 +311,7 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		if is_instance_valid(_satchel) and _inventory != null:
 			var extra_slots := _satchel.equip_to_inventory(_inventory)
 			if extra_slots > 0:
+				runtime.toast("已装备挎包  ·  新增 %d 格" % extra_slots)
 				_last_feedback = "Equipped Detective Satchel (+%d cells, 4x2 bag, 0 strap slots)." % extra_slots
 			else:
 				_last_feedback = "Could not equip Detective Satchel."

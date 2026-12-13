@@ -1,6 +1,8 @@
 @tool
 class_name FoldingLadderProp
 extends RigidBody3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s walnut-and-brass folding wooden ladder supporting three physical states:
 ##   - FOLDED (~1.35m): compact hinged bundle, carryable two-handed.
 ##   - DEPLOYED_CLIMB (~2.65m, ~72 deg lean): auto-snaps to walls via raycast,
@@ -60,7 +62,7 @@ const DEPLOY_BACKOFF_STEPS: Array[float] = [0.18, 0.36]
 
 # Deployment, climbing & animation constants
 const CLIMB_TILT_DEG: float = 72.0 # Lean angle from horizontal (18 deg from vertical)
-const ANIM_DURATION: float = 0.35
+const ANIM_DURATION: float = 0.32
 const WALL_DETECT_RANGE: float = 2.20
 const WALL_RAY_HEIGHT_LOW: float = 0.85
 const WALL_RAY_HEIGHT_HIGH: float = 1.85
@@ -1520,10 +1522,10 @@ func _rebuild_visuals() -> void:
 	_hinge_pivot.add_child(_upper_half)
 
 	# 1900s material palette (matching Crate.gd & Ball.gd)
-	var walnut_mat := _make_mat(Color(0.24, 0.15, 0.09, 1.0), 0.04, 0.66)
-	var rung_wood_mat := _make_mat(Color(0.34, 0.22, 0.13, 1.0), 0.02, 0.72)
-	var brass_mat := _make_mat(Color(0.76, 0.60, 0.28, 1.0), 0.84, 0.28)
-	var rubber_mat := _make_mat(Color(0.11, 0.11, 0.12, 1.0), 0.02, 0.92)
+	var walnut_mat := Finish.wood(Finish.frame)
+	var rung_wood_mat := Finish.wood(Finish.board)
+	var brass_mat := Finish.hardware()
+	var rubber_mat := Finish.finish(Finish.rubber, 0.01, 0.88)
 
 	var rail_x := LADDER_WIDTH * 0.5 - RAIL_THICK_X * 0.5
 	var inner_span := LADDER_WIDTH - RAIL_THICK_X * 2.0 - 0.002 # 2mm clearance -> zero Z-fighting
@@ -1693,6 +1695,8 @@ func _resolve_localized_text(key: String) -> String:
 	if key.is_empty():
 		return ""
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key
 
 

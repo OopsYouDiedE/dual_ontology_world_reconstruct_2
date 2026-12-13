@@ -1,0 +1,26 @@
+extends RefCounted
+## Scene-specific copy for the shared player interface.
+const HINTS := {
+	"chess_knight": ["黑马棋子", "E  拾取     Q  放下"],
+	"chessboard_endgame": ["国际象棋", "E  对局     F3  棋局设置"],
+	"crate": ["木箱", "H  腾出双手     E  搬运 / 桌面"],
+	"ball": ["平衡球", "H  收起物品     E  搬运     空格  骑乘大球"],
+	"satchel": ["侦探挎包", "E  装备 / 拾取     Tab  查看容量"],
+	"grid_table": ["网格桌", "E  聚焦桌面     7 / 8 / 9  桌面尺寸"],
+	"dresser_drawer": ["抽屉柜", "E  打开抽屉     单击取放 · 长按拖动"],
+	"swivel_chair": ["转椅", "E  操作     + / −  座高     P  推椅"],
+	"lantern": ["提灯", "E  提起     R  开关     中键  查看     H  收纳"],
+	"desk_lamp": ["台灯", "E  开关     J / K  转向     B  遮光板"],
+	"brass_mirror": ["黄铜镜", "E  操作     R  旋转     F  俯仰"],
+	"folding_ladder": ["折叠梯", "E  搬运 / 攀爬     F  展开     R  折叠"],
+	"handcart": ["手推车", "E  抓住扶手     空格  踏上车板"],
+	"rolling_barrel": ["滚桶", "E  推倒 / 扶正     空格  骑乘"],
+	"swing": ["秋千", "E  坐下     W / S  摆动"],
+	"pulley_basket": ["滑轮吊篮", "E  搬运 / 解锁     R  复位"],
+}
+const MOUNT := {
+	"folding_ladder": "W / S  攀爬     Shift  加速     空格  跳离     E  离开",
+	"handcart": "WASD  推行 / 转向     Shift  加速     空格  离开",
+	"swivel_chair": "WASD  滑行     Q / C  旋转     R / F  座高     E  起身",
+	"swing": "W / S  借力     空格  跳离     E  下秋千",
+}

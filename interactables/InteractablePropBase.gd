@@ -2,6 +2,7 @@
 class_name InteractablePropBase
 extends Node3D
 
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 const DEFAULT_TITLE_KEY := "[ID:interactable_title]"
 const DEFAULT_VERB_KEY := "[ID:interactable_verb]"
@@ -79,8 +80,6 @@ func _build_visuals() -> void:
 
 func set_visual_state(state: String) -> void:
 	visual_state = state
-	if is_node_ready():
-		apply_visual_state(state)
 
 
 func apply_visual_state(_state: String) -> void:
@@ -104,6 +103,8 @@ func _resolve_localized_text(key: String) -> String:
 	if key.is_empty():
 		return ""
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key
 
 

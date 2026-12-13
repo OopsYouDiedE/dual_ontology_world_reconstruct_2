@@ -1,4 +1,4 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 ## Playable F6 whitebox arena for RollingBarrelProp:
 ##   - All 3 variants: empty (14kg), water (45kg), powder (28kg)
 ##   - High ledge (1.65m) to test 0.90m upright step-stool climbing
@@ -10,10 +10,8 @@ const RollingBarrelScript := preload("res://interactables/props/rolling_barrel/R
 @onready var _barrel_empty: RollingBarrelScript = $BarrelEmpty
 @onready var _barrel_water: RollingBarrelScript = $BarrelWater
 @onready var _barrel_powder: RollingBarrelScript = $BarrelPowder
-@onready var _player: ShoulderPlayer3D = $Player
 
 var _barrels: Array[RollingBarrelScript] = []
-var _status_label: Label = null
 var _hud_refresh_accum: float = 0.0
 var _last_feedback: String = "Press [E]/[F] to Tip Over or Stand Up a barrel; press [Space] near a HORIZONTAL barrel to mount & roll-ride."
 
@@ -36,23 +34,8 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
 func _on_level_ready() -> void:
+	_inventory_hud.reserved_world_keys.assign([KEY_F])
 	_barrels = [_barrel_empty, _barrel_water, _barrel_powder]
 	for b in _barrels:
 		if is_instance_valid(b):
@@ -61,23 +44,20 @@ func _on_level_ready() -> void:
 			if not b.volatile_shock.is_connected(_on_barrel_volatile_shock):
 				b.volatile_shock.connect(_on_barrel_volatile_shock.bind(b))
 
-	_build_status_overlay()
 
-	if is_instance_valid(_player):
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
-		_player.pitch = deg_to_rad(-16.0)
 	_update_hud()
 
 
 func _process(delta: float) -> void:
 	_hud_refresh_accum += delta
-	if _hud_refresh_accum >= 0.08:
+	if _status_panel.visible and _hud_refresh_accum >= 0.08:
 		_hud_refresh_accum = 0.0
 		_update_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _has_active_modal():
+		return
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey
 		if key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_F:
@@ -156,26 +136,6 @@ func _on_barrel_state_changed(new_state: int, _prev_state: int, barrel: RollingB
 func _on_barrel_volatile_shock(impact_speed: float, _source: Object, _impact_point: Vector3, barrel: RollingBarrelScript) -> void:
 	_last_feedback = "VOLATILE SHOCK on %s barrel! Impact speed: %.2f m/s" % [barrel.barrel_variant, impact_speed]
 	_update_hud()
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 13)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _format_barrel_tag(b: RollingBarrelScript) -> String:

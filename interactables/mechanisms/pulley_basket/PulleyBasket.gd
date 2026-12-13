@@ -1,6 +1,8 @@
 @tool
 class_name PulleyBasket
 extends Node3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s industrial/harbor twin-pulley counterweight basket mechanism.
 ## Left end: open-top catch basket (AnimatableBody3D, sync_to_physics = true) with
 ## flared funnel rim, catch velocity absorption damping, visual-only damped sway
@@ -91,7 +93,7 @@ const SENSOR_POLL_INTERVAL_TICKS: int = 6
 @export_range(10.0, 150.0, 1.0) var player_mass: float = 65.0
 
 @export_range(2.0, 60.0, 0.5) var spring_stiffness: float = 18.0
-@export_range(1.0, 30.0, 0.5) var spring_damping: float = 7.5
+@export_range(1.0, 30.0, 0.5) var spring_damping: float = 8.0
 @export_range(0.5, 6.0, 0.1) var max_vertical_speed: float = 3.2
 @export_range(0.15, 1.0, 0.05) var catch_velocity_retain: float = 0.48
 
@@ -616,16 +618,16 @@ func _rebuild_mechanism() -> void:
 	_clear_generated_children()
 
 	var eff_height: float = _get_effective_frame_height()
-	var cast_iron_mat := _make_mat(Color(0.16, 0.17, 0.19), 0.78, 0.46)
-	var steel_mat := _make_mat(Color(0.26, 0.28, 0.31), 0.82, 0.38)
-	var brass_mat := _make_mat(Color(0.76, 0.60, 0.26), 0.86, 0.28)
+	var cast_iron_mat := Finish.finish(Finish.iron, 0.69, 0.46)
+	var steel_mat := Finish.finish(Finish.steel, 0.74, 0.38)
+	var brass_mat := Finish.hardware()
 	_ratchet_pawl_mat = _make_mat(Color(0.82, 0.66, 0.28), 0.86, 0.26)
-	var oak_mat := _make_mat(Color(0.36, 0.23, 0.13), 0.04, 0.72)
-	var plank_mat := _make_mat(Color(0.48, 0.33, 0.19), 0.03, 0.76)
-	_rope_mat = _make_mat(Color(0.42, 0.34, 0.22), 0.08, 0.86)
-	var dial_face_mat := _make_mat(Color(0.90, 0.86, 0.76), 0.04, 0.55)
-	var needle_mat := _make_mat(Color(0.78, 0.16, 0.12), 0.25, 0.36, 0.25)
-	var threshold_tick_mat := _make_mat(Color(0.20, 0.82, 0.42), 0.20, 0.35, 0.65)
+	var oak_mat := Finish.wood(Finish.timber)
+	var plank_mat := Finish.wood(Finish.board)
+	_rope_mat = Finish.finish(Finish.cord, 0.0, 0.86)
+	var dial_face_mat := Finish.finish(Finish.porcelain, 0.02, 0.54)
+	var needle_mat := Finish.finish(Finish.blocked, 0.08, 0.35)
+	var threshold_tick_mat := Finish.finish(Finish.valid, 0.1, 0.4)
 	_status_beacon_mat = _make_mat(Color(0.86, 0.34, 0.16), 0.12, 0.32, 0.75)
 
 	_structure_root = Node3D.new()

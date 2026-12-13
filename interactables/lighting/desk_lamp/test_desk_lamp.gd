@@ -1,16 +1,10 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 
 const DeskLampScript := preload("res://interactables/lighting/desk_lamp/DeskLamp.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 
 @onready var _desk: Node3D = $StudyDesk
 @onready var _lamp: DeskLampScript = $DeskLamp
-@onready var _player: ShoulderPlayer3D = $Player
 
-var _inventory: Node
-var _inventory_hud: CanvasLayer
-var _status_label: Label
 var _targets: Array[Dictionary] = []
 var _occluder: StaticBody3D
 var _occluder_active: bool = false
@@ -34,36 +28,15 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	R18n.set_locale("zh")
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
 func _on_level_ready() -> void:
+	preload("res://framework/rendering/post/CoolDarkroomVisuals.gd").attach_edge_pass(_player.camera)
+	_inventory_hud.reserved_world_keys.assign([KEY_B])
 	_enforce_dark_room_environment()
 	_build_desk_and_targets()
 	_build_occluder()
-	_mount_inventory_hud()
-	_build_status_overlay()
 
 	_lamp.configure_interactable("toggle_desk_lamp", _lamp.title_key, _lamp.verb_key, "desk_lamp", true, Vector3(0.0, 0.28, 0.0))
 	_lamp.lit_targets_changed.connect(_on_lit_targets_changed)
-	if is_instance_valid(_player):
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
-		_player.pitch = deg_to_rad(-16.0)
 	_update_hud()
 
 
@@ -81,16 +54,7 @@ func _enforce_dark_room_environment() -> void:
 			dl.queue_free()
 	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
 	if is_instance_valid(world_env) and world_env.environment != null:
-		var env := world_env.environment
-		env.background_mode = Environment.BG_COLOR
-		env.background_color = Color(0.005, 0.007, 0.012, 1.0)
-		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-		env.ambient_light_sky_contribution = 0.0
-		env.ambient_light_color = Color(0.10, 0.13, 0.20, 1.0)
-		env.ambient_light_energy = 0.018
-		env.tonemap_mode = Environment.TONE_MAPPER_AGX
-		env.tonemap_exposure = 0.95
-		env.fog_enabled = false
+		preload("res://framework/rendering/post/CoolDarkroomVisuals.gd").apply_cool_darkroom_environment(world_env.environment)
 
 
 func _disable_whitebox_fresnel_in_scene() -> void:
@@ -119,38 +83,6 @@ func _disable_whitebox_fresnel_in_scene() -> void:
 						copy2.set_shader_parameter("fresnel_strength", 0.0)
 						clones[sm2] = copy2
 					mi.set_surface_override_material(i, clones[sm2])
-
-
-func _mount_inventory_hud() -> void:
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 14)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _get_table_top_y() -> float:
@@ -261,6 +193,8 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if _has_active_modal():
+		return
 	var changed := false
 	if Input.is_key_pressed(KEY_J):
 		_lamp.rotate_head(75.0 * delta)
@@ -273,6 +207,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _has_active_modal():
+		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_B:
 			_occluder_active = not _occluder_active

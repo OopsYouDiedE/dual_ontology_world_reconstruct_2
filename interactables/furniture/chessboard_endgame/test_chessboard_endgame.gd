@@ -1,8 +1,7 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
+const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 
 const ChessboardScript := preload("res://interactables/furniture/chessboard_endgame/ChessboardEndgame.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 
 const FEN_PRESETS: Array[Dictionary] = [
 	{
@@ -38,11 +37,7 @@ const FEN_PRESETS: Array[Dictionary] = [
 ]
 
 @onready var _chess: ChessboardScript = $ChessboardEndgame
-@onready var _player: ShoulderPlayer3D = $Player
 
-var _inventory: Node
-var _inventory_hud: CanvasLayer
-var _status_label: Label
 var _preset_name: String = "经典残局(默认)"
 var _last_event: String = "走近棋盘按 [E] 进入对局并自动迁移机位"
 var _signal_log: PackedStringArray = []
@@ -77,33 +72,12 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	R18n.set_locale("zh")
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
 func _on_level_ready() -> void:
-	_mount_inventory_hud()
-	_build_status_overlay()
 	_build_right_config_panel()
 
 	_chess.configure_interactable("play_chess", "[ID:chessboard_endgame]", "[ID:chessboard_play]", "chessboard_endgame", true, Vector3(0.0, 0.16, 0.0))
 	_connect_chess_signals()
 	if is_instance_valid(_player):
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
 		_player.pitch = deg_to_rad(-14.0)
 	_sync_right_panel_from_chess()
 	_update_hud()
@@ -125,40 +99,9 @@ func _connect_chess_signals() -> void:
 	_chess.board_reconfigured.connect(_on_board_reconfigured)
 
 
-func _mount_inventory_hud() -> void:
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 14)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
-
-
 func _build_right_config_panel() -> void:
 	_right_panel = PanelContainer.new()
+	_right_panel.hide()
 	_right_panel.name = "RightConfigPanel"
 	_right_panel.anchor_left = 1.0
 	_right_panel.anchor_right = 1.0
@@ -170,12 +113,7 @@ func _build_right_config_panel() -> void:
 	_right_panel.offset_bottom = 520.0
 	_right_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.88)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.72)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(12)
+	var style := Palette.box(Palette.background, Vector2(14, 10), 10, Palette.line)
 	_right_panel.add_theme_stylebox_override("panel", style)
 
 	var font: Font = UiStyle.make_font()
@@ -187,7 +125,7 @@ func _build_right_config_panel() -> void:
 	header.text = "右侧残局配置 (固定标准 8x8)"
 	header.add_theme_font_override("font", font)
 	header.add_theme_font_size_override("font_size", 15)
-	header.add_theme_color_override("font_color", Color("f4d99b"))
+	header.add_theme_color_override("font_color", Palette.accent)
 	vbox.add_child(header)
 
 	# 预设 FEN 快捷按钮
@@ -195,7 +133,7 @@ func _build_right_config_panel() -> void:
 	preset_label.text = "标准 FEN 预设 (快捷键 1-5):"
 	preset_label.add_theme_font_override("font", font)
 	preset_label.add_theme_font_size_override("font_size", 12)
-	preset_label.add_theme_color_override("font_color", Color("c9d1dc"))
+	preset_label.add_theme_color_override("font_color", Palette.muted)
 	vbox.add_child(preset_label)
 
 	var preset_grid := GridContainer.new()
@@ -206,7 +144,7 @@ func _build_right_config_panel() -> void:
 
 	for i in range(FEN_PRESETS.size()):
 		var preset: Dictionary = FEN_PRESETS[i]
-		var btn := Button.new()
+		var btn := Palette.button("", false, 12)
 		btn.name = "PresetBtn_%d" % i
 		btn.text = "[%d] %s" % [i + 1, String(preset["name"])]
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -223,7 +161,7 @@ func _build_right_config_panel() -> void:
 	fen_title.text = "初始棋局 (标准 FEN):"
 	fen_title.add_theme_font_override("font", font)
 	fen_title.add_theme_font_size_override("font_size", 12)
-	fen_title.add_theme_color_override("font_color", Color("c9d1dc"))
+	fen_title.add_theme_color_override("font_color", Palette.muted)
 	vbox.add_child(fen_title)
 
 	var fen_row := HBoxContainer.new()
@@ -241,7 +179,7 @@ func _build_right_config_panel() -> void:
 	)
 	fen_row.add_child(_fen_edit)
 
-	var apply_btn := Button.new()
+	var apply_btn := Palette.button("", false, 12)
 	apply_btn.name = "ApplyFenBtn"
 	apply_btn.text = "应用"
 	apply_btn.add_theme_font_override("font", font)
@@ -254,7 +192,7 @@ func _build_right_config_panel() -> void:
 	_fen_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_fen_feedback_label.add_theme_font_override("font", font)
 	_fen_feedback_label.add_theme_font_size_override("font_size", 11)
-	_fen_feedback_label.add_theme_color_override("font_color", Color("9cd6a3"))
+	_fen_feedback_label.add_theme_color_override("font_color", Palette.mint)
 	vbox.add_child(_fen_feedback_label)
 
 	# 谁先走
@@ -319,7 +257,7 @@ func _build_right_config_panel() -> void:
 	limit_row.add_child(_max_moves_spin)
 
 	# 重置按钮
-	_reset_btn = Button.new()
+	_reset_btn = Palette.button("", false, 12)
 	_reset_btn.name = "ResetBoardBtn"
 	_reset_btn.text = "重置当前棋局 (R)"
 	_reset_btn.add_theme_font_override("font", font)
@@ -332,7 +270,7 @@ func _build_right_config_panel() -> void:
 	log_title.text = "实时信号与终局日志:"
 	log_title.add_theme_font_override("font", font)
 	log_title.add_theme_font_size_override("font_size", 12)
-	log_title.add_theme_color_override("font_color", Color("f4d99b"))
+	log_title.add_theme_color_override("font_color", Palette.accent)
 	vbox.add_child(log_title)
 
 	_signal_log_label = Label.new()
@@ -360,10 +298,10 @@ func _sync_right_panel_from_chess() -> void:
 	_reset_btn.text = "重置当前棋局 (R)" if _chess.allow_retry else "已禁止重下 (allow_retry=false)"
 	if _chess.used_fallback_fen and not _chess.last_fen_error.is_empty():
 		_fen_feedback_label.text = "FEN 无效已回退: %s" % _chess.last_fen_error
-		_fen_feedback_label.add_theme_color_override("font_color", Color("f28b82"))
+		_fen_feedback_label.add_theme_color_override("font_color", Palette.danger)
 	else:
 		_fen_feedback_label.text = "FEN 有效 (%d 枚棋子)" % _chess.get_piece_count()
-		_fen_feedback_label.add_theme_color_override("font_color", Color("9cd6a3"))
+		_fen_feedback_label.add_theme_color_override("font_color", Palette.mint)
 	_syncing_ui = false
 
 
@@ -405,7 +343,7 @@ func _exit_chess_mode() -> void:
 		return
 	_chess.set_playing_external(false)
 	_player.leave_focus()
-	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	if is_instance_valid(runtime):
 		runtime.refresh_interactions()
 	_last_event = "已返回角色第三人称视角"

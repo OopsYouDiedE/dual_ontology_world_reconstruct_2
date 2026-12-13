@@ -148,7 +148,10 @@ static func _try_read(abs_path: String) -> Dictionary:
 	if nl <= 0:
 		return {"status": "corrupt", "source": abs_path}
 
-	var header: Variant = JSON.parse_string(raw.substr(0, nl))
+	var parser := JSON.new()
+	if parser.parse(raw.substr(0, nl)) != OK:
+		return {"status": "corrupt", "source": abs_path}
+	var header: Variant = parser.data
 	var payload := raw.substr(nl + 1)
 	if not (header is Dictionary):
 		return {"status": "corrupt", "source": abs_path}

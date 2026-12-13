@@ -176,6 +176,6 @@ size_preset = "table_40"
 mirror_yaw_deg = 0.0
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.02, 2.8)
 script = ExtResource("5_player")
 hero_id = "whitebox"

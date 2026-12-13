@@ -100,7 +100,9 @@ func _physics_process(_dt: float) -> void:
 func _refresh_occlusion_cache_physics() -> void:
 	if _pending_occlusion_checks.is_empty():
 		return
-	var cam: Camera3D = _view.get("camera", null) as Camera3D
+	if not is_instance_valid(_view.get("camera")):
+		return
+	var cam := _view.camera as Camera3D
 	if not is_instance_valid(cam) or not cam.is_inside_tree() or cam.get_world_3d() == null:
 		return
 	var space := cam.get_world_3d().direct_space_state
@@ -119,7 +121,7 @@ func _refresh_occlusion_cache_physics() -> void:
 		else:
 			exclude = []
 			exclude.append_array(player_exclude)
-			var target_node: Node = _node_by_group_id.get(gid, null) as Node
+			var target_node: Variant = _node_by_group_id.get(gid)
 			if is_instance_valid(target_node):
 				_collect_target_rids(target_node, exclude)
 			exclude_by_gid[gid] = exclude
@@ -133,6 +135,8 @@ func refresh() -> void:
 	var view_data: Dictionary = view_provider.call() if view_provider.is_valid() else {}
 	if not bool(view_data.get("can_show", false)) or not is_instance_valid(view_data.get("camera", null)):
 		_last_groups = []
+		_pending_occlusion_checks.clear()
+		_node_by_group_id.clear()
 		presenter.sync_groups(null, Rect2(), Vector2.ONE, Vector3.ZERO, _last_groups, false)
 		return
 	_view = view_data
@@ -143,6 +147,8 @@ func refresh() -> void:
 		view_data.get("player_pos", Vector3.ZERO), filtered, true)
 
 func hide_all() -> void:
+	_pending_occlusion_checks.clear()
+	_node_by_group_id.clear()
 	_last_groups = []
 	if presenter != null:
 		presenter.sync_groups(null, Rect2(), Vector2.ONE, Vector3.ZERO, _last_groups, false)
@@ -224,7 +230,7 @@ func _filter_groups_for_view(groups: Array[Dictionary], view_data: Dictionary) -
 						if not exclude_ready:
 							exclude = []
 							exclude.append_array(player_exclude)
-							var target_node: Node = _node_by_group_id.get(gid, null) as Node
+							var target_node: Variant = _node_by_group_id.get(gid)
 							if is_instance_valid(target_node):
 								_collect_target_rids(target_node, exclude)
 							exclude_ready = true

@@ -52,12 +52,54 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	animation.play(&"idle")
 	return true
 
+## The prototype GLB has a single skinned surface. Color rigid segments by bind
+## name without editing the imported mesh or depending on the bone ordering.
+static func _finish_mannequin(part: MeshInstance3D) -> bool:
+	if part.skin == null or part.mesh.get_surface_count() != 1 or part.mesh.get_blend_shape_count() != 0:
+		return false
+	var arrays := part.mesh.surface_get_arrays(0)
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	if bones.size() != vertices.size() * 4:
+		return false
+	var tones := PackedColorArray()
+	var palette := preload("res://framework/rendering/WhiteboxStyle.tres")
+	for i in part.skin.get_bind_count():
+		var bone := String(part.skin.get_bind_name(i))
+		var tone := palette.porcelain
+		if bone.ends_with("Neck") or bone.ends_with("Hand") or bone.ends_with("Foot") or bone.ends_with("ToeBase"):
+			tone = palette.iron
+		elif bone.ends_with("Shoulder"):
+			tone = palette.brass
+		elif bone.ends_with("Hips") or bone.ends_with("Spine"):
+			tone = palette.steel
+		elif bone.ends_with("Leg") or bone.ends_with("ForeArm"):
+			tone = Color("a4b1bc")
+		tones.append(tone)
+	var colors := PackedColorArray()
+	for i in vertices.size():
+		colors.append(tones[bones[i * 4]])
+	arrays[Mesh.ARRAY_COLOR] = colors
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var finish := StandardMaterial3D.new()
+	finish.vertex_color_use_as_albedo = true
+	finish.vertex_color_is_srgb = true
+	finish.roughness = 0.64
+	part.mesh = mesh
+	part.material_override = finish
+	part.set_meta("whitebox_preserve", true)
+	return true
+
+
 static func _apply_finish(body: Node3D, key: String) -> void:
 	if key == WHITEBOX_HERO_ID:
 		var shell_mat := WhiteboxRender.get_material("character")
 		var joint_mat := WhiteboxRender.get_material("character_joint")
 		for mesh: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
 			if mesh.mesh == null: continue
+			if mesh.name == "WhiteboxMannequin" and _finish_mannequin(mesh):
+				continue
 			for i in mesh.mesh.get_surface_count():
 				var base_m := mesh.mesh.surface_get_material(i)
 				var is_joint := base_m != null and base_m.resource_name.to_lower().contains("joint")

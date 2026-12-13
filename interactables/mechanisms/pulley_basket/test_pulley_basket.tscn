@@ -209,7 +209,7 @@ linked_gate_path = NodePath("../LinkedGate")
 linked_gate_travel_offset = Vector3(0, 2.2, 0)
 
 [node name="Ball40_A" parent="." instance=ExtResource("3_ball")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.21, 0.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.65, 0.21, 0.9)
 size_preset = "40x40"
 
 [node name="Ball40_B" parent="." instance=ExtResource("3_ball")]
@@ -225,6 +225,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 0.02, 0.9)
 size_preset = "40x40"
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 3.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.67, 0.02, 3.6)
 script = ExtResource("5_player")
 hero_id = "whitebox"

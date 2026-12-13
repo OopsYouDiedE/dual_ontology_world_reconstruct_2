@@ -42,6 +42,7 @@ signal table_resized(cols: int, rows: int, step: float, height: float)
 		table_height = nv
 		_request_rebuild()
 
+@export_range(0.04, 0.3, 0.01, "suffix:s") var settle_time := 0.13
 @export var show_grid_overlay: bool = true:
 	set(v):
 		show_grid_overlay = v
@@ -243,9 +244,9 @@ func _rebuild_table_geometry() -> void:
 	var foot_h := minf(0.045, leg_h * 0.40)
 	var upper_leg_h := maxf(0.04, leg_h - foot_h)
 
-	var walnut_top := _make_mat(Color(0.29, 0.19, 0.12), 0.0, 0.05, 0.52)
-	var walnut_frame := _make_mat(Color(0.22, 0.14, 0.09), 0.0, 0.04, 0.64)
-	var brass_foot := _make_mat(Color(0.68, 0.52, 0.24), 0.0, 0.72, 0.34)
+	var walnut_top := Finish.wood(Finish.timber)
+	var walnut_frame := Finish.wood(Finish.frame)
+	var brass_foot := Finish.hardware()
 
 	# 1. Colliding tabletop slab (top face at exact y = table_height)
 	_add_box(
@@ -865,7 +866,7 @@ func _play_placement_settle_bounce(obj: Node3D, target_pos: Vector3) -> void:
 	tw.bind_node(obj)
 	tw.set_trans(Tween.TRANS_BACK)
 	tw.set_ease(Tween.EASE_OUT)
-	tw.tween_property(obj, "position", target_pos, 0.11)
+	tw.tween_property(obj, "position", target_pos, settle_time)
 	tw.finished.connect(func() -> void:
 		if is_instance_valid(self) and _settle_tweens.get(obj_id, null) == tw:
 			_settle_tweens.erase(obj_id)
@@ -987,11 +988,11 @@ func update_preview(
 	var center := cell_to_local_center(cell, footprint)
 	_preview_root.position = Vector3(center.x, table_height, center.z)
 	if not valid:
-		_preview_mat.albedo_color = Color(0.96, 0.22, 0.22, 0.56)
+		_preview_mat.albedo_color = Color(Finish.blocked, 0.60)
 		if _preview_border_mat != null:
 			_preview_border_mat.albedo_color = Color(1.0, 0.48, 0.48, 0.98)
 	elif auto_rotated:
-		_preview_mat.albedo_color = Color(0.96, 0.72, 0.18, 0.54)
+		_preview_mat.albedo_color = Color(Finish.focus, 0.54)
 		if _preview_border_mat != null:
 			_preview_border_mat.albedo_color = Color(1.0, 0.88, 0.42, 0.98)
 	elif snapped:
@@ -999,7 +1000,7 @@ func update_preview(
 		if _preview_border_mat != null:
 			_preview_border_mat.albedo_color = Color(0.55, 0.98, 1.0, 0.98)
 	else:
-		_preview_mat.albedo_color = Color(0.16, 0.94, 0.46, 0.52)
+		_preview_mat.albedo_color = Color(Finish.valid, 0.58)
 		if _preview_border_mat != null:
 			_preview_border_mat.albedo_color = Color(0.45, 1.0, 0.66, 0.98)
 

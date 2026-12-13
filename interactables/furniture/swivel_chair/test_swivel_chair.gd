@@ -1,4 +1,4 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 ## Interactive whitebox arena + automated verification suite for SwivelChairProp.
 ## Covers all Round 1 mechanics:
 ##   1. Sit & Scoot (`sit_and_scoot`): [E] to sit, WASD foot-scoot, mouse/LMB/RMB/Q/E seat spin,
@@ -9,15 +9,9 @@ extends AcademyLevelBase
 ##      `set_carried_state()`), drop onto floor to stand on the 0.48m flat seat top.
 
 const SwivelChairScript := preload("res://interactables/furniture/swivel_chair/SwivelChair.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
 
 var _chair: SwivelChairScript = null
-var _player: Node3D = null
-var _inventory: Node = null
-var _inventory_hud: CanvasLayer = null
-var _status_label: Label = null
 var _pressure_plate: Area3D = null
 var _pressure_plate_mesh: MeshInstance3D = null
 
@@ -27,7 +21,6 @@ var _pressure_plate_triggered: bool = false
 var _last_audio_speed: float = 0.0
 var _last_audio_db: float = -80.0
 var _impact_count: int = 0
-var _mouse_spin_accum: float = 0.0
 var _hud_refresh_accum: float = 0.0
 var _last_feedback: String = "[E] Sit/Dismount | [WASD] Scoot | [Q/C] Spin | [R/F] Height | [P] Shove | [F8] Auto-Verify"
 
@@ -50,26 +43,8 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	set_meta("disable_whitebox_studio_lights", true)
-
-
 func get_chair() -> SwivelChairScript:
 	return _chair
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_camera() -> Camera3D:
-	if is_instance_valid(_player) and _player.get("camera") is Camera3D:
-		return _player.get("camera") as Camera3D
-	return super.get_level_camera()
 
 
 func is_pressure_plate_triggered() -> bool:
@@ -77,9 +52,10 @@ func is_pressure_plate_triggered() -> bool:
 
 
 func _on_level_ready() -> void:
-	_player = get_node_or_null("Player") as Node3D
+	_inventory_hud.reserved_world_keys.assign([KEY_F])
 	_chair = get_node_or_null("SwivelChair") as SwivelChairScript
 	_build_test_arena()
+	_player.interactive_prop_dismounted.connect(_chair_released)
 	if _chair == null:
 		_chair = SwivelChairScript.new()
 		_chair.name = "SwivelChair"
@@ -91,28 +67,30 @@ func _on_level_ready() -> void:
 	if not _chair.impact_detected.is_connected(_on_chair_impact):
 		_chair.impact_detected.connect(_on_chair_impact)
 
-	_mount_inventory_hud()
-	_build_status_overlay()
+	_bind_test_inventory()
 	_update_hud()
 
 
-func _physics_process(delta: float) -> void:
-	if is_instance_valid(_seated_chair) and _seated_chair.is_occupied():
-		_drive_seated_chair(delta)
+func _chair_released(_prop: Node3D, _velocity: Vector3) -> void:
+	_seated_chair = null
+	_last_feedback = "已离开转椅"
+	_update_hud()
 
 
 func _process(delta: float) -> void:
 	_hud_refresh_accum += delta
-	if _hud_refresh_accum >= 0.08:
+	if _status_panel.visible and _hud_refresh_accum >= 0.08:
 		_hud_refresh_accum = 0.0
 		_update_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _has_active_modal():
+		return
 	if is_instance_valid(_seated_chair) and _seated_chair.is_occupied():
 		if event is InputEventMouseMotion:
 			var mm := event as InputEventMouseMotion
-			_mouse_spin_accum += -mm.relative.x * 0.035
+			_seated_chair.apply_seat_spin_impulse(clampf(-mm.relative.x * 0.022, -1.2, 1.2))
 		elif event is InputEventKey:
 			var ke := event as InputEventKey
 			if ke.pressed and not ke.echo:
@@ -171,6 +149,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
+	if action_id.begins_with("carry_ball::") or action_id.begins_with("carry_crate::"):
+		_carry_cargo(action_id)
+		return
 	if action_id.begins_with("sit_swivel_chair::"):
 		var id_str := action_id.trim_prefix("sit_swivel_chair::")
 		if id_str.is_valid_int():
@@ -193,16 +174,10 @@ func try_sit_chair(chair: SwivelChairScript) -> Dictionary:
 		return {"ok": false, "reason": "invalid_chair"}
 	if not chair.can_sit():
 		return {"ok": false, "reason": "cannot_sit"}
-	var rider: Node3D = _player if is_instance_valid(_player) else self
-	if not chair.enter_sit_and_scoot(rider):
+	if not _player.mount_interactive_prop(chair):
 		return {"ok": false, "reason": "enter_failed"}
 	_seated_chair = chair
-	_mouse_spin_accum = 0.0
-	if is_instance_valid(_player):
-		if _player.has_method("set_physics_process"):
-			_player.set_physics_process(false)
-		var seat_xf := chair.get_seat_world_transform()
-		_player.global_position = seat_xf.origin
+	_player.global_position = chair.get_seat_world_transform().origin
 	_last_feedback = "Seated! [WASD] Scoot | [Q/C / Mouse / LMB / RMB] Spin | [R/F] Height | [Space/E] Dismount"
 	_update_hud()
 	return {"ok": true, "chair": chair}
@@ -211,53 +186,8 @@ func try_sit_chair(chair: SwivelChairScript) -> Dictionary:
 func exit_seated_chair() -> Dictionary:
 	if not is_instance_valid(_seated_chair):
 		return {"ok": false, "reason": "not_seated"}
-	var dismount_pos := _seated_chair.exit_sit_and_scoot()
-	_seated_chair = null
-	_mouse_spin_accum = 0.0
-	if is_instance_valid(_player):
-		_player.global_position = dismount_pos
-		if _player.has_method("set_physics_process"):
-			_player.set_physics_process(true)
-	_last_feedback = "Dismounted swivel chair cleanly."
-	_update_hud()
-	return {"ok": true, "dismount_pos": dismount_pos}
-
-
-func _drive_seated_chair(delta: float) -> void:
-	var wish_local := Vector3.ZERO
-	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-		wish_local.z -= 1.0
-	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-		wish_local.z += 1.0
-	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-		wish_local.x -= 1.0
-	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-		wish_local.x += 1.0
-
-	var seat_xf := _seated_chair.get_seat_world_transform()
-	var fwd := -seat_xf.basis.z
-	fwd.y = 0.0
-	fwd = fwd.normalized() if fwd.length_squared() > 0.0001 else Vector3.FORWARD
-	var right := seat_xf.basis.x
-	right.y = 0.0
-	right = right.normalized() if right.length_squared() > 0.0001 else Vector3.RIGHT
-	var wish_world := right * wish_local.x - fwd * wish_local.z
-
-	var spin_input := 0.0
-	if Input.is_key_pressed(KEY_Q) or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		spin_input += 1.0
-	if Input.is_key_pressed(KEY_C) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		spin_input -= 1.0
-	if absf(_mouse_spin_accum) > 0.001:
-		_seated_chair.apply_seat_spin_impulse(_mouse_spin_accum)
-		_mouse_spin_accum = 0.0
-
-	var sprinting := Input.is_key_pressed(KEY_SHIFT)
-	_seated_chair.apply_sit_scoot_input(wish_world, spin_input, sprinting, delta)
-
-	if is_instance_valid(_player):
-		var updated_xf := _seated_chair.get_seat_world_transform()
-		_player.global_position = updated_xf.origin
+	_player.dismount_interactive_prop()
+	return {"ok": true, "dismount_pos": _player.global_position}
 
 
 # ── Carry & Step-Stool Flow ──────────────────────────────────────────────────
@@ -739,40 +669,9 @@ func _on_chair_impact(_impact_speed: float, _collider: Node) -> void:
 	_impact_count += 1
 
 
-func _mount_inventory_hud() -> void:
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
+func _bind_test_inventory() -> void:
 	if _inventory.has_signal("items_dropped_to_world"):
 		_inventory.connect("items_dropped_to_world", Callable(self, "_on_items_dropped_to_world"))
-
-
-func _build_status_overlay() -> void:
-	if ui_layer == null:
-		return
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 13)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _update_hud() -> void:

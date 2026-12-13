@@ -1,6 +1,8 @@
 @tool
 class_name SwingProp
 extends Node3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s Eastern Empire timber-and-brass courtyard swing driven by a stable damped forced
 ## pendulum solver (zero Godot joint jitter/explosion) with rhythmic W/S pumping,
 ## tangential Space launch dismount, and external RigidBody3D / player impact coupling.
@@ -37,7 +39,7 @@ const LATERAL_DAMPING: float = 2.6
 const LATERAL_RESTORING_SCALE: float = 1.45
 const LATERAL_IMPULSE_COUPLING: float = 0.65
 const SHACKLE_PULSE_MAX_EMISSION: float = 0.42
-const SHACKLE_SWEET_SPOT_EMISSION: float = 0.58
+const SHACKLE_SWEET_SPOT_EMISSION: float = 0.44
 const SEAT_DIP_STIFFNESS: float = 140.0
 const SEAT_DIP_DAMPING: float = 19.5
 const SEAT_DIP_MAX_OFFSET: float = 0.075
@@ -87,7 +89,7 @@ signal swing_impacted(collider: Node, angular_impulse: float)
 	set(value):
 		max_lateral_angle_deg = clampf(value, 4.0, 22.0)
 
-@export_range(0.5, 16.0, 0.1) var pump_accel: float = 2.4:
+@export_range(0.5, 16.0, 0.1) var pump_accel: float = 2.5:
 	set(value):
 		pump_accel = maxf(value, 0.1)
 
@@ -1195,17 +1197,17 @@ func _apply_velocity_impact_core(
 
 func _init_materials() -> void:
 	if _mat_walnut == null:
-		_mat_walnut = _make_mat(Color(0.22, 0.13, 0.08, 1.0), 0.04, 0.64)
+		_mat_walnut = Finish.wood(Finish.frame)
 	if _mat_seat_wood == null:
-		_mat_seat_wood = _make_mat(Color(0.32, 0.20, 0.12, 1.0), 0.03, 0.58)
+		_mat_seat_wood = Finish.wood(Finish.board)
 	if _mat_brass == null:
-		_mat_brass = _make_mat(Color(0.74, 0.58, 0.27, 1.0), 0.82, 0.30)
+		_mat_brass = Finish.hardware()
 	if _mat_shackle_brass == null:
 		_mat_shackle_brass = _make_mat(Color(0.76, 0.60, 0.28, 1.0), 0.84, 0.30)
 	if _mat_iron == null:
-		_mat_iron = _make_mat(Color(0.18, 0.19, 0.21, 1.0), 0.84, 0.42)
+		_mat_iron = Finish.finish(Finish.iron, 0.69, 0.46)
 	if _mat_rope == null:
-		_mat_rope = _make_mat(Color(0.62, 0.52, 0.36, 1.0), 0.0, 0.90)
+		_mat_rope = Finish.finish(Finish.cord, 0.0, 0.86)
 
 
 func _rebuild_swing() -> void:
@@ -1571,6 +1573,8 @@ func _resolve_localized_text(key: String) -> String:
 	if key.is_empty():
 		return ""
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key
 
 

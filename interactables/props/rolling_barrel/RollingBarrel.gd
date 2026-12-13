@@ -1,6 +1,8 @@
 @tool
 class_name RollingBarrelProp
 extends RigidBody3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s HK-Chongqing dock/warehouse iron-hooped oak rolling barrel prop.
 ## Physical dimensions: diameter 0.64m (radius 0.32m), height 0.90m (half-height 0.45m).
 ## Dual-state physics:
@@ -50,7 +52,7 @@ const MAX_SLOPE_UPRIGHT_LIFT: float = 0.22
 const MIN_FLOOR_NORMAL_Y: float = 0.55
 
 # Smooth visual transition duration for tip_over / stand_up
-const STATE_TRANSITION_DURATION: float = 0.18
+const STATE_TRANSITION_DURATION: float = 0.21
 
 # Variant presets: mass, visuals, differentiated ride/push/impact tuning, and acoustic profile
 const VARIANT_PRESETS: Dictionary = {
@@ -1206,13 +1208,13 @@ func _rebuild_visuals() -> void:
 	add_child(_visual_root)
 
 	# Allocate reusable materials once; rapid variant switches update these in-place (zero node leaks)
-	_oak_body_mat = _make_mat(Color(0.36, 0.23, 0.13, 1.0), 0.03, 0.78)
-	_oak_lid_mat = _make_mat(Color(0.45, 0.30, 0.17, 1.0), 0.02, 0.80)
-	_oak_trim_mat = _make_mat(Color(0.28, 0.17, 0.09, 1.0), 0.03, 0.74)
-	_iron_hoop_mat = _make_mat(Color(0.16, 0.17, 0.19, 1.0), 0.84, 0.42)
-	_iron_rivet_mat = _make_mat(Color(0.24, 0.25, 0.28, 1.0), 0.88, 0.34)
-	_brass_bung_mat = _make_mat(Color(0.68, 0.52, 0.24, 1.0), 0.80, 0.32)
-	var hazard_mat := _make_mat(Color(0.64, 0.16, 0.12, 1.0), 0.06, 0.62)
+	_oak_body_mat = Finish.wood(Finish.timber)
+	_oak_lid_mat = Finish.wood(Finish.board)
+	_oak_trim_mat = Finish.wood(Finish.frame)
+	_iron_hoop_mat = Finish.finish(Finish.iron, 0.69, 0.46)
+	_iron_rivet_mat = Finish.finish(Finish.steel, 0.74, 0.38)
+	_brass_bung_mat = Finish.hardware()
+	var hazard_mat := Finish.finish(Finish.blocked, 0.08, 0.35)
 
 	# 1. Three-segment non-overlapping oak barrel body (subtle authentic bilge, zero Z-fighting)
 	_add_cylinder(
@@ -1362,6 +1364,8 @@ func _resolve_localized_text(key: String, fallback: String) -> String:
 	if key.is_empty():
 		return fallback
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key
 
 

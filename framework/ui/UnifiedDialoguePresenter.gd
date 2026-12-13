@@ -8,11 +8,10 @@ class_name UnifiedDialoguePresenter
 ## - Automatically hides subtitles while full-screen modal panels (e.g. 1-2 2D Survey Board) are open,
 ##   while keeping subtitles visible when lightweight translucent overlays (e.g. InventoryHud) are open
 ## - Filters punctuation-only / whitespace-only lines (eliminating empty "旁白: 。" captions)
-## - Reinforces bottom-right interaction prompt card with high-contrast #F2F4F8 text, highlighted [E] badge,
-##   and deep translucent backdrop plate
 
 const CaptionsScene := preload("res://framework/ui/AcademyCaptions.gd")
 const VoiceSynthScript := preload("res://framework/ui/VoiceSynth.gd")
+const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const UiStyle := preload("res://framework/ui/UiTheme.gd")
 
 const VO_CAPTION_TAIL_S := 0.45
@@ -43,8 +42,6 @@ var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_remaining := 0.0
 var _toast_duration := TOAST_DEFAULT_DURATION
-var _ui_parent_ref: Node
-var _prompt_overlay: Control
 var _vo_player: AudioStreamPlayer
 var _vo_active := false
 var _vo_active_id: StringName = &""
@@ -84,140 +81,6 @@ class _DecoupledCaptionContainer extends CaptionsScene:
 		_allow_clear_narrator = false
 
 
-class _InteractionPromptContrastOverlay extends Control:
-	const COL_TEXT_MAIN := Color("F2F4F8")
-	const COL_TEXT_SUB := Color("E2E7F0")
-	const COL_TEXT_TAG := Color("D8DFEA")
-	const COL_BRASS := Color("C9A35B")
-	const COL_BRASS_HI := Color("FFE4A3")
-	const COL_KEY_TEXT := Color("FFFDF5")
-	const COL_BLOCKED := Color("D96B6B")
-
-	var hud_ref: Control = null
-	var font: Font = null
-
-	func _init() -> void:
-		name = "InteractionPromptContrastOverlay"
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		font = UiStyle.make_font()
-
-	func _process(_dt: float) -> void:
-		queue_redraw()
-
-	func _draw_diamond(center: Vector2, half_size: float, fill_col: Color) -> void:
-		var pts := PackedVector2Array([
-			center + Vector2(0, -half_size),
-			center + Vector2(half_size, 0),
-			center + Vector2(0, half_size),
-			center + Vector2(-half_size, 0),
-		])
-		draw_colored_polygon(pts, fill_col)
-
-	func _draw() -> void:
-		if font == null or not is_instance_valid(hud_ref) or not hud_ref.visible:
-			return
-		var active_en: Variant = hud_ref.get("active_enabled")
-		if not (active_en is bool and bool(active_en)):
-			return
-		var mode_val: Variant = hud_ref.get("mode")
-		if mode_val is int and int(mode_val) != 0:
-			return
-		var st_val: Variant = hud_ref.get("_cplus_state")
-		if not (st_val is int and (int(st_val) == 2 or int(st_val) == 3)):
-			return
-		var is_sel_bar := int(st_val) == 3
-		var items_v: Variant = hud_ref.call("_active_cplus_items") if hud_ref.has_method("_active_cplus_items") else []
-		if not (items_v is Array) or (items_v as Array).is_empty():
-			return
-		var items := items_v as Array
-		var focus_gid := str(hud_ref.get("_cplus_focus_group_id"))
-		var fg_v: Variant = hud_ref.call("_find_group", focus_gid) if hud_ref.has_method("_find_group") else {}
-		var fg: Dictionary = fg_v if fg_v is Dictionary else {}
-		var cplus_index := int(hud_ref.get("_cplus_index"))
-
-		var multi := items.size() > 1
-		var row_h := 30.0
-		var header_h := 28.0
-		var tip_h := 20.0 if (is_sel_bar and multi) else 0.0
-		var total_h := header_h + float(items.size()) * row_h + tip_h + 10.0
-
-		var title_str := str(fg.get("title", ""))
-		var state_tag := "可交互" if is_sel_bar else "靠近"
-		var tag_w := font.get_string_size(state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		var title_w := font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		var req_w := maxf(300.0, tag_w + title_w + 46.0)
-		for h_raw in items:
-			if h_raw is Dictionary:
-				var vw_req := font.get_string_size(str((h_raw as Dictionary).get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 64.0
-				req_w = maxf(req_w, vw_req)
-		if is_sel_bar and multi:
-			var tip_str := "滚轮 / 数字键切换 · 按 E 执行"
-			req_w = maxf(req_w, font.get_string_size(tip_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 24.0)
-
-		var bar_w := minf(req_w, maxf(300.0, size.x - 64.0))
-		var right_x := size.x - 32.0
-		var bottom_y := size.y - 38.0
-		var top_y := bottom_y - total_h
-		var left_x := right_x - bar_w
-		var capsule_rect := Rect2(left_x - 8.0, top_y - 4.0, bar_w + 14.0, total_h + 8.0)
-
-		var alpha := 1.0 if is_sel_bar else 0.88
-		var plate_a := 0.92 if is_sel_bar else 0.82
-		# High-readability deep translucent backdrop plate
-		draw_rect(capsule_rect, Color(0.028, 0.036, 0.055, plate_a), true)
-		draw_rect(capsule_rect, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, 0.70 if is_sel_bar else 0.42), false, 1.4)
-		draw_line(Vector2(left_x, top_y), Vector2(left_x, bottom_y), Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, 0.88 * alpha), 1.8, true)
-		_draw_diamond(Vector2(left_x, (top_y + bottom_y) * 0.5), 4.0, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha))
-
-		# Header
-		draw_string(font, Vector2(left_x + 14.0, top_y + 18.0), state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_TEXT_TAG.r, COL_TEXT_TAG.g, COL_TEXT_TAG.b, 0.92 * alpha))
-		draw_string(font, Vector2(right_x - title_w - 4.0, top_y + 19.0), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha))
-		draw_line(Vector2(left_x + 12.0, top_y + header_h), Vector2(right_x, top_y + header_h), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.62 * alpha), 1.0, true)
-
-		# Action rows: crisp #F2F4F8 main text + highlighted [E] key badge
-		for i in range(items.size()):
-			var h: Dictionary = items[i] if items[i] is Dictionary else {}
-			var ry := top_y + header_h + 6.0 + float(i) * row_h
-			var is_sel_row := is_sel_bar and i == cplus_index
-			if is_sel_row:
-				draw_rect(Rect2(left_x + 10.0, ry, bar_w - 10.0, row_h - 3.0), Color(0.86, 0.72, 0.40, 0.24), true)
-			var verb := str(h.get("verb", ""))
-			var is_e_key := is_sel_row or not multi
-			var key_str := "E" if is_e_key else str(i + 1)
-			var key_rect := Rect2(right_x - 28.0, ry + 2.5, 24.0, 22.0)
-			if is_e_key and is_sel_bar:
-				draw_rect(key_rect, Color(0.95, 0.83, 0.52, 0.30), true)
-				draw_rect(key_rect, COL_BRASS_HI, false, 1.8)
-			else:
-				draw_rect(key_rect, Color(0.11, 0.14, 0.20, 0.95 * alpha), true)
-				draw_rect(key_rect, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, 0.78 * alpha), false, 1.4)
-			var kw := font.get_string_size(key_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			var ktext_col := COL_KEY_TEXT if (is_e_key and is_sel_bar) else Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha)
-			draw_string(font, Vector2(key_rect.position.x + (key_rect.size.x - kw) * 0.5, key_rect.position.y + 15.5), key_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ktext_col)
-
-			var vw := font.get_string_size(verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-			var vcol := Color(COL_TEXT_MAIN.r, COL_TEXT_MAIN.g, COL_TEXT_MAIN.b, alpha) if (is_sel_row or not is_sel_bar) else Color(COL_TEXT_SUB.r, COL_TEXT_SUB.g, COL_TEXT_SUB.b, 0.95)
-			draw_string(font, Vector2(key_rect.position.x - vw - 10.0, ry + 18.0), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, vcol)
-
-		if is_sel_bar and multi:
-			var tip := "滚轮 / 数字键切换 · 按 E 执行"
-			var tw := font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-			draw_string(font, Vector2(right_x - tw - 2.0, bottom_y - 3.0), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_TEXT_TAG.r, COL_TEXT_TAG.g, COL_TEXT_TAG.b, 0.88))
-
-		# Mirror confirm / blocked feedback flash from DualModeInteractionHud
-		var confirm_t := float(hud_ref.get("_confirm_timer"))
-		if confirm_t > 0.0:
-			var flash := clampf(confirm_t / 0.16, 0.0, 1.0)
-			draw_rect(capsule_rect, Color(1.0, 0.96, 0.84, 0.22 * flash), true)
-			draw_rect(capsule_rect, Color(1.0, 0.95, 0.80, 0.92 * flash), false, 1.8)
-		var blocked_t := float(hud_ref.get("_blocked_timer"))
-		if blocked_t > 0.0:
-			var damp := clampf(blocked_t / 0.14, 0.0, 1.0)
-			draw_rect(capsule_rect, Color(COL_BLOCKED.r, COL_BLOCKED.g, COL_BLOCKED.b, 0.14 * damp), true)
-			draw_rect(capsule_rect, Color(COL_BLOCKED.r, COL_BLOCKED.g, COL_BLOCKED.b, 0.88 * damp), false, 1.5)
-
-
 static func _is_meaningful_caption(text: String) -> bool:
 	var trimmed := text.strip_edges()
 	if trimmed.is_empty():
@@ -239,7 +102,6 @@ func _ready() -> void:
 
 func setup(ui_parent: Node, bottom_offset := -92.0) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ui_parent_ref = ui_parent
 	if not is_instance_valid(_caption_layer):
 		_caption_layer = CanvasLayer.new()
 		_caption_layer.name = "UnifiedCaptionLayer"
@@ -265,7 +127,6 @@ func setup(ui_parent: Node, bottom_offset := -92.0) -> void:
 		voice = VoiceSynthScript.new()
 		voice.process_mode = Node.PROCESS_MODE_ALWAYS
 		add_child(voice)
-	_ensure_prompt_overlay(ui_parent)
 	_ensure_vo_player()
 
 
@@ -285,17 +146,7 @@ func _ensure_toast_slot() -> void:
 	_toast_panel.name = "SystemToastPill"
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_panel.visible = false
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.030, 0.038, 0.056, 0.90)
-	sb.border_color = Color(0.95, 0.84, 0.56, 0.72)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(5)
-	sb.content_margin_left = 18.0
-	sb.content_margin_right = 18.0
-	sb.content_margin_top = 7.0
-	sb.content_margin_bottom = 7.0
-	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
-	sb.shadow_size = 8
+	var sb := Palette.box(Palette.background, Vector2(16, 9), 8, Palette.line)
 	_toast_panel.add_theme_stylebox_override("panel", sb)
 	_toast_anchor.add_child(_toast_panel)
 
@@ -305,31 +156,10 @@ func _ensure_toast_slot() -> void:
 	_toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_label.add_theme_font_override("font", font)
 	_toast_label.add_theme_font_size_override("font_size", 16)
-	_toast_label.add_theme_color_override("font_color", Color("F2F4F8"))
+	_toast_label.add_theme_color_override("font_color", Palette.text)
 	_toast_label.add_theme_color_override("font_outline_color", Color(0.02, 0.025, 0.04, 0.92))
 	_toast_label.add_theme_constant_override("outline_size", 3)
 	_toast_panel.add_child(_toast_label)
-
-
-func _ensure_prompt_overlay(ui_parent: Node) -> void:
-	if not is_instance_valid(ui_parent):
-		return
-	var hud := ui_parent.get_node_or_null("DualModeInteractionHud") as Control
-	if hud == null:
-		for c in ui_parent.get_children():
-			if c is Control and c.get_script() != null and str((c.get_script() as Script).resource_path).ends_with("DualModeInteractionHud.gd"):
-				hud = c as Control
-				break
-	if hud == null:
-		return
-	hud.modulate = Color(1.06, 1.06, 1.06, 1.0)
-	if not is_instance_valid(_prompt_overlay):
-		var ov := _InteractionPromptContrastOverlay.new()
-		ov.hud_ref = hud
-		ui_parent.add_child(ov)
-		var hud_idx := hud.get_index()
-		ui_parent.move_child(ov, mini(hud_idx + 1, ui_parent.get_child_count() - 1))
-		_prompt_overlay = ov
 
 
 func _boost_caption_contrast() -> void:
@@ -345,7 +175,7 @@ func _boost_caption_contrast() -> void:
 		var sb := lbl.get_theme_stylebox("normal")
 		if sb is StyleBoxFlat:
 			var flat := sb as StyleBoxFlat
-			flat.bg_color = Color(0.025, 0.028, 0.036, maxf(flat.bg_color.a, 0.84))
+			flat.bg_color = Palette.background
 
 
 func set_fullscreen_modal_override(active: bool) -> void:
@@ -531,8 +361,6 @@ func get_active_speakers() -> Array:
 func _process(dt: float) -> void:
 	if is_instance_valid(_caption_layer):
 		_caption_layer.visible = not _is_fullscreen_modal_active()
-	if is_instance_valid(_ui_parent_ref) and not is_instance_valid(_prompt_overlay):
-		_ensure_prompt_overlay(_ui_parent_ref)
 	if auto_advance and is_instance_valid(captions):
 		captions.advance(dt)
 	if _toast_remaining > 0.0 and is_instance_valid(_toast_panel):

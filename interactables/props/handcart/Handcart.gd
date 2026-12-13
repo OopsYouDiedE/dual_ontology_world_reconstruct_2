@@ -1,6 +1,8 @@
 @tool
 class_name HandcartProp
 extends RigidBody3D
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s dock/warehouse four-wheel wooden flatbed handcart.
 ## - ~1.22m x 0.82m usable deck (fits 6x 40x40cm crates in a 3x2 grid) with low perimeter guard rails.
 ## - Rear wrought-iron push handle (+Z) and 4 cast-iron rubber-rimmed wheels rotating with linear speed.
@@ -59,7 +61,7 @@ const CARGO_FULL_LOAD_MASS: float = 48.0
 const PUSH_MAX_SPEED_EMPTY: float = 2.75
 const PUSH_MAX_SPEED_MIN: float = 1.35
 const PUSH_SPRINT_MULT: float = 1.28
-const PUSH_ACCEL_EMPTY: float = 6.4
+const PUSH_ACCEL_EMPTY: float = 6.8
 const PUSH_ACCEL_MIN: float = 3.1
 const PUSH_BRAKE_DECEL_EMPTY: float = 6.8
 const PUSH_BRAKE_DECEL_FULL: float = 4.2
@@ -1544,13 +1546,13 @@ func _rebuild_visuals() -> void:
 	_visual_root.add_child(_deck_visual_root)
 
 	# 1900s dock/warehouse material palette (matching Crate.gd & Ball.gd)
-	var walnut_mat := _make_mat(Color(0.24, 0.15, 0.09), 0.04, 0.68)
-	var plank_a_mat := _make_mat(Color(0.58, 0.41, 0.23), 0.02, 0.76)
-	var plank_b_mat := _make_mat(Color(0.51, 0.35, 0.19), 0.02, 0.78)
-	var iron_mat := _make_mat(Color(0.18, 0.19, 0.21), 0.82, 0.40)
-	var rubber_mat := _make_mat(Color(0.11, 0.11, 0.12), 0.05, 0.88)
-	var brass_mat := _make_mat(Color(0.76, 0.60, 0.28), 0.82, 0.28)
-	var grip_mat := _make_mat(Color(0.36, 0.22, 0.13), 0.03, 0.62)
+	var walnut_mat := Finish.wood(Finish.frame)
+	var plank_a_mat := Finish.wood(Finish.board)
+	var plank_b_mat := Finish.wood(Finish.timber)
+	var iron_mat := Finish.finish(Finish.iron, 0.69, 0.46)
+	var rubber_mat := Finish.finish(Finish.rubber, 0.01, 0.88)
+	var brass_mat := Finish.hardware()
+	var grip_mat := Finish.finish(Finish.hide_color, 0.03, 0.61)
 
 	# 1) Under-chassis walnut longitudinal beams & cross-members
 	var chassis_h := 0.042
@@ -1783,6 +1785,8 @@ func _resolve_localized_text(key: String, fallback: String) -> String:
 	if key.is_empty():
 		return fallback
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key
 
 

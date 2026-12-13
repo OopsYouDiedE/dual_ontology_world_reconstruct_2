@@ -1,6 +1,11 @@
 @tool
 class_name Crate
 extends RigidBody3D
+
+const PropPhysicsProfile := preload("res://interactables/PropPhysicsProfile.gd")
+@export var physics_profile: PropPhysicsProfile = preload("res://interactables/PropPhysicsProfile.tres")
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## 1900s wooden crate interactable supporting two physical presets:
 ## - "40x40": 0.40m cube (8kg), carryable two-handed and placeable on GridTable (4x4 cells, zero offset).
 ## - "80x80": 0.80m cube (35kg), push-only heavy crate with upright angular locks.
@@ -121,15 +126,15 @@ func get_push_profile() -> Dictionary:
 		return {
 			"max_push_speed": 1.20,
 			"sprint_speed_mult": 1.12,
-			"push_accel": 6.5,
-			"push_mass": 35.0,
+			"push_accel": 6.5 / sqrt(physics_profile.mass_scale),
+			"push_mass": mass,
 			"rollable": false,
 		}
 	return {
 		"max_push_speed": 2.35,
 		"sprint_speed_mult": 1.08,
-		"push_accel": 14.0,
-		"push_mass": 8.0,
+		"push_accel": 14.0 / sqrt(physics_profile.mass_scale),
+		"push_mass": mass,
 		"rollable": false,
 	}
 
@@ -138,6 +143,8 @@ func resolve_title() -> String:
 	if title_key.is_empty():
 		return "Wooden Crate"
 	var translated := tr(title_key)
+	if translated == title_key:
+		translated = preload("res://framework/ui/R18n.gd").t(title_key)
 	return translated if not translated.is_empty() else title_key
 
 
@@ -145,6 +152,8 @@ func resolve_verb() -> String:
 	if verb_key.is_empty():
 		return "Carry"
 	var translated := tr(verb_key)
+	if translated == verb_key:
+		translated = preload("res://framework/ui/R18n.gd").t(verb_key)
 	return translated if not translated.is_empty() else verb_key
 
 
@@ -177,6 +186,7 @@ func make_inventory_item() -> Dictionary:
 	item["mesh_scene_path"] = CRATE_SCENE_PATH
 	item["size_preset"] = size_preset
 	item["category"] = "prop"
+	item["prop_instance_id"] = get_instance_id()
 	item["prop_height"] = get_crate_dimension()
 	return item
 
@@ -370,7 +380,7 @@ func _apply_physics_preset(dim: float) -> void:
 	phys_mat.bounce = 0.0
 	if size_preset == "80x80":
 		mass = 35.0
-		linear_damp = 3.5
+		linear_damp = 3.2
 		angular_damp = 8.0
 		continuous_cd = false
 		axis_lock_angular_x = true
@@ -378,12 +388,13 @@ func _apply_physics_preset(dim: float) -> void:
 		phys_mat.friction = 0.75
 	else:
 		mass = 8.0
-		linear_damp = 2.5
+		linear_damp = 2.35
 		angular_damp = 4.0
 		continuous_cd = true
 		axis_lock_angular_x = false
 		axis_lock_angular_z = false
 		phys_mat.friction = 0.65
+	physics_profile.apply(self, phys_mat)
 	physics_material_override = phys_mat
 
 	if _carried:
@@ -424,10 +435,10 @@ func _rebuild_visuals(dim: float) -> void:
 	_visual_root.set_meta(&"whitebox_preserve", true)
 	add_child(_visual_root)
 
-	var walnut_mat := _make_mat(Color(0.24, 0.15, 0.09), 0.04, 0.68)
-	var pine_mat := _make_mat(Color(0.62, 0.44, 0.25), 0.02, 0.78)
-	var slat_mat := _make_mat(Color(0.53, 0.36, 0.19), 0.02, 0.74)
-	var iron_mat := _make_mat(Color(0.18, 0.19, 0.21), 0.82, 0.40)
+	var walnut_mat := Finish.wood(Finish.frame)
+	var pine_mat := Finish.wood(Finish.board)
+	var slat_mat := Finish.wood(Finish.timber)
+	var iron_mat := Finish.finish(Finish.iron, 0.69, 0.46)
 
 	var half := dim * 0.5
 	var rail_w := dim * 0.12

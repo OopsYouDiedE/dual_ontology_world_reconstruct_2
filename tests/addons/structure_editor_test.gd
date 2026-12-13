@@ -241,6 +241,8 @@ func run() -> void:
 	trig._on_body(player, true)
 	await process_frame
 	check(trig.fire_count == 1, "once = fires a single time")
+	stranger.free()
+	player.free()
 	mover.close()
 	await create_timer(0.6).timeout
 	check(bars.position.is_equal_approx(Vector3.ZERO), "mover closes back to rest")

@@ -116,7 +116,7 @@ skirting_material = SubResource("Mat_Skirting")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.6)
 
 [node name="CrateSmall" parent="." instance=ExtResource("3_crate")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, -0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, 0, -0.2)
 size_preset = "40x40"
 
 [node name="CrateLarge" parent="." instance=ExtResource("3_crate")]
@@ -124,6 +124,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 0, -0.2)
 size_preset = "80x80"
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 1.95)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.24, 0.02, 1.95)
 script = ExtResource("4_player")
 hero_id = "whitebox"

@@ -43,7 +43,7 @@ const DRAWER_VERB_KEY := "[ID:dresser_drawer_verb]"
 
 @export_range(55.0, 75.0, 1.0) var inspect_pitch_deg: float = 64.0
 @export var open_ratio: float = 0.92
-@export var slide_duration: float = 0.36
+@export_range(0.1, 0.8, 0.01, "suffix:s") var slide_duration: float = 0.30
 @export_range(0.55, 0.98, 0.01) var quick_interact_open_threshold: float = 0.72
 @export var is_open: bool = false:
 	set(value):
@@ -128,11 +128,11 @@ func _rebuild_cabinet() -> void:
 	_next_item_id = 1
 	_init_occupancy()
 
-	var walnut_dark := _make_mat(Color(0.24, 0.15, 0.09), 0.0, 0.06, 0.62)
-	var walnut_mid := _make_mat(Color(0.32, 0.20, 0.12), 0.0, 0.05, 0.58)
-	var cedar_inner := _make_mat(Color(0.62, 0.48, 0.32), 0.0, 0.02, 0.70)
+	var walnut_dark := Finish.wood(Finish.frame)
+	var walnut_mid := Finish.wood(Finish.timber)
+	var cedar_inner := Finish.wood(Finish.board)
 	var grid_line_mat := _make_mat(Color(0.32, 0.24, 0.15), 0.0, 0.0, 0.80)
-	var brass_mat := _make_mat(Color(0.72, 0.56, 0.24), 0.0, 0.82, 0.26)
+	var brass_mat := Finish.hardware()
 
 	var inner_w: float = float(grid_cols) * cell_size
 	var inner_d: float = float(grid_rows) * cell_size

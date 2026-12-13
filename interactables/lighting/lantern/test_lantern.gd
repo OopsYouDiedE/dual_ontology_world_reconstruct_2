@@ -1,8 +1,6 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 
 const LanternScript := preload("res://interactables/lighting/lantern/Lantern.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 const COOL_DARKROOM := preload("res://framework/rendering/post/CoolDarkroomVisuals.gd")
 
 
@@ -41,11 +39,7 @@ class LightableTestProp extends StaticBody3D:
 
 @onready var _table: Node3D = $StudyTable
 @onready var _lantern: LanternScript = $Lantern
-@onready var _player: ShoulderPlayer3D = $Player
 
-var _inventory: Node
-var _inventory_hud: CanvasLayer
-var _status_label: Label
 var _targets: Array[LightableTestProp] = []
 var _divider_pillar: StaticBody3D
 var _edge_pass: MeshInstance3D = null
@@ -72,28 +66,10 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	R18n.set_locale("zh")
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
 func _on_level_ready() -> void:
 	_enforce_dark_room_environment()
 	_build_test_props_and_divider()
-	_mount_inventory_hud()
-	_build_status_overlay()
+	_bind_test_inventory()
 
 	var table_y := _get_table_top_y()
 	_lantern.position = Vector3(0.0, table_y, 0.0)
@@ -103,8 +79,6 @@ func _on_level_ready() -> void:
 
 	if is_instance_valid(_player):
 		_player.allow_lamp_toggle = true
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
 		_player.pitch = deg_to_rad(-14.0)
 		_player.lantern_toggled.connect(_on_player_lantern_toggled)
 		if is_instance_valid(_player.camera):
@@ -165,40 +139,10 @@ func _disable_whitebox_fresnel_in_scene() -> void:
 					mi.set_surface_override_material(i, clones[sm2])
 
 
-func _mount_inventory_hud() -> void:
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
+func _bind_test_inventory() -> void:
 	_inventory.inventory_changed.connect(_on_inventory_changed)
 	_inventory.hands_swapped.connect(_on_hands_swapped)
 	_inventory.items_dropped_to_world.connect(_on_items_dropped_to_world)
-
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 14)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _get_table_top_y() -> float:
@@ -492,6 +436,8 @@ func _on_lit_targets_changed(_lit_nodes: Array) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _has_active_modal():
+		return
 	if not (event is InputEventKey):
 		return
 	var ke := event as InputEventKey

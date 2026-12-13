@@ -1,20 +1,14 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 ## Playable Godot F6 whitebox test scene controller for SwingProp (test_swing.tscn).
 ## Pairs with Swing.tscn in the same folder; headless unit tests remain in test_swing.gd.
 
 const SwingPropScript := preload("res://interactables/props/swing/Swing.gd")
 const BallPropScript := preload("res://interactables/props/ball/Ball.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 
 @onready var _swing: SwingPropScript = $Swing
 @onready var _ball40: BallPropScript = $Ball40
 @onready var _crate40: RigidBody3D = $Crate40
-@onready var _player: ShoulderPlayer3D = $Player
 
-var _inventory: Node = null
-var _inventory_hud: CanvasLayer = null
-var _status_label: Label = null
 var _carried_ball: BallPropScript = null
 var _hud_refresh_accum: float = 0.0
 var _last_feedback: String = "Walk up to the swing and press [E] to sit, or pick up the 40x40 ball ([E] + hold [LMB]) to throw at it."
@@ -40,34 +34,20 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
 func get_swing() -> SwingPropScript:
 	return _swing
 
 
 func _process(delta: float) -> void:
 	_hud_refresh_accum += delta
-	if _hud_refresh_accum >= 0.06:
+	if _status_panel.visible and _hud_refresh_accum >= 0.06:
 		_hud_refresh_accum = 0.0
 		_update_hud()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _has_active_modal():
+		return
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey
 		if key_ev.pressed and not key_ev.echo and key_ev.keycode == KEY_R:
@@ -75,8 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_level_ready() -> void:
-	_mount_inventory_hud()
-	_build_status_overlay()
+	_bind_test_inventory()
 
 	if is_instance_valid(_ball40):
 		_ball_start_xf = _ball40.global_transform
@@ -85,12 +64,11 @@ func _on_level_ready() -> void:
 	if is_instance_valid(_crate40):
 		_crate_start_xf = _crate40.global_transform
 	if is_instance_valid(_swing):
+		_swing.auto_read_input = false
 		_swing.player_mounted.connect(_on_swing_player_mounted)
 		_swing.player_dismounted.connect(_on_swing_player_dismounted)
 		_swing.swing_impacted.connect(_on_swing_impacted)
 	if is_instance_valid(_player):
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
 		_player.pitch = deg_to_rad(-12.0)
 		if _player.has_signal("two_handed_throw_requested"):
 			if not _player.is_connected("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested")):
@@ -98,39 +76,9 @@ func _on_level_ready() -> void:
 	_update_hud()
 
 
-func _mount_inventory_hud() -> void:
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
+func _bind_test_inventory() -> void:
 	if _inventory.has_signal("items_dropped_to_world"):
 		_inventory.connect("items_dropped_to_world", Callable(self, "_on_items_dropped_to_world"))
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "SwingTestHudPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 13)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -139,7 +87,8 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 			if _swing.is_mounted():
 				_swing.dismount_gentle()
 			elif not is_instance_valid(_carried_ball):
-				_swing.mount_player(_player)
+				if not _player.mount_interactive_prop(_swing):
+					runtime.toast("暂时无法坐下，请先腾出双手")
 			else:
 				_last_feedback = "Drop or throw the carried ball before sitting on the swing."
 				_update_hud()

@@ -168,7 +168,7 @@ mesh = SubResource("Mesh_Pylon")
 surface_material_override/0 = SubResource("Mat_Pylon")
 
 [node name="Ball40" parent="." instance=ExtResource("2_ball")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.21, -0.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 0.21, 0.36)
 size_preset = "40x40"
 
 [node name="Ball80" parent="." instance=ExtResource("2_ball")]
@@ -180,6 +180,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.61, -1.2)
 size_preset = "120x120"
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.76, 0.02, 2.2)
 script = ExtResource("3_player")
 hero_id = "whitebox"

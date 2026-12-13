@@ -28,11 +28,11 @@ func _build_visuals() -> void:
 	add_child(_visual_root)
 
 	# 1900s dark saddle-brown leather & antique brass materials
-	var body_leather := _make_mat(Color(0.24, 0.13, 0.075), 0.0, 0.04, 0.62)
-	var flap_leather := _make_mat(Color(0.28, 0.155, 0.088), 0.0, 0.05, 0.54)
-	var dark_leather := _make_mat(Color(0.15, 0.08, 0.045), 0.0, 0.05, 0.52)
-	var stitch_trim := _make_mat(Color(0.62, 0.48, 0.30), 0.0, 0.0, 0.78)
-	var brass_mat := _make_mat(Color(0.76, 0.58, 0.24), 0.0, 0.85, 0.28)
+	var body_leather := Finish.finish(Finish.hide_color, 0.03, 0.61)
+	var flap_leather := Finish.finish(Finish.hide_color.lightened(0.09), 0.03, 0.52)
+	var dark_leather := Finish.finish(Finish.hide_color.darkened(0.38), 0.03, 0.65)
+	var stitch_trim := Finish.finish(Finish.cord, 0.0, 0.86)
+	var brass_mat := Finish.hardware()
 
 	# Bottom-center pivot: y = 0.0 is the base of the satchel.
 	# Main pouch body: 0.34m (W) x 0.24m (H) x 0.11m (D)
@@ -98,7 +98,7 @@ func apply_visual_state(state: String) -> void:
 func make_satchel_item() -> Dictionary:
 	return InventoryItemData.make_item(
 		"detective_satchel",
-		"Detective Satchel",
+		resolve_title(),
 		InventoryItemData.SIZE_LARGE,
 		Vector2i(2, 2),
 		String(InventoryItemData.CONTAINER_BAG),
@@ -111,7 +111,7 @@ func make_satchel_item() -> Dictionary:
 
 
 func equip_to_inventory(inv: Node) -> int:
-	if inv == null or not is_instance_valid(inv):
+	if not interact_enabled or inv == null or not is_instance_valid(inv):
 		return 0
 	var added_slot: Variant = inv.call("add_item", make_satchel_item())
 	if String(added_slot).is_empty():

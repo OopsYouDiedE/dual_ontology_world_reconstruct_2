@@ -58,7 +58,7 @@ const META_SOURCE: StringName = &"lit_source"
 @export_group("Detection")
 @export var target_group: StringName = &"lightable"
 @export var occlusion_mask: int = 1
-@export var scan_interval: float = 0.08
+@export_range(0.016, 0.5, 0.005, "suffix:s") var scan_interval: float = 0.065
 
 ## Synced alias for ShoulderPlayer3D.set_lantern_lit (`held_lantern.lit = ...`).
 var lit: bool:
@@ -161,9 +161,9 @@ func _build_visuals() -> void:
 	add_child(_visual_root)
 	_own_rids.clear()
 
-	var brass_dark := _make_mat(Color(0.36, 0.27, 0.13), 0.0, 0.74, 0.34)
-	var brass_bright := _make_mat(Color(0.70, 0.55, 0.25), 0.0, 0.84, 0.24)
-	var iron_grip := _make_mat(Color(0.20, 0.18, 0.16), 0.0, 0.65, 0.45)
+	var brass_dark := Finish.finish(Finish.antique, 0.70, 0.39)
+	var brass_bright := Finish.hardware()
+	var iron_grip := Finish.finish(Finish.iron, 0.69, 0.46)
 
 	_glass_mat = StandardMaterial3D.new()
 	_glass_mat.albedo_color = Color(1.0, 0.88, 0.66, 0.72)

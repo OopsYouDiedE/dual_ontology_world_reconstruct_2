@@ -1,9 +1,13 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://interactables/props/folding_ladder/test_folding_ladder_scene.gd" id="1_test"]
-[ext_resource type="Script" path="res://interactables/props/folding_ladder/FoldingLadder.gd" id="2_ladder"]
+[ext_resource type="PackedScene" path="res://interactables/props/folding_ladder/FoldingLadder.tscn" id="2_ladder"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="3_ball"]
 [ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="4_player"]
+
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="5_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="6_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="7_wall"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -11,42 +15,6 @@ background_color = Color(0.14, 0.15, 0.18, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.86, 0.88, 0.92, 1)
 ambient_light_energy = 0.60
-
-[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
-albedo_color = Color(0.74, 0.72, 0.68, 1)
-roughness = 0.88
-
-[sub_resource type="StandardMaterial3D" id="Mat_Ledge"]
-albedo_color = Color(0.56, 0.48, 0.38, 1)
-roughness = 0.80
-
-[sub_resource type="StandardMaterial3D" id="Mat_Pit"]
-albedo_color = Color(0.24, 0.25, 0.28, 1)
-roughness = 0.92
-
-[sub_resource type="BoxShape3D" id="Shape_MainFloor"]
-size = Vector3(11.2, 0.2, 12.0)
-
-[sub_resource type="BoxMesh" id="Mesh_MainFloor"]
-size = Vector3(11.2, 0.2, 12.0)
-
-[sub_resource type="BoxShape3D" id="Shape_FarIsland"]
-size = Vector3(5.0, 0.2, 12.0)
-
-[sub_resource type="BoxMesh" id="Mesh_FarIsland"]
-size = Vector3(5.0, 0.2, 12.0)
-
-[sub_resource type="BoxShape3D" id="Shape_PitFloor"]
-size = Vector3(2.4, 0.2, 12.0)
-
-[sub_resource type="BoxMesh" id="Mesh_PitFloor"]
-size = Vector3(2.4, 0.2, 12.0)
-
-[sub_resource type="BoxShape3D" id="Shape_ClimbBlock"]
-size = Vector3(5.0, 2.5, 3.2)
-
-[sub_resource type="BoxMesh" id="Mesh_ClimbBlock"]
-size = Vector3(5.0, 2.5, 3.2)
 
 [node name="TestFoldingLadder" type="Node3D"]
 script = ExtResource("1_test")
@@ -66,68 +34,133 @@ light_color = Color(0.82, 0.88, 1, 1)
 light_energy = 0.65
 omni_range = 20.0
 
-[node name="ArenaGeometry" type="Node3D" parent="."]
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("5_struct")
+template_id = "test_ladder_room"
+room_label = "LadderTestRoom"
 
-[node name="MainFloor" type="StaticBody3D" parent="ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, -0.1, 0.0)
-collision_layer = 1
-collision_mask = 0
+[node name="Floors" type="Node3D" parent="RoomStructure"]
 
-[node name="Col" type="CollisionShape3D" parent="ArenaGeometry/MainFloor"]
-shape = SubResource("Shape_MainFloor")
+[node name="Approach" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("6_floor")
+room_id = "ladder_Approach"
+polygon = PackedVector2Array(-8, -6, 3, -6, 3, 6, -8, 6)
+pattern = 11
+ceiling_enabled = false
+show_grid = false
+floor_thickness = 0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="ArenaGeometry/MainFloor"]
-mesh = SubResource("Mesh_MainFloor")
-surface_material_override/0 = SubResource("Mat_Floor")
+[node name="Channel" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, -1.2, 0)
+script = ExtResource("6_floor")
+room_id = "ladder_Channel"
+polygon = PackedVector2Array(3, -6, 5, -6, 5, 6, 3, 6)
+pattern = 11
+ceiling_enabled = false
+show_grid = false
+floor_thickness = 0.2
 
-[node name="GapPitFloor" type="StaticBody3D" parent="ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, -1.3, 0.0)
-collision_layer = 1
-collision_mask = 0
+[node name="Landing" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("6_floor")
+room_id = "ladder_Landing"
+polygon = PackedVector2Array(5, -6, 10, -6, 10, 6, 5, 6)
+pattern = 11
+ceiling_enabled = false
+show_grid = false
+floor_thickness = 0.2
 
-[node name="Col" type="CollisionShape3D" parent="ArenaGeometry/GapPitFloor"]
-shape = SubResource("Shape_PitFloor")
+[node name="UpperDeck" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 2.5, 0)
+script = ExtResource("6_floor")
+room_id = "ladder_UpperDeck"
+polygon = PackedVector2Array(-2.5, -6, 2.5, -6, 2.5, -3.6, -2.5, -3.6)
+pattern = 11
+ceiling_enabled = false
+show_grid = false
+floor_thickness = 0.2
 
-[node name="Mesh" type="MeshInstance3D" parent="ArenaGeometry/GapPitFloor"]
-mesh = SubResource("Mesh_PitFloor")
-surface_material_override/0 = SubResource("Mat_Pit")
+[node name="Walls" type="Node3D" parent="RoomStructure"]
 
-[node name="FarIslandFloor" type="StaticBody3D" parent="ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.7, -0.1, 0.0)
-collision_layer = 1
-collision_mask = 0
+[node name="North" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-8, -1.2, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(18, 0, 0)
+wall_height = 6
+wall_thickness = 0.2
+skirting_enabled = false
 
-[node name="Col" type="CollisionShape3D" parent="ArenaGeometry/FarIslandFloor"]
-shape = SubResource("Shape_FarIsland")
+[node name="South" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-8, -1.2, 6)
+script = ExtResource("7_wall")
+end_point = Vector3(18, 0, 0)
+wall_height = 6
+wall_thickness = 0.2
+skirting_enabled = false
 
-[node name="Mesh" type="MeshInstance3D" parent="ArenaGeometry/FarIslandFloor"]
-mesh = SubResource("Mesh_FarIsland")
-surface_material_override/0 = SubResource("Mat_Floor")
+[node name="West" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-8, 0, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(0, 0, 12)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
 
-[node name="ClimbWallAndLedge" type="StaticBody3D" parent="ArenaGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.25, -5.2)
-collision_layer = 1
-collision_mask = 0
+[node name="East" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(10, 0, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(0, 0, 12)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
 
-[node name="Col" type="CollisionShape3D" parent="ArenaGeometry/ClimbWallAndLedge"]
-shape = SubResource("Shape_ClimbBlock")
+[node name="Ledge" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-2.5, 0, -3.7)
+script = ExtResource("7_wall")
+end_point = Vector3(5, 0, 0)
+wall_height = 2.4
+wall_thickness = 0.2
+skirting_enabled = false
 
-[node name="Mesh" type="MeshInstance3D" parent="ArenaGeometry/ClimbWallAndLedge"]
-mesh = SubResource("Mesh_ClimbBlock")
-surface_material_override/0 = SubResource("Mat_Ledge")
+[node name="LeftRim" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-2.4, 0, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(0, 0, 2.3)
+wall_height = 2.4
+wall_thickness = 0.2
+skirting_enabled = false
 
-[node name="FoldingLadderFolded" type="RigidBody3D" parent="."]
+[node name="RightRim" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(2.4, 0, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(0, 0, 2.3)
+wall_height = 2.4
+wall_thickness = 0.2
+skirting_enabled = false
+
+[node name="ChannelLeft" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(2.9, -1.2, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(0, 0, 12)
+wall_height = 1.18
+wall_thickness = 0.2
+skirting_enabled = false
+
+[node name="ChannelRight" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(5.1, -1.2, -6)
+script = ExtResource("7_wall")
+end_point = Vector3(0, 0, 12)
+wall_height = 1.18
+wall_thickness = 0.2
+skirting_enabled = false
+
+[node name="FoldingLadderFolded" parent="." instance=ExtResource("2_ladder")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 0.02, -0.6)
-collision_layer = 4
-collision_mask = 5
-script = ExtResource("2_ladder")
 ladder_state = 0
 
-[node name="FoldingLadderClimb" type="RigidBody3D" parent="."]
+[node name="FoldingLadderClimb" parent="." instance=ExtResource("2_ladder")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.0, -2.75)
-collision_layer = 4
-collision_mask = 5
-script = ExtResource("2_ladder")
 ladder_state = 1
 
 [node name="Ball40" parent="." instance=ExtResource("3_ball")]

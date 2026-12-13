@@ -1,4 +1,5 @@
-# gameplay/player/ · 玩家
+# 玩家控制器
 
-- 放：第一人称玩家角色 `RoguePlayer.gd` / `RoguePlayer.tscn`（脚底原点，挂在房间 SubViewport 下）；肩后相机侦探 `ShoulderPlayer3D.gd`（探索 / 桌面聚焦 / 检视三态单相机缓动，书桌标定间使用）。
-- 不放：输入键位权威（`framework/level/AcademyUnifiedInput.gd`）、手感参数（`framework/level/FeelProfile.gd`）。
+`ShoulderPlayer3D.gd` 管理移动、碰撞、姿态、镜头、物品搬运和骑乘。移动、镜头、搬运调参分别使用 PlayerFeelProfile、CameraFeelProfile 和 CarryProfile 资源。
+
+人物输入由 `framework/ui/player/PlayerInputRouter.gd` 分发。使用 `PlayerInterface.gd` 绑定背包和 HUD，详见 `framework/ui/README.md`。启动时保持自由鼠标，右键拖动，F1 主动锁定，Esc 释放。

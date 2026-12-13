@@ -44,7 +44,6 @@ var _active: bool = false
 var _won: bool = false
 var _busy: bool = false
 var _session_token: int = 0
-var _prev_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 
 # Board geometry derived from Sq_0_0..Sq_7_7 (with plinth fallback)
 var _square_pos: Dictionary = {} # Vector2i -> Vector3 (local to _board_node, on top surface)
@@ -162,10 +161,9 @@ func enter_game() -> void:
 	_rebuild_highlights()
 	_refresh_status_ui()
 
-	_prev_mouse_mode = Input.mouse_mode
 	var guard := _modal_guard()
 	if guard != null:
-		guard.call("push_modal", MODAL_ID, Callable(self, "exit_game"), {"restore_mouse_mode": _prev_mouse_mode})
+		guard.call("push_modal", MODAL_ID, Callable(self, "exit_game"))
 	else:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

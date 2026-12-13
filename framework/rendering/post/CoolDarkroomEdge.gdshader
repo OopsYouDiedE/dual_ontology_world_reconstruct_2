@@ -8,7 +8,9 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_
 //   so warm amber drama is never washed out.
 
 uniform sampler2D z_buffer : hint_depth_texture, repeat_disable, filter_nearest;
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 uniform sampler2D normals : hint_normal_roughness_texture, repeat_disable, filter_linear;
+#endif
 uniform sampler2D opaque_scene : hint_screen_texture, repeat_disable, filter_linear_mipmap;
 
 uniform float edge_radius : hint_range(0.5, 2.5) = 1.15;
@@ -48,9 +50,12 @@ float view_depth(vec2 uv, mat4 inverse_projection) {
 	return -view.z / view.w;
 }
 
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 vec3 face_normal(vec2 uv) {
 	return texture(normals, uv).xyz * 2.0 - 1.0;
 }
+
+#endif
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
@@ -76,7 +81,7 @@ void fragment() {
 
 		float grazing = 1.0;
 		float crease = 0.0;
-#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+#if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
 		vec4 nr = texture(normals, uv);
 		vec3 n = nr.xyz * 2.0 - 1.0;
 		float ndotv = clamp(n.z / max(length(n), 1e-4), 0.0, 1.0);

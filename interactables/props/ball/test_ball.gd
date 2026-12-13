@@ -1,18 +1,12 @@
-extends AcademyLevelBase
+extends "res://interactables/InteractableTest.gd"
 
 const BallPropScript := preload("res://interactables/props/ball/Ball.gd")
-const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
-const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
 
 @onready var _ball40: BallPropScript = $Ball40
 @onready var _ball80: BallPropScript = $Ball80
 @onready var _ball120: BallPropScript = $Ball120
-@onready var _player: ShoulderPlayer3D = $Player
 
-var _inventory: Node = null
-var _inventory_hud: CanvasLayer = null
-var _status_label: Label = null
 var _carried_ball: BallPropScript = null
 var _hands_busy_count: int = 0
 var _hud_refresh_accum: float = 0.0
@@ -37,30 +31,6 @@ func define_level_manifest() -> Dictionary:
 	}
 
 
-func _configure_level_options() -> void:
-	set_meta("disable_whitebox_studio_lights", true)
-
-
-func get_level_camera() -> Camera3D:
-	return _player.camera if is_instance_valid(_player) and is_instance_valid(_player.camera) else super.get_level_camera()
-
-
-func get_player_position() -> Vector3:
-	return _player.global_position if is_instance_valid(_player) else Vector3.ZERO
-
-
-func get_level_player() -> Node3D:
-	return _player
-
-
-func get_inventory() -> Node:
-	return _inventory
-
-
-func get_inventory_hud() -> CanvasLayer:
-	return _inventory_hud
-
-
 func get_carried_ball() -> BallPropScript:
 	return _carried_ball
 
@@ -83,39 +53,26 @@ func get_hands_busy_count() -> int:
 
 func _process(delta: float) -> void:
 	_hud_refresh_accum += delta
-	if _hud_refresh_accum >= 0.08:
+	if _status_panel.visible and _hud_refresh_accum >= 0.08:
 		_hud_refresh_accum = 0.0
 		_update_hud()
 
 
 func _on_level_ready() -> void:
-	_mount_inventory_hud()
+	_bind_test_inventory()
 	_populate_initial_inventory()
-	_build_status_overlay()
 
 	if is_instance_valid(_ball40) and _ball40.has_signal("thrown_impacted"):
 		if not _ball40.is_connected("thrown_impacted", Callable(self, "_on_ball_thrown_impacted")):
 			_ball40.connect("thrown_impacted", Callable(self, "_on_ball_thrown_impacted"))
 	if is_instance_valid(_player):
-		_player.yaw = 0.0
-		_player.body_yaw = 0.0
-		_player.pitch = deg_to_rad(-16.0)
 		if _player.has_signal("two_handed_throw_requested"):
 			if not _player.is_connected("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested")):
 				_player.connect("two_handed_throw_requested", Callable(self, "_on_two_handed_throw_requested"))
 	_update_hud()
 
 
-func _mount_inventory_hud() -> void:
-	_inventory = SLOT_INVENTORY_SCRIPT.new()
-	_inventory.name = "SlotInventory"
-	add_child(_inventory)
-	_inventory_hud = INVENTORY_HUD_SCRIPT.new() as CanvasLayer
-	_inventory_hud.name = "InventoryHud"
-	_inventory_hud.visible = true
-	add_child(_inventory_hud)
-	if _inventory_hud.has_method("bind_inventory"):
-		_inventory_hud.call("bind_inventory", _inventory)
+func _bind_test_inventory() -> void:
 	if _inventory.has_signal("inventory_changed"):
 		_inventory.connect("inventory_changed", Callable(self, "_on_inventory_changed"))
 	if _inventory.has_signal("hands_busy"):
@@ -141,26 +98,6 @@ func _populate_initial_inventory() -> void:
 	)
 	compass["category"] = "tool"
 	_inventory.call("add_item_to_container", SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, compass)
-
-
-func _build_status_overlay() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "WhiteboxStatusPanel"
-	panel.position = Vector2(16.0, 16.0)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.095, 0.84)
-	style.border_color = Color(0.79, 0.64, 0.36, 0.65)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	_status_label = Label.new()
-	_status_label.add_theme_font_override("font", UiStyle.make_font())
-	_status_label.add_theme_font_size_override("font_size", 13)
-	_status_label.add_theme_color_override("font_color", Color("f2efe9"))
-	panel.add_child(_status_label)
-	ui_layer.add_child(panel)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -241,60 +178,6 @@ func _release_and_roll_carried_ball() -> void:
 	_restore_stowed_hands()
 	_last_feedback = "Dropped %s ball with a gentle forward roll." % ball.size_preset
 	_update_hud()
-
-
-func _is_lantern_item(item: Dictionary) -> bool:
-	if item.is_empty():
-		return false
-	var item_id := ITEM_DATA_SCRIPT.get_item_id(item).to_lower()
-	if item_id.contains("lantern"):
-		return true
-	var cat := str(item.get("category", "")).to_lower()
-	if cat == "lantern" or cat == "light_source":
-		return true
-	var tags: Variant = item.get("tags", [])
-	if tags is Array:
-		for t in tags:
-			var ts := str(t).to_lower()
-			if ts == "lantern" or ts == "light_source":
-				return true
-	return false
-
-
-func _prepare_hands_for_two_handed() -> void:
-	if not is_instance_valid(_inventory) or not _inventory.has_method("prepare_hands_for_two_handed"):
-		return
-	var prep_res: Variant = _inventory.call("prepare_hands_for_two_handed")
-	if not (prep_res is Dictionary):
-		return
-	var stowed: Variant = (prep_res as Dictionary).get("stowed", [])
-	if not (stowed is Array):
-		return
-	for rec_var in stowed:
-		if not (rec_var is Dictionary):
-			continue
-		var rec: Dictionary = rec_var
-		var target_cid := StringName(str(rec.get("target_container", "")))
-		if target_cid == SLOT_INVENTORY_SCRIPT.CONTAINER_STRAP and _is_lantern_item(rec.get("item", {}) as Dictionary):
-			if is_instance_valid(_player) and _player.has_method("mount_lantern_to_belt"):
-				_player.call("mount_lantern_to_belt")
-			break
-
-
-func _restore_stowed_hands() -> void:
-	if not is_instance_valid(_inventory) or not _inventory.has_method("restore_stowed_hands"):
-		return
-	var restored: Variant = _inventory.call("restore_stowed_hands")
-	if not (restored is Array):
-		return
-	for rec_var in restored:
-		if not (rec_var is Dictionary):
-			continue
-		var rec: Dictionary = rec_var
-		if _is_lantern_item(rec.get("item", {}) as Dictionary):
-			if is_instance_valid(_player) and _player.has_method("restore_lantern_from_belt"):
-				_player.call("restore_lantern_from_belt")
-			break
 
 
 func _clear_two_handed_from_inventory() -> void:

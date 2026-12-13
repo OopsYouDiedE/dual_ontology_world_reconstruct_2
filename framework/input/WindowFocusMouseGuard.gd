@@ -2,7 +2,7 @@ extends Node
 ## Global window-focus guard & unified UI modal stack (UiModalStack) across the entire project.
 ## - Single authoritative `_input(event)` Escape arbitrator (`PROCESS_MODE_ALWAYS`).
 ## - Unified `Input.mouse_mode` management: any active modal forces `MOUSE_MODE_VISIBLE`;
-##   mouse capture is only restored when the modal stack is empty AND the window is focused.
+##   only explicit user input can capture the pointer again.
 ## - Whenever the game window loses OS focus (Alt+Tab, clicking another window/monitor,
 ##   OS overlay), immediately releases MOUSE_MODE_CAPTURED / CONFINED back to
 ##   MOUSE_MODE_VISIBLE so Godot never hijacks the cursor while unfocused.
@@ -11,11 +11,12 @@ signal modal_stack_changed(has_active_modal: bool)
 
 var window_focused := true
 var _modal_stack: Array[Dictionary] = []
-var _pre_modal_mouse_mode: int = Input.MOUSE_MODE_VISIBLE
+
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var win := get_window()
 	if win != null:
 		window_focused = true if _is_headless() else win.has_focus()
@@ -55,6 +56,8 @@ func _input(event: InputEvent) -> void:
 	if ke.physical_keycode != KEY_ESCAPE and ke.keycode != KEY_ESCAPE:
 		return
 
+	var was_locked := Input.mouse_mode != Input.MOUSE_MODE_VISIBLE
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_prune_invalid_modals()
 	var vp := get_viewport()
 	if vp != null and vp.gui_is_dragging():
@@ -81,8 +84,7 @@ func _input(event: InputEvent) -> void:
 			vp.set_input_as_handled()
 		return
 
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if was_locked:
 		if vp != null:
 			vp.set_input_as_handled()
 
@@ -93,8 +95,6 @@ func push_modal(id: Variant, close_cb: Callable = Callable(), opts: Dictionary =
 	_prune_invalid_modals()
 	var modal_id := StringName(id)
 	var was_empty := _modal_stack.is_empty()
-	if was_empty:
-		_pre_modal_mouse_mode = Input.mouse_mode
 
 	for i in range(_modal_stack.size() - 1, -1, -1):
 		if _modal_stack[i]["id"] == modal_id:
@@ -118,9 +118,8 @@ func pop_modal(id: Variant = &"") -> bool:
 		return false
 
 	var target_id := StringName(id)
-	var removed: Dictionary = {}
 	if target_id == &"":
-		removed = _modal_stack.pop_back()
+		_modal_stack.pop_back()
 	else:
 		var found_idx := -1
 		for i in range(_modal_stack.size() - 1, -1, -1):
@@ -129,20 +128,11 @@ func pop_modal(id: Variant = &"") -> bool:
 				break
 		if found_idx == -1:
 			return false
-		removed = _modal_stack[found_idx]
 		_modal_stack.remove_at(found_idx)
 
 	if _modal_stack.is_empty():
-		var opts: Dictionary = removed.get("opts", {})
-		var restore_mode: int = int(opts.get("restore_mouse_mode", _pre_modal_mouse_mode))
-		if restore_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):
-			Input.mouse_mode = restore_mode as Input.MouseMode
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		modal_stack_changed.emit(false)
-	else:
-		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	return true
 
 
@@ -185,10 +175,7 @@ func close_all() -> void:
 			pop_modal(top_id)
 	if not _modal_stack.is_empty():
 		_modal_stack.clear()
-		if _pre_modal_mouse_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):
-			Input.mouse_mode = _pre_modal_mouse_mode as Input.MouseMode
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		modal_stack_changed.emit(false)
 	var vp := get_viewport()
 	if vp != null:
@@ -226,10 +213,7 @@ func _prune_invalid_modals() -> void:
 		if is_zombie:
 			_modal_stack.remove_at(i)
 	if had_any and _modal_stack.is_empty():
-		if _pre_modal_mouse_mode != Input.MOUSE_MODE_VISIBLE and is_game_window_focused(get_tree()):
-			Input.mouse_mode = _pre_modal_mouse_mode as Input.MouseMode
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		modal_stack_changed.emit(false)
 
 

@@ -129,11 +129,13 @@ func add_item_to_container(
 			inventory_full.emit(normalized.duplicate(true))
 			return ""
 		if _ItemData.is_two_handed(normalized):
-			if bool(normalized.get("requires_both_hands_empty", true)):
+			# Explicit hand placement may stow a small off-hand item. Physical
+			# carryables opt into the stricter requirement via their item metadata.
+			if bool(normalized.get("requires_both_hands_empty", false)):
 				if not are_both_hands_empty():
 					hands_busy.emit(normalized.duplicate(true))
 					return ""
-			elif not _prepare_two_handed_equip(cid):
+			elif not container.can_place_in_slot(maxi(0, target_pos.x), normalized) or not _prepare_two_handed_equip(cid):
 				inventory_full.emit(normalized.duplicate(true))
 				return ""
 
@@ -803,6 +805,10 @@ func clear_quick_place_handler() -> void:
 
 func has_quick_place_handler() -> bool:
 	return _quick_place_handler.is_valid()
+
+
+func try_quick_place_item(container: Variant, uid: String) -> bool:
+	return has_quick_place_handler() and bool(_quick_place_handler.call(container, uid))
 
 
 func try_quick_place_hand(hand_id: StringName = SLOT_RIGHT_HAND) -> bool:

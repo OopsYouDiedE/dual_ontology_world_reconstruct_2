@@ -194,6 +194,6 @@ mesh = SubResource("Mesh_Crate")
 surface_material_override/0 = SubResource("Mat_Crate")
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.92, 0.02, 1.15)
 script = ExtResource("4_player")
 hero_id = "whitebox"

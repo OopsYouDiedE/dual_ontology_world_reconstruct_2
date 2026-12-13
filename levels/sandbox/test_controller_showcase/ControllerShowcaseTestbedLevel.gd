@@ -9,6 +9,8 @@ var player: ShoulderPlayer3D
 var lantern_prop: Node3D
 var _lantern_home: Vector3 = Vector3(-5.2, 1.05, -4.0)
 var _lantern_home_parent: Node3D
+const PlayerInterface := preload("res://framework/ui/player/PlayerInterface.gd")
+var _interface: PlayerInterface
 var _hud_panel: PanelContainer
 var _hud_label: Label
 var _stage_banner: Label
@@ -104,26 +106,18 @@ func _toggle_demo_lantern() -> void:
 
 
 func _build_telemetry_hud() -> void:
-	_hud_panel = PanelContainer.new()
-	_hud_panel.name = "ControllerTelemetryPanel"
-	_hud_panel.position = Vector2(18, 18)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.10, 0.13, 0.78)
-	sb.border_color = Color(0.75, 0.80, 0.88, 0.45)
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.set_content_margin_all(12)
-	_hud_panel.add_theme_stylebox_override("panel", sb)
-
-	_hud_label = Label.new()
-	_hud_label.add_theme_font_size_override("font_size", 14)
-	_hud_label.add_theme_color_override("font_color", Color(0.92, 0.95, 0.98))
-	_hud_panel.add_child(_hud_label)
-	ui_layer.add_child(_hud_panel)
+	if not is_instance_valid(player):
+		return
+	_interface = PlayerInterface.new()
+	_interface.bind(self, player, ["人物控制", "WASD  移动     Shift  冲刺     C  下蹲     空格  跳跃"])
+	_interface.attach(ui_layer)
+	_hud_panel = _interface.hud.panel
+	_hud_label = _interface.hud.details
+	_interface.bag.reserved_world_keys.assign([KEY_1, KEY_2, KEY_3])
 
 	_stage_banner = Label.new()
 	_stage_banner.name = "ShowcaseStageBanner"
-	_stage_banner.position = Vector2(18, 668)
+	_stage_banner.position = Vector2(220, 668)
 	_stage_banner.add_theme_font_size_override("font_size", 20)
 	_stage_banner.add_theme_color_override("font_color", Color(0.98, 0.96, 0.88))
 	_stage_banner.add_theme_color_override("font_outline_color", Color(0.06, 0.08, 0.10, 0.9))
@@ -145,7 +139,7 @@ func _process(_delta: float) -> void:
 	var foot_ik := anim.is_feature_enabled(&"foot_ik") if anim != null else false
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	_hud_label.text = (
-		"3D Controller Showcase · gl_compatibility (AgX + 1m Grid)\n"
-		+ "Clip: %s   |   Speed: %.2f m/s   |   Grounded: %s   |   Foot IK: %s\n"
+		"人物动作与足部 IK\n"
+		+ "动作  %s    速度  %.2f m/s    着地  %s    足部 IK  %s\n"
 		+ "WASD 移动 · Shift 冲刺 · Alt 慢步 · C/Ctrl 蹲/滑铲 · Space 跳/攀爬 · Z 翻滚 · G 攀爬 · E 交互 · 1-9 全动作"
 	) % [clip, speed, "ON" if player.is_on_floor() else "AIR", "ON" if foot_ik else "OFF"]

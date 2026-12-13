@@ -348,7 +348,7 @@ func set_board_mode(active: bool) -> void:
 			player.set("controls", false)
 		if is_instance_valid(guard) and guard.has_method("push_modal"):
 			if not _modal_guard_pushed:
-				guard.call("push_modal", &"room_puzzle_board")
+				guard.call("push_modal", &"room_puzzle_board", set_board_mode.bind(false))
 				_modal_guard_pushed = true
 		elif DisplayServer.get_name().to_lower() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -362,7 +362,7 @@ func set_board_mode(active: bool) -> void:
 				guard.call("pop_modal", &"room_puzzle_board")
 			_modal_guard_pushed = false
 		elif DisplayServer.get_name().to_lower() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh_board_modal()
 	board_mode_changed.emit(active)
 

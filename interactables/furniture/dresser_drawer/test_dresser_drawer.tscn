@@ -90,6 +90,6 @@ skirting_enabled = true
 [node name="DresserDrawer" parent="." instance=ExtResource("2_drawer")]
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.02, 1.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.02, 1.65)
 script = ExtResource("3_player")
 hero_id = "whitebox"

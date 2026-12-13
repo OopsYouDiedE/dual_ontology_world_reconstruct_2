@@ -1,5 +1,8 @@
 extends Control
 class_name DualModeInteractionHud
+
+const InteractionProfile := preload("res://framework/interaction/InteractionProfile.gd")
+@export var interaction_profile: InteractionProfile = preload("res://framework/interaction/InteractionProfile.tres")
 ## Universal Dual-Mode (Aggregated C+ / Distributed Detroit) Three-State Spatial Interaction HUD
 ## for all levels.
 ##
@@ -30,27 +33,23 @@ const DIST_SELECTED := 2.85
 const MAX_VERTICAL_DELTA := 2.35
 const TEAMMATE_MAX_VERTICAL_DELTA := 5.0
 const FORCE_MAX_VERTICAL_DELTA := 12.0
-const AIM_HALF_ANGLE_DEG := 24.0
 ## Focus hysteresis: a focused target keeps the focus inside a wider cone (enter cone + this, or
 ## the group's own `aim_keep`), and is let go only after it has been outside that cone for
-## FOCUS_RELEASE_S, so a small mouse tremor never swaps the prompt under the player's finger.
-const FOCUS_KEEP_EXTRA_DEG := 8.0
-const FOCUS_RELEASE_S := 0.20
+## interaction_profile.release_time, so a small mouse tremor never swaps the prompt under the player's finger.
 ## Score handicap a challenger must beat to take the focus from the current holder.
 const FOCUS_STICKY_BONUS := 6.0
 ## E repeat guard: presses closer together than this are swallowed.
-const INTERACT_COOLDOWN_S := 0.28
 ## After an interaction, a newly focused target must hold the focus this long before E acts on
 ## it: mashing E at a bedside picks up one thing, not everything in turn.
-const FOCUS_SETTLE_S := 0.20
 
-const COL_BRASS := Color("c9a35b")
-const COL_BRASS_HI := Color("f0d394")
-const COL_INK := Color("f2efe9")
-const COL_INK_2 := Color("c4bfb5")
-const COL_BG_DARK := Color(0.055, 0.068, 0.095, 0.88)
-const COL_BG_SOFT := Color(0.055, 0.068, 0.095, 0.84)
-const COL_BLOCKED := Color("d96b6b")
+const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
+var COL_BRASS := Palette.accent
+var COL_BRASS_HI := Palette.accent
+var COL_INK := Palette.text
+var COL_INK_2 := Palette.muted
+var COL_BG_DARK := Palette.background
+var COL_BG_SOFT := Palette.raised
+var COL_BLOCKED := Palette.danger
 
 const FOCUS_PULSE_S := 0.12
 const CONFIRM_PULSE_S := 0.16
@@ -231,9 +230,9 @@ func is_selected_active() -> bool:
 ## True when an E press right now should be swallowed: too soon after the last one, or the
 ## focus moved to a new target after an interaction and has not settled on it yet.
 func interact_guarded() -> bool:
-	if _focus_key == _last_trigger_key and _time - _last_trigger_at < INTERACT_COOLDOWN_S:
+	if _focus_key == _last_trigger_key and _time - _last_trigger_at < interaction_profile.cooldown:
 		return true
-	return _settle_after_trigger and not _focus_forced and _time - _focus_since < FOCUS_SETTLE_S
+	return _settle_after_trigger and not _focus_forced and _time - _focus_since < interaction_profile.settle_time
 
 func _mark_triggered() -> void:
 	_last_trigger_at = _time
@@ -405,9 +404,9 @@ func _evaluate_states() -> void:
 		if absf(anchor.y - _player_pos.y) > max_dy:
 			_group_states[gid] = State.NONE
 			continue
-		var aim := float(g.get("aim_half_angle", AIM_HALF_ANGLE_DEG))
+		var aim := float(g.get("aim_half_angle", interaction_profile.aim_half_angle))
 		var holder := gid == _cplus_hold
-		var cone := float(g.get("aim_keep", aim + FOCUS_KEEP_EXTRA_DEG)) if holder else aim
+		var cone := float(g.get("aim_keep", aim + interaction_profile.retain_extra)) if holder else aim
 		var d := _flat_dist(anchor)
 		var ang := _aim_angle_deg(anchor)
 
@@ -419,7 +418,7 @@ func _evaluate_states() -> void:
 			elif d <= d_sel * 1.15:
 				if _cplus_out_since < 0.0:
 					_cplus_out_since = _time
-				in_cone = _time - _cplus_out_since < FOCUS_RELEASE_S
+				in_cone = _time - _cplus_out_since < interaction_profile.release_time
 		if force_sel or in_cone:
 			gst = State.ACTIVATABLE
 			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5 - (FOCUS_STICKY_BONUS if holder else 0.0))
@@ -478,9 +477,9 @@ func _evaluate_states() -> void:
 			if absf(wpos.y - _player_pos.y) > max_dy:
 				_detroit_states[hid] = State.NONE
 				continue
-			var aim := float(h.get("aim_half_angle", g.get("aim_half_angle", AIM_HALF_ANGLE_DEG)))
+			var aim := float(h.get("aim_half_angle", g.get("aim_half_angle", interaction_profile.aim_half_angle)))
 			var holder := hid == _detroit_hold
-			var cone := float(h.get("aim_keep", g.get("aim_keep", aim + FOCUS_KEEP_EXTRA_DEG))) if holder else aim
+			var cone := float(h.get("aim_keep", g.get("aim_keep", aim + interaction_profile.retain_extra))) if holder else aim
 			var d := _flat_dist(wpos)
 			var ang := _aim_angle_deg(wpos)
 
@@ -492,7 +491,7 @@ func _evaluate_states() -> void:
 				elif d <= d_sel * 1.15:
 					if _detroit_out_since < 0.0:
 						_detroit_out_since = _time
-					in_cone = _time - _detroit_out_since < FOCUS_RELEASE_S
+					in_cone = _time - _detroit_out_since < interaction_profile.release_time
 			if force_sel or in_cone:
 				hst = State.ACTIVATABLE
 				# Forced hotspots (a summoned teammate's orders) still rank among themselves by aim,
@@ -560,22 +559,18 @@ func _draw() -> void:
 		_draw_toast()
 
 func _draw_mode_pill() -> void:
-	var txt := "[V] " + mode_label()
-	var fsize := 12
-	var tw := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var pad := Vector2(12, 6)
-	var rect := Rect2(Vector2(size.x - tw - pad.x * 2.0 - 22.0, mode_pill_y), Vector2(tw + pad.x * 2.0, 26.0))
-	draw_rect(rect, Color(0.055, 0.068, 0.095, 0.72), true)
-	draw_rect(rect, Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.42), false, 1.0)
-	draw_string(_font, Vector2(rect.position.x + pad.x, rect.position.y + 17.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, COL_INK_2)
+	var txt := "V    " + mode_label()
+	var w := _font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 24
+	var rect := Rect2(size.x - w - Palette.margin, maxf(72, mode_pill_y), w, 32)
+	draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 7), rect)
+	draw_string(_font, rect.position + Vector2(0, 21), txt, HORIZONTAL_ALIGNMENT_CENTER, w, 13, Palette.muted)
 
 func _draw_toast() -> void:
 	var alpha := clampf(_toast_timer * 1.4, 0.0, 1.0)
 	var fsize := 13
 	var tw := _font.get_string_size(_toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var rect := Rect2(Vector2((size.x - tw) * 0.5 - 16.0, 52.0), Vector2(tw + 32.0, 30.0))
-	draw_rect(rect, Color(0.055, 0.068, 0.095, 0.90 * alpha), true)
-	draw_rect(rect, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, 0.75 * alpha), false, 1.2)
+	var rect := Rect2(Vector2((size.x - tw) * 0.5 - 16.0, size.y * 0.73), Vector2(tw + 32.0, 30.0))
+	draw_style_box(Palette.box(Color(Palette.background, 0.93 * alpha), Vector2.ZERO, 7), rect)
 	draw_string(_font, Vector2(rect.position.x + 16.0, rect.position.y + 19.5), _toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha))
 
 func _draw_diamond(center: Vector2, half_size: float, fill_col: Color, border_col: Color, border_w: float) -> void:
@@ -668,68 +663,34 @@ func _draw_cplus() -> void:
 	if fg.is_empty() or items.is_empty():
 		return
 
-	var alpha := 1.0 if _cplus_state == State.SELECTED else 0.52
-	var row_h := 30.0
-	var header_h := 28.0
+	var active := _cplus_state == State.SELECTED
 	var multi := items.size() > 1
-	var tip_h := 20.0 if (_cplus_state == State.SELECTED and multi) else 0.0
-	var total_h := header_h + items.size() * row_h + tip_h + 10.0
-	var title_str := str(fg.get("title", ""))
-	var title_col := Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha)
-	var state_tag := "可交互" if _cplus_state == State.SELECTED else "靠近"
-	var tag_w := _font.get_string_size(state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-	var title_w := _font.get_string_size(title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-	var req_w := maxf(300.0, tag_w + title_w + 46.0)
-	for h in items:
-		var vw_req := _font.get_string_size(str(h.get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 56.0
-		req_w = maxf(req_w, vw_req)
-	if _cplus_state == State.SELECTED and multi:
-		var tip_str := "滚轮 / 数字键切换 · 按 E 执行"
-		req_w = maxf(req_w, _font.get_string_size(tip_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x + 24.0)
-	var bar_w := minf(req_w, maxf(300.0, size.x - 64.0))
-	var right_x := size.x - 32.0
-	var bottom_y := size.y - 38.0
-	var top_y := bottom_y - total_h
-	var left_x := right_x - bar_w
-
-	var capsule_rect := Rect2(left_x - 8.0, top_y - 4.0, bar_w + 14.0, total_h + 8.0)
-	var is_selected_bar := _cplus_state == State.SELECTED
-	if is_selected_bar:
-		_begin_capsule_transform(capsule_rect)
-	draw_rect(capsule_rect, Color(0.04, 0.05, 0.075, 0.58 * alpha), true)
-	draw_line(Vector2(left_x, top_y), Vector2(left_x, bottom_y), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.78 * alpha), 1.5, true)
-	_draw_diamond(Vector2(left_x, (top_y + bottom_y) * 0.5), 3.8, Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha), Color.TRANSPARENT, 0.0)
-
-	draw_string(_font, Vector2(left_x + 14.0, top_y + 18.0), state_tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.85 * alpha))
-	draw_string(_font, Vector2(right_x - title_w - 4.0, top_y + 19.0), title_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, title_col)
-	draw_line(Vector2(left_x + 12.0, top_y + header_h), Vector2(right_x, top_y + header_h), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.50 * alpha), 1.0, true)
-
+	var title := str(fg.get("title", ""))
+	var width := 232.0
+	for item in items:
+		width = maxf(width, _font.get_string_size(str(item.get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 88)
+	width = minf(maxf(width, _font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 90), size.x - 40)
+	var height := 48.0 + 35.0 * items.size() + (22.0 if multi else 0.0)
+	var rect := Rect2(size.x - width - Palette.margin, size.y - height - Palette.margin, width, height)
+	if active:
+		_begin_capsule_transform(rect)
+	draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 10), rect)
+	var p0 := rect.position + Vector2(15, 26)
+	draw_string(_font, p0, title, HORIZONTAL_ALIGNMENT_LEFT, width - 88, 17, Palette.heading)
+	draw_string(_font, p0 + Vector2(width - 90, -1), "可操作" if active else "靠近", HORIZONTAL_ALIGNMENT_RIGHT, 60, 12, Palette.mint if active else Palette.muted)
 	for i in items.size():
-		var h: Dictionary = items[i]
-		var ry := top_y + header_h + 6.0 + i * row_h
-		var is_sel := (_cplus_state == State.SELECTED and i == _cplus_index)
-		if is_sel:
-			draw_rect(Rect2(left_x + 10.0, ry, bar_w - 10.0, row_h - 3.0), Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.22 * alpha), true)
-		var verb := str(h.get("verb", ""))
-		var key_str := "E" if (is_sel or not multi) else str(i + 1)
-		var key_rect := Rect2(right_x - 26.0, ry + 3.0, 22.0, 21.0)
-		draw_rect(key_rect, Color(0.06, 0.075, 0.11, 0.88 * alpha), true)
-		var k_border := Color(COL_BRASS_HI.r, COL_BRASS_HI.g, COL_BRASS_HI.b, alpha) if is_sel else Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.65 * alpha)
-		draw_rect(key_rect, k_border, false, 1.2)
-		var kw := _font.get_string_size(key_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_string(_font, Vector2(key_rect.position.x + (key_rect.size.x - kw) * 0.5, key_rect.position.y + 15.0), key_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, k_border)
-
-		var vw := _font.get_string_size(verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
-		var vcol := Color(COL_INK.r, COL_INK.g, COL_INK.b, alpha) if is_sel else Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.90 * alpha)
-		draw_string(_font, Vector2(key_rect.position.x - vw - 10.0, ry + 18.0), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, vcol)
-
-	if _cplus_state == State.SELECTED and multi:
-		var tip := "滚轮 / 数字键切换 · 按 E 执行"
-		var tw := _font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		draw_string(_font, Vector2(right_x - tw - 2.0, bottom_y - 3.0), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(COL_INK_2.r, COL_INK_2.g, COL_INK_2.b, 0.72))
-	if is_selected_bar:
-		_draw_capsule_feedback_overlay(capsule_rect, alpha)
+		var selected := active and i == _cplus_index
+		var pos := p0 + Vector2(0, 13 + i * 35)
+		var key := "E" if selected or not multi else str(i + 1)
+		draw_style_box(Palette.box(Palette.accent if selected else Palette.raised, Vector2.ZERO, 5), Rect2(pos, Vector2(28, 25)))
+		draw_string(_font, pos + Vector2(0, 18), key, HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Palette.well if selected else Palette.muted)
+		draw_string(_font, pos + Vector2(41, 18), str(items[i].get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, width - 68, 15, Palette.text if selected else Palette.muted)
+	if multi:
+		draw_string(_font, rect.end + Vector2(-width + 15, -12), "滚轮切换    ·    E  执行", HORIZONTAL_ALIGNMENT_LEFT, width - 30, 12, Palette.muted)
+	if active:
+		_draw_capsule_feedback_overlay(rect, 1.0)
 		_end_capsule_transform()
+
 
 func _draw_detroit() -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * 3.0)
@@ -779,7 +740,7 @@ func _draw_detroit() -> void:
 				var bx := elbow.x if dir_x > 0.0 else end_pt.x
 				var box_rect := Rect2(bx, elbow.y - 50.0, box_w, 48.0)
 				_begin_capsule_transform(box_rect)
-				draw_rect(box_rect, COL_BG_DARK, true)
+				draw_style_box(Palette.box(Palette.background, Vector2.ZERO, 7), box_rect)
 				draw_string(_font, Vector2(bx + 10.0, elbow.y - 31.0), part_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, COL_INK)
 
 				var krect := Rect2(bx + 10.0, elbow.y - 23.0, 20.0, 18.0)

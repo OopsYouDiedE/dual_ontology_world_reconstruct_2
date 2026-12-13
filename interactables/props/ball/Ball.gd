@@ -1,6 +1,11 @@
 @tool
 class_name BallProp
 extends RigidBody3D
+
+const PropPhysicsProfile := preload("res://interactables/PropPhysicsProfile.gd")
+@export var physics_profile: PropPhysicsProfile = preload("res://interactables/PropPhysicsProfile.tres")
+
+const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ## Rollable 1900s brass-banded sphere prop in three physical size presets:
 ##   - "40x40": 0.40m diameter, carryable two-handed when both hands are empty.
 ##   - "80x80": 0.80m diameter, push-only rollable sphere.
@@ -169,24 +174,24 @@ func get_push_profile() -> Dictionary:
 			return {
 				"max_push_speed": 1.55,
 				"sprint_speed_mult": 1.10,
-				"push_accel": 8.5,
-				"push_mass": 22.0,
+				"push_accel": 8.5 / sqrt(physics_profile.mass_scale),
+				"push_mass": mass,
 				"rollable": true,
 			}
 		"120x120":
 			return {
 				"max_push_speed": 0.95,
 				"sprint_speed_mult": 1.05,
-				"push_accel": 4.5,
-				"push_mass": 60.0,
+				"push_accel": 4.5 / sqrt(physics_profile.mass_scale),
+				"push_mass": mass,
 				"rollable": true,
 			}
 		_:
 			return {
 				"max_push_speed": 2.55,
 				"sprint_speed_mult": 1.15,
-				"push_accel": 16.0,
-				"push_mass": 4.0,
+				"push_accel": 16.0 / sqrt(physics_profile.mass_scale),
+				"push_mass": mass,
 				"rollable": true,
 			}
 
@@ -495,6 +500,7 @@ func _rebuild_ball() -> void:
 	var phys_mat := PhysicsMaterial.new()
 	phys_mat.friction = float(cfg["friction"])
 	phys_mat.bounce = float(cfg["bounce"])
+	physics_profile.apply(self, phys_mat)
 	physics_material_override = phys_mat
 
 	# Centered sphere collision shape
@@ -517,14 +523,11 @@ func _rebuild_ball() -> void:
 	_visual_root.set_meta(&"whitebox_preserve", true)
 
 	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = cfg["color"] as Color
+	body_mat.albedo_color = (cfg["color"] as Color).lerp(Finish.porcelain, 0.17)
 	body_mat.roughness = float(cfg["roughness"])
 	body_mat.metallic = float(cfg["metallic"])
 
-	var brass_mat := StandardMaterial3D.new()
-	brass_mat.albedo_color = Color(0.76, 0.60, 0.28, 1.0)
-	brass_mat.metallic = 0.82
-	brass_mat.roughness = 0.28
+	var brass_mat := Finish.hardware()
 
 	_sphere_mesh_inst = _ensure_mesh_child(_visual_root, "SphereBody")
 	var sphere_mesh := SphereMesh.new()
@@ -600,4 +603,6 @@ func _resolve_localized_text(key: String) -> String:
 	if key.is_empty():
 		return ""
 	var translated: String = tr(key)
+	if translated == key:
+		translated = preload("res://framework/ui/R18n.gd").t(key)
 	return translated if not translated.is_empty() else key

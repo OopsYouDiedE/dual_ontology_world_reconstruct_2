@@ -10,6 +10,7 @@ extends Control
 ##   - Full drag-and-drop, R/RMB live rotation, Ctrl+LMB quick-transfer, Alt+LMB quick-equip,
 ##     P pin, L lock, colorblind-safe drop previews & refusal shake tween
 
+const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
 const _Container := preload("res://framework/inventory/InventoryContainer.gd")
@@ -298,15 +299,12 @@ func _draw() -> void:
 	# 1. Recessed tray backing + empty cell wells
 	var grid_w_px := float(cols) * _cell_px + float(maxi(0, cols - 1)) * _gap_px + 4.0
 	var grid_h_px := float(rows) * _cell_px + float(maxi(0, rows - 1)) * _gap_px + 4.0
-	draw_rect(Rect2(Vector2.ZERO, Vector2(grid_w_px, grid_h_px)), Color(0.055, 0.062, 0.076, 0.94), true)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(grid_w_px, grid_h_px)), Palette.well, true)
 	for y: int in range(rows):
 		for x: int in range(cols):
 			var r := _rect_for_grid(Vector2i(x, y), Vector2i.ONE)
-			draw_rect(r, Color(0.088, 0.098, 0.118, 0.92), true)
-			# Crisp 1px top inner shadow & subtle bottom catchlight
-			draw_rect(Rect2(r.position.x, r.position.y, r.size.x, 1.0), Color(0.0, 0.0, 0.0, 0.42), true)
-			draw_rect(Rect2(r.position.x, r.end.y - 1.0, r.size.x, 1.0), Color(1.0, 1.0, 1.0, 0.04), true)
-			draw_rect(r, Color(1.0, 1.0, 1.0, 0.065), false, 1.0)
+			draw_style_box(Palette.box(Palette.raised, Vector2.ZERO, 4), r)
+			draw_circle(r.get_center(), 1.5, Palette.line)
 
 	# 2. Occupied item footprints: icon-first silhouettes, zero text inside cells
 	for p in _container.get_placements():
@@ -321,17 +319,8 @@ func _draw() -> void:
 		var r := _rect_for_grid(pos, sz).grow(-1.0)
 
 		var cat_col := _Glyphs.get_category_tint(item)
-		var fill := Color(0.105, 0.120, 0.148, 0.95).lerp(cat_col, 0.24 if is_hover else 0.15)
-		var border := Color(cat_col, 0.90 if is_hover else 0.44)
-		draw_rect(r, fill, true)
-		draw_rect(r, border, false, 1.5 if is_hover else 1.0)
-
-		# Crisp 1px top highlight edge
-		var hi := cat_col.lightened(0.45)
-		hi.a = 0.56 if is_hover else 0.30
-		draw_rect(Rect2(r.position.x + 1.0, r.position.y + 1.0, r.size.x - 2.0, 1.0), hi, true)
-
-		# Proportional rotated item silhouette (zero text!)
+		var fill := Palette.raised.lerp(cat_col, 0.32 if is_hover else 0.14)
+		draw_style_box(Palette.box(fill, Vector2.ZERO, 4, Palette.mint if is_hover else Color(cat_col, 0.65)), r)
 		_Glyphs.draw_item_glyph(self, r.grow(-5.0), item, 2 if is_hover else 1, rotated)
 
 		# Screen-space corner badges only (Top-Right gold pin dot, Bottom-Right padlock)

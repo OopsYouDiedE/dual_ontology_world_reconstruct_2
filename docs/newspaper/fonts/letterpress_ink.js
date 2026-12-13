@@ -112,7 +112,7 @@
     if (page.closest(".sheet-blueprint")) continue;
     // Compare stocks at exactly the same grain positions in the specimen.
     const stock = specimen ? page.dataset.stock : editions.dataset.stock;
-    const seed = hash(file + "|" + (specimen ? 0 : i));
+    const seed = hash(file + (editions.dataset.issue || "") + "|" + (specimen ? 0 : i));
     const seen = new Set();
     const filterFor = (group, size) => {
       const id = `press-ink-${i}-${size}-${group}`;
@@ -187,7 +187,7 @@
       prev.disabled = index === 0;
       next.disabled = index === leaves.length-1;
       const plain = leaves[index].innerText.replace(/[\n\t ]*\n(?:[\t ]*\n){2,}/g,"\n\n").trim();
-      article.textContent = plain;
+      article.textContent = leaves[index].dataset.reading || plain;
       dialog.scrollTop = 0;
     };
     prev.onclick = () => { if (index>0) {index--; show();} };

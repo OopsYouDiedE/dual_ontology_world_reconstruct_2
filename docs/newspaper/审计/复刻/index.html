@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帝国报刊 · 复刻校样</title>
+<link rel="stylesheet" href="../../fonts/1922_fonts.css">
+<link rel="stylesheet" href="../../fonts/letterpress_ink.css" id="press-fresh-paper">
+<link rel="stylesheet" href="press.css">
+<header>
+  <nav aria-label="选刊">
+    <strong>帝国报刊　/　复刻校样</strong>
+    <button id="back" aria-label="上一刊">←</button>
+    <select id="press" aria-label="按编号选刊"></select>
+    <button id="next" aria-label="下一刊">→</button>
+    <button id="zoom">原大</button>
+    <label><input type="checkbox" id="wear" checked> 缺墨</label>
+    <a id="archive" target="_blank" rel="noopener">旧样刊 ↗</a>
+    <a id="source" target="_blank" rel="noopener">历史原页 ↗</a>
+  </nav>
+  <details><summary id="state"></summary><div id="notes"></div></details>
+</header>
+<main><div id="holder"><article class="sheet"></article></div></main>
+<noscript>请启用本地 JavaScript 以切换各刊。</noscript>
+<script src="copy.js"></script>
+<script src="plates.js"></script>
+</html>

@@ -1,0 +1,205 @@
+/* 1912 charter gazette. The exterior leaf and text leaves have different masters.
+   Ref: 1922 Government Gazette no. 2184 cover; 1923 no. 2728, constitution pp. 1–17.
+   Recreates imposition and hierarchy, not damage, marks or exact original lettering. */
+@page { size: 225mm 310mm; margin: 0; }
+
+.sheet.gazette-cover,
+.sheet.gazette-legal {
+  --gazette-ink: #151513;
+  color: var(--gazette-ink);
+  border: 0;
+  overflow: visible;
+  position: relative;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 650;
+}
+.sheet.gazette-cover {
+  padding: 37mm 23mm 34mm 36mm;
+}
+.gazette-cover-frame {
+  height: 100%;
+  border: 1.8mm solid var(--gazette-ink);
+  outline: .35mm solid var(--gazette-ink);
+  outline-offset: -2.7mm;
+  padding: 2.6mm;
+  display: grid;
+  grid-template-columns: 27fr 45fr 16fr 12fr;
+}
+.cover-title {
+  margin: 0;
+  font: 400 52mm/1 "Local-YujiBoku", "Local-LXGWWenKai", serif;
+  display: grid;
+  grid-template-rows: repeat(4, minmax(0,1fr));
+  place-items: center;
+  border-inline: .28mm solid var(--gazette-ink);
+}
+.cover-title > span { display: block; }
+.cover-prices,
+.cover-date,
+.imprint-title,
+.imprint-detail > span { writing-mode: vertical-rl; text-orientation: upright; }
+.cover-prices {
+  padding: 3.8mm 2.1mm;
+  font-size: 3.55mm;
+  line-height: 1.25;
+}
+.cover-prices strong { font-weight: 800; font-size: 4.6mm; margin-top: 1em; margin-left: 1mm; }
+.cover-prices p { margin: 0 .75mm; text-indent: .65em; }
+.cover-imprint { display: grid; grid-template-rows: 60% auto; }
+.imprint-title {
+  justify-self: center;
+  font: 750 6.8mm/1.3 "Local-NotoSerifSC", serif;
+  letter-spacing: 1.4em;
+  padding-top: 4mm;
+}
+.imprint-detail {
+  border-top: .32mm solid var(--gazette-ink);
+  display: flex;
+  flex-direction: row-reverse;
+}
+.imprint-detail span {
+  flex: 1;
+  font-size: 3.8mm;
+  line-height: 1.3;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+.imprint-detail span + span { border-right: .25mm solid var(--gazette-ink); }
+.cover-date {
+  border-left: .32mm solid var(--gazette-ink);
+  font-size: 6.8mm;
+  line-height: 1.1;
+  display: grid;
+  place-items: center;
+  letter-spacing: .07em;
+}
+.cover-footer,
+.gazette-leaf {
+  text-align: center;
+  font-size: 3.4mm;
+  padding-top: 1.8mm;
+  letter-spacing: .22em;
+}
+.sheet.gazette-legal { padding: 27mm 15.5mm 25mm 32mm; }
+.gazette-legal .outer-frame {
+  width: 100%;
+  height: 100%;
+  border: 1.35mm solid var(--gazette-ink);
+  padding: .75mm;
+}
+.gazette-legal .inner-frame {
+  border: .28mm solid var(--gazette-ink);
+  padding: 3mm 3.3mm;
+  display: block;
+}
+.gazette-running-title,
+.gazette-running-date {
+  position: absolute;
+  left: 25mm;
+  writing-mode: vertical-rl;
+  font-size: 3.7mm;
+  letter-spacing: .16em;
+  line-height: 1;
+}
+.gazette-running-title { top: 31mm; }
+.gazette-running-date { bottom: 28mm; }
+.gazette-legal .tiers-4 {
+  display: block;
+  height: 100%;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  direction: ltr;
+  font: 650 var(--gazette-type, 5.15mm)/1.21 "Local-NotoSerifSC", serif;
+  letter-spacing: .055em;
+}
+.gazette-legal .tier { display: contents; }
+.gazette-legal .v-sep { display: none; }
+.gazette-legal :is(.v-p,.v-p-tight,.v-p-noindent,.v-sign,.v-sub,.v-cat,.v-head,.v-head-lg) {
+  color: inherit;
+  font: inherit;
+  display: block;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  text-align: start;
+}
+.gazette-legal :is(.v-p,.v-p-tight,.v-p-noindent) {
+  line-break: strict;
+  hanging-punctuation: none;
+}
+.gazette-legal .v-cat {
+  margin-inline-start: .25em;
+  font-weight: 830;
+  letter-spacing: .27em;
+}
+.gazette-legal .v-head,
+.gazette-legal .v-head-lg {
+  margin-inline-start: .8em;
+  font-weight: 820;
+}
+.gazette-legal .v-sign {
+  padding-inline-start: 2em;
+}
+.gazette-legal#page-2 { --gazette-type: 5mm; }
+.gazette-legal#page-3 { --gazette-type: 5mm; }
+@media print {
+  html:has(.gazette-cover) .sheet { break-inside: avoid; }
+}
+/* Constrain min-content widths so long proclamations cannot expand the frame. */
+.cover-title { min-width: 0; min-height: 0; font-size: 49mm; }
+.imprint-title {
+  writing-mode: horizontal-tb;
+  letter-spacing: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 2mm 0;
+}
+.cover-date { font-size: 7mm; letter-spacing: .18em; align-items: stretch; padding-block: 3mm; }
+.gazette-legal .tiers-4 { width:100%; }
+.gazette-legal .tiers-4 { --gazette-type: 4.8mm; }
+.gazette-legal#page-2 .tiers-4 { --gazette-type: 4.85mm; }
+.gazette-legal#page-3 .tiers-4 { --gazette-type: 4.75mm; }
+.cover-title { font-size: 45mm; }
+.gazette-legal :is(.v-p,.v-p-tight,.v-p-noindent) {
+  display: inline;
+  text-indent: 0;
+}
+.gazette-legal :is(.v-p,.v-p-tight,.v-p-noindent)::before {
+  content: "　";
+}
+
+/* Cut title: the four blocks need optical fitting, not one synthetic squeeze. */
+.cover-title {
+  font-family: "Local-YujiBoku", "Local-LXGWWenKai", serif;
+  font-size: 47mm;
+  grid-template-rows: 1.02fr 1.02fr .94fr 1.08fr;
+  padding-block: 4mm 3mm;
+}
+.cover-title > span {
+  transform: translateX(var(--title-shift, 0)) scale(var(--title-x, 1), var(--title-y, 1));
+  text-shadow: .18mm .06mm var(--gazette-ink), -.11mm .04mm var(--gazette-ink);
+}
+.cover-title > span:nth-child(1) { --title-x: 1.11; --title-y: 1.05; --title-shift: -.65mm; }
+.cover-title > span:nth-child(2) { --title-x: 1.10; --title-y: 1.04; --title-shift: .15mm; }
+.cover-title > span:nth-child(3) { --title-x: 1.00; --title-y: 1.03; --title-shift: -.46mm; }
+.cover-title > span:nth-child(4) { --title-x: 1.12; --title-y: 1.04; --title-shift: .31mm; }
+
+/* Text leaves: old-style Ming forms and a slightly fuller metal face. Keep
+   composed lines open and searchable in the print PDF. */
+.gazette-legal .tiers-4 {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  text-shadow: .045mm .028mm rgba(21,21,19,.58), -.025mm .023mm rgba(21,21,19,.28);
+}
+.gazette-legal :is(.v-cat,.v-head,.v-head-lg) {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 775;
+}
+
+@media print {
+  .cover-title > span, .gazette-legal .tiers-4 { text-shadow: none; }
+}

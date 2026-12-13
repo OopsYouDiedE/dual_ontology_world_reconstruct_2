@@ -211,7 +211,7 @@ static func get_contested_nodes() -> Dictionary:
 			"id": "node_hujiang_yarn_exchange",
 			"name": "沪江标纱交易所与恒湿官仓",
 			"region": "江南纺联金融圈（沪苏浙）",
-			"core_stakes": "20支金鸡标纱准备金栈单、20℃/72%RH回潮率8.50%公差、正午17秒双历夹缝电汇清算",
+			"core_stakes": "20支金鸡标纱商业交割仓单、20℃/72%RH回潮率8.50%公差、正午17秒双历夹缝电汇清算",
 			"contesting_factions": [
 				"cabinet_finance_bureau",
 				"zaibatsu_syndicates",
@@ -220,7 +220,7 @@ static func get_contested_nodes() -> Dictionary:
 				"dock_underground_networks",
 				"three_guilds_technicians",
 			],
-			"active_friction": "梅雨季纱厂盐水增湿套利与17秒电报抢跑同时冲击央行准备金；青帮把持码头最后一里驳运与报馆发行，财阀与外资洋行借盘面消息互割头寸。",
+			"active_friction": "梅雨季纱厂盐水增湿套利与17秒电报抢跑同时冲击商业仓单押汇与交易所结算；青帮把持码头最后一里驳运与报馆发行，财阀与外资洋行借盘面消息互割头寸。",
 			"press_fulcrums": ["NP-05", "NP-09", "NP-04", "NP-18"],
 		},
 		"node_beijiangkou_gauge_quarantine": {

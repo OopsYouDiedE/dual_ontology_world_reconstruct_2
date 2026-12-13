@@ -20,7 +20,7 @@
 
 /* === 英文（通商口岸报刊：正文 + 花边展示 + 广告体全套） === */
 @font-face { font-family: "Local-UnifrakturMaguntia"; src: url("./en/UnifrakturMaguntia-Book.ttf") format("truetype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Local-GrenzeGotisch"; src: url("./en/GrenzeGotisch.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Local-GrenzeGotisch"; src: url("./en/GrenzeGotisch.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: "Local-IMFellEnglishSC"; src: url("./en/IMFeENsc28P.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Local-OldStandard"; src: url("./en/OldStandard-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Local-OldStandard"; src: url("./en/OldStandard-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
@@ -28,14 +28,14 @@
 @font-face { font-family: "Old Standard TT"; src: url("./en/OldStandard-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Old Standard TT"; src: url("./en/OldStandard-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "Old Standard TT"; src: url("./en/OldStandard-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "Local-LibreBaskerville"; src: url("./en/LibreBaskerville.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "Local-LibreBaskerville"; src: url("./en/LibreBaskerville-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "Local-PlayfairItalic"; src: url("./en/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Local-LibreBaskerville"; src: url("./en/LibreBaskerville.ttf") format("truetype"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Local-LibreBaskerville"; src: url("./en/LibreBaskerville-Italic.ttf") format("truetype"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Local-PlayfairItalic"; src: url("./en/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Local-Rye"; src: url("./en/Rye-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Fraunces"; src: url("./en/Fraunces-Variable.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Cinzel"; src: url("./en/Cinzel-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
 @font-face { font-family: "Playfair Display"; src: url("./en/PlayfairDisplay-Variable.ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
-@font-face { font-family: "Playfair Display"; src: url("./en/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("./en/PlayfairDisplay-Italic.ttf") format("truetype"); font-weight: 400 900; font-style: italic; font-display: swap; }
 @font-face { font-family: "Calistoga"; src: url("./en/Calistoga-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Pinyon Script"; src: url("./en/PinyonScript-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Oswald"; src: url("./en/Oswald-Variable.ttf") format("truetype"); font-weight: 200 700; font-style: normal; font-display: swap; }

@@ -324,30 +324,27 @@ html, body {
   display: flex; justify-content: space-between;
 }
 </style>
+<link rel="stylesheet" id="press-fresh-paper" data-stock="official" href="../fonts/fresh_print_paper.css">
+<link rel="stylesheet" href="../fonts/charter_gazette.css">
+<link rel="stylesheet" href="../fonts/letterpress_ink.css">
+<script defer src="../fonts/letterpress_ink.js"></script>
 </head>
 <body>
 
 <!-- ==================== 第一页：承宪鼎革大典特号头版 ==================== -->
-<section class="sheet special-front" id="page-1">
-<div class="outer-frame"><div class="inner-frame">
-
-  <div class="mast-wrap">
-    <div class="special-ribbon"><div class="special-ribbon-in">承宪鼎革大典特号</div></div>
-    <div class="mast-plaque"><div class="mast-plaque-in">
-      <div class="mast-kicker">联邦虚都内阁官报局编辑 · 虚都印铸局承印</div>
-      <h1 class="mast-title">帝 國 官 報</h1>
-      <div class="mast-sub">戊戌正月创刊日刊 · 承宪改元双号并行 · 全十页（附权度与历象官报）</div>
-    </div></div>
-    <div class="seal-stamp"><div class="seal-stamp-in">内阁官报<br>承宪特印</div></div>
+<!-- 历史官报式独立封面。封面不占正文原有十页的页码。 -->
+<section class="sheet gazette-cover" id="cover" aria-label="帝国官报封面">
+  <div class="gazette-cover-frame">
+    <div class="cover-prices"><strong>本報價目</strong><p>本報零售官圓五分。</p><p>戊戌正月創刊，按日發行。</p><p>承憲紀元，總號、新編號並列。</p><p>本號正文十頁，附權度與曆象官報。</p></div>
+    <h1 class="cover-title" aria-label="帝國官報"><span>帝</span><span>國</span><span>官</span><span>報</span></h1>
+    <div class="cover-imprint"><div class="imprint-title"><span>印</span><span>鑄</span><span>局</span><span>發</span><span>行</span></div><div class="imprint-detail"><span>聯邦虛都內閣官報局編輯</span><span>虛都印鑄局承印</span></div></div>
+    <div class="cover-date">承憲元年三月六日星期三總第四千三百二十七號</div>
   </div>
+  <div class="cover-footer">承憲新編第五十六號</div>
+</section>
 
-  <table class="meta-bar">
-    <tr>
-      <td style="width:40%;">承宪元年三月六日 星期三（1912年3月6日 · 壬子年正月十八）</td>
-      <td style="width:36%; text-align:center;" class="meta-vermilion">总第四千三百二十七号／承宪新编第五十六号</td>
-      <td style="width:24%; text-align:right;">本报第一页 · 定价官圆五分</td>
-    </tr>
-  </table>
+<section class="sheet gazette-legal" id="page-1">
+<div class="gazette-running-title">帝國官報　敕令・憲章</div><div class="gazette-running-date">三月六日　總第四千三百二十七號</div><div class="outer-frame"><div class="inner-frame">
 
   <div class="tiers-4">
     <!-- 第一段：特诏主标与导语 -->
@@ -356,7 +353,7 @@ html, body {
       <h2 class="v-head-lg">承宪大典敕令颁布帝国宪章暨官圆主币永制</h2>
       <div class="v-sub">废除旧杂平色划一官圆角分十进主币　中央银行现金准备法定成数一体遵循</div>
       <p class="v-p">兹值宪章大成，特诏联邦虚都及各省一体施行：自承宪元年起，废旧杂币，定官圆角分为法定主币，中央银行现金准备不得低于四成。</p>
-      <p class="v-p">朕维立国之本，莫先于法度；安民之要，首重于信守。自戊戌变法以来，历丙午筹备谘议、戊申拟议九年立宪期程，中外臣民勠力同心，冀成君宪联邦大业。今经资政总议院与各省代表团三读议决，谨奉承宪鼎革大典，正式颁布《东方帝国宪章》全八章六十二条，并敕令度支部施行《帝国币制永定条例》，永定官圆、角、分十进主币制，设立帝国中央银行以固金融信本。</p>
+      <p class="v-p">朕维立国之本，莫先于法度；安民之要，首重于信守。自戊戌变法以来，历丙午筹备谘议、戊申拟议九年立宪期程，中外臣民勠力同心，冀成君宪联邦大业。今经资政总议院与各省代表团三读议决，谨奉承宪鼎革大典，正式颁布《东方帝国宪章》全八章三十七条，并敕令度支部施行《帝国币制永定条例》，永定官圆、角、分十进主币制，设立帝国中央银行以固金融信本。</p>
     </div>
 
     <!-- 第二段：敕令副署与宪章第一章 -->
@@ -367,7 +364,7 @@ html, body {
       <span class="v-cat">帝国宪章</span>
       <h3 class="v-head">东方帝国宪章　第一章　总纲</h3>
       <p class="v-p-noindent">第一条　东方帝国为永久立宪之联邦国家，领土及主权属于帝国全体国民。</p>
-      <p class="v-p-noindent">第二条　联邦虚都（幽州）为帝国中枢所在地，中央立法、行政、司法最高机关均设于此。</p>
+      <p class="v-p-noindent">第二条　联邦虚都为新建之帝国中枢城市，直属联邦，不隶属任何一省。设此新都，以免在既有城市间争议择都；中央立法、行政、司法最高机关均设于此。</p>
       <p class="v-p-noindent">第三条　帝国采用公历纪年，冠以承宪年号，附注干支农历，以一纪元。</p>
     </div>
 
@@ -384,26 +381,21 @@ html, body {
     <!-- 第四段：联邦分权续条 -->
     <div class="tier">
       <p class="v-p-noindent">第八条　各省自治事项如下：一、省内财政与地方税目，惟不得逾越中央税则上限，亦不得妨碍通商口岸货物流转；二、省道修筑、河渠水利疏浚与农矿实业劝导；三、省立学堂、地方公卫防疫与市政营造；四、省警保秩序维持。</p>
-      <p class="v-p-noindent">第九条　中央与各省权限遇有争议时，由联邦宪政仲裁庭依本宪章公开听证裁定之，其裁决对中央各部院及各省行政、议会机关均具最终拘束力。凡各省依宪定章征收地方税目逾限者，仲裁庭得径令限期退还溢收官圆。</p>
+      <p class="v-p-noindent">第九条　中央与各省权限遇有争议时，由联邦宪政仲裁庭依本宪章公开听证裁定之，其裁决对中央及各省机关均具最终拘束力。各省征收地方税目逾限者，仲裁庭得径令限期退还溢收官圆。</p>
       <span class="v-sep"></span>
       <p class="v-p-tight">〔内阁官报局注〕本期承宪鼎革大典特号全十页，本报第一页至第三页刊登《东方帝国宪章》全文，第四页至第六页刊登《帝国币制永定条例》、中央银行条例及法定金银准备清单，第七页至第八页刊登叙任辞令与四埠旧平色收兑细则，附刊第九页至第十页为《帝国权度与历象官报》第九十八号。</p>
     </div>
   </div>
 
 </div></div>
+<div class="gazette-leaf">一</div>
 </section>
 
 <!-- ==================== 第二页：帝国宪章续刊 ==================== -->
-<section class="sheet" id="page-2">
-<div class="outer-frame"><div class="inner-frame">
+<section class="sheet gazette-legal" id="page-2">
+<div class="gazette-running-title">帝國官報　憲章續刊</div><div class="gazette-running-date">三月六日　總第四千三百二十七號</div><div class="outer-frame"><div class="inner-frame">
 
-  <table class="folio-bar">
-    <tr>
-      <td style="width:34%;">承宪元年三月六日（星期三）</td>
-      <td style="width:32%;" class="folio-center">帝 國 官 報 · 第二页</td>
-      <td style="width:34%; text-align:right;">总第4327号／承宪新编第56号</td>
-    </tr>
-  </table>
+
 
   <div class="tiers-4">
     <div class="tier">
@@ -418,7 +410,7 @@ html, body {
     <div class="tier">
       <p class="v-p-noindent">第十四条　两院议员在院内发表之言论及表决，对外不负法律责任；会期内非经本院许可，不得逮捕或审讯，但现行犯不在此限。</p>
       <p class="v-p-noindent">第十五条　联邦议会每年春季及秋季召开常会各一次，会期各九十日；遇重大政务或财政急议，得由元首诏集或经两院各三分之一以上议员连署召开临时会。</p>
-      <p class="v-p-noindent">第十六条　参众两院得设立预算审计专股，调阅各部院、海关、铁道及官营土木工程之原始契约、工料发票与中央银行国库划拨水单，各主管官署不得托词隐匿。</p>
+      <p class="v-p-noindent">第十六条　参众两院得设立预算审计专股，调阅各部院、海关、铁道及官营工程之原始契约、工料发票与中央银行国库划拨水单，各主管官署不得托词隐匿。</p>
       <span class="v-sep"></span>
       <h3 class="v-head">第四章　内阁与国务员</h3>
       <p class="v-p-noindent">第十七条　帝国最高行政权属于内阁，由国务总理大臣及外交、内务、度支、陆军、海军、司法、教育、农商、邮电交通各部大臣组织之。</p>
@@ -427,43 +419,38 @@ html, body {
     <div class="tier">
       <p class="v-p-noindent">第十八条　国务总理大臣由元首提名，经众议院全体议员过半数同意后任命；各部大臣由总理大臣奏请任免，并向议会陈述施政大纲。</p>
       <p class="v-p-noindent">第十九条　内阁就一切施政方针及预算执行对联邦议会负连带责任。众议院得以全体议员过半数通过不信任案，内阁应即总辞，或于十日内奏请解散众议院，限六十日内重行大选。</p>
-      <p class="v-p-noindent">第二十条　内阁设法制局、官报局及印铸局，专司律令草拟、法令公布及官书印行。凡敕令、律令及部令未经登载《帝国官报》公告者，不得径行对商民强制执行。</p>
+      <p class="v-p-noindent">第二十条　内阁设法制局、官报局及印铸局，专司律令草拟、法令公布及官书印行。凡法令（包括敕令、律令及部令）未登载《帝国官报》者，不得径行强制执行。</p>
       <span class="v-sep"></span>
       <h3 class="v-head">第五章　司法与大理院</h3>
-      <p class="v-p-noindent">第二十一条　帝国司法权由大理院及各级审判厅独立行使，不受行政机关、议会派系及任何地方团体之干涉。</p>
+      <p class="v-p-noindent">第二十一条　帝国司法权由大理院及各级审判厅独立行使，不受行政机关、议会派系及任何团体之干涉。</p>
     </div>
 
     <div class="tier">
       <p class="v-p-noindent">第二十二条　大理院为全国最高终审机关，设民事、刑事、商事及行政诸庭，统一解释全国法律、厘定商事衡平判例并颁行司法公报，供全国各级审判厅援引。</p>
       <p class="v-p-noindent">第二十三条　法官为终身职，非依法律受刑事宣告或经最高法官惩戒委员会依律处分，不得免职、停职、转任或减俸。</p>
-      <p class="v-p-noindent">第二十四条　各级审判厅审理案件，除妨害公序良俗或国防机密经合议庭法定裁定者外，一律公开旁听并公布判决理由书。</p>
+      <p class="v-p-noindent">第二十四条　审理案件，除妨害公序良俗或国防机密经法定裁定者外，一律公开旁听并公布判决理由书。</p>
       <p class="v-p-tight">（本页下接第三页：第六章国民权利与义务、第七章度支预算与审计、第八章宪章修正与附则）</p>
     </div>
   </div>
 
 </div></div>
+<div class="gazette-leaf">二</div>
 </section>
 
 <!-- ==================== 第三页：帝国宪章终篇与施行衔接令 ==================== -->
-<section class="sheet" id="page-3">
-<div class="outer-frame"><div class="inner-frame">
+<section class="sheet gazette-legal" id="page-3">
+<div class="gazette-running-title">帝國官報　憲章・衔接令</div><div class="gazette-running-date">三月六日　總第四千三百二十七號</div><div class="outer-frame"><div class="inner-frame">
 
-  <table class="folio-bar">
-    <tr>
-      <td style="width:34%;">承宪元年三月六日（星期三）</td>
-      <td style="width:32%;" class="folio-center">帝 國 官 報 · 第三页</td>
-      <td style="width:34%; text-align:right;">总第4327号／承宪新编第56号</td>
-    </tr>
-  </table>
+
 
   <div class="tiers-4">
     <div class="tier">
       <span class="v-cat">帝国宪章</span>
       <h3 class="v-head">第六章　国民权利与义务</h3>
       <p class="v-p-noindent">第二十五条　国民非依法律所定程序，不受逮捕、拘禁、审问或处罚；现行犯经拘捕者，须于二十四小时内移送地方审判厅讯明。</p>
-      <p class="v-p-noindent">第二十六条　国民之居住、迁徙及书信电报秘密受法律保障，非依司法令状不得搜查扣押。</p>
+      <p class="v-p-noindent">第二十六条　国民之居住、迁徙及通信秘密（包括书信、电报）受法律保障，非依司法令状不得搜查扣押。</p>
       <p class="v-p-noindent">第二十七条　国民有言论、著作、刊行、集会及结社之自由，其界限以法律定之。</p>
-      <p class="v-p-noindent">第二十八条　国民之私有财产受法律保障；因铁道、水利或市政公用征收时，须依法律核给公允之官圆补偿。</p>
+      <p class="v-p-noindent">第二十八条　国民之私有财产受法律保障；因公用（如铁道、水利或市政）征收时，须依法律核给公允之官圆补偿。</p>
       <p class="v-p-noindent">第二十九条　国民有依法律纳税、服公役及受初等教育之义务。</p>
     </div>
 
@@ -479,7 +466,7 @@ html, body {
     <div class="tier">
       <h3 class="v-head">第八章　宪章修正与附则</h3>
       <p class="v-p-noindent">第三十五条　本宪章之修正，须经参众两院各三分之二以上议员出席，出席议员四分之三以上表决同意，始得成立。</p>
-      <p class="v-p-noindent">第三十六条　丙午年以来筹设之各省谘议局，自本宪章颁布之日起一律改组为省议会，其原定议员任期衔接至首届正式省选为止。</p>
+      <p class="v-p-noindent">第三十六条　丙午（1906）以来筹设之各省谘议局，自本宪章颁布之日起一律改组为省议会，其原定议员任期衔接至首届正式省选为止。</p>
       <p class="v-p-noindent">第三十七条　本宪章自承宪元年三月六日公布施行，凡旧有律例与本宪章抵触者，一律失效。（《东方帝国宪章》全文终）</p>
     </div>
 
@@ -495,6 +482,7 @@ html, body {
   </div>
 
 </div></div>
+<div class="gazette-leaf">三</div>
 </section>
 
 <!-- ==================== 第四页：度支部《帝国币制永定条例》 ==================== -->
@@ -514,12 +502,12 @@ html, body {
       <span class="v-cat">敕令第二号</span>
       <h2 class="v-head-lg">度支部帝国币制永定条例</h2>
       <p class="v-p-noindent">第一条　东方帝国货币以官圆为法定本位单位，采十进制：一官圆等于十角，一角等于十分，一分等于十厘。</p>
-      <p class="v-p-noindent">第二条　本条例自承宪元年三月六日施行。前于丙午年在联邦虚都、直沽、申江、番禺四埠试行之《新定币制官圆试行章程》，即日升格为全国永久法制，彻底废止库平、关平、曹平、申规元及各埠旧杂银两平色。</p>
+      <p class="v-p-noindent">第二条　本条例自承宪元年三月六日施行。前于丙午年（1906）在幽州、直沽、申江、番禺四处试行之《新定币制官圆试行章程》，即日升格为全国永久法制，彻底废止库平、关平、曹平、申规元及各埠旧杂银两平色。</p>
       <p class="v-p-noindent">第三条　帝国新铸货币分为主币与辅币二类：主币为壹圆银币一种；辅币为伍角、贰角、壹角银币三种，伍分白铜币一种，壹分、伍厘红铜币二种。</p>
     </div>
 
     <div class="tier">
-      <p class="v-p-noindent">第四条　壹圆主币定总重库平七钱二分，合公制二十六点八五七克，成色纯银九成、纯铜一成，实含纯银库平六钱四分八厘，合公制二十四点一七一三克。</p>
+      <p class="v-p-noindent">第四条　壹圆主币定总重库平七钱二分（合公制二十六点八五七克），成色纯银九成、纯铜一成，实含纯银库平六钱四分八厘（合公制二十四点一七一三克）。</p>
       <p class="v-p-noindent">第五条　壹圆主币及帝国中央银行发行之官圆兑换券，在全国境内为无限法偿货币，凡完纳田赋、关税、厘金、铁道邮电资费及一切公私契约债务，均不得拒收或任意贴水。</p>
       <p class="v-p-noindent">第六条　银辅币每次授受以官圆十圆为法偿限额，白铜辅币以官圆二圆为限额，红铜辅币以官圆五角为限额；惟向国库纳税及向帝国中央银行兑汇者，不在此限。</p>
       <p class="v-p-noindent">第七条　帝国造币总厂设于直沽，分厂设于夏口、番禺、申江、盛京，归度支部直辖；各省原有造币局一律归并停铸，严禁地方擅铸轻铜辅币或私改平色。</p>
@@ -568,7 +556,7 @@ html, body {
     <div class="tier" style="border-bottom:none;">
       <p class="v-p-noindent">第四条　中央银行发行官圆兑换券，须备足全额发行准备金。其中现金准备不得低于发行总额百分之四十，保证准备以有价国债及短期商业汇票充之。</p>
       <p class="v-p-noindent">第五条　现金准备须由实金（标准金条及金币）与足色条银（成色千分之九百九十八以上）构成，实金与足色条银之法定比值严格定为六比四，以兼顾国际金汇兑及国内银本位兑现之需。</p>
-      <p class="v-p-noindent">第六条　特设发行准备金检查委员会，由审计院、参众两院代表及全国总商会代表共同组成，每月十日盘点总分库实存金银，造册登载《帝国官报》，以昭大信。</p>
+      <p class="v-p-noindent">第六条　特设发行准备金检查委员会，由审计院、参众两院代表及全国总商会代表共同组成，每月十日盘点总分库实存金银，造册登载《帝国官报》。</p>
     </div>
   </div>
 
@@ -688,7 +676,7 @@ html, body {
     <div class="tier">
       <span class="v-cat">内务省令</span>
       <h3 class="v-head">各省谘议局改组为省议会暂行通则</h3>
-      <p class="v-p">奉敕依《东方帝国宪章》第三十六条，幽州、直隶、江南（金陵）、江汉（鄂州）、岭南（番禺）、关东（盛京）、关中（长安）、巴蜀（渝州）、三晋（并州）、陇右（兰台）等省原设谘议局，即日一律更名为省议会。</p>
+      <p class="v-p">奉敕依《东方帝国宪章》第三十六条，直隶、江南（金陵）、江汉（鄂州）、岭南（番禺）、关东（盛京）、关中（长安）、巴蜀（渝州）、三晋（并州）、陇右（兰台）等省原设谘议局，即日一律更名为省议会。</p>
       <p class="v-p">原议长、副议长及议员暂行留任，专责审议本省承宪元年地方预算、监督省警保及劝业实业事宜，不得逾越中央海关税则及币制权限。首届直接选举细则，由内务省于本年五月前拟具草案提交联邦议会审议。</p>
     </div>
 
@@ -894,7 +882,7 @@ html, body {
       <tr><td class="txt">盛京（关东）</td><td class="ctr">123°26′</td><td class="ctr">41°48′</td><td class="ctr">快 13 分 44 秒</td><td class="txt">0104 盛京电报总局</td></tr>
       <tr class="alt"><td class="txt">申江（华亭）</td><td class="ctr">121°29′</td><td class="ctr">31°14′</td><td class="ctr">快 05 分 56 秒</td><td class="txt">0102 申江电报总局</td></tr>
       <tr><td class="txt">直沽（沽口）</td><td class="ctr">117°12′</td><td class="ctr">39°08′</td><td class="ctr">慢 11 分 12 秒</td><td class="txt">0103 直沽电报总局</td></tr>
-      <tr class="alt"><td class="txt">联邦虚都（幽州）</td><td class="ctr">116°24′</td><td class="ctr">39°54′</td><td class="ctr">慢 14 分 24 秒</td><td class="txt">0101 虚都中央电局</td></tr>
+      <tr class="alt"><td class="txt">联邦虚都（联邦直属新城）</td><td class="ctr">—</td><td class="ctr">—</td><td class="ctr">—</td><td class="txt">0101 虚都中央电局</td></tr>
       <tr><td class="txt">夏口（江夏）</td><td class="ctr">114°18′</td><td class="ctr">30°35′</td><td class="ctr">慢 22 分 48 秒</td><td class="txt">0105 夏口电报总局</td></tr>
       <tr class="alt"><td class="txt">番禺（广府）</td><td class="ctr">113°16′</td><td class="ctr">23°08′</td><td class="ctr">慢 26 分 56 秒</td><td class="txt">0106 番禺电报总局</td></tr>
       <tr><td class="txt">并州（三晋）</td><td class="ctr">112°33′</td><td class="ctr">37°52′</td><td class="ctr">慢 29 分 48 秒</td><td class="txt">0107 并州电报局</td></tr>

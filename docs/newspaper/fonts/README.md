@@ -1,6 +1,8 @@
-# 1922 报刊三语开源铅印字体包与排版规范（SIL OFL 1.1）
+# 1922 报刊三语开源字体与排版规范
 
-本目录收录的全部 `.ttf` 字体均为 **SIL Open Font License 1.1** 开源免费可商用字体，可直接用于本地离线 HTML、印刷及 Godot 4.7+ 游戏内嵌。
+正式报刊的字体使用 SIL OFL 1.1，测试样张另外有 Apache-2.0 的 Special Elite。字体是现行开源字体对历史印刷风格的模拟，不是原报所用铅字的逐字复刻。
+
+从仓库根目录运行 `python docs/newspaper/fonts/fetch_fonts.py` 安装本地字体，再运行 `python docs/newspaper/fonts/fetch_fonts.py --verify-only` 离线验收。Windows 可用 `py -3`。字体二进制按仓库政策不提交；脚本按 `font-inventory.json` 中的官方 URL、版本与 SHA-256 获取原文件，校验 50 个字型文件和 43 份授权，保留 `licenses/`，样张与正式报刊均不再依赖 CDN。若重新分发字体，须随字库附对应授权和版权声明。
 
 ## 一、简繁汉字缺字撕裂（Ransom-Note Fallback）的根治方案
 
@@ -9,16 +11,16 @@
 - 港台繁体/传承字集：`CactusClassicalSerif` 仅覆盖繁体，遇到简体 `报`、`铁`、`圆` 会回退。
 - 日本 JIS 汉字集：`YujiSyuku`、`YujiMai`、`YujiBoku`、`ShipporiMincho` 完美覆盖大量传统正体字（如 `大東申報`、`鐵道與山水遊覽報`），但缺简体字。
 
-### 本项目采用的「四语系零回退」双轨铁律
+### 本项目采用的分语系字体与回退建议
 1. **简体中文版（`lang="zh-Hans"`）**：
    - 报头与正文**统一使用简体字**（如 `大东申报`、`铁道与山水游览报`），配合 `MaShanZheng` / `ZhiMangXing`；若报头希望保留民国原味繁体 `大東申報` / `鐵道與山水遊覽報`，则报头单独绑定 **`YujiSyuku` / `YujiBoku` / `YujiMai`**（100% 原生覆盖繁体刊名，绝不混用简体字库！）。
-   - 新闻大标题使用 `NotoSerifSC`（800 特粗老宋，大东申报）或 `NotoSansSC`（800 特粗黑体，铁道与山水游览报），全量简繁零缺字；
-   - 五号正文使用 **`NotoSerifSC`** 或 **`ZhuqueFangsong`（朱雀仿宋）**（简体 100% 覆盖）；
-   - 电头、按语、副刊署名使用 **`LXGWWenKai` 完整版**（收录约 3 万+ 简繁日通用汉字，简繁零缺字兜底）。
+   - 新闻大标题使用 `NotoSerifSC`（800 特粗老宋，大东申报）或 `NotoSansSC`（800 特粗黑体，铁道与山水游览报），广覆盖简繁；罕用字仍须核形；
+   - 五号正文使用 **`NotoSerifSC`** 或 **`ZhuqueFangsong`（朱雀仿宋）**（以常用简体字为主）；
+   - 电头、按语、副刊署名使用 **`LXGWWenKai` 完整版**（收录约 3 万+ 简繁日通用汉字，用作简繁日汉字补充兜底）。
 2. **繁体中文版（`lang="zh-Hant"`，民国原味档案版）**：
    - 报头：`YujiSyuku`（端严楷书）或 `YujiBoku`（枯笔飞白）或 `YujiMai`（行楷）；
    - 标题：`KaiseiTokumin`（特太明朝）或 `NotoSerifSC`；
-   - 正文：`CactusClassicalSerif`（仙人掌古典明体·传承旧字形，彻底还原民国旧铅字字形）；
+   - 正文：`CactusClassicalSerif`（仙人掌古典明体·传承旧字形，模拟部分传统字形风格）；
    - 电头与兜底：`LXGWWenKai` 完整版。
 3. **英文 1922 租界报刊（`lang="en"`）**：
    - 报头：`UnifrakturMaguntia`（经典哥特）或 `GrenzeGotisch`（周刊现代哥特）；
@@ -48,7 +50,7 @@
 - **日文带 `<ruby>` 振假名行距须抬至 `1.72`**：否则上一行底部与下一行 `<rt>` 假名相撞，破坏大正铅印的整齐行气。
 - **严禁靠 `font-weight: 500/600/700` 区分小字层级**：改用**字体切换**（正文思源宋/朱雀仿宋 vs. 电头霞鹜文楷）、**阴文反白**（`.yinwen`）、**着重号**（`.em-dot`）与 **1px 点线隔断**（`.rule-item`）。
 
-## 三、目录文件与授权清单（全部 SIL OFL 1.1）
+## 三、目录文件与授权清单（正式报刊使用 SIL OFL 1.1，完整清单见 manifest）
 
 - `zh/MaShanZheng-Regular.ttf` — 马善政毛笔楷书（简体报头）
 - `zh/ZhiMangXing-Regular.ttf` — 钟齐志莽行书（简体游览刊报头）

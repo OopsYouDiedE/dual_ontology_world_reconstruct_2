@@ -1,0 +1,39 @@
+/* Modern translation furniture is deliberately outside the fictional print surface. */
+.english-reading-note,.modern-archive-appendix {
+  box-sizing:border-box; width:min(50rem,calc(100% - 2rem)); margin:0 auto 1rem;
+  padding:.75rem 1rem; border:1px solid #536775; border-left:.28rem solid #435d72;
+  background:#f5f8fa; color:#152c3c; font: .92rem/1.55 system-ui,sans-serif;
+  text-align:left;
+}
+.modern-archive-appendix { margin-top:1rem }
+.modern-archive-appendix h2 { font-size:1.18rem; margin:0 0 .65rem }
+.modern-archive-appendix figure { margin:0 }
+.modern-archive-appendix img { display:block; max-width:100%; height:auto }
+.modern-archive-appendix figcaption { margin-top:.55rem }
+.modern-archive-appendix a { color:#194c72; text-decoration:underline }
+.modern-archive-pointer { font:8pt/1.3 system-ui,sans-serif; padding:.5em }
+@media print {
+  .english-reading-note,.modern-archive-appendix,.modern-archive-pointer { display:none }
+}
+/* English commercial digest: retain the ad ears and news columns, quiet the display ornament. */
+.english-port-digest .sheet-frame { border-width:.75pt }
+.english-port-digest .sheet-inner { border-width:.35pt }
+.english-port-digest .corner-orn { visibility:hidden }
+.english-port-digest .ear-box { border-width:.6pt }
+.english-port-digest .ear-inner { border-width:.35pt; border-style:solid }
+.english-port-digest .masthead-title-en {
+  font-family:"Local-OldStandard","Times New Roman",serif; letter-spacing:.025em
+}
+.english-port-digest .masthead-sub-en { letter-spacing:.045em }
+.english-port-digest .orn-strip { visibility:hidden; height:1.5pt }
+.english-port-digest .dateline-tbl { border-top:.5pt solid currentColor }
+.english-port-digest .cols-tbl > tbody > tr > td { border-right-width:.4pt }
+/* Paper exports retain their identification without bringing the web panel onto the print. */
+@media print {
+  body > .sheet:not(:has(~ .sheet)) { break-after:auto; page-break-after:auto }
+  body > .sheet::after {
+    content:"MODERN ENGLISH READING EDITION";
+    position:absolute; right:5mm; bottom:.85mm; z-index:10;
+    font:5pt/1 system-ui,sans-serif; letter-spacing:.08em; color:#33444f;
+  }
+}

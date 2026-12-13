@@ -1,0 +1,36 @@
+/* Offline family names for the multilingual font specimen. */
+@font-face { font-family: "Abril Fatface"; src: url("./specimen/AbrilFatface-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("./specimen/BodoniModa[opsz,wght].ttf") format("truetype"); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("./specimen/BodoniModa-Italic[opsz,wght].ttf") format("truetype"); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "Chiron Sung HK"; src: url("./specimen/ChironSungHK[wght].ttf") format("truetype"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel Decorative"; src: url("./specimen/CinzelDecorative-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Hina Mincho"; src: url("./specimen/HinaMincho-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kaisei Decol"; src: url("./specimen/KaiseiDecol-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kaisei HarunoUmi"; src: url("./specimen/KaiseiHarunoUmi-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kaisei Opti"; src: url("./specimen/KaiseiOpti-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "LXGW WenKai TC"; src: url("./specimen/LXGWWenKaiTC-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Liu Jian Mao Cao"; src: url("./specimen/LiuJianMaoCao-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Long Cang"; src: url("./specimen/LongCang-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("./specimen/Newsreader[opsz,wght].ttf") format("truetype"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("./specimen/Newsreader-Italic[opsz,wght].ttf") format("truetype"); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: "Pirata One"; src: url("./specimen/PirataOne-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Special Elite"; src: url("./specimen/SpecialElite-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "UnifrakturCook"; src: url("./specimen/UnifrakturCook-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Zen Antique"; src: url("./specimen/ZenAntique-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Zen Old Mincho"; src: url("./specimen/ZenOldMincho-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cactus Classical Serif"; src: url("./zh/CactusClassicalSerif-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Grenze Gotisch"; src: url("./en/GrenzeGotisch.ttf") format("truetype"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "IM Fell English SC"; src: url("./en/IMFeENsc28P.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Kaisei Tokumin"; src: url("./ja/KaiseiTokumin-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Klee One"; src: url("./ja/KleeOne-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Baskerville"; src: url("./en/LibreBaskerville.ttf") format("truetype"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Libre Baskerville"; src: url("./en/LibreBaskerville-Italic.ttf") format("truetype"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Ma Shan Zheng"; src: url("./zh/MaShanZheng-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif SC"; src: url("./zh/NotoSerifSC-Variable.ttf") format("truetype"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Rye"; src: url("./en/Rye-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Shippori Mincho"; src: url("./ja/ShipporiMincho-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "UnifrakturMaguntia"; src: url("./en/UnifrakturMaguntia-Book.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Yuji Boku"; src: url("./ja/YujiBoku-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Yuji Mai"; src: url("./ja/YujiMai-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Yuji Syuku"; src: url("./ja/YujiSyuku-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Zhi Mang Xing"; src: url("./zh/ZhiMangXing-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }

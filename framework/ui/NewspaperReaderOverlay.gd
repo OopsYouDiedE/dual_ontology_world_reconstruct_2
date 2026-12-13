@@ -19,6 +19,7 @@ var _issue: NewspaperIssueData = null
 var _page_index: int = 0
 var _is_open: bool = false
 var _allow_take: bool = false
+var _modal_id: StringName
 
 var _backdrop: ColorRect
 var _sheet: PanelContainer
@@ -34,6 +35,7 @@ var _close_btn: Button
 
 
 func _ready() -> void:
+	_modal_id = StringName("%s_%d" % [MODAL_ID, get_instance_id()])
 	layer = 92
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
@@ -52,7 +54,7 @@ func _modal_guard() -> Node:
 func _push_modal() -> void:
 	var guard := _modal_guard()
 	if guard != null and guard.has_method("push_modal"):
-		guard.call("push_modal", MODAL_ID, Callable(self, "close_reader"), {
+		guard.call("push_modal", _modal_id, Callable(self, "close_reader"), {
 			"fullscreen": true,
 			"keep_captions_visible": false,
 		})
@@ -61,7 +63,7 @@ func _push_modal() -> void:
 func _pop_modal() -> void:
 	var guard := _modal_guard()
 	if guard != null and guard.has_method("pop_modal"):
-		guard.call("pop_modal", MODAL_ID)
+		guard.call("pop_modal", _modal_id)
 
 
 func is_open() -> bool:
@@ -125,6 +127,9 @@ func prev_page() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not _is_open:
+		return
+	var guard := _modal_guard()
+	if guard != null and not guard.call("is_top_modal", _modal_id):
 		return
 	if event is InputEventKey:
 		var key_ev := event as InputEventKey

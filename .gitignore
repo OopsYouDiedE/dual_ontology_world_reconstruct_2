@@ -23,6 +23,6 @@ Music/**/*.autosave
 Music/**/.~lock.*
 Music/**/~$*
 
-# Local SIL OFL newspaper font binaries (~184MB, kept local)
+# Open-source newspaper font binaries (download via docs/newspaper/fonts/fetch_fonts.py)
 docs/newspaper/fonts/**/*.ttf
 docs/newspaper/fonts/**/*.otf

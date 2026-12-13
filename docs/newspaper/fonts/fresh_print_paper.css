@@ -1,0 +1,107 @@
+/*
+ * Fresh off the press, not a scan of a surviving copy.
+ * Stock is selected by the dated edition's stylesheet link. The historical
+ * artwork, type, spot inks, pagination, folding diagrams and page size remain
+ * the edition's own. Original plates keep their own colours unless an old
+ * sepia wash was explicitly applied as a CSS effect.
+ */
+:root {
+  --fresh-stock: #f6f5ef;
+  --fresh-stock-inset: #eeede5;
+  --fresh-preview: #e4e6e7;
+}
+
+html:has(#press-fresh-paper[data-stock="industrial"]) {
+  --fresh-stock: #f0f3f2;
+  --fresh-stock-inset: #e5ebe9;
+}
+
+html:has(#press-fresh-paper[data-stock="trade"]) {
+  --fresh-stock: #f6f5ed;
+  --fresh-stock-inset: #eeece1;
+}
+
+html:has(#press-fresh-paper[data-stock="evening"]) {
+  --fresh-stock: #f1f0ea;
+  --fresh-stock-inset: #e9e7df;
+}
+
+html:has(#press-fresh-paper[data-stock="official"]) {
+  --fresh-stock: #fbfaf6;
+  --fresh-stock-inset: #f0efe8;
+}
+
+html:has(#press-fresh-paper[data-stock="restricted"]) {
+  --fresh-stock: #eff0eb;
+  --fresh-stock-inset: #e7e9e3;
+}
+
+html:has(#press-fresh-paper[data-stock="technical"]) {
+  --fresh-stock: #f6f7f3;
+  --fresh-stock-inset: #ecefe9;
+}
+
+html:has(#press-fresh-paper[data-stock="illustrated"]) {
+  --fresh-stock: #faf9f5;
+  --fresh-stock-inset: #eeede6;
+}
+
+html:has(#press-fresh-paper[data-stock="fine"]) {
+  --fresh-stock: #faf7ef;
+  --fresh-stock-inset: #f0ebe1;
+}
+
+/* Neutral viewing surround is not printed. No floating modern card shadow. */
+@media screen {
+  html:has(#press-fresh-paper),
+  html:has(#press-fresh-paper) body {
+    background-color: var(--fresh-preview);
+  }
+  html:has(#press-fresh-paper) .sheet {
+    box-shadow: none;
+  }
+}
+
+@media print {
+  html:has(#press-fresh-paper),
+  html:has(#press-fresh-paper) body {
+    background-color: #fff;
+  }
+}
+
+/* A .sheet-blueprint is a photographic cyanotype, not ageing on paper. */
+html:has(#press-fresh-paper) .sheet:not(.sheet-blueprint) {
+  background-color: var(--fresh-stock);
+}
+
+/* Heavier uncoated cover: different stock, not an old yellow overlay. */
+html:has(#press-fresh-paper[data-stock="restricted"]) .sheet.cover-sheet {
+  background-color: #e5e7e0;
+}
+
+/* Neutralise only pale stock fills. Deliberate tinted print panels stay. */
+html:has(#press-fresh-paper) .sheet .ear-box:not(.alert-ear) {
+  background-color: var(--fresh-stock-inset);
+}
+
+html:has(#press-fresh-paper[data-stock="industrial"]) .sheet .plate-box,
+html:has(#press-fresh-paper[data-stock="illustrated"]) .sheet .plate-canvas:not([class*="plate-canvas-"]),
+html:has(#press-fresh-paper[data-stock="illustrated"]) .sheet .plate-canvas-sepia {
+  background-color: var(--fresh-stock-inset);
+}
+
+html:has(#press-fresh-paper[data-stock="industrial"]) .sheet .plate-box img {
+  filter: grayscale(1) contrast(1.06);
+}
+
+/* Fresh stock also shows through unprinted fields in the official editions. */
+html:has(#press-fresh-paper[data-stock="official"]) .sheet
+:is(.mast-plaque,.seal-stamp,.special-ribbon,.v-cat,.h-sec-title) {
+  background-color: var(--fresh-stock);
+}
+html:has(#press-fresh-paper[data-stock="official"]) .sheet .stat-tbl td {
+  background-color: var(--fresh-stock);
+}
+html:has(#press-fresh-paper[data-stock="official"]) .sheet .stat-tbl tr.alt td {
+  background-color: var(--fresh-stock-inset);
+}

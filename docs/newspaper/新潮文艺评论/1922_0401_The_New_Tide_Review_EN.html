@@ -604,8 +604,16 @@ html, body {
   letter-spacing: 0.06em;
 }
 </style>
+<link rel="stylesheet" id="press-fresh-paper" data-stock="fine" href="../fonts/fresh_print_paper.css">
+<link rel="stylesheet" href="../fonts/letterpress_ink.css">
+<script defer src="../fonts/letterpress_ink.js"></script>
+<link rel="stylesheet" href="../english-reader.css">
 </head>
 <body>
+<aside class="english-reading-note" aria-label="About this edition">
+  <strong>Modern English reading edition.</strong>
+  Translated and re-typeset from the fictional Chinese issue. Not a 1922 English imprint or a facsimile.
+</aside>
 
 <!-- ==================== PAGE 1: COVER & TABLE OF CONTENTS ==================== -->
 <section class="sheet" id="page-1">
@@ -818,8 +826,7 @@ html, body {
 
       <div class="col-right">
         <div class="inline-plate">
-          <img src="assets/plate_np16_university.jpg" alt="Nanking university library reading room interior" style="height: 44mm; object-fit: cover;">
-          <div class="plate-caption">Plate II: Modern university reading room in Nanking. Tall casement windows distribute even daylight across study tables, uniting timber-truss clarity with scholarly quiet.</div>
+          <div class="modern-archive-pointer">Modern editor’s reference: see the archival photograph below the issue.</div>
         </div>
         <p class="body-p">In our recent campus foundation surveys, we drove 18-meter Douglas-fir friction piles deep into saturated clay and capped them with a compensated raft foundation—excavating enough earth weight to counterbalance the superstructure and hold differential settlement within millimeters. Once the footing is rational, the roof can remain light: slender steel trusses supporting a moderate pitch with projecting eaves that shield tall reading-room windows from monsoon squalls and July glare.</p>
         <p class="body-p">True architectural rationalism neither imitates foreign flat-roof boxes blindly nor copies imperial brackets by rote; it aligns soil, rain, light, and every official yuan of structural material.</p>
@@ -976,5 +983,12 @@ html, body {
   </div>
 </section>
 
+<aside class="modern-archive-appendix" aria-label="Modern editorial appendix">
+  <h2>Modern editorial appendix</h2>
+  <figure>
+    <img width="520" src="assets/plate_np16_university.jpg" alt="Library reading room at the University of Nanking">
+    <figcaption>Library reading room at the University of Nanking, photographed about 1926. Bain News Service, <a href="https://www.loc.gov/item/2014702293/">Library of Congress, 2014702293</a>. Not part of the 1922 issue.</figcaption>
+  </figure>
+</aside>
 </body>
 </html>

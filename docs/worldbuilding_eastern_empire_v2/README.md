@@ -11,8 +11,10 @@
 - **全帝国 39 份报刊登记总表与名城商道图谱**：[`26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md`](./26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md)
 - **v3.4 真实历史背景文献档案库（10 份）**：[`../knowledge_base/12_regional_and_geopolitical_historical_sources/`](../knowledge_base/12_regional_and_geopolitical_historical_sources/)（已并入真实历史知识库）
 - **Godot 核心体系代码**：`framework/documents/EmpireSystemSchema.gd`
-- **报纸数据结构与目录**：`framework/documents/NewspaperIssueData.gd`、`framework/documents/NewspaperCatalog.gd`（完整保留 1900 沉睡学院旧报零回归，新增 4 份 1922 同日四报罗生门）
+- **报纸数据结构与目录**：`framework/documents/NewspaperIssueData.gd`、`framework/documents/NewspaperCatalog.gd`（完整保留 1900 沉睡学院旧报零回归，新增 4 份 1922 四月同日三报与七月迟发秘钞）
 - **无头自动化测试**：`tests/framework/empire_press_system_test.gd`
+
+联邦虚都是独立新建的首都，不是北京（幽州／蓟门）。城市选址与具体迁都时间尚未确定：见总纲 §5.1。
 
 ### 单一事实源（SSOT）归口总表
 
@@ -90,3 +92,8 @@
 | `24_arts_literature_and_architectural_heritage.md` | 帝国文学艺术、书画润格与八大建筑遗产 | 严衡之/祝南山等五大建筑师、书画润格体系、虚都议事堂/沪江摩擦桩筏板/永明城花岗岩深基/庭州夯土钢混角柱/乌尔嘎冻土塔等八大地标 |
 | `25_systemic_risk_whistleblowers_and_infinite_city.md` | 系统性风险、吹哨人档案与无限之城转场公理 | 许承谟/韦克勤/林素仪三线吹哨、17 秒结算差、湿电池环路自激与 12 孔地址帧、承宪十一年冬至 72 小时窗口、0.17 秒电报早到与封楼事故掩体 |
 | `26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md` | 帝国名城港埠特产与青藏高原商道报系图谱 | 全国名城通商口岸物产索引、川青藏茶马与高原驿站商道、全帝国 39 份报刊（`NP-01`–`NP-38` + `SP-01`）登记总表 |
+
+## 审校备查（非正典）
+
+- [第五轮史料与报刊核查](审校/第五轮核查.md)
+- [东方帝国社会样貌缺口首轮](审校/东方帝国社会样貌缺口首轮.md)

@@ -1,0 +1,453 @@
+[
+  {
+    "path": "zh/MaShanZheng-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mashanzheng/MaShanZheng-Regular.ttf",
+    "license_path": "licenses/mashanzheng.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/mashanzheng/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb",
+    "license_sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
+  },
+  {
+    "path": "zh/ZhiMangXing-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zhimangxing/ZhiMangXing-Regular.ttf",
+    "license_path": "licenses/zhimangxing.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zhimangxing/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "644e0cae9b40f0b10ab729a01bd32032e3973bac22be3dccae01bf6ae7fde969",
+    "license_sha256": "10947328199e369a3e6b4a67e8e5507ed99d5bbb264a1f156415aa9b665e4d15"
+  },
+  {
+    "path": "zh/NotoSerifSC-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf",
+    "license_path": "licenses/notoserifsc.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notoserifsc/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "license_sha256": "5e0da210fb04058a8c0087985d2d456b931c2579811a49655721d3cf0c36b6d6"
+  },
+  {
+    "path": "zh/NotoSansSC-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf",
+    "license_path": "licenses/notosanssc.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/notosanssc/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+  },
+  {
+    "path": "zh/CactusClassicalSerif-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cactusclassicalserif/CactusClassicalSerif-Regular.ttf",
+    "license_path": "licenses/cactusclassicalserif.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cactusclassicalserif/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "ecbd58961db922392d7fecfafa3681fefaeec0c399b860ab6940ba700f7da055",
+    "license_sha256": "358cbc7066747b8ed6581a771dbccf6397c21db559fdf671e560d7a8a084c5d4"
+  },
+  {
+    "path": "ja/YujiSyuku-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujisyuku/YujiSyuku-Regular.ttf",
+    "license_path": "licenses/yujisyuku.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujisyuku/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "82728ebafc8c97391e2dab633414a806f344b8e4e2227d307179f07b548fca61",
+    "license_sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256"
+  },
+  {
+    "path": "ja/YujiMai-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujimai/YujiMai-Regular.ttf",
+    "license_path": "licenses/yujimai.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujimai/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "05d83b65204a5de6fc34c222057fc082f8c6e2e44c05a0d28f4189b3e54c54c2",
+    "license_sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256"
+  },
+  {
+    "path": "ja/YujiBoku-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujiboku/YujiBoku-Regular.ttf",
+    "license_path": "licenses/yujiboku.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/yujiboku/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "94fda16384f3bdac24376a000c57e99abfa314961bd89ef27badfb7410322003",
+    "license_sha256": "ef7c85c72ae94381c8bc4832ae4e6fbabdeafa2bb8a31313cd75dce95a690256"
+  },
+  {
+    "path": "ja/ShipporiMincho-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/ShipporiMincho-Regular.ttf",
+    "license_path": "licenses/shipporimincho.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/shipporimincho/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "769b5269f0f9bc6534b352c0e6bd856a566e03ff788f107191c2d835863570b2",
+    "license_sha256": "41fba056279be5f45ff9a99e44b7b53897b42732f5806d8e666e0ab49ac6bd38"
+  },
+  {
+    "path": "ja/KaiseiTokumin-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/KaiseiTokumin-Regular.ttf",
+    "license_path": "licenses/kaiseitokumin.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseitokumin/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "3fbdbec539369aed11bb1fa0cdda1d19ea246e795107357383dfa561848a427d",
+    "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46"
+  },
+  {
+    "path": "ja/KleeOne-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kleeone/KleeOne-Regular.ttf",
+    "license_path": "licenses/kleeone.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kleeone/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "bf4063f030cc2ae6adf0a11424a1888e5c0eb4438f1f6d02f52294af868e9b3a",
+    "license_sha256": "e376b0df8e8a2345a9533db6f0a5333a1107975569ad9d1973a7ee557161ca38"
+  },
+  {
+    "path": "en/UnifrakturMaguntia-Book.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf",
+    "license_path": "licenses/unifrakturmaguntia.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/unifrakturmaguntia/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "d64afc0547059dd2e4a78da48bda0aba0a9901be58c7f8c201a8b2b6b4492cc8",
+    "license_sha256": "96199bf9ff12dd471a66911dee95440737b437e7f5a6fd30e9e950c16d66e8df"
+  },
+  {
+    "path": "en/GrenzeGotisch.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/grenzegotisch/GrenzeGotisch%5Bwght%5D.ttf",
+    "license_path": "licenses/grenzegotisch.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/grenzegotisch/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "701b299d8dc002a2b4bea2ff0f1272c0e4081a2835914354804565c410d0c637",
+    "license_sha256": "bca29af2c3c9e142d11f523f414902ab8fb9ab8ffa3c34c63b6b72aa4e7d6acc"
+  },
+  {
+    "path": "en/IMFeENsc28P.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/imfellenglishsc/IMFeENsc28P.ttf",
+    "license_path": "licenses/imfellenglishsc.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/imfellenglishsc/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "102324fb5434bb5da7963533426b0ad44c85bbc9e7755067535c9d11464a176b",
+    "license_sha256": "2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773"
+  },
+  {
+    "path": "en/OldStandard-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oldstandardtt/OldStandard-Regular.ttf",
+    "license_path": "licenses/oldstandardtt.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oldstandardtt/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "42717a1280b523a506ca2b0285cca380e77fe214b1f6e3d75a8b925005f19eac",
+    "license_sha256": "4faa2d9e2ce0a4b5b37e62ee6fafe474a539b31578f7214ed97cc3503aeb8ebd"
+  },
+  {
+    "path": "en/OldStandard-Italic.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oldstandardtt/OldStandard-Italic.ttf",
+    "license_path": "licenses/oldstandardtt.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oldstandardtt/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "4b9522f4711317fc06e2413a58b4662c249cb707df193d682b9d640e365ef564",
+    "license_sha256": "4faa2d9e2ce0a4b5b37e62ee6fafe474a539b31578f7214ed97cc3503aeb8ebd"
+  },
+  {
+    "path": "en/OldStandard-Bold.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oldstandardtt/OldStandard-Bold.ttf",
+    "license_path": "licenses/oldstandardtt.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oldstandardtt/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "7d831e9d799ad23ee98e889381a9db2a283b2dac7f228dd5c06071decb9c54db",
+    "license_sha256": "4faa2d9e2ce0a4b5b37e62ee6fafe474a539b31578f7214ed97cc3503aeb8ebd"
+  },
+  {
+    "path": "en/LibreBaskerville.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/librebaskerville/LibreBaskerville%5Bwght%5D.ttf",
+    "license_path": "licenses/librebaskerville.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/librebaskerville/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d",
+    "license_sha256": "3624eddd4c8f8a908130a417ae7cd089c9da69899c4e0ca1a5217d0a6fae16fd"
+  },
+  {
+    "path": "en/LibreBaskerville-Italic.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/librebaskerville/LibreBaskerville-Italic%5Bwght%5D.ttf",
+    "license_path": "licenses/librebaskerville.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/librebaskerville/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "223959683dc73ec4437bd61fabaa4b3f22209e22855ffd3aee36ba61a5116e97",
+    "license_sha256": "3624eddd4c8f8a908130a417ae7cd089c9da69899c4e0ca1a5217d0a6fae16fd"
+  },
+  {
+    "path": "en/PlayfairDisplay-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
+    "license_path": "licenses/playfairdisplay.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+    "license_sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+  },
+  {
+    "path": "en/PlayfairDisplay-Italic.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf",
+    "license_path": "licenses/playfairdisplay.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/playfairdisplay/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
+    "license_sha256": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e"
+  },
+  {
+    "path": "en/Rye-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rye/Rye-Regular.ttf",
+    "license_path": "licenses/rye.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/rye/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "b7edee5e615ae1b6b07e9d030c1309152bf3672a0e8a2a46293e273730f5adba",
+    "license_sha256": "399b33eb38cdfc76b8665defa5f81d52e8193d630ad5858c893db6bc20031bc9"
+  },
+  {
+    "path": "en/Fraunces-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+    "license_path": "licenses/fraunces.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/fraunces/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb",
+    "license_sha256": "bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b"
+  },
+  {
+    "path": "en/Cinzel-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cinzel/Cinzel%5Bwght%5D.ttf",
+    "license_path": "licenses/cinzel.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cinzel/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "f4d83d34d1f6c741193e4acf4b3dff9531e5a67b6aa65228d00a7db72a4e0f34",
+    "license_sha256": "f2b3029aba64c378bf0963b62945eee15e564fe4330b934c8f2eb058282b5e83"
+  },
+  {
+    "path": "en/Calistoga-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/calistoga/Calistoga-Regular.ttf",
+    "license_path": "licenses/calistoga.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/calistoga/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "85a5accb2453368357d432fd0edf4701545cac7551946711c06085677fd1399f",
+    "license_sha256": "8b3204f5a3ae2e3276e66c84fbbb247ff6daa35a3a10b88f20d60852674cbb12"
+  },
+  {
+    "path": "en/PinyonScript-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pinyonscript/PinyonScript-Regular.ttf",
+    "license_path": "licenses/pinyonscript.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pinyonscript/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "4aab130a6ed27f8b8117738c84a5602edf9300cdcc0651a9a65bf96f451ac29a",
+    "license_sha256": "61d07cb0eaa943943648df2b11d0c2210e772053c192871e13f680b53fe0b77e"
+  },
+  {
+    "path": "en/Oswald-Variable.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oswald/Oswald%5Bwght%5D.ttf",
+    "license_path": "licenses/oswald.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/oswald/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+    "license_sha256": "0fd731a904b729a4e02eaf5e8ebd06783edd9abe400e8882760160230675b652"
+  },
+  {
+    "path": "en/IMFeENrm28P.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/imfellenglish/IMFeENrm28P.ttf",
+    "license_path": "licenses/imfellenglish.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/imfellenglish/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "fe9705bbde51af802719246d4608d08d37bde956ab99d9a590da996a5221a24c",
+    "license_sha256": "2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773"
+  },
+  {
+    "path": "en/IMFeENit28P.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/imfellenglish/IMFeENit28P.ttf",
+    "license_path": "licenses/imfellenglish.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/imfellenglish/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "47cd75dce54b1f2e0831359d22d5e688f519d68ae45706b664fd310fd0e3ccf7",
+    "license_sha256": "2a3ca501fc4d5efcad9798531e3e06962b1e20c60e464f6cbd6c17630112c773"
+  },
+  {
+    "path": "specimen/AbrilFatface-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/abrilfatface/AbrilFatface-Regular.ttf",
+    "license_path": "licenses/abrilfatface.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/abrilfatface/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "5971d4a3758a922a9fedc7f6fb825a96341a2e718c45a4b2c9a6b417c8c4dbe9",
+    "license_sha256": "aba8997e16b1e3888c6e855ba883c70d96bd4375bff8cb9c7ce0f097200f74b8"
+  },
+  {
+    "path": "specimen/BodoniModa[opsz,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bodonimoda/BodoniModa%5Bopsz%2Cwght%5D.ttf",
+    "license_path": "licenses/bodonimoda.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bodonimoda/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "550f5e34ee0a828d7941b1fe9bc58b34e5260d3f33a61532e6d0a0114e79a5cf",
+    "license_sha256": "931dfe2e0cd3c9443295f5c1d754b8a8403bf060df50c1d5900267ade83d0046"
+  },
+  {
+    "path": "specimen/BodoniModa-Italic[opsz,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bodonimoda/BodoniModa-Italic%5Bopsz%2Cwght%5D.ttf",
+    "license_path": "licenses/bodonimoda.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/bodonimoda/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "dfff1619f8f6871c6372f8855b67211f9a73b4e93d45aca868cd8f46a48622de",
+    "license_sha256": "931dfe2e0cd3c9443295f5c1d754b8a8403bf060df50c1d5900267ade83d0046"
+  },
+  {
+    "path": "specimen/ChironSungHK[wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironsunghk/ChironSungHK%5Bwght%5D.ttf",
+    "license_path": "licenses/chironsunghk.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/chironsunghk/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "c88d5db947f4aad3399105d2c1c808a64580ab65e8cb26e58bb81cd96843d130",
+    "license_sha256": "b8aea45c9cb6a682b68e32d2cfa454ce34117770b6bd6a956c1661428918c1f4"
+  },
+  {
+    "path": "specimen/CinzelDecorative-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cinzeldecorative/CinzelDecorative-Regular.ttf",
+    "license_path": "licenses/cinzeldecorative.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/cinzeldecorative/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "5b862be329103ad287a10f0a53e27a40e8cc519999253f1a0223e2dc330b10b8",
+    "license_sha256": "1e5d6660366ddcfca4f2fc10e2acfba9fa4d97d40aec80d7dbfd41d730a420ae"
+  },
+  {
+    "path": "specimen/HinaMincho-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hinamincho/HinaMincho-Regular.ttf",
+    "license_path": "licenses/hinamincho.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/hinamincho/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "8395fafa0c2721b4b5c274031e1336fea0f703d908b175ee21f8ba2f1ad566a0",
+    "license_sha256": "3e9b0ddf2dd1ed6ada1bc29977601095102505d11dae646df1f6b1d59572f4ba"
+  },
+  {
+    "path": "specimen/KaiseiDecol-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/KaiseiDecol-Regular.ttf",
+    "license_path": "licenses/kaiseidecol.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseidecol/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "fb9202b97944fa00b5f145ad4701def5c306bcd0d26407917baef9e01b042056",
+    "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46"
+  },
+  {
+    "path": "specimen/KaiseiHarunoUmi-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/KaiseiHarunoUmi-Regular.ttf",
+    "license_path": "licenses/kaiseiharunoumi.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiharunoumi/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "176e2dac3ffb1659dd85c90666a3ee19d2bb4fce8a8a2315fe630625ac5ab6a7",
+    "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46"
+  },
+  {
+    "path": "specimen/KaiseiOpti-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/KaiseiOpti-Regular.ttf",
+    "license_path": "licenses/kaiseiopti.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/kaiseiopti/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "990cfb1fb00f311c8975c2c5f4778b2fe5462fd5eabf0884828a323dad3f18c0",
+    "license_sha256": "6c5445d4febbf6d84025b874a85c51e7e4bfa7495279eccdb4c317a6de857b46"
+  },
+  {
+    "path": "specimen/LXGWWenKaiTC-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/LXGWWenKaiTC-Regular.ttf",
+    "license_path": "licenses/lxgwwenkaitc.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/lxgwwenkaitc/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "4fcc5aec11cbbf737b0cfab7b63796f7f280087a7a656b2f13342cd5e5318d95",
+    "license_sha256": "4fff27d35db0e22cd81d58da6f20e09f415cf354a3338e3cf1fc0eb9222c7174"
+  },
+  {
+    "path": "specimen/LiuJianMaoCao-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/liujianmaocao/LiuJianMaoCao-Regular.ttf",
+    "license_path": "licenses/liujianmaocao.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/liujianmaocao/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "cab396b91a5b7c0b4005a35891180d06e6751f5ac261fe680aec65c1ae209033",
+    "license_sha256": "ff56684b0212481e7c3886c26d5a655de9b211c8119e5ccc756138a97b066acc"
+  },
+  {
+    "path": "specimen/LongCang-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/longcang/LongCang-Regular.ttf",
+    "license_path": "licenses/longcang.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/longcang/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "e5bf2c3f24ef2327c6f136d8f73e2f9dfdf44896fdbeb35a9515f44777bb91bc",
+    "license_sha256": "603546b7219a94bb59bf8294458194a5010119486354092b66a09a3fd61aeacc"
+  },
+  {
+    "path": "specimen/Newsreader[opsz,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf",
+    "license_path": "licenses/newsreader.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newsreader/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "8a08d13f8a6c0d51be379a60af84f945f65369a67e509ee3c3bdcc421254d7c1",
+    "license_sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
+  },
+  {
+    "path": "specimen/Newsreader-Italic[opsz,wght].ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newsreader/Newsreader-Italic%5Bopsz%2Cwght%5D.ttf",
+    "license_path": "licenses/newsreader.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/newsreader/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "796668611f80b64d5adf182fde3b6f29ed83b4e7cbec7b96937e84ac01364792",
+    "license_sha256": "fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8"
+  },
+  {
+    "path": "specimen/PirataOne-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pirataone/PirataOne-Regular.ttf",
+    "license_path": "licenses/pirataone.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/pirataone/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "5347a2e155589ecf667d4b766613c8ee003edde9f83717fd24c09599a4b1ecc0",
+    "license_sha256": "e8ad3f3de5baeff6bac6e711d8c406e0a6b8a61d2944741532d8965d893a2681"
+  },
+  {
+    "path": "specimen/SpecialElite-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/specialelite/SpecialElite-Regular.ttf",
+    "license_path": "licenses/specialelite.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/apache/specialelite/LICENSE.txt",
+    "license": "Apache-2.0",
+    "sha256": "a776fcb4ceb8bdf03e2967688ebdad42680de5b91a7e62c17e718ae212d14bc4",
+    "license_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  {
+    "path": "specimen/UnifrakturCook-Bold.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/unifrakturcook/UnifrakturCook-Bold.ttf",
+    "license_path": "licenses/unifrakturcook.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/unifrakturcook/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "ea002fa9c65f1a612af100e00d87ab65f16381f450020ec3d021f3dbf79a6dcd",
+    "license_sha256": "99d2f30e282d6174af8ff68597f58bb53c0dcb2b104a4c1b8d19da49021d00d3"
+  },
+  {
+    "path": "specimen/ZenAntique-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantique/ZenAntique-Regular.ttf",
+    "license_path": "licenses/zenantique.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenantique/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "8c5cf7a136837ee705d06bbc133ea18ac06b7dd284f38aace91f5de36725c315",
+    "license_sha256": "c76594cc8f4af2ea35d1e05278b1911b22cc6227bc3b0ad404f68be03fe3f107"
+  },
+  {
+    "path": "specimen/ZenOldMincho-Regular.ttf",
+    "url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/ZenOldMincho-Regular.ttf",
+    "license_path": "licenses/zenoldmincho.txt",
+    "license_url": "https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/zenoldmincho/OFL.txt",
+    "license": "OFL-1.1",
+    "sha256": "4c051a78a21c4e8e9dccf1c754776d33f356b8cc6ef95d9b64761b9bae814b84",
+    "license_sha256": "469d214f9842809659c827b7f2adaf40ec0df6efdd5fe18b7127665c32aafaec"
+  },
+  {
+    "path": "zh/ZhuqueFangsong-Regular.ttf",
+    "url": "https://github.com/TrionesType/zhuque/releases/download/v0.212/ZhuqueFangsong-v0.212.zip",
+    "member": "ZhuqueFangsong-Regular.ttf",
+    "license_path": "licenses/zhuque.txt",
+    "license": "OFL-1.1",
+    "license_url": "https://raw.githubusercontent.com/TrionesType/zhuque/v0.212/LICENSE.txt",
+    "sha256": "558c62730844fe54ba220146ed62f859d4e2880188d92d985f8921c6e3743bc4",
+    "license_sha256": "66cc01ad4df62fca6936431a426104cb32a52ce8da49de9a7d643e02d7659043"
+  },
+  {
+    "path": "zh/LXGWWenKai-Regular.ttf",
+    "url": "https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf",
+    "license_path": "licenses/lxgwwenkai.txt",
+    "license": "OFL-1.1",
+    "license_url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/OFL.txt",
+    "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b",
+    "license_sha256": "1a25e35da1031c6c3436fde545bb9cb5aca954e9873afe510c834b8b79bd21a0"
+  }
+]

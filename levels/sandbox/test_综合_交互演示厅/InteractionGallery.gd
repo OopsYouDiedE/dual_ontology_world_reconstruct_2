@@ -107,6 +107,9 @@ func _refresh_guide() -> void:
 		var bay: Array = Design.BAYS[_station-1]
 		title = "%02d    %s" % [_station, bay[0]]
 		hint = bay[3] + "     M  索引"
+	if _station == 11 and pos.z > 25.6:
+		title = "11    陆地跷跷板"
+		hint = TestHud.HINTS.seesaw[1] + "     M  索引"
 	var mounted := "E  离开"
 	if _player.is_mounted_on_prop():
 		var kind: String = _player.mounted_prop.get_prop_kind()
@@ -133,6 +136,8 @@ func _travel(station: int) -> void:
 	if station >= 10:
 		to = Vector3([-8.0,8.0,0.0][station-10],0.02,17.1)
 		yaw = PI
+		if station == 11:
+			to.z = 18.25
 	elif station == 9:
 		to = Vector3(-0.46, 0.02, -38.85)
 	elif station:
@@ -169,7 +174,9 @@ func _travel(station: int) -> void:
 	var turn := Basis(Vector3.UP, yaw - _player.yaw)
 	_player.velocity = Vector3.ZERO
 	_player.teleport_by(Transform3D(turn, to - turn * _player.global_position))
-	_player.pitch = deg_to_rad(-5 if station in [0, 9, 10, 12] else (-7 if station == 8 else -11))
+	_player.floor_snap_length = ShoulderPlayer3D.FLOOR_SNAP_DEFAULT
+	_player.apply_floor_snap()
+	_player.pitch = deg_to_rad(-5 if station in [0, 9, 10, 12] else (-7 if station == 8 else (-21 if station == 11 else -11)))
 	_refresh_guide()
 	runtime.refresh_interactions()
 

@@ -125,8 +125,52 @@ room_label = "Interaction Gallery"
 [node name="Gallery" type="Node3D" parent="RoomStructure/Floors"]
 position = Vector3(0, 0, 0)
 script = ExtResource("floor")
-room_id = "gallery_Gallery"
-polygon = PackedVector2Array(-14, -39, 14, -39, 14, 33, -14, 33)
+room_id = "Gallery_gallery_Gallery"
+polygon = PackedVector2Array(-14, -39, 14, -39, 14, 19.0, -14, 19.0)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="PoolSouth" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("floor")
+room_id = "PoolSouth_gallery_Gallery"
+polygon = PackedVector2Array(-14, 24.0, 14, 24.0, 14, 33, -14, 33)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="PoolWest" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("floor")
+room_id = "PoolWest_gallery_Gallery"
+polygon = PackedVector2Array(-14, 19.0, 5, 19.0, 5, 24.0, -14, 24.0)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="PoolEast" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("floor")
+room_id = "PoolEast_gallery_Gallery"
+polygon = PackedVector2Array(11, 19.0, 14, 19.0, 14, 24.0, 11, 24.0)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="PoolBed" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, -1.7, 0)
+script = ExtResource("floor")
+room_id = "PoolBed_gallery_Gallery"
+polygon = PackedVector2Array(5, 19.0, 11, 19.0, 11, 24.0, 5, 24.0)
 pattern = 11
 floor_thickness = 0.2
 ceiling_enabled = false
@@ -607,24 +651,24 @@ position = Vector3(-9.7,0.55,18.5)
 position = Vector3(-0.65,0.55,18.5)
 
 [node name="Seesaw" parent="." instance=ExtResource("seesaw")]
-position = Vector3(8,0,21)
+position = Vector3(8, 0, 28.8)
 rotation = Vector3(0,3.14159265,0)
 
 [node name="LiftBall0" parent="." instance=ExtResource("Ball")]
-position = Vector3(6.46,0.53,21)
+position = Vector3(6.46, 0.53, 28.8)
 
 [node name="LiftCrate0" parent="." instance=ExtResource("Crate")]
-position = Vector3(8.92,0.012,19.15)
+position = Vector3(8.92, 0.012, 26.95)
 
 [node name="WaterSeesaw" parent="." instance=ExtResource("water_seesaw")]
-position = Vector3(8,0,26)
+position = Vector3(8, -0.07, 21.5)
 rotation = Vector3(0,3.14159265,0)
 
 [node name="LiftBall1" parent="." instance=ExtResource("Ball")]
-position = Vector3(6.46,0.53,26)
+position = Vector3(7.32, 0.21, 18.63)
 
 [node name="LiftCrate1" parent="." instance=ExtResource("Crate")]
-position = Vector3(8.92,0.012,24.15)
+position = Vector3(9.63, 0.012, 18.5)
 
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-0.46, 0.02, 11.4)

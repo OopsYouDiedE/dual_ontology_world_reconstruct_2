@@ -54,6 +54,8 @@ func _physics_process(_delta: float) -> void:
 	deployment = {}
 	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or (player._throw_lmb_held and player._throw_charge_time >= player.THROW_QUICK_THRESHOLD):
 		return
+	if player.water_release_ready():
+		return
 	for hand in [&"right_hand", &"left_hand"]:
 		var slot: Dictionary = inventory.get_storage_container(hand).get_placement_in_slot(0)
 		if not slot.is_empty():
@@ -105,6 +107,9 @@ func resolve_drop(item: Dictionary) -> Variant:
 	_ray.from = target + Vector3.UP * 1.10
 	_ray.to = target + Vector3.DOWN * 2.5
 	var hit := space.intersect_ray(_ray)
+	var water := player.water_volume
+	if is_instance_valid(water) and water.margin(target) > size.x*0.5 and (hit.is_empty() or hit.position.y < water.global_position.y):
+		hit = {"position": Vector3(target.x, water.global_position.y, target.z), "normal": Vector3.UP, "collider": water}
 	var previous_cart := cart
 	var surface := Transform3D(Basis.IDENTITY, target)
 	valid = not hit.is_empty() and hit.normal.y >= 0.78

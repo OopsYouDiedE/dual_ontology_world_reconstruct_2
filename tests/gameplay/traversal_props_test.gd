@@ -61,7 +61,8 @@ func run() -> void:
 		await snap(id)
 		await physics_frame
 		match id:
-			"seesaw", "water_seesaw": await lift()
+			"seesaw": await lift()
+			"water_seesaw": await water_jump()
 			"spring_mattress": await jump()
 			"umbrella": await glide()
 			"grapple_rope": await hook()
@@ -77,7 +78,7 @@ func run() -> void:
 func lift() -> void:
 	var ball: RigidBody3D = level.get_node("Ball")
 	var box: RigidBody3D = level.get_node("Weight")
-	var pad: Node = level.get_node("Seesaw") if level.has_node("Seesaw") else level.get_node("WaterSeesaw")
+	var pad: Node = level.get_node("Seesaw")
 	check(pad.last_launch_speed==0.0, "no initial launch")
 	box.global_position = Vector3(-1.54, 1.75, 0)
 	box.apply_throw_impulse(Vector3.DOWN*2.0, Vector3.ZERO, player.get_rid())
@@ -90,7 +91,6 @@ func lift() -> void:
 	print("height ", peak, " launch ", pad.last_launch_speed)
 	check(not box.contact_monitor, "throw monitoring disarmed")
 	check(peak>2.6 and pad.last_launch_speed<=pad.launch_limit, "bounded lift above source")
-	check(not pad.water() or peak>3.7, "water lift bonus")
 	# Jump onto the opposite end after the previous weight has settled.
 	player.global_position = Vector3(1.5, 1.9, 0)
 	player.velocity = Vector3.DOWN*2
@@ -113,6 +113,104 @@ func lift() -> void:
 	player._execute_two_handed_throw(0.66)
 	await wait_frames(53)
 	check(not player.is_carrying_two_handed() and ball.global_position.y>1.2, "spinning throw launches ball")
+	completed += 1
+
+func key(code: Key) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = true
+	root.push_input(e, true)
+	e.pressed = false
+	root.push_input(e, true)
+
+func jump_to_water() -> void:
+	key(KEY_SPACE)
+	for i in 90:
+		await physics_frame
+		if player.water_release_ready():
+			return
+	check(false, "jump with light cargo opens window")
+
+func water_jump() -> void:
+	var water: Node = level.get_node("WaterSeesaw").water
+	var ball: RigidBody3D = level.get_node("Ball")
+	var weight: RigidBody3D = level.get_node("Weight")
+	key(KEY_E)
+	await wait_frames(20)
+	check(player.held_two_handed == ball, "spawn E holds the physical ball")
+	check(not player.water_release_ready(), "dry ground")
+	await jump_to_water()
+	check(water._age == 0.0, "clock starts at surface crossing")
+	var first := water.plan_release(player) as Dictionary
+	key(KEY_Q)
+	check(player.held_two_handed == null and level._cargo == null and level.get_inventory().are_both_hands_empty(), "Q at zero clears both hands")
+	check(ball.linear_velocity.y > 20.0, "instant launch")
+	var error := 0.0
+	var peak := 0.0
+	for i in range(1, 241):
+		await physics_frame
+		error = maxf(error, ball.global_position.distance_to(water.path_at(first, i)))
+		peak = maxf(peak, ball.global_position.y - water.global_position.y)
+		if i == 9:
+			await snap("water_jet")
+	print("Ball apex ",peak," m, max center error ",error," m")
+	check(peak > 20 and absf(peak-first.height) < 0.05 and error<0.025, "predicted and actual free flight")
+	check(player.global_position.y < -0.6 and player.global_position.y > -1.25, "stable waterline")
+	await wait_frames(85)
+	# Re-arm from the water without leaving the pool.
+	level._carry_cargo(ball.get_carry_action_id())
+	await wait_frames(22)
+	await jump_to_water()
+	await wait_frames(roundi(0.75*Engine.physics_ticks_per_second))
+	check(player.water_release_ready() and player._throw_arc_visible, "preview at mid-window")
+	await snap("water_aim")
+	click(MOUSE_BUTTON_RIGHT)
+	check(not player.water_release_ready() and player.held_two_handed == ball, "right click preserves held cargo")
+	await jump_to_water()
+	await wait_frames(roundi(1.5*Engine.physics_ticks_per_second)+1)
+	check(not player.water_release_ready() and player.held_two_handed == ball, "retain after timeout")
+	key(KEY_Q)
+	await wait_frames(50)
+	check(not player.is_carrying_two_handed() and absf(ball.global_position.y-water.global_position.y)<0.14 and absf(ball.linear_velocity.y)<0.25, "late release just floats")
+	key(KEY_E)
+	await wait_frames(24)
+	check(player.held_two_handed == ball, "pick floating ball back up")
+	await jump_to_water()
+	player.pitch = 0.55
+	var down := InputEventMouseButton.new()
+	down.button_index = MOUSE_BUTTON_LEFT
+	down.pressed = true
+	root.push_input(down,true)
+	await wait_frames(roundi(1.5*Engine.physics_ticks_per_second))
+	check(player.water_release_ready() and absf(water._age-1.5)<0.0001, "inclusive final tick")
+	var last: Dictionary = water.plan_release(player)
+	down.pressed = false
+	root.push_input(down,true)
+	check(not player.is_carrying_two_handed() and ball.linear_velocity.y>20, "left release at 1.5 seconds")
+	await wait_frames(90)
+	check(ball.global_position.distance_to(water.path_at(last,90)) < 0.025, "pitch selects straight ascent")
+	Input.action_press("move_down")
+	await wait_frames(104)
+	Input.action_release("move_down")
+	check(player.is_on_floor() and player.global_position.y > -0.02 and player.global_position.z > 2.6, "walk out without jumping")
+	await wait_frames(125)
+	player.global_position = Vector3(0,0.02,3.25)
+	player.pitch = -0.2
+	player.velocity = Vector3.ZERO
+	await wait_frames(12)
+	level._carry_cargo("carry_crate::%d"%weight.get_instance_id())
+	await wait_frames(23)
+	player.yaw = 1.0 # Shallow angle to the bank
+	await jump_to_water()
+	await wait_frames(30)
+	check(absf(ball.global_position.y-water.global_position.y)<0.2, "no remote launch")
+	var crate_plan: Dictionary = water.plan_release(player)
+	check(not crate_plan.is_empty() and crate_plan == water.plan_release(player), "same state produces identical trajectory")
+	click()
+	await wait_frames(55)
+	var actual := weight.to_global(weight.center_of_mass)
+	check(actual.distance_to(water.path_at(crate_plan,55)) < 0.035 and actual.y > 10.0, "crate mass and damping")
 	completed += 1
 
 func jump() -> void:

@@ -56,8 +56,49 @@ room_label = "WaterSeesawTestRoom"
 
 [node name="RoomFloor" type="Node3D" parent="RoomStructure/Floors"]
 script = ExtResource("6_floor")
-room_id = "water_seesaw_test_room"
-polygon = PackedVector2Array(-12, -14, 12, -14, 12, 10, -12, 10)
+room_id = "RoomFloor_water_seesaw_test_room"
+polygon = PackedVector2Array(-12, -14, 12, -14, 12, -2.5, -12, -2.5)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="PoolSouth" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("6_floor")
+room_id = "PoolSouth_water_seesaw_test_room"
+polygon = PackedVector2Array(-12, 2.5, 12, 2.5, 12, 10, -12, 10)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="PoolWest" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("6_floor")
+room_id = "PoolWest_water_seesaw_test_room"
+polygon = PackedVector2Array(-12, -2.5, -3, -2.5, -3, 2.5, -12, 2.5)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="PoolEast" type="Node3D" parent="RoomStructure/Floors"]
+script = ExtResource("6_floor")
+room_id = "PoolEast_water_seesaw_test_room"
+polygon = PackedVector2Array(3, -2.5, 12, -2.5, 12, 2.5, 3, 2.5)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Mat_Floor")
+
+[node name="PoolBed" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, -1.7, 0)
+script = ExtResource("6_floor")
+room_id = "PoolBed_water_seesaw_test_room"
+polygon = PackedVector2Array(-3, -2.5, 3, -2.5, 3, 2.5, -3, 2.5)
 pattern = 11
 floor_thickness = 0.2
 ceiling_enabled = false
@@ -115,18 +156,18 @@ wall_material = SubResource("Mat_Wall")
 skirting_material = SubResource("Mat_Skirting")
 
 [node name="WaterSeesaw" parent="." instance=ExtResource("water_seesaw")]
-position = Vector3(0, 0, 0)
+position = Vector3(0, -0.07, 0)
 
 [node name="Ball" parent="." instance=ExtResource("3_ball")]
-position = Vector3(1.54, 0.53, 0)
+position = Vector3(0.68, 0.21, 2.84)
 
 [node name="Weight" parent="." instance=ExtResource("real_crate")]
-position = Vector3(-0.9, 0.012, 1.9)
+position = Vector3(-1.63, 0.012, 2.94)
 
 [node name="Spare" parent="." instance=ExtResource("real_crate")]
-position = Vector3(-2.43, 0.012, 2.1)
+position = Vector3(-2.43, 0.012, 3.25)
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.85)
+position = Vector3(0, 0.02, 3.25)
 script = ExtResource("4_player")
 hero_id = "whitebox"

@@ -233,10 +233,10 @@ func _process_modification_with_delta(delta: float) -> void:
 		var to_skel_basis := to_skeleton.basis.orthonormalized()
 		for i in 2:
 			var g := _grips[i]
-			if g.hinges.is_empty():
-				continue
+			# Fingerless whitebox rigs still have a shoulder, elbow and wrist.
 			_pose_two_handed_arm(skel, g, i == 0, center_world, facing_basis, to_skeleton, to_skel_basis, two_w)
-			_curl_two_handed(skel, g, two_w)
+			if not g.hinges.is_empty():
+				_curl_two_handed(skel, g, two_w)
 		return
 	if using_tool:
 		var local := skel.global_transform.affine_inverse()

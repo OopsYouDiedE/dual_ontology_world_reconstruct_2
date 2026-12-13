@@ -172,6 +172,8 @@ var ai_look_yaw := 0.0
 
 ## Active hand tool can shape free movement before the normal collision solver.
 var field_tool: Node
+var water_volume: Node
+var jumped_with := 0
 var yaw := 0.0
 var pitch := deg_to_rad(-8.0)
 var body_yaw := 0.0
@@ -621,6 +623,10 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 ## port onto the world in front of its partner. Speed, view and stride carry over; only the place
 ## and the heading turn with the seam, so walking through reads as walking on.
 func teleport_by(xf: Transform3D) -> void:
+	jumped_with = 0
+	if is_instance_valid(water_volume):
+		water_volume.cancel()
+		water_volume = null
 	var turn := xf.basis.get_euler().y
 	global_position = xf * global_position
 	yaw += turn
@@ -834,6 +840,7 @@ func hold_two_handed(prop: Node3D) -> Tween:
 
 
 func release_two_handed() -> Node3D:
+	jumped_with = 0
 	_cancel_throw_charge()
 	if _two_hand_tween != null and _two_hand_tween.is_valid():
 		_two_hand_tween.kill()
@@ -955,12 +962,26 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	return _throw_sol
 
 
-func _execute_two_handed_throw(charge_time: float) -> void:
+func water_release_ready() -> bool:
+	return is_instance_valid(water_volume) and state == EXPLORE and not is_mounted_on_prop() and not is_riding_ball() and water_volume.ready_to_release(self)
+
+
+func release_on_jet() -> bool:
+	if not water_release_ready() or _has_active_modal():
+		return false
+	var plan: Dictionary = water_volume.plan_release(self)
+	if plan.is_empty():
+		return false
+	_execute_two_handed_throw(0.0, plan)
+	return true
+
+
+func _execute_two_handed_throw(charge_time: float, water_plan := {}) -> void:
 	var prop := held_two_handed
 	if not _is_prop_throwable(prop):
 		_cancel_throw_charge()
 		return
-	var sol := _compute_throw_solution(prop, charge_time)
+	var sol := _compute_throw_solution(prop, charge_time) if water_plan.is_empty() else water_plan
 	var release_pos: Vector3 = sol["origin"]
 	var impulse_vel: Vector3 = sol["velocity"]
 	var ang_vel: Vector3 = sol["angular_velocity"]
@@ -970,7 +991,7 @@ func _execute_two_handed_throw(charge_time: float) -> void:
 		release_pos = global_position + Vector3.UP * 1.1
 	if not impulse_vel.is_finite():
 		impulse_vel = Vector3.ZERO
-	elif impulse_vel.length_squared() > MAX_PROP_LAUNCH_SPEED * MAX_PROP_LAUNCH_SPEED:
+	elif water_plan.is_empty() and impulse_vel.length_squared() > MAX_PROP_LAUNCH_SPEED * MAX_PROP_LAUNCH_SPEED:
 		impulse_vel = impulse_vel.normalized() * MAX_PROP_LAUNCH_SPEED
 	if not ang_vel.is_finite():
 		ang_vel = Vector3.ZERO
@@ -991,6 +1012,9 @@ func _execute_two_handed_throw(charge_time: float) -> void:
 	elif prop.has_method("get_crate_dimension"):
 		place_pos.y -= half_size
 	prop.global_position = place_pos
+	if not water_plan.is_empty():
+		prop.global_basis = Basis(Vector3.UP, yaw)
+		water_plan.water.released(prop, water_plan)
 	if prop.has_method("set_carried_state"):
 		prop.call("set_carried_state", false)
 	elif prop is RigidBody3D:
@@ -1060,7 +1084,8 @@ func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, colo
 
 
 func _update_throw_arc_visual() -> void:
-	if not _throw_lmb_held or _throw_charge_time < THROW_QUICK_THRESHOLD or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed):
+	var jet_preview := water_release_ready() and not _has_active_modal()
+	if not jet_preview and ((is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_lmb_held or _throw_charge_time < THROW_QUICK_THRESHOLD or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1070,7 +1095,7 @@ func _update_throw_arc_visual() -> void:
 		return
 	_ensure_throw_arc_mesh()
 	var prop := held_two_handed
-	var sol := _compute_throw_solution(prop, _throw_charge_time)
+	var sol: Dictionary = water_volume.plan_release(self) if jet_preview else _compute_throw_solution(prop, _throw_charge_time)
 	var p: Vector3 = sol["origin"]
 	var v: Vector3 = sol["velocity"]
 	var charge_ratio: float = float(sol["charge_ratio"])
@@ -1100,9 +1125,11 @@ func _update_throw_arc_visual() -> void:
 	_throw_sweep.shape = _throw_shape
 	_throw_sweep.collision_mask = collision_mask
 	_throw_sweep.exclude = _throw_ray_exclude
-	for i in THROW_ARC_STEPS:
+	var steps := 76 if jet_preview else THROW_ARC_STEPS
+	var stride := maxi(1, roundi(Engine.physics_ticks_per_second * 0.1))
+	for i in steps:
 		sim_v = (sim_v + g_vec * THROW_ARC_DT) * damp_factor
-		var next := prev + sim_v * THROW_ARC_DT
+		var next: Vector3 = water_volume.path_at(sol, (i+1)*stride) if jet_preview else prev + sim_v * THROW_ARC_DT
 		_throw_sweep.transform = Transform3D(Basis.IDENTITY, prev)
 		_throw_sweep.motion = next - prev
 		var sweep := space.cast_motion(_throw_sweep)
@@ -1115,7 +1142,10 @@ func _update_throw_arc_visual() -> void:
 			hit_normal = rest.get("normal", Vector3.UP)
 			hit_pos = rest.get("point", seg_end - hit_normal * _throw_shape.radius)
 			hit_found = true
-		var fade := clampf(float(i + 1) / 3.0, 0.25, 1.0) * (1.0 - 0.45 * float(i) / float(THROW_ARC_STEPS))
+		if jet_preview and not hit_found and next.y <= water_volume.global_position.y + sol.half_size and water_volume.margin(next)>0:
+			hit_found = true
+			hit_pos = Vector3(next.x, water_volume.global_position.y, next.z)
+		var fade := clampf(float(i + 1) / 3.0, 0.25, 1.0) * (1.0 - 0.45 * float(i) / float(steps))
 		var dash_end := prev.lerp(seg_end, 0.62)
 		var col := Color(base_col.r, base_col.g, base_col.b, base_col.a * fade)
 		var width := clampf(camera.global_position.distance_to(prev) * 0.0038, 0.014, 0.048)
@@ -1353,7 +1383,10 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 			_throw_cancelled = false
 			_hide_throw_arc()
 			if can_release:
-				if held_dur >= THROW_QUICK_THRESHOLD:
+				if release_on_jet():
+					get_viewport().set_input_as_handled()
+					return
+				if held_dur >= THROW_QUICK_THRESHOLD and not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)):
 					_execute_two_handed_throw(held_dur)
 				else:
 					placement_requested.emit()
@@ -1617,8 +1650,9 @@ func _physics_process(delta: float) -> void:
 			_input_buf.consume_action(&"jump")
 			_input_buf.consume_coyote()
 
-	var can_jump := (not dismounted_this_frame) and _dismount_jump_lock_timer <= 0.0 and effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"riding_ball" and _action_state != &"mounted_prop" and (on_floor_pre or _coyote_timer > 0.0)
-	if can_jump and _jump_buffer_timer > 0.0:
+	var swimming: bool = is_instance_valid(water_volume) and water_volume.can_jump(self)
+	var can_jump := (not dismounted_this_frame) and _dismount_jump_lock_timer <= 0.0 and effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"riding_ball" and _action_state != &"mounted_prop" and (on_floor_pre or swimming or _coyote_timer > 0.0)
+	if can_jump and not swimming and _jump_buffer_timer > 0.0:
 		if try_mount_ball():
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
@@ -1634,7 +1668,7 @@ func _physics_process(delta: float) -> void:
 				_input_buf.consume_coyote()
 			can_jump = false
 	# Mid-air ledge mantle: only when pressing/holding Jump (Space) during a jump, never when walking off an edge
-	if effective_controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre:
+	if effective_controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre and not swimming:
 		var wants_air_mantle := _jump_buffer_timer > 0.0 or (jump_key_now and velocity.y < jump_velocity * 0.72 and velocity.y > -2.5)
 		if wants_air_mantle and _try_start_ledge_climb(true):
 			_jump_buffer_timer = 0.0
@@ -1649,6 +1683,9 @@ func _physics_process(delta: float) -> void:
 			if crouching:
 				set_crouching(false)
 			velocity.y = jump_velocity
+			jumped_with = _held_prop_id
+			if is_instance_valid(water_volume):
+				water_volume.takeoff(self, wish)
 			_jump_buffer_timer = 0.0
 			_coyote_timer = 0.0
 			floor_snap_length = 0.0
@@ -1855,8 +1892,11 @@ func _physics_process(delta: float) -> void:
 		if state == EXPLORE and _action_state == &"" and not stepped and not is_on_floor() and velocity.y <= 0.2:
 			_try_airborne_mount_ball()
 
+	if is_instance_valid(water_volume):
+		water_volume.after_motion(self, wish, delta)
 	var grounded_now := stepped or is_on_floor() or _action_state == &"riding_ball"
 	if grounded_now:
+		jumped_with = 0
 		_airborne_time = 0.0
 	else:
 		_airborne_time += delta
@@ -1907,7 +1947,7 @@ func _physics_process(delta: float) -> void:
 	var vel_planar := Vector2(velocity.x, velocity.z)
 	# Turn toward desired input `wish` (not post-collision velocity), so hugging a wall never locks turning.
 	if _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"mounted_prop" and state == EXPLORE:
-		if _throw_lmb_held and _throw_charge_time >= THROW_QUICK_THRESHOLD:
+		if water_release_ready() or (_throw_lmb_held and _throw_charge_time >= THROW_QUICK_THRESHOLD):
 			body_yaw = _turn_toward(body_yaw, yaw, deg_to_rad(movement.turn_rate) * delta)
 		elif wish_input.length() > 0.05:
 			var want := atan2(-wish_input.x, -wish_input.y)
@@ -1933,7 +1973,7 @@ func _physics_process(delta: float) -> void:
 			var ride_prof := _get_ball_ride_profile(riding_ball)
 			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), SPRINT_SPEED * 1.15)
 		_char_anim.drive_locomotion(anim_speed, delta)
-		_drive_controller_action_poses(grounded_now)
+		_drive_controller_action_poses(grounded_now or swimming)
 		if gaze_lowered and state == EXPLORE:
 			var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw))
 			_char_anim.set_look_target(global_position + fwd * 2.2 + Vector3.UP * 0.15)

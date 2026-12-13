@@ -125,6 +125,11 @@ func _place_carried() -> void:
 func _input(event: InputEvent) -> void:
 	# Cancel on press before any Control or UI shortcut can consume the right button.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		if not _guard.has_modal() and _player.water_release_ready():
+			_player.water_volume.cancel()
+			_player.cancel_pending_throw()
+			get_viewport().set_input_as_handled()
+			return
 		if _player.cancel_pending_throw() and not _guard.has_modal():
 			get_viewport().set_input_as_handled()
 			return
@@ -137,6 +142,9 @@ func _input(event: InputEvent) -> void:
 	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 	var vp := get_viewport()
 	if _guard.has_modal() or vp.gui_is_dragging() or vp.gui_get_focus_owner() is LineEdit:
+		return
+	if key == KEY_Q and _player.release_on_jet():
+		vp.set_input_as_handled()
 		return
 	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
 		if key == KEY_R and placement.on_cart and placement.select_next_slot():

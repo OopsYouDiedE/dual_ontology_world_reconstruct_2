@@ -13,9 +13,13 @@ func define_level_manifest() -> Dictionary:
 func _on_level_ready() -> void:
 	var id := scene_file_path.get_base_dir().get_file()
 	_player.pitch = deg_to_rad(-6.0 if id in ["grapple_rope", "passage_camera"] else -14.0)
-	if id in ["seesaw", "water_seesaw"]:
+	if id == "seesaw":
 		_player.pitch = deg_to_rad(-9)
 	_status_label.text = TestHud.HINTS[id][1] + "\n\nQ  放下物品     Tab  整理背包\nShift + Backspace  重置场景"
+
+	if id == "water_seesaw":
+		_player.pitch = deg_to_rad(-21)
+		_status_label.text += "\n\n面对水池，抱球或小箱起跳。入水后按 Q 或松开左键。\n抬头直上，压低视角向前送。右键保留物品。\n在水里抱着物品按空格也能重试，走向岸边自动上岸。"
 
 func _on_level_action(action: String, _ctx: Dictionary) -> void:
 	_carry_cargo(action)

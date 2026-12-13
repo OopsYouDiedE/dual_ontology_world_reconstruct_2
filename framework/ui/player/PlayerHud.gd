@@ -205,6 +205,10 @@ func _process(dt: float) -> void:
 			hint = "Q  放入车斗"
 		elif not _player.is_carrying_two_handed():
 			hint += "     Q  放下"
+	if exploring and is_instance_valid(_player.water_volume) and not _player.is_mounted_on_prop() and not _player.is_riding_ball():
+		var water_hint: String = _player.water_volume.guide(_player)
+		if not water_hint.is_empty():
+			hint = water_hint
 	if _title.text != title or _mode.text != mode_text:
 		_title.text = title
 		_mode.text = mode_text

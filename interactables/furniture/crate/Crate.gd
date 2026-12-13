@@ -309,7 +309,7 @@ func _dispatch_cross_prop_impact(thrower_ref: Node, body: Node, impact_velocity:
 		cursor = cursor.get_parent()
 
 
-func finish_throw_on_surface(surface: StaticBody3D) -> void:
+func finish_throw_on_surface(surface: Node3D) -> void:
 	_on_thrown_body_entered(surface)
 
 

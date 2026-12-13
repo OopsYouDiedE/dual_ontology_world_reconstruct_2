@@ -12,7 +12,7 @@ const BAYS := [
 	["滑轮与配重", "COUNTERWEIGHT", "向吊篮投球，观察配重变化，再拉杆解锁", "E  抱球 / 解锁     左键  蓄力投掷"],
 	["攀爬与架桥", "TRAVERSAL", "左侧登上高台，右侧拿起折叠梯，面向沟沿架桥", "E  搬梯 / 攀爬     F  架设     R  收梯"],
 	["弹跳与滑翔", "AIR TIME", "床垫连跳后开伞，或抓住铜环荡上远台", "E  拿伞或绳     左键  使用     Ctrl  停弹"],
-	["跷跷板与水池", "DISPLACEMENT", "把木箱抛到金色一端，观察对面的球", "E  搬箱     长按左键  抛出     跳上空端借力"],
+	["抱球跳水", "WATER JET", "抱球跳进水池，松手弹射。池后可试陆地跷跷板", "E  抱球     空格  跳水     入水后 1.5 秒内按 Q 松手"],
 	["照片通道", "SHORTCUT", "拍下青色入口，贴到墙上，走到照片里", "E  拿相机     左键  拍照 / 张贴     右键  取消"],
 ]
 const COLORS := [Color("04bcae"), Color("ed8137"), Color("3c99ec"), Color("9564d8"), Color("e56240")]
@@ -49,10 +49,11 @@ func _ready() -> void:
 		for side in [-1,1]:
 			_box(self,Vector3(x+3.65*side,0.009,24),Vector3(0.06,0.012,17),COLORS[index])
 	_box(self,Vector3(-8,7.1,24.5),Vector3(0.068,3.02,0.068),INK)
-	_box(self,Vector3(0,8.7,24),Vector3(28.2,0.2,18.0),Color("d6e3ec"))
+	# Leave the water court open above the launch and landing area.
+	_box(self,Vector3(-5,8.7,24),Vector3(18.2,0.2,18.0),Color("d6e3ec"))
 	for z in [16.5,22.0,27.5,32.6]:
-		_box(self,Vector3(0,8.02,z),Vector3(28,0.4,0.4),INK)
-		_box(self,Vector3(0,7.81,z),Vector3(27,0.045,0.18),WHITE,true)
+		_box(self,Vector3(-5,8.02,z),Vector3(18,0.4,0.4),INK)
+		_box(self,Vector3(-5,7.81,z),Vector3(17,0.045,0.18),WHITE,true)
 	for side in [-1, 1]:
 		var line := _box(self, Vector3(-9.75, 0.416, -22 + 1.4 * side), Vector3(4.56, 0.012, 0.075), COLORS[2], true)
 		line.rotation.z = -atan2(0.8, 4.5)

@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>帝国官报（总第2680号 · 附刊第42号）— 公元1906年10月12日（丙午年八月二十五）</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page {
+  size: 225mm 310mm;
+  margin: 14mm 13mm 16mm 13mm;
+}
+* {
+  box-sizing: border-box;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #D8D1C0;
+  color: #181715;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body {
+    padding: 14px 0 28px;
+  }
+  .sheet {
+    margin: 0 auto 18px;
+    border: 1px solid #B6AE9B;
+  }
+}
+@media print {
+  body {
+    background: #F3EFE4;
+    padding: 0;
+  }
+  .sheet {
+    margin: 0;
+    border: none;
+  }
+}
+.sheet {
+  width: 225mm;
+  height: 310mm;
+  padding: 14mm 13mm 16mm 13mm;
+  background: #F3EFE4;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child {
+  page-break-after: auto;
+}
+
+/* Frame: outer thick + inner thin (子母双线框) */
+.outer-frame {
+  width: 100%;
+  height: 280mm;
+  border: 2pt solid #181715;
+  padding: 1.5pt;
+  position: relative;
+}
+.inner-frame {
+  width: 100%;
+  height: 100%;
+  border: 0.7pt solid #181715;
+  padding: 3.2mm 3.5mm 2.8mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Front Masthead */
+.mast-wrap {
+  position: relative;
+  border-bottom: 1.8pt double #8E241C;
+  padding-bottom: 2.2mm;
+  margin-bottom: 1.8mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.special-ribbon {
+  writing-mode: vertical-rl;
+  border: 1.3pt solid #8E241C;
+  padding: 1pt;
+  background: #EFE7D4;
+}
+.special-ribbon-in {
+  border: 0.55pt solid #8E241C;
+  padding: 1.6mm 1.1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.16em;
+  color: #8E241C;
+  line-height: 1.15;
+  text-align: center;
+}
+.mast-plaque {
+  border: 1.8pt solid #181715;
+  padding: 1.5pt;
+  margin: 0 3mm;
+  flex: 1;
+  background: #F3EFE4;
+}
+.mast-plaque-in {
+  border: 0.65pt solid #181715;
+  padding: 1.8mm 4mm 1.4mm;
+  text-align: center;
+}
+.mast-kicker {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.0pt;
+  letter-spacing: 0.28em;
+  color: #8E241C;
+  margin-bottom: 0.6mm;
+}
+.mast-title {
+  font-family: "Local-YujiBoku", "Local-YujiSyuku", "Local-NotoSerifSC", serif;
+  font-size: 32pt;
+  line-height: 1.02;
+  letter-spacing: 0.36em;
+  color: #181715;
+  margin: 0;
+  font-weight: 400;
+  padding-left: 0.36em;
+}
+.mast-sub {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.20em;
+  color: #181715;
+  margin-top: 1.0mm;
+}
+
+/* Vermilion seal stamp (朱砂篆印) */
+.seal-stamp {
+  width: 19mm;
+  height: 19mm;
+  border: 1.6pt solid #8E241C;
+  padding: 1.2pt;
+  background: #F3EFE4;
+  flex-shrink: 0;
+}
+.seal-stamp-in {
+  width: 100%;
+  height: 100%;
+  border: 0.6pt solid #8E241C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  font-family: "Local-YujiBoku", "Local-NotoSerifSC", serif;
+  font-size: 7.6pt;
+  line-height: 1.12;
+  letter-spacing: 0.08em;
+  color: #8E241C;
+  text-align: center;
+  padding: 0.8mm;
+}
+
+/* Meta bar */
+.meta-bar {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.1pt solid #181715;
+  margin-bottom: 1.8mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.9pt;
+  color: #181715;
+  font-variant-numeric: tabular-nums;
+}
+.meta-bar td {
+  padding: 0.8mm 1mm;
+}
+.meta-vermilion {
+  color: #8E241C;
+  letter-spacing: 0.08em;
+}
+
+/* Running header for inner pages */
+.folio-bar {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.4pt double #181715;
+  margin-bottom: 1.8mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.1pt;
+  color: #181715;
+  font-variant-numeric: tabular-nums;
+}
+.folio-bar td {
+  padding: 0.4mm 0.8mm 1.0mm;
+}
+.folio-center {
+  text-align: center;
+  letter-spacing: 0.2em;
+  color: #8E241C;
+}
+
+/* Vertical 4-tier gazette layout (竖排右起四段组) */
+.tiers-4 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tier {
+  flex: 1;
+  border-bottom: 0.85pt solid #181715;
+  padding: 1.6mm 0.8mm;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+  display: block;
+}
+.tier:last-child {
+  border-bottom: none;
+  padding-bottom: 0.4mm;
+}
+.tier.vermilion-tier {
+  border-bottom: 1.0pt solid #8E241C;
+}
+
+/* Vertical typography inside tiers */
+.v-cat {
+  display: inline-block;
+  border: 0.9pt solid #8E241C;
+  color: #8E241C;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.16em;
+  padding: 1.4mm 0.9mm;
+  margin-left: 1.6mm;
+  background: #EFE7D4;
+}
+.v-head-lg {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.0pt;
+  line-height: 1.24;
+  letter-spacing: 0.08em;
+  color: #8E241C;
+  margin: 0 0 0 1.8mm;
+  font-weight: 400;
+  border-left: 0.7pt solid #8E241C;
+  padding-left: 1.2mm;
+}
+.v-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.1pt;
+  line-height: 1.25;
+  letter-spacing: 0.07em;
+  color: #181715;
+  margin: 0 0 0 1.4mm;
+  font-weight: 400;
+  border-left: 0.55pt solid #181715;
+  padding-left: 1.0mm;
+}
+.v-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.5pt;
+  line-height: 1.32;
+  color: #8E241C;
+  margin: 0 0 0 1.3mm;
+}
+.v-p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.45pt;
+  line-height: 1.42;
+  color: #181715;
+  text-indent: 2em;
+  margin: 0 0 0 0.8mm;
+  text-align: justify;
+}
+.v-p-tight {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.1pt;
+  line-height: 1.36;
+  color: #181715;
+  text-indent: 2em;
+  margin: 0 0 0 0.65mm;
+  text-align: justify;
+}
+.v-p-noindent {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.15pt;
+  line-height: 1.38;
+  color: #181715;
+  text-indent: 0;
+  margin: 0 0 0 0.75mm;
+  text-align: justify;
+}
+.v-sign {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.1pt;
+  line-height: 1.38;
+  color: #181715;
+  margin: 0 0 0 1.0mm;
+  text-align: right;
+  padding-top: 4mm;
+}
+.v-sep {
+  border-left: 0.5pt dotted #5B574F;
+  margin: 0 1.8mm;
+  height: 100%;
+  display: inline-block;
+}
+
+/* Hybrid pages */
+.tiers-2-top {
+  height: 118mm;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1.4pt double #181715;
+  margin-bottom: 2.5mm;
+}
+.tiers-2-bottom {
+  height: 114mm;
+  display: flex;
+  flex-direction: column;
+  border-top: 1.4pt double #181715;
+  margin-top: 2.5mm;
+  padding-top: 1.2mm;
+}
+
+/* Horizontal statutory tables & Supplement 2-col layout */
+.h-sec-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  letter-spacing: 0.14em;
+  color: #8E241C;
+  text-align: center;
+  border-top: 1.1pt solid #8E241C;
+  border-bottom: 0.7pt solid #8E241C;
+  padding: 1.0mm 0;
+  margin: 0 0 1.8mm;
+  background: #EFE7D4;
+}
+.h-sub-note {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.1pt;
+  color: #181715;
+  text-align: center;
+  margin: 0 0 1.6mm;
+}
+.stat-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.85pt;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 1.8mm;
+}
+.stat-tbl th {
+  background: #8E241C;
+  color: #F3EFE4;
+  font-weight: 400;
+  padding: 1.5mm 1.1mm;
+  border: 0.6pt solid #181715;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+.stat-tbl td {
+  padding: 1.35mm 1.1mm;
+  border: 0.5pt solid #181715;
+  color: #181715;
+  text-align: right;
+  background: #F7F4EB;
+}
+.stat-tbl td.txt {
+  text-align: left;
+}
+.stat-tbl td.ctr {
+  text-align: center;
+}
+.stat-tbl tr.alt td {
+  background: #EDE7D7;
+}
+.stat-tbl tr.sum td {
+  background: #E5DCC6;
+  border-top: 1.1pt solid #8E241C;
+  color: #8E241C;
+}
+.h-note {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.2pt;
+  line-height: 1.46;
+  color: #181715;
+  text-indent: 2em;
+  margin: 0 0 1.4mm;
+  text-align: justify;
+}
+
+/* Supplement masthead & 2-col layout */
+.supp-mast {
+  border: 1.5pt solid #181715;
+  padding: 1.4pt;
+  margin-bottom: 2.2mm;
+}
+.supp-mast-in {
+  border: 0.6pt solid #8E241C;
+  padding: 2.0mm 3mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.supp-title {
+  font-family: "Local-YujiBoku", "Local-NotoSerifSC", serif;
+  font-size: 19pt;
+  letter-spacing: 0.24em;
+  color: #181715;
+  margin: 0;
+  font-weight: 400;
+}
+.supp-meta {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.0pt;
+  line-height: 1.45;
+  color: #8E241C;
+  text-align: right;
+}
+.cols-2-h {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2.2mm;
+}
+.cols-2-h > tbody > tr > td {
+  vertical-align: top;
+  padding: 0;
+}
+.cols-2-h .col-l {
+  padding-right: 2.6mm;
+  border-right: 0.6pt solid #181715;
+}
+.cols-2-h .col-r {
+  padding-left: 2.6mm;
+}
+.h-box-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.5pt;
+  letter-spacing: 0.12em;
+  color: #8E241C;
+  border-bottom: 0.9pt solid #8E241C;
+  padding-bottom: 0.8mm;
+  margin: 0 0 1.4mm;
+}
+.seal-demo-box {
+  border: 1.2pt solid #8E241C;
+  padding: 1.2pt;
+  margin-top: 2.0mm;
+  background: #EFE7D4;
+}
+.seal-demo-in {
+  border: 0.5pt dashed #8E241C;
+  padding: 1.8mm 2.2mm;
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+}
+.seal-mini {
+  width: 14mm;
+  height: 14mm;
+  border: 1.3pt solid #8E241C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  font-family: "Local-YujiBoku", "Local-NotoSerifSC", serif;
+  font-size: 6.8pt;
+  color: #8E241C;
+  line-height: 1.1;
+  flex-shrink: 0;
+  background: #F3EFE4;
+}
+.colophon-h {
+  margin-top: auto;
+  border-top: 1.4pt double #181715;
+  padding-top: 1.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.9pt;
+  line-height: 1.45;
+  color: #181715;
+  display: flex;
+  justify-content: space-between;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一页：丙午币制立宪特辑头版 ==================== -->
+<section class="sheet" id="page-1">
+<div class="outer-frame"><div class="inner-frame">
+
+  <div class="mast-wrap">
+    <div class="special-ribbon"><div class="special-ribbon-in">币制立宪特辑</div></div>
+    <div class="mast-plaque"><div class="mast-plaque-in">
+      <div class="mast-kicker">联邦虚都内阁官报局编辑 · 虚都印铸局承印</div>
+      <h1 class="mast-title">帝 國 官 報</h1>
+      <div class="mast-sub">戊戌正月创刊日刊 · 全六页（本报四页 · 附权度与历象官报二页）</div>
+    </div></div>
+    <div class="seal-stamp"><div class="seal-stamp-in">内阁官报<br>丙午官印</div></div>
+  </div>
+
+  <table class="meta-bar">
+    <tr>
+      <td style="width:42%;">公元1906年10月12日 星期五（丙午年八月二十五日）</td>
+      <td style="width:32%; text-align:center;" class="meta-vermilion">总第二千六百八十号 · 附刊第42号</td>
+      <td style="width:26%; text-align:right;">本报第一页 · 折合官圆五分</td>
+    </tr>
+  </table>
+
+  <div class="tiers-4">
+    <div class="tier vermilion-tier">
+      <span class="v-cat">奏准官令</span>
+      <h2 class="v-head-lg">宪政编查馆度支部会奏新定币制官圆试行章程折并批旨</h2>
+      <div class="v-sub">先于联邦虚都直沽申江番禺四埠试行十进官圆　逐步折合旧杂银两平色以固商信</div>
+      <p class="v-p">奏为筹议划一币制、拟定官圆十进试行章程，先就京畿及南北大埠试办，恭折会陈仰祈圣鉴事。窃维方今通商日广，实业初兴，然各省银两平色纷歧，库平、关平、曹平、行平、申规元及各埠私铸杂钱名目逾百，商民每易一埠即受折耗贴水之累，财政预算亦无由勾稽。</p>
+      <p class="v-p">臣等奉谕会商数月，博采万国十进币制之长，兼顾国内生计现情，谨拟《新定币制官圆试行章程》十四条，拟自丙午年十一月初一日（公元1906年12月16日）起，先于联邦虚都（幽州）、直沽、申江、番禺四大商埠试行新铸官圆银币及辅币，由户部银行及指定官银号按实含纯银成色公开折合旧制纹银与制钱，俟试行期满再行推及全国永为定章。</p>
+    </div>
+
+    <div class="tier">
+      <p class="v-p">奉批：依议，着度支部会同各该省督抚切实试办，毋任奸商操纵渔利。钦此。</p>
+      <div class="v-sign">公元1906年10月12日（丙午年八月二十五）　宪政编查馆王大臣沈敬舆　度支部尚书陆景韩　会奏</div>
+      <span class="v-sep"></span>
+      <span class="v-cat">试行章程</span>
+      <h3 class="v-head">新定币制官圆试行章程（第一条至第四条）</h3>
+      <p class="v-p-noindent">第一条　本次试行新币以官圆为本位单位，采十进制：一官圆等于十角，一角等于十分，一分等于十厘。</p>
+      <p class="v-p-noindent">第二条　试行区域暂定为联邦虚都（幽州）、直沽、申江、番禺四埠；夏口、盛京、长安、渝州四埠列为次期筹备试行区，先行公告折合比价以资衔接。</p>
+    </div>
+
+    <div class="tier">
+      <p class="v-p-noindent">第三条　试铸主币为壹圆银币一种，定总重库平七钱二分（约合万国公制二十六点八五七克），成色纯银九成、纯铜一成；试铸辅币为伍角、贰角、壹角银币三种，伍分白铜币一种，壹分、伍厘红铜币二种。</p>
+      <p class="v-p-noindent">第四条　直沽造币总厂专司本次试行官圆主辅币之铸造，每批出厂须由度支部权度科抽验重量与成色，加盖验讫钢印方准解交户部银行发行。</p>
+      <p class="v-p-noindent">第五条　自试行之日起，凡四埠完纳关税、盐厘、铁道客货运费及邮电资费，均准以试行官圆按法定面额完纳，征收机关不得拒收或额外加征火耗贴水。</p>
+    </div>
+
+    <div class="tier">
+      <p class="v-p-noindent">第六条　过渡期内，旧制足色纹银、各埠旧平色银两及市面制钱仍暂准流通，惟四埠钱庄、商号及官银号须按度支部颁布之《四埠旧平色折合试行表》公开挂牌折算，不得私抬折率。</p>
+      <p class="v-p-noindent">第七条　户部银行于联邦虚都、直沽、申江、番禺四埠设立官圆试兑专柜，商民持足色纹银或旧制制钱赴柜换领试行官圆者，一律照法定含银纯度无折损兑付。</p>
+      <p class="v-p-noindent">第八条　试行期内，各埠商办纱丝厂、航运局及钱业公所编造年度账册，鼓励并列旧平色与试行官圆双栏，以便逐步过渡至统一官圆记账。</p>
+      <span class="v-sep"></span>
+      <p class="v-p-tight">〔内阁官报局注〕本期全六页，本报第一页至第四页刊登《新定币制官圆试行章程》《各省谘议局筹备大纲》及两项核心表件，第五页至第六页附刊《帝国权度与历象官报》第四十二号，首载营造尺、库平两与万国公制初次比对表。</p>
+    </div>
+  </div>
+
+</div></div>
+</section>
+
+<!-- ==================== 第二页：币制章程续刊与各省谘议局筹备大纲 ==================== -->
+<section class="sheet" id="page-2">
+<div class="outer-frame"><div class="inner-frame">
+
+  <table class="folio-bar">
+    <tr>
+      <td style="width:36%;">公元1906年10月12日（星期五）</td>
+      <td style="width:30%;" class="folio-center">帝 國 官 報 · 第二页</td>
+      <td style="width:34%; text-align:right;">总第2680号 · 丙午八月廿五</td>
+    </tr>
+  </table>
+
+  <div class="tiers-4">
+    <div class="tier">
+      <span class="v-cat">章程续刊</span>
+      <h3 class="v-head">新定币制官圆试行章程（第九条至第十四条）</h3>
+      <p class="v-p-noindent">第九条　银辅币每次授受以试行官圆十圆为限额，白铜辅币以二圆为限额，红铜辅币以五角为限额；惟向国库完税及向户部银行兑汇者不在此限。</p>
+      <p class="v-p-noindent">第十条　户部银行试发官圆兑换券，须提存不低于发行总额四成之实金与足色条银作为现款准备金，按月由度支部查验封账，并于本报公告准备成数。</p>
+      <p class="v-p-noindent">第十一条　各省原有官银钱局及地方造币分厂，自本章程公布之日起停止自铸杂色银圆，其原有机器钢模由度支部派员造册封存，听候统一改组。</p>
+    </div>
+
+    <div class="tier vermilion-tier">
+      <p class="v-p-noindent">第十二条　凡奸商私铸轻质铜币、剪边刮银或借官圆试行散布谣言操纵市价者，由地方审判公署依妨害币制律严惩，并没收赃款机具。</p>
+      <p class="v-p-noindent">第十三条　四埠试行满二年后，由度支部会同四埠总商会核报成效，厘定全国永久币制条例呈请颁行。</p>
+      <p class="v-p-noindent">第十四条　本章程自公元1906年12月16日（丙午年十一月初一日）起试行。</p>
+      <span class="v-sep"></span>
+      <span class="v-cat">宪政官令</span>
+      <h2 class="v-head-lg">宪政编查馆奏定各省谘议局筹备大纲</h2>
+      <div class="v-sub">幽州金陵鄂州番禺盛京长安六处先行筹办　厘定选民资格与议事权限</div>
+    </div>
+
+    <div class="tier">
+      <p class="v-p">查立宪之基，始于地方公议；财政之信，成于民意稽核。本馆谨奉明谕，拟定《各省谘议局筹备大纲》十款，先行饬令幽州（直隶）、金陵（江宁）、鄂州（湖广）、番禺（粤省）、盛京（关东）、长安（秦蜀）六处督抚设立谘议局筹办处，遴选公正绅商、实业代表及法政通才分任筹备事宜。</p>
+      <p class="v-p-noindent">一、谘议局为各省采取舆论、审议地方预算与公债、兴办实业学堂水利之法定常设议事机关，非行政官署之附属幕府。</p>
+      <p class="v-p-noindent">二、凡本省年满二十五岁之男子，具中等学堂以上学历、或办理实业公益满三年、或拥有营业资本及不动产折合试行官圆二千圆以上者，均得编入选举人名册。</p>
+    </div>
+
+    <div class="tier">
+      <p class="v-p-noindent">三、各省谘议局筹备期程定为三年（丙午冬起至己酉秋止）：第一年调查户口与选民名册，第二年颁行选举章程并筹建局舍，第三年正式选举并召集首届常会。</p>
+      <p class="v-p-noindent">四、凡省内新设地方税目、募集商办铁道公债、动用省库大宗水利款项，于谘议局成立后须先交局议决，不得由行政长官擅断。</p>
+      <p class="v-p-noindent">五、谘议局议员在局内发表之正当议论，对外不受究诘；惟遇越权干预中央国防、外交或破坏全国币制统标之议案，督抚得具文咨请宪政编查馆裁夺。</p>
+      <div class="v-sign">宪政编查馆　丙午年八月二十五日颁行</div>
+    </div>
+  </div>
+
+</div></div>
+</section>
+
+<!-- ==================== 第三页：各省复电摘要暨四埠旧平色折合试行表 ==================== -->
+<section class="sheet" id="page-3">
+<div class="outer-frame"><div class="inner-frame">
+
+  <table class="folio-bar">
+    <tr>
+      <td style="width:36%;">公元1906年10月12日（星期五）</td>
+      <td style="width:30%;" class="folio-center">帝 國 官 報 · 第三页</td>
+      <td style="width:34%; text-align:right;">总第2680号 · 四埠平色折合表</td>
+    </tr>
+  </table>
+
+  <div class="tiers-2-top">
+    <div class="tier">
+      <span class="v-cat">各省复电</span>
+      <h3 class="v-head">幽州金陵鄂州番禺盛京长安六处筹备谘议局复电摘要</h3>
+      <p class="v-p-tight">一、幽州（直隶）来电：已于直沽、保州两处分设选民调查公所，并咨请直沽总商会先期造报商号资本官圆清册，筹办经费暂由省库垫拨试行官圆三万二千圆。</p>
+      <p class="v-p-tight">二、金陵（江宁）来电：江宁暨申江、姑苏、梁溪各属绅商踊跃响应，已择定城北旧贡院旁官地筹建谘议局议事厅，并委派法政学堂教习起草选民册式。</p>
+      <p class="v-p-tight">三、鄂州（湖广）来电：夏口、汉阳实业家及大冶矿务代表联名呈请设立实业专席，督署已将所请转呈宪政编查馆核议。</p>
+    </div>
+
+    <div class="tier">
+      <p class="v-p-tight">四、番禺（粤省）来电：广府七十二行商董公举代表十名协办筹备处事宜，并请明定海关税则与省内厘金分界，以免重复课税。</p>
+      <p class="v-p-tight">五、盛京（关东）及长安（秦蜀）来电：关东与关中均已成立筹办总处，盛京着重清查矿镇户口，长安兼顾陕川通商道驿选民造册。</p>
+      <span class="v-sep"></span>
+      <span class="v-cat">度支札饬</span>
+      <p class="v-p-tight">度支部札行直沽、申江、夏口、番禺四埠海关道及总商会：新制官圆试行在即，凡旧平色纹银与制钱折合试行官圆，一律照下方法定表挂牌执行，严禁钱庄借机抬水克扣商民。</p>
+    </div>
+  </div>
+
+  <div class="h-sec-title">核心表件一：新制官圆与直沽、申江、夏口、番禺四埠旧平色折合试行表</div>
+  <div class="h-sub-note">度支部币制司核定 · 自公元1906年12月16日（丙午年十一月初一日）起于四埠公开挂牌执行</div>
+
+  <table class="stat-tbl">
+    <thead>
+      <tr>
+        <th style="width:21%;">货币与旧平色类别</th>
+        <th style="width:16%;">流通埠别</th>
+        <th style="width:22%;">法定纯银含量（库平 / 公制）</th>
+        <th style="width:15%;">折合试行官圆</th>
+        <th style="width:26%;">试行收兑与标价注记</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="txt">试行壹圆主币</td><td class="ctr">联邦虚都及四埠</td><td>6钱4分8厘 / 24.1713 克</td><td class="ctr">1 圆 0 角 0 分</td><td class="txt">十进法定本位主币，无限法偿</td></tr>
+      <tr class="alt"><td class="txt">库平足色纹银一两</td><td class="ctr">中央国库标准</td><td>9钱2分0厘 / 34.3173 克</td><td class="ctr">1 圆 4 角 2 分</td><td class="txt">国库折算基准（纯银九二成）</td></tr>
+      <tr><td class="txt">关平银一两</td><td class="ctr">全国各海关</td><td>9钱3分5厘 / 34.8768 克</td><td class="ctr">1 圆 4 角 4 分</td><td class="txt">海关估税折合官圆基准</td></tr>
+      <tr class="alt"><td class="txt">直沽行平化宝一两</td><td class="ctr">直沽・幽州</td><td>8钱7分5厘 / 32.6387 克</td><td class="ctr">1 圆 3 角 5 分</td><td class="txt">直沽银炉及钱业折兑基准</td></tr>
+      <tr><td class="txt">申江九八规元一两</td><td class="ctr">申江・姑苏・梁溪</td><td>8钱2分3厘 / 30.6990 克</td><td class="ctr">1 圆 2 角 7 分</td><td class="txt">申江纱丝茶钱市折算基准</td></tr>
+      <tr class="alt"><td class="txt">夏口洋例银一两</td><td class="ctr">夏口・鄂州・汉阳</td><td>8钱4分9厘 / 31.6689 克</td><td class="ctr">1 圆 3 角 1 分</td><td class="txt">华中煤铁航运折算基准</td></tr>
+      <tr><td class="txt">番禺司码平纹银一两</td><td class="ctr">番禺・凤城・潮阳</td><td>9钱0分1厘 / 33.6086 克</td><td class="ctr">1 圆 3 角 9 分</td><td class="txt">岭南厂丝及十三行折算基准</td></tr>
+      <tr class="alt"><td class="txt">官铸制钱一千文</td><td class="ctr">联邦虚都及各省</td><td>铜币折算（按市价核定）</td><td class="ctr">1 圆 0 角 0 分</td><td class="txt">暂定每制钱十文折合官圆一分</td></tr>
+    </tbody>
+  </table>
+
+  <p class="h-note">说明：表列折合率均按壹圆官圆主币实含纯银二十四点一七一三克为本位，核计各埠旧银两实含纯银公制克数厘定；凡商民持足色条银赴户部银行四埠分行试兑官圆，概免收熔铸火耗，以期六年之内由试行渐成全国永制。</p>
+
+</div></div>
+</section>
+
+<!-- ==================== 第四页：各省谘议局筹备表暨印铸局官印框 ==================== -->
+<section class="sheet" id="page-4">
+<div class="outer-frame"><div class="inner-frame">
+
+  <table class="folio-bar">
+    <tr>
+      <td style="width:36%;">公元1906年10月12日（星期五）</td>
+      <td style="width:30%;" class="folio-center">帝 國 官 報 · 第四页</td>
+      <td style="width:34%; text-align:right;">总第2680号 · 谘议局定额初拟</td>
+    </tr>
+  </table>
+
+  <div class="h-sec-title">核心表件二：各省谘议局筹备年限及议员定额初拟表</div>
+  <div class="h-sub-note">宪政编查馆拟定 · 幽州、金陵、鄂州、番禺、盛京、长安六处先行筹办，三晋、两浙次期跟进</div>
+
+  <table class="stat-tbl">
+    <thead>
+      <tr>
+        <th style="width:19%;">省区与筹办驻地</th>
+        <th style="width:13%;">筹办处启办期</th>
+        <th style="width:13%;">预定开局期</th>
+        <th style="width:12%;">初拟议员额</th>
+        <th style="width:15%;">筹办预算（官圆）</th>
+        <th style="width:28%;">筹备重点与注记</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="txt">直隶（幽州・直沽）</td><td class="ctr">丙午冬（1906）</td><td class="ctr">己酉秋（1909）</td><td>140 名</td><td>32,000</td><td class="txt">首期先行筹办，兼辖京畿商埠</td></tr>
+      <tr class="alt"><td class="txt">江南（金陵・申江）</td><td class="ctr">丙午冬（1906）</td><td class="ctr">己酉秋（1909）</td><td>126 名</td><td>36,000</td><td class="txt">首期先行筹办，设申江商界专席</td></tr>
+      <tr><td class="txt">湖广（鄂州・夏口）</td><td class="ctr">丙午冬（1906）</td><td class="ctr">己酉秋（1909）</td><td>84 名</td><td>24,000</td><td class="txt">首期先行筹办，兼顾汉阳煤铁工界</td></tr>
+      <tr class="alt"><td class="txt">粤省（番禺・广府）</td><td class="ctr">丙午冬（1906）</td><td class="ctr">己酉秋（1909）</td><td>91 名</td><td>28,000</td><td class="txt">首期先行筹办，七十二行协办造册</td></tr>
+      <tr><td class="txt">关东（盛京・会宁）</td><td class="ctr">丙午冬（1906）</td><td class="ctr">己酉秋（1909）</td><td>56 名</td><td>21,000</td><td class="txt">首期先行筹办，清查矿区与农垦户</td></tr>
+      <tr class="alt"><td class="txt">秦蜀（长安・渝州）</td><td class="ctr">丙午冬（1906）</td><td class="ctr">己酉秋（1909）</td><td>98 名</td><td>26,000</td><td class="txt">首期先行筹办，分设关中巴蜀选区</td></tr>
+      <tr><td class="txt">三晋（并州・云中）</td><td class="ctr">丁未春（1907）</td><td class="ctr">庚戌春（1910）</td><td>64 名</td><td>18,000</td><td class="txt">次期跟进，统筹票号与煤铁实业</td></tr>
+      <tr class="alt"><td class="txt">两浙（钱塘・浔溪）</td><td class="ctr">丁未春（1907）</td><td class="ctr">庚戌春（1910）</td><td>78 名</td><td>22,000</td><td class="txt">次期跟进，兼顾丝茧蚕桑产区</td></tr>
+      <tr class="sum"><td class="txt">首批八大区合计</td><td class="ctr">1906–1907</td><td class="ctr">1909–1910</td><td>737 名</td><td>207,000</td><td class="txt">余省依大纲于丁未秋前陆续造报</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tiers-2-bottom">
+    <div class="tier">
+      <span class="v-cat">户部银行官告</span>
+      <h3 class="v-head">联邦虚都直沽申江番禺四埠官圆试兑启事</h3>
+      <p class="v-p-tight">本行奉度支部札饬，业于联邦虚都、直沽、申江、番禺四埠分行专辟官圆试兑柜台。自丙午年十一月初一日起，无论官署解款或商民零兑，均可持足色纹银、旧平色银两或制钱，照本报第三页法定折合表无折损换领新铸试行官圆及官圆兑换券；四埠之间汇兑官圆，汇水一律按千分之二核收，较旧银两汇水减省过半，特此通告商民周知。</p>
+      <span class="v-sep"></span>
+      <span class="v-cat">叙任辞令</span>
+      <p class="v-p-tight">委派周维新兼充宪政编查馆参议；委派严修远充任度支部币制司会办；委派林伯庸督办巴黎万国权度副原器检定事宜。</p>
+    </div>
+
+    <div class="tier">
+      <span class="v-cat">虚都印铸局官书价目</span>
+      <p class="v-p-noindent">一、《新定币制官圆试行章程单行本》（附四埠平色折合详表）：每册折合官圆一角。</p>
+      <p class="v-p-noindent">二、《各省谘议局筹备大纲汇编》：每册折合官圆一角五分。</p>
+      <p class="v-p-noindent">三、《帝国权度与历象官报》附刊合订本（第1至42号）：每部折合官圆六角。</p>
+      <p class="v-p-noindent">发行处所：联邦虚都官印街虚都印铸局总发行所（直沽、申江、夏口、番禺、盛京、长安官书局一体代售）。</p>
+    </div>
+  </div>
+
+  <div class="seal-demo-box"><div class="seal-demo-in">
+    <div class="seal-mini">虚都印铸<br>官书印记</div>
+    <div style="font-size:7.0pt; line-height:1.42; color:#181715;">
+      【虚都印铸局官印框】本局承印《帝国官报》暨各项法定单行本，均于封底加盖上式朱砂官印；凡外埠官署及商民函购官书，可径寄试行官圆汇票至联邦虚都官印街总发行所，挂号寄递不另取脚费。
+    </div>
+  </div></div>
+
+</div></div>
+</section>
+
+<!-- ==================== 第五页：附刊第42号第一页（营造尺库平两与万国公制初次比对表） ==================== -->
+<section class="sheet" id="page-5">
+<div class="outer-frame"><div class="inner-frame">
+
+  <div class="supp-mast"><div class="supp-mast-in">
+    <div>
+      <div style="font-size:6.8pt; letter-spacing:0.2em; color:#8E241C;">帝国官报技术附刊 · 度支部权度科暨观象台合编</div>
+      <h2 class="supp-title">帝國權度與歷象官報</h2>
+    </div>
+    <div class="supp-meta">
+      附刊第四十二号（总第2680号附印）<br>
+      公元1906年10月12日 · 丙午八月廿五<br>
+      附刊第一页（总第五页）
+    </div>
+  </div></div>
+
+  <table class="cols-2-h">
+    <tbody>
+      <tr>
+        <td class="col-l">
+          <div class="h-box-title">营造尺、库平两与万国公制初次比对通告</div>
+          <p class="h-note">查各国通商以降，海关验货、铁路筑轨、工厂制机率用万国公制米尺千克，而帝国田赋营造与造币征税沿用营造尺与库平两，各省市尺市秤又复参差不齐，每致工程估料与商贸交割动辄起衅。</p>
+          <p class="h-note">本科前经奉准遣员赴巴黎万国权度局购置铂铱合金标准米尺副原器及标准千克砝码各一具，现已运抵联邦虚都，安置于度支部基准石室。兹编成《营造尺、库平两与万国公制初次比对表》公布如左，供各部院、铁路局、造币总厂及通商口岸试行参照。</p>
+        </td>
+        <td class="col-r">
+          <div class="h-box-title">铂铱副原器购置暨恒温检定纪要</div>
+          <p class="h-note">一、本次由巴黎购回之铂铱副原器，系依万国权度大会标准以铂九成、铱一成铸造，经国际基准实验室检定证书编号核准，于摄氏零度下全长精准为一一米，砝码质量精准为一千克。</p>
+          <p class="h-note">二、度支部权度科会同农工商部技师，在摄氏二十度恒温石室内连续三十日反复比对旧制官颁营造尺与库平砝码，取算术均值作为初次比对稿；俟各省旧器普查完竣，再由专设权度院复测厘定永久法定定准。</p>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="h-sec-title">附刊数表一：营造尺、库平两与万国公制初次比对表（丙午年试测稿）</div>
+  <div class="h-sub-note">度支部权度科基准石室初次比对审定 · 供直沽造币总厂及各埠铁道海关试行参照</div>
+
+  <table class="stat-tbl">
+    <thead>
+      <tr>
+        <th style="width:11%;">权度门类</th>
+        <th style="width:27%;">帝国旧制单位</th>
+        <th style="width:23%;">万国公制初次比对值</th>
+        <th style="width:14%;">试测误差区间</th>
+        <th style="width:25%;">试行参照用途说明</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="ctr">长度</td><td class="txt">营造尺 一尺（十寸・百分）</td><td>0.3200 米（320.0 毫米）</td><td class="ctr">±0.10 毫米</td><td class="txt">铁道营造、官署建筑初核</td></tr>
+      <tr class="alt"><td class="ctr">长度</td><td class="txt">营造里 一里（一千八百尺）</td><td>576.00 米（0.576 公里）</td><td class="ctr">±0.18 米</td><td class="txt">驿道与干线铁路里程初测</td></tr>
+      <tr><td class="ctr">地积</td><td class="txt">营造亩 一亩（六千平方尺）</td><td>614.40 平方米</td><td class="ctr">±0.35 平方米</td><td class="txt">官地丈量与田赋清册参照</td></tr>
+      <tr class="alt"><td class="ctr">容量</td><td class="txt">官升 一升（三十一又六分立方寸）</td><td>1.0355 升（立方分米）</td><td class="ctr">±0.0020 升</td><td class="txt">官仓米粮及盐务量器试校</td></tr>
+      <tr><td class="ctr">容量</td><td class="txt">官石 一石（一百官升）</td><td>103.55 升</td><td class="ctr">±0.20 升</td><td class="txt">漕粮及口岸谷米大宗计量</td></tr>
+      <tr class="alt"><td class="ctr">重量</td><td class="txt">库平两 一两（十钱・百厘）</td><td>37.301 克</td><td class="ctr">±0.005 克</td><td class="txt">直沽造币总厂试铸官圆基准</td></tr>
+      <tr><td class="ctr">重量</td><td class="txt">库平斤 一斤（十六库平两）</td><td>596.82 克</td><td class="ctr">±0.08 克</td><td class="txt">官盐、煤炭及土产初核基准</td></tr>
+      <tr class="alt"><td class="ctr">重量</td><td class="txt">司马担 一担（一百库平斤）</td><td>59.682 千克</td><td class="ctr">±0.008 千克</td><td class="txt">申江、番禺海关丝茶交割</td></tr>
+    </tbody>
+  </table>
+
+  <div class="colophon-h">
+    <span>度支部权度科・农工商部技师校核</span>
+    <span>《帝国权度与历象官报》附刊第42号 · 第五页</span>
+    <span>联邦虚都印铸局铅印</span>
+  </div>
+
+</div></div>
+</section>
+
+<!-- ==================== 第六页：附刊第42号第二页（丙午秋冬节气与八埠秤尺折差初查表） ==================== -->
+<section class="sheet" id="page-6">
+<div class="outer-frame"><div class="inner-frame">
+
+  <table class="folio-bar">
+    <tr>
+      <td style="width:36%;">公元1906年10月12日（星期五）</td>
+      <td style="width:30%;" class="folio-center">帝國權度與歷象官報 · 附刊第二页</td>
+      <td style="width:34%; text-align:right;">附刊第42号 · 总第六页</td>
+    </tr>
+  </table>
+
+  <div class="h-sec-title">附刊数表二：丙午年（公元1906年）秋冬两季公农历暨节气对照表</div>
+  <div class="h-sub-note">帝国观象台历象科推算 · 时刻一律以东经一百二十度帝国标准时计</div>
+
+  <table class="stat-tbl">
+    <thead>
+      <tr>
+        <th style="width:16%;">公历日期</th>
+        <th style="width:10%;">星期</th>
+        <th style="width:14%;">丙午农历</th>
+        <th style="width:11%;">节气名称</th>
+        <th style="width:16%;">节气精确时刻</th>
+        <th style="width:33%;">商埠与政事注记</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="ctr">1906年10月09日</td><td class="ctr">星期二</td><td class="ctr">八月二十二</td><td class="ctr">寒露</td><td class="ctr">07时18分</td><td class="txt">秋茧收市，四埠银根渐紧</td></tr>
+      <tr class="alt"><td class="ctr">1906年10月12日</td><td class="ctr">星期五</td><td class="ctr">八月二十五</td><td class="ctr">—</td><td class="ctr">—</td><td class="txt">本报公布官圆试行章程与谘议局大纲</td></tr>
+      <tr><td class="ctr">1906年10月24日</td><td class="ctr">星期三</td><td class="ctr">九月初七</td><td class="ctr">霜降</td><td class="ctr">10时12分</td><td class="txt">直沽造币总厂首炉试铸官圆开印</td></tr>
+      <tr class="alt"><td class="ctr">1906年11月08日</td><td class="ctr">星期四</td><td class="ctr">九月二十二</td><td class="ctr">立冬</td><td class="ctr">10时08分</td><td class="txt">渤海沿岸港湾冬运防冰准备</td></tr>
+      <tr><td class="ctr">1906年11月23日</td><td class="ctr">星期五</td><td class="ctr">十月初八</td><td class="ctr">小雪</td><td class="ctr">07时24分</td><td class="txt">户部银行四埠试兑柜台验收</td></tr>
+      <tr class="alt"><td class="ctr">1906年12月08日</td><td class="ctr">星期六</td><td class="ctr">十月二十三</td><td class="ctr">大雪</td><td class="ctr">02时46分</td><td class="txt">没沟营及沽口封冰警戒</td></tr>
+      <tr><td class="ctr">1906年12月16日</td><td class="ctr">星期日</td><td class="ctr">十一月初一</td><td class="ctr">—</td><td class="ctr">—</td><td class="txt">联邦虚都、直沽、申江、番禺官圆试行</td></tr>
+      <tr class="alt"><td class="ctr">1906年12月22日</td><td class="ctr">星期六</td><td class="ctr">十一月初七</td><td class="ctr">冬至</td><td class="ctr">20时53分</td><td class="txt">岁末度支核账与谘议局筹办处报册</td></tr>
+    </tbody>
+  </table>
+
+  <div class="h-sec-title">附刊数表三：帝国八大埠旧用市尺市秤与官定营造尺库平两折差初查表</div>
+  <div class="h-sub-note">度支部权度科暨农工商部派员实地丈量比对 · 为异日全国统一权度法典预作详查</div>
+
+  <table class="stat-tbl">
+    <thead>
+      <tr>
+        <th style="width:18%;">商埠名称</th>
+        <th style="width:27%;">当地旧用市尺折合营造尺</th>
+        <th style="width:27%;">当地旧用市秤一斤折合库平斤</th>
+        <th style="width:28%;">主要受影响大宗货类</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="txt">联邦虚都（幽州）</td><td class="txt">1.000 营造尺（官尺基准）</td><td class="txt">1.000 库平斤（京秤微差±0.4%）</td><td class="txt">官仓米粮、绸缎布匹</td></tr>
+      <tr class="alt"><td class="txt">直沽（沽口）</td><td class="txt">1.012 营造尺（直沽布尺）</td><td class="txt">0.992 库平斤（沽口行秤）</td><td class="txt">芦台精盐、开平煤炭、洋布</td></tr>
+      <tr><td class="txt">申江（华亭）</td><td class="txt">1.094 营造尺（申江裁尺）</td><td class="txt">0.985 库平斤（申江天平秤）</td><td class="txt">机器棉纱、湖丝、花衣</td></tr>
+      <tr class="alt"><td class="txt">夏口（江夏）</td><td class="txt">1.045 营造尺（夏口汉尺）</td><td class="txt">0.978 库平斤（汉阳漕秤）</td><td class="txt">汉阳生铁、桐油、川盐</td></tr>
+      <tr><td class="txt">番禺（广府）</td><td class="txt">1.156 营造尺（广府排钱尺）</td><td class="txt">1.014 库平斤（番禺司马秤）</td><td class="txt">凤城厂丝、洋铁、南洋杂货</td></tr>
+      <tr class="alt"><td class="txt">盛京（关东）</td><td class="txt">1.031 营造尺（关东大尺）</td><td class="txt">0.968 库平斤（辽河豆秤）</td><td class="txt">大豆、豆饼、高粱、原煤</td></tr>
+      <tr><td class="txt">长安（关中）</td><td class="txt">0.988 营造尺（关中秦尺）</td><td class="txt">0.972 库平斤（西京药秤）</td><td class="txt">药材、皮毛、官盐</td></tr>
+      <tr class="alt"><td class="txt">渝州（巴蜀）</td><td class="txt">1.062 营造尺（巴蜀苏尺）</td><td class="txt">0.996 库平斤（川江盐秤）</td><td class="txt">井盐、生漆、药材、生丝</td></tr>
+    </tbody>
+  </table>
+
+  <div class="colophon-h">
+    <span>编校：度支部权度科・帝国观象台历象科</span>
+    <span>总第2680号附刊第42号 · 全六页终</span>
+    <span>联邦虚都印铸局铅印发行</span>
+  </div>
+
+</div></div>
+</section>
+
+</body>
+</html>

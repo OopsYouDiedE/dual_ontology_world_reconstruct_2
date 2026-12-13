@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长江上游盐冶周报（第16期 · 川江盐票风潮与井盐纯碱专号）— 承宪七年四月十八日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 250mm 353mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #C7BFA9;
+  color: #221D18;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #594F45; }
+}
+.sheet {
+  width: 250mm;
+  height: 353mm;
+  margin: 0 auto;
+  padding: 4.5mm 4.8mm 4.5mm;
+  background: #F2EBDA;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+.sheet-frame {
+  border: 2pt solid #221D18;
+  padding: 1.8pt;
+  width: 100%;
+  height: 344mm;
+  position: relative;
+}
+.sheet-inner {
+  border: 0.9pt solid #8C2D19;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 左右双区：左侧主版 + 最右侧固定 34mm 川江水位标尺栏 */
+.page-grid {
+  width: 100%;
+  height: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.page-grid > tbody > tr > td { vertical-align: top; padding: 0; }
+.main-pane {
+  padding: 2.6mm 3mm 2.4mm 3mm !important;
+  border-right: 1.8pt double #221D18;
+}
+.gauge-rail {
+  width: 34mm;
+  background: #EAE1CB;
+  padding: 2.2mm 2mm 2mm 2mm !important;
+  position: relative;
+}
+
+/* 纯 CSS 川江水位标尺 */
+.gauge-head {
+  background: #8C2D19;
+  color: #F2EBDA;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.3pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  padding: 1.2mm 1mm;
+  border: 0.9pt solid #221D18;
+  margin-bottom: 1.5mm;
+}
+.gauge-sub {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.1pt;
+  line-height: 1.32;
+  color: #221D18;
+  text-align: center;
+  border-bottom: 0.8pt dashed #8C2D19;
+  padding-bottom: 1.1mm;
+  margin-bottom: 1.5mm;
+}
+.gauge-alert-card {
+  border: 1.2pt solid #8C2D19;
+  background: #F2EBDA;
+  padding: 1.2mm 1.2mm;
+  margin-bottom: 1.6mm;
+  text-align: center;
+}
+.gauge-alert-lbl {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6pt;
+  color: #8C2D19;
+  letter-spacing: 0.1em;
+}
+.gauge-alert-val {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.5pt;
+  font-weight: 900;
+  color: #8C2D19;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.gauge-alert-note {
+  font-size: 5.9pt;
+  color: #221D18;
+  line-height: 1.25;
+  border-top: 0.5pt dotted #8C2D19;
+  padding-top: 0.8mm;
+  margin-top: 0.6mm;
+}
+.ruler-box {
+  border: 1pt solid #221D18;
+  background: #F2EBDA;
+  padding: 1.2mm 1mm;
+  margin-bottom: 1.6mm;
+}
+.ruler-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ruler-tbl td {
+  padding: 0;
+  vertical-align: middle;
+  height: 4.5mm;
+  font-size: 5.9pt;
+  line-height: 1;
+}
+.ruler-tick {
+  width: 9mm;
+  border-right: 1.2pt solid #221D18;
+  position: relative;
+}
+.tick-major { border-top: 1.1pt solid #221D18; width: 100%; height: 1px; }
+.tick-minor { border-top: 0.5pt solid #594F45; width: 55%; margin-left: 45%; height: 1px; }
+.tick-alert { border-top: 1.6pt solid #8C2D19; width: 100%; height: 1px; }
+.ruler-num { padding-left: 1.4mm !important; color: #221D18; white-space: nowrap; }
+.ruler-row-warn td { background: #EFE0D1; color: #8C2D19; }
+.ruler-row-peak td { background: #8C2D19; color: #F2EBDA; font-weight: 700; }
+.ruler-row-peak .ruler-tick { border-right-color: #F2EBDA; }
+.ruler-row-peak .tick-alert { border-top-color: #F2EBDA; }
+.ruler-row-peak .ruler-num { color: #F2EBDA; }
+
+.station-mini {
+  border: 0.9pt solid #221D18;
+  background: #F2EBDA;
+  padding: 1.2mm 1.3mm;
+  margin-bottom: 1.4mm;
+}
+.station-mini-title {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.3pt;
+  font-weight: 700;
+  color: #F2EBDA;
+  background: #221D18;
+  padding: 0.6mm 1mm;
+  margin: -1.2mm -1.3mm 1mm;
+  text-align: center;
+  letter-spacing: 0.1em;
+}
+.station-mini-title.red { background: #8C2D19; }
+.station-row {
+  font-size: 6.1pt;
+  line-height: 1.38;
+  color: #221D18;
+  border-bottom: 0.5pt dotted #8C2D19;
+  padding: 0.7mm 0;
+  font-variant-numeric: tabular-nums;
+}
+.station-row:last-child { border-bottom: none; padding-bottom: 0; }
+.station-val { color: #8C2D19; font-family: "Local-NotoSansSC", sans-serif; font-weight: 700; }
+.gauge-foot {
+  border-top: 1pt solid #221D18;
+  padding-top: 1mm;
+  font-size: 5.8pt;
+  line-height: 1.35;
+  color: #221D18;
+  text-align: justify;
+}
+
+/* 报头与版眉 */
+.mast-wrap {
+  border-bottom: 2pt double #221D18;
+  padding-bottom: 1.6mm;
+  margin-bottom: 1.8mm;
+}
+.mast-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.mast-tbl td { vertical-align: middle; }
+.ear-td { width: 45mm; }
+.ear-box { border: 1.2pt solid #221D18; padding: 1.2pt; background: #EAE1CB; }
+.ear-in { border: 0.6pt dashed #8C2D19; padding: 1.1mm 1.4mm; text-align: center; }
+.ear-h {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7pt;
+  font-weight: 700;
+  color: #8C2D19;
+  border-bottom: 0.6pt solid #221D18;
+  padding-bottom: 0.6mm;
+  margin-bottom: 0.7mm;
+  letter-spacing: 0.08em;
+}
+.ear-b { font-size: 6.4pt; line-height: 1.35; color: #221D18; }
+.mast-mid { text-align: center; padding: 0 2mm; }
+.mast-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.24em;
+  color: #8C2D19;
+  margin-bottom: 0.6mm;
+}
+.mast-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 27pt;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.14em;
+  color: #221D18;
+  padding-left: 0.14em;
+}
+.mast-en {
+  font-family: "Old Standard TT", "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.15em;
+  color: #8C2D19;
+  margin-top: 0.7mm;
+}
+.dateline-bar {
+  width: 100%;
+  border-collapse: collapse;
+  background: #221D18;
+  color: #F2EBDA;
+  margin-top: 1.4mm;
+}
+.dateline-bar td {
+  padding: 1.1mm 2mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.folio-bar {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.6pt double #221D18;
+  margin-bottom: 2mm;
+}
+.folio-bar td {
+  padding: 0.3mm 0 1mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.1pt;
+  font-weight: 700;
+  color: #8C2D19;
+  letter-spacing: 0.08em;
+}
+
+/* 标题与右起竖排 6 栏体系 */
+.kicker-tag {
+  display: inline-block;
+  background: #8C2D19;
+  color: #F2EBDA;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.9pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 0.9pt 4.5pt;
+  margin-bottom: 1.1mm;
+}
+.kicker-tag.ink { background: #221D18; }
+.h1-main {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 14.8pt;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #221D18;
+  margin: 0 0 1mm;
+  letter-spacing: 0.03em;
+}
+.h1-sub {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #8C2D19;
+  border-bottom: 1pt solid #221D18;
+  padding-bottom: 1.1mm;
+  margin: 0 0 1.8mm;
+}
+.h2-sec {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 9.7pt;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #221D18;
+  border-left: 3pt solid #8C2D19;
+  padding-left: 2mm;
+  margin: 0 0 1.1mm;
+}
+.byline {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.9pt;
+  color: #8C2D19;
+  margin: 0 0 1.1mm;
+}
+
+/* 右起竖排 6 栏报版矩阵 */
+.v6-band {
+  border: 1pt solid #221D18;
+  background: #F6F0E2;
+  padding: 1.8mm 2mm;
+  margin-bottom: 2mm;
+}
+.v6-band-head {
+  background: #221D18;
+  color: #F2EBDA;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-align: center;
+  padding: 0.9mm 2mm;
+  margin: -1.8mm -2mm 1.5mm;
+}
+.v6-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  direction: rtl;
+}
+.v6-tbl td {
+  width: 16.66%;
+  vertical-align: top;
+  border-left: 0.6pt dashed #8C2D19;
+  padding: 0 1.6mm;
+  direction: ltr;
+}
+.v6-tbl td:last-child { border-left: none; }
+.vcol-wrap {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  height: 100mm;
+  width: 100%;
+  font-size: 7.7pt;
+  line-height: 1.44;
+  text-align: justify;
+  color: #221D18;
+  overflow: hidden;
+}
+.vcol-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.9pt;
+  font-weight: 900;
+  color: #8C2D19;
+  border-left: 0.9pt solid #8C2D19;
+  padding-left: 1mm;
+  margin-left: 1mm;
+}
+.vcol-p { margin: 0 0 0 0.9mm; text-indent: 2em; }
+
+/* 横排分栏与数据表 */
+.cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cols-tbl > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.2mm;
+  border-right: 0.7pt solid #8C2D19;
+}
+.cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+p.body-p {
+  font-size: 8.1pt;
+  line-height: 1.48;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 1.25mm;
+  color: #221D18;
+}
+p.body-p.tight { font-size: 7.55pt; line-height: 1.4; margin-bottom: 1mm; }
+p.body-p:last-child { margin-bottom: 0; }
+.sep-ochre { border: 0; border-top: 1.1pt double #8C2D19; margin: 1.8mm 0; }
+
+.data-box {
+  border: 1.4pt solid #221D18;
+  background: #F6F0E2;
+  padding: 1.4mm 1.6mm;
+  margin-top: 1.8mm;
+}
+.data-box.first { margin-top: 0; }
+.data-head {
+  background: #8C2D19;
+  color: #F2EBDA;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 1mm 1.8mm;
+  margin: -1.4mm -1.6mm 1.2mm;
+}
+.data-head.ink { background: #221D18; }
+.data-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.25pt;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.data-tbl th {
+  background: #221D18;
+  color: #F2EBDA;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-weight: 700;
+  padding: 1mm 1.3mm;
+  border: 0.6pt solid #221D18;
+  text-align: left;
+}
+.data-tbl.red-th th { background: #8C2D19; border-color: #6B2011; }
+.data-tbl td {
+  padding: 0.9mm 1.3mm;
+  border: 0.5pt solid #8C7A65;
+  vertical-align: top;
+  background: #F6F0E2;
+}
+.data-tbl tr:nth-child(even) td { background: #EAE1CB; }
+.val-hi {
+  color: #8C2D19;
+  font-weight: 700;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+}
+
+/* 广告卡片 */
+.ad-card {
+  border: 1.6pt solid #221D18;
+  padding: 1.4pt;
+  background: #F6F0E2;
+  margin-bottom: 2mm;
+}
+.ad-card.red-ad { border-color: #8C2D19; }
+.ad-in { border: 0.7pt dashed #8C2D19; padding: 1.8mm 2.2mm; }
+.ad-banner {
+  background: #8C2D19;
+  color: #F2EBDA;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.4pt;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-align: center;
+  padding: 1.3mm 1.8mm;
+  margin: -1.8mm -2.2mm 1.5mm;
+}
+.ad-card.ink-ad .ad-banner { background: #221D18; }
+.ad-sub {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  color: #8C2D19;
+  text-align: center;
+  border-bottom: 0.6pt solid #221D18;
+  padding-bottom: 0.8mm;
+  margin-bottom: 1.2mm;
+}
+.ad-price {
+  border-top: 0.8pt double #8C2D19;
+  margin-top: 1.3mm;
+  padding-top: 1mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.7pt;
+  font-weight: 700;
+  color: #8C2D19;
+  text-align: center;
+}
+.wire-box {
+  border: 0.9pt solid #221D18;
+  background: #EAE1CB;
+  padding: 1.4mm 1.6mm;
+  margin-bottom: 1.5mm;
+}
+.wire-tag {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  color: #8C2D19;
+  border-bottom: 0.5pt dashed #8C2D19;
+  padding-bottom: 0.5mm;
+  margin-bottom: 0.7mm;
+}
+.page-foot {
+  margin-top: 2mm;
+  border-top: 1.2pt double #221D18;
+  padding-top: 1mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.5pt;
+  color: #4D4238;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：主版 + 最右侧 34mm 川江水位标尺栏 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <table class="page-grid">
+        <tr>
+          <td class="main-pane">
+            <div class="mast-wrap">
+              <table class="mast-tbl">
+                <tr>
+                  <td class="ear-td">
+                    <div class="ear-box"><div class="ear-in">
+                      <div class="ear-h">荣州纯碱新塔投产</div>
+                      <div class="ear-b">富顺井氨碱法试车毕<br>日产工业纯碱十八吨<br>每吨官圆 92 圆 5 角</div>
+                    </div></div>
+                  </td>
+                  <td class="mast-mid">
+                    <div class="mast-kicker">川滇黔鄂盐政矿冶航运权威周刊</div>
+                    <div class="mast-title">长江上游盐冶周报</div>
+                    <div class="mast-en">UPPER YANGTZE SALT &amp; METALLURGY WEEKLY</div>
+                  </td>
+                  <td class="ear-td">
+                    <div class="ear-box"><div class="ear-in">
+                      <div class="ear-h">春水破十二尺四寸</div>
+                      <div class="ear-b">夷陵南津关畅行钢轮<br>蒙自精锡东川粗铜<br>改雇川轮抢运出峡</div>
+                    </div></div>
+                  </td>
+                </tr>
+              </table>
+              <table class="dateline-bar">
+                <tr>
+                  <td style="text-align:left;">承宪七年四月十八日 星期四（公元 1918 年 4 月 18 日 · 戊午年三月初八）</td>
+                  <td style="text-align:center;">第十六期（第一版）</td>
+                  <td style="text-align:right;">零售每份官圆三分 · 电报 3626</td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="kicker-tag">本报荣州十七日特电 · 井盐化工重大突破</div>
+            <h1 class="h1-main">荣州富顺井卤水氨碱法新塔试车毕 日产工业纯碱十八吨</h1>
+            <div class="h1-sub">黑卤天然气联产首克苦卤结垢难关 官定出厂价九十二圆五角令川楚玻璃造纸成本降三成</div>
+
+            <div class="v6-band">
+              <div class="v6-band-head">◆ 右起竖排六栏 · 井盐纯碱试车与春水出峡专讯 ◆</div>
+              <table class="v6-tbl">
+                <tr>
+                  <td>
+                    <div class="vcol-wrap">
+                      <div class="vcol-title">氨碱新塔试车</div>
+                      <p class="vcol-p">〔荣州十七日电〕欧战绵延四载，舶来工业纯碱断供飙涨，川楚两省玻璃、造纸与漂染各厂苦于无碱停锅者逾半。荣州富顺井永利制碱试办厂耗时二十一月建成之氨碱法碳化新塔，昨日午后在自流井大安寨正式完成连续七十二小时满载试车。</p>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="vcol-wrap">
+                      <p class="vcol-p">实测日产工业纯碱达十八点二吨，经化验室滴定测得碳酸钠纯度百分之九十八点六，悉合官标一等纯碱规程。厂方总工程师陈明，富顺井黑卤含盐度逾两成且井旁火井天然气丰沛，省却远途运煤烧窑之巨费。</p>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="vcol-wrap">
+                      <p class="vcol-p">过往试制每因卤水镁钙杂质过多，致碳化塔内壁半月即结厚垢停炉；此次新塔增设石灰乳与芒硝双段精制沉淀池，先除尽卤水钙镁离子，再导入氨气与石灰窑二氧化碳连续反应，彻底攻克结垢痼疾。</p>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="vcol-wrap">
+                      <div class="vcol-title">川楚成本降三成</div>
+                      <p class="vcol-p">厂方今晨公告，首批工业纯碱荣州出厂价定为每吨官圆九十二圆五角，较申江、夏口转运入川之洋碱（每吨逾一百四十官圆）低逾三成。渝州义兴玻璃厂及梁平造纸公会昨日已抵井签约定购二百四十吨。</p>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="vcol-wrap">
+                      <div class="vcol-title">南津关破十二尺</div>
+                      <p class="vcol-p">〔夷陵十七日电〕清明以来巴山春雨连绵，今日辰时夷陵南津关水尺飙升至十二尺四寸，三峡青滩、泄滩暗礁没入水面，正值浅水钢轮黄金航季。蜀亨号与川江利号昨日满载蒙自精锡六十五吨、东川粗铜九十二吨出峡。</p>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="vcol-wrap">
+                      <div class="vcol-title">机纱双层油布包</div>
+                      <p class="vcol-p">〔渝州十七日商讯〕为防峡谷春雾溅浪致棉纱回潮发霉，渝州纱布公会会同夏口各纱厂议定，自本月二十日起入川机制棉纱一律加套双层桐油防潮油布包，每包加收官圆二角二分，严守百分之八点五回潮统标。</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <div class="data-box">
+              <div class="data-head">承宪七年四月十八日荣州纯碱、蒙自精锡、东川粗铜暨花盐现货行情表（官圆 / 角 / 分）</div>
+              <table class="data-tbl red-th">
+                <thead>
+                  <tr>
+                    <th style="width:19%;">盐冶与矿产目</th>
+                    <th style="width:24%;">化验规格标准</th>
+                    <th style="width:11%;">单位</th>
+                    <th style="width:15%;">荣州 / 渝州价</th>
+                    <th style="width:15%;">夷陵 / 夏口价</th>
+                    <th style="width:16%;">行市简评</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>荣州工业纯碱</td><td>氨碱法一等，碳酸钠≥98.5%</td><td>每吨</td><td class="val-hi">92 官圆 5 角</td><td class="val-hi">104 官圆 0 角</td><td>新塔投产，低洋碱三成。</td></tr>
+                  <tr><td>蒙自头等精锡</td><td>含锡≥99.2%，铸锭带验戳</td><td>每吨</td><td class="val-hi">1,140 官圆</td><td class="val-hi">1,195 官圆</td><td>欧战急需，钢轮抢运出峡。</td></tr>
+                  <tr><td>东川粗铜（紫铜）</td><td>含铜≥96.5%，无硫渣</td><td>每吨</td><td class="val-hi">685 官圆</td><td class="val-hi">732 官圆</td><td>供夏口兵工与铜元局铸料。</td></tr>
+                  <tr><td>荣州济楚花盐</td><td>官标洁白粒盐，百斤装</td><td>每百斤</td><td class="val-hi">6 官圆 8 角 5 分</td><td class="val-hi">8 官圆 4 角 0 分</td><td>盐票贴水微升，现盐稳健。</td></tr>
+                  <tr><td>富顺井巴盐</td><td>块厚坚实，耐长途潮湿</td><td>每百斤</td><td class="val-hi">7 官圆 2 角 0 分</td><td class="val-hi">8 官圆 9 角 5 分</td><td>供川东鄂西山区马帮挑运。</td></tr>
+                  <tr><td>夏口二十支机纱</td><td>8.5%回潮统标，双层油布包</td><td>每件</td><td class="val-hi">196 官圆 5 角</td><td class="val-hi">184 官圆 0 角</td><td>防潮包装每包加收 2 角 2 分。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="page-foot">第一版 · 长江上游盐冶周报（第十六期 · 承宪七年四月十八日）· 渝州朝天门内陕西街四十二号印行</div>
+          </td>
+
+          <!-- 最右侧固定 34mm 竖向川江水位标尺栏 -->
+          <td class="gauge-rail">
+            <div class="gauge-head">川江春水水位标尺</div>
+            <div class="gauge-sub">承宪七年四月十八日辰时<br>渝州·万州·夷陵三关实测</div>
+
+            <div class="gauge-alert-card">
+              <div class="gauge-alert-lbl">夷陵南津关春航水尺</div>
+              <div class="gauge-alert-val">12.4 尺</div>
+              <div class="gauge-alert-note">较上旬净涨 3 尺 8 寸<br>浅水钢轮黄金航季开启</div>
+            </div>
+
+            <div class="ruler-box">
+              <table class="ruler-tbl">
+                <tr><td class="ruler-tick"><div class="tick-major"></div></td><td class="ruler-num">20.0 尺</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-minor"></div></td><td class="ruler-num">18.0 尺</td></tr>
+                <tr class="ruler-row-warn"><td class="ruler-tick"><div class="tick-alert"></div></td><td class="ruler-num">16.2 万州</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-minor"></div></td><td class="ruler-num">14.0 尺</td></tr>
+                <tr class="ruler-row-peak"><td class="ruler-tick"><div class="tick-alert"></div></td><td class="ruler-num">12.4 夷陵</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-minor"></div></td><td class="ruler-num">10.0 尺</td></tr>
+                <tr class="ruler-row-warn"><td class="ruler-tick"><div class="tick-alert"></div></td><td class="ruler-num">8.6 渝州</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-minor"></div></td><td class="ruler-num">6.0 尺</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-major"></div></td><td class="ruler-num">4.0 枯水</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-minor"></div></td><td class="ruler-num">2.0 尺</td></tr>
+                <tr><td class="ruler-tick"><div class="tick-major"></div></td><td class="ruler-num">0.0 零点</td></tr>
+              </table>
+            </div>
+
+            <div class="station-mini">
+              <div class="station-mini-title red">三关水文与通航速报</div>
+              <div class="station-row">渝州朝天门：<span class="station-val">8.6 尺</span><br>涨 2.4 尺，木盐船畅行</div>
+              <div class="station-row">万州南岸：<span class="station-val">16.2 尺</span><br>涨 3.1 尺，滩槽水深充裕</div>
+              <div class="station-row">夷陵南津关：<span class="station-val">12.4 尺</span><br>破 12 尺春标，钢轮直下</div>
+            </div>
+
+            <div class="station-mini">
+              <div class="station-mini-title">三峡险滩绞滩状态</div>
+              <div class="station-row">青滩 / 泄滩：暗礁已没，钢轮免绞</div>
+              <div class="station-row">崆岭峡：顺流畅行，上水木船需纤</div>
+            </div>
+
+            <div class="gauge-foot">注：本标尺每日辰时据川江航政局电报校刻，赭红实线示当日三关实测水尺。</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：川江盐票风潮预警与西南锡铜外运 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <table class="page-grid">
+        <tr>
+          <td class="main-pane">
+            <table class="folio-bar">
+              <tr>
+                <td style="text-align:left;">第二版 · 川江盐票风潮预警与西南五金转运专论</td>
+                <td style="text-align:center;">长江上游盐冶周报 · 第十六期</td>
+                <td style="text-align:right;">承宪七年四月十八日（戊午三月初八）</td>
+              </tr>
+            </table>
+
+            <table class="cols-tbl">
+              <tr>
+                <td style="width:52%;">
+                  <div class="kicker-tag">盐政金融预警 · 济楚引岸实况</div>
+                  <h2 class="h2-sec">荣州期引暗抛致贴水翻倍 渝州盐商急呈整饬空票以防风潮</h2>
+                  <div class="byline">本报驻荣州访员 陆秉文 十六日发</div>
+                  <p class="body-p">川盐济楚历来为长江上游财政与大宗商运命脉。今春荣州富顺井火井扩产，花盐与巴盐日产量较去冬递增一成二，井口存盐充沛。然近月川东、鄂西沿江税卡林立，部分引岸大盐号因税款与船脚周转紧绌，私下折价抛售远期盐票（行内称期引），引发渝州钱庄警觉。</p>
+                  <p class="body-p">据渝州钱业公所昨日挂牌，荣州远期盐票贴水已由上月每百官圆贴水一圆五角骤升至三圆二角，个别小号期引甚至无人敢收。渝州盐商总会昨日召开紧急议事，联名电呈川江盐运使署：恳请严查无盐空票，明令一切盐票须与井口实盐栈单逐号核对并加盖官署骑缝验印，严禁一盐多押。</p>
+                  <p class="body-p">本报评论认为，今春盐票贴水暗涌实乃远患之先声。目下春水畅行尚可凭现盐交割维系信用，一旦入夏盛汛封航、木盐船全线扎水，若空票积弊未清，势必在川江上下游引爆盐票挤兑风潮，波及渝州、万州与夷陵三埠银根，当局不可不防微杜渐。</p>
+                </td>
+                <td style="width:48%;">
+                  <div class="kicker-tag ink">滇川北路矿运核算</div>
+                  <h2 class="h2-sec">滇越铁道车皮掣肘 蒙自精锡东川粗铜改辟叙州渝州北路出峡</h2>
+                  <div class="byline">本报滇池拓东十五日专讯</div>
+                  <p class="body-p">欧战方酣，国际精锡与紫铜需求炽盛。滇南蒙自个旧锡场今年首季精锡出产量达一千八百吨，东川铜矿粗铜亦增至九百余吨。惟滇越铁道运价屡涨且受外商车皮配额掣肘，滇商积货待运苦不堪言。</p>
+                  <p class="body-p">自承宪七年二月起，滇帮矿商纷纷改辟北路：由骡马大帮经昭通翻山抵叙州装木驳下川江至渝州，再交浅水钢轮出峡直赴夏口、申江。据渝州矿产公估行详核，蒙自精锡走北路水陆联运至夏口，每吨综合驮脚、川轮运脚与水渍险合计官圆七十八圆四角，虽耗时较南路多九日，然全程悉以官圆结算、免受外币汇兑损折，每吨净利反可多得二十四官圆以上。</p>
+                  <div class="wire-box" style="margin-top:1.4mm; margin-bottom:0;">
+                    <div class="wire-tag">〔夏口十六日商电〕兵工与铜元局加购东川粗铜</div>
+                    <p class="body-p tight">夏口重工各厂与铜元局昨日致电渝州矿产公估行，拟于五月前续购东川九十六度半以上粗铜三百吨，到岸核价官圆七百三十二圆，优先配拨川江利号钢轮东下。</p>
+                  </div>
+                </td>
+              </tr>
+            </table>
+
+            <hr class="sep-ochre">
+
+            <div class="data-box first">
+              <div class="data-head ink">承宪七年春川江浅水钢轮与木盐船出峡运脚对照表（渝州 → 夷陵 → 夏口）</div>
+              <table class="data-tbl">
+                <thead>
+                  <tr>
+                    <th style="width:20%;">承运船型与船名</th>
+                    <th style="width:16%;">载重与吃水</th>
+                    <th style="width:20%;">主运货类</th>
+                    <th style="width:15%;">渝至夷陵每吨运脚</th>
+                    <th style="width:15%;">渝至夏口每吨联运</th>
+                    <th style="width:14%;">平均航时</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>浅水钢轮（蜀通号）</td><td>320 吨 / 5.2 尺</td><td>蒙自精锡、川北生丝</td><td class="val-hi">22 官圆 0 角</td><td class="val-hi">34 官圆 5 角</td><td>下水 3 日半</td></tr>
+                  <tr><td>浅水钢轮（蜀亨号）</td><td>480 吨 / 5.8 尺</td><td>东川粗铜、工业纯碱</td><td class="val-hi">20 官圆 5 角</td><td class="val-hi">32 官圆 0 角</td><td>下水 3 日半</td></tr>
+                  <tr><td>浅水钢轮（川江利号）</td><td>410 吨 / 5.5 尺</td><td>精锡、粗铜、桐油</td><td class="val-hi">21 官圆 0 角</td><td class="val-hi">33 官圆 0 角</td><td>下水 4 日</td></tr>
+                  <tr><td>大型木盐船（歪屁股船）</td><td>85 吨 / 4.0 尺</td><td>荣州济楚花盐、巴盐</td><td class="val-hi">11 官圆 2 角</td><td class="val-hi">18 官圆 6 角</td><td>下水 9–11 日</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="page-foot">第二版 · 长江上游盐冶周报（第十六期 · 承宪七年四月十八日）· 盐票风潮与西南矿运专页</div>
+          </td>
+
+          <td class="gauge-rail">
+            <div class="gauge-head">盐票与五金快报</div>
+            <div class="gauge-sub">戊午三月初八日午盘</div>
+            <div class="station-mini">
+              <div class="station-mini-title red">荣州盐票贴水警报</div>
+              <div class="station-row">上月贴水：<span class="station-val">1 圆 5 角</span>/百圆</div>
+              <div class="station-row">今日贴水：<span class="station-val">3 圆 2 角</span>/百圆</div>
+              <div class="station-row">盐商总会呈请骑缝验印杜绝空票</div>
+            </div>
+            <div class="station-mini">
+              <div class="station-mini-title">纯碱成本对比（每吨）</div>
+              <div class="station-row">舶来洋碱抵渝：<span class="station-val">142 官圆</span></div>
+              <div class="station-row">荣州新塔纯碱：<span class="station-val">92 圆 5 角</span></div>
+              <div class="station-row">川楚各厂降本：<span class="station-val">逾三成</span></div>
+            </div>
+            <div class="station-mini">
+              <div class="station-mini-title">夏口机纱回潮统标</div>
+              <div class="station-row">官定回潮上限：<span class="station-val">8.5%</span></div>
+              <div class="station-row">双层桐油布包：<span class="station-val">2 角 2 分</span>/包</div>
+            </div>
+            <div class="gauge-foot">本栏所列盐票贴水与五金纯碱行情，均据渝州盐商总会与矿产公估行当日签报。</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：富顺井氨碱法工艺纪实与川江棉纱防潮新章 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <table class="page-grid">
+        <tr>
+          <td class="main-pane">
+            <table class="folio-bar">
+              <tr>
+                <td style="text-align:left;">第三版 · 富顺井氨碱法工艺实录与川江机纱防潮专页</td>
+                <td style="text-align:center;">长江上游盐冶周报 · 第十六期</td>
+                <td style="text-align:right;">承宪七年四月十八日（戊午三月初八）</td>
+              </tr>
+            </table>
+
+            <div class="kicker-tag">实业技术特写 · 井盐化工革命</div>
+            <h2 class="h2-sec">富顺井深井黑卤联产纯碱全工序考：双段除垢与火井省煤账本</h2>
+            <div class="byline">本报特约化工工程师 冯敬修 撰稿</div>
+
+            <table class="cols-tbl">
+              <tr>
+                <td style="width:50%;">
+                  <p class="body-p">氨碱法（索尔维法）制取纯碱，历来以海盐晒场或岩盐矿为原料，需耗巨量煤炭煅烧石灰石与蒸发母液。荣州富顺井独具天时地利：深逾三百丈之盐井汲出之天然黑卤，氯化钠浓度高达每升二百四十克，免去固体原盐溶解之费；更兼大安寨一带地下火井天然瓦斯丰沛，引竹管接至煅烧窑与蒸汽锅炉，热值匀稳且无烟尘污染。</p>
+                  <p class="body-p">然黑卤中混杂氯化镁、硫酸钙及少量钡盐，前次试车仅十二日，碳化塔冷却蛇管即结满半寸厚硬垢，迫使停炉凿垢。本次新塔技师群策群力，于精制工段增设两座容积五十立方米之双段沉淀池：先投石灰乳沉降镁盐，再以井区副产芒硝（硫酸钠）置换除尽钙钡离子，经压滤机滤清后卤水清澈如镜，连运七十二小时零结垢。</p>
+                </td>
+                <td style="width:50%;">
+                  <p class="body-p">据厂方公开之每吨工业纯碱直接工料账本：天然黑卤折价官圆八圆四角，火井天然气租赁与管输费官圆九圆六角，本地石灰石与焦炭官圆十一圆二角，氨气损耗补给官圆十八圆五角，人工折旧与麻袋包装官圆十六圆八角，合计出厂直接成本仅官圆六十四圆五角。</p>
+                  <p class="body-p">纵计入设备摊销与沱江驳运至渝州之运费，荣州纯碱售官圆九十二圆五角仍可获稳健盈余，而渝州玻璃厂与梁平土纸厂每吨纯碱立省五十官圆，诚为欧战时期西南实业自强之典范。</p>
+                  <div class="wire-box" style="margin-top:1.2mm; margin-bottom:0;">
+                    <div class="wire-tag">渝州纱布公会 · 入川二十支机纱防潮包装新规</div>
+                    <p class="body-p tight">自承宪七年四月二十日起，凡经夷陵溯江入川之夏口机制棉纱，内层须垫厚牛皮纸，外层包覆双层桐油防潮油布并加扎三道熟铁腰箍。抵渝公估行抽检回潮率逾百分之八点五者，悉由承运商行按磅扣赔官圆。</p>
+                  </div>
+                </td>
+              </tr>
+            </table>
+
+            <div class="data-box">
+              <div class="data-head">荣州富顺井氨碱法每吨工业纯碱直接工料核算表（承宪七年四月试车实测）</div>
+              <table class="data-tbl red-th">
+                <thead>
+                  <tr>
+                    <th style="width:24%;">成本核算项</th>
+                    <th style="width:32%;">耗料与工序说明</th>
+                    <th style="width:18%;">每吨折合官圆</th>
+                    <th style="width:26%;">较沿海海盐制碱优势</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>天然深井黑卤</td><td>浓卤直接泵入双段沉淀池精制</td><td class="val-hi">8 官圆 4 角 0 分</td><td>免晒盐、运盐与化盐三道工费。</td></tr>
+                  <tr><td>火井天然气燃料</td><td>大安寨天然瓦斯竹管直供窑炉</td><td class="val-hi">9 官圆 6 角 0 分</td><td>省去长途运煤脚力逾六成。</td></tr>
+                  <tr><td>石灰石与焦炭</td><td>荣州近郊自采高纯石灰石煅烧</td><td class="val-hi">11 官圆 2 角 0 分</td><td>就地取石，二氧化碳浓度稳定。</td></tr>
+                  <tr><td>氨气循环损耗补给</td><td>密闭塔体回收率达 98.4%</td><td class="val-hi">18 官圆 5 角 0 分</td><td>欧战期氨源偏贵，严控泄漏。</td></tr>
+                  <tr><td>人工、包装与检验</td><td>每吨装双重防潮麻袋二十袋</td><td class="val-hi">16 官圆 8 角 0 分</td><td>每袋附滴定纯度验讫纸签。</td></tr>
+                  <tr><td>直接工料合计</td><td>挂牌出厂价 92 官圆 5 角/吨</td><td class="val-hi">64 官圆 5 角 0 分</td><td>较舶来洋碱低逾三成。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="page-foot">第三版 · 长江上游盐冶周报（第十六期 · 承宪七年四月十八日）· 井盐化工与棉纱防潮专页</div>
+          </td>
+
+          <td class="gauge-rail">
+            <div class="gauge-head">富顺井盐灶工报</div>
+            <div class="gauge-sub">大安寨新塔七十二时实测</div>
+            <div class="station-mini">
+              <div class="station-mini-title red">试车关键指标</div>
+              <div class="station-row">日产纯碱：<span class="station-val">18.2 吨</span></div>
+              <div class="station-row">碳酸钠纯度：<span class="station-val">98.6%</span></div>
+              <div class="station-row">双段除垢：<span class="station-val">零结垢</span></div>
+              <div class="station-row">直接成本：<span class="station-val">64.5 官圆</span></div>
+            </div>
+            <div class="station-mini">
+              <div class="station-mini-title">首批签约买主</div>
+              <div class="station-row">渝州义兴玻璃厂：140 吨</div>
+              <div class="station-row">梁平造纸公会：100 吨</div>
+              <div class="station-row">五月初沱江驳运抵渝</div>
+            </div>
+            <div class="gauge-foot">荣州永利制碱试办厂现开放各省实业代表持函参观碳化塔精制工段。</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：工矿机械与川江绞滩时代告白专页 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <table class="page-grid">
+        <tr>
+          <td class="main-pane">
+            <table class="folio-bar">
+              <tr>
+                <td style="text-align:left;">第四版 · 提卤机械、绞滩费声明与化验所告白专页</td>
+                <td style="text-align:center;">长江上游盐冶周报 · 第十六期</td>
+                <td style="text-align:right;">承宪七年四月十八日（戊午三月初八）</td>
+              </tr>
+            </table>
+
+            <div class="ad-card red-ad">
+              <div class="ad-in">
+                <div class="ad-banner">蜀滇天府机器厂 · 富顺井蒸汽钢丝提卤绞车</div>
+                <div class="ad-sub">专应三百丈深井推卤 · 每昼夜提卤一百四十筒 · 效率胜水牛盘车六倍</div>
+                <p class="body-p">本厂专造深井提卤专用蒸汽钢丝绞车及卧式火井两用锅炉，专为荣州、富顺井二百至三百五十丈深井推卤研制。过往盐灶全赖水牛盘车竹篾推卤，每昼夜仅提卤二十余筒，且竹篾浸卤易断、饲牛草料浩繁；改用本厂铸钢滚筒蒸汽钢丝提卤绞车后，每昼夜可稳提浓卤一百四十筒，效率增逾六倍，三季即收回机价。随车附赠高强镀锌钢丝绳四百丈并派技师驻井安装试车。厂址：渝州江北嘴机器厂街十二号，荣州自流井设驻井修理分厂。</p>
+                <div class="ad-price">全套含锅炉及四百丈钢丝绳井口交货价：官圆 1,680 圆整</div>
+              </div>
+            </div>
+
+            <div class="ad-card ink-ad">
+              <div class="ad-in">
+                <div class="ad-banner">川江浅水轮船公会 · 三峡沿滩绞滩费统一声明</div>
+                <div class="ad-sub">会同渝州航政局、夷陵水警署公议明码 · 一律掣给三联印收 · 严禁私索</div>
+                <p class="body-p">照得春水渐涨，然川江青滩、泄滩、新滩及崆岭峡水势湍急，凡千吨以下浅水钢轮及重载木盐船上水过滩，偶须借岸上绞滩木桩及拉纤脚夫协力牵引。为杜绝沿滩恶霸私索陋规，本公会会同渝州航政局、夷陵水警署公议明码绞滩费率，自承宪七年四月二十日起一体遵行：三百吨以下浅水钢轮每次官圆十二圆，三百至六百吨钢轮每次官圆十八圆，重载木盐船每次官圆四圆五角，一律掣给公会三联印收。倘有私加分文或故意阻滩者，径报航政局严惩不贷。</p>
+                <div class="ad-price">钢轮绞滩 12–18 官圆 · 木盐船 4 官圆 5 角（凭三联印收核销）</div>
+              </div>
+            </div>
+
+            <div class="ad-card red-ad" style="margin-bottom:0;">
+              <div class="ad-in">
+                <div class="ad-banner">渝州矿产公估化验所 · 锡铜纯碱卤水代检启事</div>
+                <div class="ad-sub">中英双语公估化验单 · 渝州夏口各商号洋行一体凭单结汇</div>
+                <p class="body-p">本所聘有西洋冶金化学专员，备齐精确分析天平、玻璃滴定管与高温马弗炉，专承蒙自精锡、东川粗铜、荣州工业纯碱、川北生丝回潮及各井卤水成分化验。出具加盖公估钢印之中英双语化验单，两日出单，绝无偏倚。所址：渝州朝天门陕西街六十八号。</p>
+                <div class="ad-price">每样化验公费：官圆 1 圆 5 角（急件二十四小时出单加收五角）</div>
+              </div>
+            </div>
+
+            <div class="page-foot">第四版 · 长江上游盐冶周报（第十六期）· 渝州朝天门内陕西街四十二号印行 · 承宪七年四月十八日</div>
+          </td>
+
+          <td class="gauge-rail">
+            <div class="gauge-head">绞滩与订阅简章</div>
+            <div class="gauge-sub">渝州总馆核定刊例</div>
+            <div class="station-mini">
+              <div class="station-mini-title red">本报零售与订阅</div>
+              <div class="station-row">本埠零购：<span class="station-val">官圆 3 分</span>/份</div>
+              <div class="station-row">全年五十二期：<span class="station-val">1 圆 4 角</span></div>
+              <div class="station-row">外埠挂号加邮：<span class="station-val">3 角</span>/年</div>
+            </div>
+            <div class="station-mini">
+              <div class="station-mini-title">外埠分销专柜</div>
+              <div class="station-row">荣州富顺井：大安寨盐业公所</div>
+              <div class="station-row">万州：南岸码头航运栈</div>
+              <div class="station-row">夷陵：南津关水文站旁</div>
+              <div class="station-row">滇池拓东：护国路矿业行</div>
+            </div>
+            <div class="gauge-foot">本报逢周四清晨在渝州付印，同日交浅水快轮东下万州、夷陵并交邮驿西发荣州、滇池。</div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>帝国工部建筑杂志（第11卷第5期 · 江淮灾后防洪闸蓝图专号）— 承宪十二年五月二十日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 297mm; margin: 0; }
+@page blueprint { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #d5cfc3;
+  color: #231F1D;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 30px; }
+  .sheet, .sheet-blueprint {
+    margin: 0 auto 22px;
+    border: 1px solid #8d887d;
+  }
+}
+
+/* Standard A4 Portrait Engineering Page */
+.sheet {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto;
+  padding: 11mm 11mm 11mm 11mm;
+  background: #F2ECE1;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Landscape Prussian Blue Blueprint Foldout Page */
+.sheet-blueprint {
+  page: blueprint;
+  width: 297mm;
+  height: 210mm;
+  margin: 0 auto;
+  padding: 8mm 9mm;
+  background: #1B4965;
+  color: #F2ECE1;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+
+/* ==================== PAGE 1: COVER ==================== */
+.cover-frame-outer {
+  width: 100%;
+  height: 275mm;
+  border: 2.2pt solid #1B4965;
+  padding: 2.2pt;
+  background: #F2ECE1;
+}
+.cover-frame-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.8pt solid #231F1D;
+  padding: 6.5mm 7.5mm 5.5mm;
+  display: flex;
+  flex-direction: column;
+}
+.cover-top-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.4pt solid #1B4965;
+  padding-bottom: 2mm;
+  margin-bottom: 3.5mm;
+  font-family: "Local-OldStandard", "Cinzel", serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.14em;
+  color: #1B4965;
+}
+.cover-masthead {
+  text-align: center;
+  padding: 2mm 0 3mm;
+  border-bottom: 2pt double #231F1D;
+  margin-bottom: 3.5mm;
+}
+.cover-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.34em;
+  color: #1B4965;
+  margin-bottom: 1.8mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 32pt;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+  padding-left: 0.24em;
+  color: #231F1D;
+  line-height: 1.15;
+}
+.cover-en-sub {
+  margin-top: 1.8mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 9pt;
+  letter-spacing: 0.12em;
+  color: #1B4965;
+}
+.cover-special-bar {
+  margin: 3.4mm auto 0;
+  display: inline-block;
+  background: #1B4965;
+  color: #F2ECE1;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.8pt;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  padding: 1.8mm 7mm;
+}
+.cover-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.8pt solid #231F1D;
+  padding: 0 0 2.4mm;
+  margin-bottom: 4.5mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.06em;
+  color: #231F1D;
+}
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1fr 44mm;
+  gap: 5.5mm;
+  flex: 1;
+}
+.toc-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.4pt solid #1B4965;
+  padding-bottom: 1.4mm;
+  margin-bottom: 2.8mm;
+}
+.toc-zh-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.6pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #1B4965;
+}
+.toc-en-title {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.8pt;
+  font-style: italic;
+  color: #1B4965;
+}
+.toc-list {
+  width: 100%;
+  border-collapse: collapse;
+}
+.toc-list td {
+  padding: 2.6mm 0;
+  border-bottom: 0.5pt dotted #8b8579;
+  vertical-align: top;
+}
+.toc-list tr:last-child td { border-bottom: none; }
+.toc-idx {
+  width: 8mm;
+  font-family: "Local-OldStandard", serif;
+  font-size: 9pt;
+  color: #1B4965;
+  font-variant-numeric: tabular-nums;
+}
+.toc-item-zh {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #231F1D;
+  line-height: 1.38;
+}
+.toc-item-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.4pt;
+  font-style: italic;
+  color: #3d4f5c;
+  margin-top: 0.7mm;
+  line-height: 1.32;
+}
+.toc-item-meta {
+  font-family: "Local-ZhuqueFangsong", serif;
+  font-size: 8pt;
+  color: #1B4965;
+  margin-top: 0.8mm;
+}
+.toc-page-col {
+  width: 18mm;
+  text-align: right;
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.2pt;
+  color: #231F1D;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Cover Right Engineering Margin Column */
+.cover-side-col {
+  border-left: 1pt solid #1B4965;
+  padding-left: 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5mm;
+}
+.side-plate-box {
+  border: 1pt solid #1B4965;
+  background: #1B4965;
+  color: #F2ECE1;
+  padding: 3mm 2.8mm;
+}
+.side-plate-hd {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.16em;
+  border-bottom: 0.6pt solid #F2ECE1;
+  padding-bottom: 1.2mm;
+  margin-bottom: 2mm;
+}
+.side-plate-item {
+  font-size: 7.2pt;
+  line-height: 1.5;
+  margin: 0 0 1.6mm;
+}
+.side-plate-item:last-child { margin-bottom: 0; }
+.side-spec-box {
+  border: 0.8pt solid #231F1D;
+  padding: 2.8mm;
+  background: #EAE2D3;
+}
+.side-spec-hd {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.14em;
+  color: #1B4965;
+  border-bottom: 0.6pt solid #1B4965;
+  padding-bottom: 1mm;
+  margin-bottom: 1.8mm;
+}
+.side-spec-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 7.2pt;
+  line-height: 1.55;
+  border-bottom: 0.4pt dotted #9a9284;
+  padding: 0.5mm 0;
+  font-variant-numeric: tabular-nums;
+}
+.side-spec-row:last-child { border-bottom: none; }
+
+.cover-editorial {
+  border-top: 1pt solid #1B4965;
+  border-bottom: 1pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 3.2mm 4mm;
+  margin: 4mm 0 3.5mm;
+}
+.ed-label {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.2em;
+  color: #1B4965;
+  margin-bottom: 1.2mm;
+}
+.ed-p {
+  margin: 0;
+  font-size: 8.2pt;
+  line-height: 1.6;
+  text-indent: 2em;
+  text-align: justify;
+  color: #231F1D;
+}
+.cover-foot {
+  border-top: 1.5pt double #231F1D;
+  padding-top: 2.2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  letter-spacing: 0.08em;
+  color: #1B4965;
+}
+
+/* ==================== INTERIOR 3-COL + 36mm MARGIN NOTES ==================== */
+.page-inner {
+  width: 100%;
+  height: 275mm;
+  display: flex;
+  flex-direction: column;
+}
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.3pt solid #1B4965;
+  padding-bottom: 1.6mm;
+  margin-bottom: 3.5mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.1em;
+  color: #1B4965;
+}
+.folio-num {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.8pt;
+  font-weight: 700;
+  color: #231F1D;
+}
+.page-footer {
+  margin-top: auto;
+  border-top: 0.8pt solid #1B4965;
+  padding-top: 1.5mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.08em;
+  color: #46423d;
+}
+
+.article-banner {
+  border-left: 3pt solid #1B4965;
+  border-bottom: 0.9pt solid #231F1D;
+  padding: 0.8mm 0 2mm 3.5mm;
+  margin-bottom: 3.5mm;
+}
+.art-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.18em;
+  color: #1B4965;
+  margin-bottom: 0.8mm;
+}
+.art-h2 {
+  margin: 0 0 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.6pt;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #231F1D;
+  line-height: 1.24;
+}
+.art-sub {
+  font-size: 7.8pt;
+  color: #3f4b56;
+  font-family: "Local-ZhuqueFangsong", serif;
+}
+
+/* Signature Layout: 3-Column Dense Engineering Copy + 36mm Outer Margin Note Column */
+.eng-layout {
+  display: grid;
+  grid-template-columns: 1fr 36mm;
+  gap: 4.5mm;
+  flex: 1;
+}
+.eng-main-col {
+  display: flex;
+  flex-direction: column;
+}
+.three-col-copy {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.4mm;
+  margin-bottom: 3.5mm;
+}
+.col-h3 {
+  margin: 0 0 1.4mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: #1B4965;
+  border-bottom: 0.6pt solid #1B4965;
+  padding-bottom: 0.6mm;
+}
+.eng-p {
+  margin: 0 0 2mm;
+  font-size: 7.7pt;
+  line-height: 1.56;
+  text-indent: 2em;
+  text-align: justify;
+  color: #231F1D;
+}
+.eng-p:last-child { margin-bottom: 0; }
+
+/* 36mm Outer Engineering Margin Column */
+.margin-notes {
+  border-left: 0.9pt solid #1B4965;
+  padding-left: 3.2mm;
+  display: flex;
+  flex-direction: column;
+  gap: 3mm;
+}
+.mn-card {
+  border: 0.7pt solid #1B4965;
+  background: #EAE2D3;
+  padding: 2mm 2.2mm;
+}
+.mn-hd {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  letter-spacing: 0.12em;
+  color: #1B4965;
+  border-bottom: 0.5pt solid #1B4965;
+  padding-bottom: 0.8mm;
+  margin-bottom: 1.2mm;
+}
+.mn-p {
+  margin: 0;
+  font-size: 6.9pt;
+  line-height: 1.48;
+  color: #231F1D;
+  text-align: justify;
+}
+
+/* Engineering Data Tables */
+.eng-tbl-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1pt solid #1B4965;
+  padding-bottom: 0.8mm;
+  margin: 2mm 0 1.6mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  color: #1B4965;
+  letter-spacing: 0.08em;
+}
+.eng-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 2.5mm;
+  font-size: 7pt;
+  font-variant-numeric: tabular-nums;
+}
+.eng-table th {
+  background: #1B4965;
+  color: #F2ECE1;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 500;
+  padding: 1.5mm 1.6mm;
+  text-align: left;
+  border: 0.5pt solid #1B4965;
+}
+.eng-table td {
+  padding: 1.45mm 1.6mm;
+  border: 0.5pt solid #7d776b;
+  background: #F2ECE1;
+  vertical-align: top;
+  line-height: 1.4;
+}
+.eng-table tr:nth-child(even) td {
+  background: #EAE2D3;
+}
+
+/* ==================== PAGE 4: PRUSSIAN BLUE LANDSCAPE BLUEPRINT (297x210mm) ==================== */
+.bp-outer {
+  width: 100%;
+  height: 194mm;
+  border: 2pt solid #F2ECE1;
+  padding: 1.8mm;
+  display: flex;
+  flex-direction: column;
+}
+.bp-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.8pt solid #F2ECE1;
+  padding: 3.5mm 4.5mm;
+  display: flex;
+  flex-direction: column;
+}
+.bp-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1pt solid #F2ECE1;
+  padding-bottom: 1.5mm;
+  margin-bottom: 3mm;
+  font-family: "Local-NotoSansSC", "Local-OldStandard", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.14em;
+}
+.bp-canvas-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 4mm;
+  flex: 1;
+}
+.bp-panel {
+  border: 0.9pt solid #F2ECE1;
+  padding: 3mm 3.5mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #173E56;
+}
+.bp-panel-hd {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 0.6pt dashed #B8D4E6;
+  padding-bottom: 1.2mm;
+  margin-bottom: 2mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.12em;
+  color: #E3F0F8;
+}
+/* Pure CSS Blueprint Structural Diagram (Twin-Bay Sluice Gate & Floodwall) */
+.bp-diagram-box {
+  border: 0.75pt dotted #B8D4E6;
+  padding: 3mm;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 2mm;
+}
+.bp-hoist-bridge {
+  border: 1.2pt solid #F2ECE1;
+  padding: 1.8mm 3mm;
+  display: flex;
+  justify-content: space-around;
+  font-size: 7pt;
+  letter-spacing: 0.1em;
+  background: #1B4965;
+}
+.bp-sluice-bays {
+  display: grid;
+  grid-template-columns: 12mm 1fr 12mm 1fr 12mm;
+  gap: 0;
+  height: 46mm;
+  margin: 2mm 0;
+}
+.bp-pier {
+  border: 1.2pt solid #F2ECE1;
+  background: #23587A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  font-size: 6.8pt;
+  letter-spacing: 0.14em;
+}
+.bp-gate-bay {
+  border-top: 1.2pt solid #F2ECE1;
+  border-bottom: 1.2pt solid #F2ECE1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2mm;
+  text-align: center;
+  font-size: 7.2pt;
+}
+.bp-gate-rib {
+  border-top: 0.7pt dashed #F2ECE1;
+  padding-top: 1mm;
+  font-size: 6.5pt;
+  color: #D5E8F5;
+}
+.bp-apron-bar {
+  border: 1.2pt solid #F2ECE1;
+  padding: 1.8mm 2.5mm;
+  text-align: center;
+  font-size: 7pt;
+  letter-spacing: 0.08em;
+  background: #123347;
+}
+.bp-spec-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 6.8pt;
+  font-variant-numeric: tabular-nums;
+}
+.bp-spec-table td {
+  border: 0.6pt solid #B8D4E6;
+  padding: 1.2mm 1.6mm;
+}
+.bp-spec-table .b-lbl {
+  background: #123347;
+  color: #D5E8F5;
+  width: 34%;
+}
+
+/* Blueprint Title Block (Bottom Right Stamp) */
+.bp-title-block {
+  margin-top: 3mm;
+  border: 1.2pt solid #F2ECE1;
+  display: grid;
+  grid-template-columns: 2.2fr 1.2fr 1.2fr 1fr;
+  font-size: 6.9pt;
+  background: #123347;
+}
+.bp-tb-cell {
+  border-right: 0.7pt solid #F2ECE1;
+  padding: 1.6mm 2.4mm;
+  line-height: 1.45;
+}
+.bp-tb-cell:last-child { border-right: none; }
+
+/* Page 6 Ads & Colophon */
+.ad-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4mm;
+  margin-bottom: 4mm;
+}
+.ad-card {
+  border: 1.3pt solid #231F1D;
+  padding: 1.4mm;
+  background: #EAE2D3;
+}
+.ad-card-in {
+  border: 0.7pt solid #1B4965;
+  background: #F2ECE1;
+  padding: 3.2mm 3.6mm;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ad-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  letter-spacing: 0.14em;
+  color: #1B4965;
+  margin-bottom: 1mm;
+}
+.ad-head {
+  margin: 0 0 1.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.4pt;
+  font-weight: 700;
+  color: #231F1D;
+  border-bottom: 0.8pt solid #1B4965;
+  padding-bottom: 1.2mm;
+}
+.ad-p {
+  margin: 0 0 2mm;
+  font-size: 7.7pt;
+  line-height: 1.56;
+  text-align: justify;
+  color: #231F1D;
+}
+.ad-price-bar {
+  border-top: 0.6pt dashed #1B4965;
+  padding-top: 1.2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  color: #1B4965;
+}
+.colophon-band {
+  margin-top: auto;
+  border-top: 1.6pt double #1B4965;
+  padding-top: 2.6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-text {
+  font-size: 7.2pt;
+  line-height: 1.6;
+  color: #3d3934;
+}
+.colophon-text p { margin: 0; }
+.eng-seal {
+  width: 17mm;
+  height: 17mm;
+  border: 1.4pt solid #1B4965;
+  padding: 1.2pt;
+  flex-shrink: 0;
+}
+.eng-seal-in {
+  width: 100%;
+  height: 100%;
+  border: 0.6pt solid #1B4965;
+  background: #1B4965;
+  color: #F2ECE1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.4pt;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER (A4 210x297mm) ==================== -->
+<section class="sheet" id="page-1">
+  <div class="cover-frame-outer">
+    <div class="cover-frame-inner">
+      <div class="cover-top-strip">
+        <span>VOL. XI, NO. 5 &middot; SERIAL NO. 125</span>
+        <span>IMPERIAL JOURNAL OF ARCHITECTURE AND CIVIL ENGINEERING</span>
+        <span>MAY 20, 1923</span>
+      </div>
+
+      <div class="cover-masthead">
+        <div class="cover-kicker">申江工部建筑学会编译 &middot; 申江夏口直沽盛京四埠总发行</div>
+        <h1 class="cover-title">帝国工部建筑杂志</h1>
+        <div class="cover-en-sub">IMPERIAL JOURNAL OF ARCHITECTURE AND CIVIL ENGINEERING</div>
+        <div class="cover-special-bar">江淮灾后防洪闸蓝图专号</div>
+      </div>
+
+      <div class="cover-meta-row">
+        <span>第十一卷 第五期（总第一百二十五号）</span>
+        <span>承宪十二年 &middot; 癸亥年四月初五日（公元1923年5月20日 &middot; 星期日）</span>
+        <span>附蓝晒折页三张 &middot; 官圆四角五分</span>
+      </div>
+
+      <div class="cover-grid">
+        <div>
+          <div class="toc-section-head">
+            <span class="toc-zh-title">本期专论与图说要目</span>
+            <span class="toc-en-title">PRINCIPAL CONTENTS</span>
+          </div>
+          <table class="toc-list">
+            <tr>
+              <td class="toc-idx">01</td>
+              <td>
+                <div class="toc-item-zh">壬戌大汛后江淮干堤钢筋混凝土截渗防浪墙与双孔平板防洪闸施工蓝图</div>
+                <div class="toc-item-en">Reinforced Concrete Cut-Off Floodwall and Twin-Bay Flat Sluice Gate Blueprints for Jiang-Huai Main Levees</div>
+                <div class="toc-item-meta">徐景明（江淮水利工程总局设计股）&middot; 附 1:20 配筋详图与抗滑稳定核算表</div>
+              </td>
+              <td class="toc-page-col">P. 1–24</td>
+            </tr>
+            <tr>
+              <td class="toc-idx">02</td>
+              <td>
+                <div class="toc-item-zh">庭州高昌线预制水泥拱片加固坎儿井暗渠施工图说与防渗效率报告</div>
+                <div class="toc-item-en">Precast Cement Arch Lining for Karez Underground Channels along the Tingzhou–Gaochang Corridor</div>
+                <div class="toc-item-meta">马致远（西域农田水利勘测队）&middot; 附传统土渠与拱片造价对照表</div>
+              </td>
+              <td class="toc-page-col">P. 25–38</td>
+            </tr>
+            <tr>
+              <td class="toc-idx">03</td>
+              <td>
+                <div class="toc-item-zh">巴蜀山城陡坡往复式索道钢丝绳安全系数设计</div>
+                <div class="toc-item-en">Safety Factor Design of Steel Wire Ropes for Steep-Slope Funicular Cableways in Mountain Cities of Ba-Shu</div>
+                <div class="toc-item-meta">罗仲衡（川江港埠机械工务处）&middot; 附渝州陡坡码头 28mm 钢缆检算</div>
+              </td>
+              <td class="toc-page-col">P. 39–50</td>
+            </tr>
+            <tr>
+              <td class="toc-idx">04</td>
+              <td>
+                <div class="toc-item-zh">癸亥夏季营造简讯、重工建材商广暨版权页</div>
+                <div class="toc-item-en">Engineering Notes, Structural Steel &amp; Alkali-Resistant Pipe Advertisements</div>
+                <div class="toc-item-meta">江夏钢铁厂 &middot; 直沽耐碱水泥管行 &middot; 申江工部建筑学会</div>
+              </td>
+              <td class="toc-page-col">P. 51–60</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="cover-side-col">
+          <div class="side-plate-box">
+            <div class="side-plate-hd">本期附普鲁士蓝晒折页（三张）</div>
+            <p class="side-plate-item">折页一：江淮干堤双孔平板防洪闸正立面及 1:20 截渗防浪墙配筋详图。</p>
+            <p class="side-plate-item">折页二：手电两用蜗轮启闭机箱纵剖面及止水青铜槽轨详尺。</p>
+            <p class="side-plate-item">折页三：庭州高昌坎儿井三片拼装水泥拱片断面图。</p>
+          </div>
+          <div class="side-spec-box">
+            <div class="side-spec-hd">核心工程参数速览</div>
+            <div class="side-spec-row"><span>闸孔净宽</span><span>3.20 m &times; 2</span></div>
+            <div class="side-spec-row"><span>截渗齿墙深</span><span>1.80 m</span></div>
+            <div class="side-spec-row"><span>抗滑安全系数</span><span>K = 1.58</span></div>
+            <div class="side-spec-row"><span>坎儿井防渗率</span><span>渗漏降至 4.8%</span></div>
+            <div class="side-spec-row"><span>渝州索道安全</span><span>K = 7.16</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-editorial">
+        <div class="ed-label">卷首编者按 &middot; EDITORIAL FOREWORD</div>
+        <p class="ed-p">因应承宪十一年壬戌大汛灾情，本刊直接承接地学与水文专刊实测洪峰数据，特辑江淮干堤钢筋混凝土截渗防浪墙与双孔钢制平板防洪闸施工详图，附手电两用启闭蜗轮箱构造、配筋表与抗滑稳定核算表，供扬州、淮阴各地工务今岁汛前施作。复录西域庭州高昌坎儿井水泥拱片加固及巴蜀渝州陡坡货运索道两篇，庶几贯通南北水利与山城营造之实学。</p>
+      </div>
+
+      <div class="cover-foot">
+        <span>申江工部建筑学会编译处</span>
+        <span>申江 &middot; 夏口 &middot; 直沽 &middot; 盛京四埠总发行</span>
+        <span>全期六十页 &middot; 每册官圆四角五分</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: PAPER I (3-COL + 36mm MARGIN NOTES) ==================== -->
+<section class="sheet" id="page-2">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>帝国工部建筑杂志 &middot; 第十一卷第五期（承宪十二年五月）</span>
+      <span>江淮干堤钢筋混凝土截渗防浪墙与双孔平板防洪闸施工蓝图</span>
+      <span class="folio-num">P. 2</span>
+    </div>
+
+    <div class="article-banner">
+      <div class="art-kicker">专论一 &middot; 承接承宪十一年壬戌大汛水文实测数据</div>
+      <h2 class="art-h2">壬戌大汛后江淮干堤钢筋混凝土截渗防浪墙及双孔平板防洪闸蓝图</h2>
+      <div class="art-sub">附比例一比二十配筋详图、启闭机蜗轮箱剖面及公英制材料核算表 &middot; 江淮水利工程总局设计股 徐景明</div>
+    </div>
+
+    <div class="eng-layout">
+      <div class="eng-main-col">
+        <div class="three-col-copy">
+          <div>
+            <h3 class="col-h3">一、壬戌大汛水文基准</h3>
+            <p class="eng-p">承宪十一年夏，长江与淮河同逢百年罕见盛汛。据地学与水文专刊通报，川江朝天门暴涨封航，洪峰东下夹击江汉与江淮，扬州、淮阴暨里下河沿线土堤多处管涌脱坡。汛后钻探证实，旧堤多为松散粉砂土夯筑，风浪淘刷极易溃决。</p>
+            <p class="eng-p">本次设计以壬戌实测最高洪水位加安全超高 1.20 米为墙顶高程，采用 L 形悬臂钢筋混凝土截渗防浪墙，全高 3.60 米，底板埋深 1.20 米，并下设 1.80 米深钢筋混凝土截渗齿墙直插不透水黏土层。</p>
+          </div>
+          <div>
+            <h3 class="col-h3">二、1:20 配筋与洋灰规程</h3>
+            <p class="eng-p">墙顶厚 0.30 米，墙根厚 0.55 米，底板宽 2.60 米。迎水面主受力竖筋采直径 16 毫米低碳光圆钢筋（中心距 150 毫米），背水面分布竖筋直径 12 毫米（间距 200 毫米），水平抗裂筋直径 10 毫米（间距 200 毫米），保护层不小于 40 毫米。</p>
+            <p class="eng-p">混凝土按 1 : 2 : 4 配合比拌制，一律采用跨省波特兰洋灰，二十八日龄期抗压强度须达每平方厘米 160 公斤以上。每隔 12 米设沉降伸缩缝一道，内嵌沥青麻丝与紫铜止水片。</p>
+          </div>
+          <div>
+            <h3 class="col-h3">三、双孔平板闸与蜗轮箱</h3>
+            <p class="eng-p">穿堤涵闸改建为双孔钢制平板防洪闸，单孔净宽 3.20 米、净高 4.00 米，中墩厚 0.90 米，上游铺盖长 8.50 米。闸门面板用 12 毫米厚江夏钢铁厂平炉钢板，背焊 20 号工字钢主横梁五道，止水用硬质橡皮压紧青铜槽轨。</p>
+            <p class="eng-p">机架桥置手电两用蜗轮启闭机两座，速比 1 : 48 具自锁功能。正常由 5 马力电机启闭；风暴断电时，四名闸工手摇二十分钟亦可将重 4.2 吨钢闸门提离洪峰。</p>
+          </div>
+        </div>
+
+        <div class="eng-tbl-title">
+          <span>表 1：江淮双孔平板防洪闸（单座）抗滑稳定与地基应力核算表</span>
+          <span>设计水位差 H = 4.60 m</span>
+        </div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">检算工况</th>
+              <th style="width: 12%;">水推力 P</th>
+              <th style="width: 12%;">垂直重 W</th>
+              <th style="width: 12%;">扬压力 U</th>
+              <th style="width: 10%;">摩擦 f</th>
+              <th style="width: 12%;">抗滑 K<sub>c</sub></th>
+              <th style="width: 18%;">规范评定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>工况一：常年蓄水正常工况</td>
+              <td>48.2 吨</td>
+              <td>386.5 吨</td>
+              <td>74.0 吨</td>
+              <td>0.42</td>
+              <td>2.72</td>
+              <td>大于 1.35（充裕）</td>
+            </tr>
+            <tr>
+              <td>工况二：壬戌级洪峰（无齿墙）</td>
+              <td>86.4 吨</td>
+              <td>398.0 吨</td>
+              <td>122.6 吨</td>
+              <td>0.40</td>
+              <td>1.28</td>
+              <td>偏低须设齿墙</td>
+            </tr>
+            <tr>
+              <td>工况三：增设 1.8m 截渗齿墙</td>
+              <td>86.4 吨</td>
+              <td>412.8 吨</td>
+              <td>88.5 吨</td>
+              <td>0.42</td>
+              <td>1.58</td>
+              <td>大于 1.35（达标）</td>
+            </tr>
+            <tr>
+              <td>工况四：急降水位叠加六级风浪</td>
+              <td>92.8 吨</td>
+              <td>410.2 吨</td>
+              <td>94.0 吨</td>
+              <td>0.42</td>
+              <td>1.43</td>
+              <td>大于 1.30（达标）</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="eng-tbl-title">
+          <span>附表：单座双孔闸公英制主要工料及造价核算</span>
+          <span>单位：帝国官圆</span>
+        </div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th>工料品目</th>
+              <th>公制用量</th>
+              <th>英制折合</th>
+              <th>参考单价</th>
+              <th>分项小计（官圆）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1:2:4 钢筋混凝土浇筑</td>
+              <td>148 立方米</td>
+              <td>5,226 立方英尺</td>
+              <td>38 圆 / 立方米</td>
+              <td>5,624 圆</td>
+            </tr>
+            <tr>
+              <td>圆钢配筋与 20 号工字钢</td>
+              <td>18.6 公吨</td>
+              <td>18.3 长吨</td>
+              <td>215 圆 / 公吨</td>
+              <td>3,999 圆</td>
+            </tr>
+            <tr>
+              <td>双扇平板钢闸门及蜗轮启闭机</td>
+              <td>2 整套</td>
+              <td>8.4 公吨钢构</td>
+              <td>1,650 圆 / 套</td>
+              <td>3,300 圆</td>
+            </tr>
+            <tr>
+              <td>基坑围堰抽水与青铜止水附件</td>
+              <td>1 项</td>
+              <td>—</td>
+              <td>核实包干</td>
+              <td>877 圆（总计 13,800 圆）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 36mm Outer Margin Engineering Notes -->
+      <aside class="margin-notes">
+        <div class="mn-card">
+          <div class="mn-hd">图注一 &middot; 齿墙防管涌</div>
+          <p class="mn-p">对比工况二与工况三：增设 1.8 米上游截渗齿墙后，基底扬压力 U 由 122.6 吨降至 88.5 吨，抗滑安全系数由 1.28 跃升至 1.58，彻底化解汛期闸底管涌隐患。</p>
+        </div>
+        <div class="mn-card">
+          <div class="mn-hd">图注二 &middot; 蜗轮自锁</div>
+          <p class="mn-p">启闭机蜗杆导程角小于当量摩擦角，断电或松手时闸门即刻自锁悬停，绝无坠门击损底板之虞。详图见第四页普鲁士蓝晒折页。</p>
+        </div>
+        <div class="mn-card">
+          <div class="mn-hd">图注三 &middot; 图源归档</div>
+          <p class="mn-p">Archive Ref: LoC / Wikimedia "sluice gate" concrete dam blueprint 1910..1925</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="page-footer">
+      <span>帝国工部建筑杂志 &middot; 江淮灾后防洪闸蓝图专号</span>
+      <span>（西域坎儿井水泥拱片加固与造价对照见第三页）</span>
+      <span>第二页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: PAPER II (KAREZ PRECAST ARCH LINING) ==================== -->
+<section class="sheet" id="page-3">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>帝国工部建筑杂志 &middot; 第十一卷第五期（承宪十二年五月）</span>
+      <span>庭州高昌线预制水泥拱片加固坎儿井暗渠施工图说</span>
+      <span class="folio-num">P. 3</span>
+    </div>
+
+    <div class="article-banner">
+      <div class="art-kicker">专论二 &middot; 西域干旱区农田水利营造报告</div>
+      <h2 class="art-h2">庭州高昌线预制水泥拱片加固坎儿井暗渠施工图说与防渗效率报告</h2>
+      <div class="art-sub">西域农田水利勘测队 技师 马致远 &middot; 附传统素土暗渠与水泥拱片造价（官圆/延米）对比表</div>
+    </div>
+
+    <div class="eng-layout">
+      <div class="eng-main-col">
+        <div class="three-col-copy">
+          <div>
+            <h3 class="col-h3">一、流沙塌方与渗漏积弊</h3>
+            <p class="eng-p">庭州至高昌盆地酷热少雨，年降水量不足四十毫米，棉田瓜果悉赖天山融雪经坎儿井暗渠自流灌溉。然传统素土暗渠穿越砾石流沙层时，春汛融水冲刷极易坍塌，每年岁修掏淤耗费巨万。</p>
+            <p class="eng-p">经勘测队沿高昌西郊七条干渠实测，未衬砌之素土暗渠百米沿程渗漏率高达百分之三十二至四十一，宝贵雪水尚未出渠即失其三成有余。</p>
+          </div>
+          <div>
+            <h3 class="col-h3">二、三片拼装水泥拱片工法</h3>
+            <p class="eng-p">为适应坎儿井竖井狭小、井下难以支模浇筑之特殊条件，本队研制地面预制、井下拼装之三片式水泥拱片。就地筛取河滩卵石粗砂，按 1 : 2.5 : 3.5 配制水泥砂浆，于木模内预制半圆顶拱片。</p>
+            <p class="eng-p">单节拱片长 0.60 米、净跨 0.85 米、壁厚 75 毫米，单重 42 公斤。养护十四日后经竖井辘轳吊入暗渠，两名井工即可徒手榫接拼装，接缝填抹 1 : 2 防水水泥砂浆，日进尺达 8 至 10 延米。</p>
+          </div>
+          <div>
+            <h3 class="col-h3">三、防渗效率与棉田增灌</h3>
+            <p class="eng-p">高昌西郊试验段三百延米竣工通水后，连续两季测流显示：暗渠渗漏率由原先 36.5% 骤降至 4.8%；若于渠底加铺三合土垫层，渗漏率更可压低至 3.1%。</p>
+            <p class="eng-p">虽初建造价较传统素土渠高出每延米四圆八角，然岁修掏淤费锐减九成，每百米暗渠节水可年增灌高昌优质长绒棉田十八亩，三年内即足以收回全部衬砌工料投资。</p>
+          </div>
+        </div>
+
+        <div class="eng-tbl-title">
+          <span>表 2：庭州高昌线传统坎儿井与水泥拱片衬砌暗渠造价及防渗对比表</span>
+          <span>单位：官圆 / 延米</span>
+        </div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th style="width: 24%;">暗渠构造类型</th>
+              <th style="width: 13%;">开挖支护</th>
+              <th style="width: 13%;">拱片预制</th>
+              <th style="width: 14%;">初建造价</th>
+              <th style="width: 11%;">渗漏率</th>
+              <th style="width: 12%;">年岁修/百米</th>
+              <th style="width: 13%;">十年总耗/百米</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>传统素土暗渠（砾石段）</td>
+              <td>3 圆 8 角</td>
+              <td>—</td>
+              <td>3 圆 8 角</td>
+              <td>36.5%</td>
+              <td>48 圆 0 角</td>
+              <td>860 圆</td>
+            </tr>
+            <tr>
+              <td>红柳木框架支护暗渠</td>
+              <td>5 圆 4 角</td>
+              <td>—</td>
+              <td>5 圆 4 角</td>
+              <td>28.0%</td>
+              <td>34 圆 5 角</td>
+              <td>885 圆</td>
+            </tr>
+            <tr>
+              <td>预制水泥拱片全衬砌（新法）</td>
+              <td>4 圆 1 角</td>
+              <td>4 圆 5 角</td>
+              <td>8 圆 6 角</td>
+              <td>4.8%</td>
+              <td>4 圆 2 角</td>
+              <td>902 圆</td>
+            </tr>
+            <tr>
+              <td>水泥拱片＋三合土垫层</td>
+              <td>4 圆 3 角</td>
+              <td>5 圆 1 角</td>
+              <td>9 圆 4 角</td>
+              <td>3.1%</td>
+              <td>3 圆 0 角</td>
+              <td>970 圆</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="eng-tbl-title">
+          <span>施工详尺记录：三片式预制水泥拱片几何尺寸与吊装荷载</span>
+          <span>比例 1:10 模制基准</span>
+        </div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th>构件部位</th>
+              <th>净尺寸规格</th>
+              <th>单件湿重</th>
+              <th>榫口接缝处理</th>
+              <th>设计抗压顶土荷载</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>左、右侧墙直脚片</td>
+              <td>高 0.65m &times; 长 0.60m &times; 厚 75mm</td>
+              <td>38 公斤</td>
+              <td>企口凹凸咬合＋1:2 水泥浆</td>
+              <td>覆土深 18 米砾石层无裂</td>
+            </tr>
+            <tr>
+              <td>半圆顶拱合龙片</td>
+              <td>净跨 0.85m &times; 矢高 0.42m &times; 厚 75mm</td>
+              <td>42 公斤</td>
+              <td>顶部楔形锁口自紧</td>
+              <td>单节均布抗压逾 6.4 公吨</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="margin-notes">
+        <div class="mn-card">
+          <div class="mn-hd">图注四 &middot; 井下免支模</div>
+          <p class="mn-p">高昌坎儿井竖井井径仅一米，大件混凝土管无法下井。三片分体预制拱片单重不超过 42 公斤，二人借麻绳辘轳即可平稳下放并徒手合龙。</p>
+        </div>
+        <div class="mn-card">
+          <div class="mn-hd">图注五 &middot; 养护保湿</div>
+          <p class="mn-p">西域白昼干热蒸发极快，地面预制拱片脱模后须覆湿草席洒水养护十四日，方可避免干缩龟裂。</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="page-footer">
+      <span>帝国工部建筑杂志 &middot; 庭州高昌坎儿井加固报告</span>
+      <span>（满幅普鲁士蓝晒工程折页见第四页横幅）</span>
+      <span>第三页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: PRUSSIAN BLUE LANDSCAPE BLUEPRINT (297x210mm) ==================== -->
+<section class="sheet-blueprint" id="page-4">
+  <div class="bp-outer">
+    <div class="bp-inner">
+      <div class="bp-top-bar">
+        <span>帝国工部建筑杂志 &middot; 第十一卷第五期附刊普鲁士蓝晒工程折页（PLATE NO. NP12-V11N5-BP01）</span>
+        <span>江淮干堤双孔平板防洪闸正立面、1:20 防浪墙配筋暨蜗轮启闭机箱纵剖蓝图</span>
+        <span>比例 1:50 / 1:20</span>
+      </div>
+
+      <div class="bp-canvas-grid">
+        <!-- Left Blueprint Panel: Twin-Bay Flat Sluice Gate Elevation -->
+        <div class="bp-panel">
+          <div class="bp-panel-hd">
+            <span>图一：江淮干堤双孔钢制平板防洪闸正立面图（比例 1:50）</span>
+            <span>净孔 3.20m &times; 2 &middot; 闸门净高 4.00m</span>
+          </div>
+
+          <div class="bp-diagram-box">
+            <div class="bp-hoist-bridge">
+              <span>[ 左孔蜗轮启闭机箱 &middot; 1:48 ]</span>
+              <span>机架桥顶高程 +11.80m（手电两用）</span>
+              <span>[ 右孔蜗轮启闭机箱 &middot; 1:48 ]</span>
+            </div>
+
+            <div class="bp-sluice-bays">
+              <div class="bp-pier">左岸边墩 1.00m</div>
+              <div class="bp-gate-bay">
+                <div>左孔平板钢闸门（净宽 3.20m）</div>
+                <div class="bp-gate-rib">12mm 钢面板 &middot; 20号工字钢横梁五道</div>
+                <div class="bp-gate-rib">壬戌最高洪水位 +7.40m（安全超高 1.20m）</div>
+                <div class="bp-gate-rib">硬质橡皮压紧青铜止水槽轨</div>
+              </div>
+              <div class="bp-pier">中墩 0.90m</div>
+              <div class="bp-gate-bay">
+                <div>右孔平板钢闸门（净宽 3.20m）</div>
+                <div class="bp-gate-rib">单扇自重 4.2 吨 &middot; 双螺杆提升</div>
+                <div class="bp-gate-rib">常年蓄水位 +4.20m &middot; 下游退水位 +2.80m</div>
+                <div class="bp-gate-rib">启闭速度 0.35m/分（手摇 20 分钟全启）</div>
+              </div>
+              <div class="bp-pier">右岸边墩 1.00m</div>
+            </div>
+
+            <div class="bp-apron-bar">
+              钢筋混凝土闸底板（厚 1.10m &middot; 1:2:4 洋灰）&middot; 上游铺盖长 8.50m &middot; 1.80m 深截渗齿墙直插不透水黏土层
+            </div>
+          </div>
+
+          <table class="bp-spec-table">
+            <tr>
+              <td class="b-lbl">设计洪峰依据</td><td>承宪十一年壬戌大汛实测最高水位 + 1.20m 超高</td>
+              <td class="b-lbl">抗滑稳定系数</td><td>增设齿墙后 K<sub>c</sub> = 1.58（限值 1.35）</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Right Blueprint Panel: 1:20 Floodwall Rebar & Hoist Gearbox Specs -->
+        <div class="bp-panel">
+          <div class="bp-panel-hd">
+            <span>图二：1:20 截渗防浪墙配筋与蜗轮箱详尺</span>
+            <span>公英制双标</span>
+          </div>
+
+          <div class="bp-diagram-box" style="margin-bottom: 2mm;">
+            <div style="border-bottom: 0.6pt solid #B8D4E6; padding-bottom: 2mm;">
+              <div style="font-size: 7.4pt; letter-spacing: 0.1em; margin-bottom: 1.2mm;">A. L 形悬臂防浪墙 1:20 配筋详尺</div>
+              <table class="bp-spec-table">
+                <tr><td class="b-lbl">墙体全高与埋深</td><td>全高 3.60m（地上 2.40m / 埋深 1.20m）</td></tr>
+                <tr><td class="b-lbl">墙顶与墙根厚度</td><td>墙顶 0.30m / 墙根 0.55m / 底板宽 2.60m</td></tr>
+                <tr><td class="b-lbl">迎水面主受力筋</td><td>&Phi;16mm 低碳圆钢 @ 150mm（保护层 40mm）</td></tr>
+                <tr><td class="b-lbl">背水面及水平筋</td><td>&Phi;12mm @ 200mm / 水平 &Phi;10mm @ 200mm</td></tr>
+                <tr><td class="b-lbl">伸缩缝止水构造</td><td>每 12m 一道 &middot; 沥青麻丝配紫铜止水片</td></tr>
+              </table>
+            </div>
+
+            <div style="padding-top: 2mm;">
+              <div style="font-size: 7.4pt; letter-spacing: 0.1em; margin-bottom: 1.2mm;">B. 手电两用蜗轮启闭机箱构造参数</div>
+              <table class="bp-spec-table">
+                <tr><td class="b-lbl">蜗杆与蜗轮材质</td><td>45 号锻钢淬火蜗杆 / 锡青铜铸造蜗轮</td></tr>
+                <tr><td class="b-lbl">减速比与自锁性</td><td>i = 1 : 48 &middot; 具可靠静态自锁不下滑</td></tr>
+                <tr><td class="b-lbl">电动与人力双驱</td><td>5 马力交流电机 / 断电四人手摇二十分钟</td></tr>
+                <tr><td class="b-lbl">高昌拱片附注</td><td>三片式半圆拱净跨 0.85m &middot; 壁厚 75mm</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <div style="font-size: 6.4pt; color: #D5E8F5; display: flex; justify-content: space-between;">
+            <span>施作须严格校核高程与洋灰水灰比</span>
+            <span>Ref: LoC "sluice gate" concrete dam blueprint 1910..1925</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standard Ministry of Public Works Blueprint Title Block -->
+      <div class="bp-title-block">
+        <div class="bp-tb-cell">
+          <div>图名：江淮干堤钢筋混凝土防浪墙暨双孔平板防洪闸施工总图</div>
+          <div>工程地段：扬州、淮阴暨里下河干堤险工段（癸亥汛前工程）</div>
+        </div>
+        <div class="bp-tb-cell">
+          <div>设计：江淮水利工程总局设计股</div>
+          <div>审定：总工程师 徐景明</div>
+        </div>
+        <div class="bp-tb-cell">
+          <div>图号：JH-1923-SLUICE-05</div>
+          <div>比例：1:50 / 1:20（公英制）</div>
+        </div>
+        <div class="bp-tb-cell">
+          <div>承宪十二年四月初五</div>
+          <div>申江工部蓝晒局印</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 5: PAPER III (BA-SHU FUNICULAR CABLEWAY) ==================== -->
+<section class="sheet" id="page-5">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>帝国工部建筑杂志 &middot; 第十一卷第五期（承宪十二年五月）</span>
+      <span>巴蜀山城陡坡往复式索道钢丝绳安全系数设计</span>
+      <span class="folio-num">P. 5</span>
+    </div>
+
+    <div class="article-banner">
+      <div class="art-kicker">专论三 &middot; 山城港埠起重与索道机械设计</div>
+      <h2 class="art-h2">巴蜀山城陡坡往复式索道钢丝绳安全系数设计</h2>
+      <div class="art-sub">川江港埠机械工务处 技师 罗仲衡 &middot; 以渝州朝天门侧陡坡货运缆车为算例</div>
+    </div>
+
+    <div class="eng-layout">
+      <div class="eng-main-col">
+        <div class="three-col-copy">
+          <div>
+            <h3 class="col-h3">一、渝州陡坡码头运货之难</h3>
+            <p class="eng-p">巴蜀渝州坐落嘉陵江与长江交汇石崖之上，枯水与盛汛水位落差逾六十尺。沿江码头的桐油桶、川盐包与棉纱件全赖脚夫肩挑攀爬百级湿滑石阶，不仅运价高昂，梅雨时节更屡生滑跌货损。</p>
+            <p class="eng-p">本处勘定朝天门侧陡坡（平均坡度 28 度，斜长 145 米）敷设双轨往复式缆车索道，由坡顶 35 马力蒸汽绞车双滚筒牵引，两辆货厢一上一下借自重部分平衡，日运货量可达三百五十公吨。</p>
+          </div>
+          <div>
+            <h3 class="col-h3">二、28mm 钢丝绳破断检算</h3>
+            <p class="eng-p">货厢自重 2.2 公吨，额定净载 4.0 公吨，满载总重 W = 6.2 公吨。选用江夏钢铁厂产 6&times;19 股、直径 28 毫米麻芯高强度钢丝绳，实测单绳最小破断拉力 T<sub>b</sub> = 34.8 公吨。</p>
+            <p class="eng-p">坡度重力分力 T<sub>1</sub> = 6.2 &times; sin28&deg; = 2.91 吨；轨道滚动阻力与钢缆拖轮摩擦 T<sub>2</sub> = 0.48 吨；启动加速惯性动载 T<sub>3</sub> = 0.62 吨；滚筒弯曲折算附加拉力 T<sub>4</sub> = 0.85 吨。</p>
+          </div>
+          <div>
+            <h3 class="col-h3">三、安全系数与断绳抓轨器</h3>
+            <p class="eng-p">汇总最不利工况下钢丝绳最大静动总拉力 T<sub>max</sub> = 2.91 + 0.48 + 0.62 + 0.85 = 4.86 公吨。实得安全系数 K = 34.8 / 4.86 = 7.16，充裕高于工部颁定货运索道 6.5 倍之法定下限。</p>
+            <p class="eng-p">车厢底盘另配弹簧蓄能偏心楔块抓轨器：一旦牵引钢缆失张，弹簧于零点二秒内驱动钢楔咬紧铁轨轨头，制停距离不超过 0.8 米，并定每月涂抹沥青机油防锈及逐股查验断丝。</p>
+          </div>
+        </div>
+
+        <div class="eng-tbl-title">
+          <span>表 3：渝州朝天门陡坡往复式货运索道 28mm 钢丝绳受力与安全系数核算表</span>
+          <span>坡度 28&deg; &middot; 斜长 145m</span>
+        </div>
+        <table class="eng-table">
+          <thead>
+            <tr>
+              <th>受力分项与检算指标</th>
+              <th>计算公式或实测依据</th>
+              <th>核算数值</th>
+              <th>占总拉力比例 / 评定</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>满载坡度重力分力 T<sub>1</sub></td>
+              <td>W &middot; sin28&deg;（W = 6.2 公吨）</td>
+              <td>2.91 公吨</td>
+              <td>59.9%（主要静载）</td>
+            </tr>
+            <tr>
+              <td>轮轨滚阻及缆绳摩擦 T<sub>2</sub></td>
+              <td>含托轮阻尼与钢缆自重分力</td>
+              <td>0.48 公吨</td>
+              <td>9.9%（常时阻力）</td>
+            </tr>
+            <tr>
+              <td>绞车启动加速动载 T<sub>3</sub></td>
+              <td>加速度 a = 0.35 m/s&sup2; 计入</td>
+              <td>0.62 公吨</td>
+              <td>12.8%（瞬时动载）</td>
+            </tr>
+            <tr>
+              <td>滚筒弯曲折算附加力 T<sub>4</sub></td>
+              <td>滚筒径比 D/d = 45 折算</td>
+              <td>0.85 公吨</td>
+              <td>17.4%（弯曲疲劳）</td>
+            </tr>
+            <tr>
+              <td>最不利工况最大总拉力 T<sub>max</sub></td>
+              <td>T<sub>1</sub> + T<sub>2</sub> + T<sub>3</sub> + T<sub>4</sub></td>
+              <td>4.86 公吨</td>
+              <td>100.0%</td>
+            </tr>
+            <tr>
+              <td>实得安全系数 K</td>
+              <td>破断拉力 34.8 / 总拉力 4.86</td>
+              <td>K = 7.16</td>
+              <td>高于货运 6.5 限值（合格）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="margin-notes">
+        <div class="mn-card">
+          <div class="mn-hd">图注六 &middot; 断丝报废规</div>
+          <p class="mn-p">工部索道规程规定：凡 28mm 6&times;19 股钢丝绳在一个捻距内断丝逾十根，或表层磨损逾原径一成者，须即刻整绳换新，严禁接驳凑用。</p>
+        </div>
+        <div class="mn-card">
+          <div class="mn-hd">图注七 &middot; 图源归档</div>
+          <p class="mn-p">Archive Ref: Wikimedia Commons "funicular railway" diagram 1900..1925</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="page-footer">
+      <span>帝国工部建筑杂志 &middot; 巴蜀山城陡坡索道设计</span>
+      <span>（营造简讯、江夏钢铁厂与直沽水泥管广告及版权页见第六页）</span>
+      <span>第五页</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 6: ENGINEERING NOTES, ADS & COLOPHON ==================== -->
+<section class="sheet" id="page-6">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>帝国工部建筑杂志 &middot; 第十一卷第五期（承宪十二年五月）</span>
+      <span>癸亥营造简讯 &middot; 重工建材商广 &middot; 版权页</span>
+      <span class="folio-num">P. 6</span>
+    </div>
+
+    <div class="article-banner" style="margin-bottom: 3mm;">
+      <div class="art-kicker">营造简讯与工料商情 &middot; ENGINEERING NOTES</div>
+      <h2 class="art-h2" style="font-size: 11.8pt;">癸亥初夏南北水利营造动态</h2>
+    </div>
+
+    <div class="three-col-copy" style="margin-bottom: 4.5mm;">
+      <div>
+        <h3 class="col-h3">江淮首期十二闸开工</h3>
+        <p class="eng-p">扬州、淮阴干堤首期十二座双孔平板防洪闸已于四月初全面开挖基坑，乔屯与大冶调运之波特兰洋灰悉数入仓，预计六月中旬梅汛前完成全部底板与 1.8 米截渗齿墙浇筑。</p>
+      </div>
+      <div>
+        <h3 class="col-h3">高昌坎儿井推广三千延米</h3>
+        <p class="eng-p">西域农田水利局核准今秋沿庭州至高昌干渠推广预制水泥拱片衬砌三千延米，由兰台工务局拨运模框与防渗水泥，预计可增灌良田逾五百亩。</p>
+      </div>
+      <div>
+        <h3 class="col-h3">申江建筑学会夏季年会</h3>
+        <p class="eng-p">本会定于六月五日在申江黄浦津会所召开癸亥夏季年会，专议江淮灾后水利洋灰统标及寒带砖钢规范修订案，届时并展出本期普鲁士蓝晒原图。</p>
+      </div>
+    </div>
+
+    <div class="eng-tbl-title" style="margin-bottom: 2.5mm;">
+      <span>重工钢材与水利建材时代商广</span>
+      <span>PUBLICITÉ TECHNIQUE &middot; 官圆实价</span>
+    </div>
+
+    <div class="ad-grid-2">
+      <div class="ad-card">
+        <div class="ad-card-in">
+          <div>
+            <div class="ad-kicker">江夏钢铁厂 &middot; 大冶精矿碱性平炉冶炼</div>
+            <h4 class="ad-head">国标工字钢与 28mm 索道高强钢丝绳</h4>
+            <p class="ad-p">本厂常年轧制 14 号至 36 号结构工字钢、槽钢、防洪闸用 12 毫米平炉钢板，暨 28 毫米 6&times;19 股麻芯高强度索道钢丝绳。实测 28 毫米钢丝绳破断拉力达 34.8 公吨，韧性耐弯，专供巴蜀山城索道、矿井提升与码头起重机之用，江轮直运申江、渝州、直沽各埠。</p>
+          </div>
+          <div class="ad-price-bar">
+            <span>夏口江岸营业所 &middot; 汉阳江夏厂发</span>
+            <span>钢丝绳 64 官圆 / 百米</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-card">
+        <div class="ad-card-in">
+          <div>
+            <div class="ad-kicker">直沽耐碱水泥管行 &middot; 离心高速浇铸</div>
+            <h4 class="ad-head">高密钢筋耐碱水泥排水涵管</h4>
+            <p class="ad-p">沿海盐碱与江淮沼泽地段埋设排水暗管，最忌碱蚀风化。本行严选乔屯特号波特兰洋灰，以离心高速旋转工艺浇铸直径 300 毫米至 1,200 毫米钢筋耐碱涵管，管壁密实不渗，抗压荷载逾四吨，接口平顺严密，承接各地市政水利及堤防穿管定造。</p>
+          </div>
+          <div class="ad-price-bar">
+            <span>直沽海河东岸工业区十六号</span>
+            <span>每节（1m）2 圆 8 角起</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="colophon-band">
+      <div class="colophon-text">
+        <p>刊名：帝国工部建筑杂志（Imperial Journal of Architecture and Civil Engineering）&middot; 第十一卷第五期（总第一百二十五号）</p>
+        <p>出版日期：承宪十二年 &middot; 癸亥年四月初五日（公元1923年5月20日 &middot; 星期日）&middot; 全期六十页附普鲁士蓝晒折页三张</p>
+        <p>编译处：申江工部建筑学会 &middot; 总发行：申江、夏口、直沽、盛京四埠工程书局</p>
+        <p>承印者：申江工部蓝晒暨铅印局 &middot; 每册定价官圆四角五分（全年十二册官圆五圆）&middot; 帝国邮政特准挂号认为新闻纸类</p>
+      </div>
+      <div class="eng-seal">
+        <div class="eng-seal-in">
+          <span>工部</span>
+          <span>建筑</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>帝国工部建筑杂志 &middot; 第十一卷第五期完</span>
+      <span>江淮灾后防洪闸蓝图专号</span>
+      <span>第六页</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

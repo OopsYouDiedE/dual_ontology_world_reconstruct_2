@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>东洋经济新报（第476号 · 周刊年关特大号：新税则与产业财务总评）— 承宪十三年十一月二十四日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 182mm 257mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #CFC7B4;
+  color: #1C1B18;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 16px 0 32px; }
+  .sheet {
+    margin: 0 auto 22px;
+    border: 1px solid #1C1B18;
+  }
+}
+
+.sheet {
+  width: 182mm;
+  height: 257mm;
+  margin: 0 auto;
+  padding: 7.5mm 8.5mm 7.5mm;
+  background: #F4EFE2;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.sheet-frame {
+  width: 100%;
+  height: 242mm;
+  border: 1.8pt solid #1C1B18;
+  padding: 1.5pt;
+  position: relative;
+}
+.sheet-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.7pt solid #1C1B18;
+  padding: 3.4mm 4mm 3.2mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Cover specific outer ochre frame */
+.cover-frame {
+  width: 100%;
+  height: 242mm;
+  border: 2.2pt solid #7C2D23;
+  padding: 2pt;
+  position: relative;
+}
+.cover-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.8pt solid #7C2D23;
+  padding: 4mm 4.6mm 3.6mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.ochre { color: #7C2D23; }
+.num {
+  font-family: "Local-OldStandard", "Courier New", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cover Top Meta Bar */
+.cover-meta {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1pt solid #7C2D23;
+  border-bottom: 1.6pt double #7C2D23;
+  margin-bottom: 3mm;
+}
+.cover-meta td {
+  padding: 1.1mm 1mm;
+  font-size: 7.2pt;
+  color: #1C1B18;
+  font-family: "Local-NotoSerifSC", serif;
+}
+.cover-issue-pill {
+  display: inline-block;
+  border: 1.1pt solid #7C2D23;
+  color: #7C2D23;
+  padding: 0.6pt 5pt;
+  font-size: 7.4pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* Cover Masthead */
+.cover-mast {
+  text-align: center;
+  padding: 1mm 0 2.6mm;
+  border-bottom: 2pt double #1C1B18;
+  margin-bottom: 3.2mm;
+}
+.cover-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.34em;
+  color: #7C2D23;
+  margin-bottom: 1.2mm;
+}
+.cover-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 32pt;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.24em;
+  color: #1C1B18;
+  margin: 0;
+  padding-left: 0.24em;
+}
+.cover-en {
+  font-family: "Local-OldStandard", "Old Standard TT", serif;
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #7C2D23;
+  margin-top: 1.4mm;
+}
+.cover-subline {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.3pt;
+  letter-spacing: 0.16em;
+  color: #1C1B18;
+  margin-top: 1.1mm;
+}
+
+/* Cover Signature: Two-Column Ochre Contents Box */
+.toc-box {
+  border: 2pt solid #7C2D23;
+  padding: 1.5pt;
+  margin-bottom: 3mm;
+  background: #F4EFE2;
+}
+.toc-box-in {
+  border: 0.75pt solid #7C2D23;
+  padding: 2.5mm 3mm 2.6mm;
+}
+.toc-head {
+  background: #7C2D23;
+  color: #F4EFE2;
+  text-align: center;
+  padding: 1.3mm 3mm;
+  margin: -2.5mm -3mm 2.4mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+}
+.toc-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.toc-grid > tbody > tr > td {
+  width: 50%;
+  vertical-align: top;
+}
+.toc-col-l {
+  padding-right: 2.8mm;
+  border-right: 0.8pt solid #7C2D23;
+}
+.toc-col-r {
+  padding-left: 2.8mm;
+}
+.toc-sec-label {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  color: #7C2D23;
+  letter-spacing: 0.15em;
+  border-bottom: 1pt solid #7C2D23;
+  padding-bottom: 0.7mm;
+  margin: 0 0 1.6mm;
+}
+.toc-list {
+  list-style: none;
+  margin: 0 0 2.4mm;
+  padding: 0;
+}
+.toc-list:last-child { margin-bottom: 0; }
+.toc-list li {
+  margin-bottom: 1.6mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.5pt dotted #8D7E6E;
+}
+.toc-list li:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.toc-item-t {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.2pt;
+  font-weight: 700;
+  line-height: 1.32;
+  color: #1C1B18;
+  display: block;
+}
+.toc-item-meta {
+  font-size: 6.9pt;
+  color: #554D43;
+  display: block;
+  margin-top: 0.35mm;
+  line-height: 1.28;
+}
+.toc-pg {
+  color: #7C2D23;
+  font-family: "Local-OldStandard", serif;
+  font-weight: 700;
+}
+
+/* Cover Feature Digest */
+.cover-digest {
+  border-top: 1.2pt solid #1C1B18;
+  border-bottom: 1.2pt solid #1C1B18;
+  padding: 2mm 2.8mm;
+  margin-bottom: 3mm;
+  background: #ECE5D3;
+  border-left: 3pt solid #7C2D23;
+}
+.cover-digest-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.3pt;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #7C2D23;
+  margin-bottom: 0.9mm;
+}
+.cover-digest p {
+  margin: 0;
+  font-size: 8pt;
+  line-height: 1.48;
+  text-align: justify;
+  color: #1C1B18;
+}
+
+/* Cover Bottom Featured Ad */
+.cover-ad {
+  margin-top: auto;
+  border: 1.6pt solid #1C1B18;
+  padding: 1.2pt;
+  background: #F4EFE2;
+}
+.cover-ad-in {
+  border: 0.65pt solid #1C1B18;
+  padding: 2.2mm 3mm;
+}
+.cover-ad-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.7pt;
+  letter-spacing: 0.2em;
+  color: #7C2D23;
+  text-align: center;
+  margin-bottom: 0.8mm;
+}
+.cover-ad-title {
+  margin: 0 0 1.2mm;
+  text-align: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11pt;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #1C1B18;
+}
+.cover-ad-p {
+  margin: 0 0 1.4mm;
+  font-size: 7.5pt;
+  line-height: 1.45;
+  text-align: justify;
+}
+.cover-ad-foot {
+  border-top: 0.6pt dashed #7C2D23;
+  padding-top: 1mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  color: #7C2D23;
+}
+
+/* ==================== INTERIOR RUNNING HEADER & FOOTER ==================== */
+.run-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.4pt solid #7C2D23;
+  padding-bottom: 1.2mm;
+  margin-bottom: 2.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.1em;
+  color: #7C2D23;
+}
+.folio-num {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.6pt;
+  font-weight: 700;
+  color: #1C1B18;
+}
+.foot-bar {
+  margin-top: auto;
+  border-top: 0.8pt solid #7C2D23;
+  padding-top: 1.2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  letter-spacing: 0.08em;
+  color: #554D43;
+}
+
+/* Article Masthead */
+.art-head {
+  text-align: center;
+  border-bottom: 1pt solid #1C1B18;
+  padding-bottom: 2mm;
+  margin-bottom: 2.6mm;
+}
+.art-badge {
+  display: inline-block;
+  background: #7C2D23;
+  color: #F4EFE2;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.7pt;
+  letter-spacing: 0.2em;
+  padding: 0.7mm 3.6mm;
+  margin-bottom: 1.2mm;
+}
+.art-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.6pt;
+  font-weight: 900;
+  line-height: 1.26;
+  letter-spacing: 0.05em;
+  color: #1C1B18;
+}
+.art-sub {
+  margin: 1mm 0 0;
+  font-family: "Local-OldStandard", serif;
+  font-size: 7.2pt;
+  font-style: italic;
+  color: #7C2D23;
+}
+.art-byline {
+  margin-top: 1.2mm;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 7.8pt;
+  color: #1C1B18;
+}
+
+/* Academic 2-Column & 3-Column Prose */
+.cols-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4.5mm;
+  margin-bottom: 2.8mm;
+}
+.cols-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3.4mm;
+  margin-bottom: 2.8mm;
+}
+.col-box { min-width: 0; }
+.cols-2 .col-box:first-child {
+  border-right: 0.5pt solid #ACA291;
+  padding-right: 4mm;
+}
+.cols-3 .col-box {
+  border-right: 0.45pt solid #ACA291;
+  padding-right: 3mm;
+}
+.cols-3 .col-box:last-child {
+  border-right: none;
+  padding-right: 0;
+}
+.sec-h {
+  margin: 0 0 1.2mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.8pt;
+  font-weight: 700;
+  color: #7C2D23;
+  border-bottom: 0.7pt solid #7C2D23;
+  padding-bottom: 0.5mm;
+  letter-spacing: 0.06em;
+}
+.body-p {
+  margin: 0 0 1.7mm;
+  font-size: 7.9pt;
+  line-height: 1.56;
+  text-indent: 2em;
+  text-align: justify;
+  color: #1C1B18;
+}
+.body-p:last-child { margin-bottom: 0; }
+
+/* Empirical Economic Tables */
+.tbl-cap {
+  text-align: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.1pt;
+  font-weight: 700;
+  color: #7C2D23;
+  margin: 0 0 1.2mm;
+  letter-spacing: 0.05em;
+}
+.econ-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.6pt solid #1C1B18;
+  border-bottom: 1.6pt solid #1C1B18;
+  margin-bottom: 1.8mm;
+  font-size: 6.7pt;
+  font-variant-numeric: tabular-nums;
+}
+.econ-table thead th {
+  border-bottom: 0.9pt solid #7C2D23;
+  border-right: 0.4pt solid #C4BAAB;
+  padding: 1.3mm 0.9mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  color: #7C2D23;
+  background: #ECE5D3;
+  line-height: 1.26;
+}
+.econ-table thead th:last-child, .econ-table tbody td:last-child { border-right: none; }
+.econ-table tbody td {
+  padding: 1.25mm 0.9mm;
+  text-align: center;
+  border-bottom: 0.4pt solid #CFC6B8;
+  border-right: 0.4pt solid #DBD3C6;
+  color: #1C1B18;
+  line-height: 1.32;
+}
+.econ-table tbody tr:last-child td { border-bottom: none; }
+.econ-table td.lcell, .econ-table th.lcell { text-align: left; }
+.econ-table tr.hi-row td { background: #EFE6D6; }
+.tbl-note {
+  font-size: 6.7pt;
+  line-height: 1.44;
+  color: #554D43;
+  margin: 0 0 2.6mm;
+  text-align: justify;
+}
+
+/* Page 4 Ads & Colophon */
+.ad-card {
+  border: 1.5pt solid #1C1B18;
+  padding: 1.4pt;
+  margin-bottom: 3mm;
+}
+.ad-card-in {
+  border: 0.65pt solid #7C2D23;
+  padding: 2.6mm 3.4mm;
+  background: #F4EFE2;
+}
+.ad-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.6pt;
+  letter-spacing: 0.2em;
+  color: #7C2D23;
+  margin-bottom: 0.8mm;
+}
+.ad-head {
+  margin: 0 0 1.2mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.6pt;
+  font-weight: 900;
+  color: #1C1B18;
+  letter-spacing: 0.08em;
+}
+.ad-body {
+  margin: 0 0 1.4mm;
+  font-size: 7.7pt;
+  line-height: 1.52;
+  text-align: justify;
+}
+.ad-foot {
+  border-top: 0.6pt dashed #7C2D23;
+  padding-top: 1mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.9pt;
+  color: #7C2D23;
+}
+.rail-mini-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2mm 0 1.5mm;
+  font-size: 6.8pt;
+  font-variant-numeric: tabular-nums;
+}
+.rail-mini-tbl th, .rail-mini-tbl td {
+  border: 0.5pt solid #7C2D23;
+  padding: 0.9mm 1.2mm;
+  text-align: center;
+}
+.rail-mini-tbl th {
+  background: #ECE5D3;
+  color: #7C2D23;
+  font-family: "Local-NotoSansSC", sans-serif;
+}
+.colophon-box {
+  margin-top: auto;
+  border-top: 1.6pt double #7C2D23;
+  padding-top: 2.6mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3mm;
+}
+.colophon-lines {
+  font-size: 7.1pt;
+  line-height: 1.58;
+  color: #1C1B18;
+}
+.colophon-lines p { margin: 0; }
+.ochre-seal {
+  width: 15.5mm;
+  height: 15.5mm;
+  border: 1.5pt solid #7C2D23;
+  padding: 1.3pt;
+  flex-shrink: 0;
+}
+.ochre-seal-in {
+  width: 100%;
+  height: 100%;
+  border: 0.65pt solid #7C2D23;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 900;
+  font-size: 8.2pt;
+  line-height: 1.18;
+  letter-spacing: 0.1em;
+  color: #7C2D23;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER (OCHRE TWO-COLUMN TOC BOX) ==================== -->
+<section class="sheet" id="page-1">
+  <div class="cover-frame">
+    <div class="cover-inner">
+      <table class="cover-meta">
+        <tbody>
+          <tr>
+            <td style="text-align:left;"><span class="cover-issue-pill">第 476 号 · 周刊年关特大号</span></td>
+            <td style="text-align:center;">承宪十三年十一月二十四日（甲子年十月廿八 · 星期一）</td>
+            <td style="text-align:right;">全五十六页 · 官圆三角</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="cover-mast">
+        <div class="cover-kicker">申江总社 &middot; 夏口分社联合刊行 &middot; 实证财政金融周刊</div>
+        <h1 class="cover-title">东洋经济新报</h1>
+        <div class="cover-en">THE ORIENTAL ECONOMIC JOURNAL &middot; NO. 476</div>
+        <div class="cover-subline">承宪三年创刊 &middot; 承宪八年十月改周刊 &middot; 邮局特准挂号新闻纸类</div>
+      </div>
+
+      <div class="toc-box">
+        <div class="toc-box-in">
+          <div class="toc-head">甲子年关特大号全册目次 &middot; TABLE OF CONTENTS</div>
+          <table class="toc-grid">
+            <tbody>
+              <tr>
+                <td class="toc-col-l">
+                  <div class="toc-sec-label">一、新税则与公债实证专考</div>
+                  <ul class="toc-list">
+                    <li>
+                      <span class="toc-item-t">海关新税则施行后印美棉及机械零件成本实证与岁末公债清算</span>
+                      <span class="toc-item-meta">周秉仁（申江经济调查室）&middot; <span class="toc-pg">P. 1–16</span></span>
+                    </li>
+                    <li>
+                      <span class="toc-item-t">实证表一：新税则前后印美原棉、纺机零件与焦煤完税成本对比表</span>
+                      <span class="toc-item-meta">申江三纱厂、夏口两铁厂账册核计 &middot; <span class="toc-pg">P. 8</span></span>
+                    </li>
+                    <li>
+                      <span class="toc-item-t">实证表二：江海鼎丰与外资银团甲子岁末公债清算与押汇利率表</span>
+                      <span class="toc-item-meta">直浦川夏公债与原棉栈单押汇 &middot; <span class="toc-pg">P. 14</span></span>
+                    </li>
+                  </ul>
+                  <div class="toc-sec-label">二、纺织统标与煤运前瞻</div>
+                  <ul class="toc-list">
+                    <li>
+                      <span class="toc-item-t">二十支标纱 8.5% 回潮统标施行二周年申江华商纱厂存废考</span>
+                      <span class="toc-item-meta">陆景明（申江纺织产业调查组）&middot; <span class="toc-pg">P. 17–28</span></span>
+                    </li>
+                  </ul>
+                </td>
+                <td class="toc-col-r">
+                  <div class="toc-sec-label">三、枯水焦煤与渤海冰险传导</div>
+                  <ul class="toc-list">
+                    <li>
+                      <span class="toc-item-t">枯水期夏口焦煤运价前瞻（兼论渤海封冻前抢运与直沽煤价传导）</span>
+                      <span class="toc-item-meta">陈树藩（夏口分社特约经济员）&middot; <span class="toc-pg">P. 29–36</span></span>
+                    </li>
+                    <li>
+                      <span class="toc-item-t">甲子岁末申江、夏口钱业银拆、条银存底及中央银行准备金核查</span>
+                      <span class="toc-item-meta">本报金融调查部 &middot; <span class="toc-pg">P. 37–44</span></span>
+                    </li>
+                  </ul>
+                  <div class="toc-sec-label">四、甲子年关实业金融商广</div>
+                  <ul class="toc-list">
+                    <li>
+                      <span class="toc-item-t">夏口赤燧机器榨油厂豆饼桐油订货单</span>
+                      <span class="toc-item-meta">全铆焊铁桶桐油合劳合社冬航规程 &middot; <span class="toc-pg">P. 45</span></span>
+                    </li>
+                    <li>
+                      <span class="toc-item-t">申江华商纱厂联合会严正防伪声明</span>
+                      <span class="toc-item-meta">20支标纱铅封暨 8.5% 检验签 &middot; <span class="toc-pg">P. 49</span></span>
+                    </li>
+                    <li>
+                      <span class="toc-item-t">帝国铁路冬季煤炭专列预约表</span>
+                      <span class="toc-item-meta">虚夏、直浦、定并干线整列运价 &middot; <span class="toc-pg">P. 53</span></span>
+                    </li>
+                  </ul>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="cover-digest">
+        <div class="cover-digest-kicker">甲子年关特大号要旨 &middot; YEAR-END EDITORIAL NOTE</div>
+        <p>承宪十三年十一月二十日《修正帝国海关进口税则》颁行四日，复逢二十二日劳合社远东分团通告渤海冬季冰险阶梯加费四成半至八成。本号以申江、夏口工厂进价底簿及银团押汇账册为实证，厘清「重洋货消费、免国产机具附税」新局下印美棉与纺机零件之真实成本，检视二十支标纱 8.5% 回潮统标二周年华商纱厂存废，并载甲子岁末公债清算与冬煤铁路专列要目。</p>
+      </div>
+
+      <div class="cover-ad">
+        <div class="cover-ad-in">
+          <div class="cover-ad-kicker">甲子岁末大宗实业期货订货单 &middot; XIAKOU OIL MILL</div>
+          <h2 class="cover-ad-title">夏口赤燧机器榨油厂 &mdash; 豆饼与精滤铁桶桐油冬春订货启事</h2>
+          <p class="cover-ad-p">本厂蒸汽液压精榨头等汉江黄豆饼（每片 28kg，官圆一百四十二圆/百片）及川鄂精滤生桐油（酸价小于 4mg，全数装入二百公斤铆焊防渗铁桶，合乎劳合社甲子冬航头等保险规程，夏口交货官圆三十一圆四角/担）。凡申江、番禺及外洋出口商号订购百吨以上，本厂径代洽办江海鼎丰押汇并优先配拨江轮舱位。</p>
+          <div class="cover-ad-foot">
+            <span>厂址：夏口江岸赤燧实业区第二号栈</span>
+            <span>电报挂号：夏口 1804 &middot; 申江四马路驻沪办</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: LEAD PAPER + TABLE I ==================== -->
+<section class="sheet" id="page-2">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <div class="run-bar">
+        <span>东洋经济新报 &middot; 第 476 号（承宪十三年十一月二十四日）</span>
+        <span>特大号头条实证专考</span>
+        <span class="folio-num">1</span>
+      </div>
+
+      <div class="art-head">
+        <div class="art-badge">新税则与岁末清算专考 &middot; LEAD EMPIRICAL STUDY</div>
+        <h2 class="art-title">海关新税则施行后印美棉及机械零件成本实证与岁末公债清算</h2>
+        <div class="art-sub">Empirical Cost Analysis of Raw Cotton, Spinning Machinery Parts, and Year-End Bond Settlement</div>
+        <div class="art-byline">周秉仁（申江经济调查室）</div>
+      </div>
+
+      <div class="cols-2">
+        <div class="col-box">
+          <h3 class="sec-h">一、抢关潮余波与新税则差等结构</h3>
+          <p class="body-p">去岁秋季，传闻海关修订旧约值百抽五税则，申江与番禺洋商竞相抢关囤货、争购英镑日元电汇，酿成申汇罕见倒挂。今岁十一月二十日，帝国官报正式颁行《修正帝国海关进口税则》，自兹新旧税率尘埃落定，工商界所最关切者，莫过于新章下工业原料与机具零件之真实到厂成本。</p>
+          <p class="body-p">核阅新税则细目，其核心机枢在于「重消费、轻机具」：凡细纱机钢领罗拉、蒸汽织布机配件、电报铜线等国产厂矿必需之生产资料，一律维持值百抽五正税并豁免附税；印度棉与美利坚中绒原棉仅加港口疏浚附加半厘；反观外洋漂白细布、洋绸与烟酒奢侈品，则连同附税升至值百抽十至十二点五。</p>
+        </div>
+        <div class="col-box">
+          <h3 class="sec-h">二、工厂账册核算与冰险运费叠加</h3>
+          <p class="body-p">本室抽核申江大马路三家华商纱厂及夏口江岸两家机器铁厂承宪十三年十一月报关提单与库房进价账，发见新税则对印美原棉成本影响仅千分之四点四，对进口纺机零件更是零增负；相反，因外洋细布完税成本跳涨逾四成半（以税额计，到厂总价涨百分之四点四），申江冬布织厂三班满开，国产二十支标纱销路骤畅。</p>
+          <p class="body-p">真正推高厂矿岁末燃料账目者，实非关税，乃冬令海运与枯水运费：十一月二十二日劳合社远东分团通告十二月一日起渤海冰险阶梯加费四成半至八成，致直沽南下开平焦煤到申成本跳升百分之七；长江枯水浅滩亦推高夏口萍乡焦煤价六成余（以涨额计逾六厘）。</p>
+        </div>
+      </div>
+
+      <div class="tbl-cap">实证表一：海关新税则前后印美原棉、纺机零件与焦煤完税成本对比表（申江 / 夏口到厂价 · 官圆）</div>
+      <table class="econ-table">
+        <thead>
+          <tr>
+            <th class="lcell">工业品目与规格</th>
+            <th>单位</th>
+            <th>估价<br>(官圆)</th>
+            <th>旧税率<br>(%)</th>
+            <th>新税率<br>(%)</th>
+            <th>旧到厂价<br>(官圆)</th>
+            <th>新到厂价<br>(官圆)</th>
+            <th>增减<br>(%)</th>
+            <th class="lcell">财务影响评析</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="lcell">印度孟买棉（十六支）</td><td>担</td><td>32.50</td><td>5.0</td><td>5.5</td><td>36.80</td><td>36.96</td><td>+0.43</td><td class="lcell">税增极微，运费主导</td>
+          </tr>
+          <tr>
+            <td class="lcell">美利坚中绒棉（二十支）</td><td>担</td><td>48.20</td><td>5.0</td><td>5.5</td><td>54.40</td><td>54.64</td><td>+0.44</td><td class="lcell">高支精纺成本可控</td>
+          </tr>
+          <tr class="hi-row">
+            <td class="lcell">细纱机钢领罗拉零件</td><td>箱</td><td>420.00</td><td>5.0</td><td>5.0(免附)</td><td>468.50</td><td>468.50</td><td>0.00</td><td class="lcell">生产机具免附税减负</td>
+          </tr>
+          <tr class="hi-row">
+            <td class="lcell">蒸汽织布机全套配件</td><td>台套</td><td>1,180.00</td><td>5.0</td><td>5.0(免附)</td><td>1,312.00</td><td>1,312.00</td><td>0.00</td><td class="lcell">护持国产织布机扩产</td>
+          </tr>
+          <tr>
+            <td class="lcell">外洋漂白细洋布(对照)</td><td>匹</td><td>11.40</td><td>5.0</td><td>10.0(含附)</td><td>12.95</td><td>13.52</td><td>+4.40</td><td class="lcell">洋布涨价利好国布</td>
+          </tr>
+          <tr>
+            <td class="lcell">开平焦煤（直沽运申）</td><td>公吨</td><td>14.80</td><td>免税</td><td>加冰险</td><td>16.40</td><td>17.55</td><td>+7.01</td><td class="lcell">渤海冰险加费推涨</td>
+          </tr>
+          <tr>
+            <td class="lcell">萍乡焦煤（夏口江岸）</td><td>公吨</td><td>13.60</td><td>免税</td><td>枯水运</td><td>15.10</td><td>16.05</td><td>+6.29</td><td class="lcell">浅滩减载过驳加脚</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="tbl-note">注：开平焦煤冰险附加系据 1924 年 11 月 22 日《帝国海事与检疫录》第 2076 号劳合社远东分团冰险通告核计；每担合 60.5 公斤，每匹合 40 码。去岁抢关囤积之奢侈洋布现因新税落地后银根收紧，部分商行已见贴息平仓。</p>
+
+      <div class="cols-2" style="margin-bottom:0;">
+        <div class="col-box">
+          <p class="body-p">综观表一，新税则于实业财务之真义，乃以消费品附税充实关余与国库债信，同时豁免国产纺机配件附税以固制造业根基。凡财务稳健之华商大厂，反借此卸去去岁抢关套汇之扰，得以专注年关产销清算。</p>
+        </div>
+        <div class="col-box">
+          <p class="body-p">唯须警惕者，甲子冬令渤海冰险与长江枯水双至，沿海及沿江厂矿之动力燃料账目骤增六至七个百分点。次页实证表二详列江海鼎丰与外资银团岁末公债清算与冬储押汇利率，供厂矿司库统筹周转。</p>
+        </div>
+      </div>
+
+      <div class="foot-bar">
+        <span>东洋经济新报 &middot; 第 476 号（年关特大号）</span>
+        <span>（甲子岁末公债清算表续见次页）</span>
+        <span>第 1 页</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: TABLE II + 20s YARN 2-YR REVIEW + XIAKOU COKE ==================== -->
+<section class="sheet" id="page-3">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <div class="run-bar">
+        <span class="folio-num">2</span>
+        <span>甲子岁末公债清算 &middot; 二十支标纱统标二周年考 &middot; 夏口焦煤前瞻</span>
+        <span>东洋经济新报 &middot; 第 476 号</span>
+      </div>
+
+      <div class="tbl-cap">实证表二：江海鼎丰与外资银团甲子岁末公债清算与押汇利率表（承宪十三年十一月下旬）</div>
+      <table class="econ-table">
+        <thead>
+          <tr>
+            <th class="lcell">金融科目 / 债券与押汇类别</th>
+            <th>票面 / 基准</th>
+            <th>实盘市价 / 利率</th>
+            <th>较十月</th>
+            <th class="lcell">岁末清算与押款成数</th>
+            <th class="lcell">托管与承做机构</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="hi-row">
+            <td class="lcell">直浦铁路公债（年息六厘）</td><td>100 官圆</td><td>93.40 官圆</td><td>+1.25</td><td class="lcell">十二月一日照章付息三圆</td><td class="lcell">申直晋三方托管会</td>
+          </tr>
+          <tr>
+            <td class="lcell">川夏展线公债（年息六厘）</td><td>100 官圆</td><td>91.10 官圆</td><td>+0.90</td><td class="lcell">十二月十五日付息并抽签</td><td class="lcell">三方托管会 · 汉阳</td>
+          </tr>
+          <tr>
+            <td class="lcell">承宪七年国库券（七厘）</td><td>100 官圆</td><td>96.80 官圆</td><td>+0.60</td><td class="lcell">本期还本二成，准备金足</td><td class="lcell">帝国中央银行总库</td>
+          </tr>
+          <tr class="hi-row">
+            <td class="lcell">江海鼎丰纱厂原棉押汇</td><td>90 日质押</td><td>月息 8.2 厘</td><td>-0.3 厘</td><td class="lcell">按申江原棉市价押七成五</td><td class="lcell">江海鼎丰申江总行</td>
+          </tr>
+          <tr>
+            <td class="lcell">江海鼎丰厂矿焦煤透支</td><td>60 日栈单</td><td>月息 8.6 厘</td><td>+0.2 厘</td><td class="lcell">按夏口煤栈市价押七成</td><td class="lcell">江海鼎丰夏口分行</td>
+          </tr>
+          <tr>
+            <td class="lcell">外资银团洋货打包放款</td><td>90 日英镑</td><td>年息 7.50%</td><td>+0.45%</td><td class="lcell">须附劳合社水险及冰险单</td><td class="lcell">远东外资银团申江</td>
+          </tr>
+          <tr>
+            <td class="lcell">申江北市钱业同业银拆</td><td>千圆日息</td><td>0.24 官圆</td><td>+0.04</td><td class="lcell">合月息 7.2 厘，银根微紧</td><td class="lcell">申江北市钱业公所</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="tbl-note">注：帝国中央银行承宪十三年岁末现金准备核验达 41.9%，超逾四成法定底线；因关余因新税则预期增收，直浦、川夏铁路公债市价较十月均涨逾一官圆，三方托管机制稳固如磐。</p>
+
+      <div class="cols-3" style="flex:1;margin-bottom:0;">
+        <div class="col-box">
+          <h3 class="sec-h">二十支标纱 8.5% 统标二周年存废考</h3>
+          <p class="body-p">著者：陆景明（申江纺织调查组）</p>
+          <p class="body-p">自承宪十一年初权度仲裁院采纳帝国理化学士院恒温烘箱失重曲线、法定二十支棉纱公定回潮率为百分之八点五以来，倏忽已满二载。当年反对最烈者，莫过于仰赖喷水增重、锭子陈旧之小纱厂，谓「严标必毙华商」。</p>
+          <p class="body-p">今按两周年财务总账复核：申江、梁溪与通州三埠确有七家资本薄弱、屡遭烘检退货扣款之旧式小厂停闭或并入同业；然余下十二家率先添设烘箱自检、改配美棉之大中型华商纱厂，反凭「足重匀条」赢得华北与长江织布庄信赖。</p>
+        </div>
+
+        <div class="col-box">
+          <h3 class="sec-h">冬布满开与合标纱厂盈余回升</h3>
+          <p class="body-p">尤其去岁秋工潮平息与本年十一月新税则抬高外洋细布税负后，申江冬布织厂三班满开，二十支合标标纱每大包现货已自秋初之一百五十九圆涨至一百六十八圆五角。扣除原棉、工缴与月息八厘二之押汇利息，设备精良之大厂单包净利重返官圆七圆二角以上。</p>
+          <p class="body-p">反观曾私掺重水以图侥幸之厂号，不但遭纱业公所剥夺期货交割资格，银行亦拒收其栈单押汇。由此足见，百分之八点五回潮统标非但未扼杀华商纺业，反倒汰弱留强，为国纱筑起抵御外洋倾销之信用堤坝。</p>
+        </div>
+
+        <div class="col-box">
+          <h3 class="sec-h">枯水期夏口焦煤运价前瞻</h3>
+          <p class="body-p">著者：陈树藩（夏口分社特约经济员）</p>
+          <p class="body-p">入冬以来长江水位骤落，夏口江岸水尺较秋汛跌逾二十四英尺，汉阳、大冶与萍乡江段浅滩频现。吃水逾十二英尺之煤驳须中途减载过驳，致萍乡冶金焦煤运抵夏口江岸之脚价每公吨净增官圆九角五分，现货报官圆十六圆零五分。</p>
+          <p class="body-p">更兼渤海封冻在即，十一月二十二日劳合社通告直沽、芝罘冰险跳涨四成半至八成，申江与金陵部分厂矿已转询夏口煤栈并抢订虚夏、直浦铁路冬煤专列。预料十二月至开江前，夏口焦煤将稳守十六圆至十六圆八角高位。</p>
+        </div>
+      </div>
+
+      <div class="foot-bar">
+        <span>第 2 页</span>
+        <span>陆景明、陈树藩（申江总社 · 夏口分社）</span>
+        <span>东洋经济新报 &middot; 第 476 号</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: YEAR-END ADS, RAIL SCHEDULE & COLOPHON ==================== -->
+<section class="sheet" id="page-4">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+      <div class="run-bar">
+        <span>东洋经济新报 &middot; 第 476 号（承宪十三年十一月二十四日）</span>
+        <span>甲子年关实业商广 &middot; 冬季煤炭专列预约 &middot; 版权页</span>
+        <span class="folio-num">3</span>
+      </div>
+
+      <div class="ad-card">
+        <div class="ad-card-in">
+          <div class="ad-kicker">行业公所严正声明 &middot; ANTI-COUNTERFEITING NOTICE</div>
+          <h3 class="ad-head">申江华商纱厂联合会 &mdash; 二十支标纱防伪铅封严正声明</h3>
+          <p class="ad-body">近查有不法商贩于申江、梁溪市面私刻本会属下「金钟」「飞鹤」「双喜」等牌号商标，以含水逾百分之十一之劣质粗纱冒充合标二十支标纱低价倾销，既损买方织布断头率，复坏国纱信誉。兹经本会常会决议：自承宪十三年十二月一日起，凡会员厂出厂之二十支标纱大包，一律于包腰加压铅封并附权度仲裁院 8.5% 公定回潮率检验编号签。凡无铅封编号者概属伪冒，请各地纱布庄查验购办，举报查实按充公货值一成酬谢官圆。</p>
+          <div class="ad-foot">
+            <span>会址：申江大马路华商纱业公所</span>
+            <span>承宪十三年十一月二十四日布告</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-card">
+        <div class="ad-card-in">
+          <div class="ad-kicker">干线铁道冬运专告 &middot; IMPERIAL RAILWAYS WINTER COAL TRAINS</div>
+          <h3 class="ad-head">帝国铁路管理局 &mdash; 甲子冬季煤炭专列预约表（防渤海封冻与长江枯水）</h3>
+          <p class="ad-body">因应渤海冰期封冻加费及长江冬枯过驳迟滞，本局自十二月一日起于虚夏、直浦、定并干线加开整列煤炭专车（每列二十五辆三十吨高边敞车，净载七百五十公吨），优先供应申江、金陵、夏口及直沽发电厂、纱厂与机器厂冬煤。</p>
+          <table class="rail-mini-tbl">
+            <thead>
+              <tr>
+                <th>起运矿站</th>
+                <th>终到商埠</th>
+                <th>经由干线</th>
+                <th>整列运价（官圆/公吨）</th>
+                <th>预约截止日</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>开平・滦州</td><td>申江（龙江关渡）</td><td>直浦铁路联运</td><td>4.20 官圆（含过江费）</td><td>十二月五日</td>
+              </tr>
+              <tr>
+                <td>开平・滦州</td><td>直沽东站</td><td>虚榆直沽支线</td><td>1.35 官圆</td><td>随报随编</td>
+              </tr>
+              <tr>
+                <td>萍乡・夏口</td><td>金陵龙江关</td><td>虚夏—江轮联运</td><td>3.60 官圆</td><td>十二月八日</td>
+              </tr>
+              <tr>
+                <td>平定阳泉窑</td><td>联邦虚都 / 直沽</td><td>定并准轨干线</td><td>2.85 官圆</td><td>十二月十日</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ad-foot">
+            <span>预约须附当地商会保结并预缴运脚二成</span>
+            <span>接洽：各路局车务处货运股</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ad-card" style="margin-bottom:2.8mm;">
+        <div class="ad-card-in">
+          <div class="ad-kicker">岁末金融简讯 &middot; YEAR-END FINANCIAL BRIEF</div>
+          <h3 class="ad-head">江海鼎丰银行申江总行、夏口分行甲子年关营业与押汇展期启事</h3>
+          <p class="ad-body">本行承宪十三年度冬储原棉与焦煤栈单押汇额度增拨官圆三百万圆，凡持有申江华商纱厂联合会检验签或夏口赤燧煤油栈单之正派厂号，均可径赴本行押汇股核办九十日低息押款（月息八厘二至八厘六），并免费代收直浦、川夏铁路公债十二月到期息票。</p>
+          <div class="ad-foot">
+            <span>申江总行：黄浦津南段 &middot; 夏口分行：江岸大街</span>
+            <span>足色条银存底公开备查</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="colophon-box">
+        <div class="colophon-lines">
+          <p>编辑兼发行者：东洋经济新报社（申江总社 · 夏口分社联合刊行） &nbsp;&nbsp;|&nbsp;&nbsp; 主笔：周秉仁</p>
+          <p>申江总社：申江四马路中段东洋经济大楼 &nbsp;&nbsp;|&nbsp;&nbsp; 夏口分社：夏口江岸大智门东首</p>
+          <p>印刷所：申江商学铅印局（JIS B5 182&times;257mm 开本，赭红专色套印）</p>
+          <p>出版日期：承宪十三年十一月二十四日（1924-11-24） &nbsp;&nbsp;|&nbsp;&nbsp; 本号零售官圆三角，全年五十二期官圆十三圆</p>
+        </div>
+        <div class="ochre-seal">
+          <div class="ochre-seal-in">
+            <span>东洋</span>
+            <span>经济</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

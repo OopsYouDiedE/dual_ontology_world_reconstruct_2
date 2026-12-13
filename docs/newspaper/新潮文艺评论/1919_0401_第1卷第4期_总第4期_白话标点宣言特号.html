@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新潮文艺评论（第一卷第四期 · 总第四期 · 白话标点宣言特号）— 承宪八年四月一日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 285mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #cfc6b4; color: #2B2520;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #968c7c; }
+}
+.sheet {
+  width: 210mm; height: 285mm;
+  margin: 0 auto;
+  padding: 10mm 12mm 10mm 12mm;
+  background: #F2ECE0;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Page 1 Cover Frame */
+.cover-outer {
+  width: 100%; height: 265mm;
+  border: 2pt solid #44665E;
+  padding: 2.2pt;
+  position: relative;
+}
+.cover-inner {
+  width: 100%; height: 100%;
+  border: 0.75pt solid #44665E;
+  padding: 6mm 7mm 5.2mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Interior Book-Journal Frame (Pages 2-4, >=18% top/bottom breathing room) */
+.page-inner {
+  width: 100%; height: 265mm;
+  padding: 4mm 0 3mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.8mm;
+  margin-bottom: 4.5mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.14em;
+  color: #44665E;
+}
+.running-head .folio-num {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  font-size: 8.2pt;
+  color: #2B2520;
+}
+.page-footer {
+  margin-top: auto;
+  border-top: 0.75pt solid #44665E;
+  padding-top: 1.8mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.1em;
+  color: #5a5147;
+}
+
+/* Cover Masthead */
+.cover-en-bar {
+  text-align: center;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.28em;
+  color: #44665E;
+  border-bottom: 0.75pt solid #44665E;
+  padding-bottom: 2mm;
+  margin-bottom: 3.5mm;
+}
+.cover-title-row {
+  text-align: center;
+  margin-bottom: 2.6mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 34pt;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: #2B2520;
+  line-height: 1.12;
+}
+.cover-special-tag {
+  display: inline-block;
+  margin-top: 2.6mm;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.6pt;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  padding: 1.6mm 6.5mm 1.6mm 7.5mm;
+}
+.cover-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1.4pt solid #2B2520;
+  border-bottom: 0.75pt solid #2B2520;
+  padding: 1.8mm 1mm;
+  margin: 3mm 0 4.5mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  color: #2B2520;
+}
+
+/* Cover Typographic Manifesto Plaque */
+.cover-plaque {
+  border: 1.2pt solid #44665E;
+  padding: 2mm;
+  background: #EAE2D2;
+  margin-bottom: 4.5mm;
+}
+.cover-plaque-in {
+  border: 0.6pt solid #2B2520;
+  padding: 4.5mm 6mm;
+  text-align: center;
+}
+.plaque-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.26em;
+  color: #44665E;
+  margin-bottom: 2mm;
+}
+.plaque-quote {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.5pt;
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: 0.08em;
+  color: #2B2520;
+  margin: 0 0 2.5mm;
+}
+.plaque-punct {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11pt;
+  letter-spacing: 0.35em;
+  color: #44665E;
+  border-top: 0.6pt dotted #8c8172;
+  border-bottom: 0.6pt dotted #8c8172;
+  padding: 1.6mm 0;
+  margin: 0 0 2mm;
+}
+.plaque-sub {
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.8pt;
+  color: #463e36;
+  margin: 0;
+}
+
+/* Cover Lower 2-Column Split */
+.cover-lower {
+  display: flex;
+  gap: 6mm;
+  flex: 1;
+}
+.toc-col {
+  width: 56%;
+  border-right: 0.75pt solid #44665E;
+  padding-right: 5.5mm;
+}
+.manifesto-col {
+  width: 44%;
+  display: flex;
+  flex-direction: column;
+}
+.section-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #44665E;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.3mm;
+  margin: 0 0 3mm;
+}
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item {
+  border-bottom: 0.5pt dotted #8c8172;
+  padding: 1.6mm 0 1.7mm;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+}
+.toc-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  color: #2B2520;
+  line-height: 1.35;
+}
+.toc-pg {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  color: #44665E;
+  white-space: nowrap;
+}
+.toc-sub {
+  margin-top: 0.7mm;
+  font-family: "Local-ZhuqueFangsong", serif;
+  font-size: 7.6pt;
+  color: #5a5147;
+  line-height: 1.35;
+}
+.manifesto-body p {
+  margin: 0 0 2.6mm;
+  font-size: 8.6pt;
+  line-height: 1.64;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.manifesto-sig {
+  margin-top: auto;
+  text-align: right;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 8pt;
+  color: #44665E;
+  padding-top: 2mm;
+}
+.cover-foot {
+  margin-top: 3.4mm;
+  border-top: 1.4pt double #44665E;
+  padding-top: 2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.1em;
+  color: #463e36;
+}
+
+/* Interior Typography & 2-Column Layout */
+.article-header {
+  margin-bottom: 3.8mm;
+  border-bottom: 0.75pt solid #2B2520;
+  padding-bottom: 2.2mm;
+}
+.article-rubric {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #44665E;
+  margin-bottom: 1.2mm;
+}
+.article-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 16pt;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.24;
+  color: #2B2520;
+}
+.article-subtitle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1.5mm;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 8.4pt;
+  color: #544b42;
+}
+.two-col-ruled { display: flex; gap: 0; }
+.col-left {
+  border-right: 0.55pt solid #b8ae9c;
+  padding-right: 3.6mm;
+  width: 50%;
+}
+.col-right {
+  padding-left: 3.6mm;
+  width: 50%;
+}
+.essay-h3 {
+  margin: 2.8mm 0 1.4mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #44665E;
+  letter-spacing: 0.08em;
+}
+.essay-h3:first-child { margin-top: 0; }
+.body-p {
+  margin: 0 0 2.3mm;
+  font-size: 8.7pt;
+  line-height: 1.64;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.body-p:last-child { margin-bottom: 0; }
+
+/* Text-Emphasis Dots (着重号) */
+.emph-dot {
+  -webkit-text-emphasis: dot;
+  text-emphasis: dot;
+  -webkit-text-emphasis-position: under;
+  text-emphasis-position: under;
+  -webkit-text-emphasis-color: #44665E;
+  text-emphasis-color: #44665E;
+}
+
+/* Literary Tables & Framed Boxes */
+.lit-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3.2mm 0 2.4mm;
+  font-size: 7.6pt;
+  font-variant-numeric: tabular-nums;
+}
+.lit-table th {
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 1.6mm 2mm;
+  text-align: center;
+  border: 0.6pt solid #44665E;
+}
+.lit-table td {
+  padding: 1.5mm 2mm;
+  border: 0.55pt solid #9c9282;
+  background: #F2ECE0;
+  text-align: right;
+  line-height: 1.42;
+}
+.lit-table td.txt { text-align: left; }
+.lit-table td.ctr { text-align: center; }
+
+.poem-box {
+  border-left: 2pt solid #44665E;
+  background: #EAE2D2;
+  padding: 2.6mm 3.6mm;
+  margin-bottom: 2.8mm;
+}
+.poem-box:last-child { margin-bottom: 0; }
+.poem-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #2B2520;
+  margin: 0 0 1.2mm;
+}
+.poem-author {
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.6pt;
+  color: #44665E;
+  margin-left: 2mm;
+  font-weight: 400;
+}
+.poem-lines {
+  margin: 0;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 8.4pt;
+  line-height: 1.66;
+  color: #2B2520;
+}
+
+.ad-band {
+  margin-top: 3.6mm;
+  border: 1.2pt solid #44665E;
+  padding: 2.4mm 3.4mm;
+  background: #EAE2D2;
+}
+.ad-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.ad-grid td {
+  vertical-align: top;
+  padding: 0 2.4mm;
+  border-right: 0.6pt dotted #8c8172;
+}
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; border-right: none; }
+.ad-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.0pt;
+  font-weight: 700;
+  color: #44665E;
+  border-bottom: 0.6pt solid #44665E;
+  padding-bottom: 1mm;
+  margin-bottom: 1.4mm;
+}
+.ad-copy {
+  margin: 0;
+  font-size: 7.6pt;
+  line-height: 1.52;
+  text-align: justify;
+  color: #2B2520;
+}
+
+.colophon-bar {
+  margin-top: 3mm;
+  border-top: 1.4pt double #44665E;
+  border-bottom: 0.8pt solid #2B2520;
+  padding: 2.2mm 2.8mm;
+  background: #ECE4D4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-text {
+  font-size: 7.3pt;
+  line-height: 1.52;
+  color: #2B2520;
+}
+.seal-stamp {
+  border: 1.4pt solid #9B2C2C;
+  color: #9B2C2C;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  padding: 1.4mm 2.2mm;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一页：封面目录与卷首宣言 ==================== -->
+<section class="sheet" id="page-1">
+<div class="cover-outer"><div class="cover-inner">
+
+  <div class="cover-en-bar">THE NEW TIDE REVIEW &middot; VOL. I, NO. 4 (ISSUE 4) &middot; APRIL 1, 1919</div>
+
+  <div class="cover-title-row">
+    <h1 class="cover-title">新 潮 文 藝 評 論</h1>
+    <div class="cover-special-tag">白話標點宣言特號</div>
+  </div>
+
+  <div class="cover-meta-bar">
+    <span>第一卷 第四期（总第四期）</span>
+    <span>承宪八年四月一日 星期二（己未年三月初一）</span>
+    <span>十六开八十八页 · 每册官圆三角五分</span>
+  </div>
+
+  <div class="cover-plaque">
+    <div class="cover-plaque-in">
+      <div class="plaque-kicker">新 文 学 排 印 改 革 宣 言</div>
+      <p class="plaque-quote">「给旧铅字点上活呼吸：以白话明思理，以新式标点清句读。」</p>
+      <div class="plaque-punct">。　，　、　；　：　？　！　「 」　——　……　《 》</div>
+      <p class="plaque-sub">本刊全册采用横排与十二种新式标点符号，破除无标点密排旧习，倡东陆现代活文学之先声</p>
+    </div>
+  </div>
+
+  <div class="cover-lower">
+    <div class="toc-col">
+      <h2 class="section-kicker">本 期 要 目 &middot; CONTENTS</h2>
+      <ul class="toc-list">
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">白话新式标点与活文学刍议</span>
+            <span class="toc-pg">页 01</span>
+          </div>
+          <div class="toc-sub">陈寄庐 · 论十二种新式标点如何为书面白话注入现代逻辑</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">评旧式无标点铅印本之弊</span>
+            <span class="toc-pg">页 17</span>
+          </div>
+          <div class="toc-sub">林仲衡 · 申江四马路与金陵夫子庙旧书肆实查批评</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">虚都、申江、金陵十二家书局白话新书统计</span>
+            <span class="toc-pg">页 29</span>
+          </div>
+          <div class="toc-sub">本社调查科 · 承宪七至八年印数跃增一点八倍实证表件</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">白话小说：汽笛初响过运河</span>
+            <span class="toc-pg">页 36</span>
+          </div>
+          <div class="toc-sub">沈秋水 · 清明前江南运河石桥与内河小火轮纪事</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">新诗三首：春雨书院 · 金陵城垣 · 东津驳船</span>
+            <span class="toc-pg">页 54</span>
+          </div>
+          <div class="toc-sub">周微明、陆澄、许青 · 自由体白话新诗选辑</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">欧洲自然主义戏剧导读</span>
+            <span class="toc-pg">页 60</span>
+          </div>
+          <div class="toc-sub">郑伯言 · 译评易卜生与霍普特曼之社会问题剧</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="manifesto-col">
+      <h2 class="section-kicker">卷 首 语 &middot; EDITORIAL</h2>
+      <div class="manifesto-body">
+        <p>自铅活字输入东陆以来，坊间印行典籍报章虽日见其繁，然排印之法犹沿宋明木刻旧习：通篇密排无断，既不分行，亦少标点，读者非闭门揣摩半日，不能辨其句读与语气。</p>
+        <p>近来各省学堂倡言白话，报端渐见通俗短评，而排字房仍以无标点旧法相绳，致使活生生之口语陷于僵死铅块之中。本期特辟「白话标点宣言特号」，非徒为文字省力计，实欲为东陆现代思想争一清明之器。</p>
+        <p>盖无新式标点，则长句逻辑无由明晰，问答讽喻无从传神，而新文学亦终难脱旧式笔记之窠臼。愿与虚都、申江、金陵诸同人共勉之。</p>
+      </div>
+      <div class="manifesto-sig">新潮文艺评论联合编辑部 谨识<br>承宪八年四月一日</div>
+    </div>
+  </div>
+
+  <div class="cover-foot">
+    <span>联邦虚都 · 申江（华亭） · 金陵 联合编辑部</span>
+    <span>总发行：申江四马路新潮书社</span>
+  </div>
+
+</div></div>
+</section>
+
+<!-- ==================== 第二页：专论《白话新式标点与活文学刍议》与书业批评 ==================== -->
+<section class="sheet" id="page-2">
+<div class="page-inner">
+
+  <div class="running-head">
+    <span>新潮文艺评论 · 第一卷 第四期（总第四期）</span>
+    <span class="folio-num">— 02 —</span>
+    <span>白话标点宣言特号 · 承宪八年四月</span>
+  </div>
+
+  <div class="article-header">
+    <div class="article-rubric">特号专论 &middot; ESSAY ON VERNACULAR PUNCTUATION</div>
+    <h2 class="article-title">白话新式标点与活文学刍议</h2>
+    <div class="article-subtitle-row">
+      <span>论十二种新式标点如何为书面白话注入现代思理与鲜活声口</span>
+      <span>陈寄庐 · 写于联邦虚都东城寓所</span>
+    </div>
+  </div>
+
+  <div class="two-col-ruled">
+    <div class="col-left">
+      <h3 class="essay-h3">一、无标点旧习何以窒息文章生机</h3>
+      <p class="body-p">文学之有生命，在于能传当代人真切之声口与思理；而声口之抑扬顿挫、思理之起承转合，绝非单靠汉字排列所能尽达。古人读书，必先由塾师以朱笔圈点句读，然一遇长篇议论或复杂对白，圈点极易生歧。昔年曾有某省官书局重印明人笔记，全篇不加一逗，致将「此人不可与言，亦不可不与言」误读成相反之义，贻笑大方。</p>
+      <p class="body-p">今欲立东陆之活文学，首须确立<span class="emph-dot">白话与新式标点双轨并行</span>之规。白话者，取今日街头巷尾、学堂讲席间鲜活自然之语汇，破除陈腐典故与骈四俪六之虚饰；新式标点者，以句号定意、逗号停顿、顿号列举、分号并列、冒号总起、问号存疑、叹号传情、引号别引语、破折号转折、删节号留白、书名号标典籍、专名号标人地。十二符号各司其职，犹如乐谱之节拍，使纸上铅字顿生呼吸。</p>
+
+      <h3 class="essay-h3">二、破「泰西文法强加」之谬论</h3>
+      <p class="body-p">或有守旧先生讥讽曰：「标点乃泰西文法，岂可强加于华夏文章？」此说大谬。标点原非某一邦之私产，乃人类书面语言趋于精密之公器。况且今日联邦虚都、申江、金陵诸大学堂讲授物理、法学与经济学，句法日趋严密，若无分号与括号以清眉目，纵使鸿儒亦难卒读。本刊自创刊起即全册采用横排与新式标点，今岁春来，读者来函咸称省目爽心，足见时势所趋，不可逆也。</p>
+    </div>
+
+    <div class="col-right">
+      <h3 class="essay-h3">三、评旧式无标点铅印本之弊（林仲衡）</h3>
+      <p class="body-p">近旬余，仆遍访申江四马路与金陵夫子庙旧书肆，购得坊间新印石印与铅印杂书二十余种，翻检之下，颇觉痛心。多数书坊虽已购置西洋滚筒印机，排字却仍墨守旧辙：每页密密麻麻排满六百余字，不留段落空白，更无半枚标点。</p>
+      <p class="body-p">旧式无标点铅印本之弊，大端有三：其一，<span class="emph-dot">费时伤目</span>。青年学子每日课业繁重，阅读无标点之长文，往往须耗费三成光阴于猜度断句，反误深思；其二，<span class="emph-dot">易生误读</span>。凡遇人物对话与转述引文，无引号相隔，则主客混淆，不知何语出自作者，何语出自书中人；其三，<span class="emph-dot">阻滞白话普及</span>。凡识字初浅之厂矿学徒与女学新生，一见满纸密黑无隙之旧本即生畏难之心。</p>
+      <p class="body-p">所幸近两年来，联邦虚都、申江、金陵三地已有十二家开明书局率先改弦更张，在排字房添铸全套新式标点铜模，并严格校对段落。实测之下，新式标点白话书不仅未增滞销之忧，反倒因清晰易读而销量倍增。</p>
+    </div>
+  </div>
+
+  <h3 class="essay-h3" style="margin-top:4.5mm; text-align:center;">承宪七至八年虚都、申江、金陵十二家开明书局白话新书印行统计</h3>
+  <table class="lit-table">
+    <thead>
+      <tr>
+        <th style="width:20%;">书局所在埠口</th>
+        <th style="width:11%;">统计家数</th>
+        <th style="width:15%;">承宪七年种数</th>
+        <th style="width:16%;">承宪八年春种数</th>
+        <th style="width:14%;">单册平均印数</th>
+        <th style="width:12%;">平均定价</th>
+        <th style="width:12%;">同比增幅</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="txt">联邦虚都（幽州）</td>
+        <td class="ctr">4 家</td>
+        <td>38 种</td>
+        <td>64 种</td>
+        <td>3,400 册</td>
+        <td>4角3分</td>
+        <td class="ctr">增 1.9 倍</td>
+      </tr>
+      <tr>
+        <td class="txt">申江（华亭）</td>
+        <td class="ctr">5 家</td>
+        <td>52 种</td>
+        <td>89 种</td>
+        <td>4,200 册</td>
+        <td>4角1分</td>
+        <td class="ctr">增 1.8 倍</td>
+      </tr>
+      <tr>
+        <td class="txt">金陵（龙江关）</td>
+        <td class="ctr">3 家</td>
+        <td>24 种</td>
+        <td>41 种</td>
+        <td>2,600 册</td>
+        <td>4角2分</td>
+        <td class="ctr">增 1.7 倍</td>
+      </tr>
+      <tr>
+        <td class="txt">三埠十二家合计 / 均值</td>
+        <td class="ctr">12 家</td>
+        <td>114 种</td>
+        <td>194 种</td>
+        <td>3,550 册</td>
+        <td>4角2分</td>
+        <td class="ctr">增 1.8 倍</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="margin:0; font-size:7.3pt; color:#544b42; text-align:justify;">注：本社调查科承宪八年三月实查。上表白话新书悉数采用新式标点与分段排印，均价官圆四角二分，较承宪六年无标点旧本整体印行册数平均跃升一点八倍。</p>
+
+  <div class="page-footer">
+    <span>联邦虚都 · 申江 · 金陵 联合编辑部</span>
+    <span>承宪八年（1919）四月一日印行</span>
+  </div>
+
+</div>
+</section>
+
+<!-- ==================== 第三页：白话小说《汽笛初响过运河》与新诗三首 ==================== -->
+<section class="sheet" id="page-3">
+<div class="page-inner">
+
+  <div class="running-head">
+    <span>新潮文艺评论 · 第一卷 第四期（总第四期）</span>
+    <span class="folio-num">— 03 —</span>
+    <span>白话小说与新诗选辑</span>
+  </div>
+
+  <div class="article-header">
+    <div class="article-rubric">创作选辑 &middot; VERNACULAR FICTION &amp; NEW POETRY</div>
+    <h2 class="article-title">汽笛初响过运河</h2>
+    <div class="article-subtitle-row">
+      <span>清明前江南运河石桥与内河小火轮纪事</span>
+      <span>沈秋水 著</span>
+    </div>
+  </div>
+
+  <div class="two-col-ruled">
+    <div class="col-left">
+      <p class="body-p">清明前的江南运河，水面总是浮着一层薄薄的灰雾。石桥西头的周老先生把长衫下摆折在膝上，照例在临河茶楼的木窗边坐定，等着听每天清晨七点半从申江开往梁溪的头班内河小火轮拉响汽笛。</p>
+      <p class="body-p">五年前小火轮刚进这条老河道时，镇上摇木橹的船夫骂了整整一个秋天，说黑烟熏坏了河畔桑叶，机器声惊散了水底青鱼。周老先生那时也跟着叹气，觉得书房里背《左传》的韵味被那一声长鸣扯得粉碎。可今年春天，他竟每天早起半刻，专等那声汽笛。</p>
+      <p class="body-p">汽笛响起的时候，河面碎开两道雪白的水纹，紧接着桥洞下钻出小火轮黑漆漆的船头。船舱里挤满了回乡扫墓的账房、背着帆布书包的中学堂学生，还有提着蓝布包袱去申江东津纺纱厂做工的村姑。周老先生的侄儿阿诚便在船头朝他挥手，手里扬着一册刚从申江四马路买回来的新式标点白话书。</p>
+      <p class="body-p">「二叔，这回书里头全加了句号逗号，阿妹在灯下也能一口气念完三页啦！」阿诚隔着水雾喊道，声音半截落在风里，半截融在轮机突突的响动中。</p>
+      <p class="body-p">小火轮转过石桥弯道，灰雾渐渐散开，东边露出淡青色的春阳。周老先生端起粗瓷茶碗抿了一口，忽然觉得那声汽笛虽粗粝，却像一把剪子，<span class="emph-dot">把河岸上沉睡了几百年的旧雾剪开了一道口子</span>。</p>
+    </div>
+
+    <div class="col-right">
+      <h3 class="essay-h3">新诗三首 · 自由体白话诗选</h3>
+
+      <div class="poem-box">
+        <div class="poem-title">一、春雨书院<span class="poem-author">周微明</span></div>
+        <p class="poem-lines">细雨敲着书院廊下的青砖，<br>灰雀躲在旧匾额背后理着湿羽。<br>油灯下摊开一页新印的诗稿，<br>标点像雨滴一样，落在每个喘息的停顿里。<br>窗外丁香刚透出一星淡紫，<br>年轻的声音，正把陈旧的沉默轻轻推开。</p>
+      </div>
+
+      <div class="poem-box">
+        <div class="poem-title">二、金陵城垣<span class="poem-author">陆澄</span></div>
+        <p class="poem-lines">明代的老砖上长满野草与春苔，<br>铁道沿着城根蜿蜒向东伸展。<br>货车喷出白色的蒸汽，<br>掠过石砌的垛口，惊起一排白鸽。<br>石头沉默了五百年，<br>今天却听见底下铁轨叮当作响的节拍。</p>
+      </div>
+
+      <div class="poem-box">
+        <div class="poem-title">三、东津驳船<span class="poem-author">许青</span></div>
+        <p class="poem-lines">黄浦津的潮水在黎明前漫过石阶，<br>几十条满载原棉的驳船紧挨着泊岸。<br>脚夫肩上的麻袋沉重如山，<br>号子声粗哑，却比书斋里的律诗更真切。<br>天亮了，纱厂的烟囱升起第一缕灰烟，<br>新的一天，在汗水与机器声里醒来。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>新潮文艺评论 · 创作与新诗专栏</span>
+    <span>全册采用新式标点横排印行</span>
+  </div>
+
+</div>
+</section>
+
+<!-- ==================== 第四页：域外文艺导读、书业广告与版权栏 ==================== -->
+<section class="sheet" id="page-4">
+<div class="page-inner">
+
+  <div class="running-head">
+    <span>新潮文艺评论 · 第一卷 第四期（总第四期）</span>
+    <span class="folio-num">— 04 —</span>
+    <span>域外文艺导读与书业预告</span>
+  </div>
+
+  <div class="article-header">
+    <div class="article-rubric">域外文艺译介 &middot; EUROPEAN NATURALIST DRAMA</div>
+    <h2 class="article-title">欧洲自然主义戏剧导读</h2>
+    <div class="article-subtitle-row">
+      <span>评易卜生与霍普特曼之社会问题剧兼论东陆白话新剧前途</span>
+      <span>郑伯言 译述</span>
+    </div>
+  </div>
+
+  <div class="two-col-ruled">
+    <div class="col-left">
+      <h3 class="essay-h3">一、从王公传奇转向市井与厂矿</h3>
+      <p class="body-p">十九世纪下半叶欧洲剧坛之大变，莫过于自然主义戏剧之勃兴。自挪威易卜生（Henrik Ibsen）著《玩偶之家》《国民公敌》，以至德意志霍普特曼（Gerhart Hauptmann）写《织工》，剧作家一改昔日王公贵族之浪漫传奇，将目光直投于市井家庭之虚伪礼教、厂矿劳工之困苦与实业社会之伦理裂痕。</p>
+      <p class="body-p">在易卜生笔下，舞台不再是供人消遣的幻境，而是一间被拆去第四面墙的寻常客厅。娜拉离家时「砰」的一声关门响，震动了整个欧陆；霍普特曼在《织工》中更摒弃了单一英雄主角，让成群忍饥挨饿的织布工人共同成为戏剧的主人公。</p>
+    </div>
+
+    <div class="col-right">
+      <h3 class="essay-h3">二、东陆白话新剧之取法</h3>
+      <p class="body-p">自然主义戏剧最可为东陆新剧界取法者有二：第一，<span class="emph-dot">对话全用日常真切口语</span>，绝不堆砌矫揉造作之舞台唱腔，使观者如窥邻舍起居；第二，<span class="emph-dot">不强作大团圆之虚假收束</span>，而是把社会病灶赤裸裸呈于台前，逼使观众离场后犹自沉思。</p>
+      <p class="body-p">今日申江与联邦虚都文明新戏渐兴，每多流于庸俗滑稽之闹剧习气，或徒以新式布景炫人耳目。若新剧同人能潜心研读易卜生与霍普特曼诸作，以白话剧本为骨、以真切写实为魂，则东陆白话新剧大有可为。</p>
+    </div>
+  </div>
+
+  <div class="ad-band">
+    <div class="section-kicker" style="margin-bottom:2.2mm;">本 期 艺 文 书 业 预 告 &middot; ANNOUNCEMENTS</div>
+    <table class="ad-grid">
+      <tr>
+        <td>
+          <div class="ad-head">开明书局 · 《新潮白话丛书》</div>
+          <p class="ad-copy">第一辑收录白话小说、新诗选、欧洲短篇译丛及新式标点实用指南共六册，十六开道林纸精印、全加新式标点。原价官圆二圆八角，承宪八年四月底前预约特价官圆二圆二角，虚都、申江、金陵分馆同售。</p>
+        </td>
+        <td>
+          <div class="ad-head">金陵文华钢笔 · 国产自来水笔</div>
+          <p class="ad-copy">金尖耐磨流畅，蓄墨充足，最宜学界撰稿抄录新式标点白话文稿，免去蘸墨污手之苦。每支定价官圆一圆六角，附赠蓝黑墨水一小瓶，联邦虚都、申江、金陵各大书局文具部均售。</p>
+        </td>
+        <td>
+          <div class="ad-head">申江明德讲学会 · 春季讲演</div>
+          <p class="ad-copy">定于承宪八年四月十二日（星期六）午后二时，假申江大马路明德堂举行，主讲「新式标点与现代白话散文」。入场券每张官圆一角（大中学堂学生凭徽章半价），欢迎各界莅临。</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="colophon-bar">
+    <div class="colophon-text">
+      版权所有 · 翻印必究｜编辑者：新潮文艺评论联合编辑部（联邦虚都 · 申江 · 金陵）｜总发行所：申江四马路新潮书社｜印刷所：申江四马路文明铅印厂｜出版期：每月一日出版（本期承宪八年四月一日）｜定价：每册零售官圆三角五分，全年十二册官圆三圆六角，外埠平邮每册另加官圆二分。
+    </div>
+    <div class="seal-stamp">新潮社<br>检印讫</div>
+  </div>
+
+  <div class="page-footer">
+    <span>NP-16 · 新潮文艺评论（第一卷第四期）</span>
+    <span>The New Tide Review · April 1919</span>
+  </div>
+
+</div>
+</section>
+
+</body>
+</html>

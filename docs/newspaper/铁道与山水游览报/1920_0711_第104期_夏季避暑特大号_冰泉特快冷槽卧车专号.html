@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鐵道與山水遊覽報 第一百零四期（夏季避暑特大号）— 承宪九年七月十一日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 240mm 304mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #CFC7B4;
+  color: #1C252C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet {
+    margin: 0 auto 20px;
+    border: 1px solid #6E767C;
+  }
+}
+.sheet {
+  width: 240mm;
+  height: 304mm;
+  margin: 0 auto;
+  padding: 4.8mm 5.4mm 4.8mm;
+  background: #F5F0E1;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+.sheet-frame {
+  border: 2pt solid #1E4D7B;
+  padding: 1.8pt;
+  width: 100%;
+  height: 294.4mm;
+  position: relative;
+}
+.sheet.special-cover .sheet-frame {
+  border: 2.2pt double #A83226;
+}
+.sheet-inner {
+  border: 0.8pt solid #1C252C;
+  padding: 2.8mm 3.4mm 2.6mm;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.sheet.special-cover .sheet-inner {
+  border: 0.9pt solid #1E4D7B;
+}
+
+/* 铁道钴蓝双轨线性报头（纯 CSS，零矢量图、零渐变、零圆角） */
+.rail-track-bar {
+  border-top: 2.2pt solid #1E4D7B;
+  border-bottom: 2.2pt solid #1E4D7B;
+  padding: 0.7mm 0;
+  margin-bottom: 1.4mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.45em;
+  color: #1E4D7B;
+  background: #EAE3CE;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.special-ribbon {
+  background: #A83226;
+  color: #F5F0E1;
+  text-align: center;
+  padding: 1.2mm 3mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.5mm;
+}
+.mast-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #1E4D7B;
+  margin-bottom: 1.4mm;
+}
+.mast-tbl td {
+  vertical-align: middle;
+  padding-bottom: 1.4mm;
+}
+.ear-cell { width: 49mm; }
+.ear-box {
+  border: 1.2pt solid #1E4D7B;
+  padding: 1.2pt;
+  background: #ECE5D0;
+}
+.ear-box.red { border-color: #A83226; }
+.ear-in {
+  border: 0.6pt dashed #1E4D7B;
+  padding: 1.2mm 1.5mm;
+  text-align: center;
+}
+.ear-box.red .ear-in { border-color: #A83226; }
+.ear-h {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.2pt;
+  color: #1E4D7B;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.6mm;
+}
+.ear-h.red { color: #A83226; }
+.ear-p {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.7pt;
+  line-height: 1.32;
+  color: #1C252C;
+}
+.mast-zh {
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 27.5pt;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.06;
+  margin: 0 0 1mm;
+  text-align: center;
+  color: #1E4D7B;
+}
+.mast-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: #A83226;
+}
+.meta-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.1pt solid #1C252C;
+  margin-bottom: 1.8mm;
+}
+.meta-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  padding: 0.6mm 0 1mm;
+  color: #1C252C;
+  letter-spacing: 0.05em;
+}
+
+/* 主副标题与导语 */
+.headline-box {
+  background: #1E4D7B;
+  color: #F5F0E1;
+  text-align: center;
+  padding: 1.8mm 3mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.4pt;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.2mm;
+}
+.subhead-box {
+  border-top: 0.7pt solid #A83226;
+  border-bottom: 1.2pt solid #1E4D7B;
+  background: #EAE2CC;
+  text-align: center;
+  padding: 1mm 2.4mm;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  color: #A83226;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.6mm;
+}
+.lead-bar {
+  border: 0.9pt solid #1E4D7B;
+  background: #FAF6EA;
+  padding: 1.5mm 2.8mm;
+  margin-bottom: 1.8mm;
+  font-size: 7.8pt;
+  line-height: 1.46;
+  text-align: justify;
+}
+.lead-pill {
+  display: inline-block;
+  background: #A83226;
+  color: #F5F0E1;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.9pt;
+  padding: 0.3mm 1.8mm;
+  margin-right: 1.6mm;
+  letter-spacing: 0.1em;
+}
+
+/* 竖排 6 栏游记正版（右起竖排） */
+.v6-wrap {
+  border-top: 1.4pt solid #1E4D7B;
+  border-bottom: 1.4pt solid #1E4D7B;
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  margin-bottom: 2mm;
+}
+.v6-col {
+  width: 16.666%;
+  height: 126mm;
+  border-left: 0.65pt solid #9CA6AD;
+  padding: 1.8mm 1.8mm;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+  font-size: 7.8pt;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-align: justify;
+}
+.v6-col:last-child { border-left: none; }
+.v6-col.mid { height: 104mm; }
+.v6-col.short { height: 80mm; }
+.v-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  background: #1E4D7B;
+  color: #F5F0E1;
+  padding: 1.2mm 0.7mm;
+  margin-left: 1.2mm;
+  letter-spacing: 0.12em;
+}
+.v-kicker.red { background: #A83226; }
+.v-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10pt;
+  color: #1E4D7B;
+  border-left: 0.9pt solid #A83226;
+  padding-left: 1.1mm;
+  margin-left: 1.4mm;
+  letter-spacing: 0.08em;
+}
+.v-p {
+  margin: 0;
+  text-indent: 2em;
+}
+.v-p.noindent { text-indent: 0; }
+.em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+
+/* 版面眉脚与节条 */
+.folio-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #1E4D7B;
+  margin-bottom: 1.8mm;
+}
+.folio-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  padding-bottom: 1mm;
+  color: #1C252C;
+  letter-spacing: 0.06em;
+}
+.sec-bar {
+  background: #1E4D7B;
+  color: #F5F0E1;
+  border-left: 4.5pt solid #A83226;
+  padding: 1.3mm 2.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8pt;
+  letter-spacing: 0.14em;
+  margin: 0 0 1.6mm;
+}
+.sec-bar.red {
+  background: #A83226;
+  border-left-color: #1E4D7B;
+}
+
+/* 横排等宽时刻表与核价表 */
+table.rail-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.25pt;
+  line-height: 1.36;
+  margin: 0 0 2mm;
+}
+table.rail-tbl th {
+  background: #DCE3EA;
+  border-top: 1.4pt solid #1E4D7B;
+  border-bottom: 1pt solid #1E4D7B;
+  border-left: 0.5pt solid #7A8A96;
+  border-right: 0.5pt solid #7A8A96;
+  padding: 1.8pt 2.6pt;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 400;
+  text-align: left;
+  color: #1C252C;
+}
+table.rail-tbl td {
+  border: 0.5pt solid #94A0A8;
+  padding: 1.8pt 2.6pt;
+  vertical-align: top;
+  background: #FAF6EA;
+}
+table.rail-tbl tr.alt td {
+  background: #EFE9D7;
+}
+table.rail-tbl .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+}
+table.rail-tbl .time {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+}
+.tbl-note {
+  font-size: 6.9pt;
+  line-height: 1.4;
+  color: #45525C;
+  margin: -1mm 0 2mm;
+}
+
+/* 横排双栏与简讯盒 */
+.h-cols {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2mm;
+}
+.h-cols > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.6mm;
+  border-right: 0.65pt solid #9CA6AD;
+}
+.h-cols > tbody > tr > td:first-child { padding-left: 0; }
+.h-cols > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+.col-sub {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.2pt;
+  color: #1E4D7B;
+  border-bottom: 0.9pt solid #A83226;
+  padding-bottom: 0.6mm;
+  margin: 0 0 1.2mm;
+  letter-spacing: 0.06em;
+}
+p.zh {
+  font-size: 7.8pt;
+  line-height: 1.48;
+  text-indent: 2em;
+  text-align: justify;
+  margin: 0 0 1.2mm;
+}
+p.zh.compact {
+  font-size: 7.45pt;
+  line-height: 1.42;
+  margin-bottom: 1mm;
+}
+.info-card {
+  border: 1.2pt solid #1E4D7B;
+  padding: 1.2pt;
+  background: #EDE6D3;
+  margin-bottom: 1.8mm;
+}
+.info-card-in {
+  border: 0.6pt dashed #A83226;
+  padding: 1.8mm 2.4mm;
+}
+.info-title {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  color: #A83226;
+  border-bottom: 0.7pt solid #1E4D7B;
+  padding-bottom: 0.6mm;
+  margin-bottom: 1mm;
+  letter-spacing: 0.1em;
+}
+
+/* 时代商启三格与报尾剪角券 */
+.ad-tri {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2mm;
+}
+.ad-tri td {
+  width: 33.333%;
+  vertical-align: top;
+  padding: 0 1.3mm;
+}
+.ad-tri td:first-child { padding-left: 0; }
+.ad-tri td:last-child { padding-right: 0; }
+.ad-card {
+  border: 1.4pt solid #1E4D7B;
+  padding: 1.3pt;
+  background: #EFE8D4;
+}
+.ad-card-in {
+  border: 0.7pt solid #1C252C;
+  padding: 2mm 2.2mm;
+  min-height: 66mm;
+}
+.ad-bar {
+  background: #1E4D7B;
+  color: #F5F0E1;
+  text-align: center;
+  padding: 1.2mm 1.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.4mm;
+}
+.ad-bar.red { background: #A83226; }
+.ad-p {
+  font-size: 7.3pt;
+  line-height: 1.44;
+  text-align: justify;
+  margin: 0 0 1.4mm;
+}
+.ad-price {
+  border: 0.8pt solid #A83226;
+  background: #FAF6EA;
+  padding: 1mm 1.4mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.1pt;
+  color: #A83226;
+  margin-bottom: 1.2mm;
+  font-variant-numeric: tabular-nums;
+}
+.ad-foot {
+  border-top: 0.6pt dotted #1C252C;
+  padding-top: 0.9mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  color: #3E4B56;
+  text-align: center;
+}
+.coupon-box {
+  border: 1.6pt dashed #A83226;
+  background: #EFE5CE;
+  padding: 2.2mm 3mm;
+  margin-top: 1.6mm;
+}
+.coupon-tbl { width: 100%; border-collapse: collapse; }
+.coupon-tbl td { vertical-align: middle; }
+.coupon-stamp {
+  border: 1.5pt solid #A83226;
+  padding: 1.4mm 2.4mm;
+  text-align: center;
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 11.5pt;
+  color: #A83226;
+  background: #FAF6EA;
+  letter-spacing: 0.14em;
+}
+.page-foot {
+  position: absolute;
+  left: 3.4mm;
+  right: 3.4mm;
+  bottom: 2.2mm;
+  border-top: 0.9pt solid #1E4D7B;
+  padding-top: 0.9mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  color: #45525C;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：头版（双轨报头＋冰泉特快头条＋竖排六栏游记） ==================== -->
+<section class="sheet special-cover">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <div class="rail-track-bar">══╪══╪══╪══ 帝国干线铁道联营游览周刊 · 钴蓝双轨特印 ══╪══╪══╪══</div>
+      <div class="special-ribbon">◆ 夏季避暑特大号 · 冰泉特快双层冷槽卧车专刊 · 附四地避暑核价与匡庐轿资定章 ◆</div>
+
+      <table class="mast-tbl">
+        <tr>
+          <td class="ear-cell">
+            <div class="ear-box red"><div class="ear-in">
+              <div class="ear-h red">冰泉特快首试冷槽</div>
+              <div class="ear-p">单程加冰费官圆六角<br>盛京会宁沿途添冰消暑</div>
+            </div></div>
+          </td>
+          <td style="text-align:center;padding:0 2mm;">
+            <h1 class="mast-zh">鐵道與山水遊覽報</h1>
+            <div class="mast-en">THE RAILWAY &amp; SCENIC TRAVELLER</div>
+          </td>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-in">
+              <div class="ear-h">夏季特大号 · 八分</div>
+              <div class="ear-p">全刊十二版（存本四版）<br>申江直沽盛京会宁代售</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-tbl">
+        <tr>
+          <td style="width:24%;">第一百零四期（夏季特大号）</td>
+          <td style="width:46%;text-align:center;">承宪九年七月十一日 星期日（庚申五月廿六）</td>
+          <td style="width:30%;text-align:right;">申江・直沽・盛京・会宁・夏口・渝州</td>
+        </tr>
+      </table>
+
+      <div class="headline-box">冰泉特快初挂双层冷槽卧车 戴河浦匡庐莫干山避暑联票即日开售</div>
+      <div class="subhead-box">盛京会宁干线沿途添冰消暑　附海阳崂山与浔阳登山旅社实测价目</div>
+
+      <div class="lead-bar">
+        <span class="lead-pill">特大号导语</span>三伏将届，炎氛灼人。关东兴安暨铁道联营体恤客旅，特于今夏首试冰泉特快双层冰槽卧车，冷气沁脾，并备海阳匡庐往返联票。本特大号详录冷槽结构、干线暑期时刻与四大避暑胜地实地核价。
+      </div>
+
+      <!-- 竖排 6 栏核心报道与海阳崂山游记（右起竖排） -->
+      <div class="v6-wrap">
+        <div class="v6-col">
+          <span class="v-kicker red">头版特电</span>
+          <span class="v-head">冰泉特快冷槽初启</span>
+          <p class="v-p">〔本报申江・盛京联电〕入暑以来，关内与关东赤日当空，午间车厢闷热殊甚。关东兴安铁道局会同直浦、申陵及关东干线联营处，经去岁今春两度试制，自承宪九年七月十二日起，于申江—直沽—盛京—会宁干线「冰泉特快」正式加挂<span class="em-dot">双层冷槽卧车</span>二节。</p>
+        </div>
+        <div class="v6-col">
+          <p class="v-p noindent">该车顶壁俱采双层红松保温夹板，顶层内置镀锌铁皮蓄冰槽，每车一次装天然河窖厚冰两吨半。车行之际，借车顶进风斗引入清风，经冰槽降温后再由铜网风口徐徐吹入各包房，实测车内较外间凉爽八至十度，宛如身处清秋竹阁。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">加冰六角沿途补窖</span>
+          <p class="v-p">凡购软卧（全程二十八圆五角）或头等（四十九圆）车票之旅客，仅须另缴单程加冰费官圆六角，即可享用全线冷槽清风。沿途直沽、榆关、盛京、宽城子四大机务段均已备妥地窖冰库，停站十五分钟内自车顶补冰换水，直抵会宁而不致断冷。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">干线边疆两相并进</span>
+          <p class="v-p">今春河西商运汽车公路甫通兰台、凉州、肃州（详载《西域丝棉与河西商讯》第三十四期），今夏帝国南北干线复创冷槽卧车之先河。边疆商道与干线近代化客运并驾齐驱，令海内商旅与消夏游人咸称大便，诚承宪九年交通盛事。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-kicker">北线游记</span>
+          <span class="v-head">海阳戴河浦观海记</span>
+          <p class="v-p">〔访员 沈季衡〕出榆关南望渤海，海阳（戴河浦）沙岸平阔二十余里，松林掩映，海风习习，向为联邦虚都与直沽人士消夏第一佳处。自直沽乘早班快车六小时即达支线小站，换毛驴或人力车一刻钟便抵东山海滨浴场，晨踏细沙、午啜酸梅，暑气全消。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">胶澳崂山清溪消夏</span>
+          <p class="v-p">若论山海奇绝，则推胶澳东郊崂山。由胶澳港乘游览马车东行两小时，入巨峰、北九水清溪之间，泉石冷冽，古观清幽。山中道院与海滨避暑旅社多备山泉冷浸瓜果，宿费较海阳略廉二成，夜深松风入户须覆薄棉，极宜携眷小住旬日。</p>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:0;">
+        <div class="info-card-in">
+          <div class="info-title">【本刊实测附记】冰泉特快双层冷槽卧车构造与温差实测简报</div>
+          <p class="zh compact" style="margin:0;text-indent:0;">承宪九年七月六日，本报访员随试运转列车自直沽东站北赴盛京、会宁实地量温：午后二时车外骄阳高达摄氏三十四点五度，普通二等车厢内三十三度，而双层冷槽卧车包房内恒定在二十五度至二十六度之间，微风徐徐且无煤烟侵扰。全程直沽、榆关、盛京三站补冰各耗十二分钟，未误正点一分。</p>
+        </div>
+      </div>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪九年七月十一日 · 第一百零四期第一版（夏季避暑特大号）</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：匡庐牯岭・莫干山竖排游记 ＋ 浔阳登山轿资公定章程 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">鐵道與山水遊覽報 · 第一百零四期</td>
+          <td style="width:34%;text-align:center;">匡庐莫干山避暑游记与轿资定章</td>
+          <td style="width:30%;text-align:right;">第二版 · 承宪九年七月十一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【山水实地游记】夏口浔阳登匡庐牯岭记 · 申杭干线赴莫干山竹海小记</div>
+
+      <!-- 竖排 6 栏游记 -->
+      <div class="v6-wrap">
+        <div class="v6-col mid">
+          <span class="v-kicker">长江线记</span>
+          <span class="v-head">自夏口顺流抵浔阳</span>
+          <p class="v-p">〔访员 程砚秋〕三伏之月，夏口江汉间蒸热难耐，欲觅清凉世界，莫过于顺流东下登匡庐牯岭。清晨自夏口登招商江轮，江风扑面，七小时即抵浔阳（庐山北麓水陆门户）。下船雇官验马车南行十六公里至莲花洞登山口，举目仰望，千仞叠翠，云雾如带。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-head">牯岭石屋云海听泉</span>
+          <p class="v-p">由莲花洞乘二人竹轿盘旋石阶而上，历三小时半即抵海拔千一百余公尺之牯岭街市。三伏午间犹须披薄呢外衫，入夜更须覆棉被而眠。谷中林荫石道整洁，清晨登含鄱口观鄱阳湖日出，午后游白鹿洞与三叠泉，泉声震谷，尘嚣暑气一时顿消。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-kicker red">江南线记</span>
+          <span class="v-head">申杭早车赴莫干山</span>
+          <p class="v-p">江南人士避暑，以莫干山最为便近。自申江北站乘申杭早快车至钱塘（临安）城站，转江海鼎丰内河小火轮抵三桥埠，再换山轿拾级而上。满山修竹蔽日，清风穿林如涛，剑池飞瀑寒气逼人，竹影摇曳间暑热无踪。</p>
+        </div>
+        <div class="v6-col mid">
+          <p class="v-p noindent">今夏莫干山中各旅社整修储水石池，清冽山泉直通浴房，并由申江按日运来冰柜与罐头鲜食。凡申江、姑苏、梁溪公务商界人士，借星期六午后乘车启程、星期日晚间返沪，周末二日往返亦极从容，诚江南消夏绝佳去处。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-kicker">防诈札记</span>
+          <span class="v-head">浔阳雇轿须验铜牌</span>
+          <p class="v-p">往岁暑期，浔阳江岸与莲花洞口常有野轿夫漫天索价，甚者行至好汉坡半途停轿勒索酒钱，令初游之客苦不堪言。今夏浔阳商务公所会同庐山路政局颁布公定轿资章程，所有合格轿夫一律佩挂编号铜牌，违约勒索者立予吊销牌照。</p>
+        </div>
+        <div class="v6-col mid">
+          <p class="v-p noindent">本报特将官定晴雨轿资、挑夫限重与投诉查验亭详录于下表，凡赴匡庐游人请照表以官圆现付，切勿贪图微利私雇无牌散轿。若遇雨天泥滑，加价不得逾官定上限，沿途茶水自便，轿夫不得强索额外酒资。</p>
+        </div>
+      </div>
+
+      <div class="sec-bar red">【公定章程】夏口・浔阳转登匡庐牯岭轿资与挑夫脚力公定表（单位：官圆）</div>
+      <table class="rail-tbl">
+        <thead>
+          <tr>
+            <th style="width:24%;">登山路线与轿种</th>
+            <th style="width:14%;">路程与耗时</th>
+            <th style="width:14%;">晴天公定轿资</th>
+            <th style="width:14%;">雨天加价上限</th>
+            <th style="width:19%;">挑夫限重与脚力</th>
+            <th style="width:15%;">查验与投诉站</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>莲花洞—牯岭街（二人竹轿）</td>
+            <td>12公里・3.5时</td>
+            <td class="num">2.40圆</td>
+            <td class="num">顶多加 0.50圆</td>
+            <td>限重50斤・1.10圆</td>
+            <td>莲花洞查验亭</td>
+          </tr>
+          <tr class="alt">
+            <td>莲花洞—牯岭街（四人山轿）</td>
+            <td>12公里・3.2时</td>
+            <td class="num">4.60圆</td>
+            <td class="num">顶多加 0.90圆</td>
+            <td>随身网篮每件 0.45圆</td>
+            <td>牯岭正街分所</td>
+          </tr>
+          <tr>
+            <td>好汉坡—含鄱口往返（竹轿）</td>
+            <td>9公里・半日</td>
+            <td class="num">1.80圆</td>
+            <td class="num">顶多加 0.40圆</td>
+            <td>候轿逾二时每时 0.25圆</td>
+            <td>含鄱口石亭茶社</td>
+          </tr>
+          <tr class="alt">
+            <td>浔阳码头—莲花洞马车接驳</td>
+            <td>16公里・1.5时</td>
+            <td class="num">包车 1.60圆</td>
+            <td class="num">不另加价</td>
+            <td>散座0.45圆・皮箱0.20圆</td>
+            <td>浔阳江岸联运站</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">〔浔阳商务公所通告〕凡雇轿客商请于莲花洞牌楼查验亭领取二联官印轿票，登顶后将副联交牯岭正街巡警分所验销，即可彻底杜绝半途加价之弊。</div>
+
+      <table class="h-cols" style="margin-top:1.8mm;margin-bottom:0;">
+        <tr>
+          <td style="width:50%;">
+            <div class="col-sub">夏口—浔阳暑期江轮航班备忘</div>
+            <p class="zh compact" style="margin:0;">招商与太古各江轮今夏每日晚九时自夏口开航，翌日晨四时半抵浔阳；日班则于晨七时开、午后二时抵浔阳。房舱票价官圆四圆二角，统舱一圆四角，船上供应冰镇井水与绿豆稀饭。</p>
+          </td>
+          <td style="width:50%;">
+            <div class="col-sub">申杭—三桥埠小火轮接驳提示</div>
+            <p class="zh compact" style="margin:0;">江海鼎丰内河小火轮每日晨八时半、午后一时半自钱塘武林门外开航，历四小时抵莫干山脚三桥埠。凡持「太湖轮渡暨申杭避暑联票」者优先登船，免在码头久候。</p>
+          </td>
+        </tr>
+      </table>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪九年七月十一日 · 第一百零四期第二版</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：承宪九年暑期干线快车时刻表 ＋ 四地避暑膳宿核价表 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">鐵道與山水遊覽報 · 第一百零四期</td>
+          <td style="width:34%;text-align:center;">暑期干线时刻表与四地旅社核价</td>
+          <td style="width:30%;text-align:right;">第三版 · 承宪九年七月十一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【干线时刻总表】承宪九年暑期申江—直沽—盛京—会宁「冰泉特快」时刻与票价表</div>
+      <table class="rail-tbl">
+        <thead>
+          <tr>
+            <th style="width:21%;">停靠干线大站</th>
+            <th style="width:11%;">累计里程</th>
+            <th style="width:19%;">北上 1 次（冰泉特快）</th>
+            <th style="width:19%;">南下 2 次（冰泉特快）</th>
+            <th style="width:30%;">沿途补冰与换乘注记</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>申江北站（始发）</td>
+            <td class="num">0公里</td>
+            <td class="time">08:30 开</td>
+            <td class="time">19:45 到</td>
+            <td>始发装窖冰 2.5 吨，接申杭早快车</td>
+          </tr>
+          <tr class="alt">
+            <td>金陵龙江关（渡江）</td>
+            <td class="num">312公里</td>
+            <td class="time">15:10 到 / 15:55 开</td>
+            <td class="time">12:20 到 / 13:05 开</td>
+            <td>铁道轮渡过江，无缝衔接直浦干线</td>
+          </tr>
+          <tr>
+            <td>直沽东站</td>
+            <td class="num">1,325公里</td>
+            <td class="time">次日 10:15 / 10:40</td>
+            <td class="time">次日 17:30 / 17:55</td>
+            <td>地窖补冰 15 分钟，接联邦虚都支线</td>
+          </tr>
+          <tr class="alt">
+            <td>海阳（戴河浦支口）</td>
+            <td class="num">1,588公里</td>
+            <td class="time">次日 15:50 / 16:02</td>
+            <td class="time">次日 12:15 / 12:25</td>
+            <td>戴河浦避暑联票下车站，接浴场马车</td>
+          </tr>
+          <tr>
+            <td>榆关总站</td>
+            <td class="num">1,622公里</td>
+            <td class="time">次日 16:45 / 17:05</td>
+            <td class="time">次日 11:15 / 11:35</td>
+            <td>关内外机车换挂并检查冷槽排水</td>
+          </tr>
+          <tr class="alt">
+            <td>盛京总站</td>
+            <td class="num">2,040公里</td>
+            <td class="time">三日 02:20 / 02:45</td>
+            <td class="time">一日 01:40 / 02:05</td>
+            <td>关东机务段补冰，餐车通宵供热茶</td>
+          </tr>
+          <tr>
+            <td>会宁（混同江津）</td>
+            <td class="num">2,585公里</td>
+            <td class="time">三日 13:30 终到</td>
+            <td class="time">一日 14:40 始发</td>
+            <td>接混同江避暑小轮与北疆宽准轨</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-card">
+        <div class="info-card-in">
+          <div class="info-title">【申江—会宁全程官圆票价定章】（单位：官圆）</div>
+          <table class="rail-tbl" style="margin:0;">
+            <thead>
+              <tr>
+                <th style="width:22%;">席别与加费名目</th>
+                <th style="width:16%;">申江—直沽</th>
+                <th style="width:16%;">申江—海阳</th>
+                <th style="width:16%;">申江—盛京</th>
+                <th style="width:16%;">申江—会宁全程</th>
+                <th style="width:14%;">冷槽加冰费</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>硬座（三等）</td>
+                <td class="num">7.60圆</td>
+                <td class="num">9.20圆</td>
+                <td class="num">11.80圆</td>
+                <td class="num">14.80圆</td>
+                <td class="num">—（仅卧车）</td>
+              </tr>
+              <tr class="alt">
+                <td>软卧（二等卧铺）</td>
+                <td class="num">14.60圆</td>
+                <td class="num">17.80圆</td>
+                <td class="num">22.60圆</td>
+                <td class="num">28.50圆</td>
+                <td class="num">单程 +0.60圆</td>
+              </tr>
+              <tr>
+                <td>头等包房卧车</td>
+                <td class="num">25.20圆</td>
+                <td class="num">30.40圆</td>
+                <td class="num">38.80圆</td>
+                <td class="num">49.00圆</td>
+                <td class="num">单程 +0.60圆</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sec-bar red">【实地核价总表】海阳（戴河浦）・胶澳崂山・匡庐牯岭・莫干山四地避暑膳宿价目表</div>
+      <table class="rail-tbl">
+        <thead>
+          <tr>
+            <th style="width:15%;">避暑胜地</th>
+            <th style="width:17%;">查勘代表旅社</th>
+            <th style="width:16%;">每日宿费（单/双）</th>
+            <th style="width:17%;">每日膳费（中/西）</th>
+            <th style="width:15%;">避暑月租特惠</th>
+            <th style="width:20%;">实测气候与水质评注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>海阳（戴河浦）</td>
+            <td>东山海滨大旅社</td>
+            <td class="num">2.60 / 4.20圆</td>
+            <td class="num">中1.10・西1.80圆</td>
+            <td class="num">62.00圆（含餐）</td>
+            <td>海风爽朗，细沙浴场即达</td>
+          </tr>
+          <tr class="alt">
+            <td>胶澳崂山</td>
+            <td>北九水清溪别庄</td>
+            <td class="num">1.80 / 3.00圆</td>
+            <td class="num">中0.90・素0.75圆</td>
+            <td class="num">44.00圆（含餐）</td>
+            <td>山泉清甜，松风夜须盖被</td>
+          </tr>
+          <tr>
+            <td>匡庐牯岭</td>
+            <td>仙岩岭石屋饭店</td>
+            <td class="num">2.40 / 3.80圆</td>
+            <td class="num">中1.20・西1.90圆</td>
+            <td class="num">58.00圆（含餐）</td>
+            <td>海拔逾千公尺，须备油伞</td>
+          </tr>
+          <tr class="alt">
+            <td>莫干山</td>
+            <td>剑池翠竹旅馆</td>
+            <td class="num">2.20 / 3.50圆</td>
+            <td class="num">中1.00・西1.70圆</td>
+            <td class="num">52.00圆（含餐）</td>
+            <td>距申江钱塘近，周末最宜</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">〔本报核价说明〕上列价目均经本报特派访员于承宪九年六月下旬实地查勘核验，悉以官圆实收，各旅社不得巧立「冷气费」「山泉费」等名目重收杂费；若遇索价不符者，欢迎函告本报申江总社公布周知。</div>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪九年七月十一日 · 第一百零四期第三版</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：行旅随笔 ＋ 时代特约商启三格 ＋ 报尾避暑联票剪角券 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">鐵道與山水遊覽報 · 第一百零四期</td>
+          <td style="width:34%;text-align:center;">行旅随笔・时代商启与减价剪角</td>
+          <td style="width:30%;text-align:right;">第四版 · 承宪九年七月十一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【暑期行旅随笔】双层冷槽卧车夜间宿客须知与沿途饮水防暑要点</div>
+      <div class="v6-wrap" style="margin-bottom:2.2mm;">
+        <div class="v6-col short">
+          <span class="v-head">风门调温莫受凉</span>
+          <p class="v-p">乘冰泉特快双层冷槽卧车北上盛京、会宁者，夜间包房凉意袭人，车役均备纯棉夹被。体弱老幼及素畏风寒之客，可拨动铺顶铜制风门栓将冷气调小半格，以免夜间着凉。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">滚水茶炉免小账</span>
+          <p class="v-p">本特快车厢茶炉全昼夜供应沸水，沿途切忌于月台生饮未经煮沸之井水或生瓜冷饮。铁道联营处已定章程：茶房泡茶添水悉属本职，不得向软卧头等客索取额外小账。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">行李托运防潮记</span>
+          <p class="v-p">赴海阳戴河浦与匡庐牯岭小住旬日者，衣箱书籍宜外加防潮油布捆扎，并于申江、直沽站预先办理铁道行李直挂，每五十公斤另收官圆四角五分，下车凭牌领取。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">莫干山竹林防蚊</span>
+          <p class="v-p">莫干山与匡庐谷中草木繁茂，黄昏散步宜备薄纱长衫及驱蚊花露水。山间石阶雨后微滑，宜穿麻底布鞋或软底胶鞋，切勿着光滑皮底硬鞋登山。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">会宁北疆夏游</span>
+          <p class="v-p">会宁（混同江津）三伏平均气温不过二十三度，乘冰泉特快终到后，可泛舟混同江心太阳岛，林木阴翳、江风微凉，实为北方极佳之避暑新胜地。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">来期预告</span>
+          <p class="v-p">本报第一百零五期将于七月十八日发行，拟详录盛京北陵避暑行记、直沽至胶澳海轮暑期班期，以及姑苏太湖荷花荡画舫实测价目，敬请垂注。</p>
+        </div>
+      </div>
+
+      <div class="sec-bar red">【时代特约商启】（本报严选信用商号，一切价目均以官圆实收）</div>
+      <table class="ad-tri">
+        <tr>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-bar">江海鼎丰太湖轮渡<br>暨申杭特快避暑联票</div>
+              <p class="ad-p">今夏避暑莫干山及钱塘西湖，选乘本联营特快最为称心。自申江北站启程，经钱塘直达三桥埠或泛舟太湖洞庭山，七日内往返有效，中途可于姑苏、梁溪停游一次，兼享小火轮优先登船之便。</p>
+              <div class="ad-price">往返避暑联票：每张 3.20圆</div>
+              <div class="ad-foot">申江北站联营窗口・钱塘城站・姑苏阊门码头</div>
+            </div></div>
+          </td>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-bar red">会宁混同江避暑饭店<br>北疆盛夏清凉如秋</div>
+              <p class="ad-p">本饭店坐落会宁（混同江津）江津大街滨江高坡，三层砖木凉台正对混同江碧波，微风终日不绝。楼内备有冰镇格瓦斯、鲜鱼西餐、红松浴室及网球草场。持「冰泉特快」车票入住者，房资照章九折优待。</p>
+              <div class="ad-price">临江客房：每日官圆 3.40圆起</div>
+              <div class="ad-foot">馆址：会宁混同江津江津大街十八号</div>
+            </div></div>
+          </td>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-bar">申江冠生园食品公司<br>三伏行旅罐头茶点</div>
+              <p class="ad-p">三伏长途乘车，沿途生冷瓜果最易伤胃。本园精制防潮铁听行旅罐头：陈皮梅、牛肉干、凤尾鱼、太仓肉松、杏仁酥饼，皆以净油密封，开听即食，经暑不馊，最宜冰泉特快及江轮客商随身佐茶。</p>
+              <div class="ad-price">防潮铁听：每听 0.25圆 至 0.60圆</div>
+              <div class="ad-foot">总号：申江大马路・各干线车站月台有售</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="coupon-box">
+        <table class="coupon-tbl">
+          <tr>
+            <td style="width:74%;padding-right:3mm;">
+              <div class="info-title" style="border-bottom-color:#A83226;margin-bottom:0.8mm;">【报尾虚线剪角券】承宪九年暑期海阳・匡庐・莫干山避暑联票二角减价凭券</div>
+              <p class="zh compact" style="margin:0;text-indent:0;">凡剪下本虚线凭券，于承宪九年七月十二日至八月三十一日间，持往申江、直沽、夏口、盛京各干线联营售票处购买海阳（戴河浦）、匡庐或莫干山往返避暑联票者，每券当场折抵官圆二角。每张联票限用一券，涂改无效，不得折换现钞。</p>
+            </td>
+            <td style="width:26%;">
+              <div class="coupon-stamp">特大号减价券<br>折抵官圆二角</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪九年七月十一日 · 第一百零四期第四版（夏季避暑特大号终）</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

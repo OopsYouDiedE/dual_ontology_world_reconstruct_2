@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新潮文艺评论（第六卷第十期 · 总第七十期 · 都市审美与默片艺评专号）— 承宪十三年十月一日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 210mm 285mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #cfc6b4; color: #2B2520;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #968c7c; }
+}
+.sheet {
+  width: 210mm; height: 285mm;
+  margin: 0 auto;
+  padding: 10mm 12mm 10mm 12mm;
+  background: #F2ECE0;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Page 1 Cover Frame */
+.cover-outer {
+  width: 100%; height: 265mm;
+  border: 2pt solid #44665E;
+  padding: 2.2pt;
+  position: relative;
+}
+.cover-inner {
+  width: 100%; height: 100%;
+  border: 0.75pt solid #44665E;
+  padding: 6mm 7mm 5.2mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Interior Book-Journal Frame (Pages 2-4, >=18% top/bottom breathing room) */
+.page-inner {
+  width: 100%; height: 265mm;
+  padding: 4mm 0 3mm;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.8mm;
+  margin-bottom: 4.5mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.4pt;
+  letter-spacing: 0.14em;
+  color: #44665E;
+}
+.running-head .folio-num {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  font-size: 8.2pt;
+  color: #2B2520;
+}
+.page-footer {
+  margin-top: auto;
+  border-top: 0.75pt solid #44665E;
+  padding-top: 1.8mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 6.8pt;
+  letter-spacing: 0.1em;
+  color: #5a5147;
+}
+
+/* Cover Masthead */
+.cover-en-bar {
+  text-align: center;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.26em;
+  color: #44665E;
+  border-bottom: 0.75pt solid #44665E;
+  padding-bottom: 2mm;
+  margin-bottom: 3.5mm;
+}
+.cover-title-row {
+  text-align: center;
+  margin-bottom: 2.6mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 34pt;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: #2B2520;
+  line-height: 1.12;
+}
+.cover-special-tag {
+  display: inline-block;
+  margin-top: 2.6mm;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.5pt;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  padding: 1.6mm 6mm 1.6mm 7mm;
+}
+.cover-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1.4pt solid #2B2520;
+  border-bottom: 0.75pt solid #2B2520;
+  padding: 1.8mm 1mm;
+  margin: 3mm 0 4.5mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 7.5pt;
+  letter-spacing: 0.08em;
+  color: #2B2520;
+}
+
+/* Cover Featured Typographic Plaque */
+.cover-plaque {
+  border: 1.2pt solid #44665E;
+  padding: 2mm;
+  background: #EAE2D2;
+  margin-bottom: 4.5mm;
+}
+.cover-plaque-in {
+  border: 0.6pt solid #2B2520;
+  padding: 4.5mm 6mm;
+  text-align: center;
+}
+.plaque-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.24em;
+  color: #44665E;
+  margin-bottom: 2mm;
+}
+.plaque-quote {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.56;
+  letter-spacing: 0.06em;
+  color: #2B2520;
+  margin: 0 0 2.2mm;
+}
+.plaque-sub {
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 7.9pt;
+  color: #463e36;
+  margin: 0;
+  border-top: 0.6pt dotted #8c8172;
+  padding-top: 1.8mm;
+}
+
+/* Cover Lower 2-Column Split */
+.cover-lower {
+  display: flex;
+  gap: 6mm;
+  flex: 1;
+}
+.toc-col {
+  width: 56%;
+  border-right: 0.75pt solid #44665E;
+  padding-right: 5.5mm;
+}
+.manifesto-col {
+  width: 44%;
+  display: flex;
+  flex-direction: column;
+}
+.section-kicker {
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.4pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #44665E;
+  border-bottom: 1.2pt solid #44665E;
+  padding-bottom: 1.3mm;
+  margin: 0 0 3mm;
+}
+.toc-list { list-style: none; margin: 0; padding: 0; }
+.toc-item {
+  border-bottom: 0.5pt dotted #8c8172;
+  padding: 1.6mm 0 1.7mm;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+}
+.toc-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.2pt;
+  font-weight: 700;
+  color: #2B2520;
+  line-height: 1.35;
+}
+.toc-pg {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  color: #44665E;
+  white-space: nowrap;
+}
+.toc-sub {
+  margin-top: 0.7mm;
+  font-family: "Local-ZhuqueFangsong", serif;
+  font-size: 7.6pt;
+  color: #5a5147;
+  line-height: 1.35;
+}
+.manifesto-body p {
+  margin: 0 0 2.6mm;
+  font-size: 8.6pt;
+  line-height: 1.64;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.manifesto-sig {
+  margin-top: auto;
+  text-align: right;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 8pt;
+  color: #44665E;
+  padding-top: 2mm;
+}
+.cover-foot {
+  margin-top: 3.4mm;
+  border-top: 1.4pt double #44665E;
+  padding-top: 2mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  letter-spacing: 0.1em;
+  color: #463e36;
+}
+
+/* Interior Typography & 2-Column Layout */
+.article-header {
+  margin-bottom: 3.6mm;
+  border-bottom: 0.75pt solid #2B2520;
+  padding-bottom: 2.2mm;
+}
+.article-rubric {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #44665E;
+  margin-bottom: 1.2mm;
+}
+.article-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 15.8pt;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.24;
+  color: #2B2520;
+}
+.article-subtitle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 1.5mm;
+  font-family: "Local-LXGWWenKai", serif;
+  font-size: 8.3pt;
+  color: #544b42;
+}
+.two-col-ruled { display: flex; gap: 0; }
+.col-left {
+  border-right: 0.55pt solid #b8ae9c;
+  padding-right: 3.6mm;
+  width: 50%;
+}
+.col-right {
+  padding-left: 3.6mm;
+  width: 50%;
+}
+.essay-h3 {
+  margin: 2.8mm 0 1.4mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.7pt;
+  font-weight: 700;
+  color: #44665E;
+  letter-spacing: 0.08em;
+}
+.essay-h3:first-child { margin-top: 0; }
+.body-p {
+  margin: 0 0 2.2mm;
+  font-size: 8.65pt;
+  line-height: 1.63;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B2520;
+}
+.body-p:last-child { margin-bottom: 0; }
+
+/* Text-Emphasis Dots (着重号) */
+.emph-dot {
+  -webkit-text-emphasis: dot;
+  text-emphasis: dot;
+  -webkit-text-emphasis-position: under;
+  text-emphasis-position: under;
+  -webkit-text-emphasis-color: #44665E;
+  text-emphasis-color: #44665E;
+}
+
+/* Debate Box */
+.debate-box {
+  margin-top: 3.8mm;
+  border: 1.1pt solid #44665E;
+  background: #EAE2D2;
+  padding: 3mm 3.8mm;
+}
+.debate-tag {
+  display: inline-block;
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 0.5mm 2.2mm;
+  margin-bottom: 1.4mm;
+}
+
+/* Literary Tables */
+.lit-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0 2.2mm;
+  font-size: 7.5pt;
+  font-variant-numeric: tabular-nums;
+}
+.lit-table th {
+  background: #44665E;
+  color: #F2ECE0;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  padding: 1.6mm 2mm;
+  text-align: center;
+  border: 0.6pt solid #44665E;
+}
+.lit-table td {
+  padding: 1.5mm 2mm;
+  border: 0.55pt solid #9c9282;
+  background: #F2ECE0;
+  text-align: right;
+  line-height: 1.42;
+}
+.lit-table td.txt { text-align: left; }
+.lit-table td.ctr { text-align: center; }
+
+.ad-band {
+  margin-top: 3.6mm;
+  border: 1.2pt solid #44665E;
+  padding: 2.4mm 3.4mm;
+  background: #EAE2D2;
+}
+.ad-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.ad-grid td {
+  vertical-align: top;
+  padding: 0 2.4mm;
+  border-right: 0.6pt dotted #8c8172;
+}
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; border-right: none; }
+.ad-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9.0pt;
+  font-weight: 700;
+  color: #44665E;
+  border-bottom: 0.6pt solid #44665E;
+  padding-bottom: 1mm;
+  margin-bottom: 1.4mm;
+}
+.ad-copy {
+  margin: 0;
+  font-size: 7.6pt;
+  line-height: 1.52;
+  text-align: justify;
+  color: #2B2520;
+}
+
+.colophon-bar {
+  margin-top: 3mm;
+  border-top: 1.4pt double #44665E;
+  border-bottom: 0.8pt solid #2B2520;
+  padding: 2.2mm 2.8mm;
+  background: #ECE4D4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4mm;
+}
+.colophon-text {
+  font-size: 7.3pt;
+  line-height: 1.52;
+  color: #2B2520;
+}
+.seal-stamp {
+  border: 1.4pt solid #9B2C2C;
+  color: #9B2C2C;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.6pt;
+  font-weight: 700;
+  padding: 1.4mm 2.2mm;
+  letter-spacing: 0.14em;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一页：封面目录与卷首语 ==================== -->
+<section class="sheet" id="page-1">
+<div class="cover-outer"><div class="cover-inner">
+
+  <div class="cover-en-bar">THE NEW TIDE REVIEW &middot; VOL. VI, NO. 10 (ISSUE 70) &middot; OCTOBER 1, 1924</div>
+
+  <div class="cover-title-row">
+    <h1 class="cover-title">新 潮 文 藝 評 論</h1>
+    <div class="cover-special-tag">都市審美與默片藝評專號 · 科玄論戰白熱化特輯</div>
+  </div>
+
+  <div class="cover-meta-bar">
+    <span>第六卷 第十期（总第七十期）</span>
+    <span>承宪十三年十月一日 星期三（甲子年九月初三）</span>
+    <span>十六开八十八页 · 每册官圆四角</span>
+  </div>
+
+  <div class="cover-plaque">
+    <div class="cover-plaque-in">
+      <div class="plaque-kicker">甲 子 秋 季 思 想 与 艺 文 焦 点</div>
+      <p class="plaque-quote">「近来讲坛上颇有先生以为，有了机纱与统标，便能把人心一并称量妥帖。殊不知汽笛愈响，乡土裂痕愈深，这正是今日不得不辩的所在。」</p>
+      <p class="plaque-sub">科玄论战三篇对辩 · 吴郡秀州六村电灯与典当行实录 · 无声默片念白师声腔美学专论</p>
+    </div>
+  </div>
+
+  <div class="cover-lower">
+    <div class="toc-col">
+      <h2 class="section-kicker">本 期 要 目 &middot; CONTENTS</h2>
+      <ul class="toc-list">
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">科学与人生观之界限</span>
+            <span class="toc-pg">页 01</span>
+          </div>
+          <div class="toc-sub">周季平 · 评书院讲座派近年实证万能论兼及江南桑蚕村变迁</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">理智与度量：答玄学派论统标与乡土</span>
+            <span class="toc-pg">页 18</span>
+          </div>
+          <div class="toc-sub">丁文甫 · 以蚕种检疫与合作缫丝实账反驳实证过剩论</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">在汽笛与桑林之间：科玄两派的共同盲点</span>
+            <span class="toc-pg">页 31</span>
+          </div>
+          <div class="toc-sub">许清源 · 走出书院讲坛，直面农工生计与公共制度</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">江南桑蚕村的电灯与典当行</span>
+            <span class="toc-pg">页 42</span>
+          </div>
+          <div class="toc-sub">林秋实 · 甲子秋吴郡、秀州六村实地踏查与副业统计表</div>
+        </li>
+        <li class="toc-item">
+          <div class="toc-head-row">
+            <span class="toc-title">论无声默片念白师的声腔美学与观众分流</span>
+            <span class="toc-pg">页 60</span>
+          </div>
+          <div class="toc-sub">顾听风 · 从虚都新世界与申江明月影戏院看都市新审美</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="manifesto-col">
+      <h2 class="section-kicker">卷 首 语 &middot; EDITORIAL</h2>
+      <div class="manifesto-body">
+        <p>今岁甲子秋，海关新税则修订之辩方炽于申江、番禺与联邦虚都之间，而思想界与文艺界亦同步经历两场深流。</p>
+        <p>一者为延续两载有余之「科学与人生观」科玄论战，已由书院讲席延烧至江南桑蚕村之现实命运；二者为大埠影戏场中无声默片热潮勃兴，念白师凭三寸之舌与都市方言重塑大众审美，令白话新剧遭遇前所未有之观众分流。</p>
+        <p>本期合编三篇对辩、六村田野实录与默片艺评专论，期以冷静之笔纪甲子秋东陆城乡变迁与都市文化之真貌。</p>
+      </div>
+      <div class="manifesto-sig">新潮文艺评论联合编辑部 谨识<br>承宪十三年十月一日</div>
+    </div>
+  </div>
+
+  <div class="cover-foot">
+    <span>联邦虚都 · 申江（华亭） · 金陵 联合编辑部</span>
+    <span>总发行：申江四马路新潮书社</span>
+  </div>
+
+</div></div>
+</section>
+
+<!-- ==================== 第二页：科玄论战三篇对辩 ==================== -->
+<section class="sheet" id="page-2">
+<div class="page-inner">
+
+  <div class="running-head">
+    <span>新潮文艺评论 · 第六卷 第十期（总第七十期）</span>
+    <span class="folio-num">— 02 —</span>
+    <span>科玄论战白热化特辑 · 承宪十三年十月</span>
+  </div>
+
+  <div class="article-header">
+    <div class="article-rubric">科玄论战三篇对辩 &middot; SCIENCE VS. METAPHYSICS SYMPOSIUM</div>
+    <h2 class="article-title">科学与人生观之界限</h2>
+    <div class="article-subtitle-row">
+      <span>评书院讲座派近年实证万能论兼及江南桑蚕村变迁</span>
+      <span>周季平 · 丁文甫 · 许清源</span>
+    </div>
+  </div>
+
+  <div class="two-col-ruled">
+    <div class="col-left">
+      <h3 class="essay-h3">首辩：烘箱岂能称量人心（周季平）</h3>
+      <p class="body-p">近来讲坛上颇有先生以为，有了机纱与统标，便能把人心一并称量妥帖。殊不知汽笛愈响，乡土裂痕愈深，这正是今日不得不辩的所在。</p>
+      <p class="body-p">自承宪十一年以来，科学实证派诸君挟权度统标、恒温烘箱与铁路测绘之威，宣称人生一切价值判断皆可纳入因果律与统计学之网罗。诚然，二十支棉纱之百分之八点五公定回潮率，可以摄氏一百零五度烘箱称量无误；铁路铁轨之千四百三十五公厘轨距，可以因瓦基线尺精确校定。然而，当江南桑蚕村之农妇因洋丝跌价、电灯入村而不得不将祖传银簪送入典当行时，<span class="emph-dot">哪一只烘箱能称量她心头之怅惘</span>？</p>
+      <p class="body-p">科学之长在于「格物致用」，其界限亦恰在于此：它能说明世界如何运转，却无权僭越而断言人生为何值得活。若任由实证万能论将人压缩为机器旁之工时数字，则虽厂房林立，终不免沦为无魂之铁壳文明。</p>
+    </div>
+
+    <div class="col-right">
+      <h3 class="essay-h3">次辩：理智与度量（丁文甫）</h3>
+      <p class="body-p">拜读周季平先生大作，深佩其悯农之心，然于其归咎科学实证之论，则不敢苟同。周先生以江南桑蚕村典当行兴盛为例，谓科学不能安顿人心；殊不知农家之所以受困于高利贷与劣茧压价，恰恰并非因为科学太多，而是因为<span class="emph-dot">乡土金融、蚕种改良与农产度量衡中的科学太少</span>！</p>
+      <p class="body-p">试看过去五年江南六县蚕丝变迁：凡率先引入科学微粒子病检疫蚕种、改用新式合作缫丝之村社，生丝品级跃升，每担售价反较旧法土丝高出三十余官圆；反之，固守旧俗、拒绝验茧统标之村落，方才在海关修税与外洋竞争中节节败退。玄学派动辄以「直觉」「自由意志」自高，却拿不出一张救济农家副业之实账。唯有以冷静理智与精确度量扫除盘剥，百姓始得温饱，而后方有余力谈论尊严。</p>
+    </div>
+  </div>
+
+  <div class="debate-box">
+    <div class="debate-tag">三辩评议 · 许清源</div>
+    <h3 class="essay-h3" style="margin-top:0;">在汽笛与桑林之间：科玄两派的共同盲点</h3>
+    <p class="body-p">平心而论，科玄两派争辩逾二年，各执一端，其实共享着同一盲点：两派皆站在大学堂讲坛与都市报馆之上，将「科学」与「人生」抽象为两枚互相碰撞的哲学术语，却少有人真正弯下腰去，细听田间与车间里的真实呼吸。科学固不能替代诗歌与哀乐，但空谈心性亦绝不能替农家偿还典当票上的月息。东陆今日最急迫者，既非盲目崇拜冷冰冰的机器效率，亦非退回前现代的田园牧歌，而是在引入电灯、铁道与统标的同时，建立保障农工生计与人格尊严的公共制度与新文化审美。</p>
+  </div>
+
+  <div class="page-footer">
+    <span>联邦虚都 · 申江 · 金陵 联合编辑部</span>
+    <span>承宪十三年（1924）十月一日印行</span>
+  </div>
+
+</div>
+</section>
+
+<!-- ==================== 第三页：田野纪实与吴越六县副业收入表 ==================== -->
+<section class="sheet" id="page-3">
+<div class="page-inner">
+
+  <div class="running-head">
+    <span>新潮文艺评论 · 第六卷 第十期（总第七十期）</span>
+    <span class="folio-num">— 03 —</span>
+    <span>田野纪实与农村经济实查</span>
+  </div>
+
+  <div class="article-header">
+    <div class="article-rubric">田野纪实 &middot; RURAL FIELDWORK REPORT</div>
+    <h2 class="article-title">江南桑蚕村的电灯与典当行：甲子秋吴郡、秀州六村实录</h2>
+    <div class="article-subtitle-row">
+      <span>海关修税前夕的城乡剪影与五年副业收入实证调查</span>
+      <span>林秋实 · 承宪十三年九月实地踏查</span>
+    </div>
+  </div>
+
+  <div class="two-col-ruled">
+    <div class="col-left">
+      <p class="body-p">甲子秋九月初，仆携带记录簿与照相机，沿内河小轮走访吴郡与秀州交界处六个传统桑蚕村落。最令外乡人触目惊心的景象，莫过于村头新架起的杉木电杆与镇口高墙大院的典当行隔河相望。</p>
+      <p class="body-p">三年前，邻镇机缫丝厂拉来电线，村里两家大户与公所率先装上了十六支光电灯泡，夜里白光雪亮，引得孩童拍手称奇。然而电灯照亮的并非普遍丰足。受近两年国际丝价波动与今秋海关新税则修订前夕商栈观望影响，传统手工土丝销路剧缩，每斤土丝较承宪八年跌去三成有余；与此同时，洋煤油、细盐与化肥价钱却节节攀升。</p>
+    </div>
+
+    <div class="col-right">
+      <p class="body-p">在秀州南乡一处老典当行柜台前，仆亲见四位提着蓝布包袱的蚕妇排队典当过冬棉袄与陪嫁锡壶，换取官圆三五圆以补青黄不接之米钱。柜台高逾五尺，当票上的月息二分半，压得农家喘不过气来。</p>
+      <p class="body-p">反观距此十里之新式合作蚕社，因全村合股购入无病改良蚕种，并送青年女眷入申江及梁溪近郊新式丝厂、纱厂做工，按月寄回官圆工薪，家计反倒稳中有升。<span class="emph-dot">电灯与典当行并峙江南水乡</span>，正是甲子秋东陆城乡剧变最真实的一幅剪影。</p>
+    </div>
+  </div>
+
+  <h3 class="essay-h3" style="margin-top:4.5mm; text-align:center;">吴越六县农家副业收入对照表（承宪八年至十三年 · 单位：官圆 / 年）</h3>
+  <table class="lit-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">农家副业类别</th>
+        <th style="width:13%;">承宪八年<br>(1919)</th>
+        <th style="width:13%;">承宪十一年<br>(1922)</th>
+        <th style="width:13%;">承宪十三年<br>(1924)</th>
+        <th style="width:12%;">五年增减</th>
+        <th style="width:25%;">乡土变迁注脚</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="txt">传统手工育蚕与土丝</td>
+        <td>48圆2角</td>
+        <td>39圆6角</td>
+        <td>31圆8角</td>
+        <td class="ctr">减 34.0%</td>
+        <td class="txt">机缫冲击与土丝滞销，收益骤降</td>
+      </tr>
+      <tr>
+        <td class="txt">改良无病蚕种鲜茧</td>
+        <td>12圆4角</td>
+        <td>21圆5角</td>
+        <td>29圆4角</td>
+        <td class="ctr">增 137.1%</td>
+        <td class="txt">合作社推广科学检疫，鲜茧稳价</td>
+      </tr>
+      <tr>
+        <td class="txt">家织土布与草编副业</td>
+        <td>18圆5角</td>
+        <td>15圆2角</td>
+        <td>13圆6角</td>
+        <td class="ctr">减 26.5%</td>
+        <td class="txt">难敌申江机织细布，仅留自用</td>
+      </tr>
+      <tr>
+        <td class="txt">亲属入申江/梁溪厂矿汇款</td>
+        <td>9圆6角</td>
+        <td>24圆8角</td>
+        <td>38圆5角</td>
+        <td class="ctr">增 301.0%</td>
+        <td class="txt">青年外出入厂渐成农家现金支柱</td>
+      </tr>
+      <tr>
+        <td class="txt">全年副业毛收入合计</td>
+        <td>88圆7角</td>
+        <td>101圆1角</td>
+        <td>113圆3角</td>
+        <td class="ctr">增 27.7%</td>
+        <td class="txt">总账虽增，然现金开支与典当息亦涨</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="margin:0; font-size:7.3pt; color:#544b42; text-align:justify;">注：本社农村调查组抽样吴郡、秀州、梁溪等六县一百二十户农家实账核计。五年间传统土丝与家织土布锐减，而改良鲜茧与申江、梁溪厂矿汇款成为新支柱。</p>
+
+  <div class="page-footer">
+    <span>新潮文艺评论 · 社会调查与田野实录</span>
+    <span>全部账目按帝国官圆十进制核算</span>
+  </div>
+
+</div>
+</section>
+
+<!-- ==================== 第四页：默片念白师声腔美学专论、书业广告与版权栏 ==================== -->
+<section class="sheet" id="page-4">
+<div class="page-inner">
+
+  <div class="running-head">
+    <span>新潮文艺评论 · 第六卷 第十期（总第七十期）</span>
+    <span class="folio-num">— 04 —</span>
+    <span>都市审美与默片艺评专论</span>
+  </div>
+
+  <div class="article-header">
+    <div class="article-rubric">文艺批评 &middot; URBAN AESTHETICS &amp; SILENT FILM CRITICISM</div>
+    <h2 class="article-title">论无声默片念白师的声腔美学与白话新剧的观众分流</h2>
+    <div class="article-subtitle-row">
+      <span>当大银幕尚无真声，现场念白师如何以方言机锋重塑都市审美</span>
+      <span>顾听风 · 写于申江四马路</span>
+    </div>
+  </div>
+
+  <div class="two-col-ruled">
+    <div class="col-left">
+      <h3 class="essay-h3">一、银幕无声催生的光影配音诗人</h3>
+      <p class="body-p">甲子年秋，倘若有人问申江、联邦虚都与金陵三埠哪一类大众艺文场所最是门庭若市，答案既非高雅的音乐会，亦非苦心经营的白话文明新剧场，而是票价仅官圆一角二至二角的无声默片影戏院。</p>
+      <p class="body-p">今日大银幕上所映西洋滑稽片与国产伦理片，皆属无声默片，唯有光影流转与简短穿插字幕。正因银幕无声，遂催生出一门极具东陆都市审美特质的现场艺术——<span class="emph-dot">影戏念白师</span>。以仆近日先后观摩联邦虚都香厂新世界影戏场念白师与申江沪渎北岸明月影戏院陈幼梅之演出为例：上乘念白师绝非呆板照念字幕之读字匠，而是融合评书说表、评弹吴语韵白与都市俚语的现场配音诗人。</p>
+    </div>
+
+    <div class="col-right">
+      <h3 class="essay-h3">二、白话新剧为何遭遇观众分流</h3>
+      <p class="body-p">画面上汽车疾驰、账房追赶伙计，念白师声音随之疾转如爆豆；镜头切至寡母孤灯落泪，其声腔立时沉缓悲凉，配合台旁胡琴与手摇留声机，令满座识字与不识字之观众同喜同悲。</p>
+      <p class="body-p">此种声腔美学之崛起，对知识界所提倡之白话新剧形成了剧烈之观众分流。白话新剧票价动辄四角至六角，且台词常带书卷译文腔，令寻常市民望而却步；无声默片配现场念白师则以一角五分之亲民票价，将西洋现代节奏与本土方言幽默无缝熔于一炉。新剧同人与其徒然抱怨影戏院抢走观众，不如虚心走进暗黑影厅，学习如何用鲜活接地气的声口打动当代都市人心。</p>
+    </div>
+  </div>
+
+  <div class="ad-band">
+    <div class="section-kicker" style="margin-bottom:2.2mm;">本 期 艺 文 书 业 预 告 与 订 阅 启 事 &middot; NOTICES</div>
+    <table class="ad-grid">
+      <tr>
+        <td>
+          <div class="ad-head">金陵文华印书馆 · 社会调查丛刊</div>
+          <p class="ad-copy">《东陆社会调查丛刊》收录承宪十年至十三年江南桑蚕、华北矿工、川江航运与海关税则影响实录共四辑，附详细统计表件。十六开平装每册官圆五角，全四辑合购一圆八角。</p>
+        </td>
+        <td>
+          <div class="ad-head">申江大东眼镜行 · 科学验光</div>
+          <p class="ad-copy">延聘留洋验光技师坐堂，备有精密验光仪与各色玳瑁、金丝镜架，配光学镜片绝不伤目。每副定价官圆三圆二角起，学界师生凭校徽九折优待。地址：申江大马路东段。</p>
+        </td>
+        <td>
+          <div class="ad-head">本刊承宪十四年全年订阅</div>
+          <p class="ad-copy">甲子十月起本刊零售每册改定官圆四角；现提前征集承宪十四年（1925）全年订户，全年十二册仍享特惠官圆四圆（免本埠平邮费），腊月底前汇款至新潮书社加赠五年文选一册。</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="colophon-bar">
+    <div class="colophon-text">
+      版权所有 · 翻印必究｜编辑者：新潮文艺评论联合编辑部（联邦虚都 · 申江 · 金陵）｜总发行所：申江四马路新潮书社｜印刷所：申江四马路文明铅印厂｜出版期：每月一日出版（本期承宪十三年十月一日）｜定价：每册零售官圆四角，承宪十四年全年订阅官圆四圆。
+    </div>
+    <div class="seal-stamp">新潮社<br>检印讫</div>
+  </div>
+
+  <div class="page-footer">
+    <span>NP-16 · 新潮文艺评论（第六卷第十期）</span>
+    <span>The New Tide Review · October 1924</span>
+  </div>
+
+</div>
+</section>
+
+</body>
+</html>

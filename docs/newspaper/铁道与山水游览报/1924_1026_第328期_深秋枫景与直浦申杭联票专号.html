@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鐵道與山水遊覽報 第三百二十八期（深秋枫景与直浦申杭联票专号）— 承宪十三年十月二十六日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 240mm 304mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #CFC7B4;
+  color: #1C252C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet {
+    margin: 0 auto 20px;
+    border: 1px solid #6E767C;
+  }
+}
+.sheet {
+  width: 240mm;
+  height: 304mm;
+  margin: 0 auto;
+  padding: 4.8mm 5.4mm 4.8mm;
+  background: #F5F0E1;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+.sheet-frame {
+  border: 2pt solid #1E4D7B;
+  padding: 1.8pt;
+  width: 100%;
+  height: 294.4mm;
+  position: relative;
+}
+.sheet-inner {
+  border: 0.8pt solid #1C252C;
+  padding: 2.8mm 3.4mm 2.6mm;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* 铁道钴蓝双轨线性报头（纯 CSS，零矢量图、零渐变、零圆角） */
+.rail-track-bar {
+  border-top: 2.2pt solid #1E4D7B;
+  border-bottom: 2.2pt solid #1E4D7B;
+  padding: 0.7mm 0;
+  margin-bottom: 1.4mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.2pt;
+  letter-spacing: 0.45em;
+  color: #1E4D7B;
+  background: #EAE3CE;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.mast-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #1E4D7B;
+  margin-bottom: 1.4mm;
+}
+.mast-tbl td {
+  vertical-align: middle;
+  padding-bottom: 1.4mm;
+}
+.ear-cell { width: 49mm; }
+.ear-box {
+  border: 1.2pt solid #1E4D7B;
+  padding: 1.2pt;
+  background: #ECE5D0;
+}
+.ear-in {
+  border: 0.6pt dashed #1E4D7B;
+  padding: 1.2mm 1.5mm;
+  text-align: center;
+}
+.ear-h {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.1pt;
+  color: #1E4D7B;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.6mm;
+}
+.ear-p {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.7pt;
+  line-height: 1.32;
+  color: #1C252C;
+}
+.mast-zh {
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 27.5pt;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.06;
+  margin: 0 0 1mm;
+  text-align: center;
+  color: #1E4D7B;
+}
+.mast-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 8.2pt;
+  letter-spacing: 0.18em;
+  text-align: center;
+  color: #1C252C;
+}
+.meta-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.1pt solid #1C252C;
+  margin-bottom: 1.8mm;
+}
+.meta-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt;
+  padding: 0.6mm 0 1mm;
+  color: #1C252C;
+  letter-spacing: 0.05em;
+}
+
+/* 主副标题与导语 */
+.headline-box {
+  background: #1E4D7B;
+  color: #F5F0E1;
+  text-align: center;
+  padding: 1.8mm 3mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.2pt;
+  letter-spacing: 0.1em;
+  margin-bottom: 1.2mm;
+}
+.subhead-box {
+  border-top: 0.7pt solid #1E4D7B;
+  border-bottom: 1.2pt solid #1C252C;
+  background: #EAE2CC;
+  text-align: center;
+  padding: 1mm 2.4mm;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.4pt;
+  color: #1E4D7B;
+  letter-spacing: 0.07em;
+  margin-bottom: 1.6mm;
+}
+.lead-bar {
+  border: 0.9pt solid #1E4D7B;
+  background: #FAF6EA;
+  padding: 1.5mm 2.8mm;
+  margin-bottom: 1.8mm;
+  font-size: 7.8pt;
+  line-height: 1.46;
+  text-align: justify;
+}
+.lead-pill {
+  display: inline-block;
+  background: #1E4D7B;
+  color: #F5F0E1;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.9pt;
+  padding: 0.3mm 1.8mm;
+  margin-right: 1.6mm;
+  letter-spacing: 0.1em;
+}
+
+/* 竖排 6 栏游记正版（右起竖排） */
+.v6-wrap {
+  border-top: 1.4pt solid #1E4D7B;
+  border-bottom: 1.4pt solid #1E4D7B;
+  display: flex;
+  flex-direction: row-reverse;
+  width: 100%;
+  margin-bottom: 2mm;
+}
+.v6-col {
+  width: 16.666%;
+  height: 131mm;
+  border-left: 0.65pt solid #9CA6AD;
+  padding: 1.8mm 1.8mm;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  overflow: hidden;
+  font-size: 7.8pt;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  text-align: justify;
+}
+.v6-col:last-child { border-left: none; }
+.v6-col.mid { height: 112mm; }
+.v6-col.short { height: 80mm; }
+.v-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt;
+  background: #1E4D7B;
+  color: #F5F0E1;
+  padding: 1.2mm 0.7mm;
+  margin-left: 1.2mm;
+  letter-spacing: 0.12em;
+}
+.v-kicker.ink { background: #1C252C; }
+.v-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10pt;
+  color: #1E4D7B;
+  border-left: 0.9pt solid #1E4D7B;
+  padding-left: 1.1mm;
+  margin-left: 1.4mm;
+  letter-spacing: 0.08em;
+}
+.v-p {
+  margin: 0;
+  text-indent: 2em;
+}
+.v-p.noindent { text-indent: 0; }
+.em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+
+/* 版面眉脚与节条 */
+.folio-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.8pt double #1E4D7B;
+  margin-bottom: 1.8mm;
+}
+.folio-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  padding-bottom: 1mm;
+  color: #1C252C;
+  letter-spacing: 0.06em;
+}
+.sec-bar {
+  background: #1E4D7B;
+  color: #F5F0E1;
+  border-left: 4.5pt solid #1C252C;
+  padding: 1.3mm 2.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8pt;
+  letter-spacing: 0.14em;
+  margin: 0 0 1.6mm;
+}
+.sec-bar.ink {
+  background: #1C252C;
+  border-left-color: #1E4D7B;
+}
+
+/* 横排等宽时刻表与核价表 */
+table.rail-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.2pt;
+  line-height: 1.36;
+  margin: 0 0 2mm;
+}
+table.rail-tbl th {
+  background: #DCE3EA;
+  border-top: 1.4pt solid #1E4D7B;
+  border-bottom: 1pt solid #1E4D7B;
+  border-left: 0.5pt solid #7A8A96;
+  border-right: 0.5pt solid #7A8A96;
+  padding: 1.8pt 2.6pt;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 400;
+  text-align: left;
+  color: #1C252C;
+}
+table.rail-tbl td {
+  border: 0.5pt solid #94A0A8;
+  padding: 1.8pt 2.6pt;
+  vertical-align: top;
+  background: #FAF6EA;
+}
+table.rail-tbl tr.alt td {
+  background: #EFE9D7;
+}
+table.rail-tbl .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+}
+table.rail-tbl .time {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+}
+.tbl-note {
+  font-size: 6.9pt;
+  line-height: 1.4;
+  color: #45525C;
+  margin: -1mm 0 2mm;
+}
+
+/* 简讯盒与双栏 */
+.h-cols {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2mm;
+}
+.h-cols > tbody > tr > td {
+  vertical-align: top;
+  padding: 0 2.6mm;
+  border-right: 0.65pt solid #9CA6AD;
+}
+.h-cols > tbody > tr > td:first-child { padding-left: 0; }
+.h-cols > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+.col-sub {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.2pt;
+  color: #1E4D7B;
+  border-bottom: 0.9pt solid #1E4D7B;
+  padding-bottom: 0.6mm;
+  margin: 0 0 1.2mm;
+  letter-spacing: 0.06em;
+}
+p.zh {
+  font-size: 7.8pt;
+  line-height: 1.48;
+  text-indent: 2em;
+  text-align: justify;
+  margin: 0 0 1.2mm;
+}
+p.zh.compact {
+  font-size: 7.45pt;
+  line-height: 1.42;
+  margin-bottom: 1mm;
+}
+.info-card {
+  border: 1.2pt solid #1E4D7B;
+  padding: 1.2pt;
+  background: #EDE6D3;
+  margin-bottom: 1.8mm;
+}
+.info-card-in {
+  border: 0.6pt dashed #1C252C;
+  padding: 1.8mm 2.4mm;
+}
+.info-title {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  color: #1E4D7B;
+  border-bottom: 0.7pt solid #1E4D7B;
+  padding-bottom: 0.6mm;
+  margin-bottom: 1mm;
+  letter-spacing: 0.1em;
+}
+
+/* 时代商启三格与报尾剪角券 */
+.ad-tri {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 2mm;
+}
+.ad-tri td {
+  width: 33.333%;
+  vertical-align: top;
+  padding: 0 1.3mm;
+}
+.ad-tri td:first-child { padding-left: 0; }
+.ad-tri td:last-child { padding-right: 0; }
+.ad-card {
+  border: 1.4pt solid #1E4D7B;
+  padding: 1.3pt;
+  background: #EFE8D4;
+}
+.ad-card-in {
+  border: 0.7pt solid #1C252C;
+  padding: 2mm 2.2mm;
+  min-height: 66mm;
+}
+.ad-bar {
+  background: #1E4D7B;
+  color: #F5F0E1;
+  text-align: center;
+  padding: 1.2mm 1.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.4mm;
+}
+.ad-bar.ink { background: #1C252C; }
+.ad-p {
+  font-size: 7.3pt;
+  line-height: 1.44;
+  text-align: justify;
+  margin: 0 0 1.4mm;
+}
+.ad-price {
+  border: 0.8pt solid #1E4D7B;
+  background: #FAF6EA;
+  padding: 1mm 1.4mm;
+  text-align: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.1pt;
+  color: #1E4D7B;
+  margin-bottom: 1.2mm;
+  font-variant-numeric: tabular-nums;
+}
+.ad-foot {
+  border-top: 0.6pt dotted #1C252C;
+  padding-top: 0.9mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  color: #3E4B56;
+  text-align: center;
+}
+.coupon-box {
+  border: 1.6pt dashed #1E4D7B;
+  background: #EFE5CE;
+  padding: 2.2mm 3mm;
+  margin-top: 1.6mm;
+}
+.coupon-tbl { width: 100%; border-collapse: collapse; }
+.coupon-tbl td { vertical-align: middle; }
+.coupon-stamp {
+  border: 1.5pt solid #1E4D7B;
+  padding: 1.4mm 2.4mm;
+  text-align: center;
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 11.2pt;
+  color: #1E4D7B;
+  background: #FAF6EA;
+  letter-spacing: 0.14em;
+}
+.page-foot {
+  position: absolute;
+  left: 3.4mm;
+  right: 3.4mm;
+  bottom: 2.2mm;
+  border-top: 0.9pt solid #1E4D7B;
+  padding-top: 0.9mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.5pt;
+  color: #45525C;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：头版（双轨报头＋冬令运行图头条＋竖排六栏赏枫游记） ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <div class="rail-track-bar">══╪══╪══╪══ 帝国干线铁道联营游览周刊 · 深秋枫景与冬令运行专号 ══╪══╪══╪══</div>
+
+      <table class="mast-tbl">
+        <tr>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-in">
+              <div class="ear-h">直浦申杭深秋联票</div>
+              <div class="ear-p">栖霞天平红叶专列<br>往返八折 · 十日有效</div>
+            </div></div>
+          </td>
+          <td style="text-align:center;padding:0 2mm;">
+            <h1 class="mast-zh">鐵道與山水遊覽報</h1>
+            <div class="mast-en">THE RAILWAY &amp; SCENIC TRAVELLER</div>
+          </td>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-in">
+              <div class="ear-h">零售官圆五分</div>
+              <div class="ear-p">全刊八版（存本四版）<br>各干线车站书报亭代售</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-tbl">
+        <tr>
+          <td style="width:24%;">第三百二十八期（周日刊）</td>
+          <td style="width:46%;text-align:center;">承宪十三年十月二十六日 星期日（甲子九月廿八）</td>
+          <td style="width:30%;text-align:right;">申江・直沽・盛京・会宁・夏口・渝州</td>
+        </tr>
+      </table>
+
+      <div class="headline-box">十一月一日全国干线实施冬令运行图 金陵栖霞姑苏天平红叶专列开行</div>
+      <div class="subhead-box">盛京会宁防冻慢行与餐车暖汽定章　附出嘉峪关乘河西商车赴高昌转接庭州伊丽准轨实录</div>
+
+      <div class="lead-bar">
+        <span class="lead-pill">本期导语</span>霜降已过，北疆渐寒而江南枫叶正赤。自十一月一日起全国干线一体改行冬令运行图，北方全线通暖汽并设防冻慢行；江南则特辟栖霞、天平赏枫专列与直浦申杭联票，并附记者西出嘉峪关赴高昌实录。
+      </div>
+
+      <!-- 竖排 6 栏要闻与江南赏枫游记（右起竖排） -->
+      <div class="v6-wrap">
+        <div class="v6-col">
+          <span class="v-kicker">冬令改点</span>
+          <span class="v-head">全国干线冬令运行</span>
+          <p class="v-p">〔本报联邦虚都・申江联电〕帝国铁道调度局暨各大干线联营处会衔通告：自承宪十三年十一月一日零时起，全国直浦、申陵、申杭、虚夏及盛京—会宁干线全面切换冬令运行图。入冬后关东与北疆气候骤凛，盛京至会宁段增设<span class="em-dot">防冻慢行区段</span>，全程略增一时二十分以保万全。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">暖汽定章与餐车价</span>
+          <p class="v-p">北方各干线客车即日起全面开启车厢蒸汽暖汽管，直沽以北各次快车须保车温不低于摄氏十六度。铁道餐车冬令热食公定：全套热西餐每客官圆一圆二角（含热罗宋汤、煎牛排与红茶），热中餐四菜一汤官圆六角五分，三等车厢并按时推车售卖热面姜汤，严禁私抬餐价。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-kicker ink">深秋赏枫</span>
+          <span class="v-head">姑苏天平红叶如霞</span>
+          <p class="v-p">〔访员 顾采薇〕甲子深秋，天朗气清。申陵铁道局自十月下旬至十一月中旬每逢周末加开「红叶赏秋专列」，早七时自申江北站发车，一时半抵姑苏，换小轿西赴天平山。万笏朝天石下数百年古枫由橙入绯，如红霞覆坡，白云泉清冽可掬，游客席石啜茶，乐而忘返。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">金陵栖霞千佛丹林</span>
+          <p class="v-p">再乘专列西行抵金陵，出城东赴栖霞山。千佛岩畔满山丹枫夹杂翠柏银杏，夕阳斜照之际，层林尽染如锦缎。山门素斋馆今秋特备桂花栗子糕与热素面，定价官圆三角五分，清淡适口，为赏枫游人所称道。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">直浦申杭深秋联票</span>
+          <p class="v-p">今年直浦干线亦与申陵、申杭两路联手推出「直浦申杭深秋联票」。凡自直沽、管城南下经龙江关渡江游金陵栖霞、姑苏天平与钱塘西湖满觉陇秋桂者，往返联票一律照单程全价八折核收，十日内随停随游，含铁道轮渡费，省费省心。</p>
+        </div>
+        <div class="v6-col">
+          <span class="v-head">西行实录遥映边疆</span>
+          <p class="v-p">本报第二版特刊记者陆远舟新撰《出嘉峪关乘河西商车赴高昌转接庭州伊丽准轨实录》，与两周前《西域丝棉与河西商讯》高昌长绒棉准轨东运互为印证，并详列河西宿站与高昌以西未通铁道段换乘须知，供岁末西行客商考镜。</p>
+        </div>
+      </div>
+
+      <div class="info-card" style="margin-bottom:0;">
+        <div class="info-card-in">
+          <div class="info-title">【申陵周末红叶赏秋专列时刻简告】（十月廿五日至十一月十六日每逢星期六、日开行）</div>
+          <p class="zh compact" style="margin:0;text-indent:0;">去程专列：07:00 申江北站开 → 08:32 姑苏站到（赴天平山） → 12:18 金陵站到（赴栖霞山）。回程专列：16:40 金陵站开 → 20:15 姑苏站开 → 21:50 返抵申江北站。全列加挂观景餐车一节，凭「申陵赏枫联票」免购加急费。</p>
+        </div>
+      </div>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪十三年十月二十六日 · 第三百二十八期第一版</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：出嘉峪关西行高昌转接庭州伊丽准轨实录 ＋ 河西高昌接驳时刻表 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">鐵道與山水遊覽報 · 第三百二十八期</td>
+          <td style="width:34%;text-align:center;">出嘉峪关西行高昌准轨纪行专版</td>
+          <td style="width:30%;text-align:right;">第二版 · 承宪十三年十月二十六日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【边疆西行实录】出嘉峪关乘河西商运汽车赴高昌转接庭州—伊丽 1435mm 准轨客车记</div>
+
+      <!-- 竖排 6 栏西行游记 -->
+      <div class="v6-wrap">
+        <div class="v6-col mid">
+          <span class="v-kicker">西行纪行</span>
+          <span class="v-head">兰台发车穿河西廊</span>
+          <p class="v-p">〔特派记者 陆远舟〕承宪十三年九月下旬，余自长安西赴兰台（金城），亲历河西公路双吨商车与天山北麓一四三五公厘准轨全程。自金城铁桥北岸乘陇原润泽双吨商车启程，翻越乌鞘岭抵凉州，沿途见官办兰庭铁路勘测总队新埋之青石界桩绵延道旁。</p>
+        </div>
+        <div class="v6-col mid">
+          <p class="v-p noindent">按两周前《西域丝棉与河西商讯》第一百五十一期所载，凉州至甘州初测桩位方才公布，全线仍在勘测筹款期，尚未动工铺轨。故今日西行河西，仍全赖双吨商车，四日安抵肃州，沿途永登、凉州、甘州宿站热炕洁净，行旅甚安。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-head">出嘉峪关抵高昌棉乡</span>
+          <p class="v-p">由肃州西出雄伟之嘉峪关，步入戈壁驿道，经瓜州、猩猩峡行六日汽车（或廿四日大车）直入高昌盆地。深秋高昌葡萄藤叶微黄，棉田雪白无际，正值高昌、焉耆新季长绒棉开秤盛景，瀚海坤舆蒸汽打包厂机声隆隆，铁箍棉包堆积如山。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-head">庭州伊丽准轨通暖汽</span>
+          <p class="v-p">抵高昌南关后，交通面貌豁然一变：瀚海坤舆所营之庭州—高昌—伊丽一四三五公厘准轨客货列车每日对开，车厢宽敞且已试通蒸汽暖汽。余乘准轨北越达坂城峡谷抵庭州，复西赴玛纳斯、精河至伊丽，硬座仅十三圆八角，廿六小时即达。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-head">天山北麓冬前备防雪</span>
+          <p class="v-p">途经博格达北麓风口与果子沟峡谷时，见路旁已成批堆备红松木料与干垒块石。询诸随车机务员，知工程处拟于今冬明岁全面加固抗风雪路基并筑木石挡雪棚，以抗天山北麓隆冬风吹雪与雪崩，远景殊堪期待。</p>
+        </div>
+        <div class="v6-col mid">
+          <span class="v-kicker ink">郑重提点</span>
+          <span class="v-head">高昌以西未通铁道</span>
+          <p class="v-p">唯须郑重告诫诸君：<span class="em-dot">高昌以西经焉耆至疏勒全长一千二百八十公里仍未通铁道</span>。余在高昌南关亲见疏勒冬驼帮护商大队二百八十峰双峰驼整装东来，单峰载百五十公斤、脚力十六圆五角。欲西赴疏勒、于阗者，务须在高昌换乘驼帮随队宿营。</p>
+        </div>
+      </div>
+
+      <div class="sec-bar ink">【西行接驳总表】河西公路分段宿站与高昌—庭州—伊丽准轨接驳时刻价目表（单位：官圆）</div>
+      <table class="rail-tbl">
+        <thead>
+          <tr>
+            <th style="width:20%;">西行接驳区段</th>
+            <th style="width:21%;">交通工具与轨距路况</th>
+            <th style="width:10%;">里程</th>
+            <th style="width:13%;">秋末冬令耗时</th>
+            <th style="width:19%;">客票与驮运价目</th>
+            <th style="width:17%;">沿途宿站与备忘</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>兰台（金城）—凉州—肃州</td>
+            <td>河西公路双吨商车</td>
+            <td class="num">740公里</td>
+            <td>4日（五日一班）</td>
+            <td class="num">客24.00圆・货11.40圆</td>
+            <td>宿永登凉州・备防滑链</td>
+          </tr>
+          <tr class="alt">
+            <td>肃州—嘉峪关—瓜州—高昌</td>
+            <td>商车联运暨驿道大车</td>
+            <td class="num">980公里</td>
+            <td>车6日 / 大车24日</td>
+            <td class="num">商车34.00圆・大车14.50</td>
+            <td>出关验照・猩猩峡补水</td>
+          </tr>
+          <tr>
+            <td>高昌—庭州—伊丽</td>
+            <td>1435mm 准轨客货车</td>
+            <td class="num">690公里</td>
+            <td>26小时（冬限速）</td>
+            <td class="num">硬座13.80・软卧26.40</td>
+            <td>车厢通暖汽・接棉专列</td>
+          </tr>
+          <tr class="alt">
+            <td>高昌—焉耆—疏勒</td>
+            <td>未通铁道・冬驼帮大车</td>
+            <td class="num">1,280公里</td>
+            <td>28至32日</td>
+            <td class="num">单峰脚力 16.50圆</td>
+            <td>单峰载150公斤・随护商</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">〔互证附注〕高昌打包厂长绒棉分级行情与疏勒冬驼帮分段草料账目，可参看承宪十三年十月十二日出版之《西域丝棉与河西商讯》第一百五十一期。</div>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪十三年十月二十六日 · 第三百二十八期第二版</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：冬令干线改点对照表 ＋ 直浦申陵申杭赏枫联票价目表 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">鐵道與山水遊覽報 · 第三百二十八期</td>
+          <td style="width:34%;text-align:center;">冬令干线改点对照与深秋联票价表</td>
+          <td style="width:30%;text-align:right;">第三版 · 承宪十三年十月二十六日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【冬令改点总表】承宪十三年十一月一日全国干线快车冬令运行图对照表（单位：官圆）</div>
+      <table class="rail-tbl">
+        <thead>
+          <tr>
+            <th style="width:21%;">干线名称与起讫站</th>
+            <th style="width:13%;">夏令常态耗时</th>
+            <th style="width:13%;">冬令改点耗时</th>
+            <th style="width:27%;">冬令开行与暖汽防冻规程</th>
+            <th style="width:26%;">餐车热食与全程票价参考</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>直浦干线（直沽—龙江关）</td>
+            <td class="time">20时15分</td>
+            <td class="time">21时05分</td>
+            <td>全列通暖汽，黄河铁桥夜间限速</td>
+            <td>西餐1.20・中餐0.65｜硬座9.60圆</td>
+          </tr>
+          <tr class="alt">
+            <td>申陵干线（申江—金陵）</td>
+            <td class="time">6时10分</td>
+            <td class="time">6时30分</td>
+            <td>周末加开栖霞、天平红叶专列</td>
+            <td>硬座 2.80圆・软座 5.20圆</td>
+          </tr>
+          <tr>
+            <td>申杭干线（申江—钱塘）</td>
+            <td class="time">4时15分</td>
+            <td class="time">4时30分</td>
+            <td>加挂观桂赏秋头二等游览车厢</td>
+            <td>硬座 1.90圆・软座 3.60圆</td>
+          </tr>
+          <tr class="alt">
+            <td>虚夏干线（联邦虚都—夏口）</td>
+            <td class="time">28时40分</td>
+            <td class="time">29时30分</td>
+            <td>管城以北全车通暖汽，茶水免费</td>
+            <td>硬座 13.40圆・软卧 25.80圆</td>
+          </tr>
+          <tr>
+            <td>关东干线（盛京—会宁）</td>
+            <td class="time">10时45分</td>
+            <td class="time">12时05分</td>
+            <td>实施防冻慢行，全线通蒸汽暖汽</td>
+            <td>硬座 6.20圆・软卧 12.40圆</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="tbl-note">注：自十一月一日起，凡直沽、盛京、会宁、联邦虚都始发各次直达快车，一律按冬令新时刻检票发车，请旅客提前半小时到站候车，以免误点。</div>
+
+      <div class="sec-bar ink">【深秋赏枫联票账册】承宪十三年直浦・申陵・申杭赏枫游览联票价目表（八折优待）</div>
+      <table class="rail-tbl">
+        <thead>
+          <tr>
+            <th style="width:19%;">联票名目</th>
+            <th style="width:27%;">涵盖游览路线与停靠名胜</th>
+            <th style="width:11%;">头等联票</th>
+            <th style="width:11%;">二等联票</th>
+            <th style="width:11%;">三等联票</th>
+            <th style="width:21%;">附带优待条款</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>申陵赏枫往返联票</td>
+            <td>申江—姑苏天平山—金陵栖霞山往返</td>
+            <td class="num">11.80圆</td>
+            <td class="num">7.60圆</td>
+            <td class="num">4.20圆</td>
+            <td>姑苏、金陵各准中途下车一次</td>
+          </tr>
+          <tr class="alt">
+            <td>申杭秋桂往返联票</td>
+            <td>申江—钱塘西湖满觉陇—灵隐往返</td>
+            <td class="num">8.20圆</td>
+            <td class="num">5.40圆</td>
+            <td class="num">3.00圆</td>
+            <td>赠钱塘湖滨画舫九折券</td>
+          </tr>
+          <tr>
+            <td>直浦申杭大环游联票</td>
+            <td>直沽—金陵栖霞—姑苏—申江—钱塘</td>
+            <td class="num">34.50圆</td>
+            <td class="num">22.80圆</td>
+            <td class="num">13.60圆</td>
+            <td>含龙江关铁道轮渡，十日有效</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info-card" style="margin-top:2mm;">
+        <div class="info-card-in">
+          <div class="info-title">【冬令铁道餐车热食公定菜单与收费核验表】（全国干线一体遵循）</div>
+          <table class="rail-tbl" style="margin:0;">
+            <thead>
+              <tr>
+                <th style="width:22%;">冬令餐车套膳名目</th>
+                <th style="width:42%;">官定菜品与分量标准</th>
+                <th style="width:14%;">公定官圆价</th>
+                <th style="width:22%;">供餐时段与监督</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>全套冬令热西餐</td>
+                <td>热罗宋汤、煎牛排或炖羊肉、黄油面包、热红茶</td>
+                <td class="num">1.20圆</td>
+                <td>午 11:30–14:00・晚 17:30–20:30</td>
+              </tr>
+              <tr class="alt">
+                <td>全套冬令热中餐</td>
+                <td>四菜一汤（两荤两素配时令热汤）、白米饭任添</td>
+                <td class="num">0.65圆</td>
+                <td>同上，附热毛巾一具</td>
+              </tr>
+              <tr>
+                <td>三等车厢流动热食</td>
+                <td>阳春热面、卤鸡蛋、红糖姜汤、热豆浆烧饼</td>
+                <td class="num">0.15–0.25圆</td>
+                <td>全天按时推车巡售，禁索小账</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <table class="h-cols" style="margin-top:1.8mm;margin-bottom:0;">
+        <tr>
+          <td style="width:50%;">
+            <div class="col-sub">姑苏天平山与金陵栖霞山轿资参考</div>
+            <p class="zh compact" style="margin:0;">姑苏阊门雇游览马车赴天平山往返官圆一圆八角；金陵下关至栖霞山脚商办游览车往返官圆一圆四角。两山皆有石阶平缓步道，壮健游人步履登顶不过半小时。</p>
+          </td>
+          <td style="width:50%;">
+            <div class="col-sub">龙江关铁道轮渡冬令换乘提示</div>
+            <p class="zh compact" style="margin:0;">甲子秋龙江关新码头业已竣工启用（前见《大东申报》），直浦南下客车抵浦口后，乘客凭联票直接登新式铁道渡轮过江接申陵快车，候船室全备火炉暖茶。</p>
+          </td>
+        </tr>
+      </table>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪十三年十月二十六日 · 第三百二十八期第三版</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：冬令行旅备忘 ＋ 时代商启三格 ＋ 温泉联票剪角券 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">鐵道與山水遊覽報 · 第三百二十八期</td>
+          <td style="width:34%;text-align:center;">冬令行旅备忘・时代商启与剪角券</td>
+          <td style="width:30%;text-align:right;">第四版 · 承宪十三年十月二十六日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【冬令行旅琐记】枯水期扬子江航运・关东御寒要诀与西行备忘</div>
+      <div class="v6-wrap" style="margin-bottom:2.2mm;">
+        <div class="v6-col short">
+          <span class="v-head">枯水江轮须预留</span>
+          <p class="v-p">立冬将届，长江中下游渐入枯水季，夏口至浔阳、金陵江面浅滩渐露，江轮夜航多须减速候潮；上水赴夷陵、渝州则须改乘吃水较浅之川江专轮，行程宜宽留一日。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">车厢暖汽防骤冷</span>
+          <p class="v-p">北赴盛京、会宁干线车厢虽已全线通蒸汽暖汽，然上下月台寒风刺骨，极易骤冷伤风。行旅切宜早备重磅厚毛呢大衣、羊毛围巾与防风皮帽，下车前先穿妥外衣。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">钱塘秋桂迟开记</span>
+          <p class="v-p">今年江南秋晴偏暖，钱塘西湖满觉陇与灵隐晚桂花期略迟，十月下旬正值幽香扑鼻之时，兼以北高峰红叶初丹，持申杭联票周末往游，正得桂香枫色两全之美。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">温泉沐浴择时令</span>
+          <p class="v-p">金陵汤山与关东熊岳城温泉水质澄澈含硫，冬令沐泉最宜舒筋解乏。唯饭后酒后切忌立入热池，每次浸浴以一刻钟为度，浴后啜热茶静坐片刻方宜出门。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">河西冬行备驼毛</span>
+          <p class="v-p">拟于冬月西出兰台、凉州赴肃州高昌者，双吨商车虽备帆布篷帐，然翻越乌鞘岭时寒风彻骨，旅客务必自备羊皮褥垫与厚棉靴，并随身携带热茶保温瓶。</p>
+        </div>
+        <div class="v6-col short">
+          <span class="v-head">下期预告</span>
+          <p class="v-p">本报第三百二十九期将于十一月二日发行，拟详录冬令运行图首日实测、关东熊岳城温泉实勘图说及渤海冰期前最后直沽—青泥洼班轮时刻，敬请垂注。</p>
+        </div>
+      </div>
+
+      <div class="sec-bar ink">【时代特约商启】（本报严选信用商号，一切价目均以官圆实收）</div>
+      <table class="ad-tri">
+        <tr>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-bar">铁道联营冬令温泉<br>七折特惠往返联票</div>
+              <p class="ad-p">严冬将至，沐泉最宜舒筋活血。铁道联营处联合金陵汤山、关东熊岳城及直隶西山温泉旅社，自十一月一日起发售「冬令温泉七折联票」，车票与浴资一律七折核收，五日内往返有效，免收旅社暖气附加费。</p>
+              <div class="ad-price">车票暨温泉浴资：一律照原价七折</div>
+              <div class="ad-foot">申江・直沽・联邦虚都・盛京各干线站售票处</div>
+            </div></div>
+          </td>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-bar ink">盛京大和毛呢行<br>关东御寒厚呢大衣</div>
+              <p class="ad-p">关东严冬风雪凛冽，行旅尤重衣暖。本行精选关东及西域上等细羊毛织就双面重磅厚呢，精裁双排扣长身大衣、铁路防风斗篷及翻毛领旅行外套，挡风耐穿、挺括大方，尺码齐全，接受全国邮汇寄递。</p>
+              <div class="ad-price">双面重磅厚呢大衣：每件 18.50圆起</div>
+              <div class="ad-foot">总号：盛京城内四平街廿四号 ｜ 会宁分号</div>
+            </div></div>
+          </td>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-bar">夏口扬子江江轮<br>枯水期客舱价目表</div>
+              <p class="ad-p">本司江轮即日起实行枯水期冬令班期，确保夏口—浔阳—金陵—申江每日对开，夏口—夷陵—渝州每周三班直达。夏口至申江官舱二十二圆、房舱十二圆八角、统舱四圆六角；上水渝州房舱二十八圆四角，均供热茶冬餐。</p>
+              <div class="ad-price">夏口至申江：房舱 12.80圆 · 统舱 4.60圆</div>
+              <div class="ad-foot">售票栈：夏口江汉码头三号栈・申江黄浦津</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="coupon-box">
+        <table class="coupon-tbl">
+          <tr>
+            <td style="width:74%;padding-right:3mm;">
+              <div class="info-title" style="margin-bottom:0.8mm;">【报尾虚线剪角券】承宪十三年冬令温泉七折联票热茶点心赠券</div>
+              <p class="zh compact" style="margin:0;text-indent:0;">凡剪下本虚线凭券，于承宪十三年十一月一日至十二月三十一日期间，持往申江、直沽、联邦虚都、盛京各干线联营售票处换购「冬令温泉七折联票」者，当场加赠温泉热茶点心券一张（折值官圆三角）。每张联票限用一券，不得折换现钞。</p>
+            </td>
+            <td style="width:26%;">
+              <div class="coupon-stamp">冬令温泉赠券<br>折值官圆三角</div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="page-foot">鐵道與山水遊覽報 · 承宪十三年十月二十六日 · 第三百二十八期第四版（本号终）</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -4,4 +4,4 @@
 
 [node name="GrappleRope" type="Node3D"]
 script = ExtResource("prop")
-title_key = "长绳与钩锁"
+title_key = "左腕钩索"

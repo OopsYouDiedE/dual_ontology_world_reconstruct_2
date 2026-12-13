@@ -281,7 +281,7 @@ func _process(dt: float) -> void:
 		elif grid.on_cart:
 			hint = "Q  放入车斗"
 		elif not _player.is_carrying_two_handed():
-			hint += "     Q  放下"
+			hint += "     Q  卸下" if is_instance_valid(_player.field_tool) and _player.field_tool.wrist_mounted else "     Q  放下"
 	if exploring and is_instance_valid(_player.water_volume) and not _player.is_mounted_on_prop() and not _player.is_riding_ball():
 		var water_hint: String = _player.water_volume.guide(_player)
 		if not water_hint.is_empty():

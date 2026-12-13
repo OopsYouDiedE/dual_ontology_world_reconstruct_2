@@ -2441,7 +2441,8 @@ func _process(delta: float) -> void:
 		right_hand.position = right_hand.position.lerp(RIGHT_HAND, minf(1.0, delta * 10.0))
 	if _carry_hands != null:
 		_carry_hands.read_amount = lantern_read
-	_shoulder = move_toward(_shoulder, shoulder_sign, delta * 2.0 / SHOULDER_SWAP_TIME)
+	var camera_side := -shoulder_sign if is_instance_valid(field_tool) and field_tool.wrist_mounted else shoulder_sign
+	_shoulder = move_toward(_shoulder, camera_side, delta * 2.0 / SHOULDER_SWAP_TIME)
 	var carrying := is_carrying_two_handed() and not is_mounted_on_prop()
 	_carry_shoulder = lerpf(_carry_shoulder, 0.34 if carrying else 0.0, Feel.exp_damp(8.0, delta))
 	var target := _state_target(delta)

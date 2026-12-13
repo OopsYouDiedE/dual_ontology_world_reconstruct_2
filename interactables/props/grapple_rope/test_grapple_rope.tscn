@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="7_wall"]
 
 [ext_resource type="PackedScene" path="res://interactables/props/grapple_rope/GrappleRope.tscn" id="grapple_rope"]
+[ext_resource type="Script" path="res://world/structure/OverheadPipe3D.gd" id="support_pipe"]
 
 [sub_resource type="StandardMaterial3D" id="PlinthPaint"]
 albedo_color = Color(0.095, 0.155, 0.19, 1)
@@ -34,14 +35,7 @@ size = Vector3(4.008, 1.540, 3.008)
 material = SubResource("PlinthTrim")
 size = Vector3(4.014, 0.040, 3.014)
 
-[sub_resource type="StandardMaterial3D" id="Copper"]
-albedo_color = Color(0.97, 0.63, 0.22, 1)
-emission_enabled = true
-emission = Color(0.36, 0.14, 0.02, 1)
 
-[sub_resource type="TorusMesh" id="Ring"]
-inner_radius = 0.35
-outer_radius = 0.46
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 1
@@ -151,12 +145,10 @@ skirting_material = SubResource("Mat_Skirting")
 position = Vector3(0.65, 0.55, 1.75)
 rotation = Vector3(0, 3.14159, 0)
 
-[node name="AnchorRing" type="MeshInstance3D" parent="." groups=["rope_ring"]]
-position = Vector3(0, 5.15, -4.8)
-rotation = Vector3(1.570796, 0, 0)
-mesh = SubResource("Ring")
-material_override = SubResource("Copper")
-metadata/whitebox_preserve = true
+[node name="OverheadPipe" type="StaticBody3D" parent="."]
+position = Vector3(0, 4.88, -4.8)
+script = ExtResource("support_pipe")
+suspension = 4.12
 
 [node name="Weight" parent="." instance=ExtResource("real_crate")]
 position = Vector3(3, 0.012, -3)

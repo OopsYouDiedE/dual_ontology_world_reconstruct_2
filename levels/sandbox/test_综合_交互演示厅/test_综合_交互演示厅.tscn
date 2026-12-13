@@ -32,6 +32,7 @@
 [ext_resource type="PackedScene" path="res://interactables/props/seesaw/Seesaw.tscn" id="seesaw"]
 [ext_resource type="PackedScene" path="res://interactables/props/water_seesaw/WaterSeesaw.tscn" id="water_seesaw"]
 [ext_resource type="PackedScene" path="res://interactables/props/grapple_rope/GrappleRope.tscn" id="grapple_rope"]
+[ext_resource type="Script" path="res://world/structure/OverheadPipe3D.gd" id="support_pipe"]
 [ext_resource type="PackedScene" path="res://interactables/props/passage_camera/PassageCamera.tscn" id="passage_camera"]
 [ext_resource type="Script" path="res://interactables/PhotoPassage.gd" id="gate"]
 
@@ -59,15 +60,6 @@ size = Vector3(4.008, 1.540, 3.008)
 [sub_resource type="BoxMesh" id="GlideTargetBand"]
 material = SubResource("PlinthTrim")
 size = Vector3(4.014, 0.040, 3.014)
-
-[sub_resource type="StandardMaterial3D" id="Copper"]
-albedo_color = Color(0.97,0.63,0.22,1)
-emission_enabled = true
-emission = Color(0.36,0.14,0.02,1)
-
-[sub_resource type="TorusMesh" id="Ring"]
-inner_radius = 0.35
-outer_radius = 0.46
 
 [sub_resource type="SystemFont" id="SignFont"]
 font_names = PackedStringArray("Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "DejaVu Sans")
@@ -601,12 +593,10 @@ ladder_state = 1
 position = Vector3(1.4, 0.02, -42.65)
 ladder_state = 0
 
-[node name="AnchorRing" type="MeshInstance3D" parent="." groups=["rope_ring"]]
-position = Vector3(-8,5.15,24.5)
-rotation = Vector3(1.570796,0,0)
-mesh = SubResource("Ring")
-material_override = SubResource("Copper")
-metadata/whitebox_preserve = true
+[node name="OverheadPipe" type="StaticBody3D" parent="."]
+position = Vector3(-8, 4.88, 24.5)
+script = ExtResource("support_pipe")
+suspension = 3.1
 
 [node name="PhotoBall" parent="." instance=ExtResource("Ball")]
 position = Vector3(-0.45, 0.21, 24)

@@ -11,7 +11,7 @@ const BAYS := [
 	["摆动与惯性", "MOMENTUM", "抱球坐上秋千，借力摆动后跳离", "E  抱球 / 入座     W S  借力"],
 	["滑轮与配重", "COUNTERWEIGHT", "向吊篮投球，观察配重变化，再拉杆解锁", "E  抱球 / 解锁     左键  蓄力投掷"],
 	["攀爬与架桥", "TRAVERSAL", "左侧登上高台，右侧拿起折叠梯，面向沟沿架桥", "E  搬梯 / 攀爬     F  架设     R  收梯"],
-	["弹跳与滑翔", "AIR TIME", "床垫连跳后开伞，或抓住铜环荡上远台", "E  拿伞或绳     左键  使用     Ctrl  停弹"],
+	["弹跳与滑翔", "AIR TIME", "床垫连跳后开伞，或钩住管道荡上远台", "E  戴伞或钩索     左键  使用     Ctrl  停弹"],
 	["抱球跳水", "WATER JET", "从 3 米台抱球跳进水池，松手弹射。池后可试陆地跷跷板", "E  抱球     空格  高台跳水     入水后 1.5 秒内按 Q 松手"],
 	["照片空间", "SCENE COPY", "自由取景拍黑白照，或拍下物品在空墙展开", "E  拿相机     左键  拍照 / 张贴     R  自由取景     右键  取消"],
 ]
@@ -25,16 +25,16 @@ func _ready() -> void:
 	if get_child_count():
 		return
 	# Continuous clerestory with a suspended spine and transverse light strips.
-	_box(self, Vector3(0, 6.8, -16), Vector3(28.2, 0.2, 62.2), Color("d6e3ec"))
+	_beam(Vector3(0, 6.8, -16), Vector3(28.2, 0.2, 62.2), Color("d6e3ec"))
 	for side in [-1, 1]:
-		_box(self, Vector3(3.1 * side, 6.28, -16), Vector3(0.26, 0.8, 62), INK)
+		_beam(Vector3(3.1 * side, 6.28, -16), Vector3(0.26, 0.8, 62), INK)
 		_box(self, Vector3(2.93 * side, 5.91, -16), Vector3(0.08, 0.09, 62), WHITE, true)
 		_box(self, Vector3(2.8 * side, 0.003, -14.5), Vector3(0.054, 0.005, 50), INK)
 		for stripe in 5:
 			_box(self, Vector3(13.9 * side, 5.45, 6.8 - stripe * 12), Vector3(0.16, 1.08, 11.65), WHITE, true)
 	for cross in 11:
 		var z := 11.0 - 5.5 * cross
-		_box(self, Vector3(0, 6.12, z), Vector3(28, 0.4, 0.4), INK)
+		_beam(Vector3(0, 6.12, z), Vector3(28, 0.4, 0.4), INK)
 		_box(self, Vector3(0, 5.91, z), Vector3(27, 0.045, 0.18), WHITE, true)
 	_header()
 	_text(self, "10   –   12     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, INK, -90)
@@ -48,11 +48,10 @@ func _ready() -> void:
 		_text(_frame(Vector3(x,0.012,15),180),"%02d"%[index+10],Vector3.ZERO,0.68,COLORS[index],-90)
 		for side in [-1,1]:
 			_box(self,Vector3(x+3.65*side,0.009,24),Vector3(0.06,0.012,17),COLORS[index])
-	_box(self,Vector3(-8,7.1,24.5),Vector3(0.068,3.02,0.068),INK)
 	# Leave the water court open above the launch and landing area.
-	_box(self,Vector3(-5,8.7,24),Vector3(18.2,0.2,18.0),Color("d6e3ec"))
+	_beam(Vector3(-5,8.7,24),Vector3(18.2,0.2,18.0),Color("d6e3ec"))
 	for z in [16.5,22.0,27.5,32.6]:
-		_box(self,Vector3(-5,8.02,z),Vector3(18,0.4,0.4),INK)
+		_beam(Vector3(-5,8.02,z),Vector3(18,0.4,0.4),INK)
 		_box(self,Vector3(-5,7.81,z),Vector3(17,0.045,0.18),WHITE,true)
 	for side in [-1, 1]:
 		var line := _box(self, Vector3(-9.75, 0.416, -22 + 1.4 * side), Vector3(4.56, 0.012, 0.075), COLORS[2], true)
@@ -146,6 +145,18 @@ func _frame(at: Vector3, yaw: float) -> Node3D:
 	node.position = at
 	node.rotation_degrees.y = yaw
 	return node
+
+func _beam(at: Vector3, size: Vector3, color: Color) -> void:
+	# Visible girders and roof slabs are valid holds. Leave the pool skylight open.
+	var body := StaticBody3D.new()
+	body.position = at
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collider.shape = shape
+	body.add_child(collider)
+	add_child(body)
+	_box(body, Vector3.ZERO, size, color)
 
 func _box(frame: Node3D, at: Vector3, size: Vector3, color: Color, lit := false) -> MeshInstance3D:
 	var key := Vector2i(color.to_rgba32(), int(lit))

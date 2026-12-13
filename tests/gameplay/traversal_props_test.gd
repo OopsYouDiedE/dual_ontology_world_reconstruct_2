@@ -316,8 +316,12 @@ func hook() -> void:
 	await equip(rope)
 	player.pitch = 0.39
 	await wait_frames(24)
+	var pipe: Node = level.get_node("OverheadPipe")
+	check(rope.target().get("node") == pipe, "aim at the visible pipe")
 	click()
-	check(rope.attached, "assisted anchor")
+	check(not rope.attached and rope.phase == rope.Phase.CASTING, "hook has a flight time")
+	await wait_frames(42)
+	check(rope.attached and rope._endpoint == pipe, "contact with the pipe")
 	player.set_ai_input(Vector3.FORWARD)
 	await wait_frames(24)
 	print("swing ", player.global_position, " velocity ", player.velocity)
@@ -325,23 +329,34 @@ func hook() -> void:
 	check(rope.attached and player.global_position.y>0.8 and player.global_position.z<2, "real swing")
 	click(MOUSE_BUTTON_RIGHT)
 	check(not rope.attached and player.velocity.length()>1, "release keeps momentum")
+	player.set_ai_input(Vector3.ZERO)
+	await wait_frames(36)
+	player.global_position = Vector3(0, 0.02, 3.2)
+	player.velocity = Vector3.ZERO
+	await wait_frames(20)
 	click()
+	await wait_frames(38)
 	check(rope.attached, "reattach")
 	var jump_event := InputEventAction.new()
 	jump_event.action = "jump"
 	jump_event.pressed = true
 	root.push_input(jump_event, true)
 	check(not rope.attached and player.velocity.y>=4.3, "jump away")
-	player.set_ai_input(Vector3.ZERO)
+	await wait_frames(38)
 	player.global_position = Vector3(3, 0.1, 2)
 	player.velocity = Vector3.ZERO
 	var box: RigidBody3D = level.get_node("Weight")
 	await wait_frames(20)
 	player.camera.look_at(box.global_position+Vector3.UP*0.2)
 	click()
+	await wait_frames(28)
 	check(rope.cargo == box, "target crate")
-	await wait_frames(52)
-	check(box.global_position.z > -1 and not rope.attached, "pull close then release")
+	await wait_frames(65)
+	check(box.global_position.z > -1 and rope.attached, "pull close and keep the clip attached")
+	click()
+	check(not rope.attached and not rope.cargo, "second click releases cargo")
+	await wait_frames(18)
+	check(rope.phase == rope.Phase.READY, "hook is stowed")
 	completed += 1
 
 func photo() -> void:

@@ -137,6 +137,14 @@ const CarryProfile := preload("CarryProfile.gd")
 @export var carry_feel: CarryProfile = preload("CarryProfile.tres")
 @export_flags_3d_physics var camera_collision_mask := 15
 @export var hero_id := "whitebox"
+## Changes only the upper layer. Legs, footwear, hands and the rig stay live.
+@export_enum("无上衣", "薄装", "厚装") var outfit: int = 1:
+	set(value):
+		if value < 0 or value >= ProductionCast.COATS.size():
+			return
+		outfit = value
+		if is_instance_valid(visual):
+			ProductionCast.set_outfit(visual, outfit)
 ## Opt-in AcademyStage.look_step smoothing (false keeps 1:1 raw mouse response).
 @export var use_look_smoothing := false
 @export var jump_velocity: float = 4.4
@@ -446,6 +454,7 @@ func _ready() -> void:
 		allow_crouch = true
 		allow_controller_actions = true
 	if ProductionCast.attach_hero(visual, effective_hero):
+		ProductionCast.set_outfit(visual, outfit)
 		_char_anim = visual.get_meta("character_animator", null) as CharacterAnimator
 	_collect_geoms()
 	hand = Node3D.new()
@@ -1395,7 +1404,10 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 
 func handle_player_key(k: Key) -> void:
 	if state == EXPLORE:
-		if k == KEY_R and allow_lamp_toggle and _lantern_is_carried():
+		if k == KEY_O and visual.has_meta("scholar_layers"):
+			outfit = (outfit + 1) % ProductionCast.COATS.size()
+			get_viewport().set_input_as_handled()
+		elif k == KEY_R and allow_lamp_toggle and _lantern_is_carried():
 			toggle_lantern()
 			get_viewport().set_input_as_handled()
 		elif k == KEY_T and allow_watch_peek and is_instance_valid(held_watch) and not is_carrying_two_handed() and not is_mounted_on_prop():

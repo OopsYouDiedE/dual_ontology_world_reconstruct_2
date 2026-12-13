@@ -14,6 +14,8 @@ static var _materials := {}
 ## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
 const WHITEBOX_HERO_ID := "whitebox"
 const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
+const SCHOLAR_SCENE := "res://assets/characters/scholar/ScholarRig.glb"
+const COATS := [&"ScholarBare", &"ScholarThin", &"ScholarThick"]
 const HERO_ONE_SHOT := [&"interact", &"ward", &"repair"]
 const WHITEBOX_ONE_SHOT := [
 	&"turn_left", &"turn_right", &"jump_start", &"land", &"roll",
@@ -32,9 +34,10 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	var scene := load(scene_path) as PackedScene
 	if scene == null: return false
 	var body := scene.instantiate() as Node3D
-	_apply_finish(body, id)
 	var animation := body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	if id != WHITEBOX_HERO_ID or not _dress_scholar(parent, body, skeleton):
+		_apply_finish(body, id)
 	var one_shots := WHITEBOX_ONE_SHOT
 	for clip in animation.get_animation_list():
 		animation.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in one_shots else Animation.LOOP_LINEAR
@@ -50,6 +53,49 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	wanted.merge(features, true)
 	Animator.attach(parent, body, skeleton, animation, wanted)
 	animation.play(&"idle")
+	return true
+
+
+## Skin only. All tracks, procedural poses and interaction sockets stay on the controller.
+static func _dress_scholar(parent: Node3D, body: Node3D, skeleton: Skeleton3D) -> bool:
+	var mannequin := body.find_child("WhiteboxMannequin", true, false) as MeshInstance3D
+	if mannequin == null or not ResourceLoader.exists(SCHOLAR_SCENE):
+		return false
+	var source := load(SCHOLAR_SCENE) as PackedScene
+	if source == null:
+		return false
+	var donor := source.instantiate()
+	var parts: Array[MeshInstance3D] = []
+	for key in [&"ScholarCommon", &"ScholarBare", &"ScholarThin", &"ScholarThick"]:
+		var part := donor.find_child(key, true, false) as MeshInstance3D
+		if part == null or part.skin == null:
+			donor.free()
+			return false
+		for i in part.skin.get_bind_count():
+			if skeleton.find_bone(part.skin.get_bind_name(i)) < 0:
+				donor.free()
+				return false
+		parts.append(part)
+	for part in parts:
+		part.owner = null
+		part.reparent(skeleton, false)
+		part.transform = Transform3D.IDENTITY
+		part.skeleton = ^".."
+		part.set_meta("whitebox_preserve", true)
+		part.extra_cull_margin = 1.0
+	donor.free()
+	mannequin.free()
+	parent.set_meta("scholar_layers", parts)
+	set_outfit(parent, 1)
+	return true
+
+
+static func set_outfit(parent: Node3D, layer: int) -> bool:
+	if layer < 0 or layer >= COATS.size() or not parent.has_meta("scholar_layers"):
+		return false
+	for part: MeshInstance3D in parent.get_meta("scholar_layers"):
+		part.visible = part.name == &"ScholarCommon" or part.name == COATS[layer]
+	parent.set_meta("outfit", layer)
 	return true
 
 ## The prototype GLB has a single skinned surface. Color rigid segments by bind

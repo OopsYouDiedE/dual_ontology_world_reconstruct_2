@@ -283,8 +283,8 @@
     }[n];
     const red="color:#993639;";
     box(40,126,920,172,name,Math.min(157,1350/name.length),old);
-    box(130,295,385,388,key[0],288,kai+";"+red);
-    box(510,260,360,455,key[1],302,brush);
+    box(130,295,385,388,key[0],288,kai+";"+red).dataset.reading=key;
+    box(510,260,360,455,key[1],302,brush).dataset.reading="";
     box(245,711,510,66,"本 期 要 目",45,red+bold);
     list.forEach((s,j)=>box(100,778+j*53,800,63,s,39,(j%2?red:"")+bold+";letter-spacing:6px"));
     box(60,1117,880,58,date,27,red);
@@ -315,7 +315,7 @@
     const letters="EXCHANGE & BOND WEEKLY";
     [...letters].forEach((c,i)=>{
       const a=(i/(letters.length-1)-.5)*.88;
-      box(466+975*Math.sin(a),20+975*(1-Math.cos(a)),68,90,c,62,old+";transform:rotate("+a+"rad);font-weight:700");
+      box(466+975*Math.sin(a),20+975*(1-Math.cos(a)),68,90,c,62,old+";transform:rotate("+a+"rad);font-weight:700").dataset.reading=i?"":letters;
     });
     box(263,115,474,54,"FEDERAL CAPITAL",30,bold+";letter-spacing:5px");
     box(44,168,912,200,rev(title),116,kai);
@@ -436,8 +436,9 @@
     paper(1443,["《地学杂志》1913 第三十八号 封面","CADAL03021450_地學雜誌.djvu"],"上方学会名右读，圆图与斜向题带叠排，下缘两行日期与卷次。地球网纹换用峡江实景。");
     box(55,54,890,184,rev("帝國地質調查所"),115,kai);
     photo(75,300,829,829,editions["NP-19"].art[1],"夔門","border-radius:50%");
-    box(42,498,917,342,"",24,"transform:skewY(-34deg);background:#faf7ed;border-block:3px solid");
-    [...title].forEach((t,j)=>box(803-j*126,324+j*85,133,186,t,119,brush));
+    box(42,498,917,342,"",24,"transform:skewY(-34deg);background:#faf7ed");
+    box(42,498,917,342,"",24,"transform:skewY(-34deg);border-block:3px solid");
+    [...title].forEach((t,j)=>box(803-j*126,324+j*85,133,186,t,119,brush).dataset.reading=j?"":title);
     box(55,1190,890,80,rev(date),52,bold);
     box(55,1280,890,80,rev("本誌"+issue),52,bold);
   }
@@ -615,7 +616,9 @@
   if(d.text) page.dataset.reading=[d.name+"　"+d.issue+"　"+d.date,d.theme,...(d.heads||[]),...(d.text||[]),
     ...(d.prices||[]).map(row=>row.join("　"))].join("\n\n");
   else page.dataset.reading=[d.name,d.issue,d.theme,...[...page.children].map(el=>{
+    if("reading" in el.dataset)return el.dataset.reading;
     const value=el.innerText;
+    if(/^[※◆◇\s]+$/.test(value))return "";
     return reversed.get(value)||value;
   }).filter(Boolean)].join("\n");
   const ink=document.createElement("script");

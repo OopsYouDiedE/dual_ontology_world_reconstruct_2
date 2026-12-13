@@ -16,11 +16,12 @@ TYPE.mkdir(exist_ok=True)
 sources = [
     HERE / "copy.js", HERE / "plates.js", HERE / "index.html", FONT / "letterpress_ink.js",
     ROOT / "assets/newspaper/charter_1912/reading.json",
+    ROOT / "framework/documents/NewspaperCatalog.gd",
+    ROOT / "framework/ui/NewspaperReaderOverlay.gd",
     ROOT / "levels/sandbox/test_print_inspection/test_print_inspection.gd",
 ]
 text = "".join(p.read_text(encoding="utf-8") for p in sources)
 chars = {c for c in text if ord(c) >= 32} | set(map(chr, range(32, 127)))
-chars.update("上一刊下一刊阅读底稿整页放大缩小原大选刊视图复刻校样返回封面宪章放下查看切换书页适宽印刷正文目录左右箭头按键第页共缩放图版纸面切换还原模式浏览关闭上一版下一版缩放实际大小回到重新检视空格翻页选报刊总号文字开合对照")
 
 def make(name, source, wanted, required=False):
     font = TTFont(FONT / source, recalcTimestamp=False)

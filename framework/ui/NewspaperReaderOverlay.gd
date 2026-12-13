@@ -32,6 +32,9 @@ var _prev_btn: Button
 var _next_btn: Button
 var _take_btn: Button
 var _close_btn: Button
+var _cover_btn: Button
+var _show_cover := false
+var _press_theme := Theme.new()
 
 
 func _ready() -> void:
@@ -82,6 +85,8 @@ func open_issue(issue: NewspaperIssueData, allow_take: bool = false) -> bool:
 	if issue == null or not issue.validate():
 		return false
 	_issue = issue
+	_show_cover = false
+	_sheet.theme = _press_theme if NewspaperCatalog.has_issue(issue.issue_id) else null
 	_page_index = 0
 	_allow_take = allow_take
 	_is_open = true
@@ -166,6 +171,7 @@ func _build_ui() -> void:
 	_backdrop.add_child(center)
 
 	_sheet = PanelContainer.new()
+	_press_theme.default_font = preload("res://assets/newspaper/proofs/PressText.tres")
 	_sheet.name = "ParchmentSheet"
 	_sheet.custom_minimum_size = Vector2(920.0, 620.0)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -225,6 +231,9 @@ func _build_ui() -> void:
 	_page_label.add_theme_color_override("font_color", Color(0.20, 0.17, 0.14))
 	nav.add_child(_page_label)
 
+	_cover_btn = _make_nav_button("看封面", _toggle_cover)
+	nav.add_child(_cover_btn)
+
 	_take_btn = _make_nav_button("收入行囊", Callable(self, "_on_take_pressed"))
 	nav.add_child(_take_btn)
 
@@ -258,10 +267,16 @@ func _on_take_pressed() -> void:
 	take_requested.emit(id)
 
 
+func _toggle_cover() -> void:
+	_show_cover = not _show_cover
+	_refresh_page()
+
+
 func _refresh_page() -> void:
 	if _issue == null:
 		return
 	for child in _content_box.get_children():
+		_content_box.remove_child(child)
 		child.queue_free()
 
 	_masthead_title.text = _issue.title
@@ -281,9 +296,22 @@ func _refresh_page() -> void:
 	_prev_btn.disabled = _page_index <= 0
 	_next_btn.disabled = _page_index >= total - 1
 	_take_btn.visible = _allow_take
+	# A publisher match alone would put the wrong date and headlines on other issues.
+	_cover_btn.visible = (_page_index == 0 and _issue.issue_id == NewspaperCatalog.ISSUE_DELAYED_GAZETTE_094
+		and _issue.press_code == "NP-18" and _issue.issue_number == 94)
+	_show_cover = _show_cover and _cover_btn.visible
+	_cover_btn.text = "读头版" if _show_cover else "看封面"
 	_content_scroll.scroll_vertical = 0
 
-	if _page_index == 0:
+	if _show_cover:
+		var cover := TextureRect.new()
+		cover.texture = load("res://assets/newspaper/proofs/np_18.webp")
+		cover.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		cover.custom_minimum_size.y = 420
+		_content_box.add_child(cover)
+	elif _page_index == 0:
 		_render_front_page()
 	else:
 		_render_body_section(_issue.body_sections[_page_index - 1])

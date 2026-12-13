@@ -8,6 +8,8 @@ const dir = path.resolve(__dirname,"../../../../assets/newspaper/proofs");
 const url = pathToFileURL(path.join(__dirname,"index.html")).href;
 const ids = Array.from({length:39},(_,i)=>i===38?"SP-01":"NP-"+String(i+1).padStart(2,"0"));
 const output = [];
+const only = process.argv.find(s=>s.startsWith("--only="))?.slice(7);
+if(only)assert(ids.includes(only));
 const checkOnly = process.argv.includes("--check");
 
 // Inspect the actual rendered type, including any system substitutions for single glyphs.
@@ -61,7 +63,7 @@ async function worker(browser,queue) {
     if(errors.length||problems.length)throw Error(id+" "+[...errors,...problems].join(", "));
     await checkFonts(client);
     record.file=id.toLowerCase().replace("-","_")+".webp";
-    if(!checkOnly){
+    if(!checkOnly && (!only||id===only)){
       const png=await page.locator(".sheet").screenshot({scale:"device"});
       const data=await page.evaluate(async base64=>{
         const img=new Image();

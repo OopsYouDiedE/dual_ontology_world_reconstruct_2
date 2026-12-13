@@ -35,7 +35,9 @@ const PLACEHOLDER_NEXT := "%{$*<[(?|" + "\\"
 const PLACEHOLDER_PREV := "<{}$%"
 
 const MAX_TOKEN := 240
-const TOKEN_PATTERN := "(?:[A-Za-z][A-Za-z0-9+.\\-]*://)?[A-Za-z0-9_.\\-/]+"
+# Include Unicode filenames in explicit link destinations without swallowing surrounding prose.
+const LINK_PATH := "(?:(?<=\\]\\()|(?<=\\]\\(<)|(?<=src=[\\\"'])|(?<=href=[\\\"']))(?![A-Za-z][A-Za-z0-9+.\\-]*://)[\\p{L}\\p{M}\\p{N}_.\\-/]+"
+const TOKEN_PATTERN := LINK_PATH + "|" + "(?:[A-Za-z][A-Za-z0-9+.\\-]*://)?[A-Za-z0-9_.\\-/]+"
 const LOADER_PATTERN := "(?:\\bpreload|\\bload|\\bexists|\\bload_threaded_request|\\bResourceLoader\\.load)\\s*\\(\\s*$|\\bextends\\s+$|#include\\s+$"
 const PY_PARENTS_PATTERN := "Path\\(\\s*__file__\\s*\\)(?:\\.resolve\\(\\))?\\.parents\\[(\\d+)\\]"
 
@@ -244,6 +246,9 @@ static func scan_refs(rel: String, text: String, top_level := {}) -> Array:
 			prefix = tail.begins_with("+")
 		if raw.ends_with("/"):
 			prefix = prefix or is_res
+		# A backticked relative path in Markdown can name a sibling asset directory.
+		if ext == "md" and ctx == "prose" and prev == "`" and next == "`" and raw.contains("/") and top_level.has(raw.get_slice("/", 0)):
+			ctx = "link"
 		var cands := _interpret(raw, rel, ctx, top_level)
 		if templ_prev:
 			cands = cands.filter(func(c): return c.get("suffix", false))

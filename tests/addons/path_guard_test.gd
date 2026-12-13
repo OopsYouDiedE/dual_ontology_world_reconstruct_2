@@ -185,6 +185,12 @@ func clean_check(label: String) -> void:
 # ------------------------------------------------------------------ scenarios
 
 func run() -> void:
+	var links := Rewriter.scan_refs("docs/导览/page.md",
+		"[报纸](./1924_第42号.html) <img src=\"../图库/assets/plate.jpg\"> `assets/local.jpg`", {"assets": true})
+	check(links.size() == 3 and links[0].cands[0].path == "docs/导览/1924_第42号.html"
+		and links[1].cands[0].path == "docs/图库/assets/plate.jpg"
+		and links[2].cands[0].path == "docs/导览/assets/local.jpg"
+		and links[2].cands[1].path == "assets/local.jpg", "Unicode links and sibling image directories resolve in full")
 	fx = OS.get_user_data_dir().path_join("path_guard_test")
 	unit_tests()
 	build()

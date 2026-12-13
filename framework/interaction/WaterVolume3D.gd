@@ -4,6 +4,8 @@ extends Area3D
 ## the surface couples to this jet. Falling props and bystanders simply float.
 signal splash(point: Vector3, strength: float)
 signal jet(point: Vector3, speed: float)
+signal dive_started(point: Vector3)
+signal surfaced(point: Vector3)
 
 const WINDOW := 1.5
 const BANK := 1.9
@@ -17,6 +19,8 @@ var _age := INF
 var _cargo_id := 0
 var _entry_speed := 0.0
 var _immersed := false
+var _dive_time := INF
+var _wet_time := 0.0
 var _diver: CharacterBody3D
 var _flight: RigidBody3D
 var _peak := 0.0
@@ -39,6 +43,7 @@ func _depart(body: Node3D) -> void:
 			body.water_volume = null
 		_diver = null
 		_immersed = false
+		_dive_time = INF
 		cancel()
 
 func margin(point: Vector3) -> float:
@@ -59,14 +64,31 @@ func floating_with_cargo(player: CharacterBody3D) -> bool:
 	return _immersed and _diver == player and eligible(player.held_two_handed)
 
 func can_jump(player: CharacterBody3D) -> bool:
-	return _immersed and player.global_position.y < global_position.y - 0.26 and absf(player.velocity.y) < 2.0
+	return player == _diver and _immersed and player.global_position.y < global_position.y - 0.26 and absf(player.velocity.y) < 2.0
+
+func diving(player: CharacterBody3D) -> bool:
+	return _diver == player and _dive_time < 1.6
+
+func dive_lean(player: CharacterBody3D) -> float:
+	if not diving(player):
+		return 0.0
+	# Lean away from the lip, then straighten before the feet touch the surface.
+	return smoothstep(0.0, 0.25, _dive_time) * (1.0 - smoothstep(4.0, 10.0, -player.velocity.y))
+
+func remaining_fraction() -> float:
+	return clampf(1.0 - _age / WINDOW, 0.0, 1.0)
+
+func _on_platform(player: CharacterBody3D) -> bool:
+	return player.global_position.y - global_position.y >= minimum_drop_m - 0.001 and margin(player.global_position) < 0
 
 func takeoff(player: CharacterBody3D, wish: Vector3) -> void:
 	cancel()
+	_dive_time = INF
 	if _immersed:
 		player.velocity.y = maxf(player.jump_velocity, 6.6)
-	elif eligible(player.held_two_handed) and margin(player.global_position) < 0:
-		# A short bank jump needs no sprint or precision run-up.
+	elif margin(player.global_position) < 0 and (_on_platform(player) or eligible(player.held_two_handed)):
+		# A deliberate jump toward water works with or without cargo. Jumping
+		# back down the stairs or along the bank retains ordinary locomotion.
 		var heading := wish.normalized() if wish.length_squared() > 0.1 else Vector3.FORWARD.rotated(Vector3.UP, player.yaw)
 		if margin(player.global_position + heading * 2.4) > 0.08:
 			# Bias shallow approaches just enough to clear the capsule at the lip.
@@ -76,11 +98,18 @@ func takeoff(player: CharacterBody3D, wish: Vector3) -> void:
 			aim.z = clampf(aim.z, -safe.y, safe.y)
 			var hop := (to_global(aim)-player.global_position).slide(Vector3.UP)
 			var speed := 4.8 + maxf(0.0, hop.length()-1.62)*1.95
+			if _on_platform(player):
+				_dive_time = 0.0
+				speed += 0.90
+				player.velocity.y = maxf(player.jump_velocity, 5.1)
+				player.kick_fov(3.0)
+				dive_started.emit(player.global_position)
 			player.velocity.x = hop.normalized().x * speed
 			player.velocity.z = hop.normalized().z * speed
 
 func _physics_process(dt: float) -> void:
-	_age += dt
+	if _age <= WINDOW + 0.000001 and is_instance_valid(_diver) and not _diver._has_active_modal():
+		_age += dt
 	_elapsed += dt
 	if is_instance_valid(_flight) and not _flight.freeze:
 		_peak = maxf(_peak, _flight.global_position.y - global_position.y)
@@ -93,6 +122,9 @@ func _physics_process(dt: float) -> void:
 			_float_prop(body, dt)
 
 func after_motion(player: CharacterBody3D, wish: Vector3, dt: float) -> void:
+	_dive_time += dt
+	if diving(player) and (player.is_on_floor() or player.is_mounted_on_prop() or player.is_riding_ball()):
+		_dive_time = INF
 	var edge := margin(player.global_position)
 	var y := player.global_position.y - global_position.y
 	# Carry the feet over the lip while the player steers toward a bank.
@@ -107,20 +139,34 @@ func after_motion(player: CharacterBody3D, wish: Vector3, dt: float) -> void:
 		return
 	if not _immersed:
 		_immersed = true
+		_dive_time = INF
+		_wet_time = 0
 		_entry_speed = maxf(0.0, -player.velocity.y)
-		splash.emit(player.global_position, clampf(_entry_speed/5.0, 0.18, 1.0))
+		var strength := smoothstep(2.0, 11.0, _entry_speed)
+		splash.emit(player.global_position, lerpf(0.16, 1.0, strength))
+		if strength > 0.1:
+			player.kick_fov(-6.0 * strength)
+			player.add_camera_trauma(0.24 * strength)
 		# Feet at takeoff, never the jump apex. Allow for the capsule's contact margin.
 		var drop: float = player.jump_takeoff_y - global_position.y
 		if drop >= minimum_drop_m - 0.001 and player.jumped_with == player._held_prop_id and eligible(player.held_two_handed) and _entry_speed > 1.5:
 			_age = 0.0
 			_cargo_id = player._held_prop_id
 		player.jumped_with = 0
+	_wet_time += dt
+	if _wet_time >= 0.38 and _wet_time - dt < 0.38 and _entry_speed > 7.0:
+		surfaced.emit(player.global_position)
 	if player.velocity.y > 3.4:
 		return
 	# Fall through the free surface, settle at chest depth, then step out
 	# without requiring another key. Keep horizontal control and camera yaw.
 	var rising_bank := 1.0 - smoothstep(0.30, 0.85, edge)
-	var rest := lerpf(-0.94, -0.13, rising_bank)
+	# Fast entries displace more water. A short dip and one buoyant rebound
+	# make the impact readable without bouncing off the collision floor.
+	var plunge := smoothstep(5.0, 11.0, _entry_speed)
+	var sink := 0.42 * (1.0 - smoothstep(0.09, 0.28, _wet_time))
+	var rebound := 0.18 * smoothstep(0.19, 0.36, _wet_time) * (1.0 - smoothstep(0.36, 0.64, _wet_time))
+	var rest := lerpf(-0.94 + (rebound-sink)*plunge, -0.13, rising_bank)
 	var target := clampf((rest-y)*8.0, -4.2, 3.25)
 	player.velocity.y = lerpf(player.velocity.y + player.gravity*dt, target, 1.0-exp(-dt*20.0))
 	if player._held_prop_id != _cargo_id:
@@ -195,18 +241,30 @@ func plan_release(player: CharacterBody3D) -> Dictionary:
 
 func released(prop: RigidBody3D, plan: Dictionary) -> void:
 	cancel()
+	if is_instance_valid(_diver):
+		_diver.kick_fov(4.0)
 	_flight = prop
 	_elapsed = 0.0
 	_peak = 0.0
 	jet.emit(plan.origin, plan.velocity.y)
 
 func guide(player: CharacterBody3D) -> String:
+	if diving(player):
+		return "入水后按 Q 或松开左键弹射" if eligible(player.held_two_handed) else "WASD  调整方向"
 	if ready_to_release(player):
-		return "Q / 松开左键  水柱弹射  %.1f 秒     抬头  直上     低头  前送     右键  保留" % maxf(0.0, WINDOW-_age)
+		return "Q / 左键  水柱弹射     抬头直上，低头前送     右键  保留"
 	if floating_with_cargo(player):
 		return "沿岸上楼  回到跳台     Q / 左键  放到水面"
+	if player.is_on_floor() and _on_platform(player):
+		if eligible(player.held_two_handed):
+			return "空格  跳水     入水后 %.1f 秒内按 Q 或松开左键" % WINDOW
+		return "空格  跳水     E  抱球或小箱再跳，可触发水柱"
 	if eligible(player.held_two_handed):
 		return "从 %.1f 米以上跳台起跳     入水后 1.5 秒内松手     Q  放下" % minimum_drop_m
 	if _elapsed < 6.5 and is_instance_valid(_flight) and not _flight.freeze:
-		return "水柱弹射    当前 %.1f m    最高 %.1f m     E  重新抱起" % [maxf(0.0,_flight.global_position.y-global_position.y), _peak]
+		var height := maxf(0.0, _flight.global_position.y - global_position.y)
+		var status := "水柱弹射 · 当前 %.1f m · 最高 %.1f m" % [height, _peak]
+		if height < 0.6 and margin(_flight.global_position) > 0:
+			status += "     E  重新抱起"
+		return status
 	return "E  抱球或小箱     上跳台再跳水     Q  松手" if _immersed else ""

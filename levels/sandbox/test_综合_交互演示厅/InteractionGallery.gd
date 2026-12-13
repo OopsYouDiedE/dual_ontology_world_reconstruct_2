@@ -92,6 +92,42 @@ func _process(delta: float) -> void:
 		_elapsed = 0.12
 		_refresh_guide()
 
+
+func _physics_process(_dt: float) -> void:
+	# The roof is open. Keep long shots and cross-bay throws playable, but give
+	# loose cargo back once it has fallen below even the pool and the trench.
+	if Engine.get_physics_frames() % 15:
+		return
+	for item in get_children():
+		if (item is BallProp or item is Crate) and not item.freeze and item.global_position.y < -4.0:
+			_return_lost_cargo(item)
+
+
+func _return_lost_cargo(item: RigidBody3D) -> void:
+	var water: Node3D = $WaterSeesaw.water
+	var query := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	var width: float = item.get_diameter() if item is BallProp else item.get_crate_dimension()
+	box.size = Vector3.ONE * (width + 0.08)
+	query.shape = box
+	query.collision_mask = 7
+	for z in [0.0, -1.4, 1.4]:
+		for x in [0.0, -1.6, 1.6]:
+			var point := water.to_global(Vector3(x, width * 0.5 + 0.08, z))
+			query.transform.origin = point
+			if not get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+				continue
+			item.linear_velocity = Vector3.ZERO
+			item.angular_velocity = Vector3.ZERO
+			if item is Crate:
+				point.y -= width * 0.5
+			item.global_transform = Transform3D(Basis.IDENTITY, point)
+			item.reset_physics_interpolation()
+			item.sleeping = false
+			runtime.toast("越界物品已送回 11 号水池")
+			return
+
+
 func _refresh_guide() -> void:
 	var pos := _player.global_position
 	_station = 0

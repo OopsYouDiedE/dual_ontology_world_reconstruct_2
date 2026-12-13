@@ -218,7 +218,9 @@ func _process_modification_with_delta(delta: float) -> void:
 	if max_progress <= 0.0:
 		influence = 0.0
 		_carry_sway_phase = 0.0
-		if auto_sleep_when_idle and not _has_active_single_hand_grip():
+		# The skeleton may evaluate immediately with zero delta after reparenting.
+		# Do not put the modifier to sleep before the first pickup blend can run.
+		if auto_sleep_when_idle and not two_held and not is_instance_valid(tool) and not _has_active_single_hand_grip():
 			active = false
 		return
 	# Drive SkeletonModifier3D.influence from the active pickup envelope so Skeleton3D handles

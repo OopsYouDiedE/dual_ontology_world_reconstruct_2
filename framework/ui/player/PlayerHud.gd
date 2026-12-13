@@ -22,6 +22,10 @@ var _detail_key := Palette.label("F3  详情", 12, Palette.muted)
 var _options: Control
 var _cart_panel := PanelContainer.new()
 var _cart_slots: Array[ColorRect] = []
+var _jet_panel := PanelContainer.new()
+var _jet_time := Palette.label("", 14, Palette.text)
+var _jet_bar := ProgressBar.new()
+var _jet_fill := Palette.box(Palette.mint, Vector2.ZERO, 3)
 
 func _box(node: PanelContainer, content: Control, padding: Vector2) -> void:
 	node.mouse_filter = MOUSE_FILTER_IGNORE
@@ -52,6 +56,22 @@ func setup(level: Node, player: ShoulderPlayer3D, info: Array, mounted: String, 
 	_header.position = Vector2(Palette.margin, Palette.margin)
 	_keys.add_theme_constant_override("separation", 8)
 	_box(_guide, _keys, Vector2(12, 9))
+	var timer := HBoxContainer.new()
+	timer.add_theme_constant_override("separation", 10)
+	_box(_jet_panel, timer, Vector2(12, 8))
+	_jet_panel.hide()
+	timer.add_child(Palette.label("Q  弹射", 15, Palette.heading))
+	_jet_bar.mouse_filter = MOUSE_FILTER_IGNORE
+	_jet_bar.custom_minimum_size = Vector2(136, 8)
+	_jet_bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	_jet_bar.max_value = 1.0
+	_jet_bar.step = 0.0
+	_jet_bar.show_percentage = false
+	_jet_bar.add_theme_stylebox_override("background", Palette.box(Palette.line, Vector2.ZERO, 3))
+	_jet_bar.add_theme_stylebox_override("fill", _jet_fill)
+	timer.add_child(_jet_bar)
+	_jet_time.custom_minimum_size.x = 46
+	timer.add_child(_jet_time)
 	var deck := VBoxContainer.new()
 	_box(_cart_panel, deck, Vector2(12, 9))
 	_cart_panel.visible = false
@@ -141,9 +161,22 @@ func _sync_cart(grid: Node, exploring: bool) -> void:
 		_cart_slots[index].color = color
 
 
+func _sync_jet_timer() -> void:
+	_jet_panel.visible = _player.water_release_ready() and not _level._has_active_modal()
+	if not _jet_panel.visible:
+		return
+	var fraction: float = _player.water_volume.remaining_fraction()
+	_jet_bar.value = fraction
+	_jet_fill.bg_color = Palette.mint if fraction > 0.3 else Palette.accent
+	_jet_time.text = "%.1f 秒" % (ceilf(fraction * _player.water_volume.WINDOW * 10) * 0.1)
+	_jet_panel.position = ((size - _jet_panel.size) * Vector2(0.5, 0.79)).round()
+
 func _process(dt: float) -> void:
+	if not is_instance_valid(_player):
+		return
+	_sync_jet_timer()
 	_elapsed -= dt
-	if _elapsed > 0.0 or not is_instance_valid(_player):
+	if _elapsed > 0.0:
 		return
 	_elapsed = 0.05
 	var modal: bool = _level._has_active_modal()

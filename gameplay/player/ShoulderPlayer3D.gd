@@ -619,6 +619,8 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	_ride_prev_ball_vel = Vector3.ZERO
 	_ride_lean_pitch = 0.0
 	_ride_lean_roll = 0.0
+	_prop_cam_fov_bonus = 0.0
+	_prop_cam_arm_bonus = 0.0
 	if is_instance_valid(facing):
 		facing.position.y = 0.0
 		facing.rotation = Vector3(0.0, body_yaw, 0.0)
@@ -1028,6 +1030,10 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	_throw_sol["charge_ratio"] = charge_ratio
 	_throw_sol["half_size"] = half_size
 	return _throw_sol
+
+
+func is_diving() -> bool:
+	return is_instance_valid(water_volume) and water_volume.diving(self)
 
 
 func water_release_ready() -> bool:
@@ -2041,6 +2047,8 @@ func _physics_process(delta: float) -> void:
 		if absf(_ride_lean_roll) < 0.0005:
 			_ride_lean_roll = 0.0
 	facing.rotation = Vector3(_ride_lean_pitch, body_yaw, _ride_lean_roll)
+	if is_diving():
+		facing.rotation.x = -water_volume.dive_lean(self) * (0.24 if is_carrying_two_handed() else 0.39)
 
 	var gliding: bool = (not grounded_now and not swimming and state == EXPLORE and _action_state == &""
 		and is_instance_valid(field_tool) and field_tool.has_method("is_gliding") and field_tool.is_gliding())
@@ -2366,6 +2374,11 @@ func _process(delta: float) -> void:
 					prop_arm_target += 1.10
 	elif _carry_hands != null and _carry_hands.gliding:
 		prop_arm_target = 1.65
+	elif is_diving():
+		prop_arm_target += 1.15
+		prop_fov_target = 2.5 + 4.0 * smoothstep(1.0, 10.0, -velocity.y)
+	elif is_instance_valid(water_volume) and water_volume.floating_with_cargo(self):
+		prop_arm_target += 0.48
 	var prop_cam_k := Feel.exp_damp(7.5, delta)
 	_prop_cam_fov_bonus = lerpf(_prop_cam_fov_bonus, prop_fov_target, prop_cam_k)
 	_prop_cam_arm_bonus = lerpf(_prop_cam_arm_bonus, prop_arm_target, prop_cam_k)
@@ -2392,6 +2405,10 @@ func _process(delta: float) -> void:
 
 	if _stair_stepper != null:
 		facing.position = Vector3.UP * _stair_stepper.decay_visual_offset(delta, 18.0)
+		if is_diving():
+			# Pitch at the pelvis so leaning does not fling the rigidly held cargo.
+			var pivot := Vector3.UP * 0.88
+			facing.position += pivot - facing.basis * pivot
 		if is_mounted_on_prop() and mounted_prop.has_method("begin_climb"):
 			facing.rotation.x = mounted_prop.get_climb_tilt_rad() - PI * 0.5
 			facing.position += facing.basis * Vector3(0, -0.14, -0.035)

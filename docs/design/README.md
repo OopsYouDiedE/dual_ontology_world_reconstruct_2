@@ -4,6 +4,8 @@ Technical and worldbuilding design notes for active systems.
 
 ## 人物美术与制作
 
+- [主角外观 · 青年俊才](./young_scholar_look.md) · [石梯街近景](./young_scholar_portrait.png) · [正侧背与摘镜近照](./young_scholar_turnaround.png)
+- [主角身份提案 01 · 陈绍安与冬至夜的回单](./protagonist_chen_shaoan.md) · 以太一中枢夜班检修工为主角，沿用现有美术首样。职业与人物关系待定。
 - [人物建模定案 V2](./character_modeling.md) · [石梯街负重对照](./detective_cloth_target.png) · [6.5 头身比例图](./detective_scale.svg) · [动作与衣褶制作](./character_cloth_motion.md)
 
 ## Active Publication & Press Design Plans

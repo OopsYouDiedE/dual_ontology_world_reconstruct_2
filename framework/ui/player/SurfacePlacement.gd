@@ -15,6 +15,8 @@ var _inventory_hud: INVENTORY_HUD_SCRIPT
 var _last_feedback := ""
 var _hover_place_angle_deg := 0.0
 var snap_to_free := false
+## Physical exhibits retain their node after pickup. Spawned inventory previews are disposable.
+var recover_small_prop: Callable
 var _drop_catcher: Control = null
 var _placing_mode: bool = false
 var _rot_deg: int = 0
@@ -616,7 +618,9 @@ func pickup_object_from_table(obj: Node3D) -> Dictionary:
 		_notify_failure("背包已满，无法拾取%s" % ITEM_DATA_SCRIPT.get_display_name(item_data))
 		return {"ok": false, "reason": "inventory_full"}
 
-	_table.remove_object(obj, true)
+	_table.remove_object(obj, not recover_small_prop.is_valid())
+	if recover_small_prop.is_valid():
+		recover_small_prop.call(obj)
 	_last_feedback = "已拾取%s  ·  %s" % [ITEM_DATA_SCRIPT.get_display_name(item_data), String(stored_slot)]
 	if _placing_mode and not is_inventory_menu_open():
 		_refresh_hover()

@@ -89,6 +89,10 @@ func setup(level: Node, player: ShoulderPlayer3D, info: Array, mounted: String, 
 	panel.hide()
 	resized.connect(_layout)
 
+func set_guide(title: String, hint: String, mounted: String) -> void:
+	_info = [title, hint]
+	_mounted = mounted
+
 func toggle_details() -> void:
 	_expanded = not _expanded
 	_options = _level.find_child("RightConfigPanel", true, false)
@@ -166,7 +170,7 @@ func _process(dt: float) -> void:
 	if surface:
 		if _level.has_method("surface_hint"):
 			hint = _level.surface_hint()
-			title = "桌面摆放"
+			title = _level.surface_title() if _level.has_method("surface_title") else "桌面摆放"
 		elif _level.has_method("is_dragging_item"):
 			hint = "单击  取放     长按  拖动     R  旋转     右键 / Esc  返回"
 		else:
@@ -187,12 +191,16 @@ func _process(dt: float) -> void:
 	if is_instance_valid(grid) and grid.visible and not modal and exploring:
 		if not grid.deployment.is_empty() and _level.has_method("deployment_hint"):
 			hint = _level.deployment_hint(grid.deployment) + ("     Q  放下" if grid.valid else "")
-		elif grid.on_table and _level.has_method("surface_hint") and _player.held_two_handed != null and _player.held_two_handed.is_table_placeable():
-			hint = "E  进入桌面摆放     转向空地后按 Q 放下"
+		elif grid.on_table and _can_place_on_table():
+			hint = "Q  放上桌面     E  精细摆放" if grid.valid else "E  检查桌面空位"
+		elif grid.on_cart and grid.occupied_cells == 0b111111:
+			hint = "车斗已满，先从侧面取下货物"
+		elif grid.on_cart and grid.cart_cell >= 0:
+			hint = ("Q  放入车斗" if grid.valid else "车格被占用") + "     R  下一空格"
 		elif not grid.valid:
 			hint = "落点受阻，移动或转向选择空位"
 		elif grid.on_cart:
-			hint = "Q  放入车斗     移动或转向选格"
+			hint = "Q  放入车斗"
 		elif not _player.is_carrying_two_handed():
 			hint += "     Q  放下"
 	if _title.text != title or _mode.text != mode_text:
@@ -200,3 +208,10 @@ func _process(dt: float) -> void:
 		_mode.text = mode_text
 		_layout()
 	_hint(hint)
+
+
+func _can_place_on_table() -> bool:
+	if not _level.has_method("get_active_hand_placement"):
+		return false
+	var hand: Dictionary = _level.get_active_hand_placement()
+	return not hand.is_empty() and hand.item.get("allow_table_place", true)

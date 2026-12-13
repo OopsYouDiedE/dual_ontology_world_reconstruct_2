@@ -312,6 +312,11 @@ func force_rescan() -> void:
 			var target := raw_node as Node3D
 			if target == self or is_ancestor_of(target):
 				continue
+			if target.has_method("sample_incident_light"):
+				var value: float = target.sample_incident_light(self, origin, beam_range, _own_rids, forward, cos_limit)
+				if value > 0.0:
+					new_lit[target] = value
+				continue
 			var sample_offset: Vector3 = target.get_meta(&"light_sample_offset", Vector3.ZERO)
 			var target_pos: Vector3 = target.global_position + sample_offset
 			var to_target: Vector3 = target_pos - origin

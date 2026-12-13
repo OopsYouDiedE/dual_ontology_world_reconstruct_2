@@ -9,6 +9,10 @@ var inventory: Node
 var valid := false
 var on_cart := false
 var on_table := false
+var editor: Node
+var table_cell := Vector2i(-1, -1)
+var _slot_override := -1
+var _last_nearest := -1
 var cart_cell := -1
 var occupied_cells := 0
 var cart: RigidBody3D
@@ -42,6 +46,8 @@ func bind(actor: ShoulderPlayer3D, bag: Node) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if not visible:
+		_slot_override = -1
 	visible = false
 	deployment = {}
 	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or player._throw_lmb_held:
@@ -97,15 +103,20 @@ func resolve_drop(item: Dictionary) -> Variant:
 	_ray.from = target + Vector3.UP * 1.10
 	_ray.to = target + Vector3.DOWN * 2.5
 	var hit := space.intersect_ray(_ray)
+	var previous_cart := cart
 	var surface := Transform3D(Basis.IDENTITY, target)
-	valid = not hit.is_empty() and hit.normal.y >= 0.92
+	valid = not hit.is_empty() and hit.normal.y >= 0.78
 	on_table = false
 	cart = _cart_under_target(target)
 	on_cart = is_instance_valid(cart)
+	if cart != previous_cart:
+		_slot_override = -1
+		_last_nearest = -1
 	if on_cart:
 		var local := cart.to_local(target)
 		var deck: Vector2 = cart.get_deck_size()
 		valid = size.x <= deck.x and size.z <= deck.y and cart.global_basis.y.y > 0.90
+		valid = valid and is_instance_valid(player.held_two_handed) and (player.held_two_handed.has_method("get_crate_dimension") or player.held_two_handed.has_method("get_radius"))
 		var closest := Vector3(0, cart.get_deck_top_y(), 0)
 		cart_cell = -1
 		occupied_cells = 0
@@ -117,7 +128,8 @@ func resolve_drop(item: Dictionary) -> Variant:
 				var cell := slots[index]
 				for box in cargo:
 					var offset := cart.to_local(box.global_position) - cell
-					if absf(offset.x) < 0.39 and absf(offset.z) < 0.39:
+					var clearance := 0.19 + player._get_two_handed_half_size(box)
+					if absf(offset.x) < clearance and absf(offset.z) < clearance:
 						occupied_cells |= 1 << index
 						break
 				var d := local.distance_squared_to(cell)
@@ -125,16 +137,38 @@ func resolve_drop(item: Dictionary) -> Variant:
 					closest = cell
 					cart_cell = index
 					best = d
+			if cart_cell != _last_nearest:
+				_slot_override = -1
+			_last_nearest = cart_cell
+			if _slot_override >= 0:
+				cart_cell = _slot_override
+				closest = slots[cart_cell]
+			valid = valid and not (occupied_cells & (1 << cart_cell))
 		surface = cart.global_transform * Transform3D(Basis.IDENTITY, closest)
+	elif is_instance_valid(editor) and editor._table.interact_enabled and editor._table.is_world_point_over_table(target, 0.14) and absf(editor._table.global_position.y - target.y) < 0.4:
+		var table: GridTable = editor._table
+		on_table = true
+		var footprint: Vector2i = editor._item_base_footprint(item)
+		table_cell = table.world_to_cell(target, footprint)
+		if not table.can_place(table_cell, footprint):
+			table_cell = table.find_nearest_free_cell(table_cell, footprint)
+		valid = item.get("allow_table_place", true) and table.can_place(table_cell, footprint)
+		var preview := table_cell if valid else table.world_to_cell(target, footprint)
+		surface = table.global_transform.translated_local(table.cell_to_local_center(preview, footprint))
+		size.x = footprint.x * table.grid_step
+		size.z = footprint.y * table.grid_step
 	elif not hit.is_empty():
 		surface.origin = hit.position
+		if valid and hit.normal.y < 0.99999:
+			var up: Vector3 = hit.normal
+			var right := up.cross(Vector3.BACK).normalized()
+			surface.basis = Basis(right, up, right.cross(up))
 		var body: Node = hit.collider
 		if body is RigidBody3D and not body.freeze:
 			valid = false
 		# Table occupancy must be reserved through the tabletop editor.
 		while body != null:
 			if body.has_method("place_item_with_angle"):
-				on_table = true
 				valid = false
 				break
 			body = body.get_parent()
@@ -148,7 +182,31 @@ func resolve_drop(item: Dictionary) -> Variant:
 	global_transform = surface.translated_local(Vector3.UP * 0.012)
 	if not deployment.get("ok", false):
 		_draw_grid(size, CLEAR if valid else BLOCKED)
-	return global_transform if valid else null
+	# Tables commit through SurfacePlacement, never as an unregistered loose body.
+	return global_transform if valid and not on_table else null
+
+
+func place_on_table() -> bool:
+	if not is_instance_valid(editor):
+		return false
+	var hand: Dictionary = editor.get_active_hand_placement()
+	if hand.is_empty():
+		return false
+	resolve_drop(hand.item)
+	if not on_table or not valid:
+		return false
+	return editor.place_held_item_at_cell(table_cell, 0.0).get("ok", false)
+
+
+func select_next_slot() -> bool:
+	if not on_cart or cart_cell < 0:
+		return false
+	for step in range(1, 7):
+		var candidate := (cart_cell + step) % 6
+		if not (occupied_cells & (1 << candidate)):
+			_slot_override = candidate
+			return true
+	return true
 
 
 func _cart_under_target(target: Vector3) -> RigidBody3D:
@@ -158,7 +216,7 @@ func _cart_under_target(target: Vector3) -> RigidBody3D:
 			continue
 		var local := body.to_local(target)
 		var half: Vector2 = body.get_deck_size() * 0.5
-		if absf(local.x) <= half.x + 0.06 and absf(local.z) <= half.y + 0.06 and absf(local.y - body.get_deck_top_y()) < 0.85:
+		if absf(local.x) <= half.x + 0.15 and absf(local.z) <= half.y + 0.19 and absf(local.y - body.get_deck_top_y()) < 0.85:
 			return body
 	return null
 

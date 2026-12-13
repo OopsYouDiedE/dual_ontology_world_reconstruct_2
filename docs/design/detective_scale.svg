@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2430 2180" width="1215" height="1090" role="img" aria-labelledby="title desc">
+  <title id="title">侦探首样 · 正背面建模尺寸</title>
+  <desc id="desc">身高1760毫米，6.5头身，眼高1620毫米。左为正面关节参考，右为背面服装分块。每个绘图单位为一毫米。</desc>
+  <defs>
+    <style>
+      text{font-family:"Microsoft YaHei",sans-serif;fill:#273d3b;font-size:34px}
+      .small{font-size:29px;fill:#61736f}.bold{font-weight:bold}.red{fill:#a0402e}
+      .line{stroke:#253637;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+      .dim{stroke:#93a39a;stroke-width:2;stroke-dasharray:10 9}
+      .bone{stroke:#ffe1a2;stroke-width:5;fill:none}
+    </style>
+    <!-- Local y=0 at crown. Local y=1760 at sole. -->
+    <g id="half" class="line">
+      <path fill="#463c36" d="M59 1624L188 1624 193 1691Q231 1716 214 1758H57L53 1721 65 1685Z"/>
+      <path fill="#262729" d="M57 1742H216V1759H57Z"/>
+      <path fill="#554d47" d="M-2 809L203 809 218 1080 195 1290 210 1520 183 1646H65L48 1518 59 1290 0 990 -2 989Z"/>
+      <path fill="#3d3936" stroke="none" d="M61 932L98 1224 70 1296 105 1556 68 1525 56 1548 48 1518 59 1290 0 990 0 926Z"/>
+      <path fill="#615953" d="M56 1602H195L186 1653H62Z"/>
+      <path fill="#d5a582" d="M261 859L326 862 351 940 330 1032 305 1069 288 1063 294 1033 302 974 283 1006 263 1015 256 1006 270 949Z"/>
+      <path fill="#374e50" d="M168 337L242 365 313 613 320 657 343 836 331 889 257 879 237 833 198 653 154 526Z"/>
+      <path fill="#283c40" stroke="none" d="M180 454L246 626 290 661 236 650 290 826 244 834 197 652Z"/>
+      <path fill="#42585a" d="M246 821L338 834 332 895 254 885Z"/>
+    </g>
+    <g id="base">
+      <use xlink:href="#half"/><use xlink:href="#half" transform="scale(-1 1)"/>
+      <g class="line">
+        <path fill="#33484a" d="M-69 292L-222 357 -182 570 -171 667 -216 901Q0 925 216 901L171 667 182 570 222 357 69 292Z"/>
+        <path fill="#c69474" d="M-67 203H67V307L0 351 -67 307Z"/>
+        <path fill="#e0cdb0" d="M-73 267L0 288 73 267 75 299 0 352 -75 299Z"/>
+        <path fill="#405456" d="M-78 279L0 303 78 279 82 331 0 352 -82 331Z"/>
+        <path fill="#272525" d="M-99 170L-116 115 -103 63 -83 58 -87 44 -27 10 18 0 57 8 90 37 112 40 105 59 119 89 98 170 68 244 0 257 -68 244Z"/>
+      </g>
+    </g>
+    <g id="button" class="line"><rect x="-27" y="-5" width="54" height="10" rx="5" fill="#74513a"/><circle r="8" fill="#4a3129"/></g>
+    <circle id="joint" r="10" fill="#b15338" stroke="#ffe1a2" stroke-width="4"/>
+  </defs>
+  <rect width="2430" height="2180" fill="#f6f2e8"/>
+  <text x="82" y="92" class="bold" style="font-size:53px">侦探首样　/　建模比例</text>
+  <text x="2348" y="88" text-anchor="end">1760 mm　·　6.5 头身　·　1 格 ≈ 271 mm</text>
+  <path stroke="#263f40" stroke-width="3" d="M82 135H2348"/>
+  <g transform="translate(0 235)">
+    <g class="dim">
+      <path d="M345 0H2100M345 270.77H2100M345 541.54H2100M345 812.31H2100M345 1083.08H2100M345 1353.85H2100M345 1624.62H2100M345 1760H2100"/>
+      <path d="M755 0V1760M1650 0V1760"/>
+    </g>
+    <g transform="translate(755 0)">
+      <use xlink:href="#base"/>
+      <g class="line">
+        <path fill="#d5a582" d="M-88 135Q-122 121 -100 178L-81 187 -62 225 -18 266 0 271 18 266 62 225 81 187 100 178Q122 121 88 135L75 81 29 50 -57 94Z"/>
+        <path fill="#272525" d="M-87 137L-99 94 -48 42 28 30 56 48Q-16 73 -6 125L-32 91Z"/>
+        <path fill="none" stroke-width="7" d="M-68 119L-21 125M68 119L21 125M-62 140H-25M62 140H25"/>
+        <path fill="none" d="M0 150L-7 178 5 181M-21 211H21M0 302L0 352 -101 458V908M-188 742L-121 732M188 742L121 732"/>
+      </g>
+      <use xlink:href="#button" y="345"/><use xlink:href="#button" x="-62" y="418"/><use xlink:href="#button" x="-101" y="516"/><use xlink:href="#button" x="-101" y="616"/><use xlink:href="#button" x="-101" y="716"/>
+      <path class="bone" d="M-299 884L-258 650 -194 380M194 380L253 651 284 887M-129 1695L-125 1287 -108 889 0 843 108 889 131 1287 142 1695"/>
+      <use xlink:href="#joint" x="-299" y="884"/><use xlink:href="#joint" x="-258" y="650"/><use xlink:href="#joint" x="-194" y="380"/>
+      <use xlink:href="#joint" x="194" y="380"/><use xlink:href="#joint" x="253" y="651"/><use xlink:href="#joint" x="284" y="887"/>
+      <use xlink:href="#joint" x="-129" y="1695"/><use xlink:href="#joint" x="-125" y="1287"/><use xlink:href="#joint" x="-108" y="889"/><use xlink:href="#joint" y="843"/>
+      <use xlink:href="#joint" x="108" y="889"/><use xlink:href="#joint" x="131" y="1287"/><use xlink:href="#joint" x="142" y="1695"/>
+    </g>
+    <g transform="translate(1650 0)">
+      <use xlink:href="#base"/>
+      <path class="line" fill="#233638" d="M0 517L-36 911H36Z"/>
+      <path class="line" fill="#405658" d="M-222 357L-80 293H80L222 357 190 462 0 531 -190 462Z"/>
+      <path class="line" fill="#354a4a" d="M-78 275H78L83 328H-83Z"/>
+      <rect x="-23" y="340" width="46" height="17" rx="2" fill="#a64a37"/>
+    </g>
+    <g stroke="#a34c38" stroke-width="2" fill="none">
+      <path d="M310 140H685M310 380H545M310 650H480M310 843H738M310 1287H613M310 1695H610"/>
+      <path d="M1680 348H2060M1650 531H2060M1668 725H2060M1866 901H2060"/>
+    </g>
+    <g text-anchor="end">
+      <text x="285" y="10">头顶　1760</text><text x="285" y="151" class="red">眼线　1620</text><text x="285" y="282">下巴　1489</text>
+      <text x="285" y="391">上臂轴　1380</text><text x="285" y="661">肘　1110</text><text x="285" y="854">骨盆根　917</text>
+      <text x="285" y="1298">膝　473</text><text x="285" y="1706">踝　65</text><text x="285" y="1771">地面　0</text>
+    </g>
+    <text x="2080" y="359" class="red">后领枣红布标</text><text x="2080" y="542">浅 V 形覆肩</text><text x="2080" y="736">背中工字褶</text><text x="2080" y="912">衣摆止于胯部</text>
+    <g text-anchor="middle" class="bold"><text x="755" y="-37">正面　/　绑定姿势</text><text x="1650" y="-37">背面　/　轮廓分块</text></g>
+  </g>
+  <path stroke="#263f40" stroke-width="3" d="M82 2040H2348"/>
+  <text x="82" y="2115" class="small">尺寸为距地高度（mm）。关节点取自白模绑定矩阵，左右差异保留。头顶、眼线、下巴与衣片为首样设计目标。</text>
+</svg>

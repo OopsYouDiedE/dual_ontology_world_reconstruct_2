@@ -123,6 +123,14 @@ func _input(event: InputEvent) -> void:
 	var vp := get_viewport()
 	if _guard.has_modal() or vp.gui_is_dragging() or vp.gui_get_focus_owner() is LineEdit:
 		return
+	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
+		if key == KEY_R and placement.on_cart and placement.select_next_slot():
+			vp.set_input_as_handled()
+			return
+		if key == KEY_Q and placement.on_table:
+			placement.place_on_table()
+			vp.set_input_as_handled()
+			return
 	if event.is_action_pressed(&"ui_cancel"):
 		if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			_guard.set_mouse_look(false)
@@ -152,6 +160,7 @@ func bind_surface(table: Node3D, snap_to_free := false) -> Node:
 	add_child(surface)
 	surface.snap_to_free = snap_to_free
 	surface.bind(_host, table, _player, inventory, bag)
+	placement.editor = surface
 	return surface
 
 

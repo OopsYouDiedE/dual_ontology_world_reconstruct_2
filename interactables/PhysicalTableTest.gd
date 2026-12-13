@@ -9,7 +9,7 @@ var _last_feedback := ""
 
 
 func _on_level_ready() -> void:
-	_surface = _interface.bind_surface(_table)
+	_surface = _interface.bind_surface(_table, true)
 	_table.configure_table_interactable("enter_grid_table", "[ID:grid_table_title]", "[ID:grid_table_verb]",
 		"grid_table", true, Vector3(0, _table.table_height + 0.07, 0))
 	_update_hud()
@@ -21,8 +21,8 @@ func get_table() -> GridTableScript:
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 	if action_id == "enter_grid_table":
-		if is_instance_valid(_cargo) and not _cargo.is_table_placeable():
-			runtime.toast("大箱只能放在地面，按 Q 放下")
+		if is_instance_valid(_cargo) and not _cargo is CrateScript:
+			runtime.toast("请先放下手中的物品")
 			return
 		_enter_placing_mode()
 	elif action_id.begins_with("pickup_table_item::"):

@@ -68,6 +68,16 @@ func _runtime_view() -> Dictionary:
 func _input(event: InputEvent) -> void:
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
+	if not _has_active_modal() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
+		var toggled := false
+		for mirror in get_tree().get_nodes_in_group(&"optical_mirrors"):
+			if is_ancestor_of(mirror):
+				mirror.toggle_trace()
+				toggled = true
+		if toggled:
+			runtime.toast("切换光路显示    暖色入射 · 青色反射")
+			get_viewport().set_input_as_handled()
+			return
 	if not _has_active_modal() and _player.is_mounted_on_prop() and event.is_action_pressed("interact"):
 		_player.dismount_interactive_prop()
 		get_viewport().set_input_as_handled()
@@ -200,8 +210,7 @@ func _drop_cargo(items: Array[Dictionary]) -> void:
 		prop.set_carried_state(false)
 		var cart: RigidBody3D = _interface.placement.cart
 		if is_instance_valid(cart) and _inventory.pending_world_drop != null:
-			prop.linear_velocity = cart.linear_velocity + cart.angular_velocity.cross(drop.origin - cart.global_position)
-			cart.register_cargo_body(prop)
+			cart.secure_cargo(prop, _interface.placement.cart_cell)
 		_restore_stowed_hands()
 		return
 

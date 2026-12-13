@@ -265,7 +265,107 @@ var _pending_rescans: int = 0
 var _scan_count: int = 0
 
 
+## Trace the finite glass aperture in physics space. The renderer uses the weighted
+## bundle centre and angular spread. T shows individual rays to their first hit.
+var trace_visible := false
+var _trace_mesh: MeshInstance3D
+var _samples := {}
+
+func sample_incident_light(source: Node3D, origin: Vector3, reach: float, excludes: Array[RID], axis := Vector3.ZERO, cutoff := -1.0) -> float:
+	var center := get_mirror_surface_origin()
+	var id := source.get_instance_id()
+	_samples.erase(id)
+	if not visible or not is_instance_valid(_mirror_pivot) or origin.distance_to(center) > reach + 0.65:
+		return 0.0
+	var normal := get_mirror_normal()
+	if normal.dot(origin - center) <= 0.001:
+		return 0.0
+	var cfg := get_preset_config()
+	var plane := _mirror_pivot.global_basis.orthonormalized()
+	var query := PhysicsRayQueryParameters3D.create(origin, center, occlusion_mask | DEFAULT_COLLISION_LAYER)
+	var ignore := excludes.duplicate()
+	ignore.append_array(_own_rids)
+	query.exclude = ignore
+	var space := get_world_3d().direct_space_state
+	var points := PackedVector3Array()
+	var sum := Vector3.ZERO
+	var energy := 0.0
+	for row in range(-2, 3):
+		for col in range(-1, 2):
+			var p := center + plane.x * (col * float(cfg.glass_width) / 3.0) + plane.y * (row * float(cfg.glass_height) / 5.0)
+			var distance := origin.distance_to(p)
+			if distance > reach or distance < 0.02:
+				continue
+			var dir := origin.direction_to(p)
+			var incidence := -normal.dot(dir)
+			if incidence < FRONT_FACE_DOT_THRESHOLD:
+				continue
+			var strength := 1.0 - 0.85 * distance / reach
+			if cutoff > -1.0:
+				var cos_angle := axis.dot(dir)
+				if cos_angle < cutoff:
+					continue
+				strength *= clampf((cos_angle - cutoff) / maxf(0.01, 1.0 - cutoff), 0.1, 1.0)
+			query.to = p
+			if space.intersect_ray_into(query, _ray_result):
+				continue
+			points.append(p)
+			strength *= incidence
+			energy += strength
+			sum += p * strength
+	if points.is_empty():
+		return 0.0
+	var centroid := sum / energy
+	var mean_dir := origin.direction_to(centroid)
+	var spread := 0.0
+	for point in points:
+		spread = maxf(spread, mean_dir.angle_to(origin.direction_to(point)))
+	_samples[id] = {"points": points, "center": centroid, "angle": clampf(rad_to_deg(spread) + 2.0, 3.0, reflection_angle_deg)}
+	return energy / 15.0
+
+
+func toggle_trace() -> void:
+	trace_visible = not trace_visible
+	if trace_visible and not is_instance_valid(_trace_mesh):
+		_trace_mesh = MeshInstance3D.new()
+		_trace_mesh.name = "OpticalPaths"
+		_trace_mesh.mesh = ImmediateMesh.new()
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.vertex_color_use_as_albedo = true
+		_trace_mesh.material_override = paint
+		_trace_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_trace_mesh)
+	_trace_mesh.visible = trace_visible
+	request_rescan()
+
+
+func _draw_trace() -> void:
+	if not trace_visible:
+		return
+	var mesh := _trace_mesh.mesh as ImmediateMesh
+	mesh.clear_surfaces()
+	if _active_beams.is_empty():
+		return
+	mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+	for beam in _active_beams:
+		var source: Node = beam.source
+		var sample: Dictionary = _samples.get(source.get_instance_id(), {})
+		var start: Vector3 = _resolve_source_origin(source)
+		for point: Vector3 in sample.get("points", [get_mirror_surface_origin()]):
+			var dir := compute_reflection_dir(start.direction_to(point), get_mirror_normal())
+			var stop := point + dir * _measure_beam_length(point, dir)
+			mesh.surface_set_color(Color("ffb247"))
+			mesh.surface_add_vertex(to_local(start))
+			mesh.surface_add_vertex(to_local(point))
+			mesh.surface_set_color(Color("18e7ff"))
+			mesh.surface_add_vertex(to_local(point))
+			mesh.surface_add_vertex(to_local(stop))
+	mesh.surface_end()
+
+
 func _ready() -> void:
+	add_to_group(&"optical_mirrors")
 	if not is_in_group(LIGHTABLE_GROUP):
 		add_to_group(LIGHTABLE_GROUP)
 	set_meta(&"whitebox_preserve", true)
@@ -421,6 +521,7 @@ func accept_external_light_source(source: Variant) -> bool:
 	var src_id: int = src_node.get_instance_id()
 	if src_node.is_queued_for_deletion() or not src_node.is_inside_tree():
 		if _incoming_sources.has(src_id):
+			_samples.erase(src_id)
 			_incoming_sources.erase(src_id)
 			_trigger_reflection_update()
 		return false
@@ -807,6 +908,7 @@ func on_lamp_light_changed(lit: bool, intensity: float, source: Node) -> void:
 		intensity = 0.0
 	if not lit or intensity < MIN_INTENSITY_THRESHOLD or source.is_queued_for_deletion() or (_carried and not allow_reflect_while_carried):
 		if _incoming_sources.has(src_id):
+			_samples.erase(src_id)
 			_incoming_sources.erase(src_id)
 			_trigger_reflection_update()
 		return
@@ -850,6 +952,7 @@ func on_mirror_beam_changed(
 		intensity = 0.0
 	if not lit or intensity < MIN_INTENSITY_THRESHOLD or source.is_queued_for_deletion() or (_carried and not allow_reflect_while_carried):
 		if _incoming_sources.has(src_id):
+			_samples.erase(src_id)
 			_incoming_sources.erase(src_id)
 			_trigger_reflection_update()
 		return
@@ -860,6 +963,7 @@ func on_mirror_beam_changed(
 	var my_id: int = get_instance_id()
 	if visited_chain.has(my_id) or visited_chain.size() >= HARD_BOUNCE_LIMIT or bounce_depth >= HARD_BOUNCE_LIMIT:
 		if _incoming_sources.has(src_id):
+			_samples.erase(src_id)
 			_incoming_sources.erase(src_id)
 			_trigger_reflection_update()
 		return
@@ -1039,6 +1143,7 @@ func _extinguish_immediately(clear_incoming: bool) -> void:
 	var was_reflecting: bool = _is_reflecting
 	var had_targets: bool = not _lit_targets.is_empty()
 	if clear_incoming:
+		_samples.clear()
 		_incoming_sources.clear()
 	_is_reflecting = false
 	_active_bounce_depth = 0
@@ -1046,6 +1151,7 @@ func _extinguish_immediately(clear_incoming: bool) -> void:
 	_active_reflected_dir = Vector3.ZERO
 	_active_chain = PackedInt64Array()
 	_active_beams.clear()
+	_draw_trace()
 	_pending_rescans = 0
 	_apply_reflection_visuals()
 	_clear_all_tags()
@@ -1082,8 +1188,6 @@ func force_rescan() -> void:
 	var new_lit: Dictionary = {}
 	var my_id: int = get_instance_id()
 	var my_path: NodePath = _cached_node_path
-	var beam_origin: Vector3 = get_mirror_surface_origin() + get_mirror_normal() * 0.03
-
 	_active_beams.clear()
 
 	if selected.is_empty():
@@ -1104,6 +1208,7 @@ func force_rescan() -> void:
 			if not next_chain.has(my_id):
 				next_chain.append(my_id)
 
+			var beam_origin: Vector3 = entry.center + get_mirror_normal() * 0.03
 			var beam_len: float = _measure_beam_length(beam_origin, refl_dir)
 			var beam_rec: Dictionary = {
 				"source": entry["source"],
@@ -1113,16 +1218,18 @@ func force_rescan() -> void:
 				"color": refl_color,
 				"chain": next_chain,
 				"beam_length": beam_len,
+				"angle": entry.angle,
 				"origin": beam_origin,
 			}
 			_active_beams.append(beam_rec)
 
-			var beam_hits: Dictionary = _scan_reflected_targets(beam_origin, refl_dir, refl_intensity, next_chain)
+			var beam_hits: Dictionary = _scan_reflected_targets(beam_origin, refl_dir, refl_intensity, next_chain, entry.angle)
 			for hit_node in beam_hits.keys():
 				var hit_intensity: float = float(beam_hits[hit_node])
 				var candidate := {
 					"intensity": hit_intensity,
 					"beam_dir": refl_dir,
+					"origin": beam_origin,
 					"beam_color": refl_color,
 					"bounce_depth": next_depth,
 					"chain": next_chain,
@@ -1151,6 +1258,7 @@ func force_rescan() -> void:
 			_last_haptic_impulse = maxf(_last_haptic_impulse, 0.45)
 
 	_apply_reflection_visuals()
+	_draw_trace()
 
 	var changed: bool = false
 
@@ -1183,7 +1291,7 @@ func force_rescan() -> void:
 		var path_changed: bool = prev_rec.get("chain", PackedInt64Array()) != b_chain
 		var should_notify: bool = target_changed or ((dir_changed or path_changed) and target is BrassMirrorProp) or missing_upstream_sync
 
-		_tag_target(target, intensity, my_path, beam_origin, b_dir, b_color, b_depth, b_chain, should_notify)
+		_tag_target(target, intensity, my_path, rec.origin, b_dir, b_color, b_depth, b_chain, should_notify)
 		if target_changed:
 			changed = true
 
@@ -1224,6 +1332,7 @@ func _prune_invalid_sources() -> void:
 		if chain.has(my_id):
 			to_remove.append(int(src_id))
 	for rid in to_remove:
+		_samples.erase(rid)
 		_incoming_sources.erase(rid)
 
 
@@ -1247,10 +1356,12 @@ func _select_active_incoming_beams() -> Array[Dictionary]:
 			continue
 
 		var origin: Vector3 = entry.get("origin", Vector3.ZERO) as Vector3
+		var sample: Dictionary = _samples.get(src_id, {})
+		var aperture: Vector3 = sample.get("center", mirror_origin)
 		var inc_dir: Vector3 = entry.get("incident_dir", Vector3.ZERO) as Vector3
 		if not (src is BrassMirrorProp):
 			origin = _resolve_source_origin(src)
-			var delta_v: Vector3 = mirror_origin - origin
+			var delta_v: Vector3 = aperture - origin
 			if delta_v.length_squared() > 1e-6:
 				inc_dir = delta_v.normalized()
 
@@ -1274,6 +1385,8 @@ func _select_active_incoming_beams() -> Array[Dictionary]:
 			"bounce_depth": depth,
 			"chain": chain,
 			"score": score,
+			"center": aperture,
+			"angle": sample.get("angle", reflection_angle_deg),
 		})
 
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
@@ -1312,7 +1425,8 @@ func _scan_reflected_targets(
 	origin: Vector3,
 	refl_dir: Vector3,
 	base_intensity: float,
-	visited_chain: PackedInt64Array
+	visited_chain: PackedInt64Array,
+	angle: float
 ) -> Dictionary:
 	var new_lit: Dictionary = {}
 	var world: World3D = get_world_3d()
@@ -1320,7 +1434,7 @@ func _scan_reflected_targets(
 		return new_lit
 
 	var space_state: PhysicsDirectSpaceState3D = world.direct_space_state
-	var cos_limit: float = cos(deg_to_rad(reflection_angle_deg))
+	var cos_limit: float = cos(deg_to_rad(angle))
 	var candidates: Array[Node] = get_tree().get_nodes_in_group(target_group)
 	var next_glass: Node3D
 	var nearest := INF
@@ -1647,7 +1761,7 @@ func _rebuild_mirror() -> void:
 		spot.spot_angle = reflection_angle_deg
 		spot.spot_attenuation = 1.15
 		spot.spot_angle_attenuation = 1.05
-		spot.shadow_enabled = (slot == 0)
+		spot.shadow_enabled = true
 		spot.shadow_bias = 0.03
 		spot.shadow_normal_bias = 0.8
 		_mirror_pivot.add_child(spot)
@@ -1766,7 +1880,6 @@ func _apply_reflection_visuals() -> void:
 
 	var gw: float = float(get_preset_config().get("glass_width", 0.32))
 	var near_r: float = clampf(gw * 0.26, 0.06, 0.16)
-	var spread_tan: float = tan(deg_to_rad(reflection_angle_deg * 0.52))
 
 	for slot in range(MAX_BEAM_SLOTS):
 		var active: bool = slot < _active_beams.size()
@@ -1789,6 +1902,8 @@ func _apply_reflection_visuals() -> void:
 		var b_intensity: float = float(beam["intensity"])
 		var b_dir: Vector3 = beam["reflected_dir"] as Vector3
 		var b_color: Color = beam["color"] as Color
+		var b_angle: float = beam.get("angle", reflection_angle_deg)
+		var spread_tan := tan(deg_to_rad(b_angle))
 		var b_len: float = clampf(float(beam["beam_length"]), 0.08, reflection_range)
 		var b_origin: Vector3 = beam["origin"] as Vector3
 		var up_vec: Vector3 = Vector3.UP if absf(b_dir.y) < 0.96 else Vector3.RIGHT
@@ -1799,12 +1914,12 @@ func _apply_reflection_visuals() -> void:
 			var slot_energy_scale: float = 1.0 if slot == 0 else 0.78
 			spot.light_energy = reflection_energy * b_intensity * slot_energy_scale * (1.0 + _beam_lock_pulse * 0.18)
 			spot.spot_range = reflection_range
-			spot.spot_angle = reflection_angle_deg
+			spot.spot_angle = b_angle
 			if b_dir.length_squared() > 1e-6 and is_inside_tree():
 				spot.global_position = b_origin
 				spot.global_basis = Basis.looking_at(b_dir, up_vec)
 
-		var cone_visible: bool = show_beam_cone and b_intensity > 0.0 and b_dir.length_squared() > 1e-6
+		var cone_visible: bool = show_beam_cone and not trace_visible and b_intensity > 0.0 and b_dir.length_squared() > 1e-6
 		if is_instance_valid(cone_pivot):
 			cone_pivot.visible = cone_visible
 			if cone_visible and is_inside_tree():

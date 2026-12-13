@@ -37,7 +37,8 @@ const PLACEHOLDER_PREV := "<{}$%"
 const MAX_TOKEN := 240
 # Include Unicode filenames in explicit link destinations without swallowing surrounding prose.
 const LINK_PATH := "(?:(?<=\\]\\()|(?<=\\]\\(<)|(?<=src=[\\\"'])|(?<=href=[\\\"']))(?![A-Za-z][A-Za-z0-9+.\\-]*://)[\\p{L}\\p{M}\\p{N}_.\\-/]+"
-const TOKEN_PATTERN := LINK_PATH + "|" + "(?:[A-Za-z][A-Za-z0-9+.\\-]*://)?[A-Za-z0-9_.\\-/]+"
+const QUOTED_RESOURCE := "(?<=[\"'])res://[\\p{L}\\p{M}\\p{N}_.\\-/]+(?=[\"'])"
+const TOKEN_PATTERN := LINK_PATH + "|" + QUOTED_RESOURCE + "|(?:[A-Za-z][A-Za-z0-9+.\\-]*://)?[A-Za-z0-9_.\\-/]+"
 const LOADER_PATTERN := "(?:\\bpreload|\\bload|\\bexists|\\bload_threaded_request|\\bResourceLoader\\.load)\\s*\\(\\s*$|\\bextends\\s+$|#include\\s+$"
 const PY_PARENTS_PATTERN := "Path\\(\\s*__file__\\s*\\)(?:\\.resolve\\(\\))?\\.parents\\[(\\d+)\\]"
 

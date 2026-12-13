@@ -17,7 +17,23 @@ signal ride_started(rider: Node3D)
 signal ride_ended(rider: Node3D, jump_off: bool)
 signal cargo_changed(cargo_count: int, total_cargo_mass: float)
 
-const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
+class PushHandle extends AcademyInteractable:
+	var view_context: Dictionary = {}
+
+	func describe(flags: Dictionary, on_activate: Callable = Callable()) -> Dictionary:
+		var group := super.describe(flags, on_activate)
+		if group.is_empty() or not view_context.has("player_pos"):
+			return group
+		var cart := get_parent() as HandcartProp
+		var actor: Vector3 = view_context.player_pos
+		if not cart.can_grab_handle_from(actor):
+			return {}
+		# Prefer the handle directly behind the cart. From either side pick cargo.
+		var local := cart.to_local(actor)
+		if absf(local.x) <= DECK_WIDTH * 0.6 and local.z > DECK_LENGTH * 0.5:
+			group.aim_half_angle = 52.0
+			group.focus_bias = 55.0
+		return group
 
 const DEFAULT_COLLISION_LAYER: int = 4
 const DEFAULT_COLLISION_MASK: int = 5
@@ -143,6 +159,8 @@ var _front_steer_pivots: Array[Node3D] = []
 
 var _push_operator: Node3D = null
 var _rider: Node3D = null
+# Deliberately placed cargo travels in deck space. Loose impacts still use friction.
+var _secured: Dictionary = {}
 var _tracked_cargo: Dictionary = {} # instance_id (int) -> RigidBody3D
 
 var _prev_linear_vel_horiz: Vector3 = Vector3.ZERO
@@ -201,6 +219,8 @@ func _exit_tree() -> void:
 		end_push()
 	if _rider != null:
 		end_ride(false)
+	for id in _secured.keys():
+		_release_slot(id)
 	_tracked_cargo.clear()
 	_prune_scratch_ids.clear()
 
@@ -983,7 +1003,7 @@ func get_cargo_mass() -> float:
 		var body = _tracked_cargo[id_key]
 		if is_instance_valid(body) and body is RigidBody3D:
 			var rb := body as RigidBody3D
-			if not rb.freeze and not rb.is_queued_for_deletion():
+			if (not rb.freeze or _secured.has(id_key)) and not rb.is_queued_for_deletion():
 				var m := float(rb.call("get_effective_mass")) if rb.has_method("get_effective_mass") else rb.mass
 				if is_finite(m) and m > 0.0:
 					total += m
@@ -996,6 +1016,56 @@ func get_effective_mass() -> float:
 
 func get_last_cargo_coupling_ratio() -> float:
 	return _last_cargo_coupling_ratio
+
+
+func secure_cargo(body: RigidBody3D, cell: int) -> bool:
+	if not _is_eligible_cargo(body):
+		return false
+	var slots := get_cargo_slot_local_positions()
+	if cell < -1 or cell >= slots.size():
+		return false
+	var anchor := slots[cell] if cell >= 0 else Vector3(0, DECK_TOP_Y, 0)
+	for slot in _secured.values():
+		if cell < 0 or slot.cell == -1 or slot.cell == cell:
+			return false
+	if body.has_method("get_radius"):
+		anchor.y += body.get_radius()
+	anchor.y += 0.012
+	var id := body.get_instance_id()
+	if not _tracked_cargo.has(id) and not register_cargo_body(body):
+		return false
+	_secured[id] = {"anchor": anchor, "mode": body.freeze_mode, "cell": cell}
+	body.add_collision_exception_with(self)
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	body.freeze = true
+	body.global_transform = global_transform.translated_local(anchor)
+	body.reset_physics_interpolation()
+	return true
+
+
+# Synchronize at the physics server's transform update, before gameplay reads the deck.
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	for id in _secured:
+		var body := _tracked_cargo.get(id) as RigidBody3D
+		if is_instance_valid(body) and body.is_inside_tree() and not body.is_queued_for_deletion():
+			body.global_transform = state.transform.translated_local(_secured[id].anchor)
+
+
+func _release_slot(id: int) -> void:
+	if not _secured.has(id):
+		return
+	var body := _tracked_cargo.get(id) as RigidBody3D
+	var record: Dictionary = _secured[id]
+	_secured.erase(id)
+	if not is_instance_valid(body) or body.is_queued_for_deletion():
+		return
+	body.remove_collision_exception_with(self)
+	body.freeze_mode = record.mode
+	if not (body.has_method("is_carried") and body.is_carried()):
+		body.freeze = false
+		body.linear_velocity = linear_velocity + angular_velocity.cross(body.global_position - global_position)
 
 
 func register_cargo_body(body: RigidBody3D) -> bool:
@@ -1017,11 +1087,13 @@ func unregister_cargo_body(body: RigidBody3D) -> void:
 		_prune_invalid_cargo()
 		return
 	var id := body.get_instance_id()
+	_release_slot(id)
 	if _tracked_cargo.erase(id):
 		cargo_changed.emit(_tracked_cargo.size(), get_cargo_mass())
 
 
 func _on_cargo_tree_exiting(body_id: int) -> void:
+	_release_slot(body_id)
 	if _tracked_cargo.erase(body_id):
 		cargo_changed.emit(_tracked_cargo.size(), get_cargo_mass())
 
@@ -1050,7 +1122,7 @@ func _on_cargo_body_exited(body: Node3D) -> void:
 	if not is_instance_valid(body):
 		_prune_invalid_cargo()
 		return
-	if body is RigidBody3D:
+	if body is RigidBody3D and not _secured.has(body.get_instance_id()):
 		unregister_cargo_body(body as RigidBody3D)
 
 
@@ -1064,10 +1136,12 @@ func _prune_invalid_cargo() -> void:
 			_prune_scratch_ids.append(int(id_key))
 			continue
 		var rb := body as RigidBody3D
-		if rb.is_queued_for_deletion() or rb.freeze or (rb.has_method("is_carried") and bool(rb.call("is_carried"))):
+		if rb.is_queued_for_deletion() or (rb.freeze and not _secured.has(id_key)) or (rb.has_method("is_carried") and bool(rb.call("is_carried"))):
 			_prune_scratch_ids.append(int(id_key))
 			continue
 		# Drop cargo if it fell well below or far outside the deck bounds (generous bounds for wide/tall props on ramps)
+		if _secured.has(id_key):
+			continue
 		var local_p := to_local(rb.global_position)
 		if local_p.y < DECK_TOP_Y + CARGO_MIN_HEIGHT_OFFSET - 0.15 or local_p.y > DECK_TOP_Y + CARGO_MAX_HEIGHT_ABOVE_DECK + 0.65:
 			_prune_scratch_ids.append(int(id_key))
@@ -1076,6 +1150,7 @@ func _prune_invalid_cargo() -> void:
 			_prune_scratch_ids.append(int(id_key))
 	if not _prune_scratch_ids.is_empty():
 		for id in _prune_scratch_ids:
+			_release_slot(id)
 			_tracked_cargo.erase(id)
 		_prune_scratch_ids.clear()
 		cargo_changed.emit(_tracked_cargo.size(), get_cargo_mass())
@@ -1765,7 +1840,7 @@ func _build_wheel(
 func _sync_interactable() -> void:
 	_interactable = get_node_or_null("Interactable")
 	if _interactable == null:
-		_interactable = ACADEMY_INTERACTABLE_SCRIPT.new()
+		_interactable = PushHandle.new()
 		_interactable.name = "Interactable"
 		add_child(_interactable)
 
@@ -1777,7 +1852,7 @@ func _sync_interactable() -> void:
 	_interactable.set("title_en", resolved_title)
 	_interactable.set("verb_zh", resolved_verb)
 	_interactable.set("verb_en", resolved_verb)
-	_interactable.set("anchor_offset", Vector3(0.0, HANDLE_HEIGHT + 0.14, DECK_LENGTH * 0.5))
+	_interactable.position = Vector3(0.0, HANDLE_HEIGHT, DECK_LENGTH * 0.5 + HANDLE_RAKE_Z)
 	_interactable.set("enabled", not freeze)
 
 

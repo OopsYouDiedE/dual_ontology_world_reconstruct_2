@@ -1,0 +1,418 @@
+extends "res://interactables/PhysicalTableTest.gd"
+
+const Design := preload("GalleryDesign.gd")
+const Ladder := preload("res://interactables/props/folding_ladder/FoldingLadder.gd")
+const CHESS := &"gallery_chess"
+const HAND := SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND
+@onready var _directory := preload("GalleryDirectory.gd").new()
+@onready var _lantern: Lantern = $Lantern
+@onready var _knight := $ChessKnightPickup
+@onready var _chair := $SwivelChair
+@onready var _board := $ChessboardEndgame
+var _drawer_ui: Node
+var _lantern_slot := &""
+var _lamp_was_on := false
+var _station := -1
+var _elapsed := 0.0
+
+func define_level_manifest() -> Dictionary:
+	return {
+		"level_id": "test_interaction_gallery", "title": "交互演示厅",
+		"allow_deep_lore": false,
+		"capabilities": LevelPipeline.capabilities_for("expedition", {
+			"allow_jump": true, "allow_lamp": true, "allow_stomp": false, "allow_teammate_call": false,
+		}),
+		"objects": [], "interactables": [], "triggers": [], "dialogues": [],
+	}
+
+func _on_level_ready() -> void:
+	super._on_level_ready()
+	_surface.recover_small_prop = _recover_small_prop
+	_drawer_ui = _interface.bind_drawer($DresserDrawer)
+	_register($DresserDrawer, "toggle_drawer", "dresser_drawer", Vector3(0, 0.62, 0.25))
+	_register($Satchel, "equip_detective_satchel", "detective_satchel", Vector3.UP * 0.24)
+	_register($DeskLamp, "toggle_desk_lamp", "desk_lamp", Vector3.UP * 0.28)
+	_register(_lantern, "pickup_lantern", "brass_lantern", Vector3.UP * 0.24)
+	_board.configure_interactable("play_chess", "[ID:chessboard_endgame]", "[ID:chessboard_play]", "chessboard_endgame", true, Vector3.UP * 0.16)
+	_player.allow_lamp_toggle = true
+	_player.pitch = deg_to_rad(-5)
+	_inventory.items_dropped_to_world.connect(_drop_exhibit)
+	_inventory.inventory_changed.connect(_sync_lantern)
+	$PulleyBasket.threshold_crossed.connect(func(active: bool):
+		if active:
+			runtime.toast("吊篮已锁定，到立柱旁操作拉杆"))
+	add_child(_directory)
+	_directory.travel.connect(_travel)
+	_refresh_guide()
+
+func _register(prop: Node, action: String, id: String, anchor: Vector3) -> void:
+	prop.configure_interactable(action, prop.title_key, prop.verb_key, id, true, anchor)
+
+func _exit_tree() -> void:
+	if _modal_guard() != null:
+		_modal_guard().pop_modal(CHESS)
+	super._exit_tree()
+
+func _process(delta: float) -> void:
+	_elapsed -= delta
+	if _elapsed <= 0.0:
+		_elapsed = 0.12
+		_refresh_guide()
+
+func _refresh_guide() -> void:
+	var pos := _player.global_position
+	_station = 0
+	if pos.z < -38.5:
+		_station = 9
+	elif absf(pos.x) > 2.75 and pos.z < 5.5:
+		_station = clampi(roundi(-pos.z / 11.0), 0, 3) * 2 + (1 if pos.x < 0 else 2)
+	var title := "交互演示厅"
+	var hint := "M  展位索引     WASD  移动     E  交互"
+	if _station:
+		var bay: Array = Design.BAYS[_station-1]
+		title = "%02d    %s" % [_station, bay[0]]
+		hint = bay[3] + "     M  索引"
+	var mounted := "E  离开"
+	if _player.is_mounted_on_prop():
+		var kind: String = _player.mounted_prop.get_prop_kind()
+		mounted = TestHud.MOUNT.get(kind, mounted)
+		title = TestHud.HINTS[kind][0]
+	_test_hud.set_guide(title, hint, mounted)
+	_update_hud()
+
+func _update_hud() -> void:
+	if not is_instance_valid(_status_label):
+		return
+	var copy := "沿中央通道参观，左右依次为 01 至 08，尽头是 09。\n按 M 打开展位索引。"
+	if _station > 0:
+		copy = Design.BAYS[_station-1][2]
+		if _station == 8:
+			copy += "\n载重 %.1f kg    配重 %.1f kg" % [$PulleyBasket.get_total_mass(), $PulleyBasket.counterweight_mass]
+		elif _station == 2:
+			copy += "\n桌面已放置 %d 件" % _table.get_placed_count()
+	_status_label.text = copy + "\n\nShift + Backspace    重置展厅\n\n跨展位挑战\n把 02 的小箱运到 05 装车，推到 08 再卸货。\n带着 06 的球到 07，抱球荡到高处再跳离。"
+
+func _travel(station: int) -> void:
+	var to := Vector3(-0.46, 0.02, 11.4)
+	var yaw := 0.0
+	if station == 9:
+		to = Vector3(-0.46, 0.02, -38.85)
+	elif station:
+		var side := -1 if station % 2 else 1
+		to = Vector3(side * 3.25, 0.02, -11.0 * ((station - 1) >> 1))
+		yaw = -side * PI / 2.0
+		if station in [2, 5, 6]:
+			to.z -= side * 0.75
+		elif station == 3:
+			to.z -= 0.45
+	# A parked cart or a dropped crate may now occupy the original arrival point.
+	var query := PhysicsShapeQueryParameters3D.new()
+	var clearance := CapsuleShape3D.new()
+	clearance.radius = 0.39
+	clearance.height = 1.92
+	query.shape = clearance
+	query.collision_mask = 5
+	query.exclude = [_player.get_rid()]
+	var space := _player.get_world_3d().direct_space_state
+	for offset in [0, 1, -1, 2, -2]:
+		var candidate: Vector3 = to + Vector3.RIGHT.rotated(Vector3.UP, yaw) * offset
+		query.transform.origin = candidate + Vector3.UP
+		if space.intersect_shape(query, 1).is_empty():
+			to = candidate
+			break
+		if offset == -2:
+			runtime.toast("展位入口被挡住了，请选择相邻展位")
+			return
+	var turn := Basis(Vector3.UP, yaw - _player.yaw)
+	_player.velocity = Vector3.ZERO
+	_player.teleport_by(Transform3D(turn, to - turn * _player.global_position))
+	_player.pitch = deg_to_rad(-5 if station in [0, 9] else (-7 if station == 8 else -11))
+	_refresh_guide()
+	runtime.refresh_interactions()
+
+func _input(event: InputEvent) -> void:
+	var key := KEY_NONE
+	if event is InputEventKey and event.pressed and not event.echo:
+		key = event.physical_keycode if event.physical_keycode else event.keycode
+	if _board.is_playing and _modal_guard().is_top_modal(CHESS):
+		if key == KEY_R:
+			_board.reset_current_board()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var cam := _player.camera
+			_board.handle_click_ray(cam.project_ray_origin(event.position), cam.project_ray_normal(event.position))
+			if _board.is_awaiting_promotion():
+				_board.select_promotion("queen")
+			get_viewport().set_input_as_handled()
+		return
+	if not _has_active_modal() and _player.state == ShoulderPlayer3D.EXPLORE:
+		if _handle_world_input(event, key):
+			get_viewport().set_input_as_handled()
+			return
+	super._input(event)
+
+func _handle_world_input(event: InputEvent, key: Key) -> bool:
+	if _player.is_mounted_on_prop():
+		if _player.mounted_prop == _chair and key in [KEY_R, KEY_F]:
+			_chair.adjust_seat_height(0.02 if key == KEY_R else -0.02)
+			return true
+		return false
+	if _player.is_riding_ball():
+		return false
+	if key == KEY_M:
+		_directory.open(_station)
+		return true
+	var pos := _player.global_position
+	if event.is_action_pressed("jump") and $Handcart.can_mount_deck_from(pos):
+		return _player.mount_interactive_prop($Handcart)
+	var interact := event.is_action_pressed("interact")
+	if not interact and key not in [KEY_F, KEY_R, KEY_J, KEY_K]:
+		return false
+	if _player.is_carrying_two_handed():
+		if _player.held_two_handed is Ladder and (key == KEY_F or interact):
+			_deploy(_player.held_two_handed)
+			return true
+		return false
+	for ladder: Ladder in [$Climb, $Folded]:
+		if ladder.is_carryable():
+			continue
+		if interact and ladder.get_ladder_state() == Ladder.LadderState.DEPLOYED_CLIMB and pos.distance_to(ladder.get_top_dismount_pos()) < 1.05:
+			_climb(ladder)
+			return true
+		if key == KEY_R and (pos.distance_to(ladder.global_position) < 2.5 or (ladder.is_passable_bridge() and pos.distance_to(ladder.get_bridge_endpoints().end) < 1.2)):
+			_fold(ladder)
+			return true
+	if key == KEY_R and _lantern_slot == HAND:
+		_lantern.toggle()
+		_player.lantern_lit = _lantern.is_on
+		return true
+	if key == KEY_F:
+		var mirror := $Mirror1 if pos.distance_to($Mirror1.global_position) < pos.distance_to($Mirror2.global_position) else $Mirror2
+		if pos.distance_to(mirror.global_position) < 2.6:
+			mirror.handle_input_action(&"tilt_pitch")
+			return true
+	if key in [KEY_J, KEY_K] and pos.distance_to($DeskLamp.global_position) < 2.6:
+		$DeskLamp.rotate_head(15 if key == KEY_J else -15)
+		return true
+	return false
+
+func _on_level_action(action: String, ctx: Dictionary) -> void:
+	if $PulleyBasket.handle_interact_action(action):
+		return
+	var id := action.get_slice("::", 1)
+	var prop := instance_from_id(int(id)) as Node3D if id.is_valid_int() else null
+	if id.is_valid_int() and (not is_instance_valid(prop) or not is_ancestor_of(prop)):
+		return
+	var busy := _player.is_carrying_two_handed()
+	match action.get_slice("::", 0):
+		"equip_detective_satchel":
+			if $Satchel.equip_to_inventory(_inventory) > 0:
+				runtime.toast("已装备挎包，增加 8 格")
+		"toggle_desk_lamp":
+			$DeskLamp.toggle()
+		"rotate_brass_mirror":
+			prop.handle_input_action(&"rotate_yaw")
+		"mount_swing":
+			_player.mount_interactive_prop(prop)
+		"tip_barrel":
+			prop.tip_over(_forward())
+		"stand_barrel":
+			if not prop.stand_up():
+				runtime.toast("请给木桶留出起身空间")
+		"enter_grid_table", "pickup_table_item", "carry_crate", "carry_ball":
+			if action == "enter_grid_table" and busy and not _cargo is CrateScript:
+				runtime.toast("先放下手中物品，试试搬小箱上桌")
+			else:
+				super._on_level_action(action, ctx)
+		_:
+			if busy:
+				runtime.toast("请先腾出双手")
+			else:
+				_free_hand_action(action.get_slice("::", 0), prop)
+
+func _free_hand_action(action: String, prop: Node3D) -> void:
+	match action:
+		"collect_knight":
+			runtime.toast("已拾取黑马棋子" if _knight.collect(_inventory) else "背包已满")
+		"toggle_drawer":
+			$DresserDrawer.set_open(true, false)
+			_drawer_ui._enter_gaze_mode()
+		"play_chess":
+			_board.set_playing_external(true)
+			var feet: Vector3 = _board.to_global(Vector3(0, 0, 0.94))
+			feet.y = _player.global_position.y
+			_player.enter_table_focus(_board.get_camera_anchor_transform(), feet, _board.global_rotation.y, false)
+			_modal_guard().push_modal(CHESS, _leave_chess)
+		"pickup_lantern":
+			var item := _lantern.make_inventory_item()
+			if _inventory.add_item_to_container(&"left_hand", item).is_empty() and _inventory.add_item_to_container(HAND, item).is_empty():
+				runtime.toast("请先腾出一只手")
+		"sit_swivel_chair":
+			if _chair.can_sit() and _player.mount_interactive_prop(_chair):
+				_player.global_position = _chair.get_seat_world_transform().origin
+		"push_handcart":
+			var result: Dictionary = prop.resolve_interact_action(_player, _player.global_position)
+			if result.action != "grab_handle":
+				runtime.toast("靠近车后扶手")
+			elif not _player.mount_interactive_prop(prop):
+				prop.end_push()
+		"climb_ladder":
+			_climb(prop)
+		"fold_ladder":
+			_fold(prop)
+		"carry_ladder", "carry_swivel_chair":
+			_lift(prop)
+
+func surface_title() -> String:
+	if _board.is_playing:
+		return "国际象棋"
+	return "桌面摆放" if _surface._placing_mode else "抽屉收纳"
+
+func surface_hint() -> String:
+	if _board.is_playing:
+		return "左键  选子 / 落子     R  重开     右键 / Esc  返回"
+	return super.surface_hint() if _surface._placing_mode else "单击  取放     长按  拖动     R  旋转     右键 / Esc  返回"
+
+func _leave_chess() -> void:
+	_board.set_playing_external(false)
+	_player.leave_focus()
+	_modal_guard().pop_modal(CHESS)
+	runtime.refresh_interactions()
+
+func _build_prop_node(item: Dictionary) -> Node3D:
+	match item.get("id"):
+		"chess_knight":
+			_knight.visual_state = "idle"
+			return _knight
+		"brass_lantern":
+			_lantern.show()
+			_lantern.set_carrier_exclude_rid(RID())
+			_lantern.set_lamp_on(_lamp_was_on)
+			return _lantern
+	return super._build_prop_node(item)
+
+func _rollback_surface_prop(prop: Node3D) -> void:
+	if prop is CrateScript:
+		super._rollback_surface_prop(prop)
+	else:
+		_recover_small_prop(prop)
+
+func _recover_small_prop(prop: Node3D) -> void:
+	if prop.get_parent() == null:
+		add_child(prop)
+	if prop == _knight:
+		_knight.visual_state = "collected"
+	elif prop == _lantern:
+		_lamp_was_on = _lantern.is_on
+		_lantern.set_lamp_on(false)
+		_lantern.hide()
+		_lantern.set_world_collision_enabled(false)
+		_lantern.get_interactable().enabled = false
+		_lantern_slot = &""
+		_sync_lantern()
+
+func _sync_lantern() -> void:
+	if _lantern.is_table_placed():
+		return
+	var slot := &""
+	for hand in [&"left_hand", HAND]:
+		var rec: Dictionary = _inventory.get_storage_container(hand).get_placement_in_slot(0)
+		if not rec.is_empty() and rec.item.id == "brass_lantern":
+			slot = hand
+	if slot == _lantern_slot:
+		return
+	_lantern_slot = slot
+	if slot == &"":
+		_lamp_was_on = _lantern.is_on
+		_lantern.set_lamp_on(false)
+		_lantern.hide()
+		_lantern.reparent(self, true)
+		_player.held_lantern = null
+		return
+	if not _lantern.visible:
+		_lantern.set_lamp_on(_lamp_was_on)
+	_lantern.show()
+	_lantern.interact_enabled = false
+	_lantern.get_interactable().enabled = false
+	_lantern.set_world_collision_enabled(false)
+	_lantern.set_carrier_exclude_rid(_player.get_rid())
+	if slot == &"left_hand":
+		_player.hold_lantern(_lantern)
+	else:
+		_player.held_lantern = _lantern
+		_lantern.reparent(_player.right_hand, false)
+		_lantern.transform = ShoulderPlayer3D.LANTERN_RING_GRIP.affine_inverse()
+	_player.lantern_lit = _lantern.is_on
+
+func _drop_exhibit(items: Array[Dictionary]) -> void:
+	for item in items:
+		if item.get("id") == "chess_knight":
+			_knight.global_transform = _player.compute_drop_transform(0.75, 0.001)
+			_knight.visual_state = "idle"
+		elif item.get("id") == "brass_lantern":
+			_sync_lantern()
+			_lantern.global_transform = _player.compute_drop_transform(0.85, 0.0)
+			_lantern.show()
+			_lantern.set_lamp_on(_lamp_was_on)
+			_lantern.set_world_collision_enabled(true)
+			_lantern.set_carrier_exclude_rid(RID())
+			_register(_lantern, "pickup_lantern", "brass_lantern", Vector3.UP * 0.24)
+		elif _player.is_carrying_two_handed() and item.get("prop_instance_id") == _player.held_two_handed.get_instance_id():
+			var prop := _player.release_two_handed()
+			prop.reparent(self, true)
+			prop.global_transform = _player.compute_drop_transform(0.9, 0)
+			prop.set_carried_state(false)
+			_restore_stowed_hands()
+
+func _lift(prop: Node3D) -> void:
+	if not prop.is_carryable():
+		return
+	_prepare_hands_for_two_handed()
+	if _inventory.add_item_to_container(HAND, prop.make_inventory_item()).is_empty():
+		_restore_stowed_hands()
+		runtime.toast("请先腾出双手")
+		return
+	prop.set_carried_state(true)
+	_player.hold_two_handed(prop)
+
+func _forward() -> Vector3:
+	return Vector3.FORWARD.rotated(Vector3.UP, _player.yaw)
+
+func _climb(ladder: Ladder) -> void:
+	if ladder.is_transitioning():
+		runtime.toast("等待梯子展开")
+	elif _player.mount_interactive_prop(ladder):
+		_player.global_position = ladder.get_climb_position_at(ladder.get_climb_progress())
+		_player.velocity = Vector3.ZERO
+
+func _fold(ladder: Ladder) -> void:
+	if ladder.is_climbing() or ladder.is_transitioning():
+		return
+	if ladder.is_passable_bridge():
+		var at := ladder.to_local(_player.global_position)
+		if at.z < -0.3 and at.z > -ladder.get_deployed_length() + 0.3 and absf(at.x) < 0.46:
+			runtime.toast("先走到岸上，再收梯")
+			return
+	ladder.stow_and_fold(true)
+	_lift(ladder)
+
+func _deploy(ladder: Ladder) -> void:
+	var exclude: Array[RID] = [_player.get_rid()]
+	var plan := ladder.plan_deployment(_player.global_position, _forward(), exclude, true, true)
+	if not plan.ok:
+		runtime.toast(deployment_hint(plan))
+		return
+	_player.release_two_handed()
+	ladder.reparent(self, true)
+	if not ladder.apply_deployment(plan, false, exclude).ok:
+		ladder.set_carried_state(true)
+		_player.hold_two_handed(ladder)
+		return
+	_inventory.remove_item(HAND)
+	_restore_stowed_hands()
+	runtime.toast("过桥后按 R 收梯" if ladder.is_passable_bridge() else "按 E 攀爬，W 上行，S 下行")
+
+func deployment_hint(plan: Dictionary) -> String:
+	if plan.ok:
+		return "F  靠墙架梯" if plan.context.has_wall else "F  架桥"
+	return "对准平台或沟沿，移动到两端都有支撑的位置"

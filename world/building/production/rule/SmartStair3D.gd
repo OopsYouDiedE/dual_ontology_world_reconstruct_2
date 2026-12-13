@@ -93,6 +93,19 @@ func handle_height(id: StringName) -> float:
 func snap_targets() -> PackedVector2Array:
 	return PackedVector2Array([to_plan(start_point), to_plan(end_point)])
 
+# The controller slides over a wedge. Foot IK needs the top of each visible tread.
+func tread_contact(world_hit: Vector3) -> Vector3:
+	var foot := start_point if start_point.y <= end_point.y else end_point
+	var head := end_point if start_point.y <= end_point.y else start_point
+	var run := (head - foot).slide(Vector3.UP)
+	var count := maxi(1, roundi((head.y - foot.y) / standard_step_height))
+	var point := to_local(world_hit)
+	var along := (point - foot).dot(run.normalized()) + tread_nosing
+	var index := clampi(floori(along * count / maxf(run.length(), 0.2)), 0, count - 1)
+	point.y = lerpf(foot.y, head.y, float(index + 1) / count)
+	return to_global(point)
+
+
 func rebuild() -> void:
 	_rebuild_pending = false
 	var foot := start_point if start_point.y <= end_point.y else end_point

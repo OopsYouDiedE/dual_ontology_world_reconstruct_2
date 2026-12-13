@@ -97,6 +97,11 @@ func _physics_process(_delta: float) -> void:
 			f.ray_pos = _ray_result.position
 			f.ray_normal = _ray_result.normal.normalized()
 			f.ray_collider = _ray_result.collider
+			if f.ray_collider is StaticBody3D and f.ray_normal.y > 0.6:
+				var support: Node = f.ray_collider.get_parent()
+				if support != null and support.has_method("tread_contact"):
+					f.ray_pos = support.tread_contact(f.ray_pos)
+					f.ray_normal = support.global_basis.y.normalized()
 		else:
 			f.ray_collider = null
 

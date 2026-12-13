@@ -77,7 +77,7 @@ func _make_mock_player(host: Node3D) -> CharacterBody3D:
 func _test_construction_and_rebuild(host: Node3D) -> void:
 	var swing := _make_swing(host)
 
-	_assert(is_equal_approx(swing.frame_height, 3.2), "Default frame_height == 3.2m")
+	_assert(is_equal_approx(swing.frame_height, 3.45), "Default frame_height == 3.45m")
 	_assert(is_equal_approx(swing.rope_length, 2.25), "Default rope_length == 2.25m")
 	_assert(is_equal_approx(swing.seat_width, 0.62), "Default seat_width == 0.62m")
 	_assert(is_equal_approx(swing.max_swing_angle_deg, 68.0), "Default max_swing_angle_deg == 68 deg")

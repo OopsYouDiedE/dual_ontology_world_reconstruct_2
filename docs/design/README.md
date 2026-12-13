@@ -2,6 +2,10 @@
 
 Technical and worldbuilding design notes for active systems.
 
+## 人物美术与制作
+
+- [人物建模定案 V2](./character_modeling.md) · [石梯街负重对照](./detective_cloth_target.png) · [6.5 头身比例图](./detective_scale.svg) · [动作与衣褶制作](./character_cloth_motion.md)
+
 ## Active Publication & Press Design Plans
 
 - **东方帝国全 37 刊跨年代报刊编目总纲 V2（1896–1925｜84 期）**：[`../newspaper/eastern_empire_v2_37press_multi_era_master_blueprint.md`](../newspaper/eastern_empire_v2_37press_multi_era_master_blueprint.md)

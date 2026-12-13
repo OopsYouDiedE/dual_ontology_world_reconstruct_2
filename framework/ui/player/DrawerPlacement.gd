@@ -198,6 +198,8 @@ func _exit_gaze_mode() -> void:
 	if is_instance_valid(_inventory) and _inventory.has_method("clear_quick_place_handler"):
 		_inventory.call("clear_quick_place_handler")
 	_gazing_drawer = false
+	if is_instance_valid(_drawer) and _drawer.is_open:
+		_drawer.set_open(false, false)
 	if is_instance_valid(_inventory_hud) and _inventory_hud.has_method("set_menu_open") and _is_inventory_open():
 		_inventory_hud.call("set_menu_open", false)
 	_apply_inventory_hud_layout(false)
@@ -218,9 +220,8 @@ func _on_inventory_menu_toggled(is_open: bool) -> void:
 		_apply_inventory_hud_layout(true)
 		_last_action = "已打开背包 — 单击一键放取，长按拖拽精准放置"
 	else:
-		_cancel_press_and_drag()
-		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		_last_action = "已收起背包 — 镜头居中注视抽屉"
+		_exit_gaze_mode()
+		return
 	_refresh_gaze_camera()
 	_update_hud()
 
@@ -454,6 +455,15 @@ func _cancel_press_and_drag() -> void:
 func _input(event: InputEvent) -> void:
 	if not _gazing_drawer or not is_instance_valid(_drawer) or not _drawer.is_open:
 		return
+
+	# Walking away closes both the docked bag and its camera owner.
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
+		if code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_E] and not get_viewport().gui_get_focus_owner() is LineEdit:
+			if _modal_guard().get_top_modal_id() in [GAZE_MODAL_ID, INVENTORY_HUD_SCRIPT.MODAL_ID]:
+				_exit_gaze_mode()
+				get_viewport().set_input_as_handled()
+				return
 
 	# Live rotation via R while dragging
 	if _press_active and event.is_action_pressed(&"ui_cancel"):

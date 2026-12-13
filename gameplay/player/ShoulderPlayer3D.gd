@@ -184,6 +184,8 @@ var _direct_free_smooth := 1.0
 var _char_anim: CharacterAnimator
 var _carry_hands: CarryHands
 var _pose_driver: PoseDriver
+var _ladder_pose: SkeletonModifier3D
+var _restore_ground_ik := false
 var _stair_stepper: StairStepper
 var _input_buf: InputBuf
 var _feedback: Feedback
@@ -1594,6 +1596,7 @@ func _physics_process(delta: float) -> void:
 
 	var dismounted_this_frame := false
 	var mounted_jump_pressed := false
+	var stepped := false
 	if _action_state == &"mounted_prop" and effective_controls and state == EXPLORE and _jump_buffer_timer > 0.0:
 		mounted_jump_pressed = true
 		_jump_buffer_timer = 0.0
@@ -1834,13 +1837,17 @@ func _physics_process(delta: float) -> void:
 		if not dismounted_this_frame:
 			_probe_push_target(wish, speed, delta)
 			_apply_coupled_push(wish, speed, delta)
-		_stair_stepper.move_with_stairs(self, delta, Vector3(velocity.x, 0.0, velocity.z))
+		var stair := _stair_stepper.move_with_stairs(self, delta, Vector3(velocity.x, 0.0, velocity.z))
+		stepped = stair.stepped_up or stair.stepped_down
 		var rv := get_real_velocity()
 		real_planar_v = Vector3(rv.x, 0.0, rv.z)
-		if state == EXPLORE and _action_state == &"" and not is_on_floor() and velocity.y <= 0.2:
+		if stepped:
+			# move_and_slide reports the blocked wall speed before the step correction.
+			real_planar_v = (global_position - pre_pos).slide(Vector3.UP) / maxf(delta, 0.0001)
+		if state == EXPLORE and _action_state == &"" and not stepped and not is_on_floor() and velocity.y <= 0.2:
 			_try_airborne_mount_ball()
 
-	var grounded_now := is_on_floor() or _action_state == &"riding_ball"
+	var grounded_now := stepped or is_on_floor() or _action_state == &"riding_ball"
 	if grounded_now:
 		_airborne_time = 0.0
 	else:
@@ -1913,7 +1920,7 @@ func _physics_process(delta: float) -> void:
 	facing.rotation = Vector3(_ride_lean_pitch, body_yaw, _ride_lean_roll)
 
 	if _char_anim != null:
-		var anim_speed := _real_planar_speed
+		var anim_speed := 0.0 if is_mounted_on_prop() else _real_planar_speed
 		if _action_state == &"riding_ball" and is_instance_valid(riding_ball):
 			var ride_prof := _get_ball_ride_profile(riding_ball)
 			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), SPRINT_SPEED * 1.15)
@@ -2119,7 +2126,9 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 	if is_mounted_on_prop():
 		var pose := &"sit"
 		if mounted_prop.has_method("begin_climb"):
-			pose = &"climb_up"
+			# The rung solver controls limbs. A one-shot mantle would freeze at its last frame.
+			_char_anim.clear_pose()
+			return
 		elif mounted_prop.has_method("is_being_pushed"):
 			pose = &"push" if mounted_prop.is_being_pushed() else &"idle"
 		if _char_anim.has_clip(pose):
@@ -2210,7 +2219,9 @@ func _process(delta: float) -> void:
 			if seat_v is Vector3 and (seat_v as Vector3).is_finite():
 				var swing_f := clampf(((seat_v as Vector3).length() - 1.5) / 6.5, 0.0, 1.0)
 				prop_fov_target = 4.5 * swing_f
-				prop_arm_target = 0.28 * swing_f
+				prop_arm_target = 0.6 + 0.28 * swing_f
+		elif mounted_prop.has_method("begin_climb"):
+			prop_arm_target = 0.72
 		elif mounted_prop.has_method("get_seat_angular_velocity"):
 			var spin_raw := float(mounted_prop.call("get_seat_angular_velocity"))
 			if is_finite(spin_raw):
@@ -2248,7 +2259,13 @@ func _process(delta: float) -> void:
 		_carry_hands.set_two_handed_throw_feedback(_throw_aim_fov_t, _real_planar_speed)
 
 	if _stair_stepper != null:
-		facing.position.y = _stair_stepper.decay_visual_offset(delta, 18.0)
+		facing.position = Vector3.UP * _stair_stepper.decay_visual_offset(delta, 18.0)
+		if is_mounted_on_prop() and mounted_prop.has_method("begin_climb"):
+			facing.rotation.x = mounted_prop.get_climb_tilt_rad() - PI * 0.5
+			facing.position += facing.basis * Vector3(0, -0.14, -0.035)
+		if is_mounted_on_prop() and (mounted_prop.has_method("get_rider_forward") or mounted_prop.has_method("apply_sit_scoot_input")):
+			# Whitebox sit clip is authored at the feet. Align its pelvis to the seat.
+			facing.position += facing.basis * Vector3(0, -0.44, -0.26)
 
 	_mouse_look_idle_time += delta
 	if _feedback != null:
@@ -2345,6 +2362,12 @@ func _update_camera_physics_probes() -> void:
 	_cached_tight_target = _tight_target(pivot)
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
 	var side := lerpf(sx, minf(sx, camera_feel.tight_shoulder), tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
+	if is_mounted_on_prop() and mounted_prop.has_method("get_rider_forward"):
+		side = 0.0
+		pivot.y -= 0.55
+	elif is_mounted_on_prop() and mounted_prop.has_method("begin_climb"):
+		side *= 0.3
+		pivot.y -= 0.55
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
 	if _crouch_t > 0.15:
@@ -2394,6 +2417,12 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	tight = lerpf(tight, tight_want, Feel.exp_damp(6.0, delta)) if delta > 0.0 else tight_want
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
 	var side := lerpf(sx, minf(sx, camera_feel.tight_shoulder), tight) * _shoulder * lerpf(1.0, 0.55, _crouch_t)
+	if is_mounted_on_prop() and mounted_prop.has_method("get_rider_forward"):
+		side = 0.0
+		pivot.y -= 0.55
+	elif is_mounted_on_prop() and mounted_prop.has_method("begin_climb"):
+		side *= 0.3
+		pivot.y -= 0.55
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
 	if _crouch_t > 0.15:
@@ -3314,6 +3343,32 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 		return false
 
 	mounted_prop = prop
+	if _char_anim != null and (prop.has_method("begin_climb") or prop.has_method("get_rider_forward") or prop.has_method("apply_sit_scoot_input")):
+		_restore_ground_ik = _char_anim.is_feature_enabled(&"foot_ik")
+		if _restore_ground_ik:
+			_char_anim.set_feature_enabled(&"foot_ik", false)
+		if prop.has_method("begin_climb"):
+			if not is_instance_valid(_ladder_pose):
+				_ladder_pose = preload("res://gameplay/player/LadderPose3D.gd").new()
+				_ladder_pose.configure(_char_anim.rig())
+				_char_anim.rig().skeleton.add_child(_ladder_pose)
+			_ladder_pose.ladder = prop
+			_ladder_pose.active = true
+		elif _char_anim.has_clip(&"sit"):
+			# An unfinished pickup gesture must not keep the rider standing.
+			_char_anim.set_pose(&"sit", 1.0, true)
+	if prop.has_method("get_rider_forward"):
+		if is_carrying_two_handed():
+			# The seated pelvis is 26 cm behind the rig origin. Keep cargo over the lap.
+			two_hand_socket.position.z += 0.26
+			two_hand_socket.position.y -= 0.10
+		var front: Vector3 = prop.get_rider_forward()
+		yaw = atan2(-front.x, -front.z)
+		body_yaw = yaw
+		pitch = deg_to_rad(-10.0)
+		_look_pending = Vector2.ZERO
+		facing.rotation.y = yaw
+		_begin_blend(0.18)
 	_jump_key_was_down = Input.is_action_pressed("jump")
 	_mounted_prop_belt_lantern_auto = auto_belt
 	_mounted_prop_inv_stowed = stowed_inv
@@ -3339,6 +3394,16 @@ func dismount_interactive_prop(apply_launch_velocity: Vector3 = Vector3.ZERO, al
 	_dismounting_interactive_prop = true
 	var prop := mounted_prop
 	mounted_prop = null
+	if is_carrying_two_handed():
+		two_hand_socket.position = _compute_two_hand_socket_offset(held_two_handed, _get_two_handed_half_size(held_two_handed))
+	if is_instance_valid(_ladder_pose):
+		_ladder_pose.active = false
+		_ladder_pose.ladder = null
+	if _restore_ground_ik and _char_anim != null:
+		_char_anim.set_feature_enabled(&"foot_ik", true)
+		_restore_ground_ik = false
+	facing.position = Vector3.ZERO
+	facing.rotation.x = 0.0
 	if _action_state == &"mounted_prop":
 		_action_state = &""
 

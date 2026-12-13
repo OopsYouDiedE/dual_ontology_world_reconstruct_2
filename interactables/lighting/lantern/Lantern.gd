@@ -592,6 +592,14 @@ func force_rescan() -> void:
 			var target := raw_node as Node3D
 			if target == self or is_ancestor_of(target):
 				continue
+			if target.has_method("sample_incident_light"):
+				var ignore := _own_rids.duplicate()
+				if _carrier_rid.is_valid():
+					ignore.append(_carrier_rid)
+				var value: float = target.sample_incident_light(self, origin, effective_radius, ignore)
+				if value > 0.0:
+					_scratch_new_lit[target] = value
+				continue
 			var sample_offset: Vector3 = target.get_meta(&"light_sample_offset", Vector3.ZERO)
 			var target_pos: Vector3 = target.global_position + sample_offset
 			var dist: float = origin.distance_to(target_pos)

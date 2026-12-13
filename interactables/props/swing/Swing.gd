@@ -54,7 +54,11 @@ signal player_mounted(player: Node3D)
 signal player_dismounted(player: Node3D, launch_velocity: Vector3)
 signal swing_impacted(collider: Node, angular_impulse: float)
 
-@export_range(2.2, 5.5, 0.05) var frame_height: float = 3.2:
+enum RiderFacing { APPROACH, FORWARD_ONLY, BACKWARD_ONLY }
+@export var rider_facing := RiderFacing.APPROACH
+var _rider_sign := 1.0
+
+@export_range(2.2, 5.5, 0.05) var frame_height: float = 3.45:
 	set(value):
 		var clamped := clampf(value, 2.2, 5.5)
 		if is_equal_approx(frame_height, clamped) and _built:
@@ -218,7 +222,7 @@ func _physics_process(delta: float) -> void:
 		if _has_external_pump_override:
 			pump_input = _external_pump_input
 		elif auto_read_input:
-			pump_input = _poll_pump_input()
+			pump_input = _poll_pump_input() * _rider_sign
 			var space_now := _is_jump_pressed()
 			var interact_now := _is_interact_pressed()
 			if _input_debounce_timer <= 0.0:
@@ -376,6 +380,15 @@ func mount_player(player: Node3D) -> bool:
 	_transitioning_mount = true
 	wake_swing()
 	_mounted_player = player
+	_rider_sign = 1.0
+	if rider_facing == RiderFacing.BACKWARD_ONLY:
+		_rider_sign = -1.0
+	elif rider_facing == RiderFacing.APPROACH:
+		var gaze := -player.global_basis.z
+		if "yaw" in player:
+			gaze = Vector3.FORWARD.rotated(Vector3.UP, float(player.get("yaw")))
+		if gaze.dot(_get_swing_forward_world()) < 0.0:
+			_rider_sign = -1.0
 	_input_debounce_timer = INPUT_DEBOUNCE_SEC
 	_prev_space_pressed = _is_jump_pressed() if not Engine.is_editor_hint() else false
 	_prev_interact_pressed = _is_interact_pressed() if not Engine.is_editor_hint() else false
@@ -452,9 +465,8 @@ func _perform_dismount(with_launch: bool) -> Vector3:
 	_input_debounce_timer = INPUT_DEBOUNCE_SEC
 
 	# Offset slightly forward/upward from the seat so the player clears the wooden board cleanly.
-	var forward_world := _get_swing_forward_world()
 	var horizontal_release := Vector3(exit_vel.x, 0.0, exit_vel.z)
-	var release_dir := horizontal_release.normalized() if horizontal_release.length_squared() > 0.01 else forward_world
+	var release_dir := horizontal_release.normalized() if horizontal_release.length_squared() > 0.01 else get_rider_forward()
 	if is_instance_valid(_seat_mount_anchor) and is_inside_tree() and player.is_inside_tree():
 		var lift := 0.18 if with_launch else 0.10
 		var push_out := 0.24 if with_launch else 0.34
@@ -535,7 +547,7 @@ func apply_rider_input(move_vec: Vector2, jump_pressed: bool, sprint_held: bool,
 	_rider_sprint_mult = 1.18 if sprint_held else 1.0
 	var safe_move := move_vec if move_vec.is_finite() else Vector2.ZERO
 	var pump_val := clampf(-safe_move.y, -1.0, 1.0)
-	set_pump_input(pump_val)
+	set_pump_input(pump_val * _rider_sign)
 
 	if jump_pressed and not _prev_space_pressed and _input_debounce_timer <= 0.0:
 		_prev_space_pressed = true
@@ -562,22 +574,23 @@ func is_in_sweet_spot_launch_window() -> bool:
 
 
 func _compute_sweet_spot_factor() -> float:
-	var angle_deg := rad_to_deg(_swing_angle)
-	if angle_deg < 32.0 or _angular_velocity < -0.25 or _angular_velocity > 2.8:
+	var angle_deg := rad_to_deg(_swing_angle * _rider_sign)
+	var speed := _angular_velocity * _rider_sign
+	if angle_deg < 32.0 or speed < -0.25 or speed > 2.8:
 		return 0.0
 	var ideal_deg := clampf(max_swing_angle_deg * 0.78, 42.0, max_swing_angle_deg - 4.0)
 	var half_span := maxf(max_swing_angle_deg - 32.0, 14.0) * 0.55
 	var angle_dist := absf(angle_deg - ideal_deg) / maxf(half_span, 1.0)
 	var angle_score := clampf(1.0 - angle_dist * angle_dist, 0.0, 1.0)
 	# Favor upward/cresting forward motion over already falling backward.
-	var vel_score := 1.0 if _angular_velocity >= 0.0 else clampf(1.0 + _angular_velocity / 0.25, 0.0, 1.0)
+	var vel_score := 1.0 if speed >= 0.0 else clampf(1.0 + speed / 0.25, 0.0, 1.0)
 	return clampf(angle_score * vel_score, 0.0, 1.0)
 
 
 func compute_launch_velocity() -> Vector3:
 	var tangent_vel := get_seat_tangential_velocity()
 	var launch_vel := tangent_vel * launch_momentum_scale
-	var forward_world := _get_swing_forward_world()
+	var forward_world := get_rider_forward()
 
 	# Add natural leg jump-off impulse upward.
 	launch_vel += Vector3.UP * launch_jump_boost
@@ -585,11 +598,11 @@ func compute_launch_velocity() -> Vector3:
 	# Apex forgiveness: jumping near the front or back peak carries cleanly across gaps.
 	var max_rad := deg_to_rad(max_swing_angle_deg)
 	var angle_ratio := clampf(absf(_swing_angle) / maxf(max_rad, 0.2), 0.0, 1.0)
-	if _swing_angle > 0.22 and _angular_velocity > -0.45:
+	if _swing_angle * _rider_sign > 0.22 and _angular_velocity * _rider_sign > -0.45:
 		var apex_forward := 2.4 * angle_ratio
 		var apex_up := 1.15 * angle_ratio
 		launch_vel += forward_world * apex_forward + Vector3.UP * apex_up
-	elif _swing_angle < -0.22 and _angular_velocity < 0.45:
+	elif _swing_angle * _rider_sign < -0.22 and _angular_velocity * _rider_sign < 0.45:
 		var back_apex := 1.8 * angle_ratio
 		launch_vel -= forward_world * back_apex
 		launch_vel += Vector3.UP * (0.85 * angle_ratio)
@@ -988,6 +1001,10 @@ func resolve_verb() -> String:
 	return resolved
 
 
+func get_rider_forward() -> Vector3:
+	return _get_swing_forward_world() * _rider_sign
+
+
 func _get_swing_forward_world() -> Vector3:
 	var b := global_transform.basis.orthonormalized() if is_inside_tree() else basis.orthonormalized()
 	var fwd := -b.z
@@ -1027,7 +1044,7 @@ func _sync_mounted_player_transform() -> void:
 	_mounted_player.global_position = _seat_mount_anchor.global_position
 	# Keep player facing the swing's forward direction (-Z) while tilting subtly with the seat.
 	var seat_basis := _seat_root.global_transform.basis.orthonormalized()
-	var forward_flat := _get_swing_forward_world()
+	var forward_flat := get_rider_forward()
 	var yaw_basis := Basis.looking_at(forward_flat, Vector3.UP)
 	if "body_yaw" in _mounted_player:
 		var target_yaw := atan2(-forward_flat.x, -forward_flat.z)

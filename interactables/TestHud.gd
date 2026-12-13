@@ -11,7 +11,7 @@ const HINTS := {
 	"swivel_chair": ["转椅", "E  操作     + / −  座高     P  推椅"],
 	"lantern": ["提灯", "E  提起     R  开关     中键  查看     H  收纳"],
 	"desk_lamp": ["台灯", "E  开关     J / K  转向     B  遮光板"],
-	"brass_mirror": ["黄铜镜", "E  操作     R  旋转     F  俯仰"],
+	"brass_mirror": ["黄铜镜", "E  操作     R  旋转     F  俯仰     T  光路"],
 	"folding_ladder": ["折叠梯", "E  搬运 / 攀爬     F  展开     R  折叠"],
 	"handcart": ["手推车", "E  抓住扶手     空格  踏上车板"],
 	"rolling_barrel": ["滚桶", "E  推倒 / 扶正     空格  骑乘"],

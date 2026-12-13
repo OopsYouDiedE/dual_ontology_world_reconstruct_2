@@ -227,6 +227,9 @@ func unit_tests() -> void:
 		"relative() computes ../ paths")
 	var refs := Rewriter.scan_refs("x/A.gd", "const A := preload(\"res://x/Hairspring.gd\")\nconst B := preload(\"res://x/Hairspring.gdshader\")\n")
 	var raws := refs.map(func(r): return r.raw)
+	var gallery := "res://levels/test_综合_展厅/test_综合_展厅.tscn"
+	var unicode_refs := Rewriter.scan_refs("x/A.gd", "const SCENE := \"%s\"" % gallery)
+	check(unicode_refs.size() == 1 and unicode_refs[0].raw == gallery, "quoted Unicode resource paths stay intact")
 	check(raws == ["res://x/Hairspring.gd", "res://x/Hairspring.gdshader"], "tokens stop at path boundaries (%s)" % str(raws))
 	var map := Rewriter.make_map({"x/Hairspring.gd": "y/Hairspring.gd"}, [])
 	var out := Rewriter.rewrite_text("", map, "x/A.gd", "x/A.gd", "a(\"res://x/Hairspring.gd\")\nb(\"res://x/Hairspring.gdshader\")\nc(\"res://x/Hairspring.gd.uid\")\n")

@@ -422,6 +422,8 @@ func _evaluate_states() -> void:
 		if force_sel or in_cone:
 			gst = State.ACTIVATABLE
 			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5 - (FOCUS_STICKY_BONUS if holder else 0.0))
+			if not force_sel and g.has("focus_bias"):
+				score = maxf(-5.0, score - float(g.get("focus_bias", 0.0)))
 			if score < best_sel_score:
 				best_sel_score = score
 				best_sel_gid = gid
@@ -497,6 +499,8 @@ func _evaluate_states() -> void:
 				# Forced hotspots (a summoned teammate's orders) still rank among themselves by aim,
 				# so the player can pick any of them by looking at it.
 				var score := (-10.0 + (ang + d * 2.2) * 0.001) if force_sel else (ang + d * 2.2 - (FOCUS_STICKY_BONUS if holder else 0.0))
+				if not force_sel and g.has("focus_bias"):
+					score = maxf(-5.0, score - float(g.get("focus_bias", 0.0)))
 				if hid == _detroit_override_focus_id:
 					score = -20.0
 				if score < best_hscore:

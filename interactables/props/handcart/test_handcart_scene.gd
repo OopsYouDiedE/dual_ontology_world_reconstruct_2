@@ -56,7 +56,14 @@ func _on_level_ready() -> void:
 			if child is RigidBody3D:
 				_initial_crate_xfs[child] = (child as RigidBody3D).global_transform
 
+	_secure_initial_load()
 	_update_hud()
+
+
+func _secure_initial_load() -> void:
+	for child in _initial_crate_xfs:
+		if is_instance_valid(child) and child.name in [&"CrateDeckFL", &"CrateDeckFR"]:
+			_handcart.secure_cargo(child, 0 if child.name == &"CrateDeckFL" else 1)
 
 
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
@@ -142,11 +149,14 @@ func _reset_test_bay() -> void:
 			if not is_instance_valid(child) or child.is_queued_for_deletion():
 				continue
 			var rb := child as RigidBody3D
+			_handcart.unregister_cargo_body(rb)
+			_ramp_handcart.unregister_cargo_body(rb)
 			if rb.get_parent() != _crates_root:
 				rb.reparent(_crates_root, true)
 			rb.global_transform = _initial_crate_xfs[rb]
 			rb.linear_velocity = Vector3.ZERO
 			rb.angular_velocity = Vector3.ZERO
+	_secure_initial_load()
 	_last_feedback = "Reset handcarts and loading bay crates."
 	_update_hud()
 

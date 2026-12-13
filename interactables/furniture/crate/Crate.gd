@@ -111,11 +111,11 @@ func get_throw_profile() -> Dictionary:
 
 
 func is_table_placeable() -> bool:
-	return size_preset == "40x40"
+	return get_table_footprint() != Vector2i.ZERO
 
 
 func get_table_footprint() -> Vector2i:
-	return Vector2i(4, 4) if size_preset == "40x40" else Vector2i.ZERO
+	return Vector2i.ONE * roundi(get_crate_dimension() / 0.1)
 
 
 func is_carried() -> bool:
@@ -171,7 +171,7 @@ func get_interactable() -> Node:
 func make_inventory_item() -> Dictionary:
 	if not is_carryable():
 		return {}
-	var cells := Vector2i(4, 4) if is_table_placeable() else Vector2i(8, 8)
+	var cells := get_table_footprint()
 	var item := ITEM_DATA_SCRIPT.make_item(
 		"crate_" + size_preset,
 		resolve_title(),

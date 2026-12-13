@@ -1,0 +1,505 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://levels/sandbox/test_综合_交互演示厅/InteractionGallery.gd" id="gallery"]
+[ext_resource type="Script" path="res://levels/sandbox/test_综合_交互演示厅/GalleryDesign.gd" id="signs"]
+[ext_resource type="Script" path="res://world/structure/StructureRamp3D.gd" id="ramp"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="player"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="structure"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="wall"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/chessboard_endgame/ChessboardEndgame.tscn" id="ChessboardEndgame"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/crate/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/dresser_drawer/DresserDrawer.tscn" id="DresserDrawer"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/grid_table/GridTable.tscn" id="GridTable"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/swivel_chair/SwivelChair.tscn" id="SwivelChair"]
+[ext_resource type="PackedScene" path="res://interactables/lighting/desk_lamp/DeskLamp.tscn" id="DeskLamp"]
+[ext_resource type="PackedScene" path="res://interactables/lighting/lantern/Lantern.tscn" id="Lantern"]
+[ext_resource type="PackedScene" path="res://interactables/mechanisms/pulley_basket/PulleyBasket.tscn" id="PulleyBasket"]
+[ext_resource type="PackedScene" path="res://interactables/pickups/chess_knight/ChessKnightPickup.tscn" id="ChessKnightPickup"]
+[ext_resource type="PackedScene" path="res://interactables/pickups/satchel/Satchel.tscn" id="Satchel"]
+[ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="Ball"]
+[ext_resource type="PackedScene" path="res://interactables/props/brass_mirror/BrassMirror.tscn" id="BrassMirror"]
+[ext_resource type="PackedScene" path="res://interactables/props/folding_ladder/FoldingLadder.tscn" id="FoldingLadder"]
+[ext_resource type="PackedScene" path="res://interactables/props/handcart/Handcart.tscn" id="Handcart"]
+[ext_resource type="PackedScene" path="res://interactables/props/rolling_barrel/RollingBarrel.tscn" id="RollingBarrel"]
+[ext_resource type="PackedScene" path="res://interactables/props/swing/Swing.tscn" id="Swing"]
+
+[sub_resource type="SystemFont" id="SignFont"]
+font_names = PackedStringArray("Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "DejaVu Sans")
+
+[sub_resource type="Environment" id="Studio"]
+background_mode = 1
+background_color = Color(0.65, 0.81, 0.91, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.9, 1, 1)
+ambient_light_energy = 0.67
+ssao_enabled = true
+ssao_radius = 0.68
+ssao_intensity = 2.3
+tonemap_mode = 2
+tonemap_white = 3.5
+
+[sub_resource type="StandardMaterial3D" id="Concrete"]
+albedo_color = Color(0.61, 0.67, 0.72, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Porcelain"]
+albedo_color = Color(0.83, 0.88, 0.92, 1)
+
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.2, 0.28, 0.34, 1)
+
+[node name="InteractionGallery" type="Node3D"]
+script = ExtResource("gallery")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Studio")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-62, -32, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.05
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_max_distance = 55.0
+
+[node name="RoomStructure" type="Node3D" parent="."]
+script = ExtResource("structure")
+template_id = "interaction_gallery"
+room_label = "Interaction Gallery"
+
+[node name="Floors" type="Node3D" parent="RoomStructure"]
+
+[node name="Gallery" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("floor")
+room_id = "gallery_Gallery"
+polygon = PackedVector2Array(-14, -39, 14, -39, 14, 15, -14, 15)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="LadderBase" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("floor")
+room_id = "gallery_LadderBase"
+polygon = PackedVector2Array(-14, -47, 3, -47, 3, -39, -14, -39)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="Crossing" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, -1.2, 0)
+script = ExtResource("floor")
+room_id = "gallery_Crossing"
+polygon = PackedVector2Array(3, -47, 5, -47, 5, -39, 3, -39)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Slate")
+
+[node name="Landing" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0, 0)
+script = ExtResource("floor")
+room_id = "gallery_Landing"
+polygon = PackedVector2Array(5, -47, 14, -47, 14, -39, 5, -39)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Concrete")
+
+[node name="UpperDeck" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 2.5, 0)
+script = ExtResource("floor")
+room_id = "gallery_UpperDeck"
+polygon = PackedVector2Array(-3, -47, 2, -47, 2, -44, -3, -44)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Porcelain")
+
+[node name="FreightPlatform" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(0, 0.8, 0)
+script = ExtResource("floor")
+room_id = "gallery_FreightPlatform"
+polygon = PackedVector2Array(-14, -23.5, -12, -23.5, -12, -20.5, -14, -20.5)
+pattern = 11
+floor_thickness = 0.2
+ceiling_enabled = false
+show_grid = false
+floor_material = SubResource("Slate")
+
+[node name="Walls" type="Node3D" parent="RoomStructure"]
+
+[node name="West" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-14, 0, -47)
+script = ExtResource("wall")
+end_point = Vector3(0, 0, 62)
+wall_height = 6
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="East" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(14, 0, -47)
+script = ExtResource("wall")
+end_point = Vector3(0, 0, 62)
+wall_height = 6
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="North" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-14, -1.2, -47)
+script = ExtResource("wall")
+end_point = Vector3(28, 0, 0)
+wall_height = 7.2
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Entry" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-14, 0, 15)
+script = ExtResource("wall")
+end_point = Vector3(28, 0, 0)
+wall_height = 6
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin0W" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-6.5, 0, 5.5)
+script = ExtResource("wall")
+end_point = Vector3(-7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin0E" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(6.5, 0, 5.5)
+script = ExtResource("wall")
+end_point = Vector3(7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin1W" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-6.5, 0, -5.5)
+script = ExtResource("wall")
+end_point = Vector3(-7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin1E" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(6.5, 0, -5.5)
+script = ExtResource("wall")
+end_point = Vector3(7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Slate")
+
+[node name="Fin2W" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-6.5, 0, -16.5)
+script = ExtResource("wall")
+end_point = Vector3(-7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin2E" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(6.5, 0, -16.5)
+script = ExtResource("wall")
+end_point = Vector3(7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Slate")
+
+[node name="Fin3W" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-6.5, 0, -27.5)
+script = ExtResource("wall")
+end_point = Vector3(-7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin3E" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(6.5, 0, -27.5)
+script = ExtResource("wall")
+end_point = Vector3(7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin4W" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-6.5, 0, -38.5)
+script = ExtResource("wall")
+end_point = Vector3(-7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Fin4E" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(6.5, 0, -38.5)
+script = ExtResource("wall")
+end_point = Vector3(7.5, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Ledge" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-3, 0, -44.1)
+script = ExtResource("wall")
+end_point = Vector3(5, 0, 0)
+wall_height = 2.4
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Slate")
+
+[node name="LeftReturn" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-2.9, 0, -47)
+script = ExtResource("wall")
+end_point = Vector3(0, 0, 3)
+wall_height = 2.4
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="RightReturn" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(1.9, 0, -47)
+script = ExtResource("wall")
+end_point = Vector3(0, 0, 3)
+wall_height = 2.4
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="WestBank" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(2.9, -1.2, -47)
+script = ExtResource("wall")
+end_point = Vector3(0, 0, 8)
+wall_height = 1.18
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Slate")
+
+[node name="EastBank" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(5.1, -1.2, -47)
+script = ExtResource("wall")
+end_point = Vector3(0, 0, 8)
+wall_height = 1.18
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Slate")
+
+[node name="ChannelEnd" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(3, -1.2, -38.9)
+script = ExtResource("wall")
+end_point = Vector3(2, 0, 0)
+wall_height = 1.18
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Slate")
+
+[node name="FreightRamp" type="Node3D" parent="RoomStructure"]
+script = ExtResource("ramp")
+start_point = Vector3(-7.5, 0, -22)
+end_point = Vector3(-12, 0.8, -22)
+width = 3.0
+thickness = 0.18
+top_aligned = true
+material = SubResource("Slate")
+
+[node name="ChannelExit" type="Node3D" parent="RoomStructure"]
+script = ExtResource("ramp")
+start_point = Vector3(4, -1.2, -41.6)
+end_point = Vector3(4, 0, -39)
+width = 2.0
+thickness = 0.18
+top_aligned = true
+material = SubResource("Slate")
+
+[node name="Wayfinding" type="Node3D" parent="."]
+script = ExtResource("signs")
+sign_font = SubResource("SignFont")
+metadata/whitebox_preserve = true
+
+[node name="PickupDesk" parent="." instance=ExtResource("GridTable")]
+position = Vector3(-7, 0, 1)
+rotation_degrees = Vector3(0, 90, 0)
+grid_cols = 23
+grid_rows = 8
+interact_enabled = false
+show_grid_overlay = false
+
+[node name="Satchel" parent="." instance=ExtResource("Satchel")]
+position = Vector3(-6.88, 0.78, 1.63)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="ChessKnightPickup" parent="." instance=ExtResource("ChessKnightPickup")]
+position = Vector3(-6.85, 0.78, 0.42)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="DresserDrawer" parent="." instance=ExtResource("DresserDrawer")]
+position = Vector3(-7, 0, -1.55)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="GridTable" parent="." instance=ExtResource("GridTable")]
+position = Vector3(7, 0, 0)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="CrateSmall" parent="." instance=ExtResource("Crate")]
+position = Vector3(6.25, 0.01, 1.35)
+size_preset = "40x40"
+
+[node name="CrateLarge" parent="." instance=ExtResource("Crate")]
+position = Vector3(6.6, 0.01, -1.8)
+size_preset = "80x80"
+
+[node name="ChessDesk" parent="." instance=ExtResource("GridTable")]
+position = Vector3(-7.5, 0, -9.4)
+rotation_degrees = Vector3(0, 90, 0)
+grid_cols = 11
+grid_rows = 11
+interact_enabled = false
+show_grid_overlay = false
+
+[node name="ChessboardEndgame" parent="." instance=ExtResource("ChessboardEndgame")]
+position = Vector3(-7.5, 0.78, -9.4)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SwivelChair" parent="." instance=ExtResource("SwivelChair")]
+position = Vector3(-7, 0.02, -12.4)
+rotation_degrees = Vector3(0, 75, 0)
+
+[node name="LightDesk" parent="." instance=ExtResource("GridTable")]
+position = Vector3(7.6, 0, -9)
+rotation_degrees = Vector3(0, -90, 0)
+grid_cols = 26
+grid_rows = 8
+interact_enabled = false
+show_grid_overlay = false
+
+[node name="DeskLamp" parent="." instance=ExtResource("DeskLamp")]
+position = Vector3(7.44, 0.78, -9.7)
+head_yaw_deg = 74.0
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Lantern" parent="." instance=ExtResource("Lantern")]
+position = Vector3(7.48, 0.78, -8.32)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="Mirror1" parent="." instance=ExtResource("BrassMirror")]
+position = Vector3(8, 0, -11.55)
+size_preset = "standing_tall"
+mirror_yaw_deg = 145.0
+mirror_pitch_deg = -12.0
+reflection_energy = 11.0
+beam_cone_alpha = 0.46
+
+[node name="Mirror2" parent="." instance=ExtResource("BrassMirror")]
+position = Vector3(8, 0, -13.85)
+size_preset = "standing_tall"
+mirror_yaw_deg = 106.0
+
+[node name="Handcart" parent="." instance=ExtResource("Handcart")]
+position = Vector3(-6.2, 0.02, -22)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Freight1" parent="." instance=ExtResource("Crate")]
+position = Vector3(-6.8, 0.01, -19.15)
+size_preset = "40x40"
+
+[node name="Freight2" parent="." instance=ExtResource("Crate")]
+position = Vector3(-6.2, 0.01, -19.15)
+size_preset = "40x40"
+
+[node name="Freight3" parent="." instance=ExtResource("Crate")]
+position = Vector3(-5.6, 0.01, -19.15)
+size_preset = "40x40"
+
+[node name="Ball40" parent="." instance=ExtResource("Ball")]
+position = Vector3(6, 0.21, -20.1)
+size_preset = "40x40"
+
+[node name="Ball80" parent="." instance=ExtResource("Ball")]
+position = Vector3(7, 0.41, -19.5)
+size_preset = "80x80"
+
+[node name="Ball120" parent="." instance=ExtResource("Ball")]
+position = Vector3(7.7, 0.61, -21)
+size_preset = "120x120"
+
+[node name="RollingBarrel" parent="." instance=ExtResource("RollingBarrel")]
+position = Vector3(7, 0.46, -23)
+barrel_variant = "empty"
+
+[node name="WaterBarrel" parent="." instance=ExtResource("RollingBarrel")]
+position = Vector3(7.8, 0.33, -24.5)
+initial_state = 1
+barrel_variant = "water"
+
+[node name="Swing" parent="." instance=ExtResource("Swing")]
+position = Vector3(-8.8, 0, -34.6)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SwingBall" parent="." instance=ExtResource("Ball")]
+position = Vector3(-6, 0.21, -31)
+size_preset = "40x40"
+
+[node name="SwingCrate" parent="." instance=ExtResource("Crate")]
+position = Vector3(-6, 0.01, -36.25)
+size_preset = "40x40"
+
+[node name="PulleyBasket" parent="." instance=ExtResource("PulleyBasket")]
+position = Vector3(10, 0, -30.6)
+rotation_degrees = Vector3(0, -90, 0)
+travel_distance = 2.2
+counterweight_mass = 4.0
+ratchet_lock_on_threshold = true
+
+[node name="Load0" parent="." instance=ExtResource("Ball")]
+position = Vector3(6.2, 0.21, -34.5)
+size_preset = "40x40"
+
+[node name="Load1" parent="." instance=ExtResource("Ball")]
+position = Vector3(6.2, 0.21, -33.6)
+size_preset = "40x40"
+
+[node name="Load2" parent="." instance=ExtResource("Ball")]
+position = Vector3(6.2, 0.21, -31.8)
+size_preset = "40x40"
+
+[node name="Weight" parent="." instance=ExtResource("Crate")]
+position = Vector3(6.2, 0.01, -31)
+size_preset = "40x40"
+
+[node name="Climb" parent="." instance=ExtResource("FoldingLadder")]
+position = Vector3(-0.5, 0, -43.15)
+ladder_state = 1
+
+[node name="Folded" parent="." instance=ExtResource("FoldingLadder")]
+position = Vector3(1.4, 0.02, -42.65)
+ladder_state = 0
+
+[node name="Player" type="CharacterBody3D" parent="."]
+position = Vector3(-0.46, 0.02, 11.4)
+script = ExtResource("player")
+hero_id = "whitebox"

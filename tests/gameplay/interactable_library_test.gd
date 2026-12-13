@@ -476,7 +476,11 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 				check(cargo.linear_velocity.length() > 0.0, "throw")
 			elif id != "handcart":
 				inv.drop_hand_item()
-			check(not player.is_carrying_two_handed() and not cargo.freeze and not inv.is_two_handed_active(), id + " release")
+			check(not player.is_carrying_two_handed() and not inv.is_two_handed_active(), id + " hand release")
+			if id == "handcart":
+				check(cargo.freeze and cargo in level.get_handcart().get_cargo_bodies(), "secured to deck")
+			else:
+				check(not cargo.freeze, id + " physics release")
 	if id == "handcart":
 		level._reset_test_bay()
 		check(level.has_node("LoadingBayCrates/CrateBay1"), "cart reset restores dropped crate")

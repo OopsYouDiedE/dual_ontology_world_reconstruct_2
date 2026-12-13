@@ -6,6 +6,8 @@
 <title>1922（承宪十一年 / 大正十一年）中英日三语开源铅印字体多方案对比实验室</title>
 <link rel="stylesheet" href="./fonts/1922_fonts.css">
 <link rel="stylesheet" href="./fonts/specimen_fonts.css">
+<link rel="stylesheet" id="press-fresh-paper" data-stock="official" data-ink-specimen href="./fonts/letterpress_ink.css">
+<script defer src="./fonts/letterpress_ink.js"></script>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -534,7 +536,17 @@ body { padding: 18px 0 36px; }
   .col, .specimen-cell { border-right: none; padding: 8px 0; border-bottom: 1px solid #2b251e; }
   .col:last-child, .specimen-cell:last-child { border-bottom: none; }
 }
+.originals {display:grid;grid-template-columns:1fr 1fr;gap:1.5em;margin-bottom:12px;font-size:15px;line-height:1.65}
+.originals a {color:#553219;text-underline-offset:3px}
+.ink-comparison {display:flex;align-items:center;gap:1.5em;flex-wrap:wrap;background:#fbfaf6;color:#151513;padding:10px 18px;margin:0 0 18px;border-block:1px solid}
+.ink-comparison .cover-title {font:400 clamp(80px,13vw,152px)/1.12 "Local-YujiBoku","Local-LXGWWenKai",serif}
+.ink-comparison .cover-title>span {display:block}
+.ink-comparison small {display:block;text-align:center;font-size:14px}
+.ink-comparison .explanation {flex:1 1 18em;line-height:1.75;font-size:15px}
+html[data-press-ink="ready"] .ink-pending {display:none}
+@media(max-width:660px){.originals{grid-template-columns:1fr;gap:8px}}
 @media print {
+  .ink-comparison,.originals { display:none; }
   @page { size: A4 landscape; margin: 8mm; }
   body { background: #ede4d0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .press-switcher { display: none; }
@@ -554,12 +566,21 @@ body { padding: 18px 0 36px; }
     <span>试印总览版</span>
   </div>
 
-  <div class="yinwen">一、中文报头题字 6 方案实测（彻底告别宋体硬撑）</div>
+  <div class="originals">
+    <div>《申报》原件　<a href="https://commons.wikimedia.org/wiki/File:Shenbao_1922-04-24.pdf" target="_blank" rel="noopener">1922 年 4 月 24 日</a> · <a href="https://commons.wikimedia.org/wiki/File:Shenbao_1922-05-01.pdf" target="_blank" rel="noopener">5 月 1 日</a><br>对照右上竖题字、粗细错落的广告大字和窄栏小字。</div>
+    <div>《纽约论坛报》原件　<a href="https://www.loc.gov/item/sn83030214/1922-02-12/ed-1/" target="_blank" rel="noopener">1922 年 2 月 12 日</a> · <a href="https://www.loc.gov/resource/sn83030214/1922-12-02/ed-1/" target="_blank" rel="noopener">12 月 2 日</a><br>对照哥特体刊名、跨栏衬线标题和八栏正文的粗细层次。</div>
+  </div>
+  <div class="ink-comparison sheet gazette-cover">
+    <div><div class="cover-title" data-ink-exclude><span>帝</span></div><small>原字</small></div>
+    <div><div class="cover-title"><span>帝</span></div><small>局部缺墨</small></div>
+    <div class="explanation"><span class="ink-pending">缺墨脚本尚未加载，请检查本地脚本。<br></span>同一个字，用《帝国官报》题字的缺墨算法对照笔画。放大看墨孔，缩小看笔画能否辨认。样张与正式刊物的文件名不同，墨孔位置会有差别。下方字体方案保留原字，便于单独比较字形。</div>
+  </div>
+  <div class="yinwen">一、中文报头题字 6 方案实测</div>
   <div class="specimen-grid-3">
     <div class="specimen-cell">
       <div class="specimen-label">方案 A · Ma Shan Zheng（马善政毛笔楷书）</div>
       <div class="specimen-sample" style="font-family:'Ma Shan Zheng',serif;font-size:44px;letter-spacing:0.18em;">大東申報</div>
-      <div class="specimen-note">厚重毛笔楷书，最似 1922《申报》《大公报》手书刻锌版，适合沪上/全国政经大报。</div>
+      <div class="specimen-note">候选毛笔楷书。对照《申报》竖题字的起收笔和字面占比，另核繁体字回退。</div>
     </div>
     <div class="specimen-cell">
       <div class="specimen-label">方案 B · Yuji Boku（佑字 墨 · 枯笔飞白）</div>
@@ -593,7 +614,7 @@ body { padding: 18px 0 36px; }
     <div class="specimen-cell">
       <div class="specimen-label">EN-A · UnifrakturMaguntia（经典租界哥特）</div>
       <div class="specimen-sample" style="font-family:'UnifrakturMaguntia',serif;font-size:32px;">The Ta-Tung Daily</div>
-      <div class="specimen-note">原汁原味 1922《字林西报》（North-China Daily News）与伦敦《泰晤士报》传统黑体花字。</div>
+      <div class="specimen-note">哥特体刊名候选。对照《纽约论坛报》大写字母的装饰笔画和小写字母间距。</div>
     </div>
     <div class="specimen-cell">
       <div class="specimen-label">EN-B · UnifrakturCook（窄挺早报哥特）</div>

@@ -20,7 +20,10 @@
     style: "position:absolute;pointer-events:none"
   }, document.body));
   const file = decodeURIComponent(location.pathname).split("/").slice(-2).join("/");
-  const pages = document.querySelectorAll(".sheet,.sheet-blueprint,.folio,.newspaper-page,.page");
+  // The type specimen has one comparison strip. Leave its font switchers and proofs alone.
+  const specimen = editions.hasAttribute("data-ink-specimen");
+  const pages = document.querySelectorAll(specimen ? ".ink-comparison.sheet" :
+    ".sheet,.sheet-blueprint,.folio,.newspaper-page,.page");
   const seen = new Set();
   const stock = editions.dataset.stock;
   const paperFactor = ["official", "illustrated", "fine"].includes(stock) ? .89 : 1;
@@ -106,7 +109,7 @@
   // Separate, explicit reading mode; it never restyles the archived sheet.
   const leaves = [...pages].filter(p => !p.matches(".sheet-blueprint") && !p.parentElement.closest(".sheet,.folio,.newspaper-page,.page"));
   const en = document.documentElement.lang.toLowerCase().startsWith("en");
-  if (leaves.length && typeof HTMLDialogElement !== "undefined") {
+  if (!specimen && leaves.length && typeof HTMLDialogElement !== "undefined") {
     const create = (tag, cl, content) => {
       const el = document.createElement(tag);
       if (cl) el.className = cl;

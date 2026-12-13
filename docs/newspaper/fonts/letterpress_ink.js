@@ -22,86 +22,74 @@
   const file = decodeURIComponent(location.pathname).split("/").slice(-2).join("/");
   // The type specimen has one comparison strip. Leave its font switchers and proofs alone.
   const specimen = editions.hasAttribute("data-ink-specimen");
-  const pages = document.querySelectorAll(specimen ? ".ink-comparison.sheet" :
-    ".sheet,.sheet-blueprint,.folio,.newspaper-page,.page");
-  const seen = new Set();
-  const stock = editions.dataset.stock;
-  const paperFactor = ["official", "illustrated", "fine"].includes(stock) ? .89 : 1;
+  const pageSelector = ".sheet,.sheet-blueprint,.folio,.newspaper-page,.page";
+  const pages = document.querySelectorAll(specimen ? ".ink-comparison .sheet" : pageSelector);
+  // Frequencies are in CSS pixels, independent of the length and orientation of
+  // the line. A wide headline must not stretch a defect across multiple letters.
+  const stockGain = {
+    illustrated: .57, fine: .64, technical: .70, official: .78,
+    restricted: .86, trade: .94, industrial: 1.02, newsprint: 1.10, evening: 1.16
+  };
+  const sizeGain = {large: 1, head: .64, sub: .36};
+  const curve = [0,0,0,0,0,0,.002,.005,.012,.033,.095,.32,.85,1,1,1,1];
+  const makeFilter = (id, seed, weight) => {
+    const f = node("filter", {id, x:"-8%", y:"-15%", width:"116%", height:"130%",
+      "color-interpolation-filters":"sRGB"}, defs);
+    // Paper tooth breaks up solid strokes. Broader variations of pressure
+    // affect the chance of a void, rather than painting white on the page.
+    const grain = (result, baseFrequency, salt) => node("feTurbulence", {
+      type:"fractalNoise", baseFrequency, numOctaves:2,
+      seed: (hash(seed + salt) % 65521) + 1, result
+    }, f);
+    grain("fiber", ".52 .71", "fiber");
+    grain("pressure", ".035 .068", "pressure");
+    node("feComposite", {in:"fiber", in2:"pressure", operator:"arithmetic",
+      k2:.63, k3:.37, result:"field"}, f);
+    // Keep most of the ink, with a steep tail for occasional open paper.
+    const loss = node("feComponentTransfer", {in:"field", result:"loss"}, f);
+    node("feFuncA", {type:"table", tableValues:curve.map(x => Math.min(1,x*weight)).join(" ")}, loss);
+    node("feDisplacementMap", {in:"SourceGraphic", in2:"fiber",
+      xChannelSelector:"R", yChannelSelector:"G", scale:1.95*weight, result:"edge"}, f);
+    // Preserve a fraction of the original stroke where fine serifs would break.
+    node("feComposite", {in:"edge", in2:"SourceGraphic", operator:"arithmetic",
+      k2:.70, k3:.30, result:"impression"}, f);
+    node("feComposite", {in:"impression", in2:"loss", operator:"out"}, f);
+  };
   for (const [i, page] of [...pages].entries()) {
-    if (page.matches(".sheet-blueprint") || page.closest(".sheet-blueprint")) continue;
-    const seed = hash(file + "|" + i);
-    const filterFor = (group, prominent, plate = "") => {
-      const id = "press-ink-" + i + "-" + (prominent ? "d" : "t") + group + plate;
-      if (seen.has(id)) return id;
-      seen.add(id);
-      const s = hash(seed + "|" + group + "|" + prominent);
-      const rand = (shift) => ((hash(String(s ^ shift)) >>> 8) / 16777215);
-      const f = node("filter", {id, x:"-12%", y:"-12%", width:"124%", height:"124%",
-        "color-interpolation-filters":"sRGB"}, defs);
-      if (!prominent) {
-        // Small text is not a distressed display face. Retain the original
-        // silhouette and ink density so a thin serif remains legible.
-        node("feOffset", {in:"SourceGraphic",dx:"0",dy:"0"},f);
-        return id;
+    if (page.closest(".sheet-blueprint")) continue;
+    // Compare stocks at exactly the same grain positions in the specimen.
+    const stock = specimen ? page.dataset.stock : editions.dataset.stock;
+    const seed = hash(file + "|" + (specimen ? 0 : i));
+    const seen = new Set();
+    const filterFor = (group, size) => {
+      const id = `press-ink-${i}-${size}-${group}`;
+      if (!seen.has(id)) {
+        makeFilter(id, seed + "|" + size + "|" + group, (stockGain[stock] ?? 1) * sizeGain[size]);
+        seen.add(id);
       }
-      // A plate has mostly solid ink. Pinholes are sparse, clustered in a
-      // few localized pressure zones, and leave neighboring strokes alone.
-      // The first four masks are explicitly placed for 帝 / 國 / 官 / 報.
-      const zones = {
-        a:[[29,39,8,13],[58,13,7,9],[67,47,9,4]],
-        b:[[22,72,6,12],[72,23,8,5]],
-        c:[[56,15,6,8],[28,34,7,5]],
-        d:[[37,42,7,12],[72,60,8,8]]
-      };
-      const centers = zones[plate] || [[24+rand(24)*45,22+rand(23)*52,7,11],
-        [22+rand(27)*54,20+rand(28)*55,8,8]];
-      let state = s || 1;
-      const next = () => {
-        state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
-        return (state >>> 0) / 4294967296;
-      };
-      let pores = "";
-      for (const [x,y,rx,ry] of centers) {
-        const count = plate ? 65 : 22;
-        for (let n=0;n<count;n++) {
-          const angle=next()*Math.PI*2, dist=Math.sqrt(next());
-          const cx=x+Math.cos(angle)*dist*rx, cy=y+Math.sin(angle)*dist*ry;
-          const radius=(.14+Math.pow(next(),2.8)*(plate?1.18:.68))*paperFactor;
-          const ry2=radius*(.42+.65*next());
-          pores += `<path opacity="${(.74+next()*.26).toFixed(2)}" d="M ${(cx-radius).toFixed(2)} ${cy.toFixed(2)} q ${radius.toFixed(2)} ${(-ry2*1.6).toFixed(2)} ${(radius*1.8).toFixed(2)} ${(-ry2*.23).toFixed(2)} q ${(-radius*.38).toFixed(2)} ${(ry2*1.2).toFixed(2)} ${(-radius*1.8).toFixed(2)} ${(ry2*.23).toFixed(2)} Z"/>`;
-        }
-      }
-      const pattern = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none">${pores}</svg>`;
-      node("feImage",{href:"data:image/svg+xml,"+encodeURIComponent(pattern),preserveAspectRatio:"none",result:"pinholes"},f);
-      node("feMorphology",{in:"SourceAlpha",operator:"erode",radius:plate?".95":".62",result:"core"},f);
-      node("feComposite",{in:"pinholes",in2:"core",operator:"in",result:"internalLoss"},f);
-      node("feComposite",{in:"SourceAlpha",in2:"core",operator:"out",result:"rim"},f);
-      node("feComposite",{in:"pinholes",in2:"rim",operator:"in",result:"edgeLoss"},f);
-      node("feComposite",{in:"internalLoss",in2:"edgeLoss",operator:"over",result:"inkLoss"},f);
-      node("feComposite",{in:"SourceGraphic",in2:"inkLoss",operator:"out"},f);
       return id;
     };
     const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
-    const jobs = [];
+    // Read all computed styles before changing the DOM. Body copy, fine
+    // figures and reversed type keep their original outlines and spacing.
+    const runs = [];
     for (let text = walker.nextNode(); text; text = walker.nextNode()) {
       const el = text.parentElement;
-      if (!text.data.trim() || !el || el.closest("svg,script,style,textarea,rt,.press-ink-run,[data-ink-exclude]")) continue;
-      if (el.closest(".sheet,.sheet-blueprint,.folio,.newspaper-page,.page") !== page) continue;
-      if (!el.closest("h1,h2,h3,h4,h5,h6,p,td,th,caption,li,figcaption,.cover-title,.gazette-legal .tiers-4,[class*='mast'],[class*='headline'],[class*='title']")) continue;
-      jobs.push(text);
-    }
-    for (const [j, text] of jobs.entries()) {
-      const el = text.parentElement;
-      // Avoid effects on white knockouts: missing ink there should not knock out the paper.
-      const color = getComputedStyle(el).color;
-      const channels = color.match(/[\d.]+/g)?.slice(0, 3).map(Number) || [];
+      if (!text.data.trim() || !el || el.closest("svg,script,style,textarea,button,rt,.press-ink-run,[data-ink-exclude]")) continue;
+      if (el.closest(pageSelector) !== page) continue;
+      const style = getComputedStyle(el);
+      const px = parseFloat(style.fontSize);
+      if (px < 18) continue;
+      const channels = style.color.match(/[\d.]+/g)?.slice(0, 3).map(Number) || [];
       if (channels.length === 3 && Math.min(...channels) > 165) continue;
-      const prominent = parseFloat(getComputedStyle(el).fontSize) >= 23;
-      const plate = ({帝:"a",國:"b",官:"c",報:"d"})[text.data.trim()] || "";
-      const id = filterFor(hash(seed + ":" + j) % 8, prominent, el.closest(".gazette-cover .cover-title") ? plate : "");
+      const size = px >= 56 ? "large" : px >= 28 ? "head" : "sub";
+      runs.push({text, size, group:runs.length % 8});
+    }
+    for (const {text, size, group} of runs) {
+      const id = filterFor(group, size);
       const run = document.createElement("span");
       run.className = "press-ink-run";
-      run.style.setProperty("--press-ink-filter", `url("#${id}")`);
+      run.style.setProperty("--press-ink-filter", 'url("#' + id + '")');
       text.before(run);
       run.append(text);
     }

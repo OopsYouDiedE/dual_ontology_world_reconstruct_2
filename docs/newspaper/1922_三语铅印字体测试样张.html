@@ -6,7 +6,7 @@
 <title>1922（承宪十一年 / 大正十一年）中英日三语开源铅印字体多方案对比实验室</title>
 <link rel="stylesheet" href="./fonts/1922_fonts.css">
 <link rel="stylesheet" href="./fonts/specimen_fonts.css">
-<link rel="stylesheet" id="press-fresh-paper" data-stock="official" data-ink-specimen href="./fonts/letterpress_ink.css">
+<link rel="stylesheet" id="press-fresh-paper" data-ink-specimen href="./fonts/letterpress_ink.css">
 <script defer src="./fonts/letterpress_ink.js"></script>
 <style>
 * { box-sizing: border-box; }
@@ -538,11 +538,14 @@ body { padding: 18px 0 36px; }
 }
 .originals {display:grid;grid-template-columns:1fr 1fr;gap:1.5em;margin-bottom:12px;font-size:15px;line-height:1.65}
 .originals a {color:#553219;text-underline-offset:3px}
-.ink-comparison {display:flex;align-items:center;gap:1.5em;flex-wrap:wrap;background:#fbfaf6;color:#151513;padding:10px 18px;margin:0 0 18px;border-block:1px solid}
-.ink-comparison .cover-title {font:400 clamp(80px,13vw,152px)/1.12 "Local-YujiBoku","Local-LXGWWenKai",serif}
-.ink-comparison .cover-title>span {display:block}
-.ink-comparison small {display:block;text-align:center;font-size:14px}
-.ink-comparison .explanation {flex:1 1 18em;line-height:1.75;font-size:15px}
+.ink-comparison {margin:0 0 18px;border-block:3px double #302c23;color:#151513}
+.ink-strips {display:grid;grid-template-columns:repeat(3,1fr);background:#fbfaf6}
+.ink-strips .sheet {min-width:0;text-align:center;padding:14px 0 10px}
+.ink-strips .sheet+.sheet {border-left:1px solid #bdb7a7}
+.ink-strips small {display:block;letter-spacing:.12em;font-size:14px}
+.ink-strips .glyph {font:400 clamp(60px,14vw,160px)/1.14 "Local-YujiBoku","Local-LXGWWenKai",serif}
+.ink-strips .type-line {font:800 clamp(18px,2.6vw,32px)/1.4 "Local-NotoSerifSC",serif;letter-spacing:.06em}
+.ink-comparison .explanation {padding:7px 0;border-top:1px solid #928975;font-size:14px;line-height:1.65}
 html[data-press-ink="ready"] .ink-pending {display:none}
 @media(max-width:660px){.originals{grid-template-columns:1fr;gap:8px}}
 @media print {
@@ -570,10 +573,13 @@ html[data-press-ink="ready"] .ink-pending {display:none}
     <div>《申报》原件　<a href="https://commons.wikimedia.org/wiki/File:Shenbao_1922-04-24.pdf" target="_blank" rel="noopener">1922 年 4 月 24 日</a> · <a href="https://commons.wikimedia.org/wiki/File:Shenbao_1922-05-01.pdf" target="_blank" rel="noopener">5 月 1 日</a><br>对照右上竖题字、粗细错落的广告大字和窄栏小字。</div>
     <div>《纽约论坛报》原件　<a href="https://www.loc.gov/item/sn83030214/1922-02-12/ed-1/" target="_blank" rel="noopener">1922 年 2 月 12 日</a> · <a href="https://www.loc.gov/resource/sn83030214/1922-12-02/ed-1/" target="_blank" rel="noopener">12 月 2 日</a><br>对照哥特体刊名、跨栏衬线标题和八栏正文的粗细层次。</div>
   </div>
-  <div class="ink-comparison sheet gazette-cover">
-    <div><div class="cover-title" data-ink-exclude><span>帝</span></div><small>原字</small></div>
-    <div><div class="cover-title"><span>帝</span></div><small>局部缺墨</small></div>
-    <div class="explanation"><span class="ink-pending">缺墨脚本尚未加载，请检查本地脚本。<br></span>同一个字，用《帝国官报》题字的缺墨算法对照笔画。放大看墨孔，缩小看笔画能否辨认。样张与正式刊物的文件名不同，墨孔位置会有差别。下方字体方案保留原字，便于单独比较字形。</div>
+  <div class="ink-comparison">
+    <div class="ink-strips">
+      <div class="sheet" data-ink-exclude><small>原字</small><div class="glyph">帝</div><div class="type-line">春汛電訊</div></div>
+      <div class="sheet" data-stock="fine"><small>精印纸</small><div class="glyph">帝</div><div class="type-line">春汛電訊</div></div>
+      <div class="sheet" data-stock="newsprint"><small>新闻纸</small><div class="glyph">帝</div><div class="type-line">春汛電訊</div></div>
+    </div>
+    <div class="explanation"><span class="ink-pending">缺墨脚本尚未加载，请检查本地脚本。<br></span>同字同底，比较两种纸的着墨差异。放大看「帝」字的横画边缘和笔画交会处，再按原大检查「電訊」的细笔是否清楚。下方字库样张保留原字。</div>
   </div>
   <div class="yinwen">一、中文报头题字 6 方案实测</div>
   <div class="specimen-grid-3">

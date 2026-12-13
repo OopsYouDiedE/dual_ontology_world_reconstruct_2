@@ -5,6 +5,12 @@ const Passage := preload("res://interactables/PhotoPassage.gd")
 @export_range(1.5, 10.0, 0.1, "suffix:m") var paste_range := 6.5
 const Negative := preload("PhotoNegative.gd")
 const Frame := preload("PhotoFrame.gd")
+const Door := preload("PhotoDoor.gd")
+const Bridge := preload("PhotoBridge.gd")
+var _landing: Variant
+var _shot_yaw := 0.0
+var _door := false
+var _bridge: Bridge
 const Finder := preload("PhotoViewfinder.gd")
 var _finder: Finder
 var _masked := {}
@@ -113,6 +119,10 @@ func photo_preview() -> Texture2D:
 
 
 func photo_caption() -> String:
+	if _bridge:
+		return "实体相纸桥"
+	if _door:
+		return "通往取景位置" if _landing != null else "镜头下方没有落脚点"
 	if framed:
 		return "黑白照片"
 	return "可进入 · %d 件物品" % negative.objects.size()
@@ -191,7 +201,7 @@ func wall() -> Dictionary:
 	if hit.is_empty() or not hit.collider is StaticBody3D or absf(hit.normal.y)>0.02:
 		return {}
 	var target := hit.collider.get_parent() as SmartWall3D
-	if not target or target.wall_height < (1.55 if framed else 2.65):
+	if not target or target.wall_height < (2.50 if _door else (1.55 if framed else 2.65)):
 		return {}
 	var n: Vector3 = hit.normal
 	var pos: Vector3 = hit.position
@@ -199,7 +209,7 @@ func wall() -> Dictionary:
 		return {}
 	var start := target.to_global(target.start_point)
 	var span := target.to_global(target.end_point) - start
-	var margin := _frame.half_width + 0.035 if framed else Negative.WIDTH * 0.5
+	var margin := _frame.half_width + 0.035 if framed or _door else Negative.WIDTH * 0.5
 	if span.length() < margin * 2.0 or absf(span.y) > 0.01 or absf(span.normalized().dot(n)) > 0.02:
 		return {}
 	# Centre short panels automatically, allow sliding along longer walls.
@@ -212,6 +222,14 @@ func wall() -> Dictionary:
 	for picture: Frame in get_tree().get_nodes_in_group(&"photo_prints"):
 		if picture.overlaps(target, along, margin):
 			return {}
+	if _door:
+		if _landing == null:
+			return {}
+		var floor_hit := ray(pos+n*0.63+Vector3.UP*0.32,pos+n*0.63-Vector3.UP*0.18,1)
+		if not floor_hit or floor_hit.normal.y < 0.88:
+			return {}
+		var gate_pose := Transform3D(Basis.looking_at(-n),pos+n*0.035+Vector3.UP*1.23)
+		return {"pose":gate_pose,"wall":target,"along":along}
 	if framed:
 		var height := clampf(hit.position.y-start.y, 0.85, target.wall_height - 0.7)
 		var print_pose := Transform3D(Basis.looking_at(-n), pos+n*0.018+Vector3.UP*height)
@@ -231,7 +249,27 @@ func wall() -> Dictionary:
 		return {}
 	return {"pose": pose, "wall": target, "along": along}
 
+func _set_projection(door: bool, bridge: bool) -> void:
+	_door = door
+	if _bridge:
+		_bridge.queue_free()
+		_bridge = null
+	if bridge:
+		_bridge = Bridge.new(_paper)
+		add_child(_bridge)
+		_bridge.top_level = true
+		_bridge.hide()
+	var factor := minf(2.0, 4.15/(Frame.HEIGHT*_aspect+2*Frame.BORDER)) if door else 1.0
+	_frame.half_width = (Frame.HEIGHT*_aspect*0.5+Frame.BORDER)*factor
+	_frame.scale = Vector3.ONE*factor
+	update_tool(0)
+
+
 func handle_event(event: InputEvent) -> bool:
+	if negative and event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var up: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
+		_set_projection(up,not up)
+		return true
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
 		if key == KEY_R and not actor.is_mounted_on_prop() and not actor.is_riding_ball():
@@ -241,6 +279,9 @@ func handle_event(event: InputEvent) -> bool:
 				_finder.shutter.connect(primary)
 				_finder.cancelled.connect(_close_finder)
 				_finder.open(actor)
+			elif _door or _bridge:
+				framed = true
+				_set_projection(false,false)
 			elif negative.depth > 0.0:
 				framed = not framed
 				update_tool(0.0)
@@ -256,6 +297,9 @@ func primary() -> void:
 		var heading := (-lens.global_basis.z).slide(Vector3.UP).normalized()
 		if heading.is_zero_approx():
 			heading = Vector3.FORWARD.rotated(Vector3.UP, actor.yaw)
+		_shot_yaw = atan2(-heading.x,-heading.z)
+		var free_shot := is_instance_valid(_finder)
+		_landing = Door.floor_under(actor, lens.global_position if free_shot else _eye())
 		negative = Negative.new(gate, level, _focus, heading, _eye())
 		framed = not gate and negative.objects.is_empty()
 		if framed:
@@ -272,15 +316,37 @@ func primary() -> void:
 		_frame.top_level = true
 		_frame.hide()
 		_capture(lens, _snapshot_id)
-		level.runtime.toast("已拍下风景，对准空墙挂照片" if framed else "已拍下%s，共 %d 件物品。对准空墙展开空间" % [_focus_name(), negative.objects.size()])
+		_set_projection(free_shot and _landing != null, false)
+		level.runtime.toast("对准墙面放大成门，或向下滚动铺桥" if _door else "照片已拍好 · 滚轮上制门，下铺桥")
 		if _finder:
 			_close_finder()
 		return
 	if _exposing:
 		return
+	if _bridge:
+		if not _bridge.aim(actor):
+			level.runtime.toast("站稳，朝前方留出一人高的通道")
+			return
+		_bridge.build(level)
+		_bridge = null
+		cancel()
+		level.runtime.toast("相纸桥已铺好")
+		return
 	var site := wall()
 	if site.is_empty():
+		if _door:
+			level.runtime.toast("拍摄位置没有落脚点，可改铺桥" if _landing == null else "靠近一面能放下门的大墙")
+			return
 		level.runtime.toast("靠近没有门窗和相框的空墙" if framed else "需要平整的实墙，墙后留出 %.1f 米空地。按 R 可改挂照片" % negative.depth)
+		return
+	if _door:
+		var door := Door.new(_paper.duplicate(),_aspect)
+		door.hang(level,site)
+		door.scale = _frame.scale
+		door.half_width = _frame.half_width
+		door.link(level,actor,_landing,_shot_yaw)
+		cancel()
+		level.runtime.toast("走进照片，前往取景位置")
 		return
 	if framed:
 		# Each print retains its own material even after taking another shot.
@@ -332,11 +398,18 @@ func update_tool(dt: float) -> void:
 	preview.hide()
 	if _frame:
 		_frame.hide()
+	if _bridge:
+		var clear := _bridge.aim(actor)
+		_bridge.visible = _aim.visible and clear
+		_aim.modulate = Finish.valid if clear else Finish.blocked
+		return
 	if negative != null:
 		var site := wall()
 		if not site.is_empty():
-			var guide: Node3D = _frame if framed else preview
+			var guide: Node3D = _frame if framed or _door else preview
+			var factor := guide.scale
 			guide.global_transform = site.pose
+			guide.scale = factor
 			guide.visible = _aim.visible
 		_aim.modulate = Finish.valid if not site.is_empty() else Finish.blocked
 	else:
@@ -352,6 +425,8 @@ func update_tool(dt: float) -> void:
 func on_fast_travel() -> void:
 	_close_finder()
 	# A captured passage can be pasted elsewhere in the gallery.
+	if _bridge:
+		_bridge.hide()
 	preview.hide()
 	if _frame:
 		_frame.hide()
@@ -360,6 +435,12 @@ func on_fast_travel() -> void:
 func cancel() -> void:
 	_close_finder()
 	negative = null
+	_landing = null
+	_door = false
+	if _bridge:
+		_bridge.hide()
+		_bridge.queue_free()
+		_bridge = null
 	framed = false
 	_exposing = false
 	_focus_delay = 0.0
@@ -378,7 +459,12 @@ func hint() -> String:
 		var aim := "鼠标  转向" if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else "右键拖动  转向"
 		return aim + "     WASD  移动     空格 / Ctrl  升降     Q / E  旋转     滚轮  变焦     左键  拍摄     R  返回"
 	if negative:
+		if _bridge:
+			return "左键  铺实体桥     滚轮上  制门     R  相框     右键  放弃"
+		if _door:
+			return "左键  贴墙放大成门     滚轮下  铺桥     R  相框     右键  放弃"
 		var use := "左键  挂到墙上" if framed else "左键  在空墙展开空间"
+		use += "     滚轮上  制门     滚轮下  铺桥"
 		if negative.depth > 0:
 			use += "     R  展开空间" if framed else "     R  改挂照片"
 		if not preview.visible and not _frame.visible and level.has_method("photo_wall_hint"):

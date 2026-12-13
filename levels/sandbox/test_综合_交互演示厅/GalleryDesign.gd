@@ -13,7 +13,7 @@ const BAYS := [
 	["攀爬与架桥", "TRAVERSAL", "左侧登上高台，右侧拿起折叠梯，面向沟沿架桥", "E  搬梯 / 攀爬     F  架设     R  收梯"],
 	["弹跳与滑翔", "AIR TIME", "钩住管道荡向远台，或戴伞滑翔、到右侧圆圈回球", "E  佩戴     左键  发射 / 收回 · 开合伞     Ctrl  停弹"],
 	["跳水与回流", "WATER JET", "抱球跳水，或冲游把浮物推入回流圈送回跳台", "空格  跳水     Q  入水弹射     Shift  冲游     圈内空格  回跳台"],
-	["照片空间", "SCENE COPY", "自由取景拍黑白照，或拍下物品在空墙展开", "E  拿相机     左键  拍照 / 张贴     R  自由取景     右键  取消"],
+	["照片空间", "SCENE COPY", "自由拍黑白照，贴墙通往取景处，或到 09 铺桥过沟", "E  拿相机     R  自由取景     左键  拍照 / 放置     滚轮  门 / 桥"],
 ]
 const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
 var _accents := [STYLE.tile, STYLE.antique, STYLE.indigo, STYLE.frame, STYLE.cinnabar]

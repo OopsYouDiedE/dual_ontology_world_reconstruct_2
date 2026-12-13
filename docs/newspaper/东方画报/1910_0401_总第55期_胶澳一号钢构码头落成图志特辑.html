@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>东方画报（第三卷第七号 · 总第55期 · 胶澳一号钢构码头落成图志特辑）— 公元1910年庚戌二月廿二</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 297mm 420mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #d8d0be;
+  color: #2B211C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+@media screen {
+  body { padding: 18px 0 36px; }
+  .sheet { margin: 0 auto 24px !important; border: 1px solid #b5a78e; }
+}
+
+.sheet {
+  width: 297mm;
+  height: 420mm;
+  margin: 0 auto;
+  background: #F6F2E7;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* Cover Sheet: >=30mm margins on all four sides (32mm) */
+.sheet-cover {
+  padding: 32mm;
+}
+.sheet-interior {
+  padding: 18mm 20mm 16mm 20mm;
+}
+
+.cover-frame {
+  width: 100%;
+  height: 356mm;
+  border: 2pt solid #8F723D;
+  padding: 2.8pt;
+  display: flex;
+  flex-direction: column;
+}
+.cover-frame-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.75pt solid #2B211C;
+  padding: 8mm 10mm 7mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-inner {
+  width: 100%;
+  height: 386mm;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Running Head & Footer */
+.running-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.5pt solid #8F723D;
+  padding-bottom: 2.2mm;
+  margin-bottom: 5mm;
+  font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif;
+  font-size: 8.5pt;
+  letter-spacing: 0.16em;
+  color: #8F723D;
+}
+.running-head .folio-num {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  font-size: 9.5pt;
+  color: #2B211C;
+}
+.page-footer {
+  margin-top: auto;
+  border-top: 0.8pt solid #8F723D;
+  padding-top: 2mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.12em;
+  color: #5c4d3e;
+}
+
+/* Cover Masthead */
+.cover-fr-bar {
+  text-align: center;
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 10.5pt;
+  letter-spacing: 0.34em;
+  color: #8F723D;
+  border-bottom: 0.8pt solid #8F723D;
+  padding-bottom: 2.5mm;
+  margin-bottom: 4mm;
+}
+.cover-title-row {
+  text-align: center;
+  margin-bottom: 3.5mm;
+}
+.cover-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", "Local-CactusClassicalSerif", serif;
+  font-size: 46pt;
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+  color: #2B211C;
+  line-height: 1.1;
+}
+.cover-special-band {
+  display: inline-block;
+  margin-top: 3.5mm;
+  background: #8F723D;
+  color: #F6F2E7;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  padding: 2mm 9mm 2mm 10mm;
+}
+.cover-meta-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1.5pt solid #2B211C;
+  border-bottom: 0.8pt solid #2B211C;
+  padding: 2.4mm 2mm;
+  margin: 4mm 0 6mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.1em;
+  color: #2B211C;
+}
+
+/* 6-Column Architectural Symmetric Grid */
+.grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5mm;
+}
+.span-6 { grid-column: span 6; }
+.span-4 { grid-column: span 4; }
+.span-3 { grid-column: span 3; }
+.span-2 { grid-column: span 2; }
+
+/* Vintage Copperplate Halftone Frame Container (Zero SVG, Zero Gradient) */
+.plate-box {
+  border: 1.6pt solid #2B211C;
+  padding: 2.2mm;
+  background: #EFE9DA;
+  position: relative;
+}
+.plate-halftone-border {
+  border: 1.2pt dotted #8F723D;
+  padding: 2.6mm;
+  background: #F6F2E7;
+}
+.plate-canvas {
+  border: 0.8pt solid #2B211C;
+  background: #E8E0CE;
+  padding: 5mm 6mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.plate-canvas-cover {
+  height: 158mm;
+}
+.plate-canvas-blueprint {
+  height: 156mm;
+}
+.plate-canvas-facade {
+  height: 156mm;
+}
+.plate-canvas-taidai {
+  height: 82mm;
+}
+.plate-corner-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 0.6pt dashed #8F723D;
+  padding-bottom: 2mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  letter-spacing: 0.14em;
+  color: #8F723D;
+}
+.plate-center-art {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4mm 8mm;
+  border-left: 0.6pt dotted #8F723D;
+  border-right: 0.6pt dotted #8F723D;
+  margin: 3mm 0;
+}
+.plate-art-kicker {
+  font-family: "Cinzel", "Local-IMFellEnglishSC", serif;
+  font-size: 8.5pt;
+  letter-spacing: 0.24em;
+  color: #8F723D;
+  margin-bottom: 2.5mm;
+}
+.plate-art-title {
+  margin: 0 0 3mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 16pt;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #2B211C;
+  line-height: 1.3;
+}
+.plate-art-title-sm {
+  font-size: 12pt;
+}
+.plate-art-desc {
+  margin: 0;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 9pt;
+  line-height: 1.65;
+  color: #3d3028;
+  max-width: 175mm;
+}
+.plate-source-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-top: 0.6pt dashed #8F723D;
+  padding-top: 2mm;
+  font-family: "Local-OldStandard", "Local-NotoSansSC", serif;
+  font-size: 7.4pt;
+  color: #5c4d3e;
+}
+.plate-caption {
+  margin-top: 2.8mm;
+  font-family: "Local-LXGWWenKai", "Local-ZhuqueFangsong", serif;
+  font-size: 8.8pt;
+  line-height: 1.56;
+  color: #2B211C;
+  text-align: justify;
+  padding: 0 1mm;
+}
+
+/* Tipped-in Color Plate Mount (Hand-mounted Collotype) */
+.tipped-mount {
+  border: 1.2pt solid #8F723D;
+  background: #E7DFCC;
+  padding: 6mm 7mm;
+}
+.tipped-mount-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1pt solid #8F723D;
+  padding-bottom: 2mm;
+  margin-bottom: 4.5mm;
+}
+.tipped-mount-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13pt;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #2B211C;
+}
+.tipped-mount-tag {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  letter-spacing: 0.16em;
+  color: #8F723D;
+}
+.tipped-card {
+  background: #F6F2E7;
+  border: 2pt double #8F723D;
+  padding: 3.5mm;
+}
+.tipped-blind-frame {
+  border: 0.75pt solid #2B211C;
+  padding: 4mm 5mm;
+  background: #EFE8D6;
+  height: 112mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.tipped-seal {
+  display: inline-block;
+  border: 1pt solid #8F723D;
+  color: #8F723D;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.5pt;
+  padding: 0.6mm 2mm;
+  letter-spacing: 0.18em;
+}
+
+/* Editorial Text Blocks (32% text balance) */
+.section-head {
+  border-bottom: 1.2pt solid #8F723D;
+  padding-bottom: 1.8mm;
+  margin-bottom: 3.5mm;
+}
+.section-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #8F723D;
+  margin-bottom: 1mm;
+}
+.section-title {
+  margin: 0;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 15pt;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #2B211C;
+}
+.essay-h3 {
+  margin: 0 0 1.8mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #8F723D;
+  letter-spacing: 0.08em;
+}
+.body-p {
+  margin: 0 0 2.6mm;
+  font-size: 9.2pt;
+  line-height: 1.66;
+  text-indent: 2em;
+  text-align: justify;
+  color: #2B211C;
+}
+.body-p:last-child { margin-bottom: 0; }
+
+/* Cover Lower TOC */
+.cover-lower {
+  margin-top: 6mm;
+  padding-top: 4.5mm;
+  border-top: 1.4pt double #8F723D;
+  flex: 1;
+}
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-item {
+  border-bottom: 0.6pt dotted #8F723D;
+  padding: 1.6mm 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 3mm;
+  font-size: 9pt;
+}
+.toc-item:last-child { border-bottom: none; }
+.toc-name {
+  font-family: "Local-NotoSerifSC", serif;
+  color: #2B211C;
+}
+.toc-pg {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  color: #8F723D;
+  white-space: nowrap;
+}
+.cover-foot {
+  margin-top: auto;
+  border-top: 1.2pt solid #2B211C;
+  padding-top: 2.6mm;
+  display: flex;
+  justify-content: space-between;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt;
+  letter-spacing: 0.12em;
+  color: #4a3c31;
+}
+
+/* Architectural Engineering Blueprint Strip (Pure CSS Table) */
+.measure-strip {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2.5mm;
+  font-size: 7.6pt;
+  background: #F6F2E7;
+}
+.measure-strip td {
+  border: 0.6pt solid #8F723D;
+  padding: 1.4mm 2mm;
+  text-align: center;
+  color: #2B211C;
+}
+.measure-strip .m-lbl {
+  background: #EFE8D6;
+  color: #8F723D;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+}
+
+/* Data Tables (Page 4) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2.5mm 0 4.5mm;
+  font-size: 8.2pt;
+}
+.data-table th {
+  background: #2B211C;
+  color: #F6F2E7;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2mm 2.4mm;
+  text-align: left;
+  border: 0.8pt solid #2B211C;
+}
+.data-table td {
+  padding: 2mm 2.4mm;
+  border: 0.7pt solid #8F723D;
+  background: #F6F2E7;
+  vertical-align: top;
+  line-height: 1.45;
+}
+.data-table tr:nth-child(even) td {
+  background: #EFE9DA;
+}
+
+/* Period Advertisements */
+.ad-card {
+  border: 1.5pt solid #2B211C;
+  padding: 2mm;
+  background: #EFE9DA;
+  height: 100%;
+}
+.ad-card-in {
+  border: 0.75pt solid #8F723D;
+  background: #F6F2E7;
+  padding: 3.8mm 4.5mm;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ad-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.4pt;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #2B211C;
+  border-bottom: 1pt solid #8F723D;
+  padding-bottom: 1.8mm;
+  margin: 0 0 2.2mm;
+}
+.ad-sub {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt;
+  color: #8F723D;
+  letter-spacing: 0.12em;
+  margin-bottom: 2mm;
+}
+.ad-body {
+  margin: 0 0 2.5mm;
+  font-size: 8.4pt;
+  line-height: 1.58;
+  text-align: justify;
+  color: #2B211C;
+}
+.ad-price-bar {
+  border-top: 0.75pt dashed #8F723D;
+  padding-top: 1.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.9pt;
+  color: #8F723D;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Colophon */
+.colophon-band {
+  margin-top: 5mm;
+  border-top: 1.8pt double #8F723D;
+  padding-top: 3.5mm;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6mm;
+}
+.colophon-text {
+  font-size: 8pt;
+  line-height: 1.62;
+  color: #46392e;
+}
+.colophon-text p { margin: 0; }
+.bronze-seal {
+  width: 20mm;
+  height: 20mm;
+  border: 1.8pt solid #8F723D;
+  padding: 1.5pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.bronze-seal-in {
+  width: 100%;
+  height: 100%;
+  border: 0.7pt solid #8F723D;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 900;
+  font-size: 10pt;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  color: #8F723D;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER (32mm MARGINS) ==================== -->
+<section class="sheet sheet-cover" id="page-1">
+  <div class="cover-frame">
+    <div class="cover-frame-inner">
+      <div class="cover-fr-bar">L'ILLUSTRATION D'ORIENT &middot; REVUE BI-MENSUELLE D'ART, D'ARCHITECTURE ET DE VOYAGES</div>
+      <div class="cover-title-row">
+        <h1 class="cover-title">東方畫報</h1>
+        <div class="cover-special-band">膠澳一號鋼構碼頭落成圖志特輯</div>
+      </div>
+
+      <div class="cover-meta-bar">
+        <span>第三卷 第七號 &middot; 總第五十五期</span>
+        <span>庚戌年二月廿二日（公元1910年4月1日 &middot; 星期五）</span>
+        <span>每期官圓五角 &middot; 全冊四十八頁</span>
+      </div>
+
+      <!-- 68% Dominant Intaglio Cover Plate -->
+      <div class="plate-box">
+        <div class="plate-halftone-border">
+          <div class="plate-canvas plate-canvas-cover">
+            <div class="plate-corner-bar">
+              <span>封面凹版大照 &middot; PLATE NO. NP22-055-P01</span>
+              <span>大畫幅玻璃乾版（10&times;12 英寸）&middot; 深棕銅版精印</span>
+            </div>
+            <div class="plate-center-art">
+              <div class="plate-art-kicker">GRAND PORT EN EAU PROFONDE DE KIAO-AO &middot; MOLE NO. 1</div>
+              <h2 class="plate-art-title">膠澳大港一號深水鋼構碼頭落成透視畫</h2>
+              <p class="plate-art-desc">庚戌仲春，膠澳大港一號深水鋼構碼頭歷時三載有半終告落成。本刊特派攝影員與工程畫師同赴膠澳灣畔，趁晨潮平緩之頃，以大畫幅玻璃乾版攝取全貌，並參酌港務營造所透視圖精製銅版。畫面中雙軌鐵道直抵碼頭前沿，十二座高架蒸汽鋼構起重機列陣如林，萬噸級遠洋商輪無須駁船即可直接靠岸起卸，誠為沿海深水商埠空前之鴻制。</p>
+              <table class="measure-strip">
+                <tr>
+                  <td class="m-lbl">碼頭全長</td><td>720 公尺（寬 100 公尺）</td>
+                  <td class="m-lbl">低潮水深</td><td>9.5 公尺（泊萬噸輪）</td>
+                  <td class="m-lbl">起重機械</td><td>蒸汽軌行吊機 12 座</td>
+                </tr>
+              </table>
+            </div>
+            <div class="plate-source-bar">
+              <span>典藏攝影：本刊海疆測繪組 &middot; 膠澳大港北岸</span>
+              <span>Archive Ref: Tsingtau harbor pier crane 1900s OR 1910s</span>
+            </div>
+          </div>
+        </div>
+        <div class="plate-caption">封面圖錄：膠澳深水商埠新規與一號鋼構碼頭落成全景。茲以大畫幅玻璃乾版攝其全貌，並錄申江黃浦津近代銀行營建初規，庶幾存庚戌一代商埠之鴻制也。</div>
+      </div>
+
+      <!-- 6-Column Symmetric Lower Grid -->
+      <div class="cover-lower grid-6">
+        <div class="span-4">
+          <div class="section-kicker">本期要目 &middot; SOMMAIRE</div>
+          <ul class="toc-list">
+            <li class="toc-item"><span class="toc-name">封面大照：膠澳大港一號深水鋼構碼頭落成透視畫</span><span class="toc-pg">第一頁</span></li>
+            <li class="toc-item"><span class="toc-name">商埠工程特輯：膠澳深水商埠八頁拉頁全景與防波堤 1:500 剖面實測</span><span class="toc-pg">第二—九頁</span></li>
+            <li class="toc-item"><span class="toc-name">金融營造初紀：申江黃浦津近代銀行石材立面與洋灰樁基初紀</span><span class="toc-pg">第十—十五頁</span></li>
+            <li class="toc-item"><span class="toc-name">手貼珂羅版彩插：嶺南居氏花鳥與吳門山水遺珍二幀</span><span class="toc-pg">第十六—十九頁</span></li>
+            <li class="toc-item"><span class="toc-name">古建大照與實測表件：泰岱斗拱玻璃乾版暨商埠碼頭吃水實測表</span><span class="toc-pg">第二十—四十八頁</span></li>
+          </ul>
+        </div>
+        <div class="span-2">
+          <div class="section-kicker">卷首題記 &middot; NOTE</div>
+          <p class="body-p" style="font-size: 8.4pt; line-height: 1.6;">膠澳一號深水碼頭今春落成，鋼構起重機列陣如林。昔日通商多賴淺灘木棧，今則防波堤環抱、鐵道直達船舷；而申江黃浦津亦方興花崗岩洋灰高樓。茲輯錄全景與手貼彩插一冊，存庚戌一歲海陸營造之大觀。</p>
+        </div>
+      </div>
+
+      <div class="cover-foot">
+        <span>申江 &middot; 番禺 &middot; 膠澳 &middot; 芝罘聯合發行</span>
+        <span>東方凹版珂羅版印書館精印</span>
+        <span>大清帝國郵政特准掛號認為新聞紙類</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: HARBOR BREAKWATER & HUANGPU BANK FEATURE ==================== -->
+<section class="sheet sheet-interior" id="page-2">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>東方畫報 &middot; 第三卷第七號（總第55期）</span>
+      <span>膠澳深水商埠防波堤剖面暨黃浦津近代銀行營建初紀</span>
+      <span class="folio-num">2</span>
+    </div>
+
+    <div class="section-head">
+      <div class="section-kicker">商埠工程測繪特輯 &middot; PORTS MARITIMES ET GÉNIE CIVIL</div>
+      <h2 class="section-title">膠澳深水商埠防波堤 1:500 剖面暨申江黃浦津近代銀行營建初紀</h2>
+    </div>
+
+    <!-- 68% Visual Plates in 6-column Architectural Grid -->
+    <div class="grid-6" style="margin-bottom: 6mm;">
+      <div class="span-4">
+        <div class="plate-box">
+          <div class="plate-halftone-border">
+            <div class="plate-canvas plate-canvas-blueprint">
+              <div class="plate-corner-bar">
+                <span>測繪圖版一 &middot; NP22-055-P02</span>
+                <span>實測比例 1:500 &middot; 八頁拉頁節本</span>
+              </div>
+              <div class="plate-center-art">
+                <div class="plate-art-kicker">COUPE DU BRISES-LAMES DE KIAO-AO &middot; ÉCHELLE 1:500</div>
+                <h3 class="plate-art-title plate-art-title-sm">膠澳大港環抱式防波堤 1:500 剖面暨一號碼頭平面圖</h3>
+                <p class="plate-art-desc">防波堤全長 4600 米，堤心以嶗山花崗岩塊石拋填密實，外坡鋪設單塊重十二噸之洋灰方塊護面，堤頂高出歷年大潮高水位 3.2 米。一號鋼構碼頭前沿低潮水深 9.5 米，配全鋼桁架貨棧四座及五十噸重型固定吊機一座，膠濟鐵道支線直入貨棧簷下。</p>
+                <table class="measure-strip">
+                  <tr>
+                    <td class="m-lbl">防波堤長</td><td>4600 公尺環抱式</td>
+                    <td class="m-lbl">護面塊體</td><td>12 噸級洋灰方塊</td>
+                  </tr>
+                  <tr>
+                    <td class="m-lbl">鋼構貨棧</td><td>4 座（18400 平方米）</td>
+                    <td class="m-lbl">年吞吐力</td><td>實測 165 萬噸</td>
+                  </tr>
+                </table>
+              </div>
+              <div class="plate-source-bar">
+                <span>膠澳港務營造所核校 &middot; 本刊測繪部製版</span>
+                <span>Archive Ref: Tsingtau harbor pier crane 1900s OR 1910s</span>
+              </div>
+            </div>
+          </div>
+          <div class="plate-caption">圖一：膠澳大港防波堤 1:500 正剖面。階梯拋石堤基深嵌海底硬質砂礫層，縱遇秋臺颶風亦能消減七成湧浪，保港池終年平穩。</div>
+        </div>
+      </div>
+
+      <div class="span-2">
+        <div class="plate-box">
+          <div class="plate-halftone-border">
+            <div class="plate-canvas plate-canvas-facade">
+              <div class="plate-corner-bar">
+                <span>實測圖版二 &middot; P03</span>
+                <span>比例 1:150</span>
+              </div>
+              <div class="plate-center-art" style="padding: 3mm 4mm;">
+                <div class="plate-art-kicker">QUAI DU HOUANG-POU &middot; CHEN-KIANG</div>
+                <h3 class="plate-art-title plate-art-title-sm">申江黃浦津近代銀行石材立面與洋灰樁基初紀</h3>
+                <p class="plate-art-desc" style="font-size: 8.2pt;">實拍庚戌春季黃浦津江岸新式四層花崗岩銀行大樓工地：面對軟土淤泥，首採十二米密排紅松方樁加注 1.2 米跨省洋灰筏板承臺，外牆以吳門金山花崗岩精鑿砌築。</p>
+              </div>
+              <div class="plate-source-bar" style="flex-direction: column; gap: 1mm;">
+                <span>地基安全承重 22.5 噸/平方米</span>
+                <span>Ref: The Bund Shanghai 1908 OR 1910</span>
+              </div>
+            </div>
+          </div>
+          <div class="plate-caption">圖二：申江黃浦津近代銀行營建初規與軟土洋灰筏板承臺實拍。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 32% Precision Commentary in 6-Column Grid (3+3) -->
+    <div class="grid-6">
+      <div class="span-3">
+        <h3 class="essay-h3">一、膠澳深水商埠防波堤與鋼構貨棧之構造</h3>
+        <p class="body-p">膠澳灣口寬水深，冬春不凍，實為黃海北岸天然良港。然大港之建，首重禦浪與保深。此次本刊測繪師詳核港務營造所圖冊，其環抱式防波堤採階梯拋石法築成，堤基深嵌海底硬質砂礫層，外側迎浪面以跨省洋灰澆築巨型護坦，使港池內部終年如鏡。</p>
+        <p class="body-p">一號碼頭主體採花崗岩條石重力式岸壁，上築鋼筋洋灰平臺並鋪設標準軌雙線。碼頭中央矗立四座全鋼桁架貨棧，屋面採鍍鋅波紋鐵皮並設高窗採光。每當清晨商輪靠泊，十二臺軌行蒸汽吊機齊動，將花生仁、草帽辮、生絲及山東煤鐵直接自火車車皮吊入船艙，單日裝卸能力較昔日木棧倍增三倍有餘。</p>
+      </div>
+      <div class="span-3">
+        <h3 class="essay-h3">二、申江黃浦津軟土樁基與近代銀行初規</h3>
+        <p class="body-p">與膠澳花崗岩基岩海岸迥異，申江黃浦津乃沖積軟土之區，地下數丈皆為含水粉砂淤泥。往昔兩層磚木商行尚可勉強立足，今春各華商實業銀行與航運總行擬於江岸興建四至五層花崗岩石構大樓，地基承重遂成頭等難關。</p>
+        <p class="body-p">本刊攝影員特赴工地追蹤記錄：工匠先以蒸汽打樁機將長十二米之東北紅松方樁密集打入暗綠硬土層，繼以鋼網配跨省波特蘭洋灰澆築厚達一米二之整體筏板承臺，使樓身重量均勻分散，三年實測沉降小於六毫米。此法既行，黃浦津近代金融岸線從此根基永固，南北商埠營造氣象蔚然一新。</p>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>東方畫報 &middot; 膠澳一號鋼構碼頭落成圖志特輯</span>
+      <span>（手貼珂羅版彩插暨泰岱古建斗拱玻璃乾版大照見次頁）</span>
+      <span>第二頁</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 3: TIPPED-IN COLOR PLATES & MOUNT TAI ARCHITECTURE ==================== -->
+<section class="sheet sheet-interior" id="page-3">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>東方畫報 &middot; 第三卷第七號（總第55期）</span>
+      <span>典藏手貼珂羅版彩插暨泰岱古建斗拱玻璃乾版大照</span>
+      <span class="folio-num">3</span>
+    </div>
+
+    <!-- Tipped-in Color Plates Cardstock Mount -->
+    <div class="tipped-mount" style="margin-bottom: 7mm;">
+      <div class="tipped-mount-head">
+        <h2 class="tipped-mount-title">典藏手貼彩插特頁：嶺南居氏花鳥與吳門山水遺珍</h2>
+        <span class="tipped-mount-tag">PLANCHES HORS-TEXTE COLLÉES À LA MAIN &middot; 珂羅版套色手貼（二幀）</span>
+      </div>
+
+      <div class="grid-6">
+        <div class="span-3">
+          <div class="tipped-card">
+            <div class="tipped-blind-frame">
+              <div class="plate-corner-bar">
+                <span>手貼彩插一 &middot; NP22-055-C01</span>
+                <span class="tipped-seal">珂羅版手貼</span>
+              </div>
+              <div class="plate-center-art" style="padding: 3mm 5mm;">
+                <div class="plate-art-kicker">KIU LIEN &middot; FLEURS ET INSECTES DE LINGNAN</div>
+                <h3 class="plate-art-title plate-art-title-sm">嶺南居氏（居廉）《百花草蟲圖》</h3>
+                <p class="plate-art-desc" style="font-size: 8.5pt;">宣紙珂羅版十二次分色套印，手工裱貼於 240 克暖灰米色厚卡紙托頁，四邊壓印盲紋線框。原作縱 106 厘米、橫 48 厘米，善用撞水撞粉之法，繪木棉素馨與螳螂蜻蜓，現藏番禺嶺南畫苑。</p>
+              </div>
+              <div class="plate-source-bar">
+                <span>鑑賞題跋：撞水撞粉生機盎然</span>
+                <span>Ref: Ju Lian painting</span>
+              </div>
+            </div>
+          </div>
+          <div class="plate-caption">手貼彩插第一幀：番禺隔山居氏寫生花鳥草蟲，枝葉榮枯與露珠微光皆生動入微，經本館微網分色手貼存真，足供案頭清賞。</div>
+        </div>
+
+        <div class="span-3">
+          <div class="tipped-card">
+            <div class="tipped-blind-frame">
+              <div class="plate-corner-bar">
+                <span>手貼彩插二 &middot; NP22-055-C02</span>
+                <span class="tipped-seal">淺絳精印</span>
+              </div>
+              <div class="plate-center-art" style="padding: 3mm 5mm;">
+                <div class="plate-art-kicker">ÉCOLE DE WOU &middot; PAYSAGE D'AUTOMNE</div>
+                <h3 class="plate-art-title plate-art-title-sm">吳門山水遺珍《林壑清秋圖》</h3>
+                <p class="plate-art-desc" style="font-size: 8.5pt;">玻璃乾版原大攝製，宣紙珂羅版淺絳套色精印，手工裱貼於典藏卡紙托頁。原作縱 34 厘米、橫 182 厘米，層巒疊翠，松蔭茅亭隱現水際，深得吳門文沈一脈清雅松秀遺韻。</p>
+              </div>
+              <div class="plate-source-bar">
+                <span>原大節印 &middot; 申江古繪社借影</span>
+                <span>Ref: Ming dynasty Wu school landscape painting</span>
+              </div>
+            </div>
+          </div>
+          <div class="plate-caption">手貼彩插第二幀：用筆細潤沉靜，與前頁膠澳鋼構鐵臂之雄渾氣象相映成趣，兼得現代實測與古藝風雅之長。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lower Half: Mount Tai Ancient Architecture 3-Panel Plates -->
+    <div class="section-head">
+      <div class="section-kicker">古建金石大照（六幀選錄） &middot; ARCHITECTURE ANCIENNE DU MONT TAI</div>
+      <h2 class="section-title">泰岱古建斗拱、南天門石構與碧霞祠銅瓦玻璃乾版大照</h2>
+    </div>
+
+    <div class="grid-6" style="margin-bottom: 4.5mm;">
+      <div class="span-2">
+        <div class="plate-box">
+          <div class="plate-halftone-border">
+            <div class="plate-canvas plate-canvas-taidai">
+              <div class="plate-corner-bar"><span>圖版四 &middot; P04</span><span>岱廟</span></div>
+              <div class="plate-center-art" style="padding: 2mm 3mm;">
+                <h3 class="plate-art-title plate-art-title-sm" style="font-size: 10.5pt;">天貺殿重簷五踩雙昂斗拱</h3>
+                <p class="plate-art-desc" style="font-size: 7.9pt;">庚戌二月實拍。長焦蔡司鏡頭仰攝木構榫卯與斗拱層疊出挑，比例精嚴。</p>
+              </div>
+              <div class="plate-source-bar"><span>Ref: Mount Tai temple architecture 1900s OR 1910s</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="span-2">
+        <div class="plate-box">
+          <div class="plate-halftone-border">
+            <div class="plate-canvas plate-canvas-taidai">
+              <div class="plate-corner-bar"><span>圖版五 &middot; P05</span><span>南天門</span></div>
+              <div class="plate-center-art" style="padding: 2mm 3mm;">
+                <h3 class="plate-art-title plate-art-title-sm" style="font-size: 10.5pt;">十八盤石階盤道與拱券關隘</h3>
+                <p class="plate-art-desc" style="font-size: 7.9pt;">花崗岩巨石乾砌咬合，順陡崖盤旋而上，歷百年冰雪風蝕而屹立不搖。</p>
+              </div>
+              <div class="plate-source-bar"><span>Ref: Mount Tai temple architecture 1900s OR 1910s</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="span-2">
+        <div class="plate-box">
+          <div class="plate-halftone-border">
+            <div class="plate-canvas plate-canvas-taidai">
+              <div class="plate-corner-bar"><span>圖版六 &middot; P06</span><span>碧霞祠</span></div>
+              <div class="plate-center-art" style="padding: 2mm 3mm;">
+                <h3 class="plate-art-title plate-art-title-sm" style="font-size: 10.5pt;">岱頂鑄銅瓦片與鐵樑抗風構造</h3>
+                <p class="plate-art-desc" style="font-size: 7.9pt;">高山之巔風烈雷驟，古人以鑄鐵為樑、鑄銅為瓦，其力學智慧宛若今工。</p>
+              </div>
+              <div class="plate-source-bar"><span>Ref: Mount Tai temple architecture 1900s OR 1910s</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-6">
+      <div class="span-6">
+        <p class="body-p">本刊攝影師於膠澳外業既畢，順膠濟鐵道西行登臨泰岱，以十乘十二英寸大畫幅暗箱與長焦蔡司鏡頭仰拍岱廟天貺殿斗拱、南天門石構與岱頂碧霞祠銅瓦鐵樑。夫高山之巔風烈雷驟，古人以鑄鐵為樑、鑄銅為瓦、巨石咬合為基，其因地制宜之營造實理，實與今日膠澳防波堤、黃浦津洋灰樁基一脈相通，堪稱古今工巧之合璧。</p>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>東方畫報 &middot; 典藏手貼彩插與泰岱古建大照</span>
+      <span>（庚戌春商埠碼頭吃水表、黃浦津地基承重表暨商廣見第四頁）</span>
+      <span>第三頁</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PAGE 4: ENGINEERING TABLES, PERIOD ADS & COLOPHON ==================== -->
+<section class="sheet sheet-interior" id="page-4">
+  <div class="page-inner">
+    <div class="running-head">
+      <span>東方畫報 &middot; 第三卷第七號（總第55期）</span>
+      <span>商埠碼頭吃水實測表、黃浦津地基承重簡表暨庚戌典藏商廣</span>
+      <span class="folio-num">4</span>
+    </div>
+
+    <div class="section-head" style="margin-bottom: 2mm;">
+      <div class="section-kicker">商埠實測檔案一 &middot; TIRANT D'EAU ET CAPACITÉ DES QUAIS (PRINTEMPS 1910)</div>
+      <h2 class="section-title" style="font-size: 13.5pt;">庚戌春商埠碼頭吃水深度與貨棧吞吐實測表（截至 1910 年 3 月底）</h2>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 21%;">商埠與碼頭名目</th>
+          <th style="width: 11%;">低潮吃水</th>
+          <th style="width: 12%;">最大船噸位</th>
+          <th style="width: 14%;">貨棧面積</th>
+          <th style="width: 11%;">年吞吐力</th>
+          <th style="width: 17%;">裝卸機械配置</th>
+          <th style="width: 14%;">泊裝基準費</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>膠澳大港一號鋼構碼頭</td>
+          <td>9.5 米</td>
+          <td>12000 噸級</td>
+          <td>18400 平方米</td>
+          <td>165 萬噸</td>
+          <td>蒸汽軌行吊 12 座、50 噸重吊 1 座</td>
+          <td>2 角 4 分 / 噸</td>
+        </tr>
+        <tr>
+          <td>膠澳大港二號雜貨碼頭</td>
+          <td>8.8 米</td>
+          <td>9000 噸級</td>
+          <td>12600 平方米</td>
+          <td>110 萬噸</td>
+          <td>蒸汽軌行吊機 8 座</td>
+          <td>2 角 2 分 / 噸</td>
+        </tr>
+        <tr>
+          <td>申江黃浦津公和祥棧橋</td>
+          <td>7.6 米</td>
+          <td>7500 噸級</td>
+          <td>24200 平方米</td>
+          <td>210 萬噸</td>
+          <td>電動暨蒸汽懸臂吊 6 座</td>
+          <td>2 角 8 分 / 噸</td>
+        </tr>
+        <tr>
+          <td>芝罘北岸防波堤深水泊位</td>
+          <td>6.8 米</td>
+          <td>5000 噸級</td>
+          <td>6800 平方米</td>
+          <td>58 萬噸</td>
+          <td>固定鐵架吊機 4 座</td>
+          <td>2 角 0 分 / 噸</td>
+        </tr>
+        <tr>
+          <td>番禺珠江堤沙面東新棧</td>
+          <td>5.9 米</td>
+          <td>3500 噸級</td>
+          <td>9400 平方米</td>
+          <td>82 萬噸</td>
+          <td>手動暨蒸汽卷揚吊 5 座</td>
+          <td>1 角 9 分 / 噸</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="section-head" style="margin-bottom: 2mm;">
+      <div class="section-kicker">商埠實測檔案二 &middot; FONDATIONS EN PIERRE ET CIMENT DU QUAI DU HOUANG-POU</div>
+      <h2 class="section-title" style="font-size: 13.5pt;">黃浦津石材洋灰地基承重簡表（1910 年春工部建築學會核校）</h2>
+    </div>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width: 22%;">地基與牆體構造類別</th>
+          <th style="width: 22%;">樁基入土／墊層厚度</th>
+          <th style="width: 15%;">安全承重</th>
+          <th style="width: 12%;">三年沉降</th>
+          <th style="width: 13%;">造價（每方丈）</th>
+          <th style="width: 16%;">適用營建等級</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>傳統三合土淺基（舊式）</td>
+          <td>夯實墊層 1.2 米</td>
+          <td>6.5 噸/平米</td>
+          <td>48 毫米</td>
+          <td>14 圓 5 角</td>
+          <td>二層以下民居貨棧</td>
+        </tr>
+        <tr>
+          <td>密排紅松木樁＋條石基</td>
+          <td>樁長 9.0 米，間距 0.8 米</td>
+          <td>14.0 噸/平米</td>
+          <td>18 毫米</td>
+          <td>38 圓 0 角</td>
+          <td>三層磚石商行洋行</td>
+        </tr>
+        <tr>
+          <td>紅松密樁＋跨省洋灰筏板</td>
+          <td>樁長 12.0 米＋板厚 1.2 米</td>
+          <td>22.5 噸/平米</td>
+          <td>小於 6 毫米</td>
+          <td>64 圓 5 角</td>
+          <td>四至五層花崗岩銀行</td>
+        </tr>
+        <tr>
+          <td>鋼筋洋灰沉井深基（試驗）</td>
+          <td>沉入暗綠硬土層 16.0 米</td>
+          <td>31.0 噸/平米</td>
+          <td>小於 3 毫米</td>
+          <td>92 圓 0 角</td>
+          <td>大型鐘樓與重型電廠</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Period Advertisements in 6-Column Symmetric Grid (2+2+2) -->
+    <div class="section-head" style="margin-top: 1mm;">
+      <div class="section-kicker">庚戌春令典藏商廣 &middot; ANNONCES CHOISIES (AVRIL 1910)</div>
+      <h2 class="section-title" style="font-size: 12.5pt;">港埠洋灰建材、實業建築押款與精密測量儀器</h2>
+    </div>
+
+    <div class="grid-6" style="flex: 1;">
+      <div class="span-2">
+        <div class="ad-card">
+          <div class="ad-card-in">
+            <div>
+              <h3 class="ad-head">跨省洋灰水泥有限公司</h3>
+              <div class="ad-sub">喬屯暨大冶旋窯精製 &middot; 鐵錨牌波特蘭洋灰</div>
+              <p class="ad-body">本公司所產波特蘭洋灰經膠澳大港防波堤護面與申江黃浦津近代銀行筏板地基雙重實測，二十八日抗拉強度逾二十七公斤每平方厘米，水下凝結堅如磐石，絕無鹼蝕粉化之虞。凡港埠、鐵道及銀行大宗訂購，專輪直運交貨。</p>
+            </div>
+            <div class="ad-price-bar">
+              <span>每桶 170 公斤 5 圓 8 角</span>
+              <span>申江黃浦津江海道 26 號</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="span-2">
+        <div class="ad-card">
+          <div class="ad-card-in">
+            <div>
+              <h3 class="ad-head">匯通實業銀行建築押款部</h3>
+              <div class="ad-sub">商埠貨棧 &middot; 石材大樓 &middot; 碼頭長期押款</div>
+              <p class="ad-body">本行資本雄厚，專設實業建築押款部。凡各商埠營造貨棧、近代銀行大樓、機器廠房及輪船碼頭者，均可以地契、工程預算書及建築險單洽辦三至十年期低息官圓押款，按工程進度分期撥付，手續公開簡捷。</p>
+            </div>
+            <div class="ad-price-bar">
+              <span>年息七厘起 &middot; 官圓撥付</span>
+              <span>申江黃浦津匯通大樓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="span-2">
+        <div class="ad-card">
+          <div class="ad-card-in">
+            <div>
+              <h3 class="ad-head">德國蔡司測量經緯儀</h3>
+              <div class="ad-sub">耶拿原廠消色差物鏡 &middot; 微米度盤</div>
+              <p class="ad-body">凡商埠防波堤測繪、鐵道定線及高樓垂直校準，非至精光學儀器無以克成。德國耶拿蔡司廠原裝精密經緯儀配防潮黃銅腳架，經膠澳港務營造所實測驗證，附原廠校驗證書與防震木箱，設申江膠澳調校維修處。</p>
+            </div>
+            <div class="ad-price-bar">
+              <span>每套售價 180 官圓起</span>
+              <span>申江大馬路德華儀器行</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colophon Band -->
+    <div class="colophon-band">
+      <div class="colophon-text">
+        <p>東方畫報（L'Illustration d'Orient）&middot; 第三卷第七號（總第55期）&middot; 半月刊（1908 年元旦創刊）</p>
+        <p>庚戌年二月廿二日（公元 1910 年 4 月 1 日 &middot; 星期五）發行 &middot; 每期定價官圓五角 &middot; 全年二十四期十一圓</p>
+        <p>總編輯部與總發行所：申江黃浦津文華里十二號 &middot; 聯合發行：番禺珠江堤分館、膠澳商埠分館、芝罘北岸分館</p>
+        <p>印刷所：東方凹版珂羅版印書館 &middot; 大清帝國郵政特准掛號認為新聞紙類 &middot; 版權所有 翻印必究</p>
+      </div>
+      <div class="bronze-seal">
+        <div class="bronze-seal-in">
+          <span>東方</span>
+          <span>畫報</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-footer">
+      <span>東方畫報 &middot; 總第五十五期終頁</span>
+      <span>L'ILLUSTRATION D'ORIENT &middot; VOL. III, NO. 7</span>
+      <span>第四頁</span>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

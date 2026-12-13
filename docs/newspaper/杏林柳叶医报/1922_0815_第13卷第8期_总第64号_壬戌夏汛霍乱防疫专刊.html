@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杏林柳叶医报（第十三卷第八期 · 总第六十四号 · 壬戌夏汛霍乱防疫专刊）— 承宪十一年八月十五日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 190mm 268mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #c8c5bc;
+  color: #181A1C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #8a8e94; }
+}
+
+/* === 190mm × 268mm 临床西医学术期刊版式 === */
+.sheet {
+  width: 190mm;
+  height: 268mm;
+  margin: 0 auto;
+  padding: 9mm 10mm 8.5mm;
+  background: #F7F5EE;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.page-inner {
+  width: 100%;
+  height: 250.5mm;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 专色与拉丁斜体 */
+.accent { color: #2B4663; }
+.muted { color: #4e565e; }
+i.latin, em.latin {
+  font-family: "Old Standard TT", "Local-OldStandard", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.en-serif {
+  font-family: "Old Standard TT", "Local-OldStandard", serif;
+}
+
+/* 报头区（临床西医中英双语报头） */
+.masthead {
+  border-top: 2.2pt solid #2B4663;
+  border-bottom: 1.6pt double #181A1C;
+  padding: 2.2mm 0 2mm;
+  margin-bottom: 2.2mm;
+}
+.mast-top-tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+.mast-top-tbl td { vertical-align: middle; }
+.mast-badge {
+  display: inline-block;
+  border: 1.2pt solid #2B4663;
+  background: #2B4663;
+  color: #F7F5EE;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding: 1.2mm 2mm;
+  line-height: 1.25;
+  text-align: center;
+}
+.mast-badge-outline {
+  display: inline-block;
+  border: 1.2pt solid #2B4663;
+  color: #2B4663;
+  background: #F7F5EE;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 1.2mm 2mm;
+  line-height: 1.25;
+  text-align: center;
+}
+.mast-cn {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 24pt;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #181A1C;
+  text-align: center;
+  line-height: 1.08;
+}
+.mast-en {
+  font-family: "Local-IMFellEnglishSC", "Old Standard TT", serif;
+  font-size: 8.6pt;
+  letter-spacing: 0.1em;
+  color: #2B4663;
+  text-align: center;
+  margin-top: 1mm;
+}
+.meta-bar {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.6mm;
+  border-top: 0.6pt solid #2B4663;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.15pt;
+  color: #181A1C;
+}
+.meta-bar td {
+  padding: 1mm 0.8mm 0;
+}
+
+/* 内页 Running Header */
+.running-head {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.4pt solid #2B4663;
+  margin-bottom: 2.5mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.35pt;
+  color: #2B4663;
+}
+.running-head td { padding: 0 0 1.2mm; }
+
+/* 栏目标签与文章标题 */
+.section-kicker {
+  display: inline-block;
+  border-left: 2.4pt solid #2B4663;
+  padding-left: 4pt;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #2B4663;
+  margin-bottom: 1.1mm;
+}
+h1.paper-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 13.2pt;
+  font-weight: 700;
+  line-height: 1.26;
+  color: #181A1C;
+  margin: 0 0 1.1mm;
+  letter-spacing: 0.03em;
+}
+.paper-subtitle {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.1pt;
+  color: #2B4663;
+  margin: 0 0 1.8mm;
+  line-height: 1.38;
+}
+h2.sub-head {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 9.4pt;
+  font-weight: 700;
+  color: #2B4663;
+  border-bottom: 0.7pt solid #2B4663;
+  padding-bottom: 0.55mm;
+  margin: 1.9mm 0 1.1mm;
+  letter-spacing: 0.05em;
+}
+h3.mini-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.3pt;
+  font-weight: 700;
+  color: #181A1C;
+  margin: 1.5mm 0 0.65mm;
+}
+
+/* 摘要与编者按框 */
+.abstract-box {
+  border-top: 1.2pt solid #2B4663;
+  border-bottom: 1.2pt solid #2B4663;
+  background: #EFECE2;
+  padding: 1.9mm 2.6mm;
+  margin-bottom: 2.2mm;
+}
+.abstract-label {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.25pt;
+  font-weight: 700;
+  color: #2B4663;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.7mm;
+}
+
+/* 正文样式（严禁 b / strong 加粗） */
+p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 8.05pt;
+  line-height: 1.46;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 1.1mm;
+  color: #181A1C;
+  font-weight: 400;
+}
+p.no-indent { text-indent: 0; }
+p.tight { font-size: 7.7pt; line-height: 1.4; margin-bottom: 0.85mm; }
+
+/* 临床双栏表格布局 */
+.col2-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.col2-tbl > tbody > tr > td {
+  width: 50%;
+  vertical-align: top;
+}
+.col2-tbl > tbody > tr > td:first-child {
+  padding-right: 3mm;
+  border-right: 0.6pt solid #9ba4ae;
+}
+.col2-tbl > tbody > tr > td:last-child {
+  padding-left: 3mm;
+}
+
+/* 科学三线表（零竖线，顶粗、表头下细、底粗） */
+.tbl-caption {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.15pt;
+  font-weight: 700;
+  color: #2B4663;
+  text-align: center;
+  margin: 0 0 1.1mm;
+  letter-spacing: 0.05em;
+}
+table.three-line {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.5pt solid #181A1C;
+  border-bottom: 1.5pt solid #181A1C;
+  margin-bottom: 2.2mm;
+  font-size: 7.25pt;
+  line-height: 1.35;
+}
+table.three-line thead th {
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  color: #2B4663;
+  text-align: left;
+  padding: 1.2mm 1.4mm;
+  border-bottom: 0.8pt solid #2B4663;
+  background: #EFECE2;
+  vertical-align: bottom;
+}
+table.three-line tbody td {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  color: #181A1C;
+  padding: 1mm 1.4mm;
+  border-bottom: 0.4pt dotted #b8bec5;
+  vertical-align: top;
+}
+table.three-line tbody tr:last-child td {
+  border-bottom: none;
+}
+.tbl-note {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.95pt;
+  color: #4e565e;
+  margin: -1.3mm 0 2mm;
+  line-height: 1.34;
+}
+
+/* 纯 CSS 明矾余氯四段滤水线框图（严禁 SVG） */
+.diagram-box {
+  border: 1pt solid #2B4663;
+  background: #F2EFE6;
+  padding: 1.8mm 2.2mm;
+  margin: 1.5mm 0 1.8mm;
+}
+.diagram-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.5pt;
+  font-weight: 700;
+  color: #2B4663;
+  text-align: center;
+  margin-bottom: 1.4mm;
+  letter-spacing: 0.08em;
+}
+.filter-flow {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-bottom: 1.2mm;
+}
+.filter-flow td {
+  vertical-align: middle;
+  text-align: center;
+  padding: 0;
+}
+.stage-cell {
+  border: 1pt solid #2B4663;
+  background: #F7F5EE;
+  padding: 1.3mm 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.65pt;
+  line-height: 1.3;
+  color: #181A1C;
+}
+.stage-head {
+  background: #2B4663;
+  color: #F7F5EE;
+  font-size: 6.5pt;
+  font-weight: 700;
+  padding: 0.5mm 0.6mm;
+  margin: -1.3mm -1mm 0.8mm;
+  letter-spacing: 0.06em;
+}
+.stage-arrow {
+  width: 4.2mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8pt;
+  color: #2B4663;
+  font-weight: 700;
+}
+.dim-bar {
+  border-top: 0.6pt solid #2B4663;
+  font-size: 6.65pt;
+  color: #2B4663;
+  padding-top: 0.6mm;
+  text-align: center;
+  margin-top: 0.8mm;
+}
+
+/* 实验数据与简讯框 */
+.exp-box {
+  border: 0.9pt solid #2B4663;
+  padding: 1.6mm 2.2mm;
+  background: #EFECE2;
+  margin-top: 1.6mm;
+}
+.exp-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.75pt;
+  font-weight: 700;
+  color: #2B4663;
+  border-bottom: 0.6pt solid #2B4663;
+  padding-bottom: 0.55mm;
+  margin-bottom: 0.95mm;
+}
+
+/* 肺活量减损纯 CSS 条形图 */
+.bar-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1mm;
+  font-size: 6.8pt;
+}
+.bar-tbl td {
+  padding: 0.6mm 0.8mm;
+  vertical-align: middle;
+}
+.bar-track {
+  width: 100%;
+  height: 3mm;
+  background: #e2dfd5;
+  border: 0.5pt solid #8a95a2;
+}
+.bar-fill {
+  height: 100%;
+  background: #2B4663;
+}
+.bar-fill-dark {
+  height: 100%;
+  background: #181A1C;
+}
+
+/* 第四页复古医学广告区 */
+.ad-banner {
+  border: 1.5pt solid #181A1C;
+  padding: 1.4pt;
+  background: #EFECE2;
+  margin-bottom: 2.4mm;
+}
+.ad-banner-in {
+  border: 0.6pt solid #2B4663;
+  padding: 2.1mm 2.8mm;
+}
+.ad-header {
+  background: #2B4663;
+  color: #F7F5EE;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 10pt;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  padding: 1.2mm 2mm;
+  margin: -2.1mm -2.8mm 1.7mm;
+}
+.ad-header-ink {
+  background: #181A1C;
+  color: #F7F5EE;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 9.6pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-align: center;
+  padding: 1.15mm 2mm;
+  margin: -2.1mm -2.8mm 1.5mm;
+}
+.ad-price-line {
+  border-top: 0.6pt dotted #2B4663;
+  margin-top: 1.3mm;
+  padding-top: 0.9mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.5pt;
+  color: #2B4663;
+  text-align: right;
+}
+
+/* 页脚与版权页 */
+.colophon-box {
+  border-top: 1.6pt double #2B4663;
+  border-bottom: 1.2pt solid #181A1C;
+  padding: 1.9mm 2.4mm;
+  background: #EFECE2;
+  margin-top: 2.2mm;
+}
+.page-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: 0.6pt solid #9ba4ae;
+  padding-top: 1mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7pt;
+  color: #4e565e;
+  text-align: center;
+  letter-spacing: 0.08em;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第 1 页：专刊封面报头与霍乱弧菌水样分离论著 ==================== -->
+<section class="sheet">
+  <div class="page-inner">
+
+    <div class="masthead">
+      <table class="mast-top-tbl">
+        <tr>
+          <td style="width:24mm; text-align:left;">
+            <div class="mast-badge">壬戌夏汛<br>防疫专刊</div>
+          </td>
+          <td>
+            <div class="mast-cn">杏林柳葉醫報</div>
+            <div class="mast-en">THE NATIONAL MEDICAL &amp; LANCET JOURNAL OF THE EASTERN EMPIRE</div>
+          </td>
+          <td style="width:25mm; text-align:right;">
+            <div class="mast-badge-outline">第十三卷 八期<br>总第六十四号</div>
+          </td>
+        </tr>
+      </table>
+      <table class="meta-bar">
+        <tr>
+          <td style="text-align:left;">承宪十一年八月十五日 星期二（公元1922年8月15日 · 壬戌年六月廿三） · 第十三卷改月刊</td>
+          <td style="text-align:right;" class="accent">全期七十二页 · 定价每册官圆四角</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.4pt dotted #9ba4ae;">总发行所：申江博物院路十二号 · 分销：番禺西关、夏口江岸 · 邮局特准挂号新闻纸</td>
+          <td style="text-align:right; border-top:0.4pt dotted #9ba4ae;">全年十二册连邮官圆四圆二角 · 电挂三一一九</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="abstract-box">
+      <div class="abstract-label">卷首编者按 · 壬戌长江夏汛暨潮阳风灾后三埠霍乱防疫急报</div>
+      <p class="tight no-indent" style="margin-bottom:0;">承宪十一年盛夏，长江流域霖雨连绵，渝州朝天门江水骤涨六十四尺八寸停航，下游夏口、浔阳、鸠兹堤防吃紧；复值八月初潮阳（鮀浦）遭七号飓风海啸重创（联动八月五日《南洋侨商早报》第14576号风灾特版）。灾浸之后，申江、番禺、夏口三埠浅井与内河饱受秽水倒灌，霍乱弧菌 <i class="latin">Vibrio cholerae</i> 与细菌性痢疾骤炽。本刊特辑水样分离、明矾余氯分段滤水实测、海港硫磺熏舱七日留验草案，并刊申夏六纱厂清花女工棉尘肺 412 例调研，供各埠卫生署与工矿医官参验。</p>
+    </div>
+
+    <div class="section-kicker">原著特载 · 饮水细菌学与灾后净水实测</div>
+    <h1 class="paper-title">壬戌夏汛后申江、番禺、夏口三埠霍乱弧菌水样分离暨明矾余氯分段滤水实测</h1>
+    <div class="paper-subtitle">帝国卫生防疫实验总所、三埠联防医官署合撰（附 <i class="latin">Vibrio cholerae</i> 增菌鉴定与四段净水流程）</div>
+
+    <table class="col2-tbl">
+      <tr>
+        <td>
+          <h2 class="sub-head" style="margin-top:0;">一、三埠受淹水源采样与弧菌分离</h2>
+          <p>自承宪十一年七月二十日至八月十日，本所联合申江杨树浦水厂实验室、番禺博济医馆检验室及夏口江岸公医局，于三埠沿江码头、棚户浅水井、内河支浜及受淹菜市沟渠共采水样一百四十八份。每份以灭菌广口瓶采五百毫升，四小时内送检。</p>
+          <p>检验悉遵三步规程：先取原水五十毫升注入十倍浓缩碱性蛋白胨水（pH 8.4 至 8.6），三十七摄氏度培养六至八小时，待液面结出微薄菌膜；次以白金耳挑取菌膜作悬滴暗视野镜检，见细小弯弧状杆菌穿梭疾行，涂片经稀释石炭酸复红染色，呈革兰氏阴性逗点状，单端具鞭毛；再转种血碱琼脂平板分离纯培养，以 1:1000 抗霍乱兔血清试得颗粒凝集，滴加浓硫酸验得玫瑰红色霍乱红反应。</p>
+          <p style="margin-bottom:0;">经核验，一百四十八份水样中检出典型 <i class="latin">Vibrio cholerae</i> 者达三十一份（阳性率 20.9%）。其中夏口渍水棚户浅井阳性率高达 32.6%（15/46），番禺西关受潮沟渠为 19.1%（9/47），申江支浜浅井为 12.7%（7/55）；而三埠自来水厂经砂滤氯化出厂之干管水样二十四份，均未检出弧菌。</p>
+        </td>
+        <td>
+          <h2 class="sub-head" style="margin-top:0;">二、明矾混凝、砂滤与余氯四段实测</h2>
+          <p>夏汛江水浊度骤增至每升八百至一千五百毫克泥沙，若未经澄清而径投漂白粉，氯素即为有机泥渣耗尽，难杀弧菌。本所于夏口江岸救灾净水站与申江棚户水柜推行四段分段净水法，连测十日，成效卓著。</p>
+          <p>一曰明矾混凝：每千升浑水投精制明矾三十五至五十克，剧搅三分钟后静置二小时，悬浮泥沙去除率达九成二，弧菌随矾花沉降减少七成八。二曰砂床慢滤：上清液入细河砂（厚六十厘米）配粗砾石慢滤池，滤速控于每小时十至十二厘米，浊度降至每升五毫克以下。</p>
+          <p>三曰加氯接触：清水入接触池，按有效氯百万分之一点零至一点五投漂白粉稀浆，密闭三十分钟。四曰余氯复验：以邻联甲苯胺比色法验定出水游离余氯稳定于每升零点三至零点五毫克。实测连续六十批出水，每毫升菌落低于十五个，<i class="latin">Vibrio cholerae</i> 检出率为零。</p>
+
+          <div class="diagram-box" style="margin-bottom:0;">
+            <div class="diagram-title">【图一】夏汛浊水明矾混凝—砂滤—余氯四段净水流程</div>
+            <table class="filter-flow">
+              <tr>
+                <td>
+                  <div class="stage-cell">
+                    <div class="stage-head">一 · 混凝池</div>
+                    明矾 35-50g/千升<br>静置沉淀 2 小时
+                  </div>
+                </td>
+                <td class="stage-arrow">-&gt;</td>
+                <td>
+                  <div class="stage-cell">
+                    <div class="stage-head">二 · 慢滤床</div>
+                    细砂 60cm+砾石<br>浊度降&lt;5mg/L
+                  </div>
+                </td>
+                <td class="stage-arrow">-&gt;</td>
+                <td>
+                  <div class="stage-cell">
+                    <div class="stage-head">三 · 接触池</div>
+                    漂白粉 1.0-1.5ppm<br>密闭消毒 30 分钟
+                  </div>
+                </td>
+                <td class="stage-arrow">-&gt;</td>
+                <td>
+                  <div class="stage-cell">
+                    <div class="stage-head">四 · 复验发水</div>
+                    余氯 0.3-0.5mg/L<br>弧菌检出率 0%
+                  </div>
+                </td>
+              </tr>
+            </table>
+            <div class="dim-bar">夏口江岸救灾站暨申江棚户水柜十日实测 · 总菌落削减率逾 99.6%</div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="page-footer">杏林柳叶医报 · 第十三卷 第八期（总第六十四号） · 承宪十一年八月十五日 · 第 1 页</div>
+  </div>
+</section>
+
+<!-- ==================== 第 2 页：三埠霍乱痢疾表一与海港硫磺熏舱标准 ==================== -->
+<section class="sheet">
+  <div class="page-inner">
+
+    <table class="running-head">
+      <tr>
+        <td style="text-align:left;">杏林柳叶医报 · 壬戌夏汛霍乱防疫专刊</td>
+        <td style="text-align:center;" class="en-serif">Vol. XIII, No. 8 (Total No. 64)</td>
+        <td style="text-align:right;">承宪十一年八月十五日（壬戌六月廿三）</td>
+      </tr>
+    </table>
+
+    <div class="tbl-caption">表一：申江、番禺、夏口三埠壬戌夏汛霍乱与细菌性痢疾发病及病死率对照表</div>
+    <table class="three-line">
+      <thead>
+        <tr>
+          <th style="width:23%;">商埠与统计医院</th>
+          <th style="width:12%;">霍乱确诊<br>（例）</th>
+          <th style="width:17%;">霍乱病死例数<br>与总病死率</th>
+          <th style="width:12%;">菌痢确诊<br>（例）</th>
+          <th style="width:16%;">菌痢病死例数<br>与病死率</th>
+          <th style="width:20%;">早期静注盐水组<br>霍乱病死率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>申江（时疫院暨公济院）</td>
+          <td>386</td>
+          <td>92 例（23.8%）</td>
+          <td>514</td>
+          <td>41 例（8.0%）</td>
+          <td>14.2%（6小时内输液）</td>
+        </tr>
+        <tr>
+          <td>番禺（博济院暨西关疫院）</td>
+          <td>294</td>
+          <td>81 例（27.6%）</td>
+          <td>428</td>
+          <td>39 例（9.1%）</td>
+          <td>16.5%（配高锰酸钾丸）</td>
+        </tr>
+        <tr>
+          <td>夏口（江岸公医暨仁济院）</td>
+          <td>462</td>
+          <td>147 例（31.8%）</td>
+          <td>605</td>
+          <td>64 例（10.6%）</td>
+          <td>19.1%（汛期转运稍迟）</td>
+        </tr>
+        <tr>
+          <td>三埠合计</td>
+          <td>1,142</td>
+          <td>320 例（28.0%）</td>
+          <td>1,547</td>
+          <td>144 例（9.3%）</td>
+          <td>16.7%（未输液组54.6%）</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tbl-note">注：统计周期为承宪十一年七月十日至八月十日。细菌性痢疾（<i class="latin">Shigella dysenteriae</i>）亦多随渍水传播；霍乱重症患者凡于发病六小时内施以温热高渗盐水静注（Rogers 氏法），病死率较未输液组骤降逾三成七。</div>
+
+    <div class="section-kicker">检疫法制 · 海港防务规程草案</div>
+    <h1 class="paper-title" style="font-size:12.4pt;">帝国海港检疫硫磺熏舱与七日留验标准草案</h1>
+    <div class="paper-subtitle">帝国海港检疫规程审订委员会拟定 · 供淞江口、沽口、胶澳暨番禺海港检疫站试行</div>
+
+    <table class="col2-tbl">
+      <tr>
+        <td>
+          <h2 class="sub-head" style="margin-top:0;">一、疫埠来轮黄旗查验与七日留验</h2>
+          <p>承宪以前，各通商口岸对疫埠来轮多沿旧例留验五日。然今夏潮阳（鮀浦）风灾与夏口、番禺霍乱并起，偶见潜伏期延至六日之轻型带菌者登岸复播毒于码头客栈。本委员会会同海关税务司及三大检疫站医官拟定新章：</p>
+          <p>凡自疫区商埠驶抵之客货轮船，入港前须于前桅悬黄色检疫旗（Q 旗），泊于淞江口外检疫锚地或指定泊位。未经检疫医官登轮核验名册、航海日志与健康证，严禁驳船、脚夫及旅客上下。</p>
+          <p style="margin-bottom:0;">船上倘查出霍乱确诊、疑似吐泻或航程病故者，全船三等统舱旅客及密切接触船员一律移送留验所隔离满七日。第五、第六日连续两次采直肠拭子或粪便行碱性蛋白胨水增菌复检，两次 <i class="latin">Vibrio cholerae</i> 均阴性且体温正常者，始予发证放行。</p>
+        </td>
+        <td>
+          <h2 class="sub-head" style="margin-top:0;">二、硫磺熏舱与淡水舱氯化洗刷</h2>
+          <p>商轮底舱与三等统舱常匿褐家鼠及带菌蝇虫，单靠药液泼洒难达隙缝。凡经由疫埠之商轮，均须依表二标准施以硫磺二氧化硫气体熏舱。备有克莱顿（Clayton）熏蒸船之大港，由蒸汽压送二氧化硫入舱；中小口岸得用铁盆水浴明燃硫磺法，每盆盛硫不逾三十磅，盆下垫浅水铁盘防火。</p>
+          <p>疫轮所储饮用淡水须一律倾弃于港外深流，水舱内壁以百分之二漂白粉浆彻底刷洗后，重新加注港口检定洁水，严禁携载疫区浊水沿途供客饮用。</p>
+          <div class="exp-box">
+            <div class="exp-head">熏舱封舱与安全验气铁律</div>
+            <p class="tight no-indent" style="margin-bottom:0;">点火封舱前须以厚牛皮纸浆糊严封全部通风筒与舱盖，由当值大副与检疫员联名核点全船人数，确认无偷渡客或水手滞留底舱；启封通风后须先垂放笼雀入舱十五分钟验明无碍，始准人员下舱清理。</p>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="tbl-caption" style="margin-top:2.4mm;">表二：帝国海港检疫硫磺熏舱剂量、密闭时限与舱室安全复验标准表</div>
+    <table class="three-line" style="margin-bottom:1.2mm;">
+      <thead>
+        <tr>
+          <th style="width:20%;">舱室类别</th>
+          <th style="width:18%;">每千立方尺燃硫量</th>
+          <th style="width:14%;">目标气体浓度</th>
+          <th style="width:11%;">封舱密闭时限</th>
+          <th style="width:37%;">启封通风与安全复验规程</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>空置货舱与底舱</td>
+          <td>3.0 磅（1.36 公斤）</td>
+          <td>3.0% 至 3.5%</td>
+          <td>6 小时</td>
+          <td>揭舱强力通风 4 小时，笼雀入舱 15 分钟无碍始准人入</td>
+        </tr>
+        <tr>
+          <td>粮包、麻袋及杂货舱</td>
+          <td>3.5 磅（1.59 公斤）</td>
+          <td>3.5% 至 4.0%</td>
+          <td>8 小时</td>
+          <td>防潮免生亚硫酸蚀损布匹金属；通风 6 小时并清点毙鼠</td>
+        </tr>
+        <tr>
+          <td>三等统舱与客铺</td>
+          <td>2.5 磅（1.13 公斤）</td>
+          <td>2.5% 至 3.0%</td>
+          <td>6 小时</td>
+          <td>熏毕撤去铜铁器皿，床板地板续以 3% 甲酚皂液刷洗</td>
+        </tr>
+        <tr>
+          <td>船员寝室与食品库</td>
+          <td>2.0 磅（0.91 公斤）</td>
+          <td>2.0% 至 2.5%</td>
+          <td>4 小时</td>
+          <td>预先撤出鲜蔬面粉防吸硫变味；通风 3 小时后医官签单</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="page-footer">杏林柳叶医报 · 第十三卷 第八期（总第六十四号） · 承宪十一年八月十五日 · 第 2 页</div>
+  </div>
+</section>
+
+<!-- ==================== 第 3 页：纱厂清花车间棉尘肺 412 例调研与三线表三 ==================== -->
+<section class="sheet">
+  <div class="page-inner">
+
+    <table class="running-head">
+      <tr>
+        <td style="text-align:left;">杏林柳叶医报 · 职业卫生与工业病理</td>
+        <td style="text-align:center;" class="en-serif">Occupational Medicine &amp; Byssinosis Survey</td>
+        <td style="text-align:right;">承宪十一年八月十五日（壬戌六月廿三）</td>
+      </tr>
+    </table>
+
+    <div class="section-kicker">工业卫生调研 · 纺纱厂职业病实测</div>
+    <h1 class="paper-title" style="font-size:12.5pt;">申江暨夏口六家纺纱厂清花车间棉尘肺（<i class="latin">Byssinosis</i>）412 例临床调研</h1>
+    <div class="paper-subtitle">申江博医会职业病调查组、夏口公医局合撰 · 呼应壬戌夏令纱厂劳工工时与防护议题</div>
+
+    <table class="col2-tbl">
+      <tr>
+        <td>
+          <h2 class="sub-head" style="margin-top:0;">一、车间粉尘浓度实测与受检概况</h2>
+          <p>近年申江杨树浦与夏口江岸新式纺纱厂林立，雇工动辄数千，尤以女工居多。其中弹花、开棉、清花与梳棉车间粉尘最烈，厂房为保棉纱百分之八点五之回潮标准，多闭窗少通风，空气中细微棉绒与棉籽碎壳尘埃弥漫如雾。</p>
+          <p>本调查组自承宪十一年三月至七月，实地测定申江四厂、夏口二厂清花车间空气尘埃浓度，每立方米高达十八至三十四毫克，远逾欧西工矿卫生限值。本组对在岗清花及梳棉女工四百一十二人（年龄十八至三十八岁）逐一施行胸部叩听诊、病史问询及水封式肺活量计（Hutchinson 氏计）测定，另取同厂验布打包非粉尘车间女工九十人作为对照。</p>
+
+          <h2 class="sub-head">二、特征性“周一胸闷症”临床演进</h2>
+          <p style="margin-bottom:0;">长期吸入未脱脂原棉飞尘所致之棉尘肺（<i class="latin">Byssinosis</i>），早期极富特征：女工于星期日休工一日后，至星期一上午复工入车间二至四小时，常骤觉胸前紧束如压巨石，伴干咳咽燥及呼吸急促，至星期二、三反略觉耐受减轻，故工界俗称“礼拜一闷胸”。然随工龄逾三至五年，气喘渐展至全周不退，听诊满布干啰音与哮鸣音，继发不可逆之慢性支气管阻塞与肺气肿。</p>
+        </td>
+        <td>
+          <h2 class="sub-head" style="margin-top:0;">三、工龄与肺活量减损可视化实测</h2>
+          <div class="diagram-box" style="margin-top:0;">
+            <div class="diagram-title">【图二】412 名清花女工按工龄分组平均肺活量减损对照</div>
+            <table class="bar-tbl">
+              <tr>
+                <td style="width:28%;">对照组（无尘）</td>
+                <td style="width:52%;"><div class="bar-track"><div class="bar-fill" style="width:100%;"></div></div></td>
+                <td style="width:20%; text-align:right;">2,480 ml</td>
+              </tr>
+              <tr>
+                <td>工龄不满 1 年</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:97%;"></div></div></td>
+                <td style="text-align:right;">2,415 ml</td>
+              </tr>
+              <tr>
+                <td>工龄 1 至 3 年</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:91%;"></div></div></td>
+                <td style="text-align:right;">2,260 ml</td>
+              </tr>
+              <tr>
+                <td>工龄 3 至 5 年</td>
+                <td><div class="bar-track"><div class="bar-fill" style="width:84%;"></div></div></td>
+                <td style="text-align:right;">2,085 ml</td>
+              </tr>
+              <tr>
+                <td>工龄 5 至 8 年</td>
+                <td><div class="bar-track"><div class="bar-fill-dark" style="width:76%;"></div></div></td>
+                <td style="text-align:right;">1,890 ml</td>
+              </tr>
+              <tr>
+                <td>工龄 8 年以上</td>
+                <td><div class="bar-track"><div class="bar-fill-dark" style="width:69%;"></div></div></td>
+                <td style="text-align:right;">1,710 ml</td>
+              </tr>
+            </table>
+            <div class="dim-bar">水封式肺活量计三次吹气取均值 · 满八年者肺活量减损达 31.0%</div>
+          </div>
+
+          <h2 class="sub-head">四、纱厂防尘与工时改良四项建言</h2>
+          <p>据此次实测，清花重尘工位合并肺结核嫌疑者亦达二十九例。本组已具文呈请实业部与申夏纱厂公会速行四项改良：一于清花机顶加装铁皮吸尘罩与机械抽风机；二严禁干扫飞絮，改行洒水湿扫；三由厂方免费配发十六层棉纱防尘口罩并日日换洗；四缩减重尘工位连续工时，每满二年轮调轻尘车间并由厂医免费复测肺活量。</p>
+        </td>
+      </tr>
+    </table>
+
+    <div class="tbl-caption" style="margin-top:2.2mm;">表三：申江暨夏口六家纺纱厂 412 名清花车间女工肺活量减损与呼吸道症状对照表</div>
+    <table class="three-line">
+      <thead>
+        <tr>
+          <th style="width:27%;">工龄分组（受检者 18 至 38 岁）</th>
+          <th style="width:11%;">受检人数<br>（n）</th>
+          <th style="width:16%;">平均实测肺活量<br>（毫升）</th>
+          <th style="width:15%;">较对照组<br>肺活量减损率</th>
+          <th style="width:16%;">周一胸闷气喘<br>检出率</th>
+          <th style="width:15%;">慢性咳嗽咳痰<br>检出率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>对照组（非粉尘验布打包女工）</td>
+          <td>90</td>
+          <td>2,480 毫升</td>
+          <td>0.0%（基准）</td>
+          <td>2.2%（2/90）</td>
+          <td>4.4%（4/90）</td>
+        </tr>
+        <tr>
+          <td>清花车间工龄不满 1 年</td>
+          <td>78</td>
+          <td>2,415 毫升</td>
+          <td>减损 2.6%</td>
+          <td>14.1%（11/78）</td>
+          <td>11.5%（9/78）</td>
+        </tr>
+        <tr>
+          <td>清花车间工龄 1 至 3 年</td>
+          <td>124</td>
+          <td>2,260 毫升</td>
+          <td>减损 8.9%</td>
+          <td>29.0%（36/124）</td>
+          <td>24.2%（30/124）</td>
+        </tr>
+        <tr>
+          <td>清花车间工龄 3 至 5 年</td>
+          <td>106</td>
+          <td>2,085 毫升</td>
+          <td>减损 15.9%</td>
+          <td>46.2%（49/106）</td>
+          <td>41.5%（44/106）</td>
+        </tr>
+        <tr>
+          <td>清花车间工龄 5 至 8 年</td>
+          <td>68</td>
+          <td>1,890 毫升</td>
+          <td>减损 23.8%</td>
+          <td>63.2%（43/68）</td>
+          <td>60.3%（41/68）</td>
+        </tr>
+        <tr>
+          <td>清花车间工龄 8 年以上</td>
+          <td>36</td>
+          <td>1,710 毫升</td>
+          <td>减损 31.0%</td>
+          <td>75.0%（27/36）</td>
+          <td>77.8%（28/36）</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="tbl-note">注：受检六厂包括申江杨树浦四家纺纱厂及夏口江岸二家纺纱厂。统计显示，清花车间女工工龄与肺活量减损呈显著负相关，凡及早配戴多层棉纱口罩并加装抽风者，周一胸闷发率可降半数以上。</div>
+
+    <div class="page-footer">杏林柳叶医报 · 第十三卷 第八期（总第六十四号） · 承宪十一年八月十五日 · 第 3 页</div>
+  </div>
+</section>
+
+<!-- ==================== 第 4 页：医用器械广告、疫苗简讯与版权页 ==================== -->
+<section class="sheet">
+  <div class="page-inner">
+
+    <table class="running-head">
+      <tr>
+        <td style="text-align:left;">杏林柳叶医报 · 医用器械与防疫药品专版</td>
+        <td style="text-align:center;" class="en-serif">Sterilizers, Masks &amp; Water Purifiers</td>
+        <td style="text-align:right;">承宪十一年八月十五日（壬戌六月廿三）</td>
+      </tr>
+    </table>
+
+    <div class="section-kicker">本刊核验广告 · 医院灭菌与夏汛防疫器材</div>
+
+    <div class="ad-banner">
+      <div class="ad-banner-in">
+        <div class="ad-header">番禺博济器械局 · 卧式高压蒸汽灭菌锅（AUTOCLAVE）</div>
+        <p class="tight">本局延聘熟练铁工仿欧西最新细菌学制式精造卧式高压蒸汽灭菌锅，采用双层厚紫铜内胆，耐压稳固，附配精校压力表、自动泄压安全阀及煤油或煤气加热底座。腔内压力可达每平方寸二十磅（温度一百二十六摄氏度），三十分钟内立灭 <i class="latin">Vibrio cholerae</i>、伤寒杆菌及顽固芽胞。</p>
+        <p class="tight" style="margin-bottom:0;">专为各埠官私医院手术敷料、玻璃器皿、蛋白胨培养基及海港检疫所消毒之用。官立医院及义赈疫院凭公文函购一律九五折，木箱妥装由轮船直运申江、夏口、金陵及南洋诸埠。局址：番禺西关博济医馆街三十六号 · 电挂：六零一四。</p>
+        <div class="ad-price-line">官定售价：每具官圆一百二十圆（附压力检定证书及备用密封胶圈）</div>
+      </div>
+    </div>
+
+    <table class="col2-tbl" style="margin-bottom:2.4mm;">
+      <tr>
+        <td style="border-right:none; padding-right:1.8mm;">
+          <div class="ad-banner" style="margin-bottom:0;">
+            <div class="ad-banner-in">
+              <div class="ad-header-ink">申江新亚药房 · 十六层脱脂棉纱口罩</div>
+              <p class="tight">今夏霍乱防疫与纱厂清花车间防尘两皆急需口鼻遮护。本药房严选上等漂白脱脂外科细纱布，遵帝国防疫总署规程叠足十六层，边缘细密锁缝，四带结实贴合鼻梁。</p>
+              <p class="tight" style="margin-bottom:0;">既可阻隔疫院飞沫，亦能滤除纱厂清花棉尘，耐沸水煮洗多次不变形。各埠纱厂、工会、学校整箱批购免收申江本埠车费。总号：申江大马路棋盘街口 · 分号：杨树浦路一百零八号。</p>
+              <div class="ad-price-line">官定平价：每百枚官圆四圆六角（零购每枚五分）</div>
+            </div>
+          </div>
+        </td>
+        <td style="padding-left:1.8mm;">
+          <div class="ad-banner" style="margin-bottom:0;">
+            <div class="ad-banner-in">
+              <div class="ad-header">夏口济生化学厂 · 漂白粉与净水明矾</div>
+              <p class="tight">专应壬戌长江夏汛灾区急需，昼夜赶制高有效氯精制漂白粉（实测有效氯足百分之二十八至三十，铁桶防潮密封装）及结晶净水明矾，配合四段分段滤水法成效卓著。</p>
+              <p class="tight" style="margin-bottom:0;">极适各城公井、救灾水柜及厂矿水塔投药消毒。凭各省义赈公所及卫生局证明优先由江轮发运。总厂：夏口汉阳门外化学厂街 · 申江分销：大马路济生药栈。</p>
+              <div class="ad-price-line">漂白粉 3 圆 8 角/铁桶 · 明矾 4 圆 2 角/百斤</div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="exp-box" style="margin-top:0;">
+      <div class="exp-head">医界简讯 · 三埠免费接种霍乱菌苗纪闻暨本刊改月刊启事</div>
+      <p class="tight">申江、番禺、夏口三埠联防医官署自八月一日起，于各区公医局、码头检疫站及杨树浦、江岸纱厂工友诊所设立免费霍乱疫苗接种站。凡接种本国自制灭活霍乱菌苗（每毫升含菌二十亿，分两针间隔七日皮下注射）者，发给官印免疫凭单。截至八月十二日，三埠已接种码头苦力、船员及纱厂女工四万六千余人，未见严重不良反应，接种群体发病率较未接种者低逾八成。</p>
+      <p class="tight" style="margin-bottom:0;">本社启事：本刊自 1910 年创刊为季刊，承宪七年（1918）改双月刊，承蒙全国医界厚爱，赐稿日丰。自承宪十一年第十三卷起正式改出月刊，每逢月之十五日准期发行，全年十二册，务求临床实证与防疫公卫讯息更为迅捷。</p>
+    </div>
+
+    <div class="colophon-box">
+      <div class="abstract-label" style="margin-bottom:0.9mm;">版权页与征稿启事 · COLOPHON</div>
+      <p class="tight no-indent">刊名：杏林柳叶医报（<span class="en-serif">The National Medical &amp; Lancet Journal of the Eastern Empire</span>） · 第十三卷改月刊（每月十五日出版）</p>
+      <p class="tight no-indent">总编辑：颜惠卿、伍连德 · 副编辑：俞凤宾、刁信德 · 总发行所：申江华洋共管界博物院路十二号 · 电挂：三一一九</p>
+      <p class="tight no-indent">分发行所：番禺西关博济医馆街、夏口租界江岸公医局 · 印刷所：申江医林铅印局 · 帝国邮政特准挂号新闻纸</p>
+      <p class="tight no-indent" style="margin-bottom:0;">定价：每册官圆四角，全年十二册连邮官圆四圆二角。欢迎全国各埠医院、海港检疫所及工矿医官惠赐临床统计、细菌分离及职业病调研实录，一经刊登，奉致稿酬并赠本刊全年。</p>
+    </div>
+
+    <div class="page-footer">杏林柳叶医报 · 第十三卷 第八期（总第六十四号） · 承宪十一年八月十五日 · 第 4 页</div>
+  </div>
+</section>
+
+</body>
+</html>

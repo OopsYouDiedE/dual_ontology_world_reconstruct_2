@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本草医政与公卫旬刊（第六卷第三十二期 · 总第二百号 · 药材关税与公卫验真专号）— 承宪十三年十一月十五日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 148mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #bdb39e;
+  color: #26211C;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 28px; }
+  .sheet { margin: 0 auto 20px !important; border: 1px solid #7a6b57; }
+}
+
+/* === A5 148mm × 210mm 窄直排＋顶置横排医政公文框 === */
+.sheet {
+  width: 148mm;
+  height: 210mm;
+  margin: 0 auto;
+  padding: 5.5mm 6mm 5.5mm;
+  background: #ECE3CE;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+.frame-outer {
+  width: 100%;
+  height: 199mm;
+  border: 1.6pt solid #6B5842;
+  padding: 1.4pt;
+  position: relative;
+}
+.frame-inner {
+  width: 100%;
+  height: 100%;
+  border: 0.65pt solid #6B5842;
+  padding: 2.6mm 3mm 2.4mm;
+  position: relative;
+  overflow: hidden;
+}
+
+.accent { color: #6B5842; }
+.muted { color: #544738; }
+
+/* 报头区 */
+.mast-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.4pt double #6B5842;
+  margin-bottom: 1.8mm;
+}
+.mast-tbl td { vertical-align: middle; padding-bottom: 1.3mm; }
+.mast-title {
+  font-family: "Local-MaShanZheng", "Local-CactusClassicalSerif", serif;
+  font-size: 19.5pt;
+  line-height: 1.05;
+  letter-spacing: 0.14em;
+  color: #26211C;
+  text-align: center;
+}
+.mast-en {
+  font-family: "Old Standard TT", "Local-OldStandard", serif;
+  font-size: 6.05pt;
+  letter-spacing: 0.06em;
+  color: #6B5842;
+  text-align: center;
+  margin-top: 0.55mm;
+}
+.seal-box {
+  display: inline-block;
+  border: 1.1pt solid #6B5842;
+  padding: 0.8mm 1.3mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 6.5pt;
+  font-weight: 700;
+  line-height: 1.22;
+  color: #6B5842;
+  text-align: center;
+}
+.seal-box.solid {
+  background: #6B5842;
+  color: #ECE3CE;
+}
+.meta-line {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.35pt;
+  color: #26211C;
+  border-bottom: 0.6pt solid #6B5842;
+  margin-bottom: 1.9mm;
+  background: #E4D8BE;
+}
+.meta-line td { padding: 0.75mm 1.1mm; }
+
+/* 内页页眉 */
+.folio-top {
+  width: 100%;
+  border-collapse: collapse;
+  border-bottom: 1.3pt double #6B5842;
+  margin-bottom: 1.9mm;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 6.75pt;
+  color: #6B5842;
+}
+.folio-top td { padding: 0 0 0.95mm; }
+
+/* 顶置双线横排医政公文框 */
+.edict-outer {
+  border: 1.5pt solid #6B5842;
+  padding: 1.3pt;
+  background: #E4D8BE;
+  margin-bottom: 2mm;
+}
+.edict-inner {
+  border: 0.6pt solid #26211C;
+  padding: 1.7mm 2.3mm;
+}
+.edict-head {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.3pt;
+  font-weight: 700;
+  color: #6B5842;
+  text-align: center;
+  letter-spacing: 0.11em;
+  border-bottom: 0.7pt solid #6B5842;
+  padding-bottom: 0.75mm;
+  margin-bottom: 1.1mm;
+}
+.edict-no {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.5pt;
+  color: #544738;
+  text-align: center;
+  margin-bottom: 0.9mm;
+}
+.edict-sign {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.7pt;
+  color: #6B5842;
+  text-align: right;
+  margin-top: 0.9mm;
+}
+
+/* 横排正文（用于公文框、广告与附注，严禁 b/strong） */
+p.h-p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.25pt;
+  line-height: 1.42;
+  text-align: justify;
+  text-indent: 2em;
+  margin: 0 0 0.75mm;
+  color: #26211C;
+  font-weight: 400;
+}
+p.h-p.no-indent { text-indent: 0; }
+
+/* 右起直排窄栏核心区（NP-37 标志视觉基因） */
+.vert-section {
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  text-orientation: mixed;
+  width: 100%;
+  border-top: 0.8pt solid #6B5842;
+  border-bottom: 0.8pt solid #6B5842;
+  padding: 1.9mm 1.5mm;
+  background: #EFE7D4;
+  overflow: hidden;
+}
+.v-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 10.1pt;
+  font-weight: 700;
+  color: #6B5842;
+  letter-spacing: 0.09em;
+  line-height: 1.28;
+  border-left: 1.1pt double #6B5842;
+  padding-left: 1.7mm;
+  margin-left: 1.9mm;
+}
+.v-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.1pt;
+  color: #544738;
+  line-height: 1.34;
+  margin-left: 1.7mm;
+}
+.v-h3 {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.9pt;
+  font-weight: 700;
+  color: #26211C;
+  letter-spacing: 0.07em;
+  margin-left: 1.1mm;
+  margin-right: 1.3mm;
+  border-right: 1.4pt solid #6B5842;
+  padding-right: 0.95mm;
+}
+.v-p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.45pt;
+  line-height: 1.52;
+  letter-spacing: 0.03em;
+  text-indent: 2em;
+  margin: 0 0 0 1.3mm;
+  color: #26211C;
+  font-weight: 400;
+  text-align: justify;
+}
+
+/* 横式验真账簿表 */
+.ledger-title {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 8.05pt;
+  font-weight: 700;
+  color: #6B5842;
+  text-align: center;
+  letter-spacing: 0.09em;
+  margin: 0 0 1.1mm;
+}
+table.ledger-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.1pt solid #6B5842;
+  margin-bottom: 1.5mm;
+  font-size: 6.65pt;
+  line-height: 1.32;
+}
+table.ledger-tbl th {
+  background: #6B5842;
+  color: #ECE3CE;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700;
+  padding: 0.95mm 1mm;
+  border: 0.5pt solid #4e3f2e;
+  text-align: left;
+}
+table.ledger-tbl td {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+  padding: 0.8mm 1mm;
+  border: 0.5pt solid #8a7860;
+  background: #F2EBD9;
+  vertical-align: top;
+}
+table.ledger-tbl tr:nth-child(even) td {
+  background: #E8DEC8;
+}
+.ledger-note {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.4pt;
+  color: #544738;
+  margin: -0.5mm 0 1.7mm;
+  line-height: 1.34;
+}
+
+/* 速记框与药帮广告框 */
+.summary-strip {
+  border: 1pt solid #6B5842;
+  background: #E4D8BE;
+  padding: 1.4mm 1.9mm;
+  margin-top: 1.8mm;
+}
+.strip-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.3pt;
+  font-weight: 700;
+  color: #6B5842;
+  border-bottom: 0.6pt solid #6B5842;
+  padding-bottom: 0.45mm;
+  margin-bottom: 0.85mm;
+  letter-spacing: 0.08em;
+}
+.ad-grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 1.5mm;
+}
+.ad-grid td {
+  width: 33.33%;
+  vertical-align: top;
+  padding: 0 0.95mm;
+}
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-card {
+  border: 1.1pt solid #6B5842;
+  padding: 1pt;
+  background: #E4D8BE;
+}
+.ad-card-in {
+  border: 0.5pt solid #26211C;
+  padding: 1.25mm 1.35mm;
+  height: 50mm;
+  position: relative;
+}
+.ad-name {
+  background: #6B5842;
+  color: #ECE3CE;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.15pt;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.75mm 0.7mm;
+  margin: -1.25mm -1.35mm 0.95mm;
+  letter-spacing: 0.05em;
+}
+.ad-text {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 6.45pt;
+  line-height: 1.35;
+  text-align: justify;
+  color: #26211C;
+}
+.ad-price {
+  position: absolute;
+  bottom: 1.05mm;
+  left: 1.35mm;
+  right: 1.35mm;
+  border-top: 0.5pt dotted #6B5842;
+  padding-top: 0.55mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.35pt;
+  color: #6B5842;
+  text-align: center;
+}
+
+.colophon {
+  position: absolute;
+  bottom: 2.1mm;
+  left: 3mm;
+  right: 3mm;
+  border-top: 1.1pt double #6B5842;
+  padding-top: 0.95mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 6.15pt;
+  color: #544738;
+  text-align: center;
+  line-height: 1.35;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第 1 页：报头、顶置冬防医政公文框与直排巡查纪实 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="mast-tbl">
+        <tr>
+          <td style="width:16.5mm; text-align:left;">
+            <div class="seal-box solid">总第二百号<br>验真专号</div>
+          </td>
+          <td>
+            <div class="mast-title">本草醫政與公衛旬刊</div>
+            <div class="mast-en">MATERIA MEDICA, MEDICAL ADMINISTRATION &amp; PUBLIC HEALTH TRIMONTHLY</div>
+          </td>
+          <td style="width:16.5mm; text-align:right;">
+            <div class="seal-box">第六卷<br>卅二期</div>
+          </td>
+        </tr>
+      </table>
+
+      <table class="meta-line">
+        <tr>
+          <td style="text-align:left;">承宪十三年十一月十五日 星期六（公元1924年11月15日 · 甲子年十月十九）</td>
+          <td style="text-align:right;" class="accent">全期廿四页 · 每期官圆三分</td>
+        </tr>
+        <tr>
+          <td style="text-align:left; border-top:0.4pt dotted #8a7860;">发行：兰台（金城）、湟中（鄯州）、渝州、滇池（拓东） · 逢五、十五、廿五日出刊</td>
+          <td style="text-align:right; border-top:0.4pt dotted #8a7860;">全年三十六期连邮官圆一圆</td>
+        </tr>
+      </table>
+
+      <!-- 顶置双线横排医政公文框 -->
+      <div class="edict-outer">
+        <div class="edict-inner">
+          <div class="edict-head">兰台渝州公署寒冬厂矿工棚防炭气灭虱暨呈验死鼠奖一分细则</div>
+          <div class="edict-no">甘川两省卫生公署会衔 · 卫防字第八十九号 · 承宪十三年十一月十日颁行</div>
+          <p class="h-p">为通令冬防事：照得甲子入冬奇寒，兰台煤矿、毛纺厂及渝州冶炼厂矿工棚人烟稠密。近旬查报工友夜闭窗扉、屋内直燃无烟道炭盆致炭气昏厥毙命者七起；又因冬衣厚重难洗，通铺密接滋生体虱，已有斑疹伤寒散发病例。兹经甘川两省卫生公署会同工矿巡警厅订定三项铁律：一、工棚煤炉一律须接铁皮烟囱直通屋外檐上并留对流气窗二扇；二、各厂须设公用大铁蒸锅，每十五日轮班沸水蒸煮棉衣被褥三十分钟彻杀虱卵；三、凡工友坊民挟送死鼠赴卫生亭或广惠防疫研究所验查无误者，每只当场奖官圆一分，隐匿成批自毙鼠群不报者罚厂栈官圆五至二十圆。此令。</p>
+          <div class="edict-sign">兰台（金城）、渝州两省卫生公署会衔颁行</div>
+        </div>
+      </div>
+
+      <!-- 下半部：A5 窄直排专栏（右起直排） -->
+      <div class="vert-section" style="height:95mm;">
+        <div class="v-title">甲子寒冬厂矿工棚防冻灭虱巡查纪实</div>
+        <div class="v-sub">本刊兰台、渝州特约访员 实地采录</div>
+        <div class="v-p">本刊自承宪八年创刊倏忽五载有半，至甲子冬令欣逢总第二百号。入冬寒潮骤临，访员随同两省卫生巡官先后赴兰台阿干镇煤矿及渝州江北铁厂工棚实地查勘。</div>
+        <div class="v-p">查两地大厂多已依令赶砌铁皮烟囱并领发公用蒸锅，每逢初一、十五由工头轮排工友将棉被铺盖入锅沸煮三十分钟，晒干后暖意如新而体虱顿绝。各区卫生亭外亦常见工友挟石灰纸袋呈验捕毙家鼠，随验随领官圆一分，工棚鼠患较去冬骤减。</div>
+        <div class="v-p">然仍有少数小矿包工头为省煤斤擅缩床距、以旧纸死封气窗。两省公署遂定巡查核查表，凡床距不足二尺二寸或直燃无烟道煤盆者，按日科罚官圆并悉数充作冬防煤薪与死鼠奖金专款。</div>
+      </div>
+
+      <div class="colophon">本草医政与公卫旬刊 · 第六卷第三十二期（总第二百号） · 承宪十三年十一月十五日 · 第 一 页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第 2 页：工棚核查表一与四省中医考照条例争议录 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="folio-top">
+        <tr>
+          <td style="text-align:left;">第二页 · 工棚核查表与考照争议录</td>
+          <td style="text-align:center;">本草医政与公卫旬刊 · 总第二百号</td>
+          <td style="text-align:right;">承宪十三年十一月十五日</td>
+        </tr>
+      </table>
+
+      <div class="ledger-title">表一：兰台、渝州寒冬厂矿工棚床距、烟道排风与灭虱防鼠核查表</div>
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th style="width:18%;">核查项目</th>
+            <th style="width:26%;">官定最低公卫标准</th>
+            <th style="width:20%;">巡查检核方法</th>
+            <th style="width:17%;">达标激励</th>
+            <th style="width:19%;">违章扣罚（官圆）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>工棚床铺间距</td>
+            <td>单人床净距逾二尺二寸，通铺每人占宽二尺五寸</td>
+            <td>巡官持官尺逐棚实量，核对花名册</td>
+            <td>全冬无疫颁给洁净工棚匾额</td>
+            <td>初罚官圆 3 圆，逾期日加 1 圆</td>
+          </tr>
+          <tr>
+            <td>煤炉烟道气窗</td>
+            <td>铁皮烟囱高出檐口二尺，对流气窗净空逾二方尺</td>
+            <td>燃草试烟查漏气，查气窗活页启闭</td>
+            <td>自备修补队者减半季检费</td>
+            <td>直燃煤盆即熄炉，罚包工头 5 圆</td>
+          </tr>
+          <tr>
+            <td>棉被蒸煮灭虱</td>
+            <td>每十五日沸水蒸煮 30 分或蒸汽箱密蒸 45 分钟</td>
+            <td>核验蒸锅柴煤账与轮班签收簿</td>
+            <td>免费配发除虱硫磺软膏</td>
+            <td>逾月未蒸滋虱者罚厂方 4 圆</td>
+          </tr>
+          <tr>
+            <td>捕鼠死鼠呈验</td>
+            <td>粮房伙房及工棚每百方尺设铁丝捕鼠夹一具</td>
+            <td>逐旬核对卫生亭死鼠领赏存根</td>
+            <td>死鼠每只奖官圆 1 分（十只加皂）</td>
+            <td>隐匿自毙鼠尸罚栈主 5 至 20 圆</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ledger-note">注：所罚官圆悉数拨充本埠公用蒸锅煤薪及死鼠呈验奖金专款，每旬于公署门首张榜公布收支细账。</div>
+
+      <!-- 下半部：直排医政争议纪实 -->
+      <div class="vert-section" style="height:118mm;">
+        <div class="v-title">四省中医暨药师检定考照条例争议录</div>
+        <div class="v-sub">附陇原润泽、蜀滇天府药帮联名呈文摘要</div>
+        <div class="v-p">承宪十三年十月下旬，甘青川滇四省医政局联拟《中医暨药师检定考照暂行条例》草案廿二条，定于明春强行应试领照。然草案笔试竟占七成考究西医解剖、化学分子式及拉丁药名，于《伤寒》《本草》方义及药材鉴真仅列附题，四省老医与药帮闻讯大哗。</div>
+        <div class="v-h3">一、请分设本草实务科</div>
+        <div class="v-p">十一月六日，兰台孙敬庵、渝州周伯衡偕同陇原润泽、蜀滇天府药帮代表卅八人联名呈文，请将中医及中药师与西医分科命题：中医科重考脉案辨证与急症呈报公卫常识；药师科重考地道药材性状鉴真、炮制火候与毒剧药禁忌，免考拉丁文。</div>
+        <div class="v-h3">二、资深免笔试与关单互认</div>
+        <div class="v-p">呈文并请悬壶司药满十五年且无差错者改行口试实操发给甲种凭照；且恳请与海关商定，凡考照合格药师签章加盖公估火漆之药材验真单，转口申江番禺关口一律凭单快放。医政局已复函暂缓两月，定于腊月初假渝州召开官医商三方听证评议会。</div>
+      </div>
+
+      <div class="colophon">本草医政与公卫旬刊 · 第六卷第三十二期（总第二百号） · 承宪十三年十一月十五日 · 第 二 页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第 3 页：药材关税与岷州油当归验真直排专论 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="folio-top">
+        <tr>
+          <td style="text-align:left;">第三页 · 药材关税与岷州当归验真诀</td>
+          <td style="text-align:center;">本草医政与公卫旬刊 · 总第二百号</td>
+          <td style="text-align:right;">承宪十三年十一月十五日</td>
+        </tr>
+      </table>
+
+      <div class="vert-section" style="height:142mm;">
+        <div class="v-title">甲子新税则药材通关暨岷州油当归验真诀</div>
+        <div class="v-sub">四省本草公估联合会 审定刊布</div>
+        <div class="v-p">承宪十三年秋帝国海关新税则既行，洋药进口税率微调，而内地地道药材经渝州转运申江、番禺、金陵及南洋出口者，海关对药材纯度、含水率与检疫凭单审查日严。近月申番关口连扣三批川甘当归黄芪，皆因混杂独活切片或熏硫过量，致遭退关重罚。本会特重订岷州新采油当归官标验真三法，以保陇原商誉。</div>
+        <div class="v-h3">一、观皮看形辨熏硫</div>
+        <div class="v-p">真品岷州油当归产于兰台以南岷州高寒阴湿山地，主根肥大圆实，支根三至五条粗细匀称，外皮黄棕至棕褐色，具明显纵皱纹与横向皮孔。若表皮惨白发亮而无油润色泽者，多系奸商以硫磺重熏掩盖霉斑，极易致关口抽检退货。</div>
+        <div class="v-h3">二、折茬试油察木化</div>
+        <div class="v-p">横切断面呈黄白色至淡黄棕色，皮部厚实而棕色油点密布，指按略有粘润油感，久置断面析出细密油光。若断面干枯发柴、中空木化或质硬难折者，系采收过晚之柴性归或独活、欧当归切片冒充。</div>
+        <div class="v-h3">三、闻气尝味识糖秤</div>
+        <div class="v-p">真品香气浓郁甘甜，入口先甘而后微苦辛麻。倘闻有刺鼻酸涩硫磺味，或入口甜腻发粘而少归香者，必系洒红糖水或盐水压秤增重无疑，入仓数日即发潮霉烂，药帮收货时务须逐包抽检，严防蒙混。</div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="strip-head">甲子冬令公卫与本草速记口诀</div>
+        <p class="h-p no-indent" style="margin-bottom:0.55mm;">工棚冬防诀：烟囱出檐二尺高，气窗常启炭毒消；棉被半月沸锅煮，死鼠送验领一分。</p>
+        <p class="h-p no-indent" style="margin-bottom:0;">岷州当归诀：归头肥圆外皮棕，断面黄白油点浓；惨白酸涩防熏硫，甜腻压秤莫装箱。</p>
+      </div>
+
+      <div class="colophon">本草医政与公卫旬刊 · 第六卷第三十二期（总第二百号） · 承宪十三年十一月十五日 · 第 三 页</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第 4 页：岷州当归分级扣罚账簿表、三则广告与版权 ==================== -->
+<section class="sheet">
+  <div class="frame-outer">
+    <div class="frame-inner">
+
+      <table class="folio-top">
+        <tr>
+          <td style="text-align:left;">第四页 · 当归分级扣罚表与药帮广告</td>
+          <td style="text-align:center;">本草医政与公卫旬刊 · 总第二百号</td>
+          <td style="text-align:right;">承宪十三年十一月十五日</td>
+        </tr>
+      </table>
+
+      <div class="ledger-title">表二：甲子冬令岷州新采油当归官标分级、牌价与掺假扣罚官圆表</div>
+      <table class="ledger-tbl">
+        <thead>
+          <tr>
+            <th style="width:17%;">官标等级</th>
+            <th style="width:19%;">支数与归头规格</th>
+            <th style="width:23%;">官标性状与含水基准</th>
+            <th style="width:19%;">参考牌价（官圆）</th>
+            <th style="width:22%;">掺假熏硫扣罚官圆</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>特等归头<br>（全归王）</td>
+            <td>每斤 8 至 12 支，归头径逾八分</td>
+            <td>皮棕油足，断面黄白油润，干度足九成五</td>
+            <td>每斤 9 角 2 分<br>（每担 88 圆）</td>
+            <td>洒糖水盐水增重者，每担扣罚官圆 12 圆</td>
+          </tr>
+          <tr>
+            <td>头等全归<br>（出口官标）</td>
+            <td>每斤 14 至 18 支，主支根匀整</td>
+            <td>气味浓甘，无霉无虫，含水率低于 13%</td>
+            <td>每斤 7 角 4 分<br>（每担 71 圆）</td>
+            <td>混独活欧当归逾 3% 者，每担扣罚 15 圆</td>
+          </tr>
+          <tr>
+            <td>二等统归<br>（内销常用）</td>
+            <td>每斤 20 至 28 支，支根略细</td>
+            <td>皮色黄棕，断面尚润，折断不发柴</td>
+            <td>每斤 5 角 6 分<br>（每担 54 圆）</td>
+            <td>熏硫掩霉酸气刺鼻者，退关并罚 10 圆</td>
+          </tr>
+          <tr>
+            <td>三等归尾<br>（切饮片用）</td>
+            <td>碎支根及细归尾，净泥沙</td>
+            <td>香气尚纯，无泥土石屑掺杂</td>
+            <td>每斤 3 角 8 分<br>（每担 36 圆）</td>
+            <td>掺泥沙碎石压秤者，每担罚 8 圆销单</td>
+          </tr>
+          <tr>
+            <td>严禁劣品<br>（伪归霉归）</td>
+            <td>虫蛀空心、霉烂发黑或全伪独活</td>
+            <td>严禁入药及签发检疫通关单</td>
+            <td>禁售（就地封存）</td>
+            <td>没收焚毁，按货值三成加罚 20 至 50 圆</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ledger-note">注：承宪十三年十一月十五日起四城公估栈一体施行。持本会官标验真凭单与检疫通关单者，转口申江、番禺关口免予重复拆包。</div>
+
+      <!-- 三则四省药帮与公卫广告 -->
+      <table class="ad-grid">
+        <tr>
+          <td>
+            <div class="ad-card">
+              <div class="ad-card-in">
+                <div class="ad-name">陇原润泽药号</div>
+                <div class="ad-text">专办甘青地道药材近三十载。今冬新采岷州油当归、陇西西黄芪、红皮粉甘草均验明无硫无霉、干度足九成五，附公估栈官标验真单，备骡帮大车与黄河联运直抵渝州打铜街交货。号址：兰台南关药王庙街廿一号。</div>
+                <div class="ad-price">头等当归 7 角 4 分/斤 · 直运渝州</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-card-in">
+                <div class="ad-name">湟中公义栈通关代办</div>
+                <div class="ad-text">甲子新税则施行后，青藏虫草、鹿茸、大黄、贝母及油当归出省转运渝州、申江、番禺均须检疫通关单。本栈由老药工核验纯度加盖火漆，代领三省联运检疫通关单，免除关口滞留受潮。栈址：湟中东大街公估亭西侧。</div>
+                <div class="ad-price">青藏药材检疫通关单：8 分/票</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="ad-card">
+              <div class="ad-card-in">
+                <div class="ad-name">广惠防疫研究所</div>
+                <div class="ad-text">入冬鼠患渐炽，本所特印白话图解《家户防鼠浅说》二万册，详载封堵鼠洞、捕鼠夹安放、煤炉防炭气及死鼠挟送卫生亭领赏官圆一分之手续。兰台、渝州工友坊民径赴本所及各大药铺索阅，捕鼠夹凭条免借。</div>
+                <div class="ad-price">《家户防鼠浅说》免费赠发</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon">
+        督印：甘青川滇四省本草医政公卫联合社 · 总编辑：孙敬庵、周伯衡 · 印刷：陇原铅印局 · 总第二百号纪念存本<br>
+        总发行所：兰台（金城）南关药王庙街七号（湟中、渝州、滇池同日发售） · 电挂：五六二八 · 每期官圆三分 · 第 四 页
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

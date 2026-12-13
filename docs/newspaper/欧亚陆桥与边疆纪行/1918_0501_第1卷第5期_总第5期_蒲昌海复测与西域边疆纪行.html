@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>歐亞陸橋與邊疆紀行 第一卷第五期（总第五期）— 承宪七年五月一日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 185mm 260mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #D6CEBE;
+  color: #1F1F1D;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 26px; }
+  .sheet {
+    margin: 0 auto 20px;
+    border: 1px solid #7A4F2B;
+  }
+}
+.sheet {
+  width: 185mm; height: 260mm;
+  margin: 0 auto;
+  background: #F8F5EC;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+
+/* 封面：经典赭黄双线框 */
+.cover-sheet {
+  padding: 6.5mm;
+  background: #D4A017;
+}
+.cover-frame {
+  background: #F8F5EC;
+  border: 2pt solid #1F1F1D;
+  padding: 2pt;
+  width: 100%; height: 247mm;
+}
+.cover-inner {
+  border: 1.2pt solid #D4A017;
+  padding: 5.5mm 7mm 5mm;
+  width: 100%; height: 100%;
+  position: relative;
+}
+.cover-top-meta {
+  width: 100%; border-collapse: collapse;
+  border-bottom: 1.4pt double #1F1F1D;
+  margin-bottom: 4.5mm;
+}
+.cover-top-meta td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.4pt; padding-bottom: 1.8mm;
+  letter-spacing: 0.08em; color: #1F1F1D;
+}
+.cover-title-zh {
+  font-family: "Local-YujiMai", "Local-NotoSerifSC", serif;
+  font-size: 27pt; font-weight: 400; letter-spacing: 0.16em;
+  text-align: center; line-height: 1.1; margin: 1mm 0 1.8mm;
+  color: #1F1F1D;
+}
+.cover-title-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 9pt; letter-spacing: 0.22em; text-align: center;
+  color: #7A4F2B; margin-bottom: 3.5mm;
+}
+.cover-ochre-rule {
+  border-top: 2.2pt solid #D4A017;
+  border-bottom: 0.8pt solid #1F1F1D;
+  height: 3.5pt; margin: 0 0 4.5mm;
+}
+.cover-badge {
+  background: #2D6173; color: #F8F5EC;
+  text-align: center; padding: 2mm 4mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.5pt; letter-spacing: 0.16em;
+  margin-bottom: 5mm;
+}
+.cover-toc {
+  border: 1.2pt solid #7A4F2B;
+  background: #F4EFE0;
+  padding: 4mm 5mm;
+  margin-bottom: 5mm;
+}
+.cover-toc-head {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 9pt; font-weight: 700; letter-spacing: 0.24em;
+  text-align: center; color: #7A4F2B;
+  border-bottom: 1pt solid #D4A017;
+  padding-bottom: 1.6mm; margin-bottom: 3mm;
+}
+.toc-item {
+  border-bottom: 0.6pt dotted #7A4F2B;
+  padding: 2.2mm 0;
+}
+.toc-item:last-child { border-bottom: none; padding-bottom: 0; }
+.toc-kicker {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt; color: #2D6173; letter-spacing: 0.12em;
+  margin-bottom: 0.8mm;
+}
+.toc-h {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.2pt; font-weight: 700; line-height: 1.26;
+  color: #1F1F1D; margin-bottom: 0.6mm;
+}
+.toc-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.8pt; color: #4A463E; line-height: 1.38;
+}
+.cover-map-note {
+  border: 1pt solid #2D6173;
+  background: #EFECE1;
+  padding: 2.6mm 3.6mm;
+  margin-bottom: 5mm;
+}
+.cover-map-note-h {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt; font-weight: 700; color: #2D6173;
+  letter-spacing: 0.12em; margin-bottom: 1mm;
+}
+.cover-map-note-p {
+  font-size: 7.4pt; line-height: 1.44; margin: 0;
+  color: #1F1F1D;
+}
+.cover-footer {
+  position: absolute;
+  left: 7mm; right: 7mm; bottom: 5mm;
+  border-top: 1.6pt double #1F1F1D;
+  padding-top: 2.4mm;
+  text-align: center;
+}
+.cover-cities {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.2pt; letter-spacing: 0.16em;
+  color: #1F1F1D; margin-bottom: 1.2mm;
+}
+.cover-pub {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.2pt; letter-spacing: 0.12em; color: #7A4F2B;
+}
+
+/* 内页：经典期刊横排双栏 */
+.inner-sheet {
+  padding: 6mm 6.5mm 6mm;
+}
+.inner-frame {
+  border: 1.4pt solid #D4A017;
+  padding: 1.6pt;
+  width: 100%; height: 248mm;
+}
+.inner-box {
+  border: 0.7pt solid #1F1F1D;
+  padding: 3.2mm 4mm 3mm;
+  width: 100%; height: 100%;
+  position: relative;
+}
+.folio-tbl {
+  width: 100%; border-collapse: collapse;
+  border-bottom: 1.4pt solid #D4A017;
+  margin-bottom: 2.2mm;
+}
+.folio-tbl td {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt; padding-bottom: 1mm;
+  color: #1F1F1D; letter-spacing: 0.06em;
+}
+.sec-bar {
+  background: #1F1F1D; color: #F8F5EC;
+  border-left: 4pt solid #D4A017;
+  padding: 1.4pt 5pt; margin-bottom: 1.8mm;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.6pt; font-weight: 700; letter-spacing: 0.16em;
+}
+.sec-bar.brown { background: #7A4F2B; border-left-color: #D4A017; }
+.sec-bar.teal { background: #2D6173; border-left-color: #D4A017; }
+
+.art-h {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 13.8pt; font-weight: 700; line-height: 1.2;
+  text-align: center; margin: 0 0 1mm; letter-spacing: 0.06em;
+  color: #1F1F1D;
+}
+.art-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.1pt; text-align: center; color: #7A4F2B;
+  margin: 0 0 1.4mm; letter-spacing: 0.08em;
+}
+.byline {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7pt; text-align: center; color: #2D6173;
+  border-top: 0.5pt dotted #7A4F2B;
+  border-bottom: 0.5pt dotted #7A4F2B;
+  padding: 0.8mm 0; margin: 0 0 2mm;
+}
+
+.cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cols-tbl > tbody > tr > td {
+  vertical-align: top; padding: 0 2.4mm;
+  border-right: 0.6pt solid #C5BA9E;
+}
+.cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+.sub-h {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 8.2pt; font-weight: 700; color: #7A4F2B;
+  border-bottom: 0.8pt solid #D4A017;
+  padding-bottom: 0.5mm; margin: 1.6mm 0 1mm;
+  letter-spacing: 0.06em;
+}
+p.zh {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.9pt; line-height: 1.48; letter-spacing: 0.015em;
+  text-indent: 2em; text-align: justify;
+  margin: 0 0 1.3mm;
+}
+p.zh.compact { font-size: 7.45pt; line-height: 1.42; margin-bottom: 1mm; }
+p.zh.noindent { text-indent: 0; }
+.em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+
+/* 测绘图说框（纯 CSS 排版，零 SVG） */
+.survey-plate {
+  border: 1.4pt solid #2D6173;
+  padding: 1.4pt;
+  background: #F3EFE2;
+  margin: 1.8mm 0;
+}
+.survey-plate-in {
+  border: 0.6pt dashed #7A4F2B;
+  padding: 2mm 2.4mm;
+}
+.survey-head {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.8pt; font-weight: 700; color: #2D6173;
+  letter-spacing: 0.12em; text-align: center;
+  border-bottom: 1pt solid #D4A017;
+  padding-bottom: 1mm; margin-bottom: 1.4mm;
+}
+.elev-grid { width: 100%; border-collapse: collapse; margin: 1mm 0 1.2mm; table-layout: fixed; }
+.elev-grid td {
+  border: 0.5pt solid #7A4F2B;
+  padding: 1.2mm 1.6mm; vertical-align: bottom;
+  font-size: 6.8pt; text-align: center;
+  background: #F8F5EC;
+}
+.elev-bar-wrap {
+  height: 18mm; display: block;
+  border-bottom: 1pt solid #1F1F1D;
+  margin-bottom: 1mm; position: relative;
+}
+.elev-bar {
+  position: absolute; left: 22%; right: 22%; bottom: 0;
+  background: #7A4F2B; border-top: 2pt solid #D4A017;
+}
+.elev-bar.teal { background: #2D6173; }
+.elev-val {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.1pt; font-weight: 700; color: #1F1F1D;
+  font-variant-numeric: tabular-nums;
+}
+.plate-cap {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.9pt; line-height: 1.35; color: #4A463E;
+  text-align: center; margin-top: 1mm;
+}
+
+/* 133 线铜版照图目格 */
+.photo-grid { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 1.2mm 0 1.6mm; }
+.photo-grid td {
+  border: 0.6pt solid #7A4F2B;
+  background: #F4EFE0;
+  padding: 1.4mm 1.8mm;
+  vertical-align: top;
+  font-size: 6.9pt; line-height: 1.35;
+}
+.photo-num {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.8pt; font-weight: 700; color: #2D6173;
+  border-bottom: 0.5pt dotted #D4A017;
+  padding-bottom: 0.5mm; margin-bottom: 0.7mm;
+}
+
+/* 数据表格 */
+table.data-tbl {
+  width: 100%; border-collapse: collapse;
+  font-size: 6.8pt; line-height: 1.3;
+  margin: 0.8mm 0 1.6mm;
+}
+table.data-tbl th {
+  background: #EBE4D1;
+  border-top: 1.1pt solid #1F1F1D;
+  border-bottom: 0.9pt solid #7A4F2B;
+  border-left: 0.5pt solid #8C8270;
+  border-right: 0.5pt solid #8C8270;
+  padding: 1.5pt 2pt;
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-weight: 700; text-align: left; color: #1F1F1D;
+}
+table.data-tbl td {
+  border: 0.5pt solid #9E9480;
+  padding: 1.4pt 2pt; vertical-align: top;
+}
+table.data-tbl .num {
+  text-align: right; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 时代广告四格 */
+.ad-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 1.6mm; }
+.ad-tbl td { width: 50%; vertical-align: top; padding: 1.2mm; }
+.ad-card {
+  border: 1.2pt solid #7A4F2B;
+  padding: 1.2pt; background: #F4EFE0;
+}
+.ad-card-in {
+  border: 0.6pt solid #D4A017;
+  padding: 1.8mm 2.2mm;
+}
+.ad-h {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 7.9pt; font-weight: 700; color: #1F1F1D;
+  background: #EAE2CC; border-left: 3pt solid #D4A017;
+  padding: 1pt 3.5pt; margin-bottom: 1.2mm;
+  letter-spacing: 0.08em;
+}
+.ad-p {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7pt; line-height: 1.4; text-align: justify;
+  margin: 0 0 1mm;
+}
+.ad-foot {
+  font-family: "Local-NotoSansSC", sans-serif;
+  font-size: 6.4pt; color: #2D6173;
+  border-top: 0.5pt dotted #7A4F2B;
+  padding-top: 0.7mm; text-align: center;
+}
+.note-box {
+  border: 1pt solid #7A4F2B;
+  background: #F4EFE0;
+  padding: 1.8mm 2.4mm;
+  margin: 1.6mm 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一页：经典赭黄双线框封面 ==================== -->
+<section class="sheet cover-sheet">
+  <div class="cover-frame">
+    <div class="cover-inner">
+
+      <table class="cover-top-meta">
+        <tr>
+          <td style="width:34%;">第一卷第五期 · 总第五期</td>
+          <td style="width:38%;text-align:center;">承宪七年五月一日 星期三（戊午三月廿一）</td>
+          <td style="width:28%;text-align:right;">定价官圆四角</td>
+        </tr>
+      </table>
+
+      <h1 class="cover-title-zh">歐亞陸橋與邊疆紀行</h1>
+      <div class="cover-title-en">EURASIAN LANDBRIDGE &amp; FRONTIER GEOGRAPHIC</div>
+      <div class="cover-ochre-rule"></div>
+
+      <div class="cover-badge">◆ 创刊年度西域勘探专号 · 蒲昌海北洼复测与河西东段选线踏勘 ◆</div>
+
+      <div class="cover-toc">
+        <div class="cover-toc-head">本 期 核 心 目 次</div>
+
+        <div class="toc-item">
+          <div class="toc-kicker">【卷首西域水文地理实录】</div>
+          <div class="toc-h">循孔雀河故道复测蒲昌海北洼记</div>
+          <div class="toc-sub">蔡司精密经纬仪实测盐沼边界、七百七十八公尺洼底与白龙堆雅丹地貌（附十二幅 133 线铜版实照图目）</div>
+        </div>
+
+        <div class="toc-item">
+          <div class="toc-kicker">【欧亚陆桥选线专报】</div>
+          <div class="toc-h">河西走廊东段地质水源踏勘报告</div>
+          <div class="toc-sub">乌鞘岭至凉州、甘州商运汽车公路盘山中线选定与远期兰庭铁路穿山隧道初议（附五站高程降水量总表）</div>
+        </div>
+
+        <div class="toc-item">
+          <div class="toc-kicker">【天山北麓地质断面与驿道表】</div>
+          <div class="toc-h">庭州至伊丽果子沟地质断面实测</div>
+          <div class="toc-sub">查勘松树头达坂滑坡体与 1435mm 准轨挡雪棚选位，兼明高昌以西至疏勒未通铁道驿运现况</div>
+        </div>
+      </div>
+
+      <div class="cover-map-note">
+        <div class="cover-map-note-h">【本期附刊四色石印测绘折图说明】（原刊 64 页附四开全彩折图）</div>
+        <p class="cover-map-note-p">比例尺 1:500,000《蒲昌海及塔里木河下游实测水文地形图》：棕褐等高距百公尺、青灰蓝标示孔雀河残流与古湖岸线、赭黄标示白龙堆雅丹区，纠偏旧图南移百里之讹。本精编存本第三、四页全录其实测坐标与高程剖面。</p>
+      </div>
+
+      <div class="cover-footer">
+        <div class="cover-cities">庭州 · 疏勒 · 乌尔嘎（汗山大营） · 会宁（混同江津） · 联邦虚都</div>
+        <div class="cover-pub">东方地理学会欧亚陆桥勘测局编辑印行 · 1918年5月1日</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二页：循孔雀河故道复测蒲昌海北洼记 ==================== -->
+<section class="sheet inner-sheet">
+  <div class="inner-frame">
+    <div class="inner-box">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">歐亞陸橋與邊疆紀行 · 第一卷第五期</td>
+          <td style="width:34%;text-align:center;">总第五期 · 西域水文地理实录</td>
+          <td style="width:30%;text-align:right;">第二页 · 承宪七年五月一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【卷首西域勘探实录】东方地理学会戊午春蒲昌海复测报告</div>
+      <h2 class="art-h">循孔雀河故道复测蒲昌海北洼记</h2>
+      <div class="art-sub">经纬仪实测盐沼边界与白龙堆雅丹地貌　兼考塔里木河下游水脉变迁</div>
+      <div class="byline">东方地理学会西域勘测队队长 沈经纬・副队长 买买提江 承宪七年春实地测录</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:50%;">
+            <p class="zh compact">承宪七年春二月至四月，本会奉欧亚陆桥勘测局之命，组建西域水文地理复测队，一行十二人，携蔡司一秒级精密经纬仪二具、水准仪二具、气压高度计四具及耐寒干片照相机二部，雇双峰驼二十八峰，自高昌南下越库鲁克塔格余脉，循孔雀河干涸故道深入塔里木盆地东端，对素称「游移之泽」之<span class="em-dot">蒲昌海北洼</span>实施系统三角与水准复测。</p>
+
+            <div class="sub-h">一、孔雀河故道水脉与枯胡杨带</div>
+            <p class="zh compact">古籍所载蒲昌海，历代多言其烟波浩渺，然自清末以来，塔里木河与孔雀河下游河道屡次改徙，旧湖日渐萎缩。本队于三月初六抵铁板河口，循孔雀河故道东行一百四十余公里，沿途但见枯死胡杨林绵延数十里，树干扭曲如铁，河床细沙间仍存昔年冲积芦苇根茎与淡水螺壳。于铁板河口故道掘沙三公尺，尚可得微咸渗水，勉可供驼队饮用，过此以东则滴水无存。</p>
+
+            <div class="sub-h">二、北洼盐壳浪脊与饱和卤水</div>
+            <p class="zh compact" style="margin-bottom:0;">三月十七日，本队抵达蒲昌海北洼西缘。极目四望，不见浩瀚碧波，唯见无垠灰褐色坚硬盐壳，形如耕犁翻起之浪脊，坚硬异常，驼蹄踏之铿然有声。本队以北纬四十度二十九分、东经九十度零六分为基准点甲，向东南、正南、正东三向布设视距导线共一百八十六公里，实测北洼盐沼最深洼地海拔仅<span class="em-dot">七百七十八公尺</span>，较周边戈壁台地低出约三十二公尺。</p>
+          </td>
+
+          <td style="width:50%;">
+            <p class="zh compact">经钢钎钻探取样，北洼表层盐壳厚约三十五至六十公分，下伏饱和卤水层，含盐度高达每公升三百一十克，滴水不生草木，且卤水腐蚀极烈，驼队穿越盐壳时必须以厚牛皮裹护驼掌，日行不得逾二十公里，全部淡水须自铁板河口以牛皮囊满载随行，绝不可寄望沿途掘井。</p>
+
+            <div class="sub-h">三、白龙堆雅丹地貌与主导风向</div>
+            <p class="zh compact">自蒲昌海北洼东北行三十余公里，即入古称「白龙堆」之雅丹风蚀地貌区。强盛东北狂风经年累月剥蚀古湖相灰黄黏土层，雕琢出无数排列整齐之土丘与深槽，高者逾十五公尺，长逾百公尺，走向一致呈北东三十五度至南西二百一十五度，与当地主导风向完全吻合。每逢午后七级东北风骤起，细沙贴槽疾走，能见度不足十步，本队只得隐入背风深槽暂避，待晨昏风息方能架仪观测。</p>
+
+            <div class="sub-h">四、十二幅 133 线铜版实照摄制纪略</div>
+            <p class="zh compact" style="margin-bottom:0;">本队摄影技师张叔平君于晨昏侧光之际，以会宁远东照相器材行特供耐寒玻璃干片摄得实地影像四十余帧，本期原刊精选十二幅以一百三十三线铜版精印，涵括孔雀河枯胡杨、蒲昌海盐壳浪脊、蔡司经纬仪测站及白龙堆雅丹巨壁，悉数为本队实地曝光洗印，足资中外地学界考证西域气候干化与古道变迁之确证。</p>
+          </td>
+        </tr>
+      </table>
+
+      <div class="note-box" style="margin-top:2mm;">
+        <p class="zh compact noindent" style="margin-bottom:0;">测绘按语：旧传西人探险草图多将蒲昌海错绘于南移百里之台特玛洼地，经本队戊午春一百八十六公里闭合导线复核，北洼盐壳实为主湖干涸盆心，此次 1:500,000 四色石印折图已据实纠偏。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三页：蒲昌海测绘折图图说与十二幅铜版照图目 ==================== -->
+<section class="sheet inner-sheet">
+  <div class="inner-frame">
+    <div class="inner-box">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">歐亞陸橋與邊疆紀行 · 第一卷第五期</td>
+          <td style="width:34%;text-align:center;">总第五期 · 1:500,000 折图专页</td>
+          <td style="width:30%;text-align:right;">第三页 · 承宪七年五月一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar teal">【四色石印折图图说】蒲昌海及塔里木河下游实测水文地形图（1:500,000）</div>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:20%;">测站编号与地名</th>
+            <th style="width:22%;">实测经纬度</th>
+            <th style="width:11%;" class="num">海拔（公尺）</th>
+            <th style="width:21%;">地貌与盐壳厚度</th>
+            <th style="width:26%;">地下水与通行实况注脚</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>站甲・铁板河口故道</td>
+            <td>北纬 40°34′ 东经 89°42′</td>
+            <td class="num">812</td>
+            <td>冲积细沙・枯胡杨带</td>
+            <td>掘深三公尺见微咸水，可作驼饮</td>
+          </tr>
+          <tr>
+            <td>站乙・蒲昌海北洼西缘</td>
+            <td>北纬 40°29′ 东经 90°06′</td>
+            <td class="num">784</td>
+            <td>龟裂盐壳（厚 42 公分）</td>
+            <td>饱和卤水不可饮，须携全水</td>
+          </tr>
+          <tr>
+            <td>站丙・北洼盐沼中心点</td>
+            <td>北纬 40°18′ 东经 90°24′</td>
+            <td class="num">778</td>
+            <td>坚硬浪脊盐壳（厚 58 公分）</td>
+            <td>驼蹄易裂，须裹牛皮护掌慢行</td>
+          </tr>
+          <tr>
+            <td>站丁・白龙堆雅丹东壁</td>
+            <td>北纬 40°39′ 东经 90°48′</td>
+            <td class="num">826</td>
+            <td>风蚀黏土雅丹（高 14 公尺）</td>
+            <td>东北风常逾七级，避风槽宿营</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="survey-plate">
+        <div class="survey-plate-in">
+          <div class="survey-head">剖面图一：铁板河口—蒲昌海北洼—白龙堆雅丹东西向海拔高程实测剖面（单位：公尺）</div>
+          <table class="elev-grid">
+            <tr>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar" style="height:68%;"></div></div>
+                <div class="elev-val">812 公尺</div>
+                <div>站甲・铁板河口</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar teal" style="height:40%;"></div></div>
+                <div class="elev-val">784 公尺</div>
+                <div>站乙・北洼西缘</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar teal" style="height:32%;"></div></div>
+                <div class="elev-val">778 公尺</div>
+                <div>站丙・盐沼盆心</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar" style="height:82%;"></div></div>
+                <div class="elev-val">826 公尺</div>
+                <div>站丁・白龙堆雅丹</div>
+              </td>
+            </tr>
+          </table>
+          <div class="plate-cap">注：北洼盆心较周边戈壁及雅丹台地低出三十二至四十八公尺，表层坚硬盐壳下伏每公升三百一十克高浓卤水。</div>
+        </div>
+      </div>
+
+      <div class="sec-bar brown" style="margin-top:2.2mm;">【原刊十二幅 133 线铜版实照图目与摄影手记】（张叔平 戊午春摄）</div>
+
+      <table class="photo-grid">
+        <tr>
+          <td style="width:33.3%;">
+            <div class="photo-num">图版一至四 · 孔雀河故道</div>
+            一、铁板河口春季残流与掘井取水；二、十里枯胡杨林群落；三、干涸河床冲积芦苇根茎；四、双峰驼队沿故道东进远眺。
+          </td>
+          <td style="width:33.3%;">
+            <div class="photo-num">图版五至八 · 北洼盐沼实测</div>
+            五、蒲昌海北洼龟裂盐壳近影；六、耕犁状盐浪脊与牛皮护掌驼蹄；七、蔡司一秒经纬仪基准点甲作业；八、钻探取样饱和卤水井。
+          </td>
+          <td style="width:33.4%;">
+            <div class="photo-num">图版九至十二 · 白龙堆雅丹</div>
+            九、白龙堆十四公尺黏土雅丹巨壁；十、北东向风蚀深槽与古烽燧残垣；十一、七级风沙下驼队避风槽宿营；十二、测绘队收队合影。
+          </td>
+        </tr>
+      </table>
+
+      <div class="note-box">
+        <p class="zh compact noindent" style="margin-bottom:0;">石印折图印制注记：原刊四开折图采四色石印精制——墨黑印经纬网格与注记，棕褐印百公尺等高线，青灰蓝印孔雀河残流与古湖岸，赭黄印白龙堆雅丹区与古驿道，学会会员可凭会员证向联邦虚都本会档案室另购平摊未折挂图（每幅官圆八角）。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四页：河西走廊东段地质水源踏勘报告 ==================== -->
+<section class="sheet inner-sheet">
+  <div class="inner-frame">
+    <div class="inner-box">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">歐亞陸橋與邊疆紀行 · 第一卷第五期</td>
+          <td style="width:34%;text-align:center;">总第五期 · 河西陆桥选线专报</td>
+          <td style="width:30%;text-align:right;">第四页 · 承宪七年五月一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar brown">【欧亚陆桥选线专报】乌鞘岭至凉州甘州地质水源踏勘报告</div>
+      <h2 class="art-h">河西走廊东段地质水源踏勘报告</h2>
+      <div class="art-sub">商运汽车公路盘山中线选定与远期兰庭铁路穿山隧道初议</div>
+      <div class="byline">欧亚陆桥勘测局河西工程组 总勘测师 顾衡之・地质员 齐敬之 戊午春踏勘呈报</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:50%;">
+            <p class="zh compact">欧亚陆桥之宏图，旨在贯通帝国腹地与西域边疆。然自兰台（金城）西出河西走廊，历来商旅运茶运棉悉赖马车驼队，翻越乌鞘岭动辄数日，遇雪则阻绝不通。承宪七年春，本局派工程地质组自兰台出发，西经永登、乌鞘岭、凉州（武威）、永昌抵甘州（张掖），全长五百四十公里，专司公路路基与远期兰庭铁路地质水源踏勘，以期两年内先通商运汽车公路。</p>
+            <div class="sub-h">一、乌鞘岭垭口地质与盘山中线</div>
+            <p class="zh compact" style="margin-bottom:0;">乌鞘岭乃河西走廊东段第一险关，主垭口实测海拔<span class="em-dot">二千九百八十五公尺</span>，基岩以寒武系变质砂岩与板岩为主，冬季积雪期长达五个月。经踏勘比较三线：中线循古驿道盘山而上，最大纵坡可压减至百分之六点五，砾石砂料就地可取，预计官圆四十二万圆即可于承宪九年（1920）率先通车兰台—凉州—肃州商运公路；至于远期兰庭铁路，则须于海拔二千六百八十公尺处预留三点八公里穿山隧道线位。</p>
+          </td>
+
+          <td style="width:50%;">
+            <div class="sub-h">二、凉州至甘州冲积扇水源与土质</div>
+            <p class="zh compact">出乌鞘岭西入凉州、甘州平原，南倚祁连雪山，北临沙缘，地势骤然平缓，尽属山前洪积砾石与黄土冲积扇。本组逐站查验石羊河、黑河诸支流春季流量与沿途水井深度：凉州城外砾石层厚实，承压力极佳，无需大面积换填即可直接压筑公路路基及远期铁道道床。</p>
+            <p class="zh compact" style="margin-bottom:0;">惟永昌至山丹间六十公里戈壁滩地，年降水量不足一百三十公厘，沿途淡水井稀少，未来修筑公路宿站及远期铁道蒸汽机车给水站，须在山丹河引渠蓄水，并设铁制高位水塔二座。甘州东郊黑河水源丰沛，土质平坦，极宜规划为河西中段大型给水站与棉茶转运货场。</p>
+          </td>
+        </tr>
+      </table>
+
+      <div class="survey-plate" style="margin-top:2mm;">
+        <div class="survey-plate-in">
+          <div class="survey-head">剖面图二：兰台—乌鞘岭—凉州—永昌—甘州高程实测剖面（单位：公尺｜满尺 3,200 公尺）</div>
+          <table class="elev-grid">
+            <tr>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar teal" style="height:48%;"></div></div>
+                <div class="elev-val">1,520</div>
+                <div>兰台西关</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar" style="height:93%;"></div></div>
+                <div class="elev-val">2,985</div>
+                <div>乌鞘岭垭口</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar teal" style="height:48%;"></div></div>
+                <div class="elev-val">1,532</div>
+                <div>凉州南门</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar" style="height:62%;"></div></div>
+                <div class="elev-val">1,980</div>
+                <div>永昌丰乐堡</div>
+              </td>
+              <td>
+                <div class="elev-bar-wrap"><div class="elev-bar teal" style="height:46%;"></div></div>
+                <div class="elev-val">1,474</div>
+                <div>甘州东郊</div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:17%;">踏勘站位</th>
+            <th style="width:11%;" class="num">里程(公里)</th>
+            <th style="width:11%;" class="num">海拔(公尺)</th>
+            <th style="width:12%;" class="num">降水(公厘)</th>
+            <th style="width:20%;">表层地质与评级</th>
+            <th style="width:29%;">公路与远期铁道选线意见</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>兰台（金城）西关</td>
+            <td class="num">0</td>
+            <td class="num">1,520</td>
+            <td class="num">328</td>
+            <td>黄河阶地黄土・甲等</td>
+            <td>河西公路暨兰庭铁路东端总起点</td>
+          </tr>
+          <tr>
+            <td>乌鞘岭主垭口</td>
+            <td class="num">168</td>
+            <td class="num">2,985</td>
+            <td class="num">412</td>
+            <td>变质砂岩碎屑・丙等</td>
+            <td>公路采盘山中线；铁道留隧道位</td>
+          </tr>
+          <tr>
+            <td>凉州（武威）南门</td>
+            <td class="num">275</td>
+            <td class="num">1,532</td>
+            <td class="num">162</td>
+            <td>祁连洪积砾石・甲等</td>
+            <td>宜设商车总站与大修机厂</td>
+          </tr>
+          <tr>
+            <td>永昌丰乐堡</td>
+            <td class="num">352</td>
+            <td class="num">1,980</td>
+            <td class="num">185</td>
+            <td>砾石夹风成沙・乙等</td>
+            <td>须防春风沙埋，增砌防沙矮墙</td>
+          </tr>
+          <tr>
+            <td>甘州（张掖）东郊</td>
+            <td class="num">512</td>
+            <td class="num">1,474</td>
+            <td class="num">129</td>
+            <td>黑河冲积壤土・甲等</td>
+            <td>水源丰沛，宜建给水站与货场</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第五页：果子沟地质断面实测与驿道里程总表 ==================== -->
+<section class="sheet inner-sheet">
+  <div class="inner-frame">
+    <div class="inner-box">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">歐亞陸橋與邊疆紀行 · 第一卷第五期</td>
+          <td style="width:34%;text-align:center;">总第五期 · 天山地质与驿道总表</td>
+          <td style="width:30%;text-align:right;">第五页 · 承宪七年五月一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【天山北麓地质专论】庭州至伊丽果子沟地质断面实测纪略</div>
+      <h2 class="art-h" style="font-size:13pt;">庭州至伊丽果子沟地质断面实测与天山北麓交通纪略</h2>
+      <div class="byline">本刊特约地质访员 贺昌言 承宪七年三月实地查勘</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:50%;">
+            <p class="zh compact">天山北麓乃西域膏腴之地，庭州（北麓重镇）西经玛纳斯、精河至伊丽河谷，自古为草原牧场与农耕沃野。惟精河以西欲入伊丽，必越松树头达坂与长达二十八公里之<span class="em-dot">果子沟峡谷</span>。本刊访员于承宪七年三月随工程测量员深入果子沟，实测峡谷纵横地质断面，为天山北麓 1435mm 准轨干线选线与桥涵设计备录确据。</p>
+            <p class="zh compact" style="margin-bottom:0;">果子沟两岸山势峭拔，松杉蔽日，实测峡谷底部海拔由南口一千一百五十公尺骤升至松树头达坂二千零八十公尺，沟底溪流曲折，春季融雪水势湍急。据钻孔与岩壁剖面观测，峡谷下段多属石炭纪灰岩，岩体坚固，适宜开凿半壁路基与石拱涵洞；上段陡坡则覆有厚达三至五公尺之冰碛碎石与黄土滑坡体，每逢早春解冻极易发生雪崩与土石滑落。</p>
+          </td>
+
+          <td style="width:50%;">
+            <p class="zh compact">工程组据此拟定：将来庭州—伊丽 1435mm 准轨穿越果子沟时，上段必须避开松散滑坡面，并以粗大天山云杉与块石构筑斜顶挡雪棚护轨，方可确保冬春行车无虞。</p>
+            <div class="note-box" style="margin-top:1.4mm;margin-bottom:0;">
+              <p class="zh compact noindent" style="margin-bottom:0;">西域路况郑重声明：目前西域铁道建设方处初创规划与北麓勘测阶段，<span class="em-dot">高昌以西经焉耆至疏勒全长一千二百八十公里仍完全未通铁道</span>。今后相当时期内，南疆长绒棉、于阗玉石东运，以及中原砖茶、细布西入疏勒，仍须全赖官商驼帮与双轮大车按驿接驳，凡欲西行者务请备足干粮、水囊与官圆盘缠。</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="sec-bar teal" style="margin-top:2.8mm;">【边疆商旅实用总表】承宪七年春河西暨西域主要驿道里程与通行实况表</div>
+      <div class="art-sub" style="text-align:left;margin-bottom:1mm;">东方地理学会欧亚陆桥勘测局戊午年四月实测核定｜旅费脚力一律折合帝国官圆</div>
+
+      <table class="data-tbl">
+        <thead>
+          <tr>
+            <th style="width:17%;">驿道区段</th>
+            <th style="width:22%;">现行交通方式</th>
+            <th style="width:10%;" class="num">里程</th>
+            <th style="width:11%;">春季耗时</th>
+            <th style="width:18%;" class="num">客旅 / 驮运官圆</th>
+            <th style="width:22%;">沿途水源与通行注脚</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>兰台—凉州—甘州</td>
+            <td>官办驿道马车・驼帮</td>
+            <td class="num">512 公里</td>
+            <td>14 至 16 日</td>
+            <td class="num">大车百斤 3.80 圆</td>
+            <td>乌鞘岭春雪未消，公路正勘测</td>
+          </tr>
+          <tr>
+            <td>甘州—肃州—高昌</td>
+            <td>戈壁大车・双峰驼帮</td>
+            <td class="num">980 公里</td>
+            <td>26 至 30 日</td>
+            <td class="num">单峰驼 12.60 圆</td>
+            <td>出嘉峪关须结帮夜行避风</td>
+          </tr>
+          <tr>
+            <td>庭州—精河—伊丽</td>
+            <td>山地大车・马队（准轨勘测）</td>
+            <td class="num">640 公里</td>
+            <td>16 至 18 日</td>
+            <td class="num">驿车包座 22.00 圆</td>
+            <td>果子沟春融泥泞，限载通行</td>
+          </tr>
+          <tr>
+            <td>高昌—焉耆—疏勒</td>
+            <td>未通铁道・纯赖驼帮大车</td>
+            <td class="num">1,280 公里</td>
+            <td>30 至 34 日</td>
+            <td class="num">单峰驼 15.80 圆</td>
+            <td>孔雀河沿线水草尚可，防春沙</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="survey-plate" style="margin-top:2.2mm;">
+        <div class="survey-plate-in">
+          <div class="survey-head">果子沟峡谷地质断面分带实测简表（南口至松树头达坂全长 28 公里）</div>
+          <table class="data-tbl" style="margin-bottom:0;">
+            <thead>
+              <tr>
+                <th style="width:24%;">峡谷区段</th>
+                <th style="width:18%;" class="num">海拔跨度（公尺）</th>
+                <th style="width:24%;">主要岩层与表土</th>
+                <th style="width:34%;">1435mm 准轨预留工程对策</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>南口至将军沟下段</td>
+                <td class="num">1,150 — 1,460</td>
+                <td>石炭纪坚硬灰岩</td>
+                <td>适宜爆破开凿半壁路基与石拱桥涵</td>
+              </tr>
+              <tr>
+                <td>二道桥至黑山头中段</td>
+                <td class="num">1,460 — 1,780</td>
+                <td>灰岩夹砾石冲积阶地</td>
+                <td>沿东岸避让春汛冲沟，砌护坡挡墙</td>
+              </tr>
+              <tr>
+                <td>松树头达坂陡坡上段</td>
+                <td class="num">1,780 — 2,080</td>
+                <td>冰碛碎石与黄土滑坡体</td>
+                <td>严避松散坡面，筑云杉块石挡雪棚</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第六页：时代商启四格与学会版权 ==================== -->
+<section class="sheet inner-sheet">
+  <div class="inner-frame">
+    <div class="inner-box">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:36%;">歐亞陸橋與邊疆紀行 · 第一卷第五期</td>
+          <td style="width:34%;text-align:center;">总第五期 · 时代商启与学会通告</td>
+          <td style="width:30%;text-align:right;">第六页 · 承宪七年五月一日</td>
+        </tr>
+      </table>
+
+      <div class="sec-bar">【欧亚陆桥远景形象与边疆测绘器材商启】承宪七年五月刊</div>
+
+      <table class="ad-tbl">
+        <tr>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-h">【关东兴安欧亚陆桥实业总公司】远景形象启事</div>
+              <p class="ad-p">自混同江畔会宁冰原，历漠北乌尔嘎大营，经河西走廊而直抵天山南北，乃帝国未来百年商贸大动脉所在。</p>
+              <p class="ad-p">本公司与帝国铁道工程界、东方地理学会通力合作，矢志推进准轨干线西延、河西商运公路修筑及边疆物产开发，使关东大豆木材、河西药材皮毛与西域长绒棉互通有无，共襄实业盛举。</p>
+              <div class="ad-foot">总公司：会宁混同江津 · 办事处：联邦虚都、兰台、庭州</div>
+            </div></div>
+          </td>
+
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-h">【联邦虚都蔡司光学代理行】精密经纬仪现货</div>
+              <p class="ad-p">工欲善其事，必先利其器。本行专理泰西蔡司（Zeiss）一秒及十秒级精密经纬仪、自动水准仪、地质罗盘及登山气压高度计，悉数经光学实验室校验精度，抗寒防沙，最宜西域、河西及漠北测绘队野外作业。</p>
+              <p class="ad-p">一秒精密经纬仪连硬木脚架每具定价官圆三百八十圆；轻便地质罗盘每具官圆十二圆五角。东方地理学会会员及官办勘测局九五折优待，免费光学调校。</p>
+              <div class="ad-foot">联邦虚都商埠西大街十四号 · 函电即复</div>
+            </div></div>
+          </td>
+        </tr>
+
+        <tr>
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-h">【会宁远东照相器材行】耐寒玻璃干片邮售</div>
+              <p class="ad-p">边疆塞外昼夜温差剧烈，寻常药膜干片遇严寒干沙极易龟裂发灰。本行特备耐寒高感度玻璃干片（四寸乘五寸、六寸半乘八寸半两种）及防沙柚木野外折叠暗箱，本期蒲昌海北洼十二幅铜版实照即全数采用本行干片摄制。</p>
+              <p class="ad-p">耐寒玻璃干片每打十二片定价官圆二圆四角；显影定影药粉套装每盒官圆八角五分。接受官圆邮汇，妥慎木箱打包寄递全国各埠。</p>
+              <div class="ad-foot">会宁江津大街三十八号 · 远东照相器材行总号</div>
+            </div></div>
+          </td>
+
+          <td>
+            <div class="ad-card"><div class="ad-card-in">
+              <div class="ad-h">【东方地理学会】承宪七年会员征集暨征稿启事</div>
+              <p class="ad-p">本会于承宪七年元月创设《欧亚陆桥与边疆纪行》月刊，专载边疆山川实测、地质水文报告、驿道商情与精密舆图。凡海内地理学者、路矿工程技师及边疆行旅同好，均可函请入会。</p>
+              <p class="ad-p">全年会费官圆四圆八角，按月赠阅本刊十二期及全年四色石印测绘折图；倘蒙赐寄实地测绘稿件及清晰干片照片，一经采用，每千字致酬官圆四圆至八圆。</p>
+              <div class="ad-foot">会址：联邦虚都东方地理学会大楼 · 各边疆分会代收</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="note-box" style="margin-top:3mm;">
+        <div class="sub-h" style="margin-top:0;">下期预告（第一卷第六期 · 承宪七年六月一日出版）</div>
+        <p class="zh compact noindent" style="margin-bottom:0;">一、宣化（张垣）至乌尔嘎（汗山大营）漠南商道草场水源实测记；二、于阗河谷秋季捞玉古俗与昆仑北麓地质标本图录；三、四色石印折图《漠北鄂尔浑河至克鲁伦河驿道略图》（1:1,000,000）。敬请海内会员与读友垂注。</p>
+      </div>
+
+      <div style="position:absolute;left:4mm;right:4mm;bottom:3mm;border-top:1.4pt double #1F1F1D;padding-top:1.6mm;font-size:6.6pt;line-height:1.4;color:#4A463E;font-family:'Local-NotoSansSC',sans-serif;">
+        出版版权：东方地理学会欧亚陆桥勘测局编辑印行｜主笔：沈经纬｜测绘主任：顾衡之｜发行地：庭州・疏勒・乌尔嘎・会宁・联邦虚都｜定价：每册官圆四角，全年会费官圆四圆八角｜本刊所有运价、仪器及稿酬一律以帝国官圆计。
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

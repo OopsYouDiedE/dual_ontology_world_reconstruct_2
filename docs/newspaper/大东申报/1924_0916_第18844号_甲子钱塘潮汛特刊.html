@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大東申報 第一万八千八百四十四号（甲子钱塘潮汛特刊）— 承宪十三年九月十六日</title>
+<link rel="stylesheet" href="../fonts/1922_fonts.css">
+<style>
+@page { size: 240mm 304mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #D5CEBC;
+  color: #1A1A18;
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-weight: 400;
+}
+@media screen {
+  body { padding: 14px 0 26px; }
+  .sheet {
+    margin: 0 auto 20px;
+    border: 1px solid #4F4D46;
+  }
+}
+.sheet {
+  width: 240mm; height: 304mm;
+  margin: 0 auto;
+  padding: 5.5mm 6mm 5.5mm;
+  background: #EFEAD8;
+  position: relative;
+  overflow: hidden;
+  page-break-after: always;
+}
+.sheet:last-child { page-break-after: auto; }
+.sheet-frame {
+  border: 2pt solid #1A1A18;
+  padding: 1.8pt;
+  width: 100%; height: 293mm;
+  position: relative;
+}
+.sheet-inner {
+  border: 0.75pt solid #4F4D46;
+  padding: 3mm 3.4mm 2.8mm;
+  width: 100%; height: 100%;
+  position: relative;
+}
+
+/* 报头与报耳（纯单色铅版） */
+.mast-tbl { width: 100%; border-collapse: collapse; margin-bottom: 1.2mm; }
+.mast-tbl td { vertical-align: middle; }
+.ear-cell { width: 53mm; }
+.ear-box { border: 1.4pt solid #1A1A18; padding: 1.3pt; background: #EAE4D0; }
+.ear-in { border: 0.6pt solid #4F4D46; padding: 1.4mm 1.8mm; text-align: center; }
+.ear-title {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 9pt; font-weight: 700; letter-spacing: 0.14em;
+  border-bottom: 0.6pt solid #1A1A18; padding-bottom: 1pt; margin-bottom: 1.2pt;
+}
+.ear-text {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 6.9pt; line-height: 1.32; color: #1A1A18;
+}
+.mast-center { text-align: center; padding: 0 2mm; }
+.mast-title {
+  font-family: "Local-YujiSyuku", "Local-CactusClassicalSerif", serif;
+  font-size: 32pt; font-weight: 400; letter-spacing: 0.34em;
+  line-height: 1.02; margin: 0; padding-left: 0.34em; color: #1A1A18;
+}
+.mast-en {
+  font-family: "Local-OldStandard", serif;
+  font-size: 7pt; letter-spacing: 0.2em; color: #4F4D46;
+  margin-top: 1.5pt;
+}
+.mast-sub {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt; letter-spacing: 0.14em; color: #1A1A18;
+  margin-top: 1.2pt;
+}
+
+.orn-rule {
+  border-top: 1.4pt solid #1A1A18;
+  border-bottom: 0.6pt solid #4F4D46;
+  padding: 0.6pt 0;
+  margin: 0.8mm 0 1.2mm;
+  text-align: center;
+  font-size: 5.5pt;
+  letter-spacing: 0.55em;
+  color: #4F4D46;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dateline-tbl {
+  width: 100%; border-collapse: collapse;
+  border-bottom: 1.4pt double #1A1A18;
+  margin-bottom: 1.8mm;
+}
+.dateline-tbl td {
+  padding: 0.5mm 0 1mm;
+  font-size: 7.1pt;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+}
+.folio-tbl {
+  width: 100%; border-collapse: collapse;
+  border-bottom: 1.6pt double #1A1A18;
+  margin-bottom: 2mm;
+}
+.folio-tbl td {
+  padding: 0.4mm 0 0.9mm;
+  font-size: 7.3pt;
+  font-family: "Local-NotoSerifSC", serif;
+}
+
+/* 头版全版商广网格 */
+.ad-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ad-grid td { vertical-align: top; padding: 0 1.6mm; }
+.ad-grid td:first-child { padding-left: 0; }
+.ad-grid td:last-child { padding-right: 0; }
+.ad-box {
+  border: 1.5pt solid #1A1A18;
+  padding: 1.5pt;
+  background: #ECE6D3;
+  margin-bottom: 2mm;
+}
+.ad-box:last-child { margin-bottom: 0; }
+.ad-in { border: 0.65pt solid #4F4D46; padding: 2mm 2.3mm; }
+.ad-in.double { border: 1.6pt double #1A1A18; }
+.ad-in.dashed { border: 0.75pt dashed #1A1A18; }
+.ad-bar {
+  background: #1A1A18; color: #EFEAD8;
+  text-align: center; padding: 1.8pt 4pt;
+  margin: -2mm -2.3mm 1.6mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8.8pt; font-weight: 700; letter-spacing: 0.18em;
+}
+.ad-bar.muted { background: #4F4D46; }
+.ad-h {
+  font-family: "Local-YujiSyuku", "Local-NotoSerifSC", serif;
+  font-size: 13pt; font-weight: 400; letter-spacing: 0.14em;
+  text-align: center; line-height: 1.2; margin: 0 0 1mm;
+}
+.ad-sub {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.3pt; letter-spacing: 0.1em; text-align: center;
+  border-top: 0.6pt solid #4F4D46; border-bottom: 0.6pt solid #4F4D46;
+  padding: 1pt 0; margin: 0 0 1.4mm; color: #1A1A18;
+}
+.ad-p {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.4pt; line-height: 1.44; text-align: justify;
+  text-indent: 2em; margin: 0 0 1mm;
+}
+.ad-p.noindent { text-indent: 0; }
+.ad-list {
+  margin: 0.8mm 0 1.2mm; padding-left: 1.4em;
+  font-size: 7.2pt; line-height: 1.42;
+}
+.ad-list li { margin-bottom: 0.6mm; }
+.ad-foot {
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+  font-size: 6.8pt; text-align: center; letter-spacing: 0.08em;
+  border-top: 0.5pt dotted #4F4D46; padding-top: 1mm; margin-top: 1.2mm;
+  color: #4F4D46;
+}
+
+/* 版面栏带与标题 */
+.sec-banner {
+  background: #1A1A18; color: #EFEAD8;
+  padding: 1.5pt 5pt; margin-bottom: 1.8mm;
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8pt; font-weight: 700; letter-spacing: 0.22em;
+}
+.sec-banner.sub { background: #4F4D46; }
+.lead-head {
+  font-family: "Local-YujiSyuku", "Local-NotoSerifSC", serif;
+  font-size: 16.5pt; font-weight: 400; letter-spacing: 0.1em;
+  line-height: 1.2; text-align: center;
+  margin: 0 0 1.2mm; color: #1A1A18;
+}
+.lead-deck {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.4pt; letter-spacing: 0.1em; text-align: center;
+  border-top: 0.7pt solid #1A1A18; border-bottom: 0.7pt solid #1A1A18;
+  padding: 1pt 0; margin: 0 0 1.8mm; color: #4F4D46;
+}
+.art-h {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 11.4pt; font-weight: 700; line-height: 1.25;
+  letter-spacing: 0.06em; margin: 0 0 1.2mm;
+  border-bottom: 0.8pt solid #4F4D46; padding-bottom: 0.8mm;
+}
+.art-sub {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 7.6pt; color: #4F4D46; margin: 0 0 1.2mm;
+}
+
+/* 竖排特栏（承袭江南大报横格密排竖文风骨） */
+.v-tier {
+  border-bottom: 1.2pt solid #1A1A18;
+  padding-bottom: 2mm;
+  margin-bottom: 2mm;
+}
+.v-article {
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  width: 100%;
+  overflow: hidden;
+  border: 0.75pt solid #4F4D46;
+  background: #EFEAD8;
+  padding: 2.2mm 2.4mm;
+}
+.v-h {
+  font-family: "Local-YujiSyuku", "Local-NotoSerifSC", serif;
+  font-size: 12.6pt; font-weight: 400; letter-spacing: 0.12em;
+  line-height: 1.25; margin: 0 0 0 2.4mm;
+  padding-left: 1.8mm;
+  border-left: 1.1pt double #1A1A18;
+  color: #1A1A18;
+}
+.v-p {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.9pt; line-height: 1.62; letter-spacing: 0.03em;
+  text-indent: 2em; text-align: justify;
+  margin: 0 0 0 1.4mm;
+}
+.v-p:last-child { margin-left: 0; }
+
+/* 横排多栏与正文 */
+.cols-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.cols-tbl > tbody > tr > td {
+  vertical-align: top; padding: 0 2.4mm;
+  border-right: 0.65pt solid #4F4D46;
+}
+.cols-tbl > tbody > tr > td:first-child { padding-left: 0; }
+.cols-tbl > tbody > tr > td:last-child { padding-right: 0; border-right: none; }
+
+p.zh {
+  font-family: "Local-CactusClassicalSerif", "Local-NotoSerifSC", serif;
+  font-size: 7.9pt; line-height: 1.48; letter-spacing: 0.02em;
+  text-indent: 2em; text-align: justify; margin: 0 0 1.3mm;
+}
+p.zh.compact { font-size: 7.5pt; line-height: 1.42; margin-bottom: 1.1mm; }
+p.zh.noindent { text-indent: 0; }
+.wire-tag {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  color: #4F4D46;
+}
+.em-dot {
+  text-emphasis: filled dot;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: filled dot;
+  -webkit-text-emphasis-position: under;
+}
+
+/* 纯单色铅版表格 */
+table.press-tbl {
+  width: 100%; border-collapse: collapse;
+  font-size: 7pt; line-height: 1.32;
+  margin: 0.8mm 0 1.6mm;
+}
+table.press-tbl th {
+  background: #E4DEC9;
+  border-top: 1.1pt solid #1A1A18;
+  border-bottom: 0.9pt solid #1A1A18;
+  border-left: 0.5pt solid #4F4D46;
+  border-right: 0.5pt solid #4F4D46;
+  padding: 1.7pt 2.4pt;
+  font-family: "Local-NotoSerifSC", serif;
+  font-weight: 700; text-align: left;
+}
+table.press-tbl td {
+  border: 0.5pt solid #6A665C;
+  padding: 1.6pt 2.4pt; vertical-align: top;
+}
+table.press-tbl .num {
+  text-align: right; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 纯 CSS 钱塘潮涌高度实测标尺图（零 SVG） */
+.tide-plate {
+  border: 1.3pt solid #1A1A18;
+  padding: 1.4pt;
+  background: #EAE4D0;
+  margin: 1.6mm 0 2mm;
+}
+.tide-plate-in {
+  border: 0.6pt dashed #4F4D46;
+  padding: 2mm 2.4mm;
+}
+.tide-plate-head {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 8pt; font-weight: 700; letter-spacing: 0.14em;
+  text-align: center; border-bottom: 0.8pt solid #1A1A18;
+  padding-bottom: 1mm; margin-bottom: 1.6mm;
+}
+.tide-bars { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tide-bars td {
+  border: 0.5pt solid #4F4D46;
+  padding: 1.4mm 1.8mm;
+  text-align: center; vertical-align: bottom;
+  background: #EFEAD8; font-size: 7pt;
+}
+.tide-well {
+  height: 22mm; position: relative;
+  border-bottom: 1.2pt solid #1A1A18;
+  margin-bottom: 1mm;
+}
+.tide-col {
+  position: absolute; left: 26%; right: 26%; bottom: 0;
+  background: #1A1A18;
+  border-top: 2pt solid #4F4D46;
+}
+.tide-col.mid { background: #4F4D46; }
+.tide-val {
+  font-family: "Local-NotoSerifSC", serif;
+  font-size: 7.4pt; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tide-cap {
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 6.9pt; color: #4F4D46; text-align: center;
+  margin-top: 1.2mm;
+}
+
+/* 简讯与副刊框 */
+.brief-box {
+  border: 1pt solid #1A1A18;
+  background: #EAE4D0;
+  padding: 1.8mm 2.2mm;
+  margin-bottom: 1.8mm;
+}
+.brief-item {
+  border-bottom: 0.5pt dotted #4F4D46;
+  padding-bottom: 1.2mm; margin-bottom: 1.2mm;
+  font-size: 7.5pt; line-height: 1.42; text-align: justify;
+}
+.brief-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.poem-box {
+  border: 1.2pt double #1A1A18;
+  background: #ECE6D3;
+  padding: 2mm 3mm;
+  margin: 1.8mm 0;
+  text-align: center;
+  font-family: "Local-LXGWWenKai", "Local-NotoSerifSC", serif;
+  font-size: 8.6pt; line-height: 1.7; letter-spacing: 0.14em;
+}
+.colophon-box {
+  position: absolute;
+  left: 3.4mm; right: 3.4mm; bottom: 2.8mm;
+  border-top: 1.5pt double #1A1A18;
+  padding-top: 1.6mm;
+  font-size: 6.8pt; line-height: 1.38;
+  color: #4F4D46;
+  font-family: "Local-ZhuqueFangsong", "Local-NotoSerifSC", serif;
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 第一版：报头与头版全版商广 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="mast-tbl">
+        <tr>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-in">
+              <div class="ear-title">江海鼎丰观潮专轮</div>
+              <div class="ear-text">甲子八月十八盐官专航<br>秋粮包舱官圆特惠运价<br>申江黄浦津十六铺总栈</div>
+            </div></div>
+          </td>
+          <td class="mast-center">
+            <h1 class="mast-title">大東申報</h1>
+            <div class="mast-en">THE GREAT EASTERN SHUN PAO</div>
+            <div class="mast-sub">承宪十三年甲子钱塘潮汛特刊 · 百年江南商报</div>
+          </td>
+          <td class="ear-cell">
+            <div class="ear-box"><div class="ear-in">
+              <div class="ear-title">申江大东百货公司</div>
+              <div class="ear-text">承宪十三年仲秋新装大展<br>精纺哔叽・临安双绉<br>华洋共管界大马路中段</div>
+            </div></div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="orn-rule">◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆ ◆</div>
+
+      <table class="dateline-tbl">
+        <tr>
+          <td style="width:33%;">第一万八千八百四十四号（原刊十六版）</td>
+          <td style="width:38%;text-align:center;">承宪十三年九月十六日 星期二（岁次甲子八月十八 · 钱塘潮日）</td>
+          <td style="width:29%;text-align:right;">本埠零售官圆三分 · 外埠四分</td>
+        </tr>
+      </table>
+
+      <!-- 头版通栏主广：江海鼎丰盐官观潮专轮暨秋粮包舱 -->
+      <div class="ad-box">
+        <div class="ad-in double">
+          <div class="ad-bar">【江海鼎丰轮船股份有限公司】甲子八月十八盐官观潮专轮暨秋粮包舱运价总启</div>
+          <div class="ad-h">盐官观潮双轮齐发 · 江南秋粮包舱特惠</div>
+          <div class="ad-sub">申江黄浦津十六铺公栈启碇 · 直抵盐官观潮石塘锚地 · 附赠实测潮汛简图</div>
+          <p class="ad-p">兹逢承宪十三年岁次甲子八月十八钱塘秋潮大汛，江海风清，海门银涛尤胜往岁。本公司特调新式双螺旋浅水钢轮「钱江号」「定海号」二艘，于本日黎明自申江黄浦津十六铺公栈启碇，直抵钱塘江北岸盐官观潮石塘外锚地，并备驳船接送客旅登岸观潮。凡乘专轮者，均附赠本埠茶点及盐官塘工局实测潮汛简图一纸。</p>
+          <table class="press-tbl">
+            <thead>
+              <tr>
+                <th style="width:24%;">专轮与包舱类别</th>
+                <th style="width:24%;">启碇码头与航线</th>
+                <th style="width:18%;">开行时刻</th>
+                <th style="width:16%;" class="num">官圆定章价目</th>
+                <th style="width:18%;">随船附注</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>盐官观潮专轮头等官舱</td>
+                <td>黄浦津十六铺—盐官</td>
+                <td>晨五时半开・晚八时返</td>
+                <td class="num">往返 4.20 圆</td>
+                <td>含正餐二顿及望远镜</td>
+              </tr>
+              <tr>
+                <td>盐官观潮专轮统舱</td>
+                <td>黄浦津十六铺—盐官</td>
+                <td>晨五时半开・晚八时返</td>
+                <td class="num">往返 1.80 圆</td>
+                <td>配医官及救生衣具</td>
+              </tr>
+              <tr>
+                <td>江南新粳米秋粮包舱</td>
+                <td>姑苏・梁溪・虞山—申江</td>
+                <td>按日配载・随到随驳</td>
+                <td class="num">每石 0.22 圆</td>
+                <td>百石起包，免栈租三日</td>
+              </tr>
+              <tr>
+                <td>金陵龙江关新码头班轮</td>
+                <td>黄浦津—京口—龙江关</td>
+                <td>每日午后五时正开</td>
+                <td class="num">统舱 1.40 圆</td>
+                <td>靠泊三号深水钢趸</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ad-foot">各路粮行包舱运米入申一律照官圆结算水脚，千石以上长约九五折优待 · 申江黄浦津总栈・盐官・金陵龙江关分栈同启 · 电报挂号：三〇〇八</div>
+        </div>
+      </div>
+
+      <!-- 头版下半三栏商广：大东百货、姑苏采芝斋、梁溪庆丰纺织厂 -->
+      <table class="ad-grid">
+        <tr>
+          <td style="width:35%;">
+            <div class="ad-box">
+              <div class="ad-in">
+                <div class="ad-bar muted">申江大东百货公司</div>
+                <div class="ad-h" style="font-size:11.6pt;">甲子仲秋新装大展</div>
+                <div class="ad-sub">华商精纺呢绒 · 官圆明码实价</div>
+                <p class="ad-p">秋风初起，暑气全消。本公司承宪十三年秋季货品业已全数上架，自本日起一连十日举行仲秋新装大展暨国货陈列周。二楼呢绒部特备华商自织精纺哔叽、法兰绒及关东上等驼毛大衣料，三楼绸缎部齐备浔溪湖绉、临安纺绸及姑苏织锦被面，四楼日用部专售保温瓶、怀表与搪瓷器皿。</p>
+                <ul class="ad-list">
+                  <li>华商纯毛哔叽长袍料：每件 12.50 圆（展期特价 11.20 圆）</li>
+                  <li>临安秋令双绉旗袍料：每件 8.40 圆（足尺足宽）</li>
+                  <li>申江二磅玻璃保温瓶：每只 2.10 圆（保温廿四小时）</li>
+                  <li>梁溪细纱男士秋线衫：每件 1.65 圆（经水不缩）</li>
+                </ul>
+                <p class="ad-p noindent">凡购满官圆十圆者，加赠甲子秋令折扇或手帕一盒，童叟无欺。</p>
+                <div class="ad-foot">申江华洋共管界大马路中段大东大楼 · 晨九时至晚八时</div>
+              </div>
+            </div>
+          </td>
+
+          <td style="width:30%;">
+            <div class="ad-box">
+              <div class="ad-in dashed">
+                <div class="ad-bar">姑苏采芝斋总号</div>
+                <div class="ad-h" style="font-size:11.6pt;">苏式仲秋茶食礼盒</div>
+                <div class="ad-sub">百年老字号 · 观潮行旅佐茶佳品</div>
+                <p class="ad-p">本号精选太湖洞庭松仁、虞山新核桃、临安金桂与精制冰糖，遵古法铜锅慢火精制苏式茶食。兹届八月十八观潮佳节，特备「松子枣泥麻饼」「桂花松仁糖」「玫瑰猪油年糕」「九制陈皮梅」四色铁罐礼盒，密封防潮，最宜观潮馈赠亲友及车船行旅佐茶。</p>
+                <p class="ad-p">每铁罐净重二斤，定价官圆一圆四角；四罐竹编提篮装定价官圆五圆二角。认明采芝斋老号朱印，谨防假冒。</p>
+                <div class="ad-foot">姑苏观前街总号 · 申江夏口路分号 · 临安清河坊分号</div>
+              </div>
+            </div>
+
+            <div class="ad-box">
+              <div class="ad-in">
+                <div class="ad-bar muted">本馆紧要告白</div>
+                <p class="ad-p" style="margin-bottom:0.6mm;">本报全报十六版，每日黎明按时派送申江、姑苏、梁溪、金陵、临安各埠。本埠月订官圆八角，外埠连邮官圆一圆一角。凡登载商号告白，一律按官圆核计润资。</p>
+                <div class="ad-foot">申江华亭夏口路东段三十七号大东申报馆</div>
+              </div>
+            </div>
+          </td>
+
+          <td style="width:35%;">
+            <div class="ad-box">
+              <div class="ad-in double">
+                <div class="ad-bar">梁溪庆丰纺织股份有限公司</div>
+                <div class="ad-h" style="font-size:11.4pt;">秋季扩充三班招工启事</div>
+                <div class="ad-sub">双鱼牌 20 支棉纱 · 恪守 8.5% 回潮统标</div>
+                <p class="ad-p">本公司梁溪南门外运河畔一厂、二厂现拥精纺纱锭四万二千枚、布机六百台，所产「双鱼牌」二十支棉纱严格恪守帝国公定百分之八点五回潮率验标，畅销江淮、川陕与河西各埠。兹因秋市棉纱需求倍增，拟增招年满十七岁至三十岁熟练细纱、摇纱女工一百五十名，并收艺徒六十名。</p>
+                <ul class="ad-list">
+                  <li>熟手细纱女工日薪：官圆四角二分至四角八分，全勤另加月奖官圆二圆</li>
+                  <li>初学艺徒头三月日给伙食补贴官圆一角八分，满师考核合格即升正工</li>
+                  <li>厂内备有洁净女工宿舍、茶水灶及医务室，逢初一、十五足额发给官圆现钞，绝不拖欠克扣</li>
+                </ul>
+                <div class="ad-foot">携姑苏、梁溪或毗陵保人保结赴厂务处或申江夏口路办事处报名</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第二版：钱塘潮汛特刊主稿与本报社论 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:34%;">大東申報 · 第一万八千八百四十四号</td>
+          <td style="width:36%;text-align:center;">承宪十三年九月十六日（甲子八月十八）</td>
+          <td style="width:30%;text-align:right;">第二版 · 钱塘潮汛特刊主稿</td>
+        </tr>
+      </table>
+
+      <div class="sec-banner">【甲子钱塘潮汛特刊头条】盐官至钱塘闸口大潮实测与鱼鳞石塘戒备实录</div>
+      <h2 class="lead-head">甲子八月十八盐官一线涌高二点七〇公尺　鱼鳞石塘全线戒备无虞</h2>
+      <div class="lead-deck">澉浦・盐官・七堡・闸口四站联合实测｜东南四级风助推银涛拍岸｜四百八十巡塘夫役昼夜严防</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:52%;">
+            <div class="art-h">盐官占鳌塔下银涛直立九尺　七堡丁字坝激起回头巨浪</div>
+            <p class="zh"><span class="wire-tag">〔本报特派临安・盐官水文访员十六日午后二时急电〕</span>今日为承宪十三年岁次甲子八月十八日，乃一年一度钱塘江秋分大潮正日。连日东南风助势，加以七月下旬以来上游新安江、富春江秋雨适中，江面底水较常年略丰，海内外访客与江南商绅昨夜即已云集盐官占鳌塔下及临安闸口一带，沿江旅舍悉数客满。</p>
+            <p class="zh">据钱塘江塘工局设于澉浦、盐官、七堡、闸口四处之精密水文测站联合通报：本日午时零点四十二分，潮头先行越过澉浦口门，一线银浪横亘江面，宽逾二里，初测涌高一点三五公尺，潮速每点钟约十六公里。午后一时十六分，潮头奔腾抵盐官鱼鳞石塘前，江面骤窄，水势激昂，雷声隆隆闻于十里之外，实测一线直立潮头涌高高达<span class="em-dot">二点七〇公尺</span>，浪花飞溅拍岸，越过低洼坦水直扑塘身，岸上万余观潮客无不屏息赞叹，称其为近五年来最壮阔之一潮。</p>
+            <p class="zh">午后一时五十二分，潮锋急转西进，抵七堡丁字坝时，因坝体迎潮折返，激起回头巨浪，实测涌高复达二点四五公尺，水柱冲天逾六公尺。至午后二时廿五分，潮头推进至临安闸口铁道轮渡码头，潮势渐缓，实测涌高一点五八公尺，江面水位较晨间低潮骤涨三点一四公尺。</p>
+
+            <div class="art-h" style="margin-top:2.4mm;">鱼鳞石塘三级戒备纪实　三千块石与八千麻袋严阵以待</div>
+            <p class="zh">因今岁甲子八月朔望天文大潮叠加东南四级风，钱塘江塘工局早于八月初十即下令盐官至临安闸口全长一百二十余里之<span class="em-dot">鱼鳞石塘</span>进入三级汛期戒备。本报访员今晨沿盐官老盐仓、八堡至七堡徒步查勘，见昔年迭经修缮之鱼鳞条石塘身整齐严密，条石之间以铁锔扣合、三合土灌缝，塘脚抛石护坦均已于立秋前补足。</p>
+            <p class="zh">塘工局总工程师周季康向本报说明：全线共派驻巡塘夫役与水警四百八十名，每三里设值守棚一处，预备块石三千方、装土麻袋八千只及松木防浪桩一千二百根；同时令临安至盐官江面所有民船、木排自今晨九时起一律驶入内河闸口避潮，严禁江心锚泊。午后大潮过境后，工程队立即复勘各段险工，仅八堡东侧护坦冲移块石十余方，主体鱼鳞石塘丝毫无损，内陆数百万亩稻田与桑园安然无恙。</p>
+          </td>
+
+          <td style="width:48%;">
+            <div class="sec-banner sub">【本报社论】竖排特栏 · 观潮论商</div>
+            <div class="v-article" style="height:212mm;">
+              <div class="v-h">观甲子钱塘之大潮　论江南工商业之持重与应变</div>
+              <p class="v-p">今日八月十八，钱塘江头银山雪屋，万众呼号；而同一时日，申江总商会大礼堂内，各帮商董正为海关税则修订终审草案挑灯辩难，唇枪舌剑。一为天地自然之潮汐，一为国家财税与工商业命脉之大潮，两者交汇于甲子仲秋，发人深省。</p>
+              <p class="v-p">观鱼鳞石塘之所以历百年狂澜而不溃者，非恃一时之勇，而在平日岁修之勤、铁锔扣石之密、坦水护基之厚。江南工商业面对此番海关新税则终审亦复如是。近年申江、梁溪、姑苏华商纱丝厂矿渐成气候，二十支棉纱与辑里厂丝品质日精，然外货倾销之压与原料转口之税负并存。</p>
+              <p class="v-p">若一味盲从番禺口岸之纯然放任，则内地新芽工业恐难敌洋厂低价倾压；若徒效重税闭关，则江南出口丝茶与进口机器棉料亦将受累。所幸此次申江总商会评议案，并未流于意气之争，而系逐项核算原料、机器与成品三档税率，力主护持华商机器工业而不伤农商流通。</p>
+              <p class="v-p">正如治水者既筑坚塘以御怒涛，复开斗门以利灌溉。愿当局虚心采纳江南实业公论，亦愿我江南各厂继续恪守八点五回潮统标与精益求精之旨，则虽遇商海大潮，亦必如盐官石塘般屹立不摇。</p>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第三版：海关税则终审评议与金陵龙江关新码头 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:34%;">大東申報 · 第一万八千八百四十四号</td>
+          <td style="width:36%;text-align:center;">承宪十三年九月十六日（甲子八月十八）</td>
+          <td style="width:30%;text-align:right;">第三版 · 财税要闻与江海基建</td>
+        </tr>
+      </table>
+
+      <div class="sec-banner">【财税与商政要闻】海关税则修订终审草案申江总商会大会评议全录</div>
+      <h2 class="lead-head" style="font-size:15pt;">申江总商会表决通过海关税则终审评议案　力主区分工业原料与成品税档</h2>
+      <div class="lead-deck">三十二行公所一百六十余商董激辩五小时｜一三四票赞成通过三条核心主张｜今晨急电送达联邦虚都</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:50%;">
+            <p class="zh"><span class="wire-tag">〔本报本埠专讯〕</span>帝国财政部暨税务总署拟订之《承宪十三年海关进出口税则修订终审草案》，业于本月上旬密发各埠总商会征询终审意见，并定于十月间交联邦议会最终表决。申江总商会昨午二时于天后宫大礼堂召开临时全体商董大会，出席丝业、纱业、粮米、钱业、五金、航运等三十二行公所代表一百六十余人，由总商会会长虞景山氏主持，历时五小时，逐条评议终审草案。</p>
+            <p class="zh">大会焦点集中于机织棉纱、纺织机械、工业化工碱酸及出口生丝四项。纱业公所代表指出，草案拟将进口二十支以下粗中支棉纱税率由现行从价百分之七点五调升至<span class="em-dot">百分之十二点五</span>，确能遏止东洋与西洋廉价纱倾销，护持申江、梁溪及夏口华商纱厂；惟草案同时将纺织机零件与染化料税率一并微调至百分之十，恐增华商建厂扩产之负担。</p>
+            <p class="zh">经反复辩论，大会以一百三十四票赞成、十九票反对、八票弃权，通过《申江总商会致税务总署终审评议意见书》，核心主张三条：其一，赞成对成品机织棉纱、洋布及奢侈消费品实施分级护税（百分之十二点五至百分之二十），以固国内实业根本；其二，吁请将纺织机械、蒸汽锅炉、轧花机具及国内尚未自足之原棉（含西域高昌长绒棉免征内地复税）维持百分之五低税率，并豁免转口厘金；其三，请求豁免江南辑里厂丝、绿茶出口附加税，以维持欧亚外销竞争力。</p>
+            <p class="zh">据悉，该评议意见书已于今晨拍发急电送达联邦虚都，并将分函番禺、夏口、直沽及河西兰台各埠商会共商联署。此议一出，申江棉纱及丝业商情立见提振，西域商帮亦密切注视新税则对高昌长绒棉东运成本之影响。</p>
+          </td>
+
+          <td style="width:50%;">
+            <div class="sec-banner sub">【江海基建要闻】金陵龙江关新建深水钢趸码头</div>
+            <div class="art-h">金陵龙江关三号深水钢趸码头昨日竣工启用　日吞吐量跃增三倍</div>
+            <p class="zh"><span class="wire-tag">〔本报金陵专电〕</span>筹建历时十四个月、耗资官圆六十八万圆之金陵龙江关新建三号深水钢趸码头，业于昨日上午十时举行竣工剪彩暨首轮靠泊典礼。该码头位于龙江关下关江岸深水主槽段，长一百四十公尺，宽二十二公尺，以四座大型铆接钢质浮趸串联而成，配重型蒸汽起重吊机四台及双轨铁道支线直通申陵干线货场。</p>
+            <p class="zh">据龙江关港务局总办李君介绍，往昔龙江关旧木码头遇长江秋冬季枯水，吃水逾四公尺之江海班轮往往须在江心锚泊过驳，既费驳船脚力，复增粮棉受潮之险。新钢趸码头随水位升降自动调节栈桥坡度，枯水期前沿水深仍逾六点五公尺，可同时停靠三千吨级长江大轮两艘，日均装卸吞吐能力由旧码头之八百吨跃增至<span class="em-dot">二千四百吨</span>。</p>
+            <p class="zh">典礼当日，江海鼎丰「江安轮」满载皖南新米与湖广桐油顺利靠泊，经蒸汽吊机直接卸入申陵铁道货车，全程耗时不足四小时。此码头启用后，金陵作为江淮水陆联运总枢之地位愈益巩固。</p>
+
+            <div class="brief-box" style="margin-top:2.2mm;">
+              <div class="art-h" style="font-size:9.2pt;margin-bottom:1.2mm;">申江总商会终审草案税率评议对照简表</div>
+              <table class="press-tbl" style="margin-bottom:0;">
+                <thead>
+                  <tr>
+                    <th style="width:32%;">货品类别</th>
+                    <th style="width:20%;" class="num">现行税率</th>
+                    <th style="width:22%;" class="num">终审草案</th>
+                    <th style="width:26%;">总商会评议意见</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>20 支以下成品棉纱</td>
+                    <td class="num">7.5%</td>
+                    <td class="num">12.5%</td>
+                    <td>赞成护税，遏止倾销</td>
+                  </tr>
+                  <tr>
+                    <td>纺织机械与锅炉零件</td>
+                    <td class="num">5.0%</td>
+                    <td class="num">10.0%</td>
+                    <td>吁请维持 5% 低税</td>
+                  </tr>
+                  <tr>
+                    <td>西域高昌长绒原棉</td>
+                    <td class="num">内地转口税</td>
+                    <td class="num">拟并征</td>
+                    <td>吁请免征内地复税</td>
+                  </tr>
+                  <tr>
+                    <td>江南辑里厂丝・绿茶</td>
+                    <td class="num">出口附加</td>
+                    <td class="num">拟续征</td>
+                    <td>吁请全免以利外销</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第四版：潮汛水尺表与江南丝米棉纱日盘表 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:34%;">大東申報 · 第一万八千八百四十四号</td>
+          <td style="width:36%;text-align:center;">承宪十三年九月十六日（甲子八月十八）</td>
+          <td style="width:30%;text-align:right;">第四版 · 潮汛水尺与商情日盘</td>
+        </tr>
+      </table>
+
+      <div class="sec-banner">【核心表件一】甲子八月十八日澉浦・盐官・七堡・闸口钱塘潮汛实测水尺表</div>
+      <div class="art-sub">钱塘江塘工局水文测站承宪十三年九月十六日午后联合发布｜水位以钱塘江闸口零点基准起算</div>
+
+      <table class="press-tbl">
+        <thead>
+          <tr>
+            <th style="width:15%;">测水站位</th>
+            <th style="width:12%;">潮头抵站</th>
+            <th style="width:12%;" class="num">潮前低水位</th>
+            <th style="width:12%;" class="num">潮峰高水位</th>
+            <th style="width:12%;" class="num">实测涌高</th>
+            <th style="width:13%;" class="num">推进速率</th>
+            <th style="width:24%;">风向风力与塘工实况注脚</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>澉浦口门站</td>
+            <td>午后 0:42</td>
+            <td class="num">1.85 公尺</td>
+            <td class="num">4.92 公尺</td>
+            <td class="num">1.35 公尺</td>
+            <td class="num">16.2 公里/时</td>
+            <td>东南风四级，潮线初成，宽逾二里</td>
+          </tr>
+          <tr>
+            <td>盐官占鳌塔站</td>
+            <td>午后 1:16</td>
+            <td class="num">1.62 公尺</td>
+            <td class="num">5.68 公尺</td>
+            <td class="num">2.70 公尺</td>
+            <td class="num">22.8 公里/时</td>
+            <td>一线银涛拍岸，鱼鳞石塘稳固</td>
+          </tr>
+          <tr>
+            <td>七堡丁字坝站</td>
+            <td>午后 1:52</td>
+            <td class="num">1.48 公尺</td>
+            <td class="num">5.24 公尺</td>
+            <td class="num">2.45 公尺</td>
+            <td class="num">19.5 公里/时</td>
+            <td>碰坝激起回头巨浪，水柱逾六公尺</td>
+          </tr>
+          <tr>
+            <td>临安闸口站</td>
+            <td>午后 2:25</td>
+            <td class="num">1.36 公尺</td>
+            <td class="num">4.50 公尺</td>
+            <td class="num">1.58 公尺</td>
+            <td class="num">13.4 公里/时</td>
+            <td>潮势渐缓，轮渡封航三小时复通</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 纯 CSS 铅版潮涌实测标尺图 -->
+      <div class="tide-plate">
+        <div class="tide-plate-in">
+          <div class="tide-plate-head">图版：甲子八月十八钱塘江四站实测一线潮头涌高对照标尺（单位：公尺｜满尺 3.00 公尺）</div>
+          <table class="tide-bars">
+            <tr>
+              <td>
+                <div class="tide-well"><div class="tide-col mid" style="height:45%;"></div></div>
+                <div class="tide-val">1.35 公尺</div>
+                <div>澉浦口门（0:42）</div>
+              </td>
+              <td>
+                <div class="tide-well"><div class="tide-col" style="height:90%;"></div></div>
+                <div class="tide-val">2.70 公尺</div>
+                <div>盐官占鳌塔（1:16）</div>
+              </td>
+              <td>
+                <div class="tide-well"><div class="tide-col" style="height:82%;"></div></div>
+                <div class="tide-val">2.45 公尺</div>
+                <div>七堡丁字坝（1:52）</div>
+              </td>
+              <td>
+                <div class="tide-well"><div class="tide-col mid" style="height:53%;"></div></div>
+                <div class="tide-val">1.58 公尺</div>
+                <div>临安闸口（2:25）</div>
+              </td>
+            </tr>
+          </table>
+          <div class="tide-cap">说明：盐官段江面骤缩，一线潮头涌高居全江之冠；七堡丁字坝以回头潮著称。本图由钱塘江塘工局水文科核校。</div>
+        </div>
+      </div>
+
+      <div class="sec-banner" style="margin-top:2.4mm;">【核心表件二】承宪十三年九月十六日江南秋丝・虞山新粳米・20 支棉纱日盘表</div>
+      <div class="art-sub">申江总商会商情科暨丝业・米业・纱业各公所联合核定｜全表统一以帝国官圆计价</div>
+
+      <table class="press-tbl">
+        <thead>
+          <tr>
+            <th style="width:24%;">货品名称与规格等级</th>
+            <th style="width:15%;">产地与交割地</th>
+            <th style="width:11%;">计价单位</th>
+            <th style="width:10%;" class="num">本日开盘</th>
+            <th style="width:10%;" class="num">本日收盘</th>
+            <th style="width:9%;" class="num">较昨涨跌</th>
+            <th style="width:21%;">日盘交投市况评述</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>20 支标准棉纱（8.5% 验标）</td>
+            <td>申江・梁溪公栈</td>
+            <td>每包 400 磅</td>
+            <td class="num">175.00 圆</td>
+            <td class="num">175.60 圆</td>
+            <td class="num">涨 0.60</td>
+            <td>护税评议利好，客帮补货踊跃</td>
+          </tr>
+          <tr>
+            <td>16 支本色粗纱（公定验标）</td>
+            <td>申江华商各厂</td>
+            <td>每包 400 磅</td>
+            <td class="num">158.20 圆</td>
+            <td class="num">158.50 圆</td>
+            <td class="num">涨 0.30</td>
+            <td>乡间织户秋备平稳，交投稳健</td>
+          </tr>
+          <tr>
+            <td>虞山头等新粳米（白亮干洁）</td>
+            <td>虞山・姑苏米市</td>
+            <td>每石 150 斤</td>
+            <td class="num">9.75 圆</td>
+            <td class="num">9.80 圆</td>
+            <td class="num">涨 0.05</td>
+            <td>新谷初登场，品质极佳，争购</td>
+          </tr>
+          <tr>
+            <td>梁溪二等晚籼米</td>
+            <td>梁溪北塘米市</td>
+            <td>每石 150 斤</td>
+            <td class="num">8.60 圆</td>
+            <td class="num">8.60 圆</td>
+            <td class="num">平</td>
+            <td>驳船到货充裕，市价持平</td>
+          </tr>
+          <tr>
+            <td>浔溪甲等厂丝（秋缫白经）</td>
+            <td>浔溪・申江丝栈</td>
+            <td>每担百斤</td>
+            <td class="num">1,045.00 圆</td>
+            <td class="num">1,052.00 圆</td>
+            <td class="num">涨 7.00</td>
+            <td>欧美洋行询盘略增，丝商惜售</td>
+          </tr>
+          <tr>
+            <td>临安头号秋干茧</td>
+            <td>临安・嘉禾公栈</td>
+            <td>每担百斤</td>
+            <td class="num">124.00 圆</td>
+            <td class="num">124.50 圆</td>
+            <td class="num">涨 0.50</td>
+            <td>潮汛暂阻半日，尾盘微坚</td>
+          </tr>
+          <tr>
+            <td>通州新季白花原棉</td>
+            <td>通州・申江东岸</td>
+            <td>每担百斤</td>
+            <td class="num">38.40 圆</td>
+            <td class="num">38.60 圆</td>
+            <td class="num">涨 0.20</td>
+            <td>纱厂开工率升，原棉收购趋稳</td>
+          </tr>
+          <tr>
+            <td>申江钱业公所洋厘拆息</td>
+            <td>申江钱业公所</td>
+            <td>每千官圆日息</td>
+            <td class="num">0.28 圆</td>
+            <td class="num">0.30 圆</td>
+            <td class="num">升 0.02</td>
+            <td>秋市备款渐殷，银根略紧</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="brief-box" style="margin-top:1.8mm;">
+        <p class="zh compact noindent" style="margin-bottom:0;">商情按语：本日申江棉纱受总商会护税评议案通过之提振，二十支公定验标棉纱尾盘收报官圆一百七十五圆六角，创入秋以来新高；虞山头等新粳米抵姑苏逾四千石，收盘官圆九圆八角，米价稳健，足慰江南民生。</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第五版：8.5% 回潮率复核与各埠专电 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:34%;">大東申報 · 第一万八千八百四十四号</td>
+          <td style="width:36%;text-align:center;">承宪十三年九月十六日（甲子八月十八）</td>
+          <td style="width:30%;text-align:right;">第五版 · 纱业统标与各埠专电</td>
+        </tr>
+      </table>
+
+      <div class="sec-banner">【行业统标要闻】申江梁溪纱业公所重申二十支棉纱 8.5% 公定回潮率秋季复核</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:52%;">
+            <div class="art-h">严防仲秋潮湿喷水增重　入栈棉纱每百包抽验三包恒温复测</div>
+            <p class="zh"><span class="wire-tag">〔本报梁溪・申江联电〕</span>秋棉新花即将登场，申江华商纱厂联合会与梁溪纱业公所昨日联合发布《承宪十三年秋季棉纱含水检验复核通告》，重申凡在申江、梁溪、姑苏、金陵四埠交易之各牌号二十支标准棉纱，一律严格执行帝国商部承宪十一年颁定之<span class="em-dot">百分之八点五（8.5%）公定回潮率</span>质量验标。</p>
+            <p class="zh">公所检验处主任陈工师表示，近月因仲秋潮湿多雾，偶有中小作坊在打包前过量喷雾增重，致使原包棉纱实际回潮率逾百分之十点五，不仅损及织布厂净重利益，更易在远运河西、川陕途中受热霉变。即日起，凡入公栈开具栈单之二十支棉纱，须按每百包抽验三包之比例，送交公所恒温烘箱复测，凡实测回潮率在百分之八点五以内者加盖甲子秋验红印；超标百分之零点五以上者按实扣重；逾百分之十者除退回重烘外，并处以每包官圆三圆之公所违约金。</p>
+            <p class="zh">梁溪庆丰、申江申新等大厂均率先具结响应，并在申江东岸三号货栈增设恒温检验分站一处，凡华商原棉入栈随到随测，每批仅收验费官圆五角，以保华商标纱驰誉南北。</p>
+
+            <div class="sec-banner sub" style="margin-top:2.4mm;">【淞江口暨黄浦津潮汐与航期简报】</div>
+            <table class="press-tbl">
+              <thead>
+                <tr>
+                  <th style="width:28%;">水文 / 班轮项次</th>
+                  <th style="width:28%;">时刻与水深</th>
+                  <th style="width:22%;" class="num">统舱官圆</th>
+                  <th style="width:22%;">停泊码头</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>淞江口外沙早高潮</td>
+                  <td>午后 1:12（水深 6.3 公尺）</td>
+                  <td class="num">—</td>
+                  <td>吃水六公尺轮宜候潮</td>
+                </tr>
+                <tr>
+                  <td>淞江口外沙晚低潮</td>
+                  <td>晚 7:45（水深 2.8 公尺）</td>
+                  <td class="num">—</td>
+                  <td>内河驳船照常出入</td>
+                </tr>
+                <tr>
+                  <td>江海鼎丰「华泰轮」</td>
+                  <td>晚 6:00 开往直沽</td>
+                  <td class="num">5.20 圆</td>
+                  <td>黄浦津北栈</td>
+                </tr>
+                <tr>
+                  <td>江海鼎丰「南翔轮」</td>
+                  <td>晚 7:00 开往番禺</td>
+                  <td class="num">9.60 圆</td>
+                  <td>黄浦津北栈</td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+
+          <td style="width:48%;">
+            <div class="sec-banner sub">【江南暨长江各埠专电通信】</div>
+            <div class="brief-box">
+              <div class="brief-item"><span class="wire-tag">〔姑苏专电〕</span>姑苏阊门、枫桥一带新米驳船连日云集，虞山头等新粳米今日成交逾四千石，收盘报官圆九圆八角。姑苏绸缎公所昨复电支持申江总商会海关税则评议案，吁请豁免丝绸出口附加税。</div>
+              <div class="brief-item"><span class="wire-tag">〔梁溪专电〕</span>梁溪北塘运河疏浚工程秋段告竣，河道底深一律增至二点四公尺，百吨级拖驳米船可直抵庆丰、振新各厂码头，每石米驳运费较上月省官圆一分五厘。</div>
+              <div class="brief-item"><span class="wire-tag">〔金陵专电〕</span>金陵龙江关三号新钢趸码头启用首日，即完成江海鼎丰、招商两轮装卸共一千九百余吨。申陵铁道局宣布，十月起加开金陵栖霞山与姑苏天平山秋季赏枫专列，票价章程不日公布。</div>
+              <div class="brief-item"><span class="wire-tag">〔临安专电〕</span>今日盐官及闸口观潮秩序井然。临安商埠电力公司昨夜加开沿江探照灯六具，备防夜潮；钱塘江轮渡于午后四时恢复通航，无一舟船受损。</div>
+              <div class="brief-item"><span class="wire-tag">〔夏口专电〕</span>夏口重工护税派商会今晨发来电贺，赞同申江总商会对进口成品棉纱及重工钢材实行分级护税之主张，并提议下周合派代表共赴联邦虚都陈情。</div>
+            </div>
+
+            <div class="ad-box" style="margin-top:2mm;">
+              <div class="ad-in">
+                <div class="ad-bar muted">申陵铁道局仲秋赏枫专列预告</div>
+                <p class="ad-p" style="margin-bottom:0.8mm;">金陵栖霞山红叶与姑苏天平山秋枫将届佳期，本局拟于十月中旬逢星期日加开申江至金陵、姑苏赏枫特快专列，往返联票七五折优待，附带餐车中式茶点，详细时刻将于十月初登报公布。</p>
+                <div class="ad-foot">申江北站客运处启</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 第六版：本埠琐闻、甲子自由谈与版权声明 ==================== -->
+<section class="sheet">
+  <div class="sheet-frame">
+    <div class="sheet-inner">
+
+      <table class="folio-tbl">
+        <tr>
+          <td style="width:34%;">大東申報 · 第一万八千八百四十四号</td>
+          <td style="width:36%;text-align:center;">承宪十三年九月十六日（甲子八月十八）</td>
+          <td style="width:30%;text-align:right;">第六版 · 本埠琐闻与甲子自由谈</td>
+        </tr>
+      </table>
+
+      <div class="sec-banner">【江南市井琐闻】华亭南市电灯展放・大东影戏院新片・塘工慰劳</div>
+
+      <table class="cols-tbl">
+        <tr>
+          <td style="width:45%;">
+            <div class="brief-box">
+              <div class="brief-item">▲ 华亭南市秋令电灯展放：华亭电灯公司自本日起于南市老城隍庙至十六铺沿街加装弧光路灯三十六盏，夜市商铺营业延至晚十时，市面灯火通明，行旅称便。</div>
+              <div class="brief-item">▲ 申江无声影戏院换演新片：大马路大东影戏院明日起献映新编实业家庭默片『秋江织梦』，特聘名念白师江上青君现场配白解说，并配中西丝竹伴奏，楼下票价官圆二角，楼上四角。</div>
+              <div class="brief-item">▲ 姑苏采芝斋捐助塘工茶水：姑苏采芝斋临安分号昨日特送桂花梅汤二百桶及干点五百斤赴盐官鱼鳞石塘慰劳巡防夫役，钱塘江塘工局特函致谢。</div>
+              <div class="brief-item">▲ 申江东岸新设棉花检验分站：为配合秋季原棉上市及 8.5% 回潮统标复核，纱业公所于申江东岸三号货栈增设恒温检验烘房一处，凡华商原棉入栈随到随测，每批仅收验费官圆五角。</div>
+              <div class="brief-item">▲ 太湖秋蟹初上市：姑苏阳澄湖及太湖东山秋蟹近日陆续运抵申江十六铺水产行，头等肥蟹每斤售官圆三角八分，较去岁同期略平二分。</div>
+            </div>
+          </td>
+
+          <td style="width:55%;">
+            <div class="sec-banner sub">【甲子自由谈】盐官观潮杂咏并序（淞滨客）</div>
+            <p class="zh">甲子仲秋十八日，余乘江海鼎丰观潮专轮东出黄浦津，溯钱塘江抵盐官。甫登占鳌塔南侧鱼鳞石塘，已见万头攒动，商绅士女、水文测员与报馆访员杂立堤上，唯闻江风猎猎。</p>
+            <p class="zh">午后一时许，东南海门忽现白线一痕，初如素练横空，须臾渐近，声若万马奔腾，又似千百部铁机同时发声。及抵塔下，银涛直立近九尺（实测二点七〇公尺），排空卷雪，轰然撞击石塘护坦，水沫飞溅衣襟，凉沁肌骨。旁立一老塘工抚石而笑曰：「昔人谓潮神难测，其实只要条石铆得紧、铁锔扣得牢、水尺量得准，狂澜虽壮，亦只能供人赏玩耳。」</p>
+            <p class="zh">余闻其言，肃然起敬。归舟灯下，漫成七绝二首，以记甲子大潮与今朝商埠气象：</p>
+            <div class="poem-box">
+              海门一线白如银，万马奔腾震越津。<br>
+              莫道狂澜无束缚，鱼鳞石砌百年身。<br>
+              江头雪浪拍秋风，沪渎商灯夜未穷。<br>
+              税则棉标皆实学，好凭定力御潮东。
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <div class="colophon-box">
+        本报版权与订报润例：总馆设于申江华亭夏口路东段三十七号大东申报馆｜经营机构：江海鼎丰报业股份有限公司｜督印人：陈季常｜印刷所：大东申报轮转铅印房｜定价：本埠每日零售官圆三分，月订官圆八角；外埠连邮每份官圆四分，月订官圆一圆一角。凡本报刊登商情、运价与告白，均以帝国官圆为唯一法定结算单位。
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

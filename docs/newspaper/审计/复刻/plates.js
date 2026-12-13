@@ -45,7 +45,7 @@
   const issue=d.issue.replace("总","總").replace("号","號").replace(/\d+/g,num);
 
   const brush="font-family:var(--brush)", kai="font-family:var(--kai)", old="font-family:var(--roman)";
-  const black="font-family:'Local-UnifrakturMaguntia',serif", bold="font-weight:900";
+  const black="font-family:PressBlack", bold="font-weight:900";
   const fill = [];
   let height;
   function paper(h,ref,note,direct=true) {
@@ -62,6 +62,7 @@
     const b=document.createElement("div");
     b.className="box "+cl;
     b.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px;font-size:"+size+"px;"+css;
+    if(s) b.dataset.inkRole="display";
     b.textContent=s;
     page.append(b);
     return b;
@@ -76,6 +77,7 @@
     const copy=document.createElement("div");
     copy.className="fit prose"+(vertical?" vert":"");
     copy.style.lineHeight=leading;
+    if(vertical)copy.style.paddingRight="5px";
     copy.textContent=s;
     b.append(copy);
     fill.push(copy);
@@ -113,7 +115,7 @@
     box(20,36,960,1175,"",20,"","line");
     box(815,38,163,585,"",20,"border-left:2px solid");
     vert(831,38,151,277,"申報",101,brush+";line-height:1");
-    vert(815,57,32,88,"大東",29,kai);
+    vert(815,57,32,88,"大東",24,kai);
     ["第 一 萬 零 八 百 四 十 二 號","大東帝國承憲十一年","歲次壬戌三月初一","西曆三月廿八日禮拜二","申江每日清晨出版","每份官圓三分"].forEach((s,j)=>
       box(815,314+j*24,162,24,rev(s.replaceAll(" ","")),14,bold+";border-top:1px solid"));
     fit(box(819,462,156,155),d.text[1]);
@@ -140,8 +142,8 @@
       for(const [j,[head,body,width,size]] of list.entries()){
         const x=end-unit*width;
         const b=box(x,y,end-x,584,"",18,"border-right:1px solid","run");
-        const t=document.createElement("b");
-        t.style.cssText=[bold,kai,brush,"font-family:'Local-NotoSansSC';font-weight:800"][j%4]+";font-size:"+size*.74+"px;line-height:1.51;letter-spacing:"+Math.min(15,(558-size*.74*head.length)/head.length)+"px";
+        const t=document.createElement("b");t.dataset.inkRole="display";
+        t.style.cssText=[bold,kai,brush,"font-family:PressSans;font-weight:800"][j%4]+";font-size:"+size*.74+"px;line-height:1.51;letter-spacing:"+Math.min(15,(558-size*.74*head.length)/head.length)+"px";
         t.textContent=head;
         b.append(t);fit(b,body,true,1.10);end=x;
       }
@@ -163,7 +165,7 @@
       const y=62+425*i;
       const b=box(60,y,753,425,"",20,"padding:9px;gap:10px;"+(i?"border-top:1.5px solid":""),"run");
       if(i<2){
-        const t=document.createElement("b");t.style.cssText="font-size:30px;border-left:1px solid;padding:7px;letter-spacing:22px";
+        const t=document.createElement("b");t.dataset.inkRole="display";t.style.cssText="font-size:30px;border-left:1px solid;padding:7px;letter-spacing:22px";
         t.textContent=["敕令","告示"][i];b.append(t);
       }
       fit(b,pieces[i]);
@@ -201,10 +203,11 @@
     }
   }
   function paris() {
-    const names={4:"Le Temps Impérial",6:"Le Télégraphe",7:"La Sentinelle",17:"Le Soir",35:"Le Ta Kung Pao",36:"L’Industrie"};
-    paper(1329,temps,"刊名用哥特体法文，复现双耳、六个等宽栏及版心约七成处的副刊分线。以中文横排替代法文，按篇幅调字号。",[4,35].includes(n));
-    box(38,13,924,32,title+"　　　　"+issue+"　　　　"+date,19,bold,"rule");
-    box(250,44,500,110,names[n],n===4?60:68,black);
+    paper(1329,temps,"中文报额，外文按刊物定名酌排。复现双耳、六个等宽栏及版心约七成处的副刊分线。以中文横排替代法文，按篇幅调字号。",[4,35].includes(n));
+    box(38,13,924,32,issue+"　　　　"+date,19,bold,"rule");
+    const sub=n===4||n===35;
+    box(250,45,500,sub?73:105,rev(title),sub?51:69,brush+";letter-spacing:5px");
+    if(sub)box(250,118,500,33,d.foreign[0],27,black);
     const a=d.text.slice([6,7].includes(n)?1:0);
     fit(box(40,54,204,93),a[0],false);
     fit(box(754,54,204,93),a[1],false);
@@ -229,10 +232,10 @@
   }
   function illustrated() {
     paper(1333,pict,"刊名下置三段刊期带，图版占宽约81%、高约76%，图下两行图说。改用存本图版，依竖框裁切。",[15,22].includes(n));
-    const [name,subject,index]=n===22?["L’ORIENT ILLUSTRÉ","會寧混同江鐵路大橋",0]:
-      ["L’EST ILLUSTRÉ","膠澳灣第一浴場",0];
-    box(160,12,680,31,title+"　　"+issue,17,bold+";letter-spacing:5px");
-    box(80,40,840,82,name,76,old+";font-weight:700;letter-spacing:1px","rule2");
+    const [name,subject,index]=n===22?[d.foreign[0].toUpperCase(),"會寧混同江鐵路大橋",0]:
+      [d.foreign[1].toUpperCase(),"膠澳灣第一浴場",0];
+    box(160,4,680,76,rev(title),51,brush+";letter-spacing:10px");
+    box(80,77,840,45,name,28,old+";font-weight:700;letter-spacing:1px","rule2");
     box(82,121,836,53,title+"　　　　"+date+"　　　　"+issue,17,bold,"rule2");
     photo(104,202,810,1010,d.art[index],subject);
     box(109,1224,800,38,subject,22,bold+";letter-spacing:3px");
@@ -280,7 +283,7 @@
     }[n];
     const red="color:#993639;";
     box(40,126,920,172,name,Math.min(157,1350/name.length),old);
-    box(130,295,385,388,key[0],308,kai+";"+red);
+    box(130,295,385,388,key[0],288,kai+";"+red);
     box(510,260,360,455,key[1],302,brush);
     box(245,711,510,66,"本 期 要 目",45,red+bold);
     list.forEach((s,j)=>box(100,778+j*53,800,63,s,39,(j%2?red:"")+bold+";letter-spacing:6px"));
@@ -291,9 +294,10 @@
   function national() {
     paper(1387,geo,"依一月号三层题名、上方卷期标与下方价签、六组目录和社名。橡叶和地球雕花用花饰铅字近似。");
     page.style.background="#eeba48";
-    box(61,53,878,1290,"",20,"border:10px double;background:#f6e8c9");
-    for(const x of [81,854])vert(x,145,62,1100,"❧❦".repeat(9),45,old+";line-height:1");
-    for(const y of [74,1256])box(98,y,800,65,"❧ ✤ ❦ ✤ ❦ ✤ ❧ ✤ ❧ ✤ ❦",54,old);
+    box(61,53,878,1290,"",20,"background:#f6e8c9");
+    box(61,53,878,1290,"",20,"border:10px double");
+    for(const x of [81,854])vert(x,145,62,1100,"※◆".repeat(9),42,old+";line-height:1");
+    for(const y of [74,1256])box(98,y,800,65,"※ ◇ ◆ ◇ ◆ ◇ ※ ◇ ※ ◇ ◆",46,old);
     for(const [x,y,t] of [[133,78,"VOLUME VIII"],[623,78,"NUMBER XII"],[133,1266,"總第九十六期"],[623,1266,"每冊四角"]])
       box(x,y,243,48,t,24,bold+";background:#eeba48;border:2px solid;border-radius:48%");
     box(168,152,664,1094,"",16,"border:8px double");
@@ -330,8 +334,8 @@
   }
   function economist() {
     paper(1580,["The Economist 创刊号 1843.09.02","The_Economist_First_Issue.png"],"以创刊号作早期版系试验。上方哥特刊名、日期线、左栏双列小目录、右栏中下部数字表。与设定年份相距较远，待校同期版。",false);
-    box(30,16,940,140,"The Oriental Economist",91,black);
-    box(30,145,940,51,title+"　　　　實業　金融　貿易　農政",25,bold);
+    box(30,16,940,140,rev(title),87,brush+";letter-spacing:12px");
+    box(30,145,940,51,d.foreign[0],38,black);
     box(65,202,870,50,d.theme,22);
     box(33,264,934,55,issue+"　　　　　　"+date+"　　　　　　申江",24,"border-top:2px solid","rule2");
     box(498,321,2,1210,"",18,"border-right:1px solid");
@@ -399,7 +403,7 @@
     }
     box(236,216,540,172,rev(ad?"僑商":"紗布"),108,brush);
     box(245,368,525,48,rev(title),33,bold+";letter-spacing:6px");
-    box(246,418,525,61,ad?"NANYANG PRESS LTD.":"HUJIANG EVENING POST",38,bold);
+    box(246,418,525,61,d.foreign[0].toUpperCase(),ad?20:24,old+";font-weight:700");
     box(251,471,514,51,"Chinese Daily Newspaper.",36,old+";font-weight:700");
     box(246,524,525,70,ad?"CANTON,　AUG. 5, 1922":"HUJIANG,　MAY 12, 1922",28,old+";font-weight:bold");
     box(25,610,949,339,"",20,"border-block:3px solid");
@@ -440,7 +444,7 @@
   function heritage() {
     paper(1596,["《国粹学报》学篇等 第四册汇编封面","SSID-12710350_國粹學報_4_學篇_文篇_叢談_撰錄.pdf"],"题名居中，右上分列部目与年份，左侧两印。所见为汇编封皮，不能推作初版。",false);
     page.style.background="#d1b698";
-    vert(362,175,217,715,title,88,"font-family:'Local-ZhuqueFangsong',var(--song);font-weight:700");
+    vert(362,175,217,715,title,88,"font-family:PressFang;font-weight:700");
     vert(405,935,133,225,"營造學社主編",34);
     vert(432,1350,88,180,"經緯書局",34,kai);
     box(773,169,184,555,"",20,"border-right:2px solid;border-top:2px solid");
@@ -507,9 +511,9 @@
     fit(box(61,118,332,1257),d.text.slice(1,4).join("　"));
   }
   function guardian() {
-    paper(1320,["Manchester Guardian 1821.05.05 创刊号 · 卫报档案馆","https://www.theguardian.com/gnm-archive/2005/aug/19/1"],"按早期创刊号的哥特刊名、日期双线、通高六栏和左二栏的装饰位置试排。原分类广告换入本号商情和公议，花饰代图。",false);
-    box(66,74,790,84,"The Lingnan Guardian.",72,black);
-    box(57,164,856,33,title+"　　番禺總館發行",17,"border-top:1px solid","rule");
+    paper(1320,["Manchester Guardian 1821.05.05 创刊号 · 卫报档案馆","https://www.theguardian.com/gnm-archive/2005/aug/19/1"],"按早期创刊号的报额位置、哥特副题、日期双线、通高六栏和左二栏的装饰位置试排。原分类广告换入本号商情和公议，花饰代图。",false);
+    box(66,74,790,84,rev(title),57,brush+";letter-spacing:9px");
+    box(57,159,856,38,d.foreign[0],27,black+";border-top:1px solid","rule");
     box(57,197,856,32,issue+"　　　　　　　　　"+date+"　　　　　　　　　每份三分",19,bold,"rule2");
     const parts=split(d.text.slice(1),6);
     parts.forEach((s,j)=>{
@@ -522,7 +526,7 @@
       seg.forEach((t,i)=>{
         const h=t.length*unit;
         if(i<ornament){
-          box(x+7,y,129,45,i===1?"❦":"❧　❧",29,old);
+          box(x+7,y,129,45,i===1?"◆":"※　※",29,old);
           y+=45;
         }
         fit(box(x+5,y,133,h),t,false,1.1);
@@ -563,6 +567,22 @@
     paris,paris,medical,heritage,geology
   ];
   renderers[n]();
+  // Choose one face per composed line before fitting. Never mix partial CJK faces.
+  const used=new Set(["PressReader"]);
+  for(const el of page.querySelectorAll("[data-ink-role]")){
+    const style=getComputedStyle(el);
+    let face=style.fontFamily.replace(/^Press/,"");
+    if(face==="Roman" && Number(style.fontWeight)>=600)face="RomanBold";
+    const candidates=face==="Brush"?["Brush","Kai"]:[face];
+    const value=el.textContent.replace(/[\r\n\t]/g,"");
+    face=candidates.find(f=>pressCoverage[f] && [...value].every(c=>pressCoverage[f].includes(c)))||"Reader";
+    el.style.fontFamily="Press"+face;
+    if(face==="RomanBold")el.style.fontWeight="400";
+    used.add("Press"+face);
+  }
+  await Promise.all([...used].map(async family=>{
+    if(!(await document.fonts.load("20px "+family)).length)throw Error("Missing face "+family);
+  }));
   // Only fit complete paragraphs. Measure unscaled type after local faces load.
   await document.fonts.ready;
   const limits=fill.map(el=>({el,lo:3,hi:55}));

@@ -30,7 +30,8 @@
     illustrated: .57, fine: .64, technical: .70, official: .78,
     restricted: .86, trade: .94, industrial: 1.02, newsprint: 1.10, evening: 1.16
   };
-  const sizeGain = {large: 1, head: .64, sub: .36};
+  const sizeGain = {large: 1, head: .64, sub: .36, small: .29};
+  const headings = '[data-ink-role="display"],h1,h2,h3,h4,h5,h6,[role="heading"],.v-head,.mast-en,.banner-kicker,.banner-deck,[class*="-title"],[class*="-head"],.headline,.title';
   const curve = [0,0,0,0,0,0,.002,.005,.012,.033,.095,.32,.85,1,1,1,1];
   const makeFilter = (id, seed, weight) => {
     const f = node("filter", {id, x:"-8%", y:"-15%", width:"116%", height:"130%",
@@ -99,14 +100,16 @@
   };
   const canMask = CSS.supports("mask-composite", "add");
   const ruled = el => {
-    if (el.closest("[data-ink-exclude],svg,table,.sheet-blueprint") || el.matches("img,canvas,button")) return false;
+    if (el.closest("[data-ink-exclude],svg,.sheet-blueprint") || el.matches("img,canvas,button")) return false;
     const style = getComputedStyle(el);
-    if (!["block","flex","grid","flow-root","inline-block"].includes(style.display) ||
+    if (!["block","flex","grid","flow-root","inline-block","inline-flex","table-cell","table"].includes(style.display) ||
         style.maskImage !== "none" || style.boxShadow !== "none" || style.borderImageSource !== "none") return false;
+    if (el.matches(":empty") && (el.matches("hr,[class*=rule],[class*=-line]") ||
+        Math.min(el.offsetWidth,el.offsetHeight)<=6) && style.backgroundColor !== "rgba(0, 0, 0, 0)") return true;
     if (!["Top","Bottom","Left","Right"].some(side =>
       ["solid","double","dashed","dotted"].includes(style["border"+side+"Style"]) &&
       parseFloat(style["border"+side+"Width"]) > 0)) return false;
-    return el.scrollWidth <= el.clientWidth+1 && el.scrollHeight <= el.clientHeight+1;
+    return el.matches(":empty") || (el.scrollWidth <= el.clientWidth+1 && el.scrollHeight <= el.clientHeight+1);
   };
   for (const [i, page] of [...pages].entries()) {
     if (page.closest(".sheet-blueprint")) continue;
@@ -132,10 +135,10 @@
       if (el.closest(pageSelector) !== page) continue;
       const style = getComputedStyle(el);
       const px = parseFloat(style.fontSize);
-      if (px < 18) continue;
+      if (!el.closest(headings) && (px < 18 || el.matches(".fit.prose"))) continue;
       const channels = style.color.match(/[\d.]+/g)?.slice(0, 3).map(Number) || [];
       if (channels.length === 3 && Math.min(...channels) > 165) continue;
-      const size = px >= 56 ? "large" : px >= 28 ? "head" : "sub";
+      const size = px >= 56 ? "large" : px >= 28 ? "head" : px >= 18 ? "sub" : "small";
       runs.push({text, size, group:runs.length % 8});
     }
     const rules = canMask ? [page, ...page.querySelectorAll("*")].filter(el =>
@@ -146,6 +149,8 @@
         const offset = hash(seed + "|rule|" + j);
         el.style.setProperty("--press-rule-offset", (offset % 384) + "px " + ((offset >>> 16) % 384) + "px");
         el.classList.add("press-ink-rule");
+        if (el.matches(":empty") && Math.min(el.offsetWidth,el.offsetHeight)<=6)
+          el.classList.add("press-ink-stroke");
       });
     }
     for (const {text, size, group} of runs) {

@@ -108,11 +108,13 @@ def build():
     editions = {row["press_id"]: row for row in table("完整期次清单.csv")
                 if row["nearest_issue_in_title_to_1922_04_19"] == "yes"}
     refs = originals()
+    schema = read(ROOT / "framework/documents/EmpireSystemSchema.gd")
+    names = dict(re.findall(r'"code": "((?:NP|SP)-\d+)"[^{}]*?"foreign_title": "([^"]+)"', schema))
     records = {}
     for row in table("逐刊版型及商业建议.csv"):
         key = row["code"]
         content = extract(editions[key]) if key in editions else special(key)
-        records[key] = dict(name=row["title"], references=refs.get(key, "總綱未指定單一原刊"), **content)
+        records[key] = dict(name=row["title"], foreign=names[key].split(" / "), references=refs.get(key, "總綱未指定單一原刊"), **content)
     flowers = PRESS / "东方画报" / "assets" / "np22-055-ju-lian-insects-and-flowers-1865.jpg"
     assert flowers.is_file()
     records["NP-22"]["art"].append(flowers.relative_to(flowers.parent.parent).parts)

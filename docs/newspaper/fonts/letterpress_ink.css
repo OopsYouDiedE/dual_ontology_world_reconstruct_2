@@ -12,6 +12,12 @@
     mask-repeat: no-repeat, repeat;
     mask-composite: add;
   }
+  /* A hairline may consist entirely of background ink or have a zero-size
+     padding box. Use one mask for the whole stroke in either case. */
+  html:not([data-clean-ink]) .press-ink-rule:empty:is(hr,[class*=rule],[class*=-line],.strip i),
+  html:not([data-clean-ink]) .press-ink-stroke {
+    mask: var(--press-rule-map) var(--press-rule-offset) / 384px 384px repeat border-box;
+  }
 }
 @media print {
   .press-ink-defs { display: none !important; }

@@ -2,6 +2,10 @@
 const editions = {
   "NP-01": {
     "name": "帝国官报",
+    "foreign": [
+      "Imperial Gazette",
+      "Journal officiel de l'Empire"
+    ],
     "references": "日本大正期《官報》、清末《政治官报》、英国 The London Gazette · 英 London Gazette + 法 Journal officiel + 日《官报》",
     "date": "1924-11-20",
     "issue": "总第8201号",
@@ -65,6 +69,10 @@ const editions = {
   },
   "NP-02": {
     "name": "内务警保公报",
+    "foreign": [
+      "Metropolitan Police Gazette",
+      "Bulletin de la Sûreté Impériale"
+    ],
     "references": "民国《内务公报》、日本《出版警察報》 · 日《警视厅公报》 + 法 Bulletin officiel",
     "date": "1923-10-20",
     "issue": "第260期",
@@ -74,6 +82,10 @@ const editions = {
   },
   "NP-03": {
     "name": "帝国邮电航运监理录",
+    "foreign": [
+      "Imperial Posts & Air-Mail Monitor",
+      "Moniteur des Postes et Aéronefs"
+    ],
     "references": "《交通公报》、日本《逓信公報》 · 法 Moniteur + 英 Official Record",
     "date": "1925-12-15",
     "issue": "第408期",
@@ -114,6 +126,10 @@ const editions = {
   },
   "NP-04": {
     "name": "帝都时报",
+    "foreign": [
+      "The Imperial Times",
+      "Le Temps Impérial"
+    ],
     "references": "英国 The Times＋京师《晨报》 · 英 The Times + 法 Le Temps",
     "date": "1922-04-12",
     "issue": "第4826号",
@@ -222,6 +238,10 @@ const editions = {
   },
   "NP-05": {
     "name": "江海公论新报",
+    "foreign": [
+      "The Jianghai Chronicle",
+      "La Chronique de Jianghai"
+    ],
     "references": "申埠《新闻报》＋《时报》 · 英 Morning Chronicle + 日《中央公论》/《新报》",
     "date": "1924-11-01",
     "issue": "第7988号",
@@ -281,6 +301,10 @@ const editions = {
   },
   "NP-06": {
     "name": "北疆电报",
+    "foreign": [
+      "The Northern Telegraph",
+      "Le Télégraphe du Nord"
+    ],
     "references": "英 Daily Telegraph + 铁路电讯体系",
     "date": "1922-03-28",
     "issue": "第3104号",
@@ -355,6 +379,10 @@ const editions = {
   },
   "NP-07": {
     "name": "岭南卫报",
+    "foreign": [
+      "The Lingnan Guardian",
+      "Le Gardien du Sud"
+    ],
     "references": "广府《七十二行商报》＋香江《华字日报》 · 英 Manchester Guardian",
     "date": "1923-10-18",
     "issue": "第3021号",
@@ -397,6 +425,10 @@ const editions = {
   },
   "NP-08": {
     "name": "西京每日新闻",
+    "foreign": [
+      "The Xijing Mainichi",
+      "Le Quotidien de Xijing"
+    ],
     "references": "日《大阪每日新闻》 + 法 Le Quotidien",
     "date": "1924-11-22",
     "issue": "第6171号",
@@ -438,6 +470,10 @@ const editions = {
   },
   "NP-09": {
     "name": "东洋经济新报",
+    "foreign": [
+      "The Oriental Economist",
+      "L'Économiste d'Orient"
+    ],
     "references": "日本《東洋経済新報》×《银行周报》×英国 The Economist · 英 The Economist + 日《东洋经济新报》",
     "date": "1924-11-24",
     "issue": "第476号",
@@ -475,6 +511,10 @@ const editions = {
   },
   "NP-10": {
     "name": "帝国海事与检疫录",
+    "foreign": [
+      "Imperial Lloyd's List",
+      "Liste Maritime et Sanitaire"
+    ],
     "references": "英国 Lloyd's List×《字林西报》航运版 · 英 Lloyd's List",
     "date": "1924-11-22",
     "issue": "第2076号",
@@ -588,6 +628,10 @@ const editions = {
   },
   "NP-11": {
     "name": "帝国理化学士院纪要",
+    "foreign": [
+      "Proceedings of the Imperial Academy",
+      "Comptes rendus de l'Académie"
+    ],
     "references": "《科学》、日本《理化学研究所彙報》、英国 Nature · 英 Proceedings / Nature + 法 Comptes rendus + 日《理研汇报》",
     "date": "1922-02-15",
     "issue": "第9卷第2期",
@@ -597,6 +641,10 @@ const editions = {
   },
   "NP-12": {
     "name": "帝国工部建筑杂志",
+    "foreign": [
+      "Journal of Imperial Architecture",
+      "Revue d'Architecture Impériale"
+    ],
     "references": "英国 Engineering、《工程》、日本《建築雑誌》 · 日《建筑杂志》 + 法 Revue",
     "date": "1923-05-20",
     "issue": "第11卷第5期",
@@ -606,6 +654,10 @@ const editions = {
   },
   "NP-13": {
     "name": "杏林柳叶医报",
+    "foreign": [
+      "The Imperial Lancet",
+      "La Lancette Impériale"
+    ],
     "references": "《中华医学杂志》、英国 The Lancet · 英 The Lancet",
     "date": "1922-08-15",
     "issue": "第13卷第8期 总第64号",
@@ -615,6 +667,10 @@ const editions = {
   },
   "NP-14": {
     "name": "帝国心灵研究会汇报",
+    "foreign": [
+      "Proceedings of the Imperial SPR",
+      "Annales des Sciences Psychiques"
+    ],
     "references": "英 1882 Proceedings of the SPR + 大正灵学会刊",
     "date": "1922",
     "issue": "會務摘錄",
@@ -633,6 +689,10 @@ const editions = {
   },
   "NP-15": {
     "name": "大东画报",
+    "foreign": [
+      "The Great Eastern Illustrated News",
+      "Le Monde Illustré d'Orient"
+    ],
     "references": "《图画时报》《良友》、法国 Le Monde Illustré · 英 Illustrated London News + 法 L'Illustration",
     "date": "1922-07-29",
     "issue": "总第203期",
@@ -648,6 +708,10 @@ const editions = {
   },
   "NP-16": {
     "name": "新潮文艺评论",
+    "foreign": [
+      "The New Tide Review",
+      "Revue de la Nouvelle Vague"
+    ],
     "references": "《新青年》《新潮》《小说月报》 · 日《白桦》《改造》《太阳》 + 法 Revue",
     "date": "1922-04-01",
     "issue": "第四卷第四期",
@@ -671,6 +735,10 @@ const editions = {
   },
   "NP-17": {
     "name": "帝都读卖晚报",
+    "foreign": [
+      "The Capital Yomiuri Evening",
+      "Le Figaro du Soir"
+    ],
     "references": "《晶报》《实报》 · 日《读卖新闻》 + 法 Le Figaro",
     "date": "1924-10-06",
     "issue": "第2436号",
@@ -705,6 +773,10 @@ const editions = {
   },
   "NP-18": {
     "name": "京畿提塘秘钞",
+    "foreign": [
+      "The Delayed Peking Gazette",
+      "La Gazette Noire"
+    ],
     "references": "旧朝提塘京报房暗线",
     "date": "1922-07-19",
     "issue": "第九十四號",
@@ -722,6 +794,10 @@ const editions = {
   },
   "NP-19": {
     "name": "铁道与山水游览报",
+    "foreign": [
+      "The Railway & Scenic Traveller",
+      "Revue des Voyages et Chemins de Fer"
+    ],
     "references": "日本《旅》、英国 The Railway Magazine",
     "date": "1922-03-19",
     "issue": "第192期",
@@ -753,6 +829,10 @@ const editions = {
   },
   "NP-20": {
     "name": "银汇与公债周刊",
+    "foreign": [
+      "Eastern Banking & Bond Weekly",
+      "Revue Financière et des Emprunts"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1923-10-17",
     "issue": "第616期",
@@ -762,6 +842,9 @@ const editions = {
   },
   "NP-21": {
     "name": "大东申报",
+    "foreign": [
+      "The Ta-Tung Shun Pao"
+    ],
     "references": "旧沪《申报》",
     "date": "1922-03-28",
     "issue": "第10842号",
@@ -815,6 +898,9 @@ const editions = {
   },
   "NP-22": {
     "name": "东方画报",
+    "foreign": [
+      "L'Illustration d'Orient"
+    ],
     "references": "法国 L'Illustration、英国 ILN",
     "date": "1923-10-15",
     "issue": "总第380期",
@@ -834,6 +920,9 @@ const editions = {
   },
   "NP-23": {
     "name": "南洋侨商早报",
+    "foreign": [
+      "Nanyang Overseas Merchants Morning Post"
+    ],
     "references": "星洲《叻报》×《南洋商报》",
     "date": "1922-08-05",
     "issue": "第14576号",
@@ -855,6 +944,9 @@ const editions = {
   },
   "NP-24": {
     "name": "渤海航运与关东商报",
+    "foreign": [
+      "Bohai Shipping & Guandong Commercial Herald"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1924-11-25",
     "issue": "总第3586号",
@@ -941,6 +1033,9 @@ const editions = {
   },
   "NP-25": {
     "name": "塞北关东农矿日报",
+    "foreign": [
+      "Northern Frontier Agriculture & Mining Daily"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1919-05-06",
     "issue": "第126号",
@@ -1045,6 +1140,9 @@ const editions = {
   },
   "NP-26": {
     "name": "长江上游盐冶周报",
+    "foreign": [
+      "Upper Yangtze Salt & Metallurgy Weekly"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1922-08-17",
     "issue": "第242期",
@@ -1167,6 +1265,9 @@ const editions = {
   },
   "NP-27": {
     "name": "三晋票汇与煤铁纪事",
+    "foreign": [
+      "Shanxi Remittance & Coal-Iron Chronicle"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1925-12-04",
     "issue": "第623期",
@@ -1253,6 +1354,9 @@ const editions = {
   },
   "NP-28": {
     "name": "西域丝棉与河西商讯",
+    "foreign": [
+      "Western Regions Silk-Cotton & Hexi Commercial Gazette"
+    ],
     "references": "《西北杂志》与边疆铅印商报",
     "date": "1920-04-18",
     "issue": "第34期",
@@ -1321,6 +1425,9 @@ const editions = {
   },
   "NP-29": {
     "name": "沪江纱布与市井晚报",
+    "foreign": [
+      "Hujiang Yarn & City Evening Post"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1922-05-12",
     "issue": "第618号",
@@ -1342,6 +1449,9 @@ const editions = {
   },
   "NP-30": {
     "name": "珠江科技与船政月刊",
+    "foreign": [
+      "Pearl River Technology & Naval Engineering Monthly"
+    ],
     "references": "英国 Trans. INA、日本《造船協会会報》",
     "date": "1924-11-01",
     "issue": "第9卷第11期",
@@ -1351,6 +1461,9 @@ const editions = {
   },
   "NP-31": {
     "name": "欧亚陆桥与边疆纪行",
+    "foreign": [
+      "Eurasian Landbridge & Frontier Travelogue"
+    ],
     "references": "美国 National Geographic Magazine",
     "date": "1925-12-01",
     "issue": "第8卷第12期 总第96期",
@@ -1360,6 +1473,9 @@ const editions = {
   },
   "NP-32": {
     "name": "劳工之声与厂矿互助报",
+    "foreign": [
+      "Voice of Labor & Industrial Mutual Aid"
+    ],
     "references": "《劳动界》《劳动周刊》",
     "date": "1920-04-25",
     "issue": "第34期",
@@ -1377,6 +1493,9 @@ const editions = {
   },
   "NP-33": {
     "name": "京津军政与国防评论",
+    "foreign": [
+      "Beijing-Tianjin Military & Defense Review"
+    ],
     "references": "伦敦 Army and Navy Gazette",
     "date": "1924-10-25",
     "issue": "第513期",
@@ -1416,6 +1535,9 @@ const editions = {
   },
   "NP-34": {
     "name": "南国女学与家庭画报",
+    "foreign": [
+      "Southern Women's Education & Home Pictorial"
+    ],
     "references": "商务印书馆《妇女杂志》",
     "date": "1924-10-01",
     "issue": "总第104期",
@@ -1431,6 +1553,9 @@ const editions = {
   },
   "NP-35": {
     "name": "北洋大公报",
+    "foreign": [
+      "L'Impartial du Nord"
+    ],
     "references": "直沽《大公报》＋法国 Le Temps",
     "date": "1925-12-22",
     "issue": "第8413号",
@@ -1477,6 +1602,9 @@ const editions = {
   },
   "NP-36": {
     "name": "江汉实业新报",
+    "foreign": [
+      "Jianghan Industrial News"
+    ],
     "references": "總綱未指定單一原刊",
     "date": "1923-10-18",
     "issue": "总第6380号",
@@ -1531,6 +1659,9 @@ const editions = {
   },
   "NP-37": {
     "name": "本草医政与公卫旬刊",
+    "foreign": [
+      "Materia Medica, Medical Administration & Public Health Decadaily"
+    ],
     "references": "旧沪《中医杂志》、各地《卫生公报》",
     "date": "1924-11-15",
     "issue": "第6卷第32期 总第200号",
@@ -1540,6 +1671,10 @@ const editions = {
   },
   "NP-38": {
     "name": "鲁班经纬与堪舆秘录",
+    "foreign": [
+      "The Lu Ban Compendium & Geomantic Miscellany",
+      "Recueil Lu Ban d'Arpentage et de Géomancie"
+    ],
     "references": "《国粹学报》、明清石印《鲁班经匠家镜》",
     "date": "1922-04-15",
     "issue": "第15卷第4期 总第172号",
@@ -1563,6 +1698,10 @@ const editions = {
   },
   "SP-01": {
     "name": "地学与水文专刊",
+    "foreign": [
+      "Monographs on Geography & Hydrology",
+      "Cahiers de Géographie et d'Hydrologie"
+    ],
     "references": "《地质汇报》《地学杂志》",
     "date": "1922-06-30",
     "issue": "第五卷第二期",

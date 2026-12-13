@@ -45,7 +45,7 @@ func _run() -> void:
 	for asset in assets:
 		if asset.path.begins_with("res://interactables/"):
 			check(paths.has(asset.path), "Missing " + asset.path)
-	check(paths.size() >= 16, "all exhibits")
+	check(paths.size() >= 22, "all exhibits")
 	check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "cursor")
 	if "--capture" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -53,7 +53,7 @@ func _run() -> void:
 		hall._directory.open(0)
 		await capture("_menu")
 		hall._directory.close()
-		for station in range(1, 10):
+		for station in range(1, 13):
 			hall._travel(station)
 			await wait_frames(10)
 			await capture(str(station))
@@ -67,7 +67,25 @@ func _run() -> void:
 	quit(1 if failures else 0)
 
 func _exercise() -> void:
-	for i in range(1, 10):
+	hall._travel(10)
+	await wait_frames(15)
+	_act("Umbrella")
+	var umbrella: Node = hall.get_node("Umbrella")
+	check(player.field_tool == umbrella,"gallery gear")
+	umbrella.primary()
+	Input.action_press("move_up")
+	for i in 205:
+		await physics_frame
+		if player.global_position.z > 28.0:
+			break
+	Input.action_release("move_up")
+	await wait_frames(28)
+	check(player.is_on_floor() and player.global_position.y >= 1.54 and player.global_position.z > 27.6, "mattress to canopy to landing")
+	_cancel()
+	_key(KEY_Q)
+	await wait_frames(3)
+	check(player.field_tool == null,"return to free hands")
+	for i in range(1, 13):
 		hall._directory.open(0)
 		hall._directory._buttons[i-1].pressed.emit()
 		await wait_frames(3)

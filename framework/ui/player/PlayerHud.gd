@@ -185,6 +185,8 @@ func _process(dt: float) -> void:
 			hint = "F  架设     Q  放下"
 		elif _player.held_two_handed.has_method("is_throwable") and _player.held_two_handed.is_throwable():
 			hint = "单击  放置     长按左键  投掷     右键  取消     Q  放下"
+	elif is_instance_valid(_player.field_tool):
+		hint = _player.field_tool.hint()
 	elif not hint.contains("Tab"):
 		hint += "     Tab  背包"
 	var grid: Node = _placement

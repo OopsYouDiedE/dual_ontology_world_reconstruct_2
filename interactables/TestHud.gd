@@ -1,6 +1,12 @@
 extends RefCounted
 ## Scene-specific copy for the shared player interface.
 const HINTS := {
+	"spring_mattress": ["连跳床垫", "跳上床垫连续弹高     WASD  选落点     Ctrl  停弹"],
+	"umbrella": ["滑翔伞", "E  拿伞     左键  开合     跳上床垫后滑向高台"],
+	"seesaw": ["跷跷板", "跳上空端弹飞球     E  搬箱     长按左键  抛箱压板"],
+	"water_seesaw": ["水上跷跷板", "E  搬箱     抛入金色水面弹飞对侧物体"],
+	"grapple_rope": ["长绳与钩锁", "E  拿绳     左键  抓环或拉箱     空格  松绳"],
+	"passage_camera": ["通道相机", "E  拿相机     左键  拍青色门框，再点墙面张贴"],
 	"chess_knight": ["黑马棋子", "E  拾取     Q  放下"],
 	"chessboard_endgame": ["国际象棋", "E  对局     F3  棋局设置"],
 	"crate": ["木箱", "E  搬运 / 桌面     空格  攀上大箱"],

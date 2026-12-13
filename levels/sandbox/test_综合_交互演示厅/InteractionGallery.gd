@@ -95,12 +95,14 @@ func _process(delta: float) -> void:
 func _refresh_guide() -> void:
 	var pos := _player.global_position
 	_station = 0
-	if pos.z < -38.5:
+	if pos.z > 14.5:
+		_station = 10 if pos.x < -4.0 else (11 if pos.x > 4.0 else 12)
+	elif pos.z < -38.5:
 		_station = 9
 	elif absf(pos.x) > 2.75 and pos.z < 5.5:
 		_station = clampi(roundi(-pos.z / 11.0), 0, 3) * 2 + (1 if pos.x < 0 else 2)
 	var title := "交互演示厅"
-	var hint := "M  展位索引     WASD  移动     E  交互"
+	var hint := "M  展位索引     WASD  移动     E  交互     转身前往 10 至 12"
 	if _station:
 		var bay: Array = Design.BAYS[_station-1]
 		title = "%02d    %s" % [_station, bay[0]]
@@ -116,7 +118,7 @@ func _refresh_guide() -> void:
 func _update_hud() -> void:
 	if not is_instance_valid(_status_label):
 		return
-	var copy := "沿中央通道参观，左右依次为 01 至 08，尽头是 09。\n按 M 打开展位索引。"
+	var copy := "前方是 01 至 09。转身探索 10 至 12 的移动与穿越。\n按 M 打开展位索引。"
 	if _station > 0:
 		copy = Design.BAYS[_station-1][2]
 		if _station == 8:
@@ -128,7 +130,10 @@ func _update_hud() -> void:
 func _travel(station: int) -> void:
 	var to := Vector3(-0.46, 0.02, 11.4)
 	var yaw := 0.0
-	if station == 9:
+	if station >= 10:
+		to = Vector3([-8.0,8.0,0.0][station-10],0.02,17.1)
+		yaw = PI
+	elif station == 9:
 		to = Vector3(-0.46, 0.02, -38.85)
 	elif station:
 		var side := -1 if station % 2 else 1
@@ -158,11 +163,13 @@ func _travel(station: int) -> void:
 		if offset == -2:
 			runtime.toast("展位入口被挡住了，请选择相邻展位")
 			return
+	if is_instance_valid(_player.field_tool):
+		_player.field_tool.on_fast_travel()
 	dual_ui.show_toast("", 0.0)
 	var turn := Basis(Vector3.UP, yaw - _player.yaw)
 	_player.velocity = Vector3.ZERO
 	_player.teleport_by(Transform3D(turn, to - turn * _player.global_position))
-	_player.pitch = deg_to_rad(-5 if station in [0, 9] else (-7 if station == 8 else -11))
+	_player.pitch = deg_to_rad(-5 if station in [0, 9, 10, 12] else (-7 if station == 8 else -11))
 	_refresh_guide()
 	runtime.refresh_interactions()
 

@@ -2,6 +2,7 @@ extends AcademyLevelBase
 ## F6 harness. Scene-specific setup runs after the shared player, inventory and HUD exist.
 const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
 const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
+const FieldTool := preload("res://interactables/FieldTool.gd")
 const TestHud := preload("res://interactables/TestHud.gd")
 @onready var _player: ShoulderPlayer3D = $Player
 var _inventory: Node
@@ -82,9 +83,18 @@ func _input(event: InputEvent) -> void:
 		_player.dismount_interactive_prop()
 		get_viewport().set_input_as_handled()
 		return
+	if not _has_active_modal() and _player.state == ShoulderPlayer3D.EXPLORE and is_instance_valid(_player.field_tool):
+		if _player.field_tool.handle_event(event):
+			get_viewport().set_input_as_handled()
+			return
 	super._input(event)
 
 func _route_level_action(action_id: String, ctx: Dictionary) -> void:
+	if action_id.begins_with("field_tool::"):
+		var tool := instance_from_id(int(action_id.get_slice("::", 1))) as FieldTool
+		if is_instance_valid(tool) and is_ancestor_of(tool):
+			tool.pick_up(self, _player, _inventory)
+		return
 	super._route_level_action(action_id, ctx)
 	if _player.state == ShoulderPlayer3D.EXPLORE and not _player.is_mounted_on_prop() and not _player.is_carrying_two_handed():
 		_player.trigger_controller_action(&"interact")

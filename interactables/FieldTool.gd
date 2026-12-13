@@ -1,0 +1,130 @@
+@tool
+extends InteractablePropBase
+## The inventory owns the item. Only the active hand drives movement and input.
+const Items := preload("res://framework/inventory/InventoryItemData.gd")
+var actor: ShoulderPlayer3D
+var level: Node
+var inventory: Node
+var model := Node3D.new()
+var grip_height := 0.15
+var held := false
+var _stored := false
+var _aim := Label3D.new()
+
+func _ready() -> void:
+	add_child(model)
+	add_child(_aim)
+	_aim.text = "◎"
+	_aim.font_size = 26
+	_aim.outline_size = 5
+	_aim.modulate = Finish.focus
+	_aim.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_aim.fixed_size = true
+	_aim.pixel_size = 0.001
+	_aim.no_depth_test = true
+	_aim.layers = 1 << 19
+	_aim.hide()
+	super._ready()
+	if not Engine.is_editor_hint():
+		configure_interactable("field_tool::%d" % get_instance_id(), title_key, "拿起", "", true, Vector3.UP * grip_height)
+
+func pick_up(host: Node, player: ShoulderPlayer3D, bag: Node) -> void:
+	if _stored or player.is_mounted_on_prop() or player.is_riding_ball():
+		return
+	var item := Items.make_item("tool_" + scene_file_path.get_base_dir().get_file(), title_key, Items.SIZE_MEDIUM, Vector2i(2, 2))
+	item.prop_instance_id = get_instance_id()
+	item.prop_height = grip_height * 2.0
+	item.allow_table_place = false
+	if bag.add_item_to_container(&"right_hand", item).is_empty():
+		host.runtime.toast("请先腾出右手")
+		return
+	level = host
+	inventory = bag
+	actor = player
+	_stored = true
+	interact_enabled = false
+	_sync_interactable_node()
+	if not bag.inventory_changed.is_connected(_sync_hand):
+		bag.inventory_changed.connect(_sync_hand)
+		bag.items_dropped_to_world.connect(_drop)
+	_sync_hand()
+	host.runtime.refresh_interactions()
+
+func _sync_hand() -> void:
+	held = _stored and inventory.get_item(&"right_hand").get("prop_instance_id", -1) == get_instance_id()
+	if held:
+		if is_instance_valid(actor.field_tool) and actor.field_tool != self:
+			actor.field_tool.cancel()
+		actor.field_tool = self
+		if actor._carry_hands:
+			actor._carry_hands.active = true
+			actor._carry_hands.tool = self
+	elif actor.field_tool == self:
+		cancel()
+		actor.field_tool = null
+		if actor._carry_hands:
+			actor._carry_hands.tool = null
+	model.visible = not _stored or held
+	_aim.hide()
+
+func _drop(items: Array[Dictionary]) -> void:
+	for item in items:
+		if item.get("prop_instance_id", -1) != get_instance_id():
+			continue
+		_stored = false
+		_sync_hand()
+		global_transform = inventory.pending_world_drop if inventory.pending_world_drop is Transform3D else actor.compute_drop_transform(0.9, 0.0)
+		model.transform = Transform3D.IDENTITY
+		interact_enabled = true
+		_sync_interactable_node()
+		level.runtime.refresh_interactions()
+
+func _process(delta: float) -> void:
+	if Engine.is_editor_hint() or not held:
+		return
+	var active := actor.state == ShoulderPlayer3D.EXPLORE and not actor.is_mounted_on_prop() and not actor.is_riding_ball()
+	model.visible = active
+	_aim.visible = active and not level._has_active_modal()
+	if not active:
+		cancel()
+		return
+	var facing := Basis(Vector3.UP, actor.body_yaw)
+	model.global_transform = Transform3D(facing, actor.global_position + facing * Vector3(0.29, 1.14 - grip_height - actor._crouch_t*0.33, -0.39))
+	_aim.global_position = actor.camera.global_position - actor.camera.global_basis.z * 2.0
+	update_tool(delta)
+
+func hand_target() -> Vector3:
+	return model.to_global(Vector3.UP * grip_height)
+
+func ray(a: Vector3, b: Vector3, mask := 5) -> Dictionary:
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, mask, [actor.get_rid()]))
+
+func handle_event(event: InputEvent) -> bool:
+	if actor.is_mounted_on_prop() or actor.is_riding_ball():
+		return false
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_RIGHT:
+			cancel()
+			return true
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			primary()
+			return true
+	return false
+
+func on_fast_travel() -> void:
+	cancel()
+
+func primary() -> void:
+	pass
+
+func cancel() -> void:
+	pass
+
+func update_tool(_dt: float) -> void:
+	pass
+
+func assist_motion(_wish: Vector3, _dt: float) -> void:
+	pass
+
+func hint() -> String:
+	return "左键  使用     右键  取消"

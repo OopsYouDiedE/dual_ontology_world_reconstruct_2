@@ -369,11 +369,19 @@ func _clear_throw_collision_exception() -> void:
 		_active_throw_exception_rid = RID()
 
 
-func _disarm_throw_impact_monitor() -> void:
-	if _thrown_in_flight:
+func _restore_contacts() -> void:
+	if not _thrown_in_flight:
 		contact_monitor = _saved_contact_monitor
 		max_contacts_reported = _saved_max_contacts
-	_thrown_in_flight = false
+
+
+func _disarm_throw_impact_monitor(in_contact := false) -> void:
+	if _thrown_in_flight:
+		_thrown_in_flight = false
+		if in_contact:
+			_restore_contacts.call_deferred()
+		else:
+			_restore_contacts()
 	_thrower_node = null
 	set_physics_process(false)
 
@@ -397,6 +405,10 @@ func _dispatch_cross_prop_impact(thrower_ref: Node, body: Node, impact_velocity:
 		cursor = cursor.get_parent()
 
 
+func finish_throw_on_surface(surface: StaticBody3D) -> void:
+	_on_thrown_body_entered(surface)
+
+
 func _on_thrown_body_entered(body: Node) -> void:
 	if not _thrown_in_flight or not is_instance_valid(body):
 		return
@@ -412,7 +424,7 @@ func _on_thrown_body_entered(body: Node) -> void:
 		impact_point += impact_vel.normalized() * get_radius()
 	var thrower_ref: Node = _thrower_node if is_instance_valid(_thrower_node) else null
 	_last_impact_speed = impact_speed
-	_disarm_throw_impact_monitor()
+	_disarm_throw_impact_monitor(true)
 	_dispatch_cross_prop_impact(thrower_ref, body, impact_vel, impact_point)
 	if not is_instance_valid(self):
 		return

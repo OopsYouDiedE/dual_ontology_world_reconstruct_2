@@ -29,6 +29,7 @@ var _facing: Node3D
 var read_amount := 0.0
 var auto_sleep_when_idle := false
 var push_cart: Node3D
+var tool: Node3D
 var _two_hand_prop: Node3D = null
 var _two_hand_half_width := 0.20
 var _two_hand_center_y := 0.0
@@ -174,7 +175,8 @@ func _process_modification_with_delta(delta: float) -> void:
 			if not grip.hinges.is_empty():
 				_curl_two_handed(skel, grip, 1.0)
 		return
-	var max_progress := 0.0
+	var using_tool: bool = is_instance_valid(tool) and tool.model.visible and not is_instance_valid(_two_hand_prop)
+	var max_progress := 1.0 if using_tool else 0.0
 	for g in _grips:
 		if g.prop != null and not is_instance_valid(g.prop):
 			g.prop = null
@@ -236,6 +238,12 @@ func _process_modification_with_delta(delta: float) -> void:
 			_pose_two_handed_arm(skel, g, i == 0, center_world, facing_basis, to_skeleton, to_skel_basis, two_w)
 			_curl_two_handed(skel, g, two_w)
 		return
+	if using_tool:
+		var local := skel.global_transform.affine_inverse()
+		var grip := _grips[1]
+		_pose_two_handed_arm(skel, grip, false, tool.hand_target(), tool.model.global_basis, local, local.basis.orthonormalized(), 1.0, false, true)
+		if not grip.hinges.is_empty():
+			_curl(skel, grip, true, 1.0)
 	for i in _grips.size():
 		var g := _grips[i]
 		if g.progress <= 0.0 or g.hinges.is_empty():
@@ -253,7 +261,8 @@ func _pose_two_handed_arm(
 	to_skeleton: Transform3D,
 	to_skel_basis: Basis,
 	weight: float,
-	pushing := false
+	pushing := false,
+	single_tool := false
 ) -> void:
 	if g.upper < 0 or g.fore < 0 or g.wrist < 0:
 		return
@@ -274,6 +283,8 @@ func _pose_two_handed_arm(
 		- facing_basis.y * 0.02
 	if pushing:
 		world_contact = center_world + facing_basis.x * side_sign * 0.205 + facing_basis.y * 0.021
+	if single_tool:
+		world_contact = center_world
 	var target := to_skeleton * world_contact - bone_basis * g.contact
 	var upper := skel.get_bone_global_pose(g.upper)
 	var fore := skel.get_bone_global_pose(g.fore)

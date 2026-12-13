@@ -22,10 +22,10 @@ func _ready() -> void:
 	card.add_theme_stylebox_override("panel", Palette.box(Palette.background, Vector2(24, 18), 12, Palette.line))
 	center.add_child(card)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 7)
+	column.add_theme_constant_override("separation", 3)
 	card.add_child(column)
 	column.add_child(Palette.label("交互演示厅    /    展位索引", 22, Palette.heading))
-	column.add_child(Palette.label("点击展位或按数字键前往      ·      右键 / Esc / M  返回", 13, Palette.mint))
+	column.add_child(Palette.label("点击展位前往，01 至 09 可用数字键      ·      右键 / Esc / M  返回", 13, Palette.mint))
 	for i in Design.BAYS.size():
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)

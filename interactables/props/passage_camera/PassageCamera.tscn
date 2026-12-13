@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interactables/props/passage_camera/PassageCamera.gd" id="prop"]
+
+[node name="PassageCamera" type="Node3D"]
+script = ExtResource("prop")
+title_key = "通道相机"

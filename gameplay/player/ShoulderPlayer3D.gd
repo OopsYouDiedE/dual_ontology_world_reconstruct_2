@@ -170,6 +170,8 @@ var ai_formal_walk := false
 var ai_has_look_yaw := false
 var ai_look_yaw := 0.0
 
+## Active hand tool can shape free movement before the normal collision solver.
+var field_tool: Node
 var yaw := 0.0
 var pitch := deg_to_rad(-8.0)
 var body_yaw := 0.0
@@ -1658,6 +1660,8 @@ func _physics_process(delta: float) -> void:
 			if _char_anim != null and _char_anim.has_clip(&"jump_start"):
 				_char_anim.play_gesture(&"jump_start", 0.24, 1.15)
 
+	if is_instance_valid(field_tool) and effective_controls and state == EXPLORE and _action_state == &"":
+		field_tool.assist_motion(wish, delta)
 	if velocity.y > 0.05:
 		floor_snap_length = 0.0
 

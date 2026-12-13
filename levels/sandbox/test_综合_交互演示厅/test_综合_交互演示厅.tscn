@@ -25,6 +25,48 @@
 [ext_resource type="PackedScene" path="res://interactables/props/rolling_barrel/RollingBarrel.tscn" id="RollingBarrel"]
 [ext_resource type="PackedScene" path="res://interactables/props/swing/Swing.tscn" id="Swing"]
 
+[ext_resource type="PackedScene" path="res://interactables/props/spring_mattress/SpringMattress.tscn" id="spring_mattress"]
+[ext_resource type="PackedScene" path="res://interactables/props/umbrella/Umbrella.tscn" id="umbrella"]
+[ext_resource type="PackedScene" path="res://interactables/props/seesaw/Seesaw.tscn" id="seesaw"]
+[ext_resource type="PackedScene" path="res://interactables/props/water_seesaw/WaterSeesaw.tscn" id="water_seesaw"]
+[ext_resource type="PackedScene" path="res://interactables/props/grapple_rope/GrappleRope.tscn" id="grapple_rope"]
+[ext_resource type="PackedScene" path="res://interactables/props/passage_camera/PassageCamera.tscn" id="passage_camera"]
+[ext_resource type="Script" path="res://interactables/PhotoPassage.gd" id="gate"]
+
+[sub_resource type="StandardMaterial3D" id="PlinthPaint"]
+albedo_color = Color(0.095, 0.155, 0.19, 1)
+roughness = 0.53
+
+[sub_resource type="StandardMaterial3D" id="PlinthTrim"]
+albedo_color = Color(0.83, 0.54, 0.24, 1)
+metallic = 0.55
+roughness = 0.31
+
+[sub_resource type="BoxMesh" id="DisplayBody"]
+material = SubResource("PlinthPaint")
+size = Vector3(0.628, 0.530, 0.628)
+
+[sub_resource type="BoxMesh" id="DisplayBand"]
+material = SubResource("PlinthTrim")
+size = Vector3(0.634, 0.040, 0.634)
+
+[sub_resource type="BoxMesh" id="GlideTargetBody"]
+material = SubResource("PlinthPaint")
+size = Vector3(4.008, 1.540, 3.008)
+
+[sub_resource type="BoxMesh" id="GlideTargetBand"]
+material = SubResource("PlinthTrim")
+size = Vector3(4.014, 0.040, 3.014)
+
+[sub_resource type="StandardMaterial3D" id="Copper"]
+albedo_color = Color(0.97,0.63,0.22,1)
+emission_enabled = true
+emission = Color(0.36,0.14,0.02,1)
+
+[sub_resource type="TorusMesh" id="Ring"]
+inner_radius = 0.35
+outer_radius = 0.46
+
 [sub_resource type="SystemFont" id="SignFont"]
 font_names = PackedStringArray("Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "DejaVu Sans")
 
@@ -84,7 +126,7 @@ room_label = "Interaction Gallery"
 position = Vector3(0, 0, 0)
 script = ExtResource("floor")
 room_id = "gallery_Gallery"
-polygon = PackedVector2Array(-14, -39, 14, -39, 14, 15, -14, 15)
+polygon = PackedVector2Array(-14, -39, 14, -39, 14, 33, -14, 33)
 pattern = 11
 floor_thickness = 0.2
 ceiling_enabled = false
@@ -151,7 +193,7 @@ floor_material = SubResource("Slate")
 [node name="West" type="Node3D" parent="RoomStructure/Walls"]
 position = Vector3(-14, 0, -47)
 script = ExtResource("wall")
-end_point = Vector3(0, 0, 62)
+end_point = Vector3(0, 0, 80)
 wall_height = 6
 wall_thickness = 0.2
 skirting_enabled = false
@@ -160,7 +202,7 @@ wall_material = SubResource("Porcelain")
 [node name="East" type="Node3D" parent="RoomStructure/Walls"]
 position = Vector3(14, 0, -47)
 script = ExtResource("wall")
-end_point = Vector3(0, 0, 62)
+end_point = Vector3(0, 0, 80)
 wall_height = 6
 wall_thickness = 0.2
 skirting_enabled = false
@@ -176,7 +218,7 @@ skirting_enabled = false
 wall_material = SubResource("Porcelain")
 
 [node name="Entry" type="Node3D" parent="RoomStructure/Walls"]
-position = Vector3(-14, 0, 15)
+position = Vector3(-14, 0, 33)
 script = ExtResource("wall")
 end_point = Vector3(28, 0, 0)
 wall_height = 6
@@ -513,7 +555,154 @@ ladder_state = 1
 position = Vector3(1.4, 0.02, -42.65)
 ladder_state = 0
 
+[node name="AnchorRing" type="MeshInstance3D" parent="." groups=["rope_ring"]]
+position = Vector3(-8,5.15,24.5)
+rotation = Vector3(1.570796,0,0)
+mesh = SubResource("Ring")
+material_override = SubResource("Copper")
+metadata/whitebox_preserve = true
+
+[node name="ThroughWay" type="Node3D" parent="."]
+script = ExtResource("gate")
+position = Vector3(0,0,22)
+rotation = Vector3(0,3.14159265,0)
+
+[node name="Tunnel0" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-1.4,0,22)
+script = ExtResource("wall")
+end_point = Vector3(0,0,6)
+wall_height = 2.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Tunnel2" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(1.4,0,22)
+script = ExtResource("wall")
+end_point = Vector3(0,0,6)
+wall_height = 2.8
+wall_thickness = 0.2
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="GlideTarget" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(-8,1.55,29)
+script = ExtResource("floor")
+room_id = "glide_target"
+polygon = PackedVector2Array(-2,-1.5,2,-1.5,2,1.5,-2,1.5)
+floor_thickness = 1.55
+ceiling_enabled = false
+floor_material = SubResource("Concrete")
+
+[node name="SpringMattress" parent="." instance=ExtResource("spring_mattress")]
+position = Vector3(-8,0,21)
+
+[node name="Umbrella" parent="." instance=ExtResource("umbrella")]
+position = Vector3(-8.65,0.55,18.5)
+
+[node name="GrappleRope" parent="." instance=ExtResource("grapple_rope")]
+position = Vector3(-9.7,0.55,18.5)
+
+[node name="PassageCamera" parent="." instance=ExtResource("passage_camera")]
+position = Vector3(-0.65,0.55,18.5)
+
+[node name="Seesaw" parent="." instance=ExtResource("seesaw")]
+position = Vector3(8,0,21)
+rotation = Vector3(0,3.14159265,0)
+
+[node name="LiftBall0" parent="." instance=ExtResource("Ball")]
+position = Vector3(6.46,0.53,21)
+
+[node name="LiftCrate0" parent="." instance=ExtResource("Crate")]
+position = Vector3(8.92,0.012,19.15)
+
+[node name="WaterSeesaw" parent="." instance=ExtResource("water_seesaw")]
+position = Vector3(8,0,26)
+rotation = Vector3(0,3.14159265,0)
+
+[node name="LiftBall1" parent="." instance=ExtResource("Ball")]
+position = Vector3(6.46,0.53,26)
+
+[node name="LiftCrate1" parent="." instance=ExtResource("Crate")]
+position = Vector3(8.92,0.012,24.15)
+
 [node name="Player" type="CharacterBody3D" parent="."]
 position = Vector3(-0.46, 0.02, 11.4)
 script = ExtResource("player")
 hero_id = "whitebox"
+
+[node name="GrappleRopeDisplay" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(-9.7,0.54,18.5)
+script = ExtResource("floor")
+room_id = "GrappleRopeDisplay"
+polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
+floor_thickness = 0.54
+ceiling_enabled = false
+floor_material = SubResource("Porcelain")
+
+[node name="UmbrellaDisplay" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(-8.65,0.54,18.5)
+script = ExtResource("floor")
+room_id = "UmbrellaDisplay"
+polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
+floor_thickness = 0.54
+ceiling_enabled = false
+floor_material = SubResource("Porcelain")
+
+[node name="PassageCameraDisplay" type="Node3D" parent="RoomStructure/Floors"]
+position = Vector3(-0.65,0.54,18.5)
+script = ExtResource("floor")
+room_id = "PassageCameraDisplay"
+polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
+floor_thickness = 0.54
+ceiling_enabled = false
+floor_material = SubResource("Porcelain")
+
+[node name="PhotoWall" type="Node3D" parent="RoomStructure/Walls"]
+position = Vector3(-3.2,0,15.65)
+script = ExtResource("wall")
+end_point = Vector3(0,0,3.3)
+wall_height = 2.9
+wall_thickness = 0.18
+skirting_enabled = false
+wall_material = SubResource("Porcelain")
+
+[node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/GrappleRopeDisplay"]
+position = Vector3(0, -0.270, 0)
+mesh = SubResource("DisplayBody")
+metadata/whitebox_preserve = true
+
+[node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/UmbrellaDisplay"]
+position = Vector3(0, -0.270, 0)
+mesh = SubResource("DisplayBody")
+metadata/whitebox_preserve = true
+
+[node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/PassageCameraDisplay"]
+position = Vector3(0, -0.270, 0)
+mesh = SubResource("DisplayBody")
+metadata/whitebox_preserve = true
+
+[node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/GrappleRopeDisplay"]
+position = Vector3(0, -0.050, 0)
+mesh = SubResource("DisplayBand")
+metadata/whitebox_preserve = true
+
+[node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/UmbrellaDisplay"]
+position = Vector3(0, -0.050, 0)
+mesh = SubResource("DisplayBand")
+metadata/whitebox_preserve = true
+
+[node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/PassageCameraDisplay"]
+position = Vector3(0, -0.050, 0)
+mesh = SubResource("DisplayBand")
+metadata/whitebox_preserve = true
+
+[node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/GlideTarget"]
+position = Vector3(0, -0.775, 0)
+mesh = SubResource("GlideTargetBody")
+metadata/whitebox_preserve = true
+
+[node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/GlideTarget"]
+position = Vector3(0, -0.050, 0)
+mesh = SubResource("GlideTargetBand")
+metadata/whitebox_preserve = true

@@ -11,6 +11,9 @@ const BAYS := [
 	["摆动与惯性", "MOMENTUM", "抱球坐上秋千，借力摆动后跳离", "E  抱球 / 入座     W S  借力"],
 	["滑轮与配重", "COUNTERWEIGHT", "向吊篮投球，观察配重变化，再拉杆解锁", "E  抱球 / 解锁     左键  蓄力投掷"],
 	["攀爬与架桥", "TRAVERSAL", "左侧登上高台，右侧拿起折叠梯，面向沟沿架桥", "E  搬梯 / 攀爬     F  架设     R  收梯"],
+	["弹跳与滑翔", "AIR TIME", "床垫连跳后开伞，或抓住铜环荡上远台", "E  拿伞或绳     左键  使用     Ctrl  停弹"],
+	["跷跷板与水池", "DISPLACEMENT", "把木箱抛到金色一端，观察对面的球", "E  搬箱     长按左键  抛出     跳上空端借力"],
+	["照片通道", "SHORTCUT", "拍下青色入口，贴到墙上，走到照片里", "E  拿相机     左键  拍照 / 张贴     右键  取消"],
 ]
 const COLORS := [Color("04bcae"), Color("ed8137"), Color("3c99ec"), Color("9564d8"), Color("e56240")]
 const INK := Color("162939")
@@ -34,10 +37,26 @@ func _ready() -> void:
 		_box(self, Vector3(0, 6.12, z), Vector3(28, 0.4, 0.4), INK)
 		_box(self, Vector3(0, 5.91, z), Vector3(27, 0.045, 0.18), WHITE, true)
 	_header()
+	_text(self, "10   –   12     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, INK, -90)
+	for index in 3:
+		var x: float = [-8.0,8.0,0.0][index]
+		var frame := _frame(Vector3(x,0,24.9 if index == 2 else 32.8),180)
+		if index == 2:
+			for side in [-1,1]:
+				_box(self,Vector3(2.85*side,6.42,24.9),Vector3(0.06,4.4,0.06),INK)
+		_wide_sign(frame,9+index,COLORS[index],0.78)
+		_text(_frame(Vector3(x,0.012,15),180),"%02d"%[index+10],Vector3.ZERO,0.68,COLORS[index],-90)
+		for side in [-1,1]:
+			_box(self,Vector3(x+3.65*side,0.009,24),Vector3(0.06,0.012,17),COLORS[index])
+	_box(self,Vector3(-8,7.1,24.5),Vector3(0.068,3.02,0.068),INK)
+	_box(self,Vector3(0,8.7,24),Vector3(28.2,0.2,18.0),Color("d6e3ec"))
+	for z in [16.5,22.0,27.5,32.6]:
+		_box(self,Vector3(0,8.02,z),Vector3(28,0.4,0.4),INK)
+		_box(self,Vector3(0,7.81,z),Vector3(27,0.045,0.18),WHITE,true)
 	for side in [-1, 1]:
 		var line := _box(self, Vector3(-9.75, 0.416, -22 + 1.4 * side), Vector3(4.56, 0.012, 0.075), COLORS[2], true)
 		line.rotation.z = -atan2(0.8, 4.5)
-	for i in BAYS.size():
+	for i in 9:
 		_bay(i)
 	_box(self, Vector3(-0.5, 2.44, -43.97), Vector3(4.98, 0.1, 0.09), COLORS[4], true)
 	_text(self, "2.5 M", Vector3(0.64, 1.84, -43.975), 0.31, INK)
@@ -53,7 +72,7 @@ func _header() -> void:
 	_box(sign, Vector3(-4.16, 0, 0.12), Vector3(0.24, 1.46, 0.04), COLORS[0], true)
 	_text(sign, "交 互 演 示 厅", Vector3(-1.89, 0, 0.128), 0.55, WHITE)
 	_text(sign, "INTERACTION   GALLERY", Vector3(1.83, 0.18, 0.128), 0.25, COLORS[0])
-	_text(sign, "09   STATIONS     /     16   OBJECTS", Vector3(1.83, -0.24, 0.128), 0.157, WHITE)
+	_text(sign, "12   STATIONS     /     22   OBJECTS", Vector3(1.83, -0.24, 0.128), 0.157, WHITE)
 	_text(self, "01   –   09", Vector3(1.3, 0.012, 7.1), 0.32, INK, -90)
 	for i in 5:
 		for sign_x in [-1, 1]:
@@ -82,7 +101,8 @@ func _bay(i: int) -> void:
 		return
 	_floor_marks(bay, i, accent, side, z)
 
-func _wide_sign(bay: Node3D, i: int, accent: Color) -> void:
+func _wide_sign(bay: Node3D, i: int, accent: Color, ratio := 1.0) -> void:
+	bay.scale.x = ratio
 	var y := 3.3 if i < 8 else 4.15
 	_box(bay, Vector3(0, y, 0), Vector3(9.6, 1.98, 0.18), INK)
 	_box(bay, Vector3(-3.72, y, 0.105), Vector3(1.94, 1.8, 0.04), accent)

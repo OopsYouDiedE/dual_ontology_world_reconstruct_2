@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://interactables/props/water_seesaw/WaterSeesaw.gd" id="prop"]
+
+[node name="WaterSeesaw" type="Node3D"]
+script = ExtResource("prop")
+title_key = "水上跷跷板"

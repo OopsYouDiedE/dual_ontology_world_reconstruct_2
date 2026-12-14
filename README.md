@@ -1,4 +1,8 @@
-# Whitebox Sandbox
+# 东方梦华录 · 東方夢華録 · East of Babel
+
+[首发语言与宣传视频发布约定](docs/trailer/release.md)
+
+## Whitebox Sandbox
 
 Clean Godot 4.8 (Forward+, GDScript) sandbox containing:
 - Interactive & fluid physics testbeds in `levels/sandbox/`

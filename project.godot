@@ -14,7 +14,13 @@ world_rules/systems=PackedStringArray()
 
 [application]
 
-config/name="Whitebox Sandbox"
+config/name="东方梦华录"
+config/name_localized={
+"en": "East of Babel",
+"ja": "東方夢華録",
+"zh": "东方梦华录",
+"zh_Hant": "東方夢華錄"
+}
 run/main_scene="res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 

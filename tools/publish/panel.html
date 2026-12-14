@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<title>东方梦华录 · 投稿台</title>
+<style>
+body{max-width:1080px;margin:5vh auto;padding:0 24px;background:#f6f4ee;color:#183942;font:15px/1.6 system-ui}
+h1{font: bold 34px serif}small{letter-spacing:3px;color:#946036}
+section{display:flex;gap:28px;align-items:center} video{width:36%;border-radius:10px;background:#142e36}
+article{border-top:1px solid #cdcfc6;padding:12px 0}header{display:grid;grid-template-columns:145px auto 110px 120px;gap:8px;align-items:center}
+button{background:#164853;color:white;border:none;border-radius:6px;padding:10px 16px;cursor:pointer}
+button.open{background:#e1e6de;color:#133e47} button:disabled{opacity:.45}
+pre{white-space:pre-wrap;font:inherit}details{color:#476162}summary{cursor:pointer}p{margin:12px 0}
+</style>
+<small>EAST OF BABEL　 /　 RELEASE DESK</small>
+<section><video controls preload="metadata"></video><div>
+<h1>东方梦华录 · 投稿台</h1>
+<b id="asset"></b>
+<p>先打开平台并自行登录，核对账号后再上传。上传会把视频传给平台，可能生成草稿。请在各平台检查处理进度、封面、分区、声明和可见性，最后亲自发布。</p>
+<button class="open" id="open">打开全部平台</button>
+<button id="batch">上传并预填全部</button>
+</div></section>
+<p>关闭投稿台会结束本次浏览器会话。遇到提示可在原标签页调整后单独重试。</p>
+<main></main>
+<template><article><header><strong></strong><span>未打开</span><button class="open">打开平台</button><button>上传并预填</button></header>
+<details><summary>查看投稿文案</summary><pre></pre></details></article></template>
+<script>
+const queue = []
+function render({sites, video, name}) {
+  document.querySelector('video').src = video
+  document.querySelector('#asset').textContent = name + '　·　文件校验通过'
+  for (const site of sites) {
+    const row = document.querySelector('template').content.cloneNode(true).querySelector('article')
+    row.id = site.id
+    row.querySelector('strong').textContent = site.name
+    row.querySelector('pre').textContent = [site.headline, site.caption, site.labels.join(' / ')].filter(Boolean).join('\n')
+    const [open, fill] = row.querySelectorAll('button')
+    open.onclick = () => queue.push([site.id,'open'])
+    fill.disabled = true
+    fill.onclick = () => queue.push([site.id,'fill'])
+    document.querySelector('main').append(row)
+  }
+  document.querySelector('#open').onclick = () => document.querySelectorAll('article .open').forEach(b => b.click())
+  document.querySelector('#batch').onclick = () => {
+    const buttons = document.querySelectorAll('article button:last-child:enabled')
+    if (!buttons.length) return alert('请先打开平台并登录')
+    const names = [...buttons].map(b => b.closest('article').querySelector('strong').textContent)
+    if (confirm('向 ' + names.join('、') + ' 上传视频并填写文案？请先核对账号。'))
+      buttons.forEach(b => b.click())
+  }
+}
+</script></html>

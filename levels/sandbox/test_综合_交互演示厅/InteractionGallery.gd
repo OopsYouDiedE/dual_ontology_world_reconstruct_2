@@ -366,7 +366,8 @@ func _on_level_action(action: String, ctx: Dictionary) -> void:
 				_player.wear_tool_belt(belt)
 				runtime.toast("已戴上工具腰带，解锁 3 个挂载点。Tab 切换工具")
 		"equip_detective_satchel":
-			if $Satchel.equip_to_inventory(_inventory) > 0:
+			if $Satchel.equip_to_inventory(_inventory, _player) > 0:
+				_surface.display_blockers.erase($Satchel)
 				runtime.toast("已装备挎包，增加 8 格")
 		"toggle_desk_lamp":
 			$DeskLamp.toggle()

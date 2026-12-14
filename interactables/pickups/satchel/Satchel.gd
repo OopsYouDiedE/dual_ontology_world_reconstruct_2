@@ -1,7 +1,7 @@
 @tool
 class_name Satchel
 extends InteractablePropBase
-## 1900s detective leather messenger satchel pickup (body only, no shoulder strap).
+## 1900s detective leather messenger satchel pickup.
 ## Equips the 4x2 "detective_satchel" bag container (8 cells) into SlotInventory.
 
 const SATCHEL_ID := "detective_satchel"
@@ -67,7 +67,7 @@ func _build_visuals() -> void:
 	_add_box(flap_pivot, "StitchTrimLeft", Vector3(0.006, 0.136, 0.004), Vector3(-0.160, -0.075, 0.018), stitch_trim)
 	_add_box(flap_pivot, "StitchTrimRight", Vector3(0.006, 0.136, 0.004), Vector3(0.160, -0.075, 0.018), stitch_trim)
 
-	# Twin vertical buckle straps & antique brass clasp buckles (no shoulder strap!)
+	# Twin vertical buckle straps & antique brass clasp buckles
 	for side_idx in range(2):
 		var sx := -0.095 if side_idx == 0 else 0.095
 		var tag := "Left" if side_idx == 0 else "Right"
@@ -110,11 +110,38 @@ func make_satchel_item() -> Dictionary:
 	)
 
 
-func equip_to_inventory(inv: Node) -> int:
+func equip_to_inventory(inv: Node, wearer: ShoulderPlayer3D = null) -> int:
 	if not interact_enabled or inv == null or not is_instance_valid(inv):
 		return 0
 	var added_slot: Variant = inv.call("add_item", make_satchel_item())
 	if String(added_slot).is_empty():
 		return 0
 	set_visual_state("equipped")
+	if wearer:
+		_wear(wearer)
 	return SATCHEL_EXTRA_SLOTS
+
+
+func _wear(wearer: ShoulderPlayer3D) -> void:
+	# Sling the existing bag high across the back, above the hip attachments.
+	var sling := Node3D.new()
+	sling.name = "WornSatchel"
+	add_child(sling)
+	_visual_root.reparent(sling, false)
+	_visual_root.transform = Transform3D(Basis(Vector3.RIGHT, 0.16) * Basis(Vector3.BACK, 0.23), Vector3(0.013, 1.073, 0.175))
+	var leather := Finish.finish(Finish.hide_color.darkened(0.24), 0.03, 0.65)
+	var path := PackedVector3Array([
+		_visual_root.transform * Vector3(0.16, 0.22, 0),
+		Vector3(0.112, 1.389, 0.104), Vector3(0.123, 1.477, 0.052),
+		Vector3(0.126, 1.493, -0.023), Vector3(0.12, 1.471, -0.091),
+		Vector3(0.075, 1.391, -0.146), Vector3(-0.064, 1.251, -0.151),
+		Vector3(-0.161, 1.177, -0.108), Vector3(-0.195, 1.155, -0.04),
+		Vector3(-0.184, 1.139, 0.086), _visual_root.transform * Vector3(-0.17, 0.116, 0),
+	])
+	for i in path.size() - 1:
+		var span := path[i + 1] - path[i]
+		var along := span.normalized()
+		var width := (Vector3.RIGHT if i < 7 else Vector3.UP).slide(along).normalized()
+		var strip := _add_box(sling, "ShoulderStrap", Vector3(0.041, span.length() + 0.009, 0.008), path[i].lerp(path[i + 1], 0.5), leather)
+		strip.basis = Basis(width, along, width.cross(along))
+	wearer.attach_worn_item(sling, "SatchelSocket", ["mixamorig_Spine2", "mixamorig:Spine2", "Spine2", "Chest"], Transform3D.IDENTITY)

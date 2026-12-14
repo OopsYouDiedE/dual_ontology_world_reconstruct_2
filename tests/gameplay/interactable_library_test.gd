@@ -417,7 +417,9 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 		"satchel":
 			level._on_level_action("equip_detective_satchel", {})
 			check(inv.has_container(&"bag") and not level._satchel.visible, "satchel storage")
-			check(level._satchel.equip_to_inventory(inv) == 0, "satchel duplicate")
+			var worn: Node3D = level._satchel._visual_root
+			check(player.is_ancestor_of(worn) and worn.is_visible_in_tree(), "original satchel follows the wearer")
+			check(level._satchel.equip_to_inventory(inv, player) == 0, "satchel duplicate")
 		"brass_mirror":
 			var mirror: Node = level._standing_mirror_1
 			var plane: Transform3D = mirror._glass_mesh.global_transform

@@ -451,26 +451,32 @@ func _ready() -> void:
 
 func wear_tool_belt(model: ToolBelt) -> void:
 	belt_mounts.assign(model.mounts)
+	attach_worn_item(model, "ToolBeltSocket", ["mixamorig_Hips", "mixamorig:Hips", "Hips", "pelvis"], Transform3D(Basis.IDENTITY, Vector3.UP * 0.88))
+
+
+func attach_worn_item(model: Node3D, socket_name: String, bones: Array, offset: Transform3D) -> void:
 	var skeleton := visual.get_meta("skeleton", null) as Skeleton3D if visual.has_meta("skeleton") else null
 	var socket: Node3D = facing
-	var offset := Transform3D(Basis.IDENTITY, Vector3.UP * 0.88)
 	if skeleton:
-		for bone in ["mixamorig_Hips", "mixamorig:Hips", "Hips", "pelvis"]:
+		for bone in bones:
 			var idx := skeleton.find_bone(bone)
 			if idx < 0:
 				continue
-			var hips := BoneAttachment3D.new()
-			hips.name = "ToolBeltSocket"
-			hips.bone_idx = idx
-			skeleton.add_child(hips)
-			socket = hips
+			var attachment := BoneAttachment3D.new()
+			attachment.name = socket_name
+			attachment.bone_idx = idx
+			skeleton.add_child(attachment)
+			socket = attachment
 			# Bind in rest space so the pickup pose never biases the belt.
 			var rest := facing.global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_rest(idx)
 			offset = rest.affine_inverse() * offset
 			break
 	model.reparent(socket, false)
 	model.transform = offset
-	_geoms.append(model)
+	if model is GeometryInstance3D:
+		_geoms.append(model)
+	for part in model.find_children("*", "GeometryInstance3D", true, false):
+		_geoms.append(part)
 
 
 func _collect_geoms() -> void:

@@ -309,7 +309,7 @@ func pickup_world_item(pickup_key: String) -> StringName:
 func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 	if action_id == ACTION_EQUIP_SATCHEL:
 		if is_instance_valid(_satchel) and _inventory != null:
-			var extra_slots := _satchel.equip_to_inventory(_inventory)
+			var extra_slots := _satchel.equip_to_inventory(_inventory, _player)
 			if extra_slots > 0:
 				runtime.toast("已装备挎包  ·  新增 %d 格" % extra_slots)
 				_last_feedback = "Equipped Detective Satchel (+%d cells, 4x2 bag, 0 strap slots)." % extra_slots

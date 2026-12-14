@@ -120,6 +120,8 @@ func _process(delta: float) -> void:
 func _physics_process(_dt: float) -> void:
 	# The roof is open. Keep long shots and cross-bay throws playable, but give
 	# loose cargo back once it has fallen below even the pool and the trench.
+	if _player.global_position.x < -40.0 and _player.global_position.y < -4.0:
+		_travel(7, true)
 	if Engine.get_physics_frames() % 15:
 		return
 	for item in get_children():
@@ -155,7 +157,10 @@ func _return_lost_cargo(item: RigidBody3D) -> void:
 func _refresh_guide() -> void:
 	var pos := _player.global_position
 	_station = 0
-	if pos.z > 14.5:
+	var outside := pos.x < -40.0
+	if outside:
+		_station = 7
+	elif pos.z > 14.5:
 		_station = 10 if pos.x < -4.0 else (11 if pos.x > 4.0 else 12)
 	elif pos.z < -38.5:
 		_station = 9
@@ -172,6 +177,9 @@ func _refresh_guide() -> void:
 		var bay: Array = Design.BAYS[_station-1]
 		title = "%02d    %s" % [_station, bay[0]]
 		hint = bay[3] + "     M  索引"
+	if outside:
+		title = "07    20 米大秋千"
+		hint = "E  抱球 / 入座     F  返回室内     M  索引"
 	if _station == 11 and pos.z > 25.6:
 		title = "11    陆地跷跷板"
 		hint = TestHud.HINTS.seesaw[1] + "     M  索引"
@@ -180,6 +188,8 @@ func _refresh_guide() -> void:
 		var kind: String = _player.mounted_prop.get_prop_kind()
 		mounted = TestHud.MOUNT.get(kind, mounted)
 		title = TestHud.HINTS[kind][0]
+		if _player.mounted_prop == $GiantSwing:
+			title = "20 米大秋千"
 	_test_hud.set_guide(title, hint, mounted)
 	_update_hud()
 
@@ -219,10 +229,12 @@ func photo_wall_hint() -> String:
 	return "向右转找白墙" if _forward().cross(to_wall).y < 0 else "向左转找白墙"
 
 
-func _travel(station: int) -> void:
+func _travel(station: int, giant := false) -> void:
 	var to := Vector3(-0.46, 0.02, 11.4)
 	var yaw := 0.0
-	if station >= 10:
+	if giant:
+		to = $GiantSwing.global_position + Vector3(0, 0.02, 5.5)
+	elif station >= 10:
 		to = [Vector3(-8, 0.02, 17.55), Vector3(8, 2.95, 18.25), Vector3(0, 0.02, 16.55)][station-10]
 		yaw = PI
 	elif station == 9:
@@ -260,7 +272,7 @@ func _travel(station: int) -> void:
 			return
 	dual_ui.show_toast("", 0.0)
 	var pitch := -5 if station in [0, 9, 10, 12] else (-18 if station == 8 else (-21 if station == 11 else -11))
-	_player.fast_travel_to(to, yaw, deg_to_rad(pitch))
+	_player.fast_travel_to(to, yaw, deg_to_rad(8 if giant else pitch))
 	_refresh_guide()
 	runtime.refresh_interactions()
 
@@ -296,6 +308,9 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		return false
 	if _player.is_riding_ball():
 		return false
+	if key == KEY_F and _station == 7 and _player.is_on_floor() and not _player.held_two_handed is Ladder:
+		_travel(7, _player.global_position.x > -40.0)
+		return true
 	if key == KEY_R and _player.field_tool == $PassageCamera:
 		return false
 	var pos := _player.global_position

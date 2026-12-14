@@ -8,7 +8,7 @@ const BAYS := [
 	["照明与反射", "LIGHT  /  OPTICS", "让反射光在两个金环内各停留片刻，释放光球", "E  转镜 / 开灯     F  调俯仰     J K  转灯     T  光路"],
 	["载货与坡道", "TRANSPORT", "空车练装载，满车试急转、刹车与上坡", "E  抱箱 / 扶手     左键  装车     R  换格     空格  上车"],
 	["滚动与平衡", "BALANCE", "推倒木桶，跳上横桶或大球保持平衡", "E  推倒 / 扶正 / 抱球     空格  骑乘"],
-	["摆动与惯性", "MOMENTUM", "抱球坐上秋千，按住前进来回荡，在上升时跳离", "E  抱球 / 入座     按住 W 或 S  荡秋千     空格  跳离"],
+	["摆动与惯性", "MOMENTUM", "抱球入座，顺势交替按 W / S 荡高，右键抛物，空格跳离", "E  抱球 / 入座     F  20 米大秋千"],
 	["滑轮与配重", "COUNTERWEIGHT", "向吊篮投球，观察配重变化，再拉杆解锁", "E  抱球 / 解锁     右键  蓄力投掷"],
 	["攀爬与架桥", "TRAVERSAL", "左侧登上高台，右侧拿起折叠梯，面向沟沿架桥", "E  搬梯 / 攀爬     F  架设     R  收梯"],
 	["弹跳与滑翔", "AIR TIME", "钩住管道荡向远台，或戴伞滑翔、到右侧圆圈回球", "E  佩戴     左键  发射 / 收回 · 开合伞     Ctrl  停弹"],
@@ -25,7 +25,11 @@ func _ready() -> void:
 	if get_child_count():
 		return
 	# Continuous clerestory with a suspended spine and transverse light strips.
-	_beam(Vector3(0, 6.8, -16), Vector3(28.2, 0.2, 62.2), STYLE.plaster)
+	# Open the roof over the indoor swing so a full revolution clears it.
+	_beam(Vector3(0, 6.8, -7.5), Vector3(28.2, 0.2, 45.2), STYLE.plaster)
+	_beam(Vector3(5, 6.8, -38.6), Vector3(18.2, 0.2, 17), STYLE.plaster)
+	_beam(Vector3(-9.1, 6.8, -43.6), Vector3(10, 0.2, 7), STYLE.plaster)
+	_swing_field()
 	for side in [-1, 1]:
 		_beam(Vector3(3.1 * side, 6.28, -16), Vector3(0.26, 0.8, 62), _ink)
 		_box(self, Vector3(2.93 * side, 5.91, -16), Vector3(0.08, 0.09, 62), _ivory, true)
@@ -34,8 +38,9 @@ func _ready() -> void:
 			_box(self, Vector3(13.9 * side, 5.45, 6.8 - stripe * 12), Vector3(0.16, 1.08, 11.65), _ivory, true)
 	for cross in 11:
 		var z := 11.0 - 5.5 * cross
-		_beam(Vector3(0, 6.12, z), Vector3(28, 0.4, 0.4), _ink)
-		_box(self, Vector3(0, 5.91, z), Vector3(27, 0.045, 0.18), _ivory, true)
+		var cut := 5.0 if z < -30.0 and z > -40.0 else 0.0
+		_beam(Vector3(cut, 6.12, z), Vector3(28 - cut * 2, 0.4, 0.4), _ink)
+		_box(self, Vector3(cut, 5.91, z), Vector3(27 - cut * 2, 0.045, 0.18), _ivory, true)
 	_header()
 	_text(self, "10   –   12     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, _ink, -90)
 	for index in 3:
@@ -63,6 +68,21 @@ func _ready() -> void:
 	for x in [2.92, 5.08]:
 		_box(self, Vector3(x, 0.006, -44.25), Vector3(0.11, 0.008, 5.45), _accents[4])
 	_text(self, "2.0 M   /   BRIDGE", Vector3(4, -1.18, -44), 0.23, _ivory, -90)
+
+func _swing_field() -> void:
+	var center := get_parent().get_node("GiantSwing").position as Vector3
+	_beam(center + Vector3.DOWN * 0.15, Vector3(128, 0.3, 260), STYLE.plaster)
+	var field := _frame(center, 0)
+	for distance in range(-120, 121, 5):
+		var major := distance % 10 == 0
+		var color := STYLE.cinnabar if abs(distance) == 20 else _ink
+		_box(field, Vector3(0, 0.004, distance), Vector3(12 if major else 4, 0.008, 0.08), color)
+		if major:
+			for side in [-1, 1]:
+				_text(field, "%d m" % abs(distance), Vector3(side * 7, 0.018, distance), 0.52, color, -90)
+	for side in [-1, 1]:
+		_box(field, Vector3(side * 5, 0.003, 0), Vector3(0.07, 0.005, 250), STYLE.cinnabar)
+
 
 func _header() -> void:
 	var sign := _frame(Vector3(0, 3.72, 2.6), 0)
@@ -93,7 +113,7 @@ func _bay(i: int) -> void:
 		_text(plaque, "%02d" % (i + 1), Vector3(-1.25, 3.45, 0.11), 0.78, accent)
 		_text(plaque, BAYS[i][0], Vector3(0.65, 3.57, 0.11), 0.37, _ivory)
 		_text(plaque, BAYS[i][1], Vector3(0.65, 3.1, 0.11), 0.165, accent)
-		var lines := "抱球坐上秋千\n借力摆动后按空格跳离" if i == 6 else "向吊篮投球，观察配重\n再拉动立柱上的拉杆"
+		var lines := "抱球入座，右键抛物\nF  前往 20 米大秋千" if i == 6 else "向吊篮投球，观察配重\n再拉动立柱上的拉杆"
 		_text(plaque, lines, Vector3(0, 2.11, 0.11), 0.29, _ivory, 0, &"notice")
 	else:
 		_wide_sign(bay, i, accent)

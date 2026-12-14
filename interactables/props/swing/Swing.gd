@@ -58,18 +58,18 @@ enum RiderFacing { APPROACH, FORWARD_ONLY, BACKWARD_ONLY }
 @export var rider_facing := RiderFacing.APPROACH
 var _rider_sign := 1.0
 
-@export_range(2.2, 5.5, 0.05) var frame_height: float = 3.45:
+@export_range(2.2, 32.0, 0.05) var frame_height: float = 3.45:
 	set(value):
-		var clamped := clampf(value, 2.2, 5.5)
+		var clamped := clampf(value, 2.2, 32.0)
 		if is_equal_approx(frame_height, clamped) and _built:
 			return
 		frame_height = clamped
 		if is_node_ready():
 			_rebuild_swing()
 
-@export_range(1.0, 4.5, 0.05) var rope_length: float = 2.25:
+@export_range(1.0, 31.5, 0.05) var rope_length: float = 2.25:
 	set(value):
-		var clamped := clampf(value, 1.0, 4.5)
+		var clamped := clampf(value, 1.0, 31.5)
 		if is_equal_approx(rope_length, clamped) and _built:
 			return
 		rope_length = clamped
@@ -85,9 +85,9 @@ var _rider_sign := 1.0
 		if is_node_ready():
 			_rebuild_swing()
 
-@export_range(20.0, 82.0, 1.0) var max_swing_angle_deg: float = 68.0:
-	set(value):
-		max_swing_angle_deg = clampf(value, 20.0, 82.0)
+# Normalization for audio, feedback and jump timing only.
+const REFERENCE_ARC_DEG := 68.0
+const REFERENCE_LENGTH := 2.25
 
 @export_range(4.0, 22.0, 0.5) var max_lateral_angle_deg: float = MAX_LATERAL_ANGLE_DEG:
 	set(value):
@@ -258,37 +258,29 @@ func step_pendulum(delta: float, pump_input: float = NAN) -> void:
 		_input_debounce_timer = maxf(0.0, _input_debounce_timer - dt_total)
 
 	var eff_len := get_effective_rope_length()
-	var max_rad := deg_to_rad(max_swing_angle_deg)
+	var length_ratio := REFERENCE_LENGTH / eff_len
 	var max_lat_rad := deg_to_rad(max_lateral_angle_deg)
 	var raw_u := (_external_pump_input if is_mounted() else 0.0) if is_nan(pump_input) else (0.0 if is_inf(pump_input) else pump_input)
 	var u := clampf(raw_u, -1.0, 1.0)
 	if absf(u) >= 0.01:
 		_is_sleeping = false
 
+	var damping_rate := damping * sqrt(length_ratio)
 	var dt := dt_total / float(PHYSICS_SUBSTEPS)
 	var omega_natural := sqrt(GRAVITY / eff_len)
 	var lat_damp := LATERAL_DAMPING * (1.4 if is_mounted() else 1.0)
 
 	for _i in range(PHYSICS_SUBSTEPS):
 		var gravity_alpha := -(GRAVITY / eff_len) * sin(_swing_angle)
-		var damp_alpha := -damping * _angular_velocity - QUADRATIC_DRAG * absf(_angular_velocity) * _angular_velocity
-		var pump_alpha := _compute_pump_acceleration(u, omega_natural)
-		# Fade out outward pumping, then progressively load the ropes near the apex.
-		var side := signf(_swing_angle)
-		var load_ratio := smoothstep(max_rad * 0.78, max_rad, absf(_swing_angle))
-		if pump_alpha * side > 0.0:
-			pump_alpha *= 1.0 - load_ratio
-		var outward := maxf(0.0, _angular_velocity * side)
-		# Remove outward kinetic energy over the remaining travel. Gravity turns the seat
-		# around naturally, without snapping the angle or reversing the velocity.
-		var remaining := maxf(max_rad - absf(_swing_angle), 0.001)
-		var braking := outward * outward / (2.0 * remaining)
-		var resistance := minf(outward / dt, load_ratio * (braking + outward * 3.0)) if dt > 0 else 0.0
-		var total_alpha := gravity_alpha + damp_alpha + pump_alpha - side * resistance
+		var damp_alpha := -damping_rate * _angular_velocity - QUADRATIC_DRAG * absf(_angular_velocity) * _angular_velocity
+		# Apply the same tangential effort at every length. Drag and timing
+		# set the attainable height, with no braking at a prescribed angle.
+		var pump_alpha := _compute_pump_acceleration(u, omega_natural) * length_ratio
+		var total_alpha := gravity_alpha + damp_alpha + pump_alpha
 
 		# Symplectic (semi-implicit) Euler: unconditionally stable for damped oscillators at 60-120 Hz.
 		_angular_velocity += total_alpha * dt
-		_swing_angle += _angular_velocity * dt
+		_swing_angle = wrapf(_swing_angle + _angular_velocity * dt, -PI, PI)
 
 		# Strongly damped Z-axis secondary lateral sway (independent of main pendulum stability).
 		var lat_alpha := -(GRAVITY * LATERAL_RESTORING_SCALE / eff_len) * sin(_lateral_angle) - lat_damp * _lateral_omega
@@ -583,8 +575,8 @@ func _compute_sweet_spot_factor() -> float:
 	var speed := _angular_velocity * _rider_sign
 	if angle_deg < 32.0 or speed < -0.25 or speed > 2.8:
 		return 0.0
-	var ideal_deg := clampf(max_swing_angle_deg * 0.78, 42.0, max_swing_angle_deg - 4.0)
-	var half_span := maxf(max_swing_angle_deg - 32.0, 14.0) * 0.55
+	var ideal_deg := clampf(REFERENCE_ARC_DEG * 0.78, 42.0, REFERENCE_ARC_DEG - 4.0)
+	var half_span := maxf(REFERENCE_ARC_DEG - 32.0, 14.0) * 0.55
 	var angle_dist := absf(angle_deg - ideal_deg) / maxf(half_span, 1.0)
 	var angle_score := clampf(1.0 - angle_dist * angle_dist, 0.0, 1.0)
 	# Favor upward/cresting forward motion over already falling backward.
@@ -601,7 +593,7 @@ func compute_launch_velocity() -> Vector3:
 	launch_vel += Vector3.UP * launch_jump_boost
 
 	# Apex forgiveness: jumping near the front or back peak carries cleanly across gaps.
-	var max_rad := deg_to_rad(max_swing_angle_deg)
+	var max_rad := deg_to_rad(REFERENCE_ARC_DEG)
 	var angle_ratio := clampf(absf(_swing_angle) / maxf(max_rad, 0.2), 0.0, 1.0)
 	if _swing_angle * _rider_sign > 0.22 and _angular_velocity * _rider_sign > -0.45:
 		var apex_forward := 2.4 * angle_ratio
@@ -821,7 +813,7 @@ func get_rope_tautness_stretch() -> float:
 ## Returns zero-allocation reused telemetry dictionary for unified cross-prop HUD/audio/haptics.
 func get_interaction_telemetry() -> Dictionary:
 	var audio := get_creak_audio_params()
-	var max_rad := maxf(deg_to_rad(max_swing_angle_deg), 0.2)
+	var max_rad := maxf(deg_to_rad(REFERENCE_ARC_DEG), 0.2)
 	var angle_norm := clampf(absf(_swing_angle) / max_rad, 0.0, 1.0)
 	var speed_norm := clampf(absf(_angular_velocity) / 2.8, 0.0, 1.0)
 	var intensity := clampf(maxf(angle_norm, speed_norm), 0.0, 1.0)
@@ -842,7 +834,7 @@ func get_creak_audio_params() -> Dictionary:
 	var angular_speed := absf(_angular_velocity)
 	var lat_speed := absf(_lateral_omega)
 	var combined_speed := angular_speed + lat_speed * 0.45
-	var max_rad := maxf(deg_to_rad(max_swing_angle_deg), 0.2)
+	var max_rad := maxf(deg_to_rad(REFERENCE_ARC_DEG), 0.2)
 	var angle_ratio := clampf(absf(_swing_angle) / max_rad, 0.0, 1.0)
 
 	var speed_norm := clampf(combined_speed / 2.8, 0.0, 1.0)
@@ -974,10 +966,14 @@ func get_seat_world_position() -> Vector3:
 
 func get_seat_tangential_velocity() -> Vector3:
 	var eff_len := get_effective_rope_length()
+	# Differentiate the seat position about both pivot axes, including
+	# sideways impacts during the throw.
+	var along := eff_len * cos(_lateral_angle) * _angular_velocity
+	var lateral := eff_len * sin(_lateral_angle) * _lateral_omega
 	var local_vel := Vector3(
 		eff_len * cos(_lateral_angle) * _lateral_omega,
-		eff_len * sin(_swing_angle) * _angular_velocity,
-		-eff_len * cos(_swing_angle) * _angular_velocity
+		sin(_swing_angle) * along + cos(_swing_angle) * lateral,
+		-cos(_swing_angle) * along + sin(_swing_angle) * lateral
 	)
 	if is_inside_tree():
 		return global_transform.basis.orthonormalized() * local_vel
@@ -1286,9 +1282,10 @@ func _build_a_frame() -> void:
 	_frame_root.set_meta(&"swing_generated", true)
 	add_child(_frame_root)
 
-	var frame_span := maxf(seat_width + 1.08, 1.70)
+	var frame_span := maxf(seat_width + 1.08, frame_height * 0.22)
 	var half_span := frame_span * 0.5
 	var crossbar_len := frame_span + 0.36
+	var post := maxf(LEG_SECTION, frame_height * 0.014)
 	var splay_z := frame_height * 0.34
 	var pivot_y := get_pivot_local_height()
 
@@ -1331,7 +1328,7 @@ func _build_a_frame() -> void:
 			_add_static_box(
 				_frame_root,
 				"Leg_%s_%s" % [side_tag, fb_tag],
-				Vector3(LEG_SECTION, seg_len, LEG_SECTION),
+				Vector3(post, seg_len, post),
 				mid,
 				_mat_walnut,
 				Vector3(tilt_x, 0.0, 0.0)
@@ -1341,7 +1338,7 @@ func _build_a_frame() -> void:
 			_add_mesh_box(
 				_frame_root,
 				"FootShoe_%s_%s" % [side_tag, fb_tag],
-				Vector3(0.132, 0.06, 0.132),
+				Vector3(post + 0.037, 0.06, post + 0.037),
 				Vector3(x_pos, 0.03, sz * splay_z),
 				_mat_iron
 			)
@@ -1486,24 +1483,25 @@ func _build_pendulum_assembly() -> void:
 
 
 func _build_rope_line(parent: Node3D, node_name: String, x_pos: float, eff_len: float) -> void:
+	var radius := clampf(eff_len * 0.0015, 0.013, 0.035)
 	var rope_len := maxf(eff_len - SEAT_THICKNESS * 0.5 - 0.024, 0.2)
 	var rope_mid_y := -0.012 - rope_len * 0.5
 	_add_mesh_cyl(
 		parent,
 		node_name,
-		0.013,
-		0.013,
+		radius,
+		radius,
 		rope_len,
 		Vector3(x_pos, rope_mid_y, 0.0),
 		_mat_rope,
 		12
 	)
-	# Top and bottom brass ferrules (radius 0.019 > rope 0.013 -> zero Z-fighting)
+	# Top and bottom brass ferrules
 	_add_mesh_cyl(
 		parent,
 		node_name + "_TopFerrule",
-		0.019,
-		0.019,
+		radius + 0.006,
+		radius + 0.006,
 		0.044,
 		Vector3(x_pos, -0.042, 0.0),
 		_mat_brass,
@@ -1512,8 +1510,8 @@ func _build_rope_line(parent: Node3D, node_name: String, x_pos: float, eff_len: 
 	_add_mesh_cyl(
 		parent,
 		node_name + "_BottomFerrule",
-		0.019,
-		0.019,
+		radius + 0.006,
+		radius + 0.006,
 		0.044,
 		Vector3(x_pos, -eff_len + SEAT_THICKNESS * 0.5 + 0.048, 0.0),
 		_mat_brass,
@@ -1554,6 +1552,8 @@ func _apply_pendulum_pose() -> void:
 		_pendulum_pivot.rotation = Vector3(_swing_angle, 0.0, _lateral_angle)
 	if is_instance_valid(_seat_root):
 		_seat_root.position.y = -visual_len
+		# A pivoting seat stays under the upright rider even over the top.
+		_seat_root.rotation.x = -_swing_angle + 0.14 * sin(_swing_angle)
 	if is_instance_valid(_interactable) and is_instance_valid(_seat_root):
 		var sin_t := sin(_swing_angle)
 		var cos_t := cos(_swing_angle)

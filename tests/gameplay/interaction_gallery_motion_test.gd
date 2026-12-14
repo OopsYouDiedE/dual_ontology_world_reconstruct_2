@@ -9,6 +9,7 @@ func _exercise() -> void:
 	await _deck_and_cargo()
 	await _swing_and_ladders()
 	await _floor_tiers()
+	await _swing_throw()
 	check(not guard.has_modal() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "no input left captured")
 	finished = true
 
@@ -385,3 +386,55 @@ func _floor_tiers() -> void:
 			if is_instance_valid(box):
 				box.queue_free()
 		await wait_frames(3)
+
+
+func _swing_throw() -> void:
+	hall._travel(7)
+	await wait_frames(12)
+	_key(KEY_F)
+	await wait_frames(12)
+	var swing: Node3D = hall.get_node("GiantSwing")
+	check(player.global_position.distance_to(swing.global_position) < 6.0 and player.is_on_floor(), "07 enters the open swing field")
+	check(is_equal_approx(swing.get_effective_rope_length(), 20.0), "full twenty metre suspension")
+	_act("GiantBall")
+	player.global_position = swing.to_global(Vector3(0, 0.02, 1.25))
+	player.yaw = 0.0
+	player.pitch = -0.18
+	await wait_frames(20)
+	_key(KEY_E)
+	await wait_frames(18)
+	var ball := player.held_two_handed as RigidBody3D
+	check(player.mounted_prop == swing and ball != null, "sit on giant swing carrying ball")
+	if not ball or player.mounted_prop != swing:
+		return
+	Input.action_press("move_up")
+	_throw_button(true)
+	await wait_frames(24)
+	check(player._throw_arc_visible, "aiming during upswing")
+	_place_item()
+	_throw_button(false)
+	check(not player._throw_arc_visible and player.held_two_handed == ball, "left cancels without leaving swing")
+	_throw_button(true)
+	await wait_frames(52)
+	var seat: Vector3 = swing.get_seat_tangential_velocity()
+	var expected: Vector3 = player._compute_throw_solution(ball, player._throw_charge_time).velocity
+	_throw_button(false)
+	Input.action_release("move_up")
+	check(seat.length() > 2.0 and (expected - seat).length() > 5.0 and ball.linear_velocity.distance_to(expected) < 0.1, "release inherits seat velocity including lift")
+	check(player.mounted_prop == swing and not player.is_carrying_two_handed() and hall._cargo == null and not ball.freeze, "release hands and continue swinging")
+	await wait_frames(8)
+	check(ball.global_position.distance_to(player.global_position) > 1.1, "ball clears rider")
+	_key(KEY_E)
+	await wait_frames(100)
+	_key(KEY_F)
+	await wait_frames(10)
+	check(player.global_position.x > -15 and hall._station == 7, "F returns to indoor swing")
+	var indoor: Node3D = hall.get_node("Swing")
+	indoor.reset_swing()
+	_act("SwingCrate")
+	await wait_frames(18)
+	_act("Swing")
+	await wait_frames(18)
+	_throw_button(true)
+	_throw_button(false)
+	check(player.mounted_prop == indoor and not player.is_carrying_two_handed() and hall._cargo == null, "quick throw a small crate without dismounting")

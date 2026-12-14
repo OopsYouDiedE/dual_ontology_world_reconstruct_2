@@ -951,7 +951,11 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	if across_water and prop.has_method("get_radius") and pitch < -0.07:
 		# Skim the surface from a low arm slot instead of throwing through it.
 		aim_dir = (cam_fwd.slide(Vector3.UP).normalized() + Vector3.DOWN*0.12).normalized()
-	var impulse_vel := aim_dir * throw_speed + Vector3(velocity.x, 0.0, velocity.z) * 0.25
+	var swinging := _swing_throw()
+	var inherited: Vector3 = mounted_prop.get_seat_tangential_velocity() if swinging else velocity.slide(Vector3.UP) * 0.25
+	var impulse_vel := aim_dir * throw_speed + inherited
+	if not swinging:
+		impulse_vel = impulse_vel.limit_length(movement.max_prop_launch_speed)
 	var right_axis := aim_dir.cross(Vector3.UP)
 	if right_axis.length_squared() < 0.0001:
 		right_axis = facing.global_basis.x if is_instance_valid(facing) else Vector3.RIGHT
@@ -961,7 +965,7 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	var ang_vel := right_axis * (-spin_mag)
 
 	# Chest-to-release raycast clip + tight-wall/ceiling normal pushback so props never embed in walls or player capsule.
-	var chest_origin := global_position + Vector3.UP * (1.12 - 0.35 * _crouch_t)
+	var chest_origin := global_position + Vector3.UP * (0.58 if swinging else 1.12 - 0.35 * _crouch_t)
 	if across_water:
 		chest_origin.y = maxf(chest_origin.y, water_volume.global_position.y + half_size + 0.34)
 	var desired_dist := carry_feel.throw_release_dist + half_size * 0.5
@@ -974,7 +978,7 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 			_throw_ray_exclude.append((prop as CollisionObject3D).get_rid())
 		_ray_query.from = chest_origin
 		_ray_query.to = chest_origin + aim_dir * (desired_dist + half_size + 0.06)
-		_ray_query.collision_mask = collision_mask
+		_ray_query.collision_mask = 5 if swinging else collision_mask
 		_ray_query.exclude = _throw_ray_exclude
 		if space.intersect_ray_into(_ray_query, _ray_result):
 			var hit_pos := _ray_result.position
@@ -1033,8 +1037,6 @@ func _execute_two_handed_throw(charge_time: float, water_plan := {}) -> void:
 		release_pos = global_position + Vector3.UP * 1.1
 	if not impulse_vel.is_finite():
 		impulse_vel = Vector3.ZERO
-	elif water_plan.is_empty() and impulse_vel.length_squared() > movement.max_prop_launch_speed * movement.max_prop_launch_speed:
-		impulse_vel = impulse_vel.normalized() * movement.max_prop_launch_speed
 	if not ang_vel.is_finite():
 		ang_vel = Vector3.ZERO
 
@@ -1127,7 +1129,7 @@ func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, colo
 
 func _update_throw_arc_visual() -> void:
 	var jet_preview := water_release_ready() and not _has_active_modal()
-	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_held or _throw_charge_time < carry_feel.throw_quick_threshold or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
+	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_held or _throw_charge_time < carry_feel.throw_quick_threshold or _throw_cancelled or state != EXPLORE or not _throw_state_allowed() or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1156,7 +1158,7 @@ func _update_throw_arc_visual() -> void:
 
 	_throw_shape.radius = sol.half_size
 	_throw_sweep.shape = _throw_shape
-	_throw_sweep.collision_mask = collision_mask
+	_throw_sweep.collision_mask = 5 if _swing_throw() else collision_mask
 	_throw_sweep.exclude = _throw_ray_exclude
 	var steps := 76 if jet_preview else THROW_ARC_STEPS
 	var interval := 0.1 if jet_preview else THROW_ARC_DT
@@ -1409,6 +1411,14 @@ func cancel_throw_with_place() -> bool:
 	return true
 
 
+func _swing_throw() -> bool:
+	return is_mounted_on_prop() and mounted_prop.has_method("get_seat_tangential_velocity") and mounted_prop.has_method("allows_held_cargo") and mounted_prop.allows_held_cargo()
+
+
+func _throw_state_allowed() -> bool:
+	return _action_state == &"" or _swing_throw()
+
+
 func handle_pointer_action(mb: InputEventMouseButton) -> void:
 	if state == EXAMINE and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
@@ -1418,14 +1428,14 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 			return
 		get_viewport().set_input_as_handled()
 		var charge := _throw_charge_time
-		var can_release := _throw_held and state == EXPLORE and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
+		var can_release := _throw_held and state == EXPLORE and _throw_state_allowed() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
 		if can_release and not release_on_jet():
 			# A short press uses the existing quick throw. A missed jet window keeps the item.
 			if _surface_throw or not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)):
 				_execute_two_handed_throw(charge)
 		_cancel_throw_charge()
 		return
-	if not mb.pressed or state != EXPLORE or is_mounted_on_prop() or is_riding_ball():
+	if not mb.pressed or state != EXPLORE or (is_mounted_on_prop() and not _swing_throw()) or is_riding_ball():
 		return
 	if mb.button_index == Tuning.place_button:
 		if cancel_throw_with_place():
@@ -1433,7 +1443,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 		elif not is_hand_item_locked() and not is_diving() and _action_state == &"":
 			hand_action_requested.emit()
 		return
-	if mb.button_index == Tuning.throw_button and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
+	if mb.button_index == Tuning.throw_button and _throw_state_allowed() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
 		if not _throw_cancelled and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.place_button):
 			_throw_held = true
 			_surface_throw = is_instance_valid(water_volume) and water_volume.floating_with_cargo(self) and not water_release_ready()
@@ -1608,7 +1618,7 @@ func _physics_process(delta: float) -> void:
 	if carrying_two and _throw_held:
 		sprinting = false
 	if _throw_held:
-		if not effective_controls or state != EXPLORE or _action_state != &"" or not carrying_two or not _is_prop_throwable(held_two_handed):
+		if not effective_controls or state != EXPLORE or not _throw_state_allowed() or not carrying_two or not _is_prop_throwable(held_two_handed):
 			_cancel_throw_charge()
 		else:
 			_throw_charge_time = minf(_throw_charge_time + delta, carry_feel.full_charge)
@@ -2372,7 +2382,7 @@ func _process(delta: float) -> void:
 	if sprint_fov_target <= 0.0 and _sprint_fov_t < 0.001:
 		_sprint_fov_t = 0.0
 	var throw_fov_target := 0.0
-	if _throw_held and not _throw_cancelled and _throw_charge_time >= carry_feel.throw_quick_threshold and state == EXPLORE and _action_state == &"":
+	if _throw_held and not _throw_cancelled and _throw_charge_time >= carry_feel.throw_quick_threshold and state == EXPLORE and _throw_state_allowed():
 		throw_fov_target = clampf((_throw_charge_time - carry_feel.throw_quick_threshold) / maxf(carry_feel.full_charge - carry_feel.throw_quick_threshold, 0.01), 0.0, 1.0)
 	_throw_aim_fov_t = lerpf(_throw_aim_fov_t, throw_fov_target, Feel.exp_damp(10.0 if throw_fov_target > _throw_aim_fov_t else 12.0, delta))
 	if throw_fov_target <= 0.0 and _throw_aim_fov_t < 0.001:
@@ -3582,6 +3592,7 @@ func dismount_interactive_prop(apply_launch_velocity: Vector3 = Vector3.ZERO, al
 	if mounted_prop == null and _action_state != &"mounted_prop":
 		return
 	_dismounting_interactive_prop = true
+	_cancel_throw_charge()
 	var prop := mounted_prop
 	mounted_prop = null
 	if _carry_hands != null:

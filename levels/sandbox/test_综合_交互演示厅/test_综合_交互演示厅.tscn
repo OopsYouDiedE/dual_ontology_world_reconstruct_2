@@ -569,6 +569,24 @@ barrel_variant = "water"
 position = Vector3(-8.8, 0, -34.6)
 rotation_degrees = Vector3(0, 90, 0)
 
+frame_height = 4.65
+rope_length = 3.45
+pump_accel = 2.3
+
+[node name="GiantSwing" parent="." instance=ExtResource("Swing")]
+position = Vector3(-110, 0, -33)
+frame_height = 21.2
+rope_length = 20.0
+pump_accel = 2.3
+
+[node name="GiantBall" parent="." instance=ExtResource("Ball")]
+position = Vector3(-111.6, 0.21, -29.8)
+size_preset = "40x40"
+
+[node name="GiantCrate" parent="." instance=ExtResource("Crate")]
+position = Vector3(-108.4, 0.01, -29.8)
+size_preset = "40x40"
+
 [node name="SwingBall" parent="." instance=ExtResource("Ball")]
 position = Vector3(-6, 0.21, -31)
 size_preset = "40x40"

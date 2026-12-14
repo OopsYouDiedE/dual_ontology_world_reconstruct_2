@@ -10,7 +10,7 @@ const BallPropScript := preload("res://interactables/props/ball/Ball.gd")
 @onready var _crate40: RigidBody3D = $Crate40
 
 var _hud_refresh_accum: float = 0.0
-var _last_feedback: String = "Walk up to the swing and press [E] to sit, or pick up the 40x40 ball ([E] + hold [LMB]) to throw at it."
+var _last_feedback: String = "Walk up to the swing and press [E] to sit, or pick up the 40x40 ball ([E] + hold [RMB]) to throw at it."
 var _ball_start_xf: Transform3D = Transform3D.IDENTITY
 var _crate_start_xf: Transform3D = Transform3D.IDENTITY
 
@@ -132,6 +132,6 @@ func _update_hud() -> void:
 	_status_label.text = (
 		"Swing Prop Playable Test (F6)\n"
 		+ "State: %s | Angle: %.1f deg | Speed: %.2f m/s%s\n" % [state_str, angle_deg, speed, sweet_str]
-		+ "Controls: [E] Mount / Gentle Dismount  [W/S] Pump  [Space] Apex Launch  [E + Hold LMB] Carry/Throw Ball  [R] Reset\n"
+		+ "Controls: [E] Mount / Gentle Dismount  [W/S] Pump  [Space] Apex Launch  [Hold RMB] Throw  [LMB] Cancel  [R] Reset\n"
 		+ "Status: %s" % _last_feedback
 	)

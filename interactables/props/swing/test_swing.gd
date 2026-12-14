@@ -80,7 +80,7 @@ func _test_construction_and_rebuild(host: Node3D) -> void:
 	_assert(is_equal_approx(swing.frame_height, 3.45), "Default frame_height == 3.45m")
 	_assert(is_equal_approx(swing.rope_length, 2.25), "Default rope_length == 2.25m")
 	_assert(is_equal_approx(swing.seat_width, 0.62), "Default seat_width == 0.62m")
-	_assert(is_equal_approx(swing.max_swing_angle_deg, 68.0), "Default max_swing_angle_deg == 68 deg")
+	_assert(is_equal_approx(swing.get_swing_angle_deg(), 0.0), "Swing starts at rest")
 	_assert(bool(swing.get_meta(&"whitebox_preserve", false)), "Root has whitebox_preserve meta")
 
 	var inter: Node = swing.get_interactable()
@@ -106,6 +106,7 @@ func _test_construction_and_rebuild(host: Node3D) -> void:
 
 
 func _test_mount_and_rhythmic_pumping(host: Node3D) -> void:
+	_test_giant_swing(host)
 	var swing := _make_swing(host)
 	var player := _make_mock_player(host)
 
@@ -124,7 +125,7 @@ func _test_mount_and_rhythmic_pumping(host: Node3D) -> void:
 	var peak_early_deg := 0.0
 	var peak_late_deg := 0.0
 	var any_nan := false
-	var exceeded_limit := false
+	var passed_horizontal := false
 
 	for step in range(390):
 		var omega := swing.get_angular_velocity()
@@ -140,15 +141,15 @@ func _test_mount_and_rhythmic_pumping(host: Node3D) -> void:
 		var deg := absf(swing.get_swing_angle_deg())
 		if is_nan(deg) or is_inf(deg) or is_nan(swing.get_angular_velocity()):
 			any_nan = true
-		if deg > swing.max_swing_angle_deg + 0.01:
-			exceeded_limit = true
+		if deg > 90.0:
+			passed_horizontal = true
 		if step < 90:
 			peak_early_deg = maxf(peak_early_deg, deg)
 		elif step >= 240:
 			peak_late_deg = maxf(peak_late_deg, deg)
 
 	_assert(not any_nan, "Pendulum solver stays finite (zero NaN/Inf)")
-	_assert(not exceeded_limit, "Swing slows within max_swing_angle_deg", "max=%.1f" % swing.max_swing_angle_deg)
+	_assert(passed_horizontal, "Rhythmic drive can pass horizontal")
 	_assert(
 		peak_late_deg > peak_early_deg + 15.0 and peak_late_deg >= 38.0,
 		"Rhythmic W/S pumping builds strong amplitude",
@@ -705,7 +706,7 @@ func _test_round9_adversarial_stress(host: Node3D) -> void:
 	swing.step_pendulum(1.0, 1.0)
 	_assert(
 		not is_nan(swing.get_swing_angle_rad()) and not is_inf(swing.get_swing_angle_rad())
-		and absf(swing.get_swing_angle_deg()) <= swing.max_swing_angle_deg + 0.01,
+		and absf(swing.get_swing_angle_deg()) <= 180.0,
 		"Round 9: 1.0s lag spike in step_pendulum stays finite & clamped",
 		"angle=%.2f deg" % swing.get_swing_angle_deg()
 	)
@@ -774,4 +775,34 @@ func _test_round9_adversarial_stress(host: Node3D) -> void:
 	thrower.queue_free()
 	rider.queue_free()
 	spam_rider.queue_free()
+	swing.queue_free()
+
+
+func _test_giant_swing(host: Node3D) -> void:
+	var swing := _make_swing(host)
+	swing.frame_height = 21.2
+	swing.rope_length = 20.0
+	swing.pump_accel = 2.3
+	var rider := _make_mock_player(host)
+	swing.mount_player(rider)
+	var dt := 1.0 / 60.0
+	var loop_frame := -1
+	var slow_peak := 0.0
+	for step in 5400:
+		var angle := swing.get_swing_angle_rad()
+		var direction := signf(swing.get_angular_velocity())
+		if absf(swing.get_angular_velocity()) < 0.03 and absf(angle) > 0.1:
+			direction = -signf(angle)
+		swing.apply_rider_input(Vector2(0, -direction if direction else -1.0), false, false, dt)
+		swing.step_pendulum(dt)
+		if step < 480:
+			slow_peak = maxf(slow_peak, absf(angle))
+		if absf(swing.get_swing_angle_rad() - angle) > PI:
+			loop_frame = step
+			break
+	_assert(slow_peak < PI / 2 and slow_peak > 0.3, "20m swing builds gradually")
+	_assert(loop_frame > 600 and swing.get_seat_world_position().y > 40, "timed pumping carries seat over the top")
+	print("Giant swing top after ", loop_frame * dt, " s")
+	swing.dismount_gentle()
+	rider.queue_free()
 	swing.queue_free()

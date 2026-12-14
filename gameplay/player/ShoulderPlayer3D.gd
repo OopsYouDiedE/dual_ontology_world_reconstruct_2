@@ -2685,6 +2685,7 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	var best_target := Vector3.ZERO
 	var best_into := Vector3.ZERO
 	var best_needs_crouch := false
+	var best_support: RigidBody3D
 
 	for dir in dirs:
 		if dir.length_squared() < 0.01:
@@ -2696,8 +2697,13 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 			_ray_query.to = _ray_query.from + dir * 1.05
 			if space.intersect_ray_into(_ray_query, _ray_result):
 				var wall_col := _ray_result.collider
-				if wall_col is RigidBody3D and not (wall_col.has_method("can_mantle") and wall_col.can_mantle()):
-					continue
+				if wall_col is RigidBody3D:
+					if wall_col is Crate and wall_col == _push_target and not airborne:
+						var push := -Vector3(_push_normal.x, 0, _push_normal.z).normalized() * _push_speed
+						if not wall_col.can_mantle(push):
+							continue
+					elif not wall_col.has_method("can_mantle") or not wall_col.can_mantle():
+						continue
 				found_wall = true
 				break
 		if not found_wall:
@@ -2754,11 +2760,19 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 			continue
 		best_dist = dist
 		best_target = matched_target
+		best_support = support
 		best_into = into_wall
 		best_needs_crouch = (matched_clearance == 2)
 
 	if best_dist == INF:
 		return false
+
+	# Brake only after the landing and headroom tests succeed.
+	if best_support is Crate and best_support == _push_target:
+		best_support.linear_velocity = Vector3.UP * best_support.linear_velocity.y
+		_push_target = null
+		_push_speed = 0.0
+		_push_grace_timer = 0.0
 
 	# Smoothly align body toward the ledge face and start 2-phase physical mantle
 	_cancel_throw_charge()
@@ -3036,7 +3050,9 @@ func _apply_coupled_push(wish_dir: Vector3, desired_speed: float, delta: float) 
 	if not is_instance_valid(_push_target) or _push_grace_timer <= 0.0 or wish_dir.length_squared() < 0.0001:
 		return
 	var rb := _push_target
-	if rb == held_two_handed or rb == riding_ball or rb.freeze:
+	# Approaching a stack with both hands full should not shove its base away.
+	var stacking: bool = rb is Crate and held_two_handed is Crate and rb.get_crate_dimension() > held_two_handed.get_crate_dimension()
+	if stacking or rb == held_two_handed or rb == riding_ball or rb.freeze:
 		_push_target = null
 		_push_grace_timer = 0.0
 		_push_speed = 0.0

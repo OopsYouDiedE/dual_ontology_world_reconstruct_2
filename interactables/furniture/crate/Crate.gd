@@ -90,9 +90,18 @@ func is_carryable() -> bool:
 	return true
 
 
-func can_mantle() -> bool:
+func can_mantle(push_velocity := Vector3.ZERO) -> bool:
+	return is_stable_base(push_velocity)
+
+
+func is_stable_base(push_velocity := Vector3.ZERO) -> bool:
+	# Only the player's own controlled slide may be stopped to start a climb.
+	var drift := linear_velocity
+	if not push_velocity.is_zero_approx():
+		var axis := push_velocity.normalized()
+		drift -= axis * clampf(drift.dot(axis), 0.0, push_velocity.length())
 	return size_preset == "80x80" and not _carried and not _table_placed \
-		and global_basis.y.y > 0.98 and linear_velocity.length_squared() < 0.09 and angular_velocity.length_squared() < 0.09
+		and global_basis.y.y > 0.98 and drift.length_squared() < 0.09 and angular_velocity.length_squared() < 0.09
 
 
 func is_throwable() -> bool:

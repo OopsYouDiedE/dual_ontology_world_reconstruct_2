@@ -193,7 +193,18 @@ func resolve_drop(item: Dictionary) -> Variant:
 			var right := up.cross(Vector3.BACK).normalized()
 			surface.basis = Basis(right, up, right.cross(up))
 		var body: Node = hit.collider
-		if body is RigidBody3D and not body.freeze:
+		if body is Crate and not body.freeze and player.held_two_handed is Crate:
+			# Keep the entire footprint on the lid, even on a rotated crate.
+			var width: float = body.get_crate_dimension()
+			var inset := (width - size.x) * 0.5
+			valid = valid and inset > 0.0 and body.is_stable_base() and hit.normal.dot(body.global_basis.y) > 0.99
+			if valid:
+				var at: Vector3 = body.to_local(hit.position)
+				at.x = clampf(snappedf(at.x, CELL), -inset, inset)
+				at.z = clampf(snappedf(at.z, CELL), -inset, inset)
+				at.y = width
+				surface = body.global_transform.translated_local(at)
+		elif body is RigidBody3D and not body.freeze:
 			valid = false
 		# Table occupancy must be reserved through the tabletop editor.
 		while body != null:

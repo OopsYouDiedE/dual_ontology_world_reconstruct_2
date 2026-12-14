@@ -2,6 +2,7 @@ extends "res://tests/gameplay/gallery_fixture.gd"
 ## Exercise the same movement and action inputs as the player. Reposition only for setup.
 
 func _exercise() -> void:
+	await _crate_stack_and_climb()
 	await _interrupt_movement()
 	await _roll_and_jump_off()
 	await _handle_and_ramp()
@@ -34,6 +35,76 @@ func _approach_ball(ball: RigidBody3D) -> void:
 	hall._travel(6)
 	player.global_position = Vector3(ball.global_position.x - 1.28, 0.02, ball.global_position.z)
 	await wait_frames(15)
+
+
+func _crate_stack_and_climb() -> void:
+	hall._travel(2)
+	var large: Crate = hall.get_node("CrateLarge")
+	var small: Crate = hall.get_node("CrateSmall")
+	player.global_position = large.global_position + Vector3(-1.1, 0.02, 0)
+	player.yaw = -PI / 2
+	player.body_yaw = player.yaw
+	await wait_frames(15)
+	Input.action_press("move_up")
+	await wait_frames(22)
+	check(large.linear_velocity.x > 0.3, "walking into the large crate starts pushing")
+	_key(KEY_SPACE)
+	await wait_frames(4)
+	Input.action_release("move_up")
+	check(player._action_state == &"climbing", "space transitions from pushing to climbing")
+	await wait_frames(60)
+	var feet := large.to_local(player.global_position)
+	check(player.is_on_floor() and absf(feet.y - 0.8) < 0.03 and Vector2(feet.x, feet.z).length() < 0.25, "land on the moving crate after braking")
+
+	player.global_position = large.global_position + Vector3(-1.1, 0.02, 0.14)
+	await wait_frames(10)
+	_act("CrateSmall")
+	var start := large.global_position
+	Input.action_press("move_up")
+	await wait_frames(28)
+	var preview: Node = hall._interface.placement
+	check(large.global_position.distance_to(start) < 0.04 and preview.valid, "walk up with small crate without pushing the base")
+	Input.action_release("move_up")
+	var target: Vector3 = preview.global_position
+	var obstacle := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	shape.shape.size = Vector3.ONE * 0.12
+	obstacle.add_child(shape)
+	hall.add_child(obstacle)
+	obstacle.global_position = target + Vector3(0, 0.17, 0.13)
+	await wait_frames(4)
+	_place_item()
+	check(not preview.valid and player.held_two_handed == small, "occupied lid blocks placement without losing cargo")
+	obstacle.queue_free()
+	await wait_frames(4)
+	_place_item()
+	await wait_frames(50)
+	var at := large.to_local(small.global_position)
+	check(not player.is_carrying_two_handed() and small.global_position.distance_to(target) < 0.04, "left click settles on the preview")
+	check(absf(at.y - 0.8) < 0.025 and absf(at.x) < 0.205 and absf(at.z) < 0.205, "entire small crate rests on lid")
+	_act("CrateSmall")
+	player.yaw += PI
+	await wait_frames(8)
+	_place_item()
+	await wait_frames(12)
+	check(not player.is_carrying_two_handed() and small.global_position.y < 0.04, "can unstack and place back on floor")
+	player.global_position = large.global_position + Vector3(-1.0, 0.02, 0.2)
+	player.yaw = -PI / 2
+	large.rotation.y = PI / 6
+	await wait_frames(8)
+	_act("CrateSmall")
+	await wait_frames(12)
+	_place_item()
+	await wait_frames(35)
+	at = large.to_local(small.global_position)
+	check(absf(at.y - 0.8) < 0.025 and absf(at.x) < 0.205 and absf(at.z) < 0.205 and large.global_basis.x.dot(small.global_basis.x) > 0.99, "rotated lid aligns and supports the whole footprint")
+	_act("CrateSmall")
+	player.yaw += PI
+	await wait_frames(8)
+	_place_item()
+	large.rotation.y = 0
+	await wait_frames(8)
 
 
 func _interrupt_movement() -> void:

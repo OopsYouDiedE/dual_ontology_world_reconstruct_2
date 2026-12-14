@@ -193,6 +193,16 @@ static func _check_conflicts(root: String, file_moves: Dictionary, errors: Packe
 		if Rewriter.is_excluded_dir(dst.get_slice("/", 0)):
 			errors.append("%s -> %s: destination is inside an excluded directory" % [src, dst])
 		var dst_abs := Rewriter.abs_path(root, dst)
+		# Never detach resource identity or let Godot inherit stale destination metadata.
+		if str(src).get_extension() in ["uid", "import"]:
+			var suffix := "." + str(src).get_extension()
+			var owner := str(src).trim_suffix(suffix)
+			if not file_moves.has(owner) or dst != str(file_moves[owner]) + suffix:
+				errors.append("move %s together with its resource %s" % [src, owner])
+		elif dst.to_lower() != str(src).to_lower():
+			for suffix in SIDECARS:
+				if not file_moves.has(dst + suffix) and FileAccess.file_exists(dst_abs + suffix):
+					errors.append("destination metadata already exists: %s%s" % [dst, suffix])
 		var occupied := FileAccess.file_exists(dst_abs) or DirAccess.dir_exists_absolute(dst_abs)
 		if occupied and not file_moves.has(dst) and dst.to_lower() != str(src).to_lower():
 			errors.append("destination already exists: %s (moving %s)" % [dst, src])

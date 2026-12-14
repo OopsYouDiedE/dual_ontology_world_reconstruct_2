@@ -1,9 +1,8 @@
 @tool
 extends EditorPlugin
 ## path_guard editor side: after a drag-and-drop move or rename in the FileSystem dock, Godot
-## has moved the files (and their .import / .uid) and fixed scene / resource dependencies, but
-## not res:// strings in scripts, JSON, Python, docs, relative preloads, directory prefixes or
-## glb-extracted textures. This plugin collects the dock's files_moved / folder_moved signals,
+## has moved the files and updated native dependencies. Wait for the editor's scan/import
+## before patching remaining paths. Collect the dock's files_moved / folder_moved signals,
 ## moves leftover model extraction products, rewrites every remaining reference with
 ## PathRewriter (already-moved mode) and rescans the file system.
 
@@ -49,6 +48,12 @@ func _queue(old_path: String, new_path: String, is_dir: bool) -> void:
 
 
 func _flush() -> void:
+	if not is_inside_tree():
+		return
+	var fs := EditorInterface.get_resource_filesystem()
+	if fs.is_scanning() or fs.is_importing():
+		get_tree().create_timer(0.25).timeout.connect(_flush)
+		return
 	_flush_queued = false
 	var batch := _pending.duplicate()
 	_pending.clear()
@@ -58,11 +63,12 @@ func _flush() -> void:
 		print("path_guard: rewrote %d reference(s) in %d file(s) after %d move(s)" % [report.changes, report.files, batch.size()])
 	for w in report.warnings:
 		push_warning("path_guard: " + w)
-	EditorInterface.get_resource_filesystem().scan()
+	if report.files > 0 or report.products > 0:
+		fs.scan()
 
 
 ## Shared with the tests: `moves` = [[old, new, is_dir], ...] already performed on disk.
-## Returns {files, changes, warnings}.
+## Returns {files, changes, products, warnings}.
 static func handle_moves(root: String, moves: Array) -> Dictionary:
 	var file_moves := {}
 	var dir_moves: Array = []
@@ -82,6 +88,7 @@ static func handle_moves(root: String, moves: Array) -> Dictionary:
 			if FileAccess.file_exists(Rewriter.abs_path(root, file_moves[o] + s)):
 				file_moves[o + s] = file_moves[o] + s
 	# Textures Godot extracted from a moved model are still in the old folder: move them along.
+	var products := 0
 	for o in file_moves.keys():
 		var ext := str(o).get_extension().to_lower()
 		if not ext in ["glb", "gltf"]:
@@ -96,8 +103,14 @@ static func handle_moves(root: String, moves: Array) -> Dictionary:
 			for s in Planner.SIDECARS:
 				if FileAccess.file_exists(Rewriter.abs_path(root, p + s)):
 					extra[p + s] = pdst + s
+			var conflicts: PackedStringArray = []
+			Planner._check_conflicts(root, extra, conflicts)
+			if not conflicts.is_empty():
+				warnings.append_array(conflicts)
+				continue
 			var ex := Planner.execute(root, extra, true)
 			if ex.ok:
+				products += 1
 				file_moves.merge(extra)
 			else:
 				warnings.append_array(ex.errors)
@@ -108,7 +121,7 @@ static func handle_moves(root: String, moves: Array) -> Dictionary:
 	var changes := 0
 	for e in plan.edits:
 		changes += e.changes.size()
-	return {"files": plan.edits.size(), "changes": changes, "warnings": warnings}
+	return {"files": plan.edits.size(), "changes": changes, "products": products, "warnings": warnings}
 
 
 ## Extraction products of the model now at `new_model` that still sit next to its old location.

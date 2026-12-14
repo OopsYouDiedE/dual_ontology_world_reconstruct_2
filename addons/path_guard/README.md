@@ -1,7 +1,11 @@
 <!-- path-guard: ignore-file (examples below are illustrations, not live references) -->
-# path_guard：移动文件时自动改对所有引用
+# path_guard：Godot 4.8 路径迁移
 
-Godot 编辑器移动文件时只改 `.tscn/.tres` 依赖和 `.import/.uid`。脚本、JSON、Python、文档里的路径，以及相对 preload、目录前缀常量、glb 提取出的贴图，都要靠 path_guard 来改。
+- 日常移动或改名优先用 [Godot FileSystem 面板](https://docs.godotengine.org/en/4.8/tutorials/scripting/filesystem.html)，包括 `res://` 根目录下的文件。先保存编辑内容，保持插件启用。引擎处理原生依赖后，插件等扫描和导入结束，再补改残留路径和提取贴图。有文件改写或贴图移动时才追加扫描。
+- 批量迁移、互换、需要预览或保留提取贴图导入设置时，关闭编辑器，用下面的 `move.gd`。两种入口选一个，完成后运行断链检查并检查 Git 差异。
+- 保持 `uid://` 引用不变。只指定资源本体，工具会带上 `.uid` 和 `.import`。无头预检拒绝分离或错配的伴随文件和目标位置残留的元数据，遇到冲突先核对资源归属。
+
+[4.8 更新记录](https://github.com/godotengine/godot/blob/4.8-stable/CHANGELOG.md)包含根目录移动修复（#121795）和扫描期间的 UID 缓存查询改进（#123024）。脚本字符串、JSON、Python、文档和动态目录前缀仍需单独检查。
 
 | 文件 | 职责 |
 |---|---|
@@ -28,7 +32,7 @@ $G = ".runtime/godot/4.8/Godot_v4.8-stable_mono_win64_console.exe"
 - `moves.json` 可写成 `{"old": "new"}`、`[{"from": "old", "to": "new"}]` 或 `[["old", "new"]]`。同一批里的链式移动、互换都能处理。
 - 选项：`--preview`、`--strict`（有警告就拒绝执行）、`--no-git`、`--no-import`、`--quiet`（不打印逐行 diff）、`--root <dir>`。
 - 执行顺序：计划 + 冲突检查 → 移动前检查 → `git mv`（未跟踪文件直接 rename）→ 写入改写 → 删除已空的旧目录 → 移动后检查（出现新的断链就退出 1）→ `godot --headless --import`。
-- 退出码：0 成功；1 移动后出现新断链；2 参数错误或冲突（什么都没改）；3 `--strict` 下有警告；4 移动或写入失败。
+- 退出码：0 成功；1 移动后出现新断链；2 参数错误或冲突（什么都没改）；3 `--strict` 下有警告；4 移动或写入失败；5 导入进程失败或报告错误（文件已移动，请检查日志）。
 
 ## 检查
 

@@ -213,7 +213,7 @@ func _reimport(root: String) -> bool:
 	print("path_guard: import finished (exit %d, %d error line(s), %d SCRIPT ERROR)" % [code, errors.size(), script_errors.size()])
 	for e in errors.slice(0, 20):
 		printerr("  import: " + e)
-	return code == 0 and script_errors.is_empty()
+	return code == 0 and errors.is_empty()
 
 
 func _load_map(path: String, root: String) -> Variant:

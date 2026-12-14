@@ -11,7 +11,7 @@ extends SceneTree
 ##   already-moved mode; the move.gd command line.
 ## Plus the nine evaluation moves (a, b, c, d, d2, e, e2, f, f2) on look-alike fixtures.
 ##
-##   godot --headless --path . -s res://tests/path_guard_test.gd
+##   godot --headless --path . -s res://tests/addons/path_guard_test.gd
 ##
 ## path-guard: ignore-file  (fixture paths below are not references to this repository)
 
@@ -418,6 +418,11 @@ func scenario_conflicts() -> void:
 	check(not e4.ok and str(e4.errors).contains("does not exist"), "missing source refused")
 	var e5 := Planner.expand(fx, [[".godot/x", "y/"]])
 	check(not e5.ok, "excluded folders refused")
+	check(not Planner.expand(fx, [["lib/ui/Lang.gd.uid", "Other.gd.uid"]]).ok, "detached UID refused")
+	check(not Planner.expand(fx, [["art/kit/seat.glb", "Seat.glb"],
+		["art/kit/seat.glb.import", "Other.glb.import"]]).ok, "mismatched import destination refused")
+	Rewriter.write_text(fx.path_join("Old.gd.uid"), "uid://old\n")
+	check(not Planner.expand(fx, [["play/crossing/Chart.gd", "Old.gd"]]).ok, "stale destination UID refused")
 	check(exists("lib/ui/Lang.gd") and exists("lib/ui/Hud.gd"), "refused moves change nothing")
 
 
@@ -464,7 +469,9 @@ func scenario_plugin() -> void:
 		and read("catalog.json").contains("res://art/seating/seat.glb"), "plugin: references rewritten after the dock moved the files")
 	check(read("props/clockwork/orrery/Orrery.gd").contains("\"res://props/clockwork/orrery/meshes/\"")
 		and read("props/hall/Well.gd").contains("res://props/clockwork/orrery/Orrery.gd"), "plugin: folder move rewrites prefixes and users")
-	check(int(rep.files) > 0, "plugin reports %d rewritten file(s)" % int(rep.files))
+	check(int(rep.files) > 0 and rep.products == 1, "plugin reports rewritten files and moved texture")
+	var again := Plugin.handle_moves(fx, [["res://lib/ui/Lang.gd", "res://lib/text/Lang.gd", false]])
+	check(again.files == 0 and again.products == 0, "already repaired references need no further scan")
 	clean_check("plugin")
 
 

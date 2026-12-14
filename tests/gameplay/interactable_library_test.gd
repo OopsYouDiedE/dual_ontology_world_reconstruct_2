@@ -347,8 +347,8 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			check(player.state == ShoulderPlayer3D.EXPLORE, "right click exits table")
 			level._on_level_action(right.get_interactable().action_id, {})
 			level._on_level_action("enter_grid_table", {})
-			var denied: Dictionary = level.place_held_item_at_cell(Vector2i(1, 1))
-			check(not denied.get("ok", false) and player.held_two_handed == right, "occupied cell keeps physical item")
+			var denied: Dictionary = level.place_held_item_at_cell(Vector2i(2, 1))
+			check(not denied.get("ok", false) and player.held_two_handed == right, "partial support keeps physical item")
 			_key(KEY_I)
 			check(hud.is_menu_open() and hud.anchor_right_side, "surface dock")
 			for tick in 32:
@@ -356,6 +356,7 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			var held: Dictionary = level.get_active_hand_placement()
 			var table: Node3D = level.get_table()
 			var point := player.camera.unproject_position(table.to_global(Vector3(0.32, table.table_height, 0.0)))
+			check(not held.is_empty(), "rejected stack keeps its drag source")
 			if not held.is_empty():
 				var data := {"source_container": held.container, "uid": held.uid, "item": held.item, "rotated": false}
 				check(level._surface._handle_drag_hover(point, data), "hand drop preview")

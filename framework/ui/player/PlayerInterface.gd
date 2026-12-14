@@ -139,10 +139,7 @@ func _use_hand_item() -> void:
 
 
 func _place_carried() -> void:
-	if placement.on_table:
-		placement.place_on_table()
-	else:
-		inventory.drop_hand_item()
+	placement.place_active()
 	get_viewport().set_input_as_handled()
 
 

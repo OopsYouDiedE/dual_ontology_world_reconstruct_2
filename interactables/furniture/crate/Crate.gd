@@ -12,6 +12,7 @@ const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
+const PlacementSurface := preload("res://framework/interaction/PlacementSurface.gd")
 const CRATE_SCENE_PATH := "res://interactables/furniture/crate/Crate.tscn"
 
 signal thrown_impacted(speed: float, collider: Node)
@@ -69,7 +70,17 @@ func _enter_tree() -> void:
 		add_to_group(&"pushable")
 
 
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not Engine.is_editor_hint() and not freeze:
+		_surface_impact.observe(self, state)
+
+
+const SurfaceImpact := preload("res://framework/interaction/SurfaceImpact.gd")
+var _surface_impact := SurfaceImpact.new()
+
+
 func _ready() -> void:
+	max_contacts_reported = maxi(8, max_contacts_reported)
 	set_physics_process(false)
 	_rebuild_crate()
 
@@ -102,6 +113,12 @@ func is_stable_base(push_velocity := Vector3.ZERO) -> bool:
 		drift -= axis * clampf(drift.dot(axis), 0.0, push_velocity.length())
 	return size_preset == "80x80" and not _carried and not _table_placed \
 		and global_basis.y.y > 0.98 and drift.length_squared() < 0.09 and angular_velocity.length_squared() < 0.09
+
+
+func configure_placement(surface: PlacementSurface, actor: Node) -> void:
+	var width := get_crate_dimension()
+	surface.enabled = actor.held_two_handed is Crate and surface.size.x < width and is_stable_base()
+	surface.grid(global_transform.translated_local(Vector3.UP * width), Vector2.ONE * width, Vector2.ONE * 0.10)
 
 
 func is_throwable() -> bool:
@@ -203,6 +220,7 @@ func make_inventory_item() -> Dictionary:
 	item["category"] = "prop"
 	item["prop_instance_id"] = get_instance_id()
 	item["prop_height"] = get_crate_dimension()
+	item["supports_stack"] = true
 	return item
 
 

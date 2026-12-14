@@ -5,6 +5,10 @@ extends "res://interactables/InteractablePropBase.gd"
 ## Supports runtime & @tool resizing, 90° and opt-in 45° item placement, directional preview,
 ## and automatic item reconciliation when resized.
 
+const SurfaceImpact := preload("res://framework/interaction/SurfaceImpact.gd")
+const LooseSurfaceProp := preload("res://framework/interaction/LooseSurfaceProp.gd")
+const PlacementSurface := preload("res://framework/interaction/PlacementSurface.gd")
+
 signal object_placed(obj: Node3D, cell: Vector2i, footprint: Vector2i)
 signal object_removed(obj: Node3D)
 signal object_evicted(obj: Node3D, reason: String)
@@ -489,7 +493,7 @@ func _reconcile_placed_items_after_resize() -> Dictionary:
 		var rec: Dictionary = _object_records[obj]
 		var cell: Vector2i = rec["cell"]
 		var fp: Vector2i = rec["footprint"]
-		if cell.x >= 0 and cell.y >= 0 and cell.x + fp.x <= grid_cols and cell.y + fp.y <= grid_rows:
+		if cell.x >= 0 and cell.y >= 0 and cell.x + fp.x <= grid_cols and cell.y + fp.y <= grid_rows and rec.get("below") not in out_of_bounds:
 			in_bounds.append(obj)
 		else:
 			out_of_bounds.append(obj)
@@ -500,7 +504,7 @@ func _reconcile_placed_items_after_resize() -> Dictionary:
 		var rec: Dictionary = _object_records[obj]
 		var cell: Vector2i = rec["cell"]
 		var fp: Vector2i = rec["footprint"]
-		node.position = cell_to_local_center(cell, fp)
+		node.position = cell_to_local_center(cell, fp) + Vector3.UP * rec.rise
 		_mark_object_occupancy(node, cell, fp)
 
 	# 2. Relocate out-of-bounds items to nearest valid free cell, or safely evict if no fit
@@ -511,9 +515,12 @@ func _reconcile_placed_items_after_resize() -> Dictionary:
 		var fp: Vector2i = rec["footprint"]
 		var new_cell := _find_nearest_free_cell(old_cell, fp)
 		if new_cell.x >= 0:
+			var level := placement_level(new_cell, fp)
 			rec["cell"] = new_cell
-			_object_records[obj] = rec
-			node.position = cell_to_local_center(new_cell, fp)
+			rec.below = get_object_at_cell(new_cell)
+			rec.tier = int(level.x)
+			rec.rise = level.y
+			node.position = cell_to_local_center(new_cell, fp) + Vector3.UP * level.y
 			_mark_object_occupancy(node, new_cell, fp)
 			relocated += 1
 		else:
@@ -725,21 +732,53 @@ func cell_to_world_center(cell: Vector2i, footprint: Vector2i) -> Vector3:
 	return to_global(cell_to_local_center(cell, footprint))
 
 
+func configure_placement(surface: PlacementSurface, footprint: Vector2i) -> void:
+	surface.size.x = footprint.x * grid_step
+	surface.size.z = footprint.y * grid_step
+	surface.grid(global_transform.translated_local(Vector3.UP * table_height),
+		get_table_size(), Vector2.ONE * grid_step)
+	surface.level_at = placement_level.bind(footprint)
+	var cargo: Array[RigidBody3D] = []
+	for prop in _object_records:
+		if is_instance_valid(prop) and prop is RigidBody3D:
+			cargo.append(prop)
+	surface.ignore_for_reach(cargo)
+
+
+## Every covered cell must have the same support. Never bridge gaps or steps.
+func placement_level(cell: Vector2i, footprint: Vector2i, ignore_obj: Node3D = null) -> Vector2:
+	if footprint.x < 1 or footprint.y < 1 or cell.x < 0 or cell.y < 0 or cell.x + footprint.x > grid_cols or cell.y + footprint.y > grid_rows:
+		return PlacementSurface.BLOCKED
+	var base: Node3D
+	for dx in footprint.x:
+		for dy in footprint.y:
+			var occupant := get_object_at_cell(cell + Vector2i(dx, dy))
+			if occupant == ignore_obj and is_instance_valid(occupant):
+				occupant = _object_records[occupant].get("below")
+			if dx == 0 and dy == 0:
+				base = occupant
+			elif occupant != base:
+				return PlacementSurface.BLOCKED
+	return PlacementSurface.above(_object_records.get(base, {}))
+
+
 func can_place(cell: Vector2i, footprint: Vector2i, ignore_obj: Node3D = null) -> bool:
-	if footprint.x < 1 or footprint.y < 1:
-		return false
-	if cell.x < 0 or cell.y < 0:
-		return false
-	if cell.x + footprint.x > grid_cols or cell.y + footprint.y > grid_rows:
-		return false
-	for dx in range(footprint.x):
-		for dy in range(footprint.y):
-			var c := Vector2i(cell.x + dx, cell.y + dy)
-			if _occupied_cells.has(c):
-				var occ: Variant = _occupied_cells[c]
-				if is_instance_valid(occ) and occ != ignore_obj:
-					return false
-	return true
+	return placement_level(cell, footprint, ignore_obj).x >= 0
+
+
+func top_object(obj: Node3D) -> Node3D:
+	while _object_records.has(obj):
+		var rec: Dictionary = _object_records[obj]
+		var top := obj
+		for dx in rec.footprint.x:
+			for dy in rec.footprint.y:
+				var other := get_object_at_cell(rec.cell + Vector2i(dx, dy))
+				if other != null and _object_records[other].tier > _object_records[top].tier:
+					top = other
+		if top == obj:
+			break
+		obj = top
+	return obj
 
 
 func resolve_object_footprint(obj: Node3D, fallback: Vector2i = Vector2i.ONE) -> Vector2i:
@@ -797,7 +836,8 @@ func place_item_with_angle(
 ) -> bool:
 	if not is_instance_valid(obj):
 		return false
-	if not can_place(cell, footprint, obj):
+	var level := placement_level(cell, footprint, obj)
+	if level.x < 0 or top_object(obj) != obj:
 		return false
 
 	if _object_records.has(obj):
@@ -812,7 +852,7 @@ func place_item_with_angle(
 	var norm_deg := fposmod(angle_deg, 360.0)
 	if is_equal_approx(norm_deg, 360.0):
 		norm_deg = 0.0
-	var target_pos := cell_to_local_center(cell, footprint)
+	var target_pos := cell_to_local_center(cell, footprint) + Vector3.UP * level.y
 	obj.position = target_pos
 	obj.rotation = Vector3(0.0, -deg_to_rad(norm_deg), 0.0)
 	if obj.has_method("set_table_placed_state"):
@@ -823,8 +863,14 @@ func place_item_with_angle(
 		obj.set_meta(&"grid_table_item_data", stored_item)
 	var eff_base := base_footprint if (base_footprint.x > 0 and base_footprint.y > 0) else footprint
 
+	var below := get_object_at_cell(cell)
 	_mark_object_occupancy(obj, cell, footprint)
 	_object_records[obj] = {
+		"below": below,
+		"tier": int(level.x),
+		"rise": level.y,
+		"height": float(item_data.get("prop_height", 0.0)),
+		"stackable": item_data.get("supports_stack", false),
 		"cell": cell,
 		"footprint": footprint,
 		"base_footprint": eff_base,
@@ -909,8 +955,34 @@ func get_object_rotation_deg(obj: Node3D) -> float:
 	return float(_object_records[obj].get("rotation_deg", 0.0))
 
 
+func on_thrown_prop_impact(_thrower: Node, _prop: Node3D, velocity: Vector3, point: Vector3, mass: float) -> void:
+	if SurfaceImpact.strong(velocity, mass):
+		scatter_load.call_deferred(velocity, point)
+
+
+func scatter_load(velocity: Vector3, point: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var objects := get_placed_objects()
+	objects.sort_custom(func(a, b): return _object_records[a].tier > _object_records[b].tier)
+	for obj in objects:
+		var record: Dictionary = _object_records[obj]
+		var pose := obj.global_transform
+		if not remove_object(obj):
+			continue
+		get_parent().add_child(obj)
+		obj.global_transform = pose
+		var body := obj as RigidBody3D
+		if not body:
+			var span := Vector2(record.footprint) * grid_step
+			var loose := LooseSurfaceProp.new()
+			loose.attach(obj, Vector3(span.x, maxf(0.1, record.height), span.y))
+			body = loose
+		SurfaceImpact.release(body, velocity, point, record.tier)
+
+
 func remove_object(obj: Node3D, free_node: bool = false) -> bool:
-	if obj == null or not _object_records.has(obj):
+	if obj == null or not _object_records.has(obj) or top_object(obj) != obj:
 		return false
 	_kill_settle_tween(obj)
 	_clear_object_occupancy(obj)
@@ -986,7 +1058,7 @@ func update_preview(
 	_preview_angle_deg = norm_deg
 
 	var center := cell_to_local_center(cell, footprint)
-	_preview_root.position = Vector3(center.x, table_height, center.z)
+	_preview_root.position = center + Vector3.UP * placement_level(cell, footprint).y
 	if not valid:
 		_preview_mat.albedo_color = Color(Finish.blocked, 0.60)
 		if _preview_border_mat != null:
@@ -1075,4 +1147,8 @@ func _clear_object_occupancy(obj: Node3D) -> void:
 		for dy in range(fp.y):
 			var c := Vector2i(cell.x + dx, cell.y + dy)
 			if _occupied_cells.get(c, null) == obj:
-				_occupied_cells.erase(c)
+				var below: Node3D = rec.get("below")
+				if is_instance_valid(below) and _object_records.has(below):
+					_occupied_cells[c] = below
+				else:
+					_occupied_cells.erase(c)

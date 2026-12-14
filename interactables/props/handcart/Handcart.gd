@@ -160,8 +160,11 @@ var _front_steer_pivots: Array[Node3D] = []
 var _push_operator: Node3D = null
 var _rider: Node3D = null
 # Deliberately placed cargo travels in deck space. Loose impacts still use friction.
-const STACK_LIMIT := 5
-const STACK_PITCH := 0.402
+const PlacementSurface := preload("res://framework/interaction/PlacementSurface.gd")
+const CARGO_CELLS := Vector2i(2, 3)
+const CARGO_PITCH := Vector2(0.410, 0.405)
+const STACK_LIMIT := PlacementSurface.STACK_LIMIT
+const STACK_PITCH := 0.4 + PlacementSurface.STACK_GAP
 var _secured: Dictionary = {}
 var _sway := Vector3.ZERO
 var _sway_rate := Vector3.ZERO
@@ -229,7 +232,12 @@ func _exit_tree() -> void:
 	_prune_scratch_ids.clear()
 
 
+const SurfaceImpact := preload("res://framework/interaction/SurfaceImpact.gd")
+var _surface_impact := SurfaceImpact.new()
+
+
 func _ready() -> void:
+	max_contacts_reported = maxi(8, max_contacts_reported)
 	set_meta(&"whitebox_preserve", true)
 	_rebuild_handcart()
 	_ray_exclude = [get_rid()]
@@ -330,14 +338,44 @@ func get_deck_world_center() -> Vector3:
 
 
 func get_cargo_slot_local_positions() -> Array[Vector3]:
-	## Canonical 3x2 grid centers for 40x40cm crates on the flatbed.
 	var slots: Array[Vector3] = []
-	var x_offsets: Array[float] = [-0.205, 0.205]
-	var z_offsets: Array[float] = [-0.405, 0.0, 0.405]
-	for z_off in z_offsets:
-		for x_off in x_offsets:
-			slots.append(Vector3(x_off, DECK_TOP_Y, z_off))
+	for row in CARGO_CELLS.y:
+		for col in CARGO_CELLS.x:
+			var at := PlacementSurface.grid_offset(Vector2i(col, row), CARGO_CELLS, CARGO_PITCH)
+			slots.append(Vector3(at.x, DECK_TOP_Y, at.y))
 	return slots
+
+
+func _stackable(body: Node3D) -> bool:
+	return body.has_method("get_crate_dimension") and is_equal_approx(body.get_crate_dimension(), 0.4)
+
+
+func configure_placement(surface: PlacementSurface, actor: Node) -> void:
+	var prop: Node3D = actor.held_two_handed
+	surface.frame = global_transform.translated_local(Vector3.UP * DECK_TOP_Y)
+	surface.span = get_deck_size()
+	surface.enabled = global_basis.y.y > 0.90 and is_instance_valid(prop) and (prop.has_method("get_crate_dimension") or prop.has_method("get_radius"))
+	var cargo := get_cargo_bodies()
+	surface.ignore_for_reach(cargo)
+	if not surface.enabled or maxf(surface.size.x, surface.size.z) > CARGO_PITCH.y:
+		surface.enabled = surface.enabled and _secured.is_empty()
+		return
+	surface.cells = CARGO_CELLS
+	surface.pitch = CARGO_PITCH
+	var levels := _cargo_levels(_stackable(prop))
+	for i in levels.size():
+		surface.set_level(i, levels[i])
+	# Loose cargo does not have a reservation, but still blocks its column.
+	var slots := get_cargo_slot_local_positions()
+	for body in cargo:
+		if body.freeze:
+			continue
+		var local := to_local(body.global_position)
+		var clearance: float = 0.19 + actor._get_two_handed_half_size(body)
+		for i in slots.size():
+			var offset := local - slots[i]
+			if absf(offset.x) < clearance and absf(offset.z) < clearance:
+				surface.set_level(i, PlacementSurface.BLOCKED)
 
 
 func get_handle_world_transform() -> Transform3D:
@@ -389,6 +427,8 @@ func on_thrown_prop_impact(
 		return
 	if not is_finite(impact_mass) or impact_mass <= 0.0:
 		return
+	if SurfaceImpact.strong(impact_velocity, impact_mass):
+		scatter_load.call_deferred(impact_velocity, impact_point)
 	_sanitize_velocities()
 	var v_horiz := Vector3(impact_velocity.x, 0.0, impact_velocity.z)
 	var v_len := v_horiz.length()
@@ -1033,18 +1073,25 @@ func get_last_cargo_coupling_ratio() -> float:
 	return _last_cargo_coupling_ratio
 
 
-# -1 marks a blocked column. Otherwise the value is the next free tier.
-func loading_tiers(stackable: bool) -> PackedInt32Array:
-	var tiers := PackedInt32Array([0, 0, 0, 0, 0, 0])
+func _cargo_levels(stackable: bool) -> PackedVector2Array:
+	var levels := PackedVector2Array()
+	levels.resize(CARGO_CELLS.x * CARGO_CELLS.y)
 	for slot in _secured.values():
 		var cell: int = slot.cell
 		if cell == -1:
-			tiers.fill(-1)
-			return tiers
-		if not stackable or not slot.stackable or slot.tier + 1 >= STACK_LIMIT:
-			tiers[cell] = -1
-		elif tiers[cell] >= 0:
-			tiers[cell] = maxi(tiers[cell], slot.tier + 1)
+			levels.fill(PlacementSurface.BLOCKED)
+			break
+		var next := PlacementSurface.above(slot, stackable)
+		if levels[cell].x >= 0 and (next.x < 0 or next.x > levels[cell].x):
+			levels[cell] = next
+	return levels
+
+
+# -1 marks a blocked column. Otherwise the value is the next free tier.
+func loading_tiers(stackable: bool) -> PackedInt32Array:
+	var tiers := PackedInt32Array()
+	for level in _cargo_levels(stackable):
+		tiers.append(int(level.x))
 	return tiers
 
 
@@ -1068,16 +1115,17 @@ func secure_cargo(body: RigidBody3D, cell: int) -> bool:
 	if cell < -1 or cell >= slots.size():
 		return false
 	var anchor := slots[cell] if cell >= 0 else Vector3(0, DECK_TOP_Y, 0)
-	var stackable := body.has_method("get_crate_dimension") and is_equal_approx(body.get_crate_dimension(), 0.4)
-	var tier := loading_tiers(stackable)[cell] if cell >= 0 else 0
+	var stackable := _stackable(body)
+	var level := _cargo_levels(stackable)[cell] if cell >= 0 else Vector2.ZERO
+	var tier := int(level.x)
 	if tier < 0 or (cell == -1 and not _secured.is_empty()):
 		return false
-	anchor.y += tier * STACK_PITCH
+	anchor.y += level.y
 	if body.has_method("get_radius"):
 		anchor.y += body.get_radius()
-	anchor.y += 0.012
+	anchor.y += PlacementSurface.GAP
 	var id := body.get_instance_id()
-	_secured[id] = {"anchor": anchor, "mode": body.freeze_mode, "cell": cell, "tier": tier, "stackable": stackable}
+	_secured[id] = {"anchor": anchor, "mode": body.freeze_mode, "cell": cell, "tier": tier, "stackable": stackable, "height": 0.4, "rise": level.y}
 	# The mass notification prunes loose bodies before the first transform update.
 	if not _tracked_cargo.has(id) and not register_cargo_body(body):
 		_secured.erase(id)
@@ -1085,6 +1133,7 @@ func secure_cargo(body: RigidBody3D, cell: int) -> bool:
 	if stackable and tier > 0:
 		# One reachable pickup marker per column, even above eye height.
 		body.get_interactable().enabled = false
+	body.set_meta(SurfaceImpact.CARRIER, get_instance_id())
 	body.add_collision_exception_with(self)
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
@@ -1098,6 +1147,8 @@ func secure_cargo(body: RigidBody3D, cell: int) -> bool:
 
 # Synchronize at the physics server's transform update, before gameplay reads the deck.
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not Engine.is_editor_hint() and not freeze:
+		_surface_impact.observe(self, state)
 	for id in _secured:
 		var body := _tracked_cargo.get(id) as RigidBody3D
 		if is_instance_valid(body) and body.is_inside_tree() and not body.is_queued_for_deletion():
@@ -1129,6 +1180,20 @@ func _animate_load(dt: float) -> void:
 		box.set_stack_pose(offset, lean, bias * minf(t * 0.038, 0.095))
 
 
+func scatter_load(velocity: Vector3, point: Vector3) -> void:
+	if not is_inside_tree():
+		return
+	var ids := _secured.keys()
+	ids.reverse()
+	for id in ids:
+		var body := _tracked_cargo.get(id) as RigidBody3D
+		var tier: int = _secured[id].tier
+		if not is_instance_valid(body) or body.is_queued_for_deletion():
+			continue
+		unregister_cargo_body(body)
+		SurfaceImpact.release(body, velocity, point, tier)
+
+
 func _release_slot(id: int) -> void:
 	if not _secured.has(id):
 		return
@@ -1139,6 +1204,7 @@ func _release_slot(id: int) -> void:
 		var above: Dictionary = _secured[other]
 		if above.cell == record.cell and above.tier > record.tier:
 			above.tier -= 1
+			above.rise -= STACK_PITCH
 			above.anchor.y -= STACK_PITCH
 			var upper := _tracked_cargo.get(other) as RigidBody3D
 			if above.tier == 0 and is_instance_valid(upper):
@@ -1150,6 +1216,7 @@ func _release_slot(id: int) -> void:
 		if not body.is_carried():
 			body.get_interactable().enabled = true
 		body.set_stack_pose(Vector3.ZERO, Vector3.ZERO, 0.0)
+	body.remove_meta(SurfaceImpact.CARRIER)
 	body.remove_collision_exception_with(self)
 	body.freeze_mode = record.mode
 	if not (body.has_method("is_carried") and body.is_carried()):

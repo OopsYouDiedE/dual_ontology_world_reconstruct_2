@@ -37,3 +37,9 @@ extends Resource
 @export_range(-20, 10, 0.1, "suffix:°") var throw_aim_fov_delta := -2.5
 ## 查看怀表时长（默认 1.2）。
 @export_range(0.1, 5, 0.05, "suffix:s") var watch_duration := 1.2
+
+@export_group("表面堆放")
+## 碰撞法线方向的最低冲击速度。与动量阈值同时满足才散落。
+@export_range(0.1, 20, 0.1, "suffix:m/s") var spill_speed := 3.5
+## 触发散落的最低冲击动量。
+@export_range(1, 500, 1, "suffix:kg·m/s") var spill_momentum := 24.0

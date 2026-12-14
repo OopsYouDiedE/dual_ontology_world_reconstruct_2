@@ -117,7 +117,17 @@ var _telemetry: Dictionary = {
 }
 
 
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not Engine.is_editor_hint() and not freeze:
+		_surface_impact.observe(self, state)
+
+
+const SurfaceImpact := preload("res://framework/interaction/SurfaceImpact.gd")
+var _surface_impact := SurfaceImpact.new()
+
+
 func _ready() -> void:
+	max_contacts_reported = maxi(8, max_contacts_reported)
 	set_physics_process(false)
 	if not is_in_group(&"pushable"):
 		add_to_group(&"pushable")

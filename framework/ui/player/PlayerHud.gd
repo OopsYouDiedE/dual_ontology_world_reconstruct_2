@@ -280,7 +280,7 @@ func _process(dt: float) -> void:
 		if not grid.deployment.is_empty() and _level.has_method("deployment_hint"):
 			hint = _level.deployment_hint(grid.deployment) + ("     %s  放下" % drop_key if grid.valid else "")
 		elif grid.on_table and _can_place_on_table():
-			var place_hint := "%s  放上桌面" % drop_key
+			var place_hint := "%s  放上桌面 · 第 %d 层" % [drop_key, grid.surface_tier + 1]
 			var cycle_hint := "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 			if grid.target_table in grid.editor.display_desks:
 				hint = place_hint if grid.valid else "桌格被占用"
@@ -293,7 +293,9 @@ func _process(dt: float) -> void:
 		elif grid.on_cart and grid.occupied_cells == 0b111111:
 			hint = "车斗已满，先从侧面取下货物"
 		elif grid.on_cart and grid.cart_cell >= 0:
-			hint = ("%s  装车 · 第 %d 层" % [drop_key, grid.cart_tier + 1] if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
+			hint = ("%s  装车 · 第 %d 层" % [drop_key, grid.surface_tier + 1] if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
+		elif grid.can_cycle() and not grid.on_table:
+			hint = ("%s  放置" % drop_key if grid.valid else "位置被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 		elif not grid.valid and is_instance_valid(_player.field_tool):
 			hint = _player.field_tool.hint()
 		elif not grid.valid:

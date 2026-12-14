@@ -309,6 +309,10 @@ func _exit_tree() -> void:
 		_state_tween = null
 
 
+const SurfaceImpact := preload("res://framework/interaction/SurfaceImpact.gd")
+var _surface_impact := SurfaceImpact.new()
+
+
 func _ready() -> void:
 	set_meta(&"whitebox_preserve", true)
 	can_sleep = true
@@ -345,6 +349,8 @@ func _ready() -> void:
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not Engine.is_editor_hint() and not freeze:
+		_surface_impact.observe(self, state)
 	# Zero-overhead early exit when editor, frozen, invalid step, or sleeping with no active diegetic decay
 	if Engine.is_editor_hint() or freeze:
 		return

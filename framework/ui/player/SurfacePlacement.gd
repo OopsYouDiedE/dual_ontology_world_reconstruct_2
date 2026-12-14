@@ -9,6 +9,8 @@ const CONTAINER_SCRIPT := preload("res://framework/inventory/InventoryContainer.
 const PLACING_MODAL_ID := &"surface_placement"
 const FOCUS_PITCH_DEG := 52.0
 const GridTable := preload("res://interactables/furniture/grid_table/GridTable.gd")
+const PlacementSurface := preload("res://framework/interaction/PlacementSurface.gd")
+var _surface := PlacementSurface.new()
 var _table: GridTable
 ## Display desks accept small hand items without opening the main table editor.
 var display_desks: Array[GridTable] = []
@@ -465,8 +467,9 @@ func _handle_drag_hover(screen_pos: Vector2, data: Variant) -> bool:
 	var angle_deg := _resolve_drag_angle_deg(d, item_data)
 	var base_fp := _item_base_footprint(item_data)
 	var eff_fp := _table.get_rotated_footprint_for_angle(base_fp, angle_deg)
-	var cell := _table.world_to_cell(ray["world_pos"] as Vector3, eff_fp)
-	var valid := bool(item_data.get("allow_table_place", true)) and _table.can_place(cell, eff_fp)
+	var surface := _prepare_table(_table, item_data, eff_fp)
+	var cell := surface.cell_at(surface.nearest(ray["world_pos"]))
+	var valid := surface.accepts(surface.index_of(cell))
 	_table.update_preview(cell, eff_fp, valid, angle_deg)
 	return valid
 
@@ -488,7 +491,8 @@ func _handle_drag_drop(screen_pos: Vector2, data: Variant) -> bool:
 	var angle_deg := _resolve_drag_angle_deg(d, item_data)
 	var base_fp := _item_base_footprint(item_data)
 	var eff_fp := _table.get_rotated_footprint_for_angle(base_fp, angle_deg)
-	var cell := _table.world_to_cell(ray["world_pos"] as Vector3, eff_fp)
+	var surface := _prepare_table(_table, item_data, eff_fp)
+	var cell := surface.cell_at(surface.nearest(ray["world_pos"]))
 	var res := place_inventory_item_at_cell(src, uid, cell, angle_deg)
 	return bool(res.get("ok", false))
 
@@ -533,9 +537,20 @@ func table_at_drop(target: Vector3, item: Dictionary) -> GridTable:
 	return null
 
 
-func slot_available(table: GridTable, cell: Vector2i, footprint: Vector2i) -> bool:
-	if not table.can_place(cell, footprint):
-		return false
+func configure_placement(surface: PlacementSurface, table: GridTable, item: Dictionary, footprint: Vector2i) -> void:
+	table.configure_placement(surface, footprint)
+	surface.enabled = item.get("allow_table_place", true)
+	surface.available = _slot_available.bind(table, footprint)
+
+
+func _prepare_table(table: GridTable, item: Dictionary, footprint: Vector2i) -> PlacementSurface:
+	var height := maxf(float(item.get("prop_height", 0.20)), 0.08)
+	_surface.setup(_player, Vector3(0, height, 0))
+	configure_placement(_surface, table, item, footprint)
+	return _surface
+
+
+func _slot_available(cell: Vector2i, table: GridTable, footprint: Vector2i) -> bool:
 	if table not in display_desks:
 		return true
 	var center := table.cell_to_local_center(cell, footprint)
@@ -575,11 +590,11 @@ func quick_place_from_inventory(container_or_id: Variant, uid: String) -> Dictio
 		return {"ok": false, "reason": "item_not_found"}
 	var item_data: Dictionary = p["item"]
 	var base_fp := _item_base_footprint(item_data)
-	var cell := _table.find_first_free_cell(base_fp)
+	var cell := _prepare_table(_table, item_data, base_fp).find_free()
 	var angle_deg := 0.0
 	if cell.x < 0 and ITEM_DATA_SCRIPT.can_rotate_item(item_data) and base_fp.x != base_fp.y:
 		var rot_fp := Vector2i(base_fp.y, base_fp.x)
-		cell = _table.find_first_free_cell(rot_fp)
+		cell = _prepare_table(_table, item_data, rot_fp).find_free()
 		if cell.x >= 0:
 			angle_deg = 90.0
 	if cell.x < 0:
@@ -607,7 +622,8 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 		return {"ok": false, "reason": "not_table_placeable"}
 	var base_fp := _item_base_footprint(item_data)
 	var eff_fp := table.get_rotated_footprint_for_angle(base_fp, angle_deg)
-	if not slot_available(table, cell, eff_fp):
+	var surface := _prepare_table(table, item_data, eff_fp)
+	if not surface.accepts(surface.index_of(cell)):
 		_notify_failure("无法放置%s，位置 (%d, %d) 已被占用" % [ITEM_DATA_SCRIPT.get_display_name(item_data), cell.x, cell.y])
 		return {"ok": false, "reason": "cell_blocked"}
 
@@ -652,6 +668,7 @@ func pickup_object_from_table(obj: Node3D) -> Dictionary:
 			break
 	if not is_instance_valid(table) or not table.is_ancestor_of(obj) or table.get_object_record(obj).is_empty():
 		return {"ok": false, "reason": "invalid_object"}
+	obj = table.top_object(obj)
 	var item_data: Dictionary = table.get_object_item_data(obj)
 	if item_data.is_empty():
 		return {"ok": false, "reason": "missing_item_data"}
@@ -831,29 +848,28 @@ func _update_hover_from_screen(screen_pos: Vector2) -> void:
 	var item_data: Dictionary = active["item"]
 	var base_fp := _item_base_footprint(item_data)
 	var eff_fp := _table.get_rotated_footprint_for_angle(base_fp, float(_rot_deg))
-	var desired_cell := _table.world_to_cell(hit_pos, eff_fp)
+	var surface := _prepare_table(_table, item_data, eff_fp)
+	var desired_cell := surface.cell_at(surface.nearest(hit_pos))
 	var snapped := false
 	var auto_rotated := false
 	var preview_fp := eff_fp
 	_hover_place_angle_deg = float(_rot_deg)
-	if active.placement.get("locked", false) or not bool(item_data.get("allow_table_place", true)):
-		_hover_cell = desired_cell
-		_hover_can_place = false
-	elif _table.can_place(desired_cell, eff_fp):
-		_hover_cell = desired_cell
-		_hover_can_place = true
-	else:
-		var fit := _table.find_best_open_cell_with_rotation(eff_fp, desired_cell, true) if snap_to_free else {}
-		if bool(fit.get("ok", false)):
-			_hover_cell = fit["cell"]
-			preview_fp = fit["footprint"]
-			_hover_place_angle_deg = fposmod(float(_rot_deg) + float(int(fit.get("rot_steps", 0)) * 90), 360.0)
+	_hover_cell = desired_cell
+	var unlocked := not bool(active.placement.get("locked", false))
+	_hover_can_place = unlocked and surface.accepts(surface.index_of(desired_cell))
+	if not _hover_can_place and unlocked and surface.enabled and snap_to_free:
+		var fit := surface.find_free(desired_cell)
+		if fit.x < 0 and eff_fp.x != eff_fp.y and ITEM_DATA_SCRIPT.can_rotate_item(item_data):
+			var rotated := Vector2i(eff_fp.y, eff_fp.x)
+			fit = _prepare_table(_table, item_data, rotated).find_free(desired_cell)
+			if fit.x >= 0:
+				preview_fp = rotated
+				_hover_place_angle_deg = fposmod(float(_rot_deg) + 90.0, 360.0)
+				auto_rotated = true
+		if fit.x >= 0:
+			_hover_cell = fit
 			_hover_can_place = true
 			snapped = true
-			auto_rotated = bool(fit.get("rotated", false))
-		else:
-			_hover_cell = desired_cell
-			_hover_can_place = false
 	_table.update_preview(_hover_cell, preview_fp, _hover_can_place, _hover_place_angle_deg, snapped, auto_rotated)
 	_update_hud()
 

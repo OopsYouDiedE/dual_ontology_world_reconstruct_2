@@ -44,7 +44,7 @@ def logo(chapter='东方帝国', number='01'):
 def note():
     layer = Image.new('RGBA', (800, 150))
     face = ImageFont.truetype(str(fonts/'InterfaceSans.ttf'), 42)
-    ImageDraw.Draw(layer).text((780,98),'游戏虚构场景 · 预渲染',
+    ImageDraw.Draw(layer).text((780,98),'开发中实机画面 · 非最终效果',
                                font=face, anchor='rs', fill=(255,255,255,195))
     layer = layer.resize((400,75), Image.Resampling.LANCZOS)
     shadow = Image.new('RGBA', layer.size, '#08111f')

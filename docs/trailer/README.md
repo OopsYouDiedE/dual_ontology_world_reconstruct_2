@@ -4,13 +4,13 @@
 
 [播放 9 秒发布版](Overhead_release.mp4)　·　[8 秒无字原片](Overhead.mp4)　·　[独立飞艇模型](Kumotori_IV.blend)　·　[艇体侧前视图](Kumotori_IV.jpg)
 
-发布版从原始 Blender 布景重新渲染，1920 × 1080，30 帧／秒，共 270 帧。蓝调暮色里保留暖霞、窗灯和船腹金边，远处用深度雾降低对比。右下角以无描边白色无衬线字标注「游戏虚构场景 · 预渲染」。
+发布版从原始 Blender 布景重新渲染，1920 × 1080，30 帧／秒，共 270 帧。蓝调暮色里保留暖霞、窗灯和船腹金边，远处用深度雾降低对比。右下角以无描边白色无衬线字标注「开发中实机画面 · 非最终效果」。
 
 | 发布版时间 | 画面与声音 |
 | --- | --- |
 | 0–3 秒 | 石梯街口仰望，两扇侧窗补木格栅。街风、金属轻响和机件声先后入场。 |
 | 3–5 秒 | 相机轻颤，翼膜在翼骨之间起伏。机件声随距离变化降调，叠入布面扑打和低频气流。 |
-| 4–7 秒 | 三张纸页从街巷卷起，尾桨后的蒸汽随船散开，接次日「帝国读报」。 |
+| 4–7 秒 | 《铁道与山水游览报》和《北疆电报》在远处翻卷。《沪江纱布与市井晚报》第 618 号在约 5.3–6.1 秒掠过左侧，能看清报头和两侧竖排文字，接次日「帝国读报」。 |
 | 6.6–9 秒 | 尾翼退向上沿时片名淡入，镜头连续回落。「东方帝国 · 01」沿用第一章和首日编号。钟声在 6.7 秒进入，伴随长音淡出。 |
 
 开场从石梯街口仰望。先留出完整的天空，等观众看清飞艇的翼展，再让船腹越过画框。整镜为 Blender 预渲染。街巷取自 `learn_rebuilt` 的自有街巷组合版，建筑是按这个机位搭建的布景。片中不据此宣称玩家可以驾驶飞艇、登艇或探索整座城区。
@@ -57,7 +57,7 @@ python tools/capture/mix_open_sky.py
 python tools/capture/overhead_release.py
 ```
 
-- [发布版重渲染](../../tools/capture/overhead_tail.py) 可把 `all` 换成从零开始的帧号列表（如 `0 120 165 198 269`）。[发布版合成](../../tools/capture/overhead_release.py) 按尾桨轨迹生成蒸汽，合成字幕并混音。加 `--preview 165 269` 可只导出对应静帧和混音。
+- [发布版重渲染](../../tools/capture/overhead_tail.py) 直接读取 [NP-29](../../assets/newspaper/proofs/np_29.webp)、[NP-19](../../assets/newspaper/proofs/np_19.webp)、[NP-06](../../assets/newspaper/proofs/np_06.webp) 三张 1800 像素宽的报页，按原比例贴到可弯曲的纸面。可把 `all` 换成从零开始的帧号列表（如 `0 120 165 198 269`）。[发布版合成](../../tools/capture/overhead_release.py) 按尾桨轨迹生成蒸汽，合成字幕并混音。加 `--preview 165 269` 可只导出对应静帧和混音。
 - [布景与模型脚本](../../tools/capture/open_sky.py) 默认读取 `~/Documents/learn_rebuilt/hill1915_kumotori_video/OurAlley_Kumotori_HisRenderStyle.blend`。全景工程、逐帧 PNG、WAV 和 MP4 输出至 `.runtime/pv2257/open_sky/`，保留原版。
 - [构图检查与独立导出](../../tools/capture/check_open_sky.py) 对变形后的模型做投影，前 75 帧每帧检查 36 条轮廓采样射线。第 145 帧以后视线回落，仅记高度，避免把镜头后方的顶点投影到画面。结果见 `framing.csv`。轮廓采样须配合成片目检。
 - [声音与合成](../../tools/capture/mix_open_sky.py) 生成 48 kHz 立体声，使用合成风噪、机件节拍、铰链摩擦和短回声。原片未混入配乐或对白，便于后续剪辑。

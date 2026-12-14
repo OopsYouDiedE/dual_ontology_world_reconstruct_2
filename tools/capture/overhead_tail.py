@@ -103,28 +103,61 @@ for f,(cam.location,cam.rotation_euler,cam.data.lens) in enumerate(poses,1):
     cam.keyframe_insert(data_path='rotation_euler',frame=f)
     cam.data.keyframe_insert(data_path='lens',frame=f)
 
-# A few loose broadsheets lifted from the street, well below the propeller.
-paper = bpy.data.materials.new('Newsprint')
-paper.diffuse_color = (.76,.56,.32,1)
-print_ink = bpy.data.materials.new('Type')
-print_ink.diffuse_color = (.14,.09,.055,1)
-for j,(x,y,z) in enumerate([(-6,6,25),(7,5,22),(-3,4,19)]):
-    verts,faces = [],[]
-    for k in range(13):
-        a = k/12-.5
-        for b in (-.26,.26):
-            verts.append((b,a*.74,.055*sin(6*a+j)))
-        if k:
-            n = 2*k
-            faces.append((n-2,n-1,n+1,n))
-    mesh = bpy.data.meshes.new('Folded page')
+# Use the publication proofs at their native aspect ratios, including the margins.
+proofs = Path('assets/newspaper/proofs').resolve()
+
+
+def broadsheet(issue):
+    name = f'np_{issue:02d}'
+    image = bpy.data.images.load(str(proofs/(name+'.webp')))
+    stock = bpy.data.materials.new(name)
+    stock.use_nodes = True
+    tree = stock.node_tree
+    texture = tree.nodes.new('ShaderNodeTexImage')
+    texture.image = image
+    texture.extension = 'EXTEND'
+    shader = tree.nodes['Principled BSDF']
+    shader.inputs['Roughness'].default_value = .95
+    shader.inputs['Specular IOR Level'].default_value = .1
+    tree.links.new(texture.outputs[0], shader.inputs['Base Color'])
+    # Transmitted skylight keeps the downward-facing type legible.
+    tree.links.new(texture.outputs[0], shader.inputs['Emission Color'])
+    shader.inputs['Emission Strength'].default_value = .48
+    width = .56
+    height = width*image.size[1]/image.size[0]
+    verts,faces,uv = [],[],[]
+    cols,rows = 24,32
+    for j in range(rows+1):
+        for i in range(cols+1):
+            u,v = i/cols,j/rows
+            uv.append((u,v))
+            fold = .026*sin(5*u+v) + .012*cos(6*v+u) + .014*abs(u-.5)
+            verts.append(((u-.5)*width,(v-.5)*height,fold))
+            if i and j:
+                n = len(verts)-1
+                faces.append((n-cols-2,n-cols-1,n,n-1))
+    mesh = bpy.data.meshes.new(name)
     mesh.from_pydata(verts,[],faces)
-    mesh.materials.append(paper)
-    mesh.materials.append(print_ink)
-    for k in (2,9):
-        mesh.polygons[k].material_index = 1
-    obj = bpy.data.objects.new('Broadsheet',mesh)
+    layer = mesh.uv_layers.new()
+    for loop in mesh.loops:
+        layer.data[loop.index].uv = uv[loop.vertex_index]
+    for face in mesh.polygons:
+        face.use_smooth = True
+    mesh.materials.append(stock)
+    obj = bpy.data.objects.new(name,mesh)
     scene.collection.objects.link(obj)
+    obj.shape_key_add(name='Basis')
+    curl = obj.shape_key_add(name='Wind')
+    for point,(u,v) in zip(curl.data,uv):
+        point.co.z += .038*sin(6*v+3*u)*(1-v)
+    curl.slider_min = -1
+    curl.driver_add('value').driver.expression = f'sin(frame*.32+{issue})'
+    return obj
+
+
+for j,(issue,x,y,z) in enumerate([(19,-6,6,25),(6,7,5,22)]):
+    obj = broadsheet(issue)
+    obj.scale *= 2.5
     for f in range(1,218,2):
         t = (f-1)/24-5.5
         obj.location = (x+(-1 if x<0 else 1)*(2*t+12*max(0,-t-1)**2)+1.6*sin(3*t+j), y-2*t+.7*cos(t*4+j),
@@ -132,6 +165,26 @@ for j,(x,y,z) in enumerate([(-6,6,25),(7,5,22),(-3,4,19)]):
         obj.rotation_euler = (4*t+j,1.2*sin(5*t+j),2*t+j)
         obj.keyframe_insert(data_path='location',frame=f)
         obj.keyframe_insert(data_path='rotation_euler',frame=f)
+
+# The near sheet catches an updraft, briefly opens toward the lens and rolls away.
+# Positions are in camera space so the masthead clears the passing stern.
+near = broadsheet(29)
+near.parent = cam
+for seconds,x,y,depth,pitch,yaw,roll in [
+        (3.6,-7,-4,3.7,220,-130,-65),
+        (4.4,-2.4,-1.2,2.6,127,-83,-40),
+        (4.95,-.76,-.39,1.23,52,-38,-21),
+        (5.34,-.36,-.15,.75,9,-10,-9),
+        (5.62,-.31,-.148,.66,3,-5,-5),
+        (5.95,-.286,-.13,.62,-2,2,-2),
+        (6.18,-.27,-.06,.59,-13,18,6),
+        (6.42,-.73,.49,.84,-47,44,29),
+        (6.67,-1.8,1.5,1.05,-109,91,52)]:
+    near.location = (x,y,-depth)
+    near.rotation_euler = tuple(map(radians,(pitch,yaw,roll)))
+    for channel in ('location','rotation_euler'):
+        near.keyframe_insert(data_path=channel,frame=1+24*seconds)
+
 
 # Record the moving stern and camera for the translucent wake pass.
 prop = bpy.data.objects['Kumotori_Stern_Prop']

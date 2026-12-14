@@ -64,6 +64,21 @@ func _exercise() -> void:
 	check(cart._secured.size() == 17, "gentle contact retains secured cargo")
 	await _strike(top, 1.6, 9.0)
 	check(cart._secured.is_empty() and not top.freeze and top.get_interactable().enabled, "hard contact frees all cart tiers")
+	var start := cart.global_position
+	player.global_position = cart.to_global(Vector3(0, 0.02, 1.42))
+	player.yaw = cart.rotation.y
+	await wait_frames(15)
+	hall.runtime.refresh_interactions()
+	_key(KEY_E)
+	Input.action_press("move_up")
+	await wait_frames(60)
+	check(cart.is_being_pushed() and cart.global_position.distance_to(start) > 2.5 and cart.linear_velocity.length() > 5.6, "push through cleared lane after full spill")
+	Input.action_press("rogue_sprint")
+	await wait_frames(28)
+	check(cart.is_being_pushed() and cart.linear_velocity.length() > 8.0, "sprint after spill")
+	Input.action_release("rogue_sprint")
+	Input.action_release("move_up")
+	player.dismount_interactive_prop()
 	var empty: HandcartProp = hall.get_node("Handcart")
 	player.global_position = empty.to_global(Vector3(-0.24, 0.02, 1.46))
 	player.yaw = empty.rotation.y
@@ -89,10 +104,22 @@ func _exercise() -> void:
 	shape.shape.size = Vector3(3, 2, 0.15)
 	wall.add_child(shape)
 	hall.add_child(wall)
-	wall.global_transform = empty.global_transform.translated_local(Vector3(0, 1, -1.55))
-	empty.linear_velocity = -empty.global_basis.z * 9
-	await wait_frames(40)
+	wall.global_transform = empty.global_transform.translated_local(Vector3(0, 1, -5.5))
+	player.global_position = empty.to_global(Vector3(0, 0.02, 1.42))
+	player.yaw = empty.rotation.y
+	await wait_frames(12)
+	hall.runtime.refresh_interactions()
+	_key(KEY_E)
+	check(empty.is_being_pushed(), "hold handle before crash")
+	Input.action_press("move_up")
+	await wait_frames(110)
 	check(not cargo.freeze and empty._secured.is_empty(), "actual cart crash detaches the load")
+	Input.action_release("move_up")
+	var contact := empty.global_position
+	Input.action_press("move_down")
+	await wait_frames(42)
+	Input.action_release("move_down")
+	check(empty.is_being_pushed() and (empty.global_position - contact).dot(empty.global_basis.z) > 0.75, "reverse away immediately after wall spill")
 	finished = true
 
 

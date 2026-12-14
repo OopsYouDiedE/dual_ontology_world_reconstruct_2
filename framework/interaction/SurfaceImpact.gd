@@ -38,10 +38,12 @@ func observe(body: RigidBody3D, state: PhysicsDirectBodyState3D) -> void:
 			other = other.get_parent()
 
 
-static func release(body: RigidBody3D, velocity: Vector3, point: Vector3, tier: int) -> void:
+static func release(body: RigidBody3D, velocity: Vector3, point: Vector3, tier: int, side := Vector3.ZERO) -> void:
 	var away := (body.global_position - point).slide(Vector3.UP).normalized()
 	var kick := (velocity.slide(Vector3.UP) * 0.38 + away * 1.6).limit_length(5.0)
-	kick.y = 0.85 + 0.22 * tier
+	kick.y = (0.85 if side.is_zero_approx() else Tuning.carry.cart_spill_lift) + 0.22 * tier
+	if not side.is_zero_approx():
+		kick = kick.slide(side) + side * Tuning.carry.cart_spill_side
 	body.sleeping = false
 	body.linear_velocity += kick
 	body.angular_velocity += Vector3.UP.cross(kick) * 1.8

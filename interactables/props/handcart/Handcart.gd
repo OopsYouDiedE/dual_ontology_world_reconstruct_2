@@ -74,9 +74,7 @@ const CREST_PITCH_GUIDE_RATE: float = 4.5
 
 # ── Push/Pull Tuning (calibrated for empty -> 6x 40x40 crates = 48kg full load) ──
 const CARGO_FULL_LOAD_MASS: float = 48.0
-const PUSH_MAX_SPEED_EMPTY: float = 4.55
-const PUSH_MAX_SPEED_MIN: float = 3.72
-const PUSH_SPRINT_MULT: float = 1.52
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const PUSH_ACCEL_EMPTY: float = 8.2
 const PUSH_ACCEL_MIN: float = 7.0
 const PUSH_BRAKE_DECEL_EMPTY: float = 16.0
@@ -614,8 +612,8 @@ func resolve_interact_action(player: Node3D, actor_world_pos: Vector3 = Vector3.
 func get_push_profile() -> Dictionary:
 	var load_factor := get_load_factor()
 	return {
-		"max_push_speed": lerpf(PUSH_MAX_SPEED_EMPTY, PUSH_MAX_SPEED_MIN, load_factor),
-		"sprint_speed_mult": PUSH_SPRINT_MULT,
+		"max_push_speed": Tuning.carry.cart_push_speed * lerpf(1.0, Tuning.carry.cart_loaded_ratio, load_factor),
+		"sprint_speed_mult": Tuning.carry.cart_sprint_mult,
 		"push_accel": lerpf(PUSH_ACCEL_EMPTY, PUSH_ACCEL_MIN, load_factor),
 		"turn_speed": lerpf(PUSH_TURN_SPEED_EMPTY, PUSH_TURN_SPEED_FULL, load_factor),
 		"brake_decel": lerpf(PUSH_BRAKE_DECEL_EMPTY, PUSH_BRAKE_DECEL_FULL, load_factor),
@@ -1190,8 +1188,12 @@ func scatter_load(velocity: Vector3, point: Vector3) -> void:
 		var tier: int = _secured[id].tier
 		if not is_instance_valid(body) or body.is_queued_for_deletion():
 			continue
+		# Spill over the nearest side rail, clear of the wheels and operator.
+		var side := _get_flat_right()
+		if _secured[id].anchor.x < 0:
+			side = -side
 		unregister_cargo_body(body)
-		SurfaceImpact.release(body, velocity, point, tier)
+		SurfaceImpact.release(body, velocity, point, tier, side)
 
 
 func _release_slot(id: int) -> void:

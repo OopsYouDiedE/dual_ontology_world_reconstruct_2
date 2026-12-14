@@ -38,6 +38,15 @@ extends Resource
 ## 查看怀表时长（默认 1.2）。
 @export_range(0.1, 5, 0.05, "suffix:s") var watch_duration := 1.2
 
+@export_group("推车")
+## 空车直推速度，满载时按负重比例降速。
+@export_range(1, 10, 0.1, "suffix:m/s") var cart_push_speed := 6.0
+@export_range(0.3, 1, 0.01) var cart_loaded_ratio := 0.82
+@export_range(1, 2, 0.01) var cart_sprint_mult := 1.55
+## 碰散时向两侧越过低护栏的初速。
+@export_range(0, 6, 0.1, "suffix:m/s") var cart_spill_side := 3.2
+@export_range(0, 4, 0.1, "suffix:m/s") var cart_spill_lift := 2.2
+
 @export_group("表面堆放")
 ## 碰撞法线方向的最低冲击速度。与动量阈值同时满足才散落。
 @export_range(0.1, 20, 0.1, "suffix:m/s") var spill_speed := 3.5

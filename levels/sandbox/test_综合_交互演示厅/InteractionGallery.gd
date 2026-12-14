@@ -599,6 +599,4 @@ func deploy_carried_ladder() -> void:
 	runtime.toast("过桥后按 R 收梯" if ladder.is_passable_bridge() else "按 E 攀爬，W 上行，S 下行")
 
 func deployment_hint(plan: Dictionary) -> String:
-	if plan.ok:
-		return "F  靠墙架梯" if plan.context.has_wall else "F  架桥"
-	return "对准平台或沟沿，移动到两端都有支撑的位置"
+	return Ladder.deployment_hint(plan)

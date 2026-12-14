@@ -218,13 +218,7 @@ func _get_player_forward() -> Vector3:
 
 
 func deployment_hint(plan: Dictionary) -> String:
-	if plan.ok:
-		return "F  架桥" if plan.recommended_state == FoldingLadderScript.LadderState.DEPLOYED_BRIDGE else "F  靠墙架梯"
-	match plan.reason:
-		"no_landing": return "梯顶没有可站立的平台"
-		"obstructed": return "梯身或出口被挡住，稍向侧面移动"
-		"unsupported_bridge": return "正对沟沿，让两端都落在岸上"
-	return "靠近并面向矮墙或沟沿"
+	return FoldingLadderScript.deployment_hint(plan)
 
 
 func _find_nearest_ladder(max_dist: float) -> FoldingLadderScript:

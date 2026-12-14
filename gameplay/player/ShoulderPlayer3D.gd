@@ -843,6 +843,12 @@ func hold_two_handed(prop: Node3D) -> Tween:
 	_held_prop_id = prop.get_instance_id()
 	var half_size := _get_two_handed_half_size(prop)
 	two_hand_socket.position = _compute_two_hand_socket_offset(prop, half_size)
+	two_hand_socket.basis = Basis.IDENTITY
+	if prop.has_method("get_folded_length"):
+		# Rails run fore-aft, with the folded panels upright beside the head.
+		two_hand_socket.basis = Basis(Vector3.RIGHT, deg_to_rad(carry_feel.ladder_pitch)) * Basis(Vector3.UP, Vector3.FORWARD, Vector3.LEFT)
+		if _carry_hands:
+			_carry_hands.shoulder_offset = carry_feel.ladder_shoulder
 	if prop is RigidBody3D:
 		var rb := prop as RigidBody3D
 		rb.freeze = true
@@ -898,7 +904,7 @@ func _get_two_handed_half_size(prop: Node3D) -> float:
 
 func _compute_two_hand_socket_offset(prop: Node3D, half_size: float) -> Vector3:
 	if prop.has_method("get_folded_length"):
-		return Vector3(0.12, 0.36, -0.55)
+		return Vector3(0.26, 1.68, prop.get_folded_length() * 0.5)
 	var z_off := -(0.32 + half_size)
 	var center_y := clampf(1.04 - (half_size - 0.20) * 0.35, 0.88, 1.12)
 	var is_bottom_pivot := is_instance_valid(prop) and (prop.has_method("get_crate_dimension") or prop.has_method("get_half_height"))
@@ -2428,7 +2434,8 @@ func _process(delta: float) -> void:
 		right_hand.position = right_hand.position.lerp(RIGHT_HAND, minf(1.0, delta * 10.0))
 	if _carry_hands != null:
 		_carry_hands.read_amount = lantern_read
-	var camera_side := -shoulder_sign if is_instance_valid(field_tool) and field_tool.wrist_mounted else shoulder_sign
+	var carrying_ladder := is_carrying_two_handed() and held_two_handed.has_method("get_folded_length")
+	var camera_side := -shoulder_sign if carrying_ladder or (is_instance_valid(field_tool) and field_tool.wrist_mounted) else shoulder_sign
 	_shoulder = move_toward(_shoulder, camera_side, delta * 2.0 / camera_feel.shoulder_swap_time)
 	var carrying := is_carrying_two_handed() and not is_mounted_on_prop()
 	_carry_shoulder = lerpf(_carry_shoulder, 0.34 if carrying else 0.0, Feel.exp_damp(8.0, delta))

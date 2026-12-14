@@ -24,6 +24,7 @@ class Grip:
 	var prop: Node3D
 	var progress := 0.0
 
+var shoulder_offset := Vector3.ZERO
 var _grips: Array[Grip] = []
 var _facing: Node3D
 var read_amount := 0.0
@@ -259,6 +260,18 @@ func _process_modification_with_delta(delta: float) -> void:
 		var facing_basis := _facing.global_basis.orthonormalized()
 		var to_skeleton := skel.global_transform.affine_inverse()
 		var to_skel_basis := to_skeleton.basis.orthonormalized()
+		if two_held and _two_hand_prop.has_method("get_folded_length") and _grips[1].upper >= 0:
+			# Follow the animated shoulder and brace the forward rail with the
+			# right palm. Leave the other arm on its locomotion track.
+			var shoulder := skel.global_transform * skel.get_bone_global_pose(_grips[1].upper).origin
+			var socket := _two_hand_prop.get_parent_node_3d()
+			var rail := Vector3(-_two_hand_prop.get_ladder_width() * 0.5 + 0.018, _two_hand_prop.get_folded_length() * 0.5, 0.0)
+			socket.position = _facing.to_local(shoulder) + shoulder_offset - socket.basis * rail
+			var grip_point := _two_hand_prop.to_global(rail + Vector3(-0.02, 0.34, 0.0))
+			_pose_two_handed_arm(skel, _grips[1], false, grip_point, facing_basis, to_skeleton, to_skel_basis, two_w, false, true, true)
+			if not _grips[1].hinges.is_empty():
+				_curl_two_handed(skel, _grips[1], two_w)
+			return
 		for i in 2:
 			var g := _grips[i]
 			# Fingerless whitebox rigs still have a shoulder, elbow and wrist.
@@ -305,7 +318,8 @@ func _pose_two_handed_arm(
 	to_skel_basis: Basis,
 	weight: float,
 	pushing := false,
-	single_tool := false
+	single_tool := false,
+	under_rail := false
 ) -> void:
 	if g.upper < 0 or g.fore < 0 or g.wrist < 0:
 		return
@@ -313,6 +327,9 @@ func _pose_two_handed_arm(
 	# Left palm faces right (+X) and right palm faces left (-X), with slight upward cradle tilt.
 	var fingers := (facing_basis * Vector3(-side_sign * 0.08, 0.12, -1.0)).normalized()
 	var inward := (facing_basis * Vector3(-side_sign, 0.18, 0.0)).normalized()
+	if under_rail:
+		fingers = -facing_basis.x
+		inward = facing_basis.y
 	if pushing:
 		fingers = -facing_basis.z
 		inward = -facing_basis.y

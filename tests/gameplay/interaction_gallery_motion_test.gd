@@ -296,6 +296,7 @@ func _swing_and_ladders() -> void:
 	_key(KEY_E)
 	await wait_frames(22)
 	check(player.held_two_handed == ladder, "pick folded ladder")
+	await _wall_ladder(ladder)
 	player.global_position = Vector3(2.1, 0.02, -43.5)
 	player.yaw = -PI / 2
 	await wait_frames(8)
@@ -438,3 +439,32 @@ func _swing_throw() -> void:
 	_throw_button(true)
 	_throw_button(false)
 	check(player.mounted_prop == indoor and not player.is_carrying_two_handed() and hall._cargo == null, "quick throw a small crate without dismounting")
+
+
+func _wall_ladder(ladder: RigidBody3D) -> void:
+	player.global_position = Vector3(-6, 0.02, -45.2)
+	player.body_yaw = 0
+	player.yaw = 0
+	player.pitch = -0.15
+	await wait_frames(24)
+	var local := player.facing.global_transform.affine_inverse() * ladder.global_transform
+	var mid := local * Vector3(0, ladder.get_folded_length() * 0.5, 0)
+	check(local.basis.y.dot(Vector3.FORWARD) > 0.97 and mid.x > 0.12 and mid.y > 1.4 and absf(mid.z) < 0.3, "ladder rides lengthwise on right shoulder")
+	var plan: Dictionary = hall._interface.placement.deployment
+	check(plan.ok and plan.context.has_wall and not plan.context.top_exit, "solid wall accepts a ladder without an exit")
+	if not plan.ok:
+		return
+	_place_item()
+	await wait_frames(30)
+	var tip := ladder.to_global(Vector3(0, ladder.get_climb_vertical_reach(), -ladder.get_climb_base_standoff()))
+	check(ladder.global_position.distance_to(plan.transform.origin) < 0.02 and absf(tip.z + 46.9) < 0.05 and tip.z < ladder.global_position.z - 0.7, "ladder leans from floor to wall as previewed")
+	hall.runtime.refresh_interactions()
+	_key(KEY_E)
+	await _walk(&"move_up", 120)
+	check(player.mounted_prop == ladder and player.global_position.y > 1.4 and player.global_position.z > -46.6, "stop at last handhold without entering wall")
+	await _walk(&"move_down", 80)
+	await wait_frames(12)
+	check(player.is_on_floor() and not player.is_mounted_on_prop(), "descend wall ladder")
+	_key(KEY_R)
+	await wait_frames(22)
+	check(player.held_two_handed == ladder, "recover wall ladder on shoulder")

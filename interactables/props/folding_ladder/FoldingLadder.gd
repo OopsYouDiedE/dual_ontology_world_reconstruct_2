@@ -142,6 +142,9 @@ var _feedback_tween: Tween = null
 # Climbing runtime state
 var _active_climber: Node3D = null
 var _climb_progress: float = 0.0
+var _top_exit := true
+# Hold the last rungs at hand height when the wall continues above the ladder.
+const WALL_STOP := 0.62
 var _last_rung_index: int = -1
 var _last_climb_speed: float = 0.0
 
@@ -437,6 +440,19 @@ func get_bridge_ramp_run() -> float:
 	return RAIL_DEPTH_Z / tan(deg_to_rad(BRIDGE_RAMP_ANGLE_DEG))
 
 
+static func deployment_hint(plan: Dictionary) -> String:
+	if plan.ok:
+		if not plan.context.has_wall:
+			return "F  架桥"
+		return "F  斜架到平台" if plan.context.get("top_exit", false) else "F  靠墙斜架 · 梯顶无平台"
+	match plan.reason:
+		"unsupported_feet": return "梯脚需要两侧都有支撑"
+		"unsupported_wall": return "让两根梯梁都靠在墙上"
+		"obstructed": return "梯身被挡住，稍向侧面移动"
+		"unsupported_bridge": return "正对沟沿，让两端都落在岸上"
+	return "靠近并面向墙壁或沟沿"
+
+
 func get_climb_tilt_rad() -> float:
 	return deg_to_rad(climb_tilt_deg)
 
@@ -605,6 +621,7 @@ func deploy_climb(
 	var horiz_normal := Vector3(wall_normal.x, 0.0, wall_normal.z).normalized()
 	# Ladder leans toward local -Z; align local +Z with wall_normal so local -Z faces into the wall.
 	var yaw := atan2(horiz_normal.x, horiz_normal.z)
+	_top_exit = true
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), world_base_pos)
 	set_ladder_state(LadderState.DEPLOYED_CLIMB, instant)
 	return {
@@ -926,7 +943,7 @@ func plan_deployment(origin: Vector3, forward_dir: Vector3, exclude_rids: Array[
 	if check_clearance:
 		var candidate_xf := _compute_deploy_transform(rec, chosen_pos, orient_vec)
 		var clear := can_deploy_at(rec, candidate_xf, exclude_rids)
-		if not clear:
+		if not clear and (not require_landing or rec == LadderState.DEPLOYED_BRIDGE):
 			for step in DEPLOY_BACKOFF_STEPS:
 				var try_pos := base_pos + backoff_dir * step
 				var try_xf := _compute_deploy_transform(rec, try_pos, orient_vec)
@@ -949,14 +966,28 @@ func plan_deployment(origin: Vector3, forward_dir: Vector3, exclude_rids: Array[
 		var space := get_world_3d().direct_space_state
 		_prepare_exclude_rids(exclude_rids)
 		if rec == LadderState.DEPLOYED_CLIMB:
-			var exit_point := xf * Vector3(0, get_climb_vertical_reach(), -get_climb_base_standoff() - TOP_DISMOUNT_FORWARD)
-			if not _raycast_cached(space, exit_point + Vector3.UP * 0.18, exit_point + Vector3.DOWN * 0.38, LAYER_WORLD) or _ray_result.normal.y < 0.8:
-				return {"ok": false, "reason": "no_landing"}
-			var landing: Vector3 = _ray_result.position
-			_clearance_box.size = Vector3(0.56, 1.76, 0.56)
-			_clearance_query.transform = Transform3D(Basis.IDENTITY, landing + Vector3.UP * 0.91)
-			if not space.intersect_shape(_clearance_query, 1).is_empty():
-				return {"ok": false, "reason": "obstructed"}
+			var reach := get_climb_vertical_reach()
+			var run := get_climb_base_standoff()
+			var back := xf.basis.z
+			var rail_x := (LADDER_WIDTH - RAIL_THICK_X) * 0.5
+			for x in [-rail_x, rail_x]:
+				var foot := xf * Vector3(x, 0, 0)
+				if not _raycast_cached(space, foot + Vector3.UP * 0.09, foot - Vector3.UP * 0.09, LAYER_WORLD) or _ray_result.normal.y < 0.90:
+					return {"ok": false, "reason": "unsupported_feet"}
+				# Both rails must meet the same wall near the top. Low obstacles
+				# and doorways are not enough to hold the extended ladder.
+				var tip := xf * Vector3(x, reach - 0.18, -run)
+				if not _raycast_cached(space, tip + back * 0.08, tip - back * 0.09, LAYER_WORLD) or _ray_result.normal.dot(back) < WALL_CURVATURE_MIN_DOT:
+					return {"ok": false, "reason": "unsupported_wall"}
+			var exit_point := xf * Vector3(0, reach, -run - TOP_DISMOUNT_FORWARD)
+			ctx.top_exit = _raycast_cached(space, exit_point + Vector3.UP * 0.18, exit_point + Vector3.DOWN * 0.38, LAYER_WORLD) and _ray_result.normal.y >= 0.8
+			if ctx.top_exit:
+				var landing: Vector3 = _ray_result.position
+				_clearance_box.size = Vector3(0.56, 1.76, 0.56)
+				_clearance_query.transform = Transform3D(Basis.IDENTITY, landing + Vector3.UP * 0.91)
+				# A platform behind a solid parapet is not a traversable exit.
+				var across := landing + Vector3.UP * 0.25
+				ctx.top_exit = space.intersect_shape(_clearance_query, 1).is_empty() and not _raycast_cached(space, across + back * (TOP_DISMOUNT_FORWARD + 0.25), across, MASK_DYNAMIC)
 		elif not ctx.has_gap:
 			return {"ok": false, "reason": "aim_wall_or_gap"}
 		else:
@@ -979,6 +1010,7 @@ func apply_deployment(plan: Dictionary, instant := false, exclude_rids: Array[RI
 	var used_backoff: float = plan.backoff_distance
 	if plan.recommended_state == LadderState.DEPLOYED_CLIMB:
 		var out := deploy_climb(chosen_pos, orient_vec, instant)
+		_top_exit = ctx.get("top_exit", true)
 		out["clearance_ok"] = true
 		out["backoff_distance"] = used_backoff
 		out["context"] = ctx
@@ -1007,7 +1039,7 @@ func begin_climb(player: Node3D) -> Dictionary:
 	_active_climber = player
 	var reach_y := maxf(get_climb_vertical_reach(), 0.25)
 	var rel_y := player.global_position.y - global_position.y
-	_climb_progress = clampf(rel_y / reach_y, 0.05, 0.92)
+	_climb_progress = clampf(rel_y / reach_y, 0.05, 0.92 if _top_exit else WALL_STOP)
 	_last_rung_index = get_current_rung_index()
 	climb_started.emit(player)
 	return {
@@ -1039,7 +1071,7 @@ func step_climb(input_y: float, delta: float) -> Dictionary:
 	delta = minf(delta, 0.5)
 
 	var step := (clampf(input_y, -1.0, 1.0) * CLIMB_SPEED_MPS * delta) / DEPLOYED_LENGTH
-	_climb_progress = clampf(_climb_progress + step, 0.0, 1.0)
+	_climb_progress = clampf(_climb_progress + step, 0.0, 1.0 if _top_exit else WALL_STOP)
 	_last_climb_speed = absf(clampf(input_y, -1.0, 1.0)) * CLIMB_SPEED_MPS
 
 	# Round 4 & 7: Emit rung_stepped + subtle tactile pulse & audio telemetry when crossing a wooden rung
@@ -1124,7 +1156,7 @@ func apply_rider_input(
 		return {"ok": false, "reason": "no_active_climber"}
 
 	if jump_pressed:
-		if _climb_progress >= AUTO_MANTLE_THRESHOLD:
+		if _top_exit and _climb_progress >= AUTO_MANTLE_THRESHOLD:
 			var top_pos := get_top_dismount_pos()
 			end_climb(true)
 			return {
@@ -1182,7 +1214,7 @@ func request_rider_dismount(player: Node3D) -> Vector3:
 		_last_climb_speed = 0.0
 		return get_bottom_dismount_pos()
 	if player == null or player == _active_climber:
-		if _climb_progress >= AUTO_MANTLE_THRESHOLD:
+		if _top_exit and _climb_progress >= AUTO_MANTLE_THRESHOLD:
 			var top_pos := get_top_dismount_pos()
 			end_climb(true)
 			return top_pos

@@ -10,6 +10,12 @@ extends Resource
 ## 搬运时镜头后移。
 @export_range(0.0, 0.6, 0.01, "suffix:m") var camera_pullback := 0.19
 
+@export_group("肩扛折叠梯")
+## 右肩关节到下侧梯梁的偏移，单位为米。
+@export var ladder_shoulder := Vector3(0.075, 0.084, 0.0)
+## 扛梯时前端略微抬高。
+@export_range(-12, 18, 1, "suffix:°") var ladder_pitch := 5.0
+
 @export_group("拾取与投掷")
 ## 物品移入手中时间（默认 0.22）。
 @export_range(0.01, 1, 0.01, "suffix:s") var hand_over := 0.22

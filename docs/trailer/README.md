@@ -2,15 +2,22 @@
 
 《东方梦华录》 · 『東方夢華録』 · East of Babel　｜　[三语署名与视频发布约定](release.md)
 
-[播放 10 秒发布版](Overhead_release.mp4)　·　[8 秒无字原片](Overhead.mp4)　·　[独立飞艇模型](Kumotori_IV.blend)　·　[艇体侧前视图](Kumotori_IV.jpg)
+[播放 9 秒发布版](Overhead_release.mp4)　·　[8 秒无字原片](Overhead.mp4)　·　[独立飞艇模型](Kumotori_IV.blend)　·　[艇体侧前视图](Kumotori_IV.jpg)
 
-发布版沿用原始 192 帧，在同一 Blender 工程中增加 48 帧。镜头缓缓下俯 5°，中英文片名直接在天空中淡入，保留街景原色直到结束。原声末尾叠入一声短钟鸣。右下角全程以 15 像素仿宋标注「本片为游戏虚构场景」，保留字影，不铺底色。
+发布版从原始 Blender 布景重新渲染，1920 × 1080，30 帧／秒，共 270 帧。蓝调暮色里保留暖霞、窗灯和船腹金边，远处用深度雾降低对比。右下角以无描边白色无衬线字标注「游戏虚构场景 · 预渲染」。
+
+| 发布版时间 | 画面与声音 |
+| --- | --- |
+| 0–3 秒 | 石梯街口仰望，两扇侧窗补木格栅。街风、金属轻响和机件声先后入场。 |
+| 3–5 秒 | 相机轻颤，翼膜在翼骨之间起伏。机件声随距离变化降调，叠入布面扑打和低频气流。 |
+| 4–7 秒 | 三张纸页从街巷卷起，尾桨后的蒸汽随船散开，接次日「帝国读报」。 |
+| 6.6–9 秒 | 尾翼退向上沿时片名淡入，镜头连续回落。「东方帝国 · 01」沿用第一章和首日编号。钟声在 6.7 秒进入，伴随长音淡出。 |
 
 开场从石梯街口仰望。先留出完整的天空，等观众看清飞艇的翼展，再让船腹越过画框。整镜为 Blender 预渲染。街巷取自 `learn_rebuilt` 的自有街巷组合版，建筑是按这个机位搭建的布景。片中不据此宣称玩家可以驾驶飞艇、登艇或探索整座城区。
 
-![街口仰视，第22帧](skyline.jpg)
+![无字原片街口仰视，第22帧](skyline.jpg)
 
-## 取景和节奏
+## 无字原片的取景和节奏
 
 8 秒，24 帧／秒，1280 × 720。单一连续镜头。焦距按 36 毫米传感器宽度设置，16–18.8 毫米之间缓慢变化。镜头仰过天顶时保持画面方向，避免朝向约束翻转。两座横桥和独立穹顶仅在新布景中退出取景范围。
 
@@ -43,13 +50,14 @@
 python tools/capture/mix_open_sky.py
 ```
 
-生成发布版时保留上一步的逐帧文件、Overhead.blend 和 overhead.wav。另需 Pillow。合成输出为 `.runtime/pv2257/open_sky/release.mp4`，验看后复制为本目录的 `Overhead_release.mp4`。
+生成发布版时保留上一步的 Overhead.blend 和 overhead.wav。另需 Pillow 和支持 OptiX 的显卡。发布脚本按原工程 24 帧／秒的时间轴采样子帧，另存到 twilight 目录，保留无字原片。合成输出为 `.runtime/pv2257/open_sky/release.mp4`，验看后复制为本目录的 `Overhead_release.mp4`。
 
 ```powershell
-.runtime/blender/blender.exe -b --factory-startup --disable-autoexec .runtime/pv2257/open_sky/Overhead.blend --python-exit-code 1 -P tools/capture/overhead_tail.py
+.runtime/blender/blender.exe -b --factory-startup --disable-autoexec .runtime/pv2257/open_sky/Overhead.blend --python-exit-code 1 -P tools/capture/overhead_tail.py -- all
 python tools/capture/overhead_release.py
 ```
 
+- [发布版重渲染](../../tools/capture/overhead_tail.py) 可把 `all` 换成从零开始的帧号列表（如 `0 120 165 198 269`）。[发布版合成](../../tools/capture/overhead_release.py) 按尾桨轨迹生成蒸汽，合成字幕并混音。加 `--preview 165 269` 可只导出对应静帧和混音。
 - [布景与模型脚本](../../tools/capture/open_sky.py) 默认读取 `~/Documents/learn_rebuilt/hill1915_kumotori_video/OurAlley_Kumotori_HisRenderStyle.blend`。全景工程、逐帧 PNG、WAV 和 MP4 输出至 `.runtime/pv2257/open_sky/`，保留原版。
 - [构图检查与独立导出](../../tools/capture/check_open_sky.py) 对变形后的模型做投影，前 75 帧每帧检查 36 条轮廓采样射线。第 145 帧以后视线回落，仅记高度，避免把镜头后方的顶点投影到画面。结果见 `framing.csv`。轮廓采样须配合成片目检。
 - [声音与合成](../../tools/capture/mix_open_sky.py) 生成 48 kHz 立体声，使用合成风噪、机件节拍、铰链摩擦和短回声。原片未混入配乐或对白，便于后续剪辑。

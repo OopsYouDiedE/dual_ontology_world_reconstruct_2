@@ -2,7 +2,9 @@
 
 《东方梦华录》 · 『東方夢華録』 · East of Babel　｜　[三语署名与视频发布约定](release.md)
 
-[播放 8 秒开场片段](Overhead.mp4)　·　[独立飞艇模型](Kumotori_IV.blend)　·　[艇体侧前视图](Kumotori_IV.jpg)
+[播放 10 秒发布版](Overhead_release.mp4)　·　[8 秒无字原片](Overhead.mp4)　·　[独立飞艇模型](Kumotori_IV.blend)　·　[艇体侧前视图](Kumotori_IV.jpg)
+
+发布版沿用原始 192 帧，在同一 Blender 工程中增加 48 帧。镜头继续下俯，百刻星盘、中文标题和英文名在天空中显现。第 195–213 帧将街景渐隐至暖白纸色，避开布景边缘，最后停在片名页。片标为本镜头试排，未更改应用图标。原声末尾叠入一声短钟鸣。右下角用 15 像素仿宋小字说明项目制作方式，保留字影，不铺底色。
 
 开场从石梯街口仰望。先留出完整的天空，等观众看清飞艇的翼展，再让船腹越过画框。整镜为 Blender 预渲染。街巷取自 `learn_rebuilt` 的自有街巷组合版，建筑是按这个机位搭建的布景。片中不据此宣称玩家可以驾驶飞艇、登艇或探索整座城区。
 
@@ -39,6 +41,13 @@
 .runtime/blender/blender.exe -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/capture/open_sky.py -- --final --frames all
 .runtime/blender/blender.exe -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/capture/check_open_sky.py -- --export
 python tools/capture/mix_open_sky.py
+```
+
+生成发布版时保留上一步的逐帧文件、Overhead.blend 和 overhead.wav。另需 Pillow。合成输出为 `.runtime/pv2257/open_sky/release.mp4`，验看后复制为本目录的 `Overhead_release.mp4`。
+
+```powershell
+.runtime/blender/blender.exe -b --factory-startup --disable-autoexec .runtime/pv2257/open_sky/Overhead.blend --python-exit-code 1 -P tools/capture/overhead_tail.py
+python tools/capture/overhead_release.py
 ```
 
 - [布景与模型脚本](../../tools/capture/open_sky.py) 默认读取 `~/Documents/learn_rebuilt/hill1915_kumotori_video/OurAlley_Kumotori_HisRenderStyle.blend`。全景工程、逐帧 PNG、WAV 和 MP4 输出至 `.runtime/pv2257/open_sky/`，保留原版。

@@ -32,7 +32,7 @@ TEXT_EXTENSIONS = {
     ".py",
 }
 
-CANONICAL_PRESS_IDS = {f"NP-{i:02d}" for i in range(1, 39)} | {"SP-01"}
+CANONICAL_PRESS_IDS = {f"NP-{i:02d}" for i in range(1, 53)} | {"SP-01"}
 PRESS_ID_RE = re.compile(r"\b(?:NP|SP)-\d+\b")
 
 ABOLISHED_ERA_PATTERNS = (
@@ -64,6 +64,15 @@ def iter_target_files(base_dir: Path):
 def lint_repo() -> list[str]:
     violations: list[str] = []
 
+    schema = (ROOT / "framework/documents/EmpireSystemSchema.gd").read_text(encoding="utf-8")
+    atlas = (ROOT / "docs/worldbuilding_eastern_empire_v2/26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md").read_text(encoding="utf-8")
+    entries = re.findall(r'"((?:NP|SP)-\d+)":\s*\{[^{}]*?"title":\s*"([^"]+)"', schema)
+    registered = re.findall(r"^\|\s*`((?:NP|SP)-\d+)`\s*\|\s*\*\*《([^》]+)》", atlas, re.M)
+    if len(entries) != len(CANONICAL_PRESS_IDS) or set(dict(entries)) != CANONICAL_PRESS_IDS:
+        violations.append("EmpireSystemSchema: missing, duplicate or unexpected press IDs")
+    if sorted(entries) != sorted(registered):
+        violations.append("Press codes and names in atlas §4.1 must match EmpireSystemSchema")
+
     for scan_dir in SCAN_DIRS:
         for path in iter_target_files(scan_dir):
             rel = path.relative_to(ROOT).as_posix()
@@ -76,13 +85,13 @@ def lint_repo() -> list[str]:
             in_knowledge_base = KNOWLEDGE_BASE_DIR in path.parents
 
             for lineno, line in enumerate(text.splitlines(), start=1):
-                # 1. Press ID check: every NP-\d+ or SP-\d+ must be one of the 39 canonical IDs.
+                # 1. Press ID check: every NP-\d+ or SP-\d+ must be one of the canonical IDs.
                 for match in PRESS_ID_RE.finditer(line):
                     code = match.group(0)
                     if code not in CANONICAL_PRESS_IDS:
                         violations.append(
                             f"{rel}:{lineno}: non-canonical press ID '{code}' "
-                            "(allowed: NP-01..NP-38, SP-01)"
+                            "(allowed: NP-01..NP-52, SP-01)"
                         )
 
                 # 2. Abolished era terms forbidden outside explicit abolition notes in 00_* files.
@@ -111,7 +120,7 @@ def main() -> int:
         for v in violations:
             print(f"  - {v}", file=sys.stderr)
         return 1
-    print("[ssot_lint] PASSED (0 violations across 39 canonical press IDs, era canon, and KB boundary)")
+    print(f"[ssot_lint] PASSED (0 violations across {len(CANONICAL_PRESS_IDS)} canonical press IDs, era canon, and KB boundary)")
     return 0
 
 

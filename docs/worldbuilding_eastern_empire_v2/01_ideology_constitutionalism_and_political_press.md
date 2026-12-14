@@ -1,6 +1,6 @@
 # 【01. 帝国思潮、宪政法统派系与中央/省宪大报设计方案】
 
-> **SSOT 归口声明**：关于“虚都”作为**无省籍联邦直辖特区**的宪政法理、太一子午线五台加权重心及废除“移动子午线凭空拉长铁路里程”的真实平差规则，一律以 [`00_unified_multifaction_empire_architecture_v3.md`](./00_unified_multifaction_empire_architecture_v3.md) §5.1 为唯一权威基准；全帝国 39 份标准报刊登记总表（`NP-01`–`NP-38` + `SP-01`）见 `EmpireSystemSchema.gd` 与 `26_`。
+> **SSOT 归口声明**：关于“虚都”作为**无省籍联邦直辖特区**的宪政法理、太一子午线五台加权重心及废除“移动子午线凭空拉长铁路里程”的真实平差规则，一律以 [`00_unified_multifaction_empire_architecture_v3.md`](./00_unified_multifaction_empire_architecture_v3.md) §5.1 为唯一权威基准；全帝国 53 份标准报刊登记总表（`NP-01`–`NP-52` + `SP-01`）见 `EmpireSystemSchema.gd` 与 `26_`。
 
 > **英法日标准命名体系映射表（与《10. 帝国报刊生态系统总览、英法日标准命名大典与美术/UI规范》对齐）**
 > 本专题沿用帝国地方与民间习称之报刊工作名，与帝国报刊总典（`NP-01`–`NP-18`）中仿照旧制末叶至立宪初年、英法及明治—大正日本体例拟定之标准双语官称对应关系如下：

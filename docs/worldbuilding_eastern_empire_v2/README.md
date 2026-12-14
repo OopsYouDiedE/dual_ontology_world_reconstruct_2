@@ -4,11 +4,11 @@
 
 ## 一、权威入口（v3.4 统一多方博弈架构 · 含漠北/黑水东海滨主权、山川省界要道驻军、大博弈与背景板化公理）
 
-自 v3.3–v3.5 重构起，全帝国统一收口至单一纪年（**承宪十一年 / 1922**，大瘟疫发生于 1880 年代末期）、单一货币单位（**官圆**）、**低魔现实工业帝国（`low_magic_peripheral`）**、**漠北/瀚海与黑水/东海滨完整主权**、**山川经济自治行省 + 中央直辖要道驻军网**、**十大区域财阀集团**、**中亚/现巴基斯坦/东南亚大博弈**、**苏联共产主义“高张力背景板”定调**及 **39 份全帝国标准报刊（`NP-01`–`NP-38` + `SP-01`）**（严禁使用现代省名指代西域，一律称“西域”）：
+自 v3.3–v3.5 重构起，全帝国统一收口至单一纪年（**承宪十一年 / 1922**，大瘟疫发生于 1880 年代末期）、单一货币单位（**官圆**）、**低魔现实工业帝国（`low_magic_peripheral`）**、**漠北/瀚海与黑水/东海滨完整主权**、**山川经济自治行省 + 中央直辖要道驻军网**、**十大区域财阀集团**、**中亚/现巴基斯坦/东南亚大博弈**、**苏联共产主义“高张力背景板”定调**及 **53 份全帝国标准报刊（`NP-01`–`NP-52` + `SP-01`）**（严禁使用现代省名指代西域，一律称“西域”）：
 
 - **v3.4 统一架构总纲**：[`00_unified_multifaction_empire_architecture_v3.md`](./00_unified_multifaction_empire_architecture_v3.md)
 - **十大财阀总图谱与报刊勘误总表**：[`20_ten_regional_zaibatsu_atlas_and_press_realignment.md`](./20_ten_regional_zaibatsu_atlas_and_press_realignment.md)
-- **全帝国 39 份报刊登记总表与名城商道图谱**：[`26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md`](./26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md)
+- **全帝国 53 份报刊登记总表与名城商道图谱**：[`26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md`](./26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md)
 - **v3.4 真实历史背景文献档案库（10 份）**：[`../knowledge_base/12_regional_and_geopolitical_historical_sources/`](../knowledge_base/12_regional_and_geopolitical_historical_sources/)（已并入真实历史知识库）
 - **Godot 核心体系代码**：`framework/documents/EmpireSystemSchema.gd`
 - **报纸数据结构与目录**：`framework/documents/NewspaperIssueData.gd`、`framework/documents/NewspaperCatalog.gd`（完整保留 1900 沉睡学院旧报零回归，新增 4 份 1922 四月同日三报与七月迟发秘钞）
@@ -21,7 +21,7 @@
 | 设定维度 | 唯一权威文件（SSOT） | 约束说明 |
 | :--- | :--- | :--- |
 | 纪年、货币、九大势力、七大节点、虚都法理与全局公理 | `00_unified_multifaction_empire_architecture_v3.md` + `EmpireSystemSchema.gd` | 承宪十一年（1922）、1880年代末大疠、官圆、无省籍联邦虚都、三行牌照垄断、商业标纱汇票 |
-| 全帝国 39 份报刊编号总表（`NP-01`–`NP-38` + `SP-01`） | `EmpireSystemSchema.gd` + `26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md` | 唯一报刊 ID 登记表；区分 `NP-15`《大东画报》（3角周刊）与 `NP-22`《东方画报》（5角半月刊） |
+| 全帝国 53 份报刊编号总表（`NP-01`–`NP-52` + `SP-01`） | `EmpireSystemSchema.gd` + `26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md` | 唯一报刊 ID 登记表；区分 `NP-15`《大东画报》（3角周刊）与 `NP-22`《东方画报》（5角半月刊） |
 | 报刊命名法典、审查伏字与视觉 UI 规范 | `10_imperial_press_ecosystem_naming_codex_and_ui_spec.md` | 专管英法日命名法典、伏字/红戳/埋草与纸色排版规范，不另立重复 ID 总表 |
 | 全国十大区域财阀总图谱 | `20_ten_regional_zaibatsu_atlas_and_press_realignment.md` | 唯一十大财阀主表（安泰财阀归入江海/岭南商埠与外贸侨资系） |
 | 国家度量衡、历法授时与大地测绘 | `08_metrology_timekeeping_geodesy_and_financial_press.md` | 唯一主管机关为**中央权度与观象授时署**（`钦天监世业户`仅为三行会钟表行会） |
@@ -61,7 +61,7 @@
 | `17_region_coastal_and_heartland_customs_tourism.md` | 江海、岭南、京津与江汉核心区风土、旅游现代化与贫民窟抗争 | 四大核心区摩登风土、西湖/庐山/泰山/北戴河铁道旅游、沿海—内陆产业链博弈、都会棚户区女工抗争、`NP-19` 样本 |
 | `18_labor_rights_communism_and_social_welfare.md` | 长期贫困带、劳工保护、消灭童工与社会平权斗争总史 | 结构性贫困地图、四大改良/抗争力量谱系、七大社会议题 1915–1922 制度拉锯与跨阵营案例 |
 | `19_ideological_bloom_lecture_tours_and_academies.md` | 社会思潮百花齐放、全国巡回演讲网与七大思想家书院 | 八大民间思潮全景、铁道巡讲与速记电传机制、七大独立书院画像、两场全国思想大交锋实录 |
-| `20_ten_regional_zaibatsu_atlas_and_press_realignment.md` | 帝国十大区域财阀全景总图谱与 v3.3 报刊/公理勘误总表 | 十大财阀双表对照、统一市场纳什均衡模型、劳资分化、核心报刊重校准与 `01`–`10` 勘误表（全 39 份总表见 `EmpireSystemSchema.gd` 与 `26_`） |
+| `20_ten_regional_zaibatsu_atlas_and_press_realignment.md` | 帝国十大区域财阀全景总图谱与 v3.3 报刊/公理勘误总表 | 十大财阀双表对照、统一市场纳什均衡模型、劳资分化、核心报刊重校准与 `01`–`10` 勘误表（全 53 份总表见 `EmpireSystemSchema.gd` 与 `26_`） |
 
 ## 四、v2 专题素材库（01–10 背景、礼俗、器物与版式参考）
 
@@ -78,7 +78,7 @@
 | `07_science_academia_riken_and_scientific_press.md` | 学士院、医学院与科学医卫公报参考 | 《帝国理化学士院纪要》(NP-11)、《杏林柳叶医报》(NP-13) | 237 行 / 39.8 KB |
 | `08_metrology_timekeeping_geodesy_and_financial_press.md` | 度量衡、授时测绘与金融行情表参考 | 《帝国官报》(NP-01)、《东洋经济新报》(NP-09) | 264 行 / 40.8 KB |
 | `09_global_influence_diplomacy_and_bilingual_maritime_press.md` | 国际标准、洋行海运与涉外检疫报参考 | 《帝都时报》(NP-04)、《帝国海事与检疫录》(NP-10) | 245 行 / 44.0 KB |
-| `10_imperial_press_ecosystem_naming_codex_and_ui_spec.md` | 帝国报刊英法日命名法典、审查伏字与视觉 UI 规范 | 命名/伏字/红戳/UI 规范（全 39 份报刊 `NP-01`–`NP-38` + `SP-01` 登记总表见 `EmpireSystemSchema.gd` 与 `26_`） | 286 行 / 37.3 KB |
+| `10_imperial_press_ecosystem_naming_codex_and_ui_spec.md` | 帝国报刊英法日命名法典、审查伏字与视觉 UI 规范 | 命名/伏字/红戳/UI 规范（全 53 份报刊 `NP-01`–`NP-52` + `SP-01` 登记总表见 `EmpireSystemSchema.gd` 与 `26_`） | 286 行 / 37.3 KB |
 
 ## 五、v3.5 深度专题扩展与无限之城总卷（21–26）
 
@@ -91,7 +91,7 @@
 | `23_scientific_visionaries_and_xinxue_counterculture.md` | 科学先知群像与“心学/致知派”反文化 | 沈观澜气候外推、陆枢衡铜木继电残局机、谢澄斋提神散药理、周素心；致知派与察心会、安西青露与洋金花定神酊配伍边界 |
 | `24_arts_literature_and_architectural_heritage.md` | 帝国文学艺术、书画润格与八大建筑遗产 | 严衡之/祝南山等五大建筑师、书画润格体系、虚都议事堂/沪江摩擦桩筏板/永明城花岗岩深基/庭州夯土钢混角柱/乌尔嘎冻土塔等八大地标 |
 | `25_systemic_risk_whistleblowers_and_infinite_city.md` | 系统性风险、吹哨人档案与无限之城转场公理 | 许承谟/韦克勤/林素仪三线吹哨、17 秒结算差、湿电池环路自激与 12 孔地址帧、承宪十一年冬至 72 小时窗口、0.17 秒电报早到与封楼事故掩体 |
-| `26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md` | 帝国名城港埠特产与青藏高原商道报系图谱 | 全国名城通商口岸物产索引、川青藏茶马与高原驿站商道、全帝国 39 份报刊（`NP-01`–`NP-38` + `SP-01`）登记总表 |
+| `26_imperial_cities_ports_specialties_and_qinghai_tibet_press_atlas.md` | 帝国名城港埠特产与青藏高原商道报系图谱 | 全国名城通商口岸物产索引、川青藏茶马与高原驿站商道、全帝国 53 份报刊（`NP-01`–`NP-52` + `SP-01`）登记总表 |
 
 ## 审校备查（非正典）
 

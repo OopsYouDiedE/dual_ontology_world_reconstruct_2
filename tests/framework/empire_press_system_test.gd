@@ -14,6 +14,7 @@ func _initialize() -> void:
 	_test_no_silos_and_internal_schisms()
 	_test_multifaction_fulcrum_press()
 	_test_ideological_currents_and_historical_clashes()
+	_test_debate_periodicals()
 	_test_newspaper_catalog_and_legacy_compat()
 	_test_cross_queries()
 
@@ -81,8 +82,8 @@ func _test_no_silos_and_internal_schisms() -> void:
 
 func _test_multifaction_fulcrum_press() -> void:
 	var presses: Dictionary = _EmpireSchema.get_press_ecosystem()
-	_assert(presses.size() == 39, "All 39 standardized newspapers/periodicals (NP-01..NP-38 + SP-01) defined (got %d)" % presses.size())
-	for i in range(1, 39):
+	_assert(presses.size() == 53, "All 53 standardized newspapers/periodicals (NP-01..NP-52 + SP-01) defined (got %d)" % presses.size())
+	for i in range(1, 53):
 		var expected_code := "NP-%02d" % i
 		_assert(presses.has(expected_code), "Canonical press '%s' exists" % expected_code)
 	_assert(presses.has("SP-01"), "Canonical special journal 'SP-01' exists")
@@ -139,6 +140,21 @@ func _test_ideological_currents_and_historical_clashes() -> void:
 	_assert(federalist_issues.size() == 3, "list_issues_by_current('provincial_federalists') returns 3 issues")
 	var humanist_issues: PackedStringArray = _NewspaperCatalog.list_issues_by_current("mianren_humanists")
 	_assert(humanist_issues.size() == 3, "list_issues_by_current('mianren_humanists') returns 3 issues")
+
+
+func _test_debate_periodicals() -> void:
+	var expected := ["东西问学", "勉仁学刊", "宪政公议", "格致与社会", "劳动界周刊", "互助旬刊", "乡建月报", "独立女声", "善堂纪事", "行愿", "邻人", "天方学讯", "问俗", "讲坛公录"]
+	var presses := _EmpireSchema.get_press_ecosystem()
+	for index in expected.size():
+		var code := "NP-%02d" % (39 + index)
+		var p: Dictionary = presses.get(code, {})
+		_assert(p.get("title") == expected[index], code + " editorial identity")
+		_assert(int(p.get("price_fen", 0)) > 0 and str(p.get("founded_on", "")) < "1922-04-19" and not str(p.get("editors", "")).is_empty(), code + " publication history and price")
+		_assert(_EmpireSchema.get_currents_for_press(code).size() >= 2, code + " hosts competing arguments")
+		_assert(not p.get("linked_nodes", []).is_empty(), code + " has a place in the economy")
+	var genres := {"philosophy": 4, "public_debate": 2, "social_review": 4, "religion_society": 4}
+	for genre in genres:
+		_assert(_EmpireSchema.get_press_by_genre(genre).size() == genres[genre], "Periodical genre " + genre)
 
 
 func _test_newspaper_catalog_and_legacy_compat() -> void:

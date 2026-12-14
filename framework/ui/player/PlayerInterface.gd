@@ -5,6 +5,7 @@ const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const Hud := preload("res://framework/ui/player/PlayerHud.gd")
 const PAUSE := &"player_pause"
+var starts_with_tool_belt := true
 var inventory := preload("res://framework/inventory/SlotInventory.gd").new()
 var bag := preload("res://framework/inventory/InventoryHud.gd").new()
 var hud := Hud.new()
@@ -26,7 +27,8 @@ func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := OS.get_k
 	_guard.modal_stack_changed.connect(_on_modal)
 	inventory.name = "SlotInventory"
 	add_child(inventory)
-	inventory.equip_container(inventory.CONTAINER_STRAP, {"id": "tool_belt", "model_id": "tool_belt", "display_name": "腰挂"})
+	if starts_with_tool_belt:
+		equip_tool_belt()
 	player.set_slot_inventory(inventory)
 	add_child(placement)
 	placement.bind(player, inventory)
@@ -36,6 +38,14 @@ func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := OS.get_k
 	hud.setup(host, player, info, mounted, placement)
 	hud.pause_requested.connect(open_pause)
 	_build_pause()
+
+func equip_tool_belt() -> bool:
+	if inventory.get_storage_container(inventory.CONTAINER_STRAP) != null:
+		return false
+	return inventory.equip_container(inventory.CONTAINER_STRAP, {
+		"id": "tool_belt", "model_id": "tool_belt", "display_name": "腰挂工具包",
+	}) > 0
+
 
 func attach(layer: CanvasLayer) -> void:
 	layer.add_child(hud)

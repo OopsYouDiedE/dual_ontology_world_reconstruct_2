@@ -26,6 +26,11 @@ func define_level_manifest() -> Dictionary:
 		"objects": [], "interactables": [], "triggers": [], "dialogues": [],
 	}
 
+func _ready() -> void:
+	_interface.starts_with_tool_belt = false
+	super._ready()
+
+
 func _on_level_ready() -> void:
 	super._on_level_ready()
 	_load_demo_cart()
@@ -45,6 +50,7 @@ func _on_level_ready() -> void:
 		, CONNECT_DEFERRED)
 	_surface.recover_small_prop = _recover_small_prop
 	_surface.display_desks.assign([$PickupDesk, $LightDesk])
+	_surface.display_blockers[$ToolBelt] = Vector2(0.42, 0.38)
 	_surface.display_blockers[$Satchel] = Vector2(0.36, 0.16)
 	_surface.display_blockers[_knight] = Vector2(0.08, 0.10)
 	_drawer_ui = _interface.bind_drawer($DresserDrawer)
@@ -352,6 +358,13 @@ func _on_level_action(action: String, ctx: Dictionary) -> void:
 		return
 	var busy := _player.is_carrying_two_handed()
 	match action.get_slice("::", 0):
+		"equip_tool_belt":
+			if _interface.equip_tool_belt():
+				var belt := $ToolBelt as MeshInstance3D
+				_surface.display_blockers.erase(belt)
+				belt.get_node("Interactable").enabled = false
+				_player.wear_tool_belt(belt)
+				runtime.toast("已戴上工具包，新增 3 个腰挂位。Tab 切换工具")
 		"equip_detective_satchel":
 			if $Satchel.equip_to_inventory(_inventory) > 0:
 				runtime.toast("已装备挎包，增加 8 格")

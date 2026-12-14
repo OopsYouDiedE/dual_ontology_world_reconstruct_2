@@ -2,7 +2,7 @@
 extends Node3D
 ## Positions use the centre of the aisle as the origin. Bay numbers follow the walking route.
 const BAYS := [
-	["随身收纳", "INVENTORY", "装备挎包，拾取黑马，再将棋子放进抽屉", "E  装备 / 拾取 / 开柜     I  背包"],
+	["随身收纳", "INVENTORY", "戴上腰挂工具包解锁 3 格，装备挎包后试试把黑马放进抽屉", "E  装备 / 拾取 / 开柜     I  背包"],
 	["搬运与摆放", "PLACEMENT", "空手翻上大箱，再把小箱放到箱顶或网格桌上", "E  抱箱 / 桌面     左键  放置     空格  攀上大箱"],
 	["坐姿与对局", "SEATING  /  CHESS", "连人带椅跳起来，起身后到棋桌前挑战残局", "E  入座 / 起身     R F  升降     空格  连椅跳"],
 	["照明与反射", "LIGHT  /  OPTICS", "让反射光在两个金环内各停留片刻，释放光球", "E  转镜 / 开灯     F  调俯仰     J K  转灯     T  光路"],

@@ -447,6 +447,29 @@ func _ready() -> void:
 		_safe_pos_timer = 0.0
 
 
+func wear_tool_belt(model: MeshInstance3D) -> void:
+	var skeleton := visual.get_meta("skeleton", null) as Skeleton3D if visual.has_meta("skeleton") else null
+	var socket: Node3D = facing
+	var offset := Transform3D(Basis.IDENTITY, Vector3.UP * 0.88)
+	if skeleton:
+		for bone in ["mixamorig_Hips", "mixamorig:Hips", "Hips", "pelvis"]:
+			var idx := skeleton.find_bone(bone)
+			if idx < 0:
+				continue
+			var hips := BoneAttachment3D.new()
+			hips.name = "ToolBeltSocket"
+			hips.bone_idx = idx
+			skeleton.add_child(hips)
+			socket = hips
+			# Bind in rest space so the pickup pose never biases the belt.
+			var rest := facing.global_transform.affine_inverse() * skeleton.global_transform * skeleton.get_bone_global_rest(idx)
+			offset = rest.affine_inverse() * offset
+			break
+	model.reparent(socket, false)
+	model.transform = offset
+	_geoms.append(model)
+
+
 func _collect_geoms() -> void:
 	_geoms.clear()
 	for n in visual.find_children("*", "GeometryInstance3D", true, false):

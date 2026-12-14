@@ -4,12 +4,38 @@ var inv: SlotInventory
 
 func _exercise() -> void:
 	inv = hall.get_inventory()
+	await _tool_belt()
 	await _lantern_handoff()
 	await _drawer_transfer()
 	await _cargo_interruptions()
 	await _tool_focus()
 	check(not guard.has_modal() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "no leftover menu or mouse grab")
 	finished = true
+
+
+func _tool_belt() -> void:
+	hall._travel(1)
+	var belt := hall.get_node("ToolBelt") as MeshInstance3D
+	check(inv.get_storage_container(&"strap") == null and belt.mesh != null, "belt starts on desk with slots locked")
+	player.global_position = Vector3(-5.85, 0.02, 1.03)
+	player.pitch = -0.45
+	await wait_frames(16)
+	_key(KEY_E)
+	await wait_frames(8)
+	var slots := inv.get_storage_container(&"strap")
+	check(slots != null and slots.max_items == 3 and inv.are_both_hands_empty(), "E wears belt without filling either hand")
+	check(player.is_ancestor_of(belt) and belt.get_parent() is BoneAttachment3D and not belt.get_node("Interactable").enabled, "wear the original belt on hips")
+	check(not hall._surface.display_blockers.has(belt) and not hall._interface.equip_tool_belt(), "clear desk and prevent duplicate equip")
+	hall._travel(2)
+	await wait_frames(8)
+	var at := player.to_local(belt.global_position)
+	if slots != null:
+		for i in 4:
+			var uid := inv.add_item_to_container(&"strap", {"id": "probe_%d" % i, "belt_attachable": true})
+			check(uid.is_empty() == (i == 3), "three independent tool slots, no overflow")
+		for entry in slots.get_placements():
+			inv.remove_item_by_uid(&"strap", entry.uid)
+	check(at.y > 0.67 and at.y < 1.1 and at.slide(Vector3.UP).length() < 0.25, "belt follows waist across stations")
 
 
 func _return_to_desk(desk: GridTable, prop: Node3D, id: String) -> void:

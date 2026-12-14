@@ -7,10 +7,10 @@ const folder = 'docs/trailer/social'
 const work = '.runtime/airship'
 const layouts = [
   // width, height, title center, type size, ship center, ship size, skyline crop
-  ['wide', 1500,500, 524,182,90, 1080,170,482, .57],
-  ['cover',1920,1080, 617,454,126, 1390,398,768, .5],
-  ['strip',1920,320, 758,125,82, 1320,122,337, .58],
-  ['youtube',2560,1440, 962,693,115, 1660,666,454, .5],
+  ['wide', 1500,500, 537,154,90, 1050,145,408, .64],
+  ['cover',1920,1080, 638,438,126, 1360,365,733, .5],
+  ['strip',1920,320, 758,125,82, 1320,122,326, .50],
+  ['youtube',2560,1440, 962,663,115, 1660,655,454, .5],
 ]
 
 function lettering(text, font, x, y, size, step) {
@@ -32,7 +32,7 @@ if (!movie) {
   // Only the intermediate Blender layer has alpha. Flatten every public size.
   for (const [name,n] of [['avatar',480],['avatar-round',1024],['avatar-hd',2048]]) {
     const ship = Math.round(n*.92)
-    const graph = '[0:v]crop=1800:1800:1240:0,scale='+n+':'+n+'[sky];'+
+    const graph = '[0:v]crop=1620:1620:1328:0,scale='+n+':'+n+'[sky];'+
       '[1:v]scale='+ship+':'+ship+':flags=lanczos[s];'+
       '[sky][s]overlay=(W-w)/2:(H-h)/2:format=rgb,format=rgb24'
     execFileSync('ffmpeg',['-v','error','-y','-i',work+'/city.png','-i',work+'/portrait.png',

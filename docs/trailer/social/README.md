@@ -13,7 +13,7 @@ MP4 为 8 秒无声循环，采用原模型的机械翼动作和轻微的镜头�
 
 ## 重新渲染
 
-从仓库根目录运行。需要 Blender 5.3、OptiX 或 CPU、Node.js 和带 drawtext 的 FFmpeg。先按[宣传片说明](../README.md)准备本地场景 `.runtime/pv2257/open_sky/Overhead.blend`。横幅和头像均使用 Blender 渲染的飞艇、程序天空、山脊和石梯街建筑。中间帧及透明飞艇层写入 `.runtime/airship`，由 FFmpeg 合成背景与项目字体。
+从仓库根目录运行。需要 Blender 5.3、OptiX 或 CPU、Node.js 和带 drawtext 的 FFmpeg。[河岸场景脚本](../../../tools/capture/social_skyline.py) 在 Blender 里沿河道生成沿街地块、桥梁和码头，单独建造车站钟楼和东城门塔。每栋房屋的开间、檐口、屋顶和亮灯分布由固定种子控制。场景只依赖仓库内的飞艇工程。中间帧及透明飞艇层写入 `.runtime/airship`，由 FFmpeg 合成背景与项目字体。
 
 ```powershell
 foreach ($mode in '--portrait','--sky','--movie') {

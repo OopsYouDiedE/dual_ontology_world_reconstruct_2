@@ -7,6 +7,8 @@ extends Node
 ##   OS overlay), immediately releases MOUSE_MODE_CAPTURED / CONFINED back to
 ##   MOUSE_MODE_VISIBLE so Godot never hijacks the cursor while unfocused.
 
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 signal modal_stack_changed(has_active_modal: bool)
 
 var window_focused := true
@@ -45,6 +47,7 @@ func sync_mouse_look(exploring: bool) -> void:
 
 
 func _ready() -> void:
+	Tuning.apply_primary_keys()
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if _is_headless() or is_automated_launch(OS.get_cmdline_args() + OS.get_cmdline_user_args()):
 		disable_mouse_capture()

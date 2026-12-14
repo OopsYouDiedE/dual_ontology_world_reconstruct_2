@@ -14,19 +14,8 @@ signal footstep(side: int, speed: float)
 
 const SPINE_WEIGHTS: Array[float] = [0.25, 0.35, 0.40]
 const LN2 := 0.6931471805599453
-
-@export var lean_half_life: float = 0.18
-@export var max_forward_lean_deg: float = 11.0
-@export var max_backward_lean_deg: float = 8.0
-@export var max_bank_roll_deg: float = 10.5
-@export var crouch_hips_drop: float = 0.24
-@export var crouch_spine_pitch_deg: float = 14.0
-@export var landing_stiffness: float = 150.0
-@export var landing_damping: float = 18.0
-@export var max_landing_drop: float = 0.14
-@export var walk_stride_length: float = 1.62
-@export var run_stride_length: float = 2.25
-@export var min_footstep_interval: float = 0.26
+const Profile := preload("PlayerFeelProfile.gd")
+var movement: Profile = preload("GameFeel.tres").movement
 
 var _skeleton: Skeleton3D
 var _body: Node3D
@@ -117,20 +106,20 @@ func update_motion(
 		var lat_acc := accel.dot(right)
 		var yaw_rate := wrapf(body_yaw - _prev_body_yaw, -PI, PI) / dt
 		# Forward acceleration + steady run speed lean forward; abrupt braking leans slightly back.
-		var speed_lean := clampf(speed / 3.4, 0.0, 1.0) * deg_to_rad(5.0)
-		var acc_lean := clampf(fwd_acc * 0.022, -deg_to_rad(max_backward_lean_deg), deg_to_rad(max_forward_lean_deg))
+		var speed_lean := clampf(speed / movement.sprint_speed, 0.0, 1.0) * deg_to_rad(5.0)
+		var acc_lean := clampf(fwd_acc * 0.022, -deg_to_rad(movement.max_backward_lean_deg), deg_to_rad(movement.max_forward_lean_deg))
 		target_pitch = clampf(
 			speed_lean + acc_lean,
-			-deg_to_rad(max_backward_lean_deg),
-			deg_to_rad(max_forward_lean_deg)
+			-deg_to_rad(movement.max_backward_lean_deg),
+			deg_to_rad(movement.max_forward_lean_deg)
 		)
 		# Centripetal + lateral acceleration banking into turns.
 		var centripetal := -yaw_rate * speed * 0.032
 		var lat_lean := lat_acc * 0.018
 		target_roll = clampf(
 			centripetal + lat_lean,
-			-deg_to_rad(max_bank_roll_deg),
-			deg_to_rad(max_bank_roll_deg)
+			-deg_to_rad(movement.max_bank_roll_deg),
+			deg_to_rad(movement.max_bank_roll_deg)
 		)
 	else:
 		_has_prev_motion = true
@@ -143,7 +132,7 @@ func update_motion(
 		target_roll *= 0.35
 
 	# Exact half-life exponential damping (half_life = 0.18s).
-	var damp_alpha := 1.0 - exp(-LN2 * dt / maxf(lean_half_life, 0.001))
+	var damp_alpha := 1.0 - exp(-LN2 * dt / maxf(movement.lean_half_life, 0.001))
 	_lean_pitch = lerpf(_lean_pitch, target_pitch, damp_alpha)
 	_bank_roll = lerpf(_bank_roll, target_roll, damp_alpha)
 	if absf(_lean_pitch) < 0.0002 and absf(target_pitch) < 0.0002:
@@ -153,9 +142,9 @@ func update_motion(
 
 	# Damped harmonic spring for landing hips compression & elastic rebound.
 	if absf(_land_offset) > 0.0002 or absf(_land_vel) > 0.0002:
-		var spring_acc := -landing_stiffness * _land_offset - landing_damping * _land_vel
+		var spring_acc := -movement.landing_stiffness * _land_offset - movement.landing_damping * _land_vel
 		_land_vel += spring_acc * dt
-		_land_offset = clampf(_land_offset + _land_vel * dt, -max_landing_drop, 0.04)
+		_land_offset = clampf(_land_offset + _land_vel * dt, -movement.max_landing_drop, 0.04)
 		if absf(_land_offset) < 0.0003 and absf(_land_vel) < 0.002:
 			_land_offset = 0.0
 			_land_vel = 0.0
@@ -163,14 +152,14 @@ func update_motion(
 	# Stride cadence & alternating left/right footstep events.
 	_footstep_cooldown = maxf(0.0, _footstep_cooldown - dt)
 	if grounded and speed > 0.22:
-		var run_t := clampf((speed - 1.85) / maxf(0.01, 3.4 - 1.85), 0.0, 1.0)
-		var stride_len := lerpf(walk_stride_length, run_stride_length, run_t)
+		var run_t := clampf((speed - movement.walk_speed) / maxf(0.01, movement.sprint_speed - movement.walk_speed), 0.0, 1.0)
+		var stride_len := lerpf(movement.walk_stride_length, movement.run_stride_length, run_t)
 		var step_dist := maxf(stride_len * 0.5, 0.25)
 		_stride_phase += (speed * dt) / step_dist
 		if _stride_phase >= 1.0:
 			_stride_phase = fposmod(_stride_phase, 1.0)
 			if _footstep_cooldown <= 0.0:
-				_footstep_cooldown = maxf(min_footstep_interval, 0.26)
+				_footstep_cooldown = movement.min_footstep_interval
 				footstep.emit(_next_foot_side, speed)
 				_next_foot_side = 1 - _next_foot_side
 	else:
@@ -181,8 +170,8 @@ func _on_skeleton_updated() -> void:
 	if _skeleton == null or not _skeleton.is_inside_tree():
 		return
 
-	var hips_drop := _land_offset - crouch_hips_drop * _crouch_t
-	var total_pitch := _lean_pitch + deg_to_rad(crouch_spine_pitch_deg) * _crouch_t
+	var hips_drop := _land_offset - movement.crouch_hips_drop * _crouch_t
+	var total_pitch := _lean_pitch + deg_to_rad(movement.crouch_spine_pitch_deg) * _crouch_t
 	var total_roll := _bank_roll
 
 	# Early out with zero perturbation when completely neutral (keeps static/IK tests untouched).

@@ -18,6 +18,8 @@ class_name AcademyUnifiedInput
 ##   F8          -> Locale Toggle (zh / en)
 ##   Esc         -> Release mouse / Close overlay
 
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 const ACTION_INTERACT := &"interact"
 const ACTION_TOGGLE_UI := &"toggle_interaction_ui"
 const ACTION_CLOSE_EYES := &"close_eyes"
@@ -32,7 +34,7 @@ static func ensure_default_actions() -> void:
 	if not InputMap.has_action(ACTION_INTERACT):
 		InputMap.add_action(ACTION_INTERACT)
 		var key := InputEventKey.new()
-		key.physical_keycode = KEY_E
+		key.physical_keycode = Tuning.key_interact
 		InputMap.action_add_event(ACTION_INTERACT, key)
 		var pad := InputEventJoypadButton.new()
 		pad.button_index = JOY_BUTTON_A
@@ -40,7 +42,7 @@ static func ensure_default_actions() -> void:
 	if not InputMap.has_action(ACTION_TOGGLE_UI):
 		InputMap.add_action(ACTION_TOGGLE_UI)
 		var vkey := InputEventKey.new()
-		vkey.physical_keycode = KEY_V
+		vkey.physical_keycode = Tuning.key_toggle_interaction_ui
 		InputMap.action_add_event(ACTION_TOGGLE_UI, vkey)
 	if not InputMap.has_action(ACTION_CLOSE_EYES):
 		InputMap.add_action(ACTION_CLOSE_EYES)

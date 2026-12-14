@@ -1,5 +1,7 @@
 extends Node
 ## One input and inventory session per playable level. The host owns world actions.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const Hud := preload("res://framework/ui/player/PlayerHud.gd")
 const PAUSE := &"player_pause"
@@ -13,7 +15,7 @@ var _pause := CanvasLayer.new()
 var _guard: Node
 var _resume: Button
 
-func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := "E  离开") -> void:
+func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := OS.get_keycode_string(Tuning.key_interact) + "  离开") -> void:
 	name = "PlayerInterface"
 	_host = host
 	_player = player
@@ -127,7 +129,7 @@ func _place_carried() -> void:
 
 func _input(event: InputEvent) -> void:
 	# Cancel on press before any Control or UI shortcut can consume the right button.
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+	if event is InputEventMouseButton and event.button_index == Tuning.cancel_button and event.pressed:
 		if not _guard.has_modal() and _player.water_release_ready():
 			_player.water_volume.cancel()
 			_player.cancel_pending_throw()
@@ -146,14 +148,14 @@ func _input(event: InputEvent) -> void:
 	var vp := get_viewport()
 	if _guard.has_modal() or vp.gui_is_dragging() or vp.gui_get_focus_owner() is LineEdit:
 		return
-	if key == KEY_Q and _player.release_on_jet():
+	if key == Tuning.key_drop and _player.release_on_jet():
 		vp.set_input_as_handled()
 		return
 	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
-		if key == KEY_R and placement.on_cart and placement.select_next_slot():
+		if key == Tuning.key_rotate and placement.on_cart and placement.select_next_slot():
 			vp.set_input_as_handled()
 			return
-		if key == KEY_Q and placement.on_table:
+		if key == Tuning.key_drop and placement.on_table:
 			placement.place_on_table()
 			vp.set_input_as_handled()
 			return
@@ -168,11 +170,11 @@ func _input(event: InputEvent) -> void:
 			return
 		else:
 			open_pause()
-	elif key == KEY_F3:
+	elif key == Tuning.key_details:
 		hud.toggle_details()
 		if hud.panel.visible and _host.has_method("_update_hud"):
 			_host.call("_update_hud")
-	elif key == KEY_F4 and _player.state == ShoulderPlayer3D.EXPLORE:
+	elif key == Tuning.key_view and _player.state == ShoulderPlayer3D.EXPLORE:
 		_player.toggle_view()
 	elif key == KEY_BACKSPACE and event.shift_pressed:
 		restart()

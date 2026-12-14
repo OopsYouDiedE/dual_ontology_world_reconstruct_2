@@ -8,14 +8,15 @@ extends RefCounted
 ## - OpenKCC: thin vertical raycast edge-normal refinement on step-down plus max_snap_down_speed
 ##   clamping to prevent stair-nosing false slopes and cliff-drop teleporting.
 
+const Tuning := preload("GameFeel.tres")
 const MIN_STEP_GAIN := 0.005
 const STEP_DOWN_OVERPROBE := 0.05
 const MAX_VISUAL_OFFSET := 0.55
 
-var max_step_height: float = 0.38
-var min_step_depth: float = 0.08
-var max_snap_down: float = 0.45
-var max_snap_down_speed: float = 5.0
+var max_step_height: float = Tuning.movement.stair_max_height
+var min_step_depth: float = Tuning.movement.stair_min_depth
+var max_snap_down: float = Tuning.movement.stair_max_snap_down
+var max_snap_down_speed: float = Tuning.movement.stair_max_snap_speed
 var visual_y_offset: float = 0.0
 
 var _was_grounded: bool = false
@@ -26,10 +27,10 @@ var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 
 
 func configure(
-	p_max_step_height: float = 0.38,
-	p_min_step_depth: float = 0.08,
-	p_max_snap_down: float = 0.45,
-	p_max_snap_down_speed: float = 5.0
+	p_max_step_height: float = Tuning.movement.stair_max_height,
+	p_min_step_depth: float = Tuning.movement.stair_min_depth,
+	p_max_snap_down: float = Tuning.movement.stair_max_snap_down,
+	p_max_snap_down_speed: float = Tuning.movement.stair_max_snap_speed
 ) -> void:
 	max_step_height = maxf(0.01, p_max_step_height)
 	min_step_depth = maxf(0.01, p_min_step_depth)
@@ -42,7 +43,7 @@ func reset(grounded: bool = false) -> void:
 	_was_grounded = grounded
 
 
-func decay_visual_offset(dt: float, smooth_rate: float = 18.0) -> float:
+func decay_visual_offset(dt: float, smooth_rate: float = Tuning.movement.stair_decay) -> float:
 	if dt <= 0.0 or is_zero_approx(visual_y_offset):
 		return visual_y_offset
 	visual_y_offset *= exp(-maxf(smooth_rate, 0.0) * dt)

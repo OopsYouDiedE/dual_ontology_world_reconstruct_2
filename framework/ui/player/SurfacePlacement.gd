@@ -1,5 +1,7 @@
 extends Node
 ## Shared focus camera, pointer projection, inventory drag/drop and placement transactions.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
 const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
@@ -273,7 +275,7 @@ func _get_viewport_size() -> Vector2:
 func compute_focus_camera_transform(inventory_open: bool) -> Transform3D:
 	var vp_size := _get_viewport_size()
 	var aspect := vp_size.x / maxf(vp_size.y, 1.0)
-	var vfov := deg_to_rad(ShoulderPlayer3D.TABLE_FOV)
+	var vfov := deg_to_rad(_player.camera_feel.table_fov)
 	var tan_v := tan(vfov * 0.5)
 	var tan_h := tan_v * aspect
 
@@ -677,7 +679,7 @@ func _input(event: InputEvent) -> void:
 	var want_rotate := false
 	if event is InputEventKey:
 		var ke := event as InputEventKey
-		if ke.pressed and not ke.echo and (ke.physical_keycode == KEY_R or ke.keycode == KEY_R):
+		if ke.pressed and not ke.echo and (ke.physical_keycode == Tuning.key_rotate or ke.keycode == Tuning.key_rotate):
 			want_rotate = true
 	if want_rotate:
 		var drag_data: Variant = get_viewport().gui_get_drag_data()
@@ -717,7 +719,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var ke_bag := event as InputEventKey
 			if ke_bag.pressed and not ke_bag.echo:
 				var code_bag := ke_bag.physical_keycode if ke_bag.physical_keycode != KEY_NONE else ke_bag.keycode
-				if code_bag == KEY_R and (get_viewport() == null or not get_viewport().gui_is_dragging()):
+				if code_bag == Tuning.key_rotate and (get_viewport() == null or not get_viewport().gui_is_dragging()):
 					rotate_held_item()
 					_refresh_hover()
 					get_viewport().set_input_as_handled()
@@ -731,10 +733,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				KEY_ESCAPE:
 					_exit_placing_mode()
 					get_viewport().set_input_as_handled()
-				KEY_R:
+				Tuning.key_rotate:
 					rotate_held_item()
 					get_viewport().set_input_as_handled()
-				KEY_G:
+				Tuning.key_grid:
 					_table.show_grid_overlay = not _table.show_grid_overlay
 					_update_hud()
 					get_viewport().set_input_as_handled()

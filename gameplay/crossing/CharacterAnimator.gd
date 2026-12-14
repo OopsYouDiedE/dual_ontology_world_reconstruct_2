@@ -15,9 +15,7 @@ extends Node
 const Rig := preload("res://gameplay/crossing/CharacterRig.gd")
 const Face := preload("res://gameplay/crossing/FaceExpression.gd")
 const ONE_SHOT_CLIPS := [&"interact", &"ward", &"repair"]
-const WALK_REF_HERO := 1.05
-const RUN_REF_SPEED := 2.45
-const SPRINT_REF_SPEED := 3.40
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 
 var _body: Node3D
 var _skeleton: Skeleton3D
@@ -26,9 +24,9 @@ var _tree: AnimationTree
 var _playback: AnimationNodeStateMachinePlayback
 var _active := false
 
-var _walk_ref := WALK_REF_HERO
-var _run_ref := RUN_REF_SPEED
-var _sprint_ref := SPRINT_REF_SPEED
+var _walk_ref := Tuning.movement.anim_walk_ref
+var _run_ref := maxf(_walk_ref + 0.01, Tuning.movement.anim_run_ref)
+var _sprint_ref := maxf(_run_ref + 0.01, Tuning.movement.sprint_speed)
 var _has_sprint := false
 var _smooth_speed := 0.0
 var _pose_clip: StringName = &""
@@ -63,8 +61,6 @@ static func attach(parent: Node3D, body: Node3D, skeleton: Skeleton3D, anim: Ani
 	ctrl._body = body
 	ctrl._skeleton = skeleton
 	ctrl._anim = anim
-	ctrl._walk_ref = WALK_REF_HERO
-	ctrl._run_ref = RUN_REF_SPEED
 	parent.add_child(ctrl)
 	parent.set_meta("character_animator", ctrl)
 	ctrl._resolve_head_bones()

@@ -9,8 +9,8 @@ var lateral := 0
 
 func _exercise() -> void:
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = player.CAPSULE_RADIUS + 0.025
-	capsule.height = player.CAPSULE_HEIGHT
+	capsule.radius = player.movement.capsule_radius + 0.025
+	capsule.height = player.movement.capsule_height
 	clearance.shape = capsule
 	clearance.collision_mask = 5
 	clearance.exclude = [player.get_rid()]

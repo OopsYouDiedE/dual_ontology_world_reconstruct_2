@@ -1,17 +1,7 @@
 extends CharacterBody3D
 class_name ShoulderPlayer3D
-## The detective in third person: tight over-the-shoulder exploring, with ONE Camera3D whose
-## target moves between states (route C of levels/sandbox/test_controller_showcase/test_controller_showcase.tscn §2):
-##   EXPLORE       Explore_OTS: tight shoulder cam (pivot 1.54 m, +0.32 m, arm 1.35 m, vFOV 66°,
-##                 near 0.03 m); tighter still in narrow halls (0.26 m / 1.05 m when side clearance
-##                 < 1.8 m); F4 = 1P compare (eye 1.62 m, vFOV 68°); hold RMB with the lantern =
-##                 "raise and read" (push 0.6 m). Carrying (Explore_Carry): lantern in the LEFT hand,
-##                 watch in the RIGHT; both arrive by a 0.22 s cubic-out re-parent, never a respawn.
-##   TABLE_FOCUS   Table_Focus_1P: 1P over the desk (42° down, vFOV 50°, near 0.03 m), parallax
-##   EXAMINE       Item_Examine_1P: the eye holds; mouse turns the held prop, wheel nearer/farther
-## Every hand-over is a 0.20–0.28 s eased blend of the same camera — never a cut, never a second
-## camera. The body hides (shadow only) in 1P states. Spring arm: sphere probe r 0.18 m, margin
-## 0.08 m, fast-in (λ 22) / slow-out (λ 5.5); below 0.65 m the body dithers out to 15 %.
+## 单镜头主角控制器。探索、桌面和物品检视共用 Camera3D。
+## 默认手感从 GameFeel.tres 读取，关卡可按角色覆盖移动、镜头和搬运资源。
 
 const ProductionCast := preload("res://gameplay/crossing/ProductionCast.gd")
 const Feel := preload("res://framework/level/FeelProfile.gd")
@@ -45,81 +35,19 @@ signal interactive_prop_dismounted(prop: Node3D, launch_velocity: Vector3)
 enum { EXPLORE, TABLE_FOCUS, EXAMINE }
 enum { VIEW_SHOULDER, VIEW_FIRST }
 
-# ── body (1.76 m detective, 6.5 heads) ──
-const CAPSULE_RADIUS := 0.28
-const CAPSULE_HEIGHT := 1.76
-const CROUCH_CAPSULE_HEIGHT := 1.18
-const WALK_SPEED := 1.85
-const SPRINT_SPEED := 3.4
-const CROUCH_SPEED_MULT := 0.62
-## 0.12 s to full pace and to a stop: short inertia for precise stops at door frames.
-const START_STOP_TIME := 0.12
-const TURN_RATE := deg_to_rad(480.0)
-
-# ── stairs & jump ──
-const STAIR_MAX_HEIGHT := 0.38
-const STAIR_MIN_DEPTH := 0.08
-const STAIR_MAX_SNAP_DOWN := 0.45
-const STAIR_MAX_SNAP_SPEED := 5.0
-const FLOOR_SNAP_DEFAULT := 0.25
-
 # ── out-of-bounds (KillZ) respawn safeguard ──
 const OOB_SAFE_MIN_Y := -6.0
 const OOB_KILL_Y := -15.0
 const OOB_SAFE_RECORD_INTERVAL := 0.25
 const OOB_RESPAWN_LIFT := 0.5
 
-# ── shoulder camera ──
-const PIVOT_HEIGHT := 1.54
-const SHOULDER_X := 0.32
-const ARM_LENGTH := 1.35
-const OTS_FOV := 66.0
-const SPRINT_FOV_BOOST := 3.5
-const TIGHT_SHOULDER_X := 0.26
-const TIGHT_ARM := 1.05
-const TIGHT_CLEARANCE := 1.8
-const ARM_PROBE_RADIUS := 0.24
-const ARM_MARGIN := 0.14
-const ARM_MIN_SAFE := 0.38
-const ARM_RECOVER_MAX_SPEED := 1.45
-const SIDE_RECOVER_SPEED := 2.4
-const DIRECT_RECOVER_SPEED := 1.8
-const LAMBDA_IN := 22.0
-const LAMBDA_OUT := 5.5
-const DITHER_START := 0.52
-const DITHER_END := 0.28
-const DITHER_MIN_ALPHA := 0.22
-const NEAR_HIDE_ENTER := 0.30
-const NEAR_HIDE_EXIT := 0.36
-const SHOULDER_SWAP_TIME := 0.25
-const OTS_PITCH_MIN := deg_to_rad(-65.0)
-const OTS_PITCH_MAX := deg_to_rad(55.0)
-
-# ── first person (compare / focus) ──
-const EYE_HEIGHT := 1.62
-const FP_FOV := 68.0
 const NEAR_EXPLORE := 0.03
 const NEAR_FOCUS := 0.03
 const FAR_INDOOR := 90.0
 
-# ── focus / examine ──
-const FOCUS_IN := 0.26
-const FOCUS_OUT := 0.22
-const EXAMINE_BLEND := 0.20
-const TABLE_FOV := 50.0
-## 52°: a 240 mm sheet at 0.34 m fills ≈ 72 % of the screen height (spec 68–75 %).
-const EXAMINE_FOV := 52.0
-const PARALLAX_YAW := deg_to_rad(26.0)
-const PARALLAX_PITCH := deg_to_rad(16.0)
-const STAND_IN := 0.25
-
 # ── lantern ──
-const LANTERN_READ_PUSH := 0.6
-const LANTERN_READ_FOV := 42.0
 ## Lantern in the LEFT hand, at the hip; within 0.35 m of a wall it draws 0.18 m in to the chest.
 const HAND_REST := Vector3(-0.42, 1.08, -0.18)
-const HAND_PROBE := 0.35
-const HAND_RETRACT := 0.18
 const CHEST := Vector3(0.0, 1.05, 0.0)
 ## Watch in the RIGHT hand, dial turned up and back so the shoulder cam sees it.
 const RIGHT_HAND := Vector3(0.36, 0.96, -0.02)
@@ -127,14 +55,29 @@ const WATCH_POSE := Vector3(deg_to_rad(18.0), deg_to_rad(-12.0), 0.0)
 const LANTERN_RING_GRIP := Transform3D(Basis.IDENTITY, Vector3(0, 0.318, 0))
 const BELT_LANTERN_POS := Vector3(-0.24, 0.94, 0.06)
 const BELT_LANTERN_ROT := Vector3(deg_to_rad(8.0), 0.0, deg_to_rad(-10.0))
-const HAND_OVER := 0.22
 
+const Tuning := preload("GameFeel.tres")
 const PlayerFeelProfile := preload("PlayerFeelProfile.gd")
-@export var movement: PlayerFeelProfile = preload("PlayerFeelProfile.tres")
+@export var movement: PlayerFeelProfile = Tuning.movement:
+	set(profile):
+		movement = profile if profile != null else Tuning.movement
+		jump_velocity = movement.jump_velocity
+		gravity = movement.gravity
+		coyote_time = movement.coyote_time
+		jump_buffer_time = movement.jump_buffer_time
+		two_speed_mode = movement.two_speed_mode
+		two_speed_slow_walk = movement.two_speed_slow_walk
+		two_speed_run = movement.two_speed_run
 const CameraFeelProfile := preload("CameraFeelProfile.gd")
-@export var camera_feel: CameraFeelProfile = preload("CameraFeelProfile.tres")
+@export var camera_feel: CameraFeelProfile = Tuning.camera:
+	set(profile):
+		camera_feel = profile if profile != null else Tuning.camera
+		use_look_smoothing = camera_feel.use_look_smoothing
+		arm = camera_feel.arm
 const CarryProfile := preload("CarryProfile.gd")
-@export var carry_feel: CarryProfile = preload("CarryProfile.tres")
+@export var carry_feel: CarryProfile = Tuning.carry:
+	set(profile):
+		carry_feel = profile if profile != null else Tuning.carry
 @export_flags_3d_physics var camera_collision_mask := 15
 @export var hero_id := "whitebox"
 ## Changes only the upper layer. Legs, footwear, hands and the rig stay live.
@@ -145,15 +88,15 @@ const CarryProfile := preload("CarryProfile.gd")
 		outfit = value
 		if is_instance_valid(visual):
 			ProductionCast.set_outfit(visual, outfit)
-## Opt-in AcademyStage.look_step smoothing (false keeps 1:1 raw mouse response).
-@export var use_look_smoothing := false
-@export var jump_velocity: float = 4.4
-@export var gravity: float = 16.5
-@export var coyote_time: float = 0.12
-@export var jump_buffer_time: float = 0.12
-@export var two_speed_mode: bool = false
-@export var two_speed_slow_walk: float = 1.18
-@export var two_speed_run: float = 3.20
+# Per-actor state may be changed by scenes without mutating the shared resource.
+var use_look_smoothing := camera_feel.use_look_smoothing
+var jump_velocity := movement.jump_velocity
+var gravity := movement.gravity
+var coyote_time := movement.coyote_time
+var jump_buffer_time := movement.jump_buffer_time
+var two_speed_mode := movement.two_speed_mode
+var two_speed_slow_walk := movement.two_speed_slow_walk
+var two_speed_run := movement.two_speed_run
 
 var state: int = EXPLORE
 var view: int = VIEW_SHOULDER
@@ -188,7 +131,7 @@ var yaw := 0.0
 var pitch := deg_to_rad(-8.0)
 var body_yaw := 0.0
 var shoulder_sign := 1.0
-var arm := ARM_LENGTH
+var arm := camera_feel.arm
 var tight := 0.0
 var lantern_read := 0.0
 var sprinting := false
@@ -213,9 +156,9 @@ var _stand_query: PhysicsShapeQueryParameters3D
 var _ray_query: PhysicsRayQueryParameters3D
 var _ray_result: PhysicsIntersectRayResult3D
 var _blend_from := Transform3D.IDENTITY
-var _blend_from_fov := OTS_FOV
+var _blend_from_fov := camera_feel.ots_fov
 var _blend_t := 1.0
-var _blend_dur := FOCUS_IN
+var _blend_dur := camera_feel.focus_in
 var _focus_xform := Transform3D.IDENTITY
 var _read_from_explore := false
 var _examine_xform := Transform3D.IDENTITY
@@ -248,7 +191,7 @@ var _turn_cooldown := 0.0
 var _climb_from := Vector3.ZERO
 var _climb_to := Vector3.ZERO
 var _climb_t := 1.0
-var _climb_dur := 0.62
+var _climb_dur := movement.climb_duration
 var _climb_end_crouch := false
 var _left_hand_attach: BoneAttachment3D
 var gaze_lowered := false
@@ -287,7 +230,6 @@ var _has_last_safe_pos := false
 var _safe_pos_timer := 0.0
 
 # Predictive push-coupling state (Task A)
-const PUSH_GRACE_TIME := 0.08
 var _push_target: RigidBody3D = null
 var _push_normal := Vector3.ZERO
 var _push_grace_timer := 0.0
@@ -298,20 +240,11 @@ var _push_rb_params := PhysicsTestMotionParameters3D.new()
 var _push_rb_result := PhysicsTestMotionResult3D.new()
 
 # Two-handed carry & throw state
-const TWO_HAND_CARRY_SPEED_MULT := 0.82
-const THROW_QUICK_THRESHOLD := 0.24
-const THROW_CHARGE_MAX := 0.85
-const THROW_QUICK_SPEED := 5.4
-const THROW_MIN_CHARGE_SPEED := 6.0
-const THROW_MAX_CHARGE_SPEED := 12.2
-const THROW_UP_BIAS := 0.24
-const THROW_RELEASE_DIST := 0.68
 const Trajectory := preload("res://framework/interaction/ThrowTrajectory.gd")
 const THROW_ARC_STEPS := 28
 const THROW_ARC_DT := 0.055
 const THROW_RING_SEGMENTS := 20
 const THROW_RING_RADIUS := 0.16
-const THROW_AIM_FOV_DELTA := -2.5
 var _two_hand_tween: Tween = null
 var _throw_lmb_held := false
 var _surface_throw := false
@@ -337,11 +270,6 @@ var _throw_sol: Dictionary = {
 }
 
 # Interactive prop mount/drive state (Round 6–8: Swing, SwivelChair, FoldingLadder, Handcart)
-const TWO_HAND_PICKUP_GRACE := 0.18
-const RMB_THROW_CANCEL_GRACE := 0.22
-const DISMOUNT_JUMP_LOCK := 0.14
-const MOUNT_REGRAB_COOLDOWN := 0.20
-const MAX_PROP_LAUNCH_SPEED := 24.0
 var slot_inventory: Variant = null
 var mounted_prop: Node3D = null
 var _mounted_prop_belt_lantern_auto := false
@@ -372,21 +300,10 @@ var _locomotion_telemetry: Dictionary = {
 }
 
 # Rideable ball state (Task B: 80x80 / 120x120 ball riding & pedaling)
-const RIDE_REGRAB_COOLDOWN := 0.35
-const RIDE_FOOT_CLEARANCE := 0.015
-const RIDE_STEER_RATE_LOW := 10.5
-const RIDE_STEER_RATE_HIGH := 4.0
-const RIDE_DRIFT_RETAIN := 0.22
-const RIDE_SLOPE_GRAVITY_FEED := 3.2
-const RIDE_BRAKE_LEAN_PITCH := deg_to_rad(4.2)
-const RIDE_BALANCE_STIFFNESS := 28.0
-const RIDE_BALANCE_DAMPING := 8.5
-const RIDE_LEAN_MAX_PITCH := deg_to_rad(7.5)
-const RIDE_LEAN_MAX_ROLL := deg_to_rad(9.0)
 var riding_ball: RigidBody3D = null
 var _mount_from := Vector3.ZERO
 var _mount_t := 1.0
-var _mount_dur := 0.28
+var _mount_dur := movement.mount_duration
 var _ride_balance_offset := Vector3.ZERO
 var _ride_balance_vel := Vector3.ZERO
 var _ride_steer_dir := Vector3.ZERO
@@ -411,34 +328,34 @@ func _ready() -> void:
 		collision_mask = 5
 	else:
 		collision_mask |= 4
-	floor_snap_length = FLOOR_SNAP_DEFAULT
+	floor_snap_length = movement.floor_snap_default
 	floor_stop_on_slope = true
-	floor_max_angle = deg_to_rad(50.0)
+	floor_max_angle = deg_to_rad(movement.max_slope)
 	_phys_default_gravity = float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8))
 	_phys_default_linear_damp = float(ProjectSettings.get_setting("physics/3d/default_linear_damp", 0.1))
 
 	_stair_stepper = StairStepper.new()
-	_stair_stepper.configure(STAIR_MAX_HEIGHT, STAIR_MIN_DEPTH, STAIR_MAX_SNAP_DOWN, STAIR_MAX_SNAP_SPEED)
+	_stair_stepper.configure(movement.stair_max_height, movement.stair_min_depth, movement.stair_max_snap_down, movement.stair_max_snap_speed)
 	_input_buf = InputBuf.new(coyote_time)
 	_feedback = Feedback.new()
 
 	_collision_shape = CollisionShape3D.new()
 	_capsule_shape = CapsuleShape3D.new()
-	_capsule_shape.radius = CAPSULE_RADIUS
-	_capsule_shape.height = CAPSULE_HEIGHT
+	_capsule_shape.radius = movement.capsule_radius
+	_capsule_shape.height = movement.capsule_height
 	_collision_shape.shape = _capsule_shape
-	_collision_shape.position.y = CAPSULE_HEIGHT * 0.5
+	_collision_shape.position.y = movement.capsule_height * 0.5
 	add_child(_collision_shape)
 
 	# Reusable physics queries for zero per-frame allocations.
 	_sweep_shape = SphereShape3D.new()
-	_sweep_shape.radius = ARM_PROBE_RADIUS
+	_sweep_shape.radius = camera_feel.arm_probe_radius
 	_sweep_query = PhysicsShapeQueryParameters3D.new()
 	_sweep_query.shape = _sweep_shape
 	# Check only the upper headroom needed to stand up (1.22m..1.76m) so slopes/stairs never block standing.
 	_stand_shape = CapsuleShape3D.new()
-	_stand_shape.radius = maxf(CAPSULE_RADIUS - 0.04, 0.05)
-	_stand_shape.height = maxf(CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT - 0.04, 0.2)
+	_stand_shape.radius = maxf(movement.capsule_radius - 0.04, 0.05)
+	_stand_shape.height = maxf(movement.capsule_height - movement.crouch_capsule_height - 0.04, 0.2)
 	_stand_query = PhysicsShapeQueryParameters3D.new()
 	_stand_query.shape = _stand_shape
 	_ray_query = PhysicsRayQueryParameters3D.new()
@@ -506,6 +423,7 @@ func _ready() -> void:
 				insert_idx = mini(insert_idx, mod_node.get_index())
 		skeleton.move_child(_carry_hands, insert_idx)
 		_pose_driver = PoseDriver.new()
+		_pose_driver.movement = movement
 		_pose_driver.name = "LocomotionPoseDriver"
 		add_child(_pose_driver)
 		_pose_driver.configure(skeleton, visual)
@@ -517,7 +435,7 @@ func _ready() -> void:
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	camera.near = NEAR_EXPLORE
 	camera.far = FAR_INDOOR
-	camera.fov = OTS_FOV
+	camera.fov = camera_feel.ots_fov
 	add_child(camera)
 	camera.make_current()
 	body_yaw = yaw
@@ -559,7 +477,7 @@ func clear_ai_input() -> void:
 	ai_has_look_yaw = false
 
 
-func set_two_speed_mode(enabled: bool, slow_walk: float = 1.18, run_speed: float = 3.20) -> void:
+func set_two_speed_mode(enabled: bool, slow_walk: float = movement.two_speed_slow_walk, run_speed: float = movement.two_speed_run) -> void:
 	two_speed_mode = enabled
 	two_speed_slow_walk = maxf(0.2, slow_walk)
 	two_speed_run = maxf(two_speed_slow_walk, run_speed)
@@ -590,7 +508,7 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	_jump_key_was_down = false
-	floor_snap_length = FLOOR_SNAP_DEFAULT
+	floor_snap_length = movement.floor_snap_default
 	_sprint_fov_t = 0.0
 	_breath_phase = 0.0
 	_mouse_look_idle_time = 0.0
@@ -747,13 +665,13 @@ func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float, 
 	velocity = Vector3.ZERO
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
-	floor_snap_length = FLOOR_SNAP_DEFAULT
-	_begin_blend(FOCUS_IN)
+	floor_snap_length = movement.floor_snap_default
+	_begin_blend(camera_feel.focus_in)
 	_set_state(TABLE_FOCUS)
 
 
 ## Smoothly retarget the TABLE_FOCUS camera (e.g. when opening inventory or resizing a worktable).
-func set_table_focus_target(eye: Transform3D, blend_duration: float = FOCUS_IN) -> void:
+func set_table_focus_target(eye: Transform3D, blend_duration: float = camera_feel.focus_in) -> void:
 	if state != TABLE_FOCUS:
 		return
 	_focus_xform = eye
@@ -770,7 +688,7 @@ func enter_examine(eye: Transform3D = Transform3D.IDENTITY, use_eye := false) ->
 		_examine_xform = eye
 		_has_examine_xform = use_eye
 		_look_pending = Vector2.ZERO
-		_begin_blend(EXAMINE_BLEND)
+		_begin_blend(camera_feel.examine_blend)
 		_set_state(EXAMINE)
 
 
@@ -784,8 +702,8 @@ func enter_first_person_examine(eye: Transform3D) -> void:
 	velocity = Vector3.ZERO
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
-	floor_snap_length = FLOOR_SNAP_DEFAULT
-	_begin_blend(EXAMINE_BLEND)
+	floor_snap_length = movement.floor_snap_default
+	_begin_blend(camera_feel.examine_blend)
 	_set_state(EXAMINE)
 
 
@@ -805,7 +723,7 @@ func leave_focus() -> void:
 	pitch = deg_to_rad(-14.0)
 	_look_pending = Vector2.ZERO
 	_stand_t = 1.0
-	_begin_blend(FOCUS_OUT)
+	_begin_blend(camera_feel.focus_out)
 	_set_state(EXPLORE)
 
 
@@ -877,7 +795,7 @@ func hold_two_handed(prop: Node3D) -> Tween:
 	if is_mounted_on_prop() or is_riding_ball():
 		return null
 	_cancel_throw_charge()
-	_two_hand_pickup_grace = TWO_HAND_PICKUP_GRACE
+	_two_hand_pickup_grace = carry_feel.two_hand_pickup_grace
 	if _two_hand_tween != null and _two_hand_tween.is_valid():
 		_two_hand_tween.kill()
 		_two_hand_tween = null
@@ -900,7 +818,7 @@ func hold_two_handed(prop: Node3D) -> Tween:
 		_carry_hands.set_two_handed_item(prop, half_size)
 	if had_parent and is_inside_tree():
 		_two_hand_tween = create_tween().bind_node(prop).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_two_hand_tween.tween_property(prop, "transform", Transform3D.IDENTITY, HAND_OVER)
+		_two_hand_tween.tween_property(prop, "transform", Transform3D.IDENTITY, carry_feel.hand_over)
 		return _two_hand_tween
 	prop.transform = Transform3D.IDENTITY
 	return null
@@ -972,10 +890,10 @@ func _cancel_throw_charge() -> void:
 func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	var half_size := _get_two_handed_half_size(prop)
 	var throw_prof: Dictionary = prop.call("get_throw_profile") as Dictionary if (is_instance_valid(prop) and prop.has_method("get_throw_profile")) else {}
-	var min_spd := float(throw_prof.get("min_speed", THROW_MIN_CHARGE_SPEED))
-	var max_spd := float(throw_prof.get("max_speed", THROW_MAX_CHARGE_SPEED))
-	var quick_spd := float(throw_prof.get("min_speed", THROW_QUICK_SPEED))
-	var pitch_boost_deg := float(throw_prof.get("pitch_boost_deg", rad_to_deg(atan(THROW_UP_BIAS))))
+	var min_spd := float(throw_prof.get("min_speed", carry_feel.throw_min_charge_speed))
+	var max_spd := float(throw_prof.get("max_speed", carry_feel.throw_max_charge_speed))
+	var quick_spd := float(throw_prof.get("min_speed", carry_feel.throw_quick_speed))
+	var pitch_boost_deg := float(throw_prof.get("pitch_boost_deg", rad_to_deg(atan(carry_feel.throw_up_bias))))
 	var up_bias := tan(deg_to_rad(clampf(pitch_boost_deg, 0.0, 35.0)))
 
 	var cam_fwd := -camera.global_basis.z if is_instance_valid(camera) else (Basis.from_euler(Vector3(pitch, yaw, 0.0)) * Vector3.FORWARD)
@@ -984,8 +902,8 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	var aim_dir := (cam_fwd + Vector3.UP * (up_bias * up_scale)).normalized()
 	var charge_ratio := 0.0
 	var throw_speed := quick_spd
-	if charge_time >= THROW_QUICK_THRESHOLD:
-		var raw_charge := clampf((charge_time - THROW_QUICK_THRESHOLD) / maxf(carry_feel.full_charge - THROW_QUICK_THRESHOLD, 0.01), 0.0, 1.0)
+	if charge_time >= carry_feel.throw_quick_threshold:
+		var raw_charge := clampf((charge_time - carry_feel.throw_quick_threshold) / maxf(carry_feel.full_charge - carry_feel.throw_quick_threshold, 0.01), 0.0, 1.0)
 		# Smooth ease-out curve: responsive early control, decisive full-charge power feel.
 		charge_ratio = 1.0 - pow(1.0 - raw_charge, 2.2)
 		throw_speed = lerpf(min_spd, max_spd, charge_ratio)
@@ -1006,7 +924,7 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 	var chest_origin := global_position + Vector3.UP * (1.12 - 0.35 * _crouch_t)
 	if across_water:
 		chest_origin.y = maxf(chest_origin.y, water_volume.global_position.y + half_size + 0.34)
-	var desired_dist := THROW_RELEASE_DIST + half_size * 0.5
+	var desired_dist := carry_feel.throw_release_dist + half_size * 0.5
 	var release_pos := chest_origin + aim_dir * desired_dist
 	if is_inside_tree() and get_world_3d() != null and get_world_3d().direct_space_state != null:
 		var space := get_world_3d().direct_space_state
@@ -1022,7 +940,7 @@ func _compute_throw_solution(prop: Node3D, charge_time: float) -> Dictionary:
 			var hit_pos := _ray_result.position
 			var hit_n := _ray_result.normal.normalized()
 			var raw_safe_dist := chest_origin.distance_to(hit_pos) - half_size - 0.06
-			if raw_safe_dist >= CAPSULE_RADIUS * 0.65:
+			if raw_safe_dist >= movement.capsule_radius * 0.65:
 				release_pos = chest_origin + aim_dir * minf(desired_dist, raw_safe_dist)
 			else:
 				# Nose-to-wall / low-ceiling squeeze: seat cleanly off the surface normal instead of penetrating wall.
@@ -1075,8 +993,8 @@ func _execute_two_handed_throw(charge_time: float, water_plan := {}) -> void:
 		release_pos = global_position + Vector3.UP * 1.1
 	if not impulse_vel.is_finite():
 		impulse_vel = Vector3.ZERO
-	elif water_plan.is_empty() and impulse_vel.length_squared() > MAX_PROP_LAUNCH_SPEED * MAX_PROP_LAUNCH_SPEED:
-		impulse_vel = impulse_vel.normalized() * MAX_PROP_LAUNCH_SPEED
+	elif water_plan.is_empty() and impulse_vel.length_squared() > movement.max_prop_launch_speed * movement.max_prop_launch_speed:
+		impulse_vel = impulse_vel.normalized() * movement.max_prop_launch_speed
 	if not ang_vel.is_finite():
 		ang_vel = Vector3.ZERO
 
@@ -1169,7 +1087,7 @@ func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, colo
 
 func _update_throw_arc_visual() -> void:
 	var jet_preview := water_release_ready() and not _has_active_modal()
-	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_lmb_held or _throw_charge_time < THROW_QUICK_THRESHOLD or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
+	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_lmb_held or _throw_charge_time < carry_feel.throw_quick_threshold or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1294,7 +1212,7 @@ func _hand_over(n: Node3D, socket: Node3D, grip: Transform3D) -> Tween:
 	# A drop, swap or table placement can reparent the prop before the grip settles.
 	# The old socket's local coordinates must never be applied to its new parent.
 	n.tree_exiting.connect(tw.kill, CONNECT_ONE_SHOT)
-	tw.tween_property(n, "transform", grip, HAND_OVER)
+	tw.tween_property(n, "transform", grip, carry_feel.hand_over)
 	return tw
 
 
@@ -1320,7 +1238,7 @@ func toggle_lantern() -> bool:
 	return lantern_lit
 
 
-func peek_watch(duration := 1.2) -> bool:
+func peek_watch(duration := carry_feel.watch_duration) -> bool:
 	if not is_instance_valid(held_watch):
 		return false
 	_watch_peek_left = maxf(_watch_peek_left, duration)
@@ -1440,23 +1358,23 @@ func _unhandled_input(event: InputEvent) -> void:
 func handle_pointer_action(mb: InputEventMouseButton) -> void:
 	if mb.pressed:
 		if state == EXPLORE and _action_state == &"" and not is_mounted_on_prop() and not is_riding_ball() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
-			if mb.button_index == MOUSE_BUTTON_LEFT and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+			if mb.button_index == Tuning.throw_button and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.cancel_button):
 				_throw_lmb_held = true
 				_surface_throw = is_instance_valid(water_volume) and water_volume.floating_with_cargo(self) and not water_release_ready()
 				_throw_charge_time = 0.0
 				_throw_cancelled = false
 				get_viewport().set_input_as_handled()
-			elif mb.button_index == MOUSE_BUTTON_RIGHT and _throw_lmb_held:
+			elif mb.button_index == Tuning.cancel_button and _throw_lmb_held:
 				_throw_lmb_held = false
 				_throw_charge_time = 0.0
 				_throw_cancelled = true
-				_rmb_throw_cancel_grace = RMB_THROW_CANCEL_GRACE
+				_rmb_throw_cancel_grace = carry_feel.rmb_throw_cancel_grace
 				_hide_throw_arc()
 				get_viewport().set_input_as_handled()
 		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
 	else:
-		if mb.button_index == MOUSE_BUTTON_LEFT and (_throw_lmb_held or _throw_cancelled):
+		if mb.button_index == Tuning.throw_button and (_throw_lmb_held or _throw_cancelled):
 			var can_release := _throw_lmb_held and not _throw_cancelled and state == EXPLORE and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
 			var held_dur := _throw_charge_time
 			_throw_lmb_held = false
@@ -1467,7 +1385,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 				if release_on_jet():
 					get_viewport().set_input_as_handled()
 					return
-				if held_dur >= THROW_QUICK_THRESHOLD and (_surface_throw or not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self))):
+				if held_dur >= carry_feel.throw_quick_threshold and (_surface_throw or not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self))):
 					_execute_two_handed_throw(held_dur)
 				else:
 					placement_requested.emit()
@@ -1476,19 +1394,19 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 
 func handle_player_key(k: Key) -> void:
 	if state == EXPLORE:
-		if k == KEY_O and visual.has_meta("scholar_layers"):
+		if k == Tuning.key_outfit and visual.has_meta("scholar_layers"):
 			outfit = (outfit + 1) % ProductionCast.COATS.size()
 			get_viewport().set_input_as_handled()
-		elif k == KEY_R and allow_lamp_toggle and _lantern_is_carried():
+		elif k == Tuning.key_lamp and allow_lamp_toggle and _lantern_is_carried():
 			toggle_lantern()
 			get_viewport().set_input_as_handled()
-		elif k == KEY_T and allow_watch_peek and is_instance_valid(held_watch) and not is_carrying_two_handed() and not is_mounted_on_prop():
+		elif k == Tuning.key_watch and allow_watch_peek and is_instance_valid(held_watch) and not is_carrying_two_handed() and not is_mounted_on_prop():
 			peek_watch()
 			get_viewport().set_input_as_handled()
-		elif k == KEY_X and allow_gaze_lower:
+		elif k == Tuning.key_gaze and allow_gaze_lower:
 			set_gaze_lowered(not gaze_lowered)
 			get_viewport().set_input_as_handled()
-		elif (k == KEY_C or k == KEY_CTRL) and allow_crouch and not is_mounted_on_prop() and not is_riding_ball():
+		elif (k == Tuning.key_crouch or k == Tuning.key_crouch_alt) and allow_crouch and not is_mounted_on_prop() and not is_riding_ball():
 			if allow_controller_actions and sprinting and is_on_floor() and _action_state == &"" and not is_carrying_two_handed() and _char_anim != null and _char_anim.has_clip(&"slide_start"):
 				trigger_controller_action(&"slide")
 			else:
@@ -1496,17 +1414,17 @@ func handle_player_key(k: Key) -> void:
 			get_viewport().set_input_as_handled()
 		elif allow_controller_actions and allow_debug_action_hotkeys and not is_mounted_on_prop() and _handle_controller_action_key(k):
 			get_viewport().set_input_as_handled()
-		elif allow_controller_actions and k == KEY_E and not is_mounted_on_prop() and not is_riding_ball() and not _throw_lmb_held:
+		elif allow_controller_actions and k == Tuning.key_interact and not is_mounted_on_prop() and not is_riding_ball() and not _throw_lmb_held:
 			# Play interact gesture alongside normal interaction HUD without consuming E
 			trigger_controller_action(&"interact")
 	elif _input_buf != null:
 		# Buffer survival tool actions during brief focus/examine transitions.
-		if k == KEY_R and allow_lamp_toggle:
-			_input_buf.buffer_action(&"toggle_lantern")
-		elif k == KEY_T and allow_watch_peek:
-			_input_buf.buffer_action(&"peek_watch")
-		elif k == KEY_C and allow_crouch:
-			_input_buf.buffer_action(&"toggle_crouch")
+		if k == Tuning.key_lamp and allow_lamp_toggle:
+			_input_buf.buffer_action(&"toggle_lantern", movement.action_buffer)
+		elif k == Tuning.key_watch and allow_watch_peek:
+			_input_buf.buffer_action(&"peek_watch", movement.action_buffer)
+		elif k == Tuning.key_crouch and allow_crouch:
+			_input_buf.buffer_action(&"toggle_crouch", movement.action_buffer)
 
 
 
@@ -1517,7 +1435,7 @@ func look(relative: Vector2) -> void:
 		return
 	if relative.length_squared() > 0.0001:
 		_mouse_look_idle_time = 0.0
-	var delta_ang := Vector2(-relative.x * Stage.LOOK_SENSITIVITY, -relative.y * Stage.LOOK_SENSITIVITY)
+	var delta_ang := Vector2(-relative.x * camera_feel.look_sensitivity, -relative.y * camera_feel.look_sensitivity)
 	if use_look_smoothing:
 		_look_pending += delta_ang
 		return
@@ -1528,15 +1446,15 @@ func _apply_look_delta(step: Vector2) -> void:
 	match state:
 		EXPLORE:
 			yaw = wrapf(yaw + step.x, -PI, PI)
-			var lo := -Stage.PITCH_LIMIT if view == VIEW_FIRST else OTS_PITCH_MIN
-			var hi := Stage.PITCH_LIMIT if view == VIEW_FIRST else OTS_PITCH_MAX
+			var lo := -camera_feel.first_pitch_limit if view == VIEW_FIRST else deg_to_rad(camera_feel.ots_pitch_min)
+			var hi := camera_feel.first_pitch_limit if view == VIEW_FIRST else deg_to_rad(camera_feel.ots_pitch_max)
 			if gaze_lowered:
 				hi = minf(hi, deg_to_rad(-22.0))
 			pitch = clampf(pitch + step.y, lo, hi)
 		TABLE_FOCUS:
 			if _focus_parallax_enabled:
-				_parallax.x = clampf(_parallax.x + step.x, -PARALLAX_YAW, PARALLAX_YAW)
-				_parallax.y = clampf(_parallax.y + step.y, -PARALLAX_PITCH, PARALLAX_PITCH)
+				_parallax.x = clampf(_parallax.x + step.x, -deg_to_rad(camera_feel.parallax_yaw), deg_to_rad(camera_feel.parallax_yaw))
+				_parallax.y = clampf(_parallax.y + step.y, -deg_to_rad(camera_feel.parallax_pitch), deg_to_rad(camera_feel.parallax_pitch))
 			else:
 				_parallax = Vector2.ZERO
 
@@ -1555,12 +1473,12 @@ func _physics_process(delta: float) -> void:
 	var effective_controls := controls and _is_window_focused() and not _has_active_modal()
 	if effective_controls and state == EXPLORE:
 		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-		var strength := clampf((stick.length() - 0.18) / 0.82, 0.0, 1.0)
+		var strength := clampf((stick.length() - camera_feel.stick_deadzone) / (1.0 - camera_feel.stick_deadzone), 0.0, 1.0)
 		if strength > 0.0:
 			_mouse_look_idle_time = 0.0
 			var turn := stick.normalized() * strength * strength * deg_to_rad(camera_feel.stick_speed) * delta
 			yaw -= turn.x
-			pitch = clampf(pitch - turn.y, OTS_PITCH_MIN, OTS_PITCH_MAX)
+			pitch = clampf(pitch - turn.y, deg_to_rad(camera_feel.ots_pitch_min), deg_to_rad(camera_feel.ots_pitch_max))
 	if _input_buf != null:
 		_input_buf.tick(delta)
 		if state == EXPLORE and effective_controls:
@@ -1610,10 +1528,10 @@ func _physics_process(delta: float) -> void:
 		wish = Vector3(raw_move_axes.x, 0.0, raw_move_axes.y).rotated(Vector3.UP, yaw)
 		if not wish.is_zero_approx() and _action_state in [&"sitting", &"pushing", &"repairing", &"talking", &"downed"]:
 			_exit_controller_action_state()
-		raw_shift_held = Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SHIFT) or Input.is_action_pressed("rogue_sprint")
+		raw_shift_held = Input.is_physical_key_pressed(Tuning.key_rogue_sprint) or Input.is_key_pressed(Tuning.key_rogue_sprint) or Input.is_action_pressed("rogue_sprint")
 		if raw_shift_held and not wish.is_zero_approx() and crouching and _action_state != &"sliding" and _action_state != &"mounted_prop" and _can_stand_up():
 			set_crouching(false)
-		_formal_walk = (not two_speed_mode) and (Input.is_physical_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_ALT)) and not wish.is_zero_approx() and not crouching
+		_formal_walk = (not two_speed_mode) and (Input.is_physical_key_pressed(Tuning.key_formal) or Input.is_key_pressed(Tuning.key_formal)) and not wish.is_zero_approx() and not crouching
 		sprinting = raw_shift_held and not wish.is_zero_approx() and not crouching and not _formal_walk and _action_state != &"mounted_prop"
 	# Auto-clean dangling or out-of-tree references if carried prop, lantern, riding ball, or mounted prop was freed/removed mid-frame.
 	if mounted_prop != null and (not is_instance_valid(mounted_prop) or not mounted_prop.is_inside_tree()):
@@ -1654,20 +1572,20 @@ func _physics_process(delta: float) -> void:
 		if sprinting:
 			speed = two_speed_run
 		elif crouching:
-			speed = two_speed_slow_walk * 0.72
+			speed = two_speed_slow_walk * movement.slow_crouch_multiplier
 		else:
 			speed = two_speed_slow_walk
 	else:
-		speed = movement.sprint_speed if sprinting else movement.walk_speed * (movement.crouch_multiplier if crouching else (0.60 if _formal_walk else 1.0))
+		speed = movement.sprint_speed if sprinting else movement.walk_speed * (movement.crouch_multiplier if crouching else (movement.formal_multiplier if _formal_walk else 1.0))
 	if carrying_two:
 		var mass_kg := (held_two_handed as RigidBody3D).mass if held_two_handed is RigidBody3D else 4.0
 		speed *= lerpf(carry_feel.light_speed, carry_feel.heavy_speed, clampf(mass_kg / carry_feel.heavy_mass, 0.0, 1.0))
 	if _action_state == &"sliding":
 		wish = _slide_dir
-		speed = SPRINT_SPEED * 1.05
+		speed = movement.sprint_speed * movement.slide_multiplier
 	elif _action_state == &"rolling":
 		wish = _roll_dir
-		speed = SPRINT_SPEED * 0.92
+		speed = movement.sprint_speed * movement.roll_multiplier
 	elif _action_state in [&"sitting", &"downed"]:
 		wish = Vector3.ZERO
 		speed = 0.0
@@ -1795,7 +1713,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_mount_t = minf(_mount_t + delta / maxf(_mount_dur, 0.05), 1.0)
 			var br := _get_ball_radius(riding_ball)
-			var target_top := riding_ball.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE)
+			var target_top := riding_ball.global_position + Vector3.UP * (br + movement.ride_foot_clearance)
 			var txz := smoothstep(0.0, 1.0, _mount_t)
 			var arc_h := sin(_mount_t * PI) * maxf(0.32, br * 0.55)
 			global_position = _mount_from.lerp(target_top, txz) + Vector3.UP * arc_h
@@ -1832,7 +1750,7 @@ func _physics_process(delta: float) -> void:
 					if _ride_steer_dir.length_squared() < 0.0001:
 						_ride_steer_dir = pre_ball_v.normalized() if pre_speed > 0.35 else wish_n
 					# Wider turning radius at higher speeds for authentic momentum carving while staying easy to control.
-					var steer_rate := lerpf(RIDE_STEER_RATE_LOW, RIDE_STEER_RATE_HIGH, speed_ratio * speed_ratio)
+					var steer_rate := lerpf(movement.ride_steer_rate_low, movement.ride_steer_rate_high, speed_ratio * speed_ratio)
 					var cur_yaw := atan2(-_ride_steer_dir.x, -_ride_steer_dir.z)
 					var want_yaw := atan2(-wish_n.x, -wish_n.z)
 					var next_yaw := _turn_toward(cur_yaw, want_yaw, steer_rate * delta)
@@ -1849,7 +1767,7 @@ func _physics_process(delta: float) -> void:
 				var ew_n := effective_wish.normalized()
 				var pre_lat := pre_ball_v - ew_n * pre_ball_v.dot(ew_n)
 				var post_lat := ball_v - ew_n * ball_v.dot(ew_n)
-				var drift_blend := RIDE_DRIFT_RETAIN * speed_ratio
+				var drift_blend := movement.ride_drift_retain * speed_ratio
 				var blended_lat := post_lat.lerp(pre_lat, drift_blend)
 				ball_v = ew_n * ball_v.dot(ew_n) + blended_lat
 				riding_ball.linear_velocity = Vector3(ball_v.x, riding_ball.linear_velocity.y, ball_v.z)
@@ -1871,7 +1789,7 @@ func _physics_process(delta: float) -> void:
 						var slope_g := Vector3.DOWN - floor_n * Vector3.DOWN.dot(floor_n)
 						var slope_horiz := Vector3(slope_g.x, 0.0, slope_g.z)
 						if slope_horiz.length_squared() > 0.0016:
-							var feed_gain := RIDE_SLOPE_GRAVITY_FEED * (0.68 if is_single_axis else 1.0)
+							var feed_gain := movement.ride_slope_gravity_feed * (0.68 if is_single_axis else 1.0)
 							ball_v += slope_horiz * (feed_gain * delta)
 							var slope_cap := ref_max_speed * 1.18
 							if ball_v.length() > slope_cap:
@@ -1898,7 +1816,7 @@ func _physics_process(delta: float) -> void:
 			var max_bal := (0.075 if is_single_axis else 0.13) * br
 			if want_bal.length() > max_bal:
 				want_bal = want_bal.normalized() * max_bal
-			var spring_a := (want_bal - _ride_balance_offset) * RIDE_BALANCE_STIFFNESS - _ride_balance_vel * RIDE_BALANCE_DAMPING
+			var spring_a := (want_bal - _ride_balance_offset) * movement.ride_balance_stiffness - _ride_balance_vel * movement.ride_balance_damping
 			_ride_balance_vel += spring_a * delta
 			_ride_balance_offset += _ride_balance_vel * delta
 			if _ride_balance_offset.length() > max_bal:
@@ -1908,16 +1826,16 @@ func _physics_process(delta: float) -> void:
 			var inv_body := Basis(Vector3.UP, body_yaw).inverse()
 			var local_accel := inv_body * clamped_accel
 			var local_wish := inv_body * effective_wish
-			var max_pitch := RIDE_LEAN_MAX_PITCH * (0.64 if is_single_axis else 1.0)
-			var max_roll := RIDE_LEAN_MAX_ROLL * (0.44 if is_single_axis else 1.0)
-			var brake_pitch := RIDE_BRAKE_LEAN_PITCH * brake_intensity * (0.7 if is_single_axis else 1.0)
+			var max_pitch := deg_to_rad(movement.ride_lean_max_pitch) * (0.64 if is_single_axis else 1.0)
+			var max_roll := deg_to_rad(movement.ride_lean_max_roll) * (0.44 if is_single_axis else 1.0)
+			var brake_pitch := deg_to_rad(movement.ride_brake_lean_pitch) * brake_intensity * (0.7 if is_single_axis else 1.0)
 			var target_pitch := clampf(-local_wish.z * 0.065 + local_accel.z * 0.012 + brake_pitch + slope_pitch_bias, -max_pitch, max_pitch)
 			var target_roll := clampf((-local_accel.x * 0.018 - local_wish.x * 0.055) * (0.5 if is_single_axis else 1.0), -max_roll, max_roll)
 			var lean_k := Feel.exp_damp(9.0, delta)
 			_ride_lean_pitch = lerpf(_ride_lean_pitch, target_pitch, lean_k)
 			_ride_lean_roll = lerpf(_ride_lean_roll, target_roll, lean_k)
 
-			var target_pos := riding_ball.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE) + _ride_balance_offset
+			var target_pos := riding_ball.global_position + Vector3.UP * (br + movement.ride_foot_clearance) + _ride_balance_offset
 			_ride_motion_params.from = global_transform
 			_ride_motion_params.motion = target_pos - global_position
 			_ride_motion_params.margin = 0.005
@@ -1952,10 +1870,10 @@ func _physics_process(delta: float) -> void:
 				_auto_crouch = true
 				_was_under_low_ceiling = true
 				_climb_end_crouch = false
-			floor_snap_length = FLOOR_SNAP_DEFAULT
+			floor_snap_length = movement.floor_snap_default
 			apply_floor_snap()
 	elif _stand_t < 1.0:
-		_stand_t = minf(_stand_t + delta / STAND_IN, 1.0)
+		_stand_t = minf(_stand_t + delta / movement.stand_in, 1.0)
 		var k := 1.0 - pow(1.0 - _stand_t, 3.0)
 		global_position = _stand_from.lerp(_stand_to, k)
 		body_yaw = lerp_angle(body_yaw, _stand_yaw, k)
@@ -1984,7 +1902,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_airborne_time += delta
 	if grounded_now and velocity.y <= 0.05:
-		floor_snap_length = FLOOR_SNAP_DEFAULT
+		floor_snap_length = movement.floor_snap_default
 	if _input_buf != null:
 		_input_buf.update_grounded(grounded_now, delta)
 	if grounded_now and not _was_on_floor and _pre_land_vy < -1.0:
@@ -2030,7 +1948,7 @@ func _physics_process(delta: float) -> void:
 	var vel_planar := Vector2(velocity.x, velocity.z)
 	# Turn toward desired input `wish` (not post-collision velocity), so hugging a wall never locks turning.
 	if _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"mounted_prop" and state == EXPLORE:
-		if water_release_ready() or (_throw_lmb_held and _throw_charge_time >= THROW_QUICK_THRESHOLD):
+		if water_release_ready() or (_throw_lmb_held and _throw_charge_time >= carry_feel.throw_quick_threshold):
 			body_yaw = _turn_toward(body_yaw, yaw, deg_to_rad(movement.turn_rate) * delta)
 		elif wish_input.length() > 0.05:
 			var want := atan2(-wish_input.x, -wish_input.y)
@@ -2068,7 +1986,7 @@ func _physics_process(delta: float) -> void:
 		var anim_speed := 0.0 if gliding or immersed or is_mounted_on_prop() else _real_planar_speed
 		if _action_state == &"riding_ball" and is_instance_valid(riding_ball):
 			var ride_prof := _get_ball_ride_profile(riding_ball)
-			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), SPRINT_SPEED * 1.15)
+			anim_speed = minf(_real_planar_speed * float(ride_prof.get("pedal_anim_scale", 1.0)), movement.sprint_speed * 1.15)
 		_char_anim.drive_locomotion(anim_speed, delta)
 		_drive_controller_action_poses(grounded_now or swimming or gliding)
 		if gaze_lowered and state == EXPLORE:
@@ -2142,7 +2060,7 @@ func trigger_controller_action(action: StringName) -> bool:
 				return false
 			_cancel_throw_charge()
 			_action_state = &"sliding"
-			_action_timer = 0.65
+			_action_timer = movement.slide_duration
 			_slide_dir = fwd
 			crouching = true
 			_crouch_desired = false
@@ -2153,9 +2071,9 @@ func trigger_controller_action(action: StringName) -> bool:
 				return false
 			_cancel_throw_charge()
 			_action_state = &"rolling"
-			_action_timer = 0.55
+			_action_timer = movement.roll_duration
 			_roll_dir = fwd
-			_char_anim.play_gesture(&"roll", 0.55, 1.15)
+			_char_anim.play_gesture(&"roll", movement.roll_duration, 1.15)
 			return true
 		&"climb_up":
 			if _try_start_ledge_climb(not is_on_floor()):
@@ -2312,7 +2230,7 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 	# Lantern / carry locomotion overrides (allow sprint to use BlendSpace1D; belt-mounted lantern frees hands)
 	if state == EXPLORE and ((_lantern_is_carried() and not is_lantern_belt_mounted()) or is_instance_valid(held_two_handed)) and not sprinting:
 		if _real_planar_speed > 0.15 and _char_anim.has_clip(&"walk_carry"):
-			var walk_ref := two_speed_slow_walk if two_speed_mode else WALK_SPEED
+			var walk_ref := two_speed_slow_walk if two_speed_mode else movement.walk_speed
 			_char_anim.set_pose(&"walk_carry", clampf(_real_planar_speed / maxf(walk_ref, 0.2), 0.75, 1.35))
 			return
 		elif _real_planar_speed <= 0.15 and _char_anim.has_clip(&"idle_lantern"):
@@ -2320,7 +2238,7 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 			return
 	# Formal slow walk (Alt + WASD)
 	if _formal_walk and state == EXPLORE and _real_planar_speed > 0.12 and _char_anim.has_clip(&"walk_formal"):
-		_char_anim.set_pose(&"walk_formal", clampf(_real_planar_speed / (WALK_SPEED * 0.65), 0.7, 1.25))
+		_char_anim.set_pose(&"walk_formal", clampf(_real_planar_speed / (movement.walk_speed * 0.65), 0.7, 1.25))
 		return
 	# Turn-in-place when rotating camera sharply while idle
 	if allow_controller_actions and state == EXPLORE and _real_planar_speed < 0.08:
@@ -2347,7 +2265,7 @@ func _process(delta: float) -> void:
 		and not is_lantern_belt_mounted() and not is_carrying_two_handed() and not is_mounted_on_prop()
 		and _rmb_throw_cancel_grace <= 0.0 and controls and not _has_active_modal() and InputRouter.lantern_inspect_pressed()) else 0.0
 	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
-	_crouch_t = move_toward(_crouch_t, 1.0 if (crouching and state == EXPLORE) else 0.0, delta / 0.22)
+	_crouch_t = move_toward(_crouch_t, 1.0 if (crouching and state == EXPLORE) else 0.0, delta / movement.crouch_blend)
 	var ride_h_target := 0.0
 	var ride_arm_target := 0.0
 	if state == EXPLORE and is_instance_valid(riding_ball) and (_action_state == &"riding_ball" or _action_state == &"mounting_ball"):
@@ -2405,8 +2323,8 @@ func _process(delta: float) -> void:
 	if sprint_fov_target <= 0.0 and _sprint_fov_t < 0.001:
 		_sprint_fov_t = 0.0
 	var throw_fov_target := 0.0
-	if _throw_lmb_held and not _throw_cancelled and _throw_charge_time >= THROW_QUICK_THRESHOLD and state == EXPLORE and _action_state == &"":
-		throw_fov_target = clampf((_throw_charge_time - THROW_QUICK_THRESHOLD) / maxf(carry_feel.full_charge - THROW_QUICK_THRESHOLD, 0.01), 0.0, 1.0)
+	if _throw_lmb_held and not _throw_cancelled and _throw_charge_time >= carry_feel.throw_quick_threshold and state == EXPLORE and _action_state == &"":
+		throw_fov_target = clampf((_throw_charge_time - carry_feel.throw_quick_threshold) / maxf(carry_feel.full_charge - carry_feel.throw_quick_threshold, 0.01), 0.0, 1.0)
 	_throw_aim_fov_t = lerpf(_throw_aim_fov_t, throw_fov_target, Feel.exp_damp(10.0 if throw_fov_target > _throw_aim_fov_t else 12.0, delta))
 	if throw_fov_target <= 0.0 and _throw_aim_fov_t < 0.001:
 		_throw_aim_fov_t = 0.0
@@ -2414,7 +2332,7 @@ func _process(delta: float) -> void:
 		_carry_hands.set_two_handed_throw_feedback(_throw_aim_fov_t, _real_planar_speed)
 
 	if _stair_stepper != null:
-		facing.position = Vector3.UP * _stair_stepper.decay_visual_offset(delta, 18.0)
+		facing.position = Vector3.UP * _stair_stepper.decay_visual_offset(delta, movement.stair_decay)
 		if is_diving():
 			# Pitch at the pelvis so leaning does not fling the rigidly held cargo.
 			var pivot := Vector3.UP * 0.88
@@ -2431,8 +2349,8 @@ func _process(delta: float) -> void:
 		_feedback.step(delta)
 	if state == EXPLORE and is_on_floor():
 		if _real_planar_speed > 0.15:
-			var base_walk := two_speed_slow_walk if two_speed_mode else WALK_SPEED
-			var base_run := two_speed_run if two_speed_mode else SPRINT_SPEED
+			var base_walk := two_speed_slow_walk if two_speed_mode else movement.walk_speed
+			var base_run := two_speed_run if two_speed_mode else movement.sprint_speed
 			var stride_freq := lerpf(
 				1.45 if two_speed_mode else 1.75,
 				2.55,
@@ -2452,7 +2370,7 @@ func _process(delta: float) -> void:
 	if _carry_hands != null:
 		_carry_hands.read_amount = lantern_read
 	var camera_side := -shoulder_sign if is_instance_valid(field_tool) and field_tool.wrist_mounted else shoulder_sign
-	_shoulder = move_toward(_shoulder, camera_side, delta * 2.0 / SHOULDER_SWAP_TIME)
+	_shoulder = move_toward(_shoulder, camera_side, delta * 2.0 / camera_feel.shoulder_swap_time)
 	var carrying := is_carrying_two_handed() and not is_mounted_on_prop()
 	_carry_shoulder = lerpf(_carry_shoulder, 0.34 if carrying else 0.0, Feel.exp_damp(8.0, delta))
 	var target := _state_target(delta)
@@ -2485,17 +2403,17 @@ func _state_target(delta: float) -> Transform3D:
 func _state_fov() -> float:
 	match state:
 		TABLE_FOCUS:
-			return TABLE_FOV
+			return camera_feel.table_fov
 		EXAMINE:
-			return EXAMINE_FOV
-	var sprint_kick := SPRINT_FOV_BOOST * _sprint_fov_t
-	var throw_aim_fov := THROW_AIM_FOV_DELTA * _throw_aim_fov_t + _throw_release_kick * 2.2
+			return camera_feel.examine_fov
+	var sprint_kick := camera_feel.sprint_fov_boost * _sprint_fov_t
+	var throw_aim_fov := carry_feel.throw_aim_fov_delta * _throw_aim_fov_t + _throw_release_kick * 2.2
 	var vent_fov_boost := 8.0 * _crouch_t * tight
 	var fb_fov := _feedback.fov_offset if _feedback != null else 0.0
 	if view == VIEW_FIRST:
-		return FP_FOV + sprint_kick + throw_aim_fov + _prop_cam_fov_bonus + vent_fov_boost + fb_fov
-	var base_ots := ots_fov_override if ots_fov_override > 0.0 else OTS_FOV
-	return lerpf(base_ots + sprint_kick + throw_aim_fov + _prop_cam_fov_bonus + vent_fov_boost + fb_fov, LANTERN_READ_FOV, _ease(lantern_read))
+		return camera_feel.fp_fov + sprint_kick + throw_aim_fov + _prop_cam_fov_bonus + vent_fov_boost + fb_fov
+	var base_ots := ots_fov_override if ots_fov_override > 0.0 else camera_feel.ots_fov
+	return lerpf(base_ots + sprint_kick + throw_aim_fov + _prop_cam_fov_bonus + vent_fov_boost + fb_fov, camera_feel.lantern_read_fov, _ease(lantern_read))
 
 
 func _focus_with_parallax() -> Transform3D:
@@ -2531,7 +2449,7 @@ func _update_camera_physics_probes() -> void:
 	var shake_off := _feedback.shake_offset if _feedback != null else Vector3.ZERO
 	var stride_bob := _get_stride_camera_breath()
 	var look_basis := Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z))
-	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t + _ride_cam_height_bonus
+	var ph := (pivot_height_override if pivot_height_override > 0.0 else camera_feel.pivot_height) - 0.50 * _crouch_t + _ride_cam_height_bonus
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	_cached_tight_target = _tight_target(pivot)
 	var sx := shoulder_x_override if shoulder_x_override >= 0.0 else camera_feel.shoulder + _carry_shoulder
@@ -2551,7 +2469,7 @@ func _update_camera_physics_probes() -> void:
 		side_free_target = maxf(0.0, side_free_target - 0.18)
 	var probe_shoulder := pivot + (raw_shoulder - pivot) * side_free_target
 	var offset_free := _sweep(probe_shoulder, probe_shoulder + back * want_arm) * want_arm
-	if offset_free < ARM_MIN_SAFE and side_free_target > 0.15:
+	if offset_free < camera_feel.arm_min_safe and side_free_target > 0.15:
 		var center_free := _sweep(pivot, pivot + back * want_arm) * want_arm
 		if center_free > offset_free + 0.12:
 			var tuck_ratio := clampf((center_free - offset_free) / 0.35, 0.0, 1.0)
@@ -2560,7 +2478,7 @@ func _update_camera_physics_probes() -> void:
 	var shoulder := pivot + (raw_shoulder - pivot) * minf(_side_free_smooth, side_free_target)
 	_cached_arm_free_frac = _sweep(shoulder, shoulder + back * want_arm)
 	var free := _cached_arm_free_frac * want_arm
-	var tight_margin := lerpf(0.02, ARM_MARGIN, clampf((free - 0.35) / 0.50, 0.0, 1.0))
+	var tight_margin := lerpf(0.02, camera_feel.arm_margin, clampf((free - 0.35) / 0.50, 0.0, 1.0))
 	var safe := maxf(free - tight_margin, minf(free, 0.14))
 	var probe_arm := minf(arm, safe) if safe < arm else arm
 	var cam_pos := shoulder + back * probe_arm + look_basis * shake_off
@@ -2579,9 +2497,9 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	if view == VIEW_FIRST:
 		return Transform3D(
 			look_basis,
-			anchor + Vector3.UP * (EYE_HEIGHT - 0.42 * _crouch_t + stair_y + land_dip + stride_bob) + look_basis * shake_off
+			anchor + Vector3.UP * (camera_feel.eye_height - 0.42 * _crouch_t + stair_y + land_dip + stride_bob) + look_basis * shake_off
 		)
-	var ph := (pivot_height_override if pivot_height_override > 0.0 else PIVOT_HEIGHT) - 0.50 * _crouch_t + _ride_cam_height_bonus
+	var ph := (pivot_height_override if pivot_height_override > 0.0 else camera_feel.pivot_height) - 0.50 * _crouch_t + _ride_cam_height_bonus
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	var in_physics := Engine.is_in_physics_frame()
 	var tight_want := _tight_target(pivot) if in_physics else _cached_tight_target
@@ -2608,7 +2526,7 @@ func _explore_target(delta := 0.0) -> Transform3D:
 		# pull the lateral offset inward so the arm doesn't get crushed below 0.35m unnecessarily.
 		var probe_shoulder := pivot + (raw_shoulder - pivot) * side_free_target
 		var offset_free := _sweep(probe_shoulder, probe_shoulder + back * want_arm) * want_arm
-		if offset_free < ARM_MIN_SAFE and side_free_target > 0.15:
+		if offset_free < camera_feel.arm_min_safe and side_free_target > 0.15:
 			var center_free := _sweep(pivot, pivot + back * want_arm) * want_arm
 			if center_free > offset_free + 0.12:
 				var tuck_ratio := clampf((center_free - offset_free) / 0.35, 0.0, 1.0)
@@ -2616,13 +2534,13 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	if delta <= 0.0:
 		_side_free_smooth = side_free_target
 	elif side_free_target < _side_free_smooth:
-		_side_free_smooth = minf(lerpf(_side_free_smooth, side_free_target, Feel.exp_damp(LAMBDA_IN, delta)), side_free_target)
+		_side_free_smooth = minf(lerpf(_side_free_smooth, side_free_target, Feel.exp_damp(camera_feel.lambda_in, delta)), side_free_target)
 	else:
 		var side_exp := lerpf(_side_free_smooth, side_free_target, Feel.exp_damp(camera_feel.recovery, delta))
-		_side_free_smooth = move_toward(_side_free_smooth, side_exp, SIDE_RECOVER_SPEED * delta)
+		_side_free_smooth = move_toward(_side_free_smooth, side_exp, camera_feel.side_recover_speed * delta)
 	var shoulder := pivot + (raw_shoulder - pivot) * _side_free_smooth
 	# In tight corridors when moving, gently assist camera yaw toward travel heading only after 0.8s of no mouse input.
-	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0 and _mouse_look_idle_time >= 0.8:
+	if state == EXPLORE and view == VIEW_SHOULDER and arm < 0.92 and _real_planar_speed > 0.55 and delta > 0.0 and _mouse_look_idle_time >= camera_feel.auto_turn_delay:
 		var mv := Vector2(_last_velocity.x, _last_velocity.z)
 		if mv.length() > 0.5:
 			var move_yaw := atan2(-mv.x, -mv.y)
@@ -2638,19 +2556,19 @@ func _explore_target(delta := 0.0) -> Transform3D:
 				_side_free_smooth = minf(_side_free_smooth, yaw_side_free)
 			shoulder = pivot + (raw_shoulder - pivot) * _side_free_smooth
 	var free := (_sweep(shoulder, shoulder + back * want_arm) if in_physics else _cached_arm_free_frac) * want_arm
-	# Keep full ARM_MARGIN in open/medium spaces and taper smoothly in tight spaces while strictly <= free
+	# Keep full camera_feel.arm_margin in open/medium spaces and taper smoothly in tight spaces while strictly <= free
 	# so 1-2/1-3 anti-yellow-wall clipping is never compromised.
-	var tight_margin := lerpf(0.02, ARM_MARGIN, clampf((free - 0.35) / 0.50, 0.0, 1.0))
+	var tight_margin := lerpf(0.02, camera_feel.arm_margin, clampf((free - 0.35) / 0.50, 0.0, 1.0))
 	var safe := maxf(free - tight_margin, minf(free, 0.14))
 	if delta <= 0.0:
 		arm = safe
 	elif safe < arm:
 		# Fast in, strictly clamped <= safe: zero wall/ceiling clipping during rapid turns.
-		arm = minf(lerpf(arm, safe, Feel.exp_damp(LAMBDA_IN, delta)), safe)
+		arm = minf(lerpf(arm, safe, Feel.exp_damp(camera_feel.lambda_in, delta)), safe)
 	else:
 		# Smooth ease-out + linear speed cap when exiting tight spaces to eliminate snap/hard-cut feel.
 		var exp_next := lerpf(arm, safe, Feel.exp_damp(camera_feel.recovery, delta))
-		arm = move_toward(arm, exp_next, ARM_RECOVER_MAX_SPEED * delta)
+		arm = move_toward(arm, exp_next, camera_feel.arm_recover_max_speed * delta)
 	var cam_pos := shoulder + back * arm + look_basis * shake_off
 	# Final direct-line sphere sweep from pivot -> cam_pos: instant compression on obstruction,
 	# smooth interpolated recovery when clearing corners/doorframes.
@@ -2662,7 +2580,7 @@ func _explore_target(delta := 0.0) -> Transform3D:
 		_direct_free_smooth = direct_target
 	else:
 		var direct_exp := lerpf(_direct_free_smooth, direct_target, Feel.exp_damp(camera_feel.recovery, delta))
-		_direct_free_smooth = move_toward(_direct_free_smooth, direct_exp, DIRECT_RECOVER_SPEED * delta)
+		_direct_free_smooth = move_toward(_direct_free_smooth, direct_exp, camera_feel.direct_recover_speed * delta)
 	if _direct_free_smooth < 0.999:
 		cam_pos = pivot.lerp(cam_pos, _direct_free_smooth)
 	return Transform3D(look_basis, cam_pos)
@@ -2672,7 +2590,7 @@ func _lantern_read_target(from: Transform3D) -> Transform3D:
 	var flame: Vector3 = held_lantern.focus_point() if held_lantern.has_method("focus_point") else held_lantern.global_position
 	var dir := (flame - from.origin)
 	var dist := dir.length()
-	var eye := from.origin + dir.normalized() * minf(LANTERN_READ_PUSH, maxf(dist - 0.35, 0.0))
+	var eye := from.origin + dir.normalized() * minf(camera_feel.lantern_read_push, maxf(dist - 0.35, 0.0))
 	var b := Basis.looking_at(flame - eye, Vector3.UP)
 	return Transform3D(b, eye)
 
@@ -2706,15 +2624,15 @@ func _tight_target(pivot: Vector3) -> float:
 	_ray_query.exclude = excl
 	for s in [1.0, -1.0]:
 		_ray_query.from = pivot
-		_ray_query.to = pivot + right * s * TIGHT_CLEARANCE
-		total += pivot.distance_to(_ray_result.position) if space.intersect_ray_into(_ray_query, _ray_result) else TIGHT_CLEARANCE
-	return 1.0 if total < TIGHT_CLEARANCE else 0.0
+		_ray_query.to = pivot + right * s * camera_feel.tight_clearance
+		total += pivot.distance_to(_ray_result.position) if space.intersect_ray_into(_ray_query, _ray_result) else camera_feel.tight_clearance
+	return 1.0 if total < camera_feel.tight_clearance else 0.0
 
 
 func _update_crouch_capsule(delta: float) -> void:
 	if _capsule_shape == null or _collision_shape == null:
 		return
-	var target_h := CROUCH_CAPSULE_HEIGHT if (crouching and state == EXPLORE) else CAPSULE_HEIGHT
+	var target_h := movement.crouch_capsule_height if (crouching and state == EXPLORE) else movement.capsule_height
 	var next_h := move_toward(_capsule_shape.height, target_h, delta * 3.2)
 	if not is_equal_approx(next_h, _capsule_shape.height):
 		_capsule_shape.height = next_h
@@ -2796,7 +2714,7 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 		var probe_bot := 0.20 if airborne else 0.24
 		var min_h := 0.25 if airborne else 0.34
 		var max_h := 1.54
-		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * (CAPSULE_RADIUS + 0.14)
+		var probe_xz := Vector3(wall_pos.x, global_position.y, wall_pos.z) + into_wall * (movement.capsule_radius + 0.14)
 		var probe_tops: Array[float] = [probe_top]
 		var low_vent_top := maxf(wall_pos.y - global_position.y + 0.65, 1.05)
 		if low_vent_top < probe_top - 0.15:
@@ -2843,7 +2761,7 @@ func _try_start_ledge_climb(airborne: bool = false) -> bool:
 	_climb_from = global_position
 	_climb_to = best_target
 	_climb_t = 0.0
-	_climb_dur = 0.62
+	_climb_dur = movement.climb_duration
 	velocity = Vector3.ZERO
 	floor_snap_length = 0.0
 	if _char_anim != null and _char_anim.has_clip(&"climb_up"):
@@ -2859,7 +2777,7 @@ func _has_headroom_at(feet_pos: Vector3) -> bool:
 	if world == null or world.direct_space_state == null:
 		return true
 	var space := world.direct_space_state
-	var headroom_center_y := CROUCH_CAPSULE_HEIGHT + (CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT) * 0.5 + 0.02
+	var headroom_center_y := movement.crouch_capsule_height + (movement.capsule_height - movement.crouch_capsule_height) * 0.5 + 0.02
 	_stand_query.transform = Transform3D(Basis.IDENTITY, feet_pos + Vector3.UP * headroom_center_y)
 	_stand_query.collision_mask = collision_mask
 	_stand_query.exclude = [get_rid()]
@@ -2867,7 +2785,7 @@ func _has_headroom_at(feet_pos: Vector3) -> bool:
 		return false
 	# Secondary upward raycast so thin overhead duct ceilings never get missed
 	_ray_query.from = feet_pos + Vector3.UP * 0.90
-	_ray_query.to = feet_pos + Vector3.UP * (CAPSULE_HEIGHT + 0.06)
+	_ray_query.to = feet_pos + Vector3.UP * (movement.capsule_height + 0.06)
 	_ray_query.collision_mask = collision_mask
 	_ray_query.exclude = [get_rid()]
 	return not space.intersect_ray_into(_ray_query, _ray_result)
@@ -2883,29 +2801,29 @@ func _check_climb_clearance(from_pos: Vector3, target_pos: Vector3) -> int:
 	var space := world.direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var full_cap := CapsuleShape3D.new()
-	full_cap.radius = CAPSULE_RADIUS - 0.03
-	full_cap.height = CAPSULE_HEIGHT - 0.08
+	full_cap.radius = movement.capsule_radius - 0.03
+	full_cap.height = movement.capsule_height - 0.08
 	q.shape = full_cap
 	q.collision_mask = collision_mask
 	q.exclude = [get_rid()]
 	# 1. Check standing body first; if blocked by a low ceiling (e.g. 1.32m vent), fall back to crouch clearance (>= 1.15m).
 	var clearance_mode := 1
-	q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * (CAPSULE_HEIGHT * 0.5 + 0.04))
+	q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * (movement.capsule_height * 0.5 + 0.04))
 	if not space.intersect_shape(q, 1).is_empty():
 		var crouch_cap := CapsuleShape3D.new()
-		crouch_cap.radius = CAPSULE_RADIUS - 0.03
-		crouch_cap.height = 1.07
+		crouch_cap.radius = movement.capsule_radius - 0.03
+		crouch_cap.height = movement.crouch_capsule_height - 0.11
 		q.shape = crouch_cap
-		q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * (1.15 * 0.5 + 0.01))
+		q.transform = Transform3D(Basis.IDENTITY, target_pos + Vector3.UP * ((movement.crouch_capsule_height - 0.03) * 0.5 + 0.01))
 		if not space.intersect_shape(q, 1).is_empty():
 			return 0
 		clearance_mode = 2
 	# 2. Verify vertical headroom above current position so an overhang doesn't block lifting up
 	var lift_cap := CapsuleShape3D.new()
-	lift_cap.radius = CAPSULE_RADIUS - 0.04
+	lift_cap.radius = movement.capsule_radius - 0.04
 	lift_cap.height = maxf(target_pos.y - from_pos.y, 0.5)
 	q.shape = lift_cap
-	var body_h := 1.15 if clearance_mode == 2 else CAPSULE_HEIGHT
+	var body_h := movement.crouch_capsule_height - 0.03 if clearance_mode == 2 else movement.capsule_height
 	var lift_center_y := from_pos.y + body_h * 0.5 + (target_pos.y - from_pos.y) * 0.5
 	q.transform = Transform3D(Basis.IDENTITY, Vector3(from_pos.x, lift_center_y, from_pos.z))
 	if not space.intersect_shape(q, 1).is_empty():
@@ -2934,9 +2852,9 @@ func _get_stride_camera_breath() -> float:
 	if state != EXPLORE or not is_on_floor():
 		return 0.0
 	if _real_planar_speed <= 0.15:
-		return sin(_breath_phase) * 0.004 * _breath_intensity
-	var amp := 0.011 if sprinting else 0.006
-	var base_walk := two_speed_slow_walk if two_speed_mode else WALK_SPEED
+		return sin(_breath_phase) * camera_feel.idle_bob * _breath_intensity
+	var amp := camera_feel.run_bob if sprinting else camera_feel.walk_bob
+	var base_walk := two_speed_slow_walk if two_speed_mode else movement.walk_speed
 	return sin(_breath_phase) * amp * clampf(_real_planar_speed / maxf(base_walk, 0.2), 0.0, 1.0) * _breath_intensity
 
 
@@ -2962,15 +2880,15 @@ func _update_hand(delta: float) -> void:
 		_ray_query.collision_mask = camera_collision_mask
 		_ray_query.exclude = [get_rid()]
 		for dir in [fwd, (fwd + side).normalized(), side]:
-			var reach := HAND_PROBE + absf(HAND_REST.x) * 0.5
+			var reach := carry_feel.hand_probe + absf(HAND_REST.x) * 0.5
 			_ray_query.from = from
 			_ray_query.to = from + dir * reach
 			var hit := space.intersect_ray(_ray_query)
 			if not hit.is_empty():
 				var gap := from.distance_to(hit["position"] as Vector3) - absf(HAND_REST.x) * 0.5
-				tuck = maxf(tuck, 1.0 - smoothstep(HAND_PROBE - 0.12, HAND_PROBE, gap))
+				tuck = maxf(tuck, 1.0 - smoothstep(carry_feel.hand_probe - 0.12, carry_feel.hand_probe, gap))
 	_hand_tuck = lerpf(_hand_tuck, tuck, Feel.exp_damp(14.0, delta))
-	hand.position = HAND_REST + (CHEST - HAND_REST).normalized() * HAND_RETRACT * _hand_tuck
+	hand.position = HAND_REST + (CHEST - HAND_REST).normalized() * carry_feel.hand_retract * _hand_tuck
 	# A short pendulum sway from acceleration (body-local), damped.
 	var acc := (velocity - _last_velocity) / maxf(delta, 1e-4)
 	var local_acc := Basis(Vector3.UP, body_yaw).inverse() * acc
@@ -2986,8 +2904,8 @@ func _update_fade() -> void:
 	var hide_near := false
 	if state == EXPLORE and view == VIEW_SHOULDER:
 		var eff_arm := arm * _direct_free_smooth
-		a = lerpf(DITHER_MIN_ALPHA, 1.0, clampf((eff_arm - DITHER_END) / (DITHER_START - DITHER_END), 0.0, 1.0))
-		hide_near = (eff_arm < NEAR_HIDE_ENTER) or (_near_hidden and eff_arm < NEAR_HIDE_EXIT)
+		a = lerpf(camera_feel.dither_min_alpha, 1.0, clampf((eff_arm - camera_feel.dither_end) / maxf(camera_feel.dither_start - camera_feel.dither_end, 0.001), 0.0, 1.0))
+		hide_near = (eff_arm < camera_feel.near_hide_enter) or (_near_hidden and eff_arm < camera_feel.near_hide_exit)
 	if hide_near != _near_hidden:
 		_near_hidden = hide_near
 		var should_hide := is_first_person() or hide_near
@@ -3088,7 +3006,7 @@ func _probe_push_target(wish_dir: Vector3, desired_speed: float, delta: float) -
 				_push_speed = maxf(rb.linear_velocity.dot(push_dir), 0.0)
 			_push_target = rb
 			_push_normal = n
-			_push_grace_timer = PUSH_GRACE_TIME
+			_push_grace_timer = movement.push_grace_time
 			return
 	_push_grace_timer = maxf(0.0, _push_grace_timer - delta)
 	if _push_grace_timer <= 0.0 or not is_instance_valid(_push_target) or _push_target == held_two_handed or _push_target == riding_ball or _push_target.freeze:
@@ -3205,7 +3123,7 @@ func try_mount_ball(target_ball: RigidBody3D = null) -> bool:
 	if ball == _dismounted_ball and _ride_regrab_cooldown > 0.0:
 		return false
 	var br := _get_ball_radius(ball)
-	var ball_top := ball.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE)
+	var ball_top := ball.global_position + Vector3.UP * (br + movement.ride_foot_clearance)
 	if not _has_ride_headroom_at(ball_top, ball):
 		return false
 	if crouching:
@@ -3214,7 +3132,7 @@ func try_mount_ball(target_ball: RigidBody3D = null) -> bool:
 	riding_ball = ball
 	_mount_from = global_position
 	_mount_t = 0.0
-	_mount_dur = float(prof.get("mount_time", 0.28))
+	_mount_dur = float(prof.get("mount_time", movement.mount_duration))
 	_action_state = &"mounting_ball"
 	_ride_balance_offset = Vector3.ZERO
 	_ride_balance_vel = Vector3.ZERO
@@ -3259,7 +3177,7 @@ func dismount_ball(wish_dir: Vector3 = Vector3.ZERO, jump_off := false) -> void:
 				break
 	velocity = Vector3(v_horiz.x, jump_velocity * 1.05, v_horiz.z)
 	_dismounted_ball = ball
-	_ride_regrab_cooldown = RIDE_REGRAB_COOLDOWN
+	_ride_regrab_cooldown = movement.ride_regrab_cooldown
 	riding_ball = null
 	_mount_t = 1.0
 	_ride_balance_offset = Vector3.ZERO
@@ -3270,7 +3188,7 @@ func dismount_ball(wish_dir: Vector3 = Vector3.ZERO, jump_off := false) -> void:
 	floor_snap_length = 0.0
 	_jump_buffer_timer = 0.0
 	_coyote_timer = 0.0
-	_dismount_jump_lock_timer = DISMOUNT_JUMP_LOCK
+	_dismount_jump_lock_timer = movement.dismount_jump_lock
 	if _stair_stepper != null:
 		_stair_stepper.reset(false)
 	if _char_anim != null and _char_anim.has_clip(&"jump_start"):
@@ -3312,7 +3230,7 @@ func _find_nearby_rideable_ball() -> RigidBody3D:
 			continue
 		var br := _get_ball_radius(rb)
 		var d_xz := Vector2(rb.global_position.x - global_position.x, rb.global_position.z - global_position.z).length()
-		var max_reach := br + CAPSULE_RADIUS + 0.65
+		var max_reach := br + movement.capsule_radius + 0.65
 		if d_xz > max_reach:
 			continue
 		if absf(rb.global_position.y - (global_position.y + br)) > 0.85:
@@ -3350,7 +3268,7 @@ func _try_airborne_mount_ball() -> bool:
 		var d_xz := Vector2(global_position.x - rb.global_position.x, global_position.z - rb.global_position.z).length()
 		var dy := global_position.y - rb.global_position.y
 		if d_xz <= br * 0.78 and dy >= br * 0.65 and dy <= br + 0.28:
-			var ball_top := rb.global_position + Vector3.UP * (br + RIDE_FOOT_CLEARANCE)
+			var ball_top := rb.global_position + Vector3.UP * (br + movement.ride_foot_clearance)
 			if not _has_ride_headroom_at(ball_top, rb):
 				continue
 			if crouching:
@@ -3385,11 +3303,11 @@ func _tick_dismount_exception(delta: float) -> void:
 	# Only restore collision once the player capsule has fully cleared the ball envelope
 	var br := _get_ball_radius(_dismounted_ball)
 	var bpos := _dismounted_ball.global_position
-	var cap_bot := global_position + Vector3.UP * CAPSULE_RADIUS
-	var cap_top := global_position + Vector3.UP * (CAPSULE_HEIGHT - CAPSULE_RADIUS)
+	var cap_bot := global_position + Vector3.UP * movement.capsule_radius
+	var cap_top := global_position + Vector3.UP * (movement.capsule_height - movement.capsule_radius)
 	var closest_y := clampf(bpos.y, cap_bot.y, cap_top.y)
 	var closest_pt := Vector3(global_position.x, closest_y, global_position.z)
-	if closest_pt.distance_to(bpos) > br + CAPSULE_RADIUS + 0.06:
+	if closest_pt.distance_to(bpos) > br + movement.capsule_radius + 0.06:
 		remove_collision_exception_with(_dismounted_ball)
 		_dismounted_ball = null
 
@@ -3410,7 +3328,7 @@ func _get_ball_ride_profile(ball: RigidBody3D) -> Dictionary:
 		"brake": 12.0,
 		"turn_accel": 14.0,
 		"coast_damp": 0.85,
-		"mount_time": 0.28,
+		"mount_time": movement.mount_duration,
 		"cam_height_bonus": 0.15,
 		"cam_arm_bonus": 0.25,
 		"pedal_anim_scale": 1.15,
@@ -3427,14 +3345,14 @@ func _has_ride_headroom_at(feet_pos: Vector3, ball: RigidBody3D) -> bool:
 	var excl: Array[RID] = [get_rid()]
 	if is_instance_valid(ball):
 		excl.append(ball.get_rid())
-	var headroom_center_y := CROUCH_CAPSULE_HEIGHT + (CAPSULE_HEIGHT - CROUCH_CAPSULE_HEIGHT) * 0.5 + 0.02
+	var headroom_center_y := movement.crouch_capsule_height + (movement.capsule_height - movement.crouch_capsule_height) * 0.5 + 0.02
 	_stand_query.transform = Transform3D(Basis.IDENTITY, feet_pos + Vector3.UP * headroom_center_y)
 	_stand_query.collision_mask = collision_mask
 	_stand_query.exclude = excl
 	if not space.intersect_shape(_stand_query, 1).is_empty():
 		return false
 	_ray_query.from = feet_pos + Vector3.UP * 0.90
-	_ray_query.to = feet_pos + Vector3.UP * (CAPSULE_HEIGHT + 0.06)
+	_ray_query.to = feet_pos + Vector3.UP * (movement.capsule_height + 0.06)
 	_ray_query.collision_mask = collision_mask
 	_ray_query.exclude = excl
 	return not space.intersect_ray_into(_ray_query, _ray_result)
@@ -3640,16 +3558,16 @@ func dismount_interactive_prop(apply_launch_velocity: Vector3 = Vector3.ZERO, al
 
 	if not final_launch.is_finite():
 		final_launch = Vector3.ZERO
-	elif final_launch.length_squared() > MAX_PROP_LAUNCH_SPEED * MAX_PROP_LAUNCH_SPEED:
-		final_launch = final_launch.normalized() * MAX_PROP_LAUNCH_SPEED
+	elif final_launch.length_squared() > movement.max_prop_launch_speed * movement.max_prop_launch_speed:
+		final_launch = final_launch.normalized() * movement.max_prop_launch_speed
 
 	set_physics_process(true)
 	velocity = final_launch
 	floor_snap_length = 0.0
 	_jump_buffer_timer = 0.0
 	_coyote_timer = 0.0
-	_dismount_jump_lock_timer = DISMOUNT_JUMP_LOCK
-	_mount_prop_cooldown = MOUNT_REGRAB_COOLDOWN
+	_dismount_jump_lock_timer = movement.dismount_jump_lock
+	_mount_prop_cooldown = movement.mount_regrab_cooldown
 	if _input_buf != null:
 		_input_buf.consume_action(&"jump")
 		_input_buf.consume_coyote()
@@ -3692,7 +3610,7 @@ func _tick_mounted_interactive_prop(
 			prop.hop()
 		var spin := 0.0
 		if controls and _is_window_focused() and not _has_active_modal():
-			spin = float(Input.is_physical_key_pressed(KEY_Q)) - float(Input.is_physical_key_pressed(KEY_C))
+			spin = float(Input.is_physical_key_pressed(Tuning.key_spin_left)) - float(Input.is_physical_key_pressed(Tuning.key_spin_right))
 		yaw = wrapf(yaw + spin * 2.5 * delta, -PI, PI)
 		prop.apply_sit_scoot_input(Basis(Vector3.UP, yaw) * Vector3(raw_axes.x, 0, raw_axes.y), 0.0, sprint_held, delta)
 		if prop.has_method("steer_seat"):
@@ -3738,10 +3656,10 @@ func _can_board_cart(cart: RigidBody3D) -> bool:
 	var space := get_world_3d().direct_space_state
 	var query := PhysicsShapeQueryParameters3D.new()
 	var clearance := CapsuleShape3D.new()
-	clearance.radius = CAPSULE_RADIUS
-	clearance.height = CAPSULE_HEIGHT
+	clearance.radius = movement.capsule_radius
+	clearance.height = movement.capsule_height
 	query.shape = clearance
-	query.transform.origin = anchor + Vector3.UP * (CAPSULE_HEIGHT * 0.5)
+	query.transform.origin = anchor + Vector3.UP * (movement.capsule_height * 0.5)
 	query.collision_mask = collision_mask
 	query.exclude = [get_rid(), cart.get_rid()]
 	if not space.intersect_shape(query, 1).is_empty():
@@ -3766,7 +3684,7 @@ func _follow_cart_handle(cart: RigidBody3D, delta: float) -> void:
 	if not get_world_3d().direct_space_state.intersect_ray_into(_ray_query, _ray_result) or _ray_result.normal.y < 0.75:
 		dismount_interactive_prop()
 		return
-	target.y = _ray_result.position.y + CAPSULE_RADIUS * (1.0 / _ray_result.normal.y - 1.0) + 0.001
+	target.y = _ray_result.position.y + movement.capsule_radius * (1.0 / _ray_result.normal.y - 1.0) + 0.001
 	if target.y - global_position.y > 0.18:
 		_stop_blocked_cart(cart)
 		return

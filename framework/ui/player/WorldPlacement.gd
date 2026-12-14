@@ -53,7 +53,7 @@ func _physics_process(_delta: float) -> void:
 		_clear_cart_selection()
 	visible = false
 	deployment = {}
-	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or (player._throw_lmb_held and player._throw_charge_time >= player.THROW_QUICK_THRESHOLD):
+	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or (player._throw_lmb_held and player._throw_charge_time >= player.carry_feel.throw_quick_threshold):
 		return
 	if player.is_diving() or player.water_release_ready() or player.is_riding_ball() or player.is_hand_item_locked():
 		valid = false

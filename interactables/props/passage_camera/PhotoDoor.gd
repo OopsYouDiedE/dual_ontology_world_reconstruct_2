@@ -22,8 +22,8 @@ static func safe_spot(player: ShoulderPlayer3D, base: Vector3) -> Variant:
 	var space := player.get_world_3d().direct_space_state
 	var probe := PhysicsShapeQueryParameters3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.height = player.CAPSULE_HEIGHT + 0.05
-	capsule.radius = player.CAPSULE_RADIUS + 0.055
+	capsule.height = player.movement.capsule_height + 0.05
+	capsule.radius = player.movement.capsule_radius + 0.055
 	probe.shape = capsule
 	probe.collision_mask = 7
 	probe.exclude = [player.get_rid()]

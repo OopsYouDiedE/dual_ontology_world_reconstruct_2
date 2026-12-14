@@ -1,6 +1,8 @@
 extends RefCounted
 ## Keyboard and pointer routing after GUI controls, surface placement and menus.
 ## The click used to regain mouse look cannot also start a throw.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 	if not player.controls or not player._is_window_focused() or player._has_active_modal():
 		return
@@ -16,7 +18,7 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 		player.get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
-		var drag_look: bool = (event.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0 and player._rmb_throw_cancel_grace <= 0.0
+		var drag_look: bool = (event.button_mask & Tuning.drag_mask) != 0 and player._rmb_throw_cancel_grace <= 0.0
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or drag_look:
 			player.look(event.relative * player.camera_feel.mouse_gain)
 		return
@@ -30,7 +32,7 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-	if exploring and key == KEY_F1:
+	if exploring and key == Tuning.key_capture:
 		var guard := player.get_node_or_null("/root/WindowFocusMouseGuard")
 		if guard != null:
 			guard.set_mouse_look(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED)
@@ -41,5 +43,5 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 
 static func lantern_inspect_pressed() -> bool:
 	return Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) or (
-		Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(Tuning.cancel_button)
 	)

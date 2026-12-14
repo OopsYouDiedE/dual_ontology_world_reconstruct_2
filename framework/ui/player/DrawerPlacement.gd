@@ -1,5 +1,7 @@
 extends Node
 ## Drawer focus and two-way transfer between a physical grid and the docked bag.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 const SLOT_INVENTORY_SCRIPT := preload("res://framework/inventory/SlotInventory.gd")
 const INVENTORY_HUD_SCRIPT := preload("res://framework/inventory/InventoryHud.gd")
 var _inventory: SLOT_INVENTORY_SCRIPT
@@ -147,7 +149,7 @@ func _refresh_gaze_camera() -> void:
 	var vp_size: Vector2 = vp.get_visible_rect().size if vp != null else Vector2(1280.0, 720.0)
 	var aspect: float = vp_size.x / maxf(vp_size.y, 1.0)
 	var reserve_right: float = get_reserved_right_fraction()
-	var cam_xf: Transform3D = _drawer.get_inspect_camera_transform(reserve_right, ShoulderPlayer3D.TABLE_FOV, aspect)
+	var cam_xf: Transform3D = _drawer.get_inspect_camera_transform(reserve_right, _player.camera_feel.table_fov, aspect)
 	if _player.state == ShoulderPlayer3D.TABLE_FOCUS:
 		_player.set_table_focus_target(cam_xf, 0.20)
 	else:
@@ -466,7 +468,7 @@ func _input(event: InputEvent) -> void:
 	# Walking away closes both the docked bag and its camera owner.
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code: Key = event.physical_keycode if event.physical_keycode else event.keycode
-		if code in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_E] and not get_viewport().gui_get_focus_owner() is LineEdit:
+		if code in [Tuning.key_move_up, Tuning.key_move_left, Tuning.key_move_down, Tuning.key_move_right, Tuning.key_interact] and not get_viewport().gui_get_focus_owner() is LineEdit:
 			if _modal_guard().get_top_modal_id() in [GAZE_MODAL_ID, INVENTORY_HUD_SCRIPT.MODAL_ID]:
 				_exit_gaze_mode()
 				get_viewport().set_input_as_handled()
@@ -482,7 +484,7 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey:
 			var ke := event as InputEventKey
 			var kc: int = ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
-			if ke.pressed and not ke.echo and kc == KEY_R:
+			if ke.pressed and not ke.echo and kc == Tuning.key_rotate:
 				want_rotate = true
 		if want_rotate:
 			if _ItemData.can_rotate_item(_press_item_data):
@@ -563,7 +565,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ke := event as InputEventKey
 		var key_code: int = ke.physical_keycode if ke.physical_keycode != KEY_NONE else ke.keycode
 		match key_code:
-			KEY_E:
+			Tuning.key_interact:
 				if _gazing_drawer:
 					_drawer.set_open(false, false)
 					_exit_gaze_mode()

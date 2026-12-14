@@ -1,6 +1,8 @@
 class_name InventoryHud
 extends CanvasLayer
 ## Player equipment, world containers and docked surface inventory.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 const UiTheme := preload("res://framework/ui/UiTheme.gd")
 const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
@@ -14,8 +16,6 @@ signal menu_toggled(is_open: bool)
 signal item_read_requested(container_id: StringName, uid: String, item: Dictionary)
 
 const MODAL_ID := &"inventory_hud"
-const NORMAL_HUD_ALPHA := 0.50
-const FULL_NOTICE_DURATION := 1.45
 
 # Unified cell scale so item proportions stay 1:1 across Pocket, Backpack, and Crates
 const UNIFIED_CELL_PX := 44.0
@@ -159,7 +159,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var want_rotate := false
 		if event is InputEventKey:
 			var ke := event as InputEventKey
-			if ke.pressed and not ke.echo and _key_code(ke) == KEY_R:
+			if ke.pressed and not ke.echo and _key_code(ke) == Tuning.key_rotate:
 				want_rotate = true
 		if want_rotate:
 			var drag_data: Variant = get_viewport().gui_get_drag_data()
@@ -193,27 +193,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _menu_open and _key_code(ke) in reserved_world_keys:
 			return
 		match _key_code(ke):
-			KEY_I, KEY_TAB, KEY_B:
+			Tuning.key_bag, Tuning.key_bag_alt, Tuning.key_bag_extra:
 				toggle_menu()
 				get_viewport().set_input_as_handled()
-			KEY_P:
+			Tuning.key_pin:
 				if _menu_open and _hovered_container != null and not _hovered_uid.is_empty():
 					_inventory.toggle_pin(_hovered_container, _hovered_uid)
 					_play_ui_sfx(&"click")
 					get_viewport().set_input_as_handled()
-			KEY_L:
+			Tuning.key_lock:
 				if _menu_open and _hovered_container != null and not _hovered_uid.is_empty():
 					_inventory.toggle_lock(_hovered_container, _hovered_uid)
 					_play_ui_sfx(&"click")
 					get_viewport().set_input_as_handled()
-			KEY_F:
+			Tuning.key_swap:
 				if _inventory.swap_hands():
 					_play_ui_sfx(&"snap")
 					get_viewport().set_input_as_handled()
 				elif _inventory.get_item(_SlotInventory.SLOT_LEFT_HAND).get("left_wrist", false):
 					_show_notice("左腕装备不能换手，按 Q 卸下或 H 收纳", UiTheme.WARN)
 					get_viewport().set_input_as_handled()
-			KEY_H:
+			Tuning.key_stow:
 				var hand := _inventory.active_hand_id()
 				var p := _inventory.get_storage_container(hand).get_placement_in_slot(0)
 				if not p.is_empty():
@@ -232,7 +232,7 @@ func _unhandled_input(event: InputEvent) -> void:
 						else:
 							_play_ui_sfx(&"invalid")
 					get_viewport().set_input_as_handled()
-			KEY_Q:
+			Tuning.key_drop:
 				if _inventory.has_quick_place_handler():
 					var from_hand := _inventory.active_hand_id()
 					if _inventory.try_quick_place_hand():
@@ -335,7 +335,7 @@ func _ensure_ui() -> void:
 	_radial_hud.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_radial_hud.offset_left = 18.0
 	_radial_hud.offset_bottom = -16.0
-	_radial_hud.modulate = Color(1.0, 1.0, 1.0, NORMAL_HUD_ALPHA)
+	_radial_hud.modulate = Color(1.0, 1.0, 1.0, Tuning.hud_alpha)
 	_radial_hud.slot_clicked.connect(_on_radial_slot_clicked)
 	_root.add_child(_radial_hud)
 	_root.resized.connect(_fit_workspace)
@@ -591,7 +591,7 @@ func _apply_menu_visibility() -> void:
 
 	if _radial_hud != null:
 		_radial_hud.visible = not show_full_menu
-		_radial_hud.modulate = Color(1.0, 1.0, 1.0, NORMAL_HUD_ALPHA)
+		_radial_hud.modulate = Color(1.0, 1.0, 1.0, Tuning.hud_alpha)
 
 	if _menu_scrim != null:
 		_menu_scrim.visible = show_full_menu
@@ -615,7 +615,7 @@ func _is_item_readable(item: Dictionary) -> bool:
 
 
 func _on_grid_item_clicked(container: _Container, placement: Dictionary, button: int) -> void:
-	if placement.is_empty() or button != MOUSE_BUTTON_LEFT or not Input.is_key_pressed(KEY_SHIFT) or not _inventory.has_quick_place_handler():
+	if placement.is_empty() or button != MOUSE_BUTTON_LEFT or not Input.is_key_pressed(Tuning.key_quick) or not _inventory.has_quick_place_handler():
 		return
 	_handle_item_quick_action(container, str(placement.get("uid", "")))
 
@@ -952,8 +952,8 @@ func _show_notice(text: String, color: Color) -> void:
 	if _notice_tween != null and _notice_tween.is_valid():
 		_notice_tween.kill()
 	_notice_tween = create_tween()
-	_notice_tween.tween_interval(FULL_NOTICE_DURATION * 0.55)
-	_notice_tween.tween_property(_notice_label, "modulate:a", 0.0, FULL_NOTICE_DURATION * 0.45)
+	_notice_tween.tween_interval(Tuning.notice_duration * 0.55)
+	_notice_tween.tween_property(_notice_label, "modulate:a", 0.0, Tuning.notice_duration * 0.45)
 	_notice_tween.finished.connect(func() -> void:
 		if is_instance_valid(_notice_label):
 			_notice_label.visible = false

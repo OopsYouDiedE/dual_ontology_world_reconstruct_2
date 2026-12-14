@@ -3,10 +3,9 @@ extends RefCounted
 ## Timed action input buffer, explicit UE5-Soulslike animation window latch,
 ## coyote-time tracker (with grounded reset fix), and variable jump gravity helper.
 
-const DEFAULT_WINDOW_SEC := 0.14
-const DEFAULT_COYOTE_SEC := 0.12
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 
-var coyote_duration: float = DEFAULT_COYOTE_SEC
+var coyote_duration: float = Tuning.movement.coyote_time
 var airborne_elapsed: float = 0.0
 
 var _buffered: Dictionary = {}
@@ -14,12 +13,12 @@ var _open_windows: Dictionary = {}
 var _coyote_consumed: bool = false
 
 
-func _init(p_coyote_duration: float = DEFAULT_COYOTE_SEC) -> void:
+func _init(p_coyote_duration: float = Tuning.movement.coyote_time) -> void:
 	coyote_duration = maxf(0.0, p_coyote_duration)
 
 
 ## Buffers an action for window_sec seconds (retains the longer remaining window if already buffered).
-func buffer_action(action: StringName, window_sec: float = DEFAULT_WINDOW_SEC) -> void:
+func buffer_action(action: StringName, window_sec: float = Tuning.movement.action_buffer) -> void:
 	if action == &"" or window_sec <= 0.0:
 		return
 	var existing: float = float(_buffered.get(action, 0.0))

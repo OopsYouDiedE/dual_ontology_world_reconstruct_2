@@ -3,7 +3,7 @@ extends SceneTree
 ## - FeelProfile backward compatibility + half-life damper, SmoothDamp, elliptical map, local lean
 ## - ActionInputBuffer timed buffer, expiry, explicit window latch, coyote reset, variable jump gravity
 ## - MotionFeedbackController local hitstop isolation from camera clock, Trauma^2 shake & landing decay
-## - StairStepper3D visual Y-offset decay & config + ShoulderPlayer3D frozen core constants
+## - StairStepper3D visual Y-offset decay & config + ShoulderPlayer3D profile defaults
 
 const Feel := preload("res://framework/level/FeelProfile.gd")
 const InputBuf := preload("res://framework/level/ActionInputBuffer.gd")
@@ -30,8 +30,9 @@ func run() -> void:
 	_test_feel_profile_compat_and_new_math()
 	_test_action_input_buffer()
 	_test_motion_feedback_controller()
-	_test_stair_stepper_and_shoulder_constants()
+	_test_stair_stepper_and_player_defaults()
 
+	_test_game_feel()
 	print("ACTION_FEEL_SUITE_TEST: %s (%d failed)" % ["PASS" if fails == 0 else "FAIL", fails])
 	quit(0 if fails == 0 else 1)
 
@@ -50,7 +51,7 @@ func _test_feel_profile_compat_and_new_math() -> void:
 		and is_equal_approx(Feel.ACCEL_STOP, 34.0)
 		and is_equal_approx(Feel.ACCEL_QUIET, 44.0)
 		and is_equal_approx(Feel.AIR_CONTROL, 0.20),
-		"FeelProfile legacy acceleration & air control constants unchanged"
+		"FeelProfile legacy acceleration & air control defaults unchanged"
 	)
 	check(
 		is_equal_approx(Feel.AIM_SENS_SCALE, 0.45)
@@ -58,7 +59,7 @@ func _test_feel_profile_compat_and_new_math() -> void:
 		and is_equal_approx(Feel.LAND_MIN_SPEED, 3.0)
 		and is_equal_approx(Feel.STEP_ABSORB_MIN, 0.04)
 		and is_equal_approx(Feel.STEP_ABSORB_MAX, 0.65),
-		"FeelProfile legacy aim & landing constants unchanged"
+		"FeelProfile legacy aim & landing defaults unchanged"
 	)
 
 	# 2. Legacy step_planar_velocity behavior 100% preserved
@@ -228,7 +229,7 @@ func _test_motion_feedback_controller() -> void:
 		"MotionFeedbackController decays trauma and landing_dip cleanly to rest")
 
 
-func _test_stair_stepper_and_shoulder_constants() -> void:
+func _test_stair_stepper_and_player_defaults() -> void:
 	# 1. StairStepper3D config params & visual Y offset exponential decay
 	var stepper := StairStepper.new()
 	stepper.configure(0.38, 0.10, 0.42, 4.5)
@@ -250,33 +251,80 @@ func _test_stair_stepper_and_shoulder_constants() -> void:
 	check(is_equal_approx(stepper.visual_y_offset, 0.0),
 		"StairStepper3D visual_y_offset snaps cleanly to 0.0 after settling")
 
-	# 2. ShoulderPlayer3D frozen core constants (zero-regression contract)
+	# 2. ShoulderPlayer3D profile defaults (zero-regression contract)
+	var player := ShoulderPlayer.new()
 	check(
-		is_equal_approx(ShoulderPlayer.CAPSULE_RADIUS, 0.28)
-		and is_equal_approx(ShoulderPlayer.CAPSULE_HEIGHT, 1.76)
-		and is_equal_approx(ShoulderPlayer.WALK_SPEED, 1.85)
-		and is_equal_approx(ShoulderPlayer.SPRINT_SPEED, 3.4)
-		and is_equal_approx(ShoulderPlayer.START_STOP_TIME, 0.12)
-		and is_equal_approx(ShoulderPlayer.TURN_RATE, deg_to_rad(480.0)),
-		"ShoulderPlayer3D body & movement constants unchanged"
+		is_equal_approx(player.movement.capsule_radius, 0.28)
+		and is_equal_approx(player.movement.capsule_height, 1.76)
+		and is_equal_approx(player.movement.walk_speed, 1.85)
+		and is_equal_approx(player.movement.sprint_speed, 3.4)
+		and is_equal_approx(player.movement.acceleration_time, 0.12)
+		and is_equal_approx(player.movement.turn_rate, 480.0),
+		"ShoulderPlayer3D body & movement defaults unchanged"
 	)
 	check(
-		is_equal_approx(ShoulderPlayer.PIVOT_HEIGHT, 1.54)
-		and is_equal_approx(ShoulderPlayer.SHOULDER_X, 0.32)
-		and is_equal_approx(ShoulderPlayer.ARM_LENGTH, 1.35)
-		and is_equal_approx(ShoulderPlayer.OTS_FOV, 66.0)
-		and is_equal_approx(ShoulderPlayer.TIGHT_SHOULDER_X, 0.26)
-		and is_equal_approx(ShoulderPlayer.TIGHT_ARM, 1.05)
-		and is_equal_approx(ShoulderPlayer.TIGHT_CLEARANCE, 1.8)
-		and is_equal_approx(ShoulderPlayer.LAMBDA_IN, 22.0)
-		and is_equal_approx(ShoulderPlayer.LAMBDA_OUT, 5.5)
-		and is_equal_approx(ShoulderPlayer.SHOULDER_SWAP_TIME, 0.25),
-		"ShoulderPlayer3D over-the-shoulder camera constants unchanged"
+		is_equal_approx(player.camera_feel.pivot_height, 1.54)
+		and is_equal_approx(player.camera_feel.shoulder, 0.32)
+		and is_equal_approx(player.camera_feel.arm, 1.35)
+		and is_equal_approx(player.camera_feel.ots_fov, 66.0)
+		and is_equal_approx(player.camera_feel.tight_shoulder, 0.26)
+		and is_equal_approx(player.camera_feel.tight_arm, 1.05)
+		and is_equal_approx(player.camera_feel.tight_clearance, 1.8)
+		and is_equal_approx(player.camera_feel.lambda_in, 22.0)
+		and is_equal_approx(player.camera_feel.recovery, 5.5)
+		and is_equal_approx(player.camera_feel.shoulder_swap_time, 0.25),
+		"ShoulderPlayer3D over-the-shoulder camera defaults unchanged"
 	)
 	check(
-		is_equal_approx(ShoulderPlayer.EYE_HEIGHT, 1.62)
-		and is_equal_approx(ShoulderPlayer.FP_FOV, 68.0)
-		and is_equal_approx(ShoulderPlayer.TABLE_FOV, 50.0)
-		and is_equal_approx(ShoulderPlayer.EXAMINE_FOV, 52.0),
-		"ShoulderPlayer3D first-person & desk calibration constants unchanged"
+		is_equal_approx(player.camera_feel.eye_height, 1.62)
+		and is_equal_approx(player.camera_feel.fp_fov, 68.0)
+		and is_equal_approx(player.camera_feel.table_fov, 50.0)
+		and is_equal_approx(player.camera_feel.examine_fov, 52.0),
+		"ShoulderPlayer3D first-person & desk calibration defaults unchanged"
 	)
+	player.free()
+
+
+func _test_game_feel() -> void:
+	const tuning := preload("res://gameplay/player/GameFeel.tres")
+	var player := ShoulderPlayer.new()
+	var hud := DualModeInteractionHud.new()
+	check(player.movement == tuning.movement and player.camera_feel == tuning.camera
+		and player.carry_feel == tuning.carry and hud.interaction_profile == tuning.interaction,
+		"GameFeel provides all four shared profiles")
+	check(is_equal_approx(player.jump_velocity, 4.4) and is_equal_approx(player.gravity, 16.5)
+		and is_equal_approx(player.coyote_time, 0.12) and is_equal_approx(player.jump_buffer_time, 0.12)
+		and is_equal_approx(player.carry_feel.throw_quick_threshold, 0.24)
+		and is_equal_approx(player.carry_feel.full_charge, 0.82)
+		and is_equal_approx(hud.interaction_profile.dist_selected, 2.85),
+		"Jump, throw and selection defaults unchanged")
+	var local_motion := tuning.movement.duplicate()
+	local_motion.jump_velocity = 6.0
+	local_motion.two_speed_slow_walk = 1.4
+	player.movement = local_motion
+	player.set_two_speed_mode(true)
+	check(is_equal_approx(player.jump_velocity, 6.0) and is_equal_approx(player.two_speed_slow_walk, 1.4)
+		and not tuning.movement.two_speed_mode and is_equal_approx(tuning.movement.jump_velocity, 4.4),
+		"Scene-specific movement settings stay local")
+	var local_camera := tuning.camera.duplicate()
+	local_camera.ots_pitch_max = 23.0
+	player.camera_feel = local_camera
+	player._apply_look_delta(Vector2(0.0, PI))
+	check(is_equal_approx(player.pitch, deg_to_rad(23.0)), "Camera uses configured pitch limits")
+	player.free()
+	hud.free()
+
+	var custom := tuning.duplicate()
+	custom.swap_throw_buttons = true
+	check(custom.throw_button == MOUSE_BUTTON_RIGHT and custom.cancel_button == MOUSE_BUTTON_LEFT
+		and custom.drag_mask == MOUSE_BUTTON_MASK_LEFT, "Throw, cancel and drag swap together")
+	var before := InputMap.action_get_events(&"move_up")
+	custom.key_move_up = KEY_K
+	custom.apply_primary_keys()
+	custom.apply_primary_keys()
+	var after := InputMap.action_get_events(&"move_up")
+	check(after.size() == before.size() and after[0].physical_keycode == KEY_K
+		and before.slice(1) == after.slice(1), "Rebinding keeps arrow keys and gamepad events")
+	tuning.apply_primary_keys()
+	check(InputMap.action_get_events(&"move_up")[0].physical_keycode == before[0].physical_keycode,
+		"Primary key can be restored without modifying project settings")

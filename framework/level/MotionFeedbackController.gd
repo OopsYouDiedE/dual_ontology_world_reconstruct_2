@@ -3,14 +3,15 @@ extends RefCounted
 ## Local hitstop (without touching Engine.time_scale), Trauma^2 6D Perlin camera shake,
 ## dynamic FOV pulse, and landing compression spring controller.
 
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const FeelProfile := preload("res://framework/level/FeelProfile.gd")
 
 const _AXIS_SEEDS := [11.3, 29.7, 47.1, 67.9, 89.3, 113.7]
 
 var actor_time_scale: float = 1.0
 var trauma: float = 0.0
-var trauma_decay: float = 1.6
-var noise_frequency: float = 18.0
+var trauma_decay: float = Tuning.trauma_decay
+var noise_frequency: float = Tuning.noise_frequency
 
 var max_offset: Vector3 = Vector3(0.06, 0.06, 0.03)
 var max_rotation_rad: Vector3 = Vector3(0.035, 0.035, 0.045)
@@ -19,14 +20,14 @@ var shake_offset: Vector3 = Vector3.ZERO
 var shake_rotation_rad: Vector3 = Vector3.ZERO
 
 var fov_offset: float = 0.0
-var fov_return_smooth_time: float = 0.14
-var fov_target_half_life: float = 0.08
+var fov_return_smooth_time: float = Tuning.fov_return_smooth_time
+var fov_target_half_life: float = Tuning.fov_target_half_life
 var fov_min_offset: float = -18.0
 var fov_max_offset: float = 24.0
 
 var landing_dip: float = 0.0
-var landing_smooth_time: float = 0.09
-var landing_target_half_life: float = 0.06
+var landing_smooth_time: float = Tuning.landing_smooth_time
+var landing_target_half_life: float = Tuning.landing_target_half_life
 
 var _hitstop_remaining: float = 0.0
 var _hitstop_scale: float = 1.0

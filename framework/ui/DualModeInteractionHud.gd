@@ -1,8 +1,9 @@
 extends Control
 class_name DualModeInteractionHud
 
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const InteractionProfile := preload("res://framework/interaction/InteractionProfile.gd")
-@export var interaction_profile: InteractionProfile = preload("res://framework/interaction/InteractionProfile.tres")
+@export var interaction_profile: InteractionProfile = Tuning.interaction
 ## Universal Dual-Mode (Aggregated C+ / Distributed Detroit) Three-State Spatial Interaction HUD
 ## for all levels.
 ##
@@ -27,21 +28,6 @@ signal focus_changed(target_id: StringName)
 enum Mode { AGGREGATED_CPLUS = 0, DISTRIBUTED_DETROIT = 1 }
 enum State { NONE, POTENTIAL, ACTIVATABLE, SELECTED }
 
-const DIST_POTENTIAL := 9.5
-const DIST_ACTIVATABLE := 4.6
-const DIST_SELECTED := 2.85
-const MAX_VERTICAL_DELTA := 2.35
-const TEAMMATE_MAX_VERTICAL_DELTA := 5.0
-const FORCE_MAX_VERTICAL_DELTA := 12.0
-## Focus hysteresis: a focused target keeps the focus inside a wider cone (enter cone + this, or
-## the group's own `aim_keep`), and is let go only after it has been outside that cone for
-## interaction_profile.release_time, so a small mouse tremor never swaps the prompt under the player's finger.
-## Score handicap a challenger must beat to take the focus from the current holder.
-const FOCUS_STICKY_BONUS := 6.0
-## E repeat guard: presses closer together than this are swallowed.
-## After an interaction, a newly focused target must hold the focus this long before E acts on
-## it: mashing E at a bedside picks up one thing, not everything in turn.
-
 const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 var COL_BRASS := Palette.accent
 var COL_BRASS_HI := Palette.accent
@@ -50,10 +36,6 @@ var COL_INK_2 := Palette.muted
 var COL_BG_DARK := Palette.background
 var COL_BG_SOFT := Palette.raised
 var COL_BLOCKED := Palette.danger
-
-const FOCUS_PULSE_S := 0.12
-const CONFIRM_PULSE_S := 0.16
-const BLOCKED_PULSE_S := 0.14
 
 var mode: int = Mode.AGGREGATED_CPLUS
 var active_enabled := false
@@ -154,13 +136,13 @@ func show_toast(msg: String, duration := 2.4) -> void:
 	queue_redraw()
 
 func pulse_confirm() -> void:
-	_confirm_timer = CONFIRM_PULSE_S
+	_confirm_timer = interaction_profile.confirm_pulse_s
 	_blocked_timer = 0.0
 	UiAudio.play_ui_sound(self, &"confirm")
 	queue_redraw()
 
 func pulse_blocked() -> void:
-	_blocked_timer = BLOCKED_PULSE_S
+	_blocked_timer = interaction_profile.blocked_pulse_s
 	_confirm_timer = 0.0
 	UiAudio.play_ui_sound(self, &"blocked")
 	queue_redraw()
@@ -286,11 +268,11 @@ func handle_input(event: InputEvent, allow_interact := true) -> bool:
 		return trigger_selected()
 	if event is InputEventKey and event.pressed and not event.echo:
 		var code := (event as InputEventKey).physical_keycode
-		if code == KEY_V:
+		if code == Tuning.key_toggle_interaction_ui:
 			toggle_mode()
 			return true
 		if allow_interact and is_selected_active():
-			if code == KEY_E:
+			if code == Tuning.key_interact:
 				return trigger_selected()
 			if mode == Mode.AGGREGATED_CPLUS and _active_cplus_items().size() > 1:
 				if code >= KEY_1 and code <= KEY_9:
@@ -395,11 +377,11 @@ func _evaluate_states() -> void:
 	for g in groups:
 		var gid := str(g.get("id", ""))
 		var anchor: Vector3 = g.get("anchor_world", Vector3.ZERO)
-		var d_sel := float(g.get("dist_selected", DIST_SELECTED))
-		var d_act := float(g.get("dist_activatable", DIST_ACTIVATABLE))
-		var d_pot := float(g.get("dist_potential", DIST_POTENTIAL))
+		var d_sel := float(g.get("dist_selected", interaction_profile.dist_selected))
+		var d_act := float(g.get("dist_activatable", interaction_profile.dist_activatable))
+		var d_pot := float(g.get("dist_potential", interaction_profile.dist_potential))
 		var force_sel := bool(g.get("force_selected", false))
-		var default_dy := FORCE_MAX_VERTICAL_DELTA if force_sel else (TEAMMATE_MAX_VERTICAL_DELTA if bool(g.get("teammate", false)) else MAX_VERTICAL_DELTA)
+		var default_dy := interaction_profile.force_max_vertical_delta if force_sel else (interaction_profile.teammate_max_vertical_delta if bool(g.get("teammate", false)) else interaction_profile.max_vertical_delta)
 		var max_dy := float(g.get("max_vertical_delta", default_dy))
 		if absf(anchor.y - _player_pos.y) > max_dy:
 			_group_states[gid] = State.NONE
@@ -421,7 +403,7 @@ func _evaluate_states() -> void:
 				in_cone = _time - _cplus_out_since < interaction_profile.release_time
 		if force_sel or in_cone:
 			gst = State.ACTIVATABLE
-			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5 - (FOCUS_STICKY_BONUS if holder else 0.0))
+			var score := (-10.0 - 5.0 * float(g.get("force_priority", 0))) if force_sel else (ang + d * 2.5 - (interaction_profile.focus_sticky_bonus if holder else 0.0))
 			if not force_sel and g.has("focus_bias"):
 				score = maxf(-5.0, score - float(g.get("focus_bias", 0.0)))
 			if score < best_sel_score:
@@ -470,11 +452,11 @@ func _evaluate_states() -> void:
 		for h in g.get("hotspots", []):
 			var hid := str(h.get("id", ""))
 			var wpos: Vector3 = h.get("world_pos", g.get("anchor_world", Vector3.ZERO))
-			var d_sel := float(h.get("dist_selected", g.get("dist_selected", DIST_SELECTED)))
-			var d_act := float(h.get("dist_activatable", g.get("dist_activatable", DIST_ACTIVATABLE)))
-			var d_pot := float(h.get("dist_potential", g.get("dist_potential", DIST_POTENTIAL)))
+			var d_sel := float(h.get("dist_selected", g.get("dist_selected", interaction_profile.dist_selected)))
+			var d_act := float(h.get("dist_activatable", g.get("dist_activatable", interaction_profile.dist_activatable)))
+			var d_pot := float(h.get("dist_potential", g.get("dist_potential", interaction_profile.dist_potential)))
 			var force_sel := bool(h.get("force_selected", g.get("force_selected", false)))
-			var default_dy := FORCE_MAX_VERTICAL_DELTA if force_sel else (TEAMMATE_MAX_VERTICAL_DELTA if bool(g.get("teammate", false)) else MAX_VERTICAL_DELTA)
+			var default_dy := interaction_profile.force_max_vertical_delta if force_sel else (interaction_profile.teammate_max_vertical_delta if bool(g.get("teammate", false)) else interaction_profile.max_vertical_delta)
 			var max_dy := float(h.get("max_vertical_delta", g.get("max_vertical_delta", default_dy)))
 			if absf(wpos.y - _player_pos.y) > max_dy:
 				_detroit_states[hid] = State.NONE
@@ -498,7 +480,7 @@ func _evaluate_states() -> void:
 				hst = State.ACTIVATABLE
 				# Forced hotspots (a summoned teammate's orders) still rank among themselves by aim,
 				# so the player can pick any of them by looking at it.
-				var score := (-10.0 + (ang + d * 2.2) * 0.001) if force_sel else (ang + d * 2.2 - (FOCUS_STICKY_BONUS if holder else 0.0))
+				var score := (-10.0 + (ang + d * 2.2) * 0.001) if force_sel else (ang + d * 2.2 - (interaction_profile.focus_sticky_bonus if holder else 0.0))
 				if not force_sel and g.has("focus_bias"):
 					score = maxf(-5.0, score - float(g.get("focus_bias", 0.0)))
 				if hid == _detroit_override_focus_id:
@@ -546,7 +528,7 @@ func _update_focus_target(new_target: StringName) -> void:
 		return
 	_last_focus_target_id = new_target
 	if new_target != &"":
-		_focus_pulse_timer = FOCUS_PULSE_S
+		_focus_pulse_timer = interaction_profile.focus_pulse_s
 	focus_changed.emit(new_target)
 
 func _draw() -> void:
@@ -593,10 +575,10 @@ func _draw_diamond(center: Vector2, half_size: float, fill_col: Color, border_co
 func _capsule_feedback_scale() -> float:
 	var s := 1.0
 	if _focus_pulse_timer > 0.0:
-		var t := clampf(1.0 - _focus_pulse_timer / FOCUS_PULSE_S, 0.0, 1.0)
+		var t := clampf(1.0 - _focus_pulse_timer / interaction_profile.focus_pulse_s, 0.0, 1.0)
 		s *= 1.0 + 0.06 * sin(PI * pow(t, 0.72))
 	if _confirm_timer > 0.0:
-		var t := clampf(1.0 - _confirm_timer / CONFIRM_PULSE_S, 0.0, 1.0)
+		var t := clampf(1.0 - _confirm_timer / interaction_profile.confirm_pulse_s, 0.0, 1.0)
 		if t < 0.35:
 			s *= 1.0 - 0.055 * sin((t / 0.35) * PI * 0.5)
 		else:
@@ -607,7 +589,7 @@ func _capsule_feedback_scale() -> float:
 func _capsule_feedback_offset_x() -> float:
 	if _blocked_timer <= 0.0:
 		return 0.0
-	var t := clampf(1.0 - _blocked_timer / BLOCKED_PULSE_S, 0.0, 1.0)
+	var t := clampf(1.0 - _blocked_timer / interaction_profile.blocked_pulse_s, 0.0, 1.0)
 	return sin(t * TAU * 2.5) * 4.5 * (1.0 - t)
 
 func _begin_capsule_transform(capsule_rect: Rect2) -> void:
@@ -624,12 +606,12 @@ func _end_capsule_transform() -> void:
 
 func _draw_capsule_feedback_overlay(capsule_rect: Rect2, alpha: float) -> void:
 	if _confirm_timer > 0.0:
-		var t := clampf(1.0 - _confirm_timer / CONFIRM_PULSE_S, 0.0, 1.0)
+		var t := clampf(1.0 - _confirm_timer / interaction_profile.confirm_pulse_s, 0.0, 1.0)
 		var flash := pow(1.0 - t, 1.6) * alpha
 		draw_rect(capsule_rect, Color(1.0, 0.96, 0.84, 0.24 * flash), true)
 		draw_rect(capsule_rect, Color(1.0, 0.95, 0.80, 0.92 * flash), false, 1.8)
 	if _blocked_timer > 0.0:
-		var t := clampf(1.0 - _blocked_timer / BLOCKED_PULSE_S, 0.0, 1.0)
+		var t := clampf(1.0 - _blocked_timer / interaction_profile.blocked_pulse_s, 0.0, 1.0)
 		var damp := (1.0 - t) * alpha
 		draw_rect(capsule_rect, Color(COL_BLOCKED.r, COL_BLOCKED.g, COL_BLOCKED.b, 0.14 * damp), true)
 		draw_rect(capsule_rect, Color(COL_BLOCKED.r, COL_BLOCKED.g, COL_BLOCKED.b, 0.88 * damp), false, 1.5)
@@ -685,12 +667,12 @@ func _draw_cplus() -> void:
 	for i in items.size():
 		var selected := active and i == _cplus_index
 		var pos := p0 + Vector2(0, 13 + i * 35)
-		var key := "E" if selected or not multi else str(i + 1)
+		var key := OS.get_keycode_string(Tuning.key_interact) if selected or not multi else str(i + 1)
 		draw_style_box(Palette.box(Palette.accent if selected else Palette.raised, Vector2.ZERO, 5), Rect2(pos, Vector2(28, 25)))
 		draw_string(_font, pos + Vector2(0, 18), key, HORIZONTAL_ALIGNMENT_CENTER, 28, 14, Palette.well if selected else Palette.muted)
 		draw_string(_font, pos + Vector2(41, 18), str(items[i].get("verb", "")), HORIZONTAL_ALIGNMENT_LEFT, width - 68, 15, Palette.text if selected else Palette.muted)
 	if multi:
-		draw_string(_font, rect.end + Vector2(-width + 15, -12), "滚轮切换    ·    E  执行", HORIZONTAL_ALIGNMENT_LEFT, width - 30, 12, Palette.muted)
+		draw_string(_font, rect.end + Vector2(-width + 15, -12), "滚轮切换    ·    %s  执行" % OS.get_keycode_string(Tuning.key_interact), HORIZONTAL_ALIGNMENT_LEFT, width - 30, 12, Palette.muted)
 	if active:
 		_draw_capsule_feedback_overlay(rect, 1.0)
 		_end_capsule_transform()
@@ -750,7 +732,7 @@ func _draw_detroit() -> void:
 				var krect := Rect2(bx + 10.0, elbow.y - 23.0, 20.0, 18.0)
 				draw_rect(krect, Color(COL_BRASS.r, COL_BRASS.g, COL_BRASS.b, 0.24), true)
 				draw_rect(krect, COL_BRASS_HI, false, 1.2)
-				draw_string(_font, Vector2(krect.position.x + 6.0, krect.position.y + 13.5), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COL_BRASS_HI)
+				draw_string(_font, Vector2(krect.position.x + 6.0, krect.position.y + 13.5), OS.get_keycode_string(Tuning.key_interact), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, COL_BRASS_HI)
 				draw_string(_font, Vector2(krect.position.x + 28.0, krect.position.y + 14.0), verb, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, COL_BRASS_HI)
 				_draw_capsule_feedback_overlay(box_rect, 1.0)
 				_end_capsule_transform()

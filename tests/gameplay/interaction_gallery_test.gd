@@ -132,6 +132,10 @@ func _exercise() -> void:
 	await wait_frames(26)
 	var preview: Node = hall._interface.placement
 	check(preview.on_table and preview.valid, "walk-up tabletop preview")
+	var nearest: Vector2i = preview.table_cell
+	_key(KEY_R)
+	var selected: Vector2i = preview.table_cell
+	check(preview.valid and selected != nearest, "R cycles the crate footprint on the main table")
 	var quick_box := player.held_two_handed
 	_left(true)
 	await wait_frames(21)
@@ -142,7 +146,7 @@ func _exercise() -> void:
 	check(player.held_two_handed == quick_box and not player._throw_lmb_held, "right click cancels charge through release")
 	_left(true)
 	_left(false)
-	check(quick_box.is_table_placed() and not player.is_carrying_two_handed(), "short click commits grid placement")
+	check(quick_box.is_table_placed() and not player.is_carrying_two_handed() and hall.get_table().get_object_at_cell(selected) == quick_box, "short click commits selected grid placement")
 	check(hall.pickup_object_from_table(quick_box).ok, "lift from quick placement")
 	await wait_frames(8)
 	hall.runtime.refresh_interactions()

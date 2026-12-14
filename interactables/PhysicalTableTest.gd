@@ -27,7 +27,7 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		_enter_placing_mode()
 	elif action_id.begins_with("pickup_table_item::"):
 		var obj := instance_from_id(int(action_id.get_slice("::", 1))) as Node3D
-		if is_instance_valid(obj) and _table.is_ancestor_of(obj):
+		if is_instance_valid(obj) and is_ancestor_of(obj):
 			pickup_object_from_table(obj)
 	else:
 		_carry_cargo(action_id)

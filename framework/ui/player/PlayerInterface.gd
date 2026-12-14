@@ -152,7 +152,7 @@ func _input(event: InputEvent) -> void:
 		vp.set_input_as_handled()
 		return
 	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
-		if key == Tuning.key_rotate and placement.on_cart and placement.select_next_slot():
+		if key == Tuning.key_rotate and placement.select_next_slot():
 			vp.set_input_as_handled()
 			return
 		if key == Tuning.key_drop and placement.on_table:

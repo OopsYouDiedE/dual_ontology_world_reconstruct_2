@@ -44,6 +44,9 @@ func _on_level_ready() -> void:
 			stand.visible = not tool._stored and tool.position.is_equal_approx(origin)
 		, CONNECT_DEFERRED)
 	_surface.recover_small_prop = _recover_small_prop
+	_surface.display_desks.assign([$PickupDesk, $LightDesk])
+	_surface.display_blockers[$Satchel] = Vector2(0.36, 0.16)
+	_surface.display_blockers[_knight] = Vector2(0.08, 0.10)
 	_drawer_ui = _interface.bind_drawer($DresserDrawer)
 	_register($DresserDrawer, "toggle_drawer", "dresser_drawer", Vector3(0, 0.62, 0.25))
 	_register($Satchel, "equip_detective_satchel", "detective_satchel", Vector3.UP * 0.24)

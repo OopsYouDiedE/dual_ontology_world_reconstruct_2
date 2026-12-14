@@ -1,5 +1,6 @@
 extends Control
 ## Presentation only. The scene provides its title and contextual instructions.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const Palette := preload("res://framework/ui/WhiteboxHudTheme.tres")
 signal pause_requested
 var panel := PanelContainer.new()
@@ -269,11 +270,18 @@ func _process(dt: float) -> void:
 		if not grid.deployment.is_empty() and _level.has_method("deployment_hint"):
 			hint = _level.deployment_hint(grid.deployment) + ("     Q  放下" if grid.valid else "")
 		elif grid.on_table and _can_place_on_table():
-			hint = "Q  放上桌面     E  精细摆放" if grid.valid else "E  检查桌面空位"
+			var place_hint := "%s  放上桌面" % OS.get_keycode_string(Tuning.key_drop)
+			var cycle_hint := "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
+			if grid.target_table in grid.editor.display_desks:
+				hint = place_hint if grid.valid else "桌格被占用"
+			else:
+				var interact := OS.get_keycode_string(Tuning.key_interact)
+				hint = "%s     %s  精细摆放" % [place_hint, interact] if grid.valid else "%s  检查桌面空位" % interact
+			hint += cycle_hint
 		elif grid.on_cart and grid.occupied_cells == 0b111111:
 			hint = "车斗已满，先从侧面取下货物"
 		elif grid.on_cart and grid.cart_cell >= 0:
-			hint = ("Q  装车 · 第 %d 层" % (grid.cart_tier + 1) if grid.valid else "车格被占用") + "     R  换格"
+			hint = ("Q  装车 · 第 %d 层" % (grid.cart_tier + 1) if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 		elif not grid.valid and is_instance_valid(_player.field_tool):
 			hint = _player.field_tool.hint()
 		elif not grid.valid:
@@ -296,7 +304,5 @@ func _process(dt: float) -> void:
 
 
 func _can_place_on_table() -> bool:
-	if not _level.has_method("get_active_hand_placement"):
-		return false
-	var hand: Dictionary = _level.get_active_hand_placement()
+	var hand: Dictionary = _placement.editor.get_active_hand_placement()
 	return not hand.is_empty() and hand.item.get("allow_table_place", true)

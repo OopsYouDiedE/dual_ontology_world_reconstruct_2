@@ -290,6 +290,15 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 		interact.pressed = true
 		level._input(interact)
 		check(level.get_inventory().has_item(id) and not level.knight.visible, id + " pickup")
+		var origin := player.global_position
+		player.global_position = level.get_node("GridTable").to_global(Vector3(0, 0.02, 0.95))
+		await physics_frame
+		await physics_frame
+		_key(KEY_Q)
+		check(level.get_node("GridTable").get_placed_count() == 1, "return knight to display table")
+		level._on_level_action("collect_knight", {})
+		check(level.get_node("GridTable").get_placed_count() == 0 and level.get_inventory().has_item(id), "collect knight again")
+		player.global_position = origin
 		level.get_inventory().drop_hand_item()
 		check(level.knight.visible and not level.get_inventory().has_item(id), id + " drop")
 	await physics_frame
@@ -391,6 +400,14 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			check(level._lamp.is_on != initial, "lamp toggle")
 		"lantern":
 			check(level.pickup_lantern() and player.held_lantern == level._lantern, "lantern pickup")
+			var origin := player.global_position
+			player.global_position = level._table.to_global(Vector3(0, 0.02, 1.0))
+			await physics_frame
+			await physics_frame
+			_key(KEY_Q)
+			check(level._lantern.is_table_placed() and level._table.get_placed_count() == 1, "return lantern to study table")
+			check(level.pickup_lantern() and level._table.get_placed_count() == 0, "recover lantern from study table")
+			player.global_position = origin
 			inv.drop_hand_item()
 			check(level._lantern_state == "world", "lantern drop")
 		"satchel":

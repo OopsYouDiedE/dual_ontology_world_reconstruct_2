@@ -12,6 +12,52 @@ func _exercise() -> void:
 	finished = true
 
 
+func _return_to_desk(desk: GridTable, prop: Node3D, id: String) -> void:
+	var grid: Node = hall._interface.placement
+	var start := player.global_position
+	if prop == hall._lantern:
+		player.global_position = desk.to_global(Vector3(-0.7, 0.02, 1.15))
+		await wait_frames(3)
+		check(grid.target_table == desk and not grid.valid, "desk lamp still blocks the lantern")
+		_key(KEY_Q)
+		check(inv.has_item(id) and desk.get_placed_count() == 0, "blocked drop retains lantern")
+		var blocked: Vector2i = grid.table_cell
+		var lit: bool = prop.is_on
+		_key(KEY_R)
+		await wait_frames(2)
+		check(grid.valid and grid.table_cell != blocked, "R skips cells obstructed by the desk lamp")
+		check(prop.is_on == lit, "cycling the preview does not toggle the lantern")
+	else:
+		player.global_position = desk.to_global(Vector3(-0.65, 0.02, 1.05))
+		await wait_frames(3)
+		check(not grid.valid, "satchel occupies space before it is picked up")
+		_key(KEY_R)
+		check(grid.valid, "R skips the satchel")
+	player.global_position = desk.to_global(Vector3(0.6, 0.02, 1.15))
+	await wait_frames(4)
+	check(grid.target_table == desk and grid.valid, id + " previews on its display desk")
+	var nearest: Vector2i = grid.table_cell
+	_key(KEY_R)
+	var cell: Vector2i = grid.table_cell
+	await wait_frames(3)
+	check(grid.valid and grid.table_cell == cell and cell != nearest, id + " R selects a stable alternate slot")
+	player.global_position = desk.to_global(Vector3(0.3, 0.02, 1.15))
+	await wait_frames(3)
+	player.global_position = desk.to_global(Vector3(0.6, 0.02, 1.15))
+	await wait_frames(3)
+	check(grid.table_cell == nearest, id + " moving the aim resets the slot")
+	_key(KEY_R)
+	_key(KEY_Q)
+	await wait_frames(24)
+	check(desk.get_object_at_cell(cell) == prop and not inv.has_item(id), id + " Q places the original object")
+	check(is_equal_approx(prop.position.y, desk.table_height), id + " rests on the desktop")
+	_key(KEY_E)
+	await wait_frames(3)
+	check(desk.get_placed_count() == 0 and inv.has_item(id), id + " E recovers item and frees cell")
+	player.global_position = start
+	await wait_frames(3)
+
+
 func _lantern_handoff() -> void:
 	hall._travel(4)
 	var lamp: Lantern = hall.get_node("Lantern")
@@ -20,6 +66,7 @@ func _lantern_handoff() -> void:
 	await wait_frames(12)
 	_key(KEY_E)
 	check(player.held_lantern == lamp and hall._lantern_slot == &"left_hand", "pick lantern off the desk")
+	await _return_to_desk(hall.get_node("LightDesk"), lamp, "brass_lantern")
 	_key(KEY_R)
 	var lit := lamp.is_on
 	_key(KEY_H)
@@ -52,6 +99,11 @@ func _drawer_transfer() -> void:
 	_key(KEY_E)
 	var hand := inv.get_storage_container(&"right_hand")
 	check(hand.has_item("chess_knight"), "pick the knight with E")
+	await _return_to_desk(hall.get_node("PickupDesk"), hall._knight, "chess_knight")
+	# Table pickups prefer the free left hand. Restore the drawer test's starting hand.
+	if inv.get_storage_container(&"left_hand").has_item("chess_knight"):
+		_key(KEY_F)
+	check(hand.has_item("chess_knight"), "knight ready for drawer transfer")
 	if hand.is_empty():
 		return
 	var uid: String = hand.get_placement_in_slot(0).uid

@@ -70,6 +70,7 @@ func _on_level_ready() -> void:
 	_enforce_dark_room_environment()
 	_build_test_props_and_divider()
 	_bind_test_inventory()
+	_interface.bind_surface(_table).display_desks.append(_table)
 
 	var table_y := _get_table_top_y()
 	_lantern.position = Vector3(0.0, table_y, 0.0)
@@ -294,6 +295,14 @@ func _on_level_action(action_id: String, _ctx: Dictionary) -> void:
 		pickup_lantern()
 
 
+func _build_prop_node(item: Dictionary) -> Node3D:
+	return _lantern if item.get("id") == "brass_lantern" else null
+
+
+func _rollback_surface_prop(_prop: Node3D) -> void:
+	_sync_carried_lantern_from_inventory()
+
+
 func pickup_lantern() -> bool:
 	if _lantern_state != "world" or not is_instance_valid(_lantern) or _inventory == null:
 		return false
@@ -343,6 +352,8 @@ func _sync_carried_lantern_from_inventory() -> void:
 
 	match target_state:
 		"left_hand", "right_hand":
+			if _lantern.is_table_placed() and _table.remove_object(_lantern):
+				add_child(_lantern)
 			_lantern.visible = true
 			_lantern.set_world_collision_enabled(false)
 			_lantern.configure_interactable("pickup_lantern", _lantern.title_key, _lantern.verb_key, "brass_lantern", false, Vector3(0.0, 0.24, 0.0))

@@ -108,7 +108,7 @@ var drag_mask: MouseButtonMask:
 @export var key_stow: Key = KEY_H
 ## 放置或丢弃物品（默认 Q）。
 @export var key_drop: Key = KEY_Q
-## 旋转物品或切换车位（默认 R）。
+## 旋转物品或切换桌面、推车的放置格（默认 R）。
 @export var key_rotate: Key = KEY_R
 ## 桌面网格（默认 G）。
 @export var key_grid: Key = KEY_G

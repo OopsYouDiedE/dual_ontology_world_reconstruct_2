@@ -10,6 +10,10 @@ const PLACING_MODAL_ID := &"surface_placement"
 const FOCUS_PITCH_DEG := 52.0
 const GridTable := preload("res://interactables/furniture/grid_table/GridTable.gd")
 var _table: GridTable
+## Display desks accept small hand items without opening the main table editor.
+var display_desks: Array[GridTable] = []
+## Initial exhibits without physics bodies, measured in the desk's local X/Z axes.
+var display_blockers: Dictionary[Node3D, Vector2] = {}
 var _host: Node
 var _player: ShoulderPlayer3D
 var _inventory: SLOT_INVENTORY_SCRIPT
@@ -519,14 +523,45 @@ func _handle_catcher_gui_input(event: InputEvent) -> bool:
 	return false
 
 
-func place_held_item_at_cell(cell: Vector2i, angle_deg: float = -1.0) -> Dictionary:
+func table_at_drop(target: Vector3, item: Dictionary) -> GridTable:
+	if _table not in display_desks and _table.interact_enabled and _over_table(_table, target):
+		return _table
+	if not ITEM_DATA_SCRIPT.is_two_handed(item):
+		for desk in display_desks:
+			if is_instance_valid(desk) and _over_table(desk, target):
+				return desk
+	return null
+
+
+func slot_available(table: GridTable, cell: Vector2i, footprint: Vector2i) -> bool:
+	if not table.can_place(cell, footprint):
+		return false
+	if table not in display_desks:
+		return true
+	var center := table.cell_to_local_center(cell, footprint)
+	var span := Vector2(footprint) * table.grid_step
+	for prop in display_blockers:
+		if not is_instance_valid(prop) or not prop.is_visible_in_tree() or table.is_ancestor_of(prop):
+			continue
+		var offset := table.to_local(prop.global_position) - center
+		var clearance := (span + display_blockers[prop]) * 0.5
+		if absf(offset.y) < 0.05 and absf(offset.x) < clearance.x and absf(offset.z) < clearance.y:
+			return false
+	return true
+
+
+func _over_table(table: GridTable, target: Vector3) -> bool:
+	return absf(table.global_position.y - target.y) < 0.4 and table.is_world_point_over_table(target, 0.14)
+
+
+func place_held_item_at_cell(cell: Vector2i, angle_deg: float = -1.0, table: GridTable = _table) -> Dictionary:
 	var active := get_active_hand_placement()
 	if active.is_empty():
 		_last_feedback = "双手为空，可以从背包取出物品"
 		_update_hud()
 		return {"ok": false, "reason": "no_held_item"}
 	var use_angle := float(_rot_deg) if angle_deg < 0.0 else angle_deg
-	return place_inventory_item_at_cell(active["container"], str(active["uid"]), cell, use_angle)
+	return place_inventory_item_at_cell(active["container"], str(active["uid"]), cell, use_angle, table)
 
 
 func quick_place_from_inventory(container_or_id: Variant, uid: String) -> Dictionary:
@@ -553,11 +588,11 @@ func quick_place_from_inventory(container_or_id: Variant, uid: String) -> Dictio
 	return place_inventory_item_at_cell(src, uid, cell, angle_deg)
 
 
-func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: Vector2i, angle_deg: float = 0.0) -> Dictionary:
+func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: Vector2i, angle_deg: float = 0.0, table: GridTable = _table) -> Dictionary:
 	var src = container_or_id
 	if src is StringName or src is String:
 		src = _inventory.call("get_storage_container", StringName(src))
-	if src == null or uid.is_empty() or _table == null:
+	if src == null or uid.is_empty() or table == null:
 		return {"ok": false, "reason": "invalid_source"}
 	var p: Dictionary = src.get_placement(uid)
 	if p.is_empty():
@@ -571,8 +606,8 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 		_notify_failure("此物品不能放到桌面")
 		return {"ok": false, "reason": "not_table_placeable"}
 	var base_fp := _item_base_footprint(item_data)
-	var eff_fp := _table.get_rotated_footprint_for_angle(base_fp, angle_deg)
-	if not _table.can_place(cell, eff_fp):
+	var eff_fp := table.get_rotated_footprint_for_angle(base_fp, angle_deg)
+	if not slot_available(table, cell, eff_fp):
 		_notify_failure("无法放置%s，位置 (%d, %d) 已被占用" % [ITEM_DATA_SCRIPT.get_display_name(item_data), cell.x, cell.y])
 		return {"ok": false, "reason": "cell_blocked"}
 
@@ -581,7 +616,7 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 		return {"ok": false, "reason": "remove_failed"}
 
 	var prop: Node3D = _host._build_prop_node(removed)
-	var ok := is_instance_valid(prop) and _table.place_item_with_angle(prop, removed, cell, eff_fp, angle_deg, base_fp)
+	var ok := is_instance_valid(prop) and table.place_item_with_angle(prop, removed, cell, eff_fp, angle_deg, base_fp)
 	if not ok:
 		_restore_to_source_or_inventory(src, p, removed)
 		if is_instance_valid(prop):
@@ -593,7 +628,8 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 
 	if ITEM_DATA_SCRIPT.is_two_handed(removed):
 		_host._restore_stowed_hands()
-	_host._attach_table_item_interactable(prop, removed)
+	if _host.has_method("_attach_table_item_interactable"):
+		_host._attach_table_item_interactable(prop, removed)
 	_last_feedback = "已放置%s  (%d, %d)  %d°" % [
 		ITEM_DATA_SCRIPT.get_display_name(removed),
 		cell.x,
@@ -607,9 +643,16 @@ func place_inventory_item_at_cell(container_or_id: Variant, uid: String, cell: V
 
 
 func pickup_object_from_table(obj: Node3D) -> Dictionary:
-	if not is_instance_valid(obj) or _table == null or _inventory == null:
+	if not is_instance_valid(obj) or _inventory == null:
 		return {"ok": false, "reason": "invalid_object"}
-	var item_data: Dictionary = _table.get_object_item_data(obj)
+	var table := _table
+	for desk in display_desks:
+		if is_instance_valid(desk) and desk.is_ancestor_of(obj):
+			table = desk
+			break
+	if not is_instance_valid(table) or not table.is_ancestor_of(obj) or table.get_object_record(obj).is_empty():
+		return {"ok": false, "reason": "invalid_object"}
+	var item_data: Dictionary = table.get_object_item_data(obj)
 	if item_data.is_empty():
 		return {"ok": false, "reason": "missing_item_data"}
 
@@ -622,7 +665,7 @@ func pickup_object_from_table(obj: Node3D) -> Dictionary:
 		_notify_failure("背包已满，无法拾取%s" % ITEM_DATA_SCRIPT.get_display_name(item_data))
 		return {"ok": false, "reason": "inventory_full"}
 
-	_table.remove_object(obj, not recover_small_prop.is_valid())
+	table.remove_object(obj, not recover_small_prop.is_valid())
 	if recover_small_prop.is_valid():
 		recover_small_prop.call(obj)
 	_last_feedback = "已拾取%s  ·  %s" % [ITEM_DATA_SCRIPT.get_display_name(item_data), String(stored_slot)]

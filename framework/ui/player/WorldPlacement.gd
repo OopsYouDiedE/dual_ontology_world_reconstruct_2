@@ -8,11 +8,16 @@ var player: ShoulderPlayer3D
 var inventory: Node
 var valid := false
 var on_cart := false
-var on_table := false
+var target_table: GridTable
+var on_table: bool:
+	get:
+		return is_instance_valid(target_table)
 var editor: Node
 var table_cell := Vector2i(-1, -1)
 var _slot_override := -1
 var _last_nearest := -1
+var _table_slots := Vector2i.ZERO
+var _table_footprint := Vector2i.ONE
 var cart_cell := -1
 var cart_tier := 0
 var _tiers := PackedInt32Array()
@@ -21,6 +26,7 @@ var cart: RigidBody3D
 var deployment: Dictionary = {}
 var _mesh := ImmediateMesh.new()
 var _box := BoxShape3D.new()
+var _query_height := 0.0
 var _query := PhysicsShapeQueryParameters3D.new()
 var _ray := PhysicsRayQueryParameters3D.new()
 var _last_size := Vector3.ZERO
@@ -32,7 +38,7 @@ func bind(actor: ShoulderPlayer3D, bag: Node) -> void:
 	player = actor
 	inventory = bag
 	inventory.world_drop_query = resolve_drop
-	inventory.inventory_changed.connect(_clear_cart_selection)
+	inventory.inventory_changed.connect(_clear_slot_selection)
 	visible = false
 	top_level = true
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -50,7 +56,7 @@ func bind(actor: ShoulderPlayer3D, bag: Node) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if not visible:
-		_clear_cart_selection()
+		_clear_slot_selection()
 	visible = false
 	deployment = {}
 	if not is_instance_valid(player) or player.state != ShoulderPlayer3D.EXPLORE or player.is_mounted_on_prop() or player._has_active_modal() or (player._throw_lmb_held and player._throw_charge_time >= player.carry_feel.throw_quick_threshold):
@@ -113,14 +119,16 @@ func resolve_drop(item: Dictionary) -> Variant:
 	if is_instance_valid(water) and water.margin(target) > size.x*0.5 and (hit.is_empty() or hit.position.y < water.global_position.y):
 		hit = {"position": Vector3(target.x, water.global_position.y, target.z), "normal": Vector3.UP, "collider": water}
 	var previous_cart := cart
+	var previous_table := target_table
 	var surface := Transform3D(Basis.IDENTITY, target)
 	valid = not hit.is_empty() and hit.normal.y >= 0.78
-	on_table = false
+	target_table = null
 	cart = _cart_under_target(target)
 	on_cart = is_instance_valid(cart)
-	if cart != previous_cart:
-		_slot_override = -1
-		_last_nearest = -1
+	if not on_cart and is_instance_valid(editor):
+		target_table = editor.table_at_drop(target, item)
+	if cart != previous_cart or target_table != previous_table:
+		_clear_slot_selection()
 	if on_cart:
 		var local := cart.to_local(target)
 		var deck: Vector2 = cart.get_deck_size()
@@ -150,29 +158,29 @@ func resolve_drop(item: Dictionary) -> Variant:
 						break
 				var d := local.distance_squared_to(cell)
 				if d < best:
-					closest = cell
 					cart_cell = index
 					best = d
-			if cart_cell != _last_nearest:
-				_slot_override = -1
-			_last_nearest = cart_cell
-			if _slot_override >= 0:
-				cart_cell = _slot_override
-				closest = slots[cart_cell]
+			cart_cell = _selected_slot(cart_cell)
+			closest = slots[cart_cell]
 			valid = valid and not (occupied_cells & (1 << cart_cell))
 			cart_tier = maxi(0, _tiers[cart_cell])
 			closest.y += cart_tier * cart.STACK_PITCH
 		surface = cart.global_transform * Transform3D(Basis.IDENTITY, closest)
-	elif is_instance_valid(editor) and editor._table.interact_enabled and editor._table.is_world_point_over_table(target, 0.14) and absf(editor._table.global_position.y - target.y) < 0.4:
-		var table: GridTable = editor._table
-		on_table = true
+	elif on_table:
+		var table := target_table
 		var footprint: Vector2i = editor._item_base_footprint(item)
+		# One slot per possible footprint origin. Large tables can exceed 64 cells.
+		var slots := Vector2i(table.grid_cols, table.grid_rows) - footprint + Vector2i.ONE
+		if slots != _table_slots or footprint != _table_footprint:
+			_clear_slot_selection()
+		_table_slots = slots
+		_table_footprint = footprint
 		table_cell = table.world_to_cell(target, footprint)
-		if not table.can_place(table_cell, footprint):
-			table_cell = table.find_nearest_free_cell(table_cell, footprint)
-		valid = item.get("allow_table_place", true) and table.can_place(table_cell, footprint)
-		var preview := table_cell if valid else table.world_to_cell(target, footprint)
-		surface = table.global_transform.translated_local(table.cell_to_local_center(preview, footprint))
+		if slots.x > 0 and slots.y > 0:
+			var nearest := table_cell.y * slots.x + table_cell.x
+			table_cell = _table_cell_at(_selected_slot(nearest))
+		valid = item.get("allow_table_place", true) and editor.slot_available(table, table_cell, footprint)
+		surface = _table_surface(table_cell)
 		size.x = footprint.x * table.grid_step
 		size.z = footprint.y * table.grid_step
 	elif not hit.is_empty():
@@ -191,18 +199,15 @@ func resolve_drop(item: Dictionary) -> Variant:
 				break
 			body = body.get_parent()
 	_ray.from = player.global_position + Vector3.UP * 1.10
-	_ray.to = Vector3(surface.origin.x, _ray.from.y, surface.origin.z)
 	if on_cart:
 		# The actor can reach over the handle and lower tiers, never through a wall.
 		var reach_exclude := ignore.duplicate()
 		for box in cart.get_cargo_bodies():
 			reach_exclude.append(box.get_rid())
 		_ray.exclude = reach_exclude
-	if valid and not space.intersect_ray(_ray).is_empty():
-		valid = false
 	_box.size = size - Vector3.ONE * 0.008
-	_query.transform = surface.translated_local(Vector3.UP * (size.y * 0.5 + 0.012))
-	valid = valid and space.intersect_shape(_query, 1).is_empty()
+	_query_height = size.y * 0.5 + 0.012
+	valid = valid and _slot_clear(space, surface)
 	global_transform = surface.translated_local(Vector3.UP * 0.012)
 	if not deployment.get("ok", false):
 		_draw_grid(size, CLEAR if valid else BLOCKED)
@@ -219,33 +224,72 @@ func place_on_table() -> bool:
 	resolve_drop(hand.item)
 	if not on_table or not valid:
 		return false
-	return editor.place_held_item_at_cell(table_cell, 0.0).get("ok", false)
+	return editor.place_held_item_at_cell(table_cell, 0.0, target_table).get("ok", false)
 
 
-func _clear_cart_selection() -> void:
+func _clear_slot_selection() -> void:
 	_slot_override = -1
 	_last_nearest = -1
 
 
-func select_next_slot() -> bool:
-	if not on_cart or cart_cell < 0 or not is_instance_valid(cart):
+func _selected_slot(nearest: int) -> int:
+	if nearest != _last_nearest:
+		_slot_override = -1
+	_last_nearest = nearest
+	return _slot_override if _slot_override >= 0 else nearest
+
+
+func _table_cell_at(index: int) -> Vector2i:
+	@warning_ignore("integer_division")
+	return Vector2i(index % _table_slots.x, index / _table_slots.x)
+
+
+func _table_surface(cell: Vector2i) -> Transform3D:
+	return target_table.global_transform.translated_local(target_table.cell_to_local_center(cell, _table_footprint))
+
+
+func _slot_clear(space: PhysicsDirectSpaceState3D, surface: Transform3D) -> bool:
+	_ray.to = Vector3(surface.origin.x, _ray.from.y, surface.origin.z)
+	if not space.intersect_ray(_ray).is_empty():
 		return false
-	# First tap favours an empty column. Further taps must still reach taller
-	# stacks, even when one column is lower than all of the others.
+	_query.transform = surface.translated_local(Vector3.UP * _query_height)
+	return space.intersect_shape(_query, 1).is_empty()
+
+
+func select_next_slot() -> bool:
+	if not on_table and not (on_cart and cart_cell >= 0 and is_instance_valid(cart)):
+		return false
+	var item: Dictionary = inventory.get_item(inventory.active_hand_id())
+	if item.is_empty() or (on_table and not item.get("allow_table_place", true)):
+		return false
+	# Refresh the target and query filters before cycling, including between physics ticks.
+	resolve_drop(item)
+	if _last_nearest < 0:
+		return false
+	var count := _table_slots.x * _table_slots.y if on_table else _tiers.size()
 	var first := _slot_override < 0
-	var lowest: int = cart.STACK_LIMIT
-	var start := cart_cell if first else _slot_override
-	for step in range(1, _tiers.size()):
-		var candidate := (start + step) % _tiers.size()
-		if occupied_cells & (1 << candidate):
-			continue
-		if not first or _tiers[candidate] < lowest:
-			lowest = _tiers[candidate]
+	var start := _last_nearest if first else _slot_override
+	var lowest := INF
+	var space := player.get_world_3d().direct_space_state
+	for step in range(1, count):
+		var candidate := (start + step) % count
+		var tier := 0
+		if on_table:
+			var cell := _table_cell_at(candidate)
+			if not editor.slot_available(target_table, cell, _table_footprint) or not _slot_clear(space, _table_surface(cell)):
+				continue
+		else:
+			if occupied_cells & (1 << candidate):
+				continue
+			tier = _tiers[candidate]
+		# First press prefers an empty column. Later presses visit every available tier.
+		if not first or tier < lowest:
+			lowest = tier
 			_slot_override = candidate
 			if not first or lowest == 0:
 				break
 	if _slot_override >= 0:
-		resolve_drop(inventory.get_item(inventory.active_hand_id()))
+		resolve_drop(item)
 	return true
 
 

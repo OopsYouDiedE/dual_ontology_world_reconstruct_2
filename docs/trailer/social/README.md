@@ -9,17 +9,28 @@
 | 6∶1 窄长页眉 | [1920 × 320](strip.jpg) | [页眉](strip.mp4) |
 | [YouTube 频道横幅](https://support.google.com/youtube/answer/10456525) | [2560 × 1440](youtube.jpg) | 使用静态版 |
 
-MP4 为 8 秒无声循环，采用原模型的机械翼动作和轻微的镜头移动。仅在支持视频的展示位使用。上传前查看平台的裁切预览。
+本次仅更新静态横幅。动态文件仍是旧版，未应用本次招牌与片名修改。
+
+## 静态横幅来源
+
+[渲染脚本](../../../tools/capture/render_avatar.py) 在同一套 Cycles 灯光、AgX 中高对比度和 −0.05 曝光下处理四个工程。石梯街与无限城直接引用 [Kumotori IV](../Kumotori_IV.blend) 的黄铜、铸铁、木材、玻璃和灯罩材质。砖石、灰泥、招牌等保留各自的场景材质。室内中庭额外补入天光。
+
+- 头像保留飞艇侧前方机位，背景用首支宣传片的石梯街仰视天空，渲染时隐藏街景中原有的飞行模型。
+- 横幅左侧沿用 Hill1915 的原始相机，右侧在无限城 V3 的中庭横向取景，保留侧墙商铺、悬桥和错向楼梯。
+- [排版脚本](../../../tools/capture/banner.mjs) 用 FFmpeg 合成头像、两侧镜头与项目字体。中间文件位于 `.runtime/airship`。输出图像可直接使用。
 
 ## 重新渲染
 
-从仓库根目录运行。需要 Blender 5.3、OptiX 或 CPU、Node.js 和带 drawtext 的 FFmpeg。[河岸场景脚本](../../../tools/capture/social_skyline.py) 在 Blender 里沿河道生成沿街地块、桥梁和码头，单独建造车站钟楼和东城门塔。每栋房屋的开间、檐口、屋顶和亮灯分布由固定种子控制。场景只依赖仓库内的飞艇工程。中间帧及透明飞艇层写入 `.runtime/airship`，由 FFmpeg 合成背景与项目字体。
+从仓库根目录运行。需要 Blender 5.3、Node.js 和带 drawtext 的 FFmpeg。另需以下本地工程，未随仓库分发。默认素材根目录为 `~/Documents/learn_rebuilt`，可通过环境变量 `LEARN_REBUILT` 修改。
+
+- `hill1915_kumotori_video/Hill1915_Kumotori_Styled.blend`
+- `multigravity_kowloon/MultiGravity_Kowloon_Master_V3_Cinematography.blend`
+- 按[宣传片说明](../README.md)准备仓库下的 `.runtime/pv2257/open_sky/Overhead.blend`。
 
 ```powershell
-foreach ($mode in '--portrait','--sky','--movie') {
-  .runtime/blender/blender.exe -b --factory-startup --disable-autoexec docs/trailer/Kumotori_IV.blend --python-exit-code 1 -P tools/capture/render_avatar.py -- $mode
-  if ($LASTEXITCODE -ne 0) { throw $mode }
-}
-node tools/capture/banner.mjs
-node tools/capture/banner.mjs --movie
+.runtime/blender/blender.exe -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/capture/render_avatar.py -- hill atrium --still
+if ($LASTEXITCODE -ne 0) { throw 'Banner render failed' }
+node tools/capture/banner.mjs --banners-only
 ```
+
+[招牌脚本](../../../tools/capture/social_signs.py) 使用项目中的霞鹜文楷重排本镜头可见的牌匾，保留字形曲线。无限城面片编号对应 V3 总工程，改动场景拓扑或换机位后需要重新核对牌面。重新拍摄这四幅横幅只需 Hill1915 和无限城 V3。Overhead 工程仅用于头像背景。

@@ -1,63 +1,87 @@
-/** From repository root, after Blender renders. Requires FFmpeg with drawtext. */
+/** Compose the original Hill1915 and multigravity shots with the project typefaces. */
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, writeFileSync } from 'node:fs'
 
 const movie = process.argv.includes('--movie')
 const folder = 'docs/trailer/social'
 const work = '.runtime/airship'
 const layouts = [
-  // width, height, title center, type size, ship center, ship size, skyline crop
-  ['wide', 1500,500, 537,154,90, 1050,145,408, .64],
-  ['cover',1920,1080, 638,438,126, 1360,365,733, .5],
-  ['strip',1920,320, 758,125,82, 1320,122,326, .50],
-  ['youtube',2560,1440, 962,663,115, 1660,655,454, .5],
+  ['wide',1500,500,88],
+  ['cover',1920,1080,118],
+  ['strip',1920,320,102],
+  ['youtube',2560,1440,136],
 ]
 
-function lettering(text, font, x, y, size, step) {
+function ffmpeg(...args) {
+  execFileSync('ffmpeg',['-v','error','-y',...args],{stdio:'inherit'})
+}
+
+function lettering(text,font,x,y,size,step,color) {
   return [...text].flatMap((c,i) => {
     if (c === ' ') return []
     const center = Math.round(x + (i-(text.length-1)/2)*step)
     return ['drawtext=fontfile=assets/typography/'+font+'.ttf:text='+c+
-      ':fontcolor=0x102937:fontsize='+Math.round(size)+':x='+center+
+      ':fontcolor='+color+':fontsize='+Math.round(size)+':x='+center+
       '-text_w/2:y='+Math.round(y)+'+ascent/2:y_align=baseline']
   })
 }
 
-if (movie) {
-  for (let i=0; i<96; i++) {
-    if (!existsSync(work+'/ship'+String(i).padStart(3,'0')+'.png')) throw Error('Missing frame '+i)
+// One static translucent ink wash covers the join across both moving cameras.
+function titleLayer(w,h) {
+  const pixels = Buffer.alloc(w*h*4)
+  for (let x=0;x<w;x++) {
+    const distance = Math.abs(x-w/2)/w
+    const u = Math.min(1,Math.max(0,(distance-.065)/.29))
+    const alpha = Math.round(255*(1-.93*u*u*(3-2*u)))
+    for (let y=0;y<h;y++) {
+      const i = (y*w+x)*4
+      pixels.set([9,25,35,alpha],i)
+    }
   }
+  writeFileSync(work+'/title.rgba',pixels)
 }
-if (!movie) {
-  // Only the intermediate Blender layer has alpha. Flatten every public size.
+
+if (!movie && !process.argv.includes('--banners-only')) {
   for (const [name,n] of [['avatar',480],['avatar-round',1024],['avatar-hd',2048]]) {
     const ship = Math.round(n*.92)
-    const graph = '[0:v]crop=1620:1620:1328:0,scale='+n+':'+n+'[sky];'+
+    const graph = '[0:v]scale='+n+':'+n+'[sky];'+
       '[1:v]scale='+ship+':'+ship+':flags=lanczos[s];'+
       '[sky][s]overlay=(W-w)/2:(H-h)/2:format=rgb,format=rgb24'
-    execFileSync('ffmpeg',['-v','error','-y','-i',work+'/city.png','-i',work+'/portrait.png',
-      '-filter_complex',graph,'-frames:v','1',folder+'/'+name+'.png'])
+    ffmpeg('-i',work+'/street.png','-i',work+'/portrait.png',
+      '-filter_complex',graph,'-frames:v','1',folder+'/'+name+'.png')
+  }
+} else if (movie) {
+  for (let i=0;i<=48;i++) {
+    for (const set of ['hill','atrium']) {
+      if (!existsSync(work+'/'+set+'/take'+String(i).padStart(2,'0')+'.png'))
+        throw Error('Missing '+set+' frame '+i)
+    }
   }
 }
-for (const [name,w,h,c,cy,size,x,y,d,crop] of layouts) {
+
+for (const [name,w,h,size] of layouts) {
   if (movie && name === 'youtube') continue
-  const skyW = Math.max(w,Math.ceil(h*4096/2160))
-  const motion = movie ? 'sin(2*PI*t/8)' : '0'
-  const filters = [
-    'scale='+skyW+':-2',
-    ...(movie ? ['loop=loop=95:size=1:start=0','setpts=N'] : []),
-    'crop='+w+':'+h+':(iw-ow)/2:(ih-oh)*'+crop,
-    ...lettering('东方梦华录','ShopBrush',c,cy-size*0.21,size,size*1.08),
-    ...lettering('EAST OF BABEL','StationRoman',c,cy+size*0.62,size*0.3,size*0.335)
-  ]
-  const graph = '[0:v]'+filters.join(',')+'[sky];[1:v]scale='+d+':'+d+
-    ':flags=lanczos[ship];[sky][ship]overlay=x='+Math.round(x-d/2)+'+'+Math.round(w*.014)+'*'+motion+
-    ':y='+Math.round(y-d*.47)+'+'+Math.round(d*.016)+'*'+motion+':format=auto:shortest=1'
+  titleLayer(w,h)
   const inputs = movie ?
-    ['-framerate','12','-i',work+'/city.png','-framerate','12','-i',work+'/ship%03d.png'] :
-    ['-i',work+'/city.png','-i',work+'/portrait.png']
+    ['-framerate','12','-i',work+'/hill/take%02d.png',
+     '-framerate','12','-i',work+'/atrium/take%02d.png'] :
+    ['-i',work+'/hill.png','-i',work+'/atrium.png']
+  const narrow = name === 'strip'
+  const labels = [
+    ...lettering('东方梦华录','ShopBrush',w/2,h/2-size*.22,size,size*1.07,'0xffefd0'),
+    ...lettering('EAST OF BABEL','StationRoman',w/2,h/2+size*(narrow ? .69 : .64),
+      size*(narrow ? .42 : .29),size*(narrow ? .4 : .335),'0xedc488')
+  ]
+  const side = (i,focus,height=h,offset=.5) => '['+i+':v]trim=end_frame=49,scale='+w/2+':'+height+
+    ':force_original_aspect_ratio=increase,crop='+w/2+':'+h+':(iw-ow)*'+focus+':(ih-oh)*'+offset+',setsar=1[p'+i+'];'
+  // Keep the lanterns and suspended bridge clear of the title on mobile.
+  const mobile = name === 'youtube'
+  const graph = (mobile ? side(0,.145)+side(1,.825,1900,.99) : side(0,.29)+side(1,.64))+
+    '[p0][p1]hstack=shortest=1[street];[street][2:v]overlay=format=auto,'+labels.join(',')+
+    (movie ? ',format=yuv420p,split[a][b];[b]trim=start_frame=1:end_frame=48,reverse,setpts=PTS-STARTPTS[r];[a][r]concat=n=2:v=1:a=0' : '')
   const output = movie ?
-    ['-an','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',folder+'/'+name+'.mp4'] :
+    ['-an','-r','12','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',folder+'/'+name+'.mp4'] :
     ['-frames:v','1','-q:v','2','-pix_fmt','yuvj444p',folder+'/'+name+'.jpg']
-  execFileSync('ffmpeg',['-v','error','-y',...inputs,'-filter_complex',graph,...output],{stdio:'inherit'})
+  ffmpeg(...inputs,'-f','rawvideo','-pixel_format','rgba','-video_size',w+'x'+h,
+    '-i',work+'/title.rgba','-filter_complex',graph,...output)
 }

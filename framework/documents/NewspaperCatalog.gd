@@ -33,7 +33,7 @@ static func list_issue_ids() -> PackedStringArray:
 
 
 static func has_issue(issue_id: String) -> bool:
-	return issue_id in _ORDERED_IDS
+	return issue_id in _ORDERED_IDS or _get_selection(issue_id) != null
 
 
 static func get_issue(issue_id: String) -> _IssueData:
@@ -51,7 +51,21 @@ static func get_issue(issue_id: String) -> _IssueData:
 		ISSUE_DELAYED_GAZETTE_094:
 			return _IssueData.from_dict(_build_delayed_gazette_094())
 		_:
-			return null
+			return _get_selection(issue_id)
+
+
+# Optional local proofs stay out of the playable list and world distribution.
+static func _get_selection(issue_id: String) -> _IssueData:
+	if not issue_id.contains("@") or not issue_id.is_valid_filename():
+		return null
+	var path := "res://artifacts/press/%s.json" % issue_id
+	if not FileAccess.file_exists(path):
+		return null
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary or data.get("issue_id") != issue_id:
+		return null
+	var issue := _IssueData.from_dict(data)
+	return issue if issue.validate() and issue.front_page.has("selection") else null
 
 
 static func list_issues_by_node(node_id: String) -> PackedStringArray:

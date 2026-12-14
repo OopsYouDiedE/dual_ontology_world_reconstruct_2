@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帝国报刊 · 选文校样</title>
+<link rel="stylesheet" href="../../docs/newspaper/fonts/1922_fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#343935;color:#251f18}
+nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ background:#182622;color:#f6edd9;padding:12px 3vw;font:15px system-ui}
+select,button,input{font:inherit;color:inherit;background:#33463f;border:1px solid #78867d;padding:6px;max-width:100%}
+select{flex:1;min-width:200px}button{cursor:pointer}button:hover{background:#5b4c37}
+main{margin:24px auto;font-family:Local-NotoSerifSC,serif}
+article{background:#f6efdc;padding:var(--margin);margin-bottom:24px;box-shadow:0 5px 18px #0005}
+header{text-align:center;border-block:double calc(4 * var(--rule)) currentColor;padding:1.5mm 0}
+strong{font:var(--mast) var(--face),Local-NotoSerifSC,serif;letter-spacing:.13em}
+aside{display:flex;justify-content:space-between;align-items:center;font-size:var(--note);letter-spacing:.1em}
+h1,h2,p{margin:0}
+h1{font-size:var(--lead);line-height:1.12;letter-spacing:.06em}
+h2{font-family:Local-ZhuqueFangsong,Local-NotoSerifSC,serif;font-size:var(--deck);line-height:1.25;font-weight:400;margin-block-start:1mm}
+section{margin-top:var(--gap);border-bottom:var(--rule) solid;padding-bottom:var(--gap)}
+.text{line-break:strict;text-align:justify;overflow-wrap:anywhere;font-size:var(--body);line-height:var(--pitch)}
+p{text-indent:2em}
+.horizontal{column-count:var(--count);column-gap:var(--gap);column-rule:var(--rule) solid}
+.vertical{display:grid;direction:rtl;grid-template-columns:repeat(var(--count),1fr);gap:var(--gap)}
+.vertical>div{position:relative;direction:ltr;writing-mode:vertical-rl;min-width:0;min-height:0}
+.vertical>div+div:after{content:"";position:absolute;right:calc(var(--gap) / -2);top:0;height:100%;border-right:var(--rule) solid}
+table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:var(--table);font-variant-numeric:tabular-nums;margin-block:3mm}
+td,th{padding:1mm;border:var(--rule) solid;overflow-wrap:anywhere}
+th{background:#3828120c}td:not(:first-child){text-align:right}
+@media print{nav{display:none}main{zoom:1!important;margin:0}article{box-shadow:none;break-after:page;margin:0}article:last-child{break-after:auto}}
+</style>
+<style id="paper"></style>
+<nav><b>帝国报刊　/　选文校样</b><input type="search" placeholder="刊名、日期或标题" aria-label="检索">
+<select aria-label="期次"></select><button id="fit">适宽</button><button id="actual">原大</button><button onclick="print()">打印</button></nav>
+<main></main>
+<script>
+const [profiles,archive]=__ARCHIVE__;
+const main=document.querySelector('main'), picker=document.querySelector('select'), search=document.querySelector('input');
+const byId=new Map(archive.map(a=>[a.id,a]));
+let fitWidth=true;
+function add(parent,tag,text=''){
+  const node=document.createElement(tag);
+  node.textContent=text;
+  parent.append(node);
+  return node;
+}
+function resize(){
+  main.style.zoom=fitWidth ? (document.documentElement.clientWidth-32)/main.offsetWidth : 1;
+}
+function table(parent,rows){
+  const grid=add(parent,'table');
+  rows.forEach((row,i)=>{
+    const tr=add(grid,'tr');
+    for(const cell of row) add(tr,i?'td':'th',cell);
+  });
+}
+// A proof contains only the selected copy. Trim blank space below each band.
+function band(parent,lines,profile,headline,deck){
+  const box=add(parent,'div');
+  const vertical=profile.flow.includes('直排');
+  const count=Math.min(profile.cols,Math.max(1,Math.ceil(lines.join('').length/110)));
+  box.style.setProperty('--count',count);
+  box.className='text '+(vertical?'vertical':'horizontal');
+  const cols=vertical?Array.from({length:count},()=>add(box,'div')):[box];
+  if(headline){
+    const h=add(cols[0],'h1',headline);
+    if(!deck) h.style.fontSize='var(--section)';
+    if(deck) add(cols[0],'h2',deck);
+  }
+  if(!vertical){
+    for(const line of lines) add(box,'p',line);
+    return;
+  }
+  // Balance right-to-left blocks at punctuation, keeping the title with its first lines.
+  const load=cols.map(()=>0);
+  load[0]=(headline?.length||0)*2+(deck?.length||0);
+  const target=(load[0]+lines.join('').length)/count;
+  let i=0;
+  for(const line of lines){
+    let p;
+    for(const phrase of line.split(/(?<=[。，；！？、])(?![”’」』）])/u)){
+      if(i<count-1 && load[i]>=target && cols[i].querySelector('p')){i++;p=null}
+      if(!p){
+        p=add(cols[i],'p');
+        if(!load[i] && i>0 && cols[i-1].lastChild?.textContent.endsWith('，')) p.style.textIndent=0;
+      }
+      p.append(phrase);
+      load[i]+=phrase.length;
+    }
+  }
+  while(!cols.at(-1).childNodes.length && cols.length>1) cols.pop().remove();
+  box.style.setProperty('--count',cols.length);
+  const width=(profile.w-2*profile.margin-(cols.length-1)*profile.gap)/cols.length;
+  const rows=Math.max(1,Math.floor(width*72/25.4/profile.body/profile.pitch));
+  box.style.height=Math.max(12,Math.ceil(Math.max(...load)/rows)+3)*profile.body+'pt';
+}
+function fitBands(){
+  for(const box of main.querySelectorAll('.vertical')){
+    const cols=[...box.children];
+    let high=parseFloat(box.style.height), low=0;
+    const fits=()=>cols.every(col=>col.scrollWidth<=col.clientWidth+1 && col.scrollHeight<=col.clientHeight+1);
+    while(!fits() && high<4000){
+      high=Math.ceil(high*1.2);
+      box.style.height=high+'pt';
+    }
+    for(let i=0;i<8;i++){
+      const mid=(high+low)/2;
+      box.style.height=mid+'pt';
+      if(fits())high=mid;else low=mid;
+    }
+    box.style.height=Math.ceil(high+2)+'pt';
+  }
+}
+function render(){
+  const a=byId.get(picker.value);
+  main.replaceChildren();
+  if(!a) return;
+  location.hash=a.id;
+  const p=profiles[a.code];
+  main.style.width=p.w+'mm';
+  for(const k of ['margin','gap','rule'])main.style.setProperty('--'+k,p[k]+'mm');
+  for(const k of ['mast','lead','deck','section','body','table','note'])main.style.setProperty('--'+k,p[k]+'pt');
+  main.style.setProperty('--pitch',p.pitch);
+  main.style.setProperty('--face','Local-'+({'榜':'MaShanZheng','行':'ZhiMangXing','楷':'LXGWWenKai','宋':'CactusClassicalSerif'})[p.font]);
+  document.querySelector('#paper').textContent='@page{size:'+p.w+'mm '+p.h+'mm;margin:0}';
+  let folio,page;
+  for(const [i,s] of a.sections.entries()){
+    if(folio!==s.folio){
+      folio=s.folio;
+      page=add(main,'article');
+      const head=add(page,'header');
+      add(head,'strong',p.name);
+      const meta=add(head,'aside');
+      add(meta,'span',a.date);
+      add(meta,'span','第 '+folio+' 面');
+    }
+    const section=add(page,'section');
+    let lines=[], title=s.title, deck=i?'':a.deck;
+    function flush(){
+      if(lines.length||title)band(section,lines,p,title,deck);
+      lines=[];title='';deck='';
+    }
+    for(const block of s.blocks){
+      if(typeof block==='string')lines.push(block);
+      else{flush();table(section,block)}
+    }
+    flush();
+  }
+  resize();
+  fitBands();
+  document.fonts.ready.then(fitBands);
+  window.scrollTo(0,0);
+}
+function filter(){
+  const key=search.value.trim();
+  picker.replaceChildren();
+  for(const a of archive){
+    const label=profiles[a.code].name+'　'+a.date+'　'+a.sections[0].title;
+    if((a.id+label).includes(key))add(picker,'option',label).value=a.id;
+  }
+  const wanted=location.hash.slice(1)||'NP-20@1922-04-19';
+  if([...picker.options].some(o=>o.value===wanted))picker.value=wanted;
+  render();
+}
+search.oninput=filter;
+picker.onchange=render;
+document.querySelector('#fit').onclick=()=>{fitWidth=true;resize()};
+document.querySelector('#actual').onclick=()=>{fitWidth=false;resize()};
+window.onresize=resize;
+filter();
+</script>
+</html>

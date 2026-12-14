@@ -42,7 +42,15 @@ func _ready() -> void:
 	layer = 92
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
+	get_viewport().size_changed.connect(_fit_sheet)
 	visible = false
+
+
+func _fit_sheet() -> void:
+	var target := Vector2(920, 620)
+	if _issue != null and _issue.front_page.has("selection"):
+		target = target.min(get_viewport().get_visible_rect().size - Vector2(24, 24))
+	_sheet.custom_minimum_size = target
 
 
 func _exit_tree() -> void:
@@ -85,8 +93,9 @@ func open_issue(issue: NewspaperIssueData, allow_take: bool = false) -> bool:
 	if issue == null or not issue.validate():
 		return false
 	_issue = issue
+	_fit_sheet()
 	_show_cover = false
-	_sheet.theme = _press_theme if NewspaperCatalog.has_issue(issue.issue_id) else null
+	_sheet.theme = _press_theme if issue.front_page.has("selection") or NewspaperCatalog.has_issue(issue.issue_id) else null
 	_page_index = 0
 	_allow_take = allow_take
 	_is_open = true
@@ -290,6 +299,9 @@ func _refresh_page() -> void:
 	if not _issue.press_code.is_empty():
 		meta_parts.append(_issue.press_code)
 	_masthead_meta.text = " ｜ ".join(meta_parts)
+	if _issue.front_page.has("selection"):
+		var entry: Dictionary = _issue.front_page if _page_index == 0 else _issue.body_sections[_page_index - 1]
+		_masthead_meta.text = "%s ｜ 选读 · 原刊第 %d 面" % [_issue.publish_date, entry.selection.folio]
 
 	var total := _issue.get_page_count()
 	_page_label.text = "第 %d / %d 版" % [_page_index + 1, total]
@@ -311,10 +323,46 @@ func _refresh_page() -> void:
 		cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		cover.custom_minimum_size.y = 420
 		_content_box.add_child(cover)
+	elif _issue.front_page.has("selection"):
+		_render_selection()
 	elif _page_index == 0:
 		_render_front_page()
 	else:
 		_render_body_section(_issue.body_sections[_page_index - 1])
+
+
+func _selection_label(parent: Control, value: String, pixels: int) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", pixels)
+	label.add_theme_constant_override("line_spacing", 4)
+	label.add_theme_color_override("font_color", Color(0.14, 0.12, 0.10))
+	parent.add_child(label)
+	return label
+
+
+func _render_selection() -> void:
+	var entry: Dictionary = _issue.front_page if _page_index == 0 else _issue.body_sections[_page_index - 1]
+	var page: Dictionary = entry.selection
+	_selection_label(_content_box, page.title, 36 if _page_index == 0 else 28)
+	if _page_index == 0:
+		_selection_label(_content_box, entry.subhead, 24)
+	for block in page.blocks:
+		if block is String:
+			_selection_label(_content_box, block, 24)
+		elif block is Array and not block.is_empty():
+			var scroll := ScrollContainer.new()
+			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			_content_box.add_child(scroll)
+			var grid := GridContainer.new()
+			grid.columns = block[0].size()
+			grid.add_theme_constant_override("h_separation", 16)
+			scroll.add_child(grid)
+			for row in block:
+				for cell in row:
+					var label := _selection_label(grid, cell, 20)
+					label.custom_minimum_size.x = 180
 
 
 func _render_front_page() -> void:

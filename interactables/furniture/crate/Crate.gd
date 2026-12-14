@@ -102,7 +102,7 @@ func is_carryable() -> bool:
 
 
 func can_mantle(push_velocity := Vector3.ZERO) -> bool:
-	return is_stable_base(push_velocity)
+	return size_preset == "80x80" and is_stable_base(push_velocity)
 
 
 func is_stable_base(push_velocity := Vector3.ZERO) -> bool:
@@ -111,14 +111,39 @@ func is_stable_base(push_velocity := Vector3.ZERO) -> bool:
 	if not push_velocity.is_zero_approx():
 		var axis := push_velocity.normalized()
 		drift -= axis * clampf(drift.dot(axis), 0.0, push_velocity.length())
-	return size_preset == "80x80" and not _carried and not _table_placed \
+	return not freeze and not _carried and not _table_placed \
 		and global_basis.y.y > 0.98 and drift.length_squared() < 0.09 and angular_velocity.length_squared() < 0.09
 
 
 func configure_placement(surface: PlacementSurface, actor: Node) -> void:
 	var width := get_crate_dimension()
-	surface.enabled = actor.held_two_handed is Crate and surface.size.x < width and is_stable_base()
 	surface.grid(global_transform.translated_local(Vector3.UP * width), Vector2.ONE * width, Vector2.ONE * 0.10)
+	surface.enabled = actor.held_two_handed is Crate and surface.size.x <= width + 0.001 and is_stable_base()
+	if not surface.enabled:
+		return
+	# Loose stacks have no persistent slots. Trace the live supports so moving
+	# or knocking a box away immediately changes the tier.
+	var supports: Array[RigidBody3D] = [self]
+	var base := self
+	var space := get_world_3d().direct_space_state
+	var probe := PhysicsRayQueryParameters3D.new()
+	probe.collision_mask = 5
+	while supports.size() < PlacementSurface.STACK_LIMIT:
+		probe.from = base.global_position + Vector3.UP * 0.05
+		probe.to = base.global_position - Vector3.UP * 0.035
+		probe.exclude = [base.get_rid()]
+		var below := space.intersect_ray(probe).get("collider") as Crate
+		if not below or below in supports:
+			break
+		if not below.is_stable_base():
+			surface.enabled = false
+			return
+		supports.append(below)
+		base = below
+	surface.ignore_for_reach(supports)
+	var level := PlacementSurface.above({"tier": supports.size() - 1, "rise": 0.0, "height": width, "stackable": true})
+	for i in surface.count():
+		surface.set_level(i, Vector2(level.x, 0.0))
 
 
 func is_throwable() -> bool:

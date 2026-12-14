@@ -48,6 +48,8 @@ extends Resource
 @export_range(0, 4, 0.1, "suffix:m/s") var cart_spill_lift := 2.2
 
 @export_group("表面堆放")
+## 从脚底到可放置箱盖的最大高度。
+@export_range(1.1, 2.5, 0.05, "suffix:m") var crate_reach_height := 1.7
 ## 碰撞法线方向的最低冲击速度。与动量阈值同时满足才散落。
 @export_range(0.1, 20, 0.1, "suffix:m/s") var spill_speed := 3.5
 ## 触发散落的最低冲击动量。

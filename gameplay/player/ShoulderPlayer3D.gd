@@ -3074,7 +3074,7 @@ func _apply_coupled_push(wish_dir: Vector3, desired_speed: float, delta: float) 
 		return
 	var rb := _push_target
 	# Approaching a stack with both hands full should not shove its base away.
-	var stacking: bool = rb is Crate and held_two_handed is Crate and rb.get_crate_dimension() > held_two_handed.get_crate_dimension()
+	var stacking: bool = rb is Crate and held_two_handed is Crate and rb.get_crate_dimension() >= held_two_handed.get_crate_dimension()
 	if stacking or rb == held_two_handed or rb == riding_ball or rb.freeze:
 		_push_target = null
 		_push_grace_timer = 0.0

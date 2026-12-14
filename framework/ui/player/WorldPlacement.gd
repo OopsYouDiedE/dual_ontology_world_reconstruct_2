@@ -2,6 +2,7 @@ extends MeshInstance3D
 ## Preview and revalidate the active hand against a shared support plane.
 ## All coordinates below describe the bottom of the item, including on a moving cart.
 const PlacementSurface := preload("res://framework/interaction/PlacementSurface.gd")
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const CELL := 0.10
 const CLEAR := Color(0.08, 0.96, 0.78, 0.96)
 const BLOCKED := Color(1.0, 0.22, 0.08, 0.95)
@@ -114,9 +115,24 @@ func resolve_drop(item: Dictionary) -> Variant:
 	var target := player.global_position + forward * maxf(0.90, 0.55 + size.z * 0.5)
 	target.x = snappedf(target.x, CELL)
 	target.z = snappedf(target.z, CELL)
-	_ray.from = target + Vector3.UP * 1.10
+	# The normal waist-height ray may start inside the third box.
+	var stacking := player.held_two_handed is Crate
+	var ray_height := Tuning.carry.crate_reach_height + 0.5 if stacking else 1.10
+	_ray.from = target + Vector3.UP * ray_height
 	_ray.to = target + Vector3.DOWN * 2.5
 	var hit := space.intersect_ray(_ray)
+	if stacking and not hit.get("collider") is Crate:
+		if not hit.is_empty() and hit.position.y > target.y + 1.10:
+			_ray.from = target + Vector3.UP * 1.10
+			hit = space.intersect_ray(_ray)
+		if not hit.get("collider") is Crate:
+			# At contact distance the normal drop point overshoots a 40 cm lid.
+			var near_point := player.global_position + forward * 0.62
+			_ray.from = near_point + Vector3.UP * ray_height
+			_ray.to = near_point + Vector3.DOWN * 0.1
+			var near_hit := space.intersect_ray(_ray)
+			if near_hit.get("collider") is Crate and not near_hit.collider.freeze:
+				hit = near_hit
 	var water := player.water_volume
 	if is_instance_valid(water) and water.margin(target) > size.x*0.5 and (hit.is_empty() or hit.position.y < water.global_position.y):
 		hit = {"position": Vector3(target.x, water.global_position.y, target.z), "normal": Vector3.UP, "collider": water}
@@ -169,6 +185,8 @@ func _configure_support(target: Vector3, hit: Dictionary, item: Dictionary) -> N
 	if body is RigidBody3D and not body.freeze:
 		if body.has_method("configure_placement") and hit.normal.dot(body.global_basis.y) > 0.99:
 			body.configure_placement(_surface, player)
+			if body is Crate and hit.position.y - player.global_position.y > Tuning.carry.crate_reach_height:
+				_surface.enabled = false
 		else:
 			_surface.enabled = false
 		return body

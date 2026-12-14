@@ -8,6 +8,7 @@ func _exercise() -> void:
 	await _handle_and_ramp()
 	await _deck_and_cargo()
 	await _swing_and_ladders()
+	await _floor_tiers()
 	check(not guard.has_modal() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "no input left captured")
 	finished = true
 
@@ -317,3 +318,70 @@ func _swing_and_ladders() -> void:
 	_key(KEY_Q)
 	await wait_frames(10)
 	check(ladder.get_parent() == hall, "return ladder to world")
+
+
+func _floor_tiers() -> void:
+	hall._travel(2)
+	var preview: Node = hall._interface.placement
+	for size in ["40x40", "80x80"]:
+		var boxes: Array[Crate] = []
+		var origin := Vector3(0, 0.01, -5 if size == "40x40" else -8)
+		player.global_position = origin + Vector3.BACK * 0.95
+		player.yaw = 0.0
+		player.body_yaw = 0.0
+		for i in (6 if size == "40x40" else 3):
+			var box: Crate = preload("res://interactables/furniture/crate/Crate.tscn").instantiate()
+			box.size_preset = size
+			hall.add_child(box)
+			box.global_position = origin + Vector3.RIGHT * (2 if i else 0)
+			boxes.append(box)
+			await wait_frames(16)
+			if not i:
+				continue
+			hall._carry_cargo("carry_crate::%d" % box.get_instance_id())
+			await wait_frames(20)
+			if i == 1 and size == "40x40":
+				await _walk(&"move_up", 25)
+				check(boxes[0].global_position.distance_to(origin) < 0.05 and preview.valid, "close approach still targets the small lid")
+			if i == 5:
+				check(not preview.valid and preview._support_id == boxes[4].get_instance_id(), "no sixth floor tier")
+				player.yaw = PI
+				await wait_frames(4)
+			else:
+				check(preview.valid and preview.surface_tier == i, "%s floor preview tier %d" % [size, i])
+			_place_item()
+			await wait_frames(30)
+			if player.is_carrying_two_handed():
+				check(false, "floor stack release %s tier %d" % [size, i])
+				return
+			if i < 5:
+				check(boxes[i - 1].to_local(box.global_position).distance_to(Vector3.UP * box.get_crate_dimension()) < 0.02 and not box.freeze, "settle on equal-size lid as free physics body")
+		if size == "40x40":
+			var top := boxes[4]
+			top.apply_central_impulse(Vector3.RIGHT * top.mass * 6.0)
+			await wait_frames(35)
+			check(top.global_position.distance_to(boxes[3].global_position) > 0.6, "a struck floor crate leaves the stack")
+			player.yaw = 0
+			hall._carry_cargo("carry_crate::%d" % boxes[5].get_instance_id())
+			await wait_frames(20)
+			check(preview.valid and preview.surface_tier == 4, "recompute free tier after impact")
+			_place_item()
+			await wait_frames(25)
+			# The loose column may have shifted or tilted from the blow.
+			var relative := boxes[3].to_local(boxes[5].global_position)
+			check(not player.is_carrying_two_handed() and relative.distance_to(Vector3.UP * 0.4) < 0.02, "restack fifth box after impact")
+			var large: Crate = hall.get_node("CrateLarge")
+			hall._carry_cargo("carry_crate::%d" % large.get_instance_id())
+			for j in [1, 2, 3, 5]:
+				boxes[j].queue_free()
+			player.global_position = origin + Vector3.BACK * 0.95
+			await wait_frames(20)
+			_place_item()
+			check(not preview.valid and player.held_two_handed == large, "reject large box on small lid")
+			player.yaw = PI
+			await wait_frames(5)
+			_place_item()
+		for box in boxes:
+			if is_instance_valid(box):
+				box.queue_free()
+		await wait_frames(3)

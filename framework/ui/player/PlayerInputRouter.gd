@@ -1,6 +1,6 @@
 extends RefCounted
 ## Keyboard and pointer routing after GUI controls, surface placement and menus.
-## The click used to regain mouse look cannot also start a throw.
+## The click used to regain mouse look cannot also place or throw an item.
 const Tuning := preload("res://gameplay/player/GameFeel.tres")
 
 static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
@@ -18,7 +18,7 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 		player.get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseMotion:
-		var drag_look: bool = (event.button_mask & Tuning.drag_mask) != 0 and player._rmb_throw_cancel_grace <= 0.0
+		var drag_look: bool = (event.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0 and player._throw_cancel_grace <= 0.0
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or drag_look:
 			player.look(event.relative * player.camera_feel.mouse_gain)
 		return
@@ -43,5 +43,5 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 
 static func lantern_inspect_pressed() -> bool:
 	return Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) or (
-		Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(Tuning.cancel_button)
+		Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
 	)

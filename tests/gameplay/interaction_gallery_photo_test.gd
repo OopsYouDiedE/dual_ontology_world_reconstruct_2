@@ -207,7 +207,7 @@ func _original_passage() -> void:
 	check(player.held_two_handed == ball, "pick up the duplicate ball")
 	hall._travel(6)
 	await wait_frames(14)
-	_key(KEY_Q)
+	_place_item()
 	await wait_frames(28)
 	_check_silver(ball)
 	check(ball.get_parent() == hall and source._sphere_mesh_inst.material_override is StandardMaterial3D, "copy stays silver outside the room and original stays coloured")

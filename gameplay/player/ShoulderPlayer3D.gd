@@ -246,7 +246,7 @@ const THROW_ARC_DT := 0.055
 const THROW_RING_SEGMENTS := 20
 const THROW_RING_RADIUS := 0.16
 var _two_hand_tween: Tween = null
-var _throw_lmb_held := false
+var _throw_held := false
 var _surface_throw := false
 var _throw_charge_time := 0.0
 var _throw_cancelled := false
@@ -278,7 +278,7 @@ var _dismounting_interactive_prop := false
 var _dismount_jump_lock_timer := 0.0
 var _mount_prop_cooldown := 0.0
 var _two_hand_pickup_grace := 0.0
-var _rmb_throw_cancel_grace := 0.0
+var _throw_cancel_grace := 0.0
 var _prop_cam_fov_bonus := 0.0
 var _prop_cam_arm_bonus := 0.0
 var _throw_release_kick := 0.0
@@ -881,7 +881,7 @@ func _is_prop_throwable(prop: Node3D) -> bool:
 
 func _cancel_throw_charge() -> void:
 	_surface_throw = false
-	_throw_lmb_held = false
+	_throw_held = false
 	_throw_charge_time = 0.0
 	_throw_cancelled = false
 	_hide_throw_arc()
@@ -1087,7 +1087,7 @@ func _arc_strip(a: Vector3, b: Vector3, normal: Vector3, half_width: float, colo
 
 func _update_throw_arc_visual() -> void:
 	var jet_preview := water_release_ready() and not _has_active_modal()
-	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_lmb_held or _throw_charge_time < carry_feel.throw_quick_threshold or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
+	if not jet_preview and ((not _surface_throw and is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)) or not _throw_held or _throw_charge_time < carry_feel.throw_quick_threshold or _throw_cancelled or state != EXPLORE or _action_state != &"" or not is_carrying_two_handed() or not _is_prop_throwable(held_two_handed)):
 		if _throw_arc_visible:
 			_hide_throw_arc()
 		return
@@ -1343,7 +1343,7 @@ func _has_active_modal() -> bool:
 
 
 func cancel_pending_throw() -> bool:
-	var pending := _throw_lmb_held or _throw_cancelled
+	var pending := _throw_held or _throw_cancelled
 	_cancel_throw_charge()
 	return pending
 
@@ -1355,41 +1355,50 @@ func _unhandled_input(event: InputEvent) -> void:
 	InputRouter.route(self, event)
 
 
+func cancel_throw_with_place() -> bool:
+	var jet_ready := water_release_ready()
+	if not _throw_held and not _throw_cancelled and not jet_ready:
+		return false
+	if jet_ready:
+		water_volume.cancel()
+	# Swallow further place presses until the throw button comes back up.
+	var wait_for_release := _throw_held or _throw_cancelled
+	_cancel_throw_charge()
+	_throw_cancelled = wait_for_release
+	_throw_cancel_grace = carry_feel.rmb_throw_cancel_grace
+	return true
+
+
 func handle_pointer_action(mb: InputEventMouseButton) -> void:
-	if mb.pressed:
-		if state == EXPLORE and _action_state == &"" and not is_mounted_on_prop() and not is_riding_ball() and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
-			if mb.button_index == Tuning.throw_button and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.cancel_button):
-				_throw_lmb_held = true
-				_surface_throw = is_instance_valid(water_volume) and water_volume.floating_with_cargo(self) and not water_release_ready()
-				_throw_charge_time = 0.0
-				_throw_cancelled = false
-				get_viewport().set_input_as_handled()
-			elif mb.button_index == Tuning.cancel_button and _throw_lmb_held:
-				_throw_lmb_held = false
-				_throw_charge_time = 0.0
-				_throw_cancelled = true
-				_rmb_throw_cancel_grace = carry_feel.rmb_throw_cancel_grace
-				_hide_throw_arc()
-				get_viewport().set_input_as_handled()
-		elif state == EXAMINE and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
-	else:
-		if mb.button_index == Tuning.throw_button and (_throw_lmb_held or _throw_cancelled):
-			var can_release := _throw_lmb_held and not _throw_cancelled and state == EXPLORE and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
-			var held_dur := _throw_charge_time
-			_throw_lmb_held = false
+	if state == EXAMINE and mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		examine_zoom.emit(1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0)
+		return
+	if mb.button_index == Tuning.throw_button and not mb.pressed:
+		if not (_throw_held or _throw_cancelled):
+			return
+		get_viewport().set_input_as_handled()
+		var charge := _throw_charge_time
+		var can_release := _throw_held and state == EXPLORE and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed)
+		if can_release and not release_on_jet():
+			# A short press uses the existing quick throw. A missed jet window keeps the item.
+			if _surface_throw or not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self)):
+				_execute_two_handed_throw(charge)
+		_cancel_throw_charge()
+		return
+	if not mb.pressed or state != EXPLORE or is_mounted_on_prop() or is_riding_ball():
+		return
+	if mb.button_index == Tuning.place_button:
+		if cancel_throw_with_place():
+			get_viewport().set_input_as_handled()
+		elif not is_hand_item_locked() and not is_diving() and _action_state == &"":
+			placement_requested.emit()
+		return
+	if mb.button_index == Tuning.throw_button and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
+		if not _throw_cancelled and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.place_button):
+			_throw_held = true
+			_surface_throw = is_instance_valid(water_volume) and water_volume.floating_with_cargo(self) and not water_release_ready()
 			_throw_charge_time = 0.0
-			_throw_cancelled = false
-			_hide_throw_arc()
-			if can_release:
-				if release_on_jet():
-					get_viewport().set_input_as_handled()
-					return
-				if held_dur >= carry_feel.throw_quick_threshold and (_surface_throw or not (is_instance_valid(water_volume) and water_volume.floating_with_cargo(self))):
-					_execute_two_handed_throw(held_dur)
-				else:
-					placement_requested.emit()
-				get_viewport().set_input_as_handled()
+			get_viewport().set_input_as_handled()
 
 
 func handle_player_key(k: Key) -> void:
@@ -1414,7 +1423,7 @@ func handle_player_key(k: Key) -> void:
 			get_viewport().set_input_as_handled()
 		elif allow_controller_actions and allow_debug_action_hotkeys and not is_mounted_on_prop() and _handle_controller_action_key(k):
 			get_viewport().set_input_as_handled()
-		elif allow_controller_actions and k == Tuning.key_interact and not is_mounted_on_prop() and not is_riding_ball() and not _throw_lmb_held:
+		elif allow_controller_actions and k == Tuning.key_interact and not is_mounted_on_prop() and not is_riding_ball() and not _throw_held:
 			# Play interact gesture alongside normal interaction HUD without consuming E
 			trigger_controller_action(&"interact")
 	elif _input_buf != null:
@@ -1507,8 +1516,8 @@ func _physics_process(delta: float) -> void:
 	_formal_walk = false
 	if _two_hand_pickup_grace > 0.0:
 		_two_hand_pickup_grace = maxf(0.0, _two_hand_pickup_grace - delta)
-	if _rmb_throw_cancel_grace > 0.0:
-		_rmb_throw_cancel_grace = maxf(0.0, _rmb_throw_cancel_grace - delta)
+	if _throw_cancel_grace > 0.0:
+		_throw_cancel_grace = maxf(0.0, _throw_cancel_grace - delta)
 	if _dismount_jump_lock_timer > 0.0:
 		_dismount_jump_lock_timer = maxf(0.0, _dismount_jump_lock_timer - delta)
 	if _mount_prop_cooldown > 0.0:
@@ -1556,9 +1565,9 @@ func _physics_process(delta: float) -> void:
 			_carry_hands.set_item(0, null)
 
 	var carrying_two := is_carrying_two_handed()
-	if carrying_two and _throw_lmb_held:
+	if carrying_two and _throw_held:
 		sprinting = false
-	if _throw_lmb_held:
+	if _throw_held:
 		if not effective_controls or state != EXPLORE or _action_state != &"" or not carrying_two or not _is_prop_throwable(held_two_handed):
 			_cancel_throw_charge()
 		else:
@@ -1948,7 +1957,7 @@ func _physics_process(delta: float) -> void:
 	var vel_planar := Vector2(velocity.x, velocity.z)
 	# Turn toward desired input `wish` (not post-collision velocity), so hugging a wall never locks turning.
 	if _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"mounted_prop" and state == EXPLORE:
-		if water_release_ready() or (_throw_lmb_held and _throw_charge_time >= carry_feel.throw_quick_threshold):
+		if water_release_ready() or (_throw_held and _throw_charge_time >= carry_feel.throw_quick_threshold):
 			body_yaw = _turn_toward(body_yaw, yaw, deg_to_rad(movement.turn_rate) * delta)
 		elif wish_input.length() > 0.05:
 			var want := atan2(-wish_input.x, -wish_input.y)
@@ -2263,7 +2272,7 @@ func _process(delta: float) -> void:
 	_drain_look_smoothing(delta)
 	var read_target := 1.0 if (state == EXPLORE and view == VIEW_SHOULDER and _lantern_is_carried()
 		and not is_lantern_belt_mounted() and not is_carrying_two_handed() and not is_mounted_on_prop()
-		and _rmb_throw_cancel_grace <= 0.0 and controls and not _has_active_modal() and InputRouter.lantern_inspect_pressed()) else 0.0
+		and _throw_cancel_grace <= 0.0 and controls and not _has_active_modal() and InputRouter.lantern_inspect_pressed()) else 0.0
 	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
 	_crouch_t = move_toward(_crouch_t, 1.0 if (crouching and state == EXPLORE) else 0.0, delta / movement.crouch_blend)
 	var ride_h_target := 0.0
@@ -2323,7 +2332,7 @@ func _process(delta: float) -> void:
 	if sprint_fov_target <= 0.0 and _sprint_fov_t < 0.001:
 		_sprint_fov_t = 0.0
 	var throw_fov_target := 0.0
-	if _throw_lmb_held and not _throw_cancelled and _throw_charge_time >= carry_feel.throw_quick_threshold and state == EXPLORE and _action_state == &"":
+	if _throw_held and not _throw_cancelled and _throw_charge_time >= carry_feel.throw_quick_threshold and state == EXPLORE and _action_state == &"":
 		throw_fov_target = clampf((_throw_charge_time - carry_feel.throw_quick_threshold) / maxf(carry_feel.full_charge - carry_feel.throw_quick_threshold, 0.01), 0.0, 1.0)
 	_throw_aim_fov_t = lerpf(_throw_aim_fov_t, throw_fov_target, Feel.exp_damp(10.0 if throw_fov_target > _throw_aim_fov_t else 12.0, delta))
 	if throw_fov_target <= 0.0 and _throw_aim_fov_t < 0.001:
@@ -3718,7 +3727,7 @@ func get_player_locomotion_telemetry() -> Dictionary:
 	_locomotion_telemetry["crouching"] = crouching
 	_locomotion_telemetry["action_state"] = _action_state
 	_locomotion_telemetry["carrying_two_handed"] = is_carrying_two_handed()
-	var is_charging := _throw_lmb_held and not _throw_cancelled
+	var is_charging := _throw_held and not _throw_cancelled
 	_locomotion_telemetry["throw_charging"] = is_charging
 	_locomotion_telemetry["throw_charge_ratio"] = float(_throw_sol["charge_ratio"]) if is_charging else 0.0
 	_locomotion_telemetry["riding_ball"] = is_riding_ball()

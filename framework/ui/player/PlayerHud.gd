@@ -256,11 +256,11 @@ func _process(dt: float) -> void:
 	elif _player.is_riding_ball():
 		hint = "WASD  保持平衡     空格  跳离"
 	elif _player.is_carrying_two_handed():
-		hint = "Q  放下"
+		hint = "%s  放下" % Tuning.place_label
 		if _player.held_two_handed.has_method("deploy_smart"):
-			hint = "F  架设     Q  放下"
-		elif _player.held_two_handed.has_method("is_throwable") and _player.held_two_handed.is_throwable():
-			hint = "单击  放置     长按左键  投掷     右键  取消     Q  放下"
+			hint = "F  架设     %s  放下" % Tuning.place_label
+		elif _player._is_prop_throwable(_player.held_two_handed):
+			hint = "%s  放置     %s  轻投 · 按住蓄力" % [Tuning.place_label, Tuning.throw_label]
 	elif is_instance_valid(_player.field_tool):
 		hint = _player.field_tool.hint()
 	elif not hint.contains("Tab"):
@@ -268,9 +268,9 @@ func _process(dt: float) -> void:
 	var grid: Node = _placement
 	if is_instance_valid(grid) and grid.visible and not modal and exploring:
 		if not grid.deployment.is_empty() and _level.has_method("deployment_hint"):
-			hint = _level.deployment_hint(grid.deployment) + ("     Q  放下" if grid.valid else "")
+			hint = _level.deployment_hint(grid.deployment) + ("     %s  放下" % Tuning.place_label if grid.valid else "")
 		elif grid.on_table and _can_place_on_table():
-			var place_hint := "%s  放上桌面" % OS.get_keycode_string(Tuning.key_drop)
+			var place_hint := "%s  放上桌面" % Tuning.place_label
 			var cycle_hint := "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 			if grid.target_table in grid.editor.display_desks:
 				hint = place_hint if grid.valid else "桌格被占用"
@@ -281,19 +281,23 @@ func _process(dt: float) -> void:
 		elif grid.on_cart and grid.occupied_cells == 0b111111:
 			hint = "车斗已满，先从侧面取下货物"
 		elif grid.on_cart and grid.cart_cell >= 0:
-			hint = ("Q  装车 · 第 %d 层" % (grid.cart_tier + 1) if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
+			hint = ("%s  装车 · 第 %d 层" % [Tuning.place_label, grid.cart_tier + 1] if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 		elif not grid.valid and is_instance_valid(_player.field_tool):
 			hint = _player.field_tool.hint()
 		elif not grid.valid:
 			hint = "落点受阻，移动或转向选择空位"
 		elif grid.on_cart:
-			hint = "Q  放入车斗"
+			hint = "%s  放入车斗" % Tuning.place_label
 		elif not _player.is_carrying_two_handed():
-			hint += "     Q  卸下" if is_instance_valid(_player.field_tool) and _player.field_tool.wrist_mounted else "     Q  放下"
+			hint += "     %s  卸下" % OS.get_keycode_string(Tuning.key_drop) if is_instance_valid(_player.field_tool) else "     %s  放下" % Tuning.place_label
 	if exploring and is_instance_valid(_player.water_volume) and not _player.is_mounted_on_prop() and not _player.is_riding_ball():
 		var water_hint: String = _player.water_volume.guide(_player)
 		if not water_hint.is_empty():
 			hint = water_hint
+	if exploring and _player._throw_held:
+		hint = "松开%s  投出     %s  取消投掷" % [Tuning.throw_label, Tuning.place_label]
+	elif exploring and _player._throw_cancelled:
+		hint = "已取消投掷，松开%s" % Tuning.throw_label
 	if exploring and not _player.is_mounted_on_prop() and not _player.is_riding_ball() and _player.is_hand_item_locked():
 		hint = "手中物品已锁定     Tab  打开背包     L  指向物品解锁"
 	if _title.text != title or _mode.text != mode_text:

@@ -83,7 +83,7 @@ func _feel() -> void:
 	check(player.velocity.length() > walk*1.22,"sprint when carrying")
 	Input.action_release("move_up")
 	Input.action_release("rogue_sprint")
-	_key(KEY_Q)
+	_place_item()
 	await wait_frames(30)
 	hall._travel(5)
 	var cart: RigidBody3D = hall.get_node("StackCart")
@@ -122,10 +122,10 @@ func _exercise() -> void:
 				player.pitch = rng.randf_range(-1.0,0.97)
 				history.append("turn")
 			elif action == 6:
-				_left(true)
+				_throw_button(true)
 				if rng.randf() < 0.4:
-					_cancel()
-				_left(false)
+					_place_item()
+				_throw_button(false)
 				history.append("click")
 			else:
 				var key: Key = [KEY_E,KEY_SPACE,KEY_F,KEY_H,KEY_R,KEY_Q][action-7]

@@ -241,11 +241,6 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_play_ui_sfx(&"invalid")
 					get_viewport().set_input_as_handled()
-				elif not _menu_open:
-					var dropped := _inventory.drop_hand_item()
-					if not dropped.is_empty():
-						_play_ui_sfx(&"snap")
-						get_viewport().set_input_as_handled()
 			KEY_1:
 				_trigger_strap_hotkey(0)
 			KEY_2:

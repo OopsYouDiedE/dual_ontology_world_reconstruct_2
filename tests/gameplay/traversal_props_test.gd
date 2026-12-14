@@ -194,13 +194,13 @@ func water_jump() -> void:
 	await wait_frames(roundi(0.75*Engine.physics_ticks_per_second))
 	check(player.water_release_ready() and player._throw_arc_visible, "preview at mid-window")
 	await snap("water_aim")
-	click(MOUSE_BUTTON_RIGHT)
-	check(not player.water_release_ready() and player.held_two_handed == ball, "right click preserves held cargo")
+	click()
+	check(not player.water_release_ready() and player.held_two_handed == ball, "left click preserves held cargo")
 	await back_to_platform()
 	await jump_to_water()
 	await wait_frames(roundi(1.5*Engine.physics_ticks_per_second)+1)
 	check(not player.water_release_ready() and player.held_two_handed == ball, "retain after timeout")
-	key(KEY_Q)
+	click()
 	await wait_frames(50)
 	check(not player.is_carrying_two_handed() and absf(ball.global_position.y-water.global_position.y)<0.14 and absf(ball.linear_velocity.y)<0.25, "late release just floats")
 	key(KEY_E)
@@ -210,7 +210,7 @@ func water_jump() -> void:
 	await jump_to_water()
 	player.pitch = 0.55
 	var down := InputEventMouseButton.new()
-	down.button_index = MOUSE_BUTTON_LEFT
+	down.button_index = MOUSE_BUTTON_RIGHT
 	down.pressed = true
 	root.push_input(down,true)
 	await wait_frames(roundi(1.5*Engine.physics_ticks_per_second))
@@ -218,7 +218,7 @@ func water_jump() -> void:
 	var last: Dictionary = water.plan_release(player)
 	down.pressed = false
 	root.push_input(down,true)
-	check(not player.is_carrying_two_handed() and ball.linear_velocity.y>20, "left release at 1.5 seconds")
+	check(not player.is_carrying_two_handed() and ball.linear_velocity.y>20, "right release at 1.5 seconds")
 	await wait_frames(90)
 	check(ball.global_position.distance_to(water.path_at(last,90)) < 0.025, "pitch selects straight ascent")
 	player.yaw = -PI/2
@@ -239,7 +239,7 @@ func water_jump() -> void:
 	check(absf(ball.global_position.y-water.global_position.y)<0.2, "no remote launch")
 	var crate_plan: Dictionary = water.plan_release(player)
 	check(not crate_plan.is_empty() and crate_plan == water.plan_release(player), "same state produces identical trajectory")
-	click()
+	click(MOUSE_BUTTON_RIGHT)
 	await wait_frames(55)
 	var actual := weight.to_global(weight.center_of_mass)
 	check(actual.distance_to(water.path_at(crate_plan,55)) < 0.035 and actual.y > 10.0, "crate mass and damping")
@@ -436,7 +436,7 @@ func photo() -> void:
 	await wait_frames(8)
 	check(player.held_two_handed==copy and copy.global_position.z<9.9, "walk back out with the replica")
 	player.yaw = PI
-	key(KEY_Q)
+	click()
 	await wait_frames(16)
 	player.global_position = cam.room.to_global(Vector3(0.45, 0.02, -2.62))
 	player.pitch = -0.5

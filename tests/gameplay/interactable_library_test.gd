@@ -294,7 +294,7 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 		player.global_position = level.get_node("GridTable").to_global(Vector3(0, 0.02, 0.95))
 		await physics_frame
 		await physics_frame
-		_key(KEY_Q)
+		_click_at(Vector2.ZERO)
 		check(level.get_node("GridTable").get_placed_count() == 1, "return knight to display table")
 		level._on_level_action("collect_knight", {})
 		check(level.get_node("GridTable").get_placed_count() == 0 and level.get_inventory().has_item(id), "collect knight again")
@@ -404,7 +404,7 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			player.global_position = level._table.to_global(Vector3(0, 0.02, 1.0))
 			await physics_frame
 			await physics_frame
-			_key(KEY_Q)
+			_click_at(Vector2.ZERO)
 			check(level._lantern.is_table_placed() and level._table.get_placed_count() == 1, "return lantern to study table")
 			check(level.pickup_lantern() and level._table.get_placed_count() == 0, "recover lantern from study table")
 			player.global_position = origin
@@ -451,8 +451,8 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 				check(grid.visible and grid.valid and grid.cart == cart, "cart selects deck from handle")
 				await _capture_ui("cart_guide")
 				var predicted := grid.global_position
-				_key(KEY_Q)
-				check(cargo.global_position.distance_to(predicted) < 0.015, "Q uses predicted deck slot")
+				_click_at(Vector2.ZERO)
+				check(cargo.global_position.distance_to(predicted) < 0.015, "left click uses predicted deck slot")
 				for frame in 12:
 					await physics_frame
 				check(cart.get_cargo_count() == 3 and cart.to_local(cargo.global_position).distance_to(Vector3(-0.205, 0.25, 0.405)) < 0.035, "cart retains two initial crates and added cargo")
@@ -480,11 +480,11 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 				_click_at(cursor)
 				check(player.held_two_handed == cargo, "click takes same crate back")
 				_right_click()
-				check(inv.drop_hand_item().is_empty() and cargo == player.held_two_handed, "Q cannot bypass table occupancy")
+				check(inv.drop_hand_item().is_empty() and cargo == player.held_two_handed, "drop cannot bypass table occupancy")
 				player.yaw = PI
 			if id == "ball":
 				player.pitch = 0.06
-				player._throw_lmb_held = true
+				player._throw_held = true
 				player._throw_charge_time = 0.4
 				player._update_throw_arc_visual()
 				check(player._throw_arc_visible and player._throw_arc_mesh.get_surface_count() > 0, "aim path drawn")

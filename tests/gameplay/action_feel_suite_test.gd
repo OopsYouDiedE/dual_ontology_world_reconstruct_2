@@ -315,9 +315,11 @@ func _test_game_feel() -> void:
 	hud.free()
 
 	var custom := tuning.duplicate()
+	check(custom.throw_button == MOUSE_BUTTON_RIGHT and custom.place_button == MOUSE_BUTTON_LEFT,
+		"Left places or cancels, right throws")
 	custom.swap_throw_buttons = true
-	check(custom.throw_button == MOUSE_BUTTON_RIGHT and custom.cancel_button == MOUSE_BUTTON_LEFT
-		and custom.drag_mask == MOUSE_BUTTON_MASK_LEFT, "Throw, cancel and drag swap together")
+	check(custom.throw_button == MOUSE_BUTTON_LEFT and custom.place_button == MOUSE_BUTTON_RIGHT,
+		"Placement and throw can swap together")
 	var before := InputMap.action_get_events(&"move_up")
 	custom.key_move_up = KEY_K
 	custom.apply_primary_keys()

@@ -34,18 +34,21 @@ const InteractionProfile := preload("res://framework/interaction/InteractionProf
 @export_range(0.1, 5, 0.05, "suffix:s") var notice_duration := 1.45
 
 @export_group("鼠标操作")
-## 交换探索时的投掷和取消键。界面点击、退出菜单和重新捕获鼠标不受影响。
+## 交换放置与投掷键。蓄力中按放置键取消，界面操作和工具按键不变。
 @export var swap_throw_buttons := false
 
 var throw_button: MouseButton:
 	get:
-		return MOUSE_BUTTON_RIGHT if swap_throw_buttons else MOUSE_BUTTON_LEFT
-var cancel_button: MouseButton:
-	get:
 		return MOUSE_BUTTON_LEFT if swap_throw_buttons else MOUSE_BUTTON_RIGHT
-var drag_mask: MouseButtonMask:
+var place_button: MouseButton:
 	get:
-		return MOUSE_BUTTON_MASK_LEFT if swap_throw_buttons else MOUSE_BUTTON_MASK_RIGHT
+		return MOUSE_BUTTON_RIGHT if swap_throw_buttons else MOUSE_BUTTON_LEFT
+var place_label: String:
+	get:
+		return "右键" if swap_throw_buttons else "左键"
+var throw_label: String:
+	get:
+		return "左键" if swap_throw_buttons else "右键"
 
 @export_group("移动和交互主键")
 ## 前进（默认 W）。
@@ -106,7 +109,7 @@ var drag_mask: MouseButtonMask:
 @export var key_swap: Key = KEY_F
 ## 收起手中物品（默认 H）。
 @export var key_stow: Key = KEY_H
-## 放置或丢弃物品（默认 Q）。
+## 卸下工具、水柱弹射或界面快速放置（默认 Q）。
 @export var key_drop: Key = KEY_Q
 ## 旋转物品或切换桌面、推车的放置格（默认 R）。
 @export var key_rotate: Key = KEY_R

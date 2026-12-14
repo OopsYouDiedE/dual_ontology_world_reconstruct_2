@@ -46,12 +46,12 @@ func _round_trip() -> void:
 		if player.water_release_ready():
 			break
 	check(player.water_release_ready(), "angled dive")
-	_cancel()
+	_place_item()
 	await wait_frames(58)
 	var direction: Vector3 = (water.to_global(flow.INLET) - player.global_position).slide(Vector3.UP).normalized()
 	player.yaw = atan2(-direction.x,-direction.z)
 	await wait_frames(18)
-	_key(KEY_Q)
+	_place_item()
 	await wait_frames(22)
 	check(not player.is_carrying_two_handed() and absf(water.to_local(ball.global_position).y)<0.17, "gentle drop on water")
 	var start := ball.global_position
@@ -114,11 +114,11 @@ func _skip() -> void:
 	player.pitch = -0.39
 	await _settle(Vector3(-1.85,-0.64,1.51))
 	check(player.held_two_handed == ball and not player.water_release_ready(), "shallow entry")
-	_left(true)
+	_throw_button(true)
 	await wait_frames(50)
 	check(player._throw_arc_visible, "surface throw gets a preview")
 	var plan := player._compute_throw_solution(ball,1.0).duplicate()
-	_left(false)
+	_throw_button(false)
 	var error := 0.0
 	for i in range(1,7):
 		await physics_frame

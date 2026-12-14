@@ -4,6 +4,7 @@ signal stroke(at: Vector3, direction: Vector3)
 signal lift(at: Vector3)
 signal delivered
 signal skim(at: Vector3, skips: int)
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const Trajectory := preload("ThrowTrajectory.gd")
 const INLET := Vector3(1.60, 0.0, -1.49)
 const CRADLE := Vector3(1.59, 3.0, 4.09)
@@ -244,5 +245,5 @@ func guide(player: CharacterBody3D) -> String:
 	if near_inlet(player.global_position):
 		return "空格  借回流跃上跳台" + ("     接物盘已满" if _full else "     浮物入圈自动送回")
 	if volume.floating_with_cargo(player):
-		return "长按左键  贴水投掷     Q  轻放     Shift  冲游"
+		return "长按%s  贴水投掷     %s  轻放     Shift  冲游" % [Tuning.throw_label, Tuning.place_label]
 	return "Shift  冲游推浪     将浮物推入回流圈     圈内空格回跳台"

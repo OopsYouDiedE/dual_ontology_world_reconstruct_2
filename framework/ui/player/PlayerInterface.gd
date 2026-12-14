@@ -119,23 +119,24 @@ func restart() -> void:
 	get_tree().call_deferred("reload_current_scene")
 
 func _place_carried() -> void:
-	if _guard.has_modal() or not _player.is_carrying_two_handed() or _player.is_mounted_on_prop():
+	if _guard.has_modal() or inventory.get_item(inventory.active_hand_id()).is_empty():
 		return
 	if placement.on_table:
 		placement.place_on_table()
 	else:
 		inventory.drop_hand_item()
+	get_viewport().set_input_as_handled()
 
 
 func _input(event: InputEvent) -> void:
-	# Cancel on press before any Control or UI shortcut can consume the right button.
-	if event is InputEventMouseButton and event.button_index == Tuning.cancel_button and event.pressed:
-		if not _guard.has_modal() and _player.water_release_ready():
-			_player.water_volume.cancel()
-			_player.cancel_pending_throw()
+	# A cancellation press must never reach placement or a HUD button.
+	if event is InputEventMouseButton and not _guard.has_modal():
+		if event.button_index == Tuning.place_button and event.pressed and _player.cancel_throw_with_place():
 			get_viewport().set_input_as_handled()
 			return
-		if _player.cancel_pending_throw() and not _guard.has_modal():
+		# GUI controls may consume the release even though aiming started in the world.
+		if event.button_index == Tuning.throw_button and not event.pressed and _player._throw_cancelled:
+			_player.cancel_pending_throw()
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed(&"ui_cancel") and hud.panel.visible and not _guard.has_modal():
@@ -148,15 +149,16 @@ func _input(event: InputEvent) -> void:
 	var vp := get_viewport()
 	if _guard.has_modal() or vp.gui_is_dragging() or vp.gui_get_focus_owner() is LineEdit:
 		return
-	if key == Tuning.key_drop and _player.release_on_jet():
-		vp.set_input_as_handled()
-		return
-	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
-		if key == Tuning.key_rotate and placement.select_next_slot():
+	if key == Tuning.key_drop and _player.state == ShoulderPlayer3D.EXPLORE:
+		if _player.release_on_jet():
 			vp.set_input_as_handled()
 			return
-		if key == Tuning.key_drop and placement.on_table:
-			placement.place_on_table()
+		if is_instance_valid(_player.field_tool):
+			inventory.drop_hand_item()
+			vp.set_input_as_handled()
+			return
+	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
+		if key == Tuning.key_rotate and placement.select_next_slot():
 			vp.set_input_as_handled()
 			return
 	if event.is_action_pressed(&"ui_cancel"):

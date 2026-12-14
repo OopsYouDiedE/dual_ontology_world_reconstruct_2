@@ -3,11 +3,11 @@ extends RefCounted
 const HINTS := {
 	"spring_mattress": ["连跳床垫", "跳上床垫连续弹高     WASD  选落点     Ctrl  停弹"],
 	"umbrella": ["左腕伞", "E  佩戴     左键  开合     圈内回球 · 空中滑翔 · 收伞修补"],
-	"seesaw": ["跷跷板", "跳上空端弹飞球     E  搬箱     长按左键  抛箱压板"],
+	"seesaw": ["跷跷板", "跳上空端弹飞球     E  搬箱     长按右键  抛箱压板"],
 	"water_seesaw": ["跳水与回流", "空格  跳水     Q  入水弹射     Shift  冲游     圈内空格  回跳台"],
 	"grapple_rope": ["左腕钩索", "E  佩戴     左键  抛钩 / 收回     瞄准墙面、管道或箱球"],
 	"passage_camera": ["空间相机", "E  拿相机     左键  拍照 / 贴墙     R  自由取景     右键  取消"],
-	"chess_knight": ["黑马棋子", "E  拾取     Q  放下"],
+	"chess_knight": ["黑马棋子", "E  拾取     左键  放下"],
 	"chessboard_endgame": ["国际象棋", "E  对局     F3  棋局设置"],
 	"crate": ["木箱", "E  搬运 / 桌面     空格  攀上大箱"],
 	"ball": ["平衡球", "H  收起物品     E  搬运     空格  骑乘大球"],

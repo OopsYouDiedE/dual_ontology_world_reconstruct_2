@@ -92,6 +92,13 @@ func _cancel() -> void:
 	_button(MOUSE_BUTTON_RIGHT, true)
 	_button(MOUSE_BUTTON_RIGHT, false)
 
+func _place_item() -> void:
+	_left(true)
+	_left(false)
+
+func _throw_button(pressed: bool) -> void:
+	_button(MOUSE_BUTTON_RIGHT, pressed)
+
 func _left(pressed: bool, at := Vector2.ZERO) -> void:
 	_button(MOUSE_BUTTON_LEFT, pressed, at)
 

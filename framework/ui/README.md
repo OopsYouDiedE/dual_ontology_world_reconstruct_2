@@ -14,6 +14,6 @@
 - PlayerInputRouter 在 GUI 处理后转发相机、跳跃和人物输入。手动试玩的探索模式默认捕获鼠标。背包和桌面临时释放，退出后恢复原先状态。Esc 或窗口失焦后保持释放，单击画面或 F1 恢复。
 - WindowFocusMouseGuard 按 Godot 项目中的 ui_cancel 处理 Esc、反引号和界面内的右键。优先取消拖动，再依次关闭背包与桌面。在探索状态释放鼠标后再按 Esc 打开暂停菜单，选择「退出测试」退出当前游戏进程。
 - SurfacePlacement 处理投影、格子占用、预览、旋转、快放和回滚。背包打开时停靠在右侧，桌面镜头使用剩余空间。DrawerPlacement 处理抽屉中的单击取放与长按拖动。背包命中检测统一由 InventoryHud 完成。
-- WorldPlacement 在手持时显示落点，按 Q 后会再次检验空间。SlotInventory 仅在校验通过后移除物品，监听 items_dropped_to_world 的场景在回调内用 compute_drop_transform 取得同一落点。车斗使用局部格位，桌面由 SurfacePlacement 管理。
+- WorldPlacement 在手持时显示落点，按左键放置时会再次检验空间。SlotInventory 仅在校验通过后移除物品，监听 items_dropped_to_world 的场景在回调内用 compute_drop_transform 取得同一落点。车斗使用局部格位，桌面由 SurfacePlacement 管理。
 - 测试入口为 `tests/gameplay/interactable_library_test.gd`。自定义参数 `--capture` 保存图形截图，`--exit-check` 单独验证暂停菜单的退出按钮，会在验证期间结束测试进程。
 - 自动测试和截图时在 `--` 后传入 `--no-mouse-capture`。交互库测试也会在创建角色前禁止捕获，模拟 F1 和点击都不会锁定桌面鼠标。

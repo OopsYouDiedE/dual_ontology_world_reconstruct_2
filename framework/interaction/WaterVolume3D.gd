@@ -2,6 +2,8 @@ extends Area3D
 ## Local Y = 0 is the free surface. The bank, bottom and rendering belong to the level.
 ## Entry opens a short, forgiving release interval. Only the item carried through
 ## the surface couples to this jet. Falling props and bystanders simply float.
+const Tuning := preload("res://gameplay/player/GameFeel.tres")
+
 signal splash(point: Vector3, strength: float)
 signal jet(point: Vector3, speed: float)
 signal dive_started(point: Vector3)
@@ -262,21 +264,21 @@ func released(prop: RigidBody3D, plan: Dictionary) -> void:
 
 func guide(player: CharacterBody3D) -> String:
 	if diving(player):
-		return "入水后按 Q 或松开左键弹射" if eligible(player.held_two_handed) else "WASD  调整方向"
+		return "入水后按 Q 或松开%s弹射" % Tuning.throw_label if eligible(player.held_two_handed) else "WASD  调整方向"
 	if ready_to_release(player):
-		return "Q / 左键  水柱弹射     抬头直上，低头前送     右键  保留"
+		return "Q / %s  水柱弹射     抬头直上，低头前送     %s  保留" % [Tuning.throw_label, Tuning.place_label]
 	if current:
 		var play_hint := current.guide(player)
 		if not play_hint.is_empty() and not (_elapsed < 5.0 and is_instance_valid(_flight) and not _flight.freeze and _flight.global_position.y > global_position.y+1):
 			return play_hint
 	if floating_with_cargo(player):
-		return "沿岸上楼  回到跳台     Q / 左键  放到水面"
+		return "沿岸上楼  回到跳台     %s  放到水面" % Tuning.place_label
 	if player.is_on_floor() and _on_platform(player):
 		if eligible(player.held_two_handed):
-			return "空格  跳水     入水后 %.1f 秒内按 Q 或松开左键" % WINDOW
+			return "空格  跳水     入水后 %.1f 秒内按 Q 或松开%s" % [WINDOW, Tuning.throw_label]
 		return "空格  跳水     E  抱球或小箱再跳，可触发水柱"
 	if eligible(player.held_two_handed):
-		return "从 %.1f 米以上跳台起跳     入水后 1.5 秒内松手     Q  放下" % minimum_drop_m
+		return "从 %.1f 米以上跳台起跳     入水后 1.5 秒内松手     %s  放下" % [minimum_drop_m, Tuning.place_label]
 	if _elapsed < 6.5 and is_instance_valid(_flight) and not _flight.freeze:
 		var height := maxf(0.0, _flight.global_position.y - global_position.y)
 		var status := "水柱弹射 · 当前 %.1f m · 最高 %.1f m" % [height, _peak]

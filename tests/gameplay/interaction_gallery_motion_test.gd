@@ -173,7 +173,7 @@ func _deck_and_cargo() -> void:
 		check(grid.valid, "skip full stack")
 		seen[grid.cart_cell] = true
 	check(seen.size() == 5, "cycle every available column")
-	_key(KEY_Q)
+	_place_item()
 	await wait_frames(20)
 	check(not player.is_carrying_two_handed(), "put away freight")
 
@@ -243,6 +243,6 @@ func _swing_and_ladders() -> void:
 		inv.toggle_lock(hand, uid)
 	_key(KEY_R)
 	check(player.held_two_handed == ladder, "recover from far bank")
-	_key(KEY_Q)
+	_place_item()
 	await wait_frames(10)
 	check(ladder.get_parent() == hall, "return ladder to world")

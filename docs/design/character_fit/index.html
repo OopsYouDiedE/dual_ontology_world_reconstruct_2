@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>换乘层 · 人物拟合台</title>
+<link rel="stylesheet" href="fit.css">
+</head>
+<body>
+<header><div><b class="mark">◒</b> 垂直都市　/　人物研究</div><a href="README.md">制作记录 ↗</a></header>
+<main>
+ <aside><p class="eyebrow">CAST　 /　09</p><nav aria-label="人物"></nav></aside>
+ <div class="room">
+  <div class="title"><h1><span id="title"></span> <small id="alias"></small></h1>
+   <div id="modes" class="group"><button>正面叠图</button><button>四层并排</button><button>正侧背</button></div>
+  </div>
+  <section id="paper">
+   <canvas id="sheet" width="1400" height="1100" aria-label="人物衣层及关节对照图"></canvas>
+   <span id="hint"></span>
+  </section>
+  <div class="strip"><div id="layers" class="group"><button>01 成衣</button><button>02 中层</button><button>03 贴身</button><button>04 肌群</button></div>
+   <label id="boneToggle"><input id="bones" type="checkbox" checked> 骨点</label>
+   <label id="lineToggle"><input type="checkbox" id="lines" checked> 标高</label></div>
+  <label id="mixLabel"><span id="mixName">叠入肌群</span><input type="range" id="mix" min="0" max="100" value="16"><output id="mixValue"></output></label>
+  <div class="foot"><a id="src" target="_blank">查看正面原画 ↗</a><a id="turn" target="_blank">查看侧背原画 ↗</a></div>
+ </div>
+ <article>
+  <p class="eyebrow">A POSE　 /　拟合基准</p>
+  <div class="numbers"><div><strong id="height"></strong> mm<small>设定身高</small></div><div><strong id="ratio"></strong> 头身<small>按图估读</small></div></div>
+  <p id="fit"></p>
+  <h2 id="layerName"></h2><p id="layerTxt"></p>
+  <table><thead><tr><th>定位点</th><th>离地 mm</th></tr></thead><tbody></tbody></table>
+  <h2>动作复核点</h2><p id="test"></p>
+  <p class="muted">数值由正面稿按设定身高换算，取到 5 毫米。帽顶单独处理。骨点为画师对位参考，肩、肘、膝的实际旋转中心还需绑定测试。</p>
+ </article>
+</main>
+<footer>人物拟合研究　·　独立于游戏运行资源　 /　 <a href="prompts.md">原画生成记录</a></footer>
+<script src="atlas.js"></script>
+<script src="fit.js"></script>
+</body></html>

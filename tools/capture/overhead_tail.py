@@ -20,8 +20,8 @@ out = Path(bpy.data.filepath).parent
 for frame in range(193, 241):
     scene.frame_set(frame)
     u = (1 - cos(pi * (frame - 192) / 48)) / 2
-    cam.location = (0, 8 + 0.65*u, 7.3 - 0.12*u)
-    cam.rotation_euler = (radians(133 - 17*u), 0, radians(-3 + 2*u))
+    cam.location = (0, 8 + 0.32*u, 7.3 - 0.12*u)
+    cam.rotation_euler = (radians(133 - 5*u), 0, radians(-3 + 2*u))
     cam.data.lens = 16 + 0.6*u
-    scene.render.filepath = str(out / f'tail{frame:04d}.png')
+    scene.render.filepath = str(out / f'sky{frame:04d}.png')
     bpy.ops.render.render(write_still=True)

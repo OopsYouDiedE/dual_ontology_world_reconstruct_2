@@ -30,6 +30,8 @@ input{accent-color:var(--accent);vertical-align:middle}input[type=range]{flex:1;
 article{border-left:1px solid var(--line);padding-left:1.7vw}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:3px 0;border-bottom:1px solid var(--line);text-align:left}
 th{font-weight:400;font-size:12px;color:var(--muted)}td:last-child,th:last-child{text-align:right;font-family:Consolas,monospace}
+#studyTabs{margin-top:14px;gap:4px}#studyTabs button{margin:0;font-size:13px;padding:6px 10px}
+#studyNotes{padding-bottom:24px}#studyNotes a{font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:1120px){main{grid-template-columns:minmax(0,1fr) 235px}aside{grid-column:1/-1}nav{display:flex;overflow-x:auto}nav button{width:auto;gap:6px;flex-shrink:0}aside .eyebrow{display:none}.face{width:36px}nav small{display:none}button{padding:7px 9px}}
 @media(max-width:780px){main{display:block;padding-top:10px}nav{margin:0 auto 14px}article{border-left:0;border-top:1px solid var(--line);padding:18px 0}#paper{height:60vh;min-height:400px}.strip .group{width:100%}#layers button{flex:1}.group button{font-size:13px}.title{gap:8px}header{font-size:13px}header a{font-size:12px}}

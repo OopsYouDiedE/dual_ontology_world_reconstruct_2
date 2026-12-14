@@ -5,11 +5,13 @@ const canvas = $('sheet'), ctx = canvas.getContext('2d')
 const photos = new Map()
 let current = 0, mode = 0, layer = 0
 
-function photo(key) {
+let studyCell=0
+function photo(name,folder="plates") {
+  const key=folder+"/"+name
   if (!photos.has(key)) {
     const pic = new Image()
     pic.onload = render
-    pic.src = 'plates/' + key + '.png'
+    pic.src = key + '.png'
     photos.set(key,pic)
   }
   return photos.get(key)
@@ -63,6 +65,7 @@ function render() {
   ctx.setTransform(dpr,0,0,dpr,0,0)
   ctx.fillStyle = '#fce6ca'
   ctx.fillRect(0,0,w,h)
+  if (mode>=3) return drawStudy(c,w,h)
   const cols = [1,4,3][mode]
   const side = Math.min(100,w*.145)
   const showText = mode===0 && w>345
@@ -143,6 +146,7 @@ function render() {
 function update() {
   const c=CAST[current]
   document.documentElement.style.setProperty('--accent',c.ink)
+  setStudy(c)
   selectGroup('nav',current)
   selectGroup('#modes',mode)
   selectGroup('#layers',layer)
@@ -167,14 +171,18 @@ CAST.forEach((c,i)=>{
   const scale=44/((c.chin-c.top)*.96)
   const style='background-image:url(plates/'+c.key+'.png);background-size:'+1774*scale+'px auto;background-position:'+(21-c.front[0]*scale)+'px '+(4-c.top*scale)+'px'
   b.innerHTML='<span class="face" style="'+style+'"></span><span>'+c.name+'<small>'+c.role+'</small></span>'
-  b.onclick=()=>{location.hash=c.key}
+  b.onclick=()=>{location.hash=c.key+(mode&& (mode<3||studies[c.key])?'/'+studyModes[mode]:'')}
   document.querySelector('nav').append(b)
 })
-buttons('#modes').forEach((b,i)=>b.onclick=()=>{mode=i;update()})
-buttons('#layers').forEach((b,i)=>b.onclick=()=>{layer=i;mode=0;update()})
+buttons('#modes').forEach((b,i)=>b.onclick=()=>{location.hash=CAST[current].key+'/'+studyModes[i]})
+buttons('#layers').forEach((b,i)=>b.onclick=()=>{layer=i;if(!mode)update();else location.hash=CAST[current].key})
 for(const el of ['mix','bones','lines']) $(el).oninput=update
 function fromHash() {
-  current=Math.max(0,CAST.findIndex(c=>c.key===location.hash.slice(1)))
+  const [id,section,cell]=location.hash.slice(1).split('/')
+  current=Math.max(0,CAST.findIndex(c=>c.key===id))
+  mode=Math.max(0,studyModes.indexOf(section))
+  if(mode>=3&&!studies[CAST[current].key])mode=0
+  studyCell=Number.isInteger(+cell)&&+cell>=1&&+cell<=(mode===3?9:4)?+cell:0
   update()
 }
 window.addEventListener('hashchange',fromHash)

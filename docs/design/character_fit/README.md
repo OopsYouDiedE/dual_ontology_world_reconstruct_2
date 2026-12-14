@@ -4,6 +4,17 @@
 
 在本目录直接用浏览器打开 `index.html`。本组是本次长衣四人稿的独立研究，名称沿用画稿，保持[项目原有的短衣建模定案](../character_modeling.md)及运行资源不变。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
 
+## 分件与动作
+
+四位主角沿用各自的四层立绘和配对侧背图。新增[分件与动作原稿记录](studies/prompts.md)。选择整页或一个小格可放大查看。分件格各自缩放，量尺寸时用穿在人物身上的原稿。
+
+| 角色 | 衣物拆分 | 动作四视图 | 重点 |
+| --- | --- | --- | --- |
+| 侦探 | [长呢衣与内搭](index.html#detective/wardrobe) | [跨阶](index.html#detective/pose) | 抬膝牵开前襟，背衩随之打开 |
+| Hale | [夹克与背带裤](index.html#hale/wardrobe) | [双掌承托](index.html#hale/pose) | 卷袖与手腕留出活动空间 |
+| Quer | [短夹克与裙裤](index.html#quer/wardrobe) | [快步](index.html#quer/pose) | 双尾围巾、独立的宽裤管 |
+| Lucian | [长衣、马甲与短披肩](index.html#lucian/wardrobe) | [抚胸](index.html#lucian/pose) | 前臂压住领结，右肩抬起 |
+
 ## 如何判断拟合
 
 1. 选“正面叠图”，拖动滑条。先让瞳线、肩、肘、腕、髋、膝、踝对齐，再考虑衣服。肩线的端点取上臂转动中心，腰线取衣物腰带或收腰位置。骨点示意中的颏点只作头高参照。

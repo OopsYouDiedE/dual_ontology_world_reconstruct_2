@@ -12,7 +12,10 @@ var wrist_mounted := false
 var cuff: Node3D
 var held := false
 var _off_hand := false
-var _on_belt := false
+var _belt_index := -1
+var _on_belt: bool:
+	get:
+		return _belt_index >= 0
 var _stored := false
 var _aim := Label3D.new()
 var _right_drag_px := -1.0
@@ -73,12 +76,12 @@ func _sync_hand() -> void:
 	var active: StringName = inventory.active_hand_id()
 	held = _stored and inventory.get_item(active).get("prop_instance_id", -1) == get_instance_id() and inventory.hand_action(active) == &"tool"
 	_off_hand = _stored and not held and inventory.get_item(&"left_hand").get("prop_instance_id", -1) == get_instance_id()
-	_on_belt = false
+	_belt_index = -1
 	var belt = inventory.get_storage_container(&"strap")
 	if _stored and belt != null:
 		for entry in belt.get_placements():
 			if entry.item.get("prop_instance_id", -1) == get_instance_id():
-				_on_belt = true
+				_belt_index = entry.slot_index
 				break
 	if held:
 		if is_instance_valid(actor.field_tool) and actor.field_tool != self:
@@ -110,13 +113,20 @@ func _drop(items: Array[Dictionary]) -> void:
 		_sync_interactable_node()
 		level.runtime.refresh_interactions()
 
+func belt_offset() -> Transform3D:
+	return Transform3D(Basis.IDENTITY, Vector3.DOWN * grip_height)
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint() or not (held or _off_hand or _on_belt):
 		return
 	var active := actor.state == ShoulderPlayer3D.EXPLORE and not actor.is_mounted_on_prop() and not actor.is_riding_ball()
 	model.visible = active
 	if _on_belt:
-		model.global_transform = actor.facing.global_transform.translated_local(Vector3(0.24, 0.91 - grip_height, 0.06))
+		if _belt_index < actor.belt_mounts.size():
+			model.global_transform = actor.belt_mounts[_belt_index].global_transform * belt_offset()
+		else:
+			model.global_transform = actor.facing.global_transform.translated_local(Vector3(0.24, 0.91 - grip_height, 0.06))
 		return
 	if _off_hand:
 		if active:

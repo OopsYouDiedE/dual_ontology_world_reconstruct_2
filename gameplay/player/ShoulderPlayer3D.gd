@@ -106,6 +106,8 @@ var visual: Node3D
 var hand: Node3D
 var right_hand: Node3D
 var two_hand_socket: Node3D = null
+const ToolBelt := preload("res://gameplay/player/ToolBelt.gd")
+var belt_mounts: Array[Marker3D] = []
 var belt_lantern_socket: Node3D = null
 var held_lantern: Node3D
 var held_watch: Node3D
@@ -447,7 +449,8 @@ func _ready() -> void:
 		_safe_pos_timer = 0.0
 
 
-func wear_tool_belt(model: MeshInstance3D) -> void:
+func wear_tool_belt(model: ToolBelt) -> void:
+	belt_mounts.assign(model.mounts)
 	var skeleton := visual.get_meta("skeleton", null) as Skeleton3D if visual.has_meta("skeleton") else null
 	var socket: Node3D = facing
 	var offset := Transform3D(Basis.IDENTITY, Vector3.UP * 0.88)
@@ -758,12 +761,12 @@ func eye_transform() -> Transform3D:
 ## Both methods take a live prop and return the existing 0.22 s reparent tween.
 ## `prop_grip` is the contact frame in prop-local space: it will align with the hand socket.
 ## The default matches DeskLantern3D's ring; a revised prop can pass its own grip marker transform.
-func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP, in_right_hand := false, on_belt := false) -> Tween:
+func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP, in_right_hand := false, on_belt := false, mount_index := 0) -> Tween:
 	held_lantern = lantern
 	_lantern_hand_grip = prop_grip
 	_lantern_in_right_hand = in_right_hand
 	if on_belt:
-		return mount_lantern_to_belt()
+		return mount_lantern_to_belt(mount_index)
 	_lantern_belt_mounted = false
 	if is_instance_valid(lantern) and lantern.has_method("set_belt_mounted"):
 		lantern.call("set_belt_mounted", false)
@@ -779,7 +782,7 @@ func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP, i
 	return _hand_over(lantern, hand, prop_grip.affine_inverse())
 
 
-func mount_lantern_to_belt() -> Tween:
+func mount_lantern_to_belt(index := 0) -> Tween:
 	if not is_instance_valid(held_lantern) or not is_instance_valid(belt_lantern_socket):
 		return null
 	_lantern_belt_mounted = true
@@ -787,7 +790,13 @@ func mount_lantern_to_belt() -> Tween:
 		_carry_hands.set_item(1 if _lantern_in_right_hand else 0, null)
 	if held_lantern.has_method("set_belt_mounted"):
 		held_lantern.call("set_belt_mounted", true)
-	return _hand_over(held_lantern, belt_lantern_socket, Transform3D.IDENTITY)
+	var grip := Transform3D.IDENTITY
+	if index >= 0 and index < belt_mounts.size():
+		if belt_lantern_socket.get_parent() != belt_mounts[index]:
+			belt_lantern_socket.reparent(belt_mounts[index], false)
+		belt_lantern_socket.transform = Transform3D.IDENTITY
+		grip = _lantern_hand_grip.affine_inverse()
+	return _hand_over(held_lantern, belt_lantern_socket, grip)
 
 
 func restore_lantern_from_belt() -> Tween:

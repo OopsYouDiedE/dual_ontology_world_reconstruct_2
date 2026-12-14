@@ -440,19 +440,19 @@ interact_enabled = false
 show_grid_overlay = false
 
 [node name="ToolBelt" type="MeshInstance3D" parent="."]
-position = Vector3(-7, 0.78, 1.03)
+position = Vector3(-7, 0.748, 1.03)
 rotation_degrees = Vector3(0, 90, 0)
 script = ExtResource("belt")
 
 [node name="Interactable" type="Node3D" parent="ToolBelt"]
 script = ExtResource("belt_action")
 interactable_id = "tool_belt"
-title_zh = "腰挂工具包"
+title_zh = "工具腰带"
 title_en = "Tool belt"
 verb_zh = "佩戴"
 verb_en = "Equip"
 action_id = "equip_tool_belt"
-anchor_offset = Vector3(0.12, 0.18, 0)
+anchor_offset = Vector3(0.12, 0.212, 0)
 
 [node name="Satchel" parent="." instance=ExtResource("Satchel")]
 position = Vector3(-6.88, 0.78, 1.63)

@@ -364,7 +364,7 @@ func _on_level_action(action: String, ctx: Dictionary) -> void:
 				_surface.display_blockers.erase(belt)
 				belt.get_node("Interactable").enabled = false
 				_player.wear_tool_belt(belt)
-				runtime.toast("已戴上工具包，新增 3 个腰挂位。Tab 切换工具")
+				runtime.toast("已戴上工具腰带，解锁 3 个挂载点。Tab 切换工具")
 		"equip_detective_satchel":
 			if $Satchel.equip_to_inventory(_inventory) > 0:
 				runtime.toast("已装备挎包，增加 8 格")
@@ -477,11 +477,10 @@ func _sync_lantern() -> void:
 		_lantern.set_belt_mounted(false)
 	if _lantern.is_table_placed():
 		return
-	var slot := &"strap" if _inventory.is_item_stowed_in_strap("brass_lantern") else &""
-	for hand in [HAND, &"left_hand"]:
-		var rec: Dictionary = _inventory.get_storage_container(hand).get_placement_in_slot(0)
-		if not rec.is_empty() and rec.item.id == "brass_lantern":
-			slot = hand
+	var slot: StringName = _inventory.find_item_slot("brass_lantern")
+	var mounted := String(slot).begins_with("strap_")
+	if not mounted and slot not in [HAND, &"left_hand"]:
+		slot = &""
 	if slot == _lantern_slot:
 		return
 	_lantern_slot = slot
@@ -499,8 +498,9 @@ func _sync_lantern() -> void:
 	_lantern.get_interactable().enabled = false
 	_lantern.set_world_collision_enabled(false)
 	_lantern.set_carrier_exclude_rid(_player.get_rid())
-	_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, slot != &"left_hand", slot == &"strap")
-	if slot == &"strap":
+	var index := String(slot).trim_prefix("strap_").to_int() if mounted else 0
+	_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, slot != &"left_hand", mounted, index)
+	if mounted:
 		_inventory.register_belt_light_source(_lantern)
 	_player.lantern_lit = _lantern.is_on
 

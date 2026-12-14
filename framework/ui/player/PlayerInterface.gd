@@ -43,7 +43,7 @@ func equip_tool_belt() -> bool:
 	if inventory.get_storage_container(inventory.CONTAINER_STRAP) != null:
 		return false
 	return inventory.equip_container(inventory.CONTAINER_STRAP, {
-		"id": "tool_belt", "model_id": "tool_belt", "display_name": "腰挂工具包",
+		"id": "tool_belt", "model_id": "tool_belt", "display_name": "工具腰带",
 	}) > 0
 
 

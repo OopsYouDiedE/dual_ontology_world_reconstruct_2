@@ -28,6 +28,11 @@ var _focus: Node3D
 var _focus_delay := 0.0
 var _exposing := false
 
+func belt_offset() -> Transform3D:
+	# Keep the finder on the ring and the lens facing out.
+	return Transform3D(Basis(Vector3.UP, PI), Vector3(0, -0.287, 0.032))
+
+
 func _build_visuals() -> void:
 	pocket_sized = true
 	var brass := Finish.hardware()

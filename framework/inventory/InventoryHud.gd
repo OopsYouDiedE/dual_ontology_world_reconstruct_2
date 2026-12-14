@@ -476,7 +476,7 @@ func _ensure_ui() -> void:
 	_strap_section.visible = false
 	_strap_section.size_flags_vertical = Control.SIZE_SHRINK_END
 	player_vbox.add_child(_strap_section)
-	_strap_section.add_child(Palette.label("腰挂   ·   %s 切换" % OS.get_keycode_string(Tuning.key_swap), 13, Palette.mint))
+	_strap_section.add_child(Palette.label("腰带挂载点   ·   %s 切换" % OS.get_keycode_string(Tuning.key_swap), 13, Palette.mint))
 
 	_strap_row = HBoxContainer.new()
 	_strap_row.name = "StrapSlotsRow"

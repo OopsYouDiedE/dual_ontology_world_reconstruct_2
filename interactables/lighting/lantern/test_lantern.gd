@@ -307,9 +307,9 @@ func pickup_lantern() -> bool:
 	if _lantern_state != "world" or not is_instance_valid(_lantern) or _inventory == null:
 		return false
 	var item: Dictionary = _lantern.make_inventory_item()
-	var placed_uid: String = _inventory.add_item_to_container(SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND, item)
+	var placed_uid: String = _inventory.add_item_to_container(SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, item)
 	if placed_uid.is_empty():
-		placed_uid = _inventory.add_item_to_container(SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, item)
+		placed_uid = _inventory.add_item_to_container(SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND, item)
 	if placed_uid.is_empty():
 		return false
 	_sync_carried_lantern_from_inventory()
@@ -335,7 +335,7 @@ func _find_lantern_location() -> String:
 			continue
 		for p in c.get_placements():
 			if str((p["item"] as Dictionary).get("id", "")) == "brass_lantern":
-				return "stowed"
+				return "strap" if cid == SLOT_INVENTORY_SCRIPT.CONTAINER_STRAP else "stowed"
 	return "world"
 
 
@@ -347,17 +347,22 @@ func _sync_carried_lantern_from_inventory() -> void:
 		_update_hud()
 		return
 
+	if _lantern_state == "strap":
+		_inventory.clear_belt_light_source(_lantern)
+		_lantern.set_belt_mounted(false)
 	var prev_state := _lantern_state
 	_lantern_state = target_state
 
 	match target_state:
-		"left_hand", "right_hand":
+		"left_hand", "right_hand", "strap":
 			if _lantern.is_table_placed() and _table.remove_object(_lantern):
 				add_child(_lantern)
 			_lantern.visible = true
 			_lantern.set_world_collision_enabled(false)
 			_lantern.configure_interactable("pickup_lantern", _lantern.title_key, _lantern.verb_key, "brass_lantern", false, Vector3(0.0, 0.24, 0.0))
-			_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, target_state == "right_hand")
+			_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, target_state != "left_hand", target_state == "strap")
+			if target_state == "strap":
+				_inventory.register_belt_light_source(_lantern)
 			_lantern.set_carrier_exclude_rid(_player.get_rid())
 			if prev_state == "stowed":
 				_lantern.set_lamp_on(_stowed_lit_state)
@@ -437,7 +442,7 @@ func _update_hud() -> void:
 		return
 	var lines: PackedStringArray = []
 	lines.append("提灯白模测试 (短距局部照明 + 遮挡 + 拾取/切手/收纳/丢弃)")
-	lines.append("操作: [WASD] 移动 | [E] 拾取 | [R] 开关 | [F] 换手 | [H] 收纳 | [Q] 丢弃/放置 | [I] 背包")
+	lines.append("操作: [WASD] 移动 | [E] 拾取 | [R] 开关 | [Tab] 腰挂切换 | [H] 收纳 | [Q] 丢弃/放置 | [I] 背包")
 	lines.append("提灯状态: %s | 持有位置: %s | 半径: %.1fm" % [
 		"开启" if _lantern.is_on else "关闭",
 		_lantern_state,

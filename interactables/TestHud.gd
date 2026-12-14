@@ -11,7 +11,7 @@ const HINTS := {
 	"chessboard_endgame": ["国际象棋", "E  对局     F3  棋局设置"],
 	"crate": ["木箱", "E  搬运 / 桌面     空格  攀上大箱"],
 	"ball": ["平衡球", "H  收起物品     E  搬运     空格  骑乘大球"],
-	"satchel": ["侦探挎包", "E  装备 / 拾取     Tab  查看容量"],
+	"satchel": ["侦探挎包", "E  装备 / 拾取     I  查看容量"],
 	"grid_table": ["网格桌", "E  拿木箱 / 聚焦桌面     7 / 8 / 9  桌面尺寸"],
 	"dresser_drawer": ["抽屉柜", "E  打开抽屉     单击取放 · 长按拖动"],
 	"swivel_chair": ["转椅", "E  操作     + / −  座高     P  推椅"],

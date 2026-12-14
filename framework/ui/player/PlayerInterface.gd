@@ -26,10 +26,11 @@ func bind(host: Node, player: ShoulderPlayer3D, info: Array, mounted := OS.get_k
 	_guard.modal_stack_changed.connect(_on_modal)
 	inventory.name = "SlotInventory"
 	add_child(inventory)
+	inventory.equip_container(inventory.CONTAINER_STRAP, {"id": "tool_belt", "model_id": "tool_belt", "display_name": "腰挂"})
 	player.set_slot_inventory(inventory)
 	add_child(placement)
 	placement.bind(player, inventory)
-	player.placement_requested.connect(_place_carried)
+	player.hand_action_requested.connect(_use_hand_item)
 	add_child(bag)
 	bag.bind_inventory(inventory)
 	hud.setup(host, player, info, mounted, placement)
@@ -82,7 +83,7 @@ func _build_pause() -> void:
 	card.add_child(col)
 	col.add_child(Palette.label("已暂停", 26, Palette.heading))
 	col.add_child(Palette.label("鼠标转向     Esc  释放鼠标     F1  切换锁定", 14, Palette.mint))
-	col.add_child(Palette.label("Tab  背包     F2  蓝图     F3  详情     F4  视角", 13, Palette.muted))
+	col.add_child(Palette.label("Tab  切换主手     I  背包     F2  蓝图     F3  详情     F4  视角", 13, Palette.muted))
 	_resume = Palette.button("继续测试    Esc", true, 16)
 	_resume.pressed.connect(close_pause)
 	col.add_child(_resume)
@@ -118,9 +119,26 @@ func restart() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().call_deferred("reload_current_scene")
 
-func _place_carried() -> void:
-	if _guard.has_modal() or inventory.get_item(inventory.active_hand_id()).is_empty():
+func _use_hand_item() -> void:
+	if _guard.has_modal():
 		return
+	var action := inventory.active_hand_action()
+	if action == &"":
+		return
+	# Tools handle pointer events in PlayerInputRouter. Passive roles never fall back to placement.
+	get_viewport().set_input_as_handled()
+	match action:
+		&"place":
+			_place_carried()
+		&"toggle_lantern":
+			if _player.allow_lamp_toggle:
+				_player.toggle_lantern()
+		&"deploy_ladder":
+			if _host.has_method("deploy_carried_ladder"):
+				_host.deploy_carried_ladder()
+
+
+func _place_carried() -> void:
 	if placement.on_table:
 		placement.place_on_table()
 	else:
@@ -153,9 +171,8 @@ func _input(event: InputEvent) -> void:
 		if _player.release_on_jet():
 			vp.set_input_as_handled()
 			return
-		if is_instance_valid(_player.field_tool):
-			inventory.drop_hand_item()
-			vp.set_input_as_handled()
+		if inventory.active_hand_action() not in [&"", &"place"] and not _player.is_mounted_on_prop() and not _player.is_riding_ball() and not _player.is_diving():
+			_place_carried()
 			return
 	if _player.state == ShoulderPlayer3D.EXPLORE and placement.visible:
 		if key == Tuning.key_rotate and placement.select_next_slot():

@@ -78,13 +78,13 @@ func _update_hud() -> void:
 
 func hint() -> String:
 	if is_inventory_menu_open():
-		return "拖动  摆放     双击  快放     R  旋转     Tab  收起"
+		return "拖动  摆放     双击  快放     R  旋转     I  收起"
 	if _player.is_hand_item_locked():
-		return "手中物品已锁定     Tab  打开背包     L  指向物品解锁     右键 / Esc  返回"
+		return "手中物品已锁定     I  打开背包     L  指向物品解锁     右键 / Esc  返回"
 	if get_active_hand_placement().is_empty():
-		return "左键  拾取     Tab  背包     G  网格     右键 / Esc  返回"
+		return "左键  拾取     I  背包     G  网格     右键 / Esc  返回"
 	var result := "摆放" if not _hover_valid_surface or _hover_can_place else "位置被占用"
-	return "左键  %s     R  旋转 %d°     Tab  背包     右键 / Esc  返回" % [result, roundi(_hover_place_angle_deg if _hover_valid_surface else float(_rot_deg))]
+	return "左键  %s     R  旋转 %d°     I  背包     右键 / Esc  返回" % [result, roundi(_hover_place_angle_deg if _hover_valid_surface else float(_rot_deg))]
 
 func _apply_inventory_docking(docked: bool) -> void:
 	_inventory_hud.dock_to_surface(docked)
@@ -203,7 +203,7 @@ func _on_inventory_menu_toggled(is_open: bool) -> void:
 		_table.hide_preview()
 		_last_feedback = "拖动至桌面，或双击快速摆放"
 	else:
-		_last_feedback = "左键放置或拾取，右键退出，F 换手，R 旋转"
+		_last_feedback = "左键放置或拾取，右键退出，Tab 切换主手，R 旋转"
 	_refresh_focus_camera(0.26)
 	call_deferred(&"_sync_focus_camera_after_layout")
 	_update_hud()
@@ -374,18 +374,18 @@ func _refresh_focus_camera(blend_duration: float = 0.26) -> void:
 func get_active_hand_placement() -> Dictionary:
 	if _inventory == null:
 		return {}
-	for cid in [SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND]:
-		var c = _inventory.call("get_storage_container", cid)
-		if c != null:
-			var p: Dictionary = c.get_placement_in_slot(0)
-			if not p.is_empty():
-				return {
-					"container_id": cid,
-					"container": c,
-					"placement": p,
-					"uid": str(p["uid"]),
-					"item": p["item"] as Dictionary,
-				}
+	var cid: StringName = _inventory.active_hand_id()
+	var c = _inventory.call("get_storage_container", cid)
+	if c != null:
+		var p: Dictionary = c.get_placement_in_slot(0)
+		if not p.is_empty():
+			return {
+				"container_id": cid,
+				"container": c,
+				"placement": p,
+				"uid": str(p["uid"]),
+				"item": p["item"] as Dictionary,
+			}
 	return {}
 
 
@@ -683,7 +683,7 @@ func _store_item_in_player_inventory(item_data: Dictionary) -> StringName:
 	if _inventory == null or item_data.is_empty():
 		return &""
 	# Prefer empty main hand, then off hand, then automatic pocket/strap/bag placement.
-	for hand_cid in [SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND]:
+	for hand_cid in [SLOT_INVENTORY_SCRIPT.SLOT_RIGHT_HAND, SLOT_INVENTORY_SCRIPT.SLOT_LEFT_HAND]:
 		var hand_c = _inventory.call("get_storage_container", hand_cid)
 		if hand_c != null and hand_c.is_empty():
 			var uid: String = str(_inventory.call("add_item_to_container", hand_cid, item_data))

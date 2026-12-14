@@ -271,6 +271,8 @@ func can_accept_item(item: Dictionary) -> bool:
 		return false
 	if container_kind == KIND_HAND and item.get("left_wrist", false) and container_id != &"left_hand":
 		return false
+	if container_kind == KIND_STRAP and model_id == "tool_belt":
+		return item.get("belt_attachable", false) and not _ItemData.is_two_handed(item)
 	# Anti-nesting (max_container_depth = 1): unfolded containers cannot be placed inside grid containers.
 	if mode == StorageMode.MODE_GRID and _ItemData.is_unfolded_container_item(item):
 		return false

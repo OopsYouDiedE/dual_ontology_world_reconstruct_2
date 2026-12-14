@@ -26,7 +26,7 @@ signal footstep(side: int, speed: float)
 ## Emitted only when a physical ledge climb actually begins.
 signal ledge_climb_started()
 ## Emitted when the player throws a two-handed carried prop (quick toss or charged throw).
-signal placement_requested
+signal hand_action_requested
 signal two_handed_throw_requested(prop: Node3D, impulse_velocity: Vector3, angular_vel: Vector3)
 ## Emitted when the player mounts or dismounts a duck-typed interactive prop (swing, chair, ladder, handcart).
 signal interactive_prop_mounted(prop: Node3D)
@@ -735,10 +735,12 @@ func eye_transform() -> Transform3D:
 ## Both methods take a live prop and return the existing 0.22 s reparent tween.
 ## `prop_grip` is the contact frame in prop-local space: it will align with the hand socket.
 ## The default matches DeskLantern3D's ring; a revised prop can pass its own grip marker transform.
-func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP, in_right_hand := false) -> Tween:
+func hold_lantern(lantern: Node3D, prop_grip: Transform3D = LANTERN_RING_GRIP, in_right_hand := false, on_belt := false) -> Tween:
 	held_lantern = lantern
 	_lantern_hand_grip = prop_grip
 	_lantern_in_right_hand = in_right_hand
+	if on_belt:
+		return mount_lantern_to_belt()
 	_lantern_belt_mounted = false
 	if is_instance_valid(lantern) and lantern.has_method("set_belt_mounted"):
 		lantern.call("set_belt_mounted", false)
@@ -759,7 +761,7 @@ func mount_lantern_to_belt() -> Tween:
 		return null
 	_lantern_belt_mounted = true
 	if _carry_hands != null:
-		_carry_hands.set_item(0, null)
+		_carry_hands.set_item(1 if _lantern_in_right_hand else 0, null)
 	if held_lantern.has_method("set_belt_mounted"):
 		held_lantern.call("set_belt_mounted", true)
 	return _hand_over(held_lantern, belt_lantern_socket, Transform3D.IDENTITY)
@@ -1391,7 +1393,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 		if cancel_throw_with_place():
 			get_viewport().set_input_as_handled()
 		elif not is_hand_item_locked() and not is_diving() and _action_state == &"":
-			placement_requested.emit()
+			hand_action_requested.emit()
 		return
 	if mb.button_index == Tuning.throw_button and _action_state == &"" and is_carrying_two_handed() and _is_prop_throwable(held_two_handed):
 		if not _throw_cancelled and _two_hand_pickup_grace <= 0.0 and not Input.is_mouse_button_pressed(Tuning.place_button):
@@ -2272,7 +2274,7 @@ func _process(delta: float) -> void:
 	_drain_look_smoothing(delta)
 	var read_target := 1.0 if (state == EXPLORE and view == VIEW_SHOULDER and _lantern_is_carried()
 		and not is_lantern_belt_mounted() and not is_carrying_two_handed() and not is_mounted_on_prop()
-		and _throw_cancel_grace <= 0.0 and controls and not _has_active_modal() and InputRouter.lantern_inspect_pressed()) else 0.0
+		and not is_instance_valid(field_tool) and _throw_cancel_grace <= 0.0 and controls and not _has_active_modal() and InputRouter.lantern_inspect_pressed()) else 0.0
 	lantern_read = move_toward(lantern_read, read_target, delta / 0.25)
 	_crouch_t = move_toward(_crouch_t, 1.0 if (crouching and state == EXPLORE) else 0.0, delta / movement.crouch_blend)
 	var ride_h_target := 0.0

@@ -97,19 +97,21 @@ var throw_label: String:
 @export_group("背包和放置")
 ## 开关背包（默认 I）。
 @export var key_bag: Key = KEY_I
-## 背包备用键（默认 TAB）。
-@export var key_bag_alt: Key = KEY_TAB
-## 背包第三键（默认 B）。
-@export var key_bag_extra: Key = KEY_B
+## 背包备用键（默认 B）。
+@export var key_bag_alt: Key = KEY_B
 ## 固定物品（默认 P）。
 @export var key_pin: Key = KEY_P
 ## 锁定物品（默认 L）。
 @export var key_lock: Key = KEY_L
-## 交换双手（默认 F）。
-@export var key_swap: Key = KEY_F
+## 切换主手与腰挂（默认 Tab，按住 Shift 交换双手）。
+@export var key_swap: Key = KEY_TAB
+## 直接取放对应的腰挂工具。
+@export var key_belt_1: Key = KEY_1
+@export var key_belt_2: Key = KEY_2
+@export var key_belt_3: Key = KEY_3
 ## 收起手中物品（默认 H）。
 @export var key_stow: Key = KEY_H
-## 卸下工具、水柱弹射或界面快速放置（默认 Q）。
+## 放下功能物品、卸下工具、水柱弹射或界面快速放置（默认 Q）。
 @export var key_drop: Key = KEY_Q
 ## 旋转物品或切换桌面、推车的放置格（默认 R）。
 @export var key_rotate: Key = KEY_R

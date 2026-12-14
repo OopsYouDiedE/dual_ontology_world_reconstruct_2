@@ -15,7 +15,7 @@ func _on_level_ready() -> void:
 	_player.pitch = deg_to_rad(-6.0 if id in ["grapple_rope", "passage_camera"] else -14.0)
 	if id == "seesaw":
 		_player.pitch = deg_to_rad(-9)
-	_status_label.text = TestHud.HINTS[id][1] + "\n\n左键  放下物品     Tab  整理背包\nShift + Backspace  重置场景"
+	_status_label.text = TestHud.HINTS[id][1] + "\n\n左键  放下物品     I  整理背包\nShift + Backspace  重置场景"
 
 	if id == "water_seesaw":
 		_player.pitch = deg_to_rad(-21)

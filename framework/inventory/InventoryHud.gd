@@ -193,7 +193,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _menu_open and _key_code(ke) in reserved_world_keys:
 			return
 		match _key_code(ke):
-			Tuning.key_bag, Tuning.key_bag_alt, Tuning.key_bag_extra:
+			Tuning.key_bag, Tuning.key_bag_alt:
 				toggle_menu()
 				get_viewport().set_input_as_handled()
 			Tuning.key_pin:
@@ -207,7 +207,9 @@ func _unhandled_input(event: InputEvent) -> void:
 					_play_ui_sfx(&"click")
 					get_viewport().set_input_as_handled()
 			Tuning.key_swap:
-				if _inventory.swap_hands():
+				var exchange := ke.shift_pressed if Tuning.key_quick == KEY_SHIFT else Input.is_key_pressed(Tuning.key_quick)
+				var changed := _inventory.swap_hands() if exchange else _inventory.cycle_main_hand()
+				if changed:
 					_play_ui_sfx(&"snap")
 					get_viewport().set_input_as_handled()
 				elif _inventory.get_item(_SlotInventory.SLOT_LEFT_HAND).get("left_wrist", false):
@@ -241,11 +243,11 @@ func _unhandled_input(event: InputEvent) -> void:
 					else:
 						_play_ui_sfx(&"invalid")
 					get_viewport().set_input_as_handled()
-			KEY_1:
+			Tuning.key_belt_1:
 				_trigger_strap_hotkey(0)
-			KEY_2:
+			Tuning.key_belt_2:
 				_trigger_strap_hotkey(1)
-			KEY_3:
+			Tuning.key_belt_3:
 				_trigger_strap_hotkey(2)
 
 
@@ -257,7 +259,7 @@ func _trigger_strap_hotkey(idx: int) -> void:
 		_play_ui_sfx(&"snap")
 		if _radial_hud != null:
 			_radial_hud.flash_slot(StringName("strap_%d" % idx))
-			_radial_hud.flash_slot(_SlotInventory.SLOT_LEFT_HAND)
+			_radial_hud.flash_slot(_SlotInventory.SLOT_RIGHT_HAND)
 		if idx < _strap_views.size() and is_instance_valid(_strap_views[idx]):
 			_strap_views[idx].flash()
 		if _right_hand_view != null:
@@ -424,7 +426,7 @@ func _ensure_ui() -> void:
 	var hand_group := VBoxContainer.new()
 	var hand_titles := HBoxContainer.new()
 	hand_titles.add_theme_constant_override("separation", 6)
-	for caption in ["左 · 主手", "右 · 副手"]:
+	for caption in ["左 · 副手", "右 · 主手"]:
 		var title := Palette.label(caption, 14, Palette.mint)
 		title.custom_minimum_size.x = MAIN_HAND_PX
 		hand_titles.add_child(title)
@@ -434,7 +436,7 @@ func _ensure_ui() -> void:
 	top_row.add_child(hand_group)
 
 	_right_hand_view = _SlotView.new()
-	_right_hand_view.name = "RightOffHandSlot"
+	_right_hand_view.name = "RightMainHandSlot"
 	_right_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_right_hand_view.slot_hovered.connect(_on_item_hovered)
 	_right_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
@@ -442,7 +444,7 @@ func _ensure_ui() -> void:
 	_right_hand_view.interaction_feedback.connect(_play_ui_sfx)
 
 	_left_hand_view = _SlotView.new()
-	_left_hand_view.name = "LeftMainHandSlot"
+	_left_hand_view.name = "LeftOffHandSlot"
 	_left_hand_view.size_flags_vertical = Control.SIZE_SHRINK_END
 	_left_hand_view.slot_hovered.connect(_on_item_hovered)
 	_left_hand_view.slot_clicked.connect(_on_radial_slot_clicked)
@@ -474,7 +476,7 @@ func _ensure_ui() -> void:
 	_strap_section.visible = false
 	_strap_section.size_flags_vertical = Control.SIZE_SHRINK_END
 	player_vbox.add_child(_strap_section)
-	_strap_section.add_child(Palette.label("挂带   ·   数字键取用", 13, Palette.mint))
+	_strap_section.add_child(Palette.label("腰挂   ·   %s 切换" % OS.get_keycode_string(Tuning.key_swap), 13, Palette.mint))
 
 	_strap_row = HBoxContainer.new()
 	_strap_row.name = "StrapSlotsRow"
@@ -732,8 +734,8 @@ func _refresh_view() -> void:
 
 	var right_c := _inventory.get_storage_container(_SlotInventory.SLOT_RIGHT_HAND) if _inventory != null else null
 	var left_c := _inventory.get_storage_container(_SlotInventory.SLOT_LEFT_HAND) if _inventory != null else null
-	_left_hand_view.setup(_inventory, left_c, _SlotInventory.SLOT_LEFT_HAND, 0, MAIN_HAND_PX, 2, 0, _font)
-	_right_hand_view.setup(_inventory, right_c, _SlotInventory.SLOT_RIGHT_HAND, 0, OFF_HAND_PX, 1, 0, _font)
+	_left_hand_view.setup(_inventory, left_c, _SlotInventory.SLOT_LEFT_HAND, 0, OFF_HAND_PX, 1, 0, _font)
+	_right_hand_view.setup(_inventory, right_c, _SlotInventory.SLOT_RIGHT_HAND, 0, MAIN_HAND_PX, 2, 0, _font)
 
 	var pocket_c := _inventory.get_storage_container(_SlotInventory.SLOT_POCKET) if _inventory != null else null
 	_pocket_grid_view.setup(_inventory, pocket_c, _font, UNIFIED_CELL_PX, CELL_GAP_PX)

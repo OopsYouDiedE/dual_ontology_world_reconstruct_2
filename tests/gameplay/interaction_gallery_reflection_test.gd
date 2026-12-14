@@ -43,9 +43,9 @@ func _exercise() -> void:
 		_key(KEY_E)
 		await wait_frames(25)
 		check(player.held_two_handed == ball,"pick up the light")
-		_left(true)
+		_throw_button(true)
 		await wait_frames(38)
-		_left(false)
+		_throw_button(false)
 		var flash := false
 		for i in 115:
 			await physics_frame

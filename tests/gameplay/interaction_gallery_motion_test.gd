@@ -243,6 +243,6 @@ func _swing_and_ladders() -> void:
 		inv.toggle_lock(hand, uid)
 	_key(KEY_R)
 	check(player.held_two_handed == ladder, "recover from far bank")
-	_place_item()
+	_key(KEY_Q)
 	await wait_frames(10)
 	check(ladder.get_parent() == hall, "return ladder to world")

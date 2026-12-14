@@ -10,8 +10,8 @@ signal slot_hovered(slot_id: StringName, item: Dictionary)
 
 const DEFAULT_HUD_ALPHA: float = 0.50
 const BASE_SLOT_PX: float = 36.0
-const LEFT_HAND_SCALE: float = 2.0   # 72 x 72 px (Main Hand)
-const RIGHT_HAND_SCALE: float = 1.5    # 54 x 54 px (Off Hand)
+const RIGHT_HAND_SCALE: float = 2.0   # 72 x 72 px (Main Hand)
+const LEFT_HAND_SCALE: float = 1.5    # 54 x 54 px (Off Hand)
 const QUICK_SLOT_SCALE: float = 1.0   # 36 x 36 px (Quick-select slots)
 const BASE_RING_RADIUS: float = 68.0
 const PAD_PX: float = 14.0
@@ -209,7 +209,7 @@ func _draw() -> void:
 	for id in slots:
 		var r: Rect2 = slots[id]
 		var item := _get_item_for_slot(id)
-		var tier := 2 if id == _SlotInventory.SLOT_LEFT_HAND else (1 if id == _SlotInventory.SLOT_RIGHT_HAND else 0)
+		var tier := 2 if id == _SlotInventory.SLOT_RIGHT_HAND else (1 if id == _SlotInventory.SLOT_LEFT_HAND else 0)
 		var rim := Palette.accent if tier == 2 else Palette.muted
 		if id == _hover_slot_id:
 			rim = Palette.mint

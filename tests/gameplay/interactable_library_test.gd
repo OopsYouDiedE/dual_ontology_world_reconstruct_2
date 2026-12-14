@@ -271,8 +271,8 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 		check(paused, "backquote opens pause")
 		_right_click()
 		check(not paused, "right button closes pause")
-		_key(KEY_TAB)
-		check(hud.is_menu_open(), "Tab opens bag")
+		_key(KEY_I)
+		check(hud.is_menu_open(), "I opens bag")
 		await _capture_ui("inventory")
 		_key(KEY_ESCAPE)
 		check(not hud.is_menu_open() and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "Esc closes bag")
@@ -349,7 +349,7 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			level._on_level_action("enter_grid_table", {})
 			var denied: Dictionary = level.place_held_item_at_cell(Vector2i(1, 1))
 			check(not denied.get("ok", false) and player.held_two_handed == right, "occupied cell keeps physical item")
-			_key(KEY_TAB)
+			_key(KEY_I)
 			check(hud.is_menu_open() and hud.anchor_right_side, "surface dock")
 			for tick in 32:
 				await physics_frame
@@ -404,7 +404,10 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			player.global_position = level._table.to_global(Vector3(0, 0.02, 1.0))
 			await physics_frame
 			await physics_frame
+			var was_on: bool = level._lantern.is_on
 			_click_at(Vector2.ZERO)
+			check(level._lantern.is_on != was_on and player.held_lantern == level._lantern, "click toggles carried lantern")
+			_key(KEY_Q)
 			check(level._lantern.is_table_placed() and level._table.get_placed_count() == 1, "return lantern to study table")
 			check(level.pickup_lantern() and level._table.get_placed_count() == 0, "recover lantern from study table")
 			player.global_position = origin

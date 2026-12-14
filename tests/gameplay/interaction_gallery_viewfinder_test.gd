@@ -86,6 +86,7 @@ func _overhead() -> void:
 		return
 	check(not hall.get_inventory_hud().get_radial_hud().visible, "no inventory over the finder")
 	_key(KEY_TAB)
+	_key(KEY_I)
 	_key(KEY_M)
 	_key(KEY_F4)
 	_key(KEY_E)

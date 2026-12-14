@@ -68,7 +68,7 @@ func _input(event: InputEvent) -> void:
 	if not _has_active_modal() and not _player.is_mounted_on_prop() and event is InputEventKey and event.pressed and not event.echo:
 		var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
 		if is_instance_valid(_carried_ladder) and (key == KEY_F or event.is_action_pressed("interact")):
-			_deploy_carried_ladder_smart()
+			deploy_carried_ladder()
 			get_viewport().set_input_as_handled()
 			return
 		if key == KEY_R and not _player.is_carrying_two_handed():
@@ -161,7 +161,7 @@ func _try_climb_ladder(ladder: FoldingLadderScript) -> void:
 		_update_hud()
 
 
-func _deploy_carried_ladder_smart() -> void:
+func deploy_carried_ladder() -> void:
 	if not is_instance_valid(_carried_ladder) or not is_instance_valid(_player):
 		return
 	var ladder := _carried_ladder

@@ -509,6 +509,7 @@ func make_inventory_item() -> Dictionary:
 	item["requires_both_hands_empty"] = true
 	item["grid_size"] = Vector2i(4, 4)
 	item["allow_table_place"] = false
+	item["hand_actions"] = {"main": "deploy_ladder"}
 	item["folded_length"] = FOLDED_LENGTH
 	item["deployed_length"] = DEPLOYED_LENGTH
 	item["prop_instance_id"] = get_instance_id()

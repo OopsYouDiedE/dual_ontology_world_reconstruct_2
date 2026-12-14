@@ -67,27 +67,27 @@ func _physics_process(_delta: float) -> void:
 		_clear_slot_selection()
 		valid = false
 		return
-	for hand in [&"left_hand", &"right_hand"]:
-		var slot: Dictionary = inventory.get_storage_container(hand).get_placement_in_slot(0)
-		if not slot.is_empty():
-			var prop := player.held_two_handed
-			if is_instance_valid(prop) and prop.has_method("plan_deployment"):
-				var exclude: Array[RID] = [player.get_rid()]
-				deployment = prop.plan_deployment(player.global_position, Vector3.FORWARD.rotated(Vector3.UP, player.yaw), exclude, true, true)
-				resolve_drop(slot.item)
-				if deployment.ok:
-					var length: float = prop.get_deployed_length()
-					var frame: Transform3D = deployment.transform
-					var climb: bool = deployment.context.has_wall
-					if climb:
-						frame.basis *= Basis(Vector3.RIGHT, prop.get_climb_tilt_rad())
-					global_transform = frame.translated_local(Vector3(0, 0.075, -length * 0.5))
-					_draw_grid(Vector3(prop.get_ladder_width(), 0, length), CLEAR)
-				prop.set_deploy_readiness_hint(deployment.ok, deployment.get("recommended_state", 0))
-			else:
-				resolve_drop(slot.item)
-			visible = true
-			return
+	var hand: StringName = inventory.active_hand_id()
+	var slot: Dictionary = inventory.get_storage_container(hand).get_placement_in_slot(0)
+	if not slot.is_empty():
+		var prop := player.held_two_handed
+		if is_instance_valid(prop) and prop.has_method("plan_deployment"):
+			var exclude: Array[RID] = [player.get_rid()]
+			deployment = prop.plan_deployment(player.global_position, Vector3.FORWARD.rotated(Vector3.UP, player.yaw), exclude, true, true)
+			resolve_drop(slot.item)
+			if deployment.ok:
+				var length: float = prop.get_deployed_length()
+				var frame: Transform3D = deployment.transform
+				var climb: bool = deployment.context.has_wall
+				if climb:
+					frame.basis *= Basis(Vector3.RIGHT, prop.get_climb_tilt_rad())
+				global_transform = frame.translated_local(Vector3(0, 0.075, -length * 0.5))
+				_draw_grid(Vector3(prop.get_ladder_width(), 0, length), CLEAR)
+			prop.set_deploy_readiness_hint(deployment.ok, deployment.get("recommended_state", 0))
+		else:
+			resolve_drop(slot.item)
+		visible = true
+		return
 
 
 func _dimensions(item: Dictionary) -> Vector3:

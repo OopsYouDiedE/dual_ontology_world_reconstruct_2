@@ -241,6 +241,10 @@ func _process(dt: float) -> void:
 		mode_text = "Esc / `  释放" if locked else "自由鼠标"
 	var title := str(_info[0])
 	var hint := str(_info[1])
+	var action: StringName = _placement.inventory.active_hand_action() if is_instance_valid(_placement) else &""
+	var drop_key := Tuning.place_label if action == &"place" else OS.get_keycode_string(Tuning.key_drop)
+	var swap_key := OS.get_keycode_string(Tuning.key_swap)
+	var exchange := OS.get_keycode_string(Tuning.key_quick) + "+" + swap_key
 	if surface:
 		if _level.has_method("surface_hint"):
 			hint = _level.surface_hint()
@@ -258,19 +262,25 @@ func _process(dt: float) -> void:
 	elif _player.is_carrying_two_handed():
 		hint = "%s  放下" % Tuning.place_label
 		if _player.held_two_handed.has_method("deploy_smart"):
-			hint = "F  架设     %s  放下" % Tuning.place_label
+			hint = "%s  架设     %s  放下" % [Tuning.place_label, drop_key]
 		elif _player._is_prop_throwable(_player.held_two_handed):
 			hint = "%s  放置     %s  轻投 · 按住蓄力" % [Tuning.place_label, Tuning.throw_label]
 	elif is_instance_valid(_player.field_tool):
 		hint = _player.field_tool.hint()
-	elif not hint.contains("Tab"):
-		hint += "     Tab  背包"
+	elif action == &"toggle_lantern":
+		hint = "%s  开关提灯     %s  切换腰挂" % [Tuning.place_label, swap_key]
+	elif action == &"support":
+		hint = "副手持有     %s  换至主手" % exchange
+		if _player._lantern_is_carried():
+			hint = "%s  开关提灯     %s  换至主手" % [OS.get_keycode_string(Tuning.key_lamp), exchange]
+	elif not hint.contains("背包"):
+		hint += "     %s  背包" % OS.get_keycode_string(Tuning.key_bag)
 	var grid: Node = _placement
 	if is_instance_valid(grid) and grid.visible and not modal and exploring:
 		if not grid.deployment.is_empty() and _level.has_method("deployment_hint"):
-			hint = _level.deployment_hint(grid.deployment) + ("     %s  放下" % Tuning.place_label if grid.valid else "")
+			hint = _level.deployment_hint(grid.deployment) + ("     %s  放下" % drop_key if grid.valid else "")
 		elif grid.on_table and _can_place_on_table():
-			var place_hint := "%s  放上桌面" % Tuning.place_label
+			var place_hint := "%s  放上桌面" % drop_key
 			var cycle_hint := "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 			if grid.target_table in grid.editor.display_desks:
 				hint = place_hint if grid.valid else "桌格被占用"
@@ -278,18 +288,20 @@ func _process(dt: float) -> void:
 				var interact := OS.get_keycode_string(Tuning.key_interact)
 				hint = "%s     %s  精细摆放" % [place_hint, interact] if grid.valid else "%s  检查桌面空位" % interact
 			hint += cycle_hint
+			if action == &"toggle_lantern":
+				hint += "     %s  开关提灯" % Tuning.place_label
 		elif grid.on_cart and grid.occupied_cells == 0b111111:
 			hint = "车斗已满，先从侧面取下货物"
 		elif grid.on_cart and grid.cart_cell >= 0:
-			hint = ("%s  装车 · 第 %d 层" % [Tuning.place_label, grid.cart_tier + 1] if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
+			hint = ("%s  装车 · 第 %d 层" % [drop_key, grid.cart_tier + 1] if grid.valid else "车格被占用") + "     %s  换格" % OS.get_keycode_string(Tuning.key_rotate)
 		elif not grid.valid and is_instance_valid(_player.field_tool):
 			hint = _player.field_tool.hint()
 		elif not grid.valid:
 			hint = "落点受阻，移动或转向选择空位"
 		elif grid.on_cart:
-			hint = "%s  放入车斗" % Tuning.place_label
+			hint = "%s  放入车斗" % drop_key
 		elif not _player.is_carrying_two_handed():
-			hint += "     %s  卸下" % OS.get_keycode_string(Tuning.key_drop) if is_instance_valid(_player.field_tool) else "     %s  放下" % Tuning.place_label
+			hint += "     %s  卸下" % drop_key if is_instance_valid(_player.field_tool) else "     %s  放下" % drop_key
 	if exploring and is_instance_valid(_player.water_volume) and not _player.is_mounted_on_prop() and not _player.is_riding_ball():
 		var water_hint: String = _player.water_volume.guide(_player)
 		if not water_hint.is_empty():
@@ -299,7 +311,7 @@ func _process(dt: float) -> void:
 	elif exploring and _player._throw_cancelled:
 		hint = "已取消投掷，松开%s" % Tuning.throw_label
 	if exploring and not _player.is_mounted_on_prop() and not _player.is_riding_ball() and _player.is_hand_item_locked():
-		hint = "手中物品已锁定     Tab  打开背包     L  指向物品解锁"
+		hint = "手中物品已锁定     I  打开背包     L  指向物品解锁"
 	if _title.text != title or _mode.text != mode_text:
 		_title.text = title
 		_mode.text = mode_text

@@ -68,7 +68,11 @@ func _run() -> void:
 	await process_frame
 	# A final chime may still be queued on the audio thread when the display
 	# is ticking faster than real time. Let the mixer retire the last playback.
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() == "headless":
+		# Fixed-FPS timers can elapse before the audio thread has mixed a buffer.
+		OS.delay_msec(150)
+		await process_frame
+	else:
 		await create_timer(0.15, true, false, true).timeout
 	quit(1 if failures else 0)
 
@@ -79,8 +83,9 @@ func _act(target: String) -> void:
 			return
 	check(false, "Missing action " + target)
 
-func _key(code: Key) -> void:
+func _key(code: Key, shift := false) -> void:
 	var key := InputEventKey.new()
+	key.shift_pressed = shift
 	key.physical_keycode = code
 	key.keycode = code
 	key.pressed = true

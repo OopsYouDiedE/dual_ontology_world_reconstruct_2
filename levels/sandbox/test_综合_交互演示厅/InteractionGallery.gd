@@ -302,7 +302,7 @@ func _handle_world_input(event: InputEvent, key: Key) -> bool:
 		return false
 	if _player.is_carrying_two_handed():
 		if _player.held_two_handed is Ladder and (key == KEY_F or interact):
-			_deploy(_player.held_two_handed)
+			deploy_carried_ladder()
 			return true
 		return false
 	var nearest: Ladder
@@ -392,7 +392,7 @@ func _free_hand_action(action: String, prop: Node3D) -> void:
 			_modal_guard().push_modal(CHESS, _leave_chess)
 		"pickup_lantern":
 			var item := _lantern.make_inventory_item()
-			if _inventory.add_item_to_container(&"left_hand", item).is_empty() and _inventory.add_item_to_container(HAND, item).is_empty():
+			if _inventory.add_item_to_container(HAND, item).is_empty() and _inventory.add_item_to_container(&"left_hand", item).is_empty():
 				runtime.toast("请先腾出一只手")
 		"sit_swivel_chair":
 			if prop is SwivelChairProp and prop.can_sit() and _player.mount_interactive_prop(prop):
@@ -459,10 +459,13 @@ func _recover_small_prop(prop: Node3D) -> void:
 		_sync_lantern()
 
 func _sync_lantern() -> void:
+	if _lantern.is_belt_mounted() and not _inventory.is_item_stowed_in_strap("brass_lantern"):
+		_inventory.clear_belt_light_source(_lantern)
+		_lantern.set_belt_mounted(false)
 	if _lantern.is_table_placed():
 		return
-	var slot := &""
-	for hand in [&"left_hand", HAND]:
+	var slot := &"strap" if _inventory.is_item_stowed_in_strap("brass_lantern") else &""
+	for hand in [HAND, &"left_hand"]:
 		var rec: Dictionary = _inventory.get_storage_container(hand).get_placement_in_slot(0)
 		if not rec.is_empty() and rec.item.id == "brass_lantern":
 			slot = hand
@@ -483,7 +486,9 @@ func _sync_lantern() -> void:
 	_lantern.get_interactable().enabled = false
 	_lantern.set_world_collision_enabled(false)
 	_lantern.set_carrier_exclude_rid(_player.get_rid())
-	_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, slot == HAND)
+	_player.hold_lantern(_lantern, ShoulderPlayer3D.LANTERN_RING_GRIP, slot != &"left_hand", slot == &"strap")
+	if slot == &"strap":
+		_inventory.register_belt_light_source(_lantern)
 	_player.lantern_lit = _lantern.is_on
 
 func _drop_exhibit(items: Array[Dictionary]) -> void:
@@ -542,7 +547,10 @@ func _fold(ladder: Ladder) -> void:
 	if ladder.stow_and_fold(true).ok:
 		_lift(ladder)
 
-func _deploy(ladder: Ladder) -> void:
+func deploy_carried_ladder() -> void:
+	var ladder := _player.held_two_handed as Ladder
+	if not is_instance_valid(ladder):
+		return
 	if _player.is_hand_item_locked():
 		runtime.toast("梯子已锁定，在背包中指向梯子按 L 解锁")
 		return

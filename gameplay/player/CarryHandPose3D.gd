@@ -277,16 +277,16 @@ func _process_modification_with_delta(delta: float) -> void:
 				_suspend_segment(skel, arm.upper, arm.fore, axes*Vector3(0.91,-0.41,0.32), absf(turn))
 				_suspend_segment(skel, arm.fore, arm.wrist, axes*Vector3(0.42,0.24,-0.82), absf(turn))
 		var local := skel.global_transform.affine_inverse()
-		var grip := _grips[0]
-		_pose_two_handed_arm(skel, grip, true, tool.hand_target(), tool.model.global_basis, local, local.basis.orthonormalized(), 1.0, false, true)
+		var grip := _grips[0 if tool.wrist_mounted else 1]
+		_pose_two_handed_arm(skel, grip, tool.wrist_mounted, tool.hand_target(), tool.model.global_basis, local, local.basis.orthonormalized(), 1.0, false, true)
 		if tool.wrist_mounted and grip.fore >= 0 and grip.wrist >= 0:
 			var wrist := skel.global_transform * skel.get_bone_global_pose(grip.wrist).origin
 			var elbow := skel.global_transform * skel.get_bone_global_pose(grip.fore).origin
 			tool.fit_wrist(wrist, elbow)
 		if not grip.hinges.is_empty():
-			_curl(skel, grip, true, 1.0, 1.0)
+			_curl(skel, grip, tool.wrist_mounted, 1.0, 1.0)
 	for i in _grips.size():
-		if using_tool and i == 0:
+		if using_tool and i == (0 if tool.wrist_mounted else 1):
 			continue
 		var g := _grips[i]
 		if g.progress <= 0.0 or g.hinges.is_empty():
@@ -431,7 +431,7 @@ func _swim_pose(skel: Skeleton3D, weight: float, using_tool: bool, two: float) -
 			_suspend_segment(skel, leg[0], leg[1], frame * Vector3(side*0.16,-1,trail+kick*0.47), weight)
 			_suspend_segment(skel, leg[1], leg[2], frame * Vector3(-side*0.09,-0.86,trail+0.73-kick*0.32), weight)
 		var arm := _grips[i]
-		if (i == 0 and using_tool) or two > 0.0 or arm.progress > 0.0 or mini(arm.upper,mini(arm.fore,arm.wrist)) < 0:
+		if (using_tool and i == (0 if tool.wrist_mounted else 1)) or two > 0.0 or arm.progress > 0.0 or mini(arm.upper,mini(arm.fore,arm.wrist)) < 0:
 			continue
 		# Tread with the hands just under the surface, then reach, sweep and
 		# recover in a breaststroke. Leave occupied hands to their grip solver.

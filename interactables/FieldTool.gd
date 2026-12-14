@@ -11,6 +11,8 @@ var pocket_sized := false
 var wrist_mounted := false
 var cuff: Node3D
 var held := false
+var _off_hand := false
+var _on_belt := false
 var _stored := false
 var _aim := Label3D.new()
 var _right_drag_px := -1.0
@@ -42,14 +44,18 @@ func pick_up(host: Node, player: ShoulderPlayer3D, bag: Node) -> void:
 	item.prop_instance_id = get_instance_id()
 	item.prop_height = grip_height * 2.0
 	item.allow_table_place = false
-	item.preferred_hand = "left"
+	item.preferred_hand = "left" if wrist_mounted else "right"
+	item.belt_attachable = not wrist_mounted
+	item.hand_actions = {"main": "tool", "off": "tool" if wrist_mounted else "support"}
 	if wrist_mounted:
 		item.left_wrist = true
-	var current: Dictionary = bag.get_item(&"left_hand")
-	if not current.is_empty() and not current.get("left_wrist", false) and bag.get_item(&"right_hand").is_empty():
+	var target := &"left_hand" if wrist_mounted else &"right_hand"
+	var other := &"right_hand" if wrist_mounted else &"left_hand"
+	var current: Dictionary = bag.get_item(target)
+	if not current.is_empty() and bag.get_item(other).is_empty():
 		bag.swap_hands()
-	if bag.add_item_to_container(&"left_hand", item).is_empty():
-		host.runtime.toast("左腕已有装备，按 Q 卸下或 H 收纳" if current.get("left_wrist", false) else "请先腾出左手")
+	if bag.add_item_to_container(target, item).is_empty():
+		host.runtime.toast("请先腾出左腕" if wrist_mounted else "请先腾出右手")
 		return
 	level = host
 	inventory = bag
@@ -64,7 +70,16 @@ func pick_up(host: Node, player: ShoulderPlayer3D, bag: Node) -> void:
 	host.runtime.refresh_interactions()
 
 func _sync_hand() -> void:
-	held = _stored and inventory.get_item(&"left_hand").get("prop_instance_id", -1) == get_instance_id()
+	var active: StringName = inventory.active_hand_id()
+	held = _stored and inventory.get_item(active).get("prop_instance_id", -1) == get_instance_id() and inventory.hand_action(active) == &"tool"
+	_off_hand = _stored and not held and inventory.get_item(&"left_hand").get("prop_instance_id", -1) == get_instance_id()
+	_on_belt = false
+	var belt = inventory.get_storage_container(&"strap")
+	if _stored and belt != null:
+		for entry in belt.get_placements():
+			if entry.item.get("prop_instance_id", -1) == get_instance_id():
+				_on_belt = true
+				break
 	if held:
 		if is_instance_valid(actor.field_tool) and actor.field_tool != self:
 			actor.field_tool.cancel()
@@ -78,9 +93,9 @@ func _sync_hand() -> void:
 		actor.field_tool = null
 		if actor._carry_hands:
 			actor._carry_hands.tool = null
-	model.visible = not _stored or held
+	model.visible = not _stored or held or _off_hand or _on_belt
 	if cuff:
-		cuff.visible = held
+		cuff.visible = held or _off_hand
 	_aim.hide()
 
 func _drop(items: Array[Dictionary]) -> void:
@@ -96,10 +111,17 @@ func _drop(items: Array[Dictionary]) -> void:
 		level.runtime.refresh_interactions()
 
 func _process(delta: float) -> void:
-	if Engine.is_editor_hint() or not held:
+	if Engine.is_editor_hint() or not (held or _off_hand or _on_belt):
 		return
 	var active := actor.state == ShoulderPlayer3D.EXPLORE and not actor.is_mounted_on_prop() and not actor.is_riding_ball()
 	model.visible = active
+	if _on_belt:
+		model.global_transform = actor.facing.global_transform.translated_local(Vector3(0.24, 0.91 - grip_height, 0.06))
+		return
+	if _off_hand:
+		if active:
+			model.global_transform = actor.hand.global_transform.translated_local(Vector3.DOWN * grip_height)
+		return
 	_aim.visible = active and not level._has_active_modal()
 	if not _aim.visible:
 		_right_drag_px = -1.0
@@ -107,7 +129,7 @@ func _process(delta: float) -> void:
 		cancel()
 		return
 	var facing := Basis(Vector3.UP, actor.body_yaw)
-	model.global_transform = Transform3D(facing, actor.global_position + facing * Vector3(-0.29, 1.14 - grip_height - actor._crouch_t*0.33, -0.39))
+	model.global_transform = Transform3D(facing, actor.global_position + facing * Vector3(-0.29 if wrist_mounted else 0.29, 1.14 - grip_height - actor._crouch_t*0.33, -0.39))
 	_aim.global_position = actor.camera.global_position - actor.camera.global_basis.z * 2.0
 	update_tool(delta)
 

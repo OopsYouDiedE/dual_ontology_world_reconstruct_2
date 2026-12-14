@@ -1,6 +1,6 @@
 # 东方梦华录 · 主页素材
 
-[选定的透明原图](avatar.png) 为 480 × 480。方形展示可用[高清渲染](avatar-hd.png)，圆形头像优先选[留边版](avatar-round.png)，给左上方的翼尖留出空间。三份均为透明 PNG。
+推荐上传 [1024 像素头像](avatar-round.png)。另有 [480 像素版](avatar.png) 和 [2048 像素版](avatar-hd.png)。三份都是不透明 RGB 方图，保留了圆形裁切所需的翼尖边距。
 
 | 主页构图 | 静态 | 动态 |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ MP4 为 8 秒无声循环，采用原模型的机械翼动作和轻微的镜头�
 
 ## 重新渲染
 
-从仓库根目录运行。需要 Blender 5.3、OptiX 或 CPU、Node.js 和带 drawtext 的 FFmpeg。中间帧写入 .runtime/airship。选定原图单独保留，脚本只更新衍生版本。
+从仓库根目录运行。需要 Blender 5.3、OptiX 或 CPU、Node.js 和带 drawtext 的 FFmpeg。先按[宣传片说明](../README.md)准备本地场景 `.runtime/pv2257/open_sky/Overhead.blend`。横幅和头像均使用 Blender 渲染的飞艇、程序天空、山脊和石梯街建筑。中间帧及透明飞艇层写入 `.runtime/airship`，由 FFmpeg 合成背景与项目字体。
 
 ```powershell
 foreach ($mode in '--portrait','--sky','--movie') {

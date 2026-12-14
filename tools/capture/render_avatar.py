@@ -53,8 +53,8 @@ coord = node('TexCoord').outputs['Window']
 split = node('SeparateXYZ')
 wire(coord,split)
 sky = ramp(split.outputs['Y'],[
-    (0,(2.4,0.72,0.24)),(0.3,(0.44,0.39,0.5)),
-    (0.64,(0.09,0.26,0.48)),(1,(0.009,0.038,0.11))])
+    (0,(2.4,0.72,0.24)),(0.38,(1.95,0.98,0.48)),
+    (0.66,(0.22,0.46,0.71)),(1,(0.009,0.038,0.11))])
 scale = node('VectorMath')
 scale.operation = 'MULTIPLY'
 wire(coord,scale)
@@ -78,7 +78,7 @@ bg = tree.nodes['Background']
 wire(visible.outputs[0],bg)
 bg.inputs[1].default_value = 0.95
 
-output = Path('docs/trailer/social')
+output = Path('.runtime/airship')
 output.mkdir(parents=True, exist_ok=True)
 if '--sky' in args:
     s.render.resolution_x, s.render.resolution_y = 4096, 2160
@@ -87,7 +87,15 @@ if '--sky' in args:
     for obj in s.objects:
         if obj.type == 'MESH':
             obj.hide_render = True
-    s.render.filepath = str(Path('.runtime/airship/sky.png').resolve())
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from social_skyline import build
+    build(s, cam, sun)
+    if '--preview' in args:
+        s.render.resolution_percentage = 25
+    else:
+        s.cycles.samples = 12
+        s.cycles.use_denoising = True
+    s.render.filepath = str((output/'city.png').resolve())
     bpy.ops.render.render(write_still=True)
 else:
     from math import sin, cos, tau
@@ -101,6 +109,6 @@ else:
         cam.location = (104+6*sin(a), 91-5*sin(a), -49+5*cos(a))
         cam.rotation_euler = ((Vector((0, 0, -1))-cam.location).to_track_quat('-Z','Y')
                               @ Quaternion((0,0,1), -0.06+0.025*sin(a))).to_euler()
-        path = Path(f'.runtime/airship/ship{i:03d}.png') if movie else output/'avatar-hd.png'
+        path = Path(f'.runtime/airship/ship{i:03d}.png') if movie else output/'portrait.png'
         s.render.filepath = str(path.resolve())
         bpy.ops.render.render(write_still=True)

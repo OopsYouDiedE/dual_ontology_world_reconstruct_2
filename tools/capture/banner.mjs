@@ -6,11 +6,11 @@ const movie = process.argv.includes('--movie')
 const folder = 'docs/trailer/social'
 const work = '.runtime/airship'
 const layouts = [
-  // file, canvas width, height, title center, type size, ship center, ship size
-  ['wide', 1500,500, 480,96, 1090,594],
-  ['cover',1920,1080, 525,122, 1370,960],
-  ['strip',1920,320, 780,90, 1340,402],
-  ['youtube',2560,1440, 965,118, 1670,500],
+  // width, height, title center, type size, ship center, ship size, skyline crop
+  ['wide', 1500,500, 524,182,90, 1080,170,482, .57],
+  ['cover',1920,1080, 617,454,126, 1390,398,768, .5],
+  ['strip',1920,320, 758,125,82, 1320,122,337, .58],
+  ['youtube',2560,1440, 962,693,115, 1660,666,454, .5],
 ]
 
 function lettering(text, font, x, y, size, step) {
@@ -29,28 +29,33 @@ if (movie) {
   }
 }
 if (!movie) {
-  // Slight inset for the raised wing on sites that mask square uploads to a circle.
-  execFileSync('ffmpeg',['-v','error','-y','-i',folder+'/avatar-hd.png','-vf',
-    'scale=936:936:flags=lanczos,pad=1024:1024:44:44:color=black@0',folder+'/avatar-round.png'])
+  // Only the intermediate Blender layer has alpha. Flatten every public size.
+  for (const [name,n] of [['avatar',480],['avatar-round',1024],['avatar-hd',2048]]) {
+    const ship = Math.round(n*.92)
+    const graph = '[0:v]crop=1800:1800:1240:0,scale='+n+':'+n+'[sky];'+
+      '[1:v]scale='+ship+':'+ship+':flags=lanczos[s];'+
+      '[sky][s]overlay=(W-w)/2:(H-h)/2:format=rgb,format=rgb24'
+    execFileSync('ffmpeg',['-v','error','-y','-i',work+'/city.png','-i',work+'/portrait.png',
+      '-filter_complex',graph,'-frames:v','1',folder+'/'+name+'.png'])
+  }
 }
-for (const [name,w,h,c,size,x,d] of layouts) {
+for (const [name,w,h,c,cy,size,x,y,d,crop] of layouts) {
   if (movie && name === 'youtube') continue
-  const margin = Math.round(w*0.06)
-  const skyH = Math.max(h,Math.round(w*0.52/2)*2)
+  const skyW = Math.max(w,Math.ceil(h*4096/2160))
   const motion = movie ? 'sin(2*PI*t/8)' : '0'
   const filters = [
-    'scale='+(w+2*margin)+':'+skyH,
+    'scale='+skyW+':-2',
     ...(movie ? ['loop=loop=95:size=1:start=0','setpts=N'] : []),
-    'crop='+w+':'+h+':'+margin+'*(1-'+motion+'):ih/2-oh/2',
-    ...lettering('东方梦华录','ShopBrush',c,h/2-size*0.21,size,size*1.08),
-    ...lettering('EAST OF BABEL','StationRoman',c,h/2+size*0.59,size*0.29,size*0.355)
+    'crop='+w+':'+h+':(iw-ow)/2:(ih-oh)*'+crop,
+    ...lettering('东方梦华录','ShopBrush',c,cy-size*0.21,size,size*1.08),
+    ...lettering('EAST OF BABEL','StationRoman',c,cy+size*0.62,size*0.3,size*0.335)
   ]
   const graph = '[0:v]'+filters.join(',')+'[sky];[1:v]scale='+d+':'+d+
     ':flags=lanczos[ship];[sky][ship]overlay=x='+Math.round(x-d/2)+'+'+Math.round(w*.014)+'*'+motion+
-    ':y='+Math.round(h/2-d*.47)+'+'+Math.round(d*.016)+'*'+motion+':format=auto:shortest=1'
+    ':y='+Math.round(y-d*.47)+'+'+Math.round(d*.016)+'*'+motion+':format=auto:shortest=1'
   const inputs = movie ?
-    ['-framerate','12','-i',work+'/sky.png','-framerate','12','-i',work+'/ship%03d.png'] :
-    ['-i',work+'/sky.png','-i',folder+'/avatar-hd.png']
+    ['-framerate','12','-i',work+'/city.png','-framerate','12','-i',work+'/ship%03d.png'] :
+    ['-i',work+'/city.png','-i',work+'/portrait.png']
   const output = movie ?
     ['-an','-c:v','libx264','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',folder+'/'+name+'.mp4'] :
     ['-frames:v','1','-q:v','2','-pix_fmt','yuvj444p',folder+'/'+name+'.jpg']

@@ -30,7 +30,7 @@ td:first-child,th:first-child{text-align:left}
 </style></head><body>
 <main><header><div><small>换乘层　 /　 人物研究室</small><h1>四人素体 · 三视图校准</h1></div>
 <nav id="views" aria-label="投影方向"><button value="front">正面</button><button value="back">背面</button><button value="side">正侧面</button></nav>
-<a id="studio" href="studio.html#group/detective/0/0//4//color//hair/walk">动作转台 ↗</a></header>
+<a id="dressing" href="dressing.html">逐件试衣 ↗</a><a id="studio" href="studio.html#group/detective/0/0//4//color//hair/walk">动作转台 ↗</a></header>
 <div class="bar"><nav id="layers" aria-label="对照"><button value="source">素体画稿</button><button value="old">校准前</button><button value="fit">校准后</button></nav>
 <nav><label>画稿叠加 <input type="range" id="blend" min="0" max="100" value="0"><output id="pct">0%</output></label>
 <label><input type="checkbox" id="clay">灰模</label><label><input type="checkbox" id="rig">骨架</label>
@@ -41,7 +41,7 @@ td:first-child,th:first-child{text-align:left}
 <div class="scroll"><table><thead><tr><th>角色</th><th>原鞋底留量</th><th>画稿膝高</th><th>原膝高</th><th>校准后膝高</th><th>原截面平均差</th><th>校准后平均差</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>画稿来自最初四人立绘与 A 姿原画。模型按每人画稿身高等比配准，左右对齐骨盆，赤脚共用地面。切换前后保持相同相机。原图中手指和髋部靠得很近，量腰、髋和大腿时排除手臂。</p>
 <p>膝高按赤脚地面到膝关节中心计算，画稿参考取三个方向标注的中位数。平均差取肩、腰、髋、大腿和小腿五处的宽度与厚度，计算十个绝对差的平均值。手绘轮廓带有风格化夸张，数值只描述拟合程度。</p>
-<p>校准只用于四人素体。试衣仍用原始绑定。<a href="studies/company.png">四人 A 姿原画</a>　<a href="studies/anatomy_fit.json">测量记录</a>　<a href="detective.html#0/rim">侦探眼镜近景</a></p>
+<p><a href="dressing.html">给校准素体逐件穿衣</a>　<a href="studies/company.png">四人 A 姿原画</a>　<a href="studies/anatomy_fit.json">测量记录</a>　<a href="detective.html#0/rim">侦探眼镜近景</a></p>
 </main>
 <script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script><script src="viewer.js"></script>
 <script src="models/limb_weights.js"></script><script src="models/pose_offsets.js"></script><script src="models/anatomy_rig.js"></script><script src="body_motion.js"></script>
@@ -67,6 +67,7 @@ async function show(){
   const url='studies/anatomy_'+direction+'.png'
   $('art').setAttribute('src',url)
   $('download').href=url
+  $('dressing').href='dressing.html#daily/1/'+yaw+'/all'
   $('studio').href='studio.html#group/detective/'+yaw+'/0//4//color//hair/walk'+(mode==='old'?'///original':'')
   history.replaceState(null,'','#'+direction+'/'+mode)
   for(const [id,value] of [['views',direction],['layers',mode]])

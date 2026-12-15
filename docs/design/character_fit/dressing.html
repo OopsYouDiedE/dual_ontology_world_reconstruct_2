@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐件试衣 · 换乘层</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7ef;color:#362f29;font:15px/1.48 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1620px;margin:auto;padding:14px 3% 32px}
+header,nav,.bar,.line,.steps,.links{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+header,.bar{justify-content:space-between}
+h1{font:600 clamp(22px,2.2vw,32px)/1.4 Georgia,"SimSun",serif;margin:0}
+small{font:600 13px Georgia,serif;color:#126258;letter-spacing:.13em}
+a{color:#165e55;text-underline-offset:4px}
+button{font:inherit;color:inherit;border:1px solid #cec5b5;border-radius:5px;background:transparent;cursor:pointer;padding:4px 11px}
+button:disabled{opacity:.42;cursor:default}
+button:hover:enabled{border-color:#17635a}
+button[aria-pressed=true],#next{background:#165e55;color:white;border-color:#165e55}
+header{padding-bottom:10px;border-bottom:1px solid #cfc6b4}
+.bar{margin:10px 0}
+.links{font-size:14px;gap:16px}
+input{vertical-align:middle;accent-color:#175e56}
+#sheet{margin:auto;position:relative;width:min(100%,max(750px,calc((100vh - 284px)*2.08)));background:#fae6c7;overflow:hidden}
+canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y}
+canvas:active{cursor:grabbing}
+#legends{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e2c8a5}
+#legends button{border:0;border-radius:0;white-space:nowrap;padding:7px 3px;font-size:14px}
+#legends button+button{border-left:1px solid #e2c8a5}
+#legends b{color:#8c4229;margin-left:8px}
+#legends button[aria-pressed=true] b{color:#fff4d8}
+#progress{font-weight:600;min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+#routes{border-top:1px solid #d7cfbf;padding-top:7px}
+.line{margin-top:6px}
+.line button{font-size:14px;padding:3px 10px}
+.line .actor{width:93px;padding-left:0;text-align:left;border-color:transparent;font-weight:650}
+.line .done{background:#e1eae2;border-color:#c4d6cb}
+.line .actor[aria-pressed=true]{color:#165e55;background:none}
+#status{color:#914524}
+p{font-size:13px;color:#6e6357}
+#yaw{width:108px}
+#angle{display:inline-block;min-width:34px}
+@media(max-width:840px){main{padding:10px 2%}nav,.bar,header,.line{gap:5px}button,.line button,label,.links{font-size:13px;padding:4px 6px}#legends button{font-size:12px}#legends b{display:block;margin:1px}#yaw{width:78px}.line .actor{width:76px}}
+</style></head>
+<body><main>
+<header><div><small>换乘层　 /　 人物研究室</small><h1>四人逐件试衣</h1></div>
+<nav id="looks"><button value="daily">出场服</button><button value="training">训练服</button></nav>
+<div class="links"><a href="anatomy.html#front/fit">校准素体</a><a href="studies/company.png">服装原画</a><a href="studio.html#group">动作转台</a></div></header>
+<div class="bar">
+<nav id="directions"><button value="0">正面</button><button value="45">斜前</button><button value="90">侧面</button><button value="135">侧后</button><button value="180">背面</button>
+<label><input id="yaw" type="range" min="-180" max="180" step="1" value="0" aria-label="旋转"><output id="angle">0°</output></label></nav>
+<nav><label><input type="checkbox" id="clay">灰模</label><label><input type="checkbox" id="seams">接缝</label><label><input type="checkbox" id="wire">网格</label>
+<label><input type="checkbox" id="solo">仅看本件</label><button id="save">保存画面 ↓</button></nav>
+</div>
+<div id="sheet"><canvas width="1872" height="900" id="view" aria-label="四人试衣效果，左右拖动旋转"></canvas><div id="legends"></div></div>
+<div class="bar">
+<div class="steps"><button id="start">素体</button><button id="prev">− 上一件</button><output id="progress"></output><button id="next">下一件 ＋</button><button id="end">穿齐</button><button id="play">依次播放</button></div>
+<nav><span id="status" role="status">正在加载四人素体…</span><button id="group">四人同步</button></nav></div>
+<div id="routes" aria-label="按人物选择穿到哪件"></div>
+<p>点击衣名穿到该件，其他三人保持原样。点击「四人同步」按相同步数继续。左右方向键切换步骤。试衣使用校准后的静态 A 姿，收下摆和压袖采用预设形变。旧动作转台的着装仍用原绑定。</p>
+<div class="links">逐步对照图 <a href="evidence/dressing-detective.png">侦探</a><a href="evidence/dressing-hale.png">Hale</a><a href="evidence/dressing-quer.png">雀儿</a><a href="evidence/dressing-lucian.png">诗人 Lucian</a><a href="evidence/dressing-cast.png">四人穿齐</a></div>
+<p>39 个静态状态中未检出衣物与素体相交。衣层之间仍有局部交叉，包括领带与衬衫、夹克与背带裤、围巾与领口、礼服外套与马甲。可打开「仅看本件」检查独立布面。</p>
+</main>
+<script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script><script src="viewer.js"></script>
+<script src="models/limb_weights.js"></script><script src="models/pose_offsets.js"></script><script src="models/anatomy_rig.js"></script><script src="body_motion.js"></script>
+<script src="models/dress_clearance.js"></script><script src="outfit.js"></script><script src="dressing.js"></script>
+</body></html>

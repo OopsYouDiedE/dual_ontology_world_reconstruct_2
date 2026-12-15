@@ -2,6 +2,19 @@
 
 入口有[原画与定位](../../docs/design/character_fit/index.html)、[三维模型](../../docs/design/character_fit/studio.html#group)、[图文对照](../../docs/design/character_fit/review.html)和[方法实验](../../docs/design/character_fit/methods.html)。这些页面能直接离线打开。
 
+## 校准素体逐件试衣
+
+在仓库根目录使用 Node 和 Blender 5.3 运行。先确保 `artifacts/figure_fit` 已存在。更新主角模型、裁片或校准数据后，依次运行以下命令。
+
+```text
+node tools/character_fit/dress_rest.cjs
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/dress_clearance.py
+node tools/character_fit/check_dressing.cjs --proof
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_dressing.py
+```
+
+[试衣页](../../docs/design/character_fit/dressing.html)共享素体校准台的中立姿势。先按身材参数调整衣片，再以皮肤最近点和网格邻域平滑修正间隙。根据原始多边形边界移除穿过人体的筒口封面。单穿、扎腰和加外套时的位移独立保存，精度 0.1 毫米。末两步按网页实际输出复核整套衣物和完整皮肤，逐步对照图写入 evidence，去掉 `--proof` 可跳过图片。检查结果写入 `artifacts/figure_fit/look_report.json`，body 记录衣物与皮肤相交的三角面配对数，layers 记录衣物间的配对数。仅前者要求为零。该检查不涵盖自交或动态过程。
+
 ## 重新导出游戏外观
 
 在仓库根目录运行。只依赖 Python、NumPy、Pillow、当前制作台的 detective.js 与三张 PNG，以及原有动画库。导出时不读取已淘汰的皮肤。

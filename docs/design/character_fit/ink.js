@@ -99,6 +99,7 @@ const Ink = (() => {
 
   function selected(model,options) {
     const {layer=1,isolate,hide=[]}=options
+    if(options.outfit)return model.batches
     if(options.bodyOnly)return model.batches.filter(g=>
       ['anatomy','head','neck','limbs','feet','hands','eyes','lids'].includes(g.piece)||
       (options.bodyHair&&g.piece==='hair')||(options.bodyGlasses&&g.piece==='glasses'))

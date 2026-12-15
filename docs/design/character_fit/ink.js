@@ -77,7 +77,7 @@ const Ink = (() => {
             if(r<-.00001||u<-.00001||v<-.00001) continue
             const z=az*r+bz*u+cz*v
             if(z<=depth[index]) continue
-            if(shade && shade(index,group,a,b,c,r,u,v)===false) continue
+            if(shade && shade(index,group,a,b,c,r,u,v,t)===false) continue
             depth[index]=z
           }
         }
@@ -96,9 +96,40 @@ const Ink = (() => {
 
   function selected(model,options) {
     const {layer=1,isolate,hide=[]}=options
+    if(options.bodyOnly)return model.batches.filter(g=>
+      ['anatomy','head','neck','limbs','feet','hands','eyes','lids'].includes(g.piece))
     return model.batches.filter(g=>!hide.includes(g.piece) && (isolate ?
         isolate.includes(g.piece) && !g.piece?.startsWith('_') :
         g.states.includes(String(layer))))
+  }
+
+  // Eigenvalues of the current triangle metric relative to the A-pose
+  // metric are squared principal stretches. Pigment UVs are unrelated.
+  function deformation(model,v,groups) {
+    const colors=new Uint32Array(model.tri.length/3)
+    let total=0,flagged=0
+    function metric(p,a,b,c) {
+      const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2]
+      const i=p[c]-p[a],j=p[c+1]-p[a+1],k=p[c+2]-p[a+2]
+      return [x*x+y*y+z*z,x*i+y*j+z*k,i*i+j*j+k*k]
+    }
+    for(const g of groups) if(g.kind==='cloth'){
+      for(let t=g.offset;t<g.offset+g.count;t+=3){
+        const a=model.tri[t]*3,b=model.tri[t+1]*3,c=model.tri[t+2]*3
+        const [x,y,z]=metric(model.xyz,a,b,c),det=x*z-y*y
+        if(det<=4e-24)continue
+        const [u,w,q]=metric(v,a,b,c)
+        const half=(x*q+z*u-2*y*w)/(2*det)
+        const d=Math.sqrt(Math.max(0,half*half-(u*q-w*w)/det))
+        const stretch=half+d>1.44,compress=half-d<.64
+        total+=Math.sqrt(det)
+        if(stretch||compress){
+          flagged+=Math.sqrt(det)
+          colors[t/3]=stretch?(compress?0x9844ae:0xe15b2e):0x197cb4
+        }
+      }
+    }
+    return {colors,ratio:total?flagged/total:null}
   }
 
   function normals(v,model) {
@@ -168,6 +199,8 @@ const Ink = (() => {
     const {tri,uv}=model
     const groups=selected(model,options)
     const v=points(model,options)
+    const field=options.strain?deformation(model,v,groups):null
+    if(field&&options.onStrain)options.onStrain(field.ratio)
     const normal=(options.gesture||options.press||options.ease)?normals(v,model):model.normal
     const view=camera(yaw,tilt), source=camera(light,sun)
     let scale=h/span, ox=w*.5-shift*scale, oy=h*.5+center*scale*view[5]
@@ -209,7 +242,7 @@ const Ink = (() => {
     const strength=options.gesture||0
     const folds=atlas&&strength&&options.folds!==false&&model.info.gesture&&
         (options.isolate||!options.layer||options.layer===1) ? pigments(model.info.key+'_folds') : null
-    function shade(idx,g,a,b,c,r,u,t) {
+    function shade(idx,g,a,b,c,r,u,t,offset) {
       const xx=Math.floor(L[a]*r+L[b]*u+L[c]*t)
       const yy=Math.floor(L[a+1]*r+L[b+1]*u+L[c+1]*t)
       const cast=shadow && shadowZ[xx+yy*S] > L[a+2]*r+L[b+2]*u+L[c+2]*t+.005
@@ -221,6 +254,29 @@ const Ink = (() => {
         const map=pigments(fringe?'fringe':model.info.key+'_locks')
         if(map) rgba=sample(map,uv[ma]*r+uv[mb]*u+uv[mc]*t,uv[ma+1]*r+uv[mb+1]*u+uv[mc+1]*t)
         if(fringe&&(!rgba||rgba[3]<101)) return false
+      }
+      if(options.bodyOnly && g.kind==='skin'){
+        // A display mask in rest coordinates. No change to skin materials,
+        // geometry, UV, weights, export, or collision input.
+        const {Pelvis,Sternum}=model.info.points
+        const h=Sternum[2]-Pelvis[2]
+        const height=(model.xyz[a+2]*r+model.xyz[b+2]*u+model.xyz[c+2]*t-Pelvis[2])/h
+        const band=['quer','conductor','elder'].includes(model.info.key)
+        if((height>-.49&&height<.17&&g.piece!=='hands'&&
+            Math.abs(model.xyz[a]*r+model.xyz[b]*u+model.xyz[c]*t)<.49*h)||
+            (band&&height>.46&&height<.86&&g.piece==='anatomy')){
+          const k=idx*4,f=.84+.14*d
+          pixels[k]=64*f;pixels[k+1]=79*f;pixels[k+2]=90*f;pixels[k+3]=255
+          portrait[idx]=1
+          return
+        }
+      }
+      if(field){
+        const k=idx*4,f=.82+.17*d
+        const rgb=field.colors[offset/3]||(g.kind==='cloth'?0xebe3d2:0x978d82)
+        pixels[k]=(rgb>>16)*f;pixels[k+1]=(rgb>>8&255)*f;pixels[k+2]=(rgb&255)*f;pixels[k+3]=255
+        portrait[idx]=1
+        return
       }
       if(clay) {
         const k=4*idx
@@ -347,6 +403,6 @@ const Ink = (() => {
     }
     return data
   }
-  return {unpack,points,selected,render,print,paintings}
+  return {unpack,points,selected,deformation,render,print,paintings}
 })()
 if(typeof module!=='undefined') module.exports=Ink

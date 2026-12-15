@@ -44,6 +44,19 @@ node tools/character_fit/print_review.cjs
 
 ## 实验复现
 
+### 衣物与素体
+
+[衣物研究](../../docs/design/character_fit/garment_motion.html)中的交叉和形变统计直接读取制作台的量化三角网格。先在仓库根目录执行以下两条指令。
+
+```text
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/cloth_audit.py
+node tools/character_fit/check_cloth.cjs
+```
+
+第一条写入 artifacts/figure_fit/cloth_audit.json。加上 `-- --write` 会同步刷新 [CSV](../../docs/design/character_fit/cloth_measurements.csv)。检查所有标为 cloth 的布面和全部体表，另按每套穿搭的露肤面筛选。只比较同套可穿的衣物。记录的三角形相交对数与 verify_seams.py 的原始四边面检查口径不同。第二条核对网页主伸长比与 NumPy 奇异值分解的结果，允许标记面积有 0.05 个百分点的浮点阈值差。切换素体只影响转台显示。本文的统计与预览不修改游戏蒙皮或制作母版。
+
+### 其他重建实验
+
 以下是独立实验。比较表随项目提供。只有重新测量时才需要这些依赖。CUDA 试验使用 RTX 3070、Torch 2.8.0+cu128 与 nvdiffrast 0.4.0。SfM 使用 pycolmap 4.2.1。相对深度用 transformers 和本地 Depth Anything V2 Small 权重。prior_check 读取此前 body_lab/results 中的三套动作样本。soma_source 只在从原始 SOMA-X 研究重新冻结输入时使用，需要本地 body_lab 和 SOMALayer。
 
 ```text

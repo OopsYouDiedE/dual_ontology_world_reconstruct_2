@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动作中的衣物 · 换乘层服装研究</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1em}
+body{margin:0;background:#f8f5ed;color:#2f2a26;font:16px/1.85 "Microsoft YaHei","PingFang SC",sans-serif}
+main,header,footer{width:min(100% - 36px,1040px);margin:auto}
+header,nav,footer{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:14px}
+header,footer{padding:16px 0;border-bottom:1px solid #c9baa1}
+header strong,footer strong{margin-right:auto}nav{padding:10px 0 18px}
+a{color:#00675e;text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:#913b18}h1,h2,h3{line-height:1.44;font-family:"Songti SC",SimSun,serif}
+h1{font-size:clamp(32px,5vw,54px);margin:.22em 0}
+h2{font-size:28px;margin:0 0 16px}h3{font-size:21px;margin:28px 0 8px}
+.lead{max-width:49em;font-size:19px}section{padding:28px 0;border-top:1px solid #c9baa1}
+section p{margin:12px 0}small,.note,figcaption{color:#66584b;font-size:14px}
+.eyebrow{font:600 13px/1.6 Consolas,monospace;letter-spacing:.14em;color:#933d1e;margin:34px 0 5px}
+h2 span{font:20px Consolas;color:#933d1e;margin-right:.8em}
+figure{margin:12px 0 20px}img{width:100%;display:block;border:1px solid #d9c6aa;background:#fae6c7}
+figcaption{margin:8px 0}summary{cursor:pointer;color:#00675e}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65;font-variant-numeric:tabular-nums}
+th,td{vertical-align:top;text-align:left;padding:11px;border-bottom:1px solid #dbcfbb}
+th{background:#eae3d6;white-space:nowrap}td:first-child{font-weight:600;min-width:8em}
+.scroll{overflow-x:auto}aside{font-size:15px;padding:14px 20px;border-left:4px solid #00675e;background:#e9eee6;margin:18px 0}
+li{margin:.6em 0}code{overflow-wrap:anywhere}footer{border-top:1px solid #c9baa1;padding-bottom:45px}
+@media(max-width:690px){table{min-width:635px}body{font-size:15px}h2{font-size:23px}.lead{font-size:17px}}
+@media print{body{background:white;font-size:11pt}nav{display:none}figure,tr,aside,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}a{color:#124744}img{max-height:9cm;object-fit:contain}}
+</style>
+</head>
+<body>
+<header id="top"><strong>换乘层　/　服装研究</strong><a href="studio.html#group/detective/30/100/10/2//strain">四人形变转台 ↗</a><a href="review.html">造型对照</a><a href="cloth_measurements.csv" download>下载 53 组数据</a></header>
+<main>
+<p class="eyebrow">GARMENT MOTION　 /　 2026.12.15</p>
+<h1>动作中的衣物</h1>
+<p class="lead">侦探跨上台阶时，膝盖会把大衣顶向前。脚落地后，衣摆还会往前荡一小段。要做出这两拍，先把人体、衣物和接触关系分开，再决定哪些地方需要记住上一帧。</p>
+<nav><a href="#body">01　素体</a><a href="#test">02　项目实测</a><a href="#motion">03　动作与布料</a><a href="#layers">04　多层接触</a><a href="#papers">05　论文对照</a><a href="#build">06　实施顺序</a></nav>
+<section id="body"><h2><span>01</span>素体只保存人体信息</h2>
+<p>九人的制作母版各保留一份从头到脚连续的 SOMA-X 网格，18,056 个顶点、18,054 个四边面，保留原始 UV 与 110 个权重组。不同穿搭共享底网。训练上衣、短裤、头发、眼镜各有自己的网格。现有肌肉轮廓来自体表造型，只有眼外肌有单独示意，尚无全身肌肉动力学。</p>
+<details><summary>展开四人灰模，检查肩带区域、腰胯和大腿轮廓</summary>
+<figure><a href="studio.html#group/detective/0/0//4//clay"><img src="evidence/cloth-base.png" alt="四人的技术灰模，深色部分为独立显示遮挡"></a>
+<figcaption>点击进入<a href="studio.html#group/detective/45/100/down/4//clay">动作俯视</a>。素体预览只显示身体与眼部，深色遮挡随静止坐标移动，不写入皮肤 UV、碰撞网格或游戏文件。</figcaption></figure></details>
+<div class="scroll"><table><thead><tr><th>对象</th><th>要保存的内容</th><th>边界</th></tr></thead><tbody>
+<tr><td>素体与皮肤</td><td>骨点、肌肉体积、肤色、面部与手臂固有笔触。</td><td>服装高光、袜口、腰带阴影、褶线只进相应衣物或着色过程。肌肉走向示意另开显示层。</td></tr>
+<tr><td>碰撞体</td><td>离线以完整动态身体检查。游戏可按预算用躯干和四肢的简化表面，腋窝、裆部和手指周围单独校验。</td><td>保留被衣物遮住的身体。渲染的露肤遮罩只节省绘制、减轻闪烁。</td></tr>
+<tr><td>衣物与配饰</td><td>每件独立，有静止形状、经纬方向、缝边、扣点、材料和接触对象。贴身内衣若需要真实厚度，也单独制版。</td><td>美术 UV 可重叠、缩放或切岛。物理纸样需要真实尺寸与稳定布纹方向。</td></tr>
+</tbody></table></div>
+<p class="note">核对位置为 human.py 的 classify 与 uv、finishing.py 的 coverage、figure.py 的 basewear、wardrobe.py 的各套衣装。当前“完整造型、内搭、训练服”是三个穿搭预设。以侦探为例，着大衣时只保留露出的衬衫细节。要做脱衣或完整多层模拟，需把整件衬衫也放回同一套求解。</p></section>
+<section id="test"><h2><span>02</span>从四个动作找出网格问题</h2>
+<figure><a href="studio.html#group/detective/30/100/10/2//strain"><img src="evidence/cloth-inner.png" alt="内搭形变图，侦探肩膝和盗贼裙裤变化明显"></a>
+<figcaption>点击图片转动模型。由左至右为侦探跨阶、机械师承托、盗贼快步、诗人抚胸。<b style="color:#b3370e">橙红表示拉长</b>，<b style="color:#14638d">蓝表示缩短</b>，<b style="color:#803994">紫表示两者兼有</b>。米色为阈值内的布面，灰褐色不参与统计。</figcaption></figure>
+<p>站姿下，九人共 53 组布面里，49 组与完整身体有三角形相交。其中 36 组只检查露肤区时读数为零。例如 Quer 的裙裤在完整身体上有 842 对，在两套穿搭的露肤区均为 0。优先检查站姿的裁片放量和初始套叠，可以把基础问题与动作带来的问题区分开。</p>
+<div class="scroll"><table><thead><tr><th>点开单件</th><th>站姿相交对数<br>完整 / 露肤</th><th>形变标记面积<br>峰值 / 终点</th><th>建议复核</th></tr></thead><tbody>
+<tr><td><a href="studio.html#dress/detective/30/100/10/1//strain/coat">侦探 · 大衣</a></td><td>404 / 0</td><td>35.0% / 35.0%</td><td>跨阶时检查前襟能否沿膝面滑动，以及开衩是否容许双腿分离。</td></tr>
+<tr><td><a href="studio.html#dress/detective/45/100/down/3//strain/shorts">侦探 · 短裤</a></td><td>667 / 0</td><td>54.5% / 54.5%</td><td>检查前后裆长与抬腿侧，腰头保持稳定，内缝可以转动。</td></tr>
+<tr><td><a href="studio.html#dress/hale/45/100/0/1//strain/jacket">Hale · 夹克</a></td><td>512 / 92</td><td>13.5% / 13.5%</td><td>承托时露肤相交升至 223 对。重点检查卷袖和腋侧。</td></tr>
+<tr><td><a href="studio.html#dress/quer/30/100/10/2//strain/culottes">Quer · 裙裤</a></td><td>842 / 0</td><td>59.3% / 59.3%</td><td>下摆大片拉长。检查裤片跟腿权重，防止把摆动做成布料伸长。</td></tr>
+<tr><td><a href="studio.html#dress/lucian/45/83/down/2//strain/shirt">Lucian · 衬衫</a></td><td>1435 / 0</td><td>19.2% / 13.3%</td><td>峰值出现在第 10/12 步。抚胸时检查肘内侧、袖山和肩胛。</td></tr>
+<tr><td><a href="studio.html#dress/lucian/30/100/10/1//strain/vest">Lucian · 马甲</a></td><td>266 / 0</td><td>0% / 0%</td><td>动作中露肤相交峰值仍有 90 对。布面长度变化小也可能碰到手掌。</td></tr>
+</tbody></table></div>
+<aside>形变和穿插是两项独立检查。衣物能在保持布长时整体移进身体，也能完全露在体外却被拉得像橡胶。相交对数受网格密度影响，不能按对数给不同衣物排穿模严重度。</aside>
+<details><summary>测量方法、边界与复现</summary>
+<p>按网页导出的部件名和可见状态分组，仅统计 cloth 材质。装饰线、皮革、扣子等未计入。四位主角从 A 姿到各自动作等距取 13 点，五位配角各取站姿，共 377 个布面样本。放量和受力均置零。每个身体保留 36,108 个原始三角形。用 Blender BVH 分别记录全身相交、按穿搭筛选的露肤相交、同穿衣物相交。</p>
+<p>每个三角形以 A 姿两条边构造局部坐标，求当前相对静止的两项主伸长比。若最大值 &gt; 1.2 或最小值 &lt; 0.8，计入标记面积，用 A 姿面积加权。20% 是本次排查阈值。A 姿本身有褶，缺少无应力纸样，读数还包含直线插值导致的缩短。该值不能推导材料应力。转台直接计算度量矩阵，独立 NumPy 奇异值分解复查的最大偏差小于 0.001 个百分点。</p>
+<p>碰面计数含允许贴靠的位置，未测穿透深度、完全包埋或采样点之间的瞬时碰撞。游戏的 52 骨动作另行验证。<a href="cloth_measurements.csv">CSV</a> 中 states 的 1、2、3 表示成衣、内搭、训练服，12 代表两套共用。露肤列取适用穿搭的最大值，步号从 0 开始。<a href="../../../tools/character_fit/README.md">复现说明</a>。</p></details></section>
+<section id="motion"><h2><span>03</span>同一个动作，皮肤和布如何分开运动</h2>
+<h3>先看实验里的三个动作</h3>
+<p><b>抬臂。</b>Ng、Cheung 与 Yu 让 60 名受试者穿可调袖窿深度的衣服，记录手臂抬高过程。他们把可达高度与腋下袖长、衣身侧缝和活动余量联系起来。对侦探和 Hale，袖窿接好了仍要看手举高时衣摆被带起多少。应先调整袖窿深度、袖山与腋下长度，再调肩部权重。实验限于指定抬臂平面，不足以确定所有姿势的纸样。<a href="https://www.jstage.jst.go.jp/article/fiber/64/9/64_9_236/_article/-char/en">Dynamic Ease Allowance in Arm Raising</a></p>
+<p><b>屈肘。</b>一项模型手臂实验用标记跟踪三种袖布。作者报告的平均位移极值按绝对值计，弹性袖约 2.3 cm，紧身无弹袖约 4.7 cm，宽松无弹袖约 3.6 cm。宽松袖结果的离散度更大。紧身无弹袖仍会沿手臂移动，不能把“紧”直接换算成“固定”。这是模型臂与特定面料的实验，数值不可直接写入角色参数。<a href="https://pubmed.ncbi.nlm.nih.gov/32635354/">Modeling Fabric Movement for Future E-Textile Sensors</a></p>
+<p><b>屈膝。</b>六名受试者的皮肤标记扫描显示，屈膝时可按方向寻找长度变化较小的路径和最大拉伸路径。研究对象是皮肤。贴身裤可参考这些路径布置缝线，宽松裤需要额外考虑布沿大腿和小腿滑动、膝前余量展开、膝后压缩。<a href="https://pubmed.ncbi.nlm.nih.gov/25683546/">3D Skin Length Deformation During Knee Joint Flexion</a></p>
+<h3>布料的四种变化</h3>
+<p>布面能沿经纬线伸长，纱线夹角也能发生剪切。受压时布可能向面外弯折，吸收多余长度。接触后，法向约束抵抗穿透，切向摩擦决定粘住还是滑动。相同姿势下，急停和慢慢站稳的衣摆位置会因惯性与摩擦历史而不同。</p>
+<p><a href="https://jamesobrien.com/papers/Wang-DDE-2011-08/index.html">Wang 等对十种面料的测量</a>支持按方向区分伸长和弯曲响应。<a href="https://studios.disneyresearch.com/2013/11/01/modeling-and-estimation-of-internal-friction-in-cloth/">Miguel 等的内部摩擦研究</a>解释了一些褶痕反复出现在相同位置的现象。布自身的滞后和两层布接触时的摩擦应分别控制。</p>
+<h3>给本项目的分区建议</h3>
+<div class="scroll"><table><thead><tr><th>布面</th><th>身体如何带动</th><th>应看到的结果</th></tr></thead><tbody>
+<tr><td>贴身针织、背心</td><td>肩带和腰口相对稳定，主体随体表移动，腋窝及腹股沟允许少量滑移。</td><td>大体积跟随人体。肩带不会随着抬手长出一截，衣口不随每块肌肉逐点凹凸。</td></tr>
+<tr><td>衬衫、卷袖</td><td>袖山与袖窿按纸样成对缝合。袖口限制滑移，卷边局部更难弯曲。</td><td>屈肘时外侧展平，肘窝堆褶。前臂旋转时接缝绕转，褶线可能变斜。塞入裤腰的衣身有向上抽出的余量。</td></tr>
+<tr><td>马甲、硬领与背带</td><td>马甲由肩线、门襟扣点及腰部支撑。背带两端固定，中段接触衬衫。</td><td>衣身可以跨过小凹陷。扣点之间略张开，衬衣能在马甲和背带下移动。</td></tr>
+<tr><td>工装裤、训练短裤</td><td>固定腰口，臀部和裆部提供活动余量，腿管沿腿滑动。</td><td>蹲下时后腰到裆部所需路径变长，前髋堆布。曲膝后裤脚可上移，放腿后回落。</td></tr>
+<tr><td>Quer 裙裤</td><td>上半段由腰胯支撑，左右裤管各自接触腿部，下半段放松跟腿权重。</td><td>快步时两侧先后展开，内侧裤片可以互相推挤。停步时裤缘还有速度，随后回摆。</td></tr>
+<tr><td>长大衣、短披肩</td><td>肩部承重，胸腰保型，开衩分片。披肩搭在大衣之上。抬腿侧和手掌都能接触外层。</td><td>跨阶侧前襟被顶开，另一侧仍垂落。诗人抚胸时披肩沿上臂被托起，手压衣物的方向来自外部。</td></tr>
+<tr><td>围巾、腰巾</td><td>结点处附着，自由端受惯性与重力，宽巾可扭转和自接触。</td><td>先动根部，末端落后。急停时越过平衡位。避免用拉长末端替代摆动。</td></tr>
+</tbody></table></div>
+<figure><a href="studio.html#group/detective/15/100//1//strain"><img src="evidence/cloth-whole.png" alt="四套完整造型的布面形变，衣襟、袖窿和裙裤有大面积标记"></a><figcaption>完整造型的静态诊断。当前动作滑条只在站姿和一个动作终点间插值。来回拖动时同一位置会得到相同结果，无法表现启停滞后。</figcaption></figure>
+</section>
+<section id="layers"><h2><span>04</span>哪些边要缝，哪些接触要滑</h2>
+<p>为每条接口记录所属衣片、布面内外方向和连接方式。纸样静止长度与经纬线单独保存。<a href="https://opus.lib.uts.edu.au/bitstream/10453/181812/2/Computational%20pattern%20making%20from%203D%20garment%20models.pdf">Computational Pattern Making from 3D Garment Models</a> 讨论了缝边匹配、省道、布纹方向与展开失真。单靠画稿投影无法确定这些量。</p>
+<ol>
+<li><b>缝合。</b>袖山与袖窿、裤内缝等永久连接处，可以共点或建立缝线约束。两边有吃势时按缝合顺序分配多出的长度。灰模上保留折边和厚度，UV 断开不要求物理断开。</li>
+<li><b>点连接。</b>纽扣、背带端点使用局部约束。翻领保留折线与弯曲阻力，门襟两侧仅在扣合处连接。<a href="https://openaccess.thecvf.com/content/CVPR2023/papers/Grigorev_HOOD_Hierarchical_Graphs_for_Generalized_Modelling_of_Clothing_Dynamics_CVPR_2023_paper.pdf">HOOD 第 4 节</a>用可切换的图边演示开扣与解扣。</li>
+<li><b>滑动夹持。</b>衬衫下摆塞在裤腰里时，局部顺序为身体、衬衫、裤腰。用法向间距与切向摩擦限制抽出，留下有限行程。腰线以上若衬衫外放则顺序改变。</li>
+<li><b>自由搭接。</b>马甲与衬衫、披肩与大衣、围巾与外套分开求接触。手掌从外面压胸，胸廓从里面支撑。单纯把所有靠近身体的点沿最近法线向外推，在手掌与胸口间会给出相反的方向。</li>
+</ol>
+<p>站姿的衣物对检查还发现，诗人的大衣与马甲有 800 对相交三角形，Quer 的裙裤与衬衫有 285 对。应先按接触区区分扣点、夹持和错误穿透，然后在保持长度与弯曲约束下解开初始交叠。贴靠时两层可共同变形。低成本版本可以先定内层再解外层，但会失去外套压扁衬衫的反馈。</p>
+<p>已经相交的初始衣片和运动中新发生的碰撞需要两道处理。前者参考<a href="https://diglib.eg.org/items/fbbb33b1-6f3c-49ef-b782-ac5ba4844b3a">分层衣物解缠</a>或 <a href="https://rtur.io/contourcraft/">ContourCraft</a> 的交线消解。后者从有效初态出发，可用 <a href="https://ipc-sim.github.io/C-IPC/">C-IPC</a> 的厚度、摩擦、应变限制和连续碰撞检测做离线参照。不能期待单次最近点推离自动找回正确的内外关系。</p></section>
+<section id="papers"><h2><span>05</span>为什么推荐混合方案</h2>
+<h3>真人扫描里的反例</h3>
+<p><a href="https://openaccess.thecvf.com/content/CVPR2024/papers/Wang_4D-DRESS_A_4D_Dataset_of_Real-World_Human_Clothing_With_Semantic_CVPR_2024_paper.pdf">4D-DRESS，CVPR 2024，表 3</a>用真人穿衣扫描测试不同方法。下表摘取原文的双向表面距离指标 CD，沿用原表数值，越低越好。星号表示利用真实序列优化了材料参数。<a href="https://arxiv.org/abs/2404.18630">论文与摘要</a></p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>下装</th><th>上装</th><th>连衣裙</th><th>外衣</th></tr></thead><tbody>
+<tr><td>线性蒙皮 LBS</td><td>1.767</td><td>2.167</td><td>4.461</td><td>4.626</td></tr>
+<tr><td>HOOD</td><td>2.070</td><td>2.668</td><td>4.292</td><td>5.355</td></tr>
+<tr><td>HOOD*</td><td>0.924</td><td>1.308</td><td>2.463</td><td>2.833</td></tr>
+</tbody></table></div>
+<p>原版 HOOD 在连衣裙上距离略低，在另三类上高于 LBS。但外衣的拉伸能量从 LBS 的 0.811 降至 0.011，形状更接近与布长更稳定可以指向不同方案。HOOD* 使用额外的实测信息，不能把星号行当成新衣物默认效果。这组数据也不能换算成我们四人的误差。</p>
+<h3>各类方法能解决什么</h3>
+<div class="scroll"><table><thead><tr><th>路线和来源</th><th>值得借鉴</th><th>对本项目的限制与选择</th></tr></thead><tbody>
+<tr><td><a href="https://www.uni-weimar.de/~caw/thalmann.pdf">Cordier 与 Magnenat-Thalmann</a></td><td>按贴身、松动、悬垂区域分配计算。</td><td>采用分区思路。肘膝、腋下和开衩还要按动作检查，静止距离不足以决定滑移。</td></tr>
+<tr><td><a href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Patel_TailorNet_Predicting_Clothing_in_3D_as_a_Function_of_Human_CVPR_2020_paper.pdf">TailorNet</a> 与 <a href="https://dancasas.github.io/projects/LearningBasedVirtualTryOn/index.html">2019 动态试衣研究</a></td><td>分别处理大体版型与细褶。后者还用循环网络表达褶皱历史。</td><td>先用少量关节组合的姿态修形做贴身衣与卷袖基线。只给当前姿态的模型无法区分前摆和回摆。</td></tr>
+<tr><td><a href="https://openaccess.thecvf.com/content/CVPR2022/papers/Santesteban_SNUG_Self-Supervised_Neural_Dynamic_Garments_CVPR_2022_paper.pdf">SNUG</a> 与 <a href="https://openaccess.thecvf.com/content/CVPR2023/papers/Grigorev_HOOD_Hierarchical_Graphs_for_Generalized_Modelling_of_Clothing_Dynamics_CVPR_2023_paper.pdf">HOOD</a></td><td>SNUG 用物理能量和惯性训练动态形变。HOOD 以分层图传播布面运动，支持不同拓扑。</td><td>HOOD 第 5 节明确列出衣物间交互和高速动作限制。优先作为单件离线比较。</td></tr>
+<tr><td><a href="https://openaccess.thecvf.com/content/ICCV2023/papers/Shao_Towards_Multi-Layered_3D_Garments_Animation_ICCV_2023_paper.pdf">LayersNet</a> 与 <a href="https://orca.cardiff.ac.uk/id/eprint/179293/">MGN</a></td><td>前者将衣片、人体和风纳入交互建模，在 D-LAYERS 的约 70 万帧、4,900 种搭配上研究多层动力学。后者分解单件变形和层间修正。</td><td>适合设计“先单件、后组合”的消融测试。合成序列对新纸样、叠穿顺序和材料仍需复核。</td></tr>
+<tr><td><a href="https://doi.org/10.1145/3641519.3657408">ContourCraft</a> · <a href="https://github.com/Dolorousrtur/ContourCraft">作者代码</a></td><td>布间排斥预防新交叠，交线损失帮助解开已有穿插。与本项目的多层问题最直接相关。</td><td>优先做离线神经方案对照。需适配 SOMA-X 顶点轨迹、身体标签、衣片和锚点，另核模型和数据许可。不能保证每帧无交叉。</td></tr>
+<tr><td><a href="https://matthias-research.github.io/pages/publications/XPBD.pdf">XPBD</a> 与 <a href="https://matthias-research.github.io/pages/publications/smallsteps.pdf">Small Steps</a></td><td>用柔度表达约束。相同求解迭代预算下，细分时间步可改善约束误差和数值阻尼。</td><td>首选小范围实时原型。先测衣摆与围巾，重新评估接触开销。XPBD 本身不提供可靠的全身多层防穿。</td></tr>
+<tr><td><a href="https://arxiv.org/abs/2603.27013">PhySkin</a> 与 <a href="https://arxiv.org/abs/2605.20460">HyperBones</a> · 2026</td><td>前者用低维骨骼控制拟合准静态垂坠。后者用虚拟骨与动态修正处理大形，再在 UV 空间预测细节位移。</td><td>对游戏很有参考价值。HyperBones 第 5 节提到突变动作抖动与未显式处理布间自碰。可借用分层思想，不直接套用论文帧耗。</td></tr>
+</tbody></table></div>
+<p class="note">以上是文献和公开实现的技术比较。本轮实测对象仅为项目现有网格，没有训练上述网络，没有在本机测得这些论文的运行时间。</p></section>
+<section id="build"><h2><span>06</span>从现有 Godot 工程开始</h2>
+<p>当前游戏玩家使用 52 骨、单顶点最多四权重。侦探衣摆按左右大腿分配。网页按 Gesture 插值，动作墨线按一个全局进度增强。两者都缺少衣物速度和上一帧接触状态。</p>
+<ol>
+<li><b>先清理静态接触。</b>保留完整身体。建立每套衣物的共穿清单、锚点、真实缝线和允许搭接区域。先试侦探衬衫与裤腰，再试诗人衬衫、马甲和大衣。固定姿态解开初始穿插后再做动作。</li>
+<li><b>建立运动基线。</b>沿用原骨架。给肩肘、髋膝做分区修形，并从 A 姿之外的屈曲角取样。在<a href="https://docs.godotengine.org/en/4.8/classes/class_meshinstance3d.html#class-meshinstance3d-method-set-blend-shape-value">MeshInstance3D</a> 中驱动随角度变化的形态键。游戏 GLB 需先补导出对应目标，避免把已经蒙皮的位移再次蒙皮。</li>
+<li><b>只给自由区加动力学。</b>从侦探开衩下摆和 Quer 裙裤开始。建立低分辨率代理面，腰部跟随骨架，自由端保留上帧位置与速度。用固定步长解拉伸、剪切、弯曲、钉扎和接触，通过静止三角形的重心坐标带动精细网格。瞬移时重置历史。<a href="https://docs.godotengine.org/en/4.8/classes/class_softbody3d.html">Godot 4.8 SoftBody3D</a> 的固定点可用于小样对照，多层接触另测。</li>
+<li><b>最后还原画风。</b>剪影、卷袖厚度和大褶由几何负责。把肘窝、膝后、腰侧细墨线做成衣物局部遮罩，按局部压缩与折角驱动，展开时淡出。固定磨损留在衣物底色，接触阴影随姿态更新。参考<a href="https://rupeshkmr.github.io/wrinkle-dynamics/">粗网格上的动态褶皱研究</a>分离大形与小褶。动态 UV 可以搬运细节，无法修复几何穿插。</li>
+</ol>
+<h3>验收时看三段连续动作</h3>
+<div class="scroll"><table><thead><tr><th>动作</th><th>主要观测</th><th>对照方法</th></tr></thead><tbody>
+<tr><td>慢抬臂、屈肘、放下</td><td>袖口相对腕骨的位移、腋窝露底、侧缝上移和回程残褶。</td><td>同一肘角比较抬起与放下的两帧。保留正面与侧面。</td></tr>
+<tr><td>跨阶、深蹲、站起</td><td>膝前伸长、膝后压缩、裤腰位移、前襟与两腿的最小间距。</td><td>用同一时刻的正、侧、背、双轴 45° 俯视确认轮廓和接触。</td></tr>
+<tr><td>快步、急停、反转</td><td>衣摆和围巾的滞后帧数、过冲距离、稳定时间和抖动。</td><td>同一路径用两种速度播放。若终止姿态一到布就完全静止，说明历史状态仍然缺失。</td></tr>
+</tbody></table></div>
+<p>每段固定动作、材料和相机，依次比较原蒙皮、加姿态修形、加局部动力学三版。记录几何相交持续帧、可见破面面积、最大穿透深度、形变面积、轮廓偏差和 CPU/GPU 帧耗的第 95 百分位。保留未参与调参的动作。允许接触的掌心和缝边单独报告。</p>
+</section>
+</main>
+<footer><strong>换乘层　/　SOMA-X · 衣物研究</strong><a href="#top">回到开头 ↑</a><a href="studio.html#dress/quer/30/100/10/2//strain/culottes">检查裙裤 ↗</a></footer>
+</body></html>

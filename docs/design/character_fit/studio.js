@@ -1,7 +1,7 @@
 'use strict'
 const angles=[0,45,90,135,180,-30],labels=['正面','正侧','纯侧','侧后','背面','斜前']
 const articleNames={
- head:'无发头部',neck:'颈部',glasses:'眼镜',hair:'发型',limbs:'肢体',hands:'双手',anatomy:'人台',
+ head:'无发头部',neck:'颈部',glasses:'眼镜',hair:'发型',limbs:'肢体',hands:'双手',anatomy:'素体',
  feet:'脚型',shoes:'鞋靴',pants:'长裤',tee:'训练上衣',shorts:'训练短裤',shirt:'衬衫',tie:'领带',
  coat:'外套',overalls:'背带裤',belt:'腰带',jacket:'夹克',vest:'背心',towel:'腰巾',culottes:'裙裤',
  scarf:'围巾',stockings:'长袜',cravat:'领结',cape:'短披肩',spats:'鞋罩',happi:'短褂',bag:'斜挎包',
@@ -132,6 +132,10 @@ function references(){
   $('modelFace').querySelector('figcaption').textContent=hair?'头部设定　·　合装':'头部设定　·　无发'
 }
 
+function bodyOnly(){
+  return mode!=='turn'&&!(mode==='group'&&$('head').checked)&&
+    (mode==='dress'&&$('part').value?$('part').value==='anatomy':$('layer').value==='4')
+}
 function stage(quick=false){
   if(mode==='six'||mode==='pose')return
   const panel=$('stage'),yaw=+$('yaw').value,tilt=+$('tilt').value
@@ -149,12 +153,16 @@ function stage(quick=false){
   const sh=Math.round(h*scale),sw=Math.round(sh*ratio)
   const sheet=canvas(sw*cols,sh)
   const ctx=sheet.getContext('2d')
+  const readings=[]
   for(const [i,k] of names.entries()){
     const model=models[k]
     if(!model)return
     const opts={yaw,tilt,texture:style==='color',clay:style==='clay',shadow:!quick&&style!=='clay',
                 layer:+$('layer').value,press:+$('press').value/100,ease:+$('ease').value/100,
                 light:yaw-38,proof:style==='plain',gesture,folds:$('folds').checked,wire:$('wire').checked,opacity:.63}
+    if(style==='strain')Object.assign(opts,{strain:true,shadow:false,outline:0,
+      onStrain:ratio=>readings.push(CAST.find(p=>p.key===k).name+' '+(ratio===null?'无布面':(100*ratio).toFixed(1)+'%'))})
+    if(bodyOnly())opts.bodyOnly=true
     if(head) {
       Object.assign(opts,headView(model,yaw,hair,$('neck').checked))
       if(mode==='turn'&&$('compare').checked){
@@ -178,6 +186,7 @@ function stage(quick=false){
     else if(mode==='group'&&tilt!==0) opts.span=tilt===45&&yaw===45&&!gesture?1.76:2.07
     ctx.drawImage(draw(model,sw,sh,quick||sh>1500?1:2,opts),i*sw,0)
   }
+  $('strainReadout').textContent=readings.join('　·　')
   sheet.style.width=(h*ratio*cols)+'px'
   sheet.style.height=h+'px'
   panel.replaceChildren(sheet)
@@ -190,6 +199,7 @@ function stage(quick=false){
   if(!quick&&mode!=='turn'){
     const suffix=down?'down':tilt||''
     const view=[mode,key,yaw,+$('gesture').value,suffix,$('layer').value,$('detail').value,style]
+    if(mode==='dress'&&$('part').value)view.push($('part').value)
     const link='#'+view.join('/')
     if(location.hash!==link)history.replaceState(null,'',link)
   }
@@ -204,9 +214,15 @@ function schedule(quick){
 }
 function options(){
   const dress=mode==='dress',group=mode==='group',head=mode==='turn'||(group&&$('head').checked)
+  const base=bodyOnly()
+  $('bodyNote').hidden=!base
+  $('strain').hidden=head||base||(dress&&!!$('part').value&&
+    !models[key].batches.some(g=>g.piece===$('part').value&&g.kind==='cloth'))
+  if($('strain').hidden&&style==='strain')style='clay'
+  $('strainNote').hidden=style!=='strain'
   for(const [id,show] of Object.entries({Compare:mode==='turn',Hair:head,Head:group,Neck:head,Layer:!head,Part:dress,Detail:!head&&!(dress&&$('part').value),
                                         Gesture:!head&&(group||heroes.includes(key)),
-                                        Folds:!head&&style==='color'&&(group||heroes.includes(key)),Ease:!head,Press:!head})) $('opt'+id).hidden=!show
+                                        Folds:!head&&!base&&style==='color'&&(group||heroes.includes(key)),Ease:!head&&!base,Press:!head&&!base})) $('opt'+id).hidden=!show
   $('layer').disabled=dress&&!!$('part').value
   press('portrayal',style)
   references()
@@ -225,7 +241,7 @@ function route(view,person,angle=0,amount) {
 }
 async function navigate(){
   const rev=++serial
-  const [view,person,angle,amount,match,layer,detail,paint]=location.hash.slice(1).split('/')
+  const [view,person,angle,amount,match,layer,detail,paint,piece]=location.hash.slice(1).split('/')
   delete document.documentElement.dataset.ready
   print=view==='print'
   document.body.classList.toggle('print',print)
@@ -247,7 +263,7 @@ async function navigate(){
   $('hair').checked=mode==='turn'&&match==='match'
   $('head').checked=false
   $('folds').checked=true
-  style=['clay','plain'].includes(paint)?paint:'color'
+  style=['clay','plain','strain'].includes(paint)?paint:'color'
   $('code').textContent=mode==='group'?'COMPANY　/　04':'PLATE　0'+(CAST.indexOf(p)+1)+'　 /　0'+(mode==='dress'?9:4)
   $('name').innerHTML=mode==='group'?'四人同框 <small>Company</small>':p.name+'　·　'+({six:'无发头部',turn:'头部转台',dress:'衣层与分件',pose:'动作对照'})[mode]+'<small>'+p.role+'</small>'
   $('cast').replaceChildren()
@@ -275,7 +291,10 @@ async function navigate(){
       $('actions').hidden=false
     }else{
       $('studio').hidden=false
-      if(mode==='dress')choosePart()
+      if(mode==='dress'){
+        choosePart()
+        if(piece&&Array.from($('part').options).some(o=>o.value===piece))$('part').value=piece
+      }
       options();stage()
     }
     $('status').hidden=true

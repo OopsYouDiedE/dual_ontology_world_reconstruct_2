@@ -1,10 +1,10 @@
 {
   "video": "NP19_reading_EN.mp4",
-  "sha256": "a68cdd51be9ddd5c59a426705c895ccdf7c6fb937090d8f03e83426cc06e38d8",
-  "scope": "global",
+  "sha256": "e7f44099f991bb2f592572bd32976babff79f364e5050762894de2d8d3dd6b92",
+  "scope": "all",
   "global": {
     "title": "A Day in the Empire, Told Through One Newspaper | East of Babel Devlog",
-    "body": "Can an apprentice see West Lake on ten dollars? The Railway & Scenic Traveller has done the sums, right down to the eight cents he paid for the paper. Elsewhere in the Empire, a schoolgirl sends her first telegram to a passing mail airship.",
+    "body": "Can an apprentice see West Lake on ten yuan? The Railway & Scenic Traveller has done the sums, right down to the eight fen he paid for the paper. Elsewhere in the Empire, a schoolgirl sends her first telegram to a passing mail airship.",
     "tags": [
       "EastOfBabel",
       "IndieGame",
@@ -16,10 +16,35 @@
   },
   "x": {
     "title": "A Day in the Empire | East of Babel Devlog",
-    "body": "Can an apprentice see West Lake on ten dollars? Our in-game newspaper did the sums, right down to the eight cents he paid for the paper.",
+    "body": "Can an apprentice see West Lake on ten yuan? Our in-game newspaper did the sums, right down to the eight fen he paid for the paper.",
     "tags": [
       "EastOfBabel",
       "IndieGame",
+      "Worldbuilding"
+    ]
+  },
+  "language": "en",
+  "rednote": {
+    "title": "A Day in the Empire",
+    "body": "Can an apprentice see West Lake on ten yuan? The Railway & Scenic Traveller has done the sums, right down to the eight fen he paid for the paper. Elsewhere in the Empire, a schoolgirl sends her first telegram to a passing mail airship.",
+    "tags": [
+      "EastOfBabel",
+      "IndieGame",
+      "Devlog",
+      "AlternateHistory",
+      "Steampunk",
+      "Worldbuilding"
+    ]
+  },
+  "weixinchannel": {
+    "title": "A Day in the Empire",
+    "body": "Can an apprentice see West Lake on ten yuan? The Railway & Scenic Traveller has done the sums, right down to the eight fen he paid for the paper. Elsewhere in the Empire, a schoolgirl sends her first telegram to a passing mail airship.",
+    "tags": [
+      "EastOfBabel",
+      "IndieGame",
+      "Devlog",
+      "AlternateHistory",
+      "Steampunk",
       "Worldbuilding"
     ]
   }

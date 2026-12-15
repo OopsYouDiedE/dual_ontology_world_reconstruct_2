@@ -18,9 +18,20 @@ export function drafts(config) {
   return platforms.flatMap(([id,name,address,remove]) => {
     const global = ['youtube','tiktok','instagram','x'].includes(id)
     if (config.scope === 'global' && !global) return []
-    const {title,body,tags} = config[id] ?? config[global ? 'global' : 'zh']
+    if (['kuaishou','tiktok'].includes(id)) return []
+    const english = config.language ? config.language === 'en' : global
+    const {title,body,tags} = config[id] ?? config[english ? 'global' : 'zh']
     if (!title?.trim() || !body?.trim() || !tags.every(t => /^\S+$/.test(t))) throw Error('请检查稿件')
     const kind = ['instagram','x'].includes(id) ? 'dynamic' : 'video'
     return [{id,name,url:'https://' + address,kind,remove,headline:title,caption:body,labels:tags}]
   })
+}
+
+export function paired(zh, en) {
+  if (zh.language !== 'zh' || en.language !== 'en' || zh.video === en.video ||
+      [zh,en].some(c => c.scope !== 'all')) throw Error('请检查双语文件及发布范围')
+  return [zh,en].flatMap(config => drafts(config).map(site => ({
+    ...site, config, key: site.id + '-' + config.language,
+    name: site.name + (config.language === 'zh' ? ' · 中' : ' · EN')
+  })))
 }

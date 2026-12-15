@@ -3,14 +3,15 @@ import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { setTimeout as sleep } from 'node:timers/promises'
-import config from './first.json' with {type:'json'}
-import { drafts } from './platforms.mjs'
+import zh from './np19.zh.json' with {type:'json'}
+import en from './np19.en.json' with {type:'json'}
+import { paired } from './platforms.mjs'
 import { verify, prepare, install, adapter } from './prepare.mjs'
 
-const sites = drafts(config)
+const sites = paired(zh, en)
 install()
 sites.forEach(adapter)
-const video = pathToFileURL(verify(config)).href
+const videos = [zh,en].map(c => pathToFileURL(verify(c)).href)
 const check = process.argv.includes('--check')
 const context = await chromium.launchPersistentContext(
   check ? '' : join(process.env.LOCALAPPDATA || homedir(), 'EastOfBabel', 'Publisher'),
@@ -29,7 +30,7 @@ async function update(id, message, allow) {
 }
 
 async function handle(id, action) {
-  const site = sites.find(s => s.id === id)
+  const site = sites.find(s => s.key === id)
   if (!site) return
   let state = sessions.get(id)
   if (state?.busy) return
@@ -49,7 +50,7 @@ async function handle(id, action) {
     state.busy = true
     try {
       await update(id, '正在检查投稿页并预填…', false)
-      await prepare(state.page, site, config, state)
+      await prepare(state.page, site, site.config, state)
       state.done = true
       await update(id, '已选视频并读回文案，请核对上传进度和标签', false)
     } catch (e) {
@@ -60,11 +61,11 @@ async function handle(id, action) {
 
 try {
   await panel.goto(url)
-  await panel.evaluate(data => render(data), {sites, video, name: config.video})
+  await panel.evaluate(data => render(data), {sites, videos})
   if (check) {
     await panel.waitForFunction(n => document.querySelectorAll('article').length === n &&
-      document.querySelector('video').readyState >= 1, sites.length, {timeout:5000})
-    console.log('Offline preview OK', sites.length, await panel.locator('video').evaluate(v => v.duration))
+      [...document.querySelectorAll('video')].every(v=>v.readyState >= 1), sites.length, {timeout:5000})
+    console.log('Offline preview OK', sites.length, await panel.locator('video').evaluateAll(v => v.map(x=>x.duration)))
   } else {
     while (!panel.isClosed() && panel.url() === url) {
       const commands = await panel.evaluate(() => queue.splice(0))

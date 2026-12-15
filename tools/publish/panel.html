@@ -3,14 +3,14 @@
 <style>
 body{max-width:1080px;margin:5vh auto;padding:0 24px;background:#f6f4ee;color:#183942;font:15px/1.6 system-ui}
 h1{font: bold 34px serif}small{letter-spacing:3px;color:#946036}
-section{display:flex;gap:28px;align-items:center} video{width:36%;border-radius:10px;background:#142e36}
+section{display:flex;gap:28px;align-items:center} video{width:22%;border-radius:10px;background:#142e36}
 article{border-top:1px solid #cdcfc6;padding:12px 0}header{display:grid;grid-template-columns:145px auto 110px 120px;gap:8px;align-items:center}
 button{background:#164853;color:white;border:none;border-radius:6px;padding:10px 16px;cursor:pointer}
 button.open{background:#e1e6de;color:#133e47} button:disabled{opacity:.45}
 pre{white-space:pre-wrap;font:inherit}details{color:#476162}summary{cursor:pointer}p{margin:12px 0}
 </style>
 <small>EAST OF BABEL　 /　 RELEASE DESK</small>
-<section><video controls preload="metadata"></video><div>
+<section><video controls preload="metadata"></video><video controls preload="metadata"></video><div>
 <h1>东方梦华录 · 投稿台</h1>
 <b id="asset"></b>
 <p>先打开平台并自行登录，核对账号后再上传。上传会把视频传给平台，可能生成草稿。请在各平台检查处理进度、封面、分区、声明和可见性，最后亲自发布。</p>
@@ -23,18 +23,18 @@ pre{white-space:pre-wrap;font:inherit}details{color:#476162}summary{cursor:point
 <details><summary>查看投稿文案</summary><pre></pre></details></article></template>
 <script>
 const queue = []
-function render({sites, video, name}) {
-  document.querySelector('video').src = video
-  document.querySelector('#asset').textContent = name + '　·　文件校验通过'
+function render({sites, videos}) {
+  document.querySelectorAll('video').forEach((v,i) => v.src = videos[i])
+  document.querySelector('#asset').textContent = '左中文 · 右英文　两版均已校验。国内中文旧版已投，请核对是否重复。'
   for (const site of sites) {
     const row = document.querySelector('template').content.cloneNode(true).querySelector('article')
-    row.id = site.id
+    row.id = site.key
     row.querySelector('strong').textContent = site.name
-    row.querySelector('pre').textContent = [site.headline, site.caption, site.labels.join(' / ')].filter(Boolean).join('\n')
+    row.querySelector('pre').textContent = [site.config.video, site.headline, site.caption, site.labels.join(' / ')].filter(Boolean).join('\n')
     const [open, fill] = row.querySelectorAll('button')
-    open.onclick = () => queue.push([site.id,'open'])
+    open.onclick = () => queue.push([site.key,'open'])
     fill.disabled = true
-    fill.onclick = () => queue.push([site.id,'fill'])
+    fill.onclick = () => queue.push([site.key,'fill'])
     document.querySelector('main').append(row)
   }
   document.querySelector('#open').onclick = () => document.querySelectorAll('article .open').forEach(b => b.click())

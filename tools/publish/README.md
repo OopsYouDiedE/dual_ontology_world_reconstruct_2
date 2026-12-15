@@ -10,7 +10,9 @@
 
 ## 换稿
 
-按[发布说明](../../docs/trailer/release.md)使用同一份 MP4。编辑 [first.json](first.json)，填写 docs/trailer 中的文件名和 `Get-FileHash docs/trailer/Overhead_release.mp4` 对应的小写 SHA-256。修改后重启。scope 取 all 或 global（仅海外）。zh 和 global 分别是国内、海外默认稿。用平台 ID 增加同结构的 title、body 和 tags 对象可单独覆盖。首条使用平台自动封面。
+按[发布说明](../../docs/trailer/release.md)，本期默认读取 [中文稿](np19.zh.json) 和 [英文稿](np19.en.json)，每个文件指定视频文件名、SHA-256、language 与 scope。两版同时投 B站、抖音、小红书、微信视频号、YouTube、Instagram、X。快手与 TikTok 默认跳过。每个稿位有独立标签页。已投的国内中文旧版请先检查，批量按钮会包含所有已打开且可上传的稿位。若平台只能同时保留一份草稿，请分两次打开两个语言的稿位。
+
+换稿时更新上述两份配置与视频哈希，中文用 zh 字段、英文用 global，平台 ID 可单独覆盖短标题与正文。first.json 是第一期存档。
 
 ## 实现及验证
 

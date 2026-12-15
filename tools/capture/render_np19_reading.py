@@ -33,53 +33,85 @@ rng = np.random.default_rng(192)
 
 
 def soundtrack():
+    """A seat beside the carriage window. Keep both editions sample-identical."""
+    rand = np.random.default_rng(31922)
     n = duration * rate
-    # Air, low river rumble and the light crackle of a record.
-    def air(step):
-        x = np.arange(0, n+step, step)
-        return np.interp(np.arange(n), x, rng.normal(size=len(x)))
+    clock = np.arange(n)/rate
+    mix = np.zeros((n, 2))
 
-    a = 72*air(310) + 30*air(13) + 10*air(2)
-    for k in rng.integers(0, n-400, 115):
-        a[k:k+400] += rng.normal(size=400)*rng.uniform(45, 165)*np.exp(-np.arange(400)/55)
-    for start, base in [(10, 151), (17, 126), (27, 151)]:
-        t = np.arange(rate*3)/rate
-        phase = 2*np.pi*base*(t+.005*np.exp(-t*6)+.00032*np.sin(6*t))
-        horn = np.sin(phase)+.47*np.sin(phase*2.006)+.26*np.sin(phase*3.01)
-        a[start*rate:(start+3)*rate] += 610*horn*(1-np.exp(-6*t))*np.exp(-(t/1.5)**4)
+    def band(length, lo, hi):
+        f = np.fft.rfftfreq(length, 1/rate)
+        shape = (f/lo)**2 / (1+(f/lo)**2) / (1+(f/hi)**4)
+        x = np.fft.irfft(np.fft.rfft(rand.standard_normal(length))*shape, n=length)
+        return x / x.std()
 
-    # One continuous transmission. Spacing following each element is 1, 3 or 7 dits.
+    def place(at, x, pan=0):
+        j = round(at*rate)
+        mix[j:j+len(x)] += x[:,None]*np.sqrt([1-pan,1+pan])
+
+    def impact(at, freq, decay, level, pan):
+        t = np.arange(round(rate*decay*7))/rate
+        x = band(len(t),freq*.7,freq*1.45)
+        place(at, level*x*np.exp(-t/decay)*(1-np.exp(-t/.0015)), pan)
+
+    # Rolling wheels and window air, growing on the railway spread.
+    rise = np.exp(-((clock-13)/5)**2)
+    roll = band(n,72,210)
+    for c in range(2):
+        wind = band(n,240,1050)
+        mix[:,c] = (.022*roll+.009*wind+.008*band(n,90,260)) * (
+            1+.35*rise+.12*np.sin(clock*2.2+c)+.08*np.sin(clock*4.7))
+
+    at = .22
+    while at < 30:
+        level = rand.uniform(.043,.063)*(1+.48*rise[int(at*rate)])
+        for dt, weight in ((0,1),(.142,.71)):
+            impact(at+dt,134,.047,level*weight,-.19)
+            impact(at+dt+.008,540,.021,.38*level*weight,.24)
+        at += rand.normal(.958,.014)
+
+    # One message. A telegraph sounder strikes different stops on make and break.
     unit = 510
     pos = round(wire_exit*rate)-305*unit
-    wire = np.zeros(round(wire_exit*rate))
     for group in codes:
         for digit in group:
             for mark in signals[int(digit)]:
                 count = unit if mark == "." else 3*unit
                 t = np.arange(count)/rate
-                env = np.sin(np.minimum(1, np.minimum(t, count/rate-t)/.006)*np.pi/2)**2
-                wire[pos:pos+count] = 1050*env*np.sin(2*np.pi*385*t)
+                env = np.sin(np.minimum(1,np.minimum(t,count/rate-t)/.004)*np.pi/2)**2
+                place(pos/rate,.036*env*np.sin(2*np.pi*332*t),-.14)
+                impact(pos/rate,1050,.003,.046,-.15)
+                impact((pos+count)/rate,680,.002,.032,-.12)
                 pos += count+unit
             pos += 2*unit
         pos += 4*unit
-    assert pos-7*unit == len(wire)
-    # Soft keying, a windowed low-pass filter and a short fade on the last digit.
-    taps = np.sinc(2*720/rate*np.arange(-96,97))*np.hanning(193)
-    wire = np.convolve(wire, taps/taps.sum(), 'same')
-    wire[-4800:] *= np.linspace(1,.65,4800)
-    a[:len(wire)] += wire
+    assert pos-7*unit == round(wire_exit*rate)
 
-    for cut in cuts[1:-1]:
-        t = np.arange(int(.64*rate))/rate
-        noise = rng.normal(size=len(t))
-        paper = np.convolve(noise, [.25,.5,.25], 'same')-np.convolve(noise, np.ones(25)/25, 'same')
-        gain = sum(h*np.exp(-((t-b)/w)**2) for h,b,w in
-                   [(900,.08,.035),(1740,.29,.115),(1280,.46,.023),(560,.52,.04)])
-        start = round(cut*rate)-int(.3*rate)
-        a[start:start+len(t)] += paper*gain*(1+.22*np.sin(t*106))
-    a[:4800] *= np.linspace(0,1,4800)
-    a[-rate:] *= np.linspace(1,0,rate)
-    return a.clip(-32767,32767).astype('<i2').tobytes()
+    # Distant station bell, then two small coins laid down at the account.
+    for at,base,level,tail,pan in [(5.68,485,.021,.65,.38),(6.45,486,.016,.67,.38),
+                                   (23.82,1280,.032,.095,-.19),(24.17,1140,.026,.08,.08)]:
+        t = np.arange(round(rate*tail*7))/rate
+        tone = sum(np.sin(2*np.pi*base*k*t)*np.exp(-k*t/tail)/k for k in (1,1.51,2.36,3.68))
+        place(at,level*tone*(1-np.exp(-t/.003)),pan)
+        impact(at,720,.018,level,pan)
+
+    # CC0, yd, https://opengameart.org/content/old-pagesflip-with-sound
+    source = Path(__file__).with_name('foley')/'FlippingPages_0.ogg'
+    raw = subprocess.check_output(['ffmpeg','-v','error','-i',str(source),'-ac','1','-ar',str(rate),
+                                   '-af','highpass=f=95,lowpass=f=4350','-f','f32le','-'])
+    sheet = np.frombuffer(raw,'<f4')
+    for cut,speed,level in [(.32,.73,.034),(9,.87,.071),(15,.77,.066),(21.5,.94,.073)]:
+        x = np.interp(np.arange(0,len(sheet),speed),np.arange(len(sheet)),sheet)
+        x *= np.minimum(1,np.arange(len(x))/900)*np.minimum(1,np.arange(len(x))[::-1]/1100)
+        place(cut-.20/speed,x*level/x.std(),.08)
+        impact(cut+.18,235,.042,level*.74,.16)
+
+    # Early reflections inside the compartment.
+    for delay,gain in ((.017,.16),(.031,.10),(.056,.065)):
+        j = round(delay*rate)
+        mix[j:] += gain*mix[:-j,::-1].copy()
+    mix *= (np.clip(clock/.12,0,1)*np.clip((duration-clock)/1.6,0,1))[:,None]
+    return (.83*np.tanh(2.65*mix)*32767).astype('<i2').tobytes()
 
 
 def texture(w, h, colors, amount):
@@ -186,11 +218,11 @@ def frames():
 with tempfile.TemporaryDirectory() as folder:
     sound = Path(folder)/'wire.wav'
     with wave.open(str(sound),'wb') as out:
-        out.setparams((1,2,rate,0,'NONE','NONE'))
+        out.setparams((2,2,rate,0,'NONE','NONE'))
         out.writeframes(soundtrack())
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{size[0]}x{size[1]}',
             '-r',str(fps),'-i','-','-i',str(sound),'-c:v','libx264','-preset','veryfast',
-            '-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',
+            '-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','224k','-movflags','+faststart',
             str(output)]
     with subprocess.Popen(args, stdin=subprocess.PIPE) as enc:
         for count,frame in enumerate(frames(),1):

@@ -2,12 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import config from './first.json' with {type:'json'}
-import { drafts } from './platforms.mjs'
+import zh from './np19.zh.json' with {type:'json'}
+import en from './np19.en.json' with {type:'json'}
+import { drafts, paired } from './platforms.mjs'
 import { verify, prepare, install } from './prepare.mjs'
 
 test('scope and file guard', () => {
-  assert.equal(drafts(config).length,9)
-  assert.equal(drafts({...config,scope:'global'}).length,4)
+  assert.equal(drafts(config).length,7)
+  assert.equal(drafts({...config,scope:'global'}).length,3)
   assert.throws(() => verify({...config,sha256:'bad'}))
   assert.throws(() => verify({...config,video:'../Overhead.mp4'}))
 })
@@ -30,7 +32,11 @@ test('offline MultiPost forms', async t => {
   const page = await browser.newPage({serviceWorkers:'block',offline:true})
   let html
   await page.route('**/*', route => route.fulfill({contentType:'text/html; charset=utf-8', body:html}))
-  for (const site of drafts(config)) await t.test(site.id, async () => {
+  const jobs = paired(zh,en)
+  assert.equal(new Set(jobs.map(s => s.key)).size,14)
+  for (const site of jobs) await t.test(site.key, async () => {
+    const config = site.config
+    assert.equal(/[一-龥]/.test(site.headline), config.language === 'zh')
     html = `<input type=file hidden accept="video/*" onchange="uploads++">
       ${forms[site.id]}
       <div class="original-input-wrp"><input type=checkbox class="ant-checkbox-input"></div>

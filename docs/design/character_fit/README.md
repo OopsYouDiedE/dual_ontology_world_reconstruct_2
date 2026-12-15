@@ -1,12 +1,14 @@
 # 换乘层 · 人物拟合研究
 
-[30 页对照报告](review.html)　·　[游戏实机](review.html#game-layers)　·　[三维转台](studio.html#group)　·　[重建实测](methods.html)　·　[原画拟合台](index.html)　·　[定位数据](atlas.js)　·　[原画与提示词](prompts.md)
+[36 页对照报告](review.html)　·　[游戏实机](review.html#game-layers)　·　[三维转台](studio.html#group)　·　[重建实测](methods.html)　·　[原画拟合台](index.html)　·　[定位数据](atlas.js)　·　[原画与提示词](prompts.md)
 
 在本目录直接用浏览器打开 `index.html`。本组以长衣四人稿为准。侦探已接入[玩家控制器](../../../assets/characters/scholar/README.md)，游戏沿用原有动画库。其余八人为造型和试衣样本。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
 
 ## 本轮交付
 
-- [离线报告](../../../output/pdf/CharacterReview.pdf)的第 1–4 页比较正面、动作、合装和无发头像，第 5–7 页是 Godot 实机，第 8–19 页逐人比较主角，第 20–29 页检查配角，第 30 页汇总轮廓指标。
+- [离线报告](../../../output/pdf/CharacterReview.pdf)的第 1–4 页比较正面、动作、合装和无发头像，第 5–7 页是 Godot 实机，第 8–19 页逐人比较主角，第 20–29 页检查配角。第 30–35 页检查[眼睛](review.html#eyes)、[耳廓](review.html#ears)、[双轴俯视](review.html#down45)、[内搭接口](review.html#seams)、[训练服](review.html#training)与[裤裆](review.html#hip)。第 36 页汇总轮廓指标。
+- [俯视四人](studio.html#group/detective/45/0/down)的镜头水平绕转 45°，同时从上方俯看 45°。原始无发六视图的第六格仍是水平斜前。新增[俯视补图和提示词](studies/down45.md)使用了网格构图引导，不能作为独立精度证据。
+- [内搭灰模](studio.html#group/detective/45/0/down/2/yoke/clay)可以切换到训练服并打开布线。领肩和腰胯可单独近看。[裤裆动作检查](studio.html#group/detective/30/100/10/3/hip/clay)便于拖动动作滑条。袖窿沿同件衣身接合。门襟、背带、马甲和披肩在搭接处保留独立边。
 - [原始网格工程](models/Transfer.blend)含九人四层以及四位主角的眼部示意。时间轴第 1、25、49 帧分别为 A 姿、各自的拟合动作和复位。[查看转身影片](models/ensemble.mp4)。
 - [侦探头像](studio.html#turn/detective/0/0/match)可独立旋转，与成衣立绘和合装原稿并排。取消发型与眼镜会同时切换到无发头部设定。[六面校形](studio.html#six/detective)支持查看原生布线。
 - [制作与复现](../../../tools/character_fit/README.md)列出依赖、模型署名和实验范围。服装研究使用动作褶线，玩家皮肤使用固定笔触和骨骼蒙皮。五名配角只有基础头形和服装，未做主角级眼球和表情。

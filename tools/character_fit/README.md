@@ -24,6 +24,8 @@ python tools/character_fit/register.py
 python tools/character_fit/garment_views.py
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/build.py -- --export --save --tag Transfer
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/verify_blend.py
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/verify_seams.py
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_intersections.py -- --production --frames 13
 python tools/character_fit/audit_heads.py --write
 python tools/character_fit/measure.py
 node tools/character_fit/turntable.js ffmpeg
@@ -31,6 +33,14 @@ node tools/character_fit/print_review.cjs
 ```
 
 打印用 Playwright 和 Chromium，可通过 CHROME_PATH 指定 Chrome。页面按原图区域裁取参考，三维栏独立从网格光栅化。PDF 使用同一页面打印，正文保留可选文字。图像在打印时压缩，原图不变。
+
+## 衣片与视角复核
+
+整体拟合完成后，`sewing.py` 依据同一件衣物的纸样建立共用袖窿环、裤裆和内缝。短袖与领口有折返，马甲、衬衣与肩带各自保留边界。`clearance.py` 依据人体或前一层布面上的近点修正局部间距。`sleeve_side` 顶点属性记录左右袖的动作权重。转台在形变时按原生顶点编号合并 UV 副本的法线，独立衣片不会因为空间接近而焊接。
+
+`verify_seams.py` 重开成品，检查四台正交相机、主衣片的连通性、袖窿边双面邻接和绕向。四名主角各取 13 个动作位置，五名配角各取站姿，放量和受力归零。结果写入 `artifacts/figure_fit/seams.json`。同一衣片的非邻接面自交、马甲与衬衣交叉、与可见皮肤的接触分开记录。这里不检查所有小配件，动作插值也没有布料模拟。皮肤接触计数包括袖口、领口和手掌搭在衣服上的位置。
+
+转台里选择“斜俯 45° × 45°”会同时设置水平角和俯角。Blender 的 Studio 集合下按人物提供同角度正交相机。纸面第 30 页使用 `calibration.cjs` 从历史提交 911dbca4 离线渲染的眼部对照图，仓库只保留该图。动作交并比来自当次导出网格的相机登记，独立方法实验仍保留各自的试验记录。
 
 ## 实验复现
 

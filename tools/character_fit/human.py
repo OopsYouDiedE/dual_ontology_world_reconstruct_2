@@ -21,7 +21,7 @@ def classify(c,b):
     leg=b.leg[f].mean(1)>.22
     toes=b.foot[f].mean(1)>.4
     eyes=b.sock[f].all(1)
-    neck=(~head)&(y<c.s-20)
+    neck=(~head)&(y<c.s-20)&(abs(x)<c.neck+14)
     # Only the coverage sets change. These are material islands on a
     # single closed mesh, including the face, eyelids and original neck.
     sets=np.full(len(f),8,np.int32)
@@ -37,11 +37,20 @@ def classify(c,b):
             cuff=c.s-24 if c.solid else c.s+31
             if c.key=='elder':
                 cuff=c.wr-14
-        visible=(head|neck|hands|(arm&(y>cuff)))
+        # The old horizontal cut left the entire trapezius poking
+        # through fitted collars. Retain the native throat inside each
+        # neckline, with a hidden margin under the edge of the fabric.
+        throat=neck&(abs(x)<c.neck+7)&(y<c.s-24-14*(d<0))
+        # At the short sleeve the arm and rib cage share an axillary
+        # fold. Expose the biceps, keeping the trunk side under the tee.
+        bare=arm
+        if bit==4 and not c.solid:bare=b.w[f].mean(1)>.72
+        visible=head|throat|hands|(bare&(y>cuff))
         if c.key=='hale' and bit==1:
             visible|=(y<c.s+7)&(abs(x)<51)&(d>-10)
-        if c.solid and (bit==4 or (bit==2 and c.key=='hale')):
-            visible|=(y<c.s+27)
+        if (c.solid and bit==4) or (c.key=='hale' and bit==2):
+            visible|=(y<c.s+64)&(abs(x)>c.shoulder[0]-48)
+            visible|=(y<c.s-2)
         if bit==4:
             visible|=(leg&(y>c.k-29))|toes
         sets[visible]|=bit
@@ -112,11 +121,24 @@ def uv(c,b):
         root=Path(__file__).resolve().parents[2]/'artifacts/figure_fit'
         data=dict(key=c.key,vertices=b.local[ids].round(6).tolist(),
             uv=st[tile0].round(6).tolist(),faces=tiny[f[tile0]].tolist(),
-            ear=b.ear[ids].astype(int).tolist(),camera=REG[c.key]['views'][0]['camera'],
+            ear=b.ear[ids].astype(int).tolist(),auricle=b.auricle[ids].round(4).tolist(),
+            camera=REG[c.key]['views'][0]['camera'],
             marks=REG[c.key]['views'][0]['marks'],target=c.face_marks.tolist(),
             side=REG[c.key]['views'][2]['camera'],rear=REG[c.key]['views'][4]['camera'],
             eye=b.local[[5032,5138]].mean(0).tolist())
         (root/(c.key+'.face.json')).write_text(json.dumps(data,separators=(',',':')),'utf8')
+        # Only portrait materials read the facial atlas. Bare skin uses
+        # neutral paper or its own forearm and hand strokes. Never sample
+        # the adjacent sleeve ink with the SOMA-X shoulder coordinates.
+        skin=np.array([s[-1]=='skin' for s in b.skin_slots])[b.assign]
+        uvs[skin]=[.0625,.10]
+        vx,vy,vd=b.verts.T
+        elbow=np.array(c.armcurve(1))
+        reach=abs(vx)-np.interp(vy,elbow[:,0],elbow[:,1])
+        front_arm=skin&(b.w[f].mean(1)>.64)&(b.verts[f,2].mean(1)>0)
+        palm=b.hand[f].mean(1)>.42
+        tile(front_arm&~palm,29,.5+reach/(2*c.bicep),(vy-c.s)/(c.wr-c.s))
+        tile(front_arm&palm,30,.49+reach/54,(vy-c.wr)/74)
     else:
         index={'conductor':34,'elder':35,'porter':33}.get(c.key,32)
         tile(front,index,.5+x*h/(c.head*2.1),(y-c.face_marks[1])/(1-c.face_marks[1]))

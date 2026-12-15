@@ -42,11 +42,11 @@ def build(c):
                     row.append(at(s*width+u,y+v,z+sqrt(max(0,r*r-u*u-v*v))+offset))
                 rows.append(row)
             c.grid(name,ink,rows,True,False,reverse=True)
-        pupil={'quer':.031,'lucian':.024,'detective':.020,'hale':.022}[c.key]
+        pupil={'quer':.031,'lucian':.0275,'detective':.020,'hale':.022}[c.key]
         disc('Limbus','30211c',pupil*1.2,.0012)
         disc('Iris',pigment,pupil,.0021)
         disc('Pupil','231a19',pupil*.68,.0032)
-        disc('Glint','fff4d8',.005,.0043,-.006,-.007)
+        disc('Glint','fff4d8',.006 if c.key=='lucian' else .005,.0043,-.006,-.006)
         # Trace the rim on the actual, already deformed skin. At eye corners
         # a tangent ray would graze the head, so use outer adjacent lid loops.
         c.show('1234','Lid strokes')
@@ -61,6 +61,8 @@ def build(c):
                 y1=y0+(.003 if is_top else -.008)
                 if c.key=='detective':
                     y1+=(.002 if is_top else -.0005)*taper
+                elif c.key=='lucian':
+                    y1-=(.0027 if is_top else -.0012)*taper
                 x1=x0+(f-.5)*.015
                 d1=d0+(.012 if is_top else .025)
                 # Avoid hiding a stroke inside the cheek.
@@ -72,7 +74,7 @@ def build(c):
                 elif c.key=='quer':
                     radius*=1.37 if is_top else .94
                 elif c.key=='lucian' and is_top:
-                    radius*=1.19
+                    radius*=1.09
                 coords.append((*at(s*x1,y1,d1),radius))
             if is_top:
                 coords.append((*at(s*(p[5230,0]+.026),p[5230,1]-.016,p[5230,2]+.018),.042))

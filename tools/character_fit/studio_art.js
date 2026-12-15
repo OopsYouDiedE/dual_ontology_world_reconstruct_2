@@ -6,8 +6,8 @@ const fs=require('node:fs'), path=require('node:path'), zlib=require('node:zlib'
 const base=path.resolve(__dirname,'../../docs/design/character_fit')
 const read=name=>fs.readFileSync(path.join(base,/_(locks|skin|folds)$/.test(name)?'models':'studies',name+'.png'))
 
-function rgba(name) {
-  const b=read(name), width=b.readUInt32BE(16), height=b.readUInt32BE(20)
+function rgba(name,b=read(name)) {
+  const width=b.readUInt32BE(16), height=b.readUInt32BE(20)
   const channels=b[25]===6?4:3, stride=width*channels,blocks=[]
   if(b[24]!==8||![2,6].includes(b[25])||b[28]) throw Error('Unsupported ink source')
   for(let i=8;i<b.length;) {

@@ -128,7 +128,13 @@ def profile(c,all_layers):
 def main():
     cast=json.loads((OUT/'atlas.js').read_text('utf8').split('=',1)[1])
     result={c['key']:profile(c,True) for c in cast}
-    (OUT/'measurements.js').write_text('const MEASUREMENTS = '+json.dumps(result,indent=2)+'\n','utf8')
+    motion={}
+    for person in cast[:4]:
+        key=person['key']
+        g=read_buffer(key)[0]['gesture']
+        motion[key]=[row[1] for row in g['registration']]
+    (OUT/'measurements.js').write_text('const MEASUREMENTS = '+json.dumps(result,indent=2)+
+                                      '\nconst FIT_MOTION = '+json.dumps(motion,indent=2)+'\n','utf8')
     for row in result.values():
         for iou,error,gaps in row.values():
             assert iou>=65 and error<=20 and gaps==0, (iou,error,gaps)

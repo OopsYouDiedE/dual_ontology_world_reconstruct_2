@@ -89,6 +89,12 @@ const Pigment=(() => {
       }
     }
     // Three-quarter wool. Single breasted front, welt pockets and worn split hem.
+    // Separate bias tape, used only for neck and sleeve returns. Keep
+    // the middle of the otherwise empty first tile neutral for skin.
+    tile(0)
+    fold(32,2.6,.47,45,2.6,.88,60,2.6,.57)
+    gold(32,5.8,.33,47,5.8,.75,60,5.8,.24)
+    line(32,8.6,.83,46,8.6,1.1,60,8.6,.79)
     tile(1,9)
     fold(45,19,.2,45.6,45,1.5,46,79,.82,46,99,.85)
     line(9,12,.14,12,24,1.1,10,37,.18)

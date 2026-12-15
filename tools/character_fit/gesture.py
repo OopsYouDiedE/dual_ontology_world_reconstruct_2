@@ -176,11 +176,11 @@ class Gesture:
             diffuse(out,b.f,contact*.61,12)
         return out
 
-    def apply(self,ob,p):
+    def apply(self,ob,p,leg_side=None):
         c=self.c
         name,article=ob['panel'],ob['article']
         x,y,d=p.T
-        side=1 if x.mean()>=0 else -1
+        side=leg_side or (1 if x.mean()>=0 else -1)
         out=self.trunk(p)
         if ob.get('anatomy'):
             b=c.body
@@ -201,12 +201,37 @@ class Gesture:
                 return self.limb(p,side,False)
             return self.limb(p,side,False,True)
         if name in PANTS:
+            if leg_side is None and ob in getattr(c,'leg_panels',{}):
+                # The common centre seam follows the trunk. Transfer each
+                # leg separately only after the continuous pattern forks.
+                for sign in (-1,1):
+                    mask=c.leg_panels[ob]==sign
+                    out[mask]=self.apply(ob,p[mask],sign)
+                if c.key in ('detective','quer'):
+                    # Distribute leg rotation through the fork as a sheet.
+                    # Only adjacent pattern points participate, even where
+                    # the two legs pass very close to one another.
+                    from clearance import relax
+                    f=np.array([face.vertices[:] for face in ob.data.polygons])
+                    belt=smooth((89-np.abs(y-c.p-21))/54)*smooth((78-np.abs(x-15))/47)
+                    out=p+relax(out-p,f,.78*belt,14)
+                    # Take up the excess length above the leading thigh.
+                    # The short cut has fewer rows available to absorb it.
+                    fork=smooth((116-abs(y-c.p-25))/63)*smooth((80-abs(x-15))/39)
+                    high=c.key=='detective'
+                    if high:
+                        ease=.335 if name=='Training shorts' else .235
+                        out+=(ease*fork)[:,None]*(p-out)
+                    relax(out,f,.78*fork,33 if high else 9)
+                return out
             q=self.limb(p,side,False)
             # A standing two-leg pattern transitions gradually to independent
             # pant legs. Keep the joined central seam at the crotch together.
             f=smooth((y-c.p+29)/98)*smooth((np.abs(x)+np.maximum(0,y-c.p-41))/38)
+            if c.key=='detective' and side==1:
+                f=smooth((y-c.p+61)/163)*smooth((x+np.maximum(0,y-c.p-39))/26)
             if c.key=='quer' and name=='Split leg':
-                f=smooth((y-c.p+41)/112)*smooth((np.abs(x)+np.maximum(0,y-c.p-29))/31)
+                f=smooth((y-c.p+48)/134)*smooth((np.abs(x)+np.maximum(0,y-c.p-34))/25)
                 # Hanging cloth does not rotate like a solid cylinder around
                 # a knee. Feed the trailing folds towards the inseam. The
                 # outside pleat still clears the forward knee and rear calf.
@@ -241,6 +266,25 @@ class Gesture:
                 q=soften((p-a[1])@r1.T+b[1],b[1],r2@r1.T,np.full_like(x,.52))
                 w=np.ones_like(x)
             return blend(out,q,w)
+        sewn=getattr(c,'sewn',{}).get(ob)
+        if sewn is not None:
+            for sign in (-1,1):
+                mask=sign*sewn>0
+                if mask.any():
+                    out[mask]=blend(out[mask],self.limb(p[mask],sign,True),sign*sewn[mask])
+            if c.key in ('hale','lucian') and np.any(sewn):
+                # Ease the inside of the bent sleeve, away from the flank.
+                # Keep both the sewn ring and the cuff attached.
+                side=np.sign(x)
+                spread=21 if c.key=='hale' else 10*(x>0)
+                w=smooth((y-c.s-13)/32)*smooth((c.e+22-y)/53)
+                w*=smooth((c.shoulder[0]+50-abs(x))/38)
+                out[:,0]+=side*spread*w*np.abs(sewn)
+                if c.key=='hale':
+                    # Keep the rolled cuff in place. Release pressure on
+                    # the side body where the elbow contacts the jacket.
+                    close=np.exp(-((y-c.e+6)/33)**2)*smooth((abs(x)-54)/27)
+                    out[:,0]-=side*close*6.5*(1-abs(sewn))
         if c.key=='detective' and article=='coat':
             # The leading thigh lifts the left front gore, not the back vent.
             # A crease starts near the bottom button and travels to the knee.
@@ -276,6 +320,12 @@ class Gesture:
             out[:,2]+=22*f
         if c.key=='hale' and article=='towel':
             out[:,2]+=12*smooth((y-371)/132)
+        if c.key=='hale' and name in ('Cotton jersey','Tank top','Bib strap'):
+            # The shoulder blades travel back as the hands turn upwards.
+            # Carry the binding and loose straps with that motion.
+            anchor=smooth((c.s+26-y)/54)*smooth((-d+9)/35)
+            out[:,2]-=anchor*14.
+            out[:,1]-=anchor*5.
         return out
 
     def add_key(self,ob):

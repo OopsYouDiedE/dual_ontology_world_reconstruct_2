@@ -140,7 +140,8 @@ function stage(quick=false){
   const hair=$('hair').checked
   const cols=names.length
   const space=panel.getBoundingClientRect()
-  const ratio=mode==='group'?(head?1:.546):1
+  const detail=!head&&!(mode==='dress'&&$('part').value)&&$('detail').value
+  const ratio=mode==='group'?(head||detail?1:.546):1
   const gesture=head?0:+$('gesture').value/100
   $('amount').textContent=$('gesture').value+'%'
   const h=Math.max(50,Math.min(space.height-2,(space.width-2)/(cols*ratio)))
@@ -169,8 +170,12 @@ function stage(quick=false){
       opts.isolate=({muscles:['muscles','eyes'],head:['head','eyes','lids'],
         anatomy:['head','neck','limbs','feet','hands','eyes','lids','anatomy']})[id]||[id]
       opts.autoFit=true
+    } else if(detail){
+      const {Sternum,Pelvis}=model.info.points
+      opts.span=detail==='yoke'?.79:.72
+      opts.center=detail==='yoke'?Sternum[2]-.102:Pelvis[2]+.04
     } else if(mode==='dress' && tilt!==0) opts.autoFit=true
-    else if(mode==='group'&&tilt!==0) opts.span=2.07
+    else if(mode==='group'&&tilt!==0) opts.span=tilt===45&&yaw===45&&!gesture?1.76:2.07
     ctx.drawImage(draw(model,sw,sh,quick||sh>1500?1:2,opts),i*sw,0)
   }
   sheet.style.width=(h*ratio*cols)+'px'
@@ -178,7 +183,16 @@ function stage(quick=false){
   panel.replaceChildren(sheet)
   lastStage=sheet
   $('degree').textContent=yaw+'°'
-  press('angles',yaw)
+  $('pitch').textContent=tilt+'°'
+  const down=yaw===45&&tilt===45
+  $('highNote').hidden=!down
+  press('angles',down?'down':tilt===0?yaw:null)
+  if(!quick&&mode!=='turn'){
+    const suffix=down?'down':tilt||''
+    const view=[mode,key,yaw,+$('gesture').value,suffix,$('layer').value,$('detail').value,style]
+    const link='#'+view.join('/')
+    if(location.hash!==link)history.replaceState(null,'',link)
+  }
 }
 
 let raf=0,timer=0
@@ -190,7 +204,7 @@ function schedule(quick){
 }
 function options(){
   const dress=mode==='dress',group=mode==='group',head=mode==='turn'||(group&&$('head').checked)
-  for(const [id,show] of Object.entries({Compare:mode==='turn',Hair:head,Head:group,Neck:head,Layer:!head,Part:dress,
+  for(const [id,show] of Object.entries({Compare:mode==='turn',Hair:head,Head:group,Neck:head,Layer:!head,Part:dress,Detail:!head&&!(dress&&$('part').value),
                                         Gesture:!head&&(group||heroes.includes(key)),
                                         Folds:!head&&style==='color'&&(group||heroes.includes(key)),Ease:!head,Press:!head})) $('opt'+id).hidden=!show
   $('layer').disabled=dress&&!!$('part').value
@@ -211,7 +225,7 @@ function route(view,person,angle=0,amount) {
 }
 async function navigate(){
   const rev=++serial
-  const [view,person,angle,amount,match]=location.hash.slice(1).split('/')
+  const [view,person,angle,amount,match,layer,detail,paint]=location.hash.slice(1).split('/')
   delete document.documentElement.dataset.ready
   print=view==='print'
   document.body.classList.toggle('print',print)
@@ -219,26 +233,30 @@ async function navigate(){
   key=CAST.some(p=>p.key===person)&&(mode==='dress'||heroes.includes(person))?person:heroes[0]
   const p=CAST.find(p=>p.key===key)
   $('yaw').value=Number.isFinite(+angle)?+angle:0
-  $('tilt').value=0
+  $('tilt').value=match==='down'?45:Number.isFinite(+match)?+match:0
   $('alpha').value=$('onion').value=0
   $('gesture').value=amount??(mode==='group'?100:0)
   $('back').href='index.html#'+key+(mode==='pose'?'/pose':mode==='dress'&&heroes.includes(key)?'/wardrobe':'')
   $('poseLines').checked=$('poseWire').checked=$('wire').checked=false
   $('part').value=''
-  $('layer').value='1'
+  $('layer').value=['1','2','3','4'].includes(layer)?layer:'1'
+  $('detail').value=['yoke','hip'].includes(detail)?detail:''
   $('ease').value=$('press').value=0
   $('neck').checked=true
   $('compare').checked=mode==='turn'&&['match','bald'].includes(match)
   $('hair').checked=mode==='turn'&&match==='match'
   $('head').checked=false
   $('folds').checked=true
-  style='color'
+  style=['clay','plain'].includes(paint)?paint:'color'
   $('code').textContent=mode==='group'?'COMPANY　/　04':'PLATE　0'+(CAST.indexOf(p)+1)+'　 /　0'+(mode==='dress'?9:4)
   $('name').innerHTML=mode==='group'?'四人同框 <small>Company</small>':p.name+'　·　'+({six:'无发头部',turn:'头部转台',dress:'衣层与分件',pose:'动作对照'})[mode]+'<small>'+p.role+'</small>'
   $('cast').replaceChildren()
   $('cast').hidden=mode==='group'
   for(const who of CAST.slice(0,mode==='dress'?9:4))
-    button($('cast'),who.key,who.name,()=>route(mode,who.key,+$('yaw').value))
+    button($('cast'),who.key,who.name,()=>{
+      if(mode==='dress')location.hash=location.hash.replace('#dress/'+key+'/','#dress/'+who.key+'/')
+      else route(mode,who.key,+$('yaw').value)
+    })
   press('cast',key);press('modes',mode)
   $('status').hidden=false
   $('audit').hidden=$('studio').hidden=$('actions').hidden=true
@@ -272,12 +290,15 @@ for(const el of $('portrayal').children)el.onclick=()=>{style=el.value;options()
 for(const [i,name] of labels.entries())button($('angles'),angles[i],name,()=>{
   $('yaw').value=angles[i];$('tilt').value=0;schedule(false)
 })
+button($('angles'),'down','斜俯 45° × 45°',()=>{
+  $('yaw').value=45;$('tilt').value=45;schedule(false)
+}).title='水平旋转 45°，从上方俯看 45°'
 for(const id of ['alpha','lines'])$(id).oninput=overlay
 $('mesh').onchange=()=>plate(++serial)
 $('onion').oninput=$('poseLines').onchange=doubleExposure
 $('poseWire').onchange=()=>showPose(++serial)
 for(const id of ['ease','press','yaw','tilt','gesture'])$(id).oninput=()=>schedule(true)
-for(const id of ['layer','part','head','hair','neck','wire','folds','compare'])$(id).onchange=()=>{
+for(const id of ['layer','detail','part','head','hair','neck','wire','folds','compare'])$(id).onchange=()=>{
   if(mode==='turn'&&(id==='compare'||id==='hair')){
     const extra=$('compare').checked?'/0/'+($('hair').checked?'match':'bald'):''
     history.replaceState(null,'','#turn/'+key+'/'+$('yaw').value+extra)
@@ -288,7 +309,7 @@ $('reset').onclick=()=>route(mode,key)
 $('download').onclick=()=>{
   if(!lastStage)return
   const a=make('a')
-  a.download=(mode==='group'?'company':key)+'-'+$('yaw').value+'.png'
+  a.download=(mode==='group'?'company':key)+'-yaw'+$('yaw').value+'-down'+$('tilt').value+'.png'
   a.href=lastStage.toDataURL()
   a.click()
 }

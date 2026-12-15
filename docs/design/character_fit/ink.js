@@ -110,6 +110,17 @@ const Ink = (() => {
       const nx=y*t-z*w,ny=z*u-x*t,nz=x*w-y*u
       for(const j of [a,b,c]){n[j]+=nx;n[j+1]+=ny;n[j+2]+=nz}
     }
+    // UV islands can split one physical vertex into several consecutive
+    // entries. Accumulate their normals without smoothing across garments.
+    const copies=model.info.uvCopies||[]
+    for(let i=copies.length-1;i>=0;i--){
+      const k=copies[i]*3
+      n[k-3]+=n[k];n[k-2]+=n[k+1];n[k-1]+=n[k+2]
+    }
+    for(const i of copies){
+      const k=i*3
+      n[k]=n[k-3];n[k+1]=n[k-2];n[k+2]=n[k-1]
+    }
     for(let k=0;k<n.length;k+=3){
       const f=127/(Math.hypot(n[k],n[k+1],n[k+2])||1)
       n[k]*=f;n[k+1]*=f;n[k+2]*=f
@@ -323,7 +334,7 @@ const Ink = (() => {
         for(let m=0;m<sample;m++,i+=4) {
           if(pixels[i+3]) {
             r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];n++
-            clean=clean||scene.portrait[i]
+            clean=clean||scene.portrait[i/4]
           }
         }
       }

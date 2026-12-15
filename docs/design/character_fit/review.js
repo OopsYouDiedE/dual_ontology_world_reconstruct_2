@@ -39,7 +39,7 @@ const poseNotes=[
 const dressing=['完整造型','内搭','训练服','肌群人台']
 const titles=['侦探','Hale · 机械师','Quer · 盗贼','Lucian · 诗人']
 const figures='正面取自四层原稿。每组按相同身高标尺放置，保留原图宽高比。交并比只衡量轮廓重叠。'
-const getStudy=k=>ev.video.values[k].study.map(a=>a[1])
+const getStudy=k=>FIT_MOTION[k]
 async function still(c,layer=1,angle=0){
   await need([c.key],true)
   const side=angle!==0
@@ -149,6 +149,67 @@ for(const [i,c] of CAST.entries()){
       return grid
     },poseNotes[i]+'　轮廓交并比和关节偏差为不同指标。')
 }
+// Equal-camera comparisons. Keep the source-free clay view next to the
+// painted mesh and give the high-angle illustration its own provenance.
+add('eyes','局部校准','Lucian 的眼睑与视线','上排是调整前的模型，下排是本次调整。头高统一，保持眉弓和眼角位置，增加上下眼睑的间距，调整虹膜与上睑墨线。',async()=>{
+  await need(['lucian'],true)
+  const before=await photo('evidence/lucian-before.png')
+  const m=models.lucian,grid=board('face',4)
+  portraitChecks(m).forEach((opt,i)=>{
+    const card=elem('div','card','<div class="cap">'+['正面合装','正面眼部','斜前 36°','灰模 61°'][i]+'</div>')
+    card.append(crop(before,i*640,0,640,640),elem('div','tag','<span class="model">校准后</span>'),draw(m,640,640,2,opt))
+    grid.append(card)
+  })
+  return grid
+},'按同一对原生眼睑顶点的垂直距离测量，开合从 7.73 mm 增至 11.44 mm。数值只代表这一截面。')
+
+add('ears','局部校准','耳轮、耳甲和耳垂','上排用灰模看耳轮的卷边和耳甲腔深浅，下排查看同视角的 UV。关闭头发和镜腿，避免遮挡。',async()=>{
+  await need(heroes,true)
+  const grid=board('face',4)
+  for(const [i,k] of heroes.entries()){
+    const m=models[k],{Eye,Chin,Scalp}=m.info.points,h=Scalp[2]-Chin[2]
+    const card=elem('div','card','<div class="cap">'+titles[i]+'</div>')
+    const opts={yaw:90,light:52,span:h*.46,center:Eye[2]-.09*h,shift:Scalp[1]+h*.079,
+                isolate:['head','neck'],outline:.56}
+    card.append(draw(m,640,640,2,{...opts,clay:true,outline:0}),elem('div','tag','<span class="model">耳部着色</span>'),draw(m,640,640,2,opts))
+    grid.append(card)
+  }
+  return grid
+},'耳朵与头部沿用 SOMA-X 原始拓扑。轮廓线落在耳轮与耳甲的局部坐标上，耳背不重复正面墨线。')
+
+add('down45','双轴俯视','水平绕转 45°，从上方俯看 45°','左栏是四人俯视补图，右栏是正交相机输出。低 A 姿下检查头顶、肩线、衣片重叠和足尖。原有的水平正侧、斜前视图仍单独保留。',async()=>{
+  await need(heroes,true)
+  const grid=board('tall',4),im=await photo('studies/company_down45.png')
+  const edges=[0,452,885,1309,im.width]
+  const remarks=['看左肩袖山与翻领的转折。双手与衣摆在俯视时会相互遮挡。','背带和腰巾维持独立层次。卷袖在肘弯处仍较厚。','检查围巾在肩背的落点。裙裤内侧分开，外缘随视角自然重叠。','披肩与上衣分开，肩部保留余量。发卷和衣尾的重量感与补图有差别。']
+  for(const [i,k] of heroes.entries()){
+    const l=edges[i],r=edges[i+1]
+    pair(grid,titles[i],'45° × 45°',[crop(im,l,0,r-l,im.height),draw(models[k],480,960,2,{layer:1,yaw:45,tilt:45,light:7,span:1.76})],
+      remarks[i],['俯视补图','正交模型'])
+  }
+  return grid
+},'补图由内置 imagegen 参考四人设定和模型构图草稿生成，存在手绘偏差，仅供造型核对。双轴角度以三维相机为准。')
+
+for(const [id,title,lead,layer,tilt,yaw,gesture,foot] of [
+ ['seams','内搭的肩线和袖窿','水平 45°、俯看 45°。上排看衣片交界，下排用同一镜头检查灰模中的袖山、肩缝和背带。',2,45,45,0,'衬衣与同件袖子共享袖窿边。Hale 的背带单独跨过背心，Lucian 的马甲保留自由袖窿，二者均未焊到内层。'],
+ ['training','训练服的领口和袖边','正面低 A 姿。检查圆领、短袖折边、Hale 的无袖背心和侧缝。衣物下保留原始身体，并按衣层控制可见面。',3,0,0,0,'上排着色，下排灰模。短袖与衣身使用同一圈缝边，袖口和领口有折返，开口保持贯通。'],
+ ['hip','抬腿时的腰头与裤裆','四人的动作均在 100% 处。上排是内搭，下排是训练服灰模。检查跨阶和快步时中心缝的连续性，以及两条裤管的分离。',2,10,30,1,'裤腰连成一圈，分裆后各自收内缝。动作由形态键插值，腰带、小配件和布料与肢体间仍可能发生局部接触。']
+]){
+  add(id,'衣片接口',title,lead,async()=>{
+    await need(heroes,true)
+    const grid=board('face',4)
+    for(const [i,k] of heroes.entries()){
+      const m=models[k],{Sternum,Pelvis}=m.info.points,low=id==='hip'
+      const opts={yaw,tilt,light:yaw-38,layer,gesture,span:low?.72:.77,center:low?Pelvis[2]+.04:Sternum[2]-.102}
+      const card=elem('div','card','<div class="cap">'+titles[i]+'</div>')
+      card.append(draw(m,640,640,2,opts),elem('div','tag','<span class="model">'+(low?'训练服 · ':'')+'灰模</span>'),
+        draw(m,640,640,2,{...opts,layer:low?3:layer,clay:true}))
+      grid.append(card)
+    }
+    return grid
+  },foot)
+}
+
 function table(titles,rows){
   const line=(r,t)=>'<tr>'+r.map(v=>'<'+t+'>'+v+'</'+t+'>').join('')+'</tr>'
   return '<table>'+line(titles,'th')+rows.map(row=>line(row,'td')).join('')+'</table>'

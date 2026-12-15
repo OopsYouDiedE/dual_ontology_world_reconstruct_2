@@ -111,15 +111,16 @@ class Figure(Measurements, Tailor):
         self.show('3','Study wear')
         top='ead7b2'
         bottom='52423b' if not self.female else '393542'
+        # Fold the lower edge back into the same jersey. No intersecting
+        # cylinder or end cap across the waistband of the shorts.
         self.loft('Cotton jersey',top,[(y,w+2,r+2,x,z) for y,w,r,x,z in self.anatomy[1:8]]
-                   +[(self.p-36,self.seat-4,52),(self.p-22,self.seat+1,55)],n=32)
-        self.loft('Collar rib',LINEN,[(self.s-36,self.neck+6,28),(self.s-27,self.neck+11,32)])
+                   +[(self.p-39,self.seat-3,52),(self.p-31,self.seat+1,55),
+                     (self.p-29,self.seat+2.5,56),(self.p-19,self.seat+4,58),
+                     (self.p-17,self.seat+3.6,57.5)],n=32)
         self.trouser_block('Training shorts',bottom,[(self.p-25,self.seat-4,50),
                             (self.p,self.seat,53),(self.p+40,self.hip[0]+self.thigh+5,53)],
                            [(self.p+62,self.thigh+2,50),
                             (self.k-62,self.thigh*.92,43),(self.k-18,self.thigh*.82,37)])
-        self.loft('Shirt hem',top,[(self.p-36,self.seat-5,53),(self.p-27,self.seat+1,54),
-                        (self.p-15,self.seat+4,57)])
         for s in SIDES:
             if self.key=='elder':
                 self.limb('Cotton sleeve',top,s,True,[(self.s-7,21,25),
@@ -128,7 +129,7 @@ class Figure(Measurements, Tailor):
                 if not self.solid:
                     self.limb('Tee sleeve',top,s,True,
                        [(self.s-13,13,20,-7),(self.s+7,self.arm+6,self.arm+7),
-                        (self.s+51,self.arm+5,self.arm+6)],
+                        (self.s+57,self.arm+8,self.arm+9)],
                        shape=lambda x,y,d,b:(x,y+7*s*sin(b),d))
 
     def trouser_block(self,name,col,seat,legs,crease=None,positions=None,stripes=False):

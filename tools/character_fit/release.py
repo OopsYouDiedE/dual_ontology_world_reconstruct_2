@@ -97,6 +97,12 @@ def controls(c):
         if ob['fit_states']=='4':
             continue
         diffs=[allowance(c,part,(v.co.x/c.scale,c.foot-v.co.z/c.scale,-v.co.y/c.scale)) for v in ob.data.vertices]
+        if ob in getattr(c,'sewn',{}):
+            for j,arm in enumerate(c.sewn[ob]):
+                if not arm:continue
+                co=ob.data.vertices[j].co/c.scale
+                sleeve=allowance(c,'Sleeve',(co.x,c.foot-co.z,-co.y))
+                diffs[j]=tuple(base.lerp(offset,abs(arm)) for base,offset in zip(diffs[j],sleeve))
         for index,prop in enumerate(('Ease','Press')):
             if not any(d[index].length>.00001 for d in diffs):
                 continue
@@ -191,7 +197,10 @@ def surface(c,ob):
     posed=pos.copy()
     if me.shape_keys and 'Gesture' in me.shape_keys.key_blocks:
         me.shape_keys.key_blocks['Gesture'].data.foreach_get('co',posed.ravel())
-    return pos[indices],normal[indices],lookup[tris],slots,[d[indices] for d in deltas],uv[first],bits,posed[indices]
+    # The UV sort also groups consecutive copies of the same mesh point.
+    # Retain that relationship for computing normals on the deformed mesh.
+    dup=np.flatnonzero(indices[1:]==indices[:-1])+1
+    return pos[indices],normal[indices],lookup[tris],slots,[d[indices] for d in deltas],uv[first],bits,posed[indices],dup
 
 
 def pack(c,path,points):
@@ -204,9 +213,11 @@ def pack(c,path,points):
     directions=[]
     texcoords=[]
     morphs=[[],[]]
+    copies=[]
     start=0
     for ob in c.parts:
-        pos,norm,tris,slots,diff,uv,bits,posed=surface(c,ob)
+        pos,norm,tris,slots,diff,uv,bits,posed,dup=surface(c,ob)
+        copies.extend((dup+start).tolist())
         gestured.append(posed)
         assert np.isfinite(pos).all() and np.isfinite(norm).all()
         positions.append(pos)
@@ -240,6 +251,7 @@ def pack(c,path,points):
         return q.astype('<i2').tobytes()
     header={'key':c.key,'count':len(pos),'batches':batches,'points':points,'uv':True}
     header['topology']=c.body.stats
+    header['uvCopies']=copies
     if hasattr(c,'finished'): header['sections']=c.finished
     if hasattr(c,'orbits'): header['orbits']=c.orbits
     header['edgeCount']=len(tris)//3

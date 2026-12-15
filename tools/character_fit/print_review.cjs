@@ -23,10 +23,11 @@ assert.equal(await page.locator('#load').isHidden(),true,await page.locator('#lo
 await page.emulateMedia({media:'print'})
 const results=await page.evaluate(()=>[...document.querySelectorAll('.page')].map(el=>[el.id,el.scrollWidth,el.scrollHeight]))
 console.log(results.filter(([id,w,h])=>w>1600||h>1000))
-assert.equal(results.length,30)
+assert.equal(results.length,36)
+assert.deepEqual(results.filter(([id,w,h])=>w>1600||h>1000),[])
 await page.evaluate(async()=>{for(const c of document.querySelectorAll('canvas')){const im=new Image();im.src=c.toDataURL('image/jpeg',.946);await im.decode();c.replaceWith(im)}})
 await page.pdf({path:'output/pdf/CharacterReview.pdf',printBackground:true,preferCSSPageSize:true,outline:true})
-for(const id of ['cast','actions','detective-layers','detective-pose','quer-pose','faces','summary','lucian-turn']){
+for(const id of ['cast','actions','detective-layers','detective-pose','quer-pose','faces','summary','lucian-turn','eyes','ears','down45','seams','training','hip']){
  await page.locator('#sheet-'+id).screenshot({path:'artifacts/figure_fit/review/'+id+'.png'})
 }
 console.log('proof done',results.length)

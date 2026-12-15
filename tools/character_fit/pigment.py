@@ -52,6 +52,7 @@ def article(c,ob):
         return {'Stocking':'stockings','Sock':'tabi','Puttee':'puttees'}[p]
     if p in ('Spat','Spat apron') or (c.key=='lucian' and name=='Footwear' and p in ('Button','Face','Welt')):
         return 'spats'
+    if p=='Tucked vest':return '_vest'
     if p in ('Tank top','Undershirt'):
         return 'vest'
     if p in ('White cuff','Shirt cuff','Cream sleeve cuff'):
@@ -93,7 +94,7 @@ def style(c,ob):
         return 'skin'
     if name in ('Vamp','Boot quarter'):
         return 'leather'
-    if name in UV_TILES:
+    if name in UV_TILES or name=='Tucked vest':
         return 'cloth'
     if name in ('Lace','Lapel edge','Centre front','Slant pocket','Pressed edge','Knuckle ink'):
         return 'line'
@@ -201,7 +202,8 @@ def finish(c):
         ob['ink']=style(c,ob)
         ob['article']=article(c,ob)
         v=coordinates(ob.data,c.scale,c.foot)
-        uv_map(c,ob,v)
+        if 'Pigment' not in ob.data.uv_layers:
+            uv_map(c,ob,v)
 
 
 def transfer_light(c):

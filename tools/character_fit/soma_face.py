@@ -18,7 +18,7 @@ MARKS={
 # Distinct apertures, specified relative to the bald head.
 # Half pupil separation, half socket width, upper-lid lift, outer-corner lift.
 EYES={'detective':(.139,.066,.0178,.003),'hale':(.154,.073,.018,.006),
-      'quer':(.157,.076,.026,.011),'lucian':(.158,.076,.016,.004)}
+      'quer':(.157,.076,.026,.011),'lucian':(.158,.077,.0240,.0046)}
 GAINS={'detective':(.92,.96,.93),'hale':(1.08,1.02,1.07),
        'quer':(.97,.98,.98),'lucian':(.98,1.,.96)}
 SAMPLE=np.linspace(.032,.985,92)
@@ -228,7 +228,24 @@ DEFAULT_RIDGE=.028
 def join(b,active=range(6),ridge_weight=None):
     c=b.c
     regions(b)
-    q=project(c,b,measure(c,b,profile=2 in active),active,DEFAULT_RIDGE if ridge_weight is None else ridge_weight)
+    prior=measure(c,b,profile=2 in active)
+    q=project(c,b,prior.copy(),active,DEFAULT_RIDGE if ridge_weight is None else ridge_weight)
+    if c.key in MARKS:
+        # Temper only the residual from silhouette registration. Restore the
+        # native transition around the zygoma, occiput and mandible without
+        # moving the eye anchors, tip of the nose or the neck column.
+        x,y,z=prior.T
+        side=smooth((abs(x)-.12)/.15)
+        cheek=smooth((y-.39)/.23)*smooth((1.015-y)/.126)
+        pull=.052+.17*side*cheek+.13*smooth((-z-.01)/.24)*smooth((y-.31)/.23)
+        pull*=smooth((y-.08)/.29)*(1.-smooth((z-.16)/.09)*smooth((.23-abs(x))/.07))
+        q=blend(q,prior,pull)
+        # A forward-scooping profile in the broad-jawed study overstated
+        # the chin projection. Ease the pad back relative to the lips.
+        if c.key=='hale':
+            q[:,2]-=.030*smooth((q[:,1]-.785)/.165)*smooth((q[:,2]-.176)/.208)
+        elif c.key=='lucian':
+            q[:,2]-=.009*smooth((q[:,1]-.786)/.147)*smooth((q[:,2]-.161)/.182)
     if c.key=='detective':
         # Register the outer helix to the frontal drawing without letting
         # the ear participate in the free cranial support solve. Use a
@@ -238,9 +255,9 @@ def join(b,active=range(6),ridge_weight=None):
         near*=smooth((y-.353)/.093)*smooth((.782-y)/.093)
         pinna=smooth((np.abs(b.data['reference'][:,0])-74.)/13)*smooth((y-.402)/.072)
         # Round the lower lobe and leave the root attached to the temple.
-        change=.023*smooth((y-.412)/.078)+.029*smooth((y-.535)/.155)
+        change=.021*smooth((y-.402)/.096)+.025*smooth((y-.535)/.155)
         q[:,0]+=np.sign(x)*change*near
-        q[:,0]-=np.sign(x)*.024*near*pinna*smooth((.534-y)/.062)
+        q[:,0]-=np.sign(x)*.016*near*pinna*smooth((.534-y)/.062)
         q[:,1]-=.011*near*pinna*(1-smooth((y-.49)/.063))
         q[:,1]+=(.585-y)*.112*near
         # Across the bottom of the mandible the drawing retains a short
@@ -252,15 +269,17 @@ def join(b,active=range(6),ridge_weight=None):
         # A tapered lateral offset is applied through the pinna root, with
         # the ear canal and the posterior vault outside its support.
         x,y,z=q.T
-        root,dx,dy,pivot={'hale':(.285,.067,.038,.584),
-                          'quer':(.267,.038,.014,.613),
-                          'lucian':(.249,.048,.028,.572)}[c.key]
+        root,dx,dy,pivot={'hale':(.285,.053,.030,.584),
+                          'quer':(.267,.030,.011,.613),
+                          'lucian':(.249,.038,.022,.572)}[c.key]
         factor=smooth((abs(x)-root)/.064)*smooth((.05-z)/.068)*smooth((z+.274)/.098)
         factor*=smooth((y-.326)/.104)*smooth((.786-y)/.113)
-        lower=smooth((y-.407)/.167)
+        lower=smooth((y-.377)/.199)
         taper=1.-.86*smooth((y-.568)/.144)
         q[:,0]+=np.sign(x)*dx*(.05+.95*lower)*factor*taper
         q[:,1]+=factor*(dy+.081*(pivot-y))
+    from pinna import carve
+    carve(b,q)
     # The original column of neck quads is never rebuilt. Normalize its
     # width and depth about its centreline, then fade to the clavicles.
     x,h,d=b.raw.T

@@ -95,6 +95,16 @@ def studio(makers,args):
     point_at(cam,target)
     for i,m in enumerate(makers):
         m.handle.location.x=(i-(columns-1)*.5)*(1.03 if not args.face else .27)
+        if not hasattr(m,'gesture'):continue
+        lens=bpy.data.cameras.new(m.key+' | 45° down')
+        lens.type='ORTHO'
+        lens.ortho_scale=1.74*max(1,width)
+        lens.display_size=.18
+        eye=bpy.data.objects.new(m.key+' | yaw 45° down 45°',lens)
+        lights.objects.link(eye)
+        centre=(m.handle.location.x,0,.93)
+        eye.location=(centre[0]+4,-4,centre[2]+32**.5)
+        point_at(eye,centre)
 
 
 def layers(makers):
@@ -146,6 +156,8 @@ def main(args):
         m.build()
         from garment_views import fit_character
         fit_character(m)
+        from sewing import sew
+        sew(m)
         finish(m)
         controls(m)
         from gesture import install

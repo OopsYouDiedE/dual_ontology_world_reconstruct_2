@@ -33,7 +33,7 @@ class Wardrobe(Figure):
         t=top if top else self.chin+1
         r=n*1.22+4
         self.loft('Stand collar',color,[(t,n+4,r,0,self.shift),
-           (t+14,n+6,r+3,0,self.shift),(self.s-9,n+11,42)])
+           (t+14,n+6,r+3,0,self.shift),(self.s-9,n+11,42)],caps=False)
         if stand:
             self.line('Collar seam',shade(color,.70),[(0,t,r+self.shift+.7),
                        (0,t+14,r+self.shift+3.7),(0,self.s-9,42.7)],.75)
@@ -240,10 +240,6 @@ class Wardrobe(Figure):
             (self.bust,88,63),(312,71,51),(344,67,48)],
             opening=lambda y: (max(0,(202-y)*.014),TAU-max(0,(202-y)*.014)))
         # Continuous curved neckline, dark open bias at back and front seam.
-        self.loft('Undershirt',CLOTH,[(151,33,37),(173,50,49),(195,71,61),(257,70,58)],
-                  n=48,caps=False,shape=lambda x,y,d,a:(x,y+28*max(0,cos(a))**2*max(0,1-(y-151)/65),d))
-        self.line('Neck rib','b89373',
-            [(-33,160,28),(-24,174,43),(0,181,48),(24,174,43),(33,160,28)],1.36)
         self.loft('Bib',CARGO,[(199,49,10,0,57),(224,49,13,0,55),
              (274,50,14,0,52),(312,55,15,0,42),(341,64,16,0,34)],exponent=.72)
         self.loft('High waistband',CARGO,[(326,72,53),(345,74,54),(365,79,58)])
@@ -252,12 +248,6 @@ class Wardrobe(Figure):
         self.line('Bib pocket seam','ae7c4f',[(-32,238,72),(-32,289,66),
                   (-26,300,64),(26,300,64),(32,289,66),(32,238,72)],.8,5,1)
         for s in SIDES:
-            self.show('2','Shoulder straps')
-            self.ribbon('Back strap',CARGO,[(s*46,167,-14),(s*48,176,-40),
-                    (s*28,231,-62),(s*2,274,-60),(-s*25,332,-54)],19,reverse=True)
-            self.show('12','Dungarees')
-            self.ribbon('Bib strap',CARGO,[(s*46,167,-18),(s*45,156,3),
-                     (s*43,160,35),(s*38,172,53),(s*34,200,66),(s*34,227,69)],19)
             self.line('Shoulder clip',BRASS,[(s*22,199,69),(s*46,202,69),
                     (s*45,211,69),(s*21,208,69),(s*22,199,69)],1.65,7,1)
             self.button(s*33,224,69,4)
@@ -416,7 +406,7 @@ class Wardrobe(Figure):
         self.waistcoat('55303c')
         self.show('2','Bloused shirt')
         self.collar(stand=True)
-        self.loft('Shirt inset',CLOTH,[(116,22,28),(151,57,42),(190,65,51),(220,55,46)])
+        self.under_vest()
         for s in SIDES:
             self.sleeve(s,CLOTH,0,puff=True,cuff=LINEN)
         self.show('1','Cravat')
@@ -462,8 +452,9 @@ class Wardrobe(Figure):
                 (230,134,83),(251,144,89)]
         def wave(x,y,d,a):
             f=min(1,max(0,(y-150)/101))
-            return (x+4*f*sin(a)*cos(10*a), y+5*f*cos(7*a)-4*f*abs(sin(a)),
-                    d+6*f*cos(a)*cos(10*a))
+            lift=exp(-((y-177)/44)**2)*sin(a)**2
+            return (x+(4*f*cos(10*a)+12*lift)*sin(a), y+5*f*cos(7*a)-4*f*abs(sin(a))-7*lift,
+                    d+(6*f*cos(10*a)+10*lift)*cos(a))
         def front_gap(y):
             a=.89-max(0,(y-112)/140)*.62
             return a,TAU-a
@@ -633,6 +624,7 @@ class Wardrobe(Figure):
         self.patch('Small knot',INK,[(0,149,48),(-10,166,51),(-6,183,53),(-8,205,55),(0,222,57),(8,205,55),(6,183,53),(10,166,51)])
         self.loft('Bib',CLOTH,[(143,24,31),(167,61,42),(210,55,49),(228,45,50)])
         self.show('2','Shirtsleeves')
+        self.under_vest()
         for s in SIDES:
             self.sleeve(s,CLOTH,1,puff=True,cuff=LINEN)
         self.show('1','Town coat')
@@ -655,6 +647,12 @@ class Wardrobe(Figure):
         self.loft('Bowler',SHOE,[(18,12,19),(22,27,38),(31,43,56),(52,47,66),(64,46,62)])
         self.loft('Hat band',INK,[(47,48,67),(61,48,65)])
         self.oval('Brim',SHOE,(0,62,1),(57,5,69),38,9)
+
+    def under_vest(self):
+        """A full upper shirt inside the separate waistcoat armholes."""
+        self.loft('Shirt',CLOTH,[(self.s-40,self.neck+7,32),(self.s, self.chest,43),
+                  (self.s+40,self.chest-2,50),(self.bust+21,self.chest-4,49),
+                  (self.waist-10,self.middle+1,47),(self.waist+6,self.middle,43)],n=44)
 
     def elder_costume(self):
         silk='c18540'

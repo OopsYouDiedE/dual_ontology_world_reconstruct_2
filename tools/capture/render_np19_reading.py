@@ -73,19 +73,26 @@ def texture(w, h, colors, amount):
     return ImageOps.colorize(Image.fromarray(light.clip(0,255).astype('uint8')), *colors)
 
 
-mat = texture(1440,2084,('#031519','#12434a'),86)
+# Preserve the paper grain seed from the original framing.
+rng.normal(0, 2, (2084,1440))
 paper = texture(1440,2084,('#9e8058','#fff4da'),12)
-font_dir = Path('docs/newspaper/fonts')
-gold = '#e2c58c'
-ivory = '#fff1d1'
 
 
-def line(img, y, label, size, color=ivory, latin=False):
-    font = ImageFont.truetype(str(font_dir / ('en/Cinzel-Variable.ttf' if latin else
-                                               'zh/NotoSerifSC-Regular.ttf')),size)
-    draw = ImageDraw.Draw(img)
-    assert draw.textlength(label,font=font) < 1030
-    draw.text((720,y), label, font=font, fill=color, anchor='mm')
+def title_over(page):
+    """Use the first release's lettering on the unchanged final newspaper frame."""
+    layer = Image.new('RGBA', (page.width*2, page.height*2))
+    draw = ImageDraw.Draw(layer)
+    for text, font, size, y, pitch, edge in [
+        ('东方梦华录', 'ShopBrush', 161, 970, 173, 6),
+        ('EAST OF BABEL', 'StationRoman', 41, 1099, 37, 4),
+    ]:
+        face = ImageFont.truetype(str(Path('assets/typography')/(font+'.ttf')), size*2)
+        for i, char in enumerate(text):
+            x = page.width/2+(i-(len(text)-1)/2)*pitch
+            draw.text((2*x,2*y), char, font=face, anchor='mm', fill='#102937',
+                      stroke_width=edge*2, stroke_fill='#fff3d8')
+    return Image.alpha_composite(page.convert('RGBA'),
+                                 layer.resize(page.size,Image.Resampling.LANCZOS)).convert('RGB')
 
 
 # Left, top and width on the 1000 x 1448 original sheet.
@@ -138,9 +145,7 @@ def frames():
                 prev = frame
                 held = frame.tobytes()
             yield held or frame.tobytes()
-    end = mat.copy()
-    line(end,944,'东 方 梦 华 录',145,ivory)
-    line(end,1130,'E A S T   O F   B A B E L',52,gold,True)
+    end = title_over(prev)
     for j in range(2*fps):
         yield Image.blend(prev,end,ease((j+1)/9)).tobytes()
 

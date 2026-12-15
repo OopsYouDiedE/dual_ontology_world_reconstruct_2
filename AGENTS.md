@@ -7,6 +7,10 @@ Godot 4.8 (Forward+, GDScript) clean whitebox testing repository.
 - Pull the current branch's upstream with `git pull --ff-only`, then push the completed commits to the same branch. For a new branch, fetch `origin`, check for an existing remote branch of the same name, and pull from it if present. Otherwise check the base branch for updates before the first `git push -u origin HEAD`.
 - Verify that the remote branch tip matches local `HEAD`. Report the branch, commit and sync status. If histories diverge, reconcile safely and rerun affected checks. Preserve both sides and report any unresolved conflict or permission failure. Never force-push as part of routine sync.
 
+## 宣传视频交付要求
+- 按 [视频发布约定](docs/trailer/release.md) 执行。沿用第一期的片尾叠字方式，最后两秒直接在原镜头上淡入两行「东方梦华录」「EAST OF BABEL」。保持原画面到最后一帧，禁止换背景、切片尾卡或添加底板。
+- 读报视频按原报比例铺满画面。正文期间不加上下文案、页脚、角标或边框。导出后对照最后两秒前后的帧，确认只有片名字形叠入。
+
 ## Directory Layout
 - `levels/sandbox/`: Focused interactive & physics testbeds (`test_controller_showcase`, `test_wake_light_anchor`), with shared builders in `levels/_shared/`.
 - `gameplay/`: Protagonist controller (`player/`), whitebox rig loader (`crossing/`), and extracted 9x9 room-puzzle board controller (`room_puzzle/`).

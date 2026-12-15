@@ -80,8 +80,8 @@ const CarryProfile := preload("CarryProfile.gd")
 		carry_feel = profile if profile != null else Tuning.carry
 @export_flags_3d_physics var camera_collision_mask := 15
 @export var hero_id := "whitebox"
-## Changes only the upper layer. Legs, footwear, hands and the rig stay live.
-@export_enum("无上衣", "薄装", "厚装") var outfit: int = 1:
+## The long coat is the default. All outfits share the same running controller.
+@export_enum("训练服", "衬衣", "长呢衣") var outfit: int = 2:
 	set(value):
 		if value < 0 or value >= ProductionCast.COATS.size():
 			return

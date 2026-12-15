@@ -26,24 +26,35 @@ func run() -> void:
 	check(visual.find_child("WhiteboxMannequin", true, false) == null, "Still wearing placeholder")
 	check(skeleton.get_bone_count() == 52, "Unexpected skeleton")
 	check(player.get_bound_controller_clips().size() == 31, "Missing clips")
-	check(player.outfit == 1, "Default should be thin")
+	check(player.outfit == 2, "Default should be the long coat")
 	var binds := {}
+	var painted := {}
 	for part: MeshInstance3D in layers:
 		check(part.get_node(part.skeleton) == skeleton, "Detached skin " + part.name)
 		check(part.get_meta("whitebox_preserve", false), "Lost finish " + part.name)
+		for i in part.mesh.get_surface_count():
+			var finish := part.get_active_material(i) as ShaderMaterial
+			check(finish != null, "Missing detective shader")
+			if finish:
+				var panel := int(finish.get_shader_parameter("panel"))
+				if panel in [1, 2, 3]:
+					var tex := finish.get_shader_parameter("pen" if panel == 3 else "illustration") as Texture2D
+					check(tex != null, "Missing texture on panel %s" % panel)
+					painted[panel] = true
 		for i in part.skin.get_bind_count():
 			var id := skeleton.find_bone(part.skin.get_bind_name(i))
 			check(id >= 0, "Missing bone in " + part.name)
 			if id >= 0:
 				binds[id] = part.skin.get_bind_pose(i)
+	check(painted.size() == 3, "Face, hair and cloth textures must all be bound")
 	check(binds.size() == 52, "Not all skin binds resolve")
 	var samples := 0
 	var export_poses := "--scholar-poses" in OS.get_cmdline_user_args()
 	var poses := {}
-	for layer in [1, 2, 0]:
+	for layer in [2, 0, 1]:
 		check(player.outfit == layer, "Layer switch failed")
 		for part: MeshInstance3D in layers:
-			var expected: bool = part.name == &"ScholarCommon" or part.name == Cast.COATS[layer]
+			var expected: bool = part.name == &"DetectiveCommon" or part.name == Cast.COATS[layer]
 			check(part.visible == expected, "Visibility mismatch " + part.name)
 		for clip in Player.CONTROLLER_ALL_CLIPS:
 			if not animator.has_animation(clip):
@@ -69,7 +80,7 @@ func run() -> void:
 		var prev := animator.current_animation
 		player.handle_player_key(KEY_O)
 		check(animator.current_animation == prev, "Switch interrupted playback")
-	check(samples == 465 and player.outfit == 1, "Incomplete sample sweep")
+	check(samples == 465 and player.outfit == 2, "Incomplete sample sweep")
 	if export_poses:
 		var file := FileAccess.open("res://artifacts/scholar_poses.json", FileAccess.WRITE)
 		file.store_string(JSON.stringify(poses))

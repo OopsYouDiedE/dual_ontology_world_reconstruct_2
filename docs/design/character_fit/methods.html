@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>换乘层 · 四人重建实测</title>
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="methods.css">
+</head>
+<body id="top">
+<header>
+  <a href="index.html"><span>◒</span> 垂直都市　/　原画台</a>
+  <nav aria-label="实验导航">
+    <a href="#geometry">头部轮廓</a><a href="#body">素体与动作</a>
+    <a href="#texture">动态 UV</a><a href="#scope">八类方法</a>
+  </nav>
+  <a href="studio.html#group">三维研究室 ↗</a>
+</header>
+<main>
+  <article id="decision">
+    <div class="lede">
+      <div class="kicker">TRANSFER　/　04 CHARACTERS</div>
+      <h1>四人重建实测</h1>
+      <p>长衣版采用 <b>SOMA-X 整身拟合</b>。颈部保留原有布线。头发和服装分件制作，固定手绘底色，动作只叠加有依据的衣褶。</p>
+      <p id="why"></p>
+      <div class="links"><a class="primary" href="studio.html#turn/detective/0/0/match">核对侦探的脸 ↗</a>
+        <a href="models/Transfer.blend">Blender 工程 ↓</a></div>
+    </div>
+    <figure>
+      <video controls playsinline muted loop preload="none" poster="models/company.png" width="1752" height="796" aria-label="四位角色由 A 姿进入各自动作的网格转台">
+        <source src="models/ensemble.mp4" type="video/mp4">
+      </video>
+      <figcaption>同一组网格　/　四人转身，进入各自动作，再回到 A 姿　<a href="models/ensemble.mp4">打开影片 ↗</a></figcaption>
+    </figure>
+  </article>
+  <section id="geometry">
+    <div class="heading">
+      <div><div class="kicker">01　/　FORM</div><h2>换个视角，哪种脸型偏得少？</h2></div>
+      <nav id="faces" aria-label="选择头部"></nav>
+    </div>
+    <p>每人有六张无发视图。用正面、同侧斜面、纯侧、背面做拟合，留出侧后和反向斜前两张做验证。点击表中方法，青线和下排灰模会一起切换。</p>
+    <div class="comparison">
+      <div>
+        <table id="ranking">
+          <caption>轮廓横向偏差占无发头高的百分比，越小越好</caption>
+          <thead><tr><th scope="col">方法</th><th title="四个基准角上的四人平均，部分方案只使用其中一两个角度" scope="col">基准四角</th><th scope="col">留出两角</th><th scope="col" title="四人各自第 90 百分位横向偏差的平均值">留出 P90</th><th scope="col" id="focusName"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note">中间三列是四人均值，最右一列是当前角色的留出误差。横条表示留出两角的四人均值。P90 可检查偏差较大的位置。</p>
+        <p id="shapeReadout" aria-live="polite"></p>
+      </div>
+      <div>
+        <div class="bar"><strong id="methodName"></strong><label><input id="trace" type="checkbox" checked>网格投影线</label></div>
+        <div id="tiles"></div>
+        <div class="bar"><span class="note">原稿与实测表面　·　已跳过耳颈遮挡区</span><a id="inspect" href="studio.html#six">检查六面布线 ↗</a></div>
+      </div>
+    </div>
+    <details>
+      <summary>如何读这组误差？</summary>
+      <p>每个角在头高的 3.3% 至 96.5% 之间取 119 个高度。逐行求三角形与水平面的交线，投影后计算左右边界的绝对偏差。剔除画稿未给出的轮廓，缺失预测则按半个头高计。先在每个角色内汇总，再给四个人同等权重。</p>
+      <p>同一张图的相机对所有方法固定。相机由每张原稿预先定位，角色也有手工标定点。留出视角用于选择变形强度，不能充当独立盲测。表内展示对照试验，成品用全部六视图重新拟合。灰模只包含参与评分的头部表面，眼球、耳廓和颈部不参与比较。</p>
+      <p>画稿缺少实测三维真值。剪影再接近，也无法说明眼神、鼻梁深度和人物身份已经一致。核对时应当同时看<a id="portrait" href="studio.html#turn/detective/0/0/match">成衣原画、头部设定和带发模型</a>。</p>
+    </details>
+  </section>
+  <section id="body">
+    <div class="heading">
+      <div><div class="kicker">02　/　MOTION</div><h2>脖子随整身变形，衣服单独处理</h2></div>
+      <a href="studio.html#dress/detective">拆看九人的服装 ↗</a>
+    </div>
+    <div class="columns">
+      <div>
+        <h3>原有素体样本的相交三角形对数</h3>
+        <table id="priors"><thead><tr><th>样本</th><th>静止</th><th>屈肘 135°</th><th>坐下</th><th>深蹲</th></tr></thead><tbody></tbody></table>
+        <p class="note">取此前的三套素体各 13 个姿态，按相同方式三角化，排除共顶点的面。各套人物、骨架、姿势并非完全等价。这些数只用于检查已有资产。</p>
+        <p id="native"></p>
+      </div>
+      <div>
+        <h3>动作原画与模型的轮廓交并比</h3>
+        <table id="motions"><thead><tr><th>动作</th><th>静止 A 姿</th><th>关节对齐</th><th>相机微调后</th><th>最低一格</th></tr></thead><tbody></tbody></table>
+        <p class="note">每个动作有四张独立原画。交并比越高，画面中两个轮廓的重叠越多。点击动作查看逐格叠图。相机与姿势都用到了这些图，数值表示拟合程度。</p>
+        <p id="tradeoff"></p>
+      </div>
+    </div>
+    <details>
+      <summary>相机对齐对没用来拟合的角度有帮助吗？</summary>
+      <p id="bundle"></p>
+      <p>生产版本保留偏航、俯仰、尺度和位移的有限微调。后脑与颈部使用平滑过渡，耳廓保留原面，并在耳根附近收放。模型不会为了某张图的错位改变左右手。</p>
+    </details>
+  </section>
+  <section id="texture">
+    <div class="heading">
+      <div><div class="kicker">03　/　NVDIFFRAST</div><h2>转到另一侧，原视频还能覆盖多少？</h2></div>
+      <nav id="actors" aria-label="选择动作人物"></nav>
+    </div>
+    <p id="protocol"></p>
+    <div class="bar tools">
+      <nav id="angles" aria-label="目标相机相对源相机的转角"></nav>
+      <div class="links"><label><input id="closeup" type="checkbox">放大衣身</label><a id="allUV" href="evidence/detective-video.png" target="_blank">查看整张对照 ↗</a></div>
+    </div>
+    <div id="frames"></div>
+    <p id="uvReadout" aria-live="polite"></p>
+    <div class="columns">
+      <div>
+        <h3>衣物颜色偏差　/　四人平均</h3>
+        <table id="transfers">
+          <thead><tr><th>转角</th><th>可见</th><th>固定</th><th>直投</th><th>遮挡检查</th><th>局部褶线</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="note">可见比例按目标视角中可在源图找到的整个人物像素计算。其余四列只统计布料，取 RGB 各通道绝对偏差的均值，范围 0–255，越小越好。每人、每帧、每个角度等权。</p>
+      </div>
+      <div>
+        <h3 id="trackTitle">轮廓跟踪</h3>
+        <canvas id="timeline" width="920" height="290" aria-label="真实动作进度及光栅化反求值曲线"></canvas>
+        <div class="legend"><span>已知动作进度</span><span>根据轮廓估计</span></div>
+        <p id="trackInfo"></p>
+      </div>
+    </div>
+    <details open>
+      <summary>项目中怎样使用动态贴图？</summary>
+      <p>用 <a href="https://github.com/NVlabs/nvdiffrast">nvdiffrast</a> 按深度检查可见性，用三角形和重心坐标把四张动作图中的局部明暗变化写入服装 UV。模型保留手绘底色、缝线和干笔磨损，在浏览器和 Blender 里按动作进度混入褶线。背向镜头、皮肤、衣物边界等区域不接受整帧颜色覆盖。</p>
+      <p id="actualBake"></p>
+      <p>受控实验给衣服加了一道位置已知的活动褶皱，把相机、姿势和网格设为已知来独立测试纹理回投。单独的轮廓跟踪只估计预制动作的一个进度值。真实人物的脸部追踪、人体分割、骨骼求解和光照变化仍需另测。</p>
+    </details>
+  </section>
+  <section id="scope">
+    <div class="heading">
+      <div><div class="kicker">04　/　SCOPE</div><h2>八类候选方法，分别测了什么</h2></div>
+      <a href="../../../tools/character_fit/README.md">复现实验 ↗</a>
+    </div>
+    <ol class="families">
+      <li><b><a href="https://colmap.github.io/tutorial.html">COLMAP 特征匹配与多视图重建</a></b><p id="sfm"></p></li>
+      <li><b>多视角剪影雕刻</b><p>将轮廓带相交后提取等值面，训练角度很贴，但鼻翼、眼窝和面部凹处缺少深度约束。适合做粗外壳。</p></li>
+      <li><b><a href="https://huggingface.co/depth-anything/Depth-Anything-V2-Small-hf">Depth Anything V2 Small</a> 与深度融合</b><p>运行单视图相对深度，再测四图标定后融合截断有向距离场。单图的背面依赖先验，跨图标尺难以统一。</p></li>
+      <li><b><a href="https://github.com/NVlabs/SOMA-X">SOMA-X</a>、<a href="https://github.com/facebookresearch/MHR">MHR</a> 与混合素体</b><p>复测已有变形样本。选用 SOMA-X 保留整身顶点编号、四边面、权重和连续颈部。MHR 和混合素体没有重新拟合四人。</p></li>
+      <li><b>固定拓扑的非刚性拟合</b><p>在同一张网格上比较观察角度和形变约束强度。手工标定眉眼、嘴和下颌后，用有界平滑位移调整宽度与深度。</p></li>
+      <li><b><a href="https://github.com/autonomousvision/occupancy_networks">神经隐式表面</a></b><p>逐人用剪影射线训练三维占据函数，再提取网格。未训练带颜色的 NeRF，也未测试预训练人物生成器。</p></li>
+      <li><b><a href="https://github.com/graphdeco-inria/gaussian-splatting">高斯泼溅</a>与提面</b><p>自建正交投影实验，用各向异性高斯拟合轮廓透明度，再提取密度等值面。未运行官方全彩 3DGS 流程。</p></li>
+      <li><b><a href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Alldieck_Video_Based_Reconstruction_CVPR_2018_paper.pdf">视频网格跟踪</a>与纹理回投</b><p>分开测运动和外观。参考<a href="https://www.bilibili.com/video/BV1esCkzMEZw/?t=13.9">博主的 Blender 演示</a>，没有从画面推定其网格求解器。nvdiffrast 负责光栅化。</p></li>
+    </ol>
+  </section>
+  <p id="problem" role="alert" hidden></p>
+</main>
+<footer>换乘层　·　人物拟合研究　/　<a href="review.html">查看对照报告 ↗</a>
+  <a href="#top">回到顶部 ↑</a></footer>
+<script src="registration.js"></script>
+<script src="results.js"></script>
+<script src="methods.js"></script>
+</body>
+</html>

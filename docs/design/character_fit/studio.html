@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>换乘层 · 人物研究室</title>
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><a id="back" href="index.html"><span>◒</span> 垂直都市　/　原画台</a>
+  <nav aria-label="工作区" id="modes">
+    <button value="six">六面校形</button>
+    <button value="turn">自由转头</button>
+    <button value="group">四人同框</button>
+    <button value="pose">动作对照</button>
+    <button value="dress">分件试衣</button>
+  </nav>
+  <div><a href="review.html">完整对照报告 ↗</a>　<a href="methods.html">重建实测 ↗</a></div>
+</header>
+<main>
+  <div id="intro">
+    <div><div class="kicker" id="code">PLATE　01　 /　04</div><h1 id="name">无发头部</h1></div>
+    <nav id="cast" aria-label="选择人物"></nav>
+  </div>
+  <p id="status" role="status" aria-live="polite">正在解开本地网格和画稿…</p>
+  <section id="audit" hidden>
+    <div class="options">
+      <div class="description">按颅顶与头高对齐，两个前斜角由原稿估算。点击图格可旋转查看。</div>
+      <label><input type="checkbox" id="lines" checked><i></i>网格回投线</label>
+      <label><input type="checkbox" id="mesh" checked>显示布线</label>
+      <label>叠入灰模 <input type="range" id="alpha" value="0" min="0" max="100"><output id="percent">0%</output></label>
+    </div>
+    <div class="scroll"><div id="grid"></div></div>
+    <div class="foot"><span>误差为有效轮廓横向偏差的平均绝对值，按无发头高归一化。耳、颈遮挡处和极点不计入。</span><a id="original" target="_blank">查看六视原稿 ↗</a></div>
+  </section>
+  <section id="actions" hidden>
+    <div class="options">
+      <span class="description" id="poseTip"></span>
+      <label><input id="poseLines" type="checkbox">关节偏差</label>
+      <label><input id="poseWire" type="checkbox">显示布线</label>
+      <label>原画叠入模型 <input id="onion" type="range" min="0" max="100" value="0"><output id="mixPct">0%</output></label>
+    </div>
+    <div class="scroll"><div id="views"></div></div>
+    <div class="foot"><span>每列上方是原画，下方是同一份三维网格。青点代表模型关节，红圈代表原画标记。偏差按标记点平均距离计算，单位为原图像素。</span>
+      <a id="reference" href="index.html">查看四视原稿 ↗</a></div>
+  </section>
+  <section id="studio" hidden>
+    <div class="options" id="look">
+      <nav id="portrayal"><button value="color">着色</button><button value="clay">灰模</button><button value="plain">底色</button></nav>
+      <label><input id="wire" type="checkbox">显示布线</label>
+      <label id="optGesture">动作 <input id="gesture" type="range" min="0" max="100" value="0"><output id="amount">0%</output></label>
+      <label id="optFolds" title="从动作四视图回投，随动作滑条增强。"><input type="checkbox" id="folds" checked>动作褶线</label>
+      <label id="optCompare"><input id="compare" type="checkbox">对照原画</label>
+      <label id="optHair"><input id="hair" type="checkbox">发型与眼镜</label>
+      <label id="optHead"><input id="head" type="checkbox">头部近景</label>
+      <label id="optNeck"><input id="neck" type="checkbox" checked>显示颈部</label>
+      <label id="optLayer">衣层 <select id="layer"><option value="1">完整造型</option><option value="2">内搭</option><option value="3">训练服</option><option value="4">人台</option></select></label>
+      <label id="optPart">分件 <select id="part"></select></label>
+      <label id="optEase">放量 <input type="range" id="ease" min="0" max="100" value="0"></label>
+      <label id="optPress">受力 <input type="range" id="press" min="0" max="100" value="0"></label>
+    </div>
+    <div id="decks">
+      <figure id="wardrobeFace" hidden>
+        <figcaption>正面立绘　·　成衣</figcaption>
+        <div><img alt="原始四层立绘第一栏的头像"></div>
+      </figure>
+      <figure id="modelFace" hidden>
+        <figcaption></figcaption>
+        <div><img alt="头部分件的正面设定"></div>
+      </figure>
+      <div id="viewer">
+        <div id="faceTitle" hidden>当前三维网格　·　拖动旋转</div>
+        <div id="stage" tabindex="0" aria-label="模型转台，左右拖动转向，上下拖动俯仰，也支持方向键"></div>
+      </div>
+    </div>
+    <div class="foot" id="registrationNote" hidden>
+      <span>青色标记为眼线和颏底。原画等比缩放，保持正面。拖动最右侧的模型检查其他角度。</span>
+      <a href="studies/assembly.png" target="_blank">打开头部设定 ↗</a>
+    </div>
+    <div class="options" id="orbit">
+      <nav id="angles" aria-label="转头角度"></nav>
+      <label>旋转 <input type="range" id="yaw" min="-180" max="180" step="0.5" value="0"><output id="degree">0°</output></label>
+      <label>俯仰 <input type="range" id="tilt" min="-60" max="60" value="0"></label>
+      <button id="reset">复位</button>
+    </div>
+    <div class="foot"><span>在画布内拖动转向与俯仰。灰模使用原始几何法线，着色使用固定 UV 和硬边阴影。成衣的局部褶线随动作变化。</span><button id="download">导出当前视角 PNG ↓</button></div>
+  </section>
+</main>
+<footer>换乘层　·　人物造型研究　/　正交相机　/　制作网格与游戏蒙皮分开导出
+  <a href="models/Transfer.blend">Blender 工程 ↗</a></footer>
+<script src="atlas.js"></script>
+<script src="studies.js"></script>
+<script src="registration.js"></script>
+<script src="projection.js"></script>
+<script src="cloth.js"></script>
+<script src="ink.js"></script>
+<script src="viewer.js"></script>
+<script src="pose.js"></script>
+<script src="studio.js"></script>
+</body></html>

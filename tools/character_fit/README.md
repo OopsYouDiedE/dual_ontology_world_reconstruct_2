@@ -1,0 +1,64 @@
+# 换乘层人物工程
+
+入口有[原画与定位](../../docs/design/character_fit/index.html)、[三维模型](../../docs/design/character_fit/studio.html#group)、[图文对照](../../docs/design/character_fit/review.html)和[方法实验](../../docs/design/character_fit/methods.html)。这些页面能直接离线打开。
+
+## 重新导出游戏外观
+
+在仓库根目录运行。只依赖 Python、NumPy、Pillow、当前制作台的 detective.js 与三张 PNG，以及原有动画库。导出时不读取已淘汰的皮肤。
+
+```text
+python tools/character_fit/game_export.py
+godot --headless --path . --import -- --no-mouse-capture
+godot --headless --path . -s res://tests/gameplay/scholar_rig_test.gd -- --no-mouse-capture
+godot --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-capture
+```
+
+最后一条需要图形设备，使用独立正交视口。玩家使用 DetectiveRig.glb 和现有 52 骨动画控制器。四权重蒙皮由 A 姿转入控制器站姿，双手跟随腕骨，衣摆左右分配到大腿。游戏没有直接使用制作文件中的辅助眼肌、动作形态键或动态褶线。换装不改变碰撞形体。465 次采样检查骨骼变换、可见性和资源连接，不能排除所有穿插。
+
+## 编辑与生成
+
+Blender 5.3.1、带 zlib.crc32 的 Node.js、Python 3.12、NumPy、Pillow、SciPy、scikit-image。工作目录为 artifacts/figure_fit。主工程内嵌 13 张贴图。模型构建和预览不依赖外部视频。
+
+```text
+python tools/character_fit/register.py
+python tools/character_fit/garment_views.py
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/build.py -- --export --save --tag Transfer
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/verify_blend.py
+python tools/character_fit/audit_heads.py --write
+python tools/character_fit/measure.py
+node tools/character_fit/turntable.js ffmpeg
+node tools/character_fit/print_review.cjs
+```
+
+打印用 Playwright 和 Chromium，可通过 CHROME_PATH 指定 Chrome。页面按原图区域裁取参考，三维栏独立从网格光栅化。PDF 使用同一页面打印，正文保留可选文字。图像在打印时压缩，原图不变。
+
+## 实验复现
+
+以下是独立实验。比较表随项目提供。只有重新测量时才需要这些依赖。CUDA 试验使用 RTX 3070、Torch 2.8.0+cu128 与 nvdiffrast 0.4.0。SfM 使用 pycolmap 4.2.1。相对深度用 transformers 和本地 Depth Anything V2 Small 权重。prior_check 读取此前 body_lab/results 中的三套动作样本。soma_source 只在从原始 SOMA-X 研究重新冻结输入时使用，需要本地 body_lab 和 SOMALayer。
+
+```text
+python tools/character_fit/sfm_check.py
+python tools/character_fit/depth_fit.py --weights artifacts/figure_fit/lab/depth
+python tools/character_fit/learned_surfaces.py --steps 540
+python tools/character_fit/compare_geometry.py --poses
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/prior_check.py
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_intersections.py -- --frames 5
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_intersections.py -- --production --frames 13
+python tools/character_fit/video_probe.py --frames 25
+python tools/character_fit/visibility.py
+python tools/character_fit/report.py
+```
+
+如修改动作，先导出网格，执行 register_motion.py --write，再导出网格。运行 fold_bake.py 回投衣褶，再重新生成工程、测量及报告。固定底色保留，只有通过深度与服装遮罩检查的区域叠加局部明暗。视频试验分别测量单一动作进度与已知几何下的颜色传递，使用自渲染序列。
+
+六视校形的对照试验使用四角拟合，两角验证。视图有预先登记的相机和人工标记，验证误差用于选参。最终资产使用全部视角。占据场和高斯实验只对剪影监督的几何提面做了小规模测试。完整 RGB NeRF、官方 3DGS 和博主源视频的逐帧求解均不在实测范围。
+
+## 署名与修改
+
+soma_mid.npz、Transfer.blend、网页模型和游戏皮肤包含经修改的 SOMA-X Mid 数据。修改包括体形、五官、局部位移、UV 材质、衣层可见性和控制器权重。制作工程保留 18,056 个顶点、18,054 个四边面和 110 个原生权重组。新增发型、眼球、眼外肌示意、服装和配饰独立建模。
+
+SOMA-X, Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+Anny, Copyright (C) 2025 NAVER Corporation. All Rights Reserved.
+
+[Apache License 2.0](../../assets/characters/scholar/LICENSE.txt)

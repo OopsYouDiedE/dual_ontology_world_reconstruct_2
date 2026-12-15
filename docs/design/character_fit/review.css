@@ -1,0 +1,48 @@
+*{box-sizing:border-box}
+:root{--paper:#f9f5eb;--ink:#292b2c;--line:#d5c7af;--sea:#076d69;--rust:#924627;--faint:#66584a}
+body{margin:0;background:#e6dfd1;color:var(--ink);font:16px/1.6 "Microsoft YaHei",sans-serif}
+header,nav,.top,.cap,footer,.pair,.row,.numbers{display:flex;align-items:center}
+header{padding:12px 3vw;border-bottom:1px solid var(--line);background:var(--paper);gap:24px;flex-wrap:wrap}
+header nav{margin:auto;gap:5px}button,select{border:1px solid var(--line);color:inherit;font:inherit;padding:6px 12px;background:var(--paper);cursor:pointer}select{max-width:68vw}button:hover{background:#eee3d1}
+a{color:var(--sea);text-decoration:none}a:hover{text-decoration:underline}
+#load{text-align:center}main{display:grid;justify-items:center;padding:16px 0;overflow:auto}
+.page{background:var(--paper);padding:38px 49px 24px;width:1600px;height:1000px;display:flex;flex-direction:column;overflow:hidden}
+.top,footer,.cap{justify-content:space-between}
+.top{font:17px/1.5 Consolas,"Microsoft YaHei";letter-spacing:2px;color:var(--rust);border-bottom:1px solid var(--line);padding-bottom:10px}
+h1{font:600 39px/1.3 "Songti SC",SimSun,serif;margin:18px 0 5px}
+.lead{font-size:20px;margin:0 0 19px;color:var(--faint)}
+footer{margin-top:auto;font-size:16px;color:var(--faint);padding-top:10px;border-top:1px solid var(--line)}
+footer strong{font:21px Consolas;color:var(--rust)}
+.board{display:grid;gap:13px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.card{border:1px solid var(--line);background:#fbe9ce;overflow:hidden}
+.cap{background:var(--ink);color:var(--paper);padding:8px 13px;font-size:19px}
+.cap b{font:17px Consolas,"Microsoft YaHei";color:#f8d699}
+.pair>*{width:50%;display:block}
+.pair>*+*{border-left:1px solid var(--line)}
+.tag{display:flex;text-align:center;background:#efe3d0;color:#6e503c;font-size:16px;line-height:32px}
+.tag>*{flex:1}.tag .model,.model{background:var(--sea);color:#fff}
+.card :is(canvas,img){display:block;width:100%;object-fit:contain}
+.pair :is(canvas,img){width:50%}
+.info{font-size:19px;padding:12px 14px;background:#f4ebdc;min-height:108px}
+.caption{color:var(--faint);margin:19px 0 0;font-size:18px;line-height:1.65}
+.game{display:block;width:1340px;height:670px;align-self:center}
+.gameNames{display:flex;width:1340px;align-self:center;justify-content:space-around;background:var(--ink);color:white;font-size:19px;line-height:38px}
+.gameNames span{flex:1;text-align:center}
+.tall .pair :is(canvas,img){height:472px}
+.tall .card{background:#fae6c7}
+.tall .info{height:126px}
+.face .card :is(canvas,img){height:310px}
+.face .cap{justify-content:center}
+.detail .pair :is(canvas,img){height:520px}
+.detail .info{height:115px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+h2{font:600 25px/1.4 SimSun,serif}
+table{border-collapse:collapse;width:100%;font-size:19px;font-variant-numeric:tabular-nums}
+th{background:var(--ink);color:white;font-weight:400}
+td,th{padding:9px 13px;text-align:right;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+tr:nth-child(even){background:#f1e7d7}
+.details p{font-size:19px}.details b{color:var(--sea)}
+@media(max-width:880px){header{gap:9px;font-size:14px}header nav{order:5;width:100%;justify-content:center}}
+@page{size:1600px 1000px;margin:0}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}header,#load{display:none}main{display:block;overflow:visible;padding:0}.page{break-after:page;zoom:1!important}.page:last-child{break-after:auto}}

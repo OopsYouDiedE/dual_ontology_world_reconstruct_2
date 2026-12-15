@@ -14,8 +14,9 @@ static var _materials := {}
 ## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
 const WHITEBOX_HERO_ID := "whitebox"
 const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
-const SCHOLAR_SCENE := "res://assets/characters/scholar/ScholarRig.glb"
-const COATS := [&"ScholarBare", &"ScholarThin", &"ScholarThick"]
+const DETECTIVE_SCENE := "res://assets/characters/scholar/DetectiveRig.glb"
+const DETECTIVE_INK := preload("res://framework/rendering/actors/Detective.gdshader")
+const COATS := [&"DetectiveTraining", &"DetectiveShirt", &"DetectiveCoat"]
 const HERO_ONE_SHOT := [&"interact", &"ward", &"repair"]
 const WHITEBOX_ONE_SHOT := [
 	&"turn_left", &"turn_right", &"jump_start", &"land", &"roll",
@@ -36,7 +37,7 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	var body := scene.instantiate() as Node3D
 	var animation := body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	if id != WHITEBOX_HERO_ID or not _dress_scholar(parent, body, skeleton):
+	if id != WHITEBOX_HERO_ID or not _dress_detective(parent, body, skeleton):
 		_apply_finish(body, id)
 	var one_shots := WHITEBOX_ONE_SHOT
 	for clip in animation.get_animation_list():
@@ -57,16 +58,16 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 
 
 ## Skin only. All tracks, procedural poses and interaction sockets stay on the controller.
-static func _dress_scholar(parent: Node3D, body: Node3D, skeleton: Skeleton3D) -> bool:
+static func _dress_detective(parent: Node3D, body: Node3D, skeleton: Skeleton3D) -> bool:
 	var mannequin := body.find_child("WhiteboxMannequin", true, false) as MeshInstance3D
-	if mannequin == null or not ResourceLoader.exists(SCHOLAR_SCENE):
+	if mannequin == null or not ResourceLoader.exists(DETECTIVE_SCENE):
 		return false
-	var source := load(SCHOLAR_SCENE) as PackedScene
+	var source := load(DETECTIVE_SCENE) as PackedScene
 	if source == null:
 		return false
 	var donor := source.instantiate()
 	var parts: Array[MeshInstance3D] = []
-	for key in [&"ScholarCommon", &"ScholarBare", &"ScholarThin", &"ScholarThick"]:
+	for key in [&"DetectiveCommon", &"DetectiveTraining", &"DetectiveShirt", &"DetectiveCoat"]:
 		var part := donor.find_child(key, true, false) as MeshInstance3D
 		if part == null or part.skin == null:
 			donor.free()
@@ -83,18 +84,49 @@ static func _dress_scholar(parent: Node3D, body: Node3D, skeleton: Skeleton3D) -
 		part.skeleton = ^".."
 		part.set_meta("whitebox_preserve", true)
 		part.extra_cull_margin = 1.0
+		for i in part.mesh.get_surface_count():
+			var paint := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if paint:
+				part.set_surface_override_material(i, _illustration(paint))
 	donor.free()
 	mannequin.free()
 	parent.set_meta("scholar_layers", parts)
-	set_outfit(parent, 1)
+	set_outfit(parent, 2)
 	return true
+
+
+static func _illustration(stock: StandardMaterial3D) -> ShaderMaterial:
+	if _materials.has(stock):
+		return _materials[stock]
+	var mat := ShaderMaterial.new()
+	mat.shader = DETECTIVE_INK
+	var panel := 0
+	if stock.resource_name.begins_with("DetectivePortrait"):
+		panel = 1
+	elif stock.resource_name.begins_with("DetectiveHair"):
+		panel = 2
+	elif stock.resource_name.begins_with("DetectivePigment"):
+		panel = 3
+	elif stock.resource_name.begins_with("DetectiveTrim"):
+		panel = 4
+	mat.set_shader_parameter("panel", panel)
+	if stock.albedo_texture:
+		mat.set_shader_parameter("pen" if panel == 3 else "illustration", stock.albedo_texture)
+	if panel == 2 or panel == 3:
+		var edge := ShaderMaterial.new()
+		edge.shader = INK
+		edge.set_shader_parameter("edge_px", 0.95)
+		edge.set_shader_parameter("edge_color", Color("352727"))
+		mat.next_pass = edge
+	_materials[stock] = mat
+	return mat
 
 
 static func set_outfit(parent: Node3D, layer: int) -> bool:
 	if layer < 0 or layer >= COATS.size() or not parent.has_meta("scholar_layers"):
 		return false
 	for part: MeshInstance3D in parent.get_meta("scholar_layers"):
-		part.visible = part.name == &"ScholarCommon" or part.name == COATS[layer]
+		part.visible = part.name == &"DetectiveCommon" or part.name == COATS[layer]
 	parent.set_meta("outfit", layer)
 	return true
 

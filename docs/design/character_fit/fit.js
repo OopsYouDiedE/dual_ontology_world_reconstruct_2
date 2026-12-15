@@ -147,6 +147,9 @@ function update() {
   const c=CAST[current]
   document.documentElement.style.setProperty('--accent',c.ink)
   setStudy(c)
+  const action=mode===4&&studies[c.key]
+  $('modelLink').href='studio.html#'+(action?'pose':'dress')+'/'+c.key
+  $('modelLink').textContent=action?'对照动作网格 ↗':'查看三维分件 ↗'
   selectGroup('nav',current)
   selectGroup('#modes',mode)
   selectGroup('#layers',layer)

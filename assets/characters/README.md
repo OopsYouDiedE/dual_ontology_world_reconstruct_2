@@ -1,5 +1,3 @@
-# assets/characters/
+# 人物资源
 
-Character animation assets for the whitebox controller.
-
-正式人物的[造型、尺寸、制作路线与验收标准](../../docs/design/character_modeling.md)以侦探为首样。保留现有白模和动画源文件。
+玩家默认使用[长衣侦探](scholar/README.md)。[动画源文件](animations/whitebox_controller_anims.glb)继续提供骨架、动作和白模回退。造型见[九人图文对照](../../docs/design/character_fit/review.html)。

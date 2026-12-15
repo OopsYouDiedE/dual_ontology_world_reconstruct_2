@@ -17,7 +17,7 @@ const studies = {
     parts:['短夹克 · 前','短夹克 · 后','立领衬衫','裙裤 · 前','裙裤 · 侧','双尾围巾','皮带','系带靴 · 前','系带靴 · 侧'],
     detail:'双排六扣的短夹克停在腰带上方。裙裤分左右两管，深褶随跨步打开。原稿褶口的亮面只用作明暗参考。',
     pose:'快步向前',
-    test:'左脚跟落地，右脚跟抬起。观察两条裤管随步幅分离的程度、裤褶受力的斜线和向后飘的围巾。'
+    test:'左脚跟落地，右脚跟抬起。侧后稿前摆手的左右关系与正面有冲突。保留统一步态，观察裙裤褶线和围巾。'
   },
   lucian:{
     parts:['长礼服 · 前','长礼服 · 后','短披肩','高领衬衫','马甲','西裤','丝绸领结','鞋罩 · 前','鞋罩 · 侧'],
@@ -28,6 +28,9 @@ const studies = {
 }
 const studyModes=['front','layers','turn','wardrobe','pose']
 const poseAngles=['正面','斜前','正侧','侧后']
+
+const poseEdges={detective:[0,471,936,1377,1836],hale:[0,459,889,1307,1836],
+                 quer:[0,443,867,1346,1836],lucian:[0,466,950,1339,1836]}
 
 function setStudy(c){
   const extra=studies[c.key], active=mode>=3, pose=mode===4
@@ -64,8 +67,7 @@ function drawStudy(c,w,h) {
     } else {
       // Unequal gutters on the action sheets. Clip at blank paper, not
       // at a quarter width through the scarf, leading shoe or a sleeve.
-      const edges={detective:[0,471,891,1377,1836],hale:[0,459,889,1307,1836],
-                   quer:[0,443,867,1346,1836],lucian:[0,466,950,1339,1836]}[c.key]
+      const edges=poseEdges[c.key]
       x=edges[studyCell-1];sx=edges[studyCell]-x
     }
   }

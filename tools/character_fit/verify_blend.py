@@ -60,6 +60,18 @@ for actor in cast:
     np.testing.assert_allclose(weight,database['weights'],atol=1e-6)
     np.testing.assert_allclose(weight.sum(1),1,atol=1e-5)
     assert body.data.has_custom_normals
+    if actor in cast[:4]:
+        from importlib import import_module
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
+        study=import_module('anatomy_fit')
+        record=json.loads(study.params.read_text())[key]
+        shape=body.data.shape_keys.key_blocks['Bare anatomy study']
+        assert shape.value==0.
+        points=np.empty((18056,3),dtype='f')
+        body.data.vertices.foreach_get('co',points.ravel())
+        actual=np.empty_like(points)
+        shape.data.foreach_get('co',actual.ravel())
+        np.testing.assert_allclose(actual,study.apply(points,record),atol=2.e-7)
     counts=[]
     for i,vl in enumerate(scene.view_layers):
         selected=[v for v in copies.values() if v.name in vl.objects]

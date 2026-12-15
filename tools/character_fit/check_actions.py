@@ -10,11 +10,12 @@ sys.path.insert(0,str(here))
 from soma_fit import source
 faces=source()['quads'].tolist()
 work=here.parents[1]/'artifacts/figure_fit'
-frames=np.memmap(work/'actions.f32',mode='r',dtype='<f4').reshape(4,4,33,18056,3)
-pivots=np.fromfile(work/'pivots.f32',dtype='<f4').reshape(4,4,33,110,3)
+prefix='bare_' if '--bare' in sys.argv else ''
+frames=np.memmap(work/(prefix+'actions.f32'),mode='r',dtype='<f4').reshape(4,4,33,18056,3)
+pivots=np.fromfile(work/(prefix+'pivots.f32'),dtype='<f4').reshape(4,4,33,110,3)
 fail=0
 for key,clips in zip(['detective','hale','quer','lucian'],frames):
-    ref=np.load(work/('rig_'+key+'.npz'))
+    ref=np.load(work/((prefix or 'rig_')+key+'.npz'))
     # Verify the CPU rendering implementation against SOMALayer's Torch LBS
     # at every key. Audit both the keys and the intervening slider values.
     joint=ref['joints']

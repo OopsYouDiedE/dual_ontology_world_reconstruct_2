@@ -10,7 +10,7 @@ fs.mkdirSync(folder,{recursive:true})
 const m=model('detective'),{map}=motion.bind(m)
 const neutral=motion.deform(m,'walk',0)
 // Average each seven-sided wire section rather than measuring its outer
-// surface. Undo the rigid pitch to compare the underlying rim shapes.
+// surface. Compare the rim shapes at equal pitch.
 const rim=m.batches.find(g=>g.piece==='glasses'&&g.hex==='563d30')
 const ids=[...new Set(m.tri.slice(rim.offset,rim.offset+rim.count))].sort((a,b)=>a-b)
 assert.equal(ids.length,2*49*7)
@@ -28,7 +28,7 @@ const plane=current.map(([,y,z])=>y*Math.cos(tilt)+z*Math.sin(tilt))
 const residual=Math.max(...plane)-Math.min(...plane)
 assert.ok(residual<.08,'rims no longer coplanar')
 const profile=Math.max(...current.map(([x,y,z],i)=>Math.hypot(x-old[i][0],
-  (z-m.info.points.Eye[2]*1000)/Math.cos(tilt)+m.info.points.Eye[2]*1000-old[i][2])))
+  z-old[i][2])))
 assert.ok(profile<.06,'rim profile changed')
 function diameter(v){
   const centres=wire(v)
@@ -36,8 +36,8 @@ function diameter(v){
     .map((coord,k)=>coord-v[id*3+k]*1000)),0)/ids.length
 }
 console.log('Wire diameter mm',diameter(previous),diameter(neutral),'pitch degrees',angle,
-  'plane spread mm',residual,'unpitched centre line delta mm',profile)
-assert.ok(Math.abs(diameter(neutral)-1.30)<.02)
+  'plane spread mm',residual,'projected centre line delta mm',profile)
+assert.ok(Math.abs(diameter(neutral)-2.60)<.02)
 const file=fs.openSync(path.join(folder,'face_test.f32'),'w')
 for(const form of [0,.5,1])for(const gaze of [0,.5,1])for(const frames of [0,.5,1]){
   const v=study(m,{form,gaze,frames},neutral)

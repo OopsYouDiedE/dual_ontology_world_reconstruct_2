@@ -186,7 +186,26 @@ def paint(c,ink,hexcolor,dressed):
     return mat
 
 
+def bare_study(c):
+    """Add a reversible A-pose study. All four wardrobe views share the mesh."""
+    from anatomy_fit import params,apply as fit
+    import json
+    records=json.loads(params.read_text('utf8'))
+    if c.key not in records:
+        return
+    body=c.body.object
+    points=np.empty((len(body.data.vertices),3),dtype=np.float32)
+    body.data.vertices.foreach_get('co',points.ravel())
+    calibrated=fit(points,records[c.key])
+    if not body.data.shape_keys:
+        body.shape_key_add(name='Basis',from_mix=False)
+    key=body.shape_key_add(name='Bare anatomy study',from_mix=False)
+    key.data.foreach_set('co',calibrated.astype('f').ravel())
+    key.value=0.0
+
+
 def apply(c):
+    bare_study(c)
     for ob in c.parts:
         for slot,mat in enumerate(ob.data.materials):
             if ob.get('anatomy'):

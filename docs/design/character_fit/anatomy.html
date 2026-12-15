@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四人素体 · 三视图校准</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7ef;color:#312e2a;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1500px;margin:auto;padding:20px 3% 50px}
+header,.bar,nav,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.bar,.legend{justify-content:space-between}
+header{border-bottom:1px solid #cfc6b4;padding-bottom:15px}
+h1{font:600 clamp(24px,2.3vw,34px)/1.4 Georgia,"SimSun",serif;margin:0}
+h2{font-size:18px;margin:18px 0 8px}
+small{letter-spacing:.16em;font-weight:650;color:#126258}
+button,select{color:inherit;font:inherit;background:transparent;border:1px solid #cfc6b4;border-radius:5px;padding:5px 11px;cursor:pointer}
+button[aria-pressed=true]{background:#175e56;color:white;border-color:#175e56}
+input{vertical-align:middle;accent-color:#175e56}
+.bar{margin:14px 0}
+a{color:#11635c;text-underline-offset:4px}
+#sheet{position:relative;aspect-ratio:2;overflow:hidden;background:#fbe6c8}
+#sheet img,#sheet canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend, p{font-size:14px;margin:9px 0;color:#655c52}
+#status{color:#904424}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:8px 13px;border-bottom:1px solid #d9d0c2}
+th{color:#165e55;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+@media(max-width:740px){main{padding:10px 2%}nav,.bar,header{gap:6px}button,select{font-size:13px;padding:4px 7px}label{font-size:13px}input[type=range]{width:90px}p,.legend{font-size:12px}}
+</style></head><body>
+<main><header><div><small>换乘层　 /　 人物研究室</small><h1>四人素体 · 三视图校准</h1></div>
+<nav id="views" aria-label="投影方向"><button value="front">正面</button><button value="back">背面</button><button value="side">正侧面</button></nav>
+<a id="studio" href="studio.html#group/detective/0/0//4//color//hair/walk">动作转台 ↗</a></header>
+<div class="bar"><nav id="layers" aria-label="对照"><button value="source">素体画稿</button><button value="old">校准前</button><button value="fit">校准后</button></nav>
+<nav><label>画稿叠加 <input type="range" id="blend" min="0" max="100" value="0"><output id="pct">0%</output></label>
+<label><input type="checkbox" id="clay">灰模</label><label><input type="checkbox" id="rig">骨架</label>
+<label><input type="checkbox" id="wire">网格</label></nav></div>
+<div id="sheet"><canvas id="paint" width="1774" height="887"></canvas><img id="art" alt="从原立绘绘制的四人素体画稿"></div>
+<div class="legend"><span>侦探　 /　 Hale　 /　 雀儿　 /　 诗人 Lucian</span><span id="status" role="status"></span><a id="download" download>保存当前画稿 ↓</a></div>
+<h2>测量结果　<small>毫米</small></h2>
+<div class="scroll"><table><thead><tr><th>角色</th><th>原鞋底留量</th><th>画稿膝高</th><th>原膝高</th><th>校准后膝高</th><th>原截面平均差</th><th>校准后平均差</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>画稿来自最初四人立绘与 A 姿原画。模型按每人画稿身高等比配准，左右对齐骨盆，赤脚共用地面。切换前后保持相同相机。原图中手指和髋部靠得很近，量腰、髋和大腿时排除手臂。</p>
+<p>膝高按赤脚地面到膝关节中心计算，画稿参考取三个方向标注的中位数。平均差取肩、腰、髋、大腿和小腿五处的宽度与厚度，计算十个绝对差的平均值。手绘轮廓带有风格化夸张，数值只描述拟合程度。</p>
+<p>校准只用于四人素体。试衣仍用原始绑定。<a href="studies/company.png">四人 A 姿原画</a>　<a href="studies/anatomy_fit.json">测量记录</a>　<a href="detective.html#0/rim">侦探眼镜近景</a></p>
+</main>
+<script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script><script src="viewer.js"></script>
+<script src="models/limb_weights.js"></script><script src="models/pose_offsets.js"></script><script src="models/anatomy_rig.js"></script><script src="body_motion.js"></script>
+<script>
+'use strict'
+const names=['侦探','Hale','雀儿','诗人 Lucian']
+const dirs=['front','back','side'],modes=['source','old','fit']
+const [initial,kind]=location.hash.slice(1).split('/')
+let direction=dirs.includes(initial)?initial:'front',mode=modes.includes(kind)?kind:'source',serial=0
+const drawAlpha=()=>{
+  const n=mode==='source'?100:+$('blend').value
+  $('pct').textContent=n+'%'
+  $('art').style.opacity=n/100
+}
+function knee(m){
+  const {names,points}=BodyMotion.skeleton(m,'walk',0)
+  return ['LeftShin','RightShin'].reduce((sum,name)=>sum+points[3*names.indexOf(name)+2]*500,0)
+}
+async function show(){
+  const ticket=++serial
+  document.body.dataset.ready=''
+  const index=dirs.indexOf(direction),yaw=[0,180,90][index]
+  const url='studies/anatomy_'+direction+'.png'
+  $('art').setAttribute('src',url)
+  $('download').href=url
+  $('studio').href='studio.html#group/detective/'+yaw+'/0//4//color//hair/walk'+(mode==='old'?'///original':'')
+  history.replaceState(null,'','#'+direction+'/'+mode)
+  for(const [id,value] of [['views',direction],['layers',mode]])
+    for(const el of $(id).children)el.setAttribute('aria-pressed',el.value===value)
+  for(const id of ['blend','wire','clay','rig'])$(id).disabled=mode==='source'
+  drawAlpha()
+  try{
+    $('status').textContent='正在载入…'
+    await $('art').decode()
+    if(ticket!==serial)return
+    if(mode!=='source'||!$('rows').children.length)await need(heroes,true)
+    if(ticket!==serial)return
+    const ctx=$('paint').getContext('2d')
+    $('rows').replaceChildren()
+    ctx.fillStyle='#fae6c7'
+    ctx.fillRect(0,0,1774,887)
+    for(const [i,key] of heroes.entries()){
+      const raw=models[key],after=BodyMotion.calibrated(raw,anatomyRig)
+      const c=anatomyRig[key].fit,view=c.views[index]
+      const diff=list=>list.flatMap((v,j)=>v.map((a,k)=>Math.abs(a-c.target[j][k]))).reduce((a,b)=>a+b,0)/10
+      const row=$('rows').insertRow()
+      for(const val of [names[i],c.floor,c.targetKnee,knee(raw)-c.floor,knee(after),diff(c.before),diff(c.after)])
+        row.insertCell().textContent=typeof val==='number'?val.toFixed(1):val
+      if(mode==='source')continue
+      const m=mode==='old'?raw:after
+      const x=[0,465,867,1250,1774],width=x[i+1]-x[i]
+      const options={bodyOnly:true,bodyHair:true,bodyGlasses:true,bodyArt:true,layer:4,clay:$('clay').checked,
+        wire:$('wire').checked,opacity:.57,posedBody:BodyMotion.deform(m,'walk',0),
+        yaw,light:Ink.studyLight(yaw),sun:35,span:887*view.ratio/1000,
+        center:((view.base-443.5)*view.ratio+(mode==='old'?c.floor:0))/1000,
+        shift:(x[i]+width*.5-view.center)*view.ratio/1000}
+      if($('rig').checked)options.rig=BodyMotion.skeleton(m,'walk',0)
+      ctx.drawImage(draw(m,width,887,2,options),x[i],0)
+    }
+    $('status').textContent=''
+    document.body.dataset.ready=direction+'-'+mode
+  }catch(e){
+    if(ticket===serial){$('status').textContent=e.message;console.error(e)}
+  }
+}
+$('blend').oninput=drawAlpha
+for(const id of ['wire','rig','clay'])$(id).onchange=show
+$('layers').onclick=e=>{if(e.target.value){mode=e.target.value;show()}}
+$('views').onclick=e=>{if(e.target.value){direction=e.target.value;show()}}
+show()
+</script>
+</body></html>

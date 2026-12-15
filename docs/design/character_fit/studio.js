@@ -171,8 +171,9 @@ function stage(quick=false){
       opts.bodyHair=$('bodyHair').checked
       opts.bodyArt=true
       opts.press=opts.ease=0
-      if(heroes.includes(k))opts.posedBody=BodyMotion.deform(model,$('motion').value,gesture,$('correct').checked)
-      if(heroes.includes(k)&&$('rig').checked)opts.rig=BodyMotion.skeleton(model,$('motion').value,gesture)
+      const body=heroes.includes(k)&&$('anatomy').checked?BodyMotion.calibrated(model,anatomyRig):model
+      if(heroes.includes(k))opts.posedBody=BodyMotion.deform(body,$('motion').value,gesture,$('correct').checked)
+      if(heroes.includes(k)&&$('rig').checked)opts.rig=BodyMotion.skeleton(body,$('motion').value,gesture)
       if(opts.bodyArt)Object.assign(opts,{sun:35,light:Ink.studyLight(yaw)})
     }
     if(!$('optStitches').hidden)opts.stitches=$('stitches').checked
@@ -226,6 +227,7 @@ function stage(quick=false){
       view[10]=$('motion').value
       if(!$('optCorrect').hidden&&!$('correct').checked)view[11]='off'
       if(!$('optRig').hidden&&$('rig').checked)view[12]='rig'
+      if(!$('optAnatomy').hidden&&!$('anatomy').checked)view[13]='original'
     }
     const link='#'+view.join('/')
     if(location.hash!==link)history.replaceState(null,'',link)
@@ -248,7 +250,7 @@ function options(){
   $('dressLabel').textContent=wear==='stretch'?'拉伸领口':'解开门襟'
   $('bodyNote').hidden=!base
   const articulated=base&&(group||heroes.includes(key))
-  $('optRig').hidden=$('optCorrect').hidden=!articulated
+  $('anatomyLink').hidden=$('optAnatomy').hidden=$('optRig').hidden=$('optCorrect').hidden=!articulated
   $('correctNote').textContent=articulated?
     ($('correct').checked?'完整蒙皮 · 110 个骨骼通道 · 姿势修正开启':'完整蒙皮 · 110 个骨骼通道 · 固定 A 姿修正量'):''
   if(articulated&&$('rig').checked)$('correctNote').textContent+='　青色为关节，橙色为扭转骨骼。'
@@ -277,7 +279,7 @@ function route(view,person,angle=0,amount) {
 }
 async function navigate(){
   const rev=++serial
-  const [view,person,angle,amount,match,layer,detail,paint,piece,seams,wear,correction,rig]=location.hash.slice(1).split('/')
+  const [view,person,angle,amount,match,layer,detail,paint,piece,seams,wear,correction,rig,anatomy]=location.hash.slice(1).split('/')
   $('stitches').checked=seams==='seams'
   $('dress').value=+wear||0
   delete document.documentElement.dataset.ready
@@ -299,6 +301,7 @@ async function navigate(){
   $('neck').checked=true
   $('compare').checked=mode==='turn'&&['match','bald'].includes(match)
   $('rig').checked=rig==='rig'
+  $('anatomy').checked=anatomy!=='original'
   $('correct').checked=correction!=='off'
   $('bodyHair').checked=seams!=='bare'
   $('motion').value=Object.hasOwn(BodyMotion.poses,wear)?wear:'signature'
@@ -359,7 +362,7 @@ $('mesh').onchange=()=>plate(++serial)
 $('onion').oninput=$('poseLines').onchange=doubleExposure
 $('poseWire').onchange=()=>showPose(++serial)
 for(const id of ['ease','press','yaw','tilt','gesture','dress'])$(id).oninput=()=>schedule(true)
-for(const id of ['layer','detail','part','head','hair','motion','bodyHair','correct','rig','neck','wire','folds','compare','stitches'])$(id).onchange=()=>{
+for(const id of ['layer','detail','part','head','hair','motion','bodyHair','correct','rig','anatomy','neck','wire','folds','compare','stitches'])$(id).onchange=()=>{
   if(id==='part')$('dress').value=0
   if(id==='motion')$('gesture').value=100
   if(mode==='turn'&&(id==='compare'||id==='hair')){

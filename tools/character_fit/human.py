@@ -183,14 +183,14 @@ def glasses(c):
                 u=.148+.101*power(cos(a),.84)*(1-.07*sin(a))
                 v=.028+.074*power(sin(a),.91)-.006*cos(a)-.003*cos(2*a)
                 rim.append(frame(s*h*u,h*v))
-            c.line('Lens rim','563d30',rim,.65*mm,n=7,sub=1)
+            c.line('Lens rim','563d30',rim,1.30*mm,n=7,sub=1)
             temple=[rim[0],(s*.297*h,z-.72,78*mm),
                     (s*63*mm,z-6.1*mm,20*mm),
                     (s*67.4*mm,z-8.2*mm,-3*mm),(s*66*mm,z-3.4*mm,-14*mm)]
-            c.line('Temple','503225',temple,.86*mm,n=7)
+            c.line('Temple','503225',temple,1.36*mm,n=7)
         # Join at the inner rims and recess the crest towards the nasal root.
         c.line('Bridge','412a20',[frame(-8.7*mm,4.5*mm),
-                frame(0,1.6*mm,1.2),frame(8.7*mm,4.5*mm)],1.04*mm)
+                frame(0,1.6*mm,1.2),frame(8.7*mm,4.5*mm)],1.52*mm)
         return
     rx=.112
     for s in SIDES:

@@ -34,9 +34,11 @@ def transforms(matrices):
     q=Rotation.from_matrix(r.reshape(-1,3,3)).as_quat().reshape(*r.shape[:2],4)
     return block(np.concatenate([q,matrices[:,:,:3,3]],axis=-1),'<f4')
 
-compiled={}
-for key in s['cast'][:4]:
-    d=np.load(work/('rig_'+key+'.npz'))
+def package(key, bare=False):
+    d=np.load(work/(('bare_' if bare else 'rig_')+key+'.npz'))
+    if bare:
+        old=np.load(work/('rig_'+key+'.npz'))
+        assert np.array_equal(d['delta'],old['delta'])
     transforms_all=np.concatenate([d['skin'],d['head'][:,None]],axis=1)
     quantized=np.rint(d['delta']*200000)
     assert abs(quantized).max()<32768 and not quantized[0].any()
@@ -61,6 +63,12 @@ for key in s['cast'][:4]:
     blended=w@affine
     target=d['points'][0]@np.array([[1,0,0],[0,0,-1],[0,1,0]])
     rest=np.linalg.solve(blended[:,:9].reshape(-1,3,3),(target-blended[:,9:])[...,None])[...,0]
-    compiled[str(key)]=dict(pivots=block(pivots,'<f4'),bind=block(rest,'<f4'),neutral=transforms(transforms_all[:1]),
+    if bare:
+        for clip in clips.values():
+            del clip['offset']
+    return dict(pivots=block(pivots,'<f4'),bind=block(rest,'<f4'),neutral=transforms(transforms_all[:1]),
                             steps=step,active=block(active,'<u2'),clips=clips)
-save('pose_offsets.js','poseOffsets',compiled)
+save('pose_offsets.js','poseOffsets',{str(k):package(k) for k in s['cast'][:4]})
+from anatomy_fit import params
+records=json.loads(params.read_text('utf8'))
+save('anatomy_rig.js','anatomyRig',{str(k):dict(package(k,True),fit=records[k]) for k in s['cast'][:4]})

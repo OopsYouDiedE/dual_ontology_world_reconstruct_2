@@ -108,7 +108,9 @@ def retarget(world,p,parents):
     fitted[:,:,:3,3]+=shift
     return fitted
 
-def bake():
+def bake(calibrated=False):
+    from anatomy_fit import apply, params
+    fit=json.loads(params.read_text()) if calibrated else {}
     torch.set_num_threads(4)
     torch.set_grad_enabled(False)
     m=SOMALayer(data_root=str(lab/'assets'),identity_model_type='soma',
@@ -146,7 +148,8 @@ def bake():
         origin=native.vertices[0].numpy().astype(float)
         expected=(origin-[0,origin[:,1].min(),0])*1000
         np.testing.assert_allclose(expected,s['v'][i],atol=.01)
-        fitted=bodies[key].astype(float)@C.T
+        target=apply(bodies[key],fit[key]) if calibrated else bodies[key].astype(float)
+        fitted=target@C.T
         centers=pivots(origin,fitted,world[0,:,:3,3])
         centers[0]=centers[1]
         # Native vertices are hip-relative. Unskin in the same frame.
@@ -167,21 +170,25 @@ def bake():
             inverse_bind_transform=torch.from_numpy(invfit).float()).numpy()@C
         vertices+=shift@C
         adapted[:,:,:3,3]+=shift
-        np.testing.assert_allclose(vertices[0],bodies[key],atol=2e-6)
+        np.testing.assert_allclose(vertices[0],target,atol=2e-6)
         # The only floor adjustment is a rigid root translation. This
         # leaves all relative positions and segment lengths unchanged.
-        base_height=bodies[key][:,2].min()
+        base_height=0. if calibrated else bodies[key][:,2].min()
         ground=base_height-vertices[:,:,2].min(1)
         vertices[:,:,2]+=ground[:,None]
         adapted[:,:,1,3]+=ground[:,None]
         head=list(s['bones']).index('Head')
         head_motion=adapted[:,head]@np.linalg.inv(adapted[0,head])
+        if calibrated:
+            # Rigid accessories still originate in the clothed rest frame.
+            head_motion[:,:3,3]+=head_motion[:,:3,:3]@np.array([0.,ground[0],0.])
         skin=adapted@invfit
-        print(key,'bind error mm',round(np.max(np.abs(vertices[0]-bodies[key]))*1000,6),
+        print(key,'bind error mm',round(np.max(np.abs(vertices[0]-target-[0.,0.,ground[0]]))*1000,6),
               'range',vertices.min((0,1)).round(3),vertices.max((0,1)).round(3),flush=True)
-        np.savez(WORK/('rig_'+key+'.npz'),points=vertices.astype('f'),
+        np.savez(WORK/(('bare_' if calibrated else 'rig_')+key+'.npz'),points=vertices.astype('f'),
                  native=native.vertices.numpy()@C,bind=rest_fit.astype('f'),skin=skin,delta=delta,head=head_motion,
                  joints=adapted[:,:,:3,3]@C,actions=list(actions),steps=STEPS)
 
 if __name__=='__main__':
     bake()
+    # Regenerate measurements separately before baking the bare variant.

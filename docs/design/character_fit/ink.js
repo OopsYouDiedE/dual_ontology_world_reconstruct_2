@@ -101,7 +101,7 @@ const Ink = (() => {
     const {layer=1,isolate,hide=[]}=options
     if(options.bodyOnly)return model.batches.filter(g=>
       ['anatomy','head','neck','limbs','feet','hands','eyes','lids'].includes(g.piece)||
-      (options.bodyHair&&g.piece==='hair'))
+      (options.bodyHair&&g.piece==='hair')||(options.bodyGlasses&&g.piece==='glasses'))
     return model.batches.filter(g=>!hide.includes(g.piece) && (isolate ?
         isolate.includes(g.piece) && !g.piece?.startsWith('_') :
         g.states.includes(String(layer))))

@@ -1,0 +1,36 @@
+# 四人素体画稿
+
+[校准台](../anatomy.html)　·　[测量记录](anatomy_fit.json)　·　[原立绘来源](prompts.md)
+
+三张图均由 ImageGen 生成。原始四人立绘为创作目录的 `npc/outputs/01-四人立绘.png`。没有使用现有模型截图。画中以统一的深色训练短裤和雀儿的运动上衣作遮挡。外套遮住的体型是绘图推断，背面和侧面受前图约束，不能当成独立实测。
+
+## [正面](anatomy_front.png)
+
+输入依次为初始四人立绘、[四人 A 姿图](company.png)。
+
+```text
+Create ONE wide landscape 2:1 production drawing for the sculptor of these four original adult game characters. Reconstruct the underlying body forms directly from the original paintings. Reference 1 is the authoritative original four-person cast painting for identities, silhouette, faces, hair, anatomy, inks and character. Reference 2 is the costume lineup for relative proportions and neutral low A posing only. Strip away all outerwear, tops, shirts, shoes, belts, props, jewelry and accessories other than the detective's wire glasses. Draw all four as anatomical base models in minimal plain opaque dark slate athletic basics, like a technical costume underdrawing. All four are barefoot, in fitted short mid-upper-thigh boxer shorts in matte charcoal slate. The three adult men have bare upper bodies. The adult woman also wears a simple opaque non-padded supportive dark slate sports crop top covering the chest fully and leaving the midriff visible. No extra clothing or cloth folds. Non-sexual professional anatomy reference.
+Exactly FOUR standing figures side by side in one row in THIS order from left to right. Only these four adult characters in the entire picture. Match their unique silhouettes, coloration and faces from reference 1. (1) 176cm narrow-faced lean detective, tidy side-parted jet hair, dark bronze fine-rim glasses, slender but straight shoulders, long neck, trim waist, wiry forearms and long slender hands. (2) 181cm Hale with crewcut and square jaw, warm tan, most solid, thick neck, broad clavicles, strong manual worker's back, substantial forearms and solid calves, athletic without superhero exaggeration. (3) 164cm Quer clearly shortest, adult woman, short dark airy wavy bob, compact athletic natural frame, defined rib cage and hips. (4) 185cm tallest Lucian, languid adult male poet, angular narrow face, flowing chestnut waves to nape, fine-boned, narrower torso, long graceful limbs. Maintain the small head, 8 to 8.5 head-tall stylized editorial proportions. Level shoulders and pelvis, knees straight unlocked, feet on one shared baseline, weight evenly distributed, relaxed arms held slightly away about 15 degrees from vertical, elbows unbent, open relaxed fingers. Level eye camera, ORTHOGRAPHIC. Absolutely no dynamic stance, no bends, no overlap, equal figure spacing. Full length heads to soles with a blank margin around all sides.
+Match the original ink and gouache art direction. Fine tapered varied dark umber contours. Strong flat two-tone warm skin planes, deliberate sparse ink indications of anatomical landmarks at clavicles, elbows, knees and ankles. Crisp professionally designed stylized anatomy, no inflated muscles. Warm pale ivory paper with subtle dry lithographic grain. No text, labels, numbers, ruler, grid, decorations, extra heads, background objects or cast shadows. No 3D rendering, no photo, no gradients.
+Draw a strict FRONT elevation only. All four characters squarely face the viewer straight forward, no yaw or pitch, directly frontal torso, feet slightly apart and hands down showing the thumbs. Natural, distinct restrained expressions.
+```
+
+## [背面](anatomy_back.png)与[侧面](anatomy_side.png)
+
+背面输入依次为新正面稿和初始立绘。侧面再加入新背面稿。两次使用相同的首段。
+
+```text
+Create a companion technical orthographic turnaround character model sheet for our original game. Image 1 is the base-body FRONTAL view drawing. It is the main reference for the exact four people, body proportions, silhouette, head size, heights, hairstyles, skin colors, clothing, palette, brushwork, line weight, margins, framing, horizontal spacing, matching landmarks, and scale. Image 2 is the original character identity and illustration style painting only. Do not draw any costumes from image 2. Create a single new 2:1 landscape drawing with the same ink and hard-edged warm gouache technique on cream paper as reference 1, same FOUR adult characters each drawn ONCE side by side. Exact same order from left to right: lean detective with neat dark side part and wire spectacles, stocky powerful bronze-skinned square-jawed crewcut worker Hale with broad shoulders and sturdy calves, shortest adult woman Quer with short dark airy bob and compact athletic frame, tallest long-limbed lean male poet Lucian with flowing chestnut waves. Keep all adult and athletic and the graceful long leg proportions in the first reference. Bare feet, all four in the same opaque fitted charcoal mid-upper-thigh sports shorts, adult woman also wearing same plain opaque dark charcoal sports crop top, all three adult men bare upper bodies. No extra clothes or props. Professional neutral nonsensual reference, subtle stylized anatomical landmarks, crisp delicate ink, no bodybuilder exaggeration or extra definition. Full body, complete heads and bare feet all four, grounded on the SAME baseline, upright standing, neutral level heads with straight gaze ahead, relaxed straight legs, arms hanging with a small low A angle and fingers down. Entire image is ONE ROW, no border, no text, no guidelines, no ground shadows, no environment. Match the height of the key landmarks on the first plate: crown, ears, shoulders, elbows, natural waist, waistband and shorts hem, fingertips, knees, ankle bones, soles.
+```
+
+背面附加要求
+
+```text
+STRICT BACK VIEW ONLY of all four. Turn each person individually 180 degrees on their own spot. The viewer sees ONLY the backs of their heads, ears, upper backs, shoulder blades, triceps, lower backs, backs of knees, calves and heels. No faces visible. Do not reverse the order of the characters. Keep the exact same outline widths, hand position and stature as reference 1. The back panel of the woman's sports top is solid charcoal. All bodies facing directly AWAY from camera in perfect straight rear orthographic projection.
+```
+
+侧面附加要求
+
+```text
+STRICT 90° SIDE PROFILE ONLY OF EVERY PERSON, ALL FOUR LOOKING TO THE LEFT EDGE OF THE PAGE. NO FRONT VIEWS, NO THREE-QUARTER VIEWS WHATSOEVER. Individually rotate each standing figure in place 90 degrees, maintaining the order, height and consistent design. Only one eye and one ear visible on each, nose tip and chin clearly silhouetted on the LEFT, back of head on the RIGHT. Perfect lateral ortho view, level heads. Both legs planted side by side on same plane so far leg is mostly hidden behind near leg, heel on right toes on left. No walking, feet not staggered. The visible arm and hand relaxed down the side of each body, thumb forward, above the outer thigh. Clear uninterrupted outlines of chest, abdomen, back, glutes, knees, calves, heel and foot arch, realistic neutral spine curvature. Show the difference of thickness of these four specific people's bodies. Image 3 is the matched back elevation of the same four - use for shape and consistency only. New drawing must be only the side elevation. Exactly four single profiles on a single row. Preserve ear heights, widths of limbs as seen in profile, shape of hair and identities from the reference art.
+```

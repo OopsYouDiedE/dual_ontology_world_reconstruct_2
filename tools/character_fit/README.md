@@ -17,14 +17,14 @@ godot --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-captur
 
 ## 侦探镜框校验
 
-[脸型对照](../../docs/design/character_fit/detective.html#90)默认仅比较眼镜，脸型是独立的静态试修。原镜框来自提交 `31179c54` 的竖直镜框模型，已随页面保存。仅重取旧版数据时需运行 `node tools/character_fit/snapshot_frames.cjs`。
+[脸型对照](../../docs/design/character_fit/detective.html#90)默认仅比较眼镜，脸型是独立的静态试修。原镜框来自提交 `9053f8c1` 的 1.3 毫米镜框模型，已随页面保存。仅重取旧版数据时需运行 `node tools/character_fit/snapshot_frames.cjs`。
 
 ```text
 node tools/character_fit/check_face.cjs
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_face.py
 ```
 
-头部摆正时，在两侧各取 49 个截面，按每截面的 7 个顶点求中心。校验线径、共面度、下缘朝向和倾角。逆转 7° 后与旧版镜圈比较，分离佩戴角度与框形变化。Blender 另检验 27 组试修参数下的素体自交，并在 9 组新镜框组合中检查镜架与皮肤相交。另比较调整前后镜桥顶点到皮肤的最近距离。
+头部摆正时，在两侧各取 49 个截面，按每截面的 7 个顶点求中心。校验线径、共面度、下缘朝向和倾角。同角度比较投影中心线，保留 7° 的佩戴角度，检验线径是否增至 2.6 毫米。Blender 另检验 27 组试修参数下的素体自交，并在 9 组新镜框组合中检查镜架与皮肤相交。另比较调整前后镜桥顶点到皮肤的最近距离。
 
 ## 编辑与生成
 
@@ -89,14 +89,18 @@ python tools/character_fit/report.py
 
 ## 带发型的素体动作
 
-在根目录运行。网页和出图使用发布的完整蒙皮权重、绑定体、关节变换和姿势修正。前 3 条命令用于重新烘焙。第二条使用和 soma_source.py 相同的 body_lab、Torch、SOMALayer 和本地 correctives_model.pt。最后一条可在 movie 后指定 FFmpeg 路径。
+在根目录运行。网页和出图使用发布的完整蒙皮权重、绑定体、关节变换和姿势修正。前 5 条命令用于重新烘焙。运行 native_actions.py 及调用 bake 时使用和 soma_source.py 相同的 body_lab、Torch、SOMALayer 和本地 correctives_model.pt。最后一条可在 movie 后指定 FFmpeg 路径。
 
 ```text
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/body_weights.py
 python tools/character_fit/native_actions.py
+python tools/character_fit/anatomy_fit.py
+python -c "import sys; sys.path.insert(0,'tools/character_fit'); from native_actions import bake; bake(calibrated=True)"
 python tools/character_fit/pack_actions.py
 node tools/character_fit/check_actions.cjs
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_actions.py
+node tools/character_fit/check_actions.cjs --bare
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_actions.py -- --bare
 node tools/character_fit/compare_actions.cjs
 node tools/character_fit/body_actions.cjs
 node tools/character_fit/body_actions.cjs movie
@@ -109,6 +113,12 @@ node tools/character_fit/body_actions.cjs movie
 3. `pack_actions.py` 保存全部原生权重、每个动作的 16 个目标采样及共用的初始状态。修正按 0.005 毫米步长量化。用实际存储的旋转再次反解初始绑定，避免四元数转换造成的误差。`body_motion.js` 在相邻采样间对旋转做短弧归一化线性插值，再用完整权重执行线性混合蒙皮，最后复制 UV 拆点。关闭“姿势修正”会冻结 A 姿修正，保留相同骨架运动。
 
 四人各四个动作，每条路径检查初始姿势、16 个目标采样和 16 个中点，共 528 个样本。开启修正后，UV 拆点重合，Blender 未检出非相邻四边面自交。关键帧关节位置与离线计算一致，转台顶点相对拟合后 Torch 蒙皮的最大距离小于 0.005 毫米，初始姿势小于 0.001 毫米。此验证衡量实现一致性，未验证连续时间的所有姿势、解剖准确性或毛发与衣物碰撞。
+
+### 原画校准
+
+`anatomy_fit.py` 从三个方向的原画读取各人物基线、头顶和轮廓跨度。对腰、髋、大腿的横向遮挡和膝位使用手工标注，换图时需一起更新。横向和厚度各有五个受限参数，校准时固定手指、头颈和足部，并保留肘窝和膝窝的截面。脚底余量只从素体动作的根平移扣除，头发和眼镜随同下移。
+
+校准参数写入 `studies/anatomy_fit.json`。重新运行构建命令的 `--save` 步骤可同步母版的 `Bare anatomy study` 形态键。打包时核对两次烘焙的姿势修正完全一致，保留一份共享修正。新增的 `models/anatomy_rig.js` 单独保存校准绑定与变换。两套绑定分别检查 528 个样本，原算法对照仍使用未校准绑定。
 
 ### 对照简化驱动
 

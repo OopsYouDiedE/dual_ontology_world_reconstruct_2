@@ -17,9 +17,18 @@ const BodyMotion=(()=>{
   const influence=unpack(Float32Array,weights.weights)
   const count=weights.count,bones=weights.names.length
   const stride=7*(bones+1) // The last transform is a separate head attachment.
+  const fitted=new WeakMap()
+  function calibrated(m,table){
+    if(!fitted.has(m)){
+      const rig=table[m.info.key]
+      if(!rig)throw Error('Missing calibrated binding for '+m.info.key)
+      fitted.set(m,{...m,anatomyRig:rig})
+    }
+    return fitted.get(m)
+  }
   function bind(m){
     if(cache.has(m))return cache.get(m)
-    const rig=rigs[m.info.key],copies=new Set(m.info.uvCopies)
+    const rig=m.anatomyRig||rigs[m.info.key],copies=new Set(m.info.uvCopies)
     const map=[],extra=new Set()
     for(let i=0,j=-1;j<count-1;i++){
       if(!copies.has(i))j++
@@ -28,7 +37,7 @@ const BodyMotion=(()=>{
     while(copies.has(map.length))map.push(count-1)
     for(const g of m.batches)if(['hair','eyes','lids','muscles','glasses'].includes(g.piece))
       for(let i=g.offset;i<g.offset+g.count;i++)extra.add(m.tri[i])
-    const state={map,extra,rig,pivots:unpack(Float32Array,rig.pivots),clips:{},rest:unpack(Float32Array,rig.bind),
+    const state={map,extra,rig,source:rigs[m.info.key],pivots:unpack(Float32Array,rig.pivots),clips:{},rest:unpack(Float32Array,rig.bind),
       ids:unpack(Uint16Array,rig.active),initial:unpack(Float32Array,rig.neutral)}
     cache.set(m,state)
     return state
@@ -37,7 +46,7 @@ const BodyMotion=(()=>{
     const {rig,ids,initial,rest}=state
     if(!state.clips[name]){
       const src=rig.clips[name]
-      state.clips[name]={motion:unpack(Float32Array,src.motion),offset:unpack(Int16Array,src.offset)}
+      state.clips[name]={motion:unpack(Float32Array,src.motion),offset:unpack(Int16Array,state.source.clips[name].offset)}
     }
     const {motion,offset}=state.clips[name]
     const frame=Math.min(1,Math.max(0,t))*rig.steps
@@ -108,6 +117,6 @@ const BodyMotion=(()=>{
     }
     return {points,parents:weights.parents,names:weights.names}
   }
-  return {poses,deform,bind,skeleton}
+  return {poses,deform,bind,skeleton,calibrated}
 })()
 if(typeof module!=='undefined')module.exports=BodyMotion

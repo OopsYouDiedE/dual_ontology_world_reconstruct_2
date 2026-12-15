@@ -49,6 +49,8 @@
       <nav id="portrayal"><button value="color">着色</button><button value="clay">灰模</button><button value="plain">底色</button><button id="strain" value="strain">布面形变</button></nav>
       <label><input id="wire" type="checkbox">显示布线</label>
       <label id="optMotion">姿势 <select id="motion"><option value="signature">各自动作</option><option value="walk">迈步</option><option value="brace">屈膝前伸</option><option value="wave">举手示意</option></select></label>
+      <a id="anatomyLink" href="anatomy.html">素体三视图 ↗</a>
+      <label id="optAnatomy" title="按独立三视图校准体宽、厚度和膝位，赤脚落地"><input id="anatomy" type="checkbox" checked>素体校准</label>
       <label id="optRig" title="青色为关节，橙色为扭转骨骼。穿透显示。"><input id="rig" type="checkbox">骨架</label>
       <label id="optCorrect" title="启用 SOMA-X 在绑定空间计算的姿势修正。关闭后仍使用全部原生蒙皮权重。"><input id="correct" type="checkbox" checked>姿势修正</label>
       <label id="optBodyHair"><input id="bodyHair" type="checkbox" checked>保留头发</label>
@@ -117,6 +119,7 @@
 <script src="pose.js"></script>
 <script src="models/limb_weights.js"></script>
 <script src="models/pose_offsets.js"></script>
+<script src="models/anatomy_rig.js"></script>
 <script src="body_motion.js"></script>
 <script src="studio.js"></script>
 </body></html>

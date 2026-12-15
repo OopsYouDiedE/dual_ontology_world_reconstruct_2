@@ -2,7 +2,7 @@
 import json
 import numpy as np
 from scipy.interpolate import PchipInterpolator
-from scipy.optimize import brentq
+from scipy.optimize import brentq, minimize
 from detective_net import section, joint, read, sample, skinF, v
 import shirt_patterns as art
 
@@ -30,6 +30,44 @@ def limits():
         yield np.round(v[ids, 2]*1000).astype(int)[[v[ids,2].argmin(), v[ids,2].argmax()]]
 
 
+def regularize(p, pins=None):
+    """Relax internal vertices using edge energy and a barrier on every corner."""
+    good = np.isfinite(p[:,:,0])
+    moving = np.zeros_like(good)
+    moving[1:-1,1:-1] = np.logical_and.reduce(
+        [good[i:i+len(p)-2,j:j+p.shape[1]-2] for i in range(3) for j in range(3)])
+    if pins is not None:
+        moving[pins] = False
+    q = np.nan_to_num(p)/10
+    keep = q.copy()
+    corners = (np.s_[:-1,:-1],np.s_[:-1,1:],np.s_[1:,1:],np.s_[1:,:-1])
+    active = np.logical_and.reduce([good[c] for c in corners])
+    def objective(x):
+        q[moving] = x.reshape(-1,2)
+        loss = .004*np.sum((q-keep)**2)
+        grad = .008*(q-keep)
+        for i,j,k in [(corners[t],corners[(t+1)%4],corners[t-1]) for t in range(4)]:
+            u,w = q[j]-q[i],q[k]-q[i]
+            det = u[:,:,0]*w[:,:,1]-u[:,:,1]*w[:,:,0]
+            det[~active] = 1
+            safe = np.maximum(det,.02)
+            norm = (u*u+w*w).sum(2)
+            loss += np.sum((.5*norm+.24*norm/safe-.32*np.log(safe)+
+                            1000*np.minimum(det-.02,0)**2)*active)
+            scale = (.32/safe+.24*norm/safe**2)*active
+            scale[det<.02] = 2000*(.02-det[det<.02])
+            factor = ((1+.48/safe)*active)[:,:,None]
+            du = u*factor - (scale[:,:,None]*w[:,:,::-1])*[1,-1]
+            dw = w*factor + (scale[:,:,None]*u[:,:,::-1])*[1,-1]
+            grad[j] += du
+            grad[k] += dw
+            grad[i] -= du+dw
+        return loss,grad[moving].ravel()
+    result = minimize(objective,q[moving].ravel(),jac=True,method='L-BFGS-B',
+                      options={'maxiter':100,'ftol':1e-9})
+    p[moving] = result.x.reshape(-1,2)*10
+
+
 class Chart:
     def __init__(self, name, title, size, subtitle):
         self.name = 'detective-'+name
@@ -47,25 +85,43 @@ class Chart:
     def text(self, x, y, s, size=20, bold=False):
         art.label(x, y, s, size, art.ink, bold, 'lm')
 
-    def add(self, key, desc, grid, x, y, flip=False):
+    def add(self, key, desc, grid, x, y, flip=False, extension=None):
         p = grid.copy().astype(float)
+        if extension is not None:
+            # L-shaped cut, with shared vertices across the whole internal join.
+            wide = np.full((len(p)+len(extension)-1,p.shape[1],2),np.nan)
+            wide[:len(p)] = p
+            assert np.array_equal(extension[0],p[-1,:extension.shape[1]])
+            wide[len(p):,:extension.shape[1]] = extension[1:]
+            p = wide
+        if key.startswith(('front_', 'skirt_', 'upper_', 'back_', 'fly_')):
+            pins = np.s_[:11,9:12] if key.startswith('back_') and self.name=='detective-trouser-net' else None
+            regularize(p,pins)
         if flip:
             p[:,:,0] *= -1
             p = p[:,::-1]
-        p += [x,y]-p.min(axis=(0,1))
-        ids = np.arange(p.size//2).reshape(p.shape[:2])+len(self.points)
-        self.points.extend(p.reshape(-1,2))
+        p += [x,y]-np.nanmin(p,axis=(0,1))
+        valid = np.isfinite(p[:,:,0])
+        ids = np.full(valid.shape,-1)
+        ids[valid] = np.arange(valid.sum())+len(self.points)
+        self.points.extend(p[valid])
         self.parts[key] = ids
         a,b,c,d = p[:-1,:-1],p[:-1,1:],p[1:,1:],p[1:,:-1]
         for i,j,k in [(a,b,c),(b,c,d),(c,d,a),(d,a,b)]:
-            area = np.linalg.det(np.stack([j-i,k-i],axis=-1))
-            if area.min() <= .01:
-                raise ValueError((key, np.unravel_index(area.argmin(),area.shape), area.min()))
+            u,w = j-i,k-i
+            area = u[:,:,0]*w[:,:,1]-u[:,:,1]*w[:,:,0]
+            if np.nanmin(area) <= .01:
+                raise ValueError((key, np.unravel_index(np.nanargmin(area),area.shape), np.nanmin(area)))
         for lines in (p,p.transpose(1,0,2)):
             for row in lines:
-                art.line(row,'#93a8ae',1)
+                art.line(row[np.isfinite(row[:,0])],'#93a8ae',1)
             for row in lines[::len(lines)-1]:
-                art.line(row,art.ink,2)
+                art.line(row[np.isfinite(row[:,0])],art.ink,2)
+        if extension is not None:
+            view = p[:,::-1] if flip else p
+            j,k = len(grid)-1,extension.shape[1]-1
+            art.line(view[j,k:],art.ink,2)
+            art.line(view[j:,k],art.ink,2)
         self.text(x,y-25,desc,18,True)
         return ids[:,::-1] if flip else ids
 
@@ -74,6 +130,7 @@ class Chart:
         art.line(np.array(self.points)[ids],color,3)
 
     def pair(self, name, a, b, color=blue):
+        assert min(a)>=0 and min(b)>=0
         p = np.array(self.points)
         u,v = dist(p[a]),dist(p[b])
         if len(a)!=len(b) or abs(u-v)>.05:
@@ -87,6 +144,7 @@ class Chart:
         faces = {}
         for name,g in self.parts.items():
             faces[name] = np.stack([g[:-1,:-1],g[:-1,1:],g[1:,1:],g[1:,:-1]],axis=-1).reshape(-1,4)
+            faces[name] = faces[name][(faces[name]>=0).all(axis=1)]
         n = sum(map(len,faces.values()))
         h = self.size[1]
         art.line([(45,h-155),(self.size[0]-45,h-155)],art.ink,2)

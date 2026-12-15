@@ -51,5 +51,5 @@ def check(key):
 
 
 if __name__=='__main__':
-    for key in sys.argv[1:] or ['trouser']:
+    for key in sys.argv[1:] or ['trouser','tailcoat']:
         check(key)

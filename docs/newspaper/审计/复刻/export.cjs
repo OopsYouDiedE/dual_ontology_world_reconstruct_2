@@ -79,6 +79,10 @@ async function travelIssue(page,id) {
   assert(records[0].reading.includes("鐵道與山水遊覽報"));
   assert(records[0].reading.includes("十圓可遊西湖否"));
   assert(records[3].reading.includes("六圓五角八分"));
+  const copy=records.map(r=>r.reading).join("\n");
+  const clock=/([01][0-9]|2[0-3])時[0-5][0-9]分/g;
+  assert.equal(copy.match(clock)?.length,26,"NP-19 train and boat times");
+  assert(!/[0-9０-９]/.test(copy.replace(clock,"")),"NP-19 non-clock numerals must be Chinese");
   return {...meta,...records[0],status:"旅行周报",continuations:records.slice(1)};
 }
 

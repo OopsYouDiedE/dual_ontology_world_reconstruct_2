@@ -130,7 +130,14 @@ L=42
 U=blend(crown,blend([(b-a-end)/2,sleeve],[(b-a+end)/2,sleeve],2*N),L)
 # Preserve cap boundary, grade smoothly toward the narrower wrist.
 relax(U,115)
-C=blend(blend([0,0],[cuff,0],2*N),blend([0,55],[cuff,55],2*N),6)
+# Two 20.5 mm intakes. Keep the vent on a straight grain line.
+folds=(14,21)
+widths_mm=np.full(2*N,cuff/(2*N-4))
+for k in folds:widths_mm[k:k+2]=10.25
+for j in range(10):
+    shift=np.r_[0,np.cumsum(widths_mm)]-np.linspace(0,end,2*N+1)
+    U[-1-j,:,0]+=shift*(1-j/10)
+C=blend(blend([0,0],[cuff,0],2*N-4),blend([0,55],[cuff,55],2*N-4),6)
 
 dist=np.r_[0,np.cumsum(np.linalg.norm(np.diff(fn,axis=0),axis=1)),length(fn)+np.cumsum(np.linalg.norm(np.diff(backneck[::-1],axis=0),axis=1))]
 def band():
@@ -159,7 +166,7 @@ def plot():
     def label(x,y,s,size=22,anchor='mm'):
         p.text((x*scale,y*scale),s,font=ImageFont.truetype('msyh.ttc',size*scale),fill='#193743',anchor=anchor)
     label(55,54,'侦探   /   正装衬衫     01    平铺网格',35,'lm')
-    label(2045,54,'净样   ·   毫米   /   线框为实际解算网格   /   不含缝份和衬布',23,'rm')
+    label(2045,54,'净样修订 B   ·   毫米   /   线框为实际解算网格   /   不含缝份和衬布',23,'rm')
     cells=[(592,136),(1048,120),(1048,282),(1504,136),(230,161),(1866,161),
            (390,941),(970,930),(1430,944),(1800,944)]
     n=0
@@ -182,6 +189,9 @@ def plot():
                 for j in (0,-1):line(r[:K+1 if i==1 else N-K+1,j],'#1469b2',6)
             if i>=4:
                 line(r[0],'#1469b2',6)
+                for k in folds:
+                    line(r[-5:,k+1],'#aa482f',4)
+                    line(r[-1,k:k+3],'#aa482f',8)
                 line(r[-vent-1:,slit],'#ad3823',6)
                 line(r[-1],'#7d519b',6)
         if i>=8: line(r[0],'#7d519b',6)
@@ -194,7 +204,7 @@ def plot():
             z=np.linalg.det(np.stack([b-a,c-a],axis=-1))
             assert z.min()*z.max()>0,(i,z.min(),z.max())
     label(50,1133,f'素体截面    胸围 {chest:.0f}    腰围 {waist:.0f}    颈根 {neck:.0f}    上臂 {biceps:.0f}    腕围 {hand:.0f}         /         成衣    胸围 {4*B:.0f}    腰围 {4*W:.0f}    袖山高 {cap:.1f}          /          {n} 个四边面',24,'lm')
-    label(50,1191,'蓝色    袖山与袖窿          玫红    育克下缘          紫色    袖口收量接克夫          红色短线    后袖衩          双层件用单层中面表示，袖衩贴边暂略',21,'lm')
+    label(50,1191,'蓝色    袖山与袖窿          玫红    育克下缘          紫色    袖口收量接克夫          红色短线    袖衩与两处折褶          双层件用单层中面表示，袖衩贴边暂略',21,'lm')
     im.resize((2100,1230),Image.Resampling.LANCZOS).save(studio/'evidence/detective-net.png')
     im.resize((1155,676),Image.Resampling.LANCZOS).save(work/'net-small.png')
 if __name__=='__main__':plot()

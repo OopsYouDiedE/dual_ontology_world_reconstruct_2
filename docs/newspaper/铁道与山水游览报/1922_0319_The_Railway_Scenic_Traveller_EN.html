@@ -268,6 +268,81 @@ p.noindent { text-indent: 0; }
 .budget td { padding:0; font:inherit; text-align:left }
 .budget td:last-child { text-align:right; font-variant-numeric:tabular-nums }
 .budget tr:last-child { border-top:1px solid; font-weight:bold }
+
+/* One forme, several jobs of type. Keep display faces out of the body copy. */
+.sheet .sheet-frame, .sheet .sheet-inner { border:0 }
+.sheet .ear-box { border:1px solid }
+.sheet .ear-inner { border:none }
+.mast-tbl td:last-child .ear-en-h { font:italic 800 14px "Playfair Display",serif }
+.sheet-inner h1.mast-en { font:700 44px/.99 "Local-GrenzeGotisch",serif; text-transform:none; letter-spacing:-.5px; margin:2px 0 5px }
+.mast-en small { display:block; font:700 11px/1.2 "Local-OldStandard",serif; letter-spacing:3px; text-transform:uppercase }
+.sheet-inner .mast-sub-en { font:italic 11px/1.2 "IM FELL English",serif }
+.sheet .special-ribbon { letter-spacing:1.6px; border-block:1px solid; padding:2px 0 }
+.sheet-inner .sec-bar-en { border:0; border-top:1px solid; text-align:center; padding:3px 0 1px; font:600 10px/1.25 Oswald,sans-serif; letter-spacing:.9px }
+.sheet .art-h-en { font:900 24px/1.06 "Playfair Display",serif; text-wrap:balance }
+.sheet:nth-of-type(2) .art-h-en { font:700 25px/1.05 "Local-OldStandard",serif; text-transform:uppercase }
+.sheet:nth-of-type(3) .art-h-en { font:italic 800 23px/1.1 "Playfair Display",serif }
+.sheet p.en { line-height:1.29; hyphens:auto; hyphenate-limit-chars:6 3 3 }
+.sheet p.en.compact { line-height:1.26 }
+.sheet .focus { font:13px/1.2 "Local-OldStandard",serif; hyphens:auto }
+.sheet .focus h3 { font:italic 800 22px/1.08 "Playfair Display",serif }
+.sheet .wire h3 { font:700 22px/1.14 Oswald,sans-serif; text-transform:uppercase; letter-spacing:.7px }
+.sheet .wire strong { font:700 18px/1.1 "Local-OldStandard",serif; font-variant-numeric:tabular-nums }
+.sheet:nth-of-type(2) .focus h3 { font:700 21px/1.1 "Local-OldStandard",serif }
+.sheet:nth-of-type(3) .focus h3 { font:900 21px/1.2 Fraunces,serif; text-transform:uppercase }
+.sheet .budget h3 { font:700 23px/1.16 "Local-OldStandard",serif }
+.sheet table.press-tbl { border:0; border-bottom:1px solid; font-variant-numeric:tabular-nums }
+.sheet table.press-tbl th { border:0; border-block:1px solid; letter-spacing:.25px }
+.sheet table.press-tbl td { border:0; vertical-align:baseline; padding-block:2.3px }
+.sheet table.press-tbl td+td, .sheet table.press-tbl th+th { border-left:1px solid #777 }
+.sheet .plate-box { border:0; padding:0; position:relative }
+.sheet .plate-box img { filter:grayscale(1) contrast(1.12) }
+.sheet .plate-box::after { content:""; position:absolute; inset:0 0 0; pointer-events:none;
+  background:radial-gradient(circle, #171717 0 19%, transparent 32%) 0 0 / 1.55px 1.55px;
+  mix-blend-mode:multiply; opacity:.21 }
+.sheet .plate-cap { position:relative; z-index:1; font:italic 10px/1.12 "IM FELL English",serif; text-align:center }
+.local-news { margin-top:8px; padding:6px 0 0; border-top:3px double; font:11px/1.21 "Local-OldStandard",serif; text-align:justify; hyphens:auto }
+.local-news h3 { margin:0 0 4px; text-align:center; font:400 17px/1.1 "Local-IMFellEnglishSC",serif }
+.local-news p { margin:0 0 4px }
+.local-news b { font:600 10px Oswald,sans-serif; letter-spacing:.45px }
+.sheet .ad-quad td:first-child .ad-card { border:3px double }
+.sheet .ad-quad td:first-child .ad-wood { font:400 27px/1.05 "Pinyon Script",cursive; letter-spacing:0 }
+.sheet .ad-quad td:nth-child(2) .ad-card { border:0; border-block:2px solid }
+.sheet .ad-quad td:nth-child(2) .ad-wood { font:700 20px/1.06 Oswald,sans-serif; letter-spacing:.25px }
+.sheet .ad-quad td:nth-child(3) .ad-card { border:1px solid }
+.sheet .ad-quad td:nth-child(3) .ad-wood { font:900 15px/1.2 "Playfair Display",serif; letter-spacing:0 }
+.sheet .ad-quad td:last-child .ad-card { border:2px solid; padding:2px }
+.sheet .ad-quad td:last-child .ad-wood { font:400 14px/1.25 "Local-Rye",serif; letter-spacing:0 }
+.sheet .ad-quad .ad-p-en { line-height:1.19; hyphens:auto }
+.sheet .ad-quad .ad-banner,.sheet .ad-quad .ad-banner-red { padding:2px 0; margin-bottom:3px }
+.sheet .ad-quad td:first-child .ad-f-en { font:italic bold 10px "Local-OldStandard",serif; text-transform:none }
+.sheet .ad-quad td:nth-child(3) .ad-f-en { font:700 10px "Local-OldStandard",serif }
+
+/* Paid notices are set to the measure of the adjoining column. */
+.small-ad,.classified { border-top:1px solid; margin:5px 0 0; padding:3px 0 0; font:10px/1.18 "Local-OldStandard",serif; text-align:justify }
+.classified { text-align:center; border-block:1px solid; font-size:11px; padding:5px 0 }
+.ads { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; border-block:1px solid; padding:5px 0; margin-top:7px; font:11.5px/1.16 "Local-OldStandard",serif }
+.ads>div,.river-ad { padding:3px 6px; text-align:center }
+.ads>div+div:not(.display-ad) { border-left:1px solid }
+.ads em,.river-ad em { display:block; font:italic 13px/1.15 "IM FELL English",serif }
+.ads strong,.river-ad strong { display:block; margin:2px 0 }
+.ads hr { border:0; border-top:1px solid; width:36%; margin:4px auto }
+.display-ad { border:3px double }
+.condensed,.script,.slab { display:block; margin:0 auto 3px }
+.condensed { font:700 19px/1.1 Oswald,sans-serif }
+.slab { font:400 17px/1.15 "Local-Rye",serif }
+.script { font:400 26px/1.02 "Pinyon Script",cursive }
+.river-ad { margin-top:6px; font:11px/1.13 "Local-OldStandard",serif }
+.river-ad small,.air-notices small { font:600 10px/1.2 Oswald,sans-serif; letter-spacing:1.5px }
+.river-ad div { font:bold 13px/1.3 "Local-OldStandard",serif; letter-spacing:.8px }
+.river-ad .condensed { font-size:29px; letter-spacing:1px }
+.river-ad em,.air-notices em { font-size:16px; margin:2px 0 }
+.berth-ad { line-height:1; margin-top:3px; padding-top:2px }
+.quays { grid-template-columns:1fr 1fr; padding:3px 0; font-size:11px }
+.quays .condensed,.quays .slab { font-size:15px }
+.air-notices { grid-template-columns:5fr 3fr 4fr; font-size:11.5px }
+.air-notices .condensed { font-size:18px }
+.air-notices .display-ad .condensed { font-size:28px }
 </style>
 <link rel="stylesheet" id="press-fresh-paper" data-stock="newsprint" href="../fonts/fresh_print_paper.css">
 <link rel="stylesheet" href="../fonts/letterpress_ink.css">
@@ -296,9 +371,9 @@ p.noindent { text-indent: 0; }
             </div></div>
           </td>
           <td style="text-align:center;padding:0 2mm;">
-            <h1 class="mast-en">The Railway &amp; Scenic Traveller</h1>
+            <h1 class="mast-en"><small>The</small>Railway &amp; Scenic Traveller</h1>
             <div class="mast-sub-en">
-              <span class="red-stamp">SPRING SPECIAL · 4 PAGES</span> &nbsp; Weekly Gazette of Rail, River &amp; Resort Life · Shanghai
+              A Weekly Gazette of Railways, River Steamers and Places of Resort.
             </div>
           </td>
           <td class="ear-cell">
@@ -309,8 +384,6 @@ p.noindent { text-indent: 0; }
           </td>
         </tr>
       </table>
-
-
 
       <table class="dateline-tbl">
         <tr>
@@ -327,12 +400,12 @@ p.noindent { text-indent: 0; }
       <table class="cols-tbl">
         <tr>
           <td style="width:65%;">
-            <div class="sec-bar-en red">[PAGE ONE FEATURE] LOW-WATER JOURNEY INTO SHU (PART II)</div>
-            <h2 class="art-h-en" style="text-align:center;">Three-Hundred-Foot Fir Derricks of Zigong &amp; the Spring Waters of Kiating</h2>
+            <div class="sec-bar-en red">INTO SHU AT LOW WATER. — II.</div>
+            <h2 class="art-h-en" style="text-align:center;">Among the Salt Wells of Zigong</h2>
             <p class="byline-en">By Shen Chi-ching, Our Special Travelling Correspondent</p>
 
             <div class="plate-box">
-              <img src="./assets/copperplate_zigong_derricks.jpg" alt="Zigong Fir Brine Derricks and Salt Barges along the Fuxi River" style="height:58mm;object-fit:cover;object-position:center 40%;">
+              <img src="./assets/copperplate_zigong_derricks.jpg" alt="Zigong Fir Brine Derricks and Salt Barges along the Fuxi River" style="height:57mm;object-fit:cover;object-position:center 40%;">
               <div class="plate-cap">Plate I — Fir-timber brine-well derricks, furnace sheds, and flat-bottomed salt barges along the Fuxi River at Tzeliutsing (Zigong), reproduced from original field photography.</div>
             </div>
 
@@ -344,9 +417,10 @@ p.noindent { text-indent: 0; }
                   <p class="en" style="margin-bottom:0;">Inspecting the percussion rigs, I learned how drillers suspend iron fishtail chisels from flat bamboo cables, pounding rock via treadle beams while lining upper strata with cedar casings sealed in tung-oil putty to exclude fresh groundwater. A single deep bore may require five to seven years and tens of thousands of dollars—yet a rich gas well can fire hundreds of salt pans at once.</p>
                 </td>
                 <td class="split-right" style="width:50%;">
-                  <p class="en">Wealthy guildhalls of Shensi, Shansi, and Hupeh merchants crowd the ridges with upturned eaves rivaling provincial capitals; inside the Western Shensi Guildhall, Szechwan opera gongs resound through carved timber galleries. On the Fuxi River, salt barges queue bow-to-stern, relying on stone sluice-weirs that impound and release the stream to float cargoes down to Luchow and the Yangtze. That evening I supped with salt brokers at an old town tavern on local boiled spiced beef, paper-thin hearth-cured beef, and fresh white bean-curd dipped in well-salt and fragrant chilli oil—clean and brisk beside the fiery tallow cauldrons of Chungking. Our party of three paid eighty cents Mex. in all.</p>
+                  <p class="en">Wealthy guildhalls of Shensi, Shansi, and Hupeh merchants crowd the ridges with upturned eaves rivaling provincial capitals; inside the Western Shensi Guildhall, Szechwan opera gongs resound through carved timber galleries. On the Fuxi River, salt barges queue bow-to-stern, relying on stone sluice-weirs that impound and release the stream to float cargoes down to Luchow and the Yangtze. That evening I supped with salt brokers at an old town tavern on local boiled spiced beef, paper-thin hearth-cured beef, and fresh white bean-curd dipped in well-salt and fragrant chilli oil—clean and brisk beside the fiery tallow cauldrons of Chungking. Our party of three paid eighty cents in all.</p>
                   <p class="en">Three days' further march west past Kungtsing and Jungchow brought me to Kiating (Loshan), where the Min, Qingyi, and Tatu rivers unite beneath Mount Lingyun. Melting snows from the western ranges have already widened the green channel by several yards since the New Year. Where the three currents once wrecked countless timber boats, the Tang monk Haitung carved a two-hundred-foot stone Maitreya Buddha into the red sandstone cliff to calm the waters. Ferry skiffs ply continuously beneath its moss-streaked feet; on clear mornings, the snow-capped Golden Summit of Mount Omei glimmers faintly on the western horizon.</p>
                   <p class="en" style="margin-bottom:0;">A full month of steamer and chair travel from Ichang to Kiating convinces me that the ingenuity and wealth of inner Shu surpass all report heard along the coastal treaty ports.</p>
+                  <p class="small-ad"><b>GOING UP TO OMEI?</b> Chairs and coolies engaged at the ferry. Enquire of Liu, South Gate, Kiating.</p>
                 </td>
               </tr>
             </table>
@@ -362,11 +436,6 @@ p.noindent { text-indent: 0; }
                 The airship tapped them straight back. Down the stairs she ran, slip in hand, asking everyone she met, “Can you read my writing?”
               </article>
 
-
-
-
-
-
               </div>
             </div>
 
@@ -378,16 +447,12 @@ p.noindent { text-indent: 0; }
                 <br><i>Chou, Fourth Avenue. &nbsp; Our reply on page four.</i>
               </article>
 
-
-
-
-
                 <hr class="dotted-rule">
                 <p class="en noindent compact" style="margin-bottom:0;"><span class="en-loc">KIATING &amp; HEARTH BEEF —</span> Ferry to the Giant Buddha cliff costs 10 coppers; climb Lingyun Temple before 9 a.m. for Mount Omei's snows. Zigong's crisp spiced <i>huobianzi</i> beef (45¢/catty) makes prized road fare.</p>
               </div>
             </div>
 
-            <div class="sec-bar-en" style="margin-top:1.4mm;">[CHUNGKING–ZIGONG–KIATING ROAD STAGES]</div>
+            <div class="sec-bar-en" style="margin-top:1.4mm;">CHUNGKING–ZIGONG–KIATING ROAD STAGES</div>
             <table class="press-tbl" style="margin:0;">
               <thead>
                 <tr>
@@ -406,12 +471,17 @@ p.noindent { text-indent: 0; }
               </tbody>
             </table>
             <p class="en noindent compact" style="margin:1.2mm 0 0;font-size:6.55pt;color:#3d3226;"><span class="en-loc">POST &amp; TELEGRAPH —</span> Second-class Imperial Post and telegraph offices operate at Yungchwan, Yungchang, Zigong, and Kiating for mail and Szechwan-dollar remittances.</p>
+            <aside class="local-news">
+              <h3>Notes by the Way.</h3>
+              <p><b>VISITORS AT THE WELLS.</b> On holidays the salt works admit trippers to the winding cage. “When I was a boy,” said an old hand, “we were afraid to go up there for wages. Now they pay to go up.”</p>
+              <p><b>THE NIGHT SHIFT.</b> A Shanghai factory hired two third-class carriages for an excursion to the Plum Garden. Men on the night shift write to ask when their turn will come. The blossom, they point out, will not wait.</p>
+            </aside>
           </td>
         </tr>
       </table>
 
       <div class="bottom-band">
-        <div class="sec-bar-en" style="margin-bottom:0.9mm;">[SOUTHERN SZECHWAN SALT-FIELD TARIFFS &amp; OVERLAND HIRE] (VERIFIED MARCH, CHENGXIAN XI · MEX. $)</div>
+        <div class="sec-bar-en" style="margin-bottom:0.9mm;">SOUTHERN SZECHWAN SALT-FIELD TARIFFS &amp; OVERLAND HIRE (VERIFIED MARCH, CHENGXIAN XI · IMPERIAL DOLLARS)</div>
         <table class="strip-grid">
           <tr>
             <td style="width:33%;"><p class="en noindent compact" style="margin:0;"><span class="en-loc">SALT &amp; LOCAL PRODUCE —</span> Zigong loose pan-salt $4.20/picul, cake-salt $4.80; cured <i>huobianzi</i> beef 45¢/catty; Yungchang folding fans 12¢–30¢.</p></td>
@@ -420,6 +490,11 @@ p.noindent { text-indent: 0; }
           </tr>
         </table>
       </div>
+      <aside class="ads first-ads">
+        <div class="display-ad"><b class="slab">THE SALT WELLS</b><em>By chair from Lungchang.</em>Two bearers, $1.20 to $1.50 a day, board included. Straw sandals extra in wet weather. Apply at the posting inn, opposite the east gate.</div>
+        <div><b class="condensed">BEFORE YOU LEAVE SHANGHAI</b>Have your trunk marked in Chinese and English. Strong canvas covers, brass corner pieces and stout leather straps fitted while you wait.<em>Wong Bros., opposite North Station.</em></div>
+        <div><b class="script">A Taste of Szechwan</b>Our spiced beef is cut thin as paper. Packed in waxed paper for the journey. Forty-five cents the catty.<em>At the ferry steps, Kiating.</em></div>
+      </aside>
 
     </div>
   </div>
@@ -440,8 +515,8 @@ p.noindent { text-indent: 0; }
         </table>
       </div>
 
-      <div class="sec-bar-en red">[SPRING SPECIAL MONOGRAPH · PART I] HYDROGRAPHY, GEOLOGY &amp; NAVIGATION</div>
-      <h2 class="art-h-en" style="text-align:center;font-size:13.4pt;">The Three Gorges Water System: Basin Hydrology, Rapids Geology &amp; Spring Channels</h2>
+      <div class="sec-bar-en red">FROM OUR RIVER CORRESPONDENT.</div>
+      <h2 class="art-h-en" style="text-align:center;">The Spring Rise in the Three Gorges</h2>
       <p class="byline-en">By Ku Wei-han, Hydrographic Correspondent · Compiled with Ichang Maritime Customs River Records</p>
 
       <table class="split-tbl" style="margin-bottom:1.6mm;">
@@ -453,7 +528,7 @@ p.noindent { text-indent: 0; }
             </div>
           </td>
           <td class="split-plain-right" style="width:49%;">
-            <div class="sec-bar-en" style="margin-bottom:0.75mm;">[THREE GORGES REACHES, WIDTH &amp; FLOOD RANGE]</div>
+            <div class="sec-bar-en" style="margin-bottom:0.75mm;">THREE GORGES REACHES, WIDTH &amp; FLOOD RANGE</div>
             <table class="press-tbl" style="margin:0 0 1.2mm;">
               <thead>
                 <tr>
@@ -473,6 +548,15 @@ p.noindent { text-indent: 0; }
             </table>
             <p class="en noindent compact" style="margin:0 0 1.1mm;"><span class="en-loc">HYDROGRAPHIC SUMMARY —</span> Seven Customs signal stations guard the 120-mile gorge run. March freshets have already lifted the Ichang gauge from zero to 7 ft. 5 in., accelerating mid-channel flow to 7–8 knots.</p>
             <p class="en noindent compact" style="margin:0;"><span class="en-loc">DRAUGHT &amp; ANCHORAGE RULE —</span> Twin-screw steamers drawing under five feet clear Kungling and Hsin-tan safely once the Ichang gauge passes two feet; when summer floods top 40 feet, whirlpools compel strictly daylight steaming.</p>
+            <aside class="display-ad river-ad">
+              <small>REGULAR SPRING SERVICE &nbsp; • &nbsp; DAYLIGHT PASSAGES</small>
+              <b class="condensed">UP THE GORGES</b>
+              <em>Ichang to Chungking in Four Days.</em>
+              <div>TIENFU STEAMSHIP COMPANY</div>
+              Steamers leave both ports on the 3rd, 6th and 9th of each ten-day period. Two days down. Boats lie by at night.
+              <strong>Saloon, with meals, $22. &nbsp; Cabin, $12. &nbsp; Deck, $5.50.</strong>
+              Apply to the Company’s Office on the Bund, Ichang.
+            </aside>
           </td>
         </tr>
       </table>
@@ -486,6 +570,7 @@ p.noindent { text-indent: 0; }
             <div class="sub-h-en">II. Rapids Geology &amp; Seasonal Regimes</div>
             <p class="en compact">The Gorges owe their peril not merely to constriction, but to weathered sandstone and shale landslides choking the bed. River regimes follow four seasons: <i>Winter Low Water</i> (Nov.–Feb., Ichang gauge near zero, reefs exposed); the spring <i>"Peach-Blossom Flood"</i> (Mar.–Apr., snowmelt and drizzle lifting velocity to 7–8 knots); <i>Summer High Flood</i> (Jun.–Sep., Ichang exceeding 40 feet and Kuimen rising over 100 feet above winter mark, turning flat bars into violent boils); and calm <i>Autumn Recession</i>.</p>
             <p class="en compact" style="margin-bottom:0;">Each major rapid has its own season of fury: <i>Yen-yu Rock</i> stands like a tower in winter but breeds lethal whirlpools when submerged in summer; <i>Hsieh-tan</i> is fiercest at mid-water; <i>Hsin-tan (Ching-tan)</i>, formed by an ancient landslide, drops ten feet in three low-water steps requiring junks to portage cargo; while <i>Kungling</i>'s needle-narrow reef channel is feared by pilots as the "Gate of Ghosts."</p>
+              <p class="small-ad"><b>OILSKINS.</b> Light enough for a coat pocket. River men’s capes, waterproof bags and camera covers. Hsu &amp; Son, West Gate, Ichang.</p>
           </td>
 
           <td style="width:33%;">
@@ -501,7 +586,7 @@ p.noindent { text-indent: 0; }
           </td>
 
           <td style="width:33%;">
-            <div class="sec-bar-en">[ICHANG CUSTOMS MARCH GAUGE]</div>
+            <div class="sec-bar-en">ICHANG CUSTOMS MARCH GAUGE</div>
             <table class="press-tbl">
               <thead>
                 <tr>
@@ -519,7 +604,7 @@ p.noindent { text-indent: 0; }
               </tbody>
             </table>
 
-            <div class="sec-bar-en red" style="margin-top:1.2mm;">[FOUR MAJOR RAPIDS: HAZARDS &amp; PILOTAGE]</div>
+            <div class="sec-bar-en red" style="margin-top:1.2mm;">FOUR MAJOR RAPIDS: HAZARDS &amp; PILOTAGE</div>
             <table class="press-tbl">
               <thead>
                 <tr>
@@ -543,8 +628,7 @@ p.noindent { text-indent: 0; }
                 <h3>The River on the Train</h3>
                 Twice a day Ichang wires the river level. Beyond Hankow the tea steward chalks it on the carriage door. Yesterday he wrote “7 ft. 5 in.” The man opposite folded up his road map and asked the steward to book him a berth upriver.
               </article>
-
-
+              <p class="small-ad berth-ad"><b>BERTHS.</b> Apply to the purser before leaving Hankow.</p>
 
               </div>
             </div>
@@ -553,7 +637,7 @@ p.noindent { text-indent: 0; }
       </table>
 
       <div class="bottom-band">
-        <div class="sec-bar-en" style="margin-bottom:0.9mm;">[SEASONAL UPPER YANGTZE REGIMES &amp; TRANSIT BENCHMARKS] (ICHANG CUSTOMS 10-YEAR AVERAGES)</div>
+        <div class="sec-bar-en" style="margin-bottom:0.9mm;">THE RIVER THROUGH THE YEAR. — TEN YEARS’ RETURNS AT ICHANG</div>
         <table class="strip-grid">
           <tr>
             <td style="width:25%;"><p class="en noindent compact" style="margin:0;"><span class="en-loc">WINTER LOW (NOV–FEB) —</span> Gauge near 0 ft.; Hsin-tan &amp; Kungling fiercest; 4.5–5 days up; junks portage cargo.</p></td>
@@ -563,6 +647,11 @@ p.noindent { text-indent: 0; }
           </tr>
         </table>
       </div>
+      <aside class="ads river-notices">
+        <div><b class="script">The Riverside Inn</b>A bed for twelve cents. Private rooms from sixty cents. Hot tea and an early call for the morning boat.<em>West Gate, Ichang.</em></div>
+        <div class="display-ad"><b class="slab">RIVER CHARTS</b>Every bend from Ichang to Chungking. Soundings, landing stages and signal stations marked. Ask for the March impression.<em>Commercial Press, Shanghai.</em></div>
+        <div><b class="condensed">PHOTOGRAPHIC PLATES</b>Exposed plates developed while your steamer lies at the wharf. Bring the number of your berth. Prints delivered aboard.<em>Sun Studio, Hankow Bund.</em></div>
+      </aside>
 
     </div>
   </div>
@@ -586,12 +675,12 @@ p.noindent { text-indent: 0; }
       <table class="cols-tbl">
         <tr>
           <td style="width:60%;">
-            <div class="sec-bar-en red">[SPRING SPECIAL MONOGRAPH · PART II] SCENERY, TRACKERS &amp; RIVERINE CUSTOMS</div>
-            <h2 class="art-h-en" style="text-align:center;">Gorge Antiquities, Tracking Chanteys &amp; River-Port Folkways</h2>
+            <div class="sec-bar-en red">NOTES FROM THE UPPER YANGTZE.</div>
+            <h2 class="art-h-en" style="text-align:center;">Where the Trackers Sing</h2>
             <p class="byline-en">Joint Field Survey by Ku Wei-han &amp; Shen Chi-ching</p>
 
             <div class="plate-box" style="margin-bottom:1.3mm;">
-              <img src="./assets/copperplate_yangtze_trackers.jpg" alt="Yangtze River trackers hauling a wooden junk along the stony bank" style="height:82mm;object-fit:cover;object-position:center 55%;">
+              <img src="./assets/copperplate_yangtze_trackers.jpg" alt="Yangtze River trackers hauling a wooden junk along the stony bank" style="height:79mm;object-fit:cover;object-position:center 55%;">
               <div class="plate-cap">Plate IV — Teams of Upper Yangtze trackers leaning into braided bamboo hawsers along the stony foreshore to warp a junk up the spring rapids.</div>
             </div>
 
@@ -613,17 +702,21 @@ p.noindent { text-indent: 0; }
                 </td>
               </tr>
             </table>
+            <aside class="ads quays">
+              <div><b class="condensed">TEA AT THE LANDING</b>Blue bowls, hot water and a good view of the boats. Foot of the stone steps, Wanhsien.</div>
+              <div><b class="slab">CARGO NOTICE</b>Tung oil and lacquer taken for Hankow. Apply before noon at the junk office, east landing.</div>
+            </aside>
           </td>
 
           <td style="width:40%;">
-            <div class="sec-bar-en red">[KIANGNAN SPRING CONTRAST · WEST LAKE]</div>
+            <div class="sec-bar-en red">KIANGNAN SPRING CONTRAST · WEST LAKE</div>
             <div class="plate-box" style="margin-bottom:1.1mm;">
               <img src="./assets/copperplate_westlake_spring.jpg" alt="Canopy pleasure skiff gliding across West Lake Hangchow" style="height:43mm;object-fit:cover;object-position:center 52%;">
               <div class="plate-cap">Plate V — Canopy hand-rowed pleasure skiff gliding past bamboo and spring willows on West Lake, Hangchow.</div>
             </div>
             <p class="en noindent compact" style="margin-bottom:1.2mm;">In serene contrast to the Gorges, Kiangnan blooms for Pure Brightness: Hangchow rickshaws to West Lake cost 15¢ and half-day boats 80¢–$1; Wuxi's Plum Garden &amp; Turtle-Head Isle run 40¢ by rickshaw and skiff; Soochow canal boats for Tiger Hill cost $1.20–$1.50/day.</p>
 
-            <div class="sec-bar-en">[S.N.R. SPRING EXPRESSES · SHANGHAI NORTH]</div>
+            <div class="sec-bar-en">S.N.R. SPRING EXPRESSES · SHANGHAI NORTH</div>
             <table class="press-tbl">
               <thead>
                 <tr>
@@ -641,9 +734,9 @@ p.noindent { text-indent: 0; }
                 <tr><td>Night Sleeper</td><td class="num">23:00</td><td class="num">01:10</td><td class="num">02:15</td><td class="num">07:00</td><td>Berth ext.</td></tr>
               </tbody>
             </table>
-            <p class="en noindent compact" style="font-size:6.45pt;margin-bottom:1.1mm;">Single (1st/2nd/3rd Mex.): Soochow $3.2/1.6/0.8; Wuxi $4.8/2.4/1.2; Nanking $9.0/4.5/2.25. 20% off 7-day spring returns.</p>
+            <p class="en noindent compact" style="font-size:6.45pt;margin-bottom:1.1mm;">Single (1st/2nd/3rd): Soochow $3.2/1.6/0.8; Wuxi $4.8/2.4/1.2; Nanking $9.0/4.5/2.25. 20% off 7-day spring returns.</p>
 
-            <div class="sec-bar-en">[S.H.N.R. SPRING EXPRESSES · VIA LUNGHWA]</div>
+            <div class="sec-bar-en">S.H.N.R. SPRING EXPRESSES · VIA LUNGHWA</div>
             <table class="press-tbl">
               <thead>
                 <tr>
@@ -661,16 +754,16 @@ p.noindent { text-indent: 0; }
                 <tr><td>Afternoon Fast</td><td class="num">14:15</td><td class="num">14:40</td><td class="num">16:50</td><td class="num">19:25</td><td>All classes</td></tr>
               </tbody>
             </table>
-            <p class="en noindent compact" style="font-size:6.45pt;margin-bottom:1.1mm;">Single (1st/2nd/3rd Mex.): Kashing $3.2/1.6/0.8; Hangchow $6.0/3.0/1.5. 20% off 7-day spring excursion returns.</p>
+            <p class="en noindent compact" style="font-size:6.45pt;margin-bottom:1.1mm;">Single (1st/2nd/3rd): Kashing $3.2/1.6/0.8; Hangchow $6.0/3.0/1.5. 20% off 7-day spring excursion returns.</p>
 
-            <div class="sec-bar-en red">[YANGTZE &amp; INLAND STEAMER SCHEDULES]</div>
+            <div class="sec-bar-en red">YANGTZE &amp; INLAND STEAMER SCHEDULES</div>
             <table class="press-tbl" style="margin-bottom:1.1mm;">
               <thead>
                 <tr>
                   <th style="width:24%;">Line</th>
                   <th style="width:23%;">Route</th>
                   <th style="width:22%;">Sailings</th>
-                  <th style="width:31%;">Fares (Mex.)</th>
+                  <th style="width:31%;">Fares ($)</th>
                 </tr>
               </thead>
               <tbody>
@@ -691,17 +784,6 @@ p.noindent { text-indent: 0; }
                 <p>From March 20, spring return tickets on both lines are reduced by one fifth. Return within seven days.</p>
               </article>
 
-
-
-
-
-
-
-
-
-
-
-
               </div>
             </div>
           </td>
@@ -717,6 +799,11 @@ p.noindent { text-indent: 0; }
           </tr>
         </table>
       </div>
+      <aside class="ads air-notices">
+        <div class="display-ad"><small>PASSENGERS CARRIED BY THE</small><b class="condensed">IMPERIAL AIR MAIL</b><em>Shanghai to Hangchow — $12.</em>Entrance by the river at Pier No. 10. Trunks are received at the lower landing. Keep the check and take the lift to the mooring tower.<strong>In fog apply at the station for the difference in fare.</strong></div>
+        <div><b class="script">West Lake by Boat</b>Half a day in a covered boat, 80¢ to $1. Tea money at your discretion.<hr><b class="slab">LUGGAGE</b>Landing to hotel. Show your check to the porter on the North Shore.</div>
+        <div><b class="condensed">SMALL ADVERTISEMENTS</b><b>WANTED.</b> Companion for Soochow. Morning train, third class. Box 17.<hr><b>TO LET.</b> Two rooms with boat. Apply at Hangchow Station bookstall.<hr><b>FOUND.</b> Two blue umbrellas at Shanghai North.</div>
+      </aside>
 
     </div>
   </div>
@@ -740,8 +827,8 @@ p.noindent { text-indent: 0; }
       <table class="cols-tbl">
         <tr>
           <td style="width:58%;">
-            <div class="sec-bar-en red">[SIX FIELD CAUTIONS AGAINST SPRING SWINDLES]</div>
-            <p class="en noindent compact"><span class="en-loc">1. BOGUS LUNGCHING TEA AT WEST LAKE —</span> Genuine Lion Peak first-picking Lungching will not reach the scales for another ten days, opening at $3.80–$4.20 Mex. per catty. Lakeside hawkers peddling $1.50 "first-pick" dust coarse leaf with green buds; buy only at established city tea-houses after a live infusion.</p>
+            <div class="sec-bar-en red">SIX WARNINGS TO TRAVELLERS</div>
+            <p class="en noindent compact"><span class="en-loc">1. BOGUS LUNGCHING TEA AT WEST LAKE —</span> Genuine Lion Peak first-picking Lungching will not reach the scales for another ten days, opening at $3.80–$4.20 per catty. Lakeside hawkers peddling $1.50 "first-pick" dust coarse leaf with green buds; buy only at established city tea-houses after a live infusion.</p>
             <hr class="dotted-rule">
             <p class="en noindent compact"><span class="en-loc">2. NUMBERED RED-CAP PORTERS AT WUXI &amp; SOOCHOW —</span> Official railway porters charge 8–16 coppers (5–10¢) per trunk. Unlicensed touts outside the barrier snatch bags and extort triple; stick strictly to numbered red-caps.</p>
             <hr class="dotted-rule">
@@ -753,7 +840,7 @@ p.noindent { text-indent: 0; }
             <hr class="dotted-rule">
             <p class="en noindent compact" style="margin-bottom:1.3mm;"><span class="en-loc">6. STEAMER TICKET TOUTS AT 16-P'U &amp; HANKOW —</span> As spring cabins tighten, wharf tea-house scalpers hawk altered deck passes as "cancelled saloon berths." Purchase solely at posted China Merchants, Butterfield, or Dingfeng booking counters.</p>
 
-            <div class="sec-bar-en">[COPPER EXCHANGE &amp; FIVE SPRING BUDGETS]</div>
+            <div class="sec-bar-en">COPPER EXCHANGE &amp; FIVE SPRING BUDGETS</div>
             <table class="press-tbl" style="margin-bottom:0;">
               <thead>
                 <tr>
@@ -763,7 +850,7 @@ p.noindent { text-indent: 0; }
                 </tr>
               </thead>
               <tbody>
-                <tr><td>Sh'ai / Soo / Hch / Hkw</td><td class="num">160/158/162/164</td><td>Coppers per $1 Mex.; keep 20¢ silver for Hangchow boats</td></tr>
+                <tr><td>Sh'ai / Soo / Hch / Hkw</td><td class="num">160/158/162/164</td><td>Coppers per $1; keep 20¢ silver for Hangchow boats</td></tr>
                 <tr><td>Soochow Day-Trip</td><td>1 Day · $3.78</td><td>3rd-cl. 20%-off ret. $1.28 + boat, gardens &amp; tea $2.50</td></tr>
                 <tr><td>Wuxi Plum &amp; Lake</td><td>2 Days · ~$5.20</td><td>3rd-cl. ret. $1.92 + inn $1.20 + skiff &amp; meals $2.10</td></tr>
                 <tr><td>Hangchow / Mokanshan</td><td>2 Days · $11 / $9.5</td><td>Rail $4.80, room $3, sundries $3.20. Mokanshan incl. chair</td></tr>
@@ -771,12 +858,13 @@ p.noindent { text-indent: 0; }
               </tbody>
             </table>
 
-            <div class="sec-bar-en" style="margin-top:1.7mm;">[TRAVELLERS' QUERIES &amp; EDITORIAL REPLIES]</div>
-            <p class="en noindent compact"><span class="en-loc">Q. (Mr. Chou, French Concession, Shanghai):</span> What are current mountain-chair fares and monastery lodging costs for ascending Mount Omei from Kiating?<br><span class="en-loc">A.</span> Kiating to Paokuo Temple (90 <i>li</i>) takes one day by chair; the round-trip ascent to Golden Summit (120 <i>li</i>) runs $6–$7 Mex. for a two-bearer mountain chair, with monastery vegetarian board and lodging at 20¢–40¢ per night. Pack warm layers for the summit.</p>
+            <div class="sec-bar-en" style="margin-top:1.7mm;">TRAVELLERS' QUERIES &amp; EDITORIAL REPLIES</div>
+            <p class="en noindent compact"><span class="en-loc">Q. (Mr. Chou, French Concession, Shanghai):</span> What are current mountain-chair fares and monastery lodging costs for ascending Mount Omei from Kiating?<br><span class="en-loc">A.</span> Kiating to Paokuo Temple (90 <i>li</i>) takes one day by chair; the round-trip ascent to Golden Summit (120 <i>li</i>) runs $6–$7 for a two-bearer mountain chair, with monastery vegetarian board and lodging at 20¢–40¢ per night. Pack warm layers for the summit.</p>
             <hr class="dotted-rule">
             <p class="en noindent compact"><span class="en-loc">Q. (Mr. Lin, British Concession, Hankow):</span> May passengers bring folding Kodaks aboard Chungking steamers past Nanchin Pass?<br><span class="en-loc">A.</span> Ordinary landscape cameras are permitted, but must remain packed in cabin trunks while transiting Nanchin Pass and river-fort batteries; deck photography of fortifications invites detention.</p>
             <hr class="dotted-rule">
             <p class="en noindent compact" style="margin-bottom:0;"><span class="en-loc">Q. (Mr. Chen, Ningpo):</span> What customary gratuity is expected beyond the posted West Lake skiff tariff?<br><span class="en-loc">A.</span> Beyond the posted 80¢–$1.00 half-day fare, 10¢ silver (or 16 coppers) tea-money upon landing is ample; decline extra "launch luck" demands.</p>
+            <p class="small-ad"><b>TRAVELLERS’ LETTERS.</b> Address enquiries to the Editor, Wangping Street, Shanghai. Enclose return postage.</p>
           </td>
 
           <td style="width:42%;">
@@ -814,8 +902,6 @@ p.noindent { text-indent: 0; }
                 That leaves you $3.42 for meals and sundries, Mr. Chou.
               </article>
 
-
-
               </div>
             </div>
 
@@ -841,7 +927,7 @@ p.noindent { text-indent: 0; }
       </table>
 
       <div class="bottom-band" style="margin-top:2.2mm;padding-top:1.8mm;">
-        <div class="sec-bar-en" style="margin-bottom:1.1mm;">[SPRING TEMPLE FAIRS &amp; EXCURSION CALENDAR] (LATE MARCH – APRIL, CHENGXIAN XI)</div>
+        <div class="sec-bar-en" style="margin-bottom:1.1mm;">SPRING TEMPLE FAIRS &amp; EXCURSION CALENDAR (LATE MARCH – APRIL, CHENGXIAN XI)</div>
         <table class="strip-grid" style="margin-bottom:2mm;">
           <tr>
             <td style="width:33%;"><p class="en noindent compact" style="margin:0;"><span class="en-loc">SHANGHAI LUNGHWA PEACHES —</span> Full bloom expected April 2–10; special S.H.N.R. shuttle trains depart South Station half-hourly.</p></td>
@@ -854,28 +940,28 @@ p.noindent { text-indent: 0; }
           <tr>
             <td>
               <div class="ad-card"><div class="ad-card-in">
-                <div class="ad-banner-red"><span class="ad-wood">NEW NEW HOTEL</span></div>
-                <p class="ad-p-en">Facing Solitary Hill on North Shore Road, West Lake, Hangchow. Newly built five-storey foreign-style edifice with electric light, running water, and free motor-launch to the Lakeside Jetty. Rooms $3–$5 Mex. daily; foreign &amp; Chinese cuisine.</p>
+                <div class="ad-banner-red"><span class="ad-wood">New New Hotel</span></div>
+                <p class="ad-p-en">Facing Solitary Hill on North Shore Road, West Lake, Hangchow. Newly built five-storey foreign-style edifice with electric light, running water, and free motor-launch to the Lakeside Jetty. Rooms $3–$5 daily; foreign &amp; Chinese cuisine.</p>
                 <div class="ad-f-en">With coupon a $3 room costs $2.70</div>
               </div></div>
             </td>
             <td>
               <div class="ad-card"><div class="ad-card-in">
                 <div class="ad-banner"><span class="ad-wood">TIENFU STEAMSHIP CO.</span></div>
-                <p class="ad-p-en">Shallow-draught steamers <i>Tienfu Nos. 1–4</i> sail 3rd, 6th &amp; 9th between Ichang and Chungking. Daylight navigation only: 4 days up, 2 days down. Saloon (with board) $22, Cabin $12, Deck $5.50 Mex.</p>
-                <div class="ad-f-en">Through Tickets: 16-P'u Dingfeng Agency</div>
+                <p class="ad-p-en">Shallow-draught steamers <i>Tienfu Nos. 1–4</i> sail 3rd, 6th &amp; 9th between Ichang and Chungking. Daylight navigation only: 4 days up, 2 days down. Saloon (with board) $22, Cabin $12, Deck $5.50</p>
+                <div class="ad-f-en">Through Tickets at the Dingfeng Agency<br>Sixteenth Wharf, Shanghai</div>
               </div></div>
             </td>
             <td>
               <div class="ad-card"><div class="ad-card-in dashed">
                 <div class="ad-banner"><span class="ad-wood">COMMERCIAL PRESS</span></div>
-                <p class="ad-p-en">Now ready: Chengxian XI Revised <i>Traveller's Guide to China</i> with copperplate maps of S.N.R., S.H.N.R., and Yangtze channels—timetables, river gauges, hotels &amp; tariffs complete. Price 60 cents Mex.</p>
+                <p class="ad-p-en">Now ready: Chengxian XI Revised <i>Traveller's Guide to China</i> with copperplate maps of S.N.R., S.H.N.R., and Yangtze channels—timetables, river gauges, hotels &amp; tariffs complete. Price 60 cents</p>
                 <div class="ad-f-en">Chipan St., Shanghai · 50¢ with coupon</div>
               </div></div>
             </td>
             <td>
               <div class="ad-card"><div class="ad-card-in dashed">
-                <div class="ad-banner-red"><span class="ad-wood">LOU WAI LOU &amp; TSAICHI</span></div>
+                <div class="ad-banner-red"><span class="ad-wood">LOU WAI LOU<br>&amp; TSAICHI</span></div>
                 <p class="ad-p-en">Lou Wai Lou at Solitary Hill serves fresh West Lake Vinegar Fish and Lungching Prawns at posted prices. Tsaichichai on Soochow's Kwanchien St. offers pine-nut sweets and candied dates—ideal gifts for Shanghai.</p>
                 <div class="ad-f-en">Two Celebrated Kiangnan Houses</div>
               </div></div>
@@ -889,7 +975,7 @@ p.noindent { text-indent: 0; }
         <table style="width:100%;border-collapse:collapse;">
           <tr>
             <td style="width:74%;vertical-align:middle;padding-right:3mm;">
-              <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:8.4pt;color:#8b2c24;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5mm;">[CLIP THIS COUPON] SPRING SPECIAL DUAL-CHOICE PRIVILEGE</div>
+              <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:8.4pt;color:#8b2c24;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5mm;">CUT OUT THIS COUPON. — CHOOSE ONE ALLOWANCE.</div>
               <p class="en noindent compact" style="margin:0;">Good for EITHER 10% off room tariff at the New New Hotel, North Shore, West Lake, Hangchow, OR 10 cents credit toward the Chengxian XI <i>Traveller's Guide to China</i> at Commercial Press, Chipan Street, Shanghai. One coupon per traveller; surrendered upon use.</p>
             </td>
             <td style="width:26%;vertical-align:middle;text-align:center;border-left:0.9pt dashed #8b2c24;padding-left:2.5mm;">
@@ -905,9 +991,10 @@ p.noindent { text-indent: 0; }
           Editor-in-Chief: Shen Chi-ching · Publisher: Chen Po-yung · Office: Shanghai–Chungking Railway Travel Society, Foochow &amp; Shantung Rds., Shanghai (Bureaux: Hankow, Ichang, Chungking)
         </div>
         <div style="font-family:'Local-OldStandard',serif;font-size:6.45pt;color:#3d3226;margin-top:0.45mm;">
-          Ordinary 2-Page Weekly: 5¢ Mex. · Half-Year (26 issues) $1.25 · Full Year (52 issues) $2.40 (Outports +1¢ postage) · This 4-Page Spring Special Monograph: 8¢ Mex. (No extra charge to subscribers)
+          Ordinary 2-Page Weekly: 5¢ · Half-Year (26 issues) $1.25 · Full Year (52 issues) $2.40 (Outports +1¢ postage) · This 4-Page Spring Special Monograph: 8¢ (No extra charge to subscribers)
         </div>
       </div>
+      <aside class="classified"><b>THE NEXT NUMBER.</b> &nbsp; Sunday, March 26. &nbsp; East Hill, Lake Tai. Boat hire and a fisherman’s bill of fare. &nbsp; <b>ORDER AT YOUR STATION BOOKSTALL.</b></aside>
 
     </div>
   </div>

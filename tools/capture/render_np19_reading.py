@@ -122,7 +122,7 @@ via = [(64,92,360),(0,430,346),(603,872,397),shots[3]]
 if english:
     # English columns run down the right-hand side, with the ledger on page four.
     shots = [(561,296,332),(578,638,316),(523,519,368),(505,184,388)]
-    via = [(561,101,332),(274,365,356),(523,287,368),shots[3]]
+    via = [(561,101,332),(274,365,356),(11,649,392),shots[3]]
 
 
 def ease(p):
@@ -144,7 +144,10 @@ def frames():
                 continue
             t = j/fps
             z = ease((t-.72)/1.32)
-            pan = ease((t-(wire_exit if i==0 else 2.05))/1.65) if i<3 else 1
+            pan_start = wire_exit if i == 0 else 2.05
+            if english and i == 2:
+                pan_start = 2.95  # Let the mail airship notice settle before moving to through fares.
+            pan = ease((t-pan_start)/1.65) if i<3 else 1
             if z == 0:
                 view = full
             else:

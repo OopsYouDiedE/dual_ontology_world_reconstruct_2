@@ -16,12 +16,23 @@ const { pathToFileURL } = require('url');
         await page.goto(pathToFileURL(path.resolve(dir, issue)).href);
         await page.waitForSelector('html[data-press-ink="ready"]');
         await page.addStyleTag({ content: '.press-read-toggle{display:none!important}' });
+        await page.evaluate(() => document.fonts.ready);
         const sheets = await page.locator('.sheet').all();
         if (sheets.length !== 4) throw Error('Expected four pages');
         for (const [i, sheet] of sheets.entries()) {
             if (en) console.log(i, await sheet.evaluate(el => {
                 const box = el.getBoundingClientRect();
-                return [box.width, box.height, ...Array.from(el.querySelectorAll('img,.index-list,.travel-letter,.sec-bar-en,.wire,.focus,.coupon-box'), n => {
+                const inner = el.querySelector('.sheet-inner');
+                const foot = inner.lastElementChild.getBoundingClientRect().bottom;
+                const gap = inner.getBoundingClientRect().bottom - foot;
+                if (gap < 0 || gap > 22) throw Error('Check English footer clearance: ' + gap);
+                for (const cell of inner.querySelectorAll('td, .ads, .display-ad, .classified')) {
+                    if (cell.scrollWidth > cell.clientWidth + 2) throw Error('Overflow: ' + cell.innerText.slice(0, 50));
+                    if (cell.matches('td') && cell.lastElementChild && cell.clientHeight > 100 &&
+                        cell.getBoundingClientRect().bottom - cell.lastElementChild.getBoundingClientRect().bottom > 32)
+                        throw Error('Unfilled column: ' + cell.innerText.slice(0, 50));
+                }
+                return [box.width, box.height, 'footer gap', Math.round(gap), ...Array.from(el.querySelectorAll('img,.index-list,.travel-letter,.sec-bar-en,.wire,.focus,.coupon-box'), n => {
                     const r = n.getBoundingClientRect();
                     return [n.innerText.slice(0,14), ...[r.x-box.x,r.y-box.y,r.width,r.height].map(Math.round)];
                 })];

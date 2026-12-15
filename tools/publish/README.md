@@ -25,3 +25,23 @@ npm.cmd ci --ignore-scripts --no-audit --no-fund
 node run.mjs --check
 node --test test.mjs
 ```
+
+## 海外双语直接发布
+
+在项目根目录执行。需要本机 Chrome、Node.js 和本目录的 playwright-core。首次使用独立身份目录时，运行登录命令，分别登录正确的项目账号，再关闭该浏览器。日常 Chrome 的登录不会自动复制到投稿台。
+
+~~~powershell
+node tools/publish/overseas.mjs --login
+~~~
+
+按本期两个 JSON 的结构填写下一期中英文稿，成片置于 docs/trailer，两个配置均使用 scope 为 all，language 分别为 zh 和 en。传入的路径相对于运行目录。预览省略 --send，发送命令会直接公开发布。
+
+~~~powershell
+node tools/publish/overseas.mjs --zh tools/publish/np19.zh.json --en tools/publish/np19.en.json --send
+~~~
+
+三个站点并行，同一账号先中文后英文。适配当前中文界面。YouTube 走 Shorts，核对频道、默认受众、公开范围和内容列表。Instagram 使用原始比例、完整时长及原声。X 使用短文案。账号列表在海外脚本 accounts 中。普通投稿台 start.cmd 仍只预填。
+
+本次通过现有 Chrome 发送的任务登记在 overseas-history.json。命令行以后在 %LOCALAPPDATA%\EastOfBabel\Publisher\receipts 记录账号、视频 SHA-256、阶段和回执地址。上传前独占登记，重新运行跳过已有记录，包括结果未知的任务。仅修改文案不会重发。同一内容重新编码会改变哈希，须先核对已发列表。请勿跨设备重复启动。若遇登录过期、页面改版或传输中断，保留原页面核对，确认平台没有发布、排队或草稿后才可将对应记录移出 receipts 再重试。
+
+离线测试执行 node --test tools/publish/overseas.test.mjs。模拟表单覆盖六个稿位和防重复检查，不代替平台实发验收。

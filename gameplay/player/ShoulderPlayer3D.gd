@@ -2302,7 +2302,8 @@ func _drive_controller_action_poses(grounded_now: bool) -> void:
 			_char_anim.set_pose(&"idle_lantern")
 			return
 	# Formal slow walk (Alt + WASD)
-	if _formal_walk and state == EXPLORE and _real_planar_speed > 0.12 and _char_anim.has_clip(&"walk_formal"):
+	# The detective's slow walk is already a synchronized locomotion point.
+	if _formal_walk and not _char_anim.has_stride_curve() and state == EXPLORE and _real_planar_speed > 0.12 and _char_anim.has_clip(&"walk_formal"):
 		_char_anim.set_pose(&"walk_formal", clampf(_real_planar_speed / (movement.walk_speed * 0.65), 0.7, 1.25))
 		return
 	# Turn-in-place when rotating camera sharply while idle

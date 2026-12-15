@@ -83,6 +83,9 @@ const Recut=(()=>{
         let prev=Array.from({length:17},(_,i)=>center-sign*i)
         if(sign<0)prev[16]++
         const anchors=prev.slice()
+        // Continue each forepart below the waistband. The curved cutaway
+        // shares its side seam with the top ten rows of the corresponding tail.
+        const side=[prev[16]]
         for(let r=1;r<=32;r++){
           const h=r/32,ring=[]
           for(let i=0;i<=16;i++){
@@ -96,6 +99,26 @@ const Recut=(()=>{
             const j=i+1
             if(sign>0)quad(prev[i],prev[j],ring[j],ring[i],r===1)
             else quad(prev[j],prev[i],ring[i],ring[j],r===1)
+          }
+          side.push(ring[16])
+          prev=ring
+        }
+        prev=Array.from({length:17},(_,i)=>waist+(sign>0?16-i:50+i))
+        const front=prev.slice()
+        for(let r=1;r<=10;r++){
+          const h=r/10,ring=[side[r]]
+          for(let i=1;i<=16;i++){
+            const j=front[i]*3,f=i/16
+            const depth=.15625-.101*Math.sin(f*1.95)+.019*f
+            const cut=h*(.018+.008*f)
+            const x=Math.abs(v[j])*(1+.36*h-.054*h*h)+cut*f**3
+            const y=v[j+1]*(1+.12*h)+.043*h*(1-f)**3
+            ring.push(point(sign*x,y,v[j+2]-h*depth,1,.03+.94*f,.39+.61*h*depth/.592))
+          }
+          for(let i=0;i<16;i++){
+            const j=i+1
+            if(sign>0)quad(prev[i],prev[j],ring[j],ring[i],false,i===0)
+            else quad(prev[j],prev[i],ring[i],ring[j],false,false,i===0)
           }
           prev=ring
         }

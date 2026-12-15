@@ -28,6 +28,8 @@ var _walk_ref := Tuning.movement.anim_walk_ref
 var _run_ref := maxf(_walk_ref + 0.01, Tuning.movement.anim_run_ref)
 var _sprint_ref := maxf(_run_ref + 0.01, Tuning.movement.sprint_speed)
 var _has_sprint := false
+var _stride_curve := PackedVector2Array()
+var _slow_ref := 0.0
 var _smooth_speed := 0.0
 var _pose_clip: StringName = &""
 var _pose_blend := 0.0
@@ -171,6 +173,18 @@ func _build_tree() -> void:
 	# 1. Locomotion BlendSpace1D: 0.0 (idle) -> walk_ref (walk) -> run_ref (run) [-> sprint_ref (sprint)]
 	_has_sprint = _anim.has_animation(&"sprint")
 	var bs := AnimationNodeBlendSpace1D.new()
+	if _anim.has_animation(&"walk") and _anim.get_animation(&"walk").has_meta("stride_m"):
+		# One common one-second phase, independent of the original clip lengths.
+		# Keep even zero-weight nodes advancing so a speed change keeps the lead leg.
+		bs.sync = true
+		for key in [&"walk_formal", &"walk", &"run", &"sprint"]:
+			var clip := _anim.get_animation(key)
+			var stride := float(clip.get_meta("stride_m"))
+			_stride_curve.append(Vector2(stride / clip.length, stride))
+		_slow_ref = _stride_curve[0].x
+		_walk_ref = _stride_curve[1].x
+		_run_ref = _stride_curve[2].x
+		_sprint_ref = _stride_curve[3].x
 	bs.min_space = 0.0
 	bs.max_space = _sprint_ref if _has_sprint else _run_ref
 	bs.blend_mode = AnimationNodeBlendSpace1D.BLEND_MODE_INTERPOLATED
@@ -190,6 +204,17 @@ func _build_tree() -> void:
 		var n_sprint := AnimationNodeAnimation.new()
 		n_sprint.animation = &"sprint"
 		bs.add_blend_point(n_sprint, _sprint_ref, -1, &"sprint")
+	if _slow_ref > 0.0:
+		var slow := AnimationNodeAnimation.new()
+		slow.animation = &"walk_formal"
+		bs.add_blend_point(slow, _slow_ref, -1, &"walk_formal")
+		for idx in bs.get_blend_point_count():
+			var node := bs.get_blend_point_node(idx) as AnimationNodeAnimation
+			if node.animation != &"idle":
+				node.use_custom_timeline = true
+				node.timeline_length = 1.0
+				node.stretch_time_scale = true
+				node.loop_mode = Animation.LOOP_LINEAR
 	root.add_node(&"loco", bs, Vector2(-420, -100))
 
 	# 2. TimeScale to match stride speed to actual ground velocity (prevents foot sliding)
@@ -245,6 +270,24 @@ func activate() -> void:
 	_tree.set("parameters/pose_scale/scale", 1.0)
 	_tree.set("parameters/pose_blend/blend_amount", 0.0)
 
+func has_stride_curve() -> bool:
+	return not _stride_curve.is_empty()
+
+
+func cycle_rate(speed: float) -> float:
+	# Below the first point the blend with idle already shortens the step.
+	var prev := _stride_curve[0]
+	if speed < prev.x:
+		return lerpf(1.0, prev.x / prev.y, speed / prev.x)
+	for i in range(1, _stride_curve.size()):
+		var point := _stride_curve[i]
+		if speed <= point.x:
+			var t := inverse_lerp(prev.x, point.x, speed)
+			return speed / lerpf(prev.y, point.y, t)
+		prev = point
+	return minf(speed / prev.y, 2.2)
+
+
 ## Drive locomotion smoothly from real planar speed (m/s).
 ## Clears non-timed poses automatically when speed > 0.18 unless a pose is explicitly held.
 func drive_locomotion(planar_speed: float, delta: float) -> void:
@@ -257,9 +300,11 @@ func drive_locomotion(planar_speed: float, delta: float) -> void:
 	var blend_pos := clampf(_smooth_speed, 0.0, top_ref)
 	_tree.set("parameters/loco/blend_position", blend_pos)
 
-	# Foot-speed matched TimeScale (zero ice-skating!)
+	# Match the blended stride distance to measured movement.
 	var scale := 1.0
-	if _smooth_speed > 0.14:
+	if has_stride_curve():
+		scale = cycle_rate(_smooth_speed)
+	elif _smooth_speed > 0.14:
 		if _smooth_speed < _walk_ref:
 			scale = clampf(_smooth_speed / _walk_ref, 0.72, 1.0)
 		elif _smooth_speed <= top_ref:

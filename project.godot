@@ -45,6 +45,10 @@ project/assembly_name="Whitebox Sandbox"
 
 enabled=PackedStringArray("res://addons/archbuilder/plugin.cfg", "res://addons/path_guard/plugin.cfg", "res://addons/room_puzzle_board/plugin.cfg", "res://addons/editor_layout_manager/plugin.cfg")
 
+[gui]
+
+theme/custom_font="res://assets/typography/Interface.tres"
+
 [input]
 
 ui_cancel={
@@ -473,10 +477,6 @@ toggle_interaction_ui={
 3d_physics/layer_3="Props"
 3d_physics/layer_4="Triggers"
 3d_physics/layer_5="CameraIgnore"
-
-[gui]
-
-theme/custom_font="res://assets/typography/Interface.tres"
 
 [rendering]
 

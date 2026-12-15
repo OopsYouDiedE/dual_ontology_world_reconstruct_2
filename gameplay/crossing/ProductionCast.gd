@@ -14,6 +14,7 @@ static var _materials := {}
 ## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
 const WHITEBOX_HERO_ID := "whitebox"
 const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
+const DETECTIVE_GAIT := preload("res://assets/characters/animations/DetectiveGait.res")
 const DETECTIVE_SCENE := "res://assets/characters/scholar/DetectiveRig.glb"
 const SKINS := {
 	"whitebox": DETECTIVE_SCENE, "detective": DETECTIVE_SCENE,
@@ -46,6 +47,14 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	if not SKINS.has(id) or not _dress_actor(parent, body, skeleton, SKINS[id]):
 		_apply_finish(body, id)
+	if id in [WHITEBOX_HERO_ID, "detective"]:
+		# Imported libraries are shared between instances. Override only this player.
+		var bank := AnimationLibrary.new()
+		for key in animation.get_animation_list():
+			var clip := DETECTIVE_GAIT.get_animation(key) if DETECTIVE_GAIT.has_animation(key) else animation.get_animation(key)
+			bank.add_animation(key, clip)
+		animation.remove_animation_library(&"")
+		animation.add_animation_library(&"", bank)
 	var one_shots := WHITEBOX_ONE_SHOT
 	for clip in animation.get_animation_list():
 		animation.get_animation(clip).loop_mode = Animation.LOOP_NONE if StringName(clip) in one_shots else Animation.LOOP_LINEAR

@@ -1,4 +1,5 @@
 """Render the four NP-19 sheets in order. Run node tools/capture/np19_print.cjs first."""
+import argparse
 import json
 import re
 import subprocess
@@ -8,6 +9,13 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--en', action='store_true', help='Use the English proofs from np19_print.cjs --en')
+english = parser.parse_args().en
+edition = 'en' if english else ''
+size = (1080,1368) if english else (1440,2084)
+output = Path('docs/trailer') / ('NP19_reading_EN.mp4' if english else 'NP19_reading.mp4')
 
 root = Path("assets/newspaper/proofs")
 issue = next(r for r in json.loads((root / "index.json").read_text(encoding="utf8")) if r["id"]=="NP-19")
@@ -82,18 +90,23 @@ def texture(w, h, colors, amount):
 
 # Preserve the paper grain seed from the original framing.
 rng.normal(0, 2, (2084,1440))
-paper = texture(1440,2084,('#9e8058','#fff4da'),12)
+paper = texture(*size,('#9e8058','#fff4da'),12)
 
 
 def title_over(page):
     """Use the first release's lettering on the shaded final newspaper frame."""
     layer = Image.new('RGBA', (page.width*2, page.height*2))
     draw = ImageDraw.Draw(layer)
-    for text, font, size, y, pitch, color in [
+    lettering = [
+        ('EAST OF BABEL', 'StationRoman', 81, 640, 68, "#ffedc5"),
+        ('THE RAILWAY & SCENIC TRAVELLER', 'StationRoman', 25, 735, 19, "#f6d693"),
+        ('Alternate-World Indie Game', 'InterfaceSans', 28, 1215, 20, "#fbe8bf"),
+    ] if english else [
         ('东方梦华录', 'ShopBrush', 161, 956, 173, "#ffedc5"),
         ('EAST OF BABEL', 'StationRoman', 41, 1090, 37, "#f6d693"),
         ('架空世界独立游戏 · 开发中', 'InterfaceSans', 34, 1860, 40, "#fbe8bf"),
-    ]:
+    ]
+    for text, font, size, y, pitch, color in lettering:
         face = ImageFont.truetype(str(Path('assets/typography')/(font+'.ttf')), size*2)
         for i, char in enumerate(text):
             x = page.width/2+(i-(len(text)-1)/2)*pitch
@@ -106,6 +119,12 @@ def title_over(page):
 shots = [(328,94,354),(99,32,312),(0,890,385),(640,325,360)]
 # Travel from an adjacent column or photograph into the story.
 via = [(64,92,360),(0,430,346),(603,872,397),shots[3]]
+if english:
+    # English columns run down the right-hand side, with the ledger on page four.
+    shots = [(561,296,332),(578,638,316),(523,519,368),(505,184,388)]
+    via = [(561,101,332),(274,365,356),(523,287,368),shots[3]]
+
+
 def ease(p):
     p = min(1,max(0,p))
     return p*p*(3-2*p)
@@ -114,8 +133,9 @@ def ease(p):
 def frames():
     prev = None
     for i,(left,top,width) in enumerate(shots):
-        page = Image.open(f'artifacts/np19_print{i}.png').convert('L')
-        assert page.size == (4000,5792)
+        page = Image.open(f'artifacts/np19_print{edition}{i}.png').convert('L')
+        assert page.size == ((3632,4600) if english else (4000,5792))
+        pw,ph = page.width/4,page.height/4
         full = page.resize(paper.size,Image.Resampling.LANCZOS)
         held = None
         for j in range(-6 if i else 0, round((cuts[i+1]-cuts[i])*fps)-(6 if i<3 else 0)):
@@ -131,11 +151,11 @@ def frames():
                 # Hold the first column until the last mark, then settle on the apprentice's letter.
                 vx,vy,vw = via[i]
                 w = vw+(width-vw)*pan
-                scale = (w/1000)**z
-                k = (1-scale)/(1-w/1000)
+                scale = (w/pw)**z
+                k = (1-scale)/(1-w/pw)
                 x = (vx+(left-vx)*pan)*k
                 y = (vy+(top-vy)*pan)*k
-                box = (4*x,4*y,min(4000,4*(x+1000*scale)),min(5792,4*(y+1448*scale)))
+                box = (4*x,4*y,min(page.width,4*(x+pw*scale)),min(page.height,4*(y+ph*scale)))
                 view = page.resize(paper.size,Image.Resampling.LANCZOS if z==1 and pan in (0,1)
                                    else Image.Resampling.BILINEAR,box=box)
             ink = view.point(lambda v: 17+min(238,v*.97))
@@ -165,10 +185,10 @@ with tempfile.TemporaryDirectory() as folder:
     with wave.open(str(sound),'wb') as out:
         out.setparams((1,2,rate,0,'NONE','NONE'))
         out.writeframes(soundtrack())
-    args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x2084',
+    args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{size[0]}x{size[1]}',
             '-r',str(fps),'-i','-','-i',str(sound),'-c:v','libx264','-preset','veryfast',
             '-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',
-            'docs/trailer/NP19_reading.mp4']
+            str(output)]
     with subprocess.Popen(args, stdin=subprocess.PIPE) as enc:
         for count,frame in enumerate(frames(),1):
             enc.stdin.write(frame)

@@ -6,7 +6,8 @@ const { pathToFileURL } = require('url');
 
 (async () => {
     const dir = 'docs/newspaper/铁道与山水游览报';
-    const issue = fs.readdirSync(dir).find(f => f.startsWith('1922_0319_第') && f.endsWith('.html'));
+    const en = process.argv.includes('--en');
+    const issue = fs.readdirSync(dir).find(f => f.startsWith(en ? '1922_0319_The_' : '1922_0319_第') && f.endsWith('.html'));
     fs.mkdirSync('artifacts', { recursive: true });
     const browser = await chromium.launch({ channel: 'chrome', headless: true,
         args: ['--disable-gpu', '--disable-background-networking'] });
@@ -18,7 +19,14 @@ const { pathToFileURL } = require('url');
         const sheets = await page.locator('.sheet').all();
         if (sheets.length !== 4) throw Error('Expected four pages');
         for (const [i, sheet] of sheets.entries()) {
-            await sheet.screenshot({ path: 'artifacts/np19_print' + i + '.png' });
+            if (en) console.log(i, await sheet.evaluate(el => {
+                const box = el.getBoundingClientRect();
+                return [box.width, box.height, ...Array.from(el.querySelectorAll('img,.index-list,.travel-letter,.sec-bar-en,.wire,.focus,.coupon-box'), n => {
+                    const r = n.getBoundingClientRect();
+                    return [n.innerText.slice(0,14), ...[r.x-box.x,r.y-box.y,r.width,r.height].map(Math.round)];
+                })];
+            }));
+            await sheet.screenshot({ path: 'artifacts/np19_print' + (en ? 'en' : '') + i + '.png' });
         }
     } finally {
         await browser.close();

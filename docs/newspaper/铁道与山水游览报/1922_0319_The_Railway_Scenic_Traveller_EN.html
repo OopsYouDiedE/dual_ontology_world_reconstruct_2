@@ -238,6 +238,23 @@ p.noindent { text-indent: 0; }
 .idx-num { font-family: "Oswald", sans-serif; font-weight: 700; color: #8b2c24; margin-right: 3pt; text-transform: uppercase; }
 .strip-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .strip-grid td { vertical-align: top; padding: 1.1mm 1.7mm; border: 0.6pt solid #5c4f3d; background: #ece0c0; }
+/* Two inks on one stock. Use open rules in place of tinted panels. */
+.sheet-inner * { background-color: transparent !important }
+.sheet-inner :is(.special-ribbon,.sec-bar-zh,.sec-bar-en,.ad-banner,.ad-banner-red) {
+  color:#211b16; border-block: .6pt solid currentColor; text-align:center;
+}
+.sheet-inner :is(.special-ribbon,.red,.ad-banner-red) { color:#8b2c24 }
+.sheet-inner :is(.special-ribbon,.ad-banner,.ad-banner-red,.sec-bar-zh,.sec-bar-en) * { color:inherit }
+.sheet-inner :is(.mast-zh,.mast-en) { line-height:1.43 }
+.sheet-inner .coupon-box { padding-block:2.3mm; border-width:.8pt }
+.sheet-inner .plate-box img { mix-blend-mode:multiply }
+.sheet-inner .side-box { border:0; padding:0 }
+.sheet-inner .side-inner { border:0; border-top:.75pt solid; padding:1.5mm 0 }
+.sheet-inner .ad-card-in { border:0 }
+.sheet-inner .ad-card { border-width:.65pt }
+.sheet-inner .ad-banner, .sheet-inner .ad-banner-red { border-top:0 }
+.sheet-inner .travel-letter { margin:2mm 0; padding:1.8mm 0; border-block:.75pt solid; font-size:9pt; line-height:1.45 }
+.sheet-inner .travel-letter b { color:#8b2c24 }
 </style>
 <link rel="stylesheet" id="press-fresh-paper" data-stock="newsprint" href="../fonts/fresh_print_paper.css">
 <link rel="stylesheet" href="../fonts/letterpress_ink.css">
@@ -255,7 +272,7 @@ p.noindent { text-indent: 0; }
   <div class="sheet-frame">
     <div class="sheet-inner">
 
-      <div class="special-ribbon">◆ SPRING SPECIAL ENLARGED EDITION · THREE GORGES HYDROGRAPHY &amp; SHU MONOGRAPH · 4 PAGES · 5 ARCHIVAL PLATES ◆</div>
+      <div class="special-ribbon">No. 192　　SPRING SPECIAL　　FOUR PAGES WITH FIVE PLATES</div>
 
       <table class="mast-tbl">
         <tr>
@@ -280,7 +297,7 @@ p.noindent { text-indent: 0; }
         </tr>
       </table>
 
-      <div class="lead-orn-strip">◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇</div>
+
 
       <table class="dateline-tbl">
         <tr>
@@ -291,7 +308,7 @@ p.noindent { text-indent: 0; }
       </table>
 
       <div class="ed-note-box">
-        <p class="en noindent compact" style="margin:0;"><span class="ed-note-label">Editorial Manifesto —</span> As the Vernal Equinox arrives, the first Peach-Blossom Flood quickens the Upper Yangtze while rapeseed turns the Kiangnan plains gold. Expanding to <i>four full monograph pages</i>, this <i>Spring Special</i> pairs Shen Chi-ching's unabridged Zigong &amp; Kiating dispatch (Page 1) with a two-page survey of the <i>Three Gorges Hydrography, Rapids Geology, Scenery &amp; Riverine Culture</i> (Pages 2–3), illustrated strictly from five authentic field-photography copperplates. Pages 1–3 carry zero advertisements; only four vetted notices appear on Page 4.</p>
+        <p class="en noindent compact" style="margin:0;"><span class="ed-note-label">To our readers　</span>Several letters ask how the salt wells are worked and how long the steamer takes upriver in spring. Mr. Shen resumes his account below. For the river gauges and the passage through the Gorges turn to pages 2 and 3. A Shanghai reader asks whether ten dollars will take him to West Lake and back, with a night at the inn. See our reckoning on page 4.</p>
       </div>
 
       <table class="cols-tbl">
@@ -717,9 +734,9 @@ p.noindent { text-indent: 0; }
               </thead>
               <tbody>
                 <tr><td>Sh'ai / Soo / Hch / Hkw</td><td class="num">160/158/162/164</td><td>Coppers per $1 Mex.; keep 20¢ silver for Hangchow boats</td></tr>
-                <tr><td>Soochow Day-Trip</td><td>1 Day · ~$3.80</td><td>3rd-cl. 20%-off ret. $1.28 + boat, gardens &amp; tea $2.50</td></tr>
+                <tr><td>Soochow Day-Trip</td><td>1 Day · $3.78</td><td>3rd-cl. 20%-off ret. $1.28 + boat, gardens &amp; tea $2.50</td></tr>
                 <tr><td>Wuxi Plum &amp; Lake</td><td>2 Days · ~$5.20</td><td>3rd-cl. ret. $1.92 + inn $1.20 + skiff &amp; meals $2.10</td></tr>
-                <tr><td>Hangchow / Mokanshan</td><td>2 Days · $11 / $9.5</td><td>Hangchow incl. 2nd-cl. ret. $4.80 &amp; hotel; Mokanshan incl. chair</td></tr>
+                <tr><td>Hangchow / Mokanshan</td><td>2 Days · $11 / $9.5</td><td>Rail $4.80, room $3, sundries $3.20. Mokanshan incl. chair</td></tr>
                 <tr><td>Ichang–Chungking Up</td><td>4 Days · ~$26.00</td><td>Tienfu Saloon w/ board $22 + quay coolies &amp; pass fees $4</td></tr>
               </tbody>
             </table>
@@ -791,14 +808,14 @@ p.noindent { text-indent: 0; }
             <td style="width:33%;"><p class="en noindent compact" style="margin:0;"><span class="en-loc">SOOCHOW &amp; WUXI BLOSSOMS —</span> Plum Garden &amp; Kuangfu fragrance lasts through March 28; canals clear for morning skiff hire.</p></td>
           </tr>
         </table>
-        <div class="sec-bar-en" style="margin-bottom:1.3mm;">[FOUR VETTED MERCHANT NOTICES] (PAGES 1–3 CARRY ZERO ADVERTISEMENTS)</div>
+        <div class="sec-bar-en" style="margin-bottom:1.3mm;">NOTICES　　For the hotel and book allowances see coupon below</div>
         <table class="ad-quad">
           <tr>
             <td>
               <div class="ad-card"><div class="ad-card-in">
                 <div class="ad-banner-red"><span class="ad-wood">NEW NEW HOTEL</span></div>
                 <p class="ad-p-en">Facing Solitary Hill on North Shore Road, West Lake, Hangchow. Newly built five-storey foreign-style edifice with electric light, running water, and free motor-launch to the Lakeside Jetty. Rooms $3–$5 Mex. daily; foreign &amp; Chinese cuisine.</p>
-                <div class="ad-f-en">10% Off Rooms With Coupon Below</div>
+                <div class="ad-f-en">With coupon a $3 room costs $2.70</div>
               </div></div>
             </td>
             <td>
@@ -812,7 +829,7 @@ p.noindent { text-indent: 0; }
               <div class="ad-card"><div class="ad-card-in dashed">
                 <div class="ad-banner"><span class="ad-wood">COMMERCIAL PRESS</span></div>
                 <p class="ad-p-en">Now ready: Chengxian XI Revised <i>Traveller's Guide to China</i> with copperplate maps of S.N.R., S.H.N.R., and Yangtze channels—timetables, river gauges, hotels &amp; tariffs complete. Price 60 cents Mex.</p>
-                <div class="ad-f-en">Honan Rd. Shanghai · 10¢ Off w/ Coupon</div>
+                <div class="ad-f-en">Chipan St., Shanghai · 50¢ with coupon</div>
               </div></div>
             </td>
             <td>
@@ -826,12 +843,13 @@ p.noindent { text-indent: 0; }
         </table>
       </div>
 
+      <p class="en noindent travel-letter"><b>WEST LAKE ON TEN DOLLARS.</b> A third-class return at the spring rate costs $2.40. Allow $2.70 for a three-dollar room with the coupon, 30 cents for two rickshaw rides, a dollar for half a day on the lake and ten cents for the boatman. With this paper at eight cents the sum is $6.58, leaving $3.42 for meals and incidentals. Give the coupon to the innkeeper and the guide costs the full sixty cents.</p>
       <div class="coupon-box">
         <table style="width:100%;border-collapse:collapse;">
           <tr>
             <td style="width:74%;vertical-align:middle;padding-right:3mm;">
               <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:8.4pt;color:#8b2c24;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5mm;">[CLIP THIS COUPON] SPRING SPECIAL DUAL-CHOICE PRIVILEGE</div>
-              <p class="en noindent compact" style="margin:0;">Good for EITHER 10% off room tariff at the New New Hotel, North Shore, West Lake, Hangchow, OR 10 cents credit toward the Chengxian XI <i>Traveller's Guide to China</i> at Commercial Press, Honan Road, Shanghai. One coupon per traveller; surrendered upon use.</p>
+              <p class="en noindent compact" style="margin:0;">Good for EITHER 10% off room tariff at the New New Hotel, North Shore, West Lake, Hangchow, OR 10 cents credit toward the Chengxian XI <i>Traveller's Guide to China</i> at Commercial Press, Chipan Street, Shanghai. One coupon per traveller; surrendered upon use.</p>
             </td>
             <td style="width:26%;vertical-align:middle;text-align:center;border-left:0.9pt dashed #8b2c24;padding-left:2.5mm;">
               <div class="red-stamp" style="font-size:6.8pt;">VALID TO MAY 31, CX XI</div>

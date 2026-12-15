@@ -419,18 +419,42 @@
     fit(box(643,1053,306,413),d.text[8]+d.text[9]);
   }
   function train() {
-    paper(1398,["The Railway Magazine 1901.10 封面","The_Railway_Magazine_October_1901_cover_688.jpg"],"左上小 THE、朱色两段斜题、左墙票价、下沿三格卷期。火车站雕版换为《北疆电报》机车图，下方用本期主题。");
-    page.style.background="#f4e8ce";
-    photo(99,118,802,1046,editions["NP-06"].art[1],"鐵道機車","object-position:center 70%");
-    box(99,118,802,1046,"",24,"background:linear-gradient(#f8efd8ed,#f8efd8cc 32%,transparent 56%);border:3px solid");
-    const red="color:#ac4a2a;font-weight:700;";
-    box(139,163,233,78,"THE",60,old+";"+red);
-    box(153,225,703,176,"RAILWAY",138,old+";"+red+"transform:rotate(-5deg)");
-    box(229,398,651,141,"& TRAVEL",109,old+";"+red+"transform:rotate(-4deg)");
-    box(409,547,426,48,"ILLUSTRATED",38,old+";"+red);
-    box(145,675,163,110,"特大號\n八 分",32,red+"background:#f9edd6;white-space:pre;transform:skewY(12deg)","line");
-    [issue,date,"三峽特輯"].forEach((s,j)=>box([99,311,689][j],1174,[210,376,212][j],94,s,27,red+"border:9px double #403731"));
-    box(99,1269,802,58,title+"　　春季旅行特大號",25,red,"line");
+    paper(1398,["The Railway Magazine 1901.10 封面","The_Railway_Magazine_October_1901_cover_688.jpg"],"用原件黑版。朱字按扫描坐标重排。存本无卷号，右格列特大号。内文见旧样刊。");
+    page.style.background="#fbf3dd";
+    // Isolate the black key plate in CSS. Cyan/lighten fixes G and B at 255,
+    // leaving only red-channel density. No knockout panels beneath the new ink.
+    const plate=box(0,0,1000,1398);
+    plate.style.cssText+=";background:cyan url(railway-1901.jpg) center/100% 100% no-repeat;background-blend-mode:lighten;filter:grayscale(1) brightness(.56) contrast(17);mix-blend-mode:multiply;clip-path:polygon(9.7% 7.6%,91.4% 8.1%,90.4% 94%,9.5% 93.6%)";
+    const red="color:#bc4724;mix-blend-mode:multiply;";
+    // Coordinates in the 688 x 962 facsimile. Fit individual sorts to the two wedges.
+    const k=1000/688;
+    function imprint(x,y,w,h,text,face=old+";font-weight:700",skew=0) {
+      const el=box(x*k,y*k,200,130,text,90,red+face);
+      el.style.transformOrigin="0 0";
+      el.dataset.print=JSON.stringify([w*k,h*k,skew]);
+      return el;
+    }
+    imprint(110,129,124,26,"THE");
+    function wedge(word,edges,top,bottom) {
+      const span=edges.at(-1)-edges[0];
+      [...word].forEach((c,i)=>{
+        const x=edges[i], w=edges[i+1]-x;
+        const t=(x+w/2-edges[0])/span, y=top[0]+t*(top[1]-top[0]);
+        const el=imprint(x,y,w*.96,bottom[0]+t*(bottom[1]-bottom[0])-y,c);
+        el.dataset.reading=i?"":word;
+      });
+    }
+    wedge("RAILWAY",[145,231,309,344,402,480,526,566],[181,183],[303,228]);
+    imprint(228,287,99,13,"& SCENIC",old+";font-weight:700",-9);
+    wedge("TRAVELLER",[190,232,275,320,364,410,456,501,547,597],[319,256],[360,362]);
+
+    imprint(362,384,151,18,title,kai);
+    imprint(126,466,61,23,"定價",kai,17);
+    imprint(113,495,88,28,"八分",kai,12);
+    imprint(97,828,97,20,"第192期",kai);
+    imprint(249,827,194,23,date,kai);
+    imprint(497,828,98,20,"春季特大號",kai);
+    imprint(87,879,515,14,"申江四馬路望平街　滬渝鐵道遊覽社發行",kai);
   }
   function geology() {
     paper(1443,["《地学杂志》1913 第三十八号 封面","CADAL03021450_地學雜誌.djvu"],"上方学会名右读，圆图与斜向题带叠排，下缘两行日期与卷次。地球网纹换用峡江实景。");
@@ -586,6 +610,15 @@
   }));
   // Only fit complete paragraphs. Measure unscaled type after local faces load.
   await document.fonts.ready;
+  for(const el of page.querySelectorAll("[data-print]")){
+    const [w,h,skew]=JSON.parse(el.dataset.print);
+    const ctx=document.createElement("canvas").getContext("2d");
+    ctx.font="90px "+el.style.fontFamily;
+    const m=ctx.measureText(el.textContent);
+    el.style.width=Math.ceil(m.width+4)+"px";
+    el.style.transform="skewY("+skew+"deg) scale("+w/(m.width+4)+","+h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+")";
+    el.style.translate="0 "+(-65*h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+h/2)+"px";
+  }
   const limits=fill.map(el=>({el,lo:3,hi:55}));
   for(let i=0;i<10;i++) {
     for(const r of limits) {

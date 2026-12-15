@@ -235,6 +235,23 @@ p.noindent { text-indent: 0; }
 .idx-num { font-family: "Local-NotoSansSC", "Noto Sans CJK SC", sans-serif; font-weight: 700; color: #8b2c24; margin-right: 3pt; }
 .strip-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .strip-grid td { vertical-align: top; padding: 1.2mm 1.8mm; border: 0.6pt solid #5c4f3d; background: #ece0c0; }
+/* Two inks on one stock. Use open rules in place of tinted panels. */
+.sheet-inner * { background-color: transparent !important }
+.sheet-inner :is(.special-ribbon,.sec-bar-zh,.sec-bar-en,.ad-banner,.ad-banner-red) {
+  color:#211b16; border-block: .6pt solid currentColor; text-align:center;
+}
+.sheet-inner :is(.special-ribbon,.red,.ad-banner-red) { color:#8b2c24 }
+.sheet-inner :is(.special-ribbon,.ad-banner,.ad-banner-red,.sec-bar-zh,.sec-bar-en) * { color:inherit }
+.sheet-inner :is(.mast-zh,.mast-en) { line-height:1.43 }
+.sheet-inner .coupon-box { padding-block:2.3mm; border-width:.8pt }
+.sheet-inner .plate-box img { mix-blend-mode:multiply }
+.sheet-inner .side-box { border:0; padding:0 }
+.sheet-inner .side-inner { border:0; border-top:.75pt solid; padding:1.5mm 0 }
+.sheet-inner .ad-card-in { border:0 }
+.sheet-inner .ad-card { border-width:.65pt }
+.sheet-inner .ad-banner, .sheet-inner .ad-banner-red { border-top:0 }
+.sheet-inner .travel-letter { margin:2mm 0; padding:1.8mm 0; border-block:.75pt solid; font-size:9pt; line-height:1.45 }
+.sheet-inner .travel-letter b { color:#8b2c24 }
 </style>
 <link rel="stylesheet" id="press-fresh-paper" data-stock="newsprint" href="../fonts/fresh_print_paper.css">
 <link rel="stylesheet" href="../fonts/letterpress_ink.css">
@@ -247,13 +264,13 @@ p.noindent { text-indent: 0; }
   <div class="sheet-frame">
     <div class="sheet-inner">
 
-      <div class="special-ribbon">◆ 春季特大号 · 三峡水系与入蜀风物专刊 · 增刊全四版 · 实拍铜版五幅 ◆</div>
+      <div class="special-ribbon">第一百九十二期　　春季特大号　　全张四版　　附图五幅</div>
 
       <table class="mast-tbl">
         <tr>
           <td class="ear-cell">
             <div class="ear-box"><div class="ear-inner">
-              <div class="ear-zh">沪宁沪杭甬两路局</div>
+              <div class="ear-zh">沪宁、沪杭甬两路局</div>
               <div class="ear-copy">春季游览来回票照章八折<br>七日有效 · 头二三等适用</div>
             </div></div>
           </td>
@@ -272,7 +289,7 @@ p.noindent { text-indent: 0; }
         </tr>
       </table>
 
-      <div class="lead-orn-strip">◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇◆◇</div>
+
 
       <table class="dateline-tbl">
         <tr>
@@ -283,7 +300,7 @@ p.noindent { text-indent: 0; }
       </table>
 
       <div class="ed-note-box">
-        <p class="zh noindent compact" style="margin:0;"><span class="ed-note-label">【春季特大号发刊识语】</span>惊蛰既过，春分将至。川江桃花水初起，江南菜花渐次放黄，正是一岁之中南北行旅最盛之时。本报上月刊布「枯水入蜀记」（上），承海内读友纷纷来函垂询自流井深井天车与三峡水系航情；兹逢春季特大号，<span class="em-dot">特增拓为全刊四版水文与行旅并重专刊</span>：头版全篇续刊沈季青君蜀南盐场与嘉定纪行，第二、三两版特辟专论《三峡水系、险滩地质与峡江风物全考》（全以实地摄影制铜版五幅，绝不以简图充数），并辑录江南春游铁道轮船总表；前三版绝不杂以商启，唯于第四版末严选四家信誉商号，俾行客既览山川学理，又得舟车实用。</p>
+        <p class="zh noindent compact" style="margin:0;"><span class="ed-note-label">编者小识　</span>上月刊出沈君入蜀记，读者来函，有问盐井汲卤之法者，有问春水初涨，江轮几日可抵渝州者。今续登沈君来稿，并将宜昌水尺、险滩航程分载二三两版。近有读者自申江来问，携十圆游西湖，得宿一宵否？本报为之细算，见末版。</p>
       </div>
 
       <table class="cols-tbl">
@@ -322,7 +339,7 @@ p.noindent { text-indent: 0; }
                   <li><span class="idx-num">第一版</span>枯水入蜀记（下）全篇 · 自流井天车铜版 · 蜀南顿钻工艺与陆程宿站表</li>
                   <li><span class="idx-num">第二版</span>专论上篇：三峡水系与险滩地质全考 · 白帝城夔门及浅水汽轮双铜版 · 三月水标</li>
                   <li><span class="idx-num">第三版</span>专论下篇：川江纤夫铜版实录与峡江人文 · 西湖画舫铜版 · 江南车船时刻总表</li>
-                  <li><span class="idx-num">第四版</span>春游防诈札记（六则）· 兑价与周末预算 · 车窗纪闻 · 严选四商启与优待剪角</li>
+                  <li><span class="idx-num">第四版</span>春游防诈札记（六则）· 兑价与周末预算 · 车窗纪闻 · 商启四则与优待剪角</li>
                 </ul>
               </div>
             </div>
@@ -662,7 +679,7 @@ p.noindent { text-indent: 0; }
       <div class="bottom-band">
         <table class="strip-grid">
           <tr>
-            <td style="width:33%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔清明八折联票规程〕</span> 沪宁、沪杭甬两路局自三月廿日起发售春季七日游览来回票，须于去程发售日七日内乘返，中途限停姑苏、无锡、嘉兴三站。</p></td>
+            <td style="width:33%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔清明八折联票规程〕</span> 沪宁、沪杭甬两路局自三月廿日起发售春季七日游览来回票，自购票之日起七日内乘返，中途限停姑苏、无锡、嘉兴三站。</p></td>
             <td style="width:34%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔随身行李免费限额〕</span> 头等客免费托运一百二十磅，二等八十磅，三等六十磅；超重每十磅按程加收铜元六枚，须于开车前二十分钟过磅。</p></td>
             <td style="width:33%;"><p class="zh noindent compact" style="margin:0;"><span class="wire-tag">〔江轮联运接驳提示〕</span> 抵金陵下关换乘长江西上大轮者，出站左行三百步即抵招商、太古趸船，切忌轻信月台外拉客闲汉代购虚价舱票。</p></td>
           </tr>
@@ -673,7 +690,7 @@ p.noindent { text-indent: 0; }
   </div>
 </section>
 
-<!-- ==================== 第四版：防诈札记 · 行情预算 · 车窗纪闻 · 严选四商启 · 剪角 ==================== -->
+<!-- ==================== 第四版：防诈札记 · 行情预算 · 车窗纪闻 · 商启四则 · 剪角 ==================== -->
 <section class="sheet">
   <div class="sheet-frame">
     <div class="sheet-inner">
@@ -704,7 +721,7 @@ p.noindent { text-indent: 0; }
             <hr class="dotted-rule">
             <p class="zh noindent compact" style="margin-bottom:1.5mm;"><span class="wire-tag">六、十六铺与夏口江轮票贩防骗：</span>清明前后江轮官舱、房舱吃紧，码头茶楼常有黄牛兜售所谓「特批退票」，实多伪造日期或借统舱票涂改舱号。行客购票务须亲赴招商、太古、鼎丰等挂牌账房当面核戳，免误船期。</p>
 
-            <div class="sec-bar-zh">【各埠铜元兑价与江南周末五线预算速查】</div>
+            <div class="sec-bar-zh">各埠铜元市价及五路旅费概算</div>
             <table class="press-tbl" style="margin-bottom:0;">
               <thead>
                 <tr>
@@ -715,9 +732,9 @@ p.noindent { text-indent: 0; }
               </thead>
               <tbody>
                 <tr><td>申江 · 苏锡 · 杭 · 汉</td><td class="num">160 / 158 / 162 / 164枚</td><td>每官圆折兑铜元实市；钱塘船资宜备双毫银角</td></tr>
-                <tr><td>姑苏园林一日游</td><td>一日往返 · 约 3.8 圆</td><td>沪宁三等八折来回 1.28 圆 + 舟车茶膳 2.5 圆</td></tr>
+                <tr><td>姑苏园林一日游</td><td>一日往返 · 3.78 圆</td><td>沪宁三等八折来回 1.28 圆 + 舟车茶膳 2.5 圆</td></tr>
                 <tr><td>无锡梅园太湖游</td><td>二日一宿 · 约 5.2 圆</td><td>三等来回 1.92 圆 + 旅社 1.2 圆 + 划船餐饮 2.1 圆</td></tr>
-                <tr><td>钱塘西湖 / 莫干山</td><td>二日一宿 · 11 / 9.5 圆</td><td>钱塘含二等来回 4.8 圆与湖滨旅社；莫干山含山舆</td></tr>
+                <tr><td>钱塘西湖 / 莫干山</td><td>二日一宿 · 11 / 9.5 圆</td><td>钱塘二等来回 4.80，宿 3，余款 3.20；莫干山含山舆</td></tr>
                 <tr><td>宜昌—渝州春汛上水</td><td>四日三夜 · 约 26 圆</td><td>天府官舱含膳 22 圆 + 码头挑力、查验杂费 4 圆</td></tr>
               </tbody>
             </table>
@@ -781,14 +798,14 @@ p.noindent { text-indent: 0; }
       </table>
 
       <div class="bottom-band">
-        <div class="sec-bar-zh" style="margin-bottom:1.4mm;">【特约信誉商号小启】（本刊严选四家 · 前三版绝不登载广告）</div>
+        <div class="sec-bar-zh" style="margin-bottom:1.4mm;">商家告白　　西湖房金及指南书价之优待，详见报尾剪角</div>
         <table class="ad-quad">
           <tr>
             <td>
               <div class="ad-card"><div class="ad-card-in">
                 <div class="ad-banner-red"><span class="ad-h-zh">钱塘西湖新新旅馆</span></div>
-                <p class="ad-p-zh">本馆坐落西湖孤山对面北山路，窗纳全湖烟水。今岁新落成五层西式洋楼，电灯自来水齐全，特备小汽船免费接送住客往返湖滨码头。单人雅房每日官圆三圆至五圆，中西大菜随点随应。</p>
-                <div class="ad-f-zh">持本号下端剪角入住 · 房金一律九折</div>
+                <p class="ad-p-zh">本馆坐落西湖孤山对面北山路，窗纳全湖烟水。今岁新落成五层西式洋楼，电灯自来水齐全，特备小汽船免费接送住客往返湖滨码头。单人雅房每日三圆至五圆，中西大菜随点随应。</p>
+                <div class="ad-f-zh">凭券房金九折　三圆房实收二圆七角</div>
               </div></div>
             </td>
             <td>
@@ -802,7 +819,7 @@ p.noindent { text-indent: 0; }
               <div class="ad-card"><div class="ad-card-in dashed">
                 <div class="ad-banner"><span class="ad-h-zh">申江商务印书馆</span></div>
                 <p class="ad-p-zh">精印承宪十一年修订版「中国旅行指南」及沪宁、沪杭甬、长江航道铜版详图，凡铁道时刻、轮船水尺、名胜古迹与旅社市价无不备载，每册定价官圆六角。各埠分馆均有出售。</p>
-                <div class="ad-f-zh">申江棋盘街中市总发行所 · 凭剪角抵一角</div>
+                <div class="ad-f-zh">申江棋盘街门市 · 凭券六角书实收五角</div>
               </div></div>
             </td>
             <td>
@@ -816,12 +833,13 @@ p.noindent { text-indent: 0; }
         </table>
       </div>
 
+      <p class="zh noindent travel-letter"><b>十圆可游西湖否</b>　复申江读者。自三月廿日起，乘三等车往返钱塘，八折计二圆四角。新新旅馆三圆房一宿，凭剪角实付二圆七角。车站至湖滨来去三角，雇舟半日以一圆计，另给茶钱一角。连本报八分，共六圆五角八分，尚余三圆四角二分，可供膳食杂用。剪角既交旅馆，再买指南仍须六角。</p>
       <div class="coupon-box">
         <table style="width:100%;border-collapse:collapse;">
           <tr>
             <td style="width:74%;vertical-align:middle;padding-right:3mm;">
-              <div style="font-family:'Local-NotoSansSC',sans-serif;font-weight:800;font-size:8.8pt;color:#8b2c24;letter-spacing:0.12em;margin-bottom:0.6mm;">【剪下此角】本报春季特大号双项任选优待券</div>
-              <p class="zh noindent compact" style="margin:0;">右列两项任择其一：入住钱塘西湖新新旅馆房金照章九折；或赴申江商务印书馆棋盘街门市购「中国旅行指南」抵作书资官圆一角。每客限用一角，凭角作准，交讫注销。</p>
+              <div style="font-family:'Local-NotoSansSC',sans-serif;font-weight:800;font-size:8.8pt;color:#8b2c24;letter-spacing:0.12em;margin-bottom:0.6mm;">凭此角取惠　房金、书价任选一项</div>
+              <p class="zh noindent compact" style="margin:0;">下列二事任选其一。入住钱塘西湖新新旅馆房金照章九折；或赴申江商务印书馆棋盘街门市购「中国旅行指南」抵作书资官圆一角。每客限用一券，交讫注销。</p>
             </td>
             <td style="width:26%;vertical-align:middle;text-align:center;border-left:0.9pt dashed #8b2c24;padding-left:2.5mm;">
               <div class="red-stamp" style="font-size:7.1pt;">承宪十一年五月底止</div>

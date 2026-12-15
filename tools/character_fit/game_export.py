@@ -34,7 +34,7 @@ def ramp(t):
     return t*t*(3-2*t)
 
 
-def skinning(points, names, piece):
+def skinning(points, names, piece, actor):
     # Weights in the registered A pose. Only the arm and leg centres move
     # into the controller stance. All eye parts follow the skull rigidly.
     x, y, z = points.T
@@ -102,10 +102,29 @@ def skinning(points, names, piece):
     if piece == 'neck':
         # Only the covered clavicle shelf recedes under the collar.
         out[:,1] -= .037*ramp((a-.036)/.045)*ramp((1.508-y)/.075)
+    if actor == 'detective':
+        # The source A pose already includes the deltoid. Taper the extra
+        # bind-pose width across the cap, keeping the neckline and sockets.
+        cap = ramp((a-.085)/.158)*ramp((y-1.18)/.18)*ramp((1.53-y)/.080)
+        out[:,0] -= np.sign(x)*.036*cap
+        if piece in ('tee','shirt','tie','coat','limbs'):
+            # Lower both sides of the collar seam and carry that offset
+            # onto the sleeve cap. Retain the break at the shoulder tip.
+            drop = np.interp(a,[0,.075,.125,.155,.205,.258],
+                                [.013,.018,.020,.020,.006,.003])
+            out[:,1] -= drop*ramp((y-1.305)/.14)
+        # Take in the outside of the sleeve and the matching underlayers.
+        # Leave the inside seam and the cuff-to-hand junction in place.
+        outer = ramp((a-mid-.002)/.072)
+        out[:,0] -= np.sign(x)*.016*outer*ramp((1.40-y)/.17)*ramp((y-.93)/.16)
     if piece == 'coat':
         flare = ramp((1.046-y)/.264)
+        if actor == 'detective':
+            # Hem ease belongs to the tails, never to the cuffs.
+            flare *= 1-arm
         out[:,2] += np.sign(z)*flare*(.029 if z.mean()>0 else .024)*ramp(abs(z)/.074)
-        out[:,0] += np.sign(x)*.015*flare*ramp(a/.136)
+        ease = .006 if actor == 'detective' else .015
+        out[:,0] += np.sign(x)*ease*flare*ramp(a/.136)
     return out, w
 
 
@@ -153,6 +172,13 @@ def layer_parts(actor,layer):
         rows=faces[(bits&(8<<j))>0]
         seam[copies[rows[:,[j,(j+1)%3]]]]=True
     if actor == 'detective':
+        # One continuous map for skin, eyes, spectacles, ears and hair. Match
+        # the frontal plate at the temples without widening the crown.
+        x,y,z = points.T
+        temple = ramp((y-1.497)/.084)*(1-ramp((y-1.648)/.053))
+        points[:,0] *= 1+.11*temple*(1-ramp((abs(x)-.068)/.019))
+        fringe = ramp((y-1.65)/.05)*ramp((1.755-y)/.055)*ramp((z-.02)/.046)
+        points[:,1] -= .011*fringe
         # Relax the four extended fingers around the local palm edge.
         # The wrist and thumb keep their original socket alignment.
         for g in meta['batches']:
@@ -228,7 +254,7 @@ def export(actor):
             material = ('Portrait' if kind in ('portrait','helix','throat') else
                         'Hair' if kind=='crown' else 'Pigment' if kind in ('cloth','leather','hair') else
                         'Detail' if kind in ('ocular','line','skin') else 'Trim')
-            pos, weights = skinning(xyz,names,part)
+            pos, weights = skinning(xyz,names,part,actor)
             joints = np.argsort(-weights,axis=1)[:,:4]
             wt = np.take_along_axis(weights,joints,axis=1)
             wt /= wt.sum(axis=1,keepdims=True)

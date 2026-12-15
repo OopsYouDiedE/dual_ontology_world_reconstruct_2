@@ -26,6 +26,9 @@ func check_gait() -> void:
 	var left := rig.find_bone("mixamorig_LeftFoot")
 	var right := rig.find_bone("mixamorig_RightFoot")
 	var wrist := rig.find_bone("mixamorig_LeftHand")
+	var right_wrist := rig.find_bone("mixamorig_RightHand")
+	var elbow := rig.find_bone("mixamorig_LeftForeArm")
+	var right_elbow := rig.find_bone("mixamorig_RightForeArm")
 	var other := Node3D.new()
 	root.add_child(other)
 	check(Cast.attach_hero(other,"hale"), "load shared controller")
@@ -41,6 +44,9 @@ func check_gait() -> void:
 		var contact: Array[float] = []
 		var peak := 0.0
 		var counter_swing := 0.0
+		var wrist_min := INF
+		var wrist_max := 0.0
+		var elbow_max := 0.0
 		steps.clear()
 		for frame in 180:
 			actor.drive_locomotion(speed, DT)
@@ -60,7 +66,13 @@ func check_gait() -> void:
 				if pos.y < 0.070 and previous.y < 0.070:
 					contact.append((previous.z-pos.z)/DT)
 				var lead := pos.z-rig.get_bone_global_pose(right).origin.z
-				counter_swing += lead*rig.get_bone_global_pose(wrist).origin.z
+				var hand := rig.get_bone_global_pose(wrist).origin
+				counter_swing += lead*hand.z
+				var span := hand.x-rig.get_bone_global_pose(right_wrist).origin.x
+				wrist_min = minf(wrist_min,span)
+				wrist_max = maxf(wrist_max,span)
+				var elbows := rig.get_bone_global_pose(elbow).origin.x-rig.get_bone_global_pose(right_elbow).origin.x
+				elbow_max = maxf(elbow_max,elbows)
 			previous = pos
 		contact.sort()
 		check(contact.size() >= 8, "no flat support")
@@ -68,6 +80,11 @@ func check_gait() -> void:
 			continue
 		var median: float = contact[contact.size()/2]
 		check(absf(median-speed)<0.055,"stance velocity")
+		if speed < 2.0:
+			check(elbow_max < 0.46, "elbows held too far out")
+			check(wrist_min > 0.39 and wrist_max < 0.47, "wrist spacing")
+			if speed > 0.0:
+				check(wrist_max-wrist_min > 0.02, "arms stuck in parallel planes")
 		if speed > 0:
 			check(counter_swing < 0.0,"leg and arm should oppose")
 			check(steps.size() >= 4 and steps.size() <= 10,"cadence")

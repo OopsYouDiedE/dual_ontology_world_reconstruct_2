@@ -156,14 +156,20 @@ func sample(t: float, stride: float, run: float) -> void:
 		var fore := side+"ForeArm"
 		var hand := side+"Hand"
 		pose[side+"Shoulder"] = pose.Spine2
-		var out := 0.20+run*0.047
+		# The elbow hangs near the side seam. Clear the hip on the pass,
+		# then swing the wrist inwards once it is in front of the thigh.
+		var front := 0.0 if idle else smoothstep(-0.05, 1.0, drive)
+		var rear := 0.0 if idle else smoothstep(0.08, 1.0, -drive)
+		var out := 0.098+0.066*run+0.026*rear-0.026*front
 		var reach := angles(-upper,0,0)*Vector3.DOWN
 		reach.x = sign_x*out
 		var lift := angles(-lower,0,0)*Vector3.DOWN
-		lift.x = -sign_x*(0.04+run*(0.13+drive*0.125))
+		var across := (0.119 if slow else 0.177)+0.11*run
+		lift.x = sign_x*(0.026-0.039*run-across*front+0.035*rear*run)
 		pose[arm] = aim(arm,fore,reach)
 		pose[fore] = aim(fore,hand,lift)
-		pose[hand] = angles(-6.0-6.0*run,-sign_x*4.0,0)*pose[fore]
+		var relax := 4.0+front*1.8+run*rear*5.0
+		pose[hand] = angles(-6.0-6.0*run,-sign_x*4.0,sign_x*relax)*pose[fore]
 	for item in feet:
 		solve_leg(item[0],item[1],item[2],item[3])
 

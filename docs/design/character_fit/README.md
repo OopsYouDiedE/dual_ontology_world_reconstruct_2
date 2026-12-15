@@ -32,6 +32,16 @@
 
 在仓库根目录运行 `node tools/character_fit/cut_source.cjs` 和 `python tools/character_fit/cut_chart.py`。使用含 NumPy、SciPy 和 trimesh 的环境，从 `tools/character_fit` 导入 `game_export` 并调用 `export('detective')`。再运行 `python tools/character_fit/verify_tailoring.py` 核对 GLB 的缝边、权重、袖口和扣眼。用 Blender 后台执行 `tools/character_fit/fastening_blend.py` 生成工程并回读三种姿势。用 `node tools/character_fit/fastening_proof.cjs` 更新近景。
 
+### 衬衫平铺与静态约束试穿
+
+[高清裁片图](evidence/shirt-flat.png)按同一比例展开 12 片中面。[试穿对照](evidence/shirt-drape.png)左列为原网格，右列为约束结果。未替换游戏资源。
+
+从已有三维衬衫沿缝边拆片，先做共形展开，再拟合边长和同缝两侧的长度。平面三角形方向一致，未检出边界交叉。袖片腋下仍有过密的短边。平面尺寸是反推值，不能用作实裁纸样。
+
+以原穿着位置初始化，用平面边长与对角线限制拉伸和剪切。缝边共用求解点，袖口固定，另加弯曲、位置、腋下分离和皮肤距离约束。对比同一批布边相对平面长度的绝对偏差，第 90 百分位从 11.90% 降至 5.29%，最大偏差仍有 29.61%。Blender 检测的非相邻布面相交三角形对从 230 降至 89，与裤腰相交从 59 降至 38，与素体均为 0。此实验只验证静态 A 姿。
+
+从仓库根目录运行 `node tools/character_fit/cut_source.cjs`，再用带 Pillow 的角色拟合环境运行 `python tools/character_fit/shirt_drape.py`。使用 `node tools/character_fit/shirt_drape.cjs` 出对照图，用 Blender 后台运行 `tools/character_fit/check_shirt_drape.py` 复核相交数。
+
 ### 侦探头肩与摆臂
 
 以[四人正面稿](studies/company.png)左一和[游戏待机图](evidence/player-layers.png)左一对照。发顶到鞋底记为 100%，沿水平线量外轮廓。头部高度不变，脸侧、耳廓、镜架和鬓角一起调整。领座和肩片一起下移，袖口不再套用衣摆的放量。修正只应用在游戏导出和侦探动作库中。

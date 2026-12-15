@@ -70,6 +70,9 @@ def soundtrack():
             impact(at+dt+.008,540,.021,.38*level*weight,.24)
         at += rand.normal(.958,.014)
 
+    # Trim only the carriage ambience and wheel impacts before adding spot effects.
+    mix *= 10 ** (-4.0 / 20)
+
     # One message. A telegraph sounder strikes different stops on make and break.
     unit = 510
     pos = round(wire_exit*rate)-305*unit

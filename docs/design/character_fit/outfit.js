@@ -3,6 +3,7 @@
 const Outfit=(()=>{
   const node=typeof module!=='undefined'
   const neck=node?require('./neckline.js'):Neckline
+  const fasteners=node?require('./fastenings.js'):Fastenings
   const recut=node?require('./recut.js'):Recut
   const skin=node?require('./body_motion.js'):BodyMotion
   const table=node?require('./models/anatomy_rig.js'):anatomyRig
@@ -122,7 +123,7 @@ const Outfit=(()=>{
       model=made.model;posedBody=made.posedBody
     }
     const sewn=neck.attach(model,posedBody)
-    model=sewn.model;posedBody=sewn.posedBody
+    ;({model,posedBody}=fasteners.attach(sewn.model,sewn.posedBody))
     return {model,options:{bodyOnly:true,bodyArt:true,posedBody,layer:4,outfit:true}}
   }
   return {orders,training,title,fit,adjust,outfit}

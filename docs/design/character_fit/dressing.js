@@ -68,9 +68,17 @@ function display(quick=false){
       pressed(b,j?j===counts[i]+1:active===i)
       if(j)b.className=j<=counts[i]?'done':''
     }
-    const token=[key,pieces,yaw,clay,wire,stitches,solo,quick].join('|')
+    const token=[key,pieces,yaw,clay,wire,stitches,solo,$('unbutton').checked,$('raise').checked,$('noButtons').checked,quick].join('|')
     if(cache[i]===token)continue
     const {model,options}=Outfit.outfit(models[key],pieces)
+    if($('raise').checked&&model.raised)options.posedBody=model.raised
+    if(key==='detective'){
+      $('unbutton').disabled=!pieces.includes('shirt')||pieces.includes('tie')
+      if(!$('unbutton').disabled&&$('unbutton').checked)
+        options.posedBody=Fastenings.unbutton(model,options.posedBody)
+    }
+    if(key==='detective'&&$('noButtons').checked)
+      model.batches=model.batches.filter(g=>!['button','sleeveButton'].includes(g.part))
     if(solo&&latest){
       model.batches=model.batches.filter(g=>g.piece===latest)
       options.autoFit=true
@@ -130,7 +138,7 @@ $('play').onclick=()=>{
 }
 $('yaw').oninput=()=>preview(true)
 $('yaw').onchange=()=>preview(false)
-for(const id of ['wire','clay','seams','solo'])$(id).onchange=()=>display()
+for(const id of ['wire','clay','seams','solo','noButtons','raise','unbutton'])$(id).onchange=()=>display()
 $('save').onclick=()=>{
   display()
   const a=document.createElement('a')

@@ -14,6 +14,11 @@ for(const key of heroes){
     const file=path.join(work,'cut_'+key+'_'+layer)
     const {tri,edges,uv,batches}=m
     fs.writeFileSync(file+'.json',JSON.stringify({batches,neck:m.necklines,duplicates:m.info.uvCopies}))
+    if(m.raised&&layer==='Shirt'){
+      const open=require(studio+'/fastenings.js').unbutton(m,options.posedBody)
+      fs.writeFileSync(file+'.open',Buffer.from(open.buffer))
+    }
+    if(m.raised)fs.writeFileSync(file+'.raised',Buffer.from(m.raised.buffer))
     for(const [ext,arr] of Object.entries({tri,edges,uv,xyz:options.posedBody}))
       fs.writeFileSync(file+'.'+ext,Buffer.from(arr.buffer,arr.byteOffset,arr.byteLength))
   }

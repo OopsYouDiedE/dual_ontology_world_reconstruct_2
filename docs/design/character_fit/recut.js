@@ -110,7 +110,7 @@ const Recut=(()=>{
           for(let i=1;i<=16;i++){
             const j=front[i]*3,f=i/16
             const depth=.15625-.101*Math.sin(f*1.95)+.019*f
-            const cut=h*(.018+.008*f)
+            const cut=.015*(1-h)+h*(.018+.008*f)
             const x=Math.abs(v[j])*(1+.36*h-.054*h*h)+cut*f**3
             const y=v[j+1]*(1+.12*h)+.043*h*(1-f)**3
             ring.push(point(sign*x,y,v[j+2]-h*depth,1,.03+.94*f,.39+.61*h*depth/.592))

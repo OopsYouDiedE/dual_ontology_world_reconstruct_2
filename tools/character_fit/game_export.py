@@ -102,26 +102,6 @@ def skinning(points, names, piece, actor):
     if piece == 'neck':
         # Only the covered clavicle shelf recedes under the collar.
         out[:,1] -= .037*ramp((a-.036)/.045)*ramp((1.508-y)/.075)
-    if actor == 'detective':
-        # The source A pose already includes the deltoid. Taper the extra
-        # bind-pose width across the cap, keeping the neckline and sockets.
-        cap = ramp((a-.085)/.158)*ramp((y-1.18)/.18)*ramp((1.53-y)/.080)
-        out[:,0] -= np.sign(x)*.036*cap
-        if piece in ('shirt','coat'):
-            # Front plate at 20% below the crown. Remove only the excess
-            # sleeve-head ease, tapering to zero at the armpit and neckline.
-            crown = ramp((a-.134)/.075)*ramp((y-1.28)/.114)*ramp((1.485-y)/.054)
-            out[:,0] -= np.sign(x)*crown*(.009 if piece == 'coat' else .005)
-        if piece in ('tee','shirt','tie','coat','limbs'):
-            # Lower both sides of the collar seam and carry that offset
-            # onto the sleeve cap. Retain the break at the shoulder tip.
-            drop = np.interp(a,[0,.075,.125,.155,.205,.258],
-                                [.013,.018,.020,.020,.006,.003])
-            out[:,1] -= drop*ramp((y-1.305)/.14)
-        # Take in the outside of the sleeve and the matching underlayers.
-        # Leave the inside seam and the cuff-to-hand junction in place.
-        outer = ramp((a-mid-.002)/.072)
-        out[:,0] -= np.sign(x)*.016*outer*ramp((1.40-y)/.17)*ramp((y-.93)/.16)
     if piece == 'coat':
         flare = ramp((1.046-y)/.264)
         if actor == 'detective':
@@ -160,7 +140,7 @@ def response(actor,part,xyz,stitched):
     return field
 
 
-def layer_parts(actor,layer):
+def layer_parts(actor,layer,names,inspect=None):
     src=WORK/f'cut_{actor}_{layer}'
     meta=json.loads(src.with_suffix('.json').read_text())
     v=np.fromfile(src.with_suffix('.xyz'),'<f4').reshape(-1,3)
@@ -179,11 +159,22 @@ def layer_parts(actor,layer):
     if actor == 'detective':
         # One continuous map for skin, eyes, spectacles, ears and hair. Match
         # the frontal plate at the temples without widening the crown.
-        x,y,z = points.T
+        portrait = np.zeros(len(points),bool)
+        for g in meta['batches']:
+            if g['piece'] in ('head','eyes','hair','glasses','lids'):
+                start = g['offset']//3
+                portrait[faces[start:start+g['count']//3]] = True
+        # Keep the 85 shared neck/head ring vertices at their original
+        # socket. The portrait adjustment is confined to the head proper.
+        for g in meta['batches']:
+            if g['piece']=='neck':
+                start=g['offset']//3
+                portrait[faces[start:start+g['count']//3]]=False
+        x,y,z = points[portrait].T
         temple = ramp((y-1.497)/.084)*(1-ramp((y-1.648)/.053))
-        points[:,0] *= 1+.11*temple*(1-ramp((abs(x)-.068)/.019))
+        points[portrait,0] *= 1+.11*temple*(1-ramp((abs(x)-.068)/.019))
         fringe = ramp((y-1.65)/.05)*ramp((1.755-y)/.055)*ramp((z-.02)/.046)
-        points[:,1] -= .011*fringe
+        points[portrait,1] -= .011*fringe
         # Relax the four extended fingers around the local palm edge.
         # The wrist and thumb keep their original socket alignment.
         for g in meta['batches']:
@@ -198,6 +189,38 @@ def layer_parts(actor,layer):
             curl = ramp((abs(x)-.314)/.020)
             points[ids,0] -= np.sign(x)*radius*(1-np.cos(angle))*curl
             points[ids,1] += (length-radius*np.sin(angle))*curl
+    groups = [(g,faces[g['offset']//3:(g['offset']+g['count'])//3]) for g in meta['batches']]
+    positions = points.copy()
+    chunks={}
+    if actor=='detective':
+        from detective_fit import constrain
+        from detective_panels import panels
+        chunks=panels(groups,copies,bits,points,uv,layer)
+        for g,idx in groups:
+            ids = np.unique(idx)
+            positions[ids] = skinning(points[ids],names,g['piece'],actor)[0]
+        # The controller's arms are closer together than in the A pose.
+        # Preserve the signed distance of every cuff point along the
+        # forearm, including the separate buttons, through this shear.
+        binds = np.linalg.inv(skeleton()[3].reshape(-1,4,4).transpose(0,2,1))
+        for sign,side in ((1,'Left'),(-1,'Right')):
+            axis = np.array([.32*sign,-1,.14])
+            axis /= np.linalg.norm(axis)
+            bone = binds[names.index(side+'Hand'),:3,3]-binds[names.index(side+'ForeArm'),:3,3]
+            bone /= np.linalg.norm(bone)
+            pivot = np.array([[sign*.331,.929,.023]])
+            dest = skinning(pivot,names,'shirt',actor)[0]
+            for g,idx in groups:
+                if g['piece'] not in ('shirt','coat'):
+                    continue
+                ids = np.unique(idx)
+                ids = ids[(points[ids,0]*sign>.22)&(points[ids,1]<1.12)]
+                depth = (points[ids]-pivot)@axis
+                offset = depth-(positions[ids]-dest)@bone
+                positions[ids] += (ramp((depth+.17)/.11)*offset)[:,None]*bone
+        constrain(groups,points,positions,copies)
+        if inspect:
+            inspect(groups,points,positions,copies,bits)
     normal=np.zeros_like(points)
     selection=[]
     for g in meta['batches']:
@@ -207,7 +230,7 @@ def layer_parts(actor,layer):
         if part in ('limbs','feet','neck','anatomy') and LAYERS[layer] not in g['states']:continue
         start=g['offset']//3
         idx=faces[start:start+g['count']//3]
-        a,b,c=points[idx].transpose(1,0,2)
+        a,b,c=positions[idx].transpose(1,0,2)
         norm=np.cross(b-a,c-a)
         for j in range(3):np.add.at(normal,copies[idx[:,j]],norm)
         selection.append((g,idx,'Common' if common else layer))
@@ -217,8 +240,21 @@ def layer_parts(actor,layer):
     normal/=np.maximum(1e-10,np.linalg.norm(normal,axis=1)[:,None])
     for g,idx,target in selection:
         part,kind,color=g['piece'],g['kind'],g['hex']
-        ids,tri=np.unique(idx.ravel(),return_inverse=True)
-        yield target,part,kind,color,tri,points[ids],normal[ids],uv[ids],response(actor,part,points[ids],seam[copies[ids]])
+        for number,src,split in chunks.get(g['offset'],[(None,idx,idx)]):
+            key=split.astype(np.int64)*len(points)+src
+            _,first,tri=np.unique(key.ravel(),return_index=True,return_inverse=True)
+            ids=src.ravel()[first]
+            pos,weights=skinning(points[ids],names,part,actor)
+            field=response(actor,part,points[ids],seam[copies[ids]])
+            if actor=='detective':
+                pos=positions[ids]
+                if g.get('part') in ('button','sleeveButton'):
+                    # One rigid attachment per button. No shared corners
+                    # or sewing constraints between fitting and fabric.
+                    weights[:]=weights.mean(0)
+                    field[:]=field.mean(0)
+            panel='' if number is None else f"{part}.{number+1:02d}.{g.get('part',g.get('neckline','body'))}"
+            yield target,panel,kind,color,tri,pos,normal[ids],uv[ids],field,weights
 
 
 def export(actor):
@@ -255,11 +291,10 @@ def export(actor):
     shaders = {}
     groups = defaultdict(list)
     for layer in ('Coat','Shirt','Training'):
-        for slot,part,kind,color,tri,xyz,normal,uv,cloth in layer_parts(actor,layer):
+        for slot,panel,kind,color,tri,pos,normal,uv,cloth,weights in layer_parts(actor,layer,names):
             material = ('Portrait' if kind in ('portrait','helix','throat') else
                         'Hair' if kind=='crown' else 'Pigment' if kind in ('cloth','leather','hair') else
                         'Detail' if kind in ('ocular','line','skin') else 'Trim')
-            pos, weights = skinning(xyz,names,part,actor)
             joints = np.argsort(-weights,axis=1)[:,:4]
             wt = np.take_along_axis(weights,joints,axis=1)
             wt /= wt.sum(axis=1,keepdims=True)
@@ -267,10 +302,10 @@ def export(actor):
             shade = np.where(rgb<=.04045,rgb/12.92,((rgb+.055)/1.055)**2.4)
             if material in ('Hair','Portrait'):
                 shade[:] = 1.
-            groups[slot,material].append((tri,pos,normal,uv,joints,wt,np.tile(shade,(len(xyz),1)),cloth))
+            groups[slot,material,panel].append((tri,pos,normal,uv,joints,wt,np.tile(shade,(len(pos),1)),cloth))
     for label in LAYERS:
         parts = []
-        for (slot,mat), chunks in groups.items():
+        for (slot,mat,panel), chunks in groups.items():
             if slot!=label:
                 continue
             if mat not in shaders:
@@ -287,6 +322,7 @@ def export(actor):
                 assert np.isfinite(col).all()
                 attrs[key] = array(col,'<u2' if k==4 else '<f4',k==1)
             parts.append(dict(attributes=attrs,indices=array(idx[:,None],'<u4'),material=shaders[mat]))
+            if panel:parts[-1]['extras']={'panel':panel}
         assert parts
         name = 'Detective'+label
         nodes[52]['children'].append(len(nodes))

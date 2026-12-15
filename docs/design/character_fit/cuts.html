@@ -52,9 +52,10 @@ const knit=['前片','后片','左袖窿包条','右袖窿包条','领口包条'
 function labels(w,k){
   if(k==='vest')return w==='hale'?knit:['左前片','后身','右前片']
   if(k==='tee')return w==='hale'?knit:['前片','后片','左袖','右袖','领口包条']
-  if(k==='coat')return w==='detective'?[...two,...sleeves,'左后尾','右后尾']:[...two,'左下摆','右下摆',...sleeves]
+  if(k==='coat')return w==='detective'?[...two,...sleeves,'左后尾','右后尾','门襟','左驳头','底襟','右驳头']:[...two,'左下摆','右下摆',...sleeves]
   if(k==='jacket')return w==='hale'?blouse:['左前中片','左侧前片','左后片','右后片','右侧前片','右前中片',...sleeves]
   if(k==='skirt')return ['前中片','左前片','左后片','后中片','右后片','右前片']
+  if(k==='shirt'&&w==='detective')return [...blouse,'门襟','底襟','右袖口','左袖口']
   return k==='shirt'?blouse:k==='overalls'?[...pants,'胸兜围片']:pants
 }
 function nav(id,entries,value,f){
@@ -98,7 +99,7 @@ function draw(w,k){
       path+='Z'
     }
     const color=['shirt','tee'].includes(k)?'#f4e6cb':({detective:'#abb4c9',hale:'#a3b5c6',quer:k==='skirt'?'#c8aa8b':'#e2be7b',lucian:'#c999a3'})[w]
-    fig.innerHTML='<svg viewBox="'+[(mx[i][0]-width)/2,(mx[i][1]-height)/2,width,height].join(' ')+'"><path fill="'+color+'" class="base" d="'+path+'"/>'+strokes.join('')+'</svg><figcaption><b>'+String(i+1).padStart(2,'0')+'</b>'+ids[i]+'</figcaption>'
+    fig.innerHTML='<svg viewBox="'+[(mx[i][0]-width)/2,(mx[i][1]-height)/2,width,height].join(' ')+'"><path fill="'+color+'" class="base" fill-rule="evenodd" d="'+path+'"/>'+strokes.join('')+'</svg><figcaption><b>'+String(i+1).padStart(2,'0')+'</b>'+ids[i]+'</figcaption>'
     wrap.append(fig)
   }
   $('info').textContent=parts.length+' 片　/　'+Object.keys(pairs).length+' 对网格边'

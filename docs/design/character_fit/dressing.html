@@ -48,18 +48,19 @@ p{font-size:13px;color:#6e6357}
 <nav id="directions"><button value="0">正面</button><button value="45">斜前</button><button value="90">侧面</button><button value="135">侧后</button><button value="180">背面</button>
 <label><input id="yaw" type="range" min="-180" max="180" step="1" value="0" aria-label="旋转"><output id="angle">0°</output></label></nav>
 <nav><label><input type="checkbox" id="clay">灰模</label><label><input type="checkbox" id="seams">接缝</label><label><input type="checkbox" id="wire">网格</label>
-<label><input type="checkbox" id="solo">仅看本件</label><button id="save">保存画面 ↓</button></nav>
+<label><input type="checkbox" id="unbutton">解开侦探衬衫</label><label><input type="checkbox" id="raise">翻起侦探衣领</label><label><input type="checkbox" id="noButtons">隐藏侦探纽扣</label><label><input type="checkbox" id="solo">仅看本件</label><button id="save">保存画面 ↓</button></nav>
 </div>
 <div id="sheet"><canvas width="1872" height="900" id="view" aria-label="四人试衣效果，左右拖动旋转"></canvas><div id="legends"></div></div>
 <div class="bar">
 <div class="steps"><button id="start">素体</button><button id="prev">− 上一件</button><output id="progress"></output><button id="next">下一件 ＋</button><button id="end">穿齐</button><button id="play">依次播放</button></div>
 <nav><span id="status" role="status">正在加载四人素体…</span><button id="group">四人同步</button></nav></div>
 <div id="routes" aria-label="按人物选择穿到哪件"></div>
-<p>点击衣名穿到该件，其他三人保持原样。点击「四人同步」按相同步数继续。左右方向键切换步骤。试衣使用校准后的静态 A 姿，收下摆和压袖采用预设形变。旧动作转台的着装仍用原绑定。</p>
-<div class="links">逐步对照图 <a href="evidence/dressing-detective.png">侦探</a><a href="evidence/dressing-hale.png">Hale</a><a href="evidence/dressing-quer.png">雀儿</a><a href="evidence/dressing-lucian.png">诗人 Lucian</a><a href="evidence/dressing-cast.png">四人穿齐</a></div>
-<p>39 个静态状态中未检出衣物与素体相交。衣层之间仍有局部交叉，包括领带与衬衫、夹克与背带裤、围巾与领口、礼服外套与马甲。可打开「仅看本件」检查独立布面。</p>
+<p>点击衣名穿到该件，其他三人保持原样。点击「四人同步」按相同步数继续。左右方向键切换步骤。试衣使用校准后的静态 A 姿，收下摆和压袖采用预设形变。在系领带之前可解开侦探衬衫。解扣与翻领是静态检查姿势。勾选「隐藏侦探纽扣」可检查门襟和袖口的开孔。旧动作转台的着装仍用原绑定。</p>
+<div class="links">侦探局部 <a href="evidence/shoulder-shirt.png">肩与袖山</a><a href="evidence/cuff-shirt.png">袖口</a><a href="evidence/shirt-open.png">解扣</a><a href="evidence/neck-shirt.png">衬衫领</a><a href="evidence/neck-coat.png">燕尾服领</a><a href="evidence/edge-shirt.png">衬衫扣眼</a><a href="evidence/edge-coat.png">燕尾服扣眼</a><a href="models/DetectiveTailoring.blend">Blender 裁片</a></div>
+<div class="links"><a href="evidence/fastening-shirt.png">衬衫网格</a><a href="evidence/fastening-coat.png">燕尾服网格</a> 逐步对照图 <a href="evidence/dressing-detective.png">侦探</a><a href="evidence/dressing-hale.png">Hale</a><a href="evidence/dressing-quer.png">雀儿</a><a href="evidence/dressing-lucian.png">诗人 Lucian</a><a href="evidence/dressing-cast.png">四人穿齐</a></div>
+<p>39 个静态状态中未检出衣物与素体相交。衣层之间仍有局部交叉，包括衬衫与领带、裤腰及燕尾服领口、腋下，夹克与背带裤、围巾与领口、礼服外套与马甲。可打开「仅看本件」检查独立布面。</p>
 </main>
 <script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script><script src="viewer.js"></script>
 <script src="models/limb_weights.js"></script><script src="models/pose_offsets.js"></script><script src="models/anatomy_rig.js"></script><script src="body_motion.js"></script>
-<script src="models/dress_clearance.js"></script><script src="neckline.js"></script><script src="recut.js"></script><script src="outfit.js"></script><script src="dressing.js"></script>
+<script src="models/dress_clearance.js"></script><script src="neckline.js"></script><script src="recut.js"></script><script src="panel_grid.js"></script><script src="fastenings.js"></script><script src="outfit.js"></script><script src="dressing.js"></script>
 </body></html>

@@ -48,7 +48,7 @@ def flatten(p,f,outline):
     return q-q.min(0)
 
 
-def split(p,tri,bits):
+def split(p,tri,bits,*,topology=False):
     # Non-stitch sides connect corners inside a pattern piece. Stitch sides
     # are duplicated, even when both sides belong to the same sleeve.
     links={}
@@ -72,7 +72,8 @@ def split(p,tri,bits):
         return connected_components(coo_matrix((np.ones(len(rows)),(rows,cols)),shape=(n,n)),directed=False)[1]
     split_id=components(joins,len(ids))
     f=split_id.reshape(-1,3)
-    xyz=p[ids[np.unique(split_id,return_index=True)[1]]]*1000
+    source=ids[np.unique(split_id,return_index=True)[1]]
+    xyz=p[source]*1000
     pieces=components([(a//3,b//3) for a,b in joins],len(f))
     parts=[]
     stitch=0
@@ -81,6 +82,8 @@ def split(p,tri,bits):
         if len(sides)==2:stitch+=1
         for a,b,_ in sides:
             edges[pieces[a//3]].append([split_id[a],split_id[b],stitch if len(sides)==2 else 0])
+    if topology:
+        return f,source,pieces,edges
     for i,outline in enumerate(edges):
         if not outline:continue
         verts,faces=np.unique(f[pieces==i],return_inverse=True)
@@ -101,12 +104,13 @@ def chart(key,layer):
     for i in meta['duplicates']:original[i]=original[i-1]
     groups={}
     for g in meta['batches']:
-        if g['kind']!='cloth':continue
+        addition=g.get('part') in ('placket','underlap','cuff','facing')
+        if g['kind']!='cloth' and not addition:continue
         name=g['piece']
         if name in ('spats','towel','scarf','cravat','cape'):continue
         start=g['offset']//3
         ix=np.arange(start,start+g['count']//3)
-        if name=='skirt' or (bits[ix]>7).any():
+        if addition or name=='skirt' or (bits[ix]>7).any():
             groups.setdefault(name,[]).extend(ix)
     result={}
     for name,ix in groups.items():

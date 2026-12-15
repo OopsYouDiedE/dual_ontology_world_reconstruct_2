@@ -100,7 +100,8 @@ const Ink = (() => {
   function selected(model,options) {
     const {layer=1,isolate,hide=[]}=options
     if(options.bodyOnly)return model.batches.filter(g=>
-      ['anatomy','head','neck','limbs','feet','hands','eyes','lids'].includes(g.piece))
+      ['anatomy','head','neck','limbs','feet','hands','eyes','lids'].includes(g.piece)||
+      (options.bodyHair&&g.piece==='hair'))
     return model.batches.filter(g=>!hide.includes(g.piece) && (isolate ?
         isolate.includes(g.piece) && !g.piece?.startsWith('_') :
         g.states.includes(String(layer))))
@@ -196,15 +197,46 @@ const Ink = (() => {
     }
   }
 
+  // Tapered strokes in the neutral surface frame. The ink follows
+  // the skin during flexion and is never baked into its UVs.
+  function studyLines(P,x,y,z,key) {
+    const shoulder=P['Shoulder.L'],knee=P['Knee.L']
+    const h=shoulder[2]-P.Pelvis[2],t=(shoulder[2]-z)/h
+    const lateral=Math.abs(x),u=lateral/shoulder[0]
+    if(y>-.023)return 0
+    function stroke(a,b,halfWidth) {
+      if(a<0||a>1)return 0
+      return Math.max(0,Math.min(1,.55+4*a*(1-a)-Math.abs(b)/halfWidth))
+    }
+    let ink=0
+    if(t<.84 && u<.96){
+      const edge=(u-.08)/.64
+      ink+=.42*stroke(edge,t-.032+.077*edge-.035*edge*edge,.0048)
+      if(key!=='quer'){
+        const p=(u-.095)/.64
+        ink+=.32*stroke(p,t-.336+.044*p+.09*Math.max(0,p-.72),.0046)
+        ink+=.19*stroke((t-.105)/.17,u-.009,.009)
+      }
+      ink+=.34*stroke((x+.010)/.019,t-.757-2.2*x*x,.0048)
+      ink+=.20*stroke((t-.35)/.24,u-.748+.765*(t-.35),.009)
+    }
+    const k=(lateral-knee[0])/h,d=(z-knee[2])/h
+    if(Math.abs(k)<.12 && Math.abs(d)<.21 && y<knee[1]-.024){
+      ink+=.39*stroke((k+.06)/.113,d+.074-4*k*k,.0054)
+      ink+=.24*stroke((d-.003)/.16,k-.081+.18*d,.004)
+    }
+    return Math.min(1,ink)
+  }
+
   function render(model,options={}) {
     const {width:w,height:h,yaw=0,tilt=0,light=-38,sun=42,span=1.98,center=.93,
       shift=0,clay=false,outline=clay?0:1,texture=!clay,proof=false,shadow=!clay,autoFit=false}=options
     const {tri,uv}=model
     const groups=selected(model,options)
-    const v=points(model,options)
+    const v=options.posedBody||points(model,options)
     const field=options.strain?deformation(model,v,groups):null
     if(field&&options.onStrain)options.onStrain(field.ratio)
-    const normal=(options.gesture||options.press||options.ease||options.dress)?normals(v,model):model.normal
+    const normal=(options.posedBody||options.gesture||options.press||options.ease||options.dress)?normals(v,model):model.normal
     const view=camera(yaw,tilt), source=camera(light,sun)
     let scale=h/span, ox=w*.5-shift*scale, oy=h*.5+center*scale*view[5]
     if(autoFit) {
@@ -248,7 +280,7 @@ const Ink = (() => {
     function shade(idx,g,a,b,c,r,u,t,offset) {
       const xx=Math.floor(L[a]*r+L[b]*u+L[c]*t)
       const yy=Math.floor(L[a+1]*r+L[b+1]*u+L[c+1]*t)
-      const cast=shadow && shadowZ[xx+yy*S] > L[a+2]*r+L[b+2]*u+L[c+2]*t+.005
+      const cast=shadow && shadowZ[xx+yy*S] > L[a+2]*r+L[b+2]*u+L[c+2]*t+(options.bodyArt?.014:.005)
       const d=nl[a/3]*r+nl[b/3]*u+nl[c/3]*t
       const fringe=g.kind==='fringe',crown=g.kind==='crown'
       let rgba
@@ -258,7 +290,8 @@ const Ink = (() => {
         if(map) rgba=sample(map,uv[ma]*r+uv[mb]*u+uv[mc]*t,uv[ma+1]*r+uv[mb+1]*u+uv[mc+1]*t)
         if(fringe&&(!rgba||rgba[3]<101)) return false
       }
-      if(options.bodyOnly && g.kind==='skin'){
+      let stroke=0
+      if(options.bodyOnly && (g.kind==='skin'||(options.bodyArt&&g.kind==='throat'))){
         // A display mask in rest coordinates. No change to skin materials,
         // geometry, UV, weights, export, or collision input.
         const {Pelvis,Sternum}=model.info.points
@@ -268,10 +301,15 @@ const Ink = (() => {
         const width=Math.abs(model.xyz[a]*r+model.xyz[b]*u+model.xyz[c]*t)/h
         if((height>-.375+.16*width&&height<.12&&g.piece!=='hands'&&width<.49)||
             (band&&height>.565&&height<.805&&g.piece==='anatomy')){
-          const k=idx*4,f=.88+.28*d
+          const k=idx*4,f=options.bodyArt&&!clay?(proof?1:cast||d<.14?.64:d<.60?.78:.92):.88+.28*d
+          if(options.bodyArt&&!clay)material[idx]=0x4e5560
           pixels[k]=96*f;pixels[k+1]=106*f;pixels[k+2]=112*f;pixels[k+3]=255
           portrait[idx]=1
           return
+        }
+        if(options.bodyArt&&texture&&!clay&&!proof){
+          const coord=j=>model.xyz[a+j]*r+model.xyz[b+j]*u+model.xyz[c+j]*t
+          stroke=studyLines(model.info.points,coord(0),coord(1),coord(2),model.info.key)
         }
       }
       if(field){
@@ -298,7 +336,7 @@ const Ink = (() => {
       const sourceMap=model.info.key+'_skin'
       if(rgba && texture && (fringe||crown)) {
         red=rgba[0];green=rgba[1];blue=rgba[2]
-      } else if(painted && texture && pigments(sourceMap)) {
+      } else if(painted && !(options.bodyArt&&g.kind==='throat') && texture && pigments(sourceMap)) {
         const f=1
         a=a/3*2;b=b/3*2;c=c/3*2
         const X=uv[a]*r+uv[b]*u+uv[c]*t,Y=uv[a+1]*r+uv[b+1]*u+uv[c+1]*t
@@ -306,7 +344,7 @@ const Ink = (() => {
         red=rgb[0]*f+(1-f)*245
         green=rgb[1]*f+(1-f)*(model.info.key==='hale'?187:194)
         blue=rgb[2]*f+(1-f)*(model.info.key==='hale'?132:144)
-      } else if(atlas&&!crown&&(g.kind==='cloth'||face||leather||skin||hair||g.kind==='throat')) {
+      } else if(atlas&&!crown&&(g.kind==='cloth'||face||leather||skin||hair||(!options.bodyArt&&g.kind==='throat'))) {
         a=a/3*2;b=b/3*2;c=c/3*2
         const X=uv[a]*r+uv[b]*u+uv[c]*t,Y=uv[a+1]*r+uv[b+1]*u+uv[c+1]*t
         const x=X*2047/65535, y=Y*2559/65535
@@ -330,14 +368,22 @@ const Ink = (() => {
         } else if (d<(painted?-.30:face?-.19:nose?.12:0)) {
           red*=painted?.95:.9; green*=painted?.88:.79; blue*=painted?.85:.74
         }
-      } else if(options.bodyOnly&&skin&&!proof){
+      } else if(options.bodyOnly&&(skin||options.bodyArt&&g.kind==='throat')&&!proof){
         // Restrained planes for examining the shape without clothing ink.
-        const f=d<-.18?.69:d<.13?.81:d<.49?.93:1
+        if(options.bodyArt){
+          // Cel shadow and the warmer halftone are tied to actual posed normals.
+          const shade=cast||d<.19
+          red*=shade?.77:d<.44?.96:1.02
+          green*=shade?.64:d<.44?.90:1
+          blue*=shade?.64:d<.44?.86:.98
+        }
+        const f=options.bodyArt?1:d<-.18?.69:d<.13?.81:d<.49?.93:1
         red=red*f+3;green=green*f+2;blue=blue*f+1
       } else if(!proof && !clean && (cast||d<(skin?.09:.22))) {
         const f=skin?.79:crown?.92:hair?.75:.56
         red=red*f+6;green=green*(f-.028)+3;blue=blue*f+5
       }
+      if(stroke){red+=(83-red)*stroke;green+=(40-green)*stroke;blue+=(29-blue)*stroke}
       if(leather && !proof && !cast && d>.964 && paint>-25) {
         red=.54*red+110;green=.54*green+96;blue=.54*blue+80
       }
@@ -373,6 +419,30 @@ const Ink = (() => {
           pixels[k]+=(37-pixels[k])*alpha
           pixels[k+1]+=(27-pixels[k+1])*alpha
           pixels[k+2]+=(30-pixels[k+2])*alpha
+        }
+      }
+    }
+    // Place contact ink only under low portions of each sole.
+    if(options.bodyArt&&shadow&&!proof&&Math.abs(tilt)<12&&!autoFit){
+      for(const side of [-1,1]){
+        let min=Infinity,max=-Infinity,bottom=0
+        for(const g of groups)if(g.piece==='feet'){
+          for(let i=g.offset;i<g.offset+g.count;i++){
+            const j=tri[i]*3
+            if(v[j+2]>.045||side*model.xyz[j]<0)continue
+            min=Math.min(min,p[j]);max=Math.max(max,p[j]);bottom=Math.max(bottom,p[j+1])
+          }
+        }
+        if(!Number.isFinite(min))continue
+        const mid=(min+max)*.5,rad=(max-min)*.5+.042*scale,ry=.009*scale
+        for(let y=Math.max(0,Math.floor(bottom-ry));y<=Math.min(h-1,bottom+ry);y++){
+          for(let x=Math.max(0,Math.floor(mid-rad));x<=Math.min(w-1,mid+rad);x++){
+            if(depth[y*w+x]!==-10)continue
+            const d=((x-mid)/rad)**2+((y-bottom)/ry)**2
+            if(d>1)continue
+            const a=d<.35?.46:.18
+            pixels.set([250-185*a,230-177*a,199-152*a,255],(y*w+x)*4)
+          }
         }
       }
     }
@@ -412,6 +482,10 @@ const Ink = (() => {
     }
     return data
   }
-  return {unpack,points,selected,deformation,render,print,paintings}
+  // Keep the key on the face during a negative three-quarter turn.
+  function studyLight(yaw){
+    return yaw-Math.max(-39,Math.min(39,39+2.3*yaw))
+  }
+  return {studyLight,unpack,points,selected,deformation,render,print,paintings}
 })()
 if(typeof module!=='undefined') module.exports=Ink

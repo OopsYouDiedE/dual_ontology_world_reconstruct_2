@@ -4,9 +4,19 @@
 
 在本目录直接用浏览器打开 `index.html`。本组以长衣四人稿为准。侦探已接入[玩家控制器](../../../assets/characters/scholar/README.md)，游戏沿用原有动画库。其余八人为造型和试衣样本。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
 
+## 素体动作与发型
+
+[8 秒动作片](evidence/body-motion.mp4)　·　[四人着色图](evidence/body-actions.png)　·　[头发与肩颈近景](evidence/body-portrait.png)　·　[各自动作](evidence/body-signature.png)
+
+打开[迈步](studio.html#group/detective/-35/100//4//color//hair/walk)、[屈膝前伸](studio.html#group/detective/45/100//4//color//hair/brace)或[举手示意](studio.html#group/detective/0/100//4//color//hair/wave)，可以转动网格、拖动进度、切换着色和灰模。发型跟随头部，不单独模拟发丝。雀儿沿用当前胸线。深色遮挡仅供显示。
+
+[开关对照图](evidence/body-corrections.png)每排前两格为 Hale，后两格为雀儿。每对左侧只使用同一组关节姿势，右侧再加体表修正。可在[雀儿侧面灰模](studio.html#dress/quer/-72/100//4//clay//hair/brace)切换“姿势修正”自行比对。
+
+这三个姿势在原始身份上用 [NVIDIA SOMA-X](https://huggingface.co/nvidia/SOMA-X) 离线求解姿势相关的体表位移，再按同一拓扑转到拟合素体。转台应用分段脊柱、肩带联动和减幅后的位移插值。修正仅影响表面，无法求解真实肌腱受力或关节接触。四人的[各自动作](studio.html#group/detective/24/100//4//color//hair/signature)沿用原画拟合，未使用这三套修正。游戏、服装和 Blender 母版不受这项预览实验影响。
+
 ## 素体与裁片检查
 
-- [四人正面](evidence/base-front.png)和[五向转身](evidence/base-views.png)来自当前等比例网格，顺序为侦探、Hale、雀儿、Lucian。可在[素体转台](studio.html#group/detective/0/0//4//color)旋转查看。深灰色只用于预览遮挡，皮肤保留独立材质。
+- [四人正面](evidence/base-front.png)和[五向转身](evidence/base-views.png)来自当前等比例网格，顺序为侦探、Hale、雀儿、Lucian。可在[素体转台](studio.html#group/detective/0/0//4//color//bare/signature)旋转查看。深灰色只用于预览遮挡，皮肤保留独立材质。
 - [雀儿高度对照](evidence/base-height.png)上排红点是当前胸部最前点，距地 1202 毫米。下排青点是垂直上移 35 毫米的试样，保持横向与前后坐标。虚线标出另一排的高度。项目从肩线向下取肩至髋距离的 23% 作为胸线，换算为 1237 毫米。[侧面原稿](plates/turn_quer.png)画了外套，只能粗估。试样没有写入母版。[新画稿与两版投影](quer_fit.html)以肩顶和腰线、肩顶和裆点分别复核，两者都更接近下排。
 - [主裁片表与验证范围](cutting.md)列出各件的缝边和开口。可检查[接缝](studio.html#group/detective/25/100//2//clay//seams/0)、[衬衫开襟](studio.html#dress/quer/10/0//2//clay/shirt/seams/100)及[弹力背心](studio.html#dress/hale/0/0//2//clay/vest/seams/100)。这轮变化限于制作工程和转台，游戏资产和下列离线截图保留上轮版本。
 

@@ -48,6 +48,9 @@
     <div class="options" id="look">
       <nav id="portrayal"><button value="color">着色</button><button value="clay">灰模</button><button value="plain">底色</button><button id="strain" value="strain">布面形变</button></nav>
       <label><input id="wire" type="checkbox">显示布线</label>
+      <label id="optMotion">姿势 <select id="motion"><option value="signature">各自动作</option><option value="walk">迈步</option><option value="brace">屈膝前伸</option><option value="wave">举手示意</option></select></label>
+      <label id="optCorrect" title="按动作插值 SOMA-X 离线计算的体表位移，已适配角色比例并减弱幅度"><input id="correct" type="checkbox" checked>姿势修正</label>
+      <label id="optBodyHair"><input id="bodyHair" type="checkbox" checked>保留头发</label>
       <label id="optGesture">动作 <input id="gesture" type="range" min="0" max="100" value="0"><output id="amount">0%</output></label>
       <label id="optFolds" title="从动作四视图回投，随动作滑条增强。"><input type="checkbox" id="folds" checked>动作褶线</label>
       <label id="optCompare"><input id="compare" type="checkbox">对照原画</label>
@@ -68,7 +71,7 @@
       <span style="color:#b3370e">■ 拉长</span><span style="color:#14638d">■ 缩短</span><span style="color:#803994">■ 两者兼有</span>
       <small>按所选布面原面积加权，含背面与遮挡面。仅作排查，不代表面料极限或穿模深度。</small>
     </div>
-    <div id="bodyNote" hidden>完整 SOMA-X 素体　·　已移除发型、眼镜和穿搭。深色遮挡仅用于预览，不写入皮肤 UV，也不参与碰撞。</div>
+    <div id="bodyNote" hidden>SOMA-X 素体　·　深色遮挡仅用于显示。<span id="correctNote"></span><a href="evidence/body-motion.mp4">播放三组动作 ↗</a></div>
     <div id="decks">
       <figure id="wardrobeFace" hidden>
         <figcaption>正面立绘　·　成衣</figcaption>
@@ -111,5 +114,8 @@
 <script src="ink.js"></script>
 <script src="viewer.js"></script>
 <script src="pose.js"></script>
+<script src="models/limb_weights.js"></script>
+<script src="models/pose_offsets.js"></script>
+<script src="body_motion.js"></script>
 <script src="studio.js"></script>
 </body></html>

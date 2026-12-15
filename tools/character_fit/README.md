@@ -76,6 +76,28 @@ python tools/character_fit/report.py
 
 六视校形的对照试验使用四角拟合，两角验证。视图有预先登记的相机和人工标记，验证误差用于选参。最终资产使用全部视角。占据场和高斯实验只对剪影监督的几何提面做了小规模测试。完整 RGB NeRF、官方 3DGS 和博主源视频的逐帧求解均不在实测范围。
 
+## 带发型的素体动作
+
+在根目录运行。网页和出图只读已发布的位移。前 3 条命令用于重新烘焙。第二条使用和 soma_source.py 相同的 body_lab、Torch、SOMALayer 和本地 correctives_model.pt。最后一条可在 movie 后指定 FFmpeg 路径。
+
+```text
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/body_weights.py
+python tools/character_fit/native_actions.py
+python tools/character_fit/pack_actions.py
+node tools/character_fit/check_actions.cjs
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_actions.py
+node tools/character_fit/compare_actions.cjs
+node tools/character_fit/body_actions.cjs
+node tools/character_fit/body_actions.cjs movie
+```
+
+[素体转台](../../docs/design/character_fit/studio.html#group/detective/-35/100//4//color//hair/walk)保留网格的原生顶点次序。表面变形由两部分构成。
+
+1. body_motion.js 用左右肢体的权重总和控制局部转动，分三段转动脊柱，随上臂动作改变锁骨端点。脚底共同落地，发型、眉眼与头部同步。这个近似骨架没有逐一重现 110 个原生权重组。
+2. native_actions.py 用各角色冻结的 128 个身份参数，按相同动作角度调用 [SOMALayer.pose](https://nvlabs.github.io/SOMA-X/latest/api/somalayer.html)，核对开关修正时的关节变换。A 姿本身含修正。为避免重复叠加，将 A 姿修正过的绑定体用目标变换再次蒙皮，再从目标姿势的校正网格扣除它。每个动作烘焙四个进度点。pack_actions.py 沿网格邻接平滑，保留约一半位移，髋前折叠区进一步衰减。头脸、手和足逐渐淡出。减幅是为当前比例选择的实验值。四分之一毫米量化后按顶点编号写入 pose_offsets.js。
+
+检查四人各三个动作，每条路径取 16 个进度样本。192 个样本的 UV 拆点位置一致，原生四边面未检出非相邻面自交。检查不包含头发穿插或衣物碰撞，也不证明姿势符合人体解剖。举手时雀儿转台中开关体表修正的最大顶点距离约 16.7 毫米，屈膝时约 24.2 毫米。
+
 ## 素体和裁片复核
 
 在项目根目录执行 `node tools/character_fit/body_review.cjs`，从当前四人的导出缓冲生成等比例正面、五向转身和雀儿胸线对照。上移试样只改内存中的竖向坐标。对照脚本检查当前版与目标的高度差，修改母版后应重定基准。

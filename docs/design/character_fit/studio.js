@@ -166,7 +166,14 @@ function stage(quick=false){
                 light:yaw-38,proof:style==='plain',gesture,folds:$('folds').checked,wire:$('wire').checked,opacity:.63}
     if(style==='strain')Object.assign(opts,{strain:true,shadow:false,outline:0,
       onStrain:ratio=>readings.push(CAST.find(p=>p.key===k).name+' '+(ratio===null?'无布面':(100*ratio).toFixed(1)+'%'))})
-    if(bodyOnly())opts.bodyOnly=true
+    if(bodyOnly()){
+      opts.bodyOnly=true
+      opts.bodyHair=$('bodyHair').checked
+      opts.bodyArt=true
+      opts.press=opts.ease=0
+      if(heroes.includes(k))opts.posedBody=BodyMotion.deform(model,$('motion').value,gesture,$('correct').checked)
+      if(opts.bodyArt)Object.assign(opts,{sun:35,light:Ink.studyLight(yaw)})
+    }
     if(!$('optStitches').hidden)opts.stitches=$('stitches').checked
     if(dress)Object.assign(opts,{dress,press:0,ease:0})
     if(head) {
@@ -190,6 +197,11 @@ function stage(quick=false){
       opts.center=detail==='yoke'?Sternum[2]-.102:Pelvis[2]+.04
     } else if(mode==='dress' && tilt!==0) opts.autoFit=true
     else if(mode==='group'&&tilt!==0) opts.span=tilt===45&&yaw===45&&!gesture?1.76:2.07
+    if(opts.posedBody&&!detail&&!opts.autoFit){
+      // Recenter the forward reach so both hands remain visible in profile.
+      if($('motion').value==='brace')opts.shift=-.23*gesture*Math.sin(yaw*Math.PI/180)
+      opts.span=Math.max(2.04,opts.span||0)
+    }
     ctx.drawImage(draw(model,sw,sh,quick||sh>1500?1:2,opts),i*sw,0)
   }
   $('strainReadout').textContent=readings.join('　·　')
@@ -208,6 +220,11 @@ function stage(quick=false){
     const seams=!$('optStitches').hidden&&$('stitches').checked
     if((mode==='dress'&&$('part').value)||seams)view.push(mode==='dress'?$('part').value:'')
     if(seams||dress)view.push(seams?'seams':'',Math.round(100*dress))
+    if(bodyOnly()){
+      view[9]=$('bodyHair').checked?'hair':'bare'
+      view[10]=$('motion').value
+      if(!$('optCorrect').hidden&&!$('correct').checked)view[11]='off'
+    }
     const link='#'+view.join('/')
     if(location.hash!==link)history.replaceState(null,'',link)
   }
@@ -228,11 +245,15 @@ function options(){
   $('optStitches').hidden=base||head
   $('dressLabel').textContent=wear==='stretch'?'拉伸领口':'解开门襟'
   $('bodyNote').hidden=!base
+  const articulated=base&&(group||heroes.includes(key))&&$('motion').value!=='signature'
+  $('optCorrect').hidden=!articulated
+  $('correctNote').textContent=articulated?
+    ($('correct').checked?'已叠加离线姿势修正。':'仅关节驱动。'):(group||heroes.includes(key))?'各自动作沿用原画拟合。':''
   $('strain').hidden=head||base||(dress&&!!$('part').value&&
     !models[key].batches.some(g=>g.piece===$('part').value&&g.kind==='cloth'))
   if($('strain').hidden&&style==='strain')style='clay'
   $('strainNote').hidden=style!=='strain'
-  for(const [id,show] of Object.entries({Compare:mode==='turn',Hair:head,Head:group,Neck:head,Layer:!head,Part:dress,Detail:!head&&!(dress&&$('part').value),
+  for(const [id,show] of Object.entries({BodyHair:base,Motion:base&&(group||heroes.includes(key)),Compare:mode==='turn',Hair:head,Head:group,Neck:head,Layer:!head,Part:dress,Detail:!head&&!(dress&&$('part').value),
                                         Gesture:!head&&(group||heroes.includes(key)),
                                         Folds:!head&&!base&&style==='color'&&(group||heroes.includes(key)),Ease:!head&&!base,Press:!head&&!base})) $('opt'+id).hidden=!show
   $('layer').disabled=dress&&!!$('part').value
@@ -253,7 +274,7 @@ function route(view,person,angle=0,amount) {
 }
 async function navigate(){
   const rev=++serial
-  const [view,person,angle,amount,match,layer,detail,paint,piece,seams,wear]=location.hash.slice(1).split('/')
+  const [view,person,angle,amount,match,layer,detail,paint,piece,seams,wear,correction]=location.hash.slice(1).split('/')
   $('stitches').checked=seams==='seams'
   $('dress').value=+wear||0
   delete document.documentElement.dataset.ready
@@ -274,6 +295,9 @@ async function navigate(){
   $('ease').value=$('press').value=0
   $('neck').checked=true
   $('compare').checked=mode==='turn'&&['match','bald'].includes(match)
+  $('correct').checked=correction!=='off'
+  $('bodyHair').checked=seams!=='bare'
+  $('motion').value=Object.hasOwn(BodyMotion.poses,wear)?wear:'signature'
   $('hair').checked=mode==='turn'&&match==='match'
   $('head').checked=false
   $('folds').checked=true
@@ -331,8 +355,9 @@ $('mesh').onchange=()=>plate(++serial)
 $('onion').oninput=$('poseLines').onchange=doubleExposure
 $('poseWire').onchange=()=>showPose(++serial)
 for(const id of ['ease','press','yaw','tilt','gesture','dress'])$(id).oninput=()=>schedule(true)
-for(const id of ['layer','detail','part','head','hair','neck','wire','folds','compare','stitches'])$(id).onchange=()=>{
+for(const id of ['layer','detail','part','head','hair','motion','bodyHair','correct','neck','wire','folds','compare','stitches'])$(id).onchange=()=>{
   if(id==='part')$('dress').value=0
+  if(id==='motion')$('gesture').value=100
   if(mode==='turn'&&(id==='compare'||id==='hair')){
     const extra=$('compare').checked?'/0/'+($('hair').checked?'match':'bald'):''
     history.replaceState(null,'','#turn/'+key+'/'+$('yaw').value+extra)

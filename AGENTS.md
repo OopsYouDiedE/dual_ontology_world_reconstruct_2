@@ -9,7 +9,7 @@ Godot 4.8 (Forward+, GDScript) clean whitebox testing repository.
 
 ## 宣传视频交付要求
 - 按 [视频发布约定](docs/trailer/release.md) 执行。沿用第一期的片尾叠字方式，最后两秒直接在原镜头上淡入两行「东方梦华录」「EAST OF BABEL」。保持原画面到最后一帧，禁止换背景、切片尾卡或添加底板。
-- 读报视频按原报比例铺满画面。正文期间不加上下文案、页脚、角标或边框。导出后对照最后两秒前后的帧，确认只有片名字形叠入。
+- 读报视频按原报比例铺满画面。正文期间不加上下文案、页脚、角标或边框。导出后对照最后两秒前后的帧，确认背景连续。密集报文按发布约定先用半秒半透明遮罩压暗原镜头，再叠米金片名与底部开发状态小字。
 
 ## Directory Layout
 - `levels/sandbox/`: Focused interactive & physics testbeds (`test_controller_showcase`, `test_wake_light_anchor`), with shared builders in `levels/_shared/`.

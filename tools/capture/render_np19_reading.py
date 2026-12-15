@@ -19,7 +19,8 @@ assert len(sheets)==4 and codes==["0132","1170","0013","3954"]
 
 signals = ["-----",".----","..---","...--","....-",".....","-....","--...","---..","----."]
 fps, rate, duration = 30, 48000, 31
-cuts = [0, 9, 15, 22, 29]
+cuts = [0, 9, 15, 21.5, 28.5]
+wire_exit = 4.0
 rng = np.random.default_rng(192)
 
 
@@ -40,19 +41,25 @@ def soundtrack():
         a[start*rate:(start+3)*rate] += 610*horn*(1-np.exp(-6*t))*np.exp(-(t/1.5)**4)
 
     # One continuous transmission. Spacing following each element is 1, 3 or 7 dits.
-    unit = 960
-    pos = int(2.2*rate)
+    unit = 510
+    pos = round(wire_exit*rate)-305*unit
+    wire = np.zeros(round(wire_exit*rate))
     for group in codes:
         for digit in group:
             for mark in signals[int(digit)]:
                 count = unit if mark == "." else 3*unit
                 t = np.arange(count)/rate
                 env = np.sin(np.minimum(1, np.minimum(t, count/rate-t)/.006)*np.pi/2)**2
-                a[pos:pos+count] += 1380*env*np.sin(2*np.pi*440*t)
+                wire[pos:pos+count] = 1050*env*np.sin(2*np.pi*385*t)
                 pos += count+unit
             pos += 2*unit
         pos += 4*unit
-    assert pos < (cuts[1]-.3)*rate
+    assert pos-7*unit == len(wire)
+    # Soft keying, a windowed low-pass filter and a short fade on the last digit.
+    taps = np.sinc(2*720/rate*np.arange(-96,97))*np.hanning(193)
+    wire = np.convolve(wire, taps/taps.sum(), 'same')
+    wire[-4800:] *= np.linspace(1,.65,4800)
+    a[:len(wire)] += wire
 
     for cut in cuts[1:-1]:
         t = np.arange(int(.64*rate))/rate
@@ -60,7 +67,7 @@ def soundtrack():
         paper = np.convolve(noise, [.25,.5,.25], 'same')-np.convolve(noise, np.ones(25)/25, 'same')
         gain = sum(h*np.exp(-((t-b)/w)**2) for h,b,w in
                    [(900,.08,.035),(1740,.29,.115),(1280,.46,.023),(560,.52,.04)])
-        start = cut*rate-int(.3*rate)
+        start = round(cut*rate)-int(.3*rate)
         a[start:start+len(t)] += paper*gain*(1+.22*np.sin(t*106))
     a[:4800] *= np.linspace(0,1,4800)
     a[-rate:] *= np.linspace(1,0,rate)
@@ -79,18 +86,18 @@ paper = texture(1440,2084,('#9e8058','#fff4da'),12)
 
 
 def title_over(page):
-    """Use the first release's lettering on the unchanged final newspaper frame."""
+    """Use the first release's lettering on the shaded final newspaper frame."""
     layer = Image.new('RGBA', (page.width*2, page.height*2))
     draw = ImageDraw.Draw(layer)
-    for text, font, size, y, pitch, edge in [
-        ('东方梦华录', 'ShopBrush', 161, 970, 173, 6),
-        ('EAST OF BABEL', 'StationRoman', 41, 1099, 37, 4),
+    for text, font, size, y, pitch, color in [
+        ('东方梦华录', 'ShopBrush', 161, 956, 173, "#ffedc5"),
+        ('EAST OF BABEL', 'StationRoman', 41, 1090, 37, "#f6d693"),
+        ('架空世界独立游戏 · 开发中', 'InterfaceSans', 34, 1860, 40, "#fbe8bf"),
     ]:
         face = ImageFont.truetype(str(Path('assets/typography')/(font+'.ttf')), size*2)
         for i, char in enumerate(text):
             x = page.width/2+(i-(len(text)-1)/2)*pitch
-            draw.text((2*x,2*y), char, font=face, anchor='mm', fill='#102937',
-                      stroke_width=edge*2, stroke_fill='#fff3d8')
+            draw.text((2*x,2*y), char, font=face, anchor='mm', fill=color)
     return Image.alpha_composite(page.convert('RGBA'),
                                  layer.resize(page.size,Image.Resampling.LANCZOS)).convert('RGB')
 
@@ -111,17 +118,17 @@ def frames():
         assert page.size == (4000,5792)
         full = page.resize(paper.size,Image.Resampling.LANCZOS)
         held = None
-        for j in range(-6 if i else 0, (cuts[i+1]-cuts[i])*fps-6 if i<3 else 7*fps):
+        for j in range(-6 if i else 0, round((cuts[i+1]-cuts[i])*fps)-(6 if i<3 else 0)):
             if held is not None:
                 yield held
                 continue
             t = j/fps
             z = ease((t-.72)/1.32)
-            pan = ease((t-2.05)/1.65) if i<3 else 1
+            pan = ease((t-(wire_exit if i==0 else 2.05))/1.65) if i<3 else 1
             if z == 0:
                 view = full
             else:
-                # Keep the telegram moving, then settle on the apprentice's letter.
+                # Hold the first column until the last mark, then settle on the apprentice's letter.
                 vx,vy,vw = via[i]
                 w = vw+(width-vw)*pan
                 scale = (w/1000)**z
@@ -129,7 +136,7 @@ def frames():
                 x = (vx+(left-vx)*pan)*k
                 y = (vy+(top-vy)*pan)*k
                 box = (4*x,4*y,min(4000,4*(x+1000*scale)),min(5792,4*(y+1448*scale)))
-                view = page.resize(paper.size,Image.Resampling.LANCZOS if z==1 and pan==1
+                view = page.resize(paper.size,Image.Resampling.LANCZOS if z==1 and pan in (0,1)
                                    else Image.Resampling.BILINEAR,box=box)
             ink = view.point(lambda v: 17+min(238,v*.97))
             frame = ImageChops.multiply(ink.convert('RGB'),paper)
@@ -145,9 +152,12 @@ def frames():
                 prev = frame
                 held = frame.tobytes()
             yield held or frame.tobytes()
-    end = title_over(prev)
+    shaded = Image.blend(prev, Image.new('RGB', prev.size, '#03252b'), .86)
+    for j in range(fps//2):
+        yield Image.blend(prev,shaded,ease((j+1)/(fps//2))).tobytes()
+    end = title_over(shaded)
     for j in range(2*fps):
-        yield Image.blend(prev,end,ease((j+1)/9)).tobytes()
+        yield Image.blend(shaded,end,ease((j+1)/10)).tobytes()
 
 
 with tempfile.TemporaryDirectory() as folder:
@@ -157,7 +167,7 @@ with tempfile.TemporaryDirectory() as folder:
         out.writeframes(soundtrack())
     args = ['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','1440x2084',
             '-r',str(fps),'-i','-','-i',str(sound),'-c:v','libx264','-preset','veryfast',
-            '-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',
+            '-crf','17','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',
             'docs/trailer/NP19_reading.mp4']
     with subprocess.Popen(args, stdin=subprocess.PIPE) as enc:
         for count,frame in enumerate(frames(),1):

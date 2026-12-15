@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, cull_front, shadows_disabled, depth_draw_opaque;
+#include "res://framework/rendering/actors/ClothMotion.gdshaderinc"
 // Zoned ink edge for cast heroes: an inverted hull drawn as the next pass of materials whose name
 // contains `_Ink` (ProductionCast). The width is in pixels at 1080p; when the mesh carries the
 // `ink` vertex colour (vertex color ink weight) its red channel scales the
@@ -11,6 +12,7 @@ uniform float edge_px : hint_range(0.0, 6.0) = 1.7;
 uniform bool use_vertex_weight = false;
 
 void vertex() {
+    VERTEX += cloth_motion(UV2, VERTEX);
 	float weight = use_vertex_weight ? COLOR.r : 1.0;
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec3 n = MODELVIEW_NORMAL_MATRIX * NORMAL;

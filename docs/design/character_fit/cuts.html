@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平面裁片 · 换乘层</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f5ed;color:#302d27;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1520px;padding:18px 3% 48px;margin:auto}
+header,nav,.tools,.key{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header,.tools{justify-content:space-between;margin-bottom:13px}
+h1{font:600 clamp(23px,2.6vw,34px)/1.4 Georgia,SimSun,serif;margin:0}
+small{font-size:12px;color:#266654;letter-spacing:.2em;font-weight:600}
+button,a{font:inherit;color:#205d53}
+button{padding:5px 13px;border-radius:4px;border:1px solid #c9c3b1;cursor:pointer;background:transparent}
+button[aria-pressed=true]{color:white;background:#175e56;border-color:#175e56}
+nav a{margin-left:12px;text-underline-offset:4px}
+#plate{background:#fffdf6;border:1px solid #dad3c4}
+img,svg{width:100%;vertical-align:top}
+#pattern{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:1px;background:#ded8cb}
+figure{margin:0;background:#fffdf6;padding:9px;min-width:0}
+figcaption{font-size:14px;text-align:center;font-weight:550;letter-spacing:.04em}
+figcaption b{font:italic 17px Georgia;color:#976541;margin-right:10px}
+svg{height:clamp(204px,29vh,376px)}
+path{vector-effect:non-scaling-stroke}
+.base{fill-rule:evenodd;stroke:#302d27;stroke-width:1.4}
+.stitch{stroke:#217873;stroke-width:2.7}
+.hit{cursor:pointer;fill:none;stroke:transparent;stroke-width:15;pointer-events:stroke}
+.hot{stroke:#d2491c;stroke-width:5}
+.key{gap:16px;padding:10px 0;font-size:14px}.key strong{color:#176a64}.key output{color:#a73713}
+p{color:#685b4e;font-size:14px;margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:700px){#pattern{grid-template-columns:repeat(2,minmax(0,1fr))}button{font-size:14px;padding:4px 8px}nav a{margin:0}}
+article{padding:12px 2%;border-top:1px solid #d2c6b2}h2{margin:0 0 4px;font-size:18px}article strong{color:#166d61}.strips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));align-items:end}.strips svg{height:auto}
+</style></head>
+<body><main><header><div><small>换乘层　/　服装制作</small><h1>平面裁片与缝合边</h1></div>
+<nav id="cast"></nav><nav><a href="evidence/garment-motion.mp4">实机动作 ↗</a><a href="dressing.html">逐件试衣 ↗</a><a id="raw" download>下载初稿 ↓</a></nav></header>
+<div class="tools"><nav id="pieces"></nav><span id="info"></span></div>
+<div class="key" id="key"><strong>青色　缝合边</strong><span>黑色　未配对边</span><output id="match" aria-live="polite"></output></div>
+<div id="plate"><div id="collars"></div><img id="art" alt="单片平铺裁剪设定"><div id="pattern"></div></div>
+<p id="note"></p><p>点选衣名可查看同一比例下的主布片。二维展平会引入伸缩，片间的接缝以三维网格为准。没有加入缝份、放码或工艺余量，不能直接按图裁布。</p>
+<p>裁法参考　<a href="https://patternmakerpro.com/academy/docs/pattern-drafting/necklines-collars/notched-lapels/">驳头与底领</a>　<a href="https://blog.closetcorepatterns.com/sewing-the-collar-and-lapel-sienna-maker-jacket-sewalong/">串口与挂面</a>　<a href="https://threadtheory.ca/blogs/sew-alongs/118574021-fairfield-sew-along-the-collar">衬衫领</a>　<a href="https://www.lekala.co/files/models/2844/2844_instruction_pdf_40245.pdf">立领</a>　<a href="https://www.threadsmagazine.com/2020/06/12/collar-stand-construction-techniques">夹克领座</a></p></main>
+<script src="models/necklines.js"></script><script src="collars.js"></script><script src="models/cuts.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const people={detective:'侦探',hale:'Hale',quer:'雀儿',lucian:'诗人 Lucian'}
+const names={shirt:'衬衫',pants:'长裤',shorts:'训练短裤',tee:'训练上衣',overalls:'背带裤',art:'裁片画稿'}
+const orders={detective:{coat:'燕尾服'},hale:{jacket:'工装夹克',vest:'针织背心'},quer:{skirt:'六片裙',jacket:'短夹克'},lucian:{coat:'礼服外套',vest:'马甲'}}
+const two=['左前片','左侧片','左后片','右后片','右侧片','右前片']
+const sleeves=['左大袖','左小袖','右大袖','右小袖']
+const pants=['右前裤片','右后裤片','左前裤片','左后裤片']
+const blouse=['左前片','后身','右前片','后育克','左袖','右袖']
+const knit=['前片','后片','左袖窿包条','右袖窿包条','领口包条']
+function labels(w,k){
+  if(k==='vest')return w==='hale'?knit:['左前片','后身','右前片']
+  if(k==='tee')return w==='hale'?knit:['前片','后片','左袖','右袖','领口包条']
+  if(k==='coat')return w==='detective'?[...two,...sleeves,'左后尾','右后尾']:[...two,'左下摆','右下摆',...sleeves]
+  if(k==='jacket')return w==='hale'?blouse:['左前中片','左侧前片','左后片','右后片','右侧前片','右前中片',...sleeves]
+  if(k==='skirt')return ['前中片','左前片','左后片','后中片','右后片','右前片']
+  return k==='shirt'?blouse:k==='overalls'?[...pants,'胸兜围片']:pants
+}
+function nav(id,entries,value,f){
+  $(id).replaceChildren()
+  for(const [v,label] of Object.entries(entries)){
+    const b=document.createElement('button')
+    b.textContent=label;b.value=v;b.setAttribute('aria-pressed',v===value)
+    b.onclick=()=>f(v);$(id).append(b)
+  }
+}
+function draw(w,k){
+  const parts=cutAtlas[w][k],ids=labels(w,k)
+  const wrap=$('pattern')
+  wrap.replaceChildren()
+  const mx=parts.map(p=>[0,1].map(j=>Math.max(...p.xy.map(a=>a[j]))))
+  const width=Math.max(...mx.map(q=>q[0]))+32,height=Math.max(...mx.map(q=>q[1]))+32
+  const pairs={}
+  const line=(p,i)=>p.xy[i].join(' ')
+  const join=(p,a,b)=>'M'+line(p,a)+'L'+line(p,b)
+  for(const [i,p] of parts.entries()){
+    const fig=document.createElement('figure'),next=new Map(),strokes=[]
+    for(const [a,b,id] of p.edges){
+      if(!next.has(a))next.set(a,[])
+      if(!next.has(b))next.set(b,[])
+      next.get(a).push(b);next.get(b).push(a)
+      if(id){
+        ;(pairs[id]??=[]).push(i)
+        strokes.push('<path class="stitch" data-id="'+id+'" d="'+join(p,a,b)+'"/><path class="hit" data-edge="'+id+'" d="'+join(p,a,b)+'"/>')
+      }
+    }
+    let path=''
+    while(next.size){
+      let a=next.keys().next().value
+      path+='M'+line(p,a)
+      while(next.has(a)){
+        const b=next.get(a).pop(),list=next.get(b)
+        list.splice(list.indexOf(a),1)
+        for(const v of [a,b])if(!next.get(v)?.length)next.delete(v)
+        a=b;path+='L'+line(p,a)
+      }
+      path+='Z'
+    }
+    const color=['shirt','tee'].includes(k)?'#f4e6cb':({detective:'#abb4c9',hale:'#a3b5c6',quer:k==='skirt'?'#c8aa8b':'#e2be7b',lucian:'#c999a3'})[w]
+    fig.innerHTML='<svg viewBox="'+[(mx[i][0]-width)/2,(mx[i][1]-height)/2,width,height].join(' ')+'"><path fill="'+color+'" class="base" d="'+path+'"/>'+strokes.join('')+'</svg><figcaption><b>'+String(i+1).padStart(2,'0')+'</b>'+ids[i]+'</figcaption>'
+    wrap.append(fig)
+  }
+  $('info').textContent=parts.length+' 片　/　'+Object.keys(pairs).length+' 对网格边'
+  $('match').textContent='点选青色边，查看配对位置'
+  wrap.onclick=e=>{
+    const id=e.target.dataset.edge
+    if(!id)return
+    for(const el of wrap.querySelectorAll('.hot'))el.classList.remove('hot')
+    for(const el of wrap.querySelectorAll('[data-id="'+id+'"]'))el.classList.add('hot')
+    $('match').textContent='缝边 '+id+'　'+pairs[id].map(i=>ids[i]).join(' ↔ ')
+  }
+}
+function show(){
+  let [w,k]=location.hash.slice(1).split('/')
+  if(!Object.hasOwn(people,w))w='detective'
+  if(!Object.hasOwn(cutAtlas[w],k)&&k!=='neck')k='neck'
+  const items={neck:"领子修订",art:names.art,...orders[w]}
+  for(const n of Object.keys(cutAtlas[w]))items[n]??=names[n]
+  nav('cast',people,w,v=>location.hash=v+'/'+(k==='art'?'art':'neck'))
+  nav('pieces',items,k,v=>location.hash=w+'/'+v)
+  $('art').hidden=k!=='art';$('pattern').hidden=$('key').hidden=k==='art'
+  $('raw').hidden=k!=='art'
+  $('raw').href=$('art').src='studies/'+w+'_cuts.png'
+  $('info').textContent=people[w]+' · 单片平铺'
+  $('note').textContent=k==='art'?'旧画稿的领子已废弃，请按「领子修订」查看。图中局部编号有重复，不能用于自动缝合。':'这里按实际模型的缝线展开主布面，编号与画稿独立。领片见「领子修订」。装饰件和缺少缝线数据的附件只在画稿中示意。'
+  $('collars').hidden=k!=='neck'
+  if(k==='neck'){
+    $('pattern').hidden=$('key').hidden=true
+    $('info').textContent='青线为接合边，红色短线为对位点'
+    $('note').textContent='肩点和后中沿三维领窝累计量取。弧度、领高和翻折余量为本项目选值。实时模型将面、底层合为一层，不模拟缝份和粘衬。'
+    collars(w)
+  }else if(k!=='art')draw(w,k)
+}
+window.onhashchange=show
+show()
+</script></body></html>

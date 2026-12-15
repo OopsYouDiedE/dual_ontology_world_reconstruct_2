@@ -1,26 +1,25 @@
-# Long-coat detective
+# Player wardrobe
 
-[DetectiveRig.glb](DetectiveRig.glb) is the game skin. It replaces the former short jacket. The controller keeps the 52 named binds, 31 animation clips, collision shape and interaction sockets from the [animation source](../animations/whitebox_controller_anims.glb). The source mannequin is hidden and removed at attachment. It remains in that animation source for the controller fallback.
+Set `ShoulderPlayer3D.hero_id` before the node enters the scene. The default `whitebox` and `detective` both load [DetectiveRig.glb](DetectiveRig.glb). The other choices are [hale](HaleRig.glb), [quer](QuerRig.glb) and [lucian](LucianRig.glb). They use the 52 named binds, 31 clips, collision shape and interaction sockets of the [controller](../animations/whitebox_controller_anims.glb). Export normalizes their design heights to the same 1760 mm reference. The original mannequin remains a fallback in the animation source.
 
-Press **O** to switch outfits without restarting the current animation. The inspector property `ShoulderPlayer3D.outfit` uses 2 for the default long coat, 0 for training clothes, and 1 for shirt and trousers. Keep named skin binds enabled. The legacy metadata key `scholar_layers` is retained for callers.
+Press **O** to cycle `outfit` through training (0), inner layers (1) and the full look (2, default). The detective wears a tailcoat and Quer a six-gore skirt. The common mesh stays visible. All four skins retain the detective mesh names and `scholar_layers` metadata for compatibility.
 
-The four meshes are DetectiveCommon, DetectiveTraining, DetectiveShirt and DetectiveCoat. ProductionCast uses the [detective shader](../../../framework/rendering/actors/Detective.gdshader) with embedded skin, hair and pigment textures. Runtime hands follow the wrist. Coat tails follow the thighs and may compress against the legs in a deep crouch. There is no runtime cloth simulation. The workshop file separately holds the anatomical view, eye study and registered pose keys.
+[GarmentMotion](../../../gameplay/crossing/GarmentMotion.gd) drives five damped responses from hip movement. Both shading passes use [ClothMotion](../../../framework/rendering/actors/ClothMotion.gdshaderinc) and the same UV2 weights. Knee positions guide the long hems. Hands follow the wrists. Layers can intersect in motion. The solver approximates fabric response and does not resolve cloth collisions.
 
-See the [illustrated report](../../../docs/design/character_fit/review.html#game-layers) and [export instructions](../../../tools/character_fit/README.md).
+See the [game preview](../../../docs/design/character_fit/evidence/garment-motion.mp4), [pattern review](../../../docs/design/character_fit/cuts.html) and [export instructions](../../../tools/character_fit/README.md).
 
 ## Regression
 
-Run from the game repository with Godot 4.8 after import.
+Run after importing with Godot 4.8.
 
 ```text
 godot --headless --path . -s res://tests/gameplay/scholar_rig_test.gd -- --no-mouse-capture
+godot --headless --path . -s res://tests/gameplay/wardrobe_motion_test.gd -- --no-mouse-capture
 ```
-
-The test instantiates the player, checks the live skeleton and visible layers, then samples the three outfits at five timestamps per clip. It checks transform validity, not collision freedom.
 
 ## Attribution and modifications
 
-The character uses the SOMA-X mid body from NVIDIA, adapted locally for the detective. The identity, facial shape, mesh visibility, proportions, materials and skin weights were modified for this project. Clothing, accessories, hair and footwear are project-specific geometry. The rest skeleton follows the existing project controller.
+The cast uses the SOMA-X mid body from NVIDIA, adapted locally for four characters. The identity, facial shape, mesh visibility, proportions, materials and skin weights were modified for this project. Clothing, accessories, hair and footwear are project-specific geometry. The rest skeleton follows the existing project controller.
 
 SOMA-X, Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 

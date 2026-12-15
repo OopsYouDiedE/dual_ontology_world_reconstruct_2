@@ -2,21 +2,23 @@
 'use strict'
 const Outfit=(()=>{
   const node=typeof module!=='undefined'
+  const neck=node?require('./neckline.js'):Neckline
+  const recut=node?require('./recut.js'):Recut
   const skin=node?require('./body_motion.js'):BodyMotion
   const table=node?require('./models/anatomy_rig.js'):anatomyRig
   const orders={
     detective:['shirt','pants','belt','tie','shoes','coat'],
     hale:['vest','overalls','belt','towel','shoes','jacket'],
-    quer:['shirt','stockings','culottes','belt','shoes','jacket','scarf'],
+    quer:['shirt','stockings','skirt','belt','shoes','jacket','scarf'],
     lucian:['shirt','pants','vest','cravat','shoes','spats','coat','cape']
   }
   const training=['shorts','tee']
   const titles={shirt:'衬衫',pants:'长裤',belt:'腰带',tie:'领带',shoes:'鞋靴',coat:'大衣',vest:'背心',
-    overalls:'背带裤',towel:'腰巾',jacket:'夹克',stockings:'长袜',culottes:'裙裤',scarf:'围巾',
+    overalls:'背带裤',towel:'腰巾',jacket:'夹克',stockings:'长袜',skirt:'六片裙',scarf:'围巾',
     cravat:'领结',spats:'鞋罩',cape:'披肩',tee:'训练上衣',shorts:'训练短裤'}
   function title(key,item){
     if(!item)return '素体'
-    const variants={detective:{shoes:'皮鞋',coat:'长大衣'},hale:{vest:'针织背心',shoes:'工装靴',jacket:'工装夹克'},
+    const variants={detective:{shoes:'皮鞋',coat:'燕尾服'},hale:{vest:'针织背心',shoes:'工装靴',jacket:'工装夹克'},
       quer:{shirt:'立领衬衫',jacket:'短夹克',shoes:'系带靴'},lucian:{vest:'马甲',coat:'礼服外套',shoes:'皮鞋'}}
     return variants[key][item]||titles[item]
   }
@@ -39,7 +41,7 @@ const Outfit=(()=>{
     const shod=bare.slice()
     // Work in the original shoe frame, then lower the whole outfit for bare feet.
     for(let i=2;i<shod.length;i+=3)shod[i]+=c.floor*.001
-    const pieces=new Set([...orders[key],...training])
+    const pieces=new Set([...orders[key],...training,'culottes'])
     for(const g of m.batches)if(pieces.has(g.piece)){
       for(let j=g.offset;j<g.offset+g.count;j++){
         const i=m.tri[j]*3,x=m.xyz[i]*1000,y=m.xyz[i+1]*1000
@@ -93,6 +95,7 @@ const Outfit=(()=>{
     }
     if(!state.adjusted)throw Error('请先加载试衣数据')
     const on=new Set(items),boots=on.has('shoes')
+    if(on.has('skirt'))on.add('culottes')
     let posedBody=state[boots?'shod':'bare'].slice()
     const extra=on.has('coat')||on.has('jacket')?state.pressed:
       items.some(k=>['pants','overalls','culottes'].includes(k))?null:state.loose
@@ -113,7 +116,14 @@ const Outfit=(()=>{
       const fabric=batches.find(g=>g.piece==='stockings')
       batches.push({...fabric,offset:m.tri.length,count:part.tri.length})
     }
-    return {model:{...m,tri,edges,batches},options:{bodyOnly:true,bodyArt:true,posedBody,layer:4,outfit:true}}
+    let model={...m,tri,edges,batches}
+    if(on.has('skirt')||m.info.key==='detective'&&on.has('coat')){
+      const made=recut.make(model,posedBody,on.has('skirt')?'skirt':'coat')
+      model=made.model;posedBody=made.posedBody
+    }
+    const sewn=neck.attach(model,posedBody)
+    model=sewn.model;posedBody=sewn.posedBody
+    return {model,options:{bodyOnly:true,bodyArt:true,posedBody,layer:4,outfit:true}}
   }
   return {orders,training,title,fit,adjust,outfit}
 })()

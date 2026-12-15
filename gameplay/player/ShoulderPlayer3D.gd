@@ -79,9 +79,9 @@ const CarryProfile := preload("CarryProfile.gd")
 	set(profile):
 		carry_feel = profile if profile != null else Tuning.carry
 @export_flags_3d_physics var camera_collision_mask := 15
+## whitebox maps to the detective. Other calibrated skins use the same clips.
 @export var hero_id := "whitebox"
-## The long coat is the default. All outfits share the same running controller.
-@export_enum("训练服", "衬衣", "长呢衣") var outfit: int = 2:
+@export_enum("训练服", "内搭", "出场服") var outfit: int = 2:
 	set(value):
 		if value < 0 or value >= ProductionCast.COATS.size():
 			return
@@ -371,9 +371,9 @@ func _ready() -> void:
 	visual.rotation.y = PI
 	facing.add_child(visual)
 	var effective_hero := hero_id
-	if effective_hero != "whitebox" and WhiteboxRender.is_test_level(self):
+	if not ProductionCast.SKINS.has(effective_hero) and WhiteboxRender.is_test_level(self):
 		effective_hero = "whitebox"
-	if effective_hero == "whitebox":
+	if ProductionCast.SKINS.has(effective_hero):
 		allow_crouch = true
 		allow_controller_actions = true
 	if ProductionCast.attach_hero(visual, effective_hero):

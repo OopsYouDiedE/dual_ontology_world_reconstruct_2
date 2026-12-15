@@ -15,18 +15,24 @@ blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_d
 
 [试衣页](../../docs/design/character_fit/dressing.html)共享素体校准台的中立姿势。先按身材参数调整衣片，再以皮肤最近点和网格邻域平滑修正间隙。根据原始多边形边界移除穿过人体的筒口封面。单穿、扎腰和加外套时的位移独立保存，精度 0.1 毫米。末两步按网页实际输出复核整套衣物和完整皮肤，逐步对照图写入 evidence，去掉 `--proof` 可跳过图片。检查结果写入 `artifacts/figure_fit/look_report.json`，body 记录衣物与皮肤相交的三角面配对数，layers 记录衣物间的配对数。仅前者要求为零。该检查不涵盖自交或动态过程。
 
-## 重新导出游戏外观
+## 领片与游戏外观
 
-在仓库根目录运行。只依赖 Python、NumPy、Pillow、当前制作台的 detective.js 与三张 PNG，以及原有动画库。导出时不读取已淘汰的皮肤。
+先完成上面的试衣步骤。使用 Node、Python、NumPy、SciPy、Pillow、Godot 4.8 和 FFmpeg。cut_source.cjs 使用网页试衣数据生成各套网格和领窝尺寸。cut_chart.py 从接缝切开网格并展开主片。game_export.py 会再次调用 cut_source.cjs，再导出四款控制器皮肤。
 
 ```text
+node tools/character_fit/cut_source.cjs
+python tools/character_fit/cut_chart.py
 python tools/character_fit/game_export.py
 godot --headless --path . --import -- --no-mouse-capture
 godot --headless --path . -s res://tests/gameplay/scholar_rig_test.gd -- --no-mouse-capture
-godot --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-capture
+godot --headless --path . -s res://tests/gameplay/wardrobe_motion_test.gd -- --no-mouse-capture
+godot --minimized --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-capture
+godot --minimized --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-capture --cast
+godot --minimized --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-capture --cast --cloth-movie
+ffmpeg -y -framerate 24 -i artifacts/figure_fit/wardrobe_movie/%04d.png -frames:v 144 -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart docs/design/character_fit/evidence/garment-motion.mp4
 ```
 
-最后一条需要图形设备，使用独立正交视口。玩家使用 DetectiveRig.glb 和现有 52 骨动画控制器。四权重蒙皮由 A 姿转入控制器站姿，双手跟随腕骨，衣摆左右分配到大腿。游戏没有直接使用制作文件中的辅助眼肌、动作形态键或动态褶线。换装不改变碰撞形体。465 次采样检查骨骼变换、可见性和资源连接，不能排除所有穿插。
+后三次 Godot 调用需要图形设备。465 次侦探采样检查 52 骨和 31 个片段，四人另有 1800 次动作采样。控制器用四权重蒙皮，手跟随腕骨，长下摆降低腿部权重。UV2 编码材质运动组和可动程度。动作测试检查驱动范围和复位，未检测衣层间动态穿插。领口在 [neckline.js](../../docs/design/character_fit/neckline.js) 定位，在 [collars.js](../../docs/design/character_fit/collars.js) 单独绘出裁片。
 
 ## 侦探镜框校验
 

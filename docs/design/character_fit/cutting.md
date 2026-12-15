@@ -1,5 +1,7 @@
 # 人物裁片与穿衣方式
 
+当前游戏版本见[领片及缝边对照](cuts.html)和[四人试衣](dressing.html)。侦探改为[燕尾服](https://minervapatterns.com/blog/history-of-the-tailcoat)，雀儿改为[六片裙](https://minervapatterns.com/model/5030?t=4)。下表的长大衣和裙裤保留作早期转台记录。
+
 沿用[四人分件画稿](studies/prompts.md)确定款式、长短和装饰。下列资料用于决定主裁片、缝合关系和开口。裁片尺寸来自本项目的三维量体结果。不同纸样的细节允许变化。
 
 | 款式 | 主布片选择与穿法 | 参考 |

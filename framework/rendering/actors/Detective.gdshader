@@ -1,9 +1,14 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
+#include "res://framework/rendering/actors/ClothMotion.gdshaderinc"
 
 uniform sampler2D illustration : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D pen : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform int panel = 0;
+
+void vertex() {
+    VERTEX += cloth_motion(UV2, VERTEX);
+}
 
 void fragment() {
     vec3 color = COLOR.rgb;

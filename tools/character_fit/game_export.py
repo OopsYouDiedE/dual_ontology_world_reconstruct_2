@@ -1,14 +1,16 @@
-"""Build the player skin using only the new detective and the controller rest rig."""
+"""Build calibrated wardrobe skins on the shared player rig."""
 import json
 import struct
 from collections import defaultdict
 
 import numpy as np
-from measure import ROOT, OUT, read_buffer, unpack
+from measure import ROOT, OUT
+import subprocess
 
 ASSETS = ROOT/'assets/characters'
 SOURCE = ASSETS/'animations/whitebox_controller_anims.glb'
-TARGET = ASSETS/'scholar/DetectiveRig.glb'
+WORK = ROOT/'artifacts/figure_fit'
+HEIGHT = {'detective':1760,'hale':1810,'quer':1640,'lucian':1850}
 LAYERS = {'Common': '', 'Training': '3', 'Shirt': '2', 'Coat': '1'}
 
 
@@ -46,16 +48,18 @@ def skinning(points, names, piece):
         return points+[0, -.042, .012], w
     mid = .1665 + np.clip(1.416-y, 0, .52)*.341
     arm = ramp((a-mid+.107)/.069) * ramp((1.522-y)/.151)
-    if piece in ('pants','shoes','shorts','belt','neck','tie','_tie','feet'):
+    if piece in ('pants','shoes','shorts','belt','neck','tie','_tie','feet','skirt','stockings','spats','overalls','towel','vest','cravat','scarf','cape'):
         arm *= 0.
     if piece == 'hands':
         arm[:] = 1
     if piece == 'limbs':
         arm = ramp((a-.135)/.07)*ramp((y-.60)/.18)
     leg = (1-arm)*ramp((1.014-y)/.165)
+    if piece=='skirt':
+        leg *= .48
     if piece == 'coat':
         # The long tails start following the thigh below the last button.
-        leg = (1-arm)*ramp((1.033-y)/.135)
+        leg = (1-arm)*ramp((1.033-y)/.135)*(.30+.36*ramp((z+.075)/.19))
     core = 1-arm-leg
     neck = ramp((y-1.415)/.065)
     head = ramp((y-1.474)/.063)
@@ -73,10 +77,10 @@ def skinning(points, names, piece):
     knee = ramp((.681-y)/.202)
     foot = ramp((.196-y)/.11)
     toe = ramp((z-.064)/.087)
-    if piece == 'shoes':
+    if piece in ('shoes','spats'):
         foot[:] = 1.
     # A central feather keeps the coat vent and the waist sewn together.
-    left = ramp(.5+x/(.062 if piece=='coat' else .074))
+    left = ramp(.5+x/(.21 if piece=='skirt' else .062 if piece=='coat' else .074))
     out = points.copy()
     out[:, 1] -= np.interp(y,[0,.12,.58,.97,1.416,1.54],[0,.047,.084,.075,.038,.042])
     out[:, 2] += .012 - leg*.049*ramp((.42-y)/.29)
@@ -105,18 +109,77 @@ def skinning(points, names, piece):
     return out, w
 
 
-def export():
+def response(actor,part,xyz,stitched):
+    # UV2.x selects the material solver. UV2.y is the mobility of a vertex.
+    x,y,z=xyz.T
+    field=np.zeros((len(x),2))
+    mode={'coat':1,'skirt':1,'cape':1,'jacket':2 if actor=='hale' else 1,
+          'pants':2,'overalls':2,'shirt':3,'towel':3,'scarf':4,'tie':4,'cravat':4,
+          'tee':5,'shorts':5,'vest':5 if actor=='hale' else 2}.get(part,0)
+    if not mode:return field
+    field[:,0]=mode/8
+    amount=.08*ramp((1.46-y)/.22)
+    if part in ('skirt','coat'):
+        amount=ramp((1.03-y)/.65)*ramp((.308-np.abs(x))/.065) if part=='coat' else ramp((1.06-y)/.71)
+    elif part=='cape':amount=.52*ramp((1.55-y)/.30)
+    elif part=='towel':amount=ramp((1.04-y)/.29)
+    elif part=='scarf':amount=ramp((x-.09)/.26)*ramp((-z+.04)/.18)
+    elif part in ('pants','overalls','shorts'):amount=.12*ramp((.87-y)/.28)
+    elif part in ('shirt','jacket','tee'):amount=.16*ramp((1.43-y)/.21)*(.5+.5*ramp((y-.91)/.13))
+    elif part=='tie':amount=.21*ramp((1.40-y)/.29)
+    field[:,1]=amount*np.where(stitched,.70,1.)
+    if part in ('coat','skirt'):
+        # Encode signed front/back in the unused fraction of the group.
+        # Keep stride clearance continuous at the stitch, damp only inertia.
+        field[:,0]=((6 if part=='skirt' else 7)+.42*np.clip(z/.15,-1,1))/8
+        field[:,1]=amount*np.where(stitched,.94,1.)
+    return field
+
+
+def layer_parts(actor,layer):
+    src=WORK/f'cut_{actor}_{layer}'
+    meta=json.loads(src.with_suffix('.json').read_text())
+    v=np.fromfile(src.with_suffix('.xyz'),'<f4').reshape(-1,3)
+    points=v[:,[0,2,1]].astype(float)*[1,1,-1]
+    # Retarget normalized artwork to the controller stance before binding.
+    points*=1760/HEIGHT[actor]
+    uv=np.fromfile(src.with_suffix('.uv'),'<u2').reshape(-1,2)/65535
+    faces=np.fromfile(src.with_suffix('.tri'),'<u4').reshape(-1,3)
+    bits=np.fromfile(src.with_suffix('.edges'),'u1')
+    copies=np.arange(len(points))
+    for i in meta['duplicates']:copies[i]=copies[i-1]
+    seam=np.zeros(len(points),bool)
+    for j in range(3):
+        rows=faces[(bits&(8<<j))>0]
+        seam[copies[rows[:,[j,(j+1)%3]]]]=True
+    normal=np.zeros_like(points)
+    selection=[]
+    for g in meta['batches']:
+        part=g['piece']
+        common=part in ('head','hands','hair','eyes','lids','glasses')
+        if common and layer!='Coat':continue
+        if part in ('limbs','feet','neck','anatomy') and LAYERS[layer] not in g['states']:continue
+        start=g['offset']//3
+        idx=faces[start:start+g['count']//3]
+        a,b,c=points[idx].transpose(1,0,2)
+        norm=np.cross(b-a,c-a)
+        for j in range(3):np.add.at(normal,copies[idx[:,j]],norm)
+        selection.append((g,idx,'Common' if common else layer))
+    normal=normal[copies]
+    scale=np.linalg.norm(normal,axis=1)
+    normal[scale<1e-10]=[0,1,0]
+    normal/=np.maximum(1e-10,np.linalg.norm(normal,axis=1)[:,None])
+    for g,idx,target in selection:
+        part,kind,color=g['piece'],g['kind'],g['hex']
+        ids,tri=np.unique(idx.ravel(),return_inverse=True)
+        yield target,part,kind,color,tri,points[ids],normal[ids],uv[ids],response(actor,part,points[ids],seam[copies[ids]])
+
+
+def export(actor):
     nodes, skin, names, binds = skeleton()
-    model, raw, offset = read_buffer('detective')
-    xyz, faces, batches = unpack('detective')
-    points = xyz[0][:,[0,2,1]]*[1,1,-1]
-    uv = np.frombuffer(raw,'<u2',len(points)*2,offset+21*len(points)).reshape(-1,2)/65535
-    normals = np.frombuffer(raw,'i1',len(points)*3,offset+18*len(points)).reshape(-1,3)[:,[0,2,1]]*[1.,1.,-1.]
-    size = np.linalg.norm(normals,axis=1)
-    normals[size==0] = [0,1,0]
-    normals /= np.maximum(1,size[:,None])
+    target=ASSETS/'scholar'/(actor.title()+'Rig.glb')
     nodes.append(dict(name='DetectiveRig',children=[skin['joints'][names.index('Hips')]]))
-    doc = dict(asset=dict(version='2.0',generator='Transfer / detective SOMA-X'),nodes=nodes,
+    doc = dict(asset=dict(version='2.0',generator='Transfer / calibrated wardrobe SOMA-X'),nodes=nodes,
                scenes=[dict(nodes=[52])],scene=0,skins=[skin],meshes=[],accessors=[],
                bufferViews=[],textures=[],images=[],materials=[])
     blob = bytearray()
@@ -139,31 +202,26 @@ def export():
         return len(doc['accessors'])-1
 
     skin['inverseBindMatrices'] = array(binds)
-    for tag in ('detective_skin','detective_locks','pigment'):
+    for tag in (actor+'_skin',actor+'_locks','pigment'):
         view = block((OUT/'models'/(tag+'.png')).read_bytes())
         doc['images'].append(dict(name=tag,bufferView=view,mimeType='image/png'))
         doc['textures'].append(dict(source=len(doc['textures'])))
     shaders = {}
     groups = defaultdict(list)
-    for first, (show, color, length, part, kind) in batches.items():
-        if not set(show).intersection('123'):
-            continue
-        use = ['Common'] if set('123').issubset(show) else [k for k,v in LAYERS.items() if v and v in show]
-        material = ('Portrait' if kind in ('portrait','helix','throat') else
-                    'Hair' if kind=='crown' else 'Pigment' if kind in ('cloth','leather','hair') else
-                    'Detail' if kind in ('ocular','line','skin') else 'Trim')
-        idx = faces[int(first)//3:(int(first)+length)//3]
-        ids, tri = np.unique(idx.ravel(),return_inverse=True)
-        pos, weights = skinning(points[ids],names,part)
-        joints = np.argsort(-weights,axis=1)[:,:4]
-        wt = np.take_along_axis(weights,joints,axis=1)
-        wt /= wt.sum(axis=1,keepdims=True)
-        rgb = np.array(list(bytes.fromhex(color)))/255
-        shade = np.where(rgb<=.04045,rgb/12.92,((rgb+.055)/1.055)**2.4)
-        if material in ('Hair','Portrait'):
-            shade[:] = 1.
-        for name in use:
-            groups[name,material].append((tri,pos,normals[ids],uv[ids],joints,wt,np.tile(shade,(len(ids),1))))
+    for layer in ('Coat','Shirt','Training'):
+        for slot,part,kind,color,tri,xyz,normal,uv,cloth in layer_parts(actor,layer):
+            material = ('Portrait' if kind in ('portrait','helix','throat') else
+                        'Hair' if kind=='crown' else 'Pigment' if kind in ('cloth','leather','hair') else
+                        'Detail' if kind in ('ocular','line','skin') else 'Trim')
+            pos, weights = skinning(xyz,names,part)
+            joints = np.argsort(-weights,axis=1)[:,:4]
+            wt = np.take_along_axis(weights,joints,axis=1)
+            wt /= wt.sum(axis=1,keepdims=True)
+            rgb = np.array(list(bytes.fromhex(color)))/255
+            shade = np.where(rgb<=.04045,rgb/12.92,((rgb+.055)/1.055)**2.4)
+            if material in ('Hair','Portrait'):
+                shade[:] = 1.
+            groups[slot,material].append((tri,pos,normal,uv,joints,wt,np.tile(shade,(len(xyz),1)),cloth))
     for label in LAYERS:
         parts = []
         for (slot,mat), chunks in groups.items():
@@ -178,7 +236,7 @@ def export():
             starts = np.cumsum([0]+[len(c[1]) for c in chunks[:-1]])
             idx = np.concatenate([c[0]+start for c,start in zip(chunks,starts)])
             attrs = {}
-            for k, key in enumerate(('POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0','COLOR_0'),1):
+            for k, key in enumerate(('POSITION','NORMAL','TEXCOORD_0','JOINTS_0','WEIGHTS_0','COLOR_0','TEXCOORD_1'),1):
                 col = np.concatenate([c[k] for c in chunks])
                 assert np.isfinite(col).all()
                 attrs[key] = array(col,'<u2' if k==4 else '<f4',k==1)
@@ -192,9 +250,10 @@ def export():
     meta = json.dumps(doc,separators=(',',':')).encode()
     meta += b' '*(-len(meta)%4)
     result = struct.pack('<4sIIII',b'glTF',2,28+len(blob)+len(meta),len(meta),0x4e4f534a)
-    TARGET.write_bytes(result+meta+struct.pack('<I4s',len(blob),b'BIN\0')+blob)
-    print('Detective',len(blob),'bytes',list(shaders))
+    target.write_bytes(result+meta+struct.pack('<I4s',len(blob),b'BIN\0')+blob)
+    print(actor,len(blob),'bytes',list(shaders))
 
 
 if __name__=='__main__':
-    export()
+    subprocess.run(["node","tools/character_fit/cut_source.cjs"],cwd=ROOT,check=True)
+    for actor in HEIGHT:export(actor)

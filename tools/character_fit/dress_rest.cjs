@@ -8,7 +8,7 @@ for(const key of heroes){
   const triangles={}
   for(const g of m.batches){
     const piece=['head','neck','limbs','anatomy','hands','feet'].includes(g.piece)?'body':g.piece
-    if(piece==='body'||[...outfit.orders[key],...outfit.training].includes(piece)){
+    if(piece==='body'||[...outfit.orders[key],...outfit.training,'culottes'].includes(piece)){
       (pieces[piece]??=[]).push(...m.tri.subarray(g.offset,g.offset+g.count))
       const list=triangles[piece]??=[]
       for(let i=g.offset/3;i<(g.offset+g.count)/3;i++)list.push([i,m.edges[i]])

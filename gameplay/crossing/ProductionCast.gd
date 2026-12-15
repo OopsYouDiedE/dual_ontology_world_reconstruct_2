@@ -15,6 +15,13 @@ static var _materials := {}
 const WHITEBOX_HERO_ID := "whitebox"
 const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
 const DETECTIVE_SCENE := "res://assets/characters/scholar/DetectiveRig.glb"
+const SKINS := {
+	"whitebox": DETECTIVE_SCENE, "detective": DETECTIVE_SCENE,
+	"hale": "res://assets/characters/scholar/HaleRig.glb",
+	"quer": "res://assets/characters/scholar/QuerRig.glb",
+	"lucian": "res://assets/characters/scholar/LucianRig.glb",
+}
+const Motion := preload("res://gameplay/crossing/GarmentMotion.gd")
 const DETECTIVE_INK := preload("res://framework/rendering/actors/Detective.gdshader")
 const COATS := [&"DetectiveTraining", &"DetectiveShirt", &"DetectiveCoat"]
 const HERO_ONE_SHOT := [&"interact", &"ward", &"repair"]
@@ -37,7 +44,7 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	var body := scene.instantiate() as Node3D
 	var animation := body.find_children("*", "AnimationPlayer", true, false)[0] as AnimationPlayer
 	var skeleton := body.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	if id != WHITEBOX_HERO_ID or not _dress_detective(parent, body, skeleton):
+	if not SKINS.has(id) or not _dress_actor(parent, body, skeleton, SKINS[id]):
 		_apply_finish(body, id)
 	var one_shots := WHITEBOX_ONE_SHOT
 	for clip in animation.get_animation_list():
@@ -47,7 +54,7 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 	parent.set_meta("hero", id)
 	parent.set_meta("skeleton", skeleton)
 	parent.set_meta("animation_player", animation)
-	var wanted: Dictionary = (HERO_FEATURES.get(id, {}) as Dictionary).duplicate()
+	var wanted: Dictionary = (HERO_FEATURES.get(WHITEBOX_HERO_ID if SKINS.has(id) else id, {}) as Dictionary).duplicate()
 	var meta_features: Variant = parent.get_meta("rig_features", {})
 	if meta_features is Dictionary:
 		wanted.merge(meta_features, true)
@@ -58,11 +65,11 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 
 
 ## Skin only. All tracks, procedural poses and interaction sockets stay on the controller.
-static func _dress_detective(parent: Node3D, body: Node3D, skeleton: Skeleton3D) -> bool:
+static func _dress_actor(parent: Node3D, body: Node3D, skeleton: Skeleton3D, path: String) -> bool:
 	var mannequin := body.find_child("WhiteboxMannequin", true, false) as MeshInstance3D
-	if mannequin == null or not ResourceLoader.exists(DETECTIVE_SCENE):
+	if mannequin == null or not ResourceLoader.exists(path):
 		return false
-	var source := load(DETECTIVE_SCENE) as PackedScene
+	var source := load(path) as PackedScene
 	if source == null:
 		return false
 	var donor := source.instantiate()
@@ -90,6 +97,10 @@ static func _dress_detective(parent: Node3D, body: Node3D, skeleton: Skeleton3D)
 				part.set_surface_override_material(i, _illustration(paint))
 	donor.free()
 	mannequin.free()
+	var motion := Motion.new()
+	motion.name = "GarmentMotion"
+	motion.configure(skeleton, parts)
+	body.add_child(motion)
 	parent.set_meta("scholar_layers", parts)
 	set_outfit(parent, 2)
 	return true

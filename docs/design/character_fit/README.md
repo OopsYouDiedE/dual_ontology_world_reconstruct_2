@@ -2,7 +2,20 @@
 
 [36 页对照报告](review.html)　·　[游戏实机](review.html#game-layers)　·　[三维转台](studio.html#group)　·　[重建实测](methods.html)　·　[原画拟合台](index.html)　·　[定位数据](atlas.js)　·　[原画与提示词](prompts.md)
 
-在本目录直接用浏览器打开 `index.html`。本组以长衣四人稿为准。侦探已接入[玩家控制器](../../../assets/characters/scholar/README.md)，游戏沿用原有动画库。其余八人为造型和试衣样本。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
+在本目录直接用浏览器打开 `index.html`。本组以长衣四人稿为准。侦探、Hale、雀儿和诗人已接入[玩家控制器](../../../assets/characters/scholar/README.md)，游戏沿用原有动画库。其余五人为造型和试衣样本。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
+
+## 领口、裁片和游戏服装
+
+[侦探](cuts.html#detective/neck) · [Hale](cuts.html#hale/neck) · [雀儿](cuts.html#quer/neck) · [诗人](cuts.html#lucian/neck) · [四人动作视频](evidence/garment-motion.mp4) · [正面](evidence/player-cast.png) · [背面](evidence/player-reverse.png) · [跨步](evidence/player-stride.png) · [跑步](evidence/player-run.png)
+
+选择「领子修订」查看领窝净长、后中及左右肩位。七处领口沿模型边界取点，三维领片从相同顶点起缝。二维图采用项目自选领高和曲率，领座两端给门襟留位。肩位按各衣身网格选点，标出的长度沿边累计。挂面和后领贴边为示意，实裁需随衣身描取。翻折量还要随面料厚度打样。实时模型共用面领和底领的中面，驳头仍有外观装饰层。
+
+- 侦探燕尾服、雀儿短夹克、诗人礼服选用[前片连驳头和斜裁底领](https://patternmakerpro.com/academy/docs/pattern-drafting/necklines-collars/notched-lapels/)，底领在后中合缝，面领接[挂面及后领贴边](https://blog.closetcorepatterns.com/sewing-the-collar-and-lapel-sienna-maker-jacket-sewalong/)。
+- 侦探的[衬衫领](https://threadtheory.ca/blogs/sew-alongs/118574021-fairfield-sew-along-the-collar)与 Hale 的[夹克领](https://www.threadsmagazine.com/2020/06/12/collar-stand-construction-techniques)分出内外领座、面领和底领。雀儿和诗人的[立领](https://www.lekala.co/files/models/2844/2844_instruction_pdf_40245.pdf)只保留内外两片。
+
+点击衣名可查看按网格缝线展开的 121 片主布面，含训练服。点击接缝可核对两侧，展示的是网格边段。领片单列，装饰件及部分附件未展开。二维展开会产生伸缩，未加缝份、粘衬和整烫量。[四张生图初稿](studies/cuts.md)保留供配色和款式参考，其中的领片和编号已停用。
+
+游戏中将玩家的 `hero_id` 设为 `detective`、`hale`、`quer` 或 `lucian`，按 O 依次切换训练服、内搭和全套服装。游戏按同一控制器身高缩放。羊毛、帆布、棉布、丝料、针织各用一组惯性和阻尼参数，接缝附近限制摆幅。参数为视觉调校值，未做实布力学测量。动作测试覆盖驱动、权重和回稳，不判断每帧是否穿插。
 
 ## 侦探镜框与脸型
 
@@ -18,7 +31,7 @@
 
 赤脚对齐地面，按正背两面估算横向宽度，侧面估算厚度，三向膝位取中位数。保留四人身高差、头颈、脚形和手指。40 个截面测量值相对画稿的平均绝对差从约 25.0 毫米降到 8.9 毫米。它衡量选定位置的投影差，不能代表全身解剖误差。Hale 肩背的侧面厚度和诗人膝高仍有偏差，调整有限幅。
 
-[动作转台](studio.html#group/detective/0/0//4//color//hair/walk)的“素体校准”默认开启，可切回原始绑定。该转台的服装继续沿用原来的人体，游戏只更新了侦探眼镜。Blender 在共享网格上保留可选形态键 `Bare anatomy study`，默认值 0。在第四层 A 姿查看时可调到 1，返回服装层前复位。转台的赤脚落地平移单独处理。
+[动作转台](studio.html#group/detective/0/0//4//color//hair/walk)的“素体校准”默认开启，可切回原始绑定。该转台的服装继续沿用原来的人体。Blender 在共享网格上保留可选形态键 `Bare anatomy study`，默认值 0。在第四层 A 姿查看时可调到 1，返回服装层前复位。转台的赤脚落地平移单独处理。
 
 ## 校准后逐件试衣
 
@@ -26,14 +39,14 @@
 
 | 逐步对照图 | 出场服顺序 |
 | --- | --- |
-| [侦探](evidence/dressing-detective.png) | 衬衫、长裤、腰带、领带、皮鞋、长大衣 |
+| [侦探](evidence/dressing-detective.png) | 衬衫、长裤、腰带、领带、皮鞋、燕尾服 |
 | [Hale](evidence/dressing-hale.png) | 针织背心、背带裤、腰带、腰巾、工装靴、工装夹克 |
-| [雀儿](evidence/dressing-quer.png) | 立领衬衫、长袜、裙裤、腰带、系带靴、短夹克、围巾 |
+| [雀儿](evidence/dressing-quer.png) | 立领衬衫、长袜、六片裙、腰带、系带靴、短夹克、围巾 |
 | [诗人](evidence/dressing-lucian.png) | 衬衫、长裤、马甲、领结、皮鞋、鞋罩、礼服外套、披肩 |
 
 独立页面使用校准后的四人 A 姿和既有分件网格。每一步都保留完整素体和已穿的主衣片，穿裤装时收下摆，穿外套时收紧内搭，穿鞋后按鞋底落地。雀儿的长袜在穿靴前补出独立的袜脚，靴内沿用原来的袜筒。训练服独立试穿。素体上的深灰遮挡仍是预览材质。
 
-39 个静态状态包含 4 个素体、27 步出场服及 8 步训练服。对浏览器输出的 118 个衣件样本进行三角形相交检查，未检出衣物与素体相交。衣层之间仍有局部交叉，包括衬衫与领带、夹克与背带裤、围巾与领口、礼服外套与马甲。播放逐步切换静态结果，不模拟穿衣路径。试衣调整未覆盖原 Blender 工程、动作转台和游戏角色。
+39 个静态状态包含 4 个素体、27 步出场服及 8 步训练服。对浏览器输出的 118 个衣件样本进行三角形相交检查，未检出衣物与素体相交。衣层之间仍有局部交叉，包括衬衫与领带、夹克与背带裤、围巾与领口、礼服外套与马甲。播放逐步切换静态结果，不模拟穿衣路径。游戏读取新版试衣网格，旧动作转台与 Transfer.blend 保留原方案。
 
 ## 素体动作与发型
 
@@ -59,7 +72,7 @@
 
 - [四人正面](evidence/base-front.png)和[五向转身](evidence/base-views.png)来自校准前等比例网格，顺序为侦探、Hale、雀儿、Lucian。可在[素体转台](studio.html#group/detective/0/0//4//color//bare/signature)旋转查看。深灰色只用于预览遮挡，皮肤保留独立材质。
 - [雀儿高度对照](evidence/base-height.png)上排红点是早期拟合的胸部最前点，距地 1202 毫米。下排青点是垂直上移 35 毫米的试样，保持横向与前后坐标。虚线标出另一排的高度。项目从肩线向下取肩至髋距离的 23% 作为胸线，换算为 1237 毫米。[侧面原稿](plates/turn_quer.png)画了外套，只能粗估。试样没有写入母版。[新画稿与两版投影](quer_fit.html)以肩顶和腰线、肩顶和裆点分别复核，两者都更接近下排。
-- [主裁片表与验证范围](cutting.md)列出各件的缝边和开口。可检查[接缝](studio.html#group/detective/25/100//2//clay//seams/0)、[衬衫开襟](studio.html#dress/quer/10/0//2//clay/shirt/seams/100)及[弹力背心](studio.html#dress/hale/0/0//2//clay/vest/seams/100)。这轮变化限于制作工程和转台，游戏资产和下列离线截图保留上轮版本。
+- [主裁片表与验证范围](cutting.md)列出各件的缝边和开口。可检查[接缝](studio.html#group/detective/25/100//2//clay//seams/0)、[衬衫开襟](studio.html#dress/quer/10/0//2//clay/shirt/seams/100)及[弹力背心](studio.html#dress/hale/0/0//2//clay/vest/seams/100)。此处转台记录早期裁片研究。
 
 ## 对照资料
 

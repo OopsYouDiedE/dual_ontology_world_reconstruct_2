@@ -78,6 +78,10 @@ async function travelIssue(page,id) {
   }
   assert(records[0].reading.includes("鐵道與山水遊覽報"));
   assert(records[0].reading.includes("十圓可遊西湖否"));
+  const groups=await sheets.first().locator("#wire > span").allTextContents();
+  assert.deepEqual(groups,["〇一三二","一一七〇","〇〇一三","三九五四"]);
+  assert(records[0].reading.replace(/\s/g,"").includes(groups.join("")));
+
   assert(records[3].reading.includes("六圓五角八分"));
   const copy=records.map(r=>r.reading).join("\n");
   const clock=/([01][0-9]|2[0-3])時[0-5][0-9]分/g;

@@ -61,10 +61,16 @@ async function travelIssue(page,id) {
       await Promise.all([...el.querySelectorAll("img")].map(im=>im.decode()));
       const inner=el.querySelector(".sheet-inner");
       const {width,height}=el.getBoundingClientRect();
-      return {reading:el.dataset.reading,height:Math.round(1000*height/width),
-        overflow:Math.max(inner.scrollHeight-inner.clientHeight,inner.scrollWidth-inner.clientWidth),
+      const tables=[...el.querySelectorAll(".schedule table")];
+      const boxes=[inner,...inner.querySelectorAll("article,p,h2,h3,td,th,tr,table,footer")];
+      return {tables:tables.length,vertical:tables.every(t=>{
+          const cells=t.querySelectorAll("td,th");
+          return t.offsetHeight>t.offsetWidth && [...cells].every(c=>getComputedStyle(c).writingMode==="vertical-rl");
+        }),reading:el.dataset.reading,height:Math.round(1000*height/width),
+        overflow:Math.max(...boxes.map(b=>Math.max(b.scrollHeight-b.clientHeight,b.scrollWidth-b.clientWidth))),
         ink:!!el.querySelector(".press-ink-run")};
     });
+    assert(info.vertical && info.tables===[1,3,3,1][i], "NP-19 table layout "+(i+1));
     assert(info.overflow<=1 && info.ink && info.reading.length>400, "NP-19 sheet "+(i+1)+" overflow "+info.overflow);
     const file=i?"np_19_"+(i+1)+".webp":"np_19.webp";
     if(!checkOnly && (!only||id===only))await saveSheet(page,sheet,file);

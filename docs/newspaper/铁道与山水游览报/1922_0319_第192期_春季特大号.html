@@ -6,74 +6,60 @@
 <link rel="stylesheet" id="press-fresh-paper" data-stock="newsprint" href="../fonts/fresh_print_paper.css">
 <link rel="stylesheet" href="../fonts/letterpress_ink.css">
 <style>
-@page { size:240mm 304mm; margin:0 }
+@page { size:210mm 304mm; margin:0 }
 * { box-sizing:border-box; margin:0 }
-body { background:#c5c1b7; color:#201f1c; font:500 15px/1.2 "Local-NotoSerifSC",serif }
-.sheet { width:1000px;height:1267px;padding:21px 19px;margin:20px auto;break-after:page }
+body { background:#c5c1b7; color:#24221f; font:500 15px/1.32 "Local-NotoSerifSC",serif }
+.sheet { width:1000px;height:1448px;padding:21px 19px;margin:20px auto;break-after:page }
 .sheet:last-of-type { break-after:auto }
 .sheet-inner { height:100%;border:3px double;filter:grayscale(1) }
-header,.mast,.band { display:flex; align-items:stretch; flex-direction:row-reverse; border-bottom:1px solid }
-header { height:37px; padding:0 13px;justify-content:space-between; align-items:center; font-size:15px;letter-spacing:1px }
-header>*, aside,h3,figcaption { direction:rtl;unicode-bidi:bidi-override }
-.mast { align-items:center;justify-content:space-between;height:151px;border-bottom:4px double }
-aside { text-align:center;width:190px;flex:none;font-size:14px;line-height:1.85 }
-h1 { display:flex;flex-direction:row-reverse;align-items:baseline;line-height:1.45;font-size:76px;font-weight:900;letter-spacing:-2px;white-space:nowrap }
-h1 b { font-weight:900; direction:rtl;unicode-bidi:bidi-override }
-h1 small { font-size:45px;margin-inline:5px }
-h1 b:nth-child(3){transform:translateY(1.1px) rotate(-.45deg)}
-h1 b:last-child{transform:translateY(-.7px)}
-.band>* { min-width:0; padding:5px }
+header,.mast,.band { display:flex; flex-direction:row-reverse; border-bottom:1px solid }
+header { height:36px; padding:0 12px;justify-content:space-between;align-items:center;letter-spacing:.04em }
+header>*,aside,h1 b,figcaption {direction:rtl;unicode-bidi:bidi-override}
+.mast {align-items:center;justify-content:space-between;height:104px;border-bottom:3px double}
+aside {text-align:center;width:215px;line-height:1.6}
+h1 {display:flex;flex-direction:row-reverse;align-items:baseline;font-size:60px;line-height:1.45;letter-spacing:.025em}
+h1 b {font-weight:760}
+h1 small {font-size:40px;margin-inline:4px}
+.band>* {min-width:0;padding:7px 5px}
 .band>*+* {border-right:1px solid}
-.band:last-child { border-bottom:0 }
-article { display:flex; flex-direction:row-reverse; gap:3px }
-p,h2 { writing-mode:vertical-rl;text-orientation:mixed }
-p { flex:1;min-width:0; line-height:1.30; text-align:justify;line-break:anywhere; overflow-wrap:anywhere }
-h2 { font-weight:900; line-height:1.38;letter-spacing:.025em;white-space:nowrap;text-align:center }
-.letter h2,.ad h2 { font-family:"Local-YujiBoku","Local-NotoSerifSC",serif; font-weight:400 }
-.coupon { outline:1px dashed;outline-offset:-4px;padding:9px }
-figure { display:flex;flex-direction:column;gap:3px }
-img {flex:1; height:0;min-height:0;width:100%;object-fit:cover;filter:grayscale(1) contrast(1.14);mix-blend-mode:multiply}
-figcaption,h3 {font-size:14px;line-height:1.55;text-align:center}
-h3 { font-weight:900; font-size:16px }
-.schedule {display:flex;flex-direction:column}
-table {direction:rtl;width:100%;flex:1;border-collapse:collapse;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
-td {direction:ltr;border:1px solid;padding:1px 2px}
-tr:first-child {font-weight:800}
-footer {font-size:11.4px;line-height:1.55;text-align:center; padding:4px 0}
-@media screen { h1 {filter:url(#typewear)} }
-@media print { body {background:white} .sheet {margin:0;zoom:.90708} }
+.band:last-child {border-bottom:0}
+article,.schedule {display:flex;flex-direction:row-reverse;gap:3px}
+p,h2,h3,td,th {writing-mode:vertical-rl}
+p {flex:1;min-width:0;line-height:1.28;text-align:justify;line-break:anywhere;overflow-wrap:anywhere}
+h2,h3 {font-size:23px;font-weight:750;line-height:1.38;letter-spacing:.06em;text-align:center;white-space:nowrap}
+.lead h2 {font-size:34px;font-weight:850}
+.coupon {outline:1px dashed;outline-offset:-4px;padding:9px}
+figure {display:flex;flex-direction:column;gap:4px}
+img {flex:1;height:0;min-height:0;width:100%;object-fit:cover;filter:grayscale(1) contrast(1.1);mix-blend-mode:multiply}
+figcaption {text-align:center;line-height:1.6}
+.schedule table {flex:1;min-width:0;display:flex;flex-direction:row-reverse;font-variant-numeric:tabular-nums}
+tbody {display:contents}
+tr {flex:1;display:grid;grid-template-rows:var(--fields);min-width:0}
+tr+tr {border-right:1px solid #79756d}
+tr:nth-child(2) {border-right:1px solid}
+td,th {min-height:0;min-width:0;justify-self:stretch;align-self:stretch;text-align:center;align-content:center;line-height:1.18}
+td[colspan="3"] {grid-row:span 3}
+th {font-weight:750}
+time {text-combine-upright:all;font-weight:650}
+footer {font-size:12px;line-height:1.45;text-align:center;padding:4px}
+@media print {body {background:white} .sheet {margin:0;zoom:.7934} }
 </style>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<filter id="typewear" x="-5%" y="-15%" width="110%" height="130%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency=".42 .32" numOctaves="3" seed="192" result="tooth"/>
-  <feMorphology in="SourceGraphic" operator="dilate" radius=".35" result="spread"/>
-  <feDisplacementMap in="spread" in2="tooth" scale="2.9" xChannelSelector="R" yChannelSelector="G" result="edge"/>
-  <feTurbulence type="fractalNoise" baseFrequency=".034 .09" numOctaves="3" seed="11" result="pressure"/>
-  <feComposite in="tooth" in2="pressure" operator="arithmetic" k2=".67" k3=".33"/>
-  <feComponentTransfer><feFuncA type="table" tableValues="0 0 0 0 0 .015 .18 .68 1 1 1"/></feComponentTransfer>
-  <feComposite in="edge" operator="out"/>
-</filter>
-</svg>
 <script>
 document.addEventListener("DOMContentLoaded",async()=>{
   await document.fonts.ready;
   for(const sheet of document.querySelectorAll(".sheet")){
     sheet.dataset.reading=[...sheet.querySelectorAll("header,h1,aside,h2,p,figcaption,h3,tr,footer")]
-      .map(el=>el.matches("h1")?el.textContent:el.innerText.replace(/[\t\n]+/g,"　")).join("\n");
+      .map(el=>el.matches("tr")?[...el.cells].map(c=>c.textContent).join("　"):
+        el.matches("h1")?el.textContent:el.innerText.replace(/[\t\n]+/g,"　")).join("\n");
   }
-  const blocks=[...document.querySelectorAll("article")];
-  for(const block of blocks){
-    const h=block.firstElementChild;
-    h.style.fontSize=Math.min(block.clientWidth*.24,block.classList.contains("lead")?60:block.classList.contains("letter")?42:block.classList.contains("ad")?32:30,(block.clientHeight-24)/(h.textContent.length*1.04))+"px";
-  }
-  await document.fonts.ready;
-  const runs=[...document.querySelectorAll("article p")].map(p=>({p,min:8,max:21}));
-  for(let i=0;i<11;i++){
-    for(const r of runs)r.p.style.fontSize=((r.min+r.max)/2)+"px";
+  // Use a common body size. Vary leading within a narrow range to fill each measure.
+  const runs=[...document.querySelectorAll("article p")].map(p=>({p,min:1.16,max:1.83}));
+  for(let i=0;i<9;i++){
+    for(const r of runs)r.p.style.lineHeight=(r.min+r.max)/2;
     for(const r of runs)r[r.p.scrollWidth>r.p.clientWidth?"max":"min"]=(r.min+r.max)/2;
   }
-  for(const r of runs)r.p.style.fontSize=(r.min-.08)+"px";
+  for(const r of runs)r.p.style.lineHeight=r.min;
   const ink=document.createElement("script");
   ink.src="../fonts/letterpress_ink.js";
   document.body.append(ink);
@@ -84,119 +70,159 @@ document.addEventListener("DOMContentLoaded",async()=>{
 <div class="mast"><aside>申江四馬路望平街<br>滬渝鐵道遊覽社發行<br>每逢星期日出版</aside>
 <h1><b>鐵道</b><small>與</small><b>山水</b><b>遊覽報</b></h1>
 <aside>本號全張四版　定價八分<br>外埠加郵一分<br>定戶照常寄奉</aside></div>
-<div class="band" style="height:314px">
-<article class="lead" style="flex:24"><h2>枯水入蜀記</h2><p>本報特派員沈季青寄自嘉定　　自渝州浮圖關西行，經永川、榮昌、隆昌折由富順入蜀南，沿途丘陵起伏，石板驛道蜿蜒于梯田油菜花間。余雇滑竿兼程趕路，每日行八十餘華里，第七日午後望見釜溪河谷白煙蔽日，未入鎮界，已聞吱呀絞車聲與煤煙硫氣撲面而來，此即海內聞名的自流井、貢井鹽場也。</p></article>
-<figure style="flex:39"><img src="./assets/copperplate_zigong_derricks.jpg" alt="蜀南自流井釜溪河畔杉木鹽井天車與運鹽木船實景"><figcaption>自流井　釜溪河畔之灶房井架及運鹽堰船</figcaption></figure>
-<article class="letter" style="flex:21"><h2>十圓可遊西湖否</h2><p>余在申江學徒三載，未嘗見西湖。清明前後得假兩日，擬乘三等車，在湖上宿一宵，歸時尚須留錢吃飯。囊中只有十圓，果足用否？　申江四馬路周生　本報覆　廿日起兩路來回票減價。車船時刻詳第三版，旅費逐項列在第四版。欲宿北山路者，請留報尾剪角。</p></article>
-<article class="" style="flex:16"><h2>春遊減價</h2><p>滬寧、滬杭甬兩路局自三月廿日起發售春遊來回票，頭二三等均照原價八折，七日有效。詳第三版。　峽江航訊入蜀須看水尺。宜昌三月水標及各灘行船情形，詳第二版。</p></article>
+<div class="band" style="height:390px">
+<article class="lead" style="flex:19"><h2>枯水入蜀記</h2><p>本報特派員沈季青寄自嘉定　　自渝州浮圖關西行，經永川、榮昌、隆昌折由富順入蜀南，沿途丘陵起伏，石板驛道蜿蜒于梯田油菜花間。余雇滑竿兼程趕路，每日行八十餘華里，第七日午後望見釜溪河谷白煙蔽日，未入鎮界，已聞吱呀絞車聲與煤煙硫氣撲面而來，此即海內聞名的自流井、貢井鹽場也。</p></article>
+<figure style="flex:34"><img src="./assets/copperplate_zigong_derricks.jpg" alt="蜀南自流井釜溪河畔杉木鹽井天車與運鹽木船實景"><figcaption>自流井　釜溪河畔之灶房井架及運鹽堰船</figcaption></figure>
+<article class="letter" style="flex:17"><h2>十圓可遊西湖否</h2><p>余在申江學徒三載，未嘗見西湖。清明前後得假兩日，擬乘三等車，在湖上宿一宵，歸時尚須留錢吃飯。囊中只有十圓，果足用否？　申江四馬路周生　本報覆　廿日起兩路來回票減價。車船時刻詳第三版，旅費逐項列在第四版。欲宿北山路者，請留報尾剪角。</p></article>
+<article style="flex:13"><h2>春遊減價</h2><p>滬寧、滬杭甬兩路局自三月廿日起發售春遊來回票，頭二三等均照原價八折，七日有效。詳第三版。　峽江航訊入蜀須看水尺。宜昌三月水標及各灘行船情形，詳第二版。</p></article>
+<article style="flex:13"><h2>深井與梘管</h2><p>自流井鹵水分黃鹵、黑鹵二類，黑鹵出三百丈以下巖層，含鹽最重。井場架空楠竹梘管縱橫十餘里，接頭處全以桐油麻絲纏緊，借山勢自流輸鹵，偶有滲漏即由「走梘工」沿架攀修。</p></article>
 </div>
-<div class="band" style="height:304px">
-<article class="" style="flex:34"><h2>天車高三十丈</h2><p>沿河舉目，但見千百座杉木天車拔地而起，密若荒林，高者竟逾三十丈，全以大杉圓木捆扎鐵箍、竹篾絞結而成，絕無一根洋鐵大梁，而歷狂風驟雨屹立數十年不搖。余隨當地老鹽商步入大墳堡一處深井灶房，井口僅容碗大，深鑿巖層逾三百丈。井旁大車房內，四頭壯碩水牛在車工吆喝下繞盤疾行，拉動二丈余巨型木車盤，以竹篾繩緩緩自地下數百丈提起盛滿黑鹵之楠竹長筒，復借架空數里之楠竹梘管，依地勢起伏將鹵水自流輸往火井灶房。更奇者，灶下并不專燒柴煤，乃引井下自溢之天然火氣，接竹管通入千百口生鐵大鹽鍋底，日夜煎熬不息，真天地間罕見之工巧奇觀也。</p></article>
-<article class="" style="flex:16"><h2>鑿井</h2><p>老鹽商引余細觀頓鑽鑿井之具，乃知此間鑽工以魚尾銼、銀錠銼系于竹篾扁繩，借踩架杠桿之力日夜頓擊巖層，遇松散泥沙則下杉木導管與油灰嚴密封隔上層淡水，免滲鹵脈。一口深井動輒耗時五七載、耗銀數萬圓，倘鑿出大旺火井，則一井之氣可燃鹽鍋數百口，富甲一邑。</p></article>
-<article class="" style="flex:23"><h2>鹽場市況</h2><p>鹽場四周商賈雲集，秦晉陜鄂會館飛檐斗拱，其華麗竟不下于大邑，西秦會館戲樓雕梁畫棟，每逢節慶川劇高腔鑼鼓徹夜不歇。釜溪河內運鹽堰船首尾相接，全賴攔河石堰蓄水放閘，方得順流下瀘州入大江。晚間與鹽商同席于鎮上老食肆，所食乃本地鹽場水煮牛肉與火邊子牛肉，另配白水煮鮮豆花，蘸以鹽井自產巴鹽與熟油辣子，鮮嫩爽利，與渝州江岸牛油格子鍋之濃烈迥異其趣。同行三人共費官圓八角。</p></article>
-<article class="" style="flex:27"><h2>嘉定春水</h2><p>由自流井西出貢井、經榮州西行三日，抵嘉定（樂山）。岷江、青衣江、大渡河三水合流于凌云山下，驚蟄以後，西山雪水微融，江面已較正月寬出數丈，水色泛青。三江匯流之處昔年湍急屢覆舟楫，唐代海通禪師遂依凌云山紅砂崖壁鑿成高逾二十餘丈之彌勒大佛坐像，以鎮水勢。渡口木船往來如織，對岸大佛端坐絕壁之間，苔痕斑駁，佛足之下江濤拍岸有聲。立江岸西望，晴日猶可隱約見峨眉金頂積雪未消。　余此行自宜昌歷渝州、自流井至嘉定，水陸兼程月余，深感蜀中物產之豐、工巧之奇，實非困守江海口岸者所能盡知也。</p></article>
+<div class="band" style="height:417px">
+<article style="flex:27"><h2>天車高三十丈</h2><p>沿河舉目，但見千百座杉木天車拔地而起，密若荒林，高者竟逾三十丈，全以大杉圓木捆扎鐵箍、竹篾絞結而成，絕無一根洋鐵大梁，而歷狂風驟雨屹立數十年不搖。余隨當地老鹽商步入大墳堡一處深井灶房，井口僅容碗大，深鑿巖層逾三百丈。井旁大車房內，四頭壯碩水牛在車工吆喝下繞盤疾行，拉動二丈余巨型木車盤，以竹篾繩緩緩自地下數百丈提起盛滿黑鹵之楠竹長筒，復借架空數里之楠竹梘管，依地勢起伏將鹵水自流輸往火井灶房。更奇者，灶下并不專燒柴煤，乃引井下自溢之天然火氣，接竹管通入千百口生鐵大鹽鍋底，日夜煎熬不息，真天地間罕見之工巧奇觀也。</p></article>
+<article style="flex:16"><h2>鑿井</h2><p>老鹽商引余細觀頓鑽鑿井之具，乃知此間鑽工以魚尾銼、銀錠銼系于竹篾扁繩，借踩架杠桿之力日夜頓擊巖層，遇松散泥沙則下杉木導管與油灰嚴密封隔上層淡水，免滲鹵脈。一口深井動輒耗時五七載、耗銀數萬圓，倘鑿出大旺火井，則一井之氣可燃鹽鍋數百口，富甲一邑。</p></article>
+<article style="flex:21"><h2>鹽場市況</h2><p>鹽場四周商賈雲集，秦晉陜鄂會館飛檐斗拱，其華麗竟不下于大邑，西秦會館戲樓雕梁畫棟，每逢節慶川劇高腔鑼鼓徹夜不歇。釜溪河內運鹽堰船首尾相接，全賴攔河石堰蓄水放閘，方得順流下瀘州入大江。晚間與鹽商同席于鎮上老食肆，所食乃本地鹽場水煮牛肉與火邊子牛肉，另配白水煮鮮豆花，蘸以鹽井自產巴鹽與熟油辣子，鮮嫩爽利，與渝州江岸牛油格子鍋之濃烈迥異其趣。同行三人共費官圓八角。</p></article>
+<article style="flex:25"><h2>嘉定春水</h2><p>由自流井西出貢井、經榮州西行三日，抵嘉定（樂山）。岷江、青衣江、大渡河三水合流于凌云山下，驚蟄以後，西山雪水微融，江面已較正月寬出數丈，水色泛青。三江匯流之處昔年湍急屢覆舟楫，唐代海通禪師遂依凌云山紅砂崖壁鑿成高逾二十餘丈之彌勒大佛坐像，以鎮水勢。渡口木船往來如織，對岸大佛端坐絕壁之間，苔痕斑駁，佛足之下江濤拍岸有聲。立江岸西望，晴日猶可隱約見峨眉金頂積雪未消。　余此行自宜昌歷渝州、自流井至嘉定，水陸兼程月余，深感蜀中物產之豐、工巧之奇，實非困守江海口岸者所能盡知也。</p></article>
+<article style="flex:11"><h2>灶房禁忌</h2><p>大墳堡、涼高山一帶火井灶房地下天然火氣充沛，參觀務須熟客引見，切忌近井口劃火柴吸煙，以防火氣引燃肇禍。</p></article>
 </div>
-<div class="band" style="height:221px">
-<article class="" style="flex:22"><h2>深井與梘管</h2><p>自流井鹵水分黃鹵、黑鹵二類，黑鹵出三百丈以下巖層，含鹽最重。井場架空楠竹梘管縱橫十餘里，接頭處全以桐油麻絲纏緊，借山勢自流輸鹵，偶有滲漏即由「走梘工」沿架攀修。</p></article>
-<article class="" style="flex:23"><h2>滑竿與堰船</h2><p>渝州浮圖關至自流井陸程五百餘里，雙人竹滑竿每日工食合計官圓一圓二角至一圓五角，雨天另給草鞋錢銅元二十枚。釜溪河「歪屁股」運鹽船每旬靠石堰放水兩三次下瀘州，搭便船須托鹽號掌柜說項。</p></article>
-<article class="" style="flex:16"><h2>灶房禁忌</h2><p>大墳堡、涼高山一帶火井灶房地下天然火氣充沛，參觀務須熟客引見，切忌近井口劃火柴吸煙，以防火氣引燃肇禍。</p></article>
-<article class="" style="flex:23"><h2>嘉定食單</h2><p>嘉定東門渡口擺渡至大佛崖每人銅元十枚，午前九時前登凌云寺最易遠眺峨眉雪頂。自流井「火邊子牛肉」以牛腿精肉薄片井鹽花椒文火焙干，市價每斤四角五分，最宜作長途干糧。</p></article>
-<article class="" style="flex:16"><h2>沿途郵驛</h2><p>永川、榮昌、自流井、嘉定均設帝國郵政二等局及電報分局，商旅寄遞家書或匯兌川版銀圓尚稱穩便。</p></article>
-</div>
-<div class="band" style="height:190px">
-<div class="schedule" style="flex:62"><h3>渝州至嘉定沿途宿站　　里數及宿費</h3><table><tr><td>驛段起訖</td><td>里數</td><td>宿站</td><td>宿費與路況</td></tr><tr><td>渝州—永川</td><td>160里</td><td>來鳳驛</td><td>客棧二角半，青石平道</td></tr><tr><td>永川—隆昌</td><td>180里</td><td>榮昌城</td><td>客棧三角，沿途產夏布</td></tr><tr><td>隆昌—自流井</td><td>170里</td><td>大墳堡</td><td>鹽棧四角，丘陵多石階</td></tr><tr><td>自流井—嘉定</td><td>240里</td><td>榮州城</td><td>三日抵凌云渡，食宿便</td></tr><tr><td>嘉定—峨眉</td><td>90里</td><td>報國寺</td><td>一日可抵，山輿一圓半</td></tr></table></div>
-<article class="" style="flex:38"><h2>蜀南三月行市</h2><p>〔井鹽與土產市價〕自流井花鹽每百斤廠價四圓二角，巴鹽四圓八角；火邊子牛肉每斤四角五分；榮昌折扇每柄一角二分至三角。〔滑竿與挑夫公價〕雙人竹滑竿每日一圓二角至一圓五角（含轎夫伙食）；行李挑夫每擔百斤日資四角五分，雨雪加草鞋錢廿銅元。〔嘉定岷江船資〕嘉定雇民船順流下宜賓每艙二圓五角，兩日可抵；若自嘉定陸行赴峨眉山報國寺僅九十里，一日即達。</p></article>
+<div class="band" style="height:453px">
+<div class="schedule" style="flex:27"><h3>沿途宿站表</h3><table style="--fields:29% 18% 16% 37%">
+<tr><th>驛段起訖</th><th>里數</th><th>宿站</th><th>宿費與路況</th></tr>
+<tr><td>渝州至永川</td><td>一六〇里</td><td>來鳳驛</td><td>客棧二角半，青石平道</td></tr>
+<tr><td>永川至隆昌</td><td>一八〇里</td><td>榮昌城</td><td>客棧三角，沿途產夏布</td></tr>
+<tr><td>隆昌至自流井</td><td>一七〇里</td><td>大墳堡</td><td>鹽棧四角，丘陵多石階</td></tr>
+<tr><td>自流井至嘉定</td><td>二四〇里</td><td>榮州城</td><td>三日抵凌雲渡，食宿便</td></tr>
+<tr><td>嘉定至峨眉</td><td>九〇里</td><td>報國寺</td><td>一日可抵，山輿一圓半</td></tr>
+</table></div>
+<article style="flex:12"><h2>滑竿與堰船</h2><p>渝州浮圖關至自流井陸程五百餘里，雙人竹滑竿每日工食合計官圓一圓二角至一圓五角，雨天另給草鞋錢銅元二十枚。釜溪河「歪屁股」運鹽船每旬靠石堰放水兩三次下瀘州，搭便船須托鹽號掌柜說項。</p></article>
+<article style="flex:12"><h2>嘉定食單</h2><p>嘉定東門渡口擺渡至大佛崖每人銅元十枚，午前九時前登凌云寺最易遠眺峨眉雪頂。自流井「火邊子牛肉」以牛腿精肉薄片井鹽花椒文火焙干，市價每斤四角五分，最宜作長途干糧。</p></article>
+<article style="flex:9"><h2>沿途郵驛</h2><p>永川、榮昌、自流井、嘉定均設帝國郵政二等局及電報分局，商旅寄遞家書或匯兌川版銀圓尚稱穩便。</p></article>
+<article style="flex:21"><h2>蜀南三月行市</h2><p>〔井鹽與土產市價〕自流井花鹽每百斤廠價四圓二角，巴鹽四圓八角；火邊子牛肉每斤四角五分；榮昌折扇每柄一角二分至三角。〔滑竿與挑夫公價〕雙人竹滑竿每日一圓二角至一圓五角（含轎夫伙食）；行李挑夫每擔百斤日資四角五分，雨雪加草鞋錢廿銅元。〔嘉定岷江船資〕嘉定雇民船順流下宜賓每艙二圓五角，兩日可抵；若自嘉定陸行赴峨眉山報國寺僅九十里，一日即達。</p></article>
 </div>
 </div></section>
 <section class="sheet"><div class="sheet-inner">
 <header><span>承憲十一年三月十九日　星期日</span><b>鐵道與山水遊覽報　　春季特大號</b><span>第一百九十二期　　第二版</span></header>
-<div class="band" style="height:309px">
-<article class="lead" style="flex:23"><h2>峽江春汛</h2><p>本報特派水文通信員顧維翰撰述·兼采宜昌江海關水文局歷年實測檔案　長江自青藏東下，入蜀稱金沙江，至宜賓納岷江（含青衣江、大渡河）始名大江；東行瀘州合沱江，抵渝州納嘉陵江，過涪州匯烏江。巴蜀盆地四周群山環合，唯東面借巫山山脈天然斷口泄水出峽，故百萬方里之川水盡束于奉節白帝城下一線咽喉，世稱「夔門」。</p></article>
-<figure style="flex:37"><img src="./assets/copperplate_baidicheng_kuimen.jpg" alt="白帝城與瞿塘峽夔門絕壁實景銅版圖"><figcaption>夔門　自白帝城下望瞿塘峽</figcaption></figure>
-<article class="" style="flex:27"><h2>三峽形勝</h2><p>自奉節白帝城東至宜昌南津關，水道全長約四百華里，依地質巖層與峽谷寬窄析為三段：瞿塘峽僅十六華里，兩岸灰巖峭壁如斧劈，江面最窄處不過百餘步，水勢蓄怒而發，最為雄峻；巫峽自大寧河口綿延八十華里至官渡口，石灰巖峽壁曲折回環，兩岸十二峰插雲，晨霧終日不散，最為幽深；西陵峽自香溪至南津關凡百四十華里，實由兵書寶劍、牛肝馬肺、崆嶺、燈影諸小峽錯落相接，間夾寬谷亂石，灘險礁密，為川江航行最棘手之段。出南津關後，江面驟展數倍，入荊楚平川。</p></article>
-<article class="" style="flex:13"><h2>峽口</h2><p>奉節至宜昌間夾大寧河、香溪諸支流，沿途設海關水文信號臺七座。三月桃花水初發，宜昌水標自零尺躍升至七尺五寸，江面流速已達每點鐘七至八海里。</p></article>
+<div class="band" style="height:393px">
+<article class="lead" style="flex:21"><h2>峽江春汛</h2><p>本報特派水文通信員顧維翰撰述·兼采宜昌江海關水文局歷年實測檔案　長江自青藏東下，入蜀稱金沙江，至宜賓納岷江（含青衣江、大渡河）始名大江；東行瀘州合沱江，抵渝州納嘉陵江，過涪州匯烏江。巴蜀盆地四周群山環合，唯東面借巫山山脈天然斷口泄水出峽，故百萬方里之川水盡束于奉節白帝城下一線咽喉，世稱「夔門」。</p></article>
+<figure style="flex:29"><img src="./assets/copperplate_baidicheng_kuimen.jpg" alt="白帝城與瞿塘峽夔門絕壁實景銅版圖"><figcaption>夔門　自白帝城下望瞿塘峽</figcaption></figure>
+<article style="flex:26"><h2>三峽形勝</h2><p>自奉節白帝城東至宜昌南津關，水道全長約四百華里，依地質巖層與峽谷寬窄析為三段：瞿塘峽僅十六華里，兩岸灰巖峭壁如斧劈，江面最窄處不過百餘步，水勢蓄怒而發，最為雄峻；巫峽自大寧河口綿延八十華里至官渡口，石灰巖峽壁曲折回環，兩岸十二峰插雲，晨霧終日不散，最為幽深；西陵峽自香溪至南津關凡百四十華里，實由兵書寶劍、牛肝馬肺、崆嶺、燈影諸小峽錯落相接，間夾寬谷亂石，灘險礁密，為川江航行最棘手之段。出南津關後，江面驟展數倍，入荊楚平川。</p></article>
+<article style="flex:11"><h2>峽口</h2><p>奉節至宜昌間夾大寧河、香溪諸支流，沿途設海關水文信號臺七座。三月桃花水初發，宜昌水標自零尺躍升至七尺五寸，江面流速已達每點鐘七至八海里。</p></article>
+<article style="flex:20"><h2>四大險灘</h2><p>四大名灘各有兇候：夔門灩澦堆系孤立江心巨型灰巖，冬枯高聳如象，夏洪沒頂成巨渦；泄灘由北岸大崩塌石梁橫亙河床，中水位時跌水最猛；新灘（青灘）系前代山崩阻塞江道所成，枯水期三道跌水落差逾丈，木船例須起貨陸搬「盤灘」；崆嶺灘則以「大珠」「小珠」暗礁密布著稱，枯水航道窄如門縫，稍偏舵向即觸礁沉沒，船幫素稱「鬼門關」。</p></article>
 </div>
-<div class="band" style="height:265px">
-<article class="" style="flex:28"><h2>四時水情</h2><p>三峽之所以號稱天險，非獨因峽窄流急，更在兩岸砂頁巖經雨雪風化崩塌入江，形成高低錯落之「亂石灘」。凡川江水情，歲分四候：冬月（十一月至翌年二月）為枯水期，宜昌水標常跌至零尺上下，暗礁畢露；三四月上游細雨兼西山雪融，水色轉渾、流速驟增至每點鐘七八海里，老領江謂之「桃花水」；六至九月盛夏洪峰過峽，宜昌水標可暴漲至四十英尺以上，夔門洪水位較冬枯竟高出十餘丈，峽內平灘反成巨漩；十月以後秋水漸落，最為平順。</p></article>
-<article class="" style="flex:23"><h2>四大險灘</h2><p>四大名灘各有兇候：夔門灩澦堆系孤立江心巨型灰巖，冬枯高聳如象，夏洪沒頂成巨渦；泄灘由北岸大崩塌石梁橫亙河床，中水位時跌水最猛；新灘（青灘）系前代山崩阻塞江道所成，枯水期三道跌水落差逾丈，木船例須起貨陸搬「盤灘」；崆嶺灘則以「大珠」「小珠」暗礁密布著稱，枯水航道窄如門縫，稍偏舵向即觸礁沉沒，船幫素稱「鬼門關」。</p></article>
-<div class="schedule" style="flex:49"><h3>三峽水程及各灘　　江寬與冬夏水位之差</h3><table><tr><td>峽段</td><td>里程</td><td>最窄江寬</td><td>冬夏差</td><td>代表險灘</td></tr><tr><td>瞿塘峽</td><td>16華里</td><td>百餘步</td><td>逾十丈</td><td>灩澦堆</td></tr><tr><td>巫峽</td><td>80華里</td><td>約二百步</td><td>八至九丈</td><td>青石暗礁</td></tr><tr><td>西陵峽</td><td>140華里</td><td>百餘步</td><td>六至八丈</td><td>泄灘/新灘/崆嶺</td></tr><tr><td>全程含寬谷</td><td>約400里</td><td colspan="3">自奉節白帝城至宜昌南津關總落差逾百五十英尺</td></tr></table></div>
+<div class="band" style="height:453px">
+<article style="flex:23"><h2>四時水情</h2><p>三峽之所以號稱天險，非獨因峽窄流急，更在兩岸砂頁巖經雨雪風化崩塌入江，形成高低錯落之「亂石灘」。凡川江水情，歲分四候：冬月（十一月至翌年二月）為枯水期，宜昌水標常跌至零尺上下，暗礁畢露；三四月上游細雨兼西山雪融，水色轉渾、流速驟增至每點鐘七八海里，老領江謂之「桃花水」；六至九月盛夏洪峰過峽，宜昌水標可暴漲至四十英尺以上，夔門洪水位較冬枯竟高出十餘丈，峽內平灘反成巨漩；十月以後秋水漸落，最為平順。</p></article>
+<div class="schedule" style="flex:24"><h3>三峽水程</h3><table style="--fields:18% 18% 19% 16% 29%">
+<tr><th>峽段</th><th>里程</th><th>最窄江寬</th><th>冬夏差</th><th>代表險灘</th></tr>
+<tr><td>瞿塘峽</td><td>一六華里</td><td>百餘步</td><td>逾十丈</td><td>灩澦堆</td></tr>
+<tr><td>巫峽</td><td>八〇華里</td><td>約二百步</td><td>八至九丈</td><td>青石暗礁</td></tr>
+<tr><td>西陵峽</td><td>一四〇華里</td><td>百餘步</td><td>六至八丈</td><td>泄灘、新灘、崆嶺</td></tr>
+<tr><td>全程含寬谷</td><td>約四百里</td><td colspan="3">白帝城至南津關總落差逾百五十英尺</td></tr>
+</table></div>
+<article style="flex:23"><h2>春水過夔門</h2><p>入春以來，蜀東荊西細雨連綿，三峽江水陡改冬枯之象。余于新歷三月二日復自宜昌搭蜀滇天府輪船股份有限公司「天府二號」淺水汽輪上行，實測春汛初起時之峽江航情。　二月中旬枯水極盛之際，宜昌江海關水標曾低至零下一英尺許，新灘、泄灘暗礁畢露；及至三月初旬，水標已由二英尺一寸穩升至三英尺八寸，江水轉渾，兩岸卵石灘半已沒入波中。老領江言，桃花水初發之時，暗礁多半隱于渾水之下，看似江面較冬日寬緩，實則漩渦暗涌更須留神。</p></article>
+<figure style="flex:30"><img src="./assets/copperplate_xiling_gorge_steamer.jpg" alt="川江淺水汽輪鼓輪逆流搶渡三峽險灘實景"><figcaption>西陵峽中之淺水汽輪</figcaption></figure>
 </div>
-<div class="band" style="height:312px">
-<article class="" style="flex:22"><h2>春水過夔門</h2><p>入春以來，蜀東荊西細雨連綿，三峽江水陡改冬枯之象。余于新歷三月二日復自宜昌搭蜀滇天府輪船股份有限公司「天府二號」淺水汽輪上行，實測春汛初起時之峽江航情。　二月中旬枯水極盛之際，宜昌江海關水標曾低至零下一英尺許，新灘、泄灘暗礁畢露；及至三月初旬，水標已由二英尺一寸穩升至三英尺八寸，江水轉渾，兩岸卵石灘半已沒入波中。老領江言，桃花水初發之時，暗礁多半隱于渾水之下，看似江面較冬日寬緩，實則漩渦暗涌更須留神。</p></article>
-<figure style="flex:32"><img src="./assets/copperplate_xiling_gorge_steamer.jpg" alt="川江淺水汽輪鼓輪逆流搶渡三峽險灘實景"><figcaption>西陵峽中之淺水汽輪</figcaption></figure>
-<article class="" style="flex:23"><h2>巫峽紀行</h2><p>輪過巫峽、逼近夔門，只見白帝城下赤壁夾江，江水受束，涌起數尺白浪。船上鍋爐全開，雙槳擊水如雷，船身微顫，歷三刻鐘方穩渡灩澦堆。此時黑石尚露江面三四丈，急湍繞石如雷，洵稱天險。昔年木船搶灘，動輒百餘纖夫俯身石壁拽纖，遇險則船毀人亡；今借淺水汽輪晝行夜泊，歷四日整即抵朝天門，較冬枯省卻半日。惟過宜昌南津關要塞查驗仍嚴，行客切勿攜相機擅攝炮臺水門。　【十七日宜昌專電附志】本號付印前接十七日宜昌江海關水文專電，上游桃花水續發，宜昌水標已漲至七英尺五寸，宜渝上水穩守四日。</p></article>
-<article class="" style="flex:23"><h2>岸上信號</h2><p>〔南津關與信號臺〕宜昌三峽為中央直轄江防咽喉，凡溯江客商抵南津關前均須備妥路照或商號保單候驗；沿峽要灘均設海關信號桿，懸黑球示上水單行，懸雙旗示下水避讓，船長見旗即須鳴笛停泊。　〔雙槳淺水汽輪構造〕川江航輪異于下游大江輪，船底平淺（吃水不過五英尺），裝高馬力三脹蒸汽機與三面巨舵，方能在八海里急流與九十度峽灣中靈便轉舵。</p></article>
-</div>
-<div class="band" style="height:283px">
-<div class="schedule" style="flex:33"><h3>宜昌江海關三月水標</h3><table><tr><td>日期</td><td>水標</td><td>江面水勢</td><td>通航備注</td></tr><tr><td>三月一日</td><td>2尺1寸</td><td>枯水初緩微清</td><td>新灘須單船緩過</td></tr><tr><td>三月六日</td><td>3尺8寸</td><td>細雨水位漸升</td><td>吃水五尺內無礙</td></tr><tr><td>三月十二日</td><td>6尺2寸</td><td>桃花水起轉渾</td><td>流速加快防漩渦</td></tr><tr><td>三月十七日</td><td>7尺5寸</td><td>春汛穩漲灘沒</td><td>上水四日下水兩日</td></tr></table></div>
-<div class="schedule" style="flex:36"><h3>各灘通航情形</h3><table><tr><td>灘名</td><td>地質成因</td><td>最兇水位</td><td>領江操舟要訣</td></tr><tr><td>灩澦堆</td><td>江心灰巖巨礁</td><td>夏洪沒頂期</td><td>民諺「大如象莫上、大如馬莫下」</td></tr><tr><td>泄灘</td><td>北岸崩塌石梁</td><td>中水 10–25尺</td><td>急流跌水猛，汽輪須全壓搶灘</td></tr><tr><td>新灘</td><td>三段山崩亂石</td><td>冬枯 5尺以下</td><td>落差逾丈，木船例須起貨盤灘</td></tr><tr><td>崆嶺灘</td><td>江心暗礁群</td><td>冬枯 4尺以下</td><td>航道窄如門縫，須盯白漆標桿</td></tr></table></div>
-<article class="" style="flex:31"><h2>川江四時</h2><p>〔宜渝航道標尺注〕凡吃水五英尺以內之雙槳淺水汽輪，須待宜昌水標逾二英尺方能穩過崆嶺與新灘；若逢盛夏洪峰逾四十英尺，峽內渦流反較冬枯更猛，例須白晝緩行、入夜擇灣拋錨。　〔冬枯·十一至二月〕水標零尺上下，新灘、崆嶺最險，上水四日半至五日，木船須起貨盤灘。〔春汛·三至五月〕桃花水漲至十餘尺，暗礁隱沒，漩渦漸急，淺水汽輪上水穩守四日。〔夏洪·六至九月〕洪峰逾四十尺，泄灘、灩澦巨渦翻涌，大洪暫停夜航，下水僅需一日半。〔秋平·十月前後〕伏汛退盡，江面寬緩平順，險灘與巨渦兩消，為全年商旅入蜀黃金航季。</p></article>
+<div class="band" style="height:518px">
+<article style="flex:21"><h2>巫峽紀行</h2><p>輪過巫峽、逼近夔門，只見白帝城下赤壁夾江，江水受束，涌起數尺白浪。船上鍋爐全開，雙槳擊水如雷，船身微顫，歷三刻鐘方穩渡灩澦堆。此時黑石尚露江面三四丈，急湍繞石如雷，洵稱天險。昔年木船搶灘，動輒百餘纖夫俯身石壁拽纖，遇險則船毀人亡；今借淺水汽輪晝行夜泊，歷四日整即抵朝天門，較冬枯省卻半日。惟過宜昌南津關要塞查驗仍嚴，行客切勿攜相機擅攝炮臺水門。　【十七日宜昌專電附志】本號付印前接十七日宜昌江海關水文專電，上游桃花水續發，宜昌水標已漲至七英尺五寸，宜渝上水穩守四日。</p></article>
+<article style="flex:16"><h2>岸上信號</h2><p>〔南津關與信號臺〕宜昌三峽為中央直轄江防咽喉，凡溯江客商抵南津關前均須備妥路照或商號保單候驗；沿峽要灘均設海關信號桿，懸黑球示上水單行，懸雙旗示下水避讓，船長見旗即須鳴笛停泊。　〔雙槳淺水汽輪構造〕川江航輪異于下游大江輪，船底平淺（吃水不過五英尺），裝高馬力三脹蒸汽機與三面巨舵，方能在八海里急流與九十度峽灣中靈便轉舵。</p></article>
+<div class="schedule" style="flex:19"><h3>宜昌三月水標</h3><table style="--fields:22% 16% 27% 35%">
+<tr><th>日期</th><th>水標</th><th>江面水勢</th><th>通航備註</th></tr>
+<tr><td>三月一日</td><td>二尺一寸</td><td>枯水初緩微清</td><td>新灘須單船緩過</td></tr>
+<tr><td>三月六日</td><td>三尺八寸</td><td>細雨水位漸升</td><td>吃水五尺內無礙</td></tr>
+<tr><td>三月十二日</td><td>六尺二寸</td><td>桃花水起轉渾</td><td>流速加快防漩渦</td></tr>
+<tr><td>三月十七日</td><td>七尺五寸</td><td>春汛穩漲灘沒</td><td>上水四日下水兩日</td></tr>
+</table></div>
+<div class="schedule" style="flex:23"><h3>各灘通航</h3><table style="--fields:13% 22% 21% 44%">
+<tr><th>灘名</th><th>地質成因</th><th>最兇水位</th><th>領江操舟要訣</th></tr>
+<tr><td>灩澦堆</td><td>江心灰巖巨礁</td><td>夏洪沒頂期</td><td>民諺「大如象莫上、大如馬莫下」</td></tr>
+<tr><td>泄灘</td><td>北岸崩塌石梁</td><td>十至廿五尺</td><td>急流跌水猛，汽輪須全壓搶灘</td></tr>
+<tr><td>新灘</td><td>三段山崩亂石</td><td>冬枯 五尺以下</td><td>落差逾丈，木船例須起貨盤灘</td></tr>
+<tr><td>崆嶺灘</td><td>江心暗礁群</td><td>冬枯 四尺以下</td><td>航道窄如門縫，須盯白漆標桿</td></tr>
+</table></div>
+<article style="flex:21"><h2>川江四時</h2><p>〔宜渝航道標尺注〕凡吃水五英尺以內之雙槳淺水汽輪，須待宜昌水標逾二英尺方能穩過崆嶺與新灘；若逢盛夏洪峰逾四十英尺，峽內渦流反較冬枯更猛，例須白晝緩行、入夜擇灣拋錨。　〔冬枯·十一至二月〕水標零尺上下，新灘、崆嶺最險，上水四日半至五日，木船須起貨盤灘。〔春汛·三至五月〕桃花水漲至十餘尺，暗礁隱沒，漩渦漸急，淺水汽輪上水穩守四日。〔夏洪·六至九月〕洪峰逾四十尺，泄灘、灩澦巨渦翻涌，大洪暫停夜航，下水僅需一日半。〔秋平·十月前後〕伏汛退盡，江面寬緩平順，險灘與巨渦兩消，為全年商旅入蜀黃金航季。</p></article>
 </div>
 </div></section>
 <section class="sheet"><div class="sheet-inner">
 <header><span>承憲十一年三月十九日　星期日</span><b>鐵道與山水遊覽報　　春季特大號</b><span>第一百九十二期　　第三版</span></header>
-<div class="band" style="height:305px">
-<article class="" style="flex:24"><h2>峽江沿岸記</h2><p>本報特派記者顧維翰·沈季青沿江踏訪合撰　遊三峽者，須兼觀山骨與人文。自東而西初入西陵峽，先過黃陵廟，廟內禹王殿巨木廊柱上猶刻歷代特大洪水水印，最稱奇觀；上行見絕壁巖縫中橫架古木匣，傳為古代巴人懸棺，世稱「兵書寶劍峽」；對面山崖赭色巨石垂懸如臟腑，名「牛肝馬肺峽」。過秭歸屈原故里，北岸有清溪匯入大江，溪水碧透如練，即王昭君故里香溪。每逢端午，秭歸鄉民劃彩繪龍舟逆流競渡，高唱「我哥回」招魂古調，猶存楚辭遺風。</p></article>
-<article class="" style="flex:24"><h2>巫峽</h2><p>再上入巫峽，江流九曲，南北十二峰拔地千仞，尤以神女峰（望霞峰）石柱亭亭如仙姝俯瞰大江。蓋峽中江面蒸騰濕氣受南北峻嶺所阻，往往午前云海翻涌、午後驟散，古詩所謂「巫山朝云暮雨」，實峽谷氣候之奇致也。出巫峽西望奉節，赤甲山如丹、白鹽山似雪，二山對峙鎖江而成夔門；北岸山巔翠柏掩映紅墻，即漢昭烈帝托孤之白帝城。城下懸崖間猶見古代古棧道方孔與鐵索殘痕，舟行其下，千載興亡盡在眼底。</p></article>
-<figure style="flex:35"><img src="./assets/copperplate_yangtze_trackers.jpg" alt="川江石灘百餘纖夫俯身逆水拉纖實景銅版圖"><figcaption>江灘上負纖逆行者</figcaption></figure>
-<article class="" style="flex:17"><h2>川江纖夫</h2><p>承憲以來，雖已有雙槳淺水汽輪往來宜渝，然大宗桐油、生漆、藥材與巴鹽出川，仍大半仰賴柏木「麻雀尾」大木船與數以萬計之川江纖夫。每逢枯水或春汛急灘，百十名纖夫肩套麻布寬纖板，手足并用踩踏石岸，弓背近地，一寸一寸挽舟逆水而上。</p></article>
+<div class="band" style="height:402px">
+<article class="lead" style="flex:25"><h2>峽江沿岸記</h2><p>本報特派記者顧維翰·沈季青沿江踏訪合撰　遊三峽者，須兼觀山骨與人文。自東而西初入西陵峽，先過黃陵廟，廟內禹王殿巨木廊柱上猶刻歷代特大洪水水印，最稱奇觀；上行見絕壁巖縫中橫架古木匣，傳為古代巴人懸棺，世稱「兵書寶劍峽」；對面山崖赭色巨石垂懸如臟腑，名「牛肝馬肺峽」。過秭歸屈原故里，北岸有清溪匯入大江，溪水碧透如練，即王昭君故里香溪。每逢端午，秭歸鄉民劃彩繪龍舟逆流競渡，高唱「我哥回」招魂古調，猶存楚辭遺風。</p></article>
+<article style="flex:22"><h2>巫峽</h2><p>再上入巫峽，江流九曲，南北十二峰拔地千仞，尤以神女峰（望霞峰）石柱亭亭如仙姝俯瞰大江。蓋峽中江面蒸騰濕氣受南北峻嶺所阻，往往午前云海翻涌、午後驟散，古詩所謂「巫山朝云暮雨」，實峽谷氣候之奇致也。出巫峽西望奉節，赤甲山如丹、白鹽山似雪，二山對峙鎖江而成夔門；北岸山巔翠柏掩映紅墻，即漢昭烈帝托孤之白帝城。城下懸崖間猶見古代古棧道方孔與鐵索殘痕，舟行其下，千載興亡盡在眼底。</p></article>
+<figure style="flex:25"><img src="./assets/copperplate_yangtze_trackers.jpg" alt="川江石灘百餘纖夫俯身逆水拉纖實景銅版圖"><figcaption>江灘上負纖逆行者</figcaption></figure>
+<article style="flex:15"><h2>川江纖夫</h2><p>承憲以來，雖已有雙槳淺水汽輪往來宜渝，然大宗桐油、生漆、藥材與巴鹽出川，仍大半仰賴柏木「麻雀尾」大木船與數以萬計之川江纖夫。每逢枯水或春汛急灘，百十名纖夫肩套麻布寬纖板，手足并用踩踏石岸，弓背近地，一寸一寸挽舟逆水而上。</p></article>
+<article style="flex:17"><h2>號子聲</h2><p>船頭「大老舵」憑眼力定航向，岸上「號子頭」隨水勢領唱：平水則唱悠揚婉轉之平水號子，入灘轉急促沉雄之上灘號子，及至搶過青灘、泄灘生死關頭，全幫齊聲迸發裂石穿云之拼命號子，聲震空谷。拉一趟險灘工錢不過三四角，近聞航運公會已試辦水手司爐講習班，助老纖夫轉崗，亦時代新變之象也。</p></article>
 </div>
-<div class="band" style="height:266px">
-<article class="" style="flex:22"><h2>號子聲</h2><p>船頭「大老舵」憑眼力定航向，岸上「號子頭」隨水勢領唱：平水則唱悠揚婉轉之平水號子，入灘轉急促沉雄之上灘號子，及至搶過青灘、泄灘生死關頭，全幫齊聲迸發裂石穿云之拼命號子，聲震空谷。拉一趟險灘工錢不過三四角，近聞航運公會已試辦水手司爐講習班，助老纖夫轉崗，亦時代新變之象也。</p></article>
-<article class="" style="flex:22"><h2>碼頭茶館</h2><p>川江沿途萬州、奉節、巫山、宜昌諸埠，碼頭石階之上皆吊腳樓茶館林立。行船靠岸，船主、腳夫與商客多聚茶館，捧青花蓋碗啜沱茶以驅峽中濕寒。當地江湖規矩極重，「吃講茶」乃民間公議之法：凡貨損、纖資或碼頭地界起爭執，雙方不遽興訟，乃請地方公口德高望重之「舵把子」或商會執事居中坐堂，當眾陳詞評理，理虧者認付滿堂茶資，當場握手言歡。</p></article>
-<article class="" style="flex:34"><h2>沿江風俗與物產</h2><p>峽江民風敬水神，木船啟航過險灘前，船頭必焚香祭拜川主（李冰）與鎮江王爺，并以雄雞血點船頭辟邪；船上忌諱極多，食魚絕不可翻身（避「翻船」之諱），盛飯不可言「沉」，須言「添」。沿江物產亦豐：宜昌、秭歸盛產紅橘錦橙，每百斤市價官圓三圓五角至四圓五角；萬州、涪州出川之桐油、生漆與川貝黃連，皆經此水道下夏口轉銷海外。夜泊萬州、渝州碼頭，岸邊泥爐大鍋熬滾牛油海椒紅湯，船工圍坐「九宮格」各占一格燙食毛肚鴨腸，既驅濕氣又省炭火。　凡客商經此，若能略通碼頭行話與禮數，往往既省腳費，又免無端糾葛，誠入蜀不可不察之風土人情也。</p></article>
-<article class="" style="flex:22"><h2>舟中食宿</h2><p>〔宜昌與萬州宿處〕宜昌客棧通鋪每日一角二分，單間六角；百斤散貨過駁費八分至一角二分。萬州、奉節江岸老旅店夜宿三角至五角，夜泊切勿輕信無牌野船夫私攬過江。　〔蘇杭晚間茶肆戲園〕姑蘇觀前街晚間聽評彈茶資廿四銅元；錢塘清河坊、金陵夫子廟秦淮茶館夜茶連點心約二角至三角。</p></article>
+<div class="band" style="height:452px">
+<article style="flex:18"><h2>碼頭茶館</h2><p>川江沿途萬州、奉節、巫山、宜昌諸埠，碼頭石階之上皆吊腳樓茶館林立。行船靠岸，船主、腳夫與商客多聚茶館，捧青花蓋碗啜沱茶以驅峽中濕寒。當地江湖規矩極重，「吃講茶」乃民間公議之法：凡貨損、纖資或碼頭地界起爭執，雙方不遽興訟，乃請地方公口德高望重之「舵把子」或商會執事居中坐堂，當眾陳詞評理，理虧者認付滿堂茶資，當場握手言歡。</p></article>
+<article style="flex:27"><h2>沿江風俗與物產</h2><p>峽江民風敬水神，木船啟航過險灘前，船頭必焚香祭拜川主（李冰）與鎮江王爺，并以雄雞血點船頭辟邪；船上忌諱極多，食魚絕不可翻身（避「翻船」之諱），盛飯不可言「沉」，須言「添」。沿江物產亦豐：宜昌、秭歸盛產紅橘錦橙，每百斤市價官圓三圓五角至四圓五角；萬州、涪州出川之桐油、生漆與川貝黃連，皆經此水道下夏口轉銷海外。夜泊萬州、渝州碼頭，岸邊泥爐大鍋熬滾牛油海椒紅湯，船工圍坐「九宮格」各占一格燙食毛肚鴨腸，既驅濕氣又省炭火。　凡客商經此，若能略通碼頭行話與禮數，往往既省腳費，又免無端糾葛，誠入蜀不可不察之風土人情也。</p></article>
+<article style="flex:16"><h2>舟中食宿</h2><p>〔宜昌與萬州宿處〕宜昌客棧通鋪每日一角二分，單間六角；百斤散貨過駁費八分至一角二分。萬州、奉節江岸老旅店夜宿三角至五角，夜泊切勿輕信無牌野船夫私攬過江。　〔蘇杭晚間茶肆戲園〕姑蘇觀前街晚間聽評彈茶資廿四銅元；錢塘清河坊、金陵夫子廟秦淮茶館夜茶連點心約二角至三角。</p></article>
+<figure style="flex:20"><img src="./assets/copperplate_westlake_spring.jpg" alt="錢塘西湖手劃畫舫遊船實景銅版圖"><figcaption>錢塘西湖　堤畔小舟</figcaption></figure>
+<article style="flex:18"><h2>西湖遊船</h2><p>與三峽之雄奇迥異，清明前後江南吳越正值柳綠梅紅：錢塘城站雇人力車至湖濱僅一角五分，西湖手劃船半日公價八角至一圓；無錫出站至蠡橋換小劃船赴榮氏梅園、黿頭渚約四角；姑蘇虎丘、靈巖山雇小舟日資一圓二角至一圓五角。　〔錢塘城站至湖濱〕人力車單程一角五分；手劃畫舫半日八角至一圓，全日一圓六角（另給茶錢一角）。</p></article>
+<article style="flex:11"><h2>無錫與姑蘇</h2><p>〔無錫與姑蘇遊船〕無錫站至蠡橋人力車一角二分，換劃船赴梅園、黿頭渚三角；姑蘇閶門雇小舟游虎丘全日一圓二角至一圓五角。</p></article>
 </div>
-<div class="band" style="height:305px">
-<article class="" style="flex:20"><h2>西湖遊船</h2><p>與三峽之雄奇迥異，清明前後江南吳越正值柳綠梅紅：錢塘城站雇人力車至湖濱僅一角五分，西湖手劃船半日公價八角至一圓；無錫出站至蠡橋換小劃船赴榮氏梅園、黿頭渚約四角；姑蘇虎丘、靈巖山雇小舟日資一圓二角至一圓五角。　〔錢塘城站至湖濱〕人力車單程一角五分；手劃畫舫半日八角至一圓，全日一圓六角（另給茶錢一角）。</p></article>
-<figure style="flex:29"><img src="./assets/copperplate_westlake_spring.jpg" alt="錢塘西湖手劃畫舫遊船實景銅版圖"><figcaption>錢塘西湖　堤畔小舟</figcaption></figure>
-<article class="" style="flex:15"><h2>無錫與姑蘇</h2><p>〔無錫與姑蘇遊船〕無錫站至蠡橋人力車一角二分，換劃船赴梅園、黿頭渚三角；姑蘇閶門雇小舟游虎丘全日一圓二角至一圓五角。</p></article>
-<div class="schedule" style="flex:36"><h3>長江與川江各輪船班期</h3><table><tr><td>輪船公司</td><td>航線</td><td>班期航程</td><td>票價（官圓）</td></tr><tr><td>輪船招商局</td><td>滬—漢</td><td>三日一班 4日上</td><td>官16 · 房10 · 統4.5</td></tr><tr><td>太古輪船</td><td>滬—漢—宜</td><td>每周二班 含西膳</td><td>滬漢官18 · 房11</td></tr><tr><td>蜀滇天府</td><td>宜昌—渝州</td><td>逢三六九 4日上</td><td>官22 · 房12 · 統5.5</td></tr><tr><td>戴生昌小輪</td><td>滬—蘇·杭</td><td>每日17:00 翌晨抵</td><td>滬蘇1.8 · 滬杭2.4</td></tr><tr><td>寧紹商輪</td><td>滬—寧波</td><td>每日16:00 翌晨抵</td><td>特房3.2 · 統艙1.1</td></tr></table></div>
-</div>
-<div class="band" style="height:172px">
-<div class="schedule" style="flex:50"><h3>滬寧鐵路　申江北站開　快車</h3><table><tr><td>車次</td><td>滬北開</td><td>抵蘇</td><td>抵錫</td><td>抵寧</td><td>備注</td></tr><tr><td>晨間特快</td><td>07:55</td><td>09:42</td><td>10:40</td><td>14:50</td><td>附餐車</td></tr><tr><td>午後尋常快</td><td>13:10</td><td>15:15</td><td>16:20</td><td>21:05</td><td>三等全掛</td></tr><tr><td>夜間臥車快</td><td>23:00</td><td>01:10</td><td>02:15</td><td>07:00</td><td>臥鋪加費</td></tr></table></div>
-<div class="schedule" style="flex:50"><h3>滬杭甬鐵路　經新龍華　快車</h3><table><tr><td>車次</td><td>滬北開</td><td>新龍華</td><td>嘉興</td><td>杭城站</td><td>備注</td></tr><tr><td>早班特快</td><td>07:30</td><td>07:55</td><td>09:50</td><td>12:15</td><td>直達湖濱</td></tr><tr><td>清明專車</td><td>08:15</td><td>08:40</td><td>10:40</td><td>13:10</td><td>周六日開</td></tr><tr><td>午後尋常快</td><td>14:15</td><td>14:40</td><td>16:50</td><td>19:25</td><td>三等全掛</td></tr></table></div>
-</div>
-<div class="band" style="height:121px">
-<article class="" style="flex:24"><h2>滬寧票價</h2><p>單程官圓（頭/二/三等）：姑蘇3.2/1.6/0.8；無錫4.8/2.4/1.2；金陵9.0/4.5/2.25。清明七日遊覽來回票一律八折。</p></article>
-<article class="" style="flex:22"><h2>滬杭票價</h2><p>單程官圓（頭/二/三等）：嘉興3.2/1.6/0.8；錢塘6.0/3.0/1.5。清明七日遊覽來回票同享八折。</p></article>
-<article class="" style="flex:54"><h2>遊覽票章程</h2><p>〔清明八折聯票規程〕滬寧、滬杭甬兩路局自三月廿日起發售春季七日遊覽來回票，自購票之日起七日內乘返，中途限停姑蘇、無錫、嘉興三站。〔隨身行李免費限額〕頭等客免費托運一百二十磅，二等八十磅，三等六十磅；超重每十磅按程加收銅元六枚，須于開車前二十分鐘過磅。〔江輪聯運接駁提示〕抵金陵下關換乘長江西上大輪者，出站左行三百步即抵招商、太古躉船，切忌輕信月臺外拉客閑漢代購虛價艙票。</p></article>
+<div class="band" style="height:510px">
+<div class="schedule" style="flex:18"><h3>滬寧快車</h3><table style="--fields:22% 14% 14% 14% 14% 22%">
+<tr><th>車次</th><th>滬北開</th><th>抵蘇</th><th>抵錫</th><th>抵寧</th><th>備註</th></tr>
+<tr><td>晨間特快</td><td><time>07</time>時<time>55</time>分</td><td><time>09</time>時<time>42</time>分</td><td><time>10</time>時<time>40</time>分</td><td><time>14</time>時<time>50</time>分</td><td>附餐車</td></tr>
+<tr><td>午後尋常快</td><td><time>13</time>時<time>10</time>分</td><td><time>15</time>時<time>15</time>分</td><td><time>16</time>時<time>20</time>分</td><td><time>21</time>時<time>05</time>分</td><td>三等全掛</td></tr>
+<tr><td>夜間臥車快</td><td><time>23</time>時<time>00</time>分</td><td><time>01</time>時<time>10</time>分</td><td><time>02</time>時<time>15</time>分</td><td><time>07</time>時<time>00</time>分</td><td>臥鋪加費</td></tr>
+</table></div>
+<article style="flex:10"><h2>滬寧票價</h2><p>單程官圓（頭/二/三等）：姑蘇3.2/1.6/0.8；無錫4.8/2.4/1.2；金陵9.0/4.5/2.25。清明七日遊覽來回票一律八折。</p></article>
+<div class="schedule" style="flex:18"><h3>滬杭甬快車經新龍華</h3><table style="--fields:22% 14% 14% 14% 14% 22%">
+<tr><th>車次</th><th>滬北開</th><th>新龍華</th><th>嘉興</th><th>杭城站</th><th>備註</th></tr>
+<tr><td>早班特快</td><td><time>07</time>時<time>30</time>分</td><td><time>07</time>時<time>55</time>分</td><td><time>09</time>時<time>50</time>分</td><td><time>12</time>時<time>15</time>分</td><td>直達湖濱</td></tr>
+<tr><td>清明專車</td><td><time>08</time>時<time>15</time>分</td><td><time>08</time>時<time>40</time>分</td><td><time>10</time>時<time>40</time>分</td><td><time>13</time>時<time>10</time>分</td><td>周六日開</td></tr>
+<tr><td>午後尋常快</td><td><time>14</time>時<time>15</time>分</td><td><time>14</time>時<time>40</time>分</td><td><time>16</time>時<time>50</time>分</td><td><time>19</time>時<time>25</time>分</td><td>三等全掛</td></tr>
+</table></div>
+<article style="flex:10"><h2>滬杭票價</h2><p>單程官圓（頭/二/三等）：嘉興3.2/1.6/0.8；錢塘6.0/3.0/1.5。清明七日遊覽來回票同享八折。</p></article>
+<div class="schedule" style="flex:25"><h3>江輪班期及船價</h3><table style="--fields:19% 19% 27% 35%">
+<tr><th>輪船公司</th><th>航線</th><th>班期航程</th><th>票價官圓</th></tr>
+<tr><td>輪船招商局</td><td>滬至漢</td><td>三日一班4日上</td><td>官16·房10·統4.5</td></tr>
+<tr><td>太古輪船</td><td>滬至漢至宜</td><td>每周二班含西膳</td><td>滬漢官18·房11</td></tr>
+<tr><td>蜀滇天府</td><td>宜昌至渝州</td><td>逢三六九4日上</td><td>官22·房12·統5.5</td></tr>
+<tr><td>戴生昌小輪</td><td>滬至蘇·杭</td><td>每日17:00翌晨抵</td><td>滬蘇1.8·滬杭2.4</td></tr>
+<tr><td>寧紹商輪</td><td>滬至寧波</td><td>每日16:00翌晨抵</td><td>特房3.2·統艙1.1</td></tr>
+</table></div>
+<article style="flex:19"><h2>遊覽票章程</h2><p>〔清明八折聯票規程〕滬寧、滬杭甬兩路局自三月廿日起發售春季七日遊覽來回票，自購票之日起七日內乘返，中途限停姑蘇、無錫、嘉興三站。〔隨身行李免費限額〕頭等客免費托運一百二十磅，二等八十磅，三等六十磅；超重每十磅按程加收銅元六枚，須于開車前二十分鐘過磅。〔江輪聯運接駁提示〕抵金陵下關換乘長江西上大輪者，出站左行三百步即抵招商、太古躉船，切忌輕信月臺外拉客閑漢代購虛價艙票。</p></article>
 </div>
 </div></section>
 <section class="sheet"><div class="sheet-inner">
 <header><span>承憲十一年三月十九日　星期日</span><b>鐵道與山水遊覽報　　春季特大號</b><span>第一百九十二期　　第四版</span></header>
-<div class="band" style="height:248px">
-<article class="" style="flex:23"><h2>沿途防詐六則</h2><p>一、西湖明前茶市辨偽：春分將屆，坊間已見假托獅峰頭茶預售，真品須待旬日後方始成批開秤，茶行預估上品盤口約每斤官圓三圓八角至四圓二角。近聞湖濱及岳廟一帶游販，常以越東粗茶拌入少量新芽充作獅峰頭茶，叫價僅官圓一圓五角誘客。行客購茶宜赴錢塘城內老字號茶莊，當面試泡觀其湯色鮮碧、芽葉直立者方真。</p></article>
-<article class="" style="flex:15"><h2>腳行</h2><p>二、無錫與姑蘇車站腳行規矩：兩站月臺皆有路局編號紅帽腳夫，搬運箱籠每件公價銅元八枚至十六枚（約合官圓五分至一角）；出站門外野腳夫常聚眾強搶行李漫天索價，客商務須緊隨編號腳夫，免生口角。</p></article>
-<article class="" style="flex:15"><h2>宿船</h2><p>三、川江春汛宿船須知：三月下旬川江雖已起桃花水，峽中早晚寒氣未退，且霧重潮濕；搭輪入蜀者仍宜備夾袍及防雨油布傘，夜泊萬州、忠州等埠，切忌貪涼徑飲未沸生水，行囊宜常備仁丹、十滴水以防泄瀉。</p></article>
-<article class="" style="flex:17"><h2>古玩</h2><p>四、金陵與姑蘇古玩攤偽俑辨識：近日夫子廟與觀前街地攤多見所謂「新出土唐三彩胡俑」與「漢玉圭」，實系洛陽、蘇北作坊以新泥燒成，再埋入馬廄濕土熏出偽銹。游人若非精于鑒賞，切莫聽信攤主「鄉民掘井所得」之詞而擲重金。</p></article>
-<article class="" style="flex:15"><h2>兌銀</h2><p>五、蜀南自流井與嘉定兌錢防損：渝州、自流井及嘉定市面通行川版銀圓，外省舊版雜洋常須貼水三分至五分。行客過宜昌或抵大鎮時，宜先赴字號錢莊查明當日牌價整兌川版銀圓及足串銅元，再往街市零用。</p></article>
-<article class="" style="flex:15"><h2>輪票</h2><p>六、十六鋪與夏口江輪票販防騙：清明前後江輪官艙、房艙吃緊，碼頭茶樓常有黃牛兜售所謂「特批退票」，實多偽造日期或借統艙票涂改艙號。行客購票務須親赴招商、太古、鼎豐等掛牌賬房當面核戳，免誤船期。</p></article>
+<div class="band" style="height:301px">
+<article class="lead" style="flex:22"><h2>沿途防詐六則</h2><p>一、西湖明前茶市辨偽：春分將屆，坊間已見假托獅峰頭茶預售，真品須待旬日後方始成批開秤，茶行預估上品盤口約每斤官圓三圓八角至四圓二角。近聞湖濱及岳廟一帶游販，常以越東粗茶拌入少量新芽充作獅峰頭茶，叫價僅官圓一圓五角誘客。行客購茶宜赴錢塘城內老字號茶莊，當面試泡觀其湯色鮮碧、芽葉直立者方真。</p></article>
+<article style="flex:15"><h2>腳行</h2><p>二、無錫與姑蘇車站腳行規矩：兩站月臺皆有路局編號紅帽腳夫，搬運箱籠每件公價銅元八枚至十六枚（約合官圓五分至一角）；出站門外野腳夫常聚眾強搶行李漫天索價，客商務須緊隨編號腳夫，免生口角。</p></article>
+<article style="flex:15"><h2>宿船</h2><p>三、川江春汛宿船須知：三月下旬川江雖已起桃花水，峽中早晚寒氣未退，且霧重潮濕；搭輪入蜀者仍宜備夾袍及防雨油布傘，夜泊萬州、忠州等埠，切忌貪涼徑飲未沸生水，行囊宜常備仁丹、十滴水以防泄瀉。</p></article>
+<article style="flex:17"><h2>古玩</h2><p>四、金陵與姑蘇古玩攤偽俑辨識：近日夫子廟與觀前街地攤多見所謂「新出土唐三彩胡俑」與「漢玉圭」，實系洛陽、蘇北作坊以新泥燒成，再埋入馬廄濕土熏出偽銹。游人若非精于鑒賞，切莫聽信攤主「鄉民掘井所得」之詞而擲重金。</p></article>
+<article style="flex:15"><h2>兌銀</h2><p>五、蜀南自流井與嘉定兌錢防損：渝州、自流井及嘉定市面通行川版銀圓，外省舊版雜洋常須貼水三分至五分。行客過宜昌或抵大鎮時，宜先赴字號錢莊查明當日牌價整兌川版銀圓及足串銅元，再往街市零用。</p></article>
+<article style="flex:16"><h2>輪票</h2><p>六、十六鋪與夏口江輪票販防騙：清明前後江輪官艙、房艙吃緊，碼頭茶樓常有黃牛兜售所謂「特批退票」，實多偽造日期或借統艙票涂改艙號。行客購票務須親赴招商、太古、鼎豐等掛牌賬房當面核戳，免誤船期。</p></article>
 </div>
-<div class="band" style="height:228px">
-<article class="" style="flex:21"><h2>讀者問事</h2><p>問（申江法租界周君）：清明擬偕眷自嘉定登峨眉山，未知山道轎資與寺廟齋宿行情如何？答：嘉定至報國寺九十里，滑竿一日可抵；自報國寺登金頂往返約百二十里，雙人山輿全程連宿約六至七圓，各古剎香火齋宿隨喜二角至四角即可，山巔風寒務備夾衣。</p></article>
-<article class="" style="flex:17"><h2>漢口來函</h2><p>問（夏口英租界林君）：搭淺水汽輪入蜀，隨身照相機可否攜帶？過南津關有無查驗禁忌？答：尋常風景鏡箱準許攜帶，惟過宜昌南津關及各處炮臺水門時須收入箱籠，切勿登甲板向岸上防務拍片，免遭扣留盤查。</p></article>
-<article class="" style="flex:18"><h2>甬上來函</h2><p>問（寧波江北岸陳君）：攜眷遊西湖雇畫舫，除船價外例須另給船家酒資幾何？答：湖濱官定船價半日八角至一圓，收船時照例另給茶錢一角或銅元十六枚即足，不必聽信船家額外索要「開船利市」。</p></article>
-<article class="letter" style="flex:25"><h2>十圓遊西湖</h2><p>覆申江周生。自三月廿日起，乘三等車往返錢塘，八折計二圓四角。新新旅館三圓房一宿，憑剪角實付二圓七角。車站至湖濱來去三角，雇舟半日以一圓計，另給茶錢一角。連本報八分，共六圓五角八分，尚餘三圓四角二分，可供膳食雜用。剪角既交旅館，再買指南仍須六角。</p></article>
-<article class="" style="flex:19"><h2>行囊備忘</h2><p>〔衣履〕入蜀備夾袍、薄絨馬甲、防滑布底鞋及油布傘；游江南則輕便長衫配軟底鞋足矣。　〔藥餌與征稿〕常備仁丹、十滴水、八卦丹以防舟車暈眩及水土不服。凡寄來實地山水攝影底片或水文記錄經刊登者，奉贈本報半年份。</p></article>
+<div class="band" style="height:456px">
+<article class="letter" style="flex:16"><h2>十圓遊西湖</h2><p>覆申江周生。自三月廿日起，乘三等車往返錢塘，八折計二圓四角。新新旅館三圓房一宿，憑剪角實付二圓七角。車站至湖濱來去三角，雇舟半日以一圓計，另給茶錢一角。連本報八分，共六圓五角八分，尚餘三圓四角二分，可供膳食雜用。剪角既交旅館，再買指南仍須六角。</p></article>
+<div class="schedule" style="flex:30"><h3>各埠兌價及旅費</h3><table style="--fields:23% 30% 47%">
+<tr><th>埠口及路線</th><th>兌價及日程</th><th>旅費分項　官圓計</th></tr>
+<tr><td>申江／蘇錫／杭／漢</td><td>160／158／162／164</td><td>每官圓折銅元枚數　錢塘船資宜備雙毫銀角</td></tr>
+<tr><td>姑蘇園林一日游</td><td>一日往返·3.78圓</td><td>滬寧三等八折來回1.28圓+舟車茶膳2.5圓</td></tr>
+<tr><td>無錫梅園太湖游</td><td>二日一宿·約5.2圓</td><td>三等來回1.92圓+旅社1.2圓+劃船餐飲2.1圓</td></tr>
+<tr><td>錢塘西湖/莫干山</td><td>二日一宿·11/9.5圓</td><td>錢塘二等來回4.80，宿3，余款3.20；莫干山含山輿</td></tr>
+<tr><td>宜昌—渝州春汛上水</td><td>四日三夜·約26圓</td><td>天府官艙含膳22圓+碼頭挑力、查驗雜費4圓</td></tr>
+</table></div>
+<article style="flex:14"><h2>讀者問事</h2><p>問（申江法租界周君）：清明擬偕眷自嘉定登峨眉山，未知山道轎資與寺廟齋宿行情如何？答：嘉定至報國寺九十里，滑竿一日可抵；自報國寺登金頂往返約百二十里，雙人山輿全程連宿約六至七圓，各古剎香火齋宿隨喜二角至四角即可，山巔風寒務備夾衣。</p></article>
+<article style="flex:13"><h2>漢口來函</h2><p>問（夏口英租界林君）：搭淺水汽輪入蜀，隨身照相機可否攜帶？過南津關有無查驗禁忌？答：尋常風景鏡箱準許攜帶，惟過宜昌南津關及各處炮臺水門時須收入箱籠，切勿登甲板向岸上防務拍片，免遭扣留盤查。</p></article>
+<article style="flex:13"><h2>甬上來函</h2><p>問（寧波江北岸陳君）：攜眷遊西湖雇畫舫，除船價外例須另給船家酒資幾何？答：湖濱官定船價半日八角至一圓，收船時照例另給茶錢一角或銅元十六枚即足，不必聽信船家額外索要「開船利市」。</p></article>
+<article style="flex:14"><h2>行囊備忘</h2><p>〔衣履〕入蜀備夾袍、薄絨馬甲、防滑布底鞋及油布傘；游江南則輕便長衫配軟底鞋足矣。　〔藥餌與征稿〕常備仁丹、十滴水、八卦丹以防舟車暈眩及水土不服。凡寄來實地山水攝影底片或水文記錄經刊登者，奉贈本報半年份。</p></article>
 </div>
-<div class="band" style="height:220px">
-<div class="schedule" style="flex:59"><h3>各埠銅元兌價及五路旅費概算　　官圓計</h3><table><tr><td>埠口 / 路線</td><td>兌價 / 日程</td><td>行情明細與實用提示</td></tr><tr><td>申江 · 蘇錫 · 杭 · 漢</td><td>160 / 158 / 162 / 164枚</td><td>每官圓折兌銅元實市；錢塘船資宜備雙毫銀角</td></tr><tr><td>姑蘇園林一日游</td><td>一日往返 · 3.78 圓</td><td>滬寧三等八折來回 1.28 圓 + 舟車茶膳 2.5 圓</td></tr><tr><td>無錫梅園太湖游</td><td>二日一宿 · 約 5.2 圓</td><td>三等來回 1.92 圓 + 旅社 1.2 圓 + 劃船餐飲 2.1 圓</td></tr><tr><td>錢塘西湖 / 莫干山</td><td>二日一宿 · 11 / 9.5 圓</td><td>錢塘二等來回 4.80，宿 3，余款 3.20；莫干山含山輿</td></tr><tr><td>宜昌—渝州春汛上水</td><td>四日三夜 · 約 26 圓</td><td>天府官艙含膳 22 圓 + 碼頭挑力、查驗雜費 4 圓</td></tr></table></div>
-<article class="" style="flex:21"><h2>車窗紀聞</h2><p>〔岳廟茶販現形記〕前日有滬上絲商攜眷遊西湖，在岳廟石階遇一自稱獅峰茶農老漢，兜售「頭采明前」每斤僅索一元五角。絲商大喜購去五斤，歸寓沖泡，滿杯皆陳年老葉碎梗，僅面上一層青芽！本報再醒讀友：真品須待旬日後開秤。</p></article>
-<article class="" style="flex:20"><h2>夜車失表</h2><p>滬寧夜班臥車上，某洋行買辦酣睡之際，枕畔瑞士金表不翼而飛。抵下關報巡捕搜查，竟在鄰鋪茶房棉鞋底搜出！原來車廂過鎮江時熄燈片刻，竊賊趁黑下手，諸君搭夜車務須鎖好鋪門。</p></article>
+<div class="band" style="height:273px">
+<article style="flex:20"><h2>車窗紀聞</h2><p>〔岳廟茶販現形記〕前日有滬上絲商攜眷遊西湖，在岳廟石階遇一自稱獅峰茶農老漢，兜售「頭采明前」每斤僅索一元五角。絲商大喜購去五斤，歸寓沖泡，滿杯皆陳年老葉碎梗，僅面上一層青芽！本報再醒讀友：真品須待旬日後開秤。</p></article>
+<article style="flex:18"><h2>夜車失表</h2><p>滬寧夜班臥車上，某洋行買辦酣睡之際，枕畔瑞士金表不翼而飛。抵下關報巡捕搜查，竟在鄰鋪茶房棉鞋底搜出！原來車廂過鎮江時熄燈片刻，竊賊趁黑下手，諸君搭夜車務須鎖好鋪門。</p></article>
+<article style="flex:15"><h2>梅園</h2><p>無錫榮氏梅園春梅正盛，前日午後竟見滬上某坤伶素服輕紗獨步香雪海，引得數十游人圍觀拍照，園丁急忙勸散，亦春遊一樁趣聞也。</p></article>
+<article style="flex:14"><h2>竹枝詞</h2><p>白帝城頭曉霧開，雙輪破浪過堆來。絕壁猶聞老纖號，桃花春水下荊臺。　西湖手劃小扁舟，半日官圓八角收。蘇堤桃柳剛抽綠，一壺龍井醉孤遊。</p></article>
+<article style="flex:17"><h2>下期要目</h2><p>三月廿六日第一百九十三期　太湖東山洞庭漁村春汛食單與雇舟實測　洞庭湖岳陽樓水標與湘江春汛輪期表　清明滬寧滬杭甬加班專車時刻增訂錄</p></article>
+<article style="flex:16"><h2>分銷處</h2><p>申江北站、金陵下關站、錢塘城站書報亭每日清晨發售；夏口歆生路、宜昌西門外江岸、渝州小什字均設通信處，凡本埠定戶缺報可憑單補領。</p></article>
 </div>
-<div class="band" style="height:158px">
-<article class="" style="flex:23"><h2>梅園</h2><p>無錫榮氏梅園春梅正盛，前日午後竟見滬上某坤伶素服輕紗獨步香雪海，引得數十游人圍觀拍照，園丁急忙勸散，亦春遊一樁趣聞也。</p></article>
-<article class="" style="flex:23"><h2>竹枝詞</h2><p>白帝城頭曉霧開，雙輪破浪過堆來。絕壁猶聞老纖號，桃花春水下荊臺。　西湖手劃小扁舟，半日官圓八角收。蘇堤桃柳剛抽綠，一壺龍井醉孤遊。</p></article>
-<article class="" style="flex:28"><h2>下期要目</h2><p>三月廿六日第一百九十三期　太湖東山洞庭漁村春汛食單與雇舟實測　洞庭湖岳陽樓水標與湘江春汛輪期表　清明滬寧滬杭甬加班專車時刻增訂錄</p></article>
-<article class="" style="flex:26"><h2>分銷處</h2><p>申江北站、金陵下關站、錢塘城站書報亭每日清晨發售；夏口歆生路、宜昌西門外江岸、渝州小什字均設通信處，凡本埠定戶缺報可憑單補領。</p></article>
-</div>
-<div class="band" style="height:264px">
+<div class="band" style="height:281px">
 <article class="ad" style="flex:20"><h2>錢塘西湖新新旅館</h2><p>本館坐落西湖孤山對面北山路，窗納全湖煙水。今歲新落成五層西式洋樓，電燈自來水齊全，特備小汽船免費接送住客往返湖濱碼頭。單人雅房每日三圓至五圓，中西大菜隨點隨應。　憑券房金九折　三圓房實收二圓七角</p></article>
 <article class="ad" style="flex:20"><h2>蜀滇天府輪船公司</h2><p>「天府一號」至「天府四號」淺水汽輪，春汛照常逢三、六、九自宜昌、渝州對開。晝行夜泊，上水四日抵朝天門，下水僅需兩日。官艙（含膳）廿二圓，房艙十二圓，統艙五圓五角。　申江十六鋪江海鼎豐輪船局代售宜渝聯票</p></article>
 <article class="ad" style="flex:20"><h2>申江商務印書館</h2><p>精印承憲十一年修訂版「中國旅行指南」及滬寧、滬杭甬、長江航道銅版詳圖，凡鐵道時刻、輪船水尺、名勝古跡與旅社市價無不備載，每冊定價官圓六角。各埠分館均有出售。　申江棋盤街門市 · 憑券六角書實收五角</p></article>
 <article class="ad" style="flex:20"><h2>樓外樓 · 采芝齋聯啟</h2><p>錢塘孤山樓外樓時鮮西湖醋魚、龍井蝦仁、宋嫂魚羹明碼公道，臨湖雅座不加茶資。姑蘇觀前街采芝齋松子糖、津棗、蝦籽醬油精裝禮盒，最宜春遊歸滬饋贈親友。　杭蘇兩埠老字號 · 認明招牌謹防假冒</p></article>
 <article class="coupon" style="flex:20"><h2>剪角優待券</h2><p>下列二事任選其一。入住錢塘西湖新新旅館房金照章九折；或赴申江商務印書館棋盤街門市購「中國旅行指南」抵作書資官圓一角。每客限用一券，交訖注銷。承憲十一年五月底止依虛線剪下·逾期作廢</p></article>
 </div>
-<footer>總編輯：沈季青 · 督印人：陳伯庸 · 發行所：申江四馬路望平街轉角滬渝鐵道遊覽社（夏口、宜昌、渝州分設通信處）· 印刷所：滬上協昌鉛印書局<br>定閱價目：平常期雙版零售官圓五分，半年廿六期一圓二角五分，全年五十二期二圓四角（外埠加郵一分）；本號春季特大號全刊四版零售八分，定戶照常寄奉概不加價</footer></div></section>
+<footer>總編輯：沈季青 · 督印人：陳伯庸 · 發行所：申江四馬路望平街轉角滬渝鐵道遊覽社（夏口、宜昌、渝州分設通信處）· 印刷所：滬上協昌鉛印書局<br>定閱價目：平常期雙版零售官圓五分，半年廿六期一圓二角五分，全年五十二期二圓四角（外埠加郵一分）；本號春季特大號全刊四版零售八分，定戶照常寄奉概不加價</footer>
+</div></section>
 </body></html>

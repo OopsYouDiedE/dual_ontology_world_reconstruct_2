@@ -242,7 +242,15 @@ p.noindent { text-indent: 0; }
 }
 .sheet-inner :is(.special-ribbon,.red,.ad-banner-red) { color:#8b2c24 }
 .sheet-inner :is(.special-ribbon,.ad-banner,.ad-banner-red,.sec-bar-zh,.sec-bar-en) * { color:inherit }
-.sheet-inner :is(.mast-zh,.mast-en) { line-height:1.43 }
+.sheet-inner .mast-zh {
+  font:900 39pt/1.32 "Local-NotoSerifSC",serif; color:#181513;
+  letter-spacing:-.045em; white-space:nowrap; transform:scaleX(.89);
+}
+.mast-zh small { font-size:.55em; margin-inline:.08em; color:#982e20 }
+.mast-zh strong { color:#982e20; font-weight:900; margin-left:.06em }
+.sheet-inner .ear-box, .sheet-inner .ear-inner { border:none }
+.sheet-inner .ear-cell:first-child { border-right:.8pt solid }
+.sheet-inner .ear-cell:last-child { border-left:.8pt solid }
 .sheet-inner .coupon-box { padding-block:2.3mm; border-width:.8pt }
 .sheet-inner .plate-box img { mix-blend-mode:multiply }
 .sheet-inner .side-box { border:0; padding:0 }
@@ -275,7 +283,7 @@ p.noindent { text-indent: 0; }
             </div></div>
           </td>
           <td style="text-align:center;padding:0 2mm;">
-            <h1 class="mast-zh">鐵道與山水遊覽報</h1>
+            <h1 class="mast-zh"><span>鐵道</span><small>與</small><span>山水</span><strong>遊覽報</strong></h1>
             <div class="mast-sub-zh">
               <span class="red-stamp">春季特大号 · 全刊四版</span> &nbsp; 申江四马路望平街沪渝铁道游览社发行
             </div>

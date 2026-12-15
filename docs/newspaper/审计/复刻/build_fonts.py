@@ -48,6 +48,8 @@ def make(name, source, wanted, required=False):
     print(name, len(keep))
     return "".join(sorted(keep))
 
+# Heavy Song for the Chinese railway cover, including generated issue dates.
+make("PressTitle", "zh/NotoSerifSC-Variable.ttf", set("鐵道與山水遊覽報十圓可西湖否春季特大號第期0123456789〇一二三四五六七八九年月日"), True)
 make("PressReader", "zh/NotoSerifSC-Regular.ttf", chars, True)
 shutil.copyfile(FONT / "licenses/notoserifsc.txt", ASSETS / "OFL.txt")
 # Display faces only need composed headings. Dynamic text defaults to the full reading face.

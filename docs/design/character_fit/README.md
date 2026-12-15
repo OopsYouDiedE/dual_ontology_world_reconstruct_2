@@ -4,9 +4,15 @@
 
 在本目录直接用浏览器打开 `index.html`。本组以长衣四人稿为准。侦探已接入[玩家控制器](../../../assets/characters/scholar/README.md)，游戏沿用原有动画库。其余八人为造型和试衣样本。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
 
-## 本轮交付
+## 素体与裁片检查
 
-- [动作中的衣物](garment_motion.html)汇总穿着实验、物理与学习方法，附[九人布面数据](cloth_measurements.csv)。[素体](studio.html#group/detective/0/0//4//clay)保留完整身体，深色遮挡仅用于显示。[布面形变](studio.html#group/detective/30/100/10/2//strain)显示相对站姿的主方向伸缩。[裙裤单件](studio.html#dress/quer/30/100/10/2//strain/culottes)可以拖动检查动作中段。
+- [四人正面](evidence/base-front.png)和[五向转身](evidence/base-views.png)来自当前等比例网格，顺序为侦探、Hale、雀儿、Lucian。可在[素体转台](studio.html#group/detective/0/0//4//color)旋转查看。深灰色只用于预览遮挡，皮肤保留独立材质。
+- [雀儿高度对照](evidence/base-height.png)上排红点是当前胸部最前点，距地 1202 毫米。下排青点是垂直上移 35 毫米的试样，保持横向与前后坐标。虚线标出另一排的高度。项目从肩线向下取肩至髋距离的 23% 作为胸线，换算为 1237 毫米。[侧面原稿](plates/turn_quer.png)画了外套，只能粗估。试样没有写入母版。[新画稿与两版投影](quer_fit.html)以肩顶和腰线、肩顶和裆点分别复核，两者都更接近下排。
+- [主裁片表与验证范围](cutting.md)列出各件的缝边和开口。可检查[接缝](studio.html#group/detective/25/100//2//clay//seams/0)、[衬衫开襟](studio.html#dress/quer/10/0//2//clay/shirt/seams/100)及[弹力背心](studio.html#dress/hale/0/0//2//clay/vest/seams/100)。这轮变化限于制作工程和转台，游戏资产和下列离线截图保留上轮版本。
+
+## 对照资料
+
+- [动作中的衣物](garment_motion.html)汇总穿着实验、物理与学习方法，附裁片改造前的[九人布面数据](cloth_measurements.csv)。[素体](studio.html#group/detective/0/0//4//clay)保留完整身体，深色遮挡仅用于显示。[布面形变](studio.html#group/detective/30/100/10/2//strain)显示相对站姿的主方向伸缩。[裙裤单件](studio.html#dress/quer/30/100/10/2//strain/culottes)可以拖动检查动作中段。
 - [离线报告](../../../output/pdf/CharacterReview.pdf)的第 1–4 页比较正面、动作、合装和无发头像，第 5–7 页是 Godot 实机，第 8–19 页逐人比较主角，第 20–29 页检查配角。第 30–35 页检查[眼睛](review.html#eyes)、[耳廓](review.html#ears)、[双轴俯视](review.html#down45)、[内搭接口](review.html#seams)、[训练服](review.html#training)与[裤裆](review.html#hip)。第 36 页汇总轮廓指标。
 - [俯视四人](studio.html#group/detective/45/0/down)的镜头水平绕转 45°，同时从上方俯看 45°。原始无发六视图的第六格仍是水平斜前。新增[俯视补图和提示词](studies/down45.md)使用了网格构图引导，不能作为独立精度证据。
 - [内搭灰模](studio.html#group/detective/45/0/down/2/yoke/clay)可以切换到训练服并打开布线。领肩和腰胯可单独近看。[裤裆动作检查](studio.html#group/detective/30/100/10/3/hip/clay)便于拖动动作滑条。袖窿沿同件衣身接合。门襟、背带、马甲和披肩在搭接处保留独立边。

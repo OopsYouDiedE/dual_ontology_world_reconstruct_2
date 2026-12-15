@@ -139,6 +139,14 @@ class Body:
         arm[:,0]=side*(u+cs*dx-sn*dz)
         arm[:,2]=z+sn*dx+cs*dz
         body=blend(body,arm,self.w.astype(float))
+        if c.key=='quer':
+            # Let the rib cage retain its depth. The original torso-wide
+            # depth scale flattened the front, especially below the axilla.
+            x0,y0,d0=body.T
+            support=smooth((d0-9)/28)*smooth((1-self.w)/.78)
+            support*=np.exp(-((np.abs(x0)-27)/23)**2-((y0-c.bust-16)/30)**2)
+            body[:,2]+=8.5*support
+            body[:,1]-=5.0*support
         # Smooth leg envelopes taper into the hip only above the crotch.
         src=[ankle,knee,hip]
         target=np.array(c.legcurve(1)[::-1])

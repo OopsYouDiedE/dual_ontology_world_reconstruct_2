@@ -162,6 +162,8 @@ def main(args):
         controls(m)
         from gesture import install
         install(m)
+        import dressing
+        dressing.install(m)
         points=landmarks(m)
         if args.export or args.save:
             print('Active allowances',key,verify_keys(m))

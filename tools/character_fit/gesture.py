@@ -334,6 +334,9 @@ class Gesture:
         me.vertices.foreach_get('co',v.ravel())
         p=(v.astype(float)/self.c.scale)[:,[0,2,1]]*[1,-1,-1]+[0,self.c.foot,0]
         result=self.apply(ob,p)
+        if ob.get('stitch_count'):
+            from pattern import project
+            result=project(ob,p,result)
         assert np.isfinite(result).all()
         q=((result[:,[0,2,1]]-[0,0,self.c.foot])*[1,-1,-1]*self.c.scale).astype('f')
         if me.shape_keys is None:

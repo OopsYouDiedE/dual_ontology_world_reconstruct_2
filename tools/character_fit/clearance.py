@@ -67,6 +67,29 @@ def fabric(c,ob):
     return tree(read(c,ob),[p.vertices[:] for p in ob.data.polygons])
 
 
+def front_ease(c,name,v,faces,arms):
+    """Shape the front of Quer's three tops on the fitted chest, across the sternum."""
+    b=c.body
+    x,y,d=v.T
+    surface=tree(b.verts,b.f[b.w[b.f].mean(1)<.30])
+    gap={'Cotton jersey':3.6,'Shirt':6.6,'Cropped jacket':10.}.get(name,6.)
+    w=smooth((y-c.s-2)/35)*smooth((c.waist-y)/42)
+    w*=smooth((d-5)/26)*smooth((c.chest+6-abs(x))/29)*(1-np.abs(arms))
+    target=d.copy()
+    for j in np.flatnonzero(w>.001):
+        # Woven fronts bridge the hollow in the middle. Never transfer the
+        # centre crease to the button band or the front of the short coat.
+        sample=max(abs(x[j]),12 if name=='Cotton jersey' else 18)
+        hit=surface.ray_cast((sample,y[j],160),(0,0,-1))[0]
+        if hit is not None:
+            target[j]=max(d[j],hit[2]+gap)
+    delta=relax((target-d)[:,None]*w[:,None],faces,.38*w,3)[:,0]
+    d+=np.maximum(delta,.72*(target-d)*w)
+    ease=np.exp(-((y-c.bust-39)/22)**2)
+    d+=ease*w*(3. if name=='Cotton jersey' else 6.5 if name=='Shirt' else 9.)
+    d[:]=relax(d[:,None].copy(),faces,.51*w,4)[:,0]
+
+
 def sit(surface,p,side=1,gap=1.6):
     q=p.copy()
     for v in q:

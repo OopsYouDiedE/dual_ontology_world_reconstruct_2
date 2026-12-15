@@ -48,22 +48,25 @@ class Sewing:
         self.field=[]
         self.arms=[]
         self.seams=[]
+        self.panels=[]
+        self.darts=set()
 
     def point(self,v,arm=0.):
         self.coords.append(v)
         self.arms.append(arm)
         return len(self.coords)-1
 
-    def quad(self,f,tile,uv):
+    def quad(self,f,tile,uv,panel):
         self.faces.append(f)
         self.field.append((tile,uv))
+        self.panels.append(panel)
 
     def finish_edge(self,ids,kind):
         """Turn the free edge into a binding. Keep the opening unfilled."""
         vertices=set(ids)
-        edges={(a,b) for f in self.faces for a,b in zip(f,f[1:]+f[:1])
+        labels={(a,b):panel for f,panel in zip(self.faces,self.panels) for a,b in zip(f,f[1:]+f[:1])
                if a in vertices and b in vertices}
-        edges=sorted((a,b) for a,b in edges if (b,a) not in edges)
+        edges=sorted((a,b) for a,b in labels if (b,a) not in labels)
         assert len(vertices)==len(edges) and {a for a,b in edges}==vertices
         loop=sorted(vertices)
         coords=np.array([self.coords[i] for i in loop])
@@ -83,7 +86,8 @@ class Sewing:
             for a,b in edges:
                 u=.38+.01*(a%16)
                 v=.02+.02*k
-                self.quad([row[b],row[a],nxt[a],nxt[b]],0,[(u,v),(u+.01,v),(u+.01,v+.02),(u,v+.02)])
+                cut='neck binding' if kind=='neck' else labels[a,b]
+                self.quad([row[b],row[a],nxt[a],nxt[b]],0,[(u,v),(u+.01,v),(u+.01,v+.02),(u,v+.02)],cut)
             row=nxt
 
     def end(self):
@@ -91,7 +95,8 @@ class Sewing:
         me=bpy.data.meshes.new(ob['panel']+' | sewn')
         verts=np.asarray(self.coords)
         xyz=(verts[:,[0,2,1]]-[0,0,c.foot])*[1,-1,-1]*c.scale
-        me.from_pydata(xyz.tolist(),[],self.faces)
+        from pattern import stitch
+        stitch(ob,me,xyz,self.faces,self.panels,self.darts)
         me.update()
         me.polygons.foreach_set('use_smooth',np.ones(len(self.faces),bool))
         me.materials.append(ob.data.materials[0])
@@ -105,9 +110,8 @@ class Sewing:
         layer=me.uv_layers.new(name='Pigment')
         layer.data.foreach_set('uv',uv.astype('f').ravel())
         seams={tuple(sorted((a,b))) for ring in self.seams for a,b in zip(ring,ring[1:]+ring[:1])}
-        if seams:
-            for e in me.edges:
-                if tuple(sorted(e.vertices)) in seams:e.use_seam=True
+        sleeve=me.attributes.new('armhole','BOOLEAN','EDGE')
+        sleeve.data.foreach_set('value',np.array([tuple(sorted(e.vertices)) in seams for e in me.edges],bool))
         ob['sewn_edges']=len(seams)
         ob['tile']=UV_TILES.get(ob['panel'],7)
         c.sewn[ob]=np.array(self.arms)
@@ -128,6 +132,25 @@ def shirt(c,ob,sleeves):
     height=c.s+(33 if tee else 40 if not outer else 45)
     if tank:height=c.s+68
     base=lower(c,ob,height)
+    if c.key=='quer':
+        # Add cross-sections where the side silhouette rolls into the waist.
+        rows=[]
+        for a,b in zip(base,base[1:]):
+            divisions=max(1,int(np.ceil(abs((b-a)[:,1].mean())/6)))
+            rows.extend(a+(b-a)*j/divisions for j in range(divisions))
+        base=np.stack(rows+[base[-1]])
+    buttoned=name=='Shirt'
+    princess=name=='Cropped jacket'
+    tailored=name in ('Overcoat','Topcoat','Cutaway skirt','Cropped jacket','Duty tunic')
+    if buttoned or princess:
+        # Two selvages. Their button pairs can be released independently
+        # of the permanent sleeve, yoke and side seams.
+        opening=True
+        base=np.concatenate([base,base[:,:1].copy()],axis=1)
+        base[:,0,0]=-1.1
+        base[:,-1,0]=1.1
+        base[:,0,2]+=1.25
+        base[:,-1,2]-=.65
     if name in ('Overcoat','Topcoat','Waistcoat'):
         # Cloth thickness at the fastening. The two placket edges may
         # meet in front projection, but one must sit over the other.
@@ -181,26 +204,47 @@ def shirt(c,ob,sleeves):
         x,y,d=points[i]
         return (.5+x/(2*width),(y-top)/(hem-top))
     lower_ids=[[pattern.point(v) for v in row] for row in base]
+    right,left_cut=np.argmax(base[0,:,0]),np.argmin(base[0,:,0])
+    def torso_panel(s,front,col,yoke=False):
+        side=' L' if s>0 else ' R'
+        end=right if s>0 else left_cut
+        if front<0:
+            if yoke and (buttoned or name=='Jacket'):return 'back yoke'
+            if tailored and not princess and abs(col-end)<max(2,round(.25*abs(mid-end))):return 'side'+side
+            return 'back'+side if tailored else 'back'
+        if princess and abs(col-end)<.62*abs(end-(0 if s>0 else n-1)):return 'side front'+side
+        return 'front' if not opening else 'front'+side
     vent={}
     if tail:
         for k,y in enumerate(left[:,0,1]):
             if y>480:vent[k]=pattern.point(left[k,0])
+    if name=='Overcoat':
+        for k,y in enumerate(base[:,mid,1]):
+            if y>475:
+                gap=min(2.,(y-475)*.012)
+                p=pattern.coords[lower_ids[k][mid]]
+                p[0]=gap
+                vent[k]=pattern.point(p-[gap*2,0,0])
+    waist_row=int(np.argmin(abs(base[:,:,1].mean(1)-c.waist)))
     spans=np.max(abs(base[:,:,0]),axis=1)
     for k,(row,nxt) in enumerate(zip(lower_ids,lower_ids[1:])):
         for i in range(n-int(opening)):
             j=(i+1)%n
             f=[row[i],nxt[i],nxt[j],row[j]]
+            cut=torso_panel(1 if i<mid else -1,-1 if right<=i<left_cut else 1,i+.5)
+            if i==mid and vent:
+                f[:2]=[vent.get(k,f[0]),vent.get(k+1,f[1])]
             if tail:
-                if i==mid:
-                    f[:2]=[vent.get(k,f[0]),vent.get(k+1,f[1])]
+                if k>=waist_row:cut='skirt L' if i<mid else 'skirt R'
                 u=(i if i<mid else i-mid)/mid
                 v0=(k+9)/(len(base)+8)
                 v1=(k+10)/(len(base)+8)
-                pattern.quad(f,21 if i<mid else 20,[(u,v0),(u,v1),(u+1/mid,v1),(u+1/mid,v0)])
+                pattern.quad(f,21 if i<mid else 20,[(u,v0),(u,v1),(u+1/mid,v1),(u+1/mid,v0)],cut)
             else:
                 block=tile if base[k,i,2]+base[k,j,2]>0 else rear
-                pattern.quad(f,block,[shirt_uv(l,spans[k+int(l in nxt)]) for l in f])
+                pattern.quad(f,block,[shirt_uv(l,spans[k+int(l in nxt)]) for l in f],cut)
     armholes={}
+    plackets={}
     neckline=set()
     shared={}
     s_top=c.shoulder[0]+(4.5 if outer else -3)
@@ -284,6 +328,9 @@ def shirt(c,ob,sleeves):
                     profile=crest+(depth-crest)*p**1.6
                     extra=front*profile-.5*(d0+foot[a,2])
                     d=(1-F)*d0+F*foot[a,2]+bow**(2-p**5)*extra
+                    if (buttoned or princess) and front>0 and not a:
+                        x=-1.1
+                        d+=(1-F)*(1.25 if s>0 else -.65)
                     if a==N:
                         x=s_top*(1-F)+s*end[0]*F-bow*scoop
                         y=edge_y*(1-F)+end[1]*F
@@ -293,13 +340,17 @@ def shirt(c,ob,sleeves):
                     row.append(i)
                 rows.append(row)
             armholes[s,front]=[row[-1] for row in rows]
+            if opening and front==1:
+                plackets[s]=[row[0] for row in rows[:-1]]+[row[start] for row in lower_ids]
             neckline.update(rows[0][:neck+1])
             for j,(row,nxt) in enumerate(zip(rows,rows[1:])):
                 for a in range(N):
                     f=[row[a],nxt[a],nxt[a+1],row[a+1]]
                     if s*front<0:f.reverse()
                     block=(21 if s==1 else 20) if tail else tile if front>0 else rear
-                    pattern.quad(f,block,[shirt_uv(i,max(abs(points[i][0]),spans[0])) for i in f])
+                    col=(seq[a]+(.5 if seq[a+1]>seq[a] else -.5))%n
+                    pattern.quad(f,block,[shirt_uv(i,max(abs(points[i][0]),spans[0])) for i in f],
+                                 torso_panel(s,front,col,j<levels*2//3))
     boundaries=[]
     for s in (1,-1):
         # Panel boundaries close over the clavicle and at the armpit. The
@@ -322,7 +373,17 @@ def shirt(c,ob,sleeves):
     if not tank:
         w*=smooth((s_top-abs(x))/20)*(1-np.abs(pattern.arms))
         w[boundaries]=0.
+    if buttoned or princess:
+        w[plackets[1]+plackets[-1]]=0.
     relax(v,f,w*.61,6 if tee or tank else 3)
+    if c.key=='quer':
+        from clearance import front_ease
+        front_ease(c,name,v,f,pattern.arms)
+    if buttoned or princess:
+        a,b=plackets[1],plackets[-1]
+        centre=(v[a,2]+v[b,2])*.5
+        v[a,2]=centre+.94
+        v[b,2]=centre-.94
     if tank:
         v=against_skin(c,v,f,boundaries)
         if c.key=='porter':
@@ -330,7 +391,15 @@ def shirt(c,ob,sleeves):
             relax(v,f,w*.53,7)
     pattern.coords=list(v)
     if tee or tank:pattern.finish_edge(neckline,'neck')
+    if tank:
+        for side in (-1,1):
+            rim=set(armholes[side,1]+armholes[side,-1])
+            for j,face in enumerate(pattern.faces):
+                if len(rim.intersection(face))>=2:pattern.panels[j]='arm binding '+('L' if side>0 else 'R')
     pattern.end()
+    if buttoned or vest or princess or name=='Overcoat':
+        import json
+        ob['plackets']=json.dumps([plackets[1],plackets[-1]])
     for sleeve in sleeves:discard(c,sleeve)
 
 
@@ -368,7 +437,7 @@ def inset(c,pattern,ob,s,ring,tee,outer):
         roll=(.93 if t==.039 else .42 if t==.091 else 0.)
         p[:,1:2]-=rise*roll
         p[:,2:3]+=across*roll
-        rings.append([pattern.point(v,s*smooth((t+.03)/.89)) for v in p])
+        rings.append([pattern.point(v,s*smooth(t/.94)) for v in p])
     for row in raw:
         rings.append([pattern.point(v,s) for v in row[indices]])
     stop=raw[-1,:,1].mean()
@@ -386,7 +455,12 @@ def inset(c,pattern,ob,s,ring,tee,outer):
             if s>0:
                 f.reverse()
                 uv.reverse()
-            pattern.quad(f,3+int(s>0),uv)
+            cut='sleeve L' if s>0 else 'sleeve R'
+            if pattern.ob['panel'] in ('Overcoat','Topcoat','Cutaway skirt','Cropped jacket','Duty tunic'):
+                cut+=' lower' if .31*n<=k<.69*n else ' upper'
+            elif k==n//2:
+                pattern.darts.add(tuple(sorted((r[k],q[k]))))
+            pattern.quad(f,3+int(s>0),uv,cut)
     if tee:pattern.finish_edge(rings[-1],'sleeve')
 
 
@@ -409,6 +483,9 @@ def sew(c):
         if legs:inseams(c,legs)
     from clearance import attachments
     attachments(c)
+    from pattern import measure
+    for ob in c.parts:
+        if 'sewn_edges' in ob:measure(c,ob)
 
 
 def inseams(c,legs):
@@ -471,7 +548,8 @@ def inseams(c,legs):
                 corners=[(j,k),(j+1,k),(j+1,k+1),(j,k+1)]
                 if s<0:corners.reverse()
                 panel.quad([ids[r0][k0] for r0,k0 in corners],tile,
-                           [(u[r0,k0],v[r0,k0]) for r0,k0 in corners])
+                           [(u[r0,k0],v[r0,k0]) for r0,k0 in corners],
+                           ('leg L' if s>0 else 'leg R')+(' front' if k<(n-1)//2 else ' back'))
     panel.end()
     del c.sewn[a]
     c.leg_panels[a]=np.asarray(sides)

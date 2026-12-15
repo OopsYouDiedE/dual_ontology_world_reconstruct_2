@@ -194,13 +194,23 @@ def surface(c,ob):
     adj=np.roll(tris,-1,axis=1)
     sides=(nextloop[tris]==adj)|(nextloop[adj]==tris)
     bits=(sides@[1,2,4]).astype('u1')
+    if ob.get('stitch_count'):
+        # High three bits refer to stitches on original polygon edges.
+        seam=np.asarray([e.use_seam for e in me.edges])
+        ei=np.empty(len(me.loops),np.int32)
+        me.loops.foreach_get('edge_index',ei)
+        marked=sides & seam[ei[np.where(nextloop[tris]==adj,tris,adj)]]
+        bits|=(marked@[8,16,32]).astype('u1')
     posed=pos.copy()
     if me.shape_keys and 'Gesture' in me.shape_keys.key_blocks:
         me.shape_keys.key_blocks['Gesture'].data.foreach_get('co',posed.ravel())
     # The UV sort also groups consecutive copies of the same mesh point.
     # Retain that relationship for computing normals on the deformed mesh.
     dup=np.flatnonzero(indices[1:]==indices[:-1])+1
-    return pos[indices],normal[indices],lookup[tris],slots,[d[indices] for d in deltas],uv[first],bits,posed[indices],dup
+    wear=pos.copy()
+    if me.shape_keys and 'Dress' in me.shape_keys.key_blocks:
+        me.shape_keys.key_blocks['Dress'].data.foreach_get('co',wear.ravel())
+    return pos[indices],normal[indices],lookup[tris],slots,[d[indices] for d in deltas],uv[first],bits,posed[indices],dup,wear[indices]
 
 
 def pack(c,path,points):
@@ -209,6 +219,7 @@ def pack(c,path,points):
     index_list={}
     edge_list={}
     gestured=[]
+    dressing=[]
     positions=[]
     directions=[]
     texcoords=[]
@@ -216,7 +227,8 @@ def pack(c,path,points):
     copies=[]
     start=0
     for ob in c.parts:
-        pos,norm,tris,slots,diff,uv,bits,posed,dup=surface(c,ob)
+        pos,norm,tris,slots,diff,uv,bits,posed,dup,wear=surface(c,ob)
+        dressing.append(wear)
         copies.extend((dup+start).tolist())
         gestured.append(posed)
         assert np.isfinite(pos).all() and np.isfinite(norm).all()
@@ -261,6 +273,9 @@ def pack(c,path,points):
     if hasattr(c,'gesture'):
         header['gesture']=c.gesture.report
         extension+=shorts(np.concatenate(gestured)-pos)
+    if getattr(c,'dress_modes',None):
+        header['dress']=c.dress_modes
+        extension+=shorts(np.concatenate(dressing)-pos)
     if hasattr(c,'portrait_chin'):
         header['egg']=[*c.point((0,(c.portrait_top+c.portrait_chin)*.5,c.shift-3)),
                        c.portrait_width*c.scale,39*c.scale,.6*c.h*c.scale]

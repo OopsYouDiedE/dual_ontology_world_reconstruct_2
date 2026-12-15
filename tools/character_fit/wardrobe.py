@@ -33,7 +33,8 @@ class Wardrobe(Figure):
         t=top if top else self.chin+1
         r=n*1.22+4
         self.loft('Stand collar',color,[(t,n+4,r,0,self.shift),
-           (t+14,n+6,r+3,0,self.shift),(self.s-9,n+11,42)],caps=False)
+           (t+14,n+6,r+3,0,self.shift),(self.s-9,n+11,42)],caps=False,
+           opening=lambda y:(.025,TAU-.025))
         if stand:
             self.line('Collar seam',shade(color,.70),[(0,t,r+self.shift+.7),
                        (0,t+14,r+self.shift+3.7),(0,self.s-9,42.7)],.75)

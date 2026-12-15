@@ -49,6 +49,7 @@ li{margin:.6em 0}code{overflow-wrap:anywhere}footer{border-top:1px solid #c9baa1
 </tbody></table></div>
 <p class="note">核对位置为 human.py 的 classify 与 uv、finishing.py 的 coverage、figure.py 的 basewear、wardrobe.py 的各套衣装。当前“完整造型、内搭、训练服”是三个穿搭预设。以侦探为例，着大衣时只保留露出的衬衫细节。要做脱衣或完整多层模拟，需把整件衬衫也放回同一套求解。</p></section>
 <section id="test"><h2><span>02</span>从四个动作找出网格问题</h2>
+<p>本页数据、截图和 CSV 记录裁片改造前的版本 f8bf9712。交互链接打开当前模型，读数会随模型更新。参见<a href="cutting.md">裁片说明与后续验证</a>。</p>
 <figure><a href="studio.html#group/detective/30/100/10/2//strain"><img src="evidence/cloth-inner.png" alt="内搭形变图，侦探肩膝和盗贼裙裤变化明显"></a>
 <figcaption>点击图片转动模型。由左至右为侦探跨阶、机械师承托、盗贼快步、诗人抚胸。<b style="color:#b3370e">橙红表示拉长</b>，<b style="color:#14638d">蓝表示缩短</b>，<b style="color:#803994">紫表示两者兼有</b>。米色为阈值内的布面，灰褐色不参与统计。</figcaption></figure>
 <p>站姿下，九人共 53 组布面里，49 组与完整身体有三角形相交。其中 36 组只检查露肤区时读数为零。例如 Quer 的裙裤在完整身体上有 842 对，在两套穿搭的露肤区均为 0。优先检查站姿的裁片放量和初始套叠，可以把基础问题与动作带来的问题区分开。</p>

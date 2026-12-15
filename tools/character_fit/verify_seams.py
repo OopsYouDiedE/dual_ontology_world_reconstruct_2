@@ -34,7 +34,9 @@ def check_seam(ob):
     me=ob.data
     bm=bmesh.new()
     bm.from_mesh(me)
-    sewn=[e for e in bm.edges if e.seam]
+    assert sum(e.seam for e in bm.edges)==ob['stitch_count']
+    bm.edges.index_update()
+    sewn=[e for e in bm.edges if me.attributes['armhole'].data[e.index].value]
     assert len(sewn)==ob['sewn_edges']
     assert all(e.is_manifold and e.is_contiguous for e in sewn)
     assert not any(len(e.link_faces)>2 or (e.is_manifold and not e.is_contiguous) for e in bm.edges)

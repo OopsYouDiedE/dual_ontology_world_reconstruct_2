@@ -76,6 +76,12 @@ python tools/character_fit/report.py
 
 六视校形的对照试验使用四角拟合，两角验证。视图有预先登记的相机和人工标记，验证误差用于选参。最终资产使用全部视角。占据场和高斯实验只对剪影监督的几何提面做了小规模测试。完整 RGB NeRF、官方 3DGS 和博主源视频的逐帧求解均不在实测范围。
 
+## 素体和裁片复核
+
+在项目根目录执行 `node tools/character_fit/body_review.cjs`，从当前四人的导出缓冲生成等比例正面、五向转身和雀儿胸线对照。上移试样只改内存中的竖向坐标。对照脚本检查当前版与目标的高度差，修改母版后应重定基准。
+
+用 Blender 后台依次运行 `verify_blend.py`、`verify_pattern.py`、`verify_seams.py`。第二项检查未缝合裁片与成衣的顶点映射、边配对、接缝拉伸与试穿开口，第三项检查衣件自身及特定层间相交。详见[裁片说明](../../docs/design/character_fit/cutting.md)。`cloth_audit.py` 默认只更新本地诊断，随后用 `node tools/character_fit/check_cloth.cjs` 对照网页算法。论文页和 CSV 的旧版基线保留在 f8bf9712。
+
 ## 署名与修改
 
 soma_mid.npz、Transfer.blend、网页模型和游戏皮肤包含经修改的 SOMA-X Mid 数据。修改包括体形、五官、局部位移、UV 材质、衣层可见性和控制器权重。制作工程保留 18,056 个顶点、18,054 个四边面和 110 个原生权重组。新增发型、眼球、眼外肌示意、服装和配饰独立建模。

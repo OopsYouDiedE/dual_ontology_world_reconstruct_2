@@ -34,7 +34,10 @@ const Ink = (() => {
     const batches = Object.entries(info.batches).map(([offset,[states,hex,count,piece,kind]]) => ({
       offset:+offset, count, states, piece, kind, hex, color:parseInt(hex,16)
     }))
-    return {info, xyz, normal, uv, tri, batches, edges, pose}
+    const wear=info.dress?new Float32Array(n*3):null
+    const afterPose=end+info.edgeCount+(pose?6*n:0)
+    if(wear)for(let i=0;i<n*3;i++)wear[i]=view.getInt16(afterPose+i*2,true)*.0001
+    return {info, xyz, normal, uv, tri, batches, edges, pose, wear}
   }
 
   function camera(yaw,tilt) {
@@ -86,11 +89,11 @@ const Ink = (() => {
   }
 
   function points(model,options) {
-    const {ease=0,press=0,gesture=0}=options
+    const {ease=0,press=0,gesture=0,dress=0}=options
     const xyz=model.xyz,n=model.info.count*3
-    if(!ease&&!press&&(!gesture||!model.pose)) return xyz.subarray(0,n)
+    if(!ease&&!press&&!dress&&(!gesture||!model.pose)) return xyz.subarray(0,n)
     const v=new Float32Array(n)
-    for(let i=0;i<n;i++) v[i]=xyz[i]+ease*xyz[n+i]+press*xyz[2*n+i]+(model.pose?gesture*model.pose[i]:0)
+    for(let i=0;i<n;i++) v[i]=xyz[i]+ease*xyz[n+i]+press*xyz[2*n+i]+(model.pose?gesture*model.pose[i]:0)+(model.wear?dress*model.wear[i]:0)
     return v
   }
 
@@ -159,7 +162,7 @@ const Ink = (() => {
     return n
   }
 
-  function topology(model,p,groups,depth,scale,pixels,w,h,width,opacity) {
+  function topology(model,p,groups,depth,scale,pixels,w,h,width,opacity,stitches=false) {
     // The edge mask is taken from original polygon loops before UV splits.
     const {tri,edges}=model
     const touched=new Uint8Array(w*h)
@@ -168,13 +171,13 @@ const Ink = (() => {
     for(const g of groups){
       const slot=g.piece==='head'?0:g.piece==='hair'?1:g.piece==='neck'?2:3
       for(let t=g.offset;t<g.offset+g.count;t+=3)for(let j=0;j<3;j++) {
-      if(!(edges[t/3]&(1<<j)))continue
+      if(!(edges[t/3]&((stitches?8:1)<<j)))continue
       const a=tri[t+j]*3,b=tri[t+(j+1)%3]*3
       const dx=p[b]-p[a],dy=p[b+1]-p[a+1],dz=p[b+2]-p[a+2],len=dx*dx+dy*dy
       if(len<.04)continue
       const x0=Math.max(0,Math.floor(Math.min(p[a],p[b])-rr)),x1=Math.min(w-1,Math.ceil(Math.max(p[a],p[b])+rr))
       const y0=Math.max(0,Math.floor(Math.min(p[a+1],p[b+1])-rr)),y1=Math.min(h-1,Math.ceil(Math.max(p[a+1],p[b+1])+rr))
-      const [r,g,bl]=palette[slot]
+      const [r,g,bl]=stitches?[167,48,22]:palette[slot]
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
         const k=y*w+x
         if(touched[k])continue
@@ -201,7 +204,7 @@ const Ink = (() => {
     const v=points(model,options)
     const field=options.strain?deformation(model,v,groups):null
     if(field&&options.onStrain)options.onStrain(field.ratio)
-    const normal=(options.gesture||options.press||options.ease)?normals(v,model):model.normal
+    const normal=(options.gesture||options.press||options.ease||options.dress)?normals(v,model):model.normal
     const view=camera(yaw,tilt), source=camera(light,sun)
     let scale=h/span, ox=w*.5-shift*scale, oy=h*.5+center*scale*view[5]
     if(autoFit) {
@@ -262,11 +265,11 @@ const Ink = (() => {
         const h=Sternum[2]-Pelvis[2]
         const height=(model.xyz[a+2]*r+model.xyz[b+2]*u+model.xyz[c+2]*t-Pelvis[2])/h
         const band=['quer','conductor','elder'].includes(model.info.key)
-        if((height>-.49&&height<.17&&g.piece!=='hands'&&
-            Math.abs(model.xyz[a]*r+model.xyz[b]*u+model.xyz[c]*t)<.49*h)||
-            (band&&height>.46&&height<.86&&g.piece==='anatomy')){
-          const k=idx*4,f=.84+.14*d
-          pixels[k]=64*f;pixels[k+1]=79*f;pixels[k+2]=90*f;pixels[k+3]=255
+        const width=Math.abs(model.xyz[a]*r+model.xyz[b]*u+model.xyz[c]*t)/h
+        if((height>-.375+.16*width&&height<.12&&g.piece!=='hands'&&width<.49)||
+            (band&&height>.565&&height<.805&&g.piece==='anatomy')){
+          const k=idx*4,f=.88+.28*d
+          pixels[k]=96*f;pixels[k+1]=106*f;pixels[k+2]=112*f;pixels[k+3]=255
           portrait[idx]=1
           return
         }
@@ -327,6 +330,10 @@ const Ink = (() => {
         } else if (d<(painted?-.30:face?-.19:nose?.12:0)) {
           red*=painted?.95:.9; green*=painted?.88:.79; blue*=painted?.85:.74
         }
+      } else if(options.bodyOnly&&skin&&!proof){
+        // Restrained planes for examining the shape without clothing ink.
+        const f=d<-.18?.69:d<.13?.81:d<.49?.93:1
+        red=red*f+3;green=green*f+2;blue=blue*f+1
       } else if(!proof && !clean && (cast||d<(skin?.09:.22))) {
         const f=skin?.79:crown?.92:hair?.75:.56
         red=red*f+6;green=green*(f-.028)+3;blue=blue*f+5
@@ -372,6 +379,8 @@ const Ink = (() => {
     if(options.wire&&model.edges)
       topology(model,p,groups,depth,scale,pixels,w,h,
                options.pen||Math.max(.48,h*.00078),options.opacity||.73)
+    if(options.stitches&&model.edges)
+      topology(model,p,groups,depth,scale,pixels,w,h,Math.max(1,h*.00165),.96,true)
     return {pixels,w,h,depth,scale,ox,oy,portrait}
   }
 

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雀儿 · 胸线位置复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#302c28;background:#f8f3e9;font:16px/1.7 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1170px;margin:auto;padding:32px 4%}header,.controls{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:1px solid #c8b69d;padding-bottom:12px;font-size:14px;letter-spacing:.09em}
+h1{font-size:clamp(24px,3.3vw,39px);letter-spacing:.02em;margin:19px 0 0;line-height:1.4}
+p{margin:10px 0 18px}a,.cool{color:#086d72}.warm{color:#a5371b}a{text-underline-offset:4px}
+button{border:1px solid #968976;background:none;color:inherit;cursor:pointer;padding:6px 12px;font:inherit;font-size:14px}
+button[aria-pressed=true]{background:#343d40;border-color:#343d40;color:white}
+.controls{font-size:14px;margin-bottom:9px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}img,svg{display:block;width:100%}
+figure{margin:0;background:#fbe6c7}figcaption{background:#efe5d6;padding:8px 16px;font-size:14px}
+svg text{font:600 10px system-ui,"Microsoft Yahei",sans-serif;paint-order:stroke;stroke:#fbe6c7;stroke-width:3px}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #dacdbb;padding:7px 0;font-variant-numeric:tabular-nums}
+small{display:block;color:#685f53;line-height:1.8;margin:14px 0 25px}summary{cursor:pointer}details{padding:12px 0}
+@media(max-width:740px){.compare{grid-template-columns:1fr}body{font-size:14px}main{padding:16px}td,th{font-size:12px}}
+</style>
+<main>
+<header><b>换乘层　/　雀儿　·　素体复核</b><a href="studio.html#group/detective/0/0//4//color">查看四人素体</a></header>
+<h1>下排更接近新画稿，建议先上移约 3 厘米</h1>
+<p>新画稿只参考了<a href="plates/quer.png">原始分层稿</a>和<a href="plates/turn_quer.png">穿外套的侧面</a>。两版模型都没有参与生图。用正面定位，再读侧面的最前缘。</p>
+<div class="controls"><div><button aria-pressed="true">肩顶到腰线</button><button aria-pressed="false">肩顶到裆点</button></div><span id="result"></span></div>
+<div class="compare">
+<figure>
+<svg viewBox="1160 70 465 500" role="img" aria-label="贴身训练服侧视图。绿色范围是最前缘，青线在范围内，红线在下方。">
+<image href="studies/quer_fit.png" width="1774" height="887"/>
+<rect x="1182" y="327" width="174" height="14" fill="#268684" opacity=".19"/>
+<path d="M1352 327H1361V340H1352" fill="none" stroke="#086d72" stroke-width="1.6"/>
+<g id="trial" fill="#086d72"><path d="M1182 0H1356" stroke="currentColor" style="color:#086d72" stroke-width="1.8"/><text x="1182" y="-8"></text></g>
+<g id="original" fill="#a5371b"><path d="M1182 0H1364" stroke="#a5371b" stroke-width="1.8"/><text x="1182" y="16"></text></g>
+<text x="1182" y="102" fill="#463f36">新画稿　/　正侧面</text>
+</svg>
+<figcaption>绿色区间为外轮廓最靠前的第 327–340 行。</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 465 500" role="img" aria-label="同一机位的两版模型，上排当前版，下排上移约三点五厘米。">
+<svg width="465" height="249" y="0" viewBox="522 67 744 399" preserveAspectRatio="xMidYMin slice"><image href="evidence/base-height.png" width="1302" height="932"/></svg>
+<svg width="465" height="249" y="251" viewBox="522 533 744 399" preserveAspectRatio="xMidYMin slice"><image href="evidence/base-height.png" width="1302" height="932"/></svg>
+<path d="M0 250H465" stroke="#c8b69d"/>
+<text x="212" y="26" fill="#a5371b">上排　当前</text><text x="212" y="278" fill="#086d72">下排　上移 35 mm</text>
+</svg>
+<figcaption><a href="evidence/base-height.png">查看完整对照</a>　两版保持宽度和前后深度。</figcaption>
+</figure>
+</div>
+<small>肩顶、腰部最窄处和裆点取自正面。按肩顶到腰线换算，每毫米约 0.71 像素。换用裆点后结论一致。训练服有厚度，画稿各视图也可能错位。约 3 厘米是造型建议，母版仍保留上排位置。</small>
+<details><summary>测量依据与局限</summary>
+<table><tr><th>正面定位</th><th>肩顶</th><th>腰线</th><th>裆点</th></tr>
+<tr><td>自头顶向下 / mm</td><td>272</td><td>540</td><td>798</td></tr>
+<tr><td>画稿 / 像素行</td><td>236</td><td>427</td><td>613</td></tr></table>
+<p>定位从图像顶端第 0 行起算。肩顶在左右距中心 120 毫米处取样，对应画稿 86 像素。腰线取最窄宽度附近的平台中位行，裆点取两腿间隙的起始行。侧面只取最前沿的连续像素。两种对齐都假设正、侧面共用同一高度基准，不能当成独立的两次人体测量。</p>
+<a href="../../../tools/character_fit/check_quer.py">查看计算脚本</a>　<a href="studies/quer_fit.md">查看生图条件</a></details>
+<a href="studies/quer_fit.png"><img src="studies/quer_fit.png" alt="雀儿贴身训练服正面、斜前、侧面"></a>
+</main>
+<script>
+const buttons=document.querySelectorAll('button')
+function align(index){
+  const scale=index?(613-236)/(798-272):(427-236)/(540-272)
+  const row=mm=>236+(mm-272)*scale
+  for(const [id,mm,title] of [['original',437.8,'上排'],['trial',402.78823,'下排']]){
+    const g=document.getElementById(id)
+    g.setAttribute('transform','translate(0 '+row(mm)+')')
+    g.querySelector('text').textContent=title+'　'+row(mm).toFixed(1)+' 行'
+  }
+  document.getElementById('result').textContent='对齐最前缘中点需上移 '+((row(437.8)-333.5)/scale).toFixed(1)+' 毫米'
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))
+}
+buttons.forEach((b,i)=>b.onclick=()=>align(i))
+align(0)
+</script>
+</html>

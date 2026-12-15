@@ -146,8 +146,12 @@ function stage(quick=false){
   const space=panel.getBoundingClientRect()
   const detail=!head&&!(mode==='dress'&&$('part').value)&&$('detail').value
   const ratio=mode==='group'?(head||detail?1:.546):1
-  const gesture=head?0:+$('gesture').value/100
-  $('amount').textContent=$('gesture').value+'%'
+  const dress=$('optDress').hidden?0:+$('dress').value/100
+  const gesture=head||dress?0:+$('gesture').value/100
+  $('amount').textContent=(dress?0:$('gesture').value)+'%'
+  $('wearPct').textContent=Math.round(dress*100)+'%'
+  $('gesture').disabled=!!dress
+  $('ease').disabled=$('press').disabled=!!dress
   const h=Math.max(50,Math.min(space.height-2,(space.width-2)/(cols*ratio)))
   const scale=quick?.68:Math.min(1.8,Math.max(1.25,devicePixelRatio))
   const sh=Math.round(h*scale),sw=Math.round(sh*ratio)
@@ -163,6 +167,8 @@ function stage(quick=false){
     if(style==='strain')Object.assign(opts,{strain:true,shadow:false,outline:0,
       onStrain:ratio=>readings.push(CAST.find(p=>p.key===k).name+' '+(ratio===null?'无布面':(100*ratio).toFixed(1)+'%'))})
     if(bodyOnly())opts.bodyOnly=true
+    if(!$('optStitches').hidden)opts.stitches=$('stitches').checked
+    if(dress)Object.assign(opts,{dress,press:0,ease:0})
     if(head) {
       Object.assign(opts,headView(model,yaw,hair,$('neck').checked))
       if(mode==='turn'&&$('compare').checked){
@@ -199,7 +205,9 @@ function stage(quick=false){
   if(!quick&&mode!=='turn'){
     const suffix=down?'down':tilt||''
     const view=[mode,key,yaw,+$('gesture').value,suffix,$('layer').value,$('detail').value,style]
-    if(mode==='dress'&&$('part').value)view.push($('part').value)
+    const seams=!$('optStitches').hidden&&$('stitches').checked
+    if((mode==='dress'&&$('part').value)||seams)view.push(mode==='dress'?$('part').value:'')
+    if(seams||dress)view.push(seams?'seams':'',Math.round(100*dress))
     const link='#'+view.join('/')
     if(location.hash!==link)history.replaceState(null,'',link)
   }
@@ -215,6 +223,10 @@ function schedule(quick){
 function options(){
   const dress=mode==='dress',group=mode==='group',head=mode==='turn'||(group&&$('head').checked)
   const base=bodyOnly()
+  const wear=dress&&models[key].info.dress?.[$('part').value]
+  $('optDress').hidden=!wear
+  $('optStitches').hidden=base||head
+  $('dressLabel').textContent=wear==='stretch'?'拉伸领口':'解开门襟'
   $('bodyNote').hidden=!base
   $('strain').hidden=head||base||(dress&&!!$('part').value&&
     !models[key].batches.some(g=>g.piece===$('part').value&&g.kind==='cloth'))
@@ -241,7 +253,9 @@ function route(view,person,angle=0,amount) {
 }
 async function navigate(){
   const rev=++serial
-  const [view,person,angle,amount,match,layer,detail,paint,piece]=location.hash.slice(1).split('/')
+  const [view,person,angle,amount,match,layer,detail,paint,piece,seams,wear]=location.hash.slice(1).split('/')
+  $('stitches').checked=seams==='seams'
+  $('dress').value=+wear||0
   delete document.documentElement.dataset.ready
   print=view==='print'
   document.body.classList.toggle('print',print)
@@ -316,8 +330,9 @@ for(const id of ['alpha','lines'])$(id).oninput=overlay
 $('mesh').onchange=()=>plate(++serial)
 $('onion').oninput=$('poseLines').onchange=doubleExposure
 $('poseWire').onchange=()=>showPose(++serial)
-for(const id of ['ease','press','yaw','tilt','gesture'])$(id).oninput=()=>schedule(true)
-for(const id of ['layer','detail','part','head','hair','neck','wire','folds','compare'])$(id).onchange=()=>{
+for(const id of ['ease','press','yaw','tilt','gesture','dress'])$(id).oninput=()=>schedule(true)
+for(const id of ['layer','detail','part','head','hair','neck','wire','folds','compare','stitches'])$(id).onchange=()=>{
+  if(id==='part')$('dress').value=0
   if(mode==='turn'&&(id==='compare'||id==='hair')){
     const extra=$('compare').checked?'/0/'+($('hair').checked?'match':'bald'):''
     history.replaceState(null,'','#turn/'+key+'/'+$('yaw').value+extra)

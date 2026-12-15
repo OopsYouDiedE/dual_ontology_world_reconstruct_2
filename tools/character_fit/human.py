@@ -169,23 +169,41 @@ def glasses(c):
     bridge=d[mask].max()+.021
     c.show('1234','Spectacles')
     inspector=c.key=='detective'
-    rx=.101 if inspector else .112
+    # The two wire centre lines share a single frontal plane. Use a
+    # separate curved temple and bridge, never warp a lens around the face.
+    if inspector:
+        mm=.001/c.scale
+        plane=85.5*mm
+        for s in SIDES:
+            rim=[]
+            for j in range(49):
+                a=TAU*j/48
+                # Preserve the drawing in X/Z. The frame has no pitch or wrap.
+                u=.148+.101*power(cos(a),.84)*(1-.07*sin(a))
+                v=.028+.074*power(sin(a),.91)-.006*cos(a)-.003*cos(2*a)
+                rim.append((s*h*u,z+h*v,plane))
+            c.line('Lens rim','563d30',rim,.24,n=7,sub=1)
+            temple=[rim[0],(s*.297*h,z-.72,78*mm),
+                    (s*63*mm,z-6.1*mm,20*mm),
+                    (s*67.4*mm,z-8.2*mm,-3*mm),(s*66*mm,z-3.4*mm,-14*mm)]
+            c.line('Temple','503225',temple,.36,n=7)
+        c.line('Bridge','412a20',[(-.045*h,z+.2,plane),
+                (0,z-.99,plane),(.045*h,z+.2,plane)],.40)
+        return
+    rx=.112
     for s in SIDES:
         rim=[]
         for j in range(49):
             a=TAU*j/48
-            u=.148+rx*power(cos(a),.84 if inspector else .78)*(1-.07*sin(a))
-            if inspector:
-                v=.028+.074*power(sin(a),.91)-.006*cos(a)-.003*cos(2*a)
-            else:
-                v=.011+.075*power(sin(a),.82)-.008*cos(a)
+            u=.148+rx*power(cos(a),.78)*(1-.07*sin(a))
+            v=.011+.075*power(sin(a),.82)-.008*cos(a)
             rim.append((s*h*u,z+h*v,c.shift+h*(bridge-u*.121+.19*v)))
-        c.line('Lens rim','563d30' if inspector else '422f23',rim,.24 if inspector else .43,n=7,sub=1)
+        c.line('Lens rim','422f23',rim,.43,n=7,sub=1)
         c.line('Temple','503225',[rim[0],(s*.297*h,z-.72,c.shift+(bridge-.072)*h),
                 (s*.331*h,z-1.52,c.shift+.068*h),
-                (s*.339*h,z-1.76,c.shift-.085*h),(s*.332*h,z+.46,c.shift-.14*h)],.36 if inspector else .58,n=7)
+                (s*.339*h,z-1.76,c.shift-.085*h),(s*.332*h,z+.46,c.shift-.14*h)],.58,n=7)
     c.line('Bridge','412a20',[(-.045*h,z+.2,c.shift+h*(bridge-.006)),(0,z-.99,c.shift+h*(bridge+.004)),
-                                (.045*h,z+.2,c.shift+h*(bridge-.006))],.40 if inspector else .68)
+                                (.045*h,z+.2,c.shift+h*(bridge-.006))],.68)
 
 
 def assemble(c):

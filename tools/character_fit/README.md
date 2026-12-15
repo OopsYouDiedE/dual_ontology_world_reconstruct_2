@@ -15,6 +15,17 @@ godot --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-captur
 
 最后一条需要图形设备，使用独立正交视口。玩家使用 DetectiveRig.glb 和现有 52 骨动画控制器。四权重蒙皮由 A 姿转入控制器站姿，双手跟随腕骨，衣摆左右分配到大腿。游戏没有直接使用制作文件中的辅助眼肌、动作形态键或动态褶线。换装不改变碰撞形体。465 次采样检查骨骼变换、可见性和资源连接，不能排除所有穿插。
 
+## 侦探镜框校验
+
+[脸型对照](../../docs/design/character_fit/detective.html#90)默认仅比较眼镜，脸型是独立的静态试修。原镜框来自提交 `0e16e8d4` 的侦探模型，已随页面保存。仅重取旧版数据时需运行 `node tools/character_fit/snapshot_frames.cjs`。
+
+```text
+node tools/character_fit/check_face.cjs
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_face.py
+```
+
+头部摆正时，在两侧各取 49 个截面，按每截面的 7 个顶点求中心。校验中心深度、与地面的夹角和相对旧版的正面轮廓误差。Blender 另检验 27 组试修参数下的素体自交，并在 9 组新镜框组合中检查镜架与皮肤相交。原镜腿与耳廓相交，旧框仅供比较。
+
 ## 编辑与生成
 
 Blender 5.3.1、带 zlib.crc32 的 Node.js、Python 3.12、NumPy、Pillow、SciPy、scikit-image。工作目录为 artifacts/figure_fit。主工程内嵌 13 张贴图。模型构建和预览不依赖外部视频。

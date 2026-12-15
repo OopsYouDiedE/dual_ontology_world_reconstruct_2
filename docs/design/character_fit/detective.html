@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>侦探 · 脸型试修</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf7ef;color:#332e29;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1400px;margin:auto;padding:22px 3%}
+header,nav,section,.options{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,section{justify-content:space-between}
+header{padding-bottom:16px;border-bottom:1px solid #cec6b8}
+small{color:#166960;font-weight:600;letter-spacing:.14em}
+h1{margin:0;font:600 30px/1.4 Georgia,"SimSun",serif}
+a{color:#145e57;text-underline-offset:4px}
+section{margin:15px 0}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid #cfc4b3;padding:5px 12px;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#145e57;border-color:#145e57}
+button:hover,select:hover{border-color:#145e57}
+input{vertical-align:middle;accent-color:#166a60}
+article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#d9cebe;border:1px solid #d9cebe}
+figure{margin:0;background:#fffcf6}
+figcaption{padding:10px 5%;font-size:17px;font-weight:600}
+figure:last-child figcaption{background:#deebe5;color:#18594c}
+.image{position:relative;aspect-ratio:10/11;overflow:hidden;background:#fae6c7}
+canvas,.ghost{position:absolute;inset:0;width:100%;height:100%}
+#photo{position:absolute}
+#photo,img{max-width:none}
+.ghost{opacity:0;pointer-events:none}
+label{white-space:nowrap}
+p{color:#645a50;margin:6px 0}
+#status{color:#944526}
+#note{color:#332e29}
+@media(max-width:740px){main{padding:14px 2%}figcaption{font-size:13px}button,select{font-size:13px;padding:4px 8px}nav,header,section,.options{gap:6px}body{font-size:13px}h1{font-size:23px}}
+</style>
+</head>
+<body><main>
+<header><div><small>换乘层　 /　 人物研究室</small><h1>侦探 · 脸型试修</h1></div>
+<nav id="angles" aria-label="视角"><button value="0">正面</button><button value="45">斜侧</button><button value="90">侧面</button></nav>
+<a href="studio.html#turn/detective">原模型转台 ↗</a></header>
+<section>
+<div class="options">
+<select id="look" aria-label="显示方式"><option value="all">发型与眼镜</option><option value="bare">摘掉眼镜</option><option value="head">无发头模</option><option value="clay">无发灰模</option></select>
+<label>叠加参考 <input type="range" id="opacity" min="0" max="100" value="0"><output id="percent">0%</output></label>
+</div>
+<div class="options">试修项
+<label><input type="checkbox" id="form">下颌与鼻唇</label>
+<label><input type="checkbox" id="gaze">眉眼</label>
+<label><input type="checkbox" id="frames" checked>镜框立直</label>
+<button id="reset">复位</button>
+</div>
+</section>
+<div id="status" role="status">正在读取本地侦探模型…</div>
+<article>
+<figure><figcaption id="reference">原画</figcaption><div class="image" id="source"></div></figure>
+<figure><figcaption>调整前</figcaption><div class="image" id="before"></div></figure>
+<figure><figcaption id="proposal">正式模型</figcaption><div class="image" id="after"></div></figure>
+</article>
+<section><div id="note"></div><a href="studies/detective_head.png">查看完整头部设定 ↗</a></section>
+<p>两栏模型共用相机、光照和原贴图。原画按眼线与下巴间距等比缩放，斜侧使用无发六视图，手绘视角存在偏差。叠加仅供观察。</p>
+<p>默认显示正式模型。保留镜框正面轮廓，头部摆正时镜框平面与地面成 90°，低头时随头部转动。勾选下颌与鼻唇、眉眼可预览脸型试修。</p>
+</main>
+<script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script>
+<script src="viewer.js"></script><script src="models/limb_weights.js"></script><script src="models/pose_offsets.js"></script>
+<script src="body_motion.js"></script><script src="models/earlier_frames.js"></script><script src="detective_face.js"></script>
+<script>
+'use strict'
+const presets={
+  0:{head:[274,824,132],six:[271,204,185],note:'看镜框上沿、眉心和下巴的短平面。'},
+  45:{six:[723,204,183],note:'看远侧眼睛是否被镜框遮住，以及近侧颧骨向下颌的过渡。'},
+  90:{head:[765,821,130],six:[1270,205,181],note:'头部摆正时，正侧面可见镜圈上下边缘对齐。'}
+}
+const height=.297,center=1.626
+let yaw=[0,45,90].includes(+location.hash.slice(1))?+location.hash.slice(1):0
+let neutral
+function overlay(){
+  const v=$('opacity').value
+  $('percent').textContent=v+'%'
+  for(const el of document.querySelectorAll('.ghost'))el.style.opacity=v/100
+}
+function redraw(){
+  if(!neutral)return
+  const style=$('look').value,clay=style==='clay',hair=style==='all'||style==='bare'
+  const spec=presets[yaw],plate=hair&&spec.head?'head':'six'
+  const [x,y,span]=spec[plate]
+  const img=document.createElement('img')
+  img.src='studies/detective_'+plate+'.png'
+  img.alt='侦探头部设定'
+  const h=.0947/height/span,w=h*1.1
+  img.setAttribute('style','position:absolute;width:'+153600*w+'%;left:'+(50-100*x*w)+'%;top:'+(50-100*((1.63743-center)/height+y*h))+'%')
+  if(plate==='six')img.style.clipPath='inset(0 0 52% 0)'
+  $('source').replaceChildren(img)
+  $('reference').textContent=plate==='head'?'原画 · 带眼镜':'原画 · 无发'
+  $('note').textContent=spec.note
+  for(const b of $('angles').children)b.setAttribute('aria-pressed',+b.value===yaw)
+  const hide=style==='all'?[]:hair?['glasses']:['hair','glasses']
+  $('frames').disabled=style!=='all'
+  $('proposal').textContent=$('form').checked||$('gaze').checked?'脸型试修':$('frames').checked?'正式模型':'调整前'
+  const m=models.detective
+  const options={yaw,layer:1,center,span:height,light:yaw-38,sun:35,clay,hide}
+  const params={form:+$('form').checked,gaze:+$('gaze').checked,frames:+$('frames').checked}
+  const proposed=detectiveFace(m,params,neutral)
+  for(const [key,posedBody] of [['before',detectiveFace(m,{form:0,gaze:0,frames:0},neutral)],['after',proposed]]){
+    const ghost=document.createElement('div')
+    ghost.className='ghost'
+    ghost.append(img.cloneNode())
+    $(key).replaceChildren(draw(m,600,660,2,{...options,posedBody}),ghost)
+  }
+  overlay()
+  $('status').hidden=true
+  document.body.dataset.ready=String(yaw)
+}
+$('angles').onclick=e=>{
+  if(!e.target.value)return
+  yaw=+e.target.value
+  history.replaceState(null,'','#'+yaw)
+  redraw()
+}
+$('opacity').oninput=overlay
+for(const id of ['form','gaze','frames','look'])$(id).onchange=redraw
+$('reset').onclick=()=>{
+  for(const id of ['form','gaze','frames'])$(id).checked=id==='frames'
+  $('look').value='all'
+  $('opacity').value=0
+  $('angles').firstElementChild.click()
+}
+need(['detective'],true).then(()=>{
+  neutral=BodyMotion.deform(models.detective,'walk',0)
+  redraw()
+}).catch(e=>{$('status').textContent='加载失败。'+e.message;console.error(e)})
+</script>
+</body></html>

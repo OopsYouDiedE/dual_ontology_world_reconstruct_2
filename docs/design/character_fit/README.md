@@ -6,13 +6,13 @@
 
 ## 素体动作与发型
 
-[8 秒动作片](evidence/body-motion.mp4)　·　[四人着色图](evidence/body-actions.png)　·　[头发与肩颈近景](evidence/body-portrait.png)　·　[各自动作](evidence/body-signature.png)
+[打开骨架转台](studio.html#group/detective/45/100//4//color//hair/brace//rig)　·　[骨架透视图](evidence/body-rig.png)　·　[8 秒动作片](evidence/body-motion.mp4)　·　[四人着色图](evidence/body-actions.png)　·　[头发与肩颈近景](evidence/body-portrait.png)　·　[各自动作](evidence/body-signature.png)
 
-打开[迈步](studio.html#group/detective/-35/100//4//color//hair/walk)、[屈膝前伸](studio.html#group/detective/45/100//4//color//hair/brace)或[举手示意](studio.html#group/detective/0/100//4//color//hair/wave)，可以转动网格、拖动进度、切换着色和灰模。发型跟随头部，不单独模拟发丝。雀儿沿用当前胸线。深色遮挡仅供显示。
+在[迈步](studio.html#group/detective/-35/100//4//color//hair/walk)、[屈膝前伸](studio.html#group/detective/45/100//4//color//hair/brace)、[举手示意](studio.html#group/detective/0/100//4//color//hair/wave)和[各自动作](studio.html#group/detective/24/100//4//color//hair/signature)中拖动进度，勾选“骨架”查看关节位置。青色表示主要关节，橙色标出扭转骨。发型和眼球跟随头部。雀儿沿用现有胸线，深色遮挡仅供显示。
 
-[开关对照图](evidence/body-corrections.png)每排前两格为 Hale，后两格为雀儿。每对左侧只使用同一组关节姿势，右侧再加体表修正。可在[雀儿侧面灰模](studio.html#dress/quer/-72/100//4//clay//hair/brace)切换“姿势修正”自行比对。
+在[雀儿侧面灰模](studio.html#dress/quer/-72/100//4//clay//hair/brace)切换“姿势修正”，观察髋前、膝盖与肩部。开关两侧都使用完整蒙皮。开启后，在蒙皮前加入 [SOMA-X](https://nvlabs.github.io/SOMA-X/latest/api/somalayer.html) 按角色和姿势预测的体表变化。[对照图](evidence/body-corrections.png)每排前两格为 Hale，后两格为雀儿，每组左关右开。
 
-这三个姿势在原始身份上用 [NVIDIA SOMA-X](https://huggingface.co/nvidia/SOMA-X) 离线求解姿势相关的体表位移，再按同一拓扑转到拟合素体。转台应用分段脊柱、肩带联动和减幅后的位移插值。修正仅影响表面，无法求解真实肌腱受力或关节接触。四人的[各自动作](studio.html#group/detective/24/100//4//color//hair/signature)沿用原画拟合，未使用这三套修正。游戏、服装和 Blender 母版不受这项预览实验影响。
+四人使用各自的拟合 A 姿和完整原生权重。离线计算关节变换和姿势修正，转台按当前进度插值并逐顶点蒙皮。为减轻关节折叠，调整了屈膝、举手的幅度，专属动作重新摆姿。没有模拟肌肉受力、接触或脚底锁定。实验范围限于转台素体，游戏、服装和 Blender 母版保持原状。
 
 ## 素体与裁片检查
 

@@ -78,7 +78,7 @@ python tools/character_fit/report.py
 
 ## 带发型的素体动作
 
-在根目录运行。网页和出图只读已发布的位移。前 3 条命令用于重新烘焙。第二条使用和 soma_source.py 相同的 body_lab、Torch、SOMALayer 和本地 correctives_model.pt。最后一条可在 movie 后指定 FFmpeg 路径。
+在根目录运行。网页和出图使用发布的完整蒙皮权重、绑定体、关节变换和姿势修正。前 3 条命令用于重新烘焙。第二条使用和 soma_source.py 相同的 body_lab、Torch、SOMALayer 和本地 correctives_model.pt。最后一条可在 movie 后指定 FFmpeg 路径。
 
 ```text
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/body_weights.py
@@ -91,12 +91,13 @@ node tools/character_fit/body_actions.cjs
 node tools/character_fit/body_actions.cjs movie
 ```
 
-[素体转台](../../docs/design/character_fit/studio.html#group/detective/-35/100//4//color//hair/walk)保留网格的原生顶点次序。表面变形由两部分构成。
+[素体转台](../../docs/design/character_fit/studio.html#group/detective/-35/100//4//color//hair/walk)使用四人的拟合 A 姿。打开[骨架透视](../../docs/design/character_fit/studio.html#group/detective/45/100//4//color//hair/brace//rig)可查看驱动当前网格的关节和扭转骨。
 
-1. body_motion.js 用左右肢体的权重总和控制局部转动，分三段转动脊柱，随上臂动作改变锁骨端点。脚底共同落地，发型、眉眼与头部同步。这个近似骨架没有逐一重现 110 个原生权重组。
-2. native_actions.py 用各角色冻结的 128 个身份参数，按相同动作角度调用 [SOMALayer.pose](https://nvlabs.github.io/SOMA-X/latest/api/somalayer.html)，核对开关修正时的关节变换。A 姿本身含修正。为避免重复叠加，将 A 姿修正过的绑定体用目标变换再次蒙皮，再从目标姿势的校正网格扣除它。每个动作烘焙四个进度点。pack_actions.py 沿网格邻接平滑，保留约一半位移，髋前折叠区进一步衰减。头脸、手和足逐渐淡出。减幅是为当前比例选择的实验值。四分之一毫米量化后按顶点编号写入 pose_offsets.js。
+1. `body_weights.py` 从 Transfer.blend 提取 18,056 个顶点，核对原生四边面、骨名和权重。每人保留 42,886 个非零影响，单点最多 10 个。
+2. `native_actions.py` 用各角色身份参数调用 [SOMALayer.pose](https://nvlabs.github.io/SOMA-X/latest/api/somalayer.html)，取得扭转骨展开后的全部 110 个蒙皮变换。以每个关节附近的 96 个顶点估算拟合后的关节中心，在骨架层级中传递位置修正。对 A 姿逐顶点反解混合后的仿射变换，保留拟合外形。目标姿势使用相对 A 姿的完整绑定空间修正，避免重复施加初始修正。仅对根节点作竖直平移以对齐地面。
+3. `pack_actions.py` 保存全部原生权重、每个动作的 16 个目标采样及共用的初始状态。修正按 0.005 毫米步长量化。用实际存储的旋转再次反解初始绑定，避免四元数转换造成的误差。`body_motion.js` 在相邻采样间对旋转做短弧归一化线性插值，再用完整权重执行线性混合蒙皮，最后复制 UV 拆点。关闭“姿势修正”会冻结 A 姿修正，保留相同骨架运动。
 
-检查四人各三个动作，每条路径取 16 个进度样本。192 个样本的 UV 拆点位置一致，原生四边面未检出非相邻面自交。检查不包含头发穿插或衣物碰撞，也不证明姿势符合人体解剖。举手时雀儿转台中开关体表修正的最大顶点距离约 16.7 毫米，屈膝时约 24.2 毫米。
+四人各四个动作，每条路径检查初始姿势、16 个目标采样和 16 个中点，共 528 个样本。开启修正后，UV 拆点重合，Blender 未检出非相邻四边面自交。关键帧关节位置与离线计算一致，转台顶点相对拟合后 Torch 蒙皮的最大距离小于 0.005 毫米，初始姿势小于 0.001 毫米。此验证衡量实现一致性，未验证连续时间的所有姿势、解剖准确性或毛发与衣物碰撞。
 
 ## 素体和裁片复核
 

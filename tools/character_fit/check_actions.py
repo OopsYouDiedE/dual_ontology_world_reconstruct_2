@@ -9,16 +9,30 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here))
 from soma_fit import source
 faces=source()['quads'].tolist()
-frames=np.fromfile(here.parents[1]/'artifacts/figure_fit/actions.f32',dtype='<f4').reshape(4,3,16,18056,3)
+work=here.parents[1]/'artifacts/figure_fit'
+frames=np.memmap(work/'actions.f32',mode='r',dtype='<f4').reshape(4,4,33,18056,3)
+pivots=np.fromfile(work/'pivots.f32',dtype='<f4').reshape(4,4,33,110,3)
 fail=0
 for key,clips in zip(['detective','hale','quer','lucian'],frames):
-    for pose,frameset in zip(['walk','brace','wave'],clips):
+    ref=np.load(work/('rig_'+key+'.npz'))
+    # Verify the CPU rendering implementation against SOMALayer's Torch LBS
+    # at every key. Audit both the keys and the intervening slider values.
+    joint=ref['joints']
+    actual=pivots[['detective','hale','quer','lucian'].index(key)]
+    np.testing.assert_allclose(actual[:,2::2].reshape(-1,110,3),joint[1:],atol=1.e-6)
+    pts=ref['points']
+    native=np.concatenate((np.broadcast_to(pts[:1],(4,1,*pts.shape[1:])),
+                           pts[1:].reshape(4,16,18056,3)),axis=1)
+    errors=np.linalg.norm(native-clips[:,::2],axis=-1)*1000
+    print(key,'max error mm',errors.max(),'A pose mm',errors[:,0].max(),flush=True)
+    assert errors.max()<.006 and errors[:,0].max()<.001
+    for pose,frameset in zip(ref['actions'],clips):
         for j,v in enumerate(frameset):
             b=BVHTree.FromPolygons(v.tolist(),faces)
             pairs=[(i,k) for i,k in b.overlap(b) if k>i and set(faces[i]).isdisjoint(faces[k])]
             if pairs:
                 fail+=1
-                print('Pairs',pairs[:5])
+                print('Pairs',pairs[:3])
                 pts=v[[faces[i][0] for i,k in pairs]]
                 print(key,pose,j+1,len(pairs),pts.min(0).round(2),pts.max(0).round(2))
 print('Intersections:',fail,'of',np.prod(frames.shape[:3]))

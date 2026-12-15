@@ -228,6 +228,36 @@ const Ink = (() => {
     return Math.min(1,ink)
   }
 
+  function drawBones(pixels,w,h,rig,points,scale){
+    const size=Math.max(1.15,scale*.0036)
+    // X-ray inspection, including hidden bones. Twist pivots are indicated
+    // separately because they are siblings in the expanded skeleton.
+    function segment(i,j,r,color){
+      const x=points[i*3],y=points[i*3+1],X=points[j*3],Y=points[j*3+1]
+      const dx=X-x,dy=Y-y,len=dx*dx+dy*dy||1
+      const lastX=Math.min(w-1,Math.ceil(Math.max(x,X)+r))
+      const lastY=Math.min(h-1,Math.ceil(Math.max(y,Y)+r))
+      for(let v=Math.max(0,Math.floor(Math.min(y,Y)-r));v<=lastY;v++){
+        for(let u=Math.max(0,Math.floor(Math.min(x,X)-r));u<=lastX;u++){
+          const f=Math.min(1,Math.max(0,((u-x)*dx+(v-y)*dy)/len))
+          if((u-x-f*dx)**2+(v-y-f*dy)**2<r*r)pixels.set(color,(v*w+u)*4)
+        }
+      }
+    }
+    const dark=[12,54,60,255],mint=[91,234,205,255],orange=[247,146,46,255]
+    for(const [i,n] of rig.names.entries()){
+      if(i<2||n.includes('Twist'))continue
+      const width=/Hand\w|Toe|Eye|Jaw/.test(n)?.51:1
+      segment(i,rig.parents[i],size*1.36*width,dark)
+      segment(i,rig.parents[i],size*.74*width,mint)
+    }
+    for(const [i,n] of rig.names.entries()){
+      const twist=n.includes('Twist'),width=twist?1.5:/Hand\w|Toe|Eye|Jaw/.test(n)?.93:2.2
+      segment(i,i,size*width,dark)
+      segment(i,i,size*width*.64,twist?orange:mint)
+    }
+  }
+
   function render(model,options={}) {
     const {width:w,height:h,yaw=0,tilt=0,light=-38,sun=42,span=1.98,center=.93,
       shift=0,clay=false,outline=clay?0:1,texture=!clay,proof=false,shadow=!clay,autoFit=false}=options
@@ -451,6 +481,7 @@ const Ink = (() => {
                options.pen||Math.max(.48,h*.00078),options.opacity||.73)
     if(options.stitches&&model.edges)
       topology(model,p,groups,depth,scale,pixels,w,h,Math.max(1,h*.00165),.96,true)
+    if(options.rig)drawBones(pixels,w,h,options.rig,project(options.rig.points,view,scale,ox,oy),scale)
     return {pixels,w,h,depth,scale,ox,oy,portrait}
   }
 

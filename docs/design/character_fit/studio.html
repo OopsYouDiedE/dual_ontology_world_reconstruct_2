@@ -49,7 +49,8 @@
       <nav id="portrayal"><button value="color">着色</button><button value="clay">灰模</button><button value="plain">底色</button><button id="strain" value="strain">布面形变</button></nav>
       <label><input id="wire" type="checkbox">显示布线</label>
       <label id="optMotion">姿势 <select id="motion"><option value="signature">各自动作</option><option value="walk">迈步</option><option value="brace">屈膝前伸</option><option value="wave">举手示意</option></select></label>
-      <label id="optCorrect" title="按动作插值 SOMA-X 离线计算的体表位移，已适配角色比例并减弱幅度"><input id="correct" type="checkbox" checked>姿势修正</label>
+      <label id="optRig" title="青色为关节，橙色为扭转骨骼。穿透显示。"><input id="rig" type="checkbox">骨架</label>
+      <label id="optCorrect" title="启用 SOMA-X 在绑定空间计算的姿势修正。关闭后仍使用全部原生蒙皮权重。"><input id="correct" type="checkbox" checked>姿势修正</label>
       <label id="optBodyHair"><input id="bodyHair" type="checkbox" checked>保留头发</label>
       <label id="optGesture">动作 <input id="gesture" type="range" min="0" max="100" value="0"><output id="amount">0%</output></label>
       <label id="optFolds" title="从动作四视图回投，随动作滑条增强。"><input type="checkbox" id="folds" checked>动作褶线</label>

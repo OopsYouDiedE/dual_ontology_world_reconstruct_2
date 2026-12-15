@@ -6,13 +6,14 @@ const cast=heroes.map(model)
 function draw(path,rows,w,h,samples=2,amount=1) {
   const W=w*cast.length,H=h*rows.length
   const all=new Uint8ClampedArray(W*H*4)
-  for(const [r,[action,yaw,tilt=0]] of rows.entries())for(const [i,m] of cast.entries()){
+  for(const [r,[action,yaw,tilt=0,bones=false]] of rows.entries())for(const [i,m] of cast.entries()){
     const view=Array.isArray(yaw)?yaw[i]:yaw
+    const pose=Array.isArray(action)?action[i]:action==='portrait'?'wave':action
     const options={width:w*samples,height:h*samples,bodyOnly:true,bodyHair:true,bodyArt:true,
-      layer:4,outline:.94,sun:35,light:Ink.studyLight(view),yaw:view,tilt,gesture:action==='signature'?1:0,
-      shift:action==='brace'?-.23*amount*Math.sin(view*Math.PI/180):0,posedBody:motion.deform(m,action,amount)}
+      layer:4,outline:.94,sun:35,light:Ink.studyLight(view),yaw:view,tilt,
+      shift:pose==='brace'?-.23*amount*Math.sin(view*Math.PI/180):0,posedBody:motion.deform(m,pose,amount)}
+    if(bones)options.rig=motion.skeleton(m,pose,amount)
     if(action==='portrait'){
-      options.posedBody=motion.deform(m,'wave',1)
       options.center=m.info.points.Crown[2]-.248
       options.span=.649
       options.outline=.57
@@ -50,6 +51,7 @@ if(process.argv[2]==='movie'){
 }else if(process.argv[2]==='draft'){
   draw('artifacts/figure_fit/body-actions',[['signature',[56,23,-39,-17]],['walk',-35],['brace',45],['wave',0]],275,464)
 }else{
+  draw(studio+'/evidence/body-rig',[[['signature','brace','wave','walk'],[56,45,0,-35],0,true]],452,806)
   draw(studio+'/evidence/body-portrait',[['portrait',20]],600,550)
   draw(studio+'/evidence/body-signature',[['signature',[56,23,-39,-17]]],463,820)
   draw(studio+'/evidence/body-actions',[['walk',-35],['brace',45],['wave',0]],412,720)

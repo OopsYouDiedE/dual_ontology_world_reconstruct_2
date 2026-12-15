@@ -107,6 +107,11 @@ def skinning(points, names, piece, actor):
         # bind-pose width across the cap, keeping the neckline and sockets.
         cap = ramp((a-.085)/.158)*ramp((y-1.18)/.18)*ramp((1.53-y)/.080)
         out[:,0] -= np.sign(x)*.036*cap
+        if piece in ('shirt','coat'):
+            # Front plate at 20% below the crown. Remove only the excess
+            # sleeve-head ease, tapering to zero at the armpit and neckline.
+            crown = ramp((a-.134)/.075)*ramp((y-1.28)/.114)*ramp((1.485-y)/.054)
+            out[:,0] -= np.sign(x)*crown*(.009 if piece == 'coat' else .005)
         if piece in ('tee','shirt','tie','coat','limbs'):
             # Lower both sides of the collar seam and carry that offset
             # onto the sleeve cap. Retain the break at the shoulder tip.

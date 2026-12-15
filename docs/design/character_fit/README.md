@@ -6,6 +6,16 @@
 
 ## 素体动作与发型
 
+[三栏同步比较](drivers.html#quer/brace)提供简化驱动 A、完整蒙皮 B、完整蒙皮加 SOMA-X 姿势修正 C。默认输入相同的角度参数，三栏同步播放。切换“左栏还原上一版”可看旧角度和减幅修正。旧版屈膝 78°、当前 61°，直接比较发布版本会混入姿势深浅的差异。
+
+| 动作末端 | A 与 C 平均距离 | B 与 C 平均距离 | B 与 C 最大距离 |
+|---|---:|---:|---:|
+| [举手](drivers.html#hale/wave) | 8.61–10.98 mm | 1.42–1.53 mm | 31.52–33.80 mm |
+| [屈膝](drivers.html#quer/brace) | 18.75–20.59 mm | 3.05–3.13 mm | 45.00–48.47 mm |
+| [迈步](drivers.html#lucian/walk) | 19.96–24.88 mm | 1.66–1.81 mm | 27.54–29.30 mm |
+
+表中范围取四人的最小和最大结果。每人计算 18,056 个对应顶点的空间距离，不按表面积加权，包含整体平移。A 用左右脚各自贴地和近似关节中心，B 与 C 共用拟合后的关节与整体高度调整。只有 B、C 之间的差异能单独归因于姿势修正。灰模近景可见抬臂时肩峰变低，屈膝时臀部轮廓上移，膝后过渡更平顺。
+
 [打开骨架转台](studio.html#group/detective/45/100//4//color//hair/brace//rig)　·　[骨架透视图](evidence/body-rig.png)　·　[8 秒动作片](evidence/body-motion.mp4)　·　[四人着色图](evidence/body-actions.png)　·　[头发与肩颈近景](evidence/body-portrait.png)　·　[各自动作](evidence/body-signature.png)
 
 在[迈步](studio.html#group/detective/-35/100//4//color//hair/walk)、[屈膝前伸](studio.html#group/detective/45/100//4//color//hair/brace)、[举手示意](studio.html#group/detective/0/100//4//color//hair/wave)和[各自动作](studio.html#group/detective/24/100//4//color//hair/signature)中拖动进度，勾选“骨架”查看关节位置。青色表示主要关节，橙色标出扭转骨。发型和眼球跟随头部。雀儿沿用现有胸线，深色遮挡仅供显示。

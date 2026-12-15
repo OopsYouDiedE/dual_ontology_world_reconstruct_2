@@ -99,6 +99,18 @@ node tools/character_fit/body_actions.cjs movie
 
 四人各四个动作，每条路径检查初始姿势、16 个目标采样和 16 个中点，共 528 个样本。开启修正后，UV 拆点重合，Blender 未检出非相邻四边面自交。关键帧关节位置与离线计算一致，转台顶点相对拟合后 Torch 蒙皮的最大距离小于 0.005 毫米，初始姿势小于 0.001 毫米。此验证衡量实现一致性，未验证连续时间的所有姿势、解剖准确性或毛发与衣物碰撞。
 
+### 对照简化驱动
+
+[三栏比较](../../docs/design/character_fit/drivers.html)只在本页加载旧版对照数据。重新生成需本地有提交 `cda990f3` 的完整对象，并先按上节导出当前蒙皮数据。生成器从 `native_actions.py` 提取三个共有动作的角度表。左栏默认用旧版简化驱动，关闭旧版修正并输入这张角度表。还原模式保留旧版动作和默认减幅修正。中、右栏始终使用相同的完整蒙皮运动。
+
+```text
+python tools/character_fit/comparison_fixture.py
+node tools/character_fit/check_drivers.cjs
+blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_drivers.py
+```
+
+检查每个动作的 16 个非初始姿势，四人共 192 个样本。简化驱动、完整蒙皮、完整蒙皮加修正、旧版默认分别有 0、10、0、0 个样本出现非相邻四边面相交。完整蒙皮关闭修正时，8 个出现在举手，2 个出现在屈膝。初始姿势另计一次，旧版进度为零时直接读取精度 0.1 mm 的静态网格，侦探脸部检出 2 对相交面。当前蒙皮使用反算绑定体，初始姿势未检出相交。统计只包含素体。
+
 ## 素体和裁片复核
 
 在项目根目录执行 `node tools/character_fit/body_review.cjs`，从当前四人的导出缓冲生成等比例正面、五向转身和雀儿胸线对照。上移试样只改内存中的竖向坐标。对照脚本检查当前版与目标的高度差，修改母版后应重定基准。

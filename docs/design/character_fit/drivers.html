@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>换乘层 · 素体驱动对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#2e312e;background:#faf7ef;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1350px;margin:auto;padding:20px 3% 36px}
+header,nav,.bar,.scrub,.foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.bar,.foot{justify-content:space-between}
+header{border-bottom:1px solid #c8c1b3;padding:0 0 15px}
+h1{font:600 clamp(22px,2vw,32px)/1.25 Georgia,"SimSun",serif;margin:0}
+a,small,b,output{color:#12655f}
+small{display:block;font-size:12px;font-weight:650;letter-spacing:.15em;margin-bottom:4px}
+a{text-decoration-thickness:1px;text-underline-offset:4px}
+nav{gap:4px}
+button,select{font:inherit;cursor:pointer;color:inherit;padding:6px 12px;border:1px solid #d4cdbc;background:transparent;border-radius:5px}
+button:hover,select:hover{border-color:#217568}
+button[aria-pressed=true],#play{color:white;background:#145e57;border-color:#145e57}
+.bar{margin:15px 0}
+article{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#dfd7c8;border:1px solid #dfd7c8}
+figure{margin:0;background:#fffcf6}
+figcaption{padding:12px 5%;font-size:17px;font-weight:650;line-height:1.45}
+b{font:600 16px Georgia;margin-right:9px}
+figcaption span{display:block;font-size:13px;font-weight:400;color:#635e56;margin-top:2px}
+figure:last-child figcaption{background:#e4efea;color:#154e46}
+figure:first-child b{color:#a04722}
+.paper{aspect-ratio:10/11;background:#fae6c7;position:relative}
+canvas{display:block;width:100%;height:100%}
+.scrub{padding:15px 0;border-bottom:1px solid #c8c1b3}
+input{accent-color:#166a60;vertical-align:middle}
+input[type=range]{flex:auto;width:80px;min-width:40px}
+input#angle{flex:.4}
+output{font-variant-numeric:tabular-nums;width:48px}
+.foot{font-size:14px;margin-top:12px}
+p{margin:8px 0 0;font-size:14px;color:#605c53}
+#tip{font-size:16px;color:#343834;font-weight:600}
+#status{color:#93432a}
+@media(max-width:750px){main{padding:12px 2%}figcaption{font-size:13px;padding:7px 5%}figcaption span{display:none}b{display:block}button,select{padding:5px 8px;font-size:13px}header,nav,.bar,.scrub,.foot{gap:6px}#tip,p{font-size:13px}.scrub label{font-size:12px}output{font-size:12px;width:34px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>换乘层　 /　 人物研究室</small><h1>素体驱动对照</h1></div>
+<nav id="people" aria-label="角色"><button value="detective">侦探</button><button value="hale">Hale</button><button value="quer">雀儿</button><button value="lucian">诗人</button></nav>
+<a href="studio.html#group/detective/45/100//4//color//hair/brace//rig">骨架转台 ↗</a></header>
+<div class="bar">
+<nav id="actions" aria-label="动作"><button value="wave">举手示意</button><button value="brace">屈膝前伸</button><button value="walk">迈步</button></nav>
+<nav aria-label="显示">
+<select id="mode" aria-label="左栏基准"><option value="control">同角度比较</option><option value="release">左栏还原上一版</option></select>
+<select id="crop" aria-label="构图"><option value="detail">关节近景</option><option value="whole">全身</option></select>
+<select id="finish" aria-label="材质"><option value="clay">灰模</option><option value="color">着色</option></select></nav></div>
+<div id="status" role="status">正在载入网格…</div>
+<article>
+<figure><figcaption><b>A</b><strong id="leftTitle">简化驱动</strong><span id="leftSub">合并权重 · 分段转动</span></figcaption><div class="paper"></div></figure>
+<figure><figcaption><b>B</b>完整蒙皮<span>保留全部权重 · 冻结 A 姿修正</span></figcaption><div class="paper"></div></figure>
+<figure><figcaption><b>C</b>完整蒙皮 ＋ 修正<span>SOMA-X · 按姿势改变体表</span></figcaption><div class="paper"></div></figure>
+</article>
+<div class="scrub"><button id="play">播放</button>
+<label for="time">进度</label><input type="range" id="time" min="0" max="100" value="100"><output id="percent">100%</output>
+<label for="angle">视角</label><input type="range" id="angle" min="-180" max="180" value="-72"><output id="degrees"></output>
+<button id="reset">复位</button></div>
+<div class="foot"><div id="tip"></div><span id="peak"></span></div>
+<p id="note"></p>
+<p>三栏使用同一素体、正交相机和光照。B 与 C 使用同一骨架运动，位移按 18,056 个素体顶点的三维距离统计，含整体平移，不能当作解剖误差。仅比较三套共有动作。</p>
+</main>
+<script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script>
+<script src="viewer.js"></script><script src="models/limb_weights.js"></script>
+<script src="models/pose_offsets.js"></script><script src="body_motion.js"></script>
+<script src="models/driver_study.js"></script><script src="drivers.js"></script>
+</body></html>

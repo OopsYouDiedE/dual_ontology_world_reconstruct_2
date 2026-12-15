@@ -42,12 +42,13 @@ p{color:#645a50;margin:6px 0}
 <section>
 <div class="options">
 <select id="look" aria-label="显示方式"><option value="all">发型与眼镜</option><option value="bare">摘掉眼镜</option><option value="head">无发头模</option><option value="clay">无发灰模</option></select>
+<label><input type="checkbox" id="zoom">眼镜近景</label>
 <label>叠加参考 <input type="range" id="opacity" min="0" max="100" value="0"><output id="percent">0%</output></label>
 </div>
 <div class="options">试修项
 <label><input type="checkbox" id="form">下颌与鼻唇</label>
 <label><input type="checkbox" id="gaze">眉眼</label>
-<label><input type="checkbox" id="frames" checked>镜框立直</label>
+<label><input type="checkbox" id="frames" checked>新版眼镜</label>
 <button id="reset">复位</button>
 </div>
 </section>
@@ -59,7 +60,7 @@ p{color:#645a50;margin:6px 0}
 </article>
 <section><div id="note"></div><a href="studies/detective_head.png">查看完整头部设定 ↗</a></section>
 <p>两栏模型共用相机、光照和原贴图。原画按眼线与下巴间距等比缩放，斜侧使用无发六视图，手绘视角存在偏差。叠加仅供观察。</p>
-<p>默认显示正式模型。保留镜框正面轮廓，头部摆正时镜框平面与地面成 90°，低头时随头部转动。勾选下颌与鼻唇、眉眼可预览脸型试修。</p>
+<p>默认显示正式模型。镜圈线径约 1.3 毫米，头部摆正时下缘向脸侧收 7°。镜桥下移，向鼻梁靠拢。勾选下颌与鼻唇、眉眼可预览脸型试修。</p>
 </main>
 <script src="atlas.js"></script><script src="cloth.js"></script><script src="ink.js"></script>
 <script src="viewer.js"></script><script src="models/limb_weights.js"></script><script src="models/pose_offsets.js"></script>
@@ -67,12 +68,13 @@ p{color:#645a50;margin:6px 0}
 <script>
 'use strict'
 const presets={
-  0:{head:[274,824,132],six:[271,204,185],note:'看镜框上沿、眉心和下巴的短平面。'},
+  0:{head:[274,824,132],six:[271,204,185],note:'看镜圈线条的粗细和镜桥相对眼线的高度。'},
   45:{six:[723,204,183],note:'看远侧眼睛是否被镜框遮住，以及近侧颧骨向下颌的过渡。'},
-  90:{head:[765,821,130],six:[1270,205,181],note:'头部摆正时，正侧面可见镜圈上下边缘对齐。'}
+  90:{head:[765,821,130],six:[1270,205,181],note:'看镜圈下缘向脸侧倾斜的角度和镜桥与鼻梁的间隙。'}
 }
-const height=.297,center=1.626
-let yaw=[0,45,90].includes(+location.hash.slice(1))?+location.hash.slice(1):0
+const [angle,view]=location.hash.slice(1).split('/')
+let yaw=[0,45,90].includes(+angle)?+angle:0
+$('zoom').checked=view==='rim'
 let neutral
 function overlay(){
   const v=$('opacity').value
@@ -82,13 +84,16 @@ function overlay(){
 function redraw(){
   if(!neutral)return
   const style=$('look').value,clay=style==='clay',hair=style==='all'||style==='bare'
+  const zoom=$('zoom').checked
+  const height=zoom ? .152 : .297,center=zoom ? 1.628 : 1.626
+  const shift=zoom ? -.047*Math.sin(yaw*Math.PI/180) : 0
   const spec=presets[yaw],plate=hair&&spec.head?'head':'six'
   const [x,y,span]=spec[plate]
   const img=document.createElement('img')
   img.src='studies/detective_'+plate+'.png'
   img.alt='侦探头部设定'
   const h=.0947/height/span,w=h*1.1
-  img.setAttribute('style','position:absolute;width:'+153600*w+'%;left:'+(50-100*x*w)+'%;top:'+(50-100*((1.63743-center)/height+y*h))+'%')
+  img.setAttribute('style','position:absolute;width:'+153600*w+'%;left:'+(50-100*(x*w+1.1*shift/height))+'%;top:'+(50-100*((1.63743-center)/height+y*h))+'%')
   if(plate==='six')img.style.clipPath='inset(0 0 52% 0)'
   $('source').replaceChildren(img)
   $('reference').textContent=plate==='head'?'原画 · 带眼镜':'原画 · 无发'
@@ -98,7 +103,7 @@ function redraw(){
   $('frames').disabled=style!=='all'
   $('proposal').textContent=$('form').checked||$('gaze').checked?'脸型试修':$('frames').checked?'正式模型':'调整前'
   const m=models.detective
-  const options={yaw,layer:1,center,span:height,light:yaw-38,sun:35,clay,hide}
+  const options={yaw,layer:1,center,shift,span:height,light:yaw-38,sun:35,clay,hide}
   const params={form:+$('form').checked,gaze:+$('gaze').checked,frames:+$('frames').checked}
   const proposed=detectiveFace(m,params,neutral)
   for(const [key,posedBody] of [['before',detectiveFace(m,{form:0,gaze:0,frames:0},neutral)],['after',proposed]]){
@@ -107,6 +112,7 @@ function redraw(){
     ghost.append(img.cloneNode())
     $(key).replaceChildren(draw(m,600,660,2,{...options,posedBody}),ghost)
   }
+  history.replaceState(null,'','#'+yaw+(zoom?'/rim':''))
   overlay()
   $('status').hidden=true
   document.body.dataset.ready=String(yaw)
@@ -114,14 +120,14 @@ function redraw(){
 $('angles').onclick=e=>{
   if(!e.target.value)return
   yaw=+e.target.value
-  history.replaceState(null,'','#'+yaw)
   redraw()
 }
 $('opacity').oninput=overlay
-for(const id of ['form','gaze','frames','look'])$(id).onchange=redraw
+for(const id of ['form','gaze','frames','look','zoom'])$(id).onchange=redraw
 $('reset').onclick=()=>{
   for(const id of ['form','gaze','frames'])$(id).checked=id==='frames'
   $('look').value='all'
+  $('zoom').checked=false
   $('opacity').value=0
   $('angles').firstElementChild.click()
 }

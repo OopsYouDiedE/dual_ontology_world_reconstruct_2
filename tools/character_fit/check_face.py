@@ -19,7 +19,14 @@ for j, row in enumerate(verts):
     pairs = [(a, i) for a, i in b.overlap(b) if a < i and set(faces[a]).isdisjoint(faces[i])]
     glasses = BVHTree.FromPolygons(row[18056:].tolist(), rim, all_triangles=True)
     touches = b.overlap(glasses)
-    print(j, 'body pairs', len(pairs), 'frame/skin pairs', len(touches))
+    if j in (0, 2):
+        ids = np.unique(rim[-meta['bridge']:])
+        gap = min(b.find_nearest(row[18056+i])[3] for i in ids)*1000
+        print(j, 'closest bridge vertex to skin (mm)', gap, 'frame/skin pairs', len(touches))
+        if j == 0:
+            previous = gap
+        else:
+            assert 0.1 < gap < previous
     assert not pairs
     if j % 3 == 2:  # full frame adjustment at all nine face/gaze settings
         assert not touches

@@ -1,7 +1,7 @@
 // Preserve just the detective's pre-adjustment eyewear for the side-by-side view.
 const {studio}=require('./proof.js')
 const fs=require('node:fs'),zlib=require('node:zlib'),cp=require('node:child_process')
-const rev='0e16e8d4d960c0ae9599bec8e327b49baddb7d0b'
+const rev='31179c54e00d2a3e58a241b46662fdf2716aa6a9'
 const raw=cp.execFileSync('git',['show',rev+':docs/design/character_fit/models/detective.js'],
   {encoding:'ascii',maxBuffer:16*1024*1024})
 const m=require(studio+'/ink.js').unpack(zlib.gunzipSync(Buffer.from(raw.split('"')[3],'base64')))

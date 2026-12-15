@@ -17,14 +17,14 @@ godot --path . -s res://tools/character_fit/player_proof.gd -- --no-mouse-captur
 
 ## 侦探镜框校验
 
-[脸型对照](../../docs/design/character_fit/detective.html#90)默认仅比较眼镜，脸型是独立的静态试修。原镜框来自提交 `0e16e8d4` 的侦探模型，已随页面保存。仅重取旧版数据时需运行 `node tools/character_fit/snapshot_frames.cjs`。
+[脸型对照](../../docs/design/character_fit/detective.html#90)默认仅比较眼镜，脸型是独立的静态试修。原镜框来自提交 `31179c54` 的竖直镜框模型，已随页面保存。仅重取旧版数据时需运行 `node tools/character_fit/snapshot_frames.cjs`。
 
 ```text
 node tools/character_fit/check_face.cjs
 blender -b --factory-startup --python-exit-code 1 -P tools/character_fit/check_face.py
 ```
 
-头部摆正时，在两侧各取 49 个截面，按每截面的 7 个顶点求中心。校验中心深度、与地面的夹角和相对旧版的正面轮廓误差。Blender 另检验 27 组试修参数下的素体自交，并在 9 组新镜框组合中检查镜架与皮肤相交。原镜腿与耳廓相交，旧框仅供比较。
+头部摆正时，在两侧各取 49 个截面，按每截面的 7 个顶点求中心。校验线径、共面度、下缘朝向和倾角。逆转 7° 后与旧版镜圈比较，分离佩戴角度与框形变化。Blender 另检验 27 组试修参数下的素体自交，并在 9 组新镜框组合中检查镜架与皮肤相交。另比较调整前后镜桥顶点到皮肤的最近距离。
 
 ## 编辑与生成
 

@@ -1,5 +1,5 @@
 """One continuous SOMA-X mesh from crown to toes; outfit visibility is per face."""
-from math import sin,cos
+from math import sin,cos,radians
 import numpy as np
 from pathlib import Path
 import json
@@ -169,26 +169,28 @@ def glasses(c):
     bridge=d[mask].max()+.021
     c.show('1234','Spectacles')
     inspector=c.key=='detective'
-    # The two wire centre lines share a single frontal plane. Use a
-    # separate curved temple and bridge, never warp a lens around the face.
+    # Pitch the pair as one rigid plane around the horizontal eye line.
+    # In drawing coordinates +y is down, +depth points away from the face.
     if inspector:
         mm=.001/c.scale
-        plane=85.5*mm
+        tilt=radians(7)
+        def frame(x,drop,inset=0.):
+            return (x,z+drop*cos(tilt),(85.5-inset)*mm-drop*sin(tilt))
         for s in SIDES:
             rim=[]
             for j in range(49):
                 a=TAU*j/48
-                # Preserve the drawing in X/Z. The frame has no pitch or wrap.
                 u=.148+.101*power(cos(a),.84)*(1-.07*sin(a))
                 v=.028+.074*power(sin(a),.91)-.006*cos(a)-.003*cos(2*a)
-                rim.append((s*h*u,z+h*v,plane))
-            c.line('Lens rim','563d30',rim,.24,n=7,sub=1)
+                rim.append(frame(s*h*u,h*v))
+            c.line('Lens rim','563d30',rim,.65*mm,n=7,sub=1)
             temple=[rim[0],(s*.297*h,z-.72,78*mm),
                     (s*63*mm,z-6.1*mm,20*mm),
                     (s*67.4*mm,z-8.2*mm,-3*mm),(s*66*mm,z-3.4*mm,-14*mm)]
-            c.line('Temple','503225',temple,.36,n=7)
-        c.line('Bridge','412a20',[(-.045*h,z+.2,plane),
-                (0,z-.99,plane),(.045*h,z+.2,plane)],.40)
+            c.line('Temple','503225',temple,.86*mm,n=7)
+        # Join at the inner rims and recess the crest towards the nasal root.
+        c.line('Bridge','412a20',[frame(-8.7*mm,4.5*mm),
+                frame(0,1.6*mm,1.2),frame(8.7*mm,4.5*mm)],1.04*mm)
         return
     rx=.112
     for s in SIDES:

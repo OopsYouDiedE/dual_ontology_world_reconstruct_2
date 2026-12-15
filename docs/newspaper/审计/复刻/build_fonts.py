@@ -14,6 +14,7 @@ TYPE = HERE / "type"
 ASSETS.mkdir(parents=True, exist_ok=True)
 TYPE.mkdir(exist_ok=True)
 sources = [
+    next((HERE.parents[1] / "铁道与山水游览报").glob("1922_0319_第192期*.html")),
     HERE / "copy.js", HERE / "plates.js", HERE / "index.html", FONT / "letterpress_ink.js",
     ROOT / "assets/newspaper/charter_1912/reading.json",
     ROOT / "framework/documents/NewspaperCatalog.gd",
@@ -48,8 +49,6 @@ def make(name, source, wanted, required=False):
     print(name, len(keep))
     return "".join(sorted(keep))
 
-# Heavy Song for the Chinese railway cover, including generated issue dates.
-make("PressTitle", "zh/NotoSerifSC-Variable.ttf", set("鐵道與山水遊覽報十圓可西湖否春季特大號第期0123456789〇一二三四五六七八九年月日"), True)
 make("PressReader", "zh/NotoSerifSC-Regular.ttf", chars, True)
 shutil.copyfile(FONT / "licenses/notoserifsc.txt", ASSETS / "OFL.txt")
 # Display faces only need composed headings. Dynamic text defaults to the full reading face.

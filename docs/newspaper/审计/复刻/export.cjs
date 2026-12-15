@@ -25,6 +25,57 @@ async function checkFonts(client) {
   }));
 }
 
+async function saveSheet(page,sheet,file) {
+  const png=await sheet.screenshot({scale:"device"});
+  const data=await page.evaluate(async base64=>{
+    const img=new Image();
+    img.src="data:image/png;base64,"+base64;
+    await img.decode();
+    const canvas=document.createElement("canvas");
+    canvas.width=1800;
+    canvas.height=Math.round(img.height*1800/img.width);
+    canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL("image/webp",.935);
+  },png.toString("base64"));
+  assert(data.startsWith("data:image/webp;base64,"));
+  fs.writeFileSync(path.join(dir,file),Buffer.from(data.split(",")[1],"base64"));
+}
+
+// A complete newspaper is typeset once in its archive. Capture the four printed
+// sheets directly, including their local fonts, page rules and accessible text.
+async function travelIssue(page,id) {
+  const meta=await page.evaluate(id=>{
+    const {name,date,issue,theme}=editions[id];
+    return {id,name,date,issue,theme};
+  },id);
+  await page.goto(await page.locator("iframe").evaluate(el=>el.src));
+  await page.locator('html[data-press-ink="ready"]').waitFor({state:"attached"});
+  await page.addStyleTag({content:".press-read-toggle{display:none!important}"});
+  const sheets=page.locator("section.sheet");
+  assert.equal(await sheets.count(),4);
+  const records=[];
+  for(let i=0;i<4;i++){
+    const sheet=sheets.nth(i);
+    const info=await sheet.evaluate(async el=>{
+      await el.ownerDocument.fonts.ready;
+      await Promise.all([...el.querySelectorAll("img")].map(im=>im.decode()));
+      const inner=el.querySelector(".sheet-inner");
+      const {width,height}=el.getBoundingClientRect();
+      return {reading:el.dataset.reading,height:Math.round(1000*height/width),
+        overflow:Math.max(inner.scrollHeight-inner.clientHeight,inner.scrollWidth-inner.clientWidth),
+        ink:!!el.querySelector(".press-ink-run")};
+    });
+    assert(info.overflow<=1 && info.ink && info.reading.length>400, "NP-19 sheet "+(i+1)+" overflow "+info.overflow);
+    const file=i?"np_19_"+(i+1)+".webp":"np_19.webp";
+    if(!checkOnly && (!only||id===only))await saveSheet(page,sheet,file);
+    records.push({file,reading:info.reading,height:info.height});
+  }
+  assert(records[0].reading.includes("鐵道與山水遊覽報"));
+  assert(records[0].reading.includes("十圓可遊西湖否"));
+  assert(records[3].reading.includes("六圓五角八分"));
+  return {...meta,...records[0],status:"旅行周报",continuations:records.slice(1)};
+}
+
 async function worker(browser,queue) {
   const page=await browser.newPage({viewport:{width:1120,height:2440},deviceScaleFactor:checkOnly?1:1.8});
   const client=await page.context().newCDPSession(page);
@@ -37,6 +88,11 @@ async function worker(browser,queue) {
   while(queue.length){
     const id=queue.shift();
     await page.goto(url+"?id="+id);
+    if(id==="NP-19"){
+      output[ids.indexOf(id)]=await travelIssue(page,id);
+      assert.deepEqual(errors,[]);
+      continue;
+    }
     await page.waitForSelector('html[data-press-ink="ready"]',{timeout:12000});
     const info=await page.evaluate(async()=>{
       await document.fonts.ready;
@@ -64,19 +120,7 @@ async function worker(browser,queue) {
     await checkFonts(client);
     record.file=id.toLowerCase().replace("-","_")+".webp";
     if(!checkOnly && (!only||id===only)){
-      const png=await page.locator(".sheet").screenshot({scale:"device"});
-      const data=await page.evaluate(async base64=>{
-        const img=new Image();
-        img.src="data:image/png;base64,"+base64;
-        await img.decode();
-        const canvas=document.createElement("canvas");
-        canvas.width=img.width;
-        canvas.height=img.height;
-        canvas.getContext("2d").drawImage(img,0,0);
-        return canvas.toDataURL("image/webp",.935);
-      },png.toString("base64"));
-      assert(data.startsWith("data:image/webp;base64,"));
-      fs.writeFileSync(path.join(dir,record.file),Buffer.from(data.split(",")[1],"base64"));
+      await saveSheet(page,page.locator(".sheet"),record.file);
     }
     output[ids.indexOf(id)]=record;
   }

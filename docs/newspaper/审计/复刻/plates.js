@@ -418,44 +418,6 @@
     fit(box(42,1053,310,413),d.text[6]+d.text[7]);
     fit(box(643,1053,306,413),d.text[8]+d.text[9]);
   }
-  function train() {
-    paper(1398,["The Railway Magazine 1901.10 封面","The_Railway_Magazine_October_1901_cover_688.jpg"],"沿用原件车站黑版、墙面定价和下栏。中文刊头用重宋错行排印，右格列特大号。四版正文见旧样刊。");
-    page.style.background="#fbf3dd";
-    // Isolate the black key plate in CSS. Cyan/lighten fixes G and B at 255,
-    // leaving only red-channel density. No knockout panels beneath the new ink.
-    const plate=box(0,0,1000,1398);
-    plate.style.cssText+=";background:cyan url(railway-1901.jpg) center/100% 100% no-repeat;background-blend-mode:lighten;filter:grayscale(1) brightness(.56) contrast(17);mix-blend-mode:multiply;clip-path:polygon(9.7% 7.6%,91.4% 8.1%,90.4% 94%,9.5% 93.6%)";
-    const red="color:#bc4724;mix-blend-mode:multiply;";
-    // Coordinates in the 688 x 962 facsimile. Keep the masthead fixed across issues.
-    document.fonts.add(new FontFace("PressTitle",'url("type/PressTitle.woff")',{weight:"200 900"}));
-    const k=1000/688;
-    function imprint(x,y,w,h,text,face=kai,skew=0) {
-      const el=box(x*k,y*k,200,130,text,90,red+face);
-      el.style.transformOrigin="0 0";
-      el.dataset.print=JSON.stringify([w*k,h*k,skew]);
-      return el;
-    }
-    const heavy="font-family:PressTitle;font-weight:900;";
-    const sumi=heavy+"color:#181513;";
-    const edition={headline:"十圓可遊西湖否",price:"八分",label:"春季特大號"};
-    const mast=[
-      [104,111,208,141,0,2,sumi],
-      [314,179,52,68,2,3,heavy],
-      [365,139,219,110,3,5,sumi],
-      [228,254,362,112,5,8,heavy]
-    ];
-    for(const [x,y,w,h,start,end,style] of mast){
-      const el=imprint(x,y,w,h,title.slice(start,end),style);
-      el.dataset.reading=start?"":title;
-    }
-    imprint(367,384,165,20,edition.headline,sumi);
-    imprint(126,466,61,23,"定價",kai,17);
-    imprint(113,495,88,28,edition.price,kai,12);
-    imprint(97,828,97,20,d.issue,heavy);
-    imprint(249,827,194,23,date,heavy);
-    imprint(497,828,98,20,edition.label,heavy);
-    imprint(87,879,515,14,"申江四馬路望平街　滬渝鐵道遊覽社發行",kai);
-  }
   function geology() {
     paper(1443,["《地学杂志》1913 第三十八号 封面","CADAL03021450_地學雜誌.djvu"],"上方学会名右读，圆图与斜向题带叠排，下缘两行日期与卷次。地球网纹换用峡江实景。");
     box(55,54,890,184,rev("帝國地質調查所"),115,kai);
@@ -586,11 +548,24 @@
   // Index by the canonical NP serial. SP-01 follows NP-38.
   const renderers=[
     null,official,plainCover,moniteur,paris,()=>daily(false),paris,guardian,morning,economist,
-    register,science,engineering,lancet,society,illustrated,books,morning,books,train,
+    register,science,engineering,lancet,society,illustrated,books,morning,books,null,
     financial,shunPao,illustrated,commerce,register,register,register,
     register,register,commerce,engineering,national,labour,()=>daily(true),womenIndex,
     paris,paris,medical,heritage,geology
   ];
+  // NP-19 has a full typeset issue. Keep the gallery and export on the same source.
+  if(id==="NP-19"){
+    $("state").textContent="旅行周报　｜　"+d.issue+"　｜　全四版";
+    $("notes").textContent="第一版入蜀纪行，第二版峡江水情，第三版车船时刻，第四版旅费、商启与剪角。向下翻阅，点放大正文可逐版阅读。";
+    $("archive").textContent="单独打开全报 ↗";
+    $("source").hidden=$("zoom").hidden=$("wear").parentElement.hidden=true;
+    const frame=document.createElement("iframe");
+    frame.src=d.archive;
+    frame.title=d.name+" "+d.issue;
+    frame.style.cssText="width:100%;height:82vh;border:0;display:block";
+    $("holder").replaceWith(frame);
+    return;
+  }
   renderers[n]();
   // Choose one face per composed line before fitting. Never mix partial CJK faces.
   const used=new Set(["PressReader"]);
@@ -600,7 +575,7 @@
     if(face==="Roman" && Number(style.fontWeight)>=600)face="RomanBold";
     const candidates=face==="Brush"?["Brush","Kai"]:[face];
     const value=el.textContent.replace(/[\r\n\t]/g,"");
-    if(face!=="Title")face=candidates.find(f=>pressCoverage[f] && [...value].every(c=>pressCoverage[f].includes(c)))||"Reader";
+    face=candidates.find(f=>pressCoverage[f] && [...value].every(c=>pressCoverage[f].includes(c)))||"Reader";
     el.style.fontFamily="Press"+face;
     if(face==="RomanBold")el.style.fontWeight="400";
     used.add("Press"+face);
@@ -610,15 +585,6 @@
   }));
   // Only fit complete paragraphs. Measure unscaled type after local faces load.
   await document.fonts.ready;
-  for(const el of page.querySelectorAll("[data-print]")){
-    const [w,h,skew]=JSON.parse(el.dataset.print);
-    const ctx=document.createElement("canvas").getContext("2d");
-    ctx.font=getComputedStyle(el).fontWeight+" 90px "+el.style.fontFamily;
-    const m=ctx.measureText(el.textContent);
-    el.style.width=Math.ceil(m.width+4)+"px";
-    el.style.transform="skewY("+skew+"deg) scale("+w/(m.width+4)+","+h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+")";
-    el.style.translate="0 "+(-65*h/(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)+h/2)+"px";
-  }
   const limits=fill.map(el=>({el,lo:3,hi:55}));
   for(let i=0;i<10;i++) {
     for(const r of limits) {

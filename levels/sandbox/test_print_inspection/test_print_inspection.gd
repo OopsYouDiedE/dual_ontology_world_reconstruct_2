@@ -153,9 +153,12 @@ func _refresh() -> void:
 		_status.text = "1912　帝国官报　｜　第 %d / 4 页" % (_page + 1)
 	else:
 		var entry: Dictionary = PROOFS.data[_publication]
-		_text.text = entry.reading if _reading else ""
-		_paper.texture = load(DIRECTORY + entry.file)
+		var leaf: Dictionary = entry if _page == 0 else entry.continuations[_page - 1]
+		_text.text = leaf.reading if _reading else ""
+		_paper.texture = load(DIRECTORY + leaf.file)
 		_status.text = "%s　%s　｜　%s　｜　%s" % [entry.date, entry.issue, entry.theme, entry.status]
+		if entry.has("continuations"):
+			_status.text += "　%d / %d" % [_page + 1, entry.continuations.size() + 1]
 	_status.text = _status.text + "　　 Esc 放下" if _open else "E 重新查看"
 	_layout_page()
 
@@ -170,6 +173,11 @@ func _apply_key(key: Key) -> bool:
 			KEY_LEFT, KEY_RIGHT:
 				var step := 1 if key == KEY_RIGHT else -1
 				if _publication < PROOFS.data.size():
+					var limit: int = PROOFS.data[_publication].get("continuations", []).size()
+					if _page + step >= 0 and _page + step <= limit:
+						_page += step
+						_refresh()
+						return true
 					_select(wrapi(_publication + step, 0, PROOFS.data.size()))
 					return true
 				_page = clampi(_page + step, 0, PAGES.size() - 1)
@@ -242,6 +250,19 @@ func _verify_proofs() -> void:
 			if c != "\n" and not FACE.has_char(c.unicode_at(0)):
 				missing[c] = true
 		_apply_key(KEY_R)
+	_select(18)
+	_apply_key(KEY_R)
+	for leaf in range(4):
+		ok = ok and _publication == 18 and _page == leaf and _paper.texture.get_width() == 1800
+		ok = ok and _text.text.length() > 400
+		for c in _text.text:
+			if c not in ["\n", "\t"] and not FACE.has_char(c.unicode_at(0)):
+				missing[c] = true
+		if leaf < 3:
+			_apply_key(KEY_RIGHT)
+	_apply_key(KEY_LEFT)
+	ok = ok and _page == 2
+	_apply_key(KEY_R)
 	_select(0)
 	_apply_key(KEY_LEFT)
 	ok = ok and _publication == 38

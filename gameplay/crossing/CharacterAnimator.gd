@@ -274,6 +274,12 @@ func has_stride_curve() -> bool:
 	return not _stride_curve.is_empty()
 
 
+func stride_phase() -> float:
+	if not _active or not has_stride_curve() or _pose_target > 0.0 or _pose_blend > 0.5:
+		return -1.0
+	return float(_tree.get("parameters/loco/walk/current_position"))
+
+
 func cycle_rate(speed: float) -> float:
 	# Below the first point the blend with idle already shortens the step.
 	var prev := _stride_curve[0]

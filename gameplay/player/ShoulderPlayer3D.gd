@@ -2058,7 +2058,8 @@ func _physics_process(delta: float) -> void:
 			var fwd := Vector3(-sin(body_yaw), 0.0, -cos(body_yaw))
 			_char_anim.set_look_target(global_position + fwd * 2.2 + Vector3.UP * 0.15)
 	if _pose_driver != null:
-		_pose_driver.update_motion(Vector3.ZERO if gliding else real_planar_v, body_yaw, grounded_now, _crouch_t, delta)
+		var gait_phase := _char_anim.stride_phase() if _char_anim != null else -1.0
+		_pose_driver.update_motion(Vector3.ZERO if gliding else real_planar_v, body_yaw, grounded_now, _crouch_t, delta, gait_phase)
 
 	_update_hand(delta)
 	_last_velocity = velocity

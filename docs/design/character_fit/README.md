@@ -4,6 +4,12 @@
 
 在本目录直接用浏览器打开 `index.html`。本组以长衣四人稿为准。侦探、Hale、雀儿和诗人已接入[玩家控制器](../../../assets/characters/scholar/README.md)，游戏沿用原有动画库。其余五人为造型和试衣样本。没有取用项目中的交互物品外观。人物年龄感、内搭、服装背面、侧向厚度和除侦探以外的身高都是拟合提案。
 
+## 侦探走跑与前襟
+
+[三方向动作视频](evidence/detective-gait.mp4) · [逐件穿衣](evidence/dressing-detective.png) · [控制器与复测](../../../assets/characters/animations/README.md)
+
+视频用游戏动画树在固定位置演示站立、慢走、正常行走、跑步、加速和停步。日常行走以 1.85 米/秒为基准。侦探保留原画的单排扣，前片过腰后收出两个下角，在侧腰与后尾共用十段缝边。款式属于项目改版，前角、弧度和长度为造型选值。下方四人动作视频与四人游戏截图记录前一版，侦探更新以本节为准。
+
 ## 领口、裁片和游戏服装
 
 [侦探](cuts.html#detective/neck) · [Hale](cuts.html#hale/neck) · [雀儿](cuts.html#quer/neck) · [诗人](cuts.html#lucian/neck) · [四人动作视频](evidence/garment-motion.mp4) · [正面](evidence/player-cast.png) · [背面](evidence/player-reverse.png) · [跨步](evidence/player-stride.png) · [跑步](evidence/player-run.png)

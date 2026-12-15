@@ -152,6 +152,21 @@ def layer_parts(actor,layer):
     for j in range(3):
         rows=faces[(bits&(8<<j))>0]
         seam[copies[rows[:,[j,(j+1)%3]]]]=True
+    if actor == 'detective':
+        # Relax the four extended fingers around the local palm edge.
+        # The wrist and thumb keep their original socket alignment.
+        for g in meta['batches']:
+            if g['piece'] != 'hands':
+                continue
+            start = g['offset']//3
+            ids = np.unique(faces[start:start+g['count']//3])
+            x, y, z = points[ids].T
+            radius = .083
+            length = np.maximum(.813-y, 0.)
+            angle = length/radius
+            curl = ramp((abs(x)-.314)/.020)
+            points[ids,0] -= np.sign(x)*radius*(1-np.cos(angle))*curl
+            points[ids,1] += (length-radius*np.sin(angle))*curl
     normal=np.zeros_like(points)
     selection=[]
     for g in meta['batches']:

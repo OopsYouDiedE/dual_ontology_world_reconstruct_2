@@ -36,6 +36,7 @@ var _has_prev_motion: bool = false
 
 var _stride_phase: float = 0.0
 var _next_foot_side: int = 0
+var _last_stance := -1
 var _footstep_cooldown: float = 0.0
 
 
@@ -68,6 +69,7 @@ func reset() -> void:
 	_has_prev_motion = false
 	_stride_phase = 0.0
 	_next_foot_side = 0
+	_last_stance = -1
 	_footstep_cooldown = 0.0
 
 
@@ -84,7 +86,8 @@ func update_motion(
 	body_yaw: float,
 	grounded: bool,
 	crouch_t: float,
-	delta: float
+	delta: float,
+	gait_phase: float = -1.0
 ) -> void:
 	if delta <= 0.0:
 		return
@@ -151,6 +154,18 @@ func update_motion(
 
 	# Stride cadence & alternating left/right footstep events.
 	_footstep_cooldown = maxf(0.0, _footstep_cooldown - dt)
+	# On synchronized cycles, heel strikes occur at 0 and 0.5. Keep the
+	# distance-based fallback for other characters and contextual actions.
+	if grounded and speed > 0.22 and gait_phase >= 0.0:
+		var stance := int(fposmod(gait_phase, 1.0) * 2.0)
+		if _last_stance >= 0 and stance != _last_stance and _footstep_cooldown <= 0.0:
+			_footstep_cooldown = movement.min_footstep_interval
+			footstep.emit(stance, speed)
+		_last_stance = stance
+		_next_foot_side = 1 - stance
+		_stride_phase = 0.0
+		return
+	_last_stance = -1
 	if grounded and speed > 0.22:
 		var run_t := clampf((speed - movement.walk_speed) / maxf(0.01, movement.sprint_speed - movement.walk_speed), 0.0, 1.0)
 		var stride_len := lerpf(movement.walk_stride_length, movement.run_stride_length, run_t)

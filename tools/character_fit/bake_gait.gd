@@ -71,8 +71,8 @@ func step(t: float, stride: float, run: float) -> Vector4:
 	var past := 0.29 if running else 0.16
 	var reach := 0.83
 	var rear := a.x - (0.115 if running else 0.022)
-	var apex := 0.193+run*0.143 if running else 0.174
-	var peak := 53.0+run*16.0 if running else 40.0
+	var apex := 0.193+run*0.143 if running else (0.16 if slow else 0.174)
+	var peak := 53.0+run*16.0 if running else (32.0 if slow else 40.0)
 	var z: float
 	var h: float
 	var x: float
@@ -150,20 +150,20 @@ func sample(t: float, stride: float, run: float) -> void:
 		feet.append([side,sign_x,ankle,foot])
 		var drive := -sign_x*cos(phase-0.23)
 		var upper := -7.5+breath if idle else -10.0-25.0*run+drive*((12.0 if slow else 18.0)+11.0*run)
-		var elbow := 16.0 if idle else 20.0+61.0*run+drive*(4.0+4.0*run)
+		var elbow := 16.0 if idle else 20.0+67.0*run+drive*(4.0+4.0*run)
 		var lower := upper+elbow
 		var arm := side+"Arm"
 		var fore := side+"ForeArm"
 		var hand := side+"Hand"
 		pose[side+"Shoulder"] = pose.Spine2
-		var out := 0.205+run*0.078
+		var out := 0.20+run*0.047
 		var reach := angles(-upper,0,0)*Vector3.DOWN
 		reach.x = sign_x*out
 		var lift := angles(-lower,0,0)*Vector3.DOWN
-		lift.x = -sign_x*(0.04+run*(0.18+drive*0.18))
+		lift.x = -sign_x*(0.04+run*(0.13+drive*0.125))
 		pose[arm] = aim(arm,fore,reach)
 		pose[fore] = aim(fore,hand,lift)
-		pose[hand] = angles(6.0+3.0*run,-sign_x*4.0,0)*pose[fore]
+		pose[hand] = angles(-6.0-6.0*run,-sign_x*4.0,0)*pose[fore]
 	for item in feet:
 		solve_leg(item[0],item[1],item[2],item[3])
 

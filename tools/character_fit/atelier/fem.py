@@ -198,6 +198,8 @@ class BS:
             np.savetxt(out,v*.001,fmt='v %.9f %.9f %.9f')
             np.savetxt(out,f+1,fmt='f %d %d %d')
         cfg=configuration(steps,materials[fabric],dt)
+        if self.net.detail.get('locked'):
+            cfg=cfg.replace('max_newton_iterations: 30','max_newton_iterations: 80')
         for k,(p,fixed) in enumerate(self.models):
             ny,nx,_=p.shape
             for stem,data in [('flat',p.reshape(-1,2)),('start',self.start[self.offsets[k]:self.offsets[k+1]])]:
@@ -224,6 +226,8 @@ class BS:
         fabric=fabric or net.fabric
         self.write(d,steps,fabric,dt)
         binary=exe.with_name('atelierFixed.exe') if net.detail.get('locked') else exe
+        if net.detail.get('locked') and os.environ.get('ATELIER_THREADS'):
+            binary=exe.with_name('atelierFixed'+str(int(os.environ['ATELIER_THREADS']))+'.exe')
         print('BS-Cloth',net.body.key,net.key,fabric,len(self.start),'controls',len(self.pairs),'links',flush=True)
         t=perf_counter()
         with (d/'run.log').open('wb') as log:

@@ -1,8 +1,12 @@
 # Run from the repository root with an x64 MSVC environment or the lab toolchain.
-param([switch]$Atelier, [switch]$ReuseObjects, [switch]$Locked)
+param([switch]$Atelier, [switch]$ReuseObjects, [switch]$Locked, [ValidateRange(0,64)][int]$Threads=0)
 $ErrorActionPreference = "Stop"
 if ($Locked) { $Atelier=$true }
 $exe = if ($Locked) { "atelierFixed" } elseif ($Atelier) { "atelierSeams" } else { "localSeams" }
+if ($Threads -gt 0) {
+    if (-not $Locked) {throw 'Thread limits are only supported for the offline locked solver.'}
+    $exe += [string]$Threads
+}
 $lab=(Resolve-Path artifacts/figure_fit/lab).Path
 $root=Join-Path $lab "bscloth"
 if ((git -C $root rev-parse HEAD) -ne "9ae0eddbea82fbf8a8be5405f0d9623deb871714") { throw "Check BS-Cloth revision" }
@@ -74,6 +78,17 @@ try {
         BSIPC_WARN("Seam filter pairs: {} / {} / {}", contactMesh.pointTrigFilterSet.size(),contactMesh.edgeEdgeFilterSet.size(),contactMesh.edgeTrigFilterSet.size());
     }
 "@ + $s.Substring($stop)
+    if ($Threads -gt 0) {
+        # Limit only this offline executable, leave desktop capacity free.
+        $entry='#include "Solver.h"'
+        if (-not $s.Contains($entry)) {throw 'Unknown Solver.cpp header'}
+        $header=@"
+#include "Solver.h"
+#include <oneapi/tbb/global_control.h>
+static oneapi::tbb::global_control fitLimit(oneapi::tbb::global_control::max_allowed_parallelism, $Threads);
+"@
+        $s=$s.Replace($entry,$header)
+    }
     $s | Set-Content SolverLocal.cpp -Encoding utf8
     $files=Get-ChildItem src,ext/IPC -Recurse -Filter *.cpp | Where-Object { $_.Name -notin 'mesh.cpp','Solver.cpp' } | ForEach-Object FullName
     $files+= 'meshLocal.cpp','SolverLocal.cpp'

@@ -124,5 +124,9 @@ def draw(net,path=None):
         line([[x,bottom-28],[x,bottom-28-(11 if i%5==0 else 6)]],ink,1.5)
     txt(70+100*scale,bottom-28,'100 mm',18,gray)
     dest=path or out/(net.body.key+'-'+net.key+'-flat.png')
-    canvas.resize((width,height),Image.Resampling.LANCZOS).save(dest,optimize=True)
+    from io import BytesIO
+    buf=BytesIO()
+    canvas.resize((width,height),Image.Resampling.LANCZOS).save(buf,format='PNG',optimize=True)
+    if not dest.exists() or dest.read_bytes()!=buf.getvalue():
+        dest.write_bytes(buf.getvalue())
     return dest

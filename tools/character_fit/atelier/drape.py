@@ -78,6 +78,7 @@ def edge_matrix(n,pairs,group):
 class Registry:
     def __init__(self,net,obstacles):
         self.net,self.obstacles=net,obstacles
+        self.contacts=[]
         group=net.group
         self.V=eye(net.count,format='csr')[group]
         self.c=net.count
@@ -94,9 +95,9 @@ class Registry:
         self.db=self.B.T.tocsr()
         self.de=self.E.T.tocsr()
         self.dv=self.V.T.tocsr()
-    def solve(self,start,final=False,rounds=None,extra=0.):
+    def solve(self,start,final=False,rounds=None,extra=0.,guess=None):
         net=self.net
-        x=net.mean@start
+        x=net.mean@(start if guess is None else guess)
         V=self.V
         E=self.E
         B=self.B
@@ -113,6 +114,11 @@ class Registry:
             if net.planes:
                 index,normals,limits=zip(*net.planes)
                 H=vstack([H,self.V[list(index)]],format='csr')
+                N=np.vstack([N,normals])
+                h=np.r_[h,limits]
+            if self.contacts:
+                left,right,normals,limits=zip(*self.contacts)
+                H=vstack([H,self.V[list(left)]-self.V[list(right)]],format='csr')
                 N=np.vstack([N,normals])
                 h=np.r_[h,limits]
             ht=H.T.tocsr()
@@ -149,3 +155,44 @@ def metrics(net,x):
     return dict(edge_pct=np.percentile(strain,[50,90,99,100]).round(4).tolist(),
                 seam_mm=np.percentile(gap,[95,100]).round(5).tolist(),
                 min_double_area=float(norm(np.cross(x[b]-x[a],x[c]-x[a])).min()))
+
+class Tuck(Obstacle):
+    """Keep the lower garment outside an open shirt tail.
+
+    Its hem has no signed interior below it. Radial supports from short torso
+    slices keep the pre-fit away from that rim without pulling the cloth down.
+    FEM and the intersection test use the complete triangulated inner layer.
+    """
+    def __init__(self,n,x,gap=2.8):
+        from scipy.spatial import ConvexHull
+        from scipy.ndimage import gaussian_filter,maximum_filter
+        super().__init__(merge(x,n.tri),n.key,'both',gap)
+        ids=np.concatenate([p.g.ravel() for p in n.panels.values() if p.key.startswith(('front','back'))])
+        torso=x[ids]
+        self.z0=torso[:,2].min()-6
+        self.z1=n.body.waist+36
+        z=np.arange(self.z0,self.z1+5,4.)
+        a=np.arange(144)*np.pi/72
+        dirs=stack(np.cos(a),np.sin(a))
+        self.table=[]
+        for h in z:
+            q=torso[np.abs(torso[:,2]-h)<15,:2]
+            if len(q)<5:q=torso[np.abs(torso[:,2]-h)<30,:2]
+            eq=ConvexHull(np.vstack((q,[[5.,5.],[-5.,5.],[0.,-6.]]))).equations
+            self.table.append(np.min(-eq[:,2:]/np.maximum(eq[:,:2]@dirs.T,1e-9),axis=0))
+        R=gaussian_filter(maximum_filter(self.table,[4,3],mode=('nearest','wrap')),[.9,.75],mode=('nearest','wrap'))
+        self.table=np.c_[R,R[:,0]]
+    def barriers(self,x,pad=0,margin=5):
+        from scipy.ndimage import map_coordinates
+        z=x[:,2]
+        p=np.flatnonzero((z>=self.z0)&(z<=self.z1))
+        angle=np.arctan2(x[p,1],x[p,0])*72/np.pi%144
+        bound=map_coordinates(self.table,[(z[p]-self.z0)/4,angle],order=1,mode='nearest')+self.gap+pad
+        r=norm(x[p,:2])
+        good=r<bound+margin
+        target=p[good]
+        ids,n,h=super().barriers(x,pad,margin)
+        # Above the dress opening, use the outer radial side even when a raw
+        # guess started inside. A nearest-point push there has the wrong sign.
+        keep=(x[ids,2]<self.z0)
+        return (np.r_[ids[keep],target],np.vstack((n[keep],unit(x[target]*[1,1,0]))),np.r_[h[keep],bound[good]])

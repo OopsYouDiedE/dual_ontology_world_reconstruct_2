@@ -73,7 +73,8 @@ bs_surfaces:
 """
 
 class BS:
-    def __init__(self,net,obs,x,step=33):
+    def __init__(self,net,obs,x,step=33,contacts=()):
+        self.contacts=contacts
         self.net,self.obs,self.x=net,obs,x
         self.models=[]
         self.links=defaultdict(list)
@@ -154,6 +155,11 @@ class BS:
             if self.net.planes:
                 index,normals,limits=zip(*self.net.planes)
                 H=vstack([H,M[list(index)]],format='csr')
+                N=np.vstack([N,normals])
+                h=np.r_[h,limits]
+            if self.contacts:
+                left,right,normals,limits=zip(*self.contacts)
+                H=vstack([H,M[list(left)]-M[list(right)]],format='csr')
                 N=np.vstack([N,normals])
                 h=np.r_[h,limits]
             def objective(u):

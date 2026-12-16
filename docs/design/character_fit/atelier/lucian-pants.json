@@ -7,78 +7,99 @@
     1650000.0,
     0.00069
   ],
-  "steps": 8,
-  "dt": 0.008,
+  "steps": 9,
+  "dt": 0.006,
   "controls": 1560,
   "fixed": 12,
   "obstacles": [
     "skin",
+    "shirt",
     "shoes"
   ],
   "ccd_limits": 0,
-  "elapsed": 52.221,
-  "residual": 0.019313978392747906,
+  "elapsed": 94.692,
+  "residual": 0.01932570507090537,
   "b_spline_seam_mm": [
     7e-05,
-    0.14855,
-    1.635
+    0.14817,
+    1.63073
   ],
   "motion_mm": [
-    8.23973,
-    19.21689,
-    31.47492
+    8.34086,
+    17.97115,
+    32.34841
   ],
   "initial": {
     "edge_pct": [
-      0.9853,
-      2.9998,
-      8.3091,
-      26.2428
+      1.0465,
+      3.0783,
+      8.2623,
+      26.3072
     ],
     "seam_mm": [
       0.0,
       0.0
     ],
-    "min_double_area": 19.640221675652676
+    "min_double_area": 20.703703954998808
   },
   "transferred": {
     "edge_pct": [
-      0.6144,
-      2.3349,
-      8.7289,
-      27.4957
+      0.6401,
+      2.3138,
+      9.1951,
+      27.6469
     ],
     "seam_mm": [
       0.0,
       0.0
     ],
-    "min_double_area": 45.91603674367707
+    "min_double_area": 46.163043565628854
   },
+  "placement": {
+    "edge_pct": [
+      1.0465,
+      3.0783,
+      8.2623,
+      26.3072
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 20.703703954998808,
+    "skin": 0,
+    "shirt": 0,
+    "shoes": 0,
+    "self": 0
+  },
+  "hinges": 0,
+  "mean_contact_spacing": 33,
+  "registration_pad": 0.86,
   "finish": {
     "edge_pct": [
-      0.4389,
-      1.8209,
-      5.2847,
-      25.862
+      0.4747,
+      1.9293,
+      5.6129,
+      25.1834
     ],
     "seam_mm": [
       0.0,
       0.0
     ],
-    "min_double_area": 7.854212263081733,
+    "min_double_area": 20.59707110794259,
     "skin": 0,
+    "shirt": 0,
     "shoes": 0,
     "self": 0
   },
   "correction_mm": [
-    0.12084,
-    0.85508,
-    3.87524
+    0.12667,
+    1.12163,
+    8.60941
   ],
-  "attenuated_vertices": 0,
   "min_weight": 1.0,
+  "attenuated_vertices": 0,
   "cuts": 8,
-  "domains": 8,
   "vertices": 7568,
   "quads": 7056,
   "seams": [
@@ -203,6 +224,24 @@
       0.0
     ]
   ],
+  "formation": {
+    "edge_pct": [
+      1.0465,
+      3.0783,
+      8.2623,
+      26.3072
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 20.703703954998808,
+    "skin": 0,
+    "shirt": 0,
+    "shoes": 0,
+    "self": 0
+  },
+  "paired_intervals": true,
   "positive_quads": true,
-  "paired_intervals": true
+  "domains": 8
 }

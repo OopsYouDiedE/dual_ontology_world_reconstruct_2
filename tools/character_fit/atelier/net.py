@@ -100,27 +100,34 @@ class Net:
         # A path may pass from a yoke onto a body panel. Split at that
         # existing junction so each half-edge has an actual owner.
         if kind not in ('snap','bind'):
-            for path,other in ((a,b),(b,a)):
+            # Resolve a boundary transition independently on each side before
+            # splitting. Two yokes may both end at the same notch.
+            def segments(path):
+                pieces=[]
                 for i,e in enumerate(half_edges(path)):
-                    if e in self._margin:continue
-                    for j in self.joins:
-                        if j.kind=='snap':continue
-                        for source,target in ((j.a,j.b),(j.b,j.a)):
-                            for k in (i,i+1):
-                                if k==0 or k==len(path)-1:continue
-                                twin=target[source==path[k]]
-                                if not len(twin):continue
-                                first=path[:k+1].copy()
-                                last=path[k:].copy()
-                                if k==i:
-                                    last[0]=twin[0]
-                                else:
-                                    first[-1]=twin[0]
-                                if half_edges(last)[0] not in self._margin or half_edges(first)[-1] not in self._margin:continue
-                                self.join(name+'·1',first,other[:k+1],kind,note)
-                                self.join(name+'·2',last,other[k:],kind,note)
-                                return
-                    raise ValueError((name,'no matching edge',e))
+                    l,r=path[i],path[i+1]
+                    if e not in self._margin:
+                        def twins(index):
+                            yield index
+                            for j in self.joins:
+                                if j.kind=='snap':continue
+                                for source,target in ((j.a,j.b),(j.b,j.a)):
+                                    yield from target[source==index]
+                        choice=next(((s,t) for s in twins(l) for t in twins(r)
+                                     if tuple(sorted((s,t))) in self._margin and tuple(sorted((s,t))) not in self._taken),None)
+                        if choice is None:raise ValueError((name,'no matching edge',e))
+                        l,r=choice
+                    pieces.append((l,r))
+                return np.array(pieces)
+            left,right=segments(a),segments(b)
+            cuts=np.flatnonzero((left[:-1,1]!=left[1:,0])|(right[:-1,1]!=right[1:,0]))+1
+            def sequence(path,i,j):
+                return np.r_[path[i:j,0],path[j-1,1]]
+            if len(cuts):
+                for m,(i,j) in enumerate(zip(np.r_[0,cuts],np.r_[cuts,len(left)])):
+                    self.join(name+'·'+str(m+1),sequence(left,i,j),sequence(right,i,j),kind,note)
+                return
+            a,b=sequence(left,0,len(left)),sequence(right,0,len(right))
         if kind!='snap':
             for path in (a,b):
                 for e in half_edges(path):

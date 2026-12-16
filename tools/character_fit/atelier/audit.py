@@ -55,6 +55,12 @@ def safe_finish(reg,raw,registered,passes=6):
             hits.extend(crossing(mesh,(ob.v,ob.f))[:,0].tolist())
         if best is None or len(hits)<best[0]:best=len(hits),x,weight.copy()
         if not hits:break
+        if it==0 and len(hits)<850:
+            from separate import obstruct
+            constraints,_=obstruct(net,registered,x,.95)
+            if constraints:
+                reg.contacts.extend(constraints)
+                continue
         bad=np.unique(tris[hits])
         dist=dijkstra(adj,indices=bad,min_only=True,limit=8)
         weight*=1-.38*np.maximum(0,1-dist[net.group]/8)**1.4

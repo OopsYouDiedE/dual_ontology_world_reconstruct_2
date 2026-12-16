@@ -1,0 +1,49 @@
+# Run from the repository root with an x64 MSVC environment or the lab toolchain.
+$ErrorActionPreference = "Stop"
+$lab=(Resolve-Path artifacts/figure_fit/lab).Path
+$root=Join-Path $lab "bscloth"
+if ((git -C $root rev-parse HEAD) -ne "9ae0eddbea82fbf8a8be5405f0d9623deb871714") { throw "Check BS-Cloth revision" }
+if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)){
+$vs=(Get-Item "$lab/vs/VC/Tools/MSVC/14.*").FullName
+$sdk="$lab/winsdk"
+$inc="$sdk/Include/10.0.26100.0"
+$env:PATH="$vs/bin/Hostx64/x64;$sdk/bin/10.0.26100.0/x64;$env:PATH"
+$env:INCLUDE="$vs/include;$inc/ucrt;$inc/um;$inc/shared;$inc/winrt"
+$env:LIB="$vs/lib/x64;$sdk/ucrt/x64;$sdk/um/x64"
+}
+Push-Location "$root/B-Spline-IPC"
+try {
+    # Regenerate from the pinned source. Keep old solver executable intact.
+    $src=Get-Content ext/IPC/mesh.cpp -Raw
+    $src.Replace('return (adjacent || diffPatchFilter);','return (adjacent || filtered || diffPatchFilter);') | Set-Content meshLocal.cpp -Encoding utf8
+    $s=Get-Content src/Solver/Solver.cpp -Raw
+    $s=$s.Replace('//this->FilterSeamContacts();','this->FilterSeamContacts();')
+    $s=$s.Replace('surfResolutions[i] / static_cast<Float>', '(surfResolutions[i]-2) / static_cast<Float>')
+    foreach($j in 0,1){
+        $s=$s.Replace("seamBorderTypes[$j]", "seamBorderTypes[2*i+$j]").Replace("linearParamStep[$j]", "linearParamStep[2*i+$j]")
+    }
+    # Placket buttons are interior seam samples. Both coordinate bounds are valid there.
+    $s=$s.Replace('seamBorderTypes[2 * i] != BorderType::None || seamBorderTypes[2 * i + 1] != BorderType::None,','seamCoords[i][0] >= 0 && seamCoords[i][1] >= 0 && seamCoords[i][0] <= surfResolutions[2*i]-2 && seamCoords[i][1] <= surfResolutions[2*i+1]-2,')
+    # Include reverse edge-face ordering. Skip upstream diagnostic loops over all prior pairs.
+    $start=$s.IndexOf('// [edge-trig]',$s.IndexOf('void Solver::FilterSeamContacts'))
+    $stop=$s.IndexOf('void Solver::NormalizeSeamCoordinates',$start)
+    if ($start -lt 0 -or $stop -lt $start){throw 'Unknown solver source'}
+    $s=$s.Substring(0,$start)+@"
+                for (int k=0;k<2;++k)
+                    for (UInt edgeIdx : involvedSurfEdges[k])
+                        for (UInt trigIdx : involvedSurfTrigs[1-k])
+                            this->contactMesh.edgeTrigFilterSet.emplace(IPC::compressPair(edgeIdx, trigIdx));
+            }
+        }
+        BSIPC_WARN("Seam filter pairs: {} / {} / {}", contactMesh.pointTrigFilterSet.size(),contactMesh.edgeEdgeFilterSet.size(),contactMesh.edgeTrigFilterSet.size());
+    }
+"@ + $s.Substring($stop)
+    $s | Set-Content SolverLocal.cpp -Encoding utf8
+    $files=Get-ChildItem src,ext/IPC -Recurse -Filter *.cpp | Where-Object { $_.Name -notin 'mesh.cpp','Solver.cpp' } | ForEach-Object FullName
+    $files+= 'meshLocal.cpp','SolverLocal.cpp'
+    & cl.exe /Isrc/Solver /nologo /c /O2 /bigobj /MP4 /MD /std:c++20 /EHsc /utf-8 /DNDEBUG /DBSIPC_RELEASE /DBSIPC_DISABLE_RENDERER /DBSIPC_WINDOWS /DNOMINMAX /Iext /Isrc /Iext/IPC /Isrc/Geometry/BSpline @files *> compileLocal.log
+    if ($LASTEXITCODE){throw 'Check compileLocal.log'}
+    $objects=$files | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_)+'.obj' }
+    & link.exe /nologo /out:dll/localSeams.exe @objects /libpath:lib/tbb/intel64/vc14 /libpath:lib/suitesparse tbb.lib amd.lib camd.lib colamd.lib ccolamd.lib cholmod.lib openblas.lib suitesparseconfig.lib kernel32.lib user32.lib shell32.lib
+    if ($LASTEXITCODE){throw 'Link failed'}
+} finally {Pop-Location}

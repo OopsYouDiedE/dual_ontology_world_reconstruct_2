@@ -1,0 +1,178 @@
+{
+  "initial": {
+    "edge_p90_pct": 8.789771883404562,
+    "gap_p95_mm": 0.3177040789478008,
+    "shift_p95_mm": 0.0,
+    "contact_skin": 0,
+    "self_pairs": 455,
+    "same_patch": 21,
+    "interior_pairs": 7,
+    "sampled_skin": 0,
+    "body_drift": 0.0
+  },
+  "old": {
+    "edge_p90_pct": 4.935245754970207,
+    "gap_p95_mm": 0.31639930748360273,
+    "shift_p95_mm": 31.62502827389557,
+    "contact_skin": 0,
+    "self_pairs": 882,
+    "same_patch": 21,
+    "interior_pairs": 195,
+    "sampled_skin": 0,
+    "body_drift": 0.0
+  },
+  "filtered": {
+    "edge_p90_pct": 9.251170270407883,
+    "gap_p95_mm": 0.33040919764604354,
+    "shift_p95_mm": 35.83562922535208,
+    "contact_skin": 0,
+    "self_pairs": 441,
+    "same_patch": 21,
+    "interior_pairs": 7,
+    "sampled_skin": 0,
+    "body_drift": 0.0
+  },
+  "vbd": {
+    "edge_p90_pct": 2.8014712492871685,
+    "gap_p95_mm": 5.952367009011336,
+    "shift_p95_mm": 40.09817053935867,
+    "contact_skin": 903,
+    "self_pairs": 497,
+    "same_patch": 61,
+    "interior_pairs": 37,
+    "sampled_skin": 903,
+    "body_drift": 0.0
+  },
+  "projected": {
+    "edge_p90_pct": 6.769622008312298,
+    "gap_p95_mm": 0.06123141895500052,
+    "shift_p95_mm": 31.068205028748917,
+    "contact_skin": 112,
+    "self_pairs": 485,
+    "same_patch": 81,
+    "interior_pairs": 46,
+    "sampled_skin": 112,
+    "body_drift": 0.0
+  },
+  "fine": {
+    "edge_p90_pct": 8.230137393881499,
+    "gap_p95_mm": 0.055242348658689995,
+    "shift_p95_mm": 33.158779915791285,
+    "contact_skin": 30,
+    "self_pairs": 550,
+    "same_patch": 90,
+    "interior_pairs": 24,
+    "sampled_skin": 30,
+    "body_drift": 0.0
+  },
+  "frame96": {
+    "edge_p90_pct": 7.805202187637883,
+    "gap_p95_mm": 0.05583741478611414,
+    "shift_p95_mm": 31.2328633784869,
+    "contact_skin": 28,
+    "self_pairs": 585,
+    "same_patch": 82,
+    "interior_pairs": 23,
+    "sampled_skin": 28,
+    "body_drift": 0.0
+  },
+  "frame288": {
+    "edge_p90_pct": 8.72487586571744,
+    "gap_p95_mm": 0.05992146593124268,
+    "shift_p95_mm": 34.02010328804834,
+    "contact_skin": 66,
+    "self_pairs": 812,
+    "same_patch": 148,
+    "interior_pairs": 46,
+    "sampled_skin": 66,
+    "body_drift": 0.0
+  },
+  "frame480": {
+    "edge_p90_pct": 10.315576051093402,
+    "gap_p95_mm": 0.058271100434062355,
+    "shift_p95_mm": 44.507008901542555,
+    "contact_skin": 100,
+    "self_pairs": 987,
+    "same_patch": 178,
+    "interior_pairs": 60,
+    "sampled_skin": 100,
+    "body_drift": 0.0
+  },
+  "proxy": {
+    "edge_p90_pct": 5.260865604660925,
+    "gap_p95_mm": 0.04369458488012127,
+    "shift_p95_mm": 37.76668102638344,
+    "contact_skin": 28,
+    "self_pairs": 482,
+    "same_patch": 54,
+    "interior_pairs": 37,
+    "sampled_skin": 28,
+    "body_drift": 0.0
+  },
+  "wide": {
+    "edge_p90_pct": 12.483402083280227,
+    "gap_p95_mm": 0.07578098142796731,
+    "shift_p95_mm": 36.504785579012555,
+    "contact_skin": 42,
+    "self_pairs": 797,
+    "same_patch": 140,
+    "interior_pairs": 65,
+    "sampled_skin": 42,
+    "body_drift": 0.0
+  },
+  "wideEnd": {
+    "edge_p90_pct": 17.453952702897997,
+    "gap_p95_mm": 0.0738126919032884,
+    "shift_p95_mm": 67.33385029821349,
+    "contact_skin": 69,
+    "self_pairs": 1440,
+    "same_patch": 335,
+    "interior_pairs": 92,
+    "sampled_skin": 69,
+    "body_drift": 0.0
+  },
+  "starkBody": {
+    "edge_p90_pct": 5.1264693647899096,
+    "gap_p95_mm": 7.001459686933231,
+    "shift_p95_mm": 18.09586652146692,
+    "contact_skin": 0,
+    "self_pairs": 1284,
+    "same_patch": 51,
+    "interior_pairs": 266,
+    "sampled_skin": 0,
+    "body_drift": 0.0
+  },
+  "stark": {
+    "edge_p90_pct": 5.705601413511641,
+    "gap_p95_mm": 0.3310477268988815,
+    "shift_p95_mm": 11.92503652307026,
+    "contact_skin": 3123,
+    "self_pairs": 709,
+    "same_patch": 35,
+    "interior_pairs": 132,
+    "sampled_skin": 3123,
+    "body_drift": 0.0
+  },
+  "frame192": {
+    "edge_p90_pct": 7.864617082735881,
+    "gap_p95_mm": 0.04990985517063022,
+    "shift_p95_mm": 32.523270453468164,
+    "contact_skin": 54,
+    "self_pairs": 682,
+    "same_patch": 125,
+    "interior_pairs": 67,
+    "sampled_skin": 54,
+    "body_drift": 0.0
+  },
+  "frame384": {
+    "edge_p90_pct": 9.484997785121752,
+    "gap_p95_mm": 0.05420663113821891,
+    "shift_p95_mm": 38.064470399887966,
+    "contact_skin": 70,
+    "self_pairs": 903,
+    "same_patch": 133,
+    "interior_pairs": 31,
+    "sampled_skin": 70,
+    "body_drift": 0.0
+  }
+}

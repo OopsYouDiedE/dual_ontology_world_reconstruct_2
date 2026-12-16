@@ -1,4 +1,4 @@
-"""Offline quadratic BS-Cloth adapter. Uses only atelierSeams.exe, with fixed body triangles."""
+"""Offline quadratic BS-Cloth adapter. Contact uses fixed body triangles with the local seam filters."""
 from collections import defaultdict
 from time import perf_counter
 from hashlib import sha256
@@ -223,11 +223,26 @@ class BS:
         net=self.net
         fabric=fabric or net.fabric
         self.write(d,steps,fabric,dt)
+        binary=exe.with_name('atelierFixed.exe') if net.detail.get('locked') else exe
         print('BS-Cloth',net.body.key,net.key,fabric,len(self.start),'controls',len(self.pairs),'links',flush=True)
         t=perf_counter()
         with (d/'run.log').open('wb') as log:
-            subprocess.run([exe],cwd=d,check=True,stdout=log,stderr=subprocess.STDOUT,
-                           env={**os.environ,'OPENBLAS_NUM_THREADS':'1'},timeout=timeout)
+            with subprocess.Popen([binary],cwd=d,stdout=log,stderr=subprocess.STDOUT,
+                                  env={**os.environ,'OPENBLAS_NUM_THREADS':'1'}) as job:
+                try:
+                    while job.poll() is None:
+                        try: job.wait(timeout=4)
+                        except subprocess.TimeoutExpired:
+                            if perf_counter()-t>timeout:
+                                raise TimeoutError(str(d))
+                            # Reject invalid initial states early, before IPC
+                            # continues iterating a line search on an overlap.
+                            buf=(d/'run.log').read_bytes()
+                            if re.search(rb'\b(?:nan|inf)\b',buf,re.I) or b'intersect [pre-LS CCD]' in buf:
+                                raise RuntimeError('Invalid IPC input or line search in '+str(d))
+                    if job.returncode: raise subprocess.CalledProcessError(job.returncode,[binary])
+                finally:
+                    if job.poll() is None:job.kill()
         elapsed=perf_counter()-t
         log=(d/'run.log').read_text(errors='replace')
         if re.search(r'\b(?:nan|inf)\b',log,re.I):raise ValueError('Non-finite solver log')
@@ -238,7 +253,13 @@ class BS:
         assert final.shape==self.start.shape and np.isfinite(final).all()
         delta=self.M@(final-self.start)
         raw=self.x+delta
-        info=dict(fabric=fabric,parameters=materials[fabric],steps=steps,dt=dt,controls=len(final),
+        held=[i+offset for offset,(_,indices) in zip(self.offsets,self.models) for i in indices]
+        errors=norm(final[held]-self.start[held])
+        if net.detail.get('locked') and len(errors) and errors.max()>.001:
+            raise ValueError(('unstable support',errors.max()))
+        info=dict(solver=binary.name,sha256=sha256(binary.read_bytes()).hexdigest(),
+                  fixed_error_mm=percentiles(errors),ls_limits=log.count('Line search: reached max iterations'),
+                  fabric=fabric,parameters=materials[fabric],steps=steps,dt=dt,controls=len(final),
                   fixed=sum(len(m[1]) for m in self.models),obstacles=[o.label for o in self.obs],
                   ccd_limits=log.count('CCD max iterations reached'),pre_ccd=log.count('intersect [pre-LS CCD]'),elapsed=round(elapsed,3),residual=residue[-1] if residue else None,
                   b_spline_seam_mm=percentiles(norm(self.C@final)),motion_mm=percentiles(norm(delta)),

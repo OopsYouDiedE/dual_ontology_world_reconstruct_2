@@ -1,7 +1,8 @@
 # Run from the repository root with an x64 MSVC environment or the lab toolchain.
-param([switch]$Atelier, [switch]$ReuseObjects)
+param([switch]$Atelier, [switch]$ReuseObjects, [switch]$Locked)
 $ErrorActionPreference = "Stop"
-$exe = if ($Atelier) { "atelierSeams" } else { "localSeams" }
+if ($Locked) { $Atelier=$true }
+$exe = if ($Locked) { "atelierFixed" } elseif ($Atelier) { "atelierSeams" } else { "localSeams" }
 $lab=(Resolve-Path artifacts/figure_fit/lab).Path
 $root=Join-Path $lab "bscloth"
 if ((git -C $root rev-parse HEAD) -ne "9ae0eddbea82fbf8a8be5405f0d9623deb871714") { throw "Check BS-Cloth revision" }
@@ -33,6 +34,32 @@ try {
     }
     # Placket buttons are interior seam samples. Both coordinate bounds are valid there.
     $s=$s.Replace('seamBorderTypes[2 * i] != BorderType::None || seamBorderTypes[2 * i + 1] != BorderType::None,','seamCoords[i][0] >= 0 && seamCoords[i][1] >= 0 && seamCoords[i][0] <= surfResolutions[2*i]-2 && seamCoords[i][1] <= surfResolutions[2*i+1]-2,')
+    if ($Locked) {
+        # In the seam branch, the KKT null space acts *after* zeroing the
+        # pin gradients. Projecting through the seams can move a pin again.
+        # Include the fixed-control increments in C so Z also fixes them.
+        $hook='SpMatData seamConstraintCoeffData;'
+        if (-not $s.Contains($hook)) {throw 'Unknown KKT assembly'}
+        $pins=@"
+            if (!seamSummedCoeffs.empty())
+            {
+                for (const BSTargetInfo& info : this->targets) {
+                    const UInt base = info.bsVertIndexOffset.value();
+                    for (const UInt index : this->config.surfacesInfo[info.index].fixedNodes) {
+                        std::unordered_map<UInt, Float> row;
+                        row.emplace(base + index, Float(1));
+                        seamSummedCoeffs.emplace_back(std::move(row));
+                    }
+                }
+            }
+            SpMatData seamConstraintCoeffData;
+"@
+        $s=$s.Replace($hook,$pins)
+        # Keep partition of unity on unevenly sampled material boundaries.
+        $s=$s.Replace('if (std::abs(coeff) > 1e-4)','if (std::abs(coeff) > 1e-12)')
+        $s=$s.Replace('UInt qrRank = lu.rank();','lu.setThreshold(1.e-9); UInt qrRank = lu.rank();')
+        $s=$s.Replace('Float prodMax = prod.cwiseAbs().maxCoeff();','Float prodMax = prod.size() ? prod.cwiseAbs().maxCoeff() : 0.;')
+    }
     # Include reverse edge-face ordering. Skip upstream diagnostic loops over all prior pairs.
     $start=$s.IndexOf('// [edge-trig]',$s.IndexOf('void Solver::FilterSeamContacts'))
     $stop=$s.IndexOf('void Solver::NormalizeSeamCoordinates',$start)

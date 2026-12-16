@@ -78,7 +78,7 @@ def edge_matrix(n,pairs,group):
 class Registry:
     def __init__(self,net,obstacles):
         self.net,self.obstacles=net,obstacles
-        self.contacts=list(net.detail.get('folds',()))
+        self.contacts=list(net.detail.get('folds',()))+list(net.detail.get('spacers',()))
         group=net.group
         self.V=eye(net.count,format='csr')[group]
         self.c=net.count

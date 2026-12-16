@@ -1,0 +1,43 @@
+{
+  "case": "lucian",
+  "baseline": {
+    "anchors": 24,
+    "steps": 9,
+    "peak_mm": 11.4762203,
+    "per_step_mm": [
+      11.4762203,
+      11.1683457,
+      10.9577,
+      10.6795849,
+      10.4134256,
+      10.1212597,
+      9.8365162,
+      9.7417119,
+      9.6257995
+    ],
+    "ls_limits": 24,
+    "ccd_limits": 0,
+    "pre_ccd": 0,
+    "residual": 0.023276626898700206
+  },
+  "locked": {
+    "anchors": 24,
+    "steps": 9,
+    "peak_mm": 1e-7,
+    "per_step_mm": [
+      1e-7,
+      1e-7,
+      1e-7,
+      1e-7,
+      1e-7,
+      1e-7,
+      1e-7,
+      1e-7,
+      1e-7
+    ],
+    "ls_limits": 0,
+    "ccd_limits": 0,
+    "pre_ccd": 0,
+    "residual": 0.02108427055072244
+  }
+}

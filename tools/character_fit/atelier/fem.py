@@ -7,7 +7,7 @@ import sys, os, json, re, subprocess
 import numpy as np
 from scipy.interpolate import BSpline
 from scipy.ndimage import map_coordinates
-from scipy.sparse import coo_matrix, block_diag, kron
+from scipy.sparse import coo_matrix, block_diag, kron, vstack
 from scipy.optimize import minimize
 from body import lab,work,norm
 from drape import Registry, concat, barriers, metrics, Obstacle, merge
@@ -151,6 +151,11 @@ class BS:
         for _ in range(5):
             ids,N,h=barriers(self.obs,S@p,.55)
             H=S[ids]
+            if self.net.planes:
+                index,normals,limits=zip(*self.net.planes)
+                H=vstack([H,M[list(index)]],format='csr')
+                N=np.vstack([N,normals])
+                h=np.r_[h,limits]
             def objective(u):
                 z=u.reshape(-1,3)
                 delta=M@z-self.x

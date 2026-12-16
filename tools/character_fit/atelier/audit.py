@@ -30,3 +30,32 @@ def watertest(net,x,obstacles,verbose=True):
     if verbose and len(hits):
         print(net.key,'self',len(hits),Counter(tuple(sorted(pair)) for pair in labels[hits]).most_common(12))
     return stats
+
+def safe_finish(reg,raw,registered,passes=6):
+    """Local trust region on displacement only where the transfer crosses.
+    Tape or gravity support of all other vertices stays as it was.
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    net=reg.net
+    _,ids=np.unique(net.group,return_index=True)
+    tris=net.group[net.tri]
+    a,b=net.group[net.lines].T
+    adj=coo_matrix((np.ones(len(a)),(a,b)),shape=(net.count,net.count)).tocsr()
+    adj=adj+adj.T
+    adj.data[:]=1
+    weight=np.ones(len(raw))
+    best=None
+    for it in range(passes):
+        guided=registered+(raw-registered)*weight[:,None]
+        x=reg.solve(guided,final=True)
+        mesh=x[ids],tris
+        hits=internal(mesh).ravel().tolist()
+        for ob in reg.obstacles:
+            hits.extend(crossing(mesh,(ob.v,ob.f))[:,0].tolist())
+        if best is None or len(hits)<best[0]:best=len(hits),x,weight.copy()
+        if not hits:break
+        bad=np.unique(tris[hits])
+        dist=dijkstra(adj,indices=bad,min_only=True,limit=8)
+        weight*=1-.38*np.maximum(0,1-dist[net.group]/8)**1.4
+    return best[1],best[2]

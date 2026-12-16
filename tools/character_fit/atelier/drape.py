@@ -30,8 +30,8 @@ class Obstacle:
         self.tree.init(self.v,self.f)
         a,b,c=self.v[self.f].transpose(1,0,2)
         self.normal=unit(np.cross(b-a,c-a))
-        self.lo=a.min(0)-50
-        self.hi=a.max(0)+50
+        self.lo=self.v.min(0)-50
+        self.hi=self.v.max(0)+50
     def nearest(self,x):
         d,ids,hit=self.tree.squared_distance(self.v,self.f,np.ascontiguousarray(x,float))
         normal=self.normal[ids]
@@ -40,6 +40,10 @@ class Obstacle:
         l=np.sqrt(d)
         sign=np.where(np.sum(delta*normal,axis=1)>=0,1.,-1.)
         if self.mode=='inside':sign=-sign
+        if self.label!='skin':
+            # A negative dot product beyond a free rim is not penetration.
+            outside=((x<self.lo+50)|(x>self.hi-50)).any(1)
+            sign[outside]=1.
         if self.mode=='both':sign[:]=1.
         n=np.where((l>1e-5)[:,None],unit(delta)*sign[:,None],normal)
         return l*sign,n,hit
@@ -106,6 +110,11 @@ class Registry:
             p=S@x
             ids,N,h=barriers(self.obstacles,p,pad=extra)
             H=S[ids]
+            if net.planes:
+                index,normals,limits=zip(*net.planes)
+                H=vstack([H,self.V[list(index)]],format='csr')
+                N=np.vstack([N,normals])
+                h=np.r_[h,limits]
             ht=H.T.tocsr()
             stiff=(48. if final else 13.)+135*w**2
             bend=.022 if final else .066

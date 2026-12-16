@@ -66,6 +66,7 @@ class Net:
         self.panels={}
         self.joins=[]
         self.freezes=[]
+        self.planes=[]
         self.marks=[]
         self._pieces=[]
         self._size=0
@@ -96,6 +97,30 @@ class Net:
         a,b=np.asarray(a).ravel(),np.asarray(b).ravel()
         if len(a)!=len(b) or len(a)<2: raise ValueError((name,len(a),len(b)))
         assert kind in ('sew','ease','zip','cut','bind','snap')
+        # A path may pass from a yoke onto a body panel. Split at that
+        # existing junction so each half-edge has an actual owner.
+        if kind not in ('snap','bind'):
+            for path,other in ((a,b),(b,a)):
+                for i,e in enumerate(half_edges(path)):
+                    if e in self._margin:continue
+                    for j in self.joins:
+                        if j.kind=='snap':continue
+                        for source,target in ((j.a,j.b),(j.b,j.a)):
+                            for k in (i,i+1):
+                                if k==0 or k==len(path)-1:continue
+                                twin=target[source==path[k]]
+                                if not len(twin):continue
+                                first=path[:k+1].copy()
+                                last=path[k:].copy()
+                                if k==i:
+                                    last[0]=twin[0]
+                                else:
+                                    first[-1]=twin[0]
+                                if half_edges(last)[0] not in self._margin or half_edges(first)[-1] not in self._margin:continue
+                                self.join(name+'·1',first,other[:k+1],kind,note)
+                                self.join(name+'·2',last,other[k:],kind,note)
+                                return
+                    raise ValueError((name,'no matching edge',e))
         if kind!='snap':
             for path in (a,b):
                 for e in half_edges(path):
@@ -103,6 +128,10 @@ class Net:
                         raise ValueError((name,kind,'edge missing or already sewn',e))
                     if kind!='bind': self._taken.add(e)
         self.joins.append(Stitch(name,a,b,kind,note))
+    def plane(self,indices,normal,offset):
+        vec=np.asarray(normal,float)
+        for i,d in zip(indices.ravel(),np.broadcast_to(offset,indices.shape).ravel()):
+            self.planes.append((i,vec,d))
     def pin(self,*indices):
         self.freezes.extend(np.concatenate([np.atleast_1d(ids).ravel() for ids in indices]).tolist())
     def mark(self,name,ids,kind='fold'):
@@ -136,3 +165,44 @@ class Net:
         print('edges',np.round(np.percentile(norm(np.diff(self.flat[self.lines],axis=1)[:,0]),[0,5,50,95,100]),2),
               'gap before sewing', np.round(np.percentile(norm(self.guide[self.pairs[:,0]]-self.guide[self.pairs[:,1]]),[50,95,100]),2) if len(self.pairs) else '-')
         print('worst seam lengths',sorted(self.report(),key=lambda a:-a[-1])[:3])
+
+def true_seams(net,limit=.35):
+    """Walk both edges of each permanent seam in the flat and true short discrepancies.
+
+    Preserve panel topology and intended gather/ease ratios. A linearised arc
+    length constraint acts on the full cut through a membrane + bending metric.
+    """
+    from scipy.sparse import vstack,eye
+    from scipy.sparse.linalg import splu
+    seams=[j for j in net.joins if j.kind in ('sew','zip')]
+    if not seams or not any(abs(length(net.flat[j.a])-length(net.flat[j.b]))>limit for j in seams):
+        return net
+    q=net.flat.copy()
+    I=eye(len(q),format='csr')
+    R=I[net.lines[:,0]]-I[net.lines[:,1]]
+    triple=np.vstack([stack(g[:-2],g[1:-1],g[2:]).reshape(-1,3)
+                      for p in net.panels.values() for g in (p.g,p.g.T)])
+    D=I[triple[:,0]]-2*I[triple[:,1]]+I[triple[:,2]]
+    A=splu((.0025*I+R.T@R+11*(D.T@D)).tocsc())
+    for _ in range(5):
+        J=np.zeros((len(q),len(seams),2))
+        rhs=[]
+        for i,j in enumerate(seams):
+            rhs.append(length(q[j.b])-length(q[j.a]))
+            for side,sg in [(j.a,1),(j.b,-1)]:
+                vec=sg*unit(np.diff(q[side],axis=0))
+                J[side[:-1],i]-=vec
+                J[side[1:],i]+=vec
+        rhs=np.asarray(rhs)
+        if abs(rhs).max()<limit*.05:break
+        response=A.solve(J.reshape(len(q),-1)).reshape(J.shape)
+        schur=np.einsum('jik,jlk->il',J,response,optimize=True)
+        step=np.linalg.solve(schur+.0005*np.eye(len(rhs)),rhs)
+        delta=np.einsum('jik,i->jk',response,step)
+        q+=delta
+    for p in net.panels.values():
+        det=orient2(q[p.g])
+        if det.min()<=.1 or det.min()<.25*orient2(net.flat[p.g]).min():
+            raise ValueError(('excessive truing',net.key,p.key,det.min()))
+    net.flat=q
+    return net

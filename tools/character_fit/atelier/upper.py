@@ -37,6 +37,7 @@ class Block:
         if tank:self.frontDrop=139
         self.rearDrop=21 if not tank else 35
         self.pit=b.pit-([52,69,46,55][i] if outer else (42 if (tank or vest) else [28,36,31,35][i]))
+        if tee:self.pit=b.pit-[58,70,53,64][i]
         self.hem=b.waist+([0,-118,5,-60][i] if outer else (-66 if vest else -92))
         self.bottom=b.waist-([85,76,69,76][i] if not tee else [88,110,69,94][i]) if not (outer or vest) else self.hem
         self.neckcols=max(5,n.steps((self.nx+self.ny)*.73))
@@ -69,17 +70,26 @@ class Block:
             elif self.vest:
                 extra=22+5*smooth((b.waist+60-z)/80)
             elif self.tee:
-                extra=16+6*fraction
+                extra=21+4*fraction
             elif self.tank:
                 extra=6+3*fraction
             else:
                 extra=8+10*fraction+8*np.exp(-((z-b.waist-61)/48)**2)
             x=(c-a)/2+extra
-            if z>self.pit-32 and not self.tank:
+            if z>self.pit-32 and not (self.tank or self.tee):
                 x=max(x,b.sections['bust']['width']*.5+.60*extra)
             front=mid-d+extra
             back=e-mid+extra
             records.append([x,front,back,mid])
+        if self.tee:
+            # Straight jersey is suspended from the chest. A section-based
+            # waist suppression would leave two corners at the rising hip.
+            data=np.array(records)
+            lo=np.array(([149,124,114],[194,152,150],[134,120,109],[152,122,115])[i],float)
+            hi=data[-1,:3]
+            t=((stations-self.bottom)/(self.pit-self.bottom))[:,None]
+            data[:,:3]=lerp(lo,hi,t)-np.sin(t*np.pi)*np.array([4.,3.,3.])
+            records=data
         self.radius=Curve(stations,records)
     def quarter(self,rear):
         b=self.b
@@ -146,7 +156,7 @@ class Block:
         ease=(1. if self.tank else 1.011)
         ease=1+(ease-1)*smooth(v*4)
         # Shirts are shaped, but the tuck has room to blouse over the waist.
-        hem=0 if self.outer or self.vest else (7 if self.tank else 26)
+        hem=0 if self.outer or self.vest else (7 if self.tank or self.tee else 26)
         tail=hem*(1-smooth(u))*v**4
         low=stack(W*u*ease,reach+step*v+tail)
         low3=stack(R*np.sin(ang),C+side*Y*np.cos(ang),Z-tail*.75)
@@ -180,6 +190,10 @@ class Block:
             n.join(label+'侧缝',f[a:,-1],g[a:,-1])
             self.hole[side]=(f[a::-1,-1],g[:a+1,-1])
             if self.tank or self.tee:n.pin(f[a,-1])
+            if self.tee:
+                n.plane(f[a:a+3,-1],[0,0,-1],-self.pit-4.)
+                n.plane(f[a-3:a,-1],[0,0,-1],-(self.pit+np.array([31.,19.,10.])))
+                n.plane(g[a-3:a,-1],[0,0,-1],-(self.pit+np.array([31.,19.,10.])))
             self.necks[side]=(f[0,:k+1],g[0,k::-1])
             n.pin(f[0,k],f[0,-1])
             if not whole:n.mark(label+'门襟折边',f[:,2],'placket')
@@ -217,6 +231,13 @@ class Block:
             n.join(txt+'前领圈',self.necks[side][0],g[0,:k+1])
             n.join(txt+'后领圈',self.necks[side][1],g[0,k:])
             stands.append(g)
+            if self.tee and i in (1,2,3):
+                # Keep the turned rib band on the upper side of the back neckline.
+                for j in range(0 if i!=1 else k-1,2*k+1):
+                    for t in (1,2):
+                        n.detail.setdefault('spacers',[]).append((g[t,j],g[0,j],[0.,0.,1.],t*5.65))
+                n.pin(g[-1,k],g[-1,2*k])
+                if i in (2,3):n.pin(g[-1,0])
             if not leaf:continue
             # Leave one interval at centre front for the collar fastener.
             u,v=grid(2*k-1,5)
@@ -281,7 +302,7 @@ class Block:
             run=[227,259,185,238][i]
             opening=bicep*.95
         elif self.hale:
-            run=294.
+            run=getattr(self,'rolled_run',294.)
             opening=487.
         elif self.outer:
             run=b.reach-9

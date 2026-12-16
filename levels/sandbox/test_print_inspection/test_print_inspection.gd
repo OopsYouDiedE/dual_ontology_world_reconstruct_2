@@ -1,5 +1,5 @@
 extends Control
-## Standalone print-inspection sample; not a campaign inventory binding.
+## 报刊阅览入口。图版与按期排版的正文共用此场景。
 const PAGES: Array[Texture2D] = [
 	preload("res://assets/newspaper/charter_1912/cover.webp"),
 	preload("res://assets/newspaper/charter_1912/charter.webp"),
@@ -28,6 +28,62 @@ var _paper: TextureRect
 var _scroll: ScrollContainer
 var _status: Label
 var _panel: VBoxContainer
+
+var _reader := NewspaperReaderOverlay.new()
+var _catalog := PopupPanel.new()
+var _query := LineEdit.new()
+var _results := ItemList.new()
+var _issues: Array = []
+
+
+func _build_catalog() -> void:
+	add_child(_reader)
+	add_child(_catalog)
+	var box := VBoxContainer.new()
+	_catalog.add_child(box)
+	_query.placeholder_text = "搜索刊名、日期、档号或主标题"
+	box.add_child(_query)
+	_results.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(_results)
+	for id in NewspaperCatalog.list_issue_ids():
+		var issue := NewspaperCatalog.get_issue(id)
+		_issues.append([id, issue.title, issue.front_page.headline])
+	const PATH := "res://artifacts/press/issues.catalog"
+	if FileAccess.file_exists(PATH):
+		var rows = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		if rows is Array:
+			_issues.append_array(rows)
+	else:
+		var hint := Label.new()
+		hint.text = "更多期次请先运行 python -X utf8 tools/press/typeset.py"
+		box.add_child(hint)
+	_query.text_changed.connect(_filter)
+	_query.text_submitted.connect(func(_value: String):
+		if _results.item_count > 0:
+			_open_result(0))
+	_results.item_activated.connect(_open_result)
+	_button("按期阅读", func():
+		_filter(_query.text)
+		_catalog.popup_centered_ratio(0.75)
+		_query.grab_focus()
+		_query.select_all())
+
+
+func _filter(query: String) -> void:
+	_results.clear()
+	for row: Array in _issues:
+		var caption := "　".join(row)
+		if query.is_empty() or caption.containsn(query.strip_edges()):
+			var index := _results.add_item(caption)
+			_results.set_item_metadata(index, row[0])
+
+
+func _open_result(index: int) -> void:
+	var id: String = _results.get_item_metadata(index)
+	_catalog.hide()
+	if not _reader.open_issue_by_id(id):
+		_status.text = "无法读取 %s，请重新生成阅读稿。" % id
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -90,6 +146,7 @@ func _ready() -> void:
 	_status.offset_top = -38
 	_status.offset_bottom = -9
 	_scroll.resized.connect(_layout_page)
+	_build_catalog()
 	_open = true
 	var args := OS.get_cmdline_user_args()
 	for arg in args:
@@ -195,6 +252,8 @@ func _apply_key(key: Key) -> bool:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if _reader.is_open() or _catalog.visible:
+		return
 	if event is InputEventKey and event.pressed and not event.echo and _apply_key(event.keycode):
 		get_viewport().set_input_as_handled()
 

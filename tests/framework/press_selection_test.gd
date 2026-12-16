@@ -6,8 +6,19 @@ func _initialize() -> void:
 
 
 func _check() -> void:
-	var reader := NewspaperReaderOverlay.new()
-	root.add_child(reader)
+	var desk := preload("res://levels/sandbox/test_print_inspection/test_print_inspection.gd").new()
+	root.add_child(desk)
+	var reader := desk._reader
+	desk._filter("")
+	if desk._results.item_count != 761 + NewspaperCatalog.list_issue_ids().size():
+		push_error("Incomplete Godot catalog")
+		quit(1)
+		return
+	desk._filter("np-20@1922-04-19")
+	if desk._results.item_count != 1:
+		quit(1)
+		return
+	desk._open_result(0)
 	var count := 0
 	for file in DirAccess.get_files_at("res://artifacts/press"):
 		if not file.ends_with(".json"):
@@ -18,7 +29,7 @@ func _check() -> void:
 			quit(1)
 			return
 		count += 1
-	if count != 761 or not reader.open_issue_by_id("NP-20@1922-04-19"):
+	if count != 761 or not reader.is_open() or reader.get_current_issue().issue_id != "NP-20@1922-04-19":
 		push_error("Expected 761 generated issues and the spring draft selection")
 		quit(1)
 		return

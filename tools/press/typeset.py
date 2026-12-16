@@ -1,8 +1,7 @@
-"""Build offline press proofs and optional Godot reading pages from the dated archive."""
+"""Build Godot reading pages and a searchable issue catalog from the dated archive."""
 import argparse
 import csv
 import json
-import os
 import re
 from pathlib import Path
 
@@ -96,18 +95,18 @@ def generate(out, selected=None):
         for row in csv.DictReader(stream):
             if row["稿别"] not in ("新拟", "校样") or selected and row["档号"] != selected:
                 continue
-            issue, sections = build(row, profiles[row["刊号"]])
+            issue, _ = build(row, profiles[row["刊号"]])
             key = row["档号"]
             (out / f"{key}.json").write_text(json.dumps(issue, ensure_ascii=False), "utf-8")
-            proofs.append(dict(id=key, code=row["刊号"], date=row["刊日"],
-                               deck=issue["front_page"]["subhead"], sections=sections))
+            proofs.append([key, row["刊名"], row["主标题"]])
     if not proofs:
         raise ValueError(f"无全文稿件 {selected}")
-    template = Path(__file__).with_name("proof.html").read_text("utf-8")
-    fonts = Path(os.path.relpath(PLAN.parent / "fonts/1922_fonts.css", out)).as_posix()
-    data = json.dumps([profiles, proofs], ensure_ascii=False).replace("<", r"\u003c")
-    (out / "index.html").write_text(template.replace("../../docs/newspaper/fonts/1922_fonts.css", fonts).replace("__ARCHIVE__", data), "utf-8")
-    print(f"{len(proofs)} issues -> {out / 'index.html'}")
+    if selected is None or out.resolve() != OUTPUT.resolve():
+        (out / "issues.catalog").write_text(json.dumps(proofs, ensure_ascii=False), "utf-8")
+    legacy = out / "index.html"
+    if out.resolve() == OUTPUT.resolve() and legacy.is_file() and "<title>帝国报刊 · 选文校样</title>" in legacy.read_text("utf-8"):
+        legacy.rename(out / "index.html.retired")
+    print(f"{len(proofs)} Godot issues -> {out}")
 
 
 if __name__ == "__main__":

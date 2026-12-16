@@ -1,0 +1,3222 @@
+{
+  "wave": [
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.416901774341524,
+      "seam_p95_mm": 0.2893053966993817,
+      "max_gap_mm": 0.7264155060296312,
+      "sleeve_turn_p90_deg": 12.775169665329669,
+      "quad_fallbacks": 0,
+      "last_residue": 0.023169057392938393,
+      "ms": 0.0,
+      "collider_max_mm": 0.005020571083060205,
+      "collider_p95_mm": 0.004365186135896519,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.090837755388826,
+          "compression_p95_pct": 11.462275561309818,
+          "shear_p95_deg": 11.483802005110702
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.174682953121447,
+          "compression_p95_pct": 14.515033750256363,
+          "shear_p95_deg": 13.156905423352747
+        },
+        "yoke": {
+          "extension_p95_pct": 14.658477502191081,
+          "compression_p95_pct": 9.14656191199836,
+          "shear_p95_deg": 11.589689854895708
+        },
+        "front": {
+          "extension_p95_pct": 10.025077307228901,
+          "compression_p95_pct": 8.638022994578742,
+          "shear_p95_deg": 9.883074604894716
+        },
+        "cuff": {
+          "extension_p95_pct": 14.589497170375607,
+          "compression_p95_pct": 16.26653241330374,
+          "shear_p95_deg": 16.078645926944713
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.411103908159904,
+      "seam_p95_mm": 0.28930539629111973,
+      "max_gap_mm": 0.7264155058909475,
+      "sleeve_turn_p90_deg": 13.199189035260115,
+      "quad_fallbacks": 0,
+      "last_residue": 0.01765859608817778,
+      "ms": 25.0,
+      "collider_max_mm": 0.00501829881517714,
+      "collider_p95_mm": 0.0043162020342558975,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.109423366894392,
+          "compression_p95_pct": 11.656595816887892,
+          "shear_p95_deg": 11.45339678068846
+        },
+        "sleeve": {
+          "extension_p95_pct": 10.963782947320317,
+          "compression_p95_pct": 14.54474975195227,
+          "shear_p95_deg": 12.999071432125676
+        },
+        "yoke": {
+          "extension_p95_pct": 14.686339955347428,
+          "compression_p95_pct": 9.179429806584654,
+          "shear_p95_deg": 11.505117475059405
+        },
+        "front": {
+          "extension_p95_pct": 9.962639785469701,
+          "compression_p95_pct": 8.474209434434782,
+          "shear_p95_deg": 9.733820881126126
+        },
+        "cuff": {
+          "extension_p95_pct": 15.16526888764059,
+          "compression_p95_pct": 17.154360198499795,
+          "shear_p95_deg": 17.162792116185248
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.467891291071084,
+      "seam_p95_mm": 0.2893053963932364,
+      "max_gap_mm": 0.7264155052929395,
+      "sleeve_turn_p90_deg": 14.229882161121614,
+      "quad_fallbacks": 0,
+      "last_residue": 0.020640547306352668,
+      "ms": 50.0,
+      "collider_max_mm": 0.060268615132586814,
+      "collider_p95_mm": 0.05690724356353712,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.459856942634916,
+          "compression_p95_pct": 12.474558087341821,
+          "shear_p95_deg": 11.97168949068852
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.03452622092037,
+          "compression_p95_pct": 14.735635276790248,
+          "shear_p95_deg": 12.947257321450294
+        },
+        "yoke": {
+          "extension_p95_pct": 14.76182813621576,
+          "compression_p95_pct": 8.998551528311191,
+          "shear_p95_deg": 11.387073411278646
+        },
+        "front": {
+          "extension_p95_pct": 9.92383678541022,
+          "compression_p95_pct": 8.106471820101397,
+          "shear_p95_deg": 9.439578629311017
+        },
+        "cuff": {
+          "extension_p95_pct": 16.779121545862903,
+          "compression_p95_pct": 19.782985200500338,
+          "shear_p95_deg": 19.724290001658066
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.910918491070113,
+      "seam_p95_mm": 0.2893053962267545,
+      "max_gap_mm": 0.7264155053527799,
+      "sleeve_turn_p90_deg": 15.607552991421633,
+      "quad_fallbacks": 0,
+      "last_residue": 0.03986090602160698,
+      "ms": 75.0,
+      "collider_max_mm": 0.02001393382121743,
+      "collider_p95_mm": 0.004403619079824146,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 13.292305123069712,
+          "compression_p95_pct": 14.979884572202717,
+          "shear_p95_deg": 14.213465785187575
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.049329024187658,
+          "compression_p95_pct": 16.839779399388792,
+          "shear_p95_deg": 15.40584226575703
+        },
+        "yoke": {
+          "extension_p95_pct": 14.929699063244545,
+          "compression_p95_pct": 8.943719115409188,
+          "shear_p95_deg": 11.478319994275155
+        },
+        "front": {
+          "extension_p95_pct": 9.784021023183154,
+          "compression_p95_pct": 7.720754567867736,
+          "shear_p95_deg": 9.008145153144286
+        },
+        "cuff": {
+          "extension_p95_pct": 29.499747484136112,
+          "compression_p95_pct": 40.7483798563987,
+          "shear_p95_deg": 36.54298288258713
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.305491542231215,
+      "seam_p95_mm": 0.2893053964059231,
+      "max_gap_mm": 0.7264155056444841,
+      "sleeve_turn_p90_deg": 16.049139450328084,
+      "quad_fallbacks": 0,
+      "last_residue": 3.656873028568642,
+      "ms": 100.0,
+      "collider_max_mm": 113.18223352911014,
+      "collider_p95_mm": 108.6774525164308,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 14.741424905665646,
+          "compression_p95_pct": 16.33126753976885,
+          "shear_p95_deg": 15.677038420431739
+        },
+        "sleeve": {
+          "extension_p95_pct": 15.114925583708876,
+          "compression_p95_pct": 18.45790967923959,
+          "shear_p95_deg": 16.935755922364105
+        },
+        "yoke": {
+          "extension_p95_pct": 15.061270520625996,
+          "compression_p95_pct": 8.936993522174841,
+          "shear_p95_deg": 11.495482640702672
+        },
+        "front": {
+          "extension_p95_pct": 9.74645156449789,
+          "compression_p95_pct": 7.71381350931934,
+          "shear_p95_deg": 8.955701126622676
+        },
+        "cuff": {
+          "extension_p95_pct": 54.64901223950087,
+          "compression_p95_pct": 57.12524823721061,
+          "shear_p95_deg": 57.03665249898077
+        }
+      },
+      "ipc_sim": 5,
+      "display_sim": 0,
+      "display_target": 904,
+      "by_panel": {
+        "front_0": 51,
+        "sleeve_4": 230,
+        "cuff_8": 123,
+        "sleeve_5": 500
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.5846133963128715,
+      "seam_p95_mm": 0.28930539633627805,
+      "max_gap_mm": 0.7264155060430876,
+      "sleeve_turn_p90_deg": 16.703843538369867,
+      "quad_fallbacks": 0,
+      "last_residue": 8.771441195662472,
+      "ms": 125.0,
+      "collider_max_mm": 233.49187923556568,
+      "collider_p95_mm": 224.45671433626322,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 15.45839611807844,
+          "compression_p95_pct": 17.696449466575388,
+          "shear_p95_deg": 16.72467545929987
+        },
+        "sleeve": {
+          "extension_p95_pct": 16.50346418504387,
+          "compression_p95_pct": 20.323546122433207,
+          "shear_p95_deg": 18.72756974819937
+        },
+        "yoke": {
+          "extension_p95_pct": 15.345693291221728,
+          "compression_p95_pct": 8.806009059840667,
+          "shear_p95_deg": 11.47917394270474
+        },
+        "front": {
+          "extension_p95_pct": 9.720762149260969,
+          "compression_p95_pct": 7.713798467103744,
+          "shear_p95_deg": 8.959497367673945
+        },
+        "cuff": {
+          "extension_p95_pct": 64.3841907536718,
+          "compression_p95_pct": 64.00109123224289,
+          "shear_p95_deg": 61.76017612480321
+        }
+      },
+      "ipc_sim": 10,
+      "display_sim": 2,
+      "display_target": 1144,
+      "by_panel": {
+        "front_0": 153,
+        "sleeve_4": 482,
+        "cuff_8": 104,
+        "back": 12,
+        "front_3": 47,
+        "sleeve_5": 346
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.845873525859423,
+      "seam_p95_mm": 0.2893053962529429,
+      "max_gap_mm": 0.726415505838797,
+      "sleeve_turn_p90_deg": 17.6955170155643,
+      "quad_fallbacks": 0,
+      "last_residue": 16.012313722681707,
+      "ms": 150.0,
+      "collider_max_mm": 349.7944347646285,
+      "collider_p95_mm": 335.46975184882734,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 15.909519253445758,
+          "compression_p95_pct": 18.406894792480532,
+          "shear_p95_deg": 17.233517651831562
+        },
+        "sleeve": {
+          "extension_p95_pct": 17.19964598515682,
+          "compression_p95_pct": 21.54147284647539,
+          "shear_p95_deg": 19.467592137654165
+        },
+        "yoke": {
+          "extension_p95_pct": 15.573823011845633,
+          "compression_p95_pct": 8.810162192173557,
+          "shear_p95_deg": 11.576683567798497
+        },
+        "front": {
+          "extension_p95_pct": 9.721267773378504,
+          "compression_p95_pct": 7.709022786263171,
+          "shear_p95_deg": 8.923140273706487
+        },
+        "cuff": {
+          "extension_p95_pct": 63.40327281100312,
+          "compression_p95_pct": 64.07248933905589,
+          "shear_p95_deg": 61.8962535678118
+        }
+      },
+      "ipc_sim": 14,
+      "display_sim": 4,
+      "display_target": 1344,
+      "by_panel": {
+        "front_0": 308,
+        "sleeve_4": 515,
+        "cuff_8": 101,
+        "front_3": 122,
+        "back": 18,
+        "sleeve_5": 280
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.105087167187051,
+      "seam_p95_mm": 0.28930539636222596,
+      "max_gap_mm": 0.7264155059729588,
+      "sleeve_turn_p90_deg": 19.22419548502402,
+      "quad_fallbacks": 0,
+      "last_residue": 16.43756841816687,
+      "ms": 175.0,
+      "collider_max_mm": 446.2896417751562,
+      "collider_p95_mm": 427.23093369462083,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 16.116427930049806,
+          "compression_p95_pct": 19.100471719448624,
+          "shear_p95_deg": 17.467090375640907
+        },
+        "sleeve": {
+          "extension_p95_pct": 17.54901398680526,
+          "compression_p95_pct": 22.858763652152092,
+          "shear_p95_deg": 19.978664584237087
+        },
+        "yoke": {
+          "extension_p95_pct": 15.737596427740613,
+          "compression_p95_pct": 8.654736746491137,
+          "shear_p95_deg": 11.601857833680363
+        },
+        "front": {
+          "extension_p95_pct": 9.70823721075079,
+          "compression_p95_pct": 7.723464585078925,
+          "shear_p95_deg": 8.939137779572603
+        },
+        "cuff": {
+          "extension_p95_pct": 61.12423140638291,
+          "compression_p95_pct": 63.914521291333024,
+          "shear_p95_deg": 61.07527465854923
+        }
+      },
+      "ipc_sim": 14,
+      "display_sim": 7,
+      "display_target": 1570,
+      "by_panel": {
+        "stand": 12,
+        "front_0": 460,
+        "sleeve_4": 572,
+        "cuff_8": 93,
+        "front_3": 145,
+        "back": 30,
+        "yoke": 10,
+        "sleeve_5": 248
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.354975136933323,
+      "seam_p95_mm": 0.2893053963002773,
+      "max_gap_mm": 0.7264155057382597,
+      "sleeve_turn_p90_deg": 20.464805148269544,
+      "quad_fallbacks": 0,
+      "last_residue": 19.487242395771222,
+      "ms": 200.0,
+      "collider_max_mm": 512.5514654677204,
+      "collider_p95_mm": 489.68764822932445,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 16.247117986054356,
+          "compression_p95_pct": 19.92745819407591,
+          "shear_p95_deg": 17.62329398713552
+        },
+        "sleeve": {
+          "extension_p95_pct": 17.41153977155401,
+          "compression_p95_pct": 23.94845970940215,
+          "shear_p95_deg": 20.51875920393874
+        },
+        "yoke": {
+          "extension_p95_pct": 15.944982941022417,
+          "compression_p95_pct": 8.59372726221443,
+          "shear_p95_deg": 11.49318611465979
+        },
+        "front": {
+          "extension_p95_pct": 9.727849667020717,
+          "compression_p95_pct": 7.7189681669741885,
+          "shear_p95_deg": 8.929411761025747
+        },
+        "cuff": {
+          "extension_p95_pct": 49.742099767450185,
+          "compression_p95_pct": 60.382872841527835,
+          "shear_p95_deg": 55.5000761788273
+        }
+      },
+      "ipc_sim": 21,
+      "display_sim": 21,
+      "display_target": 1659,
+      "by_panel": {
+        "stand": 28,
+        "front_0": 514,
+        "sleeve_4": 628,
+        "front_3": 152,
+        "cuff_8": 90,
+        "back": 42,
+        "yoke": 10,
+        "sleeve_5": 195
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.743316263416622,
+      "seam_p95_mm": 0.2893053959960504,
+      "max_gap_mm": 0.7264155056621951,
+      "sleeve_turn_p90_deg": 21.897348656552957,
+      "quad_fallbacks": 0,
+      "last_residue": 20.80205913256138,
+      "ms": 225.0,
+      "collider_max_mm": 538.0283506725121,
+      "collider_p95_mm": 513.2523029819,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 16.721059446191198,
+          "compression_p95_pct": 21.083495732371073,
+          "shear_p95_deg": 18.226904938624667
+        },
+        "sleeve": {
+          "extension_p95_pct": 18.167847281190827,
+          "compression_p95_pct": 25.945703795850388,
+          "shear_p95_deg": 21.49682601254222
+        },
+        "yoke": {
+          "extension_p95_pct": 16.09740859614327,
+          "compression_p95_pct": 8.679601130301043,
+          "shear_p95_deg": 11.480260538563392
+        },
+        "front": {
+          "extension_p95_pct": 9.738186384826076,
+          "compression_p95_pct": 7.710296718924773,
+          "shear_p95_deg": 8.922112777693213
+        },
+        "cuff": {
+          "extension_p95_pct": 46.25799144258775,
+          "compression_p95_pct": 58.4805698523861,
+          "shear_p95_deg": 53.96101635582887
+        }
+      },
+      "ipc_sim": 22,
+      "display_sim": 21,
+      "display_target": 1724,
+      "by_panel": {
+        "stand": 30,
+        "front_0": 532,
+        "sleeve_4": 664,
+        "front_3": 164,
+        "cuff_8": 80,
+        "back": 48,
+        "yoke": 18,
+        "sleeve_5": 188
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.230580086358085,
+      "seam_p95_mm": 0.28930539639353825,
+      "max_gap_mm": 0.7264155057888885,
+      "sleeve_turn_p90_deg": 23.32594107895337,
+      "quad_fallbacks": 0,
+      "last_residue": 20.206312055159135,
+      "ms": 250.0,
+      "collider_max_mm": 521.3818262618437,
+      "collider_p95_mm": 497.3874044575832,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 17.2400973548043,
+          "compression_p95_pct": 22.302885498704626,
+          "shear_p95_deg": 19.071779086453674
+        },
+        "sleeve": {
+          "extension_p95_pct": 19.409374530357073,
+          "compression_p95_pct": 28.71910897694362,
+          "shear_p95_deg": 23.20097932675692
+        },
+        "yoke": {
+          "extension_p95_pct": 16.366427396577894,
+          "compression_p95_pct": 8.63590392828885,
+          "shear_p95_deg": 11.60358293394655
+        },
+        "front": {
+          "extension_p95_pct": 9.607110572537604,
+          "compression_p95_pct": 7.71661602802704,
+          "shear_p95_deg": 8.92928930544655
+        },
+        "cuff": {
+          "extension_p95_pct": 47.609600339781366,
+          "compression_p95_pct": 59.55712210566156,
+          "shear_p95_deg": 55.00164382778865
+        }
+      },
+      "ipc_sim": 38,
+      "display_sim": 41,
+      "display_target": 1699,
+      "by_panel": {
+        "stand": 30,
+        "front_0": 516,
+        "sleeve_4": 658,
+        "front_3": 164,
+        "cuff_8": 83,
+        "back": 50,
+        "yoke": 12,
+        "sleeve_5": 186
+      }
+    }
+  ],
+  "brace": [
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.4168986666703045,
+      "seam_p95_mm": 0.28930539591155985,
+      "max_gap_mm": 0.7264155053281481,
+      "sleeve_turn_p90_deg": 12.775170462028816,
+      "quad_fallbacks": 0,
+      "last_residue": 0.023169040759588224,
+      "ms": 0.0,
+      "collider_max_mm": 0.005020571083060205,
+      "collider_p95_mm": 0.004365186135896519,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.090837755388826,
+          "compression_p95_pct": 11.462289198616864,
+          "shear_p95_deg": 11.483825819946473
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.17506194037942,
+          "compression_p95_pct": 14.514456105443266,
+          "shear_p95_deg": 13.156976257629552
+        },
+        "yoke": {
+          "extension_p95_pct": 14.658180805494863,
+          "compression_p95_pct": 9.146571291625358,
+          "shear_p95_deg": 11.589190135494325
+        },
+        "front": {
+          "extension_p95_pct": 10.025055322019105,
+          "compression_p95_pct": 8.637984941619695,
+          "shear_p95_deg": 9.883072234798027
+        },
+        "cuff": {
+          "extension_p95_pct": 14.589495246937492,
+          "compression_p95_pct": 16.26627138128414,
+          "shear_p95_deg": 16.07838360480026
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.441150278840419,
+      "seam_p95_mm": 0.28930539664835264,
+      "max_gap_mm": 0.7264155055552567,
+      "sleeve_turn_p90_deg": 13.320829324743837,
+      "quad_fallbacks": 0,
+      "last_residue": 0.023283060216042595,
+      "ms": 25.0,
+      "collider_max_mm": 0.0050153106583551545,
+      "collider_p95_mm": 0.004308616135265287,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.100080338578458,
+          "compression_p95_pct": 11.666725731437118,
+          "shear_p95_deg": 11.474165221440282
+        },
+        "sleeve": {
+          "extension_p95_pct": 10.984034392774928,
+          "compression_p95_pct": 14.331236966556379,
+          "shear_p95_deg": 12.944968452182048
+        },
+        "yoke": {
+          "extension_p95_pct": 14.671689905427776,
+          "compression_p95_pct": 9.414412170086809,
+          "shear_p95_deg": 11.547733738890567
+        },
+        "front": {
+          "extension_p95_pct": 9.944059681976624,
+          "compression_p95_pct": 7.976626604509367,
+          "shear_p95_deg": 9.16548086281699
+        },
+        "cuff": {
+          "extension_p95_pct": 14.972201809229743,
+          "compression_p95_pct": 16.967345007112066,
+          "shear_p95_deg": 16.90224397762956
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.4720949697146395,
+      "seam_p95_mm": 0.2893053963556296,
+      "max_gap_mm": 0.7264155052984568,
+      "sleeve_turn_p90_deg": 14.699665232000239,
+      "quad_fallbacks": 0,
+      "last_residue": 0.016911140401315236,
+      "ms": 50.0,
+      "collider_max_mm": 0.005016514128445141,
+      "collider_p95_mm": 0.004372501000384218,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.476844253985389,
+          "compression_p95_pct": 12.430183809953872,
+          "shear_p95_deg": 11.885131724837471
+        },
+        "sleeve": {
+          "extension_p95_pct": 10.93317153082632,
+          "compression_p95_pct": 14.421220278207908,
+          "shear_p95_deg": 12.621714821643502
+        },
+        "yoke": {
+          "extension_p95_pct": 14.764560642451697,
+          "compression_p95_pct": 9.450312070496143,
+          "shear_p95_deg": 11.676962058889956
+        },
+        "front": {
+          "extension_p95_pct": 9.770793364864232,
+          "compression_p95_pct": 7.478930959604167,
+          "shear_p95_deg": 8.756816627243344
+        },
+        "cuff": {
+          "extension_p95_pct": 16.812655455094433,
+          "compression_p95_pct": 19.84515493987441,
+          "shear_p95_deg": 19.70216636582827
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.629019633211034,
+      "seam_p95_mm": 0.2893053960248761,
+      "max_gap_mm": 0.7264155061528298,
+      "sleeve_turn_p90_deg": 17.37399424933688,
+      "quad_fallbacks": 0,
+      "last_residue": 0.021030217397233788,
+      "ms": 75.0,
+      "collider_max_mm": 0.005016737186749218,
+      "collider_p95_mm": 0.004346417950441665,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.37415972519932,
+          "compression_p95_pct": 14.153531647074901,
+          "shear_p95_deg": 13.228656565958234
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.295611720856565,
+          "compression_p95_pct": 15.616854135338276,
+          "shear_p95_deg": 13.50606882162348
+        },
+        "yoke": {
+          "extension_p95_pct": 14.90846887280497,
+          "compression_p95_pct": 9.196199634373656,
+          "shear_p95_deg": 11.736145845021428
+        },
+        "front": {
+          "extension_p95_pct": 9.727901304452073,
+          "compression_p95_pct": 7.536080723416581,
+          "shear_p95_deg": 8.722722616209017
+        },
+        "cuff": {
+          "extension_p95_pct": 19.56248683361883,
+          "compression_p95_pct": 23.110379908484916,
+          "shear_p95_deg": 23.13270782703009
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.725912151093516,
+      "seam_p95_mm": 0.289305396134194,
+      "max_gap_mm": 0.7264155059889253,
+      "sleeve_turn_p90_deg": 20.61753164247077,
+      "quad_fallbacks": 0,
+      "last_residue": 0.36497154883257055,
+      "ms": 100.0,
+      "collider_max_mm": 0.5252752271685536,
+      "collider_p95_mm": 0.004344046040205601,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 14.899275254326167,
+          "compression_p95_pct": 16.264294960364662,
+          "shear_p95_deg": 15.242253204706694
+        },
+        "sleeve": {
+          "extension_p95_pct": 15.084276892952285,
+          "compression_p95_pct": 17.065913027991677,
+          "shear_p95_deg": 15.298155699260322
+        },
+        "yoke": {
+          "extension_p95_pct": 15.235219021170575,
+          "compression_p95_pct": 9.104483279024794,
+          "shear_p95_deg": 11.764641930322497
+        },
+        "front": {
+          "extension_p95_pct": 9.376213479360244,
+          "compression_p95_pct": 7.59359105570831,
+          "shear_p95_deg": 8.334732511895133
+        },
+        "cuff": {
+          "extension_p95_pct": 34.45010692228335,
+          "compression_p95_pct": 46.03122762719183,
+          "shear_p95_deg": 42.50984792110039
+        }
+      },
+      "ipc_sim": 2,
+      "display_sim": 4,
+      "display_target": 19,
+      "by_panel": {
+        "sleeve_5": 10,
+        "cuff_9": 9
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.575850501517927,
+      "seam_p95_mm": 0.28930539612808187,
+      "max_gap_mm": 0.7264155054183925,
+      "sleeve_turn_p90_deg": 21.791383907656105,
+      "quad_fallbacks": 0,
+      "last_residue": 3.622051767296962,
+      "ms": 125.0,
+      "collider_max_mm": 61.515361342288735,
+      "collider_p95_mm": 59.44364233145475,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 16.32967982498467,
+          "compression_p95_pct": 17.424452965179206,
+          "shear_p95_deg": 16.663193773433743
+        },
+        "sleeve": {
+          "extension_p95_pct": 16.761864573814613,
+          "compression_p95_pct": 18.348992514688,
+          "shear_p95_deg": 17.014252761977193
+        },
+        "yoke": {
+          "extension_p95_pct": 15.195918215387023,
+          "compression_p95_pct": 9.056016507965554,
+          "shear_p95_deg": 11.608524041869847
+        },
+        "front": {
+          "extension_p95_pct": 9.348986907221125,
+          "compression_p95_pct": 7.503020497854262,
+          "shear_p95_deg": 8.311212604999282
+        },
+        "cuff": {
+          "extension_p95_pct": 39.52789631102292,
+          "compression_p95_pct": 50.57086482134615,
+          "shear_p95_deg": 47.66922622150075
+        }
+      },
+      "ipc_sim": 3,
+      "display_sim": 13,
+      "display_target": 2300,
+      "by_panel": {
+        "stand": 144,
+        "front_0": 268,
+        "sleeve_4": 576,
+        "front_3": 305,
+        "back": 211,
+        "cuff_8": 80,
+        "leaf": 3,
+        "sleeve_5": 636,
+        "cuff_9": 77
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.749079663298102,
+      "seam_p95_mm": 0.2893053964798754,
+      "max_gap_mm": 0.7264155056216409,
+      "sleeve_turn_p90_deg": 22.779540254183576,
+      "quad_fallbacks": 0,
+      "last_residue": 4.462592864617562,
+      "ms": 150.0,
+      "collider_max_mm": 117.21402232977582,
+      "collider_p95_mm": 112.94219150242893,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 18.63877155228562,
+          "compression_p95_pct": 19.334464981398618,
+          "shear_p95_deg": 18.328081427729035
+        },
+        "sleeve": {
+          "extension_p95_pct": 22.33071415512262,
+          "compression_p95_pct": 21.53171538312052,
+          "shear_p95_deg": 20.031510890342886
+        },
+        "yoke": {
+          "extension_p95_pct": 15.122179272075659,
+          "compression_p95_pct": 9.322444694471852,
+          "shear_p95_deg": 11.657321811659635
+        },
+        "front": {
+          "extension_p95_pct": 9.333567501312947,
+          "compression_p95_pct": 7.617910433052949,
+          "shear_p95_deg": 8.377780665868954
+        },
+        "cuff": {
+          "extension_p95_pct": 42.154281562928816,
+          "compression_p95_pct": 55.30589353354745,
+          "shear_p95_deg": 50.29968801952824
+        }
+      },
+      "ipc_sim": 12,
+      "display_sim": 17,
+      "display_target": 2239,
+      "by_panel": {
+        "stand": 122,
+        "front_0": 400,
+        "sleeve_4": 443,
+        "back": 304,
+        "front_3": 419,
+        "cuff_8": 37,
+        "sleeve_5": 472,
+        "cuff_9": 42
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 8.210768528048918,
+      "seam_p95_mm": 0.2893053960096998,
+      "max_gap_mm": 0.7264155059401354,
+      "sleeve_turn_p90_deg": 23.54769318812095,
+      "quad_fallbacks": 0,
+      "last_residue": 8.278554351854996,
+      "ms": 175.0,
+      "collider_max_mm": 169.74443613921036,
+      "collider_p95_mm": 163.18900672035366,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 18.88759327821627,
+          "compression_p95_pct": 19.49702088637056,
+          "shear_p95_deg": 18.23004361963602
+        },
+        "sleeve": {
+          "extension_p95_pct": 21.908591650549706,
+          "compression_p95_pct": 21.73364242411645,
+          "shear_p95_deg": 20.13548815346268
+        },
+        "yoke": {
+          "extension_p95_pct": 14.892914241316069,
+          "compression_p95_pct": 9.397604709901369,
+          "shear_p95_deg": 11.668192553392245
+        },
+        "front": {
+          "extension_p95_pct": 9.329122492425276,
+          "compression_p95_pct": 7.767466683688365,
+          "shear_p95_deg": 8.416989547220464
+        },
+        "cuff": {
+          "extension_p95_pct": 43.64907946628323,
+          "compression_p95_pct": 55.99961353342721,
+          "shear_p95_deg": 51.74492280212306
+        }
+      },
+      "ipc_sim": 10,
+      "display_sim": 19,
+      "display_target": 2329,
+      "by_panel": {
+        "stand": 57,
+        "front_0": 479,
+        "leaf": 45,
+        "front_3": 442,
+        "sleeve_4": 416,
+        "back": 415,
+        "cuff_8": 28,
+        "sleeve_5": 423,
+        "cuff_9": 24
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 8.751844933506577,
+      "seam_p95_mm": 0.28930539636989994,
+      "max_gap_mm": 0.7264155059769208,
+      "sleeve_turn_p90_deg": 24.278991212534592,
+      "quad_fallbacks": 0,
+      "last_residue": 8.385100078172822,
+      "ms": 200.0,
+      "collider_max_mm": 198.86469071321113,
+      "collider_p95_mm": 190.80529638691104,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 19.164830571791207,
+          "compression_p95_pct": 19.985975635507288,
+          "shear_p95_deg": 18.86042075316237
+        },
+        "sleeve": {
+          "extension_p95_pct": 20.37409987821441,
+          "compression_p95_pct": 22.306250522410803,
+          "shear_p95_deg": 19.558697150387843
+        },
+        "yoke": {
+          "extension_p95_pct": 14.909345137640479,
+          "compression_p95_pct": 9.991781916835842,
+          "shear_p95_deg": 11.63269098150548
+        },
+        "front": {
+          "extension_p95_pct": 9.352240768296765,
+          "compression_p95_pct": 8.029211740928131,
+          "shear_p95_deg": 8.593994644072701
+        },
+        "cuff": {
+          "extension_p95_pct": 46.79936155374419,
+          "compression_p95_pct": 58.88673975655171,
+          "shear_p95_deg": 54.37794471931206
+        }
+      },
+      "ipc_sim": 18,
+      "display_sim": 32,
+      "display_target": 2502,
+      "by_panel": {
+        "leaf": 66,
+        "stand": 60,
+        "front_0": 498,
+        "front_3": 492,
+        "sleeve_4": 431,
+        "back": 466,
+        "cuff_8": 45,
+        "sleeve_5": 406,
+        "cuff_9": 38
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 9.575696068090942,
+      "seam_p95_mm": 0.2893053961920924,
+      "max_gap_mm": 0.7264155053279462,
+      "sleeve_turn_p90_deg": 25.039170222682408,
+      "quad_fallbacks": 0,
+      "last_residue": 7.626654163885405,
+      "ms": 225.0,
+      "collider_max_mm": 210.32116425674047,
+      "collider_p95_mm": 201.5084338595184,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 20.01607134077931,
+          "compression_p95_pct": 21.37081014253623,
+          "shear_p95_deg": 19.902792220950804
+        },
+        "sleeve": {
+          "extension_p95_pct": 20.752903881771477,
+          "compression_p95_pct": 23.521527849671035,
+          "shear_p95_deg": 20.609203166341455
+        },
+        "yoke": {
+          "extension_p95_pct": 15.037481115458512,
+          "compression_p95_pct": 10.52036014893036,
+          "shear_p95_deg": 11.623550251231753
+        },
+        "front": {
+          "extension_p95_pct": 9.41505622297636,
+          "compression_p95_pct": 8.326680999923253,
+          "shear_p95_deg": 8.865045482086334
+        },
+        "cuff": {
+          "extension_p95_pct": 49.78403401522694,
+          "compression_p95_pct": 58.91517120697011,
+          "shear_p95_deg": 56.77929145921282
+        }
+      },
+      "ipc_sim": 23,
+      "display_sim": 42,
+      "display_target": 2552,
+      "by_panel": {
+        "leaf": 66,
+        "stand": 90,
+        "front_0": 510,
+        "front_3": 514,
+        "sleeve_4": 410,
+        "back": 432,
+        "cuff_8": 69,
+        "sleeve_5": 402,
+        "cuff_9": 59
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 10.238115951899383,
+      "seam_p95_mm": 0.28930539600778876,
+      "max_gap_mm": 0.726415505398435,
+      "sleeve_turn_p90_deg": 25.62065299891,
+      "quad_fallbacks": 0,
+      "last_residue": 7.430255628112589,
+      "ms": 250.0,
+      "collider_max_mm": 206.3591908250659,
+      "collider_p95_mm": 197.70289186821228,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 21.270173428721296,
+          "compression_p95_pct": 22.462626742624174,
+          "shear_p95_deg": 20.753120624824728
+        },
+        "sleeve": {
+          "extension_p95_pct": 21.674224920840963,
+          "compression_p95_pct": 24.539978737986193,
+          "shear_p95_deg": 21.51626146465749
+        },
+        "yoke": {
+          "extension_p95_pct": 15.576214923084953,
+          "compression_p95_pct": 10.360744638765679,
+          "shear_p95_deg": 11.931934979524765
+        },
+        "front": {
+          "extension_p95_pct": 9.425922523189994,
+          "compression_p95_pct": 8.595174010144959,
+          "shear_p95_deg": 9.076948095033416
+        },
+        "cuff": {
+          "extension_p95_pct": 52.70396307124352,
+          "compression_p95_pct": 61.126031879058864,
+          "shear_p95_deg": 58.25114473105426
+        }
+      },
+      "ipc_sim": 33,
+      "display_sim": 40,
+      "display_target": 2636,
+      "by_panel": {
+        "leaf": 66,
+        "stand": 91,
+        "front_0": 511,
+        "front_3": 511,
+        "sleeve_4": 407,
+        "back": 427,
+        "cuff_8": 76,
+        "sleeve_5": 471,
+        "cuff_9": 76
+      }
+    }
+  ],
+  "signature": [
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.416892496508939,
+      "seam_p95_mm": 0.28930539618734497,
+      "max_gap_mm": 0.726415505808248,
+      "sleeve_turn_p90_deg": 12.775170774131977,
+      "quad_fallbacks": 0,
+      "last_residue": 0.023169006513556467,
+      "ms": 0.0,
+      "collider_max_mm": 0.005020571083060205,
+      "collider_p95_mm": 0.004365186135896519,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.09081377142699,
+          "compression_p95_pct": 11.462289018697376,
+          "shear_p95_deg": 11.483848574067336
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.175051878344822,
+          "compression_p95_pct": 14.514505429833275,
+          "shear_p95_deg": 13.156825263814913
+        },
+        "yoke": {
+          "extension_p95_pct": 14.658226172858857,
+          "compression_p95_pct": 9.14653677822804,
+          "shear_p95_deg": 11.589202953613924
+        },
+        "front": {
+          "extension_p95_pct": 10.024204816007755,
+          "compression_p95_pct": 8.636491140738665,
+          "shear_p95_deg": 9.883074906411883
+        },
+        "cuff": {
+          "extension_p95_pct": 14.588221565487,
+          "compression_p95_pct": 16.267015122369934,
+          "shear_p95_deg": 16.078732959091095
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.425237876965028,
+      "seam_p95_mm": 0.2893053958841717,
+      "max_gap_mm": 0.7264155055397504,
+      "sleeve_turn_p90_deg": 13.062611416476493,
+      "quad_fallbacks": 0,
+      "last_residue": 0.013200301606112052,
+      "ms": 25.0,
+      "collider_max_mm": 0.005017763047422096,
+      "collider_p95_mm": 0.004387175628865433,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.118041944667457,
+          "compression_p95_pct": 11.496426363080813,
+          "shear_p95_deg": 11.526282768964595
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.178087500064155,
+          "compression_p95_pct": 14.578162645660434,
+          "shear_p95_deg": 13.184472046864686
+        },
+        "yoke": {
+          "extension_p95_pct": 14.690359516304769,
+          "compression_p95_pct": 9.378309710515333,
+          "shear_p95_deg": 11.568184279945532
+        },
+        "front": {
+          "extension_p95_pct": 10.042226839806304,
+          "compression_p95_pct": 8.3450309345559,
+          "shear_p95_deg": 9.641977070847517
+        },
+        "cuff": {
+          "extension_p95_pct": 14.430574966886011,
+          "compression_p95_pct": 16.083152519981493,
+          "shear_p95_deg": 15.987863371264881
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.50183286926916,
+      "seam_p95_mm": 0.28930539621824447,
+      "max_gap_mm": 0.7264155053648179,
+      "sleeve_turn_p90_deg": 13.637976645221176,
+      "quad_fallbacks": 0,
+      "last_residue": 0.024345739687046435,
+      "ms": 50.0,
+      "collider_max_mm": 0.005022955703599806,
+      "collider_p95_mm": 0.0043327862861780786,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.36138679530927,
+          "compression_p95_pct": 12.105282090904275,
+          "shear_p95_deg": 11.927923284650392
+        },
+        "sleeve": {
+          "extension_p95_pct": 11.713782742463756,
+          "compression_p95_pct": 14.942686828000548,
+          "shear_p95_deg": 13.758636095676831
+        },
+        "yoke": {
+          "extension_p95_pct": 14.71828892274749,
+          "compression_p95_pct": 9.235345802630887,
+          "shear_p95_deg": 11.586853302872296
+        },
+        "front": {
+          "extension_p95_pct": 10.012803920409944,
+          "compression_p95_pct": 8.088936647929172,
+          "shear_p95_deg": 9.269645438432836
+        },
+        "cuff": {
+          "extension_p95_pct": 15.73125672281167,
+          "compression_p95_pct": 17.851715730697094,
+          "shear_p95_deg": 18.119610911821418
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.621814450680983,
+      "seam_p95_mm": 0.289305396131183,
+      "max_gap_mm": 0.7264155059003913,
+      "sleeve_turn_p90_deg": 15.098968573217858,
+      "quad_fallbacks": 0,
+      "last_residue": 0.048267370427714736,
+      "ms": 75.0,
+      "collider_max_mm": 0.005006734764218684,
+      "collider_p95_mm": 0.004370371837592117,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.083226724735399,
+          "compression_p95_pct": 12.927967115026343,
+          "shear_p95_deg": 12.80747157881855
+        },
+        "sleeve": {
+          "extension_p95_pct": 12.750137220324342,
+          "compression_p95_pct": 15.963074941324319,
+          "shear_p95_deg": 14.642023988936542
+        },
+        "yoke": {
+          "extension_p95_pct": 14.794425419410956,
+          "compression_p95_pct": 9.287928532502326,
+          "shear_p95_deg": 11.62781216351179
+        },
+        "front": {
+          "extension_p95_pct": 9.775783753917038,
+          "compression_p95_pct": 7.812876209815575,
+          "shear_p95_deg": 8.9666579154447
+        },
+        "cuff": {
+          "extension_p95_pct": 17.53043052897665,
+          "compression_p95_pct": 21.39810309075835,
+          "shear_p95_deg": 20.610955256690826
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.893951113161967,
+      "seam_p95_mm": 0.28930539653215753,
+      "max_gap_mm": 0.7264155058641735,
+      "sleeve_turn_p90_deg": 16.575159299238035,
+      "quad_fallbacks": 0,
+      "last_residue": 0.04828127848151179,
+      "ms": 100.0,
+      "collider_max_mm": 0.061286757207397145,
+      "collider_p95_mm": 0.05790401013747923,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.837968159943264,
+          "compression_p95_pct": 14.172479392549114,
+          "shear_p95_deg": 13.855121149351662
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.734455541558122,
+          "compression_p95_pct": 17.208817425190816,
+          "shear_p95_deg": 15.927246642234229
+        },
+        "yoke": {
+          "extension_p95_pct": 14.792573947918536,
+          "compression_p95_pct": 9.382985211978179,
+          "shear_p95_deg": 11.60758835553188
+        },
+        "front": {
+          "extension_p95_pct": 9.732139730474197,
+          "compression_p95_pct": 7.741541222992949,
+          "shear_p95_deg": 8.949363197862255
+        },
+        "cuff": {
+          "extension_p95_pct": 19.464189682140184,
+          "compression_p95_pct": 25.432610681883215,
+          "shear_p95_deg": 23.989927446259593
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.429514779849909,
+      "seam_p95_mm": 0.2893053962739876,
+      "max_gap_mm": 0.7264155058056844,
+      "sleeve_turn_p90_deg": 17.03048987348097,
+      "quad_fallbacks": 0,
+      "last_residue": 0.16272016806814035,
+      "ms": 125.0,
+      "collider_max_mm": 0.8770914067649769,
+      "collider_p95_mm": 0.0044171486276149766,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 14.766183799551499,
+          "compression_p95_pct": 16.44030661605928,
+          "shear_p95_deg": 15.815951395360777
+        },
+        "sleeve": {
+          "extension_p95_pct": 15.945962761524068,
+          "compression_p95_pct": 19.624471297673622,
+          "shear_p95_deg": 18.572809413604194
+        },
+        "yoke": {
+          "extension_p95_pct": 14.80509495884772,
+          "compression_p95_pct": 9.362068156976767,
+          "shear_p95_deg": 11.691684990626168
+        },
+        "front": {
+          "extension_p95_pct": 10.341902670245798,
+          "compression_p95_pct": 8.085300917622192,
+          "shear_p95_deg": 9.309636006921053
+        },
+        "cuff": {
+          "extension_p95_pct": 28.746154464652967,
+          "compression_p95_pct": 41.2958850881192,
+          "shear_p95_deg": 39.70883635027375
+        }
+      },
+      "ipc_sim": 2,
+      "display_sim": 6,
+      "display_target": 49,
+      "by_panel": {
+        "front_0": 3,
+        "stand": 18,
+        "back": 8,
+        "sleeve_4": 8,
+        "front_3": 12
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.190417431356937,
+      "seam_p95_mm": 0.2893053958939785,
+      "max_gap_mm": 0.7264155056305206,
+      "sleeve_turn_p90_deg": 17.790409612894305,
+      "quad_fallbacks": 0,
+      "last_residue": 4.086368554824389,
+      "ms": 150.0,
+      "collider_max_mm": 34.97206771198082,
+      "collider_p95_mm": 33.36230702273268,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 16.539877074552116,
+          "compression_p95_pct": 18.326201763832152,
+          "shear_p95_deg": 17.4935393022945
+        },
+        "sleeve": {
+          "extension_p95_pct": 18.540343037525993,
+          "compression_p95_pct": 22.19368501431864,
+          "shear_p95_deg": 21.02934850528889
+        },
+        "yoke": {
+          "extension_p95_pct": 14.913149411034276,
+          "compression_p95_pct": 9.565580480030574,
+          "shear_p95_deg": 11.818164787957134
+        },
+        "front": {
+          "extension_p95_pct": 10.387214396262024,
+          "compression_p95_pct": 7.972149736406588,
+          "shear_p95_deg": 9.238561496766051
+        },
+        "cuff": {
+          "extension_p95_pct": 55.97843729077364,
+          "compression_p95_pct": 61.41166981768122,
+          "shear_p95_deg": 59.71471083014925
+        }
+      },
+      "ipc_sim": 2,
+      "display_sim": 12,
+      "display_target": 2442,
+      "by_panel": {
+        "stand": 173,
+        "front_0": 330,
+        "leaf": 67,
+        "sleeve_4": 548,
+        "cuff_8": 79,
+        "front_3": 625,
+        "sleeve_5": 487,
+        "cuff_9": 133
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.880642558731615,
+      "seam_p95_mm": 0.2893053963787372,
+      "max_gap_mm": 0.726415505558111,
+      "sleeve_turn_p90_deg": 19.5637951789179,
+      "quad_fallbacks": 0,
+      "last_residue": 8.515857154956908,
+      "ms": 175.0,
+      "collider_max_mm": 68.52456146561323,
+      "collider_p95_mm": 65.36405110107683,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 18.406461020714357,
+          "compression_p95_pct": 20.388314272535208,
+          "shear_p95_deg": 19.658898828401547
+        },
+        "sleeve": {
+          "extension_p95_pct": 22.461217835144403,
+          "compression_p95_pct": 26.741992784836828,
+          "shear_p95_deg": 25.749263936675728
+        },
+        "yoke": {
+          "extension_p95_pct": 15.020214390264275,
+          "compression_p95_pct": 9.62847283720006,
+          "shear_p95_deg": 11.899079139928492
+        },
+        "front": {
+          "extension_p95_pct": 10.459927090190769,
+          "compression_p95_pct": 8.038538942023917,
+          "shear_p95_deg": 9.231135478863177
+        },
+        "cuff": {
+          "extension_p95_pct": 84.37376525889998,
+          "compression_p95_pct": 66.5013575425727,
+          "shear_p95_deg": 66.36379802922397
+        }
+      },
+      "ipc_sim": 14,
+      "display_sim": 23,
+      "display_target": 2607,
+      "by_panel": {
+        "leaf": 129,
+        "stand": 173,
+        "front_0": 449,
+        "front_3": 562,
+        "sleeve_4": 653,
+        "back": 20,
+        "cuff_8": 73,
+        "sleeve_5": 468,
+        "cuff_9": 80
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.1902752338458855,
+      "seam_p95_mm": 0.28930539629560503,
+      "max_gap_mm": 0.7264155052385578,
+      "sleeve_turn_p90_deg": 20.54987090198337,
+      "quad_fallbacks": 0,
+      "last_residue": 3.11008872453684,
+      "ms": 200.0,
+      "collider_max_mm": 95.14356264702329,
+      "collider_p95_mm": 90.74835191918514,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 19.018165542556837,
+          "compression_p95_pct": 21.1803107099357,
+          "shear_p95_deg": 20.23322835038816
+        },
+        "sleeve": {
+          "extension_p95_pct": 23.36536771386686,
+          "compression_p95_pct": 27.428452404267496,
+          "shear_p95_deg": 26.372797734173698
+        },
+        "yoke": {
+          "extension_p95_pct": 15.065790553749137,
+          "compression_p95_pct": 9.699729269342727,
+          "shear_p95_deg": 11.945438799550379
+        },
+        "front": {
+          "extension_p95_pct": 10.447204141978608,
+          "compression_p95_pct": 7.941162829225763,
+          "shear_p95_deg": 9.27436151846047
+        },
+        "cuff": {
+          "extension_p95_pct": 93.62474514729456,
+          "compression_p95_pct": 67.25238537267705,
+          "shear_p95_deg": 67.45732134049815
+        }
+      },
+      "ipc_sim": 23,
+      "display_sim": 39,
+      "display_target": 2747,
+      "by_panel": {
+        "stand": 169,
+        "leaf": 145,
+        "front_3": 503,
+        "front_0": 510,
+        "sleeve_4": 771,
+        "back": 118,
+        "sleeve_5": 474,
+        "cuff_9": 57
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.262857711589982,
+      "seam_p95_mm": 0.2893053958044436,
+      "max_gap_mm": 0.7264155062539792,
+      "sleeve_turn_p90_deg": 20.308392138789312,
+      "quad_fallbacks": 0,
+      "last_residue": 4.335780977937378,
+      "ms": 225.0,
+      "collider_max_mm": 101.71870774120427,
+      "collider_p95_mm": 97.00676579325528,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 19.035815315103175,
+          "compression_p95_pct": 21.076651054606078,
+          "shear_p95_deg": 20.199957479625546
+        },
+        "sleeve": {
+          "extension_p95_pct": 22.759375283183665,
+          "compression_p95_pct": 26.940155626808103,
+          "shear_p95_deg": 25.72933524058424
+        },
+        "yoke": {
+          "extension_p95_pct": 15.057780502706935,
+          "compression_p95_pct": 9.819269686574378,
+          "shear_p95_deg": 11.932464400210922
+        },
+        "front": {
+          "extension_p95_pct": 10.502399647308996,
+          "compression_p95_pct": 7.952651793052897,
+          "shear_p95_deg": 9.341868791997626
+        },
+        "cuff": {
+          "extension_p95_pct": 79.82391605696296,
+          "compression_p95_pct": 66.09282660037282,
+          "shear_p95_deg": 65.76277564298773
+        }
+      },
+      "ipc_sim": 27,
+      "display_sim": 50,
+      "display_target": 2742,
+      "by_panel": {
+        "leaf": 135,
+        "stand": 164,
+        "front_3": 475,
+        "front_0": 521,
+        "sleeve_4": 795,
+        "back": 152,
+        "sleeve_5": 461,
+        "cuff_9": 39
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.522029637771653,
+      "seam_p95_mm": 0.2893053964201,
+      "max_gap_mm": 0.7264155052204265,
+      "sleeve_turn_p90_deg": 20.514984721674477,
+      "quad_fallbacks": 0,
+      "last_residue": 4.2633598712170615,
+      "ms": 250.0,
+      "collider_max_mm": 91.88500995521244,
+      "collider_p95_mm": 87.64069138132737,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 19.47894841601498,
+          "compression_p95_pct": 21.65305576351436,
+          "shear_p95_deg": 20.723165114597126
+        },
+        "sleeve": {
+          "extension_p95_pct": 23.343364073077538,
+          "compression_p95_pct": 27.451379818551636,
+          "shear_p95_deg": 26.22787619283175
+        },
+        "yoke": {
+          "extension_p95_pct": 15.082861604412845,
+          "compression_p95_pct": 9.99606528457523,
+          "shear_p95_deg": 12.015469300133795
+        },
+        "front": {
+          "extension_p95_pct": 10.522973888417877,
+          "compression_p95_pct": 8.065444021642115,
+          "shear_p95_deg": 9.331177613926798
+        },
+        "cuff": {
+          "extension_p95_pct": 76.6783198171187,
+          "compression_p95_pct": 66.63962275044793,
+          "shear_p95_deg": 65.641295979539
+        }
+      },
+      "ipc_sim": 48,
+      "display_sim": 59,
+      "display_target": 2820,
+      "by_panel": {
+        "stand": 173,
+        "leaf": 142,
+        "front_3": 561,
+        "front_0": 458,
+        "sleeve_4": 791,
+        "back": 150,
+        "sleeve_5": 487,
+        "cuff_9": 58
+      }
+    }
+  ],
+  "wave30": [
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.696328623923411,
+      "seam_p95_mm": 0.2893053961672414,
+      "max_gap_mm": 0.7264155059890454,
+      "sleeve_turn_p90_deg": 13.059883910112793,
+      "quad_fallbacks": 0,
+      "last_residue": 0.02173613144627498,
+      "ms": 0.0,
+      "collider_max_mm": 0.005020571083060205,
+      "collider_p95_mm": 0.004365186135896519,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.83415873232046,
+          "compression_p95_pct": 12.131639735169886,
+          "shear_p95_deg": 12.025269909509301
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.465304958235638,
+          "compression_p95_pct": 16.561057395284713,
+          "shear_p95_deg": 14.438178694995855
+        },
+        "yoke": {
+          "extension_p95_pct": 14.788073658578128,
+          "compression_p95_pct": 9.419258350664888,
+          "shear_p95_deg": 11.639444709885458
+        },
+        "front": {
+          "extension_p95_pct": 10.033169390221321,
+          "compression_p95_pct": 8.935052640903592,
+          "shear_p95_deg": 10.11442476999075
+        },
+        "cuff": {
+          "extension_p95_pct": 14.627790234770611,
+          "compression_p95_pct": 18.507459372181714,
+          "shear_p95_deg": 15.793314155724891
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.695109538824862,
+      "seam_p95_mm": 0.28930539597659566,
+      "max_gap_mm": 0.72641550564613,
+      "sleeve_turn_p90_deg": 13.007934843686401,
+      "quad_fallbacks": 0,
+      "last_residue": 0.024527592452801474,
+      "ms": 8.333333333333334,
+      "collider_max_mm": 0.005015372768003203,
+      "collider_p95_mm": 0.004350313207101416,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.86783440741261,
+          "compression_p95_pct": 12.181492171015588,
+          "shear_p95_deg": 12.078966420917634
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.395803576022761,
+          "compression_p95_pct": 16.63740561837239,
+          "shear_p95_deg": 14.431826211222857
+        },
+        "yoke": {
+          "extension_p95_pct": 14.721910437982055,
+          "compression_p95_pct": 9.448811613272055,
+          "shear_p95_deg": 11.62594269707813
+        },
+        "front": {
+          "extension_p95_pct": 10.04687473770478,
+          "compression_p95_pct": 8.906143309307096,
+          "shear_p95_deg": 10.121653258826694
+        },
+        "cuff": {
+          "extension_p95_pct": 14.56924586928283,
+          "compression_p95_pct": 18.492042480439412,
+          "shear_p95_deg": 15.997248443897465
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.693814120149412,
+      "seam_p95_mm": 0.2893053962516783,
+      "max_gap_mm": 0.7264155057508974,
+      "sleeve_turn_p90_deg": 13.315755111790548,
+      "quad_fallbacks": 0,
+      "last_residue": 0.023869507297382304,
+      "ms": 16.666666666666668,
+      "collider_max_mm": 0.005006588159711493,
+      "collider_p95_mm": 0.004392603556027667,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.905054519177877,
+          "compression_p95_pct": 12.281943133377485,
+          "shear_p95_deg": 12.114105641368395
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.4177151551215,
+          "compression_p95_pct": 16.681444282128165,
+          "shear_p95_deg": 14.346576312751505
+        },
+        "yoke": {
+          "extension_p95_pct": 14.694464840637123,
+          "compression_p95_pct": 9.448459436959004,
+          "shear_p95_deg": 11.605087323349355
+        },
+        "front": {
+          "extension_p95_pct": 10.053985543029496,
+          "compression_p95_pct": 8.833733203437612,
+          "shear_p95_deg": 10.049813992121326
+        },
+        "cuff": {
+          "extension_p95_pct": 14.914806082455772,
+          "compression_p95_pct": 18.70578468090877,
+          "shear_p95_deg": 16.30717077541029
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.693814924167051,
+      "seam_p95_mm": 0.2893053961237265,
+      "max_gap_mm": 0.7264155059313229,
+      "sleeve_turn_p90_deg": 13.613698287726653,
+      "quad_fallbacks": 0,
+      "last_residue": 0.012158536108204318,
+      "ms": 25.0,
+      "collider_max_mm": 0.00501829881517714,
+      "collider_p95_mm": 0.0043162020342558975,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 11.95965118799186,
+          "compression_p95_pct": 12.388089243540442,
+          "shear_p95_deg": 12.175362602953614
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.393113263681968,
+          "compression_p95_pct": 16.92304085455378,
+          "shear_p95_deg": 14.334064865843557
+        },
+        "yoke": {
+          "extension_p95_pct": 14.714827505362454,
+          "compression_p95_pct": 9.280737562555203,
+          "shear_p95_deg": 11.518227924103176
+        },
+        "front": {
+          "extension_p95_pct": 10.040707582618708,
+          "compression_p95_pct": 8.801975828432985,
+          "shear_p95_deg": 9.96967697112891
+        },
+        "cuff": {
+          "extension_p95_pct": 15.074127980781702,
+          "compression_p95_pct": 18.917022297210696,
+          "shear_p95_deg": 17.11955684052747
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.6946683559395055,
+      "seam_p95_mm": 0.28930539675128747,
+      "max_gap_mm": 0.7264155058362111,
+      "sleeve_turn_p90_deg": 13.9437530975288,
+      "quad_fallbacks": 0,
+      "last_residue": 0.017887814998801214,
+      "ms": 33.333333333333336,
+      "collider_max_mm": 0.05823616720733418,
+      "collider_p95_mm": 0.05514380552701216,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.01814299458156,
+          "compression_p95_pct": 12.560665418902966,
+          "shear_p95_deg": 12.230574052154708
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.317681642640405,
+          "compression_p95_pct": 17.083944724393167,
+          "shear_p95_deg": 14.355842237474638
+        },
+        "yoke": {
+          "extension_p95_pct": 14.753257574516232,
+          "compression_p95_pct": 9.188438165881607,
+          "shear_p95_deg": 11.502569437819874
+        },
+        "front": {
+          "extension_p95_pct": 10.02735569757146,
+          "compression_p95_pct": 8.718924155571607,
+          "shear_p95_deg": 9.911284178406412
+        },
+        "cuff": {
+          "extension_p95_pct": 15.58747422186977,
+          "compression_p95_pct": 19.571579572150213,
+          "shear_p95_deg": 18.084128007812662
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.7506676920441935,
+      "seam_p95_mm": 0.2893053963316405,
+      "max_gap_mm": 0.726415505988409,
+      "sleeve_turn_p90_deg": 14.276289342101599,
+      "quad_fallbacks": 0,
+      "last_residue": 0.019749480568879155,
+      "ms": 41.666666666666664,
+      "collider_max_mm": 0.005018888422561837,
+      "collider_p95_mm": 0.004395005119385808,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.134759045032572,
+          "compression_p95_pct": 12.864202765549107,
+          "shear_p95_deg": 12.396572164780602
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.22480008980336,
+          "compression_p95_pct": 17.276911098624474,
+          "shear_p95_deg": 14.482005449102584
+        },
+        "yoke": {
+          "extension_p95_pct": 14.780596366803517,
+          "compression_p95_pct": 9.236826907144312,
+          "shear_p95_deg": 11.53147163212858
+        },
+        "front": {
+          "extension_p95_pct": 9.999804396144603,
+          "compression_p95_pct": 8.646387179474408,
+          "shear_p95_deg": 9.826139185869723
+        },
+        "cuff": {
+          "extension_p95_pct": 16.0436755403752,
+          "compression_p95_pct": 21.138616413964044,
+          "shear_p95_deg": 19.600033292941383
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.780609636802459,
+      "seam_p95_mm": 0.289305396260343,
+      "max_gap_mm": 0.7264155057185354,
+      "sleeve_turn_p90_deg": 15.072085399700367,
+      "quad_fallbacks": 0,
+      "last_residue": 0.07867400375483659,
+      "ms": 50.0,
+      "collider_max_mm": 0.0050183208349034655,
+      "collider_p95_mm": 0.004348434316036918,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.288089432841186,
+          "compression_p95_pct": 13.138764423477719,
+          "shear_p95_deg": 12.695615531115603
+        },
+        "sleeve": {
+          "extension_p95_pct": 13.196587627814104,
+          "compression_p95_pct": 17.408659371314922,
+          "shear_p95_deg": 14.565022999075214
+        },
+        "yoke": {
+          "extension_p95_pct": 14.775920699745216,
+          "compression_p95_pct": 9.115993449000506,
+          "shear_p95_deg": 11.499435882658656
+        },
+        "front": {
+          "extension_p95_pct": 9.942125508507567,
+          "compression_p95_pct": 8.447483889312844,
+          "shear_p95_deg": 9.718634728290441
+        },
+        "cuff": {
+          "extension_p95_pct": 17.414051831752516,
+          "compression_p95_pct": 23.488773994035846,
+          "shear_p95_deg": 21.545924118920322
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 0,
+      "display_target": 0,
+      "by_panel": {}
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.835946405829343,
+      "seam_p95_mm": 0.28930539600774996,
+      "max_gap_mm": 0.7264155058409417,
+      "sleeve_turn_p90_deg": 15.312917337672754,
+      "quad_fallbacks": 0,
+      "last_residue": 0.2823887783228961,
+      "ms": 58.333333333333336,
+      "collider_max_mm": 0.005021084145884956,
+      "collider_p95_mm": 0.004402100407829872,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 12.702940412733055,
+          "compression_p95_pct": 13.64261099750784,
+          "shear_p95_deg": 13.003067063361586
+        },
+        "sleeve": {
+          "extension_p95_pct": 14.411063292445526,
+          "compression_p95_pct": 17.915578085935664,
+          "shear_p95_deg": 15.279001396985452
+        },
+        "yoke": {
+          "extension_p95_pct": 14.778852422251166,
+          "compression_p95_pct": 8.96253431536849,
+          "shear_p95_deg": 11.559259547847047
+        },
+        "front": {
+          "extension_p95_pct": 9.849706091952637,
+          "compression_p95_pct": 8.215671090680235,
+          "shear_p95_deg": 9.498624287468287
+        },
+        "cuff": {
+          "extension_p95_pct": 18.303193036031406,
+          "compression_p95_pct": 23.66698180098371,
+          "shear_p95_deg": 22.319859410448288
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 6,
+      "display_target": 6,
+      "by_panel": {
+        "sleeve_4": 6
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 4.959039209750289,
+      "seam_p95_mm": 0.2893053960603815,
+      "max_gap_mm": 0.7264155062459661,
+      "sleeve_turn_p90_deg": 15.338084765943012,
+      "quad_fallbacks": 0,
+      "last_residue": 0.04217409812429796,
+      "ms": 66.66666666666667,
+      "collider_max_mm": 0.005018346839358471,
+      "collider_p95_mm": 0.004404209917807943,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 13.06172743397647,
+          "compression_p95_pct": 14.029527600083602,
+          "shear_p95_deg": 13.26866477915261
+        },
+        "sleeve": {
+          "extension_p95_pct": 14.853009472184468,
+          "compression_p95_pct": 17.307610587043158,
+          "shear_p95_deg": 15.174333178572187
+        },
+        "yoke": {
+          "extension_p95_pct": 14.786749983108699,
+          "compression_p95_pct": 8.818100697047532,
+          "shear_p95_deg": 11.428601712975276
+        },
+        "front": {
+          "extension_p95_pct": 9.810971302686347,
+          "compression_p95_pct": 8.010381437601694,
+          "shear_p95_deg": 9.277216190032735
+        },
+        "cuff": {
+          "extension_p95_pct": 21.799550257409233,
+          "compression_p95_pct": 29.194952384476252,
+          "shear_p95_deg": 27.164058901103072
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 6,
+      "display_target": 6,
+      "by_panel": {
+        "sleeve_4": 6
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.263651329826735,
+      "seam_p95_mm": 0.28930539625321366,
+      "max_gap_mm": 0.7264155056008128,
+      "sleeve_turn_p90_deg": 15.698437838847806,
+      "quad_fallbacks": 0,
+      "last_residue": 0.1967251321601499,
+      "ms": 75.0,
+      "collider_max_mm": 0.02975503673325665,
+      "collider_p95_mm": 0.004406109168031409,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 14.665630021663153,
+          "compression_p95_pct": 15.962997385881927,
+          "shear_p95_deg": 14.902915105627393
+        },
+        "sleeve": {
+          "extension_p95_pct": 16.584411036243505,
+          "compression_p95_pct": 20.18153335696201,
+          "shear_p95_deg": 17.65686038668114
+        },
+        "yoke": {
+          "extension_p95_pct": 14.973052104327362,
+          "compression_p95_pct": 8.95916821376944,
+          "shear_p95_deg": 11.47889860608186
+        },
+        "front": {
+          "extension_p95_pct": 9.772928895636669,
+          "compression_p95_pct": 7.899388693533852,
+          "shear_p95_deg": 9.148012580134125
+        },
+        "cuff": {
+          "extension_p95_pct": 36.568489292020736,
+          "compression_p95_pct": 49.79784404638086,
+          "shear_p95_deg": 46.552210515068
+        }
+      },
+      "ipc_sim": 0,
+      "display_sim": 6,
+      "display_target": 6,
+      "by_panel": {
+        "sleeve_4": 6
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.420740522156673,
+      "seam_p95_mm": 0.2893053959752216,
+      "max_gap_mm": 0.7264155052435809,
+      "sleeve_turn_p90_deg": 15.977203629334126,
+      "quad_fallbacks": 0,
+      "last_residue": 1.5205408165710326,
+      "ms": 83.33333333333333,
+      "collider_max_mm": 14.00285906319734,
+      "collider_p95_mm": 13.453154431709669,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 15.156963825927553,
+          "compression_p95_pct": 16.47886601978339,
+          "shear_p95_deg": 15.537638528735027
+        },
+        "sleeve": {
+          "extension_p95_pct": 17.17976740626495,
+          "compression_p95_pct": 20.725285673981876,
+          "shear_p95_deg": 18.625257530364998
+        },
+        "yoke": {
+          "extension_p95_pct": 15.201873983347985,
+          "compression_p95_pct": 8.93260634024878,
+          "shear_p95_deg": 11.548018758995378
+        },
+        "front": {
+          "extension_p95_pct": 9.746287991453789,
+          "compression_p95_pct": 7.836200023536915,
+          "shear_p95_deg": 9.098710874683833
+        },
+        "cuff": {
+          "extension_p95_pct": 38.298390076991154,
+          "compression_p95_pct": 51.85567057806556,
+          "shear_p95_deg": 47.90358068452674
+        }
+      },
+      "ipc_sim": 6,
+      "display_sim": 16,
+      "display_target": 643,
+      "by_panel": {
+        "sleeve_4": 6,
+        "sleeve_5": 437,
+        "cuff_9": 200
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 5.7436613285476055,
+      "seam_p95_mm": 0.2893053962363348,
+      "max_gap_mm": 0.7264155060301865,
+      "sleeve_turn_p90_deg": 16.259936285642148,
+      "quad_fallbacks": 0,
+      "last_residue": 1.8462258119987647,
+      "ms": 91.66666666666667,
+      "collider_max_mm": 15.725578464762705,
+      "collider_p95_mm": 15.115193082134967,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 15.645154914056098,
+          "compression_p95_pct": 17.466450111418908,
+          "shear_p95_deg": 16.263874476065936
+        },
+        "sleeve": {
+          "extension_p95_pct": 18.030368465008813,
+          "compression_p95_pct": 22.264327801792025,
+          "shear_p95_deg": 20.193762989171084
+        },
+        "yoke": {
+          "extension_p95_pct": 15.498249919234809,
+          "compression_p95_pct": 9.156000540657194,
+          "shear_p95_deg": 11.610767217852773
+        },
+        "front": {
+          "extension_p95_pct": 9.752319697678313,
+          "compression_p95_pct": 7.748289098515407,
+          "shear_p95_deg": 8.951738853224827
+        },
+        "cuff": {
+          "extension_p95_pct": 34.991257722063445,
+          "compression_p95_pct": 52.57748850474668,
+          "shear_p95_deg": 48.495804407394594
+        }
+      },
+      "ipc_sim": 2,
+      "display_sim": 11,
+      "display_target": 647,
+      "by_panel": {
+        "sleeve_4": 6,
+        "sleeve_5": 455,
+        "cuff_9": 186
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.145649277660976,
+      "seam_p95_mm": 0.28930539578024345,
+      "max_gap_mm": 0.7264155055642628,
+      "sleeve_turn_p90_deg": 16.696012073751703,
+      "quad_fallbacks": 0,
+      "last_residue": 4.0070313296182825,
+      "ms": 100.0,
+      "collider_max_mm": 18.508305664017232,
+      "collider_p95_mm": 17.756754562335534,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 16.507781429146586,
+          "compression_p95_pct": 18.691711502140183,
+          "shear_p95_deg": 17.41925855003208
+        },
+        "sleeve": {
+          "extension_p95_pct": 19.451318316802666,
+          "compression_p95_pct": 23.92403098312933,
+          "shear_p95_deg": 21.67965436453236
+        },
+        "yoke": {
+          "extension_p95_pct": 15.80296528709238,
+          "compression_p95_pct": 9.117485492231353,
+          "shear_p95_deg": 11.878840576292522
+        },
+        "front": {
+          "extension_p95_pct": 9.755881112533004,
+          "compression_p95_pct": 7.68528011196608,
+          "shear_p95_deg": 8.813531049991417
+        },
+        "cuff": {
+          "extension_p95_pct": 38.642908450781626,
+          "compression_p95_pct": 55.424127486016964,
+          "shear_p95_deg": 52.49611588428721
+        }
+      },
+      "ipc_sim": 15,
+      "display_sim": 22,
+      "display_target": 585,
+      "by_panel": {
+        "sleeve_5": 435,
+        "cuff_9": 150
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.424943205289024,
+      "seam_p95_mm": 0.2893053964390566,
+      "max_gap_mm": 0.7264155059895089,
+      "sleeve_turn_p90_deg": 16.851971212290284,
+      "quad_fallbacks": 0,
+      "last_residue": 3.5205476791273567,
+      "ms": 108.33333333333333,
+      "collider_max_mm": 37.321377871752354,
+      "collider_p95_mm": 35.834356409687395,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 17.026131272207966,
+          "compression_p95_pct": 19.62321953540354,
+          "shear_p95_deg": 18.056901963508167
+        },
+        "sleeve": {
+          "extension_p95_pct": 20.279905143886698,
+          "compression_p95_pct": 24.971131729319744,
+          "shear_p95_deg": 22.504870756884515
+        },
+        "yoke": {
+          "extension_p95_pct": 16.1242784022244,
+          "compression_p95_pct": 9.171367713216029,
+          "shear_p95_deg": 11.842716644969855
+        },
+        "front": {
+          "extension_p95_pct": 9.791595389755315,
+          "compression_p95_pct": 7.707171484774649,
+          "shear_p95_deg": 8.82535198932777
+        },
+        "cuff": {
+          "extension_p95_pct": 39.954573219562114,
+          "compression_p95_pct": 53.96734936608647,
+          "shear_p95_deg": 51.73511440209415
+        }
+      },
+      "ipc_sim": 11,
+      "display_sim": 35,
+      "display_target": 889,
+      "by_panel": {
+        "front_0": 2,
+        "sleeve_4": 16,
+        "cuff_8": 124,
+        "sleeve_5": 655,
+        "cuff_9": 92
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 6.731333626327028,
+      "seam_p95_mm": 0.289305396147939,
+      "max_gap_mm": 0.726415505285657,
+      "sleeve_turn_p90_deg": 17.193544019264326,
+      "quad_fallbacks": 0,
+      "last_residue": 4.448195908574757,
+      "ms": 116.66666666666667,
+      "collider_max_mm": 44.02199708918353,
+      "collider_p95_mm": 42.29310719930794,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 17.829220168062314,
+          "compression_p95_pct": 20.596891422236936,
+          "shear_p95_deg": 19.08422164267445
+        },
+        "sleeve": {
+          "extension_p95_pct": 21.620675321582162,
+          "compression_p95_pct": 26.636831595146116,
+          "shear_p95_deg": 23.973849677871538
+        },
+        "yoke": {
+          "extension_p95_pct": 16.280500989657103,
+          "compression_p95_pct": 9.017986483241419,
+          "shear_p95_deg": 11.818869576907934
+        },
+        "front": {
+          "extension_p95_pct": 9.797991614669936,
+          "compression_p95_pct": 7.739677605694752,
+          "shear_p95_deg": 8.860000920049446
+        },
+        "cuff": {
+          "extension_p95_pct": 40.41688266002308,
+          "compression_p95_pct": 55.08096358343507,
+          "shear_p95_deg": 51.893550602875024
+        }
+      },
+      "ipc_sim": 21,
+      "display_sim": 59,
+      "display_target": 1046,
+      "by_panel": {
+        "front_0": 8,
+        "sleeve_4": 59,
+        "cuff_8": 157,
+        "sleeve_5": 730,
+        "cuff_9": 92
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.099490445206123,
+      "seam_p95_mm": 0.28930539617127266,
+      "max_gap_mm": 0.7264155057193598,
+      "sleeve_turn_p90_deg": 17.150509667935413,
+      "quad_fallbacks": 0,
+      "last_residue": 6.160484657324292,
+      "ms": 125.0,
+      "collider_max_mm": 59.39751833448792,
+      "collider_p95_mm": 57.0468171273716,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 18.684235465557006,
+          "compression_p95_pct": 21.60705670145888,
+          "shear_p95_deg": 20.063020102829928
+        },
+        "sleeve": {
+          "extension_p95_pct": 22.912606794713138,
+          "compression_p95_pct": 28.10770109033936,
+          "shear_p95_deg": 25.070686906809048
+        },
+        "yoke": {
+          "extension_p95_pct": 16.34808029445749,
+          "compression_p95_pct": 8.925232447805307,
+          "shear_p95_deg": 11.590980156646676
+        },
+        "front": {
+          "extension_p95_pct": 9.853678852394848,
+          "compression_p95_pct": 7.7051308118335475,
+          "shear_p95_deg": 8.855428838069626
+        },
+        "cuff": {
+          "extension_p95_pct": 43.845909339327605,
+          "compression_p95_pct": 56.514628560405036,
+          "shear_p95_deg": 54.20699893117066
+        }
+      },
+      "ipc_sim": 17,
+      "display_sim": 50,
+      "display_target": 1118,
+      "by_panel": {
+        "sleeve_4": 85,
+        "front_0": 11,
+        "cuff_8": 118,
+        "sleeve_5": 798,
+        "cuff_9": 106
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.315338263340784,
+      "seam_p95_mm": 0.2893053961780421,
+      "max_gap_mm": 0.7264155057532804,
+      "sleeve_turn_p90_deg": 17.258191136497697,
+      "quad_fallbacks": 0,
+      "last_residue": 9.350024581614214,
+      "ms": 133.33333333333334,
+      "collider_max_mm": 86.74343830543447,
+      "collider_p95_mm": 83.13396293345487,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 19.17142389736671,
+          "compression_p95_pct": 22.30831213156172,
+          "shear_p95_deg": 20.656872867887145
+        },
+        "sleeve": {
+          "extension_p95_pct": 23.469771447577028,
+          "compression_p95_pct": 29.156259059505608,
+          "shear_p95_deg": 25.94459942774863
+        },
+        "yoke": {
+          "extension_p95_pct": 16.650105540247743,
+          "compression_p95_pct": 8.759518937024199,
+          "shear_p95_deg": 11.562627172165818
+        },
+        "front": {
+          "extension_p95_pct": 9.85757903386268,
+          "compression_p95_pct": 7.7085342766004485,
+          "shear_p95_deg": 8.82236773023755
+        },
+        "cuff": {
+          "extension_p95_pct": 45.32441800506193,
+          "compression_p95_pct": 57.413239382556604,
+          "shear_p95_deg": 55.28036142982087
+        }
+      },
+      "ipc_sim": 7,
+      "display_sim": 66,
+      "display_target": 867,
+      "by_panel": {
+        "front_0": 17,
+        "sleeve_4": 134,
+        "cuff_8": 117,
+        "sleeve_5": 595,
+        "front_3": 4
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.6587196420214445,
+      "seam_p95_mm": 0.28930539629689944,
+      "max_gap_mm": 0.7264155053054356,
+      "sleeve_turn_p90_deg": 17.479524794451233,
+      "quad_fallbacks": 0,
+      "last_residue": 10.380392786501915,
+      "ms": 141.66667,
+      "collider_max_mm": 93.48734296427939,
+      "collider_p95_mm": 89.49359725129162,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 20.221864071132323,
+          "compression_p95_pct": 23.214246161487317,
+          "shear_p95_deg": 21.588597675302655
+        },
+        "sleeve": {
+          "extension_p95_pct": 24.644193952002965,
+          "compression_p95_pct": 31.17480633631638,
+          "shear_p95_deg": 27.6378863752624
+        },
+        "yoke": {
+          "extension_p95_pct": 17.14470070676242,
+          "compression_p95_pct": 8.778210617722909,
+          "shear_p95_deg": 11.232932593913095
+        },
+        "front": {
+          "extension_p95_pct": 9.902126236048376,
+          "compression_p95_pct": 7.725998706615006,
+          "shear_p95_deg": 8.80070658846801
+        },
+        "cuff": {
+          "extension_p95_pct": 46.74154911651792,
+          "compression_p95_pct": 57.729230924915576,
+          "shear_p95_deg": 54.8102847033697
+        }
+      },
+      "ipc_sim": 26,
+      "display_sim": 81,
+      "display_target": 838,
+      "by_panel": {
+        "front_0": 24,
+        "sleeve_4": 140,
+        "cuff_8": 109,
+        "sleeve_5": 538,
+        "front_3": 27
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 7.921084681924516,
+      "seam_p95_mm": 0.2893053959759085,
+      "max_gap_mm": 0.7264155061352129,
+      "sleeve_turn_p90_deg": 17.74545819469403,
+      "quad_fallbacks": 0,
+      "last_residue": 12.815723539257835,
+      "ms": 150.0,
+      "collider_max_mm": 112.99072719546486,
+      "collider_p95_mm": 108.07282420972315,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 21.21755502297847,
+          "compression_p95_pct": 23.900620893740772,
+          "shear_p95_deg": 22.28334897798217
+        },
+        "sleeve": {
+          "extension_p95_pct": 25.743739281010857,
+          "compression_p95_pct": 32.69352374945756,
+          "shear_p95_deg": 28.814143405599015
+        },
+        "yoke": {
+          "extension_p95_pct": 18.46642521807313,
+          "compression_p95_pct": 10.893270637351096,
+          "shear_p95_deg": 12.022673117025
+        },
+        "front": {
+          "extension_p95_pct": 9.734353620985905,
+          "compression_p95_pct": 7.801854085650326,
+          "shear_p95_deg": 8.80301881533153
+        },
+        "cuff": {
+          "extension_p95_pct": 47.48305226332199,
+          "compression_p95_pct": 58.38967742732789,
+          "shear_p95_deg": 55.59349055668182
+        }
+      },
+      "ipc_sim": 27,
+      "display_sim": 88,
+      "display_target": 924,
+      "by_panel": {
+        "front_0": 61,
+        "sleeve_4": 237,
+        "cuff_8": 101,
+        "back": 8,
+        "sleeve_5": 464,
+        "front_3": 53
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 8.294880485083,
+      "seam_p95_mm": 0.2893053964551653,
+      "max_gap_mm": 0.7264155059271091,
+      "sleeve_turn_p90_deg": 18.509626794582772,
+      "quad_fallbacks": 0,
+      "last_residue": 13.409669054101363,
+      "ms": 158.33333,
+      "collider_max_mm": 114.7680472402163,
+      "collider_p95_mm": 109.71981424305662,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 22.32712336063101,
+          "compression_p95_pct": 24.876125352489364,
+          "shear_p95_deg": 22.961043555300964
+        },
+        "sleeve": {
+          "extension_p95_pct": 27.441124361543505,
+          "compression_p95_pct": 33.586955021405174,
+          "shear_p95_deg": 30.16200327311159
+        },
+        "yoke": {
+          "extension_p95_pct": 19.08750308650967,
+          "compression_p95_pct": 10.564512044240484,
+          "shear_p95_deg": 11.83491739105639
+        },
+        "front": {
+          "extension_p95_pct": 9.966196451698757,
+          "compression_p95_pct": 7.809746334481401,
+          "shear_p95_deg": 8.777728907313486
+        },
+        "cuff": {
+          "extension_p95_pct": 49.42464997170535,
+          "compression_p95_pct": 58.040473238380805,
+          "shear_p95_deg": 55.04742328352159
+        }
+      },
+      "ipc_sim": 28,
+      "display_sim": 111,
+      "display_target": 1024,
+      "by_panel": {
+        "front_0": 91,
+        "sleeve_4": 264,
+        "cuff_8": 100,
+        "back": 8,
+        "yoke": 6,
+        "sleeve_5": 497,
+        "front_3": 58
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 8.633094082133578,
+      "seam_p95_mm": 0.2893053962809589,
+      "max_gap_mm": 0.7264155061306755,
+      "sleeve_turn_p90_deg": 18.90685075368361,
+      "quad_fallbacks": 0,
+      "last_residue": 13.894565121540596,
+      "ms": 166.66667,
+      "collider_max_mm": 119.23158346691021,
+      "collider_p95_mm": 113.85903087644192,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 23.153372204627175,
+          "compression_p95_pct": 25.66389927836157,
+          "shear_p95_deg": 23.77601922124468
+        },
+        "sleeve": {
+          "extension_p95_pct": 28.987523569640416,
+          "compression_p95_pct": 34.89499927669977,
+          "shear_p95_deg": 31.41994378653686
+        },
+        "yoke": {
+          "extension_p95_pct": 20.470996646977678,
+          "compression_p95_pct": 8.742181835061766,
+          "shear_p95_deg": 12.43785735657033
+        },
+        "front": {
+          "extension_p95_pct": 10.453349641249702,
+          "compression_p95_pct": 7.713098547387501,
+          "shear_p95_deg": 8.77293820132949
+        },
+        "cuff": {
+          "extension_p95_pct": 53.292731788482314,
+          "compression_p95_pct": 58.98900221506916,
+          "shear_p95_deg": 55.855109939164144
+        }
+      },
+      "ipc_sim": 53,
+      "display_sim": 116,
+      "display_target": 1060,
+      "by_panel": {
+        "front_0": 100,
+        "sleeve_4": 287,
+        "cuff_8": 100,
+        "back": 8,
+        "yoke": 6,
+        "sleeve_5": 493,
+        "front_3": 66
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 8.966550806236475,
+      "seam_p95_mm": 0.2893053963977254,
+      "max_gap_mm": 0.7264155052056908,
+      "sleeve_turn_p90_deg": 19.082047025940668,
+      "quad_fallbacks": 0,
+      "last_residue": 14.655145931857998,
+      "ms": 175.0,
+      "collider_max_mm": 124.38436966345553,
+      "collider_p95_mm": 118.56004279204114,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 23.77247490525067,
+          "compression_p95_pct": 26.407049774634718,
+          "shear_p95_deg": 24.438418468226807
+        },
+        "sleeve": {
+          "extension_p95_pct": 30.31203724975765,
+          "compression_p95_pct": 36.744170730696894,
+          "shear_p95_deg": 32.48763965793932
+        },
+        "yoke": {
+          "extension_p95_pct": 20.890270411970448,
+          "compression_p95_pct": 8.304185128317235,
+          "shear_p95_deg": 12.31116649575013
+        },
+        "front": {
+          "extension_p95_pct": 10.906858080642987,
+          "compression_p95_pct": 7.824554963060273,
+          "shear_p95_deg": 9.040205888711572
+        },
+        "cuff": {
+          "extension_p95_pct": 55.49550161282957,
+          "compression_p95_pct": 59.09306470536703,
+          "shear_p95_deg": 55.66989210903632
+        }
+      },
+      "ipc_sim": 39,
+      "display_sim": 129,
+      "display_target": 1083,
+      "by_panel": {
+        "front_0": 104,
+        "sleeve_4": 305,
+        "cuff_8": 100,
+        "yoke": 15,
+        "stand": 4,
+        "back": 8,
+        "sleeve_5": 479,
+        "front_3": 68
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 9.161813810490827,
+      "seam_p95_mm": 0.2893053964440712,
+      "max_gap_mm": 0.7264155058684421,
+      "sleeve_turn_p90_deg": 19.21498860263215,
+      "quad_fallbacks": 0,
+      "last_residue": 16.276031881154687,
+      "ms": 183.33333,
+      "collider_max_mm": 137.44018732578274,
+      "collider_p95_mm": 130.89586348537352,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 24.626880655578702,
+          "compression_p95_pct": 26.867952014333774,
+          "shear_p95_deg": 24.887583539313635
+        },
+        "sleeve": {
+          "extension_p95_pct": 31.191253478947466,
+          "compression_p95_pct": 37.48240088896533,
+          "shear_p95_deg": 33.3030647150616
+        },
+        "yoke": {
+          "extension_p95_pct": 22.577835805430496,
+          "compression_p95_pct": 8.2916233602371,
+          "shear_p95_deg": 13.235283699191015
+        },
+        "front": {
+          "extension_p95_pct": 11.115846048111669,
+          "compression_p95_pct": 7.832382628727995,
+          "shear_p95_deg": 9.195143813333624
+        },
+        "cuff": {
+          "extension_p95_pct": 58.08889225164013,
+          "compression_p95_pct": 58.50771289005628,
+          "shear_p95_deg": 55.36434610028446
+        }
+      },
+      "ipc_sim": 63,
+      "display_sim": 136,
+      "display_target": 1136,
+      "by_panel": {
+        "front_0": 121,
+        "sleeve_4": 374,
+        "cuff_8": 104,
+        "yoke": 16,
+        "stand": 7,
+        "back": 8,
+        "sleeve_5": 441,
+        "front_3": 65
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 9.56036045174004,
+      "seam_p95_mm": 0.289305396507924,
+      "max_gap_mm": 0.7264155059354367,
+      "sleeve_turn_p90_deg": 19.397314852688158,
+      "quad_fallbacks": 0,
+      "last_residue": 14.483085281622563,
+      "ms": 191.66667,
+      "collider_max_mm": 121.74640976107268,
+      "collider_p95_mm": 115.82419792394096,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 26.116123720206264,
+          "compression_p95_pct": 28.124597653033778,
+          "shear_p95_deg": 25.911113258614975
+        },
+        "sleeve": {
+          "extension_p95_pct": 32.7681575365525,
+          "compression_p95_pct": 39.34846164406562,
+          "shear_p95_deg": 35.072067669115825
+        },
+        "yoke": {
+          "extension_p95_pct": 24.234390711224467,
+          "compression_p95_pct": 8.497744598821583,
+          "shear_p95_deg": 14.261748973319838
+        },
+        "front": {
+          "extension_p95_pct": 11.168505315873258,
+          "compression_p95_pct": 8.013349362690429,
+          "shear_p95_deg": 9.359914740719995
+        },
+        "cuff": {
+          "extension_p95_pct": 59.91211333935609,
+          "compression_p95_pct": 58.73949103398787,
+          "shear_p95_deg": 55.700008582415485
+        }
+      },
+      "ipc_sim": 75,
+      "display_sim": 144,
+      "display_target": 1144,
+      "by_panel": {
+        "yoke": 21,
+        "stand": 13,
+        "front_0": 97,
+        "sleeve_4": 330,
+        "cuff_8": 101,
+        "back": 8,
+        "sleeve_5": 510,
+        "front_3": 64
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 9.815730278919377,
+      "seam_p95_mm": 0.28930539649541903,
+      "max_gap_mm": 0.7264155056335965,
+      "sleeve_turn_p90_deg": 19.598697720857796,
+      "quad_fallbacks": 0,
+      "last_residue": 14.992833614624697,
+      "ms": 200.0,
+      "collider_max_mm": 126.0996462877666,
+      "collider_p95_mm": 119.81371845989328,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 27.149140994628585,
+          "compression_p95_pct": 28.9616954969,
+          "shear_p95_deg": 26.753939928845345
+        },
+        "sleeve": {
+          "extension_p95_pct": 34.224384962317636,
+          "compression_p95_pct": 41.029991984686504,
+          "shear_p95_deg": 36.361231918995124
+        },
+        "yoke": {
+          "extension_p95_pct": 24.992793842967963,
+          "compression_p95_pct": 8.873797986836204,
+          "shear_p95_deg": 15.227783976946633
+        },
+        "front": {
+          "extension_p95_pct": 11.363643861699142,
+          "compression_p95_pct": 8.045756929088318,
+          "shear_p95_deg": 9.460246946140266
+        },
+        "cuff": {
+          "extension_p95_pct": 62.177703914142135,
+          "compression_p95_pct": 59.409077141051384,
+          "shear_p95_deg": 56.35744954121176
+        }
+      },
+      "ipc_sim": 65,
+      "display_sim": 155,
+      "display_target": 1148,
+      "by_panel": {
+        "yoke": 25,
+        "stand": 13,
+        "front_0": 96,
+        "sleeve_4": 349,
+        "cuff_8": 100,
+        "back": 8,
+        "front_3": 67,
+        "sleeve_5": 490
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 10.14434745742415,
+      "seam_p95_mm": 0.28930539644883246,
+      "max_gap_mm": 0.7264155054762056,
+      "sleeve_turn_p90_deg": 19.88121141729381,
+      "quad_fallbacks": 0,
+      "last_residue": 14.677183598513516,
+      "ms": 208.33333,
+      "collider_max_mm": 123.57593614596276,
+      "collider_p95_mm": 117.36558137503562,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 27.975162902641372,
+          "compression_p95_pct": 29.597599942800517,
+          "shear_p95_deg": 27.689493592300895
+        },
+        "sleeve": {
+          "extension_p95_pct": 36.13760295081778,
+          "compression_p95_pct": 42.2768942103659,
+          "shear_p95_deg": 38.02272184365444
+        },
+        "yoke": {
+          "extension_p95_pct": 26.57899848483925,
+          "compression_p95_pct": 8.43322127828457,
+          "shear_p95_deg": 16.00241581206255
+        },
+        "front": {
+          "extension_p95_pct": 11.456056219523015,
+          "compression_p95_pct": 7.981485988295502,
+          "shear_p95_deg": 9.356103748550412
+        },
+        "cuff": {
+          "extension_p95_pct": 65.75350781730302,
+          "compression_p95_pct": 59.1283744046484,
+          "shear_p95_deg": 55.83488173088318
+        }
+      },
+      "ipc_sim": 77,
+      "display_sim": 174,
+      "display_target": 1168,
+      "by_panel": {
+        "yoke": 29,
+        "stand": 15,
+        "front_0": 88,
+        "sleeve_4": 326,
+        "cuff_8": 98,
+        "back": 8,
+        "front_3": 73,
+        "sleeve_5": 531
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 10.547032483643038,
+      "seam_p95_mm": 0.2893053964829151,
+      "max_gap_mm": 0.7264155056256326,
+      "sleeve_turn_p90_deg": 20.07590626918895,
+      "quad_fallbacks": 0,
+      "last_residue": 13.069083719362046,
+      "ms": 216.66667,
+      "collider_max_mm": 111.09856958143847,
+      "collider_p95_mm": 105.41456499523746,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 29.046463577855942,
+          "compression_p95_pct": 30.65760658376891,
+          "shear_p95_deg": 28.701243808382795
+        },
+        "sleeve": {
+          "extension_p95_pct": 38.46100969352857,
+          "compression_p95_pct": 43.84851290238912,
+          "shear_p95_deg": 39.79807172531976
+        },
+        "yoke": {
+          "extension_p95_pct": 26.593667315064696,
+          "compression_p95_pct": 9.05971573536381,
+          "shear_p95_deg": 16.419848188787455
+        },
+        "front": {
+          "extension_p95_pct": 11.625651130501387,
+          "compression_p95_pct": 8.160383732782835,
+          "shear_p95_deg": 9.423639771794637
+        },
+        "cuff": {
+          "extension_p95_pct": 68.02074420399497,
+          "compression_p95_pct": 58.88816839912092,
+          "shear_p95_deg": 55.81783634892809
+        }
+      },
+      "ipc_sim": 86,
+      "display_sim": 187,
+      "display_target": 1198,
+      "by_panel": {
+        "yoke": 39,
+        "stand": 21,
+        "front_0": 75,
+        "sleeve_4": 287,
+        "cuff_8": 101,
+        "back": 8,
+        "front_3": 78,
+        "sleeve_5": 581,
+        "cuff_9": 8
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 10.909144072682674,
+      "seam_p95_mm": 0.2893053965026534,
+      "max_gap_mm": 0.7264155060887911,
+      "sleeve_turn_p90_deg": 20.200262442849098,
+      "quad_fallbacks": 0,
+      "last_residue": 11.413861074768677,
+      "ms": 225.0,
+      "collider_max_mm": 96.21009159192647,
+      "collider_p95_mm": 91.02948918964526,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 30.283613904542463,
+          "compression_p95_pct": 31.73066174181826,
+          "shear_p95_deg": 29.742714515464456
+        },
+        "sleeve": {
+          "extension_p95_pct": 40.378185953748215,
+          "compression_p95_pct": 45.24680887876525,
+          "shear_p95_deg": 41.56155690310127
+        },
+        "yoke": {
+          "extension_p95_pct": 27.028778177561374,
+          "compression_p95_pct": 9.90960491742319,
+          "shear_p95_deg": 16.70149363333941
+        },
+        "front": {
+          "extension_p95_pct": 12.198605221683783,
+          "compression_p95_pct": 8.472327408633253,
+          "shear_p95_deg": 9.810417887226395
+        },
+        "cuff": {
+          "extension_p95_pct": 68.53980299278687,
+          "compression_p95_pct": 58.42713969816648,
+          "shear_p95_deg": 55.94026978394009
+        }
+      },
+      "ipc_sim": 81,
+      "display_sim": 199,
+      "display_target": 1173,
+      "by_panel": {
+        "yoke": 47,
+        "stand": 25,
+        "sleeve_4": 232,
+        "front_0": 31,
+        "cuff_8": 104,
+        "back": 8,
+        "front_3": 84,
+        "sleeve_5": 631,
+        "cuff_9": 11
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 11.34049762798729,
+      "seam_p95_mm": 0.28930539594758287,
+      "max_gap_mm": 0.7264155052980665,
+      "sleeve_turn_p90_deg": 20.133027308139393,
+      "quad_fallbacks": 0,
+      "last_residue": 9.4453607119896,
+      "ms": 233.33333,
+      "collider_max_mm": 87.64920300961636,
+      "collider_p95_mm": 77.1644422787552,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 31.19842395973539,
+          "compression_p95_pct": 32.63471046898987,
+          "shear_p95_deg": 30.807615680341183
+        },
+        "sleeve": {
+          "extension_p95_pct": 41.675800862753746,
+          "compression_p95_pct": 46.46179546151674,
+          "shear_p95_deg": 42.77695958832314
+        },
+        "yoke": {
+          "extension_p95_pct": 26.666148128515978,
+          "compression_p95_pct": 9.939514853633312,
+          "shear_p95_deg": 16.625895149243966
+        },
+        "front": {
+          "extension_p95_pct": 12.900883135730318,
+          "compression_p95_pct": 8.794062600017304,
+          "shear_p95_deg": 10.285915552820594
+        },
+        "cuff": {
+          "extension_p95_pct": 68.98675603207626,
+          "compression_p95_pct": 59.37326200107306,
+          "shear_p95_deg": 56.354023879045656
+        }
+      },
+      "ipc_sim": 100,
+      "display_sim": 205,
+      "display_target": 1257,
+      "by_panel": {
+        "yoke": 51,
+        "stand": 27,
+        "front_0": 27,
+        "sleeve_4": 188,
+        "cuff_8": 102,
+        "back": 8,
+        "sleeve_5": 759,
+        "front_3": 80,
+        "cuff_9": 15
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 11.815882953131776,
+      "seam_p95_mm": 0.28930539606153544,
+      "max_gap_mm": 0.7264155059088019,
+      "sleeve_turn_p90_deg": 20.132415766583097,
+      "quad_fallbacks": 0,
+      "last_residue": 6.975530837644008,
+      "ms": 241.66667,
+      "collider_max_mm": 70.49080705604219,
+      "collider_p95_mm": 50.24123215744821,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 32.53124353687213,
+          "compression_p95_pct": 33.62710293686722,
+          "shear_p95_deg": 31.995602335100884
+        },
+        "sleeve": {
+          "extension_p95_pct": 42.416715795823684,
+          "compression_p95_pct": 48.614797691075815,
+          "shear_p95_deg": 44.541033191291774
+        },
+        "yoke": {
+          "extension_p95_pct": 25.944333862720352,
+          "compression_p95_pct": 9.93813837418649,
+          "shear_p95_deg": 15.7792397905196
+        },
+        "front": {
+          "extension_p95_pct": 13.449578154449233,
+          "compression_p95_pct": 8.972581799608284,
+          "shear_p95_deg": 10.585238500914748
+        },
+        "cuff": {
+          "extension_p95_pct": 72.07895222562468,
+          "compression_p95_pct": 59.84004188084011,
+          "shear_p95_deg": 56.55510949537178
+        }
+      },
+      "ipc_sim": 117,
+      "display_sim": 227,
+      "display_target": 1491,
+      "by_panel": {
+        "yoke": 57,
+        "stand": 33,
+        "front_0": 27,
+        "sleeve_4": 110,
+        "cuff_8": 121,
+        "sleeve_5": 944,
+        "front_3": 77,
+        "cuff_9": 122
+      }
+    },
+    {
+      "peak_pair": "s2_3",
+      "contact_nodes": 9394,
+      "controls": 2527,
+      "edge_p90_pct": 12.169756375845227,
+      "seam_p95_mm": 0.28930539642324365,
+      "max_gap_mm": 0.7264155057128716,
+      "sleeve_turn_p90_deg": 20.01481638593832,
+      "quad_fallbacks": 0,
+      "last_residue": 5.946303227035147,
+      "ms": 250.0,
+      "collider_max_mm": 58.565258419822264,
+      "collider_p95_mm": 31.285344329751045,
+      "regions": {
+        "all": {
+          "extension_p95_pct": 33.51318152122865,
+          "compression_p95_pct": 34.2201978681341,
+          "shear_p95_deg": 32.94987751772872
+        },
+        "sleeve": {
+          "extension_p95_pct": 43.429413499673196,
+          "compression_p95_pct": 49.154437027740514,
+          "shear_p95_deg": 45.44854046103036
+        },
+        "yoke": {
+          "extension_p95_pct": 25.138049668465428,
+          "compression_p95_pct": 9.406124941285068,
+          "shear_p95_deg": 15.012356777197041
+        },
+        "front": {
+          "extension_p95_pct": 13.57417165397679,
+          "compression_p95_pct": 9.167504765559615,
+          "shear_p95_deg": 10.604931094133024
+        },
+        "cuff": {
+          "extension_p95_pct": 73.27682660003427,
+          "compression_p95_pct": 60.59332169560348,
+          "shear_p95_deg": 57.285579548126435
+        }
+      },
+      "ipc_sim": 112,
+      "display_sim": 236,
+      "display_target": 1400,
+      "by_panel": {
+        "yoke": 59,
+        "stand": 34,
+        "sleeve_4": 31,
+        "front_0": 24,
+        "cuff_8": 102,
+        "sleeve_5": 932,
+        "front_3": 79,
+        "cuff_9": 139
+      }
+    }
+  ]
+}

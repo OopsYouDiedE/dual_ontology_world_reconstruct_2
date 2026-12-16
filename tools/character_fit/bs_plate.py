@@ -5,15 +5,14 @@ import numpy as np
 from scipy.interpolate import BSpline
 from PIL import Image,ImageDraw,ImageFont
 root=Path(__file__).resolve().parents[2]
-base=root/'artifacts/figure_fit/lab'/sys.argv[1]
-step=int(sys.argv[2])
 def basis(n,t):
     return BSpline.design_matrix(t*(n-2),np.r_[0,0,np.arange(n-1),n-2,n-2],2).toarray()
 def evaluate(c,y,x):
     return np.einsum('ki,ijl,mj->kml',basis(len(c),y),c,basis(c.shape[1],x),optimize=True)
 def array(path):
     return np.array([json.loads(line[2:]) for line in path.read_text().splitlines() if line.startswith('- [')])
-def convert(folder):
+def convert(folder,step,output=None,residual=None):
+    output=output or folder
     shapes=json.loads((folder/'layout.json').read_text())
     text=(folder/f'steps/step_{step}.yaml').read_text()
     obj=(folder/f'ipc_surf/surf_{step}.obj').read_text().splitlines()
@@ -53,28 +52,36 @@ def convert(folder):
     for file in sorted((folder/'seam').glob('*.yaml')):
         i,j=map(int,file.stem[1:].split('_'))
         def at(k,u,v):
-            return evaluate(controls[k],np.array([v]),np.array([u]))[0,0]
-        pair=[np.linalg.norm(at(i,u,v)-at(j,a,b))*1000 for u,v,a,b in array(file)]
+            c=controls[k]
+            return np.einsum('ri,ijl,rj->rl',basis(len(c),v),c,basis(c.shape[1],u),optimize=True)
+        u,v,a,b=array(file).T
+        pair=np.linalg.norm(at(i,u,v)-at(j,a,b),axis=1)*1000
         gaps.extend(pair)
         peak[file.stem]=max(pair)
-    log=(folder/'run.log').read_text(errors='replace')
-    if re.search(r'\bnan\b',log,re.I):raise ValueError('nonfinite')
-    np.array(vertices,'<f4').tofile(folder/'cloth.xyz')
-    np.array(tri,'<u4').tofile(folder/'cloth.tri')
-    np.array(bits,'u1').tofile(folder/'cloth.edges')
-    with (folder/'shirt.obj').open('w') as out:
+    fallbacks=0
+    if residual is None:
+        log=(folder/'run.log').read_text(errors='replace')
+        if re.search(r'\bnan\b',log,re.I):raise ValueError('nonfinite')
+        fallbacks=log.count('reach max iter.')
+        residual=float(re.findall(r'residue: ([0-9.e+-]+)',log)[-1])
+    np.array(vertices,'<f4').tofile(output/'cloth.xyz')
+    np.array(tri,'<u4').tofile(output/'cloth.tri')
+    np.array(bits,'u1').tofile(output/'cloth.edges')
+    with (output/'shirt.obj').open('w') as out:
         np.savetxt(out,vertices,fmt='v %.9f %.9f %.9f')
         np.savetxt(out,np.array(tri)+1,fmt='f %d %d %d')
     metrics=dict(peak_pair=max(peak,key=peak.get),contact_nodes=off,controls=sum(h*w for _,h,w in shapes),edge_p90_pct=np.percentile(strain,90),seam_p95_mm=np.percentile(gaps,95),
                  max_gap_mm=max(gaps),sleeve_turn_p90_deg=np.percentile(bends,90),
-                 quad_fallbacks=log.count('reach max iter.'),last_residue=float(re.findall(r'residue: ([0-9.e+-]+)',log)[-1]))
-    print(folder.name,metrics)
-    (folder/'metrics.json').write_text(json.dumps(metrics,indent=2))
+                 quad_fallbacks=fallbacks,last_residue=residual)
+    if output==folder:print(folder.name,metrics)
+    (output/'metrics.json').write_text(json.dumps(metrics,indent=2))
     return metrics
 
 if __name__=='__main__':
+    base=root/'artifacts/figure_fit/lab'/sys.argv[1]
+    step=int(sys.argv[2])
     names=sys.argv[3:] or ['light','plain','stiff']
-    rows=[convert(base/name) for name in names]
+    rows=[convert(base/name,step) for name in names]
     subprocess.run(['node',str(Path(__file__).with_suffix('.cjs')),base,*names],check=True)
     pic=Image.open(base/'plate.png')
     im=Image.new('RGB',(pic.width,pic.height+148),'#f6f1e7')

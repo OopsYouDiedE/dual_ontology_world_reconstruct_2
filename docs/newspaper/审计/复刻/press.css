@@ -1,5 +1,5 @@
 * { box-sizing:border-box }
-@font-face { font-family:PressReader; src:url("../../../../assets/newspaper/proofs/PressReader.ttf"); font-weight:200 900 }
+@font-face { font-family:PressReader; src:url("../../proofs/PressReader.ttf"); font-weight:200 900 }
 @font-face { font-family:PressBrush; src:url("type/PressBrush.woff"); }
 @font-face { font-family:PressKai; src:url("type/PressKai.woff"); }
 @font-face { font-family:PressSans; src:url("type/PressSans.woff"); font-weight:100 900 }

@@ -9,14 +9,14 @@ from fontTools.ttLib import TTFont
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 FONT = HERE.parents[1] / "fonts"
-ASSETS = ROOT / "assets/newspaper/proofs"
+ASSETS = ROOT / "docs/newspaper/proofs"
 TYPE = HERE / "type"
 ASSETS.mkdir(parents=True, exist_ok=True)
 TYPE.mkdir(exist_ok=True)
 sources = [
     next((HERE.parents[1] / "铁道与山水游览报").glob("1922_0319_第192期*.html")),
     HERE / "copy.js", HERE / "plates.js", HERE / "index.html", FONT / "letterpress_ink.js",
-    ROOT / "assets/newspaper/charter_1912/reading.json",
+    ROOT / "docs/newspaper/charter_1912/reading.json",
     ROOT / "framework/documents/NewspaperCatalog.gd",
     ROOT / "framework/ui/NewspaperReaderOverlay.gd",
     ROOT / "levels/sandbox/test_print_inspection/test_print_inspection.gd",

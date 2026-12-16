@@ -17,7 +17,7 @@ edition = 'en' if english else ''
 size = (1080,1368) if english else (1440,2084)
 output = Path('docs/trailer') / ('NP19_reading_EN.mp4' if english else 'NP19_reading.mp4')
 
-root = Path("assets/newspaper/proofs")
+root = Path("docs/newspaper/proofs")
 issue = next(r for r in json.loads((root / "index.json").read_text(encoding="utf8")) if r["id"]=="NP-19")
 sheets = [issue, *issue["continuations"]]
 digits = "〇一二三四五六七八九"

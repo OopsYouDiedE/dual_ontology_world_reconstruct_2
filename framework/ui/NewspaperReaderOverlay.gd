@@ -180,7 +180,7 @@ func _build_ui() -> void:
 	_backdrop.add_child(center)
 
 	_sheet = PanelContainer.new()
-	_press_theme.default_font = preload("res://assets/newspaper/proofs/PressText.tres")
+	_press_theme.default_font = preload("res://docs/newspaper/proofs/PressText.tres")
 	_sheet.name = "ParchmentSheet"
 	_sheet.custom_minimum_size = Vector2(920.0, 620.0)
 	_sheet.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -317,7 +317,7 @@ func _refresh_page() -> void:
 
 	if _show_cover:
 		var cover := TextureRect.new()
-		cover.texture = load("res://assets/newspaper/proofs/np_18.webp")
+		cover.texture = load("res://docs/newspaper/proofs/np_18.webp")
 		cover.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

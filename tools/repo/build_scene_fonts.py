@@ -65,7 +65,7 @@ def add_signs(font):
 
 # The writing face is kept whole. Only the UI face is subset for the runtime.
 needed = set(''.join(chr(i) for i in range(32,127)))
-for folder in ('framework','levels','interactables','gameplay','world','assets/newspaper'):
+for folder in ('framework','levels','interactables','gameplay','world','docs/newspaper/proofs','docs/newspaper/charter_1912'):
     for file in sorted((ROOT/folder).rglob('*')):
         if file.suffix in ('.gd','.tscn','.json','.tres'):
             needed.update(file.read_text(encoding='utf-8'))

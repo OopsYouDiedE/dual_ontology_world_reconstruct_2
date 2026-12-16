@@ -4,7 +4,7 @@
 
 ## 宣传主刊
 
-旧稿 `1922_0319_第192期_春季特大号.html` · [头版](../../../assets/newspaper/proofs/np_19.webp) · [第二版](../../../assets/newspaper/proofs/np_19_2.webp) · [第三版](../../../assets/newspaper/proofs/np_19_3.webp) · [第四版](../../../assets/newspaper/proofs/np_19_4.webp) · [原件对照与分镜](1922_0319_校版与分镜.md)
+旧稿 `1922_0319_第192期_春季特大号.html` · [头版](../proofs/np_19.webp) · [第二版](../proofs/np_19_2.webp) · [第三版](../proofs/np_19_3.webp) · [第四版](../proofs/np_19_4.webp) · [原件对照与分镜](1922_0319_校版与分镜.md)
 
 第192期是宣传主刊的新版样张，中文报幅 210 × 304 毫米。单色报纸，中文正文竖排，横题从右往左读。其他期次保留原有馆藏版式。
 

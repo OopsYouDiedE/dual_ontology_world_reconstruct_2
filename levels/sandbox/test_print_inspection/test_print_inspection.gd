@@ -1,15 +1,15 @@
 extends Control
 ## 报刊阅览入口。图版与按期排版的正文共用此场景。
 const PAGES: Array[Texture2D] = [
-	preload("res://assets/newspaper/charter_1912/cover.webp"),
-	preload("res://assets/newspaper/charter_1912/charter.webp"),
-	preload("res://assets/newspaper/charter_1912/charter_2.webp"),
-	preload("res://assets/newspaper/charter_1912/charter_3.webp"),
+	preload("res://docs/newspaper/charter_1912/cover.webp"),
+	preload("res://docs/newspaper/charter_1912/charter.webp"),
+	preload("res://docs/newspaper/charter_1912/charter_2.webp"),
+	preload("res://docs/newspaper/charter_1912/charter_3.webp"),
 ]
 
-const PROOFS = preload("res://assets/newspaper/proofs/index.json")
-const FACE = preload("res://assets/newspaper/proofs/PressText.tres")
-const DIRECTORY := "res://assets/newspaper/proofs/"
+const PROOFS = preload("res://docs/newspaper/proofs/index.json")
+const FACE = preload("res://docs/newspaper/proofs/PressText.tres")
+const DIRECTORY := "res://docs/newspaper/proofs/"
 enum Scale { FIT, WIDTH, ACTUAL }
 
 var _publication := 20
@@ -23,7 +23,7 @@ var _open := false
 var _reading := false
 var _text: Label
 var _center: CenterContainer
-const READ_PAGES = preload("res://assets/newspaper/charter_1912/reading.json")
+const READ_PAGES = preload("res://docs/newspaper/charter_1912/reading.json")
 var _paper: TextureRect
 var _scroll: ScrollContainer
 var _status: Label

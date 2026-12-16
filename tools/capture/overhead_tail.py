@@ -104,7 +104,7 @@ for f,(cam.location,cam.rotation_euler,cam.data.lens) in enumerate(poses,1):
     cam.data.keyframe_insert(data_path='lens',frame=f)
 
 # Use the publication proofs at their native aspect ratios, including the margins.
-proofs = Path('assets/newspaper/proofs').resolve()
+proofs = Path('docs/newspaper/proofs').resolve()
 
 
 def broadsheet(issue):

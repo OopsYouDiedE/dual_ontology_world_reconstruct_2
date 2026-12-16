@@ -4,7 +4,7 @@ const {pathToFileURL} = require("node:url");
 const path = require("node:path");
 const fs = require("node:fs");
 const assert = require("node:assert/strict");
-const dir = path.resolve(__dirname,"../../../../assets/newspaper/proofs");
+const dir = path.resolve(__dirname,"../../proofs");
 const url = pathToFileURL(path.join(__dirname,"index.html")).href;
 const ids = Array.from({length:39},(_,i)=>i===38?"SP-01":"NP-"+String(i+1).padStart(2,"0"));
 const output = [];

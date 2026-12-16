@@ -57,7 +57,7 @@ python tools/capture/mix_open_sky.py
 python tools/capture/overhead_release.py
 ```
 
-- [发布版重渲染](../../tools/capture/overhead_tail.py) 直接读取 [NP-29](../../assets/newspaper/proofs/np_29.webp)、[NP-19](../../assets/newspaper/proofs/np_19.webp)、[NP-06](../../assets/newspaper/proofs/np_06.webp) 三张 1800 像素宽的报页，按原比例贴到可弯曲的纸面。可把 `all` 换成从零开始的帧号列表（如 `0 120 165 198 269`）。[发布版合成](../../tools/capture/overhead_release.py) 按尾桨轨迹生成蒸汽，合成字幕并混音。加 `--preview 165 269` 可只导出对应静帧和混音。
+- [发布版重渲染](../../tools/capture/overhead_tail.py) 直接读取 [NP-29](../newspaper/proofs/np_29.webp)、[NP-19](../newspaper/proofs/np_19.webp)、[NP-06](../newspaper/proofs/np_06.webp) 三张 1800 像素宽的报页，按原比例贴到可弯曲的纸面。可把 `all` 换成从零开始的帧号列表（如 `0 120 165 198 269`）。[发布版合成](../../tools/capture/overhead_release.py) 按尾桨轨迹生成蒸汽，合成字幕并混音。加 `--preview 165 269` 可只导出对应静帧和混音。
 - [布景与模型脚本](../../tools/capture/open_sky.py) 默认读取 `~/Documents/learn_rebuilt/hill1915_kumotori_video/OurAlley_Kumotori_HisRenderStyle.blend`。全景工程、逐帧 PNG、WAV 和 MP4 输出至 `.runtime/pv2257/open_sky/`，保留原版。
 - [构图检查与独立导出](../../tools/capture/check_open_sky.py) 对变形后的模型做投影，前 75 帧每帧检查 36 条轮廓采样射线。第 145 帧以后视线回落，仅记高度，避免把镜头后方的顶点投影到画面。结果见 `framing.csv`。轮廓采样须配合成片目检。
 - [声音与合成](../../tools/capture/mix_open_sky.py) 生成 48 kHz 立体声，使用合成风噪、机件节拍、铰链摩擦和短回声。原片未混入配乐或对白，便于后续剪辑。

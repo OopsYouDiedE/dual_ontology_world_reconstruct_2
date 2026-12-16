@@ -90,4 +90,4 @@
 
 复刻页随库提供改名的字形子集，原始字库仍由 [fetch_fonts.py](../../fonts/fetch_fonts.py) 校验。各段先核字符表，再整段选字，标题缺字时整组改用同一款楷体或宋体。小题按显式标记着墨，细线、点线单独处理。阅读稿和竖排正文不套重缺墨。字体版权及 OFL 条款见[原始许可](../../fonts/licenses/)中的 notoserifsc、yujiboku、lxgwwenkai、notosanssc、zhuque、oldstandardtt、unifrakturmaguntia。
 
-更新文字后按顺序执行 `python build.py`、`python build_fonts.py`（fontTools 4.69.1），然后运行 `node export.cjs --check` 检查真实渲染字体、缺墨、配图与字框。去掉 `--check` 后生成 [Godot 版面与阅读稿](../../../../assets/newspaper/proofs/)。需要 Node、playwright-core 和 Chrome，可设置 CHROME_PATH 指定浏览器。导出使用屏幕模式，宽 1800 像素，每张按原比例排印。重建时浏览器版本可能影响抗锯齿。
+更新文字后按顺序执行 `python build.py`、`python build_fonts.py`（fontTools 4.69.1），然后运行 `node export.cjs --check` 检查真实渲染字体、缺墨、配图与字框。去掉 `--check` 后生成 [Godot 版面与阅读稿](../../proofs/)。需要 Node、playwright-core 和 Chrome，可设置 CHROME_PATH 指定浏览器。导出使用屏幕模式，宽 1800 像素，每张按原比例排印。重建时浏览器版本可能影响抗锯齿。

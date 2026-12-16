@@ -77,6 +77,7 @@ var throw_label: String:
 @export var key_crouch_alt: Key = KEY_CTRL
 ## 切换服装（默认 O）。
 @export var key_outfit: Key = KEY_O
+@export var key_actor: Key = KEY_F7
 ## 提灯开关（默认 R）。
 @export var key_lamp: Key = KEY_R
 ## 查看怀表（默认 T）。

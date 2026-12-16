@@ -13,6 +13,7 @@ static var _materials := {}
 
 ## Test-level whitebox 3D controller rig: whitebox_controller_anims.glb (52-bone Mixamo + 31 clips).
 const WHITEBOX_HERO_ID := "whitebox"
+const CAST_ORDER := ["detective", "hale", "quer", "lucian"]
 const WHITEBOX_SCENE := "res://assets/characters/animations/whitebox_controller_anims.glb"
 const DETECTIVE_GAIT := preload("res://assets/characters/animations/DetectiveGait.res")
 const DETECTIVE_SCENE := "res://assets/characters/scholar/DetectiveRig.glb"
@@ -74,9 +75,22 @@ static func attach_hero(parent: Node3D, id: String, features: Dictionary = {}) -
 
 
 ## Skin only. All tracks, procedural poses and interaction sockets stay on the controller.
-static func _dress_actor(parent: Node3D, body: Node3D, skeleton: Skeleton3D, path: String) -> bool:
+static func cycle_actor(parent: Node3D) -> String:
+	if not parent.has_meta("scholar_layers"):
+		return ""
+	var current := str(parent.get_meta("hero"))
+	var index := maxi(0, CAST_ORDER.find(current))
+	var next_id: String = CAST_ORDER[(index + 1) % CAST_ORDER.size()]
+	var skeleton := parent.get_meta("skeleton") as Skeleton3D
+	if not _dress_actor(parent, skeleton, skeleton, SKINS[next_id], true):
+		return ""
+	parent.set_meta("hero", next_id)
+	return next_id
+
+
+static func _dress_actor(parent: Node3D, body: Node3D, skeleton: Skeleton3D, path: String, switching := false) -> bool:
 	var mannequin := body.find_child("WhiteboxMannequin", true, false) as MeshInstance3D
-	if mannequin == null or not ResourceLoader.exists(path):
+	if (not switching and mannequin == null) or not ResourceLoader.exists(path):
 		return false
 	var source := load(path) as PackedScene
 	if source == null:
@@ -93,6 +107,18 @@ static func _dress_actor(parent: Node3D, body: Node3D, skeleton: Skeleton3D, pat
 				donor.free()
 				return false
 		parts.append(part)
+	if switching:
+		# Keep animation, sockets, fade, layer visibility and garment motion alive.
+		var live: Array = parent.get_meta("scholar_layers")
+		for j in parts.size():
+			var dst := live[j] as MeshInstance3D
+			dst.mesh = parts[j].mesh
+			dst.skin = parts[j].skin
+			for i in dst.mesh.get_surface_count():
+				var stock := dst.mesh.surface_get_material(i) as StandardMaterial3D
+				dst.set_surface_override_material(i, _illustration(stock) if stock else null)
+		donor.free()
+		return true
 	for part in parts:
 		part.owner = null
 		part.reparent(skeleton, false)

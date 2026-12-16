@@ -1459,7 +1459,12 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 
 func handle_player_key(k: Key) -> void:
 	if state == EXPLORE:
-		if k == Tuning.key_outfit and visual.has_meta("scholar_layers"):
+		if k == Tuning.key_actor and visual.has_meta("scholar_layers"):
+			var next_id := ProductionCast.cycle_actor(visual)
+			if not next_id.is_empty():
+				hero_id = next_id
+				get_viewport().set_input_as_handled()
+		elif k == Tuning.key_outfit and visual.has_meta("scholar_layers"):
 			outfit = (outfit + 1) % ProductionCast.COATS.size()
 			get_viewport().set_input_as_handled()
 		elif k == Tuning.key_lamp and allow_lamp_toggle and _lantern_is_carried():

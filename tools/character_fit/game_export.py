@@ -140,7 +140,7 @@ def response(actor,part,xyz,stitched):
     return field
 
 
-def layer_parts(actor,layer,names,inspect=None):
+def layer_parts(actor,layer,names,inspect=None,body_only=False):
     src=WORK/f'cut_{actor}_{layer}'
     meta=json.loads(src.with_suffix('.json').read_text())
     v=np.fromfile(src.with_suffix('.xyz'),'<f4').reshape(-1,3)
@@ -190,9 +190,11 @@ def layer_parts(actor,layer,names,inspect=None):
             points[ids,0] -= np.sign(x)*radius*(1-np.cos(angle))*curl
             points[ids,1] += (length-radius*np.sin(angle))*curl
     groups = [(g,faces[g['offset']//3:(g['offset']+g['count'])//3]) for g in meta['batches']]
+    if body_only:
+        meta['batches']=[g for g in meta['batches'] if g['piece'] in ('head','hands','hair','eyes','lids','glasses','limbs','feet','neck','anatomy','shoes')]
     positions = points.copy()
     chunks={}
-    if actor=='detective':
+    if actor=='detective' and not body_only:
         from detective_fit import constrain
         from detective_panels import panels
         chunks=panels(groups,copies,bits,points,uv,layer)
@@ -246,7 +248,7 @@ def layer_parts(actor,layer,names,inspect=None):
             ids=src.ravel()[first]
             pos,weights=skinning(points[ids],names,part,actor)
             field=response(actor,part,points[ids],seam[copies[ids]])
-            if actor=='detective':
+            if actor=='detective' and not body_only:
                 pos=positions[ids]
                 if g.get('part') in ('button','sleeveButton'):
                     # One rigid attachment per button. No shared corners
@@ -257,7 +259,7 @@ def layer_parts(actor,layer,names,inspect=None):
             yield target,panel,kind,color,tri,pos,normal[ids],uv[ids],field,weights
 
 
-def export(actor):
+def export(actor, wardrobe=None, pigment=None):
     nodes, skin, names, binds = skeleton()
     target=ASSETS/'scholar'/(actor.title()+'Rig.glb')
     nodes.append(dict(name='DetectiveRig',children=[skin['joints'][names.index('Hips')]]))
@@ -285,13 +287,13 @@ def export(actor):
 
     skin['inverseBindMatrices'] = array(binds)
     for tag in (actor+'_skin',actor+'_locks','pigment'):
-        view = block((OUT/'models'/(tag+'.png')).read_bytes())
+        view = block(pigment if pigment and tag=='pigment' else (OUT/'models'/(tag+'.png')).read_bytes())
         doc['images'].append(dict(name=tag,bufferView=view,mimeType='image/png'))
         doc['textures'].append(dict(source=len(doc['textures'])))
     shaders = {}
     groups = defaultdict(list)
     for layer in ('Coat','Shirt','Training'):
-        for slot,panel,kind,color,tri,pos,normal,uv,cloth,weights in layer_parts(actor,layer,names):
+        for slot,panel,kind,color,tri,pos,normal,uv,cloth,weights in (wardrobe or layer_parts)(actor,layer,names):
             material = ('Portrait' if kind in ('portrait','helix','throat') else
                         'Hair' if kind=='crown' else 'Pigment' if kind in ('cloth','leather','hair') else
                         'Detail' if kind in ('ocular','line','skin') else 'Trim')

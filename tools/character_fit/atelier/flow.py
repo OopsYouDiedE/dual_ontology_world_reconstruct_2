@@ -37,8 +37,9 @@ def finish(n,d,obs,reg=None):
     x=data['registered']
     raw=np.load(d/'raw.npy')
     info=json.loads((d/'solve.json').read_text())
+    in_memory=reg is not None
     reg=reg or Registry(n,obs)
-    if len(reg.contacts):
+    if in_memory and len(reg.contacts):
         np.savez_compressed(d/'contacts.npz',pairs=np.array([(a,b) for a,b,N,H in reg.contacts]),
                             normal=np.array([N for a,b,N,H in reg.contacts]),gap=np.array([H for a,b,N,H in reg.contacts]))
     elif (d/'contacts.npz').is_file():

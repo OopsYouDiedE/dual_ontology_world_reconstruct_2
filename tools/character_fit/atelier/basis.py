@@ -25,7 +25,7 @@ def publish(n,d,obs,folder=out):
     print(n.body.key,n.key,stats['finish'],stats['residual'],flush=True)
     assert stats['positive_quads'] and stats['paired_intervals']
     assert not any(stats['finish'][k] for k in ['self',*[o.label for o in obs]])
-    assert stats['residual']<.025 and stats['ccd_limits']==0
+    assert stats['residual']<.025 and stats['ccd_limits']==0 and not stats.get('pre_ccd',0)
     key=n.body.key+'-'+n.key
     draw(n,folder/(key+'-flat.png'))
     pack(n,x,folder/'mesh')

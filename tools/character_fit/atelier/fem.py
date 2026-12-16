@@ -74,7 +74,10 @@ bs_surfaces:
 
 class BS:
     def __init__(self,net,obs,x,step=33,contacts=()):
-        self.contacts=contacts
+        # A shallow pressed crease narrower than the spline spacing can
+        # only be enforced on the original material net. Keep its waist
+        # supports on the spline, then recover the local crease on transfer.
+        self.contacts=contacts[len(net.detail.get('folds',())):]
         self.net,self.obs,self.x=net,obs,x
         self.models=[]
         self.links=defaultdict(list)
@@ -87,6 +90,7 @@ class BS:
             h,w=p.g.shape
             # Keep the knots of equally sampled seam paths aligned.
             ny,nx=(max(5,round((v-1)*net.spacing/step)+2) for v in (h,w))
+            nx=max(nx,net.detail.get('across',{}).get(key,0))
             yx=np.meshgrid(abscissa(ny)*(h-1),abscissa(nx)*(w-1),indexing='ij')
             def interp(arr):
                 return np.stack([map_coordinates(c,yx,order=1) for c in arr[p.g].transpose(2,0,1)],axis=2)
@@ -149,6 +153,18 @@ class BS:
         # Fit the sampled B-spline to the closed placement before gravity is enabled.
         M,C,S=self.M,self.C,self.S
         p=init.copy()
+        if self.net.detail.get('midpoint_barriers'):
+            # Check both cell diagonals and edge midpoints on the tessellation.
+            from net import quads
+            q=[];offset=0
+            for rest,_ in self.models:
+                h,w=2*np.array(rest.shape[:2])-1
+                g=np.arange(h*w).reshape(h,w)+offset
+                offset+=h*w
+                q.append(quads(g))
+            Q=np.vstack(q)
+            ab=np.unique(np.sort(Q[:,[0,1,1,2,2,3,3,0,0,2,1,3]].reshape(-1,2),axis=1),axis=0)
+            S=vstack([S,(S[ab[:,0]]+S[ab[:,1]])*.5],format='csr')
         for _ in range(5):
             ids,N,h=barriers(self.obs,S@p,.55)
             H=S[ids]
@@ -224,7 +240,7 @@ class BS:
         raw=self.x+delta
         info=dict(fabric=fabric,parameters=materials[fabric],steps=steps,dt=dt,controls=len(final),
                   fixed=sum(len(m[1]) for m in self.models),obstacles=[o.label for o in self.obs],
-                  ccd_limits=log.count('CCD max iterations reached'),elapsed=round(elapsed,3),residual=residue[-1] if residue else None,
+                  ccd_limits=log.count('CCD max iterations reached'),pre_ccd=log.count('intersect [pre-LS CCD]'),elapsed=round(elapsed,3),residual=residue[-1] if residue else None,
                   b_spline_seam_mm=percentiles(norm(self.C@final)),motion_mm=percentiles(norm(delta)),
                   initial=metrics(net,self.x),transferred=metrics(net,raw))
         np.save(d/'raw.npy',raw)

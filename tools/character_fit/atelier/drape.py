@@ -78,7 +78,7 @@ def edge_matrix(n,pairs,group):
 class Registry:
     def __init__(self,net,obstacles):
         self.net,self.obstacles=net,obstacles
-        self.contacts=[]
+        self.contacts=list(net.detail.get('folds',()))
         group=net.group
         self.V=eye(net.count,format='csr')[group]
         self.c=net.count
@@ -90,6 +90,9 @@ class Registry:
         triples=np.vstack([stack(g[:-2],g[1:-1],g[2:]).reshape(-1,3)
                            for p in net.panels.values() for g in (p.g,p.g.T)])
         self.B=self.V[triples[:,0]]-2*self.V[triples[:,1]]+self.V[triples[:,2]]
+        if 'hinges' in net.detail:
+            hinge=np.isin(triples[:,1],net.detail['hinges'])
+            self.B=self.B.multiply(np.where(hinge,.14,1)[:,None]).tocsr()
         self.regular=vstack((self.V,average(self.V,net.quad)),format='csr')
         self.fine=vstack((self.regular,average(self.V,net.lines)),format='csr')
         self.db=self.B.T.tocsr()
@@ -106,7 +109,7 @@ class Registry:
         if final:k*=1.5
         nrounds=rounds or (4 if final else 6)
         for step in range(nrounds):
-            S=self.fine if final and step>=nrounds-2 else self.regular
+            S=self.fine if (final or net.detail.get('midpoint_barriers')) and step>=nrounds-2 else self.regular
             w=step/max(1,nrounds-1)
             p=S@x
             ids,N,h=barriers(self.obstacles,p,pad=extra)

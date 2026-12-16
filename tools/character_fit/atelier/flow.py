@@ -45,7 +45,15 @@ def finish(n,d,obs,reg=None):
     elif (d/'contacts.npz').is_file():
         table=np.load(d/'contacts.npz')
         reg.contacts=list(zip(*table['pairs'].T,table['normal'],table['gap']))
-    sewn,weights=safe_finish(reg,raw,x)
+    if n.detail.get('strain_transfer'):
+        from strain import Material
+        # Fit the actual spline displacement with fixed registered supports,
+        # a principal strain penalty and full triangle contacts.
+        mat=Material(n,x)
+        mat.target=n.mean@(raw-x)
+        sewn,info['strain_transfer']=mat.solve(obs)
+        weights=np.ones(len(x))
+    else:sewn,weights=safe_finish(reg,raw,x)
     info['finish']=watertest(n,sewn,obs)
     info['correction_mm']=percentiles(norm(sewn-raw))
     info['min_weight']=float(weights.min())

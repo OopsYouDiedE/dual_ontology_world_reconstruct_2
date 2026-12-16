@@ -82,17 +82,20 @@
   "registration_pad": 1.35,
   "finish": {
     "edge_pct": [
-      0.8242,
-      3.9491,
-      15.883,
-      52.1613
+      1.0633,
+      6.2256,
+      11.8296,
+      21.1512
     ],
     "seam_mm": [
       0.0,
       0.0
     ],
-    "min_double_area": 18.28720461697083,
+    "min_double_area": 13.642963578587763,
     "skin": 0,
+    "shoes": 0,
+    "hair": 0,
+    "tee": 0,
     "self": 0
   },
   "correction_mm": [
@@ -221,5 +224,123 @@
   ],
   "domains": 8,
   "paired_intervals": true,
-  "positive_quads": true
+  "positive_quads": true,
+  "relax": {
+    "contact_iterations": [
+      296,
+      88,
+      0
+    ],
+    "initial": {
+      "principal_pct": [
+        4.635,
+        10.165,
+        38.545,
+        669.447
+      ],
+      "worst_area": 0.365147,
+      "rev": 0
+    },
+    "result": {
+      "principal_pct": [
+        5.015,
+        11.405,
+        15.469,
+        21.689
+      ],
+      "worst_area": 0.389906,
+      "rev": 0
+    },
+    "mm": [
+      0.13807,
+      4.99857,
+      8.25142,
+      14.42792
+    ],
+    "local": [
+      {
+        "contact_iterations": [
+          382,
+          56,
+          22,
+          4,
+          0
+        ],
+        "initial": {
+          "principal_pct": [
+            4.871,
+            11.402,
+            17.937,
+            30.1
+          ],
+          "worst_area": 0.331969,
+          "rev": 0
+        },
+        "result": {
+          "principal_pct": [
+            4.966,
+            11.429,
+            16.234,
+            22.959
+          ],
+          "worst_area": 0.374136,
+          "rev": 0
+        },
+        "mm": [
+          0.0,
+          1.22218,
+          2.03127,
+          4.42402
+        ]
+      },
+      {
+        "contact_iterations": [
+          428,
+          80,
+          0
+        ],
+        "initial": {
+          "principal_pct": [
+            4.966,
+            11.429,
+            16.234,
+            22.959
+          ],
+          "worst_area": 0.374136,
+          "rev": 0
+        },
+        "result": {
+          "principal_pct": [
+            5.015,
+            11.405,
+            15.469,
+            21.689
+          ],
+          "worst_area": 0.389906,
+          "rev": 0
+        },
+        "mm": [
+          0.0,
+          0.67099,
+          1.10115,
+          2.16177
+        ]
+      }
+    ]
+  },
+  "before_relax": {
+    "edge_pct": [
+      0.8242,
+      3.9491,
+      15.883,
+      52.1613
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 18.28720461697083,
+    "skin": 0,
+    "self": 0
+  }
 }

@@ -165,9 +165,34 @@ class BS:
             Q=np.vstack(q)
             ab=np.unique(np.sort(Q[:,[0,1,1,2,2,3,3,0,0,2,1,3]].reshape(-1,2),axis=1),axis=0)
             S=vstack([S,(S[ab[:,0]]+S[ab[:,1]])*.5],format='csr')
+        # On a tight turn the spline least-squares fit can double back inside
+        # one patch even if the input control mesh itself is injective.
+        # Bound the signed projection of edges and diagonals onto their
+        # registered material directions, on the solver's sampling grid.
+        guard=[]
+        offset=0
+        for (rest,_),panel in zip(self.models,self.net.panels.values()):
+            h,w=2*np.array(rest.shape[:2])-1
+            if panel.key.startswith(tuple(self.net.detail.get('orientation_checks',()))):
+                from net import quads
+                q=quads(np.arange(h*w).reshape(h,w))
+                ab=np.unique(np.sort(q[:,[0,1,1,2,2,3,3,0,0,2,1,3]].reshape(-1,2),axis=1),axis=0)
+                g=panel.g
+                uv=np.meshgrid(np.linspace(0,len(g)-1,h),np.linspace(0,g.shape[1]-1,w),indexing='ij')
+                Y=np.column_stack([map_coordinates(coord,uv,order=1).ravel()
+                                   for coord in self.x[g].transpose(2,0,1)])
+                A,B=ab.T
+                vec=Y[B]-Y[A]
+                length=norm(vec)
+                guard.append((S[B+offset]-S[A+offset],vec/np.maximum(length,1.e-7)[:,None],length*.46))
+            offset+=h*w
         for _ in range(5):
             ids,N,h=barriers(self.obs,S@p,.55)
             H=S[ids]
+            for src,axes,lengths in guard:
+                H=vstack([H,src],format='csr')
+                N=np.vstack([N,axes])
+                h=np.r_[h,lengths]
             if self.net.planes:
                 index,normals,limits=zip(*self.net.planes)
                 H=vstack([H,M[list(index)]],format='csr')

@@ -1,0 +1,196 @@
+{
+  "solver": "atelierFixed5.exe",
+  "sha256": "e073294f3c06a666547bd5644a5335cb5625eff41e85d3d4ba7063330b2221d9",
+  "fixed_error_mm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "ls_limits": 0,
+  "fabric": "silk",
+  "parameters": [
+    215,
+    800000.0,
+    0.09,
+    140000.0,
+    0.00046
+  ],
+  "steps": 8,
+  "dt": 0.004,
+  "controls": 360,
+  "fixed": 18,
+  "obstacles": [
+    "skin",
+    "blouse",
+    "jacket",
+    "overlap",
+    "hair"
+  ],
+  "ccd_limits": 0,
+  "pre_ccd": 0,
+  "elapsed": 72.437,
+  "residual": 0.020075186297057197,
+  "b_spline_seam_mm": [
+    0.00017,
+    0.00146,
+    0.00167
+  ],
+  "motion_mm": [
+    8.91599,
+    23.15305,
+    34.1386
+  ],
+  "initial": {
+    "edge_pct": [
+      1.5947,
+      6.6302,
+      19.0136,
+      24.6631
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 19.76771750013964
+  },
+  "transferred": {
+    "edge_pct": [
+      0.6011,
+      2.7037,
+      8.7295,
+      19.8594
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 19.46010041814829
+  },
+  "placement": {
+    "edge_pct": [
+      1.5947,
+      6.6302,
+      19.0136,
+      24.6631
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 19.76771750013964,
+    "skin": 0,
+    "blouse": 0,
+    "jacket": 0,
+    "overlap": 0,
+    "hair": 0,
+    "self": 0
+  },
+  "hinges": 0,
+  "mean_contact_spacing": 21,
+  "registration_pad": 0.85,
+  "finish": {
+    "edge_pct": [
+      0.4339,
+      3.8793,
+      11.2193,
+      12.9436
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 15.7416622206529,
+    "skin": 0,
+    "shoes": 0,
+    "hair": 0,
+    "blouse": 0,
+    "skirt": 0,
+    "stockings": 0,
+    "jacket": 0,
+    "overlap": 0,
+    "belt": 0,
+    "self": 0
+  },
+  "correction_mm": [
+    0.20887,
+    11.30972,
+    28.74923
+  ],
+  "min_weight": 1.0,
+  "attenuated_vertices": 0,
+  "cuts": 1,
+  "vertices": 1136,
+  "quads": 973,
+  "seams": [
+    [
+      "后带转折",
+      "cut",
+      7,
+      65.002,
+      65.002,
+      0.0
+    ],
+    [
+      "前带转折",
+      "cut",
+      7,
+      60.741,
+      60.741,
+      0.0
+    ]
+  ],
+  "domains": 3,
+  "paired_intervals": true,
+  "positive_quads": true,
+  "relax": {
+    "contact_iterations": [
+      0
+    ],
+    "initial": {
+      "principal_pct": [
+        1.315,
+        7.873,
+        22.856,
+        44.304
+      ],
+      "worst_area": 0.866596,
+      "rev": 0
+    },
+    "result": {
+      "principal_pct": [
+        1.21,
+        7.754,
+        11.462,
+        13.223
+      ],
+      "worst_area": 0.921197,
+      "rev": 0
+    },
+    "mm": [
+      0.04604,
+      1.48177,
+      2.8361,
+      4.60008
+    ],
+    "local": []
+  },
+  "before_relax": {
+    "edge_pct": [
+      0.4495,
+      3.7392,
+      15.2471,
+      44.163
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 17.519241331184613,
+    "skin": 0,
+    "blouse": 0,
+    "jacket": 0,
+    "overlap": 0,
+    "hair": 0,
+    "self": 0
+  }
+}

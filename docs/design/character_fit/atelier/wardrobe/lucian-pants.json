@@ -86,19 +86,25 @@
   "registration_pad": 0.86,
   "finish": {
     "edge_pct": [
-      0.4637,
-      1.8931,
-      6.1077,
-      25.781
+      0.4658,
+      2.1042,
+      6.9108,
+      14.5838
     ],
     "seam_mm": [
       0.0,
       0.0
     ],
-    "min_double_area": 8.292100887581023,
+    "min_double_area": 5.627278999886673,
     "skin": 0,
-    "shirt": 0,
     "shoes": 0,
+    "hair": 0,
+    "shirt": 0,
+    "spats": 0,
+    "vest": 0,
+    "frock": 0,
+    "cape": 0,
+    "cravat": 0,
     "self": 0
   },
   "correction_mm": [
@@ -235,5 +241,55 @@
   ],
   "domains": 8,
   "paired_intervals": true,
-  "positive_quads": true
+  "positive_quads": true,
+  "relax": {
+    "contact_iterations": [
+      44,
+      0
+    ],
+    "initial": {
+      "principal_pct": [
+        1.646,
+        4.843,
+        15.447,
+        754.331
+      ],
+      "worst_area": 0.219015,
+      "rev": 0
+    },
+    "result": {
+      "principal_pct": [
+        1.635,
+        5.505,
+        11.467,
+        20.28
+      ],
+      "worst_area": 0.375677,
+      "rev": 0
+    },
+    "mm": [
+      0.02584,
+      0.79063,
+      2.68273,
+      4.97506
+    ],
+    "local": []
+  },
+  "before_relax": {
+    "edge_pct": [
+      0.4637,
+      1.8931,
+      6.1077,
+      25.781
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 8.292100887581023,
+    "skin": 0,
+    "shirt": 0,
+    "shoes": 0,
+    "self": 0
+  }
 }

@@ -1,0 +1,215 @@
+{
+  "solver": "atelierFixed5.exe",
+  "sha256": "e073294f3c06a666547bd5644a5335cb5625eff41e85d3d4ba7063330b2221d9",
+  "fixed_error_mm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "ls_limits": 0,
+  "fabric": "silk",
+  "parameters": [
+    215,
+    800000.0,
+    0.09,
+    140000.0,
+    0.00046
+  ],
+  "steps": 8,
+  "dt": 0.004,
+  "controls": 230,
+  "fixed": 20,
+  "obstacles": [
+    "skin",
+    "shirt",
+    "vest",
+    "frock",
+    "cape",
+    "hair"
+  ],
+  "ccd_limits": 0,
+  "pre_ccd": 0,
+  "elapsed": 6.052,
+  "residual": 0.015156218760943849,
+  "b_spline_seam_mm": [
+    0.00134,
+    0.03948,
+    0.04118
+  ],
+  "motion_mm": [
+    1.76332,
+    4.95647,
+    9.05651
+  ],
+  "initial": {
+    "edge_pct": [
+      0.6538,
+      3.0186,
+      7.3798,
+      53.5196
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 27.479469305951284
+  },
+  "transferred": {
+    "edge_pct": [
+      0.7387,
+      4.6627,
+      11.0059,
+      28.5459
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 27.217368923582313
+  },
+  "placement": {
+    "edge_pct": [
+      0.6538,
+      3.0186,
+      7.3798,
+      53.5196
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 27.479469305951284,
+    "skin": 0,
+    "shirt": 0,
+    "vest": 0,
+    "frock": 0,
+    "cape": 0,
+    "hair": 0,
+    "self": 0
+  },
+  "hinges": 26,
+  "mean_contact_spacing": 16,
+  "registration_pad": 0.85,
+  "finish": {
+    "edge_pct": [
+      0.3432,
+      1.8661,
+      4.8408,
+      6.7277
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 27.40947835057043,
+    "skin": 0,
+    "shoes": 0,
+    "hair": 0,
+    "shirt": 0,
+    "pants": 0,
+    "spats": 0,
+    "vest": 0,
+    "frock": 0,
+    "cape": 0,
+    "self": 0
+  },
+  "correction_mm": [
+    0.13018,
+    0.86225,
+    3.0937
+  ],
+  "min_weight": 0.62,
+  "attenuated_vertices": 87,
+  "cuts": 5,
+  "vertices": 583,
+  "quads": 464,
+  "seams": [
+    [
+      "左束口",
+      "sew",
+      6,
+      44.325,
+      44.321,
+      0.01
+    ],
+    [
+      "左垂巾入结",
+      "sew",
+      5,
+      21.9,
+      21.886,
+      0.07
+    ],
+    [
+      "右束口",
+      "sew",
+      6,
+      44.325,
+      44.321,
+      0.01
+    ],
+    [
+      "右垂巾入结",
+      "sew",
+      5,
+      21.9,
+      21.886,
+      0.07
+    ]
+  ],
+  "domains": 5,
+  "paired_intervals": true,
+  "positive_quads": true,
+  "relax": {
+    "contact_iterations": [
+      0
+    ],
+    "initial": {
+      "principal_pct": [
+        1.2,
+        3.94,
+        7.802,
+        14.989
+      ],
+      "worst_area": 0.861674,
+      "rev": 0
+    },
+    "result": {
+      "principal_pct": [
+        0.965,
+        3.357,
+        8.005,
+        10.131
+      ],
+      "worst_area": 0.893465,
+      "rev": 0
+    },
+    "mm": [
+      0.0239,
+      0.14965,
+      0.25849,
+      0.37754
+    ],
+    "local": []
+  },
+  "before_relax": {
+    "edge_pct": [
+      0.4044,
+      2.2541,
+      4.2322,
+      6.7632
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 27.11058657808614,
+    "skin": 0,
+    "shirt": 0,
+    "vest": 0,
+    "frock": 0,
+    "cape": 0,
+    "hair": 0,
+    "self": 0
+  }
+}

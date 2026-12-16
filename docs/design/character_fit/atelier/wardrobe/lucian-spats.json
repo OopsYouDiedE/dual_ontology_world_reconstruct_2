@@ -1,0 +1,238 @@
+{
+  "solver": "atelierFixed5.exe",
+  "sha256": "e073294f3c06a666547bd5644a5335cb5625eff41e85d3d4ba7063330b2221d9",
+  "fixed_error_mm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "ls_limits": 0,
+  "fabric": "leather",
+  "parameters": [
+    470,
+    2150000.0,
+    0.2,
+    4200000.0,
+    0.00087
+  ],
+  "steps": 8,
+  "dt": 0.005,
+  "controls": 432,
+  "fixed": 16,
+  "obstacles": [
+    "skin",
+    "pants",
+    "shoes"
+  ],
+  "ccd_limits": 0,
+  "pre_ccd": 0,
+  "elapsed": 21.408,
+  "residual": 0.012150312852670797,
+  "b_spline_seam_mm": [
+    0.00015,
+    0.00054,
+    0.0008
+  ],
+  "motion_mm": [
+    4.29607,
+    9.153,
+    11.82972
+  ],
+  "initial": {
+    "edge_pct": [
+      1.2295,
+      3.6541,
+      11.3938,
+      28.7924
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 41.249157687878984
+  },
+  "transferred": {
+    "edge_pct": [
+      0.9533,
+      3.6926,
+      11.4882,
+      30.3993
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 26.948082256077114
+  },
+  "placement": {
+    "edge_pct": [
+      1.2295,
+      3.6541,
+      11.3938,
+      28.7924
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 41.249157687878984,
+    "skin": 0,
+    "pants": 0,
+    "shoes": 0,
+    "self": 0
+  },
+  "hinges": 0,
+  "mean_contact_spacing": 19,
+  "registration_pad": 0.9,
+  "finish": {
+    "edge_pct": [
+      0.8153,
+      3.3273,
+      8.9961,
+      21.7932
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 41.806377046550374,
+    "skin": 0,
+    "shoes": 0,
+    "hair": 0,
+    "shirt": 0,
+    "pants": 0,
+    "vest": 0,
+    "frock": 0,
+    "cape": 0,
+    "cravat": 0,
+    "self": 0
+  },
+  "correction_mm": [
+    0.21338,
+    1.40682,
+    2.09148
+  ],
+  "min_weight": 1.0,
+  "attenuated_vertices": 0,
+  "cuts": 4,
+  "vertices": 1800,
+  "quads": 1632,
+  "seams": [
+    [
+      "左鞋罩内缝",
+      "sew",
+      17,
+      143.55,
+      143.55,
+      0.0
+    ],
+    [
+      "左外侧排扣",
+      "zip",
+      17,
+      143.895,
+      143.894,
+      0.0
+    ],
+    [
+      "右鞋罩内缝",
+      "sew",
+      17,
+      143.555,
+      143.554,
+      0.0
+    ],
+    [
+      "右外侧排扣",
+      "zip",
+      17,
+      143.9,
+      143.899,
+      0.0
+    ]
+  ],
+  "domains": 4,
+  "paired_intervals": true,
+  "positive_quads": true,
+  "relax": {
+    "contact_iterations": [
+      0
+    ],
+    "initial": {
+      "principal_pct": [
+        2.236,
+        5.341,
+        12.066,
+        32.652
+      ],
+      "worst_area": 0.796741,
+      "rev": 0
+    },
+    "result": {
+      "principal_pct": [
+        2.236,
+        5.543,
+        9.479,
+        21.793
+      ],
+      "worst_area": 0.815106,
+      "rev": 0
+    },
+    "mm": [
+      0.05396,
+      0.37578,
+      1.11743,
+      1.8431
+    ],
+    "local": [
+      {
+        "contact_iterations": [
+          0
+        ],
+        "initial": {
+          "principal_pct": [
+            2.242,
+            5.545,
+            9.456,
+            22.333
+          ],
+          "worst_area": 0.817054,
+          "rev": 0
+        },
+        "result": {
+          "principal_pct": [
+            2.236,
+            5.543,
+            9.479,
+            21.793
+          ],
+          "worst_area": 0.815106,
+          "rev": 0
+        },
+        "mm": [
+          0.0,
+          0.09589,
+          0.20146,
+          0.47005
+        ]
+      }
+    ]
+  },
+  "before_relax": {
+    "edge_pct": [
+      0.8243,
+      3.0268,
+      9.9275,
+      27.4428
+    ],
+    "seam_mm": [
+      0.0,
+      0.0
+    ],
+    "min_double_area": 37.23749674334194,
+    "skin": 0,
+    "pants": 0,
+    "shoes": 0,
+    "self": 0
+  }
+}

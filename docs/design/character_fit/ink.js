@@ -304,11 +304,13 @@ const Ink = (() => {
         faceDir[j]=-b/length
       }
     }
-    const atlas=texture && model.info.uv ? Cloth.atlas() : null
+    const defaultAtlas=texture && model.info.uv ? Cloth.atlas() : null
     const strength=options.gesture||0
-    const folds=atlas&&strength&&options.folds!==false&&model.info.gesture&&
+    const folds=defaultAtlas&&strength&&options.folds!==false&&model.info.gesture&&
         (options.isolate||!options.layer||options.layer===1) ? pigments(model.info.key+'_folds') : null
     function shade(idx,g,a,b,c,r,u,t,offset) {
+      // Offline fitting proofs may supply a millimetre-based map per cut.
+      const atlas=texture && g.fabricMap || defaultAtlas
       const xx=Math.floor(L[a]*r+L[b]*u+L[c]*t)
       const yy=Math.floor(L[a+1]*r+L[b+1]*u+L[c+1]*t)
       const cast=shadow && shadowZ[xx+yy*S] > L[a+2]*r+L[b+2]*u+L[c+2]*t+(options.bodyArt?.014:.005)

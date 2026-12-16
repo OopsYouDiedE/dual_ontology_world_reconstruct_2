@@ -1,0 +1,184 @@
+{
+  "solver": "atelierSeams.exe",
+  "sha256": "d6368ad3066d6256fd630ec2030bd9d1eb4f167004cc405af8e929cfcef8c43b",
+  "stockings": {
+    "fabric": "jersey",
+    "parameters": [
+      285,
+      370000.0,
+      0.05,
+      105000.0,
+      0.00061
+    ],
+    "steps": 10,
+    "dt": 0.008,
+    "controls": 300,
+    "fixed": 12,
+    "obstacles": [
+      "skin"
+    ],
+    "ccd_limits": 0,
+    "elapsed": 11.922,
+    "residual": 0.001433313965374005,
+    "b_spline_seam_mm": [
+      0.00124,
+      0.0022,
+      0.00246
+    ],
+    "motion_mm": [
+      1.80924,
+      2.71816,
+      3.55766
+    ],
+    "initial": {
+      "edge_pct": [
+        2.0862,
+        4.3128,
+        8.8708,
+        14.5428
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 70.48273776554305
+    },
+    "transferred": {
+      "edge_pct": [
+        0.8689,
+        2.7177,
+        5.074,
+        11.4542
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 67.63386637097622
+    },
+    "finish": {
+      "edge_pct": [
+        0.8418,
+        2.7024,
+        5.5712,
+        11.308
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 70.74925078419224
+    },
+    "correction_mm": [
+      0.41609,
+      1.16463,
+      1.71697
+    ],
+    "check": {
+      "edge_pct": [
+        0.8418,
+        2.7024,
+        5.5712,
+        11.308
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 70.74925078419224,
+      "skin": 0,
+      "self": 0
+    }
+  },
+  "skirt": {
+    "fabric": "twill",
+    "parameters": [
+      340,
+      1550000.0,
+      0.15,
+      1650000.0,
+      0.00069
+    ],
+    "steps": 12,
+    "dt": 0.008,
+    "controls": 1146,
+    "fixed": 6,
+    "obstacles": [
+      "skin",
+      "stockings"
+    ],
+    "ccd_limits": 0,
+    "elapsed": 55.713,
+    "residual": 0.0220872600931253,
+    "b_spline_seam_mm": [
+      0.00081,
+      0.05818,
+      0.14193
+    ],
+    "motion_mm": [
+      14.66413,
+      25.36506,
+      36.33004
+    ],
+    "initial": {
+      "edge_pct": [
+        0.6019,
+        1.3142,
+        3.8951,
+        10.7592
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 66.38156338093799
+    },
+    "transferred": {
+      "edge_pct": [
+        0.2129,
+        1.2017,
+        3.0613,
+        18.7297
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 64.38742313299892
+    },
+    "finish": {
+      "edge_pct": [
+        0.0881,
+        0.6,
+        2.3796,
+        10.213
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 68.18265942818172
+    },
+    "correction_mm": [
+      0.07105,
+      0.33245,
+      1.39643
+    ],
+    "check": {
+      "edge_pct": [
+        0.0881,
+        0.6,
+        2.3796,
+        10.213
+      ],
+      "seam_mm": [
+        0.0,
+        0.0
+      ],
+      "min_double_area": 68.18265942818172,
+      "skin": 0,
+      "stockings": 0,
+      "self": 0
+    }
+  }
+}

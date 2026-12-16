@@ -1,5 +1,7 @@
 # Run from the repository root with an x64 MSVC environment or the lab toolchain.
+param([switch]$Atelier, [switch]$ReuseObjects)
 $ErrorActionPreference = "Stop"
+$exe = if ($Atelier) { "atelierSeams" } else { "localSeams" }
 $lab=(Resolve-Path artifacts/figure_fit/lab).Path
 $root=Join-Path $lab "bscloth"
 if ((git -C $root rev-parse HEAD) -ne "9ae0eddbea82fbf8a8be5405f0d9623deb871714") { throw "Check BS-Cloth revision" }
@@ -19,6 +21,13 @@ try {
     $s=Get-Content src/Solver/Solver.cpp -Raw
     $s=$s.Replace('//this->FilterSeamContacts();','this->FilterSeamContacts();')
     $s=$s.Replace('surfResolutions[i] / static_cast<Float>', '(surfResolutions[i]-2) / static_cast<Float>')
+    if ($Atelier) {
+        # [width A, height A, width B, height B]. For side B, using height A
+        # as a row stride misses actual neighbours and can index outside its mesh.
+        if (-not $s.Contains('y * surfTrigSizes[i] + x')) {throw 'Unknown contact indexing'}
+        $s=$s.Replace('y * surfTrigSizes[i] + x', 'y * surfTrigSizes[2*i] + x')
+        $s=$s.Replace('y, surfTrigSizes[i], x', 'y, surfTrigSizes[2*i], x')
+    }
     foreach($j in 0,1){
         $s=$s.Replace("seamBorderTypes[$j]", "seamBorderTypes[2*i+$j]").Replace("linearParamStep[$j]", "linearParamStep[2*i+$j]")
     }
@@ -41,9 +50,10 @@ try {
     $s | Set-Content SolverLocal.cpp -Encoding utf8
     $files=Get-ChildItem src,ext/IPC -Recurse -Filter *.cpp | Where-Object { $_.Name -notin 'mesh.cpp','Solver.cpp' } | ForEach-Object FullName
     $files+= 'meshLocal.cpp','SolverLocal.cpp'
-    & cl.exe /Isrc/Solver /nologo /c /O2 /bigobj /MP4 /MD /std:c++20 /EHsc /utf-8 /DNDEBUG /DBSIPC_RELEASE /DBSIPC_DISABLE_RENDERER /DBSIPC_WINDOWS /DNOMINMAX /Iext /Isrc /Iext/IPC /Isrc/Geometry/BSpline @files *> compileLocal.log
+    $buildFiles = if ($ReuseObjects) { 'meshLocal.cpp','SolverLocal.cpp' } else { $files }
+    & cl.exe /Isrc/Solver /nologo /c /O2 /bigobj /MP4 /MD /std:c++20 /EHsc /utf-8 /DNDEBUG /DBSIPC_RELEASE /DBSIPC_DISABLE_RENDERER /DBSIPC_WINDOWS /DNOMINMAX /Iext /Isrc /Iext/IPC /Isrc/Geometry/BSpline @buildFiles *> compileLocal.log
     if ($LASTEXITCODE){throw 'Check compileLocal.log'}
     $objects=$files | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_)+'.obj' }
-    & link.exe /nologo /out:dll/localSeams.exe @objects /libpath:lib/tbb/intel64/vc14 /libpath:lib/suitesparse tbb.lib amd.lib camd.lib colamd.lib ccolamd.lib cholmod.lib openblas.lib suitesparseconfig.lib kernel32.lib user32.lib shell32.lib
+    & link.exe /nologo "/out:dll/$exe.exe" @objects /libpath:lib/tbb/intel64/vc14 /libpath:lib/suitesparse tbb.lib amd.lib camd.lib colamd.lib ccolamd.lib cholmod.lib openblas.lib suitesparseconfig.lib kernel32.lib user32.lib shell32.lib
     if ($LASTEXITCODE){throw 'Link failed'}
 } finally {Pop-Location}

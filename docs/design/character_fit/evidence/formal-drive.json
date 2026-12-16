@@ -1,0 +1,2862 @@
+{
+  "correctbrace0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1939,
+    "shirt_height_bins": [
+      0,
+      739,
+      605,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctbrace1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 3.13,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1932,
+    "shirt_height_bins": [
+      0,
+      741,
+      598,
+      593
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace10": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 26.58,
+    "trouser_self": 330,
+    "trouser_height_bins": [
+      0,
+      330,
+      0,
+      0
+    ],
+    "shirt_self": 1894,
+    "shirt_height_bins": [
+      0,
+      673,
+      621,
+      600
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace11": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 28.71,
+    "trouser_self": 330,
+    "trouser_height_bins": [
+      0,
+      330,
+      0,
+      0
+    ],
+    "shirt_self": 1876,
+    "shirt_height_bins": [
+      0,
+      664,
+      615,
+      597
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace12": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 30.7,
+    "trouser_self": 324,
+    "trouser_height_bins": [
+      0,
+      324,
+      0,
+      0
+    ],
+    "shirt_self": 1851,
+    "shirt_height_bins": [
+      0,
+      645,
+      613,
+      593
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 5.8,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1911,
+    "shirt_height_bins": [
+      0,
+      731,
+      591,
+      589
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 8.38,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1895,
+    "shirt_height_bins": [
+      0,
+      712,
+      595,
+      588
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 11.11,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1890,
+    "shirt_height_bins": [
+      0,
+      704,
+      599,
+      587
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 13.94,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1900,
+    "shirt_height_bins": [
+      0,
+      700,
+      608,
+      592
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 16.68,
+    "trouser_self": 327,
+    "trouser_height_bins": [
+      0,
+      327,
+      0,
+      0
+    ],
+    "shirt_self": 1901,
+    "shirt_height_bins": [
+      0,
+      693,
+      615,
+      593
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace7": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 19.34,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1877,
+    "shirt_height_bins": [
+      0,
+      682,
+      604,
+      591
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace8": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 21.97,
+    "trouser_self": 332,
+    "trouser_height_bins": [
+      0,
+      332,
+      0,
+      0
+    ],
+    "shirt_self": 1887,
+    "shirt_height_bins": [
+      0,
+      678,
+      610,
+      599
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctbrace9": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 24.38,
+    "trouser_self": 330,
+    "trouser_height_bins": [
+      0,
+      330,
+      0,
+      0
+    ],
+    "shirt_self": 1886,
+    "shirt_height_bins": [
+      0,
+      668,
+      616,
+      602
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1939,
+    "shirt_height_bins": [
+      0,
+      739,
+      605,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctsignature1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 2.23,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1944,
+    "shirt_height_bins": [
+      0,
+      731,
+      618,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctsignature10": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 19.76,
+    "trouser_self": 340,
+    "trouser_height_bins": [
+      0,
+      340,
+      0,
+      0
+    ],
+    "shirt_self": 1899,
+    "shirt_height_bins": [
+      0,
+      692,
+      613,
+      594
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature11": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 21.42,
+    "trouser_self": 386,
+    "trouser_height_bins": [
+      35,
+      351,
+      0,
+      0
+    ],
+    "shirt_self": 1898,
+    "shirt_height_bins": [
+      0,
+      694,
+      609,
+      595
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature12": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 22.95,
+    "trouser_self": 420,
+    "trouser_height_bins": [
+      55,
+      365,
+      0,
+      0
+    ],
+    "shirt_self": 1896,
+    "shirt_height_bins": [
+      0,
+      696,
+      605,
+      595
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 4.24,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1928,
+    "shirt_height_bins": [
+      0,
+      714,
+      615,
+      599
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctsignature3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 6.17,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1927,
+    "shirt_height_bins": [
+      0,
+      718,
+      614,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctsignature4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 8.11,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1915,
+    "shirt_height_bins": [
+      0,
+      710,
+      611,
+      594
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.11,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1888,
+    "shirt_height_bins": [
+      0,
+      685,
+      609,
+      594
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.05,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1893,
+    "shirt_height_bins": [
+      0,
+      686,
+      613,
+      594
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature7": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.01,
+    "trouser_self": 330,
+    "trouser_height_bins": [
+      0,
+      330,
+      0,
+      0
+    ],
+    "shirt_self": 1879,
+    "shirt_height_bins": [
+      0,
+      678,
+      612,
+      589
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature8": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.98,
+    "trouser_self": 330,
+    "trouser_height_bins": [
+      0,
+      330,
+      0,
+      0
+    ],
+    "shirt_self": 1885,
+    "shirt_height_bins": [
+      0,
+      681,
+      614,
+      590
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctsignature9": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 17.91,
+    "trouser_self": 332,
+    "trouser_height_bins": [
+      0,
+      332,
+      0,
+      0
+    ],
+    "shirt_self": 1895,
+    "shirt_height_bins": [
+      0,
+      687,
+      617,
+      591
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1939,
+    "shirt_height_bins": [
+      0,
+      739,
+      605,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwalk1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 1.63,
+    "trouser_self": 327,
+    "trouser_height_bins": [
+      0,
+      327,
+      0,
+      0
+    ],
+    "shirt_self": 1933,
+    "shirt_height_bins": [
+      0,
+      736,
+      602,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwalk10": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.46,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1891,
+    "shirt_height_bins": [
+      0,
+      707,
+      594,
+      590
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk11": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 13.61,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1897,
+    "shirt_height_bins": [
+      0,
+      706,
+      600,
+      591
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk12": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.76,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1901,
+    "shirt_height_bins": [
+      0,
+      706,
+      598,
+      597
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 3.16,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1932,
+    "shirt_height_bins": [
+      0,
+      734,
+      599,
+      599
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwalk3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 4.48,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1920,
+    "shirt_height_bins": [
+      0,
+      731,
+      596,
+      593
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwalk4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 5.68,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1904,
+    "shirt_height_bins": [
+      0,
+      722,
+      593,
+      589
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwalk5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 6.83,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1897,
+    "shirt_height_bins": [
+      0,
+      724,
+      588,
+      585
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.97,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1902,
+    "shirt_height_bins": [
+      0,
+      727,
+      590,
+      585
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk7": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.07,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1903,
+    "shirt_height_bins": [
+      0,
+      726,
+      593,
+      584
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk8": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.21,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1908,
+    "shirt_height_bins": [
+      0,
+      725,
+      599,
+      584
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwalk9": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 11.31,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1906,
+    "shirt_height_bins": [
+      0,
+      721,
+      597,
+      588
+    ],
+    "tailcoat_self": 29,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      22
+    ]
+  },
+  "correctwave0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0,
+    "trouser_self": 329,
+    "trouser_height_bins": [
+      0,
+      329,
+      0,
+      0
+    ],
+    "shirt_self": 1939,
+    "shirt_height_bins": [
+      0,
+      739,
+      605,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 1.99,
+    "trouser_self": 327,
+    "trouser_height_bins": [
+      0,
+      327,
+      0,
+      0
+    ],
+    "shirt_self": 1964,
+    "shirt_height_bins": [
+      0,
+      748,
+      621,
+      595
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave10": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.7,
+    "trouser_self": 322,
+    "trouser_height_bins": [
+      0,
+      322,
+      0,
+      0
+    ],
+    "shirt_self": 1953,
+    "shirt_height_bins": [
+      0,
+      708,
+      645,
+      600
+    ],
+    "tailcoat_self": 28,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      21
+    ]
+  },
+  "correctwave11": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 17.09,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1952,
+    "shirt_height_bins": [
+      0,
+      709,
+      641,
+      602
+    ],
+    "tailcoat_self": 67,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      39,
+      21
+    ]
+  },
+  "correctwave12": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 18.36,
+    "trouser_self": 323,
+    "trouser_height_bins": [
+      0,
+      323,
+      0,
+      0
+    ],
+    "shirt_self": 1944,
+    "shirt_height_bins": [
+      0,
+      709,
+      634,
+      601
+    ],
+    "tailcoat_self": 78,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      49,
+      22
+    ]
+  },
+  "correctwave2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 3.84,
+    "trouser_self": 327,
+    "trouser_height_bins": [
+      0,
+      327,
+      0,
+      0
+    ],
+    "shirt_self": 1954,
+    "shirt_height_bins": [
+      0,
+      738,
+      626,
+      590
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 5.56,
+    "trouser_self": 327,
+    "trouser_height_bins": [
+      0,
+      327,
+      0,
+      0
+    ],
+    "shirt_self": 1959,
+    "shirt_height_bins": [
+      0,
+      740,
+      630,
+      589
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.07,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1958,
+    "shirt_height_bins": [
+      0,
+      727,
+      641,
+      590
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 8.55,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1965,
+    "shirt_height_bins": [
+      0,
+      733,
+      641,
+      591
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.0,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1973,
+    "shirt_height_bins": [
+      0,
+      727,
+      655,
+      591
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave7": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 11.34,
+    "trouser_self": 328,
+    "trouser_height_bins": [
+      0,
+      328,
+      0,
+      0
+    ],
+    "shirt_self": 1967,
+    "shirt_height_bins": [
+      0,
+      722,
+      655,
+      590
+    ],
+    "tailcoat_self": 27,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      20
+    ]
+  },
+  "correctwave8": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.81,
+    "trouser_self": 322,
+    "trouser_height_bins": [
+      0,
+      322,
+      0,
+      0
+    ],
+    "shirt_self": 1965,
+    "shirt_height_bins": [
+      0,
+      723,
+      647,
+      595
+    ],
+    "tailcoat_self": 28,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      21
+    ]
+  },
+  "correctwave9": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.28,
+    "trouser_self": 322,
+    "trouser_height_bins": [
+      0,
+      322,
+      0,
+      0
+    ],
+    "shirt_self": 1959,
+    "shirt_height_bins": [
+      0,
+      716,
+      644,
+      599
+    ],
+    "tailcoat_self": 28,
+    "tailcoat_height_bins": [
+      0,
+      7,
+      0,
+      21
+    ]
+  },
+  "hingebrace12": {
+    "skin-trouser": 20,
+    "skin-shirt": 180,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 40,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 27.69
+  },
+  "hingebrace6": {
+    "skin-trouser": 0,
+    "skin-shirt": 36,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 41,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.06
+  },
+  "hingesignature12": {
+    "skin-trouser": 74,
+    "skin-shirt": 133,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 94,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 20.36
+  },
+  "hingesignature6": {
+    "skin-trouser": 0,
+    "skin-shirt": 21,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 16,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.56
+  },
+  "hingewalk12": {
+    "skin-trouser": 0,
+    "skin-shirt": 35,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 265,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.02
+  },
+  "hingewalk6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 24,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 6.32
+  },
+  "hingewave12": {
+    "skin-trouser": 0,
+    "skin-shirt": 411,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 28,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.17
+  },
+  "hingewave6": {
+    "skin-trouser": 0,
+    "skin-shirt": 51,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.78
+  },
+  "hybridbrace0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0
+  },
+  "hybridbrace1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 2.8
+  },
+  "hybridbrace10": {
+    "skin-trouser": 0,
+    "skin-shirt": 128,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 24.6
+  },
+  "hybridbrace11": {
+    "skin-trouser": 0,
+    "skin-shirt": 110,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 26.8
+  },
+  "hybridbrace12": {
+    "skin-trouser": 0,
+    "skin-shirt": 127,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 28.93
+  },
+  "hybridbrace2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 5.2
+  },
+  "hybridbrace3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.57
+  },
+  "hybridbrace4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.13
+  },
+  "hybridbrace5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.65
+  },
+  "hybridbrace6": {
+    "skin-trouser": 0,
+    "skin-shirt": 9,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.04
+  },
+  "hybridbrace7": {
+    "skin-trouser": 0,
+    "skin-shirt": 35,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 17.48
+  },
+  "hybridbrace8": {
+    "skin-trouser": 0,
+    "skin-shirt": 70,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 19.88
+  },
+  "hybridbrace9": {
+    "skin-trouser": 0,
+    "skin-shirt": 86,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 22.28
+  },
+  "hybridsignature0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0
+  },
+  "hybridsignature1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 2.01
+  },
+  "hybridsignature10": {
+    "skin-trouser": 16,
+    "skin-shirt": 62,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 36,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 17.93
+  },
+  "hybridsignature11": {
+    "skin-trouser": 16,
+    "skin-shirt": 60,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 43,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 19.47
+  },
+  "hybridsignature12": {
+    "skin-trouser": 46,
+    "skin-shirt": 77,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 45,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 20.99
+  },
+  "hybridsignature2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 3.83
+  },
+  "hybridsignature3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 5.57
+  },
+  "hybridsignature4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.35
+  },
+  "hybridsignature5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.2
+  },
+  "hybridsignature6": {
+    "skin-trouser": 0,
+    "skin-shirt": 5,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 8,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 11.05
+  },
+  "hybridsignature7": {
+    "skin-trouser": 0,
+    "skin-shirt": 19,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 22,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.85
+  },
+  "hybridsignature8": {
+    "skin-trouser": 0,
+    "skin-shirt": 35,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 21,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.6
+  },
+  "hybridsignature9": {
+    "skin-trouser": 0,
+    "skin-shirt": 54,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 25,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 16.23
+  },
+  "hybridwalk0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0
+  },
+  "hybridwalk1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 1.43
+  },
+  "hybridwalk10": {
+    "skin-trouser": 0,
+    "skin-shirt": 5,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 8,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 11.19
+  },
+  "hybridwalk11": {
+    "skin-trouser": 0,
+    "skin-shirt": 9,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 6,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 12.22
+  },
+  "hybridwalk12": {
+    "skin-trouser": 0,
+    "skin-shirt": 21,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 13.27
+  },
+  "hybridwalk2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 2.81
+  },
+  "hybridwalk3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 3.94
+  },
+  "hybridwalk4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 4.98
+  },
+  "hybridwalk5": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 6.01
+  },
+  "hybridwalk6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.03
+  },
+  "hybridwalk7": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 8.05
+  },
+  "hybridwalk8": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.11
+  },
+  "hybridwalk9": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 8,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.16
+  },
+  "hybridwave0": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 0.0
+  },
+  "hybridwave1": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 1.51
+  },
+  "hybridwave10": {
+    "skin-trouser": 0,
+    "skin-shirt": 137,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 13.12
+  },
+  "hybridwave11": {
+    "skin-trouser": 0,
+    "skin-shirt": 187,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 8,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.4
+  },
+  "hybridwave12": {
+    "skin-trouser": 0,
+    "skin-shirt": 245,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 7,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.56
+  },
+  "hybridwave2": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 2.92
+  },
+  "hybridwave3": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 4.22
+  },
+  "hybridwave4": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 5.34
+  },
+  "hybridwave5": {
+    "skin-trouser": 0,
+    "skin-shirt": 4,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 6.61
+  },
+  "hybridwave6": {
+    "skin-trouser": 0,
+    "skin-shirt": 19,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 7.97
+  },
+  "hybridwave7": {
+    "skin-trouser": 0,
+    "skin-shirt": 63,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.29
+  },
+  "hybridwave8": {
+    "skin-trouser": 0,
+    "skin-shirt": 77,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 10.57
+  },
+  "hybridwave9": {
+    "skin-trouser": 0,
+    "skin-shirt": 109,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 11.86
+  },
+  "localbrace12": {
+    "skin-trouser": 0,
+    "skin-shirt": 127,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 35.03
+  },
+  "localbrace6": {
+    "skin-trouser": 0,
+    "skin-shirt": 9,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 18.45
+  },
+  "localsignature12": {
+    "skin-trouser": 46,
+    "skin-shirt": 77,
+    "skin-tailcoat": 269,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 332,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 28.26
+  },
+  "localsignature6": {
+    "skin-trouser": 0,
+    "skin-shirt": 5,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 14.15
+  },
+  "localwalk12": {
+    "skin-trouser": 0,
+    "skin-shirt": 21,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.9
+  },
+  "localwalk6": {
+    "skin-trouser": 0,
+    "skin-shirt": 0,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 8.63
+  },
+  "localwave12": {
+    "skin-trouser": 0,
+    "skin-shirt": 245,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 30,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 18.22
+  },
+  "localwave6": {
+    "skin-trouser": 0,
+    "skin-shirt": 19,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.45
+  },
+  "nearestbrace12": {
+    "skin-trouser": 1762,
+    "skin-shirt": 7607,
+    "skin-tailcoat": 1322,
+    "skin-trim": 0,
+    "trouser-shirt": 1006,
+    "trouser-tailcoat": 154,
+    "trouser-trim": 190,
+    "shirt-tailcoat": 6185,
+    "shirt-trim": 23,
+    "tailcoat-trim": 605,
+    "p95": 89.97
+  },
+  "nearestbrace6": {
+    "skin-trouser": 346,
+    "skin-shirt": 1601,
+    "skin-tailcoat": 14,
+    "skin-trim": 0,
+    "trouser-shirt": 155,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 26,
+    "shirt-tailcoat": 1670,
+    "shirt-trim": 0,
+    "tailcoat-trim": 202,
+    "p95": 40.6
+  },
+  "nearestsignature12": {
+    "skin-trouser": 2081,
+    "skin-shirt": 2774,
+    "skin-tailcoat": 402,
+    "skin-trim": 0,
+    "trouser-shirt": 693,
+    "trouser-tailcoat": 758,
+    "trouser-trim": 48,
+    "shirt-tailcoat": 1876,
+    "shirt-trim": 0,
+    "tailcoat-trim": 258,
+    "p95": 56.16
+  },
+  "nearestsignature6": {
+    "skin-trouser": 478,
+    "skin-shirt": 615,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 370,
+    "trouser-tailcoat": 48,
+    "trouser-trim": 14,
+    "shirt-tailcoat": 526,
+    "shirt-trim": 0,
+    "tailcoat-trim": 82,
+    "p95": 27.35
+  },
+  "nearestwalk12": {
+    "skin-trouser": 740,
+    "skin-shirt": 1279,
+    "skin-tailcoat": 38,
+    "skin-trim": 0,
+    "trouser-shirt": 207,
+    "trouser-tailcoat": 20,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 1054,
+    "shirt-trim": 0,
+    "tailcoat-trim": 156,
+    "p95": 38.05
+  },
+  "nearestwalk6": {
+    "skin-trouser": 82,
+    "skin-shirt": 118,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 171,
+    "shirt-trim": 0,
+    "tailcoat-trim": 39,
+    "p95": 18.29
+  },
+  "nearestwave12": {
+    "skin-trouser": 0,
+    "skin-shirt": 4975,
+    "skin-tailcoat": 1380,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 6648,
+    "shirt-trim": 0,
+    "tailcoat-trim": 515,
+    "p95": 46.29
+  },
+  "nearestwave6": {
+    "skin-trouser": 0,
+    "skin-shirt": 2257,
+    "skin-tailcoat": 400,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 2180,
+    "shirt-trim": 0,
+    "tailcoat-trim": 262,
+    "p95": 23.39
+  },
+  "smoothbrace12": {
+    "skin-trouser": 386,
+    "skin-shirt": 1418,
+    "skin-tailcoat": 92,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 35.17
+  },
+  "smoothbrace6": {
+    "skin-trouser": 50,
+    "skin-shirt": 436,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 18.25
+  },
+  "smoothsignature12": {
+    "skin-trouser": 348,
+    "skin-shirt": 692,
+    "skin-tailcoat": 121,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 202,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 31.33
+  },
+  "smoothsignature6": {
+    "skin-trouser": 74,
+    "skin-shirt": 297,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 15.29
+  },
+  "smoothwalk12": {
+    "skin-trouser": 162,
+    "skin-shirt": 179,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 18.14
+  },
+  "smoothwalk6": {
+    "skin-trouser": 46,
+    "skin-shirt": 55,
+    "skin-tailcoat": 0,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.59
+  },
+  "smoothwave12": {
+    "skin-trouser": 0,
+    "skin-shirt": 797,
+    "skin-tailcoat": 71,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 18.8
+  },
+  "smoothwave6": {
+    "skin-trouser": 0,
+    "skin-shirt": 164,
+    "skin-tailcoat": 5,
+    "skin-trim": 0,
+    "trouser-shirt": 0,
+    "trouser-tailcoat": 0,
+    "trouser-trim": 0,
+    "shirt-tailcoat": 0,
+    "shirt-trim": 0,
+    "tailcoat-trim": 0,
+    "p95": 9.67
+  }
+}

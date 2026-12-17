@@ -5,12 +5,14 @@
 *{box-sizing:border-box}body{background:#181e22;color:#e7e7dd;margin:18px auto;width:min(1380px,98vw);font:16px system-ui}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,a{color:#e4d4af;background:#29343b;border:1px solid #576369;border-radius:5px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#efcc8c;color:#172027}canvas{width:100%;display:block;margin:12px auto}p{color:#b9c8ca;line-height:1.7}body.print{margin:0;width:1380px}.print nav,.print p{display:none}.print canvas{margin:0}
 @media print{@page{size:landscape;margin:6mm}nav,p{display:none}body{margin:0;width:100%}canvas{margin:auto;width:auto;max-width:100%;height:95vh;object-fit:contain}}
 </style>
-<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
+<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="mode">切换关节 / 截面</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
 <canvas width="2760" height="2120" aria-label="正面、侧面、背面身体标注"></canvas>
-<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。青色表示成对位置，金色表示中线或轮廓。侧面只标近侧，前后视图按人物自身左右对应。模型三面共用同一高度，原画三面分别取点。被头发、手臂或衣物遮挡的位置按周围轮廓估计。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
+<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。关节模式侧面只标近侧，前后视图按人物自身左右对应。模型三面共用同一高度，原画三面分别取点。被头发、手臂或衣物遮挡的位置按周围轮廓估计。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
+<p id="readout"></p>
+<script src="body_sections.js"></script>
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
-const labels='颏底高度 颈根 肩关节 腋下 胸廓 腰侧 肘关节 脐部高度 髋关节 腕关节 掌指关节 指尖 大腿中段 膝关节 小腿最宽 踝关节 足底'.split(' ')
+const joints='颏底高度 颈根 肩关节 腋下 胸廓 腰侧 肘关节 脐部高度 髋关节 腕关节 掌指关节 指尖 大腿中段 膝关节 小腿最宽 踝关节 足底'.split(' ')
 // Model sheet pixels: row, front x (image left), profile x. Reflect around the actor axis.
 // Drawing pixels: front row and x pair, profile x/y, rear x pair and row. A single x denotes midline.
 const models=[
@@ -36,6 +38,7 @@ const refs=[
  [1000,137,293,554,1000,836,985,1000],[1215,135,294,565,1220,835,982,1216],
  [1287,129,302,574,1284,823,990,1284]]]
 const hash=location.hash
+let contours=!hash.includes('joints'),labels=joints
 let actor=+hash.includes('quer'),ref=+hash.includes('ref'),selected=-1,lines=true,hits=[],rows=[]
 if(hash.includes('print'))document.body.className='print'
 const names=['detective','quer']
@@ -47,8 +50,10 @@ function text(s,x,y,size,color,align='left'){
 function draw(){
  hits=[];rows=[]
  g.setTransform(2,0,0,2,0,0);g.fillStyle='#181e22';g.fillRect(0,0,1380,1060)
+ const section=sections[actor]
+ labels=contours?section.labels:joints
  const title=actor?'雀儿':'侦探'
- text(title+'    /    身体关键点',24,38,26,'#fff2db')
+ text(title+(contours?'    /    身体截面校正':'    /    身体关键点'),24,38,26,'#fff2db')
  text(ref?'原画三视图':'模型正交投影',1110,38,18,gold,'right')
  const axis=actor?450+.43*900/1.91:450-.43*900/1.91
  const scale=ref?(actor ? .683 : .883):1
@@ -56,11 +61,20 @@ function draw(){
  const top=ref?(actor?12:0):0
  const widths=ref?(actor?[430,300,430]:[450,260,450]):[448,266,448]
  let left=12
- const data=models[actor].map(([y,x,s],i)=>{
+ function points([w,a,b],i){
+  const [y,ry,l,r,f,t,bl,br]=section.refs[i]
+  if(ref)return [[[l,ry],[r,ry]],[[f,ry],[t,ry]],[[bl,ry],[br,ry]]]
+  const span=[[axis-w,y],[axis+w,y]]
+  return [span,[[axis+a,y],[axis+b,y]],span]
+ }
+ const dim=([w,a,b])=>[2*w,b-a].map(v=>(v*1910/900).toFixed(1)).join(' × ')
+ $('readout').textContent=!contours?'':selected<0?'截面模式按颏底至足底归一化，正背宽度取平均，侧面遮挡处降低权重。点击编号查看宽度与厚度。四肢宽度按两侧最外缘计，厚度按单侧计。':'【'+labels[selected]+'】宽 × 厚（毫米）　拟合前 '+dim(section.before[selected])+'　拟合后 '+dim(section.after[selected])+'　原画参考 '+dim([section.target[selected][0],0,section.target[selected][1]])
+ const data=contours?section.after.map(points):models[actor].map(([y,x,s],i)=>{
   let [fy,l,r,sx,sy,bl,br,by]=refs[actor][i]
   if(!ref){fy=sy=by=y;l=bl=x;r=br=r?2*axis-x:0;sx=s}
   return [[[l,fy],...(r?[[r,fy]]:[])],[[sx,sy]],[[bl,by],...(br?[[br,by]]:[])]]
  })
+ const previous=section.before.map(points)
  for(let v=0;v<3;v++){
   const w=widths[v],cx=left+w/2,im=imgs[ref?3+actor:v],bg=ref?'#fff9f3':'#393939'
   text(['01    正面','02    侧面','03    背面'][v],cx,88,17,'#bfd1d7','center')
@@ -85,8 +99,12 @@ function draw(){
    g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+17,ly);g.lineTo(lx+30,y);g.lineTo(x,y);g.stroke()
    for(const [j,p] of points.entries()){
     const [px,py]=project(p)
-    rows.push([labels[i],['正面','侧面','背面'][v],points.length===1?(v===1&&data[i][0].length===2?'近侧':'中线或轮廓'):['右','左'][v===2?1-j:j],im.src.split('/').pop(),...p.map(n=>n.toFixed(2))])
-    g.beginPath();g.arc(px,py,active?7:4.5,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#172933';g.lineWidth=1.7;g.stroke()
+    rows.push([labels[i],['正面','侧面','背面'][v],contours&&v===1?['前缘','后缘'][j]:points.length===1?(v===1&&data[i][0].length===2?'近侧':'中线或轮廓'):['右','左'][v===2?1-j:j],im.src.split('/').pop(),...p.map(n=>n.toFixed(2))])
+    if(contours&&!ref){
+     const [bx,by]=project(previous[i][v][j])
+     g.strokeStyle=gold;g.lineWidth=2;g.beginPath();g.moveTo(bx,by-8);g.lineTo(bx,by+8);g.stroke()
+    }
+    g.beginPath();g.arc(px,py,contours?3:active?7:4.5,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#172933';g.lineWidth=1.7;g.stroke()
     hits.push([px,py,i])
    }
    g.beginPath();g.arc(lx,ly,10.5,0,Math.PI*2);g.fillStyle=active?color:'#192c34';g.fill()
@@ -100,17 +118,22 @@ function draw(){
   if(selected===i){g.fillStyle='#394749';g.fillRect(1200,y-21,172,42)}
   text(String(i+1).padStart(2,'0'),1210,y,16,data[i][0].length===2?cyan:gold);text(name,1250,y,17,'#e6eced')
  })
- text('●  双侧点位',20,1035,15,cyan);text('●  中线与轮廓',155,1035,15,gold);text('侧面标近侧  ·  遮挡处为估计位置  ·  关节按投影中心标记',425,1035,15,'#aec2ca')
+ if(contours){
+  text(ref?'●  原画采样点':'●  拟合后',20,1035,15,cyan)
+  if(!ref)text('┃  拟合前',150,1035,15,gold)
+  text('正背面标左右外缘  ·  侧面标前后缘  ·  遮挡位置按轮廓估计',425,1035,15,'#aec2ca')
+ }else text('青色为双侧点位  ·  金色为中线与轮廓  ·  侧面标近侧',20,1035,15,cyan)
 }
 canvas.onclick=e=>{
  const x=e.offsetX*1380/canvas.clientWidth,y=e.offsetY*1060/canvas.clientHeight
  const id=x>=1200?Math.round((y-148)/51):hits.find(([a,b])=>Math.hypot(x-a,y-b)<12)?.[2]
  selected=id>=0&&id<labels.length&&id!==selected?id:-1;draw()
 }
+$('mode').onclick=()=>{contours=!contours;selected=-1;draw()}
 $('actor').onclick=()=>{actor^=1;draw()}
 $('source').onclick=()=>{ref^=1;draw()}
 $('lines').onclick=()=>{lines=!lines;$('lines').setAttribute('aria-pressed',lines);draw()}
-function download(url,ext){const a=document.createElement('a');a.href=url;a.download=names[actor]+(ref?'_ref':'_model')+ext;a.click()}
+function download(url,ext){const a=document.createElement('a');a.href=url;a.download=names[actor]+(contours?'_sections':'_joints')+(ref?'_ref':'_model')+ext;a.click()}
 $('csv').onclick=()=>download('data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff部位,视角,方位,图像,X像素,Y像素\n'+rows.map(r=>r.join(',')).join('\n')),'.csv')
 $('save').onclick=()=>window.print()
 window.onload=draw

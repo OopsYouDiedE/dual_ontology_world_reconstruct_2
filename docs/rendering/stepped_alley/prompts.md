@@ -2,6 +2,18 @@
 
 [八张连看](index.html)　·　[无字原片](../../trailer/Overhead.mp4)
 
+## [人物定稿](index.html#suits)
+
+侦探和雀儿都是刚满 18 岁的东亚青年。两张定稿原图分别确定脸型和双人比例。下文试画提示词里的年龄、身高与比例仅记录当时的探索。
+
+| 设定 | 定稿依据 |
+| --- | --- |
+| 侦探 · 175 cm | [单人像](cast_rookie.png)确定脸型。保留清瘦的脸颊、自然收窄的下颌、微卷黑发和细框圆眼镜。 |
+| 雀儿 · 165 cm | [窗台交钥匙](duo_reference.png)中的高马尾、红巾、抿嘴笑和轻巧的屈膝姿势。 |
+| 双人比例 | 以[窗台原图](duo_reference.png)的头肩关系、躯干与四肢比例为准。侦探挺身屈肘接钥匙，雀儿坐在高处侧身递出钥匙。并肩站立时身高差为 10 cm。 |
+
+## 石梯街镜头
+
 取 8 秒原片中每一秒的中点作为构图参考。原片为 24 帧／秒，按第 1 帧起算，对应第 13、37、61、85、109、133、157、181 帧。每次用内置 imagegen 独立重绘一张。第一张输入图为对应原帧，第二张为作者提供的飞艇仰视画风参考。保留艇身与建筑描线，以水粉笔触画云。
 
 ## 共用提示词
@@ -148,3 +160,34 @@ A breeze comes down the old stone stair street. In the LEFT foreground, Que'er h
 On the RIGHT, very close alongside her, the same handsome lean Chinese male detective, about 30 years old, in three-quarter view turned towards the LEFT. He is comparing a SINGLE palm-sized amber glass photographic negative held by its corner in his gloved fingers against the light. His gaze is fixed on the glass, through clear thin round spectacles. A single tiny inverted dark silhouette of the same zeppelin is etched on the glass. Serious, observant, slightly furrowed brow, youthful but experienced, clean shaven, sharp cheekbones, lightly tousled black side-parted waved hair, tailored charcoal navy overcoat with broad lapels, white shirt and narrow dark tie. Not elderly. The hand and glass are below his chin level in the open space between them; keep both faces fully visible.
 
 Visual storytelling: waist-up two-shot with equal scale and importance, two distinct expressive faces in the outer thirds and a beautiful negative space of bright turquoise sky between them. One real ivory airship with vermilion band, scalloped translucent fabric wings and navy brass gondola flying overhead in the upper CENTER gap, legible complete silhouette, no duplicate ships in sky. Strong triangular composition. Close, slightly low camera. Old amber lanterns and curved timber eaves at far left, teal cornice at far right, pale stone steps rising between the two protagonists behind their hands, sunlit billowing cumulus, honey sunlight rimming hair from upper right. Both characters have identical ink weight, lighting and visual language. One coherent premium hand-drawn animated adventure: believable adult proportions, economical fine dark contours, clear two-tone matte cel shadows, expressive restrained facial acting, graphic folds and broad hair shapes, tactile gouache-painted clouds and architecture. High clarity at thumbnail size. Do not pose them for a romance photo or looking at the viewer. No other people, no added limbs, no letters or words printed in the scene, title, borders, game interface or watermark.
+
+## [早期试稿 · 夏季行动套装](duo_suits.png)
+
+这组夏装试画曾尝试缩小身高差。后续绘制统一采用页首人物定稿。
+
+| 人物 | 服装和表演 |
+| --- | --- |
+| [侦探 1 号](cast_rookie.png) | 延长深蓝收腰马甲，配直筒西裤和卷袖衬衫。站直放松肩膀，抬眼看雀儿，屈肘接钥匙。 |
+| 雀儿 2 号 | 圆润下颌、高马尾、雀斑和抿嘴笑。方领无袖上衣，雀形扣将短双尾红巾固定在肩头。腰带落在胯骨上方，右胯挂工具包。骑装裤膝部留量，配软底短靴。 |
+
+内置 imagegen 以两人的石梯街换装试稿作服饰参考。以下保留调整腰线、腿长和年龄感时使用的试画提示词。
+
+Use case: illustration-story. Draw a FRESH, nearly SQUARE full-body two-person key visual for a coming-of-age Chinese mystery animation. Use the input painting ONLY for outfit, color, setting and character ID. Discard its overly elongated fashion illustration anatomy. Redraw BOTH characters from scratch with distinctly SHORTER LEGS, longer torsos, slightly bigger heads, lower belt lines, grounded builds, normal 18-year-old young adult proportions in a warm classic hand-painted theatrical adventure anime. BOTH are Chinese and have JUST turned EIGHTEEN years old. Tender natural youthful faces, normal cheek fullness, unassuming and lively, unretouched matte skin. Clean warm ink, simplified clear cel shadow shapes, watercolour gouache skies, fine atmospheric details, expressive eyes, rich golden edge light.
+
+Top priority is the physical proportions. Each is about 6.7 heads tall from crown to soles. BOTH should have compact, ordinary length legs, the INSIDE LEG seam only 44% of total figure height. Lower the trouser fork and knees markedly. Crotch well BELOW halfway down each body. Belts lie just above the hip bones, below the elbows. Each vest extends to the hips with a longer torso. Knees roughly three quarters of the way down each figure. Short natural shins, normal size shoes. Give them relaxed upright stances with legs slightly apart. Camera straight-on and level from afar, no low angle or perspective elongation. Show entire heads, full shoes and pavement beneath on same exact horizontal line, sky above. Draw a square composition with slightly more city showing on either side. Male height 172 cm, female height 165 cm. His eyes just a quarter of a head above hers.
+
+Left: a bright, thoughtful East Asian boyish young man of 18, lean, moderately narrow shoulders, youthful rounder jaw, curious eyes behind round gold wire glasses, a gentle lopsided smile and slightly messy black wavy hair. He is an apprentice detective with good upright posture. Keep the midnight navy buttoned long fitted waistcoat over rolled-up ivory shirt, narrow tie, tiny watch chain, slightly relaxed straight navy trousers with natural knee folds and short hem, brown leather flat lace-ups. Holds red notebook at his side.
+Right: Que'er, an agile Chinese young woman also exactly 18 with a soft ROUND face, rounded chin, sunny cheeks, a few freckles, lively almond eyes looking sidelong at him and a playful, knowing closed-mouth smile. Black high swinging ponytail tied with a vermilion ribbon. Keep her teal sleeveless square-neck fitted summer waistcoat with brass Chinese frog closures and gold piping, short twin-tailed red scarf fastened to one shoulder with sparrow pin. Lengthen the waistcoat down to her LOW belt with a single flat tool pouch. Practical warm brown riding breeches, room for movement at the thighs and bent knees, matching flat short ankle boots. Short dark leather gloves, a brass key held up as a playful trophy, one hand resting on her hip. Natural everyday athletic build.
+Same sunlit East Asian stone stair landing, timber galleries, hanging lanterns, soft painterly clouds and a little distant winged airship. Full body acting, no studio glamour stance. NO text, no marks, no measuring lines, no borders.
+
+## [早期试稿 · 夏装窗台动作](duo_key.png)
+
+内置 imagegen 依次参考[夏装全身试稿](duo_suits.png)和[窗台原图](duo_reference.png)，尝试在相同动作下更换服装。
+
+Use case: illustration-story. Repaint the widescreen handoff scene in image 2 with the EXACT actors and costumes from image 1. Image 1 is the authoritative character sheet for BOTH leads, down to their ages, new shorter legs, youthful faces, hair silhouette, outfits and footwear. Image 2 provides ONLY the composition, posture, gesture of passing a brass key, window location, color and camera. Final image is one complete widescreen 16:9 anime movie frame. A beautifully inked, cel painted, hand drawn Chinese period mystery with rich painterly golden light, vibrant ivory clouds and turquoise sky, tiny winged airship far back, old timber balconies and stone steps.
+
+Use the TWO newly 18-year-old East Asian young adults of image 1, with natural compact realistic youthful builds, 6.7 heads tall, proportionately SHORT legs, longer torso, low waistline. Left, the 172 cm young detective has just turned 18. Slim and upright, narrow relaxed shoulders, ear over shoulder over hip, gentle youthful full cheeks, softly rounded chin and lively curious eyes behind thin round glasses. Same black waves, rolled ivory sleeves, long navy waistcoat, burgundy notebook, tie and watch chain. Stand up straight and show the same elegant three-quarter side face, neck vertical, slightly raised eyes meeting her gaze, quiet amused smile. His open palm upturned under the key, relaxed bent elbow. No hunching.
+
+Right, exactly the new 165 cm 18-year-old Que'er of image 1 perched like a sparrow sitting on broad stone sill. A rounded youthful face with soft full cheeks, SHORT rounded jaw, little natural freckles, smiling warm eyes, a small teasing closed-mouth smile as she looks into his eyes. Same high black ponytail with red tie. Wear the SLEEVELESS deep teal square neckline summer waistcoat of image 1, gold piping and three brass Chinese frog closures, both arms bare down to dark wrist gloves, little red twin-tailed scarf tied to the OUTER SHOULDER with brass sparrow pin. Brown mid-rise riding trousers with comfortable folds, short ankle boots. One knee up, one relaxed lower leg dangling, short shins with normal length thighs, one hand on ledge bracing herself. Her other hand holds the single brass key above his palm. Feet not stretched down, believable anatomy. Belt pouch on her right hidden by raised knee. Full ponytail and both boots visible, give the hair some clear space from the top border.
+
+Keep both of their eyes, the key, her fingers and his open hand clearly legible against the light. Preserve the understated interplay of glances and the straight backed silhouette from image 2. No closed collar or sleeves on Que'er. No high heels, no visible pouch on her left hip, no mature features, no text or watermarks.

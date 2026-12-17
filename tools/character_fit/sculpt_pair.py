@@ -8,6 +8,7 @@ import numpy as np
 root = Path.cwd()
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(root/'tools/character_fit'))
+from body_fit import fit_body
 from portrait_uv import redraw
 from head_fairing import fair_head, fit_contours
 
@@ -289,6 +290,7 @@ for actor,f in [('detective',False),('quer',True)]:
     fair_head(bpy.data.objects[actor+'.SOMA-X'],f)
     fit_contours(col,f)
     redraw(bpy.data.objects[actor+'.SOMA-X'],f,out,surface)
+    fit_body(bpy.data.objects[actor+'.SOMA-X'],f,out)
     if f: tail(col,offset)
     scale=(1.65/1.622 if f else 1.75/1.749)
     for o in col.objects:

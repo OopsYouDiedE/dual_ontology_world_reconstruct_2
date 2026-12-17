@@ -8,6 +8,9 @@ const KIT := preload("res://assets/architecture/StreetKit.glb")
 var _parts: Node3D
 var _paints := {}
 var night := false
+const Cast := preload("res://levels/sandbox/test_street_print/StreetCast.gd")
+@export var inspect_cast := false
+var cast: Cast
 
 func _ready() -> void:
 	Stage.apply_to_viewport(get_viewport(), $WorldEnvironment, true, false, self)
@@ -15,8 +18,12 @@ func _ready() -> void:
 	_build()
 	_parts.free()
 	view(0)
+	if inspect_cast:
+		_show_cast(KEY_4)
 
 func view(index: int) -> void:
+	if cast:
+		cast.leave()
 	var eye: Camera3D = $Eye
 	eye.position = [Vector3(2.15,1.48,5.55), Vector3(0.6,1.51,2.47), Vector3(3,1.4,6.4)][index]
 	eye.look_at([Vector3(0.13,2.28,0.5), Vector3(1.29,1.49,0.51), Vector3(1.1,6.1,0.0)][index])
@@ -29,11 +36,23 @@ func toggle_night() -> void:
 	if night:
 		Edges.apply_cool_darkroom_environment($WorldEnvironment.environment, {"ambient_light_energy":0.2})
 
+func _show_cast(key: Key) -> void:
+	if not cast:
+		cast = Cast.new()
+		add_child(cast)
+		cast.setup($Eye)
+	cast.handle(key)
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_1, KEY_2, KEY_3: view(event.keycode-KEY_1)
 			KEY_N: toggle_night()
+			KEY_4, KEY_5, KEY_TAB: _show_cast(event.keycode)
+			KEY_T, KEY_B, KEY_SPACE, KEY_6, KEY_7, KEY_8:
+				if cast and cast.visible:
+					cast.handle(event.keycode)
 
 func _paint(color: Color, metal := false, glow := false) -> StandardMaterial3D:
 	var key := Vector3i(color.to_rgba32(),int(metal),int(glow))

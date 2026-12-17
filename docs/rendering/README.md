@@ -10,6 +10,20 @@
 
 在 [test_street_print.tscn](../../levels/sandbox/test_street_print/test_street_print.tscn) 按 F6。用 1 看街面，2 看告示，3 仰看天际，N 切换日夜。布景由脚本生成，镜头固定。街屋取自项目已有的 `learn_rebuilt/godot_taisho_showcase/assets/taisho_modular_kit.glb`，仓库内保存为 `assets/architecture/StreetKit.glb`。建筑的材质槽经 `architecture()` 映射到朱漆、青铜、靛布、石灰和木料。保留模型细部，隐藏原占位字。
 
+## 街景角色贴图测试
+
+打开 [test_street_cast.tscn](../../levels/sandbox/test_street_print/test_street_cast.tscn) 按 F6，或在原街景按 4、5 进入角色模式。两人以静态建模姿势站在印社前，使用街景主相机、环境、灯光和后处理。此测试依赖仓库内的原画和雕刻 GLB，供编辑器本地检查。
+
+| 按键 | 操作 |
+| --- | --- |
+| 4 / 5 / Tab | 侦探 / 雀儿 / 切换角色 |
+| 6 / 7 / 8 | 正面 / 侧面 / 背面 |
+| 左右方向键 / 空格 | 连续旋转 / 切换全身和近景 |
+| T / B | 对比原画投影与 UV 图集 / 开关肌肉法线 |
+| N / 1–3 | 切换日夜 / 退出角色模式并恢复街景机位 |
+
+身体材质按锁骨、胸、脐、裆和膝的高度校准正背面投影。侧向、马尾遮挡和泳装区域沿用原 UV 图集。测试不改写模型。运行 `godot --headless --path . -s res://tests/framework/street_cast_test.gd -- --no-mouse-capture` 检查切换。导出实机对照时去掉 `--headless` 并在末尾加 `--capture`，图片保存在 `.runtime/look-review/`。
+
 ## 关卡与材质
 
 - 正式关卡走 `AcademyLevelPipeline.bootstrap_viewport()`。从样式的 `daylight` 复制可变的 Environment。通过其 Sky 调整天光和云量。标准主光保留角度与能量，特殊光色可用 `preserve_color` 元数据保留。切换到夜景时对副本调用 `CoolDarkroomVisuals.apply_cool_darkroom_environment()`。

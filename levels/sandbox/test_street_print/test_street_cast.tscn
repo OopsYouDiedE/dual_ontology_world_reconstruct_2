@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://levels/sandbox/test_street_print/test_street_print.tscn" id="1"]
+
+[node name="StreetCastTest" instance=ExtResource("1")]
+inspect_cast = true

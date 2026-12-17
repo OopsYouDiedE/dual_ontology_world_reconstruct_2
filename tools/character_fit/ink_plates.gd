@@ -1,99 +1,11 @@
 extends SceneTree
 ## Render the baked GLB directly. No screen-space muscle overlay. Pass -- --no-mouse-capture.
 const DIR := "res://docs/design/character_fit/models/"
-const CAST := preload("res://framework/rendering/actors/PortraitToon.gdshader")
-const EDGE := preload("res://framework/rendering/actors/CastInkEdge.gdshader")
-
-
-var projected: ImageTexture
-var direct: ShaderMaterial
-
-
-func direct_material(actor: String) -> ShaderMaterial:
-	var art := "res://docs/rendering/stepped_alley/" + actor + "_head_base.png"
-	var image := Image.load_from_file(art)
-	image.generate_mipmaps()
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + actor + "_direct.json"))
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://framework/rendering/actors/DirectPortrait.gdshader")
-	mat.set_shader_parameter("drawing", ImageTexture.create_from_image(image))
-	mat.set_shader_parameter("top", 3340.0 if actor == "quer" else 3520.0)
-	for key in ["centre","origin"]:
-		mat.set_shader_parameter(key,Vector2(data[key][0],data[key][1]))
-	for i in 2:
-		mat.set_shader_parameter("axis_x" if i == 0 else "axis_y", Vector2(data.axes[i][0],data.axes[i][1]))
-	var controls := PackedVector4Array()
-	for row in data.controls:
-		controls.append(Vector4(row[0],row[1],row[2],row[3]))
-	assert(controls.size() <= 64)
-	mat.set_shader_parameter("count", controls.size())
-	controls.resize(64)
-	mat.set_shader_parameter("controls", controls)
-	return mat
+var paints := preload("res://tools/character_fit/PortraitMaterials.gd").new()
 
 
 func _initialize() -> void:
 	capture.call_deferred()
-
-
-func shade(model: Node, strength: float) -> void:
-	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		for i in part.mesh.get_surface_count():
-			var stock := part.mesh.surface_get_material(i) as StandardMaterial3D
-			if not stock:
-				continue
-			var tag := stock.resource_name
-			var ink := ShaderMaterial.new()
-			ink.shader = EDGE
-			ink.set_shader_parameter("edge_px", 1.45)
-			ink.set_shader_parameter("edge_color", Color("352727"))
-			var figure := part.get_parent() as Node3D
-			while figure.get_parent() != model:
-				figure = figure.get_parent() as Node3D
-			var local := figure.global_transform.affine_inverse() * part.global_transform
-			if "portrait" in tag:
-				ink.set_shader_parameter("painted_lids", direct != null)
-				ink.set_shader_parameter("to_actor", local)
-				ink.set_shader_parameter("chin_height", 1.443 if "quer" in tag else 1.529)
-				ink.set_shader_parameter("edge_px", 2.15)
-				ink.set_shader_parameter("edge_color", Color("69382b"))
-			if direct and ("portrait" in tag or "helix" in tag or "ocular" in tag or "35211c" in tag or "935c45" in tag):
-				var face := direct.duplicate() as ShaderMaterial
-				face.set_shader_parameter("ear", "helix" in tag)
-				face.set_shader_parameter("to_actor", local)
-				if "portrait" in tag or "helix" in tag:
-					face.next_pass = ink
-				part.set_surface_override_material(i, face)
-				continue
-			# GLTFDocument maps the base texture's active texcoord to UV at import.
-			var mat := ShaderMaterial.new()
-			mat.shader = CAST
-			mat.set_shader_parameter("base_color", stock.albedo_color)
-			if "portrait" in tag:
-				mat.set_shader_parameter("to_actor", local)
-				mat.set_shader_parameter("chin_height", ink.get_shader_parameter("chin_height"))
-			if stock.albedo_texture:
-				mat.set_shader_parameter("base_texture", stock.albedo_texture)
-			if projected and "portrait" in tag:
-				mat.set_shader_parameter("base_texture", projected)
-			if direct and ("body_atlas" in tag or "throat" in tag):
-				mat.set_shader_parameter("portrait_neck", true)
-				mat.set_shader_parameter("to_actor", local)
-				mat.set_shader_parameter("chin_height", 1.443 if "quer" in tag else 1.529)
-			if "body_atlas" in tag:
-				assert(stock.normal_enabled and stock.normal_texture != null)
-				mat.set_shader_parameter("relief_texture", stock.normal_texture)
-				mat.set_shader_parameter("relief_strength", strength)
-				print(tag, " normal ", stock.normal_texture.get_size(), " strength ", strength)
-			var is_hair := "crown" in tag or tag.begins_with("Ink")
-			var pigment := "ocular" in tag or "line" in tag
-			mat.set_shader_parameter("portrait", "portrait" in tag or "helix" in tag)
-			mat.set_shader_parameter("pigment", pigment)
-			mat.set_shader_parameter("iris", "5b4534" in tag or "663f30" in tag)
-			mat.set_shader_parameter("hair", is_hair)
-			if not pigment and not is_hair:
-				mat.next_pass = ink
-			part.set_surface_override_material(i, mat)
 
 
 func save_plate(viewport: SubViewport, filename: String) -> void:
@@ -134,14 +46,14 @@ func capture() -> void:
 		camera.size = 1.91
 		camera.position.y = 0.89
 		if locks or "--direct" in OS.get_cmdline_user_args():
-			direct = direct_material(actor)
+			paints.direct = paints.direct_material(actor)
 		elif "--project-face" in OS.get_cmdline_user_args():
 			var face := Image.load_from_file(DIR + actor + "_projected.png")
 			if not face or face.is_empty():
 				quit(1)
 				return
 			face.generate_mipmaps()
-			projected = ImageTexture.create_from_image(face)
+			paints.projected = ImageTexture.create_from_image(face)
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		if doc.append_from_file(DIR + actor + "_sculpt.glb", state) != OK:
@@ -156,10 +68,10 @@ func capture() -> void:
 			figure.position.x = (i-1)*0.84
 			figure.rotation.y = [0.0, -PI/2, PI][i]
 		for mode in ["flat", "baked", "turn"]:
-			if projected or direct:
-				shade(trio, 1.0)
+			if paints.projected or paints.direct:
+				paints.shade(trio, 1.0)
 				break
-			shade(trio, 0.0 if mode == "flat" else 1.0)
+			paints.shade(trio, 0.0 if mode == "flat" else 1.0)
 			var angle := -PI/4 if mode == "turn" else 0.0
 			for figure in trio.get_children():
 				figure.rotation.y += angle
@@ -188,47 +100,16 @@ func capture() -> void:
 			var shift: float = [0.0, -0.074, 0.0, -0.072][i] if actor == "quer" else 0.0
 			head.position = Vector3((i-1.5)*0.46 + shift, pivot, 0) - head.basis.y*pivot
 		var cards: Node3D
-		if direct:
+		if paints.direct:
 			# Keep the sculpt and wire spectacles. No legacy hair or ribbon.
-			for part in trio.find_children("*", "MeshInstance3D", true, false):
-				var tag: String = part.mesh.surface_get_material(0).resource_name
-				part.visible = part.mesh.get_surface_count() > 1 or "portrait" in tag or "ocular" in tag or "line" in tag
+			paints.hide_legacy(trio)
 			if locks:
 				var hair_state := GLTFState.new()
 				if doc.append_from_file(DIR + actor + "_locks.glb", hair_state) != OK:
 					quit(1)
 					return
 				var hair := doc.generate_scene(hair_state) as Node3D
-				var walnut := ShaderMaterial.new()
-				walnut.shader = preload("res://framework/rendering/actors/DetectiveLocks.gdshader")
-				for mesh in hair.find_children("*", "MeshInstance3D", true, false):
-					for i in mesh.mesh.get_surface_count():
-						if "Vermilion" in mesh.mesh.surface_get_material(i).resource_name:
-							var ribbon := walnut.duplicate() as ShaderMaterial
-							ribbon.set_shader_parameter("ribbon", true)
-							mesh.set_surface_override_material(i, ribbon)
-						else:
-							var stock := mesh.mesh.surface_get_material(i) as StandardMaterial3D
-							var painted := walnut.duplicate() as ShaderMaterial
-							if "HairSilk" in stock.resource_name:
-								painted.shader = preload("res://framework/rendering/actors/HairSilk.gdshader")
-							elif "HairCore" in stock.resource_name:
-								var edge := ShaderMaterial.new()
-								edge.shader = EDGE
-								edge.set_shader_parameter("edge_px", 1.0)
-								edge.set_shader_parameter("edge_color", Color("281715"))
-								painted.next_pass = edge
-							var texture := stock.albedo_texture
-							var atlas := texture.get_image()
-							if not atlas.has_mipmaps():
-								atlas.generate_mipmaps()
-								texture = ImageTexture.create_from_image(atlas)
-							painted.set_shader_parameter("paint", texture)
-							if actor == "quer":
-								painted.set_shader_parameter("back_dir", Vector3(-0.78, 0.82, -0.58))
-							if "--no-hair-paint" in OS.get_cmdline_user_args():
-								painted.set_shader_parameter("transfer", 0.0)
-							mesh.set_surface_override_material(i, painted)
+				paints.paint_locks(hair, actor)
 				for head in trio.get_children():
 					head.add_child(hair.duplicate())
 				hair.free()
@@ -248,8 +129,8 @@ func capture() -> void:
 				viewport.size = Vector2i(1600, 600)
 				camera.position.x = -0.69
 				camera.size = 0.06
-			var prefix := "_projected_" if projected else "_toon_"
-			if direct:
+			var prefix := "_projected_" if paints.projected else "_toon_"
+			if paints.direct:
 				prefix = "_direct_"
 			if locks:
 				var suffix := "_locks_plain.png" if "--no-hair-paint" in OS.get_cmdline_user_args() else "_locks_hair.png"

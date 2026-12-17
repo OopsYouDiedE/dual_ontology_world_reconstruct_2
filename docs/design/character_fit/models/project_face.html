@@ -4,7 +4,7 @@ body{margin:auto;max-width:1600px;background:#19272d;color:#ffe3be;font:18px sys
 nav{display:flex;gap:12px;padding:12px;flex-wrap:wrap}a{background:#30454c;color:inherit;padding:6px 12px;text-decoration:none}
 canvas{display:block;width:100%}p{margin:12px}.print nav,.print p{display:none}
 </style>
-<nav><a href="?light#base">面部光照</a><a href="jaw.html">下颌线</a><a href="frames.html">侦探眼镜</a><a href="?direct#base">原画直投</a><a href="?uv#base">上版 UV</a><a href="#base">去发</a><a href="#hair">带发</a><a href="#angles">转面</a><a href="#eyes">眼部</a>
+<nav><a href="reference_hair.html">原画发片</a><a href="?light#base">面部光照</a><a href="jaw.html">下颌线</a><a href="frames.html">侦探眼镜</a><a href="?direct#base">原画直投</a><a href="?uv#base">上版 UV</a><a href="#base">去发</a><a href="#hair">带发</a><a href="#angles">转面</a><a href="#eyes">眼部</a>
 <a href="detective_projected.png">侦探 UV</a><a href="quer_projected.png">雀儿 UV</a><a href="toon.html">原版</a>
 <label>试贴比例 <input type="range" min="0" max="100" value="100"></label></nav>
 <canvas width="1600" height="800"></canvas>
@@ -12,9 +12,9 @@ canvas{display:block;width:100%}p{margin:12px}.print nav,.print p{display:none}
 <script>
 const light=location.search.includes('light')
 const direct=light||location.search.includes('direct')
-if(direct)document.querySelector('p').textContent='原画按模型坐标直接投射到脸、眼球、眼睑和耳朵上。侧面与背面补色，头发及眼镜仍使用原模型。滑杆可与上版 UV 试贴对照。'
+if(direct)document.querySelector('p').textContent='原画按模型坐标直接投射到脸、眼球、眼睑和耳朵上。侧面与背面补色，带发图使用分视角原画发片及模型眼镜。滑杆可与上版 UV 试贴对照。'
 
-if(light)document.querySelector('p').textContent='左图为头部设定稿，按瞳心旋转并等比缩放。滑杆在新版与旧版之间切换。转面页显示四个机位，眼部页对比 UV 与当前直投。'
+if(light)document.querySelector('p').textContent='直投带发图使用原画发片。左图为头部设定稿，按瞳心旋转并等比缩放。滑杆在新版与旧版之间切换。转面页显示四个机位，眼部页对比 UV 与当前直投。'
 const g=document.querySelector('canvas').getContext('2d'),r=document.querySelector('input'),cache={}
 function load(src){
  if(!cache[src])cache[src]=new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.src=src})

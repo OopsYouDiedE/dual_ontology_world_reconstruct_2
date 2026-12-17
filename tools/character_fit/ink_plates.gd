@@ -172,10 +172,20 @@ func capture() -> void:
 				head.rotate_x(PI/6)
 			var shift: float = [0.0, -0.074, 0.0, -0.072][i] if actor == "quer" else 0.0
 			head.position = Vector3((i-1.5)*0.46 + shift, pivot, 0) - head.basis.y*pivot
+		var cards: Node3D
+		if direct:
+			# Keep the sculpt and wire spectacles. No legacy hair or ribbon.
+			for part in trio.find_children("*", "MeshInstance3D", true, false):
+				var tag: String = part.mesh.surface_get_material(0).resource_name
+				part.visible = part.mesh.get_surface_count() > 1 or "portrait" in tag or "ocular" in tag or "line" in tag
+			cards = preload("res://tools/character_fit/reference_hair.gd").build(actor, pivot)
+			viewport.add_child(cards)
 		for mode in ["hair", "base", "eyes"]:
 			# Supersample the jaw and wire frames without changing the framing.
 			viewport.size = Vector2i(5760, 1440) if mode != "eyes" else Vector2i(2880, 720)
 			if mode == "base":
+				if cards:
+					cards.free()
 				for part in trio.find_children("*", "MeshInstance3D", true, false):
 					var tag: String = part.mesh.surface_get_material(0).resource_name
 					part.visible = "portrait" in tag or "ocular" in tag or "35211c" in tag or "935c45" in tag or part.mesh.get_surface_count() > 1

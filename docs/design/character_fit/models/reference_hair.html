@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>原画发片与下颌线 · Godot</title>
+<style>body{margin:auto;max-width:1600px;background:#19272d;color:#ffe3be;font:18px system-ui}nav{padding:12px}a{color:inherit;margin-right:24px}canvas{display:block;width:100%}</style>
+<nav><a href="#front">正面对照</a><a href="#angles">四个机位</a><a href="#jaw">下颌放大</a><label>叠加设定稿 <input type="range" value="0"></label>　固定视角原画发片 · 保留模型眼镜</nav>
+<canvas width="1600" height="800"></canvas>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d'),slider=document.querySelector('input')
+const images=['detective','quer'].map(n=>['../../../rendering/stepped_alley/'+n+'_head_hair',n+'_soft_base',n+'_direct_base',n+'_direct_hair'].map(url=>{
+ const im=new Image();im.src=url+'.png';return im
+}))
+function draw(){
+ const angles=location.hash.includes('angles'),jaw=location.hash.includes('jaw')
+ document.querySelector('nav').hidden=location.hash.includes('print')
+ ctx.clearRect(0,0,1600,800)
+ ctx.font='bold 21px Microsoft YaHei';ctx.textAlign='center';ctx.fillStyle='#ffe3be'
+ for(let i=0;i<4;i++){
+  const labels=angles?['正面','侧面','背面','斜上方']:['带发设定稿','原下颌线','新下颌线','新下颌线 · 原画发片']
+  ctx.fillText(labels[i],i*400+200,36)
+  for(let f=0;f<2;f++){
+   const x=i*400+14,y=48+f*376,w=jaw?224:angles?612:500
+   const shift=angles&&f&&i%2?52:0
+   ctx.save();ctx.beginPath();ctx.rect(x,y,372,372);ctx.clip()
+   ctx.translate(x+186,y+186);ctx.scale(372/w,372/w)
+   ctx.translate(shift,jaw?-90:0)
+   function reference(){
+    ctx.fillStyle='#fbead6';ctx.fillRect(-400,-400,800,800)
+    const k=f?.892:.768
+    ctx.scale(k,k);ctx.rotate(f?.0396:.0795)
+    ctx.drawImage(images[f][0],f?-292.5:-324.5,f?-254:-254.5)
+   }
+   if(angles||i){
+    ctx.drawImage(images[f][angles?3:i],-360-(angles?720*i:0),-360)
+    if(!angles||!i){ctx.globalAlpha=slider.value/100;reference()}
+   }else reference()
+   ctx.restore()
+  }
+ }
+}
+onhashchange=draw;slider.oninput=draw;onload=draw
+</script></html>

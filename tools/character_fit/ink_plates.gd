@@ -122,13 +122,16 @@ func capture() -> void:
 	camera.environment.background_mode = Environment.BG_COLOR
 	camera.environment.background_color = Color("fff6e8")
 	viewport.add_child(camera)
+	var locks := "--locks" in OS.get_cmdline_user_args()
 	for actor in ["detective", "quer"]:
+		if locks and actor != "detective":
+			continue
 		viewport.size = Vector2i(2520, 1910)
 		camera.near = 3.5
 		camera.far = 14.0
 		camera.size = 1.91
 		camera.position.y = 0.89
-		if "--direct" in OS.get_cmdline_user_args():
+		if locks or "--direct" in OS.get_cmdline_user_args():
 			direct = direct_material(actor)
 		elif "--project-face" in OS.get_cmdline_user_args():
 			var face := Image.load_from_file(DIR + actor + "_projected.png")
@@ -178,8 +181,22 @@ func capture() -> void:
 			for part in trio.find_children("*", "MeshInstance3D", true, false):
 				var tag: String = part.mesh.surface_get_material(0).resource_name
 				part.visible = part.mesh.get_surface_count() > 1 or "portrait" in tag or "ocular" in tag or "line" in tag
-			cards = preload("res://tools/character_fit/reference_hair.gd").build(actor, pivot)
-			viewport.add_child(cards)
+			if locks:
+				var hair_state := GLTFState.new()
+				if doc.append_from_file(DIR + "detective_locks.glb", hair_state) != OK:
+					quit(1)
+					return
+				var hair := doc.generate_scene(hair_state) as Node3D
+				var walnut := ShaderMaterial.new()
+				walnut.shader = preload("res://framework/rendering/actors/DetectiveLocks.gdshader")
+				for mesh in hair.find_children("*", "MeshInstance3D", true, false):
+					mesh.material_override = walnut
+				for head in trio.get_children():
+					head.add_child(hair.duplicate())
+				hair.free()
+			else:
+				cards = preload("res://tools/character_fit/reference_hair.gd").build(actor, pivot)
+				viewport.add_child(cards)
 		for mode in ["hair", "base", "eyes"]:
 			# Supersample the jaw and wire frames without changing the framing.
 			viewport.size = Vector2i(5760, 1440) if mode != "eyes" else Vector2i(2880, 720)
@@ -196,6 +213,9 @@ func capture() -> void:
 			var prefix := "_projected_" if projected else "_toon_"
 			if direct:
 				prefix = "_direct_"
+			if locks:
+				await save_plate(viewport, "detective_locks_hair.png")
+				break
 			await save_plate(viewport, actor + prefix + mode + ".png")
 		camera.position.x = 0
 		trio.free()

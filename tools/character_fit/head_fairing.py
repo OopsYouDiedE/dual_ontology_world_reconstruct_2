@@ -76,3 +76,57 @@ def fair_head(obj, female):
         for i in np.flatnonzero(z[loop_ids]>floor):
             custom[int(i)].value = (0,0)
         mesh.update()
+
+def fit_contours(collection, female):
+    """Regularized Gaussian interpolation in the two calibrated camera planes."""
+    eye = 292 if female else 271
+    tip = 359 if female else 345
+    lip = 390 if female else 381
+    # Half-mm coordinates (lateral, profile, frontal row, vertical correction).
+    # Sample both lid arcs. The pupil, brow, R/L cheek and lip are guards.
+    controls = [
+        (31,164,eye-3,4.5), (42,159,eye-9,1),
+        (56,156,eye-10,-1.0 if female else -2.5),
+        (70,158,eye-10,-1), (86,165,eye-5,-.5),
+        (42,164,eye+9,1), (56,163,eye+13,-1.4),
+        (72,165,eye+9,-1), (56,164,eye,0),
+        (24,135,eye-25,0), (66,144,eye-36,0),
+        (92,175,eye+30,0), (53,150,eye+34,0),
+        (0,137,eye,0), (0,129,eye+24,-1.5),
+        (0,120,tip-16,-3.5), (0,112,tip,-5),
+        (18,134,tip+3,-2.5), (0,134,tip+11,-2),
+        (0,132,lip-6,0), (35,161,lip-4,0), (0,145,436,0)]
+    samples = np.array(controls + [(-x,y,z,d) for x,y,z,d in controls if x])
+    def kernel(p):
+        delta = (p[:,None,:]-samples[None,:,:3])/[23,36,20]
+        return np.exp(-np.einsum('ijk,ijk->ij',delta,delta))
+    weights = np.linalg.solve(kernel(samples[:,:3])+.12*np.eye(len(samples)),samples[:,3])
+    unit = 2000*(1.65/1.622 if female else 1.75/1.749)
+    for obj in collection.objects:
+        if obj.name.split('.')[1] not in ('SOMA-X','Upper eyelid','Lower eyelid'):
+            continue
+        mesh = obj.data
+        p = np.array([v.co[:] for v in mesh.vertices])
+        projected = (p+np.array([0,0,obj.location.z]))*[unit,unit,-unit]
+        projected += [0,300,3340 if female else 3520]
+        ids = np.where((projected[:,2]<480)&(projected[:,1]<270))[0]
+        shift = np.zeros_like(p)
+        shift[ids,2] = -kernel(projected[ids])@weights/unit
+        q = p+shift
+        # Check every triangle, including the hidden socket lining.
+        i,j,k = np.array([t.vertices[:] for t in mesh.loop_triangles]).T
+        def normals(a):
+            return np.cross(a[j]-a[i],a[k]-a[i])
+        before,after = normals(p),normals(q)
+        valid = np.linalg.norm(before,axis=1)>1e-12
+        ratio = (before*after).sum(1)[valid]/(before**2).sum(1)[valid]
+        print(obj.name,'controls',len(samples),'projected area ratio',ratio.min(),ratio.max(),
+              'peak mm',abs(shift).max()*unit/2)
+        assert ratio.min()>.65 and ratio.max()<1.35 and abs(shift).max()*unit<6
+        if mesh.shape_keys:
+            for key in mesh.shape_keys.key_blocks:
+                coords = np.empty(p.size,dtype='f')
+                key.data.foreach_get('co',coords)
+                key.data.foreach_set('co',(coords+shift.ravel()).astype('f'))
+        mesh.vertices.foreach_set('co',q.astype('f').ravel())
+        mesh.update()

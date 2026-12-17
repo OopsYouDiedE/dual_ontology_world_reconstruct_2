@@ -159,7 +159,7 @@ def colour(points, female, skin):
     mix(.19*g(x-55,33)*g(z-eye+8,17)*face, (156,68,47))
     # Tapered arches, without the old baked frown and cheek hatch marks.
     t = np.clip((x-18)/79,0,1)
-    arc = eye-(22 if female else 25)-(18 if female else 10)*np.sin(t*2.57)+4*t**5
+    arc = eye-(22 if female else 25)-(18 if female else 10)*np.sin(t**1.55*2.57)+4*t**5
     width = (5.5 if female else 5.9)*(1-t**2.6)*np.minimum(1,t*5)**.7
     ink = np.clip(width+.45-abs(z-arc),0,1)*(x>18)*(x<97)
     mix(ink*face*(.84+.12*np.cos(x*.7+z*1.8)**2), (51,28,22) if female else (55,35,28))

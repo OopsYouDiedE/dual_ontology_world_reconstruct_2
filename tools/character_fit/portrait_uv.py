@@ -105,14 +105,14 @@ def unwrap(obj):
     mesh.update()
 
 
-def raster(mesh, size):
+def raster(mesh, size, last_slot=3):
     # Rasterise each triangle at texel centres in Blender's lower-left system.
     xyz = np.zeros((size, size, 3), dtype='f')
     count = np.zeros((size, size), dtype=np.uint8)
     uv = mesh.uv_layers['Pigment'].data
     mesh.calc_loop_triangles()
     for tri in mesh.loop_triangles:
-        if tri.material_index > 3:
+        if tri.material_index > last_slot:
             continue
         p = np.array([uv[i].uv[:] for i in tri.loops])*size-.5
         x0, y0 = np.maximum(0, np.ceil(p.min(0)).astype(int))

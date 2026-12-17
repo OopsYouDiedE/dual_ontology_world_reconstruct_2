@@ -5,6 +5,9 @@ const CAST := preload("res://framework/rendering/actors/PortraitToon.gdshader")
 const EDGE := preload("res://framework/rendering/actors/CastInkEdge.gdshader")
 
 
+var projected: ImageTexture
+
+
 func _initialize() -> void:
 	capture.call_deferred()
 
@@ -26,6 +29,8 @@ func shade(model: Node, strength: float) -> void:
 			mat.set_shader_parameter("base_color", stock.albedo_color)
 			if stock.albedo_texture:
 				mat.set_shader_parameter("base_texture", stock.albedo_texture)
+			if projected and "portrait" in tag:
+				mat.set_shader_parameter("base_texture", projected)
 			if "body_atlas" in tag:
 				assert(stock.normal_enabled and stock.normal_texture != null)
 				mat.set_shader_parameter("relief_texture", stock.normal_texture)
@@ -73,6 +78,13 @@ func capture() -> void:
 		camera.far = 14.0
 		camera.size = 1.91
 		camera.position.y = 0.89
+		if "--project-face" in OS.get_cmdline_user_args():
+			var face := Image.load_from_file(DIR + actor + "_projected.png")
+			if not face or face.is_empty():
+				quit(1)
+				return
+			face.generate_mipmaps()
+			projected = ImageTexture.create_from_image(face)
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
 		if doc.append_from_file(DIR + actor + "_sculpt.glb", state) != OK:
@@ -87,6 +99,9 @@ func capture() -> void:
 			figure.position.x = (i-1)*0.84
 			figure.rotation.y = [0.0, -PI/2, PI][i]
 		for mode in ["flat", "baked", "turn"]:
+			if projected:
+				shade(trio, 1.0)
+				break
 			shade(trio, 0.0 if mode == "flat" else 1.0)
 			var angle := -PI/4 if mode == "turn" else 0.0
 			for figure in trio.get_children():
@@ -114,7 +129,8 @@ func capture() -> void:
 				viewport.size = Vector2i(1600, 600)
 				camera.position.x = -0.69
 				camera.size = 0.06
-			await save_plate(viewport, actor + "_toon_" + mode + ".png")
+			var prefix := "_projected_" if projected else "_toon_"
+			await save_plate(viewport, actor + prefix + mode + ".png")
 		camera.position.x = 0
 		trio.free()
 	viewport.free()

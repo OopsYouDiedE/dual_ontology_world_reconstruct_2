@@ -6,6 +6,30 @@ const EDGE := preload("res://framework/rendering/actors/CastInkEdge.gdshader")
 
 
 var projected: ImageTexture
+var direct: ShaderMaterial
+
+
+func direct_material(actor: String) -> ShaderMaterial:
+	var art := "res://docs/rendering/stepped_alley/" + actor + "_head_base.png"
+	var image := Image.load_from_file(art)
+	image.generate_mipmaps()
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DIR + actor + "_direct.json"))
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://framework/rendering/actors/DirectPortrait.gdshader")
+	mat.set_shader_parameter("drawing", ImageTexture.create_from_image(image))
+	mat.set_shader_parameter("top", 3340.0 if actor == "quer" else 3520.0)
+	for key in ["centre","origin"]:
+		mat.set_shader_parameter(key,Vector2(data[key][0],data[key][1]))
+	for i in 2:
+		mat.set_shader_parameter("axis_x" if i == 0 else "axis_y", Vector2(data.axes[i][0],data.axes[i][1]))
+	var controls := PackedVector4Array()
+	for row in data.controls:
+		controls.append(Vector4(row[0],row[1],row[2],row[3]))
+	assert(controls.size() <= 64)
+	mat.set_shader_parameter("count", controls.size())
+	controls.resize(64)
+	mat.set_shader_parameter("controls", controls)
+	return mat
 
 
 func _initialize() -> void:
@@ -23,6 +47,17 @@ func shade(model: Node, strength: float) -> void:
 			ink.shader = EDGE
 			ink.set_shader_parameter("edge_px", 1.45)
 			ink.set_shader_parameter("edge_color", Color("352727"))
+			if direct and ("portrait" in tag or "helix" in tag or "throat" in tag or "ocular" in tag or "35211c" in tag or "935c45" in tag):
+				var face := direct.duplicate() as ShaderMaterial
+				face.set_shader_parameter("ear", "helix" in tag)
+				var figure := part.get_parent() as Node3D
+				while figure.get_parent() != model:
+					figure = figure.get_parent() as Node3D
+				face.set_shader_parameter("to_actor", figure.global_transform.affine_inverse() * part.global_transform)
+				if "portrait" in tag or "helix" in tag:
+					face.next_pass = ink
+				part.set_surface_override_material(i, face)
+				continue
 			# GLTFDocument maps the base texture's active texcoord to UV at import.
 			var mat := ShaderMaterial.new()
 			mat.shader = CAST
@@ -78,7 +113,9 @@ func capture() -> void:
 		camera.far = 14.0
 		camera.size = 1.91
 		camera.position.y = 0.89
-		if "--project-face" in OS.get_cmdline_user_args():
+		if "--direct" in OS.get_cmdline_user_args():
+			direct = direct_material(actor)
+		elif "--project-face" in OS.get_cmdline_user_args():
 			var face := Image.load_from_file(DIR + actor + "_projected.png")
 			if not face or face.is_empty():
 				quit(1)
@@ -99,7 +136,7 @@ func capture() -> void:
 			figure.position.x = (i-1)*0.84
 			figure.rotation.y = [0.0, -PI/2, PI][i]
 		for mode in ["flat", "baked", "turn"]:
-			if projected:
+			if projected or direct:
 				shade(trio, 1.0)
 				break
 			shade(trio, 0.0 if mode == "flat" else 1.0)
@@ -130,6 +167,8 @@ func capture() -> void:
 				camera.position.x = -0.69
 				camera.size = 0.06
 			var prefix := "_projected_" if projected else "_toon_"
+			if direct:
+				prefix = "_direct_"
 			await save_plate(viewport, actor + prefix + mode + ".png")
 		camera.position.x = 0
 		trio.free()

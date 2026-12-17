@@ -34,12 +34,7 @@ def ramp(t):
     return u*u*(3-2*u)
 
 
-def project(actor, female):
-    obj = bpy.data.objects[actor+'.SOMA-X']
-    mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
-    xyz,valid = raster(mesh,2048,last_slot=0)
-    tex = pixels(out/(actor+'_portrait.png'))
-    source = pixels(art/(actor+'_head_base.png'))[::-1]
+def fit(actor, female):
     d = json.loads((out/(actor+'_corners.js')).read_text().split('=',1)[1].strip().rstrip(';'))
     eyes = np.array(d['eyes'])
     angle = np.arctan2(*(eyes[1]-eyes[0])[::-1])
@@ -65,6 +60,16 @@ def project(actor, female):
     du,dv = np.gradient(warp,2,axis=(1,0))
     jac = (du+inv[0])[...,0]*(dv+inv[1])[...,1]-(du+inv[0])[...,1]*(dv+inv[1])[...,0]
     assert jac.min() > .25
+    return d,eyes,centre,inv,pairs,anchors,weights,warp,jac
+
+
+def project(actor, female):
+    obj = bpy.data.objects[actor+'.SOMA-X']
+    mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    xyz,valid = raster(mesh,2048,last_slot=0)
+    tex = pixels(out/(actor+'_portrait.png'))
+    source = pixels(art/(actor+'_head_base.png'))[::-1]
+    d,eyes,centre,inv,pairs,anchors,weights,warp,jac = fit(actor,female)
     x,y,z = xyz[valid].T * (2000*obj.scale.x)
     x += 300
     z = (3340 if female else 3520)-2000*obj.location.z-z
@@ -95,4 +100,11 @@ def project(actor, female):
 
 
 for f,name in enumerate(('detective','quer')):
-    project(name,f)
+    if '--direct' in sys.argv:
+        d,eyes,centre,inv,pairs,anchors,weights,warp,jac = fit(name,f)
+        data = dict(origin=eyes.mean(0).tolist(), centre=centre.tolist(), axes=inv.tolist(),
+                    controls=np.column_stack((anchors,weights)).tolist())
+        (out/(name+'_direct.json')).write_text(json.dumps(data,indent=1)+'\n')
+        print(name,len(pairs),jac.min())
+    else:
+        project(name,f)

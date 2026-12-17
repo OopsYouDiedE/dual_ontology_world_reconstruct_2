@@ -259,9 +259,11 @@ func capture() -> void:
 				var fits: Dictionary = JSON.parse_string(source.trim_prefix("const portraitViews="))
 				var poses := ["fit"]
 				if suffix == "_locks_hair.png":
-					poses.append("first" if fits[actor].accepted else "trial")
+					poses.append("joint")
+					if "--refresh-trial" in OS.get_cmdline_user_args():
+						poses.append("first" if fits[actor].accepted else "trial")
 				for pose in poses:
-					var angles: Array = fits[actor][pose].angles
+					var angles: Array = fits[actor].joint.pose.angles if pose == "joint" else fits[actor][pose].angles
 					var study := trio.get_child(3) as Node3D
 					var center := study.position + study.basis.y*pivot
 					study.rotation = Vector3.ZERO
@@ -277,7 +279,7 @@ func capture() -> void:
 						await RenderingServer.frame_post_draw
 					var tile := viewport.get_texture().get_image().get_region(Rect2i(4320,0,1440,1440))
 					tile.resize(720,720,Image.INTERPOLATE_LANCZOS)
-					if tile.save_png(DIR + actor + ("_study" if pose=="fit" else "_alternate") + suffix) != OK:
+					if tile.save_png(DIR + actor + ("_joint" if pose=="joint" else ("_study" if pose=="fit" else "_alternate")) + suffix) != OK:
 						quit(1)
 						return
 				break

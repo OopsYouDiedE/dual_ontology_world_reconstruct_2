@@ -202,6 +202,8 @@ PAIRS = {
 
 
 def triangulate(name, data):
+    import sys
+    sys.dont_write_bytecode = True
     from contour_tracks import SHEETS
     sheet = SHEETS[int(name=="quer")]
     cx,cy,s,a = sheet["center"]

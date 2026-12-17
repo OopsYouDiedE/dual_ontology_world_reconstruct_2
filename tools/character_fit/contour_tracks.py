@@ -51,43 +51,31 @@ def targets(sheet):
     return levels,(left+right)/2,rows,np.interp(rows,heights,94-u[:lo]*s)
 
 
-def part_lips(points,i,j):
-    """Separate the two SOMA lip rims by geodesic distance, in mm."""
-    from heapq import heappop, heappush
+def roll_lips(points):
+    """Evert both lip rolls around a closed contact line, in millimetres."""
     x,d,h = points.T
-    assert abs(x[12])+abs(x[13]) < .01 and 0 < h[12]-h[13] < 1
-    # Euclidean smoothing would bind the inner upper and lower edges
-    # together. Propagate on connected surfaces and taper at the corners.
-    near = (abs(x)<22)&(d>53)&(h<-35)&(h>-71)
-    graph = {}
-    for a,b in zip(i[near[i]&near[j]],j[near[i]&near[j]]):
-        length = np.linalg.norm(points[a]-points[b])
-        graph.setdefault(a,[]).append((b,length))
-        graph.setdefault(b,[]).append((a,length))
-
-    def influence(seeds):
-        distance = np.full(len(points),np.inf)
-        todo = []
-        for k in seeds:
-            distance[k] = 0
-            heappush(todo,(0,k))
-        while todo:
-            cost,k = heappop(todo)
-            if cost>distance[k]:
-                continue
-            for other,length in graph[k]:
-                if cost+length<distance[other]:
-                    distance[other] = cost+length
-                    heappush(todo,(distance[other],other))
-        return np.exp(-(distance/10.5)**2)
-
-    top = influence([4518,12,4521])
-    bottom = influence([4551,13,4557])
-    shift = (.70*top-1.38*bottom)*np.clip(1-(x/17)**2,0,1)**2
-    t = np.clip(np.minimum(h+65,-h-39)/6,0,1)
-    shift *= t*t*(3-2*t)
-    print("Lip spacing",h[12]-h[13],"to",h[12]-h[13]+shift[12]-shift[13])
-    return shift
+    # Corresponding SOMA upper and lower inner margins. Use their local
+    # midpoint so the expression and the rise to each corner are retained.
+    upper = [12,4693,186,4750,293,4826,343,4911,188]
+    lower = [13,5456,383,5537,194,5627,362,5552,302]
+    mid = (points[upper]+points[lower])*.5
+    r = np.abs(x)
+    y = h-np.interp(r,mid[:,0],mid[:,2])
+    front = d-np.interp(r,mid[:,0],mid[:,1])
+    t = np.clip((16-r)/9,0,1)
+    mask = t*t*(3-2*t)*np.clip((front+5)/3,0,1)
+    # Compress the inner margin toward contact and turn only the exposed
+    # upper and lower rolls outward. Leave the corners and philtrum fixed.
+    closure = -y*np.exp(-(np.maximum(abs(y)-.4,0)/1.25)**2)
+    roll = np.exp(-((abs(y)-3.15)/2.4)**2)*(1-np.exp(-(np.maximum(abs(y)-.4,0)/1.65)**2))
+    roll *= np.clip((front+1.5)/2,0,1)
+    delta = np.zeros_like(points)
+    delta[:,2] = mask*(closure + .75*np.tanh(y)*roll)
+    delta[:,1] = mask*roll*np.where(y>0,.85,1.28)
+    gap = (h+delta[:,2])[12]-(h+delta[:,2])[13]
+    print("Lip spacing",h[12]-h[13],"to",gap)
+    assert 0 <= gap < .1
+    return delta
 
 
 def track(mesh, points, female):
@@ -201,7 +189,7 @@ def track(mesh, points, female):
     correction = w@np.clip(params[:,1]-params[:,2],-3.3,1.5)/(w.sum(1)+.12)
     correction *= fade((-z-37)/9)*fade((65+z)/7)*fade((depth-49)/24)*np.exp(-(r/25)**2)
     result[valid,1] += correction
-    result[:,2] += part_lips(points+result,i,j)
+    result += roll_lips(points+result)
     for level,target,before in samples:
         p,edge = sample(points+result,level,1)
         records.append(dict(axis=1,level=round(float(level),3),edge=edge,target=round(float(target),3),
@@ -235,6 +223,12 @@ def track(mesh, points, female):
     shift = width@np.clip(goal-support,-4.5,2.5)/np.maximum(.001,width.sum(1))
     influence = fade((r-15)/15)*fade((depth-28)/25)*fade((-z-10)/9)*fade((61+z)/10)
     result[valid,1] += shift*influence
+    # The far cheek retreats below the zygoma in the paired-view study.
+    # Fill the malar to perioral transition in depth only. Keep the nasal
+    # profile, eyelids, commissures and lateral boundary fixed.
+    pad = np.exp(-((r-36)/19)**2-((z+34)/22)**2)
+    weight = fade((r-17)/17)*fade((depth-22)/25)*fade((-z-8)/12)*fade((z+62)/15)
+    result[valid,1] += (4.8 if female else 2.15)*pad*weight
     final = points+result
     oblique = []
     for level,(start,edge),target in zip(steps,rays,goal):

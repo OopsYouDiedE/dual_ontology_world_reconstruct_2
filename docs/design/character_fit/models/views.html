@@ -6,8 +6,8 @@ nav{padding:15px}a{color:inherit;margin-right:22px}canvas{display:block;width:10
 table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #40505a}tr:hover{background:#304854}
 </style>
 <nav><a href="locks.html">发片校对</a><a href="tracks.html">截面跟踪</a>
-<select><option>模型复拍</option><option>正侧联合估角</option></select> <label><input type="checkbox">显示点位</label>　叠加原画 <input type="range" value="0">
-　<span style="color:#5edbcd">● 原画</span>　<span style="color:#ff977f">● 模型实测或联合投影</span>　误差按原画像素计算</nav>
+<select><option>校准存档（修唇颊前）</option><option>正侧联合估角</option></select> <label><input type="checkbox">显示点位</label>　叠加原画 <input type="range" value="0">
+　<span style="color:#5edbcd">● 原画</span>　<span style="color:#ff977f">● 模型实测或联合投影</span>　误差按原画像素计算<br>唇颊修正后 · 联合估角复拍　<a href="detective_joint_locks_hair.png">侦探</a><a href="quer_joint_locks_hair.png">雀儿</a></nav>
 <canvas width="1590" height="910"></canvas><section></section>
 <script src="portrait_views.js"></script>
 <script>
@@ -15,7 +15,7 @@ const c=document.querySelector('canvas').getContext('2d')
 const [marks,slider]=document.querySelectorAll('input')
 const mode=document.querySelector('select'), panel=document.querySelector('section')
 const pictures=['detective','quer'].map(actor=>[
- '../../../rendering/stepped_alley/'+actor+'_head_hair',...[false,true].map(t=>actor+(portraitViews[actor].accepted===t?'_study':'_alternate')+'_locks_hair')
+ '../../../rendering/stepped_alley/'+actor+'_head_hair',...[false,true].map(t=>actor+(portraitViews[actor].accepted===t?'_calibration':'_alternate')+'_locks_hair')
 ].map(src=>{const img=new Image();img.src=src+'.png';return img}))
 function dot(x,y,color){
  c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fillStyle=color;c.fill()

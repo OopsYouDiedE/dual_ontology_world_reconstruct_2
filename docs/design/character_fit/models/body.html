@@ -2,13 +2,17 @@
 <html lang="zh-CN"><meta charset="utf-8"><title>身体关键点 · 东方梦华录</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{background:#181e22;color:#e7e7dd;margin:18px auto;width:min(1380px,98vw);font:16px system-ui}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,a{color:#e4d4af;background:#29343b;border:1px solid #576369;border-radius:5px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#efcc8c;color:#172027}canvas{width:100%;display:block;margin:12px auto}p{color:#b9c8ca;line-height:1.7}body.print{margin:0;width:1380px}.print nav,.print p{display:none}.print canvas{margin:0}
-@media print{@page{size:landscape;margin:6mm}nav,p{display:none}body{margin:0;width:100%}canvas{margin:auto;width:auto;max-width:100%;height:95vh;object-fit:contain}}
+*{box-sizing:border-box}body{background:#181e22;color:#e7e7dd;margin:18px auto;width:min(1380px,98vw);font:16px system-ui}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,a{color:#e4d4af;background:#29343b;border:1px solid #576369;border-radius:5px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#efcc8c;color:#172027}canvas{width:100%;display:block;margin:12px auto}p{color:#b9c8ca;line-height:1.7}body.print{margin:0;width:1380px}.print nav,.print p,.print details{display:none}.print canvas{margin:0}
+@media print{@page{size:landscape;margin:6mm}nav,p,details{display:none}body{margin:0;width:100%}canvas{margin:auto;width:auto;max-width:100%;height:95vh;object-fit:contain}}
 </style>
 <nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="mode">切换关节 / 截面</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
 <canvas width="2760" height="2120" aria-label="正面、侧面、背面身体标注"></canvas>
-<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。关节模式侧面只标近侧，前后视图按人物自身左右对应。模型三面共用同一高度，原画三面分别取点。被头发、手臂或衣物遮挡的位置按周围轮廓估计。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
+<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。关节模式侧面只标近侧，前后视图按人物自身左右对应。模型三面共用同一高度，原画关节逐面定位，截面取同一行。被头发、手臂或衣物遮挡的位置按周围轮廓估计。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
 <p id="readout"></p>
+<details><summary>原画复核说明</summary>
+<p>按原图像素在同一高度检查正背外缘，按颏底至足底统一比例。侦探的正背指尖在第 584 行，侧面在第 594 行。雀儿的正背指尖约在第 774 行，侧面约在第 778 行。手臂外展角度有差异，未强行拉齐指尖。足底按最低接地点取样。</p>
+<p>肩外缘截面按完整外轮廓取点，侧面包含躯干。上臂至前臂侧面单独沿手臂描边取点。背面看不到下巴和肚脐，只传递对应高度。小腿最宽处按单腿连续轮廓宽度复核。原画参考已更新，模型前后值保留上轮实测数据。</p>
+<p>侦探小腿下段正面外缘跨度 167 px，背面 178 px。雀儿肘部正面外缘跨度 291 px，背面 300 px。两侧肢体间距也影响跨度，不能把差值直接当成单腿或单臂的粗细误差。</p></details>
 <script src="body_sections.js"></script>
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
@@ -21,28 +25,40 @@ const models=[
 const refs=[
  [[148,341,0,724,146,1181,0,148],[166,341,0,772,169,1181,0,165],
  [215,243,439,775,217,1087,1276,215],[249,260,423,749,249,1099,1264,249],
- [263,290,394,705,263,1134,1227,263],[356,282,399,705,356,1123,1239,356],
+ [263,290,394,705,263,1134,1227,263],[356,282,399,704,356,1121,1239,356],
  [349,221,461,774,352,1058,1306,352],[373,342,0,706,372,1181,0,373],
  [470,292,390,764,471,1133,1230,469],[478,168,511,751,485,1009,1356,480],
- [524,158,521,746,539,1001,1361,528],[583,153,527,745,594,995,1367,583],
+ [524,158,521,746,539,1001,1361,528],[584,152,527,745,594,995,1366,584],
  [588,291,391,756,588,1131,1233,588],[680,288,394,761,686,1124,1238,685],
- [771,279,401,778,775,1116,1244,771],[925,278,402,778,938,1112,1245,929],
- [991,265,417,785,990,1107,1253,991]],
+ [769,279,401,778,770,1115,1244,773],[925,278,402,778,938,1112,1245,929],
+ [993,266,416,706,993,1113,1244,993]],
  [[238,215,0,497,236,916,0,236],[262,218,0,555,262,916,0,263],
  [315,120,316,568,314,813,1014,314],[359,135,301,532,357,827,1000,357],
- [390,172,264,450,390,868,961,390],[483,156,280,466,483,850,977,483],
+ [390,172,264,450,390,868,961,390],[483,155,280,465,483,849,977,483],
  [484,99,336,560,482,791,1038,486],[517,218,0,468,517,914,0,517],
  [616,157,278,554,617,854,974,614],[646,47,386,527,650,737,1083,646],
- [699,42,389,522,706,732,1087,701],[773,41,390,523,777,730,1086,773],
+ [699,42,389,522,706,732,1087,701],[774,41,390,523,778,730,1086,774],
  [759,159,278,537,759,851,977,759],[900,156,277,547,902,846,970,909],
- [1000,137,293,554,1000,836,985,1000],[1215,135,294,565,1220,835,982,1216],
- [1287,129,302,574,1284,823,990,1284]]]
+ [1016,140,293,566,1021,831,984,1018],[1215,135,294,565,1220,835,982,1216],
+ [1289,133,293,481,1288,823,987,1287]]]
 const hash=location.hash
 let contours=!hash.includes('joints'),labels=joints
-let actor=+hash.includes('quer'),ref=+hash.includes('ref'),selected=-1,lines=true,hits=[],rows=[]
+let actor=+hash.includes('quer'),ref=+!hash.includes('model'),selected=-1,lines=true,hits=[],rows=[]
 if(hash.includes('print'))document.body.className='print'
 const names=['detective','quer']
 const imgs=['pair.png','pair_side.png','pair_back.png',...names.map(n=>'../../../rendering/stepped_alley/'+n+'_body.png')].map(src=>{const im=new Image();im.src=src;return im})
+// Distinguish projected landmarks from directly visible outlines.
+function evidence(i,v,j){
+ if(!ref)return contours?'模型截面':'模型投影估计'
+ if(contours){
+  if(v===1&&j===1&&(i===6||(actor&&i===5)))return '遮挡估计'
+  if(v===1&&i>=1&&i<=3)return '手臂描边'
+  return '外轮廓'
+ }
+ if((v===2&&[0,7].includes(i))||(v===1&&i===7)||(actor&&v===2&&i===1))return '遮挡估计'
+ if([2,6,8,9,10,12,13,14,15].includes(i)||(v===2&&i===4))return '中心估计'
+ return '图面标记'
+}
 const gold='#ffce7c',cyan='#71e5dc'
 function text(s,x,y,size,color,align='left'){
  g.font='500 '+size+'px "Microsoft YaHei",sans-serif';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)
@@ -68,7 +84,20 @@ function draw(){
   return [span,[[axis+a,y],[axis+b,y]],span]
  }
  const dim=([w,a,b])=>[2*w,b-a].map(v=>(v*1910/900).toFixed(1)).join(' × ')
- $('readout').textContent=!contours?'':selected<0?'截面模式按颏底至足底归一化，正背宽度取平均，侧面遮挡处降低权重。点击编号查看宽度与厚度。四肢宽度按两侧最外缘计，厚度按单侧计。':'【'+labels[selected]+'】宽 × 厚（毫米）　拟合前 '+dim(section.before[selected])+'　拟合后 '+dim(section.after[selected])+'　原画参考 '+dim([section.target[selected][0],0,section.target[selected][1]])
+ const info=$('readout')
+ if(selected<0){
+  info.textContent=contours?'截面按颏底至足底归一化，正背宽度取平均。点击编号查看原始跨度和模型尺寸。四肢宽度按两侧最外缘计，厚度按单侧计。':'点击编号查看三面原画的高度差。'
+ }else if(contours){
+  const [w,h]=section.target[selected]
+  const [,y,l,r,f,t,bl,br]=section.refs[selected]
+  const hidden=evidence(selected,1,1)==='遮挡估计'
+  const source='原画第 '+y+' 行　正面 '+(r-l)+' px　背面 '+(br-bl)+' px　侧面 '+(t-f)+' px'+(hidden?'（后缘遮挡，厚度不用于拟合）':'')
+  const fit='宽 × 厚（毫米）　拟合前 '+dim(section.before[selected])+'　拟合后 '+dim(section.after[selected])+'　复核参考 '+dim([w,0,h])
+  info.textContent='【'+labels[selected]+'】'+(ref?source:fit)
+ }else{
+  const [y,,,,sy,,,by]=refs[actor][selected]
+  info.textContent='【'+labels[selected]+'】原画纵坐标　正面 '+y+'　侧面 '+sy+'　背面 '+by+'　最大高差 '+(Math.max(y,sy,by)-Math.min(y,sy,by))+' px'
+ }
  const data=contours?section.after.map(points):models[actor].map(([y,x,s],i)=>{
   let [fy,l,r,sx,sy,bl,br,by]=refs[actor][i]
   if(!ref){fy=sy=by=y;l=bl=x;r=br=r?2*axis-x:0;sx=s}
@@ -99,12 +128,21 @@ function draw(){
    g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+17,ly);g.lineTo(lx+30,y);g.lineTo(x,y);g.stroke()
    for(const [j,p] of points.entries()){
     const [px,py]=project(p)
-    rows.push([labels[i],['正面','侧面','背面'][v],contours&&v===1?['前缘','后缘'][j]:points.length===1?(v===1&&data[i][0].length===2?'近侧':'中线或轮廓'):['右','左'][v===2?1-j:j],im.src.split('/').pop(),...p.map(n=>n.toFixed(2))])
+    const kind=evidence(i,v,j)
+    rows.push([labels[i],kind,['正面','侧面','背面'][v],contours&&v===1?['前缘','后缘'][j]:points.length===1?(v===1&&data[i][0].length===2?'近侧':'中线或轮廓'):['右','左'][v===2?1-j:j],im.src.split('/').pop(),...p.map(n=>n.toFixed(2))])
     if(contours&&!ref){
      const [bx,by]=project(previous[i][v][j])
      g.strokeStyle=gold;g.lineWidth=2;g.beginPath();g.moveTo(bx,by-8);g.lineTo(bx,by+8);g.stroke()
     }
-    g.beginPath();g.arc(px,py,contours?3:active?7:4.5,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#172933';g.lineWidth=1.7;g.stroke()
+    g.beginPath()
+    if(kind==='遮挡估计'){
+     g.moveTo(px,py-6);g.lineTo(px+6,py);g.lineTo(px,py+6);g.lineTo(px-6,py);g.closePath()
+     g.fillStyle='#ff9478'
+    }else{
+     g.arc(px,py,active?6:contours?3.5:4.5,0,Math.PI*2)
+     g.fillStyle=kind==='中心估计'?'#fff6df':color
+    }
+    g.fill();g.strokeStyle='#172933';g.lineWidth=1.6;g.stroke()
     hits.push([px,py,i])
    }
    g.beginPath();g.arc(lx,ly,10.5,0,Math.PI*2);g.fillStyle=active?color:'#192c34';g.fill()
@@ -121,12 +159,12 @@ function draw(){
  if(contours){
   text(ref?'●  原画采样点':'●  拟合后',20,1035,15,cyan)
   if(!ref)text('┃  拟合前',150,1035,15,gold)
-  text('正背面标左右外缘  ·  侧面标前后缘  ·  遮挡位置按轮廓估计',425,1035,15,'#aec2ca')
- }else text('青色为双侧点位  ·  金色为中线与轮廓  ·  侧面标近侧',20,1035,15,cyan)
+  text(ref?'◆  遮挡估计，不参与厚度拟合  ·  侧面手臂按内外描边取点':'正背面标左右外缘  ·  侧面标前后缘',425,1035,15,'#aec2ca')
+ }else text(ref?'白点为中心估计  ·  菱形为遮挡估计  ·  彩色圆点为图面标记':'青色为双侧点位  ·  金色为中线与轮廓  ·  侧面标近侧',20,1035,15,cyan)
 }
 canvas.onclick=e=>{
  const x=e.offsetX*1380/canvas.clientWidth,y=e.offsetY*1060/canvas.clientHeight
- const id=x>=1200?Math.round((y-148)/51):hits.find(([a,b])=>Math.hypot(x-a,y-b)<12)?.[2]
+ const id=x>=1200?Math.round((y-148)/51):hits.map(([a,b,i])=>[Math.hypot(x-a,y-b),i]).filter(([d])=>d<12).sort((a,b)=>a[0]-b[0])[0]?.[1]
  selected=id>=0&&id<labels.length&&id!==selected?id:-1;draw()
 }
 $('mode').onclick=()=>{contours=!contours;selected=-1;draw()}
@@ -134,7 +172,7 @@ $('actor').onclick=()=>{actor^=1;draw()}
 $('source').onclick=()=>{ref^=1;draw()}
 $('lines').onclick=()=>{lines=!lines;$('lines').setAttribute('aria-pressed',lines);draw()}
 function download(url,ext){const a=document.createElement('a');a.href=url;a.download=names[actor]+(contours?'_sections':'_joints')+(ref?'_ref':'_model')+ext;a.click()}
-$('csv').onclick=()=>download('data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff部位,视角,方位,图像,X像素,Y像素\n'+rows.map(r=>r.join(',')).join('\n')),'.csv')
+$('csv').onclick=()=>download('data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff部位,依据,视角,方位,图像,X像素,Y像素\n'+rows.map(r=>r.join(',')).join('\n')),'.csv')
 $('save').onclick=()=>window.print()
 window.onload=draw
 </script></html>

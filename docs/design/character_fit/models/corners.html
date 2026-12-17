@@ -7,20 +7,22 @@ nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
 button,a{background:#2b4048;color:#ffe0ad;text-decoration:none;font:inherit;padding:4px 12px;border:1px solid #56747a;border-radius:5px;cursor:pointer}
 canvas{display:block;width:100%}p{margin:8px 12px;color:#c1d4d6}.print nav,.print p{display:none}
 </style>
-<nav><button id="markers">切换标点</button><a href="#samples">取点编号与坐标</a><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
+<nav><button id="markers">标点 · 两层</button>
+<label>原画叠加 <input id="blend" type="range" min="0" max="100" value="0"> <output id="opacity">0%</output></label><a href="#samples">取点编号与坐标</a><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
 <canvas width="1440" height="728"></canvas>
 
 <p>按双瞳去倾斜，瞳心至颏底定比例。侦探和雀儿各有 104 个眼裂点，眉缘只统计前后都能测到的点。眼线末梢单列。误差为正面投影平均距离。</p>
 <style>
 #samples{margin:14px}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
 td,th{text-align:right;border-bottom:1px solid #455157;padding:4px 8px}th{color:#ffe0ad}
-tr:hover{background:#304650}select{padding:5px;font:inherit}.print #samples{display:none}
+tr.selected,tr:hover{background:#304650}select{padding:5px;font:inherit}.print #samples{display:none}
 </style>
 <section id="samples">
 <select id="which"><option>侦探 · 画面左</option><option>侦探 · 画面右</option><option>雀儿 · 画面左</option><option>雀儿 · 画面右</option></select>
 <select id="region"><option>全部点位</option><option>上睑</option><option>下睑</option><option>眼角及眼线</option><option>眉毛上缘</option><option>眉毛下缘</option></select>
+<span id="reading"></span>
 <canvas id="detail" width="1440" height="500"></canvas>
-<p>从鼻侧向外编号。01–25 为上睑，26–50 为下睑，51、52 是内外眼角，53 是上眼线末梢。54–75 为眉上缘，76–97 为眉下缘。悬停表格可定位。原画手工取点，模型用射线检测可见眼球，以渲染图局部亮度反测眉缘。未检测到的点以横线显示。</p>
+<p>从鼻侧向外编号。01–25 为上睑，26–50 为下睑，51、52 是内外眼角，53 是上眼线末梢。54–75 为眉上缘，76–97 为眉下缘。点击图上点位或悬停表格可定位。原画手工取点，模型用射线检测可见眼球，以渲染图局部亮度反测眉缘。未检测到的点以横线显示。</p>
 <p>原图坐标由配准点反算。其余坐标使用 600 × 600 正交平面，左上为原点，向右向下为正，1 px 对应 0.5 mm。固定横坐标采样仅反映竖向偏差。小数位为计算精度。</p>
 <table><thead><tr><th>编号</th><th>部位</th><th>原图 px</th><th>配准 px</th><th>调整前 px</th><th>调整后 px</th><th>前 mm</th><th>后 mm</th></tr></thead><tbody id="values"></tbody></table>
 </section>
@@ -31,6 +33,8 @@ const pics=['detective','quer'].map(n=>['../../../rendering/stepped_alley/'+n+'_
 const teal='#46ffe3',gold='#ffc453',white='#fff5e8'
 if(location.hash.includes('print'))document.body.className='print'
 let marks=location.hash.includes('clean')?0:1,focusPoint=-1
+const targets=[]
+if(location.hash.includes('blend'))$('blend').value=50
 const group=n=>n<25?1:n<50?2:n<53?3:n<75?4:5
 const dist=(p,q)=>p&&q?Math.hypot(p[0]-q[0],p[1]-q[1])/2:null
 const fmt=p=>p?p.map(x=>x.toFixed(2)).join(', '):'—'
@@ -46,9 +50,10 @@ function paint(detail=false){
  const c=document.querySelector(detail?'#detail':'canvas'),g=c.getContext('2d')
  g.fillStyle='#182329';g.fillRect(0,0,c.width,c.height)
  function text(s,x,y,color=white,size=18){g.fillStyle=color;g.font=size+'px system-ui';g.fillText(s,x,y)}
+ if(detail)targets.length=0
  const side=$('which').selectedIndex%2,filter=$('region').selectedIndex
  text(detail?$('which').value:'眉眼校正   /   每侧 97 点',16,34,white,23)
- if(marks||detail){text('●  原画',790,32,teal);text('●  模型',924,32,gold)}
+ if(marks){text('●  原画',790,32,teal);text('●  模型',924,32,gold)}
  text('眼裂 52　眼线 1　眉缘 44',1054,32)
  data.forEach((d,i)=>{
   if(detail&&i!==Math.floor($('which').selectedIndex/2))return
@@ -56,11 +61,16 @@ function paint(detail=false){
   const [x,y,a]=pose(d)
   pics[i].forEach((im,j)=>{
    const l=16+j*474,z=detail?4.5:2,mid=300+(detail?(side?61:-61):0)
-   text((i?'雀儿':'侦探')+'    /    '+['原画','上版模型','本次校正'][j],l,top-12)
+   text((i?'雀儿':'侦探')+'    /    '+['原画','上版模型','本次校正'][j]+(j&&+$('blend').value?'   +   原画 '+$('blend').value+'%':''),l,top-12)
    g.save();g.beginPath();g.rect(l,top,460,h);g.clip()
    g.translate(l+230,top+h/2);g.scale(z,z);g.translate(-mid,17-d.cy)
-   if(!j){g.save();g.translate(300,d.cy);g.rotate(a);g.scale(d.scale,d.scale);g.drawImage(im,-x,-y);g.restore()}
-   else g.drawImage(im,0,0)
+   if(j)g.drawImage(im,0,0)
+   const opacity=Number($('blend').value)
+   if(!j||opacity){
+    g.save();g.globalAlpha=j?opacity/100:1
+    g.translate(300,d.cy);g.rotate(a);g.scale(d.scale,d.scale)
+    g.drawImage(pics[i][0],-x,-y);g.restore()
+   }
    let eye=[],brow=[]
    for(const k of (detail?[side]:[0,1])){
     const rows=sets(d,k)
@@ -69,15 +79,20 @@ function paint(detail=false){
      if(n<52)eye.push(dist(p,q))
      if(n>=53&&rows[1][n]&&rows[2][n])brow.push(dist(p,q))
      if(detail&&filter&&group(n)!==filter)return
+     if(detail){
+      for(const v of j?[q,p]:[p])if(v)targets.push([l+230+z*(v[0]-mid),top+h/2+z*(v[1]+17-d.cy),n])
+     }
      function dot(v,col,r){
       if(!v)return
       g.beginPath();g.arc(...v,r/z,0,2*Math.PI);g.fillStyle=col;g.fill();g.strokeStyle='#13202a';g.lineWidth=1/z;g.stroke()
      }
-     if(marks||detail){
+     if(marks){
       const r=detail?3.8:1.9
-      if(!j||marks===1||detail)dot(p,teal,r+(group(n)===3?1.6:0))
+      if(!j||marks===1)dot(p,teal,r+(group(n)===3?1.6:0))
       if(j)dot(q,gold,r*.88)
-      if(detail&&(!filter?focusPoint===n:group(n)===3||n%3===0||focusPoint===n)){
+      if(detail&&focusPoint===n){
+       g.strokeStyle=white;g.lineWidth=1.5/z
+       for(const v of j?[p,q]:[p])if(v){g.beginPath();g.arc(...v,8/z,0,2*Math.PI);g.stroke()}
        g.save();g.translate(...(q||p));g.scale(1/z,1/z)
        const off=(group(n)===1||group(n)===4||n===52)?-17:26
        g.strokeStyle='#12212a';g.lineWidth=3;g.font='15px system-ui';g.strokeText(n+1,-7,off);text(n+1,-7,off,white,15);g.restore()
@@ -91,6 +106,13 @@ function paint(detail=false){
   })
  })
 }
+function selectPoint(n){
+ focusPoint=n
+ document.querySelectorAll('#values tr').forEach(tr=>tr.classList.toggle('selected',Number(tr.dataset.i)===n))
+ const tr=$('values').querySelector('tr[data-i="'+n+'"]')
+ $('reading').textContent=tr?'　'+(n+1)+' · '+tr.cells[1].textContent+'　原画配准 '+tr.cells[3].textContent+'　模型 '+tr.cells[5].textContent:''
+ paint(true)
+}
 function refresh(){
  const i=$('which').selectedIndex,d=data[i>>1],k=i%2,[x,y,a]=pose(d)
  const [goal,old,now]=sets(d,k),filter=$('region').selectedIndex
@@ -101,10 +123,22 @@ function refresh(){
   const label=group(n)===3?['内眼角','外眼角','眼线末梢'][n-50]:$('region').options[group(n)].text
   return '<tr data-i="'+n+'"><td>'+[n+1,label,fmt(raw),fmt(p),fmt(old[n]),fmt(now[n]),err(dist(p,old[n])),err(dist(p,now[n]))].join('</td><td>')+'</td></tr>'
  }).join('')
- paint(true)
+ selectPoint(-1)
 }
-$('values').onmouseover=e=>{const tr=e.target.closest('tr');if(tr){focusPoint=+tr.dataset.i;paint(true)}}
+$('values').onmouseover=e=>{const tr=e.target.closest('tr');if(tr)selectPoint(+tr.dataset.i)}
 $('which').onchange=$('region').onchange=refresh
-$('markers').onclick=()=>{marks=(marks+1)%3;paint()}
-window.addEventListener('load',()=>{paint();refresh()})
+$('detail').onclick=e=>{
+ const c=$('detail'),x=e.offsetX*c.width/c.clientWidth,y=e.offsetY*c.height/c.clientHeight
+ const distance=([u,v])=>Math.hypot(u-x,v-y)
+ const hit=targets.reduce((a,b)=>distance(a)<distance(b)?a:b)
+ selectPoint(distance(hit)<14?hit[2]:-1)
+}
+function redraw(){
+ $('markers').textContent=['标点 · 隐藏','标点 · 两层','标点 · 分开'][marks]
+ $('opacity').value=$('blend').value+'%'
+ paint();paint(true)
+}
+$('blend').oninput=redraw
+$('markers').onclick=()=>{marks=(marks+1)%3;redraw()}
+window.addEventListener('load',()=>{refresh();redraw()})
 </script>

@@ -13,9 +13,14 @@ def correct(col, female, out):
     objs = [o for o in col.objects if o.name.split('.')[1] in
             ('SOMA-X', 'Pupil', 'Upper eyelid', 'Lower eyelid')]
 
+    def geometry(o):
+        if o.modifiers.get('Lid curvature'):
+            return o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+        return o.data
+
     def project(o):
-        mesh = o.data
-        data = mesh.shape_keys.key_blocks[0].data if mesh.shape_keys else mesh.vertices
+        mesh = geometry(o)
+        data = mesh.shape_keys.key_blocks[0].data if mesh.shape_keys and mesh == o.data else mesh.vertices
         p = np.array([v.co[:] for v in data])
         return (p*o.scale.x+[0,0,o.location.z])*[2000,2000,-2000]+[300,0,3340 if female else 3520]
 
@@ -132,7 +137,7 @@ def correct(col, female, out):
     assert np.linalg.norm(goal-after['rim']) < np.linalg.norm(goal-before['rim'])
     assert np.array_equal(before['Pupil'],after['Pupil'])
 
-    from eye_reference import EDGES, XS, ENDS, BROW_X, BROWS
+    from eye_reference import EDGES, XS, ENDS, BROW_X, traced, spline
     from mathutils.bvhtree import BVHTree
     f = int(female)
     goal = np.zeros((2,53,2))
@@ -148,7 +153,7 @@ def correct(col, female, out):
             part = o.name.split('.')[1]
             if part not in ('Iris','Pupil','Limbus','Sclera','Glint','SOMA-X','Upper eyelid','Lower eyelid'):
                 continue
-            mesh = o.data
+            mesh = geometry(o)
             p = project(o)-[300,0,pupil[1]]
             tree = BVHTree.FromPolygons(p.tolist(),[t.vertices[:] for t in mesh.loop_triangles],all_triangles=True)
             trees.append((tree,part in ('Iris','Pupil','Limbus','Sclera','Glint')))
@@ -230,16 +235,93 @@ def correct(col, female, out):
         delta[:,2] = falloff*residual[1]*.31
         deform(o,p,delta)
     new = measure()
+    edges,ends,arches = traced(f)
+    old = new
+    goal[:,:50,1] = edges.reshape(2,-1)
+    goal[:,50:] = ends
+    # Fair the underlying socket independently from the ink geometry.
+    # Keep the cornea fixed. Only move skin within the periorbital region.
+    src = old.mean(0)[:52]
+    residual = goal.mean(0)[:52]-src
+    def basis(q):
+        r = (q[:,None]-src)/[9,8]
+        return np.exp(-.5*(r*r).sum(2))
+    C = np.linalg.solve(basis(src)+np.diag([.42]*50+[.22,.32]),residual)
+    for o in objs:
+        if o.name.split('.')[1]!='SOMA-X':
+            continue
+        p = project(o)
+        x,y,z = p.T
+        q = np.column_stack((abs(x-300),z-pupil[1]))
+        mask = (q[:,0]<132)&(abs(q[:,1])<50)&(y<-70)
+        weight = np.exp(-((y[mask]+138)/36)**4)*np.minimum(1,q[mask,0]/15)
+        offset = np.tanh((basis(q[mask])@C)/2)*[1.1,1.65]
+        delta = np.zeros_like(p)
+        delta[mask,0] = np.sign(x[mask]-300)*weight*offset[:,0]
+        a,b = q[mask].T
+        seat = np.exp(-((a-44)/10)**2)+.65*np.exp(-((a-58)/9)**2)
+        offset[:,1] += (1.65 if f else .85)*seat*np.exp(-((b-11)/9)**2)
+        delta[mask,2] = weight*offset[:,1]
+        deform(o,p,delta)
+
+    # The two liners are tubes of 19 rings. Fair their centre paths, then
+    # seat each ring's inner edge on the fitted curve without flattening it.
+    for o in objs:
+        part = o.name.split('.')[1]
+        if not part.endswith('eyelid'):
+            continue
+        upper = part=='Upper eyelid'
+        p = project(o)
+        rings = p.reshape(19,6,3)
+        center = rings.mean(1)
+        x = abs(center[:,0]-300)
+        assert np.all(np.diff(x)>0)
+        margin = (rings[:,:,2].max(1) if upper else rings[:,:,2].min(1))-pupil[1]
+        tx = np.r_[ends[:,0,0].mean(),XS,ends[:,1,0].mean()]
+        ty = np.r_[ends[:,0,1].mean(),edges[:,int(not upper)].mean(0),ends[:,1,1].mean()]
+        target = spline(tx,ty,x,26)
+        fade = np.clip((86-x)/7,0,1)
+        move = np.zeros_like(center)
+        move[:,2] = fade*2.9*np.tanh((target-margin)/3)
+        if not upper:
+            move[:,2] -= (.58 if f else .51)*np.exp(-((x-40)/11)**2)
+        t = np.arange(19)
+        for axis in range(3):
+            v = center[:,axis]+move[:,axis]
+            move[:,axis] += .7*(spline(t,v,t,1.6)-v)
+        if upper:
+            tip = ends[:,2].mean(0)
+            move[:,0] += np.sign(center[:,0]-300)*np.clip((x-85)/9,0,1)**2*min(2,tip[0]-x[-1])
+        delta = np.repeat(move,6,axis=0)
+        if upper:
+            # Keep the leading edge seated after subdivision rounds the band.
+            above = rings[:,:,2].max(1)[:,None]-rings[:,:,2]
+            delta[:,2] -= (.21*above*np.exp(-((x[:,None]-69)/20)**4)).ravel()
+        else:
+            below = rings[:,:,2]-rings[:,:,2].min(1)[:,None]
+            delta[:,2] += (.36*below*np.exp(-((x[:,None]-36)/10)**2)).ravel()
+        deform(o,p,delta)
+        bpy.context.view_layer.objects.active = o
+        mod = o.modifiers.new('Lid curvature','SUBSURF')
+        mod.levels = mod.render_levels = 2
+    bpy.context.view_layer.update()
+    new = measure()
     for pts in (old,new):
         err = np.linalg.norm(pts-goal,axis=2)/2
         print(actor,'aperture',err[:,:52].mean(),'ends',pts[1,50:],flush=True)
+    def max_turn(points):
+        arcs = points[:,:50].reshape(2,2,25,2)
+        dx,dz = np.diff(arcs,axis=2).transpose(3,0,1,2)
+        return np.max(abs(np.diff(np.degrees(np.arctan2(dz,dx)),axis=2)),axis=2)
+    print(actor,'peak turn degrees',max_turn(old),max_turn(new))
+    assert np.all(max_turn(new)<max_turn(old))
     assert np.linalg.norm(new[:,:52]-goal[:,:52]) < np.linalg.norm(old[:,:52]-goal[:,:52])
     assert np.array_equal(before['Pupil'],anchors()['Pupil'])
     def screen(pts):
         return (pts*np.array([[[-1,1]],[[1,1]]])+origin).round(3).tolist()
     brows = np.zeros((2,44,2))
     brows[:,:,0] = np.tile(BROW_X,2)
-    brows[:,:,1] = BROWS[f].reshape(2,44)
+    brows[:,:,1] = arches.reshape(2,44)
     result = dict(eyes=eyes,scale=scale,cy=pupil[1],goal=screen(goal),brows=screen(brows),
                   before=screen(old),after=screen(new))
     (out/(actor+'_corners.js')).write_text('const '+actor+'Corners = '+json.dumps(result)+'\n',encoding='utf8')

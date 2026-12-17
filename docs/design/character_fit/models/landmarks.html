@@ -26,7 +26,7 @@
 <p>Blender 源网格以局部 X = 0 为镜面。侦探检查 5286 个头颈顶点，雀儿检查 5293 个，最大镜像误差均小于 0.001 mm。头颈相邻面夹角第 95 百分位，侦探由 42.7° 降至 37.8°，雀儿由 44.0° 降至 39.8°。该指标含眼眶、耳廓及唇缝的自然转折。</p>
 <script src="detective_corners.js"></script><script src="quer_corners.js"></script>
 <script>
-const front='瞳心左 瞳心右 颏底 眉头左 眉头右 眉峰左 眉峰右 眉尾左 眉尾右 内眼角左 内眼角右 外眼角左 外眼角右 上睑左 上睑右 下睑左 下睑右 鼻翼左 鼻翼右 鼻底 唇缝中点 嘴角左 嘴角右 耳顶左 耳顶右 耳垂左 耳垂右 颅顶 上睑内段左 上睑内段右 上睑外段左 上睑外段右 下睑内段左 下睑内段右 下睑外段左 下睑外段右 左眼虹膜左缘 右眼虹膜左缘 左眼虹膜右缘 右眼虹膜右缘'.split(' ')
+const front='瞳心左 瞳心右 颏底 眉头内段左 眉头内段右 眉峰左 眉峰右 眉尾外段左 眉尾外段右 内眼角左 内眼角右 外眼角左 外眼角右 上睑左 上睑右 下睑左 下睑右 鼻翼左 鼻翼右 鼻底 唇缝中点 嘴角左 嘴角右 耳顶左 耳顶右 耳垂左 耳垂右 颅顶 上睑内段左 上睑内段右 上睑外段左 上睑外段右 下睑内段左 下睑内段右 下睑外段左 下睑外段右 左眼虹膜左缘 右眼虹膜左缘 左眼虹膜右缘 右眼虹膜右缘'.split(' ')
 const side='颅顶 颏底 鼻根 眉弓 上眼睑 鼻尖 鼻底 上唇前缘 唇缝前缘 嘴角 下唇前缘 颏前缘 耳顶 耳垂 耳后缘 后脑极点'.split(' ')
 // Per row: reference x/y, then orthographic model x/y in source pixels.
 const sets=[
@@ -42,9 +42,21 @@ const sets=[
    const dx=(X-300)/d.scale,dy=(Y-d.cy)/d.scale
    sets[2*i][id+k]=[(x+u)/2+dx*Math.cos(a)-dy*Math.sin(a),(y+v)/2+dx*Math.sin(a)+dy*Math.cos(a),...model].map(v=>+v.toFixed(3))
   }
+  // Outer limbus at the pupil line. Art readings on the 6x overlay,
+  // model extents from the unchanged eye meshes in the 600 px camera.
+  const art=i?[[309,470],[975,1130]]:[[316,469],[978,1127]]
+  const limbus=i?[[227.17,257.20],[342.80,372.83]]:[[234.21,254.27],[345.73,365.79]]
+  for(const j of [0,1])put(36+2*j,[300+(art[k][j]-720)/6,d.cy],[limbus[k][j],d.cy])
   for(const [id,j] of [[9,50],[11,51],[13,12],[15,37],[28,5],[30,20],[32,30],[34,45]])
    put(id,d.goal[k][j],d.after[k][j])
-  for(const [id,j] of [[3,1],[5,14],[7,20]]){
+  // The brow apex is the highest measured upper edge, not a fixed
+  // column on the centreline. Keep its horizontal residual visible.
+  function peak(row){
+   const samples=row.slice(0,22).filter(Boolean)
+   return samples.reduce((p,q)=>q[1]<p[1]?q:p)
+  }
+  if(d.newBrow)put(5,peak(d.brows[k]),peak(d.newBrow[k]))
+  for(const [id,j] of [[3,1],[7,20]]){
    const mid=row=>[row[j][0],(row[j][1]+row[j+22][1])/2]
    if(d.newBrow?.[k][j])put(id,mid(d.brows[k]),mid(d.newBrow[k]))
   }
@@ -74,7 +86,7 @@ function render(){
  rows=data.map(([x,y,X,Y],id)=>{
   const name=(profile?side:front)[id],rx=a*x+c*y+e,ry=b*x+d*y+f
   const dx=(X-rx)/2,dy=(Y-ry)/2
-  return {name,id,x,y,X,Y,rx,ry,dx,dy,dist:Math.hypot(dx,dy),zone:/眉|眼|瞳|睑/.test(name)?'眉眼':/鼻|嘴|唇/.test(name)?'鼻唇':'耳颌'}
+  return {name,id,x,y,X,Y,rx,ry,dx,dy,dist:Math.hypot(dx,dy),zone:/眉|眼|瞳|睑|虹膜/.test(name)?'眉眼':/鼻|嘴|唇/.test(name)?'鼻唇':'耳颌'}
  }).filter(r=>group==='全部'||group===r.zone)
  if(!rows.some(r=>r.id===selected))selected=rows[0].id
  const pick=rows.find(r=>r.id===selected)

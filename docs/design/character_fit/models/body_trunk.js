@@ -58,9 +58,10 @@ function trunkData(actor,ref,axis){
 function drawTrunk(actor,ref,axis){
  const data=trunkData(actor,ref,axis)
  labels=trunkRefs[actor].map(r=>r[0])
- const scale=ref?(actor?1.36:1.94):(actor?2.05:2.15)
- const top=ref?(actor?160:127):(actor?132:103)
- const centers=ref?(actor?[218,530,914]:[341,756,1181]):[axis,axis,axis]
+ const reg=registration(actor)
+ const scale=(actor?2.02:2.10)*(ref?reg.ratio:1)
+ const top=((actor?132:103)-(ref?reg.offset:0))/(ref?reg.ratio:1)
+ const centers=ref?reg.axes:[axis,axis,axis]
  const cols=[[12,430],[451,300],[760,430]]
  const explain=[
   '锁骨内端之间的凹陷。背面不取同名点。','上胸的投影高度，用于核对胸廓坡度。',
@@ -75,7 +76,7 @@ function drawTrunk(actor,ref,axis){
  const info=$('readout')
  info.textContent=selected<0?'点击编号查看取点依据。空白高度线只传递高度，不作为测量点。':labels[selected]+'　'+explain[selected]+'　'+data[selected].map(([y,...xs],v)=>['正','侧','背'][v]+(xs.length?' Y '+y:' 仅高度')).join('　')
  for(let v=0;v<3;v++){
-  const [left,w]=cols[v],cx=left+w/2+(!ref&&v===1?10:0),im=imgs[ref?3+actor:v]
+  const [left,w]=cols[v],cx=left+w/2+(v===1?(actor?28:18):0),im=imgs[ref?3+actor:v]
   text(['01    正面','02    侧面','03    背面'][v],cx,88,17,'#bfd1d7','center')
   const project=(x,y)=>[cx+(Math.abs(x)-centers[v])*scale,112+(y-top)*scale]
   g.save();g.beginPath();g.rect(left,112,w,900);g.clip()

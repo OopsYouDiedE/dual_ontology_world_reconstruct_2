@@ -5,14 +5,16 @@
 *{box-sizing:border-box}body{background:#181e22;color:#e7e7dd;margin:18px auto;width:min(1380px,98vw);font:16px system-ui}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,a{color:#e4d4af;background:#29343b;border:1px solid #576369;border-radius:5px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#efcc8c;color:#172027}canvas{width:100%;display:block;margin:12px auto}p{color:#b9c8ca;line-height:1.7}body.print{margin:0;width:1380px}.print nav,.print p,.print details{display:none}.print canvas{margin:0}
 @media print{@page{size:landscape;margin:6mm}nav,p,details{display:none}body{margin:0;width:100%}canvas{margin:auto;width:auto;max-width:100%;height:95vh;object-fit:contain}}
 </style>
-<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="trunk">胸部与骨盆</button><button id="joints">全身关节</button><button id="mode">全身截面</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
+<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="trunk">胸部与骨盆</button><button id="joints">全身关节</button><button id="mode">全身截面</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="alignment.html">全身配准</a><a href="landmarks.html">头颈对照</a></nav>
 <canvas width="2760" height="2120" aria-label="正面、侧面、背面身体标注"></canvas>
 <p>点击任一标记或右侧名称，三视图联动高亮，再点取消。关节模式侧面只标近侧，前后视图按人物自身左右对应。躯干模式可点编号查看取点说明。模型同组点按同一高度投影，原画关节逐面定位，截面取同一行。躯干视图中没有可靠依据的位置只保留高度线，全身视图中的遮挡估计另行标出。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
 <p id="readout"></p>
 <details><summary>原画复核说明</summary>
-<p>按原图像素在同一高度检查正背外缘，按颏底至足底统一比例。侦探的正背指尖在第 583 行，侧面在第 594 行。雀儿的正背指尖约在第 774 行，侧面约在第 778 行。手臂外展角度有差异，未强行拉齐指尖。足底按最低接地点取样。</p>
+<p>切换原画和模型时按眼线与足底统一显示，三视图共用同一比例。上轮截面拟合数据仍按颏底至足底归一化。侦探的正背指尖在第 583 行，侧面在第 594 行。雀儿的正背指尖约在第 774 行，侧面约在第 778 行。手臂外展角度有差异，未强行拉齐指尖。足底按最低接地点取样。</p>
 <p>肩外缘截面按完整外轮廓取点，侧面包含躯干。上臂至前臂侧面单独沿手臂描边取点。背面看不到下巴和肚脐，只传递对应高度。小腿最宽处按单腿连续轮廓宽度复核。原画参考已更新，模型前后值保留上轮实测数据。</p>
 <p>侦探侧胸已重绘。<a href="../../../rendering/stepped_alley/detective_body.png">查看旧稿</a>　侦探小腿下段正面外缘跨度 167 px，背面 178 px。雀儿肘部正面外缘跨度 291 px，背面 300 px。两侧肢体间距也影响跨度，不能把差值直接当成单腿或单臂的粗细误差。</p></details>
+<script src="full_projection.js"></script>
+<script src="registration.js"></script>
 <script src="body_trunk.js"></script>
 <script src="body_sections.js"></script>
 <script>
@@ -75,10 +77,11 @@ function draw(){
  const axis=actor?450+.43*900/1.91:450-.43*900/1.91
  for(const [id,on] of [['trunk',trunk],['mode',contours],['joints',!trunk&&!contours]])$(id).setAttribute('aria-pressed',on)
  if(trunk)return drawTrunk(actor,ref,axis)
- const scale=ref?(actor ? .683 : .883):1
- const centers=ref?(actor?[218,564,914]:[341,765,1181]):[axis,axis,axis]
- const top=ref?(actor?12:0):0
- const widths=ref?(actor?[430,300,430]:[450,260,450]):[448,266,448]
+ const reg=registration(actor)
+ const scale=ref?reg.ratio:1
+ const centers=ref?reg.axes:[axis,axis,axis]
+ const top=ref?-reg.offset/scale:0
+ const widths=[448,266,448]
  let left=12
  function points([w,a,b],i){
   const [y,ry,l,r,f,t,bl,br]=section.refs[i]
@@ -89,7 +92,7 @@ function draw(){
  const dim=([w,a,b])=>[2*w,b-a].map(v=>(v*1910/900).toFixed(1)).join(' × ')
  const info=$('readout')
  if(selected<0){
-  info.textContent=contours?'截面按颏底至足底归一化，正背宽度取平均。点击编号查看原始跨度和模型尺寸。四肢宽度按两侧最外缘计，厚度按单侧计。':'点击编号查看三面原画的高度差。'
+  info.textContent=contours?'显示按眼线和足底配准。截面参考数值按颏底至足底归一化，正背宽度取平均。点击编号查看原始跨度和模型尺寸。四肢宽度按两侧最外缘计，厚度按单侧计。':'点击编号查看三面原画的高度差。'
  }else if(contours){
   const [w,h]=section.target[selected]
   const [,y,l,r,f,t,bl,br]=section.refs[selected]

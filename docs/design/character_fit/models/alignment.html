@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全身配准 · 东方梦华录</title>
+<style>
+*{box-sizing:border-box}body{margin:18px auto;width:min(1390px,98vw);background:#182026;color:#ede6d9;font:16px/1.6 system-ui}nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}button,a,select{background:#28343b;color:#fbdda7;border:1px solid #5e686a;font:inherit;padding:6px 12px;border-radius:6px;text-decoration:none;cursor:pointer}button[aria-pressed=true]{color:#152531;background:#edc993}input{vertical-align:middle;accent-color:#45b9b4}canvas{width:100%;display:block;margin:10px auto}p{color:#b8c8cc}.print nav,.print p{display:none}body.print{width:1390px;margin:0}.print canvas{margin:0}
+</style>
+<nav><button id="male">侦探</button><button id="female">雀儿</button><select id="basis"><option>眼线与足底</option><option>眼线与颏底</option><option>颏底与足底</option></select>
+<label>原画 <input type="range" min="0" max="100" value="48" id="fade"> 模型</label>
+<label><input id="guide" type="checkbox" checked>高度线</label>
+<a href="body.html">局部标注</a><a href="landmarks.html">头颈对照</a></nav>
+<canvas width="2780" height="2120" aria-label="全身原画与雕刻模型三面同尺度叠图"></canvas>
+<p>每人只用一个等比缩放和一个纵向偏移，三个视角共享。正背横向按身体中线，侧面按踝部中心近似定位。切换基准可检查局部缩放对全身比例的影响。眼线与颏底模式使用全身原画上的标记，不沿用独立头部原画的画幅。</p>
+<p>模型来自两份 sculpt.glb 的重新投影。眼线取两瞳中心均值，颏底取前颌中线低点，裆底取人体网格中线最低点，指尖取手部最低点。原画裆底取腿间空隙上方的服装边缘，指尖受手臂外展影响。图中数值为正面投影估算，不能直接用作顶点位移。头发不参与配准。</p>
+<script src="full_projection.js"></script>
+<script src="registration.js"></script>
+<script>
+const $=id=>document.getElementById(id),g=document.querySelector('canvas').getContext('2d')
+const hash=location.hash
+let actor=+hash.includes('quer')
+if(hash.includes('print'))document.body.className='print'
+if(hash.includes('face'))$('basis').selectedIndex=1
+const images=['detective','quer'].map((name,i)=>['../../../rendering/stepped_alley/'+name+(i?'_body.png':'_body_v2.png'),...[0,1,2].map(j=>name+'_ortho'+j+'.png')].map(src=>{const im=new Image();im.src=src;return im}))
+const keys=['eye','chin','groin','finger','foot'],titles=['眼线','颏底','裆底','指尖','足底']
+const teal='#72ded8',gold='#f7c482'
+function label(s,x,y,size,c,align='left'){
+ g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';g.font='500 '+size+'px "Microsoft YaHei",sans-serif';g.fillText(s,x,y)
+}
+function draw(){
+ const r=art[actor],m=projection[actor],imgs=images[actor]
+ const mode=$('basis').selectedIndex
+ const [hi,lo]=[['eye','foot'],['eye','chin'],['chin','foot']][mode]
+ const k=(m[hi]-m[lo])/(r[lo]-r[hi])
+ const height=y=>m[hi]-(y-r[hi])*k
+ const diff=key=>m[key]-height(r[key])
+ const scale=880/Math.max(1810,height(0)-Math.min(0,height(r.foot)))
+ const y=h=>1001-(h-Math.min(0,height(r.foot)))*scale
+ const fade=+$('fade').value/100
+ $('male').setAttribute('aria-pressed',!actor);$('female').setAttribute('aria-pressed',!!actor)
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='#182026';g.fillRect(0,0,1390,1060)
+ label((actor?'雀儿':'侦探')+'   /   全身配准',22,33,25,'#f5efdf')
+ label('同一比例     ·     '+$('basis').options[mode].text+'配准',1070,33,17,gold,'right')
+ for(let v=0;v<3;v++){
+  const left=[12,408,688][v],w=[386,270,386][v],cx=left+w/2
+  label(['01   正面','02   侧面','03   背面'][v],cx,79,17,'#becdd2','center')
+  g.save();g.beginPath();g.rect(left,104,w,925);g.clip()
+  g.fillStyle='#fffbf5';g.fillRect(left,104,w,925)
+  const a=imgs[0],s=k*scale
+  const strips=actor?[[0,406,[0,413,747,1122]],[406,996,[0,420,666,1122]]]:[[0,1024,[0,600,940,1536]]]
+  if(fade<1)for(const [row,h,limits] of strips){
+   const l=limits[v],width=limits[v+1]-l
+   g.drawImage(a,l,row,width,h,cx+(l-r.axes[v])*s,y(height(row)),width*s,h*s)
+  }
+  const mw=955*scale
+  g.globalAlpha=fade
+  g.drawImage(imgs[v+1],cx-mw/2,y(1845),mw,2*mw)
+  g.globalAlpha=1
+  if(fade>0&&fade<1){
+   // The alpha channel of the actual GLB render supplies the silhouette.
+   const mask=document.createElement('canvas');mask.width=540;mask.height=1080
+   const c=mask.getContext('2d')
+   for(const [dx,dy] of [[2,0],[-2,0],[0,2],[0,-2]])c.drawImage(imgs[v+1],dx,dy)
+   c.globalCompositeOperation='source-in';c.fillStyle='#008f96';c.fillRect(0,0,540,1080)
+   c.globalCompositeOperation='destination-out'
+   c.drawImage(imgs[v+1],0,0)
+   g.drawImage(mask,cx-mw/2,y(1845),mw,2*mw)
+  }
+  if($('guide').checked)keys.forEach((key,i)=>{
+   for(const model of [false,true]){
+    const yy=y(model?m[key]:height(r[key]))
+    g.strokeStyle=model?'#087882ba':'#cb6a20db';g.lineWidth=1
+    g.setLineDash(model?[5,4]:[]);g.beginPath();g.moveTo(left,yy);g.lineTo(left+w,yy);g.stroke()
+   }
+   if(!v)label(titles[i],left+7,y(height(r[key]))-10,13,'#78451f')
+  })
+  g.restore()
+ }
+ const x=1097
+ label('正面高度差',x,79,19,'#eeeadd')
+ label('模型 − 原画    /    毫米',x,125,16,'#b6c5cd')
+ keys.forEach((key,i)=>{
+  const top=187+i*87,d=diff(key),fixed=key===hi||key===lo
+  label(titles[i],x,top,18,'#f0eadc')
+  label(fixed?'基准':(d>0?'+':'')+d.toFixed(1),1362,top,21,fixed?'#95a9af':d>0?teal:gold,'right')
+  if(!fixed){
+   g.fillStyle='#35464e';g.fillRect(x,top+25,265,3)
+   g.fillStyle=d>0?teal:gold;g.fillRect(x+132,top+23,Math.max(-132,Math.min(132,d)),7)
+  }
+ })
+ label('正值表示模型偏高',x,625,15,'#bccbd0')
+ label('负值表示模型偏低',x,655,15,'#bccbd0')
+ label('青色轮廓   GLB 模型',x,740,17,teal)
+ label('橙色实线   原画正面高度',x,778,17,gold)
+ label('侧背面沿用正面高度线',x,834,15,'#b6c5cd')
+ label('不单独拉伸头、躯干或腿',x,863,15,'#b6c5cd')
+ label('原画比例   '+k.toFixed(3)+' mm/px',x,965,16,'#eeeadd')
+}
+$('male').onclick=()=>{actor=0;draw()};$('female').onclick=()=>{actor=1;draw()}
+for(const id of ['basis','fade','guide'])$(id).oninput=draw
+window.onload=draw
+</script></html>

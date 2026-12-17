@@ -3,6 +3,7 @@ render_mode cull_disabled;
 #include "res://framework/rendering/actors/StreetLight.gdshaderinc"
 
 uniform mat4 to_actor;
+uniform bool gallery_skin = false;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic;
 uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -15,6 +16,10 @@ varying vec3 direction;
 void vertex() {
     rest = (to_actor * vec4(VERTEX,1.0)).xyz;
     direction = normalize(mat3(to_actor)*NORMAL);
+    if (gallery_skin) {
+        rest = vec3(UV2,COLOR.r+COLOR.g/255.0-0.5);
+        direction.z = COLOR.b*2.0-1.0;
+    }
 }
 
 // Vertical registration from body_trunk.js and body_sections.js.

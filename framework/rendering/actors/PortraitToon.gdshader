@@ -14,10 +14,13 @@ uniform bool portrait_neck = false;
 #include "res://framework/rendering/actors/JawInk.gdshaderinc"
 uniform float chin_height = 0.0;
 uniform mat4 to_actor;
+uniform bool gallery_skin = false;
 varying vec3 jaw_position;
 
 void vertex() {
-    jaw_position = ((to_actor * vec4(VERTEX,1.0)).xyz - vec3(0.0,chin_height,0.0))*1000.0;
+    vec3 p = (to_actor * vec4(VERTEX,1.0)).xyz;
+    if (gallery_skin) p = vec3(UV2,COLOR.r+COLOR.g/255.0-0.5);
+    jaw_position = (p - vec3(0.0,chin_height,0.0))*1000.0;
 }
 
 // Camera-space illustration light. No scene exposure, ambient or specular lobes.

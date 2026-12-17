@@ -81,6 +81,8 @@ static func cycle_actor(parent: Node3D) -> String:
 	var current := str(parent.get_meta("hero"))
 	var index := maxi(0, CAST_ORDER.find(current))
 	var next_id: String = CAST_ORDER[(index + 1) % CAST_ORDER.size()]
+	if parent.has_meta("gallery_pair"):
+		next_id = "detective" if current == "quer" else "quer"
 	var skeleton := parent.get_meta("skeleton") as Skeleton3D
 	if not _dress_actor(parent, skeleton, skeleton, SKINS[next_id], true):
 		return ""

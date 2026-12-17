@@ -3,6 +3,7 @@ render_mode unshaded, cull_disabled;
 
 // Project in character coordinates so the illustration turns with the head.
 uniform mat4 to_actor;
+uniform bool gallery_skin = false;
 uniform sampler2D drawing : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec2 origin;
 uniform vec2 centre;
@@ -20,6 +21,7 @@ varying vec3 sight;
 
 void vertex() {
     vec3 v = (to_actor * vec4(VERTEX,1.0)).xyz * 2000.0;
+    if (gallery_skin) v = vec3(UV2,COLOR.r+COLOR.g/255.0-0.5)*2000.0;
     bool f = top < 3400.0;
     vec3 local = vec3(v.x, v.y-(f ? 3048.0 : 3250.0), v.z)*0.5;
     head_mm = local;

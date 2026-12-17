@@ -1,6 +1,8 @@
 extends "res://interactables/PhysicalTableTest.gd"
 
 const Design := preload("GalleryDesign.gd")
+const GalleryCast := preload("GalleryCast.gd")
+var _gallery_cast := GalleryCast.new()
 const Directory := preload("GalleryDirectory.gd")
 const TelemetryOverlay := preload("GalleryTelemetryOverlay.gd")
 const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
@@ -89,6 +91,7 @@ func _on_level_ready() -> void:
 	_board.configure_interactable("play_chess", "[ID:chessboard_endgame]", "[ID:chessboard_play]", "chessboard_endgame", true, Vector3.UP * 0.16)
 	_player.allow_lamp_toggle = true
 	_player.pitch = deg_to_rad(-5)
+	_gallery_cast.setup(_player)
 	_inventory.items_dropped_to_world.connect(_drop_exhibit)
 	_inventory.inventory_changed.connect(_sync_lantern)
 	$PulleyBasket.threshold_crossed.connect(func(active: bool):
@@ -454,7 +457,7 @@ func _refresh_guide() -> void:
 	var outside := pos.x < -40.0
 	_station = _station_for_position(pos)
 	var title := "交互演示厅"
-	var hint := "M  分区索引     F3  遥测     WASD  移动     E  交互     转身前往 10 至 11"
+	var hint := "M  分区索引     F3  遥测     WASD  移动     E  交互     F7  男女     Y  渲染"
 	if _station:
 		var bay: Array = Design.BAYS[_station - 1]
 		title = "%02d    %s" % [_station, bay[0]]
@@ -574,6 +577,18 @@ func _input(event: InputEvent) -> void:
 
 
 func _handle_world_input(event: InputEvent, key: Key) -> bool:
+	if key == KEY_F7:
+		runtime.toast(_gallery_cast.switch_role())
+		return true
+	if key == KEY_Y:
+		_gallery_cast.mode = (_gallery_cast.mode + 1) % GalleryCast.MODES.size()
+		runtime.toast(_gallery_cast.refresh())
+		return true
+	if key == KEY_O:
+		_gallery_cast.mode = 3
+		_player.handle_player_key(key)
+		runtime.toast(_gallery_cast.refresh())
+		return true
 	if key == KEY_F3:
 		toggle_telemetry()
 		return true

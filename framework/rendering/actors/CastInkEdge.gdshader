@@ -14,6 +14,7 @@ uniform bool use_vertex_weight = false;
 // Optional actor-space falloff for unpainted, static portrait meshes.
 uniform float chin_height = 0.0;
 uniform mat4 to_actor;
+uniform bool gallery_skin = false;
 uniform bool painted_lids = false;
 varying float lid_mask;
 
@@ -23,6 +24,7 @@ void vertex() {
 	float weight = use_vertex_weight ? COLOR.r : 1.0;
 	if (chin_height > 0.0) {
 		vec3 p = (to_actor * vec4(VERTEX,1.0)).xyz;
+		if (gallery_skin) p = vec3(UV2,COLOR.r+COLOR.g/255.0-0.5);
 		if (painted_lids) {
 			// Leave the internal orbital edge to the illustrated upper/lower lids.
 			float y = p.y - (chin_height < 1.5 ? 1.524 : 1.625);

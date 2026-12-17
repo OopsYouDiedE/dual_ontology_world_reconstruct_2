@@ -197,7 +197,11 @@ func capture() -> void:
 							ribbon.set_shader_parameter("ribbon", true)
 							mesh.set_surface_override_material(i, ribbon)
 						else:
-							mesh.set_surface_override_material(i, walnut)
+							var stock := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+							var painted := walnut.duplicate() as ShaderMaterial
+							painted.set_shader_parameter("paint", stock.albedo_texture)
+							painted.set_shader_parameter("card", not stock.resource_name.begins_with("Paint"))
+							mesh.set_surface_override_material(i, painted)
 				for head in trio.get_children():
 					head.add_child(hair.duplicate())
 				hair.free()

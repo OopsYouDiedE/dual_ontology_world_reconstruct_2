@@ -168,21 +168,43 @@ def hair(obj,index):
             normal=-normal
         frame.append((p,side,normal,r,t))
     bow = obj.name.startswith("Bow")
-    for j in range(5 if not bow and points[1].radius>5 else 1):
-        n=16 if j==0 else 6
+    thin = obj.name.startswith(("Wisp","Loose")) or (not bow and max(p.radius for p in points)<3.6)
+    if not thin:
+        n=16 if bow else 12
         first_ring=len(verts)
         for i,(p,side,normal,r,t) in enumerate(frame):
-            offset=[0,.52,-.66,.89,-.85][j]
-            w=[1,.26,.15,.028,.024][j]*r
-            q=p+r*(side*(offset+.12*sin(6*t+index)*bool(j))+normal*[0,.46,.44,.38,.43][j])
-            if j>=3:
-                q+=normal*(2+(index*j)%6)*sin(pi*t)
-                q+=side*5*sin(7*t+index+j)
-            up=(path[min(i+1,len(path)-1)][0]-path[max(i-1,0)][0]).normalized().cross(side)
-            ring([q+w*(side*cos(2*pi*k/n)+up*(.91 if bow else .51)*sin(2*pi*k/n)) for k in range(n)],t,i==0)
+            tangent=(path[min(i+1,len(path)-1)][0]-path[max(i-1,0)][0]).normalized()
+            up=tangent.cross(side)
+            ring([p+r*(side*cos(2*pi*k/n)+up*(.91 if bow else .51)*sin(2*pi*k/n)) for k in range(n)],t,i==0)
         if bow:
-            faces.append(tuple(reversed(range(first_ring,first_ring+n))))
-            faces.append(tuple(range(len(verts)-n,len(verts))))
+            # Tangent export requires quads or triangles even on the ribbon caps.
+            end=len(verts)-n
+            for k in range(1,n-1):
+                faces.append((first_ring,first_ring+k+1,first_ring+k))
+                faces.append((end,end+k,end+k+1))
+            return
+
+    # A gently arched strip carries both satellite locks and edge flyaways.
+    # Each row follows the transported frame of its editable guide.
+    cols=3 if thin else 7
+    start=len(faces)
+    for i,(p,side,normal,r,t) in enumerate(frame):
+        for k in range(cols):
+            u=k/(cols-1)
+            x=2*u-1
+            if thin:
+                width=min(2.2,r*.94)
+                q=p+width*(side*x+normal*.32*(1-x*x))
+            else:
+                width=r*1.17+sin(pi*t)*(1.2+index%4)
+                q=p+side*(width*x+r*.05*sin(6*t+index))
+                q+=normal*r*(.545-.32*x*x)
+            j=len(verts)
+            verts.append((q+Vector((0,0,pivot)))*.001)
+            uv.append((u,t))
+            if i and k:
+                faces.append((j-cols-1,j-cols,j,j-1))
+    card_faces.append((start,len(faces),2 if thin else 1))
 
 
 def cap():
@@ -219,6 +241,7 @@ if guides is None:
         obj.data.bevel_resolution=2
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(actor.title()+"Locks.blend")),compress=True)
+card_faces=[]
 strokes=[]
 cap()
 ribbon_faces=set()
@@ -238,17 +261,22 @@ for poly in mesh.polygons:
         layer.data[i].uv=uv[mesh.loops[i].vertex_index]
 model=bpy.data.objects.new(actor.title()+" locks",mesh)
 bpy.context.scene.collection.objects.link(model)
-mat=bpy.data.materials.new("Walnut")
-mat.diffuse_color=(.045,.029,.026,1)
-mat.use_backface_culling=False
-mesh.materials.append(mat)
+sys.path.insert(0,str(Path(__file__).parent))
+sys.dont_write_bytecode=True
+from lock_paint import paint
+for material in paint(OUT,actor):
+    mesh.materials.append(material)
+for start,end,slot in card_faces:
+    for i in range(start,end):
+        mesh.polygons[i].material_index=slot
+print("cards",len(card_faces),"fine",sum(slot==2 for _,_,slot in card_faces))
 if ribbon_faces:
     red=bpy.data.materials.new("Vermilion")
     red.diffuse_color=(.57,.053,.012,1)
     mesh.materials.append(red)
     for index in ribbon_faces:
-        mesh.polygons[index].material_index=1
+        mesh.polygons[index].material_index=3
 bpy.ops.object.select_all(action="DESELECT")
 model.select_set(True)
 print(len(guides.objects),"guides",len(verts),"vertices")
-bpy.ops.export_scene.gltf(filepath=str(OUT/(actor+"_locks.glb")),use_selection=True,export_yup=True)
+bpy.ops.export_scene.gltf(filepath=str(OUT/(actor+"_locks.glb")),use_selection=True,export_yup=True,export_tangents=True)

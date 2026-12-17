@@ -56,7 +56,7 @@ func shade(model: Node, strength: float) -> void:
 				ink.set_shader_parameter("chin_height", 1.443 if "quer" in tag else 1.529)
 				ink.set_shader_parameter("edge_px", 2.15)
 				ink.set_shader_parameter("edge_color", Color("69382b"))
-			if direct and ("portrait" in tag or "helix" in tag or "throat" in tag or "ocular" in tag or "35211c" in tag or "935c45" in tag):
+			if direct and ("portrait" in tag or "helix" in tag or "ocular" in tag or "35211c" in tag or "935c45" in tag):
 				var face := direct.duplicate() as ShaderMaterial
 				face.set_shader_parameter("ear", "helix" in tag)
 				face.set_shader_parameter("to_actor", local)
@@ -75,6 +75,10 @@ func shade(model: Node, strength: float) -> void:
 				mat.set_shader_parameter("base_texture", stock.albedo_texture)
 			if projected and "portrait" in tag:
 				mat.set_shader_parameter("base_texture", projected)
+			if direct and ("body_atlas" in tag or "throat" in tag):
+				mat.set_shader_parameter("portrait_neck", true)
+				mat.set_shader_parameter("to_actor", local)
+				mat.set_shader_parameter("chin_height", 1.443 if "quer" in tag else 1.529)
 			if "body_atlas" in tag:
 				assert(stock.normal_enabled and stock.normal_texture != null)
 				mat.set_shader_parameter("relief_texture", stock.normal_texture)

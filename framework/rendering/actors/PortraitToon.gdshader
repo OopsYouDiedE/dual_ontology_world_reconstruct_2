@@ -9,6 +9,7 @@ uniform bool portrait = false;
 uniform bool pigment = false;
 uniform bool hair = false;
 uniform bool iris = false;
+uniform bool portrait_neck = false;
 
 #include "res://framework/rendering/actors/JawInk.gdshaderinc"
 uniform float chin_height = 0.0;
@@ -50,7 +51,12 @@ void fragment() {
             col *= mix(vec3(0.68),vec3(4.1,2.9,1.65),smoothstep(-0.16,0.22,-n.y));
         }
     }
-    if (chin_height > 0.0) {
+    if (portrait_neck) {
+        vec3 p = jaw_position;
+        float neck = smoothstep(-115.0,-65.0,p.y)*smoothstep(0.08,0.40,ink.r);
+        vec3 wash = neck_wash(p,NORMAL,chin_height < 1.5);
+        col = mix(col,wash,neck);
+    } else if (chin_height > 0.0) {
         col = jaw_ink(col, jaw_position, chin_height < 1.5);
     }
     ALBEDO = col;

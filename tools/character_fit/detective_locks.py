@@ -1,7 +1,9 @@
 """Blender -b --factory-startup -P tools/character_fit/detective_locks.py
+Append -- --quer for QuerLocks.blend or to rebuild its exported mesh.
 Trace coordinates in detective_head_hair.png. Third coordinate is depth in mm.
 Re-export edited guide curves with the same command on DetectiveLocks.blend.
 """
+import sys
 import math
 import json
 from pathlib import Path
@@ -10,6 +12,9 @@ from mathutils import Vector
 from mathutils.geometry import interpolate_bezier
 
 OUT = Path.cwd() / "docs/design/character_fit/models"
+quer = "--quer" in sys.argv
+actor = "quer" if quer else "detective"
+pivot = 1524 if quer else 1625
 sin, cos, pi = math.sin, math.cos, math.pi
 
 
@@ -132,7 +137,7 @@ def ring(coords,t,first):
     n = len(coords)
     for i,p in enumerate(coords):
         k=len(verts)
-        verts.append((p+Vector((0,0,1625)))*.001)
+        verts.append((p+Vector((0,0,pivot)))*.001)
         uv.append((i/n,t))
         if not first:
             j=k+1 if i<n-1 else k-i
@@ -162,8 +167,10 @@ def hair(obj,index):
         if normal.dot(out)<0:
             normal=-normal
         frame.append((p,side,normal,r,t))
-    for j in range(5 if points[1].radius>5 else 1):
+    bow = obj.name.startswith("Bow")
+    for j in range(5 if not bow and points[1].radius>5 else 1):
         n=16 if j==0 else 6
+        first_ring=len(verts)
         for i,(p,side,normal,r,t) in enumerate(frame):
             offset=[0,.52,-.66,.89,-.85][j]
             w=[1,.26,.15,.028,.024][j]*r
@@ -172,7 +179,10 @@ def hair(obj,index):
                 q+=normal*(2+(index*j)%6)*sin(pi*t)
                 q+=side*5*sin(7*t+index+j)
             up=(path[min(i+1,len(path)-1)][0]-path[max(i-1,0)][0]).normalized().cross(side)
-            ring([q+w*(side*cos(2*pi*k/n)+up*.51*sin(2*pi*k/n)) for k in range(n)],t,i==0)
+            ring([q+w*(side*cos(2*pi*k/n)+up*(.91 if bow else .51)*sin(2*pi*k/n)) for k in range(n)],t,i==0)
+        if bow:
+            faces.append(tuple(reversed(range(first_ring,first_ring+n))))
+            faces.append(tuple(range(len(verts)-n,len(verts))))
 
 
 def cap():
@@ -181,43 +191,64 @@ def cap():
         for k in range(96):
             a=-2*pi*k/96
             end=1.65-.72*cos(a)+.23*max(0,-cos(a))
+            if quer:
+                end=1.51-.56*cos(a)+.32*max(0,-cos(a))
             b=.002+(end-.002)*i/31
+            if quer:
+                row.append(Vector((68*sin(a)*sin(b),-83*cos(a)*sin(b),16+86*cos(b))))
+                continue
             row.append(Vector((72*sin(a)*sin(b),-89*cos(a)*sin(b),16+90*cos(b))))
         ring(row,i/31,i==0)
 
 
-guides=bpy.data.collections.get("Detective guides")
+guides=bpy.data.collections.get(actor.title()+" guides")
 if guides is None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    guides=bpy.data.collections.new("Detective guides")
+    guides=bpy.data.collections.new(actor.title()+" guides")
     bpy.context.scene.collection.children.link(guides)
-    draw()
+    if quer:
+        sys.path.insert(0,str(Path(__file__).parent))
+        sys.dont_write_bytecode=True
+        import quer_locks
+        quer_locks.draw(guides)
+    else:
+        draw()
     for obj in guides.objects:
-        obj.location.z=1.625
+        obj.location.z=pivot*.001
         obj.data.bevel_depth=.00018
         obj.data.bevel_resolution=2
     bpy.context.preferences.filepaths.save_version=0
-    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"DetectiveLocks.blend"),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(actor.title()+"Locks.blend")),compress=True)
 strokes=[]
 cap()
+ribbon_faces=set()
 for index,obj in enumerate(guides.objects):
+    start=len(faces)
     hair(obj,index)
-(OUT/"detective_guides.js").write_text("const strokes="+json.dumps(strokes,separators=(",",":"))+";\n")
+    if obj.name.startswith("Bow"):
+        ribbon_faces.update(range(start,len(faces)))
+(OUT/(actor+"_guides.js")).write_text("const strokes="+json.dumps(strokes,separators=(",",":"))+";\n")
 mesh=bpy.data.meshes.new("Locks")
 mesh.from_pydata(verts,[],faces)
 mesh.update()
 layer=mesh.uv_layers.new()
 for poly in mesh.polygons:
-    poly.use_smooth=True
+    poly.use_smooth=poly.loop_total==4
     for i in poly.loop_indices:
         layer.data[i].uv=uv[mesh.loops[i].vertex_index]
-model=bpy.data.objects.new("Detective locks",mesh)
+model=bpy.data.objects.new(actor.title()+" locks",mesh)
 bpy.context.scene.collection.objects.link(model)
 mat=bpy.data.materials.new("Walnut")
 mat.diffuse_color=(.045,.029,.026,1)
 mat.use_backface_culling=False
 mesh.materials.append(mat)
+if ribbon_faces:
+    red=bpy.data.materials.new("Vermilion")
+    red.diffuse_color=(.57,.053,.012,1)
+    mesh.materials.append(red)
+    for index in ribbon_faces:
+        mesh.polygons[index].material_index=1
 bpy.ops.object.select_all(action="DESELECT")
 model.select_set(True)
 print(len(guides.objects),"guides",len(verts),"vertices")
-bpy.ops.export_scene.gltf(filepath=str(OUT/"detective_locks.glb"),use_selection=True,export_yup=True)
+bpy.ops.export_scene.gltf(filepath=str(OUT/(actor+"_locks.glb")),use_selection=True,export_yup=True)

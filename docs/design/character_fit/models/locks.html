@@ -4,15 +4,23 @@
 body{margin:auto;max-width:1600px;background:#172227;color:#ffe5c4;font:18px system-ui}
 nav{padding:16px}a{color:inherit;margin-right:24px}canvas{display:block;width:100%}
 </style>
-<nav><a href="#proof">设定与三维</a><a href="#guide">发束投影</a><a href="#detail">正面放大</a>
+<nav><a href="?quer">雀儿</a><a href="?detective">侦探</a><a href="#proof">设定与三维</a><a href="#guide">发束投影</a><a href="#detail">正面放大</a>
 叠加设定发片 <input type="range" value="0">　<select><option value="">全部发束</option></select></nav>
 <canvas width="1600" height="800"></canvas>
-<script src="detective_guides.js"></script>
+<script>
+const quer=location.search==='?quer',actor=quer?'quer':'detective'
+if(quer)document.title='雀儿 · 发束校对'
+document.write('<script src="'+actor+'_guides.js"><\/script>')
+</script>
 <script>
 const ctx=document.querySelector('canvas').getContext('2d'),slider=document.querySelector('input'),group=document.querySelector('select')
 const colors={Sweep:['左卷','#ffb867'],Lift:['右翻','#72e4fc'],Root:['发根','#fff7d3'],Fringe:['刘海','#ff87aa'],Wisp:['细发','#ff87aa'],Temple:['两侧','#85e7af'],Rear:['后脑','#cfadff']}
+if(quer){
+ delete colors.Root
+ Object.assign(colors,{Crown:['头顶','#fff7d3'],Bow:['红结','#ff9873'],Tail:['马尾','#9ce2ff'],Loose:['散发','#ff87aa']})
+}
 for(const [key,[name]] of Object.entries(colors))group.add(new Option(name,key))
-const pics=['detective_direct_hair','detective_locks_hair'].map(src=>{const im=new Image();im.src=src+'.png';return im})
+const pics=[actor+'_direct_hair',actor+'_locks_hair'].map(src=>{const im=new Image();im.src=src+'.png';return im})
 function guides(i){
  const a=[0,Math.PI/2,Math.PI,Math.PI/4][i],b=i===3?Math.PI/6:0
  const c=Math.cos(a),s=Math.sin(a)
@@ -23,7 +31,7 @@ function guides(i){
   let visible=false
   for(const [x,y,z] of path){
    const w=s*x-c*y, u=(c*x+s*y)*720/460,v=(w*Math.sin(b)-z*Math.cos(b))*720/460
-   if(w*Math.cos(b)+(z-15)*Math.sin(b)<18){visible=false;continue}
+   if(!(quer&&(key==="Bow"||key==="Tail"||key==="Loose"))&&w*Math.cos(b)+(z-15)*Math.sin(b)<18){visible=false;continue}
    if(visible)ctx.lineTo(u,v);else ctx.moveTo(u,v)
    visible=true
   }
@@ -40,9 +48,10 @@ function draw(){
   const x=w*i,y=detail?48:row*400+44
   ctx.fillText((detail?'':['正面','侧面','背面','斜上方'][i]+'　')+(m?'三维发束':'设定发片')+(guide?' · 引导曲线':''),x+w/2,y-14)
   ctx.save();ctx.beginPath();ctx.rect(x+4,y,w-8,h);ctx.clip()
-  ctx.translate(x+w/2,y+h*.56);ctx.scale(w/440,w/440)
+  ctx.translate(x+w/2+(quer&&index%2?36:0),y+h*(quer?.445:.56));const zoom=w/(quer?668:440);ctx.scale(zoom,zoom)
   ctx.drawImage(pics[m],-360-index*720,-360)
   if(m){ctx.globalAlpha=slider.value/100;ctx.drawImage(pics[0],-360-index*720,-360);ctx.globalAlpha=1}
+  if(quer && index%2)ctx.translate(index===1?-115.83:-112.7,0)
   if(guide||group.value)guides(index)
   ctx.restore()
  }

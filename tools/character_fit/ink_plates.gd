@@ -122,9 +122,10 @@ func capture() -> void:
 	camera.environment.background_mode = Environment.BG_COLOR
 	camera.environment.background_color = Color("fff6e8")
 	viewport.add_child(camera)
-	var locks := "--locks" in OS.get_cmdline_user_args()
+	var target := "quer" if "--quer-locks" in OS.get_cmdline_user_args() else "detective"
+	var locks := target == "quer" or "--locks" in OS.get_cmdline_user_args()
 	for actor in ["detective", "quer"]:
-		if locks and actor != "detective":
+		if locks and actor != target:
 			continue
 		viewport.size = Vector2i(2520, 1910)
 		camera.near = 3.5
@@ -183,14 +184,20 @@ func capture() -> void:
 				part.visible = part.mesh.get_surface_count() > 1 or "portrait" in tag or "ocular" in tag or "line" in tag
 			if locks:
 				var hair_state := GLTFState.new()
-				if doc.append_from_file(DIR + "detective_locks.glb", hair_state) != OK:
+				if doc.append_from_file(DIR + actor + "_locks.glb", hair_state) != OK:
 					quit(1)
 					return
 				var hair := doc.generate_scene(hair_state) as Node3D
 				var walnut := ShaderMaterial.new()
 				walnut.shader = preload("res://framework/rendering/actors/DetectiveLocks.gdshader")
 				for mesh in hair.find_children("*", "MeshInstance3D", true, false):
-					mesh.material_override = walnut
+					for i in mesh.mesh.get_surface_count():
+						if "Vermilion" in mesh.mesh.surface_get_material(i).resource_name:
+							var ribbon := walnut.duplicate() as ShaderMaterial
+							ribbon.set_shader_parameter("ribbon", true)
+							mesh.set_surface_override_material(i, ribbon)
+						else:
+							mesh.set_surface_override_material(i, walnut)
 				for head in trio.get_children():
 					head.add_child(hair.duplicate())
 				hair.free()
@@ -214,7 +221,7 @@ func capture() -> void:
 			if direct:
 				prefix = "_direct_"
 			if locks:
-				await save_plate(viewport, "detective_locks_hair.png")
+				await save_plate(viewport, actor + "_locks_hair.png")
 				break
 			await save_plate(viewport, actor + prefix + mode + ".png")
 		camera.position.x = 0

@@ -24,11 +24,16 @@ dialog img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain;min-
 button{cursor:pointer;font:inherit;border:0;background:none;padding:8px}
 button:hover{background:#31464b}
 html:has(dialog[open]){overflow:hidden}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 1.2vw;margin-top:16px}
+.looks a{text-decoration:none;font-size:14px}
+.looks img{width:100%;display:block;margin-bottom:10px}
+.looks a:hover img{outline:2px solid #a74830;outline-offset:3px}
+@media(max-width:920px){.looks{grid-template-columns:repeat(2,minmax(0,1fr))}.looks strong{display:block}}
 @media(max-width:720px){main{grid-template-columns:1fr}.tools{gap:5px;font-size:13px}}
 </style>
 <header>
   <div><small>东方梦华录　 /　 EAST OF BABEL</small><h1>石梯街上空</h1></div>
-  <div>巨物压顶　·　每秒一幅　 /　 <a href="../../trailer/Overhead.mp4">播放 8 秒原片</a></div>
+  <div><a href="#casting">体格与年龄感</a>　 /　 <a href="#detective">侦探造型</a>　 /　 <a href="../../trailer/Overhead.mp4">播放 8 秒原片</a></div>
 </header>
 <main>
   <figure>
@@ -65,6 +70,25 @@ html:has(dialog[open]){overflow:hidden}
   </figure>
 </main>
 <footer><span>点图放大　·　方向键翻页　·　Esc 返回</span><a href="prompts.md">绘制说明与提示词</a></footer>
+<section id="casting">
+  <h2>侦探选角 · 体格与年龄感</h2>
+  <div class="looks">
+    <a href="cast_rookie.png"><img src="cast_rookie.png" alt="青涩清瘦"><strong>初出茅庐</strong>　青涩清瘦</a>
+    <a href="cast_boxer.png"><img src="cast_boxer.png" alt="青涩健壮"><strong>拳馆新秀</strong>　青涩健壮</a>
+    <a href="cast_examiner.png"><img src="cast_examiner.png" alt="成熟清瘦"><strong>冷面鉴证师</strong>　成熟清瘦</a>
+    <a href="cast_veteran.png"><img src="cast_veteran.png" alt="成熟厚实"><strong>重案老手</strong>　成熟厚实</a>
+  </div>
+</section>
+<section id="detective">
+  <h2>石梯街的侦探</h2>
+  <a href="detective.png">查看横幅原稿 · 侦探仰望飞艇</a>
+  <div class="looks">
+  <a href="detective_rain.png"><img src="detective_rain.png" alt="逆雨档案"><strong>逆雨档案</strong>　复古幻想</a>
+  <a href="detective_lantern.png"><img src="detective_lantern.png" alt="灯下回眸"><strong>灯下回眸</strong>　乙游近景</a>
+  <a href="detective_negative.png"><img src="detective_negative.png" alt="玻璃底片"><strong>玻璃底片</strong>　悬疑推理</a>
+  <a href="detective_dispatch.png"><img src="detective_dispatch.png" alt="截获密函"><strong>截获密函</strong>　二游行动立绘</a>
+  </div>
+</section>
 <dialog aria-label="大图查看">
   <img id="full" alt="">
   <div class="tools">

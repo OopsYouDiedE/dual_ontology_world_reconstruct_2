@@ -5,14 +5,15 @@
 *{box-sizing:border-box}body{background:#181e22;color:#e7e7dd;margin:18px auto;width:min(1380px,98vw);font:16px system-ui}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,a{color:#e4d4af;background:#29343b;border:1px solid #576369;border-radius:5px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#efcc8c;color:#172027}canvas{width:100%;display:block;margin:12px auto}p{color:#b9c8ca;line-height:1.7}body.print{margin:0;width:1380px}.print nav,.print p,.print details{display:none}.print canvas{margin:0}
 @media print{@page{size:landscape;margin:6mm}nav,p,details{display:none}body{margin:0;width:100%}canvas{margin:auto;width:auto;max-width:100%;height:95vh;object-fit:contain}}
 </style>
-<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="mode">切换关节 / 截面</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
+<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="trunk">胸部与骨盆</button><button id="joints">全身关节</button><button id="mode">全身截面</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
 <canvas width="2760" height="2120" aria-label="正面、侧面、背面身体标注"></canvas>
-<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。关节模式侧面只标近侧，前后视图按人物自身左右对应。模型三面共用同一高度，原画关节逐面定位，截面取同一行。被头发、手臂或衣物遮挡的位置按周围轮廓估计。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
+<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。关节模式侧面只标近侧，前后视图按人物自身左右对应。躯干模式可点编号查看取点说明。模型同组点按同一高度投影，原画关节逐面定位，截面取同一行。躯干视图中没有可靠依据的位置只保留高度线，全身视图中的遮挡估计另行标出。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
 <p id="readout"></p>
 <details><summary>原画复核说明</summary>
-<p>按原图像素在同一高度检查正背外缘，按颏底至足底统一比例。侦探的正背指尖在第 584 行，侧面在第 594 行。雀儿的正背指尖约在第 774 行，侧面约在第 778 行。手臂外展角度有差异，未强行拉齐指尖。足底按最低接地点取样。</p>
+<p>按原图像素在同一高度检查正背外缘，按颏底至足底统一比例。侦探的正背指尖在第 583 行，侧面在第 594 行。雀儿的正背指尖约在第 774 行，侧面约在第 778 行。手臂外展角度有差异，未强行拉齐指尖。足底按最低接地点取样。</p>
 <p>肩外缘截面按完整外轮廓取点，侧面包含躯干。上臂至前臂侧面单独沿手臂描边取点。背面看不到下巴和肚脐，只传递对应高度。小腿最宽处按单腿连续轮廓宽度复核。原画参考已更新，模型前后值保留上轮实测数据。</p>
-<p>侦探小腿下段正面外缘跨度 167 px，背面 178 px。雀儿肘部正面外缘跨度 291 px，背面 300 px。两侧肢体间距也影响跨度，不能把差值直接当成单腿或单臂的粗细误差。</p></details>
+<p>侦探侧胸已重绘。<a href="../../../rendering/stepped_alley/detective_body.png">查看旧稿</a>　侦探小腿下段正面外缘跨度 167 px，背面 178 px。雀儿肘部正面外缘跨度 291 px，背面 300 px。两侧肢体间距也影响跨度，不能把差值直接当成单腿或单臂的粗细误差。</p></details>
+<script src="body_trunk.js"></script>
 <script src="body_sections.js"></script>
 <script>
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
@@ -25,28 +26,28 @@ const models=[
 const refs=[
  [[148,341,0,724,146,1181,0,148],[166,341,0,772,169,1181,0,165],
  [215,243,439,775,217,1087,1276,215],[249,260,423,749,249,1099,1264,249],
- [263,290,394,705,263,1134,1227,263],[356,282,399,704,356,1121,1239,356],
- [349,221,461,774,352,1058,1306,352],[373,342,0,706,372,1181,0,373],
+ [263,289,394,705,263,1134,1227,263],[356,282,399,710,356,1121,1239,356],
+ [349,221,461,774,352,1058,1306,352],[373,342,0,710,372,1181,0,373],
  [470,292,390,764,471,1133,1230,469],[478,168,511,751,485,1009,1356,480],
- [524,158,521,746,539,1001,1361,528],[584,152,527,745,594,995,1366,584],
+ [524,158,521,746,539,1001,1361,528],[583,152,526,745,594,995,1366,583],
  [588,291,391,756,588,1131,1233,588],[680,288,394,761,686,1124,1238,685],
- [769,279,401,778,770,1115,1244,773],[925,278,402,778,938,1112,1245,929],
- [993,266,416,706,993,1113,1244,993]],
+ [770,279,401,779,769,1115,1243,770],[925,278,402,778,938,1112,1245,929],
+ [993,265,417,703,993,1114,1244,993]],
  [[238,215,0,497,236,916,0,236],[262,218,0,555,262,916,0,263],
  [315,120,316,568,314,813,1014,314],[359,135,301,532,357,827,1000,357],
- [390,172,264,450,390,868,961,390],[483,155,280,465,483,849,977,483],
- [484,99,336,560,482,791,1038,486],[517,218,0,468,517,914,0,517],
+ [390,172,264,449,390,868,961,390],[483,155,280,465,483,849,977,483],
+ [484,99,336,560,482,791,1038,486],[517,218,0,466,517,914,0,517],
  [616,157,278,554,617,854,974,614],[646,47,386,527,650,737,1083,646],
  [699,42,389,522,706,732,1087,701],[774,41,390,523,778,730,1086,774],
  [759,159,278,537,759,851,977,759],[900,156,277,547,902,846,970,909],
  [1016,140,293,566,1021,831,984,1018],[1215,135,294,565,1220,835,982,1216],
  [1289,133,293,481,1288,823,987,1287]]]
 const hash=location.hash
-let contours=!hash.includes('joints'),labels=joints
+let trunk=!/joints|sections/.test(hash),contours=hash.includes('sections'),labels=joints
 let actor=+hash.includes('quer'),ref=+!hash.includes('model'),selected=-1,lines=true,hits=[],rows=[]
 if(hash.includes('print'))document.body.className='print'
 const names=['detective','quer']
-const imgs=['pair.png','pair_side.png','pair_back.png',...names.map(n=>'../../../rendering/stepped_alley/'+n+'_body.png')].map(src=>{const im=new Image();im.src=src;return im})
+const imgs=['pair.png','pair_side.png','pair_back.png',...names.map(n=>'../../../rendering/stepped_alley/'+n+(n==='detective'?'_body_v2.png':'_body.png'))].map(src=>{const im=new Image();im.src=src;return im})
 // Distinguish projected landmarks from directly visible outlines.
 function evidence(i,v,j){
  if(!ref)return contours?'模型截面':'模型投影估计'
@@ -56,7 +57,7 @@ function evidence(i,v,j){
   return '外轮廓'
  }
  if((v===2&&[0,7].includes(i))||(v===1&&i===7)||(actor&&v===2&&i===1))return '遮挡估计'
- if([2,6,8,9,10,12,13,14,15].includes(i)||(v===2&&i===4))return '中心估计'
+ if([2,6,8,9,10,12,13,14,15].includes(i)||(i===4&&(v===2||(actor&&v===0))))return '中心估计'
  return '图面标记'
 }
 const gold='#ffce7c',cyan='#71e5dc'
@@ -69,9 +70,11 @@ function draw(){
  const section=sections[actor]
  labels=contours?section.labels:joints
  const title=actor?'雀儿':'侦探'
- text(title+(contours?'    /    身体截面校正':'    /    身体关键点'),24,38,26,'#fff2db')
+ text(title+(trunk?'    /    胸部与骨盆':contours?'    /    身体截面校正':'    /    身体关键点'),24,38,26,'#fff2db')
  text(ref?'原画三视图':'模型正交投影',1110,38,18,gold,'right')
  const axis=actor?450+.43*900/1.91:450-.43*900/1.91
+ for(const [id,on] of [['trunk',trunk],['mode',contours],['joints',!trunk&&!contours]])$(id).setAttribute('aria-pressed',on)
+ if(trunk)return drawTrunk(actor,ref,axis)
  const scale=ref?(actor ? .683 : .883):1
  const centers=ref?(actor?[218,564,914]:[341,765,1181]):[axis,axis,axis]
  const top=ref?(actor?12:0):0
@@ -164,14 +167,14 @@ function draw(){
 }
 canvas.onclick=e=>{
  const x=e.offsetX*1380/canvas.clientWidth,y=e.offsetY*1060/canvas.clientHeight
- const id=x>=1200?Math.round((y-148)/51):hits.map(([a,b,i])=>[Math.hypot(x-a,y-b),i]).filter(([d])=>d<12).sort((a,b)=>a[0]-b[0])[0]?.[1]
+ const id=x>=1200?(trunk?Math.round((y-150)/67):Math.round((y-148)/51)):hits.map(([a,b,i])=>[Math.hypot(x-a,y-b),i]).filter(([d])=>d<12).sort((a,b)=>a[0]-b[0])[0]?.[1]
  selected=id>=0&&id<labels.length&&id!==selected?id:-1;draw()
 }
-$('mode').onclick=()=>{contours=!contours;selected=-1;draw()}
+for(const id of ['mode','trunk','joints'])$(id).onclick=()=>{trunk=id==='trunk';contours=id==='mode';selected=-1;draw()}
 $('actor').onclick=()=>{actor^=1;draw()}
 $('source').onclick=()=>{ref^=1;draw()}
 $('lines').onclick=()=>{lines=!lines;$('lines').setAttribute('aria-pressed',lines);draw()}
-function download(url,ext){const a=document.createElement('a');a.href=url;a.download=names[actor]+(contours?'_sections':'_joints')+(ref?'_ref':'_model')+ext;a.click()}
+function download(url,ext){const a=document.createElement('a');a.href=url;a.download=names[actor]+(trunk?'_trunk':contours?'_sections':'_joints')+(ref?'_ref':'_model')+ext;a.click()}
 $('csv').onclick=()=>download('data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff部位,依据,视角,方位,图像,X像素,Y像素\n'+rows.map(r=>r.join(',')).join('\n')),'.csv')
 $('save').onclick=()=>window.print()
 window.onload=draw

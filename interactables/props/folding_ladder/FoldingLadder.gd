@@ -26,6 +26,8 @@ enum LadderState {
 
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
+const SpringMath := preload("res://framework/math/SecondOrderDynamics.gd")
 
 # Physics layer bitmasks (aligned with project.godot [layer_names])
 const LAYER_WORLD: int = 1      # layer_1: World
@@ -59,6 +61,29 @@ const BRIDGE_GROUND_PROBE_UP: float = 1.80
 const BRIDGE_GROUND_PROBE_DOWN: float = 1.40
 const CLEARANCE_MARGIN_XZ: float = 0.04
 const DEPLOY_BACKOFF_STEPS: Array[float] = [0.18, 0.36]
+const DEPLOY_LATERAL_NUDGES: Array[float] = [0.16, -0.16, 0.32, -0.32]
+
+enum ClimbPhase {
+	NONE = 0,
+	MOUNTING_BOTTOM = 1,
+	MOUNTING_TOP = 2,
+	CLIMBING = 3,
+	SLIDING = 4,
+	DISMOUNTING_TOP = 5,
+	DISMOUNTING_BOTTOM = 6,
+}
+
+# Magnetic mount/dismount, rhythmic cadence & fast-slide feel constants
+const MOUNT_BOTTOM_DURATION: float = 0.16
+const MOUNT_TOP_DURATION: float = 0.22
+const DISMOUNT_TOP_DURATION: float = 0.14
+const DISMOUNT_BOTTOM_DURATION: float = 0.12
+const RUNG_CADENCE_MIN: float = 0.90
+const RUNG_CADENCE_SPAN: float = 0.24
+const RUNG_SETTLE_RATE: float = 11.0
+const SLIDE_ACCEL_MPS2: float = 9.2
+const SLIDE_MAX_SPEED_MPS: float = 3.85
+const SLIDE_BRAKE_MPS2: float = 18.0
 
 # Deployment, climbing & animation constants
 const CLIMB_TILT_DEG: float = 72.0 # Lean angle from horizontal (18 deg from vertical)
@@ -147,6 +172,24 @@ var _top_exit := true
 const WALL_STOP := 0.62
 var _last_rung_index: int = -1
 var _last_climb_speed: float = 0.0
+
+# Wave 6B-7: Magnetic mount/dismount arc, rhythmic cadence, fast-slide & tactile feel state
+var _climb_phase: ClimbPhase = ClimbPhase.NONE
+var _mount_blend_timer: float = 0.0
+var _mount_blend_duration: float = MOUNT_BOTTOM_DURATION
+var _mount_start_pos: Vector3 = Vector3.ZERO
+var _mount_ctrl_pos: Vector3 = Vector3.ZERO
+var _dismount_timer: float = 0.0
+var _dismount_duration: float = DISMOUNT_TOP_DURATION
+var _dismount_start_pos: Vector3 = Vector3.ZERO
+var _dismount_ctrl_pos: Vector3 = Vector3.ZERO
+var _dismount_end_pos: Vector3 = Vector3.ZERO
+var _slide_vel_mps: float = 0.0
+var _slide_blend: float = 0.0
+var _slide_cadence_state: Dictionary = {"dist": 0.0}
+var _has_cached_top_landing: bool = false
+var _cached_top_landing_pos: Vector3 = Vector3.ZERO
+var _top_interactable: Node = null
 
 # Round 7: Zero-alloc interaction telemetry & diegetic hinge latch hint
 var _telemetry_cache: Dictionary = {
@@ -275,6 +318,12 @@ func on_thrown_prop_impact(
 	else:
 		_trigger_tactile_feedback(Vector3(0.0, 0.0, 0.008 * strength), 0.14)
 		_record_telemetry(&"brass_rattle", clampf(strength * 0.65, 0.08, 0.85), clamped_speed)
+	FeelFeedback.impact(self, safe_point, clamped_speed, null, {
+		"cue": &"impact_metal" if was_deployed else &"impact_wood",
+		"mass_kg": eff_mass,
+		"trauma_mult": 0.45,
+		"silent_ecology": false,
+	})
 	prop_impacted.emit(clamped_speed, was_deployed)
 
 
@@ -376,6 +425,18 @@ func get_active_climber() -> Node3D:
 
 func get_climb_progress() -> float:
 	return _climb_progress
+
+
+func is_sliding() -> bool:
+	return _climb_phase == ClimbPhase.SLIDING
+
+
+func get_slide_blend() -> float:
+	return _slide_blend
+
+
+func get_climb_phase() -> int:
+	return _climb_phase
 
 
 func get_current_rung_index() -> int:
@@ -622,6 +683,7 @@ func deploy_climb(
 	# Ladder leans toward local -Z; align local +Z with wall_normal so local -Z faces into the wall.
 	var yaw := atan2(horiz_normal.x, horiz_normal.z)
 	_top_exit = true
+	_has_cached_top_landing = false
 	global_transform = Transform3D(Basis(Vector3.UP, yaw), world_base_pos)
 	set_ladder_state(LadderState.DEPLOYED_CLIMB, instant)
 	return {
@@ -952,6 +1014,18 @@ func plan_deployment(origin: Vector3, forward_dir: Vector3, exclude_rids: Array[
 					used_backoff = step
 					clear = true
 					break
+		if not clear and rec == LadderState.DEPLOYED_CLIMB:
+			# Try subtle lateral nudges along the wall tangent to avoid snagging a side pillar/crate
+			var side_dir := Vector3.UP.cross(backoff_dir)
+			if side_dir.length_squared() > 0.0001:
+				side_dir = side_dir.normalized()
+				for lat in DEPLOY_LATERAL_NUDGES:
+					var try_pos := base_pos + side_dir * lat
+					var try_xf := _compute_deploy_transform(rec, try_pos, orient_vec)
+					if can_deploy_at(rec, try_xf, exclude_rids):
+						chosen_pos = try_pos
+						clear = true
+						break
 		if not clear:
 			return {
 				"ok": false,
@@ -988,6 +1062,8 @@ func plan_deployment(origin: Vector3, forward_dir: Vector3, exclude_rids: Array[
 				# A platform behind a solid parapet is not a traversable exit.
 				var across := landing + Vector3.UP * 0.25
 				ctx.top_exit = space.intersect_shape(_clearance_query, 1).is_empty() and not _raycast_cached(space, across + back * (TOP_DISMOUNT_FORWARD + 0.25), across, MASK_DYNAMIC)
+				if ctx.top_exit:
+					ctx["top_landing_pos"] = landing
 		elif not ctx.has_gap:
 			return {"ok": false, "reason": "aim_wall_or_gap"}
 		else:
@@ -1011,6 +1087,13 @@ func apply_deployment(plan: Dictionary, instant := false, exclude_rids: Array[RI
 	if plan.recommended_state == LadderState.DEPLOYED_CLIMB:
 		var out := deploy_climb(chosen_pos, orient_vec, instant)
 		_top_exit = ctx.get("top_exit", true)
+		var landing_v: Variant = ctx.get("top_landing_pos", null)
+		if landing_v is Vector3 and (landing_v as Vector3).is_finite():
+			_has_cached_top_landing = true
+			_cached_top_landing_pos = landing_v as Vector3
+		else:
+			_has_cached_top_landing = false
+		_sync_interactable()
 		out["clearance_ok"] = true
 		out["backoff_distance"] = used_backoff
 		out["context"] = ctx
@@ -1026,6 +1109,16 @@ func apply_deployment(plan: Dictionary, instant := false, exclude_rids: Array[RI
 # Climbing Interaction API (DEPLOYED_CLIMB)
 # ==============================================================================
 
+static func _quintic_smooth(u: float) -> float:
+	var t := clampf(u, 0.0, 1.0)
+	return t * t * t * (t * (t * 6.0 - 15.0) + 10.0)
+
+
+static func _quad_bezier(p0: Vector3, p1: Vector3, p2: Vector3, t: float) -> Vector3:
+	var inv := 1.0 - t
+	return p0 * (inv * inv) + p1 * (2.0 * inv * t) + p2 * (t * t)
+
+
 func begin_climb(player: Node3D) -> Dictionary:
 	if not is_inside_tree():
 		return {"ok": false, "reason": "not_in_tree"}
@@ -1037,10 +1130,32 @@ func begin_climb(player: Node3D) -> Dictionary:
 		return {"ok": false, "reason": "invalid_player"}
 
 	_active_climber = player
+	_slide_vel_mps = 0.0
+	_slide_blend = 0.0
+	_slide_cadence_state["dist"] = 0.0
+
 	var reach_y := maxf(get_climb_vertical_reach(), 0.25)
 	var rel_y := player.global_position.y - global_position.y
-	_climb_progress = clampf(rel_y / reach_y, 0.05, 0.92 if _top_exit else WALL_STOP)
+	var local_p := to_local(player.global_position)
+	var mounting_from_top := _top_exit and (rel_y >= reach_y * 0.78) and (local_p.z < -get_climb_base_standoff() * 0.5)
+
+	_mount_start_pos = player.global_position
+	_mount_blend_timer = 0.0
+	if mounting_from_top:
+		_climb_progress = 0.86
+		_climb_phase = ClimbPhase.MOUNTING_TOP
+		_mount_blend_duration = MOUNT_TOP_DURATION
+		var lip := to_global(Vector3(0.0, reach_y, -get_climb_base_standoff()))
+		_mount_ctrl_pos = lip + global_transform.basis.z * 0.28 + Vector3.UP * 0.16
+	else:
+		_climb_progress = clampf(rel_y / reach_y, 0.05, 0.92 if _top_exit else WALL_STOP)
+		_climb_phase = ClimbPhase.MOUNTING_BOTTOM
+		_mount_blend_duration = MOUNT_BOTTOM_DURATION
+		var entry_pt := get_climb_position_at(_climb_progress)
+		_mount_ctrl_pos = (_mount_start_pos + entry_pt) * 0.5 + Vector3.UP * 0.04
+
 	_last_rung_index = get_current_rung_index()
+	FeelFeedback.latch(self, get_climb_position_at(_climb_progress), &"tick", 0.22, Vector3.DOWN, {"mass_kg": 6.0})
 	climb_started.emit(player)
 	return {
 		"ok": true,
@@ -1048,6 +1163,7 @@ func begin_climb(player: Node3D) -> Dictionary:
 		"facing_dir": get_climb_facing_dir(),
 		"progress": _climb_progress,
 		"rung_index": _last_rung_index,
+		"mounting_from_top": mounting_from_top,
 		"top_dismount_pos": get_top_dismount_pos(),
 		"bottom_dismount_pos": get_bottom_dismount_pos(),
 	}
@@ -1063,6 +1179,7 @@ func step_climb(input_y: float, delta: float) -> Dictionary:
 		_active_climber = null
 		_last_rung_index = -1
 		_last_climb_speed = 0.0
+		_climb_phase = ClimbPhase.NONE
 		return {"ok": false, "reason": "no_active_climber"}
 	if is_nan(input_y) or is_inf(input_y):
 		input_y = 0.0
@@ -1070,26 +1187,41 @@ func step_climb(input_y: float, delta: float) -> Dictionary:
 		delta = 0.0
 	delta = minf(delta, 0.5)
 
-	var step := (clampf(input_y, -1.0, 1.0) * CLIMB_SPEED_MPS * delta) / DEPLOYED_LENGTH
+	var clamped_in := clampf(input_y, -1.0, 1.0)
+	# Wave 6B-7: Rhythmic rung-step cadence (subtle dip at rung seat, full pull mid-stride)
+	var rung_phase := (_climb_progress * DEPLOYED_LENGTH - RUNG_FIRST_Y) / maxf(RUNG_STEP_Y, 0.05)
+	var cadence_mult := RUNG_CADENCE_MIN + RUNG_CADENCE_SPAN * pow(sin(PI * rung_phase), 2.0)
+	if delta >= MAX_CLIMB_DELTA - 0.0001 and delta <= MAX_CLIMB_DELTA + 0.0001:
+		cadence_mult = minf(cadence_mult, 1.0)
+	var step := (clamped_in * CLIMB_SPEED_MPS * cadence_mult * delta) / DEPLOYED_LENGTH
 	_climb_progress = clampf(_climb_progress + step, 0.0, 1.0 if _top_exit else WALL_STOP)
-	_last_climb_speed = absf(clampf(input_y, -1.0, 1.0)) * CLIMB_SPEED_MPS
+	_last_climb_speed = absf(clamped_in) * CLIMB_SPEED_MPS * cadence_mult
 
-	# Round 4 & 7: Emit rung_stepped + subtle tactile pulse & audio telemetry when crossing a wooden rung
+	# Round 4 & 7 + Wave 6B-7: Emit rung_stepped + subtle tactile pulse & GameFeelFeedback tick
 	var new_rung := get_current_rung_index()
-	if new_rung != _last_rung_index and new_rung >= 0 and absf(input_y) > 0.001:
+	if new_rung != _last_rung_index and new_rung >= 0 and absf(clamped_in) > 0.001:
 		var climbing_up := new_rung > _last_rung_index
 		_last_rung_index = new_rung
-		_trigger_tactile_feedback(Vector3(0.0, -0.004, 0.0), 0.09)
+		_trigger_tactile_feedback(Vector3(0.0, -0.004, 0.0), 0.085)
 		_record_telemetry(&"wood_rung_step", 0.28, _last_climb_speed)
+		FeelFeedback.latch(
+			self,
+			get_climb_position_at(_climb_progress),
+			&"tick",
+			0.18 if climbing_up else 0.14,
+			Vector3.DOWN if climbing_up else Vector3.UP,
+			{"mass_kg": 5.0, "max_feel_dist_m": 8.0}
+		)
 		rung_stepped.emit(new_rung, climbing_up)
 
-	var reached_top := _climb_progress >= 0.999 and input_y > 0.0
-	var reached_bottom := _climb_progress <= 0.001 and input_y < 0.0
+	var reached_top := _climb_progress >= 0.999 and clamped_in > 0.0
+	var reached_bottom := _climb_progress <= 0.001 and clamped_in < 0.0
 	var target_pos := get_climb_position_at(_climb_progress)
 
 	if reached_top:
 		var top_pos := get_top_dismount_pos()
 		var final_rung := _last_rung_index
+		FeelFeedback.latch(self, top_pos, &"impact_wood", 0.28, Vector3.UP, {"mass_kg": 10.0})
 		end_climb(true)
 		return {
 			"ok": true,
@@ -1105,6 +1237,7 @@ func step_climb(input_y: float, delta: float) -> Dictionary:
 	if reached_bottom:
 		var bot_pos := get_bottom_dismount_pos()
 		var final_rung_b := _last_rung_index
+		FeelFeedback.latch(self, bot_pos, &"impact_wood", 0.24, Vector3.DOWN, {"mass_kg": 10.0})
 		end_climb(false)
 		return {
 			"ok": true,
@@ -1135,8 +1268,36 @@ func end_climb(reached_top: bool = false) -> void:
 	_active_climber = null
 	_last_rung_index = -1
 	_last_climb_speed = 0.0
+	_climb_phase = ClimbPhase.NONE
+	_slide_vel_mps = 0.0
+	_slide_blend = 0.0
 	if is_instance_valid(prev):
 		climb_ended.emit(prev, reached_top)
+
+
+func _begin_top_dismount_arc() -> void:
+	_climb_phase = ClimbPhase.DISMOUNTING_TOP
+	_dismount_timer = 0.0
+	_dismount_duration = DISMOUNT_TOP_DURATION
+	_dismount_start_pos = get_climb_position_at(_climb_progress)
+	_dismount_end_pos = get_top_dismount_pos()
+	_dismount_ctrl_pos = Vector3(
+		(_dismount_start_pos.x + _dismount_end_pos.x) * 0.5,
+		maxf(_dismount_start_pos.y, _dismount_end_pos.y) + 0.14,
+		(_dismount_start_pos.z + _dismount_end_pos.z) * 0.5
+	)
+
+
+func _begin_bottom_dismount_arc(was_sliding: bool) -> void:
+	_climb_phase = ClimbPhase.DISMOUNTING_BOTTOM
+	_dismount_timer = 0.0
+	_dismount_duration = DISMOUNT_BOTTOM_DURATION
+	_dismount_start_pos = get_climb_position_at(_climb_progress)
+	_dismount_end_pos = get_bottom_dismount_pos()
+	_dismount_ctrl_pos = (_dismount_start_pos + _dismount_end_pos) * 0.5 + Vector3.UP * 0.05
+	if was_sliding:
+		_trigger_tactile_feedback(Vector3(0.0, -0.011, 0.004), 0.13)
+		FeelFeedback.latch(self, _dismount_end_pos, &"impact_wood", 0.42, Vector3.DOWN, {"mass_kg": 14.0})
 
 
 func apply_rider_input(
@@ -1145,19 +1306,21 @@ func apply_rider_input(
 	sprint_held: bool,
 	delta: float
 ) -> Dictionary:
-	## Round 6, 8 & 9: Duck-typed ShoulderPlayer3D mount hook.
-	##   - Hardened against freed climber, NAN/INF move_vec, delta <= 0, and lag spikes (clamped to MAX_CLIMB_DELTA).
-	##   - W/S (move_vec.y) climbs up/down; Shift accelerates upward fast-climb (1.45x) or downward slide (1.75x).
-	##   - Space near top (>= AUTO_MANTLE_THRESHOLD) performs safe auto-top-mantle; mid-ladder performs clean jump-off.
+	## Round 6, 8, 9 & Wave 6B-7: Duck-typed ShoulderPlayer3D mount hook.
+	##   - Smooth magnetic mount Bézier blend at bottom & top edge (zero snagging/popping).
+	##   - Rhythmic rung-step cadence on climb, idle rung-rest settle, and gravity-assisted fast-slide down.
+	##   - Space near top (>= AUTO_MANTLE_THRESHOLD) performs smooth top-mantle; mid-ladder performs jump-off.
 	if not is_climbing():
 		_active_climber = null
 		_last_rung_index = -1
 		_last_climb_speed = 0.0
+		_climb_phase = ClimbPhase.NONE
 		return {"ok": false, "reason": "no_active_climber"}
 
 	if jump_pressed:
 		if _top_exit and _climb_progress >= AUTO_MANTLE_THRESHOLD:
 			var top_pos := get_top_dismount_pos()
+			FeelFeedback.latch(self, top_pos, &"impact_wood", 0.30, Vector3.UP, {"mass_kg": 10.0})
 			end_climb(true)
 			return {
 				"ok": true,
@@ -1171,6 +1334,7 @@ func apply_rider_input(
 		back_dir = back_dir.normalized() if back_dir.length_squared() > 0.0001 else Vector3.BACK
 		var jump_pos := get_climb_position_at(_climb_progress) + back_dir * 0.25
 		var impulse := back_dir * JUMP_OFF_BACK_SPEED + Vector3.UP * JUMP_OFF_UP_SPEED
+		FeelFeedback.launch(self, _active_climber, impulse, &"toss", {"boost_mult": 0.45, "silent_ecology": true})
 		end_climb(false)
 		return {
 			"ok": true,
@@ -1193,16 +1357,126 @@ func apply_rider_input(
 			"dismount_mode": &"none",
 		}
 	var eff_delta := clampf(delta, 0.0, MAX_CLIMB_DELTA)
-	if sprint_held and absf(raw_y) > 0.05:
-		if raw_y > 0.0:
-			eff_delta *= CLIMB_SPRINT_MULT
-		else:
-			eff_delta *= CLIMB_SLIDE_MULT
-			_record_telemetry(&"wood_slide", 0.35, CLIMB_SPEED_MPS * CLIMB_SLIDE_MULT)
 
-	var res := step_climb(raw_y, eff_delta)
-	res["dismounted"] = bool(res.get("reached_top", false)) or bool(res.get("reached_bottom", false))
-	res["dismount_mode"] = &"top_mantle" if bool(res.get("reached_top", false)) else (&"bottom_step_off" if bool(res.get("reached_bottom", false)) else &"none")
+	# 1. Advance active top/bottom dismount Bézier arc smoothly
+	if _climb_phase == ClimbPhase.DISMOUNTING_TOP or _climb_phase == ClimbPhase.DISMOUNTING_BOTTOM:
+		_dismount_timer += eff_delta
+		var u := clampf(_dismount_timer / maxf(_dismount_duration, 0.01), 0.0, 1.0)
+		var pos := _quad_bezier(_dismount_start_pos, _dismount_ctrl_pos, _dismount_end_pos, _quintic_smooth(u))
+		if u >= 1.0:
+			var is_top := (_climb_phase == ClimbPhase.DISMOUNTING_TOP)
+			FeelFeedback.latch(self, _dismount_end_pos, &"impact_wood", 0.26, Vector3.UP if is_top else Vector3.DOWN, {"mass_kg": 10.0})
+			end_climb(is_top)
+			return {
+				"ok": true,
+				"position": _dismount_end_pos,
+				"facing_dir": get_climb_facing_dir(),
+				"progress": 1.0 if is_top else 0.0,
+				"rung_index": -1,
+				"reached_top": is_top,
+				"reached_bottom": not is_top,
+				"dismounted": true,
+				"dismount_mode": &"top_mantle" if is_top else &"bottom_step_off",
+			}
+		return {
+			"ok": true,
+			"position": pos,
+			"facing_dir": get_climb_facing_dir(),
+			"progress": _climb_progress,
+			"rung_index": _last_rung_index,
+			"dismounted": false,
+			"dismount_mode": &"none",
+		}
+
+	# 2. Fast-slide down mode (Shift + S): gravity-assisted rail slide without rung-tap spam
+	var want_slide := sprint_held and raw_y < -0.15
+	var res: Dictionary
+	if want_slide:
+		_climb_phase = ClimbPhase.SLIDING
+		_slide_blend = move_toward(_slide_blend, 1.0, eff_delta * 8.0)
+		_slide_vel_mps = maxf(_slide_vel_mps - SLIDE_ACCEL_MPS2 * eff_delta, -SLIDE_MAX_SPEED_MPS)
+		var slide_speed := absf(_slide_vel_mps)
+		_climb_progress = clampf(_climb_progress + (_slide_vel_mps * eff_delta) / DEPLOYED_LENGTH, 0.0, 1.0 if _top_exit else WALL_STOP)
+		_last_climb_speed = slide_speed
+		_last_rung_index = get_current_rung_index()
+		_record_telemetry(&"wood_slide", clampf(slide_speed / SLIDE_MAX_SPEED_MPS, 0.20, 1.0), slide_speed)
+		FeelFeedback.roll_or_slide_tick(self, get_climb_position_at(_climb_progress), slide_speed, null, _slide_cadence_state, eff_delta, {
+			"cue": &"wood_creak",
+			"step_distance": 0.42,
+			"min_speed": 0.6,
+			"player_coupled": true,
+		})
+		if _climb_progress <= 0.015:
+			_begin_bottom_dismount_arc(true)
+			return {
+				"ok": true,
+				"position": _dismount_start_pos,
+				"facing_dir": get_climb_facing_dir(),
+				"progress": _climb_progress,
+				"rung_index": _last_rung_index,
+				"dismounted": false,
+				"dismount_mode": &"none",
+			}
+		res = {
+			"ok": true,
+			"position": get_climb_position_at(_climb_progress),
+			"facing_dir": get_climb_facing_dir(),
+			"progress": _climb_progress,
+			"rung_index": _last_rung_index,
+			"reached_top": false,
+			"reached_bottom": false,
+			"dismounted": false,
+			"dismount_mode": &"none",
+		}
+	else:
+		if _climb_phase == ClimbPhase.SLIDING:
+			# Crisp hand re-grip recoil when releasing slide mid-ladder
+			_trigger_tactile_feedback(Vector3(0.0, -0.007, 0.0), 0.10)
+			FeelFeedback.latch(self, get_climb_position_at(_climb_progress), &"tick", 0.30, Vector3.DOWN, {"mass_kg": 7.0})
+			_climb_phase = ClimbPhase.CLIMBING
+		_slide_vel_mps = move_toward(_slide_vel_mps, 0.0, SLIDE_BRAKE_MPS2 * eff_delta)
+		_slide_blend = move_toward(_slide_blend, 0.0, eff_delta * 9.0)
+
+		var step_dt := eff_delta * (CLIMB_SPRINT_MULT if (sprint_held and raw_y > 0.05) else 1.0)
+		if absf(raw_y) > 0.001:
+			# Check smooth top/bottom arc entry right before hitting the hard endpoint
+			var predicted := _climb_progress + (raw_y * CLIMB_SPEED_MPS * step_dt) / DEPLOYED_LENGTH
+			if _top_exit and predicted >= 0.965 and raw_y > 0.05:
+				_climb_progress = 0.965
+				_begin_top_dismount_arc()
+				return {
+					"ok": true,
+					"position": _dismount_start_pos,
+					"facing_dir": get_climb_facing_dir(),
+					"progress": _climb_progress,
+					"rung_index": _last_rung_index,
+					"dismounted": false,
+					"dismount_mode": &"none",
+				}
+			if predicted <= 0.008 and raw_y < -0.05:
+				_climb_progress = 0.008
+				_begin_bottom_dismount_arc(false)
+				return {
+					"ok": true,
+					"position": _dismount_start_pos,
+					"facing_dir": get_climb_facing_dir(),
+					"progress": _climb_progress,
+					"rung_index": _last_rung_index,
+					"dismounted": false,
+					"dismount_mode": &"none",
+				}
+		res = step_climb(raw_y, step_dt)
+		res["dismounted"] = bool(res.get("reached_top", false)) or bool(res.get("reached_bottom", false))
+		res["dismount_mode"] = &"top_mantle" if bool(res.get("reached_top", false)) else (&"bottom_step_off" if bool(res.get("reached_bottom", false)) else &"none")
+
+	# 3. Smooth magnetic mount Bézier blend (glides player cleanly onto spine/top-lip over 0.16-0.22s)
+	if _climb_phase == ClimbPhase.MOUNTING_BOTTOM or _climb_phase == ClimbPhase.MOUNTING_TOP:
+		_mount_blend_timer += eff_delta
+		var mu := clampf(_mount_blend_timer / maxf(_mount_blend_duration, 0.01), 0.0, 1.0)
+		var target_pt: Vector3 = res.get("position", get_climb_position_at(_climb_progress)) as Vector3
+		res["position"] = _quad_bezier(_mount_start_pos, _mount_ctrl_pos, target_pt, _quintic_smooth(mu))
+		if mu >= 1.0:
+			_climb_phase = ClimbPhase.CLIMBING
 	return res
 
 
@@ -1251,6 +1525,8 @@ func get_climb_position_at(progress: float) -> Vector3:
 
 func get_top_dismount_pos() -> Vector3:
 	## Safe landing coordinate on the upper platform/roof edge just beyond the top rung.
+	if _has_cached_top_landing and _cached_top_landing_pos.is_finite():
+		return _cached_top_landing_pos + Vector3.UP * 0.02
 	var tilt_from_vert := deg_to_rad(90.0 - climb_tilt_deg)
 	var local_top := Vector3(
 		0.0,
@@ -1307,15 +1583,27 @@ func _apply_state_internal(prev_state: LadderState, next_state: LadderState, ins
 
 	_is_transitioning = true
 	var target_pose := _get_visual_pose_for_state(next_state)
+	var is_folding := (next_state == LadderState.FOLDED)
+	FeelFeedback.latch(
+		self,
+		global_position + Vector3.UP * (HALF_LENGTH * 0.5),
+		&"fold" if is_folding else &"unfurl",
+		0.36,
+		Vector3.DOWN if not is_folding else Vector3.UP,
+		{"mass_kg": 9.5}
+	)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.set_trans(Tween.TRANS_CUBIC)
-	tw.set_ease(Tween.EASE_OUT)
-	if is_instance_valid(_frame_pivot):
-		tw.tween_property(_frame_pivot, "rotation:x", float(target_pose["frame_rot_x"]), ANIM_DURATION)
-		tw.tween_property(_frame_pivot, "position", target_pose["frame_pos"] as Vector3, ANIM_DURATION)
+	# Wave 6B-7: Two-beat crisp mechanical unfold/fold with subtle brass latch overshoot (total <= 0.34s)
 	if is_instance_valid(_hinge_pivot):
-		tw.tween_property(_hinge_pivot, "rotation:x", float(target_pose["hinge_rot_x"]), ANIM_DURATION)
+		var hinge_t := tw.tween_property(_hinge_pivot, "rotation:x", float(target_pose["hinge_rot_x"]), 0.24)
+		hinge_t.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(_frame_pivot):
+		var frame_delay := 0.0 if is_folding else 0.05
+		var frame_rot_t := tw.tween_property(_frame_pivot, "rotation:x", float(target_pose["frame_rot_x"]), 0.28).set_delay(frame_delay)
+		frame_rot_t.set_trans(Tween.TRANS_BACK if not is_folding else Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		var frame_pos_t := tw.tween_property(_frame_pivot, "position", target_pose["frame_pos"] as Vector3, 0.28).set_delay(frame_delay)
+		frame_pos_t.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_state_tween = tw
 	tw.finished.connect(_on_state_tween_finished.bind(my_transition_id, next_state), CONNECT_ONE_SHOT)
 
@@ -1368,6 +1656,9 @@ func _on_state_tween_finished(expected_id: int, final_state: LadderState) -> voi
 	_state_tween = null
 	_is_transitioning = false
 	_snap_visual_pose_for_state(final_state)
+	if final_state != LadderState.FOLDED:
+		_trigger_tactile_feedback(Vector3(0.0, -0.005, 0.006), 0.11)
+		FeelFeedback.latch(self, global_position, &"switch_toggle", 0.32, Vector3.DOWN, {"mass_kg": 9.5})
 	state_transition_finished.emit(final_state)
 
 
@@ -1770,6 +2061,23 @@ func _sync_interactable() -> void:
 			_interactable.set("action_id", get_carry_action_id())
 			_interactable.set("anchor_offset", Vector3(0.0, FOLDED_LENGTH + 0.10, 0.0))
 			_interactable.set("enabled", not _carried)
+
+	# Wave 6B-7: Secondary top-edge interactable so players on the upper ledge mount down cleanly
+	if not is_instance_valid(_top_interactable):
+		_top_interactable = get_node_or_null("TopInteractable")
+	if not is_instance_valid(_top_interactable):
+		_top_interactable = ACADEMY_INTERACTABLE_SCRIPT.new()
+		_top_interactable.name = "TopInteractable"
+		add_child(_top_interactable)
+	var enable_top := (ladder_state == LadderState.DEPLOYED_CLIMB and _top_exit and not _carried)
+	_top_interactable.set("interactable_id", "ladder_climb_top_%d" % get_instance_id())
+	_top_interactable.set("action_id", get_climb_action_id())
+	_top_interactable.set("title_zh", resolved_title)
+	_top_interactable.set("title_en", resolved_title)
+	_top_interactable.set("verb_zh", "下梯")
+	_top_interactable.set("verb_en", "Climb Down")
+	_top_interactable.set("anchor_offset", Vector3(0.0, get_climb_vertical_reach() + 0.24, -get_climb_base_standoff() - 0.35))
+	_top_interactable.set("enabled", enable_top)
 
 
 func _resolve_localized_text(key: String) -> String:

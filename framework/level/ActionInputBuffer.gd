@@ -98,6 +98,17 @@ func update_grounded(is_grounded: bool, dt: float) -> void:
 		airborne_elapsed += dt
 
 
+## Grants a bounded coyote jump grace window (e.g., on swing/ball/ladder dismount).
+func grant_coyote_grace(duration: float = -1.0) -> void:
+	var target_dur: float = coyote_duration if duration < 0.0 else maxf(0.0, duration)
+	if target_dur <= 0.0:
+		return
+	if target_dur > coyote_duration:
+		coyote_duration = target_dur
+	_coyote_consumed = false
+	airborne_elapsed = maxf(0.0, coyote_duration - target_dur)
+
+
 func can_coyote_jump() -> bool:
 	return (not _coyote_consumed) and airborne_elapsed <= coyote_duration
 

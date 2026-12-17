@@ -879,10 +879,20 @@ func _animate_piece_node(node: Node3D, target_pos: Vector3) -> void:
 	if Engine.is_editor_hint() or not is_inside_tree():
 		node.position = target_pos
 		return
+	var start_pos := node.position
+	var peak_y := maxf(start_pos.y, target_pos.y) + 0.026
 	var tw := node.create_tween()
-	tw.set_trans(Tween.TRANS_QUAD)
-	tw.set_ease(Tween.EASE_OUT)
-	tw.tween_property(node, "position", target_pos, 0.22)
+	tw.set_parallel(true)
+	tw.tween_property(node, "position:x", target_pos.x, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(node, "position:z", target_pos.z, 0.20).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(node, "position:y", peak_y, 0.095).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_property(node, "position:y", target_pos.y, 0.105).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(self) and is_inside_tree():
+			emit_feel_latch(&"impact_stone", 0.28, Vector3.DOWN, {"mass_kg": 0.6})
+	)
+	tw.chain().tween_property(node, "position:y", target_pos.y + 0.0025, 0.028).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.chain().tween_property(node, "position:y", target_pos.y, 0.028).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 func _move_castling_rook(side: String, kingside: bool) -> void:
@@ -916,8 +926,11 @@ func _finalize_move_state(
 			_castling_rights &= ~(CASTLE_BK | CASTLE_BQ)
 	elif orig_type == "R":
 		_clear_rook_castling_at(from_cell)
-	if not captured_copy.is_empty() and String(captured_copy.get("type", "")) == "R":
-		_clear_rook_castling_at(Vector2i(int(captured_copy["col"]), int(captured_copy["row"])))
+	if not captured_copy.is_empty():
+		if not Engine.is_editor_hint() and is_inside_tree():
+			emit_feel_latch(&"impact_wood", 0.42, Vector3.DOWN, {"mass_kg": 1.4})
+		if String(captured_copy.get("type", "")) == "R":
+			_clear_rook_castling_at(Vector2i(int(captured_copy["col"]), int(captured_copy["row"])))
 
 	# 更新过路兵目标格
 	if orig_type == "P" and abs(to_cell.y - from_cell.y) == 2:

@@ -25,8 +25,8 @@
 [ext_resource type="PackedScene" path="res://interactables/mechanisms/pulley_basket/PulleyBasket.tscn" id="PulleyBasket"]
 [ext_resource type="PackedScene" path="res://interactables/pickups/chess_knight/ChessKnightPickup.tscn" id="ChessKnightPickup"]
 [ext_resource type="PackedScene" path="res://interactables/pickups/satchel/Satchel.tscn" id="Satchel"]
+[ext_resource type="PackedScene" path="res://interactables/newspaper/broadsheet_stack/BroadsheetStack.tscn" id="BroadsheetStack"]
 [ext_resource type="PackedScene" path="res://interactables/props/ball/Ball.tscn" id="Ball"]
-[ext_resource type="PackedScene" path="res://interactables/props/brass_mirror/BrassMirror.tscn" id="BrassMirror"]
 [ext_resource type="PackedScene" path="res://interactables/props/folding_ladder/FoldingLadder.tscn" id="FoldingLadder"]
 [ext_resource type="PackedScene" path="res://interactables/props/handcart/Handcart.tscn" id="Handcart"]
 [ext_resource type="PackedScene" path="res://interactables/props/rolling_barrel/RollingBarrel.tscn" id="RollingBarrel"]
@@ -39,8 +39,6 @@
 [ext_resource type="PackedScene" path="res://interactables/props/water_seesaw/WaterSeesaw.tscn" id="water_seesaw"]
 [ext_resource type="PackedScene" path="res://interactables/props/grapple_rope/GrappleRope.tscn" id="grapple_rope"]
 [ext_resource type="Script" path="res://world/structure/OverheadPipe3D.gd" id="support_pipe"]
-[ext_resource type="PackedScene" path="res://interactables/props/passage_camera/PassageCamera.tscn" id="passage_camera"]
-[ext_resource type="Script" path="res://interactables/PhotoPassage.gd" id="gate"]
 
 [sub_resource type="StandardMaterial3D" id="PlinthPaint"]
 albedo_color = Color(0.095, 0.155, 0.19, 1)
@@ -95,10 +93,10 @@ script = ExtResource("gallery")
 environment = ExtResource("daylight")
 
 [node name="OpticsVolume" type="Node3D" parent="."]
-position = Vector3(8.6, 2.5, -11)
+position = Vector3(8.65, 2.5, -11)
 script = ExtResource("volume")
-box_size = Vector3(11, 6, 7)
-blend_distance = 1.9
+box_size = Vector3(10.8, 6, 7.4)
+blend_distance = 0.45
 ambient_light_color = Color(0.34, 0.49, 0.74, 1)
 ambient_light_energy = 0.085
 
@@ -462,6 +460,10 @@ rotation_degrees = Vector3(0, 90, 0)
 position = Vector3(-6.85, 0.78, 0.42)
 rotation_degrees = Vector3(0, 90, 0)
 
+[node name="BroadsheetStack" parent="." instance=ExtResource("BroadsheetStack")]
+position = Vector3(-7.0, 0.0, 2.85)
+rotation_degrees = Vector3(0, 90, 0)
+
 [node name="DresserDrawer" parent="." instance=ExtResource("DresserDrawer")]
 position = Vector3(-7, 0, -1.55)
 rotation_degrees = Vector3(0, 90, 0)
@@ -510,19 +512,6 @@ rotation_degrees = Vector3(0, -90, 0)
 [node name="Lantern" parent="." instance=ExtResource("Lantern")]
 position = Vector3(7.48, 0.78, -8.32)
 rotation_degrees = Vector3(0, -90, 0)
-
-[node name="Mirror1" parent="." instance=ExtResource("BrassMirror")]
-position = Vector3(8, 0, -11.55)
-size_preset = "standing_tall"
-mirror_yaw_deg = 145.0
-mirror_pitch_deg = -12.0
-reflection_energy = 11.0
-beam_cone_alpha = 0.46
-
-[node name="Mirror2" parent="." instance=ExtResource("BrassMirror")]
-position = Vector3(8, 0, -13.85)
-size_preset = "standing_tall"
-mirror_yaw_deg = 106.0
 
 [node name="Handcart" parent="." instance=ExtResource("Handcart")]
 position = Vector3(-6.2, 0.02, -22)
@@ -631,40 +620,6 @@ position = Vector3(-8, 4.88, 24.5)
 script = ExtResource("support_pipe")
 suspension = 3.1
 
-[node name="PhotoBall" parent="." instance=ExtResource("Ball")]
-position = Vector3(-0.45, 0.21, 24)
-
-[node name="PhotoCrate" parent="." instance=ExtResource("Crate")]
-position = Vector3(0.8, 0.012, 26.6)
-
-[node name="PhotoLamp" parent="." instance=ExtResource("DeskLamp")]
-position = Vector3(-0.8, 0.01, 25.8)
-rotation = Vector3(0, 3.14159265, 0)
-action_id = "photo_lamp"
-
-[node name="ThroughWay" type="Node3D" parent="."]
-script = ExtResource("gate")
-position = Vector3(0,0,22)
-rotation = Vector3(0,3.14159265,0)
-
-[node name="Tunnel0" type="Node3D" parent="RoomStructure/Walls"]
-position = Vector3(-1.4,0,22)
-script = ExtResource("wall")
-end_point = Vector3(0,0,6)
-wall_height = 2.8
-wall_thickness = 0.2
-skirting_enabled = false
-wall_material = SubResource("Porcelain")
-
-[node name="Tunnel2" type="Node3D" parent="RoomStructure/Walls"]
-position = Vector3(1.4,0,22)
-script = ExtResource("wall")
-end_point = Vector3(0,0,6)
-wall_height = 2.8
-wall_thickness = 0.2
-skirting_enabled = false
-wall_material = SubResource("Porcelain")
-
 [node name="LandingApron" type="Node3D" parent="RoomStructure"]
 script = ExtResource("ramp")
 start_point = Vector3(-8, 0, 24.65)
@@ -705,9 +660,6 @@ metadata/whitebox_preserve = true
 
 [node name="GrappleRope" parent="." instance=ExtResource("grapple_rope")]
 position = Vector3(-9.7,0.55,18.5)
-
-[node name="PassageCamera" parent="." instance=ExtResource("passage_camera")]
-position = Vector3(-0.65,0.55,18.05)
 
 [node name="Seesaw" parent="." instance=ExtResource("seesaw")]
 position = Vector3(8, 0, 28.8)
@@ -769,24 +721,6 @@ floor_thickness = 0.035
 ceiling_enabled = false
 floor_material = SubResource("Porcelain")
 
-[node name="PassageCameraDisplay" type="Node3D" parent="RoomStructure/Floors"]
-position = Vector3(-0.65,0.035,18.05)
-script = ExtResource("floor")
-room_id = "PassageCameraDisplay"
-polygon = PackedVector2Array(-0.31,-0.31,0.31,-0.31,0.31,0.31,-0.31,0.31)
-floor_thickness = 0.035
-ceiling_enabled = false
-floor_material = SubResource("Porcelain")
-
-[node name="PhotoWall" type="Node3D" parent="RoomStructure/Walls"]
-position = Vector3(-3.2,0,13.1)
-script = ExtResource("wall")
-end_point = Vector3(0,0,3.3)
-wall_height = 2.9
-wall_thickness = 0.18
-skirting_enabled = false
-wall_material = SubResource("Porcelain")
-
 [node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/GrappleRopeDisplay"]
 position = Vector3(0,-0.016,0)
 scale = Vector3(1, 0.064, 1)
@@ -799,12 +733,6 @@ scale = Vector3(1, 0.064, 1)
 mesh = SubResource("DisplayBody")
 metadata/whitebox_preserve = true
 
-[node name="Body" type="MeshInstance3D" parent="RoomStructure/Floors/PassageCameraDisplay"]
-position = Vector3(0,-0.016,0)
-scale = Vector3(1, 0.064, 1)
-mesh = SubResource("DisplayBody")
-metadata/whitebox_preserve = true
-
 [node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/GrappleRopeDisplay"]
 position = Vector3(0,-0.016,0)
 scale = Vector3(1, 0.46, 1)
@@ -812,12 +740,6 @@ mesh = SubResource("DisplayBand")
 metadata/whitebox_preserve = true
 
 [node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/UmbrellaDisplay"]
-position = Vector3(0,-0.016,0)
-scale = Vector3(1, 0.46, 1)
-mesh = SubResource("DisplayBand")
-metadata/whitebox_preserve = true
-
-[node name="Band" type="MeshInstance3D" parent="RoomStructure/Floors/PassageCameraDisplay"]
 position = Vector3(0,-0.016,0)
 scale = Vector3(1, 0.46, 1)
 mesh = SubResource("DisplayBand")

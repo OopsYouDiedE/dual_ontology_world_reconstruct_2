@@ -3,6 +3,7 @@ class_name DresserDrawer
 extends InteractablePropBase
 
 const _ItemData := preload("res://framework/inventory/InventoryItemData.gd")
+const SpringMath := preload("res://framework/math/SecondOrderDynamics.gd")
 
 signal drawer_state_changed(is_open: bool)
 signal contents_changed(item_count: int, occupied_cells: int, total_cells: int)
@@ -58,6 +59,12 @@ var _drag_preview_mesh: MeshInstance3D
 var _drag_preview_mat: StandardMaterial3D
 var _slide_tween: Tween
 var _slide_gen: int = 0
+var _slide_spring: SpringMath = SpringMath.new(4.2, 0.78, 0.35, 0.0)
+var _slide_target_z: float = 0.0
+var _slide_active: bool = false
+var _slide_detent_latched: bool = false
+var _slide_endstop_hit: bool = false
+var _slide_audio_cadence: Dictionary = {"dist": 0.0}
 var _occupancy: Array = []
 var _placed_items: Array[Dictionary] = []
 var _drawer_base_y: float = 0.54
@@ -77,12 +84,14 @@ var _telemetry: Dictionary = {
 
 func _ready() -> void:
 	var initial_open: bool = is_open
+	prop_material = &"wood"
 	if title_key.is_empty() or title_key == DEFAULT_TITLE_KEY:
 		title_key = DRAWER_TITLE_KEY
 	if verb_key.is_empty() or verb_key == DEFAULT_VERB_KEY:
 		verb_key = DRAWER_VERB_KEY
 	_init_occupancy()
 	super._ready()
+	set_physics_process(false)
 	set_open(initial_open, true)
 
 
@@ -386,33 +395,79 @@ func set_open(open: bool, instant: bool = false) -> void:
 		return
 	var target_z: float = _open_distance if is_open else 0.0
 	_slide_gen += 1
-	var gen: int = _slide_gen
 	if _slide_tween != null and _slide_tween.is_valid():
 		_slide_tween.kill()
 		_slide_tween = null
-	var remain_ratio: float = clampf(absf(target_z - _drawer_slide.position.z) / maxf(_open_distance, 1e-4), 0.0, 1.0)
+	_slide_target_z = target_z
+	var current_z: float = _drawer_slide.position.z
+	var remain_ratio: float = clampf(absf(target_z - current_z) / maxf(_open_distance, 1e-4), 0.0, 1.0)
 	if instant or remain_ratio < 0.005 or Engine.is_editor_hint() or not is_inside_tree():
 		_drawer_slide.position.z = target_z
+		_slide_spring.reset(target_z, 0.0)
+		_slide_active = false
+		_slide_detent_latched = not is_open
+		_slide_endstop_hit = is_open
+		set_physics_process(false)
 	else:
-		var damped_dur: float = clampf(slide_duration * sqrt(remain_ratio), 0.08, maxf(0.10, slide_duration))
-		var tw := create_tween()
-		tw.bind_node(_drawer_slide)
-		_slide_tween = tw
+		var speed_scale: float = clampf(0.30 / maxf(slide_duration, 0.10), 0.55, 1.65)
+		var fill_weight: float = clampf(float(get_occupied_cell_count()) / float(maxi(1, grid_cols * grid_rows)), 0.0, 1.0)
+		var weight_factor: float = lerpf(1.0, 0.84, fill_weight)
 		if is_open:
-			tw.set_trans(Tween.TRANS_QUART)
-			tw.set_ease(Tween.EASE_OUT)
+			_slide_spring.configure(4.1 * speed_scale * weight_factor, 0.72, 0.35)
+			_slide_spring.reset(current_z, maxf(_slide_spring.yd, 0.25))
+			_slide_endstop_hit = false
+			_slide_detent_latched = false
+			emit_feel_latch(&"wood_creak", 0.26, global_transform.basis.z, {"mass_kg": 6.0 + fill_weight * 8.0})
 		else:
-			tw.set_trans(Tween.TRANS_CUBIC)
-			tw.set_ease(Tween.EASE_IN_OUT)
-		tw.tween_property(_drawer_slide, "position:z", target_z, damped_dur)
-		tw.finished.connect(func() -> void:
-			if is_instance_valid(self) and _slide_gen == gen and _slide_tween == tw:
-				_slide_tween = null
-		)
+			_slide_spring.configure(4.5 * speed_scale * weight_factor, 0.86, 0.20)
+			_slide_spring.reset(current_z, minf(_slide_spring.yd, -0.22))
+			_slide_detent_latched = false
+			_slide_endstop_hit = false
+			emit_feel_latch(&"wood_creak", 0.22, -global_transform.basis.z, {"mass_kg": 6.0 + fill_weight * 8.0})
+		_slide_audio_cadence["dist"] = 0.0
+		_slide_active = true
+		set_physics_process(true)
 	if not is_open and is_instance_valid(_drag_preview_mesh):
 		_drag_preview_mesh.visible = false
 	if prev_open != is_open or instant:
 		drawer_state_changed.emit(is_open)
+
+
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint() or not _slide_active or not is_instance_valid(_drawer_slide):
+		set_physics_process(false)
+		return
+	var dt := minf(maxf(delta, 0.0), 0.05)
+	var target_z := _slide_target_z
+	var prev_z := _drawer_slide.position.z
+	# Magnetic close detent pulls the drawer firmly shut inside the final 14% travel
+	if not is_open and prev_z <= _open_distance * 0.14:
+		_slide_spring.configure(7.2, 0.92, 0.15)
+	var next_z := _slide_spring.step(dt, target_z)
+	# Soft end-stop rebound at full open (+6mm yield) and flush closed stop (0.0)
+	var max_overtravel := _open_distance + 0.006
+	if next_z > max_overtravel:
+		next_z = max_overtravel
+		_slide_spring.y = max_overtravel
+		_slide_spring.yd = -absf(_slide_spring.yd) * 0.28
+	elif next_z < 0.0:
+		next_z = 0.0
+		_slide_spring.y = 0.0
+		_slide_spring.yd = 0.0
+	_drawer_slide.position.z = next_z
+	var speed := absf((next_z - prev_z) / maxf(dt, 1e-4))
+	FeelFeedback.roll_or_slide_tick(self, _drawer_slide.global_position, speed, physical_profile as ObjectProfile, _slide_audio_cadence, dt, {"cue": &"wood_creak", "step_distance": 0.14, "min_speed": 0.12, "silent_ecology": true})
+	if is_open and not _slide_endstop_hit and next_z >= _open_distance * 0.985:
+		_slide_endstop_hit = true
+		emit_feel_latch(&"impact_wood", 0.24, global_transform.basis.z, {"mass_kg": 5.5})
+	elif not is_open and not _slide_detent_latched and next_z <= 0.004:
+		_slide_detent_latched = true
+		emit_feel_latch(&"impact_wood", 0.34, -global_transform.basis.z, {"mass_kg": 7.5})
+	if _slide_spring.is_settled(target_z, 0.0008, 0.004):
+		_drawer_slide.position.z = target_z
+		_slide_spring.reset(target_z, 0.0)
+		_slide_active = false
+		set_physics_process(false)
 
 
 func _prune_stale_items() -> void:
@@ -449,7 +504,7 @@ func is_fully_open() -> bool:
 
 
 func is_sliding() -> bool:
-	return _slide_tween != null and _slide_tween.is_valid() and _slide_tween.is_running()
+	return _slide_active or (_slide_tween != null and _slide_tween.is_valid() and _slide_tween.is_running())
 
 
 func get_interaction_telemetry() -> Dictionary:
@@ -725,6 +780,8 @@ func place_item_with_id(
 		"label": resolved_label,
 		"item_data": stored_data,
 	})
+	if not Engine.is_editor_hint() and is_inside_tree():
+		emit_feel_latch(&"impact_wood", 0.22, Vector3.DOWN, {"mass_kg": 2.5})
 	_emit_contents_changed()
 	return item_id
 

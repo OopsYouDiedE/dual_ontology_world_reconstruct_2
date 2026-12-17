@@ -148,6 +148,7 @@ func dock() -> void:
 	line.hide()
 	_out = 0.0
 	_spread = 0.0
+	_rope.set_shader_parameter("tension", 0.0)
 	claw.top_level = false
 	claw.transform = Transform3D(Basis.IDENTITY, STOW)
 	_pose()
@@ -158,7 +159,7 @@ func _pose() -> void:
 		finger.rotation.y = lerpf(-0.63, 0.19, _spread)
 
 
-func deploy(at: Vector3, direction: Vector3, origin: Vector3, bow_y: float, pulse: float, dt: float, folding: bool) -> void:
+func deploy(at: Vector3, direction: Vector3, origin: Vector3, bow_y: float, pulse: float, dt: float, folding: bool, tension: float = 0.0) -> void:
 	_spread = move_toward(_spread, 0.09 if folding else 1.0, dt*7.2)
 	_pose()
 	claw.top_level = true
@@ -169,7 +170,7 @@ func deploy(at: Vector3, direction: Vector3, origin: Vector3, bow_y: float, puls
 	var dist := span.length()
 	drum.rotation.x += (dist - _out)/0.095
 	_out = dist
-	_phase += dt * 27.0
+	_phase += dt * (27.0 + tension * 18.0)
 	line.visible = dist > 0.035
 	if not line.visible:
 		return
@@ -183,3 +184,4 @@ func deploy(at: Vector3, direction: Vector3, origin: Vector3, bow_y: float, puls
 	_rope.set_shader_parameter("wave", minf(dist*0.03, pulse))
 	_rope.set_shader_parameter("phase", _phase)
 	_rope.set_shader_parameter("turn", dist)
+	_rope.set_shader_parameter("tension", clampf(tension, 0.0, 1.0))

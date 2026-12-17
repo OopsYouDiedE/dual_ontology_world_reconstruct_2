@@ -10,7 +10,7 @@ var crown := Node3D.new()
 var silk := ShaderMaterial.new()
 var _ribs: Array[MeshInstance3D] = []
 var _runner: MeshInstance3D
-var _last := Vector2(-1, -1)
+var _last := Vector3(-1, -1, -1)
 
 
 func build(prop: Node3D) -> void:
@@ -63,21 +63,26 @@ func _tailor() -> ArrayMesh:
 	return surface.commit()
 
 
-func pose(spread: float, guard: float, damage: int, flash: float, rebound: bool) -> void:
+func pose(spread: float, guard: float, damage: int, flash: float, rebound: bool, wind_load: float = 0.0, wind_phase: float = 0.0) -> void:
 	silk.set_shader_parameter("guard", guard)
 	silk.set_shader_parameter("damage", float(damage))
 	silk.set_shader_parameter("rebound", float(rebound))
-	if _last == Vector2(spread, flash):
+	silk.set_shader_parameter("wind_load", wind_load)
+	silk.set_shader_parameter("wind_phase", wind_phase)
+	var quant_wind := snappedf(wind_load, 0.02)
+	if _last == Vector3(spread, flash, quant_wind):
 		return
-	_last = Vector2(spread, flash)
+	_last = Vector3(spread, flash, quant_wind)
 	silk.set_shader_parameter("flash", flash)
 	silk.set_shader_parameter("spread", spread)
 	_runner.position.y = lerpf(0.525, 0.788, spread)
 	var radius := lerpf(0.095, RADIUS, spread)
+	var lift_tip := quant_wind * 0.055 * spread
+	var lift_elbow := quant_wind * 0.022 * spread
 	for i in RIBS:
 		var dir := Vector3(sin(TAU*i/RIBS), 0, cos(TAU*i/RIBS))
-		var elbow := dir * (0.52*radius) + Vector3.DOWN * (lerpf(0.395,0.10,spread) - 0.055*flash)
-		var tip := dir * radius + Vector3.DOWN * (lerpf(0.76,0.36,spread) - 0.105*flash)
+		var elbow := dir * (0.52*radius) + Vector3.DOWN * (lerpf(0.395,0.10,spread) - 0.055*flash - lift_elbow)
+		var tip := dir * radius + Vector3.DOWN * (lerpf(0.76,0.36,spread) - 0.105*flash - lift_tip)
 		_rod(_ribs[3*i], Vector3.ZERO, elbow)
 		_rod(_ribs[3*i+1], elbow, tip)
 		_rod(_ribs[3*i+2], Vector3.UP*(_runner.position.y-CROWN), elbow)

@@ -5,7 +5,7 @@ const BAYS := [
 	["随身收纳", "INVENTORY", "戴上工具腰带解锁 3 个挂载点，再把黑马放进抽屉", "E  装备 / 拾取 / 开柜     I  背包"],
 	["搬运与摆放", "PLACEMENT", "空手翻上大箱，再把小箱放到箱顶或网格桌上", "E  抱箱 / 桌面     左键  放置     空格  攀上大箱"],
 	["坐姿与对局", "SEATING  /  CHESS", "连人带椅跳起来，起身后到棋桌前挑战残局", "E  入座 / 起身     R F  升降     空格  连椅跳"],
-	["照明与反射", "LIGHT  /  OPTICS", "让反射光在两个金环内各停留片刻，释放光球", "E  转镜 / 开灯     F  调俯仰     J K  转灯     T  光路"],
+	["暗房照明", "LIGHTING", "开关台灯并调节灯头与提灯，观察暗房局部光照隔离", "E  开灯 / 提灯     J K  转灯     B  遮光板     Tab  腰挂"],
 	["载货与坡道", "TRANSPORT", "空车练装载，满车试急转、刹车与上坡", "E  抱箱 / 扶手     左键  装车     R  换格     空格  上车"],
 	["滚动与平衡", "BALANCE", "推倒木桶，跳上横桶或大球保持平衡", "E  推倒 / 扶正 / 抱球     空格  骑乘"],
 	["摆动与惯性", "MOMENTUM", "抱球入座，顺势交替按 W / S 荡高，右键抛物，空格跳离", "E  抱球 / 入座     F  20 米大秋千"],
@@ -13,7 +13,6 @@ const BAYS := [
 	["攀爬与架桥", "TRAVERSAL", "扛起折叠梯，面向墙壁斜架，或对准沟沿架桥", "E  扛梯 / 攀爬     F  架设     R  收梯"],
 	["弹跳与滑翔", "AIR TIME", "钩住管道荡向远台，或戴伞滑翔、到右侧圆圈回球", "E  佩戴     左键  发射 / 收回 · 开合伞     Ctrl  停弹"],
 	["跳水与回流", "WATER JET", "抱球跳水，或冲游把浮物推入回流圈送回跳台", "空格  跳水     Q  入水弹射     Shift  冲游     圈内空格  回跳台"],
-	["照片空间", "SCENE COPY", "自由拍黑白照，贴墙通往取景处，或到 09 铺桥过沟", "E  拿相机     R  自由取景     左键  拍照 / 放置     滚轮  门 / 桥"],
 ]
 const STYLE := preload("res://framework/rendering/WhiteboxStyle.tres")
 var _accents := [STYLE.tile, STYLE.antique, STYLE.indigo, STYLE.frame, STYLE.cinnabar]
@@ -42,13 +41,10 @@ func _ready() -> void:
 		_beam(Vector3(cut, 6.12, z), Vector3(28 - cut * 2, 0.4, 0.4), _ink)
 		_box(self, Vector3(cut, 5.91, z), Vector3(27 - cut * 2, 0.045, 0.18), _ivory, true)
 	_header()
-	_text(self, "10   –   12     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, _ink, -90)
-	for index in 3:
-		var x: float = [-8.0,8.0,0.0][index]
-		var frame := _frame(Vector3(x,0,24.9 if index == 2 else 32.8),180)
-		if index == 2:
-			for side in [-1,1]:
-				_box(self,Vector3(2.85*side,6.42,24.9),Vector3(0.06,4.4,0.06),_ink)
+	_text(self, "10   –   11     ↶", Vector3(-1.6, 0.012, 7.1), 0.32, _ink, -90)
+	for index in 2:
+		var x: float = [-8.0,8.0][index]
+		var frame := _frame(Vector3(x,0,32.8),180)
 		_wide_sign(frame,9+index,_accents[index],0.78)
 		_text(_frame(Vector3(x,0.012,15),180),"%02d"%[index+10],Vector3.ZERO,0.68,_accents[index],-90)
 		for side in [-1,1]:
@@ -92,7 +88,7 @@ func _header() -> void:
 	_box(sign, Vector3(-4.16, 0, 0.12), Vector3(0.24, 1.46, 0.04), _accents[0], true)
 	_text(sign, "交 互 演 示 厅", Vector3(-1.89, 0, 0.128), 0.58, _ivory, 0, &"shop")
 	_text(sign, "INTERACTION   GALLERY", Vector3(1.83, 0.18, 0.128), 0.25, _accents[0])
-	_text(sign, "12   STATIONS     /     22   OBJECTS", Vector3(1.83, -0.24, 0.128), 0.157, _ivory)
+	_text(sign, "11   STATIONS     /     20   OBJECTS", Vector3(1.83, -0.24, 0.128), 0.157, _ivory)
 	_text(self, "01   –   09", Vector3(1.3, 0.012, 7.1), 0.32, _ink, -90)
 	for i in 5:
 		for sign_x in [-1, 1]:

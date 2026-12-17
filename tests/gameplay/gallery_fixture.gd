@@ -47,7 +47,7 @@ func _run() -> void:
 	for asset in assets:
 		if asset.path.begins_with("res://interactables/"):
 			check(paths.has(asset.path), "Missing " + asset.path)
-	check(paths.size() >= 22, "all exhibits")
+	check(paths.size() >= 20, "all exhibits")
 	check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "cursor")
 	if "--capture" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
@@ -55,7 +55,7 @@ func _run() -> void:
 		hall._directory.open(0)
 		await capture("_menu")
 		hall._directory.close()
-		for station in range(1, 13):
+		for station in range(1, 12):
 			hall._travel(station)
 			await wait_frames(10)
 			await capture(str(station))

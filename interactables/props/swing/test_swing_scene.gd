@@ -1,6 +1,6 @@
 extends "res://interactables/InteractableTest.gd"
 ## Playable Godot F6 whitebox test scene controller for SwingProp (test_swing.tscn).
-## Pairs with Swing.tscn in the same folder; headless unit tests remain in test_swing.gd.
+## Pairs with Swing.tscn in the same folder; headless unit tests live in res://tests/interactables/test_swing.gd.
 
 const SwingPropScript := preload("res://interactables/props/swing/Swing.gd")
 const BallPropScript := preload("res://interactables/props/ball/Ball.gd")

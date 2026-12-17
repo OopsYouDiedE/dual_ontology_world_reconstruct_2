@@ -129,7 +129,7 @@
 ## 对照资料
 
 - [动作中的衣物](garment_motion.html)汇总穿着实验、物理与学习方法，附裁片改造前的[九人布面数据](cloth_measurements.csv)。[素体](studio.html#group/detective/0/0//4//clay)保留完整身体，深色遮挡仅用于显示。[布面形变](studio.html#group/detective/30/100/10/2//strain)显示相对站姿的主方向伸缩。[裙裤单件](studio.html#dress/quer/30/100/10/2//strain/culottes)可以拖动检查动作中段。
-- [离线报告](../../../output/pdf/CharacterReview.pdf)的第 1–4 页比较正面、动作、合装和无发头像，第 5–7 页是 Godot 实机，第 8–19 页逐人比较主角，第 20–29 页检查配角。第 30–35 页检查[眼睛](review.html#eyes)、[耳廓](review.html#ears)、[双轴俯视](review.html#down45)、[内搭接口](review.html#seams)、[训练服](review.html#training)与[裤裆](review.html#hip)。第 36 页汇总轮廓指标。
+- [离线报告](CharacterReview.pdf)的第 1–4 页比较正面、动作、合装和无发头像，第 5–7 页是 Godot 实机，第 8–19 页逐人比较主角，第 20–29 页检查配角。第 30–35 页检查[眼睛](review.html#eyes)、[耳廓](review.html#ears)、[双轴俯视](review.html#down45)、[内搭接口](review.html#seams)、[训练服](review.html#training)与[裤裆](review.html#hip)。第 36 页汇总轮廓指标。
 - [俯视四人](studio.html#group/detective/45/0/down)的镜头水平绕转 45°，同时从上方俯看 45°。原始无发六视图的第六格仍是水平斜前。新增[俯视补图和提示词](studies/down45.md)使用了网格构图引导，不能作为独立精度证据。
 - [内搭灰模](studio.html#group/detective/45/0/down/2/yoke/clay)可以切换到训练服并打开布线。领肩和腰胯可单独近看。[裤裆动作检查](studio.html#group/detective/30/100/10/3/hip/clay)便于拖动动作滑条。袖窿沿同件衣身接合。门襟、背带、马甲和披肩在搭接处保留独立边。
 - [原始网格工程](models/Transfer.blend)含九人四层以及四位主角的眼部示意。时间轴第 1、25、49 帧分别为 A 姿、各自的拟合动作和复位。[查看转身影片](models/ensemble.mp4)。

@@ -43,5 +43,5 @@ static func route(player: ShoulderPlayer3D, event: InputEvent) -> void:
 
 static func lantern_inspect_pressed() -> bool:
 	return Input.is_mouse_button_pressed(MOUSE_BUTTON_MIDDLE) or (
-		Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+		Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_mouse_button_pressed(Tuning.throw_button)
 	)

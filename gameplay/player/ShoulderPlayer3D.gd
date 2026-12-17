@@ -68,12 +68,22 @@ const PlayerFeelProfile := preload("PlayerFeelProfile.gd")
 		two_speed_mode = movement.two_speed_mode
 		two_speed_slow_walk = movement.two_speed_slow_walk
 		two_speed_run = movement.two_speed_run
+		if _input_buf != null:
+			_input_buf.coyote_duration = maxf(0.0, coyote_time)
+		if _stair_stepper != null:
+			_stair_stepper.configure(movement.stair_max_height, movement.stair_min_depth, movement.stair_max_snap_down, movement.stair_max_snap_speed)
+		if _pose_driver != null:
+			_pose_driver.movement = movement
 const CameraFeelProfile := preload("CameraFeelProfile.gd")
 @export var camera_feel: CameraFeelProfile = Tuning.camera:
 	set(profile):
 		camera_feel = profile if profile != null else Tuning.camera
 		use_look_smoothing = camera_feel.use_look_smoothing
 		arm = camera_feel.arm
+		if _feedback != null:
+			_feedback.shake_scale = camera_feel.camera_shake_scale
+			_feedback.max_punch_offset = camera_feel.max_punch_offset_m
+			_feedback.horizon_roll_half_life = camera_feel.teleport_roll_half_life
 const CarryProfile := preload("CarryProfile.gd")
 @export var carry_feel: CarryProfile = Tuning.carry:
 	set(profile):
@@ -92,7 +102,11 @@ const CarryProfile := preload("CarryProfile.gd")
 var use_look_smoothing := camera_feel.use_look_smoothing
 var jump_velocity := movement.jump_velocity
 var gravity := movement.gravity
-var coyote_time := movement.coyote_time
+var coyote_time := movement.coyote_time:
+	set(value):
+		coyote_time = maxf(0.0, value)
+		if _input_buf != null:
+			_input_buf.coyote_duration = coyote_time
 var jump_buffer_time := movement.jump_buffer_time
 var two_speed_mode := movement.two_speed_mode
 var two_speed_slow_walk := movement.two_speed_slow_walk
@@ -141,13 +155,14 @@ var sprinting := false
 var _shoulder := 1.0
 var _side_free_smooth := 1.0
 var _direct_free_smooth := 1.0
+var _pitch_arm_scale_smooth := 1.0
 var _char_anim: CharacterAnimator
 var _carry_hands: CarryHands
 var _pose_driver: PoseDriver
 var _ladder_pose: SkeletonModifier3D
 var _restore_ground_ik := false
 var _stair_stepper: StairStepper
-var _input_buf: InputBuf
+var _input_buf: InputBuf = InputBuf.new()
 var _feedback: Feedback
 var _collision_shape: CollisionShape3D
 var _capsule_shape: CapsuleShape3D
@@ -218,9 +233,24 @@ var _last_velocity := Vector3.ZERO
 var _real_planar_speed := 0.0
 var _was_on_floor := true
 var _pre_land_vy := 0.0
-var _coyote_timer := 0.0
-var _jump_buffer_timer := 0.0
-var _jump_key_was_down := false
+## Compatibility shims backed by _input_buf (single source of truth for external telemetry/launch surfaces).
+var _coyote_timer: float:
+	get:
+		if _input_buf == null or not _input_buf.can_coyote_jump():
+			return 0.0
+		return maxf(0.0, _input_buf.coyote_duration - _input_buf.airborne_elapsed)
+	set(value):
+		if _input_buf != null and value <= 0.0:
+			_input_buf.consume_coyote()
+var _jump_buffer_timer: float:
+	get:
+		return _input_buf.get_remaining(&"jump") if _input_buf != null else 0.0
+	set(value):
+		if _input_buf != null:
+			if value <= 0.0:
+				_input_buf.clear(&"jump")
+			else:
+				_input_buf.buffer_action(&"jump", value)
 var _sprint_fov_t := 0.0
 var _breath_phase := 0.0
 var _breath_intensity: float = 1.0
@@ -338,8 +368,14 @@ func _ready() -> void:
 
 	_stair_stepper = StairStepper.new()
 	_stair_stepper.configure(movement.stair_max_height, movement.stair_min_depth, movement.stair_max_snap_down, movement.stair_max_snap_speed)
-	_input_buf = InputBuf.new(coyote_time)
+	if _input_buf == null:
+		_input_buf = InputBuf.new(coyote_time)
+	else:
+		_input_buf.coyote_duration = maxf(0.0, coyote_time)
 	_feedback = Feedback.new()
+	_feedback.shake_scale = camera_feel.camera_shake_scale
+	_feedback.max_punch_offset = camera_feel.max_punch_offset_m
+	_feedback.horizon_roll_half_life = camera_feel.teleport_roll_half_life
 
 	_collision_shape = CollisionShape3D.new()
 	_capsule_shape = CapsuleShape3D.new()
@@ -537,9 +573,6 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	_look_pending = Vector2.ZERO
 	_was_on_floor = true
 	_pre_land_vy = 0.0
-	_coyote_timer = 0.0
-	_jump_buffer_timer = 0.0
-	_jump_key_was_down = false
 	floor_snap_length = movement.floor_snap_default
 	_sprint_fov_t = 0.0
 	_breath_phase = 0.0
@@ -556,6 +589,7 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 		_pose_driver.reset()
 	if _input_buf != null:
 		_input_buf.clear()
+		_input_buf.consume_coyote()
 	if _feedback != null:
 		_feedback.reset()
 	if _char_anim != null and _char_anim.rig() != null:
@@ -581,6 +615,7 @@ func spawn_at(feet: Vector3, look_yaw: float) -> void:
 	if is_instance_valid(camera):
 		_side_free_smooth = 1.0
 		_direct_free_smooth = 1.0
+		_pitch_arm_scale_smooth = _pitch_arm_scale()
 		camera.global_transform = _explore_target()
 		_blend_t = 1.0
 
@@ -611,7 +646,6 @@ func fast_travel_to(feet: Vector3, look_yaw: float, look_pitch: float) -> void:
 	_cancel_gesture()
 	pitch = look_pitch
 	spawn_at(feet, look_yaw)
-	_jump_key_was_down = Input.is_action_pressed("jump")
 	# CharacterBody retains the previous platform until the next slide. Sampling a
 	# turning barrel's angular velocity at the new location can launch the player.
 	var floors := platform_floor_layers
@@ -667,6 +701,38 @@ func teleport_by(xf: Transform3D) -> void:
 			camera.reset_physics_interpolation()
 
 
+## Smooth anti-disorientation teleport: relocates the player cleanly, resets physics
+## interpolation, and applies a brief FOV pulse + horizon roll recovery so large yaw
+## turns or portal transitions never cause sudden visual snap or motion disorientation.
+func teleport_with_transition(
+	target_pos: Vector3,
+	target_yaw: float,
+	target_pitch: float = NAN,
+	opts: Dictionary = {}
+) -> void:
+	var prev_yaw := yaw
+	var preserve_vel := bool(opts.get("preserve_velocity", false))
+	var saved_vel := velocity
+	var yaw_delta := wrapf(target_yaw - prev_yaw, -PI, PI)
+
+	var final_pitch := pitch if is_nan(target_pitch) else target_pitch
+	fast_travel_to(target_pos, target_yaw, final_pitch)
+	if preserve_vel:
+		velocity = saved_vel.rotated(Vector3.UP, yaw_delta)
+		_last_velocity = velocity
+
+	if _feedback != null:
+		var fov_pulse := float(opts.get("fov_pulse_deg", camera_feel.teleport_fov_pulse_deg))
+		if absf(fov_pulse) > 0.001:
+			_feedback.trigger_fov_kick(clampf(fov_pulse, -camera_feel.max_fov_impulse_deg, camera_feel.max_fov_impulse_deg))
+		var roll_rad := float(opts.get("roll_rad", clampf(yaw_delta * 0.045, -0.09, 0.09)))
+		if absf(roll_rad) > 0.0005:
+			_feedback.trigger_horizon_roll(roll_rad)
+		var trauma := float(opts.get("trauma", 0.06))
+		if trauma > 0.0:
+			_feedback.add_trauma(trauma)
+
+
 func set_view(v: int) -> void:
 	if v == view or state != EXPLORE:
 		return
@@ -695,8 +761,7 @@ func enter_table_focus(eye: Transform3D, stand_feet: Vector3, stand_yaw: float, 
 	_stand_yaw = stand_yaw
 	_stand_t = 0.0
 	velocity = Vector3.ZERO
-	_coyote_timer = 0.0
-	_jump_buffer_timer = 0.0
+	_clear_jump_state()
 	floor_snap_length = movement.floor_snap_default
 	_begin_blend(camera_feel.focus_in)
 	_set_state(TABLE_FOCUS)
@@ -732,8 +797,7 @@ func enter_first_person_examine(eye: Transform3D) -> void:
 	_focus_xform = eye
 	_look_pending = Vector2.ZERO
 	velocity = Vector3.ZERO
-	_coyote_timer = 0.0
-	_jump_buffer_timer = 0.0
+	_clear_jump_state()
 	floor_snap_length = movement.floor_snap_default
 	_begin_blend(camera_feel.examine_blend)
 	_set_state(EXAMINE)
@@ -1333,6 +1397,37 @@ func trigger_hitstop(duration: float) -> void:
 		_feedback.trigger_local_hitstop(duration)
 
 
+func punch_camera(world_dir: Vector3, strength: float = 0.03) -> void:
+	if _feedback == null or not world_dir.is_finite() or world_dir.is_zero_approx():
+		return
+	var mag := clampf(strength, 0.0, camera_feel.max_punch_offset_m)
+	if mag <= 0.0001:
+		return
+	var look_basis := Basis.from_euler(Vector3(pitch, yaw, 0.0))
+	var local_dir := look_basis.inverse() * world_dir.normalized()
+	_feedback.trigger_punch(local_dir * mag)
+
+
+func grant_coyote_grace(duration: float = -1.0) -> void:
+	if _input_buf == null:
+		return
+	var dur := movement.dismount_coyote_time if duration < 0.0 else duration
+	_input_buf.grant_coyote_grace(dur)
+
+
+func buffer_prop_action(action: StringName, window_sec: float = -1.0) -> void:
+	if _input_buf == null or action == &"":
+		return
+	var win := movement.prop_action_buffer_time if window_sec < 0.0 else window_sec
+	_input_buf.buffer_action(action, win)
+
+
+func consume_prop_action(action: StringName) -> bool:
+	if _input_buf == null or action == &"":
+		return false
+	return _input_buf.consume_action(action)
+
+
 func set_breath_intensity(mult: float) -> void:
 	_breath_intensity = maxf(0.0, mult)
 
@@ -1340,9 +1435,14 @@ func set_breath_intensity(mult: float) -> void:
 func request_jump() -> void:
 	if not controls or state != EXPLORE or _dismount_jump_lock_timer > 0.0:
 		return
-	_jump_buffer_timer = jump_buffer_time
 	if _input_buf != null:
 		_input_buf.buffer_action(&"jump", jump_buffer_time)
+
+
+func _clear_jump_state() -> void:
+	if _input_buf != null:
+		_input_buf.clear(&"jump")
+		_input_buf.consume_coyote()
 
 
 func is_first_person() -> bool:
@@ -1679,75 +1779,62 @@ func _physics_process(delta: float) -> void:
 		velocity.x = planar.x
 		velocity.z = planar.y
 	var on_floor_pre := is_on_floor()
-	if on_floor_pre:
-		_coyote_timer = coyote_time
-	else:
-		_coyote_timer = maxf(0.0, _coyote_timer - delta)
+	if not on_floor_pre:
 		_pre_land_vy = velocity.y
 
 	var jump_key_now := Input.is_action_pressed("jump")
-	if effective_controls and state == EXPLORE:
-		if jump_key_now and not _jump_key_was_down:
-			request_jump()
-		_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
-	else:
-		_jump_buffer_timer = 0.0
+	if not (effective_controls and state == EXPLORE):
 		if _input_buf != null:
 			_input_buf.clear(&"jump")
-	_jump_key_was_down = jump_key_now
 
 	if _action_state == &"mounting_ball" or _action_state == &"riding_ball" or _action_state == &"mounted_prop":
 		pass
 	elif on_floor_pre and velocity.y <= 0.0:
 		velocity.y = 0.0
 	else:
-		velocity.y -= gravity * delta
+		var grav_scale := InputBuf.compute_jump_gravity_scale(
+			velocity.y,
+			jump_key_now,
+			movement.jump_rise_gravity_mult,
+			movement.jump_fall_gravity_mult,
+			movement.jump_low_gravity_mult
+		)
+		velocity.y -= gravity * grav_scale * delta
 
+	var jump_buffered := _input_buf != null and _input_buf.has_buffered(&"jump")
+	var coyote_ready := _input_buf != null and _input_buf.can_coyote_jump()
 	var dismounted_this_frame := false
 	var mounted_jump_pressed := false
 	var stepped := false
-	if _action_state == &"mounted_prop" and effective_controls and state == EXPLORE and _jump_buffer_timer > 0.0:
+	if _action_state == &"mounted_prop" and effective_controls and state == EXPLORE and jump_buffered:
 		mounted_jump_pressed = true
-		_jump_buffer_timer = 0.0
-		_coyote_timer = 0.0
-		if _input_buf != null:
-			_input_buf.consume_action(&"jump")
-			_input_buf.consume_coyote()
-	elif _action_state == &"riding_ball" and effective_controls and state == EXPLORE and _jump_buffer_timer > 0.0:
+		_clear_jump_state()
+		jump_buffered = false
+	elif _action_state == &"riding_ball" and effective_controls and state == EXPLORE and jump_buffered:
 		dismount_ball(wish, true)
 		dismounted_this_frame = true
-		if _input_buf != null:
-			_input_buf.consume_action(&"jump")
-			_input_buf.consume_coyote()
+		_clear_jump_state()
+		jump_buffered = false
 
 	var swimming: bool = is_instance_valid(water_volume) and water_volume.can_jump(self)
-	var can_jump := (not dismounted_this_frame) and _dismount_jump_lock_timer <= 0.0 and effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"riding_ball" and _action_state != &"mounted_prop" and (on_floor_pre or swimming or _coyote_timer > 0.0)
-	if can_jump and not swimming and _jump_buffer_timer > 0.0:
+	var can_jump := (not dismounted_this_frame) and _dismount_jump_lock_timer <= 0.0 and effective_controls and state == EXPLORE and _stand_t >= 1.0 and _action_state != &"climbing" and _action_state != &"mounting_ball" and _action_state != &"riding_ball" and _action_state != &"mounted_prop" and (on_floor_pre or swimming or coyote_ready)
+	if can_jump and not swimming and jump_buffered:
 		if try_mount_ball():
-			_jump_buffer_timer = 0.0
-			_coyote_timer = 0.0
-			if _input_buf != null:
-				_input_buf.consume_action(&"jump")
-				_input_buf.consume_coyote()
+			_clear_jump_state()
+			jump_buffered = false
 			can_jump = false
 		elif allow_controller_actions and _try_start_ledge_climb(false):
-			_jump_buffer_timer = 0.0
-			_coyote_timer = 0.0
-			if _input_buf != null:
-				_input_buf.consume_action(&"jump")
-				_input_buf.consume_coyote()
+			_clear_jump_state()
+			jump_buffered = false
 			can_jump = false
 	# Mid-air ledge mantle: only when pressing/holding Jump (Space) during a jump, never when walking off an edge
 	if effective_controls and state == EXPLORE and allow_controller_actions and _stand_t >= 1.0 and _action_state == &"" and not on_floor_pre and not swimming:
-		var wants_air_mantle := _jump_buffer_timer > 0.0 or (jump_key_now and velocity.y < jump_velocity * 0.72 and velocity.y > -2.5)
+		var wants_air_mantle := jump_buffered or (jump_key_now and velocity.y < jump_velocity * 0.72 and velocity.y > -2.5)
 		if wants_air_mantle and _try_start_ledge_climb(true):
-			_jump_buffer_timer = 0.0
-			_coyote_timer = 0.0
-			if _input_buf != null:
-				_input_buf.consume_action(&"jump")
-				_input_buf.consume_coyote()
+			_clear_jump_state()
+			jump_buffered = false
 			can_jump = false
-	if can_jump and _jump_buffer_timer > 0.0:
+	if can_jump and jump_buffered:
 		var blocked_overhead := crouching and not _can_stand_up()
 		if not blocked_overhead:
 			if crouching:
@@ -1757,14 +1844,10 @@ func _physics_process(delta: float) -> void:
 			jump_takeoff_y = global_position.y
 			if is_instance_valid(water_volume):
 				water_volume.takeoff(self, wish)
-			_jump_buffer_timer = 0.0
-			_coyote_timer = 0.0
 			floor_snap_length = 0.0
 			if _stair_stepper != null:
 				_stair_stepper.reset(false)
-			if _input_buf != null:
-				_input_buf.consume_action(&"jump")
-				_input_buf.consume_coyote()
+			_clear_jump_state()
 			if _char_anim != null and _char_anim.has_clip(&"jump_start"):
 				_char_anim.play_gesture(&"jump_start", 0.24, 1.15)
 
@@ -1968,6 +2051,7 @@ func _physics_process(delta: float) -> void:
 	var grounded_now := stepped or is_on_floor() or _action_state == &"riding_ball"
 	if grounded_now:
 		jumped_with = 0
+		jump_takeoff_y = global_position.y
 		_airborne_time = 0.0
 	else:
 		_airborne_time += delta
@@ -2000,8 +2084,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		_last_velocity = Vector3.ZERO
 		_pre_land_vy = 0.0
-		_coyote_timer = 0.0
-		_jump_buffer_timer = 0.0
+		_clear_jump_state()
 		if _stair_stepper != null:
 			_stair_stepper.reset(true)
 		if _char_anim != null and _char_anim.rig() != null:
@@ -2519,9 +2602,10 @@ func _update_camera_physics_probes() -> void:
 	var stair_y := _stair_stepper.visual_y_offset if _stair_stepper != null else 0.0
 	var land_dip := -_feedback.landing_dip if _feedback != null else 0.0
 	var shake_rot := _feedback.shake_rotation_rad if _feedback != null else Vector3.ZERO
-	var shake_off := _feedback.shake_offset if _feedback != null else Vector3.ZERO
+	var shake_off := (_feedback.shake_offset + _feedback.punch_offset) if _feedback != null else Vector3.ZERO
+	var roll_off := _feedback.horizon_roll_rad if _feedback != null else 0.0
 	var stride_bob := _get_stride_camera_breath()
-	var look_basis := Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z))
+	var look_basis := Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z + roll_off))
 	var ph := (pivot_height_override if pivot_height_override > 0.0 else camera_feel.pivot_height) - 0.50 * _crouch_t + _ride_cam_height_bonus
 	var pivot := anchor + Vector3.UP * (ph + stair_y + land_dip + stride_bob)
 	_cached_tight_target = _tight_target(pivot)
@@ -2534,6 +2618,7 @@ func _update_camera_physics_probes() -> void:
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
 	if _crouch_t > 0.15:
 		want_arm = lerpf(want_arm, minf(want_arm, 0.76), _crouch_t)
+	want_arm = maxf(want_arm * _pitch_arm_scale_smooth, minf(want_arm, camera_feel.arm_min_safe))
 	var right := look_basis.x
 	var back := look_basis.z
 	var raw_shoulder := pivot + right * side
@@ -2564,9 +2649,10 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	var stair_y := _stair_stepper.visual_y_offset if _stair_stepper != null else 0.0
 	var land_dip := -_feedback.landing_dip if _feedback != null else 0.0
 	var shake_rot := _feedback.shake_rotation_rad if _feedback != null else Vector3.ZERO
-	var shake_off := _feedback.shake_offset if _feedback != null else Vector3.ZERO
+	var shake_off := (_feedback.shake_offset + _feedback.punch_offset) if _feedback != null else Vector3.ZERO
+	var roll_off := _feedback.horizon_roll_rad if _feedback != null else 0.0
 	var stride_bob := _get_stride_camera_breath()
-	var look_basis := Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z))
+	var look_basis := Basis.from_euler(Vector3(pitch + shake_rot.x, yaw + shake_rot.y, shake_rot.z + roll_off))
 	if view == VIEW_FIRST:
 		return Transform3D(
 			look_basis,
@@ -2582,10 +2668,13 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	var offset := _mounted_camera_offset(side)
 	side = offset.x
 	pivot.y += offset.y
+	var pitch_scale_target := _pitch_arm_scale()
+	_pitch_arm_scale_smooth = lerpf(_pitch_arm_scale_smooth, pitch_scale_target, Feel.exp_damp(10.0, delta)) if delta > 0.0 else pitch_scale_target
 	var al := (arm_length_override if arm_length_override > 0.0 else camera_feel.arm) + _ride_cam_arm_bonus + _prop_cam_arm_bonus - _throw_release_kick * 0.08
 	var want_arm := lerpf(al, minf(al, camera_feel.tight_arm), tight)
 	if _crouch_t > 0.15:
 		want_arm = lerpf(want_arm, minf(want_arm, 0.76), _crouch_t)
+	want_arm = maxf(want_arm * _pitch_arm_scale_smooth, minf(want_arm, camera_feel.arm_min_safe))
 	var right := look_basis.x
 	var back := look_basis.z
 	# The shoulder offset itself is swept first so it never pushes the eye into a pillar.
@@ -2657,6 +2746,22 @@ func _explore_target(delta := 0.0) -> Transform3D:
 	if _direct_free_smooth < 0.999:
 		cam_pos = pivot.lerp(cam_pos, _direct_free_smooth)
 	return Transform3D(look_basis, cam_pos)
+
+
+## Subtle pitch-based arm length compensation to avoid sudden floor/ceiling snaps in tight vertical corridors.
+func _pitch_arm_scale() -> float:
+	var dz := deg_to_rad(camera_feel.pitch_arm_deadzone_deg)
+	if pitch > dz:
+		var max_up := maxf(deg_to_rad(camera_feel.ots_pitch_max), dz + 0.05)
+		var t := clampf((pitch - dz) / (max_up - dz), 0.0, 1.0)
+		var s := t * t * (3.0 - 2.0 * t)
+		return 1.0 - camera_feel.pitch_up_arm_shorten * s
+	if pitch < -dz:
+		var max_down := maxf(absf(deg_to_rad(camera_feel.ots_pitch_min)), dz + 0.05)
+		var t := clampf((-pitch - dz) / (max_down - dz), 0.0, 1.0)
+		var s := t * t * (3.0 - 2.0 * t)
+		return 1.0 - camera_feel.pitch_down_arm_shorten * s
+	return 1.0
 
 
 func _lantern_read_target(from: Transform3D) -> Transform3D:
@@ -3275,8 +3380,7 @@ func dismount_ball(wish_dir: Vector3 = Vector3.ZERO, jump_off := false) -> void:
 	_ride_prev_ball_vel = Vector3.ZERO
 	_action_state = &""
 	floor_snap_length = 0.0
-	_jump_buffer_timer = 0.0
-	_coyote_timer = 0.0
+	_clear_jump_state()
 	_dismount_jump_lock_timer = movement.dismount_jump_lock
 	if _stair_stepper != null:
 		_stair_stepper.reset(false)
@@ -3583,17 +3687,12 @@ func mount_interactive_prop(prop: Node3D) -> bool:
 		_look_pending = Vector2.ZERO
 		facing.rotation.y = yaw
 		_begin_blend(0.18)
-	_jump_key_was_down = Input.is_action_pressed("jump")
 	_mounted_prop_belt_lantern_auto = auto_belt
 	_mounted_prop_inv_stowed = stowed_inv
 	_action_state = &"mounted_prop"
 	velocity = Vector3.ZERO
 	floor_snap_length = 0.0
-	_jump_buffer_timer = 0.0
-	_coyote_timer = 0.0
-	if _input_buf != null:
-		_input_buf.consume_action(&"jump")
-		_input_buf.consume_coyote()
+	_clear_jump_state()
 	if _stair_stepper != null:
 		_stair_stepper.reset(false)
 	interactive_prop_mounted.emit(prop)
@@ -3654,13 +3753,9 @@ func dismount_interactive_prop(apply_launch_velocity: Vector3 = Vector3.ZERO, al
 	set_physics_process(true)
 	velocity = final_launch
 	floor_snap_length = 0.0
-	_jump_buffer_timer = 0.0
-	_coyote_timer = 0.0
+	_clear_jump_state()
 	_dismount_jump_lock_timer = movement.dismount_jump_lock
 	_mount_prop_cooldown = movement.mount_regrab_cooldown
-	if _input_buf != null:
-		_input_buf.consume_action(&"jump")
-		_input_buf.consume_coyote()
 	if _stair_stepper != null:
 		_stair_stepper.reset(false)
 

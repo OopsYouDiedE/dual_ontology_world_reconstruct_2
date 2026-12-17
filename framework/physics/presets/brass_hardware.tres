@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PhysicalObjectProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://framework/physics/PhysicalObjectProfile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+material_id = &"brass"
+dimensions_m = Vector3(0.18, 0.28, 0.18)
+volume_m3 = 0.002
+density_kg_m3 = 8500.0
+mass_kg = 1.8
+static_friction_mu = 0.45
+kinetic_friction_mu = 0.35
+rolling_resistance_crr = 0.04
+has_wheels = false
+friction = 0.45
+bounce = 0.25
+linear_damp = 0.06
+angular_damp = 0.1
+buoyancy_factor = 0.45
+fragility_impulse_ns = 45.0
+acoustic_loudness = 1.0
+carry_class = &"one_hand"

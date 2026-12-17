@@ -14,6 +14,7 @@ const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/Academ
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
 const PlacementSurface := preload("res://framework/interaction/PlacementSurface.gd")
 const CRATE_SCENE_PATH := "res://interactables/furniture/crate/Crate.tscn"
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
 
 signal thrown_impacted(speed: float, collider: Node)
 
@@ -52,6 +53,9 @@ var _tracked_flight_speed: float = 0.0
 var _last_impact_speed: float = 0.0
 var _saved_contact_monitor: bool = false
 var _saved_max_contacts: int = 0
+var _squash_spring: FeelFeedback.SquashSpring3D = FeelFeedback.SquashSpring3D.new(Vector3.ONE, 5.2, 0.42, 1.2)
+var _squash_active: bool = false
+var _prev_lin_vel: Vector3 = Vector3.ZERO
 var _telemetry: Dictionary = {
 	"prop_kind": &"crate",
 	"size_preset": "40x40",
@@ -81,7 +85,7 @@ var _surface_impact := SurfaceImpact.new()
 
 func _ready() -> void:
 	max_contacts_reported = maxi(8, max_contacts_reported)
-	set_physics_process(false)
+	set_physics_process(not Engine.is_editor_hint())
 	_rebuild_crate()
 
 
@@ -260,13 +264,20 @@ func set_carried_state(carried: bool) -> void:
 		angular_velocity = Vector3.ZERO
 		collision_layer = 0
 		collision_mask = 0
+		_squash_active = false
+		_squash_spring.reset(_visual_root)
+		_prev_lin_vel = Vector3.ZERO
 		if is_instance_valid(_interactable):
 			_interactable.set("enabled", false)
+		if not Engine.is_editor_hint() and is_inside_tree():
+			FeelFeedback.latch(self, global_position, &"impact_wood", 0.36 if size_preset == "80x80" else 0.24, Vector3.UP, {"mass_kg": mass})
 	else:
 		collision_layer = 4
 		collision_mask = 5
 		freeze = false
 		sleeping = false
+		if not Engine.is_editor_hint():
+			set_physics_process(true)
 		_sync_interactable()
 
 
@@ -281,13 +292,21 @@ func set_table_placed_state(placed: bool) -> void:
 		angular_velocity = Vector3.ZERO
 		collision_layer = 4
 		collision_mask = 5
+		_prev_lin_vel = Vector3.ZERO
 		if is_instance_valid(_interactable):
 			_interactable.set("enabled", false)
+		if not Engine.is_editor_hint() and is_inside_tree():
+			_squash_spring.impulse(-0.10 if size_preset == "80x80" else -0.08)
+			_squash_active = true
+			set_physics_process(true)
+			FeelFeedback.latch(self, global_position, &"impact_wood", 0.34, Vector3.DOWN, {"mass_kg": mass})
 	else:
 		collision_layer = 4
 		collision_mask = 5
 		freeze = false
 		sleeping = false
+		if not Engine.is_editor_hint():
+			set_physics_process(true)
 		_sync_interactable()
 
 
@@ -308,12 +327,38 @@ func get_interaction_telemetry() -> Dictionary:
 	return _telemetry
 
 
-func _physics_process(_delta: float) -> void:
-	if not _thrown_in_flight:
-		set_physics_process(false)
+func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
 		return
-	_tracked_flight_velocity = linear_velocity
-	_tracked_flight_speed = linear_velocity.length()
+	if _thrown_in_flight:
+		_tracked_flight_velocity = linear_velocity
+		_tracked_flight_speed = linear_velocity.length()
+	elif not _carried and not freeze and not sleeping:
+		var dv := linear_velocity - _prev_lin_vel
+		var impact_dv := dv.length()
+		if impact_dv >= 1.35 and (_prev_lin_vel.y < -0.85 or impact_dv >= 2.2):
+			_trigger_wood_impact_feedback(impact_dv, global_position + Vector3.UP * get_half_height(), dv.normalized())
+	_prev_lin_vel = linear_velocity if (not _carried and not freeze) else Vector3.ZERO
+	if _squash_active:
+		_squash_active = _squash_spring.step(_visual_root, delta)
+	if not _thrown_in_flight and not _squash_active and (sleeping or freeze or _carried):
+		set_physics_process(false)
+
+
+func _trigger_wood_impact_feedback(impact_speed: float, impact_point: Vector3, normal: Vector3 = Vector3.UP) -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	var heavy := size_preset == "80x80"
+	FeelFeedback.impact(self, impact_point, impact_speed, null, {
+		"material_id": &"wood",
+		"mass_kg": mass,
+		"squash_spring": _squash_spring,
+		"trauma_mult": 1.15 if heavy else 0.72,
+		"normal": normal,
+		"allow_hitstop": heavy,
+	})
+	_squash_active = true
+	set_physics_process(true)
 
 
 func _clear_throw_collision_exception() -> void:
@@ -339,7 +384,8 @@ func _disarm_throw_impact_monitor(in_contact := false) -> void:
 		else:
 			_restore_contacts()
 	_thrower_node = null
-	set_physics_process(false)
+	if not _squash_active and (sleeping or freeze or _carried):
+		set_physics_process(false)
 
 
 func _exit_tree() -> void:
@@ -378,6 +424,7 @@ func _on_thrown_body_entered(body: Node) -> void:
 	var impact_point := global_position + Vector3.UP * get_half_height()
 	var thrower_ref: Node = _thrower_node if is_instance_valid(_thrower_node) else null
 	_last_impact_speed = impact_speed
+	_trigger_wood_impact_feedback(impact_speed, impact_point, (-impact_vel.normalized()) if impact_vel.length_squared() > 0.001 else Vector3.UP)
 	_disarm_throw_impact_monitor(true)
 	_dispatch_cross_prop_impact(thrower_ref, body, impact_vel, impact_point)
 	if not is_instance_valid(self):
@@ -449,6 +496,7 @@ func _apply_physics_preset(dim: float) -> void:
 	var phys_mat := PhysicsMaterial.new()
 	phys_mat.bounce = 0.0
 	if size_preset == "80x80":
+		_squash_spring.configure(4.2, 0.48, 1.05)
 		mass = 35.0
 		linear_damp = 3.2
 		angular_damp = 8.0
@@ -457,6 +505,7 @@ func _apply_physics_preset(dim: float) -> void:
 		axis_lock_angular_z = true
 		phys_mat.friction = 0.75
 	else:
+		_squash_spring.configure(5.6, 0.38, 1.25)
 		mass = 8.0
 		linear_damp = 2.35
 		angular_damp = 4.0
@@ -491,6 +540,8 @@ func _ensure_collision_shape(dim: float) -> void:
 func set_stack_pose(offset: Vector3, lean: Vector3, twist: float) -> void:
 	if not is_instance_valid(_visual_root):
 		return
+	_squash_active = false
+	_squash_spring.reset(_visual_root)
 	var tilt := Basis.from_euler(Vector3(lean.z, twist, -lean.x))
 	_visual_root.transform = Transform3D(tilt, offset + tilt.y * get_half_height())
 

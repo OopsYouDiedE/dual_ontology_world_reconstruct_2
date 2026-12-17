@@ -642,7 +642,7 @@ func clear_belt_light_source(light_node: Node3D = null) -> void:
 
 
 ## Returns the currently active belt-mounted lit Node3D (e.g., Lantern) if registered and emitting,
-## so cross-prop systems like BrassMirror can detect and reflect belt-mounted light sources.
+## so cross-prop systems can detect belt-mounted light sources.
 func get_active_belt_light_source() -> Node3D:
 	if _belt_light_node_ref != null:
 		var ref_obj: Variant = _belt_light_node_ref.get_ref()

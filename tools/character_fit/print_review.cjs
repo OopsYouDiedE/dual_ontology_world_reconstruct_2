@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),path=require('node:path'),assert=require('node:assert/strict')
 const fs=require('node:fs')
 ;(async()=>{
-for(const dir of ['artifacts/figure_fit/review','output/pdf'])fs.mkdirSync(dir,{recursive:true})
+for(const dir of ['artifacts/figure_fit/review','docs/design/character_fit'])fs.mkdirSync(dir,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--disable-gpu']})
 try{
 const page=await browser.newPage()
@@ -26,7 +26,7 @@ console.log(results.filter(([id,w,h])=>w>1600||h>1000))
 assert.equal(results.length,36)
 assert.deepEqual(results.filter(([id,w,h])=>w>1600||h>1000),[])
 await page.evaluate(async()=>{for(const c of document.querySelectorAll('canvas')){const im=new Image();im.src=c.toDataURL('image/jpeg',.946);await im.decode();c.replaceWith(im)}})
-await page.pdf({path:'output/pdf/CharacterReview.pdf',printBackground:true,preferCSSPageSize:true,outline:true})
+await page.pdf({path:'docs/design/character_fit/CharacterReview.pdf',printBackground:true,preferCSSPageSize:true,outline:true})
 for(const id of ['cast','actions','detective-layers','detective-pose','quer-pose','faces','summary','lucian-turn','eyes','ears','down45','seams','training','hip']){
  await page.locator('#sheet-'+id).screenshot({path:'artifacts/figure_fit/review/'+id+'.png'})
 }

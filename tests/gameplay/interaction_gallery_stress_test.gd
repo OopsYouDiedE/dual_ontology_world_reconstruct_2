@@ -107,7 +107,7 @@ func _exercise() -> void:
 		for step in 84:
 			var action := rng.randi_range(0,12)
 			if step % 14 == 0:
-				var station := rng.randi_range(1,12)
+				var station := rng.randi_range(1,11)
 				hall._travel(station)
 				history.append("M%d" % station)
 			elif action < MOVES.size():

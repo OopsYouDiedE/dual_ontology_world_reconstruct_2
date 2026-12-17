@@ -49,7 +49,7 @@ func equip(tool: Node) -> void:
 func run() -> void:
 	root.get_node("WindowFocusMouseGuard").disable_mouse_capture()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	for id in ["seesaw", "water_seesaw", "spring_mattress", "umbrella", "grapple_rope", "passage_camera"]:
+	for id in ["seesaw", "water_seesaw", "spring_mattress", "umbrella", "grapple_rope"]:
 		print("TEST ", id)
 		level = load("res://interactables/props/%s/test_%s.tscn" % [id, id]).instantiate()
 		player = level.get_node("Player")
@@ -66,12 +66,11 @@ func run() -> void:
 			"spring_mattress": await jump()
 			"umbrella": await glide()
 			"grapple_rope": await hook()
-			"passage_camera": await photo()
 		check(Input.mouse_mode != Input.MOUSE_MODE_CAPTURED, "free mouse")
 		level.queue_free()
 		await process_frame
 		await process_frame
-	check(completed==6, "all six tests completed")
+	check(completed==5, "all five tests completed")
 	print("Traversal: %d checks, %d failures" % [count, failures])
 	quit(1 if failures else 0)
 
@@ -364,87 +363,3 @@ func hook() -> void:
 	check(rope.phase == rope.Phase.READY, "hook is stowed")
 	completed += 1
 
-func photo() -> void:
-	var cam: Node = level.get_node("PassageCamera")
-	await equip(cam)
-	click()
-	check(cam.negative != null and cam.negative.objects.size()==3 and cam.negative.walls.size()==2, "photograph passage and contents")
-	level.get_inventory().swap_hands()
-	check(not cam.held and player.field_tool==null and cam.negative==null, "offhand stows camera")
-	level.get_inventory().swap_hands()
-	check(cam.held and player.field_tool==cam, "equip camera again")
-	click()
-	click(MOUSE_BUTTON_RIGHT)
-	check(cam.negative==null and not cam.preview.visible, "discard unused image")
-	click()
-	await wait_frames(5)
-	if "--capture" in OS.get_cmdline_user_args():
-		check(cam._image != null, "actual still")
-	click()
-	check(cam.negative != null and cam.room == null, "reject empty space")
-	var original: RigidBody3D = level.get_node("Ball")
-	var lamp: DeskLamp = level.get_node("PhotoLamp")
-	lamp.toggle()
-	original.freeze = true
-	original.global_position = Vector3(0, 0.24, 12)
-	player.global_position = Vector3(0, 0.02, 6.5)
-	player.yaw = PI
-	player.pitch = -0.10
-	await wait_frames(25)
-	click()
-	check(cam.negative != null and cam.room == null, "blocked copy retains negative")
-	original.global_position = Vector3(3, 0.22, -10)
-	original.freeze = false
-	original.linear_velocity = Vector3.ZERO
-	await wait_frames(6)
-	await snap("photo_guide")
-	check(cam.preview.visible, "preview")
-	click()
-	check(cam.room != null and cam.negative == null, "develop physical space on smart wall")
-	if not cam.room:
-		return
-	await wait_frames(12)
-	await snap("photo_print")
-	var copy: RigidBody3D = cam.room.get_node("Ball")
-	var light: DeskLamp = cam.room.get_node("PhotoLamp")
-	check(copy != original and cam.room.to_local(copy.global_position).distance_to(Vector3(0.45,0.2,-2))<0.07, "copy retains shutter position")
-	check(light.is_on and not lamp.is_on, "shutter keeps original light state")
-	check(get_nodes_in_group("photo_passage").size() == 1, "no recursive capture")
-	player.global_position = cam.room.to_global(Vector3(0, 0.02, 1.5))
-	await wait_frames(4)
-	player.set_ai_input(Vector3.BACK)
-	var walked := true
-	for i in 80:
-		var last := player.global_position
-		await physics_frame
-		walked = walked and player.global_position.distance_to(last) < 0.25
-		if cam.room.to_local(player.global_position).z < -0.95:
-			break
-	player.clear_ai_input()
-	await wait_frames(8)
-	print("inside copy ", cam.room.to_local(player.global_position))
-	check(walked and player.global_position.z>10.8 and player.is_on_floor(), "walk into copy without teleport")
-	await snap("photo_inside")
-	level.runtime.refresh_interactions()
-	key(KEY_E)
-	await wait_frames(10)
-	check(player.held_two_handed==copy and not original.freeze, "E takes copied ball independently")
-	player.yaw = 0.0
-	Input.action_press("move_up")
-	await wait_frames(68)
-	Input.action_release("move_up")
-	await wait_frames(8)
-	check(player.held_two_handed==copy and copy.global_position.z<9.9, "walk back out with the replica")
-	player.yaw = PI
-	click()
-	await wait_frames(16)
-	player.global_position = cam.room.to_global(Vector3(0.45, 0.02, -2.62))
-	player.pitch = -0.5
-	await wait_frames(24)
-	level.runtime.refresh_interactions()
-	key(KEY_E)
-	await wait_frames(4)
-	check(not light.is_on and not lamp.is_on, "operate lamp in copy")
-	light.toggle()
-	check(light.is_on and not lamp.is_on, "independent lamp")
-	completed += 1

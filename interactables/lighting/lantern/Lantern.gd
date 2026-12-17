@@ -6,6 +6,7 @@ signal lamp_toggled(enabled: bool)
 signal belt_mount_changed(mounted: bool)
 signal lit_targets_changed(lit_nodes: Array)
 
+const SpringMath := preload("res://framework/math/SecondOrderDynamics.gd")
 const LIT_GROUP: StringName = &"lit_objects"
 const META_LIT: StringName = &"lit_by_lamp"
 const META_INTENSITY: StringName = &"lit_intensity"
@@ -87,6 +88,8 @@ var _current_radius_mult: float = 1.0
 var _target_radius_mult: float = 1.0
 var _belt_sway_phase: float = 0.0
 var _flame_breath_phase: float = 0.0
+var _flame_ramp_spring: SpringMath = SpringMath.new(5.0, 0.88, 0.12, 1.0)
+var _flame_level: float = 1.0
 var _smoothed_planar_speed: float = 0.0
 var _prev_world_pos: Vector3 = Vector3.ZERO
 var _has_prev_world_pos: bool = false
@@ -127,11 +130,14 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	prop_material = &"brass"
 	if title_key.is_empty() or title_key == DEFAULT_TITLE_KEY:
 		title_key = "[ID:prop_lantern_title]"
 	if verb_key.is_empty() or verb_key == DEFAULT_VERB_KEY:
 		verb_key = "[ID:prop_lantern_verb]"
 	visual_state = "on" if is_on else "off"
+	_flame_level = 1.0 if is_on else 0.0
+	_flame_ramp_spring.reset(_flame_level, 0.0)
 	super._ready()
 	_apply_lamp_visuals()
 	if not Engine.is_editor_hint():
@@ -255,24 +261,30 @@ func _build_visuals() -> void:
 
 
 func _apply_lamp_visuals() -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		_flame_level = 1.0 if is_on else 0.0
+		_flame_ramp_spring.reset(_flame_level, 0.0)
+	_apply_flame_visuals(_flame_level)
+
+
+func _apply_flame_visuals(level: float) -> void:
+	var lvl := clampf(level, 0.0, 1.12)
+	var glowing := lvl > 0.01
+	var ember_color := Color(1.0, 0.48, 0.18, 1.0)
+	var current_color := ember_color.lerp(light_color, clampf(lvl, 0.0, 1.0))
 	if is_instance_valid(_omni_light):
-		_omni_light.visible = is_on
-		_omni_light.light_color = light_color
-		_omni_light.light_energy = light_energy if is_on else 0.0
+		_omni_light.visible = glowing or is_on
+		_omni_light.light_color = current_color
+		_omni_light.light_energy = light_energy * maxf(lvl, 0.0)
 		_omni_light.omni_range = get_effective_light_radius()
 		_omni_light.omni_attenuation = omni_attenuation
 	if _glass_mat != null:
-		if is_on:
-			_glass_mat.albedo_color = Color(1.0, 0.88, 0.66, 0.76)
-			_glass_mat.emission_enabled = true
-			_glass_mat.emission = Color(1.0, 0.78, 0.42)
-			_glass_mat.emission_energy_multiplier = 1.65
-		else:
-			_glass_mat.albedo_color = Color(0.42, 0.44, 0.46, 0.55)
-			_glass_mat.emission_enabled = false
-			_glass_mat.emission_energy_multiplier = 0.0
+		_glass_mat.albedo_color = Color(0.42, 0.44, 0.46, 0.55).lerp(Color(1.0, 0.88, 0.66, 0.76), clampf(lvl, 0.0, 1.0))
+		_glass_mat.emission_enabled = glowing
+		_glass_mat.emission = Color(1.0, 0.78, 0.42)
+		_glass_mat.emission_energy_multiplier = 1.65 * maxf(lvl, 0.0)
 	if _flame_mat != null:
-		_set_mat_color(_flame_mat, Color(1.0, 0.90, 0.60) if is_on else Color(0.18, 0.16, 0.14), 3.4 if is_on else 0.0)
+		_set_mat_color(_flame_mat, Color(0.18, 0.16, 0.14).lerp(Color(1.0, 0.90, 0.60), clampf(lvl, 0.0, 1.0)), 3.4 * maxf(lvl, 0.0))
 
 
 func apply_visual_state(state: String) -> void:
@@ -289,6 +301,13 @@ func toggle() -> void:
 func set_lamp_on(enabled: bool) -> void:
 	if is_on == enabled:
 		return
+	if not Engine.is_editor_hint() and is_inside_tree():
+		_flame_ramp_spring.configure(4.8 if enabled else 3.8, 0.84 if enabled else 0.96, 0.18 if enabled else 0.0)
+		if enabled and _flame_level < 0.14:
+			_flame_level = 0.14
+			_flame_ramp_spring.reset(0.14, 1.4)
+		notify_motion_impulse(0.26 if enabled else 0.16)
+		emit_feel_latch(&"switch_toggle", 0.36, Vector3.UP, {"mass_kg": 1.8})
 	is_on = enabled
 	lamp_toggled.emit(is_on)
 
@@ -333,6 +352,9 @@ func set_belt_mounted(mounted: bool) -> void:
 		set_physics_process(true)
 		request_rescan()
 	if changed:
+		if not Engine.is_editor_hint() and is_inside_tree():
+			notify_motion_impulse(0.35)
+			emit_feel_latch(&"impact_metal", 0.34, Vector3.DOWN, {"mass_kg": 1.8})
 		belt_mount_changed.emit(_belt_mounted)
 
 
@@ -560,16 +582,25 @@ func _update_belt_sway(safe_delta: float) -> void:
 func _update_belt_light_breathing(safe_delta: float, radius_dirty: bool) -> void:
 	if not is_instance_valid(_omni_light):
 		return
+	var target_lvl := 1.0 if is_on else 0.0
+	var ramp_dirty := false
+	if not _flame_ramp_spring.is_settled(target_lvl, 0.001, 0.004) or absf(_flame_level - target_lvl) > 0.001:
+		_flame_level = clampf(_flame_ramp_spring.step(minf(safe_delta, 0.05), target_lvl), 0.0, 1.08)
+		if _flame_ramp_spring.is_settled(target_lvl, 0.001, 0.004):
+			_flame_level = target_lvl
+			_flame_ramp_spring.reset(target_lvl, 0.0)
+		_apply_flame_visuals(_flame_level)
+		ramp_dirty = true
 	var base_radius := get_effective_light_radius()
 	if (_belt_mounted or _jolt_energy > 0.0) and is_on:
 		_flame_breath_phase = fmod(_flame_breath_phase + safe_delta * 2.4, TAU)
 		var breath := 1.0 + sin(_flame_breath_phase) * _BELT_BREATH_AMP + sin(_flame_breath_phase * 2.13) * (_BELT_BREATH_AMP * 0.32)
 		var jolt_flicker := 1.0 + sin(_flame_breath_phase * 7.5) * (_jolt_energy * 0.055)
 		_omni_light.omni_range = base_radius * breath * (1.0 + _jolt_energy * 0.025)
-		_omni_light.light_energy = light_energy * (0.985 + 0.015 * breath) * jolt_flicker
-	elif radius_dirty:
+		_omni_light.light_energy = light_energy * _flame_level * (0.985 + 0.015 * breath) * jolt_flicker
+	elif radius_dirty or ramp_dirty:
 		_omni_light.omni_range = base_radius
-		_omni_light.light_energy = light_energy if is_on else 0.0
+		_omni_light.light_energy = light_energy * _flame_level
 
 
 func force_rescan() -> void:

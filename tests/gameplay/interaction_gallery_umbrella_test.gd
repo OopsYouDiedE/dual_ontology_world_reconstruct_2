@@ -146,4 +146,6 @@ func _wear() -> void:
 func _audio() -> void:
 	for cue in Sound.LENGTH.size():
 		var sample := Sound.make_sample(cue)
-		check(sample.get_length() >= 0.15 and sample.data.size() > 6400, "spatial cue " + str(cue))
+		var expected_len: float = Sound.LENGTH[cue]
+		var expected_bytes: int = roundi(Sound.RATE * expected_len) * 2
+		check(sample.get_length() >= expected_len * 0.95 and sample.data.size() >= expected_bytes - 4, "spatial cue " + str(cue))

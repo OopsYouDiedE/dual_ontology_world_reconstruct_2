@@ -19,7 +19,10 @@ ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / ".runtime"
 LOCK = threading.Lock()
 VERSION = "4.8"
-BLENDER_VERSION = "4.5.3"
+# Aligned with the character/wardrobe pipeline (tools/character_fit/README.md).
+BLENDER_VERSION = "5.3.1"
+CHARACTER_BLENDER_VERSION = BLENDER_VERSION
+LEGACY_SCENE_BLENDER_VERSION = "4.5.3"
 
 
 def command_output(command, deadline=None):
@@ -38,7 +41,13 @@ def command_output(command, deadline=None):
 
 def resolve_dotnet(required=True, deadline=None):
     executable = "dotnet.exe" if os.name == "nt" else "dotnet"
-    for candidate in [LOCAL / "dotnet" / executable, shutil.which("dotnet")]:
+    candidates = [
+        LOCAL / "dotnet" / executable,
+        Path(os.environ["DOTNET_ROOT"]) / executable if os.environ.get("DOTNET_ROOT") else None,
+        Path.home() / ".dotnet" / executable,
+        shutil.which("dotnet"),
+    ]
+    for candidate in candidates:
         if candidate and Path(candidate).is_file() and any(
                 line.startswith("10.") for line in command_output([candidate, "--list-sdks"], deadline).splitlines()):
             return str(Path(candidate).resolve())
@@ -53,7 +62,11 @@ def godot_candidates():
         # WSL and Windows may share this checkout. Never select a binary for
         # the other OS merely because it appears first in the shared folder.
         yield from base.rglob("*_console.exe" if os.name == "nt" else "Godot*_linux.x86_64")
+    yield os.environ.get("GODOT_BIN")
+    yield os.environ.get("GODOT")
     yield os.environ.get("DV_GODOT")
+    if os.name != "nt":
+        yield "/home/spark/godot_48/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64"
     yield shutil.which(f"Godot_v{VERSION}-stable_mono_win64_console.exe")
     yield shutil.which("godot")
 
@@ -116,20 +129,21 @@ def unpack(archive, destination):
                     (destination / item.filename).chmod(mode)
 
 
-def prepare_blender():
-    """Install the exact official Blender used by the existing scene sources."""
+def prepare_blender(version=BLENDER_VERSION):
+    """Install the official Blender release aligned with the character pipeline."""
     windows = os.name == "nt"
-    filename = f"blender-{BLENDER_VERSION}-{'windows-x64.zip' if windows else 'linux-x64.tar.xz'}"
-    target = LOCAL / "blender" / BLENDER_VERSION
+    filename = f"blender-{version}-{'windows-x64.zip' if windows else 'linux-x64.tar.xz'}"
+    target = LOCAL / "blender" / version
     executable_name = "blender.exe" if windows else "blender"
     if target.is_dir():
         for executable in target.rglob(executable_name):
-            version = command_output([executable, "--version"])
-            if version.startswith("Blender " + BLENDER_VERSION):
-                return {"path": str(executable), "version": BLENDER_VERSION, "verified": True, "installed": False}
+            found_version = command_output([executable, "--version"])
+            if found_version.startswith("Blender " + version):
+                return {"path": str(executable), "version": version, "verified": True, "installed": False}
         raise RuntimeError(f"An incomplete Blender directory exists; preserved for inspection: {target}")
-    base = "https://download.blender.org/release/Blender4.5/"
-    with fetch(base + f"blender-{BLENDER_VERSION}.sha256") as response:
+    major_minor = ".".join(version.split(".")[:2])
+    base = f"https://download.blender.org/release/Blender{major_minor}/"
+    with fetch(base + f"blender-{version}.sha256") as response:
         checksums = response.read().decode("utf-8")
     expected = next(line.split()[0] for line in checksums.splitlines() if line.split()[-1].lstrip("*") == filename)
     stage = LOCAL / ("install-blender-" + uuid.uuid4().hex)
@@ -138,7 +152,7 @@ def prepare_blender():
     download(base + filename, archive, expected, "sha256")
     unpack(archive, stage / "distribution")
     executable = next((stage / "distribution").rglob(executable_name))
-    if not command_output([executable, "--version"]).startswith("Blender " + BLENDER_VERSION):
+    if not command_output([executable, "--version"]).startswith("Blender " + version):
         raise RuntimeError("Official Blender did not validate; staging files preserved.")
     relative = executable.relative_to(stage / "distribution")
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -146,7 +160,7 @@ def prepare_blender():
     archive.unlink()
     if not any(stage.iterdir()):
         stage.rmdir()
-    return {"path": str(target / relative), "version": BLENDER_VERSION, "verified": True,
+    return {"path": str(target / relative), "version": version, "verified": True,
             "installed": True, "sha256": expected, "source": base + filename}
 
 
@@ -230,6 +244,7 @@ def prepare(local_copy=False, with_blender=False):
             godot = resolve_godot()
         result = {"ready": True, "godot": godot, "godot_version": VERSION, "csharp": True,
                   "dotnet": dotnet, "project_local_godot": Path(godot).is_relative_to(LOCAL),
+                  "blender_version": BLENDER_VERSION,
                   "python": sys.executable, "python_version": platform.python_version(), "actions": actions}
         if with_blender:
             result["blender"] = prepare_blender()

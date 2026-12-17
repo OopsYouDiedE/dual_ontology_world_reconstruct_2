@@ -72,9 +72,24 @@ const GROUND_PROBE_START_Y: float = WHEEL_RADIUS + 0.08
 const GROUND_PROBE_END_Y: float = -0.22
 const CREST_PITCH_GUIDE_RATE: float = 4.5
 
+# ── Unified Physics & Game-Feel Facades (Wave 6B-2) ──
+const Calc := preload("res://framework/physics/PhysicsCalculator.gd")
+const ObjectProfile := preload("res://framework/physics/PhysicalObjectProfile.gd")
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
+const SecondOrder := preload("res://framework/math/SecondOrderDynamics.gd")
+
 # ── Push/Pull Tuning (calibrated for empty -> 6x 40x40 crates = 48kg full load) ──
 const CARGO_FULL_LOAD_MASS: float = 48.0
 const Tuning := preload("res://gameplay/player/GameFeel.tres")
+const CART_CRR_KINETIC: float = 0.055
+const CART_CRR_STATIC: float = 0.092
+const CART_STRIBECK_VEL: float = 0.28
+const CART_OPERATOR_PUSH_FORCE_N: float = 320.0
+const PARKING_DETENT_SLOPE_SIN: float = 0.105 # ~6 deg
+const PARKING_DETENT_SPEED: float = 0.30
+const PARKING_DETENT_DECEL: float = 4.8
+const WALL_BUMP_MIN_SPEED: float = 1.05
+const WALL_BUMP_COOLDOWN_SEC: float = 0.16
 const PUSH_ACCEL_EMPTY: float = 8.2
 const PUSH_ACCEL_MIN: float = 7.0
 const PUSH_BRAKE_DECEL_EMPTY: float = 16.0
@@ -96,7 +111,7 @@ const CARGO_UPPER_TIER_HEIGHT: float = 0.42
 const CARGO_UPPER_TIER_COUPLING_MULT: float = 0.62
 const CARGO_MAX_HEIGHT_ABOVE_DECK: float = 1.25
 const CARGO_MIN_HEIGHT_OFFSET: float = -0.08
-const CARGO_SLOPE_RETENTION_FRAC: float = 0.72
+const CARGO_SLOPE_RETENTION_FRAC: float = 0.94
 
 # ── Slope Skateboard / Ride & Juice Tuning ──
 const RIDE_MAX_SPEED: float = 6.2
@@ -189,6 +204,14 @@ var _front_ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D
 var _rear_ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 var _ray_exclude: Array[RID] = []
 var _prune_scratch_ids: Array[int] = []
+var _phys_profile: ObjectProfile = null
+var _handle_spring: SecondOrder = SecondOrder.new(5.4, 0.70, 0.72, 0.0)
+var _sag_spring: SecondOrder = SecondOrder.new(4.6, 0.62, 0.85, 0.0)
+var _roll_cadence_state: Dictionary = {"dist": 0.0}
+var _breakaway_strain: float = 0.0
+var _wall_scrape_gain: float = 0.0
+var _wall_bump_cooldown: float = 0.0
+var _last_wall_bump_speed: float = 0.0
 var _last_cargo_scrape_gain: float = 0.0
 var _last_rattle_intensity: float = 0.0
 var _last_brake_screech: float = 0.0
@@ -201,6 +224,8 @@ var _telemetry_audio_cache: Dictionary = {
 	"cargo_scrape_gain": 0.0,
 	"cargo_rattle": 0.0,
 	"brake_screech": 0.0,
+	"breakaway_strain": 0.0,
+	"wall_scrape_gain": 0.0,
 }
 var _telemetry_cache: Dictionary = {
 	"kind": &"handcart",
@@ -237,6 +262,7 @@ var _surface_impact := SurfaceImpact.new()
 func _ready() -> void:
 	max_contacts_reported = maxi(8, max_contacts_reported)
 	set_meta(&"whitebox_preserve", true)
+	_init_physical_profile()
 	_rebuild_handcart()
 	_ray_exclude = [get_rid()]
 	_front_ray_query.collision_mask = DEFAULT_COLLISION_MASK
@@ -294,6 +320,9 @@ func _physics_process(delta: float) -> void:
 		_last_rattle_intensity = move_toward(_last_rattle_intensity, 0.0, 4.5 * delta)
 		_last_brake_screech = move_toward(_last_brake_screech, 0.0, 6.0 * delta)
 		_pending_haptic_impulse = move_toward(_pending_haptic_impulse, 0.0, 8.0 * delta)
+		_breakaway_strain = move_toward(_breakaway_strain, 0.0, 6.0 * delta)
+		_wall_scrape_gain = move_toward(_wall_scrape_gain, 0.0, 6.0 * delta)
+		_wall_bump_cooldown = maxf(0.0, _wall_bump_cooldown - delta)
 		var target_sag := -get_load_factor() * MAX_SUSPENSION_SAG
 		if absf(_steer_visual_angle) > 0.002 or absf(_handle_pitch_angle) > 0.002 or absf(_suspension_sag - target_sag) > 0.0004:
 			_update_wheel_visuals(delta)
@@ -302,6 +331,9 @@ func _physics_process(delta: float) -> void:
 	_last_rattle_intensity = move_toward(_last_rattle_intensity, 0.0, 3.2 * delta)
 	_last_brake_screech = move_toward(_last_brake_screech, 0.0, 4.5 * delta)
 	_pending_haptic_impulse = move_toward(_pending_haptic_impulse, 0.0, 7.0 * delta)
+	_breakaway_strain = move_toward(_breakaway_strain, 0.0, 4.5 * delta)
+	_wall_scrape_gain = move_toward(_wall_scrape_gain, 0.0, 5.0 * delta)
+	_wall_bump_cooldown = maxf(0.0, _wall_bump_cooldown - delta)
 
 	_update_ground_probe()
 	_apply_anti_tip_stabilization(delta)
@@ -316,6 +348,7 @@ func _physics_process(delta: float) -> void:
 		_last_cargo_scrape_gain = move_toward(_last_cargo_scrape_gain, 0.0, 5.0 * delta)
 		_prev_linear_vel_horiz = cart_v_h
 
+	_tick_roll_cadence_feedback(delta)
 	_update_wheel_visuals(delta)
 	_sanitize_velocities()
 	_driven_this_tick = false
@@ -464,6 +497,14 @@ func on_thrown_prop_impact(
 	var impact_strength := clampf((safe_m * v_len) / maxf(eff_m * 1.4, 10.0), 0.0, 1.0)
 	_last_rattle_intensity = maxf(_last_rattle_intensity, clampf(impact_strength * (0.45 + 0.55 * get_load_factor()), 0.15, 1.0))
 	_pending_haptic_impulse = maxf(_pending_haptic_impulse, impact_strength)
+	_sag_spring.impulse(-0.14 * impact_strength)
+	_sync_physical_profile_mass()
+	FeelFeedback.impact(self, impact_point, v_len, _phys_profile, {
+		"normal": -v_horiz.normalized(),
+		"trauma_mult": 0.55,
+		"punch_mult": 0.024,
+		"cooldown_ms": 110,
+	})
 	_sanitize_velocities()
 
 
@@ -517,12 +558,15 @@ func get_interaction_telemetry() -> Dictionary:
 	var scrape := clampf(_last_cargo_scrape_gain, 0.0, 1.0)
 	var screech := clampf(_last_brake_screech, 0.0, 1.0)
 
+	axle_creak = maxf(axle_creak, clampf(_breakaway_strain * (0.45 + 0.55 * load_f), 0.0, 1.0))
 	_telemetry_audio_cache["plank_roll_gain"] = roll_gain
 	_telemetry_audio_cache["plank_roll_pitch"] = roll_pitch
 	_telemetry_audio_cache["iron_axle_creak"] = axle_creak
 	_telemetry_audio_cache["cargo_scrape_gain"] = scrape
 	_telemetry_audio_cache["cargo_rattle"] = cargo_rattle
 	_telemetry_audio_cache["brake_screech"] = screech
+	_telemetry_audio_cache["breakaway_strain"] = clampf(_breakaway_strain, 0.0, 1.0)
+	_telemetry_audio_cache["wall_scrape_gain"] = clampf(_wall_scrape_gain, 0.0, 1.0)
 
 	var active := is_being_pushed() or is_being_ridden() or speed > 0.08 or _pending_haptic_impulse > 0.02
 	var intensity := clampf(maxf(maxf(roll_gain, cargo_rattle), maxf(screech, scrape)), 0.0, 1.0)
@@ -639,6 +683,16 @@ func begin_push(player: Node3D) -> bool:
 		end_ride(false)
 	_push_operator = player
 	sleeping = false
+	_handle_spring.impulse(1.65)
+	_pending_haptic_impulse = maxf(_pending_haptic_impulse, 0.22)
+	FeelFeedback.latch(
+		self,
+		get_handle_world_transform().origin,
+		&"switch_toggle",
+		0.32,
+		-_get_flat_forward(),
+		{"mass_kg": get_effective_mass(), "max_feel_dist_m": 8.0}
+	)
 	push_started.emit(player)
 	return true
 
@@ -649,6 +703,16 @@ func end_push() -> void:
 		return
 	var prev := _push_operator
 	_push_operator = null
+	_breakaway_strain = 0.0
+	_handle_spring.impulse(-1.25)
+	FeelFeedback.latch(
+		self,
+		get_handle_world_transform().origin,
+		&"switch_toggle",
+		0.16,
+		Vector3.UP,
+		{"mass_kg": get_effective_mass(), "max_feel_dist_m": 6.0}
+	)
 	push_ended.emit(prev)
 
 
@@ -675,6 +739,8 @@ func drive_cart(wish_dir: Vector3, turn_input: float, sprinting: bool, delta: fl
 	_driven_this_tick = true
 
 	var prof := get_push_profile()
+	var load_f := float(prof["load_factor"])
+	var eff_mass := float(prof["push_mass"])
 	var max_spd := float(prof["max_push_speed"]) * (float(prof["sprint_speed_mult"]) if sprinting else 1.0)
 	var accel := float(prof["push_accel"])
 	var turn_spd := float(prof["turn_speed"])
@@ -688,10 +754,22 @@ func drive_cart(wish_dir: Vector3, turn_input: float, sprinting: bool, delta: fl
 	var v_fwd := v_horiz.dot(forward)
 	var v_lat := v_horiz.dot(right)
 
+	# Stribeck static-to-kinetic breakaway resistance (tactile weight on start, silky glide at speed)
+	var mu_eff := Calc.compute_stribeck_friction_coeff(v_fwd, CART_CRR_STATIC, CART_CRR_KINETIC, CART_STRIBECK_VEL)
+	var stiction_01 := clampf((mu_eff - CART_CRR_KINETIC) / maxf(CART_CRR_STATIC - CART_CRR_KINETIC, 0.001), 0.0, 1.0)
+
+	# Slope force balance (uphill effort scaling + downhill assist + hill-hold rollback resistance)
+	var slope_grade_signed := 0.0
+	if grounded and _ground_normal_cache.is_finite() and _ground_normal_cache.length_squared() > 0.5:
+		slope_grade_signed = clampf(-_ground_normal_cache.normalized().dot(forward), -0.65, 0.65)
+	var push_force_n := CART_OPERATOR_PUSH_FORCE_N * (1.25 if sprinting else 1.0)
+	var slope_bal := Calc.compute_slope_force_balance(eff_mass, slope_grade_signed, mu_eff, push_force_n)
+	var slope_speed_mult := clampf(float(slope_bal.get("speed_mult", 1.0)), 0.52, 1.25)
+
 	var wish_horiz := Vector3(wish_dir.x, 0.0, wish_dir.z)
 	var has_wish := wish_horiz.length_squared() > 0.0004
-	# A tight pivot at walking speed and a wider arc at a sprint.
-	var turning := lerpf(1.18, 0.72, smoothstep(0.25, 2.9, absf(v_fwd)))
+	# Effortful low-speed pivot, nimble walk steering, wider arc at sprint speed.
+	var turning := lerpf(lerpf(0.96, 0.78, load_f), 0.66, smoothstep(0.35, 3.2, absf(v_fwd)))
 	var desired_yaw_rate := -safe_turn * turn_spd * turning
 
 	if has_wish:
@@ -701,25 +779,40 @@ func drive_cart(wish_dir: Vector3, turn_input: float, sprinting: bool, delta: fl
 		# Smoothly steer toward wish direction if player didn't provide explicit turn_input
 		if absf(safe_turn) < 0.01 and absf(w_lat) > 0.05:
 			var steer_sign := 1.0 if w_fwd >= -0.25 else -1.0
-			desired_yaw_rate = clampf(-w_lat * steer_sign * turn_spd, -turn_spd, turn_spd)
-		var target_fwd_speed := clampf(w_fwd, -1.0, 1.0) * max_spd
+			desired_yaw_rate = clampf(-w_lat * steer_sign * turn_spd * turning, -turn_spd, turn_spd)
+		var target_fwd_speed := clampf(w_fwd, -1.0, 1.0) * max_spd * slope_speed_mult
 		# Pulling backwards (-w_fwd) is slightly more controlled than pushing forward
 		if target_fwd_speed < 0.0:
 			target_fwd_speed *= 0.80
-		var rate := (brake_decel if (v_fwd * target_fwd_speed < 0.0) else accel) * air_scale
+		var is_reversing_brake := (v_fwd * target_fwd_speed < 0.0)
+		var breakaway_scale := 1.0
+		if not is_reversing_brake and absf(target_fwd_speed) > absf(v_fwd):
+			# Tactile Stribeck resistance at v ~ 0 that opens into smooth kinetic acceleration
+			breakaway_scale = lerpf(1.0, lerpf(0.72, 0.48, load_f), stiction_01)
+			_breakaway_strain = maxf(_breakaway_strain, stiction_01 * (0.45 + 0.55 * load_f))
+		else:
+			_breakaway_strain = move_toward(_breakaway_strain, 0.0, 6.0 * delta)
+		var rate := (brake_decel if is_reversing_brake else accel * breakaway_scale) * air_scale
 		v_fwd = move_toward(v_fwd, target_fwd_speed, rate * delta)
 	else:
-		v_fwd = move_toward(v_fwd, 0.0, brake_decel * 0.87 * air_scale * delta)
+		_breakaway_strain = move_toward(_breakaway_strain, 0.0, 6.0 * delta)
+		# Active hill-hold rollback prevention while operator holds the handle on a slope
+		var hold_decel := brake_decel * 0.87
+		if grounded and absf(slope_grade_signed) > 0.03 and bool(slope_bal.get("can_hold_hill", true)):
+			hold_decel += absf(slope_grade_signed) * Calc.DEFAULT_GRAVITY * 1.15
+		v_fwd = move_toward(v_fwd, 0.0, hold_decel * air_scale * delta)
 
-	# Dampen sideways scrub so the cart rolls along its wheelbase
-	v_lat *= exp(-LATERAL_GRIP_RATE * 1.7 * air_scale * delta)
+	# Dampen sideways scrub so the cart rolls cleanly along its wheelbase
+	v_lat *= exp(-LATERAL_GRIP_RATE * 1.75 * air_scale * delta)
 	var next_horiz := forward * v_fwd + right * v_lat
 	linear_velocity = Vector3(next_horiz.x, linear_velocity.y, next_horiz.z)
 
-	var yaw_blend := 1.0 - exp(-PUSH_YAW_RESPONSE * (1.6 if absf(safe_turn) < 0.01 else 1.0) * air_scale * delta)
+	# Load-scaled differential turn damping: heavier cargo has authentic rotational inertia
+	var load_yaw_resp := lerpf(PUSH_YAW_RESPONSE, PUSH_YAW_RESPONSE * 0.62, load_f)
+	var yaw_blend := 1.0 - exp(-load_yaw_resp * (1.45 if absf(safe_turn) < 0.01 else 1.0) * air_scale * delta)
 	angular_velocity.y = lerpf(angular_velocity.y, desired_yaw_rate, yaw_blend)
 	var steer_norm := clampf(-desired_yaw_rate / maxf(turn_spd, 0.1), -1.0, 1.0)
-	_steer_visual_angle = lerpf(_steer_visual_angle, steer_norm * 0.30, 1.0 - exp(-12.0 * delta))
+	_steer_visual_angle = lerpf(_steer_visual_angle, steer_norm * 0.34, 1.0 - exp(-11.0 * delta))
 
 
 # ── Slope Skateboard / Coasting Ride Mode ────────────────────────────────────
@@ -1147,6 +1240,7 @@ func secure_cargo(body: RigidBody3D, cell: int) -> bool:
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if not Engine.is_editor_hint() and not freeze:
 		_surface_impact.observe(self, state)
+		_observe_wall_bump_feedback(state)
 	for id in _secured:
 		var body := _tracked_cargo.get(id) as RigidBody3D
 		if is_instance_valid(body) and body.is_inside_tree() and not body.is_queued_for_deletion():
@@ -1345,7 +1439,7 @@ func _update_cargo_coupling(delta: float) -> void:
 		target_scrape = clampf((1.0 - coupling_ratio) * 1.25, 0.0, 1.0)
 	_last_cargo_scrape_gain = maxf(target_scrape, move_toward(_last_cargo_scrape_gain, 0.0, 3.5 * delta))
 
-	# Slope-retention counter-gravity vector so round/tall props (Ball, RollingBarrel, BrassMirror, SwivelChair, Lantern)
+	# Slope-retention counter-gravity vector so round/tall props (Ball, RollingBarrel, SwivelChair, Lantern)
 	# stay seated on bridge ramps & slopes during smooth travel
 	var slope_counter_dv := Vector3.ZERO
 	if _grounded_cache and _ground_normal_cache.is_finite() and _ground_normal_cache.y < 0.996 and accel_mag <= CARGO_SLIP_ACCEL_THRESHOLD:
@@ -1536,11 +1630,17 @@ func _apply_wheel_ground_dynamics(delta: float) -> void:
 	var v_fwd := v_horiz.dot(forward)
 	var v_lat := v_horiz.dot(right)
 
-	# Heavy full-load carts carry noticeably more rolling momentum than empty carts
+	# Heavy full-load carts carry noticeably more rolling momentum than empty carts,
+	# with Stribeck low-speed stiction and a static parking detent on gentle (< 6 deg) slopes.
 	var coast_damp := lerpf(COAST_ROLL_DAMP_EMPTY, COAST_ROLL_DAMP_FULL, get_load_factor())
-	v_fwd *= exp(-coast_damp * delta)
+	var mu_coast := Calc.compute_stribeck_friction_coeff(v_fwd, CART_CRR_STATIC, CART_CRR_KINETIC, CART_STRIBECK_VEL)
+	var slope_sin := absf(_ground_normal_cache.normalized().dot(forward)) if (_ground_normal_cache.is_finite() and _ground_normal_cache.length_squared() > 0.5) else 0.0
+	if absf(v_fwd) < PARKING_DETENT_SPEED and slope_sin < PARKING_DETENT_SLOPE_SIN:
+		v_fwd = move_toward(v_fwd, 0.0, PARKING_DETENT_DECEL * delta)
+	else:
+		v_fwd *= exp(-(coast_damp + (mu_coast - CART_CRR_KINETIC) * 4.5) * delta)
 	v_lat *= exp(-LATERAL_GRIP_RATE * delta)
-	if absf(v_fwd) < 0.015 and absf(v_lat) < 0.015:
+	if absf(v_fwd) < 0.018 and absf(v_lat) < 0.018:
 		v_fwd = 0.0
 		v_lat = 0.0
 
@@ -1563,27 +1663,30 @@ func _update_wheel_visuals(delta: float) -> void:
 		_steer_visual_angle = lerpf(_steer_visual_angle, 0.0, 1.0 - exp(-8.0 * delta))
 		if absf(_steer_visual_angle) < 0.0005:
 			_steer_visual_angle = 0.0
-	for sp in _front_steer_pivots:
+	var ack := compute_ackermann_wheel_angles(_steer_visual_angle)
+	for idx in range(_front_steer_pivots.size()):
+		var sp := _front_steer_pivots[idx]
 		if is_instance_valid(sp):
-			sp.rotation.y = -_steer_visual_angle
+			var wheel_ang := ack.x if idx == 0 else ack.y
+			sp.rotation.y = -wheel_ang
 			# Subtle front-caster steering lean into the turn
-			sp.rotation.z = _steer_visual_angle * 0.14
+			sp.rotation.z = wheel_ang * 0.14
 
-	# Handle pitch feedback: engages toward operator when pushed, relaxes upright when parked
+	# Second-order spring handle pitch feedback: weighted grab dip, push lean & breakaway strain
 	var target_handle_pitch := 0.0
 	if is_being_pushed():
-		var push_lean := clampf(fwd_speed * 0.025, -0.05, 0.05)
+		var push_lean := clampf(fwd_speed * 0.025 + _breakaway_strain * 0.045, -0.05, 0.09)
 		target_handle_pitch = HANDLE_PUSH_PITCH_RAD + push_lean
-	_handle_pitch_angle = lerpf(_handle_pitch_angle, target_handle_pitch, 1.0 - exp(-10.0 * delta))
-	if absf(_handle_pitch_angle - target_handle_pitch) < 0.0005:
+	_handle_pitch_angle = _handle_spring.step(delta, target_handle_pitch)
+	if _handle_spring.is_settled(target_handle_pitch, 0.0005, 0.002):
 		_handle_pitch_angle = target_handle_pitch
 	if is_instance_valid(_handle_pivot):
 		_handle_pivot.rotation.x = _handle_pitch_angle
 
-	# Subtle leaf-spring deck suspension sag proportional to cargo weight (0-48kg)
+	# Second-order leaf-spring deck suspension sag proportional to cargo weight (0-48kg)
 	var target_sag := -get_load_factor() * MAX_SUSPENSION_SAG
-	_suspension_sag = lerpf(_suspension_sag, target_sag, 1.0 - exp(-9.0 * delta))
-	if absf(_suspension_sag - target_sag) < 0.0002:
+	_suspension_sag = clampf(_sag_spring.step(delta, target_sag), -MAX_SUSPENSION_SAG * 1.65, 0.004)
+	if _sag_spring.is_settled(target_sag, 0.0002, 0.001):
 		_suspension_sag = target_sag
 	if is_instance_valid(_deck_visual_root):
 		_deck_visual_root.position.y = _suspension_sag
@@ -2073,3 +2176,99 @@ static func _add_mesh_cylinder(
 	mi.set_meta(&"whitebox_preserve", true)
 	parent.add_child(mi)
 	return mi
+
+
+# ── Wave 6B-2 Game-Feel Helpers (Ackermann, Cadence, Wall-Bump Feedback) ─────
+
+func compute_ackermann_wheel_angles(steer_rad: float) -> Vector2:
+	## Differential front-caster steering angles (x = FL, y = FR) from wheelbase & track geometry.
+	if not is_finite(steer_rad) or absf(steer_rad) < 0.002:
+		return Vector2.ZERO
+	var clamped := clampf(steer_rad, -0.55, 0.55)
+	var L := WHEEL_BASE_HALF_Z * 2.0
+	var W := WHEEL_TRACK_HALF_X * 2.0
+	var R := L / maxf(tan(absf(clamped)), 0.001)
+	var inner := atan(L / maxf(R - W * 0.5, 0.18))
+	var outer := atan(L / (R + W * 0.5))
+	return Vector2(inner, outer) if clamped > 0.0 else Vector2(-outer, -inner)
+
+
+func _init_physical_profile() -> void:
+	_phys_profile = ObjectProfile.new()
+	_phys_profile.material_id = &"wood"
+	_phys_profile.dimensions_m = Vector3(DECK_WIDTH, HANDLE_HEIGHT, DECK_LENGTH)
+	_phys_profile.mass_kg = BASE_MASS
+	_phys_profile.has_wheels = true
+	_phys_profile.rolling_resistance_crr = CART_CRR_KINETIC
+	_phys_profile.acoustic_loudness = 0.72
+
+
+func _sync_physical_profile_mass() -> void:
+	if _phys_profile == null:
+		_init_physical_profile()
+	_phys_profile.mass_kg = get_effective_mass()
+
+
+func _tick_roll_cadence_feedback(delta: float) -> void:
+	if not _grounded_cache:
+		return
+	var speed := Vector2(linear_velocity.x, linear_velocity.z).length()
+	if not is_finite(speed) or speed < 0.25:
+		return
+	_sync_physical_profile_mass()
+	FeelFeedback.roll_or_slide_tick(
+		self,
+		global_position,
+		speed,
+		_phys_profile,
+		_roll_cadence_state,
+		delta,
+		{
+			"cue": &"wheel_roll_tick",
+			"step_distance": 0.62,
+			"min_speed": 0.25,
+			"player_coupled": is_being_pushed() or is_being_ridden(),
+		}
+	)
+
+
+func _observe_wall_bump_feedback(state: PhysicsDirectBodyState3D) -> void:
+	if _wall_bump_cooldown > 0.0:
+		return
+	var contact_count := state.get_contact_count()
+	if contact_count <= 0:
+		return
+	var pre_v := _prev_linear_vel_horiz
+	var pre_spd := pre_v.length()
+	if pre_spd < WALL_BUMP_MIN_SPEED:
+		return
+	var forward := _get_flat_forward()
+	for i in range(contact_count):
+		var n := state.get_contact_local_normal(i)
+		if absf(n.y) > 0.45:
+			continue
+		var n_h := Vector3(n.x, 0.0, n.z)
+		if n_h.length_squared() < 0.01:
+			continue
+		n_h = n_h.normalized()
+		var approach := -pre_v.dot(n_h)
+		if approach >= WALL_BUMP_MIN_SPEED:
+			_wall_bump_cooldown = WALL_BUMP_COOLDOWN_SEC
+			_last_wall_bump_speed = approach
+			var strength := clampf((approach - WALL_BUMP_MIN_SPEED) / 4.0 + 0.25, 0.2, 1.0)
+			_last_rattle_intensity = maxf(_last_rattle_intensity, strength * (0.45 + 0.55 * get_load_factor()))
+			_pending_haptic_impulse = maxf(_pending_haptic_impulse, strength * 0.85)
+			_sag_spring.impulse(-0.10 * strength)
+			_sync_physical_profile_mass()
+			var contact_pt := state.get_contact_collider_position(i)
+			FeelFeedback.impact(self, contact_pt, approach, _phys_profile, {
+				"normal": n_h,
+				"trauma_mult": 0.65 if (is_being_pushed() or is_being_ridden()) else 0.35,
+				"punch_mult": 0.028,
+				"cooldown_ms": 140,
+			})
+			return
+		# Glancing wall scrape: feed tangential grind telemetry without harsh spill
+		if absf(forward.dot(n_h)) < 0.55 and pre_spd > 0.45:
+			var tangent_spd := (pre_v - n_h * pre_v.dot(n_h)).length()
+			_wall_scrape_gain = maxf(_wall_scrape_gain, clampf(tangent_spd / 3.0, 0.0, 1.0))

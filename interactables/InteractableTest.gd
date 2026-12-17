@@ -69,16 +69,6 @@ func _runtime_view() -> Dictionary:
 func _input(event: InputEvent) -> void:
 	if get_viewport().gui_get_focus_owner() is LineEdit:
 		return
-	if not _has_active_modal() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_T:
-		var toggled := false
-		for mirror in get_tree().get_nodes_in_group(&"optical_mirrors"):
-			if is_ancestor_of(mirror):
-				mirror.toggle_trace()
-				toggled = true
-		if toggled:
-			runtime.toast("切换光路显示    暖色入射 · 青色反射")
-			get_viewport().set_input_as_handled()
-			return
 	if not _has_active_modal() and _player.is_mounted_on_prop() and event.is_action_pressed("interact"):
 		_player.dismount_interactive_prop()
 		get_viewport().set_input_as_handled()
@@ -86,11 +76,6 @@ func _input(event: InputEvent) -> void:
 	super._input(event)
 
 func _route_level_action(action_id: String, ctx: Dictionary) -> void:
-	if action_id.begins_with("photo_lamp::"):
-		var lamp := instance_from_id(int(action_id.get_slice("::", 1))) as DeskLamp
-		if is_instance_valid(lamp) and is_ancestor_of(lamp):
-			lamp.toggle()
-		return
 	if action_id.begins_with("field_tool::"):
 		var tool := instance_from_id(int(action_id.get_slice("::", 1))) as FieldTool
 		if is_instance_valid(tool) and is_ancestor_of(tool):

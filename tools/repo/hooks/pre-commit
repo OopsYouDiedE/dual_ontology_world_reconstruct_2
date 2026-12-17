@@ -1,34 +1,84 @@
 #!/bin/sh
-# Pre-commit gate (install once per clone: python tools/repo/install_hooks.py).
-#   1. addons/path_guard/check.gd      -> no broken res:// / relative references
+# Pre-commit gate (install once per clone: python3 tools/repo/install_hooks.py).
+# Cross-platform (Linux + Windows Git Bash/MSYS):
+#   1. addons/path_guard/check.gd       -> no broken res:// / relative references
 #   2. tools/repo/architecture_audit.gd -> unified-pipeline rules + layout.toml directory contract
+#   3. tests/repo/ssot_lint.py          -> 53-press SSOT and lore boundary lint
 #   *  tests/gameplay/interactable_library_test.gd for changes affecting the library
-# Godot is taken from $GODOT, then .runtime/godot/ of this checkout or the main checkout, then PATH.
-# If none is found the hook prints a notice and lets the commit through.
 # Bypass once (not recommended): git commit --no-verify
 
-ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
-cd "$ROOT" || exit 0
+ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || {
+	echo "pre-commit: failed to locate git repository root." >&2
+	exit 1
+}
+cd "$ROOT" || exit 1
 
-EXE=Godot_v4.8-stable_mono_win64_console.exe
+export PYTHONDONTWRITEBYTECODE=1
+
+# Inject DOTNET_ROOT + PATH when $HOME/.dotnet (or repo-local .runtime/dotnet) exists.
+if [ -n "${DOTNET_ROOT:-}" ] && [ -d "$DOTNET_ROOT" ]; then
+	case ":$PATH:" in
+		*":$DOTNET_ROOT:"*) ;;
+		*) export PATH="$DOTNET_ROOT:$PATH" ;;
+	esac
+elif [ -d "$HOME/.dotnet" ]; then
+	export DOTNET_ROOT="$HOME/.dotnet"
+	export PATH="$DOTNET_ROOT:$PATH"
+elif [ -d "$ROOT/.runtime/dotnet" ]; then
+	export DOTNET_ROOT="$ROOT/.runtime/dotnet"
+	export PATH="$DOTNET_ROOT:$PATH"
+fi
+
 MAIN=$(cd "$(git rev-parse --git-common-dir)/.." 2>/dev/null && pwd)
-GODOT_BIN="${GODOT:-}"
-if [ -z "$GODOT_BIN" ]; then
-	for c in ".runtime/godot/4.8/$EXE" ".runtime/godot/$EXE" "$MAIN/.runtime/godot/4.8/$EXE" "$MAIN/.runtime/godot/$EXE"; do
-		if [ -f "$c" ]; then GODOT_BIN="$c"; break; fi
-	done
+UNAME_S=$(uname -s 2>/dev/null || echo "")
+
+GODOT_EXE="${GODOT_BIN:-${GODOT:-${DV_GODOT:-}}}"
+if [ -z "$GODOT_EXE" ]; then
+	case "$UNAME_S" in
+		MINGW*|MSYS*|CYGWIN*)
+			WIN_EXE="Godot_v4.8-stable_mono_win64_console.exe"
+			for c in \
+				".runtime/godot/4.8/$WIN_EXE" \
+				".runtime/godot/$WIN_EXE" \
+				"$MAIN/.runtime/godot/4.8/$WIN_EXE" \
+				"$MAIN/.runtime/godot/$WIN_EXE"; do
+				if [ -f "$c" ]; then GODOT_EXE="$c"; break; fi
+			done
+			;;
+		*)
+			LINUX_EXE="Godot_v4.8-stable_mono_linux.x86_64"
+			for c in \
+				"/home/spark/godot_48/Godot_v4.8-stable_mono_linux_x86_64/$LINUX_EXE" \
+				".runtime/godot/4.8/$LINUX_EXE" \
+				".runtime/godot/4.8/linux/$LINUX_EXE" \
+				".runtime/godot/$LINUX_EXE" \
+				"$MAIN/.runtime/godot/4.8/$LINUX_EXE" \
+				"$MAIN/.runtime/godot/4.8/linux/$LINUX_EXE" \
+				"$MAIN/.runtime/godot/$LINUX_EXE"; do
+				if [ -f "$c" ]; then GODOT_EXE="$c"; break; fi
+			done
+			;;
+	esac
 fi
-if [ -z "$GODOT_BIN" ]; then
-	GODOT_BIN=$(command -v godot 2>/dev/null || command -v godot4 2>/dev/null || true)
+if [ -z "$GODOT_EXE" ]; then
+	GODOT_EXE=$(command -v godot 2>/dev/null || command -v godot4 2>/dev/null || true)
 fi
-if [ -z "$GODOT_BIN" ]; then
-	echo "pre-commit: Godot not found (set GODOT or put it under .runtime/godot/4.8/); skipping path_guard check and architecture audit." >&2
-	exit 0
+if [ -z "$GODOT_EXE" ] || [ ! -x "$GODOT_EXE" ]; then
+	echo "pre-commit: FAILED - Godot 4.8 binary not found (set GODOT_BIN/GODOT or install under .runtime/godot/4.8/)." >&2
+	exit 1
 fi
 
-run() {
+PYTHON_EXE=$(command -v python3 2>/dev/null || command -v python 2>/dev/null || true)
+if [ -z "$PYTHON_EXE" ]; then
+	echo "pre-commit: FAILED - python3/python not found; required for tests/repo/ssot_lint.py." >&2
+	exit 1
+fi
+
+FAILED=0
+
+run_godot() {
 	label=$1; shift
-	out=$("$GODOT_BIN" --headless --path . "$@" 2>&1)
+	out=$("$GODOT_EXE" --headless --path . --audio-driver Dummy "$@" 2>&1)
 	code=$?
 	if [ "$label" = "interactable library" ] && { echo "$out" | grep -Eq '^(SCRIPT |SHADER )?ERROR:' || ! echo "$out" | grep -q 'INTERACTABLES .* scenes, 0 failures'; }; then
 		code=1
@@ -36,14 +86,32 @@ run() {
 	if [ $code -ne 0 ]; then
 		echo "$out" | grep -v "ObjectDB instances were leaked\|object.cpp" >&2
 		echo "pre-commit: $label FAILED (exit $code)." >&2
-		exit 1
+		FAILED=1
+	else
+		echo "pre-commit: $label PASS"
 	fi
-	echo "pre-commit: $label PASS"
 }
 
 if git diff --cached --name-only | grep -Eq '^(interactables/|gameplay/(player/|crossing/ProductionCast[.]gd)|framework/(interaction|inventory|ui|rendering|input)/|addons/archbuilder/prefab_browser/|project[.]godot|tests/gameplay/interactable_library_test[.]gd)'; then
-	run "interactable library" --fixed-fps 60 --script res://tests/gameplay/interactable_library_test.gd -- --no-rule-save
+	run_godot "interactable library" --fixed-fps 60 --script res://tests/gameplay/interactable_library_test.gd -- --no-mouse-capture --no-rule-save
 fi
-run "path_guard check" --script res://addons/path_guard/check.gd
-run "architecture audit" --script res://tools/repo/architecture_audit.gd
+
+run_godot "path_guard check" --script res://addons/path_guard/check.gd
+run_godot "architecture audit" --script res://tools/repo/architecture_audit.gd
+
+ssot_out=$("$PYTHON_EXE" -X utf8 tests/repo/ssot_lint.py 2>&1)
+ssot_code=$?
+if [ $ssot_code -ne 0 ]; then
+	echo "$ssot_out" >&2
+	echo "pre-commit: ssot_lint FAILED (exit $ssot_code)." >&2
+	FAILED=1
+else
+	echo "pre-commit: ssot_lint PASS"
+fi
+
+if [ $FAILED -ne 0 ]; then
+	echo "pre-commit: one or more checks failed. Commit aborted." >&2
+	exit 1
+fi
+
 exit 0

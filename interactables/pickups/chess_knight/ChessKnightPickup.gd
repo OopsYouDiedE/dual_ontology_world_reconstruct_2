@@ -1,8 +1,11 @@
 @tool
+class_name ChessKnightPickup
 extends "res://interactables/InteractablePropBase.gd"
 
 
 func _init() -> void:
+	prop_material = &"stone"
+	enable_hover_lift = true
 	action_id = "collect_knight"
 	title_zh = "黑马棋子"
 	title_en = "Black knight"
@@ -17,6 +20,8 @@ func collect(inventory: Node) -> bool:
 	var item := {"id": "chess_knight", "name": "黑马棋子", "grid_size": Vector2i.ONE, "size_tag": "small"}
 	if inventory.add_item_to_container(inventory.SLOT_RIGHT_HAND, item).is_empty() and inventory.add_item(item) == &"":
 		return false
+	if not Engine.is_editor_hint() and is_inside_tree():
+		emit_feel_latch(&"impact_stone", 0.34, Vector3.UP, {"mass_kg": 0.5})
 	visual_state = "collected"
 	return true
 

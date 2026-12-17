@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PhysicalObjectProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://framework/physics/PhysicalObjectProfile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+material_id = &"iron"
+dimensions_m = Vector3(1.15, 0.85, 0.65)
+volume_m3 = 0.04
+density_kg_m3 = 7870.0
+mass_kg = 28.0
+static_friction_mu = 0.45
+kinetic_friction_mu = 0.35
+rolling_resistance_crr = 0.025
+has_wheels = true
+friction = 0.45
+bounce = 0.15
+linear_damp = 0.05
+angular_damp = 0.1
+buoyancy_factor = 0.7
+fragility_impulse_ns = 600.0
+acoustic_loudness = 1.15
+carry_class = &"two_hand"

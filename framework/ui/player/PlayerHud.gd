@@ -27,9 +27,6 @@ var _jet_panel := PanelContainer.new()
 var _jet_time := Palette.label("", 14, Palette.text)
 var _jet_bar := ProgressBar.new()
 var _jet_fill := Palette.box(Palette.mint, Vector2.ZERO, 3)
-var _photo_panel := PanelContainer.new()
-var _photo := TextureRect.new()
-var _photo_label := Palette.label("", 13, Color("252525"))
 
 func _box(node: PanelContainer, content: Control, padding: Vector2) -> void:
 	node.mouse_filter = MOUSE_FILTER_IGNORE
@@ -76,16 +73,6 @@ func setup(level: Node, player: ShoulderPlayer3D, info: Array, mounted: String, 
 	timer.add_child(_jet_bar)
 	_jet_time.custom_minimum_size.x = 46
 	timer.add_child(_jet_time)
-	var print_column := VBoxContainer.new()
-	_box(_photo_panel, print_column, Vector2.ZERO)
-	_photo_panel.add_theme_stylebox_override("panel", Palette.box(Color("f3f3f3"), Vector2(7, 7), 3, Color("252525")))
-	_photo_panel.hide()
-	_photo.mouse_filter = MOUSE_FILTER_IGNORE
-	_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_photo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	print_column.add_child(_photo)
-	print_column.add_child(_photo_label)
 	var deck := VBoxContainer.new()
 	_box(_cart_panel, deck, Vector2(12, 9))
 	_cart_panel.visible = false
@@ -186,22 +173,6 @@ func _sync_jet_timer() -> void:
 	_jet_panel.position = ((size - _jet_panel.size) * Vector2(0.5, 0.79)).round()
 
 
-func _sync_photo(exploring: bool) -> void:
-	var tool := _player.field_tool
-	var still: Texture2D
-	if exploring and size.y >= 420 and is_instance_valid(tool) and tool.has_method("photo_preview"):
-		still = tool.photo_preview()
-	_photo_panel.visible = still != null
-	if not still:
-		_photo.texture = null
-		return
-	var width := clampf(size.y * 0.19, 110, 166)
-	_photo_label.text = tool.photo_caption()
-	_photo.texture = still
-	_photo.custom_minimum_size = Vector2(width, width * still.get_height() / still.get_width()).round()
-	_photo_panel.reset_size()
-	_photo_panel.position = Vector2(size.x - Palette.margin - _photo_panel.size.x, 122)
-
 
 func _process(dt: float) -> void:
 	if not is_instance_valid(_player):
@@ -214,18 +185,9 @@ func _process(dt: float) -> void:
 	var modal: bool = _level._has_active_modal()
 	var exploring := _player.state == ShoulderPlayer3D.EXPLORE and not modal
 	_sync_cart(_placement, exploring)
-	_sync_photo(exploring)
 	_actions.visible = exploring
 	_detail_key.visible = not modal
 	_sync_details(not modal)
-	var tool := _player.field_tool
-	if modal and is_instance_valid(tool) and tool.has_method("finder_title") and not tool.finder_title().is_empty():
-		_header.show()
-		_guide.show()
-		_title.text = tool.finder_title()
-		_hint(tool.hint())
-		_layout()
-		return
 	var surface := _player.state == ShoulderPlayer3D.TABLE_FOCUS
 	_header.visible = exploring or surface
 	_guide.visible = _header.visible

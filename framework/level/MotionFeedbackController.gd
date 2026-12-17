@@ -1,7 +1,8 @@
 class_name MotionFeedbackController
 extends RefCounted
 ## Local hitstop (without touching Engine.time_scale), Trauma^2 6D Perlin camera shake,
-## dynamic FOV pulse, and landing compression spring controller.
+## directional camera micro-punch spring, horizon roll recovery, dynamic FOV pulse,
+## and landing compression spring controller.
 
 const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const FeelProfile := preload("res://framework/level/FeelProfile.gd")
@@ -12,12 +13,21 @@ var actor_time_scale: float = 1.0
 var trauma: float = 0.0
 var trauma_decay: float = Tuning.trauma_decay
 var noise_frequency: float = Tuning.noise_frequency
+var shake_scale: float = 1.0
 
 var max_offset: Vector3 = Vector3(0.06, 0.06, 0.03)
 var max_rotation_rad: Vector3 = Vector3(0.035, 0.035, 0.045)
 
 var shake_offset: Vector3 = Vector3.ZERO
 var shake_rotation_rad: Vector3 = Vector3.ZERO
+
+var punch_offset: Vector3 = Vector3.ZERO
+var punch_smooth_time: float = 0.085
+var punch_target_half_life: float = 0.045
+var max_punch_offset: float = 0.08
+
+var horizon_roll_rad: float = 0.0
+var horizon_roll_half_life: float = 0.12
 
 var fov_offset: float = 0.0
 var fov_return_smooth_time: float = Tuning.fov_return_smooth_time
@@ -33,6 +43,8 @@ var _hitstop_remaining: float = 0.0
 var _hitstop_scale: float = 1.0
 var _noise: FastNoiseLite = null
 var _noise_time: float = 0.0
+var _punch_target: Vector3 = Vector3.ZERO
+var _punch_velocity: Array = [Vector3.ZERO]
 var _fov_target: float = 0.0
 var _fov_velocity: Array = [0.0]
 var _landing_target: float = 0.0
@@ -64,12 +76,28 @@ func get_actor_dt(raw_dt: float) -> float:
 
 
 func add_trauma(amount: float) -> void:
-	if amount <= 0.0:
+	if amount <= 0.0 or not is_finite(amount):
 		return
 	trauma = clampf(trauma + amount, 0.0, 1.0)
 
 
+func trigger_punch(local_impulse: Vector3) -> void:
+	if not local_impulse.is_finite() or local_impulse.is_zero_approx():
+		return
+	var cap := maxf(max_punch_offset, 0.005)
+	_punch_target = (_punch_target + local_impulse).limit_length(cap)
+	punch_offset = (punch_offset + local_impulse * 0.45).limit_length(cap)
+
+
+func trigger_horizon_roll(roll_rad: float) -> void:
+	if not is_finite(roll_rad):
+		return
+	horizon_roll_rad = clampf(horizon_roll_rad + roll_rad, -0.45, 0.45)
+
+
 func trigger_fov_kick(delta_fov: float) -> void:
+	if not is_finite(delta_fov):
+		return
 	_fov_target = clampf(_fov_target + delta_fov, fov_min_offset, fov_max_offset)
 	fov_offset = clampf(fov_offset + delta_fov * 0.45, fov_min_offset, fov_max_offset)
 
@@ -88,6 +116,8 @@ func get_shake_sample() -> Dictionary:
 	return {
 		"offset": shake_offset,
 		"rotation_rad": shake_rotation_rad,
+		"punch_offset": punch_offset,
+		"horizon_roll_rad": horizon_roll_rad,
 	}
 
 
@@ -98,6 +128,10 @@ func reset() -> void:
 	trauma = 0.0
 	shake_offset = Vector3.ZERO
 	shake_rotation_rad = Vector3.ZERO
+	punch_offset = Vector3.ZERO
+	_punch_target = Vector3.ZERO
+	_punch_velocity = [Vector3.ZERO]
+	horizon_roll_rad = 0.0
 	fov_offset = 0.0
 	_fov_target = 0.0
 	_fov_velocity = [0.0]
@@ -106,8 +140,9 @@ func reset() -> void:
 	_landing_velocity = [0.0]
 
 
-## Advances local hitstop, Trauma^2 6D Perlin shake, FOV kick, and landing spring using raw_dt.
-## Returns {offset: Vector3, rotation_rad: Vector3, actor_time_scale: float, fov_offset: float, landing_dip: float}.
+## Advances local hitstop, Trauma^2 6D Perlin shake, directional punch, horizon roll,
+## FOV kick, and landing spring using raw_dt.
+## Returns {offset, rotation_rad, punch_offset, horizon_roll_rad, actor_time_scale, fov_offset, landing_dip}.
 func step(raw_dt: float) -> Dictionary:
 	var dt: float = maxf(0.0, raw_dt)
 	if dt > 0.0:
@@ -123,7 +158,8 @@ func step(raw_dt: float) -> Dictionary:
 
 		# 2. Trauma^2 6D Perlin camera shake.
 		_noise_time += dt * noise_frequency
-		var shake_power: float = trauma * trauma
+		var eff_scale: float = clampf(shake_scale, 0.0, 2.0)
+		var shake_power: float = trauma * trauma * eff_scale
 		if shake_power > 0.00001 and _noise != null:
 			shake_offset = Vector3(
 				_noise.get_noise_2d(_noise_time, _AXIS_SEEDS[0]) * max_offset.x,
@@ -140,7 +176,27 @@ func step(raw_dt: float) -> Dictionary:
 			shake_rotation_rad = Vector3.ZERO
 		trauma = maxf(0.0, trauma - trauma_decay * dt)
 
-		# 3. Dynamic FOV kick recovery.
+		# 3. Directional camera micro-punch spring recovery.
+		_punch_target = _punch_target.lerp(Vector3.ZERO, FeelProfile.damper_exact_alpha(dt, punch_target_half_life))
+		punch_offset = FeelProfile.smooth_damp_vec3(
+			punch_offset,
+			_punch_target,
+			_punch_velocity,
+			punch_smooth_time,
+			dt
+		).limit_length(maxf(max_punch_offset, 0.005))
+		if punch_offset.length_squared() < 1e-7 and _punch_target.length_squared() < 1e-7:
+			punch_offset = Vector3.ZERO
+			_punch_target = Vector3.ZERO
+			_punch_velocity[0] = Vector3.ZERO
+
+		# 4. Anti-disorientation horizon roll exponential recovery.
+		if absf(horizon_roll_rad) > 0.0002:
+			horizon_roll_rad = lerpf(horizon_roll_rad, 0.0, FeelProfile.damper_exact_alpha(dt, horizon_roll_half_life))
+		else:
+			horizon_roll_rad = 0.0
+
+		# 5. Dynamic FOV kick recovery.
 		_fov_target = lerpf(_fov_target, 0.0, FeelProfile.damper_exact_alpha(dt, fov_target_half_life))
 		fov_offset = clampf(
 			FeelProfile.smooth_damp_float(fov_offset, _fov_target, _fov_velocity, fov_return_smooth_time, dt),
@@ -152,7 +208,7 @@ func step(raw_dt: float) -> Dictionary:
 			_fov_target = 0.0
 			_fov_velocity[0] = 0.0
 
-		# 4. Landing compression spring recovery.
+		# 6. Landing compression spring recovery.
 		_landing_target = lerpf(_landing_target, 0.0, FeelProfile.damper_exact_alpha(dt, landing_target_half_life))
 		landing_dip = maxf(
 			0.0,
@@ -166,6 +222,8 @@ func step(raw_dt: float) -> Dictionary:
 	return {
 		"offset": shake_offset,
 		"rotation_rad": shake_rotation_rad,
+		"punch_offset": punch_offset,
+		"horizon_roll_rad": horizon_roll_rad,
 		"actor_time_scale": actor_time_scale,
 		"fov_offset": fov_offset,
 		"landing_dip": landing_dip,

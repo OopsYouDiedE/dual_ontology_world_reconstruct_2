@@ -12,7 +12,7 @@ func define_level_manifest() -> Dictionary:
 
 func _on_level_ready() -> void:
 	var id := scene_file_path.get_base_dir().get_file()
-	_player.pitch = deg_to_rad(-6.0 if id in ["grapple_rope", "passage_camera"] else -14.0)
+	_player.pitch = deg_to_rad(-6.0 if id == "grapple_rope" else -14.0)
 	if id == "seesaw":
 		_player.pitch = deg_to_rad(-9)
 	_status_label.text = TestHud.HINTS[id][1] + "\n\n左键  放下物品     I  整理背包\nShift + Backspace  重置场景"

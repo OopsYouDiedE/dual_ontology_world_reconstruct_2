@@ -1,12 +1,11 @@
 extends SceneTree
-## Automated input for the four continuous prototype takes. See docs/trailer/README.md.
+## Automated input for the three continuous prototype takes. See docs/trailer/README.md.
 const OUT := "res://.runtime/pv2257"
 var level: Node
 var player: ShoulderPlayer3D
 var failed := false
 var frames := 0
 var sample := false
-var replica: Node
 
 class TestPlayer extends ShoulderPlayer3D:
 	func _is_window_focused() -> bool:
@@ -41,7 +40,7 @@ func run() -> void:
 	root.get_node("WindowFocusMouseGuard").disable_mouse_capture()
 	sample = "--sample" in OS.get_cmdline_user_args()
 	root.size = Vector2i(1280,720)
-	for id in ["passage_camera", "umbrella", "grapple_rope", "water_seesaw"]:
+	for id in ["umbrella", "grapple_rope", "water_seesaw"]:
 		var folder: String = OUT + "/" + id
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))
 		level = load("res://interactables/props/%s/test_%s.tscn" % [id,id]).instantiate()
@@ -51,11 +50,10 @@ func run() -> void:
 		current_scene = level
 		for j in 24:
 			await process_frame
-		var length: int = {"passage_camera": 420, "umbrella": 180, "grapple_rope": 165, "water_seesaw": 165}[id]
+		var length: int = {"umbrella": 180, "grapple_rope": 165, "water_seesaw": 165}[id]
 		print("RECORD ",id)
 		for i in length:
 			match id:
-				"passage_camera": photo(i)
 				"umbrella": glide(i)
 				"grapple_rope": hook(i)
 				"water_seesaw": water(i)
@@ -76,36 +74,6 @@ func run() -> void:
 		await process_frame
 	print("SAVED ", frames, " failed=",failed)
 	quit(1 if failed else 0)
-
-func photo(i: int) -> void:
-	var cam: Node = level.get_node("PassageCamera")
-	if i==18: key(KEY_E)
-	if i==54: click()
-	if i==75: verify(cam.negative != null and cam._image != null, "photograph")
-	if i>=78 and i<=127:
-		player.yaw = PI*smoothstep(78.0,127.0,i)
-	if i==129: player.set_ai_input(Vector3.BACK)
-	if i>129 and i<193 and player.position.z>6.0: player.clear_ai_input()
-	if i==193:
-		player.clear_ai_input()
-		verify(cam.preview.visible,"wall preview")
-	if i==207: click()
-	if i==219:
-		replica = cam.room.get_node_or_null("Ball") if cam.room else null
-		verify(replica != null,"develop")
-	if i==220: player.set_ai_input(Vector3.BACK)
-	if i>220 and i<303 and player.position.z>10.85: player.clear_ai_input()
-	if i==303:
-		player.clear_ai_input()
-		verify(player.position.z>10.8 and player.is_on_floor(),"enter")
-		level.runtime.refresh_interactions()
-		key(KEY_E)
-	if i==321: verify(replica != null and player.held_two_handed==replica,"pick up replica")
-	if i>=327 and i<=369: player.yaw = PI*(1.0-smoothstep(327.0,369.0,i))
-	if i==360: player.set_ai_input(Vector3.FORWARD)
-	if i==415:
-		player.clear_ai_input()
-		verify(replica != null and player.held_two_handed==replica and player.position.z<9.9,"bring it out")
 
 func glide(i: int) -> void:
 	if i==12: key(KEY_E)

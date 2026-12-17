@@ -1,0 +1,144 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://levels/sandbox/test_wave4_showcase/Wave4ShowcaseLevel.gd" id="1_level"]
+[ext_resource type="Script" path="res://world/structure/LevelStructure3D.gd" id="2_struct"]
+[ext_resource type="Script" path="res://world/building/recipes/Floors/SmartFloorZone3D.gd" id="3_floor"]
+[ext_resource type="Script" path="res://world/building/recipes/Walls/SmartWall3D.gd" id="4_wall"]
+[ext_resource type="Script" path="res://gameplay/player/ShoulderPlayer3D.gd" id="5_player"]
+[ext_resource type="PackedScene" path="res://interactables/furniture/grid_table/GridTable.tscn" id="6_table"]
+[ext_resource type="PackedScene" path="res://interactables/lighting/desk_lamp/DeskLamp.tscn" id="7_lamp"]
+[ext_resource type="PackedScene" path="res://interactables/newspaper/broadsheet_stack/BroadsheetStack.tscn" id="8_stack"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.14, 0.16, 0.20, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.84, 0.87, 0.92, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.62, 0.61, 0.58, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.74, 0.72, 0.68, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="Mat_Skirting"]
+albedo_color = Color(0.28, 0.21, 0.16, 1)
+roughness = 0.70
+
+[node name="Wave4ShowcaseLevel" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 4.0, 9.0, 6.0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="LevelStructure3D" type="Node3D" parent="."]
+script = ExtResource("2_struct")
+template_id = "wave4_showcase_hall"
+room_label = "Wave4ShowcaseHall"
+
+[node name="Floors" type="Node3D" parent="LevelStructure3D"]
+
+[node name="MainHallFloor" type="Node3D" parent="LevelStructure3D/Floors"]
+script = ExtResource("3_floor")
+room_id = "wave4_showcase_main_floor"
+polygon = PackedVector2Array(-22, -10, 22, -10, 22, 10, -22, 10)
+pattern = 11
+floor_thickness = 0.25
+ceiling_enabled = false
+show_grid = true
+floor_material = SubResource("Mat_Floor")
+
+[node name="Walls" type="Node3D" parent="LevelStructure3D"]
+
+[node name="WallNorth" type="Node3D" parent="LevelStructure3D/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -10)
+script = ExtResource("4_wall")
+end_point = Vector3(44, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.3
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallSouth" type="Node3D" parent="LevelStructure3D/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 10)
+script = ExtResource("4_wall")
+end_point = Vector3(44, 0, 0)
+wall_height = 4.8
+wall_thickness = 0.3
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallWest" type="Node3D" parent="LevelStructure3D/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, -10)
+script = ExtResource("4_wall")
+end_point = Vector3(0, 0, 20)
+wall_height = 4.8
+wall_thickness = 0.3
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="WallEast" type="Node3D" parent="LevelStructure3D/Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0, -10)
+script = ExtResource("4_wall")
+end_point = Vector3(0, 0, 20)
+wall_height = 4.8
+wall_thickness = 0.3
+grid_snap = 0.25
+join_corners = true
+skirting_enabled = true
+wall_material = SubResource("Mat_Wall")
+skirting_material = SubResource("Mat_Skirting")
+
+[node name="Zone1PressKiosk" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -2)
+
+[node name="GridTable" parent="Zone1PressKiosk" instance=ExtResource("6_table")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
+grid_cols = 6
+grid_rows = 4
+show_grid_overlay = false
+
+[node name="DeskLamp" parent="Zone1PressKiosk" instance=ExtResource("7_lamp")]
+position = Vector3(-0.32, 0.76, -1.2)
+is_on = false
+head_yaw_deg = -90.0
+
+[node name="BroadsheetStack" parent="Zone1PressKiosk" instance=ExtResource("8_stack")]
+position = Vector3(0.24, 0.76, -1.2)
+issue_id = "imperial_times_1922_4812"
+stack_sheets = 6
+
+[node name="Zone2PhysicsLab" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -2)
+
+[node name="Zone3ParityChamber" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2)
+
+[node name="Zone4EcologyTerrarium" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -2)
+
+[node name="Zone5WabiSabiTerrace" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -2)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 7.2)
+script = ExtResource("5_player")
+hero_id = "whitebox"

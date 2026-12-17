@@ -28,6 +28,9 @@ enum BarrelState {
 }
 
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
+const Calc := preload("res://framework/physics/PhysicsCalculator.gd")
+const ObjectProfile := preload("res://framework/physics/PhysicalObjectProfile.gd")
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
 
 const PROP_KIND: StringName = &"rolling_barrel"
 const DEFAULT_COLLISION_LAYER: int = 4
@@ -155,6 +158,12 @@ const HORIZONTAL_ANGULAR_DAMP: float = 0.28
 const HORIZONTAL_LEVEL_STIFFNESS: float = 18.0
 const HORIZONTAL_WOBBLE_DAMP: float = 10.0
 const HORIZONTAL_LATERAL_DAMP: float = 4.5
+const HORIZONTAL_CRR_STATIC: float = 0.088
+const HORIZONTAL_CRR_KINETIC: float = 0.044
+const HORIZONTAL_STRIBECK_VEL: float = 0.22
+const HORIZONTAL_SETTLE_SPEED: float = 0.045
+const HORIZONTAL_SETTLE_OMEGA: float = 0.16
+const HORIZONTAL_SETTLE_DAMP: float = 14.0
 
 # Shared riding & diegetic constants
 const RIDE_YAW_DEADZONE: float = 0.04
@@ -191,6 +200,8 @@ const MAX_PEDAL_DELTA: float = 0.10
 			_powder_tremor_intensity = 0.0
 		if barrel_variant != "water":
 			_water_slosh_energy = 0.0
+			_water_slosh_angle = 0.0
+			_water_slosh_vel = 0.0
 		if barrel_variant != "empty":
 			_hollow_resonance_energy = 0.0
 		var cfg := get_variant_config()
@@ -291,8 +302,13 @@ var _prev_linear_velocity: Vector3 = Vector3.ZERO
 var _impact_cooldown: float = 0.0
 var _pedal_active_timer: float = 0.0
 var _last_haptic_impulse: float = 0.0
+var _phys_profile: ObjectProfile = null
+var _roll_inertia_cache: float = 1.2
+var _roll_cadence_state: Dictionary = {"dist": 0.0}
 var _water_slosh_phase: float = 0.0
 var _water_slosh_energy: float = 0.0
+var _water_slosh_angle: float = 0.0
+var _water_slosh_vel: float = 0.0
 var _hollow_resonance_energy: float = 0.0
 var _powder_tremor_timer: float = 0.0
 var _powder_tremor_intensity: float = 0.0
@@ -341,6 +357,7 @@ func _ready() -> void:
 
 	_interaction_telemetry_cache["audio"] = _audio_params_cache
 
+	_init_physical_profile()
 	var cfg := get_variant_config()
 	barrel_mass = float(cfg.get("mass", 14.0))
 	impact_speed_threshold = float(cfg.get("impact_threshold", 2.6))
@@ -379,6 +396,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if _barrel_state == BarrelState.HORIZONTAL:
 		_stabilize_horizontal_roll(state, step)
 		_check_horizontal_impacts(state)
+		_tick_roll_cadence_feedback(state, step)
 	elif state.get_contact_count() > 0:
 		# Upright anti-creep stabilization so the 0.90m stepping platform never drifts underfoot
 		var v := state.linear_velocity
@@ -396,6 +414,50 @@ func get_prop_kind() -> StringName:
 
 func get_effective_weight_kg() -> float:
 	return barrel_mass
+
+
+func get_roll_inertia() -> float:
+	## Rotational inertia around the barrel's rolling symmetry axis (I = k * m * r^2) via PhysicsCalculator.
+	return Calc.compute_barrel_inertia(barrel_mass, BARREL_RADIUS, StringName(barrel_variant))
+
+
+func get_effective_roll_mass() -> float:
+	## Combined translational + rotational effective mass m_eff = m + I / r^2.
+	var I_roll := get_roll_inertia()
+	return maxf(barrel_mass + I_roll / (BARREL_RADIUS * BARREL_RADIUS), 0.1)
+
+
+func apply_roll_torque(push_dir: Vector3, torque_nm: float, delta: float) -> void:
+	## Physically grounded torque-driven rolling around the barrel's single symmetry axis,
+	## synced to no-slip linear speed and Stribeck static-to-kinetic rolling resistance.
+	if _barrel_state != BarrelState.HORIZONTAL or freeze:
+		return
+	if not push_dir.is_finite() or not is_finite(torque_nm) or not is_finite(delta) or delta <= 0.0:
+		return
+	var dt := minf(delta, MAX_SIM_STEP)
+	var roll_fwd := get_roll_forward()
+	var axle := get_barrel_axle()
+	var dir_h := Vector3(push_dir.x, 0.0, push_dir.z)
+	if dir_h.length_squared() < 0.0001:
+		return
+	var align := dir_h.normalized().dot(roll_fwd)
+	if absf(align) < 0.05:
+		return
+	var r := BARREL_RADIUS
+	var v_roll := Vector3(linear_velocity.x, 0.0, linear_velocity.z).dot(roll_fwd)
+	var mu_eff := Calc.compute_stribeck_friction_coeff(v_roll, HORIZONTAL_CRR_STATIC, HORIZONTAL_CRR_KINETIC, HORIZONTAL_STRIBECK_VEL)
+	var resist_torque := barrel_mass * Calc.DEFAULT_GRAVITY * mu_eff * r
+	var applied_tau := torque_nm * align
+	var net_tau := applied_tau - signf(applied_tau) * minf(absf(applied_tau), resist_torque * 0.65)
+	var eff_inertia := get_roll_inertia() + barrel_mass * r * r
+	var alpha := clampf(net_tau / maxf(eff_inertia, 0.05), -45.0, 45.0)
+	var next_omega := clampf(angular_velocity.dot(axle) + alpha * dt, -35.0, 35.0)
+	var next_v_roll := next_omega * r
+	var v_lat := Vector3(linear_velocity.x, 0.0, linear_velocity.z).dot(axle)
+	var next_h := roll_fwd * next_v_roll + axle * (v_lat * exp(-HORIZONTAL_LATERAL_DAMP * dt))
+	sleeping = false
+	linear_velocity = Vector3(next_h.x, linear_velocity.y, next_h.z)
+	angular_velocity = axle * next_omega + Vector3.UP * angular_velocity.y
 
 
 func get_variant_config() -> Dictionary:
@@ -647,10 +709,11 @@ func on_thrown_prop_impact(
 		sleeping = false
 		var roll_fwd := get_roll_forward()
 		var axle := get_barrel_axle()
-		var roll_push := clampf(horiz_vel.dot(roll_fwd) * mass_ratio, -MAX_IMPACT_SPEED, MAX_IMPACT_SPEED)
+		var inertia_scale := clampf(barrel_mass / get_effective_roll_mass(), 0.45, 0.85)
+		var roll_push := clampf(horiz_vel.dot(roll_fwd) * mass_ratio * (0.65 + 0.55 * inertia_scale), -MAX_IMPACT_SPEED, MAX_IMPACT_SPEED)
 		if absf(roll_push) > 0.05:
 			apply_central_impulse(roll_fwd * roll_push * barrel_mass)
-			angular_velocity += axle * (roll_push / BARREL_RADIUS) * 0.65
+			angular_velocity += axle * (roll_push / BARREL_RADIUS) * 0.85
 	else:
 		sleeping = false
 		if horiz_vel.length_squared() > 0.001:
@@ -658,6 +721,13 @@ func on_thrown_prop_impact(
 			_play_upright_rock_impulse(horiz_vel, clampf(impact_speed * mass_ratio * 0.14, 0.03, 0.16))
 
 	_trigger_variant_knock_feedback(impact_speed)
+	_sync_physical_profile()
+	FeelFeedback.impact(self, safe_point, impact_speed, _phys_profile, {
+		"normal": -horiz_vel.normalized() if horiz_vel.length_squared() > 0.001 else Vector3.UP,
+		"trauma_mult": 0.45,
+		"punch_mult": 0.020,
+		"cooldown_ms": 95,
+	})
 
 	if is_volatile_impact(impact_speed):
 		var src: Object = thrown_body if is_instance_valid(thrown_body) else thrower
@@ -697,7 +767,10 @@ func apply_pedal_drive(wish_dir: Vector3, sprinting: bool, delta: float) -> void
 		var wish_roll := w.dot(roll_fwd)
 		var target_v_roll := wish_roll * target_max
 		var braking := (v_roll * target_v_roll) < 0.0 or absf(target_v_roll) < absf(v_roll)
-		var along_rate := (float(prof["brake"]) if braking else float(prof["accel"])) * (1.0 if grounded else 0.35)
+		var mu_eff := Calc.compute_stribeck_friction_coeff(v_roll, HORIZONTAL_CRR_STATIC, HORIZONTAL_CRR_KINETIC, HORIZONTAL_STRIBECK_VEL)
+		var stiction_01 := clampf((mu_eff - HORIZONTAL_CRR_KINETIC) / maxf(HORIZONTAL_CRR_STATIC - HORIZONTAL_CRR_KINETIC, 0.001), 0.0, 1.0)
+		var breakaway_mult := 1.0 if braking else lerpf(1.0, 0.72, stiction_01)
+		var along_rate := (float(prof["brake"]) if braking else float(prof["accel"]) * breakaway_mult) * (1.0 if grounded else 0.35)
 		v_roll = move_toward(v_roll, target_v_roll, along_rate * safe_delta)
 
 		# 2. Slow, stable yaw steering toward the nearer roll-line direction (variant-scaled)
@@ -716,9 +789,11 @@ func apply_pedal_drive(wish_dir: Vector3, sprinting: bool, delta: float) -> void
 
 	# Excite subtle water slosh inertia when braking/accelerating a water barrel
 	if barrel_variant == "water":
-		var dv := absf(v_roll - prev_v_roll) / maxf(safe_delta, 0.001)
+		var a_roll := (v_roll - prev_v_roll) / maxf(safe_delta, 0.001)
+		var dv := absf(a_roll)
 		if dv > 1.2:
 			_water_slosh_energy = clampf(_water_slosh_energy + dv * 0.035 * safe_delta * 6.0, 0.0, 1.0)
+			_water_slosh_vel = clampf(_water_slosh_vel - (a_roll / r) * safe_delta * 0.35, -6.0, 6.0)
 
 	# 3. Apply controlled slow yaw steering directly to basis so cylindrical line-contact friction
 	#    on dock planks never cancels out the player's intentional steering input
@@ -848,18 +923,27 @@ func _tick_diegetic_feedback(state: PhysicsDirectBodyState3D, step: float) -> vo
 		_hollow_resonance_energy *= exp(-HOLLOW_RESONANCE_DECAY * dt)
 		if _hollow_resonance_energy < 0.005:
 			_hollow_resonance_energy = 0.0
-	if _water_slosh_energy > 0.0:
+	if _water_slosh_energy > 0.0 or absf(_water_slosh_angle) > 0.004 or absf(_water_slosh_vel) > 0.004:
 		_water_slosh_phase = fmod(_water_slosh_phase + dt * WATER_SLOSH_FREQ, TAU)
+		# Damped 1-DOF internal fluid pendulum coupled to shell rolling torque
+		var wn := WATER_SLOSH_FREQ
+		var zeta := 0.26
+		var slosh_acc := -(wn * wn) * _water_slosh_angle - 2.0 * zeta * wn * _water_slosh_vel
+		_water_slosh_vel = clampf(_water_slosh_vel + slosh_acc * dt, -8.0, 8.0)
+		_water_slosh_angle = clampf(_water_slosh_angle + _water_slosh_vel * dt, -1.2, 1.2)
 		if state != null and barrel_variant == "water" and _barrel_state == BarrelState.HORIZONTAL and _pedal_active_timer <= 0.0 and not state.sleeping:
 			var axle_raw := state.transform.basis.y
 			var axle_xz := Vector3(axle_raw.x, 0.0, axle_raw.z)
 			if axle_xz.length_squared() > 0.0001:
 				axle_xz = axle_xz.normalized()
-				var slosh_kick := sin(_water_slosh_phase) * _water_slosh_energy * 0.55
+				var slosh_kick := (sin(_water_slosh_phase) * _water_slosh_energy * 0.65) + (_water_slosh_angle * 1.15)
 				state.angular_velocity += axle_xz * (slosh_kick * dt)
 		_water_slosh_energy *= exp(-WATER_SLOSH_DECAY * dt)
 		if _water_slosh_energy < 0.005:
 			_water_slosh_energy = 0.0
+		if _water_slosh_energy == 0.0 and absf(_water_slosh_angle) <= 0.004 and absf(_water_slosh_vel) <= 0.004:
+			_water_slosh_angle = 0.0
+			_water_slosh_vel = 0.0
 	if _powder_tremor_timer > 0.0:
 		_powder_tremor_timer = maxf(0.0, _powder_tremor_timer - dt)
 		if _powder_tremor_timer <= 0.0:
@@ -907,17 +991,21 @@ func _play_upright_rock_impulse(horiz_vel: Vector3, rock_rad: float) -> void:
 
 func _refresh_cached_profiles() -> void:
 	var cfg := get_variant_config()
+	_roll_inertia_cache = get_roll_inertia()
+	_sync_physical_profile()
 	if _barrel_state == BarrelState.HORIZONTAL:
 		_push_profile_cache["max_push_speed"] = float(cfg.get("horiz_push_speed", 2.10))
 		_push_profile_cache["sprint_speed_mult"] = 1.15
 		_push_profile_cache["push_accel"] = float(cfg.get("horiz_push_accel", 10.0))
 		_push_profile_cache["push_mass"] = barrel_mass
+		_push_profile_cache["roll_inertia"] = _roll_inertia_cache
 		_push_profile_cache["rollable"] = true
 	else:
 		_push_profile_cache["max_push_speed"] = float(cfg.get("upright_push_speed", 1.25))
 		_push_profile_cache["sprint_speed_mult"] = 1.10
 		_push_profile_cache["push_accel"] = float(cfg.get("upright_push_accel", 6.8))
 		_push_profile_cache["push_mass"] = barrel_mass
+		_push_profile_cache["roll_inertia"] = _roll_inertia_cache
 		_push_profile_cache["rollable"] = false
 
 	_ride_profile_cache["max_speed"] = float(cfg.get("ride_max_speed", 4.20))
@@ -959,6 +1047,16 @@ func _apply_barrel_state(
 
 	if adjust_transform:
 		_last_haptic_impulse = maxf(_last_haptic_impulse, 0.28)
+		var state_pos := global_position if is_inside_tree() else position
+		var weight_strength := clampf(0.24 + (barrel_mass / 45.0) * 0.36, 0.22, 0.65)
+		FeelFeedback.latch(
+			self,
+			state_pos,
+			&"impact_wood",
+			weight_strength,
+			Vector3.DOWN if _barrel_state == BarrelState.HORIZONTAL else Vector3.UP,
+			{"mass_kg": barrel_mass, "max_feel_dist_m": 10.0}
+		)
 		if _barrel_state == BarrelState.HORIZONTAL:
 			var dir := Vector3(push_dir.x, 0.0, push_dir.z)
 			if dir.length_squared() < 0.0001:
@@ -1127,6 +1225,20 @@ func _stabilize_horizontal_roll(state: PhysicsDirectBodyState3D, step: float) ->
 		var delta_lat := damped_lat - v_lat
 		state.linear_velocity = v + axle_xz * delta_lat
 
+		# Anti-jitter settle on flat surfaces when rolling velocity & spin are near zero
+		var floor_n_y := 1.0
+		for ci in range(state.get_contact_count()):
+			var cn := state.get_contact_local_normal(ci)
+			if cn.y > 0.65:
+				floor_n_y = minf(floor_n_y, cn.y)
+		if floor_n_y > 0.996:
+			var vh_sq := state.linear_velocity.x * state.linear_velocity.x + state.linear_velocity.z * state.linear_velocity.z
+			var spin_abs := absf(state.angular_velocity.dot(axle_xz))
+			if vh_sq < HORIZONTAL_SETTLE_SPEED * HORIZONTAL_SETTLE_SPEED and spin_abs < HORIZONTAL_SETTLE_OMEGA:
+				var settle_k := exp(-HORIZONTAL_SETTLE_DAMP * step)
+				state.linear_velocity = Vector3(state.linear_velocity.x * settle_k, state.linear_velocity.y, state.linear_velocity.z * settle_k)
+				state.angular_velocity *= settle_k
+
 
 func _check_horizontal_impacts(state: PhysicsDirectBodyState3D) -> void:
 	if _impact_cooldown > 0.0:
@@ -1158,6 +1270,13 @@ func _check_horizontal_impacts(state: PhysicsDirectBodyState3D) -> void:
 		_impact_cooldown = IMPACT_COOLDOWN_SEC
 		_last_haptic_impulse = maxf(_last_haptic_impulse, clampf(effective_speed * 0.22, 0.2, 1.0))
 		_trigger_variant_knock_feedback(effective_speed)
+		_sync_physical_profile()
+		FeelFeedback.impact(self, contact_pt, effective_speed, _phys_profile, {
+			"normal": normal,
+			"trauma_mult": 0.65,
+			"punch_mult": 0.026,
+			"cooldown_ms": 140,
+		})
 		impact_detected.emit(effective_speed, collider)
 		if is_instance_valid(self) and is_volatile_impact(effective_speed):
 			volatile_shock.emit(effective_speed, collider, contact_pt)
@@ -1478,3 +1597,51 @@ static func _add_sphere(
 	mi.set_meta(&"whitebox_preserve", true)
 	parent.add_child(mi)
 	return mi
+
+
+# ── Wave 6B-2 Game-Feel Helpers (Profile Sync & Roll Cadence Feedback) ───────
+
+func _init_physical_profile() -> void:
+	_phys_profile = ObjectProfile.new()
+	_phys_profile.material_id = &"wood"
+	_phys_profile.dimensions_m = Vector3(BARREL_DIAMETER, BARREL_HEIGHT, BARREL_DIAMETER)
+	_phys_profile.mass_kg = barrel_mass
+	_phys_profile.rolling_resistance_crr = HORIZONTAL_CRR_KINETIC
+	_phys_profile.acoustic_loudness = 0.72
+
+
+func _sync_physical_profile() -> void:
+	if _phys_profile == null:
+		_init_physical_profile()
+	_phys_profile.mass_kg = barrel_mass
+	match barrel_variant:
+		"empty":
+			_phys_profile.acoustic_loudness = 0.80
+		"water":
+			_phys_profile.acoustic_loudness = 0.62
+		_:
+			_phys_profile.acoustic_loudness = 0.70
+
+
+func _tick_roll_cadence_feedback(state: PhysicsDirectBodyState3D, step: float) -> void:
+	if state.get_contact_count() <= 0:
+		return
+	var v := state.linear_velocity
+	var speed := sqrt(v.x * v.x + v.z * v.z)
+	if not is_finite(speed) or speed < 0.25:
+		return
+	_sync_physical_profile()
+	FeelFeedback.roll_or_slide_tick(
+		self,
+		state.transform.origin,
+		speed,
+		_phys_profile,
+		_roll_cadence_state,
+		step,
+		{
+			"cue": &"wheel_roll_tick",
+			"step_distance": 0.56,
+			"min_speed": 0.25,
+			"player_coupled": _pedal_active_timer > 0.0,
+		}
+	)

@@ -12,6 +12,7 @@ artifacts/
 .env
 .env.*
 !.env.example
+output/
 outputs/subtitles/
 
 # MuseScore backups / temp files (Music/ is user score work)

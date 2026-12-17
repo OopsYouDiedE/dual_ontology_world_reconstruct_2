@@ -812,6 +812,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					_try_place_held()
 				get_viewport().set_input_as_handled()
+			elif mb.button_index == MOUSE_BUTTON_RIGHT:
+				_exit_placing_mode()
+				get_viewport().set_input_as_handled()
 
 
 

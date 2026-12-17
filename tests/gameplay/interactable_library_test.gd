@@ -420,27 +420,6 @@ func _exercise(level: HARNESS, id: String, player: ShoulderPlayer3D) -> void:
 			var worn: Node3D = level._satchel._visual_root
 			check(player.is_ancestor_of(worn) and worn.is_visible_in_tree(), "original satchel follows the wearer")
 			check(level._satchel.equip_to_inventory(inv, player) == 0, "satchel duplicate")
-		"brass_mirror":
-			var mirror: Node = level._standing_mirror_1
-			var plane: Transform3D = mirror._glass_mesh.global_transform
-			var eye := plane * Vector3(0.3, 0.2, -1.7)
-			var reflected := preload("res://framework/rendering/PlanarMirrorPass.gd").reflected_camera(plane, eye)
-			check(reflected.origin.is_equal_approx(plane * Vector3(0.3, 0.2, 1.7)), "eye reflected across mirror")
-			if overview != null:
-				var renderer := root.get_node_or_null("PlanarMirrorPass")
-				check(renderer != null and renderer._slots.size() in [1, 2], "bounded mirror views")
-				if renderer != null:
-					for slot in renderer._slots:
-						check(not slot.camera.get_cull_mask_value(20), "reflection cannot see mirror glass")
-			if overview != null:
-				mirror.set_mirror_yaw_deg(180.0)
-				player.global_position = Vector3(-3.18, 0.01, -2.24)
-				player.pitch = -0.10
-				player.yaw = 0.0
-				await _capture_ui("silver")
-			var angle: float = mirror.mirror_yaw_deg
-			level._on_level_action("rotate_brass_mirror::%d" % mirror.get_instance_id(), {})
-			check(not is_equal_approx(angle, mirror.mirror_yaw_deg), "mirror rotation")
 		"rolling_barrel":
 			var barrel: Node = level._barrel_empty
 			level._on_level_action("tip_barrel::%d" % barrel.get_instance_id(), {})

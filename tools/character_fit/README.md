@@ -1,6 +1,19 @@
 # 换乘层人物工程
 
-入口有[原画与定位](../../docs/design/character_fit/index.html)、[三维模型](../../docs/design/character_fit/studio.html#group)、[图文对照](../../docs/design/character_fit/review.html)和[方法实验](../../docs/design/character_fit/methods.html)。这些页面能直接离线打开。
+入口有[原画与定位](../../docs/design/character_fit/index.html)、[三维模型](../../docs/design/character_fit/studio.html#group)、[图文对照](../../docs/design/character_fit/review.html)和[方法实验](../../docs/design/character_fit/methods.html)。这些页面能直接离线打开。  
+日常发版与 52 骨回归完整 SOP 见 [docs/WORKFLOW.md](../../docs/WORKFLOW.md)（SOP-4）；全局一键校验请运行 `python3 tools/repo/run_all_checks.py`。
+
+## 脚本分层索引（保持原路径以维持零断链）
+
+本目录共包含 **176 个文件**（顶层 141 个脚本/数据 + `atelier/` 35 个子模块）。为保持 Python 顶层 `import`、Node `require('./...')` 以及 `docs/design/character_fit/` 全部外部文档链接 **100% 零断链**，所有历史实验脚本均保留在原路径，不作物理搬迁，而是按职责划分为以下三类（外加支撑主入口的共享核心库与 `atelier/`）：
+
+| 分层类别 | 适用场景 | 代表脚本清单 | 是否纳入日常产线 / CI |
+| :--- | :--- | :--- | :---: |
+| **Production Entrypoints（生产主入口）** | 日常素体校准、逐件试衣、裁片展开、四款游戏皮肤导出、母版构建与步态烘焙 | `dress_rest.cjs`、`dress_clearance.py`、`check_dressing.cjs`、`check_dressing.py`、`cut_source.cjs`、`cut_chart.py`、`game_export.py`、`player_proof.gd`、`bake_gait.gd`、`gait_proof.gd`、`build.py`、`register.py`、`garment_views.py`、`body_weights.py`、`native_actions.py`、`anatomy_fit.py`、`pack_actions.py` | **是**（日常产线核心入口） |
+| **Verification Scripts（专项验收与出图脚本）** | 缝线/母版/交错体检、镜框与脸型校验、动作采样核对、布料量化审计、图文对照打印与数学单测 | `verify_blend.py`、`verify_pattern.py`、`verify_seams.py`、`verify_tailoring.py`、`check_intersections.py`、`check_face.cjs`、`check_face.py`、`check_actions.cjs`、`check_actions.py`、`check_drivers.cjs`、`check_drivers.py`、`check_cloth.cjs`、`cloth_audit.py`、`audit_heads.py`、`measure.py`、`mesh_check.py`、`body_review.cjs`、`body_actions.cjs`、`compare_actions.cjs`、`print_review.cjs`、`turntable.js`、`test_net_spline.py` | **按需 / 修改母版或蒙皮后必跑** |
+| **Archived R&D Experiments（历史研究与对照实验）** | 早期方法对比、布料求解器实验、单视角/深度/SfM 重建探索与礼服/衬衫专项试错 | `bs_*`（13 个：`bs_build.ps1`、`bs_motion.py`、`bs_speed.py` 等）、`formal_*`（14 个：`formal_bs.py`、`formal_drive.py`、`formal_trim.py` 等）、`cloth_stark*`、`cloth_vbd.py`、`cloth_trial.py`、`cloth_compare.py`、`cloth_report.py`、`cloth_seams.ps1`、`cloth_views.cjs`、`sfm_check.py`、`depth_fit.py`、`learned_surfaces.py`、`compare_geometry.py`、`prior_check.py`、`video_probe.py`、`visibility.py`、`soma_source.py`、`comparison_fixture.py`、`detective_*`、`tailcoat_net.py`、`trouser_net.py`、`shirt_*`、`check_formal_net.py`、`check_net.py`、`check_quer.py`、`check_shirt_drape.py`、`fastening_*`、`fold_bake.py`、`register_motion.py`、`report.py`、`calibration.cjs`、`snapshot_frames.cjs` | **否**（历史对照归档，仅复现实验时调用） |
+
+> **共享核心库（Shared Libraries）**：`sewing.py`、`clearance.py`、`figure.py`、`human.py`、`wardrobe.py`、`pattern.py`、`tailor.py`、`dressing.py`、`conform.py`、`continuity.py`、`dimensions.py`、`finishing.py`、`gesture.py`、`hair_shell.py`、`coiffure.py`、`pigment.py`、`pinna.py`、`soma_face.py`、`soma_fit.py`、`cameras.py`、`views.py`、`orbit.py`、`action_views.py`、`net_layout.py`、`net_spline.py`、`release.py`、`bake_face.js`、`bake_hair.js`、`proof.js`、`studio_art.js` 与 `atelier/` 目录，供上述入口脚本直接 `import` / `require`，请勿随意改名或移动。
 
 ## 校准素体逐件试衣
 

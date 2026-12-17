@@ -18,6 +18,8 @@ const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/Academ
 const ACADEMY_HOTSPOT_SCRIPT := preload("res://framework/interaction/AcademyHotspot.gd")
 const ITEM_DATA_SCRIPT := preload("res://framework/inventory/InventoryItemData.gd")
 const SWIVEL_CHAIR_SCENE_PATH := "res://interactables/furniture/swivel_chair/SwivelChair.tscn"
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
+const SpringMath := preload("res://framework/math/SecondOrderDynamics.gd")
 
 # ── Physical & Geometric Dimensions (meters / kg) ────────────────────────────
 const DEFAULT_COLLISION_LAYER: int = 4
@@ -132,6 +134,9 @@ var _seat_yaw: float = 0.0
 var _seat_angular_vel: float = 0.0
 var _seat_settle_offset: float = 0.0
 var _seat_settle_vel: float = 0.0
+var _seat_dip_spring: SpringMath = SpringMath.new(5.6, 0.56, 0.65, 0.0)
+var _seat_dip_target: float = 0.0
+var _caster_roll_cadence: Dictionary = {"dist": 0.0}
 var _collar_glint_timer: float = 0.0
 var _haptic_impulse: float = 0.0
 var _mount_grace_timer: float = 0.0
@@ -610,12 +615,20 @@ func enter_sit_and_scoot(rider: Node3D) -> bool:
 	var rider_fwd := -rider_xf.basis.z
 	if "yaw" in rider:
 		rider_fwd = Vector3.FORWARD.rotated(Vector3.UP, rider.yaw)
+	var prev_yaw := _seat_yaw
 	_seat_angular_vel = 0.0
 	rider_fwd.y = 0.0
 	if rider_fwd.length_squared() > 0.0001:
 		var local_fwd := self_xf.basis.inverse() * rider_fwd.normalized()
 		_seat_yaw = atan2(-local_fwd.x, -local_fwd.z)
-		_apply_seat_pivot_transform()
+		_seat_angular_vel = clampf(angle_difference(prev_yaw, _seat_yaw) * 0.25, -0.8, 0.8)
+	# Rider weight pneumatic dip spring + tactile cushion settle
+	_seat_dip_target = -0.014
+	_seat_dip_spring.impulse(-0.22)
+	_haptic_impulse = maxf(_haptic_impulse, 0.36)
+	_apply_seat_pivot_transform()
+	if not Engine.is_editor_hint() and is_inside_tree():
+		FeelFeedback.latch(self, global_position, &"impact_fabric", 0.34, Vector3.DOWN, {"mass_kg": CHAIR_MASS})
 	_sync_interactable()
 	sit_started.emit(rider)
 	return true
@@ -632,6 +645,19 @@ func exit_sit_and_scoot(dismount_offset: Vector3 = Vector3.ZERO) -> Vector3:
 
 	var safe_offset := dismount_offset if dismount_offset.is_finite() else Vector3.ZERO
 	var dismount_pos := compute_safe_dismount_position(safe_offset, prev_rider)
+	# Pneumatic decompression rebound + gentle backward caster push-back & bearing spin coast
+	_seat_dip_target = 0.0
+	_seat_dip_spring.impulse(0.24)
+	_haptic_impulse = maxf(_haptic_impulse, 0.28)
+	var seat_xf := get_seat_world_transform()
+	var seat_fwd := Vector3(-seat_xf.basis.z.x, 0.0, -seat_xf.basis.z.z)
+	seat_fwd = seat_fwd.normalized() if seat_fwd.length_squared() > 0.0001 else Vector3.FORWARD
+	if not Engine.is_editor_hint() and is_inside_tree() and not freeze and not _carried:
+		sleeping = false
+		apply_central_impulse(-seat_fwd * 0.45 * mass)
+		if absf(_seat_angular_vel) < 0.35:
+			_seat_angular_vel = 0.85 if (_seat_yaw >= 0.0) else -0.85
+		FeelFeedback.latch(self, global_position, &"wheel_roll_tick", 0.26, -seat_fwd, {"mass_kg": CHAIR_MASS})
 	if is_instance_valid(prev_rider) and not prev_rider.is_queued_for_deletion():
 		sit_ended.emit(prev_rider, dismount_pos)
 	return dismount_pos
@@ -892,8 +918,9 @@ func steer_seat(world_yaw: float, delta: float) -> void:
 func _step_seat_spin(delta: float) -> void:
 	if absf(_seat_angular_vel) > 0.001:
 		_seat_yaw = wrapf(_seat_yaw + _seat_angular_vel * delta, -PI, PI)
-		_seat_angular_vel *= exp(-SEAT_SPIN_DAMP * delta)
-		if absf(_seat_angular_vel) < 0.015:
+		var spin_damp := SEAT_SPIN_DAMP if _occupied else (SEAT_SPIN_DAMP * 0.42)
+		_seat_angular_vel *= exp(-spin_damp * delta)
+		if absf(_seat_angular_vel) < 0.012:
 			_seat_angular_vel = 0.0
 		_apply_seat_pivot_transform()
 
@@ -910,6 +937,7 @@ func _step_tactile_feedback(delta: float) -> void:
 	if not is_finite(delta) or delta <= 0.0:
 		return
 	var dt := minf(delta, MAX_STEP_DELTA)
+	var seat_y_dirty := false
 	if absf(_seat_settle_offset) > 0.0001 or absf(_seat_settle_vel) > 0.0005:
 		var spring_acc := -220.0 * _seat_settle_offset - 22.0 * _seat_settle_vel
 		_seat_settle_vel += spring_acc * dt
@@ -917,8 +945,16 @@ func _step_tactile_feedback(delta: float) -> void:
 		if absf(_seat_settle_offset) < 0.0002 and absf(_seat_settle_vel) < 0.002:
 			_seat_settle_offset = 0.0
 			_seat_settle_vel = 0.0
-		if is_instance_valid(_seat_pivot):
-			_seat_pivot.position.y = (seat_height - SEAT_TOP_OFFSET_FROM_PIVOT) + _seat_settle_offset
+		seat_y_dirty = true
+	if not _seat_dip_spring.is_settled(_seat_dip_target, 0.0003, 0.0015):
+		_seat_dip_spring.step(dt, _seat_dip_target)
+		seat_y_dirty = true
+	if seat_y_dirty and is_instance_valid(_seat_pivot):
+		var dip_off := clampf(_seat_dip_spring.y, -0.028, 0.014)
+		_seat_pivot.position.y = (seat_height - SEAT_TOP_OFFSET_FROM_PIVOT) + _seat_settle_offset + dip_off
+	if not _carried and not freeze:
+		var roll_spd := Vector2(linear_velocity.x, linear_velocity.z).length()
+		FeelFeedback.roll_or_slide_tick(self, global_position, roll_spd, null, _caster_roll_cadence, dt, {"cue": &"wheel_roll_tick", "step_distance": 0.42, "min_speed": 0.35, "player_coupled": _occupied, "silent_ecology": true})
 
 	if _collar_glint_timer > 0.0:
 		_collar_glint_timer = maxf(0.0, _collar_glint_timer - dt)
@@ -934,7 +970,8 @@ func _step_tactile_feedback(delta: float) -> void:
 func _apply_seat_pivot_transform() -> void:
 	var pivot_y := seat_height - SEAT_TOP_OFFSET_FROM_PIVOT
 	if is_instance_valid(_seat_pivot):
-		_seat_pivot.position = Vector3(0.0, pivot_y + _seat_settle_offset, 0.0)
+		var dip_off := clampf(_seat_dip_spring.y, -0.028, 0.014)
+		_seat_pivot.position = Vector3(0.0, pivot_y + _seat_settle_offset + dip_off, 0.0)
 		_seat_pivot.rotation = Vector3(0.0, _seat_yaw, 0.0)
 	if is_instance_valid(_backrest_collision):
 		var back_local := Vector3(sin(_seat_yaw) * 0.265, pivot_y + 0.308, cos(_seat_yaw) * 0.265)

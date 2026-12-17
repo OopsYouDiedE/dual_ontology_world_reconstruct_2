@@ -42,6 +42,12 @@ extends Resource
 @export_range(0, 0.5, 0.01, "suffix:s") var coyote_time := 0.12
 ## 落地前预输入窗口（默认 0.12）。
 @export_range(0.01, 0.5, 0.01, "suffix:s") var jump_buffer_time := 0.12
+## 上升阶段重力倍率（默认 1.0）。
+@export_range(0.5, 3.0, 0.05) var jump_rise_gravity_mult := 1.0
+## 下落阶段重力倍率，增强落地干脆度而不影响起跳高度（默认 1.45）。
+@export_range(0.5, 4.0, 0.05) var jump_fall_gravity_mult := 1.45
+## 提前松开跳跃键时的上升重力倍率，默认 1.0 保持点按满跳兼容，可按关卡上调实现短跳。
+@export_range(0.5, 4.0, 0.05) var jump_low_gravity_mult := 1.0
 ## 启用独立的慢走和跑步速度（默认 false）。
 @export var two_speed_mode := false
 ## 双速慢走（默认 1.18）。
@@ -142,3 +148,7 @@ extends Resource
 @export_range(0.1, 4, 0.05, "suffix:m/s") var anim_walk_ref := 1.05
 ## 跑步动画的参考速度，应高于行走参考速度（默认 2.45）。
 @export_range(0.2, 8, 0.05, "suffix:m/s") var anim_run_ref := 2.45
+## 脱离载具/摆荡/爬梯后的土狼跳宽限时间（默认 0.14）。
+@export_range(0.0, 0.35, 0.01, "suffix:s") var dismount_coyote_time := 0.14
+## 机关与道具动作预输入窗口（默认 0.14）。
+@export_range(0.0, 0.35, 0.01, "suffix:s") var prop_action_buffer_time := 0.14

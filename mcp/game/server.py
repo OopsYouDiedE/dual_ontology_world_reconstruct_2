@@ -16,10 +16,14 @@ from mcp.server.fastmcp import FastMCP, Image
 import environment
 
 ROOT = environment.ROOT
+SCENE = "res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn"
 SCENES = {
     "1-1": SCENE,
     "level1": SCENE,
-    "controller_showcase": "res://levels/sandbox/test_controller_showcase/test_controller_showcase.tscn",
+    "controller_showcase": SCENE,
+    "print_inspection": "res://levels/sandbox/test_print_inspection/test_print_inspection.tscn",
+    "street_print": "res://levels/sandbox/test_street_print/test_street_print.tscn",
+    "interaction_gallery": "res://levels/sandbox/test_综合_交互演示厅/test_综合_交互演示厅.tscn",
 }
 AUTOLOAD = 'GameMcp="*res://mcp/game/GameControl.gd"'
 RENDERERS = ("forward_plus", "gl_compatibility")
@@ -34,6 +38,8 @@ def pick_renderer(value=None):
 
 
 def readiness(scene_key="1-1"):
+    if scene_key not in SCENES:
+        raise ValueError(f"Unknown scene {scene_key!r}; valid scenes: {sorted(SCENES)}")
     scene = SCENES[scene_key]
     project = (ROOT / "project.godot").read_text(encoding="utf-8-sig")
     match = re.search(r"(?ms)^\[autoload\][^\S\n]*\n(.*?)(?=^\[|\Z)", project)
@@ -50,6 +56,8 @@ def readiness(scene_key="1-1"):
 
 class Run:
     def __init__(self, seed, *, scene_key="1-1", eval_review=False, eval_rehearse_warning=None, scene_args=(), renderer=None):
+        if scene_key not in SCENES:
+            raise ValueError(f"Unknown scene {scene_key!r}; valid scenes: {sorted(SCENES)}")
         self.scene = SCENES[scene_key]
         self.renderer = pick_renderer(renderer)
         godot = Path(environment.resolve_godot()).resolve()
@@ -171,9 +179,9 @@ def game_server():
 
     @server.tool(structured_output=False)
     def on(seed: int = 1, screenshot: bool = True,
-           scene: Literal["1-1", "1-2", "1-3", "level1", "level2", "level3",
-                          "controller_showcase", "observation_testbed",
-                          "quantum_rule_testbed", "spin_rule_testbed"] = "1-1",
+           scene: Literal["1-1", "level1", "controller_showcase",
+                          "print_inspection", "street_print",
+                          "interaction_gallery"] = "1-1",
            eval_review: bool = False, renderer: Literal["forward_plus", "gl_compatibility"] = "forward_plus"):
         """Open the selected test scene in a real window (Forward+ by default) with an isolated user profile."""
         nonlocal run

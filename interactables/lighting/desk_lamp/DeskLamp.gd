@@ -5,6 +5,7 @@ extends InteractablePropBase
 signal lamp_toggled(enabled: bool)
 signal lit_targets_changed(lit_nodes: Array)
 
+const SpringMath := preload("res://framework/math/SecondOrderDynamics.gd")
 const LIT_GROUP: StringName = &"lit_objects"
 const META_LIT: StringName = &"lit_by_lamp"
 const META_INTENSITY: StringName = &"lit_intensity"
@@ -99,19 +100,25 @@ var _own_rids: Array[RID] = []
 var _lit_targets: Dictionary = {}
 var _scan_accum: float = 0.0
 var _pending_rescans: int = 0
+var _pull_chain_pivot: Node3D = null
+var _filament_spring: SpringMath = SpringMath.new(6.2, 0.90, 0.15, 1.0)
+var _chain_spring: SpringMath = SpringMath.new(8.0, 0.42, 0.85, 0.0)
+var _filament_level: float = 1.0
 
 
 func _ready() -> void:
+	prop_material = &"brass"
 	if title_key.is_empty() or title_key == DEFAULT_TITLE_KEY:
 		title_key = "[ID:desk_lamp_title]"
 	if verb_key.is_empty() or verb_key == DEFAULT_VERB_KEY:
 		verb_key = "[ID:desk_lamp_toggle]"
 	visual_state = "on" if is_on else "off"
+	_filament_level = 1.0 if is_on else 0.0
+	_filament_spring.reset(_filament_level, 0.0)
+	_chain_spring.reset(0.0, 0.0)
 	super._ready()
 	_apply_lamp_visuals()
 	if not Engine.is_editor_hint():
-		if action_id.get_slice("::", 0) == "photo_lamp":
-			configure_interactable("photo_lamp::%d" % get_instance_id(), title_key, verb_key, "", true, Vector3.UP * 0.28)
 		set_physics_process(true)
 		call_deferred(&"force_rescan")
 
@@ -192,9 +199,13 @@ func _build_visuals() -> void:
 	bulb.set_meta(&"whitebox_preserve", true)
 	shade_holder.add_child(bulb)
 
-	# Pull chain
-	_add_cyl(_head_pivot, "PullChain", 0.002, 0.002, 0.085, Vector3(0.022, 0.008, -0.085), brass_bright, 8)
-	_add_cyl(_head_pivot, "PullAcorn", 0.006, 0.004, 0.014, Vector3(0.022, -0.038, -0.085), brass_dark, 10)
+	# Pull chain (pivoted so switch click gives a crisp downward tug & settle)
+	_pull_chain_pivot = Node3D.new()
+	_pull_chain_pivot.name = "PullChainPivot"
+	_pull_chain_pivot.position = Vector3(0.022, 0.050, -0.085)
+	_head_pivot.add_child(_pull_chain_pivot)
+	_add_cyl(_pull_chain_pivot, "PullChain", 0.002, 0.002, 0.085, Vector3(0.0, -0.042, 0.0), brass_bright, 8)
+	_add_cyl(_pull_chain_pivot, "PullAcorn", 0.006, 0.004, 0.014, Vector3(0.0, -0.088, 0.0), brass_dark, 10)
 
 	# Main directional beam spotlight aimed forward-downward (-Z)
 	_beam_spot = SpotLight3D.new()
@@ -220,30 +231,41 @@ func _build_visuals() -> void:
 
 
 func _apply_lamp_visuals() -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		_filament_level = 1.0 if is_on else 0.0
+		_filament_spring.reset(_filament_level, 0.0)
+	_apply_filament_visuals(_filament_level)
+
+
+func _apply_filament_visuals(level: float) -> void:
+	var lvl := clampf(level, 0.0, 1.15)
+	var active_glow := lvl > 0.008
+	var warm_amber := Color(1.0, 0.56, 0.24, 1.0)
+	var current_color := warm_amber.lerp(light_color, clampf(lvl, 0.0, 1.0))
 	if is_instance_valid(_beam_spot):
-		_beam_spot.visible = is_on
-		_beam_spot.light_color = light_color
-		_beam_spot.light_energy = light_energy if is_on else 0.0
+		_beam_spot.visible = active_glow or is_on
+		_beam_spot.light_color = current_color
+		_beam_spot.light_energy = light_energy * maxf(lvl, 0.0)
 		_beam_spot.spot_range = beam_range
 		_beam_spot.spot_angle = beam_angle_deg
 		_beam_spot.spot_attenuation = spot_attenuation
 		_beam_spot.spot_angle_attenuation = spot_angle_attenuation
 	if is_instance_valid(_warm_fill):
-		var spill_on := is_on and enable_bulb_spill and bulb_spill_energy_ratio > 0.0
+		var spill_on := (active_glow or is_on) and enable_bulb_spill and bulb_spill_energy_ratio > 0.0
 		_warm_fill.visible = spill_on
-		_warm_fill.light_color = light_color
-		_warm_fill.light_energy = (light_energy * bulb_spill_energy_ratio) if spill_on else 0.0
+		_warm_fill.light_color = current_color
+		_warm_fill.light_energy = (light_energy * bulb_spill_energy_ratio * maxf(lvl, 0.0)) if spill_on else 0.0
 		_warm_fill.omni_range = bulb_spill_range
 		_warm_fill.omni_attenuation = bulb_spill_attenuation
 	if _bulb_mat != null:
-		_set_mat_color(_bulb_mat, Color(1.0, 0.94, 0.78) if is_on else Color(0.45, 0.43, 0.39), 2.8 if is_on else 0.0)
+		_set_mat_color(_bulb_mat, Color(0.45, 0.43, 0.39).lerp(Color(1.0, 0.94, 0.78), clampf(lvl, 0.0, 1.0)), 2.8 * maxf(lvl, 0.0))
 	if _shade_inner_mat != null:
-		_set_mat_color(_shade_inner_mat, Color(0.98, 0.92, 0.74) if is_on else Color(0.28, 0.32, 0.28), 0.95 if is_on else 0.0)
+		_set_mat_color(_shade_inner_mat, Color(0.28, 0.32, 0.28).lerp(Color(0.98, 0.92, 0.74), clampf(lvl, 0.0, 1.0)), 0.95 * maxf(lvl, 0.0))
 	if _green_glass_mat != null:
 		_green_glass_mat.albedo_color = Color(0.08, 0.34, 0.19)
-		_green_glass_mat.emission_enabled = is_on
+		_green_glass_mat.emission_enabled = active_glow
 		_green_glass_mat.emission = Color(0.06, 0.26, 0.13)
-		_green_glass_mat.emission_energy_multiplier = 0.22 if is_on else 0.0
+		_green_glass_mat.emission_energy_multiplier = 0.22 * maxf(lvl, 0.0)
 
 
 func apply_visual_state(state: String) -> void:
@@ -260,6 +282,13 @@ func toggle() -> void:
 func set_lamp_on(enabled: bool) -> void:
 	if is_on == enabled:
 		return
+	if not Engine.is_editor_hint() and is_inside_tree():
+		_filament_spring.configure(5.8 if enabled else 4.6, 0.88 if enabled else 0.96, 0.25 if enabled else 0.0)
+		if enabled and _filament_level < 0.12:
+			_filament_level = 0.12
+			_filament_spring.reset(0.12, 1.8)
+		_chain_spring.impulse(-0.18 if enabled else -0.14)
+		emit_feel_latch(&"switch_toggle", 0.38, Vector3.DOWN, {"mass_kg": 1.2})
 	is_on = enabled
 	lamp_toggled.emit(is_on)
 
@@ -285,6 +314,21 @@ func get_lit_intensity(target: Node3D) -> float:
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+	var dt := minf(maxf(delta, 0.0), 0.05)
+	var target_lvl := 1.0 if is_on else 0.0
+	if not _filament_spring.is_settled(target_lvl, 0.001, 0.004) or absf(_filament_level - target_lvl) > 0.001:
+		_filament_level = clampf(_filament_spring.step(dt, target_lvl), 0.0, 1.08)
+		if _filament_spring.is_settled(target_lvl, 0.001, 0.004):
+			_filament_level = target_lvl
+			_filament_spring.reset(target_lvl, 0.0)
+		_apply_filament_visuals(_filament_level)
+	if is_instance_valid(_pull_chain_pivot) and not _chain_spring.is_settled(0.0, 0.0004, 0.002):
+		var pull_y := clampf(_chain_spring.step(dt, 0.0), -0.016, 0.008)
+		_pull_chain_pivot.position.y = 0.050 + pull_y
+		_pull_chain_pivot.rotation.z = clampf(_chain_spring.yd * 0.45, -0.22, 0.22)
+		if _chain_spring.is_settled(0.0, 0.0004, 0.002):
+			_pull_chain_pivot.position.y = 0.050
+			_pull_chain_pivot.rotation.z = 0.0
 	if _pending_rescans > 0:
 		_pending_rescans -= 1
 		_scan_accum = 0.0

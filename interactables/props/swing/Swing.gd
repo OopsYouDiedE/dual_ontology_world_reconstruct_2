@@ -14,6 +14,8 @@ const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 ##   - +Z: backward swing direction (negative swing angle theta < 0 swings backward to +Z).
 
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
+const SpringDynamics := preload("res://framework/math/SecondOrderDynamics.gd")
 
 const LAYER_WORLD: int = 1
 const LAYER_PLAYER: int = 2
@@ -49,6 +51,16 @@ const MAX_IMPACT_LAT_OMEGA: float = 2.4
 const SLEEP_ANGLE_EPS: float = 0.0004
 const SLEEP_OMEGA_EPS: float = 0.0012
 const SLEEP_LAT_OMEGA_EPS: float = 0.0015
+const PUMP_BUFFER_SEC: float = 0.22
+const BRAKE_HOLD_THRESHOLD_SEC: float = 0.20
+const RHYTHM_BONUS_MAX: float = 0.18
+const APEX_COYOTE_SEC: float = 0.22
+const IDEAL_LAUNCH_ELEV_RAD: float = deg_to_rad(38.0)
+const RELEASE_EXEMPT_SEC: float = 0.28
+const DISMOUNT_COYOTE_GRACE_SEC: float = 0.18
+const MOUNT_BLEND_MIN_SEC: float = 0.12
+const MOUNT_BLEND_MAX_SEC: float = 0.22
+const PEAK_FOV_PULSE_COOLDOWN_SEC: float = 0.65
 
 signal player_mounted(player: Node3D)
 signal player_dismounted(player: Node3D, launch_velocity: Vector3)
@@ -112,7 +124,8 @@ const REFERENCE_LENGTH := 2.25
 
 @export_range(0.5, 2.5, 0.05) var launch_momentum_scale: float = 1.35
 @export_range(0.5, 6.0, 0.1) var launch_jump_boost: float = 2.6
-@export var auto_read_input: bool = true
+## Deprecated compatibility flag; rider input is routed exclusively through ShoulderPlayer3D / InteractableTest.
+@export var auto_read_input: bool = false
 
 @export var title_key: String = "[ID:prop_swing_title]":
 	set(value):
@@ -149,12 +162,39 @@ var _last_haptic_impulse: float = 0.0
 var _remount_cooldown: float = 0.0
 var _input_debounce_timer: float = 0.0
 var _prev_space_pressed: bool = false
-var _prev_interact_pressed: bool = false
 var _impact_cooldowns: Dictionary = {}
 var _expired_cooldown_keys: Array[int] = []
 var _overlapping_body_count: int = 0
 var _creak_audio_dict: Dictionary = {}
 var _telemetry_dict: Dictionary = {}
+
+# Wave 6B-3 game-feel dynamics, forgiving pump phase, apex coyote & anti-snag state
+var _seat_dip_spring: SecondOrderDynamics = SpringDynamics.new(3.2, 0.72, 1.0, 0.0)
+var _tautness_spring: SecondOrderDynamics = SpringDynamics.new(5.5, 0.88, 1.0, 0.0)
+var _lean_spring: SecondOrderDynamics = SpringDynamics.new(4.2, 0.85, 1.0, 0.0)
+var _buffered_pump_dir: float = 0.0
+var _buffered_pump_timer: float = 0.0
+var _opposite_hold_timer: float = 0.0
+var _last_pump_sign: float = 0.0
+var _held_across_apex: bool = false
+var _rhythm_combo: float = 0.0
+var _coyote_timer: float = 0.0
+var _coyote_peak_vel: Vector3 = Vector3.ZERO
+var _coyote_peak_sweet: float = 0.0
+var _mount_blend_t: float = 1.0
+var _mount_dur: float = 0.16
+var _mount_start_pos: Vector3 = Vector3.ZERO
+var _mount_dip_fired: bool = true
+var _creak_cadence_state: Dictionary = {}
+var _peak_pulse_cooldown: float = 0.0
+var _was_in_sweet_spot: bool = false
+var _last_turnaround_omega_sign: float = 0.0
+var _frame_colliders: Array[PhysicsBody3D] = []
+var _release_exemptions: Array[Dictionary] = []
+var _rope_meshes: Array[MeshInstance3D] = []
+var _rope_base_len: float = 2.2
+var _bottom_ferrules: Array[MeshInstance3D] = []
+var _chain_holders: Array[Node3D] = []
 
 var _mounted_player: Node3D = null
 var _saved_player_collision_layer: int = 0
@@ -191,6 +231,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_clear_all_release_exemptions()
 	if _mounted_player != null:
 		var p := _mounted_player
 		_mounted_player = null
@@ -216,29 +257,14 @@ func _physics_process(delta: float) -> void:
 		_input_debounce_timer = maxf(0.0, _input_debounce_timer - delta)
 
 	_tick_impact_cooldowns(delta)
+	_tick_release_exemptions(delta)
 
 	var pump_input := 0.0
 	if is_mounted():
 		if _has_external_pump_override:
 			pump_input = _external_pump_input
-		elif auto_read_input:
-			pump_input = _poll_pump_input() * _rider_sign
-			var space_now := _is_jump_pressed()
-			var interact_now := _is_interact_pressed()
-			if _input_debounce_timer <= 0.0:
-				if space_now and not _prev_space_pressed:
-					_prev_space_pressed = true
-					dismount_and_launch()
-					pump_input = 0.0
-				elif interact_now and not _prev_interact_pressed:
-					_prev_interact_pressed = true
-					dismount_gentle()
-					pump_input = 0.0
-			_prev_space_pressed = space_now
-			_prev_interact_pressed = interact_now
 	else:
 		_prev_space_pressed = false
-		_prev_interact_pressed = false
 		_last_pump_resonance = 0.0
 
 	step_pendulum(delta, pump_input)
@@ -273,9 +299,8 @@ func step_pendulum(delta: float, pump_input: float = NAN) -> void:
 	for _i in range(PHYSICS_SUBSTEPS):
 		var gravity_alpha := -(GRAVITY / eff_len) * sin(_swing_angle)
 		var damp_alpha := -damping_rate * _angular_velocity - QUADRATIC_DRAG * absf(_angular_velocity) * _angular_velocity
-		# Apply the same tangential effort at every length. Drag and timing
-		# set the attainable height, with no braking at a prescribed angle.
-		var pump_alpha := _compute_pump_acceleration(u, omega_natural) * length_ratio
+		# Apply length-normalized forgiving phase pumping with nonlinear energy shaping.
+		var pump_alpha := _compute_pump_acceleration(u, omega_natural, dt) * length_ratio
 		var total_alpha := gravity_alpha + damp_alpha + pump_alpha
 
 		# Symplectic (semi-implicit) Euler: unconditionally stable for damped oscillators at 60-120 Hz.
@@ -300,55 +325,121 @@ func step_pendulum(delta: float, pump_input: float = NAN) -> void:
 		_lateral_angle = 0.0
 		_lateral_omega = 0.0
 
+	_tick_release_exemptions(dt_total)
+	_update_apex_coyote(dt_total, omega_natural)
 	_update_seat_micro_dip(dt_total)
-	_update_rope_tautness(eff_len)
+	_update_rope_tautness(eff_len, dt_total)
+	var lean_target := (u * _rider_sign * deg_to_rad(10.0)) if is_mounted() else 0.0
+	_lean_spring.step(dt_total, lean_target)
 	if _last_haptic_impulse > 0.0:
 		_last_haptic_impulse = maxf(0.0, _last_haptic_impulse - dt_total * 4.5)
 
 	_update_shackle_rhythm_pulse(dt_total)
 	_apply_pendulum_pose()
+	_advance_mount_blend(dt_total)
 	_sync_mounted_player_transform()
+	_update_feel_feedback_and_creak(dt_total, eff_len, omega_natural)
 	_evaluate_sleep_state()
 
 
-func _compute_pump_acceleration(u: float, omega_natural: float) -> float:
-	if absf(u) < 0.01 or not is_mounted():
+func _compute_pump_acceleration(u: float, omega_natural: float, dt: float = 0.0083) -> float:
+	if not is_mounted():
+		_last_pump_resonance = 0.0
+		_rhythm_combo = 0.0
+		_buffered_pump_timer = 0.0
+		_opposite_hold_timer = 0.0
+		_held_across_apex = false
+		return 0.0
+
+	var safe_omega_nat := maxf(omega_natural, 0.25)
+	var omega_hat := _angular_velocity / safe_omega_nat
+	var energy_norm := (1.0 - cos(_swing_angle)) + 0.5 * omega_hat * omega_hat
+
+	if _buffered_pump_timer > 0.0:
+		_buffered_pump_timer = maxf(0.0, _buffered_pump_timer - dt)
+	_rhythm_combo = maxf(0.0, _rhythm_combo - dt * 0.16)
+
+	# Track rhythmic W<->S switch near turnaround apex & pre-turnaround input buffer.
+	var u_sign := signf(u) if absf(u) >= 0.15 else 0.0
+	if u_sign == 0.0:
+		_held_across_apex = false
+		_opposite_hold_timer = 0.0
+	elif u_sign != _last_pump_sign:
+		_held_across_apex = false
+		_opposite_hold_timer = 0.0
+		if absf(omega_hat) < 0.28 and absf(_swing_angle) > 0.14 and u_sign * (-signf(_swing_angle)) > 0.0:
+			_rhythm_combo = minf(_rhythm_combo + 0.34, 1.0)
+			_trigger_seat_dip(0.012 * (0.6 + 0.4 * _rhythm_combo))
+		_buffered_pump_dir = u_sign
+		_buffered_pump_timer = PUMP_BUFFER_SEC
+		_last_pump_sign = u_sign
+
+	# Consume buffered turnaround tap if player released slightly early at the crest.
+	var eff_u := u
+	if absf(eff_u) < 0.01 and _buffered_pump_timer > 0.0 and absf(omega_hat) < 0.16 and absf(_swing_angle) > 0.12:
+		if _buffered_pump_dir * (-signf(_swing_angle)) > 0.0:
+			eff_u = _buffered_pump_dir
+
+	if absf(eff_u) < 0.01:
 		_last_pump_resonance = 0.0
 		return 0.0
 
 	var eff_pump := pump_accel * _rider_sprint_mult
+	# Nonlinear energy injection: snappy low-amplitude kick-off + smooth high-arc energy cap.
+	var kickoff_gain := lerpf(1.22, 1.0, smoothstep(0.0, 0.20, energy_norm))
+	var high_arc_cap := lerpf(1.0, 0.84, smoothstep(1.85, 3.0, energy_norm))
+	var nl_gain := kickoff_gain * high_arc_cap * (1.0 + RHYTHM_BONUS_MAX * _rhythm_combo)
 
 	# Kick-off from rest so player can initiate swinging immediately with W or S.
-	if absf(_swing_angle) < 0.06 and absf(_angular_velocity) < 0.22:
-		_last_pump_resonance = 0.65
-		return u * eff_pump * 0.85
+	if absf(_swing_angle) < 0.07 and absf(omega_hat) < 0.12:
+		_opposite_hold_timer = 0.0
+		_last_pump_resonance = 0.72
+		return eff_u * eff_pump * 0.88 * nl_gain
 
-	var dir_product := u * _angular_velocity
-	var bottom_weight := clampf(cos(_swing_angle), 0.25, 1.0)
+	var dir_product := eff_u * omega_hat
+	var clamped_theta := minf(absf(_swing_angle), PI * 0.5)
+	var bottom_weight := maxf(0.30, pow(cos(clamped_theta * 0.80), 1.6))
 	if dir_product > 0.0:
-		# In-phase pumping: strongest energy injection near bottom of arc, smoothly tapers near peak.
-		var speed_factor := clampf(absf(_angular_velocity) / maxf(omega_natural * 0.8, 0.5), 0.35, 1.0)
-		var resonance := clampf(bottom_weight * (0.65 + 0.35 * speed_factor), 0.25, 1.0)
+		# In-phase pumping: length-invariant speed factor with forgiving phase window.
+		_opposite_hold_timer = 0.0
+		_held_across_apex = false
+		var speed_factor := clampf(absf(omega_hat) / 0.78, 0.45, 1.0)
+		var resonance := clampf(bottom_weight * (0.66 + 0.34 * speed_factor), 0.28, 1.0)
 		_last_pump_resonance = resonance
-		return u * eff_pump * resonance
-	elif absf(_angular_velocity) < 0.14:
-		# Turning point assist when player pumps in the direction of the upcoming return swing.
+		return eff_u * eff_pump * resonance * nl_gain
+	elif absf(omega_hat) < 0.12:
+		# Length-invariant turning point assist when pumping in the direction of the return swing.
 		var toward_center := -signf(_swing_angle)
-		if u * toward_center > 0.0:
-			_last_pump_resonance = 0.72
-			return u * eff_pump * 0.72
+		if eff_u * toward_center > 0.0:
+			_opposite_hold_timer = 0.0
+			_last_pump_resonance = 0.78
+			return eff_u * eff_pump * 0.78 * nl_gain
 		# Forgiving coast if player is still holding the same key right across the apex.
+		_held_across_apex = true
 		_last_pump_resonance = 0.0
 		return 0.0
-	elif u * _swing_angle > 0.0 and absf(_swing_angle) > 0.30 and absf(_angular_velocity) < 0.55:
+	elif eff_u * _swing_angle > 0.0 and absf(_swing_angle) > 0.30 and absf(_angular_velocity) < 0.55:
 		# Round 8 apex forgiveness coast window: holding W slightly past the front apex
 		# (or S past back apex) coasts smoothly without punishing accidental counter-braking.
+		_held_across_apex = true
+		_last_pump_resonance = 0.0
+		return 0.0
+	elif _held_across_apex:
+		# Continuous single-key hold coasts freely on the return half-cycle rather than braking.
 		_last_pump_resonance = 0.0
 		return 0.0
 	else:
-		# Deliberate out-of-phase input through the lower arc acts as active braking.
+		# Early W<->S switch on the upswing coasts & buffers the return swing without punishing.
+		# Only deliberate sustained opposite hold near the bottom trough (|theta| < 22 deg) brakes.
+		if absf(_swing_angle) < 0.85:
+			_opposite_hold_timer += dt
+			if _opposite_hold_timer >= BRAKE_HOLD_THRESHOLD_SEC:
+				_last_pump_resonance = 0.0
+				return eff_u * eff_pump * 0.72
+		else:
+			_opposite_hold_timer = 0.0
 		_last_pump_resonance = 0.0
-		return u * eff_pump * 0.75
+		return 0.0
 
 
 ## Mounts a player node (ShoulderPlayer3D, CharacterBody3D, or Node3D) onto the swing seat.
@@ -382,8 +473,7 @@ func mount_player(player: Node3D) -> bool:
 		if gaze.dot(_get_swing_forward_world()) < 0.0:
 			_rider_sign = -1.0
 	_input_debounce_timer = INPUT_DEBOUNCE_SEC
-	_prev_space_pressed = _is_jump_pressed() if not Engine.is_editor_hint() else false
-	_prev_interact_pressed = _is_interact_pressed() if not Engine.is_editor_hint() else false
+	_prev_space_pressed = false
 	_rider_sprint_mult = 1.0
 	_saved_player_physics_process = player.is_physics_processing()
 
@@ -405,14 +495,30 @@ func mount_player(player: Node3D) -> bool:
 	# Pause CharacterBody3D's own gravity/movement loop while seated so it never fights the seat.
 	if player is CharacterBody3D:
 		var cb := player as CharacterBody3D
-		# Inject a tiny fraction of the player's horizontal approach speed into the swing!
+		# Project approach speed mainly onto the forward swing plane to avoid side-entry wobble.
 		var approach_vel := cb.velocity
 		if approach_vel.length_squared() > 0.04:
-			apply_external_impulse(approach_vel * 18.0)
+			var t_dir := _get_seat_tangent_unit_world()
+			var l_dir := _get_seat_lateral_unit_world()
+			var shaped_v := t_dir * (approach_vel.dot(t_dir) * 0.90) + l_dir * (approach_vel.dot(l_dir) * 0.25)
+			apply_external_impulse(shaped_v * 18.0)
 		cb.velocity = Vector3.ZERO
 		cb.set_physics_process(false)
 
-	_trigger_seat_dip(0.055)
+	# Smooth parabolic hop-in mount when approaching from a distance; snap if already at seat.
+	_mount_start_pos = player.global_position
+	var anchor_pos := _seat_mount_anchor.global_position if is_instance_valid(_seat_mount_anchor) else get_seat_world_position()
+	var mount_dist := _mount_start_pos.distance_to(anchor_pos)
+	if is_inside_tree() and player.is_inside_tree() and mount_dist > 0.18 and mount_dist < 5.0:
+		_mount_blend_t = 0.0
+		_mount_dur = clampf(mount_dist / 9.5, MOUNT_BLEND_MIN_SEC, MOUNT_BLEND_MAX_SEC)
+		_mount_dip_fired = false
+	else:
+		_mount_blend_t = 1.0
+		_mount_dip_fired = true
+		_trigger_seat_dip(0.055)
+		FeelFeedback.latch(self, anchor_pos, &"wood_creak", 0.36, Vector3.DOWN, {"mass_kg": 18.0})
+
 	_last_haptic_impulse = maxf(_last_haptic_impulse, 0.25)
 	_sync_seat_collision_for_mount_state()
 	_sync_mounted_player_transform()
@@ -445,7 +551,9 @@ func _perform_dismount(with_launch: bool) -> Vector3:
 	wake_swing()
 	var player := _mounted_player
 	var seat_vel_before := get_seat_tangential_velocity()
-	var exit_vel: Vector3 = compute_launch_velocity() if with_launch else (seat_vel_before * 0.28 + Vector3.UP * 0.65)
+	var sweet_before := maxf(_compute_sweet_spot_factor(), _coyote_peak_sweet * 0.90 if _coyote_timer > 0.0 else 0.0)
+	var calm_step_off := seat_vel_before * 0.24 + Vector3.UP * (0.28 if seat_vel_before.length() < 1.2 else 0.55)
+	var exit_vel: Vector3 = compute_launch_velocity() if with_launch else calm_step_off
 	var tangent_world := _get_seat_tangent_unit_world()
 	var eff_len := get_effective_rope_length()
 
@@ -456,30 +564,37 @@ func _perform_dismount(with_launch: bool) -> Vector3:
 	_remount_cooldown = REMOUNT_COOLDOWN_SEC
 	_input_debounce_timer = INPUT_DEBOUNCE_SEC
 
-	# Offset slightly forward/upward from the seat so the player clears the wooden board cleanly.
+	# Anti-snag release clearance: sweep capsule candidates & grant brief seat/frame exemption.
 	var horizontal_release := Vector3(exit_vel.x, 0.0, exit_vel.z)
 	var release_dir := horizontal_release.normalized() if horizontal_release.length_squared() > 0.01 else get_rider_forward()
 	if is_instance_valid(_seat_mount_anchor) and is_inside_tree() and player.is_inside_tree():
-		var lift := 0.18 if with_launch else 0.10
-		var push_out := 0.24 if with_launch else 0.34
-		player.global_position = _seat_mount_anchor.global_position + Vector3.UP * lift + release_dir * push_out
+		player.global_position = _find_safe_release_position(player, release_dir, with_launch)
+	_grant_release_collision_exemption(player, with_launch)
 
 	if player is CharacterBody3D:
 		(player as CharacterBody3D).velocity = exit_vel
 	elif "velocity" in player:
 		player.set("velocity", exit_vel)
 
-	# Action-reaction conservation recoil: acrobatic launch whips the empty seat sharply backward;
-	# gentle dismount applies only a mild settling recoil.
+	# Grant brief coyote jump/mantle grace on dismount so landings & air grabs feel forgiving.
+	FeelFeedback.grant_coyote(player, DISMOUNT_COYOTE_GRACE_SEC if with_launch else 0.12)
+
+	# Action-reaction conservation recoil + unified camera/audio feedback.
+	var release_cue: StringName = &"rope_creak" if suspension_style == "rope" else &"wood_creak"
 	if with_launch:
 		var relative_kick := exit_vel - seat_vel_before
 		var kick_tangential := relative_kick.dot(tangent_world)
 		var recoil_omega := -clampf((kick_tangential / eff_len) * 0.62, -2.6, 2.6)
 		apply_angular_impulse(recoil_omega)
 		_last_haptic_impulse = maxf(_last_haptic_impulse, 0.72)
+		FeelFeedback.launch(self, player, exit_vel, release_cue, {
+			"boost_mult": 1.0 + 0.30 * sweet_before,
+			"mass_kg": RIDER_MASS_DEFAULT,
+		})
 	else:
 		apply_angular_impulse(-clampf(_angular_velocity * 0.12, -0.35, 0.35))
 		_last_haptic_impulse = maxf(_last_haptic_impulse, 0.18)
+		FeelFeedback.latch(self, get_seat_world_position(), &"wood_creak", 0.28, Vector3.UP, {"mass_kg": 18.0})
 
 	_sync_seat_collision_for_mount_state()
 	_sync_interactable()
@@ -542,7 +657,11 @@ func apply_rider_input(move_vec: Vector2, jump_pressed: bool, sprint_held: bool,
 	# Holding the pedal pumps the matching half-cycle. Let the pendulum
 	# return freely instead of braking it into a one-sided rocking motion.
 	var drive := pump_val * _rider_sign
+	# Holding or tapping W/S early pumps the matching half-cycle and buffers the turnaround
+	# instead of counter-braking the swing into a one-sided rocking motion.
 	if drive * _angular_velocity < -0.05:
+		_buffered_pump_dir = signf(drive)
+		_buffered_pump_timer = PUMP_BUFFER_SEC
 		drive = 0.0
 	set_pump_input(drive)
 
@@ -570,44 +689,86 @@ func is_in_sweet_spot_launch_window() -> bool:
 	return _compute_sweet_spot_factor() > 0.15
 
 
+## Returns true while the post-apex forward launch coyote window is active.
+func is_in_apex_coyote_window() -> bool:
+	return _coyote_timer > 0.0 and _coyote_peak_vel.length_squared() > 0.25
+
+
+func get_rhythm_combo() -> float:
+	return _rhythm_combo
+
+
+func get_rider_lean_pitch_rad() -> float:
+	return clampf(0.18 * sin(_swing_angle) + _lean_spring.y, -0.32, 0.32)
+
+
+func get_radial_tension_norm() -> float:
+	var eff_len := get_effective_rope_length()
+	return maxf(0.0, cos(_swing_angle) + (eff_len * _angular_velocity * _angular_velocity) / GRAVITY)
+
+
+func get_max_launch_speed() -> float:
+	var eff_len := get_effective_rope_length()
+	return clampf(24.0 * sqrt(eff_len / REFERENCE_LENGTH), 24.0, 42.0)
+
+
 func _compute_sweet_spot_factor() -> float:
 	var angle_deg := rad_to_deg(_swing_angle * _rider_sign)
-	var speed := _angular_velocity * _rider_sign
-	if angle_deg < 32.0 or speed < -0.25 or speed > 2.8:
+	var omega_nat := sqrt(GRAVITY / maxf(get_effective_rope_length(), 0.5))
+	var speed_hat := (_angular_velocity * _rider_sign) / maxf(omega_nat, 0.25)
+	if angle_deg < 30.0 or angle_deg > 125.0 or speed_hat < -0.18 or speed_hat > 3.2:
 		return 0.0
-	var ideal_deg := clampf(REFERENCE_ARC_DEG * 0.78, 42.0, REFERENCE_ARC_DEG - 4.0)
-	var half_span := maxf(REFERENCE_ARC_DEG - 32.0, 14.0) * 0.55
-	var angle_dist := absf(angle_deg - ideal_deg) / maxf(half_span, 1.0)
-	var angle_score := clampf(1.0 - angle_dist * angle_dist, 0.0, 1.0)
+	# Broad athletic plateau (38..78 deg) with smooth high-arc taper up to 125 deg.
+	var angle_score := 0.0
+	if angle_deg < 44.0:
+		angle_score = smoothstep(30.0, 44.0, angle_deg)
+	elif angle_deg <= 76.0:
+		angle_score = 1.0
+	else:
+		angle_score = lerpf(1.0, 0.42, smoothstep(76.0, 125.0, angle_deg))
 	# Favor upward/cresting forward motion over already falling backward.
-	var vel_score := 1.0 if speed >= 0.0 else clampf(1.0 + speed / 0.25, 0.0, 1.0)
+	var vel_score := 1.0 if speed_hat >= 0.0 else clampf(1.0 + speed_hat / 0.18, 0.0, 1.0)
 	return clampf(angle_score * vel_score, 0.0, 1.0)
 
 
 func compute_launch_velocity() -> Vector3:
-	var tangent_vel := get_seat_tangential_velocity()
-	var launch_vel := tangent_vel * launch_momentum_scale
+	var eff_len := get_effective_rope_length()
+	var omega_nat := sqrt(GRAVITY / maxf(eff_len, 0.5))
+	var len_scale := clampf(sqrt(eff_len / REFERENCE_LENGTH), 1.0, 1.85)
 	var forward_world := get_rider_forward()
 
+	var speed_hat := (_angular_velocity * _rider_sign) / maxf(omega_nat, 0.25)
+	# Apex release coyote window: late Space tap after cresting still launches forward-upward!
+	var use_coyote := speed_hat <= 0.04 and is_in_apex_coyote_window()
+	var tangent_vel := (_coyote_peak_vel * 0.92) if use_coyote else get_seat_tangential_velocity()
+	var launch_vel := tangent_vel * launch_momentum_scale
+	var sweet_spot := maxf(_compute_sweet_spot_factor(), _coyote_peak_sweet * 0.90 if use_coyote else 0.0)
+
+	# Shape overly steep upward tangents toward an athletic 38° forward-upward ballistic arc.
+	var speed_mag := launch_vel.length()
+	if sweet_spot > 0.15 and speed_mag > 2.5:
+		var ideal_dir := (forward_world * cos(IDEAL_LAUNCH_ELEV_RAD) + Vector3.UP * sin(IDEAL_LAUNCH_ELEV_RAD)).normalized()
+		var cur_dir := launch_vel / speed_mag
+		launch_vel = cur_dir.slerp(ideal_dir, 0.36 * sweet_spot).normalized() * speed_mag
+
 	# Add natural leg jump-off impulse upward.
-	launch_vel += Vector3.UP * launch_jump_boost
+	launch_vel += Vector3.UP * (launch_jump_boost * lerpf(1.0, 1.25, (len_scale - 1.0) / 0.85))
 
 	# Apex forgiveness: jumping near the front or back peak carries cleanly across gaps.
 	var max_rad := deg_to_rad(REFERENCE_ARC_DEG)
 	var angle_ratio := clampf(absf(_swing_angle) / maxf(max_rad, 0.2), 0.0, 1.0)
-	if _swing_angle * _rider_sign > 0.22 and _angular_velocity * _rider_sign > -0.45:
-		var apex_forward := 2.4 * angle_ratio
-		var apex_up := 1.15 * angle_ratio
+	if (_swing_angle * _rider_sign > 0.22 and _angular_velocity * _rider_sign > -0.45) or use_coyote:
+		var apex_forward := 2.4 * angle_ratio * len_scale
+		var apex_up := 1.15 * angle_ratio * len_scale
 		launch_vel += forward_world * apex_forward + Vector3.UP * apex_up
 	elif _swing_angle * _rider_sign < -0.22 and _angular_velocity * _rider_sign < 0.45:
-		var back_apex := 1.8 * angle_ratio
+		var back_apex := 1.8 * angle_ratio * len_scale
 		launch_vel -= forward_world * back_apex
-		launch_vel += Vector3.UP * (0.85 * angle_ratio)
+		launch_vel += Vector3.UP * (0.85 * angle_ratio * len_scale)
 
 	# Sweet-spot pre-apex launch bonus: extra horizontal carry + slight height forgiveness.
-	var sweet_spot := _compute_sweet_spot_factor()
 	if sweet_spot > 0.0:
-		launch_vel += forward_world * (2.15 * sweet_spot) + Vector3.UP * (0.95 * sweet_spot)
+		launch_vel += forward_world * (2.20 * len_scale * sweet_spot) + Vector3.UP * (1.0 * len_scale * sweet_spot)
 
 	return launch_vel
 
@@ -674,10 +835,28 @@ func reset_swing() -> void:
 	_shackle_sweet_spot_glint = 0.0
 	_seat_dip_offset = 0.0
 	_seat_dip_vel = 0.0
+	_seat_dip_spring.reset(0.0, 0.0)
+	_tautness_spring.reset(0.0, 0.0)
+	_lean_spring.reset(0.0, 0.0)
 	_rope_tautness_stretch = 0.0
 	_last_haptic_impulse = 0.0
 	_input_debounce_timer = 0.0
 	_remount_cooldown = 0.0
+	_buffered_pump_dir = 0.0
+	_buffered_pump_timer = 0.0
+	_opposite_hold_timer = 0.0
+	_last_pump_sign = 0.0
+	_held_across_apex = false
+	_rhythm_combo = 0.0
+	_coyote_timer = 0.0
+	_coyote_peak_vel = Vector3.ZERO
+	_coyote_peak_sweet = 0.0
+	_mount_blend_t = 1.0
+	_mount_dip_fired = true
+	_peak_pulse_cooldown = 0.0
+	_was_in_sweet_spot = false
+	_creak_cadence_state.clear()
+	_clear_all_release_exemptions()
 	_apply_shackle_pulse_material(0.0, 0.0)
 	_apply_pendulum_pose()
 	_sync_mounted_player_transform()
@@ -696,7 +875,7 @@ func _evaluate_sleep_state() -> void:
 	if is_mounted():
 		_is_sleeping = false
 		return
-	if _remount_cooldown > 0.0 or _input_debounce_timer > 0.0 or not _impact_cooldowns.is_empty() or _overlapping_body_count > 0:
+	if _remount_cooldown > 0.0 or _input_debounce_timer > 0.0 or not _impact_cooldowns.is_empty() or _overlapping_body_count > 0 or not _release_exemptions.is_empty():
 		_is_sleeping = false
 		return
 	if _shackle_pulse_level > 0.005 or _shackle_sweet_spot_glint > 0.005 or _last_haptic_impulse > 0.005:
@@ -716,8 +895,19 @@ func _clear_mount_runtime_flags() -> void:
 	_rider_sprint_mult = 1.0
 	_last_pump_resonance = 0.0
 	_prev_space_pressed = false
-	_prev_interact_pressed = false
 	_saved_player_had_collision = false
+	_buffered_pump_dir = 0.0
+	_buffered_pump_timer = 0.0
+	_opposite_hold_timer = 0.0
+	_last_pump_sign = 0.0
+	_held_across_apex = false
+	_rhythm_combo = 0.0
+	_coyote_timer = 0.0
+	_coyote_peak_vel = Vector3.ZERO
+	_coyote_peak_sweet = 0.0
+	_mount_blend_t = 1.0
+	_mount_dip_fired = true
+	_was_in_sweet_spot = false
 
 
 func _disconnect_player_tree_exiting(player: Node3D) -> void:
@@ -837,12 +1027,21 @@ func get_creak_audio_params() -> Dictionary:
 	var max_rad := maxf(deg_to_rad(REFERENCE_ARC_DEG), 0.2)
 	var angle_ratio := clampf(absf(_swing_angle) / max_rad, 0.0, 1.0)
 
-	var speed_norm := clampf(combined_speed / 2.8, 0.0, 1.0)
-	var creak_linear := clampf(speed_norm * (0.72 + 0.28 * angle_ratio), 0.0, 1.0)
+	var omega_nat := sqrt(GRAVITY / maxf(get_effective_rope_length(), 0.5))
+	var omega_hat := combined_speed / maxf(omega_nat, 0.25)
+	var radial_tension := get_radial_tension_norm()
+	var speed_norm := clampf(omega_hat / 1.45, 0.0, 1.0)
+	# Stick-slip dry groan peaks near low-speed turnaround reversals under angle load.
+	var slip_z := (omega_hat - 0.08) / 0.075
+	var stick_slip := exp(-slip_z * slip_z) * clampf(absf(_swing_angle) / 0.55, 0.0, 1.0)
+	var creak_linear := clampf(maxf(speed_norm * (0.68 + 0.32 * angle_ratio), stick_slip * 0.58), 0.0, 1.0)
 	var creak_db := lerpf(-42.0, -4.0, creak_linear) if creak_linear > 0.005 else -60.0
-	var creak_pitch := clampf(0.80 + 0.42 * speed_norm + 0.12 * angle_ratio, 0.78, 1.38)
+	var creak_pitch := clampf(0.76 + 0.38 * speed_norm + 0.14 * clampf(radial_tension / 2.0, 0.0, 1.0) - 0.10 * stick_slip, 0.72, 1.44)
 	var seat_speed := get_seat_tangential_velocity().length()
-	var wind_level := clampf((seat_speed - 1.2) / 5.5, 0.0, 1.0)
+	# Two-stage wind rush: courtyard breeze (1.2..7.0 m/s) + Giant Swing roar (7.0..22.0 m/s).
+	var wind_stage1 := clampf((seat_speed - 1.2) / 5.8, 0.0, 1.0) * 0.52
+	var wind_stage2 := clampf((seat_speed - 7.0) / 15.0, 0.0, 1.0) * 0.48
+	var wind_level := clampf(wind_stage1 + wind_stage2, 0.0, 1.0)
 
 	var window_strength := _compute_pump_window_strength()
 	var recommended_dir := 0.0
@@ -865,6 +1064,9 @@ func get_creak_audio_params() -> Dictionary:
 	_creak_audio_dict["in_sweet_spot_launch"] = in_sweet
 	_creak_audio_dict["at_launch_sweet_spot"] = in_sweet
 	_creak_audio_dict["angular_speed"] = angular_speed
+	_creak_audio_dict["rhythm_combo"] = _rhythm_combo
+	_creak_audio_dict["radial_tension"] = radial_tension
+	_creak_audio_dict["in_apex_coyote"] = is_in_apex_coyote_window()
 	return _creak_audio_dict
 
 
@@ -872,26 +1074,182 @@ func _trigger_seat_dip(impulse_offset: float) -> void:
 	if impulse_offset <= 0.0:
 		return
 	wake_swing()
-	_seat_dip_vel = clampf(_seat_dip_vel + impulse_offset * 14.0, -0.6, 1.4)
-	_seat_dip_offset = clampf(_seat_dip_offset + impulse_offset * 0.25, 0.0, SEAT_DIP_MAX_OFFSET)
+	_seat_dip_spring.impulse(clampf(impulse_offset * 14.0, 0.0, 1.4))
+	_seat_dip_spring.y = clampf(_seat_dip_spring.y + impulse_offset * 0.25, -0.012, SEAT_DIP_MAX_OFFSET)
+	_seat_dip_offset = _seat_dip_spring.y
+	_seat_dip_vel = _seat_dip_spring.yd
 
 
 func _update_seat_micro_dip(delta: float) -> void:
-	if absf(_seat_dip_offset) < 0.0002 and absf(_seat_dip_vel) < 0.001:
+	if _seat_dip_spring.is_settled(0.0, 0.0002, 0.001):
+		_seat_dip_spring.reset(0.0, 0.0)
 		_seat_dip_offset = 0.0
 		_seat_dip_vel = 0.0
 		return
-	var acc := -SEAT_DIP_STIFFNESS * _seat_dip_offset - SEAT_DIP_DAMPING * _seat_dip_vel
-	_seat_dip_vel += acc * delta
-	_seat_dip_offset = clampf(_seat_dip_offset + _seat_dip_vel * delta, -0.012, SEAT_DIP_MAX_OFFSET)
+	_seat_dip_spring.step(delta, 0.0)
+	_seat_dip_spring.y = clampf(_seat_dip_spring.y, -0.012, SEAT_DIP_MAX_OFFSET)
+	_seat_dip_offset = _seat_dip_spring.y
+	_seat_dip_vel = _seat_dip_spring.yd
 
 
-func _update_rope_tautness(eff_len: float) -> void:
+func _update_rope_tautness(eff_len: float, delta: float = 0.016) -> void:
 	# Centrifugal + gravity radial load stretches rope slightly at bottom and relaxes at weightless apex.
 	var radial_load := maxf(0.0, cos(_swing_angle) + (eff_len * _angular_velocity * _angular_velocity) / GRAVITY)
 	var load_norm := clampf((radial_load - 0.55) / 1.45, 0.0, 1.0)
 	var rider_mult := 1.0 if is_mounted() else 0.35
-	_rope_tautness_stretch = load_norm * ROPE_TAUTNESS_MAX_STRETCH * rider_mult
+	var target_stretch := load_norm * ROPE_TAUTNESS_MAX_STRETCH * rider_mult
+	_rope_tautness_stretch = clampf(_tautness_spring.step(delta, target_stretch), 0.0, ROPE_TAUTNESS_MAX_STRETCH)
+
+
+func _update_apex_coyote(dt: float, omega_natural: float) -> void:
+	if not is_mounted():
+		_coyote_timer = 0.0
+		_coyote_peak_vel = Vector3.ZERO
+		_coyote_peak_sweet = 0.0
+		return
+	var angle_deg := rad_to_deg(_swing_angle * _rider_sign)
+	var speed_hat := (_angular_velocity * _rider_sign) / maxf(omega_natural, 0.25)
+	var cur_sweet := _compute_sweet_spot_factor()
+	if angle_deg >= 22.0 and speed_hat > 0.04:
+		var v_tan := get_seat_tangential_velocity()
+		if _coyote_timer <= 0.0 or v_tan.length_squared() >= _coyote_peak_vel.length_squared() * 0.85:
+			_coyote_peak_vel = v_tan
+		_coyote_peak_sweet = maxf(_coyote_peak_sweet, cur_sweet)
+		_coyote_timer = APEX_COYOTE_SEC
+	elif _coyote_timer > 0.0:
+		_coyote_timer = maxf(0.0, _coyote_timer - dt)
+		if _coyote_timer <= 0.0:
+			_coyote_peak_vel = Vector3.ZERO
+			_coyote_peak_sweet = 0.0
+
+
+func _advance_mount_blend(dt: float) -> void:
+	if not is_mounted() or _mount_blend_t >= 1.0:
+		return
+	_mount_blend_t = minf(_mount_blend_t + dt / maxf(_mount_dur, 0.05), 1.0)
+	if not _mount_dip_fired and _mount_blend_t >= 0.82:
+		_mount_dip_fired = true
+		_trigger_seat_dip(0.055)
+		FeelFeedback.latch(self, get_seat_world_position(), &"wood_creak", 0.36, Vector3.DOWN, {"mass_kg": 18.0})
+
+
+func _update_feel_feedback_and_creak(dt: float, eff_len: float, omega_natural: float) -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	if _peak_pulse_cooldown > 0.0:
+		_peak_pulse_cooldown = maxf(0.0, _peak_pulse_cooldown - dt)
+
+	var seat_speed := get_seat_tangential_velocity().length()
+	var pivot_pos := _pendulum_pivot.global_position if is_instance_valid(_pendulum_pivot) else global_position
+	var creak_cue: StringName = &"rope_creak" if suspension_style == "rope" else &"wood_creak"
+	var step_dist := clampf(eff_len * 0.85, 1.4, 7.5)
+	FeelFeedback.roll_or_slide_tick(self, pivot_pos, seat_speed, null, _creak_cadence_state, dt, {
+		"cue": creak_cue,
+		"min_speed": 1.15,
+		"step_distance": step_dist,
+		"player_coupled": is_mounted(),
+		"silent_ecology": not is_mounted(),
+	})
+
+	# Subtle wood/rope turnaround creak when angular velocity flips sign at significant amplitude.
+	var cur_omega_sign := signf(_angular_velocity) if absf(_angular_velocity) > 0.06 else 0.0
+	if cur_omega_sign != 0.0 and _last_turnaround_omega_sign != 0.0 and cur_omega_sign != _last_turnaround_omega_sign:
+		if absf(_swing_angle) > 0.32 and is_mounted():
+			var turn_str := clampf(absf(_swing_angle) / 1.4, 0.2, 0.65)
+			FeelFeedback.latch(self, pivot_pos, &"wood_creak", turn_str * 0.45, Vector3.ZERO, {"mass_kg": 12.0})
+	if cur_omega_sign != 0.0:
+		_last_turnaround_omega_sign = cur_omega_sign
+
+	# Dynamic FOV pulse & subtle trauma when cresting into the forward sweet-spot arc.
+	var in_sweet := is_mounted() and is_in_sweet_spot_launch_window()
+	if in_sweet and not _was_in_sweet_spot and _peak_pulse_cooldown <= 0.0 and seat_speed >= 2.8:
+		var speed_f := clampf((seat_speed - 2.8) / 12.0, 0.0, 1.0)
+		var fov_pulse := lerpf(1.4, 3.4, speed_f)
+		var trauma := lerpf(0.03, 0.075, speed_f)
+		FeelFeedback.emit_camera_feedback(_mounted_player, trauma, fov_pulse)
+		_peak_pulse_cooldown = PEAK_FOV_PULSE_COOLDOWN_SEC
+	_was_in_sweet_spot = in_sweet
+
+
+func _find_safe_release_position(player: Node3D, release_dir: Vector3, with_launch: bool) -> Vector3:
+	var origin := _seat_mount_anchor.global_position
+	var lift := 0.22 if with_launch else 0.10
+	var push_out := 0.30 if with_launch else 0.36
+	var candidates: Array[Vector3] = [
+		origin + Vector3.UP * lift + release_dir * push_out,
+		origin + Vector3.UP * (lift + 0.42) + release_dir * (push_out + 0.22),
+		origin + Vector3.UP * (lift + 0.52),
+		origin + Vector3.UP * 0.24 - release_dir * 0.18,
+	]
+	if not is_inside_tree() or get_world_3d() == null:
+		return candidates[0]
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return candidates[0]
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.30
+	shape.height = 1.60
+	var exclude: Array[RID] = []
+	if player is CollisionObject3D:
+		exclude.append((player as CollisionObject3D).get_rid())
+	if is_instance_valid(_seat_body):
+		exclude.append(_seat_body.get_rid())
+	for fb in _frame_colliders:
+		if is_instance_valid(fb):
+			exclude.append(fb.get_rid())
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.collision_mask = LAYER_WORLD | LAYER_PROPS
+	q.exclude = exclude
+	for pos in candidates:
+		q.transform = Transform3D(Basis.IDENTITY, pos + Vector3.UP * 0.82)
+		if space.intersect_shape(q, 1).is_empty():
+			return pos
+	return candidates[0]
+
+
+func _grant_release_collision_exemption(player: Node3D, include_frame: bool) -> void:
+	if not (player is PhysicsBody3D):
+		return
+	var pb := player as PhysicsBody3D
+	var bodies: Array[PhysicsBody3D] = []
+	if is_instance_valid(_seat_body):
+		pb.add_collision_exception_with(_seat_body)
+		bodies.append(_seat_body)
+	if include_frame:
+		for fb in _frame_colliders:
+			if is_instance_valid(fb):
+				pb.add_collision_exception_with(fb)
+				bodies.append(fb)
+	if not bodies.is_empty():
+		_release_exemptions.append({"player": pb, "bodies": bodies, "ttl": RELEASE_EXEMPT_SEC})
+
+
+func _tick_release_exemptions(delta: float) -> void:
+	if _release_exemptions.is_empty():
+		return
+	for i in range(_release_exemptions.size() - 1, -1, -1):
+		var entry: Dictionary = _release_exemptions[i]
+		var ttl := float(entry.get("ttl", 0.0)) - delta
+		var pb: Variant = entry.get("player", null)
+		if ttl <= 0.0 or not is_instance_valid(pb):
+			if is_instance_valid(pb):
+				for body in entry.get("bodies", []):
+					if is_instance_valid(body):
+						(pb as PhysicsBody3D).remove_collision_exception_with(body)
+			_release_exemptions.remove_at(i)
+		else:
+			entry["ttl"] = ttl
+
+
+func _clear_all_release_exemptions() -> void:
+	for entry in _release_exemptions:
+		var pb: Variant = entry.get("player", null)
+		if is_instance_valid(pb):
+			for body in entry.get("bodies", []):
+				if is_instance_valid(body):
+					(pb as PhysicsBody3D).remove_collision_exception_with(body)
+	_release_exemptions.clear()
 
 
 func _compute_pump_window_strength() -> float:
@@ -1042,7 +1400,13 @@ func _restore_player_state(player: Node3D) -> void:
 func _sync_mounted_player_transform() -> void:
 	if not is_mounted() or not is_instance_valid(_seat_mount_anchor) or not is_inside_tree():
 		return
-	_mounted_player.global_position = _seat_mount_anchor.global_position
+	var anchor_pos := _seat_mount_anchor.global_position
+	if _mount_blend_t < 1.0:
+		var k := smoothstep(0.0, 1.0, _mount_blend_t)
+		var hop_arc := Vector3.UP * (sin(_mount_blend_t * PI) * 0.22)
+		_mounted_player.global_position = _mount_start_pos.lerp(anchor_pos, k) + hop_arc
+	else:
+		_mounted_player.global_position = anchor_pos
 	# Keep player facing the swing's forward direction (-Z) while tilting subtly with the seat.
 	var seat_basis := _seat_root.global_transform.basis.orthonormalized()
 	var forward_flat := get_rider_forward()
@@ -1053,31 +1417,6 @@ func _sync_mounted_player_transform() -> void:
 	else:
 		# For generic CharacterBody3D/Node3D, blend subtle seat pitch with upright yaw.
 		_mounted_player.global_transform.basis = yaw_basis.slerp(seat_basis, 0.35)
-
-
-func _poll_pump_input() -> float:
-	var val := 0.0
-	if InputMap.has_action(&"move_up") and Input.is_action_pressed(&"move_up"):
-		val += 1.0
-	elif Input.is_physical_key_pressed(KEY_W):
-		val += 1.0
-	if InputMap.has_action(&"move_down") and Input.is_action_pressed(&"move_down"):
-		val -= 1.0
-	elif Input.is_physical_key_pressed(KEY_S):
-		val -= 1.0
-	return clampf(val, -1.0, 1.0)
-
-
-func _is_jump_pressed() -> bool:
-	if InputMap.has_action(&"jump") and Input.is_action_pressed(&"jump"):
-		return true
-	return Input.is_physical_key_pressed(KEY_SPACE)
-
-
-func _is_interact_pressed() -> bool:
-	if InputMap.has_action(&"interact") and Input.is_action_pressed(&"interact"):
-		return true
-	return Input.is_physical_key_pressed(KEY_E)
 
 
 func _tick_impact_cooldowns(delta: float) -> void:
@@ -1208,6 +1547,12 @@ func _apply_velocity_impact_core(
 	var hit_strength := clampf((absf(delta_omega) + absf(delta_lat_omega) * 0.5) / 2.2, 0.15, 1.0)
 	_trigger_seat_dip(clampf(hit_strength * 0.042, 0.012, 0.045))
 	_last_haptic_impulse = maxf(_last_haptic_impulse, hit_strength)
+	FeelFeedback.impact(self, get_seat_world_position(), rel_vel.length(), null, {
+		"cue": &"wood_creak" if hit_strength < 0.55 else &"impact_wood",
+		"mass_kg": body_mass,
+		"normal": tangent_world * signf(v_rel_t),
+		"trauma_mult": 0.45,
+	})
 
 	# Apply realistic reaction impulse back onto colliding RigidBody3D (e.g. 40x40 ball/crate).
 	if is_rigid and body_node is RigidBody3D:
@@ -1259,6 +1604,11 @@ func _rebuild_swing() -> void:
 		remove_child(old)
 		old.queue_free()
 
+	_clear_all_release_exemptions()
+	_frame_colliders.clear()
+	_rope_meshes.clear()
+	_bottom_ferrules.clear()
+	_chain_holders.clear()
 	_frame_root = null
 	_pendulum_pivot = null
 	_seat_root = null
@@ -1290,13 +1640,13 @@ func _build_a_frame() -> void:
 	var pivot_y := get_pivot_local_height()
 
 	# 1. Top dark walnut crossbar (with StaticBody3D collision on World layer)
-	_add_static_box(
+	_frame_colliders.append(_add_static_box(
 		_frame_root,
 		"TopCrossbar",
 		Vector3(crossbar_len, CROSSBAR_SECTION, CROSSBAR_SECTION),
 		Vector3(0.0, frame_height, 0.0),
 		_mat_walnut
-	)
+	))
 
 	# 2. Decorative aged-brass crossbar end-caps (strictly proud of crossbar by 0.004m -> zero Z-fighting)
 	var cap_w := 0.042
@@ -1325,14 +1675,14 @@ func _build_a_frame() -> void:
 			var seg_len := seg.length()
 			var mid := (p_top + p_bot) * 0.5
 			var tilt_x := atan2(-sz * splay_z, leg_top_y - leg_bottom_y)
-			_add_static_box(
+			_frame_colliders.append(_add_static_box(
 				_frame_root,
 				"Leg_%s_%s" % [side_tag, fb_tag],
 				Vector3(post, seg_len, post),
 				mid,
 				_mat_walnut,
 				Vector3(tilt_x, 0.0, 0.0)
-			)
+			))
 
 			# Forged-iron ground foot shoe (0.13 > LEG_SECTION 0.095 -> zero Z-fighting)
 			_add_mesh_box(
@@ -1347,13 +1697,13 @@ func _build_a_frame() -> void:
 		var tie_y := frame_height * 0.36
 		var frac := clampf((leg_top_y - tie_y) / maxf(leg_top_y - leg_bottom_y, 0.1), 0.1, 0.9)
 		var tie_span_z := 2.0 * splay_z * frac
-		_add_static_box(
+		_frame_colliders.append(_add_static_box(
 			_frame_root,
 			"SideTieBeam_%s" % side_tag,
 			Vector3(0.072, 0.072, tie_span_z),
 			Vector3(x_pos, tie_y, 0.0),
 			_mat_walnut
-		)
+		))
 
 		# Apex brass reinforcement collar (0.132 > CROSSBAR_SECTION 0.12 -> zero Z-fighting)
 		_add_mesh_box(
@@ -1485,8 +1835,9 @@ func _build_pendulum_assembly() -> void:
 func _build_rope_line(parent: Node3D, node_name: String, x_pos: float, eff_len: float) -> void:
 	var radius := clampf(eff_len * 0.0015, 0.013, 0.035)
 	var rope_len := maxf(eff_len - SEAT_THICKNESS * 0.5 - 0.024, 0.2)
+	_rope_base_len = rope_len
 	var rope_mid_y := -0.012 - rope_len * 0.5
-	_add_mesh_cyl(
+	_rope_meshes.append(_add_mesh_cyl(
 		parent,
 		node_name,
 		radius,
@@ -1495,7 +1846,7 @@ func _build_rope_line(parent: Node3D, node_name: String, x_pos: float, eff_len: 
 		Vector3(x_pos, rope_mid_y, 0.0),
 		_mat_rope,
 		12
-	)
+	))
 	# Top and bottom brass ferrules
 	_add_mesh_cyl(
 		parent,
@@ -1507,7 +1858,7 @@ func _build_rope_line(parent: Node3D, node_name: String, x_pos: float, eff_len: 
 		_mat_brass,
 		12
 	)
-	_add_mesh_cyl(
+	_bottom_ferrules.append(_add_mesh_cyl(
 		parent,
 		node_name + "_BottomFerrule",
 		radius + 0.006,
@@ -1516,7 +1867,7 @@ func _build_rope_line(parent: Node3D, node_name: String, x_pos: float, eff_len: 
 		Vector3(x_pos, -eff_len + SEAT_THICKNESS * 0.5 + 0.048, 0.0),
 		_mat_brass,
 		12
-	)
+	))
 
 
 func _build_chain_line(parent: Node3D, node_name: String, x_pos: float, eff_len: float) -> void:
@@ -1528,6 +1879,7 @@ func _build_chain_line(parent: Node3D, node_name: String, x_pos: float, eff_len:
 	holder.name = node_name
 	holder.set_meta(&"whitebox_preserve", true)
 	parent.add_child(holder)
+	_chain_holders.append(holder)
 
 	for i in range(count):
 		var ly := -0.024 - actual_pitch * (float(i) + 0.5)
@@ -1548,12 +1900,27 @@ func _build_chain_line(parent: Node3D, node_name: String, x_pos: float, eff_len:
 func _apply_pendulum_pose() -> void:
 	var eff_len := get_effective_rope_length()
 	var visual_len := eff_len + _seat_dip_offset + _rope_tautness_stretch
+	var stretch_ratio := visual_len / maxf(eff_len, 0.2)
 	if is_instance_valid(_pendulum_pivot):
 		_pendulum_pivot.rotation = Vector3(_swing_angle, 0.0, _lateral_angle)
+	# Keep rope/chain visuals anchored seamlessly to seat eye-bolts during mount dip & tautness.
+	var cur_rope_len := maxf(visual_len - SEAT_THICKNESS * 0.5 - 0.024, 0.2)
+	var rope_scale_y := cur_rope_len / maxf(_rope_base_len, 0.2)
+	var rope_mid_y := -0.012 - cur_rope_len * 0.5
+	for rope in _rope_meshes:
+		if is_instance_valid(rope):
+			rope.scale.y = rope_scale_y
+			rope.position.y = rope_mid_y
+	for ferrule in _bottom_ferrules:
+		if is_instance_valid(ferrule):
+			ferrule.position.y = -visual_len + SEAT_THICKNESS * 0.5 + 0.048
+	for chain in _chain_holders:
+		if is_instance_valid(chain):
+			chain.scale.y = stretch_ratio
 	if is_instance_valid(_seat_root):
 		_seat_root.position.y = -visual_len
-		# A pivoting seat stays under the upright rider even over the top.
-		_seat_root.rotation.x = -_swing_angle + 0.14 * sin(_swing_angle)
+		# A pivoting seat stays under the upright rider while tilting subtly with arc & pump lean.
+		_seat_root.rotation.x = -_swing_angle + 0.18 * sin(_swing_angle) + _lean_spring.y * 0.42
 	if is_instance_valid(_interactable) and is_instance_valid(_seat_root):
 		var sin_t := sin(_swing_angle)
 		var cos_t := cos(_swing_angle)

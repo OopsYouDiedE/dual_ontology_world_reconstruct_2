@@ -12,9 +12,7 @@
 
 ## 相同姿势、不同速度
 
-![速度对照](evidence/bs-speed.png)
-
-[同步视频](evidence/bs-speed.mp4) · [背面网格](evidence/bs-speed-wire.png) · [两种速度逐帧数据](evidence/bs-speed.json)
+> 注：本节速度对照图、同步视频、背面网格与两种速度逐帧数据（`bs-speed` 系列产物）尚未生成并入库，可按文末「复现」命令运行 `tools/character_fit/bs_speed.py` 生成。
 
 快速细分版和慢速版都按 120 Hz 计算。30 步完成 250 ms 的抬臂，120 步完成 1 s 的抬臂。逐个比对 31 个相同进度的目标碰撞体 OBJ，要求字节完全相同。速度对照视频以每秒 6 个对应姿态同步回放，左侧放慢 20 倍，右侧放慢 5 倍。只用实际求解帧。
 

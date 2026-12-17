@@ -4,6 +4,8 @@ extends Node3D
 
 const Finish := preload("res://framework/rendering/WhiteboxStyle.tres")
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
+const ObjectProfile := preload("res://framework/physics/PhysicalObjectProfile.gd")
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
 const DEFAULT_TITLE_KEY := "[ID:interactable_title]"
 const DEFAULT_VERB_KEY := "[ID:interactable_verb]"
 
@@ -301,3 +303,78 @@ func _add_torus(
 	mi.set_meta(&"whitebox_preserve", true)
 	parent.add_child(mi)
 	return mi
+
+
+# ── Unified Micro-Feel & Tactile Hooks ───────────────────────────────────────
+
+signal tactile_cue_triggered(cue_id: StringName, intensity: float, pitch_scale: float, material_hint: StringName)
+
+@export_group("Micro-Feel")
+@export var prop_material: StringName = &"wood"
+@export var physical_profile: Resource = null
+@export var enable_hover_lift: bool = false
+@export_range(0.0, 0.05, 0.001, "suffix:m") var hover_lift_height: float = 0.005
+
+var _aim_focused: bool = false
+var _hover_tween: Tween = null
+var _base_visual_y: float = 0.0
+var _has_base_visual_y: bool = false
+
+
+func emit_tactile_cue(
+	cue_id: StringName,
+	intensity: float = 1.0,
+	pitch_jitter: float = 0.04,
+	mat_override: StringName = &""
+) -> void:
+	if Engine.is_editor_hint():
+		return
+	var pitch := 1.0 + randf_range(-absf(pitch_jitter), absf(pitch_jitter))
+	var mat := mat_override if mat_override != &"" else prop_material
+	tactile_cue_triggered.emit(cue_id, clampf(intensity, 0.0, 1.0), pitch, mat)
+
+
+func emit_feel_impact(
+	rel_velocity_mps: float,
+	point: Vector3 = Vector3.INF,
+	opts: Dictionary = {}
+) -> Dictionary:
+	if Engine.is_editor_hint():
+		return {}
+	var pos := point if point.is_finite() else global_position
+	var merged := opts.duplicate()
+	if not merged.has("material_id"):
+		merged["material_id"] = prop_material
+	var prof := physical_profile as ObjectProfile
+	return FeelFeedback.impact(self, pos, rel_velocity_mps, prof, merged)
+
+
+func emit_feel_latch(
+	cue_id: StringName = &"switch_toggle",
+	strength: float = 0.35,
+	punch_dir: Vector3 = Vector3.ZERO,
+	opts: Dictionary = {}
+) -> Dictionary:
+	if Engine.is_editor_hint():
+		return {}
+	emit_tactile_cue(cue_id, strength)
+	return FeelFeedback.latch(self, global_position, cue_id, strength, punch_dir, opts)
+
+
+func set_aim_focused(focused: bool, visual_target: Node3D = null) -> void:
+	if _aim_focused == focused or Engine.is_editor_hint() or not is_inside_tree():
+		_aim_focused = focused
+		return
+	_aim_focused = focused
+	if not enable_hover_lift:
+		return
+	var target := visual_target if is_instance_valid(visual_target) else get_node_or_null("VisualRoot") as Node3D
+	if not is_instance_valid(target):
+		return
+	if not _has_base_visual_y:
+		_base_visual_y = target.position.y
+		_has_base_visual_y = true
+	if _hover_tween != null and _hover_tween.is_valid():
+		_hover_tween.kill()
+	_hover_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_hover_tween.tween_property(target, "position:y", _base_visual_y + (hover_lift_height if focused else 0.0), 0.14)

@@ -53,6 +53,12 @@ extends Resource
 @export_range(-89, 0, 1, "suffix:°") var ots_pitch_min := -65.0
 ## 过肩俯仰上限（默认 55.0）。
 @export_range(0, 89, 1, "suffix:°") var ots_pitch_max := 55.0
+## 仰视时臂长最大缩短比例，防止仰望时镜头撞地突缩（默认 0.28）。
+@export_range(0.0, 0.6, 0.01) var pitch_up_arm_shorten := 0.28
+## 俯视时臂长最大缩短比例，缓解窄巷与楼梯间低顶突缩（默认 0.14）。
+@export_range(0.0, 0.5, 0.01) var pitch_down_arm_shorten := 0.14
+## 俯仰臂长补偿开始生效的死区角度（默认 12.0）。
+@export_range(0.0, 45.0, 1.0, "suffix:°") var pitch_arm_deadzone_deg := 12.0
 
 @export_group("第一人称与检视")
 ## 眼睛高度（默认 1.62）。
@@ -95,3 +101,15 @@ extends Resource
 @export_range(0.1, 1.56, 0.01, "suffix:rad") var first_pitch_limit := 1.48
 ## 窄道自动转向前的鼠标空闲时间（默认 0.8）。
 @export_range(0, 5, 0.05, "suffix:s") var auto_turn_delay := 0.8
+
+@export_group("交互与传送反馈")
+## 镜头震动总倍率（无障碍可调，默认 1.0）。
+@export_range(0.0, 1.5, 0.05) var camera_shake_scale := 1.0
+## 方向性微冲击位移上限（默认 0.08）。
+@export_range(0.0, 0.2, 0.005, "suffix:m") var max_punch_offset_m := 0.08
+## 交互触发单次视场脉冲上限（默认 10.0）。
+@export_range(0.0, 20.0, 0.5, "suffix:°") var max_fov_impulse_deg := 10.0
+## 传送过渡视场脉冲（默认 4.5）。
+@export_range(0.0, 12.0, 0.25, "suffix:°") var teleport_fov_pulse_deg := 4.5
+## 传送地平线滚转回正半衰期（默认 0.12）。
+@export_range(0.02, 0.5, 0.01, "suffix:s") var teleport_roll_half_life := 0.12

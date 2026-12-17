@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PhysicalObjectProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://framework/physics/PhysicalObjectProfile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+material_id = &"wood"
+dimensions_m = Vector3(0.4, 0.4, 0.4)
+volume_m3 = 0.064
+density_kg_m3 = 650.0
+mass_kg = 8.0
+static_friction_mu = 0.55
+kinetic_friction_mu = 0.42
+rolling_resistance_crr = 0.08
+has_wheels = false
+friction = 0.55
+bounce = 0.12
+linear_damp = 0.08
+angular_damp = 0.12
+buoyancy_factor = 1.0
+fragility_impulse_ns = 90.0
+acoustic_loudness = 0.65
+carry_class = &"two_hand"

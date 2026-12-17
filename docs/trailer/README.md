@@ -64,13 +64,13 @@ python tools/capture/overhead_release.py
 
 ## 已录制的玩法素材
 
-[录制脚本](../../tools/capture/capture_pv2257.gd) 在四个现有的 Godot 测试场地输入操作，保留真实碰撞和 HUD。拍下通道、展开、走入、取回副本中的球连续录制 14 秒。另有滑翔伞、抓钩和水池借力三段。其余镜头的取舍和次序待剪，场景预渲染与实机原型分开标注。
+[录制脚本](../../tools/capture/capture_pv2257.gd) 在三个现有的 Godot 测试场地输入操作，保留真实碰撞和 HUD，包含滑翔伞、抓钩和水池借力三段。其余镜头的取舍和次序待剪，场景预渲染与实机原型分开标注。
 
 ```powershell
 .runtime/godot/4.8/Godot_v4.8-stable_mono_win64_console.exe --path . --windowed --resolution 1280x720 --fixed-fps 30 --disable-vsync --audio-driver Dummy --log-file .runtime/pv2257/record.log -s res://tools/capture/capture_pv2257.gd -- --no-mouse-capture --no-rule-save
 ```
 
-输出在 `.runtime/pv2257/` 下各机制同名目录，共 930 帧，30 帧／秒。`--sample` 只写每 15 帧中的一帧，会覆盖同名帧，不能混用为完整镜头。
+输出在 `.runtime/pv2257/` 下各机制同名目录，共 510 帧，30 帧／秒。`--sample` 只写每 15 帧中的一帧，会覆盖同名帧，不能混用为完整镜头。
 
 ## 制作复盘
 

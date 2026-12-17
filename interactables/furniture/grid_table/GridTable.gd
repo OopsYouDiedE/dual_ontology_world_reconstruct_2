@@ -68,6 +68,8 @@ var _preview_dir_mat: StandardMaterial3D = null
 var _preview_angle_deg: float = 0.0
 var _preview_display_angle_deg: float = 0.0
 var _preview_rot_tween: Tween = null
+var _preview_pos_tween: Tween = null
+var _last_preview_cell: Vector2i = Vector2i(-999, -999)
 var _preview_border_w: float = -1.0
 var _preview_border_d: float = -1.0
 var _last_recommended_rot_steps: int = 0
@@ -86,6 +88,7 @@ var _settle_tweens: Dictionary = {}
 
 
 func _init() -> void:
+	prop_material = &"wood"
 	title_key = "[ID:grid_table_title]"
 	verb_key = "[ID:grid_table_verb]"
 
@@ -907,12 +910,20 @@ func _play_placement_settle_bounce(obj: Node3D, target_pos: Vector3) -> void:
 	if Engine.is_editor_hint() or not is_inside_tree() or not is_instance_valid(obj) or obj.is_queued_for_deletion():
 		return
 	var obj_id: int = obj.get_instance_id()
-	obj.position = target_pos + Vector3(0.0, 0.018, 0.0)
+	# Zero-clip magnetic snap-down: drop cleanly onto tabletop, micro-rebound upward, then rest flush.
+	var drop_t := clampf(settle_time * 0.52, 0.035, 0.10)
+	var bounce_up_t := clampf(settle_time * 0.24, 0.020, 0.05)
+	var settle_down_t := clampf(settle_time * 0.24, 0.020, 0.05)
+	obj.position = target_pos + Vector3(0.0, 0.022, 0.0)
 	var tw := create_tween()
 	tw.bind_node(obj)
-	tw.set_trans(Tween.TRANS_BACK)
-	tw.set_ease(Tween.EASE_OUT)
-	tw.tween_property(obj, "position", target_pos, settle_time)
+	tw.tween_property(obj, "position", target_pos, drop_t).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(self) and is_inside_tree():
+			emit_feel_latch(&"impact_wood", 0.30, Vector3.DOWN, {"mass_kg": 4.0})
+	)
+	tw.tween_property(obj, "position", target_pos + Vector3(0.0, 0.004, 0.0), bounce_up_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(obj, "position", target_pos, settle_down_t).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.finished.connect(func() -> void:
 		if is_instance_valid(self) and _settle_tweens.get(obj_id, null) == tw:
 			_settle_tweens.erase(obj_id)
@@ -1058,7 +1069,24 @@ func update_preview(
 	_preview_angle_deg = norm_deg
 
 	var center := cell_to_local_center(cell, footprint)
-	_preview_root.position = center + Vector3.UP * placement_level(cell, footprint).y
+	var target_preview_pos := center + Vector3.UP * placement_level(cell, footprint).y
+	var cell_changed := (_last_preview_cell != cell)
+	_last_preview_cell = cell
+	if was_hidden or Engine.is_editor_hint() or not is_inside_tree():
+		if _preview_pos_tween != null and _preview_pos_tween.is_valid():
+			_preview_pos_tween.kill()
+			_preview_pos_tween = null
+		_preview_root.position = target_preview_pos
+	elif _preview_root.position.distance_squared_to(target_preview_pos) > 0.000004:
+		if _preview_pos_tween != null and _preview_pos_tween.is_valid():
+			_preview_pos_tween.kill()
+		_preview_pos_tween = create_tween()
+		_preview_pos_tween.bind_node(_preview_root)
+		_preview_pos_tween.set_trans(Tween.TRANS_QUART)
+		_preview_pos_tween.set_ease(Tween.EASE_OUT)
+		_preview_pos_tween.tween_property(_preview_root, "position", target_preview_pos, 0.065)
+	if not was_hidden and not Engine.is_editor_hint() and is_inside_tree() and (cell_changed or angle_changed):
+		emit_feel_latch(&"tick", 0.14 if valid else 0.09, Vector3.ZERO, {"mass_kg": 0.8})
 	if not valid:
 		_preview_mat.albedo_color = Color(Finish.blocked, 0.60)
 		if _preview_border_mat != null:

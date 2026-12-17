@@ -18,6 +18,8 @@ signal basket_item_caught(body: Node3D)
 signal ratchet_lock_changed(locked: bool)
 
 const ACADEMY_INTERACTABLE_SCRIPT := preload("res://framework/interaction/AcademyInteractable.gd")
+const FeelFeedback := preload("res://framework/player/GameFeelFeedback.gd")
+const SpringMath := preload("res://framework/math/SecondOrderDynamics.gd")
 
 const PROP_KIND: StringName = &"pulley_basket"
 
@@ -59,6 +61,15 @@ const GAUGE_MAX_NEEDLE_VEL_DEG: float = 900.0
 const MAX_PHYSICS_STEP_DELTA: float = 0.05
 const MAX_IMPACT_SPEED_MPS: float = 40.0
 const SENSOR_POLL_INTERVAL_TICKS: int = 6
+
+# Wave 6B-7: Inertia-scaled SecondOrderDynamics, viscoelastic soft-stop detents & rider stability
+const BASE_SPRING_FREQ_HZ: float = 1.05
+const BASE_SPRING_ZETA: float = 0.56
+const BASE_SPRING_RESPONSE: float = 0.65
+const SOFT_STOP_ZONE: float = 0.07
+const SOFT_STOP_CUSHION_DAMP: float = 7.5
+const RIDER_MAX_SWAY_DEG: float = 2.4
+const STOP_REBOUND_MAX_M: float = 0.045
 
 @export_group("Counterweight Physics")
 @export_range(1.0, 200.0, 0.5) var counterweight_mass: float = 10.0:
@@ -185,6 +196,16 @@ var _gauge_display_angle_deg: float = GAUGE_MIN_DEG
 var _gauge_target_angle_deg: float = GAUGE_MIN_DEG
 var _gauge_needle_vel_deg: float = 0.0
 
+# Wave 6B-7: SecondOrderDynamics counterweight spring, soft-stop rebound, rider tracking & rope creak cadence
+var _ratio_spring: SpringMath = SpringMath.new(BASE_SPRING_FREQ_HZ, BASE_SPRING_ZETA, BASE_SPRING_RESPONSE, 0.0)
+var _stop_rebound_spring: FeelFeedback.SettleSpring = FeelFeedback.SettleSpring.new(4.4, 0.44, 0.9, 0.0)
+var _creak_cadence_state: Dictionary = {"dist": 0.0}
+var _prev_basket_y: float = 0.0
+var _prev_cw_y: float = 0.0
+var _has_riding_character: bool = false
+var _cw_top_sensor: Area3D = null
+var _cw_riders: Dictionary = {}  # int (instance_id) -> CharacterBody3D
+
 # Tactile pulses & audio telemetry transient impacts
 var _bottom_stop_impact: float = 0.0
 var _top_stop_impact: float = 0.0
@@ -253,17 +274,23 @@ func _physics_process(delta: float) -> void:
 		_step_catch_velocity_damping(dt)
 
 	var kinematic_moved: bool = _step_spring_damper(dt)
+	var rebound_active: bool = _step_stop_rebound(dt)
 	var sway_moved: bool = _step_visual_sway(dt)
 	var gauge_moved: bool = _step_weight_gauge(dt)
 
-	if kinematic_moved or _pose_dirty:
+	if kinematic_moved or rebound_active or _pose_dirty:
+		if is_instance_valid(_basket_body):
+			_prev_basket_y = _basket_body.global_position.y
+		if is_instance_valid(_counterweight_body):
+			_prev_cw_y = _counterweight_body.global_position.y
 		_apply_kinematic_pose()
 		_pose_dirty = false
 		_wake_payload_if_moving()
-		_stabilize_riding_characters()
+		_stabilize_riding_characters(dt)
 		_update_threshold_state()
 		_update_linked_gate()
 		_update_rope_tension_shimmer()
+		_tick_pulley_creak_audio(dt)
 	elif sway_moved and is_instance_valid(_basket_visual_pivot):
 		_basket_visual_pivot.rotation = Vector3(_sway_angle.x, 0.0, _sway_angle.y)
 
@@ -336,6 +363,7 @@ func is_idle_sleeping() -> bool:
 		and _ratchet_click_pulse == 0.0
 		and _haptic_impulse == 0.0
 		and _catch_settle_timers.is_empty()
+		and _stop_rebound_spring.is_settled(0.0, 0.001, 0.005)
 	)
 
 
@@ -375,6 +403,7 @@ func release_ratchet_lock() -> void:
 	_update_beacon_visual()
 	_update_ratchet_pawl_visual()
 	_sync_ratchet_interactable()
+	FeelFeedback.latch(self, get_ratchet_lever_global_position(), &"switch_toggle", 0.45, Vector3.UP, {"mass_kg": 6.0})
 	ratchet_lock_changed.emit(false)
 
 
@@ -554,6 +583,11 @@ func reset_mechanism() -> void:
 	_target_ratio = 0.0
 	_current_ratio = 0.0
 	_ratio_velocity = 0.0
+	_ratio_spring.reset(0.0, 0.0)
+	_stop_rebound_spring.reset(0.0, 0.0)
+	_creak_cadence_state["dist"] = 0.0
+	_cw_riders.clear()
+	_has_riding_character = false
 	_sway_angle = Vector2.ZERO
 	_sway_ang_vel = Vector2.ZERO
 	_gauge_target_angle_deg = GAUGE_MIN_DEG
@@ -675,6 +709,8 @@ func _clear_generated_children() -> void:
 	_basket_visual_offset = null
 	_counterweight_body = null
 	_weight_sensor_area = null
+	_cw_top_sensor = null
+	_cw_riders.clear()
 
 
 func _build_overhead_gantry(
@@ -1048,6 +1084,35 @@ func _build_counterweight_body(
 
 	_add_box_col(_counterweight_body, "CounterweightCol", Vector3(w + 0.06, h, w + 0.06), Vector3(0.0, h * 0.5, 0.0))
 
+	# Wave 6B-7: Lightweight top-cap rider sensor so players riding CounterweightBody also get zero-jitter foot-sticking
+	_cw_top_sensor = Area3D.new()
+	_cw_top_sensor.name = "CounterweightRiderSensor"
+	_cw_top_sensor.monitoring = true
+	_cw_top_sensor.monitorable = false
+	_cw_top_sensor.collision_layer = 0
+	_cw_top_sensor.collision_mask = LAYER_PLAYER
+	_cw_top_sensor.set_meta(&"whitebox_preserve", true)
+	var cw_s_col := CollisionShape3D.new()
+	cw_s_col.name = "RiderSensorShape"
+	var cw_s_box := BoxShape3D.new()
+	cw_s_box.size = Vector3(w + 0.12, 0.55, w + 0.12)
+	cw_s_col.shape = cw_s_box
+	cw_s_col.position = Vector3(0.0, h + 0.25, 0.0)
+	_cw_top_sensor.add_child(cw_s_col)
+	_counterweight_body.add_child(_cw_top_sensor)
+	_cw_top_sensor.body_entered.connect(_on_cw_rider_entered)
+	_cw_top_sensor.body_exited.connect(_on_cw_rider_exited)
+
+
+func _on_cw_rider_entered(body: Node3D) -> void:
+	if body is CharacterBody3D and is_instance_valid(body):
+		_cw_riders[body.get_instance_id()] = body as CharacterBody3D
+
+
+func _on_cw_rider_exited(body: Node3D) -> void:
+	if body != null:
+		_cw_riders.erase(body.get_instance_id())
+
 
 func _on_sensor_body_entered(body: Node3D) -> void:
 	if not _is_qualifying_weight_body(body):
@@ -1261,6 +1326,12 @@ func _apply_basket_catch_impulse(body: Node3D) -> void:
 	var impact_mag: float = clampf((v_local.length() / 5.5) * mass_factor, 0.15, 1.0)
 	_last_catch_impact = maxf(_last_catch_impact, impact_mag)
 	_haptic_impulse = maxf(_haptic_impulse, impact_mag * 0.75)
+	_stop_rebound_spring.impulse(-clampf(impact_mag * 0.24, 0.04, 0.28))
+	FeelFeedback.impact(self, get_basket_drop_target_global_position(), v_local.length(), null, {
+		"cue": &"impact_wood",
+		"mass_kg": mass_kg,
+		"trauma_mult": 0.35,
+	})
 
 
 func _step_visual_sway(delta: float) -> bool:
@@ -1274,11 +1345,13 @@ func _step_visual_sway(delta: float) -> bool:
 		return false
 
 	var dt: float = minf(delta, MAX_PHYSICS_STEP_DELTA)
-	var accel: Vector2 = -_sway_angle * sway_stiffness - _sway_ang_vel * sway_damping
+	var eff_damp: float = sway_damping * (1.85 if _has_riding_character else 1.0)
+	var accel: Vector2 = -_sway_angle * sway_stiffness - _sway_ang_vel * eff_damp
 	_sway_ang_vel += accel * dt
 	_sway_angle += _sway_ang_vel * dt
 
-	var max_rad: float = deg_to_rad(max_sway_deg)
+	var eff_max_deg: float = minf(max_sway_deg, RIDER_MAX_SWAY_DEG) if _has_riding_character else max_sway_deg
+	var max_rad: float = deg_to_rad(eff_max_deg)
 	_sway_angle.x = clampf(_sway_angle.x, -max_rad, max_rad)
 	_sway_angle.y = clampf(_sway_angle.y, -max_rad, max_rad)
 
@@ -1425,6 +1498,7 @@ func _step_spring_damper(delta: float) -> bool:
 	if not is_finite(_current_ratio) or not is_finite(_ratio_velocity):
 		_current_ratio = clampf(_target_ratio, 0.0, 1.0)
 		_ratio_velocity = 0.0
+		_ratio_spring.reset(_current_ratio, 0.0)
 		return true
 
 	var dt: float = minf(delta, MAX_PHYSICS_STEP_DELTA)
@@ -1433,25 +1507,50 @@ func _step_spring_damper(delta: float) -> bool:
 		if _current_ratio != effective_target or _ratio_velocity != 0.0:
 			_current_ratio = effective_target
 			_ratio_velocity = 0.0
+			_ratio_spring.reset(_current_ratio, 0.0)
 			return true
 		return false
 
+	# Wave 6B-7: Inertia-scaled SecondOrderDynamics (heavier payloads accelerate with weighty momentum)
+	var shell_plus_cw: float = maxf(counterweight_mass * 1.4, 5.0)
+	var inertia_ratio: float = (shell_plus_cw + _total_mass) / shell_plus_cw
+	var mu_eff: float = clampf(pow(inertia_ratio, 0.45), 1.0, 2.2)
+	var stiffness_scale: float = sqrt(maxf(spring_stiffness / 18.0, 0.25))
+	var freq_hz: float = (BASE_SPRING_FREQ_HZ * stiffness_scale) / sqrt(mu_eff)
+	var zeta: float = clampf(BASE_SPRING_ZETA + 0.07 * (mu_eff - 1.0), 0.54, 0.68)
+	_ratio_spring.configure(freq_hz, zeta, BASE_SPRING_RESPONSE)
+
+	# Keep spring state synced with clamped ratio & velocity before stepping
+	_ratio_spring.y = _current_ratio
+	_ratio_spring.yd = _ratio_velocity
+
 	var spring_target: float = effective_target
 	if effective_target >= 0.999 and _current_ratio < 1.0:
-		spring_target = 1.06
+		spring_target = 1.035
 	elif effective_target <= 0.001 and _current_ratio > 0.0 and not _ratchet_locked:
-		spring_target = -0.05
+		spring_target = -0.035
 
-	var accel: float = (spring_target - _current_ratio) * spring_stiffness - _ratio_velocity * spring_damping
-	_ratio_velocity += accel * dt
+	var next_ratio: float = _ratio_spring.step(dt, spring_target)
+	var next_vel: float = _ratio_spring.yd
+
+	# Viscoelastic soft-stop detent cushion in final 7% of travel (smooth arrival deceleration)
+	if next_ratio > 1.0 - SOFT_STOP_ZONE and next_vel > 0.0:
+		var pen: float = clampf((next_ratio - (1.0 - SOFT_STOP_ZONE)) / SOFT_STOP_ZONE, 0.0, 1.0)
+		next_vel *= exp(-SOFT_STOP_CUSHION_DAMP * pen * pen * dt)
+	elif next_ratio < SOFT_STOP_ZONE and next_vel < 0.0:
+		var pen: float = clampf((SOFT_STOP_ZONE - next_ratio) / SOFT_STOP_ZONE, 0.0, 1.0)
+		next_vel *= exp(-SOFT_STOP_CUSHION_DAMP * pen * pen * dt)
 
 	var max_ratio_speed: float = max_vertical_speed / maxf(travel_distance, 0.05)
-	_ratio_velocity = clampf(_ratio_velocity, -max_ratio_speed, max_ratio_speed)
-	if _ratchet_locked and _ratio_velocity < 0.0:
-		_ratio_velocity = 0.0
+	next_vel = clampf(next_vel, -max_ratio_speed, max_ratio_speed)
+	if _ratchet_locked and next_vel < 0.0:
+		next_vel = 0.0
 
-	var pre_stop_vel: float = _ratio_velocity
-	_current_ratio += _ratio_velocity * dt
+	var pre_stop_vel: float = next_vel
+	_ratio_velocity = next_vel
+	_current_ratio = clampf(_current_ratio + _ratio_velocity * dt, 0.0, 1.0)
+	_ratio_spring.y = _current_ratio
+	_ratio_spring.yd = _ratio_velocity
 
 	if _current_ratio > 0.02:
 		_at_top_stop = false
@@ -1465,8 +1564,11 @@ func _step_spring_damper(delta: float) -> bool:
 			var top_imp: float = clampf((absf(pre_stop_vel) * travel_distance) / maxf(max_vertical_speed, 0.1), 0.18, 1.0)
 			_top_stop_impact = maxf(_top_stop_impact, top_imp)
 			_haptic_impulse = maxf(_haptic_impulse, top_imp * 0.65)
+			_stop_rebound_spring.impulse(top_imp * 0.42)
+			_emit_stop_arrival_feedback(false, top_imp)
 		if _ratio_velocity < 0.0:
 			_ratio_velocity = 0.0
+			_ratio_spring.yd = 0.0
 	elif _current_ratio >= 1.0:
 		_current_ratio = 1.0
 		if not _at_bottom_stop:
@@ -1474,13 +1576,52 @@ func _step_spring_damper(delta: float) -> bool:
 			var bot_imp: float = clampf((absf(pre_stop_vel) * travel_distance) / maxf(max_vertical_speed, 0.1), 0.18, 1.0)
 			_bottom_stop_impact = maxf(_bottom_stop_impact, bot_imp)
 			_haptic_impulse = maxf(_haptic_impulse, bot_imp * 0.80)
+			_stop_rebound_spring.impulse(-bot_imp * 0.48)
+			_emit_stop_arrival_feedback(true, bot_imp)
 		if _ratio_velocity > 0.0:
 			_ratio_velocity = 0.0
+			_ratio_spring.yd = 0.0
 
 	if absf(effective_target - _current_ratio) < RATIO_EPSILON and absf(_ratio_velocity) < VELOCITY_EPSILON:
 		_current_ratio = effective_target
 		_ratio_velocity = 0.0
+		_ratio_spring.reset(_current_ratio, 0.0)
 	return true
+
+
+func _step_stop_rebound(dt: float) -> bool:
+	if _stop_rebound_spring.is_settled(0.0, 0.001, 0.005):
+		if _stop_rebound_spring.value() != 0.0 or _stop_rebound_spring.velocity() != 0.0:
+			_stop_rebound_spring.reset(0.0, 0.0)
+			return true
+		return false
+	_stop_rebound_spring.step(dt, 0.0)
+	return true
+
+
+func _emit_stop_arrival_feedback(is_bottom: bool, impact_norm: float) -> void:
+	var pos := get_basket_drop_target_global_position()
+	FeelFeedback.latch(
+		self,
+		pos,
+		&"impact_wood" if is_bottom else &"impact_metal",
+		clampf(impact_norm * 0.65, 0.18, 0.72),
+		Vector3.DOWN if is_bottom else Vector3.UP,
+		{"mass_kg": maxf(counterweight_mass + _total_mass, 10.0)}
+	)
+
+
+func _tick_pulley_creak_audio(dt: float) -> void:
+	var linear_speed: float = absf(_ratio_velocity) * travel_distance
+	if linear_speed <= 0.06:
+		return
+	var wheel_pos := to_global(Vector3(_get_left_rope_x() + PULLEY_WHEEL_RADIUS, _get_effective_frame_height(), 0.0))
+	FeelFeedback.roll_or_slide_tick(self, wheel_pos, linear_speed, null, _creak_cadence_state, dt, {
+		"cue": &"rope_creak",
+		"step_distance": 0.48,
+		"min_speed": 0.08,
+		"player_coupled": _has_riding_character,
+	})
 
 
 func _wake_payload_if_moving() -> void:
@@ -1493,17 +1634,48 @@ func _wake_payload_if_moving() -> void:
 				rb.sleeping = false
 
 
-func _stabilize_riding_characters() -> void:
-	if not is_instance_valid(_basket_body) or _tracked_bodies.is_empty():
+func _stabilize_riding_characters(dt: float = 0.016) -> void:
+	_has_riding_character = false
+	var safe_dt: float = maxf(dt, 1e-4)
+	if is_instance_valid(_basket_body) and not _tracked_bodies.is_empty():
+		var floor_top_world_y: float = _basket_body.global_position.y + BASKET_FLOOR_THICKNESS
+		var basket_dy: float = _basket_body.global_position.y - _prev_basket_y
+		var basket_vy: float = basket_dy / safe_dt
+		for body_val in _tracked_bodies.values():
+			if body_val is CharacterBody3D and is_instance_valid(body_val):
+				_has_riding_character = true
+				_stick_character_to_surface(body_val as CharacterBody3D, floor_top_world_y, basket_dy, basket_vy)
+
+	if is_instance_valid(_counterweight_body) and not _cw_riders.is_empty():
+		var cw_top_y: float = _counterweight_body.global_position.y + COUNTERWEIGHT_HEIGHT
+		var cw_dy: float = _counterweight_body.global_position.y - _prev_cw_y
+		var cw_vy: float = cw_dy / safe_dt
+		var stale_cw: Array[int] = []
+		for cid in _cw_riders.keys():
+			var ch_ref: Variant = _cw_riders[cid]
+			if not (ch_ref is CharacterBody3D) or not is_instance_valid(ch_ref):
+				stale_cw.append(int(cid))
+				continue
+			_stick_character_to_surface(ch_ref as CharacterBody3D, cw_top_y, cw_dy, cw_vy)
+		for cid in stale_cw:
+			_cw_riders.erase(cid)
+
+
+static func _stick_character_to_surface(ch: CharacterBody3D, surface_y: float, dy: float, vy: float) -> void:
+	# Never cancel an intentional jump off the moving basket/counterweight
+	if ch.velocity.y > maxf(0.85, vy + 0.65):
 		return
-	var floor_top_world_y: float = _basket_body.global_position.y + BASKET_FLOOR_THICKNESS
-	for body_val in _tracked_bodies.values():
-		if body_val is CharacterBody3D and is_instance_valid(body_val):
-			var ch := body_val as CharacterBody3D
-			if ch.global_position.y < floor_top_world_y - 0.02 and ch.global_position.y > floor_top_world_y - 0.35:
-				ch.global_position.y = floor_top_world_y
-				if ch.velocity.y < 0.0:
-					ch.velocity.y = 0.0
+	var foot_err: float = ch.global_position.y - surface_y
+	if foot_err < -0.002 and foot_err > -0.35:
+		# Ascending push-up (eliminates 2cm deadband)
+		ch.global_position.y = surface_y
+		if ch.velocity.y < vy:
+			ch.velocity.y = vy
+	elif dy < -0.0005 and foot_err >= -0.02 and foot_err <= maxf(0.09, absf(dy) + 0.05):
+		# Descending magnetic foot-stick (eliminates Godot 4 downward micro-hop chatter)
+		ch.global_position.y = surface_y
+		ch.velocity.y = minf(ch.velocity.y, vy)
+		ch.floor_snap_length = maxf(ch.floor_snap_length, absf(dy) + 0.14)
 
 
 func _apply_kinematic_pose() -> void:
@@ -1519,6 +1691,8 @@ func _apply_kinematic_pose() -> void:
 	if is_instance_valid(_basket_body):
 		_basket_body.position = Vector3(left_x, basket_y, 0.0)
 	if is_instance_valid(_basket_visual_pivot):
+		var rebound_y: float = clampf(_stop_rebound_spring.value() * STOP_REBOUND_MAX_M, -STOP_REBOUND_MAX_M, STOP_REBOUND_MAX_M)
+		_basket_visual_pivot.position = Vector3(0.0, BASKET_BRIDLE_HEIGHT + rebound_y, 0.0)
 		_basket_visual_pivot.rotation = Vector3(_sway_angle.x, 0.0, _sway_angle.y)
 	if is_instance_valid(_counterweight_body):
 		_counterweight_body.position = Vector3(right_x, cw_y, 0.0)
@@ -1554,6 +1728,7 @@ func _update_threshold_state() -> void:
 			_haptic_impulse = maxf(_haptic_impulse, 0.72)
 			_update_ratchet_pawl_visual()
 			_sync_ratchet_interactable()
+			FeelFeedback.latch(self, get_ratchet_lever_global_position(), &"gate_unlock", 0.52, Vector3.DOWN, {"mass_kg": 8.0})
 			ratchet_lock_changed.emit(true)
 		_update_beacon_visual()
 		threshold_crossed.emit(true)

@@ -11,6 +11,8 @@ var _visual_root: Node3D = null
 
 
 func _init() -> void:
+	prop_material = &"fabric"
+	enable_hover_lift = true
 	title_key = "[ID:prop_detective_satchel_title]"
 	verb_key = "[ID:prop_detective_satchel_equip]"
 	anchor_offset = Vector3(0.0, 0.24, 0.0)
@@ -116,6 +118,8 @@ func equip_to_inventory(inv: Node, wearer: ShoulderPlayer3D = null) -> int:
 	var added_slot: Variant = inv.call("add_item", make_satchel_item())
 	if String(added_slot).is_empty():
 		return 0
+	if not Engine.is_editor_hint() and is_inside_tree():
+		emit_feel_latch(&"impact_fabric", 0.38, Vector3.UP, {"mass_kg": 1.6})
 	set_visual_state("equipped")
 	if wearer:
 		_wear(wearer)
@@ -145,3 +149,8 @@ func _wear(wearer: ShoulderPlayer3D) -> void:
 		var strip := _add_box(sling, "ShoulderStrap", Vector3(0.041, span.length() + 0.009, 0.008), path[i].lerp(path[i + 1], 0.5), leather)
 		strip.basis = Basis(width, along, width.cross(along))
 	wearer.attach_worn_item(sling, "SatchelSocket", ["mixamorig_Spine2", "mixamorig:Spine2", "Spine2", "Chest"], Transform3D.IDENTITY)
+	var flap := _visual_root.get_node_or_null("FrontFlapPivot") as Node3D
+	if not Engine.is_editor_hint() and is_instance_valid(flap) and flap.is_inside_tree():
+		var tw := flap.create_tween()
+		tw.tween_property(flap, "rotation_degrees:x", -16.0, 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(flap, "rotation_degrees:x", -5.5, 0.16).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)

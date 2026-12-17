@@ -88,6 +88,8 @@ func surface_color(role: String) -> Color:
 		_: return Color("c9bdac")
 
 func covers(face: Font, copy: String) -> bool:
+	if face == null:
+		return false
 	for i in copy.length():
 		var code := copy.unicode_at(i)
 		if code > 32 and not face.has_char(code):
@@ -113,7 +115,7 @@ var _weights: Dictionary[Font, FontVariation] = {}
 func letter(label: Label3D, copy: String, role: StringName = &"sign") -> void:
 	label.set_meta(&"lettering", role)
 	var chosen := type_for(copy, role)
-	if chosen == notice or chosen == roman:
+	if chosen != null and (chosen == notice or chosen == roman):
 		# Thinnest strokes can be subpixel at street viewing distances.
 		if not _weights.has(chosen):
 			var weight := FontVariation.new()
@@ -121,7 +123,8 @@ func letter(label: Label3D, copy: String, role: StringName = &"sign") -> void:
 			weight.variation_embolden = 0.4
 			_weights[chosen] = weight
 		chosen = _weights[chosen]
-	label.font = chosen
+	if chosen != null:
+		label.font = chosen
 	label.text = copy
 
 func finish(color: Color, metal: float, rough: float, highlight := false) -> StandardMaterial3D:

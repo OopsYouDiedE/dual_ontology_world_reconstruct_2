@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>外眼角校正 · 东方梦华录</title>
+<title>眼睑轮廓校正 · 东方梦华录</title>
 <style>
 body{background:#182329;color:#f9ead3;font:16px/1.7 system-ui;margin:auto;max-width:1440px}
 nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
 button,a{background:#2b4048;color:#ffe0ad;text-decoration:none;font:inherit;padding:4px 12px;border:1px solid #56747a;border-radius:5px;cursor:pointer}
 canvas{display:block;width:100%}p{margin:8px 12px;color:#c1d4d6}.print nav,.print p{display:none}
 </style>
-<nav><button id="markers">显示 / 隐藏标点</button><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
+<nav><button id="markers">显示 / 隐藏标点</button><a href="#samples">取点编号与坐标</a><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
 <canvas width="1440" height="712"></canvas>
 <p>原画按双瞳连线去倾斜，以瞳心中点到颏底的垂直距离统一缩放。模型按正交相机投影，1 像素对应 0.5 毫米，图中放大两倍。左右均按画面方向。</p>
-<p>以独立下睑网格的最外端近似眼角，空心三角为上眼线末梢。目标保留原画左右差异，变形量取两侧平均并限制在 2.2 毫米以内。误差为二维投影距离。</p>
+<p>每眼沿上、下眼睑可见内缘各取 9 个横向采样点，另对照外眼线和下睑外端。青色为配准原画上的手工读数，橙色为模型截线。前后两列分别为上轮眼角调整与本轮拟合。数字为正面投影的平均距离，不能验证深度。</p>
 <script src="detective_corners.js"></script><script src="quer_corners.js"></script>
 <script>
 if(location.hash.includes('print'))document.body.className='print'
@@ -21,17 +21,17 @@ let marks=true
 function text(s,x,y,color=white,size=18){g.fillStyle=color;g.font=size+'px system-ui';g.fillText(s,x,y)}
 function marker([x,y],type){
  g.save();g.translate(x,y);g.scale(.5,.5);g.beginPath()
- if(type===0)g.arc(0,0,5.5,0,Math.PI*2)
+ if(type===0)g.arc(0,0,4.3,0,Math.PI*2)
  if(type===1){g.moveTo(-7,0);g.lineTo(7,0);g.moveTo(0,-7);g.lineTo(0,7)}
  if(type===2){g.moveTo(0,-6);g.lineTo(-5,4);g.lineTo(5,4);g.closePath()}
- if(type===3)g.arc(0,0,4,0,Math.PI*2)
+ if(type===3)g.arc(0,0,2,0,Math.PI*2)
  g.strokeStyle='#19252c';g.lineWidth=4;g.stroke()
  g.strokeStyle=[teal,white,white,gold][type];g.lineWidth=2;g.stroke();g.restore()
 }
 function draw(){
  g.fillStyle='#182329';g.fillRect(0,0,1440,712)
- text('外眼角   /   双侧配准',18,37,white,24)
- text('○  原画目标',680,35,teal);text('＋  瞳心',850,35);text('△  上眼线末梢',993,35);text('○  下睑外端',1210,35,gold)
+ text('眼睑轮廓   /   每眼 19 点',18,37,white,24)
+ text('○  原画目标',680,35,teal);text('＋  瞳心',850,35);text('○  实模睑缘',1010,35,gold)
  ;[detectiveCorners,querCorners].forEach((d,i)=>{
   const top=95+322*i,cy=d.before.Pupil[0][1]
   const [[x,y],[u,v]]=d.eyes
@@ -46,11 +46,11 @@ function draw(){
    else g.drawImage(im,-300,-cy)
    g.translate(-300,-cy)
    if(marks){
-    d.target.forEach(p=>marker(p,0))
+    d.rim.flat().forEach(p=>marker(p,0))
     if(pts){
      pts.Pupil.forEach(p=>marker(p,1))
-     pts['Upper eyelid'].forEach(p=>marker(p,2))
-     pts['Lower eyelid'].forEach(p=>marker(p,3))
+
+     pts.rim.flat().forEach(p=>marker(p,3))
     }else{
      g.translate(300,cy)
      const half=Math.hypot(u-x,v-y)*scale/2
@@ -59,11 +59,72 @@ function draw(){
    }
    g.restore()
    if(!pts){text('双瞳定方向，眼线至颏底定比例',left,top+240,'#afc4ce');return}
-   const err=pts['Lower eyelid'].map(([a,b],k)=>Math.hypot(a-d.target[k][0],b-d.target[k][1])/2)
+   const err=pts.rim.map((row,k)=>row.reduce((sum,[a,b],n)=>sum+Math.hypot(a-d.rim[k][n][0],b-d.rim[k][n][1])/2,0)/row.length)
    text('左  '+err[0].toFixed(2)+' mm      右  '+err[1].toFixed(2)+' mm      平均  '+((err[0]+err[1])/2).toFixed(2)+' mm',left,top+240,j===2?teal:'#afc4ce')
   })
  })
 }
 window.addEventListener('load',draw)
 document.getElementById('markers').onclick=()=>{marks=!marks;draw()}
+</script>
+<style>
+#samples{margin:14px}#samples table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:4px 8px;text-align:right;border-bottom:1px solid #35454e}th{color:#ffe0ad}
+select{font:inherit;padding:4px}#samples tr:hover{background:#314953}
+.print #samples,.points body>canvas,.points #samples>div{display:none}
+.points #samples{display:block;margin:0}
+</style>
+<section id="samples">
+<canvas id="numbered" width="1440" height="808"></canvas>
+<div>
+<p>从鼻侧往太阳穴取样。01–09 为上睑，10–18 为下睑，两排对应同一组竖切线。距脸中线 17、20、23、26、29、32、35、38、41 mm。19 为原画外眼线参考点，模型取下睑最外端。两者可能不重合，尤其是雀儿的眼线外延。内眼角和瞳孔不计入这 19 点。</p>
+<p>原图列由标点逆变换回原画。配准与模型列使用 600 × 600 正视图像素，原点在左上，向右、向下为正。原画取点靠人工判读，小数位反映换算精度。前 18 点横坐标固定，只测垂直偏差。</p>
+<label>查看逐点读数 <select id="which"><option>侦探 · 画面左</option><option>侦探 · 画面右</option><option>雀儿 · 画面左</option><option>雀儿 · 画面右</option></select></label>
+<table><thead><tr><th>点</th><th>原图 px</th><th>配准 px</th><th>调整前 px</th><th>调整后 px</th><th>前 mm</th><th>后 mm</th></tr></thead><tbody id="values"></tbody></table>
+</div></section>
+<script>
+if(location.hash.includes('points'))document.documentElement.classList.add('points')
+const select=document.getElementById('which')
+function diagram(){
+ const c=document.getElementById('numbered').getContext('2d')
+ c.fillStyle='#182329';c.fillRect(0,0,1440,808)
+ c.textAlign='center';c.font='bold 22px system-ui';c.fillStyle=white
+ c.fillText('原画取点     /     01 – 09  上睑          10 – 18  下睑          19  外眼线参考',720,36)
+ ;[detectiveCorners,querCorners].forEach((d,i)=>{
+  const [[x,y],[u,v]]=d.eyes, cy=d.before.Pupil[0][1]
+  const angle=-Math.atan2(v-y,u-x)
+  const span=pair=>Math.hypot(pair[1][0]-pair[0][0],pair[1][1]-pair[0][1])
+  const scale=span(d.target)/span(d.corners)
+  d.rim.forEach((row,k)=>{
+   const left=16+712*k,top=94+372*i,sign=k*2-1
+   c.fillStyle=white;c.font='19px system-ui'
+   c.fillText(select.options[2*i+k].text,left+348,top-12)
+   c.save();c.beginPath();c.rect(left,top,696,322);c.clip()
+   c.translate(left+348-sign*60*8,top+160);c.scale(8,8);c.rotate(angle);c.scale(scale,scale)
+   c.drawImage(images[i][0],-(x+u)/2,-(y+v)/2);c.restore()
+   row.forEach(([a,b],n)=>{
+    const px=left+348+(a-300-sign*60)*8,py=top+160+(b-cy)*8
+    const tx=n===18?px+sign*71:px,ty=n===18?py:n<9?top+28:top+294
+    const color=n===18?'#ff9379':n<9?teal:gold
+    c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.strokeStyle='#152735';c.lineWidth=3;c.stroke()
+    c.strokeStyle=color;c.lineWidth=1;c.stroke()
+    for(const [xx,yy,r] of [[px,py,5],[tx,ty,17]]){
+     c.beginPath();c.arc(xx,yy,r,0,2*Math.PI);c.fillStyle=color;c.fill();c.strokeStyle='#152735';c.lineWidth=2;c.stroke()
+    }
+    c.fillStyle='#152735';c.font='bold 17px system-ui';c.fillText(String(n+1).padStart(2,'0'),tx,ty+6)
+   })
+   if(select.selectedIndex!==2*i+k)return
+   const fmt=p=>p.map(z=>z.toFixed(2)).join(', ')
+   document.getElementById('values').innerHTML=row.map(([a,b],n)=>{
+    const dx=(a-300)/scale,dy=(b-cy)/scale,co=Math.cos(angle),si=Math.sin(angle)
+    const raw=[(x+u)/2+co*dx+si*dy,(y+v)/2-si*dx+co*dy]
+    const old=d.before.rim[k][n],now=d.after.rim[k][n]
+    const err=p=>(Math.hypot(p[0]-a,p[1]-b)/2).toFixed(2)
+    return '<tr><td>'+[n+1,fmt(raw),fmt([a,b]),fmt(old),fmt(now),err(old),err(now)].join('</td><td>')+'</td></tr>'
+   }).join('')
+  })
+ })
+}
+select.onchange=diagram
+window.addEventListener('load',diagram)
 </script>

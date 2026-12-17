@@ -10,6 +10,8 @@ global uniform vec4 look_shadow_tint;
 uniform vec4 base_color : source_color = vec4(1.0);
 uniform sampler2D base_texture : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float surface_roughness : hint_range(0.0, 1.0) = 0.85;
+uniform sampler2D relief_texture : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float relief_strength : hint_range(0.0, 2.0) = 0.0;
 uniform bool double_sided = false;
 uniform bool eye_wet_on = false;
 uniform float ambient_floor_scale : hint_range(0.0, 2.0) = 1.0;
@@ -19,6 +21,11 @@ uniform float rim_power : hint_range(1.0, 6.0) = 2.6;
 void fragment() {
 	if (!FRONT_FACING && !double_sided) {
 		discard;
+	}
+	if (relief_strength > 0.0) {
+		vec2 xy = (texture(relief_texture, UV).rg * 2.0 - 1.0) * relief_strength;
+		float nz = sqrt(max(0.0, 1.0 - dot(xy, xy)));
+		NORMAL = normalize(TANGENT * xy.x + BINORMAL * xy.y + NORMAL * nz);
 	}
 	vec3 tex = base_color.rgb * texture(base_texture, UV).rgb;
 	ALBEDO = tex;

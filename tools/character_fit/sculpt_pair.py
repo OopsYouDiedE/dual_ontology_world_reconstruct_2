@@ -313,7 +313,13 @@ for actor,f in [('detective',False),('quer',True)]:
     temp=source.copy()
     body.data=temp
     temp.uv_layers.remove(temp.uv_layers['SOMA'])
-    bpy.ops.export_scene.gltf(filepath=str(out/(actor+'_sculpt.glb')),use_selection=True,export_apply=True,export_extras=False)
+    # Compute export tangents on the same body chart even in UV0-only readers.
+    temp.uv_layers.active = temp.uv_layers['Pigment']
+    for poly in temp.polygons:
+        if poly.material_index==3:
+            for i in poly.loop_indices:
+                temp.uv_layers['Pigment'].data[i].uv = temp.uv_layers['BodyPaint'].data[i].uv
+    bpy.ops.export_scene.gltf(filepath=str(out/(actor+'_sculpt.glb')),export_tangents=True,use_selection=True,export_apply=True,export_extras=False)
     body.data=source
     bpy.data.meshes.remove(temp)
     for o in col.objects: o.location.x=offset[0]

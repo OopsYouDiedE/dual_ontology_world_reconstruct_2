@@ -1,8 +1,6 @@
-"""Pack the original body seams, then bake the three ink views onto the evaluated rest surface."""
-import re
+"""Pack the original body seams, bake flat pigment and a separate tangent-space relief."""
 import bpy
 import numpy as np
-from mathutils.bvhtree import BVHTree
 
 
 def pack(obj, points):
@@ -49,9 +47,10 @@ def pack(obj, points):
     return uv
 
 
-def raster(mesh, uv, points, size):
+def raster(mesh, uv, points, size, frame=None):
     # Interpolate both the surface and the old paint coordinates before replacing them.
-    samples = np.zeros((size,size,5),dtype='f')
+    width = 5 if frame is None else 9
+    samples = np.zeros((size,size,width),dtype='f')
     count = np.zeros((size,size),dtype=np.uint8)
     paint = mesh.uv_layers['BodyPaint'].data
     mesh.calc_loop_triangles()
@@ -70,9 +69,11 @@ def raster(mesh, uv, points, size):
         x,y = x-p[0,0],y-p[0,1]
         u,v = (d*x-c*y)/det,(a*y-b*x)/det
         j,i = np.where((u>=0)&(v>=0)&(u+v<=1))
-        data = np.zeros((3,5))
+        data = np.zeros((3,width))
         data[:,:3] = points[list(tri.vertices)]
-        if tri.material_index==12:
+        if frame is not None:
+            data[:,3:] = frame[list(tri.loops)]
+        elif tri.material_index==12:
             data[:,3:] = [paint[l].uv[:] for l in tri.loops]
         base,q,r = data
         samples[j+y0,i+x0] = base+u[j,i,None]*(q-base)+v[j,i,None]*(r-base)
@@ -80,29 +81,6 @@ def raster(mesh, uv, points, size):
     print('Atlas coverage', (count>0).mean(), 'overlap', (count>1).sum(),flush=True)
     assert (count>1).mean()<.00001
     return samples,count>0
-
-
-def ink_field(path):
-    # The project's tapered SVG strokes are paired quadratic Beziers.
-    # Sample their centreline and local half-width on a half-mm grid.
-    mask = np.zeros((3820,5040),dtype='f')
-    strokes = re.findall(r'translate\((\d+) 0\) scale\((-?1) 1\)" opacity="([.\d]+)" d="([^"]+)"',path.read_text())
-    assert strokes
-    for origin,sign,opacity,curves in strokes:
-        for segment in curves.split('M')[1:]:
-            p,a,q,b,end = np.array([float(v) for v in re.findall(r'-?[\d.]+',segment)]).reshape(5,2)
-            assert np.array_equal(p,end)
-            t = np.linspace(0,1,round(np.linalg.norm(p-q)*4)+2)[:,None]
-            c = (1-t)**2*p + t*(1-t)*(a+b) + t**2*q
-            c[:,0] = float(origin)+float(sign)*c[:,0]
-            width = np.linalg.norm(a-b)*t*(1-t)
-            i,j = (2*c).astype(int).T
-            for dx in range(-4,5):
-                for dy in range(-4,5):
-                    dist = np.hypot(i+dx+.5-c[:,0]*2,j+dy+.5-c[:,1]*2)
-                    alpha = float(opacity)*np.clip(width[:,0]*2+.5-dist,0,1)
-                    np.maximum.at(mask,(j+dy,i+dx),alpha)
-    return mask
 
 
 def bake(obj, out, surface, size=4096):
@@ -114,8 +92,6 @@ def bake(obj, out, surface, size=4096):
     uv = pack(obj,p/1000)
     samples,valid = raster(mesh,uv,p,size)
     hits = np.flatnonzero(valid)
-    bvh = BVHTree.FromPolygons(p.tolist(),[t.vertices[:] for t in mesh.loop_triangles],all_triangles=True)
-    field = ink_field(out/(actor+'_muscle.svg'))
     paint = next(n.image for n in mesh.materials[12].node_tree.nodes if n.type=='TEX_IMAGE')
     raw = np.empty((2048,2048,4),dtype='f')
     paint.pixels.foreach_get(raw.ravel())
@@ -124,7 +100,6 @@ def bake(obj, out, surface, size=4096):
     print('skin',actor,skin,raw[0,0],flush=True)
     pixels = np.ones((size,size,4),dtype='f')
     pixels[:,:,:3] = skin
-    counts = np.zeros(3,dtype=int)
     for start in range(0,len(hits),250000):
         indices = hits[start:start+250000]
         xyz = samples.reshape(-1,5)[indices]
@@ -134,39 +109,12 @@ def bake(obj, out, surface, size=4096):
         if actor=="quer":
             # The legacy planar band crossed the inner arms below the axilla.
             color[(z>1100)&(abs(x)>127)] = skin
-        for view,(column,axis) in enumerate(((420+x,(0,-1,0)),(1260+y,(1,0,0)),(2100-x,(0,1,0)))):
-            alpha = field[(2*(1845-z)).astype(int),(2*column).astype(int)]
-            for k in np.flatnonzero(alpha):
-                # Reflect the near-side profile onto the opposite limb.
-                direction = axis if view!=1 or x[k]>=0 else (-1,0,0)
-                origin = xyz[k,:3]+np.array(direction)*.08
-                if bvh.ray_cast(origin,direction,900)[0] is not None:
-                    alpha[k]=0
-            if view==1:
-                alpha[z>1370] *= .45
-            counts[view] += np.count_nonzero(alpha)
-            color += alpha[:,None]*(np.array([116,56,38])/255-color)
         pixels.reshape(-1,4)[indices,:3] = color
-    print(actor,'ink texels',counts,flush=True)
-    assert min(counts)>1000
-    del samples,field,hits
-    # Extend chart colours into the gutters without wrapping across the canvas.
-    for step in range(7):
-        for axis in (0,1):
-            for shift in (-1,1):
-                fill = ~valid & np.roll(valid,shift,axis)
-                fill.swapaxes(0,axis)[0 if shift>0 else -1] = False
-                j,i = np.where(fill)
-                pixels[j,i] = pixels[j-shift*(axis==0),i-shift*(axis==1)]
-                valid[fill] = True
+    del samples,hits
+    extend(pixels,valid)
     name = actor+'_body_atlas'
-    img = bpy.data.images.new(name,size,size,alpha=False)
-    img.pixels.foreach_set(pixels.ravel())
-    img.update()
-    img.filepath_raw = str(out/(name+'.png'))
-    img.file_format = 'PNG'
-    img.save()
-    img.pack()
+    img = store(out,name,pixels)
+    del pixels
     chart = mesh.uv_layers['BodyPaint']
     material = surface(bpy.data.materials.new(name),img,'BodyPaint')
     for poly in mesh.polygons:
@@ -178,3 +126,105 @@ def bake(obj, out, surface, size=4096):
     while len(mesh.materials)>4:
         mesh.materials.pop(index=len(mesh.materials)-1)
     mesh.update()
+
+    normal = relief(obj,uv,p,out,actor)
+    tree = material.node_tree
+    tex = tree.nodes.new('ShaderNodeTexImage')
+    tex.image = normal
+    tex.location = (-560,-420)
+    node = tree.nodes.new('ShaderNodeNormalMap')
+    node.uv_map = 'BodyPaint'
+    node.location = (-280,-420)
+    tree.links.new(next(n for n in tree.nodes if n.type=='UVMAP').outputs[0],tex.inputs[0])
+    tree.links.new(tex.outputs[0],node.inputs['Color'])
+    shader = next(n for n in tree.nodes if n.type=='BSDF_PRINCIPLED')
+    tree.links.new(node.outputs[0],shader.inputs['Normal'])
+
+
+def extend(pixels,valid):
+    # Dilate chart borders without wrapping.
+    for step in range(7):
+        for axis in (0,1):
+            for shift in (-1,1):
+                fill = ~valid & np.roll(valid,shift,axis)
+                fill.swapaxes(0,axis)[0 if shift>0 else -1] = False
+                j,i = np.where(fill)
+                pixels[j,i] = pixels[j-shift*(axis==0),i-shift*(axis==1)]
+                valid[fill] = True
+
+
+def store(out,name,pixels,linear=False):
+    size = len(pixels)
+    img = bpy.data.images.new(name,size,size,alpha=False)
+    if linear:
+        img.colorspace_settings.name = 'Non-Color'
+    img.pixels.foreach_set(pixels.ravel())
+    img.update()
+    img.filepath_raw = str(out/(name+'.png'))
+    img.file_format = 'PNG'
+    img.save()
+    img.pack()
+    return img
+
+
+def slope(points,f):
+    # Ellipsoidal muscle bellies in rest-space mm. Differentiate in 3D,
+    # then project onto each chart's MikkTSpace frame, including mirrored UVs.
+    x,y,z = points.T
+    grad = np.zeros_like(points)
+    def belly(cx,cy,cz,w,d,h,tilt,peak):
+        u = abs(x)-cx-tilt*(z-cz)
+        v = y-cy
+        t = z-cz
+        r = (u/w)**2+(v/d)**2+(t/h)**2
+        mask = r<16
+        a = peak*np.exp(-.5*r[mask])
+        dx = u[mask]/w**2
+        grad[mask,0] += a*dx*np.sign(x[mask])
+        grad[mask,1] += a*v[mask]/d**2
+        grad[mask,2] += a*(t[mask]/h**2-tilt*dx)
+    if not f:
+        belly(72,-94,1301,42,42,31,.17,4.1)
+        belly(67,-93,1262,39,31,15,.18,-1.35)
+        belly(97,-53,1191,19,34,67,.27,2.1)
+    for i in range(3):
+        belly(32,-93,(1144 if f else 1219)-i*53,20,34,23,.04,1.35 if f else 2.95)
+    belly(74 if f else 91,-59,1075 if f else 1112,18,29,59,.21,2.3)
+    belly(144 if f else 181,-14,1310 if f else 1375,32,47,45,-.35,3.7)
+    belly(176 if f else 216,-30,1200 if f else 1245,20,27,64,-.32,3.1)
+    belly(187 if f else 226,41,1170 if f else 1210,23,27,68,-.34,2.5)
+    belly(245 if f else 289,-26,1040,17,26,56,-.45,2.1)
+    # Scapula, lats and spinal erectors.
+    belly(69,72,1280 if f else 1340,32,37,46,.46,3.3)
+    belly(82 if f else 105,48,1190 if f else 1245,24,32,71,.32,3.5)
+    belly(29,71,1130 if f else 1190,18,39,109,.07,2.9)
+    # Quadriceps, hamstrings and two calf heads.
+    knee = 572 if f else 608
+    belly(91,-64,knee+161,25,36,93,-.12,3.5)
+    belly(127,-30,knee+130,22,37,82,-.05,3.2)
+    belly(72,-47,knee+63,17,32,41,.09,2.6)
+    belly(109,55,knee+155,26,38,98,-.13,3.1)
+    belly(107,59,knee-157,19,33,67,-.09,3.3)
+    belly(142,52,knee-137,18,34,60,-.11,2.7)
+    return grad*(.76 if f else 1.0)
+
+
+def relief(obj,uv,p,out,actor,size=2048):
+    bpy.context.view_layer.update()
+    mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+    mesh.calc_tangents(uvmap='BodyPaint')
+    frame = np.array([(*l.tangent,*l.bitangent) for l in mesh.loops])
+    samples,valid = raster(mesh,uv,p,size,frame)
+    pixels = np.ones((size,size,4),dtype='f')
+    pixels[:,:,:2] = .5
+    hits = np.flatnonzero(valid)
+    for start in range(0,len(hits),200000):
+        indices = hits[start:start+200000]
+        a = samples.reshape(-1,9)[indices]
+        g = slope(a[:,:3],actor=='quer')
+        n = np.column_stack(((a[:,3:6]*g).sum(1),(a[:,6:9]*g).sum(1),np.ones(len(a))))
+        n /= np.linalg.norm(n,axis=1,keepdims=True)
+        assert np.min(n[:,2])>.92
+        pixels.reshape(-1,4)[indices,:3] = .5+.5*n
+    extend(pixels,valid)
+    return store(out,actor+'_body_normal',pixels,True)

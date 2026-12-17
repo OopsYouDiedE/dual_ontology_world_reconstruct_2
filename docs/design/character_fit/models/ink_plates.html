@@ -1,38 +1,34 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>人物勾线 · 东方梦华录</title>
+<title>身体法线 · 东方梦华录</title>
 <style>
 body{margin:0 auto;max-width:1500px;background:#182329;color:#eee4d2;font:16px/1.6 system-ui}
 nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px}
 button,a{font:inherit;color:#ffe2ac;background:#283c42;border:1px solid #586d72;padding:5px 13px;text-decoration:none;border-radius:5px;cursor:pointer}
 button[aria-pressed=true]{background:#ffe2ac;color:#1a2428}
 figure{position:relative;margin:0 auto;width:min(100%,107vh)}
-img{display:block;width:100%}#pen{position:absolute;inset:0;pointer-events:none}
+img{display:block;width:100%}
 p{margin:12px;color:#bed0d5}.proof nav,.proof p{display:none}.proof figure{width:100%}
 </style>
-<nav><a href="corners.html">眼角校正</a><button id="role"></button><button id="baked">UV 烘焙</button><button id="turn">转角检查</button><button id="study">01　线稿</button><button id="cast">02　渲染</button><button id="ink">03　合成</button>
-<label>肌肉线 <input type="range" id="amount" min="0" max="100" value="100"></label>
-<a id="atlas">身体 UV</a><a id="full">查看原尺寸</a><a href="plates.html">点位核对</a></nav>
-<figure><img id="base" alt="正面、侧面与背面"><img id="pen" alt=""></figure>
-<p>正交视图 · Godot Forward+　／　光照由 CastDielectric 与 SoftToonLight 计算，外轮廓使用 CastInkEdge。UV 烘焙和转角检查直接渲染新 GLB。01 至 03 保留上轮二维线稿，可在合成页调节线条。原尺寸链接打开当前阶段的标准输出。</p>
+<nav><a href="corners.html">眼角校正</a><button id="role"></button><button id="flat">关闭法线</button><button id="baked">开启法线</button><button id="turn">转角检查</button>
+<a id="normal">法线贴图</a><a id="atlas">身体 UV</a><a id="full">查看原尺寸</a><a href="plates.html">点位核对</a></nav>
+<figure><img id="base" alt="正面、侧面与背面"></figure>
+<p>同一 GLB，同一光照。切换法线查看肩背、胸腹与四肢受光的变化。肤色和泳装来自 4K 底色，肌肉起伏来自 2K 切线空间法线。外轮廓沿用 CastInkEdge。</p>
 <script>
 const $=id=>document.getElementById(id),hash=location.hash
 if(hash.includes('print'))document.body.className='proof'
-let female=hash.includes('quer'),stage=hash.includes('study')?'study':hash.includes('cast')?'cast':hash.includes('turn')?'turn':hash.includes('ink')?'ink':'baked'
-const stages=['study','cast','ink','baked','turn']
+let female=hash.includes('quer'),stage=hash.includes('flat')?'flat':hash.includes('turn')?'turn':'baked'
+const stages=['flat','baked','turn']
 function show(){
  const name=female?'quer':'detective'
  $('role').textContent=female?'雀儿 ⇄':'侦探 ⇄'
  for(const id of stages)$(id).setAttribute('aria-pressed',id===stage)
- $('amount').disabled=stage!=='ink'
- $('base').src=name+'_'+(stage==='ink'?'cast':stage)+'.png'
- $('pen').src=name+'_muscle.svg'
- $('pen').style.opacity=stage==='ink'?$('amount').value/100:0
+ $('base').src=name+'_'+stage+'.png'
+ $('normal').href=name+'_body_normal.png'
  $('atlas').href=name+'_body_atlas.png'
  $('full').href=name+'_'+stage+'.png'
 }
 $('role').onclick=()=>{female=!female;show()}
 for(const id of stages)$(id).onclick=()=>{stage=id;show()}
-$('amount').oninput=()=>$('pen').style.opacity=$('amount').value/100
 show()
 </script>

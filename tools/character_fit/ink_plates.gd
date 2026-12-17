@@ -9,7 +9,7 @@ func _initialize() -> void:
 	capture.call_deferred()
 
 
-func shade(model: Node) -> void:
+func shade(model: Node, strength: float) -> void:
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in part.mesh.get_surface_count():
 			var stock := part.mesh.surface_get_material(i) as StandardMaterial3D
@@ -26,6 +26,11 @@ func shade(model: Node) -> void:
 			mat.set_shader_parameter("base_color", stock.albedo_color)
 			if stock.albedo_texture:
 				mat.set_shader_parameter("base_texture", stock.albedo_texture)
+			if "body_atlas" in tag:
+				assert(stock.normal_enabled and stock.normal_texture != null)
+				mat.set_shader_parameter("relief_texture", stock.normal_texture)
+				mat.set_shader_parameter("relief_strength", strength)
+				print(tag, " normal ", stock.normal_texture.get_size(), " strength ", strength)
 			mat.set_shader_parameter("rim_strength", 0.065)
 			mat.set_shader_parameter("surface_roughness", 0.92)
 			mat.set_shader_parameter("double_sided", true)
@@ -71,15 +76,16 @@ func capture() -> void:
 			trio.add_child(figure)
 			figure.position.x = (i-1)*0.84
 			figure.rotation.y = [0.0, -PI/2, PI][i]
-		shade(trio)
-		for angle in [0.0, -PI/4]:
+		for mode in ["flat", "baked", "turn"]:
+			shade(trio, 0.0 if mode == "flat" else 1.0)
+			var angle := -PI/4 if mode == "turn" else 0.0
 			for figure in trio.get_children():
 				figure.rotation.y += angle
 			for frame in 4:
 				await RenderingServer.frame_post_draw
 			var image := viewport.get_texture().get_image()
 			image.convert(Image.FORMAT_RGBA8)
-			var filename: String = actor + ("_baked.png" if angle == 0 else "_turn.png")
+			var filename: String = actor + "_" + mode + ".png"
 			if image.save_png(DIR + filename) != OK:
 				quit(1)
 				return

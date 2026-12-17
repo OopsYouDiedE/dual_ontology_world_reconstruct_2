@@ -42,7 +42,7 @@ Nearly gone. Only a small cropped fragment of the departing tail protrudes from 
 
 Empty sky after the airship has completely departed. Absolutely NO AIRSHIP, wings or flying objects. The only solids are two very cropped buildings at the lower corners in exact positions of image 1. Left 17% is the corner of an old East Asian timber inn with curved tiled eaves, glowing lattice windows, hanging warm paper lanterns. Right 17% is a red brick building with elaborate oxidized teal cornices and arched windows. No street, bridge, parapets or lamps in center. A quiet expansive luminous turquoise sky with painterly sunlit cumulus billowing from left and right, a lovely blue opening between them. Preserve image 1's scale and framing.
 
-## [侦探仰望飞艇](detective.png)
+## 侦探仰望飞艇
 
 这张人物场景图独立于八秒原片。内置 imagegen 以[街口重绘稿](overhead_01.png)为场景参考，以[侦探设定图](../../design/character_fit/plates/detective.png)最左侧的长衣造型为人物参考。
 
@@ -56,29 +56,29 @@ In the open sky at upper RIGHT, fully readable, the SAME single airship passes, 
 
 ## 石梯街的侦探 · 四种造型
 
-四张均由内置 imagegen 绘制。第一张输入为[侦探仰望飞艇](detective.png)，第二张为[人物设定](../../design/character_fit/plates/detective.png)。以下共用段落后接各图的独立提示词。
+四张均由内置 imagegen 绘制。第一张输入为侦探仰望飞艇，第二张为[人物设定](../../design/character_fit/plates/detective.png)。以下共用段落后接各图的独立提示词。
 
 Use case: illustration-story. Create ONE single full bleed portrait 2:3 illustration of an ORIGINAL male game character from East of Babel, no text. Image 1 is the identity and location reference, NOT a fixed style or pose. Image 2 is a model sheet, use ONLY the face and physique of the far left dressed man. Reinterpret him in the distinctive new art direction and costume specified below. One handsome, lean adult Chinese investigator around 30, angular jaw, dark defined brows, clean shaven, waved short side-parted black hair, thin round wire-rim spectacles, charismatic and intelligent. Same early 20th-century alternate Chinese stone stair street, timber eaves and amber lanterns. Airship design if seen: a ribbed ivory zeppelin with red band, dark brass gondola and two articulated scalloped canvas wings. Prioritize character appeal, face, beautiful composition and storytelling. No other person, no game UI, logos, borders, signatures, text, collage of characters, watermarks or sheet.
 
-### [逆雨档案 · 复古幻想](detective_rain.png)
+### 逆雨档案 · 复古幻想
 
 Use the art direction of Reverse: 1999 for a sophisticated original character splash illustration. Strongest priority: elegant offbeat vintage editorial fantasy, painterly 2D, visible dry gouache and scumbled paper, wispy etched fine lines interrupted by broad flat overprinted shapes, sophisticated desaturated mineral teal, lichen, faded parchment, oxblood and tarnished brass. Slim intelligent adult with tousled black waves, detached half-lidded olive-grey eyes looking directly at us over low round spectacles. A three-quarter view from slightly above, tilting his head as though examining the viewer. Striking silhouette: a dark moss Inverness cape with a second shoulder mantle blowing left, black leather glove, high ivory collar, burgundy tie threaded through tiny brass ring, narrow antique waistcoat, delicate pocket-watch chain. A gloved hand holds an open brass pocket watch by his sternum. Time has gone wrong: a handful of distinct suspended silvery raindrops travelling UP and two curling torn newspaper strips spiral around his coat in a sweeping arc, subtle ghost of a clock face dissolving into clouds behind him. Keep his eyes and face unobstructed and expressive. Graphically designed asymmetrical cut-paper layers of the old street and winged airship dissolving in warm cream light, with plenty of breathing space. Uncanny, poetic, collected, artful. No hard shiny digital gradients, no chibi, no text or legible print.
 
-### [灯下回眸 · 乙游近景](detective_lantern.png)
+### 灯下回眸 · 乙游近景
 
 A breathtaking high rarity Chinese otome game romantic CG, intimate first-person perspective, elevated delicate semi-realistic painterly anime with exquisite translucent warm skin, individual windblown hair strands, slender expressive honey-brown eyes with precise wet lash highlights and a tiny restrained knowing smile. Attractive mature man with soft undone side-parted black waves. He has been walking a step ahead of us up the stone staircase at blue hour and turns back to meet our gaze, face close, shoulders angled away, close waist-up shot from just below. Eyes in sharp focus through thin pale gold spectacles. His nearer hand at the bottom edge offers the viewer a small worn cream paper ticket held naturally between thumb and forefinger. Open deep midnight-blue cashmere overcoat, soft ivory scarf with a selvage edge fluttering behind, white shirt and a slightly loosened black silk necktie. Soft amber lantern light across cheek and knuckles, a dark blue rim from the sky, lamps reflected on wet stones, soft amber bokeh, vapor in the air. Silhouette of one small winged airship high in a gap between glowing buildings. Sensual restrained eye contact, gorgeous believable adult face, elegant long neck and fingers. Preserve period tailoring. No fantasy effects, no visible text.
 
-### [玻璃底片 · 悬疑推理](detective_negative.png)
+### 玻璃底片 · 悬疑推理
 
 An original adult detective in a stylish Japanese detective adventure visual novel key visual, noir mystery. Audacious low-key graphic contrast, architectural diagonals, angular face and narrow wary eyes, crisp dry ink, controlled hard-edged anime cel shadows, cold petrol blue and near-black with a single blazing shaft of vermilion-orange window light. Tight three-quarter side profile from the chest up of a sharply groomed stern, cerebral, slightly older 34 year old man with a combed glossy black side part and one loose curl, strong high cheekbones, thin silver metal spectacles, a tired shadow under the eyes. Slim white banker collar, black pinstripe charcoal waistcoat with watch chain, neatly rolled white shirt sleeves held with narrow dark sleeve garters, dark maroon necktie. His coat is off. Under the tea shop eave facing the window, he holds a small rectangular translucent period glass photo negative in one hand by one edge at eye level, slightly to the right of his face, studying it against intense light. The negative contains a tiny upside down silhouette of the airship, visible only once in that glass. A slice of copper light passes through the glass onto his gloved fingertips. The rest of his face in deeply sculpted cold shadow, one eye vividly lit and clearly visible, thin glint on lenses. Dark wood lattices, lanterns and steep stone stairway beyond, hazy rain. Dramatic restraint and near abstract shadow shapes. No collage, no writing.
 
-### [截获密函 · 二游行动立绘](detective_dispatch.png)
+### 截获密函 · 二游行动立绘
 
 Premium modern Chinese anime strategy RPG action character illustration, a striking athletic long-limbed adult with windswept side-parted black hair, keen black eyes, intensely focused brows behind round wire glasses, long angular face. Original period courier-investigator outfit: streamlined high stand collar petrol-blue Chinese tailored tunic with subtle asymmetric frog closures, open long split riding coat in blue-black with a vivid vermilion inner lining, russet crossbody leather document satchel bouncing at his hip, slim dark trousers. No armor, no modern technology. In a powerful descending stride leaping down two stone steps, twisting to snatch a single windblown ivory envelope sealed with red wax, one outstretched gloved hand catches its edge in the near foreground. Low dynamic tilted camera, vigorous foreshortening, medium-long composition head to shins. Frame his clear handsome face with negative space. A dramatic sweep of scarlet coat lining blows across the lower right like a banner. Angular precise variable-weight ink contours, bold vivid hard cel shading, bright reflected sky blue, crisp white-gold rimlight, exciting silhouette and kinetic shapes. Sunlit sky, one huge winged airship overhead, timber eaves, amber lanterns, cut stone steps. Afternoon gust drives a few paper scraps along a single swooping diagonal. No magic, weapons, armor, text or HUD.
 
 ## 侦探选角 · 体格与年龄感
 
-四人均为成年侦探。以肩宽、颈部、前臂和衬衫褶皱表现肌肉量，以脸部轮廓、头发和眼神区分成熟感。内置 imagegen 使用[侦探仰望飞艇](detective.png)的环境和[人物设定](../../design/character_fit/plates/detective.png)第二套衬衫造型。以下共用段落后接各图的独立提示词。
+四人均为成年侦探。以肩宽、颈部、前臂和衬衫褶皱表现肌肉量，以脸部轮廓、头发和眼神区分成熟感。内置 imagegen 使用侦探仰望飞艇的环境和[人物设定](../../design/character_fit/plates/detective.png)第二套衬衫造型。以下共用段落后接各图的独立提示词。
 
 Use case: illustration-story. Paint ONE single full-bleed vertical 2:3 collector-quality character illustration for East of Babel. This is a casting exploration. The new man's age, face and physique in the final paragraph MUST override any reference anatomy. Image 1 is ONLY the art direction and background location: retain the classic realistic anime fine contour ink, warm cel shading, believable hand-painted lighting and painterly clouds. Image 2 is ONLY a period costume guide: take the white shirt and grey high-waisted pleated trousers and black belt from the SECOND dressed figure. Do not trace its face, musculature or pose.
 
@@ -90,15 +90,15 @@ Specific design to draw:
 
 A 24-year-old fully adult but notably youthful and SLIGHT, fine-boned male graduate turned bookish junior detective. Narrow, gently sloping shoulders only about two and a third head widths, long slim neck, spare chest, thin delicate wrists, slender unmuscular forearms. His roomy shirt falls in soft loose long vertical folds from shoulder to waistband, plenty of air inside the sleeves. A slightly tentative inward tilt to his shoulders. Very distinctive soft, refined youthful adult face: oval silhouette, smooth luminous skin, small tapered chin, full soft cheeks, fine eyebrows and large clear brown eyes behind oversized round wire frames, a shy curious almost-smile. Fluffy airy raven-black curtains softly side-parted, a long wavy fringe slipping over forehead and brow, fine strands around the ears. Neat small navy ribbon-like narrow necktie, collar buttoned and immaculate. Pale powder-blue reflected shadows. Gentle, bright, slightly out of his depth but observant. Delicate airy otome game drawing with soft fine ink. No facial hair, no creases, no heavy brow, absolutely no muscular build.
 
-### [拳馆新秀 · 青涩健壮](cast_boxer.png)
+### 拳馆新秀 · 青涩健壮
 
 A fully adult 25-year-old amateur BOXER turned eager field detective. His defining contrast is a conspicuously YOUTHFUL, open, friendly face above a powerful young athlete’s upper body. Bright playful dark eyes, full high cheeks, sun-kissed golden skin, faint freckles across his nose, a mischievous crooked grin, short thick windswept black hair tousled on top, lifted off forehead, closely cropped sides. Thin round bronze glasses. No age lines, no beard or stubble. Broad squared swimmer shoulders, rounded full deltoids, dense upper arms filling both sleeves, V-shaped compact athletic torso, prominent strong forearms and a trim waist. His fitted warm ivory shirt stretches realistically across the shoulders and upper arms with diagonal tension folds. Top button undone, narrow rust-red tie loosened, a simple athletic cloth wrap on one wrist. Open chest, slightly cocky and sunny, a vibrant action RPG hero with clean energetic linework. Young adult charm without the severe features of an older veteran.
 
-### [冷面鉴证师 · 成熟清瘦](cast_examiner.png)
+### 冷面鉴证师 · 成熟清瘦
 
 A 42-year-old lean elegant veteran forensic detective. Very distinct long, narrow, aristocratic adult face, high prominent cheekbones, subtly hollow cheeks, long defined nose, lean angular chin, thin lips held in an unreadable line, deep-set narrow and perceptive eyes with fine crow’s feet and natural under-eye lines. Intent, calmly appraising, looks as if he already knows the answer. Clean shaven, precise lacquer-black slicked side part with a silver streak at one temple, slightly receded hairline. Thin small oval gunmetal spectacles. Tall spare silhouette with a long slender neck, narrow bony shoulders, flat chest, trim waist, long thin sinewy forearms, fine wrists. Well-cut ivory cotton shirt with crisp vertical folds and a little extra room in the rolled sleeves, austere high white collar, tightly knotted deep bottle-green silk tie with a small silver tie pin. Impeccably upright formal posture. Sophisticated vintage mystery visual novel styling with finely incised shadows and cool blue-grey accents. No bulky muscle, no beard, no boyish smooth face.
 
-### [重案老手 · 成熟厚实](cast_veteran.png)
+### 重案老手 · 成熟厚实
 
 A rugged mature 46-year-old former dock foreman turned chief detective. Heavyweight, massively built, exceptionally broad and deep, a thick powerful neck flowing into large trapezius muscles, broad sloping shoulders, thick pectorals under clothing, large upper arms, thick weathered strong forearms with subtle veins, huge hands, a solid thick waist with natural weight. Dense strength of a seasoned wrestler, little taper. Shirt fits snugly across the broad chest, natural tension folds on thick arms. Distinct rugged face with a very broad square jaw, blocky chin, broad bridge to nose, prominent brow ridge, deep-set dark eyes and creases at the eyes, weathered warm tan skin, neat dark salt-and-pepper stubble along his jaw and upper lip. Short brushed-back black hair with conspicuous grey temples, thin steel round spectacles. Top button open, wide dark charcoal tie loosened, scuffed leather watchband. Grounded, watchful, steady warmth, hint of a knowing smile. Strong dark ink planes and rich warm bronze cel shadows, mature noir game portrait. Do not slenderize or make him a young pretty boy.
 
@@ -110,25 +110,25 @@ Use case: illustration-story. A single finished 2:3 vertical painted game charac
 
 Her signature vermilion silk scarf with TWO free tapered tails streaming out behind her towards screen right, cream stand-collar blouse fully buttoned with sleeves to the elbow, weathered brown leather belt with rectangular brass buckle, and a dark chocolate high-waisted six-panel A-line midi skirt with visible tailored seams. Fully clothed period street fashion circa 1920. One hand holding a small folded cream letter by her side. No glasses. Match the detective illustration's framing: eye-level, nearly frontal medium-long portrait from top of hair to just above knees, hair starts 6% below the top, both hands and outer silhouette in frame. A natural stance. The woman dominates the composition. Matching background: grey stone stair street rising behind her, timber buildings with glowing paper lanterns at left, stone parapet at right, one tiny cream zeppelin with a red band, dark gondola and two linen wings high in the turquoise sky at top right. Golden cloud tops, warm rim from upper right. Exquisite hand-drawn semi-realistic Japanese theatrical anime with tapered dark ink outlines, rich clear cel shadows, subtle brushwork, delicate textured gouache clouds, hair glints and radiant eyes. A beautiful memorable Chinese RPG heroine. No legible lettering, borders, collage, branding, captions, extra figures or costume sheet. No school uniform.
 
-### [清纯 · 纤细轻盈](quer_breeze.png)
+### 清纯 · 纤细轻盈
 
 A fine-boned, petite and slender young adult with gently sloping narrow shoulders, slim arms, delicate hands and a light, willowy silhouette. Gentle attentive expression: open luminous brown eyes, a shy closed-mouth smile, delicate peach complexion, a wisp of hair catching the breeze. Soft loose waves curl inward below her cheeks, a tiny brass sparrow hairpin above one ear. The red scarf is folded into a fine narrow neckerchief tied to one side with two long flowing ends. Soft ivory cotton blouse with subtle tiny vertical pintucks and small pearl buttons, loose gentle folds falling into a narrow belt, below it a softly flared skirt. Weight slightly forward as she listens to the viewer, free hand lightly touching the knot of her scarf. Airy warm light, fresh candid sincerity.
 
-### [火辣 · 丰盈自信](quer_ember.png)
+### 火辣 · 丰盈自信
 
 A distinct, naturally full-figured, curvy adult fashion silhouette with softly rounded upper arms, a defined waist and broad rounded hips. A bold, glamorous and fiery personality. She faces us with her chin lifted, one arched eyebrow, a brilliant confident knowing grin, vivid red lip tint, expressive winged eyeliner, copper stud earrings. Her glamorous black bob sweeps back in glossy vintage finger waves. A vibrant wide red scarf whips like fire to the right. Her opaque ivory silk blouse with a closed high collar, tailored shoulder gathers, pearl buttons and neat short turned cuffs is tucked into a wide cognac leather waist belt with bold brass hardware, gently flaring dark six-gore skirt. One hand planted confidently on her waist, elbow out, the other holding the letter low at her side. Poised like a 1920s cabaret star off duty, red and amber accents, charisma through eyes, fashion and powerful posture. Tasteful, natural proportions.
 
-### [飒爽 · 结实健美](quer_swift.png)
+### 飒爽 · 结实健美
 
 A strong athletic adult female courier, compact muscular gymnast build. Noticeably broad squared shoulders and sturdy neck, powerful arms, defined forearms, strong straight waist and compact hips. Warm sun-bronzed skin and a scattering of freckles across the bridge of her nose. Wind-tossed short dark side-parted waves pinned back over one ear with a plain metal slide. A broad toothy grin, direct lively eyes, a woman who races the tram for fun. Ivory work blouse with sleeves rolled up to just above elbows, olive waist-length double-breasted field jacket worn open as a sleeveless vest with black buttons, russet leather belt and a slim utility pouch, practical watch, a wide red neckerchief flying behind her. Square to camera, shoulders relaxed, one hand hooked casually into her belt, other hand holding the folded letter at her side, caught pausing on the stairs. Brisk, sunny, capable. Clear muscular shape of the arms, believable and agile.
 
-### [老练 · 高挑利落](quer_poise.png)
+### 老练 · 高挑利落
 
 A tall, long-limbed, naturally lean adult woman with level angular shoulders, a long neck, long forearms, high waist and a sleek straight silhouette. Her face is still visibly nineteen, fresh and unlined. Her streetwise self-possession comes solely from coolly narrowed eyes, a perfectly level head, a small amused half-smile and impeccable stillness as she sizes up the viewer. Precisely sculpted side-parted chin-length black waves swept smoothly behind one ear. Tiny antiqued brass stud earrings. Crisp high-collar ivory blouse under an impeccably tailored dark olive short double-breasted jacket with black buttons and slim lapels ending exactly at the belt, long fitted sleeves with narrow ivory cuffs. A red silk scarf pinned with a small gold sparrow brooch, two elegant tapered ends trailing behind. Dark brown leather gloves. With one hand she holds a cream envelope low on her side, the other rests inside the side pocket of her long skirt. Subtle body turn, straight posture and chin slightly down, composed, quietly formidable, observant. Restrained and elegant.
 
-## [雀儿 · 信封上的飞艇](quer_airmail.png)
+## 雀儿 · 信封上的飞艇
 
-把[飒爽版](quer_swift.png)的雀斑和神态放进[老练版](quer_poise.png)的双排扣短夹克里。她发现信封上的图案和飞过石梯街的飞艇相同，刚刚抬起头。这是为检验人物表情、衣装和背景关系设计的情境。内置 imagegen 的参考图依次为老练版、飒爽版和[街口重绘稿](overhead_01.png)。
+把飒爽版的雀斑和神态放进老练版的双排扣短夹克里。她发现信封上的图案和飞过石梯街的飞艇相同，刚刚抬起头。这是为检验人物表情、衣装和背景关系设计的情境。内置 imagegen 的参考图依次为老练版、飒爽版和[街口重绘稿](overhead_01.png)。
 
 Use case: illustration-story. A new, original, exceptionally expressive single vertical 2:3 theatrical 2D animation keyframe. We are developing the lead of East of Babel, a mystery adventure. Image 1 is our character Que'er and her approved OUTFIT, its era and location. Image 2 is the same character's energy and physicality. Image 3 is our street, lighting and exact winged airship design. Paint one single coherent image, not a montage.
 
@@ -140,7 +140,7 @@ Art direction change from the inputs: traditional hand-drawn theatrical adventur
 
 ## [雀儿与侦探 · 同一艘飞艇](airship_clue.png)
 
-雀儿认出信封上的飞艇，侦探举起玻璃底片对光核验。两人的视线分别指向天空和手中的证物。这一幕为双人造型试画。内置 imagegen 的参考图依次为[信封上的飞艇](quer_airmail.png)、[侦探仰望飞艇](detective.png)和[玻璃底片](detective_negative.png)。
+雀儿认出信封上的飞艇，侦探举起玻璃底片对光核验。两人的视线分别指向天空和手中的证物。这一幕为双人造型试画。内置 imagegen 的参考图依次为信封上的飞艇、侦探仰望飞艇和玻璃底片。
 
 Use case: illustration-story. A single, finished 16:9 widescreen theatrical animation still for the original Chinese mystery adventure East of Babel. TWO CO-LEADS together on the same stone stair landing. Image 1 establishes the female lead Que'er and the overall character rendering. Image 2 establishes the male detective, his coat, the location and the design of the real airship. Image 3 is only a supplementary reference for the detective inspecting a photographic glass plate. One scene, a lively candid moment of collaboration. Recompose from scratch, no split frame, no poster collage, no text.
 

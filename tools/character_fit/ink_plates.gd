@@ -199,7 +199,22 @@ func capture() -> void:
 						else:
 							var stock := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 							var painted := walnut.duplicate() as ShaderMaterial
-							painted.set_shader_parameter("paint", stock.albedo_texture)
+							if "HairSilk" in stock.resource_name:
+								painted.shader = preload("res://framework/rendering/actors/HairSilk.gdshader")
+							elif "HairCore" in stock.resource_name:
+								var edge := ShaderMaterial.new()
+								edge.shader = EDGE
+								edge.set_shader_parameter("edge_px", 1.0)
+								edge.set_shader_parameter("edge_color", Color("281715"))
+								painted.next_pass = edge
+							var texture := stock.albedo_texture
+							var atlas := texture.get_image()
+							if not atlas.has_mipmaps():
+								atlas.generate_mipmaps()
+								texture = ImageTexture.create_from_image(atlas)
+							painted.set_shader_parameter("paint", texture)
+							if actor == "quer":
+								painted.set_shader_parameter("back_dir", Vector3(-0.78, 0.82, -0.58))
 							if "--no-hair-paint" in OS.get_cmdline_user_args():
 								painted.set_shader_parameter("transfer", 0.0)
 							mesh.set_surface_override_material(i, painted)

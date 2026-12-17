@@ -51,7 +51,7 @@ function draw(){
  for(let i=0;i<n;i++)for(let row=0;row<(detail?1:2);row++){
   const index=detail?0:i,m=detail?i:row,w=1600/n,h=detail?748:349
   const x=w*i,y=detail?48:row*400+44
-  ctx.fillText((detail?'':['正面','侧面','背面','斜上方'][i]+'　')+(m?(plain.checked?'无贴图':'逐片贴图'):'设定发片')+(guide?' · 双边线':''),x+w/2,y-14)
+  ctx.fillText((detail?'':['正面','侧面','背面','斜上方'][i]+'　')+(m?(plain.checked?'仅着色与镂空':'分层发片与清线'):'设定发片')+(guide?' · 双边线':''),x+w/2,y-14)
   ctx.save();ctx.beginPath();ctx.rect(x+4,y,w-8,h);ctx.clip()
   ctx.translate(x+w/2+(quer&&index%2?36:0),y+h*(quer?.445:.56));const zoom=w/(quer?668:440);ctx.scale(zoom,zoom)
   ctx.drawImage(pics[m&&plain.checked?2:m],-360-index*720,-360)

@@ -20,7 +20,8 @@ quer = "--quer" in sys.argv
 actor = "quer" if quer else "detective"
 pivot = 1524 if quer else 1625
 sin, cos, pi = math.sin, math.cos, math.pi
-STEPS = 10
+STEPS = 14
+flow, weights, proxies, cutouts = [], [], [], []
 verts, faces, uv, strokes, cards, groups = [], [], [], [], [], {}
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -75,7 +76,7 @@ def project(view,a,b,depth):
     if view in "RV":
         origin,eye,scale = (325,873,.549) if quer else (332,854,.508)
         return Vector(((origin-a)*scale,depth,(eye-b)*scale))
-    if depth < -70:
+    if depth < -70 and view!="W":
         depth+=min(7,(-depth-70)*.3)
     if quer:
         x,z=(a-292.5)*.549,(254-b)*.549
@@ -84,9 +85,33 @@ def project(view,a,b,depth):
     return Vector((.997*x+.0794*z-2.56,depth,.997*z-.0794*x))
 
 
+def proxy(v, tail):
+    # Gradient of a smooth ellipsoid in head-local mm. The ponytail has its
+    # own curved axis from the bow to the lower curl, independent of the head.
+    x,y,z = v
+    if tail:
+        t = max(0, min(1, (116-z)/250))
+        dx = x-(39+65*t+12*sin(pi*t))
+        dy = y-(84+35*t+12*sin(2*pi*t))
+        return Vector((dx/46,dy/48,(z+8)/380+.24*dx/46+.14*dy/48)).normalized()
+    return Vector((x/81, (y-2)/104, (z-16)/125)).normalized()
+
+
+def layer_for(key):
+    if key[0] in "WTVNU":
+        return "silk"
+    outer = ("F03 F04 F05 F09 F10 F12 F13 F14 F15 F16 S03 S09 P05 P06 P07 P09 L03 L05 R12"
+             if quer else
+             "F03 F04 F05 F08 F09 F10 F11 F12 F13 F14 F15 F16 F17 F18 S03 S05 S07 S10 S13 S17 S18 R06 R07 R15 R19 R22 R23")
+    return "veil" if key in outer.split() else "core"
+
+
 def add_card(key,label,cover,rows,flags,mirror=False):
     view=key[0]
-    fine=view in "WTVNU"
+    kind=layer_for(key)
+    fine=kind=="silk"
+    seed=int(key[1:])*1.63+ord(view)*.67
+    tail=view in "PNLU"
     width_steps=2 if fine else 8
     path,tension,sign=smooth(rows,key)
     ident=("M"+key) if mirror else key
@@ -117,12 +142,31 @@ def add_card(key,label,cover,rows,flags,mirror=False):
                 limit=max(6,106-80*top*top-.0044*v.x*v.x)
                 if v.z<0 and view in "RV":
                     limit=min(limit,106+.64*v.z)
+                if fine:
+                    limit+=4
                 v.y=math.copysign(min(abs(v.y),limit+max(0,abs(v.y)-limit)*.09),v.y)
             if view in "ST":
                 limit=max(21,94-.0042*v.y*v.y-.0049*(v.z-15)**2)
                 v.x=min(v.x,limit+max(0,v.x-limit)*.28)
             if view=="S" and flags[0]=="*" and j<STEPS:
                 v.x-=min(16,v.x*.46)*(1-j/STEPS)**2
+            # Recess the side and rear mass in depth, without moving the
+            # measured silhouette in its authored view. Leave flyaways free.
+            if not fine and view=="S":
+                v.x*=1-(.12 if not quer else .065)*min(1,max(0,(v.x-40)/38))
+            if not fine and view=="R":
+                v.y*=.94
+            if view in "ST" and v.z>5:
+                # Restore a small clearance above the scalp near the crown.
+                shell=(1-(v.y/90)**2-((v.z-16)/99)**2)
+                height=(70 if quer else 73)*math.sqrt(max(0,shell))
+                clearance=height+(5 if fine else 1.6)+3.4*4*u*(1-u)
+                v.x+=max(0,clearance-v.x)*min(1,(v.z-5)/23)
+            if view in "RV":
+                shell=1-(v.x/73)**2-((v.z-16)/99)**2
+                height=90*math.sqrt(max(0,shell))
+                clearance=height+(5 if fine else 1.8)+3.2*4*u*(1-u)
+                v.y+=max(0,clearance-v.y)*min(1,max(0,(v.z+24)/35))
             if mirror:
                 v.x=-v.x
                 if quer:
@@ -132,12 +176,20 @@ def add_card(key,label,cover,rows,flags,mirror=False):
                 edges[int(k>0)].append([round(x,3) for x in v])
             idx=len(verts)
             verts.append((v+Vector((0,0,pivot)))*.001)
-            uv.append(atlas_uv(len(cards),u,j/(len(path)-1)))
+            t=j/(len(path)-1)
+            uv.append(atlas_uv(len(cards),u,t))
+            flow.append((u,t))
+            proxies.append(proxy(v,tail))
+            ao=.68+.32*min(1,t*4)
+            tips=min(1,.88*t**3+(.76 if fine else .14 if kind=="veil" else 0))
+            weights.append((ao,tips,.5+.46*sin(seed),1))
             if j and k:
                 quad=(idx-width_steps-2,idx-width_steps-1,idx,idx-1)
+                if kind!="core":
+                    cutouts.append(len(faces))
                 faces.append(quad[::-1] if (sign>0)!=mirror else quad)
     groups[ident]=(start,len(verts))
-    cards.append((path,flags,fine))
+    cards.append((path,flags,kind,seed,key))
     zone=dict(F="Fringe",W="Wisp",S="Temple",T="Wisp",R="Rear",V="Wisp",
               P="Tail",L="Tail",N="Loose",U="Loose")[view]
     if quer and key in ("S04","S05","S11"):
@@ -155,6 +207,9 @@ def ring(coords,t,first):
         k=len(verts)
         verts.append((p+Vector((0,0,pivot)))*.001)
         uv.append(scalp_uv(p))
+        flow.append((i/n,t))
+        weights.append((.63,0,.5,1))
+        proxies.append(proxy(p,False) if "Scalp" not in groups else None)
         if not first:
             j=k+1 if i<n-1 else k-i
             faces.append((k-n,j-n,j,k))
@@ -170,9 +225,9 @@ def cap():
                 end=1.62-.60*cos(a)+.39*max(0,-cos(a))+.19*sin(2*a)**2
             b=.002+(end-.002)*i/31
             if quer:
-                row.append(Vector((71*sin(a)*sin(b),-87*cos(a)*sin(b),16+94*cos(b))))
+                row.append(Vector((68*sin(a)*sin(b),-85*cos(a)*sin(b),16+95*cos(b))))
                 continue
-            row.append(Vector((75*sin(a)*sin(b),-92*cos(a)*sin(b),16+100*cos(b))))
+            row.append(Vector((71*sin(a)*sin(b),-89*cos(a)*sin(b),16+97*cos(b))))
         for point in row:
             point.y-=max(0,point.y)*.12*max(0,min(1,(45-point.z)/50))
         ring(row,i/31,i==0)
@@ -210,7 +265,7 @@ for spec in read_cards():
     add_card(*spec)
     if spec[0][0] in "ST":
         add_card(*spec,mirror=True)
-print(actor,"cards",len(cards),"fine",sum(row[2] for row in cards))
+print(actor,"cards",len(cards),"layers",{k:sum(row[2]==k for row in cards) for k in ("core","veil","silk")})
 ribbon=len(faces)
 if quer:
     import quer_locks
@@ -226,24 +281,47 @@ mesh.from_pydata(verts,[],faces)
 if mesh.validate():
     raise ValueError("Unexpected mesh repair")
 mesh.update()
-layer=mesh.uv_layers.new()
+mesh.uv_layers.new(name="UVMap")
+mesh.uv_layers.new(name="Flow")
+layer,local=mesh.uv_layers
+color=mesh.color_attributes.new(name="Hair",type="FLOAT_COLOR",domain="POINT")
+for i,w in enumerate(weights):
+    color.data[i].color=w
 for poly in mesh.polygons:
     poly.use_smooth=poly.loop_total==4
     for i in poly.loop_indices:
-        layer.data[i].uv=uv[mesh.loops[i].vertex_index]
+        j=mesh.loops[i].vertex_index
+        layer.data[i].uv=uv[j]
+        local.data[i].uv=flow[j]
+# Analytic equivalent of custom normal transfer, with 10% local relief.
+normals=[]
+for vert,n in zip(mesh.vertices,proxies,strict=True):
+    m=vert.normal.copy()
+    if n is not None:
+        if m.dot(n)<0:
+            m.negate()
+        m=m.lerp(n,.90).normalized()
+    normals.append(m)
+mesh.normals_split_custom_set_from_vertices(normals)
+mesh.update()
 model=bpy.data.objects.new(actor.title()+" locks",mesh)
 bpy.context.scene.collection.objects.link(model)
 for name,(i,j) in groups.items():
     model.vertex_groups.new(name=name).add(list(range(i,j)),1,"REPLACE")
-mesh.materials.append(paint(OUT,actor,cards))
+for mat in paint(OUT,actor,cards):
+    mesh.materials.append(mat)
+for i in cutouts:
+    mesh.polygons[i].material_index=1
 if quer:
     red=bpy.data.materials.new("Vermilion")
     red.diffuse_color=(.57,.053,.012,1)
     mesh.materials.append(red)
     for i in range(ribbon,len(faces)):
-        mesh.polygons[i].material_index=1
+        mesh.polygons[i].material_index=2
 model.select_set(True)
 bpy.context.view_layer.objects.active=model
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/(actor.title()+"Locks.blend")),compress=True)
-bpy.ops.export_scene.gltf(filepath=str(OUT/(actor+"_locks.glb")), use_selection=True, export_yup=True,export_tangents=True)
+bpy.ops.export_scene.gltf(filepath=str(OUT/(actor+"_locks.glb")), use_selection=True, export_yup=True,export_tangents=True,
+                           export_vertex_color="ACTIVE", export_all_vertex_colors=False, export_normals=True,
+                           export_draco_mesh_compression_enable=False)

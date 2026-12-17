@@ -109,7 +109,7 @@ void fragment() {
     plate.x += dot(head_mm,quer ? vec3(1.34290,-0.07563,-1.08336) : vec3(1.73744,-0.18648,-0.88429));
     plate.y += dot(head_mm,quer ? vec3(0.26787,-1.64657,0.44700) : vec3(0.12438,-1.84871,0.63423));
     vec2 centre_lip = quer ? vec2(816.0,1007.0) : vec2(862.0,1057.0);
-    plate -= quer ? vec2(1.0,0.5) : vec2(7.0,12.0);
+    plate -= quer ? vec2(-0.07,-0.01) : vec2(10.27,11.97);
     vec2 dist = plate-centre_lip;
     float region = 1.0-smoothstep(0.93,1.15,length(dist/vec2(quer ? 46.0 : 57.0,19.0)));
     float limit = dist.x-0.55*dist.y;

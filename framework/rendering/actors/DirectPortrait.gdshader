@@ -16,12 +16,14 @@ uniform vec4 controls[64];
 uniform int count;
 varying vec3 pose;
 varying vec2 source;
+varying vec3 sight;
 
 void vertex() {
     vec3 v = (to_actor * vec4(VERTEX,1.0)).xyz * 2000.0;
     bool f = top < 3400.0;
     vec3 local = vec3(v.x, v.y-(f ? 3048.0 : 3250.0), v.z)*0.5;
     head_mm = local;
+    sight = normalize((to_actor * inverse(MODEL_MATRIX) * INV_VIEW_MATRIX[2]).xyz);
     // Recover the original jaw coordinates for the ink and lip registration.
     // Invert the smooth lift in orbit_relief.py, leaving the actual mesh in place.
     float h = local.y;
@@ -42,7 +44,17 @@ void vertex() {
 }
 
 void fragment() {
-    vec2 uv = source/vec2(textureSize(drawing,0));
+    // Register the painted seam across the closed rolls. Lift the central
+    // dip and soften the smile at the corners, preserving the lower wash.
+    bool quer = top < 3400.0;
+    float rx = abs(head_mm.x);
+    float ry = head_mm.y + (quer ? 49.0 : 55.0);
+    float lip = (1.0-smoothstep(4.0,11.0,abs(ry)))*smoothstep(46.0,61.0,head_mm.z);
+    lip *= 1.0-smoothstep(17.0,24.0,rx);
+    // Fade the foreshortening correction out at front and profile.
+    float high = smoothstep(0.04,0.29,sight.y)*smoothstep(0.1,0.45,sight.x)
+        * smoothstep(0.4,0.69,sight.z)*(1.0-smoothstep(0.36,0.65,sight.y));
+    vec2 uv = (source + axis_y*lip*(quer ? -0.9 : 0.9))/vec2(textureSize(drawing,0));
     // Preserve painted lid and lip edges through the final 2x downsample.
     vec3 pigment = texture(drawing,uv,-0.45).rgb;
     vec3 broad = textureLod(drawing,uv,1.35).rgb;
@@ -91,6 +103,19 @@ void fragment() {
     float jaw = smoothstep(326.0,445.0,y) * smoothstep(17.0,76.0,x);
     float mask = max(border,jaw)*(f ? 0.78 : 0.48);
     vec3 color = mix(skin,pigment,weight);
+    // Orthographic rows of portrait_views.js joint.pose, in source pixels
+    // per mm. Project the oblique drawing onto the closed vermilion only.
+    vec2 plate = quer ? vec2(891.558,890.632) : vec2(917.449,911.285);
+    plate.x += dot(head_mm,quer ? vec3(1.34290,-0.07563,-1.08336) : vec3(1.73744,-0.18648,-0.88429));
+    plate.y += dot(head_mm,quer ? vec3(0.26787,-1.64657,0.44700) : vec3(0.12438,-1.84871,0.63423));
+    vec2 centre_lip = quer ? vec2(816.0,1007.0) : vec2(862.0,1057.0);
+    plate -= quer ? vec2(1.0,0.5) : vec2(7.0,12.0);
+    vec2 dist = plate-centre_lip;
+    float region = 1.0-smoothstep(0.93,1.15,length(dist/vec2(quer ? 46.0 : 57.0,19.0)));
+    float limit = dist.x-0.55*dist.y;
+    float paper = smoothstep(quer ? -12.0 : -23.0,quer ? -7.0 : -18.0,limit);
+    float weight_lip = high*max(region,lip)*smoothstep(42.0,58.0,head_mm.z);
+    color = mix(color,mix(cheek,texture(drawing,plate/size,-0.35).rgb,paper),weight_lip);
     if (eye_study == 1.0 && !ear) {
         // Profile art registered by the iris apex and outer canthus.
         // The side chart follows depth across the curved lid and sclera.

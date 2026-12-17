@@ -36,10 +36,13 @@ void vertex() {
 			// The lip roll projects over the chin from above. Taper its
 			// hull here to leave only the painted seam inside the mouth.
 			float pitch = (MODELVIEW_MATRIX * inverse(to_actor))[1].z;
-			float lip_y = chin_height < 1.5 ? 1.470 : 1.567;
+			float lip_y = chin_height < 1.5 ? 1.475 : 1.570;
 			float roll = (1.0-smoothstep(0.005,0.011,abs(p.y-lip_y)))
-				* smoothstep(0.067,0.076,p.z)*(1.0-smoothstep(0.011,0.022,abs(p.x)));
-			weight *= 1.0-0.95*roll*smoothstep(0.42,0.68,pitch);
+				* smoothstep(0.059,0.069,p.z)*(1.0-smoothstep(0.011,0.022,abs(p.x)));
+			// Keep a fine silhouette where the far lip meets the background.
+			float yaw = (MODELVIEW_MATRIX * inverse(to_actor))[0].z;
+			float outer = smoothstep(0.004,0.009,-p.x*sign(yaw));
+			weight *= 1.0-(0.95-(chin_height < 1.5 ? 0.42 : 0.0)*outer)*roll*smoothstep(0.08,0.28,pitch);
 		}
 	}
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);

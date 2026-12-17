@@ -51,7 +51,7 @@ def targets(sheet):
     return levels,(left+right)/2,rows,np.interp(rows,heights,94-u[:lo]*s)
 
 
-def roll_lips(points):
+def roll_lips(points, female):
     """Evert both lip rolls around a closed contact line, in millimetres."""
     x,d,h = points.T
     # Corresponding SOMA upper and lower inner margins. Use their local
@@ -72,6 +72,14 @@ def roll_lips(points):
     delta = np.zeros_like(points)
     delta[:,2] = mask*(closure + .75*np.tanh(y)*roll)
     delta[:,1] = mask*roll*np.where(y>0,.85,1.28)
+    # Flatten the depth arc across the mouth so the far corner stays
+    # visible in the elevated study. Move both margins together.
+    field = np.exp(-(y/9)**2)*np.clip((d-42)/17,0,1)
+    t = np.clip(np.minimum(-h-39,h+65)/7,0,1)
+    field *= t*t*(3-2*t)
+    corners = np.exp(-((r-16)/9)**2)*np.clip(r/10,0,1)**2
+    delta[:,1] += field*((1.1 if female else 1.45)*corners
+                         - (1.0 if female else .85)*np.exp(-(r/10)**2))
     gap = (h+delta[:,2])[12]-(h+delta[:,2])[13]
     print("Lip spacing",h[12]-h[13],"to",gap)
     assert 0 <= gap < .1
@@ -189,7 +197,7 @@ def track(mesh, points, female):
     correction = w@np.clip(params[:,1]-params[:,2],-3.3,1.5)/(w.sum(1)+.12)
     correction *= fade((-z-37)/9)*fade((65+z)/7)*fade((depth-49)/24)*np.exp(-(r/25)**2)
     result[valid,1] += correction
-    result += roll_lips(points+result)
+    result += roll_lips(points+result, female)
     for level,target,before in samples:
         p,edge = sample(points+result,level,1)
         records.append(dict(axis=1,level=round(float(level),3),edge=edge,target=round(float(target),3),

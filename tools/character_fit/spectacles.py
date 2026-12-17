@@ -25,7 +25,7 @@ def spectacles(col):
 
     def wire(name, points, radius, mat, closed=False):
         # Tilt the lens in profile and raise the hinge to clear the pupil.
-        path = [Vector((x, y-.17*(z+7.35)*min(1,max(0,(-y-30)/50)), z)) for x,y,z in points]
+        path = [Vector((x, y+(5.5-.17*(z+7.35))*min(1,max(0,(-y-30)/50)), z)) for x,y,z in points]
         verts, faces = [], []
         axis = Vector((0,-1,0))
         for i, point in enumerate(path):

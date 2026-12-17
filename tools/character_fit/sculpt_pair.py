@@ -9,6 +9,7 @@ root = Path.cwd()
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(root/'tools/character_fit'))
 from portrait_uv import redraw
+from head_fairing import fair_head
 
 out = root / 'docs/design/character_fit/models'
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -285,6 +286,7 @@ for actor,f in [('detective',False),('quer',True)]:
             o.data.update()
         fit(o)
         if o.name.endswith('SOMA-X'): sculpt(o,f)
+    fair_head(bpy.data.objects[actor+'.SOMA-X'],f)
     redraw(bpy.data.objects[actor+'.SOMA-X'],f,out,surface)
     if f: tail(col,offset)
     scale=(1.65/1.622 if f else 1.75/1.749)

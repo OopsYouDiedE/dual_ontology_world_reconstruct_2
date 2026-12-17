@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>头颈关键点对照 · 东方梦华录</title>
+<style>
+*{box-sizing:border-box}body{margin:24px auto;width:min(1250px,96vw);background:#191d21;color:#e9e5dc;font:15px/1.65 system-ui}header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}h1{font-size:23px;margin:0}a,small{color:#e3bc83}button,select{font:inherit;color:inherit;border:1px solid #495159;border-radius:6px;padding:5px 12px;background:#272c32;cursor:pointer}button[aria-pressed=true]{background:#f0cf98;color:#20242a}main{display:grid;grid-template-columns:1fr 1fr .78fr;gap:12px;margin-top:20px}canvas{width:100%;display:block;cursor:crosshair}article{background:#262c32;border-radius:8px;overflow:hidden}h3{margin:10px 15px;font-size:15px}table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:4px 10px;text-align:right}td:first-child,th:first-child{text-align:left}tbody tr{cursor:pointer}tbody tr:hover,.active{background:#544733;color:#ffe0a5}p{color:#bec8ce;margin:10px 0}strong{color:#ffe1ae}label{display:inline-flex;align-items:center;gap:5px}input{accent-color:#ebbc7d}#readout{padding:10px 15px;background:#293039;min-height:70px}#scroll{max-height:580px;overflow:auto}thead{position:sticky;top:0;background:#343b42}footer{margin-top:18px;border-top:1px solid #43494d} @media(max-width:860px){main{grid-template-columns:1fr 1fr}article:last-child{grid-column:1/-1}}
+</style>
+<header><h1>头颈关键点对照　<small>东方梦华录</small></h1><a href="compare_heads.html">查看前后版本与 UV</a></header>
+<p>青色圆点为原画，橙色菱形为模型。右图线段从原画目标连到模型实测位置。点击标记或表格行查看单点。</p>
+<nav><div id="tabs"></div><select id="region"><option>全部</option><option>眉眼</option><option>鼻唇</option><option>耳颌</option></select><label><input type="checkbox" id="marks" checked>显示标记</label><label>原画叠加<input id="blend" type="range" value="0" max="100"></label><button id="csv">导出当前 CSV</button></nav>
+<main><article><h3>01　无发原画</h3><canvas width="920" height="990"></canvas><div id="readout"></div></article>
+<article><h3>02　模型正交渲染</h3><canvas width="920" height="990"></canvas><h3 id="basis"></h3></article>
+<article id="scroll"><table><thead><tr><th>部位</th><th>横向</th><th>纵向</th><th>距离</th></tr></thead><tbody></tbody></table></article></main>
+<footer><p>单位为模型投影毫米。横向正值向画面右侧，纵向正值向下。侧面朝左，横向正值表示更靠后。左右均按画面标记。</p>
+<p>手工标注取自 1254 × 1254 原画与 600 × 600 模型近景，正交画幅宽 300 mm。数字为二维比例差，不能直接作为三维顶点位移。眼睫、唇线与耳廓受描边和光影影响，约 1–2 mm 的小差异需谨慎解读。配准基准点参与缩放或平移，不能独立验证拟合。</p></footer>
+<header><h2>灰模检查　<small>同灯光 · 同机位</small></h2>
+<label>调整前 <input type="range" min="0" max="100" value="50" oninput="document.querySelector('#wipe').style.setProperty('--pos',this.value+'%')"> 调整后</label></header>
+<p>左侧为局部平滑并更新头颈法线后，右侧为原版。拖动滑块查看同一位置的变化。已隐藏眼球、毛发和饰品，以便观察眼眶、嘴角及下颌表面。</p>
+<div id="wipe" style="position:relative;--pos:50%">
+<img style="display:block;width:100%" src="clay_before.png" alt="原灰模">
+<img style="position:absolute;inset:0;width:100%;clip-path:inset(0 calc(100% - var(--pos)) 0 0)" src="clay_after.png" alt="平滑后">
+<span style="position:absolute;top:0;bottom:0;left:var(--pos);border-left:1px solid #e3bc83"></span>
+</div>
+<p>Blender 源网格以局部 X = 0 为镜面。侦探检查 5286 个头颈顶点，雀儿检查 5293 个，最大镜像误差均小于 0.001 mm。头颈相邻面夹角第 95 百分位，侦探由 42.7° 降至 37.8°，雀儿由 44.0° 降至 39.8°。该指标含眼眶、耳廓及唇缝的自然转折。</p>
+<script>
+const front='瞳心左 瞳心右 颏底 眉头左 眉头右 眉峰左 眉峰右 眉尾左 眉尾右 内眼角左 内眼角右 外眼角左 外眼角右 上睑左 上睑右 下睑左 下睑右 鼻翼左 鼻翼右 鼻底 唇缝中点 嘴角左 嘴角右 耳顶左 耳顶右 耳垂左 耳垂右 颅顶'.split(' ')
+const side='颅顶 颏底 鼻根 眉弓 上眼睑 鼻尖 鼻底 上唇前缘 唇缝前缘 嘴角 下唇前缘 颏前缘 耳顶 耳垂 耳后缘 后脑极点'.split(' ')
+// Per row: reference x/y, then orthographic model x/y in source pixels.
+const sets=[
+[[255,244,245,271],[367,240,355,271],[318,425,300,449],
+[291,223,281,246],[328,223,319,246],[232,207,241,232],[387,200,359,232],[204,221,204,244],[418,213,396,244],
+[282,251,269,268],[341,248,331,268],[220,245,217,268],[400,237,383,268],[255,232,245,263],[367,229,355,263],[255,255,245,283],[367,251,355,283],
+[297,319,279,348],[331,318,321,348],[314,324,300,356],[315,354,300,381],[279,354,264,376],[355,352,336,376],
+[179,235,174,256],[447,226,426,256],[213,332,198,352],[421,321,402,352],[310,43,300,80]],
+[[929,41,300,80],[795,417,154,450],[761,240,137,270],[747,211,133,239],[786,226,156,260],[731,298,112,345],[758,321,135,357],[757,338,131,375],[768,346,136,380],[796,343,163,376],[767,355,137,390],[776,400,145,439],[966,209,310,258],[945,309,283,352],[995,246,326,278],[1077,184,445,235]],
+[[238,256,244,292],[342,254,356,292],[294,402,300,449],
+[270,234,281,270],[306,234,319,270],[213,213,239,248],[358,210,361,248],[190,226,204,264],[385,221,396,264],
+[264,263,269,291],[317,261,331,291],[205,251,214,284],[375,248,386,284],[238,246,244,282],[342,244,356,282],[238,266,244,306],[342,263,356,306],
+[276,315,276,361],[309,315,324,361],[292,321,300,370],[293,346,300,390],[261,343,264,386],[328,341,336,386],
+[170,243,167,278],[409,237,433,278],[199,325,194,357],[387,321,406,357],[286,67,300,97]],
+[[909,65,300,97],[798,390,152,450],[769,247,137,296],[758,217,131,254],[790,232,153,279],[743,294,112,359],[765,313,132,369],[764,327,124,385],[774,335,128,390],[800,329,158,386],[774,342,127,396],[784,375,139,437],[935,215,300,279],[914,307,288,356],[960,249,320,304],[1048,201,446,237]]]
+const $=s=>document.querySelector(s), canvases=[...document.querySelectorAll('canvas')]
+const labels=['侦探 · 正面','侦探 · 侧面','雀儿 · 正面','雀儿 · 侧面']
+const pics=['detective','quer'].map(a=>['../../../rendering/stepped_alley/'+a+'_head_base.png',a+'_detail0.png',a+'_detail1.png'].map(src=>{const im=new Image();im.src=src;return im}))
+let view=['detective','detective-side','quer','quer-side'].indexOf(location.hash.slice(1))
+if(view<0)view=0
+let selected=view%2?5:9,rows=[]
+function align(data,profile){
+ const [[x,y,X,Y],[u,v,U,V],[a,b,A,B]]=data
+ if(profile){
+  const k=(V-Y)/(v-y)
+  return [k,0,0,k,A-k*a,Y-k*y]
+ }
+ const t=Math.atan2(V-Y,U-X)-Math.atan2(v-y,u-x)
+ const c=Math.cos(t),s=Math.sin(t),mx=(u+x)/2,my=(y+v)/2
+ const k=(B-(Y+V)/2)/(s*(a-mx)+c*(b-my))
+ return [k*c,k*s,-k*s,k*c,(X+U)/2-k*(c*mx-s*my),(Y+V)/2-k*(s*mx+c*my)]
+}
+function render(){
+ const profile=view%2, images=pics[view>>1],data=sets[view],matrix=align(data,profile)
+ const [a,b,c,d,e,f]=matrix
+ const group=$('#region').value
+ rows=data.map(([x,y,X,Y],id)=>{
+  const name=(profile?side:front)[id],rx=a*x+c*y+e,ry=b*x+d*y+f
+  const dx=(X-rx)/2,dy=(Y-ry)/2
+  return {name,id,x,y,X,Y,rx,ry,dx,dy,dist:Math.hypot(dx,dy),zone:/眉|眼|瞳|睑/.test(name)?'眉眼':/鼻|嘴|唇/.test(name)?'鼻唇':'耳颌'}
+ }).filter(r=>group==='全部'||group===r.zone)
+ if(!rows.some(r=>r.id===selected))selected=rows[0].id
+ const pick=rows.find(r=>r.id===selected)
+ canvases.forEach((canvas,j)=>{
+  const g=canvas.getContext('2d')
+  g.setTransform(2,0,0,2,-140,-40)
+  g.fillStyle=j?'#393939':'#fff0dc';g.fillRect(70,20,460,495)
+  if(j)g.drawImage(images[1+profile],0,0)
+  g.save();g.transform(...matrix);g.globalAlpha=j?$('#blend').value/100:1
+  g.drawImage(images[0],profile?627:0,0,627,627,profile?627:0,0,627,627);g.restore()
+  if(!$('#marks').checked)return
+  for(const r of rows){
+   const {rx,ry,X,Y}=r,active=r.id===selected
+   g.globalAlpha=active?1:.84
+   if(j){g.lineWidth=active?2:1;g.strokeStyle=active?'#fff':'#ffe5af';g.beginPath();g.moveTo(rx,ry);g.lineTo(X,Y);g.stroke()}
+   g.fillStyle='#49f6e9';g.strokeStyle='#0c4d53';g.lineWidth=1.2
+   g.beginPath();g.arc(rx,ry,active?4:2.8,0,Math.PI*2);g.fill();g.stroke()
+   if(j){g.save();g.translate(X,Y);g.rotate(Math.PI/4);g.fillStyle='#ffab39';g.strokeStyle='#552803';g.fillRect(-3,-3,6,6);g.strokeRect(-3,-3,6,6);g.restore()}
+   if(active){g.strokeStyle='#fff';g.beginPath();g.arc(j?X:rx,j?Y:ry,10,0,2*Math.PI);g.stroke()}
+  }
+  g.globalAlpha=1
+ })
+ const fmt=v=>Math.abs(v)<.05?'0.0':(v>0?'+':'')+v.toFixed(1)
+ $('tbody').innerHTML=rows.map(r=>'<tr data-id="'+r.id+'" class="'+(r.id===selected?'active':'')+'"><td>'+r.name+'</td><td>'+fmt(r.dx)+'</td><td>'+fmt(r.dy)+'</td><td>'+r.dist.toFixed(1)+'</td></tr>').join('')
+ $('#readout').innerHTML='<strong>'+pick.name+'　'+pick.dist.toFixed(1)+' mm</strong>　横向 '+fmt(pick.dx)+'　纵向 '+fmt(pick.dy)+'<br>原画 ('+pick.x+', '+pick.y+')　模型 ('+pick.X+', '+pick.Y+')'
+ $('#basis').textContent=profile?'侧面按颅顶至颏底等比缩放，横向对齐鼻根。':'正面校平双瞳，以瞳心中点至颏底等比缩放。'
+ document.querySelectorAll('#tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',i===view))
+}
+labels.forEach((label,i)=>{const btn=document.createElement('button');btn.textContent=label;btn.onclick=()=>{view=i;location.hash=['detective','detective-side','quer','quer-side'][i];selected=i%2?5:9;$('#region').selectedIndex=0;render()};$('#tabs').append(btn)})
+$('tbody').onclick=ev=>{selected=Number(ev.target.closest('tr').dataset.id);render()}
+canvases.forEach((canvas,j)=>canvas.onclick=ev=>{
+ const dist=r=>Math.hypot((j?r.X:r.rx)-70-ev.offsetX*460/canvas.clientWidth,(j?r.Y:r.ry)-20-ev.offsetY*495/canvas.clientHeight)
+ selected=rows.reduce((p,q)=>dist(p)<dist(q)?p:q).id
+ render();$('tr.active').scrollIntoView({block:'nearest'})
+})
+for(const s of ['#region','#blend','#marks'])$(s).oninput=render
+$('#csv').onclick=()=>{
+ const data=['部位,原画X,原画Y,模型X,模型Y,配准X,配准Y,横向mm,纵向mm,距离mm',...rows.map(r=>[r.name,r.x,r.y,r.X,r.Y,...[r.rx,r.ry,r.dx,r.dy,r.dist].map(v=>v.toFixed(2))].join(','))]
+ const link=document.createElement('a');link.download=labels[view]+'.csv';link.href=URL.createObjectURL(new Blob(['\ufeff'+data.join('\n')],{type:'text/csv'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+window.onhashchange=()=>{const i=['detective','detective-side','quer','quer-side'].indexOf(location.hash.slice(1));if(i>=0&&view!==i)$('#tabs').children[i].click()}
+window.onload=render
+</script></html>

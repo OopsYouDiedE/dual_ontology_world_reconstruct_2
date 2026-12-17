@@ -9,6 +9,8 @@ root = Path.cwd()
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(root/'tools/character_fit'))
 from body_fit import fit_body
+from outer_lids import correct
+from body_atlas import bake
 from portrait_uv import redraw
 from head_fairing import fair_head, fit_contours
 
@@ -298,6 +300,8 @@ for actor,f in [('detective',False),('quer',True)]:
         o.location.z*=scale
         o.location.y*=scale
     bpy.context.view_layer.update()
+    correct(col,f,out)
+    bake(bpy.data.objects[actor+'.SOMA-X'],out,surface)
     bpy.ops.object.select_all(action='DESELECT')
     for o in col.objects:
         o.select_set(True)

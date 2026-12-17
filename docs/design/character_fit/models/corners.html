@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外眼角校正 · 东方梦华录</title>
+<style>
+body{background:#182329;color:#f9ead3;font:16px/1.7 system-ui;margin:auto;max-width:1440px}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
+button,a{background:#2b4048;color:#ffe0ad;text-decoration:none;font:inherit;padding:4px 12px;border:1px solid #56747a;border-radius:5px;cursor:pointer}
+canvas{display:block;width:100%}p{margin:8px 12px;color:#c1d4d6}.print nav,.print p{display:none}
+</style>
+<nav><button id="markers">显示 / 隐藏标点</button><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
+<canvas width="1440" height="712"></canvas>
+<p>原画按双瞳连线去倾斜，以瞳心中点到颏底的垂直距离统一缩放。模型按正交相机投影，1 像素对应 0.5 毫米，图中放大两倍。左右均按画面方向。</p>
+<p>以独立下睑网格的最外端近似眼角，空心三角为上眼线末梢。目标保留原画左右差异，变形量取两侧平均并限制在 2.2 毫米以内。误差为二维投影距离。</p>
+<script src="detective_corners.js"></script><script src="quer_corners.js"></script>
+<script>
+if(location.hash.includes('print'))document.body.className='print'
+const g=document.querySelector('canvas').getContext('2d')
+const images=['detective','quer'].map(n=>['../../../rendering/stepped_alley/'+n+'_head_base.png',n+'_eye_before.png',n+'_detail0.png'].map(src=>{let im=new Image();im.src=src;return im}))
+const teal='#35f3da',gold='#ffae45',white='#fff9ef'
+let marks=true
+function text(s,x,y,color=white,size=18){g.fillStyle=color;g.font=size+'px system-ui';g.fillText(s,x,y)}
+function marker([x,y],type){
+ g.save();g.translate(x,y);g.scale(.5,.5);g.beginPath()
+ if(type===0)g.arc(0,0,5.5,0,Math.PI*2)
+ if(type===1){g.moveTo(-7,0);g.lineTo(7,0);g.moveTo(0,-7);g.lineTo(0,7)}
+ if(type===2){g.moveTo(0,-6);g.lineTo(-5,4);g.lineTo(5,4);g.closePath()}
+ if(type===3)g.arc(0,0,4,0,Math.PI*2)
+ g.strokeStyle='#19252c';g.lineWidth=4;g.stroke()
+ g.strokeStyle=[teal,white,white,gold][type];g.lineWidth=2;g.stroke();g.restore()
+}
+function draw(){
+ g.fillStyle='#182329';g.fillRect(0,0,1440,712)
+ text('外眼角   /   双侧配准',18,37,white,24)
+ text('○  原画目标',680,35,teal);text('＋  瞳心',850,35);text('△  上眼线末梢',993,35);text('○  下睑外端',1210,35,gold)
+ ;[detectiveCorners,querCorners].forEach((d,i)=>{
+  const top=95+322*i,cy=d.before.Pupil[0][1]
+  const [[x,y],[u,v]]=d.eyes
+  const angle=-Math.atan2(v-y,u-x)
+  const scale=Math.hypot(d.target[1][0]-d.target[0][0],d.target[1][1]-d.target[0][1])/Math.hypot(d.corners[1][0]-d.corners[0][0],d.corners[1][1]-d.corners[0][1])
+  images[i].forEach((im,j)=>{
+   const left=16+j*474, pts=[null,d.before,d.after][j]
+   text((i?'雀儿':'侦探')+'    /    '+['原画','校正前','校正后'][j],left,top-12)
+   g.save();g.beginPath();g.rect(left,top,460,204);g.clip()
+   g.translate(left+230,top+115);g.scale(2,2)
+   if(j===0){g.save();g.rotate(angle);g.scale(scale,scale);g.drawImage(im,-(x+u)/2,-(y+v)/2);g.restore()}
+   else g.drawImage(im,-300,-cy)
+   g.translate(-300,-cy)
+   if(marks){
+    d.target.forEach(p=>marker(p,0))
+    if(pts){
+     pts.Pupil.forEach(p=>marker(p,1))
+     pts['Upper eyelid'].forEach(p=>marker(p,2))
+     pts['Lower eyelid'].forEach(p=>marker(p,3))
+    }else{
+     g.translate(300,cy)
+     const half=Math.hypot(u-x,v-y)*scale/2
+     for(const s of [-1,1])marker([half*s,0],1)
+    }
+   }
+   g.restore()
+   if(!pts){text('双瞳定方向，眼线至颏底定比例',left,top+240,'#afc4ce');return}
+   const err=pts['Lower eyelid'].map(([a,b],k)=>Math.hypot(a-d.target[k][0],b-d.target[k][1])/2)
+   text('左  '+err[0].toFixed(2)+' mm      右  '+err[1].toFixed(2)+' mm      平均  '+((err[0]+err[1])/2).toFixed(2)+' mm',left,top+240,j===2?teal:'#afc4ce')
+  })
+ })
+}
+window.addEventListener('load',draw)
+document.getElementById('markers').onclick=()=>{marks=!marks;draw()}
+</script>

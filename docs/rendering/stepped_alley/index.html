@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>石梯街上空 · 东方梦华录</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1900px;padding:clamp(18px,3vw,60px);background:#f8f4eb;color:#172f34;font:15px/1.6 "Microsoft YaHei",sans-serif}
+header,footer,figcaption,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bfb8a9;padding-bottom:18px;margin-bottom:26px;align-items:end}
+small,time{font:600 14px Georgia,serif;letter-spacing:.1em;color:#9c4228}
+h1{font:700 clamp(32px,4vw,54px)/1.2 STSong,SimSun,serif;letter-spacing:.06em;margin:.25em 0 0}
+a,button{color:inherit;text-underline-offset:5px}
+main{display:grid;gap:24px 2vw;grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0}
+figure a,figure img{display:block;width:100%}
+figure a:hover{outline:2px solid #a74830;outline-offset:3px}
+figcaption{margin-top:8px}
+footer{margin-top:30px;border-top:1px solid #bfb8a9;padding-top:16px;color:#586261;font-size:14px}
+dialog{background:#101b1e;color:#fff;border:none;padding:0;width:100%;max-width:100%;height:100%;max-height:100%}
+dialog[open]{display:flex;align-items:center;justify-content:center;flex-direction:column}
+dialog img{max-width:100%;max-height:calc(100dvh - 90px);object-fit:contain;min-height:0}
+.tools{justify-content:center;padding:8px;font-size:14px}
+button{cursor:pointer;font:inherit;border:0;background:none;padding:8px}
+button:hover{background:#31464b}
+html:has(dialog[open]){overflow:hidden}
+@media(max-width:720px){main{grid-template-columns:1fr}.tools{gap:5px;font-size:13px}}
+</style>
+<header>
+  <div><small>东方梦华录　 /　 EAST OF BABEL</small><h1>石梯街上空</h1></div>
+  <div>巨物压顶　·　每秒一幅　 /　 <a href="../../trailer/Overhead.mp4">播放 8 秒原片</a></div>
+</header>
+<main>
+  <figure>
+    <a href="overhead_01.png"><img src="overhead_01.png" alt="石梯街口"></a>
+    <figcaption>石梯街口<time datetime="PT0.5S">00:00.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_02.png"><img src="overhead_02.png" alt="飞艇逼近"></a>
+    <figcaption>飞艇逼近<time datetime="PT1.5S">00:01.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_03.png"><img src="overhead_03.png" alt="船首出画"></a>
+    <figcaption>船首出画<time datetime="PT2.5S">00:02.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_04.png"><img src="overhead_04.png" alt="翼骨与灯列"></a>
+    <figcaption>翼骨与灯列<time datetime="PT3.5S">00:03.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_05.png"><img src="overhead_05.png" alt="龙骨掠过"></a>
+    <figcaption>龙骨掠过<time datetime="PT4.5S">00:04.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_06.png"><img src="overhead_06.png" alt="尾桨与红带"></a>
+    <figcaption>尾桨与红带<time datetime="PT5.5S">00:05.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_07.png"><img src="overhead_07.png" alt="尾翼远去"></a>
+    <figcaption>尾翼远去<time datetime="PT6.5S">00:06.5</time></figcaption>
+  </figure>
+  <figure>
+    <a href="overhead_08.png"><img src="overhead_08.png" alt="屋檐间的天空"></a>
+    <figcaption>屋檐间的天空<time datetime="PT7.5S">00:07.5</time></figcaption>
+  </figure>
+</main>
+<footer><span>点图放大　·　方向键翻页　·　Esc 返回</span><a href="prompts.md">绘制说明与提示词</a></footer>
+<dialog aria-label="大图查看">
+  <img id="full" alt="">
+  <div class="tools">
+    <button id="prev" aria-label="上一张">←</button>
+    <span id="caption"></span>
+    <button id="next" aria-label="下一张">→</button>
+    <a id="source" target="_blank" rel="noopener">原尺寸</a>
+    <button id="close">关闭</button>
+  </div>
+</dialog>
+<script>
+const pick = selector => document.querySelector(selector)
+const box = pick('dialog')
+const frames = document.querySelectorAll('figure')
+let current = 0
+function show(index) {
+  current = (index + frames.length) % frames.length
+  const frame = frames[current]
+  const image = frame.querySelector('img')
+  pick('#full').src = pick('#source').href = image.src
+  pick('#full').alt = image.alt
+  pick('#caption').textContent = frame.querySelector('time').textContent + ' · ' + image.alt
+  if (!box.open) box.showModal()
+}
+frames.forEach((frame, i) => {
+  frame.querySelector('a').onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return
+    e.preventDefault()
+    show(i)
+  }
+})
+pick('#prev').onclick = () => show(current-1)
+pick('#next').onclick = () => show(current+1)
+pick('#close').onclick = () => box.close()
+box.onclick = e => { if (e.target === box) box.close() }
+box.onkeydown = e => {
+  if (e.key === 'ArrowLeft') show(current-1)
+  if (e.key === 'ArrowRight') show(current+1)
+}
+</script>
+</html>

@@ -124,23 +124,6 @@ def sculpt(o,f):
     print(o.name,len(ids),len(mesh.vertices),len(mesh.polygons))
 
 def tail(col,offset):
-    for i in range(10):
-        curve=bpy.data.curves.new('High ponytail','CURVE')
-        curve.dimensions='3D'
-        curve.bevel_depth=.018 if i<9 else .031
-        curve.bevel_resolution=3
-        line=curve.splines.new('BEZIER')
-        line.bezier_points.add(6)
-        for j,(p,(y,z,r)) in enumerate(zip(line.bezier_points,[(.06,1.59,.65),(.11,1.61,.82),(.16,1.626,1),(.204,1.57,1.18),(.199,1.476,.95),(.211,1.39,.63),(.235,1.33,.02)])):
-            phase=i*2*pi/9+j*.32
-            spread=.031*min(1,j*.56) if i<9 else 0
-            p.co=(.041*sin(j*1.45)*j/6+spread*cos(phase),y+spread*sin(phase),z+spread*cos(phase)*(.4 if j<5 else 1))
-            p.radius=r
-            p.handle_left_type=p.handle_right_type='AUTO'
-        obj=bpy.data.objects.new('quer.Ponytail',curve)
-        col.objects.link(obj)
-        obj.location=offset
-        curve.materials.append(hair)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16)
     tie=bpy.context.object
     tie.name='quer.Ribbon'
@@ -301,6 +284,8 @@ for actor,f in [('detective',False),('quer',True)]:
         o.location.y*=scale
     bpy.context.view_layer.update()
     correct(col,f,out)
+    from style_pass import style
+    style(col,f)
     bake(bpy.data.objects[actor+'.SOMA-X'],out,surface)
     bpy.ops.object.select_all(action='DESELECT')
     for o in col.objects:

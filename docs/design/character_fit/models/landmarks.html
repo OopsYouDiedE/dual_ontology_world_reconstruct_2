@@ -45,7 +45,7 @@ const sets=[
   // Outer limbus at the pupil line. Art readings on the 6x overlay,
   // model extents from the unchanged eye meshes in the 600 px camera.
   const art=i?[[309,470],[975,1130]]:[[316,469],[978,1127]]
-  const limbus=i?[[227.17,257.20],[342.80,372.83]]:[[234.21,254.27],[345.73,365.79]]
+  const limbus=i?[[227.17,257.20],[342.80,372.83]]:[[230.65,258.09],[341.91,369.35]]
   for(const j of [0,1])put(36+2*j,[300+(art[k][j]-720)/6,d.cy],[limbus[k][j],d.cy])
   for(const [id,j] of [[9,50],[11,51],[13,12],[15,37],[28,5],[30,20],[32,30],[34,45]])
    put(id,d.goal[k][j],d.after[k][j])

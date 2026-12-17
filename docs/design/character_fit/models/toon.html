@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人物设定稿与 Godot Toon</title>
+<style>
+body{margin:auto;background:#19272d;color:#ffead0;font:17px/1.5 system-ui;max-width:1600px}
+nav{padding:12px;display:flex;gap:10px;flex-wrap:wrap}
+button,a{background:#30454c;color:inherit;text-decoration:none;font:inherit;border:0;padding:6px 13px;cursor:pointer}
+button.active{color:#19272d;background:#f4d4a2}
+canvas{display:block;width:100%}p{padding:0 14px}.print nav,.print p{display:none}
+</style>
+<nav><a href="ink_plates.html">全身与法线</a><a href="corners.html">标点</a></nav>
+<canvas width="1600" height="800"></canvas>
+<p>上排为设定稿，下排为 Godot 正交渲染。视角与取景略有不同。眼部页左为正面设定稿，右为模型。肌肉页从左到右依次为侦探关闭、开启法线和雀儿关闭、开启法线。</p>
+<script src="detective_corners.js"></script><script src="quer_corners.js"></script>
+<script>
+const g=document.querySelector('canvas').getContext('2d'),names=['detective','quer']
+const panels={hair:'侦探带发',quer:'雀儿带发',base:'侦探去发',bare:'雀儿去发',eyes:'双眼',normal:'肌肉'}
+for(const [id,text] of Object.entries(panels)){
+ const b=document.createElement('button')
+ b.textContent=text
+ b.onclick=()=>location.hash=id
+ document.querySelector('nav').append(b)
+}
+function image(src){return new Promise(resolve=>{const im=new Image();im.onload=()=>resolve(im);im.src=src})}
+function title(str,x,y){g.textAlign='center';g.fillStyle='#ffe0ae';g.font='bold 22px Microsoft YaHei';g.fillText(str,x,y)}
+let version=0
+async function draw(){
+ const current=++version,id=location.hash.slice(1).split('/').pop()||'hair'
+ document.body.className=location.hash.includes('print')?'print':''
+ document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===panels[id]))
+ const f=+(id==='quer'||id==='bare'),type=id==='base'||id==='bare'?'base':'hair'
+ const art=(i,t)=>'../../../rendering/stepped_alley/'+names[i]+'_head_'+t+'.png'
+ const files=id==='normal'?names.flatMap(n=>[n+'_flat.png',n+'_baked.png']):
+  id==='eyes'?names.flatMap((n,i)=>[art(i,'base'),n+'_toon_eyes.png']):[art(f,type),names[f]+'_toon_'+type+'.png']
+ const imgs=await Promise.all(files.map(image))
+ if(current!==version)return
+ g.clearRect(0,0,1600,800)
+ if(id==='eyes'){
+  for(let i=0;i<2;i++){
+   const y=i*390
+   title((i?'雀儿':'侦探')+'  /  原画',400,y+53)
+   title('Godot  /  Toon',1200,y+53)
+   const d=i?querCorners:detectiveCorners,[[x1,y1],[x2,y2]]=d.eyes
+   const scale=780*d.scale/320
+   g.save()
+   g.beginPath()
+   g.rect(10,y+80,780,293)
+   g.clip()
+   g.translate(400,y+226.5)
+   g.rotate(-Math.atan2(y2-y1,x2-x1))
+   g.scale(scale,scale)
+   g.drawImage(imgs[i*2],-(x1+x2)/2,-(y1+y2)/2)
+   g.restore()
+   g.drawImage(imgs[i*2+1],810,y+80,780,293)
+  }
+ }else for(let i=0;i<4;i++){
+  const x=400*i
+  if(id==='normal'){
+   title((i<2?'侦探':'雀儿')+(i%2?'  /  法线开启':'  /  法线关闭'),x+200,44)
+   g.drawImage(imgs[i],170,i<2?300:399,500,900,x+4,66,392,706)
+  }else{
+   title(panels[id]+'  /  '+['正面','侧面','背面','斜上方'][i],x+200,38)
+   g.drawImage(imgs[0],i%2*627,Math.floor(i/2)*627,627,627,x+17,55,366,366)
+   const size=(f&&i)?720:530
+   g.drawImage(imgs[1],720*i+(720-size)/2,(720-size)/2,size,size,x+17,430,366,366)
+  }
+ }
+}
+onhashchange=draw
+draw()
+</script></html>

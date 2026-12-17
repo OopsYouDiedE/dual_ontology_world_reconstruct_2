@@ -4,7 +4,7 @@ body{margin:auto;max-width:1600px;background:#19272d;color:#ffe3be;font:18px sys
 nav{display:flex;gap:12px;padding:12px;flex-wrap:wrap}a{background:#30454c;color:inherit;padding:6px 12px;text-decoration:none}
 canvas{display:block;width:100%}p{margin:12px}.print nav,.print p{display:none}
 </style>
-<nav><a href="?direct#base">原画直投</a><a href="?uv#base">上版 UV</a><a href="#base">去发</a><a href="#hair">带发</a><a href="#angles">转面</a><a href="#eyes">眼部</a>
+<nav><a href="frames.html">侦探眼镜</a><a href="?direct#base">原画直投</a><a href="?uv#base">上版 UV</a><a href="#base">去发</a><a href="#hair">带发</a><a href="#angles">转面</a><a href="#eyes">眼部</a>
 <a href="detective_projected.png">侦探 UV</a><a href="quer_projected.png">雀儿 UV</a><a href="toon.html">原版</a>
 <label>试贴比例 <input type="range" min="0" max="100" value="100"></label></nav>
 <canvas width="1600" height="800"></canvas>
@@ -39,7 +39,13 @@ async function draw(){
   for(let i=0;i<4;i++){
    const x=17+i*400,angled=mode==='angles',j=angled?i:i===3?3:0
    if(!angled&&!i){
-    if(type==='hair')g.drawImage(ref,0,0,590,590,x,y,366,366)
+    if(type==='hair'){
+     const dx=f?101:113,dy=f?4:9
+     const k=(f?57.574:55.627)*720/460*366/520/Math.hypot(dx,dy)
+     g.save();g.beginPath();g.rect(x,y,366,366);g.clip();g.fillStyle="#fbead6";g.fillRect(x,y,366,366)
+     g.translate(x+183,y+183);g.scale(k,k);g.rotate(Math.atan2(dy,dx))
+     g.drawImage(ref,f?-292.5:-324.5,f?-254:-254.5);g.restore()
+    }
     else {
      const a=f?1.068607:.9761,w=430*.46/.72*2/a
      g.fillStyle='#fbead6';g.fillRect(x,y,366,366);g.save();g.beginPath();g.rect(x,y,366,366);g.clip()

@@ -286,6 +286,9 @@ for actor,f in [('detective',False),('quer',True)]:
     correct(col,f,out)
     from style_pass import style
     style(col,f)
+    if not f:
+        from spectacles import spectacles
+        spectacles(col)
     bake(bpy.data.objects[actor+'.SOMA-X'],out,surface)
     bpy.ops.object.select_all(action='DESELECT')
     for o in col.objects:

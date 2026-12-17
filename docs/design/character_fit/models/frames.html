@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>侦探 · 眼镜校对</title>
+<style>body{margin:auto;max-width:1600px;background:#19272d;color:#ffe3be;font:18px system-ui}nav{padding:14px}canvas{width:100%;display:block}a{color:inherit}</style>
+<nav><a href="project_face.html?direct#hair">双人对照</a>　新框上叠加原画 <input type="range" min="0" max="100" value="0">　按瞳心位置和间距对齐</nav>
+<canvas width="1600" height="800"></canvas>
+<script>
+if(location.hash.includes('print'))document.querySelector('nav').hidden=true
+const g=document.querySelector('canvas').getContext('2d'),slider=document.querySelector('input')
+const imgs=['../../../rendering/stepped_alley/detective_head_hair.png','detective_previous_frame.png','detective_direct_hair.png'].map(src=>{const im=new Image;im.src=src;return im})
+function panel(i,j,detail){
+ const x=10+530*i,y=detail?572:54,w=520,h=detail?218:506
+ g.save();g.beginPath();g.rect(x,y,w,h);g.clip()
+ if(!j){g.fillStyle="#ffefda";g.fillRect(x,y,w,h)}
+ g.translate(x+w/2,y+h/2+(detail?-22:26))
+ const k=(detail?198:111)/(j?55.627*720/460:Math.hypot(113,9))
+ g.scale(k,k)
+ if(!j)g.rotate(Math.atan2(9,113))
+ g.drawImage(imgs[j],j?-360:-324.5,j?-360.19:-254.5)
+ g.restore()
+}
+function draw(){
+ g.font='bold 23px Microsoft YaHei';g.textAlign='center';g.fillStyle='#ffe3be'
+ for(let i=0;i<3;i++){
+  g.fillText(['带发设定稿','旧镜框','新镜框'][i],270+530*i,38)
+  for(const detail of [false,true]){
+   panel(i,i,detail)
+   if(i===2){g.globalAlpha=slider.value/100;panel(i,0,detail);g.globalAlpha=1}
+  }
+ }
+}
+slider.oninput=draw
+window.onload=draw
+</script></html>

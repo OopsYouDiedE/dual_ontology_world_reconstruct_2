@@ -87,6 +87,8 @@ func save_plate(viewport: SubViewport, filename: String) -> void:
 		await RenderingServer.frame_post_draw
 	var image := viewport.get_texture().get_image()
 	image.convert(Image.FORMAT_RGBA8)
+	if image.get_width() == 5760:
+		image.resize(2880, 720, Image.INTERPOLATE_LANCZOS)
 	if image.save_png(DIR + filename) != OK:
 		quit(1)
 		return
@@ -158,6 +160,8 @@ func capture() -> void:
 			var shift: float = [0.0, -0.074, 0.0, -0.072][i] if actor == "quer" else 0.0
 			head.position = Vector3((i-1.5)*0.46 + shift, pivot, 0) - head.basis.y*pivot
 		for mode in ["hair", "base", "eyes"]:
+			# Supersample the fine brass wire without changing the framing.
+			viewport.size = Vector2i(5760, 1440) if mode == "hair" and actor == "detective" else Vector2i(2880, 720)
 			if mode == "base":
 				for part in trio.find_children("*", "MeshInstance3D", true, false):
 					var tag: String = part.mesh.surface_get_material(0).resource_name

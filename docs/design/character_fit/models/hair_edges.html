@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>发片 · 网格边界回投</title>
+<style>
+body{background:#16232a;color:#ffe6c4;margin:auto;max-width:1600px;font:16px system-ui}
+nav{padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}a{color:inherit}canvas{display:block;width:100%}select,button{font:inherit;padding:4px;background:#253a43;color:inherit;border:1px solid #738485}
+</style>
+<nav><select id="view"><option value="front">正面</option><option value="side">侧面</option><option value="rear">背面</option><option value="tail">马尾 · 正侧</option></select>
+<select id="kind"><option value="all">全部</option><option value="wide">主片</option><option value="thin">细片</option><option value="under">含遮挡</option></select>
+<button id="prev">上一片</button><select id="focusCard"></select><button id="next">下一片</button>
+<label>线条 <input id="opacity" type="range" value="95"></label>
+<label><input type="checkbox" id="nodes">控制点</label> <a href="locks.html">四视图</a></nav>
+<canvas width="1600" height="800"></canvas>
+<script src="hair_edges.js"></script><script src="detective_guides.js"></script><script src="quer_guides.js"></script>
+<script>
+const c=document.querySelector('canvas').getContext('2d'),pick=document.querySelector('#focusCard')
+const view=document.querySelector('#view'),kind=document.querySelector('#kind'),opacity=document.querySelector('#opacity'),nodes=document.querySelector('#nodes')
+const pics=['detective','quer'].map(name=>{let im=new Image();im.src='../../../rendering/stepped_alley/'+name+'_head_hair.png';return im})
+const specs=[{},{}]
+let who=0
+for(let line of rails.trim().split('\n')){
+ if(line.startsWith('#')){who=Number(line.endsWith('quer'));continue}
+ const [id,name,cover,...points]=line.split(' ')
+ specs[who][id]={name,cover,points}
+}
+// Read the two boundary vertex columns of each exported mesh, not a second drawing.
+function pixel([x,y,z],f,v){
+ if('STLU'.includes(v))return f?[913+y/.549,235-z/.549]:[936+y/.524,227-z/.524]
+ if('RV'.includes(v))return f?[325-x/.549,873-z/.549]:[332-x/.508,854-z/.508]
+ const a=f?1:.997,b=f?.0396:.0794,scale=(a*a+b*b)*(f?.549:.491)
+ x+=f?3.2:2.56
+ return [(f?292.5:324.5)+(a*x-b*z)/scale,(f?254:254.5)-(b*x+a*z)/scale]
+}
+function panels(){
+ return [0,1].map(i=>{
+  const f=view.value==='tail'?1:i, zones={front:'FW',side:'ST',rear:'RV',tail:i?'LU':'PN'}[view.value]
+  const list=(f?querEdges:detectiveEdges).filter(row=>row[3]&&zones.includes(row[3][0])).map(([,a,b,id])=>{
+   const meta=specs[f][id]
+   return {id,...meta,fine:'WTVNU'.includes(id[0]),edges:[a,b].map(e=>e.map(q=>pixel(q,f,id[0])))}
+  }).filter(row=>({wide:!row.fine,thin:row.fine,under:row.cover!=='-',all:true})[kind.value])
+  return {f,list}
+ })
+}
+function options(){
+ pick.replaceChildren(new Option('按编号查看',''))
+ const keys=new Map()
+ for(const {list} of panels())for(const {id,name} of list)keys.set(id,[...new Set([...(keys.get(id)||[]),name])])
+ for(const [id,names] of [...keys].sort())pick.add(new Option(id+'　'+names.join(' / '),id))
+ draw()
+}
+function draw(){
+ c.clearRect(0,0,1600,800);c.textAlign='center'
+ const pair=panels(),focus=pick.value,tail=view.value==='tail'
+ for(const [i,{f,list}] of pair.entries()){
+  const x=i*800+5
+  const focusRow=list.find(r=>r.id===focus)
+  const rows=focusRow?[focusRow]:list
+  let title=(f?'雀儿':'侦探')+'　'+(tail?(i?'马尾侧面':'马尾正面'):view.selectedOptions[0].text)
+  c.font='bold 21px Microsoft YaHei';c.fillStyle='#ffe6c4'
+  c.fillText(title+'　'+(focusRow?focus+' · '+focusRow.name:kind.selectedOptions[0].text+' · '+rows.length+' 片'),x+395,31)
+  c.save();c.beginPath();c.rect(x,45,790,654);c.clip()
+  const pts=rows.flatMap(r=>r.edges.flat())
+  const bounds=[0,1].map(d=>{const v=pts.map(p=>p[d]);return [Math.min(...v),Math.max(...v)]})
+  const scale=Math.min(8,680/(bounds[0][1]-bounds[0][0]+10),572/(bounds[1][1]-bounds[1][0]+10))
+  c.translate(x+395,371);c.scale(scale,scale);c.translate(...bounds.map(([a,b])=>-(a+b)/2))
+  c.fillStyle='#ffeed9';c.fillRect(-1000,-1000,3500,3500)
+  const sx=view.value==='side'||(tail&&i)?627:0
+  const sy=view.value==='rear'?586:0
+  c.drawImage(pics[f],sx,sy,627,sy?668:586,sx,sy,627,sy?668:586)
+  c.globalAlpha=opacity.value/100
+  c.lineCap='round';c.lineJoin='round'
+  for(const {points,edges,fine} of rows){
+   edges.forEach((edge,k)=>{
+    const n=(edge.length-1)/(points.length-1)
+    for(let j=0;j<points.length-1;j++){
+     const h=['*',k?'b':'a'].includes(points[j][0])
+     c.beginPath();c.moveTo(...edge[n*j])
+     for(let t=1;t<=n;t++)c.lineTo(...edge[n*j+t])
+     c.setLineDash(h?[5/scale,4/scale]:[])
+     c.strokeStyle=h?'#ff85b4':k?'#ffca58':'#46edee'
+     c.lineWidth=(focusRow?1.65:fine?.92:1.2)/scale;c.stroke()
+    }
+    if(nodes.checked)for(let j=0;j<points.length;j++){
+     c.beginPath();c.arc(...edge[n*j],2.6/scale,0,7);c.fillStyle=k?'#ffca58':'#46edee';c.fill()
+    }
+   })
+  }
+  c.restore();c.font='16px Microsoft YaHei';c.fillStyle='#ffc0d2'
+  const msg=focusRow?(focusRow.cover==='-'?'未标遮挡':focus+' 被 '+focusRow.cover+' 遮挡'):
+   (view.value==='side'?'未画出的另一侧按同编号推断，模型组名前加 M':'选取编号查看单片及遮挡者')
+  c.fillText(msg,x+395,733)
+ }
+ c.font='bold 18px Microsoft YaHei'
+ ;['青色　边 A','金色　边 B','粉色虚线　推测遮挡段','线条取自三维网格边界'].forEach((s,i)=>{c.fillStyle=['#46edee','#ffca58','#ff85b4','#ffe6c4'][i];c.fillText(s,310+i*325,782)})
+}
+function step(dir){pick.selectedIndex=(pick.selectedIndex+dir+pick.length)%pick.length;draw()}
+document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1)
+onload=onhashchange=()=>{
+ const [,v,k,id]=location.hash.split('/')
+ document.querySelector('nav').style.display=location.hash.includes('print')?'none':'flex'
+ view.value=v||'front';kind.value=k||'all';options()
+ if(id){pick.value=id;nodes.checked=true;draw()}
+}
+view.onchange=kind.onchange=options;pick.onchange=opacity.oninput=nodes.onchange=draw
+</script></html>

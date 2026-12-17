@@ -200,7 +200,8 @@ func capture() -> void:
 							var stock := mesh.mesh.surface_get_material(i) as StandardMaterial3D
 							var painted := walnut.duplicate() as ShaderMaterial
 							painted.set_shader_parameter("paint", stock.albedo_texture)
-							painted.set_shader_parameter("card", not stock.resource_name.begins_with("Paint"))
+							if "--no-hair-paint" in OS.get_cmdline_user_args():
+								painted.set_shader_parameter("transfer", 0.0)
 							mesh.set_surface_override_material(i, painted)
 				for head in trio.get_children():
 					head.add_child(hair.duplicate())
@@ -225,7 +226,8 @@ func capture() -> void:
 			if direct:
 				prefix = "_direct_"
 			if locks:
-				await save_plate(viewport, actor + "_locks_hair.png")
+				var suffix := "_locks_plain.png" if "--no-hair-paint" in OS.get_cmdline_user_args() else "_locks_hair.png"
+				await save_plate(viewport, actor + suffix)
 				break
 			await save_plate(viewport, actor + prefix + mode + ".png")
 		camera.position.x = 0

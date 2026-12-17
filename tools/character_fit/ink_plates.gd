@@ -52,6 +52,7 @@ func shade(model: Node, strength: float) -> void:
 				figure = figure.get_parent() as Node3D
 			var local := figure.global_transform.affine_inverse() * part.global_transform
 			if "portrait" in tag:
+				ink.set_shader_parameter("painted_lids", direct != null)
 				ink.set_shader_parameter("to_actor", local)
 				ink.set_shader_parameter("chin_height", 1.443 if "quer" in tag else 1.529)
 				ink.set_shader_parameter("edge_px", 2.15)
@@ -171,9 +172,18 @@ func capture() -> void:
 		for i in 4:
 			var head := trio.get_child(i) as Node3D
 			head.rotation = Vector3.ZERO
-			head.rotate_y([0.0, -PI/2, PI, -PI/4][i])
-			if i == 3:
-				head.rotate_x(PI/6)
+			if locks and i == 3:
+				# Fit the inclined sheet separately from the historical 45/30 proof.
+				head.rotate_y(deg_to_rad(-35.5 if actor == "quer" else -33.0))
+				head.rotate_x(deg_to_rad(21.0 if actor == "quer" else 23.0))
+				head.rotate_z(deg_to_rad(4.0 if actor == "quer" else 5.5))
+			else:
+				head.rotate_y([0.0, -PI/2, PI, -PI/4][i])
+				if i == 3:
+					head.rotate_x(PI/6)
+			if locks and i in [1, 3]:
+				for part: MeshInstance3D in head.find_children("*", "MeshInstance3D", true, false):
+					part.set_instance_shader_parameter("eye_study", float(i))
 			var shift: float = [0.0, -0.074, 0.0, -0.072][i] if actor == "quer" else 0.0
 			head.position = Vector3((i-1.5)*0.46 + shift, pivot, 0) - head.basis.y*pivot
 		var cards: Node3D

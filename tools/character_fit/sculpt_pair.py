@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(root/'tools/character_fit'))
 from body_fit import fit_body
 from outer_lids import correct
+from orbit_relief import fit_relief
 from body_atlas import bake
 from portrait_uv import redraw
 from head_fairing import fair_head, fit_contours
@@ -290,6 +291,7 @@ for actor,f in [('detective',False),('quer',True)]:
         from spectacles import spectacles
         spectacles(col)
     bake(bpy.data.objects[actor+'.SOMA-X'],out,surface)
+    fit_relief(col,f)
     bpy.ops.object.select_all(action='DESELECT')
     for o in col.objects:
         o.select_set(True)
@@ -420,4 +422,3 @@ for bare in [False,True]:
         obj.hide_render=bare
     scene.render.filepath=str(out/('heads_base.png' if bare else 'heads_hair.png'))
     bpy.ops.render.render(write_still=True)
-

@@ -1,19 +1,27 @@
-// An ink contour on the lower face, measured in actor-space millimetres.
-// The depth term carries the line back toward the ear as the head turns.
+// 1 is the profile, 3 is the inclined study. Slot 6 follows the cloth controls.
+instance uniform float eye_study : instance_index(6) = 0.0;
+
 vec3 jaw_ink(vec3 color, vec3 p, bool female) {
-    float half_width = abs(p.x);
-    float cut = (female ? 0.010 : 0.013)*p.x*p.x + 0.22*(65.0-p.z) - (female ? 3.1 : 1.4);
-    // Flatten the chin tip and straighten the sweep toward each jaw angle.
-    // Blend back to the surface contour at the ends of the line.
-    float run = max(half_width-7.0,0.0);
-    float bevel = 0.43*run*smoothstep(0.0,10.0,run);
-    float blend = (female ? 0.32 : 0.56)*(1.0-smoothstep(22.0,38.0,half_width));
-    cut += blend*(bevel-(female ? 0.010 : 0.013)*p.x*p.x);
-    float d = p.y-cut;
+    vec3 head_mm = p - vec3(0.0,female ? 81.0 : 96.0,0.0);
+    // The chin pad now sits higher than the old portrait's drawn contour.
+    float rise = (female ? 0.69 : 0.77)*(sqrt(head_mm.x*head_mm.x+81.0)-9.0);
+    float d = head_mm.y+(female ? 80.0 : 87.0)-rise-0.095*(65.0-head_mm.z);
+    // In profile, the jaw runs from the chin pad to the angle below
+    // the ear. Width alone folds back on itself across the cheek.
+    if (eye_study == 1.0) {
+        float run = max(0.0, (female ? 71.0 : 69.0)-head_mm.z);
+        d = head_mm.y+(female ? 79.0 : 86.3)-0.39*run-0.002*run*run;
+    }
     float aa = max(length(vec2(dFdx(d),dFdy(d))),0.08);
-    float width = min(female ? 1.02 : 0.84,1.92*aa);
-    float ink = 1.0-smoothstep(width-aa*0.46,width+aa*0.46,abs(d));
-    ink *= smoothstep(19.0,37.0,p.z)*(1.0-smoothstep(39.0,47.0,half_width));
+    float width = min(0.90,1.48*aa);
+    float ink = 1.0-smoothstep(width-aa*0.48,width+aa*0.48,abs(d));
+    if (eye_study == 1.0) {
+        ink *= smoothstep(-1.0,18.0,head_mm.z)*(1.0-smoothstep(69.0,74.0,head_mm.z));
+    } else {
+        ink *= smoothstep(10.0,30.0,head_mm.z)*(1.0-smoothstep(40.0,48.0,abs(head_mm.x)));
+    }
+    float contact = smoothstep(-0.1,2.0,-d)*(1.0-smoothstep(2.0,16.0,-d));
+    color *= mix(vec3(1.0),vec3(0.89,0.77,0.69),contact*smoothstep(-4.0,28.0,head_mm.z));
     return mix(color,vec3(0.075,0.020,0.011),ink);
 }
 

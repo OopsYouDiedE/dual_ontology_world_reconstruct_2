@@ -24,7 +24,8 @@ def spectacles(col):
     dark = finish('Bronze', (.15,.073,.034))
 
     def wire(name, points, radius, mat, closed=False):
-        path = list(map(Vector, points))
+        # Tilt the lens in profile and raise the hinge to clear the pupil.
+        path = [Vector((x, y-.17*(z+7.35)*min(1,max(0,(-y-30)/50)), z)) for x,y,z in points]
         verts, faces = [], []
         axis = Vector((0,-1,0))
         for i, point in enumerate(path):
@@ -63,9 +64,9 @@ def spectacles(col):
         wire('Bridge',[(sign*(8.2+1.25*cos(tau*i/32)),-87.9,-7+1.9*sin(tau*i/32))
                        for i in range(32)],.36,brass,True)
         wire('Temple',[(sign*x,y,z) for x,y,z in
-                       [(50,-83,-1),(55,-83,-1),(56,-81,-1),(60,-53,1),
+                       [(50,-83,3),(55,-83,3),(56,-81,3),(60,-53,4),
                         (64,-26,3),(67,-8,4),(67,3,3),(66,13,-7)]],.56,dark)
-        wire('Temple',[(sign*49.5,-83.6,-1),(sign*54.3,-83.6,-1)],1.05,brass)
-        wire('Temple',[(sign*51,-84.6,-1),(sign*53,-84.6,-1)],.35,light)
+        wire('Temple',[(sign*49.5,-83.6,3),(sign*54.3,-83.6,3)],1.05,brass)
+        wire('Temple',[(sign*51,-84.6,3),(sign*53,-84.6,3)],.35,light)
     wire('Bridge',[(x,-88.2+.015*x*x,-.34-.044*x*x)
                    for x in (i*.4 for i in range(-22,23))],.65,brass)

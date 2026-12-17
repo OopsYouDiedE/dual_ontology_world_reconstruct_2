@@ -14,12 +14,21 @@ uniform bool use_vertex_weight = false;
 // Optional actor-space falloff for unpainted, static portrait meshes.
 uniform float chin_height = 0.0;
 uniform mat4 to_actor;
+uniform bool painted_lids = false;
+varying float lid_mask;
 
 void vertex() {
     VERTEX += cloth_motion(UV2, VERTEX);
+	lid_mask = 0.0;
 	float weight = use_vertex_weight ? COLOR.r : 1.0;
 	if (chin_height > 0.0) {
 		vec3 p = (to_actor * vec4(VERTEX,1.0)).xyz;
+		if (painted_lids) {
+			// Leave the internal orbital edge to the illustrated upper/lower lids.
+			float y = p.y - (chin_height < 1.5 ? 1.524 : 1.625);
+			lid_mask = (1.0-smoothstep(0.010,0.016,abs(y)))
+				* smoothstep(0.031,0.047,p.z)*smoothstep(0.006,0.012,abs(p.x));
+		}
 		float jaw = (1.0 - smoothstep(0.018,0.041,p.y-chin_height))
 			* smoothstep(0.001,0.038,p.z);
 		weight *= mix(0.68,1.0,jaw);
@@ -38,5 +47,8 @@ void vertex() {
 }
 
 void fragment() {
+	if (lid_mask > 0.5) {
+		discard;
+	}
 	ALBEDO = edge_color.rgb;
 }

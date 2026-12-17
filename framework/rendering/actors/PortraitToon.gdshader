@@ -55,7 +55,7 @@ void fragment() {
         vec3 p = jaw_position;
         float neck = smoothstep(-115.0,-65.0,p.y)*smoothstep(0.08,0.40,ink.r);
         vec3 wash = neck_wash(p,NORMAL,chin_height < 1.5);
-        col = mix(col,wash,neck);
+        col = mix(col,jaw_ink(wash,p,chin_height < 1.5),neck);
     } else if (chin_height > 0.0) {
         col = jaw_ink(col, jaw_position, chin_height < 1.5);
     }

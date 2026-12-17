@@ -1,6 +1,7 @@
 """Fit body silhouettes in 900 px orthographic sheet space. No rig or UV changes."""
 import json
 import numpy as np
+from mathutils.kdtree import KDTree
 
 # Model row, drawing row, front left/right, profile anterior/posterior,
 # rear left/right. Arm rows use the outer span, excluding the torso in profile.
@@ -117,6 +118,15 @@ def fit_body(obj, female, out):
     for _ in range(4):
         mean = np.column_stack([np.bincount(src,weights=d[dst]) for d in delta.T])
         delta[free] += .45*(mean[free]/np.bincount(src)[free,None]-delta[free])
+    # Resolve the inherited sub-mm shoulder offset only for mutual pairs.
+    tree = KDTree(len(p))
+    for index,point in enumerate(p):
+        tree.insert(point,index)
+    tree.balance()
+    reflect = np.array([-1,1,1])
+    partner = np.array([tree.find(v*reflect)[1] for v in p])
+    assert np.array_equal(partner[partner],np.arange(len(p)))
+    assert np.linalg.norm(p-p[partner]*reflect,axis=1).max()<.5
     # Bound local distortion by checking the original triangles before writing.
     i,j,k = np.array([t.vertices[:] for t in mesh.loop_triangles]).T
     def normals(q):
@@ -124,7 +134,8 @@ def fit_body(obj, female, out):
     n = normals(p)
     valid = (n*n).sum(1)>1e-12
     for _ in range(12):
-        q = p+delta
+        trial = p+delta
+        q = .5*(trial+trial[partner]*reflect)
         ratios = (n*normals(q)).sum(1)[valid]/(n*n).sum(1)[valid]
         lengths = np.linalg.norm(q[edges[:,0]]-q[edges[:,1]],axis=1)
         original = np.linalg.norm(p[edges[:,0]]-p[edges[:,1]],axis=1)
@@ -134,11 +145,15 @@ def fit_body(obj, female, out):
         delta *= .85
     else:
         raise ValueError('Body fit exceeded distortion limit')
+    delta = q-p
+    assert np.max(abs(q-q[partner]*reflect))<1e-8
     new = measure(q)
     print(obj.name,'body mm peak',np.linalg.norm(delta,axis=1).max()*1910/900,
           'area',ratios.min(),ratios.max(),'edge',stretch.min(),stretch.max())
     assert not np.any(delta[(z<175)|(z>=819)])
-    shift = delta/unit
+    shift = delta/[unit,unit,-unit]
+    final = basis+shift
+    assert np.max(abs(final-final[partner]*reflect))<1e-8
     for key in keys:
         coords = np.empty(basis.size,dtype='f')
         key.data.foreach_get('co',coords)

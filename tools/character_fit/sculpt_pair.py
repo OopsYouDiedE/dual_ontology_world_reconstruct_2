@@ -143,6 +143,96 @@ def tail(col,offset):
     red.diffuse_color=(.46,.023,.009,1)
     tie.data.materials.append(surface(red))
 
+# Pixel landmarks on the 1254-square *_head_base and *_head_hair plates.
+# Rows: crown, pupil line, nasal base, lip seam, chin. Hair hides the crown.
+def head_fit(f):
+    if f:
+        front = [67, 256, 321, 344, 402]
+        styled = [256, 345, 402]
+        profile = [65, 234, 307, 337, 390]
+        pupils = [(233, 341), (240, 347)]
+        old = [97, 278, 360, 389, 451]
+        eye_x, ear_y, tip, brow = 54, 315, 349, 245
+        ear_bounds, profile_x = (237, 324), (743, 933, 1048)
+    else:
+        front = [43, 242, 322, 354, 425]
+        styled = [256, 364, 431]
+        profile = [41, 236, 315, 345, 417]
+        pupils = [(255, 367), (268, 384)]
+        old = [80, 264, 356, 387, 451]
+        eye_x, ear_y, tip, brow = 49, 304, 342, 240
+        ear_bounds, profile_x = (223, 330), (731, 968, 1078)
+
+    # Remove translation and pitch discrepancies. Use the frontal eye line
+    # and average the facial ratios after aligning eyes and chin separately.
+    norm = lambda p: (np.array(p)-p[0])/(p[-1]-p[0])
+    old = np.array(old, dtype=float)
+    scale = (old[-1]-old[0])/(front[-1]-front[0])
+    target = old[0]+(np.array(front)-front[0])*scale
+    ratio = .6*norm(front[1:])+.4*norm(profile[1:])
+    target[1:] = target[1]+ratio*(old[-1]-target[1])
+    target[3] = .8*target[3]+.2*(target[1]+norm(styled)[1]*(target[-1]-target[1]))
+    # Cap displacement where the drawings disagree with the original mesh.
+    delta = np.clip(.74*(target-old), -18, 18)
+    span = np.mean([(r-l)*(front[-1]-front[1])/(p[-1]-p[0])
+                    for (l,r),p in zip(pupils,[front[1:],styled])])
+    widen = np.clip(.7*(span*scale/2-eye_x), -3, 5)
+    ear = np.clip((old[0]+(np.mean(ear_bounds)-front[0])*scale-ear_y)*.65,-12,12)
+    nose, canal, occiput = profile_x
+    ear_depth = np.clip(((canal-nose)*338/(occiput-nose)-187)*.5,-6,8)
+    print('Head fit in 0.5 mm units', old, target, delta, widen, ear_depth)
+    unit = 2000*(1.65/1.622 if f else 1.75/1.749)
+    center = 1.52 if f else 1.61
+    floor = .01777 if f else .01110
+
+    def apply(obj):
+        mesh = obj.data
+        xyz = np.empty(len(mesh.vertices)*3, dtype=np.float32)
+        mesh.vertices.foreach_get('co', xyz)
+        xyz = xyz.reshape(-1,3)
+        x = abs(xyz[:,0])*unit
+        y = 300+xyz[:,1]*unit
+        z = 300+center*2000-(xyz[:,2]-floor)*unit
+        def bell(v, width):
+            return np.exp(-(v/width)**2)
+        face = np.clip((282-y)/87,0,1)
+        eye = bell(x-eye_x,35)*bell(z-old[1],22)*face
+        temple = bell(x-125,29)*bell(y-295,46)*bell(z-ear_y,72)
+        lips = bell(z-old[3],29)*face
+        dx = widen*bell(z-old[1],47)*bell(x-eye_x,48)*face
+        dx += (2 if f else 4)*bell(x-90,35)*bell(z-368,62)*face
+        dx *= np.minimum(x/28,1)
+        dz = np.interp(z,old,delta)*face + ear*temple
+        dz += (.24 if f else .45)*(z-old[1])*eye
+        # Relax the inner brow, lift the commissures and soften the chin.
+        dz += np.clip((x-49)*.24,-6,5)*bell(z-brow,21)*face*bell(x-50,45)
+        dz -= (4 if f else 5)*lips*bell(x-34,23)
+        dy = ear_depth*temple
+        dy += (5 if f else 6)*bell(z-tip+19,23)*bell(x,25)*face
+        dy -= 2*bell(z-tip,14)*bell(x,15)*face
+        dy += 3*bell(z-437,23)*face
+        # Smoothly limit the transform to the head and upper neck.
+        fade = np.clip((510-z)/55,0,1)
+        dx *= fade
+        dy *= fade
+        dz *= fade
+        xyz[:,0] += np.sign(xyz[:,0])*dx/unit
+        xyz[:,1] += dy/unit
+        xyz[:,2] -= dz/unit
+        # Blender evaluates Basis even with all other shape weights at zero.
+        # Apply the same rest-space displacement to each key, preserving deltas.
+        if mesh.shape_keys:
+            basis = np.empty(xyz.size, dtype=np.float32)
+            mesh.vertices.foreach_get('co', basis)
+            shift = xyz.ravel()-basis
+            for key in mesh.shape_keys.key_blocks:
+                key.data.foreach_get('co',basis)
+                key.data.foreach_set('co',basis+shift)
+        mesh.vertices.foreach_set('co',xyz.ravel())
+        mesh.update()
+    return apply
+
+
 hair=bpy.data.materials.new('Ink')
 hair.diffuse_color=(.026,.015,.012,1)
 surface(hair)
@@ -151,6 +241,7 @@ for actor,f in [('detective',False),('quer',True)]:
     col=bpy.data.collections.new(actor)
     scene.collection.children.link(col)
     offset=(.43 if f else -.43,0,-.01777 if f else -.01110)
+    fit = head_fit(f)
     for o in dst.objects:
         if not o.name.startswith(actor+'.'): continue
         col.objects.link(o)
@@ -172,6 +263,7 @@ for actor,f in [('detective',False),('quer',True)]:
                 v.co.x*=1-.19*gather
                 v.co.z+=.019*gather
             o.data.update()
+        fit(o)
         if o.name.endswith('SOMA-X'): sculpt(o,f)
     if f: tail(col,offset)
     scale=(1.65/1.622 if f else 1.75/1.749)
@@ -257,4 +349,51 @@ for col in scene.collection.children:
             p.material_index=first+labels.data[p.index].value-1
 scene.render.filepath=str(out/'pair_zones.png')
 bpy.ops.render.render(write_still=True)
+
+
+# Render the exported geometry, independently of Blender shape key evaluation.
+from mathutils import Matrix, Vector
+import bmesh
+for col in scene.collection.children:
+    col.hide_render=True
+scene.camera.location=(0,-5,0)
+scene.camera.data.ortho_scale=1.62
+scene.render.resolution_x=1920
+scene.render.resolution_y=1080
+scene.world.color=(.68,.70,.73)
+scene.cycles.samples=6
+styles=[]
+for actor,f in [('detective',False),('quer',True)]:
+    bpy.ops.import_scene.gltf(filepath=str(out/(actor+'_sculpt.glb')))
+    objects=list(bpy.context.selected_objects)
+    pivot=1.52 if f else 1.61
+    for i,angle in enumerate((0,-pi/2,pi,-pi/4)):
+        rot=Matrix.Rotation(angle,4,'Z')
+        if i==3:
+            rot=Matrix.Rotation(pi/6,4,'X')@rot
+        transform=(Matrix.Translation(([-.60,-.262,.214,.552][i],0,(-.20 if f else .21)))@
+                   rot@Matrix.Translation((0,0,-pivot)))
+        for obj in objects:
+            instance=obj.copy()
+            scene.collection.objects.link(instance)
+            instance.matrix_world=transform@obj.matrix_world
+            # Clip the shoulders of each bust below the neck in world space.
+            if 'SOMA-X' in obj.name:
+                instance.data=obj.data.copy()
+                bm=bmesh.new()
+                bm.from_mesh(instance.data)
+                cut=instance.matrix_world.inverted()@Vector((0,0,-.35 if f else .065))
+                bmesh.ops.bisect_plane(bm,geom=list(bm.verts)+list(bm.edges)+list(bm.faces),
+                                       plane_co=cut,plane_no=instance.matrix_world.to_3x3().transposed()@Vector((0,0,1)),clear_inner=True)
+                bm.to_mesh(instance.data)
+                bm.free()
+            elif obj.name.split('.')[1] not in ('Iris','Pupil','Limbus','Glint','Sclera','Lower eyelid','Upper eyelid'):
+                styles.append(instance)
+    for obj in objects:
+        obj.hide_render=True
+for bare in [False,True]:
+    for obj in styles:
+        obj.hide_render=bare
+    scene.render.filepath=str(out/('heads_base.png' if bare else 'heads_hair.png'))
+    bpy.ops.render.render(write_still=True)
 

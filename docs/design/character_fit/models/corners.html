@@ -1,130 +1,110 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>眼睑轮廓校正 · 东方梦华录</title>
+<title>眉眼轮廓校正 · 东方梦华录</title>
 <style>
 body{background:#182329;color:#f9ead3;font:16px/1.7 system-ui;margin:auto;max-width:1440px}
 nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
 button,a{background:#2b4048;color:#ffe0ad;text-decoration:none;font:inherit;padding:4px 12px;border:1px solid #56747a;border-radius:5px;cursor:pointer}
 canvas{display:block;width:100%}p{margin:8px 12px;color:#c1d4d6}.print nav,.print p{display:none}
 </style>
-<nav><button id="markers">显示 / 隐藏标点</button><a href="#samples">取点编号与坐标</a><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
-<canvas width="1440" height="712"></canvas>
-<p>原画按双瞳连线去倾斜，以瞳心中点到颏底的垂直距离统一缩放。模型按正交相机投影，1 像素对应 0.5 毫米，图中放大两倍。左右均按画面方向。</p>
-<p>每眼沿上、下眼睑可见内缘各取 9 个横向采样点，另对照外眼线和下睑外端。青色为配准原画上的手工读数，橙色为模型截线。前后两列分别为上轮眼角调整与本轮拟合。数字为正面投影的平均距离，不能验证深度。</p>
-<script src="detective_corners.js"></script><script src="quer_corners.js"></script>
-<script>
-if(location.hash.includes('print'))document.body.className='print'
-const g=document.querySelector('canvas').getContext('2d')
-const images=['detective','quer'].map(n=>['../../../rendering/stepped_alley/'+n+'_head_base.png',n+'_eye_before.png',n+'_detail0.png'].map(src=>{let im=new Image();im.src=src;return im}))
-const teal='#35f3da',gold='#ffae45',white='#fff9ef'
-let marks=true
-function text(s,x,y,color=white,size=18){g.fillStyle=color;g.font=size+'px system-ui';g.fillText(s,x,y)}
-function marker([x,y],type){
- g.save();g.translate(x,y);g.scale(.5,.5);g.beginPath()
- if(type===0)g.arc(0,0,4.3,0,Math.PI*2)
- if(type===1){g.moveTo(-7,0);g.lineTo(7,0);g.moveTo(0,-7);g.lineTo(0,7)}
- if(type===2){g.moveTo(0,-6);g.lineTo(-5,4);g.lineTo(5,4);g.closePath()}
- if(type===3)g.arc(0,0,2,0,Math.PI*2)
- g.strokeStyle='#19252c';g.lineWidth=4;g.stroke()
- g.strokeStyle=[teal,white,white,gold][type];g.lineWidth=2;g.stroke();g.restore()
-}
-function draw(){
- g.fillStyle='#182329';g.fillRect(0,0,1440,712)
- text('眼睑轮廓   /   每眼 19 点',18,37,white,24)
- text('○  原画目标',680,35,teal);text('＋  瞳心',850,35);text('○  实模睑缘',1010,35,gold)
- ;[detectiveCorners,querCorners].forEach((d,i)=>{
-  const top=95+322*i,cy=d.before.Pupil[0][1]
-  const [[x,y],[u,v]]=d.eyes
-  const angle=-Math.atan2(v-y,u-x)
-  const scale=Math.hypot(d.target[1][0]-d.target[0][0],d.target[1][1]-d.target[0][1])/Math.hypot(d.corners[1][0]-d.corners[0][0],d.corners[1][1]-d.corners[0][1])
-  images[i].forEach((im,j)=>{
-   const left=16+j*474, pts=[null,d.before,d.after][j]
-   text((i?'雀儿':'侦探')+'    /    '+['原画','校正前','校正后'][j],left,top-12)
-   g.save();g.beginPath();g.rect(left,top,460,204);g.clip()
-   g.translate(left+230,top+115);g.scale(2,2)
-   if(j===0){g.save();g.rotate(angle);g.scale(scale,scale);g.drawImage(im,-(x+u)/2,-(y+v)/2);g.restore()}
-   else g.drawImage(im,-300,-cy)
-   g.translate(-300,-cy)
-   if(marks){
-    d.rim.flat().forEach(p=>marker(p,0))
-    if(pts){
-     pts.Pupil.forEach(p=>marker(p,1))
+<nav><button id="markers">切换标点</button><a href="#samples">取点编号与坐标</a><a href="landmarks.html">全脸点位</a><a href="eye_topology.png">网格</a><a href="ink_plates.html">身体烘焙</a></nav>
+<canvas width="1440" height="728"></canvas>
 
-     pts.rim.flat().forEach(p=>marker(p,3))
-    }else{
-     g.translate(300,cy)
-     const half=Math.hypot(u-x,v-y)*scale/2
-     for(const s of [-1,1])marker([half*s,0],1)
-    }
-   }
-   g.restore()
-   if(!pts){text('双瞳定方向，眼线至颏底定比例',left,top+240,'#afc4ce');return}
-   const err=pts.rim.map((row,k)=>row.reduce((sum,[a,b],n)=>sum+Math.hypot(a-d.rim[k][n][0],b-d.rim[k][n][1])/2,0)/row.length)
-   text('左  '+err[0].toFixed(2)+' mm      右  '+err[1].toFixed(2)+' mm      平均  '+((err[0]+err[1])/2).toFixed(2)+' mm',left,top+240,j===2?teal:'#afc4ce')
-  })
- })
-}
-window.addEventListener('load',draw)
-document.getElementById('markers').onclick=()=>{marks=!marks;draw()}
-</script>
+<p>按双瞳去倾斜，瞳心至颏底定比例。侦探和雀儿各有 104 个眼裂点，眉缘只统计前后都能测到的点。眼线末梢单列。误差为正面投影平均距离。</p>
 <style>
-#samples{margin:14px}#samples table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-td,th{padding:4px 8px;text-align:right;border-bottom:1px solid #35454e}th{color:#ffe0ad}
-select{font:inherit;padding:4px}#samples tr:hover{background:#314953}
-.print #samples,.points body>canvas,.points #samples>div{display:none}
-.points #samples{display:block;margin:0}
+#samples{margin:14px}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+td,th{text-align:right;border-bottom:1px solid #455157;padding:4px 8px}th{color:#ffe0ad}
+tr:hover{background:#304650}select{padding:5px;font:inherit}.print #samples{display:none}
 </style>
 <section id="samples">
-<canvas id="numbered" width="1440" height="808"></canvas>
-<div>
-<p>从鼻侧往太阳穴取样。01–09 为上睑，10–18 为下睑，两排对应同一组竖切线。距脸中线 17、20、23、26、29、32、35、38、41 mm。19 为原画外眼线参考点，模型取下睑最外端。两者可能不重合，尤其是雀儿的眼线外延。内眼角和瞳孔不计入这 19 点。</p>
-<p>原图列由标点逆变换回原画。配准与模型列使用 600 × 600 正视图像素，原点在左上，向右、向下为正。原画取点靠人工判读，小数位反映换算精度。前 18 点横坐标固定，只测垂直偏差。</p>
-<label>查看逐点读数 <select id="which"><option>侦探 · 画面左</option><option>侦探 · 画面右</option><option>雀儿 · 画面左</option><option>雀儿 · 画面右</option></select></label>
-<table><thead><tr><th>点</th><th>原图 px</th><th>配准 px</th><th>调整前 px</th><th>调整后 px</th><th>前 mm</th><th>后 mm</th></tr></thead><tbody id="values"></tbody></table>
-</div></section>
+<select id="which"><option>侦探 · 画面左</option><option>侦探 · 画面右</option><option>雀儿 · 画面左</option><option>雀儿 · 画面右</option></select>
+<select id="region"><option>全部点位</option><option>上睑</option><option>下睑</option><option>眼角及眼线</option><option>眉毛上缘</option><option>眉毛下缘</option></select>
+<canvas id="detail" width="1440" height="500"></canvas>
+<p>从鼻侧向外编号。01–25 为上睑，26–50 为下睑，51、52 是内外眼角，53 是上眼线末梢。54–75 为眉上缘，76–97 为眉下缘。悬停表格可定位。原画手工取点，模型用射线检测可见眼球，以渲染图局部亮度反测眉缘。未检测到的点以横线显示。</p>
+<p>原图坐标由配准点反算。其余坐标使用 600 × 600 正交平面，左上为原点，向右向下为正，1 px 对应 0.5 mm。固定横坐标采样仅反映竖向偏差。小数位为计算精度。</p>
+<table><thead><tr><th>编号</th><th>部位</th><th>原图 px</th><th>配准 px</th><th>调整前 px</th><th>调整后 px</th><th>前 mm</th><th>后 mm</th></tr></thead><tbody id="values"></tbody></table>
+</section>
+<script src="detective_corners.js"></script><script src="quer_corners.js"></script>
 <script>
-if(location.hash.includes('points'))document.documentElement.classList.add('points')
-const select=document.getElementById('which')
-function diagram(){
- const c=document.getElementById('numbered').getContext('2d')
- c.fillStyle='#182329';c.fillRect(0,0,1440,808)
- c.textAlign='center';c.font='bold 22px system-ui';c.fillStyle=white
- c.fillText('原画取点     /     01 – 09  上睑          10 – 18  下睑          19  外眼线参考',720,36)
- ;[detectiveCorners,querCorners].forEach((d,i)=>{
-  const [[x,y],[u,v]]=d.eyes, cy=d.before.Pupil[0][1]
-  const angle=-Math.atan2(v-y,u-x)
-  const span=pair=>Math.hypot(pair[1][0]-pair[0][0],pair[1][1]-pair[0][1])
-  const scale=span(d.target)/span(d.corners)
-  d.rim.forEach((row,k)=>{
-   const left=16+712*k,top=94+372*i,sign=k*2-1
-   c.fillStyle=white;c.font='19px system-ui'
-   c.fillText(select.options[2*i+k].text,left+348,top-12)
-   c.save();c.beginPath();c.rect(left,top,696,322);c.clip()
-   c.translate(left+348-sign*60*8,top+160);c.scale(8,8);c.rotate(angle);c.scale(scale,scale)
-   c.drawImage(images[i][0],-(x+u)/2,-(y+v)/2);c.restore()
-   row.forEach(([a,b],n)=>{
-    const px=left+348+(a-300-sign*60)*8,py=top+160+(b-cy)*8
-    const tx=n===18?px+sign*71:px,ty=n===18?py:n<9?top+28:top+294
-    const color=n===18?'#ff9379':n<9?teal:gold
-    c.beginPath();c.moveTo(px,py);c.lineTo(tx,ty);c.strokeStyle='#152735';c.lineWidth=3;c.stroke()
-    c.strokeStyle=color;c.lineWidth=1;c.stroke()
-    for(const [xx,yy,r] of [[px,py,5],[tx,ty,17]]){
-     c.beginPath();c.arc(xx,yy,r,0,2*Math.PI);c.fillStyle=color;c.fill();c.strokeStyle='#152735';c.lineWidth=2;c.stroke()
-    }
-    c.fillStyle='#152735';c.font='bold 17px system-ui';c.fillText(String(n+1).padStart(2,'0'),tx,ty+6)
-   })
-   if(select.selectedIndex!==2*i+k)return
-   const fmt=p=>p.map(z=>z.toFixed(2)).join(', ')
-   document.getElementById('values').innerHTML=row.map(([a,b],n)=>{
-    const dx=(a-300)/scale,dy=(b-cy)/scale,co=Math.cos(angle),si=Math.sin(angle)
-    const raw=[(x+u)/2+co*dx+si*dy,(y+v)/2-si*dx+co*dy]
-    const old=d.before.rim[k][n],now=d.after.rim[k][n]
-    const err=p=>(Math.hypot(p[0]-a,p[1]-b)/2).toFixed(2)
-    return '<tr><td>'+[n+1,fmt(raw),fmt([a,b]),fmt(old),fmt(now),err(old),err(now)].join('</td><td>')+'</td></tr>'
-   }).join('')
+const $=id=>document.getElementById(id),data=[detectiveCorners,querCorners]
+const pics=['detective','quer'].map(n=>['../../../rendering/stepped_alley/'+n+'_head_base.png',n+'_eye_before.png',n+'_detail0.png'].map(src=>{let im=new Image();im.src=src;return im}))
+const teal='#46ffe3',gold='#ffc453',white='#fff5e8'
+if(location.hash.includes('print'))document.body.className='print'
+let marks=location.hash.includes('clean')?0:1,focusPoint=-1
+const group=n=>n<25?1:n<50?2:n<53?3:n<75?4:5
+const dist=(p,q)=>p&&q?Math.hypot(p[0]-q[0],p[1]-q[1])/2:null
+const fmt=p=>p?p.map(x=>x.toFixed(2)).join(', '):'—'
+const err=n=>n===null?'—':n.toFixed(2)
+function sets(d,k){
+ return [[...d.goal[k],...d.brows[k]],[...d.before[k],...(d.oldBrow?.[k]||[])],[...d.after[k],...(d.newBrow?.[k]||[])]]
+}
+function pose(d){
+ const [[x,y],[u,v]]=d.eyes
+ return [(x+u)/2,(y+v)/2,-Math.atan2(v-y,u-x)]
+}
+function paint(detail=false){
+ const c=document.querySelector(detail?'#detail':'canvas'),g=c.getContext('2d')
+ g.fillStyle='#182329';g.fillRect(0,0,c.width,c.height)
+ function text(s,x,y,color=white,size=18){g.fillStyle=color;g.font=size+'px system-ui';g.fillText(s,x,y)}
+ const side=$('which').selectedIndex%2,filter=$('region').selectedIndex
+ text(detail?$('which').value:'眉眼校正   /   每侧 97 点',16,34,white,23)
+ if(marks||detail){text('●  原画',790,32,teal);text('●  模型',924,32,gold)}
+ text('眼裂 52　眼线 1　眉缘 44',1054,32)
+ data.forEach((d,i)=>{
+  if(detail&&i!==Math.floor($('which').selectedIndex/2))return
+  const top=86+(detail?0:i*335),h=detail?390:221
+  const [x,y,a]=pose(d)
+  pics[i].forEach((im,j)=>{
+   const l=16+j*474,z=detail?4.5:2,mid=300+(detail?(side?61:-61):0)
+   text((i?'雀儿':'侦探')+'    /    '+['原画','上版模型','本次校正'][j],l,top-12)
+   g.save();g.beginPath();g.rect(l,top,460,h);g.clip()
+   g.translate(l+230,top+h/2);g.scale(z,z);g.translate(-mid,17-d.cy)
+   if(!j){g.save();g.translate(300,d.cy);g.rotate(a);g.scale(d.scale,d.scale);g.drawImage(im,-x,-y);g.restore()}
+   else g.drawImage(im,0,0)
+   let eye=[],brow=[]
+   for(const k of (detail?[side]:[0,1])){
+    const rows=sets(d,k)
+    rows[0].forEach((p,n)=>{
+     const q=rows[j][n]
+     if(n<52)eye.push(dist(p,q))
+     if(n>=53&&rows[1][n]&&rows[2][n])brow.push(dist(p,q))
+     if(detail&&filter&&group(n)!==filter)return
+     function dot(v,col,r){
+      if(!v)return
+      g.beginPath();g.arc(...v,r/z,0,2*Math.PI);g.fillStyle=col;g.fill();g.strokeStyle='#13202a';g.lineWidth=1/z;g.stroke()
+     }
+     if(marks||detail){
+      const r=detail?3.8:1.9
+      if(!j||marks===1||detail)dot(p,teal,r+(group(n)===3?1.6:0))
+      if(j)dot(q,gold,r*.88)
+      if(detail&&(!filter?focusPoint===n:group(n)===3||n%3===0||focusPoint===n)){
+       g.save();g.translate(...(q||p));g.scale(1/z,1/z)
+       const off=(group(n)===1||group(n)===4||n===52)?-17:26
+       g.strokeStyle='#12212a';g.lineWidth=3;g.font='15px system-ui';g.strokeText(n+1,-7,off);text(n+1,-7,off,white,15);g.restore()
+      }
+     }
+    })
+   }
+   g.restore()
+   const mean=v=>err(v.length?v.reduce((a,b)=>a+b,0)/v.length:null)
+   if(!detail)text(j?'眼裂  '+mean(eye)+' mm      眉缘  '+mean(brow)+' mm   ('+brow.length+' 点)':'双瞳定方向，瞳心至颏底定比例',l,top+h+30,j===2?teal:'#bbd0d8')
   })
  })
 }
-select.onchange=diagram
-window.addEventListener('load',diagram)
+function refresh(){
+ const i=$('which').selectedIndex,d=data[i>>1],k=i%2,[x,y,a]=pose(d)
+ const [goal,old,now]=sets(d,k),filter=$('region').selectedIndex
+ $('values').innerHTML=goal.map((p,n)=>{
+  if(filter&&filter!==group(n))return ''
+  const u=(p[0]-300)/d.scale,v=(p[1]-d.cy)/d.scale
+  const raw=[x+u*Math.cos(a)+v*Math.sin(a),y-u*Math.sin(a)+v*Math.cos(a)]
+  const label=group(n)===3?['内眼角','外眼角','眼线末梢'][n-50]:$('region').options[group(n)].text
+  return '<tr data-i="'+n+'"><td>'+[n+1,label,fmt(raw),fmt(p),fmt(old[n]),fmt(now[n]),err(dist(p,old[n])),err(dist(p,now[n]))].join('</td><td>')+'</td></tr>'
+ }).join('')
+ paint(true)
+}
+$('values').onmouseover=e=>{const tr=e.target.closest('tr');if(tr){focusPoint=+tr.dataset.i;paint(true)}}
+$('which').onchange=$('region').onchange=refresh
+$('markers').onclick=()=>{marks=(marks+1)%3;paint()}
+window.addEventListener('load',()=>{paint();refresh()})
 </script>

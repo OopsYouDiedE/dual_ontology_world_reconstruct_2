@@ -131,11 +131,117 @@ def correct(col, female, out):
         print(actor,'rim mm',np.linalg.norm(goal-stage['rim'],axis=2).mean()/2)
     assert np.linalg.norm(goal-after['rim']) < np.linalg.norm(goal-before['rim'])
     assert np.array_equal(before['Pupil'],after['Pupil'])
-    def record(points):
-        return {k:v.round(3).tolist() for k,v in points.items()}
-    result = dict(rim=goal.round(3).tolist(),eyes=eyes,corners=corners,target=target.round(3).tolist(),
-                  before=record(before),after=record(after))
 
+    from eye_reference import EDGES, XS, ENDS, BROW_X, BROWS
+    from mathutils.bvhtree import BVHTree
+    f = int(female)
+    goal = np.zeros((2,53,2))
+    goal[:,:50,0] = np.tile(XS,2)
+    goal[:,:50,1] = (EDGES[f].reshape(2,-1)-(780 if f else 340))/5
+    goal[:,50:] = ENDS[f]
+    origin = np.array([300,pupil[1]])
+
+    def measure():
+        # First visible surface, including occlusion by skin and both liners.
+        trees = []
+        for o in col.objects:
+            part = o.name.split('.')[1]
+            if part not in ('Iris','Pupil','Limbus','Sclera','Glint','SOMA-X','Upper eyelid','Lower eyelid'):
+                continue
+            mesh = o.data
+            p = project(o)-[300,0,pupil[1]]
+            tree = BVHTree.FromPolygons(p.tolist(),[t.vertices[:] for t in mesh.loop_triangles],all_triangles=True)
+            trees.append((tree,part in ('Iris','Pupil','Limbus','Sclera','Glint')))
+        def visible(x,z):
+            return min((tree.ray_cast((x,-500,z),(0,1,0))[3] or 999,eye) for tree,eye in trees)[1]
+        def bounds(x):
+            hits = [z for z in np.arange(-13,15,.5) if visible(x,z)]
+            if not hits:
+                return None
+            result = []
+            for z,step in ((hits[0],-.5),(hits[-1],.5)):
+                for _ in range(4):
+                    step *= .5
+                    if visible(x,z+step):
+                        z += step
+                result.append(z+step*.5)
+            return result
+        pts = np.zeros_like(goal)
+        for side,sign in enumerate((-1,1)):
+            for j,x in enumerate(XS):
+                a,b = bounds(x*sign)
+                pts[side,j] = x,a
+                pts[side,j+25] = x,b
+            for j,scan in enumerate((np.arange(25,38,.25),np.arange(93,78,-.25))):
+                for x in scan:
+                    edge = bounds(x*sign)
+                    if edge:
+                        pts[side,50+j] = x,np.mean(edge)
+                        break
+                else:
+                    raise ValueError('Missing canthus')
+            pts[side,52] = (anchors()['Upper eyelid'][side]-origin)*[sign,1]
+        return pts
+
+    old = measure()
+    # Regularised anisotropic RBF. The eye stays fixed inside the socket.
+    src = old.mean(0)
+    diff = goal.mean(0)-src
+    def weights(q):
+        r = (q[:,None,:]-src)/[13,10]
+        return np.exp(-.5*(r*r).sum(2))
+    coeff = np.linalg.solve(weights(src)+np.diag([.28]*50+[.12,.12,.32]),diff[:,1])
+    for o in objs:
+        part = o.name.split('.')[1]
+        if part=='Pupil':
+            continue
+        p = project(o)
+        x,y,z = p.T
+        q = np.column_stack((abs(x-300),z-pupil[1]))
+        active = (q[:,0]<145)&(abs(q[:,1])<55)&(y<-65)
+        a,b = q[active].T
+        delta = np.zeros_like(p)
+        fade = np.exp(-((y[active]+139)/35)**4)
+        dz = weights(q[active])@coeff
+        dx = np.zeros_like(a)
+        for j in [50,51]:
+            t = np.exp(-.5*(((a-src[j,0])/11)**2+((b-src[j,1])/12)**2))
+            dx += t*diff[j,0]
+        if part=='Upper eyelid':
+            t = np.clip((a-83)/11,0,1)**2
+            dx += 3*t
+            dz -= 2*t
+        delta[active,0] = np.sign(x[active]-300)*fade*1.9*np.tanh(dx/3.8)
+        delta[active,2] = fade*2.1*np.tanh(dz/3.8)
+        deform(o,p,delta)
+    # Move the medial junction as a neighbourhood, avoiding a sharp pull
+    # on the first row of triangles. Keep the globe and nose bridge fixed.
+    medial = measure()[:,50].mean(0)
+    residual = goal[:,50].mean(0)-medial
+    for o in objs:
+        if o.name.split('.')[1]=='Pupil':
+            continue
+        p = project(o)
+        x,y,z = p.T
+        r = ((abs(x-300)-medial[0])/7)**2+((z-pupil[1]-medial[1])/13)**2
+        falloff = np.exp(-.5*r-((y+139)/36)**4)*np.clip(abs(x-300)/16,0,1)
+        delta = np.zeros_like(p)
+        delta[:,0] = np.sign(x-300)*falloff*residual[0]*.49
+        delta[:,2] = falloff*residual[1]*.31
+        deform(o,p,delta)
+    new = measure()
+    for pts in (old,new):
+        err = np.linalg.norm(pts-goal,axis=2)/2
+        print(actor,'aperture',err[:,:52].mean(),'ends',pts[1,50:],flush=True)
+    assert np.linalg.norm(new[:,:52]-goal[:,:52]) < np.linalg.norm(old[:,:52]-goal[:,:52])
+    assert np.array_equal(before['Pupil'],anchors()['Pupil'])
+    def screen(pts):
+        return (pts*np.array([[[-1,1]],[[1,1]]])+origin).round(3).tolist()
+    brows = np.zeros((2,44,2))
+    brows[:,:,0] = np.tile(BROW_X,2)
+    brows[:,:,1] = BROWS[f].reshape(2,44)
+    result = dict(eyes=eyes,scale=scale,cy=pupil[1],goal=screen(goal),brows=screen(brows),
+                  before=screen(old),after=screen(new))
     (out/(actor+'_corners.js')).write_text('const '+actor+'Corners = '+json.dumps(result)+'\n',encoding='utf8')
 
 

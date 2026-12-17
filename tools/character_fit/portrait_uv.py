@@ -157,11 +157,8 @@ def colour(points, female, skin):
     mix(.25*g(x,10)*g(z-eye-41,32)*face,(255,221,175))
     mix(.24*g(x,24)*g(z-(356 if female else 339),18)*face, (252,146,112))
     mix(.19*g(x-55,33)*g(z-eye+8,17)*face, (156,68,47))
-    # Tapered arches, without the old baked frown and cheek hatch marks.
-    t = np.clip((x-18)/79,0,1)
-    arc = eye-(22 if female else 25)-(18 if female else 10)*np.sin(t**1.55*2.57)+4*t**5
-    width = (5.5 if female else 5.9)*(1-t**2.6)*np.minimum(1,t*5)**.7
-    ink = np.clip(width+.45-abs(z-arc),0,1)*(x>18)*(x<97)
+    from eye_reference import brow_mask
+    ink = brow_mask(x,z-(291.862 if female else 270.244),female)
     mix(ink*face*(.84+.12*np.cos(x*.7+z*1.8)**2), (51,28,22) if female else (55,35,28))
     # Taper at the outer canthus and preserve the separate eyelid meshes.
     t = np.clip((x-28)/60,0,1)
@@ -177,9 +174,10 @@ def colour(points, female, skin):
     return rgb
 
 
-def redraw(obj, female, out, surface):
+def redraw(obj, female, out, surface, reuse=False):
     mesh = obj.data
-    unwrap(obj)
+    if not reuse:
+        unwrap(obj)
     size = 2048
     xyz, valid = raster(mesh, size)
     pixels = np.ones((size,size,4),dtype='f')
@@ -195,7 +193,8 @@ def redraw(obj, female, out, surface):
                 pixels[j,i] = pixels[j-shift*(axis==0),i-shift*(axis==1)]
                 valid[fill] = True
     name = ('quer' if female else 'detective')+'_portrait'
-    wireframe(mesh, out/(name+".svg"))
+    if not reuse:
+        wireframe(mesh, out/(name+".svg"))
     img = bpy.data.images.new(name,size,size,alpha=False)
     img.pixels.foreach_set(pixels.ravel())
     img.update()

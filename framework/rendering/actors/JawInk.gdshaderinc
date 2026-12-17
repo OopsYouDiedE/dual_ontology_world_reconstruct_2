@@ -1,16 +1,18 @@
-// 1 is the profile, 3 is the inclined study. Slot 6 follows the cloth controls.
+// 1 is the profile, all other views retain the frontal paint. Slot 6 follows the cloth controls.
 instance uniform float eye_study : instance_index(6) = 0.0;
 
 vec3 jaw_ink(vec3 color, vec3 p, bool female) {
     vec3 head_mm = p - vec3(0.0,female ? 81.0 : 96.0,0.0);
-    // The chin pad now sits higher than the old portrait's drawn contour.
-    float rise = (female ? 0.69 : 0.77)*(sqrt(head_mm.x*head_mm.x+81.0)-9.0);
-    float d = head_mm.y+(female ? 80.0 : 87.0)-rise-0.095*(65.0-head_mm.z);
+    // Registered frontal arc, flatter across the pad and steeper at the jaw angle.
+    float r = abs(head_mm.x);
+    float rise = (female ? 0.80 : 0.97)*(sqrt(r*r+169.0)-13.0);
+    rise += 0.006*pow(max(0.0,r-27.0),2.0);
+    float d = head_mm.y+(female ? 80.5 : 86.6)-rise-0.055*(65.0-head_mm.z);
     // In profile, the jaw runs from the chin pad to the angle below
     // the ear. Width alone folds back on itself across the cheek.
     if (eye_study == 1.0) {
         float run = max(0.0, (female ? 71.0 : 69.0)-head_mm.z);
-        d = head_mm.y+(female ? 79.0 : 86.3)-0.39*run-0.002*run*run;
+        d = head_mm.y+(female ? 80.1 : 86.8)-0.49*(sqrt(run*run+64.0)-8.0)-0.0012*run*run;
     }
     float aa = max(length(vec2(dFdx(d),dFdy(d))),0.08);
     float width = min(0.90,1.48*aa);

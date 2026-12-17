@@ -102,7 +102,7 @@ def layer_for(key):
         return "silk"
     outer = ("F03 F04 F05 F09 F10 F12 F13 F14 F15 F16 S03 S09 P05 P06 P07 P09 L03 L05 R12"
              if quer else
-             "F03 F04 F05 F08 F09 F10 F11 F12 F13 F14 F15 F16 F17 F18 S03 S05 S07 S10 S13 S17 S18 R06 R07 R15 R19 R22 R23")
+             "F03 F04 F05 F08 F09 F10 F11 F12 F13 F14 F15 F16 F17 F18 S03 S05 S07 S10 S13 S17 S18 S23 F22 F23 F24 F25 F26 R06 R07 R15 R16 R17 R18 R19 R20 R21 R22 R23")
     return "veil" if key in outer.split() else "core"
 
 
@@ -167,6 +167,10 @@ def add_card(key,label,cover,rows,flags,mirror=False):
                 height=90*math.sqrt(max(0,shell))
                 clearance=height+(5 if fine else 1.8)+3.2*4*u*(1-u)
                 v.y+=max(0,clearance-v.y)*min(1,max(0,(v.z+24)/35))
+            if not quer and view in "FW":
+                # Keep the right temple behind the rim at 45 degrees. Change
+                # depth only so the frontal rails stay exactly on the tracing.
+                v.y += 19*math.exp(-((v.x-55)/26)**2-((v.z-29)/30)**2)
             if mirror:
                 v.x=-v.x
                 if quer:

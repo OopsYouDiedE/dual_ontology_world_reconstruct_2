@@ -11,7 +11,6 @@ uniform vec2 axis_y;
 uniform float top;
 uniform bool ear;
 #include "res://framework/rendering/actors/JawInk.gdshaderinc"
-varying vec2 eye_plane;
 varying vec3 head_mm;
 uniform vec4 controls[64];
 uniform int count;
@@ -23,12 +22,6 @@ void vertex() {
     bool f = top < 3400.0;
     vec3 local = vec3(v.x, v.y-(f ? 3048.0 : 3250.0), v.z)*0.5;
     head_mm = local;
-    if (eye_study > 2.5) {
-        mat3 orientation = mat3(MODELVIEW_MATRIX*inverse(to_actor));
-        eye_plane = (orientation*local).xy * vec2(1.0,-1.0);
-    } else {
-        eye_plane = vec2(0.0);
-    }
     // Recover the original jaw coordinates for the ink and lip registration.
     // Invert the smooth lift in orbit_relief.py, leaving the actual mesh in place.
     float h = local.y;
@@ -107,24 +100,6 @@ void fragment() {
         eye *= smoothstep(206.0,217.0,px.y)*(1.0-smoothstep(257.0,270.0,px.y));
         eye *= smoothstep(5.0,11.0,head_mm.x);
         color = mix(color,texture(drawing,px/size,-0.5).rgb,eye);
-    }
-    if (eye_study > 2.5 && !ear) {
-        // Only the eye band uses the downcast expression in the lower-right
-        // study. Its two pupil anchors are in actor millimetres after rotation.
-        vec2 from = f ? vec2(-63.17,18.95) : vec2(-59.25,22.74);
-        vec2 to = f ? vec2(-15.58,27.63) : vec2(-11.66,30.04);
-        float t = (eye_plane.x-from.x)/(to.x-from.x);
-        vec2 left = f ? vec2(775.0,918.0) : vec2(798.0,932.0);
-        vec2 right = f ? vec2(860.0,932.0) : vec2(902.0,944.0);
-        vec2 px = mix(left,right,t);
-        float dy = eye_plane.y-mix(from.y,to.y,t);
-        px.y += dy*(f ? 1.79 : 2.08);
-        float edge = smoothstep(f ? 751.0 : 770.0,f ? 761.0 : 781.0,px.x);
-        edge *= 1.0-smoothstep(f ? 899.0 : 951.0,f ? 921.0 : 973.0,px.x);
-        float lid = smoothstep(-28.0,-18.0,dy)*(1.0-smoothstep(10.0,16.0,dy));
-        float bridge = smoothstep(0.0,5.0,abs(eye_plane.x-mix(from.x,to.x,0.44)));
-        vec3 study = texture(drawing,px/size,-0.45).rgb;
-        color = mix(color,study,lid*edge*bridge*smoothstep(65.0,97.0,pose.z));
     }
     color *= mix(vec3(1.0),vec3(0.91,0.79,0.73),shade*(1.0-weight)*(f ? 0.88 : 0.56));
     color *= mix(vec3(1.0),vec3(0.95,0.84,0.76),mask);

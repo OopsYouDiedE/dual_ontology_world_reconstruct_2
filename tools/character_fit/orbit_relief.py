@@ -41,6 +41,9 @@ def fit_relief(collection, female):
         coords = np.array([v.co[:] for v in mesh.vertices])
         points = coords*scale+origin
         displacement = offset(points,female)
+        if obj.name.endswith('.SOMA-X'):
+            from contour_tracks import track
+            displacement += track(mesh,points+displacement,female)
         a,b,c = np.array([tri.vertices[:] for tri in mesh.loop_triangles]).T
 
         def normals(p):

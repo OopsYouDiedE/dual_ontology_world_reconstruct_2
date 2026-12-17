@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<title>脸颊与下巴 · 截面校对</title>
+<style>
+body{max-width:1500px;margin:auto;padding:20px;background:#17252b;color:#ffe6ca;font:17px system-ui}
+nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}a{color:inherit}
+canvas{width:100%;display:block}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}
+td,th{text-align:right;padding:5px 14px;border-bottom:1px solid #405058}
+th{color:#afdcd7}tr:hover{background:#31444a}p{color:#d1cec7;line-height:1.6}
+</style>
+<nav><strong>脸颊与下巴　/　截面校对</strong><select aria-label="角色"><option>侦探</option><option>雀儿</option></select>
+<label><input type="checkbox" checked>显示标注</label>
+<span style="color:#ffbdab">● 调整前</span><span style="color:#82e7df">● 调整后</span>
+<a href="locks.html">发片校对</a></nav>
+<canvas width="1500" height="840"></canvas>
+<p>上排沿原画可见轮廓取点，止于耳廓或发丝遮挡处。下排标出网格截面。正面校平眼线后取左右平均半宽，侧面以鼻尖为深度基准，眼线至下巴的高度按正面统一。斜面以眼线下 12 至 60 mm 的截面跟踪两颊，黄点为眼部视线采样，隐藏了被皮肤遮住的点。斜面原画俯角未知，只取远侧脸颊相对弧度。表中斜面值为每个截面在水平 45° 方向的投影半宽。</p>
+<table><thead><tr><th>截面</th><th>眼线下方 mm</th><th>原始网格边</th><th>目标 mm</th><th>调整前</th><th>调整后</th><th>绝对误差 mm</th></tr></thead><tbody></tbody></table>
+<script src="detective_tracks.js"></script><script src="quer_tracks.js"></script>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d')
+const choose=document.querySelector('select'),show=document.querySelector('input')
+const pics=['detective','quer'].map(name=>['../../../rendering/stepped_alley/'+name+'_head_hair',name+'_locks_hair'].map(path=>{
+ const img=new Image()
+ img.src=path+'.png'
+ return img
+}))
+function dot(x,y,color,r=3){
+ ctx.beginPath()
+ ctx.arc(x,y,r,0,Math.PI*2)
+ ctx.fillStyle=color
+ ctx.fill()
+ ctx.strokeStyle='#132835'
+ ctx.lineWidth=1
+ ctx.stroke()
+}
+function draw(){
+ const f=choose.selectedIndex
+ const data=f?querTracks:detectiveTracks
+ ctx.clearRect(0,0,1500,840)
+ ctx.textAlign='center'
+ ctx.font='bold 19px system-ui'
+ for(let col=0;col<3;col++)for(let row=0;row<2;row++){
+  const x=col*500+250,y=row*420
+  ctx.save()
+  ctx.fillStyle='#ffe6ca'
+  ctx.fillText((row?['正面 · 脸颊半宽','侧面 · 唇周与下巴','水平 45° / 俯拍 45°']:['正面原画','侧面原画','斜上方原画'])[col],x,y+28)
+  ctx.beginPath()
+  ctx.rect(x-246,y+40,492,374)
+  ctx.clip()
+  ctx.translate(x,y+125)
+  if(!row){
+   const [a,b,k]=(f?[[297,254,1.7],[823,239,1.74],[865,925,1.97]]:[[332,254,1.54],[828,232,1.48],[892,951,1.61]])[col]
+   ctx.scale(k,k)
+   ctx.translate(-a,-b)
+   ctx.drawImage(pics[f][0],0,0)
+   if(show.checked){
+    const points=[data.front,[...data.profile_lips,...data.side],data.high][col]
+    ctx.beginPath()
+    for(const [u,v] of points)ctx.lineTo(u,v)
+    ctx.strokeStyle='#0d5f66'
+    ctx.lineWidth=1
+    ctx.stroke()
+    for(const [u,v] of points)dot(u,v,'#a0fff4',2.2)
+   }
+  }else{
+   const k=col===2?3.05:3.1
+   const shift=col===0?0:col===1?51:46
+   const m=k*460/720
+   ctx.translate(k*shift,col===2?-k*25:0)
+   const offset=f?[0,74,72][col]:0
+   ctx.drawImage(pics[f][1],[0,720,2160][col],0,720,720,-360*m+k*offset,-360*m,720*m,720*m)
+   if(show.checked&&col===2){
+    function project([x,d,h],sign){
+     return [k*(sign*x-d)/Math.SQRT2,k*((sign*x+d)/2-h/Math.SQRT2)]
+    }
+    for(const sign of [-1,1])for(const t of data.oblique){
+     if(t.hidden[sign===1?1:0])continue
+     dot(...project(t.before,sign),'#ff8066',3.4)
+     dot(...project(t.after,sign),'#66e5dc',2.8)
+    }
+    data.probes.forEach((p,i)=>{if(!data.blocked[i])dot(...project(p,1),'#fff2a5',2.3)})
+   }
+   if(show.checked)for(const t of data.tracks){
+    if(t.axis!==col)continue
+    for(const sign of col?[-1]:[-1,1]){
+     dot(k*t.before*sign,k*t.level,'#ff8066',3.6)
+     dot(k*t.after*sign,k*t.level,'#66e5dc',2.9)
+    }
+   }
+  }
+  ctx.restore()
+ }
+ document.querySelector('tbody').innerHTML=data.tracks.map((t,i)=>'<tr>'+
+  [i>=14?'唇周 '+(i-13):t.axis?'下巴 '+(i-8):'脸颊 '+(i+1),t.level,t.edge.slice(0,2).join(' – '),t.target,t.before,t.after,Math.abs(t.after-t.target).toFixed(3)]
+  .map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+ document.querySelector('tbody').innerHTML+=data.oblique.map((t,i)=>'<tr>'+[
+   '斜面颊 '+(i+1),-t.before[2],t.edge.slice(0,2).join(' – '),t.goal,
+   ((t.before[0]+t.before[1])/Math.SQRT2).toFixed(3),t.support,Math.abs(t.support-t.goal).toFixed(3)
+ ].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+}
+if(location.hash.includes("quer"))choose.selectedIndex=1
+onload=choose.onchange=show.onchange=draw
+</script></html>

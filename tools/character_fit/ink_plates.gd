@@ -172,16 +172,17 @@ func capture() -> void:
 		for i in 4:
 			var head := trio.get_child(i) as Node3D
 			head.rotation = Vector3.ZERO
-			if locks and i == 3:
-				# Fit the inclined sheet separately from the historical 45/30 proof.
-				head.rotate_y(deg_to_rad(-35.5 if actor == "quer" else -33.0))
-				head.rotate_x(deg_to_rad(21.0 if actor == "quer" else 23.0))
-				head.rotate_z(deg_to_rad(4.0 if actor == "quer" else 5.5))
-			else:
-				head.rotate_y([0.0, -PI/2, PI, -PI/4][i])
-				if i == 3:
-					head.rotate_x(PI/6)
-			if locks and i in [1, 3]:
+			head.rotate_y([0.0, -PI/2, PI, -PI/4][i])
+			if i == 3:
+				head.rotate_x(PI/4 if locks else PI/6)
+				if locks:
+					# View direction in head space, unaffected by framing offsets.
+					var view := head.basis.transposed() * Vector3.BACK
+					assert(is_equal_approx(atan2(view.x,view.z), PI/4))
+					assert(is_equal_approx(asin(view.y), PI/4))
+					assert(is_zero_approx(head.basis.y.x))
+					print(actor, " camera direction ", view)
+			if locks and i == 1:
 				for part: MeshInstance3D in head.find_children("*", "MeshInstance3D", true, false):
 					part.set_instance_shader_parameter("eye_study", float(i))
 			var shift: float = [0.0, -0.074, 0.0, -0.072][i] if actor == "quer" else 0.0

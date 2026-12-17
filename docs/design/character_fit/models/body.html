@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>身体关键点 · 东方梦华录</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#181e22;color:#e7e7dd;margin:18px auto;width:min(1380px,98vw);font:16px system-ui}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,a{color:#e4d4af;background:#29343b;border:1px solid #576369;border-radius:5px;padding:7px 14px;font:inherit;text-decoration:none;cursor:pointer}button[aria-pressed=true]{background:#efcc8c;color:#172027}canvas{width:100%;display:block;margin:12px auto}p{color:#b9c8ca;line-height:1.7}body.print{margin:0;width:1380px}.print nav,.print p{display:none}.print canvas{margin:0}
+@media print{@page{size:landscape;margin:6mm}nav,p{display:none}body{margin:0;width:100%}canvas{margin:auto;width:auto;max-width:100%;height:95vh;object-fit:contain}}
+</style>
+<nav><button id="actor">切换角色</button><button id="source">切换原画 / 模型</button><button id="lines" aria-pressed="true">高度线</button><button id="save">打印标注图</button><button id="csv">导出坐标</button><a href="landmarks.html">头颈对照</a></nav>
+<canvas width="2760" height="2120" aria-label="正面、侧面、背面身体标注"></canvas>
+<p>点击任一标记或右侧名称，三视图联动高亮，再点取消。青色表示成对位置，金色表示中线或轮廓。侧面只标近侧，前后视图按人物自身左右对应。模型三面共用同一高度，原画三面分别取点。被头发、手臂或衣物遮挡的位置按周围轮廓估计。点位供比例检查，关节中心为投影估计，不能直接当作绑定坐标。</p>
+<script>
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d')
+const labels='颏底高度 颈根 肩关节 腋下 胸廓 腰侧 肘关节 脐部高度 髋关节 腕关节 掌指关节 指尖 大腿中段 膝关节 小腿最宽 踝关节 足底'.split(' ')
+// Model sheet pixels: row, front x (image left), profile x. Reflect around the actor axis.
+// Drawing pixels: front row and x pair, profile x/y, rear x pair and row. A single x denotes midline.
+const models=[
+ [[147,247,213],[166,247,246],[213,159,251],[244,171,226],[265,193,196],[334,195,198],[330,129,252],[363,247,199],[431,203,250],[438,91,234],[477,87,234],[526,82,231],[509,207,246],[583,199,243],[681,188,254],[823,186,249],[867,178,242]],
+ [[189,653,614],[207,653,652],[240,594,656],[277,590,635],[299,619,592],[352,612,612],[342,557,657],[378,653,610],[443,610,655],[438,511,640],[475,510,638],[516,504,636],[521,611,649],[600,604,648],[718,587,658],[824,576,653],[867,568,650]]]
+const refs=[
+ [[148,341,0,724,146,1181,0,148],[166,341,0,772,169,1181,0,165],
+ [215,243,439,775,217,1087,1276,215],[249,260,423,749,249,1099,1264,249],
+ [263,290,394,705,263,1134,1227,263],[356,282,399,705,356,1123,1239,356],
+ [349,221,461,774,352,1058,1306,352],[373,342,0,706,372,1181,0,373],
+ [470,292,390,764,471,1133,1230,469],[478,168,511,751,485,1009,1356,480],
+ [524,158,521,746,539,1001,1361,528],[583,153,527,745,594,995,1367,583],
+ [588,291,391,756,588,1131,1233,588],[680,288,394,761,686,1124,1238,685],
+ [771,279,401,778,775,1116,1244,771],[925,278,402,778,938,1112,1245,929],
+ [991,265,417,785,990,1107,1253,991]],
+ [[238,215,0,497,236,916,0,236],[262,218,0,555,262,916,0,263],
+ [315,120,316,568,314,813,1014,314],[359,135,301,532,357,827,1000,357],
+ [390,172,264,450,390,868,961,390],[483,156,280,466,483,850,977,483],
+ [484,99,336,560,482,791,1038,486],[517,218,0,468,517,914,0,517],
+ [616,157,278,554,617,854,974,614],[646,47,386,527,650,737,1083,646],
+ [699,42,389,522,706,732,1087,701],[773,41,390,523,777,730,1086,773],
+ [759,159,278,537,759,851,977,759],[900,156,277,547,902,846,970,909],
+ [1000,137,293,554,1000,836,985,1000],[1215,135,294,565,1220,835,982,1216],
+ [1287,129,302,574,1284,823,990,1284]]]
+const hash=location.hash
+let actor=+hash.includes('quer'),ref=+hash.includes('ref'),selected=-1,lines=true,hits=[],rows=[]
+if(hash.includes('print'))document.body.className='print'
+const names=['detective','quer']
+const imgs=['pair.png','pair_side.png','pair_back.png',...names.map(n=>'../../../rendering/stepped_alley/'+n+'_body.png')].map(src=>{const im=new Image();im.src=src;return im})
+const gold='#ffce7c',cyan='#71e5dc'
+function text(s,x,y,size,color,align='left'){
+ g.font='500 '+size+'px "Microsoft YaHei",sans-serif';g.fillStyle=color;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y)
+}
+function draw(){
+ hits=[];rows=[]
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='#181e22';g.fillRect(0,0,1380,1060)
+ const title=actor?'雀儿':'侦探'
+ text(title+'    /    身体关键点',24,38,26,'#fff2db')
+ text(ref?'原画三视图':'模型正交投影',1110,38,18,gold,'right')
+ const axis=actor?450+.43*900/1.91:450-.43*900/1.91
+ const scale=ref?(actor ? .683 : .883):1
+ const centers=ref?(actor?[218,564,914]:[341,765,1181]):[axis,axis,axis]
+ const top=ref?(actor?12:0):0
+ const widths=ref?(actor?[430,300,430]:[450,260,450]):[448,266,448]
+ let left=12
+ const data=models[actor].map(([y,x,s],i)=>{
+  let [fy,l,r,sx,sy,bl,br,by]=refs[actor][i]
+  if(!ref){fy=sy=by=y;l=bl=x;r=br=r?2*axis-x:0;sx=s}
+  return [[[l,fy],...(r?[[r,fy]]:[])],[[sx,sy]],[[bl,by],...(br?[[br,by]]:[])]]
+ })
+ for(let v=0;v<3;v++){
+  const w=widths[v],cx=left+w/2,im=imgs[ref?3+actor:v],bg=ref?'#fff9f3':'#393939'
+  text(['01    正面','02    侧面','03    背面'][v],cx,88,17,'#bfd1d7','center')
+  g.save();g.beginPath();g.rect(left,112,w,900);g.clip();g.fillStyle=bg;g.fillRect(left,112,w,900)
+  const strips=ref&&actor?[[0,406,[0,413,747,1122]],[406,996,[0,420,666,1122]]]:[[0,im.height,[0,0,0,0]]]
+  for(const [sy,h,bounds] of strips){
+   const x=bounds[v],w0=bounds[v+1]-x||im.width
+   g.drawImage(im,x,sy,w0,h,cx+(x-centers[v])*scale,112+(sy-top)*scale,w0*scale,h*scale)
+  }
+  const project=([x,y])=>[cx+(x-centers[v])*scale,112+(y-top)*scale]
+  data.forEach((d,i)=>{
+   if((lines&&[2,4,5,8,13,15].includes(i))||selected===i){
+    let y=project(d[v][0])[1];g.strokeStyle=selected===i?'#df9527':ref?'#77492260':'#b3e6ed55';g.setLineDash([5,5]);g.beginPath();g.moveTo(left,y);g.lineTo(left+w,y);g.stroke();g.setLineDash([])
+   }
+  })
+  let last=111
+  for(const i of data.map((_,i)=>i).sort((a,b)=>data[a][v][0][1]-data[b][v][0][1])){
+   const points=data[i][v],active=selected===i,color=data[i][0].length===2?cyan:gold
+   const [x,y]=project(points[0]),lx=left+16,ly=Math.max(y,last+24);last=ly
+   g.globalAlpha=selected<0||active?1:.32
+   g.strokeStyle=ref?'#354e56ad':'#bce1e9ac';g.lineWidth=active?2:1
+   g.beginPath();g.moveTo(lx,ly);g.lineTo(lx+17,ly);g.lineTo(lx+30,y);g.lineTo(x,y);g.stroke()
+   for(const [j,p] of points.entries()){
+    const [px,py]=project(p)
+    rows.push([labels[i],['正面','侧面','背面'][v],points.length===1?(v===1&&data[i][0].length===2?'近侧':'中线或轮廓'):['右','左'][v===2?1-j:j],im.src.split('/').pop(),...p.map(n=>n.toFixed(2))])
+    g.beginPath();g.arc(px,py,active?7:4.5,0,Math.PI*2);g.fillStyle=color;g.fill();g.strokeStyle='#172933';g.lineWidth=1.7;g.stroke()
+    hits.push([px,py,i])
+   }
+   g.beginPath();g.arc(lx,ly,10.5,0,Math.PI*2);g.fillStyle=active?color:'#192c34';g.fill()
+   text(String(i+1).padStart(2,'0'),lx,ly,12,active?'#172933':color,'center');hits.push([lx,ly,i]);g.globalAlpha=1
+  }
+  g.restore();left+=w+9
+ }
+ text('点位索引',1210,88,17,'#bfd1d7')
+ labels.forEach((name,i)=>{
+  let y=148+i*51
+  if(selected===i){g.fillStyle='#394749';g.fillRect(1200,y-21,172,42)}
+  text(String(i+1).padStart(2,'0'),1210,y,16,data[i][0].length===2?cyan:gold);text(name,1250,y,17,'#e6eced')
+ })
+ text('●  双侧点位',20,1035,15,cyan);text('●  中线与轮廓',155,1035,15,gold);text('侧面标近侧  ·  遮挡处为估计位置  ·  关节按投影中心标记',425,1035,15,'#aec2ca')
+}
+canvas.onclick=e=>{
+ const x=e.offsetX*1380/canvas.clientWidth,y=e.offsetY*1060/canvas.clientHeight
+ const id=x>=1200?Math.round((y-148)/51):hits.find(([a,b])=>Math.hypot(x-a,y-b)<12)?.[2]
+ selected=id>=0&&id<labels.length&&id!==selected?id:-1;draw()
+}
+$('actor').onclick=()=>{actor^=1;draw()}
+$('source').onclick=()=>{ref^=1;draw()}
+$('lines').onclick=()=>{lines=!lines;$('lines').setAttribute('aria-pressed',lines);draw()}
+function download(url,ext){const a=document.createElement('a');a.href=url;a.download=names[actor]+(ref?'_ref':'_model')+ext;a.click()}
+$('csv').onclick=()=>download('data:text/csv;charset=utf-8,'+encodeURIComponent('\ufeff部位,视角,方位,图像,X像素,Y像素\n'+rows.map(r=>r.join(',')).join('\n')),'.csv')
+$('save').onclick=()=>window.print()
+window.onload=draw
+</script></html>

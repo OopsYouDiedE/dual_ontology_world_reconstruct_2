@@ -4,10 +4,11 @@
 body{margin:auto;max-width:1600px;background:#172227;color:#ffe5c4;font:18px system-ui}
 nav{padding:16px}a{color:inherit;margin-right:24px}canvas{display:block;width:100%}
 </style>
-<nav><a href="tracks.html">脸颊与下巴</a><a href="hair_edges.html">双边线</a><a href="?quer">雀儿</a><a href="?detective">侦探</a><a href="#proof">设定与三维</a><a href="#guide">发片边界</a><a href="#detail">正面放大</a>
-正侧背叠加原画 <input type="range" value="0">　<select><option value="">全部发束</option></select>
-　<label><input type="checkbox" id="plain">关闭发色贴图</label></nav>
+<nav><a href="views.html">机位校准</a><a href="tracks.html">脸颊与下巴</a><a href="hair_edges.html">双边线</a><a href="?quer">雀儿</a><a href="?detective">侦探</a><a href="#proof">设定与三维</a><a href="#guide">发片边界</a><a href="#detail">正面放大</a>
+叠加原画 <input type="range" value="0">　<select><option value="">全部发束</option></select>
+　<label><input type="checkbox" id="plain">关闭发色贴图</label>　<label><input type="checkbox" id="calibrated" checked>按原画机位</label></nav>
 <canvas width="1600" height="800"></canvas>
+<script src="portrait_views.js"></script>
 <script>
 const quer=location.search==='?quer',actor=quer?'quer':'detective'
 if(quer)document.title='雀儿 · 发束校对'
@@ -21,17 +22,19 @@ if(quer){
  Object.assign(colors,{Crown:['头顶','#fff7d3'],Bow:['红结','#ff9873'],Tail:['马尾','#9ce2ff'],Loose:['散发','#ff87aa']})
 }
 for(const [key,[name]] of Object.entries(colors))group.add(new Option(name,key))
-const plain=document.querySelector('#plain')
-const pics=['../../../rendering/stepped_alley/'+actor+'_head_hair',actor+'_locks_hair',actor+'_locks_plain'].map(src=>{const im=new Image();im.src=src+'.png';return im})
+const plain=document.querySelector('#plain'),calibrated=document.querySelector('#calibrated')
+const fit=portraitViews[actor].fit
+const pics=['../../../rendering/stepped_alley/'+actor+'_head_hair',actor+'_locks_hair',actor+'_locks_plain',actor+'_study_locks_hair',actor+'_study_locks_plain'].map(src=>{const im=new Image();im.src=src+'.png';return im})
 function reference(i){
- const [a,b,x,y,z,r]=(quer?[[292.5,254,-5,0,.86,.0396],[802,241,-211,5,.86,0],[325,886,0,11,.86,0],[818,925,-174,36,.865,0]]:[[324.5,254.5,-4,0,.768,.0795],[803,232,-109,4,.82,0],[332,865,0,10,.80,0],[863,951,-55,41,.767,0]])[i]
+ const [a,b,x,y,z,r]=i===3&&calibrated.checked?[...fit.origin,quer?-72*720/460:0,0,720/460/fit.scale,0]:(quer?[[292.5,254,-5,0,.86,.0396],[802,241,-211,5,.86,0],[325,886,0,11,.86,0],[818,925,-174,36,.865,0]]:[[324.5,254.5,-4,0,.768,.0795],[803,232,-109,4,.82,0],[332,865,0,10,.80,0],[863,951,-55,41,.767,0]])[i]
  ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(z,z)
  const l=i%2?628:0,t=i>1?582:0
  ctx.drawImage(pics[0],l,t,626,i>1?672:582,l-a,t-b,626,i>1?672:582)
  ctx.restore()
 }
 function guides(i){
- const a=[0,Math.PI/2,Math.PI,Math.PI/4][i],b=i===3?Math.PI/4:0
+ const [a,b,r]=i===3&&calibrated.checked?fit.angles.map(d=>d*Math.PI/180):[[0,Math.PI/2,Math.PI,Math.PI/4][i],i===3?Math.PI/4:0,0]
+ ctx.rotate(-r)
  const c=Math.cos(a),s=Math.sin(a)
  ctx.lineWidth=1.35;ctx.lineCap='round'
  const strokes=quer?querEdges:detectiveEdges
@@ -58,15 +61,16 @@ function draw(){
  for(let i=0;i<n;i++)for(let row=0;row<(detail?1:2);row++){
   const index=detail?0:i,m=detail?i:row,w=1600/n,h=detail?748:349
   const x=w*i,y=detail?48:row*400+44
-  ctx.fillText((detail?'':['正面','侧面','背面',m?'水平 45° · 俯拍 45°':'斜上方'][i]+'　')+(m?(plain.checked?'仅着色与镂空':'分层发片与清线'):'原画')+(guide?' · 双边线':''),x+w/2,y-14)
+  ctx.fillText((detail?'':['正面','侧面','背面',m?(calibrated.checked?'原画机位':'双 45°'):'斜上方'][i]+'　')+(m?(plain.checked?'仅着色与镂空':'分层发片与清线'):'原画')+(guide?' · 双边线':''),x+w/2,y-14)
   ctx.save();ctx.beginPath();ctx.rect(x+4,y,w-8,h);ctx.clip()
   ctx.translate(x+w/2+(quer&&index%2?36:0),y+h*(quer?.445:.56));const zoom=w/(quer?668:440);ctx.scale(zoom,zoom)
-  if(m)ctx.drawImage(pics[plain.checked?2:1],-360-index*720,-360);else reference(index)
-  if(m&&index!==3){ctx.globalAlpha=slider.value/100;reference(index);ctx.globalAlpha=1}
+  if(m&&index===3&&calibrated.checked)ctx.drawImage(pics[plain.checked?4:3],-360,-360)
+  else if(m)ctx.drawImage(pics[plain.checked?2:1],-360-index*720,-360);else reference(index)
+  if(m&&(index!==3||calibrated.checked)){ctx.globalAlpha=slider.value/100;reference(index);ctx.globalAlpha=1}
   if(quer && index%2)ctx.translate(index===1?-115.83:-112.7,0)
-  if((m||index!==3)&&(guide||group.value))guides(index)
+  if((m||index!==3||calibrated.checked)&&(guide||group.value))guides(index)
   ctx.restore()
  }
 }
-onhashchange=draw;slider.oninput=group.onchange=plain.onchange=onload=draw
+onhashchange=draw;slider.oninput=group.onchange=plain.onchange=calibrated.onchange=onload=draw
 </script></html>

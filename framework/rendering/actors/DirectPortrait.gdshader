@@ -110,5 +110,17 @@ void fragment() {
     color *= mix(vec3(1.0),vec3(0.79,0.62,0.53),under*smoothstep(375.0,444.0,y)*(f ? 1.0 : 0.32));
     float seam = smoothstep(340.0,385.0,y)*(1.0-smoothstep(14.0,52.0,p.z));
     color = mix(color,neck_wash(p,NORMAL,f),seam);
+    // Tint the recessed mouth only. The closed portrait would otherwise
+    // project skin colour across the newly parted inner lip surfaces.
+    float lip_x = abs(head_mm.x);
+    float gap_y = head_mm.y + (f ? 49.3 : 55.6) - 0.014*lip_x*lip_x;
+    float recess = (f ? 81.4 : 77.6) - 0.054*lip_x*lip_x - head_mm.z;
+    float inside = smoothstep(-0.35,1.05,recess)*(1.0-smoothstep(6.0,13.0,lip_x));
+    inside *= 1.0-smoothstep(0.68,1.55,abs(gap_y));
+    float cavity = (1.0-smoothstep(59.0,67.0,head_mm.z))
+        * (1.0-smoothstep(15.0,22.0,lip_x))
+        * (1.0-smoothstep(7.0,14.0,abs(head_mm.y+(f ? 49.0 : 55.0))));
+    inside = max(inside,cavity)*smoothstep(-3.0,4.0,head_mm.z);
+    color = mix(color,vec3(0.100,0.026,0.018),inside);
     ALBEDO = jaw_ink(color,p,f);
 }

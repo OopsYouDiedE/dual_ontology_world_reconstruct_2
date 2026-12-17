@@ -254,6 +254,32 @@ func capture() -> void:
 			if locks:
 				var suffix := "_locks_plain.png" if "--no-hair-paint" in OS.get_cmdline_user_args() else "_locks_hair.png"
 				await save_plate(viewport, actor + suffix)
+				# Keep the calibrated study separate from the 45/45 check.
+				var source := FileAccess.get_file_as_string(DIR + "portrait_views.js")
+				var fits: Dictionary = JSON.parse_string(source.trim_prefix("const portraitViews="))
+				var poses := ["fit"]
+				if suffix == "_locks_hair.png":
+					poses.append("first" if fits[actor].accepted else "trial")
+				for pose in poses:
+					var angles: Array = fits[actor][pose].angles
+					var study := trio.get_child(3) as Node3D
+					var center := study.position + study.basis.y*pivot
+					study.rotation = Vector3.ZERO
+					study.rotate_y(-deg_to_rad(angles[0]))
+					study.rotate_x(deg_to_rad(angles[1]))
+					study.rotate_z(deg_to_rad(angles[2]))
+					study.position = center - study.basis.y*pivot
+					var sight := study.basis.transposed() * Vector3.BACK
+					assert(is_equal_approx(atan2(sight.x,sight.z),deg_to_rad(angles[0])))
+					assert(is_equal_approx(asin(sight.y),deg_to_rad(angles[1])))
+					print(actor, " study yaw, elevation, roll ", angles)
+					for frame in 4:
+						await RenderingServer.frame_post_draw
+					var tile := viewport.get_texture().get_image().get_region(Rect2i(4320,0,1440,1440))
+					tile.resize(720,720,Image.INTERPOLATE_LANCZOS)
+					if tile.save_png(DIR + actor + ("_study" if pose=="fit" else "_alternate") + suffix) != OK:
+						quit(1)
+						return
 				break
 			await save_plate(viewport, actor + prefix + mode + ".png")
 		camera.position.x = 0

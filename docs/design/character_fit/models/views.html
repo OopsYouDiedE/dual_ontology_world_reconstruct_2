@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<title>斜上方 · 机位校准</title>
+<style>
+body{margin:auto;max-width:1590px;background:#18242b;color:#ffe5c4;font:17px system-ui}
+nav{padding:15px}a{color:inherit;margin-right:22px}canvas{display:block;width:100%}
+table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #40505a}tr:hover{background:#304854}
+</style>
+<nav><a href="locks.html">发片校对</a><a href="tracks.html">截面跟踪</a>
+<select><option>模型复拍</option><option>正侧联合估角</option></select> <label><input type="checkbox">显示点位</label>　叠加原画 <input type="range" value="0">
+　<span style="color:#5edbcd">● 原画</span>　<span style="color:#ff977f">● 模型实测或联合投影</span>　误差按原画像素计算</nav>
+<canvas width="1590" height="910"></canvas><section></section>
+<script src="portrait_views.js"></script>
+<script>
+const c=document.querySelector('canvas').getContext('2d')
+const [marks,slider]=document.querySelectorAll('input')
+const mode=document.querySelector('select'), panel=document.querySelector('section')
+const pictures=['detective','quer'].map(actor=>[
+ '../../../rendering/stepped_alley/'+actor+'_head_hair',...[false,true].map(t=>actor+(portraitViews[actor].accepted===t?'_study':'_alternate')+'_locks_hair')
+].map(src=>{const img=new Image();img.src=src+'.png';return img}))
+function dot(x,y,color){
+ c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fillStyle=color;c.fill()
+ c.strokeStyle='#1a2a30';c.lineWidth=.8;c.stroke()
+}
+function draw(){
+ document.querySelector('nav').hidden=location.hash.includes('print')
+ const joint=mode.selectedIndex===1
+ panel.hidden=location.hash.includes('print')
+ panel.innerHTML=joint?'正面定横向位置，侧面定深度，眼线至颏底归一后平均高度。远侧瞳孔和嘴角沿用近侧深度。范围为逐一删点重算的极值。':'角度依次为水平、俯拍、侧倾。★ 为选用机位。复核点不参与第二次求解。远瞳受遮挡，部分点位为估读。'
+ c.clearRect(0,0,1590,910)
+ c.font='bold 19px Microsoft YaHei';c.textAlign='center'
+ for(let f=0;f<2;f++){
+  const actor=f?'quer':'detective', data=portraitViews[actor]
+  const [a,b,r]=data.joint.pose.angles.map(t=>(Math.round(t*10)/10).toFixed(1))
+  const [u,v,zoom]=f?[840,925,1.87]:[878,951,1.53]
+  for(let j=0;j<3;j++){
+   const reg=j===1?data.first:data.trial
+   const x=j*530+4,y=f*455+43
+   c.save()
+   c.fillStyle='#ffe5c4'
+   const label=joint?[(f?'雀儿':'侦探')+' · 正面','侧面','水平 '+a+'°　俯拍 '+b+'°　侧倾 '+r+'°'][j]:
+    !j?(f?'雀儿':'侦探')+' · 斜视原画':(data.accepted===(j===2)?'★ ':'')+(j===1?'首拍':'复拍')+'　'+reg.angles.map(t=>(Math.round(t*10)/10).toFixed(1)+'°').join(' / ')
+   c.fillText(label,x+261,y-14)
+   c.beginPath();c.rect(x,y,522,407);c.clip()
+   c.translate(x+258,y+119);c.scale(zoom,zoom);c.translate(-u,-v)
+   c.fillStyle='#fff6e8';c.fillRect(0,0,1600,1500)
+   if(joint){
+    const d=data.joint
+    if(j<2){c.translate(u,v+81/zoom);c.scale(1.57/zoom,1.57/zoom);c.translate(j?-853:f?-295:-329,-320)}
+    c.drawImage(pictures[f][0],0,0)
+    if(marks.checked)d.target.forEach(([tx,ty],i)=>{
+     if(j<2){dot(...d.pairs[i].slice(j*2,j*2+2),'#5edbcd');return}
+     const [px,py]=d.pose.pixels[i]
+     c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.strokeStyle='#482e28';c.stroke()
+     dot(px,py,'#ff977f');dot(tx,ty,'#5edbcd')
+    })
+    c.restore();continue
+   }
+   if(j){
+    const k=reg.scale*460/720
+    const [ox,oy]=reg.origin
+    c.drawImage(pictures[f][j],0,0,720,720,ox-(360-(f?72*720/460:0))*k,oy-360*k,720*k,720*k)
+   }
+   c.globalAlpha=j?slider.value/100:1
+   c.drawImage(pictures[f][0],0,0)
+   c.globalAlpha=1
+   if(marks.checked){
+    data.marks.forEach(([x,y],i)=>{
+     const [X,Y]=(j===1?data.prior:data.measured)[i]
+     if(j){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle='#423b31';c.lineWidth=1;c.stroke();dot(X,Y,'#ff977f')}
+     dot(x,y,'#5edbcd')
+    })
+    if(j){
+     c.fillStyle='#fff6e8dd';c.fillRect(u-249/zoom,v+240/zoom,162/zoom,34/zoom)
+     c.fillStyle='#18242b';c.font='bold 10px system-ui'
+     c.fillText('平均误差 '+data.metrics[2][j-1].toFixed(2)+' px',u-168/zoom,v+265/zoom)
+    }
+   }
+   c.restore()
+  }
+  const d=data.joint, fmt=p=>p.map(t=>(Math.round(t*10)/10).toFixed(1)).join(' , ')
+  const title=(f?'雀儿':'侦探')+(joint?'　逐一删点范围（°） '+fmt(d.limits[0])+' 至 '+fmt(d.limits[1])+'　均差 '+d.pose.mean+' px':'　复核均差 '+fmt(data.metrics[1])+' px')
+  const rows=joint?d.target.map((p,i)=>[data.labels[d.ids[i]]||'耳垂',fmt(d.pairs[i].slice(0,2)),fmt(d.pairs[i].slice(2)),fmt(p),fmt(d.pose.pixels[i])]):
+   data.marks.map(([x,y],i)=>{
+    const errors=[data.prior,data.measured].map(arr=>[arr[i][0]-x,arr[i][1]-y])
+    return [data.labels[i],data.held.includes(i)?'复核':'拟合',...errors.map(e=>Math.hypot(...e).toFixed(2)),fmt(errors[+data.accepted])]
+   })
+  const headers=joint?['点位','正面','侧面','斜面原画','联合投影']:['点位','用途','首拍误差','复拍误差','选用机位 Δx , Δy']
+  panel.innerHTML+='<h3>'+title+'</h3><table>'+[headers,...rows].map(row=>'<tr><td>'+row.join('</td><td>')+'</td></tr>').join('')+'</table>'
+ }
+}
+mode.selectedIndex=+location.hash.includes('joint')
+mode.onchange=draw
+marks.checked=mode.selectedIndex||location.hash.includes('marks')
+
+onload=marks.onchange=slider.oninput=draw
+</script></html>

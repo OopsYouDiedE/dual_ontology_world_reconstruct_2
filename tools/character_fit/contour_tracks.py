@@ -51,6 +51,45 @@ def targets(sheet):
     return levels,(left+right)/2,rows,np.interp(rows,heights,94-u[:lo]*s)
 
 
+def part_lips(points,i,j):
+    """Separate the two SOMA lip rims by geodesic distance, in mm."""
+    from heapq import heappop, heappush
+    x,d,h = points.T
+    assert abs(x[12])+abs(x[13]) < .01 and 0 < h[12]-h[13] < 1
+    # Euclidean smoothing would bind the inner upper and lower edges
+    # together. Propagate on connected surfaces and taper at the corners.
+    near = (abs(x)<22)&(d>53)&(h<-35)&(h>-71)
+    graph = {}
+    for a,b in zip(i[near[i]&near[j]],j[near[i]&near[j]]):
+        length = np.linalg.norm(points[a]-points[b])
+        graph.setdefault(a,[]).append((b,length))
+        graph.setdefault(b,[]).append((a,length))
+
+    def influence(seeds):
+        distance = np.full(len(points),np.inf)
+        todo = []
+        for k in seeds:
+            distance[k] = 0
+            heappush(todo,(0,k))
+        while todo:
+            cost,k = heappop(todo)
+            if cost>distance[k]:
+                continue
+            for other,length in graph[k]:
+                if cost+length<distance[other]:
+                    distance[other] = cost+length
+                    heappush(todo,(distance[other],other))
+        return np.exp(-(distance/10.5)**2)
+
+    top = influence([4518,12,4521])
+    bottom = influence([4551,13,4557])
+    shift = (.70*top-1.38*bottom)*np.clip(1-(x/17)**2,0,1)**2
+    t = np.clip(np.minimum(h+65,-h-39)/6,0,1)
+    shift *= t*t*(3-2*t)
+    print("Lip spacing",h[12]-h[13],"to",h[12]-h[13]+shift[12]-shift[13])
+    return shift
+
+
 def track(mesh, points, female):
     sheet = SHEETS[int(female)]
     levels,widths,rows,depths = targets(sheet)
@@ -162,6 +201,7 @@ def track(mesh, points, female):
     correction = w@np.clip(params[:,1]-params[:,2],-3.3,1.5)/(w.sum(1)+.12)
     correction *= fade((-z-37)/9)*fade((65+z)/7)*fade((depth-49)/24)*np.exp(-(r/25)**2)
     result[valid,1] += correction
+    result[:,2] += part_lips(points+result,i,j)
     for level,target,before in samples:
         p,edge = sample(points+result,level,1)
         records.append(dict(axis=1,level=round(float(level),3),edge=edge,target=round(float(target),3),
@@ -204,7 +244,8 @@ def track(mesh, points, female):
         oblique.append(dict(edge=[a,b,round(t,5)],before=start.round(3).tolist(),
                              after=end.round(3).tolist(),goal=round(float(target/np.sqrt(2)),3),
                              support=round(float((limit[0]+limit[1])/np.sqrt(2)),3)))
-    assert np.array_equal(final[:,[0,2]],facing[:,[0,2]])
+    assert np.array_equal(final[:,0],facing[:,0])
+    assert np.array_equal(final[abs(facing[:,0])>=17,2],facing[abs(facing[:,0])>=17,2])
     for level in levels:
         assert abs(sample(facing,level,0)[0][0]-sample(final,level,0)[0][0]) < .01
     for level in np.r_[np.arange(-24,37),rows]:

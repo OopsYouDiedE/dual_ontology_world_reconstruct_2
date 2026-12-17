@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>头颈校准 · 东方梦华录</title>
+<style>body{background:#222324;color:#eee3d2;margin:24px auto;width:min(1080px,96vw);font:16px system-ui}header{display:flex;justify-content:space-between;align-items:center}button{background:#383838;color:inherit;border:1px solid #866b4c;padding:8px 16px;cursor:pointer}canvas{width:100%;display:block}p{font-size:14px;color:#d0b996}section{display:flex;gap:16px}figure{position:relative;margin:0;flex:1}img{display:block;width:100%}figure img+img{position:absolute;inset:0;opacity:var(--wire,.52);pointer-events:none}a{color:#f6debb}figcaption{padding:10px 0}</style>
+<header><h2>头颈校准　/　正侧面对照</h2><button onclick="guides=!guides;draw()">眼线与下巴基准</button></header>
+<canvas width="1800" height="1090"></canvas>
+<p>左起为无发原画、调整前、调整后。以瞳孔中线和下巴底端统一缩放，侧面以鼻尖附近为水平基准。参考图仅用于比例判断。</p>
+<header><h2>头颈 UV　/　2048 × 2048</h2><label>线框浓度 <input type="range" value="52" oninput="document.body.style.setProperty('--wire',this.value/100)"></label></header>
+<section>
+<figure><img src="detective_portrait.png" alt="头颈底色"><img src="detective_portrait.svg" alt="UV 线框"><figcaption>侦探　<a href="detective_portrait.png">贴图</a>　<a href="detective_portrait.svg">线框</a></figcaption></figure>
+<figure><img src="quer_portrait.png" alt="头颈底色"><img src="quer_portrait.svg" alt="UV 线框"><figcaption>雀儿　<a href="quer_portrait.png">贴图</a>　<a href="quer_portrait.svg">线框</a></figcaption></figure>
+</section>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d')
+let guides=false
+const files=['../../../rendering/stepped_alley/detective_head_base.png','../../../rendering/stepped_alley/quer_head_base.png','heads_before.png','heads_base.png']
+const images=files.map(src=>{let im=new Image();im.src=src;return im})
+function draw(){
+ ctx.fillStyle='#222324';ctx.fillRect(0,0,1800,1520)
+ ctx.fillStyle='#ebd9bc';ctx.font='26px system-ui';ctx.textAlign='center'
+ for(let c=0;c<6;c++)ctx.fillText(['无发原画','原模型','本次调整'][c%3],150+300*c,40)
+ for(let f=0;f<2;f++){
+ let row=70+510*f
+ ctx.fillStyle='#ebd9bc';ctx.fillText(f?'雀儿':'侦探',900,row+30)
+ for(let side=0;side<2;side++)for(let i=0;i<3;i++){
+ let x=(side*3+i)*300,y=row+55
+ let [cx,eye,chin]=i===0?(f?(side?[743,234,390]:[287,256,402]):(side?[731,236,417]:[311,242,425])):(f?[side?536:249,771,867]:[side?536:249,273,380])
+ const k=125/(chin-eye)
+ ctx.save();ctx.beginPath();ctx.rect(x+2,y,296,435);ctx.clip()
+ ctx.fillStyle=i?'#393939':'#fff0dc';ctx.fillRect(x,y,300,435)
+ ctx.drawImage(images[i?i+1:f],x+(side?15:150)-cx*k,y+247-eye*k,images[i?i+1:f].width*k,images[i?i+1:f].height*k)
+ ctx.restore()
+ if(guides){ctx.fillStyle='#299fada8';for(const h of [247,372])ctx.fillRect(x,y+h,300,2)}
+ }
+ }
+}
+window.onload=draw
+</script>

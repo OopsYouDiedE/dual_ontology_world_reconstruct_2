@@ -1,10 +1,15 @@
 """Run with Blender --background --factory-startup -P tools/character_fit/sculpt_pair.py from repository root."""
 from pathlib import Path
 from math import exp, sin, cos, pi
+import sys
 import bpy
 import numpy as np
 
 root = Path.cwd()
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(root/'tools/character_fit'))
+from portrait_uv import redraw
+
 out = root / 'docs/design/character_fit/models'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -211,6 +216,16 @@ def head_fit(f):
         dy += (5 if f else 6)*bell(z-tip+19,23)*bell(x,25)*face
         dy -= 2*bell(z-tip,14)*bell(x,15)*face
         dy += 3*bell(z-437,23)*face
+        # The aligned profiles show excessive projection at the nasal tip
+        # and too much volume around the corners of the jaw.
+        dy += 5*bell(z-tip,22)*bell(x,28)*face
+        dy -= 3*bell(z-400,48)*bell(x,34)*face
+        dx -= 5*bell(z-397,38)*bell(x-78,34)*face
+        dx += 4*bell(z-old[1],26)*bell(x-74,21)*face
+        dx -= 3*bell(z-tip,24)*bell(x-18,12)*face*np.minimum(1,x/14)
+        dz += (.14 if f else .25)*(z-old[1])*eye
+        dz -= 2*bell(x-79,14)*bell(z-old[1],13)*face
+        dz -= 2*lips*bell(x-36,21)
         # Smoothly limit the transform to the head and upper neck.
         fade = np.clip((510-z)/55,0,1)
         dx *= fade
@@ -253,6 +268,11 @@ for actor,f in [('detective',False),('quer',True)]:
             if m not in done:
                 surface(m,next((n.image for n in m.node_tree.nodes if n.type=='TEX_IMAGE'),None))
                 done.add(m)
+        if o.name.split('.')[1] in ('Iris','Sclera','Glint'):
+            for m in o.data.materials:
+                shader = next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+                shader.inputs['Emission Color'].default_value=m.diffuse_color
+                shader.inputs['Emission Strength'].default_value=.48
         if o.name.split('.')[1] in ('Swept lock','Dry highlight','Whorl','Parting','Roots'):
             o.data.materials.clear()
             o.data.materials.append(hair)
@@ -265,6 +285,7 @@ for actor,f in [('detective',False),('quer',True)]:
             o.data.update()
         fit(o)
         if o.name.endswith('SOMA-X'): sculpt(o,f)
+    redraw(bpy.data.objects[actor+'.SOMA-X'],f,out,surface)
     if f: tail(col,offset)
     scale=(1.65/1.622 if f else 1.75/1.749)
     for o in col.objects:

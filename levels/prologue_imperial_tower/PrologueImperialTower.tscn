@@ -1,0 +1,25 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/prologue_imperial_tower/PrologueImperialTower.gd" id="1_prologue"]
+
+[node name="PrologueImperialTower" type="Node3D"]
+script = ExtResource("1_prologue")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="KeySun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.788011, 0.279748, -0.548253, 0, 0.891007, 0.45399, 0.615661, -0.357749, 0.702123, 0, 48, 0)
+light_color = Color(1, 0.885, 0.71, 1)
+light_energy = 2.15
+shadow_enabled = true
+directional_shadow_max_distance = 260.0
+
+[node name="Architecture" type="Node3D" parent="."]
+
+[node name="Characters" type="Node3D" parent="."]
+
+[node name="MemoryFadeBoundary" type="Node3D" parent="."]
+
+[node name="MistLayers" type="Node3D" parent="."]
+
+[node name="AuditCameras" type="Node3D" parent="."]

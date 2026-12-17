@@ -26,6 +26,8 @@ void vertex() {
     }
 }
 
+#include "res://framework/rendering/actors/JawInk.gdshaderinc"
+
 void fragment() {
     vec3 pigment = texture(drawing,source/vec2(textureSize(drawing,0))).rgb;
     float x = abs(pose.x-300.0);
@@ -56,5 +58,5 @@ void fragment() {
         skin = mix(skin,texture(drawing,helix/size).rgb,falloff*outer*0.70);
         weight = 0.0;
     }
-    ALBEDO = mix(skin,pigment,weight);
+    ALBEDO = jaw_ink(mix(skin,pigment,weight), vec3(pose.x-300.0, (f ? 454.0 : 462.0)-y,pose.z)*0.5, f);
 }

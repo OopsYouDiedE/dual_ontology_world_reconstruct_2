@@ -10,6 +10,15 @@ uniform bool pigment = false;
 uniform bool hair = false;
 uniform bool iris = false;
 
+#include "res://framework/rendering/actors/JawInk.gdshaderinc"
+uniform float chin_height = 0.0;
+uniform mat4 to_actor;
+varying vec3 jaw_position;
+
+void vertex() {
+    jaw_position = ((to_actor * vec4(VERTEX,1.0)).xyz - vec3(0.0,chin_height,0.0))*1000.0;
+}
+
 // Camera-space illustration light. No scene exposure, ambient or specular lobes.
 void fragment() {
     vec3 ink = base_color.rgb * texture(base_texture, UV).rgb;
@@ -40,6 +49,9 @@ void fragment() {
         if (iris) {
             col *= mix(vec3(0.68),vec3(4.1,2.9,1.65),smoothstep(-0.16,0.22,-n.y));
         }
+    }
+    if (chin_height > 0.0) {
+        col = jaw_ink(col, jaw_position, chin_height < 1.5);
     }
     ALBEDO = col;
 }

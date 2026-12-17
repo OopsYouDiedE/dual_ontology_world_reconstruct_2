@@ -11,9 +11,19 @@ uniform vec4 edge_color : source_color = vec4(0.055, 0.045, 0.05, 1.0);
 uniform float edge_px : hint_range(0.0, 6.0) = 1.7;
 uniform bool use_vertex_weight = false;
 
+// Optional actor-space falloff for unpainted, static portrait meshes.
+uniform float chin_height = 0.0;
+uniform mat4 to_actor;
+
 void vertex() {
     VERTEX += cloth_motion(UV2, VERTEX);
 	float weight = use_vertex_weight ? COLOR.r : 1.0;
+	if (chin_height > 0.0) {
+		vec3 p = (to_actor * vec4(VERTEX,1.0)).xyz;
+		float jaw = (1.0 - smoothstep(0.018,0.041,p.y-chin_height))
+			* smoothstep(0.001,0.038,p.z);
+		weight *= mix(0.68,1.0,jaw);
+	}
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec3 n = MODELVIEW_NORMAL_MATRIX * NORMAL;
 	vec2 dir = (PROJECTION_MATRIX * vec4(n, 0.0)).xy;

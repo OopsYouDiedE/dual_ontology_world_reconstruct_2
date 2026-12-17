@@ -47,13 +47,19 @@ func shade(model: Node, strength: float) -> void:
 			ink.shader = EDGE
 			ink.set_shader_parameter("edge_px", 1.45)
 			ink.set_shader_parameter("edge_color", Color("352727"))
+			var figure := part.get_parent() as Node3D
+			while figure.get_parent() != model:
+				figure = figure.get_parent() as Node3D
+			var local := figure.global_transform.affine_inverse() * part.global_transform
+			if "portrait" in tag:
+				ink.set_shader_parameter("to_actor", local)
+				ink.set_shader_parameter("chin_height", 1.443 if "quer" in tag else 1.529)
+				ink.set_shader_parameter("edge_px", 2.15)
+				ink.set_shader_parameter("edge_color", Color("69382b"))
 			if direct and ("portrait" in tag or "helix" in tag or "throat" in tag or "ocular" in tag or "35211c" in tag or "935c45" in tag):
 				var face := direct.duplicate() as ShaderMaterial
 				face.set_shader_parameter("ear", "helix" in tag)
-				var figure := part.get_parent() as Node3D
-				while figure.get_parent() != model:
-					figure = figure.get_parent() as Node3D
-				face.set_shader_parameter("to_actor", figure.global_transform.affine_inverse() * part.global_transform)
+				face.set_shader_parameter("to_actor", local)
 				if "portrait" in tag or "helix" in tag:
 					face.next_pass = ink
 				part.set_surface_override_material(i, face)
@@ -62,6 +68,9 @@ func shade(model: Node, strength: float) -> void:
 			var mat := ShaderMaterial.new()
 			mat.shader = CAST
 			mat.set_shader_parameter("base_color", stock.albedo_color)
+			if "portrait" in tag:
+				mat.set_shader_parameter("to_actor", local)
+				mat.set_shader_parameter("chin_height", ink.get_shader_parameter("chin_height"))
 			if stock.albedo_texture:
 				mat.set_shader_parameter("base_texture", stock.albedo_texture)
 			if projected and "portrait" in tag:
@@ -160,8 +169,8 @@ func capture() -> void:
 			var shift: float = [0.0, -0.074, 0.0, -0.072][i] if actor == "quer" else 0.0
 			head.position = Vector3((i-1.5)*0.46 + shift, pivot, 0) - head.basis.y*pivot
 		for mode in ["hair", "base", "eyes"]:
-			# Supersample the fine brass wire without changing the framing.
-			viewport.size = Vector2i(5760, 1440) if mode == "hair" and actor == "detective" else Vector2i(2880, 720)
+			# Supersample the jaw and wire frames without changing the framing.
+			viewport.size = Vector2i(5760, 1440) if mode != "eyes" else Vector2i(2880, 720)
 			if mode == "base":
 				for part in trio.find_children("*", "MeshInstance3D", true, false):
 					var tag: String = part.mesh.surface_get_material(0).resource_name

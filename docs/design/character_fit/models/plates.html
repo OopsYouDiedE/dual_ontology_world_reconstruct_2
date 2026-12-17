@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>人物三视图 · 第三版</title>
+<style>
+body{background:#182329;color:#f9ead3;font:16px/1.7 system-ui;margin:auto;max-width:1660px}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px}
+button,a{background:#2b4048;color:#ffe0ad;text-decoration:none;font:inherit;padding:4px 12px;border:1px solid #56747a;border-radius:5px;cursor:pointer}
+canvas{display:block;width:100%}p{margin:8px 12px;color:#c1d4d6}.print nav,.print p{display:none}
+</style>
+<nav><button id="actor">切换角色</button><label>新画 <input id="alpha" type="range" min="0" max="100" value="0"> 网格</label>
+<button id="marks">切换点位</button><button id="save">导出坐标</button>
+<a href="body.html#trunk">旧稿标注</a><a href="alignment.html">旧稿差异</a></nav>
+<canvas width="1660" height="1092"></canvas>
+<p id="info"></p>
+<p>点击右栏名称或标点单独查看，再点取消。青圈为网格投影，橙点为新画取样，方框为截面中心估计。胸部取侧面前缘，正面的明暗和泳装不能指示最前点。背面隐藏面部和胸前点，侧面隐藏裆底和腿内缘。</p>
+<p>按正面眼线与足底等比配准，侧面横向以踝部估计，背面以躯干中线估计。两张新画均以模型为底稿，适合校对绘制和姿势，无法独立验证人体比例。足底仅比较高度，平坦接触区横向位置不唯一。网格坐标取自静态 GLB，左右按对称投影，关节区中心不能直接用于绑定。</p>
+<script src="plate_points.js"></script>
+<script>
+// Each sample records the row followed by columns, separately for each view.
+// Empty arrays deliberately omit occlusions and ambiguous surface features.
+const samples=[
+[
+ [[125,222,255],[125,679],[]],
+ [[179,239],[179,674],[]],
+ [[258,134,343],[258,721],[258,1094,1302]],
+ [[],[274,670],[]],
+ [[],[323,651],[]],
+ [[],[343,657],[]],
+ [[402,96,382],[402,725],[402,1055,1340]],
+ [[402,176,300],[],[402,1136,1260]],
+ [[515,154,322],[],[515,1114,1282]],
+ [[531,49,429],[531,703],[531,1008,1389]],
+ [[564,239],[],[564,1198]],
+ [[575,235,242],[],[575,1195,1202]],
+ [[641,34,444],[641,701],[641,992,1403]],
+ [[710,182,296],[710,715],[710,1142,1256]],
+ [[1000,166,313],[1000,721],[1000,1126,1272]],
+ [[1054,141,340],[1054,646],[1053,1114,1288]]
+],[
+ [[185,222,255],[185,678],[]],
+ [[232,239],[232,675],[]],
+ [[292,162,314],[292,726],[292,1120,1271]],
+ [[],[305,680],[]],
+ [[],[360,643],[]],
+ [[],[390,665],[]],
+ [[416,120,356],[416,725],[416,1079,1312]],
+ [[427,190,287],[],[427,1148,1243]],
+ [[531,153,324],[],[531,1110,1281]],
+ [[531,70,407],[531,703],[531,1028,1363]],
+ [[574,239],[],[574,1196]],
+ [[585,231,245],[],[585,1189,1203]],
+ [[630,56,421],[630,702],[630,1014,1378]],
+ [[728,182,295],[728,713],[728,1140,1251]],
+ [[1000,148,328],[1000,719],[1000,1106,1285]],
+ [[1056,127,351],[1056,646],[1054,1092,1302]]
+]]
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),g=c.getContext('2d')
+const images=['detective','quer'].map(n=>['../../../rendering/stepped_alley/'+n+'_body_v3.png',n+'_plate.png'].map(src=>{let im=new Image();im.src=src;return im}))
+let a=+location.hash.includes('quer'),selected=-1,mode=0,hits=[],csv=[]
+if(location.hash.includes('print'))document.body.className='print'
+function draw(){
+ const rows=platePoints[a],art=samples[a],axes=a?[238.5,719,1196]:[238.5,721,1198]
+ const floor=art[15][0][0],scale=(floor-art[0][0][0])/rows[0][4]
+ const px=(v,x)=>axes[v]+(x-420-840*v)*scale
+ g.fillStyle='#182329';g.fillRect(0,0,c.width,c.height)
+ g.fillStyle='#fff3e2';g.fillRect(0,0,1441,1092)
+ g.globalAlpha=1-$('alpha').value/100
+ g.drawImage(images[a][0],0,0)
+ g.globalAlpha=$('alpha').value/100
+ for(let v=0;v<3;v++)g.drawImage(images[a][1],840*v,0,840,1910,axes[v]-420*scale,floor-1845*scale,840*scale,1910*scale)
+ g.globalAlpha=1
+ function text(t,x,y,color='#f6ebd9',size=17){g.font=size+'px system-ui';g.fillStyle=color;g.fillText(t,x,y)}
+ text((a?'雀儿':'侦探')+'   /   三视图',1460,46,'#f6ebd9',24)
+ text('V3    正面 · 侧面 · 背面',1460,80,'#aac7cf')
+ hits=[];csv=[['部位','来源','视角','原生像素X','原生像素Y','新画配准X','新画配准Y']]
+ rows.forEach(([name,kind,u,d,h,...views],i)=>{
+  const y=floor-h*scale,active=i===selected,estimate=kind.includes('估计')
+  text(String(i+1).padStart(2,'0'),1460,132+i*51,'#6fd7cf')
+  text(name,1501,132+i*51,active?'#ffc05c':'#f6ebd9',19)
+  if(active){g.fillStyle='#00767588';g.fillRect(0,y,1441,1)}
+  function dot(v,x,y0,mesh){
+   const X=mesh?px(v,x):x,Y=mesh?y:y0
+   csv.push([name,mesh?'网格'+kind:estimate?'新画中心估计':'新画取样',['正','侧','背'][v],x,y0,X.toFixed(2),Y.toFixed(2)])
+   if((selected>=0&&!active)||mode===3||mode===(mesh?1:2))return
+   hits.push([X,Y,i])
+   const r=mesh?6:3.4
+   g.beginPath()
+   if(estimate)g.rect(X-r,Y-r,2*r,2*r)
+   else g.arc(X,Y,r,0,Math.PI*2)
+   g.lineWidth=mesh?4:1.5;g.strokeStyle='#17343b';g.stroke()
+   if(mesh){g.lineWidth=2;g.strokeStyle='#50e6e0';g.stroke()}
+   else{g.fillStyle='#ff872f';g.fill()}
+  }
+  views.forEach((xs,v)=>{
+   if((v===2&&[0,1,3,4,5].includes(i))||(v===1&&[7,8,10,11].includes(i)))return
+   xs.forEach(x=>dot(v,x,+(1845-h).toFixed(2),true))
+   const [r,...cols]=art[i][v]
+   cols.forEach(x=>dot(v,x,r,false))
+  })
+ })
+ text('○   网格投影',1460,969,'#50e6e0')
+ text('●   新画取样',1460,1005,'#ffae66')
+ text('□   中心估计',1460,1041)
+ $('marks').textContent=['双层点位','仅新画','仅网格','隐藏点位'][mode]
+ const delta=i=>((floor-art[i][0][0])/scale-rows[i][4]).toFixed(1)
+ $('info').textContent=selected<0?'当前按每像素 '+(1/scale).toFixed(3)+' 毫米显示。正面新画离地高度减去模型高度（毫米）　颏底 '+delta(1)+'　裆底 '+delta(10)+'　指尖 '+delta(12):rows[selected][0]+'　'+rows[selected][1]+'　网格离地 '+rows[selected][4]+' 毫米　新画各面采样行 '+art[selected].map(v=>v[0]??'—').join(' / ')
+}
+c.onclick=e=>{
+ const x=e.offsetX*c.width/c.clientWidth,y=e.offsetY*c.height/c.clientHeight
+ const i=x>1441?Math.round((y-125)/51):hits.map(([u,v,i])=>[Math.hypot(u-x,v-y),i]).sort((a,b)=>a[0]-b[0]).find(p=>p[0]<11)?.[1]
+ selected=i>=0&&i<16&&i!==selected?i:-1;draw()
+}
+$('actor').onclick=()=>{a=1-a;draw()}
+$('marks').onclick=()=>{mode=(mode+1)%4;draw()}
+$('alpha').oninput=draw
+$('save').onclick=()=>{
+ const link=document.createElement('a')
+ link.download=(a?'quer':'detective')+'_v3.csv'
+ link.href=URL.createObjectURL(new Blob(['\ufeff'+csv.map(r=>r.join(',')).join('\n')],{type:'text/csv'}))
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+window.addEventListener('load',draw)
+</script>

@@ -43,9 +43,9 @@ func run()->void:
 		var front := stand.find_child("Enamel merchant sign front",true,false) as MeshInstance3D
 		var back := stand.find_child("Enamel merchant sign back",true,false) as MeshInstance3D
 		check(front!=null and back!=null and stand.find_child("Ink face open sheet leaf",true,false)!=null, hero+" printed goods + two side sign import")
-		check(c.global_position.is_equal_approx(Vector3(10.2,5.61,-49.8)) and c.REACH==2.5,hero+" scripted merchant reach unchanged")
+		check(c.global_position.is_equal_approx(Vector3(101.0,18.0,-39.8)) and c.REACH==2.5,hero+" scripted merchant reach unchanged")
 		check(c._hint.get_theme_font("font")==FontResource and c._window.theme.default_font==FontResource and c._hint.mouse_filter==Control.MOUSE_FILTER_IGNORE,hero+" scoped font and nonblocking cue")
-		a.spawn_at(Vector3(10.1,5.82,-49.46),0.0)
+		a.spawn_at(Vector3(100.9,18.05,-39.2),0.0)
 		for i in 14: await physics_frame
 		for i in SIZES.size():
 			var closed_size:Vector2i = SIZES[i]

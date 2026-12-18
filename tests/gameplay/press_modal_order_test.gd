@@ -29,7 +29,7 @@ func run():
 		var counter=stage.get_node("Prologue/PreviewStreetCounter")
 		var hud=p.get_node("InventoryHud") as InventoryHud
 		var reader=p.get_node("NewspaperReaderOverlay") as NewspaperReaderOverlay
-		p.global_position=Vector3(8.2,5.79,-49.75)
+		p.global_position=Vector3(99.2,18.05,-39.5)
 		await physics_frame
 		hud.set_menu_open(true)
 		await process_frame

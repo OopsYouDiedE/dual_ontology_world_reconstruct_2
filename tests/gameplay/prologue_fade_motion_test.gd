@@ -19,7 +19,7 @@ func trial(active: bool, inward: bool) -> int:
 	zone.monitoring = active
 	var p := Player.new()
 	p.hero_id = "quer"
-	p.position = Vector3(20.0, 5.81, -64.0 if inward else -55.0)
+	p.position = Vector3(92.0, 18.05, -41.6 if inward else -39.0)
 	level.add_child(p)
 	for _index in range(30):
 		await physics_frame
@@ -27,7 +27,7 @@ func trial(active: bool, inward: bool) -> int:
 	var result := -1
 	for tick in range(760):
 		await physics_frame
-		if (p.global_position.z > -55.0 if inward else p.global_position.z < -64.0):
+		if (p.global_position.z > -39.0 if inward else p.global_position.z < -41.6):
 			if p.is_on_floor():
 				result = tick + 1
 			break

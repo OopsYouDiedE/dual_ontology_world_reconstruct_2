@@ -2,7 +2,7 @@ extends Node3D
 const Sale := preload("res://framework/commerce/CounterSale.gd")
 const Catalog := preload("res://framework/documents/NewspaperCatalog.gd")
 const Tuning := preload("res://gameplay/player/GameFeel.tres")
-const LOCATION := Vector3(10.2, 5.61, -49.80)
+const LOCATION := Vector3(101.0, 18.0, -39.80)
 const REACH := 2.5
 const SCOPED_CJK := preload("res://assets/typography/NoticeFang.ttf")
 const MODAL := &"prologue_preview_market"

@@ -19,12 +19,12 @@ static func replace(arch: Node3D, label: String, asset: String, revised: String)
 	if old == null:
 		print("[CloudPrologueReview] Skipping legacy replacement (node absent in active stage): %s" % label)
 		return null
-	var part := mount(arch, asset, revised)
-	if part == null:
-		return null
 	var placement := old.transform
 	arch.remove_child(old)
 	old.queue_free()
+	var part := mount(arch, asset, revised)
+	if part == null:
+		return null
 	part.transform = placement
 	return part
 
@@ -70,7 +70,8 @@ static func apply(stage: Node3D) -> void:
 		var west := replace(arch, timber, "TimberInnTerraced", timber)
 		if west != null:
 			stage.call("_create_trimesh_collisions_recursive", west)
-	Bases.apply(stage, false)
+	if arch.get_node_or_null("RedBrickTealBuilding_Lower_RecessTrial") != null:
+		Bases.apply(stage, false)
 	for group in [["BaileyCoursedFoundation","Backing"],["BaileyHighArchReturns","WingBacking"]]:
 		var wall := mount(stage, group[0], group[0])
 		if wall != null:

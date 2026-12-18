@@ -37,8 +37,8 @@ const URBAN_PROPS_KIT_PATH := ARCH_DIR + "UrbanBotanicalPropsKit.glb"
 
 const MEMORY_FADE_PREFIX := "MemoryFade_"
 const AVENUE_SPINE_Z := -36.0
-const MEMORY_FADE_Z_MIN_OFFSET := 10.0
-const MEMORY_FADE_Z_MAX_OFFSET := 22.0
+const MEMORY_FADE_Z_MIN_OFFSET := 3.5
+const MEMORY_FADE_Z_MAX_OFFSET := 6.5
 
 # S1 spawn cleanly at (0, 0.1, -2.5) facing -Z toward the stepped alley & upward airship P0
 const DETECTIVE_START_POS := Vector3(0.0, 0.1, -2.5)
@@ -130,10 +130,10 @@ const CHARACTER_MANIFEST: Array[Dictionary] = [
 
 ## Soft-turnback MemoryFadeBoundaryZone Area3D volumes along S8 Upper Imperial Avenue (Z = -36m).
 const MEMORY_FADE_BOUNDARY_ZONES: Array[Dictionary] = [
-	{"id": "MemoryFadeBoundaryZone_NW", "pos": Vector3(92.0, 20.0, -54.0), "size": Vector3(14.0, 6.0, 12.0)},
-	{"id": "MemoryFadeBoundaryZone_NE", "pos": Vector3(112.0, 20.0, -54.0), "size": Vector3(14.0, 6.0, 12.0)},
-	{"id": "MemoryFadeBoundaryZone_SW", "pos": Vector3(92.0, 20.0, -18.0), "size": Vector3(14.0, 6.0, 12.0)},
-	{"id": "MemoryFadeBoundaryZone_SE", "pos": Vector3(112.0, 20.0, -18.0), "size": Vector3(14.0, 6.0, 12.0)},
+	{"id": "MemoryFadeBoundaryZone_NW", "pos": Vector3(92.0, 20.0, -41.5), "size": Vector3(12.0, 6.0, 4.0)},
+	{"id": "MemoryFadeBoundaryZone_NE", "pos": Vector3(112.0, 20.0, -41.5), "size": Vector3(12.0, 6.0, 4.0)},
+	{"id": "MemoryFadeBoundaryZone_SW", "pos": Vector3(92.0, 20.0, -30.5), "size": Vector3(12.0, 6.0, 4.0)},
+	{"id": "MemoryFadeBoundaryZone_SE", "pos": Vector3(112.0, 20.0, -30.5), "size": Vector3(12.0, 6.0, 4.0)},
 ]
 
 ## Flanking newsprint-sketch memory boundary silhouettes outside the 10-segment Chongqing spine.

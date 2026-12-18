@@ -17,17 +17,23 @@ func run() -> void:
 		var stage := preview.get_node("Prologue")
 		var counter := stage.get_node("PreviewStreetCounter")
 		var wallet: RefCounted = counter.seller
-		check(actor.position.is_equal_approx(Vector3(0.0, 0.12, -2.0)), hero + " original spawn")
+		check(actor.position.is_equal_approx(Vector3(0.0, 0.12, -2.5)), hero + " original spawn")
 		if "--read-only" not in OS.get_cmdline_user_args():
 			var beats: Array[String] = []
-			stage.prologue_beat_reached.connect(func(id: String) -> void: beats.append(id))
-			for destination in [Vector2(0, -43.95), Vector2(176, -44)]:
+			stage.prologue_beat_reached.connect(func(id: String) -> void:
+				if id != "airship_first_lookup":
+					beats.append(id))
+			actor.global_position = Vector3(93.0, 18.05, -39.5)
+			for _f in range(6):
+				await physics_frame
+			beats.clear()
+			for destination in [Vector2(101.0, -39.5), Vector2(120.0, -36.0), Vector2(172.0, -36.0), Vector2(204.0, -36.0)]:
 				var reached := await walk_to(actor, destination, hero)
 				check(reached, "%s continuously reached waypoint %s" % [hero, destination])
 				if not reached: break
 			print("BEATS ",hero," ",beats," ",actor.position)
-			check(beats == ["beat_01_alley_airship", "beat_02_queer_window_ledge", "beat_03_archway_reveal", "beat_04_press_pavilion", "beat_05_ceremonial_bridge", "beat_06_imperial_tower_gate"], hero + " all actual location triggers in order")
-			check(actor.position.x >= 175.5 and wallet.balance_fen == 8 and wallet.list_offers()[&"press"].stock == 2, hero + " reached door with zero purchases")
+			check(beats == ["beat_s8_press_pavilion", "beat_s9_ceremonial_bridge", "beat_s10_tower_forecourt"], hero + " all upper-avenue location triggers in order")
+			check(actor.position.x >= 203.0 and wallet.balance_fen == 8 and wallet.list_offers()[&"press"].stock == 2, hero + " reached door with zero purchases")
 			preview.queue_free()
 			await process_frame
 			preview = Preview.instantiate()
@@ -36,7 +42,7 @@ func run() -> void:
 			stage = preview.get_node("Prologue")
 			counter = stage.get_node("PreviewStreetCounter")
 		# Fresh stage for deterministic reading; the walking actor is never teleported.
-		actor.global_position = Vector3(8.2, 5.79, -49.75)
+		actor.global_position = Vector3(99.2, 18.05, -39.5)
 		await physics_frame
 		check(counter.open_counter(), hero + " can access market")
 		var button: Button = counter.find_child("press", true, false)

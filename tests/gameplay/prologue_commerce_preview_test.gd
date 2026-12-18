@@ -22,7 +22,7 @@ func run() -> void:
 		check(actor.slot_inventory == inv, hero + " actual controller bound to SlotInventory")
 		check(not counter.open_counter(), hero + " spawn no shop modal")
 		# Place the real player on the avenue sidewalk to isolate the kiosk integration.
-		actor.global_position = Vector3(8.2, 5.79, -49.75)
+		actor.global_position = Vector3(99.2, 18.05, -39.5)
 		for i in 6: await physics_frame
 		check(counter.can_open(), hero + " street counter within reach")
 		var interact := InputEventKey.new()
@@ -36,16 +36,18 @@ func run() -> void:
 		check(actor.controls and sale.balance_fen == 8 and inv.get_storage_container(inv.SLOT_POCKET).get_item_count() == 0, hero + " leaving without buy preserves balance/storage")
 		# Continue to the existing onward area, with zero purchases.
 		var seen: Array[String] = []
+		stage.call("reset_beat_triggers")
 		stage.prologue_beat_reached.connect(func(id: String) -> void: seen.append(id))
-		actor.global_position = Vector3(59.65, 6.25, -44)
+		actor.global_position = Vector3(93.0, 18.05, -39.5)
+		for _w in range(3): await physics_frame
 		actor.yaw = -PI/2.0
 		var from := actor.global_position.x
 		Input.action_press("move_up")
 		for i in 145: await physics_frame
 		Input.action_release("move_up")
 		print("MOVEMENT ",from," => ",actor.global_position," seen ",seen)
-		check(actor.global_position.x > from + 1 and seen.has("beat_04_press_pavilion") and sale.balance_fen == 8, hero + " grounded input reaches press pavilion without buying [local route]")
-		actor.global_position = Vector3(8.2, 5.79, -49.75)
+		check(actor.global_position.x > from + 1 and seen.has("beat_s8_press_pavilion") and sale.balance_fen == 8, hero + " grounded input reaches press pavilion without buying [local route]")
+		actor.global_position = Vector3(99.2, 18.05, -39.5)
 		check(counter.open_counter(), hero + " reopens at street counter")
 		var seen_at_notice: Array = []
 		inv.item_added.connect(func(_slot: StringName, _item: Dictionary) -> void:

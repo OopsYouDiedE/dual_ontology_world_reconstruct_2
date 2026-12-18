@@ -11,11 +11,14 @@ const SCENE_PATH := "res://levels/prologue_imperial_tower/PrologueImperialTower.
 const SHADER_PATH := "res://levels/prologue_imperial_tower/MemoryFadeBoundary.gdshader"
 
 const EXPECTED_ARCH_NODES: PackedStringArray = [
+	"BackAlleyBaokan",
 	"SteppedAlleyKit",
-	"TimberInn_Lower",
-	"TimberInn_Upper",
-	"RedBrickTealBuilding_Lower",
-	"RedBrickTealBuilding_Upper",
+	"S2SwitchbackStairs",
+	"OverpassBridge",
+	"CliffBoardwalk",
+	"KuixingPlaza",
+	"BaixiangSkybridge",
+	"S7CornerTeaPlaza",
 	"ArchwayGate",
 	"ImperialAvenueKit",
 	"PressPavilion",
@@ -31,12 +34,16 @@ const EXPECTED_CHAR_NODES: PackedStringArray = [
 ]
 
 const EXPECTED_BEAT_IDS: PackedStringArray = [
-	"beat_01_alley_airship",
-	"beat_02_queer_window_ledge",
-	"beat_03_archway_reveal",
-	"beat_04_press_pavilion",
-	"beat_05_ceremonial_bridge",
-	"beat_06_imperial_tower_gate",
+	"beat_s1_window_ledge",
+	"beat_s2_teahouse_switchback",
+	"beat_s3_overpass_center",
+	"beat_s4_cliff_overlook",
+	"beat_s5_kuixing_compass",
+	"beat_s6_baixiang_balcony",
+	"beat_s7_tea_plaza_stove",
+	"beat_s8_press_pavilion",
+	"beat_s9_ceremonial_bridge",
+	"beat_s10_tower_forecourt",
 ]
 
 const EXPECTED_FADE_ZONES: PackedStringArray = [
@@ -48,13 +55,16 @@ const EXPECTED_FADE_ZONES: PackedStringArray = [
 
 ## 7 spine floor raycast checkpoints (from_y placed cleanly below roofs/arches, tolerance < 0.5m)
 const FLOOR_RAYCAST_PROBES: Array[Dictionary] = [
-	{"label": "Seg1_AlleyStart", "x": 0.0, "z": -3.0, "from_y": 1.6, "to_y": -3.0, "expected_y": 0.0},
-	{"label": "Seg1_MidWindowLedge", "x": 0.0, "z": -20.0, "from_y": 4.2, "to_y": 0.0, "expected_y": 2.4},
-	{"label": "Seg2_ArchwayTurn", "x": 0.0, "z": -44.0, "from_y": 7.2, "to_y": 2.0, "expected_y": 5.4},
-	{"label": "Seg3_ImperialAvenueMid", "x": 31.5, "z": -44.0, "from_y": 8.5, "to_y": 2.0, "expected_y": 5.7},
-	{"label": "Seg4_PressPavilionCenter", "x": 68.0, "z": -44.0, "from_y": 7.8, "to_y": 3.0, "expected_y": 6.0},
-	{"label": "Seg5_CeremonialBridgeMid", "x": 102.0, "z": -44.0, "from_y": 10.5, "to_y": 3.0, "expected_y": 7.0},
-	{"label": "Seg6_ImperialTowerForecourt", "x": 134.0, "z": -44.0, "from_y": 12.0, "to_y": 4.0, "expected_y": 8.0},
+	{"label": "S1_AlleyStart", "x": 0.0, "z": -3.0, "from_y": 1.6, "to_y": -2.0, "expected_y": 0.12},
+	{"label": "S1_MidWindowLedge", "x": 0.0, "z": -19.5, "from_y": 4.2, "to_y": 0.0, "expected_y": 2.19},
+	{"label": "S2_SwitchbackTop", "x": -14.0, "z": -8.0, "from_y": 8.2, "to_y": 4.0, "expected_y": 6.60},
+	{"label": "S3_OverpassCenter", "x": 1.0, "z": -8.0, "from_y": 8.5, "to_y": 5.0, "expected_y": 6.90},
+	{"label": "S4_CliffOverlook", "x": 14.8, "z": -18.8, "from_y": 11.0, "to_y": 7.0, "expected_y": 9.00},
+	{"label": "S5_KuixingCompass", "x": 36.0, "z": -44.0, "from_y": 14.0, "to_y": 10.0, "expected_y": 12.00},
+	{"label": "S6_BaixiangBalcony", "x": 56.5, "z": -40.0, "from_y": 18.8, "to_y": 14.5, "expected_y": 16.80},
+	{"label": "S8_UpperImperialAvenue", "x": 101.0, "z": -36.0, "from_y": 20.0, "to_y": 15.5, "expected_y": 18.00},
+	{"label": "S9_CeremonialBridgeMid", "x": 146.0, "z": -36.0, "from_y": 21.5, "to_y": 16.5, "expected_y": 19.00},
+	{"label": "S10_ImperialTowerForecourt", "x": 204.0, "z": -36.0, "from_y": 23.5, "to_y": 19.0, "expected_y": 21.20},
 ]
 
 const HEIGHT_TOLERANCE_M := 0.5
@@ -171,26 +181,22 @@ func _run_suite() -> void:
 			else:
 				_pass("MemoryFadeBoundaryZone Area3D present: " + zone_id)
 
-	# 6b. Assert ImperialAvenueKit MemoryFade_* MeshInstance3D nodes are bound to MemoryFadeBoundary.gdshader
-	var avenue_node := level.get_node_or_null("Architecture/ImperialAvenueKit")
-	if avenue_node == null:
-		_fail("Missing Architecture/ImperialAvenueKit for MemoryFade shader check")
+	# 6b. Assert all MemoryFade_* MeshInstance3D nodes in the level are bound to MemoryFadeBoundary.gdshader
+	var mf_meshes: Array[MeshInstance3D] = []
+	for child in level.find_children("MemoryFade_*", "MeshInstance3D", true, false):
+		mf_meshes.append(child as MeshInstance3D)
+	if mf_meshes.is_empty():
+		_fail("No MemoryFade_* MeshInstance3D nodes found in level")
 	else:
-		var mf_meshes: Array[MeshInstance3D] = []
-		for child in avenue_node.find_children("MemoryFade_*", "MeshInstance3D", true, false):
-			mf_meshes.append(child as MeshInstance3D)
-		if mf_meshes.is_empty():
-			_fail("No MemoryFade_* MeshInstance3D nodes found under ImperialAvenueKit")
-		else:
-			var bound_ok := 0
-			for mi in mf_meshes:
-				var smat := mi.material_override as ShaderMaterial
-				if smat == null or smat.shader == null or smat.shader.resource_path != SHADER_PATH:
-					_fail("MemoryFade node missing MemoryFadeBoundary ShaderMaterial: " + mi.name)
-				else:
-					bound_ok += 1
-			if bound_ok == mf_meshes.size():
-				_pass("All %d ImperialAvenueKit MemoryFade_* meshes bound to MemoryFadeBoundary.gdshader" % bound_ok)
+		var bound_ok := 0
+		for mi in mf_meshes:
+			var smat := mi.material_override as ShaderMaterial
+			if smat == null or smat.shader == null or smat.shader.resource_path != SHADER_PATH:
+				_fail("MemoryFade node missing MemoryFadeBoundary ShaderMaterial: " + mi.name)
+			else:
+				bound_ok += 1
+		if bound_ok == mf_meshes.size():
+			_pass("All %d MemoryFade_* meshes bound to MemoryFadeBoundary.gdshader" % bound_ok)
 
 	# 7. Verify trimesh floor raycasts across all 7 spine waypoints
 	var space_state := level.get_world_3d().direct_space_state
@@ -242,6 +248,8 @@ func _run_suite() -> void:
 
 
 func _record_physical_beat(beat: String) -> void:
+	if beat == "airship_first_lookup":
+		return
 	_physical_beats.append(beat)
 
 

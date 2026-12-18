@@ -45,3 +45,7 @@ node tools/publish/overseas.mjs --zh tools/publish/np19.zh.json --en tools/publi
 本次通过现有 Chrome 发送的任务登记在 overseas-history.json。命令行以后在 %LOCALAPPDATA%\EastOfBabel\Publisher\receipts 记录账号、视频 SHA-256、阶段和回执地址。上传前独占登记，重新运行跳过已有记录，包括结果未知的任务。仅修改文案不会重发。同一内容重新编码会改变哈希，须先核对已发列表。请勿跨设备重复启动。若遇登录过期、页面改版或传输中断，保留原页面核对，确认平台没有发布、排队或草稿后才可将对应记录移出 receipts 再重试。
 
 离线测试执行 node --test tools/publish/overseas.test.mjs。模拟表单覆盖六个稿位和防重复检查，不代替平台实发验收。
+
+### 云端离线测试
+
+运行 `npm ci` 后，若云端没有系统 Chrome、但已有兼容的 Chromium 可执行文件，可把绝对路径传给 `PUBLISH_BROWSER_EXECUTABLE`。这只用于测试和 `run.mjs --check`，不改变正式投稿用的浏览器、账号或资料目录。

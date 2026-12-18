@@ -41,10 +41,13 @@ entries = [
     ("fade_motion", ["-s", "res://tests/gameplay/prologue_fade_motion_test.gd"], r"FADE MOTION outward off/on="),
     ("inventory", ["-s", "res://tests/framework/test_inventory_system.gd"], r"INVENTORY_TEST_SUMMARY passed=\d+ failed=0"),
     ("commerce_preview", ["--fixed-fps", "60", "-s", "res://tests/gameplay/prologue_commerce_preview_test.gd"], r"Commerce preview: \d+ checks; failures=0"),
+    ("cloud_review_startup", ["--fixed-fps", "60", "-s", "res://tests/gameplay/cloud_prologue_review_test.gd"], r"CLOUD REVIEW PASS:", ["--prologue-cloud-review"]),
+    ("press_appearance", ["--fixed-fps", "60", "-s", "res://tests/gameplay/press_appearance_integration_test.gd"], r"PRESS_INTEGRATION 48 checks, 0 failed"),
+    ("press_modal_order", ["--fixed-fps", "60", "-s", "res://tests/gameplay/press_modal_order_test.gd"], r"ORDER SUMMARY 22 checks 0 failures"),
     ("commerce_walk_and_read", ["--fixed-fps", "60", "-s", "res://tests/gameplay/prologue_commerce_walk_and_read_test.gd"], r"Continuous walk/read: 20 checks; failures=0"),
 ]
-for name, extra, expected in entries:
-    cmd = [args.godot, "--headless", "--path", str(root), "--log-file", str(out / (name+"-engine.log")), *extra, "--", "--no-mouse-capture", "--no-rule-save"]
+for name, extra, expected, *user_args in entries:
+    cmd = [args.godot, "--headless", "--path", str(root), "--log-file", str(out / (name+"-engine.log")), *extra, "--", "--no-mouse-capture", "--no-rule-save", *(user_args[0] if user_args else [])]
     start = time.monotonic()
     raw = out / (name+".log")
     with raw.open("wb") as file:

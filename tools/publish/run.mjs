@@ -13,9 +13,12 @@ install()
 sites.forEach(adapter)
 const videos = [zh,en].map(c => pathToFileURL(verify(c)).href)
 const check = process.argv.includes('--check')
+const browser = check && process.env.PUBLISH_BROWSER_EXECUTABLE
+  ? {executablePath: process.env.PUBLISH_BROWSER_EXECUTABLE}
+  : {channel: process.env.PUBLISH_BROWSER || 'chrome'}
 const context = await chromium.launchPersistentContext(
   check ? '' : join(process.env.LOCALAPPDATA || homedir(), 'EastOfBabel', 'Publisher'),
-  {channel: process.env.PUBLISH_BROWSER || 'chrome', headless: check, offline: check, viewport: null}
+  {...browser, headless: check, offline: check, viewport: null}
 )
 const panel = context.pages()[0] || await context.newPage()
 const url = new URL('./panel.html',import.meta.url).href

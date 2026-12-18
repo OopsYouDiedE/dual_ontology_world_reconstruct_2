@@ -60,18 +60,15 @@ export GODOT_BIN="/home/spark/godot_48/Godot_v4.8-stable_mono_linux_x86_64/Godot
 
 ```bash
 # 完整 QA 门禁（提交前 / CI 默认：Import + 静态审计 + Python/Node 校验 + 全量无头 Godot 测试）
-python3 -X utf8 tools/repo/run_all_checks.py
+python3 -X utf8 tools/repo/run_all_checks.py --import
 
 # 快速模式（高频迭代 / pre-commit：跳过重型交互压测）
 python3 -X utf8 tools/repo/run_all_checks.py --fast
 
-# 增量变更模式（仅跑当前改动相关套件）
-python3 -X utf8 tools/repo/run_all_checks.py --changed --fast
-
 # 按套件精确执行（逗号分隔）
-python3 -X utf8 tools/repo/run_all_checks.py --suite import,static,repo,addons,architecture,framework,world,gameplay,publish
+python3 -X utf8 tools/repo/run_all_checks.py --suite import,static,repo,publish,godot
 
-# 严格模式（将 known_missing、Godot WARNING 或缺失可选依赖均判为失败）
+# 严格模式（不接受已知缺失资源，缺少发布测试依赖也会失败）
 python3 -X utf8 tools/repo/run_all_checks.py --strict
 
 # 导出机器可读 JSON 报告

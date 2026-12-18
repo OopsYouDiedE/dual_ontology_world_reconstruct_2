@@ -11,6 +11,8 @@ var _actor: ShoulderPlayer3D
 var _hint: Label
 var _window: PanelContainer
 var _controls := true
+var _owns_controls := false
+var _offer_panel_generation := 0
 var _guard: Node
 
 func bind(actor: ShoulderPlayer3D, inventory: SlotInventory) -> void:
@@ -77,18 +79,19 @@ func can_open() -> bool:
 	return is_instance_valid(_actor) and _actor.global_position.distance_to(global_position) <= REACH
 
 func _process(_dt: float) -> void:
-	_hint.visible = can_open() and not _window.visible
+	_hint.visible = can_open() and not _window.visible and _actor.controls and not _guard.has_modal()
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == Tuning.key_interact or event.keycode == Tuning.key_interact) and can_open() and not _window.visible:
-		open_counter()
-		get_viewport().set_input_as_handled()
+		if open_counter():
+			get_viewport().set_input_as_handled()
 
 func open_counter() -> bool:
-	if not can_open() or _window.visible or not _actor.controls:
+	if not can_open() or _window.visible or not _actor.controls or _guard.has_modal():
 		return false
 	_controls = _actor.controls
 	_actor.controls = false
+	_owns_controls = true
 	_window.show()
 	_guard.push_modal(MODAL, close_counter, {"require_pointer": true})
 	return true
@@ -97,21 +100,30 @@ func close_counter() -> void:
 	if not is_instance_valid(_window) or not _window.visible:
 		return
 	_window.hide()
+	_release_counter_modal()
+
+func _release_counter_modal() -> void:
+	if not _owns_controls:
+		return
+	_owns_controls = false
 	if is_instance_valid(_actor):
 		_actor.controls = _controls
-	_guard.pop_modal(MODAL)
-
-func _exit_tree() -> void:
 	if is_instance_valid(_guard):
 		_guard.pop_modal(MODAL)
 
-func _order(sku: StringName) -> void:
+func _exit_tree() -> void:
+	_release_counter_modal()
+
+func _order(sku: StringName, panel_generation: int) -> void:
+	if not _owns_controls or not _window.visible or not can_open() or panel_generation != _offer_panel_generation:
+		return
 	var receipt: Dictionary = seller.sell(sku)
 	var flags := {&"insufficient_funds": "余额不足。", &"no_room": "随身没有空位。", &"sold_out": "已经售完。"}
 	var reply := "已买下，物品收进随身物品。" if receipt.ok else String(flags.get(receipt.reason, "暂时无法购买。"))
 	_rebuild(reply)
 
 func _rebuild(message: String) -> void:
+	_offer_panel_generation += 1
 	for old in _window.get_children():
 		_window.remove_child(old)
 		old.queue_free()
@@ -127,7 +139,7 @@ func _rebuild(message: String) -> void:
 		buy.text = "%s  ·  %d 分  ·  余 %d" % [offer.item.name, offer.price_fen, offer.stock]
 		buy.disabled = int(offer.stock) == 0
 		body.add_child(buy)
-		buy.pressed.connect(_order.bind(sku))
+		buy.pressed.connect(_order.bind(sku, _offer_panel_generation))
 	var status := Label.new()
 	status.text = message
 	body.add_child(status)

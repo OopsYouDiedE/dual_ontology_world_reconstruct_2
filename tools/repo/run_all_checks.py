@@ -606,6 +606,21 @@ def main(argv: list[str] | None = None) -> int:
                 )
 
     if "godot" in suites and godot_path and not import_failed:
+        # The press archive is generated from the canonical tracked CSV and articles.
+        # A clean checkout has no artifacts/press; deliberately regenerate so tests
+        # also cannot pass against stale data after the source archive changes.
+        press_script = ROOT / "tests/framework/press_selection_test.gd"
+        if press_script.is_file():
+            results.append(
+                run_check(
+                    "godot",
+                    "tools/press/typeset.py (prepare press selection fixtures)",
+                    [sys.executable, "-X", "utf8", str(ROOT / "tools/press/typeset.py")],
+                    cwd=ROOT,
+                    env=env,
+                    timeout=args.timeout,
+                )
+            )
         for script in discover_godot_tests():
             rel = script.relative_to(ROOT).as_posix()
             per_timeout = max(args.timeout, 180) if (

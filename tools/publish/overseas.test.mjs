@@ -28,7 +28,9 @@ const forms={
   youtube:'<button>上传视频</button><button onclick="pick.click()">选择文件</button><div role=textbox aria-label="添加一个可描述" contenteditable>default</div><div role=textbox aria-label="向观众介绍" contenteditable></div><input type=radio checked aria-label="不，内容不是面向儿童的"><a href="https://youtube.com/shorts/test">https://youtube.com/shorts/test</a><button role=tab>公开范围</button><input type=radio aria-label="公开"><button onclick="done(this)">发布</button>'
 }
 test('offline browser submissions, account mismatch and caption checks',async t=>{
-  const b=await chromium.launch({channel:process.env.PUBLISH_BROWSER||'chrome'})
+  const b=await chromium.launch(process.env.PUBLISH_BROWSER_EXECUTABLE
+    ? {executablePath: process.env.PUBLISH_BROWSER_EXECUTABLE}
+    : {channel: process.env.PUBLISH_BROWSER || 'chrome'})
   t.after(()=>b.close())
   const ctx=await b.newContext({offline:true,serviceWorkers:'block'})
   const p=await ctx.newPage()

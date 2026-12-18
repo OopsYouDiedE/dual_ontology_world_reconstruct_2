@@ -27,7 +27,9 @@ const forms = {
 }
 test('offline MultiPost forms', async t => {
   install()
-  const browser = await chromium.launch({channel: process.env.PUBLISH_BROWSER || 'chrome'})
+  const browser = await chromium.launch(process.env.PUBLISH_BROWSER_EXECUTABLE
+    ? {executablePath: process.env.PUBLISH_BROWSER_EXECUTABLE}
+    : {channel: process.env.PUBLISH_BROWSER || 'chrome'})
   t.after(() => browser.close())
   const page = await browser.newPage({serviceWorkers:'block',offline:true})
   let html

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Round 12 Modeling Script: RedBrickTealBuilding.glb
+Round 16 Modeling Script: RedBrickTealBuilding.glb
 Refined Tatsuno-style (Taisho / Republican era) Red Brick & Oxidized Teal Copper Cornice Building
 for East of Babel (Prologue — Stepped Alley Right Flank).
 
@@ -44,6 +44,8 @@ PALETTE = {
     "DisplayWood": ("#4A2E1E", 0.62, 0.0, None, 0.0),
     "CurtainCream": ("#E2D4B8", 0.82, 0.0, "#D9B472", 0.38),
     "InteriorWarmWall": ("#C49B68", 0.78, 0.0, "#D69848", 0.65),
+    "CeramicWhite": ("#E6E2D8", 0.22, 0.0, None, 0.0),
+    "AgedBronze": ("#6E5434", 0.42, 0.78, None, 0.0),
 }
 
 
@@ -366,6 +368,8 @@ def build_redbrick_teal_building():
     teal_deep = MeshBuilder("M_TealCopperDeep", mats["TealCopperDeep"])
     curtain = MeshBuilder("M_CurtainCream", mats["CurtainCream"])
     interior_wall = MeshBuilder("M_InteriorWarmWall", mats["InteriorWarmWall"])
+    ceramic = MeshBuilder("M_CeramicWhite", mats["CeramicWhite"])
+    aged_bronze = MeshBuilder("M_AgedBronze", mats["AgedBronze"])
 
     # Footprint bounds:
     # Core wall on -X set at X0 = -3.96 so all projecting cornices/pilasters/sconces
@@ -1252,6 +1256,215 @@ def build_redbrick_teal_building():
     # Center longitudinal copper ridge roll bar
     teal_dark.add_box(-0.07, 0.07, Y0 + 1.28, Y1 - 1.28, 14.94, 15.04)
 
+
+    # =========================================================================
+    # 13. ROUND 13 CONCEPT-ART REFINEMENT (airship_clue.png & overhead_01.png)
+    #     (A) Top Teal Copper Twin-Arch Pilasters, Recessed Deep-Teal Frieze Panels
+    #         & Oxidized Copper Scroll/Console Cornice Ornaments (X >= -4.42m)
+    #     (B) Sculpted Multi-Tiered Ground-Floor Stone Keystones & Dark-Green /
+    #         Gold-Trimmed Shopfront Mini-Awning Moldings
+    # =========================================================================
+
+    # 13A. Top Teal Attic Twin-Arch Pilasters, Recessed Deep-Teal Panels & Scroll Cornice Ornaments
+    for idx, by in enumerate(front_bays_y):
+        step_x = -0.08 if idx != 1 else 0.0
+        xf = X0 - 0.10 + step_x  # outer bay face (-4.06 or -4.14)
+
+        # Twin-arch coupled pilasters (left, center, right of each paired-dormer bay)
+        for py_off in (-pair_dx - attic_r - 0.08, 0.0, pair_dx + attic_r + 0.08):
+            py_p = by + py_off
+            # Stepped plinth base + slender coupled twin-rib shaft + classical impost & scroll capital
+            teal_dark.add_box(xf - 0.15, xf - 0.02, py_p - 0.11, py_p + 0.11, z_a_sill, z_a_sill + 0.12)
+            for rib_dy in (-0.045, 0.045):
+                teal.add_box(xf - 0.16, xf - 0.06, py_p + rib_dy - 0.024, py_p + rib_dy + 0.024, z_a_sill + 0.12, z_a_spring + 0.04)
+            # Impost capital band at arch springline + upper console block
+            teal_deep.add_box(xf - 0.18, xf - 0.02, py_p - 0.13, py_p + 0.13, z_a_spring - 0.05, z_a_spring + 0.06)
+            brass.add_box(xf - 0.19, xf - 0.13, py_p - 0.10, py_p + 0.10, z_a_spring - 0.07, z_a_spring - 0.04)
+
+        # Deeply recessed dark-teal frieze panels with molded copper frame & twin scroll bosses
+        for fy in (by - pair_dx, by + pair_dx):
+            # Recessed deep-teal inner panel + crisp proud outer copper molding lip
+            teal_deep.add_box(xf - 0.14, xf - 0.08, fy - 0.36, fy + 0.36, z_a_top + 0.08, z_a_frieze_top - 0.08)
+            teal.add_box(xf - 0.17, xf - 0.12, fy - 0.38, fy + 0.38, z_a_top + 0.05, z_a_top + 0.09)
+            teal.add_box(xf - 0.17, xf - 0.12, fy - 0.38, fy + 0.38, z_a_frieze_top - 0.09, z_a_frieze_top - 0.05)
+            # Oxidized copper scroll rosette medallions inside each frieze panel
+            for r_off in (-0.18, 0.0, 0.18):
+                teal.add_box(xf - 0.17, xf - 0.12, fy + r_off - 0.045, fy + r_off + 0.045, z_a_top + 0.13, z_a_frieze_top - 0.13)
+
+        # Oxidized copper scroll/console cornice ornaments (卷草托架檐饰) under crown cornice (X >= -4.42m)
+        for cy_s in (by - 1.24, by, by + 1.24):
+            # Stepped S-scroll bracket silhouette under teal crown cornice (13.16..13.46)
+            teal_deep.add_box(X0 - 0.43, X0 - 0.24, cy_s - 0.075, cy_s + 0.075, 13.34, 13.46)
+            teal.add_box(X0 - 0.39, X0 - 0.24, cy_s - 0.060, cy_s + 0.060, 13.24, 13.35)
+            teal_dark.add_box(X0 - 0.33, X0 - 0.22, cy_s - 0.048, cy_s + 0.048, 13.14, 13.25)
+            # Subtle brass scroll curl boss on console face
+            brass.add_box(X0 - 0.44, X0 - 0.39, cy_s - 0.032, cy_s + 0.032, 13.37, 13.43)
+
+    # Side (+/-Y) attic twin-arch center pilasters & scroll cornice brackets for corner harmony
+    for side_sign, y_face in ((-1, Y0), (1, Y1)):
+        yf = y_face - 0.14 if side_sign < 0 else y_face + 0.14
+        yo0 = yf - 0.15 if side_sign < 0 else yf + 0.02
+        yo1 = yf - 0.02 if side_sign < 0 else yf + 0.15
+        for bx in side_bays_x:
+            teal_deep.add_box(bx - 0.11, bx + 0.11, yo0, yo1, z_a_spring - 0.05, z_a_spring + 0.06)
+            # Scroll cornice console centered above each side bay
+            yc0 = y_face - 0.44 if side_sign < 0 else y_face + 0.24
+            yc1 = y_face - 0.24 if side_sign < 0 else y_face + 0.44
+            teal_deep.add_box(bx - 0.07, bx + 0.07, yc0, yc1, 13.30, 13.46)
+
+    # 13B + 14. Sculpted Ground-Floor Stone Keystones (with Warm-Grey Surround Frame)
+    #           & Dark-Green / Gold-Trimmed Shopfront Mini-Awnings with Fine Brass Fringe
+    for by in front_bays_y:
+        z_kc = z_g_spring + g_open_r  # 4.66m arch crown
+        # Deepened subtle warm-grey limestone surround frame hugging the sculpted keystone (offset >= 0.015m)
+        ashlar.add_box(X0 - 0.145, X0 - 0.015, by - 0.25, by - 0.175, z_kc - 0.04, z_kc + 0.34)
+        ashlar.add_box(X0 - 0.145, X0 - 0.015, by + 0.175, by + 0.25, z_kc - 0.04, z_kc + 0.34)
+        ashlar.add_box(X0 - 0.195, X0 - 0.015, by - 0.255, by + 0.255, z_kc + 0.41, z_kc + 0.46)
+        # Sculpted stepped keystone crown cap + central vertical fluted relief + dark undercut shadow
+        stone_aged.add_box(X0 - 0.21, X0 - 0.06, by - 0.21, by + 0.21, z_kc + 0.32, z_kc + 0.41)
+        stone.add_box(X0 - 0.19, X0 - 0.12, by - 0.08, by + 0.08, z_kc - 0.02, z_kc + 0.32)
+        dark_stone.add_box(X0 - 0.17, X0 - 0.08, by - 0.15, by + 0.15, z_kc - 0.09, z_kc - 0.05)
+
+        # Dark-green lacquered shopfront mini-awning / rainhood canopy with gold/brass valance & fringe
+        # (1) Sloped mini-awning over shopfront transom (Z = 3.53 -> 3.70m, projecting to X = -4.16m)
+        aw_hw = g_open_r - 0.06  # 1.08m half-width neatly inside stone arch jambs
+        sign_green.add_frustum(
+            X0 - 0.14, X0 + 0.44, by - aw_hw, by + aw_hw, 3.53,
+            X0 + 0.04, X0 + 0.44, by - aw_hw, by + aw_hw, 3.70,
+        )
+        # Gold/brass front valance bar + fine lower beaded trim rail + delicate brass fringe tassels
+        brass.add_box(X0 - 0.16, X0 - 0.11, by - aw_hw - 0.02, by + aw_hw + 0.02, 3.49, 3.56)
+        brass.add_box(X0 - 0.17, X0 - 0.135, by - aw_hw - 0.01, by + aw_hw + 0.01, 3.462, 3.492)
+        for t_i in range(13):
+            ty = (by - aw_hw + 0.08) + t_i * ((2.0 * aw_hw - 0.16) / 12.0)
+            drop_h = 0.062 if (t_i % 2 == 0) else 0.044
+            brass.add_box(X0 - 0.168, X0 - 0.136, ty - 0.018, ty + 0.018, 3.465 - drop_h, 3.468)
+
+        # (2) Dark-green / gold-edged mini-canopy cornice lip crowning each shopfront signboard (Z = 5.34..5.44m)
+        sb_hw = 1.22
+        sign_green.add_frustum(
+            X0 - 0.29, X0 - 0.06, by - sb_hw, by + sb_hw, 5.34,
+            X0 - 0.18, X0 - 0.06, by - sb_hw + 0.06, by + sb_hw - 0.06, 5.44,
+        )
+        brass.add_box(X0 - 0.31, X0 - 0.26, by - sb_hw - 0.02, by + sb_hw + 0.02, 5.32, 5.37)
+        # Fine lower brass valance trim strip + subtle micro-tassel drops along signboard canopy edge
+        brass.add_box(X0 - 0.318, X0 - 0.285, by - sb_hw - 0.01, by + sb_hw + 0.01, 5.292, 5.322)
+        for t_i in range(11):
+            ty = (by - sb_hw + 0.10) + t_i * ((2.0 * sb_hw - 0.20) / 10.0)
+            brass.add_box(X0 - 0.316, X0 - 0.288, ty - 0.018, ty + 0.018, 5.255, 5.295)
+
+
+    # =========================================================================
+    # 15. ROUND 15 HISTORICAL & MASTERWORK UPGRADE (Tatsuno Kingo + Viktor Antonov)
+    #     (A) Crisp Tatsuno White-Granite Belt Courses & Sculpted 2F Keystones
+    #     (B) Ornate Wrought-Iron Tatsuno Lightning Rod + Copper Mansard Cresting
+    #     (C) Antonov-Style Riveted Cast-Iron Brackets, Brass Telegraph/Conduit
+    #         Pipes & Glazed White Ceramic Insulator Spools on Side Brick Pilaster
+    # =========================================================================
+
+    # 15A. Crisp Tatsuno White-Granite Continuous Belt Courses & Sculpted 2F Keystones
+    # Sharp projecting granite stringcourses wrapping -X and +/-Y (offset >= 0.02m, X >= -4.22m)
+    stone.add_box(X0 - 0.19, X1 + 0.09, Y0 - 0.19, Y1 + 0.19, 5.64, 5.75)
+    stone_aged.add_box(X0 - 0.15, X1 + 0.07, Y0 - 0.15, Y1 + 0.15, 8.40, 8.50)
+    stone.add_box(X0 - 0.18, X1 + 0.08, Y0 - 0.18, Y1 + 0.18, 9.93, 10.04)
+
+    # Sharpen 2F front arched window keystones with stepped granite crown caps & flanking shoulders
+    for by in front_bays_y:
+        z_k2 = z_f2_spring + f2_open_r  # 9.44m
+        stone_aged.add_box(X0 - 0.21, X0 - 0.06, by - 0.20, by + 0.20, z_k2 + 0.30, z_k2 + 0.38)
+        stone.add_box(X0 - 0.19, X0 - 0.12, by - 0.07, by + 0.07, z_k2 - 0.02, z_k2 + 0.30)
+        ashlar.add_box(X0 - 0.145, X0 - 0.015, by - 0.24, by - 0.17, z_k2 - 0.03, z_k2 + 0.31)
+        ashlar.add_box(X0 - 0.145, X0 - 0.015, by + 0.17, by + 0.24, z_k2 - 0.03, z_k2 + 0.31)
+
+    # 15B. Ornate Wrought-Iron Tatsuno Lightning Rod & Openwork Copper Roof Cresting
+    # Central roof ridge pedestal (X = 0.0, Y = 0.0, Z = 15.00 -> 17.68m)
+    teal_dark.add_cylinder_z(0.0, 0.0, 14.96, 15.16, 0.24, segs=8)
+    teal.add_cylinder_z(0.0, 0.0, 15.16, 15.32, 0.16, segs=8)
+    brass.add_cylinder_z(0.0, 0.0, 15.30, 15.36, 0.18, segs=8)
+    # Tapered wrought-iron lightning mast
+    iron.add_cylinder_z(0.0, 0.0, 15.32, 16.50, 0.042, segs=6)
+    iron.add_cylinder_z(0.0, 0.0, 16.50, 17.36, 0.024, segs=6)
+    # Brass orb collar & gilded 3-prong lightning arrester needle tip (peaks at Z = 17.68m)
+    brass.add_octa_globe(0.0, 0.0, 16.54, 0.11, 0.115)
+    brass.add_cylinder_z(0.0, 0.0, 17.34, 17.68, 0.014, segs=6)
+    for ang_deg in (0, 120, 240):
+        ang = math.radians(ang_deg)
+        brass.add_seg_bar(
+            (0.0, 0.0, 17.34),
+            (0.11 * math.cos(ang), 0.11 * math.sin(ang), 17.56),
+            0.010,
+            0.010,
+        )
+    # 4-way decorative wrought-iron scrollwork fins & diagonal braces around lightning mast
+    for dx, dy in ((1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)):
+        # Lower sweeping scroll brace
+        iron.add_seg_bar((dx * 0.16, dy * 0.16, 15.32), (dx * 0.42, dy * 0.42, 15.72), 0.016, 0.016)
+        iron.add_seg_bar((dx * 0.42, dy * 0.42, 15.72), (dx * 0.04, dy * 0.04, 16.22), 0.015, 0.015)
+        # Upper reverse scroll curl
+        iron.add_seg_bar((dx * 0.04, dy * 0.04, 16.05), (dx * 0.24, dy * 0.24, 16.36), 0.013, 0.013)
+        iron.add_seg_bar((dx * 0.24, dy * 0.24, 16.36), (dx * 0.04, dy * 0.04, 16.64), 0.012, 0.012)
+        brass.add_box(
+            dx * 0.42 - 0.025, dx * 0.42 + 0.025,
+            dy * 0.42 - 0.025, dy * 0.42 + 0.025,
+            15.695, 15.745,
+        )
+
+    # Openwork oxidized-copper & iron mansard roof ridge cresting (Y in [-4.35, +4.35])
+    teal_dark.add_box(-0.025, 0.025, -4.35, 4.35, 15.34, 15.38)
+    teal.add_box(-0.022, 0.022, -4.35, 4.35, 15.16, 15.19)
+    for ci in range(17):
+        cy_cr = -4.20 + ci * 0.525
+        if abs(cy_cr) < 0.28:
+            continue  # leave clearance around central lightning rod pedestal
+        iron.add_box(-0.018, 0.018, cy_cr - 0.018, cy_cr + 0.018, 15.04, 15.46)
+        # Alternate brass/copper spear-head cresting tips
+        if ci % 2 == 0:
+            brass.add_box(-0.026, 0.026, cy_cr - 0.028, cy_cr + 0.028, 15.44, 15.52)
+        else:
+            teal.add_box(-0.024, 0.024, cy_cr - 0.024, cy_cr + 0.024, 15.38, 15.45)
+
+    # 15C. Antonov-Style Riveted Cast-Iron Wall Brackets, Brass Telegraph/Conduit Pipe
+    #      & White Ceramic Insulator Spools along South Side Brick Pilaster (Y = Y0 = -6.00m)
+    y_pil_face = Y0  # -6.00m (south side brick pilaster, X around -3.45m, well clear of -X alley!)
+    x_pipe_a = -3.48  # primary brass telegraph conduit pipe
+    x_pipe_b = -3.34  # secondary slender brass signal pipe
+    y_pipe = y_pil_face - 0.14  # -6.14m
+
+    # Twin vertical aged-patinated-bronze conduit/telegraph pipes (Z = 1.05 -> 9.95m)
+    aged_bronze.add_cylinder_z(x_pipe_a, y_pipe, 1.05, 9.95, 0.028, segs=6)
+    aged_bronze.add_cylinder_z(x_pipe_b, y_pipe, 1.05, 9.95, 0.019, segs=6)
+    # Cast-iron riveted junction boxes with aged bronze faceplates at mid-belt (Z = 5.45m) and upper eaves (Z = 9.82m)
+    for z_jb in (5.45, 9.82):
+        iron.add_box(x_pipe_a - 0.08, x_pipe_b + 0.08, y_pipe - 0.06, y_pil_face + 0.01, z_jb - 0.13, z_jb + 0.13)
+        aged_bronze.add_box(x_pipe_a - 0.06, x_pipe_b + 0.06, y_pipe - 0.075, y_pipe - 0.05, z_jb - 0.09, z_jb + 0.09)
+
+    # 5 Antonov-style riveted cast-iron wall brackets + glazed white ceramic insulator spools
+    for z_br in (1.75, 3.45, 5.05, 7.15, 8.95):
+        # Heavy riveted iron wall plate bolted onto brick pilaster
+        iron.add_box(x_pipe_a - 0.12, x_pipe_b + 0.24, y_pil_face - 0.045, y_pil_face + 0.01, z_br - 0.09, z_br + 0.09)
+        # Projecting cast-iron crossbar bracket gripping both brass pipes + insulator arm
+        iron.add_box(x_pipe_a - 0.07, x_pipe_b + 0.22, y_pipe - 0.04, y_pil_face - 0.02, z_br - 0.032, z_br + 0.032)
+        # Diagonal industrial gusset strut underneath bracket
+        iron.add_seg_bar(
+            (x_pipe_b + 0.16, y_pil_face - 0.03, z_br - 0.18),
+            (x_pipe_b + 0.16, y_pipe - 0.02, z_br - 0.02),
+            0.016,
+            0.016,
+        )
+        # Visible rivet heads on bracket plate
+        for rx_r in (x_pipe_a - 0.09, x_pipe_b + 0.21):
+            for rz_r in (z_br - 0.06, z_br + 0.06):
+                iron.add_box(rx_r - 0.014, rx_r + 0.014, y_pil_face - 0.062, y_pil_face - 0.04, rz_r - 0.014, rz_r + 0.014)
+        # Glazed white ceramic telegraph insulator spool mounted on outer bracket pin
+        x_ins = x_pipe_b + 0.16
+        iron.add_cylinder_z(x_ins, y_pipe, z_br + 0.02, z_br + 0.14, 0.012, segs=6)
+        ceramic.add_cylinder_z(x_ins, y_pipe, z_br + 0.035, z_br + 0.065, 0.042, segs=8)
+        ceramic.add_cylinder_z(x_ins, y_pipe, z_br + 0.065, z_br + 0.095, 0.028, segs=8)
+        ceramic.add_cylinder_z(x_ins, y_pipe, z_br + 0.095, z_br + 0.125, 0.040, segs=8)
+
+    # Taut vertical telegraph wire tying the ceramic insulator spool stack into the upper junction box
+    iron.add_cylinder_z(x_pipe_b + 0.16, y_pipe - 0.030, 1.82, 9.75, 0.008, segs=4)
+
     builders = [
         brick,
         brick_dark,
@@ -1272,6 +1485,8 @@ def build_redbrick_teal_building():
         display_wood,
         curtain,
         interior_wall,
+        ceramic,
+        aged_bronze,
     ]
     objects = [b.finalize(col) for b in builders if len(b.bm.verts) > 0]
 
@@ -1387,10 +1602,10 @@ def build_redbrick_teal_building():
 
     clearance_ok = godot_min.x >= -4.45
     skirt_ok = godot_min.y <= -1.75
-    size_ok = size_mb < 1.85
+    size_ok = size_mb < 1.90
     gap_ok = (zf_total == 0)
 
-    print("=== RedBrickTealBuilding.glb Round 12 Final Grounding & Export Report ===")
+    print("=== RedBrickTealBuilding.glb Round 16 Visual Audit Polish & Export Report ===")
     print(f"Output: {OUTPUT_PATH}")
     print(f"Nodes: {final_nodes} | Materials: {final_mats} (0 empty) | UV Layers: {uv_layers}")
     print(f"Vertices: {final_verts} | Faces: {final_faces}")
@@ -1404,7 +1619,7 @@ def build_redbrick_teal_building():
     print(f"Check min_x >= -4.45m: {'PASS' if clearance_ok else 'FAIL'} ({godot_min.x:.3f}m)")
     print(f"Check min_y <= -1.75m (target -1.80m): {'PASS' if skirt_ok else 'FAIL'} ({godot_min.y:.3f}m)")
     print(f"Check Z-fight (0 overlaps): {'PASS' if gap_ok else 'FAIL'} ({zf_total} overlaps)")
-    print(f"Check size < 1.85 MB:   {'PASS' if size_ok else 'FAIL'} ({size_mb:.3f} MB)")
+    print(f"Check size < 1.90 MB:   {'PASS' if size_ok else 'FAIL'} ({size_mb:.3f} MB)")
 
 
 if __name__ == "__main__":

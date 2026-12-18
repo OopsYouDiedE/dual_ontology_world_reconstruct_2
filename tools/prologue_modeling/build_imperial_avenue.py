@@ -1,6 +1,6 @@
 """
 Blender 5.3.0 procedural modeling script for East of Babel — Prologue Segment 3:
-Imperial Avenue & Side-Street Micro-Pockets (`ImperialAvenueKit.glb`) — Round 12 (Final Vertex Trim < 1.90 MB, Full Round 11 Polish Preserved).
+Imperial Avenue & Side-Street Micro-Pockets (`ImperialAvenueKit.glb`) — Round 13 (Overhead Lantern/Pennant Festoons & Sidewalk Stone Planters).
 
 Round 6 Upgrades & 3C Guarantees:
 1. 3C Slope & Curb Geometry:
@@ -211,6 +211,84 @@ class MeshBuilder:
             (1, 2, 6, 5),
         ]:
             f = self.bm.faces.new([verts[i] for i in f_idx])
+            f.material_index = mi
+            f.smooth = False
+
+    def add_pitched_roof_cap(
+        self,
+        x0: float,
+        x1: float,
+        y0: float,
+        y1: float,
+        z_base: float,
+        height: float,
+        taper: float,
+        mat_key: str,
+    ):
+        """Adds a clean tapered hip/pitched roof frustum (8 verts, 6 faces) for harmonious aerial silhouettes."""
+        if x1 < x0:
+            x0, x1 = x1, x0
+        if y1 < y0:
+            y0, y1 = y1, y0
+        tx = min(taper, (x1 - x0) * 0.38)
+        ty = min(taper, (y1 - y0) * 0.38)
+        coords = [
+            (x0, y0, z_base),
+            (x1, y0, z_base),
+            (x1, y1, z_base),
+            (x0, y1, z_base),
+            (x0 + tx, y0 + ty, z_base + height),
+            (x1 - tx, y0 + ty, z_base + height),
+            (x1 - tx, y1 - ty, z_base + height),
+            (x0 + tx, y1 - ty, z_base + height),
+        ]
+        verts = [self.bm.verts.new(c) for c in coords]
+        mi = self.mat_idx(mat_key)
+        for f_idx in [
+            (0, 3, 2, 1),
+            (4, 5, 6, 7),
+            (0, 1, 5, 4),
+            (2, 3, 7, 6),
+            (0, 4, 7, 3),
+            (1, 2, 6, 5),
+        ]:
+            f = self.bm.faces.new([verts[i] for i in f_idx])
+            f.material_index = mi
+            f.smooth = False
+
+    def add_pennant_flag(
+        self,
+        x_center: float,
+        y0: float,
+        y1: float,
+        z_top0: float,
+        z_top1: float,
+        drop: float,
+        thickness: float,
+        mat_key: str,
+    ):
+        """Adds a crisp closed thin triangular pennant prism hanging between (y0, z_top0) and (y1, z_top1)."""
+        ym = 0.5 * (y0 + y1)
+        zm = 0.5 * (z_top0 + z_top1) - drop
+        ht = 0.5 * thickness
+        pts = [
+            (x_center - ht, y0, z_top0),
+            (x_center - ht, y1, z_top1),
+            (x_center - ht, ym, zm),
+            (x_center + ht, y0, z_top0),
+            (x_center + ht, y1, z_top1),
+            (x_center + ht, ym, zm),
+        ]
+        vs = [self.bm.verts.new(p) for p in pts]
+        mi = self.mat_idx(mat_key)
+        for face_idx in [
+            (0, 2, 1),
+            (3, 4, 5),
+            (0, 1, 4, 3),
+            (1, 2, 5, 4),
+            (2, 0, 3, 5),
+        ]:
+            f = self.bm.faces.new([vs[i] for i in face_idx])
             f.material_index = mi
             f.smooth = False
 
@@ -667,6 +745,10 @@ def build_roadway_and_sidewalks(col, mats):
     for gx in (5.0, 14.0, 23.0, 32.0, 41.0, 50.0):
         mb_road.add_box(gx - 0.32, gx + 0.32, -0.10, 0.10, 0.004, 0.014, "iron", slope_follow=True)
         mb_road.add_box(gx - 0.03, gx + 0.03, -0.09, 0.09, 0.013, 0.017, "dark_stone", slope_follow=True)
+    # Flush 1900s bronze/iron streetcar double rails (z = +0.004m above paving, non-tripping inlay)
+    for ry in (-0.86, 0.86):
+        mb_road.add_box(0.0, AVENUE_LEN, ry - 0.055, ry + 0.055, -0.015, 0.002, "iron", slope_follow=True)
+        mb_road.add_box(0.0, AVENUE_LEN, ry - 0.026, ry + 0.026, -0.010, 0.004, "aged_copper", slope_follow=True)
     mb_road.finalize(col)
 
     mb_sw = MeshBuilder("Avenue_Sidewalks", mats, uv_scale=0.4)
@@ -691,7 +773,7 @@ def build_roadway_and_sidewalks(col, mats):
         y_out = side * 8.55
         ya, yb = (y_in, y_out) if y_in < y_out else (y_out, y_in)
         # Retaining stone skirt wall descending into cloud sea (Z = -20.0m)
-        mb_east.add_box(54.42, AVENUE_LEN, ya, yb, -20.0, z_east + 0.02, "dark_stone")
+        mb_east.add_box(54.42, AVENUE_LEN, ya, yb, -6.0, z_east + 0.02, "dark_stone")
         # Viewing parapet wall (height = 1.12m above sidewalk: plinth + ashlar wall + white coping cap)
         mb_east.add_box(54.44, AVENUE_LEN, ya, yb, z_east - 0.04, z_east + 0.26, "dark_stone")
         mb_east.add_box(54.50, 54.96, ya + 0.15, yb - 0.15, z_east + 0.26, z_east + 0.98, "ashlar")
@@ -721,12 +803,19 @@ def build_instanced_street_furniture(col, mats):
     Shared mesh datablocks with 2-3cm foundation embed below local Z=0 so every prop
     sits flush on the 0.62-degree sloped sidewalk with zero air gaps.
     """
-    # 1. Twin-Globe Street Lamp (base stone extends down to Z = -0.03m for zero gap on slope)
+    # 1. Meiji 1892 Twin-Globe Gas Lamp (sunburst-motif cast-iron base + lamplighter ladder-rest crossbar)
     mb_lamp = MeshBuilder("Mesh_TwinGlobeLamp", mats, uv_scale=1.0)
-    mb_lamp.add_cylinder(Vector((0.0, 0.0, 0.105)), 0.22, 0.20, 0.27, 8, "dark_stone")  # z: -0.03 .. +0.24
-    mb_lamp.add_cylinder(Vector((0.0, 0.0, 0.56)), 0.15, 0.11, 0.66, 8, "iron")
-    mb_lamp.add_cylinder(Vector((0.0, 0.0, 0.92)), 0.13, 0.10, 0.08, 8, "brass")
+    mb_lamp.add_cylinder(Vector((0.0, 0.0, 0.105)), 0.23, 0.20, 0.27, 8, "dark_stone")  # z: -0.03 .. +0.24
+    mb_lamp.add_cylinder(Vector((0.0, 0.0, 0.56)), 0.155, 0.11, 0.66, 8, "iron")
+    # Sunburst-motif radial cast-iron ribs & brass solar medallion collar on pedestal
+    mb_lamp.add_box(-0.18, 0.18, -0.025, 0.025, 0.24, 0.84, "iron")
+    mb_lamp.add_box(-0.025, 0.025, -0.18, 0.18, 0.24, 0.84, "iron")
+    mb_lamp.add_cylinder(Vector((0.0, 0.0, 0.92)), 0.145, 0.105, 0.09, 8, "brass")
     mb_lamp.add_cylinder(Vector((0.0, 0.0, 2.60)), 0.08, 0.052, 3.30, 8, "iron")
+    # Authentic 1892 Meiji lamplighter ladder-rest crossbar with brass end-knobs at Z = 3.48m
+    mb_lamp.add_box(-0.022, 0.022, -0.34, 0.34, 3.45, 3.51, "iron")
+    for ky in (-0.35, 0.35):
+        mb_lamp.add_box(-0.035, 0.035, ky - 0.03, ky + 0.03, 3.44, 3.52, "brass")
     mb_lamp.add_cylinder(Vector((0.0, 0.0, 4.28)), 0.085, 0.085, 0.10, 8, "brass")
     mb_lamp.add_cylinder(Vector((0.0, 0.0, 4.48)), 0.05, 0.015, 0.30, 8, "iron")
     mb_lamp.add_box(-0.56, 0.56, -0.035, 0.035, 4.06, 4.13, "iron")
@@ -734,7 +823,7 @@ def build_instanced_street_furniture(col, mats):
         ax = arm_s * 0.52
         mb_lamp.add_box(arm_s * 0.06, arm_s * 0.42, -0.025, 0.025, 3.82, 3.88, "iron")
         mb_lamp.add_cylinder(Vector((ax, 0.0, 4.20)), 0.055, 0.085, 0.14, 8, "brass")
-        mb_lamp.add_uv_sphere(Vector((ax, 0.0, 4.46)), 0.21, 10, 8, "lamp_glow", smooth=True)
+        mb_lamp.add_uv_sphere(Vector((ax, 0.0, 4.46)), 0.21, 8, 6, "lamp_glow", smooth=True)
         mb_lamp.add_cylinder(Vector((ax, 0.0, 4.69)), 0.075, 0.02, 0.08, 8, "brass")
     lamp_mesh = mb_lamp.build_mesh_datablock()
 
@@ -833,7 +922,7 @@ def build_instanced_street_furniture(col, mats):
     ]
     for mx, my, mat_key, face_dir in mailboxes:
         mz = slope_z(mx) + SIDEWALK_H
-        mb_unique.add_cylinder(Vector((mx, my, mz + 0.085)), 0.27, 0.25, 0.23, 10, "iron")  # z: -0.03..+0.20
+        mb_unique.add_cylinder(Vector((mx, my, mz + 0.085)), 0.27, 0.25, 0.23, 6, "iron")  # z: -0.03..+0.20
         mb_unique.add_cylinder(Vector((mx, my, mz + 0.78)), 0.22, 0.22, 1.18, 8, mat_key, smooth=True)
         mb_unique.add_cylinder(Vector((mx, my, mz + 1.40)), 0.25, 0.25, 0.07, 8, "iron")
         mb_unique.add_uv_sphere(Vector((mx, my, mz + 1.44)), 0.22, 8, 5, mat_key, smooth=True)
@@ -861,7 +950,7 @@ def build_instanced_street_furniture(col, mats):
         for side in (-1.0, 1.0):
             ly = side * (ROAD_HALF_W - rng.uniform(0.12, 0.42))
             mb_det.add_leaf_card(gx, ly, 0.008, rng.uniform(0.12, 0.19), rng.uniform(0.0, math.tau), "autumn_gold")
-            if rng.random() < 0.65:
+            if rng.random() < 0.35:
                 sx = gx + rng.uniform(-0.8, 0.8)
                 sy = side * (ROAD_HALF_W + rng.uniform(0.30, 0.58))
                 sw = rng.uniform(0.08, 0.15)
@@ -880,9 +969,10 @@ def build_tatsuno_arcade(
     depth: float = 5.8,
     floors: int = 3,
     decorate_west_gable: bool = False,
+    local_template: bool = False,
 ):
     mb = MeshBuilder(name, mats, uv_scale=0.5)
-    z0 = slope_z(0.5 * (x0 + x1)) + SIDEWALK_H - 0.28
+    z0 = (SIDEWALK_H - 0.28) if local_template else (slope_z(0.5 * (x0 + x1)) + SIDEWALK_H - 0.28)
     y_front = side * FACADE_Y
     y_back = y_front + side * depth
     y_arc_in = y_front + side * 2.0
@@ -982,7 +1072,9 @@ def build_tatsuno_arcade(
         mb.add_box(x0 - 0.34, x0 + 0.02, ya - 0.12, yb + 0.12, z_top, z_top + 0.42, "teal_trim")
         mb.add_west_gable_eave(x0, ya - 0.10, yb + 0.10, z0 + gf_h + 0.28, overhang=0.52, drop=0.22, thickness=0.10, mat_key="teal_trim")
 
-    mb.finalize(col)
+    if local_template:
+        return mb.build_mesh_datablock()
+    return mb.finalize(col)
 
 
 def build_timber_eaves_shop(
@@ -1181,8 +1273,8 @@ def build_micro_pockets(col, mats):
         mb2.add_box(tx - 0.24, tx + 0.24, ty - 0.24, ty + 0.24, tz + 0.80, tz + 0.85, "ashlar")
         mb2.add_box(tx - 0.19, tx + 0.19, ty - 0.19, ty + 0.19, tz + 0.85, tz + 0.865, "dark_stone")
         px_pot, py_pot = tx + 0.34, ty + 0.32
-        mb2.add_uv_sphere(Vector((px_pot, py_pot, tz + 0.90)), 0.10, 8, 6, "porcelain", smooth=True)
-        mb2.add_cylinder(Vector((px_pot, py_pot, tz + 0.90)), 0.104, 0.104, 0.04, 8, "cobalt", smooth=True)
+        mb2.add_uv_sphere(Vector((px_pot, py_pot, tz + 0.90)), 0.10, 6, 4, "porcelain", smooth=True)
+        mb2.add_cylinder(Vector((px_pot, py_pot, tz + 0.90)), 0.104, 0.104, 0.04, 6, "cobalt", smooth=True)
         mb2.add_cylinder(Vector((px_pot, py_pot, tz + 1.00)), 0.045, 0.02, 0.04, 6, "cobalt")
         mb2.add_box(px_pot - 0.15, px_pot - 0.07, py_pot - 0.02, py_pot + 0.02, tz + 0.90, tz + 0.95, "porcelain")
         for cx_off, cy_off in [(-0.34, 0.30), (0.34, -0.30), (-0.34, -0.32)]:
@@ -1320,62 +1412,37 @@ def build_memory_fade_shells(col, mats):
     t = 0.075
     for name, (street_cx, side, boxes) in quadrants.items():
         mb = MeshBuilder(name, mats, uv_scale=0.25)
-        SKIRT_Z = -20.0  # Extends into cloud sea (Godot Y = -20.0m) so aerial cam7 shows grounded silhouettes
+        SKIRT_Z = -6.0  # Harmonized tapered base plinth (Godot Y = -6.0m) for misty aerial city-block silhouettes
         for x0, x1, y0, y1, height in boxes:
             bz = slope_z(max(0.0, min(AVENUE_LEN, 0.5 * (x0 + x1))))
-            mb.add_box(x0, x1, y0, y1, SKIRT_Z, bz + height, "memory_fade")
-            inset = 0.55
-            z_crown = bz + height + 1.5
-            mb.add_box(x0 + inset, x1 - inset, y0 + inset, y1 - inset, bz + height, z_crown, "memory_fade")
-            # Stepped parapet wall silhouette along outer/back roofline (visible from cam7 aerial)
-            y_back_edge = y1 if side > 0 else y0
-            yb0, yb1 = (y_back_edge - 0.36, y_back_edge) if side > 0 else (y_back_edge, y_back_edge + 0.36)
-            xm = 0.5 * (x0 + x1)
-            span_x = x1 - x0
-            mb.add_box(x0 + 0.15, x1 - 0.15, yb0, yb1, bz + height, bz + height + 0.85, "memory_fade")
-            mb.add_box(xm - span_x * 0.28, xm + span_x * 0.28, yb0, yb1, bz + height + 0.85, bz + height + 1.45, "memory_fade")
-            mb.add_box(xm - span_x * 0.29, xm + span_x * 0.29, yb0 - 0.04, yb1 + 0.04, bz + height + 1.42, bz + height + 1.54, "memory_ink")
-
-            # Miniature stepped roof ridge & ink ridge beam along longer axis
-            r_in = 1.05
-            if (x1 - x0) >= (y1 - y0):
-                ym = 0.5 * (y0 + y1)
-                mb.add_box(x0 + r_in, x1 - r_in, ym - 0.42, ym + 0.42, z_crown, z_crown + 0.72, "memory_fade")
-                mb.add_box(x0 + r_in - t, x1 - r_in + t, ym - 0.07, ym + 0.07, z_crown + 0.70, z_crown + 0.86, "memory_ink")
-            else:
-                mb.add_box(xm - 0.42, xm + 0.42, y0 + r_in, y1 - r_in, z_crown, z_crown + 0.72, "memory_fade")
-                mb.add_box(xm - 0.07, xm + 0.07, y0 + r_in - t, y1 - r_in + t, z_crown + 0.70, z_crown + 0.86, "memory_ink")
-
-            # Deep sepia-charcoal ink sketch outline frame descending into cloud skirt
+            # Stepped stone base plinth (tapered inward at lower tier so cam7 shows architectural foundations)
+            mb.add_box(x0 + 0.35, x1 - 0.35, y0 + 0.35, y1 - 0.35, SKIRT_Z, bz - 1.4, "dark_stone")
+            mb.add_box(x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, bz - 1.4, bz + 0.35, "dark_stone")
+            # Main newsprint building mass + subtle pitched hip-roof cap
+            mb.add_box(x0, x1, y0, y1, bz + 0.35, bz + height, "memory_fade")
+            mb.add_pitched_roof_cap(x0 - 0.12, x1 + 0.12, y0 - 0.12, y1 + 0.12, bz + height, 1.85, 0.95, "memory_fade")
+            # Crisp sepia-charcoal ink cornice & ridge line
+            mb.add_box(x0 - t, x1 + t, y0 - t, y1 + t, bz + height - t, bz + height + t, "memory_ink")
+            mb.add_box(x0 - t, x1 + t, y0 - t, y1 + t, bz + 4.0 - t, bz + 4.0 + t, "memory_ink")
             for cx in (x0, x1):
                 for cy in (y0, y1):
-                    mb.add_box(cx - t, cx + t, cy - t, cy + t, SKIRT_Z, bz + height + t, "memory_ink")
-            for h_line in (0.0, 3.8, 7.4, height):
-                if h_line <= height + 0.01:
-                    mb.add_box(x0 - t, x1 + t, y0 - t, y1 + t, bz + h_line - t, bz + h_line + t, "memory_ink")
-            mb.add_box(x0 + inset - t, x1 - inset + t, y0 + inset - t, y1 - inset + t, z_crown - t, z_crown + t, "memory_ink")
+                    mb.add_box(cx - t, cx + t, cy - t, cy + t, bz + 0.35, bz + height + t, "memory_ink")
 
-        # Distant second-tier stepped skyline ridges descending into cloud sea (|Y| = 20.7..23.8m, Z >= -20.0m)
+        # Distant second-tier pitched-roof skyline silhouettes (|Y| = 20.7..23.8m, stepped stone plinth to -6.0m)
         bz_far = slope_z(street_cx)
         distant_silhouettes = [
-            (street_cx - 4.2, street_cx - 0.6, 20.7, 23.2, 17.8, 1.3),
-            (street_cx + 0.4, street_cx + 4.4, 21.0, 23.8, 16.4, 1.1),
+            (street_cx - 4.2, street_cx - 0.6, 20.7, 23.2, 16.2, 2.0),
+            (street_cx + 0.4, street_cx + 4.4, 21.0, 23.8, 14.8, 1.8),
         ]
-        for dx0, dx1, dy_near, dy_far, dh, ridge_h in distant_silhouettes:
+        for dx0, dx1, dy_near, dy_far, dh, roof_h in distant_silhouettes:
             ya, yb = (side * dy_near, side * dy_far)
             if ya > yb:
                 ya, yb = yb, ya
-            ym = 0.5 * (ya + yb)
-            dxm = 0.5 * (dx0 + dx1)
-            mb.add_box(dx0, dx1, ya, yb, SKIRT_Z, bz_far + dh, "memory_fade")
-            mb.add_box(dx0 + 0.45, dx1 - 0.45, ym - 0.45, ym + 0.45, bz_far + dh, bz_far + dh + ridge_h, "memory_fade")
-            # Stepped gable parapet on outer face
-            y_out_edge = yb if side > 0 else ya
-            yo0, yo1 = (y_out_edge - 0.35, y_out_edge) if side > 0 else (y_out_edge, y_out_edge + 0.35)
-            mb.add_box(dxm - 0.95, dxm + 0.95, yo0, yo1, bz_far + dh, bz_far + dh + 1.05, "memory_fade")
-            mb.add_box(dxm - 0.98, dxm + 0.98, yo0 - 0.04, yo1 + 0.04, bz_far + dh + 1.00, bz_far + dh + 1.12, "memory_ink")
+            mb.add_box(dx0 + 0.30, dx1 - 0.30, ya + 0.30, yb - 0.30, SKIRT_Z, bz_far - 1.4, "dark_stone")
+            mb.add_box(dx0 - 0.06, dx1 + 0.06, ya - 0.06, yb + 0.06, bz_far - 1.4, bz_far + 0.35, "dark_stone")
+            mb.add_box(dx0, dx1, ya, yb, bz_far + 0.35, bz_far + dh, "memory_fade")
+            mb.add_pitched_roof_cap(dx0 - 0.10, dx1 + 0.10, ya - 0.10, yb + 0.10, bz_far + dh, roof_h, 0.85, "memory_fade")
             mb.add_box(dx0 - t, dx1 + t, ya - t, yb + t, bz_far + dh - t, bz_far + dh + t, "memory_ink")
-            mb.add_box(dx0 + 0.40, dx1 - 0.40, ym - 0.08, ym + 0.08, bz_far + dh + ridge_h - 0.04, bz_far + dh + ridge_h + 0.14, "memory_ink")
 
         # Receding ink-sketch lamp posts along both sides of the side street (mid & far depth)
         for dist_y, post_h, arm_len, lantern_r in [(12.2, 3.65, 0.38, 0.13), (16.4, 3.15, 0.30, 0.11)]:
@@ -1390,6 +1457,190 @@ def build_memory_fade_shells(col, mats):
                 mb.add_box(ax_end - lantern_r, ax_end + lantern_r, ly - lantern_r, ly + lantern_r, lz + post_h - 0.08, lz + post_h + lantern_r * 1.9, "memory_fade")
 
         mb.finalize(col)
+
+
+def build_overhead_festoons_and_planters(col, mats):
+    """
+    Round 13 spatial layering:
+    1. 3 instanced overhead catenary lantern & pennant festoon strands at local Z = 8.05..8.85m
+       (world Y = 13.45..14.25m, well above central sightline to PressPavilion & Imperial Tower clock).
+    2. 6 instanced weathered stone planters with rounded clipped evergreen shrubs along N/S sidewalks.
+    """
+    # --- 1. Instanced Overhead Lantern & Pennant Festoon (Y = -8.5 .. +8.5m) ---
+    mb_fest = MeshBuilder("Mesh_OverheadFestoon", mats, uv_scale=1.0)
+    half_span = FACADE_Y  # 8.50m
+    z_anchor = 8.85
+    sag = 0.72  # lowest center point = 8.13m (strictly inside 8.0m..9.0m)
+
+    def catenary_z(y: float) -> float:
+        u = y / half_span
+        return z_anchor - sag * (1.0 - u * u)
+
+    # Catenary iron cable in 8 slender segments + wall anchor brackets
+    n_seg = 8
+    for i in range(n_seg):
+        ya = -half_span + (2.0 * half_span) * (i / n_seg)
+        yb = -half_span + (2.0 * half_span) * ((i + 1) / n_seg)
+        za, zb = catenary_z(ya), catenary_z(yb)
+        ym = 0.5 * (ya + yb)
+        zm = 0.5 * (za + zb)
+        dy, dz = yb - ya, zb - za
+        seg_len = math.hypot(dy, dz) + 0.02
+        pitch = math.atan2(dz, dy)
+        rot_wire = Matrix.Rotation(math.pi * 0.5 - pitch, 4, "X")
+        mb_fest.add_cylinder(Vector((0.0, ym, zm)), 0.018, 0.018, seg_len, 4, "iron", rot_matrix=rot_wire)
+
+    for wall_y in (-half_span, half_span):
+        mb_fest.add_box(-0.08, 0.08, wall_y - 0.08, wall_y + 0.08, z_anchor - 0.08, z_anchor + 0.08, "iron")
+
+    # 5 warm-gold miniature hanging lanterns along the cable
+    lantern_ys = [-5.8, -2.9, 0.0, 2.9, 5.8]
+    for ly in lantern_ys:
+        lz = catenary_z(ly)
+        mb_fest.add_box(-0.015, 0.015, ly - 0.015, ly + 0.015, lz - 0.24, lz, "iron")
+        mb_fest.add_cylinder(Vector((0.0, ly, lz - 0.26)), 0.08, 0.08, 0.04, 6, "dark_timber")
+        mb_fest.add_uv_sphere(Vector((0.0, ly, lz - 0.42)), 0.16, 6, 4, "lamp_glow", smooth=True)
+        mb_fest.add_cylinder(Vector((0.0, ly, lz - 0.58)), 0.07, 0.07, 0.04, 6, "dark_timber")
+
+    # 10 alternating dark-red (vermilion) & cobalt-blue triangular pennant flags between lanterns
+    pennant_ys = [-7.2, -4.75, -3.95, -1.85, -1.05, 1.05, 1.85, 3.95, 4.75, 7.2]
+    for idx, py in enumerate(pennant_ys):
+        py0, py1 = py - 0.24, py + 0.24
+        mk = "awning_red" if (idx % 2 == 0) else "cobalt"
+        mb_fest.add_pennant_flag(0.0, py0, py1, catenary_z(py0), catenary_z(py1), drop=0.46, thickness=0.02, mat_key=mk)
+
+    festoon_mesh = mb_fest.build_mesh_datablock()
+    festoon_placements = [
+        (5.5, 0.0),    # OverheadFestoon_00 (west entrance, framed in cam3)
+        (27.5, -0.45), # OverheadFestoon_01 (shifted +2.5m E & -0.45m Z to clear airship belly in cam5)
+        (44.5, 0.0),   # OverheadFestoon_02 (east midground framing PressPavilion & Tower)
+    ]
+    for i, (fx, dz_off) in enumerate(festoon_placements):
+        link_instance(col, f"OverheadFestoon_{i:02d}", festoon_mesh, Vector((fx, 0.0, slope_z(fx) + dz_off)))
+
+    # --- 2. Instanced Weathered Stone Planters & Clipped Evergreen Shrubs (6 placements) ---
+    mb_pl = MeshBuilder("Mesh_StonePlanter", mats, uv_scale=0.8)
+    # Grounded square plinth (-0.03m embed) + octagonal stone urn + molded lip + soil
+    mb_pl.add_box(-0.34, 0.34, -0.34, 0.34, -0.03, 0.14, "dark_stone")
+    mb_pl.add_cylinder(Vector((0.0, 0.0, 0.38)), 0.27, 0.36, 0.48, 8, "ashlar")
+    mb_pl.add_cylinder(Vector((0.0, 0.0, 0.66)), 0.40, 0.40, 0.09, 8, "white_band")
+    mb_pl.add_cylinder(Vector((0.0, 0.0, 0.67)), 0.32, 0.32, 0.04, 8, "dark_timber")
+    # Rounded clipped evergreen shrub cluster (matte vintage gouache green + deep shadow foliage)
+    mb_pl.add_uv_sphere(Vector((0.0, 0.0, 1.02)), 0.38, 6, 5, "awning_green", smooth=True)
+    mb_pl.add_uv_sphere(Vector((0.18, 0.14, 0.90)), 0.24, 6, 5, "chalkboard", smooth=True)
+    mb_pl.add_uv_sphere(Vector((-0.17, -0.13, 0.94)), 0.23, 6, 5, "awning_green", smooth=True)
+    planter_mesh = mb_pl.build_mesh_datablock()
+
+    planter_coords = [
+        (2.2, 7.55),
+        (2.2, -7.55),
+        (23.5, -7.55),
+        (26.8, 7.55),
+        (46.8, 7.55),
+        (46.8, -7.55),
+    ]
+    for idx, (px, py) in enumerate(planter_coords):
+        pz = slope_z(px) + SIDEWALK_H
+        rot_z = (idx * 1.15) % math.tau
+        link_instance(col, f"StonePlanter_{idx:02d}", planter_mesh, Vector((px, py, pz)), rot_z=rot_z)
+
+
+def build_round15_historical_furniture(col, mats):
+    """
+    Round 15 Historical & Masterwork Street Furniture (1900 Paris / Shanghai Concession / Meiji):
+    1. Two 1900s Morris Columns (cylindrical dark-green cast-iron kiosks with scalloped dome & warm poster bands)
+    2. Four sunburst-ribbed cast-iron street bins & eight granite curb bollards (BioShock motif repetition)
+    3. Six elevated wrought-iron tram/telegraph catenary poles along outer avenue edges (|Y| = 8.05m) + guide wires
+    """
+    # --- 1. 1900s Morris Column (shared mesh, 2 symmetric sidewalk instances at X=44.8, Y=+/-7.55) ---
+    mb_mc = MeshBuilder("Mesh_MorrisColumn", mats, uv_scale=0.8)
+    # Stepped octagonal plinth (-0.03m embed)
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 0.12)), 0.62, 0.58, 0.30, 8, "dark_stone")
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 0.42)), 0.55, 0.52, 0.30, 8, "post_green")
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 0.60)), 0.56, 0.56, 0.07, 8, "brass")
+    # Cylindrical proclamation drum with dual warm-lit backlit poster bands & brass trim
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 1.72)), 0.48, 0.48, 2.18, 10, "newsprint", smooth=True)
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 1.18)), 0.492, 0.492, 0.78, 10, "shop_glow", smooth=True)
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 2.26)), 0.492, 0.492, 0.78, 10, "shop_glow", smooth=True)
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 1.72)), 0.508, 0.508, 0.09, 10, "post_green")  # mid divider band
+    for ang_deg in (0, 90, 180, 270):
+        ang = math.radians(ang_deg)
+        px, py = math.cos(ang) * 0.49, math.sin(ang) * 0.49
+        mb_mc.add_box(px - 0.045, px + 0.045, py - 0.045, py + 0.045, 0.62, 2.82, "post_green")
+    # Ornate scalloped eave ring, dome cap & brass spire finial
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 2.86)), 0.56, 0.68, 0.14, 10, "post_green")
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 2.97)), 0.70, 0.64, 0.10, 10, "brass")
+    mb_mc.add_uv_sphere(Vector((0.0, 0.0, 3.04)), 0.56, 8, 5, "post_green", smooth=True)
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 3.62)), 0.14, 0.04, 0.30, 8, "brass")
+    mb_mc.add_cylinder(Vector((0.0, 0.0, 3.92)), 0.035, 0.01, 0.38, 6, "iron")
+    morris_mesh = mb_mc.build_mesh_datablock()
+
+    for idx, side in enumerate((1.0, -1.0)):
+        mx = 44.8
+        link_instance(col, f"MorrisColumn_{idx:02d}", morris_mesh, Vector((mx, side * 7.55, slope_z(mx) + SIDEWALK_H)))
+
+    # --- 2. Sunburst-Ribbed Cast-Iron Street Bin (shared mesh, 4 instances) ---
+    mb_bin = MeshBuilder("Mesh_SunburstBin", mats, uv_scale=1.0)
+    mb_bin.add_cylinder(Vector((0.0, 0.0, 0.05)), 0.24, 0.22, 0.16, 6, "iron")  # z: -0.03..0.13
+    mb_bin.add_cylinder(Vector((0.0, 0.0, 0.48)), 0.21, 0.24, 0.72, 6, "iron")
+    # Sunburst vertical brass ribs & top solar collar
+    mb_bin.add_box(-0.245, 0.245, -0.02, 0.02, 0.14, 0.82, "aged_copper")
+    mb_bin.add_box(-0.02, 0.02, -0.245, 0.245, 0.14, 0.82, "aged_copper")
+    mb_bin.add_cylinder(Vector((0.0, 0.0, 0.85)), 0.26, 0.26, 0.06, 6, "brass")
+    mb_bin.add_cylinder(Vector((0.0, 0.0, 1.02)), 0.24, 0.08, 0.16, 6, "iron")  # rain hood
+    bin_mesh = mb_bin.build_mesh_datablock()
+
+    bin_coords = [(10.5, 7.35), (10.5, -7.35), (30.5, 7.35), (49.0, 7.35)]
+    for idx, (bx, by) in enumerate(bin_coords):
+        link_instance(col, f"SunburstBin_{idx:02d}", bin_mesh, Vector((bx, by, slope_z(bx) + SIDEWALK_H)))
+
+    # --- 3. Granite Curb Bollard with Brass Sunburst Collar (shared mesh, 8 instances along |Y|=5.42m) ---
+    mb_bol = MeshBuilder("Mesh_GraniteBollard", mats, uv_scale=1.0)
+    mb_bol.add_cylinder(Vector((0.0, 0.0, 0.08)), 0.17, 0.15, 0.22, 6, "dark_stone")  # z: -0.03..0.19
+    mb_bol.add_cylinder(Vector((0.0, 0.0, 0.50)), 0.13, 0.11, 0.64, 6, "ashlar")
+    mb_bol.add_cylinder(Vector((0.0, 0.0, 0.83)), 0.125, 0.125, 0.05, 6, "brass")
+    mb_bol.add_cylinder(Vector((0.0, 0.0, 0.91)), 0.11, 0.05, 0.12, 6, "dark_stone")
+    bollard_mesh = mb_bol.build_mesh_datablock()
+
+    b_idx = 0
+    for bx in (15.2, 20.8, 35.2, 40.8):
+        bz = slope_z(bx) + SIDEWALK_H
+        for side in (-1.0, 1.0):
+            link_instance(col, f"GraniteBollard_{b_idx:02d}", bollard_mesh, Vector((bx, side * 5.42, bz)))
+            b_idx += 1
+
+    # --- 4. Elevated Wrought-Iron Tram/Telegraph Catenary Poles (|Y| = 8.05m >= 7.5m, 6 instances + wires) ---
+    mb_pole = MeshBuilder("Mesh_CatenaryPole", mats, uv_scale=0.8)
+    # Grounded stepped pedestal (-0.04m embed) + tall tapered wrought-iron shaft (Z = 0..9.35m)
+    mb_pole.add_cylinder(Vector((0.0, 0.0, 0.20)), 0.20, 0.16, 0.48, 6, "dark_stone")
+    mb_pole.add_cylinder(Vector((0.0, 0.0, 0.72)), 0.14, 0.11, 0.58, 6, "iron")
+    mb_pole.add_cylinder(Vector((0.0, 0.0, 1.04)), 0.13, 0.11, 0.08, 6, "brass")
+    mb_pole.add_cylinder(Vector((0.0, 0.0, 5.18)), 0.085, 0.055, 8.20, 6, "iron")
+    mb_pole.add_cylinder(Vector((0.0, 0.0, 9.38)), 0.075, 0.02, 0.26, 6, "brass")
+    # Cantilevered wrought-iron telegraph/tram bracket arm extending toward avenue (-Y local) at Z = 8.45m
+    mb_pole.add_box(-0.03, 0.03, -1.20, 0.05, 8.42, 8.49, "iron")
+    mb_pole.add_box(-0.025, 0.025, -0.78, 0.04, 7.98, 8.04, "iron")
+    mb_pole.add_box(-0.025, 0.025, -0.78, -0.72, 7.98, 8.45, "iron")
+    # Porcelain telegraph insulators along bracket arm
+    for iy in (-0.45, -0.82, -1.14):
+        mb_pole.add_cylinder(Vector((0.0, iy, 8.55)), 0.042, 0.035, 0.11, 6, "porcelain")
+    pole_mesh = mb_pole.build_mesh_datablock()
+
+    pole_xs = (8.8, 28.2, 47.6)
+    p_idx = 0
+    for px in pole_xs:
+        pz = slope_z(px) + SIDEWALK_H
+        for side in (1.0, -1.0):
+            rot_z = 0.0 if side > 0 else math.pi
+            link_instance(col, f"CatenaryPole_{p_idx:02d}", pole_mesh, Vector((px, side * 8.05, pz)), rot_z=rot_z)
+            p_idx += 1
+
+    # Longitudinal converging telegraph/tram catenary guide wires spanning X=8.8..47.6m at |Y|=6.91m & 7.23m
+    mb_wires = MeshBuilder("Avenue_TelegraphCatenaryWires", mats, uv_scale=1.0)
+    for side in (-1.0, 1.0):
+        for wy in (side * 6.91, side * 7.23):
+            mb_wires.add_box(8.8, 47.6, wy - 0.015, wy + 0.015, SIDEWALK_H + 8.56, SIDEWALK_H + 8.59, "iron", slope_follow=True)
+    mb_wires.finalize(col)
 
 
 def export_glb():
@@ -1462,7 +1713,7 @@ def run_3c_and_grounding_audit():
                 obj_min_z = co.z
 
         # Check every instanced street prop for exact grounding against slope_z(obj.location.x) + SIDEWALK_H
-        if any(obj.name.startswith(p) for p in ("StreetLamp_", "CornerPier_", "StreetBench_", "NewsBox_")):
+        if any(obj.name.startswith(p) for p in ("StreetLamp_", "CornerPier_", "StreetBench_", "NewsBox_", "StonePlanter_", "MorrisColumn_", "SunburstBin_", "GraniteBollard_", "CatenaryPole_")):
             audited_props += 1
             expected_gnd = slope_z(obj.location.x) + SIDEWALK_H
             gap = obj_min_z - expected_gnd
@@ -1473,7 +1724,7 @@ def run_3c_and_grounding_audit():
     size_bytes = os.path.getsize(OUTPUT_GLB) if os.path.exists(OUTPUT_GLB) else 0
     g_min = (min_b.x, min_b.z, -max_b.y)
     g_max = (max_b.x, max_b.z, -min_b.y)
-    print("=== ImperialAvenueKit.glb Round 12 — Final Size Optimization (< 1.90 MB) & Sign-Off ===")
+    print("=== ImperialAvenueKit.glb Round 16 — Harmonized MemoryFade Skirts, Tram Rails & Lit Morris Posters ===")
     print(f"Output                 : {OUTPUT_GLB}")
     print(f"3C Clear Roadway Width : {ROAD_HALF_W * 2.0:.2f} m (PASS >= 10.0m)")
     print(f"3C Sidewalk / Curb Step: {SIDEWALK_H:.2f} m / {CURB_TOP_H:.2f} m (PASS <= 0.16m)")
@@ -1520,16 +1771,19 @@ def main():
     build_timber_eaves_shop(col, mats, "Facade_South_Timber_01", 21.0, 28.5, side=-1.0, depth=5.4, decorate_west_gable=True)
     build_tatsuno_arcade(col, mats, "Facade_South_RedBrick_02", 41.0, 48.5, side=-1.0, depth=5.8, floors=3, decorate_west_gable=True)
 
-    # North facades
+    # North facades (share identical 7.0m RedBrick template between 01 and 03 for glTF size efficiency)
     build_timber_eaves_shop(col, mats, "Facade_North_Timber_01", 0.0, 8.0, side=1.0, depth=5.4, decorate_west_gable=True)
-    build_tatsuno_arcade(col, mats, "Facade_North_RedBrick_01", 8.0, 15.0, side=1.0, depth=5.8, floors=3)
+    north_rb_7m = build_tatsuno_arcade(col, mats, "Mesh_NorthRedBrick_7m", 0.0, 7.0, side=1.0, depth=5.8, floors=3, local_template=True)
+    link_instance(col, "Facade_North_RedBrick_01", north_rb_7m, Vector((8.0, 0.0, slope_z(11.5))))
     build_tatsuno_arcade(col, mats, "Facade_North_RedBrick_02", 21.0, 28.5, side=1.0, depth=5.8, floors=3, decorate_west_gable=True)
     build_timber_eaves_shop(col, mats, "Facade_North_Timber_02", 28.5, 35.0, side=1.0, depth=5.4)
     build_timber_eaves_shop(col, mats, "Facade_North_Timber_03", 41.0, 48.0, side=1.0, depth=5.4, decorate_west_gable=True)
-    build_tatsuno_arcade(col, mats, "Facade_North_RedBrick_03", 48.0, 55.0, side=1.0, depth=5.8, floors=3)
+    link_instance(col, "Facade_North_RedBrick_03", north_rb_7m, Vector((48.0, 0.0, slope_z(51.5))))
 
     build_micro_pockets(col, mats)
     build_memory_fade_shells(col, mats)
+    build_overhead_festoons_and_planters(col, mats)
+    build_round15_historical_furniture(col, mats)
 
     export_glb()
     run_3c_and_grounding_audit()

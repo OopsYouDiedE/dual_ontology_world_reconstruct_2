@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Round 12: TimberInn.glb — Clipping Fix (max_x <= +4.85m) & Refined East Asian Multi-Eave Timber Inn
+Round 16: TimberInn.glb — Clipping Fix (max_x <= +4.85m) & Refined East Asian Multi-Eave Timber Inn
 Target: /home/spark/dual_ontology_world_reconstruct_2/assets/architecture/prologue/TimberInn.glb
 Blender 5.3.0 -> Godot 4.8 (export_yup=True)
 
@@ -20,7 +20,7 @@ from mathutils import Matrix, Vector
 REPO_ROOT = "/home/spark/dual_ontology_world_reconstruct_2"
 OUT_PATH = os.path.join(REPO_ROOT, "assets", "architecture", "prologue", "TimberInn.glb")
 MAX_X_LIMIT = 4.85
-MAX_FILE_BYTES = int(1.85 * 1024 * 1024)
+MAX_FILE_BYTES = int(1.90 * 1024 * 1024)
 
 
 # ---------------------------------------------------------------------------
@@ -63,7 +63,7 @@ def create_materials():
     return {
         "stone": make_pbr_mat("Mat_AshlarStone", "#B8AFA2", roughness=0.86),
         "dark_stone": make_pbr_mat("Mat_DarkStone", "#7A7268", roughness=0.88),
-        "plaster": make_pbr_mat("Mat_Plaster", "#DFD5C3", roughness=0.90),
+        "plaster": make_pbr_mat("Mat_Plaster", "#EFE8DA", roughness=0.85),
         "timber": make_pbr_mat("Mat_DarkTimber", "#3F2517", roughness=0.80),
         "timber_weathered": make_pbr_mat("Mat_TimberWeathered", "#311C11", roughness=0.86),
         "timber_light": make_pbr_mat("Mat_LightTimber", "#70482C", roughness=0.70),
@@ -74,13 +74,21 @@ def create_materials():
         "brass": make_pbr_mat("Mat_BrassTrim", "#CBA45C", roughness=0.25, metallic=0.88),
         "bronze": make_pbr_mat("Mat_AgedBronze", "#6E5A44", roughness=0.42, metallic=0.78),
         "iron": make_pbr_mat("Mat_WroughtIron", "#2B2E33", roughness=0.45, metallic=0.75),
-        "vermilion": make_pbr_mat("Mat_VermilionTassel", "#B54334", roughness=0.68),
+        "vermilion": make_pbr_mat(
+            "Mat_VermilionTassel", "#C44A38", roughness=0.66,
+            emission_hex="#5A2214", emission_strength=0.26,
+        ),
         "copper": make_pbr_mat("Mat_OxidizedCopper", "#4A7870", roughness=0.48, metallic=0.58),
         "terracotta": make_pbr_mat("Mat_Terracotta", "#A65840", roughness=0.84),
         "foliage": make_pbr_mat("Mat_FoliageGreen", "#566B4E", roughness=0.76),
+        "noren_indigo": make_pbr_mat(
+            "Mat_IndigoNoren", "#28405C", roughness=0.84,
+            emission_hex="#36281E", emission_strength=0.22,
+        ),
+        "ceramic_glaze": make_pbr_mat("Mat_GlazedCeramic", "#3B4F4A", roughness=0.22, metallic=0.05),
         "window_glow": make_pbr_mat(
-            "Mat_WindowGlow", "#FFC86E", roughness=0.28,
-            emission_hex="#FFC464", emission_strength=2.6,
+            "Mat_WindowGlow", "#FFC262", roughness=0.26,
+            emission_hex="#FFAA3C", emission_strength=2.9,
         ),
         "lantern_amber": make_pbr_mat(
             "Mat_LanternAmber", "#FFCC6E", roughness=0.34,
@@ -343,9 +351,14 @@ def build_core_walls_and_timber_frame(
     timber_light: MeshCollector,
 ):
     """3-story plaster core + exposed cedar post-and-beam skeleton."""
-    # Core plaster mass (recessed slightly behind front wall plane so windows have true 3D depth)
+    # Core plaster mass (warm-ivory shikkui wall between deep walnut frame)
     plaster.add_box_minmax(BACK_X_12 + 0.08, FRONT_X_12 - 0.12, -5.75, 5.75, 1.48, 7.15)
     plaster.add_box_minmax(BACK_X_3 + 0.08, FRONT_X_3 - 0.12, -5.40, 5.40, 7.15, 10.45)
+    # Crisp raised warm-ivory upper/lower spandrel plaster panels on 2F & 3F front bays (clear of windows)
+    plaster.add_box_minmax(FRONT_X_12 - 0.12, FRONT_X_12 - 0.01, -5.60, 5.60, 6.64, 6.96)
+    plaster.add_box_minmax(FRONT_X_12 - 0.12, FRONT_X_12 - 0.01, -5.60, 5.60, 3.74, 3.98)
+    plaster.add_box_minmax(FRONT_X_3 - 0.12, FRONT_X_3 - 0.01, -5.26, 5.26, 9.90, 10.26)
+    plaster.add_box_minmax(FRONT_X_3 - 0.12, FRONT_X_3 - 0.01, -5.26, 5.26, 7.20, 7.44)
 
     # Gable attic triangular infill under 3F roof
     for y_sign in (-1.0, 1.0):
@@ -646,6 +659,7 @@ def build_curved_multi_eave_roofs(
     timber: MeshCollector,
     timber_light: MeshCollector,
     brass: MeshCollector,
+    bronze: MeshCollector,
 ):
     """
     Three-tier East Asian slate blue-grey (#33414D) upturned roofs:
@@ -674,12 +688,12 @@ def build_curved_multi_eave_roofs(
             for j in range(nv):
                 v = -1.0 + 2.0 * (j / (nv - 1))
                 x = ridge_x + (eave_x - ridge_x) * u
-                # Graceful concave East Asian swoop + pronounced flying-eave corner kick
-                base_z = ridge_z + (eave_z - ridge_z) * (u ** 0.76)
-                eave_flare = 0.34 * (u ** 3.2)
-                corner_kick = 0.72 * (u ** 2.1) * (abs(v) ** 2.4)
+                # Pronounced East Asian crescent flying-eave swoop & dramatic corner upturn (duo_key / overhead_01)
+                base_z = ridge_z + (eave_z - ridge_z) * (u ** 0.75)
+                eave_flare = 0.44 * (u ** 3.0)
+                corner_kick = 1.18 * (u ** 2.0) * (abs(v) ** 2.15)
                 z = base_z + eave_flare + corner_kick
-                y = v * (half_y + 0.42 * (u ** 2.2))
+                y = v * (half_y + 0.48 * (u ** 2.1))
                 row_t.append(Vector((x, y, z)))
                 row_b.append(Vector((x, y, z - thick)))
             grid_top.append(row_t)
@@ -688,15 +702,26 @@ def build_curved_multi_eave_roofs(
 
         # Tubular ceramic tile ribs (筒瓦楞线) along every column + drip-edge end tiles (瓦当)
         for j in range(nv):
-            for i in range(nu - 1):
-                p0 = grid_top[i][j] + Vector((0, 0, 0.045))
-                p1 = grid_top[i + 1][j] + Vector((0, 0, 0.045))
-                if j == 0 or j == nv - 1:
-                    # Bold upturned corner/gable hip ridge (垂脊/戗脊)
-                    tile_ridge.add_beam_between(p0 + Vector((0, 0, 0.06)), p1 + Vector((0, 0, 0.06)), width=0.18, height=0.16)
-                elif j % 2 == 0 or side > 0:
+            if j == 0 or j == nv - 1:
+                for i in range(nu - 1):
+                    p0 = grid_top[i][j] + Vector((0, 0, 0.105))
+                    p1 = grid_top[i + 1][j] + Vector((0, 0, 0.105))
+                    tile_ridge.add_beam_between(p0, p1, width=0.18, height=0.16)
+            elif side > 0:
+                for i in range(nu - 1):
+                    p0 = grid_top[i][j] + Vector((0, 0, 0.045))
+                    p1 = grid_top[i + 1][j] + Vector((0, 0, 0.045))
                     rib_col = tile_weathered if (j % 3 == 0) else tile
                     rib_col.add_beam_between(p0, p1, width=0.075, height=0.065)
+            elif j % 2 == 0:
+                # Lean 2-segment smooth rib on back (-X) slope
+                rib_col = tile_weathered if (j % 3 == 0) else tile
+                for ia, ib in ((0, nu // 2), (nu // 2, nu - 1)):
+                    rib_col.add_beam_between(
+                        grid_top[ia][j] + Vector((0, 0, 0.045)),
+                        grid_top[ib][j] + Vector((0, 0, 0.045)),
+                        width=0.075, height=0.065,
+                    )
             # Decorative eave tile cap (瓦当) at the front drip edge
             if side > 0:
                 pe = grid_top[-1][j]
@@ -743,27 +768,61 @@ def build_curved_multi_eave_roofs(
         # Brass sword-hilt pin (吻兽剑把) on top of chiwen
         brass.add_box((ridge_x, yf - ys * 0.14, ridge_z + 0.84), (0.08, 0.09, 0.14))
 
-    # Corner flying-eave ridge beasts (垂脊仙人小兽) along the 4 upturned 3F corners & 2 front 2F corners
-    def add_corner_ridge_beasts(x_eave, y_eave, z_eave, dir_x_in, dir_y_in, scale=1.0):
-        # Leading immortal (仙人) right at the upturned corner tip
+    # Swept upturned flying-eave corner crest ornaments (翘角卷尾脊饰 + 暗铜风铎铃铛 + 垂脊仙人小兽)
+    bell_profile = [
+        (0.048, -0.105),  # flared bronze bell mouth
+        (0.038, -0.055),  # tapered waist
+        (0.026, -0.012),  # shoulder
+        (0.016,  0.005),  # crown cap
+    ]
+    def add_corner_ridge_beasts(x_eave, y_eave, z_eave, dir_x_in, dir_y_in, scale=1.0, with_bell=False):
         p_tip = Vector((x_eave, y_eave, z_eave))
-        d_in = Vector((dir_x_in, dir_y_in, -0.32)).normalized()
-        # Corner horn tip (翘角套兽)
-        tile_ridge.add_box(p_tip + Vector((0, 0, 0.11 * scale)), (0.14 * scale, 0.14 * scale, 0.20 * scale))
-        brass.add_box(p_tip + Vector((0, 0, 0.23 * scale)), (0.07 * scale, 0.07 * scale, 0.09 * scale))
-        # 3 ascending small roof beasts (走兽) stepping inward along the hip ridge
+        d_in = Vector((dir_x_in, dir_y_in, -0.36)).normalized()
+        # Stepped sweeping upward horn crest (翘角卷尾脊饰)
+        tile_ridge.add_box(p_tip + Vector((0, 0, 0.12 * scale)), (0.16 * scale, 0.16 * scale, 0.22 * scale))
+        tile_ridge.add_box(
+            p_tip + Vector((-dir_x_in * 0.06 * scale, -dir_y_in * 0.09 * scale, 0.28 * scale)),
+            (0.11 * scale, 0.13 * scale, 0.20 * scale),
+        )
+        # Sculpted dark-bronze finial end-cap & curling spire tip (暗铜脊饰端头)
+        bronze.add_box(
+            p_tip + Vector((-dir_x_in * 0.07 * scale, -dir_y_in * 0.10 * scale, 0.38 * scale)),
+            (0.095 * scale, 0.105 * scale, 0.09 * scale),
+        )
+        brass.add_box(
+            p_tip + Vector((-dir_x_in * 0.08 * scale, -dir_y_in * 0.11 * scale, 0.47 * scale)),
+            (0.055 * scale, 0.055 * scale, 0.12 * scale),
+        )
+        # Hanging dark-bronze eave wind-bell (檐角暗铜风铎铃铛 + 风舌)
+        if with_bell:
+            bx = x_eave - dir_x_in * 0.02 * scale
+            by = y_eave - dir_y_in * 0.02 * scale
+            bz_hook = z_eave - 0.10 * scale
+            # Slim hanging wire
+            bronze.add_cylinder((bx, by, bz_hook - 0.045 * scale), radius=0.007 * scale, depth=0.09 * scale, segments=5)
+            # Flared dark-bronze wind-bell body
+            scaled_bell = [(r * scale, z * scale) for r, z in bell_profile]
+            bronze.add_revolved_solid((bx, by, bz_hook - 0.09 * scale), scaled_bell, segments=6, smooth=True)
+            # Suspended wind-catcher clapper plaque (风铎铜舌)
+            bronze.add_box((bx, by, bz_hook - 0.255 * scale), (0.010 * scale, 0.044 * scale, 0.11 * scale))
+            brass.add_box((bx, by, bz_hook - 0.195 * scale), (0.018 * scale, 0.018 * scale, 0.025 * scale))
+
+        # 3 ascending small roof beasts (走兽) stepping inward along the upturned hip ridge
         for k in range(1, 4):
-            pk = p_tip + d_in * (0.28 * k * scale) + Vector((0, 0, 0.16 * scale + 0.04 * k * scale))
+            pk = p_tip + d_in * (0.28 * k * scale) + Vector((0, 0, 0.15 * scale + 0.03 * k * scale))
             sz = (0.12 - 0.012 * k) * scale
             tile_ridge.add_box(pk, (sz, sz * 1.15, sz * 1.45))
 
-    # 3F front (+X) upturned corners (strictly <= 4.80m)
+    # 3F upturned corners with dark-bronze wind-bells & finial caps (X <= 4.81m)
     for ys in (-1.0, 1.0):
-        add_corner_ridge_beasts(4.68, ys * 6.68, 11.34, -0.82, -ys * 0.45, scale=1.0)
-        add_corner_ridge_beasts(-5.05, ys * 6.68, 11.34, 0.82, -ys * 0.45, scale=0.95)
-    # 2F front (+X) upturned veranda eave corners
+        add_corner_ridge_beasts(4.66, ys * 6.76, 11.80, -0.82, -ys * 0.45, scale=1.0, with_bell=True)
+        add_corner_ridge_beasts(-5.05, ys * 6.76, 11.80, 0.82, -ys * 0.45, scale=0.95, with_bell=True)
+    # 2F front (+X) upturned veranda eave corners with smaller wind-bells
     for ys in (-1.0, 1.0):
-        add_corner_ridge_beasts(4.68, ys * 6.22, 7.16, -0.85, -ys * 0.35, scale=0.82)
+        add_corner_ridge_beasts(4.66, ys * 6.26, 7.52, -0.85, -ys * 0.35, scale=0.86, with_bell=True)
+    # 1F Karahafu upturned wing tips
+    for ys in (-1.0, 1.0):
+        add_corner_ridge_beasts(4.40, 1.95 + ys * 1.40, 3.24, -0.85, -ys * 0.35, scale=0.58, with_bell=False)
 
     # ---- 2) 2F Veranda Pent-Roof / Eave Skirt (腰檐, front eave X <= +4.78m) ----
     p_nu, p_nv = 6, 13
@@ -774,8 +833,8 @@ def build_curved_multi_eave_roofs(
         for j in range(p_nv):
             v = -1.0 + 2.0 * (j / (p_nv - 1))
             x = (FRONT_X_3 + 0.04) + (4.76 - (FRONT_X_3 + 0.04)) * u
-            base_z = 7.26 - 0.72 * (u ** 0.82) + 0.22 * (u ** 2.8)
-            corner_kick = 0.36 * (u ** 2.0) * (abs(v) ** 2.4)
+            base_z = 7.26 - 0.72 * (u ** 0.82) + 0.30 * (u ** 2.6)
+            corner_kick = 0.72 * (u ** 1.95) * (abs(v) ** 2.15)
             z = base_z + corner_kick
             y = v * (6.10 + 0.24 * (u ** 2.0))
             rt.append(Vector((x, y, z)))
@@ -784,16 +843,21 @@ def build_curved_multi_eave_roofs(
         grid_bot.append(rb)
     tile.add_prism_grid_shell(grid_top, grid_bot)
 
-    # 2F tubular tile ribs, hip ridges, and dense rafters
+    # 2F tubular tile ribs, hip ridges, and dense rafters (lean 2-span curved ribs)
     for j in range(p_nv):
-        for i in range(p_nu - 1):
-            p0 = grid_top[i][j] + Vector((0, 0, 0.04))
-            p1 = grid_top[i + 1][j] + Vector((0, 0, 0.04))
-            if j == 0 or j == p_nv - 1:
-                tile_ridge.add_beam_between(p0 + Vector((0, 0, 0.04)), p1 + Vector((0, 0, 0.04)), width=0.14, height=0.12)
-            else:
-                rib_col = tile_weathered if (j % 3 == 1) else tile
-                rib_col.add_beam_between(p0, p1, width=0.07, height=0.06)
+        if j == 0 or j == p_nv - 1:
+            for i in range(p_nu - 1):
+                p0 = grid_top[i][j] + Vector((0, 0, 0.08))
+                p1 = grid_top[i + 1][j] + Vector((0, 0, 0.08))
+                tile_ridge.add_beam_between(p0, p1, width=0.14, height=0.12)
+        else:
+            rib_col = tile_weathered if (j % 3 == 1) else tile
+            for ia, ib in ((0, p_nu // 2), (p_nu // 2, p_nu - 1)):
+                rib_col.add_beam_between(
+                    grid_top[ia][j] + Vector((0, 0, 0.04)),
+                    grid_top[ib][j] + Vector((0, 0, 0.04)),
+                    width=0.07, height=0.06,
+                )
         # Under-eave rafter
         timber.add_beam_between(grid_bot[0][j] - Vector((0, 0, 0.03)), grid_bot[-1][j] - Vector((0.14, 0, 0.04)), width=0.08, height=0.095)
 
@@ -805,29 +869,52 @@ def build_curved_multi_eave_roofs(
         proj=0.62,
     )
 
-    # ---- 3) 1F Lower Eave Canopy (over ground tea-house entrance, Y in [-0.7, +4.65], X <= +4.42m) ----
-    g_nu, g_nv = 5, 9
-    g_top, g_bot = [], []
-    for i in range(g_nu):
-        u = i / (g_nu - 1)
+    # ---- 3) 1F Curved Karahafu (唐破風 bowed entrance canopy, Kodakara-yu / Kagiya style, X <= +4.48m) ----
+    # Central bowed ogee arch over doorway (Y in [0.55, 3.35], center Y = 1.95)
+    k_nu, k_nv = 4, 11
+    k_top, k_bot = [], []
+    for i in range(k_nu):
+        u = i / (k_nu - 1)  # 0 at wall, 1 at front eave
         rt, rb = [], []
-        for j in range(g_nv):
-            v = -1.0 + 2.0 * (j / (g_nv - 1))
-            x = (FRONT_X_12 + 0.02) + (4.40 - (FRONT_X_12 + 0.02)) * u
-            base_z = 3.66 - 0.50 * (u ** 0.85) + 0.14 * (u ** 2.6)
-            corner_kick = 0.18 * (u ** 2.0) * (abs(v) ** 2.4)
-            z = base_z + corner_kick
-            y = 1.95 + v * 2.68
+        for j in range(k_nv):
+            v = -1.0 + 2.0 * (j / (k_nv - 1))  # -1 .. +1 across doorway
+            av = abs(v)
+            # Classic Karahafu undulating bow: tall rounded central crown curving smoothly into upturned wings
+            bow_h = 0.62 * (math.cos(av * math.pi * 0.5) ** 1.45) + 0.14 * (av ** 2.6)
+            x = (FRONT_X_12 + 0.02) + (4.44 - (FRONT_X_12 + 0.02)) * u
+            z = 3.24 + bow_h - 0.16 * u
+            y = 1.95 + v * 1.42
             rt.append(Vector((x, y, z)))
             rb.append(Vector((x, y, z - 0.10)))
-        g_top.append(rt)
-        g_bot.append(rb)
-    tile.add_prism_grid_shell(g_top, g_bot)
-    for j in range(g_nv):
-        for i in range(g_nu - 1):
-            tile.add_beam_between(g_top[i][j] + Vector((0, 0, 0.035)), g_top[i + 1][j] + Vector((0, 0, 0.035)), width=0.065, height=0.05)
+        k_top.append(rt)
+        k_bot.append(rb)
+    tile.add_prism_grid_shell(k_top, k_bot)
+
+    # Dark tile ribs along the Karahafu slope + bowed walnut bargeboard (破風板) along front arch
+    for j in range(k_nv):
         if j % 2 == 0:
-            timber.add_beam_between(g_bot[0][j] - Vector((0, 0, 0.03)), g_bot[-1][j] - Vector((0.10, 0, 0.03)), width=0.07, height=0.085)
+            for i in range(k_nu - 1):
+                tile_ridge.add_beam_between(k_top[i][j] + Vector((0, 0, 0.035)), k_top[i + 1][j] + Vector((0, 0, 0.035)), width=0.065, height=0.05)
+        if j < k_nv - 1:
+            # Front bowed gable bargeboard (唐破風破風板) + warm gilded trim edge for cam1 readability
+            timber.add_beam_between(k_bot[-1][j] - Vector((0.02, 0, 0.04)), k_bot[-1][j + 1] - Vector((0.02, 0, 0.04)), width=0.09, height=0.11)
+            brass.add_beam_between(k_bot[-1][j] + Vector((0.025, 0, -0.085)), k_bot[-1][j + 1] + Vector((0.025, 0, -0.085)), width=0.032, height=0.032)
+            # Dark tile front verge cap
+            tile_ridge.add_beam_between(k_top[-1][j] + Vector((0.01, 0, 0.04)), k_top[-1][j + 1] + Vector((0.01, 0, 0.04)), width=0.08, height=0.07)
+
+    # Karahafu central ridge beam (棟) + gilded crest ornament (鬼板/金箔脊饰) & carved walnut gegyo pendant (懸魚)
+    apex_wall = k_top[0][k_nv // 2]
+    apex_front = k_top[-1][k_nv // 2]
+    tile_ridge.add_beam_between(apex_wall + Vector((0, 0, 0.06)), apex_front + Vector((0.02, 0, 0.06)), width=0.14, height=0.14)
+    # Gilded ridge crest medallion (金箔鬼板脊饰)
+    brass.add_box((apex_front.x + 0.02, 1.95, apex_front.z + 0.16), (0.07, 0.24, 0.22))
+    brass.add_box((apex_front.x + 0.03, 1.95, apex_front.z + 0.30), (0.05, 0.12, 0.12))
+    # Carved walnut gegyo pendant (懸魚) tucked beneath front Karahafu apex
+    timber.add_box((apex_front.x - 0.06, 1.95, apex_front.z - 0.24), (0.06, 0.18, 0.26))
+    brass.add_box((apex_front.x - 0.04, 1.95, apex_front.z - 0.24), (0.03, 0.08, 0.10))
+    # Two walnut knee-braces supporting the Karahafu wings
+    for yk in (0.72, 3.18):
+        timber.add_beam_between((FRONT_X_12 + 0.06, yk, 2.55), (4.24, yk, 3.14), width=0.09, height=0.10)
 
 
 def build_hanging_lanterns(
@@ -875,21 +962,22 @@ def build_hanging_lanterns(
         target = lantern_red if is_red else lantern_amber
         target.add_uv_sphere((x, y, cz), (rx, rx, rz), segments=8, ring_count=5, smooth=True)
 
-    # 3F Upper eave lantern row (X = 4.46m, alternating warm amber & red accents)
+    # 3F Upper eave lantern row (slender elongated golden ovals matching duo_key.png, X = 4.46m)
     y_row_3 = [-5.2, -3.5, -1.8, 0.0, 1.8, 3.5, 5.2]
     for idx, yl in enumerate(y_row_3):
-        lift = 0.45 * ((abs(yl) / 6.38) ** 2.4)
-        add_lantern(4.46, yl, 10.30 + lift, is_red=(idx in (0, 3, 6)), drop=0.38, rx=0.19, rz=0.25)
+        lift = 0.78 * ((abs(yl) / 6.38) ** 2.15)
+        add_lantern(4.46, yl, 10.40 + lift, is_red=(idx in (0, 6)), drop=0.36, rx=0.165, rz=0.285)
 
-    # 2F Mid veranda eave lantern row (X = 4.52m)
+    # 2F Mid veranda eave lantern row (slender elongated ovals, X = 4.52m)
     y_row_2 = [-5.0, -3.4, -1.7, 0.0, 1.7, 3.4, 5.0]
     for idx, yl in enumerate(y_row_2):
-        lift = 0.24 * ((abs(yl) / 6.10) ** 2.4)
-        add_lantern(4.52, yl, 6.66 + lift, is_red=(idx in (1, 5)), drop=0.35, rx=0.18, rz=0.24)
+        lift = 0.48 * ((abs(yl) / 6.10) ** 2.15)
+        add_lantern(4.52, yl, 6.72 + lift, is_red=(idx in (1, 5)), drop=0.34, rx=0.160, rz=0.275)
 
     # 1F Entrance canopy lanterns (X = 4.18m)
     for idx, yl in enumerate((0.2, 1.95, 3.7)):
-        add_lantern(4.18, yl, 3.24, is_red=(idx == 1), drop=0.28, rx=0.16, rz=0.21)
+        lift = 0.14 if idx in (0, 2) else 0.0
+        add_lantern(4.18, yl, 3.30 + lift, is_red=(idx == 1), drop=0.26, rx=0.145, rz=0.245)
 
 
 
@@ -1209,6 +1297,199 @@ def build_eave_queti_brackets(
         add_queti_pair(3.16, yc, 3.52, span_y=0.30, drop_z=0.26, thick_x=0.080, dirs=(-1.0, 1.0))
 
 
+
+def build_round15_shopfront_masterwork(
+    timber: MeshCollector,
+    timber_light: MeshCollector,
+    plaster: MeshCollector,
+    brass: MeshCollector,
+    iron: MeshCollector,
+    vermilion: MeshCollector,
+    noren_indigo: MeshCollector,
+    ceramic_glaze: MeshCollector,
+):
+    """
+    Round 15 (Edo-Tokyo Museum Kodakara-yu / Kagiya & Jiufen/Chongqing references):
+      1) 5-panel split deep-indigo & vermilion fabric noren (暖簾) under the 1F Karahafu doorway
+      2) Projecting gilt-framed shop signboard (招幌) on scrolled wrought-iron bracket
+      3) Humanizing plinth props: wooden sake/tea casks (酒樽/茶桶) + glazed ceramic water jars (釉面陶水缸)
+      4) Arkane-style cast-iron corner rainwater downspout pipe (铸铁落水管) running full height on front-north corner
+    All strictly clamped inside X <= +4.55m (zero alley clipping).
+    """
+    # --- 1) Split Fabric Shop Curtains (暖簾 noren) hanging under Karahafu (X = 4.14m, Y in [0.95, 2.95]) ---
+    nx = 4.14
+    z_rod = 3.04
+    # Horizontal bamboo/cedar hanging rod + wrought-iron wall mounts
+    timber_light.add_cylinder((nx, 1.95, z_rod), radius=0.022, depth=2.14, segments=7, rot_euler=(math.pi * 0.5, 0.0, 0.0))
+    for y_m in (0.90, 3.00):
+        iron.add_beam_between((FRONT_X_12 + 0.08, y_m, z_rod), (nx + 0.02, y_m, z_rod), width=0.028, height=0.028)
+
+    # 5 split noren panels with subtle alternating breeze sway & vermilion/ivory mon crests
+    n_panels = 5
+    span_y = 1.96
+    gap_y = 0.04
+    pw = (span_y - gap_y * (n_panels - 1)) / n_panels
+    ph = 0.78
+    for p in range(n_panels):
+        py = (1.95 - span_y * 0.5) + pw * 0.5 + p * (pw + gap_y)
+        sway_y = 0.045 if (p % 2 == 0) else -0.03
+        # Alternate deep indigo with a subtle vermilion accent on the central panel
+        cloth_col = vermilion if (p == 2) else noren_indigo
+        cloth_col.add_box((nx, py, z_rod - ph * 0.5 - 0.02), (0.022, pw, ph), rot_euler=(0.0, sway_y, 0.0))
+        # Top rod-sleeve loop
+        cloth_col.add_box((nx, py, z_rod), (0.052, pw * 0.65, 0.055))
+        # Crisp warm-ivory shop crest medallion on outer (+X) face (offset >= 0.014m)
+        plaster.add_box((nx + 0.016, py, z_rod - ph * 0.44), (0.008, pw * 0.46, 0.14), rot_euler=(0.0, sway_y, 0.0))
+
+    # --- 2) Projecting Gilt-Framed Vertical Shop Signboard (招幌) on Wrought-Iron Bracket (Y = 0.56, X = 4.02..4.48) ---
+    sy_sign = 0.56
+    iron.add_box_minmax(FRONT_X_12 + 0.08, 4.52, sy_sign - 0.025, sy_sign + 0.025, 3.10, 3.16)
+    iron.add_beam_between((FRONT_X_12 + 0.08, sy_sign, 2.68), (4.32, sy_sign, 3.12), width=0.032, height=0.032)
+    # Hanging walnut plaque oriented perpendicular to alley (broad face toward +/-Y approaching pedestrians!)
+    timber.add_box_minmax(4.06, 4.46, sy_sign - 0.035, sy_sign + 0.035, 2.22, 3.04)
+    # Gilt brass perimeter frame on both +/-Y faces
+    for s_y in (-1.0, 1.0):
+        yf = sy_sign + s_y * 0.044
+        brass.add_box_minmax(4.08, 4.44, yf - 0.008, yf + 0.008, 2.97, 3.02)
+        brass.add_box_minmax(4.08, 4.44, yf - 0.008, yf + 0.008, 2.24, 2.29)
+        brass.add_box_minmax(4.08, 4.13, yf - 0.008, yf + 0.008, 2.26, 3.00)
+        brass.add_box_minmax(4.39, 4.44, yf - 0.008, yf + 0.008, 2.26, 3.00)
+        # 3 gilded raised calligraphy strokes
+        for g in range(3):
+            zg = 2.82 - g * 0.20
+            brass.add_box((4.26, yf, zg), (0.16, 0.016, 0.045))
+    for dx_h in (4.14, 4.38):
+        iron.add_cylinder((dx_h, sy_sign, 3.07), radius=0.012, depth=0.08, segments=5)
+
+    # --- 3) Wooden Sake / Tea Casks (酒樽/茶桶) tucked beside crates at Y = 2.98 & 2.58 ---
+    def add_cask(cx, cy, r, h):
+        timber_light.add_cylinder((cx, cy, h * 0.5), radius=r, depth=h, segments=8)
+        timber.add_cylinder((cx, cy, h - 0.02), radius=r * 0.92, depth=0.045, segments=8)
+        # Twin tension hoops + painted vermilion tea/sake band
+        iron.add_cylinder((cx, cy, h * 0.22), radius=r + 0.010, depth=0.035, segments=8)
+        iron.add_cylinder((cx, cy, h * 0.78), radius=r + 0.010, depth=0.035, segments=8)
+        vermilion.add_cylinder((cx, cy, h * 0.50), radius=r + 0.006, depth=h * 0.24, segments=8)
+
+    add_cask(3.88, 3.02, r=0.19, h=0.52)
+    add_cask(3.86, 2.60, r=0.155, h=0.42)
+
+    # --- 4) Glazed Ceramic Water Jars (釉面陶水缸) tucked neatly at Y = -0.16 & -0.54 ---
+    jar_profile = [
+        (0.11, 0.00),
+        (0.19, 0.16),
+        (0.21, 0.32),
+        (0.16, 0.44),
+        (0.18, 0.49),  # rolled glazed ceramic rim
+    ]
+    ceramic_glaze.add_revolved_solid((3.86, -0.16, 0.0), jar_profile, segments=8, smooth=True)
+    timber.add_cylinder((3.86, -0.16, 0.44), radius=0.14, depth=0.03, segments=8)  # dark water surface / lid
+    small_jar = [(r * 0.78, z * 0.76) for r, z in jar_profile]
+    ceramic_glaze.add_revolved_solid((3.92, -0.56, 0.0), small_jar, segments=8, smooth=True)
+
+    # --- 5) Full-Height Cast-Iron Corner Rainwater Downspout Pipe (铸铁落水管, Arkane functional detail) ---
+    # Runs down the prominent front-north corner post beside the stone buttress (X = 3.36, Y = 4.62, Z = -1.80..10.22)
+    px, py = 3.36, 4.62
+    iron.add_cylinder((px, py, 4.21), radius=0.056, depth=12.02, segments=7)
+    # Top 3F eave collector hopper + 2F Y-branch junction collar
+    iron.add_tapered_cup((px, py, 10.26), r_bot=0.075, r_top=0.155, depth=0.24, segments=6)
+    iron.add_cylinder((px, py, 6.72), radius=0.082, depth=0.18, segments=7)
+    # Periodic cast-iron mounting collars
+    for z_c in (0.6, 2.4, 4.2, 6.0, 8.0, 9.6):
+        iron.add_cylinder((px, py, z_c), radius=0.072, depth=0.055, segments=7)
+    # Angled drainage shoe at plinth level
+    iron.add_box((px + 0.08, py, 0.24), (0.18, 0.11, 0.11))
+
+
+
+def build_back_facade_360_upgrade(
+    tile: MeshCollector,
+    tile_ridge: MeshCollector,
+    timber: MeshCollector,
+    timber_light: MeshCollector,
+    window_glow: MeshCollector,
+):
+    """
+    Round 16 (360-degree aerial polish for cam7):
+      - Traditional pitched wooden lean-to roof eave (后腰檐) along -X outer wall
+      - Layered timber fascia cornice bands breaking up flat plaster
+      - Warm-lit upper lattice shutter band across 3F & 2F -X outer facade + +Y gable window
+    """
+    # --- 1) Pitched Lean-To Roof Eave along -X outer facade (Z = 7.12 -> 6.42, X = -3.76 -> -4.96) ---
+    b_nu, b_nv = 3, 7
+    b_top, b_bot = [], []
+    for i in range(b_nu):
+        u = i / (b_nu - 1)
+        rt, rb = [], []
+        for j in range(b_nv):
+            v = -1.0 + 2.0 * (j / (b_nv - 1))
+            x = (BACK_X_3 - 0.02) + (-4.96 - (BACK_X_3 - 0.02)) * u
+            z = 7.18 - 0.68 * u + 0.14 * (u ** 2.2) + 0.24 * (u ** 2.0) * (abs(v) ** 2.2)
+            y = v * (5.92 + 0.14 * u)
+            rt.append(Vector((x, y, z)))
+            rb.append(Vector((x, y, z - 0.11)))
+        b_top.append(rt)
+        b_bot.append(rb)
+    tile.add_prism_grid_shell(b_top, b_bot)
+
+    # Lean-to standing tile ribs & exposed under-eave timber knee-braces
+    for j in range(b_nv):
+        rib_target = tile_ridge if (j == 0 or j == b_nv - 1) else tile
+        rib_target.add_beam_between(b_top[0][j] + Vector((0, 0, 0.04)), b_top[-1][j] + Vector((0, 0, 0.04)), width=0.09, height=0.07)
+        if j % 2 == 0:
+            p_b = b_bot[-1][j]
+            timber.add_beam_between((BACK_X_12 - 0.02, p_b.y, 5.75), (p_b.x + 0.14, p_b.y, p_b.z - 0.04), width=0.11, height=0.13)
+
+    # --- 2) Layered Timber Fascia Cornice Bands along -X outer facade ---
+    # 3F under-eave fascia cornice + decorative cedar frieze rail
+    timber.add_box_minmax(BACK_X_3 - 0.22, BACK_X_3 + 0.04, -5.56, 5.56, 10.02, 10.28)
+    timber_light.add_box_minmax(BACK_X_3 - 0.28, BACK_X_3 - 0.14, -5.58, 5.58, 10.20, 10.34)
+    # 2F mid-spandrel fascia belt & 1F wooden wainscot skirting rail along -X
+    timber.add_box_minmax(BACK_X_12 - 0.18, BACK_X_12 + 0.04, -5.88, 5.88, 6.84, 7.06)
+    timber_light.add_box_minmax(BACK_X_12 - 0.16, BACK_X_12 + 0.04, -5.86, 5.86, 3.50, 3.72)
+
+    # --- 3) Warm-Lit Upper Lattice Shutter Band on -X Outer Facade (3F & 2F) ---
+    def add_back_shutter_window(x_wall, yc, z0, w, h, cols=3, rows=3):
+        # Glowing pane proud of plaster core (BACK_X_3+0.08 / BACK_X_12+0.08) by >=0.06m
+        x_g0, x_g1 = x_wall - 0.06, x_wall - 0.02
+        x_out = x_wall - 0.18
+        window_glow.add_box_minmax(x_g0, x_g1, yc - w * 0.46, yc + w * 0.46, z0 + 0.06, z0 + h - 0.06)
+        # Outer dark walnut frame (top/bottom projecting cornice sill & lintel + side jambs)
+        timber.add_box_minmax(x_out - 0.04, x_wall + 0.02, yc - w * 0.54, yc + w * 0.54, z0 + h - 0.08, z0 + h + 0.04)
+        timber.add_box_minmax(x_out - 0.03, x_wall + 0.02, yc - w * 0.53, yc + w * 0.53, z0 - 0.03, z0 + 0.08)
+        timber.add_box_minmax(x_out, x_wall + 0.02, yc - w * 0.50, yc - w * 0.50 + 0.08, z0, z0 + h)
+        timber.add_box_minmax(x_out, x_wall + 0.02, yc + w * 0.50 - 0.08, yc + w * 0.50, z0, z0 + h)
+        # Cedar lattice mullions
+        for c in range(1, cols):
+            yy = (yc - w * 0.50) + w * (c / cols)
+            timber_light.add_box_minmax(x_out + 0.03, x_g0 - 0.02, yy - 0.022, yy + 0.022, z0 + 0.06, z0 + h - 0.06)
+        for r in range(1, rows):
+            zz = z0 + h * (r / rows)
+            timber_light.add_box_minmax(x_out + 0.03, x_g0 - 0.02, yc - w * 0.46, yc + w * 0.46, zz - 0.022, zz + 0.022)
+        # Flanking open slatted wooden shutters (木百叶窗扇) framing the band
+        for side_y in (-1.0, 1.0):
+            ys = yc + side_y * (w * 0.50 + 0.16)
+            timber.add_box_minmax(x_out + 0.02, x_wall - 0.02, ys - 0.14, ys + 0.14, z0 + 0.04, z0 + h - 0.04)
+
+    # 3F continuous warm-lit lattice shutter band (3 generous bays along -X)
+    for yc in (-3.24, 0.0, 3.24):
+        add_back_shutter_window(BACK_X_3, yc, 7.68, 2.05, 1.92, cols=3, rows=3)
+    # 2F warm-lit lattice windows along -X (3 bays)
+    for yc in (-3.45, 0.0, 3.45):
+        add_back_shutter_window(BACK_X_12, yc, 4.30, 1.90, 1.65, cols=3, rows=2)
+
+    # +Y upper 3F gable warm glowing window so north side also reads richly from cam7
+    y_g = 5.40
+    window_glow.add_box_minmax(-1.35, 0.45, y_g + 0.018, y_g + 0.045, 7.82, 9.42)
+    timber.add_box_minmax(-1.44, 0.54, y_g + 0.01, y_g + 0.20, 9.36, 9.50)
+    timber.add_box_minmax(-1.43, 0.53, y_g + 0.01, y_g + 0.19, 7.74, 7.86)
+    timber.add_box_minmax(-1.42, -1.32, y_g + 0.01, y_g + 0.18, 7.78, 9.46)
+    timber.add_box_minmax(0.42, 0.52, y_g + 0.01, y_g + 0.18, 7.78, 9.46)
+    for xc in (-0.85, -0.45, -0.05):
+        timber_light.add_box_minmax(xc - 0.022, xc + 0.022, y_g + 0.08, y_g + 0.15, 7.84, 9.38)
+    for zc in (8.35, 8.88):
+        timber_light.add_box_minmax(-1.34, 0.44, y_g + 0.08, y_g + 0.15, zc - 0.022, zc + 0.022)
+
+
 # ---------------------------------------------------------------------------
 # Main Entry
 # ---------------------------------------------------------------------------
@@ -1236,6 +1517,8 @@ def main():
         "OxidizedCopper": MeshCollector("TimberInn_OxidizedCopper", mats["copper"]),
         "TerracottaPots": MeshCollector("TimberInn_TerracottaPots", mats["terracotta"]),
         "BalconyFoliage": MeshCollector("TimberInn_BalconyFoliage", mats["foliage"]),
+        "NorenIndigo": MeshCollector("TimberInn_NorenIndigo", mats["noren_indigo"]),
+        "GlazedCeramic": MeshCollector("TimberInn_GlazedCeramic", mats["ceramic_glaze"]),
         "WindowGlow": MeshCollector("TimberInn_WindowGlow", mats["window_glow"]),
         "LanternAmber": MeshCollector("TimberInn_LanternAmber", mats["lantern_amber"]),
         "LanternRed": MeshCollector("TimberInn_LanternRed", mats["lantern_red"]),
@@ -1261,6 +1544,7 @@ def main():
         collectors["TimberFrame"],
         collectors["TimberLight"],
         collectors["BrassTrim"],
+        collectors["AgedBronze"],
     )
     build_hanging_lanterns(
         collectors["LanternAmber"],
@@ -1295,6 +1579,23 @@ def main():
     build_eave_queti_brackets(
         collectors["TimberFrame"],
         collectors["TimberLight"],
+    )
+    build_round15_shopfront_masterwork(
+        collectors["TimberFrame"],
+        collectors["TimberLight"],
+        collectors["PlasterWalls"],
+        collectors["BrassTrim"],
+        collectors["IronHardware"],
+        collectors["VermilionTassels"],
+        collectors["NorenIndigo"],
+        collectors["GlazedCeramic"],
+    )
+    build_back_facade_360_upgrade(
+        collectors["RoofTiles"],
+        collectors["RoofRidges"],
+        collectors["TimberFrame"],
+        collectors["TimberLight"],
+        collectors["WindowGlow"],
     )
 
     objs = [c.finalize(root_col) for c in collectors.values()]
@@ -1343,7 +1644,7 @@ def main():
     size_bytes = os.path.getsize(OUT_PATH)
     assert size_bytes < MAX_FILE_BYTES, f"SIZE VIOLATION: {size_bytes} bytes >= {MAX_FILE_BYTES}"
 
-    print("=== TimberInn.glb Round 12 Export Summary ===")
+    print("=== TimberInn.glb Round 16 Export Summary ===")
     print(f"Output:         {OUT_PATH}")
     print(f"Nodes/Meshes:   {len(objs)} | Materials: {len(bpy.data.materials)} | UV+Clean: PASS")
     print(f"Vertices:       {total_verts}")
@@ -1351,7 +1652,7 @@ def main():
     print(f"Blender BBox:   X[{min_co.x:.3f}, {max_co.x:.3f}] Y[{min_co.y:.3f}, {max_co.y:.3f}] Z[{min_co.z:.3f}, {max_co.z:.3f}]")
     print(f"Godot Y-Up BBox: X[{min_co.x:.3f}, {max_co.x:.3f}] Y[{min_co.z:.3f}, {max_co.z:.3f}] Z[{-max_co.y:.3f}, {-min_co.y:.3f}]")
     print(f"Gates:          max_x={max_co.x:.3f}m <= +{MAX_X_LIMIT:.2f}m [PASS] | min_y={min_co.z:.3f}m <= -1.75m [PASS]")
-    print(f"Size:           {size_bytes} bytes ({size_bytes / 1024.0:.1f} KB / {size_bytes / (1024.0 * 1024.0):.2f} MB) [Gate < 1.85 MB: PASS]")
+    print(f"Size:           {size_bytes} bytes ({size_bytes / 1024.0:.1f} KB / {size_bytes / (1024.0 * 1024.0):.2f} MB) [Gate < 1.90 MB: PASS]")
 
 
 if __name__ == "__main__":

@@ -89,6 +89,7 @@ def create_materials() -> dict[str, bpy.types.Material]:
         "bronze": make_material("Mat_DarkBronze", "#3A4945", roughness=0.38, metallic=0.80),
         "brass": make_material("Mat_BrassGold", "#CBA45C", roughness=0.24, metallic=0.88),
         "iron": make_material("Mat_WroughtIron", "#2B2E33", roughness=0.42, metallic=0.78),
+        "gunmetal": make_material("Mat_AntonovGunmetal", "#1A1E22", roughness=0.34, metallic=0.86),
         "lantern": make_material(
             "Mat_LanternGlow",
             "#FFBE55",
@@ -566,13 +567,13 @@ def build_deck(mb: MeshBuilder) -> None:
         mb.add_sloped_prism(xa, xb, -4.3, 4.3, za - 0.68, za, zb - 0.68, zb, slab_mat)
 
     # 2. Central ceremonial dark-stone runner (#767067) with brass axis inlay, bronze edge strips & two-tone parquetry
-    mb.add_curved_deck_strip(0.0, BRIDGE_LEN, -1.32, 1.32, -0.02, 0.014, "runner_stone", segs=20)
+    mb.add_curved_deck_strip(0.0, BRIDGE_LEN, -1.32, 1.32, -0.02, 0.014, "runner_stone", segs=12)
     # Continuous brass ceremonial center axis inlay strip (铜质中轴嵌条)
-    mb.add_curved_deck_strip(-0.15, BRIDGE_LEN + 0.25, -0.055, 0.055, 0.0, 0.020, "brass", segs=20)
+    mb.add_curved_deck_strip(-0.15, BRIDGE_LEN + 0.25, -0.055, 0.055, 0.0, 0.020, "brass", segs=8)
     for sign in (-1.0, 1.0):
         # Hairline dark-bronze runner border trim
         br0, br1 = sorted((sign * 1.24, sign * 1.31))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, br0, br1, 0.0, 0.019, "bronze", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, br0, br1, 0.0, 0.019, "bronze", segs=8)
     # Two-tone inlaid geometric diamond stone parquetry medallions every 5m (X=2.5, 7.5, ..., 47.5)
     rot45 = Matrix.Rotation(math.radians(45.0), 4, "Z")
     for k in range(10):
@@ -586,34 +587,45 @@ def build_deck(mb: MeshBuilder) -> None:
         mb.add_box(Vector((px, 0.0, pz + 0.017)), Vector((0.26, 0.26, 0.016)), "brass", rot_matrix=tile_rot)
     for sign in (-1.0, 1.0):
         yb0, yb1 = sorted((sign * 1.32, sign * 1.56))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yb0, yb1, -0.02, 0.017, "white_stone", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yb0, yb1, -0.02, 0.017, "white_stone", segs=12)
         # Subtle longitudinal stone slab seam splitting each carriageway lane (Y=±2.90m)
         yl0, yl1 = sorted((sign * 2.86, sign * 2.94))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yl0, yl1, -0.01, 0.006, "joint_stone", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yl0, yl1, -0.01, 0.006, "joint_stone", segs=8)
 
     # 3. Raised sidewalks, curbs, and outer molded cornice with dentils
     for sign in (-1.0, 1.0):
         y0, y1 = sorted((sign * 4.3, sign * HALF_W))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, y0, y1, -0.68, 0.14, "dark_stone", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, y0, y1, -0.68, 0.14, "dark_stone", segs=12)
         # White stone curb edge strip
         yk0, yk1 = sorted((sign * 4.28, sign * 4.54))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yk0, yk1, 0.0, 0.162, "white_stone", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yk0, yk1, 0.0, 0.162, "white_stone", segs=12)
         # Outer projecting architectural cornice beam (Y=±6.0..±6.28)
         yc0, yc1 = sorted((sign * HALF_W, sign * (HALF_W + 0.28)))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yc0, yc1, -0.40, 0.10, "white_stone", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yc0, yc1, -0.40, 0.10, "white_stone", segs=12)
         # Lower dark stone soffit band under cornice
         yd0, yd1 = sorted((sign * HALF_W, sign * (HALF_W + 0.16)))
-        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yd0, yd1, -0.74, -0.40, "dark_stone", segs=20)
+        mb.add_curved_deck_strip(0.0, BRIDGE_LEN, yd0, yd1, -0.74, -0.40, "dark_stone", segs=12)
 
-        # Architectural stone dentil corbels every 2.5m beneath cornice
+        # Architectural cornice underside: alternate 2.5m stone dentils with 5.0m exterior wrought-iron scroll brackets
         for k in range(1, 20):
             xc = k * 2.5
             zc = deck_z(xc)
-            mb.add_box(
-                Vector((xc, sign * (HALF_W + 0.18), zc - 0.56)),
-                Vector((0.28, 0.20, 0.28)),
-                "white_stone",
-            )
+            if k % 2 == 1:
+                mb.add_box(
+                    Vector((xc, sign * (HALF_W + 0.18), zc - 0.56)),
+                    Vector((0.28, 0.20, 0.28)),
+                    "white_stone",
+                )
+            else:
+                # Projecting exterior wrought-iron scroll corbel bracket (深铁卷草托架, visible in cam7 aerial/oblique)
+                mb.add_box(Vector((xc, sign * (HALF_W + 0.28), zc - 0.44)), Vector((0.22, 0.42, 0.08)), "iron")
+                b0 = Vector((xc, sign * (HALF_W + 0.04), zc - 1.18))
+                b1 = Vector((xc, sign * (HALF_W + 0.26), zc - 0.86))
+                b2 = Vector((xc, sign * (HALF_W + 0.44), zc - 0.46))
+                mb.add_cylinder_segment(b0, b1, 0.048, 0.042, 4, "iron", cap_ends=False)
+                mb.add_cylinder_segment(b1, b2, 0.042, 0.036, 4, "iron", cap_ends=False)
+                # Inner scroll brace & brass rivet boss
+                mb.add_box(Vector((xc, sign * (HALF_W + 0.24), zc - 0.72)), Vector((0.10, 0.12, 0.12)), "brass")
 
     # 4. Fine transverse stone joints every 2.5m + ceremonial white-stone divider bands every 5m
     for k in range(1, 20):
@@ -809,7 +821,7 @@ def build_arches_and_piers(mb: MeshBuilder) -> None:
             iz1 = z_spring + (rz - rib_t) * math.sin(t1)
             rib_prof = [(ix0, iz0), (ix1, iz1), (px1, pz1), (px0, pz0)]
             for ry in (-3.4, 0.0, 3.4):
-                mb.add_polygon_prism_y(rib_prof, ry - 0.20, ry + 0.20, "iron")
+                mb.add_polygon_prism_y(rib_prof, ry - 0.20, ry + 0.20, "gunmetal")
                 # Rivet gusset node plates at alternating arch joints
                 if i % 2 == 1:
                     mb.add_box(
@@ -819,7 +831,40 @@ def build_arches_and_piers(mb: MeshBuilder) -> None:
                     )
             # Transverse cast-iron tie-beam linking the 3 ribs at crown & haunches
             if i in (3, 6, 9):
-                mb.add_box(Vector((ix0, 0.0, iz0 + 0.06)), Vector((0.18, 6.95, 0.16)), "iron")
+                mb.add_box(Vector((ix0, 0.0, iz0 + 0.06)), Vector((0.18, 6.95, 0.16)), "gunmetal")
+
+            # Viktor Antonov riveted steel-lattice arch spandrel struts on exterior haunches (i=2,3 and 9,10)
+            if i in (2, 3, 9, 10):
+                z_sp_bot = oz0 - 0.05
+                z_sp_top = zt0 - 0.06
+                if z_sp_top - z_sp_bot > 0.45:
+                    for sign in (-1.0, 1.0):
+                        sy = sign * (HALF_W + 0.14)
+                        # High-contrast dark gunmetal riveted steel I-strut + bolted gusset plates
+                        mb.add_cylinder_segment(
+                            Vector((ox0, sy, z_sp_bot)),
+                            Vector((ox0, sy, z_sp_top)),
+                            0.072, 0.072, 4, "gunmetal", cap_ends=False,
+                        )
+                        mb.add_box(Vector((ox0, sy, z_sp_bot + 0.08)), Vector((0.28, 0.18, 0.22)), "gunmetal")
+                        mb.add_box(Vector((ox0, sy + sign * 0.09, z_sp_bot + 0.08)), Vector((0.11, 0.05, 0.11)), "brass")
+                        mb.add_box(Vector((ox0, sy, z_sp_top - 0.06)), Vector((0.30, 0.20, 0.20)), "gunmetal")
+                        # Diagonal gunmetal steel-lattice brace linking to adjacent arch extrados station
+                        if i in (2, 9):
+                            mb.add_cylinder_segment(
+                                Vector((ox0, sy, z_sp_top - 0.08)),
+                                Vector((ox1, sy, oz1)),
+                                0.054, 0.054, 4, "gunmetal", cap_ends=False,
+                            )
+
+        # Bolted cast-iron arch bearing shoes (铸铁铆接拱座支座) at both springing seats of each span
+        for seat_x, seat_dir in ((xa + 0.18, 1.0), (xb - 0.18, -1.0)):
+            for seat_y in (-HALF_W + 0.12, 0.0, HALF_W - 0.12):
+                mb.add_box(Vector((seat_x, seat_y, z_spring + 0.18)), Vector((0.76, 0.64, 0.54)), "gunmetal")
+                mb.add_box(Vector((seat_x + seat_dir * 0.16, seat_y, z_spring + 0.48)), Vector((0.52, 0.52, 0.26)), "gunmetal")
+                if abs(seat_y) > 1.0:
+                    ysign = 1.0 if seat_y > 0 else -1.0
+                    mb.add_box(Vector((seat_x, seat_y + ysign * 0.28, z_spring + 0.20)), Vector((0.42, 0.08, 0.12)), "brass")
 
         # Tapered Sculpted Keystone (楔形拱心石) + Brass Boss Medallion on both faces
         ks_prof = [
@@ -871,8 +916,8 @@ def build_balustrades(mb: MeshBuilder) -> None:
 
         for x0, x1 in bays:
             # Smoothly curved bottom plinth rail (embedded 0.06m into +0.14m sidewalk) & top handrail (1.24m = 1.10m above sidewalk)
-            mb.add_curved_deck_strip(x0, x1, yc - 0.18, yc + 0.18, 0.08, 0.36, "stone", segs=4)
-            mb.add_curved_deck_strip(x0, x1, yc - 0.21, yc + 0.21, 1.08, 1.24, "white_stone", segs=4)
+            mb.add_curved_deck_strip(x0, x1, yc - 0.18, yc + 0.18, 0.08, 0.36, "stone", segs=3)
+            mb.add_curved_deck_strip(x0, x1, yc - 0.21, yc + 0.21, 1.08, 1.24, "white_stone", segs=3)
 
             # Mid-bay carved stone newel post with brass sphere finial (embedded 0.06m below sidewalk)
             xm = 0.5 * (x0 + x1)
@@ -884,24 +929,28 @@ def build_balustrades(mb: MeshBuilder) -> None:
             mb.add_frustum((xm, yc), zm + 1.34, zm + 1.43, 0.13, 0.13, 0.09, 0.09, 8, "brass")
             mb.add_sphere(Vector((xm, yc, zm + 1.57)), 0.16, "brass", segments=7, ring_count=4)
 
-            # Circular bronze & brass imperial crest relief medallion on roadway-facing side of solid newel post
+            # Gilded Imperial Sunburst Medallion on roadway-facing stone parapet panel (matching Tower sunburst)
             inward_f = -sign
             face_y = yc + inward_f * 0.23
             mb.add_cylinder_segment(
                 Vector((xm, face_y, zm + 0.77)),
-                Vector((xm, face_y + inward_f * 0.032, zm + 0.77)),
-                0.165, 0.155, 8, "bronze",
+                Vector((xm, face_y + inward_f * 0.030, zm + 0.77)),
+                0.175, 0.165, 8, "bronze",
             )
             mb.add_cylinder_segment(
-                Vector((xm, face_y + inward_f * 0.030, zm + 0.77)),
+                Vector((xm, face_y + inward_f * 0.028, zm + 0.77)),
                 Vector((xm, face_y + inward_f * 0.056, zm + 0.77)),
-                0.105, 0.085, 8, "brass",
+                0.095, 0.080, 6, "brass",
             )
+            # Crisp gilded 8-point sunburst cross-rays on medallion face
+            ray_y = face_y + inward_f * 0.042
+            mb.add_box(Vector((xm, ray_y, zm + 0.77)), Vector((0.32, 0.028, 0.042)), "brass")
+            mb.add_box(Vector((xm, ray_y, zm + 0.77)), Vector((0.042, 0.028, 0.32)), "brass")
 
             # Carved openwork vase balusters along each half-bay (embedded 0.03m into bottom & top rails)
             for sub_a, sub_b in ((x0 + 0.36, xm - 0.48), (xm + 0.48, x1 - 0.36)):
                 length = sub_b - sub_a
-                count = max(2, int(round(length / 0.90)))
+                count = max(2, int(round(length / 0.96)))
                 for k in range(count):
                     t = (k + 0.5) / count
                     bx = sub_a + t * length
@@ -913,82 +962,72 @@ def build_balustrades(mb: MeshBuilder) -> None:
 
 
 def build_twin_cast_iron_lamps(mb: MeshBuilder) -> None:
-    """Symmetrical vintage twin-head cast-iron streetlamps (#FFDA93 glow) on stone pedestals every 10m."""
+    """Meiji Imperial Palace Nijubashi-style 3-globe ornamental bronze candelabra lamps (二重橋飾電灯) every 10m."""
     for x in (10.0, 20.0, 30.0, 40.0, 47.6):
         z0 = deck_z(x)
         for sign in (-1.0, 1.0):
             yc = sign * 5.75
-            # 1. Carved stone pedestal aligned with balustrade
+            # 1. Carved stone pedestal aligned with balustrade + gilded sunburst parapet medallions
             mb.add_box(Vector((x, yc, z0 + 0.23)), Vector((1.22, 1.04, 0.54)), "dark_stone")
             mb.add_box(Vector((x, yc, z0 + 0.85)), Vector((0.98, 0.86, 0.72)), "stone")
             mb.add_box(Vector((x, yc, z0 + 1.26)), Vector((1.12, 0.96, 0.14)), "white_stone")
-            # Circular imperial bronze/brass medallion on inward & outward faces of lamp pedestal
-            for f_dir in (-1.0, 1.0):
-                face_y = yc + f_dir * 0.43
-                m_sides = 8 if (f_dir == -sign) else 6
-                mb.add_cylinder_segment(
-                    Vector((x, face_y, z0 + 0.85)),
-                    Vector((x, face_y + f_dir * 0.036, z0 + 0.85)),
-                    0.22, 0.205, m_sides, "bronze",
-                )
-                mb.add_cylinder_segment(
-                    Vector((x, face_y + f_dir * 0.034, z0 + 0.85)),
-                    Vector((x, face_y + f_dir * 0.062, z0 + 0.85)),
-                    0.135, 0.11, m_sides, "brass",
-                )
+            # Gilded Imperial Sunburst Medallion on roadway-facing pedestal panel
+            f_dir = -sign
+            face_y = yc + f_dir * 0.43
+            mb.add_cylinder_segment(
+                Vector((x, face_y, z0 + 0.85)),
+                Vector((x, face_y + f_dir * 0.036, z0 + 0.85)),
+                0.22, 0.205, 8, "bronze",
+            )
+            mb.add_cylinder_segment(
+                Vector((x, face_y + f_dir * 0.034, z0 + 0.85)),
+                Vector((x, face_y + f_dir * 0.062, z0 + 0.85)),
+                0.125, 0.105, 6, "brass",
+            )
+            ry = face_y + f_dir * 0.046
+            mb.add_box(Vector((x, ry, z0 + 0.85)), Vector((0.40, 0.030, 0.052)), "brass")
+            mb.add_box(Vector((x, ry, z0 + 0.85)), Vector((0.052, 0.030, 0.40)), "brass")
 
-            # 2. Fluted cast-iron lamp column (1.33m to 4.15m)
-            mb.add_frustum((x, yc), z0 + 1.33, z0 + 1.72, 0.28, 0.28, 0.18, 0.18, 6, "iron", cap_bot=False, cap_top=False)
-            mb.add_frustum((x, yc), z0 + 1.72, z0 + 3.95, 0.14, 0.14, 0.09, 0.09, 6, "iron", cap_bot=False, cap_top=False)
-            # Brass decorative rings on post
-            mb.add_frustum((x, yc), z0 + 1.70, z0 + 1.80, 0.21, 0.21, 0.21, 0.21, 6, "brass")
-            mb.add_frustum((x, yc), z0 + 3.88, z0 + 4.02, 0.14, 0.14, 0.14, 0.14, 6, "brass")
-            # Central brass spire atop main column
-            mb.add_pyramid((x, yc), z0 + 4.02, z0 + 4.52, 0.12, 0.12, 6, "brass", angle_offset=0.0)
+            # 2. Nijubashi-style fluted ornamental bronze column (1.33m to 4.15m)
+            mb.add_frustum((x, yc), z0 + 1.33, z0 + 1.76, 0.30, 0.30, 0.18, 0.18, 6, "bronze", cap_bot=False, cap_top=False)
+            mb.add_frustum((x, yc), z0 + 1.76, z0 + 3.98, 0.145, 0.145, 0.095, 0.095, 6, "bronze", cap_bot=False, cap_top=False)
+            # Gilded brass collar rings on bronze shaft
+            mb.add_frustum((x, yc), z0 + 1.72, z0 + 1.84, 0.22, 0.22, 0.22, 0.22, 6, "brass", cap_bot=False, cap_top=True)
+            mb.add_frustum((x, yc), z0 + 3.92, z0 + 4.06, 0.16, 0.16, 0.18, 0.18, 6, "brass", cap_bot=False, cap_top=True)
 
-            # 3. Twin curved cast-iron swan-neck arms along ±X (along bridge axis)
+            # 3. Central Crowning Imperial Nijubashi Globe Lantern (elevated at Z0 + 4.06..4.95m)
+            mb.add_frustum((x, yc), z0 + 4.06, z0 + 4.24, 0.14, 0.14, 0.23, 0.23, 6, "bronze", cap_bot=False, cap_top=False)
+            mb.add_frustum((x, yc), z0 + 4.24, z0 + 4.46, 0.17, 0.17, 0.25, 0.25, 6, "lantern", cap_bot=False, cap_top=False)
+            mb.add_frustum((x, yc), z0 + 4.46, z0 + 4.68, 0.25, 0.25, 0.17, 0.17, 6, "lantern", cap_bot=False, cap_top=False)
+            mb.add_pyramid((x, yc), z0 + 4.66, z0 + 4.86, 0.20, 0.20, 6, "teal_copper", angle_offset=0.0)
+            mb.add_frustum((x, yc), z0 + 4.84, z0 + 5.04, 0.04, 0.04, 0.01, 0.01, 6, "brass", cap_bot=False)
+
+            # 4. Twin Sweeping Meiji Ornamental Bronze Arms + Scroll Filigree + Flanking Warm Globes
             for arm_dir in (-1.0, 1.0):
-                p0 = Vector((x, yc, z0 + 3.72))
-                p1 = Vector((x + arm_dir * 0.42, yc, z0 + 4.08))
-                p2 = Vector((x + arm_dir * 0.82, yc, z0 + 4.15))
-                p3 = Vector((x + arm_dir * 0.92, yc, z0 + 3.92))
-                mb.add_cylinder_segment(p0, p1, 0.055, 0.048, 5, "iron", cap_ends=False)
-                mb.add_cylinder_segment(p1, p2, 0.048, 0.042, 5, "iron", cap_ends=False)
-                mb.add_cylinder_segment(p2, p3, 0.042, 0.038, 5, "iron", cap_ends=False)
-                # Taisho-era slender wrought-iron scroll bracket (纤细铁艺卷草斜托) + brass scroll eye
-                s0 = Vector((x, yc, z0 + 3.16))
-                s1 = Vector((x + arm_dir * 0.24, yc, z0 + 3.44))
-                s2 = Vector((x + arm_dir * 0.44, yc, z0 + 3.78))
-                s3 = Vector((x + arm_dir * 0.64, yc, z0 + 4.06))
+                p0 = Vector((x, yc, z0 + 3.68))
+                p1 = Vector((x + arm_dir * 0.42, yc, z0 + 3.94))
+                p2 = Vector((x + arm_dir * 0.78, yc, z0 + 3.88))
+                p3 = Vector((x + arm_dir * 0.92, yc, z0 + 4.04))
+                mb.add_cylinder_segment(p0, p1, 0.056, 0.048, 5, "bronze", cap_ends=False)
+                mb.add_cylinder_segment(p1, p2, 0.048, 0.044, 5, "bronze", cap_ends=False)
+                mb.add_cylinder_segment(p2, p3, 0.044, 0.042, 5, "bronze", cap_ends=False)
+                # Slender wrought-iron/bronze scroll bracket beneath arm + gilded rosette eye
+                s0 = Vector((x, yc, z0 + 3.12))
+                s1 = Vector((x + arm_dir * 0.32, yc, z0 + 3.50))
+                s2 = Vector((x + arm_dir * 0.68, yc, z0 + 3.86))
                 mb.add_cylinder_segment(s0, s1, 0.026, 0.023, 4, "iron", cap_ends=False)
-                mb.add_cylinder_segment(s1, s2, 0.023, 0.022, 4, "iron", cap_ends=False)
-                mb.add_cylinder_segment(s2, s3, 0.022, 0.020, 4, "iron", cap_ends=False)
-                # Inner volute curl & gilded brass rosette eye catching warm lantern light
-                c1 = Vector((x + arm_dir * 0.36, yc, z0 + 3.50))
-                c2 = Vector((x + arm_dir * 0.27, yc, z0 + 3.66))
-                mb.add_cylinder_segment(s1, c1, 0.020, 0.018, 4, "iron", cap_ends=False)
-                mb.add_cylinder_segment(c1, c2, 0.018, 0.016, 4, "iron", cap_ends=False)
-                mb.add_box(Vector((x + arm_dir * 0.27, yc, z0 + 3.57)), Vector((0.075, 0.065, 0.075)), "brass")
+                mb.add_cylinder_segment(s1, s2, 0.023, 0.020, 4, "iron", cap_ends=False)
+                mb.add_cylinder_segment(s1, Vector((x + arm_dir * 0.24, yc, z0 + 3.64)), 0.020, 0.017, 4, "iron", cap_ends=False)
+                mb.add_box(Vector((x + arm_dir * 0.28, yc, z0 + 3.55)), Vector((0.078, 0.068, 0.078)), "brass")
 
-                # Hanging hexagonal vintage warm-glow lantern (#FFDA93)
+                # Flanking upright Meiji bronze floral cup + warm amber Nijubashi globe + teal/brass crown
                 lx = x + arm_dir * 0.92
-                lz_top = z0 + 3.90
-                # Oxidized teal copper hood & brass finial
-                mb.add_pyramid((lx, yc), lz_top - 0.18, lz_top + 0.06, 0.26, 0.26, 6, "teal_copper", angle_offset=0.0)
-                mb.add_frustum((lx, yc), lz_top + 0.04, lz_top + 0.18, 0.03, 0.03, 0.01, 0.01, 6, "brass")
-                # Emissive lantern glass core
-                mb.add_frustum((lx, yc), lz_top - 0.64, lz_top - 0.18, 0.13, 0.13, 0.19, 0.19, 6, "lantern", cap_bot=False, cap_top=False)
-                # Iron bottom cup & 3 thin vertical ribs
-                mb.add_frustum((lx, yc), lz_top - 0.72, lz_top - 0.64, 0.05, 0.05, 0.15, 0.15, 6, "iron")
-                for rib_i in range(3):
-                    ang = rib_i * (2.0 * math.pi / 3.0)
-                    rx_off = 0.18 * math.cos(ang)
-                    ry_off = 0.18 * math.sin(ang)
-                    mb.add_cylinder_segment(
-                        Vector((lx + rx_off * 0.72, yc + ry_off * 0.72, lz_top - 0.64)),
-                        Vector((lx + rx_off, yc + ry_off, lz_top - 0.18)),
-                        0.018, 0.018, 4, "iron", cap_ends=False,
-                    )
+                lz_cup = z0 + 4.02
+                mb.add_frustum((lx, yc), lz_cup - 0.06, lz_cup + 0.12, 0.08, 0.08, 0.19, 0.19, 6, "bronze", cap_bot=False, cap_top=False)
+                mb.add_frustum((lx, yc), lz_cup + 0.12, lz_cup + 0.30, 0.14, 0.14, 0.205, 0.205, 6, "lantern", cap_bot=False, cap_top=False)
+                mb.add_frustum((lx, yc), lz_cup + 0.30, lz_cup + 0.48, 0.205, 0.205, 0.14, 0.14, 6, "lantern", cap_bot=False, cap_top=False)
+                mb.add_pyramid((lx, yc), lz_cup + 0.46, lz_cup + 0.62, 0.16, 0.16, 6, "teal_copper", angle_offset=0.0)
+                mb.add_frustum((lx, yc), lz_cup + 0.60, lz_cup + 0.72, 0.03, 0.03, 0.01, 0.01, 4, "brass", cap_bot=False)
 
 
 def build_welcome_pillars_and_flagpoles(mb_wp: MeshBuilder, mb_flags: MeshBuilder) -> None:
@@ -1048,7 +1087,7 @@ def build_welcome_pillars_and_flagpoles(mb_wp: MeshBuilder, mb_flags: MeshBuilde
             thickness=0.036,
             sway_amp=0.14 * inward_dir,
             mat_key="vermilion",
-            segs_z=7,
+            segs_z=6,
         )
         mb_flags.add_banner_sheet(
             x_center=x_wp,
@@ -1059,7 +1098,7 @@ def build_welcome_pillars_and_flagpoles(mb_wp: MeshBuilder, mb_flags: MeshBuilde
             thickness=0.046,
             sway_amp=0.14 * inward_dir,
             mat_key="brass",
-            segs_z=7,
+            segs_z=6,
         )
         mb_flags.add_banner_sheet(
             x_center=x_wp,
@@ -1070,7 +1109,7 @@ def build_welcome_pillars_and_flagpoles(mb_wp: MeshBuilder, mb_flags: MeshBuilde
             thickness=0.056,
             sway_amp=0.14 * inward_dir,
             mat_key="imperial_blue",
-            segs_z=7,
+            segs_z=6,
         )
 
     # 2. Symmetrical Imperial Flagpoles with Brass Spearheads & Billowing Vermilion/Deep-Blue Flags
@@ -1121,7 +1160,7 @@ def build_welcome_pillars_and_flagpoles(mb_wp: MeshBuilder, mb_flags: MeshBuilde
                 thickness=0.026,
                 wave_amp=0.22 * sign,
                 mat_key=flag_mat,
-                segs_u=7,
+                segs_u=6,
                 segs_v=2,
                 swallowtail=True,
             )
@@ -1135,7 +1174,7 @@ def build_welcome_pillars_and_flagpoles(mb_wp: MeshBuilder, mb_flags: MeshBuilde
                     thickness=0.036,
                     wave_amp=0.22 * sign,
                     mat_key="brass",
-                    segs_u=6,
+                    segs_u=5,
                     segs_v=1,
                     swallowtail=False,
                 )
@@ -1201,11 +1240,34 @@ def build_guardian_plinths_and_bollards(mb: MeshBuilder) -> None:
                     rot_matrix=wing_rot,
                 )
 
-            # Crowned Bronze Brazier Bowl & Warm Glowing Embers atop guardian crest
+            # Crowned Bronze Brazier Bowl, Warm Embers & Sculpted Imperial Sunburst Crest Finial (帝国日轮纹章顶饰)
             bz = z_stat + 1.08
-            mb.add_frustum((gx + face_dir * 0.06, yc), bz, bz + 0.20, 0.16, 0.16, 0.30, 0.30, 6, "bronze")
-            mb.add_frustum((gx + face_dir * 0.06, yc), bz + 0.18, bz + 0.24, 0.32, 0.32, 0.32, 0.32, 6, "brass")
-            mb.add_pyramid((gx + face_dir * 0.06, yc), bz + 0.20, bz + 0.42, 0.22, 0.22, 6, "lantern", angle_offset=0.0)
+            cx_b = gx + face_dir * 0.06
+            mb.add_frustum((cx_b, yc), bz, bz + 0.20, 0.16, 0.16, 0.30, 0.30, 6, "bronze", cap_bot=False)
+            mb.add_frustum((cx_b, yc), bz + 0.18, bz + 0.24, 0.32, 0.32, 0.32, 0.32, 6, "brass", cap_bot=False)
+            mb.add_pyramid((cx_b, yc), bz + 0.20, bz + 0.42, 0.22, 0.22, 6, "lantern", angle_offset=0.0)
+            # Bronze imperial sunburst halo & 5 radiating brass sun-rays rising behind the winged-lion brazier
+            sun_x = gx - face_dir * 0.24
+            sun_z = bz + 0.56
+            mb.add_cylinder_segment(
+                Vector((sun_x - 0.05, yc, sun_z)),
+                Vector((sun_x + 0.05, yc, sun_z)),
+                0.24, 0.24, 8, "bronze",
+            )
+            mb.add_cylinder_segment(
+                Vector((sun_x - 0.065, yc, sun_z)),
+                Vector((sun_x + 0.065, yc, sun_z)),
+                0.13, 0.13, 6, "brass",
+            )
+            for ray_deg in (-56.0, -28.0, 0.0, 28.0, 56.0):
+                rad = math.radians(ray_deg)
+                r_dir = Vector((0.0, math.sin(rad), math.cos(rad)))
+                r_len = 0.52 if abs(ray_deg) < 1.0 else (0.42 if abs(ray_deg) < 35.0 else 0.34)
+                mb.add_cylinder_segment(
+                    Vector((sun_x, yc, sun_z)) + r_dir * 0.18,
+                    Vector((sun_x, yc, sun_z)) + r_dir * r_len,
+                    0.036, 0.006, 4, "brass", cap_ends=False,
+                )
 
     # 2. Stout Dark-Bronze Curb Bollards with Brass Dome Caps along both sidewalk edges (every 5m)
     for bx in (5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0):
@@ -1213,12 +1275,12 @@ def build_guardian_plinths_and_bollards(mb: MeshBuilder) -> None:
         for sign in (-1.0, 1.0):
             by = sign * 4.42
             # Flared bronze base ring
-            mb.add_frustum((bx, by), bz, bz + 0.14, 0.17, 0.17, 0.13, 0.13, 6, "bronze", cap_bot=False, cap_top=False)
+            mb.add_frustum((bx, by), bz, bz + 0.14, 0.17, 0.17, 0.13, 0.13, 5, "bronze", cap_bot=False, cap_top=False)
             # Heavy tapered bronze bollard body
-            mb.add_frustum((bx, by), bz + 0.14, bz + 0.64, 0.125, 0.125, 0.105, 0.105, 6, "bronze", cap_bot=False, cap_top=False)
+            mb.add_frustum((bx, by), bz + 0.14, bz + 0.64, 0.125, 0.125, 0.105, 0.105, 5, "bronze", cap_bot=False, cap_top=False)
             # Brass neck collar & domed brass top cap
-            mb.add_frustum((bx, by), bz + 0.62, bz + 0.68, 0.125, 0.125, 0.125, 0.125, 6, "brass", cap_bot=False, cap_top=False)
-            mb.add_frustum((bx, by), bz + 0.68, bz + 0.78, 0.11, 0.11, 0.04, 0.04, 6, "brass", cap_bot=False, cap_top=True)
+            mb.add_frustum((bx, by), bz + 0.62, bz + 0.68, 0.125, 0.125, 0.125, 0.125, 5, "brass", cap_bot=False, cap_top=False)
+            mb.add_frustum((bx, by), bz + 0.68, bz + 0.78, 0.11, 0.11, 0.04, 0.04, 5, "brass", cap_bot=False, cap_top=True)
 
     # 3. Central Bridge Apex (X = 25.0m) Symmetrical Bronze Arched Milestone Plaques & Low Warm Ground Lamps
     mx = 25.0
@@ -1347,7 +1409,7 @@ def main() -> None:
     total_prims = sum(len(o.data.materials) for o in objs)
     unique_mats = len(used_mat_set)
     uv_ok = all(len(o.data.uv_layers) > 0 for o in objs)
-    print("=== CeremonialBridge.glb Round 12 (Final Compression & Polish) Summary ===")
+    print("=== CeremonialBridge.glb Round 16 (High-Contrast Gunmetal Antonov Struts & Bearing Shoes) Summary ===")
     print(f"3C Max Slope:   {max_slope_deg:.2f} deg (limit <= 7.50 deg) | Railing Height: 1.10m above sidewalk (>= 1.05m)")
     print(f"Apron Verify:   X[-0.15..0.0] -> Z={z_west_apron:.4f}m | X[50.0..50.25] -> Z={z_east_apron:.4f}m")
     print(f"Output:         {OUTPUT_PATH}")

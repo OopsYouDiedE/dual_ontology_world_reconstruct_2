@@ -292,35 +292,36 @@ def add_iron_filigree_bracket(
 
 
 
-def add_imperial_star_medallion(
+def add_gilded_sunburst_keystone_emblem(
     bm: bmesh.types.BMesh,
     face_x: float,
     x_dir: int,
     center_y: float,
     center_z: float,
     mat_iron: int,
-    mat_brass: int,
+    mat_gilded: int,
 ) -> None:
     """
-    Round 9: Imperial Astrolabe / 8-Point Star-Compass Medallion Relief mounted
-    on both West (-1) and East (+1) faces of the central white-stone keystone.
+    Round 15: Gilded 12-Ray Sunburst Keystone Emblem echoing the Imperial Tower's
+    12-ray sunburst motif (BioShock motif-repetition-across-scales).
+    Mounted on both West (-1) and East (+1) faces of the central white-granite keystone.
     Each layer is stepped >= 0.011m proud to prevent Z-fighting.
     """
-    # 1. Dark wrought-iron backing disc (face_x -> face_x + x_dir * 0.014)
+    # 1. Dark cast-iron backing disc (face_x -> face_x + x_dir * 0.014)
     add_cylinder_g(
         bm,
         (face_x + x_dir * 0.007, center_y, center_z),
-        radius1=0.115,
-        radius2=0.110,
+        radius1=0.132,
+        radius2=0.126,
         height_y=0.014,
         segments=16,
         mat_idx=mat_iron,
         rot_blender_euler=(0.0, math.radians(90.0), 0.0),
     )
-    # 2. Outer polished brass astrolabe bezel ring (protruding +0.012m proud of iron)
+    # 2. Outer gilded astrolabe bezel ring (+0.012m proud of iron)
     ring_x = face_x + x_dir * 0.020
     ring_segs = 12
-    ring_r = 0.098
+    ring_r = 0.114
     for i in range(ring_segs):
         a0 = 2.0 * math.pi * (i / ring_segs)
         a1 = 2.0 * math.pi * ((i + 1) / ring_segs)
@@ -329,25 +330,486 @@ def add_imperial_star_medallion(
         zm, ym = 0.5 * (z0 + z1), 0.5 * (y0 + y1)
         seg_len = math.hypot(z1 - z0, y1 - y0)
         ang_x = math.atan2(y1 - y0, -(z1 - z0))
-        add_box_g(bm, (ring_x, ym, zm), (0.014, 0.015, seg_len * 1.12), mat_brass, rot_blender_euler=(ang_x, 0.0, 0.0))
+        add_box_g(bm, (ring_x, ym, zm), (0.014, 0.014, seg_len * 1.12), mat_gilded, rot_blender_euler=(ang_x, 0.0, 0.0))
 
-    # 3. 8-Point Imperial Compass Star (4 cardinal + 4 intercardinal rays, +0.012m proud)
-    star_x = face_x + x_dir * 0.024
-    add_box_g(bm, (star_x, center_y, center_z), (0.014, 0.175, 0.022), mat_brass)
-    add_box_g(bm, (star_x, center_y, center_z), (0.014, 0.022, 0.175), mat_brass)
-    add_box_g(bm, (star_x, center_y, center_z), (0.012, 0.125, 0.016), mat_brass, rot_blender_euler=(math.radians(45.0), 0.0, 0.0))
-    add_box_g(bm, (star_x, center_y, center_z), (0.012, 0.125, 0.016), mat_brass, rot_blender_euler=(math.radians(-45.0), 0.0, 0.0))
+    # 3. 12-Ray Gilded Sunburst (6 long primary rays at 0,60,120.. + 6 secondary rays at 30,90,150..)
+    ray_x = face_x + x_dir * 0.025
+    for k in range(6):
+        ang_deg = k * 30.0
+        is_primary = (k % 2 == 0)
+        ray_len = 0.228 if is_primary else 0.168
+        ray_w = 0.016 if is_primary else 0.011
+        add_box_g(
+            bm,
+            (ray_x, center_y, center_z),
+            (0.014 if is_primary else 0.011, ray_len, ray_w),
+            mat_gilded,
+            rot_blender_euler=(math.radians(ang_deg), 0.0, 0.0),
+        )
 
-    # 4. Central raised astrolabe boss button (+0.014m proud of star center)
+    # 4. Inner gilded solar disc & proud central sunburst boss (+0.013m proud of rays)
     add_cylinder_g(
         bm,
-        (face_x + x_dir * 0.036, center_y, center_z),
-        radius1=0.028,
-        radius2=0.016,
-        height_y=0.016,
+        (face_x + x_dir * 0.033, center_y, center_z),
+        radius1=0.044,
+        radius2=0.038,
+        height_y=0.012,
         segments=12,
+        mat_idx=mat_gilded,
+        rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+    )
+    add_cylinder_g(
+        bm,
+        (face_x + x_dir * 0.045, center_y, center_z),
+        radius1=0.024,
+        radius2=0.010,
+        height_y=0.014,
+        segments=12,
+        mat_idx=mat_gilded,
+        rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+    )
+
+
+def add_tie_rod_anchor_plate(
+    bm: bmesh.types.BMesh,
+    wall_x: float,
+    x_dir: int,
+    center_y: float,
+    center_z: float,
+    mat_iron: int,
+    mat_brass: int,
+) -> None:
+    """
+    Round 15: Riveted cast-iron structural tie-rod anchor star plate (铁拉杆锚固星花)
+    mounted on the upper brick spandrels for Meiji/Dishonored industrial masonry layering.
+    """
+    # Octagonal cast-iron washer plate (+0.012m proud of brick)
+    add_cylinder_g(
+        bm,
+        (wall_x + x_dir * 0.008, center_y, center_z),
+        radius1=0.098,
+        radius2=0.090,
+        height_y=0.016,
+        segments=8,
+        mat_idx=mat_iron,
+        rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+    )
+    # 8-point forged iron anchor star bars (4 intersecting bars)
+    star_x = wall_x + x_dir * 0.019
+    for ang_deg, bar_len, bar_w in ((0.0, 0.34, 0.030), (90.0, 0.34, 0.030), (45.0, 0.26, 0.022), (-45.0, 0.26, 0.022)):
+        add_box_g(
+            bm,
+            (star_x, center_y, center_z),
+            (0.018, bar_len, bar_w),
+            mat_iron,
+            rot_blender_euler=(math.radians(ang_deg), 0.0, 0.0),
+        )
+    # 4 protruding corner rivets on cardinal arms + central hexagonal tie-rod nut & stud
+    rivet_x = wall_x + x_dir * 0.030
+    for dy_r, dz_r in ((0.125, 0.0), (-0.125, 0.0), (0.0, 0.125), (0.0, -0.125)):
+        add_cylinder_g(
+            bm,
+            (rivet_x, center_y + dy_r, center_z + dz_r),
+            radius1=0.014,
+            radius2=0.009,
+            height_y=0.014,
+            segments=6,
+            mat_idx=mat_iron,
+            rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+        )
+    # Central hexagonal nut + threaded iron tie-rod end
+    add_cylinder_g(
+        bm,
+        (wall_x + x_dir * 0.032, center_y, center_z),
+        radius1=0.036,
+        radius2=0.034,
+        height_y=0.020,
+        segments=6,
+        mat_idx=mat_iron,
+        rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+    )
+    add_cylinder_g(
+        bm,
+        (wall_x + x_dir * 0.046, center_y, center_z),
+        radius1=0.018,
+        radius2=0.015,
+        height_y=0.016,
+        segments=8,
         mat_idx=mat_brass,
         rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+    )
+
+
+def add_meiji_gas_lamp_bracket(
+    bm: bmesh.types.BMesh,
+    wall_x: float,
+    x_dir: int,
+    mount_y: float,
+    mount_z: float,
+    mat_iron: int,
+    mat_brass: int,
+    mat_glow: int,
+) -> None:
+    """
+    Round 15: Authentic Meiji 1892 '局前ガス灯' (Imperial Bureau Gas Lamp) wall bracket
+    with fluted cast-iron backplate, double wrought-iron scroll volutes, signature
+    lamplighter ladder-rest crossbar (梯子掛け横棒), and upright hexagonal gas lantern.
+    Mounted strictly on flanking piers (|Z| = 2.36m, ladder crossbar min |Z| = 2.21m >> 1.80m).
+    """
+    # 1. Tall fluted cast-iron backplate + molded top/bottom crest finials + 4 brass rivets
+    add_box_g(bm, (wall_x + x_dir * 0.015, mount_y, mount_z), (0.026, 0.44, 0.105), mat_iron)
+    add_box_g(bm, (wall_x + x_dir * 0.022, mount_y + 0.23, mount_z), (0.020, 0.065, 0.065), mat_iron, rot_blender_euler=(math.radians(45.0), 0.0, 0.0))
+    add_box_g(bm, (wall_x + x_dir * 0.022, mount_y - 0.23, mount_z), (0.020, 0.065, 0.065), mat_iron, rot_blender_euler=(math.radians(45.0), 0.0, 0.0))
+    for dy_r in (-0.16, 0.16):
+        for dz_r in (-0.032, 0.032):
+            add_cylinder_g(
+                bm,
+                (wall_x + x_dir * 0.033, mount_y + dy_r, mount_z + dz_r),
+                0.010,
+                0.007,
+                0.012,
+                6,
+                mat_brass,
+                rot_blender_euler=(0.0, math.radians(90.0), 0.0),
+            )
+
+    # 2. Projecting wrought-iron bracket arm + lower diagonal strut + upper/lower scroll volutes
+    arm_len = 0.26
+    lx = wall_x + x_dir * (arm_len + 0.015)
+    add_box_g(bm, (wall_x + x_dir * (0.02 + 0.5 * arm_len), mount_y + 0.04, mount_z), (arm_len, 0.024, 0.024), mat_iron)
+    add_box_g(
+        bm,
+        (wall_x + x_dir * 0.125, mount_y - 0.085, mount_z),
+        (0.28, 0.020, 0.020),
+        mat_iron,
+        rot_blender_euler=(0.0, -x_dir * math.radians(44.0), 0.0),
+    )
+
+    # Double wrought-iron scroll volutes (lower main C-scroll + upper accent scroll) with brass rosettes
+    for sc_x, sc_y, sc_r, deg0, deg1, segs in (
+        (wall_x + x_dir * 0.105, mount_y - 0.035, 0.052, -40.0, 290.0, 7),
+        (wall_x + x_dir * 0.085, mount_y + 0.105, 0.038, 10.0, 310.0, 6),
+    ):
+        for i in range(segs):
+            a0 = math.radians(deg0 + (deg1 - deg0) * (i / segs))
+            a1 = math.radians(deg0 + (deg1 - deg0) * ((i + 1) / segs))
+            x0, y0 = sc_x + x_dir * sc_r * math.cos(a0), sc_y + sc_r * math.sin(a0)
+            x1, y1 = sc_x + x_dir * sc_r * math.cos(a1), sc_y + sc_r * math.sin(a1)
+            xm, ym = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+            seg_l = math.hypot(x1 - x0, y1 - y0)
+            ang_y = -math.atan2(y1 - y0, x1 - x0)
+            add_box_g(bm, (xm, ym, mount_z), (seg_l * 1.12, 0.015, 0.017), mat_iron, rot_blender_euler=(0.0, ang_y, 0.0))
+        add_cylinder_g(
+            bm,
+            (sc_x, sc_y, mount_z),
+            0.016,
+            0.012,
+            0.028,
+            8,
+            mat_brass,
+            rot_blender_euler=(math.radians(90.0), 0.0, 0.0),
+        )
+
+    # 3. Signature Meiji 1892 Ladder-Rest Crossbar (梯子掛け横棒) with brass ball finials
+    bar_y = mount_y + 0.04
+    bar_span = 0.28  # reaches +-0.14m in Z from mount_z=+-2.36 -> min |Z| = 2.22m (clear!)
+    add_cylinder_g(
+        bm,
+        (lx, bar_y, mount_z),
+        0.011,
+        0.011,
+        bar_span,
+        8,
+        mat_iron,
+        rot_blender_euler=(math.radians(90.0), 0.0, 0.0),
+    )
+    for sz_end in (-1, 1):
+        add_cylinder_g(
+            bm,
+            (lx, bar_y, mount_z + sz_end * (0.5 * bar_span + 0.014)),
+            0.018,
+            0.014,
+            0.028,
+            8,
+            mat_brass,
+            rot_blender_euler=(math.radians(90.0), 0.0, 0.0),
+        )
+
+    # 4. Upright Meiji 1892 Hexagonal Glazed Gas-Lamp Head (局前ガス灯)
+    # Cast-iron support frog + brass burner gallery collar
+    add_cylinder_g(bm, (lx, bar_y + 0.045, mount_z), 0.042, 0.068, 0.055, 6, mat_iron)
+    add_cylinder_g(bm, (lx, bar_y + 0.082, mount_z), 0.072, 0.064, 0.020, 6, mat_brass)
+    # Tapered upright hexagonal amber gaslight glass (narrow bottom -> wider top)
+    glass_cy = bar_y + 0.175
+    add_cylinder_g(bm, (lx, glass_cy, mount_z), 0.062, 0.094, 0.168, 6, mat_glow)
+    for k in range(6):
+        ang = k * (math.pi / 3.0)
+        rx = lx + math.cos(ang) * 0.082
+        rz = mount_z + math.sin(ang) * 0.082
+        add_box_g(bm, (rx, glass_cy, rz), (0.014, 0.176, 0.014), mat_iron, rot_blender_euler=(0.0, 0.0, ang))
+    # Brass cornice gallery + 2-tier vented Meiji cast-iron chimney cowl + finial spire
+    add_cylinder_g(bm, (lx, bar_y + 0.268, mount_z), 0.104, 0.096, 0.018, 6, mat_brass)
+    add_cylinder_g(bm, (lx, bar_y + 0.302, mount_z), 0.106, 0.046, 0.056, 6, mat_iron)
+    add_cylinder_g(bm, (lx, bar_y + 0.342, mount_z), 0.052, 0.022, 0.036, 6, mat_iron)
+    add_cylinder_g(bm, (lx, bar_y + 0.382, mount_z), 0.016, 0.005, 0.048, 6, mat_brass)
+
+
+def add_teardrop_leaf(
+    bm: bmesh.types.BMesh,
+    base_g: Vector,
+    dir_g: Vector,
+    normal_g: Vector,
+    length: float,
+    width: float,
+    mat_idx: int,
+) -> None:
+    """
+    Compact 6-vertex watertight curved teardrop leaf (lighter and far more organic than a box).
+    """
+    u = dir_g.normalized()
+    w = (normal_g - u * normal_g.dot(u))
+    if w.length < 1e-4:
+        w = Vector((1.0, 0.0, 0.0)) if abs(u.x) < 0.8 else Vector((0.0, 0.0, 1.0))
+        w = (w - u * w.dot(u))
+    w.normalize()
+    v = u.cross(w).normalized()
+
+    p_base = base_g
+    p_left = base_g + u * (0.36 * length) - v * (0.50 * width) + w * (0.06 * width)
+    p_right = base_g + u * (0.36 * length) + v * (0.50 * width) + w * (0.06 * width)
+    p_tip = base_g + u * length - w * (0.10 * width)
+    p_top = base_g + u * (0.40 * length) + w * 0.0035
+    p_bot = base_g + u * (0.40 * length) - w * 0.0035
+
+    vb = bm.verts.new(g2b(p_base.x, p_base.y, p_base.z))
+    vl = bm.verts.new(g2b(p_left.x, p_left.y, p_left.z))
+    vr = bm.verts.new(g2b(p_right.x, p_right.y, p_right.z))
+    vt = bm.verts.new(g2b(p_tip.x, p_tip.y, p_tip.z))
+    vtop = bm.verts.new(g2b(p_top.x, p_top.y, p_top.z))
+    vbot = bm.verts.new(g2b(p_bot.x, p_bot.y, p_bot.z))
+
+    tris = [
+        (vb, vl, vtop), (vl, vt, vtop), (vt, vr, vtop), (vr, vb, vtop),
+        (vl, vb, vbot), (vt, vl, vbot), (vr, vt, vbot), (vb, vr, vbot),
+    ]
+    for tri in tris:
+        try:
+            f = bm.faces.new(tri)
+            f.material_index = mat_idx
+        except ValueError:
+            pass
+
+
+def add_delicate_flower_bud(
+    bm: bmesh.types.BMesh,
+    base_g: Vector,
+    dir_g: Vector,
+    length: float,
+    radius: float,
+    mat_bud: int,
+) -> None:
+    """Ultra-delicate 6-vertex tapered warm-white teardrop flower bud."""
+    u = dir_g.normalized()
+    w = Vector((1.0, 0.0, 0.0)) if abs(u.x) < 0.8 else Vector((0.0, 0.0, 1.0))
+    w = (w - u * w.dot(u)).normalized()
+    v = u.cross(w).normalized()
+
+    p0 = base_g
+    p_tip = base_g + u * length
+    ring_c = base_g + u * (0.38 * length)
+    ring_pts = [
+        ring_c + w * radius,
+        ring_c + v * radius,
+        ring_c - w * radius,
+        ring_c - v * radius,
+    ]
+    v0 = bm.verts.new(g2b(p0.x, p0.y, p0.z))
+    vt = bm.verts.new(g2b(p_tip.x, p_tip.y, p_tip.z))
+    vr = [bm.verts.new(g2b(p.x, p.y, p.z)) for p in ring_pts]
+    for k in range(4):
+        kn = (k + 1) % 4
+        for tri in ((v0, vr[kn], vr[k]), (vr[k], vr[kn], vt)):
+            try:
+                f = bm.faces.new(tri)
+                f.material_index = mat_bud
+            except ValueError:
+                pass
+
+
+def add_trailing_vine_cluster(
+    bm: bmesh.types.BMesh,
+    arch_x0: float,
+    arch_x1: float,
+    mat_stem: int,
+    mat_leaf_sun: int,
+    mat_leaf_deep: int,
+    mat_bud: int,
+) -> None:
+    """
+    Round 14: Soft deep olive/moss-green slender continuous swept curving vines
+    hugging the upper-left (-Z) brick arch spandrel and draping organically downward
+    with tiny teardrop leaves and ultra-delicate warm-white flower buds.
+    Strictly clear of the sightline corridor (Y >= 3.08 when Z > -1.86).
+    """
+    def eval_cubic(p0: Vector, p1: Vector, p2: Vector, p3: Vector, t: float) -> Vector:
+        mt = 1.0 - t
+        return (mt ** 3) * p0 + 3.0 * (mt ** 2) * t * p1 + 3.0 * mt * (t ** 2) * p2 + (t ** 3) * p3
+
+    def add_curved_vine(
+        p0: tuple[float, float, float],
+        p1: tuple[float, float, float],
+        p2: tuple[float, float, float],
+        p3: tuple[float, float, float],
+        x_out: int,
+        steps: int,
+        r_start: float,
+        r_end: float,
+        leaf_scale: float,
+        phase: float,
+        bud_steps: tuple[int, ...],
+    ) -> None:
+        v0, v1, v2, v3 = Vector(p0), Vector(p1), Vector(p2), Vector(p3)
+        pts = []
+        for s in range(steps + 1):
+            t = s / steps
+            pt = eval_cubic(v0, v1, v2, v3, t)
+            sway_z = 0.018 * math.sin(t * math.pi * 2.2 + phase)
+            sway_x = x_out * (0.010 * math.sin(t * math.pi * 1.5 + phase * 0.7))
+            pt = Vector((pt.x + sway_x, pt.y, pt.z + sway_z))
+            if pt.z > -1.86 and pt.y < 3.12:
+                pt.y = 3.12
+            pts.append(pt)
+
+        # Continuous swept 4-sided tapered stem (smooth, seamless, ultra-lean)
+        rings = []
+        for s, pt in enumerate(pts):
+            t = s / steps
+            r = r_start + (r_end - r_start) * t
+            tang = (pts[min(s + 1, steps)] - pts[max(s - 1, 0)]).normalized()
+            ref = Vector((1.0, 0.0, 0.0)) if abs(tang.x) < 0.8 else Vector((0.0, 0.0, 1.0))
+            n1 = (ref - tang * ref.dot(tang)).normalized()
+            n2 = tang.cross(n1).normalized()
+            ring = [
+                bm.verts.new(g2b(*(pt + n1 * r))),
+                bm.verts.new(g2b(*(pt + n2 * r))),
+                bm.verts.new(g2b(*(pt - n1 * r))),
+                bm.verts.new(g2b(*(pt - n2 * r))),
+            ]
+            rings.append(ring)
+
+        # Cap start & end, bridge consecutive rings
+        for cap_verts in (rings[0], list(reversed(rings[-1]))):
+            try:
+                fc = bm.faces.new(cap_verts)
+                fc.material_index = mat_stem
+            except ValueError:
+                pass
+        for s in range(steps):
+            rA, rB = rings[s], rings[s + 1]
+            for k in range(4):
+                kn = (k + 1) % 4
+                try:
+                    fs = bm.faces.new((rA[k], rA[kn], rB[kn], rB[k]))
+                    fs.material_index = mat_stem
+                except ValueError:
+                    pass
+
+        # Alternating teardrop leaves & delicate warm-white flower buds along the curve
+        for i in range(steps):
+            a, b = pts[i], pts[i + 1]
+            t_mid = (i + 0.5) / steps
+            side = -1 if (i % 2 == 0) else 1
+            for s_idx in (side, -side) if i in (1, 3, 5) else (side,):
+                lp = a.lerp(b, 0.35 if s_idx == -1 else 0.72)
+                ang_z = s_idx * (0.58 + 0.18 * math.sin(phase + i * 1.3))
+                leaf_dir = Vector((
+                    x_out * (0.28 + 0.12 * math.cos(phase + i)),
+                    -0.80 - 0.10 * t_mid,
+                    ang_z,
+                )).normalized()
+                leaf_norm = Vector((x_out * 0.85, 0.25, s_idx * 0.35)).normalized()
+                taper = 1.05 - 0.42 * t_mid
+                l_len = 0.074 * leaf_scale * taper
+                l_wid = 0.036 * leaf_scale * taper
+                if (lp + leaf_dir * l_len).z > -1.85 and (lp + leaf_dir * l_len).y < 3.06:
+                    lp = Vector((lp.x, max(lp.y, 3.12), lp.z))
+                l_mat = mat_leaf_sun if ((i + (1 if s_idx > 0 else 0)) % 2 == 0) else mat_leaf_deep
+                add_teardrop_leaf(bm, lp, leaf_dir, leaf_norm, l_len, l_wid, l_mat)
+
+            if i in bud_steps:
+                bp = a.lerp(b, 0.55)
+                b_dir = Vector((x_out * 0.35, -0.88, 0.28 * math.sin(phase + i * 1.9))).normalized()
+                if bp.z > -1.85 and bp.y < 3.10:
+                    bp = Vector((bp.x, 3.12, bp.z))
+                add_delicate_flower_bud(bm, bp, b_dir, length=0.025, radius=0.008, mat_bud=mat_bud)
+
+    # Subtle root leaf rosettes tucked naturally under the stone cornice seam (no blocky boxes!)
+    for fx, x_out in ((arch_x0 - 0.032, -1), (arch_x1 + 0.032, +1)):
+        for k, (rz, ry) in enumerate([(-2.32, 4.54), (-2.08, 4.49), (-1.84, 4.42), (-1.62, 4.32)]):
+            for leaf_i in range(3):
+                ang = -0.8 + leaf_i * 0.80 + 0.15 * k
+                ldir = Vector((x_out * 0.35, -0.76, math.sin(ang) * 0.72)).normalized()
+                lnorm = Vector((x_out * 0.90, 0.25, 0.20 * math.cos(ang))).normalized()
+                add_teardrop_leaf(
+                    bm,
+                    Vector((fx, ry, rz)),
+                    ldir,
+                    lnorm,
+                    length=0.084,
+                    width=0.042,
+                    mat_idx=mat_leaf_deep if leaf_i % 2 == 0 else mat_leaf_sun,
+                )
+
+    # --- CAM3-FACING WEST FACE (X ~ 3.11..3.13, hugging brick arch spandrel) ---
+    # W1: Outer pier slender cascade (Z <= -1.96, gently draping down to Y = 2.68)
+    add_curved_vine(
+        (arch_x0 - 0.035, 4.55, -2.30),
+        (arch_x0 - 0.050, 3.98, -2.20),
+        (arch_x0 - 0.055, 3.34, -2.06),
+        (arch_x0 - 0.045, 2.68, -1.98),
+        x_out=-1, steps=9, r_start=0.008, r_end=0.0036, leaf_scale=1.0, phase=0.5, bud_steps=(2, 5, 7),
+    )
+    # W2: Arch-shoulder hugging drape curving smoothly along brick edge to Y = 2.86 (Z <= -1.89)
+    add_curved_vine(
+        (arch_x0 - 0.035, 4.48, -2.06),
+        (arch_x0 - 0.052, 3.92, -1.98),
+        (arch_x0 - 0.058, 3.36, -1.91),
+        (arch_x0 - 0.048, 2.86, -1.89),
+        x_out=-1, steps=8, r_start=0.0075, r_end=0.0034, leaf_scale=0.92, phase=1.8, bud_steps=(2, 5),
+    )
+    # W3: Upper-left arch voussoir-edge curve (gracefully hugging arch curve, Y >= 3.16)
+    add_curved_vine(
+        (arch_x0 - 0.035, 4.42, -1.84),
+        (arch_x0 - 0.052, 3.96, -1.72),
+        (arch_x0 - 0.056, 3.52, -1.62),
+        (arch_x0 - 0.046, 3.16, -1.58),
+        x_out=-1, steps=7, r_start=0.007, r_end=0.0032, leaf_scale=0.88, phase=3.0, bud_steps=(2, 5),
+    )
+    # W4: Delicate high spandrel tendril framing upper-left arch curve (Y >= 3.44)
+    add_curved_vine(
+        (arch_x0 - 0.032, 4.30, -1.60),
+        (arch_x0 - 0.048, 3.94, -1.48),
+        (arch_x0 - 0.050, 3.64, -1.38),
+        (arch_x0 - 0.042, 3.44, -1.34),
+        x_out=-1, steps=6, r_start=0.006, r_end=0.0030, leaf_scale=0.80, phase=4.1, bud_steps=(2, 4),
+    )
+
+    # --- AVENUE-FACING EAST FACE (X ~ 4.07..4.09, matching graceful drape) ---
+    # E1: Outer pier cascade (Z <= -1.96, down to Y = 2.74)
+    add_curved_vine(
+        (arch_x1 + 0.035, 4.55, -2.28),
+        (arch_x1 + 0.050, 3.98, -2.18),
+        (arch_x1 + 0.054, 3.36, -2.04),
+        (arch_x1 + 0.044, 2.74, -1.97),
+        x_out=+1, steps=8, r_start=0.008, r_end=0.0036, leaf_scale=1.0, phase=1.1, bud_steps=(2, 5),
+    )
+    # E2: Arch-edge cascade (Y >= 3.18)
+    add_curved_vine(
+        (arch_x1 + 0.035, 4.44, -1.88),
+        (arch_x1 + 0.052, 3.96, -1.76),
+        (arch_x1 + 0.055, 3.54, -1.66),
+        (arch_x1 + 0.045, 3.18, -1.60),
+        x_out=+1, steps=7, r_start=0.007, r_end=0.0032, leaf_scale=0.88, phase=2.4, bud_steps=(2, 4),
     )
 
 
@@ -688,6 +1150,13 @@ def build_archway_gate() -> None:
     mat_enamel_white = make_pbr_material("Mat_EnamelWhite", "#EFEBE0", roughness=0.22, metallic=0.10)
     mat_bluestone = make_pbr_material("Mat_BluestoneWheelGuard", "#7B8086", roughness=0.80, metallic=0.0)
     mat_case_glass = make_pbr_material("Mat_DisplayCaseGlass", "#DCE8EC", roughness=0.08, metallic=0.05, alpha=0.26)
+    mat_grey_plinth = make_pbr_material("Mat_WeatheredGreyStone", "#7E7C75", roughness=0.86, metallic=0.0)
+    mat_vine_stem = make_pbr_material("Mat_VineStem_Olive", "#3A4528", roughness=0.88, metallic=0.0)
+    mat_vine_leaf_sun = make_pbr_material("Mat_VineLeaf_Moss", "#4E6234", roughness=0.78, metallic=0.0)
+    mat_vine_leaf_deep = make_pbr_material("Mat_VineLeaf_DeepOlive", "#324322", roughness=0.82, metallic=0.0)
+    mat_flower_bud = make_pbr_material("Mat_WhiteFlowerBud", "#F2ECE0", roughness=0.68, metallic=0.0)
+    mat_white_granite = make_pbr_material("Mat_WhiteGranite_Tatsuno", "#E4DFD4", roughness=0.72, metallic=0.0)
+    mat_gilded_sunburst = make_pbr_material("Mat_GildedSunburst", "#E2B95A", roughness=0.18, metallic=0.94)
 
     all_mats = [
         mat_red_brick,    # 0
@@ -706,6 +1175,13 @@ def build_archway_gate() -> None:
         mat_enamel_white, # 13
         mat_bluestone,    # 14
         mat_case_glass,   # 15
+        mat_grey_plinth,  # 16
+        mat_vine_stem,    # 17
+        mat_vine_leaf_sun,# 18
+        mat_vine_leaf_deep,# 19
+        mat_flower_bud,      # 20
+        mat_white_granite,   # 21
+        mat_gilded_sunburst, # 22
     ]
 
     ARCH_X0 = 3.16
@@ -838,7 +1314,7 @@ def build_archway_gate() -> None:
         for rib_idx, rx in enumerate((3.23, 3.47, 3.73, 3.97)):
             cz_rib = zm + nz * 0.018
             cy_rib = ym + ny * 0.018
-            rib_mat = 1 if ((i + rib_idx) % 2 == 0) else (2 if (rib_idx in (0, 3) and i % 4 == 0) else 0)
+            rib_mat = 21 if (rib_idx in (0, 3) and i % 2 == 0) else (1 if ((i + rib_idx) % 2 == 0) else 0)
             add_box_g(
                 bm_arch,
                 (rx, cy_rib, cz_rib),
@@ -871,10 +1347,16 @@ def build_archway_gate() -> None:
 
     for sz_sign in (-1, 1):
         pz = sz_sign * pier_cz
-        add_box_g(bm_stone, (ARCH_MID_X, 0.19, pz + sz_sign * 0.02), (1.10, 0.34, pier_w + 0.18), mat_idx=2)
-        add_box_g(bm_stone, (ARCH_MID_X, 0.41, pz + sz_sign * 0.02), (1.02, 0.10, pier_w + 0.10), mat_idx=2)
-        add_box_g(bm_stone, (ARCH_MID_X, 0.51, pz + sz_sign * 0.015), (1.06, 0.10, pier_w + 0.15), mat_idx=2)
-        add_box_g(bm_stone, (ARCH_MID_X, 0.62, pz + sz_sign * 0.02), (0.98, 0.12, pier_w + 0.08), mat_idx=2)
+        # Round 13: Heavy weathered grey stone base plinth & stepped water-table dado (inner edge |Z| >= 1.94, clear of 1.84)
+        add_box_g(bm_stone, (ARCH_MID_X, 0.11, pz + sz_sign * 0.03), (1.18, 0.22, pier_w + 0.24), mat_idx=16)
+        add_box_g(bm_stone, (ARCH_MID_X, 0.31, pz + sz_sign * 0.025), (1.12, 0.18, pier_w + 0.18), mat_idx=16)
+        # Beveled grey-stone water-table cap & corner ashlar base quoins
+        add_box_g(bm_stone, (ARCH_MID_X, 0.44, pz + sz_sign * 0.02), (1.08, 0.08, pier_w + 0.14), mat_idx=16)
+        for qx in (ARCH_X0 - 0.03, ARCH_X1 + 0.03):
+            add_box_g(bm_stone, (qx, 0.22, sz_sign * (OUTER_HALF_Z - 0.10)), (0.14, 0.44, 0.34), mat_idx=16)
+        # Upper cream-stone transition plinth moldings
+        add_box_g(bm_stone, (ARCH_MID_X, 0.525, pz + sz_sign * 0.018), (1.04, 0.09, pier_w + 0.12), mat_idx=2)
+        add_box_g(bm_stone, (ARCH_MID_X, 0.625, pz + sz_sign * 0.02), (0.98, 0.11, pier_w + 0.08), mat_idx=2)
 
         add_box_g(bm_stone, (ARCH_MID_X, 2.50, pz), (0.98, 0.07, pier_w + 0.08), mat_idx=2)
         add_box_g(bm_stone, (ARCH_MID_X, 2.58, pz), (1.04, 0.09, pier_w + 0.14), mat_idx=2)
@@ -915,8 +1397,10 @@ def build_archway_gate() -> None:
         ny = dz_seg / max(seg_len, 1e-5)
 
         is_keystone = (i == voussoir_count // 2)
-        radial_h = 0.56 if is_keystone else (0.30 if i % 2 == 0 else 0.22)
-        protrude_x = 0.10 if is_keystone else 0.055
+        is_granite = is_keystone or ((i - (voussoir_count // 2)) % 2 == 0)
+        radial_h = 0.56 if is_keystone else (0.34 if is_granite else 0.26)
+        protrude_x = 0.105 if is_keystone else (0.068 if is_granite else 0.044)
+        v_mat = 21 if is_granite else 0
         cz_v = zm + nz * (0.5 * radial_h + 0.015)
         cy_v = ym + ny * (0.5 * radial_h + 0.015)
 
@@ -924,12 +1408,12 @@ def build_archway_gate() -> None:
             add_box_g(
                 bm_stone,
                 (fx + sgn * 0.5 * protrude_x, cy_v, cz_v),
-                (protrude_x + 0.04, radial_h, seg_len * 0.92),
-                mat_idx=2,
+                (protrude_x + 0.04, radial_h, seg_len * 0.91),
+                mat_idx=v_mat,
                 rot_blender_euler=(angle_x, 0.0, 0.0),
             )
             if is_keystone:
-                add_box_g(bm_stone, (fx + sgn * 0.07, ym + radial_h + 0.04, 0.0), (0.16, 0.09, seg_len * 1.25), mat_idx=2)
+                add_box_g(bm_stone, (fx + sgn * 0.072, ym + radial_h + 0.04, 0.0), (0.165, 0.095, seg_len * 1.28), mat_idx=21)
 
     add_box_g(bm_stone, (ARCH_MID_X, 4.89, 0.0), (1.16, 0.22, 6.92), mat_idx=2)
     for pz in (-3.02, -1.72, +1.72, +3.02):
@@ -972,9 +1456,20 @@ def build_archway_gate() -> None:
         add_spandrel_scrollwork(bm_iron, bx, +1, HALF_SPAN, SPRING_Y, ARCH_RISE, mat_iron=8, mat_brass=7)
 
     add_enamel_street_sign(bm_iron, (ARCH_MID_X - 0.08, 1.85, -HALF_SPAN), mat_iron=8, mat_blue=12, mat_white=13, mat_brass=7)
-    # Round 9: Imperial Astrolabe / Star-Compass Medallions on both West & East keystone faces
-    add_imperial_star_medallion(bm_iron, ARCH_X0 - 0.12, -1, SPRING_Y + ARCH_RISE + 0.295, 0.0, mat_iron=8, mat_brass=7)
-    add_imperial_star_medallion(bm_iron, ARCH_X1 + 0.12, +1, SPRING_Y + ARCH_RISE + 0.295, 0.0, mat_iron=8, mat_brass=7)
+    # Round 15: Meiji 1892 '局前ガス灯' gas-lamp brackets with wrought-iron scrolls & ladder-rest crossbars
+    for sz_sign in (-1, 1):
+        add_meiji_gas_lamp_bracket(bm_iron, ARCH_X0, -1, 2.16, sz_sign * 2.36, mat_iron=8, mat_brass=7, mat_glow=9)
+        add_meiji_gas_lamp_bracket(bm_iron, ARCH_X1, +1, 2.16, sz_sign * 2.36, mat_iron=8, mat_brass=7, mat_glow=9)
+
+    # Round 15: Gilded 12-Ray Sunburst Keystone Emblems (echoing the Imperial Tower's 12-ray sunburst motif)
+    add_gilded_sunburst_keystone_emblem(bm_iron, ARCH_X0 - 0.125, -1, SPRING_Y + ARCH_RISE + 0.295, 0.0, mat_iron=8, mat_gilded=22)
+    add_gilded_sunburst_keystone_emblem(bm_iron, ARCH_X1 + 0.125, +1, SPRING_Y + ARCH_RISE + 0.295, 0.0, mat_iron=8, mat_gilded=22)
+
+    # Round 15: Riveted cast-iron tie-rod anchor star plates (铁拉杆锚固星花) on upper brick spandrels
+    for sz_sign in (-1, 1):
+        for ty, tz in ((4.28, sz_sign * 2.58), (3.24, sz_sign * 2.72)):
+            add_tie_rod_anchor_plate(bm_iron, ARCH_X0, -1, ty, tz, mat_iron=8, mat_brass=7)
+            add_tie_rod_anchor_plate(bm_iron, ARCH_X1, +1, ty, tz, mat_iron=8, mat_brass=7)
 
     obj_iron = finalize_mesh_obj("Archway_ParapetAndFiligree", bm_iron, all_mats, uv_scale=0.6)
 
@@ -985,14 +1480,18 @@ def build_archway_gate() -> None:
     GUIDE_H = 3.95
 
     add_box_g(bm_walls, (0.155, 0.5 * GUIDE_H, -2.525), (6.01, GUIDE_H, 0.65), mat_idx=0)
-    add_box_g(bm_walls, (0.155, 0.28, -2.50), (6.08, 0.56, 0.72), mat_idx=2)
+    add_box_g(bm_walls, (0.155, 0.17, -2.49), (6.12, 0.34, 0.78), mat_idx=16)
+    add_box_g(bm_walls, (0.155, 0.39, -2.495), (6.10, 0.10, 0.75), mat_idx=16)
+    add_box_g(bm_walls, (0.155, 0.50, -2.50), (6.06, 0.12, 0.72), mat_idx=2)
     add_box_g(bm_walls, (0.155, 1.65, -2.51), (6.04, 0.12, 0.70), mat_idx=2)
     add_box_g(bm_walls, (0.155, 2.98, -2.51), (6.04, 0.12, 0.70), mat_idx=2)
     add_box_g(bm_walls, (0.155, GUIDE_H + 0.09, -2.525), (6.14, 0.18, 0.80), mat_idx=3)
     add_box_g(bm_walls, (0.155, GUIDE_H + 0.22, -2.525), (6.22, 0.09, 0.88), mat_idx=5)
 
     add_box_g(bm_walls, (-2.525, 0.5 * GUIDE_H, -1.175), (0.65, GUIDE_H, 3.35), mat_idx=0)
-    add_box_g(bm_walls, (-2.50, 0.28, -1.175), (0.72, 0.56, 3.40), mat_idx=2)
+    add_box_g(bm_walls, (-2.49, 0.17, -1.175), (0.78, 0.34, 3.44), mat_idx=16)
+    add_box_g(bm_walls, (-2.495, 0.39, -1.175), (0.75, 0.10, 3.42), mat_idx=16)
+    add_box_g(bm_walls, (-2.50, 0.50, -1.175), (0.72, 0.12, 3.40), mat_idx=2)
     add_box_g(bm_walls, (-2.51, 1.65, -1.175), (0.70, 0.12, 3.38), mat_idx=2)
     add_box_g(bm_walls, (-2.51, 2.98, -1.175), (0.70, 0.12, 3.38), mat_idx=2)
     add_box_g(bm_walls, (-2.525, GUIDE_H + 0.09, -1.175), (0.80, 0.18, 3.45), mat_idx=3)
@@ -1000,7 +1499,9 @@ def build_archway_gate() -> None:
 
     PARAPET_H = 1.50
     add_box_g(bm_walls, (-2.525, 0.5 * PARAPET_H, 1.425), (0.62, PARAPET_H, 1.85), mat_idx=0)
-    add_box_g(bm_walls, (-2.50, 0.28, 1.425), (0.70, 0.56, 1.90), mat_idx=2)
+    add_box_g(bm_walls, (-2.49, 0.17, 1.425), (0.76, 0.34, 1.94), mat_idx=16)
+    add_box_g(bm_walls, (-2.495, 0.39, 1.425), (0.73, 0.10, 1.92), mat_idx=16)
+    add_box_g(bm_walls, (-2.50, 0.50, 1.425), (0.70, 0.12, 1.90), mat_idx=2)
     add_box_g(bm_walls, (-2.525, PARAPET_H + 0.08, 1.425), (0.76, 0.16, 1.96), mat_idx=3)
     add_box_g(bm_walls, (-2.525, 0.95, 2.35), (0.78, 1.90, 0.48), mat_idx=2)
     add_box_g(bm_walls, (-2.525, 1.96, 2.35), (0.86, 0.12, 0.56), mat_idx=5)
@@ -1022,48 +1523,58 @@ def build_archway_gate() -> None:
     crown_y = SPRING_Y + ARCH_RISE  # 3.56m
     lx, lz = ARCH_MID_X, 0.0
 
-    # Round 12: Raised lantern +0.18m (shortened chain by 0.18m -> drop=-0.06) for clean sky gap above Imperial Tower spire
-    drop = -0.06
-    # Ceiling rosette & compact wrought-iron suspension link
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.025, lz), 0.15, 0.10, 0.05, 12, mat_idx=8)
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.075, lz), 0.018, 0.018, 0.08, 8, mat_idx=8)
-    add_box_g(bm_lamp, (lx, crown_y - 0.080, lz), (0.042, 0.046, 0.016), mat_idx=8)
-    # Brass suspension swivel ring
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.185 - drop, lz), 0.046, 0.046, 0.036, 8, mat_idx=7)
+    # Round 16: Raised hanging lantern suspension +0.22m (bottom 3.077m -> 3.297m) with compact
+    # flush-crown wrought-iron rosette so both full lantern & gilded sunburst keystone frame cleanly in cam3
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.015, lz), 0.16, 0.11, 0.026, 12, mat_idx=8)
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.032, lz), 0.052, 0.044, 0.016, 8, mat_idx=7)
 
-    # Ornate wrought-iron pagoda/bell crown cap with 6 forged corner scrollwork fins
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.215 - drop, lz), 0.11, 0.04, 0.055, 6, mat_idx=8)
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.255 - drop, lz), 0.245, 0.095, 0.070, 6, mat_idx=8)
+    # Compact wrought-iron pagoda crown collar with 6 forged corner scrollwork fins
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.050, lz), 0.225, 0.105, 0.036, 6, mat_idx=8)
     for k in range(6):
         ang = k * (math.pi / 3.0)
-        fx = lx + math.cos(ang) * 0.235
-        fz = lz + math.sin(ang) * 0.235
-        add_box_g(bm_lamp, (fx, crown_y - 0.270 - drop, fz), (0.045, 0.055, 0.020), mat_idx=8, rot_blender_euler=(0.0, 0.0, ang))
-        add_cylinder_g(bm_lamp, (fx, crown_y - 0.235 - drop, fz), 0.016, 0.008, 0.035, 6, mat_idx=7)
+        fx = lx + math.cos(ang) * 0.215
+        fz = lz + math.sin(ang) * 0.215
+        add_box_g(bm_lamp, (fx, crown_y - 0.060, fz), (0.042, 0.036, 0.018), mat_idx=8, rot_blender_euler=(0.0, 0.0, ang))
+        add_cylinder_g(bm_lamp, (fx, crown_y - 0.042, fz), 0.014, 0.007, 0.024, 6, mat_idx=7)
 
     # Polished brass cornice rim & underside gaslight reflector collar
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.295 - drop, lz), 0.22, 0.24, 0.024, 6, mat_idx=7)
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.312 - drop, lz), 0.185, 0.21, 0.014, 6, mat_idx=7)
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.074, lz), 0.205, 0.225, 0.018, 6, mat_idx=7)
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.087, lz), 0.175, 0.198, 0.012, 6, mat_idx=7)
 
     # Warm gaslight amber hexagonal glass core (#FFBD52, emission 5.5)
-    glass_cy = crown_y - 0.392 - drop
-    add_cylinder_g(bm_lamp, (lx, glass_cy, lz), 0.145, 0.175, 0.165, 6, mat_idx=9)
+    glass_cy = crown_y - 0.152
+    add_cylinder_g(bm_lamp, (lx, glass_cy, lz), 0.135, 0.168, 0.128, 6, mat_idx=9)
     for k in range(6):
         ang = k * (math.pi / 3.0)
-        rx = lx + math.cos(ang) * 0.175
-        rz = lz + math.sin(ang) * 0.175
-        add_box_g(bm_lamp, (rx, glass_cy, rz), (0.024, 0.195, 0.024), mat_idx=8, rot_blender_euler=(0.0, 0.0, ang))
+        rx = lx + math.cos(ang) * 0.166
+        rz = lz + math.sin(ang) * 0.166
+        add_box_g(bm_lamp, (rx, glass_cy, rz), (0.022, 0.146, 0.022), mat_idx=8, rot_blender_euler=(0.0, 0.0, ang))
 
-    # Brass bottom bezel & compact finial drop (lowest vertex Y = 2.91m, arch soffit stays 3.56m)
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.480 - drop, lz), 0.08, 0.16, 0.040, 6, mat_idx=7)
-    add_cylinder_g(bm_lamp, (lx, crown_y - 0.520 - drop, lz), 0.015, 0.05, 0.045, 8, mat_idx=7)
+    # Brass bottom bezel & compact finial drop (lowest vertex Y = 3.297m, exact +0.22m lift from R15 3.077m)
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.228, lz), 0.075, 0.148, 0.028, 6, mat_idx=7)
+    add_cylinder_g(bm_lamp, (lx, crown_y - 0.252, lz), 0.012, 0.044, 0.022, 8, mat_idx=7)
 
     obj_lamp = finalize_mesh_obj("Archway_HangingLantern", bm_lamp, all_mats, uv_scale=2.0)
 
     # =========================================================================
+    # 7. ROUND 13: SUNLIT TRAILING VINE & WHITE FLOWER BUDS (UPPER-LEFT SPANDREL)
+    # =========================================================================
+    bm_vine = bmesh.new()
+    add_trailing_vine_cluster(
+        bm_vine,
+        ARCH_X0,
+        ARCH_X1,
+        mat_stem=17,
+        mat_leaf_sun=18,
+        mat_leaf_deep=19,
+        mat_bud=20,
+    )
+    obj_vine = finalize_mesh_obj("Archway_TrailingVine", bm_vine, all_mats, uv_scale=1.5)
+
+    # =========================================================================
     # RUN FULL 3C AUDIT & EXPORT GLB
     # =========================================================================
-    all_objs = [obj_pave, obj_arch, obj_stone, obj_iron, obj_walls, obj_lamp]
+    all_objs = [obj_pave, obj_arch, obj_stone, obj_iron, obj_walls, obj_lamp, obj_vine]
     audit = run_3c_audit(all_objs, obj_pave)
 
     os.makedirs(os.path.dirname(OUTPUT_GLB), exist_ok=True)
@@ -1100,7 +1611,7 @@ def build_archway_gate() -> None:
 
     size_bytes = os.path.getsize(OUTPUT_GLB)
     dims_g = max_g - min_g
-    print("=== ARCHWAY_GATE_R12_REPORT ===")
+    print("=== ARCHWAY_GATE_R16_REPORT ===")
     print(f"OUTPUT: {OUTPUT_GLB}")
     print(f"VERTS/FACES/TRIS: {total_verts} / {total_faces} / {total_tris}")
     print(f"SIZE_BYTES: {size_bytes} ({size_bytes / 1024.0:.2f} KB)")

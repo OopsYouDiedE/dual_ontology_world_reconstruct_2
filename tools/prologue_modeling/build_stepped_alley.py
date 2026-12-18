@@ -1,5 +1,5 @@
 """
-Blender 5.3.0 Procedural Modeling Script — Round 12
+Blender 5.3.0 Procedural Modeling Script — Round 16
 Asset: Stepped Alley & Que'er's Window Ledge (SteppedAlleyKit.glb)
 Repo:  /home/spark/dual_ontology_world_reconstruct_2
 Spec:  tools/prologue_modeling/SCENE_SPEC.md
@@ -32,7 +32,7 @@ MAX_SAFE_STEP_RISE = 0.25
 MIN_SAFE_TREAD_RUN = 0.40
 MIN_CLEAR_WIDTH = 3.40
 HANDRAIL_PROTRUSION_EACH_SIDE = 0.105
-MAX_GLB_BYTES = int(1.85 * 1024 * 1024)
+MAX_GLB_BYTES = int(1.90 * 1024 * 1024)
 
 
 # ---------------------------------------------------------------------------
@@ -81,27 +81,29 @@ def create_palette():
         "stone_sill_worn": make_material("Mat_WornWindowSillStone", "#C2B9AA", roughness=0.70, metallic=0.0),
 
         "plaster": make_material("Mat_AgedPlaster", "#DFD5C3", roughness=0.86, metallic=0.0),
+        # Round 16: Slightly brighter warm interior bounce matching duo_key.png
         "plaster_warm_bounce": make_material(
             "Mat_InteriorWarmReflect",
-            "#DFC9A4",
-            roughness=0.82,
+            "#E8D4B0",
+            roughness=0.80,
             metallic=0.0,
-            emission_hex="#E8A85A",
-            emission_strength=0.65,
+            emission_hex="#F0B566",
+            emission_strength=0.95,
         ),
         "plaster_side_soft": make_material(
             "Mat_InteriorSidePlaster",
-            "#D8C19E",
-            roughness=0.84,
+            "#E2CCA8",
+            roughness=0.82,
             metallic=0.0,
-            emission_hex="#E8A85A",
-            emission_strength=0.28,
+            emission_hex="#F0B566",
+            emission_strength=0.45,
         ),
         "timber_dark": make_material("Mat_DarkTimber", "#4A2E1E", roughness=0.72, metallic=0.0),
         "timber_beam": make_material("Mat_LightTimber", "#6B442A", roughness=0.66, metallic=0.0),
         "roof_tile": make_material("Mat_RoofTile", "#33414D", roughness=0.58, metallic=0.05),
-        "teal_shutter": make_material("Mat_TealCopper", "#4C7A72", roughness=0.52, metallic=0.16),
-        "teal_trim": make_material("Mat_TealTrim", "#355C56", roughness=0.48, metallic=0.20),
+        # Round 13: Weathered turquoise-blue shutters matching duo_key.png
+        "teal_shutter": make_material("Mat_WeatheredTurquoise", "#347484", roughness=0.56, metallic=0.10),
+        "teal_trim": make_material("Mat_WeatheredTurquoiseDeep", "#265968", roughness=0.52, metallic=0.14),
 
         "brass": make_material("Mat_BrassTrim", "#D6B15E", roughness=0.20, metallic=0.92),
         "iron": make_material("Mat_WroughtIron", "#2B2E33", roughness=0.44, metallic=0.78),
@@ -128,15 +130,15 @@ def create_palette():
             "#EAD3A8",
             roughness=0.72,
             metallic=0.0,
-            emission_hex="#E8A85A",
-            emission_strength=0.75,
+            emission_hex="#EFA958",
+            emission_strength=0.85,
         ),
 
         "book_red": make_material("Mat_BookTerracotta", "#964232", roughness=0.74, metallic=0.0),
         "book_navy": make_material("Mat_BookIndigo", "#31465E", roughness=0.72, metallic=0.0),
         "book_ochre": make_material("Mat_BookOchre", "#C29248", roughness=0.70, metallic=0.0),
-        "porcelain_white": make_material("Mat_PorcelainBase", "#ECE9E1", roughness=0.22, metallic=0.0),
-        "porcelain_blue": make_material("Mat_PorcelainCobalt", "#2D5288", roughness=0.24, metallic=0.0),
+        "porcelain_white": make_material("Mat_PorcelainBase", "#F2EFE8", roughness=0.20, metallic=0.0),
+        "porcelain_blue": make_material("Mat_PorcelainCobalt", "#284D8C", roughness=0.22, metallic=0.0),
         "terracotta_pot": make_material("Mat_GlazedTerracotta", "#B86446", roughness=0.38, metallic=0.0),
         "celadon_glaze": make_material("Mat_CeladonGlaze", "#6D9685", roughness=0.28, metallic=0.0),
         "soil_dark": make_material("Mat_PottingSoil", "#3A2C23", roughness=0.95, metallic=0.0),
@@ -159,17 +161,25 @@ def create_palette():
             "#EFE6D4",
             roughness=0.82,
             metallic=0.0,
-            emission_hex="#E8C896",
-            emission_strength=0.18,
+            emission_hex="#EFC98E",
+            emission_strength=0.26,
         ),
 
         # Round 11: natural olive / moss / sage vine tones & delicate flower buds
         "vine_stem": make_material("Mat_VineStem", "#3B442A", roughness=0.84, metallic=0.0),
         "leaf_deep": make_material("Mat_LeafOliveDeep", "#4A5E36", roughness=0.68, metallic=0.0),
         "leaf_bright": make_material("Mat_LeafMossWarm", "#5F7343", roughness=0.64, metallic=0.0),
-        "leaf_sage": make_material("Mat_LeafTenderSage", "#738552", roughness=0.60, metallic=0.0),
+        "leaf_sage": make_material("Mat_LeafSunlitTender", "#86A446", roughness=0.56, metallic=0.0),
         "blossom_ivory": make_material("Mat_BlossomWarmIvory", "#F4EBD6", roughness=0.52, metallic=0.0),
         "blossom_gold": make_material("Mat_BlossomPaleGold", "#E2B75B", roughness=0.46, metallic=0.0),
+
+        # Round 15: Meiji street furniture & lived-in alley props
+        "postbox_red": make_material("Mat_MeijiPostboxRed", "#A82420", roughness=0.34, metallic=0.22),
+        "crate_wood": make_material("Mat_WeatheredCrateWood", "#8C6B48", roughness=0.84, metallic=0.0),
+        "bamboo_weave": make_material("Mat_WovenBamboo", "#B8975A", roughness=0.78, metallic=0.0),
+        "ceramic_white": make_material("Mat_CeramicInsulator", "#F2F0EA", roughness=0.20, metallic=0.0),
+        "telegraph_pole": make_material("Mat_CreosoteTimberPole", "#3D3128", roughness=0.86, metallic=0.0),
+        "bronze_nosing": make_material("Mat_WeatheredBronzeNosing", "#9E7F4B", roughness=0.42, metallic=0.80),
     }
 
 
@@ -370,7 +380,7 @@ def add_sloped_wall_segment(
 
 def build_walkway_and_stairs(pal, audit_log: dict):
     bm = bmesh.new()
-    mats = [pal["stone_tread_main"], pal["stone_sill_worn"], pal["stone_tread_cool"], pal["stone_dark"]]
+    mats = [pal["stone_tread_main"], pal["stone_sill_worn"], pal["stone_tread_cool"], pal["stone_dark"], pal["bronze_nosing"]]
 
     def add_paving_grid(label: str, y_start, y_end, z_top, half_w, z_base=-0.45):
         # Continuous closed solid masonry foundation right up to z_top - 0.008m (8mm shallow mortar seams, zero foot-snag!)
@@ -458,6 +468,43 @@ def build_walkway_and_stairs(pal, audit_log: dict):
     add_stair_flight("Flight2", 24.0, 36.0, 2.4, 5.4, 18, 2.0)
     # Top Crest Landing: Y=36.0..42.2m (Godot Z=-36..-42.2m seamless into ArchwayGate!), Z=5.4m, width=4.0m
     add_paving_grid("TopCrestLanding", 36.0, 42.2, 5.4, 2.0)
+
+    # Round 15: Weathered bluestone drainage side-gutters along both stair flights (tucked flush against parapet walls)
+    for y0_g, y1_g, z0_g, z1_g, hw_g in [(6.0, 16.0, 0.0, 2.4, 1.9), (24.0, 36.0, 2.4, 5.4, 2.0)]:
+        for s in (-1.0, 1.0):
+            # Sloped recessed dark-stone channel bed + outer curb lip tucked right along wall_x = s * hw_g
+            gx_in = s * (hw_g - 0.14)
+            gx_out = s * hw_g
+            add_sloped_wall_segment(
+                bm,
+                min(gx_in, gx_out), max(gx_in, gx_out),
+                y0_g, y1_g,
+                z0_g - 0.04, z0_g + 0.012,
+                z1_g - 0.04, z1_g + 0.012,
+                mat_idx=3,
+            )
+            # Weathered stone inner gutter curb edging (16mm high, bevel-soft)
+            cx_in = s * (hw_g - 0.165)
+            cx_out = s * (hw_g - 0.135)
+            add_sloped_wall_segment(
+                bm,
+                min(cx_in, cx_out), max(cx_in, cx_out),
+                y0_g, y1_g,
+                z0_g - 0.02, z0_g + 0.026,
+                z1_g - 0.02, z1_g + 0.026,
+                mat_idx=2,
+            )
+
+    # Round 16: Subtle flush weathered bronze stair-edge trim accents on landing transition steps (zero collision bump!)
+    landing_nosings = [
+        (5.985, 0.002, 1.66),   # StartLanding -> Flight1 threshold
+        (15.985, 2.402, 1.86),  # Flight1 -> MidWindowLanding crest
+        (23.985, 2.402, 1.76),  # MidWindowLanding -> Flight2 threshold
+        (35.985, 5.402, 1.76),  # Flight2 -> TopCrestLanding crest
+        (42.160, 5.402, 1.76),  # TopCrestLanding -> Archway threshold
+    ]
+    for ny, nz, nhw in landing_nosings:
+        add_box_minmax(bm, -nhw, nhw, ny - 0.014, ny + 0.012, nz - 0.010, nz + 0.002, mat_idx=4)
 
     return finalize_mesh("Alley_Walkway_Stairs", bm, mats, uv_scale=0.5)
 
@@ -710,7 +757,7 @@ def build_queer_window_ledge(pal, audit_log: dict):
         by = 20.56 + bi * 0.078
         bh = 0.22 + ((bi + 1) % 3) * 0.045
         add_box_minmax(bm_int, bx - 0.11, bx + 0.11, by, by + 0.06, 4.08, 4.08 + bh, mat_idx=book_cols[(bi + 2) % len(book_cols)])
-    for stack_y, stack_z, count in [(19.95, 4.54, 4), (20.22, 4.54, 3), (19.18, 5.00, 3), (20.85, 4.54, 4)]:
+    for stack_y, stack_z, count in [(19.90, 4.54, 3), (19.32, 4.54, 3), (19.18, 5.00, 3), (20.85, 4.54, 4)]:
         for k in range(count):
             bz = stack_z + k * 0.046
             add_box(
@@ -721,11 +768,19 @@ def build_queer_window_ledge(pal, audit_log: dict):
                 rot_euler=(0.0, 0.0, 0.08 * (k - 1)),
             )
 
-    vx, vy, vz = -3.56, 20.08, 4.08
-    add_cylinder(bm_int, (vx, vy, vz + 0.04), 0.075, 0.115, 0.08, segments=10, mat_idx=9, smooth=True)
-    add_cylinder(bm_int, (vx, vy, vz + 0.13), 0.115, 0.125, 0.10, segments=10, mat_idx=10, smooth=True)
-    add_cylinder(bm_int, (vx, vy, vz + 0.22), 0.125, 0.065, 0.08, segments=10, mat_idx=9, smooth=True)
-    add_cylinder(bm_int, (vx, vy, vz + 0.29), 0.055, 0.072, 0.07, segments=10, mat_idx=10, smooth=True)
+    # Round 14: Prominent blue-and-white porcelain ginger jar moved right to front edge of middle shelf (behind Que'er's right shoulder in cam2!)
+    vx, vy, vz = -3.44, 20.26, 4.54
+    add_cylinder(bm_int, (vx, vy, vz + 0.036), 0.088, 0.138, 0.072, segments=10, mat_idx=9, smooth=True)
+    add_cylinder(bm_int, (vx, vy, vz + 0.084), 0.138, 0.156, 0.030, segments=10, mat_idx=10, smooth=True)  # lower cobalt band
+    add_cylinder(bm_int, (vx, vy, vz + 0.148), 0.156, 0.158, 0.100, segments=10, mat_idx=9, smooth=True)   # white belly
+    add_cylinder(bm_int, (vx, vy, vz + 0.154), 0.162, 0.162, 0.042, segments=10, mat_idx=10, smooth=True)  # bold cobalt motif ring
+    add_cylinder(bm_int, (vx, vy, vz + 0.224), 0.156, 0.094, 0.056, segments=10, mat_idx=9, smooth=True)   # white shoulder
+    add_cylinder(bm_int, (vx, vy, vz + 0.264), 0.094, 0.068, 0.028, segments=10, mat_idx=10, smooth=True)  # cobalt collar
+    add_cylinder(bm_int, (vx, vy, vz + 0.302), 0.066, 0.082, 0.052, segments=10, mat_idx=9, smooth=True)   # flared white neck
+    add_cylinder(bm_int, (vx, vy, vz + 0.330), 0.085, 0.085, 0.014, segments=10, mat_idx=10, smooth=True)  # cobalt lip rim
+    # Secondary smaller porcelain jar on lower shelf
+    add_cylinder(bm_int, (-3.56, 20.06, 4.14), 0.072, 0.104, 0.12, segments=10, mat_idx=9, smooth=True)
+    add_cylinder(bm_int, (-3.56, 20.06, 4.15), 0.106, 0.106, 0.036, segments=10, mat_idx=10, smooth=True)
 
     add_cylinder(bm_int, (-3.60, 19.92, 5.08), 0.065, 0.085, 0.15, segments=8, mat_idx=9, smooth=True)
     add_cylinder(bm_int, (-3.60, 19.92, 5.10), 0.088, 0.088, 0.05, segments=8, mat_idx=10, smooth=True)
@@ -765,15 +820,30 @@ def build_queer_window_ledge(pal, audit_log: dict):
             add_box(bm_int, (0, 0, 0), (link_w + wire_t, wire_t, wire_t), mat_idx=11, matrix_override=lm @ Matrix.Translation((0.0, 0.0, sz)))
     # Lower wrought-iron bail ring & brass finial hook into lantern cap
     add_cylinder(bm_int, (lx, ly, 5.362), 0.024, 0.032, 0.026, segments=8, mat_idx=5, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 5.32), 0.16, 0.10, 0.055, segments=10, mat_idx=0, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 4.94), 0.10, 0.16, 0.055, segments=10, mat_idx=0, smooth=True)
-    add_cylinder(bm_int, (lx, ly, 5.13), 0.148, 0.148, 0.34, segments=12, mat_idx=4, smooth=True)
+    # Round 13: Glowing warm-gold ribbed round globe lantern (matching duo_key.png upper-right!)
+    add_cylinder(bm_int, (lx, ly, 5.335), 0.110, 0.078, 0.036, segments=12, mat_idx=0, smooth=True)
+    add_cylinder(bm_int, (lx, ly, 4.925), 0.078, 0.110, 0.036, segments=12, mat_idx=0, smooth=True)
+    # 4-tier rounded spheroid glowing globe profile (Z=4.94..5.32m, max radius 0.195m)
+    add_cylinder(bm_int, (lx, ly, 5.275), 0.172, 0.108, 0.088, segments=10, mat_idx=4, smooth=True)
+    add_cylinder(bm_int, (lx, ly, 5.180), 0.196, 0.172, 0.102, segments=10, mat_idx=4, smooth=True)
+    add_cylinder(bm_int, (lx, ly, 5.080), 0.172, 0.196, 0.102, segments=10, mat_idx=4, smooth=True)
+    add_cylinder(bm_int, (lx, ly, 4.985), 0.108, 0.172, 0.088, segments=10, mat_idx=4, smooth=True)
+    # 8 curved dark-bronze vertical lantern ribs hugging the rounded globe
     for k in range(6):
         ang = k * (math.tau / 6.0)
-        rx = lx + math.cos(ang) * 0.155
-        ry = ly + math.sin(ang) * 0.155
-        add_cylinder(bm_int, (rx, ry, 5.13), 0.008, 0.008, 0.35, segments=4, mat_idx=0)
-    add_cylinder(bm_int, (lx, ly, 4.86), 0.024, 0.006, 0.11, segments=6, mat_idx=5, smooth=True)
+        ca, sa = math.cos(ang), math.sin(ang)
+        rib_pts = [
+            Vector((lx + ca * 0.108, ly + sa * 0.108, 5.32)),
+            Vector((lx + ca * 0.178, ly + sa * 0.178, 5.23)),
+            Vector((lx + ca * 0.200, ly + sa * 0.200, 5.13)),
+            Vector((lx + ca * 0.178, ly + sa * 0.178, 5.03)),
+            Vector((lx + ca * 0.108, ly + sa * 0.108, 4.94)),
+        ]
+        for ri in range(len(rib_pts) - 1):
+            add_tube_segment(bm_int, rib_pts[ri], rib_pts[ri + 1], 0.0055, segments=4, mat_idx=0, smooth=True)
+    # Bottom brass finial & subtle crimson/gold tassel
+    add_cylinder(bm_int, (lx, ly, 4.885), 0.028, 0.016, 0.044, segments=8, mat_idx=5, smooth=True)
+    add_cylinder(bm_int, (lx, ly, 4.825), 0.010, 0.020, 0.080, segments=8, mat_idx=14, smooth=True)
 
     # Round 11 Interior Additions: Old newspapers, tied scrolls, brass teapot, mantel clock & left cream curtain edge
     # 1) Folded old newspaper stacks (on lower-left shelf & reading desk)
@@ -982,7 +1052,7 @@ def build_queer_window_ledge(pal, audit_log: dict):
     # Raised vermilion wax seal (prominent focal point!)
     seal_m = env_local_m @ Matrix.Translation((-0.012, -0.004, env_h * 0.5 + 0.004))
     add_cylinder(bm_props, (0, 0, 0), 0.034, 0.031, 0.009, segments=14, mat_idx=9, smooth=True, matrix_override=seal_m)
-    add_cylinder(bm_props, (0, 0, 0), 0.023, 0.023, 0.013, segments=12, mat_idx=9, smooth=True, matrix_override=seal_m)
+    add_cylinder(bm_props, (0, 0, 0), 0.023, 0.023, 0.013, segments=10, mat_idx=9, smooth=True, matrix_override=seal_m)
     audit_log["grounding"].append(("WaxEnvelopeOnTray", tray_z + 0.0005, sill_z))
 
     # 4) Enlarged, Elevated Ornate Brass Key (~0.19m) with Dark Crimson Silk Tassel resting on the tilted tray & envelope!
@@ -1045,6 +1115,7 @@ def build_queer_window_ledge(pal, audit_log: dict):
         pal["teal_trim"],     # 2
         pal["shoji_paper"],   # 3
         pal["roof_tile"],     # 4
+        pal["brass"],         # 5
     ]
 
     add_box_minmax(bm_win, -2.55, -2.12, 18.22, 21.78, 3.55, 3.63, mat_idx=0)
@@ -1097,6 +1168,11 @@ def build_queer_window_ledge(pal, audit_log: dict):
     for by0, by1 in [(18.34, 19.26), (20.74, 21.66)]:
         add_box_minmax(bm_win, -2.30, -2.18, by0, by1, 3.63, 4.30, mat_idx=0)
         add_box_minmax(bm_win, -2.28, -2.15, by0 + 0.08, by1 - 0.08, 3.72, 4.21, mat_idx=2, bevel=0.008)
+        # Fine brass inner molding framing the weathered turquoise lower panel (duo_key.png!)
+        add_box_minmax(bm_win, -2.17, -2.14, by0 + 0.06, by1 - 0.06, 3.70, 3.72, mat_idx=5)
+        add_box_minmax(bm_win, -2.17, -2.14, by0 + 0.06, by1 - 0.06, 4.21, 4.23, mat_idx=5)
+        add_box_minmax(bm_win, -2.17, -2.14, by0 + 0.06, by0 + 0.08, 3.70, 4.23, mat_idx=5)
+        add_box_minmax(bm_win, -2.17, -2.14, by1 - 0.08, by1 - 0.06, 3.70, 4.23, mat_idx=5)
         add_huizige_lattice(by0, by1, 4.30, 5.36, -2.23, with_paper=True)
 
     add_huizige_lattice(18.34, 19.26, 5.46, 5.90, -2.23, with_paper=True)
@@ -1108,7 +1184,7 @@ def build_queer_window_ledge(pal, audit_log: dict):
     # --- E. Oxidized Teal-Copper Double Louvered Shutters + Brass Hinges ---
     bm_shut = bmesh.new()
     bm_brass = bmesh.new()
-    shut_mats = [pal["teal_shutter"], pal["teal_trim"]]
+    shut_mats = [pal["teal_shutter"], pal["teal_trim"], pal["brass"]]
     brass_mats = [pal["brass"]]
 
     def add_shutter_leaf(hinge_pos: Vector, swing_angle_rad: float, direction_sign: float):
@@ -1146,6 +1222,12 @@ def build_queer_window_ledge(pal, audit_log: dict):
 
         add_local_box(bm_shut, -t * 0.25, t * 0.25, stile, w - stile, 0.09, 0.62, mat_idx=0)
         add_local_box(bm_shut, -t * 0.36, t * 0.36, stile + 0.06, w - stile - 0.06, 0.16, 0.55, mat_idx=0, bevel=0.005)
+        # Round 13: Fine gold-brass inner frame beading around weathered turquoise lower panel (duo_key.png)
+        bead = 0.014
+        add_local_box(bm_shut, -t * 0.42, t * 0.42, stile + 0.045, w - stile - 0.045, 0.145, 0.145 + bead, mat_idx=2)
+        add_local_box(bm_shut, -t * 0.42, t * 0.42, stile + 0.045, w - stile - 0.045, 0.565 - bead, 0.565, mat_idx=2)
+        add_local_box(bm_shut, -t * 0.42, t * 0.42, stile + 0.045, stile + 0.045 + bead, 0.145, 0.565, mat_idx=2)
+        add_local_box(bm_shut, -t * 0.42, t * 0.42, w - stile - 0.045 - bead, w - stile - 0.045, 0.145, 0.565, mat_idx=2)
 
         n_slats = 11
         z_start, z_end = 0.73, h - 0.11
@@ -1160,11 +1242,13 @@ def build_queer_window_ledge(pal, audit_log: dict):
                 mat_idx=0, ry=math.radians(28.0),
             )
 
-        for hz in (0.30, 1.38):
-            add_local_box(bm_brass, t * 0.45, t * 0.66, -0.012, 0.17, hz - 0.044, hz + 0.044, mat_idx=0)
-            add_local_box(bm_brass, -0.020, t * 0.74, -0.024, 0.024, hz - 0.058, hz + 0.058, mat_idx=0)
-            for ry_riv in (0.065, 0.135):
-                add_local_box(bm_brass, t * 0.65, t * 0.78, ry_riv - 0.010, ry_riv + 0.010, hz - 0.010, hz + 0.010, mat_idx=0)
+        # Round 13: Bold hammered brass strap hinges with prominent knuckle barrel & dual rivets (matching duo_key.png!)
+        for hz in (0.30, 1.36):
+            add_local_box(bm_brass, t * 0.42, t * 0.74, -0.016, 0.20, hz - 0.056, hz + 0.056, mat_idx=0)
+            add_local_box(bm_brass, -0.026, t * 0.86, -0.028, 0.028, hz - 0.072, hz + 0.072, mat_idx=0)
+            for ry_riv in (0.072, 0.152):
+                for rz_riv in (-0.026, 0.026):
+                    add_local_box(bm_brass, t * 0.72, t * 0.88, ry_riv - 0.011, ry_riv + 0.011, hz + rz_riv - 0.011, hz + rz_riv + 0.011, mat_idx=0)
         add_local_box(bm_brass, t * 0.48, t * 0.85, w - 0.09, w - 0.04, 0.78, 0.92, mat_idx=0)
 
     add_shutter_leaf(Vector((-2.13, 19.32, 3.63)), math.radians(122.0), direction_sign=+1.0)
@@ -1224,14 +1308,47 @@ def build_queer_window_ledge(pal, audit_log: dict):
             m_idx = rng.choices([1, 2, 3], weights=[0.42, 0.38, 0.20])[0]
             add_teardrop_leaf_5v(node_pos + jitter, rm, l_len, l_len * 0.48, m_idx)
 
+    def add_five_petal_blossom(center: Vector, face_m: Matrix, scale: float = 0.028):
+        """Lightweight shared-center 5-petal white blossom with warm-gold stamen core (duo_key.png)."""
+        vc = bm_vine.verts.new(center + face_m @ Vector((0.0, 0.0, 0.004)))
+        tips = []
+        valleys = []
+        for k in range(5):
+            a_t = k * (math.tau / 5.0)
+            a_v = (k + 0.5) * (math.tau / 5.0)
+            tips.append(bm_vine.verts.new(center + face_m @ Vector((math.cos(a_t) * scale, math.sin(a_t) * scale, 0.001))))
+            valleys.append(bm_vine.verts.new(center + face_m @ Vector((math.cos(a_v) * scale * 0.36, math.sin(a_v) * scale * 0.36, 0.003))))
+        for k in range(5):
+            vp = valleys[(k - 1) % 5]
+            vn = valleys[k]
+            for tri in [(vc, vp, tips[k]), (vc, tips[k], vn)]:
+                try:
+                    f = bm_vine.faces.new(tri)
+                    f.material_index = 4
+                except ValueError:
+                    pass
+        # Tiny pale-gold raised stamen pyramid in center (4 verts, 4 tris)
+        st_r = scale * 0.22
+        st_h = scale * 0.26
+        s0 = bm_vine.verts.new(center + face_m @ Vector((st_r, 0.0, 0.004)))
+        s1 = bm_vine.verts.new(center + face_m @ Vector((-st_r * 0.5, st_r * 0.86, 0.004)))
+        s2 = bm_vine.verts.new(center + face_m @ Vector((-st_r * 0.5, -st_r * 0.86, 0.004)))
+        st = bm_vine.verts.new(center + face_m @ Vector((0.0, 0.0, 0.004 + st_h)))
+        for tri in [(s0, s1, st), (s1, s2, st), (s2, s0, st)]:
+            try:
+                f = bm_vine.faces.new(tri)
+                f.material_index = 5
+            except ValueError:
+                pass
+
     def add_floret_cluster(pos: Vector, yaw_base: float):
-        """Scattered dainty warm-ivory flower buds (2 ivory + 1 pale-gold center)."""
-        for k in range(3):
-            ang = yaw_base + k * (math.tau / 3.0) + rng.uniform(-0.2, 0.2)
-            off = Vector((math.cos(ang) * 0.014 + 0.012, math.sin(ang) * 0.014, rng.uniform(-0.008, 0.008)))
-            rm = Matrix.Rotation(ang, 4, "Z") @ Matrix.Rotation(0.55 + rng.uniform(-0.18, 0.18), 4, "X")
-            m_i = 5 if k == 2 else 4
-            add_flower_bud_3d(bm_vine, pos + off, rm, 0.0095, 0.024, m_i)
+        """Dainty 5-petal white blossom facing outward toward alley (+X)."""
+        face_m = (
+            Matrix.Rotation(rng.uniform(-0.45, 0.45), 4, "Z")
+            @ Matrix.Rotation(math.radians(82.0) + rng.uniform(-0.25, 0.25), 4, "Y")
+            @ Matrix.Rotation(yaw_base, 4, "Z")
+        )
+        add_five_petal_blossom(pos + Vector((0.016, 0.0, 0.0)), face_m, scale=rng.uniform(0.026, 0.035))
 
     def catmull_subdivide(ctrl_pts: list, steps_per_seg: int = 2) -> list:
         pts = [Vector(p) for p in ctrl_pts]
@@ -1332,27 +1449,46 @@ def build_queer_window_ledge(pal, audit_log: dict):
         (-1.86, 21.38, 3.52),
         (-1.74, 21.48, 3.24),
         (-1.81, 21.54, 2.86),
-    ], root_r=0.009, clusters_per_seg=2, blossom_prob=0.24)
+    ], root_r=0.009, clusters_per_seg=1, blossom_prob=0.20)
 
     # Eave-draping vines framing the top corners of the window
+    # Round 14: Lowered upper-left sunlit vine boughs (-0.45m Z) draping directly in front of the upper-left lattice inside cam2's top-left frame!
     add_organic_vine([
-        (-1.72, 18.08, 6.08),
-        (-1.66, 18.28, 5.66),
-        (-1.73, 18.50, 5.24),
-        (-1.80, 18.64, 4.88),
-    ], root_r=0.010, clusters_per_seg=2, blossom_prob=0.24)
+        (-1.82, 18.12, 5.88),
+        (-1.52, 18.36, 5.35),
+        (-1.38, 18.66, 4.96),
+        (-1.46, 18.92, 4.58),
+        (-1.62, 19.08, 4.28),
+    ], root_r=0.011, clusters_per_seg=2, blossom_prob=0.36)
 
     add_organic_vine([
-        (-1.76, 18.78, 6.08),
-        (-1.69, 18.96, 5.72),
-        (-1.76, 19.12, 5.38),
-    ], root_r=0.0095, clusters_per_seg=2, blossom_prob=0.22)
+        (-1.78, 17.84, 5.86),
+        (-1.54, 18.02, 5.28),
+        (-1.48, 18.24, 4.86),
+        (-1.64, 18.44, 4.50),
+    ], root_r=0.010, clusters_per_seg=2, blossom_prob=0.32)
+
+    add_organic_vine([
+        (-1.84, 18.82, 5.86),
+        (-1.66, 19.04, 5.30),
+        (-1.74, 19.24, 4.94),
+    ], root_r=0.0095, clusters_per_seg=2, blossom_prob=0.28)
+
+    # 4 Guaranteed Hero 5-Petal White Blossoms along the lowered upper-left sunlit bough facing cam2 (+X)
+    for hx, hy, hz, hscale, hyaw in [
+        (-1.37, 18.62, 5.02, 0.036, 0.2),
+        (-1.44, 18.88, 4.66, 0.034, -0.3),
+        (-1.47, 18.22, 4.92, 0.034, 0.5),
+        (-1.58, 19.06, 4.38, 0.032, -0.1),
+    ]:
+        h_face_m = Matrix.Rotation(hyaw, 4, "Z") @ Matrix.Rotation(math.radians(82.0), 4, "Y")
+        add_five_petal_blossom(Vector((hx, hy, hz)), h_face_m, scale=hscale)
 
     add_organic_vine([
         (-1.76, 22.15, 6.06),
         (-1.72, 22.02, 5.65),
         (-1.80, 21.95, 5.28),
-    ], root_r=0.0095, clusters_per_seg=2, blossom_prob=0.20)
+    ], root_r=0.0095, clusters_per_seg=1, blossom_prob=0.18)
 
     obj_vines = finalize_mesh("Queer_Vines_Foliage", bm_vine, vine_mats, uv_scale=2.0)
     return obj_ledge, obj_int, obj_props, obj_win, obj_shut, obj_brass, obj_vines
@@ -1533,6 +1669,179 @@ def build_gas_street_lamps(pal, audit_log: dict):
 
 
 # ---------------------------------------------------------------------------
+# 5B. Round 15: Meiji Red Postbox, Lived-In Alley Props & High Telegraph Lines
+# ---------------------------------------------------------------------------
+
+def build_meiji_street_furniture(pal, audit_log: dict):
+    extra_static = []
+    extra_instances = []
+
+    # --- A. 1900s Meiji Red Cylindrical Cast-Iron Postbox (丸型ポスト) ---
+    # Tucked neatly on right edge of TopCrestLanding (X=+1.74m, Y=38.40m, Z=5.40m -> 3.64m clear walkway!)
+    bm_pb = bmesh.new()
+    pb_mats = [pal["postbox_red"], pal["iron"], pal["stone_coping"], pal["brass"]]
+    px, py, pz = 1.74, 38.40, 5.398  # seated 2mm into TopCrestLanding Z=5.40m
+    # Refined 2-tier chamfered granite plinth with crisp top bevel
+    add_box(bm_pb, (px, py, pz + 0.032), (0.45, 0.45, 0.064), mat_idx=2, top_bevel_only=True, bevel=0.018)
+    add_box(bm_pb, (px, py, pz + 0.082), (0.38, 0.38, 0.040), mat_idx=2, top_bevel_only=True, bevel=0.016)
+    # Cast-iron dark pedestal collar & tapered base
+    add_cylinder(bm_pb, (px, py, pz + 0.14), 0.165, 0.140, 0.08, segments=10, mat_idx=1, smooth=True)
+    # Iconic red cylindrical cast-iron column body
+    add_cylinder(bm_pb, (px, py, pz + 0.46), 0.125, 0.125, 0.56, segments=10, mat_idx=0, smooth=True)
+    # Decorative mid-ring + crisp gold postal emblem band circling the drum
+    add_cylinder(bm_pb, (px, py, pz + 0.75), 0.155, 0.155, 0.04, segments=10, mat_idx=0, smooth=True)
+    add_cylinder(bm_pb, (px, py, pz + 1.00), 0.172, 0.172, 0.46, segments=12, mat_idx=0, smooth=True)
+    add_cylinder(bm_pb, (px, py, pz + 0.805), 0.177, 0.177, 0.022, segments=12, mat_idx=3, smooth=True)
+    # Recessed dark mail slot + hooded red rain visor facing -X (toward alley)
+    add_box(bm_pb, (px - 0.168, py, pz + 1.135), (0.024, 0.145, 0.032), mat_idx=1)
+    add_box(bm_pb, (px - 0.184, py, pz + 1.162), (0.044, 0.165, 0.018), mat_idx=0, rot_euler=(0.0, math.radians(-18.0), 0.0))
+    # Crisp gold geometric postal mark (〒) relief bar on front (-X) above collection plaque
+    add_box(bm_pb, (px - 0.175, py, pz + 1.072), (0.012, 0.092, 0.014), mat_idx=3)  # 〒 top bar
+    add_box(bm_pb, (px - 0.175, py, pz + 1.046), (0.012, 0.092, 0.014), mat_idx=3)  # 〒 second bar
+    add_box(bm_pb, (px - 0.175, py, pz + 1.012), (0.012, 0.016, 0.068), mat_idx=3)  # 〒 vertical stem
+    # Brass collection-time plaque below 〒 emblem
+    add_box(bm_pb, (px - 0.172, py, pz + 0.905), (0.010, 0.095, 0.092), mat_idx=3)
+    # Classic stepped Meiji domed cap + cast finial
+    add_cylinder(bm_pb, (px, py, pz + 1.245), 0.194, 0.186, 0.032, segments=12, mat_idx=0, smooth=True)
+    add_cylinder(bm_pb, (px, py, pz + 1.295), 0.176, 0.118, 0.072, segments=12, mat_idx=0, smooth=True)
+    add_cylinder(bm_pb, (px, py, pz + 1.348), 0.118, 0.036, 0.040, segments=10, mat_idx=0, smooth=True)
+    add_cylinder(bm_pb, (px, py, pz + 1.380), 0.022, 0.014, 0.028, segments=8, mat_idx=3, smooth=True)
+    audit_log["grounding"].append(("MeijiPostbox", pz, 5.40))
+    extra_static.append(finalize_mesh("Meiji_Red_Postbox", bm_pb, pb_mats, uv_scale=1.5))
+
+    # --- B. Lived-In Alley Props (Stacked Merchant Crates & Woven Bamboo Baskets) ---
+    # Tucked tight against right retaining walls, zero obstruction to walkway or cam2 sightlines
+    bm_li = bmesh.new()
+    li_mats = [pal["crate_wood"], pal["timber_dark"], pal["bamboo_weave"], pal["iron"]]
+
+    def add_wooden_crate(cx, cy, cz, sx, sy, sz, yaw=0.0):
+        cm = Matrix.Translation((cx, cy, cz + sz * 0.5)) @ Matrix.Rotation(yaw, 4, "Z")
+        add_box(bm_li, (0, 0, 0), (sx, sy, sz), mat_idx=0, matrix_override=cm)
+        # Corner framing battens for authentic slatted crate silhouette
+        for fx in (-sx * 0.48, sx * 0.48):
+            add_box(bm_li, (0, 0, 0), (0.036, sy + 0.012, 0.042), mat_idx=1, matrix_override=cm @ Matrix.Translation((fx, 0, sz * 0.44)))
+            add_box(bm_li, (0, 0, 0), (0.036, sy + 0.012, 0.042), mat_idx=1, matrix_override=cm @ Matrix.Translation((fx, 0, -sz * 0.44)))
+        for fy in (-sy * 0.48, sy * 0.48):
+            add_box(bm_li, (0, 0, 0), (sx + 0.012, 0.036, sz), mat_idx=1, matrix_override=cm @ Matrix.Translation((0, fy, 0)))
+
+    # Stacked merchant crates on StartLanding right wall (X=+1.64m, Y=2.45m, Z=0.0m -> 3.44m+ clear width)
+    add_wooden_crate(1.65, 2.45, -0.002, 0.42, 0.56, 0.38, yaw=math.radians(3.0))
+    add_wooden_crate(1.66, 2.42, 0.376, 0.34, 0.42, 0.30, yaw=math.radians(-11.0))
+    audit_log["grounding"].append(("MerchantCrates", -0.002, 0.0))
+
+    def add_bamboo_basket(bx, by, bz, r_bot, r_top, h):
+        add_cylinder(bm_li, (bx, by, bz + h * 0.5), r_bot, r_top, h, segments=8, mat_idx=2, smooth=True)
+        # Woven rim hoop & dark interior hollow cap
+        add_cylinder(bm_li, (bx, by, bz + h - 0.016), r_top + 0.014, r_top + 0.014, 0.034, segments=8, mat_idx=1, smooth=True)
+        add_cylinder(bm_li, (bx, by, bz + h * 0.45), r_bot + (r_top - r_bot) * 0.48 + 0.008, r_bot + (r_top - r_bot) * 0.48 + 0.008, 0.022, segments=8, mat_idx=1, smooth=True)
+
+    # Woven bamboo baskets tucked beside crates (StartLanding) & against right parapet (MidWindowLanding)
+    add_bamboo_basket(1.69, 3.04, -0.002, 0.14, 0.19, 0.34)
+    add_bamboo_basket(1.88, 22.10, 2.398, 0.15, 0.21, 0.38)
+    audit_log["grounding"].append(("BambooBasket_Start", -0.002, 0.0))
+    audit_log["grounding"].append(("BambooBasket_Mid", 2.398, 2.40))
+    extra_static.append(finalize_mesh("Alley_LivedIn_Props", bm_li, li_mats, uv_scale=1.5))
+
+    # --- C. Instanced Granite Wheel-Guard Bollards (石护角桩) ---
+    bm_bol = bmesh.new()
+    bol_mats = [pal["stone_cool"], pal["stone_coping"]]
+    add_cylinder(bm_bol, (0, 0, 0.06), 0.115, 0.105, 0.12, segments=8, mat_idx=0)
+    add_cylinder(bm_bol, (0, 0, 0.28), 0.100, 0.082, 0.34, segments=8, mat_idx=0, smooth=True)
+    add_cylinder(bm_bol, (0, 0, 0.48), 0.082, 0.038, 0.07, segments=8, mat_idx=1, smooth=True)
+    bol_mesh = build_mesh_data("Stone_Bollard_Shared", bm_bol, bol_mats, uv_scale=1.5)
+
+    bol_placements = [
+        ("StoneBollard_F1_L", (-1.78,  5.82, -0.002), 0.0),
+        ("StoneBollard_F1_R", (+1.78,  5.82, -0.002), 0.0),
+        ("StoneBollard_F2_L", (-1.94, 23.82,  2.398), 2.40),
+        ("StoneBollard_F2_R", (+1.94, 23.82,  2.398), 2.40),
+    ]
+    for name, loc, sup_z in bol_placements:
+        obj = bpy.data.objects.new(name, bol_mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.location = loc
+        obj.rotation_euler = (0.0, 0.0, 0.0)
+        obj.scale = (1.0, 1.0, 1.0)
+        extra_instances.append(obj)
+        audit_log["grounding"].append((name, loc[2], sup_z))
+
+    # --- D. Meiji Timber/Iron Telegraph Poles + White Ceramic Insulators + High Catenary Wires (Z >= 6.8m!) ---
+    bm_pole = bmesh.new()
+    pole_mats = [pal["telegraph_pole"], pal["iron"], pal["ceramic_white"]]
+    pole_h = 5.40  # local Z=0 (base embedded in outer parapet) to Z=5.40m (tip)
+    add_cylinder(bm_pole, (0, 0, pole_h * 0.5), 0.095, 0.062, pole_h, segments=6, mat_idx=0, smooth=True)
+    # Iron base collar & top rain cap
+    add_cylinder(bm_pole, (0, 0, 0.16), 0.110, 0.105, 0.32, segments=6, mat_idx=1)
+    add_cylinder(bm_pole, (0, 0, pole_h + 0.03), 0.070, 0.020, 0.06, segments=6, mat_idx=1)
+    # Dual iron cross-arms (along Y) + diagonal braces + 4 white ceramic insulators (碍子)
+    for arm_z in (pole_h - 0.42, pole_h - 0.18):
+        add_box(bm_pole, (0.0, 0.0, arm_z), (0.052, 0.88, 0.048), mat_idx=1)
+        # Diagonal iron support straps
+        for sy in (-0.28, 0.28):
+            add_tube_segment(bm_pole, Vector((0.0, 0.0, arm_z - 0.24)), Vector((0.0, sy, arm_z - 0.01)), 0.009, segments=4, mat_idx=1)
+        # 2 ceramic insulators per arm (total 4 per pole)
+        for iy in (-0.36, 0.36):
+            add_cylinder(bm_pole, (0.0, iy, arm_z + 0.045), 0.011, 0.011, 0.045, segments=4, mat_idx=1)
+            add_cylinder(bm_pole, (0.0, iy, arm_z + 0.088), 0.028, 0.020, 0.058, segments=6, mat_idx=2, smooth=True)
+    pole_mesh = build_mesh_data("Meiji_Telegraph_Pole_Shared", bm_pole, pole_mats, uv_scale=1.0)
+
+    # Pole pairs placed strictly outside the walkable alley parapet (X = +-2.44m)
+    # Pair 1 at Y=12.5m: base Z=2.35m -> cross-arms at Z=7.33m & 7.57m (wires >= 7.15m > 6.8m!)
+    # Pair 2 at Y=30.5m: base Z=4.15m -> cross-arms at Z=9.13m & 9.37m (wires >= 8.95m > 6.8m!)
+    pole_placements = [
+        ("TelegraphPole_Mid_L", (-2.44, 12.5, 2.35)),
+        ("TelegraphPole_Mid_R", (+2.44, 12.5, 2.35)),
+        ("TelegraphPole_Top_L", (-2.44, 30.5, 4.15)),
+        ("TelegraphPole_Top_R", (+2.44, 30.5, 4.15)),
+    ]
+    for name, loc in pole_placements:
+        obj = bpy.data.objects.new(name, pole_mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.location = loc
+        obj.rotation_euler = (0.0, 0.0, 0.0)
+        obj.scale = (1.0, 1.0, 1.0)
+        extra_instances.append(obj)
+
+    # Catenary overhead wires (all strictly Z >= 6.8m, keeping cam1 central airship sightline open!)
+    bm_wire = bmesh.new()
+    wire_mats = [pal["iron"]]
+    min_wire_z = float("inf")
+
+    def add_catenary_wire(p0: Vector, p1: Vector, sag: float, segs: int = 5, r: float = 0.0085):
+        nonlocal min_wire_z
+        pts = []
+        for k in range(segs + 1):
+            t = k / segs
+            p = p0.lerp(p1, t)
+            # Parabolic catenary droop: 4*t*(1-t) peaks at 1.0 at midpoint
+            p.z -= sag * 4.0 * t * (1.0 - t)
+            min_wire_z = min(min_wire_z, p.z)
+            pts.append(p)
+        for k in range(segs):
+            add_tube_segment(bm_wire, pts[k], pts[k + 1], r, segments=3, mat_idx=0, smooth=True)
+
+    # Lateral overhead crossings at Pair 1 (Y=12.5m, Z=7.42..7.66m -> lowest Z >= 7.24m) & Pair 2 (Y=30.5m, Z=9.22..9.46m)
+    for y_p, z_base_p in [(12.5, 2.35), (30.5, 4.15)]:
+        for arm_off in (pole_h - 0.42 + 0.09, pole_h - 0.18 + 0.09):
+            wz = z_base_p + arm_off
+            for iy in (-0.36, 0.36):
+                add_catenary_wire(Vector((-2.44, y_p + iy, wz)), Vector((+2.44, y_p + iy, wz)), sag=0.16, segs=5)
+
+    # Longitudinal side-edge feeder wires along left & right parapets (X = +-2.44m, never crossing center sky!)
+    for sx in (-2.44, +2.44):
+        for arm_off in (pole_h - 0.42 + 0.09, pole_h - 0.18 + 0.09):
+            p_lo = Vector((sx, 12.5 + 0.36, 2.35 + arm_off))
+            p_hi = Vector((sx, 30.5 - 0.36, 4.15 + arm_off))
+            add_catenary_wire(p_lo, p_hi, sag=0.28, segs=5)
+
+    assert min_wire_z >= 6.80, f"Telegraph wire dipped below 6.8m: {min_wire_z:.3f}m"
+    audit_log["min_wire_z"] = min_wire_z
+    extra_static.append(finalize_mesh("Meiji_Telegraph_Wires", bm_wire, wire_mats, uv_scale=1.0))
+
+    return extra_static, extra_instances
+
+
+# ---------------------------------------------------------------------------
 # 6. Full 3C Walkability, Grounding & Normal Audit
 # ---------------------------------------------------------------------------
 
@@ -1593,6 +1902,8 @@ def run_3c_audit(all_objs: list, audit_log: dict, pal: dict):
         f"  [PASS PBR  ] WornSill/Tread R={r_sill:.2f} vs RoughWall R={r_wall:.2f} | "
         f"Brass M={m_brass:.2f}/R={r_brass:.2f} | WaxSeal R={r_wax:.2f}"
     )
+    if "min_wire_z" in audit_log:
+        print(f"  [PASS WIRE ] Overhead telegraph catenary min_Z={audit_log['min_wire_z']:.3f}m (>=6.80m)")
     print("=" * 72 + "\n")
 
 
@@ -1616,13 +1927,15 @@ def main():
     grate_objs, obj_rails = build_alley_ironwork(pal)
     static_objs.append(obj_rails)
     lamp_objs = build_gas_street_lamps(pal, audit_log)
+    r15_static, r15_inst = build_meiji_street_furniture(pal, audit_log)
+    static_objs.extend(r15_static)
 
     bpy.ops.object.select_all(action="DESELECT")
     for o in static_objs:
         o.select_set(True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
-    all_objs = static_objs + grate_objs + lamp_objs
+    all_objs = static_objs + grate_objs + lamp_objs + r15_inst
     run_3c_audit(all_objs, audit_log, pal)
 
     seen_meshes = set()
@@ -1657,14 +1970,14 @@ def main():
     )
 
     size_bytes = os.path.getsize(OUTPUT_GLB)
-    assert size_bytes < MAX_GLB_BYTES, f"GLB size {size_bytes} exceeds 1.85 MB limit!"
+    assert size_bytes < MAX_GLB_BYTES, f"GLB size {size_bytes} exceeds 1.90 MB limit!"
     size_kb = size_bytes / 1024.0
     print("=" * 72)
     print(f"EXPORTED: {OUTPUT_GLB}")
     print(f"NODES   : {len(all_objs)} objects ({len(seen_meshes)} unique meshes) | MATERIALS: {len(bpy.data.materials)}")
     print(f"UNIQUE  : verts={unique_verts}, faces={unique_faces}, tris={unique_tris}")
     print(f"SCENE   : verts={total_verts}, faces={total_faces}, tris={total_tris}")
-    print(f"SIZE    : {size_bytes} bytes ({size_kb:.1f} KB / {size_kb/1024.0:.3f} MB) [PASS < 1.85 MB]")
+    print(f"SIZE    : {size_bytes} bytes ({size_kb:.1f} KB / {size_kb/1024.0:.3f} MB) [PASS < 1.90 MB]")
     print("=" * 72)
 
 

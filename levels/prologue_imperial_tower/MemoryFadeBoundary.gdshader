@@ -30,7 +30,7 @@ uniform float base_metallic : hint_range(0.0, 1.0) = 0.0;
 // Vintage newsprint (#EBE3D2), Ligne Claire ink (#2A241E), and warm-white memory mist
 uniform vec4 paper_color : source_color = vec4(0.922, 0.890, 0.824, 1.0);
 uniform vec4 ink_color : source_color = vec4(0.165, 0.141, 0.118, 1.0);
-uniform vec4 mist_color : source_color = vec4(0.961, 0.945, 0.906, 1.0);
+uniform vec4 mist_color : source_color = vec4(0.929, 0.945, 0.953, 1.0);
 
 uniform float ink_line_density : hint_range(0.5, 12.0) = 3.0;
 uniform float ink_strength : hint_range(0.0, 1.0) = 0.90;

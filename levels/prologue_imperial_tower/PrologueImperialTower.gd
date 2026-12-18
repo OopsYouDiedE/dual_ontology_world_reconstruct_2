@@ -28,14 +28,16 @@ const DETECTIVE_LEDGE_ROT_DEG := Vector3(0.0, -42.0, 0.0)
 
 const WARM_POOL_COLOR := Color(1.0, 0.722, 0.329) # #FFB854
 
-## 4 core warm amber point-light pools (#FFB854) synchronized with tools/prologue_modeling/render_audit.py.
+## 4 core point-light pools synchronized with tools/prologue_modeling/render_audit.py:
+## Cozy honey-amber lanterns in the lived-in Alley & Archway -> warm brass-gold in Press Pavilion
+## -> radiant sunlit gold-ivory braziers at the monumental Imperial Tower gate.
 const WARM_POINT_LIGHT_POOLS: Array[Dictionary] = [
-	{"name": "WarmPool_QueerWindow", "pos": Vector3(-2.6, 3.9, -20.0), "energy": 2.4, "range": 7.5, "attenuation": 1.6},
-	{"name": "WarmPool_ArchwayLantern", "pos": Vector3(2.2, 8.0, -44.0), "energy": 3.0, "range": 10.0, "attenuation": 1.5},
-	{"name": "WarmPool_PavilionChandelier_W", "pos": Vector3(64.0, 9.8, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
-	{"name": "WarmPool_PavilionChandelier_E", "pos": Vector3(72.0, 9.8, -44.0), "energy": 3.4, "range": 14.0, "attenuation": 1.4},
-	{"name": "WarmPool_TowerBrazier_N", "pos": Vector3(146.0, 10.5, -49.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
-	{"name": "WarmPool_TowerBrazier_S", "pos": Vector3(146.0, 10.5, -39.0), "energy": 4.6, "range": 18.0, "attenuation": 1.35},
+	{"name": "WarmPool_QueerWindow", "pos": Vector3(-1.95, 4.05, -19.75), "color": Color(1.0, 0.706, 0.349), "energy": 3.1, "range": 9.0, "attenuation": 1.4},
+	{"name": "WarmPool_ArchwayLantern", "pos": Vector3(2.2, 8.0, -44.0), "color": Color(1.0, 0.678, 0.259), "energy": 3.25, "range": 10.5, "attenuation": 1.48},
+	{"name": "WarmPool_PavilionChandelier_W", "pos": Vector3(64.0, 9.8, -44.0), "color": Color(1.0, 0.757, 0.388), "energy": 3.5, "range": 14.5, "attenuation": 1.4},
+	{"name": "WarmPool_PavilionChandelier_E", "pos": Vector3(72.0, 9.8, -44.0), "color": Color(1.0, 0.757, 0.388), "energy": 3.5, "range": 14.5, "attenuation": 1.4},
+	{"name": "WarmPool_TowerBrazier_N", "pos": Vector3(146.0, 10.5, -49.0), "color": Color(1.0, 0.847, 0.541), "energy": 4.9, "range": 20.0, "attenuation": 1.32},
+	{"name": "WarmPool_TowerBrazier_S", "pos": Vector3(146.0, 10.5, -39.0), "color": Color(1.0, 0.847, 0.541), "energy": 4.9, "range": 20.0, "attenuation": 1.32},
 ]
 
 ## Root architecture instances eligible for automatic trimesh physics collisions.
@@ -233,9 +235,9 @@ const MEMORY_FADE_SILHOUETTES: Array[Dictionary] = [
 const AUDIT_CAMERAS: Array[Dictionary] = [
 	{
 		"name": "Cam1AlleyAirship",
-		"pos": Vector3(0.0, 1.8, -2.5),
-		"target": Vector3(-0.5, 14.5, -28.0),
-		"fov": 66.0,
+		"pos": Vector3(0.2, 1.85, -1.2),
+		"target": Vector3(-0.6, 13.8, -28.0),
+		"fov": 68.0,
 	},
 	{
 		"name": "Cam2WindowLedge",
@@ -245,21 +247,21 @@ const AUDIT_CAMERAS: Array[Dictionary] = [
 	},
 	{
 		"name": "Cam3ArchTurnTower",
-		"pos": Vector3(1.1, 7.0, -44.0),
-		"target": Vector3(175.0, 40.0, -44.0),
-		"fov": 62.0,
+		"pos": Vector3(0.85, 6.82, -44.0),
+		"target": Vector3(175.0, 45.5, -44.0),
+		"fov": 63.0,
 	},
 	{
 		"name": "Cam4BridgeTower",
 		"pos": Vector3(79.0, 9.2, -43.5),
-		"target": Vector3(175.0, 38.5, -44.0),
-		"fov": 72.0,
+		"target": Vector3(175.0, 40.0, -44.0),
+		"fov": 73.0,
 	},
 	{
 		"name": "Cam5AvenueMemory",
 		"pos": Vector3(14.0, 7.8, -43.0),
 		"target": Vector3(68.0, 10.0, -44.0),
-		"fov": 58.0,
+		"fov": 62.0,
 	},
 	{
 		"name": "Cam6PavilionInterior",
@@ -672,7 +674,7 @@ func _build_warm_point_light_pools() -> void:
 		var omni := OmniLight3D.new()
 		omni.name = light_name
 		omni.position = spec["pos"]
-		omni.light_color = WARM_POOL_COLOR
+		omni.light_color = spec.get("color", WARM_POOL_COLOR)
 		omni.light_energy = float(spec["energy"])
 		omni.omni_range = float(spec["range"])
 		omni.omni_attenuation = float(spec["attenuation"])
@@ -700,16 +702,16 @@ func _configure_atmosphere_and_lighting() -> void:
 	if sky_shader != null:
 		var sky_mat := ShaderMaterial.new()
 		sky_mat.shader = sky_shader
-		sky_mat.set_shader_parameter(&"zenith", Color(0.086, 0.369, 0.478))   # #165E7A deep peacock blue
-		sky_mat.set_shader_parameter(&"horizon", Color(0.949, 0.827, 0.600))  # #F2D399 warm golden horizon
-		sky_mat.set_shader_parameter(&"cloud", Color(1.0, 0.965, 0.890))      # soft sunlit cumulus
-		sky_mat.set_shader_parameter(&"ground", Color(0.835, 0.790, 0.715))
-		sky_mat.set_shader_parameter(&"coverage", 0.38)
+		sky_mat.set_shader_parameter(&"zenith", Color(0.055, 0.302, 0.573))   # #0E4D92 crisp cobalt-azure
+		sky_mat.set_shader_parameter(&"horizon", Color(0.345, 0.722, 0.875))  # #58B8DF clear luminous sky-azure
+		sky_mat.set_shader_parameter(&"cloud", Color(1.0, 0.961, 0.863))      # #FFF5DC creamy-gold cumulus
+		sky_mat.set_shader_parameter(&"ground", Color(0.839, 0.902, 0.941))   # #D6E6F0 soft cloud-sea mist
+		sky_mat.set_shader_parameter(&"coverage", 0.44)
 		sky.sky_material = sky_mat
 	else:
 		var proc_sky := ProceduralSkyMaterial.new()
-		proc_sky.sky_top_color = Color(0.086, 0.369, 0.478)
-		proc_sky.sky_horizon_color = Color(0.949, 0.827, 0.600)
+		proc_sky.sky_top_color = Color(0.055, 0.302, 0.573)
+		proc_sky.sky_horizon_color = Color(0.345, 0.722, 0.875)
 		proc_sky.ground_horizon_color = Color(0.835, 0.790, 0.715)
 		proc_sky.ground_bottom_color = Color(0.640, 0.600, 0.540)
 		sky.sky_material = proc_sky
@@ -718,8 +720,8 @@ func _configure_atmosphere_and_lighting() -> void:
 	# Cool, restrained shadow ambient to sharpen contrast with dramatic golden sun & warm point pools
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_sky_contribution = 0.54
-	env.ambient_light_color = Color(0.42, 0.66, 0.78)
-	env.ambient_light_energy = 0.48
+	env.ambient_light_color = Color(0.22, 0.52, 0.82)
+	env.ambient_light_energy = 0.52
 
 	# Exponential + height golden mist sea (safe across Forward+ and Compatibility / headless)
 	env.fog_enabled = true
@@ -750,7 +752,7 @@ func _configure_atmosphere_and_lighting() -> void:
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 0.96
+	env.adjustment_saturation = 1.04
 	env.adjustment_contrast = 1.07
 	env.adjustment_brightness = 1.01
 
@@ -762,8 +764,8 @@ func _configure_atmosphere_and_lighting() -> void:
 		key_sun = DirectionalLight3D.new()
 		key_sun.name = "KeySun"
 		add_child(key_sun)
-	key_sun.light_color = Color(1.0, 0.85, 0.62)
-	key_sun.light_energy = 2.85
+	key_sun.light_color = Color(1.0, 0.84, 0.56)
+	key_sun.light_energy = 3.15
 	key_sun.shadow_enabled = true
 	key_sun.shadow_bias = 0.04
 	key_sun.shadow_normal_bias = 1.4
@@ -776,17 +778,78 @@ func _build_three_layer_mist_sea() -> void:
 	if mist_root.get_child_count() > 0:
 		return
 
+	# Stylized in-engine Godot 4.8 cloud-sea plane at y = -18.0m (zero shadow casting)
+	# matching the Blender Cycles cam7 sky-gold / white cloud-sea aesthetic.
+	var cloud_sea := MeshInstance3D.new()
+	cloud_sea.name = "CloudSea_StylizedFloor"
+	var cloud_plane := PlaneMesh.new()
+	cloud_plane.size = Vector2(1800.0, 1800.0)
+	cloud_sea.mesh = cloud_plane
+	cloud_sea.position = Vector3(105.0, -18.0, -44.0)
+	cloud_sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	var cloud_shader := Shader.new()
+	cloud_shader.code = """shader_type spatial;
+render_mode blend_mix, unshaded, cull_disabled, depth_draw_never;
+
+uniform vec3 crest_color : source_color = vec3(1.0, 0.961, 0.878);
+uniform vec3 trough_color : source_color = vec3(0.718, 0.824, 0.910);
+uniform float base_alpha : hint_range(0.0, 1.0) = 0.92;
+uniform float drift_speed = 0.008;
+
+float cs_hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float cs_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(
+		mix(cs_hash(i), cs_hash(i + vec2(1.0, 0.0)), f.x),
+		mix(cs_hash(i + vec2(0.0, 1.0)), cs_hash(i + vec2(1.0, 1.0)), f.x),
+		f.y
+	);
+}
+
+float cs_fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 4; i++) {
+		v += a * cs_noise(p);
+		p = p * 2.03 + vec2(7.1, 13.7);
+		a *= 0.5;
+	}
+	return v;
+}
+
+void fragment() {
+	vec2 centered = UV - vec2(0.5);
+	float dist = length(centered) * 2.0;
+	float edge_fade = 1.0 - smoothstep(0.52, 0.98, dist);
+	vec2 flow_uv = UV * 14.0 + vec2(TIME * drift_speed, -TIME * drift_speed * 0.45);
+	float billow = cs_fbm(flow_uv);
+	float puffs = smoothstep(0.26, 0.78, billow);
+	ALBEDO = mix(trough_color, crest_color, puffs);
+	ALPHA = base_alpha * edge_fade * mix(0.84, 1.0, puffs);
+}
+"""
+	var cloud_mat := ShaderMaterial.new()
+	cloud_mat.shader = cloud_shader
+	cloud_sea.material_override = cloud_mat
+	mist_root.add_child(cloud_sea)
+
 	var layers: Array[Dictionary] = [
-		{"name": "MistLayer_DeepAbyss", "y": -11.5, "alpha": 0.94, "color": Color(0.86, 0.88, 0.89)},
-		{"name": "MistLayer_MidSea", "y": -5.5, "alpha": 0.56, "color": Color(0.96, 0.90, 0.78)},
-		{"name": "MistLayer_UpperVeil", "y": 1.4, "alpha": 0.28, "color": Color(0.99, 0.94, 0.83)},
+		{"name": "MistLayer_DeepAbyss", "y": -13.5, "alpha": 0.68, "color": Color(0.85, 0.90, 0.94)},
+		{"name": "MistLayer_MidSea", "y": -9.5, "alpha": 0.42, "color": Color(0.96, 0.92, 0.82)},
+		{"name": "MistLayer_UpperVeil", "y": -3.5, "alpha": 0.22, "color": Color(0.99, 0.95, 0.86)},
 	]
 
 	for layer in layers:
 		var mesh_inst := MeshInstance3D.new()
 		mesh_inst.name = String(layer["name"])
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(560.0, 420.0)
+		plane.size = Vector2(720.0, 560.0)
 		mesh_inst.mesh = plane
 		mesh_inst.position = Vector3(115.0, float(layer["y"]), -44.0)
 		mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -800,7 +863,6 @@ func _build_three_layer_mist_sea() -> void:
 		mat.albedo_color = c
 		mesh_inst.material_override = mat
 		mist_root.add_child(mesh_inst)
-
 
 func _build_memory_fade_silhouettes() -> void:
 	var fade_root := _ensure_container("MemoryFadeBoundary")
@@ -831,7 +893,7 @@ func _setup_audit_cameras() -> void:
 		cam.position = spec["pos"]
 		cam.fov = float(spec["fov"])
 		cam.near = 0.1
-		cam.far = 600.0
+		cam.far = 2500.0
 		cam.look_at(spec["target"], Vector3.UP)
 		_audit_cameras.append(cam)
 

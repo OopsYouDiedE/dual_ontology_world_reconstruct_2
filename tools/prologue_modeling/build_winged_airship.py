@@ -206,6 +206,20 @@ def create_materials():
             coat_weight=1.0,
             coat_roughness=0.04,
         ),
+        "dark_bronze": make_pbr_material(
+            "Airship_Dark_Bronze",
+            "#211C16",
+            roughness=0.34,
+            metallic=0.84,
+        ),
+        "bridge_amber": make_pbr_material(
+            "Airship_Bridge_Amber_Glass",
+            "#F5A83E",
+            roughness=0.16,
+            metallic=0.0,
+            emission_hex="#F29E38",
+            emission_strength=2.1,
+        ),
     }
 
 
@@ -499,6 +513,7 @@ def build_envelope(mats):
         mats["timber"],
         mats["canvas_aged"],
         mats["canvas_sunlit"],
+        mats["dark_bronze"],
     ]
 
     y_stations = [
@@ -654,39 +669,83 @@ def build_envelope(mats):
             pos = Vector((math.cos(ang) * (r_riv + 0.025), y_riv, math.sin(ang) * (r_riv + 0.025) * 0.96))
             add_rivet_stud(bm, pos, nrm, radius=stud_r, height=0.075, mat_index=3)
 
-    # Brass nose cap + mooring spire extending cleanly to Y = +21.0 m
-    add_cylinder_between(bm, Vector((0, 18.40, 0)), Vector((0, 19.15, 0)), 0.92, 0.44, segments=14, mat_index=3)
-    add_cylinder_between(bm, Vector((0, 19.15, 0)), Vector((0, 19.55, 0)), 0.52, 0.26, segments=14, mat_index=3)
-    add_cylinder_between(bm, Vector((0, 19.55, 0)), Vector((0, 21.00, 0)), 0.16, 0.02, segments=10, mat_index=3)
-    add_cylinder_between(bm, Vector((0, 19.92, 0)), Vector((0, 20.12, 0)), 0.24, 0.24, segments=10, mat_index=3)
+    # LZ-series stepped brass bow mooring cone + 4 radial reinforcement ribs + articulated mooring ring (exact Y = +21.0m)
+    add_cylinder_between(bm, Vector((0, 18.40, 0)), Vector((0, 19.15, 0)), 0.95, 0.50, segments=14, mat_index=3)
+    # Recessed dark-iron docking collar ring
+    add_cylinder_between(bm, Vector((0, 19.12, 0)), Vector((0, 19.26, 0)), 0.56, 0.54, segments=14, mat_index=4)
+    # Fluted conical brass mooring cup & tapered docking spire to Y = +21.00m
+    add_cylinder_between(bm, Vector((0, 19.24, 0)), Vector((0, 19.72, 0)), 0.52, 0.24, segments=14, mat_index=3)
+    add_cylinder_between(bm, Vector((0, 19.72, 0)), Vector((0, 21.00, 0)), 0.17, 0.02, segments=10, mat_index=3)
+    add_cylinder_between(bm, Vector((0, 20.02, 0)), Vector((0, 20.22, 0)), 0.25, 0.25, segments=10, mat_index=3)
+    # 4 radial brass mooring cone fins & bow guy-cable shackles
+    for k in range(4):
+        ang = k * (math.pi * 0.5)
+        ca, sa = math.cos(ang), math.sin(ang)
+        add_cylinder_between(
+            bm,
+            Vector((ca * 0.92, 18.45, sa * 0.92)),
+            Vector((ca * 0.24, 19.72, sa * 0.24)),
+            0.055,
+            0.038,
+            segments=5,
+            mat_index=3,
+        )
 
-    # Bow mooring ring (船艏系泊环) hanging beneath the nose collar
-    ring_center = Vector((0.0, 19.45, -0.78))
+    # Heavy articulated bow mooring ring (船艏系泊环) & shackle beneath mooring cone
+    ring_center = Vector((0.0, 19.52, -0.80))
     moor_pts = [
-        ring_center + Vector((0.0, math.cos(2.0 * math.pi * i / 12) * 0.36, math.sin(2.0 * math.pi * i / 12) * 0.36))
+        ring_center + Vector((0.0, math.cos(2.0 * math.pi * i / 12) * 0.38, math.sin(2.0 * math.pi * i / 12) * 0.38))
         for i in range(12)
     ]
-    add_tube_polyline(bm, moor_pts, radius=0.065, segments=5, mat_index=3, closed=True)
-    add_cylinder_between(bm, Vector((0, 19.45, -0.20)), Vector((0, 19.45, -0.45)), 0.08, 0.08, segments=6, mat_index=3)
+    add_tube_polyline(bm, moor_pts, radius=0.070, segments=5, mat_index=3, closed=True)
+    add_cylinder_between(bm, Vector((0, 19.52, -0.22)), Vector((0, 19.52, -0.46)), 0.09, 0.09, segments=6, mat_index=3)
 
     # Tail brass finial extending to Y = -21.0 m (exact 42.0m length)
     add_cylinder_between(bm, Vector((0, -20.2, 0)), Vector((0, -21.0, 0)), 0.36, 0.04, segments=10, mat_index=3)
 
-    # Lower flank timber-and-brass structural strake galleries
+    # Broad segmented Wooden Plank Side Strakes + transverse iron clamp straps & brass rivets (overhead_05.png)
+    strake_ys = [-10.8, -8.6, -6.4, -4.2, -2.0, 0.2, 2.4, 4.6, 6.8, 9.0]
+    ang_lo = math.radians(-30.0)
+    ang_hi = math.radians(-14.0)
     for side in (-1.0, 1.0):
-        strake_ys = [-10.5, -6.5, -2.5, 1.5, 5.5, 9.0]
-        ang_rad = math.radians(-23.0)
-        pts_beam = []
-        pts_rail = []
-        for y in strake_ys:
-            r = hull_radius_at_y(y) + 0.16
-            p = Vector((side * math.cos(ang_rad) * r, y, math.sin(ang_rad) * r * 0.96))
-            pts_beam.append(p)
-            pts_rail.append(p + Vector((side * 0.12, 0.0, 0.26)))
-        add_tube_polyline(bm, pts_beam, radius=0.22, segments=6, mat_index=5, closed=False)
-        add_tube_polyline(bm, pts_rail, radius=0.065, segments=5, mat_index=3, closed=False)
-        for p_b, p_r in zip(pts_beam, pts_rail):
-            add_cylinder_between(bm, p_b, p_r, 0.05, 0.05, segments=5, mat_index=3)
+        # Build 2 parallel curved plank bands hugging the lower-mid envelope waist
+        for band_i in range(2):
+            a0 = ang_lo + band_i * 0.5 * (ang_hi - ang_lo)
+            a1 = a0 + 0.46 * (ang_hi - ang_lo)
+            in_lo, in_hi, out_lo, out_hi = [], [], [], []
+            for y in strake_ys:
+                r_in = hull_radius_at_y(y) * 1.024 + 0.04
+                r_out = r_in + 0.20
+                in_lo.append(bm.verts.new(Vector((side * math.cos(a0) * r_in, y, math.sin(a0) * r_in * 0.96))))
+                in_hi.append(bm.verts.new(Vector((side * math.cos(a1) * r_in, y, math.sin(a1) * r_in * 0.96))))
+                out_lo.append(bm.verts.new(Vector((side * math.cos(a0) * r_out, y, math.sin(a0) * r_out * 0.96))))
+                out_hi.append(bm.verts.new(Vector((side * math.cos(a1) * r_out, y, math.sin(a1) * r_out * 0.96))))
+            for si in range(len(strake_ys) - 1):
+                if side > 0:
+                    bm.faces.new((out_lo[si], out_lo[si + 1], out_hi[si + 1], out_hi[si])).material_index = 5
+                    bm.faces.new((in_lo[si], in_hi[si], in_hi[si + 1], in_lo[si + 1])).material_index = 5
+                    bm.faces.new((in_lo[si], out_lo[si], out_lo[si + 1], in_lo[si + 1])).material_index = 5
+                    bm.faces.new((in_hi[si], in_hi[si + 1], out_hi[si + 1], out_hi[si])).material_index = 5
+                else:
+                    bm.faces.new((out_lo[si], out_hi[si], out_hi[si + 1], out_lo[si + 1])).material_index = 5
+                    bm.faces.new((in_lo[si], in_lo[si + 1], in_hi[si + 1], in_hi[si])).material_index = 5
+                    bm.faces.new((in_lo[si], in_lo[si + 1], out_lo[si + 1], out_lo[si])).material_index = 5
+                    bm.faces.new((in_hi[si], out_hi[si], out_hi[si + 1], in_hi[si + 1])).material_index = 5
+            # Cap fore & aft plank ends
+            bm.faces.new((in_lo[0], out_lo[0], out_hi[0], in_hi[0])).material_index = 5
+            bm.faces.new((in_lo[-1], in_hi[-1], out_hi[-1], out_lo[-1])).material_index = 5
+
+        # Transverse dark-iron rivet clamp straps across wooden side strakes at each station
+        for y in strake_ys[1:-1]:
+            r_s = hull_radius_at_y(y) * 1.024 + 0.255
+            p_lo = Vector((side * math.cos(ang_lo) * r_s, y, math.sin(ang_lo) * r_s * 0.96))
+            p_mid = Vector((side * math.cos(0.5 * (ang_lo + ang_hi)) * r_s, y, math.sin(0.5 * (ang_lo + ang_hi)) * r_s * 0.96))
+            p_hi = Vector((side * math.cos(ang_hi) * r_s, y, math.sin(ang_hi) * r_s * 0.96))
+            add_tube_polyline(bm, [p_lo, p_mid, p_hi], radius=0.058, segments=5, mat_index=4, closed=False)
+            # Brass rivet studs clamping each iron strap
+            nrm_s = Vector((side * math.cos(0.5 * (ang_lo + ang_hi)), 0.0, math.sin(0.5 * (ang_lo + ang_hi)))).normalized()
+            add_rivet_stud(bm, p_lo.lerp(p_mid, 0.5), nrm_s, radius=0.045, height=0.055, mat_index=3)
+            add_rivet_stud(bm, p_mid.lerp(p_hi, 0.5), nrm_s, radius=0.045, height=0.055, mat_index=3)
 
     # Streamlined dorsal spine fin along upper-aft envelope (Y = -1.2m to -13.0m) with brass leading edge
     spine_ys = [-1.2, -3.2, -5.6, -8.2, -10.6, -13.0]
@@ -810,6 +869,62 @@ def build_envelope(mats):
     add_cylinder_between(bm, notch_c, top_edge_pts[-1], 0.028, 0.022, segments=5, mat_index=3)
     add_cylinder_between(bm, notch_c, bot_edge_pts[-1], 0.028, 0.022, segments=5, mat_index=3)
 
+    # LZ 1-style twin outrigger side-mounted brass propellers on streamlined lattice struts (hull flanks at Y = -7.8m)
+    for side in (-1.0, 1.0):
+        out_x = side * 6.85
+        out_y = -7.80
+        out_z = -1.75
+        r_f = hull_radius_at_y(out_y)
+        r_f_fore = hull_radius_at_y(out_y + 1.6)
+        r_f_aft = hull_radius_at_y(out_y - 1.6)
+        # Streamlined triangular iron/brass lattice outrigger struts from hull flank to bevel-gear pod
+        p_gear = Vector((out_x, out_y, out_z))
+        p_hull_top = Vector((side * r_f * 0.94, out_y, -0.45))
+        p_hull_fore = Vector((side * r_f_fore * 0.92, out_y + 1.6, -2.05))
+        p_hull_aft = Vector((side * r_f_aft * 0.92, out_y - 1.6, -2.05))
+        p_hull_bot = Vector((side * r_f * 0.80, out_y, -3.25))
+        for p_anchor in (p_hull_top, p_hull_fore, p_hull_aft, p_hull_bot):
+            add_cylinder_between(bm, p_anchor, p_gear, 0.072, 0.056, segments=5, mat_index=8)
+        # Diagonal lattice cross-bracing inside outrigger frame
+        add_cylinder_between(bm, p_hull_top.lerp(p_gear, 0.5), p_hull_fore.lerp(p_gear, 0.5), 0.036, 0.036, segments=5, mat_index=3)
+        add_cylinder_between(bm, p_hull_top.lerp(p_gear, 0.5), p_hull_aft.lerp(p_gear, 0.5), 0.036, 0.036, segments=5, mat_index=3)
+        add_cylinder_between(bm, p_hull_bot.lerp(p_gear, 0.5), p_hull_fore.lerp(p_gear, 0.5), 0.036, 0.036, segments=5, mat_index=3)
+        # Brass bevel-gearbox pod + drive shaft
+        add_cylinder_between(bm, p_gear + Vector((0, 0.55, 0)), p_gear + Vector((0, -0.58, 0)), 0.24, 0.20, segments=10, mat_index=3)
+        add_cylinder_between(bm, p_gear + Vector((0, 0.55, 0)), p_gear + Vector((0, 0.88, 0)), 0.24, 0.04, segments=10, mat_index=3)
+        # 4-blade gleaming brass LZ-1 outrigger propeller at aft of bevel-gear pod
+        p_prop = p_gear + Vector((0.0, -0.66, 0.0))
+        add_cylinder_between(bm, p_prop + Vector((0, 0.08, 0)), p_prop + Vector((0, -0.28, 0)), 0.16, 0.025, segments=8, mat_index=3)
+        for k in range(4):
+            ang = k * (math.pi * 0.5) + math.pi * 0.25
+            b_dir = Vector((math.cos(ang), 0.0, math.sin(ang)))
+            add_box(
+                bm,
+                p_prop + b_dir * 0.68,
+                Vector((0.20, 0.04, 1.08)),
+                rot_euler=(0.0, ang - math.pi * 0.5, 0.30 * side),
+                mat_index=3,
+            )
+
+    # Crisp gilded imperial chevron zig-zag trim band around forward bow collar (Y = 10.15m <-> 11.45m)
+    chev_pts = []
+    for i in range(n_rad):
+        ang = 2.0 * math.pi * i / n_rad
+        y_c = 11.45 if (i % 2 == 0) else 10.15
+        gm = 0.986 if (i % 2 == 0) else 1.024
+        rr = hull_radius_at_y(y_c) * gm + 0.055
+        chev_pts.append(Vector((math.cos(ang) * rr, y_c, math.sin(ang) * rr * 0.96)))
+    add_tube_polyline(bm, chev_pts, radius=0.068, segments=5, mat_index=3, closed=True)
+
+    # Swept gilded flank chevron accents across the forward vermilion band (visible in cam1 & cam4)
+    for side in (-1.0, 1.0):
+        flank_chev = []
+        for ang_deg, y_fc in ((-42.0, 6.2), (-24.0, 8.3), (-6.0, 6.2)):
+            ang_r = math.radians(ang_deg)
+            rr_f = hull_radius_at_y(y_fc) * 1.024 + 0.062
+            flank_chev.append(Vector((side * math.cos(ang_r) * rr_f, y_fc, math.sin(ang_r) * rr_f * 0.96)))
+        add_tube_polyline(bm, flank_chev, radius=0.062, segments=5, mat_index=3, closed=False)
+
     return finalize_bmesh_object("Airship_Envelope", bm, mat_list, smooth=True)
 
 
@@ -819,7 +934,7 @@ def build_envelope(mats):
 def build_gondola(mats):
     bm = bmesh.new()
     # 0=midnight, 1=brass, 2=iron, 3=lamp, 4=timber
-    mat_list = [mats["midnight"], mats["brass"], mats["iron"], mats["lamp"], mats["timber"], mats["lens_glass"]]
+    mat_list = [mats["midnight"], mats["brass"], mats["iron"], mats["lamp"], mats["timber"], mats["lens_glass"], mats["dark_bronze"], mats["bridge_amber"]]
 
     # Sculpted boat-shaped keel hull (midnight steel lower hull + dark timber upper deckhouse)
     sections = [
@@ -1228,6 +1343,100 @@ def build_gondola(mats):
         p_hull = Vector((math.cos(ang) * 0.35, -17.6, -3.15 + math.sin(ang) * 0.35))
         add_cylinder_between(bm, p_hull, p_ring, 0.036, 0.032, segments=5, mat_index=2)
 
+    # Ventral warm-brass louver cooling vents (艇腹黄铜百叶散热格栅, paired flanking keel spine as in overhead_05.png)
+    # Two ventral louver banks: forward bay (Y = +3.9..+2.1m) and mid-aft bay (Y = -2.2..-6.4m)
+    louver_banks = [
+        (3.85, 2.25, 6),   # forward pair
+        (-2.25, -4.15, 7), # mid-aft pair 1
+        (-4.55, -6.35, 7), # mid-aft pair 2
+    ]
+    for y_start_v, y_end_v, n_slats in louver_banks:
+        y_mid_v = 0.5 * (y_start_v + y_end_v)
+        bank_len = abs(y_start_v - y_end_v)
+        hw_v, zt_v, zb_v = gondola_profile_at_y(y_mid_v)
+        for side in (-1.0, 1.0):
+            cx = side * (hw_v * 0.42)
+            # Interpolate belly Z at cx between keel bottom (zb_v) and lower chine (zm_lo)
+            zm_lo_v = zb_v + 0.28 * (zt_v - zb_v)
+            cz = zb_v + 0.42 * (zm_lo_v - zb_v) - 0.03
+            roll_tilt = -side * 0.24
+            # Recessed dark-iron vent frame tray
+            add_box(bm, Vector((cx, y_mid_v, cz + 0.03)), Vector((hw_v * 0.48, bank_len + 0.14, 0.06)), rot_euler=(0.0, roll_tilt, 0.0), mat_index=2)
+            # Crisp warm-brass angled louver slats
+            for si in range(n_slats):
+                f_s = (si + 0.5) / n_slats
+                ys = y_start_v + (y_end_v - y_start_v) * f_s
+                add_box(
+                    bm,
+                    Vector((cx, ys, cz - 0.02)),
+                    Vector((hw_v * 0.42, (bank_len / n_slats) * 0.52, 0.055)),
+                    rot_euler=(0.35, roll_tilt, 0.0),
+                    mat_index=1,
+                )
+
+    # Delicate lower-stern small 4-blade brass auxiliary propeller tucked under gondola stern tip (overhead_05.png)
+    sub_prop = Vector((0.0, -16.85, -4.72))
+    add_cylinder_between(bm, Vector((0.0, -16.10, -4.60)), sub_prop + Vector((0, -0.18, -0.02)), 0.12, 0.09, segments=8, mat_index=1)
+    add_cylinder_between(bm, sub_prop + Vector((0, -0.16, -0.02)), sub_prop + Vector((0, -0.34, -0.04)), 0.09, 0.02, segments=8, mat_index=1)
+    for k in range(4):
+        ang = k * (math.pi * 0.5) + math.pi * 0.25
+        b_dir = Vector((math.cos(ang), 0.0, math.sin(ang)))
+        add_box(
+            bm,
+            sub_prop + b_dir * 0.34,
+            Vector((0.14, 0.028, 0.54)),
+            rot_euler=(0.0, ang - math.pi * 0.5, 0.30),
+            mat_index=1,
+        )
+
+    # Underside Axial Keel Catwalk (龙骨走廊) with diagonal lattice struts linking forward control car & aft engine nacelle
+    cw_ys = [4.5, 2.0, -0.5, -3.0, -5.5, -8.0, -10.5, -13.0, -15.2]
+    cw_l_deck, cw_r_deck = [], []
+    cw_l_rail, cw_r_rail = [], []
+    for y_cw in cw_ys:
+        hw_c, zt_c, zb_c = gondola_profile_at_y(y_cw)
+        half_cw = min(0.78, hw_c * 0.58)
+        z_deck = zt_c + 0.18
+        z_rail = z_deck + 0.72
+        cw_l_deck.append(Vector((-half_cw, y_cw, z_deck)))
+        cw_r_deck.append(Vector((half_cw, y_cw, z_deck)))
+        cw_l_rail.append(Vector((-half_cw * 1.06, y_cw, z_rail)))
+        cw_r_rail.append(Vector((half_cw * 1.06, y_cw, z_rail)))
+    # Longitudinal timber catwalk stringers & upper brass handrails
+    add_tube_polyline(bm, cw_l_deck, radius=0.065, segments=5, mat_index=4, closed=False)
+    add_tube_polyline(bm, cw_r_deck, radius=0.065, segments=5, mat_index=4, closed=False)
+    add_tube_polyline(bm, cw_l_rail, radius=0.045, segments=5, mat_index=1, closed=False)
+    add_tube_polyline(bm, cw_r_rail, radius=0.045, segments=5, mat_index=1, closed=False)
+    # Catwalk timber deck cross-planks & delicate diagonal lattice truss struts per bay
+    for ci in range(len(cw_ys) - 1):
+        y_mid_c = 0.5 * (cw_ys[ci] + cw_ys[ci + 1])
+        p_deck_mid = 0.5 * (cw_l_deck[ci].lerp(cw_l_deck[ci + 1], 0.5) + cw_r_deck[ci].lerp(cw_r_deck[ci + 1], 0.5))
+        cw_w = (cw_r_deck[ci] - cw_l_deck[ci]).length
+        add_box(bm, p_deck_mid, Vector((cw_w, abs(cw_ys[ci] - cw_ys[ci + 1]) * 0.92, 0.08)), mat_index=4)
+        # Diagonal lattice X-struts along both catwalk sides
+        for d0, d1, r0, r1 in (
+            (cw_l_deck[ci], cw_l_deck[ci + 1], cw_l_rail[ci], cw_l_rail[ci + 1]),
+            (cw_r_deck[ci], cw_r_deck[ci + 1], cw_r_rail[ci], cw_r_rail[ci + 1]),
+        ):
+            add_cylinder_between(bm, d0, r1, 0.032, 0.032, segments=5, mat_index=6)
+            add_cylinder_between(bm, r0, d1, 0.032, 0.032, segments=5, mat_index=6)
+            add_cylinder_between(bm, d0, r0, 0.036, 0.036, segments=5, mat_index=1)
+
+    # Angled Panoramic Brass-Mullioned Observation Windows on Forward Control Car (前部观景驾驶舱全景斜窗)
+    for side in (-1.0, 1.0):
+        # Angled prow bay window flanking the forward bridge (Y = +4.6m .. +6.0m)
+        p_bay = Vector((side * 1.18, 5.45, -5.62))
+        yaw_ang = -side * math.radians(30.0)
+        # Soft inviting warm amber recessed panoramic glass pane (Emission 2.1, recessed cleanly behind brass mullions)
+        add_box(bm, p_bay - Vector((side * 0.03, 0.0, 0.0)), Vector((0.12, 1.16, 0.60)), rot_euler=(0.0, 0.0, yaw_ang), mat_index=7)
+        # Protruding brass sill, lintel, and 3 proud vertical mullions (crisp un-washed silhouette)
+        add_box(bm, p_bay + Vector((side * 0.07, 0.0, 0.34)), Vector((0.18, 1.30, 0.075)), rot_euler=(0.0, 0.0, yaw_ang), mat_index=1)
+        add_box(bm, p_bay + Vector((side * 0.07, 0.0, -0.34)), Vector((0.20, 1.32, 0.085)), rot_euler=(0.0, 0.0, yaw_ang), mat_index=1)
+        for frac_m in (-0.42, 0.0, 0.42):
+            off_x = side * 0.09 - math.sin(yaw_ang) * frac_m
+            off_y = math.cos(yaw_ang) * frac_m
+            add_box(bm, p_bay + Vector((off_x, off_y, 0.0)), Vector((0.09, 0.060, 0.68)), rot_euler=(0.0, 0.0, yaw_ang), mat_index=1)
+
     return finalize_bmesh_object("Airship_Gondola", bm, mat_list, smooth=True)
 
 
@@ -1313,16 +1522,27 @@ def build_wings(mats):
             mat_brass=2,
             mat_iron=1,
         )
-        add_hub_disc_with_bolts(
-            bm,
-            center=Vector((13.20 * side, 2.05, -0.25)),
-            axis=Vector((0.0, 1.0, 0.0)),
-            radius=0.48,
-            thickness=0.34,
-            bolt_count=6,
-            mat_brass=2,
-            mat_iron=1,
-        )
+        # Iconic overhead_05.png Wing Pivot Hub: prominent horizontal golden brass circular ring (Z-axis, facing down/up)
+        # with dark-iron outer bezel rim and dark-iron center axle eye so radial ribs fan out cleanly from it!
+        hub_c = Vector((12.85 * side, 2.15, -0.32))
+        hub_ax = Vector((0.0, 0.0, 1.0))
+        # Outer dark-iron retaining ring (enlarged & thickened for crisp cam1 upward & cam4 side visibility)
+        add_cylinder_between(bm, hub_c - hub_ax * 0.26, hub_c + hub_ax * 0.26, 1.12, 1.12, segments=18, mat_index=1)
+        # Gleaming brass equatorial rim collar around outer perimeter (catches strong sunlight in cam4 side view)
+        add_cylinder_between(bm, hub_c - hub_ax * 0.14, hub_c + hub_ax * 0.14, 1.17, 1.17, segments=18, mat_index=2)
+        # Broad gleaming golden brass pivot ring face (double-sided, proud above/below outer rim)
+        add_cylinder_between(bm, hub_c - hub_ax * 0.32, hub_c + hub_ax * 0.32, 0.96, 0.96, segments=18, mat_index=2)
+        # Dark-iron center pivot eye / axle cap + small central brass lock-bolt (double-sided)
+        add_cylinder_between(bm, hub_c - hub_ax * 0.39, hub_c + hub_ax * 0.39, 0.44, 0.44, segments=14, mat_index=1)
+        add_cylinder_between(bm, hub_c - hub_ax * 0.43, hub_c + hub_ax * 0.43, 0.15, 0.15, segments=10, mat_index=2)
+        # Radial fan spokes radiating directly from the golden circular pivot hub to the 5 central scalloped rib tips!
+        for rib_i in (2, 3, 4, 5, 6):
+            _, _, _, xt, yt, zt = rib_specs[rib_i]
+            p_te = Vector((xt * side, yt, zt))
+            dir_out = (p_te - hub_c).normalized()
+            p_start = hub_c + dir_out * 0.92
+            p_mid_r = p_start.lerp(p_te, 0.45) + Vector((0.0, 0.0, 0.18))
+            add_tube_polyline(bm, [p_start, p_mid_r, p_te], radius=0.068, segments=5, mat_index=1)
 
         # 3) Diagonal steel tension rigging cables (斜拉钢索张力线)
         # Upper guy wires from upper hull ribs out to mid-spar & knuckle
@@ -1598,9 +1818,21 @@ def build_tail(mats):
         mat_brass=2,
     )
 
-    # Brass rudder hinge pintle knuckles connecting vertical fins to vermilion rudders
+    # Wire-braced cruciform tail stabilizer tension cage (cruciform X-wires linking vertical & horizontal fins)
+    for side in (-1.0, 1.0):
+        # Upper diagonal guy wires: dorsal fin mid/tip <-> upper horizontal stabilizer
+        add_cylinder_between(bm, Vector((0.0, -15.8, 5.4)), Vector((6.4 * side, -16.2, 0.90)), 0.026, 0.026, segments=5, mat_index=1)
+        add_cylinder_between(bm, Vector((0.0, -18.2, 5.1)), Vector((6.2 * side, -18.4, 0.78)), 0.024, 0.024, segments=5, mat_index=1)
+        # Lower diagonal guy wires: ventral fin mid/tip <-> lower horizontal stabilizer
+        add_cylinder_between(bm, Vector((0.0, -16.2, -4.6)), Vector((6.0 * side, -16.4, -1.08)), 0.026, 0.026, segments=5, mat_index=1)
+        add_cylinder_between(bm, Vector((0.0, -18.4, -4.3)), Vector((5.8 * side, -18.5, -0.98)), 0.024, 0.024, segments=5, mat_index=1)
+
+    # Articulated brass rudder hinge clevises & pintle pins along dorsal/ventral rudders
     for z_hinge in (1.9, 3.5, 5.1, -2.0, -3.8):
-        add_cylinder_between(bm, Vector((0, -18.85, z_hinge - 0.18)), Vector((0, -18.85, z_hinge + 0.18)), 0.125, 0.125, segments=8, mat_index=2)
+        add_cylinder_between(bm, Vector((0, -18.85, z_hinge - 0.22)), Vector((0, -18.85, z_hinge + 0.22)), 0.13, 0.13, segments=8, mat_index=2)
+        # Twin clevis strap arms gripping fin & rudder
+        add_box(bm, Vector((0, -18.62, z_hinge)), Vector((0.26, 0.44, 0.12)), mat_index=2)
+        add_box(bm, Vector((0, -19.08, z_hinge)), Vector((0.22, 0.36, 0.10)), mat_index=2)
 
     return finalize_bmesh_object("Airship_Tail", bm, mat_list, smooth=True)
 
@@ -1676,7 +1908,7 @@ def main():
 
     size_bytes = os.path.getsize(OUTPUT_PATH)
     dims = bb_max - bb_min
-    print("=== WingedAirship.glb ROUND 12 EXPORT COMPLETE ===")
+    print("=== WingedAirship.glb ROUND 16 EXPORT COMPLETE ===")
     for line in audit_lines:
         print(line)
     print(f"Unified Node: {hero_obj.name} | Materials: {len(mesh.materials)} | UV Layers: {len(mesh.uv_layers)}")

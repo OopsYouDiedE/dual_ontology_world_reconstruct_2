@@ -38,3 +38,32 @@ godot --path . res://levels/prologue_imperial_tower/ProloguePlayerPreview.tscn -
 - `tests/gameplay/cloud_prologue_review_test.gd`：检查 6 车道材质、20 个招牌网格不参与碰撞和地面采样；传入 `--prologue-cloud-review` 可走实际启动分支。
 - `tools/qa/prologue_acceptance.py`：严格区分试玩和正式序章；运行时指定项目目录和 Godot 二进制。未配置批准的目标表与正式出入口时，不能报告正式通过。
 - 候选仍需完整同光照场景、连续实走画面复核；源调研是以香港坡街与同期沿街铺面为参考，不是逐寸复刻。有意不含未定稿的灯位、NPC 外部包、独立衣装分支、未跑通的正式剧情或桌面弹窗修复。
+
+### 漫绘城市与立体构景审计（S1–S10）
+
+`PrologueImperialTower.tscn` 默认启用 `painted_city`。可在检查器关闭，或在 `--` 后加 `--plain-city` 对照同一装配的普通材质。`--prologue-cloud-review` 仍用候选原材质。只对序章建筑和街具转换不透明标准材质；保留专用着色器、角色、印刷物、透明与已有法线/ORM 贴图的材质。`CityGouache.gd` 配置材质、镜头墨线与峡谷天空；`CityGouache.gdshader` 按世界米制生成笔触、砌缝与叶色，保留金属度、粗糙度、高光与局部灯光响应。
+
+- 配件库：`world/structure/StreetKit.gd` 按 GLB 网格名选配、对称排布、分批实例化；`ProloguePropScatterManifest.gd` 负责地点与数量。模型原点必须对齐底座或壁挂点，库网格需烘焙本地变换。`PrologueStreetParts.gd` 的尺寸依次为半宽、半深、高、可选 X/Z 偏心，供 Props 层实体和审计共用。树冠、链条、挂布不作实心盒。改动配件后同步核对 `StreetPlacement.gd` 允许的承载构件。
+- `StreetJoint.gd` 为指定静态网格生成局部变体；`PrologueChongqingManifest.fit_joints` 定义 S7/S8 接口及不同表面间的进退。重新导出 GLB 后核对网格名、材质名与局部坐标。只裁完全处于开口内的三角形，不改源文件和白模碰撞。
+
+```sh
+godot --headless --path . -s res://tools/qa/prologue_space.gd -- --no-mouse-capture --faces
+```
+
+输出 `artifacts/ink/space_faces.json`，省略 `--faces` 则跳过全场共面扫描，写 `space.json`。`tests/prologue/test_city_space.gd` 同时验正反例与完整场景，纳入全量门禁。
+
+1. `legs` 按剧情 19 个航点分段，`offset/count` 索引 `route` 的 XYZ 米制坐标。以各段左右 1.6 m、间隔不超过 0.4 m 搜索，按预计楼层上下各 1.6 m 寻地，用角色配置的胶囊和 World + Props 扫掠、步高、坡度及中点支持判定后做 A*。胶囊上提 7.5 cm 免坡道擦地。不是任意起终点的全图导航，也不能代替控制器实走。断段不连线。
+2. `views` 是 16:9 透视镜头的 64×36 首命中网格。`visible` 每条为 `[列,行,节点或实例名,X,Y,Z,距离,全局三角形号]`，左上起算。几何 BVH 包括建筑、飞艇初始姿态与 MultiMesh，排除角色、雾层、UI，不模拟透明度、动态蒙皮或像素遮蔽。面号仅在本次快照内有效。
+3. `issues` 检查装配挂点、五点落地（±6.5 cm）、上方穿插、附墙支撑、允许承载面、楼层、核心包围盒冲突及路径侵入。斜放家具采用保守世界包围盒；装饰枝叶和附件细部仍需看图。
+4. `faces` 在 0.6 m 空间格里筛选三角形，投影裁切确认共面正面积相交（容差 0.15 mm，面积下限 0.00001 m²）。按节点对列最大重叠和抽样命中的面号、位置、面积、材质名。反向接触另计。默认阻断错放、断路、空机位、机位采样命中的异名材质重叠；`--strict-faces` 则任意同向重叠都返回非零，包括旧模型内部接缝。采样未命中不等于全场无叠面。
+
+同姿态、固定机位、Forward+ 原图对照（先执行上面的 `--faces` 审计）：
+
+```sh
+godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --plain-city
+godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture
+godot --path . --resolution 1280x720 --fixed-fps 60 --audio-driver Dummy -s res://tools/capture/prologue_views.gd -- --no-mouse-capture --repeat
+python3 tools/qa/prologue_contact_sheet.py
+```
+
+在同一目录打开 `artifacts/ink/review.html`，切换机位、拖动材质对照、查看深度和世界坐标。原始 PNG 及复拍保留在旁边，不入库。静帧不证明动画、角色换装或交易 UI 通过美术验收。

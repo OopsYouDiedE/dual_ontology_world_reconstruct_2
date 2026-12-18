@@ -57,7 +57,7 @@ func _process(_delta: float) -> void:
 	_camera = active
 	_edge = null
 	if active != null:
-		_edge = Edges.attach_edge_pass(active)
+		_edge = Edges.attach_edge_pass(active, active.get_meta(&"stage_ink_settings", {}))
 		if _edge.has_meta(&"resume_visible"):
 			_edge.visible = _edge.get_meta(&"resume_visible")
 			_edge.remove_meta(&"resume_visible")

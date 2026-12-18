@@ -85,6 +85,8 @@ func _start_player(hero: String) -> ShoulderPlayer3D:
 	counter.bind(player, inventory)
 	stage.add_child(counter)
 	player.camera.far = maxf(Player.FAR_INDOOR * 3.0, 420.0)
+	if stage.painted_city:
+		player.camera.set_meta(&"stage_ink_settings", stage.CityGouache.INK)
 	player.camera.make_current()
 	_player = player
 	_hud = hud

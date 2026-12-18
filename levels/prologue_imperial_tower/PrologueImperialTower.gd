@@ -18,6 +18,9 @@ signal prologue_beat_reached(beat_id: String)
 signal memory_boundary_approached(zone_id: String, intensity: float)
 signal queer_dialogue_triggered(beat: Dictionary)
 
+const CityGouache := preload("res://framework/rendering/CityGouache.gd")
+@export var painted_city := true
+
 const StagedCast := preload("res://gameplay/crossing/ProductionCast.gd")
 const ChongqingManifest := preload("res://levels/prologue_imperial_tower/PrologueChongqingManifest.gd")
 const PropScatterManifest := preload("res://levels/prologue_imperial_tower/ProloguePropScatterManifest.gd")
@@ -148,7 +151,7 @@ const MEMORY_FADE_SILHOUETTES: Array[Dictionary] = [
 const AUDIT_CAMERAS: Array[Dictionary] = [
 	{
 		"name": "Cam1AlleyAirship",
-		"pos": Vector3(0.0, 1.65, -2.5),
+		"pos": Vector3(0.0, 1.65, -3.2),
 		"target": Vector3(-2.5, 21.5, -42.0),
 		"fov": 68.0,
 	},
@@ -190,6 +193,8 @@ const AUDIT_CAMERAS: Array[Dictionary] = [
 	},
 ]
 
+# Keep overrides alive while cloud review swaps entire imported subtrees.
+var _city_palette: CityGouache
 var _memory_fade_shader: Shader = null
 var _world_env: WorldEnvironment = null
 var _key_sun: DirectionalLight3D = null
@@ -225,6 +230,7 @@ func _ready() -> void:
 	# 1. Assemble Chongqing V2.1 10-segment primary kits + hillside context + S10 forecourt + airships
 	var arch_container := _ensure_container("Architecture")
 	_assemble_manifest_group("Architecture", ChongqingManifest.get_primary_kits())
+	ChongqingManifest.fit_joints(arch_container)
 	_assemble_manifest_group("Architecture", ChongqingManifest.get_context_buildings())
 	var forecourt := ChongqingManifest.build_s10_forecourt(arch_container)
 	_batch_s10_forecourt_by_material(forecourt)
@@ -258,6 +264,12 @@ func _ready() -> void:
 
 	# 6. Apply 11-point anisotropic 3D-SDF MemoryFade shader to MemoryFade_* nodes
 	_memory_fade_bound_count = apply_memory_fade_to_prefixed_nodes(self)
+	painted_city = painted_city and not OS.get_cmdline_user_args().has("--plain-city") and not has_meta("cloud_review")
+	if painted_city:
+		_city_palette = CityGouache.new()
+		_city_palette.apply(self, _world_env.environment)
+		for camera in _audit_cameras:
+			camera.set_meta(&"stage_ink_settings", CityGouache.INK)
 	switch_audit_camera(active_audit_camera_index)
 
 	print("[PrologueImperialTower] Chongqing V2.1 assembly complete: loaded=%d, skipped=%d, props=%d, fallback_cols=%d, memory_fade=%d, lights=%d, cameras=%d, beats=%d" % [

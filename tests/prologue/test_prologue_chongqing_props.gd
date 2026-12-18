@@ -53,7 +53,6 @@ const SEGMENTS: Array[Dictionary] = [
 const WALL_OR_AIR_PROPS: Dictionary = {
 	"HuanggeTree_CliffRoot": true,
 	"HuanggeTree_WallSapling": true,
-	"HangingClothSign_Banner": true,
 }
 
 var _done: bool = false

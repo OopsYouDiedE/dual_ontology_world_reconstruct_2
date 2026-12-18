@@ -82,6 +82,45 @@ static func get_primary_kits() -> Array[Dictionary]:
 	return kits
 
 
+static func fit_joints(architecture: Node3D) -> void:
+	# The S7 east return and two bollards would cross the tram tracks. S8
+	# owns the east half of the apron; recess only the shared paving 6 mm.
+	var apron := func(p: Vector3) -> Vector3:
+		if p.x >= 28.0 and p.z >= 6.99 and absf(p.y - 1.20) < 0.001:
+			p.y -= 0.006
+		return p
+	# Stone surrounds sit in front of the render; the timber frame is inset.
+	var render := func(p: Vector3) -> Vector3:
+		if absf(absf(p.z) - 7.2) < 0.001:
+			p.z += signf(p.z) * 0.012
+		return p
+	var timber := func(p: Vector3) -> Vector3:
+		return p + Vector3.RIGHT * 0.006
+	var lintel := func(p: Vector3) -> Vector3:
+		if absf(absf(p.x) - 2.20) < 0.001:
+			p.x -= signf(p.x) * 0.015
+		return p
+	var ledge := func(p: Vector3) -> Vector3:
+		if absf(p.x - 12.7) < 0.001 and p.y < 6.0:
+			p.x -= 0.035
+		return p
+	var profiles := {
+		"SteppedAlleyKit_Visual": {"Mat_DarkCedar": lintel},
+		"CliffBoardwalk_Visual": {"Mat_SandstoneStrataB": ledge},
+		"ImperialAvenue_Visual": {"Mat_AgedPlaster": render, "Mat_DarkTimber": timber},
+		"S7CornerTeaPlaza_Visual": {"Mat_GraniteWarm": apron, "Mat_GraniteBluestone": apron},
+	}
+	for node: MeshInstance3D in architecture.find_children("*", "MeshInstance3D", true, false):
+		if not profiles.has(node.name) or not node.mesh is ArrayMesh:
+			continue
+		var cut := AABB()
+		if node.name == &"S7CornerTeaPlaza_Visual":
+			if not architecture.has_node("ImperialAvenueKit"):
+				continue
+			cut = AABB(Vector3(31.90, 1.19, 15.0), Vector3(0.60, 0.60, 5.1))
+		node.mesh = preload("res://world/structure/StreetJoint.gd").fit(node.mesh, profiles[node.name], cut)
+
+
 static func get_context_buildings() -> Array[Dictionary]:
 	# 6 highest-impact hero hillside buildings (3x TimberInn + 3x RedBrickTeal = 69 DC,
 	# keeping total scene draw calls at 249 DC <= 260 budget).
@@ -196,9 +235,10 @@ static func build_s10_forecourt(parent: Node3D) -> Node3D:
 	_add_mesh_box(
 		root,
 		"S10_RampPodiumSkirt",
-		Vector3(32.0, 14.2, 21.6),
+		Vector3(ramp_len, 14.4, 21.6),
 		Vector3(188.0, 13.1, center_z),
 		mat_podium,
+		ramp_ang,
 	)
 
 	# North & South stone balustrades + rhythmic piers along the ramp

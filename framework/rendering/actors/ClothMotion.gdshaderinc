@@ -31,3 +31,27 @@ vec3 cloth_motion(vec2 weight, vec3 position) {
     float yaw = tip.x * position.x * bend;
     return clearance + tip * mix(weight.y, bend, 0.38) + vec3(0.0, arc, yaw * 0.55);
 }
+
+// Opt-in soft floor clearance for a grounded crouching actor’s skirt.
+instance uniform vec2 hem_clearance : instance_index(6) = vec2(0.0);
+vec3 fold_hem(vec2 weight, vec3 local, mat4 model) {
+    if (hem_clearance.y <= 0.0 || int(round(weight.x*8.0)) != 6) { return local; }
+    float foot_gap = (model * vec4(local,1.0)).y - hem_clearance.x;
+    float gap = 0.019 - foot_gap;
+    float fold = hem_clearance.y * 0.5 * (gap + sqrt(gap * gap + 0.001225));
+    return local + inverse(mat3(model))*vec3(0.0,fold,0.0);
+}
+
+// A small under-tail trouser correction, set only on the featured detective coat.
+instance uniform float pants_relief : instance_index(7) = 0.0;
+vec3 trim_trouser_clipping(vec2 group_weight, vec3 pos) {
+    if (pants_relief <= 0.0 || int(round(group_weight.x * 8.0)) != 2) {
+        return pos;
+    }
+    float hip = smoothstep(0.47, 0.72, pos.y) * (1.0 - smoothstep(0.95, 1.16, pos.y));
+    float outer = smoothstep(0.045, 0.25, abs(pos.x));
+    float rear = 1.0 - smoothstep(0.015, 0.11, pos.z);
+    pos.z += pants_relief * hip * rear * (0.7 + outer * 0.3);
+    pos.x -= sign(pos.x) * pants_relief * hip * outer * 0.18;
+    return pos;
+}

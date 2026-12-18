@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://levels/prologue_imperial_tower/ProloguePlayerPreview.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://levels/prologue_imperial_tower/PrologueImperialTower.tscn" id="2_stage"]
+
+[node name="ProloguePlayerPreview" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Prologue" parent="." instance=ExtResource("2_stage")]

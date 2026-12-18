@@ -170,6 +170,53 @@ static func _illustration(stock: StandardMaterial3D) -> ShaderMaterial:
 	return mat
 
 
+## Dress a directly instantiated cast GLB without replacing its authored skeleton or transform.
+## Unlike attach_hero(), this is for staged characters that do not use the player controller.
+static func dress_staged_actor(actor: Node3D, layer: int = 2, detective_tailoring: bool = false) -> bool:
+	if layer < 0 or layer >= COATS.size():
+		return false
+	var parts: Array[MeshInstance3D] = []
+	for name in [&"DetectiveCommon", COATS[0], COATS[1], COATS[2]]:
+		var part := actor.find_child(name, true, false) as MeshInstance3D
+		if part == null or part.mesh == null or part.skin == null:
+			return false
+		parts.append(part)
+	actor.set_meta("scholar_layers", parts)
+	apply_prologue_finish(actor, detective_tailoring)
+	return set_outfit(actor, layer)
+
+
+## Match the staged and controllable leads without retinting the other levels.
+static func apply_prologue_finish(actor: Node3D, detective_tailoring: bool = false) -> bool:
+	if not actor.has_meta("scholar_layers"):
+		return false
+	var parts: Array = actor.get_meta("scholar_layers")
+	if parts.size() != 4:
+		return false
+	if detective_tailoring:
+		var coat := parts[3] as MeshInstance3D
+		# Match the measured reverse pose without widening the outer coat or
+		# sealing its normal vent. The shader affects trousers only.
+		coat.set_instance_shader_parameter(&"pants_relief", 0.018)
+	for part: MeshInstance3D in parts:
+		for i in part.mesh.get_surface_count():
+			var stock := part.mesh.surface_get_material(i) as StandardMaterial3D
+			if stock == null:
+				continue
+			var material := _illustration(stock)
+			var paint_panel: int = material.get_shader_parameter("panel")
+			if paint_panel == 3:
+				material = material.duplicate() as ShaderMaterial
+				var is_locks: bool = part == parts[0]
+				material.set_shader_parameter("stage_lock_shade", is_locks)
+				material.set_shader_parameter("fabric_tint_highlights", not is_locks)
+			elif paint_panel == 0 and stock.resource_name.begins_with("DetectiveDetail"):
+				material = material.duplicate() as ShaderMaterial
+				material.set_shader_parameter("stage_skin_blend", 0.56)
+			part.set_surface_override_material(i, material)
+	return true
+
+
 static func set_outfit(parent: Node3D, layer: int) -> bool:
 	if layer < 0 or layer >= COATS.size() or not parent.has_meta("scholar_layers"):
 		return false

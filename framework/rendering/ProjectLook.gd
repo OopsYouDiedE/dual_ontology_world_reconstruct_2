@@ -10,6 +10,10 @@ var _edge: MeshInstance3D
 
 func _ready() -> void:
 	var root := get_tree().root
+	# Apply after import so a fresh checkout can boot the editor before fontdata exists.
+	var interface_theme := Theme.new()
+	interface_theme.default_font = STYLE.interface_face
+	root.theme = interface_theme
 	var fallback := Stage.environment()
 	if Stage.is_render_lite():
 		fallback.glow_enabled = false

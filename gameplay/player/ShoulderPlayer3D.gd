@@ -192,6 +192,7 @@ var allow_crouch := false
 var allow_controller_actions := false
 ## Opt-in debug action hotkeys (1..9, Z, G, etc.); disabled by default so whitebox never hijacks keys.
 @export var allow_debug_action_hotkeys := false
+@export var allow_actor_cycle := true
 var _cached_tight_target := 0.0
 var _cached_side_free_target := 1.0
 var _cached_arm_free_frac := 1.0
@@ -535,6 +536,14 @@ func set_ai_input(move_world: Vector3, look_yaw := INF, sprint := false, formal_
 	ai_has_look_yaw = is_finite(look_yaw)
 	if ai_has_look_yaw:
 		ai_look_yaw = look_yaw
+
+
+## Optional level-owned modifier for the intended planar velocity, before acceleration.
+var _level_planar_modifier: Callable
+
+
+func set_level_planar_modifier(modifier: Callable) -> void:
+	_level_planar_modifier = modifier
 
 
 func clear_ai_input() -> void:
@@ -1559,7 +1568,7 @@ func handle_pointer_action(mb: InputEventMouseButton) -> void:
 
 func handle_player_key(k: Key) -> void:
 	if state == EXPLORE:
-		if k == Tuning.key_actor and visual.has_meta("scholar_layers"):
+		if k == Tuning.key_actor and allow_actor_cycle and visual.has_meta("scholar_layers"):
 			var next_id := ProductionCast.cycle_actor(visual)
 			if not next_id.is_empty():
 				hero_id = next_id
@@ -1759,11 +1768,14 @@ func _physics_process(delta: float) -> void:
 	elif _action_state in [&"sitting", &"downed"]:
 		wish = Vector3.ZERO
 		speed = 0.0
+	var target_planar := Vector2(wish.x, wish.z) * speed
+	if state == EXPLORE and _action_state == &"" and _level_planar_modifier.is_valid():
+		target_planar = _level_planar_modifier.call(self, target_planar)
 	var top_speed := two_speed_run if two_speed_mode else movement.sprint_speed
 	var accel := top_speed / movement.acceleration_time
 	var planar := Feel.step_planar_velocity(
 		Vector2(velocity.x, velocity.z),
-		Vector2(wish.x, wish.z) * speed,
+		target_planar,
 		delta,
 		is_on_floor(),
 		accel,

@@ -11,6 +11,10 @@ extends Node3D
 signal prologue_beat_reached(beat_id: String)
 signal memory_boundary_approached(zone_id: String, intensity: float)
 
+const StagedCast := preload("res://gameplay/crossing/ProductionCast.gd")
+# ShoulderPlayer3D uses physics layer 2. World props/default geometry use layer 1.
+const PLAYER_COLLISION_MASK := 1 << 1
+
 const MEMORY_FADE_SHADER_PATH := "res://levels/prologue_imperial_tower/MemoryFadeBoundary.gdshader"
 const STREET_SKY_SHADER_PATH := "res://framework/rendering/surfaces/StreetSky.gdshader"
 const ARCH_DIR := "res://assets/architecture/prologue/"
@@ -353,23 +357,26 @@ func _physics_process(delta: float) -> void:
 		var bodies: Array = _active_boundary_occupants[zone_id]
 		for i in range(bodies.size() - 1, -1, -1):
 			var body = bodies[i]
-			if not is_instance_valid(body) or not (body is Node3D):
+			if not is_instance_valid(body) or not (body is CharacterBody3D):
 				bodies.remove_at(i)
 				continue
-			var body3d := body as Node3D
-			var intensity := _compute_avenue_fade_intensity(body3d.global_position)
+			var cb := body as CharacterBody3D
+			var intensity := _compute_avenue_fade_intensity(cb.global_position)
 			if intensity <= 0.0:
 				continue
-			# Soft deceleration + gentle turn-back drift (zero invisible wall collision!)
-			if body is CharacterBody3D:
-				var cb := body as CharacterBody3D
-				var damp := clampf(1.0 - intensity * 2.6 * delta, 0.35, 1.0)
-				cb.velocity.x *= damp
-				cb.velocity.z *= damp
-				if intensity > 0.72:
-					var back_dir_z := signf(AVENUE_SPINE_Z - cb.global_position.z)
-					cb.velocity.z += back_dir_z * (intensity - 0.72) * 8.5 * delta
+			if cb is ShoulderPlayer3D:
+				memory_boundary_approached.emit(String(zone_id), intensity)
+				continue
+			# Fallback for CharacterBody3D consumers without a controller movement hook.
+			var damp := clampf(1.0 - intensity * 2.6 * delta, 0.35, 1.0)
+			cb.velocity.x *= damp
+			cb.velocity.z *= damp
+			if intensity > 0.72:
+				var back_dir_z := signf(AVENUE_SPINE_Z - cb.global_position.z)
+				cb.velocity.z += back_dir_z * (intensity - 0.72) * 8.5 * delta
 			memory_boundary_approached.emit(String(zone_id), intensity)
+		if bodies.is_empty():
+			_active_boundary_occupants.erase(zone_id)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -518,6 +525,7 @@ func _build_prologue_beat_triggers() -> void:
 		area.position = spec["pos"]
 		area.monitoring = true
 		area.monitorable = false
+		area.collision_mask = PLAYER_COLLISION_MASK
 		area.set_meta(&"beat_id", beat_id)
 
 		var shape_node := CollisionShape3D.new()
@@ -531,8 +539,9 @@ func _build_prologue_beat_triggers() -> void:
 		root.add_child(area)
 
 
-func _on_beat_trigger_body_entered(_body: Node3D, beat_id: String) -> void:
-	if _triggered_beats.has(beat_id):
+func _on_beat_trigger_body_entered(body: Node3D, beat_id: String) -> void:
+	# Generated architecture and props cannot reach a story beat.
+	if not body is CharacterBody3D or _triggered_beats.has(beat_id):
 		return
 	_triggered_beats[beat_id] = true
 	prologue_beat_reached.emit(beat_id)
@@ -549,6 +558,7 @@ func _build_memory_fade_boundary_zones() -> void:
 		area.position = spec["pos"]
 		area.monitoring = true
 		area.monitorable = false
+		area.collision_mask = PLAYER_COLLISION_MASK
 		area.set_meta(&"zone_id", zone_id)
 		area.set_meta(&"soft_turnback_cue", "记忆在此褪色为旧报线稿")
 
@@ -565,13 +575,31 @@ func _build_memory_fade_boundary_zones() -> void:
 
 
 func _on_memory_boundary_body_entered(body: Node3D, zone_id: String) -> void:
+	if not body is CharacterBody3D:
+		return
 	if not _active_boundary_occupants.has(zone_id):
 		_active_boundary_occupants[zone_id] = []
 	var occupants: Array = _active_boundary_occupants[zone_id]
-	if body not in occupants:
-		occupants.append(body)
+	if body in occupants:
+		return
+	occupants.append(body)
+	if body is ShoulderPlayer3D:
+		(body as ShoulderPlayer3D).set_level_planar_modifier(_modify_fade_motion)
 	var intensity := maxf(0.05, _compute_avenue_fade_intensity(body.global_position))
 	memory_boundary_approached.emit(zone_id, intensity)
+
+
+## Fade resists movement away from the avenue while preserving tangential and
+## returning input. A positive speed floor keeps this a cue, never a wall.
+func _modify_fade_motion(body: ShoulderPlayer3D, target: Vector2) -> Vector2:
+	for occupants in _active_boundary_occupants.values():
+		if body in occupants:
+			var outward := signf(body.global_position.z - AVENUE_SPINE_Z)
+			if outward * target.y > 0.0:
+				var intensity := _compute_avenue_fade_intensity(body.global_position)
+				target.y *= lerpf(1.0, 0.30, smoothstep(0.0, 1.0, intensity))
+			break
+	return target
 
 
 func _on_memory_boundary_body_exited(body: Node3D, zone_id: String) -> void:
@@ -579,6 +607,14 @@ func _on_memory_boundary_body_exited(body: Node3D, zone_id: String) -> void:
 		return
 	var occupants: Array = _active_boundary_occupants[zone_id]
 	occupants.erase(body)
+	if body is ShoulderPlayer3D:
+		var active_elsewhere := false
+		for occupants_in_zone in _active_boundary_occupants.values():
+			if body in occupants_in_zone:
+				active_elsewhere = true
+				break
+		if not active_elsewhere:
+			(body as ShoulderPlayer3D).set_level_planar_modifier(Callable())
 	if occupants.is_empty():
 		_active_boundary_occupants.erase(zone_id)
 
@@ -620,6 +656,8 @@ func _assemble_manifest_group(container_name: String, manifest: Array[Dictionary
 				inst3d.position = entry["pos"]
 				inst3d.rotation_degrees = entry["rot_deg"]
 				inst3d.scale = entry["scale"]
+				if container_name == "Characters" and not StagedCast.dress_staged_actor(inst3d, 2, node_name == "DetectiveRig"):
+					push_error("Invalid prologue cast wardrobe: %s" % asset_path)
 				container.add_child(inst3d)
 				_loaded_assets.append(asset_path)
 			else:
@@ -726,15 +764,18 @@ func _configure_atmosphere_and_lighting() -> void:
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_light_color = Color(0.965, 0.875, 0.715)
 	env.fog_light_energy = 1.12
-	env.fog_density = 0.0036
+	env.fog_density = 0.0022
 	env.fog_sun_scatter = 0.48
 	env.fog_height = 2.2
-	env.fog_height_density = 0.16
+	env.fog_height_density = 0.028
 	env.fog_sky_affect = 0.30
 
 	# Volumetric golden mist & cinematic soft glow (auto-guarded in headless dummy mode)
-	var is_headless := DisplayServer.get_name() == "headless"
-	env.volumetric_fog_enabled = not is_headless
+	var can_use_volumetrics := (
+		DisplayServer.get_name() != "headless"
+		and RenderingServer.get_current_rendering_method() == "forward_plus"
+	)
+	env.volumetric_fog_enabled = can_use_volumetrics
 	env.volumetric_fog_density = 0.0075
 	env.volumetric_fog_albedo = Color(0.975, 0.905, 0.765)
 	env.volumetric_fog_emission = Color(0.955, 0.825, 0.585)
@@ -786,9 +827,12 @@ func _build_three_layer_mist_sea() -> void:
 		var mesh_inst := MeshInstance3D.new()
 		mesh_inst.name = String(layer["name"])
 		var plane := PlaneMesh.new()
-		plane.size = Vector2(560.0, 420.0)
+		# The upper veil belongs over the distant bridge and basin, not between
+		# the camera and the player at the low alley spawn.
+		var is_upper_veil := mesh_inst.name == &"MistLayer_UpperVeil"
+		plane.size = Vector2(250.0, 150.0) if is_upper_veil else Vector2(560.0, 420.0)
 		mesh_inst.mesh = plane
-		mesh_inst.position = Vector3(115.0, float(layer["y"]), -44.0)
+		mesh_inst.position = Vector3(143.0 if is_upper_veil else 115.0, float(layer["y"]), -44.0)
 		mesh_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 		var mat := StandardMaterial3D.new()

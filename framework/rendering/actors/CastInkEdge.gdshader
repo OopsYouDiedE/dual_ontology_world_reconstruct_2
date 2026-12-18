@@ -20,6 +20,8 @@ varying float lid_mask;
 
 void vertex() {
     VERTEX += cloth_motion(UV2, VERTEX);
+    VERTEX = fold_hem(UV2, VERTEX, MODEL_MATRIX);
+    VERTEX = trim_trouser_clipping(UV2, VERTEX);
 	lid_mask = 0.0;
 	float weight = use_vertex_weight ? COLOR.r : 1.0;
 	if (chin_height > 0.0) {

@@ -1,5 +1,5 @@
 extends SceneTree
-## Exercise the real controller and separate the staged/audit entry from opt-in player mode.
+## Exercise the real controller and separate the staged/audit entry from player mode.
 const Preview := preload("res://levels/prologue_imperial_tower/ProloguePlayerPreview.tscn")
 const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
 var checks := 0
@@ -21,6 +21,10 @@ func _run() -> void:
 	var previews := ["", "detective", "quer"]
 	for hero: String in previews:
 		await _check_preview(hero)
+	change_scene_to_packed(Preview)
+	await scene_changed
+	var player := current_scene.get_node_or_null("Prologue/Player") as ShoulderPlayer3D
+	_check(player != null and player.hero_id == "quer" and root.get_camera_3d() == player.camera, "F6 defaults to playable Quer")
 	print("Prologue player preview: %d checks, %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
 

@@ -1,5 +1,5 @@
 extends Node3D
-## Opt-in controller preview, not a gameplay flow or narrative objective system.
+## Playable controller preview, not a gameplay flow or narrative objective system.
 const Cast := preload("res://gameplay/crossing/ProductionCast.gd")
 const Player := preload("res://gameplay/player/ShoulderPlayer3D.gd")
 const SkirtClearance := preload("res://levels/prologue_imperial_tower/PrologueSkirtClearance.gd")
@@ -7,6 +7,23 @@ const StreetCounter := preload("res://levels/prologue_imperial_tower/PreviewStre
 const HERO_PREFIX := "--prologue-preview="
 const STAGED_NAME := {"detective": "DetectiveRig", "quer": "QuerRig"}
 const PREVIEW_START := Vector3(0.0, 0.12, -2.0)
+
+var _player: ShoulderPlayer3D
+var _hud: InventoryHud
+var _guard: Node
+
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(_player):
+		_guard.sync_mouse_look(_player.controls and _player.state == Player.EXPLORE
+			and not _hud.is_menu_open() and not get_viewport().gui_is_dragging()
+			and not get_viewport().gui_get_focus_owner() is LineEdit)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(_guard):
+		_guard.set_mouse_look(false)
+
 
 func _ready() -> void:
 	var hero := ""
@@ -19,7 +36,9 @@ func _ready() -> void:
 			return
 		hero = arg.trim_prefix(HERO_PREFIX)
 	if hero.is_empty():
-		return  # Keep the underlying staged scene and audit cameras intact.
+		if get_tree().current_scene != self:
+			return  # Embedded previews let the host select a player.
+		hero = "quer"
 	_start_player(hero)
 
 
@@ -66,6 +85,10 @@ func _start_player(hero: String) -> ShoulderPlayer3D:
 	counter.bind(player, inventory)
 	stage.add_child(counter)
 	player.camera.make_current()
+	_player = player
+	_hud = hud
+	_guard = get_node("/root/WindowFocusMouseGuard")
+	_guard.set_mouse_look(true)
 	if stage.has_meta("cloud_review"):
 		_place_cloud_cast.call_deferred(stage, hero)
 	return player

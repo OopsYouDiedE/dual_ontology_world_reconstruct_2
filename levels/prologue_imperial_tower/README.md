@@ -2,7 +2,7 @@
 
 `PrologueImperialTower.tscn` 是既有布景入口。数字键 1–7 切换检视机位。工程的默认启动场景没有改变。
 
-使用 Godot 4.8，从工程根目录分别启动两位角色的独立试玩：
+打开 `ProloguePlayerPreview.tscn` 按 F6，默认操控雀儿。使用 Godot 4.8，从工程根目录分别启动两位角色的独立试玩：
 
 ```sh
 godot --path . res://levels/prologue_imperial_tower/ProloguePlayerPreview.tscn -- --prologue-preview=detective --no-mouse-capture --no-rule-save

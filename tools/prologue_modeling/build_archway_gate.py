@@ -878,7 +878,21 @@ def build_archway_gate() -> None:
 
         add_box_g(bm_stone, (ARCH_MID_X, 2.50, pz), (0.98, 0.07, pier_w + 0.08), mat_idx=2)
         add_box_g(bm_stone, (ARCH_MID_X, 2.58, pz), (1.04, 0.09, pier_w + 0.14), mat_idx=2)
-        add_box_g(bm_stone, (ARCH_MID_X, 2.67, pz), (1.10, 0.10, pier_w + 0.20), mat_idx=2)
+        # Limit the drip groove to this existing east-facing exposed impost
+        # band. Comparable tool marks are documented at Amber Mill Bridge
+        # and Ogston Lane Bridge (Historic England 1417690 and 1417639).
+        x_back, x_face = ARCH_MID_X - 0.550, ARCH_MID_X + 0.550
+        profile = [(x_back,2.620), (x_face-.029,2.620),
+                   (x_face-.024,2.642), (x_face-.011,2.642),
+                   (x_face-.006,2.620), (x_face,2.620),
+                   (x_face,2.706), (x_face-.014,2.720), (x_back,2.720)]
+        z_half = (pier_w+.20)/2.0
+        rings = [[bm_stone.verts.new(g2b(x,y,z)) for x,y in profile]
+                 for z in (pz-z_half,pz+z_half)]
+        n = len(profile)
+        for f in [rings[0], list(reversed(rings[1]))] + [
+            [rings[0][j],rings[0][(j+1)%n],rings[1][(j+1)%n],rings[1][j]] for j in range(n)]:
+            bm_stone.faces.new(f).material_index = 2
 
     for wx in (ARCH_X0, ARCH_X1):
         add_bluestone_wheel_guard(bm_stone, wx, -HALF_SPAN, +1, mat_bluestone=14)
@@ -897,39 +911,38 @@ def build_archway_gate() -> None:
         for sz_sign in (-1, 1):
             add_box_g(bm_stone, (ARCH_MID_X, qy, sz_sign * (OUTER_HALF_Z - 0.08)), (1.02, 0.24, q_len_z), mat_idx=2)
 
+    # A masonry unit is a radial wedge; the separate front ring is only
+    # dressed ashlar. V-tool the exposed joint, not the brick soffit/paving.
+    # Historic England 1417642 and 1417687: radial tooled arc, projecting key,
+    # and brick soffit. Here those details are adapted to the existing ellipse.
     voussoir_count = 19
+    def ring_point(theta, offset):
+        return ((HALF_SPAN + offset) * math.cos(theta),
+                SPRING_Y + (ARCH_RISE + offset) * math.sin(theta))
+
+    def ring_profile(a0, a1, inner, outer):
+        theta = (a0, (a0+a1)/2.0, a1)
+        return [ring_point(a, inner) for a in theta] + [ring_point(a, outer) for a in reversed(theta)]
+
     for i in range(voussoir_count):
-        t0 = -1.0 + 2.0 * (i / voussoir_count)
-        t1 = -1.0 + 2.0 * ((i + 1) / voussoir_count)
-        tm = 0.5 * (t0 + t1)
-        zm = tm * HALF_SPAN
-        ym = arch_y(zm, HALF_SPAN, SPRING_Y, ARCH_RISE)
-
-        z0, z1 = t0 * HALF_SPAN, t1 * HALF_SPAN
-        y0 = arch_y(z0, HALF_SPAN, SPRING_Y, ARCH_RISE)
-        y1 = arch_y(z1, HALF_SPAN, SPRING_Y, ARCH_RISE)
-        dz_seg, dy_seg = z1 - z0, y1 - y0
-        seg_len = math.hypot(dz_seg, dy_seg)
-        angle_x = math.atan2(dy_seg, -dz_seg)
-        nz = -dy_seg / max(seg_len, 1e-5)
-        ny = dz_seg / max(seg_len, 1e-5)
-
+        step = math.pi / voussoir_count
+        a0, a1 = i * step, (i+1) * step
         is_keystone = (i == voussoir_count // 2)
-        radial_h = 0.56 if is_keystone else (0.30 if i % 2 == 0 else 0.22)
-        protrude_x = 0.10 if is_keystone else 0.055
-        cz_v = zm + nz * (0.5 * radial_h + 0.015)
-        cy_v = ym + ny * (0.5 * radial_h + 0.015)
-
+        depth = 0.106 if is_keystone else 0.056
+        outer = 0.56 if is_keystone else (0.30 if i % 2 == 0 else 0.25)
+        inner = 0.030
         for fx, sgn in ((ARCH_X0, -1), (ARCH_X1, 1)):
-            add_box_g(
-                bm_stone,
-                (fx + sgn * 0.5 * protrude_x, cy_v, cz_v),
-                (protrude_x + 0.04, radial_h, seg_len * 0.92),
-                mat_idx=2,
-                rot_blender_euler=(angle_x, 0.0, 0.0),
-            )
+            back = ring_profile(a0+.003, a1-.003, inner, outer)
+            front = ring_profile(a0+.012, a1-.012, inner+.010, outer-.010)
+            v0 = [bm_stone.verts.new(g2b(fx-sgn*.020,y,z)) for z,y in back]
+            v1 = [bm_stone.verts.new(g2b(fx+sgn*depth,y,z)) for z,y in front]
+            for face_verts in [v0, list(reversed(v1))] + [
+                [v0[j],v0[(j+1)%6],v1[(j+1)%6],v1[j]] for j in range(6)
+            ]:
+                bm_stone.faces.new(face_verts).material_index = 2
             if is_keystone:
-                add_box_g(bm_stone, (fx + sgn * 0.07, ym + radial_h + 0.04, 0.0), (0.16, 0.09, seg_len * 1.25), mat_idx=2)
+                add_box_g(bm_stone, (fx + sgn * 0.07, SPRING_Y+ARCH_RISE+outer+0.04, 0.0),
+                          (0.16, 0.09, 0.25), mat_idx=2)
 
     add_box_g(bm_stone, (ARCH_MID_X, 4.89, 0.0), (1.16, 0.22, 6.92), mat_idx=2)
     for pz in (-3.02, -1.72, +1.72, +3.02):

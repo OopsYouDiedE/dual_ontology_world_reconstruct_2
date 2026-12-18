@@ -1,0 +1,79 @@
+--- a/tools/prologue_modeling/build_imperial_avenue.py
++++ b/tools/prologue_modeling/build_imperial_avenue.py
+@@ -716,6 +716,61 @@
+     mb_east.finalize(col)
+ 
+ 
++def add_period_letterbox(mb, x, y, z, facing, enamel):
++    """Type A period silhouette, fictional postal details and retained footprint."""
++    r = 0.22
++    a = math.asin(0.095 / r)
++    # The front ring interval [0, 1] is the actual opening, not a painted slot.
++    angles = [-a, a] + [a + (math.tau - 2 * a) * i / 19 for i in range(1, 19)]
++    def point(angle, radius, h):
++        return (x + math.sin(angle) * radius, y + facing * math.cos(angle) * radius, z + h)
++    rings = [[mb.bm.verts.new(point(theta, r, h)) for theta in angles]
++             for h in (0.195, 1.143, 1.187, 1.397)]
++    def face(vs, mat, smooth=False):
++        f = mb.bm.faces.new(vs)
++        f.material_index = mb.mat_idx(mat)
++        f.smooth = smooth
++    n = len(angles)
++    for row in range(3):
++        for i in range(n):
++            if (row, i) == (1, 0):
++                continue
++            j = (i + 1) % n
++            face([rings[row][i], rings[row][j], rings[row + 1][j], rings[row + 1][i]], enamel, True)
++    face(rings[0], enamel)
++    face(rings[-1], enamel)
++    mouth = [rings[1][0], rings[1][1], rings[2][1], rings[2][0]]
++    throat = [mb.bm.verts.new((v.co.x, v.co.y - facing * 0.070, v.co.z)) for v in mouth]
++    for i in range(4):
++        j = (i + 1) % 4
++        face([mouth[i], mouth[j], throat[j], throat[i]], "iron")
++    face(throat, "iron")
++    mb.add_cylinder(Vector((x, y, z + 0.085)), 0.27, 0.25, 0.23, 20, "iron")
++    # Strictly below the old finial, so a stock mailbox collider can be retained.
++    profile = [(0.236, 1.386), (0.265, 1.412), (0.265, 1.442),
++               (0.253, 1.460), (0.212, 1.480), (0.137, 1.505), (0.048, 1.513)]
++    cap = [[mb.bm.verts.new(point(theta, radius, h)) for theta in angles] for radius, h in profile]
++    for low, high in zip(cap, cap[1:]):
++        for i in range(n):
++            j = (i + 1) % n
++            face([low[i], low[j], high[j], high[i]], enamel, True)
++    face(cap[0], enamel)
++    face(cap[-1], enamel)
++    # Hood, removable timetable plate, and door panel with concealed body overlap.
++    def trim(x0, x1, y0, y1, z0, z1, material):
++        mb.add_box(x + x0, x + x1, y + facing * y0, y + facing * y1, z + z0, z + z1, material)
++    trim(-0.114, 0.114, 0.190, 0.247, 1.189, 1.219, enamel)
++    trim(-0.073, 0.073, 0.204, 0.235, 0.980, 1.094, enamel)
++    trim(-0.063, 0.063, 0.233, 0.239, 0.990, 1.084, "plaster")
++    for h in (1.014, 1.035, 1.056):
++        trim(-0.042, 0.042, 0.238, 0.241, h, h + 0.006, "iron")
++    trim(-0.101, 0.101, 0.193, 0.224, 0.314, 0.824, "iron")
++    trim(-0.095, 0.095, 0.196, 0.228, 0.324, 0.814, enamel)
++    trim(0.047, 0.074, 0.221, 0.237, 0.548, 0.580, "iron")
++    for h in (0.395, 0.725):
++        trim(-0.111, -0.085, 0.190, 0.219, h, h + 0.041, enamel)
++
++
+ def build_instanced_street_furniture(col, mats):
+     """
+     Shared mesh datablocks with 2-3cm foundation embed below local Z=0 so every prop
+@@ -833,13 +888,7 @@
+     ]
+     for mx, my, mat_key, face_dir in mailboxes:
+         mz = slope_z(mx) + SIDEWALK_H
+-        mb_unique.add_cylinder(Vector((mx, my, mz + 0.085)), 0.27, 0.25, 0.23, 10, "iron")  # z: -0.03..+0.20
+-        mb_unique.add_cylinder(Vector((mx, my, mz + 0.78)), 0.22, 0.22, 1.18, 8, mat_key, smooth=True)
+-        mb_unique.add_cylinder(Vector((mx, my, mz + 1.40)), 0.25, 0.25, 0.07, 8, "iron")
+-        mb_unique.add_uv_sphere(Vector((mx, my, mz + 1.44)), 0.22, 8, 5, mat_key, smooth=True)
+-        mb_unique.add_cylinder(Vector((mx, my, mz + 1.68)), 0.06, 0.02, 0.10, 8, "brass")
+-        mb_unique.add_box(mx - 0.11, mx + 0.11, my + face_dir * 0.20, my + face_dir * 0.24, mz + 1.06, mz + 1.18, "brass")
+-        mb_unique.add_box(mx - 0.08, mx + 0.08, my + face_dir * 0.23, my + face_dir * 0.25, mz + 1.10, mz + 1.14, "iron")
++        add_period_letterbox(mb_unique, mx, my, mz, face_dir, mat_key)
+     mb_unique.finalize(col)
+ 
+     # 6. Late-Autumn Gold Fallen Leaves & Weathered Curb Stones (exact per-vertex slope_z(wx))

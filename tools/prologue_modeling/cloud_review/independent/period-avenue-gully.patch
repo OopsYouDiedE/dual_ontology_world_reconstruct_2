@@ -1,0 +1,59 @@
+--- a/tools/prologue_modeling/build_imperial_avenue.py
++++ b/tools/prologue_modeling/build_imperial_avenue.py
+@@ -643,7 +643,18 @@
+     - Sidewalks: +0.14m above roadway (curb top +0.15m, strictly <= 0.16m)
+     """
+     mb_road = MeshBuilder("Avenue_Roadway", mats, uv_scale=0.35)
+-    mb_road.add_box(0.0, AVENUE_LEN, -ROAD_HALF_W, ROAD_HALF_W, -0.35, 0.0, "road_light", slope_follow=True)
++    # Split the road slab only through the grate footprint. The period-inspired
++    # recessed channel has real visible slot depth; the walk mesh stays continuous.
++    gully_xs = (5.0, 14.0, 23.0, 32.0, 41.0, 50.0)
++    gully_half_length, gully_half_width = 0.29, 0.075
++    for y0, y1 in ((-ROAD_HALF_W, -gully_half_width), (gully_half_width, ROAD_HALF_W)):
++        mb_road.add_box(0.0, AVENUE_LEN, y0, y1, -0.35, 0.0, "road_light", slope_follow=True)
++    prev = 0.0
++    for gx in gully_xs:
++        mb_road.add_box(prev, gx - gully_half_length, -gully_half_width, gully_half_width, -0.35, 0.005, "iron", slope_follow=True)
++        mb_road.add_box(gx - gully_half_length, gx + gully_half_length, -gully_half_width, gully_half_width, -0.35, -0.049, "iron", slope_follow=True)
++        prev = gx + gully_half_length
++    mb_road.add_box(prev, AVENUE_LEN, -gully_half_width, gully_half_width, -0.35, 0.005, "iron", slope_follow=True)
+ 
+     slab_len = 5.5
+     n_slabs = int(AVENUE_LEN / slab_len)
+@@ -651,7 +662,8 @@
+         xs0 = i * slab_len
+         xs1 = min(AVENUE_LEN, xs0 + slab_len - 0.06)
+         c_mat = "road_track" if (i % 2 == 0) else "road_light"
+-        mb_road.add_box(xs0, xs1, -0.68, 0.68, -0.02, 0.010, c_mat, slope_follow=True)
++        for y0, y1 in ((-0.68, -0.17), (0.17, 0.68)):
++            mb_road.add_box(xs0, xs1, y0, y1, -0.02, 0.010, c_mat, slope_follow=True)
+         s_mat = "road_light" if (i % 2 == 0) else "dark_stone"
+         mb_road.add_box(xs0, xs1, -4.75, -3.05, -0.02, 0.007, s_mat, slope_follow=True)
+         mb_road.add_box(xs0, xs1, 3.05, 4.75, -0.02, 0.007, s_mat, slope_follow=True)
+@@ -660,13 +672,21 @@
+ 
+     mb_road.add_box(0.0, AVENUE_LEN, -2.85, -2.45, -0.02, 0.011, "road_track", slope_follow=True)
+     mb_road.add_box(0.0, AVENUE_LEN, 2.45, 2.85, -0.02, 0.011, "road_track", slope_follow=True)
+-    # Central fine stone drainage channel (twin raised kerbs + recessed dark iron trough + grates)
++    # 1897 Philadelphia DPW casting drawings show framed inlet grates with
++    # separate cast frames and permeable panels. The dual panel in our narrow
++    # centre gutter is a fictional scale/placement adaptation, not a city replica.
+     mb_road.add_box(0.0, AVENUE_LEN, -0.17, -0.08, -0.02, 0.015, "dark_stone", slope_follow=True)
+     mb_road.add_box(0.0, AVENUE_LEN, 0.08, 0.17, -0.02, 0.015, "dark_stone", slope_follow=True)
+-    mb_road.add_box(0.0, AVENUE_LEN, -0.08, 0.08, -0.02, 0.005, "iron", slope_follow=True)
+-    for gx in (5.0, 14.0, 23.0, 32.0, 41.0, 50.0):
+-        mb_road.add_box(gx - 0.32, gx + 0.32, -0.10, 0.10, 0.004, 0.014, "iron", slope_follow=True)
+-        mb_road.add_box(gx - 0.03, gx + 0.03, -0.09, 0.09, 0.013, 0.017, "dark_stone", slope_follow=True)
++    for gx in gully_xs:
++        # Road/passability grade follows the original longitudinal profile.
++        # 7 bars, bounded transverse openings at most 53 mm, removable in two panels.
++        # A solid lift cover would indicate maintenance access, not this inlet.
++        for y0, y1 in ((-0.08, -0.052), (0.052, 0.08)):
++            mb_road.add_box(gx-0.29, gx+0.29, y0, y1, -0.028, 0.014, "iron", slope_follow=True)
++        for off in (-0.276, 0.0, 0.276):
++            mb_road.add_box(gx+off-0.013, gx+off+0.013, -0.052, 0.052, -0.025, 0.014, "iron", slope_follow=True)
++        for off in (-0.205, -0.135, -0.065, 0.065, 0.135, 0.205):
++            mb_road.add_box(gx+off-0.012, gx+off+0.012, -0.052, 0.052, -0.022, 0.013, "iron", slope_follow=True)
+     mb_road.finalize(col)
+ 
+     mb_sw = MeshBuilder("Avenue_Sidewalks", mats, uv_scale=0.4)

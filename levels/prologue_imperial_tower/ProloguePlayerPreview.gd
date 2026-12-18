@@ -66,4 +66,12 @@ func _start_player(hero: String) -> ShoulderPlayer3D:
 	counter.bind(player, inventory)
 	stage.add_child(counter)
 	player.camera.make_current()
+	if stage.has_meta("cloud_review"):
+		_place_cloud_cast.call_deferred(stage, hero)
 	return player
+
+
+func _place_cloud_cast(stage: Node3D, hero: String) -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	preload("res://levels/prologue_imperial_tower/BaileyCastPlacement.gd").place(stage, hero)

@@ -30,16 +30,18 @@ def git(*argv):
     return subprocess.check_output(["git", "-C", str(root), *argv], text=True).strip()
 report = {"commit": git("rev-parse", "HEAD"), "working_tree_status": git("status", "--short"),
           "godot": version, "renderer": "headless/dummy", "cases": [],
-          "not_covered": ["official story", "continuous route", "shop persistence and production entry",
+          "not_covered": ["formal story and production entrance", "shop persistence",
                           "rendered appearance", "user startup popup", "GPU performance"]}
 entries = [
+    ("default_startup", ["--quit-after", "120"], None),
     ("stage_startup", ["--quit-after", "120", "res://levels/prologue_imperial_tower/PrologueImperialTower.tscn"], r"Assembly complete:.*pending_skipped=0"),
     ("cast_preview", ["-s", "res://tests/gameplay/prologue_preview_test.gd"], r"player preview: \d+ checks, 0 failures"),
     ("cast_resources", ["-s", "res://tests/gameplay/prologue_cast_visual_test.gd"], r"cast visual state: \d+ checks, 0 failures"),
     ("floor_and_beats", ["-s", "res://tests/gameplay/prologue_imperial_tower_test.gd"], r"ALL CHECKS PASSED"),
     ("fade_motion", ["-s", "res://tests/gameplay/prologue_fade_motion_test.gd"], r"FADE MOTION outward off/on="),
     ("inventory", ["-s", "res://tests/framework/test_inventory_system.gd"], r"INVENTORY_TEST_SUMMARY passed=\d+ failed=0"),
-    ("commerce_preview", ["-s", "res://tests/gameplay/prologue_commerce_preview_test.gd"], r"Commerce preview: \d+ checks; failures=0"),
+    ("commerce_preview", ["--fixed-fps", "60", "-s", "res://tests/gameplay/prologue_commerce_preview_test.gd"], r"Commerce preview: \d+ checks; failures=0"),
+    ("commerce_walk_and_read", ["--fixed-fps", "60", "-s", "res://tests/gameplay/prologue_commerce_walk_and_read_test.gd"], r"Continuous walk/read: 20 checks; failures=0"),
 ]
 for name, extra, expected in entries:
     cmd = [args.godot, "--headless", "--path", str(root), "--log-file", str(out / (name+"-engine.log")), *extra, "--", "--no-mouse-capture", "--no-rule-save"]
@@ -47,16 +49,23 @@ for name, extra, expected in entries:
     raw = out / (name+".log")
     with raw.open("wb") as file:
         try:
-            rc = subprocess.run(cmd, env=env, stdout=file, stderr=subprocess.STDOUT, timeout=180).returncode
+            rc = subprocess.run(cmd, env=env, stdout=file, stderr=subprocess.STDOUT, timeout=240 if name == "commerce_walk_and_read" else 180).returncode
         except subprocess.TimeoutExpired:
             rc = 124
     log = raw.read_text(errors="replace")
-    marker = re.search(expected, log, re.I)
+    marker = re.search(expected, log, re.I) if expected is not None else None
     diagnostics = re.findall(r"(?m)^(?:ERROR:|SCRIPT ERROR:|WARNING:|Fontconfig (?:error|warning):).*$", log)
-    ok = rc == 0 and bool(marker) and not diagnostics
-    print(f"{name} {'PASS' if ok else 'FAIL'} exit={rc}: " + (marker.group() if marker else "marker missing"), flush=True)
+    ok = rc == 0 and (expected is None or bool(marker)) and not diagnostics
+    print(f"{name} {'PASS' if ok else 'FAIL'} exit={rc}: " + (marker.group() if marker else ("exit and log checked" if expected is None else "marker missing")), flush=True)
     report["cases"].append({"case":name, "args":extra, "exit":rc, "result":ok, "log":raw.name,
                               "marker":marker.group() if marker else None, "diagnostics":diagnostics,
                               "elapsed_s":round(time.monotonic()-start, 3)})
     (out / "result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf8")
-raise SystemExit(0 if all(row["result"] for row in report["cases"]) else 1)
+report["summary"] = {
+    "passed": sum(row["result"] for row in report["cases"]),
+    "failed": sum(not row["result"] for row in report["cases"]),
+    "total": len(report["cases"]),
+}
+(out / "result.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf8")
+print("FULL PROLOGUE CHECK: {passed}/{total} passed, {failed} failed".format(**report["summary"]))
+raise SystemExit(0 if report["summary"]["failed"] == 0 else 1)

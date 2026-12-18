@@ -1,0 +1,37 @@
+--- a/tools/prologue_modeling/build_imperial_avenue.py
++++ b/tools/prologue_modeling/build_imperial_avenue.py
+@@ -141,10 +141,10 @@
+         "clock_face": make_material(
+             "Mat_ClockFaceWarmWhite",
+             "#FFF4DE",
+-            roughness=0.28,
++            roughness=0.62,
+             metallic=0.0,
+             emission_hex="#FFF4DE",
+-            emission_strength=1.8,
++            emission_strength=0.42,
+         ),
+         # Vintage newsprint + deep sepia ink outline for MemoryFade side streets
+         "memory_fade": make_material("Mat_MemoryFade", "#EBE3D2", roughness=0.95),
+@@ -825,6 +825,7 @@
+     mb_unique.add_cylinder(drum_c, 0.46, 0.46, 0.275, 12, "aged_copper", smooth=True, rot_matrix=rot_y90)
+     mb_unique.add_cylinder(drum_c, 0.42, 0.42, 0.29, 12, "brass", smooth=True, rot_matrix=rot_y90)
+     mb_unique.add_cylinder(drum_c, 0.38, 0.38, 0.30, 12, "clock_face", smooth=False, rot_matrix=rot_y90)
++    mats["clock_ink"] = make_material("Mat_StreetClockInk", "#201810", roughness=0.82, metallic=0.0)
+     def clock_stroke(x, y0, z0, y1, z1, width, material):
+         axis = Vector((0.0,y1-y0,z1-z0))
+         angle = math.atan2(-(y1-y0),z1-z0)
+@@ -841,10 +842,10 @@
+             inner = 0.294 if hr % 3 == 0 else 0.32
+             clock_stroke(fx,clk_y+d_y*inner,clk_z+4.10+d_z*inner,
+                          clk_y+d_y*.356,clk_z+4.10+d_z*.356,
+-                         .010 if hr % 3 == 0 else .005,"iron")
+-        clock_stroke(fx,clk_y,clk_z+4.075,clk_y,clk_z+4.390,.013,"iron")
++                         .019 if hr % 3 == 0 else .008,"clock_ink")
++        clock_stroke(fx,clk_y,clk_z+4.075,clk_y,clk_z+4.390,.021,"clock_ink")
+         clock_stroke(fx,clk_y+direction*.028,clk_z+4.10,
+-                     clk_y-direction*.234,clk_z+4.10,.020,"iron")
++                     clk_y-direction*.234,clk_z+4.10,.031,"clock_ink")
+         mb_unique.add_cylinder(Vector((fx, clk_y, clk_z + 4.10)), 0.036, 0.036, 0.028, 8, "brass", rot_matrix=rot_y90)
+     # Cast-iron scrollwork brackets supporting the clock drum from the column
+     for s_y in (-1.0, 1.0):

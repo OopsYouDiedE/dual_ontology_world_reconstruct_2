@@ -114,6 +114,9 @@ def build_materials() -> dict:
         "aged_copper": make_material("Mat_AgedCopperPlaque", "#9A7440", roughness=0.42, metallic=0.78),
         "iron": make_material("Mat_WroughtIron", "#2B2E33", roughness=0.44, metallic=0.76),
         # Layered warm window luminance: 1F shopfronts (2.4) vs 2F/3F residential windows (1.4)
+        "store_day_transom": make_material("Mat_North02DayTransom", "#776656", roughness=0.65, emission_hex="#FFC870", emission_strength=0.04),
+        "store_day_display": make_material("Mat_North02DayDisplay", "#5A7180", roughness=0.67, emission_hex="#FFD59C", emission_strength=0.06),
+        "store_day_upper": make_material("Mat_North02DayUpper", "#70838A", roughness=0.69, emission_hex="#FFD59C", emission_strength=0.035),
         "shop_glow": make_material(
             "Mat_ShopWindowGlow",
             "#FFC870",
@@ -141,10 +144,10 @@ def build_materials() -> dict:
         "clock_face": make_material(
             "Mat_ClockFaceWarmWhite",
             "#FFF4DE",
-            roughness=0.28,
+            roughness=0.62,
             metallic=0.0,
             emission_hex="#FFF4DE",
-            emission_strength=1.8,
+            emission_strength=0.42,
         ),
         # Vintage newsprint + deep sepia ink outline for MemoryFade side streets
         "memory_fade": make_material("Mat_MemoryFade", "#EBE3D2", roughness=0.95),
@@ -481,16 +484,17 @@ class MeshBuilder:
         sill_mat: str,
         with_shutters: bool = False,
         shutter_mat: str = "teal",
-        glow_mat: str = "upper_glow",
+        glow_mat: str | None = "upper_glow",
     ):
         y_in = y_wall + side * reveal_depth
         y_out = y_wall - side * 0.05
-        self.add_box(
-            cx - half_w + 0.05, cx + half_w - 0.05,
-            y_in - side * 0.06, y_in + side * 0.04,
-            z_bot + 0.05, z_top - 0.05,
-            glow_mat,
-        )
+        if glow_mat is not None:
+            self.add_box(
+                cx - half_w + 0.05, cx + half_w - 0.05,
+                y_in - side * 0.06, y_in + side * 0.04,
+                z_bot + 0.05, z_top - 0.05,
+                glow_mat,
+            )
         self.add_box(cx - half_w - 0.08, cx - half_w + 0.06, y_out, y_in, z_bot, z_top, frame_mat)
         self.add_box(cx + half_w - 0.06, cx + half_w + 0.08, y_out, y_in, z_bot, z_top, frame_mat)
         self.add_box(cx - 0.03, cx + 0.03, y_in - side * 0.10, y_in, z_bot + 0.05, z_top - 0.05, frame_mat)
@@ -643,7 +647,18 @@ def build_roadway_and_sidewalks(col, mats):
     - Sidewalks: +0.14m above roadway (curb top +0.15m, strictly <= 0.16m)
     """
     mb_road = MeshBuilder("Avenue_Roadway", mats, uv_scale=0.35)
-    mb_road.add_box(0.0, AVENUE_LEN, -ROAD_HALF_W, ROAD_HALF_W, -0.35, 0.0, "road_light", slope_follow=True)
+    # Split the road slab only through the grate footprint. The period-inspired
+    # recessed channel has real visible slot depth; the walk mesh stays continuous.
+    gully_xs = (5.0, 14.0, 23.0, 32.0, 41.0, 50.0)
+    gully_half_length, gully_half_width = 0.29, 0.075
+    for y0, y1 in ((-ROAD_HALF_W, -gully_half_width), (gully_half_width, ROAD_HALF_W)):
+        mb_road.add_box(0.0, AVENUE_LEN, y0, y1, -0.35, 0.0, "road_light", slope_follow=True)
+    prev = 0.0
+    for gx in gully_xs:
+        mb_road.add_box(prev, gx - gully_half_length, -gully_half_width, gully_half_width, -0.35, 0.005, "iron", slope_follow=True)
+        mb_road.add_box(gx - gully_half_length, gx + gully_half_length, -gully_half_width, gully_half_width, -0.35, -0.049, "iron", slope_follow=True)
+        prev = gx + gully_half_length
+    mb_road.add_box(prev, AVENUE_LEN, -gully_half_width, gully_half_width, -0.35, 0.005, "iron", slope_follow=True)
 
     slab_len = 5.5
     n_slabs = int(AVENUE_LEN / slab_len)
@@ -651,7 +666,8 @@ def build_roadway_and_sidewalks(col, mats):
         xs0 = i * slab_len
         xs1 = min(AVENUE_LEN, xs0 + slab_len - 0.06)
         c_mat = "road_track" if (i % 2 == 0) else "road_light"
-        mb_road.add_box(xs0, xs1, -0.68, 0.68, -0.02, 0.010, c_mat, slope_follow=True)
+        for y0, y1 in ((-0.68, -0.17), (0.17, 0.68)):
+            mb_road.add_box(xs0, xs1, y0, y1, -0.02, 0.010, c_mat, slope_follow=True)
         s_mat = "road_light" if (i % 2 == 0) else "dark_stone"
         mb_road.add_box(xs0, xs1, -4.75, -3.05, -0.02, 0.007, s_mat, slope_follow=True)
         mb_road.add_box(xs0, xs1, 3.05, 4.75, -0.02, 0.007, s_mat, slope_follow=True)
@@ -660,13 +676,21 @@ def build_roadway_and_sidewalks(col, mats):
 
     mb_road.add_box(0.0, AVENUE_LEN, -2.85, -2.45, -0.02, 0.011, "road_track", slope_follow=True)
     mb_road.add_box(0.0, AVENUE_LEN, 2.45, 2.85, -0.02, 0.011, "road_track", slope_follow=True)
-    # Central fine stone drainage channel (twin raised kerbs + recessed dark iron trough + grates)
+    # 1897 Philadelphia DPW casting drawings show framed inlet grates with
+    # separate cast frames and permeable panels. The dual panel in our narrow
+    # centre gutter is a fictional scale/placement adaptation, not a city replica.
     mb_road.add_box(0.0, AVENUE_LEN, -0.17, -0.08, -0.02, 0.015, "dark_stone", slope_follow=True)
     mb_road.add_box(0.0, AVENUE_LEN, 0.08, 0.17, -0.02, 0.015, "dark_stone", slope_follow=True)
-    mb_road.add_box(0.0, AVENUE_LEN, -0.08, 0.08, -0.02, 0.005, "iron", slope_follow=True)
-    for gx in (5.0, 14.0, 23.0, 32.0, 41.0, 50.0):
-        mb_road.add_box(gx - 0.32, gx + 0.32, -0.10, 0.10, 0.004, 0.014, "iron", slope_follow=True)
-        mb_road.add_box(gx - 0.03, gx + 0.03, -0.09, 0.09, 0.013, 0.017, "dark_stone", slope_follow=True)
+    for gx in gully_xs:
+        # Road/passability grade follows the original longitudinal profile.
+        # 7 bars, bounded transverse openings at most 53 mm, removable in two panels.
+        # A solid lift cover would indicate maintenance access, not this inlet.
+        for y0, y1 in ((-0.08, -0.052), (0.052, 0.08)):
+            mb_road.add_box(gx-0.29, gx+0.29, y0, y1, -0.028, 0.014, "iron", slope_follow=True)
+        for off in (-0.276, 0.0, 0.276):
+            mb_road.add_box(gx+off-0.013, gx+off+0.013, -0.052, 0.052, -0.025, 0.014, "iron", slope_follow=True)
+        for off in (-0.205, -0.135, -0.065, 0.065, 0.135, 0.205):
+            mb_road.add_box(gx+off-0.012, gx+off+0.012, -0.052, 0.052, -0.022, 0.013, "iron", slope_follow=True)
     mb_road.finalize(col)
 
     mb_sw = MeshBuilder("Avenue_Sidewalks", mats, uv_scale=0.4)
@@ -682,6 +706,15 @@ def build_roadway_and_sidewalks(col, mats):
         mb_sw.add_box(cx - 3.0, cx + 3.0, FACADE_Y, 20.5, -0.35, SIDEWALK_H - 0.02, "dark_stone", slope_follow=True)
         mb_sw.add_box(cx - 3.0, cx + 3.0, -20.5, -FACADE_Y, -0.35, SIDEWALK_H - 0.02, "dark_stone", slope_follow=True)
     mb_sw.finalize(col)
+
+    # North shop entrance: cross-footway dressed ashlar, 30 mm above adjoining
+    # paving on the door axis and below the 55 mm door threshold.
+    # This is a level landing, not a step interpolated along the avenue grade.
+    mb_land = MeshBuilder("Avenue_North02EntranceLanding", mats, uv_scale=0.4)
+    landing_top = slope_z(34.09) + SIDEWALK_H + 0.030
+    mb_land.add_box(33.47, 34.71, 5.29, 8.59, landing_top - 0.16, landing_top, "ashlar")
+    mb_land.finalize(col)
+
 
     # East-End Stone Viewing Balustrades & Corner Stone Piers (sealing cliff void at X=55 without blocking central PressPavilion)
     mb_east = MeshBuilder("Avenue_EastEndBalustrades", mats, uv_scale=0.5)
@@ -716,6 +749,61 @@ def build_roadway_and_sidewalks(col, mats):
     mb_east.finalize(col)
 
 
+def add_period_letterbox(mb, x, y, z, facing, enamel):
+    """Type A period silhouette, fictional postal details and retained footprint."""
+    r = 0.22
+    a = math.asin(0.095 / r)
+    # The front ring interval [0, 1] is the actual opening, not a painted slot.
+    angles = [-a, a] + [a + (math.tau - 2 * a) * i / 19 for i in range(1, 19)]
+    def point(angle, radius, h):
+        return (x + math.sin(angle) * radius, y + facing * math.cos(angle) * radius, z + h)
+    rings = [[mb.bm.verts.new(point(theta, r, h)) for theta in angles]
+             for h in (0.195, 1.143, 1.187, 1.397)]
+    def face(vs, mat, smooth=False):
+        f = mb.bm.faces.new(vs)
+        f.material_index = mb.mat_idx(mat)
+        f.smooth = smooth
+    n = len(angles)
+    for row in range(3):
+        for i in range(n):
+            if (row, i) == (1, 0):
+                continue
+            j = (i + 1) % n
+            face([rings[row][i], rings[row][j], rings[row + 1][j], rings[row + 1][i]], enamel, True)
+    face(rings[0], enamel)
+    face(rings[-1], enamel)
+    mouth = [rings[1][0], rings[1][1], rings[2][1], rings[2][0]]
+    throat = [mb.bm.verts.new((v.co.x, v.co.y - facing * 0.070, v.co.z)) for v in mouth]
+    for i in range(4):
+        j = (i + 1) % 4
+        face([mouth[i], mouth[j], throat[j], throat[i]], "iron")
+    face(throat, "iron")
+    mb.add_cylinder(Vector((x, y, z + 0.085)), 0.27, 0.25, 0.23, 20, "iron")
+    # Strictly below the old finial, so a stock mailbox collider can be retained.
+    profile = [(0.236, 1.386), (0.265, 1.412), (0.265, 1.442),
+               (0.253, 1.460), (0.212, 1.480), (0.137, 1.505), (0.048, 1.513)]
+    cap = [[mb.bm.verts.new(point(theta, radius, h)) for theta in angles] for radius, h in profile]
+    for low, high in zip(cap, cap[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            face([low[i], low[j], high[j], high[i]], enamel, True)
+    face(cap[0], enamel)
+    face(cap[-1], enamel)
+    # Hood, removable timetable plate, and door panel with concealed body overlap.
+    def trim(x0, x1, y0, y1, z0, z1, material):
+        mb.add_box(x + x0, x + x1, y + facing * y0, y + facing * y1, z + z0, z + z1, material)
+    trim(-0.114, 0.114, 0.190, 0.247, 1.189, 1.219, enamel)
+    trim(-0.073, 0.073, 0.204, 0.235, 0.980, 1.094, enamel)
+    trim(-0.063, 0.063, 0.233, 0.239, 0.990, 1.084, "plaster")
+    for h in (1.014, 1.035, 1.056):
+        trim(-0.042, 0.042, 0.238, 0.241, h, h + 0.006, "iron")
+    trim(-0.101, 0.101, 0.193, 0.224, 0.314, 0.824, "iron")
+    trim(-0.095, 0.095, 0.196, 0.228, 0.324, 0.814, enamel)
+    trim(0.047, 0.074, 0.221, 0.237, 0.548, 0.580, "iron")
+    for h in (0.395, 0.725):
+        trim(-0.111, -0.085, 0.190, 0.219, h, h + 0.041, enamel)
+
+
 def build_instanced_street_furniture(col, mats):
     """
     Shared mesh datablocks with 2-3cm foundation embed below local Z=0 so every prop
@@ -729,13 +817,26 @@ def build_instanced_street_furniture(col, mats):
     mb_lamp.add_cylinder(Vector((0.0, 0.0, 2.60)), 0.08, 0.052, 3.30, 8, "iron")
     mb_lamp.add_cylinder(Vector((0.0, 0.0, 4.28)), 0.085, 0.085, 0.10, 8, "brass")
     mb_lamp.add_cylinder(Vector((0.0, 0.0, 4.48)), 0.05, 0.015, 0.30, 8, "iron")
-    mb_lamp.add_box(-0.56, 0.56, -0.035, 0.035, 4.06, 4.13, "iron")
     for arm_s in (-1.0, 1.0):
-        ax = arm_s * 0.52
-        mb_lamp.add_box(arm_s * 0.06, arm_s * 0.42, -0.025, 0.025, 3.82, 3.88, "iron")
-        mb_lamp.add_cylinder(Vector((ax, 0.0, 4.20)), 0.055, 0.085, 0.14, 8, "brass")
-        mb_lamp.add_uv_sphere(Vector((ax, 0.0, 4.46)), 0.21, 10, 8, "lamp_glow", smooth=True)
-        mb_lamp.add_cylinder(Vector((ax, 0.0, 4.69)), 0.075, 0.02, 0.08, 8, "brass")
+        points=[Vector((arm_s*x,0.0,z)) for x,z in
+                ((.043,4.12),(.14,4.31),(.31,4.42),(.49,4.37),(.59,4.23),(.63,4.11))]
+        rings=[]
+        for j in range(4*(len(points)-1)+1):
+            i=min(len(points)-2,j//4); t=(j-4*i)/4
+            q0=points[max(0,i-1)]; q1=points[i]; q2=points[i+1]; q3=points[min(i+2,len(points)-1)]
+            v=.5*((2*q1)+(-q0+q2)*t+(2*q0-5*q1+4*q2-q3)*t*t+(-q0+3*q1-3*q2+q3)*t*t*t)
+            tangent=.5*((-q0+q2)+2*(2*q0-5*q1+4*q2-q3)*t+3*(-q0+3*q1-3*q2+q3)*t*t)
+            axis=Vector((-tangent.z,0,tangent.x)).normalized()
+            rings.append([mb_lamp.bm.verts.new(v+.028*(axis*math.cos(k*math.tau/8)+Vector((0,1,0))*math.sin(k*math.tau/8))) for k in range(8)])
+        for left,right in zip(rings,rings[1:]):
+            for k in range(8):
+                q=(k+1)%8; face=mb_lamp.bm.faces.new((left[k],left[q],right[q],right[k]))
+                face.material_index=mb_lamp.mat_idx("iron");face.smooth=True
+        for ring in (list(reversed(rings[0])),rings[-1]):
+            face=mb_lamp.bm.faces.new(ring);face.material_index=mb_lamp.mat_idx("iron")
+        ax=arm_s*.63
+        mb_lamp.add_cylinder(Vector((ax,0.,4.048)),.092,.041,.13,12,"brass",smooth=True)
+        mb_lamp.add_uv_sphere(Vector((ax,0.,3.83)),.184,14,10,"lamp_glow",smooth=True)
     lamp_mesh = mb_lamp.build_mesh_datablock()
 
     lamp_xs = [4.5, 14.5, 21.5, 28.0, 34.5, 41.5, 50.5]
@@ -780,7 +881,7 @@ def build_instanced_street_furniture(col, mats):
             for px in (cx - 3.05, cx + 3.05):
                 link_instance(col, f"CornerPier_{p_i:02d}", pier_mesh, Vector((px, side * 8.45, slope_z(px) + SIDEWALK_H)))
                 p_i += 1
-            bx = cx - 4.35
+            bx = 31.70 if cx == 38.0 and side > 0 else cx - 4.35
             link_instance(col, f"StreetBench_{b_i:02d}", bench_mesh, Vector((bx, side * 7.30, slope_z(bx) + SIDEWALK_H)), rot_z=rot_z)
             b_i += 1
             nx = cx + 4.10
@@ -796,6 +897,28 @@ def build_instanced_street_furniture(col, mats):
     mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 1.16)), 0.17, 0.14, 0.10, 8, "brass")
     mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 2.38)), 0.11, 0.085, 2.34, 8, "iron")
     mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 3.58)), 0.14, 0.14, 0.10, 8, "brass")
+    # LPC 1176 documents a two-faced iron street clock on a paneled,
+    # fluted post. Paris network reports inform the separate receiver detail;
+    # the existing facing, station location, foundation, and height stay fixed.
+    for s in (-1.0, 1.0):
+        mb_unique.add_box(clk_x-0.13, clk_x+0.13, clk_y+s*0.120, clk_y+s*0.168,
+                          clk_z+0.34, clk_z+1.095, "iron")
+        mb_unique.add_box(clk_x-0.095, clk_x+0.095, clk_y+s*0.166, clk_y+s*0.176,
+                          clk_z+0.40, clk_z+1.035, "aged_copper")
+        mb_unique.add_box(clk_x-0.079, clk_x+0.079, clk_y+s*0.175, clk_y+s*0.181,
+                          clk_z+0.421, clk_z+1.014, "iron")
+    for i in range(8):
+        a = math.tau*i/8
+        mb_unique.add_cylinder(Vector((clk_x+0.090*math.cos(a), clk_y+0.090*math.sin(a), clk_z+2.38)),
+                               0.015, 0.013, 2.30, 6, "iron", smooth=True)
+    # Terminal pipe and access plate, not a miniature pump fixed to each clock.
+    # South-facing pipe descends under the sidewalk in this fictional installation.
+    px, py = clk_x+0.154, clk_y-0.086
+    mb_unique.add_cylinder(Vector((px, py, clk_z+0.450)), 0.015,0.015,0.90,8,"aged_copper",smooth=True)
+    for h in (0.29,0.62):
+        mb_unique.add_cylinder(Vector((px,py,clk_z+h)),0.025,0.025,0.037,6,"iron")
+    mb_unique.add_box(px-0.046,px+0.046,py-0.024,py+0.029,clk_z+0.69,clk_z+0.79,"iron")
+    mb_unique.add_box(px-0.028,px+0.028,py-0.026,py-0.020,clk_z+0.713,clk_z+0.769,"aged_copper")
     rot_y90 = Matrix.Rotation(math.pi * 0.5, 4, "Y")
     drum_c = Vector((clk_x, clk_y, clk_z + 4.10))
     # Outer cast-iron drum + deep aged-copper bezel rim + inner brass ring + warm-white clock face
@@ -803,21 +926,27 @@ def build_instanced_street_furniture(col, mats):
     mb_unique.add_cylinder(drum_c, 0.46, 0.46, 0.275, 12, "aged_copper", smooth=True, rot_matrix=rot_y90)
     mb_unique.add_cylinder(drum_c, 0.42, 0.42, 0.29, 12, "brass", smooth=True, rot_matrix=rot_y90)
     mb_unique.add_cylinder(drum_c, 0.38, 0.38, 0.30, 12, "clock_face", smooth=False, rot_matrix=rot_y90)
-    # 12 radial hour markers, hands & central brass pivot boss on both faces
-    for dx_face in (-0.158, 0.158):
-        fx = clk_x + dx_face
+    mats["clock_ink"] = make_material("Mat_StreetClockInk", "#201810", roughness=0.82, metallic=0.0)
+    def clock_stroke(x, y0, z0, y1, z1, width, material):
+        axis = Vector((0.0,y1-y0,z1-z0))
+        angle = math.atan2(-(y1-y0),z1-z0)
+        mb_unique.add_cylinder(Vector((x,(y0+y1)/2,(z0+z1)/2)), width,width,
+                               axis.length,6,material,rot_matrix=Matrix.Rotation(angle,4,"X"))
+
+    # Opposite faces must be mirrored in world Y so they read the same time.
+    # Keep the old fixed 09:00 visual preview, not a new story start time.
+    for direction in (-1.0, 1.0):
+        fx = clk_x + direction * 0.158
         for hr in range(12):
             ang = hr * (math.tau / 12.0)
-            is_cardinal = (hr % 3 == 0)
-            r_mid = 0.315 if is_cardinal else 0.325
-            t_w = 0.022 if is_cardinal else 0.014
-            t_mat = "iron" if is_cardinal else "aged_copper"
-            ty = clk_y + math.sin(ang) * r_mid
-            tz = clk_z + 4.10 + math.cos(ang) * r_mid
-            mb_unique.add_box(fx - 0.008, fx + 0.008, ty - t_w, ty + t_w, tz - t_w, tz + t_w, t_mat)
-        # Minute & hour hands + central brass boss
-        mb_unique.add_box(fx - 0.010, fx + 0.010, clk_y - 0.018, clk_y + 0.018, clk_z + 4.08, clk_z + 4.38, "iron")
-        mb_unique.add_box(fx - 0.010, fx + 0.010, clk_y - 0.24, clk_y + 0.018, clk_z + 4.08, clk_z + 4.125, "iron")
+            d_y,d_z = direction * math.sin(ang), math.cos(ang)
+            inner = 0.294 if hr % 3 == 0 else 0.32
+            clock_stroke(fx,clk_y+d_y*inner,clk_z+4.10+d_z*inner,
+                         clk_y+d_y*.356,clk_z+4.10+d_z*.356,
+                         .019 if hr % 3 == 0 else .008,"clock_ink")
+        clock_stroke(fx,clk_y,clk_z+4.075,clk_y,clk_z+4.390,.021,"clock_ink")
+        clock_stroke(fx,clk_y+direction*.028,clk_z+4.10,
+                     clk_y-direction*.234,clk_z+4.10,.031,"clock_ink")
         mb_unique.add_cylinder(Vector((fx, clk_y, clk_z + 4.10)), 0.036, 0.036, 0.028, 8, "brass", rot_matrix=rot_y90)
     # Cast-iron scrollwork brackets supporting the clock drum from the column
     for s_y in (-1.0, 1.0):
@@ -825,21 +954,15 @@ def build_instanced_street_furniture(col, mats):
         mb_unique.add_box(clk_x - 0.035, clk_x + 0.035, clk_y + s_y * 0.26, clk_y + s_y * 0.35, clk_z + 3.62, clk_z + 3.84, "iron")
         mb_unique.add_box(clk_x - 0.03, clk_x + 0.03, clk_y + s_y * 0.14, clk_y + s_y * 0.24, clk_z + 3.44, clk_z + 3.56, "iron")
         mb_unique.add_uv_sphere(Vector((clk_x, clk_y + s_y * 0.29, clk_z + 3.59)), 0.045, 6, 5, "aged_copper", smooth=True)
-    mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 4.72)), 0.085, 0.02, 0.28, 8, "brass")
+    mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 4.72)), 0.085, 0.02, 0.28, 8, "iron")
 
     mailboxes = [
         (13.0, -6.95, "post_green", 1.0),
-        (32.5, 6.95, "post_red", -1.0),
+        (30.95, 6.35, "post_red", -1.0),
     ]
     for mx, my, mat_key, face_dir in mailboxes:
         mz = slope_z(mx) + SIDEWALK_H
-        mb_unique.add_cylinder(Vector((mx, my, mz + 0.085)), 0.27, 0.25, 0.23, 10, "iron")  # z: -0.03..+0.20
-        mb_unique.add_cylinder(Vector((mx, my, mz + 0.78)), 0.22, 0.22, 1.18, 8, mat_key, smooth=True)
-        mb_unique.add_cylinder(Vector((mx, my, mz + 1.40)), 0.25, 0.25, 0.07, 8, "iron")
-        mb_unique.add_uv_sphere(Vector((mx, my, mz + 1.44)), 0.22, 8, 5, mat_key, smooth=True)
-        mb_unique.add_cylinder(Vector((mx, my, mz + 1.68)), 0.06, 0.02, 0.10, 8, "brass")
-        mb_unique.add_box(mx - 0.11, mx + 0.11, my + face_dir * 0.20, my + face_dir * 0.24, mz + 1.06, mz + 1.18, "brass")
-        mb_unique.add_box(mx - 0.08, mx + 0.08, my + face_dir * 0.23, my + face_dir * 0.25, mz + 1.10, mz + 1.14, "iron")
+        add_period_letterbox(mb_unique, mx, my, mz, face_dir, mat_key)
     mb_unique.finalize(col)
 
     # 6. Late-Autumn Gold Fallen Leaves & Weathered Curb Stones (exact per-vertex slope_z(wx))
@@ -985,6 +1108,42 @@ def build_tatsuno_arcade(
     mb.finalize(col)
 
 
+def add_display_depth(col, mats, name, frame, left, right, front, sign, bottom, top, index):
+    # Model optical treatment is a stylistic approximation, not inferred photograph measurements.
+    for key,c,r in (("interior_shadow","#2A251E",.90),("display_fabric","#665045",.91),("display_amber","#A5855C",.65),("display_paper","#C4B598",.86)):
+        if key not in mats:
+            mats[key] = make_material("Mat_"+key,c,r)
+    def y(depth): return front+sign*depth
+    inner = (left+.01, right-.01)
+    frame.add_box(*inner,y(.83),y(.88),bottom,top,"interior_shadow")
+    frame.add_box(*inner,y(.50),y(.82),bottom,bottom+.12,"display_fabric")
+    frame.add_box(left+.04,left+.11,y(.29),y(.84),bottom,top,"dark_timber")
+    frame.add_box(right-.11,right-.04,y(.29),y(.84),bottom,top,"dark_timber")
+    span=right-left
+    for j in range(3):
+        x=left+span*(.24+j*.25)
+        height=(.23,.38,.16)[(j+index)%3]
+        w=span*(.06 if (j+index)%2 else .095)
+        frame.add_box(x-w,x+w,y(.52),y(.67),bottom+.12,bottom+.12+height,
+                      "display_paper" if (j+index)%2 else "display_amber")
+    # Only one thin blended face per bay, separate from collision geometry.
+    mesh=bpy.data.meshes.new(name)
+    pts=[(left+.035,y(.242),bottom),(right-.035,y(.242),bottom),(right-.035,y(.242),top),(left+.035,y(.242),top)]
+    mesh.from_pydata(pts, [], [(0,1,2,3) if sign>0 else (3,2,1,0)])
+    mesh.update()
+    uv = mesh.uv_layers.new(name="UVMap")
+    corners = ((0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0))
+    for loop in mesh.loops:
+        uv.data[loop.index].uv = corners[loop.vertex_index]
+    mat=bpy.data.materials.get("Mat_North02ClearPane")
+    if not mat:
+        mat=make_material("Mat_North02ClearPane","#A69C89",.32,0.08)
+        mat.node_tree.nodes.get("Principled BSDF").inputs["Alpha"].default_value=.16
+        mat.surface_render_method="BLENDED"
+    mesh.materials.append(mat)
+    col.objects.link(bpy.data.objects.new(name+"_Glass",mesh))
+
+
 def build_timber_eaves_shop(
     col,
     mats,
@@ -994,6 +1153,7 @@ def build_timber_eaves_shop(
     side: float,
     depth: float = 5.4,
     decorate_west_gable: bool = False,
+    archived_shopfront: bool = False,
 ):
     mb = MeshBuilder(name, mats, uv_scale=0.5)
     z0 = slope_z(0.5 * (x0 + x1)) + SIDEWALK_H - 0.28
@@ -1006,12 +1166,21 @@ def build_timber_eaves_shop(
     z2 = z1 + h2
     z3 = z2 + h3
 
-    mb.add_box(x0, x1, y_front - side * 0.06, y_back, z0 - 0.25, z0 + 0.58, "dark_stone")
-    mb.add_box(x0, x1, y_plaster_in, y_back, z0 + 0.58, z3, "plaster")
-
     length = x1 - x0
     num_bays = max(2, int(round(length / 3.0)))
     bay_w = length / num_bays
+    if archived_shopfront:
+        # Nanking Road c.1920 (Hn02-250) and 1925 (Hn06-215) document
+        # individual street-facing businesses and differentiated shopfronts.
+        # Reveal/recess/threshold dimensions are game design, not photo measurements.
+        mb.add_box(x0, x1, y_front + side * 0.98, y_back, z0 - 0.25, z0 + 0.58, "dark_stone")
+        mb.add_box(x0, x1, y_front + side * 0.98, y_back, z0 + 0.58, z1 - 0.30, "plaster")
+        mb.add_box(x0, x1, y_plaster_in, y_back, z1 - 0.30, z3, "plaster")
+        for xx in (x0, x1 - 0.20):
+            mb.add_box(xx, xx + 0.20, y_front, y_front + side * 1.01, z0 + 0.28, z1 - 0.30, "plaster")
+    else:
+        mb.add_box(x0, x1, y_front - side * 0.06, y_back, z0 - 0.25, z0 + 0.58, "dark_stone")
+        mb.add_box(x0, x1, y_plaster_in, y_back, z0 + 0.58, z3, "plaster")
 
     for i in range(num_bays + 1):
         px = x0 + i * bay_w
@@ -1028,27 +1197,52 @@ def build_timber_eaves_shop(
         cx = 0.5 * (bx0 + bx1)
         w_half = max(0.55, (bx1 - bx0) * 0.44)
 
-        mb.add_box(bx0, bx1, y_front - side * 0.04, y_plaster_in, z0 + 0.58, z0 + 1.06, "light_timber")
-        mb.add_recessed_window(
-            cx, y_front, side, z0 + 1.06, z1 - 0.34,
-            half_w=w_half, reveal_depth=0.22,
-            frame_mat="dark_timber", sill_mat="light_timber", with_shutters=False, glow_mat="shop_glow"
-        )
+        if archived_shopfront:
+            # Offset entry on opposite ends of adjacent units; true geometry,
+            # not a dark decal or a front-facing recess hidden inside a solid wall.
+            cc = cx + bay_w * (0.22 if i % 2 else -0.22)
+            dl, dr = cc - 0.55, cc + 0.55
+            vl, vr = (bx0 + 0.10, dl - 0.06) if i % 2 else (dr + 0.06, bx1 - 0.10)
+            floor = SIDEWALK_H
+            mb.add_box(dl, dr, y_front, y_front + side * 0.91, floor - 0.08, floor + 0.055, "white_band", slope_follow=True)
+            mb.add_box(dl, dr, y_front + side * 0.83, y_front + side * 0.89, z0 + 0.34, z0 + 2.70, "light_timber")
+            for xx in (dl, dr - 0.08):
+                mb.add_box(xx, xx + 0.08, y_front + side * 0.04, y_front + side * 0.90, z0 + 0.33, z0 + 2.84, "dark_timber")
+            mb.add_box(dl, dr, y_front + side * 0.04, y_front + side * 0.89, z0 + 2.69, z0 + 2.85, "dark_timber")
+            mb.add_box(dl + 0.12, dr - 0.12, y_front + side * 0.78, y_front + side * 0.83, z0 + 2.12, z0 + 2.58, "store_day_transom")
+            mb.add_uv_sphere(Vector((cc + (0.30 if i % 2 else -0.30), y_front + side * 0.78, z0 + 1.43)), 0.029, 8, 5, "brass", smooth=True)
+            mb.add_box(vl, vr, y_front - side * 0.04, y_front + side * 0.31, z0 + 0.28, z0 + 1.03, "light_timber")
+            mb.add_recessed_window(
+                (vl + vr) * 0.5, y_front, side, z0 + 1.03, z1 - 0.54,
+                half_w=(vr - vl) * 0.5, reveal_depth=0.25,
+                frame_mat="dark_timber", sill_mat="light_timber", with_shutters=False, glow_mat=None
+            )
+            add_display_depth(col, mats, name + "_Display_" + str(i), mb, vl, vr, y_front, side, z0 + 1.06, z1 - 0.60, i)
+            mb.add_box(bx0 + 0.05, bx1 - 0.05, y_front - side * 0.10, y_front + side * 0.08, z1 - 0.55, z1 - 0.27, "dark_timber" if i % 2 else "teal_trim")
+        else:
+            mb.add_box(bx0, bx1, y_front - side * 0.04, y_plaster_in, z0 + 0.58, z0 + 1.06, "light_timber")
+            mb.add_recessed_window(
+                cx, y_front, side, z0 + 1.06, z1 - 0.34,
+                half_w=w_half, reveal_depth=0.22,
+                frame_mat="dark_timber", sill_mat="light_timber", with_shutters=False, glow_mat="shop_glow"
+            )
         mb.add_recessed_window(
             cx, y_front, side, z1 + 0.78, z2 - 0.40,
             half_w=w_half * 0.88, reveal_depth=0.22,
-            frame_mat="dark_timber", sill_mat="dark_timber", with_shutters=False
+            frame_mat="dark_timber", sill_mat="dark_timber", with_shutters=False,
+            glow_mat="store_day_upper" if archived_shopfront else "upper_glow"
         )
         mb.add_recessed_window(
             cx, y_front, side, z2 + 0.60, z3 - 0.52,
             half_w=w_half * 0.65, reveal_depth=0.20,
-            frame_mat="dark_timber", sill_mat="dark_timber", with_shutters=True, shutter_mat="dark_timber"
+            frame_mat="dark_timber", sill_mat="dark_timber", with_shutters=True, shutter_mat="dark_timber",
+            glow_mat="store_day_upper" if archived_shopfront else "upper_glow"
         )
 
         if i % 2 == 0:
             ly = y_front - side * 0.78
             mb.add_cylinder(Vector((cx, ly, z1 - 0.52)), 0.015, 0.015, 0.40, 6, "iron")
-            mb.add_uv_sphere(Vector((cx, ly, z1 - 0.84)), 0.19, 5, 4, "shop_glow", smooth=True)
+            mb.add_uv_sphere(Vector((cx, ly, z1 - 0.84)), 0.19, 5, 4, "store_day_transom" if archived_shopfront else "shop_glow", smooth=True)
             mb.add_cylinder(Vector((cx, ly, z1 - 0.64)), 0.08, 0.08, 0.05, 6, "dark_timber")
             mb.add_cylinder(Vector((cx, ly, z1 - 1.04)), 0.07, 0.07, 0.05, 6, "dark_timber")
 
@@ -1524,7 +1718,7 @@ def main():
     build_timber_eaves_shop(col, mats, "Facade_North_Timber_01", 0.0, 8.0, side=1.0, depth=5.4, decorate_west_gable=True)
     build_tatsuno_arcade(col, mats, "Facade_North_RedBrick_01", 8.0, 15.0, side=1.0, depth=5.8, floors=3)
     build_tatsuno_arcade(col, mats, "Facade_North_RedBrick_02", 21.0, 28.5, side=1.0, depth=5.8, floors=3, decorate_west_gable=True)
-    build_timber_eaves_shop(col, mats, "Facade_North_Timber_02", 28.5, 35.0, side=1.0, depth=5.4)
+    build_timber_eaves_shop(col, mats, "Facade_North_Timber_02", 28.5, 35.0, side=1.0, depth=5.4, archived_shopfront=True)
     build_timber_eaves_shop(col, mats, "Facade_North_Timber_03", 41.0, 48.0, side=1.0, depth=5.4, decorate_west_gable=True)
     build_tatsuno_arcade(col, mats, "Facade_North_RedBrick_03", 48.0, 55.0, side=1.0, depth=5.8, floors=3)
 

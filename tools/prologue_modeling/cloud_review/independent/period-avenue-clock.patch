@@ -1,0 +1,80 @@
+--- a/tools/prologue_modeling/build_imperial_avenue.py
++++ b/tools/prologue_modeling/build_imperial_avenue.py
+@@ -796,6 +796,28 @@
+     mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 1.16)), 0.17, 0.14, 0.10, 8, "brass")
+     mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 2.38)), 0.11, 0.085, 2.34, 8, "iron")
+     mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 3.58)), 0.14, 0.14, 0.10, 8, "brass")
++    # LPC 1176 documents a two-faced iron street clock on a paneled,
++    # fluted post. Paris network reports inform the separate receiver detail;
++    # the existing facing, station location, foundation, and height stay fixed.
++    for s in (-1.0, 1.0):
++        mb_unique.add_box(clk_x-0.13, clk_x+0.13, clk_y+s*0.120, clk_y+s*0.168,
++                          clk_z+0.34, clk_z+1.095, "iron")
++        mb_unique.add_box(clk_x-0.095, clk_x+0.095, clk_y+s*0.166, clk_y+s*0.176,
++                          clk_z+0.40, clk_z+1.035, "aged_copper")
++        mb_unique.add_box(clk_x-0.079, clk_x+0.079, clk_y+s*0.175, clk_y+s*0.181,
++                          clk_z+0.421, clk_z+1.014, "iron")
++    for i in range(8):
++        a = math.tau*i/8
++        mb_unique.add_cylinder(Vector((clk_x+0.090*math.cos(a), clk_y+0.090*math.sin(a), clk_z+2.38)),
++                               0.015, 0.013, 2.30, 6, "iron", smooth=True)
++    # Terminal pipe and access plate, not a miniature pump fixed to each clock.
++    # South-facing pipe descends under the sidewalk in this fictional installation.
++    px, py = clk_x+0.154, clk_y-0.086
++    mb_unique.add_cylinder(Vector((px, py, clk_z+0.450)), 0.015,0.015,0.90,8,"aged_copper",smooth=True)
++    for h in (0.29,0.62):
++        mb_unique.add_cylinder(Vector((px,py,clk_z+h)),0.025,0.025,0.037,6,"iron")
++    mb_unique.add_box(px-0.046,px+0.046,py-0.024,py+0.029,clk_z+0.69,clk_z+0.79,"iron")
++    mb_unique.add_box(px-0.028,px+0.028,py-0.026,py-0.020,clk_z+0.713,clk_z+0.769,"aged_copper")
+     rot_y90 = Matrix.Rotation(math.pi * 0.5, 4, "Y")
+     drum_c = Vector((clk_x, clk_y, clk_z + 4.10))
+     # Outer cast-iron drum + deep aged-copper bezel rim + inner brass ring + warm-white clock face
+@@ -803,21 +825,26 @@
+     mb_unique.add_cylinder(drum_c, 0.46, 0.46, 0.275, 12, "aged_copper", smooth=True, rot_matrix=rot_y90)
+     mb_unique.add_cylinder(drum_c, 0.42, 0.42, 0.29, 12, "brass", smooth=True, rot_matrix=rot_y90)
+     mb_unique.add_cylinder(drum_c, 0.38, 0.38, 0.30, 12, "clock_face", smooth=False, rot_matrix=rot_y90)
+-    # 12 radial hour markers, hands & central brass pivot boss on both faces
+-    for dx_face in (-0.158, 0.158):
+-        fx = clk_x + dx_face
++    def clock_stroke(x, y0, z0, y1, z1, width, material):
++        axis = Vector((0.0,y1-y0,z1-z0))
++        angle = math.atan2(-(y1-y0),z1-z0)
++        mb_unique.add_cylinder(Vector((x,(y0+y1)/2,(z0+z1)/2)), width,width,
++                               axis.length,6,material,rot_matrix=Matrix.Rotation(angle,4,"X"))
++
++    # Opposite faces must be mirrored in world Y so they read the same time.
++    # Keep the old fixed 09:00 visual preview, not a new story start time.
++    for direction in (-1.0, 1.0):
++        fx = clk_x + direction * 0.158
+         for hr in range(12):
+             ang = hr * (math.tau / 12.0)
+-            is_cardinal = (hr % 3 == 0)
+-            r_mid = 0.315 if is_cardinal else 0.325
+-            t_w = 0.022 if is_cardinal else 0.014
+-            t_mat = "iron" if is_cardinal else "aged_copper"
+-            ty = clk_y + math.sin(ang) * r_mid
+-            tz = clk_z + 4.10 + math.cos(ang) * r_mid
+-            mb_unique.add_box(fx - 0.008, fx + 0.008, ty - t_w, ty + t_w, tz - t_w, tz + t_w, t_mat)
+-        # Minute & hour hands + central brass boss
+-        mb_unique.add_box(fx - 0.010, fx + 0.010, clk_y - 0.018, clk_y + 0.018, clk_z + 4.08, clk_z + 4.38, "iron")
+-        mb_unique.add_box(fx - 0.010, fx + 0.010, clk_y - 0.24, clk_y + 0.018, clk_z + 4.08, clk_z + 4.125, "iron")
++            d_y,d_z = direction * math.sin(ang), math.cos(ang)
++            inner = 0.294 if hr % 3 == 0 else 0.32
++            clock_stroke(fx,clk_y+d_y*inner,clk_z+4.10+d_z*inner,
++                         clk_y+d_y*.356,clk_z+4.10+d_z*.356,
++                         .010 if hr % 3 == 0 else .005,"iron")
++        clock_stroke(fx,clk_y,clk_z+4.075,clk_y,clk_z+4.390,.013,"iron")
++        clock_stroke(fx,clk_y+direction*.028,clk_z+4.10,
++                     clk_y-direction*.234,clk_z+4.10,.020,"iron")
+         mb_unique.add_cylinder(Vector((fx, clk_y, clk_z + 4.10)), 0.036, 0.036, 0.028, 8, "brass", rot_matrix=rot_y90)
+     # Cast-iron scrollwork brackets supporting the clock drum from the column
+     for s_y in (-1.0, 1.0):
+@@ -825,7 +852,7 @@
+         mb_unique.add_box(clk_x - 0.035, clk_x + 0.035, clk_y + s_y * 0.26, clk_y + s_y * 0.35, clk_z + 3.62, clk_z + 3.84, "iron")
+         mb_unique.add_box(clk_x - 0.03, clk_x + 0.03, clk_y + s_y * 0.14, clk_y + s_y * 0.24, clk_z + 3.44, clk_z + 3.56, "iron")
+         mb_unique.add_uv_sphere(Vector((clk_x, clk_y + s_y * 0.29, clk_z + 3.59)), 0.045, 6, 5, "aged_copper", smooth=True)
+-    mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 4.72)), 0.085, 0.02, 0.28, 8, "brass")
++    mb_unique.add_cylinder(Vector((clk_x, clk_y, clk_z + 4.72)), 0.085, 0.02, 0.28, 8, "iron")
+ 
+     mailboxes = [
+         (13.0, -6.95, "post_green", 1.0),

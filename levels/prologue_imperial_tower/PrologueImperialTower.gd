@@ -298,6 +298,8 @@ func _ready() -> void:
 	_build_three_layer_mist_sea()
 	_assemble_manifest_group("Architecture", ARCHITECTURE_MANIFEST)
 	_generated_collision_count = _generate_architecture_collisions()
+	if OS.get_cmdline_user_args().has("--prologue-cloud-review"):
+		preload("res://levels/prologue_imperial_tower/CloudPrologueReview.gd").apply(self)
 	_assemble_manifest_group("Characters", CHARACTER_MANIFEST)
 	set_detective_at_window_ledge(detective_start_at_ledge)
 	_build_memory_fade_silhouettes()
@@ -478,7 +480,18 @@ func _create_trimesh_collisions_recursive(node: Node) -> int:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if _should_generate_collision_for_mesh(mi):
-			mi.create_trimesh_collision()
+			if mi.name == &"Avenue_North02EntranceLanding":
+				var hull := mi.get_aabb()
+				var body := StaticBody3D.new()
+				var collision := CollisionShape3D.new()
+				var solid := BoxShape3D.new()
+				solid.size = hull.size
+				mi.add_child(body)
+				collision.position = hull.get_center()
+				collision.shape = solid
+				body.add_child(collision)
+			else:
+				mi.create_trimesh_collision()
 			created += 1
 	for child in node.get_children():
 		created += _create_trimesh_collisions_recursive(child)

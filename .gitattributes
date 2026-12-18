@@ -10,3 +10,4 @@ tools/repo/hooks/* text eol=lf
 # These are original upstream license bytes and are hash-verified.
 docs/newspaper/fonts/licenses/*.txt -text -diff
 assets/typography/*-OFL.txt -text -diff
+tools/prologue_modeling/cloud_review/independent/*.patch -whitespace

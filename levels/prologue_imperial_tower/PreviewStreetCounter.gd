@@ -4,6 +4,7 @@ const Catalog := preload("res://framework/documents/NewspaperCatalog.gd")
 const Tuning := preload("res://gameplay/player/GameFeel.tres")
 const LOCATION := Vector3(10.2, 5.61, -49.80)
 const REACH := 2.5
+const SCOPED_CJK := preload("res://assets/typography/NoticeFang.ttf")
 const MODAL := &"prologue_preview_market"
 var seller: RefCounted
 var _actor: ShoulderPlayer3D
@@ -24,32 +25,48 @@ func bind(actor: ShoulderPlayer3D, inventory: SlotInventory) -> void:
 
 func _ready() -> void:
 	global_position = LOCATION
-	# Display-only stand behind the curb, never a new collision.
-	var stand := MeshInstance3D.new()
-	var volume := BoxMesh.new()
-	volume.size = Vector3(1.0, 0.78, 0.42)
-	stand.mesh = volume
-	stand.position.y = 0.39
-	var stain := StandardMaterial3D.new()
-	stain.albedo_color = Color("#473628")
-	stand.material_override = stain
-	add_child(stand)
+	var shelves := preload("res://assets/architecture/prologue/PressShelvesInk.glb").instantiate() as Node3D
+	shelves.name = "HistoricalPressShelves"
+	add_child(shelves)
+	shelves.position = Vector3(0.0, -0.0574, -1.15)
+	shelves.rotation.z = atan(0.01091)
+	# Match bench envelope, not separate newspaper stacks. Keep collider wholly behind walking lane.
+	var body := StaticBody3D.new()
+	body.name = "PressShelfCollision"
+	shelves.add_child(body)
+	body.position = Vector3(-0.05, 0.5475, 0.28)
+	var shape := CollisionShape3D.new()
+	var volume := BoxShape3D.new()
+	volume.size = Vector3(1.26, 0.985, 0.73)
+	shape.shape = volume
+	body.add_child(shape)
 	_guard = get_node("/root/WindowFocusMouseGuard")
-	var marker := Label3D.new()
-	marker.text = "报摊 · 日用"
-	marker.position.y = 1.32
-	marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	marker.modulate = Color("#fff0cb")
-	add_child(marker)
 	var hud := CanvasLayer.new()
 	add_child(hud)
+	# Reserve the HUD corners for hands/shortcuts; this cue has its own safe strip.
+	var hint_strip := MarginContainer.new()
+	hint_strip.name = "StreetCounterHintStrip"
+	hint_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hint_strip)
+	hint_strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	hint_strip.offset_left = 16.0
+	hint_strip.offset_right = -16.0
+	hint_strip.offset_top = -64.0
+	hint_strip.offset_bottom = -24.0
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_strip.add_child(center)
 	_hint = Label.new()
-	hud.add_child(_hint)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.position = Vector2(24, get_viewport().get_visible_rect().size.y - 52)
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint.add_theme_font_override("font", SCOPED_CJK)
+	_hint.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.06, 0.90))
+	_hint.add_theme_constant_override("outline_size", 5)
 	_hint.text = "%s  看看报摊（可跳过）" % OS.get_keycode_string(Tuning.key_interact)
+	center.add_child(_hint)
 	_hint.hide()
 	_window = PanelContainer.new()
+	_window.theme = Theme.new()
+	_window.theme.default_font = SCOPED_CJK
 	hud.add_child(_window)
 	_window.position = Vector2(30, 30)
 	_window.custom_minimum_size.x = 300
